@@ -9,13 +9,6 @@
  * RVL SDK's private sdp_int.h, which is not shipped with this
  * repository, so the internal structures below mirror the retail
  * layout exactly (offsets recovered from the retail assembly).
- *
- * The retail was built with GC/3.0a5.2 and `-ipa off`, which emits the
- * TU's functions in REVERSE source order (and the .data string pool in
- * the same reversed per-function order).  To reproduce the retail
- * forward-ordered .text / string pool, the functions below are written
- * BACK-TO-FRONT: source order is the reverse of the retail .text order
- * (MWCC_CASES l2c_csm.c note).
  */
 
 #include <harness_catalog.h>

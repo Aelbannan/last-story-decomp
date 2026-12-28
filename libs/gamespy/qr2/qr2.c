@@ -134,7 +134,7 @@ static void send_heartbeat(qr2_t qrec, int statechanged);
 static void send_keepalive(qr2_t qrec);
 static int get_sockaddrin(const char* host, int port, struct sockaddr_in* saddr,
                           struct hostent** savehent);
-static void qr2_check_queries(qr2_t qrec) __attribute__((never_inline));
+void qr2_check_queries(qr2_t qrec);
 static void qr2_check_send_heartbeat(qr2_t qrec);
 static void enum_local_ips();
 static void qr2_expire_ip_verify(qr2_t qrec);
@@ -435,7 +435,7 @@ void qr2_think(qr2_t qrec) {
   NNThink();
 }
 
-char qr2_check_queries_indata[INBUF_LEN];
+static char indata[INBUF_LEN]; // 256 byte input buffer
 /* qr2_check_queries: Processes any waiting queries */
 void qr2_check_queries(qr2_t qrec) {
   struct sockaddr_in saddr;
@@ -448,14 +448,26 @@ void qr2_check_queries(qr2_t qrec) {
   while (CanReceiveOnSocket(qrec->hbsock)) {
     // else we have data
     error =
-        (int)recvfrom(qrec->hbsock, qr2_check_queries_indata, (INBUF_LEN - 1),
+        (int)recvfrom(qrec->hbsock, indata, (INBUF_LEN - 1),
                       0, (struct sockaddr*)&saddr, &saddrlen);
     if (gsiSocketIsNotError(error)) {
-      qr2_check_queries_indata[error] = '\0';
-      qr2_parse_queryA(qrec, qr2_check_queries_indata, error,
+      indata[error] = '\0';
+
+      gsDebugFormat(GSIDebugCat_QR2, GSIDebugType_Network, GSIDebugLevel_Comment,
+                    "Received %d bytes on query socket\r\n", error);
+      gsDebugBinary(GSIDebugCat_QR2, GSIDebugType_Network, GSIDebugLevel_RawDump,
+                    indata, error);
+
+      qr2_parse_queryA(qrec, indata, error,
                        (struct sockaddr*)&saddr);
+    } else if (error == 0) {
+      // socket closed?
+      gsDebugFormat(GSIDebugCat_QR2, GSIDebugType_Network, GSIDebugLevel_Comment,
+                    "CanReceiveOnSocket() returned true, but recvfrom return 0!\r\n", error);
     } else {
-      GOAGetLastError(qrec->hbsock);
+      gsDebugFormat(GSIDebugCat_QR2, GSIDebugType_Network, GSIDebugLevel_Comment,
+                    "CanReceiveOnSocket() returned true, but recvfrom failed! (%d)\r\n",
+                    GOAGetLastError(qrec->hbsock));
     }
   }
 }

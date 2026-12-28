@@ -69,7 +69,7 @@ Often indicated by the following error:
 
 ```yaml
 # splits.txt
-Runtime.PPCEABI.H/__init_cpp_exceptions.cpp:
+Runtime/__init_cpp_exceptions.cpp:
 	.text       start:0x803294EC end:0x80329568
 	.ctors      start:0x80338680 end:0x80338684
 	.dtors      start:0x80338820 end:0x80338828
@@ -108,7 +108,7 @@ The split end includes any inter-TU padding, so it's usually size 8.
 
 ```yaml
 # splits.txt
-Runtime.PPCEABI.H/__init_cpp_exceptions.cpp:
+Runtime/__init_cpp_exceptions.cpp:
 	.text       start:0x80345C34 end:0x80345CA4
 	.ctors      start:0x803A54A0 end:0x803A54A4 rename:.ctors$10
 	.dtors      start:0x803A56A0 end:0x803A56A4 rename:.dtors$10

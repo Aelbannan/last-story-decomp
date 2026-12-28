@@ -261,7 +261,7 @@ void Pane::CalculateMtx(const DrawInfo& rInfo) {
         mGlbAlpha = mAlpha;
     }
 
-    // The game has 1/255 twice among its constants: this one and the folded value of its use.
+    // The game has 1/255 twice among its constants: this one and the folded value of its use (also in zeldaret/tp).
     static const f32 alphaScale = 1.0f / 255.0f;
     f32 glbAlpha = rInfo.GetGlobalAlpha();
     bool influenced = rInfo.IsInfluencedAlpha();

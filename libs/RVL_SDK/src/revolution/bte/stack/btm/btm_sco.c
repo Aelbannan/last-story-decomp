@@ -1,6 +1,3 @@
-// Auto-scaffolded catalog TU for RVL_SDK/src/revolution/bte/stack/btm/btm_sco
-// Replace stubs with high-level C/C++ during decomp.
-
 #include <harness_catalog.h>
 
 #include "revolution/BTE/include/bt_target.h"
@@ -376,9 +373,7 @@ void btm_sco_chk_pend_unpark(UINT8 hci_status, UINT16 hci_handle, UINT8 mode)
 
 void btm_sco_conn_req(BD_ADDR bda, DEV_CLASS dev_class, UINT8 link_type)
 {
-    /* SCO DB at btm_cb+0x1854; plain pointer init keeps MWCC's per-use
-       btm_cb reloads (retail shape) instead of hoisting the base. */
-    tSCO_CONN *p = (tSCO_CONN *)((UINT8 *)&btm_cb + 0x1854);
+    tSCO_CONN *p = &btm_cb.sco_db[0];
     UINT16 xx;
     tBTM_ESCO_CONN_REQ_EVT_DATA evt_data;
 
@@ -418,14 +413,12 @@ void btm_sco_conn_req(BD_ADDR bda, DEV_CLASS dev_class, UINT8 link_type)
         }
 
         if (xx < 3) {
-            /* app_sco_ind_cb at btm_cb+0x1850; raw access matches the
-               retail's fresh lis/addi/lwz at the dispatch site. */
-            (*(tBTM_SCO_IND_CBACK **)((UINT8 *)&btm_cb + 0x1850))(xx);
+            btm_cb.app_sco_ind_cb(xx);
             return;
         }
     }
 
-    if (*((UINT8 *)&btm_cb + 0x27C0) >= BT_TRACE_LEVEL_WARNING)
+    if (btm_cb.trace_level >= BT_TRACE_LEVEL_WARNING)
         LogMsg_0(TRACE_CTRL_GENERAL | TRACE_LAYER_BTM | TRACE_ORG_STACK |
                  TRACE_TYPE_WARNING,
                  "btm_sco_conn_req: No one wants this SCO connection; rejecting it");
@@ -492,27 +485,24 @@ void btm_sco_connected(UINT8 hci_status, BD_ADDR bda, UINT16 hci_handle,
     }
 }
 
-/* btm_remove_sco_links calls BTM_RemoveSco; -ipa file must not inline the
-   body or the caller's bl call site disappears (same pattern as
-   BTM_ChangeEScoLinkParms above). */
-#pragma auto_inline off  // noinline-ok: -ipa off loses 6 fns, -inline noauto loses btm_sco_chk_pend_unpark (needs inlining)
 tBTM_STATUS BTM_RemoveSco(UINT16 sco_inx)
 {
     tSCO_CONN *p = &SCO_CB->sco_db[sco_inx];
     UINT16 tempstate;
 
     /* Validity check */
-    if (sco_inx >= 3 || (tempstate = p->state) == SCO_ST_UNUSED)
+    if (sco_inx >= 3 || p->state == SCO_ST_UNUSED)
         return (BTM_UNKNOWN_ADDR);
 
     /* If no HCI handle, simply drop the connection and return */
-    if (p->hci_handle == HCI_INVALID_HANDLE || tempstate == SCO_ST_PEND_UNPARK) {
+    if (p->hci_handle == HCI_INVALID_HANDLE || p->state == SCO_ST_PEND_UNPARK) {
         p->hci_handle = HCI_INVALID_HANDLE;
         p->state = SCO_ST_UNUSED;
         p->p_esco_cback = NULL;
         return (BTM_SUCCESS);
     }
 
+    tempstate = p->state;
     p->state = SCO_ST_DISCONNECTING;
 
     if (!btsnd_hcic_disconnect(p->hci_handle, HCI_ERR_PEER_USER)) {
@@ -527,15 +517,12 @@ void btm_remove_sco_links(BD_ADDR bda)
 {
     /* Remove every known-address SCO link towards bda */
     tSCO_CONN *p = SCO_CB->sco_db;
-    UINT16 i;
+    UINT16 xx;
 
-    i = 0;
-    while (i < 3) {
-        if (p->rem_bd_known != 0 && memcmp(p->bd_addr, bda, 6) == 0) {
-            BTM_RemoveSco((UINT16)i);
+    for (xx = 0; xx < 3; xx++, p++) {
+        if (p->rem_bd_known && memcmp(p->bd_addr, bda, BD_ADDR_LEN) == 0) {
+            BTM_RemoveSco(xx);
         }
-        i++;
-        p++;
     }
 }
 
@@ -569,26 +556,20 @@ void btm_sco_acl_removed(BD_ADDR bda)
     /* Clear any active SCO link towards bda (all links when bda is NULL)
        and notify its disconnect callback */
     tSCO_CONN *p = SCO_CB->sco_db;
-    UINT32 i;
+    UINT16 xx;
 
-    i = 0;
-    do {
-        if (p->state != 0) {
+    for (xx = 0; xx < 3; xx++, p++) {
+        if (p->state != SCO_ST_UNUSED) {
             if (bda == NULL ||
-                (memcmp(p->bd_addr, bda, 6) == 0 && p->rem_bd_known != 0)) {
-                p->state = 0;
+                (memcmp(p->bd_addr, bda, BD_ADDR_LEN) == 0 && p->rem_bd_known)) {
+                p->state = SCO_ST_UNUSED;
                 p->p_esco_cback = NULL;
-                (*p->p_disc_cb)((UINT16)i);
+                (*p->p_disc_cb)(xx);
             }
         }
-        i++;
-        p++;
-    } while (i < 3);
+    }
 }
 
-/* Retail keeps a real bl BTM_ChangeEScoLinkParms at the btm_sco_connected
-   call site; -ipa file must not inline the body or the call disappears
-   (same pattern as btm_sec_execute_procedure in btm_sec.c). */
 void btm_route_sco_data(BT_HDR* p_msg)
 {
     GKI_freebuf(p_msg);
@@ -726,8 +707,6 @@ tBTM_STATUS BTM_ChangeEScoLinkParms(UINT16 sco_inx, tBTM_CHG_ESCO_PARAMS* p_parm
 
     return (BTM_CMD_STARTED);
 }
-
-#pragma auto_inline on
 
 void btm_esco_proc_conn_chg(UINT8 status, UINT16 handle, UINT8 tx_interval,
                             UINT8 retrans_window, UINT16 rx_pkt_len,

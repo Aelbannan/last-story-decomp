@@ -1591,7 +1591,7 @@ static void __parse_mp_data(s32 chan, WPADStatusEx** status, u32 devMode, u8* da
                 (p->devType == WPAD_DEV_MPLS_PT_CLASSIC &&
                  p->devMode != WPAD_DEV_MODE_MPLS_PT_CLASSIC) ||
                 p->devType == WPAD_DEV_MPLS_PT_UNKNOWN) {
-                (*mp)->stat &= ~WPAD_MPLS_STATUS_EXTENSION_DATA_VALID;
+                (*mp)->stat &= 0xBF; // all but WPAD_MPLS_STATUS_EXTENSION_DATA_VALID; a number as in github.com/Swiftshine/key
             } else {
                 (*mp)->stat |=
                     (data[4] & 0x01) | WPAD_MPLS_STATUS_EXTENSION_DATA_VALID;
@@ -1741,8 +1741,7 @@ static void __parse_mp_data(s32 chan, WPADStatusEx** status, u32 devMode, u8* da
         p->mpExtConnected = FALSE;
         p->mpState = 0;
         p->devType = WPAD_DEV_MOTION_PLUS;
-        (*mp)->stat &= ~(WPAD_MPLS_STATUS_EXTENSION_DATA_VALID |
-                         WPAD_MPLS_STATUS_EXTENSION_CONNECTED);
+        (*mp)->stat &= 0xBE; // all but WPAD_MPLS_STATUS_EXTENSION_DATA_VALID and WPAD_MPLS_STATUS_EXTENSION_CONNECTED
 
         if (connected && p->extensionCB != NULL) {
             p->extensionCB(chan, p->devType);

@@ -279,6 +279,7 @@ cflags_nw4r_vendored = [
     "-i libs/nw4r/include",
 ]
 
+# These files follow zeldaret/ss and need its headers (nw4r/ut/ss), which differ from the ones that everything else uses
 cflags_nw4r_ut_vendored = [
     *cflags_rvl_sdk,
     "-ipa file",
@@ -340,6 +341,7 @@ cflags_trk = [
     "-i libs/PowerPC_EABI_Support/include/stl",
     "-use_lmw_stmw on",
     "-pool off",
+    "-str pool",  # shown by support.c, msghndlr.c and dolphin_trk_glue.c, which have more than one string
     "-func_align 4",
     "-i libs/RVL_SDK/include",
 ]
@@ -415,12 +417,8 @@ config.progress_report_args = [
     # "--config functionRelocDiffs=data_value",
 ]
 
-
-
-
-
-
-
+# The list of objects started as output of tools/scaffold.py, which is where the two markers come from. It has been
+# written by hand since, and splits.txt names a file for all of the code. Do not run that tool: see docs/scaffold.md.
 # ==== BEGIN GENERATED: named TU objects ====
 config.libs.append({
     "lib": "game",
@@ -1074,7 +1072,9 @@ config.libs.append({
         Object(Matching, "revoex/d_nhttp.c"),
         Object(Matching, "revoex/d_nhttp_common.c"),
         Object(Matching, "revoex/NWC24Config.c"),
-        # the only file here that needs -ipa file, like NWC24Time.c below (reason unknown)
+        # -ipa file: the game has the table ExcTable folded into the code here and the loop over it unrolled,
+        # which only this flag does. The other files of the library do without it, and NWC24Schedule.c and
+        # d_nhttp.c show that it was not on for all of them.
         Object(Matching, "revoex/NWC24UserId.c", extra_cflags=["-ipa file"]),
     ],
 })
@@ -1297,8 +1297,7 @@ config.libs.append({
         Object(Matching, "revolution/nand/NANDOpenClose.c", extra_cflags=["-inline noauto"]),
         Object(Matching, "revolution/nand/NANDCore.c"),
         Object(Matching, "revolution/nand/NANDLogging.c", extra_cflags=["-inline noauto"]),
-        # Wii/1.0 made this library, see above; the source is not quite right yet (type of NAND_MESSAGE_ERROR_MAX)
-        Object(Matching, "revolution/nand/NANDErrorMessage.c", mw_version="Wii/1.1"),
+        Object(Matching, "revolution/nand/NANDErrorMessage.c"),
         Object(Matching, "revolution/sc/scsystem.c"),
         Object(Matching, "revolution/sc/scapi.c"),
         Object(Matching, "revolution/sc/scapi_prdinfo.c"),
@@ -1309,8 +1308,8 @@ config.libs.append({
         Object(Matching, "revolution/arc/arc.c"),
         Object(Matching, "revolution/bte/hci/uusb_ppc.c"),
         Object(Matching, "revolution/wpad/WPAD.c"),
-        # Wii/1.0 made this library, see above; the source is not quite right yet (type of two masks)
-        Object(Matching, "revolution/wpad/WPADHIDParser.c", mw_version="Wii/1.1", extra_cflags=["-inline noauto"]),
+        # no other file of WPAD needs -inline noauto (reason unknown)
+        Object(Matching, "revolution/wpad/WPADHIDParser.c", extra_cflags=["-inline noauto"]),
         Object(Matching, "revolution/wpad/WPADEncrypt.c"),
         Object(Matching, "revolution/wpad/WPADMem.c"),
         Object(Matching, "revolution/wpad/unk_8066E080.c"),
@@ -1635,11 +1634,10 @@ config.libs.append({
         Object(Matching, "MetroTRK/mem_TRK.c"),
         Object(Matching, "MetroTRK/nubevent.c"),
         Object(Matching, "MetroTRK/serpoll.c"),
-        # -str pool: the objects of these three files differ without it (reason unknown)
-        Object(Matching, "MetroTRK/support.c", extra_cflags=["-str pool"]),
+        Object(Matching, "MetroTRK/support.c"),
         Object(Matching, "MetroTRK/mpc_7xx_603e.c"),
         Object(Matching, "MetroTRK/msgbuf.c"),
-        Object(Matching, "MetroTRK/msghndlr.c", extra_cflags=["-str pool"]),
+        Object(Matching, "MetroTRK/msghndlr.c"),
         Object(Matching, "MetroTRK/targimpl.c"),
         Object(Matching, "MetroTRK/dolphin_trk.c"),
         Object(Matching, "MetroTRK/custconn/MWCriticalSection_gc.cpp"),
@@ -1653,7 +1651,7 @@ config.libs.append({
         Object(Matching, "MetroTRK/nubinit.c"),
         Object(Matching, "MetroTRK/targcont.c"),
         Object(Matching, "MetroTRK/custconn/cc_gdev.c"),
-        Object(Matching, "MetroTRK/dolphin_trk_glue.c", extra_cflags=["-str pool"]),
+        Object(Matching, "MetroTRK/dolphin_trk_glue.c"),
         Object(Matching, "MetroTRK/string_TRK.c"),
         Object(Matching, "MetroTRK/target_options.c"),
         Object(Matching, "MetroTRK/targsupp.s"),
@@ -1749,411 +1747,3 @@ elif args.mode == "progress":
     calculate_progress(config)
 else:
     sys.exit("Unknown mode: " + args.mode)
-
-
-
-
-# ==== BEGIN GENERATED: auto TU inventory ====
-    # ==== AUTO TUs: rename in splits.txt then add to 'game' above ====
-    # Each line: <unit name>: <function count>. To enable a TU, give it a
-    # name in splits.txt (e.g. atn/Model.cpp) and add Object() to 'game'.
-    # auto_00_80004000_init: 12 functions
-    # auto_03_800081C0_text: 2 functions
-    # auto_03_8000CBD0_text: 38 functions
-    # auto_03_8000EE8C_text: 107 functions
-    # auto_03_8001A2DC_text: 1 functions
-    # auto_03_8001A444_text: 118 functions
-    # auto_03_8001FB08_text: 406 functions
-    # auto_03_8003E6B8_text: 20 functions
-    # auto_03_80041A80_text: 49 functions
-    # auto_03_800457A4_text: 2 functions
-    # auto_03_80046214_text: 214 functions
-    # auto_03_8005DC74_text: 206 functions
-    # auto_03_8007708C_text: 67 functions
-    # auto_03_80081E54_text: 36 functions
-    # auto_03_80084FD8_text: 230 functions
-    # auto_03_8009F70C_text: 29 functions
-    # auto_03_800A2978_text: 53 functions
-    # auto_03_800A686C_text: 9 functions
-    # auto_03_800A73A4_text: 135 functions
-    # auto_03_800B66A4_text: 107 functions
-    # auto_03_800C37FC_text: 8 functions
-    # auto_03_800C41D0_text: 21 functions
-    # auto_03_800C6E60_text: 175 functions
-    # auto_03_800D5738_text: 17 functions
-    # auto_03_800D6BA0_text: 36 functions
-    # auto_03_800D9410_text: 118 functions
-    # auto_03_800E2A10_text: 333 functions
-    # auto_03_8010DB88_text: 1 functions
-    # auto_03_8010EB58_text: 93 functions
-    # auto_03_8011770C_text: 143 functions
-    # auto_03_80121F00_text: 30 functions
-    # auto_03_80125320_text: 930 functions
-    # auto_03_801A2290_text: 418 functions
-    # auto_03_801CCE50_text: 36 functions
-    # auto_03_801CFD68_text: 24 functions
-    # auto_03_801D54C0_text: 22 functions
-    # auto_03_801D80A0_text: 90 functions
-    # auto_03_801E7FF8_text: 26 functions
-    # auto_03_801EA4B0_text: 18 functions
-    # auto_03_801EEE54_text: 2 functions
-    # auto_03_801EF9B4_text: 37 functions
-    # auto_03_801F2398_text: 7 functions
-    # auto_03_801F33D4_text: 85 functions
-    # auto_03_801FDE94_text: 35 functions
-    # auto_03_80201E78_text: 20 functions
-    # auto_03_80204230_text: 4 functions
-    # auto_03_80204954_text: 130 functions
-    # auto_03_8020FBC4_text: 63 functions
-    # auto_03_80216A2C_text: 75 functions
-    # auto_03_8021CC50_text: 100 functions
-    # auto_03_8022513C_text: 115 functions
-    # auto_03_80234A8C_text: 13 functions
-    # auto_03_802371BC_text: 14 functions
-    # auto_03_8023793C_text: 50 functions
-    # auto_03_8024067C_text: 2 functions
-    # auto_03_8024372C_text: 15 functions
-    # auto_03_80244228_text: 95 functions
-    # auto_03_8025457C_text: 33 functions
-    # auto_03_8025A060_text: 166 functions
-    # auto_03_8027278C_text: 129 functions
-    # auto_03_80287E7C_text: 289 functions
-    # auto_03_802B77AC_text: 90 functions
-    # auto_03_802C7BE4_text: 28 functions
-    # auto_03_802CCB20_text: 28 functions
-    # auto_03_802D0038_text: 79 functions
-    # auto_03_802DDD1C_text: 38 functions
-    # auto_03_802E211C_text: 241 functions
-    # auto_03_8030DA20_text: 99 functions
-    # auto_03_8031B0A8_text: 496 functions
-    # auto_03_80363C28_text: 150 functions
-    # auto_03_80376B68_text: 341 functions
-    # auto_03_803B27AC_text: 15 functions
-    # auto_03_803B33F8_text: 305 functions
-    # auto_03_803CCF64_text: 216 functions
-    # auto_03_803E836C_text: 695 functions
-    # auto_03_8042335C_text: 28 functions
-    # auto_03_80426108_text: 304 functions
-    # auto_03_804405F8_text: 167 functions
-    # auto_03_80458270_text: 89 functions
-    # auto_03_80468F54_text: 217 functions
-    # auto_03_80479998_text: 198 functions
-    # auto_03_80490884_text: 141 functions
-    # auto_03_8049CDBC_text: 159 functions
-    # auto_03_804AE4C4_text: 2 functions
-    # auto_03_804AE820_text: 34 functions
-    # auto_03_804B4C50_text: 88 functions
-    # auto_03_804C2FF8_text: 15 functions
-    # auto_03_804C566C_text: 19 functions
-    # auto_03_804C8778_text: 25 functions
-    # auto_03_804CD97C_text: 394 functions
-    # auto_03_804FF9C0_text: 2 functions
-    # auto_03_80500738_text: 197 functions
-    # auto_03_805010C4_text: 164 functions
-    # auto_03_8050DC5C_text: 103 functions
-    # auto_03_80514724_text: 59 functions
-    # auto_03_8051B924_text: 25 functions
-    # auto_03_80521E20_text: 58 functions
-    # auto_03_8052911C_text: 74 functions
-    # auto_03_80531018_text: 46 functions
-    # auto_03_8053A4E0_text: 4 functions
-    # auto_03_8053AD28_text: 4 functions
-    # auto_03_8053AFBC_text: 14 functions
-    # auto_03_8053C6A8_text: 1 functions
-    # auto_03_8053C754_text: 5 functions
-    # auto_03_8053D0F8_text: 117 functions
-    # auto_03_80545FFC_text: 30 functions
-    # auto_03_80548D58_text: 70 functions
-    # auto_03_8055353C_text: 5 functions
-    # auto_03_805553D8_text: 1 functions
-    # auto_03_80557E04_text: 2 functions
-    # auto_03_8055936C_text: 1 functions
-    # auto_03_8055A3E4_text: 5 functions
-    # auto_03_8055B72C_text: 1 functions
-    # auto_03_8055BB0C_text: 2 functions
-    # auto_03_8055D6B8_text: 2 functions
-    # auto_03_8055DBE0_text: 4 functions
-    # auto_03_8055F040_text: 1 functions
-    # auto_03_8055F328_text: 1 functions
-    # auto_03_8055FE0C_text: 4 functions
-    # auto_03_80560E9C_text: 4 functions
-    # auto_03_8056142C_text: 4 functions
-    # auto_03_80561B54_text: 1 functions
-    # auto_03_805625A0_text: 6 functions
-    # auto_03_80562BEC_text: 2 functions
-    # auto_03_805630A4_text: 19 functions
-    # auto_03_805634D4_text: 135 functions
-    # auto_03_80574D20_text: 2 functions
-    # auto_03_80575F10_text: 283 functions
-    # auto_03_8059E0A8_text: 20 functions
-    # auto_03_8059E7F0_text: 10 functions
-    # auto_03_805A1F30_text: 100 functions
-    # auto_03_805AE270_text: 166 functions
-    # auto_03_805C02F0_text: 158 functions
-    # auto_03_805CD448_text: 12 functions
-    # auto_03_805CD9A4_text: 25 functions
-    # auto_03_805CF6D8_text: 5 functions
-    # auto_03_805D2A3C_text: 30 functions
-    # auto_03_805D3CA0_text: 10 functions
-    # auto_03_805D41F4_text: 18 functions
-    # auto_03_805D56A4_text: 19 functions
-    # auto_03_805D7CD4_text: 48 functions
-    # auto_03_805DA5CC_text: 3 functions
-    # auto_03_805DAB94_text: 3 functions
-    # auto_03_805DB0F4_text: 84 functions
-    # auto_03_805E06D4_text: 290 functions
-    # auto_03_805F3DEC_text: 51 functions
-    # auto_03_805F7034_text: 16 functions
-    # auto_03_805F8428_text: 40 functions
-    # auto_03_805FA6F8_text: 2114 functions
-    # auto_03_8068B730_text: 1 functions
-    # auto_03_8068BA50_text: 4 functions
-    # auto_03_8068BC10_text: 2 functions
-    # auto_03_8068C220_text: 2 functions
-    # auto_03_8068CD1C_text: 2 functions
-    # auto_03_8068D0A8_text: 2 functions
-    # auto_03_8068D40C_text: 1 functions
-    # auto_03_8068D7AC_text: 1 functions
-    # auto_03_8068DCF0_text: 1 functions
-    # auto_03_8068E080_text: 2 functions
-    # auto_03_8068EA10_text: 4 functions
-    # auto_03_8068EAF8_text: 3 functions
-    # auto_03_8068EBA8_text: 4 functions
-    # auto_03_8068F630_text: 1 functions
-    # auto_03_80690068_text: 2 functions
-    # auto_03_806901D0_text: 1 functions
-    # auto_03_80690D60_text: 1 functions
-    # auto_03_80690E9C_text: 1 functions
-    # auto_03_80691B44_text: 4 functions
-    # auto_03_80691C90_text: 1 functions
-    # auto_03_80691CFC_text: 1 functions
-    # auto_03_80691E1C_text: 4 functions
-    # auto_03_8069293C_text: 1 functions
-    # auto_03_806930D4_text: 6 functions
-    # auto_03_80693730_text: 2 functions
-    # auto_03_80693798_text: 3 functions
-    # auto_03_806939C8_text: 1 functions
-    # auto_03_806940A8_text: 3 functions
-    # auto_03_8069512C_text: 1 functions
-    # auto_03_8069533C_text: 10 functions
-    # auto_03_80695AD0_text: 2 functions
-    # auto_03_80695D84_text: 14 functions
-    # auto_03_806965E8_text: 3 functions
-    # auto_03_80697D34_text: 6 functions
-    # auto_03_806985B0_text: 314 functions
-    # auto_03_806A8F3C_text: 956 functions
-    # auto_03_80705340_text: 112 functions
-    # auto_03_8070B06C_text: 196 functions
-    # auto_03_8071348C_text: 52 functions
-    # auto_03_8071603C_text: 68 functions
-    # auto_03_807187C8_text: 86 functions
-    # auto_03_8071D0DC_text: 105 functions
-    # auto_03_8072188C_text: 126 functions
-    # auto_03_80725C8C_text: 2 functions
-    # auto_03_80725D9C_text: 17 functions
-    # auto_03_807263DC_text: 7 functions
-    # auto_03_807267CC_text: 62 functions
-    # auto_03_8072D204_text: 2 functions
-    # auto_dt__Q210Metrowerks37_text: 1 functions
-    # auto_dtor_8068BA80_text: 1 functions
-    # auto_dtor_8068C0D4_text: 1 functions
-    # auto_dtor_8068C3E8_text: 1 functions
-    # auto_dtor_80691AC0_text: 1 functions
-    # auto_dtor_80691E68_text: 1 functions
-    # auto_dtor_80691EE4_text: 1 functions
-    # auto_dtor_80692EFC_text: 1 functions
-    # auto_dtor_80692F78_text: 1 functions
-    # auto_dtor_80695138_text: 1 functions
-    # auto_dtor_80695824_text: 1 functions
-    # auto_fn_800082AC_text: 1 functions
-    # auto_fn_8003E688_text: 1 functions
-    # auto_fn_80041A50_text: 1 functions
-    # auto_fn_80077058_text: 1 functions
-    # auto_fn_80081DC8_text: 1 functions
-    # auto_fn_800A291C_text: 1 functions
-    # auto_fn_800B6684_text: 1 functions
-    # auto_fn_800C41B4_text: 1 functions
-    # auto_fn_800D5714_text: 1 functions
-    # auto_fn_800E29B4_text: 1 functions
-    # auto_fn_8010DB68_text: 1 functions
-    # auto_fn_801175EC_text: 1 functions
-    # auto_fn_80121EB0_text: 1 functions
-    # auto_fn_80124FFC_text: 1 functions
-    # auto_fn_801A226C_text: 1 functions
-    # auto_fn_801CCE18_text: 1 functions
-    # auto_fn_801CFC58_text: 1 functions
-    # auto_fn_801D54A0_text: 1 functions
-    # auto_fn_801D8080_text: 1 functions
-    # auto_fn_801E7FD8_text: 1 functions
-    # auto_fn_801EA390_text: 1 functions
-    # auto_fn_801F1EA0_text: 1 functions
-    # auto_fn_801F33A8_text: 1 functions
-    # auto_fn_80201E1C_text: 1 functions
-    # auto_fn_80216994_text: 1 functions
-    # auto_fn_8021CB7C_text: 1 functions
-    # auto_fn_80224A2C_text: 1 functions
-    # auto_fn_80234A60_text: 1 functions
-    # auto_fn_802371AC_text: 1 functions
-    # auto_fn_802378E0_text: 1 functions
-    # auto_fn_80243700_text: 1 functions
-    # auto_fn_802441CC_text: 1 functions
-    # auto_fn_80254530_text: 1 functions
-    # auto_fn_8025A03C_text: 1 functions
-    # auto_fn_8027276C_text: 1 functions
-    # auto_fn_80287E54_text: 1 functions
-    # auto_fn_802B753C_text: 1 functions
-    # auto_fn_802C7BC8_text: 1 functions
-    # auto_fn_802CCAFC_text: 1 functions
-    # auto_fn_802CFFC8_text: 1 functions
-    # auto_fn_802DDCFC_text: 1 functions
-    # auto_fn_802E20FC_text: 1 functions
-    # auto_fn_8030DA1C_text: 1 functions
-    # auto_fn_8031B09C_text: 1 functions
-    # auto_fn_80376AD4_text: 1 functions
-    # auto_fn_803B2780_text: 1 functions
-    # auto_fn_803B338C_text: 1 functions
-    # auto_fn_803CCF38_text: 1 functions
-    # auto_fn_803E78B4_text: 1 functions
-    # auto_fn_80423340_text: 1 functions
-    # auto_fn_80425FB0_text: 1 functions
-    # auto_fn_804405CC_text: 1 functions
-    # auto_fn_8045824C_text: 1 functions
-    # auto_fn_80468F48_text: 1 functions
-    # auto_fn_80479940_text: 1 functions
-    # auto_fn_80490850_text: 1 functions
-    # auto_fn_8049CDA0_text: 1 functions
-    # auto_fn_804AE7C4_text: 1 functions
-    # auto_fn_804B4C20_text: 1 functions
-    # auto_fn_804C2FC8_text: 1 functions
-    # auto_fn_804C563C_text: 1 functions
-    # auto_fn_804C8748_text: 1 functions
-    # auto_fn_804CD94C_text: 1 functions
-    # auto_fn_804FF47C_text: 1 functions
-    # auto_fn_804FF964_text: 1 functions
-    # auto_fn_80501068_text: 1 functions
-    # auto_fn_80514580_text: 1 functions
-    # auto_fn_8051B904_text: 1 functions
-    # auto_fn_80521DFC_text: 1 functions
-    # auto_fn_805290FC_text: 1 functions
-    # auto_fn_80530FB4_text: 1 functions
-    # auto_fn_8053AF38_text: 1 functions
-    # auto_fn_8053C564_text: 1 functions
-    # auto_fn_8053C6CC_text: 1 functions
-    # auto_fn_8053CF48_text: 1 functions
-    # auto_fn_80545CEC_text: 1 functions
-    # auto_fn_80548C9C_text: 1 functions
-    # auto_fn_8055A444_text: 1 functions
-    # auto_fn_8056313C_text: 1 functions
-    # auto_fn_8057501C_text: 1 functions
-    # auto_fn_805AE250_text: 1 functions
-    # auto_fn_805CD990_text: 1 functions
-    # auto_fn_805D3C90_text: 1 functions
-    # auto_fn_805D41E0_text: 1 functions
-    # auto_fn_805D5690_text: 1 functions
-    # auto_fn_805D7CC0_text: 1 functions
-    # auto_fn_805E0630_text: 1 functions
-    # auto_fn_8068B39C_text: 1 functions
-    # auto_fn_8068B770_text: 1 functions
-    # auto_fn_8068BAC0_text: 1 functions
-    # auto_fn_8068BB54_text: 1 functions
-    # auto_fn_8068BC30_text: 1 functions
-    # auto_fn_8068BD60_text: 1 functions
-    # auto_fn_8068C040_text: 1 functions
-    # auto_fn_8068C164_text: 1 functions
-    # auto_fn_8068C240_text: 1 functions
-    # auto_fn_8068C370_text: 1 functions
-    # auto_fn_8068C440_text: 1 functions
-    # auto_fn_8068C4B8_text: 1 functions
-    # auto_fn_8068C72C_text: 1 functions
-    # auto_fn_8068C9A0_text: 1 functions
-    # auto_fn_8068CD2C_text: 1 functions
-    # auto_fn_8068D0B8_text: 1 functions
-    # auto_fn_8068D170_text: 1 functions
-    # auto_fn_8068D3A0_text: 1 functions
-    # auto_fn_8068D414_text: 1 functions
-    # auto_fn_8068D7B8_text: 1 functions
-    # auto_fn_8068DCF8_text: 1 functions
-    # auto_fn_8068E09C_text: 1 functions
-    # auto_fn_8068E270_text: 1 functions
-    # auto_fn_8068E3FC_text: 1 functions
-    # auto_fn_8068E554_text: 1 functions
-    # auto_fn_8068E6E8_text: 1 functions
-    # auto_fn_8068E878_text: 1 functions
-    # auto_fn_8068EA70_text: 1 functions
-    # auto_fn_8068EB20_text: 1 functions
-    # auto_fn_8068EBF8_text: 1 functions
-    # auto_fn_8068EC74_text: 1 functions
-    # auto_fn_8068ECF4_text: 1 functions
-    # auto_fn_8068EF6C_text: 1 functions
-    # auto_fn_8068EFFC_text: 1 functions
-    # auto_fn_8068F138_text: 1 functions
-    # auto_fn_8068F410_text: 1 functions
-    # auto_fn_8068F658_text: 1 functions
-    # auto_fn_8068F6D0_text: 1 functions
-    # auto_fn_8068F74C_text: 1 functions
-    # auto_fn_8068F9B8_text: 1 functions
-    # auto_fn_8068FA48_text: 1 functions
-    # auto_fn_8068FB84_text: 1 functions
-    # auto_fn_8068FE5C_text: 1 functions
-    # auto_fn_80690094_text: 1 functions
-    # auto_fn_80690230_text: 1 functions
-    # auto_fn_806903A8_text: 1 functions
-    # auto_fn_80690524_text: 1 functions
-    # auto_fn_80690630_text: 1 functions
-    # auto_fn_80690A98_text: 1 functions
-    # auto_fn_8069172C_text: 1 functions
-    # auto_fn_8069194C_text: 1 functions
-    # auto_fn_80691B80_text: 1 functions
-    # auto_fn_80691C9C_text: 1 functions
-    # auto_fn_80691D08_text: 1 functions
-    # auto_fn_80691F24_text: 1 functions
-    # auto_fn_806920C0_text: 1 functions
-    # auto_fn_806926D4_text: 1 functions
-    # auto_fn_80692C3C_text: 1 functions
-    # auto_fn_80692FF4_text: 1 functions
-    # auto_fn_806936C0_text: 1 functions
-    # auto_fn_80693758_text: 1 functions
-    # auto_fn_80693884_text: 1 functions
-    # auto_fn_80693AB8_text: 1 functions
-    # auto_fn_80694008_text: 1 functions
-    # auto_fn_80694048_text: 1 functions
-    # auto_fn_8069407C_text: 1 functions
-    # auto_fn_806943B8_text: 1 functions
-    # auto_fn_806945A4_text: 1 functions
-    # auto_fn_80694790_text: 1 functions
-    # auto_fn_80694C38_text: 1 functions
-    # auto_fn_806950E0_text: 1 functions
-    # auto_fn_8069519C_text: 1 functions
-    # auto_fn_80695230_text: 1 functions
-    # auto_fn_80695270_text: 1 functions
-    # auto_fn_806952C4_text: 1 functions
-    # auto_fn_80695720_text: 1 functions
-    # auto_fn_806958E0_text: 1 functions
-    # auto_fn_806959D8_text: 1 functions
-    # auto_fn_80695A50_text: 1 functions
-    # auto_fn_80695B28_text: 1 functions
-    # auto_fn_806966F4_text: 1 functions
-    # auto_fn_806968A4_text: 1 functions
-    # auto_fn_80696A54_text: 1 functions
-    # auto_fn_80696FA8_text: 1 functions
-    # auto_fn_806974B4_text: 1 functions
-    # auto_fn_80705300_text: 1 functions
-    # auto_fn_8070B060_text: 1 functions
-    # auto_fn_80713480_text: 1 functions
-    # auto_fn_80716030_text: 1 functions
-    # auto_fn_80718780_text: 1 functions
-    # auto_fn_8071D0D0_text: 1 functions
-    # auto_fn_80721880_text: 1 functions
-    # auto_fn_80725C80_text: 1 functions
-    # auto_fn_80725D90_text: 1 functions
-    # auto_fn_807263D0_text: 1 functions
-    # auto_fn_807267C0_text: 1 functions
-    # auto_fn_8072D180_text: 1 functions
-    # auto_imbue__Q210Metrowerk_text: 1 functions
-    # auto_overflow__Q210Metrow_text: 1 functions
-    # auto_seekoff__Q210Metrowe_text: 1 functions
-    # auto_seekpos__Q210Metrowe_text: 1 functions
-    # auto_setbuf__Q210Metrower_text: 1 functions
-    # auto_sync__Q210Metrowerks_text: 1 functions
-    # auto_underflow__Q210Metro_text: 1 functions
-# ==== END GENERATED: auto TU inventory ====

@@ -1,222 +1,217 @@
-// High-level C reconstruction of RVL_SDK/src/revolution/hbm/syn
-// No inline asm, no register tricks. Matches retail via EQUIVALENT_MATCH.
+// Follows homebuttonLib/sound/syn.cpp of github.com/zeldaret/tp (CC0).
+
+#include "sound/syn.h"
 
 #include <types.h>
-#include <revolution/os/OSInterrupt.h>
-#include <revolution/ax/AXVPB.h>
-#include <revolution/ax/AXAlloc.h>
 
-#ifdef __cplusplus
-extern "C" {
-#endif
+#include "sound/synprivate.h"
 
-// ---- HBMSYNVOICE - per-voice entry (size 0x4C) ----
-typedef struct HBMSYNVOICE {
-    u32 index;               // 0x00
-    AXVPB* axvpb;            // 0x04 - attached mixer channel / AX voice
-    struct HBMSYNSYNTH* synth; // 0x08 - owning synthesizer
-    u8 rest[0x4C - 0x0C];    // 0x0C-0x4B - rest of voice state
-} HBMSYNVOICE;
+#include "sound/mix.h"
 
-// ---- HBMSYNSYNTH - synthesizer instance structure ----
-// Offsets inferred from retail ASM (syn.c, synctrl.c, synvoice.c, seq.c)
-typedef struct HBMSYNSYNTH {
-    struct HBMSYNSYNTH* next;   // 0x00 - linked-list next
-    void* dataSections[6];      // 0x04-0x18 - pointers into sound data
-    u32  field1C;               // 0x1C - playback speed param (from r5)
-    u32  field20;               // 0x20 - playback speed param (from r5 + 0x80000000)
-    u32  field24;               // 0x24 - playback speed param (from r5 << 1)
-    u8   pad28[0x68 - 0x28];   // 0x28-0x67
-    u32  masterVolume;          // 0x68 - master volume (<< 16)
-    u8   pad6C[0xFC - 0x6C];   // 0x6C-0xFB
-    u8   midiBuffer[0x300];    // 0xFC-0x3FB - MIDI input buffer
-    u8*  midiWritePtr;          // 0x3FC - current write pos in midiBuffer
-    u32  midiCount;             // 0x400 - number of MIDI bytes received
-    u32  activeVoiceFlag;       // 0x404 - non-zero when voices are active
-    u32  voiceTable[0x800];     // 0x408-0x2407 - 2048 per-voice entries (16 ch x 128)
-} HBMSYNSYNTH;
+#include <revolution/AX.h>
+#include <revolution/OS.h>
 
-// ---- BSS globals (single contiguous .bss block) ----
-HBMSYNSYNTH* __HBMSYNSynthList;       // .bss:0x0 | size 4
-HBMSYNVOICE* __HBMSYNVoice;           // .bss:0x4 | size 4 - pointer to voice array
-HBMSYNVOICE __s_HBMSYNVoice[16];      // .bss:0x8 | size 0x4C0 - the voice array
-static u32 __init;                    // .bss:0x4C8 | size 4 - init flag
+#define POINTER_ADD_TYPE(type_, ptr_, offset_) ((type_)((u32)(ptr_) + (u32)(offset_)))
 
-// Forward declarations of external functions in the HBM/OS/AX subsystems
-void __HBMSYNResetAllControllers(struct HBMSYNSYNTH*);
-void __HBMSYNRunInputBufferEvents(struct HBMSYNSYNTH*);
-void __HBMSYNServiceVoice(u32);
-void HBMMIXReleaseChannel(AXVPB*);
-void HBMFreeIndexByKey(s32);
-BOOL AXIsInit(void);
+#define HBMSYN_MAX_VOICES	0x10
 
-// ---- Function implementations ----
+static void __HBMSYNAddSynthToList(HBMSYNSYNTH *synth);
+static void __HBMSYNRemoveSynthFromList(HBMSYNSYNTH *synth);
 
-void __HBMSYNRemoveSynthFromList__FP11HBMSYNSYNTH(HBMSYNSYNTH* synth)
+// .bss
+static HBMSYNSYNTH *__HBMSYNSynthList;
+HBMSYNVOICE *__HBMSYNVoice;
+static HBMSYNVOICE __s_HBMSYNVoice[HBMSYN_MAX_VOICES];
+static int __init;
+
+static void __HBMSYNAddSynthToList(HBMSYNSYNTH *synth)
 {
-    BOOL intr = OSDisableInterrupts();
-    HBMSYNSYNTH* first = NULL;
-    HBMSYNSYNTH* last = NULL;
-    HBMSYNSYNTH* cur = __HBMSYNSynthList;
+	BOOL intrStatus = OSDisableInterrupts(); /* int old; */
 
-    while (cur != NULL) {
-        if (cur != synth) {
-            if (first != NULL) {
-                last->next = cur;
-                last = cur;
-            } else {
-                last = cur;
-                first = cur;
-            }
-        }
-        cur = cur->next;
-    }
+	if (__HBMSYNSynthList)
+		synth->next = __HBMSYNSynthList;
+	else
+		synth->next = NULL;
 
-    if (last != NULL) {
-        last->next = NULL;
-    }
+	__HBMSYNSynthList = synth;
 
-    __HBMSYNSynthList = first;
-    OSRestoreInterrupts(intr);
+	OSRestoreInterrupts(intrStatus);
+}
+
+static void __HBMSYNRemoveSynthFromList(HBMSYNSYNTH *synth)
+{
+	HBMSYNSYNTH *tempHead, *tempTail;
+	HBMSYNSYNTH *tempSynth;
+
+	BOOL intrStatus = OSDisableInterrupts(); /* int old; */
+
+	tempHead = NULL;
+	tempTail = NULL;
+
+	for (tempSynth = __HBMSYNSynthList; tempSynth; tempSynth = tempSynth->next)
+	{
+		if (tempSynth != synth)
+		{
+			if (tempHead)
+			{
+				tempTail->next = tempSynth;
+				tempTail = tempSynth;
+			}
+			else
+			{
+				tempTail = tempSynth;
+				tempHead = tempTail;
+			}
+		}
+	}
+
+	if (tempTail)
+		tempTail->next = NULL;
+
+	__HBMSYNSynthList = tempHead;
+
+	OSRestoreInterrupts(intrStatus);
+
 }
 
 void HBMSYNInit(void)
 {
-    s32 i;
+	int i;
 
-    if (!AXIsInit()) {
-        return;
-    }
+	ASSERTLINE(95, AXIsInit());
 
-    if (__init != 0) {
-        return;
-    }
+	if (AXIsInit() && !__init)
+	{
+		__HBMSYNVoice = __s_HBMSYNVoice;
 
-    __HBMSYNVoice = __s_HBMSYNVoice;
+		for (i = 0; i < HBMSYN_MAX_VOICES; ++i)
+			__HBMSYNVoice[i].synth = NULL;
 
-    for (i = 0; i < 16; i++) {
-        __HBMSYNVoice[i].synth = NULL;
-    }
-
-    __HBMSYNSynthList = NULL;
-    __init = 1;
+		__HBMSYNSynthList = NULL;
+		__init = TRUE;
+	}
 }
 
 void HBMSYNQuit(void)
 {
-    __HBMSYNVoice = NULL;
-    __init = 0;
+	__HBMSYNVoice = NULL;
+	__init = FALSE;
 }
 
 void HBMSYNRunAudioFrame(void)
 {
-    if (__init == 0) {
-        return;
-    }
+	int i;
+	HBMSYNSYNTH *synth;
 
-    s32 i;
-    for (i = 0; i < 16; i++) {
-        __HBMSYNServiceVoice(i);
-    }
+	if (__init)
+	{
+		for (i = 0; i < HBMSYN_MAX_VOICES; ++i)
+			__HBMSYNServiceVoice(i);
 
-    HBMSYNSYNTH* syn = __HBMSYNSynthList;
-    while (syn != NULL) {
-        __HBMSYNRunInputBufferEvents(syn);
-        syn = syn->next;
-    }
+		for (synth = __HBMSYNSynthList; synth; synth = synth->next)
+			__HBMSYNRunInputBufferEvents(synth);
+	}
 }
 
-void HBMSYNInitSynth(HBMSYNSYNTH* syn, u32* config, u32 param3)
+void HBMSYNInitSynth(HBMSYNSYNTH *synth, u8 *wavetable, u8 *samples,
+                     u8 *zerobuffer)
 {
-    u32 v = param3 + 0x80000000;
-    u32 i, j;
+	u32 *p;
+	u32 mramBase;
+	u32 midiChannel, noteNumber;
 
-    syn->dataSections[0] = (u8*)config + config[0];
-    syn->dataSections[1] = (u8*)config + config[1];
-    syn->dataSections[2] = (u8*)config + config[2];
-    syn->dataSections[3] = (u8*)config + config[3];
-    syn->dataSections[4] = (u8*)config + config[4];
-    syn->dataSections[5] = (u8*)config + config[5];
+	ASSERTLINE(173, synth);
+	ASSERTLINE(174, wavetable);
+	ASSERTLINE(175, samples);
 
-    syn->field1C = v >> 1;
-    syn->field20 = v;
-    syn->field24 = v << 1;
+	p = (u32 *)wavetable;
+	mramBase = (u32)OSCachedToPhysical(samples);
 
-    syn->masterVolume = 0;
+	// doubled statements
+	synth->percussiveInst		= POINTER_ADD_TYPE(WTINST *,   wavetable, *p); ++p;
+	synth->melodicInst			= POINTER_ADD_TYPE(WTINST *,   wavetable, *p); ++p;
+	synth->region				= POINTER_ADD_TYPE(WTREGION *, wavetable, *p); ++p;
+	synth->art					= POINTER_ADD_TYPE(WTART *,    wavetable, *p); ++p;
+	synth->sample				= POINTER_ADD_TYPE(WTSAMPLE *, wavetable, *p); ++p;
+	synth->adpcm				= POINTER_ADD_TYPE(WTADPCM *,  wavetable, *p); ++p;
 
-    __HBMSYNResetAllControllers(syn);
+	synth->samplesBaseWord		= mramBase >> 1;
+	synth->samplesBaseByte		= mramBase;
+	synth->samplesBaseNibble	= mramBase << 1;
+	synth->masterVolume			= 0;
 
-    syn->midiWritePtr = syn->midiBuffer;
-    syn->midiCount = 0;
-    syn->activeVoiceFlag = 0;
+	__HBMSYNResetAllControllers(synth);
 
-    // Clear the voice table: 16 channels x 128 entries (0x200 bytes each)
-    for (i = 0; i < 16; i++) {
-        HBMSYNSYNTH* ch = (HBMSYNSYNTH*)((u8*)syn + i * 0x200);
-        for (j = 0; j < 128; j++) {
-            ch->voiceTable[j] = 0;
-        }
-    }
+	synth->inputPosition		= *synth->input;
+	synth->inputCounter			= 0;
+	synth->notes				= 0;
 
-    // Insert this synth into the global linked list (under interrupt lock)
-    {
-        BOOL intr = OSDisableInterrupts();
-        HBMSYNSYNTH* head = __HBMSYNSynthList;
-        if (head != NULL) {
-            syn->next = head;
-        } else {
-            syn->next = NULL;
-        }
-        __HBMSYNSynthList = syn;
-        OSRestoreInterrupts(intr);
-    }
+	for (midiChannel = 0; midiChannel < HBMSYN_NUM_MIDI_CHANNELS; ++midiChannel)
+	{
+		for (noteNumber = 0; noteNumber < HBMSYN_NUM_MIDI_NOTES; ++noteNumber)
+			synth->voice[midiChannel][noteNumber] = NULL;
+	}
+
+	__HBMSYNAddSynthToList(synth);
 }
 
-void HBMSYNQuitSynth(HBMSYNSYNTH* syn)
+void HBMSYNQuitSynth(HBMSYNSYNTH *synth)
 {
-    s32 i;
-    BOOL intr;
+	int i;
+	BOOL intrStatus = OSDisableInterrupts(); /* int old; */
 
-    intr = OSDisableInterrupts();
+	if (synth->notes)
+	{
+		for (i = 0; i < HBMSYN_MAX_VOICES; ++i)
+		{
+			HBMSYNVOICE *voice = __HBMSYNVoice + i;
 
-    if (syn->activeVoiceFlag != 0) {
-        for (i = 0; i < 16; i++) {
-            HBMSYNVOICE* v = &__HBMSYNVoice[i];
-            if (v->synth == syn) {
-                HBMMIXReleaseChannel(v->axvpb);
-                HBMFreeIndexByKey(v->axvpb->index);
-                AXFreeVoice(v->axvpb);
-                v->synth = NULL;
-            }
-        }
-    }
+			if (voice->synth == synth)
+			{
+				HBMMIXReleaseChannel(voice->axvpb);
+				HBMFreeIndexByKey(voice->axvpb->index);
+				AXFreeVoice(voice->axvpb);
+				voice->synth = NULL;
+			}
+		}
+	}
 
-    __HBMSYNRemoveSynthFromList__FP11HBMSYNSYNTH(syn);
+	__HBMSYNRemoveSynthFromList(synth);
 
-    OSRestoreInterrupts(intr);
+	OSRestoreInterrupts(intrStatus);
 }
 
-void HBMSYNMidiInput(HBMSYNSYNTH* syn, u8* data)
+void HBMSYNMidiInput(HBMSYNSYNTH *synth, u8 *input)
 {
-    u8* p;
-    p = syn->midiWritePtr;
-    *p = data[0];
-    p = syn->midiWritePtr + 1;
-    syn->midiWritePtr = p;
-    *p = data[1];
-    p = syn->midiWritePtr + 1;
-    syn->midiWritePtr = p;
-    *p = data[2];
-    p = syn->midiWritePtr + 1;
-    syn->midiWritePtr = p;
-    syn->midiCount = syn->midiCount + 1;
+	u8 *src;
+
+	ASSERTLINE(254, synth);
+	ASSERTLINE(255, input);
+
+	src = input;
+
+	// tripled statements
+	*synth->inputPosition = *src; ++synth->inputPosition; ++src;
+	*synth->inputPosition = *src; ++synth->inputPosition; ++src;
+	*synth->inputPosition = *src; ++synth->inputPosition; ++src;
+
+	++synth->inputCounter;
+
+	ASSERTMSGLINE(
+		268, synth->inputCounter < HBMSYN_INPUT_BUFFER_SIZE,
+		"synth input buffer exceeded, increase HBMSYN_INPUT_BUFFER_SIZE");
 }
 
-void HBMSYNSetMasterVolume(HBMSYNSYNTH* syn, u32 vol)
+void HBMSYNSetMasterVolume(HBMSYNSYNTH *synth, s32 dB)
 {
-    syn->masterVolume = vol << 16;
+	ASSERTLINE(277, synth);
+
+	synth->masterVolume = dB << 16;
 }
 
-#ifdef __cplusplus
+s32 HBMSYNGetMasterVolume(HBMSYNSYNTH *synth)
+{
+	ASSERTLINE(288, synth);
+
+	return synth->masterVolume >> 16;
 }
-#endif

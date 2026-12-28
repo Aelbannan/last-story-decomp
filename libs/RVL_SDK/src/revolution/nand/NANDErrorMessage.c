@@ -18,8 +18,9 @@ typedef struct {
     const char* const* messages; // at 0x8, by SCLanguage
 } NANDErrorMessage;
 
-// Errors with a message; the table below has them in the same order for each region
-#define NAND_MESSAGE_ERROR_MAX 7
+// Errors with a message; the table below has them in the same order for each region.
+// The game adds this number as a u8; that it is a constant variable and not a macro is inferred from that.
+static const u8 NAND_MESSAGE_ERROR_MAX = 7;
 
 static NANDErrorCallback NANDErrorFunc = NULL;
 

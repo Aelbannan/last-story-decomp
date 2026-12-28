@@ -1,464 +1,518 @@
-// RVL_SDK/src/revolution/hbm/HBMAxSound
-
-#include <harness_catalog.h>
+// Follows homebutton/HBMAxSound.cpp of github.com/Swiftshine/key (CC0).
 
 #include <cmath>
 
+#include <types.h>
 #include <revolution/AI.h>
+#include <revolution/ARC.h>
 #include <revolution/AX.h>
 #include <revolution/OS.h>
-#include <revolution/arc/arc.h>
-#include <revolution/hbm/HBMAxSound.hpp>
+
+#include "sound/mix.h"
+#include "sound/seq.h"
+#include "sound/syn.h"
+
+#define ARRAY_LENGTH(x) (sizeof(x) / sizeof((x)[0]))
 
 namespace homebutton {
-
-void PlaySeq(int seqId);
-void InitAxSound(const void* pWork, void* pWorkEnd, u32 workSize);
+void PlaySeq(int num);
+void InitAxSound(const void* soundData, void* mem, u32 memSize);
 void ShutdownAxSound();
 void AxSoundMain();
 void StopAllSeq();
-void SetVolumeAllSeq(float volume);
-void SetSoundMode(u32 mode);
-
+void SetVolumeAllSeq(f32 gain);
+void SetSoundMode(HBMMIXSoundMode mode);
 } // namespace homebutton
 
-// --- hard-symbol stubs (scaffold_hard_symbols) ---
+/*******************************************************************************
+ * macros
+ */
 
-// Player block layout (shared with the C-linkage HBMSEQ* imports declared in
-// revolution/hbm/HBMAxSound.hpp; global scope so the type matches the
-// header's forward declaration).
-struct HBMSEQSEQUENCE {
-    u8 pad0[0x418];          // 0x00000
-    u32 finished;            // 0x418 (synth track-end flag)
-    u8 pad1[0x2E1C - 0x41C]; // 0x41C
-    u8 inUse;                // 0x2E1C
-    u8 pad2[3];              // 0x2E1D
-    HBMSEQSEQUENCE* next;    // 0x2E20 (newer player)
-    HBMSEQSEQUENCE* prev;    // 0x2E24 (older player)
-    s32 seqId;               // 0x2E28
-};                           // stride 0x2E2C
+#define HBM_MEM_SIZE_SOUND	0x18700	/* name known from asserts */
+
+/*******************************************************************************
+ * types
+ */
+
+namespace
+{
+	// AudioSoundThreadProc message values
+	enum AudioThreadMsg
+	{
+		AudioThreadMsg_RunAudioFrame	= 1,
+		AudioThreadMsg_Exit				= 8,
+	};
+
+	// [SGLEA4]/GormitiDebug.elf:.debug_info::0x47e428
+	typedef int UserCallback(int evt, int num);
+
+	// [SGLEA4]/GormitiDebug.elf:.debug_info::0x47d9fa
+	struct SeqPlayer
+	{
+		HBMSEQSEQUENCE	seq;		// size 0x2e1c, offset 0x0000
+		bool			activeFlag;	// size 0x0001, offset 0x2e1c
+		/* 3 bytes padding */
+		SeqPlayer		*next;		// size 0x0004, offset 0x2e20
+		SeqPlayer		*prev;		// size 0x0004, offset 0x2e24
+		int				seqNum;		// size 0x0004, offset 0x2e28
+	}; // size 0x2e2c
+
+	// [SGLEA4]/GormitiDebug.elf:.debug_info::0x47e3e3
+	struct SeqPlayerList
+	{
+		SeqPlayer	*head;	// size 0x04, offset 0x00
+		SeqPlayer	*tail;	// size 0x04, offset 0x04
+	}; // size 0x08
+} // unnamed namespace
+
+// [SGLEA4]/GormitiDebug.elf:.debug_info::0x47d891
+struct HMBAxSoundWork // NOTE the misspelled tag name
+{
+	SeqPlayer		playersDefault[4];		// size 0x0b8b0, offset 0x00000
+	SeqPlayer		playersFocus[3];		// size 0x08a84, offset 0x0b8b0
+	SeqPlayerList	playerListDefault;		// size 0x00008, offset 0x14334
+	SeqPlayerList	playerListFocus;		// size 0x00008, offset 0x1433c
+	UserCallback	*userCallback;			// size 0x00004, offset 0x14344
+	AXOutCallback		oldAxRegisterCallback;	// size 0x00004, offset 0x14348
+	ARCHandle		soundArcHandle;			// size 0x0001c, offset 0x1434c
+	OSThread		mThread;				// size 0x00318, offset 0x14368
+	OSMessageQueue	mMsgQueue;				// size 0x00020, offset 0x14680
+	OSMessage		mMessageArray[4];		// size 0x00010, offset 0x146a0
+	u64				*mpThreadStack;			// size 0x00004, offset 0x146b0
+	void			*wt;					// size 0x00004, offset 0x146b4
+	void			*pcm;					// size 0x00004, offset 0x146b8
+	/* 4 bytes padding */
+}; // size 0x146c0
+
+/*******************************************************************************
+ * local function declarations
+ */
+
+namespace
+{
+	void *GetMidiDataFromArc(int num);
+	SeqPlayerList *GetUsePlayerListFromSeqNum(int num);
+	SeqPlayer *GetFreePlayer(int num);
+	void AudioFrameCallback();
+	void *AudioSoundThreadProc(void *arg);
+	void StopSeq(SeqPlayer *player);
+	void UpdateSeqPlayerList(SeqPlayerList *list);
+} // unnamed namespace
+
+/*******************************************************************************
+ * variables
+ */
+
+namespace
+{
+	// .rodata
+	static const char WT_FILENAME[] = "wt\\HomeButtonSe.wt";
+	static const char PCM_FILENAME[] = "wt\\HomeButtonSe.pcm";
+
+	// .bss
+	static HMBAxSoundWork *sWork;
+} // unnamed namespace
+
+/*******************************************************************************
+ * functions
+ */
 
 namespace {
 
-/******************************************************************************
- *
- * sWork (retail .bss 0x805DA058: pointer to the work area)
- *
- * Players: 7 HBMSEQSEQUENCE blocks of 0x2E2C bytes each.
- * The first 4 form the "normal" pool (count 4), the last 3 the "special"
- * pool (count 3, selected for seq ids 4/0x17/0x19).
- ******************************************************************************/
-struct SeqPool {
-    HBMSEQSEQUENCE* first;   // 0x00
-    HBMSEQSEQUENCE* last;    // 0x04
-};
-
-struct HBMWork {
-    HBMSEQSEQUENCE players[7];     // 0x00000 - 0x14334
-    SeqPool pool[2];               // 0x14334, 0x1433C
-    u8 pad_14344[4];               // 0x14344
-    AXOutCallback prevFrameCb;     // 0x14348
-    ARCHandle archive;             // 0x1434C (0x1C bytes)
-    OSThread thread;               // 0x14368 (0x318 bytes)
-    OSMessageQueue msgQueue;       // 0x14680 (0x20 bytes)
-    OSMessage msgBuffer[4];        // 0x146A0 (0x10 bytes)
-    u8* workEnd;                 // 0x146B0
-    u8* seqWork1;                // 0x146B4 (wt blob)
-    u8* seqWork2;                // 0x146B8 (pcm blob)
-};
-
-HBMWork* sWork;
-
-// Retail rodata: 28 filenames indexed by seq id (SOUND_FILENAME).
-extern "C" const char* SOUND_FILENAME[] = {
-    "midi\\00_home_button.mid",
-    "midi\\01_return_app.mid",
-    "midi\\02_goto_menu.mid",
-    "midi\\03_reset_app.mid",
-    "midi\\04_focus.mid",
-    "midi\\05_select.mid",
-    "midi\\06_cancel.mid",
-    "midi\\07_open_controller.mid",
-    "midi\\08_close_controller.mid",
-    "midi\\09_volume_plus.mid",
-    "midi\\10_volume_minus.mid",
-    "midi\\11_volume_plus_limit.mid",
-    "midi\\12_volume_minus_limit.mid",
-    "midi\\13_nothing_done.mid",
-    "midi\\14_vibe_on.mid",
-    "midi\\15_vibe_off.mid",
-    "midi\\16_start_connect_window.mid",
-    "midi\\17_connected1.mid",
-    "midi\\18_connected2.mid",
-    "midi\\19_connected3.mid",
-    "midi\\20_connected4.mid",
-    "midi\\21_end_connect_window.mid",
-    "midi\\22_manual_open.mid",
-    "midi\\23_manual_focus.mid",
-    "midi\\24_manual_select.mid",
-    "midi\\25_manual_scroll.mid",
-    "midi\\26_manual_cancel.mid",
-    "midi\\27_manual_return_app.mid",
-};
-
-// Sound data filenames inside the sound archive.
-
-// seq.c exports are declared in revolution/hbm/HBMAxSound.hpp (C-linkage imports).
-
-static SeqPool* GetUsePlayerListFromSeqNum(int num)
+void *GetMidiDataFromArc(int num)
 {
-    switch (num) {
-    case 4:       // HBM_SOUND_FOCUS
-    case 0x17:    // HBM_SOUND_MANUAL_FOCUS
-    case 0x19:    // HBM_SOUND_MANUAL_SCROLL
-        return &sWork->pool[1];
-    default:
-        return &sWork->pool[0];
-    }
+	// clang-format off
+	static const char *SOUND_FILENAME[] =
+	{
+		"midi\\00_home_button.mid",
+		"midi\\01_return_app.mid",
+		"midi\\02_goto_menu.mid",
+		"midi\\03_reset_app.mid",
+		"midi\\04_focus.mid",
+		"midi\\05_select.mid",
+		"midi\\06_cancel.mid",
+		"midi\\07_open_controller.mid",
+		"midi\\08_close_controller.mid",
+		"midi\\09_volume_plus.mid",
+		"midi\\10_volume_minus.mid",
+		"midi\\11_volume_plus_limit.mid",
+		"midi\\12_volume_minus_limit.mid",
+		"midi\\13_nothing_done.mid",
+		"midi\\14_vibe_on.mid",
+		"midi\\15_vibe_off.mid",
+		"midi\\16_start_connect_window.mid",
+		"midi\\17_connected1.mid",
+		"midi\\18_connected2.mid",
+		"midi\\19_connected3.mid",
+		"midi\\20_connected4.mid",
+		"midi\\21_end_connect_window.mid",
+		"midi\\22_manual_open.mid",
+		"midi\\23_manual_focus.mid",
+		"midi\\24_manual_select.mid",
+		"midi\\25_manual_scroll.mid",
+		"midi\\26_manual_cancel.mid",
+		"midi\\27_manual_return_app.mid"
+	};
+	// clang-format on
+
+	ARCFileInfo info;
+	BOOL result = ARCOpen(&sWork->soundArcHandle, SOUND_FILENAME[num], &info);
+	if (!result)
+		return NULL;
+
+	return ARCGetStartAddrInMem(&info);
 }
 
-static void StopSeq(HBMSEQSEQUENCE* p)
+SeqPlayerList *GetUsePlayerListFromSeqNum(int num)
 {
-    SeqPool* pool = GetUsePlayerListFromSeqNum(p->seqId);
+	switch (num)
+	{
+	case 4:  /* "04_focus.mid" */
+	case 23: /* "23_manual_focus.mid" */
+	case 25: /* "25_manual_scroll.mid" */
+		return &sWork->playerListFocus;
 
-    HBMSEQSetState(p, 0);
-    HBMSEQRemoveSequence(p);
-    p->inUse = 0;
-
-    if (p->prev == NULL) {
-        pool->first = p->next;
-    } else {
-        p->prev->next = p->next;
-    }
-
-    if (p->next == NULL) {
-        pool->last = p->prev;
-    } else {
-        p->next->prev = p->prev;
-    }
-
-    p->next = NULL;
-    p->prev = NULL;
+	default:
+		return &sWork->playerListDefault;
+	}
 }
 
-HBMSEQSEQUENCE* GetFreePlayer(int soundId) {
-    HBMSEQSEQUENCE* players;
-    int count;
-    HBMSEQSEQUENCE* p;
-    int i;
+SeqPlayer *GetFreePlayer(int num)
+{
+	SeqPlayer *playersArray;
+	int arraySize;
+	switch (num)
+	{
+	case 4:  /* "04_focus.mid" */
+	case 23: /* "23_manual_focus.mid" */
+	case 25: /* "25_manual_scroll.mid" */
+		playersArray = sWork->playersFocus;
+		arraySize = ARRAY_LENGTH(sWork->playersFocus);
+		break;
 
-    if (soundId == 4 || soundId == 0x17 || soundId == 0x19) {
-        players = &sWork->players[4];
-        count = 3;
-    } else {
-        players = &sWork->players[0];
-        count = 4;
-    }
+	default:
+		playersArray = sWork->playersDefault;
+		arraySize = ARRAY_LENGTH(sWork->playersDefault);
+		break;
+	}
 
-    p = NULL;
-    for (i = 0; i < count; i++) {
-        if (players[i].inUse == 0) {
-            p = &players[i];
-            p->inUse = 1;
-            break;
-        }
-    }
+	SeqPlayer *player = NULL;
+	for (int i = 0; i < arraySize; i++)
+	{
+		if (!playersArray[i].activeFlag)
+		{
+			player = &playersArray[i];
+			player->activeFlag = true;
+			break;
+		}
+	}
 
-    if (p == NULL) {
-        SeqPool* pool = GetUsePlayerListFromSeqNum(soundId);
-        p = pool->first;
-        StopSeq(pool->first);
-        p->inUse = 1;
-    }
+	if (!player)
+	{
+		SeqPlayerList *list = GetUsePlayerListFromSeqNum(num);
+		ASSERTLINE(242, list != NULL);
 
-    return p;
+		player = list->head;
+		StopSeq(list->head);
+		player->activeFlag = true;
+	}
+
+	return player;
 }
 
-void AudioFrameCallback() {
-    if (sWork != NULL) {
-        OSSendMessage(&sWork->msgQueue, reinterpret_cast<OSMessage>(1), 0);
+void AudioFrameCallback()
+{
+	if (!sWork)
+		return;
 
-        if (sWork->prevFrameCb != NULL) {
-            sWork->prevFrameCb();
-        }
-    }
+	int result = OSSendMessage(
+		&sWork->mMsgQueue, (void*)AudioThreadMsg_RunAudioFrame, 0);
+
+	if (sWork->oldAxRegisterCallback)
+		sWork->oldAxRegisterCallback();
 }
 
-void* AudioSoundThreadProc(void* /* arg */) {
-    OSMessage msg = 0;
-    HBMSEQSEQUENCE* p;
-    HBMSEQSEQUENCE* p_next;
-    SeqPool* pool;
+void *AudioSoundThreadProc(void *)
+{
+	OSMessage message = 0;
 
-    while (true) {
-        OSReceiveMessage(&sWork->msgQueue, &msg, OS_MSG_BLOCKING);
+	while (true)
+	{
+		OSReceiveMessage(&sWork->mMsgQueue, &message,
+		                 OS_MSG_BLOCKING);
 
-        if (msg == reinterpret_cast<OSMessage>(1)) {
-            HBMSEQRunAudioFrame();
-            HBMSYNRunAudioFrame();
-            HBMMIXUpdateSettings();
+		if (reinterpret_cast<u32>(message) == AudioThreadMsg_RunAudioFrame)
+		{
+			HBMSEQRunAudioFrame();
+			HBMSYNRunAudioFrame();
+			HBMMIXUpdateSettings();
 
-            if (sWork != NULL) {
-                p = sWork->pool[0].first;
-                while (p != NULL) {
-                    p_next = p->next;
-                    if (p->inUse != 0 && HBMSEQGetState(p) == 0 && p->finished == 0) {
-                        if (p->seqId == 4 || p->seqId == 0x17 || p->seqId == 0x19) {
-                            pool = &sWork->pool[1];
-                        } else {
-                            pool = &sWork->pool[0];
-                        }
+			if (sWork)
+			{
+				UpdateSeqPlayerList(&sWork->playerListDefault);
+				UpdateSeqPlayerList(&sWork->playerListFocus);
+			}
+		}
+		else if (reinterpret_cast<u32>(message) == AudioThreadMsg_Exit)
+		{
+			break;
+		}
+	}
 
-                        HBMSEQSetState(p, 0);
-                        HBMSEQRemoveSequence(p);
-                        p->inUse = 0;
-
-                        if (p->prev == NULL) {
-                            pool->first = p->next;
-                        } else {
-                            p->prev->next = p->next;
-                        }
-
-                        if (p->next == NULL) {
-                            pool->last = p->prev;
-                        } else {
-                            p->next->prev = p->prev;
-                        }
-
-                        p->next = NULL;
-                        p->prev = NULL;
-                    }
-                    p = p_next;
-                }
-
-                p = sWork->pool[1].first;
-                while (p != NULL) {
-                    p_next = p->next;
-                    if (p->inUse != 0 && HBMSEQGetState(p) == 0 && p->finished == 0) {
-                        if (p->seqId == 4 || p->seqId == 0x17 || p->seqId == 0x19) {
-                            pool = &sWork->pool[1];
-                        } else {
-                            pool = &sWork->pool[0];
-                        }
-
-                        HBMSEQSetState(p, 0);
-                        HBMSEQRemoveSequence(p);
-                        p->inUse = 0;
-
-                        if (p->prev == NULL) {
-                            pool->first = p->next;
-                        } else {
-                            p->prev->next = p->next;
-                        }
-
-                        if (p->next == NULL) {
-                            pool->last = p->prev;
-                        } else {
-                            p->next->prev = p->prev;
-                        }
-
-                        p->next = NULL;
-                        p->prev = NULL;
-                    }
-                    p = p_next;
-                }
-            }
-        } else if (msg == reinterpret_cast<OSMessage>(8)) {
-            return NULL;
-        }
-    }
+	return NULL;
 }
 
-// Retail anonymous-namespace rodata anchors (mangled @unnamed@ form).
-static const char WT_FILENAME[0x14] = "wt\\HomeButtonSe.wt";
-static const char PCM_FILENAME[0x14] = "wt\\HomeButtonSe.pcm";
+void StopSeq(SeqPlayer *player)
+{
+	SeqPlayerList *list = GetUsePlayerListFromSeqNum(player->seqNum);
 
-} // namespace
+	HBMSEQSetState(&player->seq, 0);
+	HBMSEQRemoveSequence(&player->seq);
+
+	player->activeFlag = false;
+
+	// remove from linked list
+
+	if (!player->prev)
+		list->head = player->next;
+	else
+		player->prev->next = player->next;
+
+	if (!player->next)
+		list->tail = player->prev;
+	else
+		player->next->prev = player->prev;
+
+	player->next = NULL;
+	player->prev = NULL;
+}
+
+void UpdateSeqPlayerList(SeqPlayerList *list)
+{
+	SeqPlayer *current = list->head;
+	for (SeqPlayer *next; current; current = next)
+	{
+		next = current->next;
+
+		if (current->activeFlag && HBMSEQGetState(&current->seq) == 0
+		    && !current->seq.synth.notes)
+		{
+			StopSeq(current);
+		}
+	}
+}
+
+} // unnamed namespace
 
 namespace homebutton {
 
-void PlaySeq(int seqId) {
-    ARCFileInfo fileInfo;
-    const u8* pData;
-
-    if (ARCOpen(&sWork->archive, SOUND_FILENAME[seqId], &fileInfo) != 0) {
-        pData = static_cast<const u8*>(ARCGetStartAddrInMem(&fileInfo));
-    } else {
-        pData = NULL;
-    }
-
-    if (pData != NULL) {
-        HBMSEQSEQUENCE* player = GetFreePlayer(seqId);
-        SeqPool* pool;
-
-        HBMSEQAddSequence(player, pData, sWork->seqWork1, sWork->seqWork2, 0);
-        HBMSEQSetState(player, 1);
-        player->seqId = seqId;
-
-        if (seqId == 4 || seqId == 0x17 || seqId == 0x19) {
-            pool = &sWork->pool[1];
-        } else {
-            pool = &sWork->pool[0];
-        }
-
-        if (pool->last == NULL) {
-            pool->first = player;
-            pool->last = player;
-            player->next = NULL;
-            player->prev = NULL;
-        } else {
-            pool->last->next = player;
-            player->prev = pool->last;
-            player->next = NULL;
-            pool->last = player;
-        }
-    }
-}
-
-void InitAxSound(const void* pWork, void* pWorkEnd, u32 workSize) {
-    HBMWork* work;
-    ARCFileInfo fileInfo;
-    ARCFileInfo fileInfo2;
-    u32 intr;
-    int i;
-
-    if (workSize < 0x18700) {
-        return;
-    }
-
-    if (AICheckInit() == 0) {
-        AIInit(NULL);
-        AXInit();
-    }
-
-    HBMMIXInit();
-    HBMSYNInit();
-    HBMSEQInit();
-
-    work = static_cast<HBMWork*>(pWorkEnd);
-
-    for (i = 0; i < 7; i++) {
-        work->players[i].inUse = 0;
-        work->players[i].next = NULL;
-        work->players[i].prev = NULL;
-    }
-
-    work->seqWork1 = NULL;
-    work->seqWork2 = NULL;
-    work->workEnd = reinterpret_cast<u8*>(pWorkEnd) + 0x14700;
-    work->pool[0].first = NULL;
-    work->pool[0].last = NULL;
-    work->pool[1].first = NULL;
-    work->pool[1].last = NULL;
-    work->prevFrameCb = NULL;
-
-    if (ARCInitHandle(const_cast<void*>(pWork), &work->archive) != 0) {
-        if (ARCOpen(&work->archive, WT_FILENAME, &fileInfo) != 0) {
-            work->seqWork1 = static_cast<u8*>(ARCGetStartAddrInMem(&fileInfo));
-            if (ARCOpen(&work->archive, PCM_FILENAME, &fileInfo2) != 0) {
-                work->seqWork2 = static_cast<u8*>(ARCGetStartAddrInMem(&fileInfo2));
-                OSInitMessageQueue(&work->msgQueue, work->msgBuffer, 4);
-                if (OSCreateThread(
-                        &work->thread, AudioSoundThreadProc, NULL,
-                        work->workEnd + workSize - 0x14700,
-                        workSize - 0x14700, 4, 0) != 0) {
-                    sWork = work;
-                    OSResumeThread(&work->thread);
-                    intr = OSDisableInterrupts();
-                    work->prevFrameCb =
-                        AXRegisterCallback(AudioFrameCallback);
-                    OSRestoreInterrupts(intr);
-                }
-            }
-        }
-    }
-}
-
-void ShutdownAxSound() {
-    if (sWork != NULL) {
-        StopAllSeq();
-        AXRegisterCallback(sWork->prevFrameCb);
-        OSJamMessage(&sWork->msgQueue, reinterpret_cast<OSMessage>(8),
-                     OS_MSG_BLOCKING);
-        OSJoinThread(&sWork->thread, NULL);
-        HBMSEQQuit();
-        HBMSYNQuit();
-        HBMMIXQuit();
-        sWork = NULL;
-    }
-}
-
-void AxSoundMain() {}
-
-void StopAllSeq() {
-    if (sWork == NULL) {
-        return;
-    }
-
-    {
-        int i;
-
-        for (i = 0; i < 4; i++) {
-            HBMSEQSEQUENCE* const p = &sWork->players[i];
-            if (p->inUse != 0) {
-                StopSeq(p);
-            }
-        }
-    }
-
-    {
-        int i;
-
-        for (i = 0; i < 3; i++) {
-            HBMSEQSEQUENCE* const p = &sWork->players[4] + i;
-            if (p->inUse != 0) {
-                StopSeq(p);
-            }
-        }
-    }
-}
-
-void SetVolumeAllSeq(float volume)
+void PlaySeq(int num)
 {
-    int vol;
+	void *midi = GetMidiDataFromArc(num);
+	if (!midi)
+		return;
 
-    if (sWork == NULL) {
-        return;
-    }
+	SeqPlayer *player = GetFreePlayer(num);
+	HBMSEQAddSequence(&player->seq, static_cast<u8 *>(midi),
+	                  static_cast<u8 *>(sWork->wt),
+	                  static_cast<u8 *>(sWork->pcm), 0);
+	HBMSEQSetState(&player->seq, 1);
+	player->seqNum = num;
 
-    if (volume <= 0.0f) {
-        vol = -0x388;
-    } else {
-        vol = (int)(std::log10(volume) * 20.0f * 10.0f);
-    }
+	SeqPlayerList *list = GetUsePlayerListFromSeqNum(num);
+	if (!list->tail)
+	{
+		list->head = player;
+		list->tail = player;
 
-    if (vol > 0x3C) {
-        vol = 0x3C;
-    }
-    if (vol < -0x388) {
-        vol = -0x388;
-    }
+		player->next = NULL;
+		player->prev = NULL;
+	}
+	else
+	{
+		list->tail->next = player;
 
-    {
-        int i;
-        for (i = 0; i < 4; i++) {
-            HBMSEQSEQUENCE* players = &sWork->players[i];
-            if (players->inUse != 0) {
-                HBMSEQSetVolume(players, vol);
-            }
-        }
-    }
-    {
-        int i;
-        for (i = 0; i < 3; i++) {
-            HBMSEQSEQUENCE* players = &sWork->players[4] + i;
-            if (players->inUse != 0) {
-                HBMSEQSetVolume(players, vol);
-            }
-        }
-    }
+		player->prev = list->tail;
+		player->next = NULL;
+
+		list->tail = player;
+	}
 }
 
-void SetSoundMode(u32 mode) { HBMMIXSetSoundMode(mode); }
+void InitAxSound(const void *soundData, void *mem, u32 memSize)
+{
+	ASSERTLINE(437, memSize >= HBM_MEM_SIZE_SOUND);
+	if (memSize < HBM_MEM_SIZE_SOUND)
+		return;
+
+	if (!AICheckInit())
+	{
+		AIInit(NULL);
+		AXInit();
+	}
+
+	HBMMIXInit();
+	HBMSYNInit();
+	HBMSEQInit();
+
+	HMBAxSoundWork *work = static_cast<HMBAxSoundWork *>(mem);
+
+	for (int i = 0; i < (int)ARRAY_LENGTH(work->playersDefault); i++)
+	{
+		work->playersDefault[i].activeFlag = false;
+		work->playersDefault[i].next = NULL;
+		work->playersDefault[i].prev = NULL;
+	}
+
+	for (int i = 0; i < (int)ARRAY_LENGTH(work->playersFocus); i++)
+	{
+		work->playersFocus[i].activeFlag = false;
+		work->playersFocus[i].next = NULL;
+		work->playersFocus[i].prev = NULL;
+	}
+
+	work->wt = NULL;
+	work->pcm = NULL;
+	work->mpThreadStack = reinterpret_cast<u64 *>(
+		reinterpret_cast<u32>(mem) + (HBM_MEM_SIZE_SOUND - 0x4000));
+	work->playerListDefault.head = NULL;
+	work->playerListDefault.tail = NULL;
+	work->playerListFocus.head = NULL;
+	work->playerListFocus.tail = NULL;
+	work->oldAxRegisterCallback = NULL;
+
+	BOOL result =
+		ARCInitHandle(const_cast<void *>(soundData), &work->soundArcHandle);
+	if (!result)
+		return;
+
+	ARCFileInfo wtInfo;
+	result = ARCOpen(&work->soundArcHandle, WT_FILENAME, &wtInfo);
+	if (!result)
+		return;
+
+	work->wt = ARCGetStartAddrInMem(&wtInfo);
+
+	ARCFileInfo pcmInfo;
+	result = ARCOpen(&work->soundArcHandle, PCM_FILENAME, &pcmInfo);
+	if (!result)
+		return;
+
+	work->pcm = ARCGetStartAddrInMem(&pcmInfo);
+
+	OSInitMessageQueue(&work->mMsgQueue, work->mMessageArray,
+	                   ARRAY_LENGTH(work->mMessageArray));
+
+	// would rather the math be (void *)((u32)p + x), but that messes up release
+	result = OSCreateThread(&work->mThread, AudioSoundThreadProc, NULL,
+	                        reinterpret_cast<u8 *>(work->mpThreadStack)
+	                            + memSize - (HBM_MEM_SIZE_SOUND - 0x4000),
+	                        memSize - (HBM_MEM_SIZE_SOUND - 0x4000), 4,
+	                        0);
+	if (!result)
+		return;
+
+	sWork = work;
+	OSResumeThread(&work->mThread);
+
+	BOOL intrStatus = OSDisableInterrupts(); /* int old */
+
+	work->oldAxRegisterCallback = AXRegisterCallback(&AudioFrameCallback);
+
+	OSRestoreInterrupts(intrStatus);
+}
+
+void ShutdownAxSound()
+{
+	if (!sWork)
+		return;
+
+	StopAllSeq();
+	AXRegisterCallback(sWork->oldAxRegisterCallback);
+
+	int result = OSJamMessage(&sWork->mMsgQueue, (void*)AudioThreadMsg_Exit,
+	                             OS_MSG_BLOCKING);
+	ASSERTLINE(540, result);
+
+	OSJoinThread(&sWork->mThread, NULL);
+	HBMSEQQuit();
+	HBMSYNQuit();
+	HBMMIXQuit();
+	sWork = NULL;
+}
+
+void AxSoundMain()
+{
+	if (!sWork)
+		return;
+
+	// stripped stuff? no idea
+	(void)0;
+}
+
+void StopAllSeq()
+{
+	if (!sWork)
+		return;
+
+	for (int i = 0; i < (int)ARRAY_LENGTH(sWork->playersDefault); i++)
+	{
+		SeqPlayer &player = sWork->playersDefault[i];
+
+		if (player.activeFlag)
+			StopSeq(&player);
+	}
+
+	ASSERTLINE(591, sWork->playerListDefault.head == NULL);
+	ASSERTLINE(592, sWork->playerListDefault.tail == NULL);
+
+	for (int i = 0; i < (int)ARRAY_LENGTH(sWork->playersFocus); i++)
+	{
+		SeqPlayer &player = sWork->playersFocus[i];
+
+		if (player.activeFlag)
+			StopSeq(&player);
+	}
+
+	ASSERTLINE(603, sWork->playerListFocus.head == NULL);
+	ASSERTLINE(604, sWork->playerListFocus.tail == NULL);
+}
+
+void SetVolumeAllSeq(f32 gain)
+{
+	if (!sWork)
+		return;
+
+	s32 db = gain <= 0.0f ? -904
+	                      : static_cast<s32>(std::log10(gain) * 20.0f * 10.0f);
+
+	// clamp
+	if (db > 60)
+		db = 60;
+
+	if (db < -904)
+		db = -904;
+
+	for (int i = 0; i < (int)ARRAY_LENGTH(sWork->playersDefault); i++)
+	{
+		SeqPlayer &player = sWork->playersDefault[i];
+
+		if (player.activeFlag)
+			HBMSEQSetVolume(&player.seq, db);
+	}
+
+	for (int i = 0; i < (int)ARRAY_LENGTH(sWork->playersFocus); i++)
+	{
+		SeqPlayer &player = sWork->playersFocus[i];
+
+		if (player.activeFlag)
+			HBMSEQSetVolume(&player.seq, db);
+	}
+}
+
+void SetSoundMode(HBMMIXSoundMode mode)
+{
+	HBMMIXSetSoundMode(mode);
+}
 
 } // namespace homebutton

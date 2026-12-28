@@ -1,108 +1,77 @@
-// Decompiled RVL_SDK/src/revolution/hbm/synvoice
-// High-level C reconstruction - no inline asm, no register tricks
-// Typed-struct variant: raw byte-offset arithmetic replaced by struct field access.
+// Follows homebuttonLib/sound/synvoice.cpp of github.com/zeldaret/tp (CC0).
 
-#include <harness_catalog.h>
-#include <revolution/AX/AXVPB.h>
-#include <revolution/AX/AXAlloc.h>
+#include "sound/synprivate.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
+#include <types.h>
 
-// Forward declarations of external HBM functions
-void HBMMIXReleaseChannel(AXVPB* channel);
-s32 HBMGetIndex(s32 key);
-void HBMFreeIndex(s32 key);
-void HBMFreeIndexByKey(s32 key);
+#include "sound/mix.h"
 
-// Forward declarations of other syn functions called from this TU
-void __HBMSYNRunVolumeEnvelope(void* voice);
-void __HBMSYNUpdateMix(void* voice);
-void __HBMSYNUpdateSrc(void* voice);
+#include <revolution/AX.h>
+#include <revolution/OS.h>
 
-// Per-voice state struct (must be 0x4C total for voice array indexing)
-typedef struct HBMSYNVoice {
-    u8  _pad0[0x04];          // 0x00
-    AXVPB* mixChannel;        // 0x04 - AXVPB* mix channel (was void*)
-    struct HBMSYNSYNTH* synth; // 0x08 - owning synthesizer (was void* voiceDataBase)
-    u8   voiceIndex;          // 0x0C - row in synth's voice grid
-    u8   voiceColumn;         // 0x0D - col in synth's voice grid
-    u8   _pad0E[0x12];        // 0x0E-0x1F
-    u32  flags;               // 0x20 - if 0, voice can transition to release
-    u8   _pad24[0x0C];        // 0x24-0x2F
-    u32  state;               // 0x30 - 3=release, 4=done
-    u8   _pad34[0x18];        // 0x34-0x4B (0x4C total)
-} HBMSYNVoice;
-
-// Synthesizer instance layout (mirrors syn.c HBMSYNSYNTH; only the
-// fields this TU touches are named).
-typedef struct HBMSYNSYNTH {
-    u8  _pad0[0x404];          // 0x00-0x403
-    u32 activeVoiceFlag;       // 0x404 - non-zero when voices are active
-    HBMSYNVoice* voiceTable[16][128];   // 0x408 - 16 rows x 128 cols, row stride 0x200
-} HBMSYNSYNTH;
-
-// Voice pointer - points to the dynamically allocated voice state table
-extern HBMSYNVoice* __HBMSYNVoice;
-
-void __HBMSYNClearVoiceReferences(void* p)
+void __HBMSYNClearVoiceReferences(void *p)
 {
-    HBMSYNVoice* voice;
-    AXVPB* vpb;
-    HBMSYNSYNTH* synth;
-    u32 voiceIndex;
+	AXVPB *axvpb;
+	HBMSYNSYNTH *synth;
+	HBMSYNVOICE *voice;
+	int index;
 
-    vpb = (AXVPB*)p;
-    synth = (HBMSYNSYNTH*)vpb->userContext;
-    voiceIndex = HBMGetIndex((s32)vpb->index);
-    HBMFreeIndex(voiceIndex);
-    voice = &__HBMSYNVoice[voiceIndex];
-    HBMMIXReleaseChannel(vpb);
+	ASSERTLINE(27, p);
 
-    if (synth->voiceTable[voice->voiceIndex][voice->voiceColumn] == voice) {
-        synth->voiceTable[voice->voiceIndex][voice->voiceColumn] = NULL;
-    }
+	axvpb = (AXVPB *)p;
+	synth = (HBMSYNSYNTH *)axvpb->userContext;
 
-    voice->synth = NULL;
-    synth->activeVoiceFlag--;
+	index = HBMGetIndex(axvpb->index);
+	HBMFreeIndex(index);
+
+	voice = __HBMSYNVoice + index;
+	HBMMIXReleaseChannel(axvpb);
+
+	if (synth->voice[voice->midiChannel][voice->keyNum] == voice)
+		synth->voice[voice->midiChannel][voice->keyNum] = NULL;
+
+	voice->synth = NULL;
+	--synth->notes;
 }
 
-void __HBMSYNSetVoiceToRelease(HBMSYNVoice* voice)
+void __HBMSYNSetVoiceToRelease(HBMSYNVOICE *voice)
 {
-    voice->state = 3;
+	ASSERTLINE(53, voice);
+
+	voice->veState = EnvStateRelease;
 }
 
-void __HBMSYNServiceVoice(u32 voiceIndex)
+void __HBMSYNServiceVoice(int i)
 {
-    HBMSYNVoice* voice = &__HBMSYNVoice[voiceIndex];
-    HBMSYNSYNTH* synth = voice->synth;
+	HBMSYNVOICE *voice = __HBMSYNVoice + i;
+	HBMSYNSYNTH *synth = voice->synth;
 
-    if (synth == NULL) {
-        return;
-    }
+	if (!synth)
+		return;
 
-    if (voice->flags == 0 && voice->mixChannel->pb.state == 0) {
-        if (synth->voiceTable[voice->voiceIndex][voice->voiceColumn] == voice) {
-            synth->voiceTable[voice->voiceIndex][voice->voiceColumn] = NULL;
-        }
-        voice->state = 4;
-    }
+	if (voice->type == VoiceTypeNormal && voice->axvpb->pb.state == 0)
+	{
+		if (synth->voice[voice->midiChannel][voice->keyNum] == voice)
+			synth->voice[voice->midiChannel][voice->keyNum] = NULL;
 
-    __HBMSYNRunVolumeEnvelope(voice);
+		voice->veState = EnvStateEnd;
+	}
 
-    if (voice->state == 4) {
-        voice->synth = NULL;
-        HBMMIXReleaseChannel(voice->mixChannel);
-        HBMFreeIndexByKey(voice->mixChannel->index);
-        AXFreeVoice(voice->mixChannel);
-        synth->activeVoiceFlag--;
-    } else {
-        __HBMSYNUpdateMix(voice);
-        __HBMSYNUpdateSrc(voice);
-    }
+	__HBMSYNRunVolumeEnvelope(voice);
+
+	if (voice->veState == EnvStateEnd)
+	{
+		voice->synth = NULL;
+
+		HBMMIXReleaseChannel(voice->axvpb);
+		HBMFreeIndexByKey(voice->axvpb->index);
+		AXFreeVoice(voice->axvpb);
+
+		--synth->notes;
+	}
+	else
+	{
+		__HBMSYNUpdateMix(voice);
+		__HBMSYNUpdateSrc(voice);
+	}
 }
-
-#ifdef __cplusplus
-}
-#endif

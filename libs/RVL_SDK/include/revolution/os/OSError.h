@@ -14,6 +14,10 @@ typedef struct OSContext;
     if (!(exp))                                                                \
     OSPanic(__FILE__, __LINE__, __VA_ARGS__)
 
+// Asserts of the SDK, which are off in the release version. The number is the line in the original file.
+#define ASSERTLINE(line, cond) (void)0
+#define ASSERTMSGLINE(line, cond, msg) (void)0
+
 typedef enum {
     OS_ERR_SYSTEM_RESET,
     OS_ERR_MACHINE_CHECK,

@@ -1,80 +1,48 @@
 # Scaffold files & naming pipeline
 
-The tools in `tools/` recover class structure and names from the binary. Run them
-in order; each is idempotent (safe to re-run).
-
-```sh
-python3 tools/recover_rtti.py        # Stage A: vtables/typeinfo/methods  -> rtti.json
-python3 tools/match_rso.py           # Stage B: RSO names -> method sets    -> rtti_names.json
-python3 tools/gen_splits.py          # Stage C: class-based splits.txt     (contiguous classes)
-python3 tools/scaffold.py            # Stage D: headers + stubs + configure.py + TU inventory
-python3 tools/apply_names.py         # Stage E: rename fn_XXXX in symbols.txt from mangled names
-python3 tools/name_tus_from_strings.py  # Stage F: name TUs from embedded __FILE__ assert strings
-```
-Then `ninja` (dtk splits/analyzes from splits.txt + symbols.txt).
+This is how the project got its first class names, files and stubs. **It is history, not a step of the build**: the
+sources, `configure.py` and `config/SLSEXJ/splits.txt` have been edited by hand since, and three of the tools below
+would overwrite that work.
 
 ## Current state
 
-- **88 named TUs** in the build: 79 class TUs + 8 recovered from assert strings +
-  the `__init_cpp_exceptions` runtime. All 88 compile with mwcc (GC/3.0a5.2) as
-  NonMatching objects in the generated `game` lib (`configure.py`).
-- **~399 unattributed auto TUs** — commented inventory in `configure.py` with
-  per-TU function counts; rename in `splits.txt` then enable in the `game` lib.
-- **Progress**: `python3 configure.py progress` → 0/88 matched (0% decompiled).
-- Build is byte-exact (`build.sha1` passes).
+- `config/SLSEXJ/splits.txt` names a file for all of the code. The only unit that dtk still generates itself holds a
+  piece of `.rodata`.
+- The generated `auto_*.cpp` and `auto_*.h` files are deleted, and so is the list of `auto_*` units at the end of
+  `configure.py`. Nothing needs them.
+- Game code is built with `Wii/1.5`, the libraries with the compilers that their version strings name. See the groups
+  in `configure.py`.
+- Run `python configure.py progress` after a build for the current numbers. The build is byte-exact (`build.sha1`).
 
-## What each stage produces
+## The tools
 
-**Stage A** (`recover_rtti.py`)
-Scans the DOL for vtables (`{typeinfo, offset, methods...}` runs of code pointers)
-and typeinfo structures (`{name_ptr, base_list}`). Output:
-- 887 vtables, 16,971 virtual methods
-- 872 classes named from RTTI strings (e.g. `atn::Task`, `AI::Script::AI_quark01`,
-  `nw4hbm::lyt::Pane`, `Event::Actor`, ...)
+| Tool | What it did | Today |
+|---|---|---|
+| `tools/recover_rtti.py` | vtables, type names and virtual methods from the DOL -> `build/SLSEXJ/rtti.json` | only writes to `build/` |
+| `tools/match_rso.py` | names from `LastWorld_tools.rso` for these methods -> `build/SLSEXJ/rtti_names.json` | only writes to `build/`; needs the RSO file at the path in the script |
+| `tools/gen_splits.py` | one file for each class whose methods lie together | **do not run**: writes `splits.txt` anew |
+| `tools/scaffold.py` | headers and stubs of the classes, `auto_*` files, the lists in `configure.py` | **do not run**: see below |
+| `tools/apply_names.py` | names of matched methods in `symbols.txt` | only touches symbols that are still `fn_*` |
+| `tools/name_tus_from_strings.py` | files from the `__FILE__` strings of asserts | **do not run**: changes `splits.txt` |
 
-**Stage B** (`match_rso.py`)
-Demangles all 12,769 symbols of `LastWorld_tools.rso` (the disc's tools module,
-built from the same engine with the same compiler) and:
-- matches RSO vtables to DOL vtables for exact slot->name mapping
-  (315 methods across 22 classes, e.g. the entire `nw4hbm::lyt::Pane` vtable)
-- collects per-class method-name candidate sets (714 classes) for unverified slots
+`tools/scaffold.py` replaces the part of `configure.py` between the markers `GENERATED: named TU objects` with a list
+of `NonMatching` objects for one old compiler, writes `auto_*` files and the list of `auto_*` units again, and deletes
+sources that it does not know.
 
-**Stage C** (`scaffold.py`)
-- `include/<ns>/<Class>.h` — 845 class declarations with virtual methods,
-  slot indices, and vtable addresses
-- `src/<ns>/<Class>.cpp` — 845 stub implementations (`/* TODO */`)
-- `build/SLSEXJ/vtable_method_map.txt` — `addr Class::method` lines for all 315
-  exact-matched methods (use to rename `fn_*` symbols in `symbols.txt`)
+## Adding or changing a file
 
-**Stage D** (`gen_splits.py`)
-Turns classes into translation units in `config/SLSEXJ/splits.txt`: for each class
-whose virtual methods form a single contiguous cluster (compiled as one .cpp),
-it emits `ns/Class.cpp:` with the exact `.text` range. Current: **79 class TUs**
-(others are skipped when methods are scattered — e.g. `atn::Task` — or ranges
-overlap recovered duplicates). The vtable `.data` is intentionally left in the
-auto objects (vtable emission order contradicts code order and breaks dtk's link
-order resolution; assign it when matching the class).
-`ninja` must be re-run after regenerating; the build stays byte-exact.
+1. Give the file its ranges in `config/SLSEXJ/splits.txt` (see [splits.txt](splits.md)).
+2. Add an `Object(NonMatching, ...)` line to the right group in `configure.py`.
+3. Compare the functions with objdiff. When the whole object matches, change the line to `Object(Matching, ...)` and
+   check the SHA-1 with `ninja`.
+4. Names in `config/SLSEXJ/symbols.txt` that come from the RSO are listed in `lastworld_tools_symbols.txt`;
+   [recovered_symbols.md](recovered_symbols.md) describes the evidence.
 
-## Using the scaffold
+## Where the names come from
 
-1. The 88 named TUs are compiled (NonMatching) — they don't affect the
-   byte-exact `main.dol`, but they're tracked in progress/objdiff.
-2. To decompile a function: read the asm in `build/SLSEXJ/asm/`, find it in the
-   matching `src/<tu>.cpp`, write a real implementation, then flip that object to
-   `Object(Matching, ...)` in configure.py's `game` lib and verify with `ninja`.
-3. Rename identified functions in `config/SLSEXJ/symbols.txt` using
-   `tools/apply_names.py` (from RSO mangled names) or the RSO import list in
-   `docs/lastworld_tools_symbols.txt`.
-4. To grow the named set: run `tools/gen_splits.py` / `tools/name_tus_from_strings.py`
-   after identifying more code; new names appear automatically.
-
-## Caveats
-
-- Slot->name matches marked "exact" come from the RSO's own vtables (same class,
-  same compiler, same slot count) — high confidence.
-- Unverified slots carry the class's candidate method-name set; the real
-  assignment is confirmed when the function is decompiled and matches.
-- Return types are heuristic (Get* -> pointer, Is*/Has* -> bool, Set*/Draw*/... ->
-  void, else int). Parameter types come from the demangled signatures and are
-  reliable.
+- The type names of the RTTI are in the DOL itself. They are proven.
+- Method names come from the symbol tables of `LastWorld_tools.rso`, a module on the disc that was built from the same
+  engine. A name is proven where the module has the vtable of the same class; otherwise the module only gives a set of
+  possible names, and the function decides.
+- The return types in the first headers were guesses from the names (`Get*`, `Is*`, `Set*`). A type that no matched
+  function uses can still be such a guess.

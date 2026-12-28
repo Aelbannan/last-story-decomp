@@ -6,6 +6,10 @@
 #define IPC_HEAP_SIZE_OLD 0x1000
 #define IPC_HEAP_SIZE 0x2000
 
+// Distance between two counters that may wrap around, as published in github.com/SMGCommunity/Garigari.
+// BUG: without parentheses around the whole, a comparison behind it belongs only to the second branch.
+#define IPC_COUNT_DIFF(a, b) ((a) < (b)) ? ((u32)0xFFFFFFFF - (b) + (a) + 1) : ((a) - (b))
+
 typedef struct IPCRequestQueue {
     u32 sent;                                // at 0x0
     u32 queued;                              // at 0x4
@@ -17,7 +21,7 @@ typedef struct IPCRequestQueue {
 static s32 __mailboxAck = 1;
 static s32 hid = -1;
 
-static u32 __relnchFl = 0;
+static BOOL __relnchFl = FALSE;
 static IPCRequestEx* __relnchRpc = NULL;
 static IPCRequestEx* __relnchRpcSave = NULL;
 
@@ -25,8 +29,7 @@ static IPCRequestQueue __responses;
 
 static OSAlarm __timeout_alarm;
 
-#define IPC_RPCBUF_SIZE (((sizeof(IPCRequestEx) + 31) & ~31u))
-static u8 __rpcBuf[IPC_RPCBUF_SIZE] __attribute__((aligned(32)));
+static IPCRequestEx __rpcBuf __attribute__((aligned(32)));
 
 size_t strnlen(const char* s, size_t maxlen);
 
@@ -47,18 +50,10 @@ static s32 ipcFree(void* block) {
     return IPC_RESULT_OK;
 }
 
-static DECOMP_INLINE s32 __ipcQueueRequest(IPCRequest* req) {
+static inline s32 __ipcQueueRequest(IPCRequest* req) {
     s32 ret = IPC_RESULT_OK;
-    s32 waiting;
 
-    /* True arm: `(u32)~0 - sent + queued + 1` → retail subfic/add in Reboot;
-       Ipc2 still colors the same C as subf. */
-    waiting =
-        (__responses.queued < __responses.sent)
-            ? (s32)((u32)~0 - __responses.sent + __responses.queued + 1)
-            : (__responses.queued - __responses.sent) >= IPC_QUEUE_CAPACITY;
-
-    if (waiting != 0) {
+    if (IPC_COUNT_DIFF(__responses.queued, __responses.sent) >= IPC_QUEUE_CAPACITY) {
         ret = IPC_RESULT_BUSY_INTERNAL;
     } else {
         __responses.queue[__responses.back] = (IPCRequestEx*)req;
@@ -70,66 +65,27 @@ static DECOMP_INLINE s32 __ipcQueueRequest(IPCRequest* req) {
     return ret;
 }
 
-static DECOMP_INLINE s32 __ipcSendRequest(void) {
-    s32 ret = IPC_RESULT_OK;
+static inline void __ipcSendRequest(void) {
     IPCRequestEx* req;
-    s32 waiting;
 
-    waiting = (__responses.queued < __responses.sent)
-                  ? (s32)((u32)~0 - __responses.sent + __responses.queued + 1)
-                  : (__responses.queued - __responses.sent) == 0;
-
-    if (waiting != 0) {
-        ret = IPC_RESULT_BUSY_INTERNAL;
-    } else {
-        req = __responses.queue[__responses.front];
-        if (req == NULL) {
-            goto exit;
-        }
-
-        if (req->reboot) {
-            __mailboxAck--;
-        }
-
-        IPCWriteReg(IPC_IPC_PPCMSG, (u32)OSCachedToPhysical(req));
-        __responses.front = (__responses.front + 1) % IPC_QUEUE_CAPACITY;
-        __responses.sent++;
-        __mailboxAck--;
-        IPCWriteReg(IPC_IPC_PPCCTRL, (IPCReadReg(IPC_IPC_PPCCTRL) & 0x30) | 1);
+    if (IPC_COUNT_DIFF(__responses.queued, __responses.sent) == 0) {
+        return;
     }
 
-exit:
-    return ret;
-}
-
-
-
-static DECOMP_INLINE void __ipcSendRequestSubf(void) {
-    IPCRequestEx* req;
-    u32 queued;
-    u32 sent;
-    s32 waiting;
-
-    queued = __responses.queued;
-    sent = __responses.sent;
-    waiting = (queued < sent) ? (s32)(queued - sent) : (queued - sent) == 0;
-
-    if (waiting == 0) {
-        req = __responses.queue[__responses.front];
-        if (req == NULL) {
-            return;
-        }
-
-        if (req->reboot) {
-            __mailboxAck--;
-        }
-
-        IPCWriteReg(IPC_IPC_PPCMSG, (u32)OSCachedToPhysical(req));
-        __responses.front = (__responses.front + 1) % IPC_QUEUE_CAPACITY;
-        __responses.sent++;
-        __mailboxAck--;
-        IPCWriteReg(IPC_IPC_PPCCTRL, (IPCReadReg(IPC_IPC_PPCCTRL) & 0x30) | 1);
+    req = __responses.queue[__responses.front];
+    if (req == NULL) {
+        return;
     }
+
+    if (req->reboot) {
+        __mailboxAck--;
+    }
+
+    IPCWriteReg(IPC_IPC_PPCMSG, (u32)OSCachedToPhysical(req));
+    __responses.front = (__responses.front + 1) % IPC_QUEUE_CAPACITY;
+    __responses.sent++;
+    __mailboxAck--;
+    IPCWriteReg(IPC_IPC_PPCCTRL, (IPCReadReg(IPC_IPC_PPCCTRL) & 0x30) | 1);
 }
 
 static void IpcReplyHandler(s32 intr, OSContext* ctx) {
@@ -146,17 +102,10 @@ static void IpcReplyHandler(s32 intr, OSContext* ctx) {
         req = (IPCRequestEx*)OSPhysicalToCached(reg);
 
         IPCWriteReg(IPC_IPC_PPCCTRL, (IPCReadReg(IPC_IPC_PPCCTRL) & 0x30) | 4);
-        /* ACRWriteReg(ACR_PPCIRQFLAG, 1 << 30), as in IpcAckHandler. The call
-           gives the same three instructions, but the switch below then has its
-           compares in a row; the game has them as a tree. */
-        asm {
-            opword 0x3c60cd00
-            opword 0x3c004000
-            opword 0x90030030
-        }
+        ACRWriteReg(ACR_PPCIRQFLAG, 1 << 30); // interrupt of the IPC
         DCInvalidateRange(&req->base, sizeof(IPCRequest));
 
-        /* GC/3.0a5.2 Petari switch → retail cmpwi6/bge/cmpwi8. */
+        // The answer has the type of the request here, not the file
         switch (req->base.fd) {
         case IPC_REQ_READ:
             req->base.rw.data = (req->base.rw.data != NULL)
@@ -247,7 +196,7 @@ static void IpcAckHandler(s32 intr, OSContext* ctx) {
             IPCWriteReg(IPC_IPC_PPCCTRL,
                         (IPCReadReg(IPC_IPC_PPCCTRL) & 0x30) | 8);
         }
-        __ipcSendRequestSubf();
+        __ipcSendRequest();
     }
 }
 
@@ -287,7 +236,6 @@ s32 IPCCltInit(void) {
 
     return err;
 }
-
 
 s32 IPCCltReInit(void) {
 
@@ -683,94 +631,58 @@ s32 IOS_Ioctlv(s32 fd, s32 type, s32 inCount, s32 outCount,
 
 s32 IOS_IoctlvReboot(s32 fd, s32 type, s32 inCount, s32 outCount,
                      IPCIOVector* vectors) {
-    /* Petari shape: one inten. vec-then-nOut → mr r30,r6 / mr r29,r7; req queue → lis r29. */
     IPCRequestEx* rpc;
-    s32 ret = 0;
-    u32 inten;
+    s32 ret = IPC_RESULT_OK;
+    BOOL enabled;
     IPCRequest* req;
-    IPCIOVector* vec = vectors;
-    s32 nOut = outCount;
 
-    inten = OSDisableInterrupts();
+    enabled = OSDisableInterrupts();
 
     if (__relnchFl) {
-        OSRestoreInterrupts(inten);
+        OSRestoreInterrupts(enabled);
         ret = -10;
-        goto finish;
-    }
+    } else {
+        __relnchFl = TRUE;
+        OSRestoreInterrupts(enabled);
 
-    __relnchFl = 1;
-    OSRestoreInterrupts(inten);
+        ret = __ios_Ipc1(fd, IPC_REQ_IOCTLV, NULL, NULL, &rpc);
+        if (ret == IPC_RESULT_OK) {
+            __relnchRpcSave = rpc;
+            rpc->reboot = TRUE;
 
-    ret = __ios_Ipc1(fd, IPC_REQ_IOCTLV, NULL, NULL, &rpc);
-    if (ret != 0) {
-        goto err;
-    }
+            ret = __ios_Ioctlv(rpc, type, inCount, outCount, vectors);
+            if (ret == IPC_RESULT_OK) {
+                memcpy(&__rpcBuf, rpc, sizeof(IPCRequestEx));
+                __relnchRpc = &__rpcBuf;
+                req = &rpc->base;
 
-    __relnchRpcSave = rpc;
-    rpc->reboot = 1;
+                OSInitThreadQueue(&__relnchRpc->queue);
+                DCFlushRange(req, sizeof(IPCRequest));
 
-    ret = __ios_Ioctlv(rpc, type, inCount, nOut, vec);
-    if (ret != 0) {
-        goto err;
-    }
+                enabled = OSDisableInterrupts();
 
-    memcpy(__rpcBuf, rpc, sizeof(IPCRequestEx));
-    __relnchRpc = (IPCRequestEx*)__rpcBuf;
-    req = &rpc->base;
+                ret = __ipcQueueRequest(req);
+                if (ret != IPC_RESULT_OK) {
+                    OSRestoreInterrupts(enabled);
+                } else {
+                    if (__mailboxAck > 0) {
+                        __ipcSendRequest();
+                    }
 
-    OSInitThreadQueue(&__relnchRpc->queue);
-    DCFlushRange(req, sizeof(*req));
-
-    inten = OSDisableInterrupts();
-    ret = __ipcQueueRequest(req);
-
-    if (ret != 0) {
-        OSRestoreInterrupts(inten);
-        goto err;
-    }
-
-    if (__mailboxAck > 0) {
-        /* Open-coded send: `if (waiting == 0)` → retail bne-skip (shared
-           helper's if/else becomes beq+b here and adds 4 bytes). */
-        s32 waiting;
-        IPCRequestEx* sendReq;
-
-        waiting = (__responses.queued < __responses.sent)
-                      ? (s32)((u32)~0 - __responses.sent + __responses.queued +
-                              1)
-                      : (__responses.queued - __responses.sent) == 0;
-
-        if (waiting == 0) {
-            sendReq = __responses.queue[__responses.front];
-            if (sendReq != NULL) {
-                if (sendReq->reboot) {
-                    __mailboxAck--;
+                    OSSleepThread(&__relnchRpc->queue);
+                    OSRestoreInterrupts(enabled);
+                    ret = __relnchRpc->base.ret;
                 }
-
-                IPCWriteReg(IPC_IPC_PPCMSG, (u32)OSCachedToPhysical(sendReq));
-                __responses.front =
-                    (__responses.front + 1) % IPC_QUEUE_CAPACITY;
-                __responses.sent++;
-                __mailboxAck--;
-                IPCWriteReg(IPC_IPC_PPCCTRL,
-                            (IPCReadReg(IPC_IPC_PPCCTRL) & 0x30) | 1);
             }
+        }
+
+        __relnchFl = FALSE;
+        __relnchRpcSave = NULL;
+
+        if (rpc != NULL && ret != IPC_RESULT_OK) {
+            ipcFree(rpc);
         }
     }
 
-    OSSleepThread(&__relnchRpc->queue);
-    OSRestoreInterrupts(inten);
-    ret = __relnchRpc->base.ret;
-
-err:
-    __relnchFl = 0;
-    __relnchRpcSave = NULL;
-
-    if (rpc != NULL && ret != 0) {
-        ipcFree(rpc);
-    }
-
-finish:
     return ret;
 }

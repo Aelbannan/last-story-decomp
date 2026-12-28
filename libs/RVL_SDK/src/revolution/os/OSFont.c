@@ -733,7 +733,7 @@ const char* OSGetFontTexture(const char* str, void** texOut, u32* xOut,
     *texOut = (font->sheetSize * sheet) + ((u8*)font + font->sheetImageOfs);
 
     // Number of succeeding textures on the sheet
-    // TODO(kiwi) Permuter fake(?)match
+    // The rows are read into a variable only because the game multiplies by them last; the original form is not known
     tmp = font->sheetNumRow;
     numRestTex = code - (sheet * (font->sheetNumCol * tmp));
 
