@@ -122,13 +122,14 @@ public:
         mSize -= count;
         return &mData[index];
     }
-    // Inlined in atn::d2a::VarManager (0x801FE89C); the name follows the standard library.
+    // Inlined in atn::d2a::VarManager (0x801FE89C). The name is in LastWorld_tools.rso. Its compiled copy shows that
+    // end() is written twice and that the index is taken from the member.
     // Returns the element behind the erased one (0x80239DAC).
     T* erase(T* position) {
         if (position == end()) {
             return end();
         }
-        unsigned int index = position - begin();
+        unsigned int index = position - mData;
         for (unsigned int i = index; i < mSize - 1; i++) {
             mData[i] = mData[i + 1];
         }
