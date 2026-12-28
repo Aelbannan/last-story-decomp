@@ -4545,8 +4545,8 @@ void Manager2::fn_804E9364() {
                     }
                 }
             }
-            mHostId = host;
         }
+        mHostId = host;
     }
     if (left) {
         if (mState.mState == STATE_LOBBY && mMode540 == GAME_MODE_TEAM && lbl_8087F628->GetUnk25C() == 0 &&
@@ -5255,8 +5255,9 @@ void Manager2::fn_804EB938(int type, GimmickCommon* gimmick, gmk::ScriptParam* p
                         score *= 2;
                     }
                     score += MAX(MP::Manager2::Instance()->GetTeamNum(event->mTarget) - MP::Manager2::Instance()->GetTeamNum(event->mAttacker), 0) * 5;
+                    CharaTask* chara = attacker->mChara;
                     PlayerScore old = attacker->mScore;
-                    MP::Manager2::Instance()->fn_804DB1C8(attacker->mChara, score);
+                    MP::Manager2::Instance()->fn_804DB1C8(chara, score);
                     if (old.mScore < attacker->mScore.mScore) {
                         attacker->mUnkE0++;
                     }
@@ -5284,12 +5285,13 @@ void Manager2::fn_804EB938(int type, GimmickCommon* gimmick, gmk::ScriptParam* p
         }
         lbl_8087F610->fn_804EB874();
         atn::net::Packet<HitData> packet;
+        int id;
         if (type == 7) {
-            type = 0x1022;
+            id = 0x1022;
         } else if (type == 6) {
-            type = 0x1021;
+            id = 0x1021;
         }
-        packet.mId = type;
+        packet.mId = id;
         packet.mData.mSkill = event->mSkill;
         packet.mData.mFlags = event->mFlags | 0x10000000;
         packet.mData.mUnk08 = event->mUnk14;
@@ -5301,7 +5303,7 @@ void Manager2::fn_804EB938(int type, GimmickCommon* gimmick, gmk::ScriptParam* p
         }
         packet.mData.mAttacker = lbl_8087F610->fn_804EAEE4(event->mAttacker);
         packet.mData.mTarget = lbl_8087F610->fn_804EAEE4(event->mTarget);
-        ManagerMP::Instance()->GetPacketPack()->fn_8050E098(-1, type, &packet.mData, 1);
+        ManagerMP::Instance()->GetPacketPack()->fn_8050E098(-1, id, &packet.mData, 1);
         break;
     }
     case 8: {
