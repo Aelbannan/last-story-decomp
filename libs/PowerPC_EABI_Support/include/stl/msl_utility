@@ -101,6 +101,35 @@ public:
     T2& second() { return base::second(); }
 };
 
+// Restricts a function template to the arguments that make the condition true. The names from here to nat are descriptive.
+template <class From, class To>
+struct is_convertible {
+private:
+    typedef char yes;
+    struct no {
+        char size[2];
+    };
+    static yes test(To);
+    static no test(...);
+    static From make();
+
+public:
+    enum { value = sizeof(test(make())) == sizeof(yes) };
+};
+
+template <bool Condition, class Type>
+struct restrict_to {};
+template <class Type>
+struct restrict_to<true, Type> {
+    typedef Type type;
+};
+
+// Type of the default argument that carries restrict_to. locale::classic() stores its value, a word that nothing reads
+// (+0x10 in 0x806926D4).
+struct nat {
+    int for_bool;
+};
+
 // Owns memory of an allocator for Size objects.
 template <class T, class Allocator, class Size>
 class alloc_ptr {

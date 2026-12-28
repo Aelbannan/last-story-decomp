@@ -79,11 +79,7 @@ template <class T>
 class auto_ptr {
 public:
     explicit auto_ptr(T* p = 0) : mPtr(p) {}
-    ~auto_ptr() {
-        if (mPtr != 0) {
-            delete mPtr;
-        }
-    }
+    ~auto_ptr();
 
     T* get() const { return mPtr; }
     T* release() {
@@ -95,6 +91,13 @@ public:
 private:
     T* mPtr;  // +0x0
 };
+
+template <class T>
+auto_ptr<T>::~auto_ptr() {
+    if (mPtr != 0) {
+        delete mPtr;
+    }
+}
 
 }  // namespace std
 

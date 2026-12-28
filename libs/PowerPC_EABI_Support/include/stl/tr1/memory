@@ -87,9 +87,13 @@ private:
 template <typename T>
 class shared_ptr {
 public:
-    explicit shared_ptr(T* p) : mPtr(p), mCount(0) {
-        auto_ptr<T> hold(p);
-        mCount = new detail::shared_ptr_deleter<T, std::detail::default_delete<T> >(p);
+    // Inferred: the published libc++ (7.0.1, <memory>) restricts this constructor by the same kind of default argument.
+    template <typename Y>
+    explicit shared_ptr(Y* p, typename Metrowerks::restrict_to<Metrowerks::is_convertible<Y*, T*>::value,
+                                                               Metrowerks::nat>::type = Metrowerks::nat())
+        : mPtr(p) {
+        auto_ptr<Y> hold(p);
+        mCount = new detail::shared_ptr_deleter<Y, std::detail::default_delete<Y> >(p);
         hold.release();
     }
     template <typename D>
