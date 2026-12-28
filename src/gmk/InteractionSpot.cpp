@@ -106,14 +106,14 @@ void InteractionSpot::Execute() {
 }
 
 // Removed by the linker. Reconstructed from the constant 1.0f at 0x8088670C, which stands between those of Execute
-// and 0x8042917C, and from MeetingSpot::SetCharaMotion, which stands at the same place there. That one
-// has its 0.1f behind the 1.0f, here it is missing, so the blend time is an argument. The name and body are not proven.
-void InteractionSpot::SetCharaMotion(int index, int motionNo, float frame, int loop, float blend) {
+// and FindNpc, and from MeetingSpot::SetCharaMotion, which stands at the same place there; the name and body are not
+// proven. No other code of this file uses the 0.1f, so the linker removed it.
+void InteractionSpot::SetCharaMotion(int index, int motionNo, float frame, int loop) {
     mChara[index]->SetControlMode(CharaTask::CONTROL_MODE_MOTION);
     mChara[index]->mModel.SetActiveSetNum(1);
     mChara[index]->mModel.SetMotionWeight(0, 1.0f);
     mChara[index]->mModel.SetMotionSpeed(0, 1.0f);
-    mChara[index]->mModel.SetMotion(0, motionNo, frame, loop, 0, blend, 1);
+    mChara[index]->mModel.SetMotion(0, motionNo, frame, loop, 0, 0.1f, 1);
 }
 
 CharaTask* InteractionSpot::FindNpc(CharaTask* exclude) {
