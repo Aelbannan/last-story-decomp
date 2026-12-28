@@ -34,8 +34,8 @@ static const atn::Vector3 lbl_807C7CF4 = lbl_807C7CC4 + atn::Vector3(-700.0f, 0.
 static const atn::Vector3 lbl_807C7D00 = lbl_807C7CC4;
 static const atn::Vector3 lbl_807C7D0C = lbl_807C7CC4 + atn::Vector3(700.0f, 0.0f, 100.0f);
 
-// Its own copy is not in the game, only its empty string in front of the ones of the constructor. The other pages
-// have this function at the same place.
+// Removed by the linker. Reconstructed from the empty text at 0x8073BCF0, which stands in front of those of the constructor,
+// and from the other pages, which have this function at the same place; the name and body are not proven.
 CosEditBase* CosEditBase::SetTask(NewCampTask* parent) {
     if (parent == 0) {
         return 0;

@@ -6768,8 +6768,9 @@ bool CharaTask::fn_80158BB4() {
     return true;
 }
 
-// Not in the game: nothing uses it. ControlBase::VFunc06, which the compiler puts after its first user, and one constant
-// of the test of mControl show that it was here. Descriptive name.
+// Removed by the linker. Reconstructed from the weak ControlBase::VFunc06 at 0x80158C9C, which the compiler puts after its
+// first user, and from the member pointer at 0x8077B1E8, a test of mControl in front of that of 0x80158CA4. Modelled on
+// 0x80158CA4; the name and body are not proven.
 float CharaTask::GetControlVFunc06() {
     if (mControl) {
         return mControl->VFunc06();

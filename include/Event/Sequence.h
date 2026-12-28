@@ -478,7 +478,6 @@ public:
     void SetUnk98Bit28(int on) { mUnk98Bit28 = on != 0; }
     bool IsUnk98Bit20() const { return mUnk98Bit20 == 1; }
     int GetUnk98Bit16() const { return mUnk98Bit16; }
-    int GetUnk98Bit24() const { return mUnk98Bit24; }
     int GetCutNum() const { return mCuts.size(); }
     unsigned int fn_80575F10() const;                           // 0x80575F10: size of the file, 0 while it is loaded
     const char* fn_80575F70();                                  // 0x80575F70: data of the file
@@ -538,7 +537,6 @@ public:
     }
     int fn_80116B98() const { return mUnk98Bit18; }  // weak at 0x80116B98
     float GetUnk198() const { return mUnk198; }
-    float GetUnkB4() const { return mUnkB4; }
     int GetUnk54() const { return mUnk54; }
     atn::Vector3 GetUnk9C() const { return mUnk9C; }
     atn::Vector3 GetUnkA8() const { return mUnkA8; }

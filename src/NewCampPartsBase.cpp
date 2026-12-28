@@ -21,7 +21,8 @@
 #include "atn/SE.h"
 #include "db/Growth.h"
 
-// Not in the game: nothing calls it, so the linker removed it. Its empty string is the first one of the pool.
+// Removed by the linker. Reconstructed from the empty text at 0x8075B2B8, the first one of the string pool, in front of
+// those of the functions below, and from NewCampPartsGmk::SetTask; the name and body are not proven.
 NewCampPartsBase* NewCampPartsBase::SetTask(NewCampTask* parent) {
     if (parent != 0) {
         return new (MEMORY_TAG_1, "", "", 0) NewCampPartsBase(parent);

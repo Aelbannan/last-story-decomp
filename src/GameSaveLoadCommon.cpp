@@ -129,29 +129,6 @@ void GameSaveLoadCommon::GetWholeSaveFilename(char* name, int& size) {
     size = FILE_SIZE;
 }
 
-// Removed by the linker. Reconstructed from the texts "%s/save%02d.dat" and "%s/save_sys.dat" at 0x8074FFBF, which stand
-// between the paths above and the texts of 0x803B8B08: one file for each slot and one for the system, before all of it
-// went into one file. Modelled on GetSaveFilename; the name and body are not proven.
-void GameSaveLoadCommon::GetSlotSaveFilename(char* name, int slot) {
-    if (Config::instance_->mUnk198 != 0) {
-        name[0] = 0;
-        return;
-    }
-
-    char home[64];
-    switch (NANDGetHomeDir(home)) {
-    case NAND_RESULT_OK:
-        break;
-    default:
-        return;
-    }
-    if (slot >= 0) {
-        sprintf(name, "%s/save%02d.dat\0", home, slot);
-    } else {
-        sprintf(name, "%s/save_sys.dat\0", home);
-    }
-}
-
 void GameSaveLoadCommon::fn_803B85EC() {
     if (Config::instance_->mUnk198 != 0) {
         return;

@@ -85,6 +85,8 @@ bool QuadrupedTask::Query() {
     return false;
 }
 
+// Removed by the linker. Reconstructed from the texts "Quadruped" and "DebugDisp" at 0x8075FE44, from the members mFolder
+// and mDebugDisp and from Em203GreaterDaemonRed::SetMindows; the name and body are not proven.
 void QuadrupedTask::InitMindows() {
     atn::MindowsFolder* folder = mFolder.CreateFolder("Quadruped");
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);

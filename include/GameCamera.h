@@ -441,9 +441,8 @@ public:
     // Inlined in 0x8019356C (stack layout), the name is descriptive.
     void KeepView() { mUnk960 = mCamera.GetPosition() - mCamera.GetTarget(); }
 
-    // Inlined in 0x802995D4, 0x80259DE8 and 0x80261F58; the names are descriptive.
+    // Inlined in 0x802995D4, 0x80259DE8 and 0x80261F58; the name is descriptive.
     void SetTarget(CharaTask* target) { mTarget = target; }
-    void StopAttention() { mAttention.mEnable = false; }
 
     atn::Camera mCamera;               // +0x000, the camera that is drawn
     atn::Camera mUnk1F4;               // +0x1F4

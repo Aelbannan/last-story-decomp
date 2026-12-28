@@ -348,10 +348,6 @@ inline Vector3 GetRow(const Matrix3x4& matrix, int row) {
     return Vector3(matrix.m[row][0], matrix.m[row][1], matrix.m[row][2]);
 }
 
-inline Vector3 GetColumn(const Matrix3x4& matrix, int column) {
-    return Vector3(matrix.m[0][column], matrix.m[1][column], matrix.m[2][column]);
-}
-
 inline Vector3 GetScale(const Matrix3x4& matrix) {
     return Vector3(Vector3(matrix.m[0][0], matrix.m[1][0], matrix.m[2][0]).fn_8000D3A4(),
                    Vector3(matrix.m[0][1], matrix.m[1][1], matrix.m[2][1]).fn_8000D3A4(),

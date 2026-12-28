@@ -8,8 +8,8 @@ namespace atn {
 // Removed by the linker: the classes and functions from here to the constructor of Unk800E0CF0. Reconstructed from the
 // strings at 0x80735164 ("&lt;" "&gt;" "=\"" "\"" "\t" "<!--" "-->" "" "/>" "</" and that of a vector that grows) and the
 // weak functions 0x800E0A64-0x800E0C8C and 0x800E19AC (setstate, size() and empty() of a vector of pointers, the parts of
-// a string stream, a string copy); the names and bodies are not proven. XmlNode, XmlElement, XmlAttribute, AddAttribute,
-// AddChildNode, GetType, GetName, GetValue and GetChildNodes are names of LastWorld_tools.rso, the others are descriptive.
+// a string stream, a string copy); the names and bodies are not proven. XmlNode, XmlElement, XmlAttribute, AddChildNode,
+// GetType, GetName, GetValue and GetChildNodes are names of LastWorld_tools.rso, the others are descriptive.
 class XmlNode {
 public:
     enum Type { TYPE_ELEMENT, TYPE_COMMENT };
@@ -54,7 +54,6 @@ public:
     const std::string& GetText() const { return mText; }
     const std::vector<XmlAttribute*>& GetAttributes() const { return mAttributes; }
     const std::vector<XmlNode*>& GetChildNodes() const { return mChildNodes; }
-    void AddAttribute(XmlAttribute* attribute);
     void AddChildNode(XmlNode* node);
 
 private:
@@ -68,7 +67,6 @@ private:
 class XmlWriter {
 public:
     XmlWriter();
-    ~XmlWriter();
     void Write(const XmlNode* node, int depth);
 
 private:
@@ -132,12 +130,6 @@ void XmlWriter::Write(const XmlNode* node, int depth) {
 }
 
 XmlWriter::XmlWriter() {}
-
-XmlWriter::~XmlWriter() {}
-
-void XmlElement::AddAttribute(XmlAttribute* attribute) {
-    mAttributes.push_back(attribute);
-}
 
 void XmlElement::AddChildNode(XmlNode* node) {
     mChildNodes.push_back(node);

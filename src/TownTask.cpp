@@ -18,7 +18,8 @@
 
 TownTask* TownTask::instance_;
 
-// Not in the game, because 0x8049D704 creates the task itself; the name is in LastWorld_tools.rso.
+// Removed by the linker. Reconstructed from the empty text at 0x80763DFC, which stands in front of that of the constructor,
+// and from the name in LastWorld_tools.rso; 0x8049D704 creates the task itself. The parameters and body are not proven.
 TownTask* TownTask::SetTask(atn::Task* parent, int type, int id, int subId) {
     if (parent != 0) {
         return new (MEMORY_TAG_12, "", "", 0) TownTask(parent, type, id, subId);

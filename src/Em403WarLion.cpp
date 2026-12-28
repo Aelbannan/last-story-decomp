@@ -128,8 +128,9 @@ bool Em403WarLion::Query() {
     return false;
 }
 
-// Nothing calls this function and it is not in the game. The two strings are in the string pool between those of Query
-// and those of 0x803256F8, which no other function explains.
+// Removed by the linker. Reconstructed from the texts "em403_war_lion" and "DebugDisp" at 0x80749D31, between those of
+// Query and those of 0x803256F8, from the members mUnk1608 and mDebugDisp and from Em203GreaterDaemonRed::SetMindows; the
+// name and body are not proven.
 void Em403WarLion::InitMindows() {
     atn::MindowsFolder* folder = mUnk1608.CreateFolder("em403_war_lion");
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);

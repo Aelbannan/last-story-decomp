@@ -787,5 +787,4 @@ void C_MTXLightOrtho(Mtx m, f32 t, f32 b, f32 l, f32 r, f32 scaleS,
     m[2][1] = 0.0f;
     m[2][2] = 0.0f;
     m[2][3] = 1.0f;
-    (void)0.0f; // retail .sdata2 ends with 0x1c-0x20 zero pad (gap_11_80669944_sdata2)
 }

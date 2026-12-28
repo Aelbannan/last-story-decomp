@@ -413,7 +413,7 @@ BOOLEAN BTM_SecDeleteRmtNameNotifyCallback(tBTM_RMT_NAME_CALLBACK *p_callback)
     return FALSE;
 }
 
-/* Security-mode setter retained by the SDK but unused in Xenoblade. */
+/* Security-mode setter of the SDK, removed by the linker; its trace texts are in the game. */
 void BTM_SetSecurityMode(UINT8 sec_mode)
 {
     BTM_TRACE_API1("BTM_SetSecurityMode: mode:%d", sec_mode);

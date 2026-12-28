@@ -209,6 +209,9 @@ void gap_btm_cback1(void *p_msg)
     btm_cback(1, p_msg);
 }
 
+/* Removed by the linker. Reconstructed from the trace texts at 0x807B57E0 ("GAP Inquiry
+ * Results Callback") and 0x807B5824 ("(COD"), which only this function uses; the name and
+ * body follow the published Bluedroid source and are not proven. */
 void gap_inq_results_cb(tBTM_INQ_INFO *p_info)
 {
     tBTM_INQ_RESULTS *p = &p_info->results;

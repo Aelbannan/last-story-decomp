@@ -275,7 +275,6 @@ public:
     // Inlined in 0x80532ABC, where the order of the instructions shows them; the names are descriptive.
     const Color& GetClearColor() const { return mClearColor; }
     const Dof& GetDof() const { return mDof; }
-    const ShadowParam& GetShadowParams() const { return mShadow; }
     // Weak functions of NewCampTask.cpp; the names are descriptive.
     GammaSettings& GetGamma() { return mGamma; }               // 0x8052B7F4
     void SetGamma(const GammaSettings& gamma) { mGamma = gamma; }

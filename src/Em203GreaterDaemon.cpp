@@ -1608,7 +1608,7 @@ void Em203GreaterDaemon::GetMeteorShootPositions(atn::Vector3* positions, const 
     positions[3] = mModel.GetNodeMatrix("spine")->GetTranslation();
 }
 
-// Removed by the linker. Reconstructed from the texts "em203_GreaterDaemon" and "DebugDisp" behind those of
+// Removed by the linker. Reconstructed from the texts "em203_GreaterDaemon" and "DebugDisp" at 0x80745678, behind those of
 // GetMeteorShootPositions, from the members mUnk198C and mDebugDisp and from Em203GreaterDaemonRed::SetMindows; the name and
 // body are not proven.
 void Em203GreaterDaemon::SetMindows() {

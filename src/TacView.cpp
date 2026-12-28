@@ -48,14 +48,6 @@ static inline bool PressKey(atn::Pad::Key a, atn::Pad::Key b) {
     return isPressed;
 }
 
-static inline void ShowHint(int no) {
-    float offset = 0.0f;
-    if (GameUI::instance_ != 0) {
-        offset = 60.0f * GameUI::instance_->fn_803E4A48();
-    }
-    lbl_8087F580->fn_804A5E40(no, atn::Vector3(0.0f, -offset, 0.0f), 0);
-}
-
 static inline bool IsMagicFull(const CharaTask* chara) {
     return chara->mType != 0 || fabsf(chara->mStatus.GetUnk08Rate() - 1.0f) < FLT_EPSILON;
 }

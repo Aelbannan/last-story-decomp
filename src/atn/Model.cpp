@@ -1664,7 +1664,7 @@ void ModelBase::AddAttributesToMindows(MindowsFolder* parent) {
     folder->AddFlag("Shadow Proj", &mAttributes, ATTRIBUTE_8000, 0, 0);
 }
 
-// Removed by the linker. Reconstructed from the texts "vector length error" at 0x807325AC and "tree::insert length error" at
+// Removed by the linker. Reconstructed from the texts "vector length error" at 0x807325B4 and "tree::insert length error" at
 // 0x807325DA and from the text of the allocator of std::string at 0x80778910: a function here filled a vector of strings and
 // a map. The map from textures to bool is in LastWorld_tools.rso, the model is 0x80096218, which collects the numbers of the
 // names; the name and body are not proven.

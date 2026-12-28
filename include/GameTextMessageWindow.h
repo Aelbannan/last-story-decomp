@@ -40,7 +40,6 @@ public:
     // Inlined in 0x803A5804, the name is descriptive.
     bool IsReady(float time) const { return mUnk50 == 0 || time <= mUnk60; }
     int GetUnk50() const { return mUnk50; }  // the same
-    bool IsTimeOver(float time) const { return time <= mUnk60; }
 
 private:
     // Inlined everywhere; the names are descriptive.

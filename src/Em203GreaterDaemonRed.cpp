@@ -1525,9 +1525,9 @@ atn::Vector3 Em203GreaterDaemonRed::GetKagenuiTargetPosition(const CharaTask* a)
     return position;
 }
 
-// Removed by the linker. Reconstructed from the texts from "em203_GreaterDaemon" to "PlayerHateRatioGround" behind those
-// of GetMeteorShootPositions, from the 100.0f before the constant of GetKagenuiTargetRotate, from the members with these
-// names and from Em203GreaterDaemonRedMp::InitMindows; the name and body are not proven.
+// Removed by the linker. Reconstructed from the texts from "em203_GreaterDaemon" at 0x80745B4E to "PlayerHateRatioGround",
+// behind those of GetMeteorShootPositions, from the 100.0f (0x80883D14) before the constant of GetKagenuiTargetRotate, from
+// the members with these names and from Em203GreaterDaemonRedMp::InitMindows; the name and body are not proven.
 void Em203GreaterDaemonRed::SetMindows() {
     atn::MindowsFolder* folder = mUnk1668.CreateFolder("em203_GreaterDaemon");
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
