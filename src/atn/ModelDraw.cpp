@@ -152,7 +152,7 @@ void LoadTextureMatrices(const Material* material, const MeshChunk* mesh, const 
         const MaterialTextureMatrix* texMatrix = chunk->mTexMatrices[i];
         const MaterialTextureCoord* gen = chunk->mTexCoords[i];
         const Shader* shader = material->GetShader();
-        const Shader::Slot& slot = shader->mSlots[shader->mSlotNo[i]];
+        const Shader::Slot& slot = shader->mSlots.GetData()[shader->mSlotNo[i]];
         int index = 0;
         const MaterialTexture* texture = FindTexture(material, slot, index);
         Matrix3x4 matrix;
@@ -160,7 +160,7 @@ void LoadTextureMatrices(const Material* material, const MeshChunk* mesh, const 
         int kind = texMatrix->mMappingType;
         bool hasMatrices = mesh->mMatrixNo == -1;
         int matrixNo = mesh->mMatrixNo;
-        switch (texMatrix->mMappingType) {
+        switch (kind) {
         case TEX_MATRIX_MAPPING_MODEL:
             if (!hasMatrices) {
                 GXLoadTexMtxImm(matrix.m, gen->mMatrix, GX_MTX_2x4);
