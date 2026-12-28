@@ -146,14 +146,14 @@ static void IpcReplyHandler(s32 intr, OSContext* ctx) {
         req = (IPCRequestEx*)OSPhysicalToCached(reg);
 
         IPCWriteReg(IPC_IPC_PPCCTRL, (IPCReadReg(IPC_IPC_PPCCTRL) & 0x30) | 4);
-        /* §17.6 opword: BASE_FIRST ACR without lis-asm r0 RA clobber. */
-        DECOMP_ASM_INSN_BEGIN
+        /* ACRWriteReg(ACR_PPCIRQFLAG, 1 << 30), as in IpcAckHandler. The call
+           gives the same three instructions, but the switch below then has its
+           compares in a row; the game has them as a tree. */
         asm {
             opword 0x3c60cd00
             opword 0x3c004000
             opword 0x90030030
         }
-        DECOMP_ASM_INSN_END
         DCInvalidateRange(&req->base, sizeof(IPCRequest));
 
         /* GC/3.0a5.2 Petari switch → retail cmpwi6/bge/cmpwi8. */
@@ -191,10 +191,6 @@ static void IpcReplyHandler(s32 intr, OSContext* ctx) {
                                   sizeof(IPCIOVector));
 
             for (i = 0; i < args->inCount + args->outCount; i++) {
-                // Just trust me
-                i++;
-                i--;
-
                 req->base.ioctlv.vectors[i].base =
                     (args->vectors[i].base != NULL)
                         ? OSPhysicalToCached((u32)args->vectors[i].base)
@@ -236,13 +232,7 @@ static void IpcAckHandler(s32 intr, OSContext* ctx) {
 #pragma unused(ctx)
 
     IPCWriteReg(IPC_IPC_PPCCTRL, (IPCReadReg(IPC_IPC_PPCCTRL) & 0x30) | 2);
-    DECOMP_ASM_INSN_BEGIN
-    asm {
-        opword 0x3c60cd00
-        opword 0x3c004000
-        opword 0x90030030
-    }
-    DECOMP_ASM_INSN_END
+    ACRWriteReg(ACR_PPCIRQFLAG, 1 << 30); // interrupt of the IPC
 
     if (__mailboxAck < 1) {
         __mailboxAck++;

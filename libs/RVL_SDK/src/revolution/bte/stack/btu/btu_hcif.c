@@ -87,8 +87,8 @@ typedef UINT8 DEV_CLASS[DEV_CLASS_LEN]; /* Device class */
 #define STREAM_TO_ARRAY16(p, a) \
     do \
     { \
-        register int ijk; \
-        register UINT8 *_pa = (UINT8 *)(a) + 15; \
+        int ijk; \
+        UINT8 *_pa = (UINT8 *)(a) + 15; \
         for (ijk = 0; ijk < 16; ++ijk) \
             *_pa-- = *(p)++; \
     } while (FALSE)
@@ -96,8 +96,8 @@ typedef UINT8 DEV_CLASS[DEV_CLASS_LEN]; /* Device class */
 #define STREAM_TO_BDADDR(p, a) \
     do \
     { \
-        register int ijk; \
-        register UINT8 *pbda = (UINT8 *)(a) + BD_ADDR_LEN - 1; \
+        int ijk; \
+        UINT8 *pbda = (UINT8 *)(a) + BD_ADDR_LEN - 1; \
         for (ijk = 0; ijk < BD_ADDR_LEN; ++ijk) \
             *pbda-- = *(p)++; \
     } while (FALSE)
@@ -105,8 +105,8 @@ typedef UINT8 DEV_CLASS[DEV_CLASS_LEN]; /* Device class */
 #define STREAM_TO_DEVCLASS(p, a) \
     do \
     { \
-        register int ijk; \
-        register UINT8 *_pa = (UINT8 *)(a) + DEV_CLASS_LEN - 1; \
+        int ijk; \
+        UINT8 *_pa = (UINT8 *)(a) + DEV_CLASS_LEN - 1; \
         for (ijk = 0; ijk < DEV_CLASS_LEN; ++ijk) \
             *_pa-- = *(p)++; \
     } while (FALSE)

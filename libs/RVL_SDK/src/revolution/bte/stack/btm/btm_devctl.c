@@ -813,18 +813,15 @@ void btm_read_local_features_complete(UINT8 *p)
         if (cb->local_features[0] & 0x40)
             btm_cb.acl_pkt_types_supported |= 0x0002;
         else
-            btm_cb.acl_pkt_types_supported =
-                (UINT16)DECOMP_PPC_RLWINM(btm_cb.acl_pkt_types_supported, 0, 31, 29);
+            btm_cb.acl_pkt_types_supported &= ~0x0002;
         if (cb->local_features[0] & 0x80)
             btm_cb.acl_pkt_types_supported |= 0x0004;
         else
-            btm_cb.acl_pkt_types_supported =
-                (UINT16)DECOMP_PPC_RLWINM(btm_cb.acl_pkt_types_supported, 0, 30, 28);
+            btm_cb.acl_pkt_types_supported &= ~0x0004;
         if (cb->local_features[1] & 0x01)
             btm_cb.acl_pkt_types_supported |= 0x0008;
         else
-            btm_cb.acl_pkt_types_supported =
-                (UINT16)DECOMP_PPC_RLWINM(btm_cb.acl_pkt_types_supported, 0, 29, 27);
+            btm_cb.acl_pkt_types_supported &= ~0x0008;
 
         btm_sec_dev_reset();
 

@@ -1,4 +1,3 @@
-#pragma ipa file
 #include <nw4r/snd.h>
 
 namespace nw4r {

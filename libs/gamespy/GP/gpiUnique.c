@@ -26,7 +26,6 @@ GPResult gpiRegisterUniqueNick(GPConnection* connection,
                                GPCallback callback, void* param) {
   GPIConnection* iconnection = (GPIConnection*)*connection;
   GPIOperation* operation;
-  GPResult result;
 
   // Add the operation.
   /////////////////////
@@ -112,7 +111,6 @@ GPResult gpiRegisterCdKey(GPConnection* connection,
                           GPCallback callback, void* param) {
   GPIConnection* iconnection = (GPIConnection*)*connection;
   GPIOperation* operation;
-  GPResult result;
   char cdkeyxor[GP_CDKEY_LEN];
   char cdkeyenc[GP_CDKEYENC_LEN];
   size_t cdkeylen = strlen(cdkey);

@@ -29,7 +29,7 @@ protected:
 private:
     typedef basic_string<charT, traits, Allocator> string_type;
 
-    unsigned char mMode;  // +0x24
+    ios_base::openmode mMode;  // +0x24
     mutable charT* mHigh;         // +0x28, end of the characters written so far
     string_type mString;  // +0x2C
 };
@@ -137,7 +137,7 @@ typename basic_stringbuf<charT, traits, Allocator>::pos_type basic_stringbuf<cha
     off_type off, ios_base::seekdir way, ios_base::openmode which) {
     const ios_base::openmode both = ios_base::in | ios_base::out;
     if (((which & both) == both && way == ios_base::cur) ||
-        (which & (ios_base::in | ios_base::out)) == 0) {
+        (which & both) == 0) {
         return pos_type(-1);
     }
     if (((which & ios_base::in) && !(mMode & ios_base::in)) || ((which & ios_base::out) && !(mMode & ios_base::out))) {

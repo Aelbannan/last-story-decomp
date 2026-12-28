@@ -460,8 +460,6 @@ asm void __div2u(void)
        blr
 }
 
-#pragma optimization_level 0
-#pragma optimizewithasm off
 asm void __div2i(void)
 {
        nofralloc
@@ -560,8 +558,6 @@ positive2:
        blr
 }
 
-#pragma optimization_level 0
-#pragma optimizewithasm off
 asm void __mod2u(void)
 {
        nofralloc
@@ -633,8 +629,6 @@ asm void __mod2u(void)
        blr
 }
 
-#pragma optimization_level 0
-#pragma optimizewithasm off
 asm void __mod2i(void)
 {
        nofralloc

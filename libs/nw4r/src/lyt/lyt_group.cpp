@@ -3,11 +3,6 @@
 
 #include <cstring>
 
-// Retail name of lyt::Layout::mspAllocator (shared SDA storage). The static
-// member's mangled name (mspAllocator__Q34nw4r3lyt6Layout) cannot be renamed
-// from source, so the retail lbl label is referenced directly (PLAN.md §17.6).
-
-
 namespace nw4r {
 namespace lyt {
 

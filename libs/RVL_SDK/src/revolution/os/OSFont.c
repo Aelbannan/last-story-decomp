@@ -570,7 +570,6 @@ const char* OSGetFontTexel(const char* str, void* dst, s32 xOfs, s32 arg3,
     int i;
     u32 sheet;
     const u8* palette;
-    u8* font_u8;
     u8* tex;
     s32 dstSub; // sub-texel nibble within the destination byte (0-1)
 
@@ -625,9 +624,8 @@ const char* OSGetFontTexel(const char* str, void* dst, s32 xOfs, s32 arg3,
     }
 
     if (widthOut != NULL) {
-        // TODO(kiwi) Permuter fake(?)match
-        font_u8 = (u8*)font;
-        *widthOut = (font_u8 + font->widthTableOfs)[code];
+        u8* widths = (u8*)font + font->widthTableOfs;
+        *widthOut = widths[code];
     }
 
     return str;
@@ -720,7 +718,6 @@ const char* OSGetFontTexture(const char* str, void** texOut, u32* xOut,
                              u32* yOut, u32* widthOut) {
     OSFontHeader* font;
     s32 numRestTex;
-    u8* font_u8;
     u32 code;
     u32 sheet;
     u32 row;
@@ -750,9 +747,8 @@ const char* OSGetFontTexture(const char* str, void** texOut, u32* xOut,
     *yOut = row * font->cellHeight;
 
     if (widthOut != NULL) {
-        // TODO(kiwi) Permuter fake(?)match
-        font_u8 = (u8*)font;
-        *widthOut = (font_u8 + font->widthTableOfs)[code];
+        u8* widths = (u8*)font + font->widthTableOfs;
+        *widthOut = widths[code];
     }
 
     return str;
@@ -760,16 +756,14 @@ const char* OSGetFontTexture(const char* str, void** texOut, u32* xOut,
 
 const char* OSGetFontWidth(const char* str, u32* widthOut) {
     OSFontHeader* font;
-    u8* font_u8;
     u32 code;
 
     str = (const char*)ParseString(OSGetFontEncode(), (const u8*)str, &font,
                                    &code);
 
     if (widthOut != NULL) {
-        // TODO(kiwi) Permuter fake(?)match
-        font_u8 = (u8*)font;
-        *widthOut = (font_u8 + font->widthTableOfs)[code];
+        u8* widths = (u8*)font + font->widthTableOfs;
+        *widthOut = widths[code];
     }
 
     return str;

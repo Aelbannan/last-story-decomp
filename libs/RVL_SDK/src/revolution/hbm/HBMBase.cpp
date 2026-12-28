@@ -3173,9 +3173,6 @@ static void drawBlackPlate(f32 left, f32 top, f32 right, f32 bottom,
     GXEnd();
 }
 
-#pragma push
-#pragma inline_max_size(10000)
-#pragma inline_max_total_size(10000)
 __inline void HomeButton::BlackFader::draw() {
     u8 alpha = frame_ * 255 / maxFrame_;
 
@@ -3185,7 +3182,6 @@ __inline void HomeButton::BlackFader::draw() {
                        ? (GXColor){red_, green_, blue_, alpha}
                        : (GXColor){0, 0, 0, alpha});
 }
-#pragma pop
 
 const int HomeButton::scSoundHeapSize_but2 = 0x60000;
 const int HomeButton::scSoundHeapSize_but3 = 0x6f800;

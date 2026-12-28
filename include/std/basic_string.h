@@ -626,13 +626,7 @@ typename basic_string<charT, traits, Allocator>::size_type basic_string<charT, t
     const charT* s, size_type pos, size_type n) const {
     size_type sz;
     const charT* p;
-    if (!is_long()) {
-        p = rep().s.data;
-        sz = rep().s.size;
-    } else {
-        p = rep().l.data;
-        sz = rep().l.size;
-    }
+    get(p, sz);
     if (pos <= sz) {
         size_type left = sz - pos;
         const charT* end = s + n;

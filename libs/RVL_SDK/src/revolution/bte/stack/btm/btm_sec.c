@@ -801,10 +801,8 @@ UINT8 btm_sec_l2cap_access_req(BD_ADDR bd_addr, UINT16 psm, UINT16 handle,
     BtmSecDevRec *p_dev_rec;
     BtmSecServRec *p_srec;
     BtmSecServRec *p_srec2;
-    int i;
     UINT8 security_required;
     UINT8 result;
-    UINT8 found;
 
     /* Make sure the device is in our database, allocate one if not */
     if ((p_dev_rec = btm_find_dev(bd_addr)) == NULL)
@@ -2027,7 +2025,6 @@ UINT8 btm_sec_start_authorization(BtmSecDevRec *p_dev_rec)
 
     return BTM_CMD_STARTED;
 }
-#pragma auto_inline on
 
 /* ------------------------------------------------------------------ */
 /*  btm_sec_collision_timeout -- retry the security procedure.         */

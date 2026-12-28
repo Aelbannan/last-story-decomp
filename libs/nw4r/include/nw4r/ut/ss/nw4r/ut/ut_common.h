@@ -12,9 +12,6 @@
 #ifndef DECOMP_DONT_INLINE
 #define DECOMP_DONT_INLINE DONT_INLINE
 #endif
-#ifndef DECOMP_FORCEACTIVE
-#define DECOMP_FORCEACTIVE(module, ...)
-#endif
 #ifndef ALIGN_DECL
 #define ALIGN_DECL(ALIGNMENT) __attribute__((aligned(ALIGNMENT)))
 #endif

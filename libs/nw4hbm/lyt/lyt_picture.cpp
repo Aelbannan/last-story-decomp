@@ -112,9 +112,7 @@ void Picture::SetVtxColor(u32 idx, ut::Color color) {
 
 
 u8 Picture::GetVtxColorElement(u32 idx) const {
-    // Split index into word-offset and byte-offset to match retail pattern.
-    const u8* base = reinterpret_cast<const u8*>(mVtxColors);
-    return base[(idx & ~3u) + (idx & 3u)];
+    return detail::GetVtxColorElement(mVtxColors, idx);
 }
 
 

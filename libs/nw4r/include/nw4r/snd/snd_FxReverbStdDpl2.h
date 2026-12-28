@@ -35,11 +35,6 @@ struct FxReverbStdParam {
 
 } // namespace detail
 
-// Retail .sdata2 float constants referenced by name so the SDA21 relocations
-// match the stripped retail object (MWCC_CASES §1b float pools).
-
-// FxReverbStdDpl2's vtable is emitted by MWCC from this real FxBase-derived
-// class; the retail deleting dtor is defined in kyoshin/cf/code_801C2C14.cpp.
 class FxReverbStdDpl2 : public FxBase {
 public:
     FxReverbStdDpl2();

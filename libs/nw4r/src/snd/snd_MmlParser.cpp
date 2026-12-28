@@ -20,9 +20,6 @@ ParseResult MmlParser::Parse(MmlSeqTrack* pTrack, bool doNoteOn) const {
     SeqPlayer* pPlayer = pTrack->GetSeqPlayer();
 
     SeqTrack::ParserTrackParam& rTrackParam = pTrack->GetParserTrackParam();
-    SeqPlayer::ParserPlayerParam& rPlayerParam =
-        pPlayer->GetParserPlayerParam();
-    (void)rPlayerParam;
 
     SeqArgType argType;
     SeqArgType argType2 = SEQ_ARG_NONE;

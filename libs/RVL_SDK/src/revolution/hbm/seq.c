@@ -77,7 +77,6 @@ typedef struct _HBMMIDICHUNK {
 
 extern "C" void HBMSEQSetState(HBMSEQSEQUENCE *seq, u32 state);
 
-#pragma push
 void __HBMSEQInitTracks(HBMSEQSEQUENCE *seq, u8 *data, int count)
 {
     HBMSEQTRACK* track = &seq->tracks[0];
@@ -109,34 +108,27 @@ void __HBMSEQInitTracks(HBMSEQSEQUENCE *seq, u8 *data, int count)
     }
 }
 
-/* Track data begins after the 14-byte header plus the MThd body length
-   (data_size includes the 6-byte signature+length prefix). */
+/* The tracks begin after the 8-byte head of the chunk and its body. */
 __declspec(noinline) void __HBMSEQReadHeader(HBMSEQSEQUENCE *seq, u8 *data)
 {
-    u32 num;
-    u32 data_size;
-    u16 field_a;
-    u8 *track_data;
-    u8 *event_data;
+    HBMMIDICHUNK *chunk = (HBMMIDICHUNK *)data;
+    u8 *p = data + 14;
+    u32 format;
+    u32 length;
 
-    data_size = ((HBMMIDICHUNK *)data)->length;
-    track_data = data + 14;
-    num = ((HBMMIDICHUNK *)data)->format;
-    field_a = ((HBMMIDICHUNK *)data)->num_tracks;
+    length = chunk->length;
+    format = chunk->format;
+    seq->num_tracks = chunk->num_tracks;
+    p += length - 6;
+    seq->field_0x0A = chunk->division;
 
-    seq->num_tracks = field_a;
-    /* cast barrier keeps the (size + base) tree order and blocks constant folding */
-    track_data = (u8 *)(data_size + (u32)track_data);
-    seq->field_0x0A = ((HBMMIDICHUNK *)data)->division;
-    event_data = track_data - 6;
-
-    switch (num) {
+    switch (format) {
     case 0:
         seq->num_tracks = 1;
-        __HBMSEQInitTracks(seq, event_data, 1);
+        __HBMSEQInitTracks(seq, p, 1);
         break;
     case 1:
-        __HBMSEQInitTracks(seq, event_data, field_a);
+        __HBMSEQInitTracks(seq, p, seq->num_tracks);
         break;
     }
 

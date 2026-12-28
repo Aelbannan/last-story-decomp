@@ -776,8 +776,6 @@ static void handle_public_address(qr2_t qrec, char* buffer) {
 }
 
 void qr2_natneg_progress(NegotiateState state, void* userdata) {
-  (void)state;
-  (void)userdata;
 }
 
 void qr2_natneg_completed(NegotiateResult result, SOCKET gamesocket,

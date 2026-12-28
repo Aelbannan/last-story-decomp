@@ -511,7 +511,7 @@ public:
         const node* position = this->root();
         const node_base* result = this->end_node();
         while (position != 0) {
-            if (!this->mFirst.compare()(position->mValue.first, key)) {
+            if (!key_less(position->mValue.first, key)) {
                 result = position;
                 position = static_cast<const node*>(position->mLeft);
             } else {

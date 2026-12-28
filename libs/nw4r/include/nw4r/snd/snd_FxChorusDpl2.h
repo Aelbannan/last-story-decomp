@@ -29,14 +29,6 @@ struct FxChorusParam {
 
 }  // namespace detail
 
-// Retail .sdata2 float constants referenced by name so the SDA21 relocations
-// match the stripped retail object (MWCC_CASES §1b float pools).
-
-// Standalone layout (no FxBase base): the class reproduces retail's FxBase
-// prefix (vptr + intrusive link node) as explicit fields. Inheriting FxBase
-// would make MWCC emit the weak __vt__FxBase / weak FxBase+LinkListNode
-// dtors into this TU, which retail's split does not carry (retail keeps
-// only the 0x28 derived vtable here; the weak base copies link elsewhere).
 class FxChorusDpl2 : public FxBase {
 public:
     FxChorusDpl2();

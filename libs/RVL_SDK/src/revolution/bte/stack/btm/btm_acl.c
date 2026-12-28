@@ -403,7 +403,6 @@ UINT8 BTM_SwitchRole(BD_ADDR remote_bda, UINT8 new_role, tBTM_CMPL_CB p_cb)
     tBTM_SEC_DEV_REC_LOCAL *p_dev_rec;
     tBTM_PM_MODE mode;
     tBTM_PM_PWR_MD pwr_md;
-    UINT8 xx;
     UINT8 status;
     BOOLEAN is_sco_active;
 

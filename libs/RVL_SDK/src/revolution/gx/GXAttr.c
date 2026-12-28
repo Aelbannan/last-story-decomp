@@ -26,10 +26,8 @@ static void __GXXfVtxSpecs(void) {
 
     // clang-format on
 
-    // TODO(kiwi) Fakematch? Bitset macros don't work here
     GX_XF_LOAD_REG_HDR(GX_XF_REG_INVERTEXSPEC);
-    cmd = 0;
-    cmd = cmd | clr >> 1;
+    cmd = clr >> 1;
     cmd = (txc << 3) & ~0xF | cmd;
     WGPIPE.i = cmd | nrm << 2;
 

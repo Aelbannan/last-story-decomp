@@ -217,7 +217,6 @@ static void flushRegs(BOOL enabled);
 static BOOL VIOnShutdown(int final, unsigned long event) {
     BOOL retval;
     BOOL enabled;
-    s32 regIndex;
     static BOOL first = TRUE;
     static u32 count;
 
@@ -338,14 +337,9 @@ void __VIRetraceHandler(s16 intrType, OSContext* ctx) {
     OSContext exceptionContext;
     u16 reg;
     u32 intrMask = 0;
-    BOOL flushNow;
-    BOOL enabled;
-    u32 field;
     u32 hcount;
     u32 vcount;
     u32 prev;
-    u32 halfLine;
-    u32 nh;
     u32 dtvStatus;
     u32 tvtype;
     s16 x;

@@ -444,7 +444,6 @@ void BasicSound::AttachPlayerHeap(PlayerHeap* pHeap) {
 }
 
 void BasicSound::DetachPlayerHeap(PlayerHeap* pHeap) {
-    (void)pHeap;
     mHeap = NULL;
 }
 
@@ -453,7 +452,6 @@ void BasicSound::AttachSoundPlayer(SoundPlayer* pPlayer) {
 }
 
 void BasicSound::DetachSoundPlayer(SoundPlayer* pPlayer) {
-    (void)pPlayer;
     mSoundPlayer = NULL;
 }
 
@@ -462,7 +460,6 @@ void BasicSound::AttachSoundActor(SoundActor* pActor) {
 }
 
 void BasicSound::DetachSoundActor(SoundActor* pActor) {
-    (void)pActor;
     mSoundActor = NULL;
 }
 
@@ -471,7 +468,6 @@ void BasicSound::AttachExternalSoundPlayer(ExternalSoundPlayer* pExtPlayer) {
 }
 
 void BasicSound::DetachExternalSoundPlayer(ExternalSoundPlayer* pExtPlayer) {
-    (void)pExtPlayer;
     mExtSoundPlayer = NULL;
 }
 

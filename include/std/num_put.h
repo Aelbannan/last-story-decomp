@@ -44,18 +44,18 @@ public:
         : mStr(str), mWidth(str.width()), mPrecision(str.precision()), mFlags(str.flags()),
           mExceptions(str.exceptions()) {}
     ~ios_base_saver() {
-        mStr.flags((ios_base::fmtflags)mFlags);
+        mStr.flags(mFlags);
         mStr.width(mWidth);
         mStr.precision(mPrecision);
-        mStr.exceptions((ios_base::iostate)mExceptions);
+        mStr.exceptions(mExceptions);
     }
 
 private:
-    ios_base& mStr;             // +0x0
-    streamsize mWidth;          // +0x4
-    streamsize mPrecision;      // +0x8
-    unsigned short mFlags;      // +0xC
-    unsigned char mExceptions;  // +0xE
+    ios_base& mStr;                 // +0x0
+    streamsize mWidth;              // +0x4
+    streamsize mPrecision;          // +0x8
+    ios_base::fmtflags mFlags;     // +0xC
+    ios_base::iostate mExceptions;  // +0xE
 };
 
 }  // namespace detail
@@ -131,8 +131,7 @@ int put_digits(ios_base& str, Integer value, charT* first, const ctype<charT>& c
         grouped = false;
     }
     charT separator = grouped ? punct.thousands_sep() : charT();
-    ios_base::fmtflags uppercase = str.flags() & ios_base::uppercase;
-    bool upper = uppercase;
+    bool upper = str.flags() & ios_base::uppercase;
     while (value != 0) {
         Integer digit = value % base;
         charT c;

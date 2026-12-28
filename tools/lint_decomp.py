@@ -192,7 +192,7 @@ _VECTOR_COPY_HEADERS = {
     "include/atn/Matrix4x4.h",
 }
 _RE_VECTOR_COPY_LINE = re.compile(
-    r"^\s*(?:asm \{|register (?:const )?(?:Vector[234]|Quaternion)\* (?:src = &other|dst = this);"
+    r"^\s*(?:asm \{|register (?:const )?Quaternion\* (?:src = &other|dst = this);"
     # Vector3 and Vector4: pointers to the first coordinate. With them 14 functions like 0x802BC240 match, not with the
     # pointers to the class.
     r"|register const float\* src = &other\.x;|register float\* dst = &x;"
@@ -298,13 +298,13 @@ _RE_ALLOC_OPERATOR = re.compile(
 
 # These methods take void*: their names in LastWorld_tools.rso contain it
 # (e.g. GroupClear__Q23atn13EffectManagerFPCviUi).
-# fn_800F7FA8 has no known name. nbEffGroup only stores its key, which is the key that GroupClear and
-# its siblings compare, and callers pass addresses of different types; fn_800F7FA8 forwards its key to nbEffGroup.
-# fn_8023A184, fn_8023A108 and fn_8023A254 have no known name either; they compare the key with the same member (+0x08) as
+# nbEffGroup only stores its key, which is the key that GroupClear and its siblings compare, and callers pass
+# addresses of different types.
+# fn_8023A184, fn_8023A108 and fn_8023A254 have no known name; they compare the key with the same member (+0x08) as
 # GroupCheck and GroupClear, and set the color, the count and the speed of the effects found.
 _RSO_VOID_POINTER_METHODS = {
     "include/atn/EffectManager.h": re.compile(
-        r"\b(?:GroupCheck|GroupClear|GroupSetFlag|PlayEx|nbEffGroup|fn_800F7FA8|"
+        r"\b(?:GroupCheck|GroupClear|GroupSetFlag|PlayEx|nbEffGroup|"
         r"fn_8023A184|fn_8023A108|fn_8023A254|GroupClrFlag|UpdateEfpInfo|fn_8023A1F4)\([^()]*(?:\)|,\s*$)"
     ),
     # The definitions. GroupClrFlag and UpdateEfpInfo have their types in LastWorld_tools.rso too; fn_8023A1F4 compares
@@ -373,10 +373,6 @@ _RECORD_VOID_POINTERS = {
     "src/atn/EffectManager.cpp": re.compile(
         r"^\s+const void\* source = info->mModel;\s*$"
     ),
-    # Declaration of the NAND library, whose buffer is a void*.
-    "src/atn/NandManager.cpp": re.compile(
-        r"^s32 NANDSafeOpenAsync\(const char\* path, NANDFileInfo\* info, u8 access, void\* buffer, u32 bufferSize,\s*$"
-    ),
     # Functions whose types other code fixes: the SDK's MEMAllocatorFuncs gives those of the three allocator callbacks,
     # alloc.c of the MSL calls __sys_alloc and __sys_free, and operator delete hands its void* on to Free (0x80083AD4).
     "src/atn/MemoryManager.cpp": re.compile(
@@ -398,7 +394,7 @@ _RECORD_VOID_POINTERS = {
     # boost::_mfi::mf2<void, Event::ActionCameraEffect, MapArea*, const void*>.
     "include/Event/ActionCamera.h": re.compile(_ACTION_AREA_CALLBACK % ("", ";")),
     "include/Event/ActionMisc.h": re.compile(_ACTION_AREA_CALLBACK % ("", ";")),
-    "src/Event/ActionCamera.cpp": re.compile(_ACTION_AREA_CALLBACK % (r"(?:ActionCameraEffect|ActionColorMatrix)::", r" \{")),
+    "src/Event/ActionCamera.cpp": re.compile(_ACTION_AREA_CALLBACK % (r"ActionCameraEffect::", r" \{")),
     "src/Event/ActionMisc.cpp": re.compile(_ACTION_AREA_CALLBACK % (r"(?:ActionColorMatrix|ActionMapReflect)::", r" \{")),
     # Callback for atn::RenderManager, whose type information gives its exact type (0x807901D8, string 0x80756690):
     # atn::Scene *(*)(atn::Sphere, void *). fn_80491528 hands its last argument on to the callbacks of _AREA_CALLBACK_LINES.
@@ -420,7 +416,7 @@ _RECORD_VOID_POINTERS = {
     # Pointers into the FIFO of the graphics chip, whose type the library gives: GXGetFifoPtrs(const GXFifoObj*, void**,
     # void**) and GXEnableBreakPt(void*). They are only read, kept in the queue and passed on (0x80071AFC, 0x80072BDC).
     "src/atn/GraphicsDevice.cpp": re.compile(
-        r"^\s*(?:void\* (?:mWritePtr|readPtr|writePtr);|static inline void Enqueue\(void\* writePtr,)"
+        r"^\s*void\* (?:mWritePtr|readPtr|writePtr);"
     ),
     # Callbacks that main sets for a frame. The type information gives their exact type (0x80756168): void (*)(void *).
     # mSceneCallback is atn::Scene *(*)(atn::Sphere, void *) (0x807901D8); fn_8049103C stores the void* for it (+0x314).
@@ -489,10 +485,7 @@ _EFFECT_POINTER_LINE = re.compile(
 )
 _EFFECT_POINTER_FILES = ("include/atn/EffSystem.h", "src/atn/EffSystem.cpp")
 
-# atn::Sound3dManager overrides the pure virtual detail_AllocAmbientArg of nw4r::snd::detail::BasicSound::
-# AmbientArgAllocaterCallback (libs/nw4r/include/nw4r/snd/snd_BasicSound.h), so the library fixes the return type.
 _LIBRARY_OVERRIDE_LINES = {
-    "include/atn/AudioDevice.h": re.compile(r"^\s*virtual void\* detail_AllocAmbientArg\(u32 size\);\s*$"),
     # Boost's own signature (boost/detail/sp_counted_base.hpp, slot 4 of the vtable of sp_counted_impl_p at 0x8053AC6C).
     "include/boost/detail/sp_counted_base.h": re.compile(r"^\s*virtual void\* get_deleter\("),
 }
@@ -526,10 +519,10 @@ _WIFI_LIBRARY_LINES = {
 
 
 # These fill an array of matrices, one per bone or vertex group: the count is a parameter and the loop stores to each
-# element (0x8009A0F8, 0x8009A490, 0x8009A504, 0x80090834, 0x800908FC, 0x800909B0). Nothing is returned through the pointer.
+# element (0x80090834, 0x800908FC, 0x800909B0). Nothing is returned through the pointer.
 _MATRIX_ARRAY_LINES = {
     "src/atn/Model.cpp": re.compile(
-        r"^void (?:fn_8009A0F8|fn_8009A490|fn_8009A504|fn_80090834|fn_800908FC|fn_800909B0)"
+        r"^void (?:fn_80090834|fn_800908FC|fn_800909B0)"
         r"\(Matrix3x4\* out, const Matrix3x4\* .*\bint count\b"
     ),
 }

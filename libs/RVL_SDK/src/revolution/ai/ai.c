@@ -252,6 +252,5 @@ static void __AI_SRC_INIT(void) {
 }
 
 void AIStopDMA(void) {
-    volatile u16* reg = (volatile u16*)0xCC005036;
-    *reg &= 0x7FFF;
+    DSP_HW_REGS[DSP_AI_DMA_CSR] &= ~DSP_AI_DMA_CSR_PLAY;
 }

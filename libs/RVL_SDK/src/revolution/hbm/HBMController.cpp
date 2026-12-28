@@ -8,12 +8,6 @@
 
 namespace homebutton {
 
-// Retail .rodata floats (lbl_80518680/684/688/68C), defined in this unit.
-const f32 lbl_80518680 = 1.0f;
-const f32 lbl_80518684 = -10000.0f;
-const f32 lbl_80518688 = -15000.0f;
-const f32 lbl_8051868C = 10.0f;
-
 bool Controller::sBatteryFlag[WPAD_MAX_CONTROLLERS];
 OSAlarm Controller::sAlarm[WPAD_MAX_CONTROLLERS];
 OSAlarm Controller::sAlarmSoundOff[WPAD_MAX_CONTROLLERS];
@@ -93,7 +87,7 @@ void Controller::soundOnCallback(OSAlarm* pAlarm, OSContext* /* pContext */) {
 Controller::Controller(int chan, RemoteSpk* pSpk) {
     mHBController.chan = chan;
     mHBController.rumble = false;
-    mHBController.spVol = lbl_80518680;
+    mHBController.spVol = 1.0f;
 
     remotespk = pSpk;
     mOldConnectCallback = NULL;
@@ -199,11 +193,9 @@ void Controller::clrKpadButton() {
     mHBController.release = 0;
 }
 
-extern const float lbl_80518684;
-
 void Controller::setInValidPos() {
-    mHBController.x = lbl_80518684;
-    mHBController.y = lbl_80518688;
+    mHBController.x = -10000.0f;
+    mHBController.y = -15000.0f;
 }
 
 void Controller::connect() {
@@ -223,9 +215,9 @@ void Controller::playSound(int id) {
         return;
     }
 
-    // HBM_MAX_VOLUME (lbl_8051868C) scaled by speaker volume, cast to s8 for WPAD
+    // HBM_MAX_VOLUME scaled by speaker volume, cast to s8 for WPAD
     remotespk->Play(mHBController.chan, id,
-                    (s8)(lbl_8051868C * getSpeakerVol()));
+                    (s8)(10.0f * getSpeakerVol()));
 
     if (WPADIsSpeakerEnabled(mHBController.chan)) {
         if (!mCheckSoundTimeFlag) {

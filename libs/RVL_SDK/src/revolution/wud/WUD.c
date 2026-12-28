@@ -487,7 +487,6 @@ static void WUDiSetWBCInfo(BD_ADDR addr, LINK_KEY linkKey, SCDevInfo* pInfo) {
 u8 __wudSyncVirginStandard(void) {
     WUDCB* p = &_wcb;
     WUDDevInfo* pInfo;
-    u32 checkSum;
 
     if (_linkedWBC != 0 && WUD_DEV_NAME_IS_CNT(_wudDiscWork.conf.devName) &&
         WUDiGetWBCDevInfo() != NULL &&
@@ -1195,7 +1194,6 @@ u8 __wudDeleteDisconnectAll(void) {
 u8 __wudDeleteCleanupDatabase(void) {
     int i;
     WUDCB* p = &_wcb;
-    u32 checkSum;
 
     if (WUDiGetLinkNum() != 0) {
         return WUD_STATE_DELETE_CLEANUP_DATABASE;
@@ -3167,7 +3165,6 @@ void __wudSecurityEventStackCallback(tBTA_DM_SEC_EVT event,
     WUDCB* p = &_wcb;
     WUDDevInfo* pInfo;
     BOOL enabled;
-    int i;
 
 
     switch (event) {

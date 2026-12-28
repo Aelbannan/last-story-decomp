@@ -114,7 +114,7 @@ public:
     void clear(iostate state = goodbit) {
         mState = state;
         if (mRdbuf == 0) {
-            mState = rdstate() | badbit;
+            mState |= badbit;
         }
         if (mState & mExceptions) {
             fn_8068B39C("ios_base failure in clear");
@@ -124,7 +124,7 @@ public:
     void exceptions(iostate mask) {  // inlined in 0x8023FD90
         mExceptions = mask;
         if (mRdbuf == 0) {
-            mState = rdstate() | badbit;
+            mState |= badbit;
         }
         if (rdstate() & exceptions()) {
             fn_8068B39C("ios_base failure in exceptions");

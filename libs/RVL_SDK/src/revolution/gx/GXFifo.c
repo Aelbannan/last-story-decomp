@@ -324,8 +324,9 @@ void GXSetGPFifo(const GXFifoObj* fifo) {
     {
         u32 reg = gxdt->cpCtrlReg;
 
-        reg = DECOMP_PPC_RLWINM(reg, 0, 31, 29);
-        reg = DECOMP_PPC_RLWINM(reg, 0, 27, 25);
+        // The casts are those of the register macros of the SDK.
+        reg = (u32)reg & ~0x2;
+        reg = (u32)reg & ~0x20;
         GX_CP_REG_WRITE_U16(CP_ENABLE, (u16)reg);
         GX_CP_REG_WRITE_U16(CP_ENABLE, (u16)gxdt->cpCtrlReg);
     }

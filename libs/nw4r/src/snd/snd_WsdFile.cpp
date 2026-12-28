@@ -1,12 +1,5 @@
 #include <nw4r/snd.h>
 
-// Retail .sdata2 pool constant 1.0f, referenced by name so the SDA21
-// float relocation matches the stripped retail object (PLAN.md §17.6).
-
-namespace {
-
-} // namespace
-
 namespace nw4r {
 namespace snd {
 namespace detail {

@@ -184,7 +184,6 @@ public:
     void forget() { forget(__vec_bool<__vec_trivial<T>::destructor>()); }
     void forget(__vec_bool<true>) { mSize = 0; }
     void forget(__vec_bool<false>) {}
-    T* end_ptr() { return mData + mSize; }  // the name is descriptive
 
     T* mData;                                                 // +0x00
     size_type mSize;                                          // +0x04
@@ -418,14 +417,14 @@ public:
 
     // Removes one element. A member of this class like insert; both forms have the same locals (registers of 0x8031D6DC).
     T* erase(T* position, __vec_bool<true>) {
-        T* last = this->end_ptr();
+        T* last = this->end();
         size_type count = last - position - 1;
         memmove(position, position + 1, count * sizeof(T));
         --this->mSize;
         return position;
     }
     T* erase(T* position, __vec_bool<false>) {
-        T* last = this->end_ptr();
+        T* last = this->end();
         size_type count = last - position - 1;
         if (count != 0) {
             std::copy(position + 1, last, position);
@@ -456,7 +455,7 @@ public:
     }
     void extend_default(size_type count, __vec_bool<false>) {
         if ((count <= this->capacity() && this->mSize <= this->capacity() - count) || extend(missing(count))) {
-            T* to = this->mData + this->mSize;
+            T* to = this->end();
             for (; count != 0; --count, ++to) {
                 this->alloc().construct(to, T());
                 ++this->mSize;
@@ -529,7 +528,7 @@ private:
         this->mSize += n;
     }
     void append_default(size_type n, __vec_bool<false>) {
-        T* to = this->mData + this->mSize;
+        T* to = this->end();
         for (; n != 0; --n, ++to) {
             this->alloc().construct(to, T());
             ++this->mSize;
