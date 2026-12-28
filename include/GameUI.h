@@ -298,8 +298,13 @@ public:
     virtual void LoopExecute();          // slot 2 0x803CF938
     virtual void Draw();                 // slot 3 0x803CFC74
 
-    void fn_803CF740();       // 0x803CF740, removes the marks of the access points
-    void fn_803CF74C();       // 0x803CF74C, no access point
+    // Weak at 0x803CF740: removes the marks of the access points.
+    void fn_803CF740() { mAccessPoints.clear(); }
+    // Weak at 0x803CF74C: no access point.
+    void fn_803CF74C() {
+        mAccessPoint.Clear();
+        mUnkD3C = 0;
+    }
     void fn_803CFC78();       // 0x803CFC78, fills the debug folder
     void fn_803D022C();       // 0x803D022C, loads the layouts that are always there
     void fn_803D0B20();       // 0x803D0B20, loads the layouts of a battle

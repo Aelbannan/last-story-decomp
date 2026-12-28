@@ -85,8 +85,8 @@ public:
     void SetStep(float step) { mStep = step; }
     void SetLoop(int loop) { mLoop = loop != 0; }      // 0x803D2148, weak
     void SetPlaying(int playing) { mPlaying = playing != 0; }  // inlined in 0x8044E1BC, name descriptive
-    void fn_803D2A60() { SetTimer(0.0f); }              // 0x803D2A60, weak
-    void fn_803D215C() { SetTimer(GetLastFrame()); }   // 0x803D215C, weak: goes to the end
+    void fn_803D2A60() { mTimer = 0.0f; }              // 0x803D2A60, weak
+    void fn_803D215C() { mTimer = GetLastFrame(); }   // 0x803D215C, weak: goes to the end
     bool IsFinished() const {  // inlined in 0x805231F4, like D2A_Task::IsFinished
         float last = GetLastFrame();
         return mTimer >= last;

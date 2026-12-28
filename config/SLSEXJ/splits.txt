@@ -2252,7 +2252,7 @@ GameTimer.cpp:
 GameUI.cpp:
 	.text       start:0x803CE854 end:0x803E836C
 	.ctors      start:0x8072D364 end:0x8072D368
-	.rodata     start:0x80750558 end:0x80751D08
+	.rodata     start:0x80750558 end:0x80751D04
 	.data       start:0x8078BE40 end:0x8078C690
 	.bss        start:0x807C8628 end:0x807C8728
 	.sdata      start:0x8087DEE8 end:0x8087DEF8

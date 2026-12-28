@@ -691,7 +691,7 @@ config.libs.append({
         Object(Matching, "GameSoundControl.cpp"),
         Object(Matching, "GameSystemSaveData.cpp"),
         Object(Matching, "GameTimer.cpp"),
-        Object(NonMatching, "GameUI.cpp"),
+        Object(Matching, "GameUI.cpp"),
         Object(Matching, "MP/D2ACommonDialog.cpp"),
         Object(Matching, "MP/CryptMP.cpp"),
         Object(NonMatching, "MP/Manager2.cpp"),

@@ -1,10 +1,27 @@
-#include "GameUI.h"
-
 #include <algorithm>
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
 #include <wchar.h>
+
+// The atn headers stand before GameUI.h: WordWrap.h must name std::vector<std::wstring> before GameUI has its first vector
+// (order of the texts of allocate at 0x8078C5E0).
+#include "atn/DrawHelper.h"
+#include "atn/EffectManager.h"
+#include "atn/Font.h"
+#include "atn/GraphicsDevice.h"
+#include "atn/MatrixUtil.h"
+#include "atn/Mindows.h"
+#include "atn/MindowsFolder.h"
+#include "atn/Pad.h"
+#include "atn/RenderConfig.h"
+#include "atn/RenderManager.h"
+#include "atn/SE.h"
+#include "atn/Sphere.h"
+#include "atn/StringUtil.h"
+#include "atn/WordWrap.h"
+
+#include "GameUI.h"
 
 #include "AIManager.h"
 #include "Arms.h"
@@ -31,20 +48,6 @@
 #include "SkillEffectManager.h"
 #include "TacView.h"
 #include "TeamAIManager.h"
-#include "atn/DrawHelper.h"
-#include "atn/EffectManager.h"
-#include "atn/Font.h"
-#include "atn/GraphicsDevice.h"
-#include "atn/MatrixUtil.h"
-#include "atn/Mindows.h"
-#include "atn/MindowsFolder.h"
-#include "atn/Pad.h"
-#include "atn/RenderConfig.h"
-#include "atn/RenderManager.h"
-#include "atn/SE.h"
-#include "atn/Sphere.h"
-#include "atn/StringUtil.h"
-#include "atn/WordWrap.h"
 #include "chr/ControlWall.h"
 #include "db/CharaParam.h"
 #include "db/Growth.h"
@@ -54,8 +57,10 @@
 #include "gs/ScenePoint.h"
 #include "std/pair.h"
 
-void fn_803E6D4C(atn::D2A_TaskInstanceFBig* task, const CharaParam* param);
-void fn_803E746C(atn::D2A_TaskInstanceFBig* task, int job);
+template <class T>
+void fn_803E6D4C(T* task, const CharaParam* param);
+template <class T>
+void fn_803E746C(T* task, int job);
 
 GameUI* GameUI::instance_;
 
@@ -291,17 +296,8 @@ GameUI::GameUI(atn::Task* parent)
     mLockOn = 0;
     mMusic = 0;
     mArenaClear = 0;
-    mAccessPoints.clear();
+    fn_803CF740();
     fn_803CF74C();
-}
-
-void GameUI::fn_803CF740() {
-    mAccessPoints.clear();
-}
-
-void GameUI::fn_803CF74C() {
-    mAccessPoint.Clear();
-    mUnkD3C = 0;
 }
 
 GameUI::~GameUI() {
@@ -1093,22 +1089,22 @@ void GameUI::fn_803D2194() {
     for (int i = 0; i < 32; i++) {
         mOverlookInfo[i]->SetTaskPause(0);
         mOverlookInfo[i]->SetLoop(0);
-        mOverlookInfo[i]->SetTimer(0.0f);
+        mOverlookInfo[i]->fn_803D2A60();
         mOverlookInfo[i]->FreezeTask();
     }
     for (int i = 0; i < 8; i++) {
         mOverlookSkill[i]->SetTaskPause(0);
         mOverlookSkill[i]->SetLoop(0);
-        mOverlookSkill[i]->SetTimer(0.0f);
+        mOverlookSkill[i]->fn_803D2A60();
         mOverlookSkill[i]->FreezeTask();
     }
     mCursor->SetTaskPause(0);
     mCursor->SetLoop(0);
-    mCursor->SetTimer(0.0f);
+    mCursor->fn_803D2A54();
     mCursor->FreezeTask();
     mRotateRing->SetTaskPause(0);
     mRotateRing->SetLoop(0);
-    mRotateRing->SetTimer(0.0f);
+    mRotateRing->fn_803D2A54();
     mRotateRing->FreezeTask();
     mSlashShine->SetTaskPause(0);
     mSlashShine->SetLoop(1);
@@ -1209,14 +1205,14 @@ void GameUI::fn_803D2194() {
         if (mShield[i] != 0) {
             mShield[i]->SetTaskPause(0);
             mShield[i]->SetLoop(1);
-            mShield[i]->SetTimer(0.0f);
+            mShield[i]->fn_803D2A60();
             mShield[i]->FreezeTask();
         }
     }
     if (mLockOn != 0) {
         mLockOn->SetTaskPause(0);
         mLockOn->SetLoop(0);
-        mLockOn->SetTimer(0.0f);
+        mLockOn->fn_803D2A54();
         mLockOn->SetTimerStep(-1.0f);
         mLockOn->FreezeTask();
     }
@@ -5753,8 +5749,11 @@ bool GameUI::fn_803E6C88(const CharaTask* chara) const {
     return false;
 }
 
-// The same as GameUI::fn_803DD160 for an instance.
-void fn_803E6D4C(atn::D2A_TaskInstanceFBig* task, const CharaParam* param) {
+// The same as GameUI::fn_803DD160 for an instance. Templates, because this function and the next one are the last of the
+// file, behind the constructor of std::wstring, which is a member of a class template.
+// Follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
+template <class T>
+void fn_803E6D4C(T* task, const CharaParam* param) {
     if (param == 0 || task == 0) {
         return;
     }
@@ -5817,7 +5816,8 @@ void fn_803E6D4C(atn::D2A_TaskInstanceFBig* task, const CharaParam* param) {
     }
 }
 
-void fn_803E746C(atn::D2A_TaskInstanceFBig* task, int job) {
+template <class T>
+void fn_803E746C(T* task, int job) {
     if (job == 4) {
         task->SetVariableUv("jobUv01ma", atn::Vector4(0.5f, 0.0f, 0.75f, 0.25f));
         task->SetVariableUv("jobUv01mb", atn::Vector4(0.5f, 0.0f, 0.75f, 0.25f));

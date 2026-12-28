@@ -83,10 +83,7 @@ public:
     basic_string() { clear_rep(); }
     basic_string(const basic_string& other);  // 0x800E19AC, weak
     basic_string(const basic_string& other, size_type pos, size_type n);
-    basic_string(const charT* s) {
-        clear_rep();
-        init(s, traits::length(s));
-    }
+    basic_string(const charT* s);  // 0x803E6CBC, weak: at the end of its file
     // Inlined in 0x8007C46C.
     basic_string(const charT* s, size_type n) {
         clear_rep();
@@ -397,6 +394,12 @@ private:
 
     Metrowerks::compressed_pair<rep_s, Allocator> data_;  // from the type names in LastWorld_tools.rso
 };
+
+template <typename charT, typename traits, typename Allocator>
+basic_string<charT, traits, Allocator>::basic_string(const charT* s) {
+    clear_rep();
+    init(s, traits::length(s));
+}
 
 template <typename charT, typename traits, typename Allocator>
 inline basic_string<charT, traits, Allocator>& basic_string<charT, traits, Allocator>::operator=(const basic_string& other) {

@@ -525,7 +525,7 @@ public:
     void fn_804FB66C();
 
     // Inlined in 0x80149A30, name unknown.
-    bool IsUnkA() const { return fn_803D7060() && GetUnk50C() < 5; }
+    bool IsUnkA() const { return mState == STATE_PLAY && GetUnk50C() < 5; }
     // Inlined in 0x801004FC. Descriptive name.
     bool IsUnkMode() const { return mMode540 == GAME_MODE_PLAYER || mMode540 == GAME_MODE_TEAM; }
     PlayMessageTable& GetMessages() { return mMessages; }
