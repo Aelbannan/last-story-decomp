@@ -2,7 +2,6 @@
 
 #include <algorithm>
 #include <float.h>
-#include <cstring>
 
 #include "ColliAttrManager.h"
 #include "Config.h"

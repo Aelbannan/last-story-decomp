@@ -1,6 +1,5 @@
 #include "EnemyLizerdBlade.h"
 
-#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -10,7 +9,6 @@
 #include "atn/Csv.h"
 #include "atn/MatrixUtil.h"
 #include "atn/RenderConfig.h"
-#include "db/Database.h"
 #include "gs/NpcSetPoint.h"
 
 inline void EnemyLizerdBlade::FinishAction() {

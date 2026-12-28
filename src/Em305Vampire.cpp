@@ -1,6 +1,5 @@
 #include "Em305Vampire.h"
 
-#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 

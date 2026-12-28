@@ -1,6 +1,5 @@
 #include "GameSaveData.h"
 
-#include <revolution/mtx/mtx.h>
 #include <stdlib.h>
 #include <string.h>
 

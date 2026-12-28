@@ -9,12 +9,9 @@
 #include "atn/Texture.h"
 #include "atn/TextureMatrix.h"
 
+#include <macros.h>
 #include <math.h>
 #include <revolution/GX.h>
-
-#ifndef MAX
-#define MAX(a, b) ((a) > (b) ? (a) : (b))
-#endif
 
 void BlurTextureRotate(const GXTexObj* source, unsigned char* destination, int width, int height, int format,
                             float angle, float zoom, const float* kernel = 0) {  // 0x800AB774, name descriptive

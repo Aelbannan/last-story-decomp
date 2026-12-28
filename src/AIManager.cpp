@@ -26,7 +26,6 @@
 #include "atn/Mindows.h"
 #include "atn/RenderConfig.h"
 #include "atn/SimpleArray.h"
-#include "atn/StringUtil.h"
 #include "db/CharaParam.h"
 #include "db/Skill.h"
 

@@ -15,10 +15,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define DWCi_RankingByteSwap32(value)                                                      \
-    ((((u32)(value) << 24) & 0xFF000000) | (((u32)(value) << 8) & 0x00FF0000) |           \
-     (((u32)(value) >> 8) & 0x0000FF00) | (((u32)(value) >> 24) & 0x000000FF))
-
 #define TOKEN_LENGTH 32
 #define DIGEST_SIZE 20
 

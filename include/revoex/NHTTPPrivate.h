@@ -32,6 +32,8 @@ typedef enum NHTTPStep {
 #define LEN_POSTBOUND 18
 #define LEN_URLBUF 0x100
 
+#define TO_LOWER(c) (((c) >= 'A') & ((c) <= 'Z') ? (c) + ('a' - 'A') : (c))
+
 // How the values of a POST are sent.
 enum {
     ENCODING_NONE = 0,

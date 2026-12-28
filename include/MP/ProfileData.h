@@ -9,7 +9,8 @@
 
 namespace MP {
 
-// Every file that uses the data has its own copy (0x804FF47C, D2AMpMenu, D2AMpMenuLobby, D2AMpMenuSetMessage).
+// Every file that uses the data has its own copy (0x804FF47C, D2AMpMenu, D2AMpMenuLobby, D2AMpMenuSetMessage). D2AMpMenuMessageList and
+// D2AMpMenuResult have the constant as well, without a use.
 static const int sCustomDataCrc = atn::crc32("CustomData");
 
 // The start of atn::net::UserSetting as this program writes it, sizeof 0xC0. Descriptive names.

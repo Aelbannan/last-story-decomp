@@ -7,7 +7,6 @@
 #include "atn/Loader.h"
 #include "atn/SequenceControl.h"
 #include "atn/SoundManager.h"
-#include "db/Database.h"
 #include "db/MapEnvSe.h"
 
 atn::Task* BootTask::Create(atn::Task* const parent) {

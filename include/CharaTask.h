@@ -38,7 +38,6 @@ struct AiParam;
 struct Arms;
 struct EquipParam;
 struct CharaParam;
-struct EquipParam;
 class EquipItemData;
 class GameUI;
 class GimmickCommon;

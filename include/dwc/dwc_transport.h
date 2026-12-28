@@ -12,6 +12,7 @@ extern "C" {
 #endif
 
 #define DWC_MAX_CONNECTIONS 32
+#define INVALID_AID 0xFF
 #define DWC_MAGIC_STRINGS "DT"
 #define DWC_MAGIC_STRINGS_LEN 2
 #define DWC_TRANSPORT_SEND_MAX 1465

@@ -24,8 +24,6 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-static const float PI = 3.1415927f;
-
 // The left stick gives the direction seen from the camera.
 inline void Em306GurgBeast::ControlByPad() {
     atn::Vector3 rotation;

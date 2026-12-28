@@ -22,7 +22,7 @@ public:
 private:
     bool IsTacViewWind() const;  // inlined, the name is descriptive
 
-    float mRadius;            // +0x28, mUnk58 of the skill
+    float mRadius;            // +0x28, mEffect.mRadius of the skill
     float mChargeFrame;       // +0x2C, time of the charge
     int mCharged;             // +0x30, set when the charge is complete
     int mFullyCharged;        // +0x34, set when the effect of the full charge starts

@@ -11,7 +11,6 @@
 #include "atn/Layer2D3D.h"
 
 #include <revolution/GX.h>
-#include <revolution/MTX.h>
 
 namespace atn {
 

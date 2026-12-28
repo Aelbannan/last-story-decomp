@@ -57,7 +57,7 @@ public:
               mBlurWidth(1.5f), mFrames(0) {}
 
         int mEnabled;       // +0x00
-        float mFarStart;  // +0x04: the next four are distances, RenderConfig::Dof::mStart to mUnk1C
+        float mFarStart;  // +0x04: the next four are distances, RenderConfig::Dof::mStart to mNearEnd
         float mFarEnd;      // +0x08, "far_end"
         float mNearStart;   // +0x0C, "near_start"
         float mNearEnd;     // +0x10, "near_end"

@@ -25,8 +25,6 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-static const float PI = 3.1415927f;
-
 static inline atn::Matrix3x4 ZeroMatrix() {
     atn::Matrix3x4 result;
     memset(&result, 0, sizeof(result));

@@ -22,7 +22,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define INVALID_AID 0xFF
 #define SUSPEND_NONE 0xFF
 
 #define FILTER_SIZE 511

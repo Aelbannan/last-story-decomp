@@ -30,7 +30,6 @@
 #include "atn/XSCameraAnimation.h"
 #include <boost/tokenizer.hpp>
 #include "chr/ControlBase.h"
-#include "chr/ControlExtern.h"
 #include "chr/ControlStickByQuark.h"
 #include "db/CharaParam.h"
 #include "db/Skill.h"

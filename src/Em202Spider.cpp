@@ -24,8 +24,6 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-static const float PI = 3.1415927f;
-
 // Sounds of the needle attack, charge and shot, and of the legs in a wall. The names are descriptive.
 static const char* const SPIDER_SE[3] = {"SE_EM202_008", "SE_EM202_002", "SE_DG001_014"};
 static const char* const LEG_SE_GROUP = "GROUP_DG001";

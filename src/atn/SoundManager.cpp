@@ -1,7 +1,6 @@
 #include "atn/SoundManager.h"
 
 #include <stdio.h>
-#include <string.h>
 
 #include <boost/bind.hpp>
 

@@ -1,7 +1,6 @@
 #include "NewCampPartsHint.h"
 
 #include <stdio.h>
-#include <string.h>
 
 #include "CampCommon.h"
 #include "GameTask.h"

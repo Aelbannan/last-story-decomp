@@ -11,7 +11,6 @@
 #include "GameTask.h"
 #include "Inventory.h"
 #include "MP/Manager2.h"
-#include "MP/Manager2.h"
 #include "atn/Csv.h"
 #include "atn/EffectManager.h"
 #include "atn/File.h"

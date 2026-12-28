@@ -2,11 +2,8 @@
 
 #include "atn/AnimEngine.h"
 
-#include "atn/MatrixUtil.h"
-
 #include <algorithm>
 #include <float.h>
-#include <string.h>
 
 namespace atn {
 

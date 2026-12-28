@@ -23,10 +23,8 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-static const float PI = 3.1415927f;
 static const float HOVER_HEIGHT = 70.0f;
 
-// Functions without a declaration in the shared headers; the names are unknown.
 static const char* const sLightMaterials[] = {
     "op_backwing_L1",   "op_backwing_L2",   "op_backwing_R1",   "op_backwing_R2",
     "op_frontwing_L1",  "op_frontwing_L2",  "op_frontwing_R1",  "op_frontwing_R2",

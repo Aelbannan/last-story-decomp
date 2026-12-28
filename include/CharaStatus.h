@@ -236,8 +236,8 @@ public:
     void AddBuffSP(const db::wp::BuffSP& buff, int merge);  // 0x80133FBC, name descriptive
     void ClearBuffSP();  // 0x8013407C, name descriptive: removes the buffs of the owner
     const db::wp::BuffSP* FindBuffSP(int id) const;  // 0x80134134, name descriptive: element of mBuffSPs with this id or null
-    int CalcBuffSPTotal(int id, int condition) const;  // 0x80134168, name descriptive: sum of mUnk04 in mBuffSPs
-    int fn_801341B8(int id, int condition) const;  // sum of mUnk10 in mBuffSPs
+    int CalcBuffSPTotal(int id, int condition) const;  // 0x80134168, name descriptive: sum of SP::mValue in mBuffSPs
+    int fn_801341B8(int id, int condition) const;  // sum of SP::mRate in mBuffSPs
     // Tests of CharaParam::mJob and mArmsType of the owner.
     bool fn_80134208() const;  // 0 or 1
     bool fn_80134234() const;  // mArmsType is 2
@@ -256,8 +256,8 @@ public:
             mGrowth.ForgetSkill(no);
         }
     }
-    void LearnSkill(int no);  // 0x80134674, name descriptive: sets a bit of mUnk1EC
-    bool IsLearnedSkill(int no, int a) const;  // 0x801346C8, name descriptive: tests a bit of mUnk1EC; all callers pass 0 for a
+    void LearnSkill(int no);  // 0x80134674, name descriptive: sets a bit of mGrowth.mLearned
+    bool IsLearnedSkill(int no, int a) const;  // 0x801346C8, name descriptive: tests a bit of mGrowth.mLearned; all callers pass 0 for a
     void fn_80134724(int add);
     void fn_80134774(int no, int on);     // stores a bit of mHiddenArmor
     bool fn_801347C8(int no) const;       // tests a bit of mHiddenArmor

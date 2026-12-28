@@ -23,13 +23,10 @@
 #include "db/Skill.h"
 
 #include <float.h>
+#include <macros.h>
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
-
-#ifndef MAX
-#define MAX(a, b) ((a) > (b) ? (a) : (b))
-#endif
 
 enum { LIST_MAX = 16 };
 

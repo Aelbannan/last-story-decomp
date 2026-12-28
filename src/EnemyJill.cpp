@@ -10,7 +10,6 @@
 #include "GameMessageWindow.h"
 #include "GameTextMessageWindow.h"
 #include "GameTask.h"
-#include "GameTextMessageWindow.h"
 #include "GameUI.h"
 #include "GameVoice.h"
 #include "PlayerManager.h"

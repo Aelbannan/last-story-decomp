@@ -15,10 +15,6 @@ class MindowsFolder;
 
 class GimmickCommon;
 
-namespace atn {
-class MindowsFolder;
-}  // namespace atn
-
 // Effects and sounds that a gimmick plays at given motion frames. sizeof 0x34.
 // Constructor 0x803EF608, destructor 0x803EF64C; the element types of the arrays follow the destructor.
 // The names of the members are descriptive, unless a comment says something else.

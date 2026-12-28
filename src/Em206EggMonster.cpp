@@ -28,7 +28,6 @@
 #include "atn/RenderManager.h"
 #include "atn/SE.h"
 #include "db/CharaParam.h"
-#include "db/Database.h"
 #include "db/Skill.h"
 #include "gs/EventScript.h"
 

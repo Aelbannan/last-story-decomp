@@ -20,7 +20,6 @@
 #include "atn/StringUtil.h"
 #include "chr/ControlDive.h"
 #include "db/CharaParam.h"
-#include "db/Database.h"
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 

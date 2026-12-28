@@ -1,6 +1,5 @@
 #include "EnemyQuarkStand.h"
 
-#include <float.h>
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -43,7 +42,6 @@
 #include "atn/XSCameraAnimation.h"
 #include "chr/ControlBase.h"
 #include "chr/ControlDamage.h"
-#include "chr/ControlExtern.h"
 #include "chr/ControlStickByQuark.h"
 #include "db/EquipParam.h"
 #include "db/Skill.h"

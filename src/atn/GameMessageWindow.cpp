@@ -18,8 +18,6 @@
 #include "std/basic_string.h"
 #include "std/vector.h"
 
-#include <string.h>
-
 static const char* const sLayout = "/data/d2anime/ui_talk.d2a";
 static const char* const sFriendLayout = "/data/d2anime/ui_friend_mes.d2a";
 static const char* const sUnk8074FCE8[] = {"SE_UICOM_003", "SE_UICOM_027"};

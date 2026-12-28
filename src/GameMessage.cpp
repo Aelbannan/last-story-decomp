@@ -13,8 +13,6 @@
 #include <string.h>
 #include <wchar.h>
 
-enum { ITEM_MONEY = 10004, ITEM_MONEY_2 = 10009 };
-
 // Texts that are replaced by another one while a flag is set. The name is descriptive.
 struct MessageReplacement {
     int mId;       // +0x00

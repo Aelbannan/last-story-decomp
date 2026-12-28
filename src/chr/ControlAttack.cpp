@@ -13,7 +13,6 @@
 #include "atn/MatrixUtil.h"
 #include "atn/RenderConfig.h"
 #include "atn/SE.h"
-#include "chr/ControlExtern.h"
 #include "db/Skill.h"
 
 namespace chr {

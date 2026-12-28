@@ -243,7 +243,7 @@ public:
     void InitLods();                                           // 0x8009303C, name descriptive: takes over the loaded files
     void CreateNodeRemap(Lod* lod);                            // 0x80093158, name descriptive: builds the node remap table
     void fn_80094D88(int mode, int noLight, int noFog, int noDepthTest, int noDepthWrite);  // 0x80094D88: changes the materials
-    void SetBrightness(int brightness);                        // 0x80094E2C, name descriptive: sets mUnk34 of all materials
+    void SetBrightness(int brightness);                        // 0x80094E2C, name descriptive: sets mBrightness of all materials
     void SetTextureTrans(float a, float b);                    // 0x80094F14, name descriptive: for all materials
     // The next four are removed by the linker, see Model.cpp.
     ModelMaterialSet* CreateOutlineMaterialSet(const char* shaderName) const;

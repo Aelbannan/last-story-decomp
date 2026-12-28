@@ -1,7 +1,6 @@
 #include "atn/Loader.h"
 
 #include "MemoryTag.h"
-#include "atn/File.h"
 #include "atn/MemoryManager.h"
 #include "atn/PackFile.h"
 #include "atn/static_vector.h"

@@ -4,6 +4,7 @@
 
 #include "dwc/dwc.h"
 #include "dwc/dwc_account.h"
+#include "dwc/dwc_transport.h"
 
 #include "gp.h"
 #include "gt2.h"
@@ -18,7 +19,6 @@ extern "C" {
 #endif
 
 #define DWC_MATCHING_VERSION 90u
-#define DWC_MAX_CONNECTIONS 32
 #define DWC_MAX_MATCH_IDX_LIST 64
 #define DWC_SB_COMMAND_STRING "\xBBI\xCCM"
 

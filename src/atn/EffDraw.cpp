@@ -11,10 +11,9 @@
 #include "atn/Scene.h"
 
 #include <boost/function.hpp>
+#include <macros.h>
 #include <revolution/GX.h>
 #include <string.h>
-
-#define EFF_MIN(a, b) ((a) < (b) ? (a) : (b))
 
 namespace atn {
 namespace eff {
@@ -577,7 +576,7 @@ void AddStrip(int num, const Vertex* vertices, const Texture* texture, const Tex
     strip->mColor = *color;
     if ((flags & DRAW_FADE_NEAR) == DRAW_FADE_NEAR) {
         float rate = -(depth - fadeNear) / sFadeNearWidth;
-        strip->mColor.a = color->a * EFF_MIN(1.0f, rate);
+        strip->mColor.a = color->a * MIN(1.0f, rate);
     }
     strip->mCenter = center;
     strip->mUnk38 = arg6;
@@ -612,7 +611,7 @@ void AddModel(const Matrix3x4* matrix, ModelBase* model, const Color* color, uns
     item->mColor = *color;
     if ((flags & DRAW_FADE_NEAR) == DRAW_FADE_NEAR) {
         float rate = -(depth - fadeNear) / sFadeNearWidth;
-        item->mColor.a = color->a * EFF_MIN(1.0f, rate);
+        item->mColor.a = color->a * MIN(1.0f, rate);
     }
     item->mFlags = flags;
     item->mUnk50[0] = arg4[0];

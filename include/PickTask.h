@@ -5,7 +5,7 @@
 #include "atn/Task.h"
 
 // Keeps two flags for every pair of characters. sizeof 0x5150 (allocation in 0x80548D58). Vtable 0x807948E8.
-// Child of BattleTask; the indices are those of BattleTask::fn_80102890.
+// Child of BattleTask; the indices are those of BattleTask::GetCharaIndex.
 class PickTask : public atn::Task {
 public:
     enum { CHARA_MAX = 72 };

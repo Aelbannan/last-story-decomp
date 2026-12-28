@@ -34,8 +34,6 @@
 
 namespace chr {
 
-static const float PI = 3.1415927f;
-
 // Point between a (rate 0) and b (rate 1). atn::Lerp in MatrixUtil.h takes the rate by value, which gives other
 // registers in 0x801953B8 and 0x80196548.
 static inline atn::Vector3 LerpVector(const atn::Vector3& a, const atn::Vector3& b, const float& rate) {

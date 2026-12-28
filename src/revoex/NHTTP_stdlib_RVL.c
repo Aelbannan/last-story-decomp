@@ -23,8 +23,6 @@ void NHTTPi_memclr(char* dst, u32 size) {
     memset(dst, 0, size);
 }
 
-#define TO_LOWER(c) (((c) >= 'A') & ((c) <= 'Z') ? (c) + ('a' - 'A') : (c))
-
 // 0x8069C7C8: compares without case, 0 if the texts are the same
 int NHTTPi_strnicmp(const char* a, const char* b, int length) {
     while (length > 0) {

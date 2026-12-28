@@ -22,7 +22,6 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-static const float PI = 3.1415927f;
 static const float HOVER_HEIGHT = 60.0f;
 
 static inline float Abs(float value) {

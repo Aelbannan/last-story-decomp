@@ -16,8 +16,6 @@ class D2A_TaskInstanceBase;
 
 // sizeof 0x4B0. Creator 0x801E7FF8, constructor 0x801E807C, destructor 0x801E81DC, vtable 0x807828C8.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
-class CharaTask;
-
 // The names of the members are descriptive, unless a comment says something else.
 class CostumeEditChara : public atn::Task {
 public:

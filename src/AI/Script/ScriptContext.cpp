@@ -3,12 +3,7 @@
 #include "CharaTask.h"
 #include "Config.h"
 
-#ifndef MIN
-#define MIN(a, b) ((a) < (b) ? (a) : (b))
-#endif
-#ifndef MAX
-#define MAX(a, b) ((a) > (b) ? (a) : (b))
-#endif
+#include <macros.h>
 
 CharaTask* gScriptChara;
 TeamAIManager::Team* gScriptTeam;

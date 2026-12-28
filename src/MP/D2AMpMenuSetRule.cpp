@@ -18,14 +18,6 @@
 #include "atn/StringUtil.h"
 #include "std/basic_string.h"
 
-// The real names of these two classes are unknown; these are descriptive.
-class GameTextList;  // text table made by 0x8020C028
-
-namespace atn {
-class Font;
-}  // namespace atn
-
-
 inline atn::Pad* GetMenuPad() {
     return atn::Pad::instance_;
 }

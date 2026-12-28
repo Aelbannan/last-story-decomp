@@ -6,7 +6,6 @@
 #include <string.h>
 
 #include "Config.h"
-#include "EnemyManager.h"
 #include "GameScene.h"
 #include "GameTask.h"
 #include "PlayerManager.h"

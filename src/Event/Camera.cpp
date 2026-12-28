@@ -1,8 +1,8 @@
 #include "Event/Camera.h"
 
 #include <float.h>
+#include <macros.h>
 #include <math.h>
-#include <stdlib.h>
 
 #include "Config.h"
 #include "Event/Actor.h"
@@ -20,14 +20,6 @@
 #include "atn/SoundManager.h"
 #include "atn/XSCAObject.h"
 #include "atn/XSCameraAnimation.h"
-
-#ifndef MIN
-#define MIN(a, b) ((a) < (b) ? (a) : (b))
-#endif
-#ifndef MAX
-#define MAX(a, b) ((a) > (b) ? (a) : (b))
-#endif
-
 
 namespace Event {
 

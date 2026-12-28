@@ -17,7 +17,6 @@
 #include "MemoryTag.h"
 #include "MenuCommonTask.h"
 #include "atn/Color.h"
-#include "atn/Crc.h"
 #include "atn/D2ARect.h"
 #include "atn/DrawHelper.h"
 #include "atn/Font.h"

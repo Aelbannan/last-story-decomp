@@ -4,6 +4,7 @@
 
 #include "Random.h"
 #include "atn/MathConstant.h"
+#include <macros.h>
 #include <math.h>
 
 #include "atn/Camera.h"
@@ -18,16 +19,6 @@ class XSCAObject;
 }  // namespace atn
 
 class CharaTask;
-namespace atn {
-class XSCAObject;
-}
-
-#ifndef MIN
-#define MIN(a, b) ((a) < (b) ? (a) : (b))
-#endif
-#ifndef MAX
-#define MAX(a, b) ((a) > (b) ? (a) : (b))
-#endif
 
 // sizeof 0xCAC, embedded in GameTask at +0x6C. No virtual functions.
 // The class, its nested types (Param, ParamChangeSet, FixProgramParam, BackupParam, Shake, Attention, ProgramOffset)

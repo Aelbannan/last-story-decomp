@@ -5,10 +5,8 @@
 #include "atn/MatrixUtil.h"
 #include "atn/SwapEndian.h"
 
+#include <macros.h>
 #include <string.h>
-
-#define EFF_MIN(a, b) ((a) < (b) ? (a) : (b))
-#define EFF_MAX(a, b) ((a) > (b) ? (a) : (b))
 
 using namespace atn;
 
@@ -138,16 +136,16 @@ int CalcEndFrame(const EffectSub* sub, int frame) {
         param = &sub->mParams[i];
         if (param->mDuration <= 0 || param->mLife == 0) {
             if (frame != 0 && param->mLife != 0) {
-                result = EFF_MAX(result, frame + param->mLife + param->mDelay - 1);
+                result = MAX(result, frame + param->mLife + param->mDelay - 1);
             } else {
                 result = 0;
                 break;
             }
         } else {
             if (frame != 0) {
-                result = EFF_MAX(result, param->mDelay + param->mLife + EFF_MIN(frame, param->mDuration) - 1);
+                result = MAX(result, param->mDelay + param->mLife + MIN(frame, param->mDuration) - 1);
             } else {
-                result = EFF_MAX(result, param->mDuration + param->mLife + param->mDelay - 1);
+                result = MAX(result, param->mDuration + param->mLife + param->mDelay - 1);
             }
         }
     }

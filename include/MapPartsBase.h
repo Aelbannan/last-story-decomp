@@ -1,6 +1,6 @@
 #pragma once
-#ifndef MAPPARTBASE_H
-#define MAPPARTBASE_H
+#ifndef MAPPARTSBASE_H
+#define MAPPARTSBASE_H
 
 #include "MapPartsCommon.h"
 #include "atn/AABB.h"
@@ -47,4 +47,4 @@ protected:
     MapPartsBase* mField4C; // +0x4C, next part of the map
 };
 
-#endif  // MAPPARTBASE_H
+#endif  // MAPPARTSBASE_H

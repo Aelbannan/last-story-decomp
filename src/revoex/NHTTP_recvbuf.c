@@ -33,8 +33,6 @@ static inline char ReadHeader(const NHTTPResponseInfo* response, NHTTPi_HDRBUFLI
     return (*block)->block[(*offset)++];
 }
 
-#define TO_LOWER(c) (((c) >= 'A') & ((c) <= 'Z') ? (c) + ('a' - 'A') : (c))
-
 // 0x8069ABDC: start of the next line, 0 at the end and -1 if the line has no end
 int NHTTPi_findNextLineHdrRecvBuf(const NHTTPResponseInfo* response, int pos, int end, int* colon, int* newlineLength) {
     NHTTPi_HDRBUFLIST* block;

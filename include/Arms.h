@@ -46,7 +46,7 @@ public:
     int CheckSPHit(int index, int kind, const atn::Vector3& position, unsigned int flags, const CharaTask* attacker,
                    const CharaTask* target, const db::Skill* skill) const;   // 0x80044E98, name descriptive
     int CheckSPChara(int index, const CharaTask* chara) const;               // 0x80044F54, name descriptive: the same for one character
-    // Special ability with this condition (mUnk08, mUnk0C) or this kind (mUnk00, mUnk04); -1 means any.
+    // Special ability with this condition (mCondition, mArgument) or this kind (mType, mValue); -1 means any.
     const db::wp::SP* FindSP(int condition, int conditionArg, int kind, int kindArg) const;  // 0x80045694, name descriptive
     bool HasSp(int condition, int conditionArg, int kind, int kindArg) const {  // inlined, name descriptive
         return FindSP(condition, conditionArg, kind, kindArg) != 0;

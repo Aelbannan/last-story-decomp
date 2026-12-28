@@ -6,13 +6,14 @@ A work-in-progress decompilation of **The Last Story** (Nintendo Wii).
 - **Publisher:** Xseed Games
 - **Release:** 2012-08-14
 - **Build system:** [decomp-toolkit](https://github.com/encounter/decomp-toolkit) (dtk) + Ninja
-- **Status:** Decompilation to C/C++ is in progress. Run `python3 configure.py progress` after a build for current numbers.
+- **Status:** All of the code has C/C++ source and nearly all functions match. Run `python3 configure.py progress` after a build for current numbers.
 
 ## Layout
 
 - `orig/SLSEXJ/sys/main.dol` — Original DOL (gitignored; supply it from your own copy of the game)
 - `config/SLSEXJ/` — Project configuration: `config.yml`, `symbols.txt`, `splits.txt`, `build.sha1`
-- `src/`, `include/` — Decompiled C/C++ sources; some functions are still `/* TODO */` stubs
+- `src/`, `include/` — Decompiled C/C++ sources of the game, its engine and the network libraries
+- `libs/` — Decompiled sources and headers of the other libraries: RVL SDK, nw4r, MSL, Boost, GameSpy
 - `build/` — Generated artifacts (gitignored)
 
 ## Getting started
@@ -28,7 +29,7 @@ ninja                  # analyze + build; verifies against build.sha1
 python3 configure.py progress   # progress report
 ```
 
-To start a function: decompile the function's source into `src/` and compare it
+To work on a function that does not match yet: change its source in `src/` and compare it
 with `objdiff`. Once every function in the object matches, configure the object as
 matching in `configure.py` and verify with `ninja`. Check code quality with
 `python3 tools/lint_decomp.py --strict <files>`.
@@ -39,16 +40,22 @@ matching in `configure.py` and verify with `ninja`. Check code quality with
   `Runtime/__init_cpp_exceptions.cpp` linked from source: it puts `.ctors$10`,
   `.dtors$10` and `.dtors$15` into `.ctors` and `.dtors`. `GC/1.3.2` puts them
   into `extab`; 4.x-era mwlds crash.
-- **Compiler:** mwcc **Ver 4.1/4.2** (`GC/3.0a3` – `GC/3.0a5.2`). Verified by
-  compiling the Metrowerks runtime sources (`__init_cpp_exceptions.cpp`,
-  `global_destructor_chain.c`) with every available compiler version:
-  - `GC/3.0a3` … `3.0a5.2` → byte-identical to the DOL (modulo relocations)
-  - `GC/1.3` – `2.7` (mwcc 2.4.x) → `cmplwi` vs the game's `cmpwi` for a
-    pointer-null check; older 2.3.x can't compile the runtime
-  - `Wii/1.x` (mwcc 4.3) → `__init_cpp_exceptions` is 4 bytes longer
-- Use `GC/3.0a5.2` (or any `3.0a*`) as `mw_version` for decompiled C. Multiple
-  compiler versions can produce identical bytecode, so the exact build within
-  the 4.1/4.2 family is not pinned — if a function doesn't match, try a sibling.
+- **Compilers:** the game code and the libraries come from different compilers. Most libraries carry a version string
+  that ends with the build of their compiler, `(0x4302_145)` for example. The game code has none: `Wii/1.5` is the
+  version whose output matches it.
+
+  | Code | `mw_version` |
+  |---|---|
+  | Game and `atn` engine, and the nw4r sound files that the game builds itself | `Wii/1.5` (4.3 build 188) |
+  | RVL SDK, HOME Menu, nw4r | `Wii/1.0` (4.3 build 145) |
+  | DWC, GameSpy, VF | `Wii/1.3` (4.3 build 172) |
+  | RevoEX (NCD, NHTTP, NWC24, SO, SSL), NdevExi2A | `GC/3.0a5.2` |
+  | Bluetooth stack (BTE) | `GC/3.0a3.4` |
+  | Metrowerks C/C++ libraries and runtime | `Wii/1.1` |
+  | MetroTRK | `Wii/1.0a` |
+
+- A new file belongs in the group of its library in `configure.py`, which sets the compiler and the flags. The few files
+  that need another version or flag have it in their own `Object(...)` line.
 
 ## Notes
 

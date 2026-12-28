@@ -22,8 +22,6 @@
 #include "chr/ControlBase.h"
 #include "db/Skill.h"
 
-static const float PI = 3.1415927f;
-
 Em202MothersSpider::Em202MothersSpider(atn::Task* parent, const gs::NpcSetPoint* point)
     : Em202ForestSpider(parent, point), mSpitOutPoint(0), mDamageRate(0.05f), mSpitOutNum(5), mSpitOutTime(300) {
     mUnk199C = 0;

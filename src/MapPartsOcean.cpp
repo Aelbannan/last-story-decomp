@@ -7,7 +7,6 @@
 #include <boost/lambda/lambda.hpp>
 
 #include "MemoryTag.h"
-#include "atn/MathUtil.h"
 #include "atn/MatrixUtil.h"
 #include "atn/MindowsFolder.h"
 #include "atn/StringUtil.h"

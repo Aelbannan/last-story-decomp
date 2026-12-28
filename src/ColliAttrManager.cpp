@@ -9,7 +9,6 @@
 #include "atn/Scene.h"
 #include "atn/SoundHandle.h"
 #include "atn/SoundManager.h"
-#include "atn/Sphere.h"
 #include "db/ColliAttrTable.h"
 #include "db/MapTable.h"
 

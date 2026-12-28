@@ -31,8 +31,6 @@
 #include "gmk/ScriptParam.h"
 #include "gs/NpcSetPoint.h"
 
-static const float PI = 3.1415927f;
-
 // Sound of the legs in a wall. The names are descriptive.
 static const char* const LEG_SE = "SE_DG001_014";
 static const char* const LEG_SE_GROUP = "GROUP_DG001";

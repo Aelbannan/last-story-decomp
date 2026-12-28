@@ -4,8 +4,6 @@
 #include "atn/XSCameraAnimation.h"
 #include "atn/XSFFile.h"
 
-#include <string.h>
-
 namespace atn {
 
 // Text of a block: its length and the characters without a terminator. The names are descriptive.

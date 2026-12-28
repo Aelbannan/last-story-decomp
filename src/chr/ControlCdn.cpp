@@ -12,7 +12,6 @@
 #include "atn/SE.h"
 #include "atn/StringUtil.h"
 #include "chr/ControlDamage.h"
-#include "chr/ControlExtern.h"
 #include "db/CharaParam.h"
 #include "revolution/mtx.h"
 

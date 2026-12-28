@@ -16,7 +16,6 @@
 #include "atn/RenderConfig.h"
 #include "atn/Scene.h"
 #include "atn/SoundHandle.h"
-#include "atn/RenderConfig.h"
 #include "atn/Task.h"
 #include "atn/Vector2.h"
 #include "atn/Vector3.h"

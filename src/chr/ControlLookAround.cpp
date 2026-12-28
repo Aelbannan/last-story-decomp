@@ -2,8 +2,6 @@
 
 #include <stdlib.h>
 
-#include "chr/ControlExtern.h"
-
 namespace chr {
 
 ControlLookAround::ControlLookAround(CharaTask* owner, int time) : ControlBase(owner), mTimer(time) {

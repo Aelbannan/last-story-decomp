@@ -1,6 +1,5 @@
 #include "Em301LShade.h"
 
-#include <float.h>
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -12,7 +11,6 @@
 #include "FriendManager.h"
 #include "GameTask.h"
 #include "GameTextList.h"
-#include "GimmickCommon.h"
 #include "MapTask.h"
 #include "PlayerManager.h"
 #include "SkillEffectManager.h"

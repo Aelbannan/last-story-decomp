@@ -10,7 +10,6 @@
 #include "atn/ColliBase.h"
 #include "atn/Csv.h"
 #include "atn/MatrixUtil.h"
-#include "db/Database.h"
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 

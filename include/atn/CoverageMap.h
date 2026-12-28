@@ -11,7 +11,7 @@ namespace atn {
 
 // Projected texture of a light that moves, turns and changes its picture. sizeof 0x50. The class name is in
 // LastWorld_tools.rso (__as__Q23atn11CoverageMapFRCQ23atn11CoverageMap); it is this class by the word COVERAGEMAP of
-// the map file, which sets Scene::mUnk0D0. Used by gmk::CharaLight, gmk::RoomLight, gmk::Fireworks and the map
+// the map file, which sets Scene::mCoverageMap. Used by gmk::CharaLight, gmk::RoomLight, gmk::Fireworks and the map
 // (0x8047CF7C, 0x8049F4F4). The destructor is always inlined: it only destroys the array.
 // Member names without a source in their comment are descriptive.
 class CoverageMap {

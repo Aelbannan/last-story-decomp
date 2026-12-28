@@ -19,7 +19,6 @@
 #include <string.h>
 
 #define DEFAULT_BUFFER_SIZE 0x2000
-#define INVALID_AID 0xFF
 #define PORT_BASE 0xC000
 #define PORT_RANGE 0x4000
 #define PRODUCT_NAMESPACE 16

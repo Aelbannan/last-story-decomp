@@ -3,7 +3,6 @@
 
 #include <string.h>
 
-#include "CosEditProtector.h"
 #include "GameTextList.h"
 #include "NewCampPartsOption.h"
 #include "atn/D2A_Manager.h"

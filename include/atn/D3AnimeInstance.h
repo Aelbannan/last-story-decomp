@@ -2,20 +2,12 @@
 #define ATN_D3ANIMEINSTANCE_H
 
 #include "atn/D2A_TaskInstance.h"
+#include "atn/D3Anime.h"
 #include "atn/Matrix3x4.h"
 #include "atn/Task.h"
 #include "atn/Vector3.h"
 
 namespace atn {
-
-struct D3AnimeInstanceFlags {
-    int mState : 8;
-    int mVisible : 1;  // tested in Draw before fn_80203328, set by the camp menu (0x8051D868)
-    int mFlag9 : 1;
-    int mFlag10 : 1;
-    int mFlag11 : 1;
-    unsigned int mRest : 20;
-};
 
 class D3AnimeInstance : public Task {
 public:
@@ -51,7 +43,7 @@ private:
     Vector3 mScale;             // +0xF8
     union {
         int raw;
-        D3AnimeInstanceFlags bits;
+        D3AnimeFlags bits;
     } mWord104;             // +0x104
 };
 

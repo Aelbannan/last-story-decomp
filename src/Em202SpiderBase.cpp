@@ -22,8 +22,6 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-static const float PI = 3.1415927f;
-
 const atn::Color gGuardOffColor(0.7f, 0.2f, 0.2f, 1.0f);
 
 inline int Em202SpiderBase::GetNeedleWaitFrame() const {

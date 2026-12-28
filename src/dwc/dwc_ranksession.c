@@ -8,10 +8,6 @@
 
 #include <string.h>
 
-#define DWCi_RankingByteSwap32(value)                                                      \
-    ((((u32)(value) << 24) & 0xFF000000) | (((u32)(value) << 8) & 0x00FF0000) |           \
-     (((u32)(value) >> 8) & 0x0000FF00) | (((u32)(value) >> 24) & 0x000000FF))
-
 // Headers of the requests, in little endian order
 typedef struct DWCiRankingPutHeader {
     /* 0x00 */ u32 region;

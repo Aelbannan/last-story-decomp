@@ -1,6 +1,5 @@
 #include "MP/Text.h"
 
-#include <string.h>
 #include <wchar.h>
 
 #include "MemoryTag.h"

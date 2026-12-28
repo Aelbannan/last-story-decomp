@@ -3,6 +3,7 @@
 #include "MP/PacketPackMP.h"
 
 #include <algorithm>
+#include <extras.h>
 #include <revolution/os/OSTime.h>
 #include <revolution/SC.h>
 #include <stdio.h>
@@ -58,7 +59,6 @@
 #include "SpecialEnemyBase.h"
 #include "atn/AudioDevice.h"
 #include "atn/ColliUtil.h"
-#include "atn/Crc.h"
 #include "atn/DrawHelper.h"
 #include "atn/EffectManager.h"
 #include "atn/FadeColor.h"
@@ -83,15 +83,11 @@
 #include "gmk/Cannonball.h"
 #include "gmk/DropItem.h"
 #include "gmk/Item.h"
+#include "revoex/net_startup.h"
 #include "std/ios_base/Init.h"
 
 MP::Manager2* gManager2;
 int gMatchVersion = 1;  // version, sent as ManagerMP::GetVersionKey() when the consoles look for each other
-
-extern "C" {
-int NETGetStartupErrorCode(int type);
-wchar_t* fn_8068B2A0(int value, wchar_t* text, int radix);
-}
 
 namespace MP {
 int fn_804ED76C(atn::net::UserSetting* data, int write);
@@ -130,7 +126,6 @@ static const GameTask::Option sStageOptions[3][10] = {
 };
 
 // Fields 0 and 1 of the status text that the friends see.
-
 enum { FIELD_STATUS, FIELD_MODE, FIELD_NAME, FIELD_NUM, FIELD_MAX, FIELD_KEY, FIELD_NUM_OF };
 
 // What is sent has no padding: PlayerMoveData has 0x35 bytes (0x804E81D0), LobbyData 0x6D (0x804D8250).
@@ -5138,15 +5133,8 @@ struct EnemyHitData : atn::net::FuncMessagePayload {
 
 #pragma pack(pop)
 
-// What the functions of EventHookList get for the events 5 to 15 besides the gimmicks. Descriptive names.
-struct DefeatEvent {
-    CharaTask* mAttacker;   // +0x00
-    CharaTask* mTarget;     // +0x04
-    int mSkill;             // +0x08
-    unsigned int mFlags;    // +0x0C
-    int mDefeated;          // +0x10
-    float mUnk14;           // +0x14
-};
+// What the functions of EventHookList get for the events 5 to 15 besides the gimmicks; DefeatEvent is in ApplySkill.h.
+// Descriptive names.
 struct ConditionEvent {
     CharaTask* mChara;  // +0x00
 };
@@ -5299,7 +5287,7 @@ void Manager2::OnEvent(int type, void* target, void* param) {
         packet.mId = id;
         packet.mData.mSkill = event->mSkill;
         packet.mData.mFlags = event->mFlags | 0x10000000;
-        packet.mData.mUnk08 = event->mUnk14;
+        packet.mData.mUnk08 = event->mAttackPowerRate;
         packet.mData.mUnk0C = event->mTarget != 0 ? event->mTarget->mComboCount : 1;
         if (event->mAttacker != 0) {
             for (unsigned int i = 0; i < event->mAttacker->GetStatus()->mSPs.size(); i++) {

@@ -32,8 +32,6 @@ struct SkillBase;
 struct SkillGrowth;
 }  // namespace db
 
-class CharaTask;
-
 // Battle screen task. Primary vtable 0x8078C58C (5 slots). Sizeof 0x28B0 (0x803CE910).
 // The names of the nested types with a comment "RSO" are in LastWorld_tools.rso, and so are StartItemGet and Order;
 // Order is assigned by elimination. The other names of types are descriptive or unknown.

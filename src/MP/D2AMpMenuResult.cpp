@@ -12,9 +12,9 @@
 #include "MP/D2AMpMenuCockpit.h"
 #include "MP/D2AMpMenuRankMark.h"
 #include "MP/Manager2.h"
+#include "MP/ProfileData.h"
 #include "MP/Text.h"
 #include "MemoryTag.h"
-#include "atn/Crc.h"
 #include "atn/D2ARect.h"
 #include "atn/DrawHelper.h"
 #include "atn/Font.h"
@@ -24,8 +24,6 @@
 #include "db/Item.h"
 
 namespace MP {
-
-static const unsigned int sCustomDataCrc = atn::crc32("CustomData");
 
 D2AMpMenuResult* D2AMpMenuResult::CreateInstance(atn::Task* parent) {
     if (gD2AMpMenuResult == 0) {

@@ -38,7 +38,7 @@ private:
         return skill;
     }
 
-    float mRadius;                 // +0x28, range of the magic, mUnk58 of the skill
+    float mRadius;                 // +0x28, range of the magic, mEffect.mRadius of the skill
     float mChantFrame;             // +0x2C, time of the chant
     atn::SoundHandle mChantSound;  // +0x30
     CharaTask* mTarget;            // +0x34, target

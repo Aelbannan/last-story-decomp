@@ -11,14 +11,12 @@
 #include "atn/Scene.h"
 #include "atn/Sphere.h"
 
+#include <macros.h>
 #include <math.h>
 #include <stdlib.h>
 
-#define EFF_MIN(a, b) ((a) < (b) ? (a) : (b))
-// The larger one of two values. The game computes the arguments again for the result.
-#define EFF_MAX(a, b) ((a) > (b) ? (a) : (b))
 // Largest absolute value of the three parts. A macro: fn_80230F3C reads the parts again for every use.
-#define EFF_MAX_ABS(v) EFF_MAX(fabsf((v).x), EFF_MAX(fabsf((v).y), fabsf((v).z)))
+#define EFF_MAX_ABS(v) MAX(fabsf((v).x), MAX(fabsf((v).y), fabsf((v).z)))
 
 namespace atn {
 namespace eff {
@@ -243,7 +241,7 @@ void UpdateCounts(NB_EFF_DIRECTOR* director) {
                     director->mUsedParticleNum++;
                     if ((emitter->mParam->mFlags & 0x20000) != 0) {
                         director->mTrailNum++;
-                        int division = EFF_MAX((int)emitter->mParam->mSize.z, 1);
+                        int division = MAX((int)emitter->mParam->mSize.z, 1);
                         director->mVertexNum += division * particle->mTrail.mCount * 2;
                     } else if (emitter->mSub->mEntries[emitter->mParam->mEntry].mType104 == 1) {
                         director->mModelNum++;
@@ -347,7 +345,7 @@ void CalcLocatorMatrix(const Locator* locator, const Matrix3x4* local, Matrix3x4
                 Matrix3x4 base = TransMatrix(GetTranslation(*static_cast<const Matrix3x4*>(locator->mSource)));
                 if ((flags & 0x40) != 0) {
                     Vector3 scale = GetScale(*static_cast<const Matrix3x4*>(locator->mSource));
-                    float maxScale = EFF_MAX(scale.x, EFF_MAX(scale.y, scale.z));
+                    float maxScale = MAX(scale.x, MAX(scale.y, scale.z));
                     base.Scale(maxScale, maxScale, maxScale);
                 }
                 *matrix = base * *local;
@@ -694,7 +692,7 @@ void DrawParticle(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, co
         matrix.SetTranslation(position.x, position.y, position.z);
         if ((param->mFlags & 0x40) != 0) {
             Vector3 scale = GetScale(particle->mMatrix);
-            float maxScale = EFF_MAX(scale.x, EFF_MAX(scale.y, scale.z));
+            float maxScale = MAX(scale.x, MAX(scale.y, scale.z));
             matrix.Scale(maxScale, maxScale, maxScale);
         }
     } else if ((param->mFlags & 0x400) != 0) {
@@ -707,7 +705,7 @@ void DrawParticle(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, co
         matrix = *inverseView;
         if ((param->mFlags & 0x40) != 0) {
             Vector3 scale = GetScale(particle->mMatrix);
-            float maxScale = EFF_MAX(scale.x, EFF_MAX(scale.y, scale.z));
+            float maxScale = MAX(scale.x, MAX(scale.y, scale.z));
             matrix.Scale(maxScale, maxScale, maxScale);
         }
         matrix.SetTranslation(position.x, position.y, position.z);
@@ -725,7 +723,7 @@ void DrawParticle(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, co
         AddModel(&matrix, particle->mModel, &color, particle->mDrawFlags, &particle->mUnkDC, view, scene);
     } else if ((param->mFlags & 0x20000) == 0x20000) {
         if (particle->mTrail.mCount > 1) {
-            int division = EFF_MAX((int)param->mSize.z, 1);
+            int division = MAX((int)param->mSize.z, 1);
             Vertex* vertices = AllocVertices(division * particle->mTrail.mCount * 2);
             if (vertices != 0) {
                 int num = 0;
@@ -737,18 +735,18 @@ void DrawParticle(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, co
                 Vector3 axis;
                 if ((param->mFlags & 0x40) != 0) {
                     Vector3 scale = GetScale(particle->mMatrix);
-                    width = EFF_MAX(scale.x, EFF_MAX(scale.y, scale.z));
+                    width = MAX(scale.x, MAX(scale.y, scale.z));
                 }
                 for (unsigned int i = 0; i < particle->mTrail.mCount; i++) {
                     const EffTraceInfo* points[4];
-                    points[0] = &particle->mTrail[EFF_MAX((int)i - 2, 0)];
-                    points[1] = &particle->mTrail[EFF_MAX((int)i - 1, 0)];
+                    points[0] = &particle->mTrail[MAX((int)i - 2, 0)];
+                    points[1] = &particle->mTrail[MAX((int)i - 1, 0)];
                     points[2] = &particle->mTrail[i];
-                    points[3] = &particle->mTrail[EFF_MIN(i + 1, particle->mTrail.mCount - 1)];
+                    points[3] = &particle->mTrail[MIN(i + 1, particle->mTrail.mCount - 1)];
                     Vector3 oldPosition = points[1]->mPosition;
-                    float oldSize = particle->mTrail[EFF_MAX((int)i - 1, 0)].mSize;
+                    float oldSize = particle->mTrail[MAX((int)i - 1, 0)].mSize;
                     float newSize = particle->mTrail[i].mSize;
-                    float oldAngle = particle->mTrail[EFF_MAX((int)i - 1, 0)].mAngle;
+                    float oldAngle = particle->mTrail[MAX((int)i - 1, 0)].mAngle;
                     float newAngle = particle->mTrail[i].mAngle;
                     for (int j = 0; j < division; j++) {
                         float rate = (float)(j + 1) / (float)division;
@@ -1211,14 +1209,14 @@ void fn_80230F3C(Emitter* emitter, const NB_PTCL* particle) {
                 if ((emitter->mLocator.mFlags & 1) != 1) {
                     const LocatorNode* node = static_cast<const LocatorNode*>(emitter->mLocator.mSource);
                     Vector3 nodeScale = GetScale(node->mMatrix);
-                    size *= EFF_MAX(1.0f, EFF_MAX_ABS(nodeScale));
+                    size *= MAX(1.0f, EFF_MAX_ABS(nodeScale));
                 }
                 break;
             case Locator::TYPE_MATRIX:
                 if ((emitter->mLocator.mFlags & 1) != 1) {
                     const Matrix3x4* matrix = static_cast<const Matrix3x4*>(emitter->mLocator.mSource);
                     Vector3 matrixScale = GetScale(*matrix);
-                    size *= EFF_MAX(1.0f, EFF_MAX_ABS(matrixScale));
+                    size *= MAX(1.0f, EFF_MAX_ABS(matrixScale));
                 }
                 break;
         }
@@ -1239,7 +1237,7 @@ void fn_80230F3C(Emitter* emitter, const NB_PTCL* particle) {
         float size = scale * entry->mRadius;
         radius = (particle->mPosition - emitter->mPosition).GetLength() + Abs(size);
     }
-    radius = EFF_MAX(0.01f, radius);
+    radius = MAX(0.01f, radius);
     if (radius > emitter->mNextRadius) {
         emitter->mNextRadius = radius;
     }

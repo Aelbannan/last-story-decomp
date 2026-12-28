@@ -6,6 +6,9 @@
 #include "atn/static_string.h"
 #include "db/Skill.h"
 
+// Numbers of items that stand for something else. The names are descriptive.
+enum { ITEM_MONEY = 10004, ITEM_MONEY_2 = 10009 };
+
 namespace db {
 
 // Record of item_param.csv, sizeof 0x138. The type name is in LastWorld_tools.rso.

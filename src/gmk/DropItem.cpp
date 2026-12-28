@@ -33,9 +33,6 @@
 
 namespace gmk {
 
-// Numbers of items that stand for something else.
-enum { ITEM_MONEY = 10004, ITEM_MONEY_2 = 10009 };
-
 // Names of the variables of the layouts. The names here are descriptive.
 static const char* const sSeName = "SE_UICOM_008";
 static const char* const sPosName = "pos0001(1)";

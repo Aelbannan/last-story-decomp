@@ -22,10 +22,6 @@
 #include <string.h>
 #include "boost/array.h"
 
-namespace atn {
-class ColliBase;
-}
-
 class BattleCharaTask;
 class CharaTask;
 class HomingParam;

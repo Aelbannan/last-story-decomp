@@ -6,7 +6,6 @@
 #include "GameUI.h"
 #include "MemoryTag.h"
 #include "chr/ControlDamage.h"
-#include "chr/ControlExtern.h"
 #include "revolution/mtx.h"
 
 namespace chr {

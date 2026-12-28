@@ -17,7 +17,6 @@
 #include "atn/EffectManager.h"
 #include "atn/MatrixUtil.h"
 #include "chr/ControlAttack.h"
-#include "db/Database.h"
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 

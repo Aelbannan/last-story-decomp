@@ -42,7 +42,6 @@
 #include "atn/StringUtil.h"
 #include "atn/XSCameraAnimation.h"
 #include "atn/XSCAObject.h"
-#include "chr/ControlExtern.h"
 #include "db/CharaParam.h"
 #include "db/MemberTable.h"
 

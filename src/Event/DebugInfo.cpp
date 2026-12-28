@@ -1,7 +1,6 @@
 #include "Event/DebugInfo.h"
 
 #include <stdio.h>
-#include <string.h>
 
 #include "Config.h"
 #include "Event/Action.h"

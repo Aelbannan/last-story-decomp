@@ -25,8 +25,8 @@
 #include "db/MapTable.h"
 #include "db/TreasureBoxParam.h"
 
-// Item ids with their own rules. The names are descriptive.
-enum { ITEM_MONEY = 10004, ITEM_MONEY_2 = 10009, REWARD_MAX = 99999, MONEY_MAX = 999999 };
+// Limits of the rewards and the money. The names are descriptive.
+enum { REWARD_MAX = 99999, MONEY_MAX = 999999 };
 // Number of items in a treasure box. There is a loop over it: 0x80444020 loads its constants before the only turn.
 enum { TREASURE_ITEM_NUM = 1 };
 

@@ -9,7 +9,6 @@
 #include "atn/GraphicsDevice.h"
 #include "atn/MatrixUtil.h"
 #include "atn/RenderManager.h"
-#include "atn/StringUtil.h"
 
 #include <boost/scoped_array.hpp>
 #include <math.h>

@@ -6,7 +6,6 @@
 #include "atn/Csv.h"
 #include "atn/EffectManager.h"
 #include "atn/StringUtil.h"
-#include "db/Database.h"
 
 #include <boost/bind.hpp>
 #include <stdlib.h>

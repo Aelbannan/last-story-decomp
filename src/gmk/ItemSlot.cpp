@@ -30,9 +30,6 @@ namespace gmk {
 ItemSlotAnimeBuffer* gItemSlotAnimeBuffer;
 ItemSlotTextCache* gItemSlotTextCache;
 
-// Numbers of items that stand for something else.
-enum { ITEM_MONEY = 10004, ITEM_MONEY_2 = 10009 };
-
 // Names of the variables of the layouts. The names here are descriptive.
 static const char* const sSlotTextNames[7] = {
     "string0009(1)", "string0008(1)", "string0007(1)", "string0006(1)", "string0005(1)", "string0003(1)", "arrowName02",

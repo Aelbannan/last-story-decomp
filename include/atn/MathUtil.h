@@ -2,6 +2,8 @@
 #ifndef ATN_MATHUTIL_H
 #define ATN_MATHUTIL_H
 
+static const float PI = 3.1415927f;
+
 namespace atn {
 
 // They keep the first value if both are equal, unlike the macros MIN and MAX. The names are descriptive.

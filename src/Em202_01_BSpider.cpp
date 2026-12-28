@@ -18,8 +18,6 @@
 #include "atn/SE.h"
 #include "db/Skill.h"
 
-static const float PI = 3.1415927f;
-
 // The points that the spider moves between, which of them it has used, and their positions. The names are descriptive.
 static const int POINT_IDS[6] = {178, 122, 127, 109, 125, 112};
 static int sPointUsed[6];

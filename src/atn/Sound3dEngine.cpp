@@ -1,7 +1,6 @@
 #include "atn/Sound3dEngine.h"
 
 #include "atn/AudioDevice.h"
-#include "atn/MathUtil.h"
 #include "atn/SoundCore.h"
 
 namespace atn {

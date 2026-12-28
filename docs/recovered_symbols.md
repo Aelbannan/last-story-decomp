@@ -70,11 +70,12 @@ This is a development/press build with debug menus (TRK/MetroTRK code present in
 
 ## How to use this during decomp
 
-1. The 361 auto-split objects in `splits.txt` are the working file structure
-   (dtk's TU inference: ctors order, string pools, sdata locality, padding, extab).
+1. `splits.txt` names a file for all of the code. The names of the files come from the
+   class names, the evidence above and the link order; a file whose name is only a
+   description says so in a comment at its top.
 2. When a `fn_*` function is identified (by behavior, or by matching an imported
-   symbol's signature), rename it in `symbols.txt` and rename the containing object
-   in `splits.txt` to the recovered class/file name (e.g. `atn/Model.cpp`).
+   symbol's signature), rename it in `symbols.txt`, in its header and in all sources
+   that use it.
 3. The RSO import list (`lastworld_tools_symbols.txt`) is the best source of real
    game function names; the DOL's `instance___<Class>` singleton accessors are the
    easiest first matches.

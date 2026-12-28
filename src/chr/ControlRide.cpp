@@ -3,7 +3,6 @@
 #include <boost/bind.hpp>
 
 #include "MemoryTag.h"
-#include "chr/ControlExtern.h"
 
 namespace chr {
 

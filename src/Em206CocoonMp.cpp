@@ -1,6 +1,5 @@
 #include "Em206CocoonMp.h"
 
-#include <float.h>
 #include <macros.h>
 #include <math.h>
 #include <stdlib.h>
@@ -26,7 +25,6 @@
 #include "atn/RenderConfig.h"
 #include <boost/tokenizer.hpp>
 #include "chr/ControlBase.h"
-#include "chr/ControlExtern.h"
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 #include "std/vector.h"

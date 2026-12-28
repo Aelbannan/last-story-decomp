@@ -6,7 +6,6 @@
 #include <types.h>
 
 #include "MemoryTag.h"
-#include "atn/AABB.h"
 #include "atn/ColliTree.h"
 #include "atn/ColliUtil.h"
 #include "atn/MatrixUtil.h"

@@ -14,7 +14,6 @@
 #include "atn/Vector3.h"
 #include "db/CharaParam.h"
 
-#include <float.h>
 #include <math.h>
 #include <revolution/MTX.h>
 

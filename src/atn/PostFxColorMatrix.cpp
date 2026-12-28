@@ -5,14 +5,8 @@
 #include "atn/RenderManager.h"
 #include "atn/Scene.h"
 
+#include <macros.h>
 #include <revolution/GX.h>
-
-#ifndef MIN
-#define MIN(a, b) ((a) < (b) ? (a) : (b))
-#endif
-#ifndef MAX
-#define MAX(a, b) ((a) > (b) ? (a) : (b))
-#endif
 
 namespace atn {
 

@@ -8,9 +8,10 @@
 
 namespace atn {
 
+// State of D3Anime and of D3AnimeInstance.
 struct D3AnimeFlags {
     int mState : 8;
-    int mVisible : 1;  // tested in Draw before fn_80202460, set by the camp menu (0x8051D868)
+    int mVisible : 1;  // tested in Draw (0x80202460, 0x80203328), set by the camp menu (0x8051D868)
     int mFlag9 : 1;
     int mFlag10 : 1;
     int mFlag11 : 1;

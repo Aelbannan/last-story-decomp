@@ -9,7 +9,6 @@
 #include "GameUIInline.h"
 #include "MemoryTag.h"
 #include "atn/ColliBase.h"
-#include "atn/ColliUtil.h"
 #include "atn/MatrixUtil.h"
 #include "atn/Sphere.h"
 

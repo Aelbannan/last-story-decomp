@@ -14,7 +14,6 @@
 #include "atn/MatrixUtil.h"
 #include "atn/SE.h"
 #include "db/CharaParam.h"
-#include "db/Database.h"
 #include "gs/NpcSetPoint.h"
 
 Em006DarkMaster::Em006DarkMaster(atn::Task* parent, const gs::NpcSetPoint* point)
