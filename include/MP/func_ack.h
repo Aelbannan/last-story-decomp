@@ -7,8 +7,8 @@ namespace MP {
 
 class func_ack : public atn::net::FuncMessage {
 public:
-    virtual bool GetFlag() const { return false; }
-    virtual int GetMessageId() const { return 41; }
+    virtual bool IsReplacing() const { return false; }
+    virtual int GetMessageIndex() const { return 41; }
     virtual int GetPayloadSize() const { return 9; }
 };
 

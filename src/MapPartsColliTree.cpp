@@ -4,15 +4,15 @@
 
 #include "MemoryTag.h"
 
-MapPartsColliTree* MapPartsColliTree::SetTask(atn::Task* parent, int field48, atn::CsvTab& csv) {
+MapPartsColliTree* MapPartsColliTree::SetTask(atn::Task* parent, int type, atn::CsvTab& csv) {
     if (parent != 0) {
-        return new (MEMORY_TAG_12, "", "", 0) MapPartsColliTree(parent, field48, csv);
+        return new (MEMORY_TAG_12, "", "", 0) MapPartsColliTree(parent, type, csv);
     }
     return 0;
 }
 
-MapPartsColliTree::MapPartsColliTree(atn::Task* parent, int field48, atn::CsvTab& csv)
-    : MapPartsBase(parent, field48) {
+MapPartsColliTree::MapPartsColliTree(atn::Task* parent, int type, atn::CsvTab& csv)
+    : MapPartsBase(parent, type) {
     const char* name = csv.GetNextCell();
     mTree.LoadRequest(name);
     if (strstr(name, "_bird.") != 0 || strcmp(csv.GetNextCell(), "BIRDVIEW") == 0) {

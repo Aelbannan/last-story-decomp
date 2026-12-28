@@ -31,17 +31,17 @@ private:
     void AddNpc();                                     // 0x801EB188, name descriptive: makes one more character
     void RemoveNpc(CrowdSimulation::Person* person);   // 0x801EB7C4, name descriptive: removes one character
 
-    atn::Vector3 mPosition;               // +0x48, position of the camera
+    atn::Vector3 mPosition;               // +0x48, point that the camera looks at
     float mInner;                         // +0x54, debug label "Inner", 220
     float mOuter;                         // +0x58, debug label "Outer", 300
     float mKill;                          // +0x5C, debug label "Kill", 330
     int mLimit;                           // +0x60, debug label "Limit"
-    int mNpcNum;                          // +0x64, number of characters made
+    int mNpcNum;                          // +0x64, present number of its characters
     int mSizeMax;                         // +0x68, debug label "SizeMax"
     int mSizeMin;                         // +0x6C, debug label "SizeMin"
     int mNpcSizeMax;                      // +0x70, debug label "NpcSizeMax", 100
     int mTpcSize;                         // +0x74, debug label "TpcSize", number of other NPCs
-    int mIsFirst;                         // +0x78, 1
+    int mIsFirst;                         // +0x78, 1 until CreateFirstNpcs: near people become characters, too
     atn::SimpleArray<gs::AiUnit>* mTypes;  // +0x7C, owned by the scene
     int mSceneNpcNum;                     // +0x80, GameScene::mNpcNum, only set by the constructor
     atn::SimpleArray<unsigned int> mTypeNums;      // +0x84, one for every type

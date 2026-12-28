@@ -161,7 +161,7 @@ MapTask* MapTask::SetTask(atn::Task* parent, int type, int id, int subId) {
 
 MapTask::MapTask(atn::Task* parent, const char* fileName)
     : atn::Task(parent), mType(MAP_TYPE_WORLD), mId(0), mSubId(0), mMapIdTable(0), mParts(0), mIsLoaded(0),
-      mClearColor(0.0f, 0.0f, 0.0f, 1.0f), mCurrentArea(0), mFolder(0), mCameraId(0), mCameraFadeFrame(0),
+      mClearColor(0.0f, 0.0f, 0.0f, 1.0f), mBlendArea(0), mFolder(0), mCameraId(0), mCameraFadeFrame(0),
       mDefaultCameraId(0), mHasCeiling(0), mNearEnd(0.0f), mIsRenderLocked(0), mIsTown(0), mUnk100(0),
       mBrightness(0), mAreaIndex(0), mLastAreaIndex(0), mAreaBlend(0.0f), mAreaBlendSpeed(0.01f), mEnabled(1) {
     mBox.mMin = atn::Vector3(1e16f, 1e16f, 1e16f);
@@ -188,7 +188,7 @@ static int GetMapFileName(char* fileName, int type, int id, int subId) {
 
 MapTask::MapTask(atn::Task* parent, int type, int id, int subId)
     : atn::Task(parent), mType(type), mId(id), mSubId(subId), mMapIdTable(0), mParts(0), mIsLoaded(0),
-      mClearColor(0.0f, 0.0f, 0.0f, 1.0f), mCurrentArea(0), mFolder(0), mCameraId(0), mCameraFadeFrame(0),
+      mClearColor(0.0f, 0.0f, 0.0f, 1.0f), mBlendArea(0), mFolder(0), mCameraId(0), mCameraFadeFrame(0),
       mDefaultCameraId(0), mHasCeiling(0), mNearEnd(0.0f), mIsRenderLocked(0), mIsTown(0), mUnk100(0),
       mBrightness(0), mAreaIndex(0), mLastAreaIndex(0), mAreaBlend(0.0f), mAreaBlendSpeed(0.01f), mEnabled(1) {
     mBox.mMin = atn::Vector3(1e16f, 1e16f, 1e16f);
@@ -310,15 +310,15 @@ bool MapTask::Query() {
                         area->mRain->mRain.SetCount(0);
                     }
                     area->mRain->SetTaskPause(0);
-                    if (mCurrentArea != 0) {
+                    if (mBlendArea != 0) {
                         area->mRain->FreezeTask();
                     }
                 }
             }
         }
-        if (mCurrentArea != 0 && count > 0) {
-            for (unsigned int i = 0; i < mCurrentArea->mAreas.size(); i++) {
-                MapArea* area = mCurrentArea->mAreas[i];
+        if (mBlendArea != 0 && count > 0) {
+            for (unsigned int i = 0; i < mBlendArea->mAreas.size(); i++) {
+                MapArea* area = mBlendArea->mAreas[i];
                 if (area->mRain != 0) {
                     area->mRain->mEnabled = 1;
                     area->mRain->mRain.SetCount(count);
@@ -460,7 +460,7 @@ void MapTask::DeleteParts(MapPartsBase* part) {
         return;
     }
     if (part == mParts) {
-        mParts = part->GetNext();
+        mParts = part->GetNext();  // BUG: the task is not deleted, as it is below
         return;
     }
     for (MapPartsBase* p = mParts; p != 0; p = p->GetNext()) {
@@ -621,8 +621,8 @@ void MapTask::CreateParts(atn::CsvTab& csv, int update) {
                 AddParts(part);
                 if (part->GetType() == MapPartsBase::TYPE_AREA) {
                     MapPartsArea* area = static_cast<MapPartsArea*>(part);
-                    if (mAreas.size() != 0 && mCurrentArea == 0) {
-                        mCurrentArea = MapPartsArea::SetTask(this, 6, area->mFile.GetName());
+                    if (mAreas.size() != 0 && mBlendArea == 0) {
+                        mBlendArea = MapPartsArea::SetTask(this, 6, area->mFile.GetName());
                     }
                     mAreas.push_back(area);
                 }
@@ -775,7 +775,7 @@ void MapTask::ChangeArea(int index, float blend, float speed) {
 }
 
 void MapTask::UpdateArea() {
-    MapPartsArea* current = mCurrentArea;
+    MapPartsArea* current = mBlendArea;
     if (current == 0) {
         return;
     }
@@ -855,7 +855,7 @@ void MapTask::UpdateArea() {
         }
         SetPartsScenes();
     }
-    const std::vector<MapArea*>& areas = mCurrentArea->GetAreas();
+    const std::vector<MapArea*>& areas = mBlendArea->GetAreas();
     for (unsigned int i = 0; i < areas.size(); i++) {
         MapArea* from = mAreas[mLastAreaIndex]->mAreas[i];
         MapArea* to = mAreas[mAreaIndex]->mAreas[i];

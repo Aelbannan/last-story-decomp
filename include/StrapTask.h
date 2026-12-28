@@ -28,8 +28,8 @@ private:
 
     enum { PAGE_MAX = 2 };
 
-    // Inlined in the constructor and the destructor: 0 as long as the home button menu is not allowed.
-    void SetPadEnabled(int isEnabled);
+    // Inlined in the constructor and the destructor: 1 if the Nunchuk is required.
+    void SetFreestyleRequired(int isRequired);
 
     int mState;                      // +0x48
     int mStateTime;                  // +0x4C, frames

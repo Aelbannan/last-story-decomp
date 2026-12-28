@@ -41,7 +41,7 @@ public:
         STATE_LOBBY = 7,
         STATE_CONNECT = 8,  // opens or enters a room
         STATE_CONNECT_END = 9,
-        STATE_QUIT = 10
+        STATE_QUIT = 10  // set by End()
     };
 
     void StartConnect();             // inlined in 0x804BA350: text of the state STATE_CONNECT, name descriptive

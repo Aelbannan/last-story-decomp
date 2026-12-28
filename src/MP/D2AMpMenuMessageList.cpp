@@ -118,7 +118,7 @@ void D2AMpMenuMessageList::ShowButtonHelp(int enable) {
 
 // The lobby must not use the same input.
 static inline void SkipLobby() {
-    if (gD2AMpMenuLobby != 0 && !gD2AMpMenuLobby->HasPlayerLeft()) {
+    if (gD2AMpMenuLobby != 0 && !gD2AMpMenuLobby->IsMatchStarting()) {
         gD2AMpMenuLobby->SkipExecute();
     }
 }

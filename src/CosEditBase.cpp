@@ -46,7 +46,8 @@ CosEditBase* CosEditBase::SetTask(NewCampTask* parent) {
 // 0x801CCE50
 CosEditBase::CosEditBase(NewCampTask* parent)
     : NewCampPartsBase(parent), mCurrentChara(0), mNextChara(0), mPreviousChara(0), mRotationGoal(0.0f),
-      mRotation(0.0f), mCloseMotion(0), mOpenMotion(0), mIsShowWait(0), mMoveDirection(0), mArrow(0.0f), mIsClosing(0),
+      mRotation(0.0f), mCloseMotion(0), mOpenMotion(0), mIsShowWait(0), mMoveDirection(0), mArrow(0.0f),
+      mIsMemberLocked(0),
       mMemberIndex(0), mMember(0), mIsColorPage(0), mSlot(0), mBoardKind(0), mLastBoardKind(0), mIsBoardMove(0),
       mUnk1F4(0), mUnk414(atn::GraphicsDevice::instance_->GetAspect()), mUnk418(0.69813168f), mUnk41C(1),
       mUnk424(0.23f), mUnk430(-90.0f, 210.0f, 450.0f), mUnk43C(-90.0f, 210.0f, 400.0f),
@@ -274,25 +275,25 @@ void CosEditBase::UpdateCharas() {
 }
 
 // 0x801CDA00
-void CosEditBase::SetListPositions(ListLayout* anime) {
-    if (anime->mBase != 0) {
-        anime->mBase->SetVisible(0);
+void CosEditBase::SetListPositions(ListLayout* list) {
+    if (list->mBase != 0) {
+        list->mBase->SetVisible(0);
     }
-    if (anime->mScrollBar != 0) {
-        anime->mScrollBar->SetVisible(0);
+    if (list->mScrollBar != 0) {
+        list->mScrollBar->SetVisible(0);
     }
     for (int i = 0; i < 13; i++) {
-        if (anime->mLines[i] != 0) {
-            anime->mLines[i]->SetVisible(0);
+        if (list->mLines[i] != 0) {
+            list->mLines[i]->SetVisible(0);
         }
     }
-    if (anime != 0 && anime->mPart >= 0 && anime->mMotion >= 0) {
-        LayoutPart* part = &mParts[anime->mPart];
-        atn::D3Anime* base = anime->mBase;
+    if (list != 0 && list->mPart >= 0 && list->mMotion >= 0) {
+        LayoutPart* part = &mParts[list->mPart];
+        atn::D3Anime* base = list->mBase;
         if (base != 0 && base->GetModel() != 0) {
             char name[0x40];
             atn::D2ARect rect;
-            atn::D3AnimeInstance* scrollBar = anime->mScrollBar;
+            atn::D3AnimeInstance* scrollBar = list->mScrollBar;
             base->SetVisible(1);
             PlaceAnime(part, base, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
             if (scrollBar != 0) {
@@ -306,8 +307,8 @@ void CosEditBase::SetListPositions(ListLayout* anime) {
                 }
             }
             for (int i = 0; i < 13; i++) {
-                if (i < anime->mLineNum) {
-                    atn::D3AnimeInstance* item = anime->mLines[i];
+                if (i < list->mLineNum) {
+                    atn::D3AnimeInstance* item = list->mLines[i];
                     item->SetVisible(1);
                     PlaceAnime(part, item, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
                     if (item->GetModel() != 0) {
@@ -360,16 +361,16 @@ NewCampTask::MemberParam* CosEditBase::GetNextMember(int move) {
 }
 
 // 0x801CDE14
-void CosEditBase::ChangeMember(NewCampTask::MemberParam* chara, int move) {
+void CosEditBase::ChangeMember(NewCampTask::MemberParam* member, int move) {
     if (mCurrentChara == 0) {
         return;
     }
-    mMember = chara;
+    mMember = member;
     if (move > 0) {
-        if (mNextChara != 0 && mNextChara->GetPlayerType() == chara->mPlayerType) {
+        if (mNextChara != 0 && mNextChara->GetPlayerType() == member->mPlayerType) {
             mCurrentChara->StartWalk(sCurrentPosition, sPreviousPosition);
             mNextChara->StartWalk(sNextPosition, sCurrentPosition);
-        } else if (mPreviousChara != 0 && mPreviousChara->GetPlayerType() == chara->mPlayerType) {
+        } else if (mPreviousChara != 0 && mPreviousChara->GetPlayerType() == member->mPlayerType) {
             CostumeEditChara* next = mNextChara;
             mNextChara = mPreviousChara;
             mPreviousChara = next;
@@ -380,13 +381,13 @@ void CosEditBase::ChangeMember(NewCampTask::MemberParam* chara, int move) {
         mArrow = 1.0f;
         RefreshPage();
     } else {
-        if (mNextChara != 0 && mNextChara->GetPlayerType() == chara->mPlayerType) {
+        if (mNextChara != 0 && mNextChara->GetPlayerType() == member->mPlayerType) {
             CostumeEditChara* next = mNextChara;
             mNextChara = mPreviousChara;
             mPreviousChara = next;
             mCurrentChara->StartWalk(sCurrentPosition, sNextPosition);
             mPreviousChara->StartWalk(sPreviousPosition, sCurrentPosition);
-        } else if (mPreviousChara != 0 && mPreviousChara->GetPlayerType() == chara->mPlayerType) {
+        } else if (mPreviousChara != 0 && mPreviousChara->GetPlayerType() == member->mPlayerType) {
             mCurrentChara->StartWalk(sCurrentPosition, sNextPosition);
             mPreviousChara->StartWalk(sPreviousPosition, sCurrentPosition);
         }
@@ -409,7 +410,7 @@ void CosEditBase::ChangeMember(NewCampTask::MemberParam* chara, int move) {
 void CosEditBase::RefreshPage() {}
 
 // 0x801CE148
-void CosEditBase::CreateCharas(NewCampTask::MemberParam* chara) {
+void CosEditBase::CreateCharas(NewCampTask::MemberParam* member) {
     if (mLoadings.size() != 0) {
         for (unsigned int i = 0; i < mLoadings.size(); i++) {
             if (mLoadings[i].mProtector != 0) {
@@ -421,25 +422,25 @@ void CosEditBase::CreateCharas(NewCampTask::MemberParam* chara) {
     }
 
     if (GetCurrentChara() == 0) {
-        mCurrentChara = CostumeEditChara::SetTask(this, chara->mChara, chara->mPlayerType);
+        mCurrentChara = CostumeEditChara::SetTask(this, member->mChara, member->mPlayerType);
         GetCurrentChara()->SetTaskPause(1);
         GetCurrentChara()->SetPosition(sCurrentPosition);
         GetCurrentChara()->mVisible = 0;
         NewCampTask::MemberParam* next = GetNextMember(1);
         NewCampTask::MemberParam* previous = GetNextMember(-1);
-        if (previous != chara) {
+        if (previous != member) {
             mPreviousChara = CostumeEditChara::SetTask(this, previous->mChara, previous->mPlayerType);
             mPreviousChara->SetTaskPause(1);
             mPreviousChara->SetPosition(sPreviousPosition);
             mPreviousChara->mVisible = 0;
         }
-        if (next != chara && previous != next) {
+        if (next != member && previous != next) {
             mNextChara = CostumeEditChara::SetTask(this, next->mChara, next->mPlayerType);
             mNextChara->SetTaskPause(1);
             mNextChara->SetPosition(sNextPosition);
             mNextChara->mVisible = 0;
         }
-    } else if (mNextChara != 0 && mNextChara->GetPlayerType() == chara->mPlayerType) {
+    } else if (mNextChara != 0 && mNextChara->GetPlayerType() == member->mPlayerType) {
         if (mPreviousChara != 0) {
             mPreviousChara->End();
             mPreviousChara->DeleteTask();
@@ -460,7 +461,7 @@ void CosEditBase::CreateCharas(NewCampTask::MemberParam* chara) {
             mNextChara->SetMoveTarget(sNextPosition);
         }
         RefreshPage();
-    } else if (mPreviousChara != 0 && mPreviousChara->GetPlayerType() == chara->mPlayerType) {
+    } else if (mPreviousChara != 0 && mPreviousChara->GetPlayerType() == member->mPlayerType) {
         if (mNextChara != 0) {
             mNextChara->End();
             mNextChara->DeleteTask();
@@ -572,7 +573,7 @@ void CosEditBase::DressProtector(int playerType, CharaTask* chara, int category,
         if (mColorIndex < 0 && mColorSet >= 0) {
             Inventory* inventory = Inventory::instance_;
             Inventory::ColorSet& colors = inventory->mColors[playerType];
-            if (mIsOtherSet != 0) {
+            if (mIsDefaultSet != 0) {
                 colors = inventory->mDefaultColors[mColorSet];
             } else {
                 colors = inventory->mSavedColors[mColorSet];

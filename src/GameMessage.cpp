@@ -202,7 +202,7 @@ bool ReplaceTextValues(std::wstring& text) {
         }
         }
         text.replace(begin, close + 1 - begin, word);
-        position = begin + word.size() + 1;
+        position = begin + word.size() + 1;  // BUG: skips a $ that follows at once.
     }
     return true;
 }

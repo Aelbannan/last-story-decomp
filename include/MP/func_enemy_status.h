@@ -5,29 +5,30 @@
 
 namespace MP {
 
+// The part of CharaData (Manager2.cpp) that tells the characters apart.
 struct EnemyStatusPayload : atn::net::FuncMessagePayload {
     unsigned char mField00[0x12];
     unsigned char mField12_b0 : 6;
-    unsigned char mField12_b6 : 1;
+    unsigned char mIsEntry : 1;
     unsigned char mField12_b7 : 1;
     unsigned char mField13;
-    unsigned char mField14;
+    unsigned char mId;
 };
 
 class func_enemy_status : public atn::net::FuncMessage {
 public:
-    virtual bool GetFlag() const { return true; }
+    virtual bool IsReplacing() const { return true; }
     virtual bool IsSameKey(const atn::net::FuncMessageRecord* record,
                            const atn::net::FuncMessagePayload* payload) const {
         const EnemyStatusPayload& a =
             static_cast<const atn::net::FuncMessageRecordOf<EnemyStatusPayload>*>(record)->mPayload;
         const EnemyStatusPayload& b = *static_cast<const EnemyStatusPayload*>(payload);
-        if (a.mField12_b6 != b.mField12_b6) {
+        if (a.mIsEntry != b.mIsEntry) {
             return false;
         }
-        return a.mField14 == b.mField14;
+        return a.mId == b.mId;
     }
-    virtual int GetMessageId() const { return 25; }
+    virtual int GetMessageIndex() const { return 25; }
     virtual int GetPayloadSize() const { return sizeof(EnemyStatusPayload); }
 };
 

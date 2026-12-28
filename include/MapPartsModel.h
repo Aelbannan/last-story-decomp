@@ -29,8 +29,8 @@ protected:
     atn::Model mModel;   // +0x050
     int mHideBirdView;   // +0x420: options HIDE_BIRDVIEW and HIDE_BIRDVIEW_Y
     float mHideY;        // +0x424: 1e16 if no height was given
-    int mCenterCamera;   // +0x428: option CENTER_CAMERA, the model follows the camera
-    int mHasBox;         // +0x42C: option BOX, drawn only while the camera is inside mBox
+    int mCenterCamera;   // +0x428: option CENTER_CAMERA, the model follows the point the camera looks at
+    int mHasBox;         // +0x42C: option BOX, drawn only while that point is inside mBox
     atn::AABB mBox;      // +0x430
     int mVisible;        // +0x448: 1, set by SetVisibleByName
 };

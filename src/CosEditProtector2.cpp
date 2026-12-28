@@ -38,12 +38,12 @@ inline CosEditProtector::ColorIcon* CosEditProtector::GetCursorIcon() {
     return 0;
 }
 
-inline void CosEditProtector::SetColor(int playerType, CharaTask* chara, int index, int color, int set, int isOther) {
+inline void CosEditProtector::SetColor(int playerType, CharaTask* chara, int index, int color, int set, int isDefault) {
     for (int i = 0; i < 4; i++) {
         mColorIndex = index;
         mColor = color;
         mColorSet = set;
-        mIsOtherSet = isOther;
+        mIsDefaultSet = isDefault;
         mUnk20C = -1;
         DressProtector(playerType, chara, i, 1, Inventory::instance_->GetPlayerStatusInfo(playerType).IsHiddenArmor(i),
                        16);
@@ -187,7 +187,7 @@ void CosEditProtector::ExecPaletteSelect() {
     }
 }
 
-// 0x801D5AB0: takes the colors from a saved set or from another player
+// 0x801D5AB0: takes the colors from a saved or a default set
 void CosEditProtector::ExecColorSetLoad() {
     if (mLoadSetAsked != 0) {
         mLoadSetAsked = 0;
@@ -195,12 +195,12 @@ void CosEditProtector::ExecColorSetLoad() {
             int playerType = GetEditChara()->mPlayerType;
             CharaTask* chara = GetEditChara()->mChara;
             int set;
-            if (mIsOtherSets == 1) {
-                set = mOtherSets[mOtherSetCursor].mIndex;
+            if (mIsDefaultSets == 1) {
+                set = mDefaultSets[mDefaultSetCursor].mIndex;
             } else {
                 set = mSetCursor;
             }
-            SetColor(playerType, chara, -1, -1, set, mIsOtherSets == 1);
+            SetColor(playerType, chara, -1, -1, set, mIsDefaultSets == 1);
             mLoadSetDone = 1;
             PlaySystemSe(15);
         } else {
@@ -222,8 +222,8 @@ void CosEditProtector::ExecColorSetLoad() {
                                                equipment.mArmor[EquipParam::CATEGORY_UPPER].mNumber))) {
             MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, ID_CAMP_CANT_CHANGE_OPTION));
             PlaySystemSe(11);
-        } else if (mIsOtherSets == 1) {
-            if (mOtherSetCursor < (int)mOtherSets.size()) {
+        } else if (mIsDefaultSets == 1) {
+            if (mDefaultSetCursor < (int)mDefaultSets.size()) {
                 gMenuCommonTask->SetCheckMessage(4, 1);
                 mLoadSetAsked = 1;
                 PlaySystemSe(1);
@@ -243,26 +243,26 @@ void CosEditProtector::ExecColorSetLoad() {
         PlaySystemSe(10);
         ChangeState(STATE_COLOR_MENU);
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_ONE)) {
-        mIsOtherSets = 0;
+        mIsDefaultSets = 0;
         PlaySystemSe(18);
         mCursor = mSetCursor;
         UpdateColorSetList();
         mSetCursor = mCursor;
         DrawCursor();
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_TWO)) {
-        mIsOtherSets = 1;
+        mIsDefaultSets = 1;
         PlaySystemSe(18);
-        mCursor = mOtherSetCursor;
+        mCursor = mDefaultSetCursor;
         UpdateColorSetList();
-        mOtherSetCursor = mCursor;
+        mDefaultSetCursor = mCursor;
         DrawCursor();
     } else {
         int old = mCursor;
         int oldTop = mTop;
         MoveCursorGrid(1, 3);
         if (old != mCursor) {
-            if (mIsOtherSets == 1) {
-                mOtherSetCursor = mCursor;
+            if (mIsDefaultSets == 1) {
+                mDefaultSetCursor = mCursor;
             } else {
                 mSetCursor = mCursor;
             }
@@ -622,14 +622,14 @@ void CosEditProtector::UpdatePartsList(int index) {
 
 // 0x801D6F84: numbers the lines of the list of color sets
 void CosEditProtector::UpdateColorSetList() {
-    if (mIsOtherSets == 0) {
+    if (mIsDefaultSets == 0) {
         mItemNum = 10;
         mRowNum = 10;
         int last = mItemNum - 1;
         mCursor = MAX(0, MIN(mCursor, last));
     } else {
-        mItemNum = mOtherSets.size();
-        mRowNum = mOtherSets.size();
+        mItemNum = mDefaultSets.size();
+        mRowNum = mDefaultSets.size();
         int last = mItemNum - 1;
         mCursor = MAX(0, MIN(mCursor, last));
     }

@@ -264,7 +264,6 @@ void ChaseManager::Execute() {
 
 void ChaseManager::Draw() {}
 
-// The original appends without testing the capacity, unlike static_vector::push_back.
 void ChaseManager::AddPlayer(int id) {
     if (id == 0) {
         mPlayers.push_back(PlayerManager::instance_->GetCharaTop());

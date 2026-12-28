@@ -792,15 +792,15 @@ int CosEditProtector::EquipArmor(int playerType, CharaTask* chara, const ArmorIt
                                            equipment.mArmor[EquipParam::CATEGORY_UPPER].mNumber));
         int isDress = slot == EquipParam::CATEGORY_UPPER &&
                       db::IsArmorDress(db::GetEquipParam(EquipParam::CATEGORY_UPPER, item->mNumber));
-        SetEquipArmor(playerType, slot, item->mNumber);
+        ResetArmorOptions(playerType, slot, item->mNumber);
         if (slot == EquipParam::CATEGORY_UPPER) {
-            SetEquipArmor(playerType, 2, item->mNumber);
+            ResetArmorOptions(playerType, 2, item->mNumber);
         } else if (slot == EquipParam::CATEGORY_LOWER) {
-            SetEquipArmor(playerType, 3, item->mNumber);
+            ResetArmorOptions(playerType, 3, item->mNumber);
         }
         if (isDress) {
-            SetEquipArmor(playerType, 1, item->mNumber);
-            SetEquipArmor(playerType, 3, item->mNumber);
+            ResetArmorOptions(playerType, 1, item->mNumber);
+            ResetArmorOptions(playerType, 3, item->mNumber);
         }
         if (giveBack) {
             const EquipParam* armor = GetEquippedArmor(playerType, slot);
@@ -848,21 +848,21 @@ int CosEditProtector::EquipArmor(int playerType, CharaTask* chara, const ArmorIt
 }
 
 // 0x801DC8C8
-void CosEditProtector::SetEquipArmor(int playerType, int category, int number) {
+void CosEditProtector::ResetArmorOptions(int playerType, int category, int number) {
     PlayerEquipInfo& equipment = Inventory::Order()->GetEquipInfo(playerType);
     int oldNumber = equipment.mArmor[category].mNumber;
     const EquipParam* oldArmor = db::GetEquipParam(category, oldNumber);
     const EquipParam* newArmor = db::GetEquipParam(category, number);
     int index = category + playerType * 4;
     if (oldArmor == 0) {
-        CostumeEditParam* color = Inventory::instance_->GetProtectorEditParam(index);
-        if (color != 0) {
-            color->mOptions = -1;
+        CostumeEditParam* param = Inventory::instance_->GetProtectorEditParam(index);
+        if (param != 0) {
+            param->mOptions = -1;
         }
     } else if (oldArmor != 0 && newArmor != 0 && oldArmor->mType != newArmor->mType) {
-        CostumeEditParam* color = Inventory::instance_->GetProtectorEditParam(index);
-        if (color != 0) {
-            color->mOptions = -1;
+        CostumeEditParam* param = Inventory::instance_->GetProtectorEditParam(index);
+        if (param != 0) {
+            param->mOptions = -1;
         }
     }
 }
@@ -1458,6 +1458,7 @@ void CosEditProtector::UpdateWeaponList() {
                         int row = no / 4;
                         faceUv = atn::Vector4(column * 0.25f, row * 0.5f, (column + 1) * 0.25f, (row + 1) * 0.5f);
                     }
+                    // BUG: compares a character id with a player type, and the next lines set the timer again.
                     if (line.mCharaId == playerType) {
                         task->SetTimer(2.0f);
                     }

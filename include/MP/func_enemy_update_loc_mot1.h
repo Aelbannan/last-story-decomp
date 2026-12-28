@@ -5,27 +5,28 @@
 
 namespace MP {
 
+// The part of CharaMoveData (Manager2.cpp) that tells the characters apart.
 struct EnemyUpdateLocMot1Payload : atn::net::FuncMessagePayload {
     unsigned char mField00[0x2C];
-    unsigned int mField2C;
-    unsigned char mField30;
-    // Nine more bytes follow.
+    unsigned int mId;
+    unsigned char mIsEntry;
+    // The nine bytes of MotionPacket follow.
 };
 
 class func_enemy_update_loc_mot1 : public atn::net::FuncMessage {
 public:
-    virtual bool GetFlag() const { return true; }
+    virtual bool IsReplacing() const { return true; }
     virtual bool IsSameKey(const atn::net::FuncMessageRecord* record,
                            const atn::net::FuncMessagePayload* payload) const {
         const EnemyUpdateLocMot1Payload& a =
             static_cast<const atn::net::FuncMessageRecordOf<EnemyUpdateLocMot1Payload>*>(record)->mPayload;
         const EnemyUpdateLocMot1Payload& b = *static_cast<const EnemyUpdateLocMot1Payload*>(payload);
-        if (a.mField30 != b.mField30) {
+        if (a.mIsEntry != b.mIsEntry) {
             return false;
         }
-        return a.mField2C == b.mField2C;
+        return a.mId == b.mId;
     }
-    virtual int GetMessageId() const { return 29; }
+    virtual int GetMessageIndex() const { return 29; }
     virtual int GetPayloadSize() const { return 58; }
 };
 

@@ -91,7 +91,7 @@ public:
     unsigned char mUnkC90[0x10];      // +0xC90, never used
     char mHeaderBuffer[0xC0];         // +0xCA0, buffer for one header, cleared at 0x803B87F4
     int mHasHeaders;                  // +0xD60, cleared by the constructor
-    int mShowList;                    // +0xD64, set to 1 by the constructor
+    int mShowList;                    // +0xD64, 1: the task shows the slots itself; 0 if a menu does it
 };
 
 #endif  // GAMESAVELOADCOMMON_H

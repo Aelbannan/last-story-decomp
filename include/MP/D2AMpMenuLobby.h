@@ -69,7 +69,7 @@ public:
     void ChooseVotedMap();  // 0x804C23E4, name descriptive
     void UpdateMapRoulette(int count);  // 0x804C28A0, name descriptive
     void ShowMapPicture(int map);  // 0x804C2994, name descriptive
-    int HasPlayerLeft();  // 0x804C2C14, name descriptive
+    int IsMatchStarting();  // 0x804C2C14, name descriptive: the host has announced the start
     void SkipExecute() { mSkipExecute = 1; }  // inlined in 0x804C3B78, the name is descriptive
     // 0x804C2D5C, name descriptive
     void OpenBalloon(const PlayerInfo* player, const wchar_t* text, int time, int type);
@@ -134,8 +134,8 @@ private:
         wchar_t mText[256];        // +0x2C
     };
 
-    void ShowStartNotice();
-    void LeaveBrokenSession();
+    void ShowTeamNotice();
+    void FollowStart();
     bool StartGame();
     void ShowRule();
     void ShowModeButton(int mode);
@@ -163,8 +163,8 @@ private:
     int mUnkD9C;                                      // +0xD9C, only set by the constructor
     int mUnkDA0;                                      // +0xDA0, never read
     int mMapDecided;                                  // +0xDA4
-    int mNoVotes;                                     // +0xDA8
-    int mNoticeShown;                                 // +0xDAC, the start notice took the place of mInfoStart
+    int mNoVotes;                                     // +0xDA8, nobody wants a map; never read
+    int mNoticeShown;                                 // +0xDAC, ShowTeamNotice took the place of mInfoStart
     int mWaitTime;                                    // +0xDB0
     int mMapCursor;                                   // +0xDB4
     int mConnectTime;                                 // +0xDB8

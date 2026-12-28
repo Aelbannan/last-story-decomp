@@ -50,7 +50,7 @@ inline const T* FindPointById(const atn::SimpleArray<T>& points, int id) {
 class GameScene : public atn::Task {
 public:
 
-    // Character that stays where it is while an event is running, sizeof 8. The names of the members are descriptive.
+    // Character that an event has hidden, shown again at its end, sizeof 8. The names of the members are descriptive.
     struct ComEvFreezeParam {
         int mType;  // +0x00, CharaTask::TYPE_ (0x803CCCC0)
         int mId;    // +0x04, compared with CharaTask::mScriptID
@@ -148,8 +148,8 @@ public:
     gs::MovePoint& GetMovePoint(int index) { return mMovePointList[index]; }
     gs::HidePoint& GetHidePoint(int index) { return mHidePointList[index]; }
 
-    // Next point on the way from one point to another one, 0 if there is none. The name is descriptive.
     const atn::SimpleArray<gs::AiArea>& GetAiAreaList() const { return mAiAreaList; }  // 0x804D64A0, name descriptive
+    // Next point on the way from one point to another one, 0 if there is none. The name is descriptive.
     int GetNextPoint(int from, int to) const;
 
     // The names of the methods below are descriptive.
@@ -213,8 +213,8 @@ public:
     // 0x803CB044, name descriptive: nearest wall that the character can use; with onlyFront only one that it looks at,
     // with pointNo only at that point
     int FindHideWall(HideWall* wall, const CharaTask* chara, int onlyFront, int pointNo) const;
-    // 0x803CB474, name descriptive: wall in front of the character from the point pointNo, not to the point excludedNo
-    int FindNextHideWall(HideWall* wall, const CharaTask* chara, int pointNo, int excludedNo) const;
+    // 0x803CB474, name descriptive: wall in front of the character from one point, not to the excluded one
+    int FindNextHideWall(HideWall* wall, const CharaTask* chara, int pointIndex, int excludedIndex) const;
     // 0x803CB618, name descriptive: way from the point of the character
     int FindHideWay(HideWall* wall, CharaTask* chara);
     // 0x803CB820, name descriptive: starts the action of the InteractionPoint
@@ -232,7 +232,7 @@ public:
     // 0x803CC6B4, name descriptive: text of the scene, from the number 10000 of the game
     const GameMessage* GetMessage(int id);
     gs::ConstrainModel* FindConstrainModel(int id);  // 0x803CC6D0, name descriptive: 0 if there is none
-    // 0x803CC718, name descriptive: stores a in the entry of mConstrainModelList with that character
+    // 0x803CC718, name descriptive: shows or hides the models of mConstrainModelList that belong to it
     void SetConstrainModelVisible(const atn::Task* chara, int visible);
     // 0x803CC754, name descriptive: position of a NpcSetPoint of mNpcSetPointList
     atn::Vector3 GetNpcPosition(int index) const;
@@ -257,7 +257,7 @@ public:
     // The number of the points is read again for every loop in 0x80016C10. The name is descriptive.
     int GetMovePointNum() const { return mMovePointNum; }
 
-    int mQueryState;                                    // +0x48, state of Query, 3 when the scene is ready
+    int mQueryState;                                    // +0x48, state of Query, 2 once the child tasks are ready
     atn::LH_Binary mSceneFiles[3];                      // +0x4C, the scene files
     MapTask* mMap;                                      // +0x64
     int mNpcNum;                                        // +0x68, NpcNum, given to the CrowdManager
@@ -300,7 +300,7 @@ public:
     atn::SimpleArray<gs::CharaPointGroup<gs::NpcSetPoint> > mFriendGroupList;  // +0x170, groups of the friends
     atn::SimpleArray<gs::CharaPointGroup<gs::NpcSetPoint> > mEnemyGroupList;  // +0x178, groups of the enemies
     atn::SimpleArray<int> mEventIdList;                            // +0x180, numbers for the Event::Manager
-    atn::SimpleArray<GimmickCommon*> mEventBoxGimmicks;            // +0x188, the doors made by 0x803CA604
+    atn::SimpleArray<GimmickCommon*> mEventBoxGimmicks;            // +0x188, the treasure boxes made by 0x803CA604
     atn::static_vector<ComEvFreezeParam, 256> mComEvFreezeParams;  // +0x190
     atn::MotionSetRefHolder mMotionSet;                            // +0x994, /levels/%s.pk;
                                                                    // the class is used for all .pk files

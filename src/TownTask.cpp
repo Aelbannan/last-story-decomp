@@ -135,16 +135,16 @@ void TownTask::Execute() {
             }
         }
         // The rain stays around the position.
-        if (mCurrentArea != 0) {
-            for (unsigned int i = 0; i < mCurrentArea->GetAreas().size(); i++) {
-                atn::AABB box = mCurrentArea->GetAreas()[i]->mRain->mRain.mBox;
+        if (mBlendArea != 0) {
+            for (unsigned int i = 0; i < mBlendArea->GetAreas().size(); i++) {
+                atn::AABB box = mBlendArea->GetAreas()[i]->mRain->mRain.mBox;
                 atn::AABB old = box;
                 atn::Vector3 size = box.mMax - box.mMin;
                 box.mMin = mPosition - size * 0.5f;
                 box.mMax = mPosition + size * 0.5f;
                 box.mMin.y = old.mMin.y;
                 box.mMax.y = old.mMax.y;
-                mCurrentArea->GetArea(i)->mRain->mRain.mBox = box;
+                mBlendArea->GetArea(i)->mRain->mRain.mBox = box;
             }
         }
     }
@@ -212,6 +212,7 @@ void TownTask::GetBlockIndex(const atn::Vector3& position, int* x, int* y) {
     atn::Vector3 block = offset / mBlockSize;
     *x = block.x;
     *y = block.z;
+    // BUG: the last block is mWidth - 1 and mHeight - 1.
     *x = atn::Clamp(*x, 0, mWidth);
     *y = atn::Clamp(*y, 0, mHeight);
 }

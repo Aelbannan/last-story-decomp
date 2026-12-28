@@ -48,9 +48,9 @@ void HomingBullet::Fire(const BulletParam& param, const atn::Vector3& position, 
 }
 
 void HomingBullet::End(int record, int unused) {
-    int isFirst = (mFlags & FLAG_STAY) == 0;
+    int isRecorded = (mFlags & FLAG_STAY) == 0;
     Bullet::End(0, unused);
-    if (isFirst) {
+    if (isRecorded) {
         if (GameTask::Order()->mReplayBuffer != 0) {
             ReplayBulletCommand command;
             command.mType = ReplayBulletCommand::TYPE_END_HOMING;

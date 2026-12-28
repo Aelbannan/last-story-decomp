@@ -13,8 +13,6 @@
 #include "PlayerTask.h"
 #include "atn/ColliBase.h"
 
-// Finds what a line from from to to hits first; hit may be null.
-
 // 0x8011BD14
 CharaAIData::CharaAIData()
     : mState(STATE_INIT),
@@ -167,7 +165,7 @@ void CharaAIData::StartMoveToHidePoint(CharaTask* chara, int no) {
     if ((mActionFlag & 4) == 4) {
         mActionFlag &= ~4;
     }
-    mPointMove.StartHidePoint(no, chara->GetPosition(), 0);
+    mPointMove.SetHidePoint(no, chara->GetPosition(), 0);
     mPointMove.Start();
 }
 
@@ -397,7 +395,7 @@ void PickData::SetState(BattleCharaTask* chara, int state) {
     switch (mState) {
         case STATE_NONE:
             chara->SetShowHateLine(1);
-            mFirstState = mState;
+            mShownState = mState;
             break;
         case STATE_WATCH:
             if (oldState != 3) {

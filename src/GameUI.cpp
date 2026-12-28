@@ -3327,7 +3327,7 @@ void GameUI::UpdateEnemyNames() {
         int isVisible = 1;
         if (TacView::GetInstance() != 0) {
             if (TacView::GetInstance()->mArea.mKind == TacView::Area::KIND_AREA &&
-                !TacView::GetInstance()->mArea.mIsFixed) {
+                !TacView::GetInstance()->mArea.mIsCommand) {
                 isVisible = 0;
             }
             if (TacView::GetInstance()->IsOpen() == 0) {

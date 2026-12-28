@@ -361,7 +361,7 @@ void NewCampTask::Open(const OpenOption& option) {
             }
             if (party->mCampMembers[i] && isAway == 0) {
                 member.mPlayerType = i;
-                CharaTask* chara = PlayerManager::Order()->FindByKey(i);
+                CharaTask* chara = PlayerManager::Order()->FindByPlayerType(i);
                 if (chara == 0) {
                     int charaId = db::GetCharaIdFromPlayerType(member.mPlayerType);
                     for (NpcTask* npc = NpcManager::GetInstance()->GetCharaTop(); npc != 0; npc = npc->GetNext()) {

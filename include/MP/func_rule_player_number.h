@@ -7,8 +7,8 @@ namespace MP {
 
 class func_rule_player_number : public atn::net::FuncMessage {
 public:
-    virtual bool GetFlag() const { return true; }
-    virtual int GetMessageId() const { return 39; }
+    virtual bool IsReplacing() const { return true; }
+    virtual int GetMessageIndex() const { return 39; }
     virtual int GetPayloadSize() const { return 1; }
 };
 

@@ -489,7 +489,7 @@ void D2AMpMenuResult::SetOwnResult() {
                 } else {
                     exp = console.mExp + gain;
                 }
-                int max = gManager2->mRankMarkTable.LimitPoint(exp);
+                int max = gManager2->mSettingTable.LimitPoint(exp);
                 if (exp > max) {
                     int over = exp - max;
                     exp = max;
@@ -519,7 +519,7 @@ void D2AMpMenuResult::SetOwnResult() {
                 gD2AMpMenuRankMark->SetMarkRank(before, count);
                 mPoints[count] = before;
                 if (gManager2->GetTitleRange(before) > 0) {
-                    int next = gManager2->mRankMarkTable.FindRankByPoint(before)->mPoint;
+                    int next = gManager2->mSettingTable.FindRankByPoint(before)->mPoint;
                     int range = gManager2->GetTitleRange(before);
                     int rest = next - exp;
                     mGauges[count] = MIN(MAX(1.0f - (float)rest / (float)range, 0.0f), 1.0f);
@@ -563,7 +563,7 @@ void D2AMpMenuResult::SetRanking() {
             } else {
                 exp = console.mExp + gain;
             }
-            int max = gManager2->mRankMarkTable.LimitPoint(exp);
+            int max = gManager2->mSettingTable.LimitPoint(exp);
             if (exp > max) {
                 int over = exp - max;
                 exp = max;
@@ -604,6 +604,7 @@ void D2AMpMenuResult::SetRanking() {
             }
         } else {
             mRankList[i]->GetVars().SetVariableString("string0006(1)", L"");
+            // BUG: the name is in "string0028(1)(1)", as in SetItemRanking.
             mRankList[i]->GetVars().SetVariableString("string0028(1)", L"");
             mRankList[i]->GetVars().SetVariableString("string0029(1)", L"");
             mRankList[i]->GetVars().SetVariableString("string0027(1)", L"");

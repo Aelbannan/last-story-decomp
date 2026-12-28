@@ -9,9 +9,9 @@
 
 namespace MP {
 
-// Menu that puts the voice messages on the buttons: slot, category, group and message are selected one after the
-// other. sizeof 0x218 (0x804C8778). The class name is from RTTI; member names are descriptive, method names are
-// descriptive or keep their address.
+// Menu that chooses the voice messages for the 40 slots of the list: slot, category, group and message are selected
+// one after the other. sizeof 0x218 (0x804C8778). The class name is from RTTI; member names are descriptive, method
+// names are descriptive or keep their address.
 // The names of the members without another source are descriptive.
 class D2AMpMenuSetMessage : public atn::Task {
 public:

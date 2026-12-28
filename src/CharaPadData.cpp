@@ -68,8 +68,9 @@ static inline bool IsAnalog(atn::Pad::AnalogStick stick, float value, int isChec
     return atn::Pad::instance_->IsAnalogMoved(atn::Pad::PORT_0, stick, value) != 0;
 }
 
-// 0x80122238, name descriptive: button that attacks if the settings do not let the player attack by himself
-int GetAttackKey() {
+// 0x80122238, name descriptive: button of the other actions (interact, hide, dive)
+// while the button A attacks (manual attack)
+int GetActionKey() {
     if (atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0)) {
         return atn::Pad::KEY_MINUS_2;
     }
@@ -174,7 +175,7 @@ int CharaPadData::GetKey(int id) const {
             if (SetConfig::GetInstance()->IsAutoAttack()) {
                 return 4;
             }
-            return GetAttackKey();
+            return GetActionKey();
         case 3:
             return 4;
         case ACTION_ATTACK:
@@ -217,7 +218,7 @@ int CharaPadData::GetKey(int id) const {
             if (SetConfig::GetInstance()->IsAutoAttack()) {
                 return 4;
             }
-            return GetAttackKey();
+            return GetActionKey();
         case 20:
             return GetKey(ACTION_INTERACT);
         case ACTION_HIDE_SIDE:
@@ -229,7 +230,7 @@ int CharaPadData::GetKey(int id) const {
             if (SetConfig::GetInstance()->IsAutoAttack()) {
                 return 4;
             }
-            return GetAttackKey();
+            return GetActionKey();
         case ACTION_BOLT_PREVIOUS:
             return 0;
         case ACTION_BOLT_NEXT:
@@ -311,7 +312,7 @@ int CharaPadData::Press(int id) const {
         case ACTION_DIVE:
             switch (SetConfig::GetInstance()->GetController().mDiveType) {
                 case 0:
-                    if (PressKey(GetAttackKey(), 1) && GetStick(0) > 0.4f) {
+                    if (PressKey(GetActionKey(), 1) && GetStick(0) > 0.4f) {
                         return 1;
                     }
                     if (PressKey(GetKey(id), 1) && GetStick(0) > 0.4f) {
@@ -319,7 +320,7 @@ int CharaPadData::Press(int id) const {
                     }
                     break;
                 case 1:
-                    if (PressKey(GetAttackKey(), 1) && GetStick(0) > 0.4f) {
+                    if (PressKey(GetActionKey(), 1) && GetStick(0) > 0.4f) {
                         return 1;
                     }
                     if (GetStick(0) > 0.4f) {
@@ -348,7 +349,7 @@ int CharaPadData::Press(int id) const {
             break;
         case ACTION_CANNONBALL_AIM:
             if (player.mCannonballByButton) {
-                if (!SetConfig::GetInstance()->IsAutoAttack() && !mLocked[0x16] && OnKey(GetAttackKey(), 1)) {
+                if (!SetConfig::GetInstance()->IsAutoAttack() && !mLocked[0x16] && OnKey(GetActionKey(), 1)) {
                     return 1;
                 }
                 return PressKey(GetKey(ACTION_CANNONBALL_AIM), 1);
@@ -363,7 +364,7 @@ int CharaPadData::Press(int id) const {
                 if (SetConfig::GetInstance()->IsAutoAttack()) {
                     return !OnKey(atn::Pad::KEY_A, 1);
                 }
-                return !OnKey(GetAttackKey(), 1) && !OnKey(atn::Pad::KEY_A, 1);
+                return !OnKey(GetActionKey(), 1) && !OnKey(atn::Pad::KEY_A, 1);
             }
             return atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_ACC_Z, 0) > 2.0f;
         case 0x23:

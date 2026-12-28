@@ -127,11 +127,11 @@ PlayerTask* CharaManager<PlayerTask>::GetIndexChara(int index) {
 }
 
 template <>
-PlayerTask* CharaManager<PlayerTask>::FindByKey(int key) {
-    int value = db::GetCharaIdFromPlayerType(key);
+PlayerTask* CharaManager<PlayerTask>::FindByPlayerType(int playerType) {
+    int charaId = db::GetCharaIdFromPlayerType(playerType);
     PlayerTask* task = mHead;
     while (task != 0) {
-        if (value == task->GetCharaId()) {
+        if (charaId == task->GetCharaId()) {
             return task;
         }
         task = task->GetNext();

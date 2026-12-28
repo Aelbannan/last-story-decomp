@@ -48,11 +48,11 @@ public:
         atn::Matrix3x4 mMatrix;       // +0x48
         atn::Color mColor;            // +0x78: from the AreaEffConfig of its area
         int mMode;                    // +0x88: 0 starts the effect once, 1 again and again
-        int mFrames;                  // +0x8C: frames until the next start (mode 1)
-        int mInterval;                // +0x90: upper limit of the random start value in mWait (0x80499B9C)
+        int mFrames;                  // +0x8C: frames until the next start (mode 1), skipped at the start (mode 0)
+        int mInterval;                // +0x90: random part of mFrames, limit of the first mWait (0x80499B9C)
         float mScaleRange;            // +0x94: the scale changes by up to this
         int mWait;                    // +0x98: frames left until the effect starts
-        unsigned int mFlags;          // +0x9C: bit 0 sets flag 8 of the effects
+        unsigned int mFlags;          // +0x9C: bit 0 sets FLAG_REFLECT of the effects
     };
 
     static MapPartsGimmickLoc* SetTask(atn::Task* parent, int type, atn::CsvTab& csv);  // 0x80496EE8

@@ -5,23 +5,24 @@
 
 namespace MP {
 
+// The part of EnemyData (Manager2.cpp) that tells the enemies apart.
 struct EnemyStatusSpPayload : atn::net::FuncMessagePayload {
     unsigned char mField00[0x14];
-    unsigned char mField14;
-    unsigned char mField15[0x10];
+    unsigned char mId;
+    unsigned char mSync[0x10];
 };
 
 class func_enemy_status_sp : public atn::net::FuncMessage {
 public:
-    virtual bool GetFlag() const { return true; }
+    virtual bool IsReplacing() const { return true; }
     virtual bool IsSameKey(const atn::net::FuncMessageRecord* record,
                            const atn::net::FuncMessagePayload* payload) const {
         const EnemyStatusSpPayload& a =
             static_cast<const atn::net::FuncMessageRecordOf<EnemyStatusSpPayload>*>(record)->mPayload;
         const EnemyStatusSpPayload& b = *static_cast<const EnemyStatusSpPayload*>(payload);
-        return a.mField14 == b.mField14;
+        return a.mId == b.mId;
     }
-    virtual int GetMessageId() const { return 26; }
+    virtual int GetMessageIndex() const { return 26; }
     virtual int GetPayloadSize() const { return sizeof(EnemyStatusSpPayload); }
 };
 

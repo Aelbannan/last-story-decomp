@@ -254,6 +254,7 @@ void CharaFaceControl::SetMotionParts(const atn::SimpleArray<MotionPart>& parts,
     mMotionSets[mActiveSet].mIsActive = true;
     mMotionSets[mActiveSet].mMoveEyes = eyes;
     mMotionSets[mActiveSet].mMoveHead = neck;
+    // BUG: mMoveHair keeps its old value.
     mNodeVariationList[mActiveSet].clear();
 }
 

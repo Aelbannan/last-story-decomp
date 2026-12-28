@@ -22,7 +22,7 @@ int GetItemIndex(int id);  // 0x8021150C, name descriptive: index of an item, -1
 struct PlayerEquipInfo {
     struct Param {
         int mNumber;   // +0x00, EquipParam::mNumber or ArmsParam::mNumber, -1: empty
-        int mColorNo;  // +0x04, colour or order; the constructor counts it up
+        int mColorNo;  // +0x04, armor: index in mCostumeEditParams, else -1
     };
 
     Param mArmor[4];   // +0x00
@@ -42,7 +42,7 @@ public:
         int mId;                // +0x00, -1: no item
         int mNum;               // +0x04
         unsigned short mOrder;  // +0x08, 0 for the item that came last
-        unsigned int mFlags;    // +0x0C, 1: another table of upgrade rates (0x804439FC)
+        unsigned int mFlags;    // +0x0C, 1: has been appraised once (0x804439FC)
     };
 
     // The same in the save data, sizeof 8. RSO.
@@ -122,10 +122,10 @@ public:
 
     int IsLoading();             // 0x8044386C: is mFile still loading
     void SetNewestItem(int id);  // 0x804438E0, name descriptive: makes the item the newest one
-    // 0x804439FC: adds num items and returns the number added. force: a weapon always succeeds; upgrade: the chance of
-    // a weapon comes from its upgrade; limit: never more than ten of a weapon or armor.
+    // 0x804439FC: adds num items and returns the number added. force: a weapon never needs an appraisal;
+    // useWeaponRate: the chance of GetWeaponRate, else 0; limit: never more than ten of a weapon or armor.
     // The names of the parameters are descriptive.
-    int AddItem(int id, int num, int force, int upgrade, int* success, int limit, int newest);
+    int AddItem(int id, int num, int force, int useWeaponRate, int* success, int limit, int newest);
     int SubItem(int id, int num);                  // 0x8044441C: takes up to num items away, returns the number
     int GetItemNum(int id) const;                  // 0x804444E8, -1 if there is no such item
     int GetItemNumByIndex(int index) const;        // 0x8044453C: the same by index
@@ -138,7 +138,7 @@ public:
     int GetRandomDropItemList(CandidateList& list, int id, int num, int fromTreasureBox);
     // 0x80448B80: is the current map between two maps ("dg001_02", "to_dg003" or "any"). The names are descriptive.
     int IsMapBetween(const char* from, const char* to);
-    int GetWeaponRate(int id) const;  // 0x80448F9C, name descriptive: chance in percent to get a weapon
+    int GetWeaponRate(int id) const;  // 0x80448F9C, name descriptive: percent that need no appraisal
     // 0x80444020, name descriptive: gives the contents of a treasure box; index -1 draws one. player: who opens it. The
     // other pointers return the item, its number and if it could be added.
     int AddTreasureBoxItem(int treasureId, int showMessage, int index, const PlayerTask* player, int force, int* itemId,
@@ -202,7 +202,7 @@ public:
     void RemoveUnappraisedItem(int index);         // 0x8044D490, name descriptive: removes one
     void ClearUnappraisedItems();                  // 0x8044D4F0, name descriptive: removes all
     int GetUnappraisedItemId(int index) const;     // 0x8044D500, name descriptive: id of one, -1 if there is none
-    int GetOverflowItemId(int index) const;  // 0x8044D530, name descriptive: the same
+    int GetUnappraisedItem(int index) const;  // 0x8044D530, name descriptive: the same, for the save data
     int GetAppraiseNum();                   // 0x8044D560: their number
     void FinishAppraise(int index);         // 0x8044D56C: appraises one and adds it
     void AddMoney(int money);               // 0x8044D678: adds money
@@ -250,7 +250,7 @@ public:
     ColorSet mDefaultColors[PARTY_MAX];           // +0xD940
     atn::LH_Binary mFile;                         // +0xDB00
     int mIsLoaded;                                // +0xDB08, 1 when mFile is not needed any more
-    int mReplaceItems;                            // +0xDB0C, the items 311 and 312 become 313 after the flag 283
+    int mReplaceItems;                            // +0xDB0C, the second playthrough turns gnome coins into gold
     int mDropDoping;                              // +0xDB10, items of the doping kinds 0 to 7 can drop
     int mUseMap;                                  // +0xDB14, the next three are set
     int mMapType;                                 // +0xDB18, for db::GetChapterTable

@@ -336,7 +336,7 @@ void D2AMpMenuCockpit::End() {
     mState = STATE_END;
 }
 
-void D2AMpMenuCockpit::Slot5() {
+void D2AMpMenuCockpit::OnOpen() {
 }
 
 }  // namespace MP

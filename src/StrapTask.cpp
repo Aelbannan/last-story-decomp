@@ -18,9 +18,9 @@
 // Frames of a fade.
 static const int FADE_TIME = 15;
 
-inline void StrapTask::SetPadEnabled(int isEnabled) {
+inline void StrapTask::SetFreestyleRequired(int isRequired) {
     if (atn::WiiPad::instance_ != 0) {
-        atn::WiiPad::instance_->mRequireFreestyle[0] = isEnabled;
+        atn::WiiPad::instance_->mRequireFreestyle[0] = isRequired;
     }
 }
 
@@ -46,12 +46,12 @@ StrapTask::StrapTask(atn::Task* parent) : atn::Task(parent), mState(STATE_FADE_I
     }
     HomeButtonMenu::instance_->mIsEnabled = 0;
     HomeButtonMenu::instance_->mIsIconEnabled = 0;
-    SetPadEnabled(0);
+    SetFreestyleRequired(0);
 }
 
 // 0x805A6370
 StrapTask::~StrapTask() {
-    SetPadEnabled(1);
+    SetFreestyleRequired(1);
 }
 
 // 0x805A6404

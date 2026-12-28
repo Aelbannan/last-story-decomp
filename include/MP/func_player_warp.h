@@ -7,8 +7,8 @@ namespace MP {
 
 class func_player_warp : public atn::net::FuncMessage {
 public:
-    virtual bool GetFlag() const { return false; }
-    virtual int GetMessageId() const { return 49; }
+    virtual bool IsReplacing() const { return false; }
+    virtual int GetMessageIndex() const { return 49; }
     virtual int GetPayloadSize() const { return 1; }
 };
 

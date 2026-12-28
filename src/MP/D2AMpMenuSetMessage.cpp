@@ -279,6 +279,7 @@ void D2AMpMenuSetMessage::EndPrevState() {
         mCategory = mCursor;
         break;
     case 5:
+        // BUG: never true, STATE_GROUP is the state that ends here.
         if (mState == STATE_GROUP) {
             for (int i = 0; i < COLUMN_COUNT; i++) {
                 atn::D2A_Task::Stop(mColumns[i]);

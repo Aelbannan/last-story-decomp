@@ -153,6 +153,7 @@ void GameSaveLoadCommon::ReadSaveDataList() {
         s32 result = NANDSimpleSafeOpen(name, &info, NAND_ACCESS_READ, safeBuffer, sizeof(safeBuffer));
         if (result == NAND_RESULT_OK) {
             result = NANDSeek(&info, offset, NAND_SEEK_BEG);
+            // BUG: the file stays open if the seek fails.
             if (result == offset) {
                 result = NANDRead(&info, header, sizeof(header));
                 if (result > 0) {

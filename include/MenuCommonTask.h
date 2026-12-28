@@ -67,7 +67,7 @@ public:
     // 0x804A4264, name descriptive: how far the line is below its place
     float GetInfoBarOffset();
     float GetOpenRate();                                  // 0x804A4280, name descriptive: how far it has opened, 0 to 1
-    void SetHelpOffset(float offset);                     // 0x804A5CD8, name descriptive
+    void SetHelpDepth(float z);                     // 0x804A5CD8, name descriptive
     // 0x804A5D34, name descriptive
     void SetHelpLines(int id, const wchar_t* line0, const wchar_t* line1, const wchar_t* line2);
 
@@ -120,7 +120,7 @@ public:
     int mIsFrameInfoShown;                         // +0x05C, 1 if mFrameInfo is shown in this frame
     atn::D2A_Task* mFrameInfo;                     // +0x060, camp_info.d2a
     int mIsQuestionOpen;                           // +0x064, not 0 while the question mCampInfo2 is shown
-    int mQuestionCursor;                           // +0x068, 0 once the dialog is answered with yes (0x8051F7D4)
+    int mQuestionCursor;                           // +0x068, cursor of the question: 0 yes, 1 no (0x8051F7D4)
     atn::D2A_Task* mCampInfo2;                     // +0x06C, camp_info2.d2a
     atn::D2A_Task* mQuestionCursorLayout;          // +0x070, camp_cursor.d2a, the cursor of the question
     int mCursor3DIndex;                            // +0x074, last cursor of mCursors3D in this frame, -1 for none

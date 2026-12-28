@@ -68,10 +68,10 @@ public:
     atn::Vector3 mTargetPosition;        // +0x2FC (0x803731C4): goal of a skill
     atn::Vector3 mCharaPosition;         // +0x308, position of mChara at the start
     atn::Vector3 mCharaRotation;         // +0x314, its rotation
-    atn::Vector3 mMovePosition;          // +0x320, the camera moves here
-    atn::Vector3 mStartPosition;         // +0x32C, position of the camera at the start
-    atn::Vector3 mMoveTarget;            // +0x338, target
-    atn::Vector3 mStartTarget;           // +0x344, target at the start
+    atn::Vector3 mMovePosition;          // +0x320, the movement of the camera begins here
+    atn::Vector3 mStartPosition;         // +0x32C, it ends here; first position of the type
+    atn::Vector3 mMoveTarget;            // +0x338, target where the movement begins
+    atn::Vector3 mStartTarget;           // +0x344, target where it ends
     int mMoveRestFrame;                  // +0x350, frames that are left (0x80373DC8)
     int mMoveFrame;                      // +0x354, frames of the movement
     int mFrame;                          // +0x358, frame (0x80373198)

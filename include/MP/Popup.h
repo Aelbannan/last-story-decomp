@@ -18,7 +18,7 @@ extern MP::Popup* gPopup;
 namespace MP {
 
 // sizeof 0x90. Creator 0x805012C8 with the constructor inlined in it, destructor 0x80501434, vtable 0x80792A70.
-// A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+// Shows at up to four dropped weapons in front of the player how their attack differs from that of the own weapon.
 // The names of the members are descriptive, unless a comment says something else.
 class Popup : public atn::Task {
 public:

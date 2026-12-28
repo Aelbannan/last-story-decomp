@@ -290,7 +290,7 @@ int CharaSightControl::TurnNode(atn::Matrix3x4* matrix, const atn::NodeChunk& no
 void CharaSightControl::SetEyeRotation(const atn::Vector3& rotation, float speed) {
     mEyeOffset = rotation;
     mEyeType = EYE_TYPE_ROTATION;
-    mSpeed = speed;
+    mSpeed = speed;  // BUG: mEyeSpeed is meant.
 }
 
 // 0x8012ABF4

@@ -72,7 +72,7 @@ void ChaserNpc::Draw() {
 
 void ChaserNpc::UpdateState() {
     mAIData.mTarget = 0;
-    mAIData.mPick.mFirstState = PickData::STATE_NONE;
+    mAIData.mPick.mShownState = PickData::STATE_NONE;
     mCatchRestFrame = MAX(0, mCatchRestFrame - 1);
     switch (mState) {
     case STATE_NONE:
@@ -139,7 +139,7 @@ void ChaserNpc::Move() {
 }
 
 void ChaserNpc::UpdateRun() {
-    mAIData.mPick.mFirstState = PickData::STATE_FOUND;
+    mAIData.mPick.mShownState = PickData::STATE_FOUND;
     float distance = GetPlayerDistance();
     const Config* config = Config::instance_;
     if (distance < config->mChaseNpc.mCatchDistance && mCatchRestFrame == 0 &&

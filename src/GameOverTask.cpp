@@ -118,8 +118,8 @@ void GameOverTask::MakeItems() {
             for (int i = 0; i < sizeof(sRetryItems) / sizeof(sRetryItems[0]); i++) {
                 mItems.push_back(sRetryItems[i]);
             }
-            bool flag = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_RETRY) == 1;
-            if (flag) {
+            bool isRetry = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_RETRY) == 1;
+            if (isRetry) {
                 mCursor = 3;
             }
         } else if (GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_DEMO) == 0) {
@@ -328,6 +328,7 @@ void GameOverTask::Execute() {
     }
 
     char varName[64];
+    // BUG: the tables have only four texts.
     for (int i = 0; i < 5; i++) {
         int msgId = sCheckPointTexts[i];
         switch (mMenuKind) {

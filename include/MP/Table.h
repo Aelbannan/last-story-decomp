@@ -27,7 +27,7 @@ public:
 
     void Parse(const char* data, unsigned int size);        // 0x805061CC, name descriptive: reads the file
     const Group* GetGroup(int no) const;                    // 0x80506530, name descriptive: 0 if there is none
-    int ChooseItem(int mode, int index, int rank) const;  // 0x80506560, name descriptive
+    int ChooseItem(int mode, int stage, int place) const;  // 0x80506560, name descriptive
 
 private:
     // Inlined in 0x80506560, 0x80506530 is the same function out of line.
@@ -42,8 +42,8 @@ private:
     }
 
     atn::static_vector<Group, 32> mGroups;   // +0x0000
-    atn::static_vector<int, 16> mPvp[6];     // +0x2084, numbers of groups by rank
-    atn::static_vector<int, 16> mRaid[6];    // +0x221C
+    atn::static_vector<int, 16> mPvp[6];     // +0x2084, numbers of groups by place, the last row is for the last one
+    atn::static_vector<int, 16> mRaid[6];    // +0x221C, by stage, the last row is the group with the special items
 };
 
 // Voice message of the online game, sizeof 0x1C (0x804C54FC). The names are descriptive.
@@ -80,7 +80,7 @@ public:
 
     enum {
         CATEGORY_COUNT = 20,
-        CHARA_NUM = 20,
+        GROUP_NUM = 20,
         CATEGORY_ALL = 21  // the index runs through the first 20 categories
     };
 
@@ -129,33 +129,33 @@ inline PlayMessage* PlayMessageTable::Get(int category, int index) {
     return 0;
 }
 
-// Titles and points of the players, rank_mark_table.csv. sizeof 0x8C.
-class RankMarkTable {
+// Titles of the players and points for a match, the blocks "title" and "point" of setting.csv. sizeof 0x8C.
+class SettingTable {
 public:
-    RankMarkTable() { memset(this, 0, sizeof(*this)); }  // inlined in 0x804D0328
+    SettingTable() { memset(this, 0, sizeof(*this)); }   // inlined in 0x804D0328
 
     // sizeof 0x14.
     struct Rank {
         int mNo;     // +0x00, number for MP::Text (0x804FA890)
-        int mPoint;  // +0x04, points at which the rank starts
-        int mRange;  // +0x08, points to the next one, 0 for the last
+        int mPoint;  // +0x04, points at which the next rank comes, column 「称号UPまで(累計)」
+        int mRange;  // +0x08, points that the next rank takes, 0 for the last
         int mItemId;  // +0x0C, column 「もらえるアイテム」 of setting.csv
         int mItemNum;  // +0x10, column 「もらえる個数」 of setting.csv
     };
 
     void Parse(const char* data, unsigned int size);  // 0x80507314, name descriptive: reads the file
-    const Rank* FindRankByPoint(int point) const;     // 0x805075C8, name descriptive: rank with this many points
-    // 0x80507614, name descriptive: last rank whose mPoint is reached, else 0
+    const Rank* FindRankByPoint(int point) const;     // 0x805075C8, name descriptive: rank with so many points
+    // 0x80507614, name descriptive: last rank that is complete, 0 for none
     const Rank* FindReachedRank(int point) const;
     int IsRankChanged(int before, int after) const;   // 0x80507658, name descriptive: 1 if the rank changes
-    int GetPoint(int mode, int index, int place) const;  // 0x805076FC, name descriptive
+    int GetPoint(int mode, int stage, int placeKind) const;  // 0x805076FC, name descriptive
     int LimitPoint(int point) const;  // 0x80507768, name descriptive: limits it to 0..99999
 
     const Rank& GetRank(int index) const { return mRanks[index]; }  // the name is descriptive
 
 private:
     atn::SimpleArray<Rank> mRanks;  // +0x00
-    int mPoints[11][3];             // +0x08
+    int mPoints[11][3];             // +0x08, a row for versus, 4 unused ones and 6 for the raids; won, good, lost
 };
 
 }  // namespace MP

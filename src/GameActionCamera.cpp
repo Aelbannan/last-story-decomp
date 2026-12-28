@@ -476,6 +476,7 @@ void GameActionCamera::Update() {
             target += anim->GetTarget(frame) * atn::RotMatrixY(charaRotation.y);
             position = charaPosition;
             position += anim->GetPosition(frame) * atn::RotMatrixY(charaRotation.y);
+            // BUG: the angle is in degrees.
             up.Transform(atn::RotMatrixZ(anim->GetRotation(frame).z));
             atn::Vector3 side = target - position;
             side.y = 0.0f;
@@ -567,6 +568,7 @@ void GameActionCamera::Update() {
             target += anim->GetTarget(frame) * atn::RotMatrixY(charaRotation.y);
             position = charaPosition;
             position += anim->GetPosition(frame) * atn::RotMatrixY(charaRotation.y);
+            // BUG: the angle is in degrees.
             up.Transform(atn::RotMatrixZ(anim->GetRotation(frame).z));
             atn::Vector3 side = target - position;
             side.y = 0.0f;

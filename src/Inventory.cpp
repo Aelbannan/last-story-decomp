@@ -31,9 +31,9 @@ enum { REWARD_MAX = 99999, MONEY_MAX = 999999 };
 // Number of items in a treasure box. There is a loop over it: 0x80444020 loads its constants before the only turn.
 enum { TREASURE_ITEM_NUM = 1 };
 
-// Chance in percent to get a weapon, by ArmsParam::mRank.
+// Chance in percent that a weapon needs no appraisal, by ArmsParam::mRank.
 static const int sWeaponRate[5] = {0, 0, 100, 100, 100};
-// The same for an ItemStruct with flag 1.
+// The same for a weapon that has been appraised once (ItemStruct::mFlags 1).
 static const int sWeaponRateFlag1[5] = {0, 100, 100, 100, 100};
 // Numbers of the armor (two) and of the weapons (two) at the start.
 static const int sStartEquipment[Inventory::PARTY_MAX][4] = {
@@ -166,7 +166,7 @@ void Inventory::SetNewestItem(int id) {
     }
 }
 
-int Inventory::AddItem(int id, int num, int force, int upgrade, int* success, int limit, int newest) {
+int Inventory::AddItem(int id, int num, int force, int useWeaponRate, int* success, int limit, int newest) {
     CheckRandomDropItem(id, num, 0);
     int index = GetItemIndex(id);
     if (index < 0 || ITEM_MAX <= index) {
@@ -179,7 +179,7 @@ int Inventory::AddItem(int id, int num, int force, int upgrade, int* success, in
     int added = 1;
     if (db::IsWeaponItemId(id)) {
         int rate;
-        if (upgrade) {
+        if (useWeaponRate) {
             rate = force ? 100 : GetWeaponRate(id);
         } else {
             rate = force ? 100 : 0;
@@ -454,7 +454,7 @@ Inventory::ItemStruct* Inventory::GetItemStructForIndex(int index) {
     return 0;
 }
 
-// Item with this icon name. Inlined in the next three functions; the name is descriptive.
+// Item with this dye type. Inlined in the next three functions; the name is descriptive.
 static int FindItemId(const atn::static_string<8, char>& name) {
     for (int i = 0; i < db::GetItemNum(); i++) {
         const db::Item* item = db::GetItemByIndex(i);
@@ -599,8 +599,8 @@ int Inventory::CheckRandomDropItem(int& id, int& num, int fromTreasureBox) {
     CandidateList list;
     int sum = 0;
     const db::InitSetting* param = GetInitSetting();
-    int isUnk = 0;
-    int unkNum = 0;
+    int isRare = 0;
+    int rareNum = 0;
     int found = 1;
     switch (id) {
         case ITEM_RANDOM_WEAPON:
@@ -612,7 +612,7 @@ int Inventory::CheckRandomDropItem(int& id, int& num, int fromTreasureBox) {
             }
             for (unsigned int i = 0; i < list.size(); i++) {
                 if (IsRareItemOfMap(list[i].mId)) {
-                    unkNum++;
+                    rareNum++;
                 }
             }
             float rate = param->mDrop.mWeaponRate;
@@ -620,10 +620,10 @@ int Inventory::CheckRandomDropItem(int& id, int& num, int fromTreasureBox) {
                 rate *= 5.0f;
             }
             if (rate > RandomPercent()) {
-                isUnk = 1;
+                isRare = 1;
             }
-            if (isUnk) {
-                if (unkNum > 0) {
+            if (isRare) {
+                if (rareNum > 0) {
                     for (IdWait* it = list.begin(); it != list.end();) {
                         if (!IsRareItemOfMap(it->mId)) {
                             list.erase(it);
@@ -661,7 +661,7 @@ int Inventory::CheckRandomDropItem(int& id, int& num, int fromTreasureBox) {
             }
             for (unsigned int i = 0; i < list.size(); i++) {
                 if (IsRareItemOfMap(list[i].mId)) {
-                    unkNum++;
+                    rareNum++;
                 }
             }
             float rate = param->mDrop.mItemRate;
@@ -669,10 +669,10 @@ int Inventory::CheckRandomDropItem(int& id, int& num, int fromTreasureBox) {
                 rate = param->mDrop.mGrowthItemRate;
             }
             if (rate > RandomPercent()) {
-                isUnk = 1;
+                isRare = 1;
             }
-            if (isUnk) {
-                if (unkNum > 0) {
+            if (isRare) {
+                if (rareNum > 0) {
                     for (IdWait* it = list.begin(); it != list.end();) {
                         if (!IsRareItemOfMap(it->mId)) {
                             list.erase(it);
@@ -697,7 +697,7 @@ int Inventory::CheckRandomDropItem(int& id, int& num, int fromTreasureBox) {
             for (unsigned int i = 0; i < list.size(); i++) {
                 const db::Item* item = static_cast<const db::Item*>(list[i].mParam);
                 if (IsRareItemOfMap(item->mId)) {
-                    unkNum++;
+                    rareNum++;
                 }
                 kindNum[item->mMenuCategory]++;
             }
@@ -873,7 +873,7 @@ int Inventory::GetRandomDropItemList(CandidateList& list, int id, int num, int f
                 }
             }
             if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_BETTER_TREASURE) > 0) {
-                // Only the other half.
+                // Only the cheaper half.
                 std::sort(list.begin(), list.end(), CompareWeapon());
                 unsigned int removeNum = list.size() / 2;
                 for (unsigned int i = 0; i < removeNum; i++) {
@@ -1101,11 +1101,11 @@ void Inventory::UseDoping(const db::Item* item, int no) {
         return;
     }
     int type = item->mDoping.mKind;
-    int isSummon = 8 <= type && type <= 10;
+    int isSkill = 8 <= type && type <= 10;
     int kind = -1;
     if (type == db::itm::DOPING_TYPE_ARROW_DAMAGE) {
         kind = type;
-    } else if (!isSummon) {
+    } else if (!isSkill) {
         kind = type;
     } else {
         switch (type) {
@@ -1159,8 +1159,8 @@ void Inventory::AdjustReward(int& first, int& second, int playerLevel, int level
             second *= MAX(0.1f, MIN(100.0f, 0.75f * (level - playerLevel) + 1.0f));
         }
     } else {
-        int isUnk = GameTask::instance_ != 0 ? GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_FIXED_EXP) == 0 : 1;
-        if (isUnk || playerLevel - level > 10) {
+        int isReduced = GameTask::instance_ != 0 ? GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_FIXED_EXP) == 0 : 1;
+        if (isReduced || playerLevel - level > 10) {
             first *= MAX(0.05f, MIN(100.0f, 0.18f * (level - playerLevel) + 1.0f));
             second *= MAX(0.05f, MIN(100.0f, 0.18f * (level - playerLevel) + 1.0f));
         }
@@ -1343,7 +1343,7 @@ int Inventory::GetEquipProtector(int slot, int charaId) {
         mEquipInfos[no].mArmor[EquipParam::CATEGORY_UPPER].mNumber = upper;
         mEquipInfos[no].mArmor[EquipParam::CATEGORY_LOWER].mNumber = lower;
         mEquipInfos[no].mArmor[EquipParam::CATEGORY_UPPER_2].mNumber = upper;
-        mEquipInfos[no].mArmor[EquipParam::CATEGORY_LOWER_2].mNumber = upper;
+        mEquipInfos[no].mArmor[EquipParam::CATEGORY_LOWER_2].mNumber = upper;  // BUG: lower was meant
     }
     return mEquipInfos[no].mArmor[slot].mNumber;
 }
@@ -1381,7 +1381,7 @@ int Inventory::GetUnappraisedItemId(int index) const {
     return mUnappraisedItems[index];
 }
 
-int Inventory::GetOverflowItemId(int index) const {
+int Inventory::GetUnappraisedItem(int index) const {
     if (index < 0 || index >= (int)mUnappraisedItems.size()) {
         return -1;
     }

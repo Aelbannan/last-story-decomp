@@ -39,7 +39,7 @@ struct CharaPadData {
         ACTION_CANNONBALL_RELEASE = 31,
         ACTION_CANNONBALL_AIM = 32,
         ACTION_CANNONBALL_THROW = 33,
-        ACTION_SHAKE = 34,               // a stick is moved to get free
+        ACTION_SHAKE = 34,               // the remote is shaken or a stick moved to get free
         ACTION_LOOK = 36,                // looks at a marked place, zoom while aiming
         ACTION_TUTORIAL_AUTO = 37,       // chooses the automatic attack
         ACTION_TUTORIAL_MANUAL = 38,
@@ -160,7 +160,7 @@ public:
         int mAttackHitNum;            // +0x2C, hits of a normal attack
         int mAttackNextHitNum;        // +0x30, hits of the attack after it
         int mArcherChangesArmsInHide;  // +0x34, CharaTask::ChangesArmsInHide for a player that is an archer
-        int mCannonballByButton;      // +0x38, 1: aim and throw with the buttons, 0: with the analog shoulders
+        int mCannonballByButton;      // +0x38, 1: aim and throw with the buttons, 0: by swinging the remote
         int mAddExpImmediately;       // +0x3C
         int mLevelCorrection;         // +0x40
         int mLevelCap;                // +0x44

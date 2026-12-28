@@ -50,7 +50,7 @@ public:
 
     // Inlined in 0x80145334, the name is descriptive.
     const atn::static_vector<MapTask*, 64>& GetMaps() const { return mMapTasks; }
-    void SetMapType(int id) { mMapType = id; }  // inlined in 0x8036EA6C
+    void SetMapType(int mapType) { mMapType = mapType; }  // inlined in 0x8036EA6C
     unsigned int GetMapCount() const { return mMapTasks.size(); }
     MapTask* GetMap(int index) const { return mMapTasks[index]; }
 
@@ -59,7 +59,7 @@ public:
     static MapManager* instance_;  // 0x8087F558
 
     atn::static_vector<MapTask*, 64> mMapTasks;  // +0x048
-    int mMapType;                                // +0x14C, map id that restricts the area search
+    int mMapType;                                // +0x14C, type of the maps to search; MAP_TYPE_WORLD: all but type 6
     std::vector<MapPartsArea*> mAreas;           // +0x150
     int mUnk15C;                                 // +0x15C, not initialised, never used
 };

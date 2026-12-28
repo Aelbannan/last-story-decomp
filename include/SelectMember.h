@@ -23,7 +23,7 @@ public:
         STATE_CLOSE = 1,
         STATE_SELECT = 2,
         STATE_CONFIRM = 3,
-        STATE_INFO = 4,
+        STATE_ASK_SAVE = 4,
         STATE_SAVE = 5      // until MenuSaveTask is closed
     };
     // sizeof 0x8. The type name is descriptive.
@@ -48,7 +48,7 @@ public:
     void SetState(int state);     // 0x80571C68, name descriptive
     void UpdateSelect();          // 0x80571DBC, name descriptive
     void UpdateConfirm();         // 0x80571FDC, name descriptive
-    void UpdateInfo();           // 0x80572198, name descriptive
+    void UpdateAskSave();           // 0x80572198, name descriptive
     void MakeMemberList();        // 0x80572294, name descriptive
     void SetLayouts();            // 0x80572454, name descriptive
 

@@ -103,6 +103,7 @@ void ChangeBattleEffSeMap(int mapType, int mapId) {
     for (unsigned int i = 0; i < sFileNum; i++) {
         BattleEffSeFiles& file = sFiles[i];
         if (sMapType == MapTask::MAP_TYPE_TOWN) {
+            // BUG: the other files are not requested, unlike in CreateBattleEffSe.
             if (file.mData->mUsedInTown == 0) {
                 file.Release();
             }

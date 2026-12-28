@@ -7,8 +7,8 @@ namespace MP {
 
 class func_client_update : public atn::net::FuncMessage {
 public:
-    virtual bool GetFlag() const { return true; }
-    virtual int GetMessageId() const { return 33; }
+    virtual bool IsReplacing() const { return true; }
+    virtual int GetMessageIndex() const { return 33; }
     virtual int GetPayloadSize() const { return 52; }
 };
 

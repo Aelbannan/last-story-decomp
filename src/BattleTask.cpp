@@ -4183,7 +4183,7 @@ void BattleTask::UpdateHate() {
                 GameTask::instance_->GetCurrentMap() != 0 && PlayerManager::instance_ != 0) {
                 MapTask* map = GameTask::instance_->GetCurrentMap();
                 if (map->GetMapType() == MapTask::MAP_TYPE_DUNGEON && map->GetMapId() == db::DUNGEON_HARBOR) {
-                    PlayerTask* player = PlayerManager::instance_->FindByKey(db::PLAYER_TYPE_TASHA);
+                    PlayerTask* player = PlayerManager::instance_->FindByPlayerType(db::PLAYER_TYPE_TASHA);
                     if (player != 0 && player->IsLiving() && !player->IsUntargetable()) {
                         float distance = (hate.mChara->mPosition - attractor->mPosition).GetSquareLength();
                         float distance2 = (hate.mChara->GetPosition() - player->GetPosition()).GetSquareLength();

@@ -379,7 +379,7 @@ bool SkillEffect::IsSkillChanged() const {
 }
 
 // 0x8059A29C
-bool FitToGround(atn::Vector3& position, atn::Vector3& rotation, int flag) {
+bool FitToGround(atn::Vector3& position, atn::Vector3& rotation, int onlyFlat) {
     int fail = 0;
     atn::Vector3 dir = atn::Vector3(0.0f, 0.0f, 1.0f) * atn::EulerMatrix(rotation);
 
@@ -395,10 +395,10 @@ bool FitToGround(atn::Vector3& position, atn::Vector3& rotation, int flag) {
     unsigned int mask = atn::ColliAttribute::FLAG_PASS_CIRCLE | atn::ColliList::QUERY_NO_CHARA;
     atn::ColliResult entry;
     if (gColliList->FindSegmentHit(&entry, start, end, mask, 0, 0) != 0) {
-        if (flag != 0 && entry.mNormal.Dot(atn::Vector3(0.0f, 1.0f, 0.0f)) < 0.8660254f) {
+        if (onlyFlat != 0 && entry.mNormal.Dot(atn::Vector3(0.0f, 1.0f, 0.0f)) < 0.8660254f) {
             fail = 1;
         } else {
-            if (flag == 0) {
+            if (onlyFlat == 0) {
                 float minCos = (float)cos(atn::math::DegreeToRadian(50.0f));
                 if (entry.mNormal.Dot(atn::Vector3(0.0f, 1.0f, 0.0f)) < minCos) {
                     entry.mNormal = atn::Vector3(0.0f, 1.0f, 0.0f);

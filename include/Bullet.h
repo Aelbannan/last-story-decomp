@@ -147,7 +147,7 @@ protected:
     unsigned int mFlags;         // +0x04, 0x10000: in use
     atn::Vector3 mPosition;      // +0x08
     atn::Vector3 mLastPosition;  // +0x14, position of the frame before
-    atn::Vector3 mVelocity;      // +0x20, a second
+    atn::Vector3 mVelocity;      // +0x20, for a frame of GetFrameStep 1
     atn::Matrix3x4 mMatrix;      // +0x2C
     BulletParam mParam;          // +0x5C
     float mDistance;             // +0x78, distance flown
@@ -157,7 +157,7 @@ protected:
     CharaTask* mOwner;           // +0x88
     SkillEffect* mOwnerEffect;   // +0x8C, gets the position that is hit (0x80112174)
     int mOwnerType;              // +0x90, type of the owner
-    float mEndTime;              // +0x94, seconds until the bullet ends, negative before it hits
+    float mEndTime;              // +0x94, frames until the bullet ends, negative before it hits
     int mWaitFrame;              // +0x98, starts as mWaitFrame of the parameters
     CharaTask* mHitChara;        // +0x9C, character hit
 };

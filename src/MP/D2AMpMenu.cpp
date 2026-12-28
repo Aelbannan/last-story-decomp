@@ -153,7 +153,7 @@ bool D2AMpMenu::Query() {
             // The width is not used.
             atn::Font::instance_->GetFontSizeUnicode(16.0f, text->GetValue(0, 0).c_str(), true, 1, 0.0f);
         }
-        gMenuCommonTask->SetHelpOffset(-100.0f);
+        gMenuCommonTask->SetHelpDepth(-100.0f);
         gD2AMpMenuRankMark->HideMark(-1);
         return true;
     }
@@ -1361,8 +1361,9 @@ void D2AMpMenuRankMark::SetMarkRank(int exp, int index) {
     if (exp < 0) {
         exp = gNetManager->GetUserData()->GetSetting()->mExp;
     }
-    unsigned int rank = gManager2->mRankMarkTable.FindRankByPoint(exp)->mNo;
+    unsigned int rank = gManager2->mSettingTable.FindRankByPoint(exp)->mNo;
     char name[64] = {0};
+    // BUG: the last mark is MARK_NUM - 1.
     if (index > MARK_NUM) {
         index = MARK_NUM;
     }
@@ -1386,7 +1387,7 @@ void D2AMpMenuRankMark::SetMarkRect(atn::D2ARect rect, int index) {
 }
 
 void D2AMpMenuRankMark::SetRankColor(int exp, int index) {
-    unsigned int rank = gManager2->mRankMarkTable.FindRankByPoint(exp)->mNo;
+    unsigned int rank = gManager2->mSettingTable.FindRankByPoint(exp)->mNo;
     if (rank >= mRanks.size()) {
         rank = mRanks.size() - 1;
     }

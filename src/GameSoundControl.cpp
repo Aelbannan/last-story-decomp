@@ -174,6 +174,7 @@ int GameSoundControl::GetBgmPosition(unsigned int sound) const {
 }
 
 int GameSoundControl::SaveBgmPosition(unsigned int sound, int position) {
+    // BUG: a full list does not even update a sound that it has.
     if (mBgmPositions.full()) {
         return 0;
     }

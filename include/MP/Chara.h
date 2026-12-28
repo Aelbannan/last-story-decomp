@@ -76,8 +76,8 @@ public:
     }
 
 private:
-    int mIsActivated;    // +0x14B0: 0, 1 after the first Execute
-    int mIsDefeatEnded;  // +0x14B4: 0
+    int mIsActivated;    // +0x14B0, the first Execute has run
+    int mIsDefeatEnded;  // +0x14B4, the defeat is reported and the task paused
 };
 
 }  // namespace MP

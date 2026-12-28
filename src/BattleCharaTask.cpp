@@ -2603,7 +2603,7 @@ void BattleCharaTask::NotifyDefeat() {
     }
     if (mParam->CheckParamFlag(CharaParamBase::FLAG_BATTLE_RESULT)) {
         if (BattleResult::instance_ != 0) {
-            BattleResult::instance_->AddChara(mParam->mTreasureId);
+            BattleResult::instance_->AddTreasure(mParam->mTreasureId);
         }
     } else if (mGimmick != 0 && mGimmick->IsFreezeTask()) {
         mGimmick->MeltTask();
@@ -2752,7 +2752,7 @@ int BattleCharaTask::MoveToMagicCircle(SkillEffect* effect) {
             if (target == 0) {
                 int keys[] = {5, 1, 4, 6};
                 for (unsigned int i = 0; i < 4; i++) {
-                    PlayerTask* player = PlayerManager::instance_->FindByKey(keys[i]);
+                    PlayerTask* player = PlayerManager::instance_->FindByPlayerType(keys[i]);
                     if (IsActiveFriend(player)) {
                         target = player;
                         break;

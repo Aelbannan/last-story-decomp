@@ -220,12 +220,12 @@ int CheckSPHitCondition(const db::wp::SP& sp, int kind, const atn::Vector3& posi
     if (attacker == 0 || target == 0) {
         return 0;
     }
-    bool special = BattleTask::Order() != 0 ? BattleTask::Order()->IsThrustSkill(skill) : false;
+    bool isThrust = BattleTask::Order() != 0 ? BattleTask::Order()->IsThrustSkill(skill) : false;
     int mode = attacker->GetCtrlMode();
     int subMode = attacker->GetCtrlModeSub();
     switch (sp.mCondition) {
     case db::wp::SP_COND_ATTACK:
-        if ((attacker->HasSwordArms() && (kind == 0 || special)) ||
+        if ((attacker->HasSwordArms() && (kind == 0 || isThrust)) ||
             (attacker->HasCrossbow() && (kind == 1 || kind == 2))) {
             return 1;
         }
@@ -253,14 +253,14 @@ int CheckSPHitCondition(const db::wp::SP& sp, int kind, const atn::Vector3& posi
         }
         break;
     case db::wp::SP_COND_VS_CLASS: {
-        db::wp::SP hit;
-        db::wp::SP guard;
-        hit.mCondition = db::wp::SP_COND_MAGIC;
-        guard.mCondition = db::wp::SP_COND_GATHERINGBURST;
-        if (CheckSPHitCondition(hit, kind, position, flags, attacker, target, skill)) {
+        db::wp::SP magic;
+        db::wp::SP gatheringBurst;
+        magic.mCondition = db::wp::SP_COND_MAGIC;
+        gatheringBurst.mCondition = db::wp::SP_COND_GATHERINGBURST;
+        if (CheckSPHitCondition(magic, kind, position, flags, attacker, target, skill)) {
             break;
         }
-        if (CheckSPHitCondition(guard, kind, position, flags, attacker, target, skill)) {
+        if (CheckSPHitCondition(gatheringBurst, kind, position, flags, attacker, target, skill)) {
             break;
         }
         if (sp.mArgument > 0 && sp.mArgument == target->GetParam()->mJob) {
@@ -273,14 +273,14 @@ int CheckSPHitCondition(const db::wp::SP& sp, int kind, const atn::Vector3& posi
         break;
     }
     case db::wp::SP_COND_VS_RACE: {
-        db::wp::SP hit;
-        db::wp::SP guard;
-        hit.mCondition = db::wp::SP_COND_MAGIC;
-        guard.mCondition = db::wp::SP_COND_GATHERINGBURST;
-        if (CheckSPHitCondition(hit, kind, position, flags, attacker, target, skill)) {
+        db::wp::SP magic;
+        db::wp::SP gatheringBurst;
+        magic.mCondition = db::wp::SP_COND_MAGIC;
+        gatheringBurst.mCondition = db::wp::SP_COND_GATHERINGBURST;
+        if (CheckSPHitCondition(magic, kind, position, flags, attacker, target, skill)) {
             break;
         }
-        if (CheckSPHitCondition(guard, kind, position, flags, attacker, target, skill)) {
+        if (CheckSPHitCondition(gatheringBurst, kind, position, flags, attacker, target, skill)) {
             break;
         }
         if (sp.mArgument > 0) {

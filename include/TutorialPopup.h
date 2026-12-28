@@ -25,8 +25,8 @@ public:
         // Values of mType. Names descriptive.
         enum {
             TYPE_NORMAL = 0,
-            TYPE_WAIT = 1,    // waits for the character
-            TYPE_POINTER = 2  // page for the pointer
+            TYPE_WAIT = 1,           // waits for the character
+            TYPE_MANUAL_ATTACK = 2  // only for the setting manual attack
         };
         PageInfo() : mUsed(0) {}
 

@@ -54,10 +54,10 @@ SongManager* SongManager::SetTask(atn::Task* parent) {
     return instance_;
 }
 
-int SongManager::IsSongScene(int type, int sceneId, int subId) {
-    if (type == MapTask::MAP_TYPE_DUNGEON &&
-        (sceneId == db::DUNGEON_CASTLE_VICTORY || sceneId == db::DUNGEON_WITCH_CORRIDOR ||
-         sceneId == db::DUNGEON_TEST)) {
+int SongManager::IsSongMap(int mapType, int mapId, int mapSubId) {
+    if (mapType == MapTask::MAP_TYPE_DUNGEON &&
+        (mapId == db::DUNGEON_CASTLE_VICTORY || mapId == db::DUNGEON_WITCH_CORRIDOR ||
+         mapId == db::DUNGEON_TEST)) {
         return 1;
     }
     return 0;
@@ -184,7 +184,7 @@ void SongManager::SetState(int state) {
             mBgm->Stop(GetFadeFrame());
             mBgm = 0;
             if (mReduceEnvSe != 0) {
-                SetReduceEnvSe(0);
+                SetReduceEnvSe(0);  // BUG: does nothing, because mState is 0 already.
                 mReduceEnvSe = 1;
             }
         }

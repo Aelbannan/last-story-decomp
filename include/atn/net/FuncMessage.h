@@ -24,7 +24,8 @@ struct FuncMessageRecordOf : FuncMessageRecord {
 // Stateless base of the MP::func_* message classes.
 class FuncMessage {
 public:
-    virtual int GetMessageId() const = 0;
+    // The number that PacketPack::GetMessageIndex gives for the message, FUNC_ in MP. Name descriptive.
+    virtual int GetMessageIndex() const = 0;
     virtual int GetPayloadSize() const = 0;
     virtual void Serialize(FuncMessagePayload* dst, const FuncMessagePayload* src) {
         if (src != 0) {
@@ -39,12 +40,13 @@ public:
         *cursor += payloadSize;
         return payloadSize;
     }
-    virtual bool GetFlag() const = 0;
-    // name descriptive
+    // Whether the message replaces one with the same key that still waits. Name descriptive.
+    virtual bool IsReplacing() const = 0;
+    // Name descriptive.
     virtual bool IsSameKey(const FuncMessageRecord* record, const FuncMessagePayload* payload) const { return true; }
 
     // The id as FuncMessageRecord has it. Inlined in 0x8050E098, the name is descriptive.
-    unsigned char GetRecordId() const { return GetMessageId(); }
+    unsigned char GetRecordId() const { return GetMessageIndex(); }
 };
 
 }  // namespace net

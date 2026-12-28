@@ -32,8 +32,8 @@ public:
 
     atn::ModelInstance mInstance;    // +0x00
     unsigned int mIsHidden : 1;      // +0x88, 1: is not drawn
-    unsigned int mDrawCount : 15;    //         counted up by each draw (0x80490E38)
-    unsigned int mDrawOffset : 16;   //         added to mDrawCount: drawn only if the sum is a multiple of 8
+    unsigned int mDrawCount : 15;    //         counted up by each Execute (0x80490E38)
+    unsigned int mDrawOffset : 16;   //         added to mDrawCount: new LOD only if the sum is a multiple of 8
     unsigned int mNameCrc;           // +0x8C: crc32 of the name (0x804A0614)
 };
 

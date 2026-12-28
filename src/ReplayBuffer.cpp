@@ -894,6 +894,7 @@ void ReplayBuffer::ClearFrames() {
 inline void ReplayBuffer::EraseEffect(const atn::EffFile* file) {
     for (EffectEntry** it = mEffectList.begin(); it != mEffectList.end();) {
         if ((*it)->mParam.mEff == file) {
+            // BUG: mFrame stays, so the place in mEffects is never free again.
             mEffectList.erase(it);
             continue;
         }

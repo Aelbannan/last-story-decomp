@@ -12,10 +12,10 @@ public:
 
     virtual ~Gun();          // slot 0, 0x8043F0F4
     virtual int IsLoading();  // slot 1, 0x8043F178
-    virtual void DrawRegister();  // slot 3, 0x8043F24C: draws the bolt of the selected kind, too
+    virtual void DrawRegister();  // slot 3, 0x8043F24C: draws the banana in place of the arrow, too
     virtual void VFunc04(const atn::Vector3& a, const atn::Vector3& b, int c, int skillId);  // slot 4, 0x8043F244
 
-    boost::scoped_ptr<atn::ModelBase> mArrowModel;  // +0x2A8, "it090_00.model"; only for the player and character 1
+    boost::scoped_ptr<atn::ModelBase> mArrowModel;  // +0x2A8, "it090_00.model", the banana; player and Elza only
 };
 
 #endif  // GUN_H

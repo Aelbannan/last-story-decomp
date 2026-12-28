@@ -144,7 +144,7 @@ public:
     // Inlined in CosEditProtector2.cpp, the names are descriptive.
     ColorIcon* GetCursorIcon();  // color or effect under the cursor
     // Dyes the whole armor, the arguments as in CosEditBase::mColorIndex to mColor.
-    void SetColor(int playerType, CharaTask* chara, int index, int color, int set, int isOther);
+    void SetColor(int playerType, CharaTask* chara, int index, int color, int set, int isDefault);
     void ApplyColor(int color, CharaTask* chara, int playerType);  // the chosen color, if it is a new one
     void SetEffect(int playerType, CharaTask* chara, unsigned char effect);
     // Icons of the chosen colors.
@@ -178,7 +178,8 @@ public:
     // CosEditProtector3.cpp
     // 0x801DC42C, name descriptive: equips an armor; returns 0 if nothing changed. The last two as for EquipWeapon.
     int EquipArmor(int playerType, CharaTask* chara, const ArmorItem* item, int giveBack, int take);
-    void SetEquipArmor(int playerType, int category, int number);  // 0x801DC8C8, name descriptive
+    // 0x801DC8C8, name descriptive: shows all parts again if the new armor is of another type
+    void ResetArmorOptions(int playerType, int category, int number);
     // Return the better one of two.
     // 0x801DC9A4, name descriptive
     const EquipParam* GetBetterArmor(const PlayerPriority* priority, const EquipParam* a, const EquipParam* b);
@@ -247,9 +248,9 @@ public:
     int mUnk1B9C;                                   // +0x1B9C, 0x801D0134, only cleared
     int mColorSelectCursor;                         // +0x1BA0, 0x801D0138: cursor of mEquipColorSelect
     int mSetCursor;                                 // +0x1BA4, 0x801D013C: cursor of the own sets
-    int mOtherSetCursor;                            // +0x1BA8, 0x801D0140: cursor of the sets of the others
+    int mDefaultSetCursor;                            // +0x1BA8, 0x801D0140: cursor of the default sets
     int mSaveSetCursor;                             // +0x1BAC, 0x801D0144: cursor of the set to save
-    int mIsOtherSets;                               // +0x1BB0, 0x801D0148: the sets of the others are shown
+    int mIsDefaultSets;                               // +0x1BB0, 0x801D0148: the default sets are shown
     int mPartsCursor;                               // +0x1BB4, 0x801D014C
     int mPaletteCursor;                             // +0x1BB8, 0x801D0150: cursor of the palettes
     int mBestCursor;                                // +0x1BBC, 0x801D0154: cursor of mEquipBest
@@ -258,7 +259,7 @@ public:
     int mBestPlayerType;                            // +0x1BC8, 0x801D015C: player that gets the best equipment
     int mHasEnoughArmor;                            // +0x1BCC, 0x801D0160: there is armor for everybody,
                                                     // no dress is given away
-    atn::static_vector<PlayerColor, 7> mOtherSets;  // +0x1BD0, count and elements of 0x8 bytes: the sets of the others
+    atn::static_vector<PlayerColor, 7> mDefaultSets;  // +0x1BD0, the default sets that can be chosen
     // +0x1C0C, count and items, 0x801D0168; capacity up to the next known member
     atn::static_vector<const NewCampTask::MemberParam*, 8> mRestMembers;
     // +0x1C30, members that got a dress, they get their weapon at the end;

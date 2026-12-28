@@ -276,7 +276,7 @@ struct CharaSlot {
 struct PlayerInfo : CharaSlot {
     // Values of mLobbyState. Names descriptive.
     enum {
-        LOBBY_LEFT = 0,     // for the match
+        LOBBY_STARTS = 0,   // the host starts the match, see AnnounceStart
         LOBBY_CHOOSES = 1,  // chooses a character
         LOBBY_NONE = 2
     };
@@ -396,10 +396,10 @@ struct MatchResult {
     int mItemNum;                                         // +0x6AF8
     int mExp;                                             // +0x6AFC
     int mTotalExp;                                        // +0x6B00
-    const RankMarkTable::Rank* mRankData;                   // +0x6B04
+    const SettingTable::Rank* mRankData;                    // +0x6B04
     int mIsRankUp;                                        // +0x6B08
-    int mRankItemId;                                      // +0x6B0C, RankMarkTable::Rank::mItemId of the new rank
-    int mRankItemNum;                                     // +0x6B10, RankMarkTable::Rank::mItemNum of the new rank
+    int mRankItemId;                                      // +0x6B0C, SettingTable::Rank::mItemId of the new rank
+    int mRankItemNum;                                     // +0x6B10, SettingTable::Rank::mItemNum of the new rank
     int mPlayerItemIds[8];                                // +0x6B14
 };
 
@@ -473,10 +473,10 @@ public:
     int SetPlayerTeam(PlayerInfo* player, int team);  // 0x804DD9D0, name descriptive
     void ShuffleTeams();  // 0x804DDA08, name descriptive
     void SendEnterSetting();  // 0x804DDD54, name descriptive: the server sends MESSAGE_ENTER_SETTING
-    int ResetLobbyState(int mode);  // 0x804DDE38, name descriptive
+    int AnnounceStart(int mode);  // 0x804DDE38, name descriptive: the host clears its mLobbyState and sends it
     void ChooseRandomCharas();  // inlined in 0x804DE000, descriptive name
     int PrepareTeams();  // 0x804DE000, name descriptive
-    int StartGame(int type);  // 0x804DE2FC, name descriptive: calls StartGame of the network after the checks
+    int StartGame(int menuMode);  // 0x804DE2FC, name descriptive: starts it in the network; mode of D2AMpMenu
     int AreAllAnswered(int* num, unsigned char* found);  // 0x804DE564, name descriptive
     void RemoveLeftPlayers();  // 0x804E9364, name descriptive
     void AssignEnemies();  // 0x804E9C68, name descriptive: shares the enemies out to the consoles
@@ -488,7 +488,8 @@ public:
     void MakeResult();   // 0x804E4490, name descriptive
     void GiveResultItem();  // 0x804E49A8, name descriptive
     int GetSavedSceneNo();  // 0x804E4A24, name descriptive: scene number of the save data
-    int CalcPlaceKind(const PlayerInfo* player);  // 0x804E4A64, name descriptive
+    // 0x804E4A64, name descriptive: 0 won, 1 good, 2 lost. Looks at mResult and not at player.
+    int CalcPlaceKind(const PlayerInfo* player);
     int GetPlace(const PlayerInfo* player);  // 0x804E4B48, name descriptive: place of a player in the result
     int GetLastPlace();  // 0x804E4C38, name descriptive
     int GetWinnerTeam() const;  // 0x804E4C60, name descriptive: team that has won, 3 if none
@@ -771,8 +772,8 @@ public:
 
     // Points between the title that is reached and the next one. Inlined in 0x804C76EC, the name is descriptive.
     int GetTitleRange(int exp) const {
-        return mRankMarkTable.FindReachedRank(exp) != 0 ? mRankMarkTable.FindReachedRank(exp)->mRange
-                                                    : mRankMarkTable.GetRank(0).mPoint;
+        return mSettingTable.FindReachedRank(exp) != 0 ? mSettingTable.FindReachedRank(exp)->mRange
+                                                       : mSettingTable.GetRank(0).mPoint;
     }
 
     PendingMessage mPending[PENDING_MAX];     // +0x0048
@@ -824,7 +825,7 @@ public:
     int mMustSetLevels;                       // +0x0604
     int mLastStartPoint;                      // +0x0608
     int mUnk60C;                              // +0x060C, only cleared
-    RankMarkTable mRankMarkTable;             // +0x0610
+    SettingTable mSettingTable;               // +0x0610
     ItemTable mItemTable;                     // +0x069C
     PlayMessageTable mMessages;               // +0x2A50
     atn::LH_Binary mSettingFile;              // +0x2B50

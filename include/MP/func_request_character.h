@@ -7,8 +7,8 @@ namespace MP {
 
 class func_request_character : public atn::net::FuncMessage {
 public:
-    virtual bool GetFlag() const { return false; }
-    virtual int GetMessageId() const { return 43; }
+    virtual bool IsReplacing() const { return false; }
+    virtual int GetMessageIndex() const { return 43; }
     virtual int GetPayloadSize() const { return 0; }
 };
 

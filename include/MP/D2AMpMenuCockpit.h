@@ -27,7 +27,7 @@ public:
     virtual bool Query();                          // slot 1, 0x804B4FE0
     virtual void Execute();                        // slot 2, 0x804B5320
     virtual void Draw();                           // slot 3, 0x804B5494
-    virtual void Slot5();                          // slot 5, 0x804B6984
+    virtual void OnOpen();                         // slot 5, 0x804B6984, name descriptive
     virtual void OnClose();                        // slot 6, 0x804B531C, name descriptive
 
     // Values of mState. The names are descriptive.

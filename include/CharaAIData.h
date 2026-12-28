@@ -12,13 +12,13 @@ class GimmickCommon;
 struct SkillEffect;
 struct SkillPack;
 
-// What a character does around an item that is lying on the ground, sizeof 0x24. The name is in LastWorld_tools.rso,
+// How far an enemy has noticed the player before a fight, sizeof 0x24 (PickTask). The name is in LastWorld_tools.rso,
 // assigned by elimination; the option "pick=" sets it (0x800EBF1C). The area and radius names are the debug labels the
 // menu code gives these fields. The names of the members are descriptive, unless a comment says something else.
 struct PickData {
     // Bits of mFlags. Names descriptive: the first makes it walk slowly, the second is tested by IsSafe.
     enum { FLAG_SLOW_WALK = 1, FLAG_SAFE = 2, FLAG_FOUND_SAFE = 0x4 };
-    // Values of mState and mFirstState. Names descriptive, from SetState.
+    // Values of mState and mShownState. Names descriptive, from SetState.
     enum {
         STATE_NONE = 0,
         STATE_FOUND = 1,        // it fights, or is hit
@@ -30,7 +30,7 @@ struct PickData {
     };
     PickData()
         : mState(STATE_NONE),
-          mFirstState(STATE_NONE),
+          mShownState(STATE_NONE),
           mSightFrame(0),
           mFoundFrame(0),
           mApproachCount(0),
@@ -60,9 +60,9 @@ struct PickData {
     bool IsNotSearching() const;  // 0x8011D21C, name descriptive: in state 1, or in none
 
     signed char mState;       // +0x00, 0 to 6
-    signed char mFirstState;  // +0x01, the state that was set by state 0
+    signed char mShownState;  // +0x01, mState at the last check of PickTask or set by a script: the mark over the enemy
     short mSightFrame;        // +0x02, frames that it has seen the player
-    short mFoundFrame;        // +0x04, frames since it has found the player
+    short mFoundFrame;        // +0x04, frames that the player was spotted (CountUp), then since STATE_FOUND
     short mApproachCount;     // +0x06, times that it started to walk to the player (state 4)
     int mWarpPointId;         // +0x08
     int mSafeAreaId;          // +0x0C

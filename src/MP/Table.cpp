@@ -108,7 +108,7 @@ static inline int GetItemNum(const GameSaveData* save, int id, int levels) {
 // 0x80506C14, name descriptive
 static int ShuffleItems(atn::static_vector<int, 16>& order, const ItemTable::Group* group);
 
-// Number of items of a group that have never been won. Inlined in 0x80506560, the name is descriptive.
+// Number of items of a group that the player does not have. Inlined in 0x80506560, the name is descriptive.
 static inline int CountMissing(const GameSaveData* save, const ItemTable::Group* other) {
     int missing = 0;
     for (int j = 0; j < 32; j++) {
@@ -123,11 +123,11 @@ static inline int CountMissing(const GameSaveData* save, const ItemTable::Group*
     return missing;
 }
 
-int ItemTable::ChooseItem(int mode, int index, int rank) const {
+int ItemTable::ChooseItem(int mode, int stage, int place) const {
     const GameSaveData* save = gManager2->mSaveLoad->GetSaveData();
     if (mode == 0 || mode == 1) {
         int no = 0;
-        const Group* group = Find(mPvp[rank][no]);
+        const Group* group = Find(mPvp[place][no]);
         while (group != 0) {
             atn::static_vector<int, 16> order;
             ShuffleItems(order, group);
@@ -140,13 +140,13 @@ int ItemTable::ChooseItem(int mode, int index, int rank) const {
                 }
             }
             no++;
-            if (no >= mPvp[rank].size()) {
+            if (no >= mPvp[place].size()) {
                 break;
             }
-            group = Find(mPvp[rank][no]);
+            group = Find(mPvp[place][no]);
         }
 
-        group = Find(mPvp[rank][mPvp[rank].size() - 1]);
+        group = Find(mPvp[place][mPvp[place].size() - 1]);
         int num = 0;
         for (int i = 0; i < 32; i++) {
             if (group->mItemIds[i] > 0) {
@@ -156,9 +156,9 @@ int ItemTable::ChooseItem(int mode, int index, int rank) const {
         if (num > 0) {
             return group->mItemIds[rand() % num];
         }
-    } else if (rank == 0) {
+    } else if (place == 0) {
         int no = 0;
-        const Group* group = Find(mRaid[index][no]);
+        const Group* group = Find(mRaid[stage][no]);
         while (group != 0) {
             atn::static_vector<int, 16> order;
             ShuffleItems(order, group);
@@ -171,14 +171,14 @@ int ItemTable::ChooseItem(int mode, int index, int rank) const {
                 }
             }
             no++;
-            if (no >= mRaid[index].size() - 1) {
+            if (no >= mRaid[stage].size() - 1) {
                 break;
             }
-            group = Find(mRaid[index][no]);
+            group = Find(mRaid[stage][no]);
         }
 
         atn::static_vector<int, 64> items;
-        group = Find(mRaid[index][mRaid[index].size() - 1]);
+        group = Find(mRaid[stage][mRaid[stage].size() - 1]);
         for (int i = 0; i < 32; i++) {
             int id = group->mItemIds[i];
             if (id > 0) {
@@ -188,7 +188,7 @@ int ItemTable::ChooseItem(int mode, int index, int rank) const {
             }
         }
 
-        // The last list opens when everything in the other ones has been won.
+        // The last list opens when the player has everything of the first group of each stage.
         bool complete = true;
         for (int i = 0; i < 5; i++) {
             const Group* other = Find(mRaid[i][0]);
@@ -283,7 +283,7 @@ void PlayMessageTable::Parse(const char* data, unsigned int size) {
         voice.mText.mText = &mText[position];
         position += wcslen(text) + 1;
         voice.mInfo.mGroups = 0;
-        for (int i = 0; i < CHARA_NUM; i++) {
+        for (int i = 0; i < GROUP_NUM; i++) {
             if (*csv.GetNextCell() != 0) {
                 voice.mInfo.mGroups |= 1 << i;
             }
@@ -295,7 +295,7 @@ void PlayMessageTable::Parse(const char* data, unsigned int size) {
     }
 }
 
-void RankMarkTable::Parse(const char* data, unsigned int size) {
+void SettingTable::Parse(const char* data, unsigned int size) {
     atn::Csv csv(data, size);
     while (csv.NextLine()) {
         const char* cell = csv.GetNextCell();
@@ -352,7 +352,7 @@ void RankMarkTable::Parse(const char* data, unsigned int size) {
     }
 }
 
-const RankMarkTable::Rank* RankMarkTable::FindRankByPoint(int point) const {
+const SettingTable::Rank* SettingTable::FindRankByPoint(int point) const {
     for (unsigned int i = 0; i < mRanks.size() - 1; i++) {
         const Rank& rank = mRanks[i];
         if (point < rank.mPoint) {
@@ -362,7 +362,7 @@ const RankMarkTable::Rank* RankMarkTable::FindRankByPoint(int point) const {
     return &mRanks[mRanks.size() - 1];
 }
 
-const RankMarkTable::Rank* RankMarkTable::FindReachedRank(int point) const {
+const SettingTable::Rank* SettingTable::FindReachedRank(int point) const {
     const Rank* rank = 0;
     for (unsigned int i = 0; i < mRanks.size() - 1; i++) {
         if (point < mRanks[i].mPoint) {
@@ -373,25 +373,25 @@ const RankMarkTable::Rank* RankMarkTable::FindReachedRank(int point) const {
     return rank;
 }
 
-int RankMarkTable::IsRankChanged(int before, int after) const {
+int SettingTable::IsRankChanged(int before, int after) const {
     const Rank* rankBefore = FindRankByPoint(before);
     const Rank* rankAfter = FindRankByPoint(after);
     return rankBefore != 0 && rankAfter != 0 && rankBefore != rankAfter;
 }
 
 
-int RankMarkTable::GetPoint(int mode, int index, int place) const {
-    int column = MIN(MAX(place, 0), 2);
+int SettingTable::GetPoint(int mode, int stage, int placeKind) const {
+    int column = MIN(MAX(placeKind, 0), 2);
     if (mode == 0 || mode == 1) {
         return mPoints[0][column];
     }
     if (mode == 2) {
-        return mPoints[index + 5][column];
+        return mPoints[stage + 5][column];
     }
     return 0;
 }
 
-int RankMarkTable::LimitPoint(int point) const {
+int SettingTable::LimitPoint(int point) const {
     return MIN(MAX(point, 0), 99999);
 }
 

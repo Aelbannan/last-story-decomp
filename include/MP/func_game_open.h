@@ -7,8 +7,8 @@ namespace MP {
 
 class func_game_open : public atn::net::FuncMessage {
 public:
-    virtual bool GetFlag() const { return true; }
-    virtual int GetMessageId() const { return 38; }
+    virtual bool IsReplacing() const { return true; }
+    virtual int GetMessageIndex() const { return 38; }
     virtual int GetPayloadSize() const { return 0; }
 };
 

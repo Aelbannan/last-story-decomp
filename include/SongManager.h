@@ -93,7 +93,7 @@ public:
     };
 
     static SongManager* SetTask(atn::Task* parent);  // 0x805A2244, creates the instance when needed
-    static int IsSongScene(int type, int sceneId, int subId);   // 0x805A2408, name descriptive
+    static int IsSongMap(int mapType, int mapId, int mapSubId);   // 0x805A2408, name descriptive
 
     explicit SongManager(atn::Task* parent);
     virtual ~SongManager();      // slot 0, 0x805A2438
@@ -135,7 +135,7 @@ public:
     Interpolator<float> mDistance;         // +0x90: 300
     Interpolator<float> mMinVolume;        // +0xB0: 0.1
     Interpolator<float> mMaxVolume;        // +0xD0: 1
-    int mReduceEnvSe;                      // +0xF0: value for EnvSeManager +0x18C
+    int mReduceEnvSe;                      // +0xF0: the environment sounds are quieter during the song
     int mFadeFrame;                        // +0xF4
     atn::Bgm* mBgm;                        // +0xF8
     int mLoading;                          // +0xFC: 1 until the stream is ready

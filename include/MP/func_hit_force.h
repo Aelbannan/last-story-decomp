@@ -7,8 +7,8 @@ namespace MP {
 
 class func_hit_force : public atn::net::FuncMessage {
 public:
-    virtual bool GetFlag() const { return true; }
-    virtual int GetMessageId() const { return 7; }
+    virtual bool IsReplacing() const { return true; }
+    virtual int GetMessageIndex() const { return 7; }
     virtual int GetPayloadSize() const { return 38; }
 };
 

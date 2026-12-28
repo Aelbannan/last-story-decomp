@@ -89,7 +89,7 @@ public:
     atn::LH_Binary mFile;               // +0x5A4
     int mLoading;                       // +0x5AC, mFile is loading
     int mPage;                          // +0x5B0
-    int mUsePointer;                    // +0x5B4, the pointer is used (SetConfig)
+    int mIsManualAttack;                    // +0x5B4, the setting is manual attack
     FadeCaptureReceiver* mFadeCaptureReceiver;  // +0x5B8, gets the fades instead of GameTask
     int mShowHelp;                      // +0x5BC, shows the help for the buttons
     int mIsMovieShown;                  // +0x5C0, the movie has been shown once

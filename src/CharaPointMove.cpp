@@ -403,7 +403,7 @@ void CharaPointMove::Restart() {
         SetPoint(mDest, mOwner->GetPosition(), mFlags);
         break;
     case MOVE_HIDE_POINT:
-        StartHidePoint(mHide, mOwner->GetPosition(), mFlags);
+        SetHidePoint(mHide, mOwner->GetPosition(), mFlags);
         break;
     case MOVE_HIDE_SIDE:
         return;
@@ -453,13 +453,13 @@ void CharaPointMove::SetPoint(int no, const atn::Vector3& position, int flags) {
     }
 }
 
-void CharaPointMove::StartHidePoint(int no, const atn::Vector3& position, int flags) {
+void CharaPointMove::SetHidePoint(int no, const atn::Vector3& position, int flags) {
     GameScene* scene = GetCurrentScene();
     if (scene != 0 && no > 0) {
         Reset();
         atn::Vector3 hidePosition;
-        int unk;
-        int isFound = AIManager::Instance()->GetHidePosition(&hidePosition, &unk, no, 0);
+        int side;
+        int isFound = AIManager::Instance()->GetHidePosition(&hidePosition, &side, no, 0);
         if (isFound) {
             int point = scene->FindMovePoint(scene->mHidePointList[no - 1].mPosition, mOwner->GetColliMask(), 0,
                                              mMovePointType, -1.0f, 1);
@@ -467,7 +467,7 @@ void CharaPointMove::StartHidePoint(int no, const atn::Vector3& position, int fl
             scene->mHidePointList[no - 1].mIsUsed = 1;
             mHide = no;
             mHidePosition = hidePosition;
-            mHideSide = unk;
+            mHideSide = side;
         }
         mMoveKind = MOVE_HIDE_POINT;
         mFlags = flags;
@@ -532,7 +532,7 @@ void CharaPointMove::SetTargetDistance(CharaTask* target, const atn::Vector3& po
     mGoalDistance = distance;
 }
 
-void CharaPointMove::SetTargetAngle(CharaTask* target, const atn::Vector3& position, float rotationY, int flags) {
+void CharaPointMove::SetTargetAngle(CharaTask* target, const atn::Vector3& position, float offsetAngle, int flags) {
     GameScene* scene = GetCurrentScene();
     if (scene == 0 || target == 0) {
         return;
@@ -544,7 +544,7 @@ void CharaPointMove::SetTargetAngle(CharaTask* target, const atn::Vector3& posit
     mFlags = flags;
     mTarget = target;
     mGoalDistance = 30.0f;
-    mTargetOffsetAngle = rotationY;
+    mTargetOffsetAngle = offsetAngle;
 }
 
 bool CharaPointMove::CanGoStraight() const {

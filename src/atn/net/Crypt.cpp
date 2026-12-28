@@ -18,13 +18,13 @@ int Crypt::Process(unsigned int mode, char* buffer, int* size) {
 
     const char* iv;
     if (mode == 0) {
-        iv = generateData(mode, mBufferA, *size);
+        iv = GetInitVector(mode, mBufferA, *size);
     } else {
-        iv = generateData(mode, buffer, *size);
+        iv = GetInitVector(mode, buffer, *size);
     }
 
     AESContext context;
-    NETAESCreate(&context, processData(), getBlockSize(), iv);
+    NETAESCreate(&context, GetKey(), GetKeySize(), iv);
     if (mode == 0) {
         NETAESEncrypt(&context, (u32*)mBufferA, (const u32*)buffer, *size);
         *size += 16;

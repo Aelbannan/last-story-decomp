@@ -20,7 +20,7 @@ public:
     struct EventFlag {
         EventFlag() : mType(-1), mFlagNo(0) {}
 
-        bool IsSet() const { return mType != -1; }         // weak at 0x802D0B6C, name descriptive
+        bool IsAssigned() const { return mType != -1; }    // weak at 0x802D0B6C, name descriptive
 
         int mType;    // +0x00, 1 for a global flag, 0 for a local flag
         int mFlagNo;  // +0x04, flag number
@@ -40,7 +40,7 @@ public:
             mEnableControlMotion = 0;
             mIgnoreDamage = 0;
             mNoForce = 0;
-            mNoKnockBack = 1;
+            mUnk10_08 = 1;
             mBreathTimer = 0;
         }
 
@@ -52,7 +52,7 @@ public:
         unsigned int mEnableControlMotion : 1;  //        ControlMotion runs only while it is set
         unsigned int mIgnoreDamage : 1;         // PreDamaged returns false
         unsigned int mNoForce : 1;              // PreDamaged clears the force of the attack
-        unsigned int mNoKnockBack : 1;          //        PreDamaged clears the knock back vector of the attack
+        unsigned int mUnk10_08 : 1;             // only set to 1, never read
         unsigned int mUnk10_07 : 27;            // never used
         int mBreathTimer;                       // +0x14, only used by Em312DarkServant
     };
@@ -191,7 +191,7 @@ public:
     bool ShowTargetPoint(const TargetPoint& point);  // 0x805A4A58, name descriptive
     // Starts a motion. The order of the float among the int arguments cannot be seen in the code.
     void PlayMotion(int motionNo, float speed, float blend, int loop, int force);  // 0x805A4F20, name descriptive
-    // Damages the gimmicks with id 1000 to 1999 in front of a position. The angle is in radians.
+    // Damages the fragile objects in front of a position. The angle is the whole opening in radians.
     // 0x805A507C, name descriptive
     static void DamageGimmicks(atn::Vector3 position, atn::Vector3 direction, int damage, float distance, float angle);
     // Number of the type with this name, 0 if there is none.

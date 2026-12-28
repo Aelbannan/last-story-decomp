@@ -17,7 +17,7 @@ public:
     struct LogMessage {
         // Bits of mFlags. Names descriptive.
         enum {
-            FLAG_NO_FLASH = 1,  // without the change of the color
+            FLAG_BLINK = 1,  // blinks red with a sound; without it: one flash in sNewColor
             FLAG_NO_REPEAT = 2  // not twice in a row
         };
         LogMessage() : mFrame(0), mColor(-1), mFlags(0), mUnk8C(0) {}  // 0x804787CC

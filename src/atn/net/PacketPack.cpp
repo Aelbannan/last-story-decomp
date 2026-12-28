@@ -128,7 +128,7 @@ void PacketPack::UpdateUsers() {
 
 // Looks for a message of the same kind that the new one replaces. Returns its place, -1 if there is none.
 inline int PacketPack::FindMessage(PPDATA* data, int size, FuncMessage* message, const FuncMessagePayload* payload) {
-    int messageId = message->GetRecordId();
+    int messageIndex = message->GetRecordId();
     char* cursor = data->GetBuffer();
     int found = 0;
     for (;;) {
@@ -140,7 +140,7 @@ inline int PacketPack::FindMessage(PPDATA* data, int size, FuncMessage* message,
         if (id == MP::ManagerMP::Instance()->GetPacketPack()->GetEndId()) {
             break;
         }
-        if (id == messageId && message->IsSameKey((const FuncMessageRecord*)current, payload) == 1) {
+        if (id == messageIndex && message->IsSameKey((const FuncMessageRecord*)current, payload) == 1) {
             found = 1;
             cursor = current;
             break;
@@ -163,14 +163,14 @@ int PacketPack::AddMessage(int id, int messageId, const FuncMessagePayload* payl
             unsigned short sequence = it->mSendSequence[message->GetRecordId()]++;
             int place = -1;
             int size = data->mSize;
-            if (size != 0 && message->GetFlag() == 1) {
+            if (size != 0 && message->IsReplacing() == 1) {
                 place = FindMessage(data, data->mSize, message, payload);
                 if (place != -1) {
                     size = place;
                 }
             }
             message->GetPayloadSize();
-            message->GetMessageId();
+            message->GetMessageIndex();
             int payloadSize = message->GetPayloadSize();
             if (size + payloadSize + 5 >= 0x3DF) {
                 Flush(it->mId, reliable);
@@ -197,7 +197,7 @@ unsigned char PacketPack::ReadMessage(char** cursor, unsigned int mode) {
     }
     if (mode == 1) {
         message->GetPayloadSize();
-        message->GetMessageId();
+        message->GetMessageIndex();
     }
     unsigned char* buffer = GetBuffer();
     *cursor += sizeof(FuncMessageRecord);

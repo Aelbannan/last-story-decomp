@@ -710,8 +710,8 @@ void MenuCommonTask::MarkText(atn::D2A_Task* task, const char* name) {
     mTargets.push_back(target);
 }
 
-void MenuCommonTask::SetHelpOffset(float offset) {
-    mCampInfoBar->GetVars().SetVariablePos("pos0015", offset, 4);
+void MenuCommonTask::SetHelpDepth(float z) {
+    mCampInfoBar->GetVars().SetVariablePos("pos0015", z, 4);
 }
 
 void MenuCommonTask::SetHelpLines(int id, const wchar_t* line0, const wchar_t* line1, const wchar_t* line2) {

@@ -36,11 +36,11 @@ void Gun::DrawRegister() {
         return;
     }
     int arrowVisible = 1;
-    int boltVisible = 0;
+    int bananaVisible = 0;
     if (gCrossbowMenuTask != 0) {
         switch (gCrossbowMenuTask->mItemIds[gCrossbowMenuTask->mCursor]) {
         case ITEM_PRANK_BANANA:
-            boltVisible = Inventory::instance_ != 0 && Inventory::instance_->GetItemNum(ITEM_PRANK_BANANA) > 0;
+            bananaVisible = Inventory::instance_ != 0 && Inventory::instance_->GetItemNum(ITEM_PRANK_BANANA) > 0;
             arrowVisible = 0;
             break;
         case ITEM_FIREWORK:
@@ -53,11 +53,11 @@ void Gun::DrawRegister() {
     }
     if (mOwner->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM &&
         mOwner->GetCtrlModeSub() == CharaTask::CTRL_SUB_SHOOT) {
-        boltVisible = 0;
+        bananaVisible = 0;
         arrowVisible = 0;
     }
     mModel.SetNodeVisible("op_01_arrow", arrowVisible);
-    if (boltVisible && mArrowModel && mArrowModel->mLod[0].mChunk != 0) {
+    if (bananaVisible && mArrowModel && mArrowModel->mLod[0].mChunk != 0) {
         atn::Matrix3x4 matrix = mModel.GetMatrix();
         matrix.Translate(0.0f, 0.5f, 3.7f);
         mArrowModel->SetMatrix(matrix);

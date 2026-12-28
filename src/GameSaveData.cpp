@@ -135,7 +135,7 @@ void GameSceneSaveData::Save() {
         if (npc != 0) {
             mCharas[num].mId = scene->mNpcSetPointList[i].mId;
             mCharas[num].mType = CharaTask::TYPE_NPC;
-            mCharas[num].mIsAlive = npc->mTexturesLoaded;
+            mCharas[num].mHasTextures = npc->mTexturesLoaded;
             num++;
         }
     }
@@ -147,7 +147,7 @@ void GameSceneSaveData::Save() {
         if (enemy != 0) {
             mCharas[num].mId = scene->GetEnemySetPointList()[i].mId;
             mCharas[num].mType = CharaTask::TYPE_ENEMY;
-            mCharas[num].mIsAlive = enemy->mTexturesLoaded;
+            mCharas[num].mHasTextures = enemy->mTexturesLoaded;
             num++;
         }
     }
@@ -159,7 +159,7 @@ void GameSceneSaveData::Save() {
         if (player != 0) {
             mCharas[num].mId = scene->mFriendSetPointList[i].mId;
             mCharas[num].mType = CharaTask::TYPE_FRIEND;
-            mCharas[num].mIsAlive = player->mTexturesLoaded;
+            mCharas[num].mHasTextures = player->mTexturesLoaded;
             num++;
         }
     }
@@ -305,7 +305,7 @@ void PlayerSaveData::Save() {
             mPlayers[i].mFlags |= FLAG_HIDE;
         }
         if (player->IsUntargetable()) {
-            mPlayers[i].mFlags |= FLAG_UNK8;
+            mPlayers[i].mFlags |= FLAG_UNTARGETABLE;
         }
         mPlayers[i].mId = player->GetScriptId();
         mPlayers[i].mPosition = player->GetPosition();
@@ -393,7 +393,7 @@ void PlayerSaveData::Load() {
                 player->StartHide(wall, 0);
             }
         }
-        if ((mPlayers[index].mFlags & FLAG_UNK8) == FLAG_UNK8) {
+        if ((mPlayers[index].mFlags & FLAG_UNTARGETABLE) == FLAG_UNTARGETABLE) {
             player->SetFlag(CharaTask::CHARA_FLAG_UNTARGETABLE);
         }
         if ((mPlayers[index].mFlags & FLAG_POINT_MOVE) == FLAG_POINT_MOVE) {
@@ -487,18 +487,18 @@ void EnemySaveData::Save() {
             data->mFlags |= FLAG_HIDE;
         }
         if (enemy->IsUntargetable()) {
-            data->mFlags |= FLAG_UNK8;
+            data->mFlags |= FLAG_UNTARGETABLE;
         }
         if ((enemy->mPointFlags & gs::NpcSetPoint::FLAG_NO_TEXTURES) == gs::NpcSetPoint::FLAG_NO_TEXTURES &&
             (enemy->mTexturesLoaded || enemy->GetModel()->GetMaterialSet().HasValidTexture())) {
-            data->mFlags |= FLAG_UNK10;
+            data->mFlags |= FLAG_TEXTURES_LOADED;
         }
         if ((enemy->mPointFlags & gs::NpcSetPoint::FLAG_NO_TEXTURES) != gs::NpcSetPoint::FLAG_NO_TEXTURES &&
             (enemy->mReleaseTextures || !enemy->GetModel()->GetMaterialSet().HasValidTexture())) {
-            data->mFlags |= FLAG_UNK20;
+            data->mFlags |= FLAG_TEXTURES_RELEASED;
         }
         if (enemy->GetDeadDone()) {
-            data->mFlags |= FLAG_UNK40;
+            data->mFlags |= FLAG_DEAD_DONE;
         }
         data->mId = enemy->GetScriptId();
         data->mBattleMode = enemy->GetAIData()->mBattleMode;
@@ -527,18 +527,18 @@ void EnemySaveData::Load() {
                     enemy->StartHide(wall, 0);
                 }
             }
-            if ((data->mFlags & FLAG_UNK8) == FLAG_UNK8) {
+            if ((data->mFlags & FLAG_UNTARGETABLE) == FLAG_UNTARGETABLE) {
                 enemy->SetFlag(CharaTask::CHARA_FLAG_UNTARGETABLE);
             }
-            if ((data->mFlags & FLAG_UNK10) == FLAG_UNK10) {
+            if ((data->mFlags & FLAG_TEXTURES_LOADED) == FLAG_TEXTURES_LOADED) {
                 enemy->mTexturesLoaded = 1;
                 enemy->GetModel()->LoadTexturesOrSkip(0);
             }
-            if ((data->mFlags & FLAG_UNK20) == FLAG_UNK20) {
+            if ((data->mFlags & FLAG_TEXTURES_RELEASED) == FLAG_TEXTURES_RELEASED) {
                 enemy->mReleaseTextures = 1;
                 enemy->mTexturesLoaded = 0;
             }
-            if ((data->mFlags & FLAG_UNK40) == FLAG_UNK40) {
+            if ((data->mFlags & FLAG_DEAD_DONE) == FLAG_DEAD_DONE) {
                 enemy->SetDeadDone(1);
             }
             data++;
@@ -618,7 +618,7 @@ void InventorySaveData::Save() {
         mEquipInfos[i] = inventory->GetEquipInfo(i);
     }
     for (int i = 0; i < 0x100; i++) {
-        mUnappraisedItems[i] = inventory->GetOverflowItemId(i) - 100000;
+        mUnappraisedItems[i] = inventory->GetUnappraisedItem(i) - 100000;
     }
     for (int i = 0; i < Inventory::PLAYER_ORDER_MAX; i++) {
         mPlayerOrder[i] = inventory->GetPlayerOrder(i);
@@ -785,7 +785,7 @@ int InventorySaveData::AddItem(int itemId, int num) {
     if (num <= 0) {
         return 0;
     }
-    // The limit is that of the data before version 10
+    // BUG: the limit is that of the data before version 10; now all items are in mItems.
     if (index < OLD_ITEM_MAX + OLD_ITEM2_MAX) {
         mItems[index].mNum = MIN(mItems[index].mNum + num, 99);
         for (int i = 0; i < ITEM_MAX; i++) {
@@ -826,6 +826,7 @@ int InventorySaveData::GetItemNumAll(int itemId) const {
             const PlayerEquipInfo& equipment = mEquipInfos[i];
             for (int j = 0; j < 2; j++) {
                 const EquipParam* armor = db::GetEquipParam(j, equipment.mArmor[j].mNumber);
+                // BUG: without % UNIT, so an upgraded armor is not counted.
                 if (armor != 0 && itemId == db::GetItemIdByArmor(armor)) {
                     num++;
                 }
@@ -848,6 +849,7 @@ void InventorySaveData::InitNewGame(int type) {
                 item->mId != ITEM_INVISIBLE_DYE_UPPER &&
                 item->mId != ITEM_INVISIBLE_DYE_LOWER && item->mId != ITEM_DRAGON_SKIN &&
                 item->mId != ITEM_LENSES) {
+                // BUG: the same limit as in AddItem.
                 if (i < OLD_ITEM_MAX + OLD_ITEM2_MAX) {
                     mItems[i].mNum = 0;
                 } else {

@@ -43,6 +43,7 @@ public:
     void SetState(int state);  // 0x804CDE1C, name descriptive
     int GetInput(int count);  // 0x804CE2EC, name descriptive
     void UpdateSelect();  // 0x804CE61C, name descriptive
+    // The texts at the two ends of the animation; with the direction -1 it runs from after to before.
     void SetRuleTexts(int item, int before, int after, int direction);  // 0x804CE82C, name descriptive
     void ReadRule();     // 0x804CECEC, name descriptive
     void ResetRule();    // 0x804CEF84, name descriptive
@@ -57,7 +58,7 @@ private:
 
     void PlaceRuleLists();
     void UpdateStart();  // inlined in Execute, the name is descriptive
-    int GetPlayerCountMax();
+    int GetComPlayerLimit();
 
     atn::D2A_Task* mRuleBase;                       // +0x48, online_rule_base.d2a
     atn::D2A_Task* mRuleList[ITEM_COUNT];           // +0x4C, option_rule_list.d2a
@@ -66,7 +67,7 @@ private:
     int mPrevState;                                 // +0x60
     int mSkipExecute;                               // +0x64, skips one Execute
     int mCursor;                                    // +0x68
-    int mValues[ITEM_COUNT];                        // +0x6C
+    int mValues[ITEM_COUNT];                        // +0x6C, computer players; healer or teams; index of the time
     int mMode;                                      // +0x78, copy of Manager2::mGameMode
     atn::D2A_TaskGroup<atn::D2A_Task*, 8> mLayouts;  // +0x7C
 };

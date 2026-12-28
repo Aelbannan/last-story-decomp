@@ -7,8 +7,8 @@ namespace MP {
 
 class func_apply_skill : public atn::net::FuncMessage {
 public:
-    virtual bool GetFlag() const { return false; }
-    virtual int GetMessageId() const { return 10; }
+    virtual bool IsReplacing() const { return false; }
+    virtual int GetMessageIndex() const { return 10; }
     virtual int GetPayloadSize() const { return 140; }
 };
 

@@ -113,7 +113,7 @@ void ChaserGuard::Draw() {
 
 void ChaserGuard::UpdateState() {
     mAIData.mTarget = PlayerManager::instance_->GetCharaTop();
-    mAIData.mPick.mFirstState = PickData::STATE_NONE;
+    mAIData.mPick.mShownState = PickData::STATE_NONE;
     if (ChaseManager::sInstance->GetState() == ChaseManager::STATE_STOPPED && mState != STATE_CAUGHT &&
         mState != STATE_SEARCH) {
         SetState(STATE_SEARCH);
@@ -131,7 +131,7 @@ void ChaserGuard::UpdateState() {
         UpdateSearch();
         break;
     case STATE_DETECT:
-        mAIData.mPick.mFirstState = PickData::STATE_FOUND;
+        mAIData.mPick.mShownState = PickData::STATE_FOUND;
         CheckPlayer();
         mLoseFrame = 0;
         if (++mSeeFrame > Config::instance_->mChase.mChaseDelay) {
@@ -216,7 +216,7 @@ void ChaserGuard::UpdateState() {
 }
 
 void ChaserGuard::UpdateChase() {
-    mAIData.mPick.mFirstState = PickData::STATE_FOUND;
+    mAIData.mPick.mShownState = PickData::STATE_FOUND;
     mChaseFrame++;
     if (CheckPlayer()) {
         mLoseFrame = 0;
@@ -330,7 +330,7 @@ void ChaserGuard::UpdateCaught() {
 }
 
 void ChaserGuard::UpdateLost() {
-    mAIData.mPick.mFirstState = PickData::STATE_LOOK_AROUND;
+    mAIData.mPick.mShownState = PickData::STATE_LOOK_AROUND;
     if (CheckPlayer()) {
         mLoseFrame = 0;
         mSeeFrame++;

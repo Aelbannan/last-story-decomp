@@ -273,7 +273,7 @@ bool Em301LShade::Query() {
         mStatus.mImmuneCondition |= CharaStatus::COND_GATHERING_SLOW | CharaStatus::COND_STOP | CharaStatus::COND_SLIP;
         mStatus.mImmuneCondition |= CharaStatus::COND_SILENCE;
         mStatus.mImmuneCondition |= CharaStatus::COND_GUARD_BREAK;
-        if (mHeadPoint.mAimFlag.IsSet()) {
+        if (mHeadPoint.mAimFlag.IsAssigned()) {
             mHeadPoint.mMatrix = mModel.GetNodeMatrix("head");
             mHeadPoint.mRadius = 5.0f;
             mHeadPoint.mEnable = true;

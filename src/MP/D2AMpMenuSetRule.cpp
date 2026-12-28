@@ -100,7 +100,7 @@ void D2AMpMenuSetRule::SetState(int state) {
             mCursor = 0;
             mInfoBack->GetVars().SetVariablePos("pos0007", -200.0f, 4);
             mInfoBack->GetVars().SetVariablePos("pos0017", -200.0f, 4);
-            gMenuCommonTask->SetHelpOffset(-100.0f);
+            gMenuCommonTask->SetHelpDepth(-100.0f);
             break;
         case STATE_SELECT:
             mCursor = cursor;
@@ -170,7 +170,7 @@ void D2AMpMenuSetRule::Execute() {
     }
 }
 
-inline int D2AMpMenuSetRule::GetPlayerCountMax() {
+inline int D2AMpMenuSetRule::GetComPlayerLimit() {
     return gManager2->GetComPlayerLimit(gManager2->GetMode() == GAME_MODE_RAID ? 2 : mValues[1] != 0);
 }
 
@@ -206,8 +206,9 @@ int D2AMpMenuSetRule::GetInput(int count) {
     }
 
     if (gManager2->GetMode() != GAME_MODE_RAID && mCursor == 1) {
-        if (mValues[0] >= GetPlayerCountMax() + 1) {
-            mValues[0] = GetPlayerCountMax();
+        if (mValues[0] >= GetComPlayerLimit() + 1) {
+            mValues[0] = GetComPlayerLimit();
+            // BUG: value is the old one of the item under the cursor, not that of item 0.
             SetRuleTexts(0, value, mValues[0], 1);
         }
     }
@@ -238,7 +239,7 @@ void D2AMpMenuSetRule::UpdateSelect() {
         } else if (mCursor == 2) {
             count = 4;
         } else {
-            count = GetPlayerCountMax() + 1;
+            count = GetComPlayerLimit() + 1;
         }
         if (GetInput(count) == 2) {
             if (gManager2->IsHost() == 1) {

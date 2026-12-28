@@ -62,10 +62,10 @@ public:
 
     void SetBox(const atn::AABB& box) { mBox = box; }  // inlined in 0x80424254, name descriptive
 
-    // Area that is in use: during a change the current one, else the one of the debug menu. Descriptive name.
+    // Area that is in use: during a change the mix of two, else that of mAreaIndex. Descriptive name.
     MapPartsArea* GetCurrentArea() const {
-        if (mCurrentArea != 0 && mAreaIndex != mLastAreaIndex) {
-            return mCurrentArea;
+        if (mBlendArea != 0 && mAreaIndex != mLastAreaIndex) {
+            return mBlendArea;
         }
         if (IsAreaIndex(mAreaIndex)) {
             return mAreas[mAreaIndex];
@@ -138,7 +138,7 @@ public:
     atn::Color mClearColor;                          // +0x078: option CLEAR_COLOR
     atn::AABB mBox;                                  // +0x088: union of the boxes of the parts
     atn::static_vector<MapPartsArea*, 8> mAreas;     // +0x0A0
-    MapPartsArea* mCurrentArea;                      // +0x0C4
+    MapPartsArea* mBlendArea;                        // +0x0C4: UpdateArea mixes two areas in it
     atn::MindowsScopePtr mMindows;                   // +0x0C8
     atn::MindowsFolder* mFolder;                     // +0x0CC: result of mMindows.CreateFolder
     atn::AABBTree mTree;                             // +0x0D0
@@ -153,7 +153,7 @@ public:
     int mUnk100;                                     // +0x100, only set by the constructor
     int mBrightness;                                 // +0x104: debug menu "Brightness", 1 for the ids 48 and 54
     int mAreaIndex;                                  // +0x108: debug menu "AreaChange/Index"
-    int mLastAreaIndex;                              // +0x10C: compared with mAreaIndex
+    int mLastAreaIndex;                              // +0x10C: the area before the change
     float mAreaBlend;                                // +0x110: debug menu "AreaChange/Blend"
     float mAreaBlendSpeed;                           // +0x114: debug menu "AreaChange/BlendSpeed", 0.01
     int mEnabled;                                    // +0x118: debug menu "Enable", 1

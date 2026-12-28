@@ -221,10 +221,10 @@ GameScene::GameScene(atn::Task* parent, int mapType, int mapId, int mapSubId)
             GameVoice::instance_->mVoiceNum = 1;
         }
     }
-    if (ArenaTask::IsArenaScene(mapType, mapId, mapSubId)) {
+    if (ArenaTask::IsArenaMap(mapType, mapId, mapSubId)) {
         ArenaTask::SetTask(this);
     }
-    if (GameTask::instance_ != 0 && SongManager::IsSongScene(mapType, mapId, mapSubId)) {
+    if (GameTask::instance_ != 0 && SongManager::IsSongMap(mapType, mapId, mapSubId)) {
         SongManager::SetTask(GameTask::instance_);
     }
     mComEvFreezeParams.clear();
@@ -254,7 +254,7 @@ GameScene::~GameScene() {
     atn::SE::ReleaseExtraBank();
     if (SongManager::instance_ != 0) {
         if (GameTask::instance_->GetNextSceneInfo().mStep == GameTask::NextSceneInfo::STEP_NONE ||
-            !SongManager::IsSongScene(GameTask::instance_->GetNextSceneInfo().mMapType,
+            !SongManager::IsSongMap(GameTask::instance_->GetNextSceneInfo().mMapType,
                                       GameTask::instance_->GetNextSceneInfo().mMapId,
                                       GameTask::instance_->GetNextSceneInfo().mMapSubId)) {
             SongManager::instance_->DeleteTask();
@@ -386,8 +386,8 @@ inline int IsNeededByScript(GameEventScript* script, const gs::NpcSetPoint& poin
     return 0;
 }
 
-// Condition bits of a NpcSetPoint or a CharaPointGroup: bit 0 for the first game, bit 1 for the others. The name is
-// descriptive.
+// Condition bits of a NpcSetPoint or a CharaPointGroup: bit 0 until the dungeon is finished, bit 1 afterwards.
+// The name is descriptive.
 inline int CheckBits(int bits) {
     if (bits != 0 && GameTask::instance_ != 0) {
         if (GameTask::instance_->mIsDungeonFinished == 0) {
@@ -404,9 +404,9 @@ inline int CheckPageMode(const gs::NpcSetPoint& point) {
 }
 
 CharaTask* GameScene::CreateNpc(int index) {
-    int a = (mNpcSetPointList[index].mFlags & gs::NpcSetPoint::FLAG_ALL_CONDITIONS) == 0;
+    int chapterOnly = (mNpcSetPointList[index].mFlags & gs::NpcSetPoint::FLAG_ALL_CONDITIONS) == 0;
     if ((TownTask::GetInstance() == 0 || Config::instance_->mTownNeededCharaOnly == 0 ||
-         IsNeededByScript(mEventScript, mNpcSetPointList[index], a)) &&
+         IsNeededByScript(mEventScript, mNpcSetPointList[index], chapterOnly)) &&
         CheckPageMode(mNpcSetPointList[index])) {
         NpcTask* chara = NpcTask::SetTask(NpcManager::instance_, mNpcSetPointList[index].mCharaId);
         chara->AnalyzePointUserData(mNpcSetPointList[index].mUserData, this);
@@ -429,7 +429,7 @@ CharaTask* GameScene::CreateNpc(int index) {
         if (mSaveData != 0) {
             const GameSceneSaveData::CharaLoadInfo* info =
                 mSaveData->mMap.FindCharaLoadInfo(CharaTask::TYPE_NPC, mNpcSetPointList[index].mId);
-            if (info != 0 && !info->mIsAlive) {
+            if (info != 0 && !info->mHasTextures) {
                 chara->mTexturesLoaded = 0;
                 chara->GetModel()->LoadTexturesOrSkip(1);
             }
@@ -443,9 +443,9 @@ CharaTask* GameScene::CreateNpc(int index) {
 }
 
 CharaTask* GameScene::CreateFriend(int index) {
-    int a = (mFriendSetPointList[index].mFlags & gs::NpcSetPoint::FLAG_ALL_CONDITIONS) == 0;
+    int chapterOnly = (mFriendSetPointList[index].mFlags & gs::NpcSetPoint::FLAG_ALL_CONDITIONS) == 0;
     if ((TownTask::GetInstance() == 0 || Config::instance_->mTownNeededCharaOnly == 0 ||
-         IsNeededByScript(mEventScript, mFriendSetPointList[index], a)) &&
+         IsNeededByScript(mEventScript, mFriendSetPointList[index], chapterOnly)) &&
         CheckPageMode(mFriendSetPointList[index])) {
         int charaId = mFriendSetPointList[index].mCharaId;
         if (charaId >= db::CHARA_ID_PARTY_FIRST && charaId < 200000) {
@@ -468,7 +468,7 @@ CharaTask* GameScene::CreateFriend(int index) {
         if (mSaveData != 0) {
             const GameSceneSaveData::CharaLoadInfo* info =
                 mSaveData->mMap.FindCharaLoadInfo(CharaTask::TYPE_FRIEND, mFriendSetPointList[index].mId);
-            if (info != 0 && !info->mIsAlive) {
+            if (info != 0 && !info->mHasTextures) {
                 chara->mTexturesLoaded = 0;
                 chara->GetModel()->LoadTexturesOrSkip(1);
             }
@@ -481,9 +481,9 @@ CharaTask* GameScene::CreateFriend(int index) {
 }
 
 CharaTask* GameScene::CreateEnemy(int index) {
-    int a = (mEnemySetPointList[index].mFlags & gs::NpcSetPoint::FLAG_ALL_CONDITIONS) == 0;
+    int chapterOnly = (mEnemySetPointList[index].mFlags & gs::NpcSetPoint::FLAG_ALL_CONDITIONS) == 0;
     if ((TownTask::GetInstance() == 0 || Config::instance_->mTownNeededCharaOnly == 0 ||
-         IsNeededByScript(mEventScript, mEnemySetPointList[index], a)) &&
+         IsNeededByScript(mEventScript, mEnemySetPointList[index], chapterOnly)) &&
         CheckPageMode(mEnemySetPointList[index])) {
         EnemyTask* chara = EnemyTask::SetTask(EnemyManager::instance_, &mEnemySetPointList[index], 0);
         chara->AnalyzePointUserData(mEnemySetPointList[index].mUserData, this);
@@ -511,7 +511,7 @@ CharaTask* GameScene::CreateEnemy(int index) {
         if (mSaveData != 0) {
             const GameSceneSaveData::CharaLoadInfo* info =
                 mSaveData->mMap.FindCharaLoadInfo(CharaTask::TYPE_ENEMY, mEnemySetPointList[index].mId);
-            if (info != 0 && !info->mIsAlive) {
+            if (info != 0 && !info->mHasTextures) {
                 chara->mTexturesLoaded = 0;
                 chara->GetModel()->LoadTexturesOrSkip(1);
             }
@@ -1942,6 +1942,7 @@ void GameScene::CreateTreasureBoxes() {
         }
     }
 
+    // BUG: no parent is -1, this also takes the boxes with the parent 0.
     int count = 0;
     for (unsigned int i = 0; i < mEventBoxList.size(); i++) {
         const gs::EventBox& box = mEventBoxList[i];
@@ -2117,11 +2118,11 @@ int GameScene::FindHideWall(HideWall* wall, const CharaTask* chara, int onlyFron
     return 0;
 }
 
-int GameScene::FindNextHideWall(HideWall* wall, const CharaTask* chara, int pointNo, int excludedNo) const {
+int GameScene::FindNextHideWall(HideWall* wall, const CharaTask* chara, int pointIndex, int excludedIndex) const {
     for (unsigned int i = 0; i < mHideWallList.size(); i++) {
         const gs::HidePointConnectCenter& connect = mHideWallList[i];
-        if (connect.mEnable == 0 || (connect.mFrom != pointNo && connect.mTo != pointNo) ||
-            connect.mFrom == excludedNo || connect.mTo == excludedNo) {
+        if (connect.mEnable == 0 || (connect.mFrom != pointIndex && connect.mTo != pointIndex) ||
+            connect.mFrom == excludedIndex || connect.mTo == excludedIndex) {
             continue;
         }
         const gs::HidePoint& from = mHidePointList[connect.mFrom];

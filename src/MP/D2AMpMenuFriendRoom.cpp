@@ -290,7 +290,7 @@ void D2AMpMenuFriendRoom::UpdateList() {
             }
         } else if (mCursor <= mFriends.size()) {
             atn::d2a::VarString* var = mList[mCursor - 1]->GetVariableString("string0027(1)");
-            // The pointer refers to a string that is gone; the original does the same.
+            // BUG: the pointer refers to a string that is gone already.
             const wchar_t* text = var->GetValue(0, 0).c_str();
             int num = gManager2->GetFriendPlayerNum(mFriends[mTop + mCursor - 1]);
             int max = gManager2->GetFriendPlayerMax(mFriends[mTop + mCursor - 1]);
@@ -413,34 +413,34 @@ void D2AMpMenuFriendRoom::SetRows(int isUpdate) {
         rect = mBase->GetRect(name);
         mList[i]->SetVRect("pos0030(1)(1)", rect);
         if (index < mFriends.size()) {
-            int state = gManager2->GetFriendStatus(mFriends[index]);
+            int status = gManager2->GetFriendStatus(mFriends[index]);
             float frame = 10.0f;
-            if (state >= 0) {
+            if (status >= 0) {
                 user->GetFriendKey(mFriends[index]);
                 mList[i]->GetVars().SetVariableString("string0028(1)", user->GetFriendName(mFriends[index]));
-                int status;
-                if (state == 1) {
+                int textNo;
+                if (status == 1) {
                     int num = gManager2->GetFriendPlayerNum(mFriends[index]);
                     int max = gManager2->GetFriendPlayerMax(mFriends[index]);
                     if (num >= max) {
-                        status = 291;
+                        textNo = 291;
                     } else {
                         frame = 12.0f;
-                        status = 284;
+                        textNo = 284;
                     }
-                } else if (state == 5) {
-                    status = 291;
+                } else if (status == 5) {
+                    textNo = 291;
                 } else {
-                    status = state + 283;
+                    textNo = status + 283;
                 }
-                mList[i]->GetVars().SetVariableString("string0006(1)", gMpText->GetText(status));
+                mList[i]->GetVars().SetVariableString("string0006(1)", gMpText->GetText(textNo));
             } else {
                 mList[i]->GetVars().SetVariableString("string0028(1)", L"");
                 mList[i]->GetVars().SetVariableString("string0006(1)", L"");
             }
             mList[i]->SetTimerStep(0.0f);
             mList[i]->SetTimer(frame);
-            if (state == 1) {
+            if (status == 1) {
                 atn::swprintf(text, L"%d", gManager2->GetFriendPlayerNum(mFriends[index]));
                 mList[i]->GetVars().SetVariableString("string0027(1)", text);
                 atn::swprintf(text, L"/");

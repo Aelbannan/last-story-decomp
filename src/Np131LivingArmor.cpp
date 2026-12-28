@@ -118,6 +118,7 @@ void Np131LivingArmor::Execute() {
                 position.y += 8.0f;
                 atn::EffectManager::instance_->GroupClear(&mStartEff, 0, 1);
                 BattleTask* battle = BattleTask::instance_;
+                // BUG: the raised position is not used.
                 battle->Explode(this, db::GetSkill(db::SKILL_ID_SOUL_EXPLOSION), battle->GetHitId(), mPosition,
                                 mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
                 SetDead();
@@ -279,6 +280,7 @@ void Np131LivingArmor::UpdateNearGimmick() {
     int usable = 0;
     atn::Vector3 direction = nearest->GetPosition() - player->GetPosition();
     direction.y = 0.0f;
+    // BUG: direction is not normalized.
     if (nearestDistance < 30.0f && direction.Dot(player->GetDirection()) > cosf((float)M_PI / 4.0f)) {
         if (player->GetCtrlMode() == CONTROL_MODE_PROGRAM) {
             if (player->GetCtrlModeSub() == CTRL_SUB_ATTACK) {

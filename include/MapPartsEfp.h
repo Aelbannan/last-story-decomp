@@ -14,9 +14,9 @@ class MapPartsEfp : public MapPartsBase {
 public:
     // Values of mPlayMode. Names from the texts of the attribute that sets it.
     enum { PLAY_MODE_ONCE = 0, PLAY_MODE_RANDOM = 1, PLAY_MODE_LOOP = 2 };
-    static MapPartsEfp* SetTask(atn::Task* parent, int field48, atn::CsvTab& csv);
+    static MapPartsEfp* SetTask(atn::Task* parent, int type, atn::CsvTab& csv);
 
-    MapPartsEfp(atn::Task* parent, int field48, atn::CsvTab& csv);
+    MapPartsEfp(atn::Task* parent, int type, atn::CsvTab& csv);
     virtual ~MapPartsEfp();
     virtual bool Query();
     virtual void Execute();

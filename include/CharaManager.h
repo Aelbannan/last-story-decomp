@@ -28,7 +28,7 @@ public:
     T* FindByCharaId(int value);
     T* FindByScriptId(int value);
     T* GetIndexChara(int index);
-    T* FindByKey(int key);
+    T* FindByPlayerType(int playerType);
 
     // The names of GetCharaTop and GetCharaBottom are in LastWorld_tools.rso.
     T* GetCharaTop() { return mHead; }

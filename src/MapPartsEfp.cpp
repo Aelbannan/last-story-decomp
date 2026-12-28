@@ -7,15 +7,15 @@
 #include "MemoryTag.h"
 #include "atn/EffectManager.h"
 
-MapPartsEfp* MapPartsEfp::SetTask(atn::Task* parent, int field48, atn::CsvTab& csv) {
+MapPartsEfp* MapPartsEfp::SetTask(atn::Task* parent, int type, atn::CsvTab& csv) {
     if (parent != 0) {
-        return new (MEMORY_TAG_12, "", "", 0) MapPartsEfp(parent, field48, csv);
+        return new (MEMORY_TAG_12, "", "", 0) MapPartsEfp(parent, type, csv);
     }
     return 0;
 }
 
-MapPartsEfp::MapPartsEfp(atn::Task* parent, int field48, atn::CsvTab& csv)
-    : MapPartsBase(parent, field48), mModel(0), mPlayMode(PLAY_MODE_ONCE), mRandomRange(0), mPlayed(0) {
+MapPartsEfp::MapPartsEfp(atn::Task* parent, int type, atn::CsvTab& csv)
+    : MapPartsBase(parent, type), mModel(0), mPlayMode(PLAY_MODE_ONCE), mRandomRange(0), mPlayed(0) {
     mEfp.LoadRequest(csv.GetNextCell());
     const char* mode = csv.GetNextCell();
     if (strcmp(mode, "ONCE") == 0) {

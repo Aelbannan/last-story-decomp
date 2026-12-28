@@ -422,7 +422,7 @@ void TacView::Execute() {
             atn::Vector3 position = camera.mBirdViewTarget;
             BattleCharaTask::NextActionCommand command(BattleCharaTask::NextActionCommand::COMMAND_CHARGE_ATTACK);
             command.mPosition = position;
-            if (!mArea.mIsFixed) {
+            if (!mArea.mIsCommand) {
                 PlayerTask* player = PlayerManager::instance_->GetCharaTop();
                 command.mPosition.y = player->GetPosition().y;
                 player->SetNextAction(command);
@@ -457,7 +457,7 @@ void TacView::Execute() {
             }
             mLastCameraPosition = camera.mBirdViewTarget;
         } else if (Config::instance_->GetKeyInput().Press(CharaPadData::ACTION_CANCEL)) {
-            if (!mArea.mIsFixed) {
+            if (!mArea.mIsCommand) {
                 Close();
                 GameTask::Order()->mChargeEnabled = 0;
             } else {
@@ -666,7 +666,7 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
             area.mKind = TacView::Area::KIND_AREA;
             area.mPosition = chara->GetPosition();
             area.mRadius = 100.0f;
-            area.mIsFixed = true;
+            area.mIsCommand = true;
             mArea = area;
         }
     } else if (owner->IsPlayer()) {
@@ -677,7 +677,7 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
                 area.mKind = TacView::Area::KIND_AREA;
                 area.mPosition = chara->GetPosition();
                 area.mRadius = skill->mEffect.mRadius;
-                area.mIsFixed = true;
+                area.mIsCommand = true;
                 mArea = area;
                 break;
             }
@@ -688,7 +688,7 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
                 area.mKind = TacView::Area::KIND_AREA;
                 area.mPosition = chara->GetPosition();
                 area.mRadius = skill->mEffect.mRadius;
-                area.mIsFixed = true;
+                area.mIsCommand = true;
                 area.mIsWide = true;
                 mArea = area;
                 break;
@@ -699,7 +699,7 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
                 area.mKind = TacView::Area::KIND_AREA;
                 area.mPosition = chara->GetPosition();
                 area.mRadius = skill->mEffect.mRadius;
-                area.mIsFixed = true;
+                area.mIsCommand = true;
                 mArea = area;
                 break;
             }
@@ -709,7 +709,7 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
         area.mKind = TacView::Area::KIND_AREA;
         area.mPosition = chara->GetPosition();
         area.mRadius = skill->mEffect.mRadius;
-        area.mIsFixed = true;
+        area.mIsCommand = true;
         mArea = area;
     } else if (IsAttackMagic(skill) || skill->mId == db::SKILL_ID_DEATH_SENTENCE ||
                skill->mId == db::SKILL_ID_SHADOW_STITCH) {
@@ -727,7 +727,7 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
                 area.mKind = TacView::Area::KIND_ENEMY;
                 area.mPosition = atn::constant::VEC3_ZERO;
                 area.mRadius = 0.0f;
-                area.mIsFixed = true;
+                area.mIsCommand = true;
                 mArea = area;
             }
         }
@@ -823,6 +823,7 @@ int TacView::GetAiTargetDirection(const BattleCharaTask* chara) const {
         case db::PLAYER_TYPE_MANAMIA:
         case db::PLAYER_TYPE_AL:
         case db::PLAYER_TYPE_KANAN_TORN_DRESS:
+            // BUG: 9103 is the attack, which has the direction 1 for all but Manamia.
             if (tableNo == 9103) {
                 return 2;
             } else if (tableNo == 10213 || tableNo == 10214) {
@@ -1011,17 +1012,17 @@ void TacView::SelectTarget(const atn::Vector3& position, const atn::Vector3& mov
                     }
                 }
                 if (skill != 0) {
-                    const db::SkillBase* nameSkill = effect->GetSkill();
-                    if (nameSkill != 0 &&
-                        (nameSkill->mId == db::SKILL_ID_HEAL || nameSkill->mId == db::SKILL_ID_RECOVER)) {
-                        nameSkill = db::GetSkill(db::SKILL_ID_HEAL_HELP);
+                    const db::SkillBase* helpSkill = effect->GetSkill();
+                    if (helpSkill != 0 &&
+                        (helpSkill->mId == db::SKILL_ID_HEAL || helpSkill->mId == db::SKILL_ID_RECOVER)) {
+                        helpSkill = db::GetSkill(db::SKILL_ID_HEAL_HELP);
                     }
-                    if ((nameSkill->mId == db::SKILL_ID_FLARE_CIRCLE ||
-                         nameSkill->mId == db::SKILL_ID_PROMINENCE_CIRCLE) && effect->mOwner != 0 &&
+                    if ((helpSkill->mId == db::SKILL_ID_FLARE_CIRCLE ||
+                         helpSkill->mId == db::SKILL_ID_PROMINENCE_CIRCLE) && effect->mOwner != 0 &&
                         effect->mOwner->IsEnemy()) {
-                        nameSkill = db::GetSkill(db::SKILL_ID_FLARE_CIRCLE_ENEMY);
+                        helpSkill = db::GetSkill(db::SKILL_ID_FLARE_CIRCLE_ENEMY);
                     }
-                    GameUI::instance_->ShowSkillInfo(skill, nameSkill);
+                    GameUI::instance_->ShowSkillInfo(skill, helpSkill);
                     mUnk15D4 = true;
                 }
             }
@@ -1547,14 +1548,14 @@ void TacView::AddCommand(const CharaTask* chara, const db::Skill* skill) {
     mActiveCommands.push_back(ActiveCommand(chara, skill, ActiveCommand::FLAG_NEW));
 }
 
-bool TacView::HasCommand(const CharaTask* chara, const db::Skill* skill, int state) const {
+bool TacView::HasCommand(const CharaTask* chara, const db::Skill* skill, int withNew) const {
     for (unsigned int i = 0; i < mActiveCommands.size(); i++) {
         const ActiveCommand& entry = mActiveCommands[i];
         if (entry.mChara == chara && (skill == 0 || entry.mSkill == skill)) {
-            if (state != 0 && entry.mFlags <= 1) {
+            if (withNew != 0 && entry.mFlags <= 1) {
                 return true;
             }
-            if (state == 0 && entry.mFlags == 0) {
+            if (withNew == 0 && entry.mFlags == 0) {
                 return true;
             }
         }

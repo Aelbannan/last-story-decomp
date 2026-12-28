@@ -48,7 +48,7 @@ public:
     };
 
     static ArenaTask* SetTask(atn::Task* parent);     // 0x8004318C, creates the instance when needed
-    static int IsArenaScene(int type, int sceneId, int subId);  // 0x800431F4, name descriptive
+    static int IsArenaMap(int mapType, int mapId, int mapSubId);  // 0x800431F4, name descriptive
 
     explicit ArenaTask(atn::Task* parent);
     virtual ~ArenaTask();        // slot 0, 0x800434A8

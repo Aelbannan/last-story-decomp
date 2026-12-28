@@ -248,7 +248,7 @@ void D2AMpMenuFriend::Execute() {
     }
 }
 
-// The cursor of the own line: 1 for the A button, 2 for B.
+// 1 for the A button, 2 for B. The caller passes 0 for count and moves the cursor itself.
 inline int D2AMpMenuFriend::GetInput(int count) {
     atn::Pad* pad = atn::Pad::GetInstance();
     int result = 0;
@@ -300,6 +300,7 @@ void D2AMpMenuFriend::UpdateList() {
             int before = mTop;
             mTop = mTop - ROW_NUM > 0 ? mTop - ROW_NUM : 0;
             if (mTop != before) {
+                // BUG: always below 1. D2AMpMenuFriendRoom has the brackets: mCursor - (ROW_NUM - (before - mTop)).
                 int next = mCursor - ROW_NUM - (before - mTop);
                 mCursor = next > 1 ? next : 1;
             } else {
@@ -656,16 +657,16 @@ void D2AMpMenuFriend::SetOnlineStates() {
             break;
         }
         user->GetFriendState(mFriends[index]);
-        int status = GetFriendStateText(mFriends[index]);
+        int textNo = GetFriendStateText(mFriends[index]);
         atn::D2A_Task::Play(mList[i], 0.0f, 1);
         if (gNetManager->IsConnected()) {
-            mList[i]->GetVars().SetVariableString("string0027(1)", gMpText->GetText(status));
+            mList[i]->GetVars().SetVariableString("string0027(1)", gMpText->GetText(textNo));
         } else {
             mList[i]->GetVars().SetVariableString("string0027(1)", L"");
         }
-        if (status == 283) {
+        if (textNo == 283) {
             mList[i]->SetTimer(3.0f);
-        } else if (status == 284) {
+        } else if (textNo == 284) {
             mList[i]->SetTimer(12.0f);
         } else {
             mList[i]->SetTimer(10.0f);
@@ -676,18 +677,18 @@ void D2AMpMenuFriend::SetOnlineStates() {
 int D2AMpMenuFriend::GetFriendStateText(int friendNo) {
     atn::net::UserData* user = gNetManager->GetUserData();
     int state = user->GetFriendState(friendNo);
-    int status;
+    int textNo;
     if (state == 0) {
-        status = 283;
+        textNo = 283;
     } else if (user->IsRemovedByFriend(friendNo)) {
-        status = 283;
+        textNo = 283;
     } else if (state == 4 || gManager2->IsFriendInMode(friendNo, 1) || gManager2->IsFriendInMode(friendNo, 0) ||
         gManager2->IsFriendInMode(friendNo, 2)) {
-        status = 284;
+        textNo = 284;
     } else {
-        status = 289;
+        textNo = 289;
     }
-    return status;
+    return textNo;
 }
 
 void D2AMpMenuFriend::SetKeyDigits() {
@@ -718,6 +719,7 @@ bool D2AMpMenuFriend::DeleteFriend(wchar_t* message) {
         return false;
     }
     int index = mSelected + mTop - 1;
+    // BUG: index counts from 0, so size() is too large as well.
     if (mFriends.size() < index) {
         return false;
     }

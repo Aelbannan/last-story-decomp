@@ -87,14 +87,14 @@ public:
 
     void UpdateCharas();               // 0x801CD648, name descriptive: moves and turns the characters
     // 0x801CDA00, name descriptive: places a list, its items and its scroll bar
-    void SetListPositions(ListLayout* anime);
+    void SetListPositions(ListLayout* list);
 
     void ShowCharas();                 // inlined in 0x801CD210; the name is descriptive
 
     // 0x801CDD9C, name descriptive: another character of the list
     NewCampTask::MemberParam* GetNextMember(int move);
-    void ChangeMember(NewCampTask::MemberParam* chara, int move);  // 0x801CDE14, name descriptive: changes to it
-    void CreateCharas(NewCampTask::MemberParam* chara);      // 0x801CE148, name descriptive: creates the characters
+    void ChangeMember(NewCampTask::MemberParam* member, int move);  // 0x801CDE14, name descriptive: changes to it
+    void CreateCharas(NewCampTask::MemberParam* member);      // 0x801CE148, name descriptive: creates the characters
     // 0x801CE4CC, name descriptive: does the character still load its equipment
     int IsLoadingEquip();
     void DeleteCharas();                         // 0x801CE518, name descriptive: deletes the characters
@@ -132,7 +132,7 @@ public:
     int mIsShowWait;                      // +0xF0, 0x801CCEB8: the characters are shown when all are loaded
     int mMoveDirection;                   // +0xF4, 0x801CCEBC: direction of the change of the character
     float mArrow;                         // +0xF8, 0x801CCEC0: variables "arrowR" and "arrowL"
-    int mIsClosing;                       // +0xFC, 0x801CCEC4: the page is left
+    int mIsMemberLocked;                       // +0xFC, 1: the member cannot be changed now
     int mMemberIndex;                     // +0x100, 0x801CCEC8: index in the party
     NewCampTask::MemberParam* mMember;       // +0x104, 0x801CCECC: the member
     ListLayout mBoards[3];                // +0x108, elements of 0x48 bytes: the boards with a list
@@ -152,7 +152,7 @@ public:
     int mColorIndex;                      // +0x210, index in Inventory::ColorSet, -1: a whole set
     int mColorSet;                        // +0x214, number of the set, -1: one color
     // +0x218, 1: the set is from Inventory::mDefaultColors, 0: from mSavedColors
-    int mIsOtherSet;
+    int mIsDefaultSet;
     short mColor;                         // +0x21C, number of the color
     atn::Camera mUnk220;                  // +0x220, constructed at 0x801CCF44, never used
     float mUnk414;                        // +0x414, 0x801CCFA8, width / height of the picture;

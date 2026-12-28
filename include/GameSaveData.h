@@ -25,7 +25,7 @@ struct GameSceneSaveData {
     struct CharaLoadInfo {
         int mId;                  // +0x00, number of the character in the scene
         unsigned char mType;      // +0x04, CharaTask::TYPE_
-        unsigned char mIsAlive;   // +0x05, 0: the character is made without being shown (0x803C08A8)
+        unsigned char mHasTextures;   // +0x05, CharaTask::mTexturesLoaded
         unsigned char mUnk06[2];  // +0x06, never used
     };
 
@@ -76,7 +76,7 @@ struct PlayerSaveData {
         FLAG_VALID = 1,
         FLAG_DEAD = 2,       // condition 5
         FLAG_HIDE = 4,       // hides at a wall
-        FLAG_UNK8 = 8,       // CharaTask::mCharaFlags 0x2000
+        FLAG_UNTARGETABLE = 8,       // CharaTask::mCharaFlags 0x2000
         FLAG_POINT_MOVE = 0x10
     };
     // sizeof 0x44.
@@ -122,7 +122,7 @@ struct PlayerStatusSaveData {
 
     void Save();  // 0x803BAAE0, name descriptive: saves the members
     void LoadSceneMembers();  // 0x803BAD6C, name descriptive: loads the ones that are in the scene
-    // 0x803BAE54, name descriptive: which part of an armor is shown; false if the character is no member
+    // 0x803BAE54, name descriptive: is an armor hidden, and its effect; false if the character is no member
     bool GetEquipData(MP::EquipData& data, int charaId, int slot) const;
     // Loads the members, inlined in 0x803BE590. The name is descriptive.
     void Load() const {
@@ -164,10 +164,10 @@ struct EnemySaveData {
         FLAG_VALID = 1,
         FLAG_DEAD = 2,
         FLAG_HIDE = 4,
-        FLAG_UNK8 = 8,
-        FLAG_UNK10 = 0x10,  // sets CharaTask::mTexturesLoaded
-        FLAG_UNK20 = 0x20,  // sets CharaTask::mReleaseTextures
-        FLAG_UNK40 = 0x40   // sets CharaTask::mDeadDone
+        FLAG_UNTARGETABLE = 8,
+        FLAG_TEXTURES_LOADED = 0x10,  // sets CharaTask::mTexturesLoaded
+        FLAG_TEXTURES_RELEASED = 0x20,  // sets CharaTask::mReleaseTextures
+        FLAG_DEAD_DONE = 0x40   // sets CharaTask::mDeadDone
     };
     // sizeof 0x2C.
     struct Info {
@@ -228,7 +228,7 @@ struct GimmickSaveData {
     Info mGimmicks[GIMMICK_MAX];  // +0x00
 };
 
-// Items and equipment, sizeof 0x9548, saved by 0x803BC2D4.
+// Items and equipment, sizeof 0x9548, saved by 0x803BB584.
 struct InventorySaveData {
     enum { ITEM_MAX = 0x600, OLD_ITEM_MAX = 0x400, OLD_ITEM2_MAX = 0x100, UNIT = 1000000 };
 

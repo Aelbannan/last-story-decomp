@@ -13,9 +13,9 @@ extern MP::D2AMpMenuMessageList* gD2AMpMenuMessageList;
 
 namespace MP {
 
-// List of the voice messages on the buttons, from which one is sent in the lobby or in a match. sizeof 0xB8
-// (0x804C2FF8). The class name is from RTTI; member names are descriptive, method names are descriptive or keep their
-// address.
+// List of the voice messages that the player has chosen in D2AMpMenuSetMessage; one is sent in the lobby or in a
+// match. sizeof 0xB8 (0x804C2FF8). The class name is from RTTI; member names are descriptive, method names are
+// descriptive or keep their address.
 class D2AMpMenuMessageList : public atn::Task {
 public:
     static D2AMpMenuMessageList* GetInstance() { return gD2AMpMenuMessageList; }  // 0x804D5FCC, weak

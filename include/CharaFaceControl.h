@@ -71,8 +71,8 @@ public:
     int mActiveSet;            // +0x5C, index of the active motion set (0 or 1)
     // The time of a blink, set by 0x8011EE58; the constructor sets only +0x60.
     float mBlinkFrame;         // +0x60, runs down from mBlinkTotalFrame, below 0 if there is none
-    float mBlinkOpenFrame;     // +0x64, frame at which the eyes are open again
-    float mBlinkCloseFrame;    // +0x68, frame at which the eyes are closed
+    float mBlinkOpenFrame;     // +0x64, frames at the end in which the eyes open again
+    float mBlinkCloseFrame;    // +0x68, frames at the beginning in which the eyes close
     float mBlinkTotalFrame;    // +0x6C
     float mBlinkRate;          // +0x70
     float mUnk74;              // +0x74, never read

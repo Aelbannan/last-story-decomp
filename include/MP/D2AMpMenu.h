@@ -276,7 +276,7 @@ private:
     int mReady;                                       // +0xD0, Query has finished
     int mHasFriend;                                   // +0xD4
     int mSkip;                                        // +0xD8, skips one Execute
-    int mCanShow;                                     // +0xDC, the ranking is loaded, or the connection has started
+    int mCanShow;                                     // +0xDC, ranking requested or shown; STATE_CONNECT: not locked
     int mIsFirstRequest;                              // +0xE0, second argument of RequestRanking
     int mCursor;                                      // +0xE4
     int mNextCursor;                                  // +0xE8, cursor of the next title, -1 for none

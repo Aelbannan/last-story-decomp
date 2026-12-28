@@ -11,40 +11,40 @@
 
 namespace MP {
 
-const char* CryptMP::processData() {
-    if (mProcessedFlag == 0) {
+const char* CryptMP::GetKey() {
+    if (mIsSourceMade == 0) {
         RandomGenerator rand(0xFC06A148, 0.0, 1.0);
         int i = 0;
-        for (; i < getBlockSize() * 2; i++) {
+        for (; i < GetKeySize() * 2; i++) {
             mSourceBuffer[i] = (char)((int)(rand() * 93.0) + 0x21);
         }
         mSourceBuffer[i] = '\0';
-        mProcessedFlag = 1;
+        mIsSourceMade = 1;
     }
 
     int idx = 0;
-    for (int i = 0; i < getBlockSize() * 2; i++) {
+    for (int i = 0; i < GetKeySize() * 2; i++) {
         if (i % 2 == 0) {
-            mDestBuffer[idx++] = mSourceBuffer[i];
+            mKey[idx++] = mSourceBuffer[i];
         }
     }
     int offset = 0;
-    mDestBuffer[idx] = '\0';
+    mKey[idx] = '\0';
 
     unsigned int key = DWC_GetLastMatchingType();
-    for (int i = 0; i < getBlockSize() / 4; i++, offset += 4) {
-        unsigned int* block = (unsigned int*)(mDestBuffer + offset);
+    for (int i = 0; i < GetKeySize() / 4; i++, offset += 4) {
+        unsigned int* block = (unsigned int*)(mKey + offset);
         *block ^= key;
         key = *block;
     }
-    return mDestBuffer;
+    return mKey;
 }
 
-unsigned int CryptMP::getBlockSize() {
+unsigned int CryptMP::GetKeySize() {
     return 0x20;
 }
 
-char* CryptMP::generateData(unsigned int mode, char* buffer, int size) {
+char* CryptMP::GetInitVector(unsigned int mode, char* buffer, int size) {
     int i;
     char* result;
     if (mode == 0) {
@@ -58,12 +58,12 @@ char* CryptMP::generateData(unsigned int mode, char* buffer, int size) {
     return result;
 }
 
-int CryptMP::addChecksum(char* dest, unsigned int size, const char* data, unsigned int offset) {
-    unsigned short checksum = OSCalcCRC16((const u8*)data, offset);
-    if (offset + 2 > size) {
+int CryptMP::addChecksum(char* dest, unsigned int destSize, const char* data, unsigned int dataSize) {
+    unsigned short checksum = OSCalcCRC16((const u8*)data, dataSize);
+    if (dataSize + 2 > destSize) {
         return 0;
     }
-    memcpy(dest + offset, &checksum, 2);
+    memcpy(dest + dataSize, &checksum, 2);
     return 1;
 }
 
@@ -94,10 +94,10 @@ CryptMP::~CryptMP() {
         atn::MemoryManager::Instance()->Free(sourceBuffer);
         mSourceBuffer = 0;
     }
-    char* destBuffer = mDestBuffer;
-    if (destBuffer != 0) {
-        atn::MemoryManager::Instance()->Free(destBuffer);
-        mDestBuffer = 0;
+    char* key = mKey;
+    if (key != 0) {
+        atn::MemoryManager::Instance()->Free(key);
+        mKey = 0;
     }
 }
 

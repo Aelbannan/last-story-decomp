@@ -104,7 +104,7 @@ enum {
     CHARA_INFO_HP_RATE = 0, CHARA_INFO_MOVE_SPEED = 1, CHARA_INFO_NO_GRAVITY = 2, CHARA_INFO_BATTLE_MODE = 3,
     CHARA_INFO_AREA_ID = 4, CHARA_INFO_ACTION_FLAG = 5, CHARA_INFO_HAS_ARMS = 6, CHARA_INFO_PICK_STATE = 7,
     CHARA_INFO_PLAYER_DISTANCE = 8, CHARA_INFO_UNTARGETABLE = 9, CHARA_INFO_LIFE = 10, CHARA_INFO_LEVEL = 11,
-    CHARA_INFO_LEVEL_OFFSET = 12, CHARA_INFO_PICK_FIRST_STATE = 13, CHARA_INFO_TEAM = 14, CHARA_INFO_JOB = 15,
+    CHARA_INFO_LEVEL_OFFSET = 12, CHARA_INFO_PICK_SHOWN_STATE = 13, CHARA_INFO_TEAM = 14, CHARA_INFO_JOB = 15,
     CHARA_INFO_PICK_FLAG = 16, CHARA_INFO_PATH_ENABLED = 17, CHARA_INFO_ATTRACT_HATE = 18
 };
 
@@ -3148,11 +3148,11 @@ void GameEventScript::GetCharaInfo(CharaTask* chara, const gs::Command* command)
     case CHARA_INFO_LEVEL_OFFSET:
         value = chara->GetStatus()->mLevelOffset;
         break;
-    case CHARA_INFO_PICK_FIRST_STATE:
-        if (chara->GetAIData()->mPick.mFirstState == PickData::STATE_NONE ||
-            chara->GetAIData()->mPick.mFirstState == PickData::STATE_WATCH) {
+    case CHARA_INFO_PICK_SHOWN_STATE:
+        if (chara->GetAIData()->mPick.mShownState == PickData::STATE_NONE ||
+            chara->GetAIData()->mPick.mShownState == PickData::STATE_WATCH) {
             value = 0;
-        } else if (chara->GetAIData()->mPick.mFirstState == PickData::STATE_FOUND) {
+        } else if (chara->GetAIData()->mPick.mShownState == PickData::STATE_FOUND) {
             value = 2;
         } else {
             value = 1;
@@ -3262,20 +3262,20 @@ void GameEventScript::SetCharaInfo(CharaTask* chara, const gs::Command* command)
         chara->GetStatus()->SetLevelOffset(value);
         chara->GetStatus()->ResetHpMp();
         break;
-    case CHARA_INFO_PICK_FIRST_STATE:
+    case CHARA_INFO_PICK_SHOWN_STATE:
         if (chara->IsEnemy()) {
             if (value == 1) {
-                chara->GetAIData()->mPick.mFirstState = PickData::STATE_NOTICE;
+                chara->GetAIData()->mPick.mShownState = PickData::STATE_NOTICE;
                 if (!chara->IsFreezeTask()) {
                     atn::SE::Play(sSeNames[6], 1.0f, 0, -1);
                 }
             } else if (value == 2) {
-                chara->GetAIData()->mPick.mFirstState = PickData::STATE_FOUND;
+                chara->GetAIData()->mPick.mShownState = PickData::STATE_FOUND;
                 if (!chara->IsFreezeTask()) {
                     atn::SE::Play(sSeNames[7], 1.0f, 0, -1);
                 }
             } else {
-                chara->GetAIData()->mPick.mFirstState = PickData::STATE_NONE;
+                chara->GetAIData()->mPick.mShownState = PickData::STATE_NONE;
             }
         }
         break;
@@ -5233,7 +5233,7 @@ void GameEventScript::ExecComGetTreasureItem(ExecResult& result, const gs::Comma
             atn::SE::Play(sSeNames[4], 1.0f, 0, -1);
         }
     } else if (BattleResult::instance_ != 0) {
-        BattleResult::instance_->AddChara(com->mTreasureId);
+        BattleResult::instance_->AddTreasure(com->mTreasureId);
     }
     Inventory::instance_->mReplaceItems = 1;
     result.mWait = 0;

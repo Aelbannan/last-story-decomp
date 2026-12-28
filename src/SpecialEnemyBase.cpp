@@ -119,7 +119,7 @@ void SpecialEnemyBase::AlertByDamage(AttackInfo& info) {
 }
 
 void SpecialEnemyBase::UpdateAutoMove() {
-    float power = 0.0f;
+    float distance = 0.0f;
     float speed = 1.0f;
     atn::Vector3 rotation = mRotation;
     if (mCtrlMode == CONTROL_MODE_AI) {
@@ -129,8 +129,8 @@ void SpecialEnemyBase::UpdateAutoMove() {
     } else if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         mPointMove.Update();
         atn::Vector3 move = mPointMove.GetMoveVector();
-        power = move.GetLength();
-        if (power > 0.0001f) {
+        distance = move.GetLength();
+        if (distance > 0.0001f) {
             rotation = atn::GetRotationFromDirection(move.GetNormalize());
         } else {
             rotation = mRotation;
@@ -150,7 +150,7 @@ void SpecialEnemyBase::UpdateAutoMove() {
         UpdateProgramControl();
         return;
     }
-    MoveWithTurn(power, rotation, mMoveSpeed * speed, 0);
+    MoveWithTurn(distance, rotation, mMoveSpeed * speed, 0);
 }
 
 int SpecialEnemyBase::CountOpponentsInFront(float distance, float angle, float rotation) {

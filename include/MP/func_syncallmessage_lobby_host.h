@@ -7,8 +7,8 @@ namespace MP {
 
 class func_syncallmessage_lobby_host : public atn::net::FuncMessage {
 public:
-    virtual bool GetFlag() const { return false; }
-    virtual int GetMessageId() const { return 63; }
+    virtual bool IsReplacing() const { return false; }
+    virtual int GetMessageIndex() const { return 63; }
     virtual int GetPayloadSize() const { return 109; }
 };
 

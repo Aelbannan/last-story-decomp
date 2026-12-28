@@ -19,7 +19,7 @@ public:
         STATE_WAIT = 1,
         STATE_WALK = 2,
         STATE_RUN = 3,
-        STATE_CAUGHT = 4,  // it has caught the player
+        STATE_CAUGHT = 4,  // the player has caught it
         STATE_STOP = 5
     };
     ChaserNpc(atn::Task* parent, const gs::NpcSetPoint* point);  // 0x801805A4
@@ -59,7 +59,7 @@ private:
     int mRunFrame;               // +0x14C8, frames in state 3, counted down in state 1
     int mLostFrame;              // +0x14CC, frames without a clear line to the player (0x8018128C)
     int mCatchRestFrame;         // +0x14D0, frames until the next catch is possible, counts down
-    atn::Matrix3x4 mCatchMtx;    // +0x14D4, transformation in front of the player in state 4 (0x8018161C);
+    atn::Matrix3x4 mCatchMtx;    // +0x14D4, place 5 units behind the player in state 4 (0x8018161C);
                                  //          not set by the constructor
 };
 

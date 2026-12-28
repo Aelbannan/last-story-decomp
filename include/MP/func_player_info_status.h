@@ -38,8 +38,8 @@ struct PlayerInfoStatusPayload : atn::net::FuncMessagePayload {
 
 class func_player_info_status : public atn::net::FuncMessage {
 public:
-    virtual bool GetFlag() const { return true; }
-    virtual int GetMessageId() const { return 22; }
+    virtual bool IsReplacing() const { return true; }
+    virtual int GetMessageIndex() const { return 22; }
     virtual void Serialize(atn::net::FuncMessagePayload* dst, const atn::net::FuncMessagePayload* src) {
         if (src != 0) {
             const PlayerInfoStatus* info = static_cast<const PlayerInfoStatus*>(src);

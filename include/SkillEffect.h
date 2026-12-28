@@ -72,7 +72,7 @@ struct SkillEffect {
     bool IsTarget(const CharaTask* chara) const;
     // 0x80599D64, name descriptive: is the character hit by it
     bool IsInside(const CharaTask* chara, int checkSide) const;
-    // 0x80599FB8, name descriptive: scale for its effects; without a also for 15 to 150
+    // 0x80599FB8, name descriptive: scale for its effects; limitScale: 1 unless the radius is 15 to 150
     float GetEfpScale(int limitScale) const;
     // 0x8013C53C, name descriptive: weak function in the game
     const atn::Vector3& GetPosition() const { return mPosition; }
@@ -104,7 +104,7 @@ struct SkillEffect {
 };
 
 // 0x8059A29C, name descriptive: moves a position to the ground below it and turns the
-// rotation to the ground; false without ground.
-bool FitToGround(atn::Vector3& position, atn::Vector3& rotation, int flag);
+// rotation to the ground; false without ground. onlyFlat: also false on steep ground.
+bool FitToGround(atn::Vector3& position, atn::Vector3& rotation, int onlyFlat);
 
 #endif  // SKILLEFFECT_H

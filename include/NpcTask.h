@@ -28,7 +28,7 @@ private:
 
 public:
     // Written and read from outside the class.
-    int mIsTpc;        // +0x1428, 1 for the six NPCs that 0x80547984 creates and in 0x803C0634; 0x80014A5C tests it
+    int mIsTpc;        // +0x1428, 1 for the five NPCs that 0x80547984 creates and in 0x803C0634; 0x80014A5C tests it
     int mCrowdTypeNo;  // +0x142C, initially -1; index of the table row the NPC was made from (0x801EB188)
 
 private:

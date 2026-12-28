@@ -215,7 +215,7 @@ void D2AMpMenuLobby::SetState(int state) {
             OnOpen();
             UpdateButtonColors();
             ShowRule();
-            gMenuCommonTask->SetHelpOffset(-100.0f);
+            gMenuCommonTask->SetHelpDepth(-100.0f);
             if (mode == D2AMpMenu::MODE_RAID) {
                 atn::D2A_Task::Play(mRaidLogo, 1.0f, 0);
             } else {
@@ -500,8 +500,8 @@ void D2AMpMenuLobby::Execute() {
         UpdateReady();
         break;
     case STATE_START_GAME: {
-        int connected = DWC_GetSuspendMatch();
-        if (--mConnectTime < 0 && (connected == 1 || gNetManager->IsOffline())) {
+        int isSuspended = DWC_GetSuspendMatch();
+        if (--mConnectTime < 0 && (isSuspended == 1 || gNetManager->IsOffline())) {
             gManager2->PrepareTeams();
             SetState(STATE_CHOOSE_MAP);
         }
@@ -511,6 +511,7 @@ void D2AMpMenuLobby::Execute() {
         gMapChoiceFrame++;
         if (gMapChoiceFrame % 5 == 0 && gD2AMpMenuMessageList != 0 &&
             gD2AMpMenuMessageList->GetState() != D2AMpMenuMessageList::STATE_END) {
+            // BUG: 8 is STATE_END of D2AMpMenuSetMessage; that of this list is 4.
             gD2AMpMenuMessageList->SetState(8);
         }
         break;
@@ -584,8 +585,8 @@ void D2AMpMenuLobby::UpdateModeQuestion() {
     }
 }
 
-// Tells the player that the game starts soon.
-inline void D2AMpMenuLobby::ShowStartNotice() {
+// Tells the player that all are in the same team, so the match cannot start.
+inline void D2AMpMenuLobby::ShowTeamNotice() {
     if (gD2ACommonDialog->IsClosed() || gD2ACommonDialog->IsAnswered()) {
         gD2ACommonDialog->OpenNotice(0, 1.0f, 1);
         gD2ACommonDialog->ShowLayouts();
@@ -595,7 +596,8 @@ inline void D2AMpMenuLobby::ShowStartNotice() {
     }
 }
 
-inline void D2AMpMenuLobby::LeaveBrokenSession() {
+// The host starts the match: goes with it, or leaves with an error if this player has only just come in.
+inline void D2AMpMenuLobby::FollowStart() {
     if (gManager2->GetMyPlayerInfo() == 0 || (!gManager2->GetMyPlayerInfo()->mReady && mTimer < 30)) {
         gManager2->LeaveSession(0);
         gManager2->SetError(161, 9);
@@ -609,7 +611,7 @@ inline void D2AMpMenuLobby::LeaveBrokenSession() {
 }
 
 inline bool D2AMpMenuLobby::StartGame() {
-    if (!gManager2->ResetLobbyState(gD2AMpMenu->GetMode())) {
+    if (!gManager2->AnnounceStart(gD2AMpMenu->GetMode())) {
         return false;
     }
     gManager2->mIsGameStarting = 1;
@@ -625,7 +627,7 @@ void D2AMpMenuLobby::UpdateSelect() {
     if (!gManager2->IsHost()) {
         if (gManager2->GetLobbyTimer() > mLastTime && gManager2->GetLobbyTimer() <= 900 &&
             !gManager2->AreTeamsFilled()) {
-            ShowStartNotice();
+            ShowTeamNotice();
         }
         mLastTime = gManager2->GetLobbyTimer();
     }
@@ -669,8 +671,8 @@ void D2AMpMenuLobby::UpdateSelect() {
             return;
         }
     }
-    if (HasPlayerLeft()) {
-        LeaveBrokenSession();
+    if (IsMatchStarting()) {
+        FollowStart();
         return;
     }
     if (gManager2->GetMode() == GAME_MODE_TEAM) {
@@ -728,15 +730,15 @@ static inline const PlayerInfo* GetMember(int i) {
     return gManager2->FindMember(gNetManager->GetMemberId(i));
 }
 
-// The same test as HasPlayerLeft with the lookup that only reads.
+// The same test as IsMatchStarting with the lookup that only reads.
 // Inferred: only the registers of 0x804BEDB8 ask for it.
-static inline bool HasMemberLeft() {
+static inline bool HasMemberStarted() {
     if (gManager2->IsHost()) {
         return false;
     }
     for (int i = 0; i < gNetManager->GetMemberNum(); i++) {
         const PlayerInfo* player = GetMember(i);
-        if (player != 0 && player->mValid == 1 && player->mLobbyState == PlayerInfo::LOBBY_LEFT) {
+        if (player != 0 && player->mValid == 1 && player->mLobbyState == PlayerInfo::LOBBY_STARTS) {
             return true;
         }
     }
@@ -778,7 +780,7 @@ void D2AMpMenuLobby::UpdateReady() {
     if (!gManager2->IsHost()) {
         if (gManager2->GetLobbyTimer() > mLastTime && gManager2->GetLobbyTimer() <= 900 &&
             !gManager2->AreTeamsFilled()) {
-            ShowStartNotice();
+            ShowTeamNotice();
         }
         mLastTime = gManager2->GetLobbyTimer();
     }
@@ -789,7 +791,7 @@ void D2AMpMenuLobby::UpdateReady() {
                 if (gManager2->GetLobbyTimer() == 0) {
                     if (!gManager2->AreTeamsFilled()) {
                         gManager2->mLobbyTimer = 900;
-                        ShowStartNotice();
+                        ShowTeamNotice();
                     } else if (StartGame() == true) {
                         start = true;
                     } else {
@@ -815,11 +817,11 @@ void D2AMpMenuLobby::UpdateReady() {
             gManager2->SayMenuText(224);
         }
     }
-    if (HasMemberLeft()) {
-        LeaveBrokenSession();
+    if (HasMemberStarted()) {
+        FollowStart();
     } else if (gD2AMpMenu->GetMode() == D2AMpMenu::MODE_TEAM && gManager2->AreAllReady(0) &&
                !gManager2->AreTeamsFilled()) {
-        ShowStartNotice();
+        ShowTeamNotice();
     }
 }
 
@@ -1300,7 +1302,7 @@ void D2AMpMenuLobby::UpdateSlots() {
         const atn::net::Manager::Player* member = gNetManager->GetPlayer(id);
         PlayerInfo* player = gManager2->FindPlayer(id);
         // The original does not use the result.
-        gManager2->mRankMarkTable.FindRankByPoint(member != 0 ? member->mExp : 0);
+        gManager2->mSettingTable.FindRankByPoint(member != 0 ? member->mExp : 0);
         if (player == 0) {
             mSlots[i].mEmpty = 1;
             mSlots[i].mTeam = 0;
@@ -1512,14 +1514,14 @@ void D2AMpMenuLobby::ShowMapPicture(int map) {
     }
 }
 
-// Whether a player has left the lobby (his two bits are 0); always 0 on the host.
-int D2AMpMenuLobby::HasPlayerLeft() {
+// Whether the host has announced the start (its mLobbyState is 0); always 0 on the host itself.
+int D2AMpMenuLobby::IsMatchStarting() {
     if (gManager2->IsHost()) {
         return 0;
     }
     for (int i = 0; i < gNetManager->GetMemberNum(); i++) {
         PlayerInfo* player = gManager2->FindPlayer(gNetManager->GetMemberId(i));
-        if (player != 0 && player->mValid == 1 && player->mLobbyState == PlayerInfo::LOBBY_LEFT) {
+        if (player != 0 && player->mValid == 1 && player->mLobbyState == PlayerInfo::LOBBY_STARTS) {
             return 1;
         }
     }

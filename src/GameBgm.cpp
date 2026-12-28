@@ -19,7 +19,7 @@
 static const int sBgmNumbers[7] = {0, 101, 201, 3, 4, 301, 6};
 
 // 0x8037C71C, name descriptive: name of the music.
-// Some numbers are replaced while Config +0x15C is set and in the later chapters.
+// Some numbers are replaced while Config::mIsChristmas is set and in the later chapters.
 static const char* GetMusicName(int number) {
     const char* name = GetBgmName(number);
     if (Config::instance_->mIsChristmas) {

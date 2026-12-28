@@ -70,7 +70,7 @@ public:
     // 0x80128508, name descriptive: point of GameScene::mMovePointList, from 1
     void SetPoint(int no, const atn::Vector3& position, int flags);
     // 0x801286F0, name descriptive: point of GameScene::mHidePointList, from 1
-    void StartHidePoint(int no, const atn::Vector3& position, int flags);
+    void SetHidePoint(int no, const atn::Vector3& position, int flags);
     // 0x80128818, name descriptive: gs::WarpPoint by id
     void SetWarpPoint(int id, const atn::Vector3& position, int flags);
     void SetTarget(CharaTask* target, const atn::Vector3& position, int flags);  // 0x80128930, name descriptive
@@ -79,7 +79,7 @@ public:
     // 0x80128B20, name descriptive
     void SetTargetDistance(CharaTask* target, const atn::Vector3& position, float distance, int flags);
     // 0x80128C08, name descriptive
-    void SetTargetAngle(CharaTask* target, const atn::Vector3& position, float rotationY, int flags);
+    void SetTargetAngle(CharaTask* target, const atn::Vector3& position, float offsetAngle, int flags);
     // 0x80128CF8, name descriptive: can the owner walk to the destination in a straight line
     bool CanGoStraight() const;
     void GoToDestination();      // 0x80129144, name descriptive: leaves the points and goes to the destination itself
@@ -111,10 +111,10 @@ public:
     int mIsStopped;                // +0x2C, initially 1
     atn::Vector3 mTargetPosition;  // +0x30
     float mTargetRotationY;        // +0x3C
-    int mMoveKind;                 // +0x40, how the way is chosen
-    int mDestKind;                 // +0x44, previous mMoveKind
+    int mMoveKind;                 // +0x40, what it walks to now
+    int mDestKind;                 // +0x44, kind of the destination
     unsigned int mFlags;           // +0x48, bit flags
-    atn::Vector3 mNextPosition;    // +0x4C, copied from the owner's or target's position
+    atn::Vector3 mNextPosition;    // +0x4C, place that it walks to now
     atn::Vector3 mMoveVector;      // +0x58, way of the present frame
     atn::Vector3 mLastPosition;    // +0x64, position at the last update
     Path mPath;                    // +0x70, present piece of the way, initially with the direction (0, 0, 1)

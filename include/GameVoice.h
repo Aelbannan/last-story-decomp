@@ -118,7 +118,6 @@ public:
 
     static GameVoice* SetTask(atn::Task* parent);  // 0x803E836C, creates instance_
 
-    // The numbers after the voice are the same in most calls.
     // 0x803E907C, name descriptive: sound at a position
     atn::SoundHandle Play(const char* name, const atn::Vector3& position, float volume, int startOffset,
                           int replace);
@@ -161,7 +160,6 @@ public:
     bool HasSound(const char* name);     // 0x803EBC04, name descriptive, does the sound exist
     void ClearCommandChara(CharaTask* chara);  // 0x803EBBCC, name descriptive, called when the character is destroyed
 
-    // Inlined twice in 0x805A38F4; the name is descriptive.
     int GetVoiceNum() const { return mVoiceNum; }  // inlined in 0x805A38F4; the name is descriptive
     static int GetMax() { return instance_ != 0 ? instance_->GetVoiceNum() : 1; }
 

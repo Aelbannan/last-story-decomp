@@ -16,7 +16,7 @@ static const atn::Color sTextColor(0xFFCCCCCC);  // 0x807C8A68, name descriptive
 static const atn::Color sNewColor(0xFFFFCC33);  // 0x807C8A78, name descriptive: color of a new message
 static const atn::Color sBlinkColor(0xFFFF0000);  // 0x807C8A88, name descriptive: color that the text blinks with
 
-static const char* const sMessageSe = "SE_UICOM_012";  // 0x80886F10, name descriptive: sound of a message
+static const char* const sMessageSe = "SE_UICOM_012";  // 0x80886F10, name descriptive: sound of a blinking message
 
 LogMessageTask* LogMessageTask::SetTask(atn::Task* parent) {
     if (instance_ == 0) {
@@ -86,7 +86,7 @@ void LogMessageTask::Draw() {
             float y = 30.0f + lineHeight * (float)(maxLine - i) + lineHeight * rate;
             atn::Color color(0xFFCCCCCC);
 
-            if ((msg.mFlags & LogMessage::FLAG_NO_FLASH) != LogMessage::FLAG_NO_FLASH) {
+            if ((msg.mFlags & LogMessage::FLAG_BLINK) != LogMessage::FLAG_BLINK) {
                 if (10 <= time && time < 40) {
                     int frame = time - 10;
                     if (frame < 5) {

@@ -28,11 +28,7 @@ struct GimmickPoint;
 }  // namespace gs
 
 // Argument of Damaged, cleared and given a damage value by gmk::LandMine (0x80421048). sizeof 0x30.
-// The name is descriptive.
-// Names of members and nested types: a word of the csv file or of the debug menu is real,
-// every other one is descriptive.
-// The same is true for the functions, apart from those that the RSO names.
-// The names of the members are descriptive, unless a comment says something else.
+// The names are descriptive.
 struct GimmickDamageParam {
     int mDamage;              // +0x00, amount: gmk::FragileObject subtracts it (0x803F3F38)
     int mUnk04[3];            // +0x04, never used
@@ -48,8 +44,7 @@ struct GimmickDamageParam {
 // slot 8 is inferred: GimmickManager::Start calls it on every gimmick. The names of the other slots are descriptive;
 // slot 24 has no name because its overrides do not agree. The slots with a body here are weak in the game: they sit
 // after the last function of GimmickCommon.cpp or in the first file that needs them.
-// For Start in slot 8:
-// Follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
+// Start in slot 8 follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
 // The members are public because Item, GimmickManager and the game scenes access them directly.
 // Names of members and nested types: a word of the csv file or of the debug menu is real,
 // every other one is descriptive.

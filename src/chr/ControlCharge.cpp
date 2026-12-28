@@ -169,7 +169,7 @@ int ControlCharge::Execute() {
                 wind.mKind = TacView::Area::KIND_AREA;
                 wind.mPosition = mOwner->GetPosition() + mOwner->GetDirection() * 5.0f;
                 wind.mRadius = 100.0f;
-                wind.mIsFixed = false;
+                wind.mIsCommand = false;
                 TacView::GetInstance()->mArea = wind;
             }
             GameTask::instance_->OpenBattleView();

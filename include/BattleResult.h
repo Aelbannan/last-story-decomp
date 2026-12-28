@@ -44,7 +44,7 @@ public:
     void ClearTreasures();       // 0x800F13B0, name descriptive: clears mTreasures
 
     // Inlined in 0x800EE360, the name is descriptive.
-    void AddChara(int id) {
+    void AddTreasure(int id) {
         if (mTreasures.size() < 2) {
             mTreasures.push_back(id);
         }

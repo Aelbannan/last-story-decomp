@@ -243,7 +243,7 @@ int CharaMotionCommand::ExecCommands(const atn::MotionCommandData* data, int* fo
     }
 
     int place = atn::MotionCommandData::PLACE_ALL;
-    int isMap18 = 0;
+    int isMysticForest = 0;
     if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0) {
         MapTask* map = GameTask::instance_->GetCurrentMap();
         switch (map->GetMapType()) {
@@ -255,7 +255,7 @@ int CharaMotionCommand::ExecCommands(const atn::MotionCommandData* data, int* fo
         case MapTask::MAP_TYPE_MP_PVP:
             place = atn::MotionCommandData::PLACE_DUNGEON;
             if (map->GetMapId() == db::DUNGEON_MYSTIC_FOREST) {
-                isMap18 = 1;
+                isMysticForest = 1;
             }
             break;
         }
@@ -381,7 +381,7 @@ int CharaMotionCommand::ExecCommands(const atn::MotionCommandData* data, int* fo
                     atn::SoundHandle handle;
                     if (step <= 5.0f) {
                         const char* name = data->mSeNames[command.mIndex].c_str();
-                        if (isMap18 && 85 <= mMotionNo && mMotionNo <= 90) {
+                        if (isMysticForest && 85 <= mMotionNo && mMotionNo <= 90) {
                             if (strncmp(name, "SE_ATTR100_L", 12) == 0) {
                                 name = "SE_ATTR102_L";
                             } else if (strncmp(name, "SE_ATTR100_R", 12) == 0) {

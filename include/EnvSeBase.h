@@ -34,7 +34,7 @@ public:
 
 protected:
     int mIndex;                     // +0x48, index into EnvSeManager::mSounds
-    int mNumber;                    // +0x4C, first cell of the entry; a line refers to its points by it
+    int mNumber;                    // +0x4C, first cell of the entry
     EnvSeParam* mParam;               // +0x50
     int mActive;                    // +0x54, the sound should play now
     int mPlaying;                   // +0x58, the sound was started

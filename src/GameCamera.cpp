@@ -2303,16 +2303,16 @@ void GameCamera::StartControl(const CharaTask* player) {
         mBackupParam.mAngleOfView = angle;
     }
 
-    atn::Vector3 newTarget = player->GetPosition();
+    atn::Vector3 newPosition = player->GetPosition();
     atn::Vector3 offset(0.0f, mControlParam.mOffsetY, 0.0f);
     atn::Matrix3x4 matrix = atn::RotMatrix('y', player->GetRotation().y);
     offset.Transform(matrix);
-    newTarget += offset;
+    newPosition += offset;
     offset.Set(0.0f, mControlParam.mOffsetY, mControlParam.mLength);
     offset.Transform(matrix);
-    atn::Vector3 newPosition = offset + newTarget;
-    position = atn::Lerp(mBackupParam.mPosition, newTarget, mModeFrame / 5.0f);
-    target = atn::Lerp(mBackupParam.mTarget, newPosition, mModeFrame / 5.0f);
+    atn::Vector3 newTarget = offset + newPosition;
+    position = atn::Lerp(mBackupParam.mPosition, newPosition, mModeFrame / 5.0f);
+    target = atn::Lerp(mBackupParam.mTarget, newTarget, mModeFrame / 5.0f);
     angle = atn::Lerp(mBackupParam.mAngleOfView, mControlParam.mAngleOfView, mModeFrame / 5.0f);
     mCamera.SetPosition(position);
     mCamera.SetTarget(target);

@@ -689,6 +689,7 @@ void NewTitleTask::Execute() {
                 }
             }
         }
+        // BUG: no break, a button pressed during the check already answers the question of the next state.
         case STATE_FILE_ERROR:
             mLogoClose->MeltTask();
             mLogoClose->SetTimerStep(0.0f);

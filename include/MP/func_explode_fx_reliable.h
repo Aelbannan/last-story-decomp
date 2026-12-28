@@ -7,8 +7,8 @@ namespace MP {
 
 class func_explode_fx_reliable : public atn::net::FuncMessage {
 public:
-    virtual bool GetFlag() const { return false; }
-    virtual int GetMessageId() const { return 64; }
+    virtual bool IsReplacing() const { return false; }
+    virtual int GetMessageIndex() const { return 64; }
     virtual int GetPayloadSize() const { return 31; }
 };
 

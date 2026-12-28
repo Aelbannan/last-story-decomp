@@ -480,7 +480,7 @@ void Config::InitMindows() {
     player->AddBool("TacViewWind", &mPlayer.mTacViewWind, 0, 0);
     player->AddFloat("ManualPower", &mPlayer.mManualPower, 0.0f, 1.0f, 0.01f, 0, 0);
     player->AddBool("AddExpImmediately", &mPlayer.mAddExpImmediately, 0, 0);
-    player->AddInt("LevelCap", &mPlayer.mLevelCap, 0, 1, 100, 0, 0);
+    player->AddInt("LevelCap", &mPlayer.mLevelCap, 0, 1, 100, 0, 0);  // BUG: limit and step are exchanged
     player->AddBool("AlwaysBirdview", &mPlayer.mAlwaysBirdview, 0, 0);
     player->AddInt("CircleComboType", &mPlayer.mCircleComboType, 0, 1, 1, 0, 0);
     player->AddBool("ExpKillBounus", &mPlayer.mExpKillBounus, 0, 0);

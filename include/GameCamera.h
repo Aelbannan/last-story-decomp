@@ -273,8 +273,8 @@ public:
         attention.Start(position);
     }
 
-    // Inlined where enemies start a special attack (0x802620A4); the name is descriptive.
     const Param& GetDefaultParam() const { return mDefaultParam; }  // 0x80122558, name descriptive, weak
+    // Inlined where enemies start a special attack (0x802620A4); the name is descriptive.
     void StartParamChange(const Param& param, float step) {
         ParamChangeSet& set = mActionParamChange;
         if (set.mState != ParamChangeSet::STATE_SPECIAL) {
@@ -309,9 +309,9 @@ public:
     void InitMindows();  // 0x8037E9E0, name descriptive: debug menu
     void AddParamFolder(const char* name, atn::MindowsFolder* parent, Param* param);  // 0x8037ECF0, name descriptive
 
+    bool IsModeChanged() const { return mMode != mPrevMode; }  // inlined at 0x803A923C; the name is descriptive
     // Turns the camera behind the player. The names are in LastWorld_tools.rso. A negative speed is the one of the
     // SetConfig; immediate moves the camera at once.
-    bool IsModeChanged() const { return mMode != mPrevMode; }  // inlined at 0x803A923C; the name is descriptive
     void StartRollBack(int immediate, int reset, float speed);                           // 0x8037EF30
     void StartRollBack(const CharaTask* player, int immediate, int reset, float speed);  // 0x8037EF48
 

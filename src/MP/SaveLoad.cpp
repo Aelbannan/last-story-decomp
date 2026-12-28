@@ -78,6 +78,7 @@ void SaveLoad::Execute() {
             if (mSave->GetLastError() == 0) {
                 mState = STATE_IDLE;
             } else {
+                // BUG: the error is that of mSave.
                 mLastError = mLoad->GetLastError();
                 mState = STATE_ERROR;
             }

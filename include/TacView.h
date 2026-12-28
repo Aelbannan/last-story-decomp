@@ -147,7 +147,7 @@ public:
         // Values of mKind. Names descriptive, from SetCommand and Execute.
         enum { KIND_NONE = 0, KIND_AREA = 1, KIND_ENEMY = 2 };
         Area()
-            : mKind(KIND_NONE), mPosition(0.0f, 0.0f, 0.0f), mRadius(-1.0f), mIsFixed(false), mIsWide(false) {}
+            : mKind(KIND_NONE), mPosition(0.0f, 0.0f, 0.0f), mRadius(-1.0f), mIsCommand(false), mIsWide(false) {}
 
         // Inlined in 0x805AE038, which keeps the copy on the stack. Descriptive.
         Target GetTarget() const { return mTarget; }
@@ -158,7 +158,7 @@ public:
             mPosition.y = 0.0f;
             mPosition.z = 0.0f;
             mRadius = -1.0f;
-            mIsFixed = false;
+            mIsCommand = false;
             mIsWide = false;
             mTarget.Clear();
         }
@@ -166,7 +166,7 @@ public:
         int mKind;               // +0x00, KIND_ (0x805A9EA0)
         atn::Vector3 mPosition;  // +0x04, position (0x805A9C1C)
         float mRadius;           // +0x10, radius
-        bool mIsFixed;           // +0x14, 0x805A7290: the place cannot be chosen
+        bool mIsCommand;           // +0x14, 0x805A7290: of a command, not the wind of the player
         bool mIsWide;            // +0x15, 0x805A7294: the camera can be further away
         Target mTarget;          // +0x18, area below the pointer (0x805AE038)
     };
@@ -205,8 +205,8 @@ public:
     void EndBattle();    // 0x805ADC14
     // 0x805ADC24, name descriptive: adds an element to mActiveCommands
     void AddCommand(const CharaTask* chara, const db::Skill* skill);
-    // Is there an entry of mActiveCommands with this character and skill (0 is any); state 0 looks for new ones only.
-    bool HasCommand(const CharaTask* chara, const db::Skill* skill, int state) const;  // 0x805ADCC4, name descriptive
+    // Is there an entry of mActiveCommands with this character and skill (0 is any); withNew: also a new one.
+    bool HasCommand(const CharaTask* chara, const db::Skill* skill, int withNew) const;  // 0x805ADCC4, name descriptive
     // 0x805ADD40, name descriptive: skill of the entry of this character
     const db::Skill* GetCommandSkill(const CharaTask* chara) const;
     // 0x805ADD84, name descriptive: the character has started the skill
@@ -218,7 +218,7 @@ public:
 
     static TacView* GetInstance();                          // 0x803D7184, weak; the name is descriptive
     const Target& GetTarget() const { return mTarget; }
-    bool IsAreaSelected() const { return mIsMoved != 0 || mArea.mIsFixed; }  // inlined in 0x803DAB4C, descriptive
+    bool IsAreaSelected() const { return mIsMoved != 0 || mArea.mIsCommand; }  // inlined in 0x803DAB4C, descriptive
     int IsOpen() const { return mIsOpen; }         // 0x803D718C, weak
     const Area& GetArea() const { return mArea; }  // 0x803D7194, weak
 
@@ -266,10 +266,10 @@ private:
     int GetCloseFrame() const { return mCloseFrame; }
     // Conditions that end the selection of an area with the different settings of the controller.
     bool IsAreaReleased() const {
-        return !mArea.mIsFixed && !Config::instance_->GetKeyInput().On(CharaPadData::ACTION_CHARGE);
+        return !mArea.mIsCommand && !Config::instance_->GetKeyInput().On(CharaPadData::ACTION_CHARGE);
     }
     bool IsAreaPressed() const {
-        return mArea.mIsFixed && Config::instance_->GetKeyInput().Press(CharaPadData::ACTION_DECIDE);
+        return mArea.mIsCommand && Config::instance_->GetKeyInput().Press(CharaPadData::ACTION_DECIDE);
     }
     void CancelCommand(BattleCharaTask* chara);
 

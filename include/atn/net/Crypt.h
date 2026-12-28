@@ -26,11 +26,13 @@ public:
             mBufferB = 0;
         }
     }
-    virtual const char* processData() = 0;  // the key
-    virtual unsigned int getBlockSize() = 0;
-    virtual int addChecksum(char* dest, unsigned int size, const char* data, unsigned int offset) = 0;
+    // The names of the virtual functions are descriptive.
+    virtual const char* GetKey() = 0;
+    virtual unsigned int GetKeySize() = 0;  // in bytes
+    virtual int addChecksum(char* dest, unsigned int destSize, const char* data, unsigned int dataSize) = 0;
     virtual int verifyChecksum(char* buffer, int size) = 0;
-    virtual char* generateData(unsigned int mode, char* buffer, int size) = 0;
+    // The 16 bytes behind the data: mode 0 makes them behind size bytes, else they are the last ones of size bytes.
+    virtual char* GetInitVector(unsigned int mode, char* buffer, int size) = 0;
 
     int Process(unsigned int mode, char* buffer, int* size);  // 0x805089E4, name descriptive: encrypts or decrypts
 

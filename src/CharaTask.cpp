@@ -4525,11 +4525,11 @@ void CharaTask::DrawRegister() {
     }
 
     // The mark over an enemy that has noticed the player.
-    if (mAIData.mPick.mFirstState != PickData::STATE_NONE && mType == TYPE_ENEMY) {
+    if (mAIData.mPick.mShownState != PickData::STATE_NONE && mType == TYPE_ENEMY) {
         if (IsDead()) {
             return;
         }
-        if (mAIData.mPick.mFirstState == PickData::STATE_WATCH) {
+        if (mAIData.mPick.mShownState == PickData::STATE_WATCH) {
             return;
         }
         atn::Vector3 position = mColliCapsule.GetEnd() + atn::Vector3(0.0f, 1.5f * mCollisionRadius, 0.0f);
@@ -4541,7 +4541,7 @@ void CharaTask::DrawRegister() {
         if ((!mAIData.mPick.IsNotSearching() && (mAIData.mPick.mFlags & PickData::FLAG_SAFE) == PickData::FLAG_SAFE) ||
             (mAIData.mPick.mFlags & PickData::FLAG_FOUND_SAFE) == PickData::FLAG_FOUND_SAFE) {
             size *= 0.6f;
-        } else if (mAIData.mPick.mFirstState == PickData::STATE_FOUND) {
+        } else if (mAIData.mPick.mShownState == PickData::STATE_FOUND) {
             text = detectText;
             color = 0xA0FF4040;
         } else {
@@ -4567,12 +4567,12 @@ void CharaTask::DrawRegister() {
                                                   0xFF000000);
         }
     } else if (ChaseManager::sInstance != 0 && ChaseManager::sInstance->GetState() != 0) {
-        if (mAIData.mPick.mFirstState != PickData::STATE_NONE) {
+        if (mAIData.mPick.mShownState != PickData::STATE_NONE) {
             atn::Vector3 position = mColliCapsule.GetEnd() + atn::Vector3(0.0f, 1.5f * mCollisionRadius, 0.0f);
             const wchar_t* warnText = gGameTextList->GetText(ID_POPUP_PICK_WARN);
             const wchar_t* detectText = gGameTextList->GetText(ID_POPUP_PICK_DETECT);
-            const wchar_t* text = mAIData.mPick.mFirstState == PickData::STATE_FOUND ? detectText : warnText;
-            unsigned int color = mAIData.mPick.mFirstState == PickData::STATE_FOUND ? 0xA0FF4040 : 0xA0FFC040;
+            const wchar_t* text = mAIData.mPick.mShownState == PickData::STATE_FOUND ? detectText : warnText;
+            unsigned int color = mAIData.mPick.mShownState == PickData::STATE_FOUND ? 0xA0FF4040 : 0xA0FFC040;
             float size = 30.0f * (1.0f + 0.4f * mNoticeMarkTime);
             float width = atn::Font::instance_->GetFontSizeUnicode(size, text, true, 1, 0.0f);
             atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(position);
@@ -8416,7 +8416,7 @@ void CharaTask::MoveToHidePoint(int id, int flags) {
             if (mHide && (mHideStartNo == no || mHideEndNo == no)) {
                 return;
             }
-            mPointMove.StartHidePoint(no, mPosition, flags);
+            mPointMove.SetHidePoint(no, mPosition, flags);
             if (mPointMove.Start()) {
                 StartPointMove();
                 return;

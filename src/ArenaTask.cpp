@@ -41,8 +41,8 @@ ArenaTask* ArenaTask::SetTask(atn::Task* parent) {
     return instance_;
 }
 
-int ArenaTask::IsArenaScene(int type, int sceneId, int subId) {
-    if (type == MapTask::MAP_TYPE_DUNGEON && sceneId == db::DUNGEON_ARENA) {
+int ArenaTask::IsArenaMap(int mapType, int mapId, int mapSubId) {
+    if (mapType == MapTask::MAP_TYPE_DUNGEON && mapId == db::DUNGEON_ARENA) {
         return 1;
     }
     return 0;

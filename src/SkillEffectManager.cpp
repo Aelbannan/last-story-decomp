@@ -234,9 +234,9 @@ static inline void ClearSkill(const db::Skill* skill, const CharaTask* chara) {
 // 0x8059B8AC
 void SkillEffectManager::DiffuseCircles(const db::SkillBase* skill, CharaTask* owner, const atn::Vector3& position,
                                         const atn::Vector3& rotation) {
-    atn::static_vector<std::pair<const db::Skill*, CharaTask*>, 32> list1;
-    atn::static_vector<std::pair<const db::Skill*, CharaTask*>, 32> list2;
-    atn::static_vector<std::pair<SkillEffect*, const db::Skill*>, 32> list3;
+    atn::static_vector<std::pair<const db::Skill*, CharaTask*>, 32> attacks;
+    atn::static_vector<std::pair<const db::Skill*, CharaTask*>, 32> supports;
+    atn::static_vector<std::pair<SkillEffect*, const db::Skill*>, 32> blasts;
     for (unsigned int i = 0; i < 32; i++) {
         SkillEffect* effect = SkillEffectManager::instance_->GetEffect(i);
         const db::SkillBase* effectSkill = 0;
@@ -248,9 +248,9 @@ void SkillEffectManager::DiffuseCircles(const db::SkillBase* skill, CharaTask* o
             atn::Vector3 diff = effect->GetPosition() - position;
             float range = effect->GetRadius() + 0.3f * skill->mEffect.mRadius;
             if (diff.GetSquareLength() < range * range) {
-                int flag = 1;
+                int explodes = 1;
                 if (effect->mOwner->IsSameSide(owner, 1)) {
-                    flag = 0;
+                    explodes = 0;
                     const db::Skill* nextSkill =
                         effectSkill->mEffect.mLinkSkillId > 0 ? db::GetSkill(effectSkill->mEffect.mLinkSkillId) : 0;
                     if (nextSkill != 0) {
@@ -258,60 +258,63 @@ void SkillEffectManager::DiffuseCircles(const db::SkillBase* skill, CharaTask* o
                             nextSkill = db::GetSkill(nextSkill->mWeakSkillId);
                         }
                         if (IsHealMagic(nextSkill) || IsSupportMagic(nextSkill)) {
-                            list2.push_back(std::make_pair(nextSkill, gManager2 == 0 ? effect->mOwner : owner));
+                            supports.push_back(std::make_pair(nextSkill, gManager2 == 0 ? effect->mOwner : owner));
                         } else {
-                            list1.push_back(std::make_pair(nextSkill, gManager2 == 0 ? effect->mOwner : owner));
+                            attacks.push_back(std::make_pair(nextSkill, gManager2 == 0 ? effect->mOwner : owner));
                         }
                     }
                     if (owner->GetRemote()) {
-                        flag = 1;
+                        explodes = 1;
                     }
                 }
-                if (flag != 0) {
+                if (explodes != 0) {
                     const db::Skill* clearSkill = db::GetSkill(effectSkill->mEffect.mSubSkillId);
                     ClearSkill(clearSkill, effect->mOwner);
                     const db::Skill* nextSkill =
                         effectSkill->mEffect.mLinkSkillId > 0 ? db::GetSkill(effectSkill->mEffect.mLinkSkillId) : 0;
                     if (nextSkill != 0) {
-                        list3.push_back(std::make_pair(effect, nextSkill));
+                        blasts.push_back(std::make_pair(effect, nextSkill));
                     }
                 }
                 effect->Finish();
             }
         }
     }
-    for (unsigned int i = 0; i < list2.size(); i++) {
-        if (!owner->GetRemote() || IsAreaMagic(list2[i].first)) {
+    for (unsigned int i = 0; i < supports.size(); i++) {
+        if (!owner->GetRemote() || IsAreaMagic(supports[i].first)) {
             BattleTask* battle = BattleTask::instance_;
-            battle->ApplySkillInRange(list2[i].second, list2[i].first, battle->GetHitId(), position, 1, 30, -1, 0);
-            if (list2[i].first != 0 && owner != 0) {
-                BattleTask::instance_->PlayApplyEfp(list2[i].first->mEffectId, 0, 0, 0, owner->GetPosition(),
+            battle->ApplySkillInRange(supports[i].second, supports[i].first, battle->GetHitId(), position,
+                                      1, 30, -1, 0);
+            if (supports[i].first != 0 && owner != 0) {
+                BattleTask::instance_->PlayApplyEfp(supports[i].first->mEffectId, 0, 0, 0, owner->GetPosition(),
                                                     owner->GetRotation(), 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
-                BattleTask::instance_->PlayExplodeSe(list2[i].first->mEffectId, owner->GetPosition(), 1.0f);
+                BattleTask::instance_->PlayExplodeSe(supports[i].first->mEffectId, owner->GetPosition(), 1.0f);
             }
         }
         if (GameUI::instance_ != 0) {
-            GameUI::Order()->AddDiffuseMessage(list2[i].second, list2[i].first);
+            GameUI::Order()->AddDiffuseMessage(supports[i].second, supports[i].first);
         }
     }
-    for (unsigned int i = 0; i < list1.size(); i++) {
+    for (unsigned int i = 0; i < attacks.size(); i++) {
         if (!owner->GetRemote()) {
             BattleTask* battle = BattleTask::instance_;
-            battle->ExplodeWithSPAttacker(list1[i].second, owner, list1[i].first, battle->GetHitId(), position,
+            battle->ExplodeWithSPAttacker(attacks[i].second, owner, attacks[i].first, battle->GetHitId(), position,
                                           owner->GetRotation());
         }
         if (GameUI::instance_ != 0) {
-            GameUI::Order()->AddDiffuseMessage(list1[i].second, list1[i].first);
+            GameUI::Order()->AddDiffuseMessage(attacks[i].second, attacks[i].first);
         }
     }
-    for (unsigned int i = 0; i < list3.size(); i++) {
+    for (unsigned int i = 0; i < blasts.size(); i++) {
         if (!owner->GetRemote()) {
-            float scale = list3[i].first->GetEfpScale(1);
-            BattleTask::instance_->PlayExplosion(list3[i].first->mOwner, list3[i].second, list3[i].first->GetPosition(),
-                                                 list3[i].first->mRotation, 0, 0, scale);
+            float scale = blasts[i].first->GetEfpScale(1);
+            // BUG: Finish has cleared mOwner, so the explosion and the message have no character.
+            BattleTask::instance_->PlayExplosion(blasts[i].first->mOwner, blasts[i].second,
+                                                 blasts[i].first->GetPosition(),
+                                                 blasts[i].first->mRotation, 0, 0, scale);
         }
         if (GameUI::instance_ != 0) {
-            GameUI::Order()->AddDiffuseMessage(list3[i].first->mOwner, list3[i].second);
+            GameUI::Order()->AddDiffuseMessage(blasts[i].first->mOwner, blasts[i].second);
         }
     }
 }

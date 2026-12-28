@@ -46,7 +46,7 @@ public:
     atn::D2A_Task* mLogo;                          // +0x48, /data/d2anime/online_name_logo.d2a
     atn::D2A_Task* mBase;                          // +0x4C, /data/d2anime/online_name_base.d2a
     atn::D2A_Task* mKey[KEY_NUM];                  // +0x50, /data/d2anime/online_name_key1.d2a
-    atn::D2A_Task* mFunctionKey[FUNCTION_KEY_NUM];  // +0xE8, back, random, space and end
+    atn::D2A_Task* mFunctionKey[FUNCTION_KEY_NUM];  // +0xE8, back, space, random and end
 
     atn::SoftKeyboardU mKeyboard;  // +0xF8, sizeof 0x24B4
     State mState;                  // +0x25AC

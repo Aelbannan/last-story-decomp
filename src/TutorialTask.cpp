@@ -65,7 +65,7 @@ TutorialTask* TutorialTask::SetTask(atn::Task* parent, int id, CharaTask* chara)
 // 0x805B9FC8
 TutorialTask::TutorialTask(atn::Task* parent, int id, CharaTask* chara)
     : atn::Task(parent), mId(id), mInfo(db::GetTutorialInfo(id)), mChara(chara), mTimer(0.0f), mState(STATE_LOAD),
-      mLoading(1), mPage(0), mUsePointer(0), mFadeCaptureReceiver(0), mShowHelp(0), mIsMovieShown(0) {
+      mLoading(1), mPage(0), mIsManualAttack(0), mFadeCaptureReceiver(0), mShowHelp(0), mIsMovieShown(0) {
     char path[0x100];
     sprintf(path, "database/tutorial/%s", mInfo->mFileName.c_str());
     mFile.LoadRequest(path);
@@ -147,10 +147,10 @@ void TutorialTask::Start(const atn::Camera& camera) {
 // 0x805BA938
 void TutorialTask::StartPage() {
     mTimer = 0.0f;
-    mUsePointer = 0;
+    mIsManualAttack = 0;
     mIsMovieShown = 0;
     if (mPages[mPage].mType == 1) {
-        mUsePointer = !SetConfig::GetInstance()->IsAutoAttack();
+        mIsManualAttack = !SetConfig::GetInstance()->IsAutoAttack();
     }
     mState = STATE_PAGE;
     FindFreePlace();
@@ -245,7 +245,7 @@ void TutorialTask::Execute() {
             }
             int finished = page.mLayout->IsFinished();
             if (page.mType != 0 && page.mLayout->GetTimer() >= page.mLoopFrame - 1.0f) {
-                if (mUsePointer == 0) {
+                if (mIsManualAttack == 0) {
                     if (page.mLayout->GetTimer() >= 1.0f + page.mLoopFrame) {
                         page.mLayout->SetTimerStep(-1.0f);
                     } else {
@@ -275,7 +275,7 @@ void TutorialTask::Execute() {
                     if (Config::Order()->GetKeyInput().Press(CharaPadData::ACTION_TUTORIAL_MANUAL)) {
                         SetConfig::GetInstance()->GetController().mAttackType = 1;
                     }
-                    mUsePointer = !SetConfig::GetInstance()->IsAutoAttack();
+                    mIsManualAttack = !SetConfig::GetInstance()->IsAutoAttack();
                 }
                 int close = 0;
                 if (page.mVideo != 0) {
@@ -563,7 +563,8 @@ bool TutorialPopup::Query() {
             }
         }
         mPage = 0;
-        if (mPages[mPage].mType == PageInfo::TYPE_POINTER && SetConfig::instance_->GetController().mAttackType != 0) {
+        if (mPages[mPage].mType == PageInfo::TYPE_MANUAL_ATTACK &&
+            SetConfig::instance_->GetController().mAttackType != 0) {
             mPage = 1;
         }
         mPages[mPage].mLayout->MeltTask();
@@ -651,7 +652,7 @@ void TutorialPopup::NextPage() {
         }
         mPage++;
     }
-    if (mPage < mPages.size() && mPages[mPage].mType != PageInfo::TYPE_POINTER) {
+    if (mPage < mPages.size() && mPages[mPage].mType != PageInfo::TYPE_MANUAL_ATTACK) {
         mPages[mPage].mLayout->MeltTask();
         mTimer = 0.0f;
         mState = STATE_OPEN;

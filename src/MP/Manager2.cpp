@@ -1118,7 +1118,7 @@ void Manager2::Execute() {
         if (ready) {
             mItemTable.Parse(mItemTableFile.GetBuffer(), mItemTableFile.GetSize());
             mMessages.Parse(mVoiceTableFile.GetBuffer(), mVoiceTableFile.GetSize());
-            mRankMarkTable.Parse(mSettingFile.GetBuffer(), mSettingFile.GetSize());
+            mSettingTable.Parse(mSettingFile.GetBuffer(), mSettingFile.GetSize());
             mWaveTableFile.Release();
             mItemTableFile.Release();
             mVoiceTableFile.Release();
@@ -3196,14 +3196,14 @@ void Manager2::SendEnterSetting() {
     }
 }
 
-int Manager2::ResetLobbyState(int) {
+int Manager2::AnnounceStart(int) {
     if (IsHost() == 1) {
         RemoveLeftPlayers();
         PlayerInfo* player = GetMyPlayerInfo();
         if (!AreAllAnswered(0, 0)) {
             return 0;
         }
-        player->mLobbyState = PlayerInfo::LOBBY_LEFT;
+        player->mLobbyState = PlayerInfo::LOBBY_STARTS;
         SendLobbyData(player, 2);
         ManagerMP::Instance()->GetPacketPack()->Flush(-1, 1);
     }
@@ -3247,9 +3247,9 @@ inline bool HasBothTeams() {
     return true;
 }
 
-int Manager2::StartGame(int type) {
+int Manager2::StartGame(int menuMode) {
     if (IsHost() == 1) {
-        if (type != 2 && type != 3 && !HasBothTeams()) {
+        if (menuMode != 2 && menuMode != 3 && !HasBothTeams()) {
             return 0;
         }
         GetMyPlayerInfo();
@@ -3563,16 +3563,16 @@ void Manager2::MakeResult() {
     mResult.mOutcome = result;
     mResult.mRank = place;
     mResult.mPlaceKind = CalcPlaceKind(player);
-    mResult.mExp = mRankMarkTable.GetPoint(mGameMode, mRule.mStage, mResult.mPlaceKind);
+    mResult.mExp = mSettingTable.GetPoint(mGameMode, mRule.mStage, mResult.mPlaceKind);
     mResult.mTotalExp = list->mSetting.mExp + mResult.mExp;
-    mResult.mIsRankUp = mRankMarkTable.IsRankChanged(list->mSetting.mExp, mResult.mTotalExp);
+    mResult.mIsRankUp = mSettingTable.IsRankChanged(list->mSetting.mExp, mResult.mTotalExp);
     if (mResult.mIsRankUp != 0) {
-        const RankMarkTable::Rank* rank = mRankMarkTable.FindRankByPoint(mResult.mTotalExp);
+        const SettingTable::Rank* rank = mSettingTable.FindRankByPoint(mResult.mTotalExp);
         mResult.mRankItemId = rank->mItemId;
         mResult.mRankItemNum = rank->mItemNum;
     }
-    mResult.mRankData = mRankMarkTable.FindRankByPoint(mResult.mTotalExp);
-    int max = mRankMarkTable.LimitPoint(mResult.mTotalExp);
+    mResult.mRankData = mSettingTable.FindRankByPoint(mResult.mTotalExp);
+    int max = mSettingTable.LimitPoint(mResult.mTotalExp);
     if (mResult.mTotalExp > max) {
         int over = mResult.mTotalExp - max;
         mResult.mTotalExp = max;
@@ -3727,7 +3727,7 @@ int Manager2::GetGainedExp(const PlayerInfo* player) {
     if (player != 0 && player->mIsOwn) {
         return mResult.mExp;
     }
-    return mRankMarkTable.GetPoint(mGameMode, mRule.mStage, CalcPlaceKind(player));
+    return mSettingTable.GetPoint(mGameMode, mRule.mStage, CalcPlaceKind(player));
 }
 
 int Manager2::RequestRanking(int type, bool isFirst) {
@@ -5514,7 +5514,7 @@ void Manager2::OnEvent(int type, void* target, void* param) {
     }
 }
 
-// Writes the data or checks what was read.
+// Checks what was read; with write it puts in the setting of a new player instead.
 // 0x804ED76C, name descriptive.
 int CheckUserSetting(atn::net::UserSetting* data, int write) {
     int valid = IsValid(data);
@@ -5522,17 +5522,17 @@ int CheckUserSetting(atn::net::UserSetting* data, int write) {
         return valid;
     }
     ProfileData profile;
-    profile.SetDefaultItems0();
-    profile.SetDefaultItems1();
+    profile.SetFirstPage();
+    profile.SetSecondPage();
     for (int i = 20; i < 40; i++) {
-        profile.mItems[i].mType = -1;
-        profile.mItems[i].mValue = 0;
+        profile.mMessages[i].mCategory = -1;
+        profile.mMessages[i].mIndex = 0;
     }
-    profile.mUnkB8[0] = 0;
-    profile.mUnkB8[2] = 1;
-    profile.mUnkB8[1] = 2;
-    profile.mUnkB8[3] = 8;
-    profile.mUnkB8[4] = 9;
+    profile.mVoiceNos[0] = 0;
+    profile.mVoiceNos[2] = 1;
+    profile.mVoiceNos[1] = 2;
+    profile.mVoiceNos[3] = 8;
+    profile.mVoiceNos[4] = 9;
     memcpy(data, &profile, sizeof(profile));
     return 1;
 }
@@ -7536,6 +7536,7 @@ void Manager2::Draw() {
                     sprintf(text, "HostID:%d Score:%d\0", player->mId, player->mScore.GetScore());
                     DrawDebugText(position, text, 0xFFFFAA00);
                     position.y += 16.0f;
+                    // BUG: the text ends with the digit 0 instead of \0, here and below.
                     sprintf(text, "Team:%d Ctrl:%c%c0", player->mChara->mTeam,
                             player->mChara->GetRemote() ? 'N' : 'L', IsComPlayer(player) ? 'B' : ' ');
                     DrawDebugText(position, text, 0xFFFFAA00);
@@ -7880,7 +7881,7 @@ const wchar_t* Manager2::GetStageText(int mode, int no) {
 }
 
 const wchar_t* Manager2::GetRankName(int exp) {
-    const RankMarkTable::Rank* rank = mRankMarkTable.FindRankByPoint(exp);
+    const SettingTable::Rank* rank = mSettingTable.FindRankByPoint(exp);
     if (rank != 0) {
         return gMpText->GetText(rank->mNo);
     }
@@ -7888,14 +7889,14 @@ const wchar_t* Manager2::GetRankName(int exp) {
 }
 
 const wchar_t* Manager2::GetRankNameByPoint(int exp) {
-    const RankMarkTable::Rank* rank = mRankMarkTable.FindRankByPoint(exp);
+    const SettingTable::Rank* rank = mSettingTable.FindRankByPoint(exp);
     if (rank != 0) {
         return gMpText->GetText(rank->mNo + 21);
     }
     return L"UNSUPPORTED";
 }
 
-// Asks the host for a character.
+// Tells the host which character the player has chosen.
 void Manager2::SendChara(int chara, bool now) {
     atn::net::Packet<SequenceData> packet(MESSAGE_NOTIFY_CHARACTER);
     SequenceData* data = packet.GetData();

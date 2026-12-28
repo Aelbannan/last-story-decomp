@@ -83,8 +83,8 @@ void SelectMember::Execute() {
         case STATE_CONFIRM:
             UpdateConfirm();
             break;
-        case STATE_INFO:
-            UpdateInfo();
+        case STATE_ASK_SAVE:
+            UpdateAskSave();
             break;
         case STATE_SAVE:
             if (MenuSaveTask::instance_ != 0 && MenuSaveTask::instance_->mState == CampSaveLoad::STATE_CLOSE) {
@@ -127,7 +127,7 @@ void SelectMember::Draw() {
             gMenuCommonTask->SetCursor(0, 0, &rect, 0);
             break;
         }
-        case STATE_INFO: {
+        case STATE_ASK_SAVE: {
             SetLayouts();
             mSelectInfo->MeltTask();
             char name[0x40];
@@ -151,7 +151,7 @@ void SelectMember::SetState(int state) {
                 mSelectInfo->GetVars().SetVariableString("check_msg", gGameTextList->GetText(ID_SELECT_MEMBER));
             }
             break;
-        case STATE_INFO:
+        case STATE_ASK_SAVE:
             mInfoCursor = 0;
             mSelectInfo->GetVars().SetVariableString("check_msg", gGameTextList->GetText(ID_SELECT_SAVE));
             break;
@@ -237,7 +237,7 @@ void SelectMember::UpdateConfirm() {
             }
             mIsDecided = 1;
             if (mAskSave) {
-                SetState(STATE_INFO);
+                SetState(STATE_ASK_SAVE);
             } else {
                 SetState(STATE_CLOSE);
             }
@@ -250,7 +250,7 @@ void SelectMember::UpdateConfirm() {
     }
 }
 
-void SelectMember::UpdateInfo() {
+void SelectMember::UpdateAskSave() {
     atn::Pad* pad = atn::Pad::instance_;
     MoveListCursor(&mInfoCursor, 2, 2, 1, 3);
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_B)) {
