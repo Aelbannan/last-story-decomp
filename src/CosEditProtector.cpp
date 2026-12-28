@@ -867,9 +867,9 @@ void CosEditProtector::DrawContents() {
         atn::D2ARect rect = mBoards[1].mBase->GetModel()->GetRect(name);
         mCampSortAnime->GetModel()->SetVRect("basePos", rect);
         mCampSortAnime->GetModel()->SetVariableFloat("titleType", 4.0f);
-        mCampSortAnime->GetModel()->SetVariableString("string0001(1)(1)", gGameTextList->GetText(418));
-        mCampSortAnime->GetModel()->SetVariableString("sortMainName", gGameTextList->GetText(419));
-        mCampSortAnime->GetModel()->SetVariableString("sortSubName", gGameTextList->GetText(420));
+        mCampSortAnime->GetModel()->SetVariableString("string0001(1)(1)", gGameTextList->GetText(ID_SETTING_COLOR));
+        mCampSortAnime->GetModel()->SetVariableString("sortMainName", gGameTextList->GetText(ID_SETTING_USER));
+        mCampSortAnime->GetModel()->SetVariableString("sortSubName", gGameTextList->GetText(ID_SETTING_PRISET));
         if (mIsOtherSets == 0) {
             mCampSortAnime->GetModel()->SetVariableFloat("sortID", 1.0f);
             mCampSortAnime->GetModel()->SetVariableFloat("sortSub", 0.0f);
@@ -1015,7 +1015,7 @@ void CosEditProtector::DrawContents() {
     }
 
     if (IsWaiting()) {
-        gMenuCommonTask->ShowFrameInfo(gGameTextList->GetText(269));
+        gMenuCommonTask->ShowFrameInfo(gGameTextList->GetText(ID_CAMP_DURING_EQUIP));
     }
     if (IsActivePage() && mCampTask->mCameraFrame >= 25.0f && GetEditChara() != 0 && GetEditChara()->mChara != 0) {
         float offset = 60.0f * gMenuCommonTask->GetOpenRate();

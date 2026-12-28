@@ -296,7 +296,7 @@ void Em208Queen::Draw() {
             atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(position);
             mUiPointSlash->GetVars().SetVariablePos("base_point", screen.x, 0);
             mUiPointSlash->GetVars().SetVariablePos("base_point", screen.y, 1);
-            const wchar_t* text = gGameTextList->GetText(365);
+            const wchar_t* text = gGameTextList->GetText(ID_POINT_UI_BOMB);
             if (text != 0) {
                 mUiPointSlash->GetVars().SetVariableString("string0001(1)", text);
                 mUiPointSlash->GetVars().SetVariableString("string0005(1)", text);
@@ -453,13 +453,13 @@ void Em208Queen::SelectAttack() {
     wchar_t text[256];
     memset(text, 0, sizeof(text));
     if (mHpLimitReached != 0) {
-        atn::swprintf(text, gGameTextList->GetText(120), mIdTable->mName);
+        atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_QUEEN_SHOUT), mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
         if (mHpLimitCount == 1) {
-            atn::swprintf(text, gGameTextList->GetText(121), mIdTable->mName);
+            atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_QUEEN_GUTS_UP), mIdTable->mName);
             BattleTask::instance_->AddLogMessage(text);
         } else {
-            atn::swprintf(text, gGameTextList->GetText(122), mIdTable->mName);
+            atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_QUEEN_GUTS_UP_G), mIdTable->mName);
             BattleTask::instance_->AddLogMessage(text);
         }
         StartRoar();
@@ -479,7 +479,7 @@ void Em208Queen::SelectAttack() {
                 jump = false;
             }
             if (jump) {
-                atn::swprintf(text, gGameTextList->GetText(123), mIdTable->mName);
+                atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_QUEEN_JUMP), mIdTable->mName);
                 BattleTask::instance_->AddLogMessage(text);
                 StartJump(0, atn::Vector3(0.0f, 0.0f, 0.0f));
                 mJumpCount++;
@@ -493,7 +493,7 @@ void Em208Queen::SelectAttack() {
                 } else {
                     mTackleCount = 1;
                 }
-                atn::swprintf(text, gGameTextList->GetText(124), mIdTable->mName);
+                atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_QUEEN_DASH), mIdTable->mName);
                 BattleTask::instance_->AddLogMessage(text);
                 StartTackle(6, 0);
                 mNowHungryRate -= mHungryTackle;
@@ -501,11 +501,11 @@ void Em208Queen::SelectAttack() {
         } else if (mHungry == 1) {
             if (mNowHungryRate >= 1.0f) {
                 mHungry = 0;
-                atn::swprintf(text, gGameTextList->GetText(125), mIdTable->mName);
+                atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_QUEEN_RAGE), mIdTable->mName);
                 BattleTask::instance_->AddLogMessage(text);
             }
             if (mActionTimer > 45 && distance < 35.0f) {
-                atn::swprintf(text, gGameTextList->GetText(126), mIdTable->mName);
+                atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_QUEEN_ESCAPE), mIdTable->mName);
                 BattleTask::instance_->AddLogMessage(text);
                 StartCatch();
             }
@@ -519,7 +519,7 @@ void Em208Queen::UpdateJump() {
             mHungry = 1;
             wchar_t text[256];
             memset(text, 0, sizeof(text));
-            atn::swprintf(text, gGameTextList->GetText(127), mIdTable->mName);
+            atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_QUEEN_HUNGRY), mIdTable->mName);
             BattleTask::instance_->AddLogMessage(text);
         }
         SetAction(6);
@@ -787,7 +787,7 @@ void Em208Queen::UpdateTackle() {
                 mHungry = 1;
                 wchar_t text[256];
                 memset(text, 0, sizeof(text));
-                atn::swprintf(text, gGameTextList->GetText(127), mIdTable->mName);
+                atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_QUEEN_HUNGRY), mIdTable->mName);
                 BattleTask::instance_->AddLogMessage(text);
                 for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0;
                      player = player->GetNext()) {

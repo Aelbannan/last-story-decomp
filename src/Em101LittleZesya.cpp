@@ -488,7 +488,7 @@ void Em101LittleZesya::StartWarpToGoal() {
     mActionState = 0;
     wchar_t text[256];
     memset(text, 0, sizeof(text));
-    const wchar_t* format = gGameTextList->GetText(84);
+    const wchar_t* format = gGameTextList->GetText(ID_LOG_ENSP_ZESYA_LIT_JUMP);
     atn::swprintf(text, format, mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
     atn::Vector3 rotation(0.0f, atn::GetRotationFromDirection(mPosition - mHighJumpAttackGoal).y, 0.0f);
@@ -519,7 +519,7 @@ void Em101LittleZesya::StartHighJump() {
     mActionState = 0;
     wchar_t text[256];
     memset(text, 0, sizeof(text));
-    const wchar_t* format = gGameTextList->GetText(85);
+    const wchar_t* format = gGameTextList->GetText(ID_LOG_ENSP_ZESYA_LIT_JSLASH);
     atn::swprintf(text, format, mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
     SetJumpPoint();

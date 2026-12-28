@@ -97,9 +97,9 @@ ControlStagger::ControlStagger(CharaTask* owner, int time, int kind)
     model.SetMotionSpeed(0, 1.0f);
     if (GameVoice::instance_ != 0) {
         if (kind == 2) {
-            GameVoice::instance_->PlayBattleVoice(mOwner, 0x11, 0, 1.0f, 10.0f);
+            GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_FALL_OVER, 0, 1.0f, 10.0f);
         } else if (kind == 3) {
-            GameVoice::instance_->PlayBattleVoice(mOwner, 0x10, 0, 1.0f, 10.0f);
+            GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_EARTHQUAKE_FALL, 0, 1.0f, 10.0f);
         }
     }
 }
@@ -145,10 +145,10 @@ ControlSlip::ControlSlip(CharaTask* owner, int inPlace) : ControlBase(owner), mI
     model.SetMotionSpeed(0, 1.0f);
     mDirection = mOwner->GetDirection();
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
-        GameVoice::instance_->PlayBattleVoice(mOwner, 0x11, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_FALL_OVER, 0, 1.0f, 10.0f);
     }
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
-        GameVoice::instance_->PlayBattleVoice(mOwner, 0x12, 0x2D, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_AFTER_FALL_OVER, 0x2D, 1.0f, 10.0f);
     }
     if (mOwner->IsPlayer() && GameTask::instance_ != 0) {
         GameTask::instance_->SetGlobalFlag(

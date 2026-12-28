@@ -141,7 +141,7 @@ ControlThrust::ControlThrust(CharaTask* owner, CharaTask* target, atn::Vector3 o
     model.SetMotion(0, 0x20B, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
-        GameVoice::instance_->PlayBattleVoice(mOwner, 0x20, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_STRONG_SKILL_1, 0, 1.0f, 10.0f);
     }
 }
 
@@ -247,7 +247,7 @@ ControlThrustForCrab::ControlThrustForCrab(CharaTask* owner, CharaTask* target) 
     model.SetMotion(0, 0x20E, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.5f);
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
-        GameVoice::instance_->PlayBattleVoice(mOwner, 0x20, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_STRONG_SKILL_1, 0, 1.0f, 10.0f);
     }
 }
 
@@ -301,7 +301,7 @@ ControlThrustForKraken::ControlThrustForKraken(CharaTask* owner, Em302Kraken* ta
     model.SetMotionSpeed(0, 1.0f);
     model.SetMotionFrame(0, 23.0f);
     if (GameVoice::instance_ != 0) {
-        GameVoice::instance_->PlayBattleVoice(mOwner, 0x20, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_STRONG_SKILL_1, 0, 1.0f, 10.0f);
     }
 }
 
@@ -887,7 +887,7 @@ ControlThrown::ControlThrown(CharaTask* owner, const atn::Vector3& target, int t
         mStep = 1;
     }
     if (GameVoice::instance_ != 0) {
-        GameVoice::instance_->PlayBattleVoice(mOwner, 0x10, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_EARTHQUAKE_FALL, 0, 1.0f, 10.0f);
     }
 }
 
@@ -1213,7 +1213,7 @@ ControlThreadDead::ControlThreadDead(CharaTask* owner, CharaTask* enemy) : Contr
     model.SetMotion(0, 0x226, 1.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     if (GameVoice::instance_ != 0) {
-        GameVoice::instance_->PlayBattleVoice(owner, 0xA, 0x1E, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(owner, db::VoiceTable::VOICE_DEATH_1, 0x1E, 1.0f, 10.0f);
     }
 }
 

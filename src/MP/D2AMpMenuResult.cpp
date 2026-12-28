@@ -536,7 +536,7 @@ void D2AMpMenuResult::SetNewTitle(int exp, int, int) {
     char name[64] = {0};
     wchar_t text[256] = {0};
     gD2AMpMenuRankMark->SetMarkRank(exp, 0);
-    atn::swprintf(text, gGameTextList->GetText(445), Manager2::Instance()->GetRankName(exp));
+    atn::swprintf(text, gGameTextList->GetText(ID_MENU_RESULT), Manager2::Instance()->GetRankName(exp));
     mRankUp->GetVars().SetVariableString("check_msg", text);
     mRankUp->GetVars().SetVariableString("string0002(1)", gMpText->GetText(303));
 }

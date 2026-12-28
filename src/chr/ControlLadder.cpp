@@ -73,7 +73,8 @@ int ControlLadder::Execute() {
                         mOwner->SetMotionMoveFlags(0, 0, 0);
                         if (GameVoice::instance_ != 0 &&
                             (mOwner->GetType() == CharaTask::TYPE_PLAYER || rand() % 2 == 0)) {
-                            GameVoice::instance_->PlayBattleVoice(mOwner, 0xF, 0, 1.0f, 10.0f);
+                            GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_LADDER_END, 0, 1.0f,
+                                                                  10.0f);
                         }
                     }
                 } else {
@@ -90,7 +91,8 @@ int ControlLadder::Execute() {
                         mOwner->SetMotionMoveFlags(0, 0, 0);
                         if (GameVoice::instance_ != 0 &&
                             (mOwner->GetType() == CharaTask::TYPE_PLAYER || rand() % 2 == 0)) {
-                            GameVoice::instance_->PlayBattleVoice(mOwner, 0xF, 0, 1.0f, 10.0f);
+                            GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_LADDER_END, 0, 1.0f,
+                                                                  10.0f);
                         }
                     }
                 }
@@ -132,7 +134,7 @@ int ControlLadder::Execute() {
                     position = goal;
                     isClimbing = 0;
                     if (GameVoice::instance_ != 0 && (mOwner->GetType() == CharaTask::TYPE_PLAYER || rand() % 2 == 0)) {
-                        GameVoice::instance_->PlayBattleVoice(mOwner, 0xF, 0, 1.0f, 10.0f);
+                        GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_LADDER_END, 0, 1.0f, 10.0f);
                     }
                 }
             } else if (move < 0.0f) {
@@ -145,7 +147,7 @@ int ControlLadder::Execute() {
                     mMotionGoalPosition = goal;
                     isClimbing = 0;
                     if (GameVoice::instance_ != 0 && (mOwner->GetType() == CharaTask::TYPE_PLAYER || rand() % 2 == 0)) {
-                        GameVoice::instance_->PlayBattleVoice(mOwner, 0xF, 0, 1.0f, 10.0f);
+                        GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_LADDER_END, 0, 1.0f, 10.0f);
                     }
                 }
             }

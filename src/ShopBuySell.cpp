@@ -449,7 +449,9 @@ void ShopBuySell::DrawBuyList() {
             } else {
                 const ArmsParam* weapon = db::GetWeaponByItemId(shopItem->mItemId);
                 if (weapon != 0) {
-                    mMaterialList[i]->SetVariableString("itemName", gGameTextList->GetText(weapon->mKind + 235));
+                    mMaterialList[i]->SetVariableString("itemName",
+                                                        gGameTextList->GetText(
+                                                            weapon->mKind + ID_WEAPON_UNKNOWN_NAME_NONE));
                 } else {
                     mMaterialList[i]->SetVariableString("itemName", L"WEAPON");
                 }

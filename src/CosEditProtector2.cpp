@@ -80,7 +80,7 @@ void CosEditProtector::ExecColorMenu() {
             case 6:
             case 7:
                 if (db::IsArmorDress(db::GetEquipParam(0, equipment.mArmor[0].mNumber))) {
-                    MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, 261));
+                    MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, ID_CAMP_CANT_CHANGE_OPTION));
                     PlaySystemSe(11);
                     return;
                 }
@@ -92,7 +92,7 @@ void CosEditProtector::ExecColorMenu() {
                 break;
             case 9:
                 if (db::IsArmorDress(db::GetEquipParam(0, equipment.mArmor[0].mNumber))) {
-                    MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, 261));
+                    MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, ID_CAMP_CANT_CHANGE_OPTION));
                     PlaySystemSe(11);
                     return;
                 }
@@ -109,13 +109,13 @@ void CosEditProtector::ExecColorMenu() {
                 break;
             case 10:
                 if (db::IsArmorDress(db::GetEquipParam(0, equipment.mArmor[0].mNumber))) {
-                    MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, 261));
+                    MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, ID_CAMP_CANT_CHANGE_OPTION));
                     PlaySystemSe(11);
                     return;
                 }
                 ListParts();
                 if (mPartsLines[0].size() == 0) {
-                    MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, 262));
+                    MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, ID_CAMP_NONE_CHANGE_OPTION));
                     PlaySystemSe(11);
                     return;
                 }
@@ -123,7 +123,7 @@ void CosEditProtector::ExecColorMenu() {
                 break;
             case 11:
                 if (db::IsArmorDress(db::GetEquipParam(0, equipment.mArmor[0].mNumber))) {
-                    MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, 261));
+                    MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, ID_CAMP_CANT_CHANGE_OPTION));
                     PlaySystemSe(11);
                     return;
                 }
@@ -131,7 +131,7 @@ void CosEditProtector::ExecColorMenu() {
                 break;
             case 12:
                 if (db::IsArmorDress(db::GetEquipParam(0, equipment.mArmor[0].mNumber))) {
-                    MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, 261));
+                    MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, ID_CAMP_CANT_CHANGE_OPTION));
                     PlaySystemSe(11);
                     return;
                 }
@@ -203,7 +203,7 @@ void CosEditProtector::ExecColorSetLoad() {
         return;
     }
     if (mLoadSetDone != 0) {
-        gMenuCommonTask->OpenMessage(gGameTextList->GetText(443));
+        gMenuCommonTask->OpenMessage(gGameTextList->GetText(ID_COLOR_CHANGE));
         mLoadSetDone = 0;
         return;
     }
@@ -213,7 +213,7 @@ void CosEditProtector::ExecColorSetLoad() {
         int playerType = GetEditChara()->mPlayerType;
         PlayerEquipInfo& equipment = Inventory::Order()->GetEquipInfo(playerType);
         if (db::IsArmorDress(db::GetEquipParam(0, equipment.mArmor[0].mNumber))) {
-            MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, 261));
+            MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, ID_CAMP_CANT_CHANGE_OPTION));
             PlaySystemSe(11);
         } else if (mIsOtherSets == 1) {
             if (mOtherSetCursor < (int)mOtherSets.size()) {
@@ -224,7 +224,7 @@ void CosEditProtector::ExecColorSetLoad() {
                 PlaySystemSe(11);
             }
         } else if (Inventory::instance_->mSavedColors[mSetCursor].mColorNos[0] < 0) {
-            MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, 263));
+            MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, ID_CAMP_EMPTY_PRESET_COLOR));
             PlaySystemSe(11);
         } else {
             gMenuCommonTask->SetCheckMessage(4, 1);
@@ -277,7 +277,7 @@ void CosEditProtector::ExecColorSetSave() {
             for (int i = 0; i < 8; i++) {
                 set.mColorNos[i] = colors.mColorNos[i];
             }
-            gMenuCommonTask->OpenMessage(gGameTextList->GetText(280));
+            gMenuCommonTask->OpenMessage(gGameTextList->GetText(ID_SAVE_END));
             UpdateColorSetList();
             PlaySystemSe(12);
         } else {
@@ -291,7 +291,7 @@ void CosEditProtector::ExecColorSetSave() {
         int playerType = GetEditChara()->mPlayerType;
         PlayerEquipInfo& equipment = Inventory::Order()->GetEquipInfo(playerType);
         if (db::IsArmorDress(db::GetEquipParam(0, equipment.mArmor[0].mNumber))) {
-            MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, 261));
+            MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, ID_CAMP_CANT_CHANGE_OPTION));
             PlaySystemSe(11);
         } else {
             gMenuCommonTask->SetCheckMessage(3, 1);

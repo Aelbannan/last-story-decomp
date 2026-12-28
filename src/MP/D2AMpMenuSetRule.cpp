@@ -108,7 +108,7 @@ void D2AMpMenuSetRule::SetState(int state) {
         case STATE_RESET:
             gD2ACommonDialog->OpenYesNo(0, 1.0f, 1, 0);
             gD2ACommonDialog->ShowLayouts();
-            gD2ACommonDialog->SetTextLine(gGameTextList->GetText(446), 0);
+            gD2ACommonDialog->SetTextLine(gGameTextList->GetText(ID_SET_DEFALT), 0);
             mCursor = cursor;
             break;
         case STATE_CLOSE:

@@ -856,7 +856,7 @@ void Em302KrakenMp::StartLaserCharge() {
     mPositionOffset = atn::constant::VEC3_ZERO;
     wchar_t text[256];
     memset(text, 0, sizeof(text));
-    const wchar_t* format = gGameTextList->GetText(155);
+    const wchar_t* format = gGameTextList->GetText(ID_LOG_ENSP_GSHADE_CHARGE);
     atn::swprintf(text, format, mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
 }

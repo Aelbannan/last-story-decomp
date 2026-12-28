@@ -14,6 +14,7 @@
 #include "atn/StringUtil.h"
 #include "db/CharaParam.h"
 #include "db/MapTable.h"
+#include "Event/ActionMisc.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -240,34 +241,34 @@ void DialogHead::Render(atn::RenderManager* render) {
 }
 
 // Inlined in 0x80227434, where the text is destroyed before the number is used. The name is descriptive.
-static int GetFaceMotionNo(int expression, int number) {
+static int GetFaceMotionNo(int mood, int moodId) {
     std::string name = "CH_FACE_";
-    switch (expression) {
-        case 0:
+    switch (mood) {
+        case ActionDialogSpeaker::MOOD_DEFAULT:
             name += "DFN";
             break;
-        case 1:
+        case ActionDialogSpeaker::MOOD_ANGRY:
             name += "ANG";
             break;
-        case 2:
+        case ActionDialogSpeaker::MOOD_SAD:
             name += "SAD";
             break;
-        case 3:
+        case ActionDialogSpeaker::MOOD_HAPPY:
             name += "SML";
             break;
     }
-    name += atn::Format("%02d", number);
+    name += atn::Format("%02d", moodId);
     return db::GetMotionIdFromMotionName(name.c_str());
 }
 
 // 0x80227434
-void DialogHead::SetFace(int expression, int number, int isRight) {
+void DialogHead::SetFace(int mood, int moodId, int isRight) {
     float frame = Config::instance_->mDialog.mUseWaitMotion ? 0.0f : 1.0f;
-    if (mFaces[expression][number][isRight]) {
-        mFaceControl.SetMotionParts(mFaces[expression][number][isRight]->GetMotionParts(), true, true, 1.0f, frame);
-        mFaceControl.SetNodeVariationList(mFaces[expression][number][isRight]->GetNodeVariationList());
+    if (mFaces[mood][moodId][isRight]) {
+        mFaceControl.SetMotionParts(mFaces[mood][moodId][isRight]->GetMotionParts(), true, true, 1.0f, frame);
+        mFaceControl.SetNodeVariationList(mFaces[mood][moodId][isRight]->GetNodeVariationList());
     } else {
-        int motionNo = GetFaceMotionNo(expression, number);
+        int motionNo = GetFaceMotionNo(mood, moodId);
         if (motionNo < 0 || mModel.GetMotion(motionNo) == 0) {
             motionNo = 180;
         }
@@ -280,42 +281,42 @@ void DialogHead::SetFace(int expression, int number, int isRight) {
 }
 
 // 0x80227A94
-bool DialogHead::GetFacePath(char* path, int expression, int number, int isRight) const {
+bool DialogHead::GetFacePath(char* path, int mood, int moodId, int isRight) const {
     std::string chara = "";
     if (mChara != 0 && mChara->GetModel()->GetChunk() != 0) {
         chara = atn::FileGetLeaf(mChara->GetModel()->GetName()).substr(0, 5);
     }
-    const char* expressionName = "";
-    switch (expression) {
-        case 0:
-            expressionName = "dfn";
+    const char* moodName = "";
+    switch (mood) {
+        case ActionDialogSpeaker::MOOD_DEFAULT:
+            moodName = "dfn";
             break;
-        case 1:
-            expressionName = "ang";
+        case ActionDialogSpeaker::MOOD_ANGRY:
+            moodName = "ang";
             break;
-        case 2:
-            expressionName = "sad";
+        case ActionDialogSpeaker::MOOD_SAD:
+            moodName = "sad";
             break;
-        case 3:
-            expressionName = "sml";
+        case ActionDialogSpeaker::MOOD_HAPPY:
+            moodName = "sml";
             break;
     }
-    sprintf(path, "/database/chara/face/ce_%s_%s%02d_%s.face", chara.c_str(), expressionName, number,
+    sprintf(path, "/database/chara/face/ce_%s_%s%02d_%s.face", chara.c_str(), moodName, moodId,
             isRight ? "r" : "l");
     return atn::FileExist(path);
 }
 
 // 0x80227D2C
-void DialogHead::LoadFace(int expression, int number) {
-    if (!mFaces[expression][number][0] && !mFaces[expression][number][1]) {
+void DialogHead::LoadFace(int mood, int moodId) {
+    if (!mFaces[mood][moodId][0] && !mFaces[mood][moodId][1]) {
         char path[256];
-        if (GetFacePath(path, expression, number, 0)) {
-            mFaces[expression][number][0].reset(new (MEMORY_TAG_4, "", "", 0) CharaFaceData);
-            mFaces[expression][number][0]->LoadRequest(path);
+        if (GetFacePath(path, mood, moodId, 0)) {
+            mFaces[mood][moodId][0].reset(new (MEMORY_TAG_4, "", "", 0) CharaFaceData);
+            mFaces[mood][moodId][0]->LoadRequest(path);
         }
-        if (GetFacePath(path, expression, number, 1)) {
-            mFaces[expression][number][1].reset(new (MEMORY_TAG_4, "", "", 0) CharaFaceData);
-            mFaces[expression][number][1]->LoadRequest(path);
+        if (GetFacePath(path, mood, moodId, 1)) {
+            mFaces[mood][moodId][1].reset(new (MEMORY_TAG_4, "", "", 0) CharaFaceData);
+            mFaces[mood][moodId][1]->LoadRequest(path);
         }
     }
 }

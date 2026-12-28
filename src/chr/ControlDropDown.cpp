@@ -51,7 +51,7 @@ int ControlDropDown::Execute() {
         if (mOwner->mVelocity.y > -0.01f) {
             model.SetMotion(0, 105, 0.0f, 0, 0, 0.1f, 1);
             if (!mOwner->mInWater && GameVoice::instance_ != 0 && (rand() % 2) == 0) {
-                GameVoice::instance_->PlayBattleVoice(mOwner, 14, 0, 1.0f, 10.0f);
+                GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_CLIMB_OVER_LAND, 0, 1.0f, 10.0f);
             }
         } else {
             atn::Vector3 v(mOwner->mVelocity);
@@ -68,7 +68,8 @@ int ControlDropDown::Execute() {
                 if (MP::Manager2::Instance() != 0) {
                     model.SetMotion(0, 105, 0.0f, 0, 0, 0.1f, 1);
                     if (!mOwner->mInWater && GameVoice::instance_ != 0 && (rand() % 2) == 0) {
-                        GameVoice::instance_->PlayBattleVoice(mOwner, 14, 0, 1.0f, 10.0f);
+                        GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_CLIMB_OVER_LAND, 0, 1.0f,
+                                                              10.0f);
                     }
                     mUnk2D = true;
                 } else {

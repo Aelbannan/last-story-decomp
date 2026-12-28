@@ -1396,7 +1396,7 @@ void ShopUpGrade::DrawDetails(Entry* entry) {
             if (entry->mIsKnown != 0) {
                 MenuCommonTask::GetInstance()->SetHelp(weapon->mHelp, 0);
             } else {
-                MenuCommonTask::GetInstance()->SetHelp(GetMenuText(1, 347), 0);
+                MenuCommonTask::GetInstance()->SetHelp(GetMenuText(1, ID_SHOP_UNAPPRAISED_DESC), 0);
             }
         }
     } else if (db::IsArmorItemId(item->mId)) {
@@ -1412,7 +1412,7 @@ void ShopUpGrade::DrawDetails(Entry* entry) {
             if (entry->mIsKnown != 0) {
                 MenuCommonTask::GetInstance()->SetHelp(armor->mHelp, 0);
             } else {
-                MenuCommonTask::GetInstance()->SetHelp(GetMenuText(1, 347), 0);
+                MenuCommonTask::GetInstance()->SetHelp(GetMenuText(1, ID_SHOP_UNAPPRAISED_DESC), 0);
             }
         }
     }
@@ -1510,7 +1510,8 @@ void ShopUpGrade::SetItemTexts(Layout* layout, const db::Item* item, int price, 
         if (isKnown == 0) {
             const ArmsParam* weapon = db::GetWeaponByItemId(item->mId);
             if (weapon != 0) {
-                layout->SetVariableString("itemName", gGameTextList->GetText(weapon->mKind + 235));
+                layout->SetVariableString("itemName",
+                                          gGameTextList->GetText(weapon->mKind + ID_WEAPON_UNKNOWN_NAME_NONE));
             } else {
                 layout->SetVariableString("itemName", L"--");
             }

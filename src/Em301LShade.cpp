@@ -769,7 +769,7 @@ int Em301LShade::SelectAttack() {
                 StartMotion(0x145, 0);
                 wchar_t text[256];
                 memset(text, 0, sizeof(text));
-                const wchar_t* format = gGameTextList->GetText(145);
+                const wchar_t* format = gGameTextList->GetText(ID_LOG_ENSP_LSHADE_SWING);
                 atn::swprintf(text, format, mIdTable->mName);
                 BattleTask::instance_->AddLogMessage(text);
             } else {
@@ -799,7 +799,7 @@ int Em301LShade::UpdateHiddenWait() {
         StartDisappear();
         wchar_t text[256];
         memset(text, 0, sizeof(text));
-        const wchar_t* format = gGameTextList->GetText(144);
+        const wchar_t* format = gGameTextList->GetText(ID_LOG_ENSP_LSHADE_INVISIBLE);
         atn::swprintf(text, format, mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
     }
@@ -860,7 +860,7 @@ void Em301LShade::UpdateShadesAttack() {
     }
     if (mActionTimer == 65) {
         BattleTask::instance_->Explode(this, skill, mHitId, mAttackPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
-        const wchar_t* format = gGameTextList->GetText(138);
+        const wchar_t* format = gGameTextList->GetText(ID_LOG_ENSP_LSHADE_SHADETH_SHOOT);
         atn::swprintf(text, format, mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
         atn::SE::Play("SE_EM301_002", mAttackPosition, 1.0f, 0, -1);
@@ -951,7 +951,7 @@ void Em301LShade::UpdateRoar() {
         }
         wchar_t text[256];
         memset(text, 0, sizeof(text));
-        const wchar_t* format = gGameTextList->GetText(141);
+        const wchar_t* format = gGameTextList->GetText(ID_LOG_ENSP_LSHADE_SHOUT);
         atn::swprintf(text, format, mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
     }
@@ -964,7 +964,7 @@ void Em301LShade::UpdateCallEnemies() {
         atn::EffectManager::instance_->PlayEfp(mSk006aEfp, &mModel, offset, atn::constant::VEC3_ZERO, 1.0f);
         wchar_t text[256];
         memset(text, 0, sizeof(text));
-        const wchar_t* format = gGameTextList->GetText(142);
+        const wchar_t* format = gGameTextList->GetText(ID_LOG_ENSP_LSHADE_MIST);
         atn::swprintf(text, format, mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
     }
@@ -1025,7 +1025,7 @@ void Em301LShade::AppearAtPoint(int no) {
     }
     wchar_t text[256];
     memset(text, 0, sizeof(text));
-    const wchar_t* format = gGameTextList->GetText(143);
+    const wchar_t* format = gGameTextList->GetText(ID_LOG_ENSP_LSHADE_APPERE);
     atn::swprintf(text, format, mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
     mUnk1504 = 0;
@@ -1198,7 +1198,7 @@ void Em301LShade::ReviveReinforcements(int phase) {
     }
     wchar_t text[256];
     memset(text, 0, sizeof(text));
-    const wchar_t* format = gGameTextList->GetText(147);
+    const wchar_t* format = gGameTextList->GetText(ID_LOG_ENSP_LSHADE_SUMMON);
     atn::swprintf(text, format, mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
 }

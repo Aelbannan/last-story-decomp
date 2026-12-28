@@ -129,37 +129,37 @@ struct LogLine {
 };
 static const LogLine LOG_LINES[] = {
     {0, 0xFFFFCCFF, 0},
-    {1, 0xFF7FFF7F, 0},
-    {2, 0xFF7FFF7F, 0},
-    {3, 0xFF7FFF7F, 0},
-    {4, 0xFF7FFF7F, 0},
-    {6, 0xFFFF7F7F, 0},
-    {7, 0xFF7FFFFF, 0},
-    {8, 0xFFFF7F7F, 1},
-    {9, 0xFF7FFFFF, 0},
-    {10, 0xFFFF7F7F, 0},
-    {11, 0xFF7FFFFF, 0},
-    {12, 0xFFFF7F7F, 0},
-    {13, 0xFFFF7F7F, 0},
-    {14, 0xFF7FFFFF, 0},
-    {14, 0xFF7FFFFF, 0},
-    {17, 0xFF7F7FFF, 0},
-    {18, 0xFFFFD700, 0},
-    {19, 0xFFFFD700, 0},
-    {20, 0xFFFFD700, 0},
-    {21, 0xFFFFD700, 0},
-    {22, 0xFFFFD700, 0},
+    {ID_LOG_GET_ITEM, 0xFF7FFF7F, 0},
+    {ID_LOG_GET_APPRAISE_ITEM, 0xFF7FFF7F, 0},
+    {ID_LOG_GET_MONEY, 0xFF7FFF7F, 0},
+    {ID_LOG_LOST_MONEY, 0xFF7FFF7F, 0},
+    {ID_LOG_SURROUNDED, 0xFFFF7F7F, 0},
+    {ID_LOG_ENEMY_DEAD, 0xFF7FFFFF, 0},
+    {ID_LOG_FRIEND_DEAD, 0xFFFF7F7F, 1},
+    {ID_LOG_ENEMY_BAD_CONDITION, 0xFF7FFFFF, 0},
+    {ID_LOG_FRIEND_BAD_CONDITION, 0xFFFF7F7F, 0},
+    {ID_LOG_ENEMY_BAD_CONDITION_REGIST, 0xFF7FFFFF, 0},
+    {ID_LOG_FRIEND_BAD_CONDITION_REGIST, 0xFFFF7F7F, 0},
+    {ID_LOG_ENEMY_SKILL, 0xFFFF7F7F, 0},
+    {ID_LOG_FRIEND_SKILL, 0xFF7FFFFF, 0},
+    {ID_LOG_FRIEND_SKILL, 0xFF7FFFFF, 0},
+    {ID_LOG_CHECK_POINT, 0xFF7F7FFF, 0},
+    {ID_LOG_GROWTH_LEVEL, 0xFFFFD700, 0},
+    {ID_LOG_GROWTH_HP, 0xFFFFD700, 0},
+    {ID_LOG_GROWTH_ATK, 0xFFFFD700, 0},
+    {ID_LOG_GROWTH_DEF, 0xFFFFD700, 0},
+    {ID_LOG_LEARN_SKILL, 0xFFFFD700, 0},
     {0, 0xFFFFD700, 0},
-    {30, 0xFF7FFF7F, 0},
-    {243, 0xFFFFD700, 0},
-    {244, 0xFFFFD700, 0},
-    {245, 0xFFFFD700, 0},
-    {246, 0xFFFFD700, 0},
-    {247, 0xFFFFD700, 0},
-    {248, 0xFFFFD700, 0},
-    {255, 0xFFFFD700, 0},
-    {256, 0xFFFFD700, 0},
-    {257, 0xFFFFD700, 0},
+    {ID_LOG_REVIVE, 0xFF7FFF7F, 0},
+    {ID_DOPING_HP, 0xFFFFD700, 0},
+    {ID_DOPING_ATK, 0xFFFFD700, 0},
+    {ID_DOPING_DEF, 0xFFFFD700, 0},
+    {ID_DOPING_MATK, 0xFFFFD700, 0},
+    {ID_DOPING_MDEF, 0xFFFFD700, 0},
+    {ID_DOPING_AGI, 0xFFFFD700, 0},
+    {ID_DOPING_SKILL_HASTE, 0xFFFFD700, 0},
+    {ID_DOPING_SKILL_GATHERING, 0xFFFFD700, 0},
+    {ID_DOPING_ARROW_DAMAGE, 0xFFFFD700, 0},
 };
 
 static const char* const SE_NAME[] = {
@@ -2455,7 +2455,8 @@ int BattleTask::ApplyHit(AttackInfo& info) {
                                 AddWeaponSPLog(attacker->mStatus.FindWeaponSP(60), attacker);
                                 wchar_t text[256];
                                 const db::CharaIdTable* data = attacker->GetCharaIdTable();
-                                atn::swprintf(text, gGameTextList->GetText(15), data->mName, item->mName, num);
+                                atn::swprintf(text, gGameTextList->GetText(ID_LOG_SKL_STEAL), data->mName, item->mName,
+                                              num);
                                 if (Config::instance_->mLogMessageMode > 0 && LogMessageTask::instance_ != 0) {
                                     LogMessageTask::instance_->AddMessage(text, 0xFFFFCCFF, 0, 0);
                                 }
@@ -2755,7 +2756,8 @@ int BattleTask::ApplyHit(AttackInfo& info) {
             target->mLastAttacker = attacker;
             if (attacker->mType == CharaTask::TYPE_FRIEND) {
                 GameUI::instance_->PlayOneshotIcon(4, attacker);
-                GameVoice::instance_->PlayBattleVoice(attacker, 28, 15, 1.0f, 10.0f);
+                GameVoice::instance_->PlayBattleVoice(attacker, db::VoiceTable::VOICE_ENEMY_DEFEATED_1, 15, 1.0f,
+                                                      10.0f);
             }
             for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
                  gimmick = gimmick->GetNext()) {
@@ -5056,62 +5058,62 @@ void BattleTask::PopupCondition(const atn::Vector3& position, unsigned int condi
     int type = 3;
     switch (condition) {
         case CharaStatus::COND_POISON:
-            text = gGameTextList->GetText(32);
+            text = gGameTextList->GetText(ID_POPUP_COND_POISON);
             break;
         case CharaStatus::COND_WEAK_POISON:
-            text = gGameTextList->GetText(48);
+            text = gGameTextList->GetText(ID_POPUP_COND_POISON_MILD);
             break;
         case CharaStatus::COND_CONFUSION:
-            text = gGameTextList->GetText(33);
+            text = gGameTextList->GetText(ID_POPUP_COND_CONFUSE);
             break;
         case CharaStatus::COND_SILENCE:
-            text = gGameTextList->GetText(34);
+            text = gGameTextList->GetText(ID_POPUP_COND_SILENCE);
             break;
         case CharaStatus::COND_SLEEP:
-            text = gGameTextList->GetText(35);
+            text = gGameTextList->GetText(ID_POPUP_COND_SLEEP);
             break;
         case CharaStatus::COND_DEAD:
-            text = gGameTextList->GetText(36);
+            text = gGameTextList->GetText(ID_POPUP_COND_DEAD);
             break;
         case CharaStatus::COND_STONE:
-            text = gGameTextList->GetText(37);
+            text = gGameTextList->GetText(ID_POPUP_COND_STONE);
             break;
         case CharaStatus::COND_PARALYSIS:
-            text = gGameTextList->GetText(38);
+            text = gGameTextList->GetText(ID_POPUP_COND_PARALYZE);
             break;
         case CharaStatus::COND_SHADE:
-            text = gGameTextList->GetText(39);
+            text = gGameTextList->GetText(ID_POPUP_COND_BETRAY);
             break;
         case CharaStatus::COND_DIZZY:
-            text = gGameTextList->GetText(40);
+            text = gGameTextList->GetText(ID_POPUP_COND_PIYO);
             break;
         case CharaStatus::COND_BETOBETO:
-            text = gGameTextList->GetText(41);
+            text = gGameTextList->GetText(ID_POPUP_COND_BETO);
             break;
         case CharaStatus::COND_CHARM:
-            text = gGameTextList->GetText(42);
+            text = gGameTextList->GetText(ID_POPUP_COND_CHARM);
             break;
         case CharaStatus::COND_SHIELD_BREAK:
-            text = gGameTextList->GetText(43);
+            text = gGameTextList->GetText(ID_POPUP_COND_SHIELD_BREAK);
             break;
         case CharaStatus::COND_GUARD_BREAK:
-            text = gGameTextList->GetText(59);
+            text = gGameTextList->GetText(ID_POPUP_GUARD_BREAK);
             break;
         case CharaStatus::COND_SLOW:
         case CharaStatus::COND_WEAK_SLOW:
-            text = gGameTextList->GetText(45);
+            text = gGameTextList->GetText(ID_POPUP_COND_SLOW);
             break;
         case CharaStatus::COND_GATHERING_SLOW:
-            text = gGameTextList->GetText(46);
+            text = gGameTextList->GetText(ID_POPUP_COND_HATE_SLOW);
             break;
         case CharaStatus::COND_LEVEL_DOWN:
-            text = gGameTextList->GetText(47);
+            text = gGameTextList->GetText(ID_POPUP_COND_LEVELDOWN);
             break;
         case CharaStatus::COND_STOP:
-            text = gGameTextList->GetText(49);
+            text = gGameTextList->GetText(ID_POPUP_COND_STOP);
             break;
         case CharaStatus::COND_SLIP:
-            text = gGameTextList->GetText(50);
+            text = gGameTextList->GetText(ID_POPUP_COND_SLIP);
             type = 4;
             break;
     }
@@ -5142,7 +5144,7 @@ void BattleTask::AddLogEvent(int kind, const CharaTask* chara, int value, int nu
             if (item != 0) {
                 atn::swprintf(text, gGameTextList->GetText(line.mTextId), item->mName, num);
             } else {
-                atn::swprintf(text, gGameTextList->GetText(23), value);
+                atn::swprintf(text, gGameTextList->GetText(ID_LOG_NO_ITEM), value);
             }
             break;
         }
@@ -5150,10 +5152,10 @@ void BattleTask::AddLogEvent(int kind, const CharaTask* chara, int value, int nu
             important = 1;
             const ArmsParam* weapon = db::GetWeaponByItemId(value);
             if (weapon != 0) {
-                const wchar_t* name = gGameTextList->GetText(weapon->mKind + 235);
+                const wchar_t* name = gGameTextList->GetText(weapon->mKind + ID_WEAPON_UNKNOWN_NAME_NONE);
                 atn::swprintf(text, gGameTextList->GetText(line.mTextId), name, num);
             } else {
-                atn::swprintf(text, gGameTextList->GetText(23), value);
+                atn::swprintf(text, gGameTextList->GetText(ID_LOG_NO_ITEM), value);
             }
             break;
         }
@@ -5187,7 +5189,7 @@ void BattleTask::AddLogEvent(int kind, const CharaTask* chara, int value, int nu
             if (skill != 0 && chara != 0 && chara->mIdTable != 0) {
                 atn::swprintf(text, gGameTextList->GetText(line.mTextId), chara->mIdTable->mName, skill->mName);
             } else {
-                atn::swprintf(text, gGameTextList->GetText(24), value);
+                atn::swprintf(text, gGameTextList->GetText(ID_LOG_NO_SKILL), value);
             }
             break;
         }
@@ -5197,7 +5199,7 @@ void BattleTask::AddLogEvent(int kind, const CharaTask* chara, int value, int nu
                 const wchar_t* name = growth->mName.c_str();
                 atn::swprintf(text, gGameTextList->GetText(line.mTextId), chara->mIdTable->mName, name);
             } else {
-                atn::swprintf(text, gGameTextList->GetText(24), value);
+                atn::swprintf(text, gGameTextList->GetText(ID_LOG_NO_SKILL), value);
             }
             break;
         }
@@ -5253,7 +5255,7 @@ void BattleTask::AddWeaponSPLog(const db::wp::SP* sp, const CharaTask* chara) {
     }
     wchar_t text[256];
     memset(text, 0, sizeof(text));
-    const wchar_t* format = gGameTextList->GetText(69);
+    const wchar_t* format = gGameTextList->GetText(ID_LOG_WPSP);
     wchar_t name[256];
     memset(name, 0, sizeof(name));
     if (MakeSpTypeText(name, sp)) {
@@ -5515,7 +5517,7 @@ void BattleTask::SetSurroundEffect(CharaTask* chara) {
                                            1);
     PopupTask::PopupText param;
     param.mType = 5;
-    param.mText = gGameTextList->GetText(62);
+    param.mText = gGameTextList->GetText(ID_POPUP_SURROUND);
     param.mPosition.Set(0.0f, 3.0f, 0.0f);
     param.mNode = chara->GetModel()->GetNodeMatrix("neck");
     if (param.mNode == 0) {
@@ -6171,9 +6173,10 @@ void BattleTask::StartAutoSkill(int condition, CharaTask* chara, CharaTask* targ
                         const db::Item* item = db::GetItem(itemId);
                         if (item != 0) {
                             const db::CharaIdTable* data = chara->mIdTable;
-                            atn::swprintf(text, gGameTextList->GetText(15), data->mName, item->mName, num);
+                            atn::swprintf(text, gGameTextList->GetText(ID_LOG_SKL_STEAL), data->mName, item->mName,
+                                          num);
                         } else {
-                            atn::swprintf(text, gGameTextList->GetText(23), itemId);
+                            atn::swprintf(text, gGameTextList->GetText(ID_LOG_NO_ITEM), itemId);
                         }
                         if (Config::instance_->mLogMessageMode > 0 && LogMessageTask::instance_ != 0) {
                             LogMessageTask::instance_->AddMessage(text, 0xFFFFCCFF, 0, 0);

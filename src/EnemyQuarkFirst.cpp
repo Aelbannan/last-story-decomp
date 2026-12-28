@@ -468,7 +468,7 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
         mModel.SetMotion(0, 54, 0.0f, 0, 1, 0.1f, 1);
         mModel.SetMotionSpeed(0, 1.0f);
         if (GameVoice::instance_ != 0) {
-            GameVoice::instance_->PlayBattleVoice(this, 2, 0, 1.0f, 10.0f);
+            GameVoice::instance_->PlayBattleVoice(this, db::VoiceTable::VOICE_STRONG_ATTACK_1, 0, 1.0f, 10.0f);
         }
         break;
     }

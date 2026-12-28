@@ -11,6 +11,7 @@
 #include "CrowdManager.h"
 #include "EnemyManager.h"
 #include "EnemyTask.h"
+#include "Event/ActionActor.h"
 #include "Event/Actor.h"
 #include "Event/Dialog.h"
 #include "Event/Manager.h"
@@ -515,7 +516,7 @@ void Sequence::LoadResources() {
                             if (channel->mType == ActionType::TYPE_ACTOR_SETTING) {
                                 for (int l = 0; l < channel->GetActionCount(); l++) {
                                     Action* action = channel->GetAction(l);
-                                    if (action->GetParamInt(0) == 2) {
+                                    if (action->GetParamInt(0) == ActionActorSetting::TYPE_EQUIP) {
                                         Actor* actor = mActors.Find(section->mId);
                                         int number = action->GetParam(1)->mShort[1];
                                         actor->HasEquipment(number, action->GetParam(1)->mShort[0]);

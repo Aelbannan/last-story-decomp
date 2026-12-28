@@ -794,34 +794,34 @@ void MenuCommonTask::SetCheckMessage(int no, int isYes) {
     if (mCampInfo2 != 0) {
         switch (no) {
         case 0:
-            mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, 260));
+            mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, ID_CAMP_MOVE_MAP));
             break;
         case 1:
-            mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, 264));
+            mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, ID_CAMP_EXIT_GAME));
             break;
         case 2:
-            mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, 265));
+            mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, ID_CAMP_CONTINUE));
             break;
         case 3:
-            mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, 266));
+            mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, ID_CAMP_SAVE_COLORSET));
             break;
         case 4:
-            mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, 267));
+            mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, ID_CAMP_LOAD_COLORSET));
             break;
         case 7:
-            mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, 268));
+            mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, ID_CAMP_EQUIP_MAX));
             break;
         case 8:
-            mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, 270));
+            mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, ID_CAMP_OPTION_DEFAULT));
             break;
         case 9:
-            mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, 271));
+            mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, ID_CAMP_END_TRAINING));
             break;
         case 10:
-            mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, 272));
+            mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, ID_CAMP_END_REVISIT));
             break;
         default:
-            mCampInfo2->GetVars().SetVariableString("check_msg", gGameTextList->GetText(438));
+            mCampInfo2->GetVars().SetVariableString("check_msg", gGameTextList->GetText(ID_OVERWRITE));
             break;
         }
         mIsQuestionOpen = 1;
@@ -903,7 +903,7 @@ void MenuCommonTask::DrawItemName(int itemId) {
     if (item != 0) {
         wchar_t text[128];
         float y = 120.0f;
-        atn::swprintf(text, gGameTextList->GetText(439), item->mName);
+        atn::swprintf(text, gGameTextList->GetText(ID_ITEM_NAME), item->mName);
         float width = atn::Font::instance_->GetFontSizeUnicode(14.0f, text, true, 1, 0.0f);
         atn::DrawHelper::instance_->DrawFontU(590.0f - width, y, 0.0f, 14.0f, 14.0f, text, 0xFFFFFFFF, true, 1, 0.0f,
                                               false, 0, 0.0f, 0.0f, 0xFF000000);

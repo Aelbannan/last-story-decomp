@@ -894,7 +894,7 @@ public:
     bool HasSwordArms() const;  // 0x8014FCC4, name descriptive
     bool HasCrossbow() const;  // 0x8014FCE8, name descriptive
     bool fn_8014FD0C() const;  // weapon of category 2
-    int GetAiKind() const;  // 0x8015487C, name descriptive: kind of the character for its AI, 0 to 5
+    int GetAiKind() const;  // 0x8015487C, name descriptive: StrategyAi::AI_KIND_
     void UpdateAITable();  // 0x80154C08, name descriptive
     // 0x8015061C, name descriptive: would an attack of that character continue the combo
     int IsComboFromTeam(const CharaTask* chara) const;

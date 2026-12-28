@@ -932,7 +932,7 @@ void D2AMpMenuSetMessage::FindMessages() {
     mSelectBase->SetVInt("string0038(1)", mCount == 0 ? 0 : mTop + mCursor + 1, 0);
     mSelectBase->GetVars().SetVariableString("string0039(1)", L"/");
     mSelectBase->GetVars().SetVariableString("string0035(1)", L"$B-");
-    mSelectBase->GetVars().SetVariableString("string0029(1)", gGameTextList->GetText(444));
+    mSelectBase->GetVars().SetVariableString("string0029(1)", gGameTextList->GetText(ID_VOICE_START));
 }
 
 void D2AMpMenuSetMessage::ScrollMessages(int delta) {

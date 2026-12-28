@@ -460,7 +460,7 @@ void PopupTask::Draw() {
         if (text->mUnk18 != 0) {
             color = text->mUnk18 > 0 ? 0x7FFF7F : 0xFF0000;
             color |= alpha;
-            atn::swprintf(buffer, gGameTextList->GetText(52));
+            atn::swprintf(buffer, gGameTextList->GetText(ID_POPUP_LV_RECOVER));
             float width = atn::Font::instance_->GetFontSizeUnicode(size, buffer, true, 1, 0.0f);
             x = screen.x - width * 0.5f;
             y -= size * 1.2f;
@@ -604,7 +604,7 @@ void PopupTask::Draw() {
         }
 
         if ((text->mFlags & AttackInfo::FLAG_DIVING) == AttackInfo::FLAG_DIVING) {
-            wcscpy(buffer, gGameTextList->GetText(53));
+            wcscpy(buffer, gGameTextList->GetText(ID_POPUP_DODGE));
             float height = 0.6f * size;
             float width = atn::Font::instance_->GetFontSizeUnicode(height, buffer, true, 1, 0.0f);
             x = screen.x - width * 0.5f;
@@ -621,13 +621,13 @@ void PopupTask::Draw() {
                                         (text->mFlags & AttackInfo::FLAG_SHIELD) == AttackInfo::FLAG_SHIELD ||
                                         (text->mFlags & AttackInfo::FLAG_PROTECTED) == AttackInfo::FLAG_PROTECTED)) {
             if ((text->mFlags & AttackInfo::FLAG_NO_DAMAGE) == AttackInfo::FLAG_NO_DAMAGE) {
-                wcscpy(buffer, gGameTextList->GetText(57));
+                wcscpy(buffer, gGameTextList->GetText(ID_POPUP_PERFECT_GUARD));
             } else if ((text->mFlags & AttackInfo::FLAG_SHIELD) == AttackInfo::FLAG_SHIELD) {
-                wcscpy(buffer, gGameTextList->GetText(65));
+                wcscpy(buffer, gGameTextList->GetText(ID_POPUP_SHIELD_DAMAGE));
             } else if ((text->mFlags & AttackInfo::FLAG_PROTECTED) == AttackInfo::FLAG_PROTECTED) {
-                wcscpy(buffer, gGameTextList->GetText(66));
+                wcscpy(buffer, gGameTextList->GetText(ID_POPUP_BARRIER_GUARD));
             } else {
-                wcscpy(buffer, gGameTextList->GetText(55));
+                wcscpy(buffer, gGameTextList->GetText(ID_POPUP_GUARD));
             }
             float height = 0.8f * size;
             float width = atn::Font::instance_->GetFontSizeUnicode(height, buffer, true, 1, 0.0f);
@@ -646,7 +646,7 @@ void PopupTask::Draw() {
         }
 
         if ((text->mFlags & 0x4000) == 0x4000) {
-            wcscpy(buffer, gGameTextList->GetText(58));
+            wcscpy(buffer, gGameTextList->GetText(ID_POPUP_GUARD_COUNTER));
             float height = 0.6f * size;
             float width = atn::Font::instance_->GetFontSizeUnicode(height, buffer, true, 1, 0.0f);
             x = screen.x - width * 0.5f;
@@ -658,7 +658,7 @@ void PopupTask::Draw() {
         }
 
         if ((text->mFlags & AttackInfo::FLAG_GUARD_BREAK) == AttackInfo::FLAG_GUARD_BREAK) {
-            wcscpy(buffer, gGameTextList->GetText(59));
+            wcscpy(buffer, gGameTextList->GetText(ID_POPUP_GUARD_BREAK));
             float width = atn::Font::instance_->GetFontSizeUnicode(size, buffer, true, 1, 0.0f);
             x = screen.x - width * 0.5f;
             y -= size * 1.2f;

@@ -35,8 +35,8 @@ public:
 
     void SetSettings(const Config::DialogHeadConfig& settings) { mSettings = &settings; }
     // Loads the two files with an expression of the face, one for each side.
-    void LoadFace(int expression, int number);  // 0x80227D2C, name descriptive
-    void SetFace(int expression, int number, int isRight);      // 0x80227434, name descriptive: shows an expression
+    void LoadFace(int mood, int moodId);  // 0x80227D2C, name descriptive
+    void SetFace(int mood, int moodId, int isRight);  // 0x80227434, name descriptive: shows an expression
     void SetScene(int scene, int side);  // 0x80226B28, name descriptive: selects the scene of the configuration
     void SetLipSync(const atn::LipSyncData* data);              // 0x80227F78, name descriptive: starts to move the lips
     const CharaTask* GetChara() const { return mChara; }        // inlined in Event::Dialog::GetSpeaker
@@ -50,7 +50,7 @@ private:
     void SetFadeCamera(float top, float bottom);
     void SetSide(int isRight);              // 0x80225C80, name descriptive: position and camera for this side
     // Makes the name of a file with an expression; tells whether it exists.
-    bool GetFacePath(char* path, int expression, int number, int isRight) const;  // 0x80227A94, name descriptive
+    bool GetFacePath(char* path, int mood, int moodId, int isRight) const;  // 0x80227A94, name descriptive
 
     const CharaTask* mChara;                      // +0x1428: the character that speaks
     atn::Camera mCamera;                          // +0x142C
@@ -60,7 +60,7 @@ private:
     int mHeadNodeNo;                              // +0x1824: node "head"
     atn::Vector3 mHeadPosition;                   // +0x1828: set by Query
     atn::Vector3 mCameraOffset;                   // +0x1834
-    boost::scoped_ptr<CharaFaceData> mFaces[7][8][2];  // +0x1840: expression, number, left and right
+    boost::scoped_ptr<CharaFaceData> mFaces[7][8][2];  // +0x1840: mood, mood_id, left and right
     atn::LipSyncData mLipSyncData;                // +0x1A00
     int mUnk1A0C;                                 // +0x1A0C
     int mBlinkTime;                               // +0x1A10: frames until the eyes blink

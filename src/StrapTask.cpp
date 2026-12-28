@@ -124,7 +124,7 @@ void StrapTask::Draw() {
         case STATE_MESSAGE_END: {
             alpha = alpha < mStateTime / (float)FADE_TIME ? alpha : mStateTime / (float)FADE_TIME;
             std::vector<std::wstring> lines;
-            WrapTextLines(lines, gGameTextList->GetText(455), 560.0f, 20.0f, true, 1, 0.0f, 0);
+            WrapTextLines(lines, gGameTextList->GetText(ID_WARNING_PAL50), 560.0f, 20.0f, true, 1, 0.0f, 0);
             for (unsigned int i = 0; i < lines.size(); i++) {
                 float width = atn::Font::instance_->GetFontSizeUnicode(20.0f, lines[i].c_str(), true, 1, 0.0f);
                 float x = 0.5f * (640.0f - width);

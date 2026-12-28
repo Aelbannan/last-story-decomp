@@ -154,7 +154,7 @@ void ControlCliffhang::StartPoint(int pointId, int useAngle, float angle) {
             model->SetMotionSpeed(0, 1.0f);
             mStartPosition = mOwner->GetPosition();
             if (GameVoice::instance_ != 0 && (mOwner->GetType() == CharaTask::TYPE_PLAYER || rand() % 2 == 0)) {
-                GameVoice::instance_->PlayBattleVoice(mOwner, 0xF, 0, 1.0f, 10.0f);
+                GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_LADDER_END, 0, 1.0f, 10.0f);
             }
         } else {
             mFinished = 1;
@@ -177,7 +177,7 @@ void ControlCliffhang::StartPoint(int pointId, int useAngle, float angle) {
             mTurnStep = diffY / (model->GetMotionEndFrame(0) - 2.0f);
             if (mUseOtherMotions != 0 && GameVoice::instance_ != 0 &&
                 (mOwner->GetType() == CharaTask::TYPE_PLAYER || rand() % 2 == 0)) {
-                GameVoice::instance_->PlayBattleVoice(mOwner, 0xC, 0, 1.0f, 10.0f);
+                GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_STEP_1, 0, 1.0f, 10.0f);
             }
             break;
         }

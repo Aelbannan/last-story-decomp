@@ -2,6 +2,7 @@
 // descriptive.
 #include "atn/File.h"
 
+#include "Event/ActionCamera.h"
 #include "Event/Manager.h"
 #include "Event/Sequence.h"
 #include "MemoryTag.h"
@@ -222,7 +223,7 @@ static void ConvertOldAction(Event::Action* action) {
             action->mFadeIn = 0;
         }
     } else if (action->mType == ActionType::TYPE_CAMERA_EFFECT) {
-        if (action->GetParamInt(0) == 3 && action->mFadeIn > 0) {
+        if (action->GetParamInt(0) == Event::ActionCameraEffect::TYPE_CAPTURE_FADE && action->mFadeIn > 0) {
             action->mEndFrame = action->mStartFrame + action->mFadeIn;
             action->mFadeIn = 0;
         }

@@ -113,13 +113,13 @@ ControlPushedDown::ControlPushedDown(CharaTask* owner, const atn::Vector3& direc
             if (speaker == 0 || (speaker != mOwner && speaker->mVoiceTable != mOwner->mVoiceTable)) {
                 int level = GameTask::instance_ != 0 ? GameTask::instance_->GetFavorabilityLevel() : 0;
                 if (level == 1) {
-                    GameVoice::instance_->OpenVoiceMessage(mOwner, 1, 10.0f);
+                    GameVoice::instance_->OpenVoiceMessage(mOwner, db::VoiceTable::MESSAGE_PUSHED_LOW, 10.0f);
                 } else if (level == 2) {
-                    GameVoice::instance_->OpenVoiceMessage(mOwner, 3, 10.0f);
+                    GameVoice::instance_->OpenVoiceMessage(mOwner, db::VoiceTable::MESSAGE_PUSHED_MIDDLE, 10.0f);
                 } else if (level >= 3) {
-                    GameVoice::instance_->OpenVoiceMessage(mOwner, 5, 10.0f);
+                    GameVoice::instance_->OpenVoiceMessage(mOwner, db::VoiceTable::MESSAGE_PUSHED_HIGH, 10.0f);
                 } else {
-                    GameVoice::instance_->OpenVoiceMessage(mOwner, 0, 10.0f);
+                    GameVoice::instance_->OpenVoiceMessage(mOwner, db::VoiceTable::MESSAGE_PUSHED, 10.0f);
                 }
             }
         }
@@ -153,11 +153,13 @@ int ControlPushedDown::Execute() {
             if (mPlayVoice != 0 && GameVoice::instance_ != 0) {
                 if (GameVoice::instance_->GetSpeaker() == mOwner) {
                     if (level == 1) {
-                        GameVoice::instance_->OpenVoiceMessage(mOwner, 2, 10.0f);
+                        GameVoice::instance_->OpenVoiceMessage(mOwner, db::VoiceTable::MESSAGE_AFTER_PUSHED_LOW, 10.0f);
                     } else if (level == 2) {
-                        GameVoice::instance_->OpenVoiceMessage(mOwner, 4, 10.0f);
+                        GameVoice::instance_->OpenVoiceMessage(mOwner, db::VoiceTable::MESSAGE_AFTER_PUSHED_MIDDLE,
+                                                               10.0f);
                     } else if (level >= 3) {
-                        GameVoice::instance_->OpenVoiceMessage(mOwner, 6, 10.0f);
+                        GameVoice::instance_->OpenVoiceMessage(mOwner, db::VoiceTable::MESSAGE_AFTER_PUSHED_HIGH,
+                                                               10.0f);
                     }
                 }
             }
@@ -296,7 +298,7 @@ ControlOttotto::ControlOttotto(CharaTask* owner, const atn::Vector3& direction, 
     mOwner->SetInertia(0.0f);
     mOwner->mVelocity = atn::Vector3(0.0f, 0.0f, 0.0f);
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
-        GameVoice::instance_->PlayBattleVoice(mOwner, 0x13, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_OTTOTTO_1, 0, 1.0f, 10.0f);
     }
 }
 

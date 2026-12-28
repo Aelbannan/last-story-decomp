@@ -261,7 +261,7 @@ void D2AMpMenu::SetState(int state) {
                 if (user->GetSetting()->mExp > 0) {
                     mNameState = 1;
                     gD2ACommonDialog->OpenYesNo(0, 1.0f, 1, 1);
-                    gD2ACommonDialog->SetTextLine(gGameTextList->GetText(461), 0);
+                    gD2ACommonDialog->SetTextLine(gGameTextList->GetText(ID_ONLINE_RENAME), 0);
                     gD2ACommonDialog->ShowLayouts();
                 } else {
                     mNameState = 3;
@@ -270,7 +270,7 @@ void D2AMpMenu::SetState(int state) {
             } else {
                 mNameState = 0;
                 gD2ACommonDialog->OpenNotice(0, 1.0f, 0);
-                gD2ACommonDialog->SetTextLine(gGameTextList->GetText(460), 0);
+                gD2ACommonDialog->SetTextLine(gGameTextList->GetText(ID_ONLINE_NAMESET), 0);
                 gD2ACommonDialog->ShowLayouts();
             }
             break;
@@ -915,7 +915,7 @@ void D2AMpMenu::UpdateName() {
         if (!gD2ACommonDialog->IsClosed()) {
             if (gD2ACommonDialog->IsYesAnswered()) {
                 gD2ACommonDialog->OpenYesNo(0, 1.0f, 1, 0);
-                gD2ACommonDialog->SetTextLine(gGameTextList->GetText(462), 0);
+                gD2ACommonDialog->SetTextLine(gGameTextList->GetText(ID_ONLINE_RENAME_CHECK), 0);
                 gD2ACommonDialog->ShowLayouts();
                 mNameState = 2;
             } else if (gD2ACommonDialog->IsNoAnswered()) {

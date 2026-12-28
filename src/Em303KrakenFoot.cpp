@@ -535,7 +535,7 @@ void Em303KrakenFoot::UpdateCatch() {
                     }
                 }
                 if (GameVoice::instance_ != 0) {
-                    GameVoice::instance_->PlayBattleVoice(mCaughtChara, 42, 0, 1.0f, 10.0f);
+                    GameVoice::instance_->PlayBattleVoice(mCaughtChara, db::VoiceTable::VOICE_PAIN, 0, 1.0f, 10.0f);
                 }
             }
         } else {

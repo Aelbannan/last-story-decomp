@@ -335,7 +335,7 @@ void Em001Necromancer::Draw() {
             mUiPointSlash->MeltTask();
             mUiPointSlash->mData.mVars.SetVariablePos("base_point", screenPosition.x, 0);
             mUiPointSlash->mData.mVars.SetVariablePos("base_point", screenPosition.y, 1);
-            const wchar_t* text = gGameTextList->GetText(364);
+            const wchar_t* text = gGameTextList->GetText(ID_POINT_UI_FINISH);
             if (text != 0) {
                 mUiPointSlash->GetVars().SetVariableString("string0001(1)", text);
                 mUiPointSlash->GetVars().SetVariableString("string0005(1)", text);
@@ -676,7 +676,8 @@ void Em001Necromancer::CallReinforce() {
     if (nameCount > 1) {
         wchar_t text[32];
         const db::CharaIdTable* firstTable = first->mIdTable;
-        atn::swprintf(text, gGameTextList->GetText(73), mIdTable->mName, firstTable->mName);
+        atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_NECRO_SUMMON_ASASSIN), mIdTable->mName,
+                      firstTable->mName);
         BattleTask::instance_->AddLogMessage(text);
     }
 }

@@ -455,7 +455,7 @@ void Em204Mulue::Execute() {
                     StartMotion(59, 1, 1.0f);
                     wchar_t text[256];
                     memset(text, 0, sizeof(text));
-                    const wchar_t* format = gGameTextList->GetText(119);
+                    const wchar_t* format = gGameTextList->GetText(ID_LOG_ENSP_MULUE_DOWN);
                     atn::swprintf(text, format, mIdTable->mName);
                     BattleTask::instance_->AddLogMessage(text);
                 }
@@ -866,10 +866,10 @@ void Em204Mulue::UpdateCatch() {
             wchar_t text[256];
             memset(text, 0, sizeof(text));
             if (PlayerManager::instance_->GetCharaTop()->mCtrlModeSub == CTRL_SUB_CAUGHT) {
-                atn::swprintf(text, gGameTextList->GetText(114), mIdTable->mName);
+                atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_MULUE_SHAKEOFF), mIdTable->mName);
                 BattleTask::instance_->AddLogMessage(text);
             } else {
-                atn::swprintf(text, gGameTextList->GetText(115), mIdTable->mName);
+                atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_MULUE_HELP), mIdTable->mName);
                 BattleTask::instance_->AddLogMessage(text);
             }
         } else {
@@ -1209,7 +1209,7 @@ void Em204Mulue::StartCatch() {
     StartMotion(330, 0, 0.5f);
     wchar_t text[256];
     memset(text, 0, sizeof(text));
-    atn::swprintf(text, gGameTextList->GetText(113), mIdTable->mName);
+    atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_MULUE_HANG), mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
 }
 
@@ -1223,7 +1223,7 @@ void Em204Mulue::StartPress() {
     mActionState = 0;
     wchar_t text[256];
     memset(text, 0, sizeof(text));
-    atn::swprintf(text, gGameTextList->GetText(116), mIdTable->mName);
+    atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_MULUE_PREAS), mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
 }
 
@@ -1254,7 +1254,7 @@ void Em204Mulue::StartSpin() {
         SetCapsuleEnable(0);
         wchar_t text[256];
         memset(text, 0, sizeof(text));
-        atn::swprintf(text, gGameTextList->GetText(117), mIdTable->mName);
+        atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_MULUE_STING), mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
     }
 }
@@ -1275,7 +1275,7 @@ void Em204Mulue::StartSpinBack(int unused) {
         SetCapsuleEnable(0);
         wchar_t text[256];
         memset(text, 0, sizeof(text));
-        const wchar_t* format = gGameTextList->GetText(117);
+        const wchar_t* format = gGameTextList->GetText(ID_LOG_ENSP_MULUE_STING);
         atn::swprintf(text, format, mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
     }
@@ -1304,7 +1304,7 @@ void Em204Mulue::StartStagger() {
     atn::EffectManager::instance_->PlayEfp(mCm009Efp, &mModel, 1.0f);
     wchar_t text[256];
     memset(text, 0, sizeof(text));
-    atn::swprintf(text, gGameTextList->GetText(118), mIdTable->mName);
+    atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_MULUE_STUN), mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
     if (mCommentary) {
         GameTask::instance_->SetLocalFlag(mStunFlag, 1);

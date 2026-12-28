@@ -415,7 +415,7 @@ ControlChargeAttack::ControlChargeAttack(CharaTask* owner, const atn::Vector3& p
     mOwner->SetPosition(mStartPosition);
     model.SetMotionSpeed(0, 1.0f);
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
-        GameVoice::instance_->PlayBattleVoice(mOwner, 0x20, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_STRONG_SKILL_1, 0, 1.0f, 10.0f);
     }
 }
 
@@ -487,7 +487,7 @@ ControlHighJumpAttack::ControlHighJumpAttack(CharaTask* owner, const atn::Vector
         BattleTask::instance_->PlayWarpEfp(mOwner, &mOwner->mModel);
     }
     if (GameVoice::instance_ != 0) {
-        GameVoice::instance_->PlayBattleVoice(mOwner, 0x20, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_STRONG_SKILL_1, 0, 1.0f, 10.0f);
     }
 }
 
@@ -595,15 +595,15 @@ ControlQuarkSeirenAttack::ControlQuarkSeirenAttack(CharaTask* owner, const atn::
         }
     }
     mOwner->SetRotation(rotation);
-    if (mOwner->mVoiceTable != 0 && mOwner->mVoiceTable->GetVoiceName(0x24) != 0) {
+    if (mOwner->mVoiceTable != 0 && mOwner->mVoiceTable->GetVoiceName(db::VoiceTable::VOICE_TENSION_MAX_1) != 0) {
         char name[256];
         // the game has a second zero behind the string in .rodata
-        sprintf(name, "%s\0", mOwner->mVoiceTable->GetVoiceName(0x24));
+        sprintf(name, "%s\0", mOwner->mVoiceTable->GetVoiceName(db::VoiceTable::VOICE_TENSION_MAX_1));
         name[strlen(name) - 1] = 0;
         atn::SE::Play(name, 1.0f, 0, -1);
     }
     if (GameVoice::instance_ != 0) {
-        GameVoice::instance_->PlayBattleVoice(mOwner, 0x24, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_TENSION_MAX_1, 0, 1.0f, 10.0f);
     }
 }
 

@@ -314,7 +314,7 @@ void GameOverTask::Execute() {
             }
             MakeItems();
             gMenuCommonTask->Show();
-            gMenuCommonTask->SetWarningMessage(gGameTextList->GetText(283));
+            gMenuCommonTask->SetWarningMessage(gGameTextList->GetText(ID_SAVE_BROKEN));
             SetState(STATE_LOAD_ERROR);
             PlaySystemSe(11);
         }

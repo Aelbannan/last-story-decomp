@@ -251,7 +251,7 @@ ControlAttack::ControlAttack(CharaTask* owner, const atn::Vector3& direction) : 
     BattleTask::instance_->PlayAttackMotionEfp(mOwner);
     SetHitTimes();
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
-        GameVoice::instance_->PlayBattleVoice(mOwner, 0, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_ATTACK_1, 0, 1.0f, 10.0f);
     }
 }
 
@@ -365,7 +365,7 @@ ControlAttackNext::ControlAttackNext(CharaTask* owner, const atn::Vector3& direc
     BattleTask::instance_->PlayAttackMotionEfp(mOwner);
     SetHitTimes();
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
-        GameVoice::instance_->PlayBattleVoice(mOwner, 0, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_ATTACK_1, 0, 1.0f, 10.0f);
     }
 }
 
@@ -450,7 +450,7 @@ ControlDashAttack::ControlDashAttack(CharaTask* owner, const atn::Vector3& targe
     mDirection = (mTargetPosition - mStartPosition).GetNormalize();
     SetHitTimes();
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
-        GameVoice::instance_->PlayBattleVoice(mOwner, 0x20, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_STRONG_SKILL_1, 0, 1.0f, 10.0f);
     }
 }
 
@@ -483,7 +483,7 @@ ControlJumpAttack::ControlJumpAttack(CharaTask* owner, const atn::Vector3& targe
     mDirection = (target - mStartPosition).GetNormalize();
     SetHitTimes();
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
-        GameVoice::instance_->PlayBattleVoice(mOwner, 0x20, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_STRONG_SKILL_1, 0, 1.0f, 10.0f);
     }
 }
 
@@ -535,7 +535,7 @@ ControlJumpAttack2::ControlJumpAttack2(CharaTask* owner, const atn::Vector3& tar
     mDirection = (target - mStartPosition).GetNormalize();
     SetHitTimes();
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
-        GameVoice::instance_->PlayBattleVoice(mOwner, 0x20, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_STRONG_SKILL_1, 0, 1.0f, 10.0f);
     }
 }
 
@@ -594,7 +594,7 @@ ControlMultiAttack::ControlMultiAttack(CharaTask* owner, const atn::Vector3& dir
     BattleTask::instance_->PlayAttackMotionEfp(mOwner);
     SetHitTimes();
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
-        GameVoice::instance_->PlayBattleVoice(mOwner, 2, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_STRONG_ATTACK_1, 0, 1.0f, 10.0f);
     }
 }
 
@@ -625,7 +625,7 @@ ControlSideWallAttack::ControlSideWallAttack(CharaTask* owner, const atn::Vector
     model.SetMotionFrame(0, GetStartFrame());
     SetHitTimes();
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
-        GameVoice::instance_->PlayBattleVoice(mOwner, 2, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_STRONG_ATTACK_1, 0, 1.0f, 10.0f);
     }
 }
 
@@ -654,7 +654,7 @@ ControlGuardCounter::ControlGuardCounter(CharaTask* owner, const atn::Vector3& d
     }
     SetHitTimes();
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
-        GameVoice::instance_->PlayBattleVoice(mOwner, 2, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_STRONG_ATTACK_1, 0, 1.0f, 10.0f);
     }
     atn::SE::Play(sSoundNames[3], mOwner->GetPosition(), 1.0f, 0, -1);
 }
@@ -701,7 +701,7 @@ ControlHitBackBullet::ControlHitBackBullet(CharaTask* owner, const atn::Vector3&
         mBullets.push_back(bullet);
     }
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
-        GameVoice::instance_->PlayBattleVoice(mOwner, 2, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_STRONG_ATTACK_1, 0, 1.0f, 10.0f);
     }
     atn::SE::Play(sSoundNames[4], mOwner->GetPosition(), 1.0f, 0, -1);
 }
@@ -760,7 +760,7 @@ ControlSwapAttack::ControlSwapAttack(CharaTask* owner, CharaTask* target)
     mTurnStartRotation = mOwner->GetRotation();
     mOwner->mVelocity = mDirection * 2.0f;
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
-        GameVoice::instance_->PlayBattleVoice(mOwner, 0, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_ATTACK_1, 0, 1.0f, 10.0f);
     }
 }
 
@@ -895,7 +895,7 @@ int ControlAttackLastOne::Execute() {
         mOwner->SetSkill(mNextSkill);
         mHitStarted = 0;
         if (mHitCount == 1 && GameVoice::instance_ != 0) {
-            GameVoice::instance_->PlayBattleVoice(mOwner, 2, 0, 1.0f, 10.0f);
+            GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_STRONG_ATTACK_1, 0, 1.0f, 10.0f);
         }
     }
     if (mKind == 11 && model.GetMotionFrame(0) < 100.0f) {

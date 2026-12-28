@@ -159,7 +159,7 @@ inline void Em101ElderZesyaSecond::ControlBarrier() {
         }
         wchar_t text[256];
         memset(text, 0, sizeof(text));
-        const wchar_t* format = gGameTextList->GetText(82);
+        const wchar_t* format = gGameTextList->GetText(ID_LOG_ENSP_ZESYA_EL2_BARRIER_PUT);
         atn::swprintf(text, format, mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
     } else if (frame >= mModel.GetMotionEndFrame(0)) {
@@ -464,7 +464,7 @@ void Em101ElderZesyaSecond::UpdateExplosion() {
     } else if (fabsf(mModel.GetMotionFrame(0) - 62.0f) < FLT_EPSILON) {
         wchar_t text[256];
                     memset(text, 0, sizeof(text));
-        atn::swprintf(text, gGameTextList->GetText(81), mIdTable->mName);
+        atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_ZESYA_EL2_THUNDER), mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
         BattleTask::instance_->Explode(this, mSkill, mHitId, mExplodePosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
     }

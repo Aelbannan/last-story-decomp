@@ -200,7 +200,7 @@ void BattleCharaTask::ExecuteChara() {
                 }
                 break;
             case BattleCharaTask::NextActionCommand::COMMAND_CHARGE_ATTACK: {
-                const db::Skill* skill = GetCharaSkill(this, 1);
+                const db::Skill* skill = GetCharaSkill(this, PlayerSkillParam::SKILL_AI_ATTACK_1);
                 mPrevSkill = mSkill;
                 mSkill = skill;
                 SetProgramControl(
@@ -222,7 +222,8 @@ void BattleCharaTask::ExecuteChara() {
                     SkillEffectManager::instance_->Play(skill, this, this, atn::constant::VEC3_ZERO, mRotation, 1.0f,
                                                         boost::bind(&TacView::EndProvoke, gTacView, _1));
                     if (GameVoice::instance_ != 0) {
-                        GameVoice::instance_->PlayBattleVoice(this, 32, 0, 1.0f, 10.0f);
+                        GameVoice::instance_->PlayBattleVoice(this, db::VoiceTable::VOICE_STRONG_SKILL_1, 0, 1.0f,
+                                                              10.0f);
                     }
                 }
                 mProvoking = 1;
@@ -237,7 +238,7 @@ void BattleCharaTask::ExecuteChara() {
                 break;
             case BattleCharaTask::NextActionCommand::COMMAND_SEIREN_ATTACK:
                 if (GameTask::instance_->RequestActionCamera(this)) {
-                    const db::Skill* skill = GetCharaSkill(this, 5);
+                    const db::Skill* skill = GetCharaSkill(this, PlayerSkillParam::SKILL_TENSION_MAX);
                     mPrevSkill = mSkill;
                     mSkill = skill;
                     SetProgramControl(new (MEMORY_TAG_0, "", "", 0)
@@ -247,7 +248,7 @@ void BattleCharaTask::ExecuteChara() {
                 break;
             case BattleCharaTask::NextActionCommand::COMMAND_FINISH_MAGIC:
                 if (GameTask::instance_->RequestActionCamera(this)) {
-                    const db::Skill* skill = GetCharaSkill(this, 5);
+                    const db::Skill* skill = GetCharaSkill(this, PlayerSkillParam::SKILL_TENSION_MAX);
                     mPrevSkill = mSkill;
                     mSkill = skill;
                     mPosition.y += 18.0f;
@@ -1149,10 +1150,11 @@ void BattleCharaTask::ControlSwordButtons(GameTask* task, int helpAction, int he
             if (mChantFrame >= time) {
                 switch (db::GetPlayerTypeFromCharaId(mCharaId)) {
                 case db::PLAYER_TYPE_ELZA:
-                    if (GetCharaSkill(this, 1) != 0 && task->IsBattle() && mStatus.GetMPRate() >= 0.25f &&
+                    if (GetCharaSkill(this, PlayerSkillParam::SKILL_AI_ATTACK_1) != 0 && task->IsBattle() &&
+                        mStatus.GetMPRate() >= 0.25f &&
                         !mStatus.CheckCondition(CharaStatus::COND_SILENCE)) {
                         if (gManager2 == 0) {
-                            StartCharge(GetCharaSkill(this, 1), 0, 0);
+                            StartCharge(GetCharaSkill(this, PlayerSkillParam::SKILL_AI_ATTACK_1), 0, 0);
                         } else {
                             StartCharge(db::GetSkill(mStatus.GetSkillPacks()[mSkillPackNo].mSkillIds[0]), 0, 0);
                         }
@@ -1166,7 +1168,8 @@ void BattleCharaTask::ControlSwordButtons(GameTask* task, int helpAction, int he
                     }
                     break;
                 case db::PLAYER_TYPE_JACKAL:
-                    if (mStatus.GetSkillPacks()[mSkillPackNo].mSkillIds[0] != GetPlayerSkillId(this, 4)) {
+                    if (mStatus.GetSkillPacks()[mSkillPackNo].mSkillIds[0] !=
+                        GetPlayerSkillId(this, PlayerSkillParam::SKILL_AI_BUFFER)) {
                         ChantSelectedSkill();
                     }
                     break;
@@ -1424,7 +1427,7 @@ void BattleCharaTask::CheckAutoTensionSkill() {
             skillId = 6043;
         } else if (mStatus.FindBuffSP(41) != 0) {
             skillId = 6011;
-        } else if (mStatus.mTension >= 1.0f && GetCharaSkill(this, 5) != 0) {
+        } else if (mStatus.mTension >= 1.0f && GetCharaSkill(this, PlayerSkillParam::SKILL_TENSION_MAX) != 0) {
             skillId = mStatus.mSkillPacks[3].mSkillIds[0];
         }
     }

@@ -286,7 +286,7 @@ void Em309Ghoul::Execute() {
             mModel.SetMotion(0, 327, 0.0f, 0, 0, 0.1f, 1);
             wchar_t text[0x100];
             memset(text, 0, sizeof(text));
-            const wchar_t* format = gGameTextList->GetText(161);
+            const wchar_t* format = gGameTextList->GetText(ID_LOG_ENSP_GHOUL_SWING);
             atn::swprintf(text, format, mIdTable->mName);
             BattleTask::instance_->AddLogMessage(text);
         }
@@ -303,7 +303,7 @@ void Em309Ghoul::Execute() {
             mModel.SetMotion(0, 323, 0.0f, 0, 0, 0.1f, 1);
             wchar_t text[0x100];
             memset(text, 0, sizeof(text));
-            const wchar_t* format = gGameTextList->GetText(162);
+            const wchar_t* format = gGameTextList->GetText(ID_LOG_ENSP_GHOUL_BRROW_OFF);
             atn::swprintf(text, format, mIdTable->mName);
             BattleTask::instance_->AddLogMessage(text);
         }
@@ -763,7 +763,7 @@ void Em309Ghoul::StartNormalAttack() {
     mModel.SetMotion(0, 342, 0.0f, 0, 0, 0.1f, 1);
     wchar_t text[0x100];
     memset(text, 0, sizeof(text));
-    atn::swprintf(text, gGameTextList->GetText(160), mIdTable->mName);
+    atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_GHOUL_PUNCH), mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
 }
 
@@ -796,7 +796,7 @@ void Em309Ghoul::StartJumpAttack() {
     mModel.SetMotion(0, 323, 0.0f, 0, 0, 0.1f, 1);
     wchar_t text[0x100];
     memset(text, 0, sizeof(text));
-    atn::swprintf(text, gGameTextList->GetText(162), mIdTable->mName);
+    atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_GHOUL_BRROW_OFF), mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
 }
 
@@ -819,7 +819,7 @@ void Em309Ghoul::StartDamageRolling() {
     GameTask::instance_->SetLocalFlag(0xA4, 1);
     wchar_t text[0x100];
     memset(text, 0, sizeof(text));
-    atn::swprintf(text, gGameTextList->GetText(163), mIdTable->mName);
+    atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_GHOUL_ROLLING), mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
     if (mBoss) {
         GameTask::instance_->SetLocalFlag(0xA7, 1);
@@ -865,9 +865,9 @@ void Em309Ghoul::StartFit() {
     SetParam(mWeakParam);
     wchar_t text[0x100];
     memset(text, 0, sizeof(text));
-    atn::swprintf(text, gGameTextList->GetText(164), mIdTable->mName);
+    atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_GHOUL_FIT_DOOR), mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
-    atn::swprintf(text, gGameTextList->GetText(165), mIdTable->mName);
+    atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_GHOUL_CHANCE), mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
     if (mBoss) {
         GameTask::instance_->SetLocalFlag(0xA8, 1);
@@ -1006,7 +1006,7 @@ void Em309Ghoul::UpdateShake() {
             atn::EffectManager::instance_->PlayEfp(mSk030bEfp, &mModel, 1.0f);
             wchar_t text[0x100];
             memset(text, 0, sizeof(text));
-            atn::swprintf(text, gGameTextList->GetText(166), mIdTable->mName);
+            atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_GHOUL_SHOCK), mIdTable->mName);
             BattleTask::instance_->AddLogMessage(text);
         }
         if (mModel.GetMotionNo(0) == 325 && mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {

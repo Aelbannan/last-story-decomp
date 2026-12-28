@@ -92,6 +92,12 @@ struct CharaIdTable {
 // Record of player_param.csv, sizeof 0x88: what one player character has learned at one level.
 // Constructor 0x80219018, parser 0x80218BD4. The table has 32 levels for each of 7 characters. The name is descriptive.
 struct PlayerSkillParam {
+    // Index in mSkills. Names from the legend in the head of player_param.csv: 0 「通常」, 1 「AI攻撃1スキル」, 2 「AI攻撃2スキル」,
+    // 3 「AI回復スキル」, 4 「AIバッファスキル」, 5 「テンションMAX」.
+    enum {
+        SKILL_NORMAL = 0, SKILL_AI_ATTACK_1 = 1, SKILL_AI_ATTACK_2 = 2, SKILL_AI_RECOVER = 3, SKILL_AI_BUFFER = 4,
+        SKILL_TENSION_MAX = 5, SKILL_NUM = 6
+    };
     PlayerSkillParam() : mPlayerType(-1), mLevel(0) {
         memset(mLearned, 0, sizeof(mLearned));
         memset(mSkills, 0, sizeof(mSkills));
@@ -100,7 +106,7 @@ struct PlayerSkillParam {
     signed char mPlayerType;     // +0x00
     signed char mLevel;          // +0x01, the entry counts from this level on
     unsigned char mLearned[0x80];  // +0x02, 1 for every number of a SkillGrowth
-    signed char mSkills[6];      // +0x82, numbers of SkillGrowth
+    signed char mSkills[SKILL_NUM];  // +0x82, numbers of SkillGrowth
 };
 
 // Record of hate_param.csv, sizeof 0x6C. Parser 0x8020FDEC. The name is descriptive.

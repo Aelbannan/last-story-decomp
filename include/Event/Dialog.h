@@ -30,15 +30,16 @@ public:
     virtual void Execute();  // slot 2, 0x80229DEC, empty
     virtual void Draw();         // slot 3, 0x80229AC0
 
-    // The names of the parameters are descriptive.
+    // The names of the parameters are those of "dialog.speaker" and "dialog.text" in Event/ActionType.cpp. The game
+    // does not use sceneNo and style.
     // 0x80228AF4, only calls SetSpeaker, name descriptive
-    void ShowSpeaker(int place, const Actor* actor, int expression, int number, int length, int unused);
+    void ShowSpeaker(int place, const Actor* actor, int mood, int moodId, int length, int sceneNo);
     // Shows the head of a character at this place.
     // 0x80228AF8, name descriptive
-    void SetSpeaker(int place, const Actor* actor, int expression, int number, int length, int unused);
+    void SetSpeaker(int place, const Actor* actor, int mood, int moodId, int length, int sceneNo);
     // 0x80228CA0, name descriptive: writes a line of the text
-    void AddText(int section, const wchar_t* text, int, int, int, int, int, float length, float scale,
-                 int line);
+    void AddText(int section, const wchar_t* text, int anim, int size, int style, int color, int append, float length,
+                 float speed, int line);
     void Start();                                  // 0x80228FD8, name descriptive
     bool WaitForButton();                          // 0x802291BC, name descriptive: waits at the end of a cut
     void End();                                    // 0x80229240, name descriptive
@@ -71,10 +72,10 @@ private:
     };
 
     void SetPlaces();  // inlined in 0x802280B4 and 0x802292AC, descriptive
-    static std::string GetModelName(const Actor* actor, int expression);  // 0x80228928, name descriptive
+    static std::string GetModelName(const Actor* actor, int mood);  // 0x80228928, name descriptive
     // Inlined in 0x802280B4 and 0x80228AF8, the names are descriptive.
-    static unsigned int MakeKey(const Actor* actor, int expression);
-    Head* FindHead(const Actor* actor, int expression);
+    static unsigned int MakeKey(const Actor* actor, int mood);
+    Head* FindHead(const Actor* actor, int mood);
 
     int mHeadNum;                                              // +0x048
     Head mHeads[16];                                           // +0x04C

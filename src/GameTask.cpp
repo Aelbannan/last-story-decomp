@@ -3433,7 +3433,7 @@ void GameTask::StartGameOver() {
     if (GameVoice::instance_ != 0 && mBattleState == BATTLE_RUNNING && PlayerManager::instance_ != 0) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         if (player != 0 && db::GetPlayerTypeFromCharaId(player->mCharaId) == db::PLAYER_TYPE_ELZA && player->IsDead()) {
-            GameVoice::instance_->PlayBattleVoice(0, 38, 0, 1.0f, 10.0f);
+            GameVoice::instance_->PlayBattleVoice(0, db::VoiceTable::VOICE_GAME_OVER_1, 0, 1.0f, 10.0f);
         }
     }
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
@@ -4475,7 +4475,7 @@ void GameTask::AddSkillTutorials() {
                     break;
             }
         }
-        if (param->mSkills[5] > 0) {
+        if (param->mSkills[PlayerSkillParam::SKILL_TENSION_MAX] > 0) {
             if (player->mType == CharaTask::TYPE_PLAYER) {
                 SetGlobalFlagOnce(167);
             } else {

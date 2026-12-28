@@ -32,7 +32,7 @@ ControlMountle::ControlMountle(CharaTask* owner, const atn::Vector3& direction, 
     model->SetMotion(0, 0x60, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
-        GameVoice::instance_->PlayBattleVoice(mOwner, 0xE, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_CLIMB_OVER_LAND, 0, 1.0f, 10.0f);
     }
     mRiseEndFrame = 9.0f;
     mMoveStartFrame = 5.0f;

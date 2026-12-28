@@ -9,6 +9,7 @@
 #include "atn/Vector3.h"
 #include "atn/static_string.h"
 #include "atn/static_vector.h"
+#include "db/VoiceTable.h"
 
 class CharaTask;
 

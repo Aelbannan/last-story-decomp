@@ -4474,9 +4474,9 @@ void CharaTask::DrawRegister() {
             const wchar_t* text;
             if (mType == TYPE_ENEMY && !mStatus.CheckCondition(CharaStatus::COND_SHADE) &&
                 !mStatus.CheckCondition(CharaStatus::COND_CHARM) && !MP::IsVersusBattle()) {
-                text = gGameTextList->GetText(63);
+                text = gGameTextList->GetText(ID_POPUP_HASTE);
             } else {
-                text = gGameTextList->GetText(64);
+                text = gGameTextList->GetText(ID_POPUP_ACCELERATE);
             }
             float size = 12.0f;
             float width = atn::Font::instance_->GetFontSizeUnicode(size, text, true, 1, 0.0f);
@@ -4487,7 +4487,7 @@ void CharaTask::DrawRegister() {
             }
         } else if (mStatus.CheckCondition(CharaStatus::COND_POISON)) {
             atn::Vector3 position = mColliCapsule.GetEnd() + atn::Vector3(0.0f, 1.5f * mCollisionRadius, 0.0f);
-            const wchar_t* text = gGameTextList->GetText(32);
+            const wchar_t* text = gGameTextList->GetText(ID_POPUP_COND_POISON);
             float size = 12.0f;
             float width = atn::Font::instance_->GetFontSizeUnicode(size, text, true, 1, 0.0f);
             atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(position);
@@ -4497,7 +4497,7 @@ void CharaTask::DrawRegister() {
             }
         } else if (mStatus.CheckCondition(CharaStatus::COND_WEAK_POISON)) {
             atn::Vector3 position = mColliCapsule.GetEnd() + atn::Vector3(0.0f, 1.5f * mCollisionRadius, 0.0f);
-            const wchar_t* text = gGameTextList->GetText(48);
+            const wchar_t* text = gGameTextList->GetText(ID_POPUP_COND_POISON_MILD);
             float size = 12.0f;
             float width = atn::Font::instance_->GetFontSizeUnicode(size, text, true, 1, 0.0f);
             atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(position);
@@ -4518,9 +4518,9 @@ void CharaTask::DrawRegister() {
         }
         atn::Vector3 position = mColliCapsule.GetEnd() + atn::Vector3(0.0f, 1.5f * mCollisionRadius, 0.0f);
         float size = 30.0f * (1.0f + 0.4f * mNoticeMarkTime);
-        const wchar_t* text60 = gGameTextList->GetText(60);
-        const wchar_t* text61 = gGameTextList->GetText(61);
-        const wchar_t* text = gGameTextList->GetText(463);
+        const wchar_t* text60 = gGameTextList->GetText(ID_POPUP_PICK_WARN);
+        const wchar_t* text61 = gGameTextList->GetText(ID_POPUP_PICK_DETECT);
+        const wchar_t* text = gGameTextList->GetText(ID_ENEMY_ALONE);
         unsigned int color = 0xA0FFC040;
         if ((!mAIData.mPick.fn_8011D21C() && (mAIData.mPick.mFlags & PickData::FLAG_SAFE) == PickData::FLAG_SAFE) ||
             (mAIData.mPick.mFlags & PickData::FLAG_FOUND_SAFE) == PickData::FLAG_FOUND_SAFE) {
@@ -4553,8 +4553,8 @@ void CharaTask::DrawRegister() {
     } else if (ChaseManager::sInstance != 0 && ChaseManager::sInstance->GetState() != 0) {
         if (mAIData.mPick.mFirstState != PickData::STATE_NONE) {
             atn::Vector3 position = mColliCapsule.GetEnd() + atn::Vector3(0.0f, 1.5f * mCollisionRadius, 0.0f);
-            const wchar_t* text60 = gGameTextList->GetText(60);
-            const wchar_t* text61 = gGameTextList->GetText(61);
+            const wchar_t* text60 = gGameTextList->GetText(ID_POPUP_PICK_WARN);
+            const wchar_t* text61 = gGameTextList->GetText(ID_POPUP_PICK_DETECT);
             const wchar_t* text = mAIData.mPick.mFirstState == PickData::STATE_FOUND ? text61 : text60;
             unsigned int color = mAIData.mPick.mFirstState == PickData::STATE_FOUND ? 0xA0FF4040 : 0xA0FFC040;
             float size = 30.0f * (1.0f + 0.4f * mNoticeMarkTime);
@@ -4568,7 +4568,7 @@ void CharaTask::DrawRegister() {
         }
     } else if (mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_LOOK_AROUND && !mStatus.IsJobHeal()) {
         atn::Vector3 position = mColliCapsule.GetEnd() + atn::Vector3(0.0f, 1.5f * mCollisionRadius, 0.0f);
-        const wchar_t* text = gGameTextList->GetText(60);
+        const wchar_t* text = gGameTextList->GetText(ID_POPUP_PICK_WARN);
         float size = 30.0f * (1.0f + 0.4f * mNoticeMarkTime);
         float width = atn::Font::instance_->GetFontSizeUnicode(size, text, true, 1, 0.0f);
         atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(position);
@@ -6497,7 +6497,7 @@ void CharaTask::SetAITable(int aiType, int aiNo) {
 // 0x801546F4
 void CharaTask::ResetStrategyAi(int strategyNo, atn::Vector3 position, float unused) {
     int kind = GetAiKind();
-    if (kind != 6 && GameTask::instance_ != 0) {
+    if (kind != StrategyAi::AI_KIND_NUM && GameTask::instance_ != 0) {
         int idKind = GetIdNameType();
         int number = GetIdNameNumber();
         if (idKind == 1 && number / 10000 == 53) {
@@ -6515,27 +6515,27 @@ void CharaTask::ResetStrategyAi(int strategyNo, atn::Vector3 position, float unu
 
 // 0x8015487C
 int CharaTask::GetAiKind() const {
-    int kind = 0;
+    int kind = StrategyAi::AI_KIND_SWORD;
     switch (mParam->mJob) {
         case CharaParam::JOB_ARCHER:
             if (mCharaId != 101101) {
-                kind = 1;
+                kind = StrategyAi::AI_KIND_ARCHER_SWORD;
             }
             break;
         case CharaParam::JOB_MAGIC:
-            kind = 2;
+            kind = StrategyAi::AI_KIND_ATTACK_MAGIC;
             if (mStatus.mSkillPacks.size() != 0) {
                 if (mStatus.mSkillPacks[0].mSkillIds[0] > 0 &&
                     IsHealMagic(db::GetSkill(mStatus.mSkillPacks[0].mSkillIds[0]))) {
-                    kind = 5;
+                    kind = StrategyAi::AI_KIND_ATTACK_HEAL_MAGIC;
                 } else if (mStatus.mSkillPacks.size() >= 2 && mStatus.mSkillPacks[1].mSkillIds[0] > 0 &&
                            IsHealMagic(db::GetSkill(mStatus.mSkillPacks[1].mSkillIds[0]))) {
-                    kind = 5;
+                    kind = StrategyAi::AI_KIND_ATTACK_HEAL_MAGIC;
                 }
             }
             break;
         case CharaParam::JOB_HEAL:
-            kind = 3;
+            kind = StrategyAi::AI_KIND_HEAL_MAGIC;
             break;
     }
     return kind;
@@ -9863,12 +9863,14 @@ bool CharaTask::CanPlayVoice(int voice) const {
     if (mVoiceTable == 0) {
         return false;
     }
-    if (voice != 10 && mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+    if (voice != db::VoiceTable::VOICE_DEATH_1 && mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
         return false;
     }
-    if (mVoiceWait > 0 && !(voice >= 0x24 && voice <= 0x27) && !(voice >= 10 && voice <= 11)) {
-        if (voice == 2) {
-            if (mLastVoice != 0 && mLastVoice != 1) {
+    if (mVoiceWait > 0 &&
+        !(voice >= db::VoiceTable::VOICE_TENSION_MAX_1 && voice <= db::VoiceTable::VOICE_GAME_OVER_2) &&
+        !(voice >= db::VoiceTable::VOICE_DEATH_1 && voice <= db::VoiceTable::VOICE_DEATH_2)) {
+        if (voice == db::VoiceTable::VOICE_STRONG_ATTACK_1) {
+            if (mLastVoice != db::VoiceTable::VOICE_ATTACK_1 && mLastVoice != db::VoiceTable::VOICE_ATTACK_2) {
                 return false;
             }
         } else {
@@ -9971,7 +9973,7 @@ void CharaTask::SetAttractState(int enable) {
         if (mStatus.mHateAttLv <= 0) {
             mStatus.AddHateAttLv(1);
         }
-        if (UsesAttractAi() && GetAiKind() == 1) {
+        if (UsesAttractAi() && GetAiKind() == StrategyAi::AI_KIND_ARCHER_SWORD) {
             ChangeArms(1, 0, 0);
         }
         if (BattleTask::instance_ != 0) {
@@ -9999,7 +10001,7 @@ void CharaTask::SetAttractState(int enable) {
         mStatus.mHateAttLv = 0;
         mStatus.mHateAttTime = 0.0f;
         mStatus.mHateAttRest = 0.0f;
-        if (UsesAttractAi() && GetAiKind() == 1) {
+        if (UsesAttractAi() && GetAiKind() == StrategyAi::AI_KIND_ARCHER_SWORD) {
             ChangeArms(0, 0, 0);
         }
     }
@@ -10012,19 +10014,19 @@ bool CharaTask::UsesAttractAi() const {
     if (mAITables[2] != 0 && sAITableNumbers[kind] > 0) {
         bool change = false;
         switch (kind) {
-            case 0:
+            case StrategyAi::AI_KIND_SWORD:
                 if ((mPointFlags & gs::NpcSetPoint::FLAG_KEEP_AI) != gs::NpcSetPoint::FLAG_KEEP_AI) {
                     change = true;
                 }
                 break;
-            case 1:
+            case StrategyAi::AI_KIND_ARCHER_SWORD:
                 if (config->mAttractHate.mEnemyAIChange >= 1 &&
                     (mPointFlags & gs::NpcSetPoint::FLAG_KEEP_AI) != gs::NpcSetPoint::FLAG_KEEP_AI) {
                     change = true;
                 }
                 break;
-            case 2:
-            case 5:
+            case StrategyAi::AI_KIND_ATTACK_MAGIC:
+            case StrategyAi::AI_KIND_ATTACK_HEAL_MAGIC:
                 if (config->mAttractHate.mEnemyAIChange >= 2) {
                     if ((mPointFlags & gs::NpcSetPoint::FLAG_KEEP_AI) != gs::NpcSetPoint::FLAG_KEEP_AI) {
                         if (!(0 < mAttractAiTime && mAttractAiTime <= 300)) {
@@ -10040,8 +10042,8 @@ bool CharaTask::UsesAttractAi() const {
                     }
                 }
                 break;
-            case 3:
-            case 4:
+            case StrategyAi::AI_KIND_HEAL_MAGIC:
+            case StrategyAi::AI_KIND_SUPPORT_MAGIC:
                 if (config->mAttractHate.mEnemyAIChange >= 3 && !(0 < mAttractAiTime && mAttractAiTime <= 300)) {
                     change = true;
                 }
@@ -10050,7 +10052,7 @@ bool CharaTask::UsesAttractAi() const {
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
         if (change && player != 0) {
             bool same = mAIData.mAreaID == player->mAIData.mAreaID;
-            if (kind == 1) {
+            if (kind == StrategyAi::AI_KIND_ARCHER_SWORD) {
                 bool gun = mArms.size() > 1 && mArms[1]->mParam->mCategory == ArmsParam::CATEGORY_SWORD;
                 if (same && gun) {
                     return true;

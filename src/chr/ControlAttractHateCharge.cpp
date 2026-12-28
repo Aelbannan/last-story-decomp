@@ -112,14 +112,14 @@ ControlOverdrive::ControlOverdrive(CharaTask* owner, int skillId)
                                                 atn::constant::VEC3_ZERO, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
         }
     }
-    if (mOwner->mVoiceTable != 0 && mOwner->mVoiceTable->GetVoiceName(0x24) != 0) {
+    if (mOwner->mVoiceTable != 0 && mOwner->mVoiceTable->GetVoiceName(db::VoiceTable::VOICE_TENSION_MAX_1) != 0) {
         char buf[0x100];
-        sprintf(buf, "%s", mOwner->mVoiceTable->GetVoiceName(0x24));
+        sprintf(buf, "%s", mOwner->mVoiceTable->GetVoiceName(db::VoiceTable::VOICE_TENSION_MAX_1));
         buf[strlen(buf) - 1] = '\0';
         atn::SE::Play(buf, 1.0f, 0, -1);
     }
     if (GameVoice::instance_ != 0) {
-        GameVoice::instance_->PlayBattleVoice(mOwner, 0x24, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_TENSION_MAX_1, 0, 1.0f, 10.0f);
     }
     mOwner->SetSkill(db::GetSkill(mSkillId));
 }

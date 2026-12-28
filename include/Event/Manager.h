@@ -223,8 +223,8 @@ public:
     atn::Light GetCurrentLight();             // 0x804848D0, name descriptive: light at the target of the camera
     void SetAmbientLight(unsigned int argb);  // 0x80484A78, name descriptive: sets the ambient light of all areas
     void StartCloudMap();                     // 0x80484BF4, name descriptive: gives mCloudMap to all scenes
-    void SetCloudMap(atn::Vector2 position, atn::Vector2 speed, float rate);  // 0x80484D40, name descriptive
-    void UpdateCloudMap(atn::Vector2 position, atn::Vector2 speed);           // 0x80484D64, name descriptive
+    void SetCloudMap(atn::Vector2 size, atn::Vector2 center, float rate);  // 0x80484D40, name descriptive
+    void UpdateCloudMap(atn::Vector2 size, atn::Vector2 center);           // 0x80484D64, name descriptive
     void EndCloudMap();                       // 0x80484E88, name descriptive: takes mCloudMap back
     void RemoveLights();                      // 0x80484FBC, name descriptive: removes the lights
     // 0x80485028, name descriptive
@@ -233,7 +233,7 @@ public:
     void AddSpotLight(const atn::Vector3& position, const atn::Vector3& direction, float, float, unsigned int argb);
     void RemoveDirectionalLight();  // inlined in 0x804862C4 and 0x8048FC7C, the name is descriptive
     void AddDirectionalLight(const atn::Vector3& direction, unsigned int argb);  // 0x804862C4, name descriptive
-    void SetGodRay(unsigned int argb, float value);  // 0x80486BEC, name descriptive
+    void SetGodRay(unsigned int argb, float blur);  // 0x80486BEC, name descriptive
     void SetSurroundLight(unsigned int argb);  // 0x80486DAC, name descriptive
     void RestoreSurroundLight();               // 0x80486F50, name descriptive
     void SetBrightness(unsigned int brightness);  // 0x80487064, name descriptive: 0 to 3
@@ -246,8 +246,8 @@ public:
     // 0x80488050, name descriptive: pauses the sounds of an action
     void PauseSoundsForAction(Sequence* sequence, Action* action);
     // 0x804881B8, name descriptive: pauses the sounds with a number and starts a new one
-    void PauseSounds(Sequence* sequence, const char* name, float volume, int frame, int bgm, int envSe, int envSe2,
-                     int actors, int charas, unsigned int flags);
+    void PauseSounds(Sequence* sequence, const char* name, float volume, int frame, int stopBgm, int stop2d,
+                     int stop3d, int stopStep, int charas, unsigned int flags);
     // 0x80488A74, name descriptive: starts mMultiAudio
     void StartMultiAudio(const char* name, int frame, float volume);
     void ResumeMultiAudio();                  // 0x80488D6C, name descriptive: ends its pause
@@ -267,8 +267,8 @@ public:
     void SetMovie(atn::VideoTHP* movie, int frame);  // 0x8048E9A4, name descriptive: starts a movie after some frames
     void StartMovie();                        // 0x8048E9E0, name descriptive: stops the tasks of the game for a movie
     // 0x8048EE78, name descriptive: shows a gradation
-    void ShowGradation(int index, unsigned int argb, float x, float y, float width, float height, float angle,
-                       float rate);
+    void ShowGradation(int index, unsigned int argb, float x, float y, float width, float height, float rotation,
+                       float ratio);
     void HideGradation(int index);            // 0x8048F184, name descriptive: hides it
     // 0x8048F9B0, name descriptive: turns the light to the camera (mAutoLightFix)
     void ApplyAutoLightFix(const Cut* cut);

@@ -134,7 +134,7 @@ void Camera::FollowTarget(const atn::Vector3& target) {
         atn::Vector3 direction = to - from;
         float length = direction.GetLength();
         direction.Normalize();
-        direction *= length * mFollowTarget;
+        direction *= length * mAccel;
         SetTarget(from + direction);
     } else {
         SetTarget(target);
@@ -142,10 +142,10 @@ void Camera::FollowTarget(const atn::Vector3& target) {
 }
 
 // 0x80112974
-void Camera::SetInertia(float rate, float decel, int enable) {
+void Camera::SetInertia(float accel, float decel, int enable) {
     mHasInertia = enable != 0;
     mUnk3A4 = atn::constant::VEC3_ZERO;
-    mFollowTarget = rate;
+    mAccel = accel;
     mDecel = decel;
 }
 
@@ -339,15 +339,15 @@ void Camera::UpdateFocus() {
 }
 
 // 0x8011462C
-void Camera::SetShake(int enable, const atn::Vector3& width, const atn::Vector3& speed, float widthRandom,
-                      float speedRandom) {
+void Camera::SetShake(int enable, const atn::Vector3& amplitude, const atn::Vector3& frequency, float amplitudeRandom,
+                      float frequencyRandom) {
     if (enable) {
         mShakeTime = 0.0f;
         mUnk3F0 = atn::constant::VEC3_ZERO;
-        mCurrentShakeWidth = mShakeWidth = width;
-        mShakeWidthRandom = widthRandom;
-        mCurrentShakeSpeed = mShakeSpeed = speed;
-        mShakeSpeedRandom = speedRandom;
+        mCurrentShakeAmplitude = mShakeAmplitude = amplitude;
+        mShakeAmplitudeRandom = amplitudeRandom;
+        mCurrentShakeFrequency = mShakeFrequency = frequency;
+        mShakeFrequencyRandom = frequencyRandom;
     } else {
         mShakeTime = -1.0f;
     }
@@ -365,15 +365,15 @@ void Camera::UpdateShake() {
     atn::Vector3 position = mPosition;
     atn::Vector3 target = mTarget;
     for (int i = 0; i < 3; i++) {
-        float range = mShakeWidthRandom * (0.5f * mShakeWidth[i]);
-        mCurrentShakeWidth[i] += GetRandomFloat(-range, range);
-        mCurrentShakeWidth[i] = atn::Max(0.0f, atn::Min(mShakeWidth[i], mCurrentShakeWidth[i]));
-        range = mShakeSpeedRandom * (0.5f * mShakeSpeed[i]);
-        mCurrentShakeSpeed[i] += GetRandomFloat(-range, range);
-        mCurrentShakeSpeed[i] = atn::Max(0.0f, atn::Min(mShakeSpeed[i], mCurrentShakeSpeed[i]));
-        float width = mCurrentShakeWidth[i];
-        float speed = mCurrentShakeSpeed[i];
-        offset[i] = width * sinf(mShakeTime * speed * Manager::GetInstance()->GetFrameStep());
+        float range = mShakeAmplitudeRandom * (0.5f * mShakeAmplitude[i]);
+        mCurrentShakeAmplitude[i] += GetRandomFloat(-range, range);
+        mCurrentShakeAmplitude[i] = atn::Max(0.0f, atn::Min(mShakeAmplitude[i], mCurrentShakeAmplitude[i]));
+        range = mShakeFrequencyRandom * (0.5f * mShakeFrequency[i]);
+        mCurrentShakeFrequency[i] += GetRandomFloat(-range, range);
+        mCurrentShakeFrequency[i] = atn::Max(0.0f, atn::Min(mShakeFrequency[i], mCurrentShakeFrequency[i]));
+        float amplitude = mCurrentShakeAmplitude[i];
+        float frequency = mCurrentShakeFrequency[i];
+        offset[i] = amplitude * sinf(mShakeTime * frequency * Manager::GetInstance()->GetFrameStep());
     }
     x = atn::GetRow(GetViewMtx(), 0) * offset.x;
     y = atn::GetRow(GetViewMtx(), 1) * offset.y;

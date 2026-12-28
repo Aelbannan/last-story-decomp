@@ -28,6 +28,21 @@ class D2A_Task;
 // effect has the name of its file.
 class EnemyQuarkStand : public EnemyTask {
 public:
+    // Numbers of the skills. Names from the legend of the skill table in db_enemy_quark_stand.csv; those of 10 and 12
+    // are descriptive.
+    enum {
+        SKILL_SINGLE_ATTACK = 1,        // 「通常攻撃」
+        SKILL_DOUBLE_ATTACK = 2,        // 「連続攻撃」
+        SKILL_TACKLE = 3,               // 「タックル」
+        SKILL_BULLET_RAIN = 4,          // 「死の雨」
+        SKILL_LASER = 5,                // 「レーザー」
+        SKILL_HOMING = 6,               // 「ホーミング」
+        SKILL_JUMP_AWAY = 7,            // 「距離を取る」
+        SKILL_JUMP_NEAR = 8,            // 「距離を詰める」
+        SKILL_THUNDER = 9,              // 「サンダー」
+        SKILL_SHOCK_WAVE = 10,
+        SKILL_JUMP_TO_STUCK_CHARA = 12
+    };
     // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
     enum {
         ACTION_MODE_LASER = 6, ACTION_MODE_SHOCK_WAVE = 7, ACTION_MODE_HOMING_SWORD = 8, ACTION_MODE_SINGLE_ATTACK = 9,

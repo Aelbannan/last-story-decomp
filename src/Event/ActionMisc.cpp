@@ -54,15 +54,15 @@ int ActionEffectPlay::Notify(Action* action, int mode) {
         offset.y = action->GetParamFloat(4);
         offset.z = action->GetParamFloat(5);
         float scale = action->GetParamFloat(6);
-        int param7 = action->GetParamInt(7);
+        int fixRot = action->GetParamInt(7);
         atn::Vector3 angle;
         angle.x = 0.017453292f * action->GetParamFloat(8);
         angle.y = 0.017453292f * action->GetParamFloat(9);
         angle.z = 0.017453292f * action->GetParamFloat(10);
         if (action->GetParamInt(12) != 0) {
-            int param13 = action->GetParamInt(13);
+            int continueType = action->GetParamInt(13);
             int slot = action->GetParamInt(14);
-            if (param13 != CONTINUE_PLAY) {
+            if (continueType != CONTINUE_PLAY) {
                 break;
             }
             sequence->SetContinueEffect(slot, effectId, (int)action);
@@ -83,7 +83,7 @@ int ActionEffectPlay::Notify(Action* action, int mode) {
             const atn::EffFile* eff = effect->GetEff();
             atn::eff::nbEffGroup(sequence, (int)action);
             if (matrix != 0) {
-                atn::EffectManager::instance_->PlayEx(eff, -1, 5, matrix, &offset, &rotation, scale, 0, param7 != 0, -1,
+                atn::EffectManager::instance_->PlayEx(eff, -1, 5, matrix, &offset, &rotation, scale, 0, fixRot != 0, -1,
                                                       1);
             } else {
                 atn::EffectManager::instance_->PlayEx(eff, -1, 0, 0, &position, &rotation, scale, 0, 0, -1, 1);
@@ -100,11 +100,11 @@ int ActionEffectPlay::Notify(Action* action, int mode) {
     case MODE_STOP: {
         Sequence* sequence = action->GetSequence();
         int group = (int)action;
-        int useSlot = action->GetParamInt(12);
-        int param13 = action->GetParamInt(13);
-        if (useSlot != 0) {
+        int isContinued = action->GetParamInt(12);
+        int continueType = action->GetParamInt(13);
+        if (isContinued != 0) {
             int slot = action->GetParamInt(14);
-            if (param13 == CONTINUE_PLAY) {
+            if (continueType == CONTINUE_PLAY) {
                 break;
             }
             group = sequence->GetContinueEffect(slot, action->GetParamInt(0));
@@ -112,10 +112,10 @@ int ActionEffectPlay::Notify(Action* action, int mode) {
                 break;
             }
         }
-        if ((action->GetLength() > 0 && useSlot == 0) || (useSlot != 0 && param13 == CONTINUE_STOP)) {
-            int param11 = action->GetParamInt(11);
+        if ((action->GetLength() > 0 && isContinued == 0) || (isContinued != 0 && continueType == CONTINUE_STOP)) {
+            int stop = action->GetParamInt(11);
             atn::EffectManager::instance_->mDirector.mKind = 4;
-            atn::EffectManager::instance_->GroupClear(sequence, group, param11 == 0);
+            atn::EffectManager::instance_->GroupClear(sequence, group, stop == 0);
             atn::EffectManager::instance_->mDirector.mKind = 0;
         }
         break;
@@ -156,7 +156,7 @@ int ActionAnimationPlay::Notify(Action* action, int mode) {
         action->GetSection();
         Sequence* sequence = action->GetSequence();
         int id = action->GetParamInt(0);
-        float rate = action->GetParamFloat(1);
+        float speed = action->GetParamFloat(1);
         int loop = action->GetParamInt(2);
         AnimationData* data = sequence->mAnimations.Find(id);
         if (data->GetType() == 1) {
@@ -164,12 +164,12 @@ int ActionAnimationPlay::Notify(Action* action, int mode) {
             if (object->IsFreezeTask()) {
                 object->MeltTask();
             }
-            if (rate >= 0.0f) {
+            if (speed >= 0.0f) {
                 object->SetTimer(0.0f);
             } else {
                 object->SetTimer(object->GetLastFrame());
             }
-            object->SetTimerStep(rate);
+            object->SetTimerStep(speed);
             object->SetLoop(loop);
         }
         break;
@@ -213,9 +213,9 @@ int ActionCheck::Notify(Action* action, int mode) {
             // the word is a plain int.
             int work = action->GetWork();
             if (action->GetParam(6)->mInt != 0 && ((work >> 1) & 1) == 0) {
-                int cut = action->GetParam(5)->mInt;
+                int label = action->GetParam(5)->mInt;
                 Sequence* sequence = action->GetSequence();
-                sequence->Jump(cut);
+                sequence->Jump(label);
                 return 1;
             }
         }
@@ -316,46 +316,46 @@ int ActionCheck::Update(Action* action) {
         // The player has to press or hold a button.
         sequence->mIsCameraFree = 0;
         atn::Pad::Key key = (atn::Pad::Key)action->GetParamInt(1);
-        int type = action->GetParamInt(2);
+        int keyAction = action->GetParamInt(2);
         int count = action->GetParamInt(3);
-        unsigned int frames = action->GetParamInt(4);
+        unsigned int timer = action->GetParamInt(4);
         if (count == 0) {
             count = 1;
         }
         Action::CheckState state = action->mWork.mCheck;
-        if (type == ACTION_PRESS_COUNT) {
+        if (keyAction == ACTION_PRESS_COUNT) {
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, key) != 0 || Manager::s_Instance->mForceInput != 0) {
                 state.mCount++;
             }
-        } else if (type == ACTION_PRESS_TIMER) {
+        } else if (keyAction == ACTION_PRESS_TIMER) {
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, key) != 0 || Manager::s_Instance->mForceInput != 0) {
                 state.mCount++;
             } else {
                 state.mFrame++;
             }
-            if (state.mFrame >= frames) {
+            if (state.mFrame >= timer) {
                 state.mCount = state.mFrame = 0;
             }
-        } else if (type == ACTION_RELEASE_COUNT) {
+        } else if (keyAction == ACTION_RELEASE_COUNT) {
             if (atn::Pad::instance_->Release(atn::Pad::PORT_0, key) != 0 || Manager::s_Instance->mForceInput != 0) {
                 state.mCount++;
             }
-        } else if (type == ACTION_RELEASE_TIMER) {
+        } else if (keyAction == ACTION_RELEASE_TIMER) {
             if (atn::Pad::instance_->Release(atn::Pad::PORT_0, key) != 0 || Manager::s_Instance->mForceInput != 0) {
                 state.mCount++;
             } else {
                 state.mFrame++;
             }
-            if (state.mFrame >= frames) {
+            if (state.mFrame >= timer) {
                 state.mCount = state.mFrame = 0;
             }
-        } else if (type == ACTION_HOLD_COUNT) {
+        } else if (keyAction == ACTION_HOLD_COUNT) {
             if (atn::Pad::instance_->On(atn::Pad::PORT_0, key) != 0 || Manager::s_Instance->mForceInput != 0) {
                 state.mFrame++;
             } else {
                 state.mFrame = 0;
             }
-            if (state.mFrame >= frames) {
+            if (state.mFrame >= timer) {
                 state.mCount++;
             }
         }
@@ -366,8 +366,8 @@ int ActionCheck::Update(Action* action) {
             }
         }
         action->mWork.mCheck = state;
-        int isLate = action->GetParamInt(6);
-        if (state.mDone == 1 && isLate == 0) {
+        int failure = action->GetParamInt(6);
+        if (state.mDone == 1 && failure == 0) {
             sequence->Jump(action->GetParamInt(5));
             return 1;
         }
@@ -376,17 +376,17 @@ int ActionCheck::Update(Action* action) {
     case TYPE_PAD_MOTION: {
         // The player has to move a stick to and fro.
         sequence->mIsCameraFree = 0;
-        unsigned int stick = action->GetParamInt(1);
-        unsigned int type = action->GetParamInt(2);
+        unsigned int source = action->GetParamInt(1);
+        unsigned int operation = action->GetParamInt(2);
         unsigned int count = action->GetParamInt(3);
-        unsigned int frames = action->GetParamInt(4);
+        unsigned int timer = action->GetParamInt(4);
         if (count == 0) {
             count = 1;
         }
         Action::CheckState state = action->mWork.mCheck;
-        if (type == OPERATOR_SIGN_CHANGE) {
+        if (operation == OPERATOR_SIGN_CHANGE) {
             bool isTurned = false;
-            float value = atn::Pad::instance_->Analog(atn::Pad::PORT_0, sTurnSticks[stick], 0);
+            float value = atn::Pad::instance_->Analog(atn::Pad::PORT_0, sTurnSticks[source], 0);
             if (fabsf(value) > 0.1f) {
                 int side = value < 0.0f ? 0 : 1;
                 int lastSide = state.mSide;
@@ -400,7 +400,7 @@ int ActionCheck::Update(Action* action) {
             } else {
                 state.mFrame++;
             }
-            if (state.mFrame >= frames) {
+            if (state.mFrame >= timer) {
                 state.mCount = state.mFrame = 0;
             }
         }
@@ -408,8 +408,8 @@ int ActionCheck::Update(Action* action) {
             state.mDone = 1;
         }
         action->mWork.mCheck = state;
-        int isLate = action->GetParamInt(6);
-        if (state.mDone == 1 && isLate == 0) {
+        int failure = action->GetParamInt(6);
+        if (state.mDone == 1 && failure == 0) {
             sequence->Jump(action->GetParamInt(5));
             return 1;
         }
@@ -429,17 +429,17 @@ int ActionNotify::Notify(Action* action, int mode) {
             return 2;
         }
         int value = GameTask::instance_->GetLocalFlag(index);
-        int type = action->GetParamInt(0);
+        int operation = action->GetParamInt(0);
         int operand = action->GetParamInt(1);
-        if (type == OPERATOR_SET) {
+        if (operation == OPERATOR_SET) {
             value = operand;
-        } else if (type == OPERATOR_ADD) {
+        } else if (operation == OPERATOR_ADD) {
             value += operand;
-        } else if (type == OPERATOR_SUBTRACT) {
+        } else if (operation == OPERATOR_SUBTRACT) {
             value -= operand;
-        } else if (type == OPERATOR_MULTIPLY) {
+        } else if (operation == OPERATOR_MULTIPLY) {
             value *= operand;
-        } else if (type == OPERATOR_DIVIDE) {
+        } else if (operation == OPERATOR_DIVIDE) {
             value /= operand;
         }
         GameTask::instance_->SetLocalFlag(index, value);
@@ -475,13 +475,13 @@ int ActionMessageChoice::Update(Action* action) {
     Sequence* sequence = action->GetSequence();
     window = sequence->mMessageWindow;
     if (window->GetChoice()->IsAnswered()) {
-        int cuts[3];
-        cuts[0] = action->GetParamInt(1);
-        cuts[1] = action->GetParamInt(2);
-        cuts[2] = action->GetParamInt(3);
+        int labels[3];
+        labels[0] = action->GetParamInt(1);
+        labels[1] = action->GetParamInt(2);
+        labels[2] = action->GetParamInt(3);
         int answer = window->GetChoice()->GetAnswer();
         if (answer >= 0 && answer < 3) {
-            sequence->Jump(cuts[answer]);
+            sequence->Jump(labels[answer]);
         }
         window->CloseChoice();
     }
@@ -526,29 +526,29 @@ int ActionMessagePrint::Notify(Action* action, int mode) {
         Sequence* sequence = action->GetSequence();
         int index = action->GetParamInt(0);
         int id = action->GetParamInt(1);
-        int place = action->GetParamInt(4);
+        int layout = action->GetParamInt(4);
         int align = action->GetParamInt(5);
         int color = action->GetParamInt(6);
-        int param7 = action->GetParamInt(7);
+        int isContinued = action->GetParamInt(7);
         float x = 0.5f;
         float y = 0.5f;
-        if (place >= 0 && place <= 2) {
-            x = gMessagePositions[place].x;
-            y = gMessagePositions[place].y;
+        if (layout >= 0 && layout <= 2) {
+            x = gMessagePositions[layout].x;
+            y = gMessagePositions[layout].y;
         }
         const GameMessage* text = sequence->mMessages.GetMessage(id);
-        if (place == LAYOUT_BOTTOM_CENTER && align == ALIGN_CENTER && sequence->mType == Sequence::TYPE_IN_GAME &&
+        if (layout == LAYOUT_BOTTOM_CENTER && align == ALIGN_CENTER && sequence->mType == Sequence::TYPE_IN_GAME &&
             GameUI::instance_ != 0 &&
             GameUI::instance_->mTextMessageWindow != 0) {
             GameUI::instance_->OpenMessage(text, action->GetLength(), 0.0f);
         } else {
             int flags = Sequence::Text::FLAG_OUTLINE;
-            if (param7 != 0) {
+            if (isContinued != 0) {
                 flags |= Sequence::Text::FLAG_STAY;
             }
             float start = action->GetStartFrame();
             float length = action->GetLength();
-            sequence->SetText(index, text, place, align, color, flags, start, length, x, y);
+            sequence->SetText(index, text, layout, align, color, flags, start, length, x, y);
         }
     }
     return 0;
@@ -556,8 +556,8 @@ int ActionMessagePrint::Notify(Action* action, int mode) {
 
 // A sound that fades out at the end of the action.
 static inline bool HasFadeOut(Action* action) {
-    int keep = action->GetParam(10)->GetFlag();
-    return keep == 0 && action->mWork.mSound != 0;
+    int forget = action->GetParam(10)->GetFlag();
+    return forget == 0 && action->mWork.mSound != 0;
 }
 
 int ActionSoundPlay::Notify(Action* action, int mode) {
@@ -569,13 +569,13 @@ int ActionSoundPlay::Notify(Action* action, int mode) {
             action->GetSection();
             Sequence* sequence = action->GetSequence();
             StringData* name = sequence->GetSounds().Find(action->GetParamInt(0));
-            int hasPosition = action->GetParamInt(1);
+            int is3D = action->GetParamInt(1);
             atn::Vector3 position = action->GetNodePosition(2);
             float volume = action->GetParamFloat(7);
-            float fxSend = action->GetParamFloat(8);
+            float reverb = action->GetParamFloat(8);
             float pitch = action->GetParamFloat(9);
-            int keep = action->GetParamInt(10);
-            int param11 = action->GetParamInt(11);
+            int forget = action->GetParamInt(10);
+            int speaker = action->GetParamInt(11);
             if (name != 0) {
                 if (name->GetName() == "SONG_PLAY") {
                     if (SongManager::instance_ != 0) {
@@ -602,9 +602,9 @@ int ActionSoundPlay::Notify(Action* action, int mode) {
                     }
                     atn::SoundHandle sound;
                     if (CanPlaySound(name->GetName().c_str(), 3, 0) != 0) {
-                        if (hasPosition != 0) {
+                        if (is3D != 0) {
                             sound = atn::SE::Play(name->GetName().c_str(), position, volume, 0, -1);
-                            sound.SetFxSend(fxSend, 0.0f, 0.0f);
+                            sound.SetFxSend(reverb, 0.0f, 0.0f);
                         } else {
                             sound = atn::SE::Play(name->GetName().c_str(), volume, 0, -1);
                         }
@@ -613,11 +613,11 @@ int ActionSoundPlay::Notify(Action* action, int mode) {
                     if (action->mFadeIn > 0) {
                         sound.FadeIn(action->mFadeIn);
                     }
-                    if (param11 != 0) {
+                    if (speaker != 0) {
                         sound.SetOutputLine(2);
                     }
                     sound.SetPitch(pitch, 0);
-                    if (keep != 0) {
+                    if (forget != 0) {
                         work.mSound = 0;
                     } else {
                         work.mSound = sound.GetCore();
@@ -675,7 +675,7 @@ int ActionEnvSound::Notify(Action* action, int mode) {
                 int slot = action->GetParamInt(1);
                 StringData* name = sequence->mSounds.Find(action->GetParamInt(2));
                 float volume = action->GetParamFloat(3);
-                float param4 = action->GetParamFloat(4);
+                float reverb = action->GetParamFloat(4);
                 float pitch = action->GetParamFloat(5);
                 atn::SoundHandle* sound = sequence->GetEnvSound(slot);
                 if (name != 0 && sound != 0) {
@@ -697,19 +697,19 @@ int ActionEnvSound::Notify(Action* action, int mode) {
                 sound->Stop(action->mFadeOut, 0);
             }
         } else if (type == TYPE_MAP_AMBIENT) {
-            int id = action->GetParamInt(1);
+            int enable = action->GetParamInt(1);
             if (EnvSeManager::instance_ != 0) {
-                EnvSeManager::instance_->SetMusicStopFlags(id, 4, action->mFadeIn + action->mFadeOut);
+                EnvSeManager::instance_->SetMusicStopFlags(enable, 4, action->mFadeIn + action->mFadeOut);
             }
         } else if (type == TYPE_MAP_3D) {
-            int id = action->GetParamInt(1);
+            int enable = action->GetParamInt(1);
             if (EnvSeManager::instance_ != 0) {
-                EnvSeManager::instance_->SetSoundStopFlags(id, 4, action->mFadeIn + action->mFadeOut);
+                EnvSeManager::instance_->SetSoundStopFlags(enable, 4, action->mFadeIn + action->mFadeOut);
             }
         } else if (type == TYPE_FOOT_STEP) {
-            int value = action->GetParamInt(1);
+            int enable = action->GetParamInt(1);
             if (ColliAttrManager::instance_ != 0) {
-                ColliAttrManager::instance_->mEnableSe = value;
+                ColliAttrManager::instance_->mEnableSe = enable;
             }
         }
         break;
@@ -743,9 +743,9 @@ int ActionAudioEffect::Notify(Action* action, int mode) {
     if (mode == MODE_START) {
         action->GetSection();
         action->GetSequence();
-        int number = action->GetParamInt(0);
+        int reverb = action->GetParamInt(0);
         if (EnvSeManager::instance_ != 0) {
-            EnvSeManager::instance_->ChangeReverb(number, 1.0f);
+            EnvSeManager::instance_->ChangeReverb(reverb, 1.0f);
         }
     }
     return 0;
@@ -768,8 +768,8 @@ int ActionVoicePlay::Notify(Action* action, int mode) {
         float volume = action->GetParamFloat(7);
         action->GetParamFloat(8);
         float pitch = action->GetParamFloat(9);
-        int keep = action->GetParamInt(10);
-        int lipSync = action->GetParamInt(11);
+        int forget = action->GetParamInt(10);
+        int lips = action->GetParamInt(11);
         if (GameVoice::instance_->IsPrepared(name->GetName().c_str()) == 0) {
             Manager::s_Instance->CancelPreloadedVoice();
         }
@@ -784,7 +784,7 @@ int ActionVoicePlay::Notify(Action* action, int mode) {
             chara = sequence->mDialog->GetSpeaker(actor);
         }
         if (name != 0) {
-            if (lipSync != 0 && chara != 0) {
+            if (lips != 0 && chara != 0) {
                 sound = GameVoice::instance_->PlayCharaVoice(chara, name->GetName().c_str(), 0, 1, 0, volume);
             } else {
                 sound = GameVoice::instance_->Play(name->GetName().c_str(), volume, 0, 1);
@@ -799,7 +799,7 @@ int ActionVoicePlay::Notify(Action* action, int mode) {
             sound.SetVolume(0.0f, 10);
         }
         atn::SoundCore* core = 0;
-        if (keep == 0 && sound.GetCore() != 0) {
+        if (forget == 0 && sound.GetCore() != 0) {
             sound.GetCore()->mRefCount++;
             core = sound.GetCore();
         }
@@ -867,12 +867,12 @@ int ActionMoviePlay::Notify(Action* action, int mode) {
     case MODE_START: {
         Sequence* sequence = action->GetSequence();
         int id = action->GetParamInt(0);
-        int param2 = action->GetParamInt(2);
+        int loop = action->GetParamInt(2);
         float volume = action->GetParamFloat(3);
         MovieData* data = sequence->mMovies.Find(id);
         atn::VideoTHP* player = data != 0 ? data->GetPlayer() : 0;
         if (player != 0) {
-            if (param2 != SIZE_FULL_SCREEN) {
+            if (loop != 0) {
                 player->mLoop = 1;
             } else {
                 player->mLoop = 0;
@@ -961,8 +961,8 @@ int ActionMoviePlay::Update(Action* action) {
 int ActionGodRay::Notify(Action* action, int mode) {
     if (mode == MODE_START) {
         int argb = action->GetParamInt(0);
-        float value = action->GetParamFloat(1);
-        Manager::s_Instance->SetGodRay(argb, value);
+        float blur = action->GetParamFloat(1);
+        Manager::s_Instance->SetGodRay(argb, blur);
     }
     return 0;
 }
@@ -1115,7 +1115,7 @@ int ActionBrightness::Notify(Action* action, int mode) {
 }
 
 int ActionCameraChange::Update(Action* action) {
-    unsigned int interval = action->GetParamInt(5);
+    unsigned int timer = action->GetParamInt(5);
     int type = action->GetParamInt(0);
     int wait;
     if (type == TYPE_PAD) {
@@ -1159,7 +1159,7 @@ int ActionCameraChange::Update(Action* action) {
             }
             if (selected != Manager::s_Instance->mActiveCamera) {
                 Manager::s_Instance->SetActiveCamera(selected);
-                wait = interval;
+                wait = timer;
             }
         } else {
             wait--;
@@ -1191,7 +1191,7 @@ int ActionCameraChange::Update(Action* action) {
             }
             if (selected != Manager::s_Instance->mActiveCamera) {
                 Manager::s_Instance->SetActiveCamera(selected);
-                wait = interval;
+                wait = timer;
             }
         } else {
             wait--;
@@ -1268,20 +1268,20 @@ int ActionColorMatrix::Update(Action* action) {
     for (int i = 0; i < 4; i++) {
         last.mRow[i] = manager->mColorMatrix.mRow[i];
     }
-    int type = action->GetParamInt(0);
-    if (type == PRESET_CUSTOM) {
+    int preset = action->GetParamInt(0);
+    if (preset == PRESET_CUSTOM) {
         for (int i = 0; i < 4; i++) {
             float x = action->GetParamFloat(i * 3 + 1);
             float y = action->GetParamFloat(i * 3 + 2);
             float z = action->GetParamFloat(i * 3 + 3);
             param.mRow[i] = atn::Vector4(x, y, z, 1.0f);
         }
-    } else if (type == PRESET_DEFAULT) {
+    } else if (preset == PRESET_DEFAULT) {
         Manager::s_Instance->BlendColorMatrix(last, rate);
         return 0;
     } else {
         for (int i = 0; i < 4; i++) {
-            param.mRow[i] = sColorMatrices[type - 1][i];
+            param.mRow[i] = sColorMatrices[preset - 1][i];
         }
     }
     for (int i = 0; i < 4; i++) {
@@ -1312,11 +1312,11 @@ int ActionColorGradation::Notify(Action* action, int mode) {
         float y = action->GetParamFloat(3);
         float width = action->GetParamFloat(4);
         float height = action->GetParamFloat(5);
-        float angle = action->GetParamFloat(6);
+        float rotation = action->GetParamFloat(6);
         int argb = action->GetParamInt(7);
-        float rate = action->GetParamFloat(8);
+        float ratio = action->GetParamFloat(8);
         if (enable != 0) {
-            Manager::s_Instance->ShowGradation(index, argb, x, y, width, height, angle, rate);
+            Manager::s_Instance->ShowGradation(index, argb, x, y, width, height, rotation, ratio);
         } else {
             Manager::s_Instance->HideGradation(index);
         }
@@ -1379,9 +1379,9 @@ int ActionGameSetting::Update(Action* action) {
 int ActionGameSetting::Notify(Action* action, int mode) {
     switch (mode) {
     case MODE_START: {
-        float value = action->GetParamFloat(0);
+        float speed = action->GetParamFloat(0);
         if (atn::RenderConfig::instance_ != 0) {
-            atn::RenderConfig::instance_->mFrameSpeed = value;
+            atn::RenderConfig::instance_->mFrameSpeed = speed;
         }
         break;
     }
@@ -1403,16 +1403,16 @@ int ActionDialogSpeaker::Notify(Action* action, int mode) {
         if (sequence->mDialog != 0) {
             Dialog* dialog = sequence->mDialog;
             int id = action->GetParamInt(0);
-            int expression = action->GetParamInt(1);
-            int animated = action->GetParamInt(2);
-            int number = action->GetParamInt(3);
+            int mood = action->GetParamInt(1);
+            int replace = action->GetParamInt(2);
+            int moodId = action->GetParamInt(3);
             Actor* actor = sequence->GetActors().Find(id);
             if (actor != 0) {
-                int param4 = action->GetParamInt(4);
-                if (animated != 0) {
-                    dialog->SetSpeaker(section->mId, actor, expression, number, action->GetLength(), param4);
+                int scene = action->GetParamInt(4);
+                if (replace != 0) {
+                    dialog->SetSpeaker(section->mId, actor, mood, moodId, action->GetLength(), scene);
                 } else {
-                    dialog->ShowSpeaker(section->mId, actor, expression, number, action->GetLength(), param4);
+                    dialog->ShowSpeaker(section->mId, actor, mood, moodId, action->GetLength(), scene);
                 }
             }
         }
@@ -1429,12 +1429,12 @@ int ActionDialogText::Notify(Action* action, int mode) {
         Dialog* dialog = sequence->mDialog;
         if (dialog != 0) {
             int id = action->GetParamInt(0);
-            int effect = action->GetParamInt(1);
-            int sizeType = action->GetParamInt(2);
-            int param3 = action->GetParamInt(3);
+            int anim = action->GetParamInt(1);
+            int size = action->GetParamInt(2);
+            int style = action->GetParamInt(3);
             int color = action->GetParamInt(4);
-            int lineType = action->GetParamInt(5);
-            float scale = 1.2f * action->GetParamFloat(6);
+            int append = action->GetParamInt(5);
+            float speed = 1.2f * action->GetParamFloat(6);
             const GameMessage* message = sequence->mMessages.GetMessage(id);
             if (message != 0) {
                 wchar_t text[256];
@@ -1450,9 +1450,9 @@ int ActionDialogText::Notify(Action* action, int mode) {
                 int number = 0;
                 wchar_t* line = fn_800DC3C8(text, L"\n", &next);
                 while (line != 0) {
-                    dialog->AddText(section->mId, line, effect, sizeType, param3, color, lineType,
-                                action->GetLength(), scale, number);
-                    lineType = 0;
+                    dialog->AddText(section->mId, line, anim, size, style, color, append,
+                                action->GetLength(), speed, number);
+                    append = 0;
                     wchar_t copy[256];
                     wcscpy(copy, line);
                     line = fn_800DC3C8(0, L"\n", &next);

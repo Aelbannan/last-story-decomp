@@ -52,6 +52,13 @@ struct SkillBase {
     };
 
     struct Doping {
+        // Values of mKind. Names from the words behind the numbers in the column 「ドーピングタイプ」 of item_param.csv. The file
+        // does not use 8 and 9; GameUI::StartItemGet shows ID_DOPING_SKILL_HASTE and ID_DOPING_SKILL_GATHERING for
+        // them.
+        enum {
+            KIND_NONE = 0, KIND_PATK = 1, KIND_PDEF = 2, KIND_MATK = 3, KIND_MDEF = 4, KIND_SPD = 5, KIND_HP = 6,
+            KIND_SKILL_HASTE = 8, KIND_SKILL_GATHERING = 9, KIND_ARROW_DAMAGE = 11
+        };
         int mKind;                  // +0x00, only Item has a column for it
         float mValue;               // +0x04, only Item has a column for it
     };

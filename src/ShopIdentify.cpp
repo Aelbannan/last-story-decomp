@@ -448,7 +448,9 @@ void ShopIdentify::DrawItemList() {
             } else {
                 const ArmsParam* weapon = db::GetWeaponByItemId(entry->mItemId);
                 if (weapon != 0) {
-                    mIdentifyList[i]->SetVariableString("itemName", gGameTextList->GetText(weapon->mKind + 235));
+                    mIdentifyList[i]->SetVariableString("itemName",
+                                                        gGameTextList->GetText(
+                                                            weapon->mKind + ID_WEAPON_UNKNOWN_NAME_NONE));
                 } else {
                     mIdentifyList[i]->SetVariableString("itemName", L"WEAPON");
                 }
@@ -488,7 +490,7 @@ void ShopIdentify::DrawDetails(Entry* entry, int showHelp) {
                 gMenuCommonTask->SetHelp(help->mHelp, 0);
             }
         } else {
-            MenuCommonTask::GetInstance()->SetHelp(GetMenuText(1, 347), 0);
+            MenuCommonTask::GetInstance()->SetHelp(GetMenuText(1, ID_SHOP_UNAPPRAISED_DESC), 0);
         }
         if (Config::instance_->mUI.mShowItemName != 0) {
             gMenuCommonTask->DrawItemName(entry->mItemId);
@@ -502,7 +504,7 @@ void ShopIdentify::DrawResult(Entry* entry) {
     const ArmsParam* weapon = db::GetWeaponByItemId(entry->mItemId);
     std::wstring name;
     if (weapon != 0) {
-        name = gGameTextList->GetText(weapon->mKind + 235);
+        name = gGameTextList->GetText(weapon->mKind + ID_WEAPON_UNKNOWN_NAME_NONE);
     }
     mIdentify->GetVars().SetVariableString("before", GetMenuTextFormat(0, 10080, name.c_str()));
     mIdentify->GetVars().SetVariableString("after", item->mName);

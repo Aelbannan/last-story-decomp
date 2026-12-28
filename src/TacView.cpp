@@ -96,14 +96,28 @@ atn::SoundHandle PlayTacViewSe(int no, float volume) {  // 0x805A70D8, name desc
 namespace {
 
 // The common commands, which are not skills of a character.
-enum { COMMON_SKILL_NUM = 6 };
+enum {
+    COMMON_SKILL_POWER_HIT = 0, COMMON_SKILL_POWER_CHAIN = 1, COMMON_SKILL_RETURN = 2, COMMON_SKILL_ESCAPE = 3,
+    COMMON_SKILL_FIGHTER = 4, COMMON_SKILL_ARCHER = 5, COMMON_SKILL_NUM = 6
+};
 
 const int COMMON_SKILL_ID[COMMON_SKILL_NUM] = {20414, 20416, -1, -1, -1, -1};
-const int COMMON_SKILL_NAME[COMMON_SKILL_NUM] = {426, 427, 428, 429, 430, 431};
-const int COMMON_SKILL_HELP[COMMON_SKILL_NUM] = {432, 433, 434, 435, 436, 437};
+const int COMMON_SKILL_NAME[COMMON_SKILL_NUM] = {
+    ID_BATTLE_POWERHIT, ID_BATTLE_POWERCHAIN, ID_BATTLE_RETURN, ID_BATTLE_ESCAPE, ID_BATTLE_FIGHTER, ID_BATTLE_ARCHER
+};
+const int COMMON_SKILL_HELP[COMMON_SKILL_NUM] = {
+    ID_BATTLE_ATTACK_UP, ID_BATTLE_CHAIN_UP, ID_BATTLE_WARP_HEALAREA, ID_BATTLE_LEAVE, ID_BATTLE_ATTACK_SWORD,
+    ID_BATTLE_ATTACK_BOW
+};
 // Replace the texts above where they are set.
-const int COMMON_SKILL_NAME2[COMMON_SKILL_NUM] = {309, 310, 311, 312, -1, -1};
-const int COMMON_SKILL_HELP2[COMMON_SKILL_NUM] = {313, 314, 315, 316, -1, -1};
+const int COMMON_SKILL_NAME2[COMMON_SKILL_NUM] = {
+    ID_DUMMY_SKL_NAME_POWERHIT, ID_DUMMY_SKL_NAME_POWERCHAIN, ID_DUMMY_SKL_NAME_RETURN, ID_DUMMY_SKL_NAME_RUNAWAY, -1,
+    -1
+};
+const int COMMON_SKILL_HELP2[COMMON_SKILL_NUM] = {
+    ID_DUMMY_SKL_DESC_POWERHIT, ID_DUMMY_SKL_DESC_POWERCHAIN, ID_DUMMY_SKL_DESC_RETURN, ID_DUMMY_SKL_DESC_RUNAWAY, -1,
+    -1
+};
 
 // Guests that can get commands.
 const int GUEST_ID[] = {202241, 202242, 202243, 202244, 202245, 202246, 202247, 202248, 202249, -1};
@@ -469,7 +483,8 @@ void TacView::Execute() {
                 Command& command = mCommands[i];
                 if (command.mChara != 0 && command.mDirection >= 0) {
                     hasCommand = 1;
-                    if (command.mKinds[command.mDirection] == 8 && command.mChara->MoveToMagicCircle(0) &&
+                    if (command.mKinds[command.mDirection] == Command::KIND_RETURN &&
+                        command.mChara->MoveToMagicCircle(0) &&
                         command.mChara->IsChanting()) {
                         command.mChara->ResetToDropDown();
                     }
@@ -479,7 +494,7 @@ void TacView::Execute() {
                     }
                     if (command.mCanStart != 0 && SkillEffectManager::instance_ != 0) {
                         for (int j = 0; j < 4; j++) {
-                            if (command.mKinds[j] == 4 && command.mSkills[j] != 0) {
+                            if (command.mKinds[j] == PlayerSkillParam::SKILL_AI_BUFFER && command.mSkills[j] != 0) {
                                 SkillEffectManager::GetInstance()->Stop(command.mChara, command.mSkills[j]);
                             }
                         }
@@ -555,19 +570,19 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
     int type = db::GetPlayerTypeFromCharaId(owner->mCharaId);
     int kind = mCommand.mKinds[mCommand.mDirection];
     int time = 0;
-    if (kind < 6) {
+    if (kind < PlayerSkillParam::SKILL_NUM) {
         switch (type) {
-            case 2:
-            case 3:
-                if (kind == 4) {
+            case db::PLAYER_TYPE_QUARK:
+            case db::PLAYER_TYPE_SEIREN:
+                if (kind == PlayerSkillParam::SKILL_AI_BUFFER) {
                     time = skill->mEffect.mDuration + 30;
                 }
                 break;
-            case 1:
-            case 5:
+            case db::PLAYER_TYPE_KANAN:
+            case db::PLAYER_TYPE_MANAMIA:
             case 9:
             case 10:
-                if (owner->mType == CharaTask::TYPE_PLAYER && kind == 5) {
+                if (owner->mType == CharaTask::TYPE_PLAYER && kind == PlayerSkillParam::SKILL_TENSION_MAX) {
                     BattleCharaTask::NextActionCommand command(
                         BattleCharaTask::NextActionCommand::COMMAND_FINISH_MAGIC);
                     command.mPosition = owner->mPosition;
@@ -582,11 +597,11 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
                     }
                 }
                 break;
-            case 4:
-                if (owner->mType == CharaTask::TYPE_PLAYER && kind == 5) {
+            case db::PLAYER_TYPE_YURIS:
+                if (owner->mType == CharaTask::TYPE_PLAYER && kind == PlayerSkillParam::SKILL_TENSION_MAX) {
                     break;
                 }
-                if (kind == 4) {
+                if (kind == PlayerSkillParam::SKILL_AI_BUFFER) {
                     target = owner;
                 }
                 if (owner->IsChanting() && skill != 0) {
@@ -597,14 +612,14 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
                     GameUI::instance_->StartRestChantTime(owner);
                 }
                 break;
-            case 6:
-                if (kind == 4) {
+            case db::PLAYER_TYPE_JACKAL:
+                if (kind == PlayerSkillParam::SKILL_AI_BUFFER) {
                     BattleCharaTask::NextActionCommand command(
                         BattleCharaTask::NextActionCommand::COMMAND_SKILL_EFFECT);
                     command.mArgument = skill->mId;
                     chara->SetNextAction(command);
                 } else {
-                    if (owner->mType == CharaTask::TYPE_PLAYER && kind == 5) {
+                    if (owner->mType == CharaTask::TYPE_PLAYER && kind == PlayerSkillParam::SKILL_TENSION_MAX) {
                         break;
                     }
                     AddCommand(owner, skill);
@@ -616,20 +631,20 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
         }
         AIManager::Instance()->AddTarget(owner, target, skill, time);
     } else {
-        int no = kind - 6;
-        if (no == 0 || no == 1) {
+        int no = kind - PlayerSkillParam::SKILL_NUM;
+        if (no == COMMON_SKILL_POWER_HIT || no == COMMON_SKILL_POWER_CHAIN) {
             AIManager::Instance()->RemoveTarget(owner, 0);
             BattleCharaTask::NextActionCommand command(BattleCharaTask::NextActionCommand::COMMAND_SKILL_EFFECT);
             command.mArgument = skill->mId;
             chara->SetNextAction(command);
-        } else if (no == 2) {
+        } else if (no == COMMON_SKILL_RETURN) {
             AiTarget* aiTarget = AIManager::Instance() != 0 ? AIManager::Instance()->FindTarget(owner, 0) : 0;
             if (aiTarget != 0 && aiTarget->mSkill != 0 && aiTarget->mSkill->mId == 20413) {
                 mCommand.mCanStart = 0;
             }
-        } else if (no == 3) {
+        } else if (no == COMMON_SKILL_ESCAPE) {
             AIManager::Instance()->AddTarget(owner, target, skill, 0);
-        } else if (no == 4 || no == 5) {
+        } else if (no == COMMON_SKILL_FIGHTER || no == COMMON_SKILL_ARCHER) {
             AIManager::Instance()->AddTarget(owner, target, skill, 0);
         }
     }
@@ -720,9 +735,10 @@ void TacView::StartCommandMotion(CharaTask* chara, int kind) {
         case db::PLAYER_TYPE_MANAMIA:
         case 9:
         case 10:
-            if (kind == 3 || kind == 4 || kind == 5) {
+            if (kind == PlayerSkillParam::SKILL_AI_RECOVER || kind == PlayerSkillParam::SKILL_AI_BUFFER ||
+                kind == PlayerSkillParam::SKILL_TENSION_MAX) {
                 chara->SetAiTargetTable(9104);
-            } else if (kind == 9) {
+            } else if (kind == Command::KIND_ESCAPE) {
                 chara->SetAiTargetTable(rand() % 2 == 0 ? 10213 : 10214);
             } else if (chara->mSwallowed) {
                 chara->SetAiTargetTable(10217);
@@ -732,18 +748,18 @@ void TacView::StartCommandMotion(CharaTask* chara, int kind) {
             break;
         case db::PLAYER_TYPE_QUARK:
         case db::PLAYER_TYPE_SEIREN:
-            if (kind == 4) {
+            if (kind == PlayerSkillParam::SKILL_AI_BUFFER) {
                 chara->SetAiTargetTable(9106);
-            } else if (kind == 9) {
+            } else if (kind == Command::KIND_ESCAPE) {
                 chara->SetAiTargetTable(rand() % 2 == 0 ? 10213 : 10214);
             } else {
                 chara->SetAiTargetTable(9101);
             }
             break;
         case db::PLAYER_TYPE_YURIS:
-            if (kind == 3 || kind == 4) {
+            if (kind == PlayerSkillParam::SKILL_AI_RECOVER || kind == PlayerSkillParam::SKILL_AI_BUFFER) {
                 chara->SetAiTargetTable(9104);
-            } else if (kind == 9) {
+            } else if (kind == Command::KIND_ESCAPE) {
                 chara->SetAiTargetTable(rand() % 2 == 0 ? 10213 : 10214);
             } else if (chara->mSwallowed) {
                 chara->SetAiTargetTable(10217);
@@ -752,9 +768,9 @@ void TacView::StartCommandMotion(CharaTask* chara, int kind) {
             }
             break;
         case db::PLAYER_TYPE_JACKAL:
-            if (kind == 4) {
+            if (kind == PlayerSkillParam::SKILL_AI_BUFFER) {
                 chara->SetAiTargetTable(9001);
-            } else if (kind == 9) {
+            } else if (kind == Command::KIND_ESCAPE) {
                 chara->SetAiTargetTable(rand() % 2 == 0 ? 10213 : 10214);
             } else if (chara->mSwallowed) {
                 chara->SetAiTargetTable(10217);
@@ -763,29 +779,29 @@ void TacView::StartCommandMotion(CharaTask* chara, int kind) {
             }
             break;
         case 11:
-            if (kind == 9) {
+            if (kind == Command::KIND_ESCAPE) {
                 chara->SetAiTargetTable(rand() % 2 == 0 ? 10213 : 10214);
             } else {
                 chara->SetAiTargetTable(9101);
             }
             break;
         case 14:
-            if (kind == 9) {
+            if (kind == Command::KIND_ESCAPE) {
                 chara->SetAiTargetTable(rand() % 2 == 0 ? 10213 : 10214);
-            } else if (kind == 11) {
+            } else if (kind == Command::KIND_ARCHER) {
                 chara->SetAiTargetTable(9102);
                 chara->ChangeArms(0, 0, 0);
-            } else if (kind == 10) {
+            } else if (kind == Command::KIND_FIGHTER) {
                 chara->SetAiTargetTable(9101);
                 chara->ChangeArms(1, 0, 0);
             }
             break;
         default:
             if (chara->mParam->mJob == CharaParam::JOB_ARCHER) {
-                if (kind == 11) {
+                if (kind == Command::KIND_ARCHER) {
                     chara->SetAiTargetTable(9102);
                     chara->ChangeArms(0, 0, 0);
-                } else if (kind == 10) {
+                } else if (kind == Command::KIND_FIGHTER) {
                     chara->SetAiTargetTable(9101);
                     chara->ChangeArms(1, 0, 0);
                 }
@@ -1188,7 +1204,7 @@ void TacView::FindCommands() {
     mCommand.Init();
     int type = db::GetPlayerTypeFromCharaId(chara->mCharaId);
     if (0 <= type && type < 7) {
-        mCommand.mKinds[0] = 5;
+        mCommand.mKinds[0] = PlayerSkillParam::SKILL_TENSION_MAX;
         mCommand.mSkillPackNos[0] = chara->mStatus.mSkillPacks.size() - 1;
     }
     if (chara->mStatus.mTension < 1.0f) {
@@ -1196,19 +1212,19 @@ void TacView::FindCommands() {
     }
     mCommand.mCurrentDirection = GetMotionDirection(chara);
     switch (type) {
-        case 0:
-            mCommand.mKinds[1] = 6;
-            mCommand.mKinds[2] = 1;
+        case db::PLAYER_TYPE_ELZA:
+            mCommand.mKinds[1] = Command::KIND_POWER_HIT;
+            mCommand.mKinds[2] = PlayerSkillParam::SKILL_AI_ATTACK_1;
             mCommand.mCanSelect[2] = CanUseMagic(chara);
             mCommand.mIconOn[0] = 8;
             mCommand.mIconOn[1] = 0;
             mCommand.mIconOn[2] = 8;
             break;
-        case 1:
+        case db::PLAYER_TYPE_KANAN:
         case 9:
         case 10:
-            mCommand.mKinds[1] = 1;
-            mCommand.mKinds[2] = 3;
+            mCommand.mKinds[1] = PlayerSkillParam::SKILL_AI_ATTACK_1;
+            mCommand.mKinds[2] = PlayerSkillParam::SKILL_AI_RECOVER;
             if (mCommand.mCanSelect[0]) {
                 mCommand.mCanSelect[0] = CanUseMagic(chara);
             }
@@ -1218,21 +1234,21 @@ void TacView::FindCommands() {
             mCommand.mIconOn[1] = 9;
             mCommand.mIconOn[2] = 3;
             break;
-        case 2:
-        case 3:
-            if (type == 2) {
-                mCommand.mKinds[1] = 6;
+        case db::PLAYER_TYPE_QUARK:
+        case db::PLAYER_TYPE_SEIREN:
+            if (type == db::PLAYER_TYPE_QUARK) {
+                mCommand.mKinds[1] = Command::KIND_POWER_HIT;
             } else {
-                mCommand.mKinds[1] = 7;
+                mCommand.mKinds[1] = Command::KIND_POWER_CHAIN;
             }
-            mCommand.mKinds[2] = 4;
+            mCommand.mKinds[2] = PlayerSkillParam::SKILL_AI_BUFFER;
             mCommand.mIconOn[0] = 0;
             mCommand.mIconOn[1] = 0;
             mCommand.mIconOn[2] = 2;
             break;
-        case 4:
-            mCommand.mKinds[1] = 1;
-            mCommand.mKinds[2] = 4;
+        case db::PLAYER_TYPE_YURIS:
+            mCommand.mKinds[1] = PlayerSkillParam::SKILL_AI_ATTACK_1;
+            mCommand.mKinds[2] = PlayerSkillParam::SKILL_AI_BUFFER;
             if (mCommand.mCanSelect[0]) {
                 mCommand.mCanSelect[0] = CanUseMagic(chara);
             }
@@ -1242,9 +1258,9 @@ void TacView::FindCommands() {
             mCommand.mIconOn[1] = 5;
             mCommand.mIconOn[2] = 4;
             break;
-        case 5:
-            mCommand.mKinds[1] = 3;
-            mCommand.mKinds[2] = 1;
+        case db::PLAYER_TYPE_MANAMIA:
+            mCommand.mKinds[1] = PlayerSkillParam::SKILL_AI_RECOVER;
+            mCommand.mKinds[2] = PlayerSkillParam::SKILL_AI_ATTACK_1;
             if (mCommand.mCanSelect[0]) {
                 mCommand.mCanSelect[0] = CanUseMagic(chara);
             }
@@ -1254,9 +1270,9 @@ void TacView::FindCommands() {
             mCommand.mIconOn[1] = 3;
             mCommand.mIconOn[2] = 7;
             break;
-        case 6:
-            mCommand.mKinds[1] = 1;
-            mCommand.mKinds[2] = 4;
+        case db::PLAYER_TYPE_JACKAL:
+            mCommand.mKinds[1] = PlayerSkillParam::SKILL_AI_ATTACK_1;
+            mCommand.mKinds[2] = PlayerSkillParam::SKILL_AI_BUFFER;
             if (mCommand.mCanSelect[0]) {
                 mCommand.mCanSelect[0] = CanUseMagic(chara);
             }
@@ -1266,19 +1282,19 @@ void TacView::FindCommands() {
             mCommand.mIconOn[2] = 0;
             break;
         case 11:
-            mCommand.mKinds[1] = 7;
+            mCommand.mKinds[1] = Command::KIND_POWER_CHAIN;
             mCommand.mIconOn[1] = 0;
             mCommand.mCanSelect[2] = false;
             break;
         default:
             switch (chara->mParam->mJob) {
                 case CharaParam::JOB_FIGHTER:
-                    mCommand.mKinds[1] = 6;
+                    mCommand.mKinds[1] = Command::KIND_POWER_HIT;
                     mCommand.mIconOn[1] = 0;
                     mCommand.mCanSelect[2] = false;
                     break;
                 case CharaParam::JOB_MAGIC: {
-                    mCommand.mKinds[1] = 1;
+                    mCommand.mKinds[1] = PlayerSkillParam::SKILL_AI_ATTACK_1;
                     mCommand.mSkillPackNos[1] = 0;
                     mCommand.mCanSelect[1] = !chara->mStatus.CheckCondition(CharaStatus::COND_SILENCE);
                     const db::Skill* skill = db::GetSkill(chara->mStatus.mSkillPacks[0].mSkillIds[0]);
@@ -1291,15 +1307,15 @@ void TacView::FindCommands() {
                     break;
                 }
                 case CharaParam::JOB_HEAL:
-                    mCommand.mKinds[1] = 3;
+                    mCommand.mKinds[1] = PlayerSkillParam::SKILL_AI_RECOVER;
                     mCommand.mSkillPackNos[1] = 0;
                     mCommand.mCanSelect[1] = !chara->mStatus.CheckCondition(CharaStatus::COND_SILENCE);
                     mCommand.mIconOn[1] = 3;
                     mCommand.mCanSelect[2] = false;
                     break;
                 case CharaParam::JOB_ARCHER:
-                    mCommand.mKinds[1] = 11;
-                    mCommand.mKinds[2] = 10;
+                    mCommand.mKinds[1] = Command::KIND_ARCHER;
+                    mCommand.mKinds[2] = Command::KIND_FIGHTER;
                     mCommand.mIconOn[1] = 1;
                     mCommand.mIconOn[2] = 0;
                     break;
@@ -1307,12 +1323,12 @@ void TacView::FindCommands() {
             break;
     }
     if (HasVampire()) {
-        mCommand.mKinds[3] = 9;
+        mCommand.mKinds[3] = Command::KIND_ESCAPE;
         if (chara->mType == CharaTask::TYPE_PLAYER) {
             mCommand.mCanSelect[3] = false;
         }
     } else {
-        mCommand.mKinds[3] = 8;
+        mCommand.mKinds[3] = Command::KIND_RETURN;
         bool canSelect = false;
         if (SkillEffectManager::instance_ != 0 && SkillEffectManager::instance_->CountHealCircles(chara) > 0) {
             canSelect = true;
@@ -1332,7 +1348,7 @@ void TacView::FindCommands() {
         if (kind < 0) {
             continue;
         }
-        if (kind < 6) {
+        if (kind < PlayerSkillParam::SKILL_NUM) {
             if (0 <= type && type < 7) {
                 if (mCommand.mSkillPackNos[i] >= 0) {
                     int id = chara->mStatus.mSkillPacks[mCommand.mSkillPackNos[i]].mSkillIds[0];
@@ -1349,7 +1365,7 @@ void TacView::FindCommands() {
                 }
             }
         } else {
-            mCommand.mSkills[i] = &sCommonSkill[kind - 6];
+            mCommand.mSkills[i] = &sCommonSkill[kind - PlayerSkillParam::SKILL_NUM];
         }
         if (mCommand.mSkills[i] == 0) {
             mCommand.mCanSelect[i] = false;

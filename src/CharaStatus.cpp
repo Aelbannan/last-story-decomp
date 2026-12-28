@@ -359,10 +359,10 @@ void CharaStatus::SetPlayerSkills() {
         return;
     }
     UpdateLevelSkills(type);
-    int ids[6];
-    const db::Skill* skills[6];
-    AiTarget* targets[6];
-    for (int i = 0; i < 6; i++) {
+    int ids[PlayerSkillParam::SKILL_NUM];
+    const db::Skill* skills[PlayerSkillParam::SKILL_NUM];
+    AiTarget* targets[PlayerSkillParam::SKILL_NUM];
+    for (int i = 0; i < PlayerSkillParam::SKILL_NUM; i++) {
         ids[i] = GetSkillIdFromGrowthId(param->mSkills[i]);
         skills[i] = GetSkillFromGrowthId(param->mSkills[i]);
         targets[i] =
@@ -372,56 +372,56 @@ void CharaStatus::SetPlayerSkills() {
         SetSkillPack(i, SkillPack(0));
     }
     switch (type) {
-        case 0:
-            SetSkillPack(0, SkillPack(ids[1]));
-            SetSkillPack(3, SkillPack(ids[5]));
+        case db::PLAYER_TYPE_ELZA:
+            SetSkillPack(0, SkillPack(ids[PlayerSkillParam::SKILL_AI_ATTACK_1]));
+            SetSkillPack(3, SkillPack(ids[PlayerSkillParam::SKILL_TENSION_MAX]));
             break;
-        case 1:
-            if (targets[3] == 0) {
-                SetSkillPack(0, SkillPack(ids[1]));
+        case db::PLAYER_TYPE_KANAN:
+            if (targets[PlayerSkillParam::SKILL_AI_RECOVER] == 0) {
+                SetSkillPack(0, SkillPack(ids[PlayerSkillParam::SKILL_AI_ATTACK_1]));
             } else {
-                SetSkillPack(0, SkillPack(ids[3]));
+                SetSkillPack(0, SkillPack(ids[PlayerSkillParam::SKILL_AI_RECOVER]));
             }
             if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(909) == 1) {
                 SetSkillPack(3, SkillPack(1730));
             } else {
-                SetSkillPack(3, SkillPack(ids[5]));
+                SetSkillPack(3, SkillPack(ids[PlayerSkillParam::SKILL_TENSION_MAX]));
             }
             break;
-        case 2:
-        case 3:
-            if (targets[4] != 0) {
-                SetSkillPack(0, SkillPack(ids[4]));
+        case db::PLAYER_TYPE_QUARK:
+        case db::PLAYER_TYPE_SEIREN:
+            if (targets[PlayerSkillParam::SKILL_AI_BUFFER] != 0) {
+                SetSkillPack(0, SkillPack(ids[PlayerSkillParam::SKILL_AI_BUFFER]));
             }
-            SetSkillPack(3, SkillPack(ids[5]));
+            SetSkillPack(3, SkillPack(ids[PlayerSkillParam::SKILL_TENSION_MAX]));
             break;
-        case 4:
-            if (targets[4] == 0) {
-                SetSkillPack(0, SkillPack(ids[1]));
+        case db::PLAYER_TYPE_YURIS:
+            if (targets[PlayerSkillParam::SKILL_AI_BUFFER] == 0) {
+                SetSkillPack(0, SkillPack(ids[PlayerSkillParam::SKILL_AI_ATTACK_1]));
             } else {
-                SetSkillPack(0, SkillPack(ids[4]));
+                SetSkillPack(0, SkillPack(ids[PlayerSkillParam::SKILL_AI_BUFFER]));
             }
             if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(908) == 1) {
                 SetSkillPack(3, SkillPack(6042));
             } else {
-                SetSkillPack(3, SkillPack(ids[5]));
+                SetSkillPack(3, SkillPack(ids[PlayerSkillParam::SKILL_TENSION_MAX]));
             }
             break;
-        case 6:
-            if (targets[4] == 0) {
-                SetSkillPack(0, SkillPack(ids[1]));
+        case db::PLAYER_TYPE_JACKAL:
+            if (targets[PlayerSkillParam::SKILL_AI_BUFFER] == 0) {
+                SetSkillPack(0, SkillPack(ids[PlayerSkillParam::SKILL_AI_ATTACK_1]));
             } else {
-                SetSkillPack(0, SkillPack(ids[4]));
+                SetSkillPack(0, SkillPack(ids[PlayerSkillParam::SKILL_AI_BUFFER]));
             }
-            SetSkillPack(3, SkillPack(ids[5]));
+            SetSkillPack(3, SkillPack(ids[PlayerSkillParam::SKILL_TENSION_MAX]));
             break;
-        case 5:
-            if (targets[1] == 0) {
-                SetSkillPack(0, SkillPack(ids[3]));
+        case db::PLAYER_TYPE_MANAMIA:
+            if (targets[PlayerSkillParam::SKILL_AI_ATTACK_1] == 0) {
+                SetSkillPack(0, SkillPack(ids[PlayerSkillParam::SKILL_AI_RECOVER]));
             } else {
-                SetSkillPack(0, SkillPack(ids[1]));
+                SetSkillPack(0, SkillPack(ids[PlayerSkillParam::SKILL_AI_ATTACK_1]));
             }
-            SetSkillPack(3, SkillPack(ids[5]));
+            SetSkillPack(3, SkillPack(ids[PlayerSkillParam::SKILL_TENSION_MAX]));
             break;
     }
 }
@@ -800,7 +800,7 @@ void CharaStatus::Update() {
 void CharaStatus::AddTension(float rate) {
     static const float sRates[5] = {0.6f, 0.8f, 1.0f, 1.2f, 1.4f};
     if (mOwner->IsMainChara()) {
-        if (GetCharaSkill(mOwner, 5) == 0) {
+        if (GetCharaSkill(mOwner, PlayerSkillParam::SKILL_TENSION_MAX) == 0) {
             return;
         }
     } else if (mSkillPacks[3].mSkillIds[0] <= 0) {
@@ -1548,56 +1548,56 @@ void CharaStatus::ApplyDoping(const db::Item* item, int growthKind) {
         if (db::GetSkillGrowth(growthKind) != 0) {
             value = add;
         }
-    } else if (kind == 11) {
+    } else if (kind == db::SkillBase::Doping::KIND_ARROW_DAMAGE) {
         value = add;
     }
     int message = -1;
     switch (kind) {
-        case 1:
+        case db::SkillBase::Doping::KIND_PATK:
             mGrowth.mAtk += value;
             mNakedParam.mAtk += value;
             mBaseParam.mAtk += value;
             message = 24;
             break;
-        case 2:
+        case db::SkillBase::Doping::KIND_PDEF:
             mGrowth.mDef += value;
             mNakedParam.mDef += value;
             mBaseParam.mDef += value;
             message = 25;
             break;
-        case 3:
+        case db::SkillBase::Doping::KIND_MATK:
             mGrowth.mMAtk += value;
             mNakedParam.mMAtk += value;
             mBaseParam.mMAtk += value;
             message = 26;
             break;
-        case 4:
+        case db::SkillBase::Doping::KIND_MDEF:
             mGrowth.mMDef += value;
             mNakedParam.mMDef += value;
             mBaseParam.mMDef += value;
             message = 27;
             break;
-        case 5:
+        case db::SkillBase::Doping::KIND_SPD:
             mGrowth.mAgi += (int)value;
             mNakedParam.mAgi += (int)value;
             mBaseParam.mAgi += (int)value;
             message = 28;
             break;
-        case 6:
+        case db::SkillBase::Doping::KIND_HP:
             mGrowth.mMaxHP += value;
             mNakedParam.mMaxHP += (int)value;
             mBaseParam.mMaxHP += (int)value;
             message = 23;
             break;
-        case 8:
+        case db::SkillBase::Doping::KIND_SKILL_HASTE:
             mGrowth.mEffectValues[0] += (int)value;
             message = 29;
             break;
-        case 9:
+        case db::SkillBase::Doping::KIND_SKILL_GATHERING:
             mGrowth.mEffectValues[1] += (int)value;
             message = 30;
             break;
-        case 11:
+        case db::SkillBase::Doping::KIND_ARROW_DAMAGE:
             if (GameTask::Order() != 0) {
                 int num = (int)value;
                 num += GameTask::instance_->GetGlobalFlag(218);

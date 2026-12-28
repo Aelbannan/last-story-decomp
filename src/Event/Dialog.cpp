@@ -3,6 +3,7 @@
 #include "CharaTask.h"
 #include "Config.h"
 #include "Event/Action.h"
+#include "Event/ActionMisc.h"
 #include "Event/Actor.h"
 #include "Event/DialogHead.h"
 #include "Event/Manager.h"
@@ -34,13 +35,13 @@ static const Dialog::PlaceInfo sPlaceInfos[4] = {
     { 0.3f, 0.2f, 1 },
 };
 
-inline unsigned int Dialog::MakeKey(const Actor* actor, int expression) {
+inline unsigned int Dialog::MakeKey(const Actor* actor, int mood) {
     union {
         unsigned int key;
         struct {
             unsigned short charaNo;
             unsigned char kind;
-            unsigned char expr;
+            unsigned char mood;
         } parts;
     } u;
     u.key = 0;
@@ -48,20 +49,20 @@ inline unsigned int Dialog::MakeKey(const Actor* actor, int expression) {
     if (chara != 0) {
         u.parts.kind = chara->GetIdNameType();
         u.parts.charaNo = chara->GetIdNameNumber() / 10000;
-        u.parts.expr = expression;
+        u.parts.mood = mood;
     }
     return u.key;
 }
 
-inline Dialog::Head* Dialog::FindHead(const Actor* actor, int expression) {
+inline Dialog::Head* Dialog::FindHead(const Actor* actor, int mood) {
     int i;
-    unsigned int key = MakeKey(actor, expression);
+    unsigned int key = MakeKey(actor, mood);
     for (i = 0; i < 16; i++) {
         if (key == mHeads[i].mKey) {
             return &mHeads[i];
         }
     }
-    GetModelName(actor, expression);  // the game does not use the name (0x80228BB0)
+    GetModelName(actor, mood);  // the game does not use the name (0x80228BB0)
     return 0;
 }
 
@@ -107,15 +108,15 @@ Dialog::Dialog(atn::Task* parent)
                     if (actor == 0) {
                         continue;
                     }
-                    int expression = action->GetParamInt(1);
-                    int number = action->GetParamInt(3);
-                    Head* head = FindHead(actor, expression);
+                    int mood = action->GetParamInt(1);
+                    int moodId = action->GetParamInt(3);
+                    Head* head = FindHead(actor, mood);
                     if (head == 0) {
                         if (mHeadNum >= 16) {
                             break;
                         }
-                        mHeads[mHeadNum].mKey = MakeKey(actor, expression);
-                        std::string name = GetModelName(actor, expression);
+                        mHeads[mHeadNum].mKey = MakeKey(actor, mood);
+                        std::string name = GetModelName(actor, mood);
                         if (atn::FileExist(name.c_str())) {
                             mHeads[mHeadNum].mTask = DialogHead::SetTask(this, actor->GetChara());
                             mHeads[mHeadNum].mTask->SetTaskPause(1);
@@ -123,7 +124,7 @@ Dialog::Dialog(atn::Task* parent)
                         head = &mHeads[mHeadNum++];
                     }
                     if (head->mTask != 0) {
-                        head->mTask->LoadFace(expression, number);
+                        head->mTask->LoadFace(mood, moodId);
                     }
                 }
             }
@@ -149,7 +150,7 @@ Dialog* Dialog::SetTask(atn::Task* parent) {
 }
 
 // 0x80228928
-std::string Dialog::GetModelName(const Actor* actor, int expression) {
+std::string Dialog::GetModelName(const Actor* actor, int mood) {
     const CharaTask* chara = actor->GetChara();
     if (chara == 0) {
         return std::string("");
@@ -162,13 +163,13 @@ std::string Dialog::GetModelName(const Actor* actor, int expression) {
 }
 
 // 0x80228AF4
-void Dialog::ShowSpeaker(int place, const Actor* actor, int expression, int number, int length, int unused) {
-    SetSpeaker(place, actor, expression, number, length, unused);
+void Dialog::ShowSpeaker(int place, const Actor* actor, int mood, int moodId, int length, int sceneNo) {
+    SetSpeaker(place, actor, mood, moodId, length, sceneNo);
 }
 
 // 0x80228AF8
-void Dialog::SetSpeaker(int place, const Actor* actor, int expression, int number, int length, int unused) {
-    Head* head = FindHead(actor, expression);
+void Dialog::SetSpeaker(int place, const Actor* actor, int mood, int moodId, int length, int sceneNo) {
+    Head* head = FindHead(actor, mood);
     if (head == 0) {
         return;
     }
@@ -180,7 +181,7 @@ void Dialog::SetSpeaker(int place, const Actor* actor, int expression, int numbe
         return;
     }
     mPlaces[place].mHead = task;
-    task->SetFace(expression, number, place == 1);
+    task->SetFace(mood, moodId, place == 1);
     int scene = 0;
     if (GameTask::instance_ != 0 &&
         ((GameTask::instance_->GetOption().mMapId == 14 && GameTask::instance_->GetOption().mMapSubId == 6) ||
@@ -193,18 +194,18 @@ void Dialog::SetSpeaker(int place, const Actor* actor, int expression, int numbe
 }
 
 // 0x80228CA0
-void Dialog::AddText(int section, const wchar_t* text, int effect, int sizeType, int unused, int color, int lineType,
-                     float length, float scale, int line) {
+void Dialog::AddText(int section, const wchar_t* text, int anim, int size, int style, int color, int append,
+                     float length, float speed, int line) {
     float fontSize;
-    if (sizeType == 0) {
+    if (size == ActionDialogText::SIZE_SMALL) {
         fontSize = 16.0f;
-    } else if (sizeType == 1) {
+    } else if (size == ActionDialogText::SIZE_NORMAL) {
         fontSize = 20.0f;
     } else {
         fontSize = 28.0f;
     }
 
-    if (lineType == 0) {
+    if (append == ActionDialogText::APPEND_LINE_BREAK) {
         mPlaces[section].mPos.x = atn::GraphicsDevice::instance_->mWidth * mPlaces[section].mRate->mX;
         mPlaces[section].mPos.y += 26.0f;
         if (line == 0) {
@@ -216,7 +217,7 @@ void Dialog::AddText(int section, const wchar_t* text, int effect, int sizeType,
         if (line == 2) {
             mPlaces[section].mPos.y += -3.0f;
         }
-    } else if (lineType == 2) {
+    } else if (append == ActionDialogText::APPEND_NEXT_WITH_SPACE) {
         mPlaces[section].mPos.x += atn::Font::instance_->GetFontSizeUnicode(fontSize, L"\x3000", true, 1, 0.0f);
     }
 
@@ -230,7 +231,7 @@ void Dialog::AddText(int section, const wchar_t* text, int effect, int sizeType,
     animText.mTimerMax = length;
     animText.mText = text;
     animText.mPosition = mPlaces[section].mPos;
-    animText.mEffect = effect;
+    animText.mEffect = anim;
     animText.mAlign = mPlaces[section].mRate->mAlign;
     switch (animText.mAlign) {
     case 1:
@@ -243,7 +244,7 @@ void Dialog::AddText(int section, const wchar_t* text, int effect, int sizeType,
     animText.mFlags = atn::TextAnimation::FLAG_OUTLINE;
     animText.mColor = atn::Color((unsigned int)color);
     animText.mSize = fontSize;
-    animText.mSpeed = scale;
+    animText.mSpeed = speed;
     animText.mWait = line;
     atn::TextAnimation::instance_->AddText(animText);
 

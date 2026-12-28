@@ -25,8 +25,7 @@
 #include "db/SpText.h"
 
 enum {
-    MENU_TEXT_WEAPON = 235,  // names of the kinds of weapons
-    MENU_TEXT_SHOP = 465,    // titles and names of the shops
+    MENU_TEXT_SHOP = 465,  // titles and names of the shops
     MONEY_MAX = 999999,
     ROW_MAX = 10
 };
@@ -402,7 +401,8 @@ void ShopBase::DrawSellItems() {
                 const ArmsParam* weapon = db::GetWeaponByItemId(entry->mItemId);
                 if (weapon != 0) {
                     mMaterialList[i]->SetVariableString("itemName",
-                                                        gGameTextList->GetText(weapon->mKind + MENU_TEXT_WEAPON));
+                                                        gGameTextList->GetText(
+                                                            weapon->mKind + ID_WEAPON_UNKNOWN_NAME_NONE));
                 } else {
                     mMaterialList[i]->SetVariableString("itemName", L"WEAPON");
                 }
@@ -595,7 +595,7 @@ void ShopBase::SetHelpText(int id, int isKnown) {
                 gMenuCommonTask->SetHelp(weapon->mHelp, 0);
             }
         } else {
-            MenuCommonTask::GetInstance()->SetHelp(GetMenuText(1, 347), 0);
+            MenuCommonTask::GetInstance()->SetHelp(GetMenuText(1, ID_SHOP_UNAPPRAISED_DESC), 0);
         }
     } else if (db::IsArmorItemId(item->mId)) {
         const EquipParam* armor = db::GetArmorByItemId(item->mId);
@@ -635,9 +635,17 @@ void ShopBase::DrawCount() {
     mIsCountShown = 0;
 }
 
-static const int sMessages[18] = {0,   324, 325, 326, 327, 328, 329, 330, 331,
-                                  332, 333, 334, 335, 336, 337, 338, 339, 340};
-static const int sQuestions[6] = {341, 342, 343, 344, 345, 346};
+static const int sMessages[18] = {
+    0, ID_SHOP_ERROR_LACK_OF_MONEY, ID_SHOP_ERROR_HAVE_TOO_MUCH, ID_SHOP_ERROR_SELL_PRICELESS, ID_SHOP_ERROR_NOT_SELECT,
+    ID_SHOP_ERROR_SOLD_OUT, ID_SHOP_ERROR_APPRAISED, ID_SHOP_ERROR_CANT_UPGRADE, ID_SHOP_ERROR_CANT_UPGRADE_APPRAISE,
+    ID_SHOP_ERROR_NOT_BUY_ITEM, ID_SHOP_ERROR_NOT_SELL_ITEM, ID_SHOP_ERROR_NOT_IDENTIRY_ITEM,
+    ID_SHOP_ERROR_NOT_UPGRADE_ITEM, ID_SHOP_ERROR_NOT_DISPEL_ITEM, ID_SHOP_ERROR_NOT_HAVE_NEED_ITEM,
+    ID_SHOP_ERROR_UPGRADE_CURSE, ID_SHOP_ERROR_EQUIPMENT_ITEM, ID_SHOP_ERROR_SELL_APPRAISED_ITEM
+};
+static const int sQuestions[6] = {
+    ID_SHOP_CHECK_UPGRADE, ID_SHOP_CHECK_UPGRADE_CURSE, ID_SHOP_CHECK_STILL_FREE_UPGRADE, ID_SHOP_CHECK_IDENTIFY,
+    ID_SHOP_CHECK_SELL, ID_SHOP_CHECK_TOO_MUCH_MONEY
+};
 
 void ShopBase::ShowMessage(int show, int no, const wchar_t* name) {
     if (mCampInfo == 0) {
@@ -818,11 +826,11 @@ struct SellItemLess {
         }
         const wchar_t* nameA = itemA->mName;
         if (a.mIsOwned == 0 && weaponA != 0) {
-            nameA = gGameTextList->GetText(weaponA->mKind + MENU_TEXT_WEAPON);
+            nameA = gGameTextList->GetText(weaponA->mKind + ID_WEAPON_UNKNOWN_NAME_NONE);
         }
         const wchar_t* nameB = itemB->mName;
         if (b.mIsOwned == 0 && weaponB != 0) {
-            nameB = gGameTextList->GetText(weaponB->mKind + MENU_TEXT_WEAPON);
+            nameB = gGameTextList->GetText(weaponB->mKind + ID_WEAPON_UNKNOWN_NAME_NONE);
         }
         // The names without the number of upgrades
         wchar_t textA[64];

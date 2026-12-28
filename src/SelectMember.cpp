@@ -148,12 +148,12 @@ void SelectMember::SetState(int state) {
             if (mPlaceId == 0x13A) {
                 mSelectInfo->GetVars().SetVariableString("check_msg", GetMenuText(0, 9000152));
             } else {
-                mSelectInfo->GetVars().SetVariableString("check_msg", gGameTextList->GetText(440));
+                mSelectInfo->GetVars().SetVariableString("check_msg", gGameTextList->GetText(ID_SELECT_MEMBER));
             }
             break;
         case STATE_INFO:
             mInfoCursor = 0;
-            mSelectInfo->GetVars().SetVariableString("check_msg", gGameTextList->GetText(441));
+            mSelectInfo->GetVars().SetVariableString("check_msg", gGameTextList->GetText(ID_SELECT_SAVE));
             break;
         case STATE_SAVE:
             MenuSaveTask::SetTask(this);

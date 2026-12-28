@@ -179,46 +179,49 @@ void SelectMapMotions(int mapType, int mapNo, int subNo) {
     if (table == 0) {
         return;
     }
-    if ((table->mMotionFlags & 0x1) != 0x1) {
+    if ((table->mMotionFlags & db::MapIDTable::MOTION_FLAG_CLIFFHANGER) != db::MapIDTable::MOTION_FLAG_CLIFFHANGER) {
         ClearMotions(501, 511);  // "CH_MCN002" to "CH_MCN006_01"
     }
-    if ((table->mMotionFlags & 0x2) != 0x2) {
+    if ((table->mMotionFlags & db::MapIDTable::MOTION_FLAG_PRY_DOOR) != db::MapIDTable::MOTION_FLAG_PRY_DOOR) {
         ClearMotions(567, 569);  // "CH_AES02A" to "CH_AES02C"
     }
-    if ((table->mMotionFlags & 0x4) != 0x4) {
+    if ((table->mMotionFlags & db::MapIDTable::MOTION_FLAG_COFFIN) != db::MapIDTable::MOTION_FLAG_COFFIN) {
         ClearMotions(559, 564);  // "CH_ACS01_01" to "CH_ACS01C_02"
     }
-    if ((table->mMotionFlags & 0x8) != 0x8) {
+    if ((table->mMotionFlags & db::MapIDTable::MOTION_FLAG_BAT) != db::MapIDTable::MOTION_FLAG_BAT) {
         ClearMotions(565, 566);  // "CH_ACS10" to "CH_DMN01"
     }
-    if ((table->mMotionFlags & 0x10) != 0x10) {
+    if ((table->mMotionFlags & db::MapIDTable::MOTION_FLAG_WALL_MOVE) != db::MapIDTable::MOTION_FLAG_WALL_MOVE) {
         ClearMotions(514, 518);  // "CH_MWN02" to "CH_MWN07"
     }
-    if ((table->mMotionFlags & 0x20) != 0x20) {
+    if ((table->mMotionFlags & db::MapIDTable::MOTION_FLAG_CRAWL) != db::MapIDTable::MOTION_FLAG_CRAWL) {
         ClearMotions(519, 521);  // "CH_IMA15_00" to "CH_IMA15_02"
     }
-    if ((table->mMotionFlags & 0x40) != 0x40) {
+    if ((table->mMotionFlags & db::MapIDTable::MOTION_FLAG_BLACK_SKELETON) !=
+        db::MapIDTable::MOTION_FLAG_BLACK_SKELETON) {
         ClearMotions(536, 539);  // "CH_IOA05A" to "CH_IOA06B"
     }
-    if ((table->mMotionFlags & 0x80) != 0x80) {
+    if ((table->mMotionFlags & db::MapIDTable::MOTION_FLAG_WAR_LION) != db::MapIDTable::MOTION_FLAG_WAR_LION) {
         ClearMotions(540, 543);  // "CH_IOA07A" to "CH_IOA07D"
     }
-    if ((table->mMotionFlags & 0x100) != 0x100) {
+    if ((table->mMotionFlags & db::MapIDTable::MOTION_FLAG_UNDERGROUND_QUEEN) !=
+        db::MapIDTable::MOTION_FLAG_UNDERGROUND_QUEEN) {
         ClearMotions(544, 545);  // "CH_IOA08A" to "CH_IOA08B"
     }
-    if ((table->mMotionFlags & 0x200) != 0x200) {
+    if ((table->mMotionFlags & db::MapIDTable::MOTION_FLAG_FOREST_SPIDER) !=
+        db::MapIDTable::MOTION_FLAG_FOREST_SPIDER) {
         ClearMotions(549, 550);  // "CH_IOA09A" to "CH_IOA09B"
     }
-    if ((table->mMotionFlags & 0x400) != 0x400) {
+    if ((table->mMotionFlags & db::MapIDTable::MOTION_FLAG_JILL) != db::MapIDTable::MOTION_FLAG_JILL) {
         ClearMotions(551, 553);  // "CH_IOA10A" to "CH_IOA10C"
     }
-    if ((table->mMotionFlags & 0x800) != 0x800) {
+    if ((table->mMotionFlags & db::MapIDTable::MOTION_FLAG_COCOON_DEMON) != db::MapIDTable::MOTION_FLAG_COCOON_DEMON) {
         ClearMotions(528, 530);  // "CH_DMA10A" to "CH_IOS04_08"
     }
-    if ((table->mMotionFlags & 0x1000) != 0x1000) {
+    if ((table->mMotionFlags & db::MapIDTable::MOTION_FLAG_LAST_ZANGURG) != db::MapIDTable::MOTION_FLAG_LAST_ZANGURG) {
         ClearMotions(554, 558);  // "CH_IOA11A" to "CH_IOA12_02"
     }
-    if ((table->mMotionFlags & 0x2000) != 0x2000) {
+    if ((table->mMotionFlags & db::MapIDTable::MOTION_FLAG_LAST_QUARK) != db::MapIDTable::MOTION_FLAG_LAST_QUARK) {
         ClearMotions(533, 535);  // "CH_IOS04_05" to "CH_DMA17"
     }
 }

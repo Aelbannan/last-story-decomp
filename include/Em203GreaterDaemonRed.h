@@ -20,6 +20,14 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em203GreaterDaemonRed : public EnemyTask {
 public:
+    // Numbers of the skills. Names from the legend of the skill table in db_em203_01_00.csv.
+    enum {
+        SKILL_FLARE = 1,        // 「フレアラス」
+        SKILL_BREATH = 2,       // 「ブレス」
+        SKILL_HOMING = 3,       // 「ホーミング」, ACTION_MODE_LASER
+        SKILL_THUNDERBOLT = 4,  // 「落雷」
+        SKILL_TACKLE = 5        // 「突進爪」
+    };
     // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
     enum {
         ACTION_MODE_FLY = 6, ACTION_MODE_FLY_2 = 7, ACTION_MODE_FLARE = 8, ACTION_MODE_LASER = 9,

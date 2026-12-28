@@ -10,6 +10,23 @@ namespace db {
 // Constructor 0x802174E8, parsers 0x80216CD0 and 0x802174F4. The names of the members are descriptive.
 struct MapIDTable {
     MapIDTable() : mMotionFlags(0) {}
+    // Bits of mMotionFlags, translations of the column titles of map_motion_table.csv.
+    enum {
+        MOTION_FLAG_CLIFFHANGER = 0x1,          // 「クリフハンガー」
+        MOTION_FLAG_PRY_DOOR = 0x2,             // 「扉こじ開け」
+        MOTION_FLAG_COFFIN = 0x4,               // 「棺から出てくる」
+        MOTION_FLAG_BAT = 0x8,                  // 「コウモリ」
+        MOTION_FLAG_WALL_MOVE = 0x10,           // 「壁移動」
+        MOTION_FLAG_CRAWL = 0x20,               // 「四つん這い」
+        MOTION_FLAG_BLACK_SKELETON = 0x40,      // 「黒スケルトン」
+        MOTION_FLAG_WAR_LION = 0x80,            // 「ウォーライオン」
+        MOTION_FLAG_UNDERGROUND_QUEEN = 0x100,  // 「地底の女王」
+        MOTION_FLAG_FOREST_SPIDER = 0x200,      // 「神秘の森クモ」
+        MOTION_FLAG_JILL = 0x400,               // 「ジル」
+        MOTION_FLAG_COCOON_DEMON = 0x800,       // 「繭の魔神」
+        MOTION_FLAG_LAST_ZANGURG = 0x1000,      // 「ラストザングルグ」
+        MOTION_FLAG_LAST_QUARK = 0x2000         // 「ラストクォーク」
+    };
 
     const char* mFileName;     // +0x00
     wchar_t mName[0x20];       // +0x04
@@ -26,7 +43,7 @@ struct MapIDTable {
     char* mEfpName;            // +0x6C, column 「環境キャラエフェクト」, ColliAttrManager loads it
     char* mTextureName;              // +0x70, column 「マップ絵」 of map_id_table_xx.u16
     int mAttrIds[16];          // +0x74, column 「colliAttr1」 to 「colliAttr16」, for ColliAttrManager::LoadAttr
-    unsigned int mMotionFlags;  // +0xB4, one bit for each column of map_motion_table.csv, kinds of motions
+    unsigned int mMotionFlags;  // +0xB4, MOTION_FLAG_: motions that the map needs
     int* mCharaIds;               // +0xB8, numbers from map_chara_list.csv, ended by -1; 0 if there is no line
     int mLevelAdd;                // +0xBC, column 「ランクオフセット」 of map_sub_id_table.csv
     int mRevisitLevelAdd;          // +0xC0, column 「再訪ランクオフセット」 of map_sub_id_table.csv

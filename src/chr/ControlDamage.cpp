@@ -71,7 +71,7 @@ ControlDamage::ControlDamage(CharaTask* owner, const atn::Vector3& direction, in
     }
     mTimer = 2.0f * model.GetMotionEndFrame(0);
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
-        GameVoice::instance_->PlayBattleVoice(mOwner, 6, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_DAMAGE_1, 0, 1.0f, 10.0f);
     }
 }
 
@@ -133,7 +133,7 @@ ControlAvoid::ControlAvoid(CharaTask* owner, const atn::Vector3& direction) : Co
     model.SetMotion(0, 0x1EA, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
-        GameVoice::instance_->PlayBattleVoice(mOwner, 0xC, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_STEP_1, 0, 1.0f, 10.0f);
     }
 }
 
@@ -212,13 +212,13 @@ ControlKnockdown::ControlKnockdown(CharaTask* owner, const atn::Vector3& directi
     }
     if (GameVoice::instance_ != 0 && !mOwner->mRemote) {
         if ((mOwner->mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
-            GameVoice::instance_->PlayBattleVoice(owner, 0xA, 0, 1.0f, 10.0f);
+            GameVoice::instance_->PlayBattleVoice(owner, db::VoiceTable::VOICE_DEATH_1, 0, 1.0f, 10.0f);
             if (mOwner->mType == CharaTask::TYPE_PLAYER && GameTask::instance_ != 0 &&
                 !GameTask::instance_->GetGlobalFlag(0xB6)) {
                 GameTask::instance_->SetGlobalFlag(0xB6, 1, 0);
             }
         } else if (rand() % 2 == 0) {
-            GameVoice::instance_->PlayBattleVoice(owner, 8, 0, 1.0f, 10.0f);
+            GameVoice::instance_->PlayBattleVoice(owner, db::VoiceTable::VOICE_DOWN_1, 0, 1.0f, 10.0f);
         }
     }
 }
@@ -489,7 +489,7 @@ ControlFallDead::ControlFallDead(CharaTask* owner, const atn::Vector3& newRotati
     mStep = 0;
     mPrevColliEnd = mOwner->mColliCapsule.GetEnd();
     if (GameVoice::instance_ != 0) {
-        GameVoice::instance_->PlayBattleVoice(mOwner, 0xA, 0xF, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_DEATH_1, 0xF, 1.0f, 10.0f);
     }
 }
 
@@ -631,7 +631,7 @@ ControlDamageLastOne::ControlDamageLastOne(CharaTask* owner, const atn::Vector3&
     }
     model.SetMotionSpeed(0, 1.0f);
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
-        GameVoice::instance_->PlayBattleVoice(mOwner, 6, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_DAMAGE_1, 0, 1.0f, 10.0f);
     }
 }
 

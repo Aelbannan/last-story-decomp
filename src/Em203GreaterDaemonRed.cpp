@@ -683,7 +683,7 @@ void Em203GreaterDaemonRed::SelectAirAction() {
         int next = 0;
         if (!mSkillList[0].empty()) {
             switch (mSkillList[0][mSkillListIndex]) {
-            case 1:
+            case SKILL_FLARE:
                 mChargeSkill = mFlareID[mLvDown];
                 if (mChargeSkill != 0) {
                     mActionMode = ACTION_MODE_FLARE;
@@ -696,7 +696,7 @@ void Em203GreaterDaemonRed::SelectAirAction() {
                     mModel.SetMotion(0, 0x66, 0.0f, 1, 0, 0.1f, 1);
                 }
                 break;
-            case 3:
+            case SKILL_HOMING:
                 mActionMode = ACTION_MODE_LASER;
                 ResetAction();
                 SetControlMode(CONTROL_MODE_PROGRAM);
@@ -708,10 +708,10 @@ void Em203GreaterDaemonRed::SelectAirAction() {
                 mActionState = 0;
                 mSkill = mChargeSkill = mLaserID[mLvDown];
                 break;
-            case 5:
+            case SKILL_TACKLE:
                 StartTackle();
                 break;
-            case 4:
+            case SKILL_THUNDERBOLT:
                 StartThunderBolt(0x66);
                 break;
             }
@@ -722,11 +722,11 @@ void Em203GreaterDaemonRed::SelectAirAction() {
             next = mSkillList[0][mSkillListIndex];
         }
         if (mSkillListNo == 0) {
-            if (next != 5) {
+            if (next != SKILL_TACKLE) {
                 mNextAirAction = 0;
             }
         } else if (mSkillListNo == 1) {
-            if (next != 5) {
+            if (next != SKILL_TACKLE) {
                 mNextAirAction = 1;
             }
         }
@@ -750,7 +750,7 @@ void Em203GreaterDaemonRed::SelectGroundAction(int force) {
         direction.Normalize();
     }
     bool thunderBolt = false;
-    if (!mSkillList[1].empty() && mSkillList[1][mSkillListIndex] == 4 && !mStatus.IsSilence()) {
+    if (!mSkillList[1].empty() && mSkillList[1][mSkillListIndex] == SKILL_THUNDERBOLT && !mStatus.IsSilence()) {
         thunderBolt = true;
     }
     bool started = false;
@@ -829,7 +829,7 @@ void Em203GreaterDaemonRed::UpdateFlare() {
                    mChargeSkill == mFlareID[mLvDown]) {
             wchar_t text[256];
             memset(text, 0, sizeof(text));
-            atn::swprintf(text, gGameTextList->GetText(106), mIdTable->mName);
+            atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_GDAEMON_R_FLARE), mIdTable->mName);
             BattleTask::instance_->AddLogMessage(text);
             atn::Vector3 position(mModel.GetNodeMatrix("chin")->GetTranslation());
             atn::Vector3 target(mTarget->GetPosition());
@@ -875,7 +875,7 @@ void Em203GreaterDaemonRed::UpdateLaser() {
         } else if (mModel.GetMotionFrame(0) >= 47.0f && mModel.GetMotionFrame(0) < 48.0f) {
             wchar_t text[256];
             memset(text, 0, sizeof(text));
-            atn::swprintf(text, gGameTextList->GetText(108), mIdTable->mName);
+            atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_GDAEMON_R_HORMING), mIdTable->mName);
             BattleTask::instance_->AddLogMessage(text);
             atn::EffectManager::instance_->GroupClear(this, 1002, 1);
             atn::eff::nbEffGroup(this, 1002);

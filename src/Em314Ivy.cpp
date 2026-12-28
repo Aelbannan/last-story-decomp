@@ -513,7 +513,7 @@ void Em314Ivy::UpdateAction() {
                 if (battle != 0 && mSkillId > 0) {
                     battle->ApplySkillHit(0, mCaughtChara, db::GetSkill(mSkillId), battle->GetHitId(), 0, 30);
                     if (mCaughtChara != 0 && GameVoice::instance_ != 0 && rand() % 2 == 0) {
-                        GameVoice::instance_->PlayBattleVoice(mCaughtChara, 42, 0, 1.0f, 10.0f);
+                        GameVoice::instance_->PlayBattleVoice(mCaughtChara, db::VoiceTable::VOICE_PAIN, 0, 1.0f, 10.0f);
                     }
                     if (mCaughtChara != 0 && mCaughtChara->mType == TYPE_PLAYER && mStrong &&
                         Inventory::instance_ != 0) {
@@ -641,7 +641,7 @@ void Em314Ivy::CatchChara(CharaTask* chara) {
     }
     PlaySe(0, mCaughtChara->mPosition);
     if (GameVoice::instance_ != 0) {
-        GameVoice::instance_->PlayBattleVoice(mCaughtChara, 42, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mCaughtChara, db::VoiceTable::VOICE_PAIN, 0, 1.0f, 10.0f);
     }
 }
 

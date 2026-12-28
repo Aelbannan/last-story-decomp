@@ -104,7 +104,7 @@ SkillBase::SkillBase() {
     mHate = 0;
     mFlags = 0;
     mEffectId = 0;
-    mDoping.mKind = 0;
+    mDoping.mKind = Doping::KIND_NONE;
     mDoping.mValue = 0.0f;
     mEffect.mDamage = 0;
     mEffect.mDamageRand = 0;

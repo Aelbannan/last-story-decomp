@@ -60,7 +60,7 @@ inline void Em201ZanGurg::StartGuard(const CharaTask* attacker) {
     mRotation.y = atn::GetRotationFromDirection(attacker->mPosition - mPosition).y;
     StartMotion(466, 0);
     if (GameVoice::instance_ != 0) {
-        GameVoice::instance_->PlayBattleVoice(this, 0, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(this, db::VoiceTable::VOICE_ATTACK_1, 0, 1.0f, 10.0f);
     }
 }
 
@@ -368,7 +368,7 @@ void Em201ZanGurg::UpdateChant() {
             mMagicTargetPosition = mTarget->mPosition;
             atn::EffectManager::instance_->GroupClear(this, 0, 1);
             if (GameVoice::instance_ != 0) {
-                GameVoice::instance_->PlayBattleVoice(this, 25, 0, 1.0f, 10.0f);
+                GameVoice::instance_->PlayBattleVoice(this, db::VoiceTable::VOICE_MAGIC_SHOT_1, 0, 1.0f, 10.0f);
             }
         }
     }

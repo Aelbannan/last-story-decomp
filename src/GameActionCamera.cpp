@@ -521,7 +521,7 @@ void GameActionCamera::Update() {
             mMotionChara->mModel.CalcMatrixStack(0);
             mMotionChara->UpdateEquipModels(10.0f);
             if (!started && mIsMessageStarted && GameVoice::instance_) {
-                GameVoice::instance_->PlayBattleVoice(mMotionChara, 40, 15, 1.0f, 10.0f);
+                GameVoice::instance_->PlayBattleVoice(mMotionChara, db::VoiceTable::VOICE_LEVEL_UP_1, 15, 1.0f, 10.0f);
             }
             if (mFrame > endFrame) {
                 mCharaInfoIndex++;
@@ -607,7 +607,7 @@ void GameActionCamera::Update() {
                 chara->mModel.CalcMatrixStack(0);
                 chara->UpdateEquipModels(10.0f);
                 if (i == 0 && !started && mIsMessageStarted && GameVoice::instance_) {
-                    GameVoice::instance_->PlayBattleVoice(chara, 40, 15, 1.0f, 10.0f);
+                    GameVoice::instance_->PlayBattleVoice(chara, db::VoiceTable::VOICE_LEVEL_UP_1, 15, 1.0f, 10.0f);
                 }
             }
             mFrame++;

@@ -609,7 +609,8 @@ void Bullet::HitEntry(const atn::ColliResult& entry) {
             }
         }
         if (!charas.empty()) {
-            GameVoice::instance_->OpenVoiceMessage(charas[rand() % charas.size()], 7, 10.0f);
+            GameVoice::instance_->OpenVoiceMessage(charas[rand() % charas.size()],
+                                                   db::VoiceTable::MESSAGE_FIREWORK_ARROW, 10.0f);
         }
     }
     if (GameTask::instance_ != 0 && mParam.mSkill != 0 &&

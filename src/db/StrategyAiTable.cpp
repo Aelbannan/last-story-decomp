@@ -57,7 +57,7 @@ void LoadStrategyAiTable() {
             ai->mNo = atoi(csv.GetCurrentCell());
             csv.GetNextCell();
             ai->mType = GetType(csv.GetNextCell());
-            for (int i = 0; i < 6; i++) {
+            for (int i = 0; i < StrategyAi::AI_KIND_NUM; i++) {
                 ai->mAiNumbers[i] = atoi(csv.GetNextCell());
             }
             index++;

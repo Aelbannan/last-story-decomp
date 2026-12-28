@@ -19,6 +19,7 @@
 #include "atn/MindowsFolder.h"
 #include "atn/Pad.h"
 #include "atn/RenderManager.h"
+#include "db/CharaParam.h"
 #include "db/Growth.h"
 
 // Removed by the linker. Reconstructed from the empty text at 0x8075B2B8, the first one of the string pool, in front of
@@ -558,7 +559,8 @@ void SetStatusValues(atn::D2A_Task* task, CharaStatus* status, int playerType, i
         task->SetVInt("nowLv", param.mLv, 0);
         task->SetVariableFloat("expRate", expRate);
         task->SetVariableFloat("tpRate", MIN(1.0f, MAX(0.0f, status->mTension)));
-        const db::Skill* skill = db::GetPlayerSkill(playerType, status->mNakedParam.mLv, 5);
+        const db::Skill* skill = db::GetPlayerSkill(playerType, status->mNakedParam.mLv,
+                                                    PlayerSkillParam::SKILL_TENSION_MAX);
         task->SetVariableFloat("tpOn", skill != 0);
     }
 }
@@ -580,7 +582,8 @@ void SetStatusValues(atn::D2A_TaskInstanceBase<32, 8>* task, CharaStatus* status
         task->SetVariableNumber("nowLv", param.mLv, 0);
         task->SetVariableFloat("expRate", expRate);
         task->SetVariableFloat("tpRate", MIN(1.0f, MAX(0.0f, status->mTension)));
-        const db::Skill* skill = db::GetPlayerSkill(playerType, status->mNakedParam.mLv, 5);
+        const db::Skill* skill = db::GetPlayerSkill(playerType, status->mNakedParam.mLv,
+                                                    PlayerSkillParam::SKILL_TENSION_MAX);
         task->SetVariableFloat("tpOn", skill != 0);
     }
 }

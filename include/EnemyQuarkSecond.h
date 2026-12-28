@@ -30,6 +30,19 @@ class Csv;
 // effect has the name of its file.
 class EnemyQuarkSecond : public EnemyTask {
 public:
+    // Numbers of the skills. Names from the legend of the skill table in db_enemy_quark_second.csv; those of 6 to 9 are
+    // descriptive, from the functions that they start.
+    enum {
+        SKILL_SWORD_ATTACK = 1,     // 「縦斬り」
+        SKILL_PIERCE = 2,           // 「突き」
+        SKILL_BULLET_RAIN = 3,      // 「死の雨」
+        SKILL_LASER = 4,            // 「レーザー」
+        SKILL_HOMING_SWORD = 5,     // 「魔剣」
+        SKILL_SHOCK_WAVE = 6,
+        SKILL_BURST = 7,
+        SKILL_GATHERING_BURST = 8,
+        SKILL_BARRIER = 9
+    };
     // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
     enum {
         ACTION_MODE_LASER = 6, ACTION_MODE_SHOCK_WAVE = 7, ACTION_MODE_HOMING_SWORD = 8, ACTION_MODE_SWORD_ATTACK = 9,

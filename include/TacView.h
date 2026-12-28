@@ -73,6 +73,12 @@ public:
     // Command for a character, sizeof 0x98. The arrays have one element for each of the four directions.
     // The type name is descriptive.
     struct Command {
+        // Values of mKinds from PlayerSkillParam::SKILL_NUM on, the common commands; those before are
+        // PlayerSkillParam::SKILL_. Names from the numbers of their texts, ID_BATTLE_POWERHIT to ID_BATTLE_ARCHER.
+        enum {
+            KIND_POWER_HIT = 6, KIND_POWER_CHAIN = 7, KIND_RETURN = 8, KIND_ESCAPE = 9, KIND_FIGHTER = 10,
+            KIND_ARCHER = 11
+        };
         Command() { Init(); }  // 0x805A7580
 
         void Init();  // 0x805AE18C, name descriptive: sets the initial values
@@ -90,7 +96,7 @@ public:
         int mDirection;               // +0x4C, selected direction, -1 without one
         bool mCanSelect[4];           // +0x50, can it be selected, layout variable "canSelect"
         const db::Skill* mSkills[4];  // +0x54, skills of the directions
-        int mKinds[4];                // +0x64, kind of the command: a number of 0x80219344 or, from 6 on, a common one
+        int mKinds[4];                // +0x64, kind of the command: PlayerSkillParam::SKILL_ or KIND_
         int mSkillPackNos[4];         // +0x74, index in CharaStatus::mSkillPacks
         int mIconOn[4];               // +0x84, number of the icon, layout variable "iconOn"
         int mCanStart;                // +0x94

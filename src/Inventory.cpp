@@ -233,7 +233,8 @@ int Inventory::AddItem(int id, int num, int force, int upgrade, int* success, in
         if ((db::IsWeaponItemId(id) || db::IsArmorItemId(id)) && GameTask::instance_->mSceneNo >= 108000) {
             GameTask::instance_->SetGlobalFlagOnce(328);
         }
-        if (item->mMenuCategory == db::Item::CATEGORY_GROWTH && item->mDoping.mKind == 5) {
+        if (item->mMenuCategory == db::Item::CATEGORY_GROWTH &&
+            item->mDoping.mKind == db::SkillBase::Doping::KIND_SPD) {
             GameTask::instance_->SetGlobalFlagOnce(326);
         }
         if (db::IsWeaponItemId(id) && db::GetWeaponByItemId(id)->mIsCursed != 0 &&
@@ -512,22 +513,22 @@ int Inventory::GetItemMessage(wchar_t* text, int id, int num, int showName) {
     }
     if (db::IsWeaponItemId(item->mId)) {
         if (showName) {
-            atn::swprintf(text, gGameTextList->GetText(321), item->mName);
+            atn::swprintf(text, gGameTextList->GetText(ID_ITEMNAME_ONE), item->mName);
         } else {
             const ArmsParam* weapon = db::GetWeaponByItemId(item->mId);
             if (weapon != 0) {
-                const wchar_t* category = gGameTextList->GetText(weapon->mKind + 235);
-                atn::swprintf(text, gGameTextList->GetText(234), category);
+                const wchar_t* category = gGameTextList->GetText(weapon->mKind + ID_WEAPON_UNKNOWN_NAME_NONE);
+                atn::swprintf(text, gGameTextList->GetText(ID_WEAPON_UNKNOWN_ITEM_NAME), category);
             }
         }
     } else if (db::IsArmorItemId(item->mId)) {
-        atn::swprintf(text, gGameTextList->GetText(321), item->mName);
+        atn::swprintf(text, gGameTextList->GetText(ID_ITEMNAME_ONE), item->mName);
     } else if (item->mId == ITEM_MONEY || item->mId == ITEM_MONEY_2) {
-        atn::swprintf(text, gGameTextList->GetText(323), num);
+        atn::swprintf(text, gGameTextList->GetText(ID_ITEMNAME_GOLD), num);
     } else if (num == 1) {
-        atn::swprintf(text, gGameTextList->GetText(321), item->mName);
+        atn::swprintf(text, gGameTextList->GetText(ID_ITEMNAME_ONE), item->mName);
     } else {
-        atn::swprintf(text, gGameTextList->GetText(322), item->mName, num);
+        atn::swprintf(text, gGameTextList->GetText(ID_ITEMNAME_SOME), item->mName, num);
     }
     return 1;
 }
@@ -1093,16 +1094,16 @@ void Inventory::UseDoping(const db::Item* item, int no) {
     int type = item->mDoping.mKind;
     int isSummon = 8 <= type && type <= 10;
     int kind = -1;
-    if (type == 11) {
+    if (type == db::SkillBase::Doping::KIND_ARROW_DAMAGE) {
         kind = type;
     } else if (!isSummon) {
         kind = type;
     } else {
         switch (type) {
-            case 9:
+            case db::SkillBase::Doping::KIND_SKILL_GATHERING:
                 kind = 10;
                 break;
-            case 8:
+            case db::SkillBase::Doping::KIND_SKILL_HASTE:
                 kind = 28;
                 break;
         }

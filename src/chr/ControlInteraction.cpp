@@ -82,7 +82,7 @@ ControlDuckUnderB::ControlDuckUnderB(CharaTask* owner, const atn::Vector3& start
     mStartPosition += mDirection * -5.0f;
     mOwner->StopMove();
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
-        GameVoice::instance_->PlayBattleVoice(mOwner, 12, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_STEP_1, 0, 1.0f, 10.0f);
     }
 }
 
@@ -99,7 +99,7 @@ ControlConstrict::ControlConstrict(CharaTask* owner, const atn::Vector3& start, 
     : ControlInteractionBase(owner, CharaTask::CTRL_SUB_CONSTRICT, 0x4E) {
     Init(start, end, speed);
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
-        GameVoice::instance_->PlayBattleVoice(mOwner, 12, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_STEP_1, 0, 1.0f, 10.0f);
     }
 }
 
@@ -107,10 +107,10 @@ ControlBumpHead::ControlBumpHead(CharaTask* owner, const atn::Vector3& start, co
     : ControlInteractionBase(owner, CharaTask::CTRL_SUB_BUMP_HEAD, 0x4F) {
     Init(start, end, 0.52f);
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
-        GameVoice::instance_->PlayBattleVoice(mOwner, 0x11, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_FALL_OVER, 0, 1.0f, 10.0f);
     }
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
-        GameVoice::instance_->PlayBattleVoice(mOwner, 0x12, 0x2D, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_AFTER_FALL_OVER, 0x2D, 1.0f, 10.0f);
     }
     if (mOwner->mType == CharaTask::TYPE_PLAYER && GameTask::instance_ != 0) {
         int val = GameTask::instance_->GetGlobalFlag(0xF8) + 1 < 999

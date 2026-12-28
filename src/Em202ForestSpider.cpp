@@ -544,7 +544,7 @@ void Em202ForestSpider::UpdateThread() {
             wchar_t text[256];
             memset(text, 0, sizeof(text));
             const db::CharaIdTable* table = mCaughtChara->mIdTable;
-            atn::swprintf(text, gGameTextList->GetText(90), table->mName);
+            atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_SPIDER_CATCHE), table->mName);
             BattleTask::instance_->AddLogMessage(text);
             GameTask::instance_->SetLocalFlag(110, mCaughtChara->mType == TYPE_PLAYER ? 10 : mCaughtChara->mScriptID);
             StartPull();
@@ -631,7 +631,7 @@ void Em202ForestSpider::UpdateSwallow() {
         wchar_t text[256];
         memset(text, 0, sizeof(text));
         const db::CharaIdTable* table = mCaughtChara->mIdTable;
-        atn::swprintf(text, gGameTextList->GetText(91), table->mName);
+        atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_SPIDER_EATEN), table->mName);
         BattleTask::instance_->AddLogMessage(text);
         mThreadWait = 600;
         mCaughtCharas.push_back(mCaughtChara);
@@ -994,7 +994,7 @@ void Em202ForestSpider::ReviveCharas() {
     if (count > 0) {
         wchar_t text[256];
         memset(text, 0, sizeof(text));
-        atn::swprintf(text, gGameTextList->GetText(92), mIdTable->mName);
+        atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_SPIDER_BRING), mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
     }
 }

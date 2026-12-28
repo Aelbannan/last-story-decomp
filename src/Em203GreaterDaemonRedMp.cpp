@@ -534,33 +534,33 @@ void Em203GreaterDaemonRedMp::SelectAirAction() {
             int skill = mSkillList[mSkillListNo][mStunPhase][mSkillListIndex];
             if (mOwnerDaemon != 0 && mOwnerDaemon->IsLiving()) {
                 if (mOwnerDaemon->IsInAir()) {
-                    skill = 6;
+                    skill = SKILL_TACKLE;
                 }
-                if (skill == 6 && !mOwnerDaemon->IsInAir()) {
+                if (skill == SKILL_TACKLE && !mOwnerDaemon->IsInAir()) {
                     skill = 0;
                 }
             }
             switch (skill) {
-            case 2:
+            case SKILL_FLARE:
                 if (SetChargeSkill(mFlareID)) {
                     StartFlare();
                 }
                 break;
-            case 4:
+            case SKILL_HOMING:
                 StartLaser();
                 break;
-            case 6:
+            case SKILL_TACKLE:
                 if (!IsMotionEnd(2.0f)) {
                     return;
                 }
                 StartTackle();
                 break;
-            case 1:
+            case SKILL_DAMAGE_CIRCLE:
                 if (SetChargeSkill(mDamageCircleID)) {
                     StartFlare();
                 }
                 break;
-            case 5:
+            case SKILL_THUNDERBOLT:
                 if (!IsMotionEnd(2.0f)) {
                     return;
                 }
@@ -574,11 +574,11 @@ void Em203GreaterDaemonRedMp::SelectAirAction() {
             next = mSkillList[mSkillListNo][mStunPhase][mSkillListIndex];
         }
         if (mSkillListNo == 0) {
-            if (next != 6) {
+            if (next != SKILL_TACKLE) {
                 mNextAirAction = 0;
             }
         } else if (mSkillListNo == 1) {
-            if (next != 6) {
+            if (next != SKILL_TACKLE) {
                 mNextAirAction = 1;
             }
         }

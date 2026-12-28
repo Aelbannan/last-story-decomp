@@ -59,7 +59,9 @@ static const wchar_t* sKeyTextGerman[SoftKeyboard::KEY_NUM] = {
     L"J", L"K", L"L", L"Y", L"X", L"C", L"V", L"B", L"N", L"M", L"!", L"?",
 };
 // Texts of the function keys in the GameTextList.
-static const int sFunctionKeyText[SoftKeyboard::FUNCTION_KEY_NUM] = {421, 422, 423, 424};
+static const int sFunctionKeyText[SoftKeyboard::FUNCTION_KEY_NUM] = {
+    ID_KEYBOARD_LEFTARROW, ID_KEYBOARD_BLANK, ID_KEYBOARD_RANDOM, ID_KEYBOARD_DECISION
+};
 
 // The name is descriptive.
 static wchar_t GetKeyCode(int row, int column) {
@@ -362,7 +364,7 @@ void SoftKeyboard::OnFinish() {
         Close();
     } else {
         gD2ACommonDialog->OpenNotice(0, 1.0f, 0);
-        gD2ACommonDialog->SetTextLine(gGameTextList->GetText(460), 0);
+        gD2ACommonDialog->SetTextLine(gGameTextList->GetText(ID_ONLINE_NAMESET), 0);
         gD2ACommonDialog->ShowLayouts();
         mState = STATE_DIALOG;
     }

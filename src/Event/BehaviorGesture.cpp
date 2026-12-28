@@ -11,19 +11,19 @@ namespace Event {
 
 int BehaviorGesture::Update(Action* action) {
     Actor* actor = FindActor(action);
-    int ids[4];
-    int values[4];
-    ids[0] = action->GetParamInt(0);
-    values[0] = action->GetParamInt(1);
-    ids[1] = action->GetParamInt(2);
-    values[1] = action->GetParamInt(3);
-    ids[2] = action->GetParamInt(4);
-    values[2] = action->GetParamInt(5);
-    ids[3] = action->GetParamInt(6);
-    values[3] = action->GetParamInt(7);
+    int keys[4];
+    int motions[4];
+    keys[0] = action->GetParamInt(0);
+    motions[0] = action->GetParamInt(1);
+    keys[1] = action->GetParamInt(2);
+    motions[1] = action->GetParamInt(3);
+    keys[2] = action->GetParamInt(4);
+    motions[2] = action->GetParamInt(5);
+    keys[3] = action->GetParamInt(6);
+    motions[3] = action->GetParamInt(7);
     for (int i = 0; i < 4; i++) {
-        if (atn::Pad::instance_->Press(atn::Pad::PORT_0, static_cast<atn::Pad::Key>(ids[i]))) {
-            actor->SetMotion(0, values[i], 0, 10, 0, 0, 1, 1.0f, 0.0f);
+        if (atn::Pad::instance_->Press(atn::Pad::PORT_0, static_cast<atn::Pad::Key>(keys[i]))) {
+            actor->SetMotion(0, motions[i], 0, 10, 0, 0, 1, 1.0f, 0.0f);
         }
     }
     return 0;

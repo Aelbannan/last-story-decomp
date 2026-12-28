@@ -1801,7 +1801,7 @@ void GameUI::UpdateScreen() {
                             mIconInfos[index].mCurrent = type;
                             mIconInfos[index].mAnim[type]->ResetTimer();
                             mIconInfos[index].mAnim[type]->SetVariableString(
-                                "voiceMsg", GameTextList::GetInstance()->GetText(type + 227));
+                                "voiceMsg", GameTextList::GetInstance()->GetText(type + ID_ONESHOT_MAGICSTART));
                             if (type == 1) {
                                 mSoundFlags |= 0x40;
                             }
@@ -1923,11 +1923,11 @@ void GameUI::UpdateScreen() {
             memset(text, 0, sizeof(text));
             switch (mShownNewMapType) {
                 case NEW_MAP_SHOW:
-                    wcscpy(text, GameTextList::GetInstance()->GetText(451));
+                    wcscpy(text, GameTextList::GetInstance()->GetText(ID_SHOW_NEWTUTORIAL));
                     uv = Config::Order()->GetKeyInput().GetButtonUv(CharaPadData::ACTION_DECIDE);
                     break;
                 case NEW_MAP_FLASH:
-                    wcscpy(text, GameTextList::GetInstance()->GetText(452));
+                    wcscpy(text, GameTextList::GetInstance()->GetText(ID_SHOW_GATHERING));
                     uv = Config::Order()->GetKeyInput().GetButtonUv(CharaPadData::ACTION_ATTRACT_HATE);
                     break;
             }
@@ -2371,18 +2371,24 @@ void GameUI::UpdateScreen() {
                             }
                             if (chara->GetStatus()->mLife > 0) {
                                 mPointDown[count]->SetVariableString("string0002",
-                                                                     GameTextList::GetInstance()->GetText(232));
+                                                                     GameTextList::GetInstance()->GetText(
+                                                                         ID_ONESHOT_DOWN));
                                 mPointDown[count]->SetVariableString("string0006(1)",
-                                                                     GameTextList::GetInstance()->GetText(232));
+                                                                     GameTextList::GetInstance()->GetText(
+                                                                         ID_ONESHOT_DOWN));
                                 mPointDown[count]->SetVariableString("string0007(1)",
-                                                                     GameTextList::GetInstance()->GetText(232));
+                                                                     GameTextList::GetInstance()->GetText(
+                                                                         ID_ONESHOT_DOWN));
                             } else {
                                 mPointDown[count]->SetVariableString("string0002",
-                                                                     GameTextList::GetInstance()->GetText(233));
+                                                                     GameTextList::GetInstance()->GetText(
+                                                                         ID_ONESHOT_DEAD));
                                 mPointDown[count]->SetVariableString("string0006(1)",
-                                                                     GameTextList::GetInstance()->GetText(233));
+                                                                     GameTextList::GetInstance()->GetText(
+                                                                         ID_ONESHOT_DEAD));
                                 mPointDown[count]->SetVariableString("string0007(1)",
-                                                                     GameTextList::GetInstance()->GetText(233));
+                                                                     GameTextList::GetInstance()->GetText(
+                                                                         ID_ONESHOT_DEAD));
                             }
                         }
                     }
@@ -2412,18 +2418,24 @@ void GameUI::UpdateScreen() {
                                 }
                                 if (enemy->GetStatus()->mLife > 0) {
                                     mPointDown[count]->SetVariableString("string0002",
-                                                                         GameTextList::GetInstance()->GetText(232));
+                                                                         GameTextList::GetInstance()->GetText(
+                                                                             ID_ONESHOT_DOWN));
                                     mPointDown[count]->SetVariableString("string0006(1)",
-                                                                         GameTextList::GetInstance()->GetText(232));
+                                                                         GameTextList::GetInstance()->GetText(
+                                                                             ID_ONESHOT_DOWN));
                                     mPointDown[count]->SetVariableString("string0007(1)",
-                                                                         GameTextList::GetInstance()->GetText(232));
+                                                                         GameTextList::GetInstance()->GetText(
+                                                                             ID_ONESHOT_DOWN));
                                 } else {
                                     mPointDown[count]->SetVariableString("string0002",
-                                                                         GameTextList::GetInstance()->GetText(233));
+                                                                         GameTextList::GetInstance()->GetText(
+                                                                             ID_ONESHOT_DEAD));
                                     mPointDown[count]->SetVariableString("string0006(1)",
-                                                                         GameTextList::GetInstance()->GetText(233));
+                                                                         GameTextList::GetInstance()->GetText(
+                                                                             ID_ONESHOT_DEAD));
                                     mPointDown[count]->SetVariableString("string0007(1)",
-                                                                         GameTextList::GetInstance()->GetText(233));
+                                                                         GameTextList::GetInstance()->GetText(
+                                                                             ID_ONESHOT_DEAD));
                                 }
                             }
                         }
@@ -2595,7 +2607,11 @@ void GameUI::ClearTacViewLines() {
 }
 
 // Texts of the messages of DiffuseParam::mType.
-static const int sDiffuseTexts[] = {348, 349, 350, 351, 352, 353, 354, 355, 356, 357, 358};
+static const int sDiffuseTexts[] = {
+    ID_DIFFUSE_ARMOR_BREAK, ID_DIFFUSE_GUARD_BREAK, ID_DIFFUSE_SLOW, ID_DIFFUSE_STRONG_SLOW, ID_DIFFUSE_SILENCE,
+    ID_DIFFUSE_STRONG_SILENCE, ID_DIFFUSE_BARRIER, ID_DIFFUSE_STRONG_BARRIER, ID_DIFFUSE_HEAL, ID_DIFFUSE_RECOVER,
+    ID_DIFFUSE_EN_HEAL_BREAK
+};
 
 // Inlined in 0x803D83A8, the name is descriptive.
 static inline bool IsEvent(const GameTask* game) {
@@ -3975,41 +3991,41 @@ const wchar_t* GameUI::GetSkillAreaText(const SkillEffect* effect) {
     if (effect != 0 && effect->mOwner != 0 && effect->mOwner->mType != CharaTask::TYPE_ENEMY) {
         switch (skill->mId) {
         case 20204:
-            return gGameTextList->GetText(297);
+            return gGameTextList->GetText(ID_TACVIEW_SKL_FIRE);
         case 20205:
-            return gGameTextList->GetText(302);
+            return gGameTextList->GetText(ID_TACVIEW_SKL_FIRE_STRONG);
         case 20207:
-            return gGameTextList->GetText(298);
+            return gGameTextList->GetText(ID_TACVIEW_SKL_ICE);
         case 20208:
-            return gGameTextList->GetText(303);
+            return gGameTextList->GetText(ID_TACVIEW_SKL_ICE_STRONG);
         case 20210:
-            return gGameTextList->GetText(299);
+            return gGameTextList->GetText(ID_TACVIEW_SKL_FOREST);
         case 20211:
         case 20432:
-            return gGameTextList->GetText(304);
+            return gGameTextList->GetText(ID_TACVIEW_SKL_FOREST_STRONG);
         case 20201:
-            return gGameTextList->GetText(300);
+            return gGameTextList->GetText(ID_TACVIEW_SKL_HOLY);
         case 20202:
         case 20425:
-            return gGameTextList->GetText(305);
+            return gGameTextList->GetText(ID_TACVIEW_SKL_HOLY_STRONG);
         case 20216:
-            return gGameTextList->GetText(296);
+            return gGameTextList->GetText(ID_TACVIEW_SKL_HEAL);
         case 20217:
-            return gGameTextList->GetText(301);
+            return gGameTextList->GetText(ID_TACVIEW_SKL_HEAL_STRONG);
         default:
             if (IsRecoverCircle(skill)) {
-                return gGameTextList->GetText(296);
+                return gGameTextList->GetText(ID_TACVIEW_SKL_HEAL);
             }
             break;
         }
     }
     if (effect != 0 && skill != 0 && (skill->mFlags & db::Skill::FLAG_NO_DIFFUSE) == db::Skill::FLAG_NO_DIFFUSE) {
-        return gGameTextList->GetText(306);
+        return gGameTextList->GetText(ID_TACVIEW_SKL_DAMAGE);
     }
     if (skill != 0 && (skill->mFlags & db::Skill::FLAG_AURA) == db::Skill::FLAG_AURA) {
-        return gGameTextList->GetText(308);
+        return gGameTextList->GetText(ID_TACVIEW_SKL_EN_LEADER);
     }
-    return gGameTextList->GetText(307);
+    return gGameTextList->GetText(ID_TACVIEW_SKL_ENEMY);
 }
 
 void GameUI::ResetFriends() {
@@ -4173,7 +4189,7 @@ void GameUI::SetPlayerInfo(CharaTask* chara, PlayerInfo* info, int index) {
 
     const db::Skill* skill;
     if (chara->IsMainChara()) {
-        skill = GetCharaSkill(chara, 5);
+        skill = GetCharaSkill(chara, PlayerSkillParam::SKILL_TENSION_MAX);
     } else {
         skill = chara->mStatus.mSkillPacks[3].mSkillIds[0] > 0
                     ? db::GetSkill(chara->mStatus.mSkillPacks[3].mSkillIds[0])
@@ -4191,7 +4207,7 @@ void GameUI::SetPlayerInfo(CharaTask* chara, PlayerInfo* info, int index) {
     int next = chara->mStatus.GetRestExp();
     float expRate = (float)exp / (float)(exp + next);
     float slide = info->mSlideFrame / 20.0f;
-    int hasMagic = GetCharaSkill(chara, 1) != 0;
+    int hasMagic = GetCharaSkill(chara, PlayerSkillParam::SKILL_AI_ATTACK_1) != 0;
     isEnabled = 1;
     if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(0x88)) {
         isEnabled = 0;
@@ -4709,51 +4725,51 @@ struct ActionIcon {
 
 // Index is ButtonHelp::mAction.
 static ActionIcon sActionIcons[] = {
-    {0, 1, 181, atn::Vector4(0.0f, 0.0f, 0.25f, 0.125f)},
-    {0, 1, 182, atn::Vector4(0.25f, 0.125f, 0.5f, 0.25f)},
-    {0, 0, 183, atn::Vector4(0.5f, 0.0f, 0.75f, 0.125f)},
-    {0, 0, 184, atn::Vector4(0.25f, 0.0f, 0.5f, 0.125f)},
-    {0, 0, 185, atn::Vector4(0.75f, 0.0f, 1.0f, 0.125f)},
-    {0, 0, 186, atn::Vector4(0.5f, 0.0f, 0.75f, 0.125f)},
-    {0, 6, 187, atn::Vector4(0.0f, 0.125f, 0.25f, 0.25f)},
-    {0, 0, 188, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
-    {0, 7, 189, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
-    {0, 0, 191, atn::Vector4(0.25f, 0.375f, 0.5f, 0.5f)},
-    {0, 4, 192, atn::Vector4(0.5f, 0.125f, 0.75f, 0.25f)},
-    {0, 4, 194, atn::Vector4(0.5f, 0.25f, 0.75f, 0.375f)},
-    {1, 5, 196, atn::Vector4(0.25f, 0.375f, 0.5f, 0.5f)},
-    {0, 3, 200, atn::Vector4(0.75f, 0.25f, 1.0f, 0.375f)},
-    {0, 4, 201, atn::Vector4(0.5f, 0.125f, 0.75f, 0.25f)},
-    {0, 2, 202, atn::Vector4(0.5f, 0.5f, 0.75f, 0.625f)},
-    {0, 6, 203, atn::Vector4(0.75f, 0.5f, 1.0f, 0.625f)},
-    {0, 3, 204, atn::Vector4(0.75f, 0.25f, 1.0f, 0.375f)},
+    {0, 1, ID_ICON_COVER, atn::Vector4(0.0f, 0.0f, 0.25f, 0.125f)},
+    {0, 1, ID_ICON_COVER_CANCEL, atn::Vector4(0.25f, 0.125f, 0.5f, 0.25f)},
+    {0, 0, ID_ICON_DIVE, atn::Vector4(0.5f, 0.0f, 0.75f, 0.125f)},
+    {0, 0, ID_ICON_SWAT, atn::Vector4(0.25f, 0.0f, 0.5f, 0.125f)},
+    {0, 0, ID_ICON_MOUNTLE, atn::Vector4(0.75f, 0.0f, 1.0f, 0.125f)},
+    {0, 0, ID_ICON_COVERSLIP, atn::Vector4(0.5f, 0.0f, 0.75f, 0.125f)},
+    {0, 6, ID_ICON_TALK, atn::Vector4(0.0f, 0.125f, 0.25f, 0.25f)},
+    {0, 0, ID_ICON_HELP, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
+    {0, 7, ID_ICON_LOOK, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
+    {0, 0, ID_ICON_REVIVE, atn::Vector4(0.25f, 0.375f, 0.5f, 0.5f)},
+    {0, 4, ID_ICON_SLASH, atn::Vector4(0.5f, 0.125f, 0.75f, 0.25f)},
+    {0, 4, ID_ICON_BOWGUN, atn::Vector4(0.5f, 0.25f, 0.75f, 0.375f)},
+    {1, 5, ID_ICON_RESTORE_STONE, atn::Vector4(0.25f, 0.375f, 0.5f, 0.5f)},
+    {0, 3, ID_ICON_SEEK, atn::Vector4(0.75f, 0.25f, 1.0f, 0.375f)},
+    {0, 4, ID_ICON_SLASH_LEVER, atn::Vector4(0.5f, 0.125f, 0.75f, 0.25f)},
+    {0, 2, ID_ICON_SUMMON_ENEMY, atn::Vector4(0.5f, 0.5f, 0.75f, 0.625f)},
+    {0, 6, ID_ICON_DASH, atn::Vector4(0.75f, 0.5f, 1.0f, 0.625f)},
+    {0, 3, ID_ICON_OBJ_CHANCE, atn::Vector4(0.75f, 0.25f, 1.0f, 0.375f)},
 };
 
 // Index is ButtonHelp::mGimmickAction, used when ButtonHelp::mAction is 6.
 static ActionIcon sGimmickActionIcons[] = {
-    {0, 0, 205, atn::Vector4(0.0f, 0.125f, 0.25f, 0.25f)},
-    {0, 6, 206, atn::Vector4(0.75f, 0.125f, 1.0f, 0.25f)},
-    {0, 6, 207, atn::Vector4(0.0f, 0.125f, 0.25f, 0.25f)},
-    {0, 5, 208, atn::Vector4(0.75f, 0.375f, 1.0f, 0.5f)},
-    {0, 6, 209, atn::Vector4(0.25f, 0.375f, 0.5f, 0.5f)},
-    {0, 7, 210, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
-    {0, 6, 211, atn::Vector4(0.0f, 0.5f, 0.25f, 0.625f)},
-    {0, 6, 212, atn::Vector4(0.25f, 0.5f, 0.5f, 0.625f)},
-    {0, 6, 213, atn::Vector4(0.0f, 0.25f, 0.25f, 0.375f)},
-    {0, 6, 214, atn::Vector4(0.0f, 0.375f, 0.25f, 0.5f)},
-    {0, 6, 215, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
-    {0, 6, 216, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
-    {0, 6, 217, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
-    {0, 6, 218, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
-    {0, 8, 219, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
-    {0, 6, 220, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
-    {0, 6, 221, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
-    {0, 6, 222, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
-    {0, 6, 223, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
-    {0, 5, 224, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
-    {0, 5, 225, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
-    {0, 6, 226, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
-    {0, 6, 186, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
+    {0, 0, ID_ICON_SUB_NONE, atn::Vector4(0.0f, 0.125f, 0.25f, 0.25f)},
+    {0, 6, ID_ICON_SUB_OPEN, atn::Vector4(0.75f, 0.125f, 1.0f, 0.25f)},
+    {0, 6, ID_ICON_SUB_TALK, atn::Vector4(0.0f, 0.125f, 0.25f, 0.25f)},
+    {0, 5, ID_ICON_SUB_LIFT, atn::Vector4(0.75f, 0.375f, 1.0f, 0.5f)},
+    {0, 6, ID_ICON_SUB_HEAL, atn::Vector4(0.25f, 0.375f, 0.5f, 0.5f)},
+    {0, 7, ID_ICON_SUB_LOOK, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
+    {0, 6, ID_ICON_SUB_UP, atn::Vector4(0.0f, 0.5f, 0.25f, 0.625f)},
+    {0, 6, ID_ICON_SUB_DOWN, atn::Vector4(0.25f, 0.5f, 0.5f, 0.625f)},
+    {0, 6, ID_ICON_SUB_CHECK, atn::Vector4(0.0f, 0.25f, 0.25f, 0.375f)},
+    {0, 6, ID_ICON_SUB_OPERATE, atn::Vector4(0.0f, 0.375f, 0.25f, 0.5f)},
+    {0, 6, ID_ICON_SUB_SHOP, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
+    {0, 6, ID_ICON_SUB_MAP, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
+    {0, 6, ID_ICON_SUB_BATTLE, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
+    {0, 6, ID_ICON_SUB_RESUME, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
+    {0, 8, ID_ICON_SUB_EQUIP, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
+    {0, 6, ID_ICON_SUB_SAVE, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
+    {0, 6, ID_ICON_SUB_ATTACK, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
+    {0, 6, ID_ICON_SUB_RIDE, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
+    {0, 6, ID_ICON_SUB_WATCH, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
+    {0, 5, ID_ICON_SUB_BUG, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
+    {0, 5, ID_ICON_SUB_REBOOT, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
+    {0, 6, ID_ICON_SUB_UPGRADE, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
+    {0, 6, ID_ICON_COVERSLIP, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
 };
 
 void GameUI::SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, ButtonHelp* help, int isReaction) {
@@ -5409,31 +5425,31 @@ void GameUI::StartCenterMessage(int type, int time, int skillId) {
             const wchar_t* text;
             switch (skill->mId) {
             case 6004:
-                text = gGameTextList->GetText(359);
+                text = gGameTextList->GetText(ID_TENSION_MAX_ACCELERATE);
                 break;
             case 6042:
-                text = gGameTextList->GetText(360);
+                text = gGameTextList->GetText(ID_TENSION_MAX_BIG_BANG);
                 break;
             case 6043:
-                text = gGameTextList->GetText(361);
+                text = gGameTextList->GetText(ID_TENSION_MAX_METEOR);
                 break;
             case 6015:
-                text = gGameTextList->GetText(362);
+                text = gGameTextList->GetText(ID_TENSION_MAX_REVIVE);
                 break;
             case 6044:
-                text = gGameTextList->GetText(456);
+                text = gGameTextList->GetText(ID_TENSION_MAX_GLACIER);
                 break;
             case 6047:
-                text = gGameTextList->GetText(457);
+                text = gGameTextList->GetText(ID_TENSION_MAX_BARRIER);
                 break;
             case 6033:
-                text = gGameTextList->GetText(458);
+                text = gGameTextList->GetText(ID_TENSION_MAX_STITCH);
                 break;
             case 6024:
-                text = gGameTextList->GetText(459);
+                text = gGameTextList->GetText(ID_TENSION_MAX_DEATH);
                 break;
             case 1730:
-                text = gGameTextList->GetText(464);
+                text = gGameTextList->GetText(ID_TENSION_MAX_SUMMON);
                 break;
             default:
                 text = skill->mName;
@@ -5479,61 +5495,61 @@ void GameUI::StartItemGet(int itemId, int num, int showName) {
 
     wchar_t text[256];
     int isTargetType2 = item->mEffect.mTargetType == 2;
-    if (item->mDoping.mKind != 0) {
+    if (item->mDoping.mKind != db::SkillBase::Doping::KIND_NONE) {
         int value = item->mDoping.mValue;
         switch (item->mDoping.mKind) {
-        case 0:
+        case db::SkillBase::Doping::KIND_NONE:
             break;
-        case 1:
+        case db::SkillBase::Doping::KIND_PATK:
             if (isTargetType2) {
-                atn::swprintf(text, gGameTextList->GetText(250), value);
+                atn::swprintf(text, gGameTextList->GetText(ID_DOPING_ATK_ALL), value);
             } else {
-                atn::swprintf(text, gGameTextList->GetText(244), value);
+                atn::swprintf(text, gGameTextList->GetText(ID_DOPING_ATK), value);
             }
             break;
-        case 2:
+        case db::SkillBase::Doping::KIND_PDEF:
             if (isTargetType2) {
-                atn::swprintf(text, gGameTextList->GetText(251), value);
+                atn::swprintf(text, gGameTextList->GetText(ID_DOPING_DEF_ALL), value);
             } else {
-                atn::swprintf(text, gGameTextList->GetText(245), value);
+                atn::swprintf(text, gGameTextList->GetText(ID_DOPING_DEF), value);
             }
             break;
-        case 3:
+        case db::SkillBase::Doping::KIND_MATK:
             if (isTargetType2) {
-                atn::swprintf(text, gGameTextList->GetText(252), value);
+                atn::swprintf(text, gGameTextList->GetText(ID_DOPING_MATK_ALL), value);
             } else {
-                atn::swprintf(text, gGameTextList->GetText(246), value);
+                atn::swprintf(text, gGameTextList->GetText(ID_DOPING_MATK), value);
             }
             break;
-        case 4:
+        case db::SkillBase::Doping::KIND_MDEF:
             if (isTargetType2) {
-                atn::swprintf(text, gGameTextList->GetText(253), value);
+                atn::swprintf(text, gGameTextList->GetText(ID_DOPING_MDEF_ALL), value);
             } else {
-                atn::swprintf(text, gGameTextList->GetText(247), value);
+                atn::swprintf(text, gGameTextList->GetText(ID_DOPING_MDEF), value);
             }
             break;
-        case 5:
+        case db::SkillBase::Doping::KIND_SPD:
             if (isTargetType2) {
-                atn::swprintf(text, gGameTextList->GetText(254), value);
+                atn::swprintf(text, gGameTextList->GetText(ID_DOPING_AGI_ALL), value);
             } else {
-                atn::swprintf(text, gGameTextList->GetText(248), value);
+                atn::swprintf(text, gGameTextList->GetText(ID_DOPING_AGI), value);
             }
             break;
-        case 6:
+        case db::SkillBase::Doping::KIND_HP:
             if (isTargetType2) {
-                atn::swprintf(text, gGameTextList->GetText(249), value);
+                atn::swprintf(text, gGameTextList->GetText(ID_DOPING_HP_ALL), value);
             } else {
-                atn::swprintf(text, gGameTextList->GetText(243), value);
+                atn::swprintf(text, gGameTextList->GetText(ID_DOPING_HP), value);
             }
             break;
-        case 8:
-            atn::swprintf(text, gGameTextList->GetText(255), value);
+        case db::SkillBase::Doping::KIND_SKILL_HASTE:
+            atn::swprintf(text, gGameTextList->GetText(ID_DOPING_SKILL_HASTE), value);
             break;
-        case 9:
-            atn::swprintf(text, gGameTextList->GetText(256), value);
+        case db::SkillBase::Doping::KIND_SKILL_GATHERING:
+            atn::swprintf(text, gGameTextList->GetText(ID_DOPING_SKILL_GATHERING), value);
             break;
-        case 11:
-            atn::swprintf(text, gGameTextList->GetText(257), value / 10.0f);
+        case db::SkillBase::Doping::KIND_ARROW_DAMAGE:
+            atn::swprintf(text, gGameTextList->GetText(ID_DOPING_ARROW_DAMAGE), value / 10.0f);
             break;
         }
     } else {

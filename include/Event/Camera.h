@@ -79,7 +79,7 @@ public:
     // Inlined three times in 0x801157DC and then removed by the linker; the name is descriptive.
     void FollowTarget(const atn::Vector3& target);
     // 0x80112974, name descriptive: follows the target only partly
-    void SetInertia(float rate, float decel, int enable);
+    void SetInertia(float accel, float decel, int enable);
     void SetGameplayMode();        // 0x801129B4, name descriptive: stands still
     void SetPathRate(float rate);  // 0x801129C0, name descriptive: place on the way, 0 to 1
     // 0x80112B64, name descriptive: adds a point to a copy of a path
@@ -103,8 +103,8 @@ public:
                     float blurHeight, float blurWidth);
     void UpdateFocus();            // 0x801144A8, name descriptive: updates it
     // 0x8011462C, name descriptive: starts or stops the shaking
-    void SetShake(int enable, const atn::Vector3& width, const atn::Vector3& speed, float widthRandom,
-                  float speedRandom);
+    void SetShake(int enable, const atn::Vector3& amplitude, const atn::Vector3& frequency, float amplitudeRandom,
+                  float frequencyRandom);
     void UpdateShake();            // 0x801146A4, name descriptive: updates it
     void UpdateMotion();           // 0x80114AB4, name descriptive: updates the animation
     void UpdateFirstPerson();      // 0x801151A4, name descriptive: turns with the controller
@@ -143,7 +143,7 @@ public:
         struct {
             unsigned int mIsImmediate : 1;  // +0x1F8: it goes to the new position at once
             unsigned int mUnk1F8Bit30 : 1;  // the renderer does not get this camera
-            unsigned int mHasInertia : 1;   // "camera.inertia": the target is followed only partly (mFollowTarget)
+            unsigned int mHasInertia : 1;   // "camera.inertia": the target is followed only partly (mAccel)
             unsigned int mUnk1F8Rest : 29;
         };
         unsigned int mFlags;             // +0x1F8: all of them
@@ -171,14 +171,14 @@ public:
     Path mPositionPath;                  // +0x29C
     Path mTargetPath;                    // +0x320
     atn::Vector3 mUnk3A4;                // +0x3A4
-    float mFollowTarget;                 // +0x3B0: part of the way to the new target
+    float mAccel;                        // +0x3B0, "accel": part of the way to the new target
     float mDecel;                        // +0x3B4, "decel"
-    atn::Vector3 mShakeWidth;            // +0x3B8
-    atn::Vector3 mShakeSpeed;            // +0x3C4
-    float mShakeWidthRandom;             // +0x3D0
-    float mShakeSpeedRandom;             // +0x3D4
-    atn::Vector3 mCurrentShakeWidth;     // +0x3D8
-    atn::Vector3 mCurrentShakeSpeed;     // +0x3E4
+    atn::Vector3 mShakeAmplitude;        // +0x3B8, "amp_x" to "amp_z"
+    atn::Vector3 mShakeFrequency;        // +0x3C4, "frq_x" to "frq_z"
+    float mShakeAmplitudeRandom;         // +0x3D0, "amp_rnd"
+    float mShakeFrequencyRandom;         // +0x3D4, "frq_rnd"
+    atn::Vector3 mCurrentShakeAmplitude;  // +0x3D8
+    atn::Vector3 mCurrentShakeFrequency;  // +0x3E4
     atn::Vector3 mUnk3F0;                // +0x3F0
     float mShakeTime;                    // +0x3FC: -1 while it does not shake
     Animation mAnimation;                // +0x400

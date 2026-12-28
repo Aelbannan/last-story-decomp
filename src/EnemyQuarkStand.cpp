@@ -462,10 +462,10 @@ void EnemyQuarkStand::SelectAction() {
     float distance = (mPosition - position).GetLengthXZ();
     int action = 0;
     if (mStickChara != 0) {
-        action = 12;
+        action = SKILL_JUMP_TO_STUCK_CHARA;
     } else if (mAttackWaitTimer >= mAttackWaitTime && rand() % 8 == 0) {
         if (GetCenterDistance(mPosition) >= 380.0f) {
-            action = rand() % 2 == 0 ? 4 : 6;
+            action = rand() % 2 == 0 ? SKILL_BULLET_RAIN : SKILL_HOMING;
         } else if (distance <= mShortRange) {
             mRangeIndex0 = MIN(mRangeIndex0, (int)mRangeTable[mMode][0].size() - 1);
             action = mRangeTable[mMode][0][mRangeIndex0];
@@ -485,41 +485,41 @@ void EnemyQuarkStand::SelectAction() {
 
 void EnemyQuarkStand::StartAction(int action) {
     switch (action) {
-    case 1:
+    case SKILL_SINGLE_ATTACK:
         StartSingleAttack();
         break;
-    case 2:
+    case SKILL_DOUBLE_ATTACK:
         StartDoubleAttack();
         break;
-    case 3:
+    case SKILL_TACKLE:
         StartTackle();
         break;
-    case 10:
+    case SKILL_SHOCK_WAVE:
         StartShockWave();
         break;
-    case 5:
+    case SKILL_LASER:
         StartLaser();
         break;
-    case 6:
+    case SKILL_HOMING:
         StartHomingBullets();
         break;
-    case 12:
+    case SKILL_JUMP_TO_STUCK_CHARA:
         StartJumpToTarget(1);
         break;
-    case 4:
+    case SKILL_BULLET_RAIN:
         StartBulletRain();
         break;
-    case 7:
+    case SKILL_JUMP_AWAY:
         if (!mWasJump) {
             StartJumpToTarget(0);
         }
         break;
-    case 8:
+    case SKILL_JUMP_NEAR:
         if (!mWasJump) {
             StartJumpToTarget(1);
         }
         break;
-    case 9:
+    case SKILL_THUNDER:
         StartThunderAttack();
         break;
     }
@@ -1349,7 +1349,7 @@ void EnemyQuarkStand::StartSingleAttack() {
     atn::Vector3 target = mTarget->GetPosition();
     SetWay(target);
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
-        GameVoice::instance_->PlayBattleVoice(this, 0, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(this, db::VoiceTable::VOICE_ATTACK_1, 0, 1.0f, 10.0f);
     }
 }
 
@@ -1362,7 +1362,7 @@ void EnemyQuarkStand::StartDoubleAttack() {
     atn::Vector3 target = mTarget->GetPosition();
     SetWay(target);
     if (GameVoice::instance_ != 0) {
-        GameVoice::instance_->PlayBattleVoice(this, 0, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(this, db::VoiceTable::VOICE_ATTACK_1, 0, 1.0f, 10.0f);
     }
 }
 

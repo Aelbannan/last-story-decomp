@@ -133,7 +133,8 @@ public:
 
 class ActionMoviePlay : public ActionProcessor, public atn::SingletonNoStatic<ActionMoviePlay> {
 public:
-    // Values of the parameter size. Names from the texts of s_MoviePlaySizes in Event/ActionType.cpp, in this order.
+    // Values of the parameter size, which the code never reads. Names from the texts of s_MoviePlaySizes in
+    // Event/ActionType.cpp, in this order.
     enum { SIZE_FULL_SCREEN = 0, SIZE_CENTER = 1, SIZE_FIT_WIDTH = 2 };
     virtual int Update(Action* action);
     virtual int Notify(Action* action, int mode);
@@ -256,6 +257,12 @@ public:
 
 class ActionDialogSpeaker : public ActionProcessor, public atn::SingletonNoStatic<ActionDialogSpeaker> {
 public:
+    // Values of the parameter mood. Names from the texts of s_DialogSpeakerMoods in Event/ActionType.cpp, in this
+    // order.
+    enum {
+        MOOD_DEFAULT = 0, MOOD_ANGRY = 1, MOOD_SAD = 2, MOOD_HAPPY = 3, MOOD_SPECIAL_1 = 4, MOOD_SPECIAL_2 = 5,
+        MOOD_SPECIAL_3 = 6
+    };
     virtual int Update(Action* action) { return 0; }
     virtual int Notify(Action* action, int mode);
     static ActionDialogSpeaker* instance_;
@@ -263,6 +270,11 @@ public:
 
 class ActionDialogText : public ActionProcessor, public atn::SingletonNoStatic<ActionDialogText> {
 public:
+    // Values of the parameter size. Names from the texts of s_DialogTextSizes in Event/ActionType.cpp, in this order.
+    enum { SIZE_SMALL = 0, SIZE_NORMAL = 1, SIZE_BIG = 2 };
+    // Values of the parameter append. Names from the texts of s_DialogTextAppends in Event/ActionType.cpp, in this
+    // order.
+    enum { APPEND_LINE_BREAK = 0, APPEND_NEXT = 1, APPEND_NEXT_WITH_SPACE = 2 };
     virtual int Update(Action* action) { return 0; }
     virtual int Notify(Action* action, int mode);
     static ActionDialogText* instance_;

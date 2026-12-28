@@ -1,5 +1,6 @@
 #include "Event/BehaviorMoveTo.h"
 #include "Event/Action.h"
+#include "Event/ActionActorBehavior.h"
 #include "Event/Actor.h"
 #include "Event/Sequence.h"
 
@@ -13,20 +14,20 @@ namespace Event {
 
 int BehaviorMoveTo::Notify(Action* action, int mode) {
     switch (mode) {
-    case 0: {
+    case MODE_START: {
         Actor* actor = FindActor(action);
         if (actor->GetChara() != 0) {
             Vector3 vec = action->GetActorPosition(1);
-            float velocity = action->GetParamFloat(5);
+            float distance = action->GetParamFloat(5);
             CharaPointMove* pointMove = &actor->GetChara()->mAIData.mPointMove;
             pointMove->SetPosition(vec, actor->GetChara()->mPosition, 0.0f, CharaPointMove::FLAG_ANY_ROTATION);
-            pointMove->mGoalDistance = velocity;
+            pointMove->mGoalDistance = distance;
             pointMove->Start();
             actor->SetHasArrived(0);
         }
         break;
     }
-    case 6: {
+    case MODE_IMPORT: {
         Sequence* sequence = action->GetSequence();
         Actor* actor = sequence->GetActors().Find(action->GetParam(1)->GetActorId());
         if (actor->GetState() == Event::Actor::STATE_WORLD) {
@@ -61,7 +62,7 @@ int BehaviorMoveTo::Update(Action* action) {
             localVec = atn::GetRotationFromDirection(cur.GetNormalize());
         }
     }
-    float factor = (action->GetParamInt(6) == 0) ? 0.5f : 1.0f;
+    float factor = (action->GetParamInt(6) == ActionActorBehavior::PACE_WALK) ? 0.5f : 1.0f;
     scale *= factor;
     chara->fn_8013CB68(scale, localVec, 1.0f, 0);
     return 0;

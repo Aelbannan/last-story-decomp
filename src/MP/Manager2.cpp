@@ -7276,10 +7276,12 @@ int Manager2::ShowMessage(PlayerInfo* player, unsigned short chara, unsigned sho
                 if (attacker != 0 && target != 0 && attacker->mChara != 0 && target->mChara != 0) {
                     if (!IsEnemy(target)) {
                         own = 1;
-                        atn::swprintf(text, gGameTextList->GetText(8), attacker->mChara->GetCharaIdTable()->mName,
+                        atn::swprintf(text, gGameTextList->GetText(ID_LOG_FRIEND_DEAD),
+                                      attacker->mChara->GetCharaIdTable()->mName,
                                       target->mChara->GetCharaIdTable()->mName);
                     } else {
-                        atn::swprintf(text, gGameTextList->GetText(7), attacker->mChara->GetCharaIdTable()->mName,
+                        atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENEMY_DEAD),
+                                      attacker->mChara->GetCharaIdTable()->mName,
                                       target->mChara->GetCharaIdTable()->mName);
                     }
                 }
@@ -7287,7 +7289,8 @@ int Manager2::ShowMessage(PlayerInfo* player, unsigned short chara, unsigned sho
                 PlayerInfo* attacker = FindPlayerById(no >> 8);
                 ListEntry* target = &mEntries[no & 0xFF];
                 if (attacker != 0 && target != 0 && attacker->mChara != 0 && target->mChara != 0) {
-                    atn::swprintf(text, gGameTextList->GetText(7), attacker->mChara->GetCharaIdTable()->mName,
+                    atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENEMY_DEAD),
+                                  attacker->mChara->GetCharaIdTable()->mName,
                                   target->mChara->GetCharaIdTable()->mName);
                 }
             } else if (type == 2) {
@@ -7295,7 +7298,8 @@ int Manager2::ShowMessage(PlayerInfo* player, unsigned short chara, unsigned sho
                 PlayerInfo* target = FindPlayerById(no & 0xFF);
                 own = 1;
                 if (attacker != 0 && target != 0 && attacker->mChara != 0 && target->mChara != 0) {
-                    atn::swprintf(text, gGameTextList->GetText(8), attacker->mChara->GetCharaIdTable()->mName,
+                    atn::swprintf(text, gGameTextList->GetText(ID_LOG_FRIEND_DEAD),
+                                  attacker->mChara->GetCharaIdTable()->mName,
                                   target->mChara->GetCharaIdTable()->mName);
                 }
             }
@@ -7919,7 +7923,7 @@ void Manager2::ShowErrorMessage(int message) {
             text = gMpText->GetText(141);
         } else if (gNetManager->HasServiceError()) {
             int code = gNetManager->GetLastErrorCode();
-            const wchar_t* format = gGameTextList->GetText(374);
+            const wchar_t* format = gGameTextList->GetText(ID_ERROR_CODE);
             const wchar_t* reason = GetErrorReason(&code, 0);
             atn::swprintf(buffer, format, code, reason);
             text = buffer;
@@ -7928,7 +7932,7 @@ void Manager2::ShowErrorMessage(int message) {
             int code = gNetManager->PopError(&type);
             const wchar_t* reason = GetErrorReason(&code, type);
             if (code >= 10000) {
-                atn::swprintf(buffer, gGameTextList->GetText(374), code, reason);
+                atn::swprintf(buffer, gGameTextList->GetText(ID_ERROR_CODE), code, reason);
             } else {
                 atn::swprintf(buffer, L"%s", reason);
             }

@@ -439,8 +439,10 @@ void GameVoice::PlayBattleVoice(CharaTask* chara, int voice, int delay, float vo
     if (Config::instance_->mVoiceLimitLevel >= 1) {
         volume = 0.0f;
     }
-    int replace = voice == 36 || voice == 38 || voice == 40;
-    int is3D = voice != 36 && voice != 38 && voice != 40;
+    int replace = voice == db::VoiceTable::VOICE_TENSION_MAX_1 || voice == db::VoiceTable::VOICE_GAME_OVER_1 ||
+                  voice == db::VoiceTable::VOICE_LEVEL_UP_1;
+    int is3D = voice != db::VoiceTable::VOICE_TENSION_MAX_1 && voice != db::VoiceTable::VOICE_GAME_OVER_1 &&
+               voice != db::VoiceTable::VOICE_LEVEL_UP_1;
     BattleVoice battleVoice;
     battleVoice.mChara = chara;
     battleVoice.mVoice = voice;

@@ -203,7 +203,7 @@ ControlWallSlash::ControlWallSlash(CharaTask* owner, const atn::Vector3& target,
     mOwner->SetRotation(atn::GetRotationFromDirection(direction));
     mPosition = mStartPosition;
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
-        GameVoice::instance_->PlayBattleVoice(mOwner, 0x20, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_STRONG_SKILL_1, 0, 1.0f, 10.0f);
     }
 }
 

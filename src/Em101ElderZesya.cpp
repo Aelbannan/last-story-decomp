@@ -584,7 +584,7 @@ inline void Em101ElderZesya::StartHighJump() {
     ResetAction();
     wchar_t text[256];
     memset(text, 0, sizeof(text));
-    const wchar_t* format = gGameTextList->GetText(79);
+    const wchar_t* format = gGameTextList->GetText(ID_LOG_ENSP_ZESYA_EL_JSLASH);
     atn::swprintf(text, format, mIdTable->mName);
     BattleTask::instance_->AddLogMessage(text);
     FindHighJumpPosition();

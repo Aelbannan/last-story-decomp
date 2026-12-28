@@ -480,7 +480,7 @@ void EnemyQuarkSecond::DamagedSub(AttackInfo& info) {
                                                        atn::Vector3(0.0f, 0.0f, 0.0f), 4.0f);
             atn::SE::Play("SE_SP007_003", mPosition, 1.0f, 0, -1);
             if (GameVoice::instance_ != 0) {
-                GameVoice::instance_->PlayBattleVoice(this, 6, 0, 1.0f, 10.0f);
+                GameVoice::instance_->PlayBattleVoice(this, db::VoiceTable::VOICE_DAMAGE_1, 0, 1.0f, 10.0f);
             }
             StartDown();
         }
@@ -498,26 +498,26 @@ void EnemyQuarkSecond::SelectAction() {
     int action = 0;
     if (mBarrierState != 2) {
         if (mStatus.mTension >= 1.0f) {
-            action = 6;
+            action = SKILL_SHOCK_WAVE;
         } else if (!mBarrierDone && mMode > 0) {
-            action = 9;
+            action = SKILL_BARRIER;
         } else if (mGatheringBurstNext) {
             mGatheringBurstNext = false;
-            action = 8;
+            action = SKILL_GATHERING_BURST;
         } else if (mBurstHitCount >= mGatheringBurstCount) {
-            action = 7;
+            action = SKILL_BURST;
         } else if (mExtraActionNext != 0) {
             if (mExtraActionKind == 0) {
                 mExtraActionKind = 1;
-                action = 5;
+                action = SKILL_HOMING_SWORD;
             } else {
                 mExtraActionKind = 0;
-                action = 3;
+                action = SKILL_BULLET_RAIN;
             }
             mExtraActionNext = 0;
         } else if (mAttackWaitTimer > mAttackWaitTime) {
             if (IsFarFromRoomCenter(mPosition)) {
-                action = 3;
+                action = SKILL_BULLET_RAIN;
             } else if (distance <= mShortRange) {
                 mRangeIndex0 = MIN(mRangeIndex0, (int)mRangeTable[mMode][0].size() - 1);
                 action = mRangeTable[mMode][0][mRangeIndex0];
@@ -539,31 +539,31 @@ void EnemyQuarkSecond::SelectAction() {
         }
     }
     switch (action) {
-    case 1:
+    case SKILL_SWORD_ATTACK:
         StartSwordAttack();
         break;
-    case 2:
+    case SKILL_PIERCE:
         StartPierce();
         break;
-    case 6:
+    case SKILL_SHOCK_WAVE:
         StartShockWave();
         break;
-    case 4:
+    case SKILL_LASER:
         StartLaser();
         break;
-    case 5:
+    case SKILL_HOMING_SWORD:
         StartHomingSword();
         break;
-    case 7:
+    case SKILL_BURST:
         StartBurst();
         break;
-    case 3:
+    case SKILL_BULLET_RAIN:
         StartBulletRain();
         break;
-    case 8:
+    case SKILL_GATHERING_BURST:
         StartGatheringBurst();
         break;
-    case 9:
+    case SKILL_BARRIER:
         StartBarrier();
         break;
     }
@@ -1424,7 +1424,7 @@ void EnemyQuarkSecond::StartBarrier() {
     StartMotion(333, 0, 1.0f);
     mBarrierDone = true;
     if (GameVoice::instance_ != 0) {
-        GameVoice::instance_->PlayBattleVoice(this, 2, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(this, db::VoiceTable::VOICE_STRONG_ATTACK_1, 0, 1.0f, 10.0f);
     }
 }
 

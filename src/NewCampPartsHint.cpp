@@ -39,7 +39,10 @@ static const char* const sLocatorSetName = "hint_board";
 static const struct {
     int mCategory;  // +0x00, for db::TutorialInfo::mCategory, -1 for all
     int mText;      // +0x04, for GameTextList
-} sCategories[NewCampPartsHint::CATEGORY_NUM] = {{1, 367}, {2, 368}, {3, 369}, {4, 370}, {5, 372}, {6, 371}, {-1, 366}};
+} sCategories[NewCampPartsHint::CATEGORY_NUM] = {
+    {1, ID_TUTORIAL_CATE_CONTROL}, {2, ID_TUTORIAL_CATE_SKILL}, {3, ID_TUTORIAL_CATE_BATTLE},
+    {4, ID_TUTORIAL_CATE_TOWN}, {5, ID_TUTORIAL_CATE_MENU}, {6, ID_TUTORIAL_CATE_SYSTEM}, {-1, ID_TUTORIAL_CATE_ALL}
+};
 
 NewCampPartsHint* NewCampPartsHint::SetTask(NewCampTask* parent) {
     if (parent != 0) {

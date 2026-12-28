@@ -104,7 +104,7 @@ void LoadVoiceTable() {
                 table->mVoices[i].mText = it->second;
             }
         }
-        for (int i = 0; i < db::VoiceTable::UNK_NUM; i++) {
+        for (int i = 0; i < db::VoiceTable::MESSAGE_NUM; i++) {
             table->mMessageIds[i] = atoi(csv.GetNextCell());
         }
         index++;
@@ -128,67 +128,67 @@ const char* db::VoiceTable::GetVoiceName(int voice) const {
         return 0;
     }
     switch (voice) {
-    case 0:
-    case 1:
+    case VOICE_ATTACK_1:
+    case VOICE_ATTACK_2:
         voice = rand() % 2;
         break;
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-        voice = rand() % 4 + 2;
+    case VOICE_STRONG_ATTACK_1:
+    case VOICE_STRONG_ATTACK_2:
+    case VOICE_STRONG_ATTACK_3:
+    case VOICE_STRONG_ATTACK_4:
+        voice = rand() % 4 + VOICE_STRONG_ATTACK_1;
         break;
-    case 6:
-    case 7:
-        voice = rand() % 2 + 6;
+    case VOICE_DAMAGE_1:
+    case VOICE_DAMAGE_2:
+        voice = rand() % 2 + VOICE_DAMAGE_1;
         break;
-    case 8:
-    case 9:
-        voice = rand() % 2 + 8;
+    case VOICE_DOWN_1:
+    case VOICE_DOWN_2:
+        voice = rand() % 2 + VOICE_DOWN_1;
         break;
-    case 10:
-    case 11:
-        voice = rand() % 2 + 10;
+    case VOICE_DEATH_1:
+    case VOICE_DEATH_2:
+        voice = rand() % 2 + VOICE_DEATH_1;
         break;
-    case 12:
-    case 13:
-        voice = rand() % 2 + 12;
+    case VOICE_STEP_1:
+    case VOICE_STEP_2:
+        voice = rand() % 2 + VOICE_STEP_1;
         break;
-    case 19:
-    case 20:
-        voice = rand() % 2 + 19;
+    case VOICE_OTTOTTO_1:
+    case VOICE_OTTOTTO_2:
+        voice = rand() % 2 + VOICE_OTTOTTO_1;
         break;
-    case 21:
-    case 22:
-    case 23:
-    case 24:
-        voice = rand() % 4 + 21;
+    case VOICE_CHANT_START_1:
+    case VOICE_CHANT_START_2:
+    case VOICE_CHANT_START_3:
+    case VOICE_CHANT_START_4:
+        voice = rand() % 4 + VOICE_CHANT_START_1;
         break;
-    case 25:
-    case 26:
-        voice = rand() % 2 + 25;
+    case VOICE_MAGIC_SHOT_1:
+    case VOICE_MAGIC_SHOT_2:
+        voice = rand() % 2 + VOICE_MAGIC_SHOT_1;
         break;
-    case 28:
-    case 29:
-        voice = rand() % 2 + 28;
+    case VOICE_ENEMY_DEFEATED_1:
+    case VOICE_ENEMY_DEFEATED_2:
+        voice = rand() % 2 + VOICE_ENEMY_DEFEATED_1;
         break;
-    case 30:
-    case 31:
-        voice = rand() % 2 + 30;
+    case VOICE_ENEMY_SUPPORT_MAGIC_1:
+    case VOICE_ENEMY_SUPPORT_MAGIC_2:
+        voice = rand() % 2 + VOICE_ENEMY_SUPPORT_MAGIC_1;
         break;
-    case 32:
-    case 33:
-    case 34:
-    case 35:
-        voice = rand() % 4 + 32;
+    case VOICE_STRONG_SKILL_1:
+    case VOICE_STRONG_SKILL_2:
+    case VOICE_STRONG_SKILL_3:
+    case VOICE_STRONG_SKILL_4:
+        voice = rand() % 4 + VOICE_STRONG_SKILL_1;
         break;
-    case 38:
-    case 39:
-        voice = rand() % 2 + 38;
+    case VOICE_GAME_OVER_1:
+    case VOICE_GAME_OVER_2:
+        voice = rand() % 2 + VOICE_GAME_OVER_1;
         break;
-    case 40:
-    case 41:
-        voice = rand() % 2 + 40;
+    case VOICE_LEVEL_UP_1:
+    case VOICE_LEVEL_UP_2:
+        voice = rand() % 2 + VOICE_LEVEL_UP_1;
         break;
     }
     if (strlen(mVoices[voice].c_str()) == 0) {
@@ -198,7 +198,7 @@ const char* db::VoiceTable::GetVoiceName(int voice) const {
 }
 
 int db::VoiceTable::GetMessageId(int index) const {
-    if (index < 0 || UNK_NUM <= index) {
+    if (index < 0 || MESSAGE_NUM <= index) {
         return 0;
     }
     return mMessageIds[index];

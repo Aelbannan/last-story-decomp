@@ -9,6 +9,7 @@
 #include "CharaStatus.h"
 #include "CharaTask.h"
 #include "GameTask.h"
+#include "GameTextList.h"
 #include "GameUI.h"
 #include "Inventory.h"
 #include "MemoryTag.h"
@@ -483,10 +484,10 @@ void NewCampPartsStatus::fn_80528458(atn::D2A_Task* task, int* num, Member* memb
     sprintf(name, "skillOn%02d", *num);
     task->GetVars().SetVariableFloat(name, 1.0f);
     sprintf(name, "skill%02d", *num);
-    task->GetVars().SetVariableString(name, GetMenuText(1, 309));
+    task->GetVars().SetVariableString(name, GetMenuText(1, ID_DUMMY_SKL_NAME_POWERHIT));
     SkillLine line;
     line.mNo = *num;
-    line.mHelp = GetMenuText(1, 317);
+    line.mHelp = GetMenuText(1, ID_DUMMY_SKL_DESC2_POWERHIT);
     line.mIsTension = 0;
     line.mTutorial = -1;
     member->mSkills.push_back(line);
@@ -498,10 +499,10 @@ void NewCampPartsStatus::fn_80528578(atn::D2A_Task* task, int* num, Member* memb
     sprintf(name, "skillOn%02d", *num);
     task->GetVars().SetVariableFloat(name, 1.0f);
     sprintf(name, "skill%02d", *num);
-    task->GetVars().SetVariableString(name, GetMenuText(1, 310));
+    task->GetVars().SetVariableString(name, GetMenuText(1, ID_DUMMY_SKL_NAME_POWERCHAIN));
     SkillLine line;
     line.mNo = *num;
-    line.mHelp = GetMenuText(1, 318);
+    line.mHelp = GetMenuText(1, ID_DUMMY_SKL_DESC2_POWERCHAIN);
     line.mIsTension = 0;
     line.mTutorial = -1;
     member->mSkills.push_back(line);

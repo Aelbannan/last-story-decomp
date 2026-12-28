@@ -29,7 +29,7 @@ ControlDive::ControlDive(CharaTask* owner, const atn::Vector3& direction) : Cont
         mOwner->mInertia = 1.2f;
     }
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
-        GameVoice::instance_->PlayBattleVoice(mOwner, 0, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_ATTACK_1, 0, 1.0f, 10.0f);
     }
 }
 
@@ -151,7 +151,7 @@ ControlSwapPos::ControlSwapPos(CharaTask* owner, const atn::Vector3& position)
     model.SetMotion(0, 0x62, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     if (GameVoice::instance_ != 0) {
-        GameVoice::instance_->PlayBattleVoice(mOwner, 12, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_STEP_1, 0, 1.0f, 10.0f);
     }
 }
 
@@ -225,7 +225,7 @@ ControlBackStep::ControlBackStep(CharaTask* owner, const atn::Vector3& goal, int
         mOwner->mRotation = atn::GetRotationFromDirection(diff);
     }
     if (GameVoice::instance_ != 0) {
-        GameVoice::instance_->PlayBattleVoice(mOwner, 12, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_STEP_1, 0, 1.0f, 10.0f);
     }
 }
 

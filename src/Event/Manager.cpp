@@ -16,6 +16,7 @@
 #include "EnemyManager.h"
 #include "EnvSeManager.h"
 #include "Event/Action.h"
+#include "Event/ActionMisc.h"
 #include "Event/ActionProcessor.h"
 #include "Event/Sequence.h"
 #include "FriendManager.h"
@@ -95,7 +96,7 @@ static Cut* GetNextCut(const Sequence* sequence, const Cut* cut) {
                             continue;
                         }
                         int type = action->GetParamInt(0);
-                        if (type == 0) {
+                        if (type == ActionCheck::TYPE_JUMP) {
                             int id = action->GetParamInt(1);
                             if (id & 0x8000) {
                                 int cutId = id & ~0x8000;
@@ -110,7 +111,7 @@ static Cut* GetNextCut(const Sequence* sequence, const Cut* cut) {
                                     frame = label->mFrame;
                                 }
                             }
-                        } else if (type == 1) {
+                        } else if (type == ActionCheck::TYPE_TARGET) {
                             int id = action->GetParamInt(1);
                             if (id & 0x8000) {
                                 int cutId = id & ~0x8000;
@@ -125,7 +126,7 @@ static Cut* GetNextCut(const Sequence* sequence, const Cut* cut) {
                                     frame = label->mFrame;
                                 }
                             }
-                        } else if (type == 2 || type == 3) {
+                        } else if (type == ActionCheck::TYPE_KEY_PRESS || type == ActionCheck::TYPE_PAD_MOTION) {
                             int id = action->GetParamInt(5);
                             if (id & 0x8000) {
                                 int cutId = id & ~0x8000;
@@ -187,7 +188,7 @@ static int GetCutLength(const Sequence* sequence, const Cut* cut) {
                         }
                         if (action->mType == ActionType::TYPE_CHECK) {
                             int type = action->GetParamInt(0);
-                            if (type == 0) {
+                            if (type == ActionCheck::TYPE_JUMP) {
                                 int id = action->GetParamInt(1);
                                 if (id & 0x8000) {
                                     int cutId = id & ~0x8000;
@@ -206,7 +207,7 @@ static int GetCutLength(const Sequence* sequence, const Cut* cut) {
                                     frame = label->mFrame;
                                     skipped += frame - action->mStartFrame;
                                 }
-                            } else if (type == 1) {
+                            } else if (type == ActionCheck::TYPE_TARGET) {
                                 int id = action->GetParamInt(1);
                                 if (id & 0x8000) {
                                     int cutId = id & ~0x8000;
@@ -225,7 +226,7 @@ static int GetCutLength(const Sequence* sequence, const Cut* cut) {
                                     frame = label->mFrame;
                                     skipped += frame - action->mStartFrame;
                                 }
-                            } else if (type == 2 || type == 3) {
+                            } else if (type == ActionCheck::TYPE_KEY_PRESS || type == ActionCheck::TYPE_PAD_MOTION) {
                                 int id = action->GetParamInt(5);
                                 if (id & 0x8000) {
                                     int cutId = id & ~0x8000;
@@ -279,7 +280,7 @@ static Action* FindMultiAudioAction(Sequence* sequence) {
                     if (channel->mType == ActionType::TYPE_AUDIO_MULTI) {
                         for (int k = 0; k < channel->GetActionCount(); k++) {
                             Action* action = channel->GetAction(k);
-                            if (action->GetParamInt(0) == 0) {
+                            if (action->GetParamInt(0) == ActionMultiAudio::TYPE_PLAY) {
                                 return action;
                             }
                         }
@@ -1545,26 +1546,26 @@ void Manager::StartCloudMap() {
     MapManager::instance_->ForEachArea(SetAreaCloudMap, &mCloudMap);
 }
 
-void Manager::SetCloudMap(atn::Vector2 position, atn::Vector2 speed, float rate) {
+void Manager::SetCloudMap(atn::Vector2 size, atn::Vector2 center, float rate) {
     mCloudMapRate = rate;
-    mCloudMap.mCenter.x = speed.x;
-    mCloudMap.mCenter.y = speed.y;
-    mCloudMap.mSize = position;
+    mCloudMap.mCenter.x = center.x;
+    mCloudMap.mCenter.y = center.y;
+    mCloudMap.mSize = size;
 }
 
-void Manager::UpdateCloudMap(atn::Vector2 position, atn::Vector2 speed) {
-    mCloudMap.mCenter.x = speed.x;
-    mCloudMap.mCenter.y = speed.y;
+void Manager::UpdateCloudMap(atn::Vector2 size, atn::Vector2 center) {
+    mCloudMap.mCenter.x = center.x;
+    mCloudMap.mCenter.y = center.y;
     if (mCloudMapFadeIn != 0) {
-        if (mCloudMap.mSize.x < position.x && mCloudMap.mSize.y < position.y) {
-            mCloudMap.mSize += position * mCloudMapRate;
+        if (mCloudMap.mSize.x < size.x && mCloudMap.mSize.y < size.y) {
+            mCloudMap.mSize += size * mCloudMapRate;
         } else {
-            mCloudMap.mSize = position;
+            mCloudMap.mSize = size;
         }
     } else if (mCloudMap.mSize.x > 0.0f && mCloudMap.mSize.y > 0.0f) {
-        mCloudMap.mSize -= position * mCloudMapRate;
+        mCloudMap.mSize -= size * mCloudMapRate;
     } else {
-        mCloudMap.mSize -= position * 0.0f;
+        mCloudMap.mSize -= size * 0.0f;
     }
 }
 
@@ -1636,11 +1637,11 @@ void Manager::AddDirectionalLight(const atn::Vector3& direction, unsigned int ar
     gLightList->Add(light);
 }
 
-void Manager::SetGodRay(unsigned int argb, float value) {
+void Manager::SetGodRay(unsigned int argb, float blur) {
     atn::RenderConfig::GodRay& param = atn::RenderManager::instance_->GetMainScene()->mGodRay;
     param.mColor = atn::Color(argb);
-    param.mBlurWidth = value;
-    param.mBlurHeight = value;
+    param.mBlurWidth = blur;
+    param.mBlurHeight = blur;
     MapManager::instance_->ForEachArea(SetAreaGodRay, &param);
 }
 
@@ -1908,19 +1909,20 @@ void Manager::PauseSoundsForAction(Sequence* sequence, Action* action) {
     }
     int id = action->GetParamInt(1);
     float volume = action->GetParamFloat(2);
-    int bgm = action->GetParamInt(3);
-    int envSe = action->GetParamInt(4);
-    int envSe2 = action->GetParamInt(5);
-    int actors = action->GetParamInt(6);
+    int stopBgm = action->GetParamInt(3);
+    int stop2d = action->GetParamInt(4);
+    int stop3d = action->GetParamInt(5);
+    int stopStep = action->GetParamInt(6);
     StringData* name = sequence->mSounds.Find(id);
     if (name != 0) {
         int frame = action->mFadeIn;
-        PauseSounds(sequence, name->GetName().c_str(), volume, frame, bgm, envSe, envSe2, actors, 0, PAUSED_BY_ACTION);
+        PauseSounds(sequence, name->GetName().c_str(), volume, frame, stopBgm, stop2d, stop3d, stopStep, 0,
+                    PAUSED_BY_ACTION);
     }
 }
 
-void Manager::PauseSounds(Sequence* sequence, const char* name, float volume, int frame, int bgm, int envSe, int envSe2,
-                          int actors, int charas, unsigned int flags) {
+void Manager::PauseSounds(Sequence* sequence, const char* name, float volume, int frame, int stopBgm, int stop2d,
+                          int stop3d, int stopStep, int charas, unsigned int flags) {
     if ((mPausedSounds & PAUSED_ANY) != 0 && mStoppedId > 0) {
         Sequence* last = GetSequence(mStoppedId);
         if (last != 0) {
@@ -1941,25 +1943,25 @@ void Manager::PauseSounds(Sequence* sequence, const char* name, float volume, in
         flags |= PAUSED_ANY;
         mEventTime = mMultiAudioTime = 0.0f;
     }
-    if ((flags & PAUSED_BGM) == 0 && bgm != 0) {
+    if ((flags & PAUSED_BGM) == 0 && stopBgm != 0) {
         if (GameBgm::instance_ != 0) {
             GameBgm::instance_->SetPause(1, 4, frame);
         }
         flags |= PAUSED_BGM;
     }
-    if ((flags & PAUSED_ENV_MUSIC) == 0 && envSe != 0) {
+    if ((flags & PAUSED_ENV_MUSIC) == 0 && stop2d != 0) {
         if (EnvSeManager::instance_ != 0) {
             EnvSeManager::instance_->SetMusicStopFlags(0, 4, frame);
         }
         flags |= PAUSED_ENV_MUSIC;
     }
-    if ((flags & PAUSED_ENV_SOUND) == 0 && envSe2 != 0) {
+    if ((flags & PAUSED_ENV_SOUND) == 0 && stop3d != 0) {
         if (EnvSeManager::instance_ != 0) {
             EnvSeManager::instance_->SetSoundStopFlags(0, 4, frame);
         }
         flags |= PAUSED_ENV_SOUND;
     }
-    if ((flags & PAUSED_ACTORS) == 0 && actors != 0) {
+    if ((flags & PAUSED_ACTORS) == 0 && stopStep != 0) {
         bool ready = true;
         for (int i = 0; i < sequence->GetActors().GetCount(); i++) {
             if (sequence->GetActors()[i].GetState() == Event::Actor::STATE_NONE) {
@@ -2580,8 +2582,8 @@ void Manager::EndMovie() {
     atn::RenderConfig::instance_->mFilter = mSavedFilter;
 }
 
-void Manager::ShowGradation(int index, unsigned int argb, float x, float y, float width, float height, float angle,
-                            float rate) {
+void Manager::ShowGradation(int index, unsigned int argb, float x, float y, float width, float height, float rotation,
+                            float ratio) {
     if (index < 0 || index > 1) {
         return;
     }
@@ -2593,10 +2595,10 @@ void Manager::ShowGradation(int index, unsigned int argb, float x, float y, floa
             mGradations[0]->mData.mVars.SetVariablePos("pos0001(1)", width, 2);
             mGradations[0]->mData.mVars.SetVariablePos("pos0001(1)", height, 3);
             mGradations[0]->mData.mVars.SetVariablePos("pos0001(1)", 0.8f, 4);
-            mGradations[0]->mData.mVars.SetVariableFloat("rot0001(1)", angle);
+            mGradations[0]->mData.mVars.SetVariableFloat("rot0001(1)", rotation);
             mGradations[0]->SetTimerStep(0.0f);
             float last = mGradations[0]->GetLastFrame();
-            mGradations[0]->SetTimer(last * rate);
+            mGradations[0]->SetTimer(last * ratio);
             mGradations[0]->MeltTask();
         }
     } else {
@@ -2607,10 +2609,10 @@ void Manager::ShowGradation(int index, unsigned int argb, float x, float y, floa
             mGradations[1]->mData.mVars.SetVariablePos("pos0001(1)", width, 2);
             mGradations[1]->mData.mVars.SetVariablePos("pos0001(1)", height, 3);
             mGradations[1]->mData.mVars.SetVariablePos("pos0001(1)", 0.8f, 4);
-            mGradations[1]->mData.mVars.SetVariableFloat("rot0001(1)", angle);
+            mGradations[1]->mData.mVars.SetVariableFloat("rot0001(1)", rotation);
             mGradations[1]->SetTimerStep(0.0f);
             float last = mGradations[1]->GetLastFrame();
-            mGradations[1]->SetTimer(last * rate);
+            mGradations[1]->SetTimer(last * ratio);
             mGradations[1]->MeltTask();
         }
     }

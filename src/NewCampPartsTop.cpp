@@ -334,7 +334,7 @@ void NewCampPartsTop::ExecutePage() {
                 load->mHasHeaders = 0;
                 load->mReadState = GameSaveLoadCommon::READ_NONE;
             }
-            gMenuCommonTask->SetWarningMessage(gGameTextList->GetText(283));
+            gMenuCommonTask->SetWarningMessage(gGameTextList->GetText(ID_SAVE_BROKEN));
             mState = STATE_WARNING;
             PlaySystemSe(11);
         }

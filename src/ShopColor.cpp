@@ -285,7 +285,7 @@ void ShopColor::UpdateColorList() {
             const db::Item* item = db::GetItem(entry->mItemId);
             if (item != 0) {
                 wchar_t text[64];
-                atn::swprintf(text, gGameTextList->GetText(425), item->mName);
+                atn::swprintf(text, gGameTextList->GetText(ID_ITEM_CHANGE), item->mName);
                 mColorInfo->GetVars().SetVariableString("warning_msg", text);
             }
             PlaySystemSe(25);

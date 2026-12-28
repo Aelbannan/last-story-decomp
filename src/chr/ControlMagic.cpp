@@ -100,7 +100,7 @@ ControlChant::ControlChant(CharaTask* owner, CharaTask* target, const atn::Vecto
     GameUI::instance_->PlayOneshotIcon(0, mOwner);
     if (GameVoice::instance_ != 0 && mOwner->mType == CharaTask::TYPE_FRIEND &&
         (time > 90 || UsesTension(mSkill))) {
-        GameVoice::instance_->PlayBattleVoice(owner, 0x15, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(owner, db::VoiceTable::VOICE_CHANT_START_1, 0, 1.0f, 10.0f);
     }
 }
 
@@ -362,9 +362,9 @@ ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vecto
     }
     GameUI::instance_->PlayOneshotIcon(2, mOwner);
     if (mIsSpecialMotion) {
-        int voice = 0x24;
+        int voice = db::VoiceTable::VOICE_TENSION_MAX_1;
         if (skill != 0 && (skill->mId == 6042 || skill->mId == 1730)) {
-            voice = 0x25;
+            voice = db::VoiceTable::VOICE_TENSION_MAX_2;
         }
         if (mOwner->mVoiceTable != 0 && mOwner->mVoiceTable->GetVoiceName(voice) != 0) {
             char name[256];
@@ -376,7 +376,7 @@ ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vecto
             GameVoice::instance_->PlayBattleVoice(mOwner, voice, 0, 1.0f, 10.0f);
         }
     } else if (GameVoice::instance_ != 0) {
-        GameVoice::instance_->PlayBattleVoice(mOwner, 0x19, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_MAGIC_SHOT_1, 0, 1.0f, 10.0f);
     }
 }
 
@@ -593,7 +593,8 @@ int ControlMagic::Execute() {
             }
         }
         if (GameTask::instance_ != 0 && GameTask::instance_->IsChargeEnabled() &&
-            GetCharaSkill(PlayerManager::instance_->GetPlayerByType(db::PLAYER_TYPE_ELZA), 1) != 0 && mOwner != 0 &&
+            GetCharaSkill(PlayerManager::instance_->GetPlayerByType(db::PLAYER_TYPE_ELZA),
+                          PlayerSkillParam::SKILL_AI_ATTACK_1) != 0 && mOwner != 0 &&
             (mOwner->mType == CharaTask::TYPE_PLAYER || mOwner->mType == CharaTask::TYPE_FRIEND)) {
             switch (db::GetPlayerTypeFromCharaId(mOwner->mCharaId)) {
                 case db::PLAYER_TYPE_KANAN:
@@ -624,7 +625,7 @@ int ControlMagic::Execute() {
         }
         if (GameVoice::instance_ != 0 && (IsHealMagic(skill) || IsSupportMagic(skill)) &&
             mOwner->mType == CharaTask::TYPE_ENEMY) {
-            GameVoice::instance_->PlayBattleVoice(0, 0x1E, 0x1E, 1.0f, 10.0f);
+            GameVoice::instance_->PlayBattleVoice(0, db::VoiceTable::VOICE_ENEMY_SUPPORT_MAGIC_1, 0x1E, 1.0f, 10.0f);
         }
         if ((IsHealMagic(skill) || IsSupportMagic(skill)) && BattleTask::instance_ != 0) {
             CharaTask* owner = mOwner;

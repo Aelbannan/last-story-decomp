@@ -523,7 +523,7 @@ void CampSaveLoad::UpdateSelect() {
             SetState(STATE_WARNING, 1);
             PlaySystemSe(11);
             if (mCampInfo != 0) {
-                mCampInfo->GetVars().SetVariableString("warning_msg", GetMenuText(1, 282));
+                mCampInfo->GetVars().SetVariableString("warning_msg", GetMenuText(1, ID_SAVE_CANT_DELETE));
             }
             mWarning = 1;
         } else {
@@ -636,7 +636,7 @@ void CampSaveLoad::UpdateAccess() {
                     SetState(STATE_WARNING, 1);
                     PlaySystemSe(11);
                     if (mCampInfo != 0) {
-                        mCampInfo->GetVars().SetVariableString("warning_msg", GetMenuText(1, 284));
+                        mCampInfo->GetVars().SetVariableString("warning_msg", GetMenuText(1, ID_SAVE_ERROR));
                     }
                     mWarning = 1;
                 }
@@ -648,7 +648,7 @@ void CampSaveLoad::UpdateAccess() {
                     SetState(STATE_WARNING, 1);
                     PlaySystemSe(11);
                     if (mCampInfo != 0) {
-                        mCampInfo->GetVars().SetVariableString("warning_msg", GetMenuText(1, 286));
+                        mCampInfo->GetVars().SetVariableString("warning_msg", GetMenuText(1, ID_LOAD_ERROR));
                     }
                     mWarning = 1;
                 } else {
@@ -659,7 +659,7 @@ void CampSaveLoad::UpdateAccess() {
                         if (mCampInfo2 != 0) {
                             mCampInfo2->GetVars().SetVariableFloat("ynOn", 0.0f);
                             mCampInfo2->GetVars().SetVariableFloat("checkSubType", 0.0f);
-                            mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, 283));
+                            mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, ID_SAVE_BROKEN));
                         }
                         if (GameLoadTask::saveData_ != 0) {
                             delete GameLoadTask::saveData_;
@@ -685,7 +685,7 @@ void CampSaveLoad::UpdateAccess() {
                     SetState(STATE_WARNING, 1);
                     PlaySystemSe(11);
                     if (mCampInfo != 0) {
-                        mCampInfo->GetVars().SetVariableString("warning_msg", GetMenuText(1, 288));
+                        mCampInfo->GetVars().SetVariableString("warning_msg", GetMenuText(1, ID_DELETE_ERROR));
                     }
                     mWarning = 1;
                 }
@@ -701,7 +701,7 @@ void CampSaveLoad::UpdateAccess() {
                     SetState(STATE_WARNING, 1);
                     PlaySystemSe(11);
                     if (mCampInfo != 0) {
-                        mCampInfo->GetVars().SetVariableString("warning_msg", GetMenuText(1, 288));
+                        mCampInfo->GetVars().SetVariableString("warning_msg", GetMenuText(1, ID_DELETE_ERROR));
                     }
                     mWarning = 1;
                 }
@@ -779,7 +779,7 @@ void CampSaveLoad::DrawSlotInfo() {
             }
             mSaveInfoBar->GetVars().SetVariableString("day", L"");
             mSaveInfoBar->GetVars().SetVariableString("time", L"0:00");
-            mSaveInfoBar->GetVars().SetVariableString("ampm", GameTextList::GetInstance()->GetText(454));
+            mSaveInfoBar->GetVars().SetVariableString("ampm", GameTextList::GetInstance()->GetText(ID_AMPM_PM));
             mSaveInfoBar->SetVString("playTime", "0:00:00");
         }
     } else {
@@ -809,17 +809,17 @@ void CampSaveLoad::DrawMessage() {
             if (mIsLoad == 1) {
                 isOlder = IsAutoSaveNewer(mSlot);
                 if (!isOlder) {
-                    mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, 285));
+                    mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, ID_LOAD_CHECK));
                 }
             } else if (header.IsEnable()) {
-                mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, 276));
+                mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, ID_SAVE_CHECK_REWRITE));
             } else {
-                mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, 277));
+                mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, ID_SAVE_CHECK_NEW));
             }
         } else if (mAccessType == ACCESS_CLOSE) {
-            mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, 281));
+            mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, ID_SAVE_ESCAPE));
         } else {
-            mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, 278));
+            mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, ID_SAVE_CHECK_DELETE));
         }
         atn::D2A_Task* task = mCampInfo2;
         if (isOlder) {
@@ -862,7 +862,7 @@ void CampSaveLoad::DrawMessage() {
         mCampInfo2->GetVars().SetVariableFloat("checkSubType", 0.0f);
         mCampInfo2->GetVars().SetVariableString("check_msg", text.c_str());
     } else if (mState == STATE_SAVED) {
-        mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, 280));
+        mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, ID_SAVE_END));
         mCampInfo2->SetTimerStep(2.0f);
         mCampInfo2->GetVars().SetVariableFloat("ynOn", 0.0f);
         mCampInfo2->GetVars().SetVariableFloat("checkSubType", 0.0f);
@@ -870,7 +870,7 @@ void CampSaveLoad::DrawMessage() {
             mNewMapLoop->MeltTask();
         }
     } else if (mState == STATE_DELETED) {
-        mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, 287));
+        mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, ID_DELETE_END));
         mCampInfo2->SetTimerStep(2.0f);
         mCampInfo2->GetVars().SetVariableFloat("ynOn", 0.0f);
         mCampInfo2->GetVars().SetVariableFloat("checkSubType", 0.0f);
