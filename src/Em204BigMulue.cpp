@@ -28,10 +28,6 @@
 #include "gmk/ScriptParam.h"
 #include "gs/NpcSetPoint.h"
 
-// Descriptive name. The register use in 0x802AEB08, 0x802B07F0 and 0x802B17AC shows a function with a reference;
-// atn::Abs, atn::Fabs and a parameter by value give others.
-static inline float Abs(const float& value) { return fabsf(value); }
-
 Em204BigMulue::Em204BigMulue(atn::Task* parent, const gs::NpcSetPoint* point)
     : SpecialEnemyBase(parent, point), mIsHPLow(0), mNextActionState(0), mAfterWalkAction(ACTION_MODE_NORMAL),
       mExtraWaitFrame(0),
@@ -956,9 +952,9 @@ bool Em204BigMulue::TurnToPosition(const atn::Vector3* target, float rate, float
     float current = mRotation.y;
     float angle = LerpAngle(current, targetAngle, rate);
     float step = atn::NormalizeAngle(angle - mRotation.y);
-    if (!(Abs(maxStep) < FLT_EPSILON)) {
+    if (!(atn::Abs(maxStep) < FLT_EPSILON)) {
         float degree = 180.0f / (float)M_PI * step;
-        if (Abs(degree) >= maxStep) {
+        if (atn::Abs(degree) >= maxStep) {
             int sign = 1;
             if (degree < 0.0f) {
                 sign = -1;
@@ -968,17 +964,17 @@ bool Em204BigMulue::TurnToPosition(const atn::Vector3* target, float rate, float
         mRotation.y = angle;
         atn::NormalizeAngle(mRotation.y);
     }
-    if (Abs(180.0f / (float)M_PI * step) >= limit) {
+    if (atn::Abs(180.0f / (float)M_PI * step) >= limit) {
         return true;
     }
     return false;
 }
 
 void Em204BigMulue::StartMotion(int motionNo, int loop, float speed, float blendSpeed) {
-    if (Abs(speed) < FLT_EPSILON) {
+    if (atn::Abs(speed) < FLT_EPSILON) {
         speed = mBaseMotionSpeed;
     }
-    if (Abs(blendSpeed) < FLT_EPSILON) {
+    if (atn::Abs(blendSpeed) < FLT_EPSILON) {
         blendSpeed = mBaseMotionBlendSpeed;
     }
     mModel.mActiveSetNum = 1;
@@ -988,13 +984,14 @@ void Em204BigMulue::StartMotion(int motionNo, int loop, float speed, float blend
 }
 
 void Em204BigMulue::MoveForward(float distance, float frame, float speed) {
-    if (Abs(frame) < FLT_EPSILON) {
+    if (atn::Abs(frame) < FLT_EPSILON) {
         frame = mModel.GetMotionEndFrame(0);
     }
-    if (Abs(speed) < FLT_EPSILON) {
+    if (atn::Abs(speed) < FLT_EPSILON) {
         speed = mModel.GetMotionSpeed(0);
     }
-    atn::Vector3 move(0.0f, 0.0f, speed * (distance / frame));
+    float step = speed * (distance / frame);
+    atn::Vector3 move(0.0f, 0.0f, step);
     atn::Matrix3x4 matrix = atn::EulerMatrix(mRotation);
     move.Transform(matrix);
     mPosition += move;

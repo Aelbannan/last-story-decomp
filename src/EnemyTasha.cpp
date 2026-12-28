@@ -22,7 +22,7 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-static inline float LerpAngle(float to, float from, float rate) {
+static inline float LerpAngle(float from, float to, float rate) {
     float difference = to - from;
     if (difference > (float)M_PI) {
         return rate * (difference - 2 * (float)M_PI) + from;
@@ -420,8 +420,9 @@ bool EnemyTasha::TurnToTarget(float rate, float limit) {
         if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
             direction.Normalize();
         }
-        atn::Vector3 rotation = atn::GetRotationFromDirection(direction);
-        float angle = LerpAngle(rotation.y, mRotation.y, rate);
+        float target = atn::GetRotationFromDirection(direction).y;
+        float current = mRotation.y;
+        float angle = LerpAngle(current, target, rate);
         float step = atn::NormalizeAngle(angle - mRotation.y);
         mRotation.y = angle;
         atn::NormalizeAngle(mRotation.y);

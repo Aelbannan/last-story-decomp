@@ -66,10 +66,10 @@ public:
         m_size++;
     }
     // Closes the gap (inlined in CharaStatus::RemoveWeaponSP and ClearBuffSP). It returns the position, as
-    // in LastWorld_tools.rso (static_vector<int, 10>). The index of its own is needed in 0x803D83A8.
+    // in LastWorld_tools.rso (static_vector<int, 10>), which also shows the unsigned index.
     T* erase(T* position) {
-        int index = position - begin();
-        for (int i = index; i < m_size - 1; i++) {
+        unsigned int index = position - mItems;
+        for (unsigned int i = index; i < m_size - 1; i++) {
             mItems[i] = mItems[i + 1];
         }
         m_size--;

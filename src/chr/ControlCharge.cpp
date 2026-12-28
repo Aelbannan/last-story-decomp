@@ -28,11 +28,6 @@
 
 namespace chr {
 
-// Square of the length without y.
-static inline float GetSquareLengthXZ(const atn::Vector3& v) {
-    return v.x * v.x + v.z * v.z;
-}
-
 static inline bool IsTacViewWindMode() {
     return MP::Manager2::Instance() == 0 && Config::instance_->mPlayer.mTacViewWind != 0;
 }
@@ -271,7 +266,7 @@ int ControlChargeAttackBase::IsHitFrame() { return mHitDone != 0 && mTimer > -6.
 
 void AdjustGoalPosition(CharaTask* owner, const atn::Vector3& start, atn::Vector3& goal) {
     atn::Vector3 direction(goal - start);
-    if (GetSquareLengthXZ(direction) < 0.00001f) {
+    if (direction.GetSquareLengthXZ() < 0.00001f) {
         goal += owner->GetDirection() * 0.01f;
         return;
     }
@@ -474,7 +469,7 @@ ControlHighJumpAttack::ControlHighJumpAttack(CharaTask* owner, const atn::Vector
             if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, mask, 0, 0) != 0) {
                 mGoalPosition = entry.mContact;
             }
-            if (GetSquareLengthXZ(mGoalPosition - mStartPosition) < 0.00001f) {
+            if ((mGoalPosition - mStartPosition).GetSquareLengthXZ() < 0.00001f) {
                 mGoalPosition += mOwner->GetDirection() * 0.01f;
             }
         }
@@ -578,7 +573,7 @@ ControlQuarkSeirenAttack::ControlQuarkSeirenAttack(CharaTask* owner, const atn::
             if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, mask, 0, 0) != 0) {
                 mGoalPosition = entry.mContact;
             }
-            if (GetSquareLengthXZ(mGoalPosition - mStartPosition) < 0.00001f) {
+            if ((mGoalPosition - mStartPosition).GetSquareLengthXZ() < 0.00001f) {
                 mGoalPosition += mOwner->GetDirection() * 0.01f;
             }
         }

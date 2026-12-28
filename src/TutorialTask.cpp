@@ -460,18 +460,6 @@ void TutorialTask::ClosePage() {
     }
 }
 
-// The same as atn::NormalizeAngle, but fmod gets the full turn as a float.
-static inline float NormalizeAngle(float angle) {
-    angle = fmod(angle, 2 * (float)M_PI);
-    if (angle > (float)M_PI) {
-        angle -= 2 * (float)M_PI;
-    }
-    if (angle < -(float)M_PI) {
-        angle += 2 * (float)M_PI;
-    }
-    return angle;
-}
-
 // 0x805BC1C4
 void TutorialTask::FindFreePlace() {
     if (GameTask::instance_ != 0 && mChara != 0) {
@@ -497,7 +485,7 @@ void TutorialTask::FindFreePlace() {
                 break;
             }
             if (i >= 0) {
-                rotation.y = NormalizeAngle(rotation.y + (float)(M_PI / 2));
+                rotation.y = atn::NormalizeAngle(rotation.y + (float)(M_PI / 2));
             }
         }
         mNextPosition = position;

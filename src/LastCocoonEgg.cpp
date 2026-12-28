@@ -33,13 +33,6 @@ typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 
 static atn::Color sLightColor(0.8f, 0.8f, 0.8f, 1.0f);
 
-// Inlined; the name is descriptive.
-static inline void RotateYXZ(atn::Matrix3x4& matrix, const atn::Vector3& rotation) {
-    atn::Matrix3x4 result;
-    PSMTXConcat(matrix.m, atn::EulerMatrixYXZ(rotation).m, result.m);
-    matrix = result;
-}
-
 inline void LastCocoonEgg::ResetAction(int action) {
     mActionState = 0;
     mActionTimer = 0;
@@ -102,7 +95,7 @@ inline void LastCocoonEgg::SetCaughtChara(CharaTask* chara) {
         mIvyPosition = mCaughtChara->GetPosition() - direction * 30.0f;
         mIvyRotation = atn::GetRotationFromDirection(direction);
         mIvyMatrix = atn::TransMatrix(mIvyPosition);
-        RotateYXZ(mIvyMatrix, mIvyRotation);
+        mIvyMatrix.RotateYXZ(mIvyRotation);
         mIvyGoalPosition = mCaughtChara->mPosition;
         mIvyGoalPosition += direction * mModelScale * 2.0f;
         mIvyGoalPosition.y += 30.0f;
@@ -755,7 +748,7 @@ void LastCocoonEgg::UpdateCatchStart() {
         mIvyPosition = atn::Lerp(mIvyPosition, mIvyGoalPosition, 0.15f);
         mIvyMatrix.SetIdentity();
         mIvyMatrix = atn::TransMatrix(mIvyPosition);
-        RotateYXZ(mIvyMatrix, mIvyRotation);
+        mIvyMatrix.RotateYXZ(mIvyRotation);
     }
 }
 

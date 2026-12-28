@@ -26,12 +26,6 @@ static inline void PlayEffFile(const atn::Task* owner, const atn::EffFile& eff, 
     atn::EffectManager::instance_->PlayEx(&eff, -1, 0, 0, &position, &rotation, scale, &color, 0, -1, 1);
 }
 
-// Position of a model node, found by the CRC of its name.
-static inline atn::Vector3 GetNodePosition(const atn::ModelBase& model, unsigned int nodeCrc) {
-    const atn::Matrix3x4* mtx = model.GetNodeMatrixByCrc(nodeCrc);
-    return atn::Vector3(mtx->m[0][3], mtx->m[1][3], mtx->m[2][3]);
-}
-
 ColliAttrManager* ColliAttrManager::SetTask(atn::Task* parent) {
     if (parent != 0 && instance_ == 0) {
         instance_ = new (MEMORY_TAG_12, "", "", 0) ColliAttrManager(parent);
@@ -219,7 +213,7 @@ int ColliAttrManager::CheckAttr(atn::ColliResult* result, const CharaTask* chara
     atn::Vector3 end;
     if (useNode != 0) {
         const atn::ModelBase& model = chara->mModel;
-        start = GetNodePosition(model, nodeCrc) + atn::Vector3(0.0f, 5.0f, 0.0f);
+        start = model.GetNodeMatrixByCrc(nodeCrc)->GetTranslation() + atn::Vector3(0.0f, 5.0f, 0.0f);
     } else {
         start = chara->mPosition + atn::Vector3(0.0f, 5.0f, 0.0f);
     }

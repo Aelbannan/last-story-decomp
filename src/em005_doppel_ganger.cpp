@@ -33,11 +33,6 @@ static const atn::Vector3 sMirrorLeftEnd(-130.0f, 0.0f, 26.81f);
 
 static int sIsAreaSearched;  // set once per frame after the search for a copied magic area, cleared by Draw
 
-// Position on the other side of the mirror.
-static inline float GetMirrorZ(const float& z) {
-    return 2.0f * sMirrorCenter.z - z;
-}
-
 namespace {
 
 // Calls the other enemies into the magic area of its owner.
@@ -316,7 +311,7 @@ void Em005DoppelGanger::Execute() {
                     mMirrorAreaTimer = 180;
                     mMirrorAreaRadius = 0.8f * effect->GetRadius();
                     mMirrorAreaCenter = effect->mPosition;
-                    mMirrorAreaCenter.z = GetMirrorZ(mMirrorAreaCenter.z);
+                    mMirrorAreaCenter.z = 2.0f * sMirrorCenter.z - mMirrorAreaCenter.z;
                     if (mMirrorAreaCenter.z + mMirrorAreaRadius > sMirrorCenter.z) {
                         mMirrorAreaCenter.z = sMirrorCenter.z - mMirrorAreaRadius;
                     }
@@ -631,7 +626,7 @@ void Em005DoppelGanger::ControlThrow() {
         atn::Vector3 position = mPosition;
         if (mCopyRobot != 0) {
             position = mCopyRobot->GetModel()->GetNodeMatrix("rightwepoint")->GetTranslation();
-            position.z = GetMirrorZ(position.z);
+            position.z = 2.0f * sMirrorCenter.z - position.z;
         }
         atn::Vector3 direction = atn::GetFront(mRotation);
         BattleTask::Order()->Throw(this, skill, position, direction, 0, 0, 0, 0.0f, 1.0f);
@@ -725,7 +720,7 @@ void Em005DoppelGanger::UpdateMirror() {
         SetControlMode(CONTROL_MODE_ACTION);
         if (mCopySource != 0) {
             mPosition = mCopySource->mPosition;
-            mPosition.z = GetMirrorZ(mPosition.z);
+            mPosition.z = 2.0f * sMirrorCenter.z - mPosition.z;
             atn::Vector3 direction = atn::GetFront(mCopySource->mRotation);
             float angle = acos(-1.0f * direction.Dot(sMirrorNormal));
             if (direction.x < 0.0f) {
