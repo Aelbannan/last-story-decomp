@@ -24,7 +24,7 @@ BOOL AXFXReverbHiShutdown(AXFX_REVERBHI* fx) {
 }
 
 void AXFXReverbHiCallback(void* chans, void* context) {
-    AXFXReverbHiExpCallback((AXFX_BUFFERUPDATE*)chans,
+    AXFXReverbHiExpCallback((AXFX_BUS*)chans,
                             (AXFX_REVERBHI_EXP*)context);
 }
 

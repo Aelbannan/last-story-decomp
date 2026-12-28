@@ -107,7 +107,7 @@ int FrameHeap::GetCurrentLevel() const {
 }
 
 u32 FrameHeap::GetFreeSize() const {
-    return ut::GetOffsetFromPtr(mHandle, mHandle->end);
+    return ut::GetOffsetFromPtr(mHandle, mHandle->heapEnd);
 }
 
 bool FrameHeap::NewSection() {

@@ -856,7 +856,7 @@ void OSExecv(const char* dolfile, char* const argv[]) {
         OSReport("Warning: OSExec(): The specified file doesn't exist. \n");
         return;
     }
-    __OSBootDol(info.offset, 0x80000000, (u32*)argv);
+    __OSBootDol(info.startAddr, 0x80000000, (u32*)argv);
 }
 
 // Removed by the linker. Reconstructed from its messages (0x8079CB44-0x8079CCA2): the application has to be one

@@ -91,11 +91,11 @@ public:
         SoundActor* pActor, u32 id,
         detail::SoundInstanceManager<detail::WaveSound>* pManager);
 
-    int CalcPriorityReduction(detail::BasicSound::AmbientArgInfo* pArgInfo,
+    int CalcPriorityReduction(detail::BasicSound::AmbientInfo* pArgInfo,
                               u32 id);
 
     void InitAmbientArg(detail::BasicSound* pSound,
-                        detail::BasicSound::AmbientArgInfo* pArgInfo);
+                        detail::BasicSound::AmbientInfo* pArgInfo);
 
     void SetPlayableSoundCount(int count);
     void detail_SetPlayableSoundLimit(int limit);

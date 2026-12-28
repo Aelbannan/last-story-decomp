@@ -95,7 +95,7 @@ static void GetDates(s32 days, OSCalendarTime* cal) {
     for (month = MONTH_MAX; days < p_days[--month];) {
         ;
     }
-    cal->month = month;
+    cal->mon = month;
     cal->mday = days - p_days[month] + 1;
 }
 
@@ -131,8 +131,8 @@ s64 OSCalendarTimeToTicks(const OSCalendarTime* cal) {
     s32 ovMon;
     s32 year;
 
-    ovMon = cal->month / MONTH_MAX;
-    month = cal->month - (ovMon * MONTH_MAX);
+    ovMon = cal->mon / MONTH_MAX;
+    month = cal->mon - (ovMon * MONTH_MAX);
 
     if (month < 0) {
         month += MONTH_MAX;

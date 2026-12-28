@@ -130,8 +130,8 @@ static MEMiHeapHead* InitExpHeap_(MEMiHeapHead* heap, void* end, u16 opt) {
     exp->SHORT_0x12 = 0;
     SetAllocMode_(exp, MEM_EXP_HEAP_ALLOC_FAST);
 
-    region.start = heap->start;
-    region.end = heap->end;
+    region.start = heap->heapStart;
+    region.end = heap->heapEnd;
 
     mblock = InitFreeMBlock_(&region);
     exp->freeMBlocks.head = mblock;

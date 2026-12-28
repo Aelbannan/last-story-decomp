@@ -744,13 +744,13 @@ void CampSaveLoad::DrawSlotInfo() {
             wchar_t date[0x100];
             switch (atn::GetLangType()) {
             case 2:
-                atn::swprintf(date, L"%d.%d.%d", header.mTime.mday, header.mTime.month + 1, header.mTime.year);
+                atn::swprintf(date, L"%d.%d.%d", header.mTime.mday, header.mTime.mon + 1, header.mTime.year);
                 break;
             case 4:
-                atn::swprintf(date, L"%d-%d-%d", header.mTime.mday, header.mTime.month + 1, header.mTime.year);
+                atn::swprintf(date, L"%d-%d-%d", header.mTime.mday, header.mTime.mon + 1, header.mTime.year);
                 break;
             default:
-                atn::swprintf(date, L"%d/%d/%d", header.mTime.mday, header.mTime.month + 1, header.mTime.year);
+                atn::swprintf(date, L"%d/%d/%d", header.mTime.mday, header.mTime.mon + 1, header.mTime.year);
                 break;
             }
             atn::swprintf(text, L"%s %2d:%02d", date, header.mTime.hour, header.mTime.min);

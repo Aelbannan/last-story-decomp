@@ -7,7 +7,6 @@ extern "C" {
 
 // Forward declarations
 typedef struct AXFX_BUS;
-typedef struct AXFX_BUFFERUPDATE;
 
 typedef struct AXFX_REVERBSTD_EXP {
     f32* earlyLine[3];       // at 0x0
@@ -56,7 +55,7 @@ BOOL AXFXReverbStdExpInit(AXFX_REVERBSTD_EXP* fx);
 BOOL AXFXReverbStdExpSettings(AXFX_REVERBSTD_EXP* fx);
 BOOL AXFXReverbStdExpSettingsUpdate(AXFX_REVERBSTD_EXP* fx);
 void AXFXReverbStdExpShutdown(AXFX_REVERBSTD_EXP* fx);
-void AXFXReverbStdExpCallback(AXFX_BUFFERUPDATE* update, AXFX_REVERBSTD_EXP* fx);
+void AXFXReverbStdExpCallback(AXFX_BUS* update, AXFX_REVERBSTD_EXP* fx);
 
 #ifdef __cplusplus
 }

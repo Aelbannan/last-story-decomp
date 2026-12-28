@@ -3,7 +3,7 @@
 void OSInitMutex(OSMutex* mutex) {
     OSInitThreadQueue(&mutex->queue);
     mutex->thread = NULL;
-    mutex->lock = 0;
+    mutex->count = 0;
 }
 
 void OSLockMutex(OSMutex* mutex) {
@@ -15,21 +15,21 @@ void OSLockMutex(OSMutex* mutex) {
             OSMutex* tail;
 
             mutex->thread = currThread;
-            mutex->lock++;
+            mutex->count++;
 
-            tail = currThread->mutexQueue.tail;
+            tail = currThread->queueMutex.tail;
             if (tail == NULL) {
-                currThread->mutexQueue.head = mutex;
+                currThread->queueMutex.head = mutex;
             } else {
-                tail->next = mutex;
+                tail->link.next = mutex;
             }
 
-            mutex->prev = tail;
-            mutex->next = NULL;
-            currThread->mutexQueue.tail = mutex;
+            mutex->link.prev = tail;
+            mutex->link.next = NULL;
+            currThread->queueMutex.tail = mutex;
             break;
         } else if (mutex->thread == currThread) {
-            mutex->lock++;
+            mutex->count++;
             break;
         } else {
             currThread->mutex = mutex;
@@ -47,22 +47,22 @@ void OSUnlockMutex(OSMutex* mutex) {
     OSThread* currThread = OSGetCurrentThread();
 
     if (mutex->thread == currThread) {
-        mutex->lock--;
+        mutex->count--;
 
-        if (mutex->lock == 0) {
-            OSMutex* next = mutex->next;
-            OSMutex* prev = mutex->prev;
+        if (mutex->count == 0) {
+            OSMutex* next = mutex->link.next;
+            OSMutex* prev = mutex->link.prev;
 
             if (next == NULL) {
-                currThread->mutexQueue.tail = prev;
+                currThread->queueMutex.tail = prev;
             } else {
-                next->prev = prev;
+                next->link.prev = prev;
             }
 
             if (prev == NULL) {
-                currThread->mutexQueue.head = next;
+                currThread->queueMutex.head = next;
             } else {
-                prev->next = next;
+                prev->link.next = next;
             }
 
             mutex->thread = NULL;
@@ -79,16 +79,16 @@ void OSUnlockMutex(OSMutex* mutex) {
 
 void __OSUnlockAllMutex(OSThread* thread) {
     OSMutex* mutex;
-    while ((mutex = thread->mutexQueue.head) != NULL) {
-        OSMutex* next = mutex->next;
+    while ((mutex = thread->queueMutex.head) != NULL) {
+        OSMutex* next = mutex->link.next;
         if (next == NULL) {
-            thread->mutexQueue.tail = NULL;
+            thread->queueMutex.tail = NULL;
         } else {
-            next->prev = NULL;
+            next->link.prev = NULL;
         }
 
-        thread->mutexQueue.head = next;
-        mutex->lock = 0;
+        thread->queueMutex.head = next;
+        mutex->count = 0;
         mutex->thread = NULL;
         OSWakeupThread(&mutex->queue);
     }
@@ -103,21 +103,21 @@ BOOL OSTryLockMutex(OSMutex* mutex) {
         OSMutex* tail;
 
         mutex->thread = currThread;
-        mutex->lock++;
+        mutex->count++;
 
-        tail = currThread->mutexQueue.tail;
+        tail = currThread->queueMutex.tail;
         if (tail == NULL) {
-            currThread->mutexQueue.head = mutex;
+            currThread->queueMutex.head = mutex;
         } else {
-            tail->next = mutex;
+            tail->link.next = mutex;
         }
 
-        mutex->prev = tail;
-        mutex->next = NULL;
-        currThread->mutexQueue.tail = mutex;
+        mutex->link.prev = tail;
+        mutex->link.next = NULL;
+        currThread->queueMutex.tail = mutex;
         lock = TRUE;
     } else if (mutex->thread == currThread) {
-        mutex->lock++;
+        mutex->count++;
         lock = TRUE;
     } else {
         lock = FALSE;

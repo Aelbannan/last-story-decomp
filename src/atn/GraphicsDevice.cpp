@@ -158,8 +158,8 @@ VertexDescriptor::VertexDescriptor(const GXVtxDescList* types, const GXVtxAttrFm
 
 int VertexDescriptor::IsSame(const VertexDescriptor* other) const {
     for (int i = 0; i < GX_VA_MAX_ATTR + 1; i++) {
-        if (mFormats[i].attr != other->mFormats[i].attr || mFormats[i].compCnt != other->mFormats[i].compCnt ||
-            mFormats[i].compType != other->mFormats[i].compType || mFormats[i].shift != other->mFormats[i].shift) {
+        if (mFormats[i].attr != other->mFormats[i].attr || mFormats[i].cnt != other->mFormats[i].cnt ||
+            mFormats[i].type != other->mFormats[i].type || mFormats[i].frac != other->mFormats[i].frac) {
             return 0;
         }
     }

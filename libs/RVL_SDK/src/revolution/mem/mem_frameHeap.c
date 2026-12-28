@@ -20,8 +20,8 @@ static MEMiHeapHead* InitFrameHeap_(MEMiHeapHead* heap, void* end, u16 opt) {
     MEMiFrmHeapHead* frm = GetFrmHeapHeadPtrFromHeapHead_(heap);
     MEMiInitHeapHead(heap, MEM_FRM_HEAP_MAGIC,
                      AddU32ToPtr(heap, MEM_FRM_HEAP_HEAD_SIZE), end, opt);
-    frm->head = heap->start;
-    frm->tail = heap->end;
+    frm->head = heap->heapStart;
+    frm->tail = heap->heapEnd;
     frm->states = NULL;
     return heap;
 }
@@ -75,7 +75,7 @@ static void FreeHead_(MEMiHeapHead* heap) {
     MEMiFrmHeapHead* frm;
 
     frm = GetFrmHeapHeadPtrFromHeapHead_(heap);
-    frm->head = heap->start;
+    frm->head = heap->heapStart;
     frm->states = NULL;
 }
 
@@ -85,10 +85,10 @@ static void FreeTail_(MEMiHeapHead* heap) {
 
     frm = GetFrmHeapHeadPtrFromHeapHead_(heap);
     for (state = frm->states; state != NULL; state = state->next) {
-        state->tail = heap->end;
+        state->tail = heap->heapEnd;
     }
 
-    frm->tail = heap->end;
+    frm->tail = heap->heapEnd;
 }
 
 MEMiHeapHead* MEMCreateFrmHeapEx(void* start, u32 size, u16 opt) {

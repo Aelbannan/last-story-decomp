@@ -144,7 +144,7 @@ void AXFXReverbStdExpShutdownDpl2(AXFX_REVERBSTD_EXP_DPL2* reverb) {
     OSRestoreInterrupts(mask);
 }
 
-void AXFXReverbStdExpCallbackDpl2(AXFX_BUFFERUPDATE_DPL2* bufferUpdate, AXFX_REVERBSTD_EXP_DPL2* reverb) {
+void AXFXReverbStdExpCallbackDpl2(AXFX_BUS_DPL2* bufferUpdate, AXFX_REVERBSTD_EXP_DPL2* reverb) {
     u32 ch;
     u32 samp;
     s32* input[4];

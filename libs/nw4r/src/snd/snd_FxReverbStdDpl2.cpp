@@ -6,7 +6,7 @@ namespace nw4r {
 namespace snd {
 
 FxReverbStdDpl2::FxReverbStdDpl2()
-    : mIsActive(false), mHeap(nullptr), mAllocCount(0) {
+    : mIsActive(false) {
     detail::FxReverbStdParam param;
     SetParam(param);
 }
@@ -25,11 +25,11 @@ u32 FxReverbStdDpl2::GetRequiredMemSize() {
 }
 
 bool FxReverbStdDpl2::AssignWorkBuffer(void* pBuffer, u32 size) {
-    return GetImpl()->CreateHeap(pBuffer, size);
+    return mImpl.CreateHeap(pBuffer, size);
 }
 
 void FxReverbStdDpl2::ReleaseWorkBuffer() {
-    GetImpl()->DestroyHeap();
+    mImpl.DestroyHeap();
 }
 
 bool FxReverbStdDpl2::StartUp() {
@@ -40,7 +40,7 @@ bool FxReverbStdDpl2::StartUp() {
                                   detail::AxfxImpl::HEAP_SIZE_MIN,
                               32);
     u32 total = required < memSize ? memSize : required;
-    if (total > GetImpl()->GetHeapTotalSize()) {
+    if (total > mImpl.GetHeapTotalSize()) {
         return false;
     }
 
@@ -49,19 +49,19 @@ bool FxReverbStdDpl2::StartUp() {
 
     BOOL success;
     if (detail::AxManager::GetInstance().GetOutputMode() == OUTPUT_MODE_DPL2) {
-        mOutputMode = 1;
-        GetImpl()->HookAlloc(&allocHook, &freeHook);
+        mOutputMode = MODE_DPL2;
+        mImpl.HookAlloc(&allocHook, &freeHook);
 
         success = AXFXReverbStdExpInitDpl2(&mDpl2);
-        GetImpl()->RestoreAlloc(allocHook, freeHook);
+        mImpl.RestoreAlloc(allocHook, freeHook);
 
         (void)AXFXReverbStdExpGetMemSizeDpl2(&mDpl2); // debug leftover
     } else {
-        mOutputMode = 0;
-        GetImpl()->HookAlloc(&allocHook, &freeHook);
+        mOutputMode = MODE_NORMAL;
+        mImpl.HookAlloc(&allocHook, &freeHook);
 
         success = AXFXReverbStdExpInit(&mMono);
-        GetImpl()->RestoreAlloc(allocHook, freeHook);
+        mImpl.RestoreAlloc(allocHook, freeHook);
 
         (void)AXFXReverbStdExpGetMemSize(&mMono); // debug leftover
     }
@@ -80,15 +80,15 @@ void FxReverbStdDpl2::Shutdown() {
 
     AXFXAllocHook allocHook;
     AXFXFreeHook freeHook;
-    GetImpl()->HookAlloc(&allocHook, &freeHook);
+    mImpl.HookAlloc(&allocHook, &freeHook);
 
-    if (mOutputMode == 1) {
+    if (mOutputMode == MODE_DPL2) {
         AXFXReverbStdExpShutdownDpl2(&mDpl2);
     } else {
         AXFXReverbStdExpShutdown(&mMono);
     }
 
-    GetImpl()->RestoreAlloc(allocHook, freeHook);
+    mImpl.RestoreAlloc(allocHook, freeHook);
 }
 
 bool FxReverbStdDpl2::SetParam(const detail::FxReverbStdParam& rParam) {
@@ -98,8 +98,8 @@ bool FxReverbStdDpl2::SetParam(const detail::FxReverbStdParam& rParam) {
         ut::Max(rParam.preDelayTimeMax, 0.0f);
     bool changed = (preDelayTimeMax != mMono.preDelayTimeMax);
 
-    mDpl2.earlyMode = rParam.iirType;
-    mMono.earlyMode = rParam.iirType;
+    mDpl2.earlyMode = rParam.earlyMode;
+    mMono.earlyMode = rParam.earlyMode;
     mDpl2.preDelayTimeMax = preDelayTimeMax;
     mMono.preDelayTimeMax = preDelayTimeMax;
 
@@ -162,12 +162,12 @@ bool FxReverbStdDpl2::SetParam(const detail::FxReverbStdParam& rParam) {
     }
 
     // Available work-buffer space = end offset of the heap.
-    MEMiHeapHead* heap = mHeap;
+    MEMiHeapHead* heap = mImpl.mHeap;
     u32 total;
     if (heap == NULL) {
         total = 0;
     } else {
-        total = (u32)heap->end - (u32)heap;
+        total = (u32)heap->heapEnd - (u32)heap;
     }
     if (required > total) {
         return false;
@@ -177,16 +177,16 @@ bool FxReverbStdDpl2::SetParam(const detail::FxReverbStdParam& rParam) {
     if (changed) {
         AXFXAllocHook allocHook;
         AXFXFreeHook freeHook;
-        GetImpl()->HookAlloc(&allocHook, &freeHook);
+        mImpl.HookAlloc(&allocHook, &freeHook);
 
-        if (mOutputMode == 1) {
+        if (mOutputMode == MODE_DPL2) {
             success = AXFXReverbStdExpSettingsDpl2(&mDpl2);
         } else {
             success = AXFXReverbStdExpSettings(&mMono);
         }
 
-        GetImpl()->RestoreAlloc(allocHook, freeHook);
-    } else if (mOutputMode == 1) {
+        mImpl.RestoreAlloc(allocHook, freeHook);
+    } else if (mOutputMode == MODE_DPL2) {
         success = AXFXReverbStdExpSettingsUpdateDpl2(&mDpl2);
     } else {
         success = AXFXReverbStdExpSettingsUpdate(&mMono);
@@ -211,15 +211,15 @@ void FxReverbStdDpl2::UpdateBuffer(int channels, void** ppBuffer, u32 size,
         return;
     }
 
-    if (mOutputMode == 1) {
-        AXFX_BUFFERUPDATE_DPL2 buffer;
+    if (mOutputMode == MODE_DPL2) {
+        AXFX_BUS_DPL2 buffer;
         buffer.left = (s32*)ppBuffer[0];
         buffer.right = (s32*)ppBuffer[1];
         buffer.left_surround = (s32*)ppBuffer[2];
         buffer.right_surround = (s32*)ppBuffer[3];
         AXFXReverbStdExpCallbackDpl2(&buffer, &mDpl2);
     } else {
-        AXFX_BUFFERUPDATE buffer;
+        AXFX_BUS buffer;
         buffer.left = (s32*)ppBuffer[0];
         buffer.right = (s32*)ppBuffer[1];
         buffer.surround = (s32*)ppBuffer[2];

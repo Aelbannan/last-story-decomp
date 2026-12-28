@@ -6,38 +6,38 @@
 
 namespace std {
 
-template <typename T>
+template <typename T, typename Allocator>
 class __list_imp;
 
-// Doubly linked list with the element count first, as laid out by the runtime's C++ library. The names __list_deleter and
-// __list_imp are in LastWorld_tools.rso. The destructor of 0x8046D9B0 has a test of its address for each of the three
-// classes.
-template <typename T>
+// Doubly linked list with the element count first, as laid out by the runtime's C++ library. The names __list_deleter,
+// __list_imp, node_base and node, their template arguments and the types of the two pairs are in LastWorld_tools.rso. The
+// destructor of 0x8046D9B0 has a test of its address for each of the three classes.
+template <typename T, typename Allocator>
 class __list_deleter {
 public:
     class const_iterator;
 protected:
-    struct NodeBase {
-        NodeBase* mPrev;
-        NodeBase* mNext;
+    struct node_base {
+        node_base* mPrev;
+        node_base* mNext;
     };
-    struct Node : NodeBase {
+    struct node : node_base {
         T mValue;
     };
-    typedef allocator<Node> NodeAllocator;
+    typedef typename Allocator::template rebind<node>::other node_allocator;
 
 public:
     class iterator {
         friend class __list_deleter;
         friend class const_iterator;
-        friend class __list_imp<T>;
+        friend class __list_imp<T, Allocator>;
 
     public:
         // The comparisons are friends that take both sides, as in the runtime: the registers of 0x8046F4D4 need it.
-        explicit iterator(NodeBase* node) : mNode(node) {}
+        explicit iterator(node_base* node) : mNode(node) {}
         iterator(const iterator& other) : mNode(other.mNode) {}
-        T& operator*() const { return static_cast<Node*>(mNode)->mValue; }
-        T* operator->() const { return &static_cast<Node*>(mNode)->mValue; }
+        T& operator*() const { return static_cast<node*>(mNode)->mValue; }
+        T* operator->() const { return &static_cast<node*>(mNode)->mValue; }
         iterator& operator++() {
             mNode = mNode->mNext;
             return *this;
@@ -46,26 +46,27 @@ public:
         friend bool operator!=(const iterator& a, const iterator& b) { return a.mNode != b.mNode; }
 
     private:
-        NodeBase* mNode;
+        node_base* mNode;
     };
 
     class const_iterator {
         friend class __list_deleter;
-        friend class __list_imp<T>;
+        friend class __list_imp<T, Allocator>;
 
     public:
-        explicit const_iterator(const NodeBase* node) : mNode(node) {}
+        explicit const_iterator(const node_base* node) : mNode(node) {}
         const_iterator(const iterator& other) : mNode(other.mNode) {}
         const_iterator(const const_iterator& other) : mNode(other.mNode) {}
-        const T& operator*() const { return static_cast<const Node*>(mNode)->mValue; }
+        const T& operator*() const { return static_cast<const node*>(mNode)->mValue; }
 
     private:
-        const NodeBase* mNode;
+        const node_base* mNode;
     };
 
 protected:
-    __list_deleter() : mSize(0) {
-        NodeBase& end = mEnd.second();
+    __list_deleter() {
+        size() = 0;
+        node_base& end = mEnd.second();
         end.mPrev = end.mNext = &end;
     }
     ~__list_deleter() { clear(); }
@@ -73,57 +74,61 @@ protected:
     // Const, as the destructors need it: 0x8046D9B0, 0x804D14BC and 0x804FC2F4. __list_imp has its own, for the loops of
     // the game and for clear() in 0x8054FBE4.
     iterator begin() const { return iterator(mEnd.second().mNext); }
-    iterator end() const { return iterator(const_cast<NodeBase*>(&mEnd.second())); }
+    iterator end() const { return iterator(const_cast<node_base*>(&mEnd.second())); }
 
     void clear() { erase(begin(), end()); }
 
     // Each element is destroyed before the next one is looked up (0x804FC2F4).
     iterator erase(iterator first, iterator last) {
         if (first != last) {
-            NodeBase* back = last.mNode->mPrev;
+            node_base* back = last.mNode->mPrev;
             first.mNode->mPrev->mNext = back->mNext;
             back->mNext->mPrev = first.mNode->mPrev;
             while (first != last) {
                 (*first).~T();
-                NodeBase* erased = first.mNode;
+                node_base* erased = first.mNode;
                 ++first;
-                mEnd.first().deallocate(static_cast<Node*>(erased), 1);
-                --mSize;
+                mEnd.first().deallocate(static_cast<node*>(erased), 1);
+                --size();
             }
         }
         return last;
     }
 
-    void DeleteNode(Node* node) {
-        node->mValue.~T();
-        mEnd.first().deallocate(node, 1);
-        --mSize;
+    void DeleteNode(node* erased) {
+        erased->mValue.~T();
+        mEnd.first().deallocate(erased, 1);
+        --size();
     }
 
-    unsigned int mSize;  // +0x00
-    Metrowerks::details::compressed_pair_imp<NodeAllocator, NodeBase, 1> mEnd;  // +0x04: allocator and end of the list
+    unsigned long& size() { return mSize.second(); }
+    const unsigned long& size() const { return mSize.second(); }
+
+    Metrowerks::compressed_pair<Allocator, unsigned long> mSize;    // +0x00
+    Metrowerks::compressed_pair<node_allocator, node_base> mEnd;  // +0x04: allocator and end of the list
 };
 
-template <typename T>
-class __list_imp : private __list_deleter<T> {
-    typedef typename __list_deleter<T>::NodeBase NodeBase;
-    typedef typename __list_deleter<T>::Node Node;
-    typedef typename __list_deleter<T>::NodeAllocator NodeAllocator;
-    typedef Metrowerks::alloc_ptr<Node, NodeAllocator&, Metrowerks::number<unsigned long, 1> > NodeHolder;
+template <typename T, typename Allocator>
+class __list_imp : private __list_deleter<T, Allocator> {
+    typedef __list_deleter<T, Allocator> base;
+    typedef typename base::node_base node_base;
+    typedef typename base::node node;
+    typedef typename base::node_allocator node_allocator;
+    typedef Metrowerks::alloc_ptr<node, node_allocator&, Metrowerks::number<unsigned long, 1> > node_holder;
 
 public:
-    typedef typename __list_deleter<T>::iterator iterator;
-    typedef typename __list_deleter<T>::const_iterator const_iterator;
-    using __list_deleter<T>::erase;
+    typedef typename base::iterator iterator;
+    typedef typename base::const_iterator const_iterator;
+    using base::erase;
 
     iterator begin() { return iterator(mEnd.second().mNext); }
     iterator end() { return iterator(&mEnd.second()); }
     void clear() { erase(begin(), end()); }
 
-    bool empty() const { return mSize == 0; }
+    bool empty() const { return size() == 0; }
     T& front() { return *begin(); }
     // Inlined in 0x8050D7F0.
-    T& back() { return static_cast<Node*>(mEnd.second().mPrev)->mValue; }
+    T& back() { return static_cast<node*>(mEnd.second().mPrev)->mValue; }
 
     void push_back(const T& value) { insert(&mEnd.second(), value); }
     // Inlined in 0x8046C3FC.
@@ -132,11 +137,11 @@ public:
     void pop_front() { erase(begin()); }
 
     iterator erase(const_iterator position) {
-        NodeBase* node = const_cast<NodeBase*>(position.mNode);
-        NodeBase* next = node->mNext;
-        node->mPrev->mNext = node->mNext;
-        node->mNext->mPrev = node->mPrev;
-        DeleteNode(static_cast<Node*>(node));
+        node_base* erased = const_cast<node_base*>(position.mNode);
+        node_base* next = erased->mNext;
+        erased->mPrev->mNext = erased->mNext;
+        erased->mNext->mPrev = erased->mPrev;
+        DeleteNode(static_cast<node*>(erased));
         return iterator(next);
     }
 
@@ -144,27 +149,27 @@ public:
 
 private:
     // Inlined in Loader::Request (0x80470604 and others).
-    NodeBase* insert(NodeBase* position, const T& value) {
-        NodeHolder hold(mEnd.first(), mEnd.first().allocate(1));
+    node_base* insert(node_base* position, const T& value) {
+        node_holder hold(mEnd.first(), mEnd.first().allocate(1));
         new (&hold->mValue) T(value);
-        NodeBase* node = hold.release();
-        position->mPrev->mNext = node;
-        node->mPrev = position->mPrev;
-        position->mPrev = node;
-        node->mNext = position;
-        ++mSize;
-        return node;
+        node_base* added = hold.release();
+        position->mPrev->mNext = added;
+        added->mPrev = position->mPrev;
+        position->mPrev = added;
+        added->mNext = position;
+        ++size();
+        return added;
     }
 };
 
-template <typename T>
-class list : public __list_imp<T> {};
+template <typename T, typename Allocator = allocator<T> >
+class list : public __list_imp<T, Allocator> {};
 
 // All lists of pointers share the code of one type: the RSO has __list_imp only for const void*, not for the pointer
 // types of the lists, such as list<LoadCore*>.
-template <typename T>
-class list<T*> : private __list_imp<const void*> {
-    typedef __list_imp<const void*> Base;
+template <typename T, typename Allocator>
+class list<T*, Allocator> : private __list_imp<const void*, allocator<const void*> > {
+    typedef __list_imp<const void*, allocator<const void*> > Base;
 
 public:
     class const_iterator;

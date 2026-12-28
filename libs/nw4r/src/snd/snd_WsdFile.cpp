@@ -94,7 +94,7 @@ bool WsdFileReader::ReadWaveSoundNoteInfo(WaveSoundNoteInfo* pSoundNoteInfo,
         Util::GetDataRefAddress0(pWsd->refNoteTable, &mDataBlock->wsdCount);
 
     const WsdFile::NoteInfo* pNoteInfo =
-        Util::GetDataRefAddress0(pTable->items[note], &mDataBlock->wsdCount);
+        Util::GetDataRefAddress0(pTable->item[note], &mDataBlock->wsdCount);
 
     pSoundNoteInfo->waveIndex = pNoteInfo->waveIndex;
     pSoundNoteInfo->attack = pNoteInfo->attack;

@@ -41,6 +41,7 @@ public:
 
 private:
     detail::AxfxImpl mImpl; // at 0xC
+    bool mIsActive;         // at 0x14
     ChorusParam mParam;     // at 0x18
     AXFX_CHORUS mAxfxParam; // at 0x24
 };

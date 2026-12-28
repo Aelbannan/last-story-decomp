@@ -169,27 +169,27 @@ private:
     void SkipTick();
 
 private:
-    bool mActiveFlag;             // at 0xEC
-    bool mStartedFlag;            // at 0xED
-    bool mPauseFlag;              // at 0xEE
-    bool mReleasePriorityFixFlag; // at 0xEF
+    bool mActiveFlag;             // at 0xCC
+    bool mStartedFlag;            // at 0xCD
+    bool mPauseFlag;              // at 0xCE
+    bool mReleasePriorityFixFlag; // at 0xCF
 
-    f32 mPanRange;      // at 0xF0
-    f32 mTempoRatio;    // at 0xF4
-    f32 mTickFraction;  // at 0xF8
-    u32 mSkipTickCounter; // at 0xFC
-    f32 mSkipTimeCounter; // at 0x100
+    f32 mPanRange;      // at 0xD0
+    f32 mTempoRatio;    // at 0xD4
+    f32 mTickFraction;  // at 0xD8
+    u32 mSkipTickCounter; // at 0xDC
+    f32 mSkipTimeCounter; // at 0xE0
 
-    int mVoiceOutCount;             // at 0x104
-    ParserPlayerParam mParserParam; // at 0x108
-    SeqTrackAllocator* mSeqTrackAllocator; // at 0x114
+    int mVoiceOutCount;             // at 0xE4
+    ParserPlayerParam mParserParam; // at 0xE8
+    SeqTrackAllocator* mSeqTrackAllocator; // at 0xF4
 
-    SeqUserprocCallback mSeqUserprocCallback; // at 0x118
-    void* mSeqUserprocCallbackArg;            // at 0x11C
+    SeqUserprocCallback mSeqUserprocCallback; // at 0xF8
+    void* mSeqUserprocCallbackArg;            // at 0xFC
 
-    SeqTrack* mTracks[TRACK_NUM];                    // at 0x120
-    volatile s16 mLocalVariable[LOCAL_VARIABLE_NUM]; // at 0x160
-    u32 mTickCounter;                                // at 0x180
+    SeqTrack* mTracks[TRACK_NUM];                    // at 0x100
+    volatile s16 mLocalVariable[LOCAL_VARIABLE_NUM]; // at 0x140
+    u32 mTickCounter;                                // at 0x160
 
     static volatile s16 mGlobalVariable[GLOBAL_VARIABLE_NUM];
     static bool mGobalVariableInitialized; // @typo

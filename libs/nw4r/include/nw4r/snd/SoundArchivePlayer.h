@@ -53,24 +53,24 @@ public:
     const SoundArchive& GetSoundArchive() const;
 
 private:
-    struct Group {
+    struct GroupAddress {
         ut::SndConstBuffer address;          // at 0x0
         ut::SndConstBuffer waveDataAddress;  // at 0x4
     };
 
     struct GroupTable {
-        u32 count;        // at 0x0
-        Group items[1];   // at 0x4
+        u32 count;            // at 0x0
+        GroupAddress item[1]; // at 0x4
     };
 
-    struct File {
+    struct FileAddress {
         ut::SndConstBuffer address;          // at 0x0
         ut::SndConstBuffer waveDataAddress;  // at 0x4
     };
 
     struct FileTable {
-        u32 count;       // at 0x0
-        File items[1];   // at 0x4
+        u32 count;           // at 0x0
+        FileAddress item[1]; // at 0x4
     };
 
     const SoundArchive* mSoundArchive;  // at 0x10

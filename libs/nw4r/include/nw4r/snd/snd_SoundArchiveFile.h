@@ -277,7 +277,7 @@ public:
         }
 
         return static_cast<const char*>(
-            GetPtrConst(mStringBase, mStringTable->offsetTable.items[id]));
+            GetPtrConst(mStringBase, mStringTable->offsetTable.item[id]));
     }
 
     u32 ConvertLabelStringToSoundId(const char* pLabel) const {
@@ -327,10 +327,10 @@ private:
         }
 
         if (GetVersion() >= NW4R_VERSION(1, 1)) {
-            return Util::GetDataRefAddress0(pTable->items[id], mInfo);
+            return Util::GetDataRefAddress0(pTable->item[id], mInfo);
         } else {
             return static_cast<const SoundArchiveFile::SoundCommonInfo*>(
-                ut::AddOffsetToPtr(mInfo, pTable->items[id].value));
+                ut::AddOffsetToPtr(mInfo, pTable->item[id].value));
         }
     }
 
@@ -388,7 +388,7 @@ private:
             return NULL;
         }
 
-        return Util::GetDataRefAddress0(pTable->items[id], mInfo);
+        return Util::GetDataRefAddress0(pTable->item[id], mInfo);
     }
 
     const SoundArchiveFile::PlayerInfo* impl_GetPlayerInfo(u32 id) const {
@@ -403,7 +403,7 @@ private:
             return NULL;
         }
 
-        return Util::GetDataRefAddress0(pTable->items[id], mInfo);
+        return Util::GetDataRefAddress0(pTable->item[id], mInfo);
     }
 
     const SoundArchiveFile::GroupInfo* impl_GetGroupInfo(u32 id) const {
@@ -418,7 +418,7 @@ private:
             return NULL;
         }
 
-        return Util::GetDataRefAddress0(pTable->items[id], mInfo);
+        return Util::GetDataRefAddress0(pTable->item[id], mInfo);
     }
 
     const void* GetPtrConst(const void* pBase, u32 offset) const {

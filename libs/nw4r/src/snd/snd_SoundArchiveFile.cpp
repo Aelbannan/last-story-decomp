@@ -76,7 +76,7 @@ SoundType SoundArchiveFileReader::GetSoundType(u32 id) const {
 
     if (GetVersion() >= NW4R_VERSION(1, 1)) {
         const SoundArchiveFile::SoundCommonInfo* pCmnInfo =
-            Util::GetDataRefAddress0(pTable->items[id], mInfo);
+            Util::GetDataRefAddress0(pTable->item[id], mInfo);
 
         if (pCmnInfo == NULL) {
             return SOUND_TYPE_INVALID;
@@ -84,7 +84,7 @@ SoundType SoundArchiveFileReader::GetSoundType(u32 id) const {
 
         soundType = static_cast<SoundType>(pCmnInfo->soundType);
     } else {
-        soundType = static_cast<SoundType>(pTable->items[id].dataType);
+        soundType = static_cast<SoundType>(pTable->item[id].dataType);
     }
 
     switch (soundType) {
@@ -313,7 +313,7 @@ bool SoundArchiveFileReader::ReadGroupItemInfo(
     }
 
     const SoundArchiveFile::GroupItemInfo* pSrc =
-        Util::GetDataRefAddress0(pTable->items[itemId], mInfo);
+        Util::GetDataRefAddress0(pTable->item[itemId], mInfo);
 
     if (pSrc == NULL) {
         return false;
@@ -423,7 +423,7 @@ bool SoundArchiveFileReader::ReadFileInfo(u32 id,
     }
 
     const SoundArchiveFile::FileInfo* pFile =
-        Util::GetDataRefAddress0(pFileTable->items[id], mInfo);
+        Util::GetDataRefAddress0(pFileTable->item[id], mInfo);
 
     if (pFile == NULL) {
         return false;
@@ -459,7 +459,7 @@ bool SoundArchiveFileReader::ReadFilePos(u32 fileId, u32 id,
     }
 
     const SoundArchiveFile::FileInfo* pInfo =
-        Util::GetDataRefAddress0(pFileTable->items[fileId], mInfo);
+        Util::GetDataRefAddress0(pFileTable->item[fileId], mInfo);
 
     if (pInfo == NULL) {
         return false;
@@ -477,7 +477,7 @@ bool SoundArchiveFileReader::ReadFilePos(u32 fileId, u32 id,
     }
 
     const SoundArchive::FilePos* pSrc =
-        Util::GetDataRefAddress0(pPosTable->items[id], mInfo);
+        Util::GetDataRefAddress0(pPosTable->item[id], mInfo);
 
     if (pSrc == NULL) {
         return false;
@@ -500,7 +500,7 @@ u32 SoundArchiveFileReader::ConvertLabelStringToId(
     }
 
     const SoundArchiveFile::StringTreeNode* pNode =
-        &pTree->nodeTable.items[pTree->rootIdx];
+        &pTree->nodeTable.item[pTree->rootIdx];
 
     int length = std::strlen(pLabel);
 
@@ -515,7 +515,7 @@ u32 SoundArchiveFileReader::ConvertLabelStringToId(
             nodeIndex = pNode->leftIdx;
         }
 
-        pNode = &pTree->nodeTable.items[nodeIndex];
+        pNode = &pTree->nodeTable.item[nodeIndex];
     }
 
     const char* pExpected = GetString(pNode->strIdx);
@@ -543,7 +543,7 @@ bool SoundArchiveFileReader::impl_GetSoundInfoOffset(
 
     if (GetVersion() >= NW4R_VERSION(1, 1)) {
         const SoundArchiveFile::SoundCommonInfo* pInfo =
-            Util::GetDataRefAddress0(pTable->items[id], mInfo);
+            Util::GetDataRefAddress0(pTable->item[id], mInfo);
 
         if (pInfo == NULL) {
             return false;
@@ -555,9 +555,9 @@ bool SoundArchiveFileReader::impl_GetSoundInfoOffset(
     }
 
     SoundArchiveFile::SoundInfoOffset ref;
-    ref.refType = pTable->items[id].refType;
-    ref.dataType = pTable->items[id].dataType;
-    ref.value = pTable->items[id].value + 0x1C;
+    ref.refType = pTable->item[id].refType;
+    ref.dataType = pTable->item[id].dataType;
+    ref.value = pTable->item[id].value + 0x1C;
     *pOffset = ref;
 
     return true;

@@ -54,7 +54,7 @@ public:
             mOffset = offset;
             mResult = 0;
             DVDFastOpen(mQueues[0]->mEntryNum, &mFileInfo);
-            mFileInfo.block.userData = this;
+            mFileInfo.cb.userData = this;
             return DVDReadAsyncPrio(&mFileInfo, mDest, ROUND_UP(mLength, 32), mOffset, ReadCallback, 2);
         }
         void Close() {
@@ -155,7 +155,7 @@ LoaderDVD::LoaderDVD() : mActiveNum(0), mReadSize(0x100), mUnk18(0x40) {
 }
 
 void LoaderDVD::ReadCallback(s32 result, DVDFileInfo* info) {
-    LoadState* state = (LoadState*)info->block.userData;
+    LoadState* state = (LoadState*)info->cb.userData;
     // BUG: result is not stored in mResult, so a read that failed or was cancelled counts as a good one.
     state->mState = STATE_DONE;
 }
@@ -327,7 +327,7 @@ bool Loader::LoadFromDVD(LoadCore* core) {
                 compressedSize = (*it)->GetEntry(index)->mCompressedSize;
                 DVDFileInfo info;
                 DVDFastOpen(queue->mEntryNum, &info);
-                discPosition = (unsigned long long)info.offset << 2;
+                discPosition = (unsigned long long)info.startAddr << 2;
                 DVDClose(&info);
                 break;
             }
@@ -346,7 +346,7 @@ bool Loader::LoadFromDVD(LoadCore* core) {
                         compressedSize = (*it)->GetEntry(index)->mCompressedSize;
                         DVDFileInfo info;
                         DVDFastOpen(queue->mEntryNum, &info);
-                        discPosition = (unsigned long long)info.offset << 2;
+                        discPosition = (unsigned long long)info.startAddr << 2;
                         DVDClose(&info);
                         break;
                     }
@@ -360,8 +360,8 @@ bool Loader::LoadFromDVD(LoadCore* core) {
         if (index == -1) {
             DVDFileInfo info;
             DVDFastOpen(queue->mEntryNum, &info);
-            discPosition = (unsigned long long)info.offset << 2;
-            size = info.size;
+            discPosition = (unsigned long long)info.startAddr << 2;
+            size = info.length;
             DVDClose(&info);
         }
     }

@@ -113,7 +113,7 @@ void HBMDelete() {
     }
 
     if (result == 1) {
-        MEMDestroyExpHeap(spAllocator->heap);
+        MEMDestroyExpHeap(spAllocator->pHeap);
     }
 }
 

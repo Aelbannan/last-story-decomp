@@ -232,7 +232,7 @@ void AudioDevice::StopEffects() {
 
 // 0x80047DBC
 static void OnGroupRead(s32, DVDFileInfo* info) {
-    ((AudioDevice::LoadBankQueue*)info->block.userData)->mIsReading = 0;
+    ((AudioDevice::LoadBankQueue*)info->cb.userData)->mIsReading = 0;
 }
 
 // 0x80047DCC
@@ -249,7 +249,7 @@ void AudioDevice::Update() {
             if (group->mState == LoadBankQueue::STATE_NEW) {
                 group->mState = LoadBankQueue::STATE_DATA;
                 group->mIsReading = 1;
-                mFileInfo.block.userData = group;
+                mFileInfo.cb.userData = group;
                 if (group->mData == 0 || !DVDReadAsyncPrio(&mFileInfo, group->mData, group->mInfo.size,
                                                            group->mInfo.offset, OnGroupRead, 2)) {
                     group->mState = LoadBankQueue::STATE_ERROR;
@@ -259,7 +259,7 @@ void AudioDevice::Update() {
             } else if (group->mState == LoadBankQueue::STATE_DATA) {
                 group->mState = LoadBankQueue::STATE_WAVE_DATA;
                 group->mIsReading = 1;
-                mFileInfo.block.userData = group;
+                mFileInfo.cb.userData = group;
                 if (group->mWaveData == 0 || !DVDReadAsyncPrio(&mFileInfo, group->mWaveData, group->mInfo.waveDataSize,
                                                                group->mInfo.waveDataOffset, OnGroupRead, 2)) {
                     group->mState = LoadBankQueue::STATE_ERROR;
@@ -295,7 +295,7 @@ void AudioDevice::Update() {
         if (group->mState == LoadBankQueue::STATE_NEW) {
             group->mState = LoadBankQueue::STATE_DATA;
             group->mIsReading = 1;
-            mFileInfo.block.userData = group;
+            mFileInfo.cb.userData = group;
             if (group->mData == 0 ||
                 !DVDReadAsyncPrio(&mFileInfo, group->mData, group->mInfo.size, group->mInfo.offset, OnGroupRead, 2)) {
                 group->mState = LoadBankQueue::STATE_ERROR;
@@ -304,7 +304,7 @@ void AudioDevice::Update() {
         } else if (group->mState == LoadBankQueue::STATE_DATA) {
             group->mState = LoadBankQueue::STATE_WAVE_DATA;
             group->mIsReading = 1;
-            mFileInfo.block.userData = group;
+            mFileInfo.cb.userData = group;
             if (group->mWaveData == 0 || !DVDReadAsyncPrio(&mFileInfo, group->mWaveData, group->mInfo.waveDataSize,
                                                            group->mInfo.waveDataOffset, OnGroupRead, 2)) {
                 group->mState = LoadBankQueue::STATE_ERROR;
@@ -333,7 +333,7 @@ void AudioDevice::Update() {
             if (group->mState == LoadBankQueue::STATE_NEW) {
                 group->mState = LoadBankQueue::STATE_DATA;
                 group->mIsReading = 1;
-                mFileInfo.block.userData = group;
+                mFileInfo.cb.userData = group;
                 if (group->mData == 0 || !DVDReadAsyncPrio(&mFileInfo, group->mData, group->mInfo.size,
                                                            group->mInfo.offset, OnGroupRead, 2)) {
                     group->mState = LoadBankQueue::STATE_ERROR;
@@ -343,7 +343,7 @@ void AudioDevice::Update() {
             } else if (group->mState == LoadBankQueue::STATE_DATA) {
                 group->mState = LoadBankQueue::STATE_WAVE_DATA;
                 group->mIsReading = 1;
-                mFileInfo.block.userData = group;
+                mFileInfo.cb.userData = group;
                 if (group->mWaveData == 0 || !DVDReadAsyncPrio(&mFileInfo, group->mWaveData, group->mInfo.waveDataSize,
                                                                group->mInfo.waveDataOffset, OnGroupRead, 2)) {
                     group->mState = LoadBankQueue::STATE_ERROR;
@@ -694,9 +694,10 @@ float AudioDevice::CalcVolume(SoundCore* core) {
 // 0x80049E54
 void AudioDevice::AddReverbPreset(const db::ReverbPresetParam* info) {
     nw4r::snd::detail::FxReverbStdParam param;
-    param.fusedMode = info->mFusedMode;
+    param.fusedMode = static_cast<nw4r::snd::FxReverbFusedMode>(info->mFusedMode);
     param.fusedTime = info->mFusedTime;
-    param.iirType = MIN(MAX((int)info->mInitialDelay, 5), 40) / 5 - 1;
+    param.earlyMode =
+        static_cast<nw4r::snd::FxReverbEarlyReflectionMode>(MIN(MAX((int)info->mInitialDelay, 5), 40) / 5 - 1);
     param.damping = info->mDamping;
     param.preDelayTimeMax = 0.05f;
     param.preDelayTime = MIN(info->mPreDelayTime, 0.05f);

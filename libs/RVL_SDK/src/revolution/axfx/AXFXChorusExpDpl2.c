@@ -8,7 +8,7 @@
 // order): 32, 0, 176, -0, 0.1, 50, 1, 2, 65536, 256, 32000, 0.00390625.
 
 static BOOL __InitParams(AXFX_CHORUS_EXP_DPL2* fx);
-static void __CalcLFO(s32* dst, AXFX_CHORUS_EXP_LFO* lfo);
+static void __CalcLFO(s32* dst, AXFX_CHORUS_EXP_LFO_DPL2* lfo);
 
 u32 AXFXChorusExpGetMemSizeDpl2(const AXFX_CHORUS_EXP_DPL2* fx) {
 #pragma unused(fx)
@@ -132,7 +132,7 @@ void AXFXChorusExpShutdownDpl2(AXFX_CHORUS_EXP_DPL2* fx) {
     OSRestoreInterrupts(mask);
 }
 
-void AXFXChorusExpCallbackDpl2(AXFX_BUFFERUPDATE_DPL2* update, AXFX_CHORUS_EXP_DPL2* fx) {
+void AXFXChorusExpCallbackDpl2(AXFX_BUS_DPL2* update, AXFX_CHORUS_EXP_DPL2* fx) {
     s32 lfo[96];
     s32* input[4];
     s32* inBus[4];
@@ -316,7 +316,7 @@ static BOOL __InitParams(AXFX_CHORUS_EXP_DPL2* fx) {
     return TRUE;
 }
 
-static void __CalcLFO(s32* dst, AXFX_CHORUS_EXP_LFO* lfo) {
+static void __CalcLFO(s32* dst, AXFX_CHORUS_EXP_LFO_DPL2* lfo) {
     u32 i;
     u32 phase;
     s32 curr;

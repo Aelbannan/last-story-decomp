@@ -324,25 +324,32 @@ private:
 
     enum { short_capacity = (3 * sizeof(unsigned long) - sizeof(charT)) / sizeof(charT) };
 
+    // The names of these five types are in LastWorld_tools.rso, those of their members are descriptive.
+    struct long_t {
+        unsigned long is_long : 1;
+        unsigned long capacity : 31;
+        unsigned long size;
+        charT* data;
+    };
+    struct short_t {
+        unsigned char is_long : 1;
+        unsigned char size : 7;
+        charT data[short_capacity];
+    };
+    struct raw_t {
+        unsigned long words[3];
+    };
+    union rep_u {
+        long_t l;
+        short_t s;
+        raw_t r;
+    };
     struct rep_s {
-        union {
-            struct {
-                unsigned long is_long : 1;
-                unsigned long capacity : 31;
-                unsigned long size;
-                charT* data;
-            } l;
-            struct {
-                unsigned char is_long : 1;
-                unsigned char size : 7;
-                charT data[short_capacity];
-            } s;
-            unsigned long r[3];
-        };
+        rep_u rep;
     };
 
-    rep_s& rep() { return data_.first(); }
-    const rep_s& rep() const { return data_.first(); }
+    rep_u& rep() { return data_.first().rep; }
+    const rep_u& rep() const { return data_.first().rep; }
     Allocator& alloc() { return data_.second(); }
     bool is_long() const { return rep().l.is_long; }
     charT* data() { return !is_long() ? rep().s.data : rep().l.data; }
@@ -350,9 +357,9 @@ private:
         return (n + 16 / sizeof(charT) - 1) & ~(size_type)(16 / sizeof(charT) - 1);
     }
     void clear_rep() {
-        rep_s& s = rep();
+        rep_u& u = rep();
         for (int i = 0; i < 3; ++i) {
-            s.r[i] = 0;
+            u.r.words[i] = 0;
         }
     }
     // Both parts of the string with one test.
@@ -460,7 +467,7 @@ void basic_string<charT, traits, Allocator>::reserve(size_type n) {
     if (n > max_size()) {
         __string_reserve_error();
     }
-    rep_s& r = rep();
+    rep_u& r = rep();
     bool was_long = r.l.is_long;
     size_type sz;
     size_type cap;
@@ -513,7 +520,7 @@ void basic_string<charT, traits, Allocator>::reserve(size_type n) {
 template <typename charT, typename traits, typename Allocator>
 basic_string<charT, traits, Allocator>& basic_string<charT, traits, Allocator>::do_replace(
     size_type pos, size_type n, const charT* first, const charT* last, random_access_iterator_tag) {
-    rep_s& r = rep();
+    rep_u& r = rep();
     bool was_long = r.l.is_long;
     charT* p;
     size_type sz;
@@ -582,7 +589,7 @@ basic_string<charT, traits, Allocator>& basic_string<charT, traits, Allocator>::
 template <typename charT, typename traits, typename Allocator>
 basic_string<charT, traits, Allocator>& basic_string<charT, traits, Allocator>::replace(size_type pos, size_type n1,
                                                                                        size_type n2, charT c) {
-    rep_s& r = rep();
+    rep_u& r = rep();
     bool was_long = r.l.is_long;
     charT* p;
     size_type sz;

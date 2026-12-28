@@ -74,6 +74,8 @@ struct VoiceOutParam {
     f32 lpfFreq;     // at 0x14
 };
 
+namespace detail {
+
 // Volume/pitch/pan a SoundActor applies to the sounds attached to it.
 struct SoundActorParam {
     SoundActorParam() : volume(1.0f), pitch(1.0f), pan(0.0f) {}
@@ -82,6 +84,8 @@ struct SoundActorParam {
     f32 pitch;  // at 0x4
     f32 pan;    // at 0x8
 };
+
+} // namespace detail
 
 // Filled in by an AmbientParamUpdateCallback once per BasicSound::Update.
 struct SoundAmbientParam {

@@ -390,7 +390,7 @@ BOOL THPSimpleLoadStop(void) {
     if (SimpleControl.open && SimpleControl.audioState == 0) {
         SimpleControl.preFetchState = FALSE;
         if (SimpleControl.readProgress) {
-            DVDCancel(&SimpleControl.fileInfo.block);
+            DVDCancel(&SimpleControl.fileInfo.cb);
             SimpleControl.readProgress = FALSE;
         }
 

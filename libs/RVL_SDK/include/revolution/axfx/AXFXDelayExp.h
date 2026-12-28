@@ -7,7 +7,6 @@ extern "C" {
 
 // Forward declarations
 typedef struct AXFX_BUS;
-typedef struct AXFX_BUFFERUPDATE;
 
 typedef struct AXFX_DELAY_EXP {
     s32* line[3];            // at 0x0
@@ -35,7 +34,7 @@ BOOL AXFXDelayExpInit(AXFX_DELAY_EXP* fx);
 BOOL AXFXDelayExpSettings(AXFX_DELAY_EXP* fx);
 BOOL AXFXDelayExpSettingsUpdate(AXFX_DELAY_EXP* fx);
 void AXFXDelayExpShutdown(AXFX_DELAY_EXP* fx);
-void AXFXDelayExpCallback(struct AXFX_BUFFERUPDATE* update, AXFX_DELAY_EXP* fx);
+void AXFXDelayExpCallback(struct AXFX_BUS* update, AXFX_DELAY_EXP* fx);
 
 #ifdef __cplusplus
 }

@@ -65,7 +65,7 @@ bool DvdFileStream::Open(s32 entrynum) {
     }
 
     if (DVDFastOpen(entrynum, &mAsyncContext.info)) {
-        mFilePosition.SetFileSize(mAsyncContext.info.size);
+        mFilePosition.SetFileSize(mAsyncContext.info.length);
         mFilePosition.Seek(0, SEEKORG_BEG);
 
         mCloseOnDestroy = true;
@@ -84,7 +84,7 @@ bool DvdFileStream::Open(const DVDFileInfo *info, bool close) {
     }
 
     mAsyncContext.info = *info;
-    mFilePosition.SetFileSize(mAsyncContext.info.size);
+    mFilePosition.SetFileSize(mAsyncContext.info.length);
     mFilePosition.Seek(0, SEEKORG_BEG);
 
     mCloseOnDestroy = false;
@@ -148,14 +148,14 @@ void DvdFileStream::Seek(s32 offset, u32 origin) {
 }
 
 void DvdFileStream::Cancel() {
-    DVDCancel(&mAsyncContext.info.block);
+    DVDCancel(&mAsyncContext.info.cb);
 }
 
 bool DvdFileStream::CancelAsync(AsyncCallback callback, void *arg) {
     mCancelCallback = callback;
     mCancelCallbackArg = arg;
 
-    BOOL success = DVDCancelAsync(&mAsyncContext.info.block, DvdCBAsyncCallback_);
+    BOOL success = DVDCancelAsync(&mAsyncContext.info.cb, DvdCBAsyncCallback_);
 
     if (success) {
         mIsCancelling = true;

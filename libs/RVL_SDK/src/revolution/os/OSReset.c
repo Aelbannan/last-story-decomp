@@ -126,7 +126,7 @@ void __OSShutdownDevices(u32 event) {
     }
 
     for (iter = OS_THREAD_QUEUE.head; iter != NULL; iter = next) {
-        next = iter->nextActive;
+        next = iter->linkActive.next;
 
         switch (iter->state) {
         case OS_THREAD_STATE_READY:

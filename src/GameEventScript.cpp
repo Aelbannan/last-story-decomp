@@ -1279,9 +1279,8 @@ template <typename T>
 bool GameEventScript::HasPage(const T& place) {
     for (unsigned int i = 0; i < place.mPages.size(); i++) {
         gs::EventScript* page = FindPage(place.mPages[i]);
-        const GameTask* game = GameTask::instance_;
         if (page != 0) {
-            int chapterNo = game->GetChapterNo();
+            int chapterNo = GameTask::instance_->GetChapterNo();
             if (page->IsForChapter(chapterNo)) {
                 return true;
             }

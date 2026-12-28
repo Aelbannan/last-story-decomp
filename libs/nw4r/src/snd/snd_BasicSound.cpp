@@ -30,7 +30,7 @@ BasicSound::BasicSound(int priority, int arg)
 }
 
 void BasicSound::InitParam() {
-    mPauseState = 0;
+    mPauseState = PAUSE_STATE_NORMAL;
     mPauseFadeFlag = false;
     mStartFlag = false;
     mStartedFlag = false;
@@ -99,7 +99,7 @@ void BasicSound::Stop(int frames) {
     SetPlayerPriority(0);
 
     mAutoStopFlag = false;
-    mPauseState = 0;
+    mPauseState = PAUSE_STATE_NORMAL;
     mPauseFadeFlag = false;
     mFadeOutFlag = true;
 }
@@ -108,7 +108,7 @@ void BasicSound::Pause(bool flag, int frames) {
     // Xenoblade Pause is driven by mPauseState, not mPauseFlag / player.Pause.
     if (flag) {
         switch (mPauseState) {
-        case PAUSE_STATE_NONE:
+        case PAUSE_STATE_NORMAL:
         case PAUSE_STATE_PAUSING:
         case PAUSE_STATE_UNPAUSING: {
             int t = frames * mPauseFadeVolume.GetValue();
@@ -129,7 +129,7 @@ void BasicSound::Pause(bool flag, int frames) {
         }
     } else {
         switch (mPauseState) {
-        case PAUSE_STATE_NONE:
+        case PAUSE_STATE_NORMAL:
             return;
 
         case PAUSE_STATE_PAUSING:
@@ -170,7 +170,7 @@ void BasicSound::Update() {
 
     if (mAutoStopFlag && rPlayer.IsActive()) {
         if (mAutoStopCounter == 0) {
-            if (mPauseState == PAUSE_STATE_NONE ||
+            if (mPauseState == PAUSE_STATE_NORMAL ||
                 mPauseState == PAUSE_STATE_UNPAUSING) {
                 Stop(0);
                 return;
@@ -212,7 +212,7 @@ void BasicSound::Update() {
         UpdateMoveValue();
         break;
 
-    case PAUSE_STATE_NONE:
+    case PAUSE_STATE_NORMAL:
         UpdateMoveValue();
         break;
     }
@@ -290,7 +290,7 @@ void BasicSound::Update() {
         }
     } else if (mPauseState == PAUSE_STATE_UNPAUSING) {
         if (mPauseFadeVolume.IsFinished()) {
-            mPauseState = PAUSE_STATE_NONE;
+            mPauseState = PAUSE_STATE_NORMAL;
         }
     }
 

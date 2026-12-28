@@ -175,7 +175,7 @@ char* FileReadBuffer(const char* name, unsigned int& size, bool direct) {
     char* buffer = 0;
     DVDFileInfo info;
     if (DVDOpen(name, &info)) {
-        size = info.size;
+        size = info.length;
         buffer = (char*)MemoryManager::Instance()->AllocFromMem2(ROUND_UP(size, 32), 0x20, MEMORY_TAG_1, "", "", 0, 0);
         DVDReadPrio(&info, buffer, ROUND_UP(size, 32), 0, 2);
         DVDClose(&info);

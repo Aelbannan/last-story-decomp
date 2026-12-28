@@ -62,14 +62,6 @@ public:
                               const BasicSound* pSound) = 0; // at 0x10
     };
 
-    struct AmbientArgInfo {
-        AmbientParamUpdateCallback* paramUpdateCallback;   // at 0x0
-        AmbientArgUpdateCallback* argUpdateCallback;       // at 0x4
-        AmbientArgAllocaterCallback* argAllocaterCallback; // at 0x8
-        void* arg;                                         // at 0xC
-        u32 argSize;                                       // at 0x10
-    };
-
     struct AmbientInfo {
         AmbientParamUpdateCallback* paramUpdateCallback;   // at 0x0
         AmbientArgUpdateCallback* argUpdateCallback;       // at 0x4
@@ -86,7 +78,7 @@ public:
 
 private:
     enum PauseState {
-        PAUSE_STATE_NONE,      // 0
+        PAUSE_STATE_NORMAL,    // 0
         PAUSE_STATE_PAUSING,   // 1
         PAUSE_STATE_PAUSED,    // 2
         PAUSE_STATE_UNPAUSING, // 3
@@ -250,43 +242,41 @@ private:
 
     AmbientInfo mAmbientInfo;                                  // at 0x1C
     SoundParam mAmbientParam;                                  // at 0x30
-    SoundActorParam mActorParam;                               // at 0x54
+    SoundActorParam mActorParam;                               // at 0x58
 
-    MoveValue<f32, int> mFadeVolume;      // at 0x60
-    MoveValue<f32, int> mPauseFadeVolume; // at 0x70
+    MoveValue<f32, int> mFadeVolume;      // at 0x64
+    MoveValue<f32, int> mPauseFadeVolume; // at 0x74
 
-    bool mStartFlag;                      // at 0x80
-    bool mStartedFlag;                    // at 0x81
-    bool mAutoStopFlag;                   // at 0x82
-    bool mFadeOutFlag;                    // at 0x83
-    int mPauseState;                      // at 0x84
-    bool mPauseFadeFlag;                  // at 0x88
-    bool mPauseFlag;                      // at 0x89
-    u8 mPad0x8A[2];                       // at 0x8A
+    bool mStartFlag;                      // at 0x84
+    bool mStartedFlag;                    // at 0x85
+    bool mAutoStopFlag;                   // at 0x86
+    bool mFadeOutFlag;                    // at 0x87
+    PauseState mPauseState;               // at 0x88
+    bool mPauseFadeFlag;                  // at 0x8C
+    bool mPauseFlag;                      // at 0x8D
     u32 mAutoStopCounter;                 // at 0x90
     u32 mUpdateCounter;                   // at 0x94
     u8 mPriority;                         // at 0x98
     u8 mVoiceOutCount;                    // at 0x99
     u8 mBiquadFilterType;                 // at 0x9A
-    u8 mPad0x9B;                          // at 0x9B
     u32 mId;                              // at 0x9C
 
-    MoveValue<f32, int> mExtMoveVolume; // at 0x9C
-    f32 mInitVolume;                    // at 0xAC
-    f32 mExtPan;                        // at 0xB0
-    f32 mExtSurroundPan;                // at 0xB4
-    f32 mExtPitch;                      // at 0xB8
-    f32 mLpfFreq;                       // at 0xBC
-    f32 mBiquadFilterValue;             // at 0xC0
-    int mOutputLineFlag;                // at 0xC4
-    f32 mMainOutVolume;                 // at 0xC8
-    f32 mMainSend;                      // at 0xCC
-    f32 mFxSend[AUX_BUS_NUM];           // at 0xD0
-    f32 mRemoteOutVolume[WPAD_MAX_CONTROLLERS]; // at 0xDC
+    MoveValue<f32, int> mExtMoveVolume; // at 0xA0
+    f32 mInitVolume;                    // at 0xB0
+    f32 mExtPan;                        // at 0xB4
+    f32 mExtSurroundPan;                // at 0xB8
+    f32 mExtPitch;                      // at 0xBC
+    f32 mLpfFreq;                       // at 0xC0
+    f32 mBiquadFilterValue;             // at 0xC4
+    int mOutputLineFlag;                // at 0xC8
+    f32 mMainOutVolume;                 // at 0xCC
+    f32 mMainSend;                      // at 0xD0
+    f32 mFxSend[AUX_BUS_NUM];           // at 0xD4
+    f32 mRemoteOutVolume[WPAD_MAX_CONTROLLERS]; // at 0xE0
 
 public:
-    NW4R_UT_LINKLIST_NODE_DECL_EX(Prio);       // at 0xEC
-    NW4R_UT_LINKLIST_NODE_DECL_EX(PlayerPlay); // at 0xF4
+    NW4R_UT_LINKLIST_NODE_DECL_EX(Prio);       // at 0xF0
+    NW4R_UT_LINKLIST_NODE_DECL_EX(PlayerPlay); // at 0xF8
     NW4R_UT_LINKLIST_NODE_DECL_EX(PlayerPrio); // at 0x100
     NW4R_UT_LINKLIST_NODE_DECL_EX(ExtPlay);    // at 0x108
 };

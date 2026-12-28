@@ -54,27 +54,18 @@ public:
     bool SetParam(const detail::FxChorusParam& rParam);
 
 private:
-    // The embedded heap sub-object occupies only {mHeap, mAllocCount};
-    // detail::AxfxImpl's mIsActive member is not represented here (this class
-    // keeps its own active flag at 0xC) and the AxfxImpl methods called on it
-    // (HookAlloc/RestoreAlloc/GetHeapTotalSize/...) only touch those two fields.
-    struct WorkHeap {
-        WorkHeap() : mHeap(NULL), mAllocCount(0) {}
-
-        MEMiHeapHead* mHeap; // at 0x14
-        u32 mAllocCount;     // at 0x18
+    // The way the effect was started. The names are descriptive.
+    enum EffectMode {
+        MODE_NORMAL, // the effect with three channels
+        MODE_DPL2,   // the effect with four channels, OUTPUT_MODE_DPL2
     };
 
-    bool mIsActive;          // at 0xC
-    s32 mOutputMode;         // at 0x10
-    WorkHeap mWorkHeap;      // at 0x14
+    bool mIsActive;               // at 0xC
+    EffectMode mOutputMode;       // at 0x10
+    detail::AxfxImpl mImpl;       // at 0x14
     detail::FxChorusParam mParam; // at 0x1C
-    AXFX_CHORUS_EXP mMono;   // at 0x30
-    AXFX_CHORUS_EXP_DPL2 mDpl2; // at 0xD0
-
-    detail::AxfxImpl* GetImpl() {
-        return reinterpret_cast<detail::AxfxImpl*>(&mWorkHeap);
-    }
+    AXFX_CHORUS_EXP mMono;        // at 0x30
+    AXFX_CHORUS_EXP_DPL2 mDpl2;   // at 0xD0
 };
 
 } // namespace snd

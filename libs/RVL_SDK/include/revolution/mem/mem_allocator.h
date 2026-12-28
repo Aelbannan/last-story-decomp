@@ -18,10 +18,10 @@ typedef struct MEMAllocatorFunc {
 } MEMAllocatorFunc;
 
 typedef struct MEMAllocator {
-    const MEMAllocatorFunc* funcs; // at 0x0
-    struct MEMiHeapHead* heap;             // at 0x4
-    u32 heapParam1;                 // at 0x8
-    u32 heapParam2;                 // at 0xC
+    const MEMAllocatorFunc* pFunc; // at 0x0
+    struct MEMiHeapHead* pHeap;    // at 0x4
+    u32 heapParam1;                // at 0x8
+    u32 heapParam2;                // at 0xC
 } MEMAllocator;
 
 void* MEMAllocFromAllocator(MEMAllocator* allocator, u32 size);

@@ -539,25 +539,25 @@ static asm void ExternalInterruptHandler(register u8 type,
     // clang-format off
     nofralloc
 
-    stw r0, ctx->gprs[0]
-    stw r1, ctx->gprs[1]
-    stw r2, ctx->gprs[2]
-    stmw r6, ctx->gprs[6]
+    stw r0, ctx->gpr[0]
+    stw r1, ctx->gpr[1]
+    stw r2, ctx->gpr[2]
+    stmw r6, ctx->gpr[6]
 
     mfspr r0, GQR1
-    stw r0, ctx->gqrs[1]
+    stw r0, ctx->gqr[1]
     mfspr r0, GQR2
-    stw r0, ctx->gqrs[2]
+    stw r0, ctx->gqr[2]
     mfspr r0, GQR3
-    stw r0, ctx->gqrs[3]
+    stw r0, ctx->gqr[3]
     mfspr r0, GQR4
-    stw r0, ctx->gqrs[4]
+    stw r0, ctx->gqr[4]
     mfspr r0, GQR5
-    stw r0, ctx->gqrs[5]
+    stw r0, ctx->gqr[5]
     mfspr r0, GQR6
-    stw r0, ctx->gqrs[6]
+    stw r0, ctx->gqr[6]
     mfspr r0, GQR7
-    stw r0, ctx->gqrs[7]
+    stw r0, ctx->gqr[7]
 
     stwu r1, -8(r1)
     b __OSDispatchInterrupt

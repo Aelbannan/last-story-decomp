@@ -41,6 +41,7 @@ public:
 
 private:
     detail::AxfxImpl mImpl; // at 0xC
+    bool mIsActive;         // at 0x14
     DelayParam mParam;      // at 0x18
     AXFX_DELAY mAxfxParam;  // at 0x24
 };

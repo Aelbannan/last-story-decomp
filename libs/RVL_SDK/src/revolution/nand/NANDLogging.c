@@ -123,7 +123,7 @@ static void asyncRoutine(s32 result, void* arg) {
             length = snprintf(s_wBuf, sizeof(s_wBuf),
                               "%d %04d/%02d/%02d %02d:%02d:%02d %s %s",
                               result % NAND_LOG_LINE_MAX + 1, cal.year,
-                              cal.month + 1, cal.mday, cal.hour, cal.min,
+                              cal.mon + 1, cal.mday, cal.hour, cal.min,
                               cal.sec, titleId, s_message);
             if (length < NAND_LOG_LINE_SIZE) {
                 s_wBuf[length] = ' ';

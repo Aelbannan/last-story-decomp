@@ -9,9 +9,9 @@ static MEMiHeapHead* FindContainHeap_(MEMList* list, const void* memBlock) {
     MEMiHeapHead* heap = NULL;
 
     while ((heap = (MEMiHeapHead*)MEMGetNextListObject(list, heap)) != NULL) {
-        if (GetUIntPtr(heap->start) <= GetUIntPtr(memBlock) &&
-            GetUIntPtr(memBlock) < GetUIntPtr(heap->end)) {
-            MEMiHeapHead* recursive = FindContainHeap_(&heap->list, memBlock);
+        if (GetUIntPtr(heap->heapStart) <= GetUIntPtr(memBlock) &&
+            GetUIntPtr(memBlock) < GetUIntPtr(heap->heapEnd)) {
+            MEMiHeapHead* recursive = FindContainHeap_(&heap->childList, memBlock);
             if (recursive != NULL) {
                 return recursive;
             }
@@ -26,19 +26,19 @@ static MEMList* FindListContainHeap_(MEMiHeapHead* heap) {
     MEMList* list = &sRootList;
     MEMiHeapHead* result = FindContainHeap_(&sRootList, heap);
     if (result != NULL) {
-        list = &result->list;
+        list = &result->childList;
     }
     return list;
 }
 
 void MEMiInitHeapHead(MEMiHeapHead* heap, u32 magic, void* start, void* end,
                       u16 opt) {
-    heap->magic = magic;
-    heap->start = start;
-    heap->end = end;
-    heap->attribute = 0;
+    heap->signature = magic;
+    heap->heapStart = start;
+    heap->heapEnd = end;
+    heap->attribute.val = 0;
     SetOptForHeap(heap, opt);
-    MEMInitList(&heap->list, offsetof(MEMiHeapHead, link));
+    MEMInitList(&heap->childList, offsetof(MEMiHeapHead, link));
 
     if (!sRootListInitialized) {
         MEMInitList(&sRootList, offsetof(MEMiHeapHead, link));
@@ -57,5 +57,5 @@ void MEMiFinalizeHeap(MEMiHeapHead* heap) {
     OSLockMutex(&sRootMutex);
     MEMRemoveListObject(FindListContainHeap_(heap), heap);
     OSUnlockMutex(&sRootMutex);
-    heap->magic = 0;
+    heap->signature = 0;
 }

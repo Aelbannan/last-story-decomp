@@ -44,8 +44,8 @@ void __OSDefaultErrorHandler(u8 error, OSContext* ctx, u32 dsisr, u32 dar,
                              const char* file, int line) {
     OSReport(" in \"%s\" on line %d.\n", file, line);
     OSReport("\nAddress:      Back Chain    LR Save\n");
-    OSReport("0x%08x:   0x%08x    0x%08x\n", (u32)ctx->gprs[1],
-             *(u32*)ctx->gprs[1], ((u32*)ctx->gprs[1])[1]);
+    OSReport("0x%08x:   0x%08x    0x%08x\n", (u32)ctx->gpr[1],
+             *(u32*)ctx->gpr[1], ((u32*)ctx->gpr[1])[1]);
 }
 
 OSErrorHandler OSSetErrorHandler(u16 error, OSErrorHandler handler) {
@@ -67,15 +67,15 @@ OSErrorHandler OSSetErrorHandler(u16 error, OSErrorHandler handler) {
         if (handler != NULL) {
             int i;
             for (thread = OS_THREAD_QUEUE.head; thread != NULL;
-                 thread = thread->nextActive) {
+                 thread = thread->linkActive.next) {
                 thread->context.srr1 |= 0x900;
 
                 if (!(thread->context.state & 0x1)) {
                     thread->context.state |= 0x1;
 
                     for (i = 0; i < 32; i++) {
-                        *(u64*)&thread->context.fprs[i] = 0xFFFFFFFFFFFFFFFF;
-                        *(u64*)&thread->context.psfs[i] = 0xFFFFFFFFFFFFFFFF;
+                        *(u64*)&thread->context.fpr[i] = 0xFFFFFFFFFFFFFFFF;
+                        *(u64*)&thread->context.psf[i] = 0xFFFFFFFFFFFFFFFF;
                     }
 
                     thread->context.fpscr = FPSCR_NI;
@@ -94,7 +94,7 @@ OSErrorHandler OSSetErrorHandler(u16 error, OSErrorHandler handler) {
             msr |= (MSR_FE0 | MSR_FE1);
         } else {
             for (thread = OS_THREAD_QUEUE.head; thread != NULL;
-                 thread = thread->nextActive) {
+                 thread = thread->linkActive.next) {
                 thread->context.srr1 &= ~0x900;
                 thread->context.fpscr &=
                     ~(FPSCR_VE | FPSCR_OE | FPSCR_UE | FPSCR_ZE | FPSCR_XE);

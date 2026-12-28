@@ -6,15 +6,15 @@ extern "C" {
 #endif
 
 typedef struct MEMList {
-    void* head; // at 0x0
-    void* tail; // at 0x4
-    u16 length; // at 0x8
-    u16 offset; // at 0xA
+    void* headObject; // at 0x0
+    void* tailObject; // at 0x4
+    u16 numObjects;   // at 0x8
+    u16 offset;       // at 0xA
 } MEMList;
 
 typedef struct MEMLink {
-    void* prev; // at 0x0
-    void* next; // at 0x4
+    void* prevObject; // at 0x0
+    void* nextObject; // at 0x4
 } MEMLink;
 
 void MEMInitList(MEMList* list, u16 offset);

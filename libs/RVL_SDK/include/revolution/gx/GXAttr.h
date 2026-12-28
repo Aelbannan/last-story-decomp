@@ -13,10 +13,10 @@ typedef struct _GXVtxDescList {
 } GXVtxDescList;
 
 typedef struct _GXVtxAttrFmtList {
-    GXAttr attr;         // at 0x0
-    GXCompCnt compCnt;   // at 0x4
-    GXCompType compType; // at 0x8
-    u8 shift;            // at 0xC
+    GXAttr attr;     // at 0x0
+    GXCompCnt cnt;   // at 0x4
+    GXCompType type; // at 0x8
+    u8 frac;         // at 0xC
 } GXVtxAttrFmtList;
 
 void GXSetVtxDesc(GXAttr name, GXAttrType type);

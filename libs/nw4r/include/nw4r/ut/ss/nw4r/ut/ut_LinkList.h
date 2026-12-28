@@ -220,7 +220,7 @@ private:
 
 } // namespace detail
 
-template <typename T, int Ofs>
+template <typename T, ptrdiff_t Ofs>
 class LinkList : public detail::LinkListImpl {
 public:
     class Iterator {

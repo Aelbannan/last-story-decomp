@@ -216,7 +216,7 @@ void AXFXDelayExpShutdown(AXFX_DELAY_EXP* fx) {
  * delayed (feedback-damped) signal, then writes delayed samples to the outputs
  * (and to busOut when a send bus is attached). Gains are Q7 fixed point.
  */
-void AXFXDelayExpCallback(AXFX_BUFFERUPDATE* update, AXFX_DELAY_EXP* fx) {
+void AXFXDelayExpCallback(AXFX_BUS* update, AXFX_DELAY_EXP* fx) {
     s32* inL;
     s32* inR;
     s32* inS;

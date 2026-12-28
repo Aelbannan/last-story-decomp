@@ -185,7 +185,7 @@ void AXFXDelayExpShutdownDpl2(AXFX_DELAY_EXP_DPL2* fx) {
     OSRestoreInterrupts(mask);
 }
 
-void AXFXDelayExpCallbackDpl2(AXFX_BUFFERUPDATE_DPL2* update, AXFX_DELAY_EXP_DPL2* fx) {
+void AXFXDelayExpCallbackDpl2(AXFX_BUS_DPL2* update, AXFX_DELAY_EXP_DPL2* fx) {
     u32 samp;
     u32 ch;
     s32 coef;

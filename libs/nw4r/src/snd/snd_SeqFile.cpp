@@ -62,7 +62,7 @@ bool SeqFileReader::ReadOffsetByLabel(const char* pLabel,
 
     for (int i = 0;
          i < Util::ReadBigEndian(pLabelBlock->labelInfoTable.count); i++) {
-        u32 ofs = pLabelBlock->labelInfoTable.items[i];
+        u32 ofs = pLabelBlock->labelInfoTable.item[i];
 
         const SeqFile::LabelInfo* pLabelInfo =
             reinterpret_cast<const SeqFile::LabelInfo*>(ut::AddOffsetToPtr(

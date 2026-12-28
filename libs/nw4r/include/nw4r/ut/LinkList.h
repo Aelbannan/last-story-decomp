@@ -327,7 +327,7 @@ private:
  * @tparam T Element type
  * @tparam Ofs Offset of the element's LinkListNode member
  */
-template <typename T, int Ofs> class LinkList : public detail::LinkListImpl {
+template <typename T, ptrdiff_t Ofs> class LinkList : public detail::LinkListImpl {
 public:
     // Forward declarations
     class ConstIterator;

@@ -1128,7 +1128,7 @@ static void GetThreadInfo(int* r3, int* r4){
         }
 
         i++;
-        thread = (OSThread*)ConvertAddress((ui32)thread->nextActive);
+        thread = (OSThread*)ConvertAddress((ui32)thread->linkActive.next);
         if (INVALID_THREAD(thread)) break;
     }
 

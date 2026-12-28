@@ -44,6 +44,7 @@ public:
 
 private:
     detail::AxfxImpl mImpl;   // at 0xC
+    bool mIsActive;           // at 0x14
     ReverbHiParam mParam;     // at 0x18
     AXFX_REVERBHI mAxfxParam; // at 0x30
 };

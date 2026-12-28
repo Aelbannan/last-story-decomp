@@ -190,9 +190,9 @@ private:
     f32 mPanRange;       // at 0x18
 
     ParserTrackParam mParserTrackParam;        // at 0x1C
-    volatile s16 mTrackVariable[VARIABLE_NUM]; // at 0xA0
-    SeqPlayer* mPlayer;                        // at 0xC0
-    Channel* mChannelList;                     // at 0xC4
+    volatile s16 mTrackVariable[VARIABLE_NUM]; // at 0xA4
+    SeqPlayer* mPlayer;                        // at 0xC4
+    Channel* mChannelList;                     // at 0xC8
 };
 
 } // namespace detail

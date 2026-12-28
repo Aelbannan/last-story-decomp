@@ -296,7 +296,7 @@ void GameSaveLoadCommon::DrawSlotList(const GameSaveDataHeader* headers) {
         } else {
             char mapName[0x100];
             MapTask::GetMapNameFromId(mapName, header.mMapInfo.mType, header.mMapInfo.mId, header.mMapInfo.mSubId);
-            sprintf(text, "%02d  %d/%d/%d %d:%d:%d  Map %s", i, header.mTime.year, header.mTime.month + 1,
+            sprintf(text, "%02d  %d/%d/%d %d:%d:%d  Map %s", i, header.mTime.year, header.mTime.mon + 1,
                     header.mTime.mday, header.mTime.hour, header.mTime.min, header.mTime.sec, mapName);
         }
         atn::DrawHelper::instance_->DrawFont(100.0f, 80.0f + 18.0f * i, 0.0f, 16.0f, 16.0f, text,

@@ -66,7 +66,7 @@ const BankFile::InstParam* BankFileReader::GetInstParam(int prgNo, int key,
         return nullptr;
     }
 
-    const BankFile::DataRegion* pRef = &mDataBlock->instTable.items[prgNo];
+    const BankFile::DataRegion* pRef = &mDataBlock->instTable.item[prgNo];
     if (pRef->dataType == Util::DATATYPE_INVALID) {
         return nullptr;
     }
@@ -271,7 +271,7 @@ bool BankFileReader::ReadWaveInfo(
         }
 
         const WaveFile::WaveInfo* pInfo = Util::GetDataRefAddress0(
-            mWaveBlock->waveInfoTable.items[waveIndex],
+            mWaveBlock->waveInfoTable.item[waveIndex],
             &mWaveBlock->waveInfoTable);
         if (pInfo == nullptr) {
             return false;

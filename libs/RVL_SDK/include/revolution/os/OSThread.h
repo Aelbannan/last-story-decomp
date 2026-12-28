@@ -32,23 +32,26 @@ typedef struct OSMutexQueue {
     struct OSMutex* tail; // at 0x4
 } OSMutexQueue;
 
+typedef struct OSThreadLink {
+    struct OSThread* next; // at 0x0
+    struct OSThread* prev; // at 0x4
+} OSThreadLink;
+
 typedef struct OSThread {
     OSContext context;
     u16 state;                   // at 0x2C8
-    u16 flags;                   // at 0x2CA
+    u16 attr;                    // at 0x2CA
     s32 suspend;                 // at 0x2CC
     s32 priority;                // at 0x2D0
     s32 base;                    // at 0x2D4
     u32 val;                     // at 0x2D8
     OSThreadQueue* queue;        // at 0x2DC
-    struct OSThread* next;       // at 0x2E0
-    struct OSThread* prev;       // at 0x2E4
-    OSThreadQueue joinQueue;     // at 0x2E8
+    OSThreadLink link;           // at 0x2E0
+    OSThreadQueue queueJoin;     // at 0x2E8
     struct OSMutex* mutex;       // at 0x2F0
-    OSMutexQueue mutexQueue;     // at 0x2F4
-    struct OSThread* nextActive; // at 0x2FC
-    struct OSThread* prevActive; // at 0x300
-    u32* stackBegin;             // at 0x304
+    OSMutexQueue queueMutex;     // at 0x2F4
+    OSThreadLink linkActive;     // at 0x2FC
+    u32* stackBase;              // at 0x304
     u32* stackEnd;               // at 0x308
     s32 error;                   // at 0x30C
     void* specific[2];           // at 0x310

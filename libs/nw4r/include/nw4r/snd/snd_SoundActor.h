@@ -44,7 +44,7 @@ public:
         return &mActorPlayer[idx];
     }
 
-    const SoundActorParam& detail_GetActorParam() const {
+    const detail::SoundActorParam& detail_GetActorParam() const {
         return mActorParam;
     }
 
@@ -61,9 +61,9 @@ private:
     static const int ACTOR_PLAYER_COUNT = 4;
 
 private:
-    SoundArchivePlayer& mSoundArchivePlayer;              // at 0x4
+    SoundArchivePlayer& mSoundArchivePlayer;                      // at 0x4
     detail::ExternalSoundPlayer mActorPlayer[ACTOR_PLAYER_COUNT]; // at 0x8
-    SoundActorParam mActorParam;                          // at 0x48
+    detail::SoundActorParam mActorParam;                          // at 0x48
 };
 
 } // namespace snd

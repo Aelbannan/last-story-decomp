@@ -124,7 +124,7 @@ void AXFXChorusExpShutdown(AXFX_CHORUS_EXP* fx) {
     OSRestoreInterrupts(mask);
 }
 
-void AXFXChorusExpCallback(AXFX_BUFFERUPDATE* update, AXFX_CHORUS_EXP* fx) {
+void AXFXChorusExpCallback(AXFX_BUS* update, AXFX_CHORUS_EXP* fx) {
     s32 lfo[96];
     s32* input[3];
     s32* inBus[3];

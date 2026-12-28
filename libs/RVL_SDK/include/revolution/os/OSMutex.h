@@ -7,12 +7,16 @@
 extern "C" {
 #endif
 
+typedef struct OSMutexLink {
+    struct OSMutex* next; // at 0x0
+    struct OSMutex* prev; // at 0x4
+} OSMutexLink;
+
 typedef struct OSMutex {
     OSThreadQueue queue;  // at 0x0
     OSThread* thread;     // at 0x8
-    s32 lock;             // at 0xC
-    struct OSMutex* next; // at 0x10
-    struct OSMutex* prev; // at 0x14
+    s32 count;            // at 0xC
+    OSMutexLink link;     // at 0x10
 } OSMutex;
 
 typedef struct OSCond {

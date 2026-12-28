@@ -7,7 +7,6 @@ extern "C" {
 
 // Forward declarations
 typedef struct AXFX_BUS;
-typedef struct AXFX_BUFFERUPDATE;
 
 typedef struct AXFX_REVERBHI_EXP_DPL2 {
     f32* earlyLine[4];  // at 0x0
@@ -61,7 +60,7 @@ u32 AXFXReverbHiExpGetMemSizeDpl2(const AXFX_REVERBHI_EXP_DPL2* fx);
 BOOL AXFXReverbHiExpInitDpl2(AXFX_REVERBHI_EXP_DPL2* fx);
 void AXFXReverbHiExpShutdownDpl2(AXFX_REVERBHI_EXP_DPL2* fx);
 BOOL AXFXReverbHiExpSettingsDpl2(AXFX_REVERBHI_EXP_DPL2* fx);
-void AXFXReverbHiExpCallbackDpl2(AXFX_BUFFERUPDATE_DPL2* update,
+void AXFXReverbHiExpCallbackDpl2(AXFX_BUS_DPL2* update,
                                  AXFX_REVERBHI_EXP_DPL2* fx);
 
 #ifdef __cplusplus

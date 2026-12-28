@@ -294,7 +294,7 @@ bool SoundArchivePlayer::SetupSoundPlayer(const SoundArchive* arc,
 bool SoundArchivePlayer::CreateGroupAddressTable(const SoundArchive* arc,
                                                  void** buffer,
                                                  void* endp) {
-    u32 requireSize = sizeof(u32) + sizeof(Group) * arc->GetGroupCount();
+    u32 requireSize = sizeof(u32) + sizeof(GroupAddress) * arc->GetGroupCount();
 
     void* ep = ut::RoundUp(ut::AddOffsetToPtr(*buffer, requireSize), 4);
 
@@ -308,8 +308,8 @@ bool SoundArchivePlayer::CreateGroupAddressTable(const SoundArchive* arc,
     mGroupTable->count = arc->GetGroupCount();
 
     for (int i = 0; i < mGroupTable->count; i++) {
-        mGroupTable->items[i].address = NULL;
-        mGroupTable->items[i].waveDataAddress = NULL;
+        mGroupTable->item[i].address = NULL;
+        mGroupTable->item[i].waveDataAddress = NULL;
     }
 
     return true;
@@ -318,7 +318,7 @@ bool SoundArchivePlayer::CreateGroupAddressTable(const SoundArchive* arc,
 bool SoundArchivePlayer::CreateFileAddressTable(const SoundArchive* arc,
                                                 void** buffer,
                                                 void* endp) {
-    u32 requireSize = sizeof(u32) + sizeof(File) * arc->detail_GetFileCount();
+    u32 requireSize = sizeof(u32) + sizeof(FileAddress) * arc->detail_GetFileCount();
 
     void* ep = ut::RoundUp(ut::AddOffsetToPtr(*buffer, requireSize), 4);
 
@@ -332,8 +332,8 @@ bool SoundArchivePlayer::CreateFileAddressTable(const SoundArchive* arc,
     mFileTable->count = arc->detail_GetFileCount();
 
     for (int i = 0; i < mFileTable->count; i++) {
-        mFileTable->items[i].address = NULL;
-        mFileTable->items[i].waveDataAddress = NULL;
+        mFileTable->item[i].address = NULL;
+        mFileTable->item[i].waveDataAddress = NULL;
     }
 
     return true;
@@ -572,7 +572,7 @@ const void* SoundArchivePlayer::GetGroupAddress(u32 groupId) const {
         return NULL;
     }
 
-    return mGroupTable->items[groupId].address;
+    return mGroupTable->item[groupId].address;
 }
 
 void SoundArchivePlayer::SetGroupAddress(u32 id, const void* pAddr) {
@@ -585,7 +585,7 @@ void SoundArchivePlayer::SetGroupAddress(u32 id, const void* pAddr) {
 #line 870
     NW4R_ASSERTMSG(id < mGroupTable->count, "groupId is out of bounds(%d)\n%d <= groupId < %d not satisfied.", id, 0, mGroupTable->count);
 
-    mGroupTable->items[id].address = pAddr;
+    mGroupTable->item[id].address = pAddr;
 }
 
 const void* SoundArchivePlayer::GetGroupWaveDataAddress(
@@ -600,7 +600,7 @@ const void* SoundArchivePlayer::GetGroupWaveDataAddress(
         return NULL;
     }
 
-    return mGroupTable->items[groupId].waveDataAddress;
+    return mGroupTable->item[groupId].waveDataAddress;
 }
 
 void SoundArchivePlayer::SetGroupWaveDataAddress(u32 id,
@@ -614,7 +614,7 @@ void SoundArchivePlayer::SetGroupWaveDataAddress(u32 id,
 #line 921
     NW4R_ASSERTMSG(id < mGroupTable->count, "groupId is out of bounds(%d)\n%d <= groupId < %d not satisfied.", id, 0, mGroupTable->count);
 
-    mGroupTable->items[id].waveDataAddress = pAddr;
+    mGroupTable->item[id].waveDataAddress = pAddr;
 }
 
 const void* SoundArchivePlayer::GetFileAddress(u32 fileId) const {
@@ -628,7 +628,7 @@ const void* SoundArchivePlayer::GetFileAddress(u32 fileId) const {
         return NULL;
     }
 
-    return mFileTable->items[fileId].address;
+    return mFileTable->item[fileId].address;
 }
 
 // Removed by the linker. Reconstructed from the texts at 0x80762D72 and 0x80762DC5; the body and the line numbers are
@@ -643,7 +643,7 @@ void SoundArchivePlayer::SetFileAddress(u32 id, const void* pAddr) {
 #line 972
     NW4R_ASSERTMSG(id < mFileTable->count, "fileId is out of bounds(%d)\n%d <= fileId < %d not satisfied.", id, 0, mFileTable->count);
 
-    mFileTable->items[id].address = pAddr;
+    mFileTable->item[id].address = pAddr;
 }
 
 const void* SoundArchivePlayer::GetFileWaveDataAddress(u32 fileId) const {
@@ -657,7 +657,7 @@ const void* SoundArchivePlayer::GetFileWaveDataAddress(u32 fileId) const {
         return NULL;
     }
 
-    return mFileTable->items[fileId].waveDataAddress;
+    return mFileTable->item[fileId].waveDataAddress;
 }
 
 // Removed by the linker. Reconstructed from the texts at 0x80762E02 and 0x80762DC5; the body and the line numbers are
@@ -672,7 +672,7 @@ void SoundArchivePlayer::SetFileWaveDataAddress(u32 id, const void* pAddr) {
 #line 1023
     NW4R_ASSERTMSG(id < mFileTable->count, "fileId is out of bounds(%d)\n%d <= fileId < %d not satisfied.", id, 0, mFileTable->count);
 
-    mFileTable->items[id].waveDataAddress = pAddr;
+    mFileTable->item[id].waveDataAddress = pAddr;
 }
 
 SoundStartable::StartResult SoundArchivePlayer::detail_SetupSound(
@@ -1301,20 +1301,20 @@ void SoundArchivePlayer::InvalidateData(const void* pStart,
                                         const void* pEnd) {
     if (mFileTable != NULL) {
         for (u32 i = 0; i < mFileTable->count; ++i) {
-            const void* address = mFileTable->items[i].address;
+            const void* address = mFileTable->item[i].address;
             if ((unsigned long)pStart <= (unsigned long)address &&
                 (unsigned long)address <= (unsigned long)pEnd) {
-                mFileTable->items[i].address = NULL;
+                mFileTable->item[i].address = NULL;
             }
         }
     }
 
     if (mGroupTable != NULL) {
         for (u32 i = 0; i < mGroupTable->count; ++i) {
-            const void* address = mGroupTable->items[i].address;
+            const void* address = mGroupTable->item[i].address;
             if ((unsigned long)pStart <= (unsigned long)address &&
                 (unsigned long)address <= (unsigned long)pEnd) {
-                mGroupTable->items[i].address = NULL;
+                mGroupTable->item[i].address = NULL;
             }
         }
     }
@@ -1324,20 +1324,20 @@ void SoundArchivePlayer::InvalidateWaveData(const void* pStart,
                                             const void* pEnd) {
     if (mFileTable != NULL) {
         for (u32 i = 0; i < mFileTable->count; ++i) {
-            const void* address = mFileTable->items[i].waveDataAddress;
+            const void* address = mFileTable->item[i].waveDataAddress;
             if ((unsigned long)pStart <= (unsigned long)address &&
                 (unsigned long)address <= (unsigned long)pEnd) {
-                mFileTable->items[i].waveDataAddress = NULL;
+                mFileTable->item[i].waveDataAddress = NULL;
             }
         }
     }
 
     if (mGroupTable != NULL) {
         for (u32 i = 0; i < mGroupTable->count; ++i) {
-            const void* address = mGroupTable->items[i].waveDataAddress;
+            const void* address = mGroupTable->item[i].waveDataAddress;
             if ((unsigned long)pStart <= (unsigned long)address &&
                 (unsigned long)address <= (unsigned long)pEnd) {
-                mGroupTable->items[i].waveDataAddress = NULL;
+                mGroupTable->item[i].waveDataAddress = NULL;
             }
         }
     }

@@ -378,8 +378,8 @@ void GXSetVtxAttrFmtv(GXVtxFmt fmt, const GXVtxAttrFmtList* list) {
     vatC = &__GXData->vatC[fmt];
 
     for (; list->attr != GX_VA_NULL; list++) {
-        SETVAT(vatA, vatB, vatC, list->attr, list->compCnt, list->compType,
-               list->shift);
+        SETVAT(vatA, vatB, vatC, list->attr, list->cnt, list->type,
+               list->frac);
     }
 
     __GXData->gxDirtyFlags |= GX_DIRTY_VAT;

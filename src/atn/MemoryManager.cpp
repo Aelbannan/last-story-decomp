@@ -94,16 +94,16 @@ void MemoryManager::Init() {
         mMem2.Init(begin, size, "MEM2");
     }
 
-    mMem1Allocator.funcs = &sMem1Funcs;
-    mMem1Allocator.heap = 0;
+    mMem1Allocator.pFunc = &sMem1Funcs;
+    mMem1Allocator.pHeap = 0;
     mMem1Allocator.heapParam1 = 0;
     mMem1Allocator.heapParam2 = 0;
-    mMem1Allocator2.funcs = &sMem1Funcs;
-    mMem1Allocator2.heap = 0;
+    mMem1Allocator2.pFunc = &sMem1Funcs;
+    mMem1Allocator2.pHeap = 0;
     mMem1Allocator2.heapParam1 = 0;
     mMem1Allocator2.heapParam2 = 0;
-    mMem2Allocator.funcs = &sMem2Funcs;
-    mMem2Allocator.heap = 0;
+    mMem2Allocator.pFunc = &sMem2Funcs;
+    mMem2Allocator.pHeap = 0;
     mMem2Allocator.heapParam1 = 0;
     mMem2Allocator.heapParam2 = 0;
 

@@ -28,8 +28,8 @@ class SoundPlayer;
 class SoundActor;
 
 namespace detail {
+
 class SeqTrackAllocator;
-} // namespace detail
 
 /******************************************************************************
  *
@@ -39,8 +39,10 @@ class SeqTrackAllocator;
 class SoundArchivePlayer_FileManager {
 public:
     virtual const void* GetFileAddress(u32 id) = 0;         // at 0x8
-    virtual const void* GetFileWaveDataAddress(u32 id) = 0; // at 0x8
+    virtual const void* GetFileWaveDataAddress(u32 id) = 0; // at 0xC
 };
+
+} // namespace detail
 
 /******************************************************************************
  *
@@ -156,19 +158,19 @@ public:
     }
 
 private:
-    struct Group {
+    struct GroupAddress {
         const void* address;         // at 0x0
         const void* waveDataAddress; // at 0x4
     };
 
-    typedef detail::Util::Table<Group> GroupTable;
+    typedef detail::Util::Table<GroupAddress> GroupTable;
 
-    struct File {
+    struct FileAddress {
         const void* address;         // at 0x0
         const void* waveDataAddress; // at 0x4
     };
 
-    typedef detail::Util::Table<File> FileTable;
+    typedef detail::Util::Table<FileAddress> FileTable;
 
     /******************************************************************************
      * SeqNoteOnCallback
@@ -183,7 +185,7 @@ private:
                const detail::NoteOnInfo& rInfo); // at 0xC
 
     private:
-        const SoundArchivePlayer& mSoundArchivePlayer; // at 0x0
+        const SoundArchivePlayer& mSoundArchivePlayer; // at 0x4
     };
 
     /******************************************************************************
@@ -202,7 +204,7 @@ private:
                                       u32 callbackArg) const; // at 0xC
 
     private:
-        const SoundArchivePlayer& mSoundArchivePlayer; // at 0x0
+        const SoundArchivePlayer& mSoundArchivePlayer; // at 0x4
     };
 
 private:
@@ -260,10 +262,10 @@ private:
                          int startOffset);
 
 private:
-    const SoundArchive* mSoundArchive;            // at 0x10
-    GroupTable* mGroupTable;                      // at 0x14
-    FileTable* mFileTable;                        // at 0x18
-    SoundArchivePlayer_FileManager* mFileManager; // at 0x1C
+    const SoundArchive* mSoundArchive;                    // at 0x10
+    GroupTable* mGroupTable;                              // at 0x14
+    FileTable* mFileTable;                                // at 0x18
+    detail::SoundArchivePlayer_FileManager* mFileManager; // at 0x1C
 
     SeqNoteOnCallback mSeqCallback; // at 0x20
     WsdCallback mWsdCallback;       // at 0x28

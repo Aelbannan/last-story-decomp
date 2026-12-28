@@ -185,7 +185,7 @@ void __OSPlayTimeAlarmExpired(OSAlarm* alarm, OSContext* ctx) {
     thread = *(OSThread**)0x800000DC;
     while (thread != NULL) {
         OSSuspendThread(thread);
-        thread = thread->nextActive;
+        thread = thread->linkActive.next;
     }
 
     // Create and start the reboot thread

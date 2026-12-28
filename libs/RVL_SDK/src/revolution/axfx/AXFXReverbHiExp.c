@@ -96,7 +96,7 @@ void AXFXReverbHiExpShutdown(AXFX_REVERBHI_EXP* reverb) {
     OSRestoreInterrupts(mask);
 }
 
-void AXFXReverbHiExpCallback(AXFX_BUFFERUPDATE* bufferUpdate, AXFX_REVERBHI_EXP* reverb) {
+void AXFXReverbHiExpCallback(AXFX_BUS* bufferUpdate, AXFX_REVERBHI_EXP* reverb) {
     u32 ch, i;
     u32 samp;
     s32* input[3];

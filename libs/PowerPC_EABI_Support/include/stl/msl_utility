@@ -17,13 +17,30 @@ namespace details {
 template <class T1, class T2, int Selector>
 class compressed_pair_imp {
 public:
+    compressed_pair_imp() {}
     compressed_pair_imp(T1 first, T2 second) : mFirst(first), mSecond(second) {}
 
-    T1 first() { return mFirst; }
+    T1& first() { return mFirst; }
+    const T1& first() const { return mFirst; }
     T2& second() { return mSecond; }
+    const T2& second() const { return mSecond; }
 
 private:
     T1 mFirst;   // +0x00
+    T2 mSecond;  // +0x04
+};
+
+// The first member is a reference, as the allocator of an alloc_ptr.
+template <class T1, class T2>
+class compressed_pair_imp<T1&, T2, 0> {
+public:
+    compressed_pair_imp(T1& first, T2 second) : mFirst(first), mSecond(second) {}
+
+    T1& first() { return mFirst; }
+    T2& second() { return mSecond; }
+
+private:
+    T1& mFirst;  // +0x00
     T2 mSecond;  // +0x04
 };
 
@@ -34,6 +51,7 @@ public:
     explicit compressed_pair_imp(T2 second) : mSecond(second) {}
 
     T1& first() { return *this; }
+    const T1& first() const { return *this; }
     T2& second() { return mSecond; }
     const T2& second() const { return mSecond; }
 
@@ -73,10 +91,42 @@ private:
     T2& mSecond;  // +0x04
 };
 
-// Which member needs no storage. Only for a first member that is not a class and an allocator as the second one.
+// Whether a type is a class without members, which needs no storage as a base class. The names are descriptive.
+template <class T>
+struct is_class {
+private:
+    typedef char yes;
+    struct no {
+        char size[2];
+    };
+    template <class U>
+    static yes test(int U::*);
+    template <class U>
+    static no test(...);
+
+public:
+    enum { value = sizeof(test<T>(0)) == sizeof(yes) };
+};
+template <class T, bool IsClass = is_class<T>::value>
+struct is_empty {
+    enum { value = 0 };
+};
+template <class T>
+struct is_empty<T, true> {
+    struct probe : T {
+        int mValue;
+    };
+    enum { value = sizeof(probe) == sizeof(int) };
+};
+
+// Which member needs no storage.
 template <class T1, class T2>
 struct compressed_pair_selector {
-    enum { value = 2 };
+    enum { value = is_empty<T1>::value ? 1 : is_empty<T2>::value ? 2 : 0 };
+};
+template <class T1, class T2>
+struct compressed_pair_selector<T1&, T2> {
+    enum { value = 0 };
 };
 template <class T1, class T2>
 struct compressed_pair_selector<T1, T2&> {
@@ -99,6 +149,7 @@ public:
     T1& first() { return base::first(); }
     const T1& first() const { return base::first(); }
     T2& second() { return base::second(); }
+    const T2& second() const { return base::second(); }
 };
 
 // Restricts a function template to the arguments that make the condition true. The names from here to nat are descriptive.

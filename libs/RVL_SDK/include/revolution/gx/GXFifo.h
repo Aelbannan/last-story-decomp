@@ -9,7 +9,9 @@
 extern "C" {
 #endif
 
-GX_PUBLIC_STRUCT_DECL(GXFifoObj, 128);
+typedef struct {
+    u8 pad[128];
+} GXFifoObj;
 
 typedef void (*GXBreakPtCallback)(void);
 

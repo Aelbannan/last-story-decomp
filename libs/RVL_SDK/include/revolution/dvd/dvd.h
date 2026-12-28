@@ -85,9 +85,9 @@ typedef struct DVDDriveInfo {
 } DVDDriveInfo;
 
 typedef struct DVDFileInfo {
-    DVDCommandBlock block;     // at 0x0
-    u32 offset;                // at 0x30
-    u32 size;                  // at 0x34
+    DVDCommandBlock cb;        // at 0x0
+    u32 startAddr;             // at 0x30
+    u32 length;                // at 0x34
     DVDAsyncCallback callback; // at 0x38
 } DVDFileInfo;
 

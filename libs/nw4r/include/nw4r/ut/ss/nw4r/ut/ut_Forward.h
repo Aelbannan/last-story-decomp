@@ -22,7 +22,7 @@ struct FileStream;
 struct Font;
 struct Glyph;
 struct IOStream;
-template <typename T, int Ofs>
+template <typename T, ptrdiff_t Ofs>
 struct LinkList;
 struct List;
 struct NandFileStream;

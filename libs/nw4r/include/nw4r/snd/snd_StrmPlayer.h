@@ -194,66 +194,66 @@ private:
 
 public:
     // Retail field map used by the player and its task helpers.
-    // BasicPlayer (0xD4) + SoundThread::PlayerCallback (0xC) put the
-    // stream-specific state at retail offset 0xE0.
-    StrmFileReader::StrmInfo mStrmInfo; // at 0xE0
+    // BasicPlayer (0xB4) + SoundThread::PlayerCallback (0xC) put the
+    // stream-specific state at offset 0xC0.
+    StrmFileReader::StrmInfo mStrmInfo; // at 0xC0
 
-    bool mSetupFlag;           // at 0x120
-    bool mActiveFlag;          // at 0x121
-    bool mStartedFlag;         // at 0x122
-    bool mPreparedFlag;        // at 0x123
-    bool mTaskErrorFlag;       // at 0x124
-    bool mTaskCancelFlag;      // at 0x125
-    bool mLoadingDelayFlag;    // at 0x126
-    bool mPauseFlag;           // at 0x127
-    bool mPauseStatus;         // at 0x128
-    bool mLoadWaitFlag;        // at 0x129
-    bool mNoRealtimeLoadFlag;  // at 0x12A
-    bool mSkipUpdateAdpcmLoop; // at 0x12B
-    bool mValidAdpcmLoop;      // at 0x12C
-    bool mPlayFinishFlag;      // at 0x12D
-    bool mLoadFinishFlag;      // at 0x12E
-    bool mBufferAllocFlag;     // at 0x12F
+    bool mSetupFlag;           // at 0x100
+    bool mActiveFlag;          // at 0x101
+    bool mStartedFlag;         // at 0x102
+    bool mPreparedFlag;        // at 0x103
+    bool mTaskErrorFlag;       // at 0x104
+    bool mTaskCancelFlag;      // at 0x105
+    bool mLoadingDelayFlag;    // at 0x106
+    bool mPauseFlag;           // at 0x107
+    bool mPauseStatus;         // at 0x108
+    bool mLoadWaitFlag;        // at 0x109
+    bool mNoRealtimeLoadFlag;  // at 0x10A
+    bool mSkipUpdateAdpcmLoop; // at 0x10B
+    bool mValidAdpcmLoop;      // at 0x10C
+    bool mPlayFinishFlag;      // at 0x10D
+    bool mLoadFinishFlag;      // at 0x10E
+    bool mBufferAllocFlag;     // at 0x10F
 
-    s32 mLoopCounter;    // at 0x130
-    int mPrepareCounter; // at 0x134
+    s32 mLoopCounter;    // at 0x110
+    int mPrepareCounter; // at 0x114
 
-    int mChangeNumBlocks;      // at 0x138
-    int mDataBlockSize;        // at 0x13C
-    int mBufferBlockCount;     // at 0x140
-    int mBufferBlockCountBase; // at 0x144
+    int mChangeNumBlocks;      // at 0x118
+    int mDataBlockSize;        // at 0x11C
+    int mBufferBlockCount;     // at 0x120
+    int mBufferBlockCountBase; // at 0x124
 
-    int mLoadingBufferBlockCount; // at 0x148
-    int mLoadingBufferBlockIndex; // at 0x14C
-    int mLoadingDataBlockIndex;   // at 0x150
+    int mLoadingBufferBlockCount; // at 0x128
+    int mLoadingBufferBlockIndex; // at 0x12C
+    int mLoadingDataBlockIndex;   // at 0x130
 
-    int mPlayingBufferBlockCount; // at 0x154
-    int mPlayingBufferBlockIndex; // at 0x158
-    int mPlayingDataBlockIndex;   // at 0x15C
-    int mLoopStartBlockIndex;     // at 0x160
-    int mLastBlockIndex;          // at 0x164
+    int mPlayingBufferBlockCount; // at 0x134
+    int mPlayingBufferBlockIndex; // at 0x138
+    int mPlayingDataBlockIndex;   // at 0x13C
+    int mLoopStartBlockIndex;     // at 0x140
+    int mLastBlockIndex;          // at 0x144
 
-    s32 mCurBlockIndex;           // at 0x168 (pending load-task count)
+    s32 mCurBlockIndex;           // at 0x148 (pending load-task count)
 
-    StartOffsetType mStartOffsetType; // at 0x16C
-    int mStartOffset;                 // at 0x170
+    StartOffsetType mStartOffsetType; // at 0x14C
+    int mStartOffset;                 // at 0x150
 
-    StrmHeaderLoadTask mStrmHeaderLoadTask;                       // at 0x174
-    StrmDataLoadTaskList mStrmDataLoadTaskList;                   // at 0x194
-    InstancePool<StrmDataLoadTask> mStrmDataLoadTaskPool;         // at 0x1A0
-    StrmDataLoadTask mStrmDataLoadTaskArea[DATA_BLOCK_COUNT_MAX]; // at 0x1A4
+    StrmHeaderLoadTask mStrmHeaderLoadTask;                       // at 0x154
+    StrmDataLoadTaskList mStrmDataLoadTaskList;                   // at 0x174
+    InstancePool<StrmDataLoadTask> mStrmDataLoadTaskPool;         // at 0x180
+    StrmDataLoadTask mStrmDataLoadTaskArea[DATA_BLOCK_COUNT_MAX]; // at 0x184
 
-    StrmBufferPool* mBufferPool; // at 0x824
+    StrmBufferPool* mBufferPool; // at 0x804
     union {
-        Voice* mVoice;               // at 0x828 (voice while playing)
-        ut::FileStream* mFileStream; // at 0x828 (stream while preparing)
+        Voice* mVoice;               // at 0x808 (voice while playing)
+        ut::FileStream* mFileStream; // at 0x808 (stream while preparing)
     };
-    s32 mTrackCount;   // at 0x82C
-    s32 mChannelCount; // at 0x830
-    s32 mVoiceOutCount; // at 0x834
+    s32 mTrackCount;   // at 0x80C
+    s32 mChannelCount; // at 0x810
+    s32 mVoiceOutCount; // at 0x814
 
-    StrmChannel mChannels[STRM_CHANNEL_MAX]; // at 0x838
-    StrmTrack mTracks[STRM_TRACK_MAX];       // at 0xB78
+    StrmChannel mChannels[STRM_CHANNEL_MAX]; // at 0x818
+    StrmTrack mTracks[STRM_TRACK_MAX];       // at 0xB58
 
     static u8 sLoadBuffer[LOAD_BUFFER_SIZE];
     static OSMutex sLoadBufferMutex;

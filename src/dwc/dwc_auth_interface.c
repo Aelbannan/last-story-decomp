@@ -690,7 +690,7 @@ static void DWCi_Auth_SendRequest(int type, const wchar_t* playerName, const cha
 
     if (s_auth_work->auth_kind != DWCi_AUTH_KIND_PROFCHECK) {
         OSTicksToCalendarTime(OSGetTime(), &calendar);
-        sprintf(text, "%02d%02d%02d%02d%02d%02d", calendar.year % 100, calendar.month + 1, calendar.mday,
+        sprintf(text, "%02d%02d%02d%02d%02d%02d", calendar.year % 100, calendar.mon + 1, calendar.mday,
                 calendar.hour, calendar.min, calendar.sec);
         NHTTPAddPostDataAscii(request, "devtime", base64nize(text, &buffer));
         DWC_Printf(DWC_REPORTFLAG_AUTH, " CalendarTime = %s\n", text);
@@ -744,13 +744,13 @@ static char* DWCi_Auth_GetHost(void) {
 static s64 DWCi_Auth_DateTimeToOSTime(const char* text) {
     OSCalendarTime calendar;
 
-    if (sscanf(text, "%04d%02d%02d%02d%02d%02d", &calendar.year, &calendar.month, &calendar.mday, &calendar.hour,
+    if (sscanf(text, "%04d%02d%02d%02d%02d%02d", &calendar.year, &calendar.mon, &calendar.mday, &calendar.hour,
                &calendar.min, &calendar.sec) != 6) {
         DWC_Printf(DWC_REPORTFLAG_AUTH, " cannot parse datetime: %s\n", text);
         return 0;
     }
 
-    calendar.month--;
+    calendar.mon--;
     calendar.wday = 0;
     calendar.yday = 0;
     calendar.msec = 0;

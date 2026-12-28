@@ -18,20 +18,20 @@ typedef enum {
 } MEMHeapOpt;
 
 typedef struct MEMiHeapHead {
-    u32 magic;     // at 0x0
-    MEMLink link;  // at 0x4
-    MEMList list;  // at 0xC
-    u8* start;     // at 0x18
-    u8* end;       // at 0x1C
-    OSMutex mutex; // at 0x20
+    u32 signature;     // at 0x0
+    MEMLink link;      // at 0x4
+    MEMList childList; // at 0xC
+    u8* heapStart;     // at 0x18
+    u8* heapEnd;       // at 0x1C
+    OSMutex mutex;     // at 0x20
 
     union {
-        u32 attribute;
+        u32 val;
         struct {
-            u32 attribute_0_24 : 24;
-            u32 opt : 8;
-        };
-    }; // at 0x38
+            u32 _reserved : 24;
+            u32 optFlag : 8;
+        } fields;
+    } attribute; // at 0x38
 } MEMiHeapHead;
 
 void MEMiInitHeapHead(MEMiHeapHead* heap, u32 magic, void* start, void* end,
@@ -68,11 +68,11 @@ static s32 GetOffsetFromPtr(const void* start, const void* end) {
 }
 
 static u16 GetOptForHeap(const MEMiHeapHead* heap) {
-    return heap->opt;
+    return heap->attribute.fields.optFlag;
 }
 
 static void SetOptForHeap(MEMiHeapHead* heap, u16 opt) {
-    heap->opt = (u8)opt;
+    heap->attribute.fields.optFlag = (u8)opt;
 }
 
 static void LockHeap(MEMiHeapHead* heap) {
@@ -94,11 +94,11 @@ static void FillAllocMemory(MEMiHeapHead* heap, void* memBlock, u32 size) {
 }
 
 static s32 MEMGetHeapTotalSize(const MEMiHeapHead* heap) {
-    return GetOffsetFromPtr(heap, heap->end);
+    return GetOffsetFromPtr(heap, heap->heapEnd);
 }
 
 static void* MEMGetHeapEndAddress(const MEMiHeapHead* heap) {
-    return heap->end;
+    return heap->heapEnd;
 }
 
 #ifdef __cplusplus

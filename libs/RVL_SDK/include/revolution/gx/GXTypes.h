@@ -564,8 +564,7 @@ typedef enum _GXTevAlphaArg {
     GX_CA_TEXA,
     GX_CA_RASA,
     GX_CA_KONST,
-    GX_CA_ZERO,
-    GX_CA_ONE
+    GX_CA_ZERO
 } GXTevAlphaArg;
 
 typedef enum _GXTevBias {
@@ -592,12 +591,7 @@ typedef enum _GXTevColorArg {
     GX_CC_ONE,
     GX_CC_HALF,
     GX_CC_KONST,
-    GX_CC_ZERO,
-    GX_CC_TEXRRR,
-    GX_CC_TEXGGG,
-    GX_CC_TEXBBB,
-
-    GX_CC_QUARTER = GX_CC_KONST
+    GX_CC_ZERO
 } GXTevColorArg;
 
 typedef enum _GXTevColorChan {
