@@ -12,6 +12,13 @@ extern "C" __declspec(noreturn) void abort();
 
 namespace std {
 
+// The address of an object, also of one whose class has its own operator&: std::addressof of the later standard, the same
+// function as boost::addressof. vector::insert uses it (0x8031AD68).
+template <class T>
+inline T* addressof(T& x) {
+    return (T*)&(char&)x;
+}
+
 template <class T>
 class allocator;
 

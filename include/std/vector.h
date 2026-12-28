@@ -606,7 +606,7 @@ template <typename T, typename Allocator, bool IsPod>
 T* __vec_constructor<T, Allocator, IsPod>::insert(T* position, const T& value, __vec_bool<true>) {
     if (this->mSize < this->cap() || extend(1)) {
         T* end = this->mData + this->mSize;
-        const T* from = &value;
+        const T* from = addressof(value);  // its own operator& may do something else; registers of 0x8031AD68
         if (position <= from && from < end) {
             ++from;
         }
