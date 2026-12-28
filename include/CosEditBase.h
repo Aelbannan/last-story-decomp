@@ -64,7 +64,7 @@ public:
     struct WeaponItem {
         const ArmsParam* mWeapon;  // +0x00
         int mItemId;               // +0x04
-        int mLostIndex;            // +0x08, for Inventory::RemoveLostItem, -1: it is no lost item (0x801CF5B4)
+        int mUnappraisedIndex;     // +0x08, for Inventory::RemoveUnappraisedItem, -1: it is appraised (0x801CF5B4)
         int mCharaId;              // +0x0C, the character that has it equipped, -1: nobody
         int mCanEquip;             // +0x10
         int mSlot;                 // +0x14, where it is equipped

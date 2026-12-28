@@ -69,10 +69,10 @@ struct ItemTypeLess {
             itemA->mMenuCategory != db::Item::CATEGORY_ARMOR && itemB->mMenuCategory != db::Item::CATEGORY_ARMOR) {
             return a.mItemIndex < b.mItemIndex;
         }
-        if (a.mIsOwned != 0 && b.mIsOwned == 0) {
+        if (a.mIsKnown != 0 && b.mIsKnown == 0) {
             return true;
         }
-        if (a.mIsOwned == 0 && b.mIsOwned != 0) {
+        if (a.mIsKnown == 0 && b.mIsKnown != 0) {
             return false;
         }
         const ArmsParam* weaponA = 0;
@@ -87,11 +87,11 @@ struct ItemTypeLess {
             return weaponA->mCategory < weaponB->mCategory;
         }
         const wchar_t* nameA = itemA->mName;
-        if (a.mIsOwned == 0 && weaponA != 0) {
+        if (a.mIsKnown == 0 && weaponA != 0) {
             nameA = gGameTextList->GetText(weaponA->mKind + ID_WEAPON_UNKNOWN_NAME_NONE);
         }
         const wchar_t* nameB = itemB->mName;
-        if (b.mIsOwned == 0 && weaponB != 0) {
+        if (b.mIsKnown == 0 && weaponB != 0) {
             nameB = gGameTextList->GetText(weaponB->mKind + ID_WEAPON_UNKNOWN_NAME_NONE);
         }
         wchar_t baseA[64];
@@ -99,7 +99,7 @@ struct ItemTypeLess {
         GetBaseName(baseA, nameA);
         GetBaseName(baseB, nameB);
         if (wcscmp(baseA, baseB) == 0) {
-            if (a.mIsOwned == 0 && b.mIsOwned == 0) {
+            if (a.mIsKnown == 0 && b.mIsKnown == 0) {
                 if (wcscmp(itemA->mName, itemB->mName) == 0) {
                     return a.mOrder < b.mOrder;
                 }
@@ -228,11 +228,11 @@ void NewCampPartsItem::Draw() {
         }
     }
 
-    PlaceAnime(&mParts[PART_ALL], mItemListBase, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
+    PlaceAnime(&mParts[PART_LIST], mItemListBase, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
                "reference");
-    PlaceAnime(&mParts[PART_ALL], mTextNoItem, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
+    PlaceAnime(&mParts[PART_LIST], mTextNoItem, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
                "reference");
-    PlaceAnime(&mParts[PART_ALL], mScrollBar, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
+    PlaceAnime(&mParts[PART_LIST], mScrollBar, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
                "reference");
     if (mItemListBase->GetModel() != 0) {
         for (int i = 0; i < ROW_NUM; i++) {
@@ -240,7 +240,7 @@ void NewCampPartsItem::Draw() {
                 sprintf(name, "item_list%d", i + 1);
                 rect = mItemListBase->GetModel()->GetRect(name);
                 mItemList[i]->GetModel()->SetVariableRect("base_point", rect);
-                PlaceAnime(&mParts[PART_ALL], mItemList[i], atn::Vector3(0.0f, 0.0f, 0.0f),
+                PlaceAnime(&mParts[PART_LIST], mItemList[i], atn::Vector3(0.0f, 0.0f, 0.0f),
                            atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
             }
         }
@@ -248,7 +248,7 @@ void NewCampPartsItem::Draw() {
             int row = mListCursor - mListTop;
             sprintf(name, "item_cursor%d", row + 1);
             rect = mItemListBase->GetModel()->GetRect(name);
-            SetPartCursor(mItemList[row]->GetModel(), 0, &mParts[PART_ALL], &rect, 0);
+            SetPartCursor(mItemList[row]->GetModel(), 0, &mParts[PART_LIST], &rect, 0);
         }
         if (mScrollBar->GetModel() != 0) {
             sprintf(name, "scroll_point");
@@ -399,7 +399,7 @@ void NewCampPartsItem::MakeItemList() {
                 entry.mItemId = item->mId;
                 entry.mOrder = itemStruct->mOrder;
                 entry.mNum = itemStruct->mNum;
-                entry.mIsOwned = 1;
+                entry.mIsKnown = 1;
                 entry.mIndex = -1;
                 entry.mItem = item;
                 entry.mItemIndex = GetItemIndex(entry.mItemId);
@@ -413,10 +413,10 @@ void NewCampPartsItem::MakeItemList() {
     if (mCategory == 6 || mCategory == 1) {
         int num = inventory->GetAppraiseNum();
         for (int i = 0; i < num; i++) {
-            entry.mItemId = inventory->GetLostItemId(i);
+            entry.mItemId = inventory->GetUnappraisedItemId(i);
             entry.mOrder = lastOrder + num - i;
             entry.mNum = 1;
-            entry.mIsOwned = 0;
+            entry.mIsKnown = 0;
             entry.mIndex = i;
             entry.mItem = db::GetItem(entry.mItemId);
             entry.mItemIndex = GetItemIndex(entry.mItemId);
@@ -444,7 +444,7 @@ void NewCampPartsItem::SetListTexts() {
                 const db::Item* item = db::GetItem(entry.mItemId);
                 if (item != 0) {
                     int icon;
-                    if (entry.mIsOwned != 0) {
+                    if (entry.mIsKnown != 0) {
                         if (IsArrow(item)) {
                             model->SetVariableString("num", L"--");
                         } else {
@@ -480,7 +480,7 @@ void NewCampPartsItem::MoveCursorToEntry(const Entry& entry, int* cursor, int* t
     int row = *cursor - *top;
     for (int i = 0; i < (int)mItems.size(); i++) {
         const Entry& other = mItems[i];
-        if (other.mItemId == entry.mItemId && other.mIsOwned == entry.mIsOwned && other.mIndex == entry.mIndex) {
+        if (other.mItemId == entry.mItemId && other.mIsKnown == entry.mIsKnown && other.mIndex == entry.mIndex) {
             *cursor = i;
             *top = MAX(i - row, 0);
             if (mItems.size() < ROW_NUM) {
@@ -547,7 +547,7 @@ void NewCampPartsItem::UpdateList() {
     }
     if (mListCursor < (int)mItems.size()) {
         const Entry& entry = mItems[mListCursor];
-        if (entry.mIsOwned != 0) {
+        if (entry.mIsKnown != 0) {
             const db::Item* item = db::GetItem(entry.mItemId);
             if (item != 0) {
                 gMenuCommonTask->SetHelp(item->mHelp, 0);

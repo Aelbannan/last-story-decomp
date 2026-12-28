@@ -66,7 +66,7 @@ public:
     virtual void Close();                              // slot 8, 0x8052770C
     virtual void ExecutePage();                        // slot 9, 0x805277C4
     virtual void EnterPage();                          // slot 10, 0x80527920
-    virtual void SetLayoutVisible(int pause);          // slot 13, 0x80528DFC
+    virtual void SetLayoutVisible(int visible);        // slot 13, 0x80528DFC
     virtual void SetMindows(atn::MindowsFolder* folder);  // slot 14, 0x80528ED8
     virtual void ResetFrameOn();                       // slot 16, 0x80528FEC
     virtual int IsLoading();                           // slot 17, 0x80526C18
@@ -75,7 +75,8 @@ public:
     // Adds a skill to the list of a member if the character has learned it.
     // 0x80528314, name descriptive
     void AddSkill(atn::D2A_Task* task, CharaStatus* status, int skill, int* num, Member* member, int tutorial);
-    // Add the lines that the skill 9 of the leader gives to two of the members.
+    // Add the lines that the members get when the leader has learned db::SKILL_GROWTH_COMMAND_MODE: power hit for
+    // Elza and Quark, power chain for Seiren.
     void AddPowerHitSkill(atn::D2A_Task* task, int* num, Member* member);  // 0x80528458, name descriptive
     void AddPowerChainSkill(atn::D2A_Task* task, int* num, Member* member);  // 0x80528578, name descriptive
     void UpdateMemberCursor();  // 0x80528698, name descriptive: chooses another member
@@ -94,7 +95,7 @@ public:
     int mSkillIndex;                              // +0x5D8, chosen skill
     TutorialTask* mTutorialTask;                  // +0x5DC, 0x80526B9C: TutorialTask of the page
     int mTutorialWaitFrame;                       // +0x5E0, frames until the state changes after the tutorial
-    atn::Vector3 mPartsOffset;                    // +0x5E4, offset of all parts, approaches sHintOffset
+    atn::Vector3 mPartsOffset;                    // +0x5E4, offset of all parts, approaches sOptionOffset
     atn::Vector3 mMoveOffset;                     // +0x5F0, debug label "MoveOffset"
     unsigned char mUnk5FC[0x4];                   // +0x5FC, never used
 };

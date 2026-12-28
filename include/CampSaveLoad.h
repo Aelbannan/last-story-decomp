@@ -130,14 +130,14 @@ public:
     int mStateArg;                          // +0x144, 0x80119054: argument of SetState
     int mAnswer;                            // +0x148, 0x80117BB8: answer of the question
     int mAccessFrame;                       // +0x14C, 0x80119140: frames of the access to the save data
-    int mIsSaved;                           // +0x150, 0x80117BBC: the game has been saved
+    int mIsSaved;                           // +0x150, 0x80117BBC: the game has been saved or loaded
     int mCursor;                            // +0x154, 0x80117BC0: cursor of the question
     int mCursorNum;                         // +0x158, 0x80117BC4: number of answers
     int mUnk15C;                            // +0x15C, 0x80117BC8, only set by the constructor
     int mUnk160;                            // +0x160, 0x80117BCC, only set by the constructor
     int mWarningFrame;                      // +0x164, 0x80117BD0: variable "dispWarning"
     int mUnk168;                            // +0x168, 0x80117BD4, only set by the constructor
-    int mAccessType;                        // +0x16C, 0x80117BD8: 0 save or load, 2 delete
+    int mAccessType;                        // +0x16C, 0x80117BD8: ACCESS_FILE, ACCESS_DELETE or ACCESS_CLOSE
     int mWarning;                           // +0x170, 0x80117BDC: number of the warning
     int mIsTutorialShown;                   // +0x174, 0x80117BE0: mTutorialPopup was shown
     TutorialPopup* mTutorialPopup;          // +0x178, 0x80117C70: class TutorialPopup (RTTI)
@@ -147,7 +147,7 @@ public:
     int mFromSelectMember;                  // +0x4B0, 0x80117BF4: opened by SelectMember:
                                             // GameTask keeps its menu when it closes
     int mIgnoreNewerAutoSave;               // +0x4B4, 0x80117BF8: the player loads although the auto save is newer
-    atn::LH_Binary mStoryLogFile;           // +0x4B8, constructed at 0x80117BFC: name of the csv file of the story log
+    atn::LH_Binary mStoryLogFile;           // +0x4B8, constructed at 0x80117BFC: the csv file of the story log
     atn::SimpleArray<StoryLog> mStoryLogs;  // +0x4C0, destroyed at 0x80117F3C; the element name is from
                                             // LastWorld_tools.rso (inferred)
     float mLogScroll;                       // +0x4C8, 0x80117E18: scroll position of the story log

@@ -58,9 +58,9 @@ inline void ShopIdentify::MakeList() {
     for (int i = 0; i < num; i++) {
         Entry entry;
         entry.mIndex = i;
-        entry.mItemId = inventory->GetLostItemId(i);
+        entry.mItemId = inventory->GetUnappraisedItemId(i);
         entry.mIsIdentified = 0;
-        entry.mPrice = GetLostWeaponPrice(db::GetItem(entry.mItemId), 1.0f);
+        entry.mPrice = GetUnappraisedWeaponPrice(db::GetItem(entry.mItemId), 1.0f);
         mEntries.insert(mEntries.begin(), entry);
     }
 }
@@ -228,7 +228,7 @@ void ShopIdentify::ChangeState(int state) {
     case STATE_SELL_COUNT:
         mIsActive = 0;
         mCount = 1;
-        if (mSellItems[mSellCursor].mIsOwned != 0) {
+        if (mSellItems[mSellCursor].mIsKnown != 0) {
             mCountMax = Inventory::instance_->GetItemNum(mSellItems[mSellCursor].mItemId);
         } else {
             mCountMax = 1;
@@ -245,18 +245,18 @@ void ShopIdentify::ChangeState(int state) {
     }
 }
 
-void ShopIdentify::AcceptQuestion(int state) {
+void ShopIdentify::AcceptQuestion(int question) {
     Entry* entry = &mEntries[mListCursor];
-    if (state == STATE_QUESTION) {
+    if (question == QUESTION_IDENTIFY) {
         PlaySystemSe(28);
         ChangeState(STATE_RESULT);
         Inventory::instance_->SubMoney(entry->mPrice);
-    } else if (state == STATE_SELL_LIST) {
+    } else if (question == QUESTION_TOO_MUCH_MONEY) {
         SellItem(&mSellItems[mSellCursor], mCount);
         MakeSellList();
         PlaySystemSe(25);
         ChangeState(STATE_SELL_LIST);
-    } else if (state == STATE_TOP_MENU) {
+    } else if (question == QUESTION_SELL) {
         int next = SellIdentifiedItem(mListCursor, 1);
         PlaySystemSe(25);
         ChangeState(next);
@@ -405,7 +405,7 @@ void ShopIdentify::DrawLastState() {
             OwnedItem* item = &mSellItems[mSellCursor];
             DrawMarketPrice(item->mItemId);
             DrawEquipDetails(item->mItemId);
-            SetHelpText(item->mItemId, item->mIsOwned);
+            SetHelpText(item->mItemId, item->mIsKnown);
         }
         SetListCursor(mMaterialListBase, mMaterialList[mSellCursor - mSellTop], mSellCursor, mSellTop, 1);
     } else if (mLastState == STATE_ITEM_LIST || mLastState == STATE_RESULT) {

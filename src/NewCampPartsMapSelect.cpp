@@ -225,7 +225,7 @@ int NewCampPartsMapSelect::IsLoading() {
         return 1;
     }
     if (!mIsPartsCreated) {
-        ReadBackParameter();
+        ReadMapParams();
         mIsPartsCreated = true;
         int num = mMapParams.size();
         mPartNum = num;
@@ -1040,7 +1040,7 @@ static int GetBoardNo(const char* name) {
     return -1;
 }
 
-void NewCampPartsMapSelect::ReadBackParameter() {
+void NewCampPartsMapSelect::ReadMapParams() {
     atn::Csv csv;
     MapParam param;
     csv.SetData(mMapParamFile.GetBuffer(), mMapParamFile.GetSize());
@@ -1053,7 +1053,7 @@ void NewCampPartsMapSelect::ReadBackParameter() {
         csv.GetNextCell();
         csv.GetNextCell();
         param.mIsBattle = atn::atoi(csv.GetNextCell());
-        param.mOpenGroup = atn::atoi(csv.GetNextCell());
+        param.mPlaceType = atn::atoi(csv.GetNextCell());
         csv.GetNextCell();
         param.mOpenFlag = atn::atoi(csv.GetNextCell());
         param.mBoard = GetBoardNo(csv.GetNextCell());
@@ -1139,27 +1139,27 @@ void NewCampPartsMapSelect::MakePlaceList() {
         if ((place.mState == Place::STATE_SHOWN || place.mState == Place::STATE_OPEN) && GameTask::instance_ != 0) {
             if (isArielTavern) {
                 place.mState = Place::STATE_SHOWN;
-                if (param == 0 || param->mOpenGroup == 2) {
+                if (param == 0 || param->mPlaceType == 2) {
                     place.mState = Place::STATE_HIDDEN;
                 }
             }
             if (current != 0) {
-                switch (current->mOpenGroup) {
+                switch (current->mPlaceType) {
                     case 0:
                     case 3:
                         place.mState = Place::STATE_SHOWN;
-                        if (param == 0 || param->mOpenGroup == 2) {
+                        if (param == 0 || param->mPlaceType == 2) {
                             place.mState = Place::STATE_HIDDEN;
                         }
                         break;
                     case 1:
                     case 4:
-                        if (param == 0 || param->mOpenGroup == 2) {
+                        if (param == 0 || param->mPlaceType == 2) {
                             place.mState = Place::STATE_HIDDEN;
                         }
                         break;
                     case 2:
-                        if (param == 0 || param->mOpenGroup != 2) {
+                        if (param == 0 || param->mPlaceType != 2) {
                             place.mState = Place::STATE_HIDDEN;
                         }
                         break;

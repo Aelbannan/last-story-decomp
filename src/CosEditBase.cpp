@@ -711,10 +711,10 @@ int CosEditBase::EquipWeapon(int playerType, CharaTask* chara, WeaponItem* item,
         }
     }
     if (take != 0) {
-        if (item->mLostIndex < 0) {
+        if (item->mUnappraisedIndex < 0) {
             Inventory::instance_->SubItem(item->mItemId, 1);
         } else {
-            Inventory::instance_->RemoveLostItem(item->mLostIndex);
+            Inventory::instance_->RemoveUnappraisedItem(item->mUnappraisedIndex);
         }
     }
     mLoadSound = 14;

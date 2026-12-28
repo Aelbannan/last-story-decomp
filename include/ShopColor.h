@@ -41,7 +41,7 @@ public:
     virtual void Execute();                                   // slot 2, 0x80587250
     virtual void Draw();                                      // slot 3, 0x805873BC
     virtual void ChangeState(int state);                      // slot 5, 0x80587B74
-    virtual void AcceptQuestion(int state);                   // slot 6, 0x80587C5C
+    virtual void AcceptQuestion(int question);                // slot 6, 0x80587C5C
     virtual void ParseFile(const char* text, unsigned int size);  // slot 12, 0x80587628
     virtual int GetShopType();                                // slot 13, 0x80588680
 

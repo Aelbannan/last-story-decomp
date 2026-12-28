@@ -34,7 +34,7 @@ public:
     };
     // sizeof 0x18. The type name is descriptive.
     struct MenuItem {
-        int mNo;                       // +0x00, 0x80529308: number of the line
+        int mNo;                       // +0x00, 0x80529308: ITEM_EQUIP to ITEM_INFO
         int mIndex;                    // +0x04, 0x80529318: variable "index"
         int mTitle;                    // +0x08, 0x80529324: variable "title"
         int mTitleLang;                // +0x0C, 0x80529330: variable "titleLang"
@@ -62,7 +62,7 @@ public:
     atn::static_vector<MenuItem*, 8> mShownItems;
     atn::D2A_Task* mCampInfo3;               // +0x1B8, /data/d2anime/camp_info3.d2b
     int mInfoCursor;                         // +0x1BC, 0x8052922C: cursor of mCampInfo3
-    int mWaitFrame;                          // +0x1C0, 0x805291C4: frames until the cursor can be moved
+    int mWaitFrame;                          // +0x1C0, 0x805291C4: frames in STATE_LEAVE, the choice follows after 60
     unsigned char mUnk1C4[0x4];              // +0x1C4, never used
     GameLoadTask* mLoadTask;                 // +0x1C8, 0x805291C8: GameLoadTask of the page
     int mEnableLoad;                         // +0x1CC, 0x805291CC: variable "enableLoad"

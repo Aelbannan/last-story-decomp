@@ -253,7 +253,7 @@ struct InventorySaveData {
         Inventory::ItemStruct16_old mOldItems[OLD_ITEM_MAX];  // before version 10
     };
     PlayerEquipInfo mEquipInfos[7];         // +0x90F4
-    unsigned short mOverflowItems[0x100];   // +0x92B4, ids of the items that could not be added, minus 100000
+    unsigned short mUnappraisedItems[0x100];   // +0x92B4, ids of the unappraised weapons, minus 100000
     signed char mPlayerOrder[Inventory::PLAYER_ORDER_MAX];  // +0x94B4, Inventory::mPlayerOrder
     signed char mPlayerOrderNum;            // +0x94C6, Inventory::mPlayerOrderNum
     int mPlayTime;                          // +0x94C8, GameTask::mPlayTime

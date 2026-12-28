@@ -405,7 +405,7 @@ void CosEditProtector::ExecWeaponSelect() {
     if (mWeaponItems.size() != 0 && mCursor < (int)mWeaponItems.size()) {
         const WeaponItem& item = mWeaponItems[mCursor];
         const ArmsParam* weapon = db::GetWeaponByItemId(item.mItemId);
-        SetWeaponSkills(mEquipSelect, weapon, item.mLostIndex < 0);
+        SetWeaponSkills(mEquipSelect, weapon, item.mUnappraisedIndex < 0);
         const db::Item* param = db::GetItem(GetItemIdByWeapon(weapon));
         if (param != 0) {
             gMenuCommonTask->SetHelp(param->mHelp, 0);
@@ -444,7 +444,7 @@ void CosEditProtector::ExecWeaponSelect() {
                 WeaponItem old;
                 old.mWeapon = weapon;
                 old.mItemId = GetItemIdByWeapon(weapon);
-                old.mLostIndex = -1;
+                old.mUnappraisedIndex = -1;
                 old.mCharaId = -1;
                 old.mCanEquip = 1;
                 old.mSlot = item.mSlot;
@@ -1105,7 +1105,7 @@ void CosEditProtector::EquipBestWeapon(int playerType, CharaTask* chara, int slo
                         WeaponItem entry;
                         entry.mWeapon = weapon;
                         entry.mItemId = GetItemIdByWeapon(weapon);
-                        entry.mLostIndex = -1;
+                        entry.mUnappraisedIndex = -1;
                         entry.mCharaId = -1;
                         entry.mCanEquip = 1;
                         entry.mSlot = -1;
@@ -1136,7 +1136,7 @@ CosEditBase::WeaponItem* CosEditProtector::SwapWeapon(const NewCampTask::MemberP
                 if (item != 0) {
                     mSwapWeaponItem.mWeapon = weapon;
                     mSwapWeaponItem.mItemId = GetItemIdByWeapon(weapon);
-                    mSwapWeaponItem.mLostIndex = -1;
+                    mSwapWeaponItem.mUnappraisedIndex = -1;
                     mSwapWeaponItem.mCharaId = -1;
                     mSwapWeaponItem.mCanEquip = 1;
                     mSwapWeaponItem.mSlot = -1;
@@ -1274,7 +1274,7 @@ void CosEditProtector::ListWeapons(int playerType, int slot) {
             int id = GetItemIdByWeapon(weapon);
             entry.mWeapon = weapon;
             entry.mItemId = id;
-            entry.mLostIndex = -1;
+            entry.mUnappraisedIndex = -1;
             entry.mSlot = j;
             entry.mCharaId = db::GetCharaIdFromPlayerType(member.mPlayerType);
             entry.mCanEquip = 0;
@@ -1316,7 +1316,7 @@ void CosEditProtector::ListWeapons(int playerType, int slot) {
         for (int j = 0; j < num; j++) {
             entry.mWeapon = weapon;
             entry.mItemId = item->mId;
-            entry.mLostIndex = -1;
+            entry.mUnappraisedIndex = -1;
             entry.mCharaId = -1;
             entry.mCanEquip = 1;
             entry.mSlot = -1;
@@ -1425,7 +1425,7 @@ void CosEditProtector::UpdateWeaponList() {
             const ArmsParam* weapon = db::GetWeaponByItemId(line.mItemId);
             if (item != 0 && weapon != 0) {
                 int cell;
-                if (line.mLostIndex < 0) {
+                if (line.mUnappraisedIndex < 0) {
                     cell = Inventory::instance_->GetIconCell(item);
                     task->SetVariableString("item01", item->mName);
                 } else {
@@ -1684,13 +1684,13 @@ void CosEditProtector::SetStatusParams(int playerType, CharaStatus* status, int,
     }
     for (int i = 0; i < 5; i++) {
         char name[64];
-        sprintf(name, "%sparam", GetStatusParamName(i));
+        sprintf(name, "%sparam", GetStatusParamPrefix(i));
         task->SetVInt(name, values[i], 0);
         char arrow[64];
         char subColor[64];
-        sprintf(arrow, "%supdw_disp", GetStatusParamName(i));
-        sprintf(name, "%scol", GetStatusParamName(i));
-        sprintf(subColor, "%scolSub", GetStatusParamName(i));
+        sprintf(arrow, "%supdw_disp", GetStatusParamPrefix(i));
+        sprintf(name, "%scol", GetStatusParamPrefix(i));
+        sprintf(subColor, "%scolSub", GetStatusParamPrefix(i));
         if (diffs[i] > 0) {
             task->SetVariableFloat(arrow, 1.0f);
             task->SetVColorRGB(name, gBetterColor.r, gBetterColor.g, gBetterColor.b);
@@ -1712,7 +1712,7 @@ void CosEditProtector::SetStatusParams(int playerType, CharaStatus* status, int,
         mWeaponStatusUp[i]->SetVisible(0);
         mWeaponStatusDown[i]->SetVisible(0);
         char name[64];
-        sprintf(name, "%supdw_pos", GetStatusParamName(i));
+        sprintf(name, "%supdw_pos", GetStatusParamPrefix(i));
         atn::D2ARect rect = task->GetRect(name);
         atn::D3Anime* anime = 0;
         if (diffs[i] > 0) {

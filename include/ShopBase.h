@@ -48,7 +48,17 @@ public:
         STATE_SELL_COUNT = 6
     };
 
-    // Item that needs another one, sizeof 0x8. Added by 0x805849EC, no reader is known. The type name is descriptive.
+    // Values of mQuestion, the texts of sQuestions (ShopBase.cpp). The names are from the ids of the texts.
+    enum {
+        QUESTION_UPGRADE = 0,
+        QUESTION_UPGRADE_CURSE = 1,
+        QUESTION_FREE_UPGRADE = 2,
+        QUESTION_IDENTIFY = 3,
+        QUESTION_SELL = 4,
+        QUESTION_TOO_MUCH_MONEY = 5
+    };
+
+    // Bought item with a mNewMarkNo, sizeof 0x8. Added by 0x805849EC, no reader is known. The type name is descriptive.
     struct BoughtItem {
         int mItemId;  // +0x00, id of the item that was bought
         int mUnk04;  // +0x04, ShopItem::mNewMarkNo, never read
@@ -78,7 +88,7 @@ public:
         float mPriceRate;  // +0x48, factor of the price
         int mUnk4C;      // +0x4C, only cleared
         int mUnk50;      // +0x50, 100, never read
-        int mIsKnown;    // +0x54, 1: a weapon always succeeds (Inventory::AddItem)
+        int mIsKnown;    // +0x54, 0: a weapon is sold unappraised (Inventory::AddItem)
         int mNum;        // +0x58, how many are sold together
         int mNewMarkNo;  // +0x5C, copied to the list of the bought items
         int mCanBuy;     // +0x60, 0: message 5 instead of the sale
@@ -86,8 +96,8 @@ public:
 
     // Item of the player that can be sold. sizeof 0x5C. The type name is descriptive.
     struct OwnedItem : public ListItem {
-        int mIsOwned;            // +0x48, 1: the item is in the inventory, 0: a lost weapon (Inventory::GetLostItemId)
-        int mLostIndex;          // +0x4C, index of the lost weapon, else -1
+        int mIsKnown;            // +0x48, 0: an unappraised weapon (Inventory::GetUnappraisedItemId)
+        int mUnappraisedIndex;   // +0x4C, index of the unappraised weapon, else -1
         int mCanSell;            // +0x50, 0: it cannot be sold (0x80211648)
         const db::Item* mItem;   // +0x54, the item
         int mItemIndex;          // +0x58, index of the item (0x8021150C)
@@ -97,8 +107,8 @@ public:
     virtual ~ShopBase();                       // slot 0, 0x8057F7AC
     // The names of the slots without a comment on them are descriptive.
     virtual void ChangeState(int state) = 0;   // slot 5
-    virtual void AcceptQuestion(int state) = 0;  // slot 6
-    virtual void CloseMessage(int state);      // slot 7, 0x8057FDE4
+    virtual void AcceptQuestion(int question) = 0;  // slot 6: the player answered yes
+    virtual void CloseMessage(int no);         // slot 7, 0x8057FDE4
     virtual void UpdateOpen();                 // slot 8, 0x8057FB6C
     virtual void UpdateClose();                // slot 9, 0x8057FC28
     virtual void UpdateMessage();              // slot 10, 0x8057FD00
@@ -141,9 +151,10 @@ public:
     void BuyItem(ShopItem* item, int num);     // 0x805849EC, name descriptive: buys
     void SellItem(OwnedItem* item, int num);   // 0x80584D7C, name descriptive: sells
     // 0x80584DDC, name descriptive: price at which the shop buys an item. The factors are for all, for normal items and
-    // for items of the market; isOwned: 0 for a lost weapon.
-    int GetSellPrice(const db::Item* item, int isOwned, float rate, float itemRate, float marketRate);
-    int GetLostWeaponPrice(const db::Item* item, float rate);  // 0x80584F48, name descriptive: price of a lost weapon
+    // for items of the market; isKnown: 0 for an unappraised weapon.
+    int GetSellPrice(const db::Item* item, int isKnown, float rate, float itemRate, float marketRate);
+    // 0x80584F48, name descriptive: price of appraising a weapon, which is also its price unappraised
+    int GetUnappraisedWeaponPrice(const db::Item* item, float rate);
 
     atn::Task* mParentTask;                        // +0x48, the parent
     int mShopType;                                 // +0x4C, shop type, the second constructor argument

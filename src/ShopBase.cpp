@@ -30,7 +30,7 @@ enum {
     ROW_MAX = 10
 };
 
-// Texts of the five values: attack, magic, unused, and two defenses.
+// Texts of the five values: attack, defense, agility (always 0), magic defense and magic attack.
 static const int sParamTexts[5] = {401, 402, 405, 404, 403};
 static const int sWeaponParams[3] = {0, 4, 2};
 static const int sArmorParams[3] = {1, 3, 2};
@@ -203,7 +203,7 @@ void ShopBase::UpdateMessage() {
     }
 }
 
-void ShopBase::CloseMessage(int state) {}
+void ShopBase::CloseMessage(int no) {}
 
 void ShopBase::UpdateQuestion() {
     mItemNum = 2;
@@ -238,7 +238,7 @@ void ShopBase::UpdateSellList() {
             Inventory* inventory = Inventory::instance_;
             OwnedItem* item = &mSellItems[mSellCursor];
             int message;
-            if (item->mIsOwned != 0 && inventory->GetItemNum(item->mItemId) <= 0) {
+            if (item->mIsKnown != 0 && inventory->GetItemNum(item->mItemId) <= 0) {
                 message = 10;
             } else {
                 message = item->mCanSell != 0 ? 0 : 3;
@@ -340,10 +340,10 @@ void ShopBase::DrawSellSelect() {
     if (mSellItems.size() != 0 && mSellCursor < (int)mSellItems.size()) {
         OwnedItem* item = &mSellItems[mSellCursor];
         DrawMarketPrice(item->mItemId);
-        if (item->mIsOwned != 0) {
+        if (item->mIsKnown != 0) {
             DrawEquipDetails(item->mItemId);
         }
-        SetHelpText(item->mItemId, item->mIsOwned);
+        SetHelpText(item->mItemId, item->mIsKnown);
     }
     if (mSellItems.size() == 0) {
         mMaterialNoitem->MeltTask();
@@ -357,10 +357,10 @@ void ShopBase::DrawSellCount() {
     if (mSellItems.size() != 0 && mSellCursor < (int)mSellItems.size()) {
         OwnedItem* item = &mSellItems[mSellCursor];
         DrawMarketPrice(item->mItemId);
-        if (item->mIsOwned != 0) {
+        if (item->mIsKnown != 0) {
             DrawEquipDetails(item->mItemId);
         }
-        SetHelpText(item->mItemId, item->mIsOwned);
+        SetHelpText(item->mItemId, item->mIsKnown);
     }
     SetListCursor(mMaterialListBase, mMaterialList[mSellCursor - mSellTop], mSellCursor, mSellTop, 1);
     SetCountRow(mSellCursor - mSellTop);
@@ -375,7 +375,7 @@ void ShopBase::DrawSellItems() {
     mMaterialContent->SetVInt("myMoney", Inventory::instance_->mMoney, 0);
     if (mSellCursor < (int)mSellItems.size()) {
         OwnedItem* item = &mSellItems[mSellCursor];
-        if (item->mIsOwned != 0) {
+        if (item->mIsKnown != 0) {
             mMaterialContent->SetVInt("itemNum", inventory->GetItemNum(item->mItemId), 0);
         } else {
             mMaterialContent->SetVInt("itemNum", 1, 0);
@@ -393,7 +393,7 @@ void ShopBase::DrawSellItems() {
             const OwnedItem* entry = &mSellItems[index];
             const db::Item* item = db::GetItem(entry->mItemId);
             int cell;
-            if (entry->mIsOwned != 0) {
+            if (entry->mIsKnown != 0) {
                 mMaterialList[i]->SetVariableString("itemName", item->mName);
                 mMaterialList[i]->SetVariableNumber("num", inventory->GetItemNum(entry->mItemId), 0);
                 cell = Inventory::instance_->GetIconCell(item);
@@ -807,10 +807,10 @@ struct SellItemLess {
             itemA->mMenuCategory != db::Item::CATEGORY_ARMOR && itemB->mMenuCategory != db::Item::CATEGORY_ARMOR) {
             return a.mItemIndex < b.mItemIndex;
         }
-        if (a.mIsOwned != 0 && b.mIsOwned == 0) {
+        if (a.mIsKnown != 0 && b.mIsKnown == 0) {
             return true;
         }
-        if (a.mIsOwned == 0 && b.mIsOwned != 0) {
+        if (a.mIsKnown == 0 && b.mIsKnown != 0) {
             return false;
         }
         const ArmsParam* weaponA = 0;
@@ -825,11 +825,11 @@ struct SellItemLess {
             return weaponA->mCategory < weaponB->mCategory;
         }
         const wchar_t* nameA = itemA->mName;
-        if (a.mIsOwned == 0 && weaponA != 0) {
+        if (a.mIsKnown == 0 && weaponA != 0) {
             nameA = gGameTextList->GetText(weaponA->mKind + ID_WEAPON_UNKNOWN_NAME_NONE);
         }
         const wchar_t* nameB = itemB->mName;
-        if (b.mIsOwned == 0 && weaponB != 0) {
+        if (b.mIsKnown == 0 && weaponB != 0) {
             nameB = gGameTextList->GetText(weaponB->mKind + ID_WEAPON_UNKNOWN_NAME_NONE);
         }
         // The names without the number of upgrades
@@ -846,9 +846,9 @@ struct SellItemLess {
             *plusB = 0;
         }
         if (wcscmp(textA, textB) == 0) {
-            if (a.mIsOwned == 0 && b.mIsOwned == 0) {
+            if (a.mIsKnown == 0 && b.mIsKnown == 0) {
                 if (wcscmp(itemA->mName, itemB->mName) == 0) {
-                    return a.mLostIndex > b.mLostIndex;
+                    return a.mUnappraisedIndex > b.mUnappraisedIndex;
                 }
                 return wcscmp(itemA->mName, itemB->mName) < 0;
             }
@@ -888,8 +888,8 @@ void ShopBase::MakeSellList() {
             continue;
         }
         entry.mItemId = id;
-        entry.mIsOwned = 1;
-        entry.mLostIndex = -1;
+        entry.mIsKnown = 1;
+        entry.mUnappraisedIndex = -1;
         entry.mPrice = GetSellPrice(db::GetItem(id), 1, 1.0f, itemRate, marketRate);
         entry.mCanSell = CanSell(item);
         entry.mItem = item;
@@ -899,7 +899,7 @@ void ShopBase::MakeSellList() {
     int num = Inventory::instance_->GetAppraiseNum();
     for (int i = 0; i < num; i++) {
         const db::Item* item;
-        int id = Inventory::instance_->GetLostItemId(i);
+        int id = Inventory::instance_->GetUnappraisedItemId(i);
         item = db::GetItem(id);
         if (item == 0) {
             continue;
@@ -908,8 +908,8 @@ void ShopBase::MakeSellList() {
             continue;
         }
         entry.mItemId = id;
-        entry.mIsOwned = 0;
-        entry.mLostIndex = i;
+        entry.mIsKnown = 0;
+        entry.mUnappraisedIndex = i;
         entry.mPrice = GetSellPrice(db::GetItem(id), 0, 1.0f, 1.0f, 1.0f);
         entry.mCanSell = 1;
         entry.mItem = item;
@@ -1002,15 +1002,15 @@ void ShopBase::BuyItem(ShopItem* item, int num) {
 
 void ShopBase::SellItem(OwnedItem* item, int num) {
     int price = item->mPrice * num;
-    if (item->mIsOwned != 0) {
+    if (item->mIsKnown != 0) {
         Inventory::instance_->SubItem(item->mItemId, num);
     } else {
-        Inventory::instance_->RemoveLostItem(item->mLostIndex);
+        Inventory::instance_->RemoveUnappraisedItem(item->mUnappraisedIndex);
     }
     Inventory::instance_->AddMoney(price);
 }
 
-int ShopBase::GetSellPrice(const db::Item* item, int isOwned, float rate, float itemRate, float marketRate) {
+int ShopBase::GetSellPrice(const db::Item* item, int isKnown, float rate, float itemRate, float marketRate) {
     if (item == 0) {
         return 0;
     }
@@ -1020,7 +1020,7 @@ int ShopBase::GetSellPrice(const db::Item* item, int isOwned, float rate, float 
         }
         return marketRate * (item->mPrice * rate);
     }
-    if (isOwned == 0) {
+    if (isKnown == 0) {
         const ArmsParam* weapon = db::GetWeaponByItemId(item->mId);
         if (weapon != 0) {
             return weapon->mIdentifyPrice * rate;
@@ -1030,7 +1030,7 @@ int ShopBase::GetSellPrice(const db::Item* item, int isOwned, float rate, float 
     return itemRate * (0.5f * item->mPrice * rate);
 }
 
-int ShopBase::GetLostWeaponPrice(const db::Item* item, float rate) {
+int ShopBase::GetUnappraisedWeaponPrice(const db::Item* item, float rate) {
     if (item == 0) {
         return 0;
     }

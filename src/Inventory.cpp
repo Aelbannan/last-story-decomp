@@ -214,7 +214,7 @@ int Inventory::AddItem(int id, int num, int force, int upgrade, int* success, in
         }
     } else {
         for (int i = 0; i < num; i++) {
-            AddLostItem(id);
+            AddUnappraisedItem(id);
         }
         if (GameTask::instance_ != 0) {
             GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_APPRAISAL);
@@ -1356,56 +1356,56 @@ int Inventory::GetEquipWeapon(int slot, int charaId) const {
     return mEquipInfos[no].mWeapon[slot].mNumber;
 }
 
-void Inventory::AddLostWeapon(const int& id) {
+void Inventory::AddUnappraisedWeapon(const int& id) {
     const db::Item* item = db::GetItem(id);
-    if (item != 0 && item->mMenuCategory == db::Item::CATEGORY_WEAPON && !mOverflowItems.full()) {
-        mOverflowItems.push_back(id);
+    if (item != 0 && item->mMenuCategory == db::Item::CATEGORY_WEAPON && !mUnappraisedItems.full()) {
+        mUnappraisedItems.push_back(id);
     }
 }
 
-void Inventory::RemoveLostItem(int index) {
-    if (index < 0 || index >= (int)mOverflowItems.size()) {
+void Inventory::RemoveUnappraisedItem(int index) {
+    if (index < 0 || index >= (int)mUnappraisedItems.size()) {
         return;
     }
-    mOverflowItems.erase(mOverflowItems.begin() + index);
+    mUnappraisedItems.erase(mUnappraisedItems.begin() + index);
 }
 
-void Inventory::ClearLostItems() {
-    mOverflowItems.clear();
+void Inventory::ClearUnappraisedItems() {
+    mUnappraisedItems.clear();
 }
 
-int Inventory::GetLostItemId(int index) const {
-    if (index < 0 || index >= (int)mOverflowItems.size()) {
+int Inventory::GetUnappraisedItemId(int index) const {
+    if (index < 0 || index >= (int)mUnappraisedItems.size()) {
         return -1;
     }
-    return mOverflowItems[index];
+    return mUnappraisedItems[index];
 }
 
 int Inventory::GetOverflowItemId(int index) const {
-    if (index < 0 || index >= (int)mOverflowItems.size()) {
+    if (index < 0 || index >= (int)mUnappraisedItems.size()) {
         return -1;
     }
-    return mOverflowItems[index];
+    return mUnappraisedItems[index];
 }
 
 int Inventory::GetAppraiseNum() {
-    return mOverflowItems.size();
+    return mUnappraisedItems.size();
 }
 
 void Inventory::FinishAppraise(int index) {
-    if (index < 0 || index >= (int)mOverflowItems.size()) {
+    if (index < 0 || index >= (int)mUnappraisedItems.size()) {
         return;
     }
-    int itemIndex = GetItemIndex(mOverflowItems[index]);
+    int itemIndex = GetItemIndex(mUnappraisedItems[index]);
     if (itemIndex < 0 || ITEM_MAX <= itemIndex) {
         return;
     }
-    AddItem(mOverflowItems[index], 1, 1, 0, 0, 1, 1);
-    itemIndex = GetItemIndex(mOverflowItems[index]);
+    AddItem(mUnappraisedItems[index], 1, 1, 0, 0, 1, 1);
+    itemIndex = GetItemIndex(mUnappraisedItems[index]);
     if (0 <= itemIndex && itemIndex < ITEM_MAX) {
         mItems[itemIndex].mFlags = 1;
     }
-    mOverflowItems.erase(mOverflowItems.begin() + index);
+    mUnappraisedItems.erase(mUnappraisedItems.begin() + index);
 }
 
 void Inventory::AddMoney(int money) {

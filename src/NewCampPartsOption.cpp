@@ -499,9 +499,9 @@ void NewCampPartsOption::Draw() {
         page->GetVars().SetVariableString("dive_desc2", GetMenuText(0, 1000105));
     }
 
-    int isAuto = SetConfig::GetInstance()->GetController().mAttackType == 1;
+    int isManual = SetConfig::GetInstance()->GetController().mAttackType == 1;
     int isClassic = atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0);
-    mPages[PAGE_CONTROLLER].mItems[0].mIsShown = !isAuto;
+    mPages[PAGE_CONTROLLER].mItems[0].mIsShown = !isManual;
     mPages[PAGE_CONTROLLER2].mItems[4].mIsEnabled = isClassic;
 
     mControllerCursor->SetVisible(0);
@@ -1143,6 +1143,7 @@ void NewCampPartsOption::Item::SetNames(int value) {
 }
 
 void NewCampPartsOption::Item::SetBar(int value) {
+    // BUG: StartMove calls this only for a bar, so "bar_idx" is never set.
     if (mAnime != 0 && mAnime->GetModel() != 0 && !IsBar()) {
         mAnime->GetModel()->SetVariableFloat("bar_idx", value);
     }

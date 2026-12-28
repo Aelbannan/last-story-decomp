@@ -75,7 +75,8 @@ public:
         int mId;                 // +0x00, number of the place
         int mOpenFlag;           // +0x04, global flag that opens the place
         int mIsBattle;           // +0x08, not 0 for a battle map
-        int mOpenGroup;          // +0x0C, 0 to 4, decides which places are open together (0x80520DEC)
+        int mPlaceType;          // +0x0C, column "type" (translated): 0 dungeon, 1 town, 2 castle,
+                                 // 3 revisit without battle, 4 ship of the Gurg (0x80520DEC)
         int mBoard;              // +0x10, board: 0 "MAIN", 1 "VOLNO", 2 "GURG"
         int mPartNo;             // +0x14, number in the name of the part
         LayoutPart* mPart;       // +0x18, in mParts
@@ -146,7 +147,7 @@ public:
     void UpdateNormal();          // 0x8051FD24, name descriptive: STATE_NORMAL
     void GoToMap();               // 0x8052009C, name descriptive: goes to the selected map
     int GetCurrentPlace(int* id);  // 0x805201F0, name descriptive: number of the place where the player is
-    void ReadBackParameter();     // 0x80520638, name descriptive: reads mMapParamFile
+    void ReadMapParams();         // 0x80520638, name descriptive: reads mMapParamFile
     void MakePlaceList();         // 0x80520B08, name descriptive: fills mPlaces
     // Is the place open and is there a part for it; inlined in 0x80520B08, the name is descriptive.
     bool IsPlaceVisible(MapParam* param);
@@ -285,7 +286,7 @@ public:
     float mOpenRate;                           // +0x19B8, 0x8051BB38: 0 closed to 1 open
     float mAnimeFrame;                         // +0x19BC, 0x8051BB3C: 0 to 35, then again from 6
     float mLeaveFrame;                         // +0x19C0, 0x8051BB40: frames after the choice of a place
-    atn::LH_Binary mMapParamFile;              // +0x19C4, constructed at 0x8051BB44: name of the csv file of the places
+    atn::LH_Binary mMapParamFile;              // +0x19C4, constructed at 0x8051BB44: the csv file of the places
     atn::static_vector<MapParam, 64> mMapParams;  // +0x19CC, count and elements of 0x94 bytes
     atn::static_vector<Place, 64> mPlaces;     // +0x3ED0, count and elements of 0x1C bytes
     IdList mPlaceIds;                          // +0x45D4, filled at 0x80521078

@@ -22,7 +22,7 @@ public:
         CATEGORY_NUM = 7,
         ROW_NUM = 10,    // lines of the list
         PART_NUM = 12,
-        PART_ALL = 1,    // the board of the list
+        PART_LIST = 1,   // the board of the list
         PART_CATEGORY = 5,
     };
 
@@ -33,7 +33,7 @@ public:
         int mItemId;              // +0x00
         unsigned short mOrder;    // +0x04, from Inventory::ItemStruct::mOrder
         unsigned short mNum;      // +0x06
-        int mIsOwned;             // +0x08, 0 for the weapons that could not be added, Inventory::GetLostItemId
+        int mIsKnown;             // +0x08, 0 for an unappraised weapon, Inventory::GetUnappraisedItemId
         int mIndex;               // +0x0C, index of such a weapon, otherwise -1
         const db::Item* mItem;    // +0x10
         int mItemIndex;           // +0x14
@@ -51,7 +51,7 @@ public:
     virtual void Close();                // slot 8, 0x805179F4
     virtual void ExecutePage();          // slot 9, 0x80517AD4
     virtual void EnterPage();            // slot 10, 0x80517AF8
-    virtual void SetLayoutVisible(int pause);  // slot 13, 0x80517A60
+    virtual void SetLayoutVisible(int visible);  // slot 13, 0x80517A60
     virtual void ResetFrameOn();         // slot 16, 0x8051B7CC
     virtual int IsLoading();             // slot 17, 0x80516D30
 

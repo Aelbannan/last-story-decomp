@@ -138,7 +138,7 @@ public:
     virtual void EnterPage() {}                             // slot 10, 0x801CFC38
     virtual void ChangeState(int value);                    // slot 11, 0x8051201C
     virtual int CanClose() { return mCanClose; }               // slot 12, 0x801CFC30
-    virtual void SetLayoutVisible(int pause);               // slot 13, 0x8051120C
+    virtual void SetLayoutVisible(int visible);             // slot 13, 0x8051120C
     virtual void SetMindows(atn::MindowsFolder* folder);    // slot 14, 0x805112FC
     virtual void ResetMaterialSet();                        // slot 15, 0x80511718
     virtual void ResetFrameOn();                            // slot 16, 0x805117C0

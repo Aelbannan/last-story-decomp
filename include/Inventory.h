@@ -163,12 +163,12 @@ public:
         }
         return mItems[index].mFlags;
     }
-    // Inlined in 0x804439FC. AddLostWeapon (0x8044D404) does the same,
+    // Inlined in 0x804439FC. AddUnappraisedWeapon (0x8044D404) does the same,
     // but takes the id by reference and gives other code there.
-    void AddLostItem(int id) {
+    void AddUnappraisedItem(int id) {
         const db::Item* item = db::GetItem(id);
-        if (item != 0 && item->mMenuCategory == db::Item::CATEGORY_WEAPON && !mOverflowItems.full()) {
-            mOverflowItems.push_back(id);
+        if (item != 0 && item->mMenuCategory == db::Item::CATEGORY_WEAPON && !mUnappraisedItems.full()) {
+            mUnappraisedItems.push_back(id);
         }
     }
 
@@ -197,14 +197,14 @@ public:
     int GetEquipProtectorColor(int slot, int charaId) const;
     int GetEquipProtector(int slot, int charaId);  // 0x8044D208, name descriptive: number of an armor
     int GetEquipWeapon(int slot, int charaId) const;  // 0x8044D3A0, name descriptive: number of a weapon
-    // The items that could not be added.
-    void AddLostWeapon(const int& id);      // 0x8044D404, name descriptive: adds one if it is a weapon
-    void RemoveLostItem(int index);         // 0x8044D490, name descriptive: removes one
-    void ClearLostItems();                  // 0x8044D4F0, name descriptive: removes all
-    int GetLostItemId(int index) const;     // 0x8044D500, name descriptive: id of one, -1 if there is none
+    // The unappraised weapons.
+    void AddUnappraisedWeapon(const int& id);      // 0x8044D404, name descriptive: adds one if it is a weapon
+    void RemoveUnappraisedItem(int index);         // 0x8044D490, name descriptive: removes one
+    void ClearUnappraisedItems();                  // 0x8044D4F0, name descriptive: removes all
+    int GetUnappraisedItemId(int index) const;     // 0x8044D500, name descriptive: id of one, -1 if there is none
     int GetOverflowItemId(int index) const;  // 0x8044D530, name descriptive: the same
     int GetAppraiseNum();                   // 0x8044D560: their number
-    void FinishAppraise(int index);         // 0x8044D56C: gets one back
+    void FinishAppraise(int index);         // 0x8044D56C: appraises one and adds it
     void AddMoney(int money);               // 0x8044D678: adds money
     void SubMoney(int money);               // 0x8044D6AC, name descriptive: takes money
     void SetMoney(int money);               // 0x8044D6E0, name descriptive: sets the money
@@ -258,7 +258,7 @@ public:
     int mSubNo;                                   // +0xDB20
     int mIsMapFinished;                           // +0xDB24, GameTask::mIsDungeonFinished for the chosen map
     int mIsMapSecondPlaythrough;                  // +0xDB28, GLOBAL_FLAG_SECOND_PLAYTHROUGH for the chosen map
-    atn::static_vector<int, 256> mOverflowItems;  // +0xDB2C, items that could not be added
+    atn::static_vector<int, 256> mUnappraisedItems;  // +0xDB2C, the unappraised weapons
     CharaExpData mLearnResult;                    // +0xDF30
     int mLearnedSkill;                            // +0xDFC0, for db::GetSkillGrowth
 };

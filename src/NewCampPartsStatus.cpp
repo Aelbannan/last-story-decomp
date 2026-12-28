@@ -54,8 +54,8 @@ static const char* const sCursorNames[NewCampPartsStatus::SKILL_NUM] = {
     "lw_list_text_message_0010",
 };
 
-// Offset of the parts while the page of the hints is open.
-static const atn::Vector3 sHintOffset(500.0f, 0.0f, 0.0f);
+// Offset of the parts while the page of the options is open.
+static const atn::Vector3 sOptionOffset(500.0f, 0.0f, 0.0f);
 
 NewCampPartsStatus* NewCampPartsStatus::SetTask(NewCampTask* parent) {
     if (parent != 0) {
@@ -122,7 +122,7 @@ void NewCampPartsStatus::Draw() {
     }
     SetLayoutVisible(isActive);
 
-    atn::Vector3 target = mCampTask->GetPage() == NewCampTask::PAGE_OPTION ? sHintOffset : atn::constant::VEC3_ZERO;
+    atn::Vector3 target = mCampTask->GetPage() == NewCampTask::PAGE_OPTION ? sOptionOffset : atn::constant::VEC3_ZERO;
     mPartsOffset = atn::Lerp(mPartsOffset, target, 0.2f);
     atn::Vector3 offset = mMoveOffset * mMoveRate;
     for (int i = 0; i < mPartNum; i++) {

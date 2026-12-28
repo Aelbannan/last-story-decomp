@@ -62,7 +62,7 @@ static const MenuItemText sMenuItemTexts[8] = {
 // Entries of the list of ITEM_INFO. Names descriptive.
 enum { INFO_CONTINUE = 0, INFO_LOAD = 1, INFO_TITLE = 2, INFO_LEAVE_DUNGEON = 3 };
 
-// 0x8075D170, name descriptive: entries of the menu
+// 0x8075D170, name descriptive: entries of the list of ITEM_INFO
 static const int sNormalItems[3] = {INFO_CONTINUE, INFO_LOAD, INFO_TITLE};
 static const int sRevisitItems[3] = {INFO_LEAVE_DUNGEON, INFO_LOAD, INFO_TITLE};  // 0x8075D17C, name descriptive
 

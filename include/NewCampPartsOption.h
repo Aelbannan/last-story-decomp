@@ -132,7 +132,7 @@ public:
     virtual void Close();                              // slot 8, 0x80524DA0
     virtual void ExecutePage();                        // slot 9, 0x80524E84
     virtual void EnterPage();                          // slot 10, 0x80524E5C
-    virtual void SetLayoutVisible(int pause);          // slot 13, 0x80524C00
+    virtual void SetLayoutVisible(int visible);        // slot 13, 0x80524C00
     virtual void SetMindows(atn::MindowsFolder* folder);  // slot 14, 0x80526138
     virtual void ResetFrameOn();                       // slot 16, 0x8052624C
     virtual int IsLoading();                           // slot 17, 0x80522878

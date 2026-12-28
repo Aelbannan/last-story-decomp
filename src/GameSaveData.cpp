@@ -618,7 +618,7 @@ void InventorySaveData::Save() {
         mEquipInfos[i] = inventory->GetEquipInfo(i);
     }
     for (int i = 0; i < 0x100; i++) {
-        mOverflowItems[i] = inventory->GetOverflowItemId(i) - 100000;
+        mUnappraisedItems[i] = inventory->GetOverflowItemId(i) - 100000;
     }
     for (int i = 0; i < Inventory::PLAYER_ORDER_MAX; i++) {
         mPlayerOrder[i] = inventory->GetPlayerOrder(i);
@@ -728,9 +728,9 @@ void InventorySaveData::Load() {
         }
     }
 
-    inventory->ClearLostItems();
+    inventory->ClearUnappraisedItems();
     for (int i = 0; i < 0x100; i++) {
-        inventory->AddLostWeapon(mOverflowItems[i] + 100000);
+        inventory->AddUnappraisedWeapon(mUnappraisedItems[i] + 100000);
     }
     for (int i = 0; i < Inventory::PLAYER_ORDER_MAX; i++) {
         inventory->mPlayerOrder[i] = mPlayerOrder[i];

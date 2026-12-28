@@ -240,8 +240,8 @@ void ShopColor::ChangeState(int state) {
     }
 }
 
-void ShopColor::AcceptQuestion(int state) {
-    if (state == STATE_SELL_LIST) {
+void ShopColor::AcceptQuestion(int question) {
+    if (question == QUESTION_TOO_MUCH_MONEY) {
         SellItem(&mSellItems[mSellCursor], mCount);
         MakeSellList();
         PlaySystemSe(25);

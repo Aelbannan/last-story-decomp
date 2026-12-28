@@ -21,12 +21,12 @@ extern const atn::Color gSameColor;    // for the same one, in the equipment pag
 extern const atn::Color gShopSameColor;  // for the same one, in the shop
 
 const wchar_t* GetMenuText(const MenuTextId* text);  // 0x80116EB8, name descriptive: the text of a reference
-// 0x80116FC0, name descriptive: menu text by number; list 1 is gGameTextList, list 0 the texts of the D2A_Common object
-// (0x801F3E20)
+// 0x80116FC0, name descriptive: menu text by number; list 1 is gGameTextList, list 0 the texts of
+// atn::D2A_Manager
 const wchar_t* GetMenuText(int list, int index);
 // 0x801170C8, name descriptive: a menu text with an argument
 const wchar_t* GetMenuTextFormat(int list, int index, const wchar_t* argument);
-const char* GetStatusParamName(int index);         // 0x80117200, name descriptive: name of a value of the status page
+const char* GetStatusParamPrefix(int index);  // 0x80117200, name descriptive: "atk_" to "matk_", prefix of variables
 // 0x80117214, name descriptive: index in Inventory::ColorSet for a palette place
 int GetPaletteColorIndex(int index);
 // 0x80117228, name descriptive: plays a menu sound by its number (name table at 0x807368F8)

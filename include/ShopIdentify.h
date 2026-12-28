@@ -23,7 +23,7 @@ public:
 
     // Item that is not identified yet, one line of the list. sizeof 0x10.
     struct Entry {
-        int mIndex;         // +0x00, for Inventory::GetLostItemId
+        int mIndex;         // +0x00, for Inventory::GetUnappraisedItemId
         int mItemId;        // +0x04
         int mPrice;         // +0x08
         int mIsIdentified;  // +0x0C, 1 after the player has paid
@@ -38,7 +38,7 @@ public:
     virtual void Execute();           // slot 2, 0x80588B1C
     virtual void Draw();              // slot 3, 0x80588BE4
     virtual void ChangeState(int state);  // slot 5, 0x80588E28: changes the state
-    virtual void AcceptQuestion(int state);  // slot 6, 0x8058910C: the player answered yes
+    virtual void AcceptQuestion(int question);  // slot 6, 0x8058910C: the player answered yes
     virtual void CloseMessage(int no);  // slot 7, 0x80589274: the message was closed
     virtual int GetShopType();        // slot 13, 0x8058A3A8
     virtual void RefreshList();       // slot 14, 0x8058A394: makes the list again

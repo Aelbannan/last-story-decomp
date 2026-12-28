@@ -307,7 +307,7 @@ void ShopBuySell::ChangeState(int state) {
     case STATE_SELL_COUNT:
         mIsActive = 0;
         mCount = 1;
-        if (mSellItems[mSellCursor].mIsOwned != 0) {
+        if (mSellItems[mSellCursor].mIsKnown != 0) {
             mCountMax = Inventory::instance_->GetItemNum(mSellItems[mSellCursor].mItemId);
         } else {
             mCountMax = 1;
@@ -317,8 +317,8 @@ void ShopBuySell::ChangeState(int state) {
     }
 }
 
-void ShopBuySell::AcceptQuestion(int state) {
-    if (state == STATE_SELL_LIST) {
+void ShopBuySell::AcceptQuestion(int question) {
+    if (question == QUESTION_TOO_MUCH_MONEY) {
         SellItem(&mSellItems[mSellCursor], mCount);
         MakeSellList();
         PlaySystemSe(25);
@@ -410,7 +410,7 @@ void ShopBuySell::DrawLastState() {
             OwnedItem* item = &mSellItems[mSellCursor];
             DrawMarketPrice(item->mItemId);
             DrawEquipDetails(item->mItemId);
-            SetHelpText(item->mItemId, item->mIsOwned);
+            SetHelpText(item->mItemId, item->mIsKnown);
         }
         SetListCursor(mMaterialListBase, mMaterialList[mSellCursor - mSellTop], mSellCursor, mSellTop, 1);
     }

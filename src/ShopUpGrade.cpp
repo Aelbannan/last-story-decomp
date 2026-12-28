@@ -37,7 +37,7 @@ enum {
     EXTRA_ITEM_ID = 1000000
 };
 
-// Texts of the five values: attack, magic, unused, and two defenses.
+// Texts of the five values: attack, defense, agility (always 0), magic defense and magic attack.
 static const int sParamTexts[5] = {401, 402, 405, 404, 403};
 static const int sWeaponParams[ShopUpGrade::PARAM_MAX] = {0, 4, 2};
 static const int sArmorParams[ShopUpGrade::PARAM_MAX] = {1, 3, 2};
@@ -379,7 +379,7 @@ void ShopUpGrade::ChangeState(int state) {
     case STATE_SELL_COUNT:
         mIsActive = 0;
         mCount = 1;
-        if (mSellItems[mSellCursor].mIsOwned != 0) {
+        if (mSellItems[mSellCursor].mIsKnown != 0) {
             mCountMax = Inventory::instance_->GetItemNum(mSellItems[mSellCursor].mItemId);
         } else {
             mCountMax = 1;
@@ -436,8 +436,8 @@ void ShopUpGrade::ChangeWeapon(int playerType, int slot, const ArmsParam* weapon
     }
 }
 
-void ShopUpGrade::AcceptQuestion(int state) {
-    if (state == STATE_OPEN || state == STATE_CLOSE) {
+void ShopUpGrade::AcceptQuestion(int question) {
+    if (question == QUESTION_UPGRADE || question == QUESTION_UPGRADE_CURSE) {
         Entry* entry = &mEntries[mListCursors[mTab]];
         const db::Item* item = db::GetItem(entry->mItemId);
         if (item != 0) {
@@ -482,7 +482,7 @@ void ShopUpGrade::AcceptQuestion(int state) {
             GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_UPGRADE_TUTORIAL, 0, 0);
         }
         mUpgradeEffectIndex = -1;
-        if (state == STATE_CLOSE) {
+        if (question == QUESTION_UPGRADE_CURSE) {
             PlaySystemSe(27);
         } else {
             PlaySystemSe(28);
@@ -494,13 +494,13 @@ void ShopUpGrade::AcceptQuestion(int state) {
             }
         }
         ChangeState(STATE_LOADING);
-    } else if (state == STATE_MESSAGE) {
+    } else if (question == QUESTION_FREE_UPGRADE) {
         if (GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_UPGRADE_TUTORIAL)) {
             GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_UPGRADE_TUTORIAL, 0, 0);
         }
         PlaySystemSe(1);
         ChangeState(STATE_CLOSE);
-    } else if (state == STATE_SELL_LIST) {
+    } else if (question == QUESTION_TOO_MUCH_MONEY) {
         SellItem(&mSellItems[mSellCursor], mCount);
         MakeSellList();
         PlaySystemSe(25);
@@ -760,7 +760,7 @@ void ShopUpGrade::DrawLastState() {
             const OwnedItem* item = &mSellItems[mSellCursor];
             DrawMarketPrice(item->mItemId);
             DrawEquipDetails(item->mItemId);
-            SetHelpText(item->mItemId, item->mIsOwned);
+            SetHelpText(item->mItemId, item->mIsKnown);
         }
         SetListCursor(mMaterialListBase, mMaterialList[mSellCursor - mSellTop], mSellCursor, mSellTop, 1);
     } else {
@@ -991,10 +991,10 @@ struct WeaponValueLess {
 };
 
 // Does this kind of shop upgrade the armor?
-static bool IsShopArmor(int shopType, const EquipParam* armor) {
+static bool IsShopArmor(int kind, const EquipParam* armor) {
     bool result = false;
     if (armor != 0) {
-        switch (shopType) {
+        switch (kind) {
         case 0:
         case 1:
             if (!(armor->mType >= EquipParam::TYPE_DRESS_MEN && armor->mType <= EquipParam::TYPE_DRESS_WOMEN_2)) {
@@ -1102,7 +1102,7 @@ void ShopUpGrade::MakeList() {
     if (mTab == CATEGORY_WEAPON) {
         int num = inventory->GetAppraiseNum();
         for (int i = 0; i < num; i++) {
-            AddEntry(inventory->GetLostItemId(i), -1, -1, 0);
+            AddEntry(inventory->GetUnappraisedItemId(i), -1, -1, 0);
         }
     }
     DeleteUnusedUpgradeItems();

@@ -11,7 +11,6 @@
 #include "atn/StringUtil.h"
 #include "db/Item.h"
 
-// Sounds of the menus.
 // 0x807368F8, name descriptive: sounds of PlaySystemSe
 static const char* const sSystemSe[] = {
     "SE_UICOM_009",
@@ -53,7 +52,7 @@ static const char* const sSystemSe[] = {
 
 static const char* const sParamPrefixes[] = {"atk_", "def_", "agi_", "mdef_", "matk_"};  // 0x807369AC, name descriptive
 
-static const int sParamOrder[] = {5, 7, 2, 4, 6, 0, 1, 3};  // 0x807369C0, name descriptive: order of the parameters
+static const int sPaletteOrder[] = {5, 7, 2, 4, 6, 0, 1, 3};  // 0x807369C0, name descriptive: the color of each place
 
 // Category of the items in a menu, sizeof 0x1C. The names are descriptive.
 struct ItemCategory {
@@ -110,12 +109,12 @@ const wchar_t* GetMenuTextFormat(int list, int index, const wchar_t* argument) {
     return sMenuTextBuffer;
 }
 
-const char* GetStatusParamName(int index) {
+const char* GetStatusParamPrefix(int index) {
     return sParamPrefixes[index];
 }
 
 int GetPaletteColorIndex(int index) {
-    return sParamOrder[index];
+    return sPaletteOrder[index];
 }
 
 atn::SoundHandle PlaySystemSe(int sound) {
