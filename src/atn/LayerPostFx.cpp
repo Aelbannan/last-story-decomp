@@ -14,7 +14,7 @@ void LayerPostFx::Render(RenderCommand* list) {
     for (; list != 0; list = list->mNext) {
         gPostFxManager->ClearBuffers();
         list->mRender->Render(manager);
-        gPostFxManager->fn_800A9794();
+        gPostFxManager->EndBuffers();
     }
 }
 

@@ -732,7 +732,8 @@ public:
     int GetAiTargetParamNo() const;                      // 0x8017AC08, name descriptive: number of mAiParams[1]
     float GetSkillScale() const;  // 0x8017AC24, name descriptive
     void LeaveSeat(int clear);  // 0x8017AC44, name descriptive: stops moving; clear also clears mSeatChara
-    bool fn_8017B16C() const;
+    // 0x8017B16C, a second function with the code of ChangesArmsInHide, called when a chanting character is hit; own name unknown
+    bool ChangesArmsInHideSecond() const;
     void ClearPathIndex();                               // 0x8017BC4C, name descriptive: no entry of mPathPoints
     bool GetControlLock() const;                         // 0x8017C9A0, name descriptive: bit 0x10 of mCharaFlags
     bool fn_8017CB2C() const;  // bit 0x400 of mPointFlags or one of three character ids
@@ -746,7 +747,6 @@ public:
     const atn::Vector3& GetSkillTargetPosition() const { return mSkillPlace.mTarget; }  // inlined in 0x80387548 and 0x8038BD78
     const SkillPlace& GetSkillPlace() const { return mSkillPlace; }  // 0x803D6FDC, weak; also inlined in 0x80387548
     float GetInertia() const { return mInertia; }  // inlined in 0x803CB044; the name is descriptive
-    void SetPushVelocity(const atn::Vector3& pushVelocity) { mPushVelocity = pushVelocity; }  // inlined in the constructor of ControlJump; the name is descriptive
     void SetInertia(float inertia) { mInertia = inertia; }  // inlined in 0x801A90E4; the name is descriptive
     float GetMoveSpeed() const { return mMoveSpeed; }  // inlined in 0x8039F9A4; the name is descriptive
     int GetScriptID() const { return mScriptID; }                        // inlined in 0x8054A0A0 and 0x803EE45C; the name is descriptive
@@ -757,7 +757,6 @@ public:
     const atn::Vector3& GetScale() const { return mScale; }         // 0x803727D4, name descriptive
     const atn::Vector3& GetDirection() const { return mRotation; }  // 0x8012A1B8
     CharaSightControl& GetSightControl() { return mSightControl; }  // 0x80373094, name descriptive
-    chr::ControlBase* fn_80318F90() const { return mControl.get(); }  // 0x80318F90
     bool IsPlayer() const { return mType == TYPE_PLAYER; }                    // 0x800F7F80
 
     // Weak functions in the game, names unknown or descriptive.
@@ -767,14 +766,15 @@ public:
         return direction;
     }
     int GetType() const { return mType; }
-    bool HasPoint() const { return mPathIndex >= 0 && mPathEnabled; }  // descriptive name, inlined in 0x8011CD84
     bool IsNpc() const { return mType == TYPE_NPC || mType == 4; }    // 0x800F7F60, name descriptive
     int GetAttractHate() const { return mAttractHate; }           // 0x800F5300
     unsigned int GetBoss() const { return mBoss; }           // 0x803D70A8
     int IsInactive() const { return mInactive; }                // inlined at 0x80246DA4 and 0x802474D8
     int GetActionMode() const { return mActionMode; }           // 0x80382A00
     int GetHideSide() const { return mHideSide; }                   // 0x8038B648
+    // The version for a const character, which GameCamera uses, and the other one.
     chr::ControlBase* GetControl() const { return mControl.get(); }  // 0x80387540
+    chr::ControlBase* GetControl() { return mControl.get(); }        // 0x80318F90
     int GetCtrlMode() const { return mCtrlMode; }               // 0x80267B20
     int GetCtrlModeSub() const { return mCtrlModeSub; }                   // 0x80267B28
     int GetStoneTime() const { return mStoneTime; }                   // 0x805ABD70
@@ -821,7 +821,8 @@ public:
     float GetCollisionHeight() const { return mCollisionHeight; }                        // inlined in 0x8017C4C4, name descriptive
     bool IsShootWaitEnd() const { return mShootWait <= 0; }  // 0x8013C444, name descriptive
     Arms* GetMainArms() const { return mMainArms; }                        // 0x8013C458
-    Arms* fn_803D71D4() const { return mMainArms; }                      // 0x803D71D4, weak, the same code
+    // A second weak function with the code of GetMainArms: GameUI::UpdateScreen calls both. Its own name is unknown.
+    Arms* GetMainArmsSecond() const { return mMainArms; }                  // 0x803D71D4
     void SetGuard(int guard) { mGuard = guard; }             // 0x8013C460
     void SetGuardStance(int a) { mGuardStance = a; }                   // 0x801C1050
     void SetLookTarget(CharaTask* target) { mLookTarget = target; }            // 0x8013C470
@@ -846,7 +847,7 @@ public:
     int IsSwallowed() const { return mSwallowed; }                     // inlined in 0x801004FC
     const atn::Vector3& GetVelocity() const { return mVelocity; }
     void SetVelocity(const atn::Vector3& velocity) { mVelocity = velocity; }  // inlined in chr/ControlDamage.cpp
-    void fn_80198514(const atn::Vector3& pushVelocity) { mPushVelocity = pushVelocity; }  // 0x80198514
+    void SetPushVelocity(const atn::Vector3& pushVelocity) { mPushVelocity = pushVelocity; }  // 0x80198514, name descriptive
     atn::static_vector<Arms*, 8>& GetArmsList() { return mArms; }  // 0x80266FA4, name descriptive
 
     // Inlined in 0x8013CB68 (0x80140588 has it written out), the name is descriptive: how much of the angle it turns by in one frame.
@@ -943,7 +944,6 @@ public:
 
     // Inlined checks, names descriptive. The same code is at 0x801AE6D4 and 0x80441F50.
     int IsVisible() const { return !((mCharaFlags & 8) == 8); }  // inlined at 0x80251A30, see SetVisible
-    bool HasHideSide() const { return mHide && mHideSide != 0; }  // descriptive
     // The change of mPushVelocity in one frame. Inlined in the functions that move a character, the name is descriptive.
     static atn::Vector3 GetBrake(const atn::Vector3& push, float step) {
         return atn::Vector3(push.x * MIN(1.0f, (1.0f - 0.8f) * step), push.y * MIN(1.0f, (1.0f - 0.8f) * step),
@@ -953,6 +953,11 @@ public:
     // condition 5
     bool IsDead() const {  // name descriptive: COND_DEAD
         return (mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD;
+    }
+    // Inlined in 0x800E589C and 0x80109F7C, name descriptive.
+    bool IsAttackAction() const {
+        return mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub >= CTRL_SUB_ATTACK &&
+               mCtrlModeSub < CTRL_SUB_ATTACK_SETUP;
     }
     bool IsRunningAlive() const { return IsRunning() && !IsDead(); }  // name descriptive: runs and is not dead
     int IsFrozenOrDeleted() const { return IsFreezeTask() || IsDeletedTask(); }  // inlined in 0x8056B3D8, name descriptive

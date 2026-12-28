@@ -75,7 +75,7 @@ public:
         int GetInt() const { return mInt; }                // 0x80551D2C, name descriptive: a selection
         int GetActorId() const { return mInt; }            // 0x80551D70, name descriptive: number of an actor
         unsigned int GetNodeId() const { return mInt; }    // 0x80551D8C, name descriptive: CRC of the name of a node
-        int fn_80552028() const { return mInt; }           // number of a path
+        int GetDataId() const { return mInt; }             // 0x80552028, name descriptive: number of a path or a pose
         Flag GetFlag() const { return mFlag; }             // 0x80224610, name descriptive: a flag
         float GetFloat() const { return mFloat; }          // 0x80224600, name descriptive
         int GetFrame() const { return mInt; }              // 0x80224608, name descriptive: a frame
@@ -122,11 +122,13 @@ public:
     virtual ~Action();
     virtual void SetParamInt(int index, int value);  // slot 1, 0x8053A3D0, name descriptive
 
-    Section* GetSection();  // 0x805381A4, name descriptive
-    Section* fn_805381B0();
+    // The pairs of functions with the same code are the versions for a const action and for one that is not: DebugInfo,
+    // which only reads, calls one of each pair, the code that runs or changes the actions the other one.
+    Section* GetSection();              // 0x805381A4, name descriptive
+    const Section* GetSection() const;  // 0x805381B0
     Cut* GetCut();  // 0x805381BC, name descriptive
-    Sequence* GetSequence() const;  // 0x805381CC, name descriptive
-    Sequence* fn_805381E0();
+    Sequence* GetSequence();              // 0x805381CC, name descriptive
+    const Sequence* GetSequence() const;  // 0x805381E0
     atn::Vector3 GetParamVector(int index);  // 0x805381F4, name descriptive
     atn::Vector3 GetActorPosition(int index) const;  // 0x805382C0, name descriptive
     atn::Vector3 GetNodePosition(int index);  // 0x805384D0, name descriptive
@@ -136,10 +138,10 @@ public:
     void SetParamRotation(int index, const atn::Vector3& value);  // 0x80538CE4, name descriptive
     void ParamToWorld(int index);  // 0x80538DC8, name descriptive
     void ParamToWorldDirection(int index);  // 0x80538FD8, name descriptive
-    int GetParamIndex(unsigned int id);  // 0x805391E8, name descriptive
-    Param* FindParam(unsigned int id);  // 0x805392C0, name descriptive
-    Param* FindParam(const char* name) { return FindParam(CalcCrc32(name, 0)); }  // weak at 0x802245C0, name descriptive
-    Param* fn_80539334(unsigned int id);
+    int GetParamIndex(unsigned int id) const;  // 0x805391E8, name descriptive
+    const Param* FindParam(unsigned int id) const;  // 0x805392C0, name descriptive
+    const Param* FindParam(const char* name) const { return FindParam(CalcCrc32(name, 0)); }  // weak at 0x802245C0, name descriptive
+    Param* FindParam(unsigned int id);  // 0x80539334
     float GetRate(int frame) const;  // 0x805393A8, name descriptive
     int AddForcePoint(const ForcePoint& point);  // 0x805393FC, name descriptive
     // 0x8053985C, name descriptive
@@ -147,11 +149,8 @@ public:
     float GetForce(float rate) const;  // 0x8053A2EC, name descriptive
 
     bool HasParam(int index) const { return index >= 0 && index < (int)mParams.size(); }
+    // 0x80551D34, name descriptive; small functions inline it.
     Param* GetParam(int index) {
-        return HasParam(index) ? &mParams[index] : 0;
-    }
-    // The same out of line, for large functions.
-    Param* fn_80551D34(int index) {
         return HasParam(index) ? &mParams[index] : 0;
     }
     int GetLength() const { return mEndFrame - mStartFrame; }  // inlined in 0x8055A4A0, descriptive

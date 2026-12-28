@@ -54,7 +54,7 @@ void Em002Skelton::DamageReaction(AttackInfo& info) {
         if (mCtrlMode != CONTROL_MODE_PROGRAM || mCtrlModeSub != CTRL_SUB_FALL_DEAD) {
             StartKnockdown(info.mDirection * 5.0f, 46, 0);
         }
-        fn_800EB49C();
+        Die();
     }
     if (IsLiving() && (mStatus.mCondition & CharaStatus::COND_STONE) != CharaStatus::COND_STONE &&
         mAIData.mPick.mState >= 2) {

@@ -393,7 +393,7 @@ public:
     signed char mMagFilter;           // +0x15
 };
 
-// Inlined in 0x80094958 and in the enemies, the name is descriptive.
+// Weak at 0x80316FC0, inlined in 0x80094958 and in the enemies; the name is descriptive.
 inline GXColor ToGXColor(const Color& color) {
     GXColor result;
     result.r = 255.0f * color.r;
@@ -560,16 +560,6 @@ inline Color fn_8000DD14(const GXColor& color) {
     result.g = color.g / 255.0f;
     result.b = color.b / 255.0f;
     result.a = color.a / 255.0f;
-    return result;
-}
-
-// Weak at 0x80316FC0, name unknown.
-inline GXColor fn_80316FC0(const Color& color) {
-    GXColor result;
-    result.r = 255.0f * color.r;
-    result.g = 255.0f * color.g;
-    result.b = 255.0f * color.b;
-    result.a = 255.0f * color.a;
     return result;
 }
 

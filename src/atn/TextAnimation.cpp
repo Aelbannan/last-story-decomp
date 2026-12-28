@@ -12,8 +12,8 @@
 
 namespace atn {
 
-// Weak at 0x800DAD48: the same body as floorf, but another function.
-inline float fn_800DAD48(float value) {
+// Weak at 0x800DAD48, name descriptive: the same body as floorf, but another function.
+inline float Floor(float value) {
     return (float)floor(value);
 }
 
@@ -289,8 +289,8 @@ void TextAnimation::AddText(const Text& text) {
         speed = 0.1f;
     }
     float duration = mCharTime / speed;
-    mInterval.push_back(fn_800DAD48(mCharTime * mIntervalRate / speed));
-    mDuration.push_back(fn_800DAD48(duration));
+    mInterval.push_back(Floor(mCharTime * mIntervalRate / speed));
+    mDuration.push_back(Floor(duration));
 }
 
 void TextAnimation::ShowAll() {

@@ -1132,7 +1132,7 @@ void LastCocoonQuadruped::UpdateAction16() {
         HomingBullet& bullet = BattleTask::instance_->mHomingBullet[i];
         if (bullet.IsUsed() && bullet.GetParam().mSkill != 0 && bullet.GetParam().mSkill->mId == 0x5BA &&
             bullet.GetOwner() != this) {
-            bullet.SetFlags(0x800);
+            bullet.AddFlags(0x800);
         }
     }
 }

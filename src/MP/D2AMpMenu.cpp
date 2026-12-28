@@ -1049,7 +1049,7 @@ void D2AMpMenu::Draw() {
         mConnect->ClearFlag4();
         if (gNetManager->GetNetThread()->GetCommand() == 8 || gNetManager->GetNetThread()->GetIdle() == 1) {
             if (!gManager2->IsJoinWaiting()) {
-                if (gNetManager->GetByteC0() == 1) {
+                if (gNetManager->GetIsProcessingByte() == 1) {
                     mCancelTime++;
                 } else {
                     mCancelTime = 0;

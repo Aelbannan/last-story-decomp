@@ -723,7 +723,7 @@ int Sequence::GetCutIndex(const Cut* cut) const {
     return -1;
 }
 
-Cut* Sequence::fn_805411E0() const {
+const Cut* Sequence::GetCurrentCut() const {
     if (mCurrentCutIndex < 0 || mCurrentCutIndex >= (short)mCuts.size()) {
         return 0;
     }

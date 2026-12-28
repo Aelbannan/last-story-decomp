@@ -299,7 +299,7 @@ void Bullet::CheckHits() {
                 float dot = normal.Dot(mVelocity);
                 atn::Vector3 velocity = mVelocity - normal * 2.0f * dot;
                 velocity += mVelocity * 0.75f;
-                velocity += mVelocity.CrossProduct(atn::Vector3(0.0f, 1.0f, 0.0f)) * (RANDOM_RATE() * 0.4f - 0.2f);
+                velocity += mVelocity.Cross(atn::Vector3(0.0f, 1.0f, 0.0f)) * (RANDOM_RATE() * 0.4f - 0.2f);
                 velocity.Normalize();
                 velocity *= mVelocity.GetLength();
                 if ((mFlags & 0x400) == 0x400) {
@@ -473,7 +473,7 @@ void Bullet::HitEntry(const atn::ColliResult& entry) {
             mVelocity *= -1.0f;
             mVelocity.Normalize();
         } else {
-            mVelocity = mHitChara->GetFront().CrossProduct(atn::Vector3(0.0f, 1.0f, 0.0f)) + mHitChara->GetFront();
+            mVelocity = mHitChara->GetFront().Cross(atn::Vector3(0.0f, 1.0f, 0.0f)) + mHitChara->GetFront();
             mVelocity.Normalize();
         }
         mVelocity = (mVelocity + atn::Vector3(0.0f, 2.5f, 0.0f)) * 0.5f;

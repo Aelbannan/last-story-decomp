@@ -62,8 +62,9 @@ public:
         return alpha << 24 | red << 16 | green << 8 | blue;
     }
 
-    // Weak at 0x801FF778, the same as ToArgb; the name is unknown.
-    unsigned int fn_801FF778() const {
+    // Weak at 0x801FF778, a second function with the code of ToArgb (0x800F8348): D2A_Window::Draw calls both. Its own
+    // name is unknown.
+    unsigned int ToArgbSecond() const {
         unsigned int red = ToByte(r);
         unsigned int green = ToByte(g);
         unsigned int blue = ToByte(b);

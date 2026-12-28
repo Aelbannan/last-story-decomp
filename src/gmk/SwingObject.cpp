@@ -175,9 +175,9 @@ SwingObject::~SwingObject() {}
 
 bool SwingObject::Query() {
     if (CheckCommonState() == 0 && !mModel.IsLoading() && !mEffect.IsLoading()) {
-        mNodeMatrices[0] = mModel.GetNodeMtx(mWork.mNodes[0]);
-        mNodeMatrices[1] = mModel.GetNodeMtx(mWork.mNodes[1]);
-        mNodeMatrices[2] = mModel.GetNodeMtx(mWork.mNodes[2]);
+        mNodeMatrices[0] = mModel.GetNodeMatrixByCrc(mWork.mNodes[0]);
+        mNodeMatrices[1] = mModel.GetNodeMatrixByCrc(mWork.mNodes[1]);
+        mNodeMatrices[2] = mModel.GetNodeMatrixByCrc(mWork.mNodes[2]);
         if (mNodeMatrices[0] != 0 && mNodeMatrices[1] != 0 && mNodeMatrices[2] != 0) {
             mModel.SetNodeCallback(boost::bind(&SwingObject::TurnNode, this, _1, _2));
             mModel.AddCallbackNodeByCrc(mWork.mNodes[0]);

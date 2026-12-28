@@ -132,7 +132,7 @@ public:
     CharaTask* GetChara();                          // 0x800128FC, the name is in LastWorld_tools.rso
     const CharaTask* GetChara() const;               // 0x80012934, name descriptive: the same
     atn::Model* GetModel();  // 0x8001296C, name descriptive
-    const atn::Model* fn_80012A1C() const;
+    const atn::Model* GetModel() const;
     // 0x80012AC4, name descriptive: 0 is the actor itself
     const atn::Matrix3x4* GetNodeMatrix(unsigned int nodeId) const;
 
@@ -154,7 +154,7 @@ public:
     void EndEyes(float speed);                                        // 0x80013530, name descriptive: ends it
     void ResetMaterials();  // 0x80013558, name descriptive: puts the colours and the visibility of the materials back
 
-    int GetState() const { return mState; }
+    int GetState() const { return mState; }  // 0x80551E90, name descriptive
     // Inlined in 0x80011E98; the name is descriptive.
     CharaTask* GetCharaObject() const;
     // Inlined in 0x8000FAE8; the names are descriptive.
@@ -176,7 +176,6 @@ public:
     atn::Vector3 GetStartRotation() const { return mStartRotation; }  // 0x80551E18, name descriptive
     void SetStartRotation(const atn::Vector3& rotation) { mStartRotation = rotation; }  // 0x80551E2C, name descriptive
     void SetStartPosition(atn::Vector3& position) { mStartPosition = position; }  // 0x80551E40, name descriptive
-    int fn_80551E90() const { return mState; }
     atn::Vector3 GetPathPosition(float rate) { return mPath.GetPosition(rate); }  // 0x80552030, name descriptive
     void SetDirection(const atn::Vector3& direction);  // 0x805521DC, name descriptive: turns it into the direction
 

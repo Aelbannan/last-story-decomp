@@ -33,7 +33,7 @@ ControlCdnStone::ControlCdnStone(CharaTask* owner, int a)
     if (mOwner->mHide) {
         mOwner->EndHide();
     }
-    if (mOwner->HasHideSide()) {
+    if (mOwner->IsHidingAtSide()) {
         mOwner->EndHideSide();
     }
     if (mOwner->mCrouch) {
@@ -132,7 +132,7 @@ ControlCdnParalyzed::ControlCdnParalyzed(CharaTask* owner) : ControlBase(owner) 
     if (mOwner->mHide) {
         mOwner->EndHide();
     }
-    if (mOwner->HasHideSide()) {
+    if (mOwner->IsHidingAtSide()) {
         mOwner->EndHideSide();
     }
     if (mOwner->mCrouch) {
@@ -255,7 +255,7 @@ ControlCdnSleep::ControlCdnSleep(CharaTask* owner) : ControlBase(owner), mUnk08(
     if (mOwner->mHide) {
         mOwner->EndHide();
     }
-    if (mOwner->HasHideSide()) {
+    if (mOwner->IsHidingAtSide()) {
         mOwner->EndHideSide();
     }
     if (mOwner->mCrouch) {

@@ -191,11 +191,11 @@ static int HasUsableArrow() {
 // Is the versus or the cooperation mode of the network game running?
 static bool IsMpMode01() {
     return MP::Manager2::Instance() != 0 &&
-           (MP::Manager2::Instance()->GetMode540() == 0 || MP::Manager2::Instance()->GetMode540() == 1);
+           (MP::Manager2::Instance()->GetMode() == 0 || MP::Manager2::Instance()->GetMode() == 1);
 }
 
 static bool IsMpMode1() {
-    return MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->GetMode540() == 1;
+    return MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->GetMode() == 1;
 }
 
 static bool IsEvent() {
@@ -1114,7 +1114,7 @@ int CharaTask::CalcAIMovement(float* length, atn::Vector3* rotation, float* spee
                     }
                 }
                 atn::Vector3 direction = mAIData.mTarget->GetPosition() - mPosition;
-                if (atn::fn_80122560(direction.y) > 30.0f) {
+                if (atn::math::Abs(direction.y) > 30.0f) {
                     direction.y = 0.0f;
                 }
                 *length = direction.GetLength();
@@ -1192,7 +1192,7 @@ int CharaTask::CalcAIMovement(float* length, atn::Vector3* rotation, float* spee
                 } else if (mAIData.mActModeSub == 1) {
                     mAIData.mActFrame++;
                     atn::Vector3 direction = mAIData.GetTargetPosition(0) - mPosition;
-                    if (atn::fn_80122560(direction.y) > 30.0f) {
+                    if (atn::math::Abs(direction.y) > 30.0f) {
                         direction.y = 0.0f;
                     }
                     *length = direction.GetLength();
@@ -2964,7 +2964,6 @@ static inline bool IsFriendSteered(const CharaTask* chara) {
     return IsHoldBackFriendInGame(chara) && GameTask::instance_->fn_803761BC();
 }
 
-static inline bool HasSword(const CharaTask* chara) { return chara->mMainArms != 0 && chara->mMainArms->mCategory == 0; }
 static inline bool IsSwordType(const CharaTask* chara) {
     return chara->mParam->mArmsType == 0 || chara->mParam->mArmsType == 1;
 }
@@ -3637,7 +3636,7 @@ static bool IsTownMap() {
 
 // Is this the multiplayer mode 2?
 static bool IsMpMode2() {
-    return MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->GetMode540() == 2;
+    return MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->GetMode() == 2;
 }
 
 void CharaTask::UpdateCollision() {
@@ -5457,7 +5456,7 @@ void CharaTask::StartHitReaction(int hitId, const atn::Vector3& direction, const
         (mSkill->mType == db::Skill::TYPE_MAGIC || mSkill->mType == db::Skill::TYPE_MAGIC_CIRCLE)) {
         power = 0.0f;
     }
-    if (fn_8017B16C() && mCtrlMode == CONTROL_MODE_PROGRAM &&
+    if (ChangesArmsInHideSecond() && mCtrlMode == CONTROL_MODE_PROGRAM &&
         (mCtrlModeSub == CTRL_SUB_CHANT || mCtrlModeSub == CTRL_SUB_MAGIC_END) &&
         mArmsNo >= 0) {
         ChangeArms(0, 0, 0);
@@ -5626,7 +5625,7 @@ void CharaTask::StartHitReaction(int hitId, const atn::Vector3& direction, const
         ReleaseCannonball();
     }
     if (alleyWay && !IsChanting()) {
-        if (mStatus.IsJobMagic() || mStatus.IsJobHeal() || mStatus.fn_801342B0()) {
+        if (mStatus.IsJobMagic() || mStatus.IsJobHeal() || mStatus.IsJobHealSecond()) {
             if (mStatus.IsHateGathered()) {
                 BattleCharaTask::NextActionCommand command(2);
                 command.mDelay = rand() % 5;
@@ -6492,7 +6491,7 @@ void CharaTask::UpdateAiParam() {
     if (HasAiTarget()) {
         mAiParam = mAiParams[1];
     }
-    if (!mStatus.IsJobFighter() && (mStatus.IsJobMagic() || mStatus.IsJobHeal() || mStatus.fn_801342B0()) &&
+    if (!mStatus.IsJobFighter() && (mStatus.IsJobMagic() || mStatus.IsJobHeal() || mStatus.IsJobHealSecond()) &&
         (mStatus.mCondition & CharaStatus::COND_SILENCE) == CharaStatus::COND_SILENCE) {
         mAiParam = mAiParams[3];
     }
@@ -9738,7 +9737,7 @@ bool CharaTask::CanGuard() const {
     if (gManager2 == 0 && !mStatus.IsLearnedSkill(14, 0)) {
         return false;
     }
-    return HasSword(this) && IsSwordType(this);
+    return HasSwordArms() && IsSwordType(this);
 }
 
 // 0x8017A160
@@ -9984,7 +9983,7 @@ bool CharaTask::HasWeakPoint(wchar_t* name) const {
 }
 
 // 0x8017B16C
-bool CharaTask::fn_8017B16C() const {
+bool CharaTask::ChangesArmsInHideSecond() const {
     if (mType == TYPE_PLAYER && Config::instance_->mPlayer.mUnk34 != 0 && mParam->mArmsType == 1) {
         return true;
     }

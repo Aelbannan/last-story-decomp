@@ -410,8 +410,9 @@ public:
             SkipToFrame(GetCutIndex(cut), cut->mLength);
         }
     }
-    Cut* fn_805411E0() const;               // 0x805411E0: the current cut
-    Cut* GetCurrentCut();                   // 0x80541214: the same again
+    // The version for a const sequence, which DebugInfo uses, and the other one.
+    const Cut* GetCurrentCut() const;       // 0x805411E0, name descriptive
+    Cut* GetCurrentCut();                   // 0x80541214
     void SetCurrentCutIndex(int cut);       // 0x80541248
     Label* FindLabel(int id) const;         // 0x805412AC
     void Jump(int id);                      // 0x80541370, name descriptive: jumps to a label, or to a cut with bit 15
@@ -623,11 +624,12 @@ public:
     atn::D2A_Task* mDemoEnd;                     // +0x2C0: ui_demo_end
     int mDemoEndFrames;                          // +0x2C4: frames of the fade after it
 
-    const DataManager<Actor>* fn_80224620() const { return &mActors; }  // weak at 0x80224620
     DataManager<Path>& GetPaths() { return mPaths; }           // inlined in 0x8055A4A0, descriptive
     const DataManager<StringData>& GetSounds() const { return mSounds; }  // inlined in 0x80488E00, descriptive
     DataManager<StringData>& GetSounds() { return mSounds; }  // inlined in 0x8055F690, descriptive
-    DataManager<Actor>& GetActors() { return mActors; }  // weak at 0x80551D24, name descriptive
+    // Two weak functions: DebugInfo.cpp has the const one, which calls the const DataManager::Find.
+    const DataManager<Actor>& GetActors() const { return mActors; }  // 0x80224620
+    DataManager<Actor>& GetActors() { return mActors; }  // 0x80551D24, name descriptive
 };
 
 // The actor whose section runs the action. Inlined in three behaviors, the name is descriptive.

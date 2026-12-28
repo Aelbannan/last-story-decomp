@@ -201,7 +201,7 @@ static inline bool IsGuardSphere(int flags, const db::Skill* skill) {
 
 // Is it a battle of the multiplayer mode 0 or 1? Inlined in 0x801004FC; descriptive name.
 static inline bool IsMultiMode() {
-    return gManager2 != 0 && (gManager2->GetMode540() == 0 || gManager2->GetMode540() == 1);
+    return gManager2 != 0 && (gManager2->GetMode() == 0 || gManager2->GetMode() == 1);
 }
 
 // Is a battle of the multiplayer mode going on? Inlined in 0x8010220C; the name is a guess.
@@ -223,12 +223,6 @@ static inline const Arms* GetAttackArms(const CharaTask* chara) {
         }
     }
     return arms;
-}
-
-// Is it in one of the modes 6, 4 to 11? Inlined in 0x80109F7C; descriptive name.
-static inline bool IsAttacking(const CharaTask& chara) {
-    return chara.mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM && chara.mCtrlModeSub >= CharaTask::CTRL_SUB_ATTACK &&
-           chara.mCtrlModeSub < CharaTask::CTRL_SUB_ATTACK_SETUP;
 }
 
 // Does the explosion of the skill hit gimmicks? Inlined in 0x800FAB80; descriptive name.
@@ -4958,7 +4952,7 @@ void BattleTask::PopupDamage(Battle::ApplyResult& result, const atn::Vector3& po
     } else {
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
         if (attacker != 0 && !attacker->mRemote) {
-            if (gManager2->GetMode540() != 2) {
+            if (gManager2->GetMode() != 2) {
                 if (player != 0) {
                     if (target != 0 && target->IsSameSide(player, 1) && SetConfig::instance_->mBattleUI.mDrawFriendPopup == 0) {
                         return;
@@ -5392,7 +5386,7 @@ void BattleTask::UpdateEnemyNotice() {
                 if ((chara->mPosition - other->mPosition).GetSquareLength() < param->mNoticeBattleRange * param->mNoticeBattleRange) {
                     int action = other->mCtrlModeSub;
                     if (other->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
-                        (IsAttacking(*other) || action == 0x1D || action == 0x1E)) {
+                        (other->IsAttackAction() || action == 0x1D || action == 0x1E)) {
                         found = 1;
                         break;
                     }

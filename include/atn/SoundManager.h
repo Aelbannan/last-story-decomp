@@ -58,7 +58,7 @@ public:
     void StopOwner(const void* owner, int fadeFrames);  // 0x800CFD18, name descriptive: stops the sounds of one owner
 
     const ParamBase* GetPlayerParam(int player) const;  // 0x800CFDA0
-    const ParamBase* fn_800CFDC8(int category) const;  // 0x800CFDC8
+    const ParamBase* GetCategoryParam(int category) const;  // 0x800CFDC8, name descriptive: like GetPlayerParam
     void SetCategoryParam(const ParamBase& param);    // 0x800CFDF0, name descriptive: sets the parameters of the category param.mId
     void SetScopeParam(const ParamBase& param);       // 0x800CFFB8, name descriptive: the same for a scope
     void SetPlayerVolume(int player, float volume, int fadeFrames);  // 0x800D0240, name descriptive
@@ -87,7 +87,7 @@ private:
     static void OnChangeCategoryParam(void* listener, void* value);  // 0x800CBE8C, name descriptive
     static void OnChangeScopeParam(void* listener, void* value);     // 0x800CC518, name descriptive
 
-    // The names of the next two are descriptive.
+    // Inlined; GetPlayerParam and GetCategoryParam are the public versions. The names are descriptive.
     ParamBase* FindPlayerParam(int player) {
         if (player < 0 || PLAYER_MAX <= player) {
             return 0;
@@ -100,13 +100,13 @@ private:
         }
         return &mPlayerParam[player];
     }
-    ParamBase* GetCategoryParam(int category) {
+    ParamBase* FindCategoryParam(int category) {
         if (category < 0 || CATEGORY_MAX <= category) {
             return 0;
         }
         return &mCategoryParam[category];
     }
-    const ParamBase* GetCategoryParam(int category) const {
+    const ParamBase* FindCategoryParam(int category) const {
         if (category < 0 || CATEGORY_MAX <= category) {
             return 0;
         }

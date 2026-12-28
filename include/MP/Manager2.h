@@ -489,7 +489,7 @@ public:
     int SayMenuText(int no);  // 0x804E8A84, name descriptive: shows a text of the menu as a message
     int NotifyDefeat(const CharaTask* attacker, const CharaTask* target);  // 0x804E8BF8, name descriptive
     int ShowMessage(PlayerInfo* player, unsigned short chara, unsigned short no);  // 0x804F50E0, name descriptive
-    int IsPlayState();  // 0x804EA524, name descriptive: mState is STATE_PLAY
+    int IsPlayState();  // 0x804EA524, name descriptive: the same test as IsPlaying
     void SetStage(int stage, int send);  // 0x804EA538, name descriptive
     int GetStageNum(int mode);  // 0x804EA5E0, name descriptive
     void SetTimeLimit(int seconds, int send);  // 0x804EA60C, name descriptive
@@ -543,7 +543,9 @@ public:
     // Inlined in 0x80149A30, name descriptive.
     bool IsPlayRunning() const { return mState == STATE_PLAY && GetPlayStep() < 5; }  // 0x803D6DF4, name descriptive
     // Inlined in 0x801004FC. Descriptive name.
-    bool IsVersusMode() const { return mMode540 == GAME_MODE_PLAYER || mMode540 == GAME_MODE_TEAM; }  // name descriptive
+    bool IsVersusMode() const { return GetMode() == GAME_MODE_PLAYER || GetMode() == GAME_MODE_TEAM; }  // name descriptive; inlined in 0x801A4E08
+    // BattleTask.cpp, CharaStatus.cpp and CharaTask.cpp have a static function each that tests the same and the instance;
+    // through this one their code differs.
     PlayMessageTable& GetMessages() { return mMessages; }
     // Player on a console, 0 if none. Inlined in the menus (0x804BC4BC).
     PlayerInfo* FindPlayer(unsigned char id) {
@@ -674,7 +676,6 @@ public:
     }
 
     CharaTask* GetTarget(const TargetId& target);  // inlined in 0x804CF640, the opposite of 0x804EAEE4
-    int GetMode540() const { return mMode540; }  // inlined in BattleTask, the name is descriptive
     int GetEntryIndex(const CharaTask* chara);
     // Descriptive name. The place of vector<ListEntry>::operator[] among the weak functions shows that a function of
     // this class uses it alone, without size().
@@ -741,7 +742,7 @@ public:
     }
 
     // Weak functions in the game, emitted in GameUI.cpp. The names are unknown or descriptive.
-    int IsPlaying() const { return mState == STATE_PLAY; }  // 0x803D7060, name descriptive
+    int IsPlaying() const { return mState == STATE_PLAY; }  // 0x803D7060, name descriptive; IsPlayState is a second function with this test
     void ClearResult() { mResult.Clear(); }
     MatchResult* GetResult() { return &mResult; }  // 0x8037308C
 

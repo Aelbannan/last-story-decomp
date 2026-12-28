@@ -285,7 +285,7 @@ static inline float GetFacing(const Vector3& point0, const Vector3& point1, cons
     Vector3 view = point0 - eye;
     Vector3 edge1 = point1 - point0;
     Vector3 edge2 = point2 - point0;
-    Vector3 normal = edge1.CrossProduct(edge2);
+    Vector3 normal = edge1.Cross(edge2);
     return normal.Dot(view);
 }
 

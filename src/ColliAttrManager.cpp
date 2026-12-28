@@ -27,13 +27,8 @@ static inline void PlayEffFile(const atn::Task* owner, const atn::EffFile& eff, 
 }
 
 // Position of a model node, found by the CRC of its name.
-static inline const atn::Matrix3x4* GetNodeMatrix(const atn::ModelBase& model, unsigned int nodeCrc) {
-    int nodeNo = model.GetNodeNoByCrc(nodeCrc, 0);
-    return model.GetNodeMatrix(nodeNo);
-}
-
 static inline atn::Vector3 GetNodePosition(const atn::ModelBase& model, unsigned int nodeCrc) {
-    const atn::Matrix3x4* mtx = GetNodeMatrix(model, nodeCrc);
+    const atn::Matrix3x4* mtx = model.GetNodeMatrixByCrc(nodeCrc);
     return atn::Vector3(mtx->m[0][3], mtx->m[1][3], mtx->m[2][3]);
 }
 

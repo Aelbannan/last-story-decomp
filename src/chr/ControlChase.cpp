@@ -175,7 +175,7 @@ int ControlChaseFollow::Execute() {
     float runLength = 450.0f;
     CharaTask* owner = mOwner;
     if (squareLength <= stopLength) {
-        mOwner->fn_80198514(-direction.GetNormalize() * 0.2f);
+        mOwner->SetPushVelocity(-direction.GetNormalize() * 0.2f);
         atn::Vector3 rotation(atn::GetRotationFromDirection(direction));
         mOwner->ControlActionSub(0.0f, rotation, 0.0f, 0);
     } else if (squareLength <= walkLength) {

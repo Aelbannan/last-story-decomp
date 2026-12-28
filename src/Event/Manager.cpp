@@ -294,7 +294,7 @@ static Action* FindMultiAudioAction(Sequence* sequence) {
 static atn::Vector3 TurnDirection(const atn::Vector3& a, const atn::Vector3& b, float rate) {
     atn::Quaternion to = atn::EulerQuaternion(atn::GetRotationFromDirection(a));
     atn::Quaternion from = atn::EulerQuaternion(atn::GetRotationFromDirection(b));
-    from = atn::Slerp(from, to, rate);
+    from = atn::SlerpQuaternion(from, to, rate);
     atn::Vector3 result(0.0f, 0.0f, 1.0f);
     atn::Matrix3x4 matrix;
     PSMTXQuat(matrix.m, (const ::Quaternion*)&from);
@@ -913,7 +913,7 @@ CharaTask* Manager::CreateChara(int kind, int charaId, const atn::Vector3& posit
     }
     CharaTask* chara;
     if (kind == 0) {
-        chara = PlayerManager::instance_->fn_8000D9F0();
+        chara = PlayerManager::instance_->GetFirstPlayer();
         if (mMaps.size() != 0) {
             chara->SetTaskPause(0);
         }
@@ -2202,7 +2202,7 @@ void Manager::PreloadNextVoice(Action* action, int now) {
     if (mSequence == 0) {
         return;
     }
-    Action* next = 0;
+    const Action* next = 0;
     if (action == 0) {
         if (mVoiceIndex >= 0 || mPreloadsVoice != 0) {
             int index = mVoiceIndex + 1;
@@ -2227,7 +2227,7 @@ void Manager::PreloadNextVoice(Action* action, int now) {
     }
     if (next != 0) {
         int id = next->GetParamInt(0);
-        StringData* name = next->fn_805381E0()->mSounds.Find(id);
+        const StringData* name = next->GetSequence()->mSounds.Find(id);
         if (name != 0 && CanPlaySound(name->GetName().c_str(), 8, 0) != 0 && GameVoice::instance_ != 0 &&
             GameVoice::instance_->HasPreparedVoice() == 0 &&
             GameVoice::instance_->PrepareVoice(name->GetName().c_str(), 0) != 0) {

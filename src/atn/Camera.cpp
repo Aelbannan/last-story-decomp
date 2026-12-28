@@ -67,7 +67,7 @@ void Camera::CalcMatrix() {
                 back.Normalize();
                 side.Normalize();
                 Vector3 up;
-                up = back.CrossProduct(side);
+                up = back.Cross(side);
                 float c = cosf(mRoll);
                 float s = sinf(mRoll);
                 Vector3 newSide;
@@ -126,7 +126,7 @@ int Camera::PadControl(float moveSpeed, float rotateSpeed) {
     Vector3 position = mPosition;
     Vector3 target = mTarget;
     Vector3 direction = GetDirection();
-    Vector3 side = direction.CrossProduct(up);
+    Vector3 side = direction.Cross(up);
     if (side.GetSquareLength() < 0.01f) {
         side.Set(0.0f, 0.0f, 1.0f);
     }
@@ -200,10 +200,10 @@ int Camera::PadControl(float moveSpeed, float rotateSpeed) {
         move -= front * moveSpeed;
     }
     if (Pad::instance_->On(Pad::PORT_0, Pad::KEY_3)) {
-        move += front.CrossProduct(Vector3(0.0f, 1.0f, 0.0f)) * moveSpeed;
+        move += front.Cross(Vector3(0.0f, 1.0f, 0.0f)) * moveSpeed;
     }
     if (Pad::instance_->On(Pad::PORT_0, Pad::KEY_2)) {
-        move -= front.CrossProduct(Vector3(0.0f, 1.0f, 0.0f)) * moveSpeed;
+        move -= front.Cross(Vector3(0.0f, 1.0f, 0.0f)) * moveSpeed;
     }
     position += move;
     target += move;

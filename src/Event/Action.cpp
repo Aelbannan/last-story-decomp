@@ -51,7 +51,7 @@ Section* Action::GetSection() {
     return mChannel->mSection;
 }
 
-Section* Action::fn_805381B0() {
+const Section* Action::GetSection() const {
     return mChannel->mSection;
 }
 
@@ -59,11 +59,11 @@ Cut* Action::GetCut() {
     return mChannel->mSection->mCut;
 }
 
-Sequence* Action::GetSequence() const {
+Sequence* Action::GetSequence() {
     return mChannel->mSection->mCut->mSequence;
 }
 
-Sequence* Action::fn_805381E0() {
+const Sequence* Action::GetSequence() const {
     return mChannel->mSection->mCut->mSequence;
 }
 
@@ -78,8 +78,8 @@ atn::Vector3 Action::GetParamVector(int index) {
 
 // Position relative to an actor: the actor, then the offset.
 atn::Vector3 Action::GetActorPosition(int index) const {
-    Sequence* sequence = GetSequence();
-    Actor* actor = sequence->GetActors().Find(GetParamInt(index));
+    const Sequence* sequence = GetSequence();
+    const Actor* actor = sequence->GetActors().Find(GetParamInt(index));
     atn::Vector3 offset;
     offset.x = GetParamFloat(index + 1);
     offset.y = GetParamFloat(index + 2);
@@ -95,8 +95,8 @@ atn::Vector3 Action::GetActorPosition(int index) const {
 }
 
 atn::Vector3 Action::GetNodePosition(int index) {
-    Sequence* sequence = GetSequence();
-    Actor* actor = sequence->GetActors().Find(GetParamInt(index));
+    const Sequence* sequence = GetSequence();
+    const Actor* actor = sequence->GetActors().Find(GetParamInt(index));
     atn::Vector3 offset;
     offset.x = GetParamFloat(index + 2);
     offset.y = GetParamFloat(index + 3);
@@ -104,7 +104,7 @@ atn::Vector3 Action::GetNodePosition(int index) {
     if (actor->GetState() == 6) {
         return sequence->ToWorldPosition(offset);
     }
-    const atn::ModelBase* model = actor->fn_80012A1C();
+    const atn::ModelBase* model = actor->GetModel();
     int nodeId = GetParamInt(index + 1);
     if (model != 0 && nodeId != 0) {
         const atn::Matrix3x4* mtx = model->GetNodeMatrixByCrc(nodeId);
@@ -126,12 +126,12 @@ atn::Vector3 Action::GetNodePosition(int index) {
 
 // Matrix of a node of an actor: the actor, then the node.
 const atn::Matrix3x4* Action::GetNodeMatrix(int index) const {
-    Sequence* sequence = GetSequence();
-    Actor* actor = sequence->GetActors().Find(GetParamInt(index));
+    const Sequence* sequence = GetSequence();
+    const Actor* actor = sequence->GetActors().Find(GetParamInt(index));
     const atn::Matrix3x4* result = 0;
     atn::Vector3 position;
     position = atn::constant::VEC3_ZERO;
-    const atn::ModelBase* model = actor->fn_80012A1C();
+    const atn::ModelBase* model = actor->GetModel();
     if (model != 0) {
         result = model->GetNodeMatrixByCrc(GetParamInt(index + 1));
     }
@@ -186,12 +186,12 @@ void Action::ParamToWorldDirection(int index) {
 }
 
 // Index of the parameter with this ID in the description of the action, -1 if there is none.
-int Action::GetParamIndex(unsigned int id) {
+int Action::GetParamIndex(unsigned int id) const {
     const ActionType* type = FindActionType(mType);
     const ActionType::Param* params = type->mParams;
     for (int i = 0; i < type->mParamCount; i++) {
         if (type->mSelector >= 0 && i >= type->mSelector) {
-            Param* selector = GetParam(type->mSelector);
+            const Param* selector = GetParam(type->mSelector);
             int variant = selector->mInt;
             params = type->mVariants[variant];
         }
@@ -204,7 +204,7 @@ int Action::GetParamIndex(unsigned int id) {
     return -1;
 }
 
-Action::Param* Action::FindParam(unsigned int id) {
+const Action::Param* Action::FindParam(unsigned int id) const {
     int index = GetParamIndex(id);
     if (index != -1) {
         return GetParam(index);
@@ -212,7 +212,7 @@ Action::Param* Action::FindParam(unsigned int id) {
     return 0;
 }
 
-Action::Param* Action::fn_80539334(unsigned int id) {
+Action::Param* Action::FindParam(unsigned int id) {
     int index = GetParamIndex(id);
     if (index != -1) {
         return GetParam(index);

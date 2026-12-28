@@ -153,8 +153,9 @@ public:
     // slot 7, 0x8008B974: empty; Model: allocates motion buffers, name descriptive
     virtual void CreateMotionBuffers();
 
-    // Out of line at 0x80551D94.
-    Matrix3x4* GetNodeMtx(unsigned int nodeId) {
+    // The two versions of GetNodeMatrix for the CRC of a name, like the two for the name itself (0x800132EC and
+    // 0x803FAE38). Weak at 0x80551D94.
+    Matrix3x4* GetNodeMatrixByCrc(unsigned int nodeId) {
         return mPose.GetNodeMatrix(GetNodeNoByCrc(nodeId, 0));
     }
 
@@ -264,8 +265,9 @@ public:
     void SetTextureProjectEffect(TextureProjectEffect& data);  // 0x80095F10, name descriptive: sets mProjectEffect
 
     bool TestAttribute(ATTRIBUTE_FLAG flag) const { return (mAttributes & flag) == flag; }
-    void SetAttribute(unsigned int flags) { mAttributes |= flags; }
-    void ClearAttribute(ATTRIBUTE_FLAG flags) { mAttributes &= ~flags; }
+    // Two weak functions, names descriptive.
+    void SetAttribute(unsigned int flags) { mAttributes |= flags; }     // 0x804A893C
+    void ClearAttribute(ATTRIBUTE_FLAG flags) { mAttributes &= ~flags; }  // 0x802D8540
     // Matrix that the bounding sphere and the bounding box belong to. Both are inlined in 0x80094F98, whose stack shows that
     // one function is between it and the calculation; the names are descriptive.
     Matrix3x4 CalcBoundMatrix() const;
@@ -358,8 +360,6 @@ public:
         SetScale(MAX(scale.x, MAX(scale.y, scale.z)));
     }
 
-    void RemoveAttribute(unsigned int value) { mAttributes &= ~value; }  // 0x802D8540, name descriptive, weak
-    void AddAttribute(unsigned int value) { mAttributes |= value; }    // 0x804A893C, name descriptive
     bool IsUnk004_10() const { return (mAttributes & 0x10) == 0x10; }  // 0x804ABF08
     const ModelMaterialSet& GetMaterialSet() const { return mMaterialSet; }  // 0x804AC3C8
 

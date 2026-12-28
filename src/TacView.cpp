@@ -392,7 +392,7 @@ void TacView::LoopExecute() {
                 isDecided = IsAreaReleased() || IsAreaPressed();
                 break;
             case 1:
-                isDecided = IsAreaMoved() && Config::instance_->mKeyInput.Press(0);
+                isDecided = IsAreaSelected() && Config::instance_->mKeyInput.Press(0);
                 break;
             case 2:
                 isDecided = Config::instance_->mKeyInput.Press(0);
@@ -1477,12 +1477,12 @@ void TacView::UpdateLayouts() {
     mLayout.mTimer = MIN(MAX(mLayout.mTimer + 1, 0), 15);
 }
 
-void TacView::fn_805ADC04() {
+void TacView::StartBattle() {
     mUnk1594 = 0;
     mActiveCommands.clear();
 }
 
-void TacView::fn_805ADC14() {
+void TacView::EndBattle() {
     mUnk1594 = 0;
     mActiveCommands.clear();
 }

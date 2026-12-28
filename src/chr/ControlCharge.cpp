@@ -33,12 +33,8 @@ static inline float GetSquareLengthXZ(const atn::Vector3& v) {
     return v.x * v.x + v.z * v.z;
 }
 
-static inline bool IsMpMode0Or1(const MP::Manager2* manager) {
-    return manager->mMode540 == 0 || manager->mMode540 == 1;
-}
-
 static inline bool IsMpBattle() {
-    return gManager2 != 0 && IsMpMode0Or1(gManager2);
+    return gManager2 != 0 && gManager2->IsVersusMode();
 }
 
 static inline bool IsTacViewWindMode() {

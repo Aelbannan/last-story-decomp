@@ -69,7 +69,7 @@ void Leaf::LoopExecute() {
         typedef void (Leaf::*TypeFunc)();
         static const TypeFunc sTypeFuncs[3] = {
             &Leaf::UpdateWind,
-            &Leaf::fn_80402764,
+            &Leaf::UpdateFalling,
             &Leaf::UpdateChara,
         };
         if (0 <= mType && mType < 3) {
@@ -317,7 +317,7 @@ void Leaf::MovePieces() {
     }
 }
 
-void Leaf::fn_80402764() {
+void Leaf::UpdateFalling() {
     UpdateWind();
 }
 

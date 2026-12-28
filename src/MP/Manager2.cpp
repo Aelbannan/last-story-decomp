@@ -1016,7 +1016,7 @@ void Manager2::LoopExecute() {
     case STATE_INIT:
         mSaveLoad = SaveLoad::SetTask(this);
         mSaveLoad->TakeSaveData();
-        LoadUserList(ManagerMP::Instance()->GetUserData()->fn_804D6024(), FRIEND_LIST_SAVE_SIZE);
+        LoadUserList(ManagerMP::Instance()->GetUserData()->GetSaveData(), FRIEND_LIST_SAVE_SIZE);
         SetState(1);
         break;
     case 1:
@@ -1132,7 +1132,7 @@ void Manager2::LoopExecute() {
             }
             if (mCallbacks.mWithoutFriends != 0) {
                 ManagerMP::Instance()->GetUserData()->UpdateCheckSum();
-                SaveUserList(ManagerMP::Instance()->GetUserData()->fn_804D6024(), FRIEND_LIST_SAVE_SIZE);
+                SaveUserList(ManagerMP::Instance()->GetUserData()->GetSaveData(), FRIEND_LIST_SAVE_SIZE);
             }
             if (GameBgm::GetInstance() != 0) {
                 GameBgm::GetInstance()->ChangeBgm(1352, 0.7f, 0, 1, 0);
@@ -1295,7 +1295,7 @@ void Manager2::LoopExecute() {
                 int num = ManagerMP::Instance()->GetMemberNum();
                 if (num != mLastMemberNum) {
                     if (num <= 1) {
-                        if (!ManagerMP::Instance()->fn_804D634C() && D2AMpMenuLobby::GetInstance() != 0 && D2AMpMenuLobby::GetInstance()->GetState() >= 7) {
+                        if (!ManagerMP::Instance()->GetIsLanSecond() && D2AMpMenuLobby::GetInstance() != 0 && D2AMpMenuLobby::GetInstance()->GetState() >= 7) {
                             SetError(158, 9);
                         }
                         mLobbyTimer = -1;
@@ -1594,7 +1594,7 @@ void Manager2::LoopExecute() {
         mPlayedMode = mMode540;
         ManagerMP::Instance()->GetUserData()->UpdatePenalty(1);
         ManagerMP::Instance()->GetUserData()->UpdateCheckSum();
-        SaveUserList(ManagerMP::Instance()->GetUserData()->fn_804D6024(), FRIEND_LIST_SAVE_SIZE);
+        SaveUserList(ManagerMP::Instance()->GetUserData()->GetSaveData(), FRIEND_LIST_SAVE_SIZE);
         SetGameLocalFlag(251, 2);
         AssignEnemies();
         PlayerInfo* own = GetMyPlayerInfo();
@@ -1834,7 +1834,7 @@ void Manager2::LoopExecute() {
                         MakeResult();
                     } else {
                         ManagerMP::Instance()->GetUserData()->UpdateCheckSum();
-                        SaveUserList(ManagerMP::Instance()->GetUserData()->fn_804D6024(), FRIEND_LIST_SAVE_SIZE);
+                        SaveUserList(ManagerMP::Instance()->GetUserData()->GetSaveData(), FRIEND_LIST_SAVE_SIZE);
                     }
                     if (GameBgm::GetInstance() != 0) {
                         if (mResult.mOutcome == 0 || mResult.mOutcome == 3) {
@@ -5672,7 +5672,7 @@ int OnReceive(unsigned int id, const unsigned char* data, unsigned int size) {
         if (message == 0) {
             break;
         }
-        if (!ManagerMP::Instance()->fn_804D634C() && message != 8 && message != 64 && message != 10 && message != 30) {
+        if (!ManagerMP::Instance()->GetIsLanSecond() && message != 8 && message != 64 && message != 10 && message != 30) {
             if (ManagerMP::Instance()->GetPacketPack()->IsOldMessage(id, start) == 1) {
                 continue;
             }
@@ -6257,7 +6257,7 @@ void OnHit(PlayerInfo* player, unsigned char type) {
         attacker->mStatus.mSPs.clear();
         for (int i = 0; i < MP::Manager2::Instance()->GetWeaponSPNum(); i++) {
             if (data->mSPs[i].mType != 0) {
-                attacker->GetStatus()->AddWeaponSP(data->mSPs[i]);
+                attacker->GetStatus()->AddSP(data->mSPs[i]);
                 BattleTask::instance_->AddWeaponSPLog(&data->mSPs[i], attacker);
             }
         }

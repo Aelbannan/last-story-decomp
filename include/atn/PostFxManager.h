@@ -33,12 +33,13 @@ public:
     // 0x800A96AC, name descriptive: temporary buffer for a texture. All of them are freed at once.
     unsigned char* AllocTextureBuffer(int width, int height, int format);
     void ClearBuffers();  // 0x800A9788, name descriptive: frees the temporary buffers
-    void fn_800A9794();  // 0x800A9794: the same, updates sMaxUsedSize before
+    void EndBuffers();    // 0x800A9794, name descriptive: the same behind an effect, updates sMaxUsedSize before
     void Reset();        // 0x800A97C4, name descriptive: called by the camp menu
 
     PostFxMotionBlur* GetMotionBlur() { return &mMotionBlur; }
 
-    void fn_804ABF14() { mAllocator.Clear(); }  // 0x804ABF14: frees the temporary buffers of 0x800A96AC
+    // Weak at 0x804ABF14, the code of ClearBuffers again, for the users outside of the layer; name descriptive.
+    void FreeBuffers() { mAllocator.Clear(); }
 
     LinearAllocator mAllocator;      // +0x048: temporary buffers
     PostFxBloom mBloom;              // +0x058

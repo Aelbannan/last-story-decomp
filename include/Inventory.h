@@ -149,7 +149,7 @@ public:
         }
         return mItems[index].mFlags;
     }
-    // Inlined in 0x804439FC, almost the same as 0x8044D404.
+    // Inlined in 0x804439FC. AddLostWeapon (0x8044D404) does the same, but takes the id by reference and gives other code there.
     void AddLostItem(int id) {
         const db::Item* item = db::GetItem(id);
         if (item != 0 && item->mItemType == 2 && !mOverflowItems.full()) {

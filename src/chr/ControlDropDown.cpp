@@ -111,7 +111,7 @@ int ControlDropDown::Execute() {
                     if (gColliList != 0) {
                         atn::Vector3 forward = mOwner->GetFront();
                         atn::Vector3 up(0.0f, 1.0f, 0.0f);
-                        atn::Vector3 side = up.CrossProduct(forward);
+                        atn::Vector3 side = up.Cross(forward);
                         if (!(fabsf(side.GetSquareLength()) < FLT_EPSILON)) {
                             side.Normalize();
                         }

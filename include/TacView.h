@@ -173,8 +173,10 @@ public:
     void FindCommands();         // 0x805ABE78, name descriptive: finds the four commands of the selected character
     void UpdateLayouts();        // 0x805AC75C, name descriptive: updates the layouts
 
-    void fn_805ADC04();  // clears mUnk1594 and mActiveCommands
-    void fn_805ADC14();  // the same again
+    // The same code twice: both clear mUnk1594 and mActiveCommands. GameTask calls them where a battle starts and
+    // where it ends; the names are descriptive.
+    void StartBattle();  // 0x805ADC04
+    void EndBattle();    // 0x805ADC14
     void AddCommand(const CharaTask* chara, const db::Skill* skill);  // 0x805ADC24, name descriptive: adds an element to mActiveCommands
     // Is there an entry of mActiveCommands with this character and skill (0 is any); state 0 looks for new ones only.
     bool HasCommand(const CharaTask* chara, const db::Skill* skill, int state) const;  // 0x805ADCC4, name descriptive
@@ -236,7 +238,6 @@ private:
     // Conditions that end the selection of an area with the different settings of the controller.
     bool IsAreaReleased() const { return !mArea.mIsFixed && !Config::instance_->mKeyInput.On(9); }
     bool IsAreaPressed() const { return mArea.mIsFixed && Config::instance_->mKeyInput.Press(0); }
-    bool IsAreaMoved() const { return mIsMoved != 0 || mArea.mIsFixed; }
     void CancelCommand(BattleCharaTask* chara);
 
 public:

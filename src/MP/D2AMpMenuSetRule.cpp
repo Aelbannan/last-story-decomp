@@ -18,10 +18,6 @@
 #include "atn/StringUtil.h"
 #include "std/basic_string.h"
 
-inline atn::Pad* GetMenuPad() {
-    return atn::Pad::instance_;
-}
-
 namespace MP {
 
 static const int sTimeLimits[4] = {1, 3, 5, 10};  // minutes
@@ -179,7 +175,7 @@ inline int D2AMpMenuSetRule::GetPlayerCountMax() {
 }
 
 int D2AMpMenuSetRule::GetInput(int count) {
-    atn::Pad* pad = GetMenuPad();
+    atn::Pad* pad = atn::Pad::GetInstance();
     int result = 0;
     int cursor = mCursor;
     int value = mValues[mCursor];
@@ -227,7 +223,7 @@ int D2AMpMenuSetRule::GetInput(int count) {
 }
 
 void D2AMpMenuSetRule::UpdateSelect() {
-    atn::Pad* pad = GetMenuPad();
+    atn::Pad* pad = atn::Pad::GetInstance();
     if (mState == STATE_WAIT) {
         if (!gManager2->IsHost() || gManager2->CheckLocalPlayer(0) == 1) {
             SetState(STATE_CLOSE);

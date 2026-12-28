@@ -308,23 +308,13 @@ int GraphicsDevice::Create(int width, int height) {
     return 1;
 }
 
-// The name is descriptive.
-static inline GXColor ToGXColor(unsigned int argb) {
-    GXColor color;
-    color.r = argb >> 16;
-    color.g = argb >> 8;
-    color.b = argb;
-    color.a = argb >> 24;
-    return color;
-}
-
 void GraphicsDevice::BeginFrame() {
     if (sGamma != RenderConfig::Order()->mDebugParam.mGamma) {
         sGamma = RenderConfig::Order()->mDebugParam.mGamma;
         VISetGamma((VIGamma)sGamma);
     }
     GXSetDispCopyGamma(RenderConfig::Order()->mDebugParam.mDispCopyGamma);
-    GXSetCopyClear(ToGXColor(mClearColor), mClearDepth);
+    GXSetCopyClear(ArgbToGXColor(mClearColor), mClearDepth);
     ResetViewport();
     GXInvalidateVtxCache();
     GXInvalidateTexAll();

@@ -204,10 +204,10 @@ inline void ReplayFrame::SetBullets() {
         ReplayBullet& entry = mBullets[i];
         const HomingBullet& bullet = BattleTask::instance_->mHomingBullet[i];
         entry.mPosition = bullet.GetPosition();
-        if (bullet.GetVelocityRef().IsZero()) {
+        if (bullet.GetVelocity().IsZero()) {
             entry.mRotation = atn::Vector3(0.0f, 0.0f, 0.0f);
         } else {
-            entry.mRotation = atn::GetRotationFromDirection(bullet.GetVelocityRef().GetNormalize());
+            entry.mRotation = atn::GetRotationFromDirection(bullet.GetVelocity().GetNormalize());
         }
     }
 }

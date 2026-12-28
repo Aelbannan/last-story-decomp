@@ -234,9 +234,9 @@ int ControlCliffhang::LoadPoint(int pointId) {
         if (!(fabsf(dir.GetLength()) < FLT_EPSILON)) {
             dir.Normalize();
         }
-        atn::Vector3 side = dir.CrossProduct(atn::Vector3(0.0f, 1.0f, 0.0f));
+        atn::Vector3 side = dir.Cross(atn::Vector3(0.0f, 1.0f, 0.0f));
         if (fabsf(side.GetSquareLength()) < FLT_EPSILON) {
-            side = dir.CrossProduct(atn::Vector3(0.0f, 0.0f, -1.0f));
+            side = dir.Cross(atn::Vector3(0.0f, 0.0f, -1.0f));
         }
         if (!(fabsf(side.GetSquareLength()) < FLT_EPSILON)) {
             side.Normalize();
@@ -247,7 +247,7 @@ int ControlCliffhang::LoadPoint(int pointId) {
         } else {
             normal = -side;
         }
-        if (dir.CrossProduct(normal).y < 0.0f) {
+        if (dir.Cross(normal).y < 0.0f) {
             mDirection = 3;
         } else {
             mDirection = 4;

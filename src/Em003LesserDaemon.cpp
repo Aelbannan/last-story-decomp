@@ -26,10 +26,6 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-static inline float DegToRad(float degree) {
-    return (float)M_PI / 180.0f * degree;
-}
-
 inline void Em003LesserDaemon::SetAction(int mode) {
     mActionMode = mode;
     SetControlMode(CONTROL_MODE_ACTION);
@@ -520,20 +516,20 @@ void Em003LesserDaemon::UpdateGlowColor() {
 
     float light;
     if (mActionMode == ACTION_MODE_DEAD) {
-        light = 0.5f * (float)sin(DegToRad(mGlowAngle)) + 0.5f;
+        light = 0.5f * (float)sin(atn::math::DegreeToRadian(mGlowAngle)) + 0.5f;
         light *= 1.0f - MIN(1.0f, mModel.GetMotionFrame(0) / 20.0f);
     } else if (mActionMode == ACTION_MODE_CHILD_DAMAGED) {
         mGlowAngle += 20.0f * atn::RenderConfig::instance_->GetFrameStep();
         if (mGlowAngle >= 360.0f) {
             mGlowAngle -= 360.0f;
         }
-        light = 0.5f * (float)sin(DegToRad(mGlowAngle)) + 0.5f;
+        light = 0.5f * (float)sin(atn::math::DegreeToRadian(mGlowAngle)) + 0.5f;
     } else {
         mGlowAngle += 4.0f * atn::RenderConfig::instance_->GetFrameStep();
         if (mGlowAngle >= 360.0f) {
             mGlowAngle -= 360.0f;
         }
-        light = 0.5f * (float)sin(DegToRad(mGlowAngle)) + 0.5f;
+        light = 0.5f * (float)sin(atn::math::DegreeToRadian(mGlowAngle)) + 0.5f;
     }
     const atn::Material* material = mModel.GetMaterialVariation(lightName);
     atn::Color color(light, light, light, 1.0f);

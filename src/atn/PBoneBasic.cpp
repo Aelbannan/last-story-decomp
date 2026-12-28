@@ -122,9 +122,9 @@ void PBoneBasic::UpdateForce() {
     Vector3 dir = mDirection + mVelocity;
     dir.Normalize();
 
-    Vector3 cross = dir.CrossProduct(Vector3(0.0f, -1.0f, 0.0f));
+    Vector3 cross = dir.Cross(Vector3(0.0f, -1.0f, 0.0f));
     if (cross.GetSquareLength() > 0.0001f) {
-        Vector3 tangent = cross.CrossProduct(dir);
+        Vector3 tangent = cross.Cross(dir);
         Vector3 tangentNorm = tangent.GetNormalize();
         float dot = Vector3(0.0f, -1.0f, 0.0f).Dot(tangentNorm);
         Vector3 add = tangentNorm * (gravity * dot);
@@ -222,8 +222,8 @@ void PBoneOutForce::UpdateForce() {
     Vector3 boneDir = (childMtx->GetTranslation() - nodeMtx->GetTranslation()).GetNormalize();
     boneDir.Normalize();
 
-    Vector3 cross = dir.CrossProduct(boneDir);
-    cross = cross.CrossProduct(dir);
+    Vector3 cross = dir.Cross(boneDir);
+    cross = cross.Cross(dir);
     if (!cross.IsZero()) {
         cross.Normalize();
     }

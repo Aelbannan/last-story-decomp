@@ -1001,7 +1001,7 @@ atn::Vector2 ActionCloudMap::GetCenter(Action* action) {
     }
     atn::ModelBase* model = actor->GetModel();
     if (model != 0) {
-        atn::Matrix3x4* mtx = model->GetNodeMtx(nodeId);
+        atn::Matrix3x4* mtx = model->GetNodeMatrixByCrc(nodeId);
         if (mtx != 0) {
             position = mtx->GetTranslation();
         }
@@ -1407,7 +1407,7 @@ int ActionDialogSpeaker::Notify(Action* action, int mode) {
                 if (animated != 0) {
                     dialog->SetSpeaker(section->mId, actor, expression, number, action->GetLength(), param4);
                 } else {
-                    dialog->fn_80228AF4(section->mId, actor, expression, number, action->GetLength(), param4);
+                    dialog->ShowSpeaker(section->mId, actor, expression, number, action->GetLength(), param4);
                 }
             }
         }

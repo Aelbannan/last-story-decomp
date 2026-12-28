@@ -800,7 +800,7 @@ int ControlMatHoldRelease::Execute() {
     atn::Model& model = *mOwner->GetModel();
     if (model.GetMotionFrame(0) < 25.0f) {
         atn::Vector3 direction(-mOwner->GetFront());
-        mOwner->fn_80198514(direction * 0.33f);
+        mOwner->SetPushVelocity(direction * 0.33f);
     }
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
         return 1;
@@ -1148,7 +1148,7 @@ ControlThreadCatch::ControlThreadCatch(CharaTask* owner, CharaTask* catcher, int
     mPushVelocity.y = 0.0f;
     mPushVelocity.Normalize();
     mPushVelocity *= 15.0f;
-    mOwner->fn_80198514(mPushVelocity);
+    mOwner->SetPushVelocity(mPushVelocity);
     mOwner->SetRotation(atn::GetRotationFromDirection(mPushVelocity));
     atn::Model& model = *mOwner->GetModel();
     model.mActiveSetNum = 1;
@@ -1647,7 +1647,7 @@ int ControlReflectLaser::Execute() {
     if (model->GetMotionFrame(0) > end) {
         model->SetMotionSpeed(0, 0.02f);
     }
-    mOwner->fn_80198514(mOwner->GetFront() * -0.05f);
+    mOwner->SetPushVelocity(mOwner->GetFront() * -0.05f);
     mOwner->ControlActionSub(0.0f, mOwner->GetDirection(), 1.0f, 0);
     atn::Vector3 position(mOwner->GetPosition());
     position.y += 13.0f;

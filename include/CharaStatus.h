@@ -263,12 +263,6 @@ public:
     void SetLevelOffset(int levelOffset);  // 0x80133B30, name descriptive
     int CalcLevel(int a) const;  // 0x80133BD8, name descriptive: the level that is shown
     // A negative argument stands for any value.
-    // Inlined in 0x804EFF78, the name is descriptive.
-    void AddWeaponSP(const db::wp::SP& sp) {
-        if (!mSPs.full()) {
-            mSPs.push_back(sp);
-        }
-    }
     void RemoveWeaponSP(int id, int condition);  // 0x80133E24, name descriptive: removes one entry of mSPs
     db::wp::SP* FindWeaponSP(int id);      // 0x80133EE8, name descriptive: element of mSPs with this id or null
     int CalcWeaponSPTotal(int id, int condition) const;  // 0x80133F18, name descriptive: sum of mValue in mSPs
@@ -285,7 +279,7 @@ public:
     bool IsJobArcher() const;  // 0x80134250, name descriptive: 4
     bool IsJobMagic() const;   // 0x80134270, name descriptive: 2
     bool IsJobHeal() const;  // 0x80134290, name descriptive: 3
-    bool fn_801342B0() const;  // 3 as well
+    bool IsJobHealSecond() const;  // 0x801342B0, a second function with the code of IsJobHeal, tested right behind it; own name unknown
     void ApplyDoping(const db::Item* item, int growthKind);  // 0x801342D0, name descriptive
     void SetRandomLevelAdd();  // 0x8013459C, name descriptive
     // Clears the bit. Inlined in 0x8012CE4C, the name is descriptive.

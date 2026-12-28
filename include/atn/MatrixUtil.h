@@ -323,7 +323,7 @@ inline Quaternion RotQuaternionY(float angle) {
     return result;
 }
 
-// 0x805BB548, name descriptive: spherical interpolation.
+// 0x805BB548, name descriptive: spherical interpolation. Inlined at 0x8047C1D8.
 inline Quaternion SlerpQuaternion(const Quaternion& a, const Quaternion& b, float rate) {
     Quaternion result;
     C_QUATSlerp((const ::Quaternion*)&a, (const ::Quaternion*)&b, (::Quaternion*)&result, rate);
@@ -394,7 +394,6 @@ inline Matrix4x4 ToMatrix4x4(const Matrix3x4& matrix) {
     return result;
 }
 
-inline float fn_80122560(float value) { return fabsf(value); }  // 0x80122560: the same body as Abs
 inline float Abs(float value) {  // 0x80011220, name descriptive: absolute value
     return fabsf(value);
 }
@@ -539,6 +538,10 @@ inline float Fabs(float value) {  // 0x80013404, name descriptive: the same body
 }
 
 namespace math {
+
+inline float Abs(float value) {  // 0x80122560, name descriptive: the third one with the body of atn::Abs, but another function
+    return fabsf(value);
+}
 
 inline float DegreeToRadian(float degree) {  // 0x801125F8
     return (float)M_PI / 180.0f * degree;

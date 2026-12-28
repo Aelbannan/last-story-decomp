@@ -136,7 +136,7 @@ Actor::Actor(Sequence* owner, const char* name, int id) : CommonData(owner, name
 // Finds a character by its kind and its model. The names of these three are descriptive.
 CharaTask* FindCharaByCharaId(int type, int charaId) {
     if (PlayerManager::Order() != 0) {
-        CharaTask* player = PlayerManager::Order()->fn_8000D9F0();
+        CharaTask* player = PlayerManager::Order()->GetFirstPlayer();
         if (player != 0 && type == player->GetType() && charaId == player->GetCharaId()) {
             return player;
         }
@@ -319,7 +319,7 @@ void Actor::load() {
     }
     if (mName == "!player") {
         mState = 7;
-        mCharaPuppeteer = Puppeteer<CharaTask>::SetTask(owner, PlayerManager::Order()->fn_8000D9F0());
+        mCharaPuppeteer = Puppeteer<CharaTask>::SetTask(owner, PlayerManager::Order()->GetFirstPlayer());
         atn::ModelChunk* chunk = mCharaPuppeteer->GetObject()->GetModel()->GetChunk();
         if (chunk == 0) {
             return;
@@ -1223,7 +1223,7 @@ atn::Model* Actor::GetModel() {
     return 0;
 }
 
-const atn::Model* Actor::fn_80012A1C() const {
+const atn::Model* Actor::GetModel() const {
     switch (mState) {
     case 7:
     case 1:
@@ -1268,8 +1268,8 @@ const atn::Matrix3x4* Actor::GetNodeMatrix(unsigned int nodeId) const {
 // Modelled on ActionActorHeading::Update (0x80555B88), which writes it out; the name and body are not proven.
 void Actor::LookAtNode(const Actor* target, unsigned int nodeId, const atn::Vector3& offset, float speed) {
     atn::Vector3 goal = target->GetPosition();
-    if (target->fn_80012A1C() != 0) {
-        const atn::Matrix3x4* matrix = target->fn_80012A1C()->GetNodeMatrixByCrc(nodeId);
+    if (target->GetModel() != 0) {
+        const atn::Matrix3x4* matrix = target->GetModel()->GetNodeMatrixByCrc(nodeId);
         if (matrix != 0) {
             goal = matrix->GetTranslation();
         }
@@ -1335,8 +1335,8 @@ void Actor::LookAt(const Actor* target, unsigned int nodeId, const atn::Vector3&
             goal = origin + way;
         }
         SetEyesPosition(goal, speed);
-    } else if (target->fn_80012A1C() != 0) {
-        const atn::Matrix3x4* matrix = target->fn_80012A1C()->GetNodeMatrixByCrc(nodeId);
+    } else if (target->GetModel() != 0) {
+        const atn::Matrix3x4* matrix = target->GetModel()->GetNodeMatrixByCrc(nodeId);
         if (matrix == 0) {
             return;
         }

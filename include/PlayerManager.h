@@ -22,9 +22,7 @@ public:
 
     PlayerTask* GetLeader() { return mHead; }  // 0x8000DCF4: SetLeader puts the leader at the top; name in LastWorld_tools.rso
 
-    PlayerTask* fn_8000D9F0() const { return mFirstPlayer; }  // 0x8000D9F0
-
-    PlayerTask* GetFirstPlayer() const { return mFirstPlayer; }  // inlined in 0x80370320, another function than fn_8000D9F0
+    PlayerTask* GetFirstPlayer() const { return mFirstPlayer; }  // 0x8000D9F0, name descriptive; inlined in 0x80370320
     // Inlined in 0x80366E54; the name is descriptive.
     void SetMindows(int id) { FindByField50(id)->SetMindows(mMindowsFolder); }
     PlayerTask* GetPlayerByType(int no);  // 0x8054A340, name descriptive: player by number of the member, 0 if there is none

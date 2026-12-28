@@ -1532,7 +1532,7 @@ bool CharaStatus::IsJobHeal() const {
 }
 
 // 0x801342B0
-bool CharaStatus::fn_801342B0() const {
+bool CharaStatus::IsJobHealSecond() const {
     return mOwner->GetParam()->mJob == 3;
 }
 

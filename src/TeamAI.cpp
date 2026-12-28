@@ -384,7 +384,7 @@ void TeamAI::MoveToPoints(int pointType, const gs::PointGroup<T>* group, unsigne
     atn::Vector3 direction = goal - center;
     atn::Vector3 line;
     if (select == SELECT_SIDE) {
-        atn::Vector3 side = direction.CrossProduct(atn::Vector3(0.0f, 1.0f, 0.0f));
+        atn::Vector3 side = direction.Cross(atn::Vector3(0.0f, 1.0f, 0.0f));
         end = (goal + center) / 2.0f - side;
         start = (goal + center) / 2.0f + side;
         line = side * 2.0f;

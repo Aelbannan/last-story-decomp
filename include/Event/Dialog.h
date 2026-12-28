@@ -31,7 +31,7 @@ public:
     virtual void Draw();         // slot 3, 0x80229AC0
 
     // The names of the parameters are descriptive.
-    void fn_80228AF4(int place, const Actor* actor, int expression, int number, int length, int a);  // 0x80228AF4
+    void ShowSpeaker(int place, const Actor* actor, int expression, int number, int length, int a);  // 0x80228AF4, only calls SetSpeaker, name descriptive
     // Shows the head of a character at this place.
     // 0x80228AF8, name descriptive
     void SetSpeaker(int place, const Actor* actor, int expression, int number, int length, int a);

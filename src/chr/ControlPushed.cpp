@@ -97,7 +97,7 @@ ControlPushedDown::ControlPushedDown(CharaTask* owner, const atn::Vector3& direc
     }
     atn::Vector3 velocity = direction * 1.6f;
     velocity.y *= 0.3f;
-    mOwner->fn_80198514(velocity);
+    mOwner->SetPushVelocity(velocity);
     mRotation = mOwner->mRotation;
     mStartPosition = mOwner->mPosition;
     mStartRotation = mOwner->mRotation;

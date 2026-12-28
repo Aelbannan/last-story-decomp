@@ -69,7 +69,7 @@ public:
     void ExecNextAction();  // 0x800E9ED8, name descriptive: carries out mNextAction
     void UpdateDeadTime();  // 0x800EAECC, name descriptive
     void AttackAITarget(int skillId);                    // 0x800EB270, name descriptive: attacks the target of the AI
-    void fn_800EB49C();                                  // calls SetDead
+    void Die();                                          // 0x800EB49C, only calls SetDead, name descriptive
     void ExecAiShoot();  // 0x800EB4AC, name descriptive
     void AddDefeatExp();  // 0x800EB7A0, name descriptive: experience shown and added when an enemy dies, 30 calls
     void ResetState();  // 0x800EBA5C, name descriptive
@@ -96,13 +96,6 @@ public:
     float GetHateLineRadius() const { return mUseHateLinePosition ? mHateLineRadius : mCollisionRadius; }            // 0x800F7FF8
     float GetInfoOffsetY() const { return mInfoOffsetY; }  // inlined in 0x803E5200
 
-    // inlined in 0x800E589C, name descriptive
-    bool IsAttackAction() const {
-        return mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub >= CTRL_SUB_ATTACK &&
-               mCtrlModeSub < CTRL_SUB_ATTACK_SETUP;
-    }
-    // Inlined in 0x800E4278 and 0x800E62AC, the name is descriptive: does it look out of the place where it hides.
-    bool IsHideShoot() const { return mHide && mHideSide != 0; }
     // Inlined in 0x800E589C and 0x800E9ED8, the names are descriptive. The frame at which the attack motion ends its
     // hit, and the slower motion after a guarded attack.
     float GetAttackEndFrame() const {

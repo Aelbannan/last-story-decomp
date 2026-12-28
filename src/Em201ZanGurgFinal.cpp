@@ -497,7 +497,7 @@ void Em201ZanGurgFinal::DamagedSub(AttackInfo& info) {
                     mGuardHitCount = 0;
                 } else {
                     StartControlGuard(move, info.mAttacker, 0.1f);
-                    fn_80198514(move * 0.9f);
+                    SetPushVelocity(move * 0.9f);
                     StoreActionMode(ACTION_MODE_NORMAL);
                     ResetAction();
                 }

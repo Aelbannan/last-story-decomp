@@ -252,7 +252,7 @@ void Chain::CalcNodeMatrices() {
             curDir.Normalize();
 
             atn::Vector3 axis;
-            axis = prevDir.CrossProduct(curDir);
+            axis = prevDir.Cross(curDir);
             axis.Normalize();
 
             float dot = prevDir.Dot(curDir);

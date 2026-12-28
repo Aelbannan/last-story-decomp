@@ -139,7 +139,7 @@ void QuadrupedTask::Damaged(AttackInfo& info, int a) {
             (mCtrlModeSub != CTRL_SUB_KNOCKDOWN && mCtrlModeSub != CTRL_SUB_FALL_DEAD)) {
             StartKnockdown(info.mDirection * 5.0f, -1, 0);
         }
-        fn_800EB49C();
+        Die();
     }
 }
 

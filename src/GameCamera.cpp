@@ -1229,7 +1229,7 @@ void GameCamera::UpdateControl(const CharaTask* player) {
         atn::Vector3 target = mCamera.GetTarget();
         atn::Vector3 up = mCamera.GetUpVector();
         atn::Vector3 direction = mCamera.GetDirection();
-        atn::Vector3 side = direction.CrossProduct(up);
+        atn::Vector3 side = direction.Cross(up);
         atn::Vector3 backupDirection = mBackupParam.mTarget - mBackupParam.mPosition;  // not used
         backupDirection.Normalize();
         if (side.GetSquareLength() < 0.01f) {
@@ -1281,7 +1281,7 @@ void GameCamera::UpdateHide(const CharaTask* player) {
         return;
     }
 
-    atn::Vector3 normal = player->mHideDirection.CrossProduct(atn::Vector3(0.0f, 1.0f, 0.0f));
+    atn::Vector3 normal = player->mHideDirection.Cross(atn::Vector3(0.0f, 1.0f, 0.0f));
     normal.Normalize();
     atn::Vector3 rotation = atn::GetRotationFromDirection(normal);
     rotation.x += mHideParam.mPitch;
@@ -1382,7 +1382,7 @@ void GameCamera::UpdateShoot(const CharaTask* player) {
     atn::Vector3 target = mCamera.GetTarget();
     atn::Vector3 up = mCamera.GetUpVector();
     atn::Vector3 direction = mCamera.GetDirection();
-    atn::Vector3 side = direction.CrossProduct(up);
+    atn::Vector3 side = direction.Cross(up);
     atn::Vector3 backupDirection = mBackupParam.mTarget - mBackupParam.mPosition;  // not used
     atn::Vector3 aimRotation = atn::GetRotationFromDirection(player->mAimDirection);  // not used
     backupDirection.Normalize();
@@ -1577,7 +1577,7 @@ void GameCamera::UpdateCrouch(const CharaTask* player) {
     atn::Vector3 target = mCamera.GetTarget();
     atn::Vector3 up = mCamera.GetUpVector();
     atn::Vector3 direction = mCamera.GetDirection();
-    atn::Vector3 side = direction.CrossProduct(up);
+    atn::Vector3 side = direction.Cross(up);
     atn::Vector3 backupDirection = mBackupParam.mTarget - mBackupParam.mPosition;  // not used
     backupDirection.Normalize();
     if (side.GetSquareLength() < 0.01f) {
@@ -1799,7 +1799,7 @@ void GameCamera::UpdateChant(const CharaTask* player) {
     direction.Normalize();
     position = player->mPosition + direction * mChantParam.mOffsetZ;
     position.y += mChantParam.mOffsetY;
-    position += direction.CrossProduct(up) * mChantParam.mOffsetX;
+    position += direction.Cross(up) * mChantParam.mOffsetX;
     CheckChantCollision(player, mChantParam, position, target, player->mPosition);
     mCamera.SetPosition(position);
     mCamera.SetTarget(target);
@@ -1991,7 +1991,7 @@ void GameCamera::UpdateWallUp(const CharaTask* player) {
     target += (aim - target) * speed;
     position = player->GetControlPosition();
     position.y += offsetY;
-    position += front.CrossProduct(up) * offsetX;
+    position += front.Cross(up) * offsetX;
     CheckCollision(player, mChantParam, position, target);
     mCamera.SetPosition(position);
     mCamera.SetTarget(target);
@@ -2299,7 +2299,7 @@ void GameCamera::StartHide(const CharaTask* player) {
         return;
     }
 
-    atn::Vector3 direction = player->mHideDirection.CrossProduct(atn::Vector3(0.0f, 1.0f, 0.0f));
+    atn::Vector3 direction = player->mHideDirection.Cross(atn::Vector3(0.0f, 1.0f, 0.0f));
     direction.Normalize();
     atn::Vector3 rotation = atn::GetRotationFromDirection(direction);
     rotation.x += mHideParam.mPitch;
@@ -2578,7 +2578,7 @@ void GameCamera::StartChant(const CharaTask* player) {
     direction.Normalize();
     atn::Vector3 position = player->mPosition + direction * mChantParam.mOffsetZ;
     position.y += mChantParam.mOffsetY;
-    position += direction.CrossProduct(up) * mChantParam.mOffsetX;
+    position += direction.Cross(up) * mChantParam.mOffsetX;
     float angle = mChantParam.mAngleOfView;
     MoveFromBackup(position, target, player, 1, angle, mModeFrame / 15.0f);
     ApplyEffects(0, 1, 0, 0);
@@ -2656,7 +2656,7 @@ void GameCamera::StartWallUp(const CharaTask* player) {
     position = player->mPosition;
     float height = 50.0f;
     position.y += height;
-    position += direction.CrossProduct(up) * mChantParam.mOffsetX;
+    position += direction.Cross(up) * mChantParam.mOffsetX;
     target = player->mPosition;
     target.y += 12.0f;
     target = atn::Lerp(mBackupParam.mTarget, target, MIN(1.0f, mModeFrame / 10.0f));

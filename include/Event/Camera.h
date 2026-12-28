@@ -23,12 +23,12 @@ public:
     // The name is in LastWorld_tools.rso, assigned by elimination.
     struct Localisation {
         // The caller 0x8055A4A8 passes no path in most modes; the copies of the offset show the parameter by value.
-        Localisation(Actor* actor = 0, int nodeId = 0, atn::Vector3 offset = atn::constant::VEC3_ZERO, Path* path = 0)
+        Localisation(const Actor* actor = 0, int nodeId = 0, atn::Vector3 offset = atn::constant::VEC3_ZERO, Path* path = 0)
             : mActor(actor), mNodeId(nodeId), mOffset(offset), mPath(path) {}
 
         atn::Vector3 GetPosition(float rate) const;  // 0x80112A00, the name is descriptive
 
-        Actor* mActor;         // +0x00
+        const Actor* mActor;   // +0x00
         int mNodeId;           // +0x04: CRC of the node name
         atn::Vector3 mOffset;  // +0x08: in the direction of the actor
         Path* mPath;           // +0x14

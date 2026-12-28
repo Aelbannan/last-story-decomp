@@ -546,7 +546,7 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
                                 }
                                 if (!done && Config::instance_->mKeyInput.Press(2) != 0) {
                                     if (action == 4) {
-                                        StartMountle(mHideDirection.CrossProduct(atn::Vector3(0.0f, 1.0f, 0.0f)));
+                                        StartMountle(mHideDirection.Cross(atn::Vector3(0.0f, 1.0f, 0.0f)));
                                     } else if (action == 5) {
                                         StartCoverSlip();
                                     } else if (action == 2) {
@@ -572,7 +572,7 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
                         mHideSideWait <= 0) {
                         StartHideSide();
                     }
-                    if (!GetCrouch() && !IsHideShoot() && mCarriedChara == 0 && FindHideSide() != 0 &&
+                    if (!GetCrouch() && !IsHidingAtSide() && mCarriedChara == 0 && FindHideSide() != 0 &&
                         Config::instance_->mKeyInput.IsPadDisable() == 0 &&
                         GameTask::instance_->GetGlobalFlag(208) == 0) {
                         GameUI* ui = GameUI::instance_;
@@ -715,7 +715,7 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
         }
         GameUI* ui = GameUI::instance_;
         if (ui->mButtonLHelp.mAction == 13 ||
-            (ui->mButtonLHelp.mAction == -1 && !GetCrouch() && !IsHideShoot() && !GetHide() &&
+            (ui->mButtonLHelp.mAction == -1 && !GetCrouch() && !IsHidingAtSide() && !GetHide() &&
              Config::instance_->mKeyInput.IsPadDisable() == 0)) {
             if (GameTask::instance_ != 0 && GameUI::instance_ != 0) {
                 GameScene* scene = GameTask::instance_->mScene;
@@ -726,7 +726,7 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
             }
         }
         if (task->GetGlobalFlag(143) == 1 && task->GetGlobalFlag(169) == 0 &&
-            (GetCrouch() || IsHideShoot()) && mModel.mMotionSets[0].mBlend >= 0.99f) {
+            (GetCrouch() || IsHidingAtSide()) && mModel.mMotionSets[0].mBlend >= 0.99f) {
             GameTask::instance_->SetGlobalFlag(169, 1, 0);
         }
     } else if (mCtrlMode == CONTROL_MODE_PROGRAM) {
@@ -1043,7 +1043,7 @@ void BattleCharaTask::ControlSwordButtons(GameTask* task, int a, int b) {
             mLookTarget = 0;
             mGuard = 0;
             canCharge = false;
-        } else if (IsHideShoot()) {
+        } else if (IsHidingAtSide()) {
             mLookTarget = 0;
             mGuard = 0;
             if (CheckAttackButton(0, a, b) != 0) {
@@ -2010,7 +2010,7 @@ void BattleCharaTask::ExecNextAction() {
                     } else if (!mUnk14A8_02 && ClimbOverGuard(mPosition, mVelocity, &guard)) {
                         if (mAIData.mActMode == CharaAIData::ACT_NEAR_ATTACK && mAIData.mActModeSub == 1 &&
                             mAIData.mTargetGimmick == 0 && mAIData.mTarget != 0) {
-                            mHideDirection = GetFront().CrossProduct(atn::Vector3(0.0f, 1.0f, 0.0f));
+                            mHideDirection = GetFront().Cross(atn::Vector3(0.0f, 1.0f, 0.0f));
                             mActionMode = ACTION_MODE_ATTACK;
                             if (BattleTask::instance_ != 0) {
                                 mHitId = BattleTask::instance_->GetHitId();
@@ -2282,7 +2282,7 @@ void BattleCharaTask::AttackAITarget(int skillId) {
 }
 
 // 0x800EB49C
-void BattleCharaTask::fn_800EB49C() {
+void BattleCharaTask::Die() {
     SetDead();
 }
 

@@ -30,7 +30,7 @@ ControlDamage::ControlDamage(CharaTask* owner, const atn::Vector3& direction, in
     atn::Vector3 normal = direction.GetNormalize();
     atn::Vector3 velocity(direction);
     velocity.y *= 0.3f;
-    mOwner->fn_80198514(velocity);
+    mOwner->SetPushVelocity(velocity);
     int fromBehind = 0;
     if (normal.Dot(mOwner->GetFront()) > cosf((float)M_PI / 6.0f)) {
         mRotation = atn::GetRotationFromDirection(normal);
@@ -93,7 +93,7 @@ ControlGuard::ControlGuard(CharaTask* owner, const atn::Vector3& direction, Char
     atn::Model& model = mOwner->mModel;
     atn::Vector3 velocity = direction * speed;
     velocity.y *= 0.0f;
-    mOwner->fn_80198514(velocity);
+    mOwner->SetPushVelocity(velocity);
     mOwner->StopMove();
     if (direction.GetSquareLength() > 0.0001f) {
         mRotation = atn::GetRotationFromDirection((-direction).GetNormalize());
@@ -156,7 +156,7 @@ ControlKnockdown::ControlKnockdown(CharaTask* owner, const atn::Vector3& directi
     atn::Model& model = *mOwner->GetModel();
     atn::Vector3 velocity(direction);
     velocity.y *= 0.3f;
-    mOwner->fn_80198514(velocity);
+    mOwner->SetPushVelocity(velocity);
     mRotation = atn::GetRotationFromDirection((-velocity).GetNormalize());
     if (mOwner->mHide) {
         mOwner->EndHide();
@@ -232,7 +232,7 @@ int ControlKnockdown::Execute() {
     switch (mStep) {
     case 0:
         if (model.GetMotionFrame(0) > mPushEndFrame) {
-            mOwner->fn_80198514(atn::Vector3(0.0f, 0.0f, 0.0f));
+            mOwner->SetPushVelocity(atn::Vector3(0.0f, 0.0f, 0.0f));
         }
         if (mCheckWall != 0 && model.GetMotion(0x3D) != 0) {
             atn::Vector3 start(mOwner->mPosition);
@@ -392,7 +392,7 @@ ControlGetUp::ControlGetUp(CharaTask* owner) : ControlBase(owner) {
         model.SetMotion(0, 0x3B, 0.0f, 0, 0, 0.1f, 1);
     }
     model.SetMotionSpeed(0, mOwner->IsPlayer() ? 1.3f : 1.0f);
-    mOwner->fn_80198514(atn::Vector3(0.0f, 0.0f, 0.0f));
+    mOwner->SetPushVelocity(atn::Vector3(0.0f, 0.0f, 0.0f));
 }
 
 int ControlGetUp::Execute() {
@@ -576,7 +576,7 @@ int ControlGuarded::Execute() {
     }
     if (mNoPush == 0 && model.GetMotionFrame(0) < 25.0f) {
         atn::Vector3 back = -mOwner->GetFront();
-        mOwner->fn_80198514(back * 0.33f);
+        mOwner->SetPushVelocity(back * 0.33f);
     }
     mOwner->fn_8013CB68(0.0f, mOwner->mRotation, mOwner->mMoveSpeed, 0);
     return result;
@@ -589,7 +589,7 @@ ControlDamageLastOne::ControlDamageLastOne(CharaTask* owner, const atn::Vector3&
     atn::Vector3 normal = direction.GetNormalize();
     atn::Vector3 velocity(direction);
     velocity.y *= 0.3f;
-    mOwner->fn_80198514(velocity);
+    mOwner->SetPushVelocity(velocity);
     mRotation = atn::GetRotationFromDirection(-normal);
     mOwner->ClearChant();
     if (mOwner->mAttractHate && GameTask::instance_ != 0) {
@@ -646,13 +646,13 @@ int ControlDamageLastOne::Execute() {
                 model.SetMotion(0, 0x30, 0.0f, 0, 1, 0.2f, 1);
                 atn::Vector3 velocity = mOwner->GetFront().Cross(atn::Vector3(0.0f, 1.0f, 0.0f));
                 velocity = -mOwner->GetFront() * 6.0f - velocity * 2.0f;
-                mOwner->fn_80198514(velocity);
+                mOwner->SetPushVelocity(velocity);
             }
         }
         break;
     case 11:
         if (model.GetMotionFrame(0) > 30.0f && model.GetMotionFrame(0) < 54.0f) {
-            mOwner->fn_80198514(mPushVelocity);
+            mOwner->SetPushVelocity(mPushVelocity);
             mOwner->SetVelocity(atn::Vector3(0.0f, 0.0f, 0.0f));
         }
         break;

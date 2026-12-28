@@ -4153,7 +4153,7 @@ void GameEventScript::ExecComGetCharaAction(ExecResult& result, const gs::Comman
             value = chara->mHide;
             break;
         case 1:
-            value = chara->HasHideSide();
+            value = chara->IsHidingAtSide();
             break;
         case 2:
             value = mode == 6 && subMode == 0x17;

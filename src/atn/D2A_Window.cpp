@@ -45,7 +45,7 @@ void D2A_Window::Draw() {
 
     copyColor.a = copyColor.a * color.a;
 
-    DrawFrame(mResource, color.fn_801FF778(), rect.mField00, rect.mField04,
+    DrawFrame(mResource, color.ToArgbSecond(), rect.mField00, rect.mField04,
               rect.mField10, rect.mField08, rect.mField0C, param.mField04);
 
     if (mMode0E == 1) {

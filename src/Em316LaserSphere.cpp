@@ -184,14 +184,14 @@ void Em316LaserSphere::LoopExecute() {
             color.r = MAX(0.2f, color.r - 0.1f);
             color.g = MAX(0.2f, color.g - 0.1f);
             color.b = MAX(0.2f, color.b - 0.1f);
-            material->SetMatColor(atn::fn_80316FC0(color));
+            material->SetMatColor(atn::ToGXColor(color));
         } else {
             atn::Material* material = mModel.FindMaterial("em316_light");
             atn::Color color(material->GetMatColor());
             color.r = MIN(0.6f, color.r + 0.1f);
             color.g = MIN(0.6f, color.g + 0.1f);
             color.b = MIN(0.6f, color.b + 0.1f);
-            material->SetMatColor(atn::fn_80316FC0(color));
+            material->SetMatColor(atn::ToGXColor(color));
         }
         for (int i = 2; i >= 0; i--) {
             atn::Material* material = mAfterimageModels[i].FindMaterial("em316_light");
@@ -442,7 +442,7 @@ PlayerTask* Em316LaserSphere::FindAttackingPlayer() {
 bool Em316LaserSphere::IsAttackedByPlayer(PlayerTask* player) {
     if (player->IsRunning()) {
         if (player->mCtrlMode == CONTROL_MODE_PROGRAM && player->mCtrlModeSub == CTRL_SUB_MAGIC) {
-            chr::ControlMagic* control = (chr::ControlMagic*)player->fn_80318F90();
+            chr::ControlMagic* control = (chr::ControlMagic*)player->GetControl();
             if (player->mAIData.mTarget == this && control->IsMagicStarted()) {
                 atn::Segment segment;
                 segment.mStart = player->mPosition;
@@ -563,7 +563,7 @@ void Em316LaserSphere::UpdateLaser() {
         StartDefaultMode();
         if (mLaserTarget->GetCtrlMode() == CONTROL_MODE_PROGRAM &&
             mLaserTarget->GetCtrlModeSub() == CTRL_SUB_REFLECT_LASER) {
-            ((chr::ControlReflectLaser*)mLaserTarget->fn_80318F90())->RequestEnd();
+            ((chr::ControlReflectLaser*)mLaserTarget->GetControl())->RequestEnd();
             mLaserTarget = 0;
         }
         atn::EffectManager::GetInstance()->GroupClear(this, 1000, 1);

@@ -12,6 +12,6 @@ void* AllocDwc(int name, u32 size, int align);  // 0x8050D504, name descriptive
 void FreeDwc(int name, void* block, u32 size);  // 0x8050D5BC, name descriptive
 // The two functions for SOInit.
 void* AllocSocket(u32 name, s32 size);  // 0x8050D680, name descriptive
-void FreeSocket(u32 name, void* block, s32 size);  // 0x8050D72C, name descriptive
+void FreeSocket(u32 name, void* block, s32 size);  // 0x8050D72C, name descriptive; the same code as FreeDwc
 
 #endif  // ATN_NET_DWCALLOCATOR_H

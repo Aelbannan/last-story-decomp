@@ -364,7 +364,7 @@ bool Em302Kraken::Query() {
             }
             CreateMindows();
             mQueryStep = 1;
-            mModel.RemoveAttribute(atn::ModelBase::ATTRIBUTE_SHADOW_CASTER);
+            mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_SHADOW_CASTER);
         }
     } else if (mQueryStep == 1) {
         if (!mAngerEfp.IsLoading()) {

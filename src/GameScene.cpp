@@ -2015,7 +2015,7 @@ void GameScene::SetHideWall(HideWall* wall, const gs::HidePointConnectCenter& co
     const gs::HidePoint& from = mHidePointList[connect.mFrom];
     const gs::HidePoint& to = mHidePointList[connect.mTo];
     wall->mDirection = (to.mPosition - from.mPosition).GetNormalize();
-    wall->mNormal = wall->mDirection.CrossProduct(atn::Vector3(0.0f, 1.0f, 0.0f));
+    wall->mNormal = wall->mDirection.Cross(atn::Vector3(0.0f, 1.0f, 0.0f));
     wall->mStart = from.mPosition;
     wall->mEnd = to.mPosition;
     wall->mKind = from.mKind;
@@ -2057,7 +2057,7 @@ int GameScene::FindHideWall(HideWall* wall, const CharaTask* chara, int onlyFron
         segment.mEnd.y += chara->mColliOffset.y + chara->mColliSphere.mRadius;
         atn::Vector3 direction = segment.mEnd - segment.mStart;
         direction.Normalize();
-        atn::Vector3 normal = direction.CrossProduct(atn::Vector3(0.0f, 1.0f, 0.0f));
+        atn::Vector3 normal = direction.Cross(atn::Vector3(0.0f, 1.0f, 0.0f));
         float dot = normal.Dot(front);
         if (onlyFront != 0 && dot < 0.5f) {
             continue;
@@ -2108,7 +2108,7 @@ int GameScene::FindNextHideWall(HideWall* wall, const CharaTask* chara, int poin
         const gs::HidePoint& to = mHidePointList[connect.mTo];
         atn::Vector3 direction = to.mPosition - from.mPosition;
         direction.Normalize();
-        atn::Vector3 normal = direction.CrossProduct(atn::Vector3(0.0f, 1.0f, 0.0f));
+        atn::Vector3 normal = direction.Cross(atn::Vector3(0.0f, 1.0f, 0.0f));
         if (normal.Dot(atn::GetFront(chara->mRotation)) < 0.70710677f) {
             continue;
         }
@@ -2132,7 +2132,7 @@ int GameScene::FindHideWay(HideWall* wall, CharaTask* chara) {
             atn::Vector3 direction = mHidePointList[to].mPosition - chara->mPosition;
             atn::Vector3 side = mHidePointList[to].mPosition - mHidePointList[no].mPosition;
             wall->mDirection = direction;
-            wall->mNormal = side.CrossProduct(atn::Vector3(0.0f, 1.0f, 0.0f));
+            wall->mNormal = side.Cross(atn::Vector3(0.0f, 1.0f, 0.0f));
             wall->mStart = mHidePointList[to].mPosition;
             wall->mEnd = mHidePointList[to].mPosition;
             wall->mKind = mHidePointList[to].mKind;
@@ -2181,13 +2181,13 @@ int GameScene::StartInteraction(const atn::Vector3& position, const atn::Vector3
             case 1:
             case 9:
             case 11:
-                normal = side.CrossProduct(atn::Vector3(0.0f, 1.0f, 0.0f));
+                normal = side.Cross(atn::Vector3(0.0f, 1.0f, 0.0f));
                 if (front.Dot(normal) < 0.7f) {
                     continue;
                 }
                 break;
             case 6:
-                normal = side.CrossProduct(atn::Vector3(0.0f, 1.0f, 0.0f));
+                normal = side.Cross(atn::Vector3(0.0f, 1.0f, 0.0f));
                 if (front.Dot(normal) < 0.6f) {
                     continue;
                 }
@@ -2334,7 +2334,7 @@ int GameScene::IsNearLowWall(const atn::Vector3& position, const atn::Vector3& d
         segment.mEnd = mHidePointList[connect.mTo].mPosition;
         atn::Vector3 normal = segment.mEnd - segment.mStart;
         normal.Normalize();
-        normal = normal.CrossProduct(atn::Vector3(0.0f, 1.0f, 0.0f));
+        normal = normal.Cross(atn::Vector3(0.0f, 1.0f, 0.0f));
         if (normal.Dot(direction) < dot) {
             continue;
         }
@@ -2361,7 +2361,7 @@ int GameScene::IsNearHighWall(const atn::Vector3& position, const atn::Vector3& 
         segment.mEnd = mHidePointList[connect.mTo].mPosition;
         atn::Vector3 normal = segment.mEnd - segment.mStart;
         normal.Normalize();
-        normal = normal.CrossProduct(atn::Vector3(0.0f, 1.0f, 0.0f));
+        normal = normal.Cross(atn::Vector3(0.0f, 1.0f, 0.0f));
         if (normal.Dot(direction) < dot) {
             continue;
         }

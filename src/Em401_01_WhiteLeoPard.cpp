@@ -35,18 +35,6 @@ static inline float GetRotationY(const atn::Vector3& from, const atn::Vector3& t
     return atn::GetRotationFromDirection(direction).y;
 }
 
-static inline void SetTranslation(atn::Matrix3x4& matrix, float x, float y, float z) {
-    matrix.m[0][3] = x;
-    matrix.m[1][3] = y;
-    matrix.m[2][3] = z;
-}
-
-static inline void SetTranslation(atn::Matrix3x4& matrix, const atn::Vector3& translation) {
-    matrix.m[0][3] = translation.x;
-    matrix.m[1][3] = translation.y;
-    matrix.m[2][3] = translation.z;
-}
-
 Em401_01_WhiteLeoPard::Em401_01_WhiteLeoPard(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId),
       mUnk14C0(0.0f),
@@ -244,7 +232,7 @@ void Em401_01_WhiteLeoPard::ReactToDamage(AttackInfo& info) {
               (mCtrlModeSub == CTRL_SUB_KNOCKDOWN || mCtrlModeSub == CTRL_SUB_FALL_DEAD))) {
             StartKnockdown(info.mDirection * 5.0f, -1, 0);
         }
-        fn_800EB49C();
+        Die();
     }
 }
 
@@ -642,16 +630,16 @@ void Em401_01_WhiteLeoPard::NodeCallback(atn::Matrix3x4* matrix, const atn::Node
     if (strcmp(name, "neck") == 0) {
         if (mMainArms == 0) {
             atn::Vector3 translation = atn::GetTranslation(*matrix);
-            SetTranslation(*matrix, 0.0f, 0.0f, 0.0f);
+            matrix->SetTranslation(0.0f, 0.0f, 0.0f);
             matrix->PreMultiply(atn::RotMatrix('y', mTurnTwist - 0.7f * mLeanTwist));
-            SetTranslation(*matrix, translation);
+            matrix->SetTranslation(translation);
         }
     } else if (strcmp(name, "waist") == 0) {
         if (mCtrlMode != CONTROL_MODE_EVENT) {
             atn::Vector3 translation = atn::GetTranslation(*matrix);
-            SetTranslation(*matrix, 0.0f, 0.0f, 0.0f);
+            matrix->SetTranslation(0.0f, 0.0f, 0.0f);
             matrix->PreMultiply(atn::EulerMatrix(0.0f, mBodyTurn, 0.1f * mBodyTurn));
-            SetTranslation(*matrix, translation);
+            matrix->SetTranslation(translation);
         }
     }
 }

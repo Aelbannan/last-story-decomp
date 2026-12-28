@@ -90,7 +90,7 @@ void SetMaterialAlpha(atn::ModelBase& model, const char* name, float alpha) {
         material->SetMatColor(color);
         if (alpha < 0.99f) {
             material->SetPixelMode(3);
-            model.AddAttribute(0x10);
+            model.SetAttribute(0x10);
         } else {
             material->SetPixelMode(1);
         }
@@ -428,7 +428,7 @@ void MiniMapTask::Render(atn::RenderManager* pParam) {
     atn::GraphicsDevice::Order()->ResetViewport();
     atn::GraphicsDevice::Order()->ResetScissor();
 
-    atn::PostFxManager::GetInstance()->fn_804ABF14();
+    atn::PostFxManager::GetInstance()->FreeBuffers();
     unsigned char* buffer = atn::PostFxManager::GetInstance()->AllocTextureBuffer(0x100, 0x100, GX_TF_RGB565);
     GXTexObj texObj;
     GXInitTexObj(&texObj, buffer, 0x100, 0x100, GX_TF_RGB565, GX_CLAMP, GX_CLAMP, GX_FALSE);
@@ -470,7 +470,7 @@ void MiniMapTask::Render(atn::RenderManager* pParam) {
     command.mBlendMode = 0;
     command.Render(pParam);
 
-    atn::PostFxManager::GetInstance()->fn_804ABF14();
+    atn::PostFxManager::GetInstance()->FreeBuffers();
     atn::GraphicsDevice::Order()->SetDefaultState();
     layer->SetPassMask(flags);
     pParam->SetCamera(camera);
@@ -480,7 +480,7 @@ void MiniMapTask::Render(atn::RenderManager* pParam) {
 void MiniMapTask::RenderWholeMap(atn::RenderManager* manager) {
     atn::Camera oldCamera(manager->GetCamera());
     atn::Camera camera(mCamera);
-    float size = mParam.mRange * atn::GraphicsDevice::Order()->fn_803D71CC() / 52.0f;
+    float size = mParam.mRange * atn::GraphicsDevice::Order()->GetScreenHeight() / 52.0f;
     float aspect = atn::GraphicsDevice::Order()->GetAspect();
     camera.SetTop(0.5f * size);
     camera.SetBottom(0.5f * -size);
@@ -500,7 +500,7 @@ void MiniMapTask::RenderWholeMap(atn::RenderManager* manager) {
     atn::IRenderLayer* layer = atn::RenderManager::Order()->GetLayer(0x10);
     int flags = layer->GetPassMask();
     layer->SetPassMask(flags & ~1);
-    mModel.AddAttribute(0x10);
+    mModel.SetAttribute(0x10);
     for (unsigned int i = 0; i < mModel.GetMaterialSet().mMaterials.size(); i++) {
         atn::Material* material = mModel.GetMaterialSet().mMaterials[i];
         atn::Color color(material->GetMatColor());

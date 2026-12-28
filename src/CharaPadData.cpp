@@ -131,7 +131,7 @@ void CharaPadData::Update(int isReset) {
     } else {
         // The direction is kept for a while after the camera turned.
         float direction = offset + atn::RenderManager::Order()->GetCamera().GetRotation().y;
-        if (mKeepDirectionFrame > 0 && atn::fn_80122560(atn::NormalizeAngle(direction - mCameraRotationY)) > (float)M_PI / 4) {
+        if (mKeepDirectionFrame > 0 && atn::math::Abs(atn::NormalizeAngle(direction - mCameraRotationY)) > (float)M_PI / 4) {
             direction = mCameraRotationY;
         } else {
             mCameraRotationY = direction;

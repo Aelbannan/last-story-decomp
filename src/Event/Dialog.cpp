@@ -162,7 +162,7 @@ std::string Dialog::GetModelName(const Actor* actor, int expression) {
 }
 
 // 0x80228AF4
-void Dialog::fn_80228AF4(int place, const Actor* actor, int expression, int number, int length, int a) {
+void Dialog::ShowSpeaker(int place, const Actor* actor, int expression, int number, int length, int a) {
     SetSpeaker(place, actor, expression, number, length, a);
 }
 

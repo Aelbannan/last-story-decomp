@@ -23,7 +23,7 @@ static const char* const sFriendLayout = "/data/d2anime/ui_friend_mes.d2a";
 static const char* const sMenuSe[] = {"SE_UICOM_003", "SE_UICOM_027"};  // 0x8074FCE8, name descriptive
 
 // Plays a sound of the menus.
-atn::SoundHandle PlayMenuSe(const char* name, float volume) {  // 0x803B42E8, name descriptive
+atn::SoundHandle PlayMenuSe(const char* name, float volume) {  // 0x803B42E8, name descriptive; the same code as PlayEventSe (0x803935AC)
     if (atn::SoundManager::instance_ != 0) {
         atn::SoundManager::instance_->mNextCategory = 5;
     }

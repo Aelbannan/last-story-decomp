@@ -340,7 +340,7 @@ void RenderManager::Render() {
         DrawSafeArea(0.87f, 0.87f, 0xFFFFFFFF);
     }
 
-    gPostFxManager->fn_804ABF14();
+    gPostFxManager->FreeBuffers();
     device->mClearColor = RenderConfig::instance_->mClearColor.ToArgb();
     device->BeginFrame();
     SetScene(0);

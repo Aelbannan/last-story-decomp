@@ -466,7 +466,7 @@ void GameActionCamera::Update() {
             up.Transform(atn::RotMatrixZ(anim->GetRotation(frame).z));
             atn::Vector3 side = target - position;
             side.y = 0.0f;
-            side = side.GetNormalize().CrossProduct(up);
+            side = side.GetNormalize().Cross(up);
             AvoidWall(position, charaPosition, lastPosition, mFrame > 0);
             if (mFrame < 3) {
                 float rate = (3 - mFrame) / 3.0f;
@@ -557,7 +557,7 @@ void GameActionCamera::Update() {
             up.Transform(atn::RotMatrixZ(anim->GetRotation(frame).z));
             atn::Vector3 side = target - position;
             side.y = 0.0f;
-            side = side.GetNormalize().CrossProduct(up);
+            side = side.GetNormalize().Cross(up);
             if (mFrame < 3) {
                 float rate = (3 - mFrame) / 3.0f;
                 target -= side * rate * rate * 6.0f;

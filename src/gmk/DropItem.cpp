@@ -82,8 +82,8 @@ bool DropItem::Query() {
     return false;
 }
 
-// Is the game over? The name is descriptive.
-static inline int IsGameOver() {
+// Is an event running? The same test as in CharaTask.cpp, there with a bool result. The name is descriptive.
+static inline int IsEvent() {
     return GameTask::instance_ != 0 && GameTask::instance_->GetState() == GameTask::STATE_EVENT;
 }
 
@@ -112,7 +112,7 @@ void DropItem::LoopExecute() {
             nearRange /= 1.5f;
         }
         float squareDistance = (mPosition - atn::RenderManager::instance_->mCamera.GetPosition()).GetSquareLength();
-        if (!IsGameOver() && squareDistance < 150.0f * 150.0f) {
+        if (!IsEvent() && squareDistance < 150.0f * 150.0f) {
             atn::Vector3 position = player->GetColliCapsule()->GetShape().mStart;
             if (mPosition.y - 15.0f < position.y && position.y < 15.0f + mPosition.y) {
                 position.y = mPosition.y;
@@ -155,12 +155,12 @@ void DropItem::LoopExecute() {
                 if (bullet.IsBounced()) {
                     continue;
                 }
-                if (atn::Abs(bullet.GetVelocityRef().GetSquareLength()) < FLT_EPSILON) {
+                if (atn::Abs(bullet.GetVelocity().GetSquareLength()) < FLT_EPSILON) {
                     continue;
                 }
                 atn::Segment line;
-                line.mEnd = bullet.GetPosition() + bullet.GetVelocityRef();
-                line.mStart = bullet.GetPosition() - bullet.GetVelocityRef();
+                line.mEnd = bullet.GetPosition() + bullet.GetVelocity();
+                line.mStart = bullet.GetPosition() - bullet.GetVelocity();
                 atn::Capsule capsule;
                 capsule.mRadius = 3.5f;
                 capsule.mStart = mPosition + atn::Vector3(0.0f, 3.5f, 0.0f);
@@ -228,7 +228,7 @@ void DropItem::LoopExecute() {
             mNameAlpha = 0.0f;
             mItemSlot.mHideRare = 1;
         }
-        int isVisible = !IsGameOver() && squareDistance < 400.0f * 400.0f;
+        int isVisible = !IsEvent() && squareDistance < 400.0f * 400.0f;
         if (isVisible) {
             if (!atn::EffectManager::instance_->GroupCheck(this, 0)) {
                 atn::EffectManager::instance_->SetKind(1);

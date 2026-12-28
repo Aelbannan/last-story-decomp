@@ -73,14 +73,14 @@ void UpdateActorPosition(Event::Action* action, float rest) {
     atn::Vector3 oldPosition = actor->GetPosition();
     int isFitted = 0;
     int motion = 0;
-    int type = action->fn_80551D34(0)->GetInt();
+    int type = action->GetParam(0)->GetInt();
     if (type == 0) {
         // Position relative to an actor or one of its nodes.
-        int targetId = action->fn_80551D34(1)->GetActorId();
+        int targetId = action->GetParam(1)->GetActorId();
         Event::Actor* target = sequence->GetActors().Find(targetId);
         atn::Vector3 offset = action->GetParamVector(3);
-        int isWorldOffset = action->fn_80551D34(6)->GetFlag();
-        int isWorldAngle = action->fn_80551D34(10)->GetFlag();
+        int isWorldOffset = action->GetParam(6)->GetFlag();
+        int isWorldAngle = action->GetParam(10)->GetFlag();
         if (target->IsWorld()) {
             offset = sequence->ToWorldPosition(offset);
         }
@@ -89,8 +89,8 @@ void UpdateActorPosition(Event::Action* action, float rest) {
         const atn::Matrix3x4* matrix = 0;
         atn::ModelBase* model = target->GetModel();
         if (model != 0) {
-            unsigned int nodeId = action->fn_80551D34(2)->GetNodeId();
-            matrix = model->GetNodeMtx(nodeId);
+            unsigned int nodeId = action->GetParam(2)->GetNodeId();
+            matrix = model->GetNodeMatrixByCrc(nodeId);
             if (matrix != 0) {
                 position.Set(0.0f, 0.0f, 0.0f);
             }
@@ -98,7 +98,7 @@ void UpdateActorPosition(Event::Action* action, float rest) {
         position += offset;
         atn::Vector3 rotation = atn::constant::VEC3_ZERO;
         atn::Vector3 direction = position - current;
-        int isLookAt = action->fn_80551D34(11)->GetFlag();
+        int isLookAt = action->GetParam(11)->GetFlag();
         if (isLookAt) {
             if (matrix == 0) {
                 rotation = atn::GetRotationFromDirection(direction);
@@ -158,7 +158,7 @@ void UpdateActorPosition(Event::Action* action, float rest) {
             }
         }
         atn::Matrix3x4 local = atn::Matrix3x4::GetIdentity();
-        if (matrix != 0 && (actor->fn_80551E90() == 7 || actor->fn_80551E90() == 1)) {
+        if (matrix != 0 && (actor->GetState() == 7 || actor->GetState() == 1)) {
             atn::Matrix3x4 nodeRotation(*matrix);
             nodeRotation.ClearTranslation();
             if (!isLookAt && !isWorldAngle) {
@@ -173,15 +173,15 @@ void UpdateActorPosition(Event::Action* action, float rest) {
             local.SetTranslation(position);
         }
         actor->SetParentMatrix(matrix, 1, 1, local);
-        isFitted = action->fn_80551D34(12)->GetFlag();
-        motion = action->fn_80551D34(13)->GetMotionNo();
+        isFitted = action->GetParam(12)->GetFlag();
+        motion = action->GetParam(13)->GetMotionNo();
     } else if (type == 1) {
         // Position on a path.
-        if (action->fn_80551D34(1)->fn_80552028() != -1) {
+        if (action->GetParam(1)->GetDataId() != -1) {
             float rate = Clamp(1.0f - rest / action->GetFadeIn(), 0.0f, 1.0f);
             atn::Vector3 position = sequence->ToWorldPosition(actor->GetPathPosition(rate));
             actor->SetPosition(position);
-            int turn = action->fn_80551D34(2)->GetInt();
+            int turn = action->GetParam(2)->GetInt();
             if (turn != 0) {
                 float before = Clamp(rate - 0.001f, 0.0f, 1.0f);
                 float after = Clamp(rate + 0.001f, 0.0f, 1.0f);
@@ -194,11 +194,11 @@ void UpdateActorPosition(Event::Action* action, float rest) {
                 }
             }
         }
-        isFitted = action->fn_80551D34(3)->GetFlag();
-        motion = action->fn_80551D34(4)->GetMotionNo();
+        isFitted = action->GetParam(3)->GetFlag();
+        motion = action->GetParam(4)->GetMotionNo();
     } else if (type == 2) {
         // Position without a rotation.
-        int targetId = action->fn_80551D34(1)->GetActorId();
+        int targetId = action->GetParam(1)->GetActorId();
         Event::Actor* target = sequence->GetActors().Find(targetId);
         atn::Vector3 position = target->GetPosition();
         atn::Vector3 offset = action->GetParamVector(3);
@@ -207,12 +207,12 @@ void UpdateActorPosition(Event::Action* action, float rest) {
         }
         atn::ModelBase* model = target->GetModel();
         if (model != 0) {
-            const atn::Matrix3x4* matrix = model->GetNodeMtx(action->fn_80551D34(2)->GetNodeId());
+            const atn::Matrix3x4* matrix = model->GetNodeMatrixByCrc(action->GetParam(2)->GetNodeId());
             if (matrix != 0) {
                 position = matrix->GetTranslation();
                 atn::Matrix3x4 nodeRotation(*matrix);
                 nodeRotation.ClearTranslation();
-                if (action->fn_80551D34(6)->GetFlag()) {
+                if (action->GetParam(6)->GetFlag()) {
                     offset.Transform(nodeRotation);
                 }
             }
@@ -233,14 +233,14 @@ void UpdateActorPosition(Event::Action* action, float rest) {
             actor->SetStartPosition(position);
             actor->SetPosition(position);
         }
-        isFitted = action->fn_80551D34(8)->GetFlag();
-        motion = action->fn_80551D34(9)->GetMotionNo();
+        isFitted = action->GetParam(8)->GetFlag();
+        motion = action->GetParam(9)->GetMotionNo();
     } else if (type == 3) {
         // Rotation without a position.
-        int targetId = action->fn_80551D34(1)->GetActorId();
+        int targetId = action->GetParam(1)->GetActorId();
         Event::Actor* target = sequence->GetActors().Find(targetId);
         const atn::Matrix3x4* matrix = action->GetNodeMatrix(1);
-        int isWorldAngle = action->fn_80551D34(6)->GetFlag();
+        int isWorldAngle = action->GetParam(6)->GetFlag();
         atn::Vector3 rotation = action->GetParamRotation(3);
         atn::DegreeToRadian(rotation);
         if (target->IsWorld()) {
@@ -534,7 +534,7 @@ void UpdateEyes(Event::Action* action, int length, const atn::Vector3* start, in
         atn::Vector3 present = actor->mEyesPosition;
         atn::Vector3 position = target->GetPosition();
         if (target->GetModel() != 0) {
-            const atn::Matrix3x4* matrix = target->GetModel()->GetNodeMtx(nodeId);
+            const atn::Matrix3x4* matrix = target->GetModel()->GetNodeMatrixByCrc(nodeId);
             if (matrix != 0) {
                 position = matrix->GetTranslation();
             }
@@ -703,7 +703,7 @@ int ActionActorPose::Notify(Action* action, int mode) {
         Section* section = action->GetSection();
         Sequence* sequence = action->GetSequence();
         Actor* actor = sequence->GetActors().Find(section->GetId());
-        PoseData* pose = sequence->mPoses.Find(action->GetParam(0)->fn_80552028());
+        PoseData* pose = sequence->mPoses.Find(action->GetParam(0)->GetDataId());
         atn::ModelBase* model = actor->GetModel();
         if (model != 0) {
             atn::SimpleVector<Actor::NodeVar> variations(actor->mSavedState.mNodeVars);
@@ -767,7 +767,7 @@ int ActionActorHeading::Update(Action* action) {
     atn::Vector3 position = actor->GetPosition();
     if (actor->GetModel() != 0) {
         unsigned int neckId = atn::crc32("neck");
-        const atn::Matrix3x4* matrix = actor->GetModel()->GetNodeMtx(neckId);
+        const atn::Matrix3x4* matrix = actor->GetModel()->GetNodeMatrixByCrc(neckId);
         if (matrix != 0) {
             position = matrix->GetTranslation();
         }
@@ -789,7 +789,7 @@ int ActionActorHeading::Update(Action* action) {
     } else {
         atn::Vector3 goal = target->GetPosition();
         if (target->GetModel() != 0) {
-            const atn::Matrix3x4* matrix = target->GetModel()->GetNodeMtx(nodeId);
+            const atn::Matrix3x4* matrix = target->GetModel()->GetNodeMatrixByCrc(nodeId);
             if (matrix != 0) {
                 goal = matrix->GetTranslation();
             }

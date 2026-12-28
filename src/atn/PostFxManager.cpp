@@ -77,7 +77,7 @@ void PostFxManager::ClearBuffers() {
     mAllocator.Clear();
 }
 
-void PostFxManager::fn_800A9794() {
+void PostFxManager::EndBuffers() {
     unsigned long size = mAllocator.GetCapacity() - mAllocator.GetFreeSize();
     sMaxUsedSize = sMaxUsedSize > size ? sMaxUsedSize : size;
     mAllocator.Clear();

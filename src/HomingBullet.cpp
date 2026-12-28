@@ -87,7 +87,7 @@ void HomingBullet::Execute() {
         } else {
             atn::Vector3 goal = (mHoming.mTarget->mColliCapsule.GetStart() + mHoming.mTarget->mColliCapsule.GetEnd()) * 0.5f;
             if (mHoming.mTargetNode != 0) {
-                const atn::Matrix3x4* matrix = mHoming.mTarget->mModel.GetNodeMtx(mHoming.mTargetNode);
+                const atn::Matrix3x4* matrix = mHoming.mTarget->mModel.GetNodeMatrixByCrc(mHoming.mTargetNode);
                 if (matrix != 0) {
                     goal = matrix->GetTranslation();
                 }

@@ -102,13 +102,6 @@ public:
 
     // Inlined in 0x8008D78C; the name is descriptive.
     float GetDistance(const Vector3& other) const { return (*this - other).GetLength(); }
-    // Inlined in 0x803CB618; the name is descriptive.
-    Vector3 CrossProduct(const Vector3& other) const {
-        Vector3 result;
-        PSVECCrossProduct((const Vec*)this, (const Vec*)&other, (Vec*)&result);
-        return result;
-    }
-
     // Inlined in 0x80053BD0; the name is descriptive.
     bool IsZero() const { return 0.0f == x && 0.0f == y && 0.0f == z; }
     // Inlined in 0x80054038; the name is descriptive. Is a component infinite (or not a number).

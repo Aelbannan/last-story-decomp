@@ -187,8 +187,8 @@ static int ReadGroup(unsigned int id, unsigned int size, const char* data, Seque
 // Changes the actions of old files to the form that the game expects. The names of the two are descriptive.
 static void ConvertOldAction(Event::Action* action) {
     if (action->mType == 0xC) {
-        float x = action->fn_80539334(CalcCrc32("pos_x", 0))->mFloat;
-        float y = action->fn_80539334(CalcCrc32("offset", 0))->mFloat;
+        float x = action->FindParam(CalcCrc32("pos_x", 0))->mFloat;
+        float y = action->FindParam(CalcCrc32("offset", 0))->mFloat;
         if (0.0f != x || 0.0f != y) {
             float nearest = 999999.0f;
             int layout = 0;
@@ -201,21 +201,21 @@ static void ConvertOldAction(Event::Action* action) {
                     layout = i;
                 }
             }
-            Event::Action::Param* param = action->fn_80539334(CalcCrc32("layout", 0));
+            Event::Action::Param* param = action->FindParam(CalcCrc32("layout", 0));
             param->mType = 0x1F;
             param->mInt = layout;
-            param = action->fn_80539334(CalcCrc32("pos_x", 0));
+            param = action->FindParam(CalcCrc32("pos_x", 0));
             param->mType = 1;
             param->mFloat = 0.0f;
-            param = action->fn_80539334(CalcCrc32("offset", 0));
+            param = action->FindParam(CalcCrc32("offset", 0));
             param->mType = 1;
             param->mFloat = 0.0f;
         }
     } else if (action->mType == 0x21) {
         if (action->mFadeIn != 0) {
-            if (action->fn_80539334(CalcCrc32("transition", 0))->mInt == 0) {
+            if (action->FindParam(CalcCrc32("transition", 0))->mInt == 0) {
                 int fadeIn = action->mFadeIn;
-                Event::Action::Param* param = action->fn_80539334(CalcCrc32("transition", 0));
+                Event::Action::Param* param = action->FindParam(CalcCrc32("transition", 0));
                 param->mType = 0;
                 param->mInt = fadeIn;
             }
@@ -751,7 +751,7 @@ static int ReadParam(unsigned int id, unsigned int size, const char* data, Seque
     Event::Action* action = s_Reader->mAction;
     ParamChunk chunk;
     memcpy(&chunk, data, sizeof(chunk));
-    Event::Action::Param* param = action->fn_80539334(chunk.mId);
+    Event::Action::Param* param = action->FindParam(chunk.mId);
     if (param != 0) {
         param->mInt = chunk.mValue;
         // The type of the value depends on another parameter.
@@ -772,7 +772,7 @@ static int ReadMotionParam(unsigned int id, unsigned int size, const char* data,
     unsigned int paramId;
     memcpy(&paramId, data, sizeof(paramId));
     int motion = db::GetMotionIdFromMotionName(data + sizeof(paramId));
-    Event::Action::Param* param = action->fn_80539334(paramId);
+    Event::Action::Param* param = action->FindParam(paramId);
     if (param != 0) {
         param->mInt = motion;
     }

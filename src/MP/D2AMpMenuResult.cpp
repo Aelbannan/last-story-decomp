@@ -635,7 +635,7 @@ void D2AMpMenuResult::SetItemRanking() {
                     itemId = result->mItemId;
                 }
                 int place = gManager2->GetPlace(player);
-                if (gManager2->GetMode540() == GAME_MODE_RAID || gManager2->GetLastPlace() == 0) {
+                if (gManager2->GetMode() == GAME_MODE_RAID || gManager2->GetLastPlace() == 0) {
                     mItemList[i]->GetVars().SetVariableString("string0006(1)", L"");
                 } else {
                     mItemList[i]->SetVInt("string0006(1)", place + 1, 0);

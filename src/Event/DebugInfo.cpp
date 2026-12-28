@@ -94,7 +94,7 @@ bool DebugTable::Contains(unsigned int id) const {
 
 // "Cut Number": how many cuts follow until this one, -1 if it does not follow. The name is descriptive.
 int GetCutNumber(int id) {
-    Sequence* sequence = Manager::GetInstance()->GetCurrentSequence();
+    const Sequence* sequence = Manager::GetInstance()->GetCurrentSequence();
     int count = 0;
     if (id == sequence->mStartCut) {
         return 0;
@@ -119,7 +119,7 @@ int GetCutNumber(int id) {
 // the function above and on the lines of DrawCuts; the name and body are not proven. It does not use Node::GetName, which
 // would otherwise stand in front of the constructor instead of behind DrawFrame (0x80222A24).
 const char* GetCutSkipName(int id) {
-    Sequence* sequence = Manager::GetInstance()->GetCurrentSequence();
+    const Sequence* sequence = Manager::GetInstance()->GetCurrentSequence();
     Cut* cut = sequence->FindCut(id);
     return cut != 0 ? cut->GetSkipName() : "";
 }
@@ -160,7 +160,7 @@ static inline void DrawFrameText(const std::string& text, float x, float y) {
 }
 
 static inline float GetTotalFrame(int id, float frame) {
-    Sequence* sequence = Manager::GetInstance()->GetCurrentSequence();
+    const Sequence* sequence = Manager::GetInstance()->GetCurrentSequence();
     float current = 0.0f;
     for (int i = 0; i < (int)sequence->mCuts.size(); i++) {
         Cut* other = sequence->GetCut(i);
@@ -174,7 +174,7 @@ static inline float GetTotalFrame(int id, float frame) {
 }
 
 static inline int GetLength() {
-    Sequence* sequence = Manager::GetInstance()->GetCurrentSequence();
+    const Sequence* sequence = Manager::GetInstance()->GetCurrentSequence();
     int total = 0;
     for (int i = 0; i < (int)sequence->mCuts.size(); i++) {
         total += sequence->GetCut(i)->mLength;
@@ -183,11 +183,11 @@ static inline int GetLength() {
 }
 
 void DebugInfo::DrawFrame(DebugInfo* info) {
-    Sequence* sequence = Manager::GetInstance()->GetCurrentSequence();
+    const Sequence* sequence = Manager::GetInstance()->GetCurrentSequence();
     if (sequence == 0) {
         return;
     }
-    Cut* cut = sequence->fn_805411E0();
+    const Cut* cut = sequence->GetCurrentCut();
     if (cut == 0) {
         return;
     }
@@ -232,7 +232,7 @@ void DebugInfo::DrawFrame(DebugInfo* info) {
 }
 
 void DebugInfo::DrawSequence(DebugInfo* info) {
-    Sequence* sequence = Manager::GetInstance()->GetCurrentSequence();
+    const Sequence* sequence = Manager::GetInstance()->GetCurrentSequence();
     if (sequence == 0) {
         return;
     }
@@ -322,7 +322,7 @@ void DebugInfo::DrawSequence(DebugInfo* info) {
 }
 
 void DebugInfo::DrawCuts(DebugInfo* info) {
-    Sequence* sequence = Manager::GetInstance()->GetCurrentSequence();
+    const Sequence* sequence = Manager::GetInstance()->GetCurrentSequence();
     if (sequence == 0) {
         return;
     }
@@ -370,7 +370,7 @@ void DebugInfo::DrawCuts(DebugInfo* info) {
 }
 
 bool DebugInfo::IsNewAction(const Action* action, unsigned int id, int page) const {
-    Sequence* sequence = Manager::GetInstance()->GetCurrentSequence();
+    const Sequence* sequence = Manager::GetInstance()->GetCurrentSequence();
     if (sequence == 0) {
         return false;
     }
@@ -399,13 +399,13 @@ bool DebugInfo::IsNewAction(const Action* action, unsigned int id, int page) con
 }
 
 void DebugInfo::DrawActions(DebugInfo* info) {
-    Sequence* sequence = Manager::GetInstance()->GetCurrentSequence();
+    const Sequence* sequence = Manager::GetInstance()->GetCurrentSequence();
     if (sequence == 0) {
         return;
     }
     atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize, -1000000.0f, info->mSize, info->mSize,
                                              "Current Actions List:", 0xFFFFFFFF, true);
-    Cut* cut = sequence->fn_805411E0();
+    const Cut* cut = sequence->GetCurrentCut();
     if (cut == 0) {
         return;
     }
@@ -431,7 +431,7 @@ void DebugInfo::DrawActions(DebugInfo* info) {
         for (int j = 0; j < section->GetChannelCount(); j++) {
             Channel* channel = section->GetChannel(j);
             for (int k = 0; k < channel->GetActionCount(); k++) {
-                Action* action = channel->GetAction(k);
+                const Action* action = channel->GetAction(k);
                 if (info->IsNewAction(action, (unsigned int)action, 0) && sequence->GetState() == 10) {
                     char text[256];
                     line.mCells.clear();
@@ -456,7 +456,7 @@ void DebugInfo::DrawActions(DebugInfo* info) {
     info->mActions.Draw(3, info->mX, info->mY, info->mSize);
 }
 
-void DebugInfo::AddMotion(Action* action, int motionNo, float speed, int startFrame, int isLoop, int isUpper) {
+void DebugInfo::AddMotion(const Action* action, int motionNo, float speed, int startFrame, int isLoop, int isUpper) {
     unsigned int id = (unsigned int)action + isUpper;
     unsigned int color = 0xFFFFFFFF;
     if (1.0f != speed) {
@@ -470,7 +470,7 @@ void DebugInfo::AddMotion(Action* action, int motionNo, float speed, int startFr
     }
     DebugTable::Line line;
     line.mCells.push_back(atn::Format("%d", action->GetStartFrame()));
-    line.mCells.push_back(action->fn_805381B0()->GetName());
+    line.mCells.push_back(action->GetSection()->GetName());
     line.mCells.push_back(db::GetMotionNameFromMotionId(motionNo));
     line.mCells.push_back(atn::Format("%.2f", speed));
     line.mCells.push_back(atn::Format("%d", startFrame));
@@ -485,13 +485,13 @@ void DebugInfo::AddMotion(Action* action, int motionNo, float speed, int startFr
 }
 
 void DebugInfo::DrawMotions(DebugInfo* info) {
-    Sequence* sequence = Manager::GetInstance()->GetCurrentSequence();
+    const Sequence* sequence = Manager::GetInstance()->GetCurrentSequence();
     if (sequence == 0) {
         return;
     }
     atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize, -1000000.0f, info->mSize, info->mSize,
                                              "Current Motions List:", 0xFFFFFFFF, true);
-    Cut* cut = sequence->fn_805411E0();
+    const Cut* cut = sequence->GetCurrentCut();
     if (cut == 0) {
         return;
     }
@@ -512,7 +512,7 @@ void DebugInfo::DrawMotions(DebugInfo* info) {
         for (int j = 0; j < section->GetChannelCount(); j++) {
             Channel* channel = section->GetChannel(j);
             for (int k = 0; k < channel->GetActionCount(); k++) {
-                Action* action = channel->GetAction(k);
+                const Action* action = channel->GetAction(k);
                 if (!info->IsNewAction(action, 0, 1)) {
                     continue;
                 }
@@ -533,11 +533,11 @@ void DebugInfo::DrawMotions(DebugInfo* info) {
                     break;
                 }
                 case 0x25: {
-                    Action::Param* param = action->FindParam("sync_use");
+                    const Action::Param* param = action->FindParam("sync_use");
                     if (param != 0 && param->GetFlag()) {
                         int actorId = section->GetId();
-                        const Actor* actor = sequence->fn_80224620()->Find(actorId);
-                        const atn::Model* model = actor != 0 ? actor->fn_80012A1C() : 0;
+                        const Actor* actor = sequence->GetActors().Find(actorId);
+                        const atn::Model* model = actor != 0 ? actor->GetModel() : 0;
                         int motionNo = action->FindParam("sync_mot")->GetMotionNo();
                         info->AddMotion(action, motionNo, model != 0 ? model->GetMotionSpeed(0) : 0.0f, 0, 1, 0);
                     }
@@ -560,13 +560,13 @@ void DebugInfo::DrawMotions(DebugInfo* info) {
 
 void DebugInfo::DrawCharaMotions(DebugInfo* info) {
     static const int sMotionSets[] = {0, 3, 4};  // lower half, upper half and face
-    Sequence* sequence = Manager::GetInstance()->GetCurrentSequence();
+    const Sequence* sequence = Manager::GetInstance()->GetCurrentSequence();
     if (sequence == 0) {
         return;
     }
     atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize, -1000000.0f, info->mSize, info->mSize,
                                              "Character motions List:", 0xFFFFFFFF, true);
-    Cut* cut = sequence->fn_805411E0();
+    const Cut* cut = sequence->GetCurrentCut();
     if (cut == 0) {
         return;
     }
@@ -577,11 +577,11 @@ void DebugInfo::DrawCharaMotions(DebugInfo* info) {
             continue;
         }
         int actorId = section->GetId();
-        const Actor* actor = sequence->fn_80224620()->Find(actorId);
+        const Actor* actor = sequence->GetActors().Find(actorId);
         if (actor == 0) {
             continue;
         }
-        const atn::Model* model = actor->fn_80012A1C();
+        const atn::Model* model = actor->GetModel();
         if (model == 0) {
             continue;
         }

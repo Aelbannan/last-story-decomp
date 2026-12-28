@@ -112,10 +112,10 @@ Matrix3x4 CalcProjectionMatrix(int kind, int cameraNo, int arg2, const Sphere* s
             up.y = 1.0f;
         }
         Vector3 axisX;
-        axisX = direction.CrossProduct(up);
+        axisX = direction.Cross(up);
         axisX.Normalize();
         Vector3 axisY;
-        axisY = axisX.CrossProduct(direction);
+        axisY = axisX.Cross(direction);
         Matrix3x4 light;
         light.m[0][3] = light.m[1][3] = light.m[2][3] = 0.0f;
         SetRow(light, 0, axisX);
@@ -158,9 +158,9 @@ Matrix3x4 CalcProjectionMatrix(int kind, int cameraNo, int arg2, const Sphere* s
             up.x = up.z = 0.0f;
             up.y = 1.0f;
         }
-        Vector3 axisX = axisZ.CrossProduct(up);
+        Vector3 axisX = axisZ.Cross(up);
         axisX.Normalize();
-        Vector3 axisY = axisX.CrossProduct(axisZ);
+        Vector3 axisY = axisX.Cross(axisZ);
         axisY.Normalize();
         Matrix3x4 light;
         light.m[0][3] = light.m[1][3] = light.m[2][3] = 0.0f;

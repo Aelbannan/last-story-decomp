@@ -27,7 +27,7 @@ inline atn::Vector3 CharaPointMove::GetPointPosition(int no) const {
     }
     if (HasFlag(0x10)) {
         atn::Vector3 up(0.0f, 1.0f, 0.0f);
-        atn::Vector3 side = mMoveVector.CrossProduct(up);
+        atn::Vector3 side = mMoveVector.Cross(up);
         if (0.0f == side.GetSquareLength()) {
             side = up;
         } else {
@@ -575,9 +575,9 @@ bool CharaPointMove::CanGoStraight() const {
         return true;
     }
     direction.Normalize();
-    atn::Vector3 side = direction.CrossProduct(atn::Vector3(0.0f, 1.0f, 0.0f));
+    atn::Vector3 side = direction.Cross(atn::Vector3(0.0f, 1.0f, 0.0f));
     if (fabsf(side.GetSquareLength()) < FLT_EPSILON) {
-        side = direction.CrossProduct(atn::Vector3(0.0f, 0.0f, -1.0f));
+        side = direction.Cross(atn::Vector3(0.0f, 0.0f, -1.0f));
         if (fabsf(side.GetSquareLength()) < FLT_EPSILON) {
             return true;
         }

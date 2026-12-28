@@ -60,7 +60,7 @@ private:
 
     bool IsNewAction(const Action* action, unsigned int id, int page) const;  // 0x802238D0
     // 0x80223F50
-    void AddMotion(Action* action, int motionNo, float speed, int startFrame, int isLoop, int isUpper);
+    void AddMotion(const Action* action, int motionNo, float speed, int startFrame, int isLoop, int isUpper);
 
     int mPage;                          // +0x00
     float mX;                           // +0x04

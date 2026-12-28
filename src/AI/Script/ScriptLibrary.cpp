@@ -220,7 +220,7 @@ void StartScriptAction(int command, ScriptArg a, ScriptArg b, ScriptArg c, Scrip
                 time = MAX(time + GetSlowTimeEnemy(self), 0);
             }
             const CharaStatus* status = self->GetStatus();
-            if (status->IsJobMagic() || status->IsJobHeal() || status->fn_801342B0()) {
+            if (status->IsJobMagic() || status->IsJobHeal() || status->IsJobHealSecond()) {
                 time += status->IsHateGathered() ? 60 : 0;
             }
             if (status->FindBuffSP(26) != 0) {
@@ -362,7 +362,7 @@ int FindHidePointBeside(const CharaTask* chara) {
     if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
         direction.Normalize();
     }
-    atn::Vector3 side = atn::Vector3(0.0f, 1.0f, 0.0f).CrossProduct(direction);
+    atn::Vector3 side = atn::Vector3(0.0f, 1.0f, 0.0f).Cross(direction);
     float sign = 2.0f * (rand() % 2) - 1.0f;
     atn::Vector3 sideDirection;
     sideDirection = side * 2.0f * sign + direction;

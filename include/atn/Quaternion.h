@@ -86,13 +86,6 @@ inline Quaternion EulerQuaternion(const Vector3& rotation) {
     return EulerQuaternion(rotation.x, rotation.y, rotation.z);
 }
 
-// Inlined at 0x8047C1D8. The name is descriptive.
-inline Quaternion Slerp(const Quaternion& from, const Quaternion& to, float rate) {
-    Quaternion result;
-    C_QUATSlerp((const ::Quaternion*)&from, (const ::Quaternion*)&to, (::Quaternion*)&result, rate);
-    return result;
-}
-
 }  // namespace atn
 
 #endif  // ATN_QUATERNION_H

@@ -133,9 +133,9 @@ void CharaAIData::StartAction(CharaTask* chara, int action) {
             }
             chara->EndHide();
         }
-        if (!chara->HasHideSide() && mActMode == ACT_FAR_ATTACK) {
+        if (!chara->IsHidingAtSide() && mActMode == ACT_FAR_ATTACK) {
             chara->StartHideSide();
-        } else if (chara->HasHideSide() && mOldActMode == ACT_FAR_ATTACK && mActMode != ACT_FAR_ATTACK) {
+        } else if (chara->IsHidingAtSide() && mOldActMode == ACT_FAR_ATTACK && mActMode != ACT_FAR_ATTACK) {
             chara->EndHideSide();
         }
     } else if (!chara->mCrouch && mActMode == ACT_FAR_ATTACK) {
@@ -386,7 +386,7 @@ void PickData::SetState(BattleCharaTask* chara, int state) {
     mSightFrame = 0;
     mFoundFrame = 0;
     mFlags &= ~1;
-    if (chara->HasPoint()) {
+    if (chara->IsOnPath()) {
         chara->StopPointMove();
         chara->ClearPathIndex();
     }

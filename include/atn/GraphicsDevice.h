@@ -135,8 +135,9 @@ public:
     int GetWidth() const { return mWidth; }                               // 0x804A9E84
     int GetHeight() const { return mHeight; }                             // 0x804A9E8C
     int IsWide() const { return mIsWide; }  // inlined in 0x805363F8, the name is descriptive
-    int fn_803D71BC() const { return mWidth; }                            // 0x803D71BC, the same again
-    int fn_803D71CC() const { return mHeight; }                           // 0x803D71CC, the same again
+    // Two more functions with the code of GetWidth and GetHeight; MiniMapTask::RenderWholeMap calls both kinds.
+    int GetScreenWidth() const { return mWidth; }                         // 0x803D71BC
+    int GetScreenHeight() const { return mHeight; }                       // 0x803D71CC
     void fn_804ABF28(int value) { SetRenderState(STATE_TYPE_3, value); }  // 0x804ABF28
 
     // Inlined in 0x800B67F8, the names are descriptive.

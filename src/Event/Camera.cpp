@@ -164,7 +164,7 @@ atn::Vector3 Camera::Localisation::GetPosition(float rate) const {
     if (mPath != 0) {
         return mPath->GetPosition(rate);
     }
-    const atn::Model* model = mActor->fn_80012A1C();
+    const atn::Model* model = mActor->GetModel();
     const atn::Matrix3x4* matrix = model != 0 ? model->GetNodeMatrixByCrc(mNodeId) : 0;
     atn::Vector3 position;
     if (matrix != 0) {

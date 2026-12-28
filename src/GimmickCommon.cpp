@@ -119,13 +119,13 @@ void MaterialAlphaRow::Update(atn::Model* model) {
         float alpha = mStartAlpha + (mEndAlpha - mStartAlpha) * rate;
         atn::Color color = atn::fn_8000DD14(mMaterial->GetMatColor());
         color.a = alpha;
-        mMaterial->SetMatColor(atn::fn_80316FC0(color));
+        mMaterial->SetMatColor(atn::ToGXColor(color));
         if (rate > 0.0f) {
             mMaterial->SetPixelMode(3);
-            model->AddAttribute(atn::ModelBase::ATTRIBUTE_10);
+            model->SetAttribute(atn::ModelBase::ATTRIBUTE_10);
         } else {
             mMaterial->SetPixelMode(mPixelMode);
-            model->RemoveAttribute(atn::ModelBase::ATTRIBUTE_10);
+            model->ClearAttribute(atn::ModelBase::ATTRIBUTE_10);
         }
     }
 }
@@ -417,22 +417,22 @@ void GimmickCommon::ReadModelAttributes(atn::ModelBase* model, atn::CsvTab* csv)
         if (strcmp(cell, "REFLECT") == 0) {
             mReflect = 1;
         } else if (strcmp(cell, "REFRACT") == 0) {
-            model->AddAttribute(atn::ModelBase::ATTRIBUTE_REFRACT | atn::ModelBase::ATTRIBUTE_FORCE_REFLECT);
+            model->SetAttribute(atn::ModelBase::ATTRIBUTE_REFRACT | atn::ModelBase::ATTRIBUTE_FORCE_REFLECT);
         } else if (strcmp(cell, "SHADOW_CASTER") == 0) {
-            model->AddAttribute(atn::ModelBase::ATTRIBUTE_SHADOW_CASTER);
+            model->SetAttribute(atn::ModelBase::ATTRIBUTE_SHADOW_CASTER);
         } else if (strcmp(cell, "SHADOW_CASTER_OFF") == 0) {
-            model->RemoveAttribute(atn::ModelBase::ATTRIBUTE_SHADOW_CASTER);
+            model->ClearAttribute(atn::ModelBase::ATTRIBUTE_SHADOW_CASTER);
         } else if (strcmp(cell, "SHADOW_RECEIVER") == 0) {
-            model->AddAttribute(8);
+            model->SetAttribute(8);
         } else if (strcmp(cell, "SHADOW_RECEIVER_OFF") == 0) {
-            model->RemoveAttribute(atn::ModelBase::ATTRIBUTE_SHADOW_RECEIVER);
+            model->ClearAttribute(atn::ModelBase::ATTRIBUTE_SHADOW_RECEIVER);
         } else if (strcmp(cell, "CLOUDMAP") == 0) {
-            model->AddAttribute(0x100000);
+            model->SetAttribute(0x100000);
         }
         cell = csv->GetNextCell();
     }
     if (mReflect != 0) {
-        model->AddAttribute(atn::ModelBase::ATTRIBUTE_REFLECT | atn::ModelBase::ATTRIBUTE_FORCE_REFLECT);
+        model->SetAttribute(atn::ModelBase::ATTRIBUTE_REFLECT | atn::ModelBase::ATTRIBUTE_FORCE_REFLECT);
     }
 }
 

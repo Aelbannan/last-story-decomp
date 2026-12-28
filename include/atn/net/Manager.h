@@ -208,7 +208,7 @@ struct UserData {
     void ReportFriends() const;
     void ClearFriends();
 
-    UserData* fn_804D6024() { return this; }          // 0x804D6024
+    UserData* GetSaveData() { return this; }          // 0x804D6024, name descriptive: what the friend list saves
     UserSetting* GetSetting() { return &mSetting; }   // 0x804D604C
     void SetExp(int exp) { mExp = exp; }              // 0x804D6054
     int GetPenalty() const { return mPenalty; }       // inlined in 0x804DB478
@@ -461,7 +461,7 @@ public:
     int GetIsProcessing() const { return mIsProcessing; }  // 0x804D6224
     int GetPlayerMax() const { return mPlayerMax; }              // 0x804D6204
     int GetMatchType() const { return mMatchType; }              // inlined in 0x8050CFCC
-    unsigned char GetByteC0() const { return mIsProcessing; }    // inlined in 0x804B2C20, the same as a byte
+    unsigned char GetIsProcessingByte() const { return mIsProcessing; }  // like GetIsProcessing, inlined as a byte in 0x804B2C20; name descriptive
     // Mode of the session, sent with it. Inlined in 0x804B274C; the names are descriptive.
     unsigned char* GetSessionMode() { return mSessionMode; }
     void SetSessionMode(const unsigned char* mode) { memcpy(mSessionMode, mode, 4); }
@@ -495,7 +495,7 @@ public:
     void ResetFilter() { strcpy(mFilter, "lw_debug = 1"); }
     const Player& GetPlayerData(int index) const { return mPlayers[index]; }
     bool GetIsLan() const { return mIsLan; }
-    int fn_804D634C() const { return mIsLan; }  // 0x804D634C, the same as int
+    int GetIsLanSecond() const { return mIsLan; }  // 0x804D634C, like GetIsLan with an int result; name descriptive
     int GetLanPlayerNum() const { return mLanPlayerNum; }
     bool IsGameServer() const { return mIsGameServer; }
     void SetGameServer(bool server) { mIsGameServer = server; }  // inlined in 0x804BA970, name descriptive: opens a room instead of entering one
@@ -556,6 +556,7 @@ protected:
         }
     }
     void UpdateMatchingType() { mMatchingType = DWC_GetLastMatchingType(); }
+    // Like HasJoined, but inlined with an int result in 0x8050CFCC: the code differs.
     int IsJoined() const { return mJoinStarted == 1 && mJoined == 1; }
     int Open(int send);
     int Close(int send);

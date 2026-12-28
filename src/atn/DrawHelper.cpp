@@ -1002,7 +1002,7 @@ void DrawHelper::DrawArrow(const Vector3& start, const Vector3& end, float depth
     if (fabsf(direction.y) > 0.9f) {
         up.Set(1.0f, 0.0f, 0.0f);
     }
-    Vector3 side = direction.CrossProduct(up);
+    Vector3 side = direction.Cross(up);
     if (headLength <= 0.0f) {
         headLength = 0.3f * length;
     }
@@ -1088,8 +1088,8 @@ void DrawHelper::DrawCone(const Vector3& position, const Vector3& direction, flo
     if (fabsf(direction.Dot(up)) > 0.99f) {
         up = Vector3(0.0f, 0.0f, -1.0f);
     }
-    Vector3 side = direction.CrossProduct(up).GetNormalize();
-    up = side.CrossProduct(direction).GetNormalize();
+    Vector3 side = direction.Cross(up).GetNormalize();
+    up = side.Cross(direction).GetNormalize();
     Camera camera;
     camera.SetPosition(Vector3(0.0f, 0.0f, 0.0f));
     camera.SetTarget(-direction);
@@ -1148,7 +1148,7 @@ void DrawHelper::DrawCapsule(const Vector3& start, const Vector3& end, float rad
     if (fabsf(direction.y) > 0.99f) {
         side.Set(0.0f, 0.0f, radius);
     } else {
-        side = direction.CrossProduct(Vector3(0.0f, 1.0f, 0.0f));
+        side = direction.Cross(Vector3(0.0f, 1.0f, 0.0f));
         side.Normalize();
         side *= radius;
     }

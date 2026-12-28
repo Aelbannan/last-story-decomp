@@ -1601,7 +1601,7 @@ void GameUI::UpdateScreen() {
             }
             if (player->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM &&
                 player->GetCtrlModeSub() == CharaTask::CTRL_SUB_WALL_UP) {
-                chr::ControlWallUp* control = static_cast<chr::ControlWallUp*>(player->fn_80318F90());
+                chr::ControlWallUp* control = static_cast<chr::ControlWallUp*>(player->GetControl());
                 control->SetSlashTarget(0);
                 atn::Vector3 from = player->GetSkillPlace().mTarget;
                 atn::static_vector<std::pair<atn::Vector3, EnemyTask*>, 5> targets;
@@ -2463,8 +2463,8 @@ void GameUI::UpdateScreen() {
             }
             mAccessPointScreenPosition = atn::RenderManager::Order()->GetScreenPosition(position);
         } else {
-            mAccessPointScreenPosition.x = atn::GraphicsDevice::Order()->fn_803D71BC() / 2.0f;
-            mAccessPointScreenPosition.y = atn::GraphicsDevice::Order()->fn_803D71CC() / 2.0f;
+            mAccessPointScreenPosition.x = atn::GraphicsDevice::Order()->GetScreenWidth() / 2.0f;
+            mAccessPointScreenPosition.y = atn::GraphicsDevice::Order()->GetScreenHeight() / 2.0f;
         }
         float offset = 0.0f;
         if (mButtonRHelp.mGimmickAction == 12 || mButtonRHelp.mGimmickAction == 13) {
@@ -2487,7 +2487,7 @@ void GameUI::UpdateScreen() {
             CharaTask* chara = PlayerManager::Order() != 0 ? PlayerManager::Order()->GetLeader() : 0;
             if (chara != 0) {
                 atn::Vector3 position = chara->GetPosition() + atn::Vector3(0.0f, 20.0f, 0.0f);
-                if (chara->fn_803D71D4() != 0 && chara->GetCrouch()) {
+                if (chara->GetMainArmsSecond() != 0 && chara->GetCrouch()) {
                     position = chara->GetPosition() + atn::Vector3(0.0f, 13.0f, 0.0f);
                 }
                 atn::Vector3 screenPosition = atn::RenderManager::Order()->GetScreenPosition(position);
@@ -3253,8 +3253,8 @@ void GameUI::UpdateEnemyNames() {
         return;
     }
 
-    float width = atn::GraphicsDevice::Order()->fn_803D71BC();
-    float height = atn::GraphicsDevice::Order()->fn_803D71CC();
+    float width = atn::GraphicsDevice::Order()->GetScreenWidth();
+    float height = atn::GraphicsDevice::Order()->GetScreenHeight();
     float distances[32];
     for (int i = 0; i < 32; i++) {
         distances[i] = 1.0e16f;
@@ -3753,8 +3753,8 @@ void GameUI::UpdateSkillAreaNames() {
         return;
     }
 
-    float width = atn::GraphicsDevice::Order()->fn_803D71BC();
-    float height = atn::GraphicsDevice::Order()->fn_803D71CC();
+    float width = atn::GraphicsDevice::Order()->GetScreenWidth();
+    float height = atn::GraphicsDevice::Order()->GetScreenHeight();
     for (int i = 0; i < 8; i++) {
         mOverlookEffects[i] = 0;
         mOverlookSkill[i]->FreezeTask();

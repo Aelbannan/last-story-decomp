@@ -1010,7 +1010,7 @@ void GameTask::LoopExecute() {
             }
             BattleTask::instance_->SetTaskPause(1);
             gAIManager->FreezeTask();
-            gAIManager->fn_80017060();
+            gAIManager->ResetTargets();
             MapManager::instance_->FreezeTask();
             PlayerManager::instance_->SetLeader(PlayerManager::instance_->GetFirstPlayer(), 0);
             PlayerManager::instance_->GetCharaTop()->ResetState();
@@ -3846,8 +3846,8 @@ void GameTask::StartMpResultCamera(CharaTask* chara) {
         if (member->GetCrouch()) {
             member->SetCrouch(0);
         }
-        if (member->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM && member->fn_80318F90() != 0) {
-            member->fn_80318F90()->StopSound();
+        if (member->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM && member->GetControl() != 0) {
+            member->GetControl()->StopSound();
         }
         member->GetSightControl().ClearTarget(1.0f);
         member->GetSightControl().Update();
@@ -4304,7 +4304,7 @@ void GameTask::SetBattleState(int state) {
             GameSoundControl::instance_->StartBattleBgm();
         }
         if (gTacView != 0) {
-            gTacView->fn_805ADC04();
+            gTacView->StartBattle();
         }
         return;
     }
@@ -4322,7 +4322,7 @@ void GameTask::SetBattleState(int state) {
         }
     }
     if (gTacView != 0) {
-        gTacView->fn_805ADC14();
+        gTacView->EndBattle();
     }
     if (mBattleState != 2) {
         AddSkillTutorials();

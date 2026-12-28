@@ -652,7 +652,7 @@ void AIManager::ClearTargets() {
     }
 }
 
-void AIManager::fn_80017060() { ClearTargets(); }
+void AIManager::ResetTargets() { ClearTargets(); }
 
 int AIManager::ExecuteScript(CharaTask* chara) {
     if (chara->mCtrlMode != CharaTask::CONTROL_MODE_AI) {
@@ -1339,7 +1339,7 @@ int AIManager::FindHidePoint(atn::Vector3* position, int* edgeSide, const CharaT
             if (!(fabsf(view.GetSquareLength()) < 1.1920929e-07f)) {
                 view.Normalize();
             }
-            atn::Vector3 side = atn::Vector3(0.0f, 1.0f, 0.0f).CrossProduct(view);
+            atn::Vector3 side = atn::Vector3(0.0f, 1.0f, 0.0f).Cross(view);
             if (!(fabsf(side.GetSquareLength()) < 1.1920929e-07f)) {
                 side.Normalize();
             }
