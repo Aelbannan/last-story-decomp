@@ -490,10 +490,16 @@ int Inventory::fn_80444C48() const {
 }
 
 atn::Vector4 Inventory::fn_80444C50(int cell) const {
+    // The whole texture; all four values are replaced. The 1.0f is in .sdata2 in front of the 0.0625f.
+    atn::Vector4 uv(0.0f, 0.0f, 1.0f, 1.0f);
     int x = cell % 16;
     int y = cell / 16;
     float size = 1.0f / 16;
-    return atn::Vector4(x * size, y * size, (x + 1) * size, (y + 1) * size);
+    uv.x = x * size;
+    uv.y = y * size;
+    uv.z = (x + 1) * size;
+    uv.w = (y + 1) * size;
+    return uv;
 }
 
 int Inventory::fn_80444CF8(wchar_t* text, int id, int num, int showName) {

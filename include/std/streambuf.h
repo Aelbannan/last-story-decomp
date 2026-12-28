@@ -139,12 +139,7 @@ class ostreambuf_iterator {
 public:
     ostreambuf_iterator(basic_streambuf<charT, traits>* sb) : mSb(sb) {}
 
-    ostreambuf_iterator& operator=(charT c) {
-        if (mSb != 0 && traits::eq_int_type(mSb->sputc(c), traits::eof())) {
-            mSb = 0;
-        }
-        return *this;
-    }
+    ostreambuf_iterator& operator=(charT c);
     ostreambuf_iterator& operator*() { return *this; }
     ostreambuf_iterator& operator++() { return *this; }
     ostreambuf_iterator& operator++(int) { return *this; }
@@ -153,6 +148,15 @@ public:
 private:
     basic_streambuf<charT, traits>* mSb;  // +0x0
 };
+
+// Outside of the class: overflow comes behind sync (0x800E1D54).
+template <class charT, class traits>
+ostreambuf_iterator<charT, traits>& ostreambuf_iterator<charT, traits>::operator=(charT c) {
+    if (mSb != 0 && traits::eq_int_type(mSb->sputc(c), traits::eof())) {
+        mSb = 0;
+    }
+    return *this;
+}
 
 }  // namespace std
 

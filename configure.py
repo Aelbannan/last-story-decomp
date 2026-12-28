@@ -508,7 +508,7 @@ config.libs.append({
         Object(Matching, "Arms.cpp"),
         Object(Matching, "ArmsFactory.cpp"),
         Object(Matching, "Gun.cpp"),
-        Object(NonMatching, "Inventory.cpp"),
+        Object(Matching, "Inventory.cpp"),
         Object(NonMatching, "StrapTask.cpp"),
         Object(Matching, "Sword.cpp"),
         Object(Matching, "MapPartsBase.cpp"),

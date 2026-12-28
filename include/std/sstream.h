@@ -14,16 +14,7 @@ public:
     typedef fpos<int> pos_type;
     typedef streamoff off_type;
 
-    explicit basic_stringbuf(ios_base::openmode which) : mMode(which) {  // inlined in 0x80393BEC
-        charT* p = &mString[0];
-        mHigh = p;
-        if (mMode & ios_base::out) {
-            this->setp(p, p);
-        }
-        if (mMode & ios_base::in) {
-            this->setg(p, p, p);
-        }
-    }
+    explicit basic_stringbuf(ios_base::openmode which);
     virtual ~basic_stringbuf() {}  // 0x800E0B90
 
     basic_string<charT, traits, Allocator> str() const;  // 0x803AD668
@@ -42,6 +33,19 @@ private:
     mutable charT* mHigh;         // +0x28, end of the characters written so far
     string_type mString;  // +0x2C
 };
+
+// Outside of the class: the destructors of the buffer come in front of its other functions (0x800E0B90).
+template <class charT, class traits, class Allocator>
+basic_stringbuf<charT, traits, Allocator>::basic_stringbuf(ios_base::openmode which) : mMode(which) {  // inlined in 0x80393BEC
+    charT* p = &mString[0];
+    mHigh = p;
+    if (mMode & ios_base::out) {
+        this->setp(p, p);
+    }
+    if (mMode & ios_base::in) {
+        this->setg(p, p, p);
+    }
+}
 
 template <class charT, class traits, class Allocator>
 basic_string<charT, traits, Allocator> basic_stringbuf<charT, traits, Allocator>::str() const {

@@ -201,6 +201,8 @@ private:
 // basic_istream come after those of basic_ostream (0x8068E6E8).
 template <class charT, class traits>
 class basic_streambuf;
+template <class charT, class traits, class Allocator>
+class basic_stringbuf;
 template <class charT, class traits>
 class basic_istream;
 template <class charT, class traits>
