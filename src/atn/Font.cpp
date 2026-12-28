@@ -270,7 +270,6 @@ void Font::fn_8006D7B0(RenderManager* manager, float x, float y, float width, fl
         float pos = 0.0f;
         for (unsigned int i = 0; i < length; i++) {
             wchar_t code = text[i];
-            float space = 0.0f;
             GlyphIndex index;
             if (fn_8006D680(width, code, lang, &index)) {
                 if ((texture != &mTextures[index.mLang][index.mSize][index.mPage] && num > 0) ||
@@ -283,9 +282,12 @@ void Font::fn_8006D7B0(RenderManager* manager, float x, float y, float width, fl
                 texture = &mTextures[index.mLang][index.mSize][index.mPage];
                 float left = 2.0f * glyph.GetLeft();
                 float charaWidth = 2.0f * glyph.GetWidth();
+                float right = 2.0f * glyph.GetRight();
+                // Not used. The game converts the width a second time here (stack slots at 0x8006DC48 and 0x8006DC70); only the
+                // width fits. It is the width without the dashes that are added below.
+                float glyphWidth = 2.0f * glyph.GetWidth();
                 float u0 = glyph.GetU();
                 float v0 = glyph.GetV();
-                float right = 2.0f * glyph.GetRight();
                 float u1 = u0 + glyph.GetUWidth();
                 float v1 = v0 + table.mVHeight;
                 float top = floor(table.mTop * height + 0.1f);
@@ -309,8 +311,9 @@ void Font::fn_8006D7B0(RenderManager* manager, float x, float y, float width, fl
                         skip++;
                     }
                 }
-                pos -= width * space;
-                float x0 = offset + pos + x;
+                pos -= width * GetSpace();
+                float start = offset + pos;
+                float x0 = start + x;
                 float y0 = y + top;
                 float x1 = charaWidth * width + x0;
                 float y1 = y0 + height;
@@ -385,7 +388,7 @@ void Font::fn_8006D7B0(RenderManager* manager, float x, float y, float width, fl
                 } else {
                     pos += width;
                 }
-                pos -= width * space;
+                pos -= width * GetSpace();
                 i += skip;
             } else {
                 pos += width;
@@ -403,7 +406,6 @@ float Font::GetFontSizeUnicode(float size, const wchar_t* text, bool proportiona
     unsigned int length = wcslen(text);
     if (proportional) {
         for (unsigned int i = 0; i < length; i++) {
-            float space = 0.0f;
             wchar_t code = text[i];
             GlyphIndex index;
             if (fn_8006D680(size, code, lang, &index)) {
@@ -416,7 +418,7 @@ float Font::GetFontSizeUnicode(float size, const wchar_t* text, bool proportiona
             } else {
                 width += size;
             }
-            width -= 2.0f * (size * space);
+            width -= 2.0f * (size * GetSpace());
             width += spacing;
         }
     } else {
@@ -437,12 +439,11 @@ float Font::GetFontSizeUnicode(float size, wchar_t code, bool proportional, int 
     if (proportional) {
         GlyphIndex index;
         if (fn_8006D680(size, code, lang, &index)) {
-            float space = 0.0f;
             const Glyph& glyph = mTables[index.mLang][index.mSize][index.mPage].mGlyphs[index.mIndex];
             width += size * (2.0f * glyph.GetLeft());
             width += size * (2.0f * glyph.GetWidth());
             width += size * (2.0f * glyph.GetRight());
-            width -= 2.0f * (size * space);
+            width -= 2.0f * (size * GetSpace());
         } else if (code <= 0xFF) {
             width += 0.5f * size;
         } else {

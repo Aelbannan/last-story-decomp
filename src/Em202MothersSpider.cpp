@@ -511,6 +511,23 @@ void Em202MothersSpider::vfunc94() {
     mModel.SetMotion(0, 322, 0.0f, 0, 0, 0.1f, 1);
 }
 
+// Tells the scripts that the player (232) or a friend (233) was spat out; returns whether it is the first time. The caller
+// does not use the result: it is inferred from the code of 0x8027C38C.
+inline bool Em202MothersSpider::SetSpitOutFlag(const CharaTask* chara) {
+    if (chara->mType == 0) {
+        if (!GameTask::instance_->GetLocalFlag(232)) {
+            GameTask::instance_->SetLocalFlag(232, 1);
+            return true;
+        }
+    } else {
+        if (!GameTask::instance_->GetLocalFlag(233)) {
+            GameTask::instance_->SetLocalFlag(233, 1);
+            return true;
+        }
+    }
+    return false;
+}
+
 void Em202MothersSpider::vfunc95() {
     // The result of this loop is not used.
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
@@ -556,15 +573,7 @@ void Em202MothersSpider::vfunc95() {
                         mUnk1908[i]->mStatus.SetConditionChange(0x8000, 300, 0, 0, 0, 0, 1);
                         mUnk1908[i]->fn_8016EB48(0, 0, 0);
                         mUnk1908[i]->fn_8015E7A0(direction * 25.0f, -1, 0);
-                        if (mUnk1908[i]->mType == 0) {
-                            if (!GameTask::instance_->GetLocalFlag(232)) {
-                                GameTask::instance_->SetLocalFlag(232, 1);
-                            }
-                        } else {
-                            if (!GameTask::instance_->GetLocalFlag(233)) {
-                                GameTask::instance_->SetLocalFlag(233, 1);
-                            }
-                        }
+                        SetSpitOutFlag(mUnk1908[i]);
                     }
                     mUnk1908.clear();
                 }

@@ -47,6 +47,10 @@ public:
     atn::EfpFile mUnk19B4;      // +0x19B4, constructed at 0x802798AC
     atn::SoundHandle mUnk19C0;  // +0x19C0, constructed at 0x802798B4
     // +0x19C4: tail padding or an unused member
+
+private:
+    // Inlined; the name is descriptive.
+    inline bool SetSpitOutFlag(const CharaTask* chara);
 };
 
 #endif  // EM202MOTHERSSPIDER_H

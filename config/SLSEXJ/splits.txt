@@ -198,10 +198,10 @@ atn/File.cpp:
 atn/Font.cpp:
 	.text       start:0x8006C6A0 end:0x8006FAB0
 	.rodata     start:0x80731510 end:0x807316A0
-	.data       start:0x80777BF8 end:0x80777C18
+	.data       start:0x80777BF8 end:0x80777C12
 	.sdata      start:0x8087D730 end:0x8087D738
-	.sbss       start:0x8087EEC8 end:0x8087EED0
-	.sdata2     start:0x80880A38 end:0x80880A58
+	.sbss       start:0x8087EEC8 end:0x8087EECC
+	.sdata2     start:0x80880A38 end:0x80880A54
 
 unk/unk_8087EED0.cpp:
 	.sbss       start:0x8087EED0 end:0x8087EED4
@@ -1769,9 +1769,9 @@ Em202ForestSpider.cpp:
 
 Em202MothersSpider.cpp:
 	.text       start:0x80279860 end:0x8027C990
-	.rodata     start:0x80744D18 end:0x80744E30
+	.rodata     start:0x80744D18 end:0x80744E2A
 	.data       start:0x80785290 end:0x807854B0
-	.sdata2     start:0x808838C8 end:0x80883940
+	.sdata2     start:0x808838C8 end:0x8088393C
 
 Em202Spider.cpp:
 	.text       start:0x8027C990 end:0x80282AE8
@@ -2615,7 +2615,7 @@ gmk/CharaObj.cpp:
 	.rodata     start:0x807538B8 end:0x80753960
 	.data       start:0x8078E8A0 end:0x8078EA40
 	.sdata      start:0x8087DFC0 end:0x8087DFC8
-	.sdata2     start:0x80886798 end:0x808867C0
+	.sdata2     start:0x80886798 end:0x808867BC
 
 gmk/PassBoard.cpp:
 	.text       start:0x8042D628 end:0x8042E36C

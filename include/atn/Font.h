@@ -20,8 +20,14 @@ public:
     // an entry in LastWorld_tools.rso are descriptive.
     struct Glyph {
         // The names of the methods are descriptive. Inlined in 0x8006EF48.
-        float GetU() const { return mU / 32767.0f; }
-        float GetV() const { return mV / 32767.0f; }
+        float GetU() const {
+            float u = mU / 32767.0f;
+            return u;
+        }
+        float GetV() const {
+            float v = mV / 32767.0f;
+            return v;
+        }
         float GetUWidth() const { return mUWidth / 32767.0f; }
         float GetLeft() const { return mLeft / 32767.0f; }
         float GetWidth() const { return mWidth / 32767.0f; }
@@ -121,6 +127,13 @@ public:
     int fn_8006F684(const char* data, unsigned int size);  // 0x8006F684: reads the table of the codes
 
     static Font* Order() { return instance_; }  // 0x803D716C, weak, name in LastWorld_tools.rso, assigned by elimination
+
+    // Space that is taken off on both sides of a character, always 0. Inlined in 0x8006D7B0, 0x8006EF48 and 0x8006F17C, the
+    // name is descriptive.
+    static float GetSpace() {
+        float space = 0.0f;
+        return space;
+    }
 
     void DrawVertices(int num, Texture* texture, unsigned int flags);
 

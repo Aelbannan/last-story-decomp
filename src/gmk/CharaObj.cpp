@@ -1,6 +1,7 @@
 #include "gmk/CharaObj.h"
 #include "Config.h"
 #include "MemoryTag.h"
+#include "PlayerManager.h"
 #include "atn/Csv.h"
 #include "atn/File.h"
 #include "gmk/GmkChara.h"
@@ -59,6 +60,11 @@ void CharaObj::Slot8() {
 void CharaObj::LoopExecute() {
     if (mState == 0) {
         Slot8();
+    }
+    // The code of 0x8042D0DC shows a last test that reads no member. Its condition is a guess: this is the test
+    // of FloatingBox, the file in front of this one with the same functions in the same order.
+    if (PlayerManager::instance_ == 0) {
+        return;
     }
 }
 
