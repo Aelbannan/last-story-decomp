@@ -5588,7 +5588,7 @@ put_fixed<c>__Q23std6detailFRQ23std8ios_baseRQ23std59basic_string<c,Q23std14char
 insert_separators<c>__Q23std6detailFccRCQ23std59basic_string<c,Q23std14char_traits<c>,Q23std12allocator<c>>RQ23std59basic_string<c,Q23std14char_traits<c>,Q23std12allocator<c>>_v = .text:0x802428D8; // type:function size:0x1B4
 put_digits<c,Ux>__Q23std6detailFRQ23std8ios_baseUxPcRCQ23std8ctype<c>b_i = .text:0x80242A8C; // type:function size:0x568
 put_digits<c,Ul>__Q23std6detailFRQ23std8ios_baseUlPcRCQ23std8ctype<c>b_i = .text:0x80242FF4; // type:function size:0x520
-fn_80243514__Q23std6detailFPCcPc = .text:0x80243514; // type:function size:0x88
+fn_80243514<c>__Q23std6detailFPCcPc_Q23std59basic_string<c,Q23std14char_traits<c>,Q23std12allocator<c>> = .text:0x80243514; // type:function size:0x88
 do_decimal_point__Q23std11numpunct<c>CFv = .text:0x8024359C; // type:function size:0xC
 grouping__Q23std11numpunct<c>CFv = .text:0x802435A8; // type:function size:0x10
 do_grouping__Q23std11numpunct<c>CFv = .text:0x802435B8; // type:function size:0x98

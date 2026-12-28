@@ -32,7 +32,10 @@ struct facet_id<numpunct<charT> > {
 };
 
 // Text of the library in the character type of the caller; the second argument only selects the type. 0x80243514
-inline string fn_80243514(const char* s, char*) { return s; }
+template <class charT>
+basic_string<charT> fn_80243514(const char* s, charT*) {
+    return s;
+}
 
 // Keeps the format of a stream and sets it again at the end.
 class ios_base_saver {
@@ -456,6 +459,33 @@ inline OutputIterator put_padded(OutputIterator out, ios_base& str, charT fill, 
 }
 
 // The buffers have room for 64 bits and a separator between all digits: 0x8023FD90 has 31 bytes for the hexadecimal one.
+// Decimal, octal, hexadecimal: the last of them decides that put_digits<c, Ux> stands before put_digits<c, Ul>.
+template <class charT, class OutputIterator, class Integer>
+inline OutputIterator put_unsigned(OutputIterator out, ios_base& str, charT fill, Integer value) {
+    const ctype<charT>& ct = use_facet<ctype<charT> >(str.getloc());
+    charT buffer[2 * 20 - 1];
+    int n = put_digits(str, value, buffer, ct);
+    return put_padded(out, str, fill, buffer, n);
+}
+
+template <class charT, class Unsigned, class OutputIterator, class Integer>
+inline OutputIterator put_signed(OutputIterator out, ios_base& str, charT fill, Integer value) {
+    const ctype<charT>& ct = use_facet<ctype<charT> >(str.getloc());
+    charT sign[1];
+    int sign_size = 0;
+    if (value >= 0 && (str.flags() & ios_base::showpos)) {
+        sign[0] = ct.widen('+');
+        sign_size = 1;
+    } else if (value < 0) {
+        sign_size = 1;
+        sign[0] = ct.widen('-');
+        value = -value;
+    }
+    charT buffer[2 * 20 - 1];
+    int n = put_digits(str, (Unsigned)value, buffer, ct);
+    return put_padded(out, str, fill, sign, sign_size, buffer, n);
+}
+
 template <class charT, class OutputIterator, class Integer>
 inline OutputIterator put_oct(OutputIterator out, ios_base& str, charT fill, Integer value) {
     const ctype<charT>& ct = use_facet<ctype<charT> >(str.getloc());
@@ -489,32 +519,6 @@ inline OutputIterator put_hex(OutputIterator out, ios_base& str, charT fill, Int
     charT buffer[2 * 16 - 1];
     int n = put_digits(str, value, buffer, ct);
     return put_padded(out, str, fill, prefix, prefix_size, buffer, n);
-}
-
-template <class charT, class OutputIterator, class Integer>
-inline OutputIterator put_unsigned(OutputIterator out, ios_base& str, charT fill, Integer value) {
-    const ctype<charT>& ct = use_facet<ctype<charT> >(str.getloc());
-    charT buffer[2 * 20 - 1];
-    int n = put_digits(str, value, buffer, ct);
-    return put_padded(out, str, fill, buffer, n);
-}
-
-template <class charT, class Unsigned, class OutputIterator, class Integer>
-inline OutputIterator put_signed(OutputIterator out, ios_base& str, charT fill, Integer value) {
-    const ctype<charT>& ct = use_facet<ctype<charT> >(str.getloc());
-    charT sign[1];
-    int sign_size = 0;
-    if (value >= 0 && (str.flags() & ios_base::showpos)) {
-        sign[0] = ct.widen('+');
-        sign_size = 1;
-    } else if (value < 0) {
-        sign_size = 1;
-        sign[0] = ct.widen('-');
-        value = -value;
-    }
-    charT buffer[2 * 20 - 1];
-    int n = put_digits(str, (Unsigned)value, buffer, ct);
-    return put_padded(out, str, fill, sign, sign_size, buffer, n);
 }
 
 }  // namespace detail
