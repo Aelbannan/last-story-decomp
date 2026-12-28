@@ -160,7 +160,7 @@ void MapPartsLocatorSet::Draw() {
     }
     bool visible = true;
     if (TownTask::instance_ != 0 && !TownTask::instance_->IsFreezeTask()) {
-        if (!atn::RenderManager::instance_->mCamera.mFrustum.IsVisible(mBox)) {
+        if (!atn::RenderManager::instance_->GetCamera().GetFrustum().IsVisible(mBox)) {
             visible = false;
         }
     }
@@ -229,7 +229,7 @@ void MapPartsLocatorSet::CreateBuildings() {
 
 void MapPartsLocatorSet::SetModelFlags(int flags) {
     if (mHasMergedModel) {
-        mMergedModel->mAttributes |= flags;
+        mMergedModel->SetAttribute(flags);
     }
     for (unsigned int i = 0; i < mBuildings.size(); i++) {
         mBuildings[i]->mInstance.mAttributes = flags;

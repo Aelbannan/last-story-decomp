@@ -7,18 +7,19 @@
 namespace chr {
 
 ControlDetect::ControlDetect(CharaTask* owner, int time) : ControlBase(owner), mTimer(time) {
-    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_DETECT;
-    if (mOwner->mAIData.mTarget != 0 && mOwner->mAIData.mTarget->mModel.GetNodeMatrix("neck") != 0) {
-        mOwner->mSightControl.SetTargetNode(&mOwner->mAIData.mTarget->mModel, "neck", atn::constant::VEC3_ZERO, 0.3f);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_DETECT);
+    if (mOwner->GetAIData()->mTarget != 0 && mOwner->GetAIData()->mTarget->GetModel()->GetNodeMatrix("neck") != 0) {
+        mOwner->GetSightControl().SetTargetNode(mOwner->GetAIData()->mTarget->GetModel(), "neck",
+                                                atn::constant::VEC3_ZERO, 0.3f);
     }
 }
 
 int ControlDetect::Execute() {
     float a = 0.0f;
-    atn::Vector3 rotation(mOwner->mRotation);
+    atn::Vector3 rotation(mOwner->GetRotation());
     float b = 1.0f;
     if (--mTimer <= 0) {
-        mOwner->mSightControl.ClearTarget(0.3f);
+        mOwner->GetSightControl().ClearTarget(0.3f);
         return 1;
     }
     mOwner->ControlActionSub(a, rotation, b, 0);
@@ -26,17 +27,17 @@ int ControlDetect::Execute() {
 }
 
 ControlDetectHateAtt::ControlDetectHateAtt(CharaTask* owner) : ControlBase(owner) {
-    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_DETECT;
-    atn::Model& model = mOwner->mModel;
-    model.SetActiveSetNum(1);
-    model.SetMotionWeight(0, 1.0f);
-    model.SetMotion(0, 0x1ED, 0.0f, 0, 0, 0.1f, 1);
-    model.SetMotionSpeed(0, 1.0f);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_DETECT);
+    atn::Model* model = mOwner->GetModel();
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
+    model->SetMotion(0, 0x1ED, 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotionSpeed(0, 1.0f);
     mOwner->ClearChant();
     if (mOwner->GetHide()) {
         mOwner->mHide = 0;
     }
-    if (mOwner->mCrouch) {
+    if (mOwner->GetCrouch()) {
         mOwner->SetCrouch(0);
     }
 }
@@ -44,24 +45,24 @@ ControlDetectHateAtt::ControlDetectHateAtt(CharaTask* owner) : ControlBase(owner
 int ControlDetectHateAtt::Execute() {
     float a = 0.0f;
     atn::Vector3 rotation;
-    rotation = mOwner->mRotation;
+    rotation = mOwner->GetRotation();
     float b = 1.0f;
-    atn::Model& model = mOwner->mModel;
-    if (mOwner->mAIData.mTarget != 0) {
-        atn::Vector3 dir = mOwner->mAIData.mTarget->mPosition - mOwner->mPosition;
+    atn::Model* model = mOwner->GetModel();
+    if (mOwner->GetAIData()->mTarget != 0) {
+        atn::Vector3 dir = mOwner->GetAIData()->mTarget->GetPosition() - mOwner->GetPosition();
         dir.y = 0.0f;
         if (!(atn::Abs(dir.GetSquareLength()) < FLT_EPSILON)) {
             dir.Normalize();
         }
-        if (model.GetMotionEndFrame(0) > 0.0f) {
-            float speed = model.GetMotionSpeed(0);
-            mOwner->SetPosition(mOwner->GetPosition() - ((dir * 7.0f) / model.GetMotionEndFrame(0)) * speed);
+        if (model->GetMotionEndFrame(0) > 0.0f) {
+            float speed = model->GetMotionSpeed(0);
+            mOwner->SetPosition(mOwner->GetPosition() - ((dir * 7.0f) / model->GetMotionEndFrame(0)) * speed);
         }
         atn::Vector3 curRot;
-        curRot = mOwner->mRotation;
+        curRot = mOwner->GetRotation();
         curRot.y = atn::GetRotationFromDirection(dir).y;
-        mOwner->mRotation = curRot;
-        if (model.GetMotionFrame(0) >= 30.0f) {
+        mOwner->SetRotation(curRot);
+        if (model->GetMotionFrame(0) >= 30.0f) {
             return 1;
         }
     }

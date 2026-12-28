@@ -108,7 +108,7 @@ void EnemyLizerdBlade::Execute() {
 
 void EnemyLizerdBlade::StartTackle() {
     atn::Vector3 start = mPosition;
-    atn::Vector3 end = mAIData.mTarget->mPosition;
+    atn::Vector3 end = mAIData.mTarget->GetPosition();
     start.y += 8.0f;
     end.y += 8.0f;
     atn::ColliResult entry;
@@ -177,7 +177,7 @@ void EnemyLizerdBlade::UpdateTackle() {
 
 void EnemyLizerdBlade::StartPress() {
     atn::Vector3 start = mPosition;
-    atn::Vector3 end = mAIData.mTarget->mPosition;
+    atn::Vector3 end = mAIData.mTarget->GetPosition();
     start.y += 10.0f;
     end.y += 10.0f;
     if ((start - end).GetSquareLength() > 900.0f) {

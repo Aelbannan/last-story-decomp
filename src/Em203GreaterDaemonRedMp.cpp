@@ -335,32 +335,32 @@ void Em203GreaterDaemonRedMp::Execute() {
         if (mDeathCameraTimer < 60) {
             atn::Vector3 position(mModel.GetNodeMatrix("neck")->GetTranslation());
             if (mCameraActive == 0) {
-                game->mCamera.StartAttention(this, position);
+                game->GetCamera().StartAttention(this, position);
                 mCameraActive = 1;
             } else {
-                game->mCamera.mTarget = this;
-                game->mCamera.mAttention.mPosition = position;
+                game->GetCamera().SetTargetChara(this);
+                game->GetCamera().GetAttention().mPosition = position;
             }
         } else if (mCameraActive != 0) {
-            game->mCamera.EndAttention();
+            game->GetCamera().EndAttention();
             mCameraActive = 0;
         }
     }
     if (mHasOwnerDaemon == 0 && mSecondHalf != 0 && mSubDaemonCameraDone == 0 && mSubDaemon != 0) {
         GameTask* game = GameTask::instance_;
         if (mSubDaemonCameraTimer > 0) {
-            atn::Vector3 position(mSubDaemon->mModel.GetNodeMatrix("head")->GetTranslation());
+            atn::Vector3 position(mSubDaemon->GetModel()->GetNodeMatrix("head")->GetTranslation());
             if (mCameraActive == 0) {
-                game->mCamera.StartAttention(this, position);
+                game->GetCamera().StartAttention(this, position);
                 mCameraActive = 1;
             } else {
-                game->mCamera.mTarget = this;
-                game->mCamera.mAttention.mPosition = position;
+                game->GetCamera().SetTargetChara(this);
+                game->GetCamera().GetAttention().mPosition = position;
             }
         } else {
             mSubDaemonCameraDone = 1;
             if (mCameraActive != 0) {
-                game->mCamera.EndAttention();
+                game->GetCamera().EndAttention();
                 mCameraActive = 0;
             }
         }
@@ -370,10 +370,10 @@ void Em203GreaterDaemonRedMp::Execute() {
     UpdateBodyColli();
     MapTask* map = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentMap() : 0;
     if (map != 0 && mHasOwnerDaemon == 0) {
-        int cameraId = fabsf(mTarget->mPosition.y - mPosition.y) < 20.0f ? 1 : 2;
-        if (cameraId != map->mCameraId) {
+        int cameraId = fabsf(mTarget->GetPosition().y - mPosition.y) < 20.0f ? 1 : 2;
+        if (cameraId != map->GetCameraId()) {
             map->SetCameraId(cameraId, 15, -1, 0);
-            map->mDefaultCameraId = cameraId;
+            map->SetDefaultCameraId(cameraId);
         }
     }
 }
@@ -419,7 +419,7 @@ int Em203GreaterDaemonRedMp::PreDamaged(AttackInfo& info) {
 
 void Em203GreaterDaemonRedMp::DamagedSub(AttackInfo& info) {
     if (!mRemote) {
-        if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+        if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
             if (mDeathStarted == 0) {
                 StartDeath();
             }
@@ -755,14 +755,14 @@ void Em203GreaterDaemonRedMp::UpdateThunderbolt() {
         if (mThunderBoltMax * mThunderBoltNum >= (int)mThunderBolts.size() && mActionTimer % mThunderTimeLag == 0) {
             ThunderBolt bolt;
             if (mThunderBolts.empty()) {
-                bolt.mPosition = mTarget->mPosition;
+                bolt.mPosition = mTarget->GetPosition();
                 bolt.mTime = mThunderBoltTimer;
             } else {
                 float step = 2.0f * mThunderBoltAreaRadius / 6.0f;
                 int x = rand() % (int)(2.0f * mThunderBoltAreaRadius / step);
                 int z = rand() % (int)(2.0f * mThunderBoltAreaRadius / step);
                 atn::Vector3 center(mTarget->GetPosition());
-                atn::Vector3 difference = GameTask::Order()->mCamera.mCamera.GetTarget() - center;
+                atn::Vector3 difference = GameTask::Order()->GetCamera().mCamera.GetTarget() - center;
                 center += difference * 0.5f;
                 atn::Vector3 pos(center.x - mThunderBoltAreaRadius, 0.0f, center.z - mThunderBoltAreaRadius);
                 pos.x += step * x;
@@ -786,7 +786,7 @@ void Em203GreaterDaemonRedMp::UpdateThunderbolt() {
             battle->Explode(this, mThunderBoltID, battle->GetHitId(), mThunderBolts[i].mPosition, mRotation, 0.0f, 0,
                             30, -1, -1, 1.0f);
             if (i % 2 == 0) {
-                GameTask::instance_->mCamera.SetShake(5, 1.0f, 3.0f);
+                GameTask::instance_->GetCamera().SetShake(5, 1.0f, 3.0f);
             }
         }
     }
@@ -1009,7 +1009,7 @@ void Em203GreaterDaemonRedMp::UpdateDeath() {
             Deactivate();
             GameTask* game = GameTask::instance_;
             if (mCameraActive != 0) {
-                game->mCamera.EndAttention();
+                game->GetCamera().EndAttention();
                 mCameraActive = 0;
             }
         }

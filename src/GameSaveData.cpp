@@ -59,7 +59,7 @@ static inline bool IsNewGameFlag(int no) {
 // 0x803B9804
 void GameSceneSaveData::Save() {
     GameTask* task = GameTask::instance_;
-    mSceneNo = task->mSceneNo;
+    mSceneNo = task->GetSceneNo();
     for (int i = 0; i < GLOBAL_FLAG_NUM; i++) {
         mGlobalFlag[i] = task->GetGlobalFlag(i);
     }
@@ -68,9 +68,9 @@ void GameSceneSaveData::Save() {
     }
 
     MapTask* map = task->GetCurrentMap();
-    mMapInfo.mType = map->mType;
-    mMapInfo.mId = map->mId;
-    mMapInfo.mSubId = map->mSubId;
+    mMapInfo.mType = map->GetMapType();
+    mMapInfo.mId = map->GetMapId();
+    mMapInfo.mSubId = map->GetMapSubId();
 
     GameScene* scene = task->GetCurrentScene();
     GameEventScript* script = scene->GetEventScript();
@@ -86,7 +86,7 @@ void GameSceneSaveData::Save() {
 
     // The flag that is set when the message is closed
     if (GameUI::instance_ != 0) {
-        GameTextMessageWindow* window = GameUI::instance_->mTextMessageWindow;
+        GameTextMessageWindow* window = GameUI::instance_->GetTextMessageWindow();
         if (window != 0 && window->mHasEndFlag) {
             if (window->mIsEndFlagGlobal == 1) {
                 mGlobalFlag[window->mEndFlagNo] = 1;
@@ -139,13 +139,13 @@ void GameSceneSaveData::Save() {
             num++;
         }
     }
-    for (unsigned int i = 0; i < scene->mEnemySetPointList.size(); i++) {
+    for (unsigned int i = 0; i < scene->GetEnemySetPointList().size(); i++) {
         if (num >= CHARA_MAX) {
             break;
         }
-        EnemyTask* enemy = EnemyManager::instance_->FindByScriptId(scene->mEnemySetPointList[i].mId);
+        EnemyTask* enemy = EnemyManager::instance_->FindByScriptId(scene->GetEnemySetPointList()[i].mId);
         if (enemy != 0) {
-            mCharas[num].mId = scene->mEnemySetPointList[i].mId;
+            mCharas[num].mId = scene->GetEnemySetPointList()[i].mId;
             mCharas[num].mType = 2;
             mCharas[num].mIsAlive = enemy->mTexturesLoaded;
             num++;
@@ -165,7 +165,7 @@ void GameSceneSaveData::Save() {
     }
     mCharaNum = num;
 
-    mPlayerId = PlayerManager::instance_->GetCharaTop()->mScriptID;
+    mPlayerId = PlayerManager::instance_->GetCharaTop()->GetScriptId();
     memcpy(mMapParts, script->mMapPartsInfos, sizeof(mMapParts));
 }
 
@@ -221,13 +221,13 @@ void GameSceneSaveData::LoadMap() {
         }
         if ((mMapParts[i].mFlags & GameEventScript::MapPartsInfo::FLAG_VISIBLE_SET) ==
             GameEventScript::MapPartsInfo::FLAG_VISIBLE_SET) {
-            scene->mMap->SetPartsVisible(mMapParts[i].mName,
-                                         mMapParts[i].mFlags & GameEventScript::MapPartsInfo::FLAG_VISIBLE);
+            scene->GetMap()->SetPartsVisible(mMapParts[i].mName,
+                                             mMapParts[i].mFlags & GameEventScript::MapPartsInfo::FLAG_VISIBLE);
         }
         if ((mMapParts[i].mFlags & GameEventScript::MapPartsInfo::FLAG_REFLECT_SET) ==
             GameEventScript::MapPartsInfo::FLAG_REFLECT_SET) {
             MapPartsLocatorSet* parts =
-                static_cast<MapPartsLocatorSet*>(scene->mMap->FindParts(4, mMapParts[i].mName));
+                static_cast<MapPartsLocatorSet*>(scene->GetMap()->FindParts(4, mMapParts[i].mName));
             if (parts != 0) {
                 int flags = parts->GetModelFlags();
                 if ((mMapParts[i].mFlags & GameEventScript::MapPartsInfo::FLAG_REFLECT) ==
@@ -298,26 +298,26 @@ void PlayerSaveData::Save() {
     int i = 0;
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         mPlayers[i].mFlags |= FLAG_VALID;
-        if (player->mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+        if (player->GetStatus()->CheckCondition(CharaStatus::COND_DEAD)) {
             mPlayers[i].mFlags |= FLAG_DEAD;
         }
-        if (player->mHide) {
+        if (player->GetHide()) {
             mPlayers[i].mFlags |= FLAG_HIDE;
         }
-        if ((player->mCharaFlags & CharaTask::CHARA_FLAG_UNTARGETABLE) == CharaTask::CHARA_FLAG_UNTARGETABLE) {
+        if (player->IsUntargetable()) {
             mPlayers[i].mFlags |= FLAG_UNK8;
         }
-        mPlayers[i].mId = player->mScriptID;
-        mPlayers[i].mPosition = player->mPosition;
-        mPlayers[i].mRotation = player->mRotation;
-        mPlayers[i].mBattleMode = player->mAIData.mBattleMode;
-        mPlayers[i].mAreaID = player->mAIData.mAreaID;
+        mPlayers[i].mId = player->GetScriptId();
+        mPlayers[i].mPosition = player->GetPosition();
+        mPlayers[i].mRotation = player->GetRotation();
+        mPlayers[i].mBattleMode = player->GetAIData()->mBattleMode;
+        mPlayers[i].mAreaID = player->GetAIData()->mAreaID;
         mPlayers[i].mArms = player->mArmsNo;
-        if (player->mCtrlMode == CharaTask::CONTROL_MODE_POINT_MOVE ||
-            (player->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
-             player->mPrevCtrlMode == CharaTask::CONTROL_MODE_POINT_MOVE)) {
+        if (player->GetCtrlMode() == CharaTask::CONTROL_MODE_POINT_MOVE ||
+            (player->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM &&
+             player->GetPrevCtrlMode() == CharaTask::CONTROL_MODE_POINT_MOVE)) {
             mPlayers[i].mFlags |= FLAG_POINT_MOVE;
-            GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mScene : 0;
+            GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentScene() : 0;
             if (scene != 0) {
                 mPlayers[i].mMoveType = player->mPointMove.mDestKind;
                 mPlayers[i].mMoveFlags = player->mPointMove.mFlags;
@@ -334,8 +334,8 @@ void PlayerSaveData::Save() {
                 case CharaPointMove::MOVE_TARGET_DISTANCE: {
                     CharaTask* target = player->mPointMove.mTarget;
                     if (target != 0 &&
-                        (target->mType == CharaTask::TYPE_PLAYER || player->mType == CharaTask::TYPE_FRIEND)) {
-                        mPlayers[i].mMoveId = target->mScriptID;
+                        (target->IsPlayer() || player->IsFriend())) {
+                        mPlayers[i].mMoveId = target->GetScriptId();
                         mPlayers[i].mMoveDistance = player->mPointMove.mGoalDistance;
                     }
                     break;
@@ -362,7 +362,7 @@ void PlayerSaveData::Load() {
         }
         if (index < 0) {
             for (int i = 0; i < PLAYER_MAX; i++) {
-                if (mPlayers[i].IsValid() && mPlayers[i].mId == 0 && player->mScriptID == -1) {
+                if (mPlayers[i].IsValid() && mPlayers[i].mId == 0 && player->GetScriptId() == -1) {
                     index = i;
                     break;
                 }
@@ -372,17 +372,17 @@ void PlayerSaveData::Load() {
             continue;
         }
 
-        player->mPosition = mPlayers[index].mPosition;
-        player->mRotation = mPlayers[index].mRotation;
-        player->mAIData.mBattleMode = mPlayers[index].mBattleMode;
-        player->mAIData.mAreaID = mPlayers[index].mAreaID;
-        player->mActionMode = CharaTask::ACTION_MODE_NORMAL;
+        player->SetPosition(mPlayers[index].mPosition);
+        player->SetRotation(mPlayers[index].mRotation);
+        player->GetAIData()->mBattleMode = mPlayers[index].mBattleMode;
+        player->GetAIData()->mAreaID = mPlayers[index].mAreaID;
+        player->StoreActionMode(CharaTask::ACTION_MODE_NORMAL);
         if ((mPlayers[index].mFlags & FLAG_DEAD) == FLAG_DEAD) {
             player->SetDead();
             player->StartKnockdown(-player->GetDirection(), -1, 0);
         }
         if (mPlayers[index].mArms >= 0) {
-            player->ChangeArms(player->mCharaId == db::CHARA_ID_ELZA ? 0 : mPlayers[index].mArms, 0, 0);
+            player->ChangeArms(player->GetCharaId() == db::CHARA_ID_ELZA ? 0 : mPlayers[index].mArms, 0, 0);
         } else {
             player->RemoveArms(0);
         }
@@ -394,7 +394,7 @@ void PlayerSaveData::Load() {
             }
         }
         if ((mPlayers[index].mFlags & FLAG_UNK8) == FLAG_UNK8) {
-            player->mCharaFlags |= CharaTask::CHARA_FLAG_UNTARGETABLE;
+            player->SetFlag(CharaTask::CHARA_FLAG_UNTARGETABLE);
         }
         if ((mPlayers[index].mFlags & FLAG_POINT_MOVE) == FLAG_POINT_MOVE) {
             switch (mPlayers[index].mMoveType) {
@@ -447,15 +447,15 @@ void PlayerStatusSaveData::LoadSceneMembers() {
         return;
     }
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-        int no = GetMemberNo(player->mCharaId);
+        int no = GetMemberNo(player->GetCharaId());
         if (0 <= no && no < Inventory::PARTY_MAX && (mSavedMembers & (1 << no)) == 1 << no) {
-            player->mStatus.Copy(mStatus[no]);
-            player->mStatus.SetOwner(player);
-            player->mStatus.SetLevelOffset(0);
-            player->mStatus.CalcNakedParam();
-            player->mStatus.CalcBaseParam();
-            player->mStatus.ResetHpMp();
-            player->mStatus.mLife = player->mStatus.mBaseParam.mMaxLife;
+            player->GetStatus()->Copy(mStatus[no]);
+            player->GetStatus()->SetOwner(player);
+            player->GetStatus()->SetLevelOffset(0);
+            player->GetStatus()->CalcNakedParam();
+            player->GetStatus()->CalcBaseParam();
+            player->GetStatus()->ResetHpMp();
+            player->GetStatus()->mLife = player->GetStatus()->mBaseParam.mMaxLife;
         }
     }
 }
@@ -480,29 +480,29 @@ void EnemySaveData::Save() {
     Info* data = mEnemies;
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
         data->mFlags |= FLAG_VALID;
-        if (enemy->mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+        if (enemy->GetStatus()->CheckCondition(CharaStatus::COND_DEAD)) {
             data->mFlags |= FLAG_DEAD;
         }
-        if (enemy->mHide) {
+        if (enemy->GetHide()) {
             data->mFlags |= FLAG_HIDE;
         }
-        if ((enemy->mCharaFlags & CharaTask::CHARA_FLAG_UNTARGETABLE) == CharaTask::CHARA_FLAG_UNTARGETABLE) {
+        if (enemy->IsUntargetable()) {
             data->mFlags |= FLAG_UNK8;
         }
         if ((enemy->mPointFlags & gs::NpcSetPoint::FLAG_NO_TEXTURES) == gs::NpcSetPoint::FLAG_NO_TEXTURES &&
-            (enemy->mTexturesLoaded || enemy->mModel.mMaterialSet.HasValidTexture())) {
+            (enemy->mTexturesLoaded || enemy->GetModel()->GetMaterialSet().HasValidTexture())) {
             data->mFlags |= FLAG_UNK10;
         }
         if ((enemy->mPointFlags & gs::NpcSetPoint::FLAG_NO_TEXTURES) != gs::NpcSetPoint::FLAG_NO_TEXTURES &&
-            (enemy->mReleaseTextures || !enemy->mModel.mMaterialSet.HasValidTexture())) {
+            (enemy->mReleaseTextures || !enemy->GetModel()->GetMaterialSet().HasValidTexture())) {
             data->mFlags |= FLAG_UNK20;
         }
-        if (enemy->mDeadDone) {
+        if (enemy->GetDeadDone()) {
             data->mFlags |= FLAG_UNK40;
         }
-        data->mId = enemy->mScriptID;
-        data->mBattleMode = enemy->mAIData.mBattleMode;
-        data->mAreaID = enemy->mAIData.mAreaID;
+        data->mId = enemy->GetScriptId();
+        data->mBattleMode = enemy->GetAIData()->mBattleMode;
+        data->mAreaID = enemy->GetAIData()->mAreaID;
         data->mArms = enemy->mArmsNo;
         data++;
     }
@@ -513,10 +513,10 @@ void EnemySaveData::Load() {
     Info* data = mEnemies;
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
         if ((data->mFlags & FLAG_VALID) == FLAG_VALID) {
-            enemy->mAIData.mBattleMode = data->mBattleMode;
-            enemy->mAIData.mAreaID = data->mAreaID;
+            enemy->GetAIData()->mBattleMode = data->mBattleMode;
+            enemy->GetAIData()->mAreaID = data->mAreaID;
             if ((data->mFlags & FLAG_DEAD) == FLAG_DEAD) {
-                enemy->mStatus.SetDead();
+                enemy->GetStatus()->SetDead();
                 enemy->Deactivate();
             }
             enemy->ChangeArms(data->mArms, 0, 0);
@@ -528,18 +528,18 @@ void EnemySaveData::Load() {
                 }
             }
             if ((data->mFlags & FLAG_UNK8) == FLAG_UNK8) {
-                enemy->mCharaFlags |= CharaTask::CHARA_FLAG_UNTARGETABLE;
+                enemy->SetFlag(CharaTask::CHARA_FLAG_UNTARGETABLE);
             }
             if ((data->mFlags & FLAG_UNK10) == FLAG_UNK10) {
                 enemy->mTexturesLoaded = 1;
-                enemy->mModel.LoadTexturesOrSkip(0);
+                enemy->GetModel()->LoadTexturesOrSkip(0);
             }
             if ((data->mFlags & FLAG_UNK20) == FLAG_UNK20) {
                 enemy->mReleaseTextures = 1;
                 enemy->mTexturesLoaded = 0;
             }
             if ((data->mFlags & FLAG_UNK40) == FLAG_UNK40) {
-                enemy->mDeadDone = 1;
+                enemy->SetDeadDone(1);
             }
             data++;
         }
@@ -552,7 +552,7 @@ void GimmickSaveData::Save() {
     int num = 0;
     for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0 && num < GIMMICK_MAX;
          gimmick = gimmick->GetNext()) {
-        switch (gimmick->mKind) {
+        switch (gimmick->GetKind()) {
         case GimmickCommon::KIND_FRAGILE_OBJECT:
         case GimmickCommon::KIND_AUTOMATIC_DOOR:
         case GimmickCommon::KIND_PLAY_EFFECT:
@@ -572,17 +572,17 @@ void GimmickSaveData::Save() {
         case GimmickCommon::KIND_ROTARY_ROOM:
         case GimmickCommon::KIND_MAP_LIFT:
             mGimmicks[num].mFlags |= FLAG_VALID;
-            mGimmicks[num].mState = gimmick->mState;
-            mGimmicks[num].mId = gimmick->mId;
-            mGimmicks[num].mNo = gimmick->mNo;
+            mGimmicks[num].mState = gimmick->GetState();
+            mGimmicks[num].mId = gimmick->GetId();
+            mGimmicks[num].mNo = gimmick->GetNo();
             num++;
             break;
         case GimmickCommon::KIND_CANNONBALL:
-            if (gimmick->mId % 1000 == 1) {
+            if (gimmick->GetId() % 1000 == 1) {
                 mGimmicks[num].mFlags |= FLAG_VALID;
-                mGimmicks[num].mState = gimmick->mState;
-                mGimmicks[num].mId = gimmick->mId;
-                mGimmicks[num].mNo = gimmick->mNo;
+                mGimmicks[num].mState = gimmick->GetState();
+                mGimmicks[num].mId = gimmick->GetId();
+                mGimmicks[num].mNo = gimmick->GetNo();
                 num++;
             }
             break;
@@ -896,11 +896,11 @@ GameSaveData::GameSaveData() : mIsSaved(0) {}
 inline void ConfigSaveData::Save() {
     mMagic = MAGIC;
     mFlags = 0;
-    mFlags |= Config::instance_->mPlayer.mAlwaysBirdview != 0;
-    mController = SetConfig::instance_->mController;
-    mCamera = SetConfig::instance_->mCamera;
-    mBattleUI = SetConfig::instance_->mBattleUI;
-    mEventUI = SetConfig::instance_->mEventUI;
+    mFlags |= Config::instance_->GetPlayerConfig().mAlwaysBirdview != 0;
+    mController = SetConfig::instance_->GetController();
+    mCamera = SetConfig::instance_->GetCamera();
+    mBattleUI = SetConfig::instance_->GetBattleUI();
+    mEventUI = SetConfig::instance_->GetEventUI();
     mSound = SetConfig::instance_->mSound;
     mBrightness = SetConfig::instance_->mBrightness;
 }
@@ -1019,8 +1019,8 @@ void GameSaveDataHeader::Create(const GameSaveData& data, const OSCalendarTime& 
     int num = 0;
     mMembers.Clear();
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-        mMembers.mMembers[num].mCharaId = player->mCharaId;
-        mMembers.mMembers[num].mLevel = player->mStatus.mBaseParam.mLv;
+        mMembers.mMembers[num].mCharaId = player->GetCharaId();
+        mMembers.mMembers[num].mLevel = player->GetStatus()->mBaseParam.mLv;
         num++;
         if (num >= MEMBER_MAX) {
             break;

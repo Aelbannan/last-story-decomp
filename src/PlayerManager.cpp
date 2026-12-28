@@ -39,7 +39,7 @@ void PlayerManager::CreatePlayer(int mapType) {
         }
         PlayerTask* player = PlayerTask::SetTask(this, CharaTask::TYPE_PLAYER, charaId);
         player->SetTaskPause(1);
-        player->mScriptID = -1;
+        player->SetScriptId(-1);
         while (player != mHead) {
             PlayerTask* head = mHead;
             RemoveChara(head);
@@ -49,7 +49,7 @@ void PlayerManager::CreatePlayer(int mapType) {
     } else {
         PlayerTask* player = PlayerTask::SetTask(this, CharaTask::TYPE_PLAYER, db::CHARA_ID_ELZA);
         player->SetTaskPause(1);
-        player->mScriptID = -1;
+        player->SetScriptId(-1);
     }
     mFirstPlayer = mHead;
 }
@@ -109,14 +109,14 @@ void PlayerManager::SetLeader(PlayerTask* player, int swapScriptId) {
             teamManager->GetTeam(i).FindMembers();
         }
     }
-    if (mHead->mCharaId == db::CHARA_ID_ELZA) {
+    if (mHead->GetCharaId() == db::CHARA_ID_ELZA) {
         mHead->ResetStrategyAi(0, atn::constant::VEC3_ZERO, 0.0f);
         if (swapScriptId == 0) {
             mHead->Deactivate();
         }
     }
-    if (player->mCharaId == db::CHARA_ID_ELZA) {
-        player->mScriptID = -1;
+    if (player->GetCharaId() == db::CHARA_ID_ELZA) {
+        player->SetScriptId(-1);
         if (swapScriptId == 0) {
             player->Activate();
         }
@@ -131,7 +131,7 @@ PlayerTask* PlayerManager::GetPlayerByType(int playerType) {
     int charaId = db::GetCharaIdFromPlayerType(playerType);
     PlayerTask* task = mHead;
     while (task != 0) {
-        if (charaId == task->mCharaId) {
+        if (charaId == task->GetCharaId()) {
             return task;
         }
         task = task->GetNext();

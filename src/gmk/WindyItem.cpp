@@ -179,7 +179,7 @@ void WindyItem::Execute() {
     UpdateUnits();
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     GameTask* game = GameTask::instance_;
-    if (game != 0 && player != 0 && game->mCamera.IsLookMode()) {
+    if (game != 0 && player != 0 && game->GetCamera().IsLookMode()) {
         float range = 600.0f;
         if (mWindBox != 0 && mWindBox->mDirection.Dot(player->GetDirection()) < 0.0f) {
             range = 200.0f;
@@ -190,8 +190,8 @@ void WindyItem::Execute() {
                 continue;
             }
             atn::Segment line;
-            line.mStart = game->mCamera.mCamera.GetPosition();
-            line.mEnd = game->mCamera.mCamera.GetTarget();
+            line.mStart = game->GetCamera().mCamera.GetPosition();
+            line.mEnd = game->GetCamera().mCamera.GetTarget();
             line.mEnd -= line.mStart;
             line.mEnd.Normalize();
             line.mEnd *= range;
@@ -200,10 +200,10 @@ void WindyItem::Execute() {
             target.mCenter = unit.mPath.GetPosition(unit.mPathRate);
             target.mRadius = mItemRadius;
             atn::Sphere sphere = target;
-            float distance = sphere.mCenter.GetDistance(game->mCamera.mCamera.GetPosition());
+            float distance = sphere.mCenter.GetDistance(game->GetCamera().mCamera.GetPosition());
             atn::Vector3 corner0(-target.mRadius, -target.mRadius, 0.0f);
             atn::Vector3 corner1(target.mRadius, target.mRadius, 0.0f);
-            atn::Matrix3x4 matrix = atn::GetRotationMatrix(game->mCamera.mCamera.mInverseViewMtx);
+            atn::Matrix3x4 matrix = atn::GetRotationMatrix(game->GetCamera().mCamera.mInverseViewMtx);
             corner0.Transform(matrix);
             corner1.Transform(matrix);
             atn::Vector3 screen0 = target.mCenter + corner0;
@@ -221,8 +221,8 @@ void WindyItem::Execute() {
                 IsVisible(line.mStart, sphere.mCenter, sphere.mRadius)) {
                 mCatchState = 0;
                 mCatchIndex = i;
-                player->mModel.SetMotion(3, 100, 0.0f, 0, 0, 0.1f, 1);
-                player->mModel.SetMotionSpeed(3, 1.5f);
+                player->GetModel()->SetMotion(3, 100, 0.0f, 0, 0, 0.1f, 1);
+                player->GetModel()->SetMotionSpeed(3, 1.5f);
             }
             if (distance < 600.0f && IsVisible(line.mStart, sphere.mCenter, sphere.mRadius)) {
                 atn::Vector3 screen(center.x, center.y, screen0.z);
@@ -233,9 +233,9 @@ void WindyItem::Execute() {
     if (mCatchState == 2) {
         return;
     }
-    atn::Model& model = player->mModel;
+    atn::Model* model = player->GetModel();
     if (mCatchState == 0) {
-        if (model.GetMotionFrame(3) >= 12.0f || model.GetMotionNo(3) != 100) {
+        if (model->GetMotionFrame(3) >= 12.0f || model->GetMotionNo(3) != 100) {
             mCatchState = 1;
             mCatchNum++;
             FlyingItem& unit = mUnits[mCatchIndex];
@@ -251,7 +251,7 @@ void WindyItem::Execute() {
                 param.mComboNum = mCatchNum;
                 gPopupTask->PushPopup(param);
             }
-            const WindyItemTable* table = GetWindyItemTable(GameTask::instance_->mSceneNo);
+            const WindyItemTable* table = GetWindyItemTable(GameTask::instance_->GetSceneNo());
             char name[16];
             memset(name, 0, sizeof(name));
             int treasure;
@@ -293,9 +293,9 @@ void WindyItem::Execute() {
             }
         }
     } else if (mCatchState == 1) {
-        if (model.GetMotionFrame(3) >= model.GetMotionEndFrame(3) || model.GetMotionNo(3) != 100) {
-            model.SetMotionSpeed(3, 1.0f);
-            model.ClearMotion(3, 0.0f);
+        if (model->GetMotionFrame(3) >= model->GetMotionEndFrame(3) || model->GetMotionNo(3) != 100) {
+            model->SetMotionSpeed(3, 1.0f);
+            model->ClearMotion(3, 0.0f);
             mCatchState = 2;
         }
     }
@@ -435,7 +435,7 @@ void WindyItem::StartUnit(FlyingItem* unit) {
     atn::Vector3 playerPosition;
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     if (player != 0) {
-        playerPosition = player->mPosition;
+        playerPosition = player->GetPosition();
     } else {
         playerPosition = atn::RenderManager::Order()->GetCamera().GetPosition();
     }

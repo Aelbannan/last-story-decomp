@@ -17,8 +17,8 @@ void Layer2DBlur::Begin() {
 }
 
 void Layer2DBlur::End() {
-    int width = GraphicsDevice::instance_->mWidth;
-    int height = GraphicsDevice::instance_->mHeight;
+    int width = GraphicsDevice::instance_->GetWidth();
+    int height = GraphicsDevice::instance_->GetHeight();
     GXPixModeSync();
     RenderManager::instance_->CopyFrameBuffer(1);
     width /= 4;
@@ -41,7 +41,7 @@ void Layer2DBlur::End() {
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     GXSetTevDirect(GX_TEVSTAGE0);
-    GraphicsDevice::instance_->LoadTexObj(&RenderManager::instance_->mFrameBuffer.mTexObj, 0);
+    GraphicsDevice::instance_->LoadTexObj(RenderManager::instance_->GetFrameBuffer().GetTexObj(), 0);
     GraphicsDevice::instance_->SetViewport(0, 0, width << 1, height << 1);
     RenderManager::instance_->DrawFullScreen();
     GXSetTexCopySrc(0, 0, (u16)width * 2, (u16)height * 2);

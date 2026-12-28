@@ -67,7 +67,7 @@ int ControlMountle::Execute() {
         return 0;
     }
     if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0) - 5.0f) {
-        if (mOwner->mPrevCtrlMode == CharaTask::CONTROL_MODE_AI) {
+        if (mOwner->GetPrevCtrlMode() == CharaTask::CONTROL_MODE_AI) {
             mOwner->ClearAiAction(0, 1, 1, 1);
         }
         result = 1;
@@ -81,7 +81,7 @@ void ControlMountle::UpdateAttack() {}
 
 atn::Vector3 ControlMountle::GetPosition() const {
     atn::Vector3 position(mOwner->GetPosition());
-    float frame = mOwner->mModel.GetMotionFrame(0);
+    float frame = mOwner->GetModel()->GetMotionFrame(0);
     if (frame <= 20.0f) {
         position.y = mStartPosition.y;
     } else if (frame <= 30.0f) {
@@ -98,10 +98,10 @@ ControlMountleQuadruped::ControlMountleQuadruped(CharaTask* owner, const atn::Ve
 }
 
 void ControlMountleQuadruped::UpdateAttack() {
-    float frame = mOwner->mModel.GetMotionFrame(0);
+    float frame = mOwner->GetModel()->GetMotionFrame(0);
     if (frame > 22.0f && frame <= 26.0f) {
         int hitId = BattleTask::instance_->GetHitId();
-        BattleTask::instance_->Attack(0, 0, mOwner, mOwner->mSkill, hitId, 0.0f, 30, -1);
+        BattleTask::instance_->Attack(0, 0, mOwner, mOwner->GetSkill(), hitId, 0.0f, 30, -1);
     }
 }
 
@@ -185,7 +185,7 @@ int ControlGuardMountle::Execute() {
         mOwner->SetVelocity(move);
         return 0;
     }
-    if (mOwner->mPrevCtrlMode == CharaTask::CONTROL_MODE_AI) {
+    if (mOwner->GetPrevCtrlMode() == CharaTask::CONTROL_MODE_AI) {
         mOwner->ClearAiAction(0, 1, 1, 1);
     }
     mOwner->MoveWithTurn(1.0f, mOwner->GetRotation(), mSpeed, 0);
@@ -194,7 +194,7 @@ int ControlGuardMountle::Execute() {
 
 atn::Vector3 ControlGuardMountle::GetPosition() const {
     atn::Vector3 position(mOwner->GetPosition());
-    float frame = mOwner->mModel.GetMotionFrame(0);
+    float frame = mOwner->GetModel()->GetMotionFrame(0);
     if (frame < 19.0f) {
         position.y = mStartPosition.y;
     } else if (frame < 29.0f) {
@@ -330,7 +330,7 @@ bool ControlJump::FindWall(atn::Vector3& move, const atn::Vector3& direction) {
                                                       mOwner->GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0,
                                                       0) != 0 &&
         ((entry.mFlags & atn::ColliResult::HIT_CLIMB) == atn::ColliResult::HIT_CLIMB ||
-         Config::instance_->mPlayer.mWallMountleTest != 0)) {
+         Config::instance_->GetPlayerConfig().mWallMountleTest != 0)) {
         end = entry.mContact - entry.mNormal * 5.0f;
         float distance = (end - start).GetLength();
         move.y = atn::Lerp(1.0f, 2.0f, MIN(1.0f, MAX(0.0f, (distance - 20.0f) / 40.0f)));
@@ -353,7 +353,7 @@ bool ControlJump::FindWall(atn::Vector3& move, const atn::Vector3& direction) {
                                                       mOwner->GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0,
                                                       0) != 0 &&
         ((entry.mFlags & atn::ColliResult::HIT_CLIMB) == atn::ColliResult::HIT_CLIMB ||
-         Config::instance_->mPlayer.mWallMountleTest != 0)) {
+         Config::instance_->GetPlayerConfig().mWallMountleTest != 0)) {
         float distance = (entry.mContact - start).GetLength();
         move.y = atn::Lerp(1.0f, 2.0f, MIN(1.0f, MAX(0.0f, (distance - 20.0f) / 40.0f)));
         mSpeed = atn::Lerp(1.5f, 2.0f, MIN(1.0f, MAX(0.0f, (distance - 20.0f) / 40.0f)));

@@ -103,7 +103,7 @@ void D2AMpMenuMessageList::OnClose() {
 }
 
 void D2AMpMenuMessageList::ShowButtonHelp(int enable) {
-    if (SetConfig::instance_->mController.mInTacviewType == 0) {
+    if (SetConfig::instance_->GetController().mInTacviewType == 0) {
         mBase->GetVars().SetVariableString("controllerType", enable ? L"$Bu" : L"");
     } else {
         mBase->GetVars().SetVariableString("controllerType", enable ? L"$Bd" : L"");
@@ -236,7 +236,7 @@ int D2AMpMenuMessageList::MoveCursor(int count) {
 
 void D2AMpMenuMessageList::UpdateList() {
     // The match starts soon.
-    if (gNetManager != 0 && gNetManager->GetMemberNum() > 1 && gManager2->mState != STATE_PLAY &&
+    if (gNetManager != 0 && gNetManager->GetMemberNum() > 1 && !gManager2->IsPlaying() &&
         gManager2->GetLobbyTimer() < 90) {
         SetState(STATE_CLOSE);
         return;

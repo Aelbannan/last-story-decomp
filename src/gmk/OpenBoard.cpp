@@ -73,7 +73,7 @@ void OpenBoard::Execute() {
     float minDist = mOpenDistance;
     if (PlayerManager::instance_ != 0) {
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-            atn::Vector3 localPos = invMtx * player->mPosition;
+            atn::Vector3 localPos = invMtx * player->GetPosition();
             if (localPos.x < 1.5f * halfWidth) {
                 float dist = localPos.z;
                 if (dist < 0.0f) {

@@ -45,9 +45,9 @@ int Battle::ApplySkillChara(ApplyResult* result, const db::Skill* skill, CharaTa
                             unsigned int flags, ApplyFactor& factor, const atn::Vector3* position,
                             const atn::Vector3* rotation) {
     if (attacker != 0 && (flags & AttackInfo::FLAG_GUARDED) != AttackInfo::FLAG_GUARDED) {
-        attacker->mStatus.RemoveWeaponSP(db::wp::SP_TYPE_PERFECT_GUARD, db::wp::SP_COND_GUARD);
-        attacker->mStatus.RemoveWeaponSP(db::wp::SP_TYPE_HP_REC, db::wp::SP_COND_GUARD);
-        if (attacker->mStatus.GetWeaponSPNum(-1, -1) <= 0) {
+        attacker->GetStatus()->RemoveWeaponSP(db::wp::SP_TYPE_PERFECT_GUARD, db::wp::SP_COND_GUARD);
+        attacker->GetStatus()->RemoveWeaponSP(db::wp::SP_TYPE_HP_REC, db::wp::SP_COND_GUARD);
+        if (attacker->GetStatus()->GetWeaponSPNum(-1, -1) <= 0) {
             flags &= ~AttackInfo::FLAG_WEAPON_SP;
             result->mWeaponSPUsedUp = 1;
         }
@@ -70,37 +70,37 @@ int Battle::ApplySkillChara(ApplyResult* result, const db::Skill* skill, CharaTa
                                                 0);
         }
         if (attacker != 0 && result->mAmount < 0) {
-            attacker->mStatus.RemoveWeaponSP(db::wp::SP_TYPE_HP_REC, db::wp::SP_COND_GUARD);
-            if (attacker->mStatus.GetWeaponSPNum(-1, -1) <= 0) {
+            attacker->GetStatus()->RemoveWeaponSP(db::wp::SP_TYPE_HP_REC, db::wp::SP_COND_GUARD);
+            if (attacker->GetStatus()->GetWeaponSPNum(-1, -1) <= 0) {
                 flags &= ~AttackInfo::FLAG_WEAPON_SP;
                 result->mWeaponSPUsedUp = 1;
             }
         }
         if (attacker != 0 && target != 0 && IsDirectAttack(skill)) {
-            CharaStatus& status = attacker->mStatus;
-            CharaStatus& targetStatus = target->mStatus;
-            if (status.FindWeaponSP(db::wp::SP_TYPE_MORALE_DOWN) != 0) {
-                const db::wp::SP* sp = status.FindWeaponSP(db::wp::SP_TYPE_MORALE_DOWN);
-                db::wp::BuffSP buff(sp, (unsigned int)attacker->mMainArms, attacker, 900, 0);
-                targetStatus.AddBuffSP(buff, 1);
+            CharaStatus* status = attacker->GetStatus();
+            CharaStatus* targetStatus = target->GetStatus();
+            if (status->FindWeaponSP(db::wp::SP_TYPE_MORALE_DOWN) != 0) {
+                const db::wp::SP* sp = status->FindWeaponSP(db::wp::SP_TYPE_MORALE_DOWN);
+                db::wp::BuffSP buff(sp, (unsigned int)attacker->GetMainArms(), attacker, 900, 0);
+                targetStatus->AddBuffSP(buff, 1);
             }
-            if (status.FindWeaponSP(db::wp::SP_TYPE_ENEMY_DEF) != 0) {
-                const db::wp::SP* sp = status.FindWeaponSP(db::wp::SP_TYPE_ENEMY_DEF);
-                db::wp::BuffSP buff(sp, (unsigned int)attacker->mMainArms, attacker, 900, 0);
-                targetStatus.AddBuffSP(buff, 1);
+            if (status->FindWeaponSP(db::wp::SP_TYPE_ENEMY_DEF) != 0) {
+                const db::wp::SP* sp = status->FindWeaponSP(db::wp::SP_TYPE_ENEMY_DEF);
+                db::wp::BuffSP buff(sp, (unsigned int)attacker->GetMainArms(), attacker, 900, 0);
+                targetStatus->AddBuffSP(buff, 1);
             }
-            if (status.FindWeaponSP(db::wp::SP_TYPE_ENEMY_MDEF) != 0) {
-                const db::wp::SP* sp = status.FindWeaponSP(db::wp::SP_TYPE_ENEMY_MDEF);
-                db::wp::BuffSP buff(sp, (unsigned int)attacker->mMainArms, attacker, 900, 0);
-                targetStatus.AddBuffSP(buff, 1);
+            if (status->FindWeaponSP(db::wp::SP_TYPE_ENEMY_MDEF) != 0) {
+                const db::wp::SP* sp = status->FindWeaponSP(db::wp::SP_TYPE_ENEMY_MDEF);
+                db::wp::BuffSP buff(sp, (unsigned int)attacker->GetMainArms(), attacker, 900, 0);
+                targetStatus->AddBuffSP(buff, 1);
             }
-            if (status.FindWeaponSP(db::wp::SP_TYPE_POWUP) != 0) {
-                const db::wp::SP* sp = status.FindWeaponSP(db::wp::SP_TYPE_POWUP);
-                db::wp::BuffSP buff(sp, (unsigned int)attacker->mMainArms, attacker, 300, 0);
-                targetStatus.AddBuffSP(buff, 0);
+            if (status->FindWeaponSP(db::wp::SP_TYPE_POWUP) != 0) {
+                const db::wp::SP* sp = status->FindWeaponSP(db::wp::SP_TYPE_POWUP);
+                db::wp::BuffSP buff(sp, (unsigned int)attacker->GetMainArms(), attacker, 300, 0);
+                targetStatus->AddBuffSP(buff, 0);
             }
-            if (status.FindWeaponSP(db::wp::SP_TYPE_GOLD) != 0) {
-                const db::wp::SP* sp = status.FindWeaponSP(db::wp::SP_TYPE_GOLD);
+            if (status->FindWeaponSP(db::wp::SP_TYPE_GOLD) != 0) {
+                const db::wp::SP* sp = status->FindWeaponSP(db::wp::SP_TYPE_GOLD);
                 float money = (float)result->mAmount * sp->mValue / 100.0f;
                 Inventory::instance_->SetMoney(money + Inventory::instance_->mMoney);
             }
@@ -121,7 +121,7 @@ int Battle::ApplySkillChara(ApplyResult* result, const db::Skill* skill, CharaTa
 int Battle::ApplySkillGround(ApplyResult* result, const db::Skill* skill, CharaTask* attacker, atn::Vector3 position,
                              const atn::Vector3& rotation, unsigned int flags) {
     if (attacker != 0) {
-        ApplySkill(result, skill, &attacker->mStatus, GetEmptyStatus(), flags, &Battle::gNullFactor);
+        ApplySkill(result, skill, attacker->GetStatus(), GetEmptyStatus(), flags, &Battle::gNullFactor);
     } else {
         ApplySkill(result, skill, GetEmptyStatus(), GetEmptyStatus(), flags, &Battle::gNullFactor);
     }
@@ -229,9 +229,9 @@ int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* t
         if ((flags & AttackInfo::FLAG_SURROUNDED) == AttackInfo::FLAG_SURROUNDED && attacker->mOwner != 0) {
             float ratio;
             if (attacker->mOwner->GetType() == CharaTask::TYPE_ENEMY) {
-                ratio = Config::instance_->mSurround.mEnemyDamageRatio;
+                ratio = Config::instance_->GetSurround().mEnemyDamageRatio;
             } else {
-                ratio = Config::instance_->mSurround.mPlayerDamageRatio;
+                ratio = Config::instance_->GetSurround().mPlayerDamageRatio;
             }
             damage *= ratio;
         }
@@ -285,12 +285,12 @@ int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* t
         damage = total * skill->mEffect.mDamageRate;
 
         if (gManager2 == 0 && attacker->mOwner != 0 && target->mOwner != 0) {
-            if ((config.mLvBonusType == 0 && attacker->mOwner->mType == CharaTask::TYPE_PLAYER &&
-                 target->mOwner->mType == CharaTask::TYPE_ENEMY) ||
-                (config.mLvBonusType == 1 && attacker->mOwner->mType == CharaTask::TYPE_PLAYER &&
-                 target->mOwner->mType == CharaTask::TYPE_ENEMY) ||
-                (config.mLvBonusType == 1 && attacker->mOwner->mType == CharaTask::TYPE_FRIEND &&
-                 target->mOwner->mType == CharaTask::TYPE_ENEMY)) {
+            if ((config.mLvBonusType == 0 && attacker->mOwner->IsPlayer() &&
+                 target->mOwner->IsEnemy()) ||
+                (config.mLvBonusType == 1 && attacker->mOwner->IsPlayer() &&
+                 target->mOwner->IsEnemy()) ||
+                (config.mLvBonusType == 1 && attacker->mOwner->IsFriend() &&
+                 target->mOwner->IsEnemy())) {
                 int difference = attacker->mBaseParam.mLv - target->CalcLevel(0);
                 damage *= Config::Order()->GetLvBonusDamage(MAX(-5, MIN(5, difference)));
             }
@@ -302,7 +302,7 @@ int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* t
             } else {
                 damage /= 4;
                 if (Config::instance_->mCurrentLevel == 3 && target->mOwner != 0 &&
-                    target->mOwner->mType != CharaTask::TYPE_ENEMY) {
+                    !target->mOwner->IsEnemy()) {
                     damage /= 2;
                 }
             }
@@ -325,7 +325,7 @@ int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* t
             damage = 1.1f * damage;
         }
         if ((flags & AttackInfo::FLAG_HEAD_SHOT) == AttackInfo::FLAG_HEAD_SHOT) {
-            if (attacker->mOwner != 0 && attacker->mOwner->mType == CharaTask::TYPE_PLAYER &&
+            if (attacker->mOwner != 0 && attacker->mOwner->IsPlayer() &&
                 skill->mId == db::SKILL_ID_ARROW) {
                 damage *= config.mHeadShootDamage;
             } else {
@@ -400,7 +400,7 @@ int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* t
         result = MIN(result, 99999);
     }
     if (gManager2 != 0) {
-        if (gManager2->mPlayStep != 0) {
+        if (gManager2->GetPlayStep() != 0) {
             result = 0;
         } else if (target->mOwner != 0) {
             const MP::PlayerInfo* player = gManager2->FindPlayerByChara(target->mOwner);
@@ -705,7 +705,7 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
         int amount = skill->mEffect.mMagicDamage;
         amount += rand() % (skill->mEffect.mMagicDamageRand + 1) - skill->mEffect.mMagicDamageRand / 2;
         amount += (int)(attacker->mBaseParam.mMAtk * skill->mEffect.mMAtkRate);
-        if (target->mOwner != 0 && !target->mOwner->mRemote) {
+        if (target->mOwner != 0 && !target->mOwner->GetRemote()) {
             target->ApplyDamage(-amount, condition, skill);
         }
         result->mAmount = -amount;
@@ -780,7 +780,7 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
             result->mKind = Battle::ApplyResult::KIND_RESISTED;
         } else if (effect >= 1) {
             result->mKind = Battle::ApplyResult::KIND_HIT;
-            if (attacker->mOwner != 0 && attacker->mOwner->mType == CharaTask::TYPE_PLAYER &&
+            if (attacker->mOwner != 0 && attacker->mOwner->IsPlayer() &&
                 GameTask::instance_ != 0) {
                 GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_WEAK_ELEMENT);
             }
@@ -805,17 +805,17 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
 // 0x800413EC
 int GetPlayerAttackBonus(int kind, const CharaTask* attacker, const CharaTask* target) {
     int result = 0;
-    unsigned int type = attacker->mParam->mJobType;
+    unsigned int type = attacker->GetParam()->mJobType;
     float levelRate = 0.1f * (attacker->mStatus.mBaseParam.mLv - target->mStatus.CalcLevel(0));
     float rate = MIN(0.5f, MAX(0.0f, levelRate));
     if (kind == 0 && (attacker->mStatus.mSkillFlags & db::Skill::FLAG_HASTE) == db::Skill::FLAG_HASTE) {
         rate += BattleTask::instance_->GetSpeedUpAttackBonus();
     }
-    if (kind == 1 && Config::instance_->mPlayer.mCounterBonus == 0) {
+    if (kind == 1 && Config::instance_->GetPlayerConfig().mCounterBonus == 0) {
         rate = 0.0f;
     }
     if (kind == 1) {
-        if (attacker->mGuardFrame < 12 && Config::instance_->mKeyInput.mGuardButtonFrame < 12) {
+        if (attacker->mGuardFrame < 12 && Config::instance_->GetKeyInput().mGuardButtonFrame < 12) {
             rate = 1.0f;
         }
         if (attacker->HasBufferedSkill(0x1789, 0)) {
@@ -839,7 +839,7 @@ int GetPlayerAttackBonus(int kind, const CharaTask* attacker, const CharaTask* t
         if (list->FindSegmentHit(0, start, start + direction * (target->GetCollisionRadius() + 8.0f),
                                  target->GetColliMask() | atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
             front = attacker->IsInFront(target);
-            rate += target->mBoss == 1 || gManager2 != 0 ? 0.05f : 0.3f;
+            rate += target->IsBoss() == 1 || gManager2 != 0 ? 0.05f : 0.3f;
         }
     }
     if (RANDOM_RATE() < rate) {
@@ -883,12 +883,12 @@ int GetEnemyAttackBonus(int kind, const CharaTask* attacker, const CharaTask* ta
     }
     int result = 0;
     float rate = 0.0f;
-    unsigned int type = attacker->mParam->mJobType;
+    unsigned int type = attacker->GetParam()->mJobType;
     if (kind == 0) {
-        if (attacker->mParam->mStarNum > 0) {
-            rate = MIN(attacker->mParam->mStarNum, 2) * 0.3f;
+        if (attacker->GetParam()->mStarNum > 0) {
+            rate = MIN(attacker->GetParam()->mStarNum, 2) * 0.3f;
         }
-        if (attacker->mType == CharaTask::TYPE_FRIEND &&
+        if (attacker->IsFriend() &&
             (attacker->mStatus.mSkillFlags & db::Skill::FLAG_HASTE) == db::Skill::FLAG_HASTE) {
             rate += BattleTask::instance_->GetSpeedUpAttackBonus();
         }
@@ -930,7 +930,7 @@ int GetAttackBonus(int kind, const CharaTask* attacker, const CharaTask* target)
     if (target == 0) {
         return 0;
     }
-    if (attacker->mType == CharaTask::TYPE_PLAYER) {
+    if (attacker->IsPlayer()) {
         return GetPlayerAttackBonus(kind, attacker, target);
     } else {
         return GetEnemyAttackBonus(kind, attacker, target);

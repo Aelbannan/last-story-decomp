@@ -120,7 +120,7 @@ int TodomeCountUp::ScriptTrigger(ScriptParam* param) {
         break;
     case STATE_COUNT:
         if (param->mChara == mChara && mState == STATE_ON) {
-            atn::SE::Play(mSeNames[mCount].mName, param->mChara->mPosition, 1.0f, 0, -1);
+            atn::SE::Play(mSeNames[mCount].mName, param->mChara->GetPosition(), 1.0f, 0, -1);
             mCount++;
             if (GameTask::instance_ != 0 && mCountFlag > 0) {
                 GameTask::instance_->SetLocalFlag(mCountFlag, mCount);

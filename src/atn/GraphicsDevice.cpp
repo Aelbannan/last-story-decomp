@@ -385,7 +385,7 @@ void GraphicsDevice::SetProjectionMatrixOrtho(const Matrix4x4& matrix) {
 
 void GraphicsDevice::CopyFrameBuffer(Texture* texture) {
     GXSetTexCopySrc(0, 0, mWidth, mHeight);
-    GXSetTexCopyDst(mWidth, mHeight, GXGetTexObjFmt(&texture->mTexObj), GX_FALSE);
+    GXSetTexCopyDst(mWidth, mHeight, GXGetTexObjFmt(texture->GetTexObj()), GX_FALSE);
     GXCopyTex(texture->mBuffer, GX_FALSE);
     GXPixModeSync();
 }
@@ -736,7 +736,8 @@ void AddCoverageStage(TevState& state, int flags, CoverageMap* light);  // 0x800
 void AddDepthShadowStages(TevState& state, int flags);  // 0x80073A6C, name descriptive
 void AddProjectedShadowStages(TevState& state, int flags);  // 0x800742C8, name descriptive
 void AddSimpleShadowStage(TevState& state, int flags);  // 0x800748D8, name descriptive
-void AddProjectionStages(TevState& state, const TextureProjectEffect* projection, int flags);  // 0x80074B24, name descriptive
+// 0x80074B24, name descriptive
+void AddProjectionStages(TevState& state, const TextureProjectEffect* projection, int flags);
 
 TevState::TevState(const MaterialChunk* material, int fixedCoords)
     : mFixedCoords(fixedCoords), mTexMapNum(0), mModelCoordNum(0), mCalcCoordNum(0),
@@ -839,7 +840,7 @@ void AddCoverageStage(TevState& state, int flags, CoverageMap* light) {
     GXTexMapID map = (GXTexMapID)state.AddTexMap();
     GXTexCoordID coord = (GXTexCoordID)state.AddProjectedCoord();
     int matrixId = GX_PTTEXMTX0 + map * 3;
-    const Camera& camera = RenderManager::instance_->mCamera;
+    const Camera& camera = RenderManager::instance_->GetCamera();
     GXBool normalize = GX_FALSE;  // inferred: only the registers show that the argument has a name
     GXSetTexCoordGen2(coord, GX_TG_MTX3x4, GX_TG_POS, GX_PNMTX0, normalize, matrixId);
 
@@ -981,10 +982,10 @@ void AddDepthShadowStages(TevState& state, int flags) {
     Color color = RenderConfig::Order()->GetShadowParams().mColor;
     GXColor shadowColor = color;
     int mode = RenderConfig::Order()->GetShadowParams().mMode;
-    Scene* scene = RenderManager::Order()->mScene;
+    Scene* scene = RenderManager::Order()->GetScene();
     if (scene->mHasShadow != 0) {
-        shadowColor = scene->mShadow.mColor;
-        mode = scene->mShadow.mMode;
+        shadowColor = scene->GetShadow().mColor;
+        mode = scene->GetShadow().mMode;
     }
     if (RenderConfig::Order()->mShadowDebug != 0) {
         const GXColor red = {255, 0, 0, 255};
@@ -994,8 +995,9 @@ void AddDepthShadowStages(TevState& state, int flags) {
     GXSetTexCoordGen2(rampCoord, GX_TG_MTX3x4, GX_TG_POS, GX_PNMTX0, GX_FALSE, rampMatrix);
     GXSetTexCoordGen2(depthCoord, GX_TG_MTX3x4, GX_TG_POS, GX_PNMTX0, GX_FALSE, depthMatrix);
     GraphicsDevice::Order()->LoadTexObj(&RenderManager::Order()->mDepthRamp, rampMap);
-    GraphicsDevice::Order()->LoadTexObj(static_cast<LayerShadow*>(RenderManager::Order()->mLayers[3])->GetDepthTexture(), depthMap);
-    LayerShadow* layer = static_cast<LayerShadow*>(RenderManager::Order()->mLayers[3]);
+    GraphicsDevice::Order()->LoadTexObj(
+        static_cast<LayerShadow*>(RenderManager::Order()->GetLayer(3))->GetDepthTexture(), depthMap);
+    LayerShadow* layer = static_cast<LayerShadow*>(RenderManager::Order()->GetLayer(3));
     GXLoadTexMtxImm(layer->GetRampMatrix().m, rampMatrix, GX_MTX_3x4);
     GXLoadTexMtxImm(layer->GetDepthMatrix().m, depthMatrix, GX_MTX_3x4);
 
@@ -1085,8 +1087,8 @@ void AddProjectedShadowStages(TevState& state, int flags) {
     int mode = RenderConfig::Order()->GetShadowParams().mMode;
     Scene* scene = RenderManager::Order()->mScene;
     if (scene->mHasShadow != 0) {
-        shadowColor = scene->mShadow.mColor;
-        mode = scene->mShadow.mMode;
+        shadowColor = scene->GetShadow().mColor;
+        mode = scene->GetShadow().mMode;
     }
     if (RenderConfig::Order()->mShadowDebug != 0) {
         const GXColor red = {255, 0, 0, 255};
@@ -1094,21 +1096,22 @@ void AddProjectedShadowStages(TevState& state, int flags) {
     }
     GXSetTexCoordGen2(shadowCoord, GX_TG_MTX3x4, GX_TG_POS, GX_PNMTX0, GX_FALSE, shadowMatrix);
     GXSetTexCoordGen2(rampCoord, GX_TG_MTX3x4, GX_TG_NRM, GX_PNMTX1, GX_FALSE, rampMatrix);
-    GraphicsDevice::Order()->LoadTexObj(static_cast<LayerShadow*>(RenderManager::instance_->mLayers[3])->GetShadowTexture(), shadowMap);
+    GraphicsDevice::Order()->LoadTexObj(
+        static_cast<LayerShadow*>(RenderManager::instance_->GetLayer(3))->GetShadowTexture(), shadowMap);
     GraphicsDevice::Order()->LoadTexObj(&RenderManager::instance_->mRampTexObj, rampMap);
 
     RenderManager* manager = RenderManager::Order();
     Matrix3x4 projection;
     projection.SetIdentity();
-    CalcLightOrtho(projection, manager->mShadowCamera.GetTop(), manager->mShadowCamera.GetBottom(), manager->mShadowCamera.GetLeft(),
-                   manager->mShadowCamera.GetRight(), 0.5f, -0.5f, 0.5f, 0.5f);
+    CalcLightOrtho(projection, manager->mShadowCamera.GetTop(), manager->mShadowCamera.GetBottom(),
+                   manager->mShadowCamera.GetLeft(), manager->mShadowCamera.GetRight(), 0.5f, -0.5f, 0.5f, 0.5f);
     static Matrix3x4 sNormalToRamp = Matrix3x4::GetZero();
     sNormalToRamp.m[0][2] = 1.0f;
     sNormalToRamp.m[0][3] = 1.0f;
-    Matrix3x4 inverseView = GetRotationMatrix(manager->mCamera.GetInverseViewMtx());
+    Matrix3x4 inverseView = GetRotationMatrix(manager->GetCamera().GetInverseViewMtx());
     Matrix3x4 lightView = GetNormalMatrix(manager->mShadowCamera.GetViewMtx());
     Matrix3x4 normalToRamp = sNormalToRamp * (lightView * inverseView);
-    Matrix3x4 toShadow = projection * (manager->mShadowCamera.GetViewMtx() * manager->mCamera.GetInverseViewMtx());
+    Matrix3x4 toShadow = projection * (manager->mShadowCamera.GetViewMtx() * manager->GetCamera().GetInverseViewMtx());
     GXLoadTexMtxImm(toShadow.m, shadowMatrix, GX_MTX_3x4);
     GXLoadTexMtxImm(normalToRamp.m, rampMatrix, GX_MTX_3x4);
 
@@ -1148,20 +1151,21 @@ void AddSimpleShadowStage(TevState& state, int flags) {
     GXTexCoordID coord = (GXTexCoordID)state.AddProjectedCoord();
     int matrixId = GX_PTTEXMTX0 + map * 3;
     GXSetTexCoordGen2(coord, GX_TG_MTX3x4, GX_TG_POS, GX_PNMTX0, GX_FALSE, matrixId);
-    GraphicsDevice::Order()->LoadTexObj(static_cast<LayerShadow*>(RenderManager::Order()->mLayers[3])->GetShadowTexture(), map);
+    GraphicsDevice::Order()->LoadTexObj(
+        static_cast<LayerShadow*>(RenderManager::Order()->GetLayer(3))->GetShadowTexture(), map);
 
     RenderManager* manager = RenderManager::Order();
     Matrix3x4 projection;
     projection.SetIdentity();
-    CalcLightOrtho(projection, manager->mShadowCamera.GetTop(), manager->mShadowCamera.GetBottom(), manager->mShadowCamera.GetLeft(),
-                   manager->mShadowCamera.GetRight(), 0.5f, -0.5f, 0.5f, 0.5f);
-    Matrix3x4 matrix = projection * (manager->mShadowCamera.GetViewMtx() * manager->mCamera.GetInverseViewMtx());
+    CalcLightOrtho(projection, manager->mShadowCamera.GetTop(), manager->mShadowCamera.GetBottom(),
+                   manager->mShadowCamera.GetLeft(), manager->mShadowCamera.GetRight(), 0.5f, -0.5f, 0.5f, 0.5f);
+    Matrix3x4 matrix = projection * (manager->mShadowCamera.GetViewMtx() * manager->GetCamera().GetInverseViewMtx());
     GXLoadTexMtxImm(matrix.m, matrixId, GX_MTX_3x4);
 
     int mode = RenderConfig::Order()->GetShadowParams().mMode;
-    Scene* scene = RenderManager::Order()->mScene;
+    Scene* scene = RenderManager::Order()->GetScene();
     if (scene->mHasShadow != 0) {
-        mode = scene->mShadow.mMode;
+        mode = scene->GetShadow().mMode;
     }
     GXSetTevOrder(stage, coord, map, GX_COLOR_NULL);
     if (mode == 1) {
@@ -1197,7 +1201,7 @@ void AddProjectionStages(TevState& state, const TextureProjectEffect* projection
     }
     GraphicsDevice::Order()->SetTexture(map, texture);
 
-    const Camera& camera = RenderManager::Order()->mCamera;
+    const Camera& camera = RenderManager::Order()->GetCamera();
     Matrix3x4 light;
     light.SetIdentity();
     CalcLightOrtho(light, projection->mCamera.GetTop(), projection->mCamera.GetBottom(),
@@ -1229,7 +1233,8 @@ void AddProjectionStages(TevState& state, const TextureProjectEffect* projection
 
 void GraphicsDevice::SetMaterialStages(const MaterialChunk* material, int flags, CoverageMap* light0,
                                        CoverageMap* light1, const TextureProjectEffect* projection) {
-    // Local statics and the sum in CanAdd as in the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
+    // Local statics and the sum in CanAdd as in the public decompilation of the European version
+    // (TheSoraHD/TheLastStoryDecomp, CC0).
     static CoverageMap* sLight0;  // 0x8087EEE8: arguments of the last call
     static CoverageMap* sLight1;  // 0x8087EEEC
     if (RenderConfig::Order()->mDeltaShader != 0 && mMaterial != 0 && mMaterial == material &&
@@ -1562,12 +1567,12 @@ void GraphicsDevice::SetLight(int index, const Light* light) {
     if (light == 0) {
         return;
     }
-    const Matrix3x4& view = RenderManager::Order()->mCamera.mViewMtx;
+    const Matrix3x4& view = RenderManager::Order()->GetCamera().mViewMtx;
     if (index == 0) {
         Vector3 position(0.0f, 0.0f, 0.0f);
         Vector3 direction(4.0f, 4.0f, 4.0f);
         direction.Normalize();
-        Vector3 lightDirection = light->mDirection;
+        Vector3 lightDirection = light->GetDirection();
         const GXColor white = {255, 255, 255, 255};
         Vector3 farPosition = -lightDirection * 1000000.0f;
         position = farPosition * view;
@@ -1576,7 +1581,7 @@ void GraphicsDevice::SetLight(int index, const Light* light) {
 
         GXLightObj diffuse;
         GXLightObj highlight;
-        GXInitLightColor(&diffuse, (GXColor)light->mColor);
+        GXInitLightColor(&diffuse, (GXColor)light->GetColor());
         GXInitLightPos(&diffuse, position.x, position.y, position.z);
         GXInitLightAttn(&diffuse, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
         GXInitLightDistAttn(&diffuse, 1.0f, 0.07f, GX_DA_OFF);

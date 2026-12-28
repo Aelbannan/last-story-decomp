@@ -144,7 +144,7 @@ atn::Vector3 Arms::GetShotPosition() const {
     if (mShotNodeNo >= 0) {
         return mModel.GetNodeMatrix(mShotNodeNo)->GetTranslation();
     }
-    return mModel.mPose.mMtx.GetTranslation();
+    return mModel.GetMatrix().GetTranslation();
 }
 
 const db::Skill* Arms::GetSkill(int index) const {
@@ -168,20 +168,20 @@ int Arms::IsEffectActive(const CharaTask* chara) const {
 
 void Arms::PlayEfp() {
     if (mEfp && !mEfpPlaying && atn::EffectManager::instance_ != 0) {
-        atn::EffectManager::instance_->mDirector.mKind = 2;
+        atn::EffectManager::instance_->SetKind(2);
         // The key is only compared; here it is the model, although the declaration says atn::Task.
         atn::eff::nbEffGroup(&mModel, 0);
         atn::EffectManager::instance_->PlayEfp(*mEfp, &mModel, 1.0f);
-        atn::EffectManager::instance_->mDirector.mKind = 0;
+        atn::EffectManager::instance_->SetKind(0);
         mEfpPlaying = 1;
     }
 }
 
 void Arms::StopEfp(unsigned int stop) {
     if (mEfpPlaying && atn::EffectManager::instance_ != 0) {
-        atn::EffectManager::instance_->mDirector.mKind = 2;
+        atn::EffectManager::instance_->SetKind(2);
         atn::EffectManager::instance_->GroupClear(&mModel, 0, stop);
-        atn::EffectManager::instance_->mDirector.mKind = 0;
+        atn::EffectManager::instance_->SetKind(0);
         mEfpPlaying = 0;
         if (GameTask::instance_ != 0 && GameTask::instance_->mReplayBuffer != 0) {
             GameTask::instance_->mReplayBuffer->RemoveEffects(*mEfp);
@@ -197,7 +197,7 @@ int Arms::CheckSPHit(int index, int kind, const atn::Vector3& position, unsigned
     if (index < 0 || 2 <= index) {
         return 0;
     }
-    if (target != 0 && (target->mBoss == 1 || (target->mStatus.mImmuneCondition & CharaStatus::COND_POISON))) {
+    if (target != 0 && (target->IsBoss() == 1 || (target->mStatus.mImmuneCondition & CharaStatus::COND_POISON))) {
         if (mParam->mSPs[index].mType == 0x10) {
             return 0;
         }
@@ -302,7 +302,7 @@ int CheckSPHitCondition(const db::wp::SP& sp, int kind, const atn::Vector3& posi
             }
             break;
         case db::wp::SP::ACTION_GUARD:
-            if (target->mGuard) {
+            if (target->GetGuard()) {
                 return 1;
             }
             break;
@@ -316,7 +316,7 @@ int CheckSPHitCondition(const db::wp::SP& sp, int kind, const atn::Vector3& posi
                     return 1;
                 }
                 if (previous != 0 && previous->HasSwordArms() &&
-                    sp.mArgument == previous->mMainArms->mParam->mNumber - 300) {
+                    sp.mArgument == previous->GetMainArms()->GetParam()->mNumber - 300) {
                     return 1;
                 }
             }
@@ -334,19 +334,19 @@ int CheckSPHitCondition(const db::wp::SP& sp, int kind, const atn::Vector3& posi
         }
         break;
     case db::wp::SP_COND_VS_MALE:
-        if (target->mParam->mSex == 1) {
+        if (target->GetParam()->mSex == 1) {
             return 1;
         }
         break;
     case db::wp::SP_COND_VS_BAD_CONDITION:
         switch (sp.mArgument) {
         case db::wp::SP::BAD_CONDITION_POISON:
-            if ((target->mStatus.mCondition & CharaStatus::COND_POISON) == CharaStatus::COND_POISON) {
+            if (target->mStatus.CheckCondition(CharaStatus::COND_POISON)) {
                 return 1;
             }
             break;
         case db::wp::SP::BAD_CONDITION_STONE:
-            if ((target->mStatus.mCondition & CharaStatus::COND_STONE) == CharaStatus::COND_STONE) {
+            if (target->mStatus.CheckCondition(CharaStatus::COND_STONE)) {
                 return 1;
             }
             break;
@@ -384,7 +384,7 @@ int CheckSPHitCondition(const db::wp::SP& sp, int kind, const atn::Vector3& posi
         break;
     case db::wp::SP_COND_WIND:
         if (mode == CharaTask::CONTROL_MODE_PROGRAM && subMode == CharaTask::CTRL_SUB_CHARGE_ATTACK &&
-            attacker->mModel.GetMotionNo(0) == 349) {
+            attacker->GetModel()->GetMotionNo(0) == 349) {
             return 1;
         }
         break;
@@ -402,7 +402,7 @@ int CheckSPCharaCondition(const db::wp::SP& sp, const CharaTask* chara) {
     case db::wp::SP_COND_ANY:
         return 1;
     case db::wp::SP_COND_GUARD:
-        if (chara->mGuard) {
+        if (chara->GetGuard()) {
             return 1;
         }
         break;
@@ -412,25 +412,25 @@ int CheckSPCharaCondition(const db::wp::SP& sp, const CharaTask* chara) {
         }
         break;
     case db::wp::SP_COND_SLASH:
-        if (chara->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
-            chara->mCtrlModeSub == CharaTask::CTRL_SUB_DASH_ATTACK) {
+        if (chara->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM &&
+            chara->GetCtrlModeSub() == CharaTask::CTRL_SUB_DASH_ATTACK) {
             return 1;
         }
         break;
     case db::wp::SP_COND_GUARD_COUNTER:
-        if (chara->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
-            chara->mCtrlModeSub == CharaTask::CTRL_SUB_GUARD_COUNTER) {
+        if (chara->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM &&
+            chara->GetCtrlModeSub() == CharaTask::CTRL_SUB_GUARD_COUNTER) {
             return 1;
         }
         break;
     case db::wp::SP_COND_CON_HATE:
-        if (chara->mAttractHate) {
+        if (chara->GetAttractHate()) {
             return 1;
         }
         break;
     case db::wp::SP_COND_WALLSLASH:
-        if (chara->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
-            chara->mCtrlModeSub == CharaTask::CTRL_SUB_WALL_SLASH) {
+        if (chara->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM &&
+            chara->GetCtrlModeSub() == CharaTask::CTRL_SUB_WALL_SLASH) {
             return 1;
         }
         break;

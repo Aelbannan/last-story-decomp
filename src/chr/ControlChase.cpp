@@ -50,7 +50,7 @@ boost::function<void()> ControlChaseCaught::GetNextFunc() const {
 
 ControlChaseHeld::ControlChaseHeld(CharaTask* owner, CharaTask* chaser, int releaseSwingCount, int time)
     : ControlBase(owner), mChaser(chaser), mReleaseSwingCount(releaseSwingCount), mTimer(time), mSwingCount(0) {
-    mOwner->mActionMode = CharaTask::ACTION_MODE_NORMAL;
+    mOwner->StoreActionMode(CharaTask::ACTION_MODE_NORMAL);
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_CHASE_HELD);
     mOwner->ClearChant();
     atn::Model* model = mOwner->GetModel();
@@ -236,8 +236,8 @@ boost::function<void()> ControlChaseCatch::GetNextFunc() const {
 
 int ControlChaseHold::Execute() {
     int result = 0;
-    if (mCaughtChara->mCtrlModeSub != CharaTask::CTRL_SUB_CHASE_HELD &&
-        mCaughtChara->mCtrlModeSub != CharaTask::CTRL_SUB_CHASE_CAUGHT) {
+    if (mCaughtChara->GetCtrlModeSub() != CharaTask::CTRL_SUB_CHASE_HELD &&
+        mCaughtChara->GetCtrlModeSub() != CharaTask::CTRL_SUB_CHASE_CAUGHT) {
         result = 1;
     } else {
         atn::Vector3 direction(0.0f, 0.0f, 1.0f);

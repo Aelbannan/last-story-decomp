@@ -165,9 +165,9 @@ SwingObject* SwingObject::SetTask(atn::Task* parent, const gs::GimmickPoint* poi
     if (parent != 0) {
         SwingObject* object = new (MEMORY_TAG_12, "", "", 0) SwingObject(parent, point->mGimmickId, point->mNo);
         if (object != 0) {
-            object->mPosition = point->mPosition;
-            object->mRotation = atn::Vector3(0.0f, point->mRotationY, 0.0f);
-            object->mScale = atn::Vector3(1.0f, 1.0f, 1.0f);
+            object->SetPosition(point->mPosition);
+            object->SetRotation(atn::Vector3(0.0f, point->mRotationY, 0.0f));
+            object->SetScale(atn::Vector3(1.0f, 1.0f, 1.0f));
         }
     }
     return 0;
@@ -203,7 +203,7 @@ bool SwingObject::Query() {
 
 void SwingObject::Execute() {
     if (mId != 10042 &&
-        (atn::RenderManager::instance_->mCamera.GetPosition() - mPosition).GetSquareLength() > 300.0f * 300.0f) {
+        (atn::RenderManager::instance_->GetCamera().GetPosition() - mPosition).GetSquareLength() > 300.0f * 300.0f) {
         mModel.SetLodNo(MAX(0, mModel.GetLodNum() - 1));
         if (!mIsFarCalculated) {
             UpdateModelBase(mModel, 1);
@@ -366,7 +366,7 @@ int SwingObjectInstance::QuerySwing() {
 
 void SwingObjectInstance::UpdateSwing() {
     const atn::LocatorNode* locator = mLocator;
-    if ((atn::RenderManager::instance_->mCamera.GetPosition() - locator->mPosition).GetSquareLength() >
+    if ((atn::RenderManager::instance_->GetCamera().GetPosition() - locator->mPosition).GetSquareLength() >
         300.0f * 300.0f) {
         return;
     }

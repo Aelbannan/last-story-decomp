@@ -230,7 +230,7 @@ int Inventory::AddItem(int id, int num, int force, int upgrade, int* success, in
         if (id == ITEM_OUTSIDER_PARTICLE) {
             GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_OUTSIDER_PARTICLE);
         }
-        if ((db::IsWeaponItemId(id) || db::IsArmorItemId(id)) && GameTask::instance_->mSceneNo >= 108000) {
+        if ((db::IsWeaponItemId(id) || db::IsArmorItemId(id)) && GameTask::instance_->GetSceneNo() >= 108000) {
             GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_EQUIPMENT);
         }
         if (item->mMenuCategory == db::Item::CATEGORY_GROWTH &&
@@ -238,7 +238,7 @@ int Inventory::AddItem(int id, int num, int force, int upgrade, int* success, in
             GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_AGILITY);
         }
         if (db::IsWeaponItemId(id) && db::GetWeaponByItemId(id)->mIsCursed != 0 &&
-            GameTask::instance_->mSceneNo >= 108000) {
+            GameTask::instance_->GetSceneNo() >= 108000) {
             GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_CURSED_WEAPON);
         }
         if (db::IsArmorItemId(id)) {
@@ -554,7 +554,7 @@ int Inventory::GetRandomGold(const CharaTask* player) {
     }
     float rate = 1.0f;
     if (GameTask::instance_ != 0) {
-        chapter = MIN(MAX(GameTask::instance_->mSceneNo, 0), 600000);
+        chapter = MIN(MAX(GameTask::instance_->GetSceneNo(), 0), 600000);
     } else if (instance_->mUseMap != 0 && instance_->mMapType == MapTask::MAP_TYPE_DUNGEON) {
         const db::ChapterTable* table = db::GetChapterTable(2, instance_->mMapNo);
         if (table != 0) {
@@ -1114,7 +1114,7 @@ void Inventory::UseDoping(const db::Item* item, int no) {
         }
     }
     PlayerTask* player = PlayerManager::instance_->GetPlayerByType(no);
-    CharaStatus* status = player != 0 ? &player->mStatus : &mStatus[no];
+    CharaStatus* status = player != 0 ? player->GetStatus() : &mStatus[no];
     status->ApplyDoping(item, kind);
     status->CalcBaseParam();
     if (GameTask::instance_ == 0 || !GameTask::instance_->IsBattle()) {
@@ -1172,7 +1172,7 @@ void Inventory::AddExp(CharaTask* attacker, int level, int starNum, int base, fl
         CalcReward(first, second, level, starNum, base, rate);
         mBaseExp += first;
         mBonusExp += second;
-        if (Config::instance_->mPlayer.mAddExpImmediately != 0) {
+        if (Config::instance_->GetPlayerConfig().mAddExpImmediately != 0) {
             GiveExp(attacker, level);
         }
     }
@@ -1181,8 +1181,8 @@ void Inventory::AddExp(CharaTask* attacker, int level, int starNum, int base, fl
 // Orders the members by the number of the player character, all others at the end. The name is descriptive.
 struct CompareMember {
     bool operator()(const Inventory::CharaExpData& a, const Inventory::CharaExpData& b) const {
-        int typeA = db::GetPlayerTypeFromCharaId(a.mPlayer->mCharaId);
-        int typeB = db::GetPlayerTypeFromCharaId(b.mPlayer->mCharaId);
+        int typeA = db::GetPlayerTypeFromCharaId(a.mPlayer->GetCharaId());
+        int typeB = db::GetPlayerTypeFromCharaId(b.mPlayer->GetCharaId());
         if (typeA < 0 && typeB >= 0) {
             return false;
         }
@@ -1190,7 +1190,7 @@ struct CompareMember {
             return true;
         }
         if (typeA < 0 && typeB < 0) {
-            return a.mPlayer->mCharaId < b.mPlayer->mCharaId;
+            return a.mPlayer->GetCharaId() < b.mPlayer->GetCharaId();
         }
         return typeA < typeB;
     }
@@ -1201,7 +1201,7 @@ void Inventory::GiveExp(const CharaTask* attacker, int level) {
     members.clear();
     CharaExpData member;
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-        if (player->IsRunning() && !player->IsUntargetable() && player->mAiNo != 0 && player->IsMainChara() &&
+        if (player->IsRunning() && !player->IsUntargetable() && player->GetAiNo() != 0 && player->IsMainChara() &&
             !members.full()) {
             member.mPlayer = player;
             members.push_back(member);
@@ -1227,9 +1227,10 @@ void Inventory::GiveExp(const CharaTask* attacker, int level) {
         gameLevel = level;
     }
     for (unsigned int i = 0; i < members.size(); i++) {
-        AdjustReward(members[i].mBaseExp, members[i].mBonusExp, members[i].mPlayer->mStatus.mNakedParam.mLv, gameLevel);
+        AdjustReward(members[i].mBaseExp, members[i].mBonusExp, members[i].mPlayer->GetStatus()->mNakedParam.mLv,
+                     gameLevel);
         members[i].mExp = members[i].mBaseExp + members[i].mBonusExp;
-        members[i].mLevelUpNum = members[i].mPlayer->mStatus.AddExp(members[i].mExp, &members[i].mGrowth);
+        members[i].mLevelUpNum = members[i].mPlayer->GetStatus()->AddExp(members[i].mExp, &members[i].mGrowth);
     }
 
     unsigned int memberNum = mMemberExps.size();

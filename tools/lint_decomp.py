@@ -252,22 +252,22 @@ _APPROVED_LINES = {
         r"|static inline void FillSmall\(u8\* dst, register u32 value, u32 size\) \{"
         r"|void\* NETMemSet\(void\* dst, register u32 value, u32 size\) \{)\s*$"
     ),
-    # Reading the keys of an animation curve: OSSetGQR6 sets the scale at 0x80472050 and the values are read with psq_l and
-    # GQR6 in 0x8047202C and 0x80471FD0, which no C++ makes.
-    "src/atn/ChunkFile.cpp": re.compile(
-        r"^(?:asm float HermitePS\(register const short\* start, register const short\* end, register const float\* basis,"
-        r"|\s+register float frame, register float length\) \{"
-        r"|static inline float ReadValue\(register const short\* value\) \{"
+    # ReadScaledValue: OSSetGQR6 sets the scale (0x80472050, 0x800B4824, 0x800B4948) and psq_l with GQR6 reads the values
+    # (0x8047202C, 0x80471FD0, 0x800B495C and eight more), which no C++ makes.
+    "include/atn/MathUtil.h": re.compile(
+        r"^(?:inline float ReadScaledValue\(register const short\* value\) \{"
         r"|    register float result;|    asm \{)\s*$"
     ),
-    # Points with fixed point numbers: OSSetGQR6 sets the scale (0x800B4824, 0x800B4948) and psq_l with GQR6 reads the values
-    # (0x800B495C and eight more), which no C++ makes. The same helper as in ChunkFile.cpp.
+    # HermitePS: the keys of an animation curve, read with psq_l and GQR6 too.
+    "src/atn/ChunkFile.cpp": re.compile(
+        r"^(?:asm float HermitePS\(register const short\* start, register const short\* end, register const float\* basis,"
+        r"|\s+register float frame, register float length\) \{)\s*$"
+    ),
     # ClipPolygon: a whole function in paired singles with two results of compares in cr0 and cr1, joined by mcrf, and a
     # reciprocal estimate (fres) without the steps that make it exact.
     # FastMax: fsubs and fsel (0x800B55C4, 0x800B55CC) with the difference and the result in one register.
     "src/atn/LayerOcclusionCPU.cpp": re.compile(
-        r"^(?:static inline float ReadValue\(register const short\* value\) \{"
-        r"|static inline float FastMax\(register float a, register float b\) \{"
+        r"^(?:static inline float FastMax\(register float a, register float b\) \{"
         r"|    register float result;|    asm \{"
         r"|asm static void ClipPolygon\(register const Plane2& plane, register const Vector3\* points, register int count,"
         r"|\s+register Vector3\* out, register int\* numOut\) \{)\s*$"

@@ -131,7 +131,7 @@ int Em205Ogre::PreDamaged(AttackInfo& info) {
 }
 
 void Em205Ogre::DamagedSub(AttackInfo& info) {
-    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
         SetActionMode(ACTION_MODE_DEAD);
         return;
     }
@@ -155,7 +155,7 @@ void Em205Ogre::StartIdle() {
 inline void Em205Ogre::SetAttackDirection() {
     mTarget = mAIData.mTarget;
     if (mTarget != 0) {
-        mAttackDirection = mTarget->mPosition - mPosition;
+        mAttackDirection = mTarget->GetPosition() - mPosition;
         mAttackDirection.y = 0.0f;
         if (!(fabsf(mAttackDirection.GetSquareLength()) < FLT_EPSILON)) {
             mAttackDirection.Normalize();
@@ -208,7 +208,7 @@ void Em205Ogre::SetActionMode(int mode) {
             break;
         case ACTION_MODE_MOVE_TO_HEAL_CIRCLE:
             if (mHealCircle != 0) {
-                mAIData.mPointMove.SetPosition(mHealCircle->mPosition, mPosition, 0.0f,
+                mAIData.mPointMove.SetPosition(mHealCircle->GetPosition(), mPosition, 0.0f,
                                                CharaPointMove::FLAG_ANY_ROTATION);
                 mAIData.mPointMove.mGoalDistance = 0.75f * mHealCircle->GetRadius();
                 mAIData.mPointMove.Start();
@@ -221,7 +221,7 @@ void Em205Ogre::SetActionMode(int mode) {
             SetControlMode(CONTROL_MODE_AI);
             break;
         case ACTION_MODE_DEAD:
-            if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD &&
+            if (mStatus.CheckCondition(CharaStatus::COND_DEAD) &&
                 prevMode != ACTION_MODE_DEAD) {
                 SetDead();
             }
@@ -288,7 +288,7 @@ void Em205Ogre::UpdateActionMode() {
             UpdateAction();
             break;
         case ACTION_MODE_WAIT: {
-            atn::Vector3 difference = mAIData.mTarget->mPosition - mPosition;
+            atn::Vector3 difference = mAIData.mTarget->GetPosition() - mPosition;
             if (difference.GetSquareLength() < mAttackDistance * mAttackDistance) {
                 SetActionMode(ACTION_MODE_SWING);
             } else if (mGoToHealCircle == 0 && mAction.mIsEnd) {
@@ -301,7 +301,7 @@ void Em205Ogre::UpdateActionMode() {
             if (mAIData.mTarget != mTarget) {
                 SetActionMode(ACTION_MODE_APPROACH);
             } else {
-                atn::Vector3 difference = mTarget->mPosition - mPosition;
+                atn::Vector3 difference = mTarget->GetPosition() - mPosition;
                 float distance = MAX(3.0f * mCollisionRadius, mAttackDistance);
                 if (difference.GetSquareLength() < distance * distance) {
                     SetActionMode(ACTION_MODE_SWING);
@@ -360,10 +360,10 @@ void Em205Ogre::UpdateAction() {
             case ACTION_MODE_APPROACH:
             case ACTION_MODE_MOVE_TO_HEAL_CIRCLE: {
                 mAIData.mPointMove.Update();
-                if (mAIData.mPointMove.mIsStopped != 0) {
+                if (mAIData.mPointMove.IsStopped() != 0) {
                     mAction.mIsEnd = 1;
                 }
-                atn::Vector3 move = mAIData.mPointMove.mMoveVector;
+                atn::Vector3 move = mAIData.mPointMove.GetMoveVector();
                 distance = move.GetSquareLength();
                 if (distance > 0.0001f) {
                     rotation = atn::GetRotationFromDirection(move.GetNormalize());
@@ -403,7 +403,7 @@ void Em205Ogre::UpdateAction() {
                                 GimmickManager::instance_ != 0 ? GimmickManager::instance_->FindGimmick(1051, 1) : 0;
                             if (gimmick != 0) {
                                 atn::Vector3 position = gimmick->GetCenterPosition();
-                                position.y = gimmick->mPosition.y;
+                                position.y = gimmick->GetPosition().y;
                                 atn::EffectManager::instance_->GroupClear(this, 0, 1);
                                 atn::eff::nbEffGroup(this, 0);
                                 atn::EffectManager::instance_->PlayEx(mGm001000a02Eff.get(), -1, 0, 0, &position, 0,
@@ -463,7 +463,7 @@ void Em205Ogre::UpdateAction() {
                         }
                         atn::Vector3 throwDirection = mAttackDirection;
                         if (mTarget != 0) {
-                            throwDirection = mTarget->mColliCapsule.GetEnd() - position;
+                            throwDirection = mTarget->GetColliCapsule()->GetEnd() - position;
                             if (!(fabsf(throwDirection.GetSquareLength()) < FLT_EPSILON)) {
                                 throwDirection.Normalize();
                             }
@@ -508,7 +508,7 @@ void Em205Ogre::UpdateColliShapes() {
     atn::Vector3 end;
     int neck = mModel.GetNodeNoByName("neck", 0);
     if (neck > -1) {
-        end = mModel.mPose.mNodeMtx[neck].GetTranslation();
+        end = mModel.GetPose().mNodeMtx[neck].GetTranslation();
         end.y -= 1.0f;
     } else {
         end = start;
@@ -532,7 +532,7 @@ void Em205Ogre::FindHealCircle() {
         for (unsigned int i = 0; i < 32; i++) {
             SkillEffect* effect = SkillEffectManager::instance_->GetEffect(i);
             if (effect != 0 && effect->IsActive() && IsRecoverCircle(effect->mSkill) && effect->IsTarget(this)) {
-                float distance = (effect->mPosition - mPosition).GetLength() - 0.75f * effect->GetRadius();
+                float distance = (effect->GetPosition() - mPosition).GetLength() - 0.75f * effect->GetRadius();
                 if (distance < nearest) {
                     mHealCircle = effect;
                     nearest = distance;
@@ -557,11 +557,11 @@ void Em205Ogre::UpdateDamageSphere() {
     if (mDamageSpheres.size() < 2) {
         return;
     }
-    mDamageSpheres[0].mRadius = mColliCapsule.mShape.mRadius;
-    mDamageSpheres[0].mPosition = mColliCapsule.mShape.mStart;
-    mDamageSpheres[1].mRadius = 0.5f * mColliCapsule.mShape.mRadius;
-    mDamageSpheres[1].mPosition = mColliCapsule.mShape.mEnd;
-    mDamageSpheres[1].mPosition.y += 0.5f * mColliCapsule.mShape.mRadius;
+    mDamageSpheres[0].mRadius = mColliCapsule.GetShape().mRadius;
+    mDamageSpheres[0].mPosition = mColliCapsule.GetShape().mStart;
+    mDamageSpheres[1].mRadius = 0.5f * mColliCapsule.GetShape().mRadius;
+    mDamageSpheres[1].mPosition = mColliCapsule.GetShape().mEnd;
+    mDamageSpheres[1].mPosition.y += 0.5f * mColliCapsule.GetShape().mRadius;
 }
 
 bool Em205Ogre::GetWallSlashTarget(atn::Vector3& target) const {

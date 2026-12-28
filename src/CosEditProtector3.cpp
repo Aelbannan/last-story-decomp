@@ -814,7 +814,7 @@ int CosEditProtector::EquipArmor(int playerType, CharaTask* chara, const ArmorIt
             const EquipParam* armor = db::GetEquipParam(slot, item->mNumber);
             Inventory::Order()->SubItem(db::GetItemIdByArmor(armor), 1);
         }
-        CharaStatus& status = Inventory::instance_->mStatus[playerType];
+        CharaStatus& status = Inventory::instance_->GetPlayerStatusInfo(playerType);
         DressProtector(playerType, chara, slot, item->mNumber, -1, 0, isDress ? 0 : status.IsHiddenArmor(slot), 14);
         if (slot == 0) {
             DressProtector(playerType, chara, 2, item->mNumber, -1, 0, isDress ? 0 : status.IsHiddenArmor(2), 14);

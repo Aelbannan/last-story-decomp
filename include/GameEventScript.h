@@ -374,13 +374,13 @@ public:
     static void LockPlayer() {
         PlayerTask* player = PlayerManager::Order() != 0 ? PlayerManager::Order()->GetCharaTop() : 0;
         if (player != 0) {
-            player->mCharaFlags |= CharaTask::CHARA_FLAG_CONTROL_LOCK;
+            player->SetFlag(CharaTask::CHARA_FLAG_CONTROL_LOCK);
         }
     }
     static void UnlockPlayer() {
         PlayerTask* player = PlayerManager::Order() != 0 ? PlayerManager::Order()->GetCharaTop() : 0;
         if (player != 0) {
-            player->mCharaFlags &= ~CharaTask::CHARA_FLAG_CONTROL_LOCK;
+            player->ClearFlag(CharaTask::CHARA_FLAG_CONTROL_LOCK);
         }
     }
     bool SetFlag(int type, int index, int value) {

@@ -48,7 +48,7 @@ bool GimmickManager::Query() {
         GimmickCommon* savePoint = mSavePoint;
         if (mHead != 0) {
             if (mHead == savePoint) {
-                GimmickCommon* next = mHead->mNext;
+                GimmickCommon* next = mHead->GetNext();
                 if (next != 0) {
                     mHead = next;
                 } else {
@@ -63,7 +63,7 @@ bool GimmickManager::Query() {
         GimmickCommon* dropItem = mDropItem;
         if (mHead != 0) {
             if (mHead == dropItem) {
-                GimmickCommon* next = mHead->mNext;
+                GimmickCommon* next = mHead->GetNext();
                 if (next != 0) {
                     mHead = next;
                 } else {
@@ -95,7 +95,7 @@ void GimmickManager::Draw() {
 }
 
 void GimmickManager::Start(const atn::Task* parent) {
-    for (GimmickCommon* p = mHead; p != 0; p = p->mNext) {
+    for (GimmickCommon* p = mHead; p != 0; p = p->GetNext()) {
         if (p->IsQueriedTask()) {
             if (parent == 0 || p->GetParent() == parent) {
                 p->Start();
@@ -116,7 +116,7 @@ void GimmickManager::AddGimmick(GimmickCommon* gimmick) {
 void GimmickManager::RemoveGimmick(GimmickCommon* gimmick) {
     if (mHead != 0) {
         if (mHead == gimmick) {
-            GimmickCommon* next = mHead->mNext;
+            GimmickCommon* next = mHead->GetNext();
             if (next != 0) {
                 mHead = next;
             } else {
@@ -133,7 +133,7 @@ bool GimmickManager::HasReinforcePoint(const CharaTask* chara) {
         return false;
     }
     for (GimmickCommon* p = mHead; p != 0; p = p->mNext) {
-        if (p->mKind == GimmickCommon::KIND_REINFORCE_POINT && p->mState != 1) {
+        if (p->GetKind() == GimmickCommon::KIND_REINFORCE_POINT && p->GetState() != 1) {
             if (chara->GetScriptId() == p->GetInfo(9)) {
                 return true;
             }
@@ -143,13 +143,13 @@ bool GimmickManager::HasReinforcePoint(const CharaTask* chara) {
 }
 
 void GimmickManager::PauseAll() {
-    for (GimmickCommon* p = mHead; p != 0; p = p->mNext) {
+    for (GimmickCommon* p = mHead; p != 0; p = p->GetNext()) {
         p->Pause();
     }
 }
 
 void GimmickManager::ResumeAll() {
-    for (GimmickCommon* p = mHead; p != 0; p = p->mNext) {
+    for (GimmickCommon* p = mHead; p != 0; p = p->GetNext()) {
         p->Resume();
     }
 }
@@ -183,8 +183,8 @@ void GimmickManager::LoadSeTable(int mapType, int mapId, int mapSubId) {
 }
 
 GimmickCommon* GimmickManager::FindGimmick(int id, int no) {
-    for (GimmickCommon* p = mHead; p != 0; p = p->mNext) {
-        if (id == p->mId && no == p->mNo) {
+    for (GimmickCommon* p = mHead; p != 0; p = p->GetNext()) {
+        if (id == p->GetId() && no == p->GetNo()) {
             return p;
         }
     }

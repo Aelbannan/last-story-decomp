@@ -95,7 +95,7 @@ void SetRecordedPose(atn::Model* model, const ReplayMotion* motions, int num, co
         }
         model->mMotionSets[i] = set;
     }
-    model->mAttributes &= ~atn::ModelBase::ATTRIBUTE_40;
+    model->ClearAttribute(atn::ModelBase::ATTRIBUTE_40);
     model->UpdateMotion(1);
     if (chara != 0) {
         atn::MotionBuffer* buffer = &model->mMotionBuffers[0];
@@ -120,7 +120,7 @@ inline void SetCharaPose(ReplayChara& entry, const atn::Matrix3x4& base) {
     model.SetActiveSetNum(entry.mMotionNum);
     SetRecordedPose(&model, entry.mMotions, 4, static_cast<atn::Matrix3x4>(entry.mMatrix).GetPreMultiplied(base),
                     ReplayBlend(), HalfToFloat(entry.mAngle), &entry);
-    float distance = (atn::RenderManager::instance_->mCamera.GetPosition() - model.mPose.mMtx.GetTranslation())
+    float distance = (atn::RenderManager::instance_->GetCamera().GetPosition() - model.GetMatrix().GetTranslation())
                          .GetSquareLength();
     if (entry.mArmsNo >= 0) {
         entry.mChara->ChangeArms(entry.mArmsNo, 1, 0);
@@ -135,17 +135,17 @@ PlayersFrameBuffer::PlayersFrameBuffer() : mCharaNum(0) {}
 PlayersFrameBuffer::~PlayersFrameBuffer() {}
 
 void PlayersFrameBuffer::Save() {
-    mMatrix = atn::TransMatrix(PlayerManager::instance_->GetCharaTop()->mPosition);
+    mMatrix = atn::TransMatrix(PlayerManager::instance_->GetCharaTop()->GetPosition());
     mCharaNum = 0;
     atn::Matrix3x4 inverse = atn::GetInverse(mMatrix);
     for (PlayerTask* chara = PlayerManager::instance_->GetCharaTop(); chara != 0; chara = chara->GetNext()) {
-        if (chara->IsFreezeTask() || (chara->mType == CharaTask::TYPE_ENEMY && chara->IsFrozenOrPaused())) {
+        if (chara->IsFreezeTask() || (chara->IsEnemy() && chara->IsFrozenOrPaused())) {
             continue;
         }
         AddChara(chara, inverse);
     }
     for (NpcTask* chara = NpcManager::instance_->GetCharaTop(); chara != 0; chara = chara->GetNext()) {
-        if (chara->IsFreezeTask() || (chara->mType == CharaTask::TYPE_ENEMY && chara->IsFrozenOrPaused())) {
+        if (chara->IsFreezeTask() || (chara->IsEnemy() && chara->IsFrozenOrPaused())) {
             continue;
         }
         if (chara->IsMainChara()) {
@@ -156,20 +156,20 @@ void PlayersFrameBuffer::Save() {
 
 void PlayersFrameBuffer::AddChara(CharaTask* chara, const atn::Matrix3x4& inverse) {
     if (mCharaNum < 8 && chara->IsQueriedTask()) {
-        atn::Model& model = chara->mModel;
+        atn::Model* model = chara->GetModel();
         ReplayChara& entry = mCharas[mCharaNum];
         entry.mChara = chara;
-        entry.mLodNo = model.GetLodNo();
+        entry.mLodNo = model->GetLodNo();
         entry.mArmsNo = chara->mArmsNo;
-        entry.mMotionNum = model.GetActiveSetNum();
-        entry.mMatrix = inverse * model.mPose.mMtx;
-        entry.SetMotions(model);
-        atn::MotionBuffer* buffer = &model.mMotionBuffers[0];
-        const atn::MotionBuffer& reference = buffer[model.GetNodeNoByName("reference", 0)];
+        entry.mMotionNum = model->GetActiveSetNum();
+        entry.mMatrix = inverse * model->GetMatrix();
+        entry.SetMotions(*model);
+        atn::MotionBuffer* buffer = &model->mMotionBuffers[0];
+        const atn::MotionBuffer& reference = buffer[model->GetNodeNoByName("reference", 0)];
         entry.mReference = reference.mTranslation;
         entry.mFlags = reference.mFlags;
         entry.mAngle = FloatToHalf(
-            atn::NormalizeAngle(atn::GetRotationFromDirection(chara->mAimDirection).y - chara->mRotation.y));
+            atn::NormalizeAngle(atn::GetRotationFromDirection(chara->GetAimDirection()).y - chara->GetRotation().y));
         entry.mIsTwist = chara->IsHidingAtSide();
         mCharaNum++;
     }
@@ -229,19 +229,19 @@ void ReplayBuffer::RecordFrame() {
     if (mIsPause == 0) {
         if (mIsRecord != 0) {
             ReplayFrame* frame = &mFrames[mFrameNo];
-            frame->mMatrix = atn::TransMatrix(PlayerManager::instance_->GetCharaTop()->mPosition);
+            frame->mMatrix = atn::TransMatrix(PlayerManager::instance_->GetCharaTop()->GetPosition());
             atn::Matrix3x4 inverse = atn::GetInverse(frame->mMatrix);
             frame->AddChara(PlayerManager::instance_->GetCharaTop(), inverse);
             for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
                 if (chara->IsFreezeTask() ||
-                    (chara->mType == CharaTask::TYPE_ENEMY && chara->IsFrozenOrPaused())) {
+                    (chara->IsEnemy() && chara->IsFrozenOrPaused())) {
                     continue;
                 }
                 frame->AddChara(chara, inverse);
             }
             for (EnemyTask* chara = EnemyManager::instance_->GetCharaTop(); chara != 0; chara = chara->GetNext()) {
                 if (chara->IsFreezeTask() ||
-                    (chara->mType == CharaTask::TYPE_ENEMY && chara->IsFrozenOrPaused())) {
+                    (chara->IsEnemy() && chara->IsFrozenOrPaused())) {
                     continue;
                 }
                 frame->AddChara(chara, inverse);
@@ -267,20 +267,20 @@ void ReplayBuffer::RecordFrame() {
 
 void ReplayFrame::AddChara(CharaTask* chara, const atn::Matrix3x4& inverse) {
     if (mCharaNum < 15 && chara->IsQueriedTask()) {
-        atn::Model& model = chara->mModel;
+        atn::Model* model = chara->GetModel();
         ReplayChara& entry = mCharas[mCharaNum];
         entry.mChara = chara;
-        entry.mLodNo = model.GetLodNo();
+        entry.mLodNo = model->GetLodNo();
         entry.mArmsNo = chara->mArmsNo;
-        entry.mMotionNum = model.GetActiveSetNum();
-        entry.mMatrix = inverse * model.mPose.mMtx;
-        entry.SetMotions(model);
-        atn::MotionBuffer* buffer = &model.mMotionBuffers[0];
-        const atn::MotionBuffer& reference = buffer[model.GetNodeNoByName("reference", 0)];
+        entry.mMotionNum = model->GetActiveSetNum();
+        entry.mMatrix = inverse * model->GetMatrix();
+        entry.SetMotions(*model);
+        atn::MotionBuffer* buffer = &model->mMotionBuffers[0];
+        const atn::MotionBuffer& reference = buffer[model->GetNodeNoByName("reference", 0)];
         entry.mReference = reference.mTranslation;
         entry.mFlags = reference.mFlags;
         entry.mAngle = FloatToHalf(
-            atn::NormalizeAngle(atn::GetRotationFromDirection(chara->mAimDirection).y - chara->mRotation.y));
+            atn::NormalizeAngle(atn::GetRotationFromDirection(chara->GetAimDirection()).y - chara->GetRotation().y));
         entry.mIsTwist = chara->IsHidingAtSide();
         mCharaNum++;
     }
@@ -373,7 +373,7 @@ void ReplayBuffer::RecordGimmicks(ReplayFrame* frame, const atn::Matrix3x4& inve
             entry.mGimmick = gimmick;
             entry.mModel = model;
             frame->mGimmickNum++;
-            entry.mMatrix = inverse * model->mPose.mMtx;
+            entry.mMatrix = inverse * model->GetMatrix();
             entry.SetMotions(*model);
         }
     }
@@ -400,7 +400,7 @@ void ReplayGimmick::SetMotions(const atn::Model& model) {
 // The next two are inlined in 0x8056D8CC, their names are descriptive.
 inline void ReplayBuffer::PlayEffects(int frame) {
     int time = mPauseFrame + frame;
-    atn::EffectManager::instance_->mDisableCallback = 1;
+    atn::EffectManager::instance_->SetDisableCallback(1);
     for (unsigned int i = 0; i < mEffectList.size(); i++) {
         const EffectEntry* entry = mEffectList[i];
         if (entry->mFrame == time) {
@@ -409,7 +409,7 @@ inline void ReplayBuffer::PlayEffects(int frame) {
     }
     atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->SetEffectId(0);
-    atn::EffectManager::instance_->mDisableCallback = 0;
+    atn::EffectManager::instance_->SetDisableCallback(0);
 }
 
 inline void ReplayBuffer::PlayBullets(int frame) {
@@ -478,7 +478,7 @@ void ReplayBuffer::SetFrameModels(int frame) {
                             static_cast<atn::Matrix3x4>(entry.mMatrix).GetPreMultiplied(current.mMatrix), ReplayBlend(),
                             HalfToFloat(entry.mAngle), &entry);
             float distance =
-                (atn::RenderManager::instance_->mCamera.GetPosition() - model.mPose.mMtx.GetTranslation())
+                (atn::RenderManager::instance_->GetCamera().GetPosition() - model.GetMatrix().GetTranslation())
                     .GetSquareLength();
             if (entry.mArmsNo >= 0) {
                 entry.mChara->ChangeArms(entry.mArmsNo, 1, 0);
@@ -530,7 +530,7 @@ void ReplayBuffer::SetFrameModels(int frame) {
             model.SetActiveSetNum(entry.mMotionNum);
             SetRecordedPose(&model, entry.mMotions, 4, matrix, blend, angle, &entry);
             float distance =
-                (atn::RenderManager::instance_->mCamera.GetPosition() - model.mPose.mMtx.GetTranslation())
+                (atn::RenderManager::instance_->GetCamera().GetPosition() - model.GetMatrix().GetTranslation())
                     .GetSquareLength();
             if (entry.mArmsNo >= 0) {
                 entry.mChara->ChangeArms(entry.mArmsNo, 1, 0);
@@ -649,17 +649,17 @@ void ReplayBuffer::OnEffect(const atn::EffectManagerCallback::Param& param) {
 void ReplayBuffer::RecordCurrent(int charaOnly) {
     mCurrent.mCharaNum = 0;
     mCurrent.mGimmickNum = 0;
-    mCurrent.mMatrix = atn::TransMatrix(PlayerManager::instance_->GetCharaTop()->mPosition);
+    mCurrent.mMatrix = atn::TransMatrix(PlayerManager::instance_->GetCharaTop()->GetPosition());
     atn::Matrix3x4 inverse = atn::GetInverse(mCurrent.mMatrix);
     mCurrent.AddChara(PlayerManager::instance_->GetCharaTop(), inverse);
     for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
-        if (chara->IsFreezeTask() || (chara->mType == CharaTask::TYPE_ENEMY && chara->IsFrozenOrPaused())) {
+        if (chara->IsFreezeTask() || (chara->IsEnemy() && chara->IsFrozenOrPaused())) {
             continue;
         }
         mCurrent.AddChara(chara, inverse);
     }
     for (EnemyTask* chara = EnemyManager::instance_->GetCharaTop(); chara != 0; chara = chara->GetNext()) {
-        if (chara->IsFreezeTask() || (chara->mType == CharaTask::TYPE_ENEMY && chara->IsFrozenOrPaused())) {
+        if (chara->IsFreezeTask() || (chara->IsEnemy() && chara->IsFrozenOrPaused())) {
             continue;
         }
         mCurrent.AddChara(chara, inverse);
@@ -695,7 +695,7 @@ void ReplayBuffer::StartReplay(int frame) {
     mIsCurrent = 0;
     SetFrameModels(frame);
     int end = mPauseFrame + frame;
-    atn::EffectManager::instance_->mDisableCallback = 1;
+    atn::EffectManager::instance_->SetDisableCallback(1);
     for (unsigned int i = 0; i < mEffectList.size(); i++) {
         const EffectEntry* entry = mEffectList[i];
         if (entry->mFrame < mEffectStart) {
@@ -714,7 +714,7 @@ void ReplayBuffer::StartReplay(int frame) {
     }
     atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->SetEffectId(0);
-    atn::EffectManager::instance_->mDisableCallback = 0;
+    atn::EffectManager::instance_->SetDisableCallback(0);
     mIsReplayBullet = 1;
     for (int time = mBulletStart; time < end; time++) {
         for (unsigned int i = 0; i < mBulletList.size(); i++) {
@@ -752,7 +752,7 @@ void ReplayBuffer::EndReplay() {
     mIsCurrent = 1;
     int end = mFrame + 1;
     RestoreCurrent(0);
-    atn::EffectManager::instance_->mDisableCallback = 1;
+    atn::EffectManager::instance_->SetDisableCallback(1);
     for (int time = mPauseFrame + 1; time < end; time++) {
         for (unsigned int i = 0; i < mEffectList.size(); i++) {
             const EffectEntry* entry = mEffectList[i];
@@ -765,7 +765,7 @@ void ReplayBuffer::EndReplay() {
     }
     atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->SetEffectId(0);
-    atn::EffectManager::instance_->mDisableCallback = 0;
+    atn::EffectManager::instance_->SetDisableCallback(0);
     mIsReplayBullet = 1;
     for (int time = mPauseFrame + 1; time < end; time++) {
         for (unsigned int i = 0; i < mBulletList.size(); i++) {

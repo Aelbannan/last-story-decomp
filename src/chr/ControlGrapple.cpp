@@ -17,7 +17,7 @@ namespace chr {
 ControlJumpAt::ControlJumpAt(CharaTask* owner, const atn::Vector3& position, CharaTask* target)
     : ControlBase(owner), mStartPosition(position), mTarget(target) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_JUMP_AT);
-    mOwner->mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
+    mOwner->GetColliCapsule()->ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
@@ -62,8 +62,8 @@ int ControlGrapple::Execute() {
         mHeldChara->StartDamageReaction(direction, -1);
         return 1;
     }
-    if (mHeldChara->mCtrlMode != CharaTask::CONTROL_MODE_PROGRAM ||
-        mHeldChara->mCtrlModeSub != CharaTask::CTRL_SUB_GRAPPLED) {
+    if (mHeldChara->GetCtrlMode() != CharaTask::CONTROL_MODE_PROGRAM ||
+        mHeldChara->GetCtrlModeSub() != CharaTask::CTRL_SUB_GRAPPLED) {
         return 1;
     }
     return 0;
@@ -108,15 +108,16 @@ int ControlGrappled::Execute() {
         mHolder->SetProgramControl(new (MEMORY_TAG_0, "", "", 0) ControlGrappleThrown(mHolder, mOwner));
         return 1;
     }
-    mOwner->mStatus.mBaseParam.mHPRecovery -= 0.1f;
-    if (mOwner->mStatus.mHP <= 1.0f) {
+    mOwner->GetStatus()->mBaseParam.mHPRecovery -= 0.1f;
+    if (mOwner->GetStatus()->mHP <= 1.0f) {
         mOwner->SetDead();
         atn::Vector3 direction(0.0f, 0.0f, 2.0f);
         direction.Transform(atn::RotMatrix('y', mOwner->GetRotation().y));
         mHolder->StartDamageReaction(direction, -1);
         return 1;
     }
-    if (mHolder->mCtrlMode != CharaTask::CONTROL_MODE_PROGRAM || mHolder->mCtrlModeSub != CharaTask::CTRL_SUB_GRAPPLE) {
+    if (mHolder->GetCtrlMode() != CharaTask::CONTROL_MODE_PROGRAM ||
+        mHolder->GetCtrlModeSub() != CharaTask::CTRL_SUB_GRAPPLE) {
         return 1;
     }
     return 0;

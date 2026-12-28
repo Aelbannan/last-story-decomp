@@ -48,8 +48,8 @@ void ShakeCamera::Execute() {
             float rate = GetRandom(mRateMax, mRateMin);  // the limits are swapped, the range is the same
             float x = mShakeX * rate;
             float y = mShakeY * rate;
-            GameTask::instance_->mCamera.SetShake(mShakeFrame, x, y);
-            if (GameTask::instance_->mState == GameTask::STATE_PLAY) {
+            GameTask::instance_->GetCamera().SetShake(mShakeFrame, x, y);
+            if (GameTask::instance_->GetState() == GameTask::STATE_PLAY) {
                 atn::SoundHandle sound =
                     atn::SE::Play("SE_DGCOM_008", MIN(sqrtf(rate) * sqrtf(x * x + y * y), 1.5f), 0, -1);
                 sound.SetPitch(atn::SoundManager::instance_->GetRandomPitch(), 0);

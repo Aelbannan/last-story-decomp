@@ -17,60 +17,60 @@ static inline int HasPushBack(const db::Skill* skill) { return skill != 0 ? (ski
 
 ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& position, const atn::Vector3& direction)
     : ControlBase(owner), mSkill(db::GetSkill(skillId)), mPosition(position), mDirection(direction), mUnk28(1) {
-    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_SHOOT;
-    atn::Model& model = mOwner->mModel;
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_SHOOT);
+    atn::Model* model = mOwner->GetModel();
     int pushBack = HasPushBack(mSkill);
-    model.SetActiveSetNum(1);
-    model.SetMotionWeight(0, 1.0f);
-    model.SetMotionSpeed(0, 1.0f);
-    mPrevMotionNo = model.GetMotionNo(0);
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
+    model->SetMotionSpeed(0, 1.0f);
+    mPrevMotionNo = model->GetMotionNo(0);
     switch (mPrevMotionNo) {
     case 0x25:
     case 0x26:
-        model.SetMotion(0, mPrevMotionNo == 0x25 ? MOTION_SHOOT_FROM_25 : MOTION_SHOOT_FROM_26, 1.0f, 0, 1, 0.1f, 1);
+        model->SetMotion(0, mPrevMotionNo == 0x25 ? MOTION_SHOOT_FROM_25 : MOTION_SHOOT_FROM_26, 1.0f, 0, 1, 0.1f, 1);
         if (pushBack) {
             atn::Vector3 push(0.0f, 0.0f, -2.0f);
-            atn::Matrix3x4 matrix = atn::RotMatrix('y', mOwner->mRotation.y);
+            atn::Matrix3x4 matrix = atn::RotMatrix('y', mOwner->GetRotation().y);
             push.Transform(matrix);
             mOwner->SetPushVelocity(push);
         }
         break;
     case 0x1A9:
-        model.SetMotion(0, 0x17F, 1.0f, 0, 1, 0.1f, 1);
+        model->SetMotion(0, 0x17F, 1.0f, 0, 1, 0.1f, 1);
         break;
     case 0x1AA:
-        model.SetMotion(0, 0x180, 1.0f, 0, 1, 0.1f, 1);
+        model->SetMotion(0, 0x180, 1.0f, 0, 1, 0.1f, 1);
         break;
     case 0x189:
-        model.SetMotion(0, 0x181, 1.0f, 0, 1, 0.1f, 1);
+        model->SetMotion(0, 0x181, 1.0f, 0, 1, 0.1f, 1);
         break;
     case 0x18A:
-        model.SetMotion(0, 0x182, 1.0f, 0, 1, 0.1f, 1);
+        model->SetMotion(0, 0x182, 1.0f, 0, 1, 0.1f, 1);
         break;
     case 0x18B:
-        model.SetMotion(0, 0x183, 1.0f, 0, 1, 0.1f, 1);
+        model->SetMotion(0, 0x183, 1.0f, 0, 1, 0.1f, 1);
         break;
     case 0x18C:
-        model.SetMotion(0, 0x184, 1.0f, 0, 1, 0.1f, 1);
+        model->SetMotion(0, 0x184, 1.0f, 0, 1, 0.1f, 1);
         break;
     default:
-        model.SetMotion(0, 0x17D, 1.0f, 0, 1, 0.1f, 1);
+        model->SetMotion(0, 0x17D, 1.0f, 0, 1, 0.1f, 1);
         break;
     }
     int scaleSpeed = 1;
-    if (mOwner->mCrouch != 0) {
+    if (mOwner->GetCrouch() != 0) {
         switch (mOwner->mCharaId) {
         case db::CHARA_ID_MP_ZANGURG:
-            model.SetMotion(0, 0x25, 1.0f, 0, 1, 0.1f, 1);
+            model->SetMotion(0, 0x25, 1.0f, 0, 1, 0.1f, 1);
             scaleSpeed = 0;
-            model.SetMotionFrame(0, 50.0f);
-            model.SetMotionSpeed(0, 1.0f);
+            model->SetMotionFrame(0, 50.0f);
+            model->SetMotionSpeed(0, 1.0f);
             break;
         case db::CHARA_ID_MP_BERITH:
-            model.SetMotion(0, 0x25, 1.0f, 0, 1, 0.1f, 1);
+            model->SetMotion(0, 0x25, 1.0f, 0, 1, 0.1f, 1);
             scaleSpeed = 0;
-            model.SetMotionFrame(0, 34.0f);
-            model.SetMotionSpeed(0, 1.0f);
+            model->SetMotionFrame(0, 34.0f);
+            model->SetMotionSpeed(0, 1.0f);
             break;
         }
     }
@@ -99,8 +99,8 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
     } else {
         BattleTask::instance_->Throw(mOwner, mSkill, mPosition, mDirection, 0, 0, 0, 0.0f, 1.0f);
     }
-    CharaStatus& status = mOwner->mStatus;
-    int value = status.mBaseParam.mAgi;
+    CharaStatus* status = mOwner->GetStatus();
+    int value = status->mBaseParam.mAgi;
     if (gManager2 != 0) {
         value -= 100;
     }
@@ -113,55 +113,55 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
             speed = atn::Lerp(1.0f, 1.5f, 1.0f - rate);
         }
     }
-    if (status.CalcBuffSPTotal(db::wp::SP_TYPE_SPEEDSHOT, -1) > 0) {
-        speed *= mOwner->mStatus.CalcBuffSPTotal(db::wp::SP_TYPE_SPEEDSHOT, -1) / 10.0f;
+    if (status->CalcBuffSPTotal(db::wp::SP_TYPE_SPEEDSHOT, -1) > 0) {
+        speed *= mOwner->GetStatus()->CalcBuffSPTotal(db::wp::SP_TYPE_SPEEDSHOT, -1) / 10.0f;
     }
-    model.SetMotionSpeed(0, speed);
+    model->SetMotionSpeed(0, speed);
     int wait = MAX(0, (int)(mSkill->mEffect.mInterval * rate));
-    if (mOwner->mType == CharaTask::TYPE_PLAYER) {
+    if (mOwner->IsPlayer()) {
         wait = MIN(40, wait);
     }
-    if (mOwner->mStatus.CalcBuffSPTotal(db::wp::SP_TYPE_SPEEDSHOT, -1) > 0) {
-        wait = wait / (mOwner->mStatus.CalcBuffSPTotal(db::wp::SP_TYPE_SPEEDSHOT, -1) / 10.0f);
+    if (mOwner->GetStatus()->CalcBuffSPTotal(db::wp::SP_TYPE_SPEEDSHOT, -1) > 0) {
+        wait = wait / (mOwner->GetStatus()->CalcBuffSPTotal(db::wp::SP_TYPE_SPEEDSHOT, -1) / 10.0f);
     }
     CharaTask* chara = mOwner;
     chara->mShootWait = chara->mShootWaitMax = wait;
     mOwner->mHasChanted = 0;
-    if (mOwner->mType == CharaTask::TYPE_PLAYER) {
+    if (mOwner->IsPlayer()) {
         gCrossbowMenuTask->UseSelectedArrow();
     }
     mOwner->mReloadTime = 0;
     mOwner->mShootCount = mSkill->mEffect.mBulletNum + mOwner->GetShootCount();
-    if (mOwner->mShootCount >= mOwner->mStatus.mBaseParam.mShotMax) {
-        mOwner->mReloadTime = rate * mOwner->mStatus.mBaseParam.mReloadTime;
+    if (mOwner->mShootCount >= mOwner->GetStatus()->mBaseParam.mShotMax) {
+        mOwner->mReloadTime = rate * mOwner->GetStatus()->mBaseParam.mReloadTime;
         mOwner->mShootCount = 0;
     }
-    if (pushBack && mOwner->mType == CharaTask::TYPE_PLAYER && GameTask::instance_ != 0) {
+    if (pushBack && mOwner->IsPlayer() && GameTask::instance_ != 0) {
         GameTask::instance_->SetShake(2, 0.0f, 1.0f);
     }
 }
 
 int ControlShoot::Execute() {
-    atn::Model& model = mOwner->mModel;
-    int motionNo = model.GetMotionNo(0);
+    atn::Model* model = mOwner->GetModel();
+    int motionNo = model->GetMotionNo(0);
     if (motionNo == 0x17D || motionNo == 0x17E) {
-        mOwner->ControlActionSub(0.0f, mOwner->mRotation, 1.0f, 0);
+        mOwner->ControlActionSub(0.0f, mOwner->GetRotation(), 1.0f, 0);
     }
-    int finished = model.GetMotionFrame(0) >= model.GetMotionEndFrame(0);
-    if (mOwner->mCharaId == db::CHARA_ID_MP_ZANGURG && mOwner->mCrouch != 0) {
-        finished = model.GetMotionFrame(0) >= 60.0f;
+    int finished = model->GetMotionFrame(0) >= model->GetMotionEndFrame(0);
+    if (mOwner->GetCharaId() == db::CHARA_ID_MP_ZANGURG && mOwner->GetCrouch() != 0) {
+        finished = model->GetMotionFrame(0) >= 60.0f;
     }
     if (finished) {
-        model.SetMotion(0, mPrevMotionNo, 0.0f, 0, 0, 0.1f, 1);
-        if (mOwner->mCrouch != 0) {
-            switch (mOwner->mCharaId) {
+        model->SetMotion(0, mPrevMotionNo, 0.0f, 0, 0, 0.1f, 1);
+        if (mOwner->GetCrouch() != 0) {
+            switch (mOwner->GetCharaId()) {
             case db::CHARA_ID_MP_ZANGURG:
-                model.SetMotionFrame(0, 50.0f);
-                model.SetMotionSpeed(0, 0.0f);
+                model->SetMotionFrame(0, 50.0f);
+                model->SetMotionSpeed(0, 0.0f);
                 break;
             case db::CHARA_ID_MP_BERITH:
-                model.SetMotionFrame(0, 34.0f);
-                model.SetMotionSpeed(0, 0.0f);
+                model->SetMotionFrame(0, 34.0f);
+                model->SetMotionSpeed(0, 0.0f);
                 break;
             }
         }

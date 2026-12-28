@@ -46,10 +46,10 @@ void RainDrops::Execute() {
 
     atn::EffectManager::instance_->GroupClear(this, mPrevState, 1);
     if (mEfps[mState].mData != 0) {
-        atn::EffectManager::instance_->mDirector.mKind = 1;
+        atn::EffectManager::instance_->SetKind(1);
         atn::eff::nbEffGroup(this, mState);
         atn::EffectManager::instance_->PlayEfp(mEfps[mState], mPosition, mRotation, mScale.x);
-        atn::EffectManager::instance_->mDirector.mKind = 0;
+        atn::EffectManager::instance_->SetKind(0);
     }
 
     if (mTasks[mState] != 0) {

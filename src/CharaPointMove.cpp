@@ -101,10 +101,10 @@ int CharaPointMove::Start() {
         mFlags |= FLAG_BESIDE_WAY;
     }
     if (IsValid()) {
-        if (mOwner->mHide) {
+        if (mOwner->GetHide()) {
             mOwner->EndHide();
         }
-        if (mOwner->mCrouch) {
+        if (mOwner->GetCrouch()) {
             mOwner->SetCrouch(0);
         }
         GameScene* scene = GetCurrentScene();
@@ -269,7 +269,7 @@ void CharaPointMove::Update() {
     case MOVE_WARP_POINT:
         if (mMoveVector.GetSquareLength() < mGoalDistance * mGoalDistance) {
             const gs::WarpPoint* point = scene->FindPoint(mWarpPointId);
-            float angle = atn::NormalizeAngle(point->mRotationY - mOwner->mRotation.y);
+            float angle = atn::NormalizeAngle(point->mRotationY - mOwner->GetRotation().y);
             if (HasFlag(FLAG_ANY_ROTATION) || fabsf(angle) < (float)M_PI / 15.0f) {
                 Stop(0, 0, 0);
             } else {
@@ -292,7 +292,7 @@ void CharaPointMove::Update() {
         break;
     case MOVE_POSITION:
         if (mMoveVector.GetSquareLength() < mGoalDistance * mGoalDistance) {
-            float angle = atn::NormalizeAngle(mTargetRotationY - mOwner->mRotation.y);
+            float angle = atn::NormalizeAngle(mTargetRotationY - mOwner->GetRotation().y);
             if (HasFlag(FLAG_ANY_ROTATION) || fabsf(angle) < (float)M_PI / 15.0f) {
                 Stop(0, 0, 0);
             } else {
@@ -371,13 +371,13 @@ float CharaPointMove::GetDistance() const {
 }
 
 void CharaPointMove::Stop(int keepHide, int keepGuard, int keepChant) {
-    mNextPosition = mOwner->mPosition;
+    mNextPosition = mOwner->GetPosition();
     mMoveVector = atn::constant::VEC3_ZERO;
     if (mOwner->IsLiving()) {
         mOwner->ResetControl(keepHide, keepGuard, keepChant);
     }
     mIsStopped = 1;
-    if (!mOwner->mHide && mDestKind == MOVE_HIDE_POINT) {
+    if (!mOwner->GetHide() && mDestKind == MOVE_HIDE_POINT) {
         int no = mHide;
         if (no > 0) {
             GameScene* scene = GetCurrentScene();
@@ -496,7 +496,7 @@ void CharaPointMove::SetTarget(CharaTask* target, const atn::Vector3& position, 
         return;
     }
     Reset();
-    SetPoint(scene->FindMovePoint(target->mPosition, mOwner->GetColliMask(), 0, mMovePointType, -1.0f, 1), position,
+    SetPoint(scene->FindMovePoint(target->GetPosition(), mOwner->GetColliMask(), 0, mMovePointType, -1.0f, 1), position,
              flags);
     mMoveKind = MOVE_TARGET;
     mFlags = flags;
@@ -524,7 +524,7 @@ void CharaPointMove::SetTargetDistance(CharaTask* target, const atn::Vector3& po
         return;
     }
     Reset();
-    SetPoint(scene->FindMovePoint(target->mPosition, mOwner->GetColliMask(), 0, mMovePointType, -1.0f, 1), position,
+    SetPoint(scene->FindMovePoint(target->GetPosition(), mOwner->GetColliMask(), 0, mMovePointType, -1.0f, 1), position,
              flags);
     mMoveKind = MOVE_TARGET_DISTANCE;
     mFlags = flags;
@@ -538,7 +538,7 @@ void CharaPointMove::SetTargetAngle(CharaTask* target, const atn::Vector3& posit
         return;
     }
     Reset();
-    SetPoint(scene->FindMovePoint(target->mPosition, mOwner->GetColliMask(), 0, mMovePointType, -1.0f, 1), position,
+    SetPoint(scene->FindMovePoint(target->GetPosition(), mOwner->GetColliMask(), 0, mMovePointType, -1.0f, 1), position,
              flags);
     mMoveKind = MOVE_TARGET_ANGLE;
     mFlags = flags;

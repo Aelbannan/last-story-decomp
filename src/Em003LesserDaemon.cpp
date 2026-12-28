@@ -71,7 +71,7 @@ inline void Em003LesserDaemon::StartDash() {
 inline void Em003LesserDaemon::StartHomingLaser() {
     SetAction(7);
     CharaTask* target = mAIData.mTarget;
-    StartChantControl(target->mPosition, target, mHomingLaser);
+    StartChantControl(target->GetPosition(), target, mHomingLaser);
     atn::eff::nbEffGroup(this, 0);
     atn::EffectManager::instance_->PlayEfp(mSk046aEfp, &mModel, 1.0f);
 }
@@ -79,7 +79,7 @@ inline void Em003LesserDaemon::StartHomingLaser() {
 inline void Em003LesserDaemon::StartPenetrateLaser() {
     SetAction(8);
     mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x145, 0.0f, 0, 0, 0.1f, 1);
     atn::eff::nbEffGroup(0, 0);
@@ -222,8 +222,8 @@ bool Em003LesserDaemon::Query() {
         mStatus.mImmuneCondition |= CharaStatus::COND_GATHERING_SLOW;
         mStatus.mImmuneCondition |= CharaStatus::COND_STOP;
         mStatus.mImmuneCondition |= CharaStatus::COND_SLIP;
-        const GameScene* scene = GameTask::instance_->mScene;
-        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mScene != 0) {
+        const GameScene* scene = GameTask::instance_->GetCurrentScene();
+        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->GetCurrentScene() != 0) {
             unsigned int size = mParamFile.GetSize();
             atn::Csv csv(mParamFile.GetBuffer(), size);
             do {
@@ -478,7 +478,7 @@ void Em003LesserDaemon::Execute() {
                 break;
             default:
                 if (mTarget != 0) {
-                    TurnTo(mTarget->mPosition);
+                    TurnTo(mTarget->GetPosition());
                 }
                 break;
             }
@@ -561,7 +561,7 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int unused) {
     }
     if (mBarrierHitsLeft != 0) {
         mLastAttackChara = info.mAttacker;
-        atn::Vector3 difference = mLastAttackChara->mPosition - mPosition;
+        atn::Vector3 difference = mLastAttackChara->GetPosition() - mPosition;
         if (difference.GetLength() < mAttackRange) {
             mCounterActionMode = 1;
         } else {
@@ -579,8 +579,8 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int unused) {
             if (info.mSkill != 0) {
                 bool isStrong = false;
                 if (info.mAttacker != 0 && info.mAttacker->mStatus.FindWeaponSP(db::wp::SP_TYPE_ENCHANT_SWORD) != 0) {
-                    db::wp::SP* skills = info.mAttacker->mStatus.mSPs.begin();
-                    for (unsigned int i = 0; i < info.mAttacker->mStatus.mSPs.size(); i++) {
+                    db::wp::SP* skills = info.mAttacker->GetStatus()->mSPs.begin();
+                    for (unsigned int i = 0; i < info.mAttacker->GetStatus()->mSPs.size(); i++) {
                         if (skills[i].mType == db::wp::SP_TYPE_ENCHANT_SWORD &&
                             skills[i].mValue == CharaParam::ATTRIBUTE_STAR) {
                             isStrong = true;
@@ -611,7 +611,7 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int unused) {
                 GameTask::instance_->SetLocalFlag(mBarrierBreakFlag, 1);
             }
             for (unsigned int i = 0; i < mChildren.size(); i++) {
-                if (mChildren[i]->mActionMode != ACTION_MODE_DEAD) {
+                if (mChildren[i]->GetActionMode() != ACTION_MODE_DEAD) {
                     mChildren[i]->StartChildDeath(0);
                 }
             }
@@ -1038,7 +1038,8 @@ void Em003LesserDaemon::UpdatePenetrateLaser() {
     case 0:
         if (mTarget != 0) {
             atn::Vector3 position = mModel.GetNodeMatrix("lefthand")->GetTranslation();
-            atn::Vector3 target = (mTarget->mColliCapsule.GetStart() + mTarget->mColliCapsule.GetEnd()) * 0.5f;
+            atn::Vector3 target = (mTarget->GetColliCapsule()->GetStart() + mTarget->GetColliCapsule()->GetEnd()) *
+                                  0.5f;
             atn::Vector3 direction = target - position;
             atn::Vector3 rotation = atn::GetRotationFromDirection(direction);
             rotation.x = MAX(-0.1f * (float)M_PI, MIN(0.1f * (float)M_PI, rotation.x));
@@ -1102,7 +1103,7 @@ void Em003LesserDaemon::UpdatePenetrateLaser() {
 
 bool Em003LesserDaemon::FindDashPosition() {
     atn::Vector3 start = mPosition;
-    atn::Vector3 end = mTarget->mPosition;
+    atn::Vector3 end = mTarget->GetPosition();
     start.y += 10.0f;
     end.y = start.y;
     atn::Vector3 direction = end - start;
@@ -1163,7 +1164,7 @@ void Em003LesserDaemon::StartDeath() {
     atn::EffectManager::instance_->GroupClear(&mSk047bEfp, 0, 0);
     AddDefeatExp();
     for (unsigned int i = 0; i < mChildren.size(); i++) {
-        if (mChildren[i]->mActionMode != ACTION_MODE_DEAD) {
+        if (mChildren[i]->GetActionMode() != ACTION_MODE_DEAD) {
             mChildren[i]->StartChildDeath(0);
         }
     }
@@ -1254,10 +1255,10 @@ void Em003LesserDaemon::StartBarrier() {
     mAfterNextActionMode = rand() % 2 ? action : -1;
     for (unsigned int i = 0; i < mChildren.size(); i++) {
         mChildren[i]->Activate();
-        mChildren[i]->mStatus.ResetHpMp();
-        mChildren[i]->mStatus.mHP = mStatus.mHP;
-        mChildren[i]->mPosition = mPosition;
-        mChildren[i]->mRotation = mRotation;
+        mChildren[i]->GetStatus()->ResetHpMp();
+        mChildren[i]->GetStatus()->mHP = mStatus.mHP;
+        mChildren[i]->SetPosition(mPosition);
+        mChildren[i]->SetRotation(mRotation);
         mChildren[i]->mPhase = mPhase;
         mChildren[i]->StartBarrier();
         mChildren[i]->mMoveGoal = position[i + 1];
@@ -1283,7 +1284,7 @@ void Em003LesserDaemon::StartFarWarp() {
     int farthest = 0;
     if (mTarget != 0) {
         for (unsigned int i = 0; i < mWarpPoint.size(); i++) {
-            float distance = (mWarpPoint[i] - mTarget->mPosition).GetLength();
+            float distance = (mWarpPoint[i] - mTarget->GetPosition()).GetLength();
             if (distance > max) {
                 farthest = i;
                 max = distance;
@@ -1293,7 +1294,7 @@ void Em003LesserDaemon::StartFarWarp() {
         farthest = 0;
     }
     for (unsigned int i = 0; i < mChildren.size(); i++) {
-        if (mChildren[i]->mActionMode != ACTION_MODE_DEAD) {
+        if (mChildren[i]->GetActionMode() != ACTION_MODE_DEAD) {
             mChildren[i]->StartChildDeath(0);
         }
     }
@@ -1306,13 +1307,13 @@ int Em003LesserDaemon::CountEnemiesInRange(float distance) {
     int count = 0;
     atn::Vector3 position = mPosition;
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-        if (!player->IsDead() && (player->mPosition - position).GetSquareLength() < distance * distance) {
+        if (!player->IsDead() && (player->GetPosition() - position).GetSquareLength() < distance * distance) {
             count++;
         }
     }
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
         if (!enemy->IsDead() && !enemy->IsSameSide(this, 1) &&
-            (enemy->mPosition - position).GetSquareLength() < distance * distance) {
+            (enemy->GetPosition() - position).GetSquareLength() < distance * distance) {
             count++;
         }
     }

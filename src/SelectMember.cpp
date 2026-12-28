@@ -274,7 +274,7 @@ void SelectMember::MakeMemberList() {
     int sceneNo = 0;
     int flag = 0;
     if (GameTask::instance_ != 0) {
-        sceneNo = GameTask::instance_->mSceneNo;
+        sceneNo = GameTask::instance_->GetSceneNo();
         flag = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_MAP_LINK_STATE);
     }
 
@@ -332,7 +332,8 @@ void SelectMember::SetLayouts() {
             mSelectList[i]->SetVariableString("name(1)", table->mShortName);
 
             PlayerTask* player = PlayerManager::instance_->GetPlayerByType(member.mPlayerType);
-            CharaStatus* status = player != 0 ? &player->mStatus : &Inventory::instance_->mStatus[member.mPlayerType];
+            CharaStatus* status = player != 0 ? player->GetStatus()
+                                              : &Inventory::instance_->GetPlayerStatusInfo(member.mPlayerType);
 
             CharaParamBase param = status->CalcEquipParam(member.mPlayerType, 0, 0, 0, 0, 0, 0);
             mSelectList[i]->SetVariableNumber("nowLv", param.mLv, 0);

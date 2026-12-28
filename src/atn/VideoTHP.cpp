@@ -90,8 +90,8 @@ void VideoTHP::Render(RenderManager* render) {
     }
 
     GraphicsDevice* device = GraphicsDevice::instance_;
-    int screenWidth = device->mWidth;
-    int screenHeight = device->mHeight;
+    int screenWidth = device->GetWidth();
+    int screenHeight = device->GetHeight();
     int viHeight = device->mRenderMode.viHeight;
     float ratio = (float)screenHeight / (float)viHeight;
     int x;

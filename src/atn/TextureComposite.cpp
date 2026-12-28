@@ -122,18 +122,18 @@ void TextureComposite::Render(RenderManager* render) {
     if (format == -1) {
         format = GX_TF_RGBA8;
     }
-    int imageFormat = GXGetTexObjFmt(&mTexture->mTexObj);
-    int isSameFormat = format == GXGetTexObjFmt(&mTexture->mTexObj);
-    if (format == GX_CTF_R4 && GXGetTexObjFmt(&mTexture->mTexObj) == GX_TF_I4) {
+    int imageFormat = GXGetTexObjFmt(mTexture->GetTexObj());
+    int isSameFormat = format == GXGetTexObjFmt(mTexture->GetTexObj());
+    if (format == GX_CTF_R4 && GXGetTexObjFmt(mTexture->GetTexObj()) == GX_TF_I4) {
         isSameFormat = 1;
-    } else if (format == GX_CTF_R8 && GXGetTexObjFmt(&mTexture->mTexObj) == GX_TF_I8) {
+    } else if (format == GX_CTF_R8 && GXGetTexObjFmt(mTexture->GetTexObj()) == GX_TF_I8) {
         isSameFormat = 1;
     }
 
     // The copies go to the buffer of the depth texture if they have to be converted.
     unsigned char* temp = render->mDepthBuffer;
-    unsigned long tempSize = GXGetTexBufferSize(GraphicsDevice::instance_->mWidth, GraphicsDevice::instance_->mHeight,
-                                                GX_TF_Z16, GX_FALSE, 0);
+    unsigned long tempSize = GXGetTexBufferSize(GraphicsDevice::instance_->GetWidth(),
+                                                GraphicsDevice::instance_->GetHeight(), GX_TF_Z16, GX_FALSE, 0);
     memset(temp, 0, tempSize);
     DCInvalidateRange(temp, tempSize);
 
@@ -181,17 +181,17 @@ void TextureComposite::Render(RenderManager* render) {
         for (int i = 0; i < mipNum; i++) {
             temp = images[i];
             int pixelSize = GXGetTexBufferSize(width, height, imageFormat, GX_FALSE, 0);
-            int textureSize = GXGetTexBufferSize(width, height, GXGetTexObjFmt(&mTexture->mTexObj), GX_FALSE, 0);
+            int textureSize = GXGetTexBufferSize(width, height, GXGetTexObjFmt(mTexture->GetTexObj()), GX_FALSE, 0);
             DecodeTexture(temp, GX_TF_RGBA8, width, height);
             if (mAlphaTexture != 0) {
                 int alphaWidth = mAlphaTexture->GetWidth() >> i;
                 int alphaHeight = mAlphaTexture->GetHeight() >> i;
-                int alphaSize = GXGetTexBufferSize(alphaWidth, alphaHeight, GXGetTexObjFmt(&mAlphaTexture->mTexObj),
+                int alphaSize = GXGetTexBufferSize(alphaWidth, alphaHeight, GXGetTexObjFmt(mAlphaTexture->GetTexObj()),
                                                    GX_FALSE, 0);
                 unsigned char* alpha = mAlphaTexture->mBuffer;
                 alpha += alphaOffset;
                 alphaOffset += alphaSize;
-                DecodeTexture(alpha, GXGetTexObjFmt(&mAlphaTexture->mTexObj), alphaWidth, alphaHeight);
+                DecodeTexture(alpha, GXGetTexObjFmt(mAlphaTexture->GetTexObj()), alphaWidth, alphaHeight);
                 for (int y = 0; y < height; y++) {
                     unsigned char* row = &temp[y * (width * 4)];
                     for (int x = 0; x < width; x++) {

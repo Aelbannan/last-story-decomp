@@ -47,7 +47,7 @@ ShopBase::ShopBase(atn::Task* parent, int shopType, int shopNo, int town)
     mShopItems.clear();
     mSellItems.clear();
     mBoughtItems.clear();
-    if (mTown > 0 && GameUI::instance_ != 0 && GameUI::instance_->mTownState == GameUI::TOWN_CLOSED) {
+    if (mTown > 0 && GameUI::instance_ != 0 && GameUI::instance_->IsTownClosed()) {
         GameUI::instance_->LoadTownPictures(town);
         mIsTownOpened = 1;
     }
@@ -179,7 +179,7 @@ void ShopBase::UpdateClose() {
             GameUI::instance_->CloseTownPictures();
         }
     } else if (mCloseStep == 1) {
-        if (GameUI::instance_ == 0 || GameUI::instance_->mTownState == GameUI::TOWN_CLOSED || mIsTownOpened == 0) {
+        if (GameUI::instance_ == 0 || GameUI::instance_->IsTownClosed() || mIsTownOpened == 0) {
             mCloseStep = 2;
         }
     } else {
@@ -717,7 +717,7 @@ void ShopBase::ParseFile(const char* text, unsigned int size) {
     mShopItems.clear();
     int gameChapter = 0;
     if (GameTask::instance_ != 0) {
-        gameChapter = GameTask::instance_->mSceneNo;
+        gameChapter = GameTask::instance_->GetSceneNo();
     }
     if (mGameChapter == 0) {
         mGameChapter = gameChapter;

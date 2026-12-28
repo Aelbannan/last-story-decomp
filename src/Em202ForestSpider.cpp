@@ -44,7 +44,7 @@ Em202ForestSpider::Em202ForestSpider(atn::Task* parent, const gs::NpcSetPoint* p
       mCaughtChara(0), mCanCutThreads(0), mTurnStep(0.0f), mCheckThreadCut(1), mBodyColor(1.0f, 1.0f, 1.0f, 1.0f),
       mModelColor(1.0f, 1.0f, 1.0f, 1.0f), mDebugDisp(0) {
     mBoss = 1;
-    mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_GUARD_MOTION;
+    mStatus.mBaseParam.SetParamFlag(CharaParamBase::FLAG_NO_GUARD_MOTION);
     mPullSpeedMax = 0.8f;
     mColliMask = atn::ColliList::QUERY_ONLY_CHARA;
     Event::String path("database/chara/special/");
@@ -94,7 +94,7 @@ bool Em202ForestSpider::Query() {
     }
     if (!IsLoading() && (mGimmick == 0 || mGimmick->IsQueriedTask()) && !mBd003Efp.IsLoading() &&
         !mUc007Efp.IsLoading() && !mSc00301bEfp.IsLoading() && !mParamFile.IsLoading() && !loading) {
-        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mScene != 0) {
+        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->GetCurrentScene() != 0) {
             atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
             do {
                 const char* cell = csv.GetNextCell();
@@ -158,7 +158,7 @@ bool Em202ForestSpider::Query() {
 
 void Em202ForestSpider::Execute() {
     UpdateTarget();
-    if ((mStatus.mCondition & CharaStatus::COND_SILENCE) == CharaStatus::COND_SILENCE) {
+    if (mStatus.IsSilence()) {
         PlayerTask* player = PlayerManager::instance_->GetPlayerByType(db::PLAYER_TYPE_MANAMIA);
         if (player != 0 && player->IsLiving()) {
             mStatus.SetConditionWithTime(CharaStatus::COND_SILENCE, 10, 0);
@@ -166,20 +166,20 @@ void Em202ForestSpider::Execute() {
     }
     if (mCanCutThreads > 0) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-        if (player != 0 && player->mSkill != 0) {
-            if (player->mCtrlMode == CONTROL_MODE_PROGRAM && player->mCtrlModeSub == CTRL_SUB_CHARGE_ATTACK) {
+        if (player != 0 && player->GetSkill() != 0) {
+            if (player->GetCtrlMode() == CONTROL_MODE_PROGRAM && player->GetCtrlModeSub() == CTRL_SUB_CHARGE_ATTACK) {
                 chr::ControlBase* control = player->mControl.get();
                 if (control != 0 && control->IsHitDone() != 0 && mCheckThreadCut != 0) {
                     mCheckThreadCut = 0;
                     bool hit = false;
                     for (int i = 0; i < 4; i++) {
                         if (mThreads[i].mActive != 0) {
-                            float radius = 0.7f * player->mSkill->mEffect.mRadius;
+                            float radius = 0.7f * player->GetSkill()->mEffect.mRadius;
                             atn::Segment segment;
                             atn::Vector3 start =
                                 mThreads[i].mChara->GetModel()->GetNodeMatrix("spine")->GetTranslation();
                             atn::Vector3 end = mModel.GetNodeMatrix("head")->GetTranslation();
-                            atn::Vector3 position(player->mPosition);
+                            atn::Vector3 position(player->GetPosition());
                             start.y = 0.0f;
                             end.y = 0.0f;
                             position.y = 0.0f;
@@ -367,19 +367,19 @@ void Em202ForestSpider::UpdateTarget() {
             break;
         default: {
             PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-            if (player->mAttractHate) {
+            if (player->GetAttractHate()) {
                 mTargetMode = TARGET_MODE_NONE;
                 mTarget = player;
             } else {
                 PlayerTask* target = 0;
                 for (PlayerTask* chara = player; chara != 0; chara = chara->GetNext()) {
                     if (mTargetMagicUser != 0) {
-                        if (chara->IsLiving() && chara->mStatus.IsJobMagic()) {
+                        if (chara->IsLiving() && chara->GetStatus()->IsJobMagic()) {
                             target = chara;
                             break;
                         }
                     } else {
-                        if (chara->IsLiving() && chara->mStatus.IsJobHeal()) {
+                        if (chara->IsLiving() && chara->GetStatus()->IsJobHeal()) {
                             target = chara;
                             break;
                         }
@@ -405,7 +405,7 @@ void Em202ForestSpider::UpdateMove() {
     atn::Vector3 rotation(mRotation);
     if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         mPointMove.Update();
-        atn::Vector3 move(mPointMove.mMoveVector);
+        atn::Vector3 move(mPointMove.GetMoveVector());
         distance = move.GetLength();
         if (distance > 0.0001f) {
             rotation = atn::GetRotationFromDirection(move.GetNormalize());
@@ -445,8 +445,8 @@ void Em202ForestSpider::SelectAction() {
             mReinforceTimer = mReinforceCount;
         }
         if (mActionTimer >= mWaitTime) {
-            float distance = (mTarget->mPosition - mPosition).GetLengthXZ();
-            if (mThreadWait <= 0 && (mStatus.mCondition & CharaStatus::COND_SILENCE) != CharaStatus::COND_SILENCE) {
+            float distance = (mTarget->GetPosition() - mPosition).GetLengthXZ();
+            if (mThreadWait <= 0 && !mStatus.IsSilence()) {
                 StartMoveThread();
             } else if (distance <= mAttackDist) {
                 if (mTackleCount % 5 == 0) {
@@ -494,7 +494,7 @@ void Em202ForestSpider::ControlDead() {
                 chara->SetPosition(mPosition);
                 chara->SetAttachMatrix(0);
                 chara->mSwallowed = 0;
-                chara->mModel.SetMotion(0, 50, 1.0f, 1, 0, 0.1f, 1);
+                chara->GetModel()->SetMotion(0, 50, 1.0f, 1, 0, 0.1f, 1);
                 chara->StartRevival(10);
             }
             mDeadDone = 1;
@@ -526,7 +526,7 @@ void Em202ForestSpider::UpdateTackle() {
 
 void Em202ForestSpider::UpdateThread() {
     if (mActionState == 0) {
-        atn::Vector3 direction = mThreadTarget->mPosition - mPosition;
+        atn::Vector3 direction = mThreadTarget->GetPosition() - mPosition;
         direction.Normalize();
         mRotation = atn::GetRotationFromDirection(direction);
         if (mActionTimer > 30) {
@@ -543,10 +543,10 @@ void Em202ForestSpider::UpdateThread() {
             mCaughtChara = mThreads[0].mChara;
             wchar_t text[256];
             memset(text, 0, sizeof(text));
-            const db::CharaIdTable* table = mCaughtChara->mIdTable;
+            const db::CharaIdTable* table = mCaughtChara->GetCharaIdTable();
             atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_SPIDER_CATCHE), table->mName);
             BattleTask::instance_->AddLogMessage(text);
-            GameTask::instance_->SetLocalFlag(110, mCaughtChara->mType == TYPE_PLAYER ? 10 : mCaughtChara->mScriptID);
+            GameTask::instance_->SetLocalFlag(110, mCaughtChara->IsPlayer() ? 10 : mCaughtChara->GetScriptId());
             StartPull();
         } else {
             mThreadWait = 600;
@@ -557,7 +557,7 @@ void Em202ForestSpider::UpdateThread() {
         // The first thread is for the target.
         int next = 1;
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-            if (!player->IsFreezeTask() && (player->IsAlive() || player->mStatus.mLife > 0)) {
+            if (!player->IsFreezeTask() && (player->IsAlive() || player->GetStatus()->mLife > 0)) {
                 int index = next;
                 int isTarget = 0;
                 if (player == mThreadTarget) {
@@ -582,16 +582,16 @@ void Em202ForestSpider::UpdateThread() {
 
 void Em202ForestSpider::UpdatePull() {
     bool caught = false;
-    if (mCaughtChara->mCtrlMode == CONTROL_MODE_PROGRAM) {
-        if (mCaughtChara->mCtrlModeSub == CTRL_SUB_THREAD_CATCH) {
+    if (mCaughtChara->GetCtrlMode() == CONTROL_MODE_PROGRAM) {
+        if (mCaughtChara->GetCtrlModeSub() == CTRL_SUB_THREAD_CATCH) {
             mActionTimer = 0;
-            atn::Vector3 direction = mCaughtChara->mPosition - mPosition;
+            atn::Vector3 direction = mCaughtChara->GetPosition() - mPosition;
             direction.y = 0.0f;
-            float angle = PI / 2.0f + mCaughtChara->mRotation.y;
+            float angle = PI / 2.0f + mCaughtChara->GetRotation().y;
             mTurnStep = atn::NormalizeAngle(atn::GetRotationFromDirection(direction).y - angle) / 10.0f;
             caught = true;
-        } else if (mCaughtChara->mCtrlModeSub == CTRL_SUB_THREAD_CATCH_2) {
-            atn::Vector3 direction = mCaughtChara->mPosition - mPosition;
+        } else if (mCaughtChara->GetCtrlModeSub() == CTRL_SUB_THREAD_CATCH_2) {
+            atn::Vector3 direction = mCaughtChara->GetPosition() - mPosition;
             direction.y = 0.0f;
             float distance = direction.GetLength();
             if (mActionTimer <= 10) {
@@ -601,7 +601,7 @@ void Em202ForestSpider::UpdatePull() {
                 speed = speed > -1.5f ? speed : -1.5f;
                 atn::Vector3 move = (-direction).GetNormalize() * speed;
                 mCaughtChara->SetPosition(move + position);
-                atn::Vector3 rotation(mCaughtChara->mRotation);
+                atn::Vector3 rotation(mCaughtChara->GetRotation());
                 rotation.y += mTurnStep;
                 mCaughtChara->SetRotation(rotation);
             } else if (distance <= 45.0f) {
@@ -630,7 +630,7 @@ void Em202ForestSpider::UpdateSwallow() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         wchar_t text[256];
         memset(text, 0, sizeof(text));
-        const db::CharaIdTable* table = mCaughtChara->mIdTable;
+        const db::CharaIdTable* table = mCaughtChara->GetCharaIdTable();
         atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_SPIDER_EATEN), table->mName);
         BattleTask::instance_->AddLogMessage(text);
         mThreadWait = 600;
@@ -821,22 +821,22 @@ void Em202ForestSpider::StartSwallow() {
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 328, 0.0f, 0, 0, 0.1f, 1);
-    atn::Vector3 direction = mCaughtChara->mPosition - mPosition;
+    atn::Vector3 direction = mCaughtChara->GetPosition() - mPosition;
     direction.Normalize();
     mRotation = atn::GetRotationFromDirection(direction);
     mCanCutThreads = 0;
     atn::EffectManager::instance_->GroupClear(&mThreads[0], 103, 1);
     mCaughtChara->SetPosition(mPosition + direction * 45.0f);
-    mCaughtChara->mRotation = atn::GetRotationFromDirection(direction);
+    mCaughtChara->SetRotation(atn::GetRotationFromDirection(direction));
     mCaughtChara->StartThreadDead(this);
     int id;
-    if (mCaughtChara->mType == TYPE_PLAYER) {
+    if (mCaughtChara->IsPlayer()) {
         id = 10;
     } else {
-        id = mCaughtChara->mScriptID;
+        id = mCaughtChara->GetScriptId();
     }
     GameTask::instance_->SetLocalFlag(121, id);
-    if (mCaughtChara->mType == TYPE_PLAYER) {
+    if (mCaughtChara->IsPlayer()) {
         GameTask::instance_->RequestGameOver();
     }
 }
@@ -858,7 +858,7 @@ bool Em202ForestSpider::StartTurn(int mode) {
         return false;
     }
     mTurnStartRotation = mRotation.y;
-    mTurnEndRotation = atn::GetRotationFromDirection(mTarget->mPosition - mPosition).y;
+    mTurnEndRotation = atn::GetRotationFromDirection(mTarget->GetPosition() - mPosition).y;
     float angle = atn::NormalizeAngle(mTurnEndRotation - mTurnStartRotation);
     if (-PI / 8.0f < angle && angle < PI / 8.0f) {
         return false;
@@ -972,21 +972,21 @@ void Em202ForestSpider::ReviveCharas() {
     atn::Vector3 offset(0.0f, 0.0f, 40.0f);
     for (unsigned int i = 0; i < mReinforceChara.size(); i++) {
         CharaTask* chara = mReinforceChara[i];
-        if (chara != 0 && (chara->IsDead() || chara->mAIData.mBattleMode == 0)) {
+        if (chara != 0 && (chara->IsDead() || chara->GetAIData()->mBattleMode == 0)) {
             offset.Transform(atn::RotMatrix('y', PI / 2.0f));
             atn::Vector3 position = mPosition + offset;
             atn::Vector3 rotation(0.0f, atn::GetRotationFromDirection(offset).y, 0.0f);
-            chara->mDeadDone = 0;
+            chara->SetDeadDone(0);
             chara->MeltTask();
             chara->Activate();
             chara->ResumeTask();
-            chara->mStatus.ResetHpMp();
-            chara->mActionMode = ACTION_MODE_NORMAL;
+            chara->GetStatus()->ResetHpMp();
+            chara->StoreActionMode(ACTION_MODE_NORMAL);
             chara->ClearAiAction(0, 1, 1, 1);
             chara->SetPosition(position);
             chara->SetRotation(rotation);
             chara->Update();
-            chara->mAIData.mBattleMode = 1;
+            chara->GetAIData()->mBattleMode = 1;
             chara->StartAppear(position, offset);
             count++;
         }
@@ -1007,7 +1007,7 @@ bool Em202ForestSpider::IsReinforceFew() const {
     unsigned int num = mReinforceChara.size();
     for (unsigned int i = 0; i < num; i++) {
         CharaTask* chara = mReinforceChara[i];
-        if (chara != 0 && !chara->IsDead() && chara->mAIData.mBattleMode != 0) {
+        if (chara != 0 && !chara->IsDead() && chara->GetAIData()->mBattleMode != 0) {
             count++;
         }
     }
@@ -1020,11 +1020,11 @@ bool Em202ForestSpider::IsReinforceFew() const {
 void Em202ForestSpider::GetPlayersCenter(atn::Vector3& result) {
     int count = 1;
     result = atn::constant::VEC3_ZERO;
-    result = PlayerManager::instance_->GetCharaTop()->mPosition;
+    result = PlayerManager::instance_->GetCharaTop()->GetPosition();
     for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
-        if (!chara->IsDead() && chara->mAIData.mBattleMode != 0) {
+        if (!chara->IsDead() && chara->GetAIData()->mBattleMode != 0) {
             count++;
-            result += chara->mPosition;
+            result += chara->GetPosition();
         }
     }
     float scale = 1.0f / count;
@@ -1097,9 +1097,9 @@ void Em202ForestSpider::HitThread(CharaTask* player, int index, int isTarget) {
                                            mThreads[index].mHeadMatrix.GetTranslation(),
                                            atn::GetRotationFromDirection(mThreads[index].mMove), 1.0f);
     atn::eff::nbEffGroup(&mThreads[index], 102);
-    atn::EffectManager::instance_->PlayEfp(mThreads[index].mBs011Efp, &mThreads[index].mChara->mModel, 1.0f);
+    atn::EffectManager::instance_->PlayEfp(mThreads[index].mBs011Efp, mThreads[index].mChara->GetModel(), 1.0f);
     atn::eff::nbEffGroup(&mThreads[index], 103);
-    atn::EffectManager::instance_->PlayEfp(mThreads[index].mUc045Efp, &mThreads[index].mChara->mModel, 1.0f);
+    atn::EffectManager::instance_->PlayEfp(mThreads[index].mUc045Efp, mThreads[index].mChara->GetModel(), 1.0f);
 }
 
 void Em202ForestSpider::EndAllThreads() {
@@ -1122,14 +1122,14 @@ void Em202ForestSpider::EndThread(int index) {
                 GameTask::instance_->SetLocalFlag(115, 1);
             }
         }
-        if (thread->mChara->mCtrlMode == CONTROL_MODE_PROGRAM &&
-            (thread->mChara->mCtrlModeSub == CTRL_SUB_THREAD_CATCH ||
-             thread->mChara->mCtrlModeSub == CTRL_SUB_THREAD_CATCH_2)) {
+        if (thread->mChara->GetCtrlMode() == CONTROL_MODE_PROGRAM &&
+            (thread->mChara->GetCtrlModeSub() == CTRL_SUB_THREAD_CATCH ||
+             thread->mChara->GetCtrlModeSub() == CTRL_SUB_THREAD_CATCH_2)) {
             thread->mChara->StartThreadRelease();
         }
         if (!thread->mChara->mSwallowed) {
             atn::eff::nbEffGroup(0, 0);
-            atn::EffectManager::instance_->PlayEfp(thread->mBs011dEfp, &thread->mChara->mModel, 1.0f);
+            atn::EffectManager::instance_->PlayEfp(thread->mBs011dEfp, thread->mChara->GetModel(), 1.0f);
             atn::eff::nbEffGroup(0, 0);
             atn::EffectManager::instance_->PlayEx(&thread->mBs01001Eff, -1, 5, &thread->mLineMatrix, 0, 0, 1.0f, 0, 0,
                                                   -1, 1);

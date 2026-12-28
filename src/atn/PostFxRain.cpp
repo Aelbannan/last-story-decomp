@@ -48,7 +48,7 @@ void PostFxRain::DrawDrops() {
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_RASA, GX_CA_TEXA, GX_CA_ZERO);
     GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-    GraphicsDevice::instance_->LoadTexObj(&mDropWarp.mTexObj, 0);
+    GraphicsDevice::instance_->LoadTexObj(mDropWarp.GetTexObj(), 0);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_COPY);
     for (unsigned int i = 0; i < mDrops.size(); i++) {
         const Drop& drop = mDrops[i];
@@ -90,7 +90,7 @@ void PostFxRain::DrawHaze() {
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_RASA, GX_CA_TEXA, GX_CA_ZERO);
     GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-    GraphicsDevice::instance_->LoadTexObj(&mHeatWaves.mTexObj, 0);
+    GraphicsDevice::instance_->LoadTexObj(mHeatWaves.GetTexObj(), 0);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_COPY);
     const RenderConfig::Haze* settings = mHazeSettings;
     Color colors[4] = {
@@ -149,7 +149,7 @@ void PostFxRain::Render(RenderManager* render) {
     GXLoadTexMtxImm(matrix.m, GX_TEXMTX0, GX_MTX_2x4);
     GXSetIndTexOrder(GX_INDTEXSTAGE0, GX_TEXCOORD1, GX_TEXMAP1);
     GXSetIndTexCoordScale(GX_INDTEXSTAGE0, GX_ITS_1, GX_ITS_1);
-    GraphicsDevice::instance_->LoadTexObj(&RenderManager::instance_->mFrameBuffer.mTexObj, 0);
+    GraphicsDevice::instance_->LoadTexObj(RenderManager::instance_->GetFrameBuffer().GetTexObj(), 0);
     GraphicsDevice::instance_->LoadTexObj(&mWarpTexture, 1);
     GXSetTevIndWarp(GX_TEVSTAGE0, GX_INDTEXSTAGE0, GX_TRUE, GX_FALSE, GX_ITM_0);
     float indMatrix[2][3];
@@ -213,7 +213,7 @@ void PostFxRain::Update() {
         mRainSettings = &scene->mRain;
     }
     if (scene->mHasHaze != 0) {
-        mHazeSettings = &scene->mHaze;
+        mHazeSettings = &scene->GetHaze();
     }
 
     float rainWarp = mRainSettings->mEnabled != 0 ? mRainSettings->mWarp : 0.0f;

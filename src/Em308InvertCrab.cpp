@@ -147,7 +147,7 @@ Em308InvertCrab::~Em308InvertCrab() {}
 bool Em308InvertCrab::Query() {
     if (!IsLoading() && (mGimmick == 0 || mGimmick->IsQueriedTask()) && !mUc001Efp.IsLoading() &&
         !mSk002dEfp.IsLoading() && !mUc007Efp.IsLoading() && !mSp00801Eff.IsLoading() && !mParamFile.IsLoading()) {
-        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mScene != 0) {
+        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->GetCurrentScene() != 0) {
             atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
             do {
                 const char* cell = csv.GetNextCell();
@@ -210,7 +210,7 @@ bool Em308InvertCrab::Query() {
                                     CharaStatus::COND_DIZZY;
         mStatus.mImmuneCondition |= CharaStatus::COND_GATHERING_SLOW | CharaStatus::COND_STOP | CharaStatus::COND_SLIP;
         mTackleTimer += rand() % 60;
-        mPointMove.mMovePointType = 2;
+        mPointMove.SetMovePointType(2);
         atn::MindowsFolder* folder = mMindows.CreateFolder("em308_ParmCrab");
         folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
         if (mGimmick != 0) {
@@ -331,7 +331,7 @@ void Em308InvertCrab::Execute() {
     Update();
     if (mActionMode == ACTION_MODE_DOWN) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-        if ((mPosition - player->mPosition).GetLength() < 40.0f && !player->GetCrouch() &&
+        if ((mPosition - player->GetPosition()).GetLength() < 40.0f && !player->GetCrouch() &&
             !player->GetHide() &&
             (player->mCtrlMode != CONTROL_MODE_PROGRAM || player->mCtrlModeSub == CTRL_SUB_ATTACK)) {
             if (GameUI::instance_ != 0) {
@@ -479,7 +479,7 @@ void Em308InvertCrab::UpdateMove() {
     atn::Vector3 rotation = mRotation;
     if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         mPointMove.Update();
-        atn::Vector3 move = mPointMove.mMoveVector;
+        atn::Vector3 move = mPointMove.GetMoveVector();
         power = move.GetLength();
         if (power > 0.0001f) {
             rotation = atn::GetRotationFromDirection(move.GetNormalize());
@@ -514,7 +514,7 @@ void Em308InvertCrab::SelectAction() {
             return;
         }
     }
-    atn::Vector3 diff = mTarget->mPosition - mPosition;
+    atn::Vector3 diff = mTarget->GetPosition() - mPosition;
     float distance = diff.GetLengthXZ();
     if (mNeedleTimer < 0) {
         SetControlMode(CONTROL_MODE_ACTION);
@@ -630,7 +630,7 @@ void Em308InvertCrab::UpdateTurn() {
 
 void Em308InvertCrab::UpdateApproach() {
     atn::Vector3 rotation;
-    atn::Vector3 diff = mTarget->mPosition - mPosition;
+    atn::Vector3 diff = mTarget->GetPosition() - mPosition;
     float distance = diff.GetLengthXZ();
     rotation = atn::GetRotationFromDirection(diff);
     float range = 30.0f;
@@ -663,7 +663,7 @@ void Em308InvertCrab::UpdateKeepDistance() {
     float distance;
     float speed = 1.0f;
     atn::Vector3 rotation;
-    atn::Vector3 diff = mTarget->mPosition - mPosition;
+    atn::Vector3 diff = mTarget->GetPosition() - mPosition;
     distance = diff.GetLengthXZ();
     rotation = atn::GetRotationFromDirection(diff);
     if (mDamagedCount >= mEscapeCount && mBasePoints.size() != 0) {
@@ -820,7 +820,7 @@ void Em308InvertCrab::StartTackle(CharaTask* target) {
         SetControlMode(CONTROL_MODE_PROGRAM);
         mCtrlModeSub = CTRL_SUB_ATTACK;
         mHitId = BattleTask::instance_->GetHitId();
-        atn::Vector3 position = target->mPosition;
+        atn::Vector3 position = target->GetPosition();
         mRotation = atn::GetRotationFromDirection((position - mPosition).GetNormalize());
         mRotation.x = 0.0f;
         mRotation.z = 0.0f;
@@ -843,7 +843,7 @@ void Em308InvertCrab::StartNeedle(CharaTask* target) {
         mActionMode = ACTION_MODE_NEEDLE;
         SetControlMode(CONTROL_MODE_ACTION);
         ResetAction();
-        atn::Vector3 position = target->mPosition;
+        atn::Vector3 position = target->GetPosition();
         mRotation = atn::GetRotationFromDirection((position - mPosition).GetNormalize());
         mRotation.x = 0.0f;
         mRotation.z = 0.0f;
@@ -861,7 +861,7 @@ bool Em308InvertCrab::StartTurn(CharaTask* target, int nextMode) {
         return false;
     }
     mTurnStartRotation = mRotation.y;
-    mTurnEndRotation = atn::GetRotationFromDirection(target->mPosition - mPosition).y;
+    mTurnEndRotation = atn::GetRotationFromDirection(target->GetPosition() - mPosition).y;
     float angle = atn::NormalizeAngle(mTurnEndRotation - mTurnStartRotation);
     if (-(float)M_PI / 8.0f < angle && angle < (float)M_PI / 8.0f) {
         return false;
@@ -903,7 +903,7 @@ void Em308InvertCrab::StartDeath() {
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 46, 0.0f, 0, 0, 0.1f, 1);
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-    const atn::ModelBase* model = &player->mMainArms->mModel;
+    const atn::ModelBase* model = player->GetMainArms()->GetModelBase();
     const atn::Matrix3x4* node = model->GetNodeMatrix("hit_top");
     atn::Vector3 position(0.0f, 0.0f, 0.0f);
     if (node != 0) {

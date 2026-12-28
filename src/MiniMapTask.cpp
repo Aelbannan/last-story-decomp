@@ -70,7 +70,7 @@ bool MiniMapTask::Query() {
 void MiniMapTask::Execute() {
     for (unsigned int i = 0; i < mCharaIcons.size(); i++) {
         int iconNo = mCharaIcons[i].mIconNo;
-        mIcons[iconNo].mPosition = mCharaIcons[i].mChara->mPosition;
+        mIcons[iconNo].mPosition = mCharaIcons[i].mChara->GetPosition();
         if (mCharaIcons[i].mChara->IsLiving()) {
             mIcons[iconNo].mVisible = 1;
         } else {
@@ -105,11 +105,11 @@ void MiniMapTask::Draw() {
     if (PlayerManager::instance_ == 0 || PlayerManager::instance_->GetCharaTop() == 0) {
         return;
     }
-    atn::Vector3 position = PlayerManager::instance_->GetCharaTop()->mPosition;
+    atn::Vector3 position = PlayerManager::instance_->GetCharaTop()->GetPosition();
 
     mLowerLayer.mAlpha = mLowerLayer.IsInside(position) ? MAX(0.2f, mLowerLayer.mAlpha - 0.05f)
                                                         : MIN(1.0f, mLowerLayer.mAlpha + 0.05f);
-    mModel.mAttributes &= ~atn::ModelBase::ATTRIBUTE_10;
+    mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_10);
     SetMaterialAlpha(mModel, "m_house_alpha", mLowerLayer.mAlpha);
     SetMaterialAlpha(mModel, "m_line_alpha", mLowerLayer.mAlpha);
     SetMaterialAlpha(mModel, "m_road_alpha", mLowerLayer.mAlpha);
@@ -138,7 +138,7 @@ void MiniMapTask::Draw() {
     float angle = 0.0f;
     switch (Config::instance_->mMiniMapRotationMode) {
     case 1:
-        angle = PlayerManager::instance_->GetCharaTop()->mRotation.y - M_PI;
+        angle = PlayerManager::instance_->GetCharaTop()->GetRotation().y - M_PI;
         break;
     case 2: {
         angle = -atn::GetRotationFromDirection(atn::RenderManager::Order()->GetCamera().GetDirection()).y - M_PI;
@@ -153,8 +153,8 @@ void MiniMapTask::Draw() {
 
     atn::DrawHelper::instance_->DrawD2UVRotateMaskCenter(
         mParam.mX + 0.5f * mParam.mWidth, mParam.mY + 0.5f * mParam.mHeight, 10.0f, 12.0f, 12.0f,
-        -(PlayerManager::instance_->GetCharaTop()->mRotation.y - M_PI), 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f,
-        0xFF395A83, &atn::DrawHelper::instance_->mWhite, &mPlayerTexture, 0);
+        -(PlayerManager::instance_->GetCharaTop()->GetRotation().y - M_PI), 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f,
+        1.0f, 0xFF395A83, &atn::DrawHelper::instance_->mWhite, &mPlayerTexture, 0);
 
     for (unsigned int i = 0; i < ICON_MAX; i++) {
         const Icon& icon = mIcons[i];
@@ -230,13 +230,13 @@ void MiniMapTask::Draw() {
 void MiniMapTask::DrawWholeMap() {
     float scale = 52.0f / mParam.mRange;
     float aspect = atn::GraphicsDevice::instance_->GetAspect();
-    int height = atn::GraphicsDevice::instance_->mHeight;
-    int width = atn::GraphicsDevice::instance_->mWidth;
+    int height = atn::GraphicsDevice::instance_->GetHeight();
+    int width = atn::GraphicsDevice::instance_->GetWidth();
     aspect = 1.0f / (aspect / ((float)width / height));
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
 
-    atn::Vector3 position = player->mPosition;
-    float rotation = player->mRotation.y - M_PI;
+    atn::Vector3 position = player->GetPosition();
+    float rotation = player->GetRotation().y - M_PI;
     position.y = 0.0f;
     position.x += -50.0f;
     position.x *= aspect;
@@ -265,8 +265,8 @@ void MiniMapTask::DrawWholeMap() {
             point.x *= aspect;
             point.z += 70.0f;
             point *= scale;
-            point.x = 0.5f * atn::GraphicsDevice::instance_->mWidth + point.x;
-            point.z = 0.5f * atn::GraphicsDevice::instance_->mHeight + point.z;
+            point.x = 0.5f * atn::GraphicsDevice::instance_->GetWidth() + point.x;
+            point.z = 0.5f * atn::GraphicsDevice::instance_->GetHeight() + point.z;
             atn::DrawHelper::instance_->DrawD2UV(point.x - 0.5f * mParam.mPointShineSize * icon.mScale,
                                                  point.z - 0.5f * mParam.mPointShineSize * icon.mScale, 10.0f,
                                                  mParam.mPointShineSize * icon.mScale,
@@ -378,7 +378,7 @@ void MiniMapTask::AddCharaIcon(CharaTask* chara, const atn::Color& color) {
             return;
         }
     }
-    int iconNo = AddIcon(chara->mPosition, color, 0.5f);
+    int iconNo = AddIcon(chara->GetPosition(), color, 0.5f);
     if (iconNo != -1 && !mCharaIcons.full()) {
         mCharaIcons.push_back(CharaIcon(chara, iconNo));
         mIcons[iconNo].mShowOutside = 0;

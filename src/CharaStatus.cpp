@@ -81,9 +81,9 @@ void CharaStatus::CalcNakedParam() {
     const db::ChapterTable* chapter = GameTask::Order() != 0 ? GameTask::Order()->mChapter : 0;
     int addLevel = 0;
     int addAttack = 0;
-    if (Config::instance_->mPlayer.mLevelCorrection != 0 && mOwner->mType == CharaTask::TYPE_ENEMY && chapter != 0 &&
+    if (Config::instance_->GetPlayerConfig().mLevelCorrection != 0 && mOwner->IsEnemy() && chapter != 0 &&
         db::GetGrowthCurve(mOwner->GetParam()->mGrowthCurveId) != 0) {
-        if (mOwner->mBoss == 1 || mOwner->GetParam()->CheckParamFlag(CharaParamBase::FLAG_BOSS_LEVEL)) {
+        if (mOwner->IsBoss() == 1 || mOwner->GetParam()->CheckParamFlag(CharaParamBase::FLAG_BOSS_LEVEL)) {
             addLevel = chapter->mAddLevel *
                            Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelMulBoss +
                        0.2f;
@@ -96,7 +96,7 @@ void CharaStatus::CalcNakedParam() {
             addLevel = MIN(addLevel, MAX(chapter->mAddLevel, 60));
         }
     }
-    if (GameTask::Order() != 0 && mOwner->mType == CharaTask::TYPE_ENEMY) {
+    if (GameTask::Order() != 0 && mOwner->IsEnemy()) {
         addLevel += GameTask::instance_->GetDungeonLevel(true);
     }
     int curveId = mOwner->GetParam()->mGrowthCurveId;
@@ -109,7 +109,7 @@ void CharaStatus::CalcNakedParam() {
     mNakedParam.mDef += mGrowth.mDef;
     mNakedParam.mMDef += mGrowth.mMDef;
     mNakedParam.mAgi += mGrowth.mAgi;
-    if (Config::instance_->mPlayer.mLevelCorrection != 0 && mOwner->mType == CharaTask::TYPE_ENEMY && chapter != 0 &&
+    if (Config::instance_->GetPlayerConfig().mLevelCorrection != 0 && mOwner->IsEnemy() && chapter != 0 &&
         db::GetGrowthCurve(mOwner->GetParam()->mGrowthCurveId) == 0) {
         mNakedParam.mMaxHP =
             mNakedParam.mMaxHP * Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mHPMul + 0.2f;
@@ -140,7 +140,7 @@ inline void CharaStatus::UpdateWeaponCondition() {
     mCondition &= ~COND_CURSE;
     mPermanentCondition &= ~COND_CURSE;
     for (unsigned int i = 0; i < mOwner->GetArmsList().size(); i++) {
-        if (mOwner->GetArmsList()[i]->mParam->mIsCursed != 0) {
+        if (mOwner->GetArmsList()[i]->GetParam()->mIsCursed != 0) {
             SetCondition(COND_CURSE, 1);
             return;
         }
@@ -154,7 +154,7 @@ void CharaStatus::CalcBaseParam() {
     }
     mBaseParam = mNakedParam;
     mBaseParam.mLv = MAX(1, mBaseParam.mLv + mLevelOffset - (CheckCondition(COND_LEVEL_DOWN) ? 3 : 0));
-    if (mOwner->mType == CharaTask::TYPE_ENEMY && (Config::instance_->mGameOver.mEasyModeType == 2 ||
+    if (mOwner->IsEnemy() && (Config::instance_->mGameOver.mEasyModeType == 2 ||
                                db::GetGrowthCurve(mOwner->GetParam()->mGrowthCurveId) == 0) &&
         GameTask::Order() != 0) {
         int num = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_RETRY_NUM);
@@ -165,22 +165,22 @@ void CharaStatus::CalcBaseParam() {
             mBaseParam.mMAtk *= rate;
         }
     }
-    if (mOwner != 0 && mOwner->mType == CharaTask::TYPE_ENEMY && mOwner->GetParam()->mGrowthCurveId >= 0) {
+    if (mOwner != 0 && mOwner->IsEnemy() && mOwner->GetParam()->mGrowthCurveId >= 0) {
         mBaseParam.mLevelAdd += mLevelAdd;
     }
-    int type = db::GetPlayerTypeFromCharaId(mOwner->mCharaId);
-    const Arms* arms = mOwner->mMainArms;
+    int type = db::GetPlayerTypeFromCharaId(mOwner->GetCharaId());
+    const Arms* arms = mOwner->GetMainArms();
     if (type == 3) {
         const Arms* subArms = mOwner->mSubArms;
         if (arms != 0 && subArms != 0) {
-            AddMeanParam(&mBaseParam, arms->mParam, subArms->mParam);
+            AddMeanParam(&mBaseParam, arms->GetParam(), subArms->GetParam());
         }
     } else if (arms != 0) {
-        AddParam(&mBaseParam, arms->mParam);
+        AddParam(&mBaseParam, arms->GetParam());
     }
     if (!MP::IsVersusBattle()) {
         for (int i = 0; i < 5; i++) {
-            const Protector* equipment = mOwner->mProtectorParts[i];
+            const Protector* equipment = mOwner->GetProtector(i);
             if (equipment != 0) {
                 AddParam(&mBaseParam, equipment->GetEquipParam());
             }
@@ -211,7 +211,7 @@ void CharaStatus::CalcBaseParam() {
     mBaseParam.mAtk = MAX(mBaseParam.mAtk + addAtk, 1.0f);
     mBaseParam.mMDef = MAX(mBaseParam.mMDef + addMDef, 1.0f);
     mBaseParam.mMAtk = MAX(mBaseParam.mMAtk + addMAtk, 1.0f);
-    if (mOwner->mType != CharaTask::TYPE_ENEMY) {
+    if (!mOwner->IsEnemy()) {
         mBaseParam.mMaxHP = MIN(mBaseParam.mMaxHP, 99999);
         mBaseParam.mDef = MIN(mBaseParam.mDef, 9999.0f);
         mBaseParam.mAtk = MIN(mBaseParam.mAtk, 9999.0f);
@@ -236,11 +236,11 @@ void CharaStatus::CalcBaseParam() {
 void CharaStatus::CalcLevelParam(CharaParamBase* param, int level, int levelOffset, int curveId) {
     param->mLv = MAX(1, level);
     int curveLevel = MAX(1, level + levelOffset);
-    if (mOwner == 0 || mOwner->mType != CharaTask::TYPE_ENEMY) {
+    if (mOwner == 0 || !mOwner->IsEnemy()) {
         param->mLv = MIN(99, MAX(1, level));
         curveLevel = MIN(99, MAX(1, level + levelOffset));
     }
-    if (gManager2 == 0 && mOwner != 0 && mOwner->mType == CharaTask::TYPE_ENEMY) {
+    if (gManager2 == 0 && mOwner != 0 && mOwner->IsEnemy()) {
         if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_SECOND_PLAYTHROUGH) == 0) {
             param->mLv = MIN(69, MAX(1, level));
             curveLevel = MIN(69, MAX(1, level + levelOffset));
@@ -255,7 +255,7 @@ void CharaStatus::CalcLevelParam(CharaParamBase* param, int level, int levelOffs
     }
     if (gManager2 != 0) {
         int limit = 60;
-        if (mOwner != 0 && mOwner->mType == CharaTask::TYPE_ENEMY) {
+        if (mOwner != 0 && mOwner->IsEnemy()) {
             limit = 120;
         }
         if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_SECOND_PLAYTHROUGH) > 0) {
@@ -351,7 +351,7 @@ void CharaStatus::UpdateLevelSkills(int playerType) {
 
 // 0x8012D180
 void CharaStatus::SetPlayerSkills() {
-    int type = db::GetPlayerTypeFromCharaId(mOwner->mCharaId);
+    int type = db::GetPlayerTypeFromCharaId(mOwner->GetCharaId());
     if (0 > type || type >= 7) {
         return;
     }
@@ -475,7 +475,7 @@ void CharaStatus::AddMeanParam(ParamCommon* param, const ParamCommon* a, const P
 // 0x8012D8B8
 void CharaStatus::ResetHpMp() {
     mHP = mBaseParam.mMaxHP;
-    if (mOwner != 0 && mOwner->mType == CharaTask::TYPE_PLAYER) {
+    if (mOwner != 0 && mOwner->IsPlayer()) {
         mMP = 0.0f;
     } else {
         mMP = mBaseParam.mMaxMP;
@@ -581,13 +581,13 @@ void CharaStatus::ApplyDamage(int damage, unsigned int condition, const db::Skil
     if (change != 0 && mOwner != 0 && GameTask::Order() != 0 && GameTask::Order()->IsBattle() &&
         BattleTask::Order() != 0) {
         if (change > 0) {
-            if (mOwner->mType == CharaTask::TYPE_ENEMY) {
+            if (mOwner->IsEnemy()) {
                 BattleTask::instance_->AddLogEvent(BattleTask::LOG_EVENT_ENEMY_BAD_CONDITION, mOwner, 0, 0);
             } else {
                 BattleTask::instance_->AddLogEvent(BattleTask::LOG_EVENT_FRIEND_BAD_CONDITION, mOwner, 0, 0);
             }
         } else if (change < 0) {
-            if (mOwner->mType == CharaTask::TYPE_ENEMY) {
+            if (mOwner->IsEnemy()) {
                 BattleTask::instance_->AddLogEvent(BattleTask::LOG_EVENT_ENEMY_BAD_CONDITION_REGIST, mOwner, 0, 0);
             } else {
                 BattleTask::instance_->AddLogEvent(BattleTask::LOG_EVENT_FRIEND_BAD_CONDITION_REGIST, mOwner, 0, 0);
@@ -616,7 +616,7 @@ inline void CharaStatus::AddSkillParam(const db::SkillBase* skill) {
 
 // 0x8012E244
 void CharaStatus::ApplyBufferedSkill(const db::SkillBase* skill) {
-    if (mOwner != 0 && mOwner->mRemote) {
+    if (mOwner != 0 && mOwner->GetRemote()) {
         AddSkillParam(skill);
         return;
     }
@@ -649,8 +649,8 @@ bool CharaStatus::IsInvincible() const {
 // The controls 13 and 14 keep the MP from rising. Inlined in 0x8012E540, the name is descriptive.
 static inline bool IsFree(const CharaTask* chara) {
     bool free = true;
-    if (chara->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM) {
-        switch (chara->mCtrlModeSub) {
+    if (chara->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM) {
+        switch (chara->GetCtrlModeSub()) {
             case CharaTask::CTRL_SUB_CHARGE:
             case CharaTask::CTRL_SUB_CHARGE_ATTACK:
                 free = false;
@@ -662,7 +662,8 @@ static inline bool IsFree(const CharaTask* chara) {
 
 // 0x8012E540
 void CharaStatus::Update() {
-    if (!CheckCondition(COND_INVINCIBLE) && (mCondition & COND_DEAD) != COND_DEAD && mOwner != 0 && !mOwner->mRemote) {
+    if (!CheckCondition(COND_INVINCIBLE) && (mCondition & COND_DEAD) != COND_DEAD && mOwner != 0 &&
+        !mOwner->GetRemote()) {
         mHP += mBaseParam.mMaxHP * mBaseParam.mHPRecovery / 30.0f;
         if (mHP < 1.0f) {
             CharaTask* attacker = 0;
@@ -679,12 +680,12 @@ void CharaStatus::Update() {
                 if (gManager2 != 0) {
                     old = gManager2->mIsOwnDamage;
                     if (!old) {
-                        gManager2->mIsOwnDamage = 1;
+                        gManager2->SetOwnDamage(1);
                     }
                 }
                 BattleTask::instance_->ExecDeadDamage(attacker, mOwner, -mOwner->GetDirection());
                 if (gManager2 != 0) {
-                    gManager2->mIsOwnDamage = old;
+                    gManager2->SetOwnDamage(old);
                 }
             } else {
                 mHP = 1.0f;
@@ -694,8 +695,8 @@ void CharaStatus::Update() {
         }
     }
     if (!CheckCondition(COND_DEAD) && !CheckCondition(COND_NO_SKILL_GAUGE)) {
-        if (mOwner != 0 && mOwner->mType == CharaTask::TYPE_PLAYER) {
-            if (mOwner->mAIData.mBattleMode != 0 && IsFree(mOwner)) {
+        if (mOwner != 0 && mOwner->IsPlayer()) {
+            if (mOwner->GetAIData()->mBattleMode != 0 && IsFree(mOwner)) {
                 float rate = BattleTask::Order() != 0 ? BattleTask::instance_->GetPlayerMPRecoveryRate(mOwner) : 1.0f;
                 if (FindBuffSP(db::wp::SP_TYPE_GAUGE_REC_UP) != 0) {
                     rate *= 1.0f + CalcBuffSPTotal(db::wp::SP_TYPE_GAUGE_REC_UP, -1) / 100.0f;
@@ -716,8 +717,8 @@ void CharaStatus::Update() {
         int bit = 1 << i;
         if (CheckCondition(bit) && mConditionTimes[i] > 0) {
             mConditionTimes[i]--;
-            if (mOwner != 0 && mOwner->mType == CharaTask::TYPE_PLAYER) {
-                if (Config::instance_->mKeyInput.IsShaken(CharaPadData::ACTION_SHAKE) &&
+            if (mOwner != 0 && mOwner->IsPlayer()) {
+                if (Config::instance_->GetKeyInput().IsShaken(CharaPadData::ACTION_SHAKE) &&
                     (bit & COND_PARALYSIS) == bit) {
                     mConditionTimes[i] -= 4;
                 }
@@ -727,7 +728,7 @@ void CharaStatus::Update() {
                 ClearCondition(1 << i);
                 if ((bit & COND_POISON) == bit) {
                     atn::Vector3 direction(0.0f, 0.0f, -0.001f);
-                    direction.Transform(atn::RotMatrixY(mOwner->mRotation.y));
+                    direction.Transform(atn::RotMatrixY(mOwner->GetRotation().y));
                     mOwner->SetDead();
                     mOwner->StartKnockdown(direction, -1, 0);
                 } else if ((bit & (1 << 31)) == bit) {
@@ -751,7 +752,7 @@ void CharaStatus::Update() {
                     mOwner->EndLevelDown();
                 } else if ((bit & COND_SLIP) == bit) {
                     if (BattleTask::Order() != 0) {
-                        BattleTask::Order()->StopSlipEfp(&mOwner->mModel);
+                        BattleTask::Order()->StopSlipEfp(mOwner->GetModel());
                     }
                 }
             }
@@ -766,7 +767,7 @@ void CharaStatus::Update() {
                     if (BattleTask::Order() != 0) {
                         BattleTask::Order()->PopupDamage(result, mOwner->GetPopupDefaultPos(), 0, mOwner, 0, 0);
                     }
-                    if (mOwner == 0 || !mOwner->mRemote) {
+                    if (mOwner == 0 || !mOwner->GetRemote()) {
                         ApplyDamage(result.mAmount, 0, 0);
                     }
                 }
@@ -775,8 +776,8 @@ void CharaStatus::Update() {
     }
     if (SkillEffectManager::GetInstance() != 0 && !SkillEffectManager::GetInstance()->IsPausedTask() &&
         !SkillEffectManager::GetInstance()->IsFreezeTask() && HasTensionTime() &&
-        !(mOwner->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
-          mOwner->mCtrlModeSub == CharaTask::CTRL_SUB_OVERDRIVE)) {
+        !(mOwner->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM &&
+          mOwner->GetCtrlModeSub() == CharaTask::CTRL_SUB_OVERDRIVE)) {
         mTensionTime -= atn::RenderConfig::instance_->GetFrameStep();
     }
     db::wp::BuffSP* buff = mBuffSPs.begin();
@@ -814,7 +815,7 @@ void CharaStatus::AddTension(float rate) {
     float before = mTension;
     rate *= mTensionRate;
     rate *= 1.0f + CalcBuffSPTotal(db::wp::SP_TYPE_TENSIONUP, -1) / 100.0f;
-    if (mOwner != 0 && mOwner->mCharaId == db::CHARA_ID_ELZA) {
+    if (mOwner != 0 && mOwner->GetCharaId() == db::CHARA_ID_ELZA) {
         rate *= sRates[MIN(4, mGrowth.mEffectValues[0])];
     }
     mTension += rate;
@@ -828,7 +829,7 @@ void CharaStatus::AddExplosion(float rate) {
     if (GameTask::Order() != 0 && !GameTask::Order()->IsBattle()) {
         return;
     }
-    if (mOwner == 0 || !mOwner->mAttractHate) {
+    if (mOwner == 0 || !mOwner->GetAttractHate()) {
         return;
     }
     if (!IsLearnedSkill(db::SKILL_GROWTH_GATHERING_BURST_1, 0)) {
@@ -850,13 +851,13 @@ void CharaStatus::AddExplosion(float rate) {
     int after = GetExplosionStage();
     if (before < after && after > 1 && BattleTask::Order() != 0) {
         BattleTask::instance_->StopExplosionLevelEfp(mOwner);
-        BattleTask::instance_->PlayExplosionLevelEfp(mOwner, &mOwner->mModel, after - 1);
+        BattleTask::instance_->PlayExplosionLevelEfp(mOwner, mOwner->GetModel(), after - 1);
     }
 }
 
 // 0x8012F3D8
 int CharaStatus::GetExplosionStage() const {
-    if (mOwner == 0 || !mOwner->mAttractHate) {
+    if (mOwner == 0 || !mOwner->GetAttractHate()) {
         return 0;
     }
     if (mExplosion < 0.0f) {
@@ -896,8 +897,8 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
     unsigned int immune = mImmuneCondition | mSkillImmuneCondition;
     if ((before & COND_DEAD) == COND_DEAD && (mCondition & COND_DEAD) != COND_DEAD) {
         mOwner->SetTaskPause(0);
-        mOwner->mActionMode = CharaTask::ACTION_MODE_NORMAL;
-        if (mOwner->mType == CharaTask::TYPE_PLAYER) {
+        mOwner->StoreActionMode(CharaTask::ACTION_MODE_NORMAL);
+        if (mOwner->IsPlayer()) {
             mOwner->StartRevival(45);
         } else {
             mOwner->StartRevival(15);
@@ -1025,10 +1026,10 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
             (mCondition & COND_SHADE) != COND_SHADE &&
             (mCondition & COND_DIZZY) != COND_DIZZY && (mCondition & COND_PARALYSIS) != COND_PARALYSIS &&
             (mCondition & COND_SLEEP) != COND_SLEEP) {
-            if (mOwner->mType == CharaTask::TYPE_ENEMY) {
+            if (mOwner->IsEnemy()) {
                 mOwner->StartCharm(0);
                 change = 1;
-            } else if (mOwner->mType == CharaTask::TYPE_PLAYER || mOwner->mType == CharaTask::TYPE_FRIEND) {
+            } else if (mOwner->IsPlayer() || mOwner->IsFriend()) {
                 mOwner->StartCharm(1);
                 change = 1;
             }
@@ -1041,7 +1042,8 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
         }
     }
     if ((before & COND_SLEEP) == COND_SLEEP && (mCondition & COND_SLEEP) != COND_SLEEP) {
-        if (mOwner->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM && mOwner->mCtrlModeSub == CharaTask::CTRL_SUB_SLEEP) {
+        if (mOwner->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM &&
+            mOwner->GetCtrlModeSub() == CharaTask::CTRL_SUB_SLEEP) {
             mOwner->StartRestoreSleep();
         }
     } else if ((before & COND_SLEEP) != COND_SLEEP && (mCondition & COND_SLEEP) == COND_SLEEP) {
@@ -1142,7 +1144,7 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
         mOwner->EndGuardBreak();
     } else if ((before & COND_GUARD_BREAK) != COND_GUARD_BREAK && (mCondition & COND_GUARD_BREAK) == COND_GUARD_BREAK) {
         if ((immune & COND_GUARD_BREAK) == 0) {
-            BattleTask::Order()->PlayDefenseDownStartEfp(mOwner, &mOwner->mModel);
+            BattleTask::Order()->PlayDefenseDownStartEfp(mOwner, mOwner->GetModel());
             SetConditionWithTime(COND_GUARD_BREAK, time > 0 ? time : 600, permanent);
             mOwner->StartGuardBreak();
             if (permanent != 0) {
@@ -1159,7 +1161,7 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
     } else if ((before & COND_SHIELD_BREAK) != COND_SHIELD_BREAK &&
                (mCondition & COND_SHIELD_BREAK) == COND_SHIELD_BREAK) {
         if ((immune & COND_SHIELD_BREAK) == 0) {
-            BattleTask::Order()->PlayDefenseDownStartEfp(mOwner, &mOwner->mModel);
+            BattleTask::Order()->PlayDefenseDownStartEfp(mOwner, mOwner->GetModel());
             if (show != 0) {
                 BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), COND_SHIELD_BREAK);
             }
@@ -1215,12 +1217,13 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
     }
     if ((before & COND_SLIP) == COND_SLIP && (mCondition & COND_SLIP) != COND_SLIP) {
         if (BattleTask::Order() != 0) {
-            BattleTask::Order()->StopSlipEfp(&mOwner->mModel);
+            BattleTask::Order()->StopSlipEfp(mOwner->GetModel());
         }
     } else if ((before & COND_SLIP) != COND_SLIP && (mCondition & COND_SLIP) == COND_SLIP) {
         if ((immune & COND_SLIP) == 0) {
             if (BattleTask::Order() != 0) {
-                BattleTask::Order()->PlaySlipEfp(&mOwner->mModel, &mOwner->mModel, mOwner->GetConditionEffScale());
+                BattleTask::Order()->PlaySlipEfp(mOwner->GetModel(), mOwner->GetModel(),
+                                                 mOwner->GetConditionEffScale());
             }
             SetConditionWithTime(COND_SLIP, time > 0 ? time : 240, permanent);
             if (show != 0) {
@@ -1234,16 +1237,16 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
     }
     if (mOwner != 0 && BattleTask::Order() != 0 && show != 0) {
         atn::Vector3 position;
-        const atn::Matrix3x4* matrix = mOwner->mModel.GetNodeMatrix("spine1");
+        const atn::Matrix3x4* matrix = mOwner->GetModel()->GetNodeMatrix("spine1");
         if (matrix == 0) {
-            matrix = mOwner->mModel.GetNodeMatrix("hips");
+            matrix = mOwner->GetModel()->GetNodeMatrix("hips");
         }
         if (matrix != 0) {
             position = atn::GetTranslation(*matrix);
         } else {
-            position = mOwner->mPosition;
+            position = mOwner->GetPosition();
         }
-        BattleTask::instance_->PlayConditionEffect(position, mOwner->mRotation, before, mCondition, mOwner);
+        BattleTask::instance_->PlayConditionEffect(position, mOwner->GetRotation(), before, mCondition, mOwner);
     }
     return change;
 }
@@ -1362,7 +1365,7 @@ int CharaStatus::CalcLevel(int useTableInMp) const {
         level += GameTask::Order()->GetDungeonLevel(true);
     }
     if (db::GetGrowthCurve(mOwner->GetParam()->mGrowthCurveId) != 0) {
-        if (mOwner->mBoss == 1 || mOwner->GetParam()->CheckParamFlag(CharaParamBase::FLAG_BOSS_LEVEL)) {
+        if (mOwner->IsBoss() == 1 || mOwner->GetParam()->CheckParamFlag(CharaParamBase::FLAG_BOSS_LEVEL)) {
             level += Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelAddBoss;
         } else {
             level += Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelAdd;
@@ -1370,7 +1373,7 @@ int CharaStatus::CalcLevel(int useTableInMp) const {
     }
     level += (int)mGrowth.mLv;
     if (gManager2 == 0 || useTableInMp != 0) {
-        const LevelEntry* entry = FindLevelEntry(mOwner->mCharaId);
+        const LevelEntry* entry = FindLevelEntry(mOwner->GetCharaId());
         if (entry != 0) {
             if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_SECOND_PLAYTHROUGH) == 0) {
                 level = entry->mLevel0;
@@ -1379,7 +1382,7 @@ int CharaStatus::CalcLevel(int useTableInMp) const {
             }
         }
     }
-    if (gManager2 == 0 && mOwner != 0 && mOwner->mType == CharaTask::TYPE_ENEMY) {
+    if (gManager2 == 0 && mOwner != 0 && mOwner->IsEnemy()) {
         if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_SECOND_PLAYTHROUGH) == 0) {
             level = MIN(69, MAX(1, level));
         } else {
@@ -1619,7 +1622,7 @@ void CharaStatus::ApplyDoping(const db::Item* item, int growthKind) {
 
 // 0x8013459C
 void CharaStatus::SetRandomLevelAdd() {
-    if (Config::instance_->mPlayer.mLvBonusEnemyRandOfs == 0) {
+    if (Config::instance_->GetPlayerConfig().mLvBonusEnemyRandOfs == 0) {
         return;
     }
     bool enable = false;
@@ -1711,7 +1714,7 @@ CharaParamBase CharaStatus::CalcEquipParam(int playerType, int kind0, int slot0,
     param.mMDef += mGrowth.mMDef;
     param.mAgi += mGrowth.mAgi;
     param.mLv = MAX(1, param.mLv + mLevelOffset - (CheckCondition(COND_LEVEL_DOWN) ? 3 : 0));
-    const PlayerEquipInfo& equipment = Inventory::instance_->mEquipInfos[playerType];
+    const PlayerEquipInfo& equipment = Inventory::instance_->GetEquipInfo(playerType);
     if (playerType == db::PLAYER_TYPE_SEIREN) {
         int weapon0 = equipment.mWeapon[0].mNumber;
         if (kind0 == 1 && slot0 == 0) {

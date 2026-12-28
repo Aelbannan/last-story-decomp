@@ -171,7 +171,7 @@ void Sequence::StartEvent() {
                     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0;
                          enemy = enemy->GetNext()) {
                         if (!enemy->IsFreezeTask()) {
-                            GameTask::instance_->GetCurrentScene()->AddFreezeParam(2, enemy->mScriptID);
+                            GameTask::instance_->GetCurrentScene()->AddFreezeParam(2, enemy->GetScriptId());
                             enemy->SetVisible(0);
                         }
                     }
@@ -240,7 +240,7 @@ void Sequence::StartEvent() {
         if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0 && PlayerManager::instance_ != 0) {
             PlayerTask* player = PlayerManager::instance_->GetCharaTop();
             if (player != 0) {
-                GameTask::instance_->GetCurrentMap()->SetHidingPartsVisible(1, player->mPosition);
+                GameTask::instance_->GetCurrentMap()->SetHidingPartsVisible(1, player->GetPosition());
             }
         }
     }
@@ -401,12 +401,12 @@ void Sequence::UpdateState() {
                 }
             } else {
                 mDemoEnd->SetTaskPause(0);
-                if (mDemoEnd->IsFinished() && Config::instance_->mKeyInput.Press(CharaPadData::ACTION_DECIDE)) {
+                if (mDemoEnd->IsFinished() && Config::instance_->GetKeyInput().Press(CharaPadData::ACTION_DECIDE)) {
                     mDemoEnd->SetTimerStep(-1.5f);
                     mDemoEndFrames = 30;
                     atn::FadeColor* fade = atn::FadeColor::SetTask(this, 30, 0xFFFFFFFF, 0xFF000000);
                     fade->mActive = 1;
-                    fade->mHold = 10;
+                    fade->SetHold(10);
                     fade->mDeleteAtEnd = 1;
                     fade->mDepth = -0.01f;
                 }
@@ -511,14 +511,14 @@ void Sequence::LoadResources() {
                 Cut* cut = GetCut(i);
                 for (int j = 0; j < cut->GetSectionCount(); j++) {
                     Section* section = cut->GetSection(j);
-                    if (section->mType == ActionType::CATEGORY_ACTOR) {
+                    if (section->GetType() == ActionType::CATEGORY_ACTOR) {
                         for (int k = 0; k < section->GetChannelCount(); k++) {
                             Channel* channel = section->GetChannel(k);
                             if (channel->mType == ActionType::TYPE_ACTOR_SETTING) {
                                 for (int l = 0; l < channel->GetActionCount(); l++) {
                                     Action* action = channel->GetAction(l);
                                     if (action->GetParamInt(0) == ActionActorSetting::TYPE_EQUIP) {
-                                        Actor* actor = mActors.Find(section->mId);
+                                        Actor* actor = mActors.Find(section->GetId());
                                         int category = action->GetParam(1)->mShort[1];
                                         actor->HasEquipment(category, action->GetParam(1)->mShort[0]);
                                     }
@@ -676,8 +676,8 @@ void Sequence::ReleaseResources(int deleteTasks) {
 Cut* Sequence::AddCut() {
     int id = 0;
     for (int i = 0; i < (int)mCuts.size(); i++) {
-        if (mCuts[i]->mId >= id) {
-            id = mCuts[i]->mId + 1;
+        if (mCuts[i]->GetId() >= id) {
+            id = mCuts[i]->GetId() + 1;
         }
     }
     mCuts.push_back(boost::shared_ptr<Cut>(new (MEMORY_TAG_4, "", "", 0) Cut(this, id)));
@@ -825,11 +825,11 @@ void Sequence::SetText(int index, const GameMessage* message, int layout, int al
 
 void Sequence::DrawText(const wchar_t* text, float x, float y, float alpha, int layout, int align, unsigned int color,
                         unsigned int flags) {
-    if (layout == 0 && align == 0 && SetConfig::instance_->mEventUI.mShowDialog == 0) {
+    if (layout == 0 && align == 0 && SetConfig::instance_->GetEventUI().mShowDialog == 0) {
         return;
     }
-    float width = atn::GraphicsDevice::instance_->mWidth;
-    float height = atn::GraphicsDevice::instance_->mHeight;
+    float width = atn::GraphicsDevice::instance_->GetWidth();
+    float height = atn::GraphicsDevice::instance_->GetHeight();
     int length = wcslen(text);
     if (length == 0) {
         return;
@@ -951,8 +951,8 @@ void Sequence::MarkUnusedActors() {
         Cut* cut = GetCut(i);
         for (int j = 0; j < cut->GetSectionCount(); j++) {
             Section* section = cut->GetSection(j);
-            if (section->mType == ActionType::CATEGORY_ACTOR) {
-                Actor* actor = GetActors().Find(section->mId);
+            if (section->GetType() == ActionType::CATEGORY_ACTOR) {
+                Actor* actor = GetActors().Find(section->GetId());
                 if (actor != 0) {
                     actor->mIsUnused = 0;
                 }

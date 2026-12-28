@@ -366,7 +366,7 @@ void CalcLocatorMatrix(const Locator* locator, const Matrix3x4* local, Matrix3x4
 
 // 0x8022D078
 void NB_EFF_DIRECTOR::Update(float step) {
-    step *= RenderConfig::instance_->mFrameSpeed;
+    step *= RenderConfig::instance_->GetFrameStep();
     sStep = 1.0f;
     sFullStep = 1;
     while (step > 0.0f) {
@@ -425,7 +425,7 @@ int IsDrawn(const Emitter* emitter, int drawGroup) {
     }
     unsigned int flags = emitter->mParam->mFlags;
     unsigned int layer = flags & EffectParam::FLAG_LAYER_MASK;
-    switch (RenderManager::instance_->mKind) {
+    switch (RenderManager::instance_->GetKind()) {
         case 4:
             if ((emitter->mFlags & Emitter::FLAG_REFLECT) != Emitter::FLAG_REFLECT) {
                 return 0;
@@ -473,7 +473,7 @@ int IsDrawn(const Emitter* emitter, int drawGroup) {
 
 // 0x8022D478
 void NB_EFF_DIRECTOR::DrawParticles(int drawGroup) {
-    const Camera& camera = RenderManager::instance_->mCamera;
+    const Camera& camera = RenderManager::instance_->GetCamera();
     Emitter* emitter = GetFirstEmitter();
     while (mBusy != 0) {
     }
@@ -487,28 +487,28 @@ void NB_EFF_DIRECTOR::DrawParticles(int drawGroup) {
         Sphere sphere;
         sphere.mCenter = emitter->mPosition;
         sphere.mRadius = emitter->mRadius;
-        Scene* scene = RenderManager::instance_->mScene;
+        Scene* scene = RenderManager::instance_->GetScene();
         Sphere sceneSphere;
-        if (RenderManager::instance_->mKind == 4) {
+        if (RenderManager::instance_->GetKind() == 4) {
             // BUG: sceneSphere is set only below.
             scene = RenderManager::instance_->FindScene(sceneSphere);
             if (scene == 0) {
-                scene = RenderManager::instance_->mScene;
+                scene = RenderManager::instance_->GetScene();
             }
             sceneSphere = sphere;
             sphere.mCenter.Transform(scene->mReflectMatrix);
         }
-        if (!camera.mFrustum.IsInside(sphere)) {
+        if (!camera.GetFrustum().IsInside(sphere)) {
             continue;
         }
-        if (RenderManager::instance_->mKind == 4) {
+        if (RenderManager::instance_->GetKind() == 4) {
             view = camera.mViewMtx * scene->mReflectMatrix;
             inverseView = GetInverse(view);
         } else if ((emitter->mParam->mFlags & EffectParam::FLAG_FOG) == EffectParam::FLAG_FOG) {
             // BUG: sceneSphere is never set in this case.
             scene = RenderManager::instance_->FindScene(sceneSphere);
             if (scene == 0) {
-                scene = RenderManager::instance_->mScene;
+                scene = RenderManager::instance_->GetScene();
             }
         }
         emitter->mFlags |= Emitter::FLAG_4000;
@@ -685,7 +685,7 @@ void DrawParticle(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, co
         matrix.SetTranslation(position.x, position.y, position.z);
         centerX = 1.0f - centerX;
     } else if ((param->mFlags & EffectParam::FLAG_UPRIGHT) != 0) {
-        matrix = EulerMatrixYXZ(0.0f, RenderManager::instance_->mCamera.mRotation.y, -particle->mRotation.z);
+        matrix = EulerMatrixYXZ(0.0f, RenderManager::instance_->GetCamera().GetRotation().y, -particle->mRotation.z);
         rect.x += rect.z;
         rect.z = -rect.z;
         matrix.SetTranslation(position.x, position.y, position.z);
@@ -696,7 +696,7 @@ void DrawParticle(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, co
         }
     } else if ((param->mFlags & EffectParam::FLAG_UPRIGHT_LOCAL) != 0) {
         Matrix3x4 rotation =
-            EulerMatrixYXZ(0.0f, RenderManager::instance_->mCamera.mRotation.y, -particle->mRotation.z);
+            EulerMatrixYXZ(0.0f, RenderManager::instance_->GetCamera().GetRotation().y, -particle->mRotation.z);
         rect.x += rect.z;
         rect.z = -rect.z;
         matrix = particle->mMatrix * rotation;
@@ -946,7 +946,7 @@ void NB_EFF_DIRECTOR::ReduceByDistance(const Emitter* emitter, const EffectParam
     int newNum = *num;
     if ((param->mDistanceFlags & EffectParam::DISTANCE_FLAG_FEWER) != 0 && param->mDistanceStart > 0.0f) {
         float rate = 1.0f;
-        float distance = (RenderManager::instance_->mCamera.mPosition - GetTranslation(*matrix)).GetLength();
+        float distance = (RenderManager::instance_->GetCamera().GetPosition() - GetTranslation(*matrix)).GetLength();
         if (distance > param->mDistanceStart) {
             float value = (distance - param->mDistanceStart) / param->mDistanceRange;
             if (value > 1.0f) {

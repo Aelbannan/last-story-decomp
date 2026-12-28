@@ -64,7 +64,7 @@ void LoadPlayerParam() {
 }
 
 const PlayerSkillParam* GetPlayerSkillParam(const CharaTask* chara) {
-    int playerType = db::GetPlayerTypeFromCharaId(chara->mCharaId);
+    int playerType = db::GetPlayerTypeFromCharaId(chara->GetCharaId());
     int level = chara->mStatus.mNakedParam.mLv;
     return GetPlayerSkillParam(playerType, level);
 }
@@ -99,7 +99,7 @@ int GetPlayerSkillId(const CharaTask* chara, int index) {
     if (chara == 0) {
         return 0;
     }
-    int playerType = db::GetPlayerTypeFromCharaId(chara->mCharaId);
+    int playerType = db::GetPlayerTypeFromCharaId(chara->GetCharaId());
     int level = chara->mStatus.mNakedParam.mLv;
     return GetPlayerSkillNumber(playerType, level, index);
 }
@@ -108,7 +108,7 @@ const db::Skill* GetCharaSkill(const CharaTask* chara, int index) {
     if (chara == 0) {
         return 0;
     }
-    int playerType = db::GetPlayerTypeFromCharaId(chara->mCharaId);
+    int playerType = db::GetPlayerTypeFromCharaId(chara->GetCharaId());
     int level = chara->mStatus.mNakedParam.mLv;
     return db::GetPlayerSkill(playerType, level, index);
 }

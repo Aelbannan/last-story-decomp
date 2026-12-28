@@ -492,7 +492,7 @@ void ShopIdentify::DrawDetails(Entry* entry, int showHelp) {
         } else {
             MenuCommonTask::GetInstance()->SetHelp(GetMenuText(1, ID_SHOP_UNAPPRAISED_DESC), 0);
         }
-        if (Config::instance_->mUI.mShowItemName != 0) {
+        if (Config::instance_->GetUI().mShowItemName != 0) {
             gMenuCommonTask->DrawItemName(entry->mItemId);
         }
     }

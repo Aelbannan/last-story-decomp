@@ -105,7 +105,7 @@ bool Em314Ivy::Query() {
     StartIdle();
 
     // Collects the points of the scene that are connected with the nearest one, then the neighbours of those.
-    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mScene : 0;
+    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentScene() : 0;
     if (scene != 0) {
         int no = scene->FindMovePoint(mPosition, 0, 0, mAIData.mPointMove.mMovePointType, -1.0f, 1);
         if (no > 0) {
@@ -222,8 +222,8 @@ int Em314Ivy::PreDamaged(AttackInfo& info) {
 }
 
 void Em314Ivy::DamagedSub(AttackInfo& info) {
-    if (mStrong == 0 || (mCaughtChara != 0 && mCaughtChara->mType != TYPE_PLAYER) || info.mResult.mDefeated ||
-        (mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+    if (mStrong == 0 || (mCaughtChara != 0 && !mCaughtChara->IsPlayer()) || info.mResult.mDefeated ||
+        mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
         if (mActionMode == ACTION_MODE_CATCH || mActionMode == ACTION_MODE_RELEASE) {
             mIsHit = 1;
         } else {
@@ -231,7 +231,7 @@ void Em314Ivy::DamagedSub(AttackInfo& info) {
             mIsHit = 1;
         }
     }
-    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
         mStatus.ResetHpMp();
         mCharaFlags |= CHARA_FLAG_UNTARGETABLE;
     }
@@ -305,7 +305,7 @@ void Em314Ivy::SetActionMode(int mode) {
     case ACTION_MODE_HIDDEN: {
         ClearBufferedSkills();
         if (mAppearPoints.size() != 0 && mRandomPosition) {
-            const GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mScene : 0;
+            const GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentScene() : 0;
             if (scene != 0) {
                 mPosition = scene->GetRandomMovePosition(mAppearPoints[rand() % mAppearPoints.size()]->mNumber);
             }
@@ -320,9 +320,9 @@ void Em314Ivy::SetActionMode(int mode) {
     case ACTION_MODE_HOLD:
         PlayMotion(320, 1.0f, 0.0f, 1, 1);
         if (mCaughtChara != 0) {
-            mCaughtChara->mModel.SetMotion(0, 472, 0.0f, 1, 0, 0.1f, 1);
+            mCaughtChara->GetModel()->SetMotion(0, 472, 0.0f, 1, 0, 0.1f, 1);
             chr::ControlCaught* control = static_cast<chr::ControlCaught*>(mCaughtChara->mControl.get());
-            if (control != 0 && (mStrong == 0 || mCaughtChara->mType != TYPE_PLAYER)) {
+            if (control != 0 && (mStrong == 0 || !mCaughtChara->IsPlayer())) {
                 control->mLeverEnabled = true;
                 control->mReleaseEnabled = mRandomPosition == 1;
             }
@@ -471,13 +471,13 @@ void Em314Ivy::UpdateAction() {
             return;
         case ACTION_MODE_CATCH: {
             mModel.SetMotionSpeed(0, motionSpeed);
-            if (mStrong && mCaughtChara != 0 && mCaughtChara->mType == TYPE_PLAYER && GameTask::instance_ != 0) {
+            if (mStrong && mCaughtChara != 0 && mCaughtChara->IsPlayer() && GameTask::instance_ != 0) {
                 GameTask::instance_->mBattleViewButtonTime = 2;
             }
             float frame = mModel.GetMotionFrame(0);
             if (mCaughtChara == 0 && 22.0f <= frame && frame <= 30.0f) {
                 if (mAIData.mTarget != 0) {
-                    mTargetSquareDistance = (mAIData.mTarget->mPosition - mPosition).GetSquareLength();
+                    mTargetSquareDistance = (mAIData.mTarget->GetPosition() - mPosition).GetSquareLength();
                 }
                 if (mTargetSquareDistance < mCatchDistance * mCatchDistance) {
                     CatchChara(mAIData.mTarget);
@@ -492,7 +492,7 @@ void Em314Ivy::UpdateAction() {
                 }
             }
             if (mCaughtChara == 0 && mAIData.mTarget != 0) {
-                atn::Vector3 direction = mAIData.mTarget->mPosition - mPosition;
+                atn::Vector3 direction = mAIData.mTarget->GetPosition() - mPosition;
                 if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
                     direction.Normalize();
                 }
@@ -504,7 +504,7 @@ void Em314Ivy::UpdateAction() {
         }
         case ACTION_MODE_HOLD: {
             mModel.SetMotionSpeed(0, motionSpeed);
-            if (mStrong && mCaughtChara != 0 && mCaughtChara->mType == TYPE_PLAYER && GameTask::instance_ != 0) {
+            if (mStrong && mCaughtChara != 0 && mCaughtChara->IsPlayer() && GameTask::instance_ != 0) {
                 GameTask::instance_->mBattleViewButtonTime = 2;
             }
             if (mAction.mTimer > (int)(mHoldDamageInterval / mStatus.GetMotionSpeedRate())) {
@@ -515,7 +515,7 @@ void Em314Ivy::UpdateAction() {
                     if (mCaughtChara != 0 && GameVoice::instance_ != 0 && rand() % 2 == 0) {
                         GameVoice::instance_->PlayBattleVoice(mCaughtChara, db::VoiceTable::VOICE_PAIN, 0, 1.0f, 10.0f);
                     }
-                    if (mCaughtChara != 0 && mCaughtChara->mType == TYPE_PLAYER && mStrong &&
+                    if (mCaughtChara != 0 && mCaughtChara->IsPlayer() && mStrong &&
                         Inventory::instance_ != 0) {
                         Inventory::instance_->SubMoney(10);
                         BattleTask::Order()->PlayExplodeEfp(9005, 0, 0, 0, mCaughtChara->GetCapsuleCenter(),
@@ -533,10 +533,8 @@ void Em314Ivy::UpdateAction() {
                 }
             }
             if (mCaughtChara == 0 || !mCaughtChara->IsLiving() || mCaughtChara->IsUntargetable() ||
-                mCaughtChara->mCtrlMode != CONTROL_MODE_PROGRAM || mCaughtChara->mCtrlModeSub != CTRL_SUB_CAUGHT ||
-                !CanFight() ||
-                mIsHit ||
-                rest <= 0) {
+                mCaughtChara->GetCtrlMode() != CONTROL_MODE_PROGRAM ||
+                mCaughtChara->GetCtrlModeSub() != CTRL_SUB_CAUGHT || !CanFight() || mIsHit || rest <= 0) {
                 mAction.mIsEnd = 1;
                 mAction.mNextMode = GetReleaseMode();
             }
@@ -563,7 +561,7 @@ void Em314Ivy::UpdateAction() {
     } else {
         MoveWithTurn(distance, rotation, mMoveSpeed * speed, 0);
     }
-    if (GameTask::instance_ != 0 && GameTask::instance_->mState == GameTask::STATE_EVENT && mCaughtChara != 0) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->GetState() == GameTask::STATE_EVENT && mCaughtChara != 0) {
         if (mCaughtChara->mAttachMatrix == mCatchPointMatrix) {
             mCaughtChara->mAttachMatrix = 0;
         }
@@ -584,8 +582,8 @@ void Em314Ivy::FindTargetWhileHidden() {
         if (!player->IsLiving() || player->IsUntargetable()) {
             continue;
         }
-        if (player->mCtrlMode == CONTROL_MODE_PROGRAM) {
-            switch (player->mCtrlModeSub) {
+        if (player->GetCtrlMode() == CONTROL_MODE_PROGRAM) {
+            switch (player->GetCtrlModeSub()) {
             case CTRL_SUB_CAUGHT:
             case 0x12:
             case CTRL_SUB_RELEASE:
@@ -602,7 +600,7 @@ void Em314Ivy::FindTargetWhileHidden() {
                 continue;
             }
         }
-        float distance = (player->mPosition - mPosition).GetSquareLength();
+        float distance = (player->GetPosition() - mPosition).GetSquareLength();
         if (distance < mTargetSquareDistance) {
             mAIData.mTarget = player;
             mTargetSquareDistance = distance;
@@ -636,10 +634,10 @@ void Em314Ivy::CatchChara(CharaTask* chara) {
             }
         }
     }
-    if (GameTask::instance_ != 0 && mCaughtChara->mType != TYPE_ENEMY) {
-        SetEventFlag(mCatchNotifyFlag, mCaughtChara->mType == TYPE_PLAYER ? -1 : mCaughtChara->mScriptID);
+    if (GameTask::instance_ != 0 && !mCaughtChara->IsEnemy()) {
+        SetEventFlag(mCatchNotifyFlag, mCaughtChara->IsPlayer() ? -1 : mCaughtChara->GetScriptId());
     }
-    PlaySe(0, mCaughtChara->mPosition);
+    PlaySe(0, mCaughtChara->GetPosition());
     if (GameVoice::instance_ != 0) {
         GameVoice::instance_->PlayBattleVoice(mCaughtChara, db::VoiceTable::VOICE_PAIN, 0, 1.0f, 10.0f);
     }
@@ -649,7 +647,7 @@ void Em314Ivy::ThrowCaughtChara() {
     if (mCaughtChara == 0) {
         return;
     }
-    if (mCaughtChara->mType == TYPE_PLAYER && mStrong && BattleTask::instance_ != 0 && Inventory::instance_ != 0) {
+    if (mCaughtChara->IsPlayer() && mStrong && BattleTask::instance_ != 0 && Inventory::instance_ != 0) {
         int amount = Inventory::instance_->mMoney / 3;
         Inventory::instance_->SubMoney(amount);
         for (int i = 0; i < 5; i++) {
@@ -662,7 +660,7 @@ void Em314Ivy::ThrowCaughtChara() {
     force *= mReleaseForce;
     force.y += 0.25f * mReleaseForce;
     int motionNo = -1;
-    if (mCaughtChara->mModel.GetMotion(58)) {
+    if (mCaughtChara->GetModel()->GetMotion(58)) {
         motionNo = 58;
     }
     mCaughtChara->StartKnockdown(force, motionNo, 0);

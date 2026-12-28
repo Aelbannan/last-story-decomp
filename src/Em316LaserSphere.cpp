@@ -119,8 +119,8 @@ bool Em316LaserSphere::Query() {
         for (int i = 0; i < 3; i++) {
             mAfterimageModels[i].SetMaterialState(3, 0, 0, 0, 0);
             atn::ModelBase& model = mAfterimageModels[i];
-            model.mPose.mColor = atn::Color(1.0f, 1.0f, 1.0f, atn::Lerp(1.0f, 0.0f, (i + 1) / 4.0f));
-            mAfterimageModels[i].mAttributes |= atn::ModelBase::ATTRIBUTE_10;
+            model.SetColor(atn::Color(1.0f, 1.0f, 1.0f, atn::Lerp(1.0f, 0.0f, (i + 1) / 4.0f)));
+            mAfterimageModels[i].SetAttribute(atn::ModelBase::ATTRIBUTE_10);
         }
         return true;
     }
@@ -289,7 +289,7 @@ void Em316LaserSphere::CountPlayerSpheres() {
     std::vector<int> counts;
     for (unsigned int i = 0; i < spheres.size(); i++) {
         Em316LaserSphere* sphere = spheres[i];
-        if (charaId != sphere->GetOwnerPlayer()->mCharaId) {
+        if (charaId != sphere->GetOwnerPlayer()->GetCharaId()) {
             sphere->mUnk14C4 = 0;
             count = 0;
             sphere->mUnk14C8 = 0;
@@ -300,25 +300,25 @@ void Em316LaserSphere::CountPlayerSpheres() {
             sphere->mUnk14C4 = 1;
             sphere->mUnk14C8 = count;
         }
-        charaId = sphere->GetOwnerPlayer()->mCharaId;
+        charaId = sphere->GetOwnerPlayer()->GetCharaId();
     }
     charaId = -1;
     int index = -1;
     for (unsigned int i = 0; i < spheres.size(); i++) {
         Em316LaserSphere* sphere = spheres[i];
-        if (charaId != sphere->GetOwnerPlayer()->mCharaId) {
+        if (charaId != sphere->GetOwnerPlayer()->GetCharaId()) {
             index++;
             sphere->mUnk14CC = counts[index];
         } else {
             sphere->mUnk14CC = counts[index];
         }
-        charaId = sphere->GetOwnerPlayer()->mCharaId;
+        charaId = sphere->GetOwnerPlayer()->GetCharaId();
     }
 }
 
 void Em316LaserSphere::SelectTarget() {
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-    if (player->mAttractHate) {
+    if (player->GetAttractHate()) {
         mAIData.mPrevTarget = mAIData.mTarget;
         mTargetMode = TARGET_MODE_NONE;
         mTargetChara = player;
@@ -363,7 +363,7 @@ void Em316LaserSphere::SelectAction() {
         int wait = mMoveWait;
         wait += rand() % mMoveWait;
         if (mStatus.IsSlow() ||
-            (mStatus.mCondition & CharaStatus::COND_GATHERING_SLOW) == CharaStatus::COND_GATHERING_SLOW) {
+            mStatus.CheckCondition(CharaStatus::COND_GATHERING_SLOW)) {
             wait *= 3;
         }
         if (mMoveTimer > wait) {
@@ -387,10 +387,10 @@ void Em316LaserSphere::UpdateColliCapsule() {
 bool Em316LaserSphere::Move() {
     float speed = 0.34f;
     if (mStatus.IsSlow() ||
-        (mStatus.mCondition & CharaStatus::COND_GATHERING_SLOW) == CharaStatus::COND_GATHERING_SLOW) {
+        mStatus.CheckCondition(CharaStatus::COND_GATHERING_SLOW)) {
         speed *= 0.1f;
     }
-    if ((mStatus.mCondition & CharaStatus::COND_STOP) == CharaStatus::COND_STOP) {
+    if (mStatus.CheckCondition(CharaStatus::COND_STOP)) {
         speed *= 0.01f;
     }
     mMoveRate += speed * atn::RenderConfig::instance_->GetFrameStep();
@@ -405,7 +405,7 @@ atn::Vector3 Em316LaserSphere::GetSpinePosition(CharaTask* chara) {
     if (node != 0) {
         position = node->GetTranslation();
     } else {
-        position = chara->mPosition;
+        position = chara->GetPosition();
         position.y += 10.0f;
     }
     return position;
@@ -445,20 +445,20 @@ PlayerTask* Em316LaserSphere::FindAttackingPlayer() {
 
 bool Em316LaserSphere::IsAttackedByPlayer(PlayerTask* player) {
     if (player->IsRunning()) {
-        if (player->mCtrlMode == CONTROL_MODE_PROGRAM && player->mCtrlModeSub == CTRL_SUB_MAGIC) {
+        if (player->GetCtrlMode() == CONTROL_MODE_PROGRAM && player->GetCtrlModeSub() == CTRL_SUB_MAGIC) {
             chr::ControlMagic* control = (chr::ControlMagic*)player->GetControl();
-            if (player->mAIData.mTarget == this && control->IsMagicStarted()) {
+            if (player->GetAIData()->mTarget == this && control->IsMagicStarted()) {
                 atn::Segment segment;
-                segment.mStart = player->mPosition;
+                segment.mStart = player->GetPosition();
                 segment.mStart.y += 20.0f;
                 segment.mEnd = segment.mStart + control->GetDirection() * 200.0f;
-                if (atn::IsOverlap(segment, mColliCapsule.mShape)) {
+                if (atn::IsOverlap(segment, mColliCapsule.GetShape())) {
                     return true;
                 }
             }
         } else if (player->IsAttackingFrame() || player->IsHitFrame()) {
-            if (player->mCtrlMode == CONTROL_MODE_PROGRAM && player->mCtrlModeSub == CTRL_SUB_MAGIC) {
-                if (player->mAIData.mTarget == this) {
+            if (player->GetCtrlMode() == CONTROL_MODE_PROGRAM && player->GetCtrlModeSub() == CTRL_SUB_MAGIC) {
+                if (player->GetAIData()->mTarget == this) {
                     return true;
                 }
             } else {
@@ -466,8 +466,8 @@ bool Em316LaserSphere::IsAttackedByPlayer(PlayerTask* player) {
                     return true;
                 }
                 float angle = atn::NormalizeAngle(
-                    atn::GetRotationFromDirection(player->GetControlDirection()).y - player->mRotation.y);
-                if (BattleTask::instance_->FindAttackHitSphere(player, this, player->mSkill, -1, angle) >= 0) {
+                    atn::GetRotationFromDirection(player->GetControlDirection()).y - player->GetRotation().y);
+                if (BattleTask::instance_->FindAttackHitSphere(player, this, player->GetSkill(), -1, angle) >= 0) {
                     return true;
                 }
             }
@@ -478,7 +478,7 @@ bool Em316LaserSphere::IsAttackedByPlayer(PlayerTask* player) {
             atn::Segment segment;
             segment.mStart = position;
             segment.mEnd = position + direction * 200.0f;
-            if (atn::IsOverlap(segment, mColliCapsule.mShape)) {
+            if (atn::IsOverlap(segment, mColliCapsule.GetShape())) {
                 return true;
             }
         }
@@ -626,10 +626,10 @@ void Em316LaserSphere::UpdateTurnAround() {
     } else {
         float rate = 0.35f;
         if (mStatus.IsSlow() ||
-            (mStatus.mCondition & CharaStatus::COND_GATHERING_SLOW) == CharaStatus::COND_GATHERING_SLOW) {
+            mStatus.CheckCondition(CharaStatus::COND_GATHERING_SLOW)) {
             rate *= 0.1f;
         }
-        if ((mStatus.mCondition & CharaStatus::COND_STOP) == CharaStatus::COND_STOP) {
+        if (mStatus.CheckCondition(CharaStatus::COND_STOP)) {
             rate *= 0.01f;
         }
         mCurrentTurnAngle = atn::Lerp(mCurrentTurnAngle, mGoalTurnAngle, rate);
@@ -693,8 +693,8 @@ void Em316LaserSphere::StartDeath() {
         }
     }
     mFallAcceleration = Config::instance_->GetGravity() * atn::RenderConfig::instance_->GetFrameStep() * 1.5f;
-    if (mLaserTarget != 0 && mLaserTarget->mCtrlMode == CONTROL_MODE_PROGRAM &&
-        mLaserTarget->mCtrlModeSub == CTRL_SUB_REFLECT_LASER) {
+    if (mLaserTarget != 0 && mLaserTarget->GetCtrlMode() == CONTROL_MODE_PROGRAM &&
+        mLaserTarget->GetCtrlModeSub() == CTRL_SUB_REFLECT_LASER) {
         ((chr::ControlReflectLaser*)mLaserTarget->mControl.get())->RequestEnd();
         mLaserTarget = 0;
     }

@@ -84,7 +84,7 @@ void LayerOcclusionCPU::Render(RenderCommand* list) {
             if (chunk != 0) {
                 DrawChunk(model, chunk);
             } else if (tree != 0) {
-                DrawTree(tree, &RenderManager::instance_->mCamera.GetFrustum(), 0);
+                DrawTree(tree, &RenderManager::instance_->GetCamera().GetFrustum(), 0);
             }
             mHasOccluder = 1;
         }
@@ -250,7 +250,7 @@ void LayerOcclusionCPU::DrawTree(const OccluderTree* tree, const Frustum* frustu
 void LayerOcclusionCPU::DrawChunk(const ModelBase* model, const OccluderChunk* chunk) {
     for (int i = 0; i < chunk->mPartCount; i++) {
         const OccluderChunk::Part* part = chunk->mParts[i];
-        Matrix3x4 matrix = *(part->mNodeNo < 0 ? 0 : &model->mPose.mNodeMtx[part->mNodeNo]);
+        Matrix3x4 matrix = *(part->mNodeNo < 0 ? 0 : &model->GetPose().mNodeMtx[part->mNodeNo]);
         bool isIdentity = matrix == MTX34_IDENTITY;
         int count = part->mIndexCount;
         const unsigned short* indices = part->mIndices;
@@ -263,20 +263,11 @@ void LayerOcclusionCPU::DrawChunk(const ModelBase* model, const OccluderChunk* c
     }
 }
 
-// Reads a value with the scale in GQR6. Inline asm: C++ cannot use that register. The name is descriptive.
-static inline float ReadValue(register const short* value) {
-    register float result;
-    asm {
-        psq_l result, 0(value), 1, 6
-    }
-    return result;
-}
-
 // Reads a point of three fixed point numbers. The name is descriptive.
 static inline void LoadPoint(Vector3& point, const short* source) {
-    point.x = ReadValue(&source[0]);
-    point.y = ReadValue(&source[1]);
-    point.z = ReadValue(&source[2]);
+    point.x = ReadScaledValue(&source[0]);
+    point.y = ReadScaledValue(&source[1]);
+    point.z = ReadScaledValue(&source[2]);
 }
 
 // Tells which side of a triangle the camera sees, negative for the back. The name is descriptive.
@@ -327,7 +318,7 @@ void LayerOcclusionCPU::DrawTriangles(const unsigned short* indices, int count, 
             vertex2.Transform(*matrix);
         }
 
-        const Camera& camera = RenderManager::instance_->mCamera;
+        const Camera& camera = RenderManager::instance_->GetCamera();
         if (GetFacing(vertex0, vertex1, vertex2, camera.GetPosition()) < 0.0f) {
             if (RenderConfig::instance_->mOcclusionDebugModel != 0) {
                 DrawTriangle(vertex0, vertex1, vertex2, Color(0.0f, 1.0f, 0.0f, 1.0f));
@@ -346,7 +337,7 @@ void LayerOcclusionCPU::DrawTriangles(const unsigned short* indices, int count, 
         if (isClipped != 0) {
             for (int j = 0; j < 6 && pointCount >= 3; j++) {
                 int num = 0;
-                ClipPolygon(camera.mFrustum.mWorldPlanes[j], points[j % 2], pointCount, points[(j + 1) % 2],
+                ClipPolygon(camera.GetFrustum().mWorldPlanes[j], points[j % 2], pointCount, points[(j + 1) % 2],
                             &num);
                 pointCount = num;
             }
@@ -543,9 +534,9 @@ int LayerOcclusionCPU::IsHidden(const AABB& box) {
     if (mHasOccluder == 0) {
         return 0;
     }
-    AABB view = box.GetTransformed(RenderManager::instance_->mCamera.mViewMtx);
-    if (view.mMin.z < -RenderManager::instance_->mCamera.GetFarClip() ||
-        view.mMax.z > -RenderManager::instance_->mCamera.GetNearClip()) {
+    AABB view = box.GetTransformed(RenderManager::instance_->GetCamera().mViewMtx);
+    if (view.mMin.z < -RenderManager::instance_->GetCamera().GetFarClip() ||
+        view.mMax.z > -RenderManager::instance_->GetCamera().GetNearClip()) {
         if (RenderConfig::instance_->mOcclusionDebug != 0) {
             box.DrawEdges(0xFFFFFFFF);
         }
@@ -553,8 +544,8 @@ int LayerOcclusionCPU::IsHidden(const AABB& box) {
     }
 
     AABB screen = view.ProjectViewToScreen();
-    float screenWidth = GraphicsDevice::instance_->mWidth;
-    float screenHeight = GraphicsDevice::instance_->mHeight;
+    float screenWidth = GraphicsDevice::instance_->GetWidth();
+    float screenHeight = GraphicsDevice::instance_->GetHeight();
     screen.mMin.x = Clamp(screen.mMin.x, 0.0f, screenWidth);
     screen.mMin.y = Clamp(screen.mMin.y, 0.0f, screenHeight);
     screen.mMax.x = Clamp(screen.mMax.x, 0.0f, screenWidth);
@@ -570,8 +561,8 @@ int LayerOcclusionCPU::IsHidden(const AABB& box) {
         return 1;
     }
 
-    float scaleX = 32.0f / (float)GraphicsDevice::instance_->mWidth;
-    float scaleY = 32.0f / (float)GraphicsDevice::instance_->mHeight;
+    float scaleX = 32.0f / (float)GraphicsDevice::instance_->GetWidth();
+    float scaleY = 32.0f / (float)GraphicsDevice::instance_->GetHeight();
     int x0 = Clamp((int)floorf(screen.mMin.x * scaleX), 0, 31);
     int y0 = Clamp((int)floorf(screen.mMin.y * scaleY), 0, 31);
     int x1 = Clamp((int)ceilf(screen.mMax.x * scaleX), 0, 31);
@@ -602,14 +593,14 @@ int LayerOcclusionCPU::IsHidden(const AABB& box) {
 
 float LayerOcclusionCPU::GetHiddenRate(const AABB& box) {
     AABB screen = box.ProjectWorldToScreen();
-    float screenWidth = GraphicsDevice::instance_->mWidth;
-    float screenHeight = GraphicsDevice::instance_->mHeight;
+    float screenWidth = GraphicsDevice::instance_->GetWidth();
+    float screenHeight = GraphicsDevice::instance_->GetHeight();
     screen.mMin.x = Clamp(screen.mMin.x, 0.0f, screenWidth);
     screen.mMin.y = Clamp(screen.mMin.y, 0.0f, screenHeight);
     screen.mMax.x = Clamp(screen.mMax.x, 0.0f, screenWidth);
     screen.mMax.y = Clamp(screen.mMax.y, 0.0f, screenHeight);
-    float scaleX = 32.0f / (float)GraphicsDevice::instance_->mWidth;
-    float scaleY = 32.0f / (float)GraphicsDevice::instance_->mHeight;
+    float scaleX = 32.0f / (float)GraphicsDevice::instance_->GetWidth();
+    float scaleY = 32.0f / (float)GraphicsDevice::instance_->GetHeight();
     int x0 = Clamp((int)floorf(screen.mMin.x * scaleX), 0, 31);
     int y0 = Clamp((int)floorf(screen.mMin.y * scaleY), 0, 31);
     int x1 = Clamp((int)ceilf(screen.mMax.x * scaleX), 0, 31);

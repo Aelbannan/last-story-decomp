@@ -59,15 +59,15 @@ void LensFlare::DebugDraw() {
 void LensFlare::Render(RenderManager* render) {
     render->SetScene(0);
     if (mType == 1) {
-        Light* light = render->mScene->GetLight(0);
-        Vector3 dir = -light->mDirection;
-        mPosition = render->mCamera.mPosition + dir * 800.0f;
+        Light* light = render->GetScene()->GetLight(0);
+        Vector3 dir = -light->GetDirection();
+        mPosition = render->GetCamera().GetPosition() + dir * 800.0f;
     }
 
     Sphere sphere;
     sphere.mCenter = mPosition;
     sphere.mRadius = mRadius;
-    if (render->mCamera.mFrustum.IsInside(sphere) == 0) {
+    if (render->GetCamera().GetFrustum().IsInside(sphere) == 0) {
         return;
     }
 
@@ -118,7 +118,7 @@ void LensFlare::DrawFlare(const Vector3& center, const Vector3& axisU, const Vec
 
 void LensFlare::DrawFlares(float rate) {
     RenderManager* render = RenderManager::instance_;
-    Light* light = render->mScene->GetLight(0);
+    Light* light = render->GetScene()->GetLight(0);
     Vector3 lightDir = -light->GetDirection();
     Vector3 lightPos = render->mCamera.GetPosition() + lightDir * 800.0f;
     Vector3 right = render->mCamera.GetViewMtx().GetRow0();

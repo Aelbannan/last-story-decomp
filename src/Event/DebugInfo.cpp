@@ -263,7 +263,7 @@ void DebugInfo::DrawSequence(DebugInfo* info) {
             cameraName, memory);
     atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize * row++, -1000000.0f, info->mSize,
                                              info->mSize, text, 0xFFFFFFFF, true);
-    const char* skipping = Manager::s_Instance->mSkip ? "1" : "0";
+    const char* skipping = Manager::s_Instance->IsSkipping() ? "1" : "0";
     sprintf(text, " speed=%.2f, skipping=%s ", Manager::s_Instance->mFrameStep, skipping);
     atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize * row++, -1000000.0f, info->mSize,
                                              info->mSize, text, 0xFFFFFFFF, true);
@@ -278,7 +278,7 @@ void DebugInfo::DrawSequence(DebugInfo* info) {
 
     atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize * row++, -1000000.0f, info->mSize,
                                              info->mSize, "Seqence:", 0xFFFFFFFF, true);
-    sprintf(text, " state=%s, id=%d ", sequence->GetStateName(), sequence->mId);
+    sprintf(text, " state=%s, id=%d ", sequence->GetStateName(), sequence->GetId());
     atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize * row++, -1000000.0f, info->mSize,
                                              info->mSize, text, 0xFFFFFFFF, true);
     std::string type = sequence->GetTypeName();

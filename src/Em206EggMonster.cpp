@@ -87,7 +87,7 @@ Em206EggMonster::Em206EggMonster(atn::Task* parent, int charaId)
       mUnk158C(0), mActionTimer(0), mPhase(0), mEnemyGroupIndex(0), mCameraTurnTime(-1), mQueryStep(0), mFastGlow(0),
       mWeakPointHitCount(0), mGlowTimer(0), mIsPoweredUp(0), mDebugDisp(0) {
     mBoss = 1;
-    mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_GUARD_MOTION;
+    mStatus.mBaseParam.SetParamFlag(CharaParamBase::FLAG_NO_GUARD_MOTION);
     atn::Color ambient(0.0f, 0.0f, 0.0f, 1.0f);
     atn::Color diffuse(1.0f, 1.0f, 1.0f, 1.0f);
     atn::Color specular(1.0f, 1.0f, 1.0f, 1.0f);
@@ -145,7 +145,7 @@ bool Em206EggMonster::Query() {
         mTailCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE | atn::ColliBase::FLAG_CHARA);
         mTailCapsule.ClearFlags(atn::ColliBase::FLAG_UPRIGHT);
         UpdateParts();
-        mPointMove.mMovePointType = 1;
+        mPointMove.SetMovePointType(1);
         mTurnRate = 0.03f;
         return true;
     }
@@ -262,7 +262,7 @@ void Em206EggMonster::Execute() {
             break;
         }
     }
-    if (PlayerManager::instance_->GetCharaTop()->mAttractHate) {
+    if (PlayerManager::instance_->GetCharaTop()->GetAttractHate()) {
         if (GameTask::instance_->GetLocalFlag(0xFD) == 0) {
             GameTask::instance_->SetLocalFlag(0xFD, 1);
         }
@@ -446,7 +446,7 @@ void Em206EggMonster::Damaged(AttackInfo& info, int unused) {
 }
 
 void Em206EggMonster::DamagedSub(AttackInfo& info) {
-    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
         StartDeath();
         return;
     }
@@ -495,7 +495,7 @@ void Em206EggMonster::UpdateMove() {
     atn::Vector3 rotation = mRotation;
     if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         mPointMove.Update();
-        atn::Vector3 velocity = mPointMove.mMoveVector;
+        atn::Vector3 velocity = mPointMove.GetMoveVector();
         speed = velocity.GetLength();
         if (speed > 0.0001f) {
             rotation = atn::GetRotationFromDirection(velocity.GetNormalize());
@@ -510,7 +510,7 @@ void Em206EggMonster::UpdateMove() {
                 MoveToChara(mTarget, -1.0f, 0);
             }
             if (speed < 0.0001f && mTarget != 0) {
-                atn::Vector3 direction = mTarget->mPosition - mPosition;
+                atn::Vector3 direction = mTarget->GetPosition() - mPosition;
                 direction.y = 0.0f;
                 direction.Normalize();
                 speed = 0.1f;
@@ -646,13 +646,13 @@ int Em206EggMonster::SelectAction() {
     if (mMustCall != 0 && mCallWait < 0 && mPhase != 2 && mCallCount < 2) {
         action = 5;
     } else if (mTarget != 0) {
-        atn::Vector3 target = mTarget->mPosition;
+        atn::Vector3 target = mTarget->GetPosition();
         atn::Vector3 direction = target - mPosition;
         float distance = direction.GetLength();
         float angle = atn::NormalizeDegree(180.0f / (float)M_PI *
                                       (atn::GetRotationFromDirection(direction.GetNormalize()).y - mRotation.y));
         atn::Vector3 start = mPosition;
-        atn::Vector3 end = mTarget->mPosition;
+        atn::Vector3 end = mTarget->GetPosition();
         start.y += 20.0f;
         end.y += 20.0f;
         bool isVisible = !gColliList->FindSegmentHitPosition(0, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0);
@@ -723,7 +723,7 @@ void Em206EggMonster::UpdateWalk() {
         }
     } else if (mPhase == 2) {
         SetControlMode(CONTROL_MODE_ACTION);
-        mPointMove.mMovePointType = 0;
+        mPointMove.SetMovePointType(0);
         MoveToMovePoint(172, 0);
     } else {
         SetControlMode(CONTROL_MODE_ACTION);
@@ -778,7 +778,7 @@ void Em206EggMonster::ControlWeb() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         EndAction();
     } else if (90.0f <= mModel.GetMotionFrame(0) && mModel.GetMotionFrame(0) <= 95.0f) {
-        mWebTargetPosition = mThrowTarget->mColliCapsule.mShape.mStart;
+        mWebTargetPosition = mThrowTarget->GetColliCapsule()->GetShape().mStart;
     } else if (mModel.GetMotionFrame(0) >= 102.1f && mModel.GetMotionFrame(0) <= 103.0f) {
         mWebActive = 1;
         StartWeb(mThrowTarget, mWebTargetPosition);
@@ -854,17 +854,17 @@ void Em206EggMonster::ControlDead() {
             mDeadDone = 1;
             Deactivate();
             GameTask::instance_->SetLocalFlag(0xF9, 1);
-            game->mCamera.mTarget = 0;
-            game->mCamera.mActionParamChange.mState = 0;
-            game->mCamera.mAttention.mEnable = false;
+            game->GetCamera().SetTargetChara(0);
+            game->GetCamera().GetActionParamChange()->mState = 0;
+            game->GetCamera().GetAttention().mEnable = false;
         }
     } else {
         atn::Vector3 position = mModel.GetNodeMatrix("neck")->GetTranslation();
         if (position.y < mPosition.y + 5.0f) {
             position.y = mPosition.y + 5.0f;
         }
-        game->mCamera.mTarget = this;
-        game->mCamera.mAttention.mPosition = position;
+        game->GetCamera().SetTargetChara(this);
+        game->GetCamera().GetAttention().mPosition = position;
     }
 }
 
@@ -881,7 +881,7 @@ void Em206EggMonster::StartThrow() {
     atn::eff::nbEffGroup(this, 1000);
     atn::EffectManager::instance_->PlayEfp(mSk023aEfp, &mModel, 1.0f);
     mThrowTarget = mTarget;
-    atn::Vector3 direction = mThrowTarget->mPosition - mPosition;
+    atn::Vector3 direction = mThrowTarget->GetPosition() - mPosition;
     mRotation.y = atn::GetRotationFromDirection(direction).y;
     mCanAttack = 0;
 }
@@ -903,10 +903,10 @@ void Em206EggMonster::StartDeath() {
     atn::EffectManager::instance_->GroupClear(this, 200, 0);
     atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->PlayEfp(mUc015Efp, &mModel, 1.0f);
-    GameCamera* camera = &GameTask::Order()->mCamera;
+    GameCamera* camera = &GameTask::Order()->GetCamera();
     atn::Vector3 position = mModel.GetNodeMatrix("neck")->GetTranslation();
-    GameCamera::Param param = camera->mDefaultParam;
-    camera->mTarget = this;
+    GameCamera::Param param = camera->GetDefaultParam();
+    camera->SetTargetChara(this);
     param.mPitch = 0.0f;
     param.mAngleOfView = (float)M_PI / 180.0f * 35.0f;
     param.mLength = 15.0f;
@@ -916,8 +916,8 @@ void Em206EggMonster::StartDeath() {
 }
 
 void Em206EggMonster::DamageGimmicks(int damage, float distance, float angle) {
-    for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
-        if (gimmick->mId == 0x40F || gimmick->mId == 0x410 || gimmick->mId == 0x412) {
+    for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->GetNext()) {
+        if (gimmick->GetId() == 0x40F || gimmick->GetId() == 0x410 || gimmick->GetId() == 0x412) {
             atn::Vector3 target = gimmick->GetCenterPosition();
             atn::Vector3 diff(target.x - mPosition.x, 0.0f, target.z - mPosition.z);
             float length = diff.GetLength();
@@ -986,18 +986,18 @@ void Em206EggMonster::UpdateWeakPointLockOn() {
         if (game->mCamera.GetMode() == game->mCamera.GetPrevMode() &&
             (game->mCamera.GetMode() == GameCamera::MODE_SHOOT || game->mCamera.GetMode() == GameCamera::MODE_CONTROL ||
              game->mCamera.GetMode() == GameCamera::MODE_CROUCH)) {
-            line.mStart = game->mCamera.mCamera.GetPosition();
-            line.mEnd = game->mCamera.mCamera.GetTarget();
+            line.mStart = game->GetCamera().mCamera.GetPosition();
+            line.mEnd = game->GetCamera().mCamera.GetTarget();
             line.mEnd -= line.mStart;
             line.mEnd.Normalize();
             line.mEnd *= 800.0f;
             line.mEnd += line.mStart;
             atn::Sphere sphere = target;
             sphere.mRadius *= 1.4f;
-            float distance = sphere.mCenter.GetDistance(game->mCamera.mCamera.GetPosition());
+            float distance = sphere.mCenter.GetDistance(game->GetCamera().mCamera.GetPosition());
             atn::Vector3 corner0(-target.mRadius, -target.mRadius, 0.0f);
             atn::Vector3 corner1(target.mRadius, target.mRadius, 0.0f);
-            atn::Matrix3x4 matrix = game->mCamera.mCamera.mInverseViewMtx;
+            atn::Matrix3x4 matrix = game->GetCamera().mCamera.mInverseViewMtx;
             matrix.m[0][3] = 0.0f;
             matrix.m[1][3] = 0.0f;
             matrix.m[2][3] = 0.0f;
@@ -1079,20 +1079,20 @@ void Em206EggMonster::CallEnemies() {
 
 void Em206EggMonster::ReviveEnemy(CharaTask* chara, atn::Vector3& position) {
     if (chara != 0 &&
-        ((chara->mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD ||
-         chara->mAIData.mBattleMode == 0)) {
-        chara->mDeadDone = 0;
+        (chara->GetStatus()->CheckCondition(CharaStatus::COND_DEAD) ||
+         chara->GetAIData()->mBattleMode == 0)) {
+        chara->SetDeadDone(0);
         chara->MeltTask();
         chara->Activate();
         chara->ResumeTask();
-        chara->mStatus.ResetHpMp();
-        chara->mActionMode = ACTION_MODE_NORMAL;
+        chara->GetStatus()->ResetHpMp();
+        chara->StoreActionMode(ACTION_MODE_NORMAL);
         chara->ClearAiAction(0, 1, 1, 1);
         chara->SetPosition(position);
         chara->SetRotation(atn::Vector3(0.0f, 0.0f, 0.0f));
         chara->mVelocity = atn::Vector3(0.0f, -0.1f, 0.0f);
         chara->Update();
-        chara->mAIData.mBattleMode = 1;
+        chara->GetAIData()->mBattleMode = 1;
         chara->StartDropDown(atn::constant::VEC3_ZERO);
     }
 }
@@ -1125,9 +1125,9 @@ void Em206EggMonster::UpdateThrownObject() {
     if (mWebTimer < 0) {
         atn::Vector3 position = mWebMatrix.GetTranslation();
         if (mWebTarget != 0) {
-            position = mWebTarget->mPosition;
+            position = mWebTarget->GetPosition();
             atn::Vector3 front(0.0f, 0.0f, 1.0f);
-            front.Transform(atn::RotMatrix('y', mWebTarget->mRotation.y));
+            front.Transform(atn::RotMatrix('y', mWebTarget->GetRotation().y));
             position += front;
         }
         const db::Skill* skill = mIsPoweredUp != 0
@@ -1180,13 +1180,13 @@ void Em206EggMonster::UpdateThrownObject() {
                 mWebTimer = 60;
                 mWebTarget = static_cast<CharaTask*>(entry.mOwner->GetOwner());
                 atn::SE::Play("SE_SP015_001", entry.mPosition, 1.0f, 0, -1);
-                if (chara->mCtrlMode != CONTROL_MODE_LOCK) {
+                if (chara->GetCtrlMode() != CONTROL_MODE_LOCK) {
                     const db::Skill* skill = mIsPoweredUp != 0
                                              ? db::GetSkill(db::SKILL_ID_COCOON_SWORD_STRONG)
                                              : db::GetSkill(db::SKILL_ID_COCOON_SWORD);
                     BattleTask::instance_->ApplyBulletHit(this, mWebTarget, 0, skill, 10000,
                                                           mWebMatrix.GetTranslation(), mWebMove, 0.0f, 30);
-                    if ((mWebTarget->mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD) {
+                    if (!mWebTarget->GetStatus()->CheckCondition(CharaStatus::COND_DEAD)) {
                         mWebTarget->StartDamageReaction(direction, 0x33);
                     }
                 }

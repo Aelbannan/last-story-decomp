@@ -57,7 +57,7 @@ bool RandomMerchant::Query() {
                 data.mChara = RandomMerchantChara::SetTask(this, data.mCharaFile.c_str());
                 data.mMotionNo = 239;
                 for (int j = 0; j < 3; j++) {
-                    data.mChara->mModel.LoadMotion(data.mMotionNo + j, data.mMotionFile[j].c_str());
+                    data.mChara->GetModel()->LoadMotion(data.mMotionNo + j, data.mMotionFile[j].c_str());
                 }
                 if (data.mGimmickId / 1000 == 10) {
                     data.mGimmick = GimmickCommon::SetTask(this, data.mGimmickId, i);
@@ -69,7 +69,7 @@ bool RandomMerchant::Query() {
             bool ready = true;
             for (int i = 0; i < mCharaNum; i++) {
                 CharaSet& data = mCharaSet[i];
-                if (data.mChara->mModel.IsLoading()) {
+                if (data.mChara->GetModel()->IsLoading()) {
                     ready = false;
                     break;
                 }
@@ -114,13 +114,13 @@ void RandomMerchant::Execute() {
         if (mCharaSet[mCharaIndex].mGimmick != 0) {
             atn::Vector3 offset(0.0f, 0.0f, -3.0f);
             offset.Transform(atn::EulerMatrix(mRotation));
-            mCharaSet[mCharaIndex].mGimmick->mPosition = mCharaSet[mCharaIndex].mChara->GetPosition() + offset;
-            mCharaSet[mCharaIndex].mGimmick->mRotation = mCharaSet[mCharaIndex].mChara->mRotation;
+            mCharaSet[mCharaIndex].mGimmick->SetPosition(mCharaSet[mCharaIndex].mChara->GetPosition() + offset);
+            mCharaSet[mCharaIndex].mGimmick->SetRotation(mCharaSet[mCharaIndex].mChara->GetRotation());
         }
     }
 
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
-    if (GameTask::instance_ != 0 && GameTask::instance_->mState != GameTask::STATE_PLAY) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->GetState() != GameTask::STATE_PLAY) {
         return;
     }
     if (player == 0 || player->IsControlLocked()) {
@@ -140,7 +140,7 @@ void RandomMerchant::Execute() {
             }
         }
         if (mAppearTimer <= 0) {
-            const MerchantItemTable* table = GetMerchantItemTable(GameTask::instance_->mSceneNo);
+            const MerchantItemTable* table = GetMerchantItemTable(GameTask::instance_->GetSceneNo());
             if (table != 0) {
                 int itemId;
                 int num;
@@ -163,7 +163,7 @@ void RandomMerchant::Execute() {
 
             mCharaIndex = rand() % mCharaNum;
             atn::static_vector<int, 16> candidates;
-            atn::Vector3 playerPos = player->mPosition;
+            atn::Vector3 playerPos = player->GetPosition();
             for (int i = 0; i < mAppearPosNum; i++) {
                 float distSq = (mAppearPos[i].mPos - playerPos).GetSquareLength();
                 if (mAppearLengthMin * mAppearLengthMin < distSq && distSq < mAppearLengthMax * mAppearLengthMax) {
@@ -184,11 +184,11 @@ void RandomMerchant::Execute() {
 
             CharaSet& data = mCharaSet[mCharaIndex];
             RandomMerchantChara* chara = data.mChara;
-            chara->mPosition = mPosition;
-            chara->mRotation = mRotation;
-            chara->mModel.SetActiveSetNum(1);
-            chara->mModel.SetMotion(0, data.mMotionNo, 0.0f, 1, 0, 0.1f, 1);
-            chara->mModel.SetMotionSpeed(0, 1.0f);
+            chara->SetPosition(mPosition);
+            chara->SetRotation(mRotation);
+            chara->GetModel()->SetActiveSetNum(1);
+            chara->GetModel()->SetMotion(0, data.mMotionNo, 0.0f, 1, 0, 0.1f, 1);
+            chara->GetModel()->SetMotionSpeed(0, 1.0f);
             chara->Activate();
 
             if (data.mGimmick != 0) {
@@ -196,7 +196,7 @@ void RandomMerchant::Execute() {
                 atn::Vector3 offset(0.0f, 0.0f, -3.0f);
                 offset.Transform(atn::EulerMatrix(mRotation));
                 data.mGimmick->SetPosition(chara->GetPosition() + offset);
-                data.mGimmick->mRotation = chara->mRotation;
+                data.mGimmick->SetRotation(chara->GetRotation());
             }
 
             mTimeLimitTimer = mTimeLimit;
@@ -211,7 +211,8 @@ void RandomMerchant::Execute() {
                 atn::ErrorMessage::instance_->AddError(err);
             }
 
-            const GameMessage* msg = GameTask::instance_->mScene->GetMessage(mCharaSet[mCharaIndex].mMessageNo);
+            const GameMessage* msg = GameTask::instance_->GetCurrentScene()->GetMessage(
+                mCharaSet[mCharaIndex].mMessageNo);
             wchar_t numBuf[64] = {};
             wchar_t priceBuf[64] = {};
             itow(mItemNum, numBuf, 10);
@@ -234,10 +235,10 @@ void RandomMerchant::Execute() {
         }
     } else if (mMerchantState == 2) {
         RandomMerchantChara* chara = mCharaSet[mCharaIndex].mChara;
-        chara->mModel.SetActiveSetNum(1);
-        chara->mModel.SetMotion(0, mCharaSet[mCharaIndex].mMotionNo, 0.0f, 1, 0, 0.1f, 1);
-        chara->mModel.SetMotionSpeed(0, 1.0f);
-        atn::Model* model = &chara->mModel;
+        chara->GetModel()->SetActiveSetNum(1);
+        chara->GetModel()->SetMotion(0, mCharaSet[mCharaIndex].mMotionNo, 0.0f, 1, 0, 0.1f, 1);
+        chara->GetModel()->SetMotionSpeed(0, 1.0f);
+        atn::Model* model = chara->GetModel();
         if (mTimeLimitTimer >= 0) {
             mTimeLimitTimer--;
             if (mTimeLimit - mTimeLimitTimer > (mTimeLimit * 2) / 3) {
@@ -248,25 +249,25 @@ void RandomMerchant::Execute() {
         } else {
             model->SetActiveSetNum(1);
             model->SetMotion(0, mCharaSet[mCharaIndex].mMotionNo + 2, 0.0f, 1, 0, 0.1f, 1);
-            chara->mModel.SetMotionSpeed(0, 1.0f);
+            chara->GetModel()->SetMotionSpeed(0, 1.0f);
         }
     } else if (mMerchantState == 3) {
         RandomMerchantChara* chara = mCharaSet[mCharaIndex].mChara;
-        chara->mModel.SetActiveSetNum(1);
-        chara->mModel.SetMotion(0, mCharaSet[mCharaIndex].mMotionNo + 1, 0.0f, 1, 0, 0.1f, 1);
-        chara->mModel.SetMotionSpeed(0, 1.0f);
+        chara->GetModel()->SetActiveSetNum(1);
+        chara->GetModel()->SetMotion(0, mCharaSet[mCharaIndex].mMotionNo + 1, 0.0f, 1, 0, 0.1f, 1);
+        chara->GetModel()->SetMotionSpeed(0, 1.0f);
         if (mState == 1) {
             mMerchantState = 2;
         }
     } else if (mMerchantState == 4) {
         RandomMerchantChara* chara = mCharaSet[mCharaIndex].mChara;
-        chara->mModel.SetActiveSetNum(1);
-        chara->mModel.SetMotion(0, mCharaSet[mCharaIndex].mMotionNo + 2, 0.0f, 1, 0, 0.1f, 1);
-        chara->mModel.SetMotionSpeed(0, 1.0f);
+        chara->GetModel()->SetActiveSetNum(1);
+        chara->GetModel()->SetMotion(0, mCharaSet[mCharaIndex].mMotionNo + 2, 0.0f, 1, 0, 0.1f, 1);
+        chara->GetModel()->SetMotionSpeed(0, 1.0f);
     }
 
     if ((mMerchantState == 2 && mTimeLimitTimer < 0) || mMerchantState >= 3) {
-        atn::Vector3 playerPos = player->mPosition;
+        atn::Vector3 playerPos = player->GetPosition();
         if ((mPosition - playerPos).GetSquareLength() >= mAppearLengthMax * mAppearLengthMax) {
             mMerchantState = 1;
         }
@@ -397,9 +398,9 @@ void RandomMerchant::Operate(CharaTask* chara) {
         if (mMerchantState == 2) {
             if (mTimeLimitTimer >= 0) {
                 RandomMerchantChara* merchant = mCharaSet[mCharaIndex].mChara;
-                merchant->mModel.SetActiveSetNum(1);
-                merchant->mModel.SetMotion(0, mCharaSet[mCharaIndex].mMotionNo + 1, 0.0f, 0, 0, 0.1f, 1);
-                merchant->mModel.SetMotionSpeed(0, 1.0f);
+                merchant->GetModel()->SetActiveSetNum(1);
+                merchant->GetModel()->SetMotion(0, mCharaSet[mCharaIndex].mMotionNo + 1, 0.0f, 0, 0, 0.1f, 1);
+                merchant->GetModel()->SetMotionSpeed(0, 1.0f);
                 if (GameTask::instance_ != 0) {
                     GameTask::instance_->SetGlobalFlag(mCharaSet[mCharaIndex].mTalkFlag, 1, 0);
                 }
@@ -410,9 +411,9 @@ void RandomMerchant::Operate(CharaTask* chara) {
                 mMerchantState = 3;
             } else {
                 RandomMerchantChara* merchant = mCharaSet[mCharaIndex].mChara;
-                merchant->mModel.SetActiveSetNum(1);
-                merchant->mModel.SetMotion(0, mCharaSet[mCharaIndex].mMotionNo + 2, 0.0f, 0, 0, 0.1f, 1);
-                merchant->mModel.SetMotionSpeed(0, 1.0f);
+                merchant->GetModel()->SetActiveSetNum(1);
+                merchant->GetModel()->SetMotion(0, mCharaSet[mCharaIndex].mMotionNo + 2, 0.0f, 0, 0, 0.1f, 1);
+                merchant->GetModel()->SetMotionSpeed(0, 1.0f);
                 if (GameTask::instance_ != 0) {
                     GameTask::instance_->SetGlobalFlag(mCharaSet[mCharaIndex].mTimeOverFlag, 1, 0);
                 }

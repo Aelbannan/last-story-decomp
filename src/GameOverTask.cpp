@@ -391,7 +391,7 @@ void GameOverTask::Execute() {
 
     if (fadeOut) {
         mFade = atn::FadeColor::SetTask(GameTask::instance_->GetParent(), 30, 0, 0xFF000000);
-        mFade->mHold = 2;
+        mFade->SetHold(2);
         mFade->mActive = 1;
         mFade->mDeleteAtEnd = 1;
     }

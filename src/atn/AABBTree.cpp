@@ -23,7 +23,7 @@ void AABBTree::Prerender(RenderManager* render) {
     int* visible = mVisible.GetData();
     if (RenderConfig::instance_->mOcclusionAabb != 0) {
         memset(visible, 0, mVisible.size());
-        const Frustum& frustum = RenderManager::instance_->mCamera.GetFrustum();
+        const Frustum& frustum = RenderManager::instance_->GetCamera().GetFrustum();
         mRoot->UpdateVisible(frustum, visible);
     } else {
         memset(visible, 1, mVisible.size());

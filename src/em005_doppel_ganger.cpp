@@ -39,12 +39,12 @@ namespace {
 class ControlCall : public chr::ControlBase {
 public:
     ControlCall(CharaTask* owner) : chr::ControlBase(owner) {
-        owner->mCtrlModeSub = CharaTask::CTRL_SUB_USE_SKILL;
-        atn::Model& model = mOwner->mModel;
-        model.SetActiveSetNum(1);
-        model.SetMotionWeight(0, 1.0f);
-        model.SetMotion(0, 321, 0.0f, 0, 0, 0.1f, 1);
-        model.SetMotionSpeed(0, 1.0f);
+        owner->SetCtrlModeSub(CharaTask::CTRL_SUB_USE_SKILL);
+        atn::Model* model = mOwner->GetModel();
+        model->SetActiveSetNum(1);
+        model->SetMotionWeight(0, 1.0f);
+        model->SetMotion(0, 321, 0.0f, 0, 0, 0.1f, 1);
+        model->SetMotionSpeed(0, 1.0f);
     }
     virtual int Execute();
 };
@@ -73,7 +73,7 @@ inline void Em005DoppelGanger::StartMotion(int motionNo, int force, float speed)
 inline void Em005DoppelGanger::PlayTargetEfp() {
     if (mCopyRobot != 0) {
         atn::eff::nbEffGroup(this, 100);
-        atn::EffectManager::instance_->PlayEfp(mBs024aEfp, &mCopyRobot->mModel, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(mBs024aEfp, mCopyRobot->GetModel(), 1.0f);
         atn::EffectManager::instance_->GroupSetFlag(this, 100, atn::eff::Emitter::FLAG_REFLECT_ONLY);
         atn::EffectManager::instance_->GroupSetFlag(this, 100, atn::eff::Emitter::FLAG_REFLECT);
     }
@@ -93,7 +93,7 @@ inline void Em005DoppelGanger::ControlMove() {
     float speed = 0.0f;
     if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         mPointMove.Update();
-        atn::Vector3 move = mPointMove.mMoveVector;
+        atn::Vector3 move = mPointMove.GetMoveVector();
         speed = move.GetLength();
         if (speed > 0.0001f) {
             rotation = atn::GetRotationFromDirection(move.GetNormalize());
@@ -182,7 +182,7 @@ bool Em005DoppelGanger::Query() {
             mGimmick->SetTaskPause(0);
             mGimmick->FreezeTask();
         }
-        switch (db::GetPlayerTypeFromCharaId(mCopySource->mCharaId)) {
+        switch (db::GetPlayerTypeFromCharaId(mCopySource->GetCharaId())) {
         case db::PLAYER_TYPE_KANAN:
             mParam = db::GetCharaParam("ch2017_51");
             break;
@@ -205,7 +205,7 @@ bool Em005DoppelGanger::Query() {
         mStatus.CalcNakedParam();
         mStatus.CalcBaseParam();
         for (int i = 0; i < 4; i++) {
-            mStatus.mSkillPacks[i] = mParam->mSkillPacks[i];
+            mStatus.SetSkillPack(i, mParam->mSkillPacks[i]);
         }
         SetVisible(0);
         return true;
@@ -217,7 +217,7 @@ void Em005DoppelGanger::Execute() {
     if (mIsFirstFrame != 0) {
         mIsFirstFrame = 0;
         GameTask::Order()->SetGlobalFlag(GLOBAL_FLAG_WATER_REFLECTION, 3, 0);
-        switch (db::GetPlayerTypeFromCharaId(mCopySource->mCharaId)) {
+        switch (db::GetPlayerTypeFromCharaId(mCopySource->GetCharaId())) {
         case db::PLAYER_TYPE_ELZA:
         case db::PLAYER_TYPE_QUARK:
         case db::PLAYER_TYPE_SEIREN:
@@ -239,7 +239,7 @@ void Em005DoppelGanger::Execute() {
     if (GameTask::Order()->GetLocalFlag(201) == 1) {
         if (mJumpPoint != 0) {
             mPosition = mJumpPoint->mPosition;
-            mCopySource->mPosition = mJumpPoint->mPosition;
+            mCopySource->SetPosition(mJumpPoint->mPosition);
         }
         ChangeState(1);
         ResetAction(ACTION_MODE_NORMAL);
@@ -252,7 +252,7 @@ void Em005DoppelGanger::Execute() {
     if (mMirrorAreaTimer > 0) {
         mMirrorAreaTimer--;
         if (mCopyRobot != 0) {
-            if ((mCopyRobot->mPosition - mMirrorAreaCenter).GetLength() < mMirrorAreaRadius) {
+            if ((mCopyRobot->GetPosition() - mMirrorAreaCenter).GetLength() < mMirrorAreaRadius) {
                 mCopyRobotInAreaTimer++;
                 if (mStatus.GetHPRate() > 0.5f) {
                     mStatus.mHP -= 0.02f * mStatus.mBaseParam.mMaxHP / 30.0f;
@@ -298,25 +298,25 @@ void Em005DoppelGanger::Execute() {
         }
         for (int i = 0; i < 32; i++) {
             SkillEffect* effect = SkillEffectManager::GetInstance()->GetEffect(i);
-            if (!effect->IsActive() || (effect->mOwner != 0 && effect->mOwner->mType == TYPE_ENEMY)) {
+            if (!effect->IsActive() || (effect->mOwner != 0 && effect->mOwner->IsEnemy())) {
                 continue;
             }
             if (effect->mSkill == 0 || effect->mSkill->mType != db::Skill::TYPE_MAGIC_CIRCLE) {
                 continue;
             }
-            if (effect->mPosition.z > sMirrorCenter.z) {
+            if (effect->GetPosition().z > sMirrorCenter.z) {
                 const atn::EfpFile* efp = BattleEffSe::GetLoopEfp(effect->mSkill->mEffectId);
                 if (efp != 0) {
                     atn::EffectManager::GetInstance()->GroupClear(&mMirrorAreaCenter, 0, 1);
                     mMirrorAreaTimer = 180;
                     mMirrorAreaRadius = 0.8f * effect->GetRadius();
-                    mMirrorAreaCenter = effect->mPosition;
+                    mMirrorAreaCenter = effect->GetPosition();
                     mMirrorAreaCenter.z = 2.0f * sMirrorCenter.z - mMirrorAreaCenter.z;
                     if (mMirrorAreaCenter.z + mMirrorAreaRadius > sMirrorCenter.z) {
                         mMirrorAreaCenter.z = sMirrorCenter.z - mMirrorAreaRadius;
                     }
                     if (mCopyRobot != 0 &&
-                        (mMirrorAreaCenter - mCopyRobot->mPosition).GetLength() <= mMirrorAreaRadius) {
+                        (mMirrorAreaCenter - mCopyRobot->GetPosition()).GetLength() <= mMirrorAreaRadius) {
                         if (sMirrorLeftEnd.x > mPosition.x) {
                             mMirrorAreaCenter.x += mMirrorAreaRadius;
                         } else {
@@ -429,7 +429,7 @@ void Em005DoppelGanger::Execute() {
                 ClearAiAction(0, 1, 1, 1);
                 ResetControl(0, 0, 0);
             }
-            if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD &&
+            if (mStatus.CheckCondition(CharaStatus::COND_DEAD) &&
                 mActionMode != ACTION_MODE_DEAD) {
                 SetDead();
             }
@@ -478,7 +478,7 @@ void Em005DoppelGanger::Execute() {
     UpdateStatus();
     Update();
     if ((GetMirrorState() == 2 || GetMirrorState() == 3) && mCopyRobot != 0) {
-        mColliCapsule.mShape = mCopyRobot->mColliCapsule.GetShape();
+        mColliCapsule.mShape = mCopyRobot->GetColliCapsule()->GetShape();
     }
 
     UpdateHate();
@@ -495,7 +495,7 @@ void Em005DoppelGanger::Execute() {
         }
         sIsAreaSearched = 1;
     }
-    if (mMirrorState != 0 && (mStatus.mCondition & CharaStatus::COND_SILENCE) == CharaStatus::COND_SILENCE &&
+    if (mMirrorState != 0 && mStatus.IsSilence() &&
         GameTask::Order()->GetLocalFlag(235) == 0) {
         GameTask::Order()->SetLocalFlag(235, 1);
     }
@@ -562,7 +562,7 @@ void Em005DoppelGanger::DamagedSub(AttackInfo& info) {
         mUnk14B8 = 0;
         mHitId = BattleTask::instance_->GetHitId();
     }
-    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
         if (mMirrorState == 0) {
             mStatus.mHP = 1.0f;
             mStatus.ClearCondition(CharaStatus::COND_DEAD);
@@ -617,7 +617,7 @@ void Em005DoppelGanger::ControlAttackSetup() {
 
 void Em005DoppelGanger::ControlThrow() {
     if (mAIData.mTarget != 0) {
-        atn::Vector3 direction = mAIData.mTarget->mPosition - mPosition;
+        atn::Vector3 direction = mAIData.mTarget->GetPosition() - mPosition;
         mRotation = atn::GetRotationFromDirection(direction);
     }
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -637,7 +637,7 @@ void Em005DoppelGanger::ControlThrow() {
 void Em005DoppelGanger::PlayTargetOutEfp() {
     if (mCopyRobot != 0) {
         atn::eff::nbEffGroup(0, 0);
-        atn::EffectManager::GetInstance()->PlayEfp(mBs038aEfp, &mCopyRobot->mModel, 1.0f);
+        atn::EffectManager::GetInstance()->PlayEfp(mBs038aEfp, mCopyRobot->GetModel(), 1.0f);
     }
 }
 
@@ -674,7 +674,7 @@ void Em005DoppelGanger::SelectNextAction() {
             } else {
                 float distance = 1e16f;
                 if (mAIData.mTarget != 0) {
-                    atn::Vector3 direction = mAIData.mTarget->mPosition - mPosition;
+                    atn::Vector3 direction = mAIData.mTarget->GetPosition() - mPosition;
                     direction.y = 0.0f;
                     distance = direction.GetLength();
                 }
@@ -720,9 +720,9 @@ void Em005DoppelGanger::UpdateMirror() {
     } else {
         SetControlMode(CONTROL_MODE_ACTION);
         if (mCopySource != 0) {
-            mPosition = mCopySource->mPosition;
+            mPosition = mCopySource->GetPosition();
             mPosition.z = 2.0f * sMirrorCenter.z - mPosition.z;
-            atn::Vector3 direction = atn::GetFront(mCopySource->mRotation);
+            atn::Vector3 direction = atn::GetFront(mCopySource->GetRotation());
             float angle = acos(-1.0f * direction.Dot(sMirrorNormal));
             if (direction.x < 0.0f) {
                 angle *= -1.0f;
@@ -792,10 +792,10 @@ void Em005DoppelGanger::UpdateSwapPlace() {
         atn::static_vector<CharaTask*, 8> targets;
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             CharaTask* chara = player;
-            if (chara->mType != TYPE_PLAYER && chara->IsLiving()) {
-                if (chara->mCtrlMode == CONTROL_MODE_PROGRAM) {
+            if (!chara->IsPlayer() && chara->IsLiving()) {
+                if (chara->GetCtrlMode() == CONTROL_MODE_PROGRAM) {
                     bool isBusy = false;
-                    switch (chara->mCtrlModeSub) {
+                    switch (chara->GetCtrlModeSub()) {
                     case CTRL_SUB_ATTACK:
                     case CTRL_SUB_CHANT:
                     case CTRL_SUB_DIVE:
@@ -807,7 +807,7 @@ void Em005DoppelGanger::UpdateSwapPlace() {
                     if (isBusy) {
                         continue;
                     }
-                } else if (chara->mCtrlMode != CONTROL_MODE_AI) {
+                } else if (chara->GetCtrlMode() != CONTROL_MODE_AI) {
                     continue;
                 }
                 if (!targets.full()) {
@@ -817,10 +817,10 @@ void Em005DoppelGanger::UpdateSwapPlace() {
         }
         if (targets.size() != 0) {
             CharaTask* target = targets[rand() % targets.size()];
-            atn::Vector3 position = target->mPosition;
-            atn::Vector3 rotation = target->mRotation;
-            target->mPosition = mPosition;
-            target->mRotation = mRotation;
+            atn::Vector3 position = target->GetPosition();
+            atn::Vector3 rotation = target->GetRotation();
+            target->SetPosition(mPosition);
+            target->SetRotation(mRotation);
             target->StartLookAround(90);
             mPosition = position;
             mRotation = rotation;
@@ -855,18 +855,18 @@ int ControlCall::Execute() {
     if (effect == 0) {
         result = 1;
     }
-    if (effect != 0 && owner->mModel.GetMotionFrame(0) >= 110.0f) {
+    if (effect != 0 && owner->GetModel()->GetMotionFrame(0) >= 110.0f) {
         for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
             if (enemy != mOwner && enemy->IsLiving() &&
-                (enemy->mCharaFlags & CharaTask::CHARA_FLAG_UNTARGETABLE) != CharaTask::CHARA_FLAG_UNTARGETABLE) {
-                atn::Vector3 direction = enemy->mPosition - effect->mPosition;
+                !enemy->IsUntargetable()) {
+                atn::Vector3 direction = enemy->GetPosition() - effect->GetPosition();
                 direction.y = 0.0f;
                 if (direction.GetLength() > effect->GetRadius()) {
                     direction.Normalize();
                     BattleCharaTask::NextActionCommand command(BattleCharaTask::NextActionCommand::COMMAND_BACK_STEP);
                     command.mDelay = rand() % 10;
-                    command.mPosition = effect->mPosition + direction * effect->GetRadius() * 0.7f;
-                    atn::Vector3 start = effect->mPosition;
+                    command.mPosition = effect->GetPosition() + direction * effect->GetRadius() * 0.7f;
+                    atn::Vector3 start = effect->GetPosition();
                     atn::Vector3 end = command.mPosition;
                     start.y += 10.0f;
                     end.y += 10.0f;
@@ -898,14 +898,14 @@ int ControlCall::Execute() {
                 } else {
                     BattleCharaTask::NextActionCommand command(BattleCharaTask::NextActionCommand::COMMAND_BACK_STEP);
                     command.mDelay = rand() % 10;
-                    command.mPosition = mOwner->mPosition;
+                    command.mPosition = mOwner->GetPosition();
                     enemy->SetNextAction(command);
                 }
             }
         }
         result = 1;
     }
-    mOwner->MoveWithTurn(0.0f, mOwner->mRotation, 1.0f, 0);
+    mOwner->MoveWithTurn(0.0f, mOwner->GetRotation(), 1.0f, 0);
     return result;
 }
 

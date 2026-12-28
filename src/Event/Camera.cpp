@@ -231,7 +231,7 @@ void Camera::SetFirstPersonMode(const Localisation& position, int reset, float l
     }
     mRotationLimit = atn::Vector3(limitX, limitY, 0.0f);
     mControlSpeed = speed;
-    if (Manager::s_Instance->mSkip) {
+    if (Manager::s_Instance->IsSkipping()) {
         Update(0);
     }
 }
@@ -244,7 +244,7 @@ void Camera::SetZoomMode(const Localisation& target, int reset, float distance, 
     mNewTarget = mTargetLocalisation.GetPosition(0.0f);
     mNewPosition = mNewTarget + (GetPosition() - mNewTarget).GetNormalize() * distance;
     mNewRoll = roll;
-    if (Manager::s_Instance->mSkip) {
+    if (Manager::s_Instance->IsSkipping()) {
         Update(0);
     }
 }
@@ -261,7 +261,7 @@ void Camera::SetPathMode(const Localisation& position, const Localisation& targe
     mTargetLocalisation = target;
     mNewTarget = mTargetLocalisation.GetPosition(rate);
     mNewRoll = roll;
-    if (Manager::s_Instance->mSkip) {
+    if (Manager::s_Instance->IsSkipping()) {
         Update(0);
     }
 }
@@ -280,7 +280,7 @@ void Camera::SetMovableMode(Path* path, const Localisation& target, int curve, i
     mTargetLocalisation = target;
     mNewTarget = mTargetLocalisation.GetPosition(rate);
     mNewRoll = roll;
-    if (Manager::s_Instance->mSkip) {
+    if (Manager::s_Instance->IsSkipping()) {
         Update(0);
     }
 }

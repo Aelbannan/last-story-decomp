@@ -408,9 +408,9 @@ void EnemyQuarkSecond::Damaged(AttackInfo& info, int unused) {
             info.mFlags |= AttackInfo::FLAG_GUARDED | AttackInfo::FLAG_NO_DAMAGE;
             SetLocalFlagOnce(145, 1);
             if (info.mAttacker != 0 && info.mKind == AttackInfo::KIND_ATTACK &&
-                info.mAttacker->mCtrlMode == CONTROL_MODE_PROGRAM &&
-                (info.mAttacker->mCtrlModeSub == CTRL_SUB_ATTACK ||
-                 info.mAttacker->mCtrlModeSub == CTRL_SUB_ATTACK_NEXT)) {
+                info.mAttacker->GetCtrlMode() == CONTROL_MODE_PROGRAM &&
+                (info.mAttacker->GetCtrlModeSub() == CTRL_SUB_ATTACK ||
+                 info.mAttacker->GetCtrlModeSub() == CTRL_SUB_ATTACK_NEXT)) {
                 info.mAttacker->StartGuarded(0);
             }
         }
@@ -439,7 +439,7 @@ inline void EnemyQuarkSecond::StartDown() {
 }
 
 void EnemyQuarkSecond::DamagedSub(AttackInfo& info) {
-    if (mActionMode == ACTION_MODE_DOWN && info.mAttacker != 0 && info.mAttacker->mType == TYPE_PLAYER) {
+    if (mActionMode == ACTION_MODE_DOWN && info.mAttacker != 0 && info.mAttacker->IsPlayer()) {
         mDownHitCount++;
     }
     switch (mBarrierState) {
@@ -572,7 +572,7 @@ void EnemyQuarkSecond::SelectAction() {
 }
 
 void EnemyQuarkSecond::UpdateColliCapsule() {
-    atn::Capsule shape = mColliCapsule.mShape;
+    atn::Capsule shape = mColliCapsule.GetShape();
     shape.mStart = mColliSphere.mCenter + GetDirection() * 10.0f;
     shape.mStart.y -= 10.0f;
     mColliCapsule.mShape = shape;
@@ -626,8 +626,8 @@ void EnemyQuarkSecond::UpdateMove() {
     if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         mPointMove.Update();
         rate *= 0.2f;
-        atn::Vector3 move = mPointMove.mMoveVector;
-        if ((mTarget->mPosition - mPosition).GetLength() < 0.7f * mShortRange) {
+        atn::Vector3 move = mPointMove.GetMoveVector();
+        if ((mTarget->GetPosition() - mPosition).GetLength() < 0.7f * mShortRange) {
             speed = 0.0f;
         } else {
             speed = move.GetLength();
@@ -801,7 +801,7 @@ void EnemyQuarkSecond::UpdateBurst() {
             for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0;
                  player = player->GetNext()) {
                 if (player->IsLiving() && !player->IsUntargetable() && !IsSameSide(player, 1) &&
-                    player->mAIData.mBattleMode != 0) {
+                    player->GetAIData()->mBattleMode != 0) {
                     targets.push_back(player);
                 }
             }
@@ -941,7 +941,7 @@ void EnemyQuarkSecond::UpdateHomingSword() {
         if (mModel.GetMotionFrame(0) >= 35.0f) {
             atn::Color color(1.0f, 1.0f, 1.0f, 1.0f);  // not used
             atn::static_vector<CharaTask*, 4> targets;
-            if (mTarget->mAttractHate) {
+            if (mTarget->GetAttractHate()) {
                 targets.push_back(mTarget);
             } else {
                 for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0;
@@ -1039,7 +1039,7 @@ void EnemyQuarkSecond::UpdateBulletRain() {
             for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0;
                  player = player->GetNext()) {
                 for (int i = 0; i < 3; i++) {
-                    atn::Vector3 target = player->mPosition;
+                    atn::Vector3 target = player->GetPosition();
                     target += atn::Vector3(GetRandomFloat(-20.0f, 20.0f), GetRandomFloat(-20.0f, 20.0f),
                                            GetRandomFloat(-20.0f, 20.0f));
                     atn::Vector3 direction = target - position;
@@ -1150,7 +1150,7 @@ void EnemyQuarkSecond::UpdateGatheringBurst() {
             atn::Vector3 position = mModel.GetNodeMatrix("head")->GetTranslation();
             for (unsigned int i = 0; i < mTakenBulletSkills.size(); i++) {
                 const db::Skill* skill = mTakenBulletSkills[i];
-                atn::Vector3 direction = targets[rand() % targets.size()]->mPosition - position;
+                atn::Vector3 direction = targets[rand() % targets.size()]->GetPosition() - position;
                 direction +=
                     atn::Vector3(GetRandomFloat(-5.0f, 5.0f), GetRandomFloat(-5.0f, 5.0f), GetRandomFloat(-5.0f, 5.0f));
                 direction.Normalize();
@@ -1210,7 +1210,7 @@ void EnemyQuarkSecond::UpdateDown() {
 void EnemyQuarkSecond::UpdateEnd() {
     Fall();
     GameTask* game = GameTask::Order();
-    GameCamera* camera = &game->mCamera;
+    GameCamera* camera = &game->GetCamera();
     if (mActionState == 0) {
         mTarget = PlayerManager::Order()->GetLeader();
         Turn(mTarget);
@@ -1229,9 +1229,9 @@ void EnemyQuarkSecond::UpdateEnd() {
             mPosition.Set(0.0f, 0.0f, 0.0f);
             mActionTimer = 0;
             mThird->SetPosition(mPosition);
-            mThird->mRotation = mRotation;
-            mThird->mModel.SetMotionFrame(0, 0.0f);
-            mThird->mModel.SetMotionSpeed(0, mModel.GetMotionSpeed(0));
+            mThird->SetRotation(mRotation);
+            mThird->GetModel()->SetMotionFrame(0, 0.0f);
+            mThird->GetModel()->SetMotionSpeed(0, mModel.GetMotionSpeed(0));
             PlayerTask* player = PlayerManager::Order()->GetLeader();
             BattleTask::Order()->Explode(player, db::GetSkill(db::SKILL_ID_QUARK_EVENT_HEAL),
                                          BattleTask::Order()->GetHitId(),
@@ -1249,8 +1249,8 @@ void EnemyQuarkSecond::UpdateEnd() {
         mScale.y = scale;
         mScale.z = scale;
         if (camera->mTarget == 0) {
-            GameCamera::Param param = camera->mDefaultParam;
-            camera->mTarget = this;
+            GameCamera::Param param = camera->GetDefaultParam();
+            camera->SetTargetChara(this);
             param.mPitch = 0.08726646f;
             param.mAngleOfView = 0.7853982f;
             param.mLength = 15.0f;
@@ -1259,8 +1259,8 @@ void EnemyQuarkSecond::UpdateEnd() {
             atn::Vector3 position = mModel.GetNodeMatrix("spine1")->GetTranslation();
             camera->StartAttention(position);
         } else {
-            camera->mTarget = this;
-            camera->mAttention.mPosition = mModel.GetNodeMatrix("spine1")->GetTranslation();
+            camera->SetTargetChara(this);
+            camera->GetAttention().mPosition = mModel.GetNodeMatrix("spine1")->GetTranslation();
         }
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             ReleaseCamera();
@@ -1277,9 +1277,9 @@ void EnemyQuarkSecond::UpdateEnd() {
             SetVisible(0);
         }
     } else if (camera->mTarget != 0) {
-        camera->mTarget = 0;
-        camera->mActionParamChange.mState = 0;
-        camera->mAttention.mEnable = false;
+        camera->SetTargetChara(0);
+        camera->GetActionParamChange()->mState = 0;
+        camera->GetAttention().mEnable = false;
     }
 }
 
@@ -1351,7 +1351,7 @@ static inline atn::Vector3 GetFarPoint() {
     const gs::WarpPoint* point4 = GameTask::Order()->GetCurrentScene()->FindPoint(4);
     atn::Vector3 a = point3->mPosition;
     atn::Vector3 b = point4->mPosition;
-    atn::Vector3 player = PlayerManager::Order()->GetLeader()->mPosition;
+    atn::Vector3 player = PlayerManager::Order()->GetLeader()->GetPosition();
     float distanceA = (a - player).GetLengthXZ();
     float distanceB = (b - player).GetLengthXZ();
     return distanceA < distanceB ? b : a;
@@ -1461,8 +1461,8 @@ void EnemyQuarkSecond::StartMotion(int motionNo, int loop, float speed) {
 }
 
 void EnemyQuarkSecond::DamageGimmicks(int damage, float range, float angle, int isBreak) {
-    for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
-        if (gimmick->mId != 48004 && gimmick->mId != 48001) {
+    for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->GetNext()) {
+        if (gimmick->GetId() != 48004 && gimmick->GetId() != 48001) {
             continue;
         }
         atn::Vector3 position = gimmick->GetCenterPosition();
@@ -1485,7 +1485,7 @@ void EnemyQuarkSecond::DamageGimmicks(int damage, float range, float angle, int 
                 gimmick->Damaged(&param);
             }
         }
-        if (distance <= 2.0f * range && gimmick->mState == 3) {
+        if (distance <= 2.0f * range && gimmick->GetState() == 3) {
             static_cast<gmk::SparkCube*>(gimmick)->mStateFrame = 0.0f;
         }
     }
@@ -1519,7 +1519,7 @@ void EnemyQuarkSecond::CreateMindows() {
 
 void EnemyQuarkSecond::UpdateHate() {
     BattleTask::HateStruct* hate = BattleTask::Order()->GetHateStruct(this);
-    if (mType4Chants && !PlayerManager::Order()->GetCharaTop()->mAttractHate) {
+    if (mType4Chants && !PlayerManager::Order()->GetCharaTop()->GetAttractHate()) {
         for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0; player = player->GetNext()) {
             int index = hate->GetCharaIndex(player);
             if (player == mType4Player) {
@@ -1553,10 +1553,10 @@ int EnemyQuarkSecond::IsAttackingFrame() const {
 
 void EnemyQuarkSecond::ReleaseCamera() {
     GameTask* task = GameTask::Order();
-    if (task->mCamera.mTarget != 0) {
-        task->mCamera.mTarget = 0;
-        task->mCamera.mActionParamChange.mState = 0;
-        task->mCamera.mAttention.mEnable = false;
+    if (task->GetCamera().mTarget != 0) {
+        task->GetCamera().SetTargetChara(0);
+        task->GetCamera().GetActionParamChange()->mState = 0;
+        task->GetCamera().GetAttention().mEnable = false;
     }
 }
 
@@ -1566,14 +1566,14 @@ int EnemyQuarkSecond::GetMagicGuardType(CharaTask* attacker, const db::Skill* sk
 }
 
 int EnemyQuarkSecond::GetAttackedSpecialType(CharaTask* attacker) {
-    if (mBarrierState == 2 && attacker->mType == TYPE_PLAYER) {
+    if (mBarrierState == 2 && attacker->IsPlayer()) {
         return 9;
     }
     return 0;
 }
 
 void EnemyQuarkSecond::StartAttackedSpecialType(int type, CharaTask* attacker) {
-    atn::Vector3 direction = mPosition - attacker->mPosition;
+    atn::Vector3 direction = mPosition - attacker->GetPosition();
     direction.y = 0.0f;
     direction.Normalize();
     if (type == 9) {
@@ -1602,7 +1602,7 @@ void EnemyQuarkSecond::StartAppearance() {
 // A place behind this enemy, or around it if a wall is there.
 atn::Vector3 EnemyQuarkSecond::GetKagenuiTargetPosition(const CharaTask* attacker) const {
     atn::Vector3 position = mPosition;
-    atn::Vector3 direction = mPosition - attacker->mPosition;
+    atn::Vector3 direction = mPosition - attacker->GetPosition();
     if (direction.GetSquareLength() > 0.001f) {
         direction.Normalize();
     } else {

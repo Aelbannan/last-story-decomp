@@ -26,7 +26,7 @@ void Rain::DebugDraw() {
 }
 
 void Rain::Render(RenderManager* render) {
-    if (render->mKind != 8) {
+    if (render->GetKind() != 8) {
         return;
     }
     DrawDrops(render);
@@ -52,7 +52,7 @@ void Rain::DrawDrops(RenderManager* render) {
     GXSetChanAmbColor(GX_COLOR0A0, Color(1.0f, 1.0f, 1.0f, 1.0f));
 
     GXSetCurrentMtx(GX_PNMTX0);
-    Matrix3x4 viewMtx = render->mCamera.mViewMtx;
+    Matrix3x4 viewMtx = render->GetCamera().mViewMtx;
     GXLoadPosMtxImm(viewMtx.m, GX_PNMTX0);
     Matrix3x4 nrmMtx = GetInverse(viewMtx);
     nrmMtx.Transpose();

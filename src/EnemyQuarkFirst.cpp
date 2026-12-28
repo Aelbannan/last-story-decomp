@@ -33,7 +33,7 @@
 
 // Looks for a free place around the target.
 inline bool EnemyQuarkFirst::FindWarpPosition() {
-    atn::Vector3 position = mAIData.mTarget->mPosition;
+    atn::Vector3 position = mAIData.mTarget->GetPosition();
     for (int i = 0; i < 8; i++) {
         atn::Vector3 offset(0.0f, 0.0f, 12.0f);
         offset.Transform(atn::RotMatrix('y', (float)M_PI * ((i + 2) % 8) / 4.0f));
@@ -64,9 +64,9 @@ inline void EnemyQuarkFirst::EndWarpEffect() {
 }
 
 inline void EnemyQuarkFirst::EndCamera(GameCamera* camera) {
-    camera->mTarget = 0;
-    camera->mActionParamChange.mState = 0;
-    camera->mAttention.mEnable = false;
+    camera->SetTargetChara(0);
+    camera->GetActionParamChange()->mState = 0;
+    camera->GetAttention().mEnable = false;
     mCameraActive = 0;
 }
 
@@ -146,8 +146,8 @@ bool EnemyQuarkFirst::Query() {
     int skillId = mJumpAttack->mId;
     SkillPack skill;
     skill.mSkillIds[0] = skillId;
-    mStatus.mSkillPacks[3] = skill;
-    mStatus.mTensionRate = 2.0f;
+    mStatus.SetSkillPack(3, skill);
+    mStatus.SetTensionRate(2.0f);
     return true;
 }
 
@@ -204,9 +204,9 @@ void EnemyQuarkFirst::Execute() {
     }
     SetBaseMotion(0, 326);
     SetBaseMotion(1, 327);
-    mStatus.mTensionRate = 2.0f;
+    mStatus.SetTensionRate(2.0f);
     if (mManamia != 0) {
-        mManamia->mStatus.mTensionRate = 1.5f;
+        mManamia->GetStatus()->SetTensionRate(1.5f);
     }
     if (mAIData.mTarget == 0) {
         mAIData.mTarget = PlayerManager::instance_->GetCharaTop();
@@ -244,13 +244,13 @@ void EnemyQuarkFirst::Execute() {
     if ((mActionMode >= ACTION_MODE_WAIT && mActionMode <= ACTION_MODE_APPROACH) || mActionMode == ACTION_MODE_NORMAL ||
         mActionMode == ACTION_MODE_WARP) {
         if (mAIData.mTarget != 0) {
-            mSightControl.SetTargetNode(&mAIData.mTarget->mModel, "neck", atn::constant::VEC3_ZERO, 0.3f);
+            mSightControl.SetTargetNode(mAIData.mTarget->GetModel(), "neck", atn::constant::VEC3_ZERO, 0.3f);
         }
     } else {
         mSightControl.ClearTarget(0.3f);
     }
     if (mCameraActive && mActionMode != ACTION_MODE_JUMP_ATTACK && mActionMode != ACTION_MODE_DEAD) {
-        EndCamera(&GameTask::instance_->mCamera);
+        EndCamera(&GameTask::instance_->GetCamera());
     }
     UpdateStatus();
     if (!IsPausedTask() && !mInactive) {
@@ -260,7 +260,7 @@ void EnemyQuarkFirst::Execute() {
 
 int EnemyQuarkFirst::PreDamaged(AttackInfo& info) {
     if (mActionMode == ACTION_MODE_DEAD || mActionMode == ACTION_MODE_WARP ||
-        (mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+        mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
         return false;
     }
     int isGuard = 0;
@@ -289,7 +289,7 @@ int EnemyQuarkFirst::PreDamaged(AttackInfo& info) {
 }
 
 void EnemyQuarkFirst::DamagedSub(AttackInfo& info) {
-    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
         SetActionMode(ACTION_MODE_DEAD);
         atn::Vector3 force = info.mDirection * 5.0f;
         force.y = 0.0f;
@@ -341,7 +341,7 @@ float LerpAngle(float from, float to, float rate) {
 // Turns to the current target; is the angle at or above the limit (degrees).
 bool EnemyQuarkFirst::TurnToTarget(float rate, float limit) {
     if (mTarget != 0) {
-        atn::Vector3 direction = mTarget->mPosition - mPosition;
+        atn::Vector3 direction = mTarget->GetPosition() - mPosition;
         if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
             direction.Normalize();
         }
@@ -390,14 +390,14 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
         mAttackPowerRate = 1.0f;
         mIsStrongAttack = 0;
         mTarget = mAIData.mTarget;
-        if (!mTarget->mGuard && mTarget->IsEnableKyoro()) {
-            atn::Vector3 direction = mTarget->mPosition - mPosition;
+        if (!mTarget->GetGuard() && mTarget->IsEnableKyoro()) {
+            atn::Vector3 direction = mTarget->GetPosition() - mPosition;
             direction.y = 0.0f;
             direction.Normalize();
             SetProgramControl(new (MEMORY_TAG_3, "", "", 0)
                                   chr::ControlAttackLastOne(this, direction, mTarget, 9, mCounterAttack));
         } else {
-            StartMultiAttack(mNormalAttack, mTarget->mPosition, 0.0f);
+            StartMultiAttack(mNormalAttack, mTarget->GetPosition(), 0.0f);
         }
         mHitCount = 0;
         break;
@@ -405,7 +405,7 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
         mGuard = 0;
         mTarget = mAIData.mTarget;
         TurnToTarget(1.0f, 0.0f);
-        atn::Vector3 position = mTarget->mPosition;
+        atn::Vector3 position = mTarget->GetPosition();
         StartCharge(mJumpAttack, 0, &position);
         break;
     }
@@ -484,7 +484,7 @@ void EnemyQuarkFirst::UpdateActionMode() {
     }
     atn::Vector3 difference;
     if (mAIData.mTarget != 0) {
-        difference = mAIData.mTarget->mPosition - mPosition;
+        difference = mAIData.mTarget->GetPosition() - mPosition;
     }
     switch (mActionMode) {
     case ACTION_MODE_NORMAL:
@@ -599,10 +599,10 @@ void EnemyQuarkFirst::UpdateAction() {
             break;
         case ACTION_MODE_APPROACH: {
             mAIData.mPointMove.Update();
-            if (mAIData.mPointMove.mIsStopped != 0) {
+            if (mAIData.mPointMove.IsStopped() != 0) {
                 mAction.mIsEnd = 1;
             }
-            atn::Vector3 move = mAIData.mPointMove.mMoveVector;
+            atn::Vector3 move = mAIData.mPointMove.GetMoveVector();
             distance = move.GetSquareLength();
             if (distance > 0.0001f) {
                 rotation = atn::GetRotationFromDirection(move.GetNormalize());
@@ -634,10 +634,10 @@ void EnemyQuarkFirst::UpdateAction() {
             break;
         case ACTION_MODE_WARP: {
             mAIData.mPointMove.Update();
-            if (mAIData.mPointMove.mIsStopped != 0) {
+            if (mAIData.mPointMove.IsStopped() != 0) {
                 mAction.mIsEnd = 1;
             }
-            atn::Vector3 move = mAIData.mPointMove.mMoveVector;
+            atn::Vector3 move = mAIData.mPointMove.GetMoveVector();
             distance = move.GetSquareLength();
             if (distance > 0.0001f) {
                 rotation = atn::GetRotationFromDirection(move.GetNormalize());
@@ -699,8 +699,8 @@ void EnemyQuarkFirst::UpdateAction() {
                     TurnToTarget(1.0f, 0.0f);
                     GameTask::instance_->SetLocalFlag(206, 1);
                     mSecond->StartAppearance();
-                    mSecond->mPosition = mPosition;
-                    mSecond->mRotation = mRotation;
+                    mSecond->SetPosition(mPosition);
+                    mSecond->SetRotation(mRotation);
                     atn::eff::nbEffGroup(&mBu047aEfp, 0);
                     atn::EffectManager::instance_->PlayEfp(mBu047aEfp, &mModel, 1.0f);
                     atn::EffectManager::instance_->GroupSkip(&mBu047aEfp, 0, 10);
@@ -712,7 +712,7 @@ void EnemyQuarkFirst::UpdateAction() {
                     return;
                 }
             } else {
-                GameCamera* camera = &GameTask::instance_->mCamera;
+                GameCamera* camera = &GameTask::instance_->GetCamera();
                 if (mAction.mState == 0) {
                     if (mModel.GetMotionFrame(0) >= 50.0f) {
                         GameTask::instance_->StartFadeColor(-1, 20, 0, -100.0f);
@@ -735,18 +735,18 @@ void EnemyQuarkFirst::UpdateAction() {
                     atn::Vector3 position = mPosition;
                     position.y += 15.0f;
                     if (mCameraActive == 0) {
-                        GameCamera::Param param = camera->mDefaultParam;
+                        GameCamera::Param param = camera->GetDefaultParam();
                         param.mPitch = 0.0f;
                         param.mAngleOfView = 0.7853982f;
                         param.mLength = 15.0f;
                         param.mOffsetY = 8.0f;
-                        camera->mTarget = this;
+                        camera->SetTargetChara(this);
                         camera->StartParamChange(param, 0.05f);
                         camera->StartAttention(position);
                         mCameraActive = 1;
                     } else {
-                        camera->mTarget = this;
-                        camera->mAttention.mPosition = position;
+                        camera->SetTargetChara(this);
+                        camera->GetAttention().mPosition = position;
                     }
                 }
                 return;
@@ -768,13 +768,13 @@ void EnemyQuarkFirst::UpdateAction() {
                 CalcBaseMatrix();
                 if (mCtrlModeSub == CTRL_SUB_ATTACK_LAST_ONE && mModel.GetMotionNo(0) == 366 &&
                     mControl->GetHitIndex() == 0 &&
-                    !mTarget->mGuard) {
+                    !mTarget->GetGuard()) {
                     if (IsHit(mTarget, db::GetSkill(db::SKILL_ID_FINISHING_LAUNCH)) &&
-                        !(mTarget->mCtrlMode == CONTROL_MODE_PROGRAM &&
-                          mTarget->mCtrlModeSub == CTRL_SUB_DAMAGE_LAST_ONE)) {
+                        !(mTarget->GetCtrlMode() == CONTROL_MODE_PROGRAM &&
+                          mTarget->GetCtrlModeSub() == CTRL_SUB_DAMAGE_LAST_ONE)) {
                         mTarget->SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlDamageLastOne(
                             mTarget, GetDirection(), 9));
-                        mTarget->mModel.SetMotionFrame(0, mModel.GetMotionFrame(0));
+                        mTarget->GetModel()->SetMotionFrame(0, mModel.GetMotionFrame(0));
                     }
                 }
                 if (BattleTask::instance_->Attack(this, mSkill, mHitId, 0.0f, 30, -1) > 0 &&
@@ -785,27 +785,27 @@ void EnemyQuarkFirst::UpdateAction() {
             UpdateProgramControl();
             break;
         case ACTION_MODE_JUMP_ATTACK: {
-            GameCamera* camera = &GameTask::Order()->mCamera;
+            GameCamera* camera = &GameTask::Order()->GetCamera();
             if (mCtrlMode == CONTROL_MODE_PROGRAM) {
                 if (mCtrlModeSub == CTRL_SUB_CHARGE) {
                 } else if (mCtrlModeSub == CTRL_SUB_CHARGE_ATTACK) {
                     atn::Vector3 position = mPosition;
                     position.y += 15.0f;
                     if (mCameraActive == 0) {
-                        GameCamera::Param param = camera->mDefaultParam;
+                        GameCamera::Param param = camera->GetDefaultParam();
                         param.mPitch = -0.43633232f;
                         param.mAngleOfView = 0.7853982f;
                         param.mLength = 15.0f;
                         param.mOffsetY = 8.0f;
-                        camera->mTarget = this;
+                        camera->SetTargetChara(this);
                         camera->StartParamChange(param, 0.05f);
                         atn::Vector3 attention = mPosition;
                         attention.y += 25.0f;
                         camera->StartAttention(attention);
                         mCameraActive = 1;
                     } else {
-                        camera->mTarget = this;
-                        camera->mAttention.mPosition = position;
+                        camera->SetTargetChara(this);
+                        camera->GetAttention().mPosition = position;
                     }
                 } else {
                     mAction.mIsEnd = 1;
@@ -826,7 +826,7 @@ void EnemyQuarkFirst::UpdateAction() {
 }
 
 bool EnemyQuarkFirst::SetDashPositions() {
-    atn::Vector3 direction = mAIData.mTarget->mPosition - mPosition;
+    atn::Vector3 direction = mAIData.mTarget->GetPosition() - mPosition;
     direction.y = 0.0f;
     float length = direction.GetLength();
     if (length > 12.0f) {

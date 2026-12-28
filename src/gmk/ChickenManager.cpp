@@ -98,7 +98,7 @@ void ChickenManager::Unit::Update() {
     matrix.SetTranslation(mPosition.x, mPosition.y, mPosition.z);
     mModel.UpdateLod();
     int calculate = 1;
-    float distance = (atn::RenderManager::instance_->mCamera.GetPosition() - mPosition).GetSquareLength();
+    float distance = (atn::RenderManager::instance_->GetCamera().GetPosition() - mPosition).GetSquareLength();
     const atn::RenderConfig* config = atn::RenderConfig::instance_;
     if (distance > config->mHalfMotion * config->mHalfMotion) {
         if (distance > config->mNoMotion * config->mNoMotion) {
@@ -112,7 +112,7 @@ void ChickenManager::Unit::Update() {
         mModel.UpdateMotion(1);
         mModel.CalcMatrixStack(0);
     } else {
-        atn::Matrix3x4 inverse = atn::GetInverse(mModel.mPose.mMtx);
+        atn::Matrix3x4 inverse = atn::GetInverse(mModel.GetMatrix());
         mModel.SetMatrix(matrix);
         mModel.MoveNodeMatrices(inverse);
     }
@@ -240,7 +240,7 @@ void ChickenManager::Unit::UpdateFly() {
     }
     const PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     RunAway(player);
-    atn::Vector3 direction = player->mPosition - mPosition;
+    atn::Vector3 direction = player->GetPosition() - mPosition;
     direction.y = 0.0f;
     direction.Normalize();
     float dot = mDirection.x * direction.x + mDirection.z * direction.z;
@@ -275,7 +275,7 @@ void ChickenManager::Unit::UpdateFly() {
 }
 
 void ChickenManager::Unit::RunAway(const CharaTask* chara) {
-    atn::Vector3 difference = mPosition - chara->mPosition;
+    atn::Vector3 difference = mPosition - chara->GetPosition();
     if (mNearTime > 150 || difference.GetSquareLength() < 5.0f * 5.0f) {
         if (mState != STATE_FLY) {
             mTimer = 33;
@@ -425,7 +425,7 @@ void ChickenManager::Execute() {
         Reset();
         mState2 = STATE_ACTIVE;
     }
-    float distance = (PlayerManager::instance_->GetCharaTop()->mPosition - mArea.mCenter).GetLength();
+    float distance = (PlayerManager::instance_->GetCharaTop()->GetPosition() - mArea.mCenter).GetLength();
     switch (mState2) {
     case STATE_ACTIVE:
         if (distance > 300.0f) {

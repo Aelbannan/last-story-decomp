@@ -143,10 +143,10 @@ int Manager::Update() {
         case STATE_UNK_1:
             if (idle == 1 && mCallbacks.mIsSaveBusy() == 0) {
                 if (mCallbacks.mGetSaveError() != 0 || mCallbacks.mWithoutFriends != 0 ||
-                    (mCallbacks.mSetting != 0 && mCallbacks.mSetting(&mUserData.mSetting, 0) == 0)) {
+                    (mCallbacks.mSetting != 0 && mCallbacks.mSetting(mUserData.GetSetting(), 0) == 0)) {
                     mUserData.Create();
                     if (mCallbacks.mSetting != 0) {
-                        mCallbacks.mSetting(&mUserData.mSetting, 1);
+                        mCallbacks.mSetting(mUserData.GetSetting(), 1);
                     }
                 }
                 mUserData.CreateFriendKey();
@@ -435,7 +435,7 @@ int Manager::StartLogin() {
     if (mIsLan == 0) {
         DWC_InitFriendsMatch(&mUserData.mUserData, 0x32B9, "2sapf3", 0, 0, mUserData.mFriends, 32);
         wchar_t name[16];
-        wcscpy(name, mUserData.mName);
+        wcscpy(name, mUserData.GetName());
         if (!DWC_LoginAsync(name, 0, OnLogin, 0)) {
             return 0;
         }
@@ -694,8 +694,8 @@ void Manager::OnRecvTimeout(u8 id, void* param) {
     if (gNetManager->GetMyId() != gNetManager->GetHostId() && id != gNetManager->GetHostId()) {
         Packet<ClientTimeout> packet;
         packet.mId = MESSAGE_CLIENT_TIMEOUT;
-        packet.mData.mId = id;
-        gPacketPack->AddMessage(-1, MESSAGE_CLIENT_TIMEOUT, &packet.mData, 1);
+        packet.GetData()->mId = id;
+        gPacketPack->AddMessage(-1, MESSAGE_CLIENT_TIMEOUT, packet.GetData(), 1);
         gPacketPack->Flush(-1, 1);
     }
 }
@@ -929,14 +929,14 @@ int Manager::SendPlayerInfo() {
     player->mIsMe = 1;
     player->mIsOpen = mMatchSuspended == 0;
     player->mUnk0C_4 = mUnk01F8_11;
-    wcscpy(player->mName, mUserData.mName);
+    wcscpy(player->mName, mUserData.GetName());
     player->mExp = mUserData.mExp;
 
     Packet<Player> packet;
     packet.mId = MESSAGE_CLIENT_UPDATE;
     packet.mData = *player;
-    packet.mData.mIsMe = 0;
-    gPacketPack->AddMessage(-1, MESSAGE_CLIENT_UPDATE, &packet.mData, 0);
+    packet.GetData()->mIsMe = 0;
+    gPacketPack->AddMessage(-1, MESSAGE_CLIENT_UPDATE, packet.GetData(), 0);
     return 1;
 }
 

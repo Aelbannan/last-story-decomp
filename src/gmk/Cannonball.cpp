@@ -293,8 +293,8 @@ void Cannonball::Draw() {
     if (mPoint->mEnable == 0) {
         return;
     }
-    if (GameTask::instance_ != 0 && GameTask::instance_->mState >= GameTask::STATE_EVENT &&
-        GameTask::instance_->mState <= GameTask::STATE_MP_RESULT_LATE) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->GetState() >= GameTask::STATE_EVENT &&
+        GameTask::instance_->GetState() <= GameTask::STATE_MP_RESULT_LATE) {
         return;
     }
     if (GetCurrentModel() != 0) {
@@ -354,7 +354,7 @@ int Cannonball::ScriptTrigger(ScriptParam* param) {
                 GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_CANNONBALL);
             }
         }
-        mIgnoreColli = mCarrier != 0 ? &mCarrier->mColliCapsule : 0;
+        mIgnoreColli = mCarrier != 0 ? mCarrier->GetColliCapsule() : 0;
         break;
     }
     case STATE_DROPPED:
@@ -434,7 +434,7 @@ void Cannonball::Operate(CharaTask* chara) {
     if (chara == 0) {
         return;
     }
-    if (chara->mCannonball != 0) {
+    if (chara->HasCannonball()) {
         chara->ReleaseCannonball();
     } else {
         chara->StartCannonLift(this);
@@ -464,11 +464,11 @@ void Cannonball::Explode(const atn::Vector3& pos, CharaTask* attacker, int ignor
                     Battle::ApplySkillGround(&result, skill, attacker, pos, atn::constant::VEC3_ZERO, 0);
                 }
             } else {
-                BattleTask::instance_->mDisableSP = 1;
+                BattleTask::instance_->SetDisableSP(1);
                 BattleTask* battle = BattleTask::instance_;
                 battle->Explode(attacker, skill, battle->GetHitId(), pos, atn::Vector3(0.0f, 0.0f, 0.0f), 0.0f,
                                 ignoreTargetType, 30, -1, -1, 1.0f);
-                BattleTask::instance_->mDisableSP = 0;
+                BattleTask::instance_->SetDisableSP(0);
             }
         }
         ScriptParam param(STATE_EXPLODED);

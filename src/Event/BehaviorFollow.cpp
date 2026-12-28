@@ -19,7 +19,7 @@ int BehaviorFollow::Notify(Action* action, int mode) {
         if (actor->GetChara() != 0) {
             Vector3 vec = action->GetActorPosition(1);
             float distance = action->GetParamFloat(5);
-            CharaPointMove* pointMove = &actor->GetChara()->mAIData.mPointMove;
+            CharaPointMove* pointMove = &actor->GetChara()->GetAIData()->mPointMove;
             pointMove->SetPosition(vec, vec, 0.0f, CharaPointMove::FLAG_ANY_ROTATION);
             pointMove->mGoalDistance = distance;
             pointMove->Start();
@@ -48,7 +48,7 @@ int BehaviorFollow::Update(Action* action) {
         }
         return 0;
     }
-    CharaPointMove* pointMove = &chara->mAIData.mPointMove;
+    CharaPointMove* pointMove = &chara->GetAIData()->mPointMove;
     if (actor->GetHasArrived() == 1) {
         Vector3 vec = action->GetActorPosition(1);
         float distance = action->GetParamFloat(5);
@@ -59,15 +59,15 @@ int BehaviorFollow::Update(Action* action) {
             actor->SetHasArrived(0);
         }
     }
-    Vector3 localVec = chara->mRotation;
+    Vector3 localVec = chara->GetRotation();
     float scale = 0.0f;
     if (actor->GetHasArrived() != 1) {
-        if (pointMove->mIsStopped != 0) {
+        if (pointMove->IsStopped() != 0) {
             actor->SetHasArrived(1);
         }
         pointMove->mTargetPosition = action->GetActorPosition(1);
         pointMove->Update();
-        Vector3 cur = pointMove->mMoveVector;
+        Vector3 cur = pointMove->GetMoveVector();
         scale = cur.GetLength();
         if (scale > 1.0f) {
             scale = 1.0f;
@@ -76,7 +76,7 @@ int BehaviorFollow::Update(Action* action) {
             localVec = atn::GetRotationFromDirection(cur.GetNormalize());
         }
     } else {
-        Vector3 diff = pointMove->mTargetPosition - chara->mPosition;
+        Vector3 diff = pointMove->mTargetPosition - chara->GetPosition();
         if (!(atn::Abs(diff.GetSquareLength()) < FLT_EPSILON)) {
             localVec = atn::GetRotationFromDirection(diff.GetNormalize());
         }

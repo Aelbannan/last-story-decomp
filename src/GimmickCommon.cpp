@@ -499,7 +499,8 @@ int GimmickCommon::CheckCommonState() {
         if (!isLoading) {
             ParseFileAfterLoad();
             mLoadState = LOAD_STATE_DONE;
-            if (GimmickManager::instance_ != 0 && Config::instance_->mEnableMindows != 0 && TownTask::instance_ == 0) {
+            if (GimmickManager::instance_ != 0 && Config::instance_->GetEnableMindows() != 0 &&
+                TownTask::instance_ == 0) {
                 SetMindows(GimmickManager::instance_->GetMindowsFolder(mKind));
             }
             if (mStateCommand != 0) {

@@ -300,7 +300,7 @@ void NewCampPartsMapSelect::SetMap(MapTask* map) {
 
 // Level of place 203, from the scene number.
 static int GetSceneLevel() {
-    int sceneNo = GameTask::instance_->mSceneNo;
+    int sceneNo = GameTask::instance_->GetSceneNo();
     if (sceneNo < 400000) {
         return 1;
     }
@@ -377,7 +377,7 @@ void NewCampPartsMapSelect::Execute() {
             task->GetVars().SetVariableFloat("battle", 1.0f);
         }
         if (task != 0) {
-            int sceneNo = GameTask::instance_->mSceneNo;
+            int sceneNo = GameTask::instance_->GetSceneNo();
             const wchar_t* name = GetMapLinkName(param->mId);
             if (name != 0) {
                 if (param->mId == db::PLACE_GURG_SHIP) {
@@ -592,7 +592,7 @@ void NewCampPartsMapSelect::Draw() {
         }
     }
 
-    int sceneNo = GameTask::instance_->mSceneNo;
+    int sceneNo = GameTask::instance_->GetSceneNo();
     for (int i = 0; i < mBackNum; i++) {
         LayoutPart* part = &mBackParts[i];
         if (part->mLocator != 0) {
@@ -629,7 +629,7 @@ void NewCampPartsMapSelect::Draw() {
         if (isOpen) {
             atn::Vector3 offset(0.0f, 0.0f, 0.0f);
             if (mZoom == 0 && mBoard == BOARD_MAIN) {
-                if (GameTask::instance_->mSceneNo >= 401000) {
+                if (GameTask::instance_->GetSceneNo() >= 401000) {
                     offset += atn::Vector3(0.0f, 60.0f, 0.0f);
                     if (mCampTask->mIsAspect43 == 0) {
                         offset += atn::Vector3(0.0f, 0.0f, 60.0f);
@@ -962,17 +962,17 @@ void NewCampPartsMapSelect::GoToMap() {
     mCampTask->ResetPage();
     mCampTask->Close();
     GameTask::instance_->mFadeCaptureLayer = 18;
-    if (GameTask::instance_->GetCurrentMap()->mType == MapTask::MAP_TYPE_TOWN &&
+    if (GameTask::instance_->GetCurrentMap()->GetMapType() == MapTask::MAP_TYPE_TOWN &&
         place->mMapType == MapTask::MAP_TYPE_TOWN) {
         GameTask::instance_->StartWarp(place->mPointNo);
     } else {
-        if (gTacView != 0 && gTacView->mIsOpen != 0) {
+        if (gTacView != 0 && gTacView->IsOpen() != 0) {
             gTacView->Close();
             GameTask::instance_->CloseBattleView();
         }
         GameTask::instance_->ChangeMap(place->mMapType, place->mMapNo, place->mMapSubNo, place->mPointNo, 1, 0, 18, 1);
-        if (GameTask::instance_->mScene != 0) {
-            GameTask::instance_->mScene->FreezeTask();
+        if (GameTask::instance_->GetCurrentScene() != 0) {
+            GameTask::instance_->GetCurrentScene()->FreezeTask();
         }
     }
 }
@@ -1009,7 +1009,7 @@ int NewCampPartsMapSelect::GetCurrentPlace(int* id) {
             *id = db::PLACE_SARMANDLE_TAVERN;
         }
     } else if (mapType == MapTask::MAP_TYPE_TOWN && TownTask::instance_ != 0) {
-        atn::Vector3 position = PlayerManager::instance_->GetCharaTop()->mPosition;
+        atn::Vector3 position = PlayerManager::instance_->GetCharaTop()->GetPosition();
         int x = 0;
         int y = 0;
         TownTask::instance_->GetBlockIndex(position, &x, &y);
@@ -1091,7 +1091,7 @@ void NewCampPartsMapSelect::MakePlaceList() {
     int sceneNo = 0;
     int flag = 0;
     if (GameTask::instance_ != 0) {
-        sceneNo = GameTask::instance_->mSceneNo;
+        sceneNo = GameTask::instance_->GetSceneNo();
         flag = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_MAP_LINK_STATE);
     }
 
@@ -1111,7 +1111,7 @@ void NewCampPartsMapSelect::MakePlaceList() {
         place.mParam = FindParam(id);
         place.mId = id;
         if (place.mState == Place::STATE_OPEN && GameTask::instance_ != 0) {
-            if (GameTask::instance_->IsBattle() || GameTask::instance_->mState == GameTask::STATE_SHOP ||
+            if (GameTask::instance_->IsBattle() || GameTask::instance_->GetState() == GameTask::STATE_SHOP ||
                 GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SHOP_OPEN) ||
                 GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_MAP_LINK_OFF)) {
                 place.mState = Place::STATE_SHOWN;
@@ -1319,7 +1319,7 @@ void NewCampPartsMapSelect::UpdateCursor() {
         atn::Vector3 min(0.0f, 0.0f, 0.0f);
         atn::Vector3 max(0.0f, 0.0f, 0.0f);
         if (mBoard == BOARD_MAIN) {
-            if (GameTask::instance_->mSceneNo >= 401000) {
+            if (GameTask::instance_->GetSceneNo() >= 401000) {
                 min += atn::Vector3(0.0f, 60.0f, 0.0f);
                 min += atn::Vector3(-20.0f, -30.0f, 0.0f);
                 max += atn::Vector3(0.0f, 60.0f, 0.0f);
@@ -1365,14 +1365,14 @@ void NewCampPartsMapSelect::ResetBack(int reset) {
 
 void NewCampPartsMapSelect::StartWayEffects(int board) {
     atn::EffectManager::instance_->GroupClear(this, 1, 0);
-    int sceneNo = GameTask::instance_->mSceneNo;
+    int sceneNo = GameTask::instance_->GetSceneNo();
     for (int i = 0; i < AREA_MAP_NUM; i++) {
         if (sWayRanges[i].mSceneMin <= sceneNo && sWayRanges[i].mSceneMax > sceneNo &&
             mBoard == sWayRanges[i].mBoard) {
             MapParam* param = FindParam(AREA_MAP_ID + i);
             if (param != 0 && param->mPart != 0) {
                 atn::EffectManager::instance_->mDirector.mDrawGroup = 1;
-                atn::EffectManager::instance_->mDirector.mKind = 6;
+                atn::EffectManager::instance_->SetKind(6);
                 atn::eff::nbEffGroup(this, 1);
                 atn::Vector3 rotation = mEffectRot[i];
                 atn::Vector3 position = param->mPart->GetInstance()->mMtx.GetTranslation();
@@ -1383,7 +1383,7 @@ void NewCampPartsMapSelect::StartWayEffects(int board) {
                     rotation = atn::Vector3(0.0f, (float)M_PI, 0.0f);
                     atn::EffectManager::instance_->PlayEfp(mWayEfp, position, rotation, 1.0f);
                 }
-                atn::EffectManager::instance_->mDirector.mKind = 0;
+                atn::EffectManager::instance_->SetKind(0);
                 atn::EffectManager::instance_->mDirector.mDrawGroup = 0;
             }
         }

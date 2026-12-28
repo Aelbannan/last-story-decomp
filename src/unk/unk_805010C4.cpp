@@ -15,15 +15,15 @@ void KillSlotChara(MP::CharaSlot* slot) {
 
 void ReviveSlotChara(MP::CharaSlot* slot) {
     if (slot->mChara != 0) {
-        slot->mChara->mStatus.ResetHpMp();
+        slot->mChara->GetStatus()->ResetHpMp();
         slot->mChara->SetTaskPause(0);
-        slot->mChara->mActionMode = 0;
+        slot->mChara->StoreActionMode(0);
         slot->mChara->StopMove();
-        slot->mChara->mColliCapsule.SetFlags(1);
+        slot->mChara->GetColliCapsule()->SetFlags(1);
         if (slot->mChara->IsFreezeTask()) {
             slot->mChara->Activate();
             slot->mChara->SetTaskPause(0);
-            slot->mChara->mDeadDone = 0;
+            slot->mChara->SetDeadDone(0);
             slot->mChara->mInactive = 0;
             slot->mChara->SetVisible(1);
         }
@@ -34,7 +34,7 @@ namespace MP {
 
 void PlayerScore::SetScore(int value) {
     if (gManager2 != 0 && gManager2->IsPlaying() == 1 &&
-        (gManager2->mPlayStep == 3 || gManager2->mPlayStep == 4)) {
+        (gManager2->GetPlayStep() == 3 || gManager2->GetPlayStep() == 4)) {
         return;
     }
     mScore = value;

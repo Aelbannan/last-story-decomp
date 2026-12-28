@@ -19,8 +19,8 @@ int BehaviorMoveTo::Notify(Action* action, int mode) {
         if (actor->GetChara() != 0) {
             Vector3 vec = action->GetActorPosition(1);
             float distance = action->GetParamFloat(5);
-            CharaPointMove* pointMove = &actor->GetChara()->mAIData.mPointMove;
-            pointMove->SetPosition(vec, actor->GetChara()->mPosition, 0.0f, CharaPointMove::FLAG_ANY_ROTATION);
+            CharaPointMove* pointMove = &actor->GetChara()->GetAIData()->mPointMove;
+            pointMove->SetPosition(vec, actor->GetChara()->GetPosition(), 0.0f, CharaPointMove::FLAG_ANY_ROTATION);
             pointMove->mGoalDistance = distance;
             pointMove->Start();
             actor->SetHasArrived(0);
@@ -46,14 +46,14 @@ int BehaviorMoveTo::Update(Action* action) {
         actor->SetHasArrived(1);
         return 0;
     }
-    Vector3 localVec = chara->mRotation;
+    Vector3 localVec = chara->GetRotation();
     float scale = 0.0f;
-    CharaPointMove* pointMove = &chara->mAIData.mPointMove;
-    if (pointMove->mIsStopped != 0 || actor->GetHasArrived() == 1) {
+    CharaPointMove* pointMove = &chara->GetAIData()->mPointMove;
+    if (pointMove->IsStopped() != 0 || actor->GetHasArrived() == 1) {
         actor->SetHasArrived(1);
     } else {
         pointMove->Update();
-        Vector3 cur = pointMove->mMoveVector;
+        Vector3 cur = pointMove->GetMoveVector();
         scale = cur.GetLength();
         if (scale > 1.0f) {
             scale = 1.0f;

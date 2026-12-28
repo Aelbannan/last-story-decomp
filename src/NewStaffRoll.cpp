@@ -123,8 +123,8 @@ void NewStaffRoll::Execute() {
         return;
     }
     if (IsEndReached()) {
-        if (Event::Manager::s_Instance != 0 && Event::Manager::s_Instance->mSequence != 0 &&
-            Event::Manager::s_Instance->mSequence->mId == db::EVENT_STAFF_ROLL) {
+        if (Event::Manager::s_Instance != 0 && Event::Manager::s_Instance->GetCurrentSequence() != 0 &&
+            Event::Manager::s_Instance->GetCurrentSequence()->GetId() == db::EVENT_STAFF_ROLL) {
             return;
         }
         mEndTime += atn::RenderConfig::instance_->GetFrameStep();
@@ -146,15 +146,15 @@ void NewStaffRoll::Draw() {
     if (mDrawOff != 0) {
         return;
     }
-    float screenW = (float)atn::GraphicsDevice::instance_->mWidth;
-    float screenH = (float)atn::GraphicsDevice::instance_->mHeight;
+    float screenW = (float)atn::GraphicsDevice::instance_->GetWidth();
+    float screenH = (float)atn::GraphicsDevice::instance_->GetHeight();
     for (unsigned int i = 0; i < mLines.size(); i++) {
         const Line& item = mLines[i];
         float y = screenH - (mScrollPos - item.mPos);
         if (y >= -item.mFontSize && y <= screenH) {
             if (item.mKind == 2) {
-                float texW = (int)GXGetTexObjWidth(&mLogoTexture.mTexObj) * 0.95f;
-                float texH = (int)GXGetTexObjHeight(&mLogoTexture.mTexObj) * 0.95f;
+                float texW = (int)GXGetTexObjWidth(mLogoTexture.GetTexObj()) * 0.95f;
+                float texH = (int)GXGetTexObjHeight(mLogoTexture.GetTexObj()) * 0.95f;
                 float x = 0.0f;
                 switch (item.mAlign) {
                     case 0:
@@ -212,8 +212,8 @@ void NewStaffRoll::Draw() {
         float rate = MIN(MAX((mEndTime - 300.0f) / 90.0f, 0.0f), 1.0f);
         unsigned int alpha = (unsigned int)(rate * 255.0f) << 24;
         atn::DrawHelper::instance_->mLayer = 0x13;
-        atn::DrawHelper::instance_->DrawD2Rect(0.0f, 0.0f, -3.0f, (float)atn::GraphicsDevice::instance_->mWidth,
-                                               (float)atn::GraphicsDevice::instance_->mHeight, alpha);
+        atn::DrawHelper::instance_->DrawD2Rect(0.0f, 0.0f, -3.0f, (float)atn::GraphicsDevice::instance_->GetWidth(),
+                                               (float)atn::GraphicsDevice::instance_->GetHeight(), alpha);
         atn::DrawHelper::instance_->mLayer = 0x12;
     }
 }

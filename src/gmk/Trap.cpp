@@ -69,7 +69,7 @@ void Trap::Execute() {
         return;
     }
     if (mPlayer != 0) {
-        const atn::Matrix3x4* mtx = mPlayer->mModel.GetNodeMatrix(mParentNode);
+        const atn::Matrix3x4* mtx = mPlayer->GetModel()->GetNodeMatrix(mParentNode);
         if (mtx != 0) {
             mPosition = mtx->GetTranslation();
         }
@@ -92,10 +92,10 @@ void Trap::Execute() {
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }
-        if (Config::instance_->mKeyInput.IsShaken(CharaPadData::ACTION_SHAKE) != 0) {
+        if (Config::instance_->GetKeyInput().IsShaken(CharaPadData::ACTION_SHAKE) != 0) {
             mTimer--;
         }
-        if (mPlayer != 0 && (mPlayer->mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+        if (mPlayer != 0 && mPlayer->GetStatus()->CheckCondition(CharaStatus::COND_DEAD)) {
             ScriptParam param(STATE_RELEASE);
             ScriptTrigger(&param);
         } else if (mTimer < 0) {

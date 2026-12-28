@@ -16,7 +16,7 @@ int ControlRide::Execute() {
         result = 1;
         break;
     }
-    if (mBeast != 0 && mBeast->mType == CharaTask::TYPE_PLAYER && mBeast->mAIData.mBattleMode == 0) {
+    if (mBeast != 0 && mBeast->IsPlayer() && mBeast->GetAIData()->mBattleMode == 0) {
         mOwner->SetSeatChara(0);
         mOwner->mAttachMatrix = 0;
         return 1;
@@ -31,11 +31,11 @@ void ControlRide::Cancel() {
 
 ControlRideBeast::ControlRideBeast(CharaTask* owner, CharaTask* beast)
     : ControlBase(owner), mRider(owner), mBeast(beast) {
-    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_RIDE_BEAST;
-    mRider->mModel.SetActiveSetNum(1);
-    mRider->mModel.SetMotionWeight(0, 1.0f);
-    mRider->mModel.SetMotionSpeed(0, 1.0f);
-    mRider->mModel.SetMotion(0, 0x1F2, 0.0f, 0, 0, 0.1f, 1);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_RIDE_BEAST);
+    mRider->GetModel()->SetActiveSetNum(1);
+    mRider->GetModel()->SetMotionWeight(0, 1.0f);
+    mRider->GetModel()->SetMotionSpeed(0, 1.0f);
+    mRider->GetModel()->SetMotion(0, 0x1F2, 0.0f, 0, 0, 0.1f, 1);
     mStartPosition = mRider->GetPosition();
     mSeatPosition = mBeast->GetModel()->GetNodeMatrix("seatpoint")->GetTranslation();
     mStartRotation = mRider->GetRotation();
@@ -43,13 +43,13 @@ ControlRideBeast::ControlRideBeast(CharaTask* owner, CharaTask* beast)
 }
 
 int ControlRideBeast::Execute() {
-    if (mRider->mModel.GetMotionFrame(0) < mRider->mModel.GetMotionEndFrame(0)) {
-        atn::Model& model = mRider->mModel;
+    if (mRider->GetModel()->GetMotionFrame(0) < mRider->GetModel()->GetMotionEndFrame(0)) {
+        atn::Model* model = mRider->GetModel();
         float rate;
-        if (0.0f == model.GetMotionFrame(0)) {
+        if (0.0f == model->GetMotionFrame(0)) {
             rate = 0.0f;
         } else {
-            rate = model.GetMotionFrame(0) / model.GetMotionEndFrame(0);
+            rate = model->GetMotionFrame(0) / model->GetMotionEndFrame(0);
         }
         atn::Vector3 diff = mSeatPosition - mStartPosition;
         float dist = diff.GetLength();
@@ -70,7 +70,7 @@ void ControlRideBeast::Cancel() {
 }
 
 boost::function<void()> ControlRideBeast::GetNextFunc() const {
-    if (mBeast != 0 && mBeast->mAIData.mBattleMode == 0) {
+    if (mBeast != 0 && mBeast->GetAIData()->mBattleMode == 0) {
         return boost::bind(&CharaTask::ResetControl, mOwner, false, false, false);
     }
     return boost::bind(&CharaTask::SetProgramControl, mOwner,

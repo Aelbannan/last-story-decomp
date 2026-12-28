@@ -87,7 +87,7 @@ int Font::LoadFiles(const std::string& path) {
             for (int page = 0; page < PAGE_NUM; page++) {
                 GetTextureName(fileName, lang, size, page, false);
                 name = path + "/" + fileName;
-                if (Loader::sInstance != 0 && Loader::sInstance->mAddTypeDirectory == 0) {
+                if (Loader::sInstance != 0 && Loader::sInstance->IsAddTypeDirectory() == 0) {
                     name = "data/texture/";
                     name += fileName;
                 }
@@ -95,7 +95,7 @@ int Font::LoadFiles(const std::string& path) {
                     break;
                 }
                 mTextures[lang][size][page].LoadRequestWait(name.c_str());
-                if (Loader::sInstance != 0 && Loader::sInstance->mAddTypeDirectory == 0) {
+                if (Loader::sInstance != 0 && Loader::sInstance->IsAddTypeDirectory() == 0) {
                     name = path + "/" + fileName;
                 }
                 FileChangeExtension(name, "gly");

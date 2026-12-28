@@ -283,7 +283,7 @@ void D2AMpMenuFriendRoom::UpdateList() {
         if (mCursor == 0) {
             gNetManager->SetGameServer(true);
             isStart = true;
-            if (gManager2->mGameMode != GAME_MODE_RAID) {
+            if (gManager2->GetMode() != GAME_MODE_RAID) {
                 gD2AMpMenu->mMode = D2AMpMenu::MODE_PLAYER;
             }
         } else if (mCursor <= mFriends.size()) {
@@ -296,7 +296,7 @@ void D2AMpMenuFriendRoom::UpdateList() {
                 gNetManager->SetGameServer(false);
                 isStart = true;
                 gNetManager->SetServerIndex(mFriends[mTop + mCursor - 1]);
-                if (gManager2->mGameMode != GAME_MODE_RAID) {
+                if (gManager2->GetMode() != GAME_MODE_RAID) {
                     gD2AMpMenu->mMode = D2AMpMenu::MODE_PLAYER;
                 }
             }

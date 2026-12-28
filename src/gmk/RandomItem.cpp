@@ -250,7 +250,7 @@ void RandomItem::UpdateItem() {
         }
         return;
     }
-    GameCamera& camera = GameTask::instance_->mCamera;
+    GameCamera& camera = GameTask::instance_->GetCamera();
     if (!camera.IsLookMode()) {
         camera.mTurnOnly = 0;
         camera.mIsTurning = 0;
@@ -269,8 +269,8 @@ void RandomItem::UpdateItem() {
         }
         if (camera.IsLookMode()) {
             atn::Segment line;
-            line.mStart = camera.mCamera.GetPosition();
-            line.mEnd = camera.mCamera.GetTarget();
+            line.mStart = camera.GetCamera().GetPosition();
+            line.mEnd = camera.GetCamera().GetTarget();
             line.mEnd -= line.mStart;
             line.mEnd.Normalize();
             line.mEnd *= 800.0f;
@@ -279,10 +279,10 @@ void RandomItem::UpdateItem() {
             target.mCenter = mItemPosition;
             target.mRadius = mItemRadius;
             atn::Sphere sphere = target;
-            float distance = sphere.mCenter.GetDistance(camera.mCamera.GetPosition());
+            float distance = sphere.mCenter.GetDistance(camera.GetCamera().GetPosition());
             atn::Vector3 corner0(-target.mRadius, -target.mRadius, 0.0f);
             atn::Vector3 corner1(target.mRadius, target.mRadius, 0.0f);
-            atn::Matrix3x4 matrix = atn::GetRotationMatrix(camera.mCamera.mInverseViewMtx);
+            atn::Matrix3x4 matrix = atn::GetRotationMatrix(camera.GetCamera().mInverseViewMtx);
             corner0.Transform(matrix);
             corner1.Transform(matrix);
             atn::Vector3 screen0 = target.mCenter + corner0;
@@ -317,7 +317,7 @@ void RandomItem::UpdateItem() {
         if (PlayerManager::instance_ != 0 && GameTask::instance_ != 0 && Inventory::instance_ != 0 &&
             BattleTask::instance_ != 0) {
             PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-            if ((mItemPosition - player->mPosition).GetSquareLength() < 7.5f * 7.5f) {
+            if ((mItemPosition - player->GetPosition()).GetSquareLength() < 7.5f * 7.5f) {
                 mHasItem = 0;
                 mTakenNum++;
                 atn::Vector3 position = mItemPosition + atn::Vector3(0.0f, 13.0f, 0.0f);
@@ -335,7 +335,7 @@ void RandomItem::UpdateItem() {
                     param.mComboNum = mTakenNum;
                     gPopupTask->PushPopup(param);
                 }
-                const RandomItemTable* table = GetRandomItemTable(GameTask::instance_->mSceneNo, mArea->mTableType);
+                const RandomItemTable* table = GetRandomItemTable(GameTask::instance_->GetSceneNo(), mArea->mTableType);
                 char name[16];
                 memset(name, 0, sizeof(name));
                 int treasure;
@@ -397,7 +397,7 @@ void RandomItem::UpdateItem() {
         }
         sound.SetPitch(MIN(pitch, 2.0f), 0);
     }
-    mPrevCameraMode = camera.mMode;
+    mPrevCameraMode = camera.GetMode();
 }
 
 void RandomItem::SetState(int state) {
@@ -464,7 +464,7 @@ int RandomItem::ChoosePoint() {
     if (mArea == 0 || PlayerManager::instance_ == 0 || GameTask::instance_ == 0) {
         return 0;
     }
-    const RandomItemTable* table = GetRandomItemTable(GameTask::instance_->mSceneNo, mArea->mTableType);
+    const RandomItemTable* table = GetRandomItemTable(GameTask::instance_->GetSceneNo(), mArea->mTableType);
     if (table == 0) {
         return 0;
     }
@@ -479,10 +479,10 @@ int RandomItem::ChoosePoint() {
     atn::static_vector<const gs::MovePoint*, 512> points;
     for (unsigned int i = 0; i < mArea->mMovePoints.size(); i++) {
         const gs::MovePoint* point = mArea->mMovePoints[i];
-        float squareDistance = (point->mPosition - player->mPosition).GetSquareLength();
+        float squareDistance = (point->mPosition - player->GetPosition()).GetSquareLength();
         float range = mArea->mAppearDistance;
         if ((0.5f * range) * (0.5f * range) < squareDistance && squareDistance < range * range) {
-            if (IsVisible(player->mPosition + atn::Vector3(0.0f, 3.0f, 0.0f), point->mPosition,
+            if (IsVisible(player->GetPosition() + atn::Vector3(0.0f, 3.0f, 0.0f), point->mPosition,
                           0.5f * point->mRadius)) {
                 points.push_back(point);
             }

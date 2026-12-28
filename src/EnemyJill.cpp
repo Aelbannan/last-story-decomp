@@ -373,10 +373,10 @@ bool EnemyJill::IsTargetFar() {
         return false;
     }
     bool result = false;
-    atn::Vector3 difference = mAIData.mTarget->mPosition - mPosition;
+    atn::Vector3 difference = mAIData.mTarget->GetPosition() - mPosition;
     if (difference.GetLength() > 45.0f) {
         atn::Vector3 start = mPosition;
-        atn::Vector3 end = mAIData.mTarget->mPosition;
+        atn::Vector3 end = mAIData.mTarget->GetPosition();
         start.y += 10.0f;
         end.y += 10.0f;
         if (!atn::ColliList::GetInstance()->FindSegmentHit(0, start, end,
@@ -438,7 +438,7 @@ void EnemyJill::TurnToTarget(float rate) {
     if (mAIData.mTarget == 0) {
         return;
     }
-    atn::Vector3 direction = mAIData.mTarget->mPosition - mPosition;
+    atn::Vector3 direction = mAIData.mTarget->GetPosition() - mPosition;
     if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
         direction.Normalize();
     }
@@ -451,7 +451,7 @@ void EnemyJill::TurnToTarget(float rate) {
 }
 
 bool EnemyJill::IsTargetDefeated() {
-    float distance = (mAIData.mTarget->mPosition - mPosition).GetLength();
+    float distance = (mAIData.mTarget->GetPosition() - mPosition).GetLength();
     if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         return false;
     }
@@ -469,14 +469,14 @@ void EnemyJill::PlayNextVoice() {
     if (mStopTalking) {
         play = false;
     }
-    if (GameTask::instance_ != 0 && GameTask::instance_->mState != GameTask::STATE_PLAY) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->GetState() != GameTask::STATE_PLAY) {
         play = false;
     }
     if (GameUI::instance_ != 0) {
-        if (GameUI::instance_->mMessageWindow != 0 && !GameUI::instance_->mMessageWindow->IsClosed()) {
+        if (GameUI::instance_->GetMessageWindow() != 0 && !GameUI::instance_->GetMessageWindow()->IsClosed()) {
             play = false;
         }
-        if (GameUI::instance_->mTextMessageWindow != 0 && GameUI::instance_->mTextMessageWindow->mState != 0) {
+        if (GameUI::instance_->GetTextMessageWindow() != 0 && GameUI::instance_->GetTextMessageWindow()->mState != 0) {
             play = false;
         }
     }
@@ -536,10 +536,10 @@ bool EnemyJill::IsEventAttack() {
     if (mAIData.mTarget == 0) {
         return false;
     }
-    if (mAIData.mTarget->mCtrlMode != CONTROL_MODE_PROGRAM || !mAIData.mTarget->IsAttackingFrame()) {
+    if (mAIData.mTarget->GetCtrlMode() != CONTROL_MODE_PROGRAM || !mAIData.mTarget->IsAttackingFrame()) {
         return false;
     }
-    if (mAIData.mTarget->mSkill == 0) {
+    if (mAIData.mTarget->GetSkill() == 0) {
         return false;
     }
     float rate = mStatus.mHP / mStatus.mBaseParam.mMaxHP;
@@ -590,7 +590,7 @@ void EnemyJill::UpdateWait() {
             }
             mLookTarget = mAIData.mTarget;
             SetControlMode(CONTROL_MODE_ACTION);
-            if (mDamagedCount > 5 && (mStatus.mCondition & CharaStatus::COND_STOP) != CharaStatus::COND_STOP) {
+            if (mDamagedCount > 5 && !mStatus.CheckCondition(CharaStatus::COND_STOP)) {
                 if (rand() % 3 < 2 && FindMovePosition()) {
                     mAttackWaitTimer = 0;
                     SetAction(ACTION_MODE_MOVE_AWAY);
@@ -611,7 +611,7 @@ void EnemyJill::UpdateApproach() {
         if (mAIData.mTarget->IsDead()) {
             StartDefaultAction();
         }
-        if (mPointMove.mIsStopped != 0) {
+        if (mPointMove.IsStopped() != 0) {
             if (!StartAttackByDistance()) {
                 StartDefaultAction();
             }
@@ -626,7 +626,7 @@ void EnemyJill::UpdateApproach() {
 // The player avoids an attack that has hit for a while.
 inline void EnemyJill::SetAttackHit() {
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-    if (player != 0 && player->mGuard) {
+    if (player != 0 && player->GetGuard()) {
         mAttackHit = 1;
         mAttackHitTimer = 30;
     } else {
@@ -642,11 +642,11 @@ inline void EnemyJill::StartNormalAttack() {
     }
     mSwapAttackNext = 0;
     if (kind == 2) {
-        StartMultiAttack(mNormalAttack, mAIData.mTarget->mPosition, 3.0f);
+        StartMultiAttack(mNormalAttack, mAIData.mTarget->GetPosition(), 3.0f);
     } else if (kind == 5) {
         StartSwapAttack(mNormalAttack, mAIData.mTarget);
     } else {
-        StartAttackTo(mNormalAttack, mAIData.mTarget->mPosition, 0, 3.0f, 0, 0, 0);
+        StartAttackTo(mNormalAttack, mAIData.mTarget->GetPosition(), 0, 3.0f, 0, 0, 0);
     }
 }
 
@@ -687,10 +687,10 @@ void EnemyJill::UpdateAttack() {
             if (mAIData.mTarget->IsDead()) {
                 StartDefaultAction();
             }
-            if (mPointMove.mIsStopped != 0) {
+            if (mPointMove.IsStopped() != 0) {
                 StartNormalAttack();
             } else {
-                atn::Vector3 difference = mAIData.mTarget->mPosition - mPosition;
+                atn::Vector3 difference = mAIData.mTarget->GetPosition() - mPosition;
                 if (difference.GetLength() < 25.0f) {
                     StartNormalAttack();
                 } else if (mActionTimer > 120) {
@@ -706,7 +706,7 @@ void EnemyJill::UpdateAttack() {
 
 void EnemyJill::UpdateHighJumpAttack() {
     GameTask* game = GameTask::instance_;
-    GameCamera* camera = &game->mCamera;
+    GameCamera* camera = &game->GetCamera();
     switch (mCtrlMode) {
         case CONTROL_MODE_PROGRAM:
             if (mCtrlModeSub == CTRL_SUB_CHARGE) {
@@ -716,20 +716,20 @@ void EnemyJill::UpdateHighJumpAttack() {
                 atn::Vector3 position = mPosition;
                 position.y += 15.0f;
                 if (!mCameraActive) {
-                    GameCamera::Param param = camera->mDefaultParam;
+                    GameCamera::Param param = camera->GetDefaultParam();
                     param.mPitch = -0.43633232f;
                     param.mAngleOfView = 0.7853982f;
                     param.mLength = 15.0f;
                     param.mOffsetY = 8.0f;
-                    camera->mTarget = this;
+                    camera->SetTargetChara(this);
                     camera->StartParamChange(param, 0.05f);
                     atn::Vector3 attention = mPosition;
                     attention.y += 25.0f;
                     camera->StartAttention(attention);
                     mCameraActive = 1;
                 } else {
-                    camera->mTarget = this;
-                    camera->mAttention.mPosition = position;
+                    camera->SetTargetChara(this);
+                    camera->GetAttention().mPosition = position;
                 }
             } else {
                 EndCamera(camera);
@@ -831,8 +831,8 @@ inline void EnemyJill::EndAbsorb() {
 void EnemyJill::UpdateCatch() {
     if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         if (mCtrlModeSub != CTRL_SUB_ONE_MOTION) {
-            if (mAIData.mTarget->mCtrlMode != CONTROL_MODE_PROGRAM ||
-                mAIData.mTarget->mCtrlModeSub != CTRL_SUB_ABSORBED_HP) {
+            if (mAIData.mTarget->GetCtrlMode() != CONTROL_MODE_PROGRAM ||
+                mAIData.mTarget->GetCtrlModeSub() != CTRL_SUB_ABSORBED_HP) {
                 StartDefaultAction();
             } else {
                 StartAbsorb();
@@ -846,8 +846,8 @@ void EnemyJill::UpdateCatch() {
                 mAIData.mTarget->StartAbsorbedHP(this, mAbsorbHPSkill);
             }
         }
-    } else if (mAIData.mTarget->mCtrlMode != CONTROL_MODE_PROGRAM ||
-               mAIData.mTarget->mCtrlModeSub != CTRL_SUB_ABSORBED_HP) {
+    } else if (mAIData.mTarget->GetCtrlMode() != CONTROL_MODE_PROGRAM ||
+               mAIData.mTarget->GetCtrlModeSub() != CTRL_SUB_ABSORBED_HP) {
         StartDefaultAction();
     } else {
         StartAbsorb();
@@ -856,8 +856,8 @@ void EnemyJill::UpdateCatch() {
 
 void EnemyJill::UpdateAbsorb() {
     if (mCtrlMode == CONTROL_MODE_PROGRAM) {
-        if (mAIData.mTarget->mCtrlMode != CONTROL_MODE_PROGRAM ||
-            mAIData.mTarget->mCtrlModeSub != CTRL_SUB_ABSORBED_HP) {
+        if (mAIData.mTarget->GetCtrlMode() != CONTROL_MODE_PROGRAM ||
+            mAIData.mTarget->GetCtrlModeSub() != CTRL_SUB_ABSORBED_HP) {
             EndAbsorb();
         }
     } else {
@@ -884,7 +884,7 @@ void EnemyJill::StartDefaultAction() {
 
 void EnemyJill::StartAttackAction() {
     SetAction(ACTION_MODE_NORMAL_ATTACK);
-    if ((mAIData.mTarget->mPosition - mPosition).GetLength() < 25.0f) {
+    if ((mAIData.mTarget->GetPosition() - mPosition).GetLength() < 25.0f) {
         mGuard = 0;
         StartNormalAttack();
     } else {

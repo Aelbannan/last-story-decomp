@@ -110,7 +110,7 @@ NewTitleTask::NewTitleTask(atn::Task* parent, int titleNo)
     blur.mEndBlend = 1;
     blur.mEndBlendSpeed = 0.02f;
     atn::RenderConfig::Order()->SetMotionBlur(blur);
-    mLogoDamageEff = atn::RenderConfig::Order()->mDamage;
+    mLogoDamageEff = atn::RenderConfig::Order()->GetDamage();
     mLogoDamageEff.mZoom = -0.55f;
     mLogoDamageEff.mColor = atn::Color(0.0f, 0.0f, 0.0f, 1.0f);
     mLogoDamageEff.mEnabled = 1;
@@ -699,7 +699,7 @@ void NewTitleTask::Execute() {
                 if (ErrorManager::instance_ != 0) {
                     ErrorManager::instance_->CloseMessage();
                 }
-                if (ErrorManager::instance_->mChoice == 0) {
+                if (ErrorManager::instance_->GetChoice() == 0) {
                     char name[0x100];
                     int size;
                     GameSaveLoadCommon::GetWholeSaveFilename(name, size);
@@ -1069,7 +1069,7 @@ void NewTitleTask::Execute() {
                 if (ErrorManager::instance_ != 0) {
                     ErrorManager::instance_->CloseMessage();
                 }
-                if (ErrorManager::instance_->mChoice == 0) {
+                if (ErrorManager::instance_->GetChoice() == 0) {
                     ResetShutdown::instance_->RequestReturnToDataManager(0);
                     if (atn::SoundManager::instance_ != 0) {
                         atn::SoundManager::instance_->StopAll(25, 0);
@@ -1153,10 +1153,10 @@ void NewTitleTask::Execute() {
 }
 
 void NewTitleTask::SetButtonUv() {
-    mPushOpen->SetVariableUv("btnUv", Config::instance_->mKeyInput.GetButtonUv(CharaPadData::ACTION_DECIDE));
-    mPushOpen->SetVariableUv("btnUvMask", Config::instance_->mKeyInput.GetButtonUv(CharaPadData::ACTION_DECIDE));
-    mPushLoop->SetVariableUv("btnUv", Config::instance_->mKeyInput.GetButtonUv(CharaPadData::ACTION_DECIDE));
-    mPushLoop->SetVariableUv("btnUvMask", Config::instance_->mKeyInput.GetButtonUv(CharaPadData::ACTION_DECIDE));
+    mPushOpen->SetVariableUv("btnUv", Config::instance_->GetKeyInput().GetButtonUv(CharaPadData::ACTION_DECIDE));
+    mPushOpen->SetVariableUv("btnUvMask", Config::instance_->GetKeyInput().GetButtonUv(CharaPadData::ACTION_DECIDE));
+    mPushLoop->SetVariableUv("btnUv", Config::instance_->GetKeyInput().GetButtonUv(CharaPadData::ACTION_DECIDE));
+    mPushLoop->SetVariableUv("btnUvMask", Config::instance_->GetKeyInput().GetButtonUv(CharaPadData::ACTION_DECIDE));
 }
 
 void NewTitleTask::Draw() {
@@ -1181,7 +1181,7 @@ void NewTitleTask::Draw() {
         }
 
         if (mCurrentDamageEff != 0) {
-            atn::RenderConfig::DamageEffect effect = atn::RenderConfig::instance_->mDamage;
+            atn::RenderConfig::DamageEffect effect = atn::RenderConfig::instance_->GetDamage();
             effect.mZoom = atn::Lerp(effect.mZoom, mCurrentDamageEff->mZoom, 0.15f);
             effect.mColor = mCurrentDamageEff->mColor;
             effect.mEnabled = mCurrentDamageEff->mEnabled;
@@ -1344,8 +1344,8 @@ void NewTitleTask::MapSettings::Save() {
     mDof = atn::RenderConfig::instance_->GetDof();
     mColorMatrix = atn::RenderConfig::instance_->GetColorMatrix();
     mGamma = atn::RenderConfig::instance_->GetGamma();
-    if (atn::RenderManager::instance_->mLayers[4] != 0) {
-        mIsLayer4Enabled = atn::RenderManager::instance_->mLayers[4]->IsEnabled();
+    if (atn::RenderManager::instance_->GetLayer(4) != 0) {
+        mIsLayer4Enabled = atn::RenderManager::instance_->GetLayer(4)->IsEnabled();
     } else {
         mIsLayer4Enabled = 0;
     }
@@ -1359,7 +1359,7 @@ void NewTitleTask::MapSettings::Restore() {
     atn::RenderConfig::instance_->SetShadowParams(mShadow);
     atn::RenderConfig::instance_->SetColorMatrix(mColorMatrix);
     atn::RenderConfig::instance_->SetGamma(mGamma);
-    if (atn::RenderManager::instance_->mLayers[4] != 0) {
-        atn::RenderManager::instance_->mLayers[4]->SetEnabled(mIsLayer4Enabled);
+    if (atn::RenderManager::instance_->GetLayer(4) != 0) {
+        atn::RenderManager::instance_->GetLayer(4)->SetEnabled(mIsLayer4Enabled);
     }
 }

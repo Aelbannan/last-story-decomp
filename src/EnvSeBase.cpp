@@ -69,7 +69,7 @@ void EnvSeBase::Load(atn::Csv* csv) {
     csv->GetNextCell();
     mParam->Load(csv);
     ParseParam(csv);
-    if (EnvSeManager::instance_ != 0 && Config::instance_->mEnableMindows != 0) {
+    if (EnvSeManager::instance_ != 0 && Config::instance_->GetEnableMindows() != 0) {
         atn::MindowsFolder* folder = EnvSeManager::instance_->mFolder;
         if (folder != 0) {
             char name[0x100];
@@ -96,8 +96,8 @@ void EnvSeBase::UpdatePlaying() {
     if (EnvSeManager::instance_->IsLoading() || EnvSeManager::instance_->mSoundStopFlags != 0) {
         return;
     }
-    if (GameTask::instance_ != 0 && GameTask::instance_->mState != GameTask::STATE_PLAY &&
-        GameTask::instance_->mState != GameTask::STATE_EVENT) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->GetState() != GameTask::STATE_PLAY &&
+        GameTask::instance_->GetState() != GameTask::STATE_EVENT) {
         return;
     }
     mActive = 1;
@@ -141,7 +141,8 @@ void EnvSeBase::SetPlaying(int playing) {
 
 bool EnvSeBase::IsHearable() {
     if (atn::SoundManager::instance_ != 0) {
-        if (mParam->mIsVoice == 1 && Event::Manager::s_Instance != 0 && Event::Manager::s_Instance->mSequence != 0) {
+        if (mParam->mIsVoice == 1 && Event::Manager::s_Instance != 0 &&
+            Event::Manager::s_Instance->GetCurrentSequence() != 0) {
             return false;
         }
         if (atn::SoundManager::instance_->GetListener().mPosition.GetSquareDistance(mParam->mPosition) <=

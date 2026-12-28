@@ -29,9 +29,9 @@ SavePoint* SavePoint::SetTask(atn::Task* parent, const gs::GimmickPoint* point) 
         SavePoint* gimmick =
             new (MEMORY_TAG_12, "", "", 0) SavePoint(parent, point->mGimmickId + point->mIntParams[0], point->mNo);
         if (gimmick != 0) {
-            gimmick->mPosition = point->mPosition;
-            gimmick->mRotation = atn::Vector3(0.0f, point->mRotationY, 0.0f);
-            gimmick->mScale = atn::Vector3(1.0f, 1.0f, 1.0f);
+            gimmick->SetPosition(point->mPosition);
+            gimmick->SetRotation(atn::Vector3(0.0f, point->mRotationY, 0.0f));
+            gimmick->SetScale(atn::Vector3(1.0f, 1.0f, 1.0f));
             gimmick->mPoint = point;
         }
         return gimmick;
@@ -72,10 +72,10 @@ void SavePoint::Execute() {
         mIsEnabled = 0;
     }
     if (GameTask::instance_ != 0) {
-        if (GameTask::instance_->mState == GameTask::STATE_EVENT) {
+        if (GameTask::instance_->GetState() == GameTask::STATE_EVENT) {
             mIsEnabled = 0;
         }
-        if ((GameTask::instance_->mCamera.mCamera.mPosition - mPosition).GetSquareLength() >= 300.0f * 300.0f) {
+        if ((GameTask::instance_->GetCamera().mCamera.GetPosition() - mPosition).GetSquareLength() >= 300.0f * 300.0f) {
             mIsEnabled = 0;
         }
         if (ChaseManager::sInstance != 0 && ChaseManager::sInstance->GetState() != ChaseManager::STATE_STOPPED) {
@@ -113,7 +113,7 @@ void SavePoint::Execute() {
     }
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     if (player != 0) {
-        float sqDist = (player->mPosition - mPosition).GetSquareLength();
+        float sqDist = (player->GetPosition() - mPosition).GetSquareLength();
         if (mState == STATE_CLOSED) {
             if (sqDist < 8.0f * 8.0f) {
                 if (GameTask::instance_ != 0 && GameTask::instance_->IsBattle()) {
@@ -121,7 +121,7 @@ void SavePoint::Execute() {
                 }
             }
         } else if (mState >= STATE_OPEN) {
-            float sqDist2 = (player->mPosition - mPosition).GetSquareLength();
+            float sqDist2 = (player->GetPosition() - mPosition).GetSquareLength();
             if (mState == STATE_OPEN) {
                 if (sqDist2 < mNearRadius * mNearRadius) {
                     ScriptParam param(STATE_NEAR);
@@ -199,9 +199,9 @@ void SavePoint::ParseFileAfterLoad() {}
 inline void SavePoint::PlayEffect(const atn::EfpFile& efp) {
     if (atn::EffectManager::instance_ != 0) {
         atn::eff::nbEffGroup(this, 0);
-        atn::EffectManager::instance_->mDirector.mKind = 1;
+        atn::EffectManager::instance_->SetKind(1);
         atn::EffectManager::instance_->PlayEfp(efp, &mModel, 1.0f);
-        atn::EffectManager::instance_->mDirector.mKind = 0;
+        atn::EffectManager::instance_->SetKind(0);
     }
 }
 

@@ -153,7 +153,7 @@ void D2AMpMenuSetRule::Execute() {
         UpdateSelect();
         break;
     case STATE_RESET:
-        if (gD2ACommonDialog->mState != D2ACommonDialog::STATE_CLOSED) {
+        if (!gD2ACommonDialog->IsClosed()) {
             if (gD2ACommonDialog->IsYesAnswered()) {
                 ResetRule();
                 SetState(STATE_SELECT);
@@ -171,7 +171,7 @@ void D2AMpMenuSetRule::Execute() {
 }
 
 inline int D2AMpMenuSetRule::GetPlayerCountMax() {
-    return gManager2->GetComPlayerLimit(gManager2->mGameMode == GAME_MODE_RAID ? 2 : mValues[1] != 0);
+    return gManager2->GetComPlayerLimit(gManager2->GetMode() == GAME_MODE_RAID ? 2 : mValues[1] != 0);
 }
 
 int D2AMpMenuSetRule::GetInput(int count) {
@@ -202,7 +202,7 @@ int D2AMpMenuSetRule::GetInput(int count) {
         SetRuleTexts(mCursor, value, mValues[mCursor], 1);
     }
 
-    if (gManager2->mGameMode != GAME_MODE_RAID && mCursor == 1) {
+    if (gManager2->GetMode() != GAME_MODE_RAID && mCursor == 1) {
         if (mValues[0] >= GetPlayerCountMax() + 1) {
             mValues[0] = GetPlayerCountMax();
             SetRuleTexts(0, value, mValues[0], 1);
@@ -287,7 +287,7 @@ void D2AMpMenuSetRule::Draw() {
         for (int i = 0; i < ITEM_COUNT; i++) {
             mRuleList[i]->Melt();
         }
-        if (gMenuCommonTask != 0 && gD2ACommonDialog->mState == D2ACommonDialog::STATE_CLOSED &&
+        if (gMenuCommonTask != 0 && gD2ACommonDialog->IsClosed() &&
             mState == STATE_SELECT) {
             atn::D2ARect rect;
             rect = mRuleList[mCursor]->GetRect("cursor_point(1)");
@@ -312,7 +312,7 @@ void D2AMpMenuSetRule::ReadRule() {
     char name[64] = {0};
     atn::D2ARect rect;
 
-    mMode = gManager2->mGameMode;
+    mMode = gManager2->GetMode();
     mRuleList[0]->GetVars().SetVariableString("name(1)", gMpText->GetText(219));
     mValues[0] = gManager2->mRule.mComPlayerMax;
     if (mMode == 2) {
@@ -360,7 +360,7 @@ void D2AMpMenuSetRule::ApplyRule(int keepMode) {
     }
     gManager2->SetComPlayerMax(mValues[0]);
     if (mMode == 2) {
-        gManager2->mRule.mUseHealer = mValues[1] == 1;
+        gManager2->SetUseHealer(mValues[1] == 1);
     } else if (keepMode == 0) {
         if (mMode == 0 && mValues[1] == 1) {
             gManager2->mGameMode = GAME_MODE_TEAM;

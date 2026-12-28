@@ -53,7 +53,7 @@ static inline bool IsPresent(const CharaTask* chara) {
     bool present = false;
     if (!chara->IsFreezeTask()) {
         canMove = true;
-        if (chara->mType == CharaTask::TYPE_ENEMY && chara->IsDead()) {
+        if (chara->IsEnemy() && chara->IsDead()) {
             canMove = false;
         }
         if (canMove) {
@@ -63,13 +63,13 @@ static inline bool IsPresent(const CharaTask* chara) {
     return present;
 }
 static inline bool IsAbsent(const CharaTask* chara) {
-    return chara->IsFreezeTask() || (chara->mType == CharaTask::TYPE_ENEMY && chara->IsDead());
+    return chara->IsFreezeTask() || (chara->IsEnemy() && chara->IsDead());
 }
 
 inline CharaTask* TeamAI::GetMagician() const {
     for (int i = 0; i < mMemberNum; i++) {
         CharaTask* chara = mMembers[i];
-        if (chara->mParam->mJob == CharaParam::JOB_MAGIC) {
+        if (chara->GetParam()->mJob == CharaParam::JOB_MAGIC) {
             return chara;
         }
     }
@@ -103,7 +103,7 @@ void TeamAI::FindMembers() {
         mMemberNum = ListMembers(mMembers, 0);
     }
     for (int i = 0; i < mMemberNum; i++) {
-        mMembers[i]->mAIData.mTeamAI = this;
+        mMembers[i]->GetAIData()->mTeamAI = this;
     }
 }
 
@@ -112,9 +112,9 @@ float TeamAI::GetHpRate() {
     int maximum = 0;
     float hp = 0.0f;
     for (int i = 0; i < mMemberNum; i++) {
-        const CharaStatus& status = mMembers[i]->mStatus;
-        hp += status.mHP;
-        maximum += status.mBaseParam.mMaxHP;
+        const CharaStatus* status = mMembers[i]->GetStatus();
+        hp += status->mHP;
+        maximum += status->mBaseParam.mMaxHP;
     }
     if (maximum == 0) {
         return 0.0f;
@@ -174,8 +174,8 @@ int TeamAI::GetActiveMemberNum() const {
 void TeamAI::SetHpRate(int value) {
     for (int i = 0; i < mMemberNum; i++) {
         CharaTask* chara = mMembers[i];
-        chara->mStatus.mHP = value * chara->mStatus.mBaseParam.mMaxHP / 100.0f;
-        chara->mStatus.ClampHpMp();
+        chara->GetStatus()->mHP = value * chara->GetStatus()->mBaseParam.mMaxHP / 100.0f;
+        chara->GetStatus()->ClampHpMp();
         if (value <= 0 && BattleTask::instance_ != 0) {
             BattleTask::instance_->ExecDeadDamage(0, chara, -chara->GetDirection());
         }
@@ -195,7 +195,7 @@ void TeamAI::SetBattleMode(int value) {
     mBattleMode = value;
     mIsChanged = 1;
     for (int i = 0; i < mMemberNum; i++) {
-        mMembers[i]->mAIData.mBattleMode = value;
+        mMembers[i]->GetAIData()->mBattleMode = value;
     }
 }
 
@@ -204,7 +204,7 @@ void TeamAI::SetAreaID(int value) {
     mAreaID = value;
     mIsChanged = 1;
     for (int i = 0; i < mMemberNum; i++) {
-        mMembers[i]->mAIData.mAreaID = value;
+        mMembers[i]->GetAIData()->mAreaID = value;
     }
 }
 
@@ -212,7 +212,7 @@ void TeamAI::SetAreaID(int value) {
 void TeamAI::SetBaseAreaID(int value) {
     mBaseAreaID = value;
     for (int i = 0; i < mMemberNum; i++) {
-        mMembers[i]->mAIData.mBaseAreaID = value;
+        mMembers[i]->GetAIData()->mBaseAreaID = value;
     }
 }
 
@@ -237,14 +237,14 @@ int TeamAI::IsMoveFinished(int wait) const {
         case 1:
             for (int i = 0; i < mMemberNum; i++) {
                 const CharaTask* chara = mMembers[i];
-                if ((chara->IsLiving() || wait == 0) && chara->mPointMove.mIsStopped == 0) {
+                if ((chara->IsLiving() || wait == 0) && chara->mPointMove.IsStopped() == 0) {
                     return 0;
                 }
             }
             return 1;
         case 2:
             for (int i = 0; i < mMemberNum; i++) {
-                if (mMembers[i]->mPointMove.mIsStopped != 0) {
+                if (mMembers[i]->mPointMove.IsStopped() != 0) {
                     return 1;
                 }
             }
@@ -333,7 +333,7 @@ int TeamAI::SelectPoint(int index, T* const* points, int select) {
             for (int i = 0; i < count; i++) {
                 if (mPointMemberNums[i] <= mPointMemberSum / count) {
                     const T* point = points[i];
-                    float length = (point->mPosition - mMembers[index]->mPosition).GetSquareLength();
+                    float length = (point->mPosition - mMembers[index]->GetPosition()).GetSquareLength();
                     if (length < nearest) {
                         no = i;
                         nearest = length;
@@ -363,7 +363,7 @@ void TeamAI::MoveToPoints(int pointType, const gs::PointGroup<T>* group, unsigne
             continue;
         }
         if (IsPresent(chara)) {
-            center += chara->mPosition;
+            center += chara->GetPosition();
             count++;
         }
     }
@@ -406,7 +406,7 @@ void TeamAI::MoveToPoints(int pointType, const gs::PointGroup<T>* group, unsigne
             continue;
         }
         float length = line.GetSquareLength();
-        float key = -line.Dot(end - chara->mPosition) / length;
+        float key = -line.Dot(end - chara->GetPosition()) / length;
         if (charas.find(key) != charas.end()) {
             key += 0.001f * RANDOM_RATE();
         }

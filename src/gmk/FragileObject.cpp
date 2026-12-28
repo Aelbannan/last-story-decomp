@@ -89,7 +89,7 @@ bool FragileObject::Query() {
 }
 
 inline void FragileObject::UpdateCollision() {
-    atn::Matrix3x4 matrix = mModelBefore.mPose.mMtx;
+    atn::Matrix3x4 matrix = mModelBefore.GetMatrix();
     mCollisionBefore.SetMatrix(matrix);
     mCollisionAfter.SetMatrix(matrix);
     atn::Sphere sphere;
@@ -196,7 +196,7 @@ void FragileObject::Execute() {
             mCollisionBeforeFrame < frame) {
             mCollisionBefore.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
             mState = STATE_CRUSHING_OPEN;
-            atn::Vector3 position = mModelBefore.mPose.mMtx.GetTranslation();
+            atn::Vector3 position = mModelBefore.GetMatrix().GetTranslation();
             position.y += 15.0f;
             if (BattleTask::instance_ != 0 && mExplodeSkill > 0) {
                 CharaTask* attacker = 0;
@@ -393,7 +393,7 @@ void FragileObject::ParseFileAfterLoad() {
             if (db::GetMapIdFromName(csv.GetNextCell(), mapType, mapNo, subNo) && GameTask::instance_ != 0 &&
                 GameTask::instance_->GetCurrentMap() != 0) {
                 MapTask* map = GameTask::instance_->GetCurrentMap();
-                if (mapType != map->mType || mapNo != map->mId || subNo != map->mSubId) {
+                if (mapType != map->GetMapType() || mapNo != map->GetMapId() || subNo != map->GetMapSubId()) {
                     while (csv.NextLine()) {
                         const char* text = csv.GetNextCell();
                         if (text[0] == ';') {
@@ -520,7 +520,7 @@ int FragileObject::Damaged(GimmickDamageParam* param) {
     if (mHasTarget == 0) {
         return 0;
     }
-    if (mId == 1051 && param->mAttacker != 0 && param->mAttacker->mType == CharaTask::TYPE_ENEMY) {
+    if (mId == 1051 && param->mAttacker != 0 && param->mAttacker->IsEnemy()) {
         return 0;
     }
     if (mState < STATE_CRUSHING) {
@@ -588,11 +588,11 @@ void MaterialGlowRow::Update(atn::Model* model) {
     CharaTask* nearest = 0;
     if (PlayerManager::instance_ != 0) {
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-            if (player->IsFreezeTask() && player->mCtrlMode != CharaTask::CONTROL_MODE_EVENT) {
+            if (player->IsFreezeTask() && player->GetCtrlMode() != CharaTask::CONTROL_MODE_EVENT) {
                 continue;
             }
             if (player->GetIdNameType() == mCharaKind && player->GetIdNameNumber() / 10000 == mCharaNumber) {
-                float distance = (model->mPose.mMtx.GetTranslation() - player->mPosition).GetSquareLength();
+                float distance = (model->GetMatrix().GetTranslation() - player->GetPosition()).GetSquareLength();
                 if (distance < minDistance) {
                     minDistance = distance;
                     nearest = player;
@@ -602,11 +602,11 @@ void MaterialGlowRow::Update(atn::Model* model) {
     }
     if (EnemyManager::instance_ != 0) {
         for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-            if (enemy->IsFreezeTask() && enemy->mCtrlMode != CharaTask::CONTROL_MODE_EVENT) {
+            if (enemy->IsFreezeTask() && enemy->GetCtrlMode() != CharaTask::CONTROL_MODE_EVENT) {
                 continue;
             }
             if (enemy->GetIdNameType() == mCharaKind && enemy->GetIdNameNumber() / 10000 == mCharaNumber) {
-                float distance = (model->mPose.mMtx.GetTranslation() - enemy->mPosition).GetSquareLength();
+                float distance = (model->GetMatrix().GetTranslation() - enemy->GetPosition()).GetSquareLength();
                 if (distance < minDistance) {
                     minDistance = distance;
                     nearest = enemy;

@@ -251,20 +251,20 @@ void Leaf::UpdateChara() {
 }
 
 void Leaf::BlowPieces(CharaTask* chara) {
-    bool isAttack = (chara->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
-                     chara->mCtrlModeSub >= CharaTask::CTRL_SUB_ATTACK &&
-                     chara->mCtrlModeSub < CharaTask::CTRL_SUB_ATTACK_SETUP);
-    isAttack &= (chara->mActionMode == CharaTask::ACTION_MODE_ATTACK);
+    bool isAttack = (chara->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM &&
+                     chara->GetCtrlModeSub() >= CharaTask::CTRL_SUB_ATTACK &&
+                     chara->GetCtrlModeSub() < CharaTask::CTRL_SUB_ATTACK_SETUP);
+    isAttack &= (chara->GetActionMode() == CharaTask::ACTION_MODE_ATTACK);
     isAttack &= chara->IsHitFrame();
 
     for (int i = 0; i < mNumLeaf; i++) {
-        atn::Vector2 diff((mPosition.x + mPieces[i].mOffset.x) - chara->mPosition.x,
-                          (mPosition.z + mPieces[i].mOffset.z) - chara->mPosition.z);
+        atn::Vector2 diff((mPosition.x + mPieces[i].mOffset.x) - chara->GetPosition().x,
+                          (mPosition.z + mPieces[i].mOffset.z) - chara->GetPosition().z);
         float lenSq = diff.x * diff.x + diff.y * diff.y;
         if (lenSq < 9.0f) {
             float dist = (float)sqrt(lenSq);
-            mPieces[i].mBlowDirX = (mPosition.x + mPieces[i].mOffset.x) - chara->mPosition.x;
-            mPieces[i].mBlowDirZ = (mPosition.z + mPieces[i].mOffset.z) - chara->mPosition.z;
+            mPieces[i].mBlowDirX = (mPosition.x + mPieces[i].mOffset.x) - chara->GetPosition().x;
+            mPieces[i].mBlowDirZ = (mPosition.z + mPieces[i].mOffset.z) - chara->GetPosition().z;
             Piece& piece = mPieces[i];
             float inv = 1.0f / (float)sqrt(piece.mBlowDirX * piece.mBlowDirX + piece.mBlowDirZ * piece.mBlowDirZ);
             piece.mBlowDirX *= inv;
@@ -272,16 +272,16 @@ void Leaf::BlowPieces(CharaTask* chara) {
             mPieces[i].mBlowSpeed = (1.0f - dist / 3.0f) * (1.9f * RANDOM_RATE());
         } else if (isAttack) {
             diff.x = (mPosition.x + mPieces[i].mOffset.x) -
-                     (chara->mPosition.x +
+                     (chara->GetPosition().x +
                       chara->GetDirection().x * (10.0f + 5.0f * RANDOM_RATE() - 2.5f));
             diff.y = (mPosition.z + mPieces[i].mOffset.z) -
-                     (chara->mPosition.z +
+                     (chara->GetPosition().z +
                       chara->GetDirection().z * (10.0f + 5.0f * RANDOM_RATE() - 2.5f));
             float lenSq2 = diff.x * diff.x + diff.y * diff.y;
             if (lenSq2 < 225.0f) {
                 float dist = (float)sqrt(lenSq2);
-                mPieces[i].mBlowDirX = (mPosition.x + mPieces[i].mOffset.x) - chara->mPosition.x;
-                mPieces[i].mBlowDirZ = (mPosition.z + mPieces[i].mOffset.z) - chara->mPosition.z;
+                mPieces[i].mBlowDirX = (mPosition.x + mPieces[i].mOffset.x) - chara->GetPosition().x;
+                mPieces[i].mBlowDirZ = (mPosition.z + mPieces[i].mOffset.z) - chara->GetPosition().z;
                 float inv = 1.0f / (float)sqrt(mPieces[i].mBlowDirX * mPieces[i].mBlowDirX +
                                                mPieces[i].mBlowDirZ * mPieces[i].mBlowDirZ);
                 mPieces[i].mBlowDirX = (inv * mPieces[i].mBlowDirX) *

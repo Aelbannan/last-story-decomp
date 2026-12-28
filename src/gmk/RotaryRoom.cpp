@@ -241,11 +241,11 @@ void RotaryRoom::ListUnits() {
                     Unit& unit = mUnits[unitNo];
                     unit.mType = part->GetType();
                     unit.mGimmick = gimmick;
-                    unit.mPosition = gimmick->mPosition;
+                    unit.mPosition = gimmick->GetPosition();
                     unit.mRotation = gimmick->mRotOffset;
                     unit.mMatrix = atn::EulerMatrix(gimmick->mRotation);
                     unit.mMatrix.Rotate(unit.mRotation);
-                    unit.mMatrix.SetTranslation(gimmick->mPosition);
+                    unit.mMatrix.SetTranslation(gimmick->GetPosition());
                     unitNo++;
                 }
             }
@@ -270,7 +270,7 @@ void RotaryRoom::TurnUnits(float rate) {
             unit.mBuilding->mInstance.SetMatrix(matrix);
             break;
         case 5:
-            unit.mGimmick->mPosition = matrix.GetTranslation();
+            unit.mGimmick->SetPosition(matrix.GetTranslation());
             unit.mGimmick->mRotOffset = unit.mRotation + mTurnRotation * rate;
             break;
         }

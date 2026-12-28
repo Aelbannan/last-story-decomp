@@ -21,12 +21,12 @@ DoorSeal::~DoorSeal() {}
 bool DoorSeal::Query() {
     if (CheckCommonState() == 0) {
         mState = STATE_SEALED;
-        mModel.mAttributes &= ~atn::ModelBase::ATTRIBUTE_COVERAGE_RECEIVER;
-        mModel.mAttributes &= ~atn::ModelBase::ATTRIBUTE_SHADOW_RECEIVER;
-        mModel.mAttributes |= atn::ModelBase::ATTRIBUTE_CLOUD_MAP;
-        mModelAfter.mAttributes &= ~atn::ModelBase::ATTRIBUTE_COVERAGE_RECEIVER;
-        mModelAfter.mAttributes &= ~atn::ModelBase::ATTRIBUTE_SHADOW_RECEIVER;
-        mModelAfter.mAttributes |= atn::ModelBase::ATTRIBUTE_CLOUD_MAP;
+        mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_COVERAGE_RECEIVER);
+        mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_SHADOW_RECEIVER);
+        mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_CLOUD_MAP);
+        mModelAfter.ClearAttribute(atn::ModelBase::ATTRIBUTE_COVERAGE_RECEIVER);
+        mModelAfter.ClearAttribute(atn::ModelBase::ATTRIBUTE_SHADOW_RECEIVER);
+        mModelAfter.SetAttribute(atn::ModelBase::ATTRIBUTE_CLOUD_MAP);
         ApplyLightMap(&mModel);
         ApplyLightMap(&mModelAfter);
         return true;
@@ -39,7 +39,7 @@ void DoorSeal::Start() {
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
     }
-    mColli.SetMatrix(mModel.mPose.mMtx);
+    mColli.SetMatrix(mModel.GetMatrix());
 
     ScriptParam param(STATE_SEALED);
     if (mLocData == 1) {
@@ -59,7 +59,7 @@ void DoorSeal::Execute() {
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
     }
-    mColli.SetMatrix(mModel.mPose.mMtx);
+    mColli.SetMatrix(mModel.GetMatrix());
 
     switch (mState) {
     case STATE_OPENING:

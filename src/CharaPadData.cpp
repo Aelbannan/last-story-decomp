@@ -16,8 +16,8 @@
 
 // Is a menu of the player open while the game runs normally. Inlined everywhere; the name is descriptive.
 static bool IsPlayerMenu() {
-    if (GameTask::Order() != 0 && GameTask::Order()->mState == GameTask::STATE_PLAY) {
-        if (TacView::GetInstance() != 0 && TacView::GetInstance()->mIsOpen == 0) {
+    if (GameTask::Order() != 0 && GameTask::Order()->GetState() == GameTask::STATE_PLAY) {
+        if (TacView::GetInstance() != 0 && TacView::GetInstance()->IsOpen() == 0) {
             const PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
             if (player != 0) {
                 return player->IsControlLocked() == true;
@@ -405,7 +405,7 @@ int CharaPadData::Repeat(int id) const {
         case ACTION_ATTACK:
             return RepeatKey(GetKey(id), 1);
         case ACTION_CROUCH:
-            if (SetConfig::instance_->mController.mGatheringType == 0) {
+            if (SetConfig::instance_->GetController().mGatheringType == 0) {
                 return OnKey(atn::Pad::KEY_9, 1) && mCrouchButtonFrame == 10;
             }
             return OnKey(atn::Pad::KEY_6, 1) && mCrouchButtonFrame == 10;
@@ -413,7 +413,7 @@ int CharaPadData::Repeat(int id) const {
             return OnKey(atn::Pad::KEY_4, 1) && mAction3Frame == 8;
         case ACTION_EVENT_SKIP:
         case ACTION_EVENT_SKIP_DECIDE:
-            switch (SetConfig::instance_->mEventUI.mEventSkipType) {
+            switch (SetConfig::instance_->GetEventUI().mEventSkipType) {
                 case 1:
                 case 2:
                     break;
@@ -432,7 +432,7 @@ int CharaPadData::Release(int id) const {
         case ACTION_ATTACK:
             return ReleaseKey(GetKey(id), 1);
         case ACTION_CROUCH:
-            if (SetConfig::instance_->mController.mGatheringType == 0) {
+            if (SetConfig::instance_->GetController().mGatheringType == 0) {
                 return ReleaseKey(atn::Pad::KEY_9, 1);
             }
             return ReleaseKey(atn::Pad::KEY_6, 1);
@@ -440,12 +440,12 @@ int CharaPadData::Release(int id) const {
             return ReleaseKey(atn::Pad::KEY_4, 1);
         case ACTION_EVENT_SKIP:
         case ACTION_EVENT_SKIP_DECIDE:
-            switch (SetConfig::instance_->mEventUI.mEventSkipType) {
+            switch (SetConfig::instance_->GetEventUI().mEventSkipType) {
                 case 1:
                 case 2:
                     break;
                 default:
-                    return SetConfig::instance_->mEventUI.mEventSkipType == 0;
+                    return SetConfig::instance_->GetEventUI().mEventSkipType == 0;
             }
             return ReleaseKey(GetKey(id), 1);
         default:
@@ -465,7 +465,7 @@ int CharaPadData::On(int id) const {
             }
             return OnKey(GetKey(id), 1);
         case ACTION_CROUCH:
-            if (SetConfig::instance_->mController.mGatheringType == 0) {
+            if (SetConfig::instance_->GetController().mGatheringType == 0) {
                 return OnKey(atn::Pad::KEY_9, 1) && mCrouchButtonFrame >= 10;
             }
             return OnKey(atn::Pad::KEY_6, 1) && mCrouchButtonFrame >= 10;
@@ -473,7 +473,7 @@ int CharaPadData::On(int id) const {
             return OnKey(atn::Pad::KEY_4, 1) && mAction3Frame >= 8;
         case ACTION_EVENT_SKIP:
         case ACTION_EVENT_SKIP_DECIDE:
-            switch (SetConfig::instance_->mEventUI.mEventSkipType) {
+            switch (SetConfig::instance_->GetEventUI().mEventSkipType) {
                 case 1:
                 case 2:
                     break;
@@ -489,7 +489,7 @@ int CharaPadData::On(int id) const {
 // 0x8012476C
 int CharaPadData::IsShaken(int id) const {
     if (id == ACTION_SHAKE) {
-        if (SetConfig::instance_->mShakeType == 0) {
+        if (SetConfig::instance_->GetShakeType() == 0) {
             return IsAnalog(atn::Pad::ANALOG_STICK_4, 2.0f, 1);
         }
         return IsAnalog(atn::Pad::ANALOG_STICK_0, 2.0f, 1);
@@ -604,7 +604,7 @@ atn::Vector4 CharaPadData::GetButtonUv(int id) const {
                        ? sButtonTextures[BUTTON_A].mUV
                        : sButtonTextures[BUTTON_CLASSIC_A].mUV;
         case ACTION_ATTACK:
-            if (SetConfig::instance_->mController.mAttackType == 0) {
+            if (SetConfig::instance_->GetController().mAttackType == 0) {
                 return sButtonTextures[BUTTON_NONE].mUV;
             }
             return atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0) == 0
@@ -619,7 +619,7 @@ atn::Vector4 CharaPadData::GetButtonUv(int id) const {
                        ? sButtonTextures[BUTTON_B].mUV
                        : sButtonTextures[BUTTON_CLASSIC_R].mUV;
         case ACTION_ATTRACT_HATE:
-            if (SetConfig::instance_->mController.mGatheringType == 0) {
+            if (SetConfig::instance_->GetController().mGatheringType == 0) {
                 return atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0) == 0
                        ? sButtonTextures[BUTTON_C].mUV
                        : sButtonTextures[BUTTON_CLASSIC_L].mUV;

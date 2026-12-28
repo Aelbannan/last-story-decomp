@@ -15,7 +15,7 @@ int CanPlaySound(const char* name, int category, int active) {
         return 1;
     }
     if ((GameTask::instance_ == 0 || GameTask::instance_->GetCurrentMap() == 0) &&
-        (Event::Manager::s_Instance == 0 || Event::Manager::s_Instance->mSequence == 0)) {
+        (Event::Manager::s_Instance == 0 || Event::Manager::s_Instance->GetCurrentSequence() == 0)) {
         return 1;
     }
     unsigned int sound = atn::AudioDevice::instance_->GetSoundId(name);

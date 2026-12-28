@@ -85,11 +85,11 @@ void LandMine::Execute() {
     case STATE_READY:
         mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-            if (player->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
-                player->mCtrlModeSub == CharaTask::CTRL_SUB_CHARGE_ATTACK) {
+            if (player->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM &&
+                player->GetCtrlModeSub() == CharaTask::CTRL_SUB_CHARGE_ATTACK) {
                 continue;
             }
-            atn::Vector3 diff = player->mPosition - mPosition;
+            atn::Vector3 diff = player->GetPosition() - mPosition;
             if (diff.GetSquareLength() < mTriggerRadius * mTriggerRadius) {
                 GimmickDamageParam param;
                 memset(&param, 0, sizeof(param));
@@ -138,10 +138,10 @@ int LandMine::ScriptTrigger(ScriptParam* param) {
     case STATE_READY:
         if (mHasModel != 0 && mWaitEfp.mData != 0 && atn::EffectManager::instance_ != 0) {
             atn::EffectManager::instance_->GroupClear(this, 0, 1);
-            atn::EffectManager::instance_->mDirector.mKind = 1;
+            atn::EffectManager::instance_->SetKind(1);
             atn::eff::nbEffGroup(this, 0);
             atn::EffectManager::instance_->PlayEfp(mWaitEfp, &mModel, 1.0f);
-            atn::EffectManager::instance_->mDirector.mKind = 0;
+            atn::EffectManager::instance_->SetKind(0);
         }
         break;
     }

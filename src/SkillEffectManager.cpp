@@ -37,11 +37,11 @@ namespace {
 
 // Inlined in 0x8059CCB0, the name is descriptive.
 inline bool IsSpecialWeapon(const CharaTask* chara) {
-    if (chara->mMainArms == 0 || chara->mMainArms->mParam == 0 ||
-        chara->mMainArms->mParam->mCategory != ArmsParam::CATEGORY_SWORD) {
+    if (!chara->HasMainArms() || chara->GetMainArms()->GetParam() == 0 ||
+        chara->GetMainArms()->GetParam()->mCategory != ArmsParam::CATEGORY_SWORD) {
         return false;
     }
-    int number = chara->mMainArms->mParam->mNumber % 1000;
+    int number = chara->GetMainArms()->GetParam()->mNumber % 1000;
     if ((406 <= number && number <= 412) || (883 <= number && number <= 886)) {
         return true;
     }
@@ -172,7 +172,7 @@ void SkillEffectManager::Execute() {
         effects[i].Update(mIsPaused);
     }
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
-    if (player != 0 && player->mStatus.mHP < 0.3f * player->mStatus.mBaseParam.mMaxHP) {
+    if (player != 0 && player->GetStatus()->mHP < 0.3f * player->GetStatus()->mBaseParam.mMaxHP) {
         PlayHealCircleEff();
     } else if (gManager2 != 0) {
         for (i = 0; i < 32; i++) {
@@ -245,7 +245,7 @@ void SkillEffectManager::DiffuseCircles(const db::SkillBase* skill, CharaTask* o
         }
         if (effect != 0 && effect->IsActive() &&
             (effectSkill->mFlags & db::Skill::FLAG_NO_DIFFUSE) != db::Skill::FLAG_NO_DIFFUSE) {
-            atn::Vector3 diff = effect->mPosition - position;
+            atn::Vector3 diff = effect->GetPosition() - position;
             float range = effect->GetRadius() + 0.3f * skill->mEffect.mRadius;
             if (diff.GetSquareLength() < range * range) {
                 int flag = 1;
@@ -263,7 +263,7 @@ void SkillEffectManager::DiffuseCircles(const db::SkillBase* skill, CharaTask* o
                             list1.push_back(std::make_pair(nextSkill, gManager2 == 0 ? effect->mOwner : owner));
                         }
                     }
-                    if (owner->mRemote) {
+                    if (owner->GetRemote()) {
                         flag = 1;
                     }
                 }
@@ -281,13 +281,13 @@ void SkillEffectManager::DiffuseCircles(const db::SkillBase* skill, CharaTask* o
         }
     }
     for (unsigned int i = 0; i < list2.size(); i++) {
-        if (!owner->mRemote || IsAreaMagic(list2[i].first)) {
+        if (!owner->GetRemote() || IsAreaMagic(list2[i].first)) {
             BattleTask* battle = BattleTask::instance_;
             battle->ApplySkillInRange(list2[i].second, list2[i].first, battle->GetHitId(), position, 1, 30, -1, 0);
             if (list2[i].first != 0 && owner != 0) {
-                BattleTask::instance_->PlayApplyEfp(list2[i].first->mEffectId, 0, 0, 0, owner->mPosition,
-                                                    owner->mRotation, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
-                BattleTask::instance_->PlayExplodeSe(list2[i].first->mEffectId, owner->mPosition, 1.0f);
+                BattleTask::instance_->PlayApplyEfp(list2[i].first->mEffectId, 0, 0, 0, owner->GetPosition(),
+                                                    owner->GetRotation(), 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
+                BattleTask::instance_->PlayExplodeSe(list2[i].first->mEffectId, owner->GetPosition(), 1.0f);
             }
         }
         if (GameUI::instance_ != 0) {
@@ -295,19 +295,19 @@ void SkillEffectManager::DiffuseCircles(const db::SkillBase* skill, CharaTask* o
         }
     }
     for (unsigned int i = 0; i < list1.size(); i++) {
-        if (!owner->mRemote) {
+        if (!owner->GetRemote()) {
             BattleTask* battle = BattleTask::instance_;
             battle->ExplodeWithSPAttacker(list1[i].second, owner, list1[i].first, battle->GetHitId(), position,
-                                          owner->mRotation);
+                                          owner->GetRotation());
         }
         if (GameUI::instance_ != 0) {
             GameUI::Order()->AddDiffuseMessage(list1[i].second, list1[i].first);
         }
     }
     for (unsigned int i = 0; i < list3.size(); i++) {
-        if (!owner->mRemote) {
+        if (!owner->GetRemote()) {
             float scale = list3[i].first->GetEfpScale(1);
-            BattleTask::instance_->PlayExplosion(list3[i].first->mOwner, list3[i].second, list3[i].first->mPosition,
+            BattleTask::instance_->PlayExplosion(list3[i].first->mOwner, list3[i].second, list3[i].first->GetPosition(),
                                                  list3[i].first->mRotation, 0, 0, scale);
         }
         if (GameUI::instance_ != 0) {
@@ -323,8 +323,9 @@ void SkillEffectManager::BufferSkills(CharaTask* chara) {
         return;
     }
     int check = 1;
-    if (chara->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
-        (chara->mCtrlModeSub == CharaTask::CTRL_SUB_GET_UP || chara->mCtrlModeSub == CharaTask::CTRL_SUB_REVIVAL)) {
+    if (chara->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM &&
+        (chara->GetCtrlModeSub() == CharaTask::CTRL_SUB_GET_UP ||
+         chara->GetCtrlModeSub() == CharaTask::CTRL_SUB_REVIVAL)) {
         check = 0;
     }
     if (check == 0) {
@@ -337,7 +338,7 @@ void SkillEffectManager::BufferSkills(CharaTask* chara) {
         }
         if (effect->IsInside(chara, 1)) {
             if (IsMagicCircle(effect->mSkill)) {
-                if (chara->mBoss == 1 && !chara->mAllowMagicCircle) {
+                if (chara->IsBoss() == 1 && !chara->mAllowMagicCircle) {
                     continue;
                 }
                 if (chara->mNoMagicCircle == 1) {
@@ -349,12 +350,12 @@ void SkillEffectManager::BufferSkills(CharaTask* chara) {
                 if (chara->mTransparent) {
                     continue;
                 }
-                if (chara->mType == CharaTask::TYPE_PLAYER && chara->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
-                    chara->mCtrlModeSub == CharaTask::CTRL_SUB_CHARGE_ATTACK) {
+                if (chara->IsPlayer() && chara->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM &&
+                    chara->GetCtrlModeSub() == CharaTask::CTRL_SUB_CHARGE_ATTACK) {
                     continue;
                 }
             }
-            if (chara->mBoss == 1 &&
+            if (chara->IsBoss() == 1 &&
                 (chara->GetSkillBuffFlags(effect->mSkill,
                                           0) & CharaTask::SKILL_EFFECT_AURA) == CharaTask::SKILL_EFFECT_AURA) {
                 continue;
@@ -424,8 +425,8 @@ bool SkillEffectManager::HasEffect(const db::Skill* skill, const CharaTask* owne
 // 0x8059C804
 void SkillEffectManager::StartGroup10(CharaTask* chara) {
     atn::eff::nbEffGroup(chara, 10);
-    const atn::EfpFile& efp = (chara->mType == CharaTask::TYPE_ENEMY && gManager2 == 0) ? mSc021aEfp : mSc001aEfp;
-    atn::EffectManager::instance_->PlayEfp(efp, &chara->mModel, atn::Vector3(0.0f, 0.0f, 0.0f),
+    const atn::EfpFile& efp = (chara->IsEnemy() && gManager2 == 0) ? mSc021aEfp : mSc001aEfp;
+    atn::EffectManager::instance_->PlayEfp(efp, chara->GetModel(), atn::Vector3(0.0f, 0.0f, 0.0f),
                                            atn::Vector3(0.0f, 0.0f, 0.0f), chara->mSkillEffectScale);
 }
 
@@ -437,7 +438,7 @@ void SkillEffectManager::StopGroup10(const CharaTask* chara) {
 // 0x8059C8EC
 void SkillEffectManager::StartGroup11(CharaTask* chara) {
     atn::eff::nbEffGroup(chara, 11);
-    atn::EffectManager::instance_->PlayEfp(mSc006aEfp, &chara->mModel, 1.0f);
+    atn::EffectManager::instance_->PlayEfp(mSc006aEfp, chara->GetModel(), 1.0f);
 }
 
 // 0x8059C990
@@ -448,8 +449,8 @@ void SkillEffectManager::StopGroup11(const CharaTask* chara) {
 // 0x8059C9A0
 void SkillEffectManager::StartGroup12(CharaTask* chara) {
     atn::eff::nbEffGroup(chara, 12);
-    const atn::EfpFile& efp = (chara->mType == CharaTask::TYPE_ENEMY && gManager2 == 0) ? mSc020aEfp : mSc028aEfp;
-    atn::EffectManager::instance_->PlayEfp(efp, &chara->mModel, atn::Vector3(0.0f, 0.0f, 0.0f),
+    const atn::EfpFile& efp = (chara->IsEnemy() && gManager2 == 0) ? mSc020aEfp : mSc028aEfp;
+    atn::EffectManager::instance_->PlayEfp(efp, chara->GetModel(), atn::Vector3(0.0f, 0.0f, 0.0f),
                                            atn::Vector3(0.0f, 0.0f, 0.0f), chara->mSkillEffectScale);
 }
 
@@ -461,7 +462,7 @@ void SkillEffectManager::StopGroup12(const CharaTask* chara) {
 // 0x8059CA88
 void SkillEffectManager::StartGroup13(CharaTask* chara) {
     atn::eff::nbEffGroup(chara, 13);
-    atn::EffectManager::instance_->PlayEfp(mSc034Efp, &chara->mModel, atn::Vector3(0.0f, 0.0f, 0.0f),
+    atn::EffectManager::instance_->PlayEfp(mSc034Efp, chara->GetModel(), atn::Vector3(0.0f, 0.0f, 0.0f),
                                            atn::Vector3(0.0f, 0.0f, 0.0f), chara->mSkillEffectScale);
 }
 
@@ -473,7 +474,7 @@ void SkillEffectManager::StopGroup13(const CharaTask* chara) {
 // 0x8059CB40
 void SkillEffectManager::StartGroup14(CharaTask* chara) {
     atn::eff::nbEffGroup(chara, 14);
-    atn::EffectManager::instance_->PlayEfp(mSc016aEfp, &chara->mModel, atn::Vector3(0.0f, 0.0f, 0.0f),
+    atn::EffectManager::instance_->PlayEfp(mSc016aEfp, chara->GetModel(), atn::Vector3(0.0f, 0.0f, 0.0f),
                                            atn::Vector3(0.0f, 0.0f, 0.0f), chara->mSkillEffectScale);
 }
 
@@ -485,7 +486,7 @@ void SkillEffectManager::StopGroup14(const CharaTask* chara) {
 // 0x8059CBF8
 void SkillEffectManager::StartGroup15(CharaTask* chara) {
     atn::eff::nbEffGroup(chara, 15);
-    atn::EffectManager::instance_->PlayEfp(mUi002aEfp, &chara->mModel, atn::Vector3(0.0f, 0.0f, 0.0f),
+    atn::EffectManager::instance_->PlayEfp(mUi002aEfp, chara->GetModel(), atn::Vector3(0.0f, 0.0f, 0.0f),
                                            atn::Vector3(0.0f, 0.0f, 0.0f), chara->mSkillEffectScale);
 }
 
@@ -497,10 +498,10 @@ void SkillEffectManager::StopGroup15(const CharaTask* chara) {
 // 0x8059CCB0
 void SkillEffectManager::StartArmsGroup(CharaTask* chara, int group, const atn::EffFile* eff,
                                         const atn::Vector3& offset) {
-    if (chara->mMainArms == 0) {
+    if (chara->GetMainArms() == 0) {
         return;
     }
-    ArmsParam* param = chara->mMainArms->mParam;
+    ArmsParam* param = chara->GetMainArms()->mParam;
     if (strlen(param->mFileName.c_str()) == 0) {
         return;
     }
@@ -510,15 +511,16 @@ void SkillEffectManager::StartArmsGroup(CharaTask* chara, int group, const atn::
         pos.y += -9.0f * scale;
     }
     atn::eff::nbEffGroup(chara, group);
-    atn::EffectManager::GetInstance()->PlayEx(eff, -1, 3, chara->mMainArms->GetModelBase(), &pos, 0, scale, 0, 0, -1,
-                                              1);
+    atn::EffectManager::GetInstance()->PlayEx(eff, -1, 3, chara->GetMainArms()->GetModelBase(), &pos, 0, scale, 0, 0,
+                                              -1, 1);
     if (chara->mSubArms != 0) {
-        float scale2 = chara->mSubArms->mParam->mKind == 1 ? 0.5f : 1.0f;
+        float scale2 = chara->mSubArms->GetParam()->mKind == 1 ? 0.5f : 1.0f;
         pos = offset * scale2;
         if (IsSpecialWeapon(chara)) {
             pos.y += -9.0f * scale2;
         }
-        atn::EffectManager::instance_->PlayEx(eff, -1, 3, &chara->mSubArms->mModel, &pos, 0, scale2, 0, 0, -1, 1);
+        atn::EffectManager::instance_->PlayEx(eff, -1, 3, chara->mSubArms->GetModelBase(), &pos, 0, scale2, 0, 0, -1,
+                                              1);
     }
 }
 
@@ -565,7 +567,7 @@ void SkillEffectManager::StopGroup19(const CharaTask* chara, int keep) {
 // 0x8059D0C4
 void SkillEffectManager::StartGroup20(CharaTask* chara) {
     atn::eff::nbEffGroup(chara, 20);
-    atn::EffectManager::instance_->PlayEfp(mSc033dEfp, &chara->mModel, atn::Vector3(0.0f, 0.0f, 0.0f),
+    atn::EffectManager::instance_->PlayEfp(mSc033dEfp, chara->GetModel(), atn::Vector3(0.0f, 0.0f, 0.0f),
                                            atn::Vector3(0.0f, 0.0f, 0.0f), chara->mSkillEffectScale);
 }
 
@@ -579,7 +581,7 @@ void SkillEffectManager::PlayHealCircleEff() {
     for (unsigned int i = 0; i < 32; i++) {
         SkillEffect* effect = SkillEffectManager::instance_->GetEffect(i);
         if (effect != 0 && effect->IsActive() &&
-            (effect->mOwner->mType == CharaTask::TYPE_FRIEND || effect->mOwner->mType == CharaTask::TYPE_PLAYER) &&
+            (effect->mOwner->IsFriend() || effect->mOwner->IsPlayer()) &&
             IsRecoverCircle(!effect->IsSkillChanged() ? effect->mSkill : &effect->mChangedSkill)) {
             effect->PlayEff(&mMw003fEff);
         }
@@ -635,8 +637,8 @@ void SkillEffectManager::TakeEnemyCircles(CharaTask* chara) {
         if (IsMagicCircle(skill) && !skill->mCondition.Check(CharaStatus::COND_POISON) &&
             !skill->mCondition.Check(CharaStatus::COND_WEAK_POISON) &&
             !skill->mCondition.Check(CharaStatus::COND_STONE)) {
-            atn::Vector3 pos = chara->mPosition;
-            atn::Vector3 rot = chara->mRotation;
+            atn::Vector3 pos = chara->GetPosition();
+            atn::Vector3 rot = chara->GetRotation();
             if (FitToGround(pos, rot, 0)) {
                 effect->mPosition = pos;
                 effect->mRotation = rot;
@@ -645,17 +647,17 @@ void SkillEffectManager::TakeEnemyCircles(CharaTask* chara) {
                 effect->mFrame = 0;
                 effect->mOwner = chara;
                 float scale = effect->GetEfpScale(0);
-                atn::Sphere sphere(effect->mPosition, 10.0f);
+                atn::Sphere sphere(effect->GetPosition(), 10.0f);
                 atn::Color color = MapManager::instance_->GetMagicCircleColor(sphere);
                 atn::EffectManager::instance_->GroupClear(effect, effect->mSkill->mId, 1);
                 atn::eff::nbEffGroup(0, 0);
-                atn::EffectManager::instance_->PlayEfp(mMs003eEfp, effect->mPosition, effect->mRotation, scale);
+                atn::EffectManager::instance_->PlayEfp(mMs003eEfp, effect->GetPosition(), effect->mRotation, scale);
                 atn::eff::nbEffGroup(effect, effect->mSkill->mId);
                 if (IsMagicCircle(skill)) {
-                    atn::EffectManager::instance_->PlayEfp(mMw003eEfp, effect->mPosition, effect->mRotation, scale,
+                    atn::EffectManager::instance_->PlayEfp(mMw003eEfp, effect->GetPosition(), effect->mRotation, scale,
                                                            color);
                 } else {
-                    atn::EffectManager::instance_->PlayEfp(mSp013cEfp, effect->mPosition, effect->mRotation, scale,
+                    atn::EffectManager::instance_->PlayEfp(mSp013cEfp, effect->GetPosition(), effect->mRotation, scale,
                                                            color);
                 }
             }
@@ -664,16 +666,18 @@ void SkillEffectManager::TakeEnemyCircles(CharaTask* chara) {
             effect->mFrame = 0;
             effect->mOwner = chara;
             float scale = effect->GetEfpScale(0);
-            atn::Sphere sphere(effect->mPosition, 10.0f);
+            atn::Sphere sphere(effect->GetPosition(), 10.0f);
             atn::Color color = MapManager::instance_->GetMagicCircleColor(sphere);
             atn::EffectManager::instance_->GroupClear(effect, effect->mSkill->mId, 1);
             atn::eff::nbEffGroup(0, 0);
-            atn::EffectManager::instance_->PlayEfp(mMs003eEfp, effect->mPosition, effect->mRotation, scale);
+            atn::EffectManager::instance_->PlayEfp(mMs003eEfp, effect->GetPosition(), effect->mRotation, scale);
             atn::eff::nbEffGroup(effect, effect->mSkill->mId);
             if (IsMagicCircle(skill)) {
-                atn::EffectManager::instance_->PlayEfp(mMw003eEfp, effect->mPosition, effect->mRotation, scale, color);
+                atn::EffectManager::instance_->PlayEfp(mMw003eEfp, effect->GetPosition(), effect->mRotation, scale,
+                                                       color);
             } else {
-                atn::EffectManager::instance_->PlayEfp(mSp013cEfp, effect->mPosition, effect->mRotation, scale, color);
+                atn::EffectManager::instance_->PlayEfp(mSp013cEfp, effect->GetPosition(), effect->mRotation, scale,
+                                                       color);
             }
         }
     }

@@ -105,7 +105,7 @@ static void CheckPrepared(GameVoice::Voice* voice, unsigned int id) {
 
 static bool IsTextNearer(float distance) {
     if (GameUI::instance_ != 0) {
-        GameTextMessageWindow* window = GameUI::instance_->mTextMessageWindow;
+        GameTextMessageWindow* window = GameUI::instance_->GetTextMessageWindow();
         if (window != 0 && window->mState != 0 && window->mPriority < distance) {
             return false;
         }
@@ -160,9 +160,9 @@ bool GameVoice::Query() {
 void GameVoice::Execute() {
     for (BattleVoice* voice = mBattleVoices.begin(); voice != mBattleVoices.end();) {
         if (voice->mFrame >= voice->mDelay) {
-            if (GameTask::instance_ != 0 && GameTask::instance_->mState == GameTask::STATE_PLAY &&
+            if (GameTask::instance_ != 0 && GameTask::instance_->GetState() == GameTask::STATE_PLAY &&
                 Event::Manager::s_Instance != 0 &&
-                Event::Manager::s_Instance->mSequence == 0) {
+                Event::Manager::s_Instance->GetCurrentSequence() == 0) {
                 voice->mChara->SetLastVoice(voice->mVoice);
                 PlayCharaVoice(voice->mChara, voice->mName, voice->mIs3D, voice->mReplace, 0, voice->mVolume);
             }
@@ -210,7 +210,7 @@ void GameVoice::Execute() {
                 break;
             case Command::STATE_PLAY: {
                 if (command->mChara != 0 && command->mVoice != 0) {
-                    command->mVoice->mHandle.SetPosition(command->mChara->mPosition);
+                    command->mVoice->mHandle.SetPosition(command->mChara->GetPosition());
                 }
                 bool isEnd = false;
                 if (command->mLength > 0) {
@@ -367,7 +367,7 @@ atn::SoundHandle GameVoice::PlayCharaVoice(CharaTask* chara, const char* name, i
                 voice->mHandle.Set(PrepareCore(name, 0));
             }
         } else if (is3D && chara != 0) {
-            voice->mHandle = atn::SE::Play(name, chara->mPosition, volume, startOffset, 2);
+            voice->mHandle = atn::SE::Play(name, chara->GetPosition(), volume, startOffset, 2);
         } else {
             voice->mHandle = atn::SE::Play(name, volume, startOffset, 2);
         }
@@ -395,7 +395,7 @@ void GameVoice::PlayBattleVoice(CharaTask* chara, int voice, int delay, float vo
     if (GameTask::instance_ != 0 && !GameTask::instance_->IsBattleVoiceEnabled()) {
         return;
     }
-    if ((GameTask::instance_ != 0 && GameTask::instance_->mState == GameTask::STATE_EVENT) ||
+    if ((GameTask::instance_ != 0 && GameTask::instance_->GetState() == GameTask::STATE_EVENT) ||
         (Event::Manager::s_Instance != 0 && Event::Manager::s_Instance->mSequence != 0)) {
         return;
     }

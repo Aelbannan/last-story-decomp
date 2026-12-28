@@ -106,9 +106,9 @@ public:
 
     // Is the target in the active part of an attack that reaches this enemy? Inlined at 0x803568C8.
     bool IsAttackedBy(CharaTask* target) {
-        if (target->IsRunning() && target->mCtrlMode == CONTROL_MODE_PROGRAM &&
+        if (target->IsRunning() && target->GetCtrlMode() == CONTROL_MODE_PROGRAM &&
             (target->IsAttackingFrame() || target->IsHitFrame()) &&
-            BattleTask::instance_->FindAttackHitSphere(target, this, target->mSkill, -1, 0.0f) >= 0) {
+            BattleTask::instance_->FindAttackHitSphere(target, this, target->GetSkill(), -1, 0.0f) >= 0) {
             return true;
         }
         return false;

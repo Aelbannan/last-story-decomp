@@ -112,14 +112,14 @@ void QuadrupedTask::Execute() {
     mBodyTurn = angle;
     if (mLookTarget != 0) {
         mSightEnabled = 0;
-        mSightControl.SetTargetNode(&mLookTarget->mModel, "neck", atn::constant::VEC3_ZERO, 0.3f);
+        mSightControl.SetTargetNode(mLookTarget->GetModel(), "neck", atn::constant::VEC3_ZERO, 0.3f);
     } else {
         mSightEnabled = 1;
     }
     if (!IsPausedTask() && !mInactive) {
         Update();
     } else {
-        float distance = (atn::RenderManager::instance_->mCamera.mPosition - mPosition).GetSquareLength();
+        float distance = (atn::RenderManager::instance_->GetCamera().GetPosition() - mPosition).GetSquareLength();
         UpdateEquipModels(distance);
     }
 }
@@ -230,7 +230,7 @@ void QuadrupedTask::UpdateAction() {
 }
 
 bool QuadrupedTask::SelectAiAction(CharaTask* chara) {
-    GameScene* scene = GameTask::instance_->mScene;
+    GameScene* scene = GameTask::instance_->GetCurrentScene();
     CharaAIData* data = chara->GetAIData();
     CharaPointMove* pointMove = &data->mPointMove;
     if (scene == 0) {
@@ -238,11 +238,11 @@ bool QuadrupedTask::SelectAiAction(CharaTask* chara) {
     }
     int action = data->mActMode;
     if (data->mTarget != 0) {
-        float distance = (chara->mPosition - data->mTarget->mPosition).GetLength();
+        float distance = (chara->GetPosition() - data->mTarget->GetPosition()).GetLength();
     }
     if (data->mState == CharaAIData::STATE_INIT) {
         pointMove->mNow =
-            scene->FindMovePoint(chara->mPosition, chara->GetColliMask(), 0, 0, -1.0f, 1);
+            scene->FindMovePoint(chara->GetPosition(), chara->GetColliMask(), 0, 0, -1.0f, 1);
     }
     if (data->mBattleMode >= 1) {
         if (data->mActEndFlg) {
@@ -354,7 +354,7 @@ void QuadrupedTask::TurnAndMove(float speed, const atn::Vector3& targetRotation,
     atn::Vector3 position = mPosition;
     atn::Vector3 rotation = mRotation;
     float angle = atn::NormalizeAngle(targetRotation.y - rotation.y);
-    float step = atn::RenderConfig::instance_->mFrameSpeed;
+    float step = atn::RenderConfig::instance_->GetFrameStep();
     moveSpeed *= step;
     float y = rotation.y;
     float turnSpeed = mTurnRate;
@@ -483,7 +483,7 @@ void QuadrupedTask::ControlMotion() {
         mAIData.mActMode <= CharaAIData::ACT_MOTION_3 && !mAIData.mActEndFlg) {
         return;
     }
-    float step = atn::RenderConfig::instance_->mFrameSpeed;
+    float step = atn::RenderConfig::instance_->GetFrameStep();
     const atn::Motion* walkMotion = mModel.GetMotion(mBaseMotions[1]);
     float walkEnd = walkMotion != 0 ? walkMotion->GetLastFrame() : 30.0f;
     if (0.0f == walkEnd) {
@@ -513,7 +513,7 @@ void QuadrupedTask::ControlMotion() {
         walkSpeed = 0.0f;
         runSpeed = 0.1f * (speed / run - 1.0f) + 1.0f;
     }
-    if ((atn::RenderManager::instance_->mCamera.mPosition - mPosition).GetSquareLength() > 62500.0f) {
+    if ((atn::RenderManager::instance_->GetCamera().GetPosition() - mPosition).GetSquareLength() > 62500.0f) {
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
         if (rate < 0.5f) {
@@ -625,7 +625,7 @@ void QuadrupedTask::UpdateCollision() {
     atn::Vector3 end;
     int node = mModel.GetNodeNoByName("tale", 0);
     if (node > -1) {
-        end = mModel.mPose.mNodeMtx[node].GetTranslation();
+        end = mModel.GetPose().mNodeMtx[node].GetTranslation();
         end.y -= 1.0f;
     } else {
         end = start;
@@ -699,7 +699,7 @@ void QuadrupedTask::CalcBattleMove(float* speed, atn::Vector3* rotation) {
                 mAIData.mTarget->AddAttacker(this);
             }
         }
-        atn::Vector3 direction = mAIData.mTarget->mPosition - mPosition;
+        atn::Vector3 direction = mAIData.mTarget->GetPosition() - mPosition;
         *speed = direction.GetLength();
         if (*speed < 0.00001f) {
             *speed = 0.0f;
@@ -755,7 +755,7 @@ void QuadrupedTask::CalcAttackMove(float* speed, atn::Vector3* rotation) {
             atn::Vector3 direction = mAIData.GetTargetPosition(0) - mPosition;
             direction.y = 0.0f;
             *speed = direction.GetLength();
-            float radius = mAIData.mTarget->mCollisionRadius;
+            float radius = mAIData.mTarget->GetCollisionRadius();
             *speed -= radius;
             if (*speed > mStatus.mBaseParam.mRange) {
                 *rotation = atn::GetRotationFromDirection(direction);

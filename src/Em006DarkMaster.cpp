@@ -51,7 +51,7 @@ bool Em006DarkMaster::Query() {
     mShowHateLine = 0;
     mServants.clear();
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-        if (enemy->mSpecialType == TYPE_EM312) {
+        if (enemy->GetSpecialType() == TYPE_EM312) {
             Em312DarkServant* servant = static_cast<Em312DarkServant*>(enemy);
             mServants.push_back(servant);
         }
@@ -101,12 +101,12 @@ void Em006DarkMaster::Draw() {
 
 int Em006DarkMaster::PreDamaged(AttackInfo& info) {
     if (mActionMode == ACTION_MODE_DOWN && info.mAttacker != 0 &&
-        db::GetPlayerTypeFromCharaId(info.mAttacker->mCharaId) == db::PLAYER_TYPE_ELZA) {
+        db::GetPlayerTypeFromCharaId(info.mAttacker->GetCharaId()) == db::PLAYER_TYPE_ELZA) {
         return true;
     }
     if (info.mSkill != 0) {
         if (info.mSkill->mCondition.Check(CharaStatus::COND_SILENCE) ||
-            (info.mAttacker != 0 && info.mAttacker->mStatus.FindWeaponSP(db::wp::SP_TYPE_SILENCE) != 0)) {
+            (info.mAttacker != 0 && info.mAttacker->GetStatus()->FindWeaponSP(db::wp::SP_TYPE_SILENCE) != 0)) {
             mStatus.ApplyDamage(0, 4, info.mSkill);
         }
     }
@@ -121,11 +121,11 @@ int Em006DarkMaster::PreDamaged(AttackInfo& info) {
 }
 
 void Em006DarkMaster::DamagedSub(AttackInfo& info) {
-    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
         SetActionMode(ACTION_MODE_DEAD);
     } else if (mActionMode != ACTION_MODE_DOWN ||
                (info.mAttacker != 0 &&
-                db::GetPlayerTypeFromCharaId(info.mAttacker->mCharaId) == db::PLAYER_TYPE_ELZA)) {
+                db::GetPlayerTypeFromCharaId(info.mAttacker->GetCharaId()) == db::PLAYER_TYPE_ELZA)) {
         if (mActionMode == ACTION_MODE_DOWN) {
             for (unsigned int i = 0; i < mServants.size(); i++) {
                 Em312DarkServant* servant = mServants[i];
@@ -135,7 +135,7 @@ void Em006DarkMaster::DamagedSub(AttackInfo& info) {
             }
             mStatus.SetConditionChange(CharaStatus::COND_SILENCE, 0, 1, 0, 0, 0, 1);
         }
-        if ((mStatus.mCondition & CharaStatus::COND_SILENCE) == CharaStatus::COND_SILENCE) {
+        if (mStatus.IsSilence()) {
             for (unsigned int i = 0; i < mServants.size(); i++) {
                 Em312DarkServant* servant = mServants[i];
                 if (servant->mMaster == this && servant->IsLiving()) {
@@ -174,7 +174,7 @@ void Em006DarkMaster::SetActionMode(int mode) {
         if (BattleTask::instance_ != 0) {
             BattleTask::instance_->PlayWarpEfp(this, &mModel);
         }
-        const GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mScene : 0;
+        const GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentScene() : 0;
         int no = AIManager::Instance()->FindMovePointInDirection(mPosition, (float)M_PI + mRotation.y, mAIData.mAreaID,
                                                                  240.0f, 100.0f, 200.0f, 0, -1, 0, GetColliMask(), 1);
         if (no <= 0) {
@@ -198,7 +198,7 @@ void Em006DarkMaster::SetActionMode(int mode) {
         mAction.mEnableControlMotion = 0;
         break;
     case ACTION_MODE_DEAD:
-        if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD && prevMode != ACTION_MODE_DEAD) {
+        if (mStatus.CheckCondition(CharaStatus::COND_DEAD) && prevMode != ACTION_MODE_DEAD) {
             SetDead();
         }
         mAction.mEnableControlMotion = 0;
@@ -261,7 +261,7 @@ void Em006DarkMaster::UpdateAction() {
                     atn::SE::Play("SE_SP014_001", mPosition, 1.0f, 0, -1);
                     mPosition = mWarpPosition;
                     if (mAIData.mTarget != 0) {
-                        atn::Vector3 toTarget = mAIData.mTarget->mPosition - mPosition;
+                        atn::Vector3 toTarget = mAIData.mTarget->GetPosition() - mPosition;
                         if (!(fabsf(toTarget.GetSquareLength()) < FLT_EPSILON)) {
                             toTarget.Normalize();
                         }

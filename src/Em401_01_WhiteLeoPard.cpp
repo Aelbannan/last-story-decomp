@@ -52,7 +52,7 @@ Em401_01_WhiteLeoPard::Em401_01_WhiteLeoPard(atn::Task* parent, const gs::NpcSet
       mInterval(50),
       mAttackTime(1000) {
     mBoss = 1;
-    mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_GUARD_MOTION;
+    mStatus.mBaseParam.SetParamFlag(CharaParamBase::FLAG_NO_GUARD_MOTION);
     mUnk14F4 = 0.0f;
     mUnk14F8 = 0.0f;
     mPointDistance = 30.0f;
@@ -117,11 +117,11 @@ void Em401_01_WhiteLeoPard::Execute() {
     } else {
         GameTask::instance_->SetCameraTarget(0);
     }
-    if (PlayerManager::instance_->GetCharaTop()->mAttractHate && mPrevAttractHate == 0) {
+    if (PlayerManager::instance_->GetCharaTop()->GetAttractHate() && mPrevAttractHate == 0) {
         GameTask::instance_->SetLocalFlag(60, 1);
     }
     atn::Vector3 position = mPosition;
-    mPrevAttractHate = PlayerManager::instance_->GetCharaTop()->mAttractHate;
+    mPrevAttractHate = PlayerManager::instance_->GetCharaTop()->GetAttractHate();
     atn::Vector3 rotation = mRotation;
     UpdateStatus();
     if (IsDead() && mActionMode != ACTION_MODE_DEAD) {
@@ -136,12 +136,12 @@ void Em401_01_WhiteLeoPard::Execute() {
     mBodyTurn = difference;
     if (mAIData.mTarget != 0) {
         mSightEnabled = 0;
-        mSightControl.SetTargetNode(&mAIData.mTarget->mModel, "neck", atn::constant::VEC3_ZERO, 0.3f);
+        mSightControl.SetTargetNode(mAIData.mTarget->GetModel(), "neck", atn::constant::VEC3_ZERO, 0.3f);
     } else {
         mSightEnabled = 1;
     }
     Update();
-    if (GameTask::instance_->mCamera.mMode == GameCamera::MODE_BIRD_VIEW) {
+    if (GameTask::instance_->GetCamera().GetMode() == GameCamera::MODE_BIRD_VIEW) {
         mPointMove.Stop(0, 0, 0);
     }
 }
@@ -162,7 +162,7 @@ void Em401_01_WhiteLeoPard::Draw() {
 
 void Em401_01_WhiteLeoPard::SelectTarget() {
     if (GameTask::instance_->GetLocalFlag(61) == 0) {
-        if (PlayerManager::instance_->GetCharaTop()->mAttractHate) {
+        if (PlayerManager::instance_->GetCharaTop()->GetAttractHate()) {
             mAIData.mPrevTarget = mAIData.mTarget;
             mTargetMode = TARGET_MODE_NONE;
             mAIData.mTarget = PlayerManager::instance_->GetCharaTop();
@@ -172,13 +172,13 @@ void Em401_01_WhiteLeoPard::SelectTarget() {
     } else {
         CharaTask* target = 0;
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-            if (player->mStatus.IsJobMagic() && player->mCtrlMode == CONTROL_MODE_PROGRAM &&
-                player->mCtrlModeSub >= CTRL_SUB_CHANT &&
-                player->mCtrlModeSub <= CTRL_SUB_MAGIC_END) {
+            if (player->GetStatus()->IsJobMagic() && player->GetCtrlMode() == CONTROL_MODE_PROGRAM &&
+                player->GetCtrlModeSub() >= CTRL_SUB_CHANT &&
+                player->GetCtrlModeSub() <= CTRL_SUB_MAGIC_END) {
                 target = player;
             }
         }
-        if (PlayerManager::instance_->GetCharaTop()->mAttractHate) {
+        if (PlayerManager::instance_->GetCharaTop()->GetAttractHate()) {
             mAIData.mPrevTarget = mAIData.mTarget;
             mTargetMode = TARGET_MODE_NONE;
             mAIData.mTarget = PlayerManager::instance_->GetCharaTop();
@@ -247,7 +247,7 @@ void Em401_01_WhiteLeoPard::UpdateAction() {
             StartDash();
         }
         if (mDashTarget != 0) {
-            mRotation.y = GetRotationY(mPosition, mDashTarget->mPosition);
+            mRotation.y = GetRotationY(mPosition, mDashTarget->GetPosition());
         }
         break;
     case ACTION_MODE_DASH:
@@ -321,7 +321,7 @@ void Em401_01_WhiteLeoPard::UpdateMove() {
     atn::Vector3 rotation = mRotation;
     atn::Vector3 difference = atn::constant::VEC3_ZERO;
     if (mAIData.mTarget != 0) {
-        difference = mAIData.mTarget->mPosition - mPosition;
+        difference = mAIData.mTarget->GetPosition() - mPosition;
         difference.y = 0.0f;
         distance = difference.GetLengthXZ();
     }
@@ -339,7 +339,7 @@ void Em401_01_WhiteLeoPard::UpdateMove() {
             rotation = mRotation;
         } else {
             mPointMove.Update();
-            atn::Vector3 direction = mPointMove.mMoveVector;
+            atn::Vector3 direction = mPointMove.GetMoveVector();
             speed = direction.GetLength();
             if (speed > 0.0001f) {
                 rotation = atn::GetRotationFromDirection(direction.GetNormalize());
@@ -457,7 +457,7 @@ void Em401_01_WhiteLeoPard::TurnAndMove(float speed, const atn::Vector3& targetR
     if (mInertia > 1.0f) {
         move *= 2.0f;
     }
-    if (!((mStatus.mBaseParam.mFlags & CharaParamBase::FLAG_NO_GRAVITY) == CharaParamBase::FLAG_NO_GRAVITY)) {
+    if (!(mStatus.mBaseParam.CheckParamFlag(CharaParamBase::FLAG_NO_GRAVITY))) {
         mVelocity.y += step * (-98.1f / (Config::instance_->mFrameRate * Config::instance_->mFrameRate));
     }
     move += mPushVelocity;
@@ -558,7 +558,7 @@ void Em401_01_WhiteLeoPard::ControlMotion() {
         walkSpeed = 0.0f;
         runSpeed = 0.1f * (speed / run - 1.0f) + 1.0f;
     }
-    if ((atn::RenderManager::instance_->mCamera.GetPosition() - mPosition).GetSquareLength() > 250.0f * 250.0f) {
+    if ((atn::RenderManager::instance_->GetCamera().GetPosition() - mPosition).GetSquareLength() > 250.0f * 250.0f) {
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
         if (blend < 0.5f) {
@@ -667,7 +667,7 @@ void Em401_01_WhiteLeoPard::UpdateCollision() {
     atn::Vector3 end;
     int nodeNo = mModel.GetNodeNoByName("tale", 0);
     if (nodeNo > -1) {
-        end = atn::GetTranslation(mModel.mPose.mNodeMtx[nodeNo]);
+        end = atn::GetTranslation(mModel.GetPose().mNodeMtx[nodeNo]);
         end.y -= 1.0f;
     } else {
         end = start;
@@ -711,7 +711,7 @@ void Em401_01_WhiteLeoPard::StartDash() {
     mModel.SetMotionSpeed(0, 2.0f);
     mModel.SetMotion(0, 33, 0.0f, 1, 0, 0.1f, 1);
     if (mDashTarget != 0) {
-        mDashDirection = mDashTarget->mPosition - mPosition;
+        mDashDirection = mDashTarget->GetPosition() - mPosition;
     } else {
         mDashDirection = GetDirection();
     }

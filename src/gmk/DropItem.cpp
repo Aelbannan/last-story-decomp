@@ -106,7 +106,7 @@ void DropItem::Execute() {
             showRange *= 0.5f;
             nearRange /= 1.5f;
         }
-        float squareDistance = (mPosition - atn::RenderManager::instance_->mCamera.GetPosition()).GetSquareLength();
+        float squareDistance = (mPosition - atn::RenderManager::instance_->GetCamera().GetPosition()).GetSquareLength();
         if (!GameTask::IsEvent() && squareDistance < 150.0f * 150.0f) {
             atn::Vector3 position = player->GetColliCapsule()->GetShape().mStart;
             if (mPosition.y - 15.0f < position.y && position.y < 15.0f + mPosition.y) {
@@ -140,7 +140,7 @@ void DropItem::Execute() {
                 if (!bullet.IsUsed() && !bullet.IsEnded()) {
                     continue;
                 }
-                if (bullet.GetOwner() == 0 || bullet.GetOwner()->mType != CharaTask::TYPE_PLAYER) {
+                if (bullet.GetOwner() == 0 || !bullet.GetOwner()->IsPlayer()) {
                     continue;
                 }
                 if (bullet.GetParam().mSkill != 0 &&
@@ -176,7 +176,7 @@ void DropItem::Execute() {
             } else {
                 if (mIsMpWeapon != 0) {
                     player->StartOneMotion(492, 0, 0, -1.0f, -1.0f);
-                    player->mModel.SetMotionSpeed(0, 0.4f);
+                    player->GetModel()->SetMotionSpeed(0, 0.4f);
                 }
                 if (mOwnerPlayerId == 0xFF) {
                     mOwnerPlayerId = gNetManager->GetMyId();
@@ -188,7 +188,7 @@ void DropItem::Execute() {
             isNear = 0;
         }
         if (squareDistance < 150.0f * 150.0f) {
-            if (GameTask::instance_ != 0 && GameTask::instance_->mState != GameTask::STATE_PLAY) {
+            if (GameTask::instance_ != 0 && GameTask::instance_->GetState() != GameTask::STATE_PLAY) {
                 isShown = 0;
             }
             if (mItemSlot.IsRollingOrPop()) {
@@ -314,7 +314,7 @@ void DropItem::Draw() {
         return;
     }
     if (mNameAlpha > 0.0f) {
-        const atn::Camera& camera = GameTask::instance_->mCamera.mCamera;
+        const atn::Camera& camera = GameTask::instance_->GetCamera().mCamera;
         float distance = (mPosition - camera.GetPosition()).GetLength();
         atn::Vector3 position = mPosition + mNameOffset;
         atn::Vector3 rotation(0.0f, camera.GetRotation().y, 0.0f);
@@ -426,9 +426,9 @@ int DropItem::ScriptTrigger(ScriptParam* param) {
         }
         if (param->mIsRemote == 0) {
             if (param->mChara != 0) {
-                mPosition = param->mChara->mPosition;
+                mPosition = param->mChara->GetPosition();
                 mPosition.y += 0.5f;
-                mRotation = param->mChara->mRotation;
+                mRotation = param->mChara->GetRotation();
             }
         } else {
             mPosition = param->mPosition;

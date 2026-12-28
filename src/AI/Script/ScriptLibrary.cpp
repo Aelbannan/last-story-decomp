@@ -87,8 +87,8 @@ void ListAllies(CharaTask** list) {
     for (int i = 0; i < BattleTask::instance_->mCharaNum; i++) {
         CharaTask* chara = hate[i].mChara;
         if (chara != 0 && chara->IsRunning() && self->IsSameSide(chara, 1)) {
-            if (self->mAIData.mAreaID > 0 && chara->mAIData.mAreaID > 0 &&
-                self->mAIData.mAreaID != chara->mAIData.mAreaID) {
+            if (self->GetAIData()->mAreaID > 0 && chara->GetAIData()->mAreaID > 0 &&
+                self->GetAIData()->mAreaID != chara->GetAIData()->mAreaID) {
                 continue;
             }
             list[num] = chara;
@@ -116,7 +116,7 @@ void KeepActive(CharaTask** list) {
 void KeepLeaders(CharaTask** list) {
     for (int i = 0; i < LIST_MAX; i++) {
         bool isLeader = false;
-        if (gScriptChara != 0 && !gScriptChara->mStatus.CheckCondition(CharaStatus::COND_HATE)) {
+        if (gScriptChara != 0 && !gScriptChara->GetStatus()->CheckCondition(CharaStatus::COND_HATE)) {
             const atn::SimpleArray<TeamAI>& teams = TeamAIManager::instance_->GetTeams();
             for (int j = 0; j < (int)teams.size(); j++) {
                 if (list[i] == teams[j].GetLeader()) {
@@ -171,8 +171,8 @@ int GetTotalHpRate(CharaTask** list) {
     float max = 0.0f;
     for (int i = 0; i < LIST_MAX; i++) {
         if (list[i] != 0) {
-            hp += list[i]->mStatus.mHP;
-            max += list[i]->mStatus.mBaseParam.mMaxHP;
+            hp += list[i]->GetStatus()->mHP;
+            max += list[i]->GetStatus()->mBaseParam.mMaxHP;
         }
     }
     if (fabsf(max) < FLT_EPSILON) {
@@ -184,17 +184,17 @@ int GetTotalHpRate(CharaTask** list) {
 float GetCharaDistance(const CharaTask* a, const CharaTask* b) {
     float distance = 0.0f;
     if (a != 0 && b != 0) {
-        distance = (a->mPosition - b->mPosition).GetLength();
+        distance = (a->GetPosition() - b->GetPosition()).GetLength();
     }
     return distance;
 }
 
 float GetPointDistance(int point, const CharaTask* chara) {
     float distance = 0.0f;
-    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mScene : 0;
+    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentScene() : 0;
     const gs::WarpPoint* warpPoint = scene != 0 ? scene->FindPoint(point) : 0;
     if (warpPoint != 0 && chara != 0) {
-        distance = (chara->mPosition - warpPoint->mPosition).GetLength();
+        distance = (chara->GetPosition() - warpPoint->mPosition).GetLength();
     }
     return distance;
 }
@@ -214,9 +214,9 @@ void StartScriptAction(int command, ScriptArg a, ScriptArg b, ScriptArg c, Scrip
     switch (command) {
         case SCRIPT_COMMAND_WAIT: {
             int time = a.GetInt();
-            if (self->mType == CharaTask::TYPE_FRIEND) {
+            if (self->IsFriend()) {
                 time = MAX(time + GetSlowTimeFriend(self), 0);
-            } else if (self->mType == CharaTask::TYPE_ENEMY) {
+            } else if (self->IsEnemy()) {
                 time = MAX(time + GetSlowTimeEnemy(self), 0);
             }
             const CharaStatus* status = self->GetStatus();
@@ -242,14 +242,14 @@ void StartScriptAction(int command, ScriptArg a, ScriptArg b, ScriptArg c, Scrip
             CharaTask* target = a.GetChara();
             int time = b.GetInt();
             if (target != 0 && target->mSurrounded) {
-                time = time * Config::instance_->mSurround.mBattleWaitRatio;
+                time = time * Config::instance_->GetSurround().mBattleWaitRatio;
             }
-            if (self->mType == CharaTask::TYPE_FRIEND) {
+            if (self->IsFriend()) {
                 time = MAX(time + GetSlowTimeFriend(self), 0);
-            } else if (self->mType == CharaTask::TYPE_ENEMY) {
+            } else if (self->IsEnemy()) {
                 time = MAX(time + GetSlowTimeEnemy(self), 30);
             }
-            if (self->mStatus.FindBuffSP(db::wp::SP_TYPE_MORALE_DOWN) != 0) {
+            if (self->GetStatus()->FindBuffSP(db::wp::SP_TYPE_MORALE_DOWN) != 0) {
                 time = MAX((int)(1.5f * time), 60);
             }
             data->StartBattleMove(self, time);
@@ -334,7 +334,7 @@ void PlayScriptMotion(const char* name, const CharaTask* chara) {
 }
 
 int FindNearMovePoint(const atn::Vector3* position, int areaId) {
-    return GameTask::instance_->mScene->FindMovePoint(*position, 0, areaId, 0, -1.0f, 1);
+    return GameTask::instance_->GetCurrentScene()->FindMovePoint(*position, 0, areaId, 0, -1.0f, 1);
 }
 
 int FindHidePointForScript(const CharaTask* chara) {
@@ -346,8 +346,8 @@ int FindHidePointForScript(const CharaTask* chara) {
 int FindHidePointToTarget(const CharaTask* chara) {
     atn::Vector3 position(0.0f, 0.0f, 0.0f);
     int a = 0;
-    atn::Vector3 target = chara->mAIData.mTarget != 0 ? chara->mAIData.mTarget->mPosition : chara->mPosition;
-    atn::Vector3 direction = target - chara->mPosition;
+    atn::Vector3 target = chara->mAIData.mTarget != 0 ? chara->mAIData.mTarget->GetPosition() : chara->GetPosition();
+    atn::Vector3 direction = target - chara->GetPosition();
     if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
         direction.Normalize();
     }
@@ -357,8 +357,8 @@ int FindHidePointToTarget(const CharaTask* chara) {
 int FindHidePointBeside(const CharaTask* chara) {
     atn::Vector3 position(0.0f, 0.0f, 0.0f);
     int a = 0;
-    atn::Vector3 target = chara->mAIData.mTarget != 0 ? chara->mAIData.mTarget->mPosition : chara->mPosition;
-    atn::Vector3 direction = target - chara->mPosition;
+    atn::Vector3 target = chara->mAIData.mTarget != 0 ? chara->mAIData.mTarget->GetPosition() : chara->GetPosition();
+    atn::Vector3 direction = target - chara->GetPosition();
     if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
         direction.Normalize();
     }
@@ -377,8 +377,8 @@ int FindHidePointBeside(const CharaTask* chara) {
 int FindHidePointAway(const CharaTask* chara) {
     atn::Vector3 position(0.0f, 0.0f, 0.0f);
     int a = 0;
-    atn::Vector3 target = chara->mAIData.mTarget != 0 ? chara->mAIData.mTarget->mPosition : chara->mPosition;
-    atn::Vector3 direction = target - chara->mPosition;
+    atn::Vector3 target = chara->mAIData.mTarget != 0 ? chara->mAIData.mTarget->GetPosition() : chara->GetPosition();
+    atn::Vector3 direction = target - chara->GetPosition();
     if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
         direction.Normalize();
     }
@@ -404,14 +404,14 @@ int CheckScriptFlag(const CharaTask* chara, int bit) {
 
 void SetScriptFlag(CharaTask* chara, int bit) {
     if (chara != 0 && bit >= 0) {
-        chara->mAIData.mActionFlag |= 1 << bit;
+        chara->GetAIData()->mActionFlag |= 1 << bit;
     }
 }
 
 int IsInSlotRange(const CharaTask* chara, int slot, const CharaTask* target) {
     int result = 1;
     if (chara != 0 && target != 0 && slot < 4) {
-        float distance = (target->mPosition - chara->mPosition).GetLength();
+        float distance = (target->GetPosition() - chara->GetPosition()).GetLength();
         const SkillPack& pack = chara->mStatus.mSkillPacks[slot];
         for (int i = 0; i < 2; i++) {
             int id = pack.mSkillIds[i];
@@ -461,10 +461,10 @@ int HasSkillInSlot(const CharaTask* chara, int slot) {
 
 float GetWeaponRange(const CharaTask* chara) {
     float result = 0.0f;
-    if (chara != 0 && chara->mMainArms != 0) {
+    if (chara != 0 && chara->HasMainArms()) {
         const db::AITable* aiTable = chara->mAITable;
         if (aiTable != 0) {
-            switch (chara->mMainArms->mParam->mCategory) {
+            switch (chara->GetMainArms()->GetParam()->mCategory) {
                 case ArmsParam::CATEGORY_SWORD:
                     result = aiTable->mBattleMoveRange;
                     break;
@@ -475,10 +475,10 @@ float GetWeaponRange(const CharaTask* chara) {
                     result = aiTable->mBattleMoveRange2;
                     break;
             }
-            if (chara->mType == CharaTask::TYPE_FRIEND && GameTask::instance_ != 0 &&
+            if (chara->IsFriend() && GameTask::instance_ != 0 &&
                 GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_GATHERING_FAR) > 0) {
-                if (chara->mParam != 0 &&
-                    (chara->mParam->mJob == CharaParam::JOB_ARCHER || chara->mParam->mJob == CharaParam::JOB_MAGIC)) {
+                if (chara->GetParam() != 0 && (chara->GetParam()->mJob == CharaParam::JOB_ARCHER ||
+                                               chara->GetParam()->mJob == CharaParam::JOB_MAGIC)) {
                     result *= 3.0f;
                 }
             }
@@ -506,9 +506,9 @@ int IsNotFrozen(const CharaTask* chara) {
 int IsCharaHiding(const CharaTask* chara) {
     int result = 0;
     if (chara != 0) {
-        result = chara->mHide;
+        result = chara->GetHide();
     }
-    if (chara->mCharaId == db::CHARA_ID_KANAN_BALL_DRESS) {
+    if (chara->GetCharaId() == db::CHARA_ID_KANAN_BALL_DRESS) {
         result = 1;
     }
     return result;
@@ -551,14 +551,14 @@ int IsPlayerAttractHate(const CharaTask* chara) {
     int result = 0;
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     if (player != 0) {
-        result = player->mAttractHate;
+        result = player->GetAttractHate();
     }
     return result;
 }
 
 void SetDebugText(CharaTask* chara, const char* text) {
     if (chara != 0 && text != 0) {
-        strncpy(chara->mAIData.mComment, text, sizeof(chara->mAIData.mComment));
+        strncpy(chara->GetAIData()->mComment, text, sizeof(chara->mAIData.mComment));
     }
 }
 

@@ -797,8 +797,8 @@ void CampSaveLoad::DrawMessage() {
     mCampCursor->FreezeTask();
     mNewMapLoop->GetVars().SetVariableString("string0001(1)", L"");
     mNewMapLoop->GetVars().SetVariableString("string0002(1)", L"");
-    mNewMapLoop->SetVariableUv("btnUv", Config::instance_->mKeyInput.GetButtonUv(CharaPadData::ACTION_DECIDE));
-    mNewMapLoop->SetVariableUv("btnUvMask", Config::instance_->mKeyInput.GetButtonUv(CharaPadData::ACTION_DECIDE));
+    mNewMapLoop->SetVariableUv("btnUv", Config::instance_->GetKeyInput().GetButtonUv(CharaPadData::ACTION_DECIDE));
+    mNewMapLoop->SetVariableUv("btnUvMask", Config::instance_->GetKeyInput().GetButtonUv(CharaPadData::ACTION_DECIDE));
     mNewMapLoop->GetVars().SetVariablePos("pos0001(2)", 12.0f, 2);
     mNewMapLoop->GetVars().SetVariablePos("pos0007(2)", -101.0f, 4);
     mNewMapLoop->GetVars().SetVariablePos("pos0007(2)", 320.0f, 0);

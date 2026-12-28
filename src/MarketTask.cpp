@@ -100,10 +100,10 @@ void MarketTask::UpdatePrices() {
 
     GameTask* game = GameTask::instance_;
     if (game != 0 && game->IsQueriedTask()) {
-        if (game->mScene == 0 || !game->mScene->IsQueriedTask()) {
+        if (game->GetCurrentScene() == 0 || !game->GetCurrentScene()->IsQueriedTask()) {
             return;
         }
-        if (game->mState != GameTask::STATE_PLAY || Config::instance_->mKeyInput.IsPadDisable()) {
+        if (game->GetState() != GameTask::STATE_PLAY || Config::instance_->GetKeyInput().IsPadDisable()) {
             return;
         }
         if (TownTask::instance_ != 0) {
@@ -132,7 +132,7 @@ int MarketTask::GetPrice(int id) const {
             if (rate > 100.0f) {
                 rate = (rate - 100.0f) * mPower + 100.0f;
             }
-            int sceneNo = GameTask::instance_->mSceneNo;
+            int sceneNo = GameTask::instance_->GetSceneNo();
             if (300000 <= sceneNo && sceneNo < 400000) {
                 rate *= 3.0f;
             } else if (400000 <= sceneNo) {

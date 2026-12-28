@@ -36,8 +36,8 @@ static inline void Attack(CharaTask* attacker, const db::Skill* skill, int hitId
 
 static inline void StartAttention(GameCamera& camera, CharaTask* chara, const atn::Vector3& position,
                                   bool immediate = false) {
-    camera.mTarget = chara;
-    GameCamera::Attention& attention = camera.mAttention;
+    camera.SetTargetChara(chara);
+    GameCamera::Attention& attention = camera.GetAttention();
     attention.mPrevEnable = attention.mEnable;
     attention.mEnable = true;
     attention.mPosition = position;
@@ -83,8 +83,8 @@ inline void Em204Mulue::ReleaseTarget() {
 
 // Ends the catch when the caught player is free again.
 inline void Em204Mulue::UpdateRelease() {
-    if (mCaughtPlayer != 0 && mCaughtPlayer->mCtrlModeSub != CTRL_SUB_CAUGHT &&
-        mCaughtPlayer->mCtrlMode == CONTROL_MODE_PROGRAM) {
+    if (mCaughtPlayer != 0 && mCaughtPlayer->GetCtrlModeSub() != CTRL_SUB_CAUGHT &&
+        mCaughtPlayer->GetCtrlMode() == CONTROL_MODE_PROGRAM) {
         mCaughtPlayer->StartRelease(-1);
         mCaughtPlayer = 0;
         mModel.ClearMotion(0, 0.0f);
@@ -200,7 +200,7 @@ Em204Mulue::Em204Mulue(atn::Task* parent, const gs::NpcSetPoint* point)
       mCaughtPlayer(0), mStaggerHitCount(1), mSpinTackleID(0), mStunFlag(100), mThrustFlag(101), mHintFlag(0),
       mDebugDisp(0), mCommentary(0) {
     mBoss = 1;
-    mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_GUARD_MOTION;
+    mStatus.mBaseParam.SetParamFlag(CharaParamBase::FLAG_NO_GUARD_MOTION);
     mCatchMatrix.SetIdentity();
     mSk015aEfp.LoadRequest("ef_sk015a.efp");
     mSk002bEff.LoadRequest("ef_sk002b.eff");
@@ -243,7 +243,7 @@ bool Em204Mulue::Query() {
         mTailCapsule.SetOwner(this);
         UpdatePartsColli();
         mTacklePoint.clear();
-        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mScene != 0) {
+        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->GetCurrentScene() != 0) {
             atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
             do {
                 const char* cell = csv.GetNextCell();
@@ -259,7 +259,7 @@ bool Em204Mulue::Query() {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
-                        const gs::WarpPoint* point = GameTask::instance_->mScene->FindPoint(id);
+                        const gs::WarpPoint* point = GameTask::instance_->GetCurrentScene()->FindPoint(id);
                         if (point != 0) {
                             mTacklePoint.push_back(point);
                         }
@@ -268,7 +268,7 @@ bool Em204Mulue::Query() {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
-                        const gs::WarpPoint* point = GameTask::instance_->mScene->FindPoint(id);
+                        const gs::WarpPoint* point = GameTask::instance_->GetCurrentScene()->FindPoint(id);
                         if (point != 0) {
                             mSpinPoint.push_back(point);
                         }
@@ -466,10 +466,10 @@ void Em204Mulue::Execute() {
                 }
                 break;
             case ACTION_MODE_THRUST:
-                mModel.SetMotionFrame(0, mThrustPlayer->mModel.GetMotionFrame(0));
+                mModel.SetMotionFrame(0, mThrustPlayer->GetModel()->GetMotionFrame(0));
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) ||
-                    mThrustPlayer->mCtrlMode != CONTROL_MODE_PROGRAM ||
-                    mThrustPlayer->mCtrlModeSub != CTRL_SUB_THRUST) {
+                    mThrustPlayer->GetCtrlMode() != CONTROL_MODE_PROGRAM ||
+                    mThrustPlayer->GetCtrlModeSub() != CTRL_SUB_THRUST) {
                     StartStand();
                 }
                 break;
@@ -514,9 +514,9 @@ void Em204Mulue::Execute() {
     }
     if (mActionMode == ACTION_MODE_DOWN) {
         CharaTask* player = PlayerManager::instance_->GetCharaTop();
-        atn::Vector3 difference = mPosition - player->mPosition;
-        if (difference.GetLength() < 50.0f && !player->mCrouch && !player->mHide &&
-            (player->mCtrlMode != CONTROL_MODE_PROGRAM || player->mCtrlModeSub == CTRL_SUB_ATTACK)) {
+        atn::Vector3 difference = mPosition - player->GetPosition();
+        if (difference.GetLength() < 50.0f && !player->GetCrouch() && !player->GetHide() &&
+            (player->GetCtrlMode() != CONTROL_MODE_PROGRAM || player->GetCtrlModeSub() == CTRL_SUB_ATTACK)) {
             if (GameUI::instance_ != 0) {
                 GameUI::ButtonHelp help(6, 17);
                 help.mReactionIndex = 1;
@@ -571,7 +571,7 @@ void Em204Mulue::DamagedSub(AttackInfo& info) {
     if (info.mResult.mAmount != 0) {
         mDamageSum += info.mResult.mAmount;
         if (mActionMode == ACTION_MODE_STAGGER) {
-            if (info.mAttacker != 0 && info.mAttacker->mType == TYPE_PLAYER) {
+            if (info.mAttacker != 0 && info.mAttacker->IsPlayer()) {
                 StartDamage();
                 mStaggerHitCount++;
             }
@@ -596,7 +596,7 @@ void Em204Mulue::DamagedSub(AttackInfo& info) {
             mCatchDamage = 0;
         }
     }
-    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
         StartDeath();
     }
 }
@@ -608,7 +608,7 @@ void Em204Mulue::UpdateMove() {
     float distance = 0.0f;
     float moveRate = 1.0f;
     if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
-        atn::Vector3 difference = mTarget->mPosition - mPosition;
+        atn::Vector3 difference = mTarget->GetPosition() - mPosition;
         distance = difference.GetLength();
         if (distance < 0.0001f) {
             rotation = mRotation;
@@ -828,7 +828,7 @@ void Em204Mulue::UpdateCatch() {
             if (!player->IsLiving()) {
                 continue;
             }
-            atn::Vector3 difference = player->mPosition - mPosition;
+            atn::Vector3 difference = player->GetPosition() - mPosition;
             float angle = fmod(atn::RadToDeg(atn::GetRotationFromDirection(difference.GetNormalize()).y - mRotation.y),
                                360.0);
             if (angle > 180.0f) {
@@ -850,8 +850,8 @@ void Em204Mulue::UpdateCatch() {
             }
         }
         if (target != 0) {
-            if ((target->mStatus.mCondition & CharaStatus::COND_PARALYSIS) == CharaStatus::COND_PARALYSIS) {
-                target->mStatus.ClearCondition(CharaStatus::COND_PARALYSIS);
+            if (target->GetStatus()->CheckCondition(CharaStatus::COND_PARALYSIS)) {
+                target->GetStatus()->ClearCondition(CharaStatus::COND_PARALYSIS);
                 target->StartRestoreParalyzed();
             }
             target->StartCaught(&mCatchMatrix, 20, -1, -1);
@@ -865,7 +865,7 @@ void Em204Mulue::UpdateCatch() {
             StartMotion(331, 0, 0.5f);
             wchar_t text[256];
             memset(text, 0, sizeof(text));
-            if (PlayerManager::instance_->GetCharaTop()->mCtrlModeSub == CTRL_SUB_CAUGHT) {
+            if (PlayerManager::instance_->GetCharaTop()->GetCtrlModeSub() == CTRL_SUB_CAUGHT) {
                 atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_MULUE_SHAKEOFF), mIdTable->mName);
                 BattleTask::instance_->AddLogMessage(text);
             } else {
@@ -895,11 +895,11 @@ void Em204Mulue::UpdateDrain() {
         SetCapsuleEnable(0);
     }
     if (mCaughtPlayer != 0 && mActionTimer % 30 == 0) {
-        CharaStatus& status = mCaughtPlayer->mStatus;
+        CharaStatus* status = mCaughtPlayer->GetStatus();
         int damage = mStatus.mBaseParam.mLv * 20;
-        int hp = (int)status.mHP;
+        int hp = (int)status->mHP;
         damage = MAX(0, MIN(damage, hp - 1));
-        status.ApplyDamage(damage, 0, 0);
+        status->ApplyDamage(damage, 0, 0);
         atn::Vector3 position = mCaughtPlayer->GetDamageSphere(0)->mPosition;
         position += atn::Vector3(0.0f, 15.0f, 0.0f);
         Battle::ApplyResult result;
@@ -927,7 +927,7 @@ void Em204Mulue::UpdateThrow() {
         direction.Transform(atn::RotMatrix('y', mRotation.y));
         atn::Vector3 start = mPosition;
         start.y += 3.0f;
-        atn::Vector3 end = mCaughtPlayer->mPosition;
+        atn::Vector3 end = mCaughtPlayer->GetPosition();
         end.y += 3.0f;
         atn::ColliResult entry;
         if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0) &&
@@ -978,7 +978,7 @@ void Em204Mulue::ShootStings(int aimed, int skipFriends) {
     PlayerTask* target = PlayerManager::instance_->GetPlayerByType(db::PLAYER_TYPE_KANAN);
     if (target != 0) {
         // The result stays unused: the loop below reads the variable outside, which nothing sets (0x802AA0B0).
-        atn::Vector3 targetPosition = target->mPosition;
+        atn::Vector3 targetPosition = target->GetPosition();
         atn::Vector3 playerDirection = targetPosition - position;
         playerDirection.y = 0.0f;
         playerDirection.Normalize();
@@ -986,7 +986,7 @@ void Em204Mulue::ShootStings(int aimed, int skipFriends) {
     if (aimed) {
         atn::SE::Play("SE_EM204_014", mPosition, 1.0f, 0, -1);
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-            if (!player->IsLiving() || (skipFriends != 0 && player->mType == TYPE_FRIEND)) {
+            if (!player->IsLiving() || (skipFriends != 0 && player->IsFriend())) {
                 continue;
             }
             atn::Vector3 playerPosition = player->GetModel()->GetNodeMatrix("hips")->GetTranslation();
@@ -1137,15 +1137,15 @@ void Em204Mulue::ControlDead() {
             if (mModel.GetMotionFrame(0) < 60.0f) {
                 atn::Vector3 position = mModel.GetNodeMatrix("hips")->GetTranslation();
                 if (mCameraActive == 0) {
-                    StartAttention(game->mCamera, this, position);
+                    StartAttention(game->GetCamera(), this, position);
                     mCameraActive = 1;
                 } else {
-                    game->mCamera.mTarget = this;
-                    game->mCamera.mAttention.mPosition = position;
+                    game->GetCamera().SetTargetChara(this);
+                    game->GetCamera().GetAttention().mPosition = position;
                 }
             } else if (mCameraActive != 0) {
-                game->mCamera.mTarget = 0;
-                game->mCamera.mAttention.mEnable = false;
+                game->GetCamera().SetTargetChara(0);
+                game->GetCamera().GetAttention().mEnable = false;
                 mCameraActive = 0;
             }
         }

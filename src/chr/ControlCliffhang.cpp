@@ -364,10 +364,10 @@ int ControlCliffhang::GetInputDirection() {
 
 atn::Vector3 ControlCliffhang::GetPosition() const {
     CharaTask* owner = mOwner;
-    int motionNo = owner->mModel.GetMotionNo(0);
+    int motionNo = owner->GetModel()->GetMotionNo(0);
     if (motionNo == 0x59 || motionNo == 0x206) {
         return atn::Lerp(mStartPosition, owner->GetPosition(),
-                         MIN(1.0f, MAX(0.0f, (owner->mModel.GetMotionFrame(0) - 40.0f) / 20.0f)));
+                         MIN(1.0f, MAX(0.0f, (owner->GetModel()->GetMotionFrame(0) - 40.0f) / 20.0f)));
     }
     return owner->GetPosition();
 }

@@ -103,7 +103,7 @@ public:
 
         // Inlined in 0x801D19F0; the name is descriptive.
         bool IsFinished() const {
-            if (mMotion.mChunk != 0 && mFrame < mMotion.GetLastFrame()) {
+            if (mMotion.IsLoaded() && mFrame < mMotion.GetLastFrame()) {
                 return false;
             }
             return true;

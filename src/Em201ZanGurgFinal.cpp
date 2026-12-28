@@ -150,7 +150,7 @@ bool Em201ZanGurgFinal::Query() {
             mStatus.mTension = 0.5f;
             SkillPack skill;
             skill.mSkillIds[0] = 0x616;
-            mStatus.mSkillPacks[3] = skill;
+            mStatus.SetSkillPack(3, skill);
         } else if (mSequence == 0) {
             mShieldBroken = 1;
         }
@@ -370,7 +370,7 @@ void Em201ZanGurgFinal::Draw() {
     }
     if (mShieldBroken == 0) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-        if ((player->mPosition - mPosition).GetSquareLength() < 1600.0f) {
+        if ((player->GetPosition() - mPosition).GetSquareLength() < 1600.0f) {
             GameUI::instance_->AddBarrierCount(this, mShieldHP, mMaxShieldHP, 0);
         }
     }
@@ -412,7 +412,7 @@ void Em201ZanGurgFinal::Damaged(AttackInfo& info, int unused) {
             DamagedSub(info);
             return;
         }
-        if (info.mAttacker != 0 && info.mAttacker->mMainArms != 0 && IsShieldBreaker(info.mAttacker->mMainArms)) {
+        if (info.mAttacker != 0 && info.mAttacker->HasMainArms() && IsShieldBreaker(info.mAttacker->GetMainArms())) {
             info.mIgnoreFlags |= AttackInfo::FLAG_GUARDED;
             info.mFlags |= AttackInfo::FLAG_SHIELD;
             atn::Vector3 rotation = atn::GetRotationFromDirection(info.mDirection);  // not used
@@ -599,7 +599,7 @@ void Em201ZanGurgFinal::UpdateMove() {
         atn::Vector3 move = atn::constant::VEC3_ZERO;
         if (mSequence == 1) {
             mPointMove.Update();
-            move = mPointMove.mMoveVector;
+            move = mPointMove.GetMoveVector();
             speed = move.GetLength();
             if (speed > 0.0001f) {
                 rotation = atn::GetRotationFromDirection(move.GetNormalize());
@@ -742,7 +742,7 @@ int Em201ZanGurgFinal::GetAttackedSpecialType(CharaTask* attacker) {
 
 void Em201ZanGurgFinal::StartAttackedSpecialType(int type, CharaTask* attacker) {
     if (type == 8) {
-        atn::Vector3 direction = mPosition - attacker->mPosition;
+        atn::Vector3 direction = mPosition - attacker->GetPosition();
         direction.y = 0.0f;
         direction.Normalize();
         StartDeath(direction);
@@ -753,8 +753,8 @@ void Em201ZanGurgFinal::SetComboParam(CharaTask* attacker) {
     bool combo = false;
     if (mCircleCombo) {
         combo = true;
-    } else if (attacker != 0 && attacker->mCtrlMode == CONTROL_MODE_PROGRAM &&
-               attacker->mCtrlModeSub == CTRL_SUB_MULTI_ATTACK) {
+    } else if (attacker != 0 && attacker->GetCtrlMode() == CONTROL_MODE_PROGRAM &&
+               attacker->GetCtrlModeSub() == CTRL_SUB_MULTI_ATTACK) {
         combo = true;
     } else if (attacker != mComboAttacker &&
                ((attacker != 0 && attacker->IsPlayer()) || (mComboAttacker != 0 && mComboAttacker->IsPlayer()))) {
@@ -855,7 +855,7 @@ void Em201ZanGurgFinal::UpdateShot() {
     } else if (mModel.GetMotionFrame(0) >= 5.0f && mModel.GetMotionFrame(0) <= 20.0f) {
         atn::Vector3 position = mModel.GetNodeMatrix("leftwepoint")->GetTranslation();
         if (mTarget != 0) {
-            atn::Vector3 target = mTarget->mModel.GetNodeMatrix("hips")->GetTranslation();
+            atn::Vector3 target = mTarget->GetModel()->GetNodeMatrix("hips")->GetTranslation();
             mShotDirection = (target - position).GetNormalize();
             mRotation.y = atn::GetRotationFromDirection(mShotDirection).y;
         }
@@ -876,8 +876,8 @@ void Em201ZanGurgFinal::UpdateShot() {
             for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0;
                  player = player->GetNext()) {
                 if (player->IsLiving() &&
-                    (player->mParam->mJobType == CharaParam::JOB_TYPE_ATTACK_MAGIC ||
-                     player->mParam->mJobType == CharaParam::JOB_TYPE_HEAL_MAGIC)) {
+                    (player->GetParam()->mJobType == CharaParam::JOB_TYPE_ATTACK_MAGIC ||
+                     player->GetParam()->mJobType == CharaParam::JOB_TYPE_HEAL_MAGIC)) {
                     target = player;
                     break;
                 }
@@ -963,7 +963,7 @@ void Em201ZanGurgFinal::UpdateHomingShots() {
         atn::static_vector<CharaTask*, 32> targets;
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             if (player->IsLiving() && !player->IsUntargetable() && !IsSameSide(player, 1) &&
-                player->mAIData.mBattleMode != 0) {
+                player->GetAIData()->mBattleMode != 0) {
                 targets.push_back(player);
             }
         }
@@ -995,7 +995,7 @@ void Em201ZanGurgFinal::UpdateCatch() {
         float nearest = 1.0e16f;
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             if (player->IsLiving() && !player->IsEarlyDive()) {
-                atn::Vector3 direction = player->mPosition - mPosition;
+                atn::Vector3 direction = player->GetPosition() - mPosition;
                 if (direction.Dot(GetDirection()) >= (float)cos((float)M_PI / 4)) {
                     float distance = direction.GetSquareLength();
                     if (distance < 1600.0f) {
@@ -1378,7 +1378,7 @@ void Em201ZanGurgFinal::StartCounter(CharaTask* attacker) {
     StoreActionMode(ACTION_MODE_COUNTER);
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_GUARD_COUNTER;
-    mRotation.y = atn::GetRotationFromDirection(attacker->mPosition - mPosition).y;
+    mRotation.y = atn::GetRotationFromDirection(attacker->GetPosition() - mPosition).y;
     StartMotion(466, 0);
 }
 
@@ -1503,7 +1503,7 @@ void Em201ZanGurgFinal::ReleaseSword(int state) {
         axis.Transform(matrix);
         mSwordAngle = atn::GetRotationFromDirection(axis).x - 2.98451304f;
         atn::ColliResult entry;
-        atn::Vector3 start = prevState == 3 ? player->mPosition : mPosition;
+        atn::Vector3 start = prevState == 3 ? player->GetPosition() : mPosition;
         start.y += 10.0f;
         atn::Vector3 end = start;
         atn::Vector3 direction = prevState == 3 ? player->GetDirection() : GetDirection();
@@ -1522,13 +1522,13 @@ void Em201ZanGurgFinal::ReleaseSword(int state) {
 
 // Gives the sword to the player and takes that of the player. Inlined twice in 0x8026DB8C, the name is descriptive.
 inline void Em201ZanGurgFinal::ExchangeSword(PlayerTask* player) {
-    const ArmsParam* param = mSword->mParam;
-    Inventory::instance_->EquipWeapon(param->mCategory, param->mNumber, 0, player->mCharaId);
-    Arms* arms = player->mArms[0];
+    const ArmsParam* param = mSword->GetParam();
+    Inventory::instance_->EquipWeapon(param->mCategory, param->mNumber, 0, player->GetCharaId());
+    Arms* arms = player->GetArmsList()[0];
     arms->StopEfp(1);
-    player->mArms[0] = mSword;
+    player->GetArmsList()[0] = mSword;
     player->AttachArms();
-    if (player->mMainArms == arms) {
+    if (player->GetMainArms() == arms) {
         player->ChangeArms(0, 0, 0);
     }
     if (mSword == mOwnSword) {
@@ -1599,12 +1599,12 @@ void Em201ZanGurgFinal::UpdateSword() {
                 direction.y = 0.0f;
                 direction.Normalize();
                 int guard = chara->GetMagicGuardType(this, skill, hitPosition, direction);
-                if (db::GetPlayerTypeFromCharaId(chara->mCharaId) == db::PLAYER_TYPE_SEIREN && chara->IsLiving() &&
-                    chara->mAIData.mBattleMode != 0 && rand() % 3 == 0) {
+                if (db::GetPlayerTypeFromCharaId(chara->GetCharaId()) == db::PLAYER_TYPE_SEIREN && chara->IsLiving() &&
+                    chara->GetAIData()->mBattleMode != 0 && rand() % 3 == 0) {
                     guard = 2;
                 }
                 if (guard != 0) {
-                    int power = skill->mEffect.mKnockBackPower - chara->mStatus.mBaseParam.mKnockBackResist;
+                    int power = skill->mEffect.mKnockBackPower - chara->GetStatus()->mBaseParam.mKnockBackResist;
                     float force = BattleTask::Order()->CalcForce(power, 0);
                     atn::Vector3 move = direction * force * 4.0f;
                     chara->StartControlGuard(move, this, 0.1f);
@@ -1619,7 +1619,7 @@ void Em201ZanGurgFinal::UpdateSword() {
                     axis.Transform(swordMatrix);
                     mSwordAngle = atn::GetRotationFromDirection(axis).x - 2.98451304f;
                     atn::ColliResult wall;
-                    atn::Vector3 start = chara->mPosition;
+                    atn::Vector3 start = chara->GetPosition();
                     start.y += 10.0f;
                     atn::Vector3 end = start;
                     atn::Vector3 charaDirection = chara->GetDirection();
@@ -1673,21 +1673,21 @@ void Em201ZanGurgFinal::UpdateSword() {
     }
     case 2: {
         CharaTask* player = PlayerManager::instance_->GetCharaTop();
-        if ((mSword->GetModelBase()->GetMatrix().GetTranslation() - player->mPosition).GetLengthXZ() < 20.0f &&
+        if ((mSword->GetModelBase()->GetMatrix().GetTranslation() - player->GetPosition()).GetLengthXZ() < 20.0f &&
             player->IsNormalMode(0)) {
             if (GameUI::instance_ != 0) {
                 GameUI::ButtonHelp help(6, 14);
                 help.mReactionIndex = 1;
                 GameUI::instance_->mButtonRHelp = help;
             }
-            if (Config::instance_->mKeyInput.Press(CharaPadData::ACTION_INTERACT)) {
+            if (Config::instance_->GetKeyInput().Press(CharaPadData::ACTION_INTERACT)) {
                 if (GameTask::Order()->GetLocalFlag(241) == 0) {
                     GameTask::Order()->SetLocalFlag(241, 1);
                 }
                 mSwordState = 3;
                 ExchangeSword(PlayerManager::instance_->GetCharaTop());
                 player->StartOneMotion(492, 0, 0, -1.0f, -1.0f);
-                atn::SE::Play("SE_BTCOM_102", player->mPosition, 1.0f, 0, -1);
+                atn::SE::Play("SE_BTCOM_102", player->GetPosition(), 1.0f, 0, -1);
                 if (GameUI::instance_ != 0) {
                     GameUI::instance_->ClearButtonHelp();
                 }
@@ -1706,8 +1706,8 @@ void Em201ZanGurgFinal::UpdateSword() {
             GameTask::Order()->SetGlobalFlag(GLOBAL_FLAG_ZANGURG_SWORD_TIME, 1, 0);
         }
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-        if (player->mCtrlMode == CONTROL_MODE_PROGRAM &&
-            (player->mCtrlModeSub == CTRL_SUB_KNOCKDOWN || player->mCtrlModeSub == CTRL_SUB_SLIP)) {
+        if (player->GetCtrlMode() == CONTROL_MODE_PROGRAM &&
+            (player->GetCtrlModeSub() == CTRL_SUB_KNOCKDOWN || player->GetCtrlModeSub() == CTRL_SUB_SLIP)) {
             ExchangeSword(player);
             ReleaseSword(1);
             GameTask::Order()->SetGlobalFlag(GLOBAL_FLAG_ZANGURG_SWORD_TIME, 0, 0);

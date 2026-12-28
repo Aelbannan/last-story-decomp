@@ -101,9 +101,9 @@ void Ocean::UpdateWave() {
 
     for (int i = 0; i < 2; i++) {
         if (joint[i] > -1) {
-            atn::Matrix3x4* mtx = &mModel.mPose.mNodeMtx[joint[i]];
+            atn::Matrix3x4* mtx = &mModel.GetPose().mNodeMtx[joint[i]];
             *mtx = atn::TransMatrix(0.0f, offset[i], 0.0f);
-            mtx->PreMultiply(mModel.mPose.mMtx);
+            mtx->PreMultiply(mModel.GetMatrix());
         }
     }
 
@@ -112,7 +112,7 @@ void Ocean::UpdateWave() {
 
 atn::Vector3 Ocean::GetWavePoint(atn::Vector3 position) const {
     atn::Vector3 base(-1000.0f, 0.0f, -1000.0f);
-    atn::Matrix3x4 invMtx = atn::GetInverse(mModel.mPose.mMtx);
+    atn::Matrix3x4 invMtx = atn::GetInverse(mModel.GetMatrix());
     atn::Vector3 localPos = invMtx * position;
 
     double intX;
@@ -154,7 +154,7 @@ atn::Vector3 Ocean::GetWavePoint(atn::Vector3 position) const {
     float y[2];
     for (int i = 0; i < 2; i++) {
         if (joint[i] > -1) {
-            y[i] = mModel.mPose.mNodeMtx[joint[i]].GetTranslation().y;
+            y[i] = mModel.GetPose().mNodeMtx[joint[i]].GetTranslation().y;
         }
     }
 

@@ -16,13 +16,13 @@ void AiTarget::Clear() {
 
 atn::Vector3 AiTarget::GetPosition() const {
     if (mType == 0 && mChara != 0) {
-        return mChara->mPosition + mOffset;
+        return mChara->GetPosition() + mOffset;
     }
     if (mType == 3) {
         return mPosition + mOffset;
     }
     if (mType == 2 && mSkillEffect != 0) {
-        return mSkillEffect->mPosition + mOffset;
+        return mSkillEffect->GetPosition() + mOffset;
     }
     return atn::constant::VEC3_ZERO;
 }

@@ -92,12 +92,12 @@ int EnemyTask::GetAttackedSpecialType(CharaTask* attacker) {
         int count = 0;
         EnemyTask* last = 0;
         for (EnemyTask* task = EnemyManager::instance_->GetCharaTop(); task != 0; task = task->mNext) {
-            if (task->IsLiving() && task->mAIData.mBattleMode == 1) {
+            if (task->IsLiving() && task->GetAIData()->mBattleMode == 1) {
                 last = task;
                 count++;
             }
         }
-        if (Config::instance_->mPlayer.mAlwaysAttackedSpecial && IsLiving()) {
+        if (Config::instance_->GetPlayerConfig().mAlwaysAttackedSpecial && IsLiving()) {
             count = 1;
             last = this;
         }
@@ -126,18 +126,18 @@ int EnemyTask::GetAttackedSpecialType(CharaTask* attacker) {
                 mActionMode != ACTION_MODE_ATTACK_SETUP) {
                 enable = false;
             }
-            if ((mStatus.mCondition & CharaStatus::COND_STONE) == CharaStatus::COND_STONE ||
-                (mStatus.mCondition & CharaStatus::COND_PARALYSIS) == CharaStatus::COND_PARALYSIS) {
+            if (mStatus.CheckCondition(CharaStatus::COND_STONE) ||
+                mStatus.CheckCondition(CharaStatus::COND_PARALYSIS)) {
                 enable = false;
             }
-            if (last->mStatus.mLife >= 1) {
+            if (last->GetStatus()->mLife >= 1) {
                 enable = false;
             }
         }
         if (enable) {
-            int damage = CalcDamage(db::GetSkill(db::SKILL_ID_MELEE), &attacker->mStatus, &mStatus, 0x80,
+            int damage = CalcDamage(db::GetSkill(db::SKILL_ID_MELEE), attacker->GetStatus(), &mStatus, 0x80,
                                     &Battle::gNullFactor);
-            if (mStatus.mHP - damage <= 0.0f || Config::instance_->mPlayer.mAlwaysAttackedSpecial) {
+            if (mStatus.mHP - damage <= 0.0f || Config::instance_->GetPlayerConfig().mAlwaysAttackedSpecial) {
                 return rand() % 3 + 9;
             }
         }
@@ -146,7 +146,7 @@ int EnemyTask::GetAttackedSpecialType(CharaTask* attacker) {
 }
 
 void EnemyTask::StartAttackedSpecialType(int type, CharaTask* attacker) {
-    atn::Vector3 direction = mPosition - attacker->mPosition;
+    atn::Vector3 direction = mPosition - attacker->GetPosition();
     direction.y = 0.0f;
     direction.Normalize();
     switch (type) {

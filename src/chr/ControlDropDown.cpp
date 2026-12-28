@@ -26,16 +26,16 @@ ControlDropDown::ControlDropDown(CharaTask* owner, const atn::Vector3& velocity)
       mStuck(false),
       mUnk2D(false),
       mStuckTime(0) {
-    owner->mCtrlModeSub = CharaTask::CTRL_SUB_DROP_DOWN;
-    atn::Model& model = mOwner->mModel;
-    model.SetActiveSetNum(1);
-    model.SetMotionWeight(0, 1.0f);
-    model.SetMotionSpeed(0, 1.0f);
-    model.SetMotion(0, 104, 0.0f, 0, 0, 0.1f, 1);
+    owner->SetCtrlModeSub(CharaTask::CTRL_SUB_DROP_DOWN);
+    atn::Model* model = mOwner->GetModel();
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
+    model->SetMotionSpeed(0, 1.0f);
+    model->SetMotion(0, 104, 0.0f, 0, 0, 0.1f, 1);
 
     mUnk08 = mOwner->GetInertia();
     mAcceleration.y = 0.0f;
-    mReturnPosition = owner->mPosition - velocity * 5.0f - mOwner->mVelocity * 3.0f;
+    mReturnPosition = owner->GetPosition() - velocity * 5.0f - mOwner->mVelocity * 3.0f;
 
     atn::Vector3 v(mOwner->mVelocity);
     v.y += -0.015f;
@@ -45,12 +45,12 @@ ControlDropDown::ControlDropDown(CharaTask* owner, const atn::Vector3& velocity)
 int ControlDropDown::Execute() {
     float a = 0.0f;
     float b = 1.0f;
-    atn::Model& model = mOwner->mModel;
-    if (mOwner->mModel.GetMotionNo(0) == 104) {
+    atn::Model* model = mOwner->GetModel();
+    if (mOwner->GetModel()->GetMotionNo(0) == 104) {
         mFallTime++;
         if (mOwner->mVelocity.y > -0.01f) {
-            model.SetMotion(0, 105, 0.0f, 0, 0, 0.1f, 1);
-            if (!mOwner->mInWater && GameVoice::instance_ != 0 && (rand() % 2) == 0) {
+            model->SetMotion(0, 105, 0.0f, 0, 0, 0.1f, 1);
+            if (!mOwner->GetInWater() && GameVoice::instance_ != 0 && (rand() % 2) == 0) {
                 GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_CLIMB_OVER_LAND, 0, 1.0f, 10.0f);
             }
         } else {
@@ -66,8 +66,8 @@ int ControlDropDown::Execute() {
             bool fell = diff.y < -500.0f;
             if (mStuckTime > (MP::Manager2::Instance() != 0 ? 25 : 45)) {
                 if (MP::Manager2::Instance() != 0) {
-                    model.SetMotion(0, 105, 0.0f, 0, 0, 0.1f, 1);
-                    if (!mOwner->mInWater && GameVoice::instance_ != 0 && (rand() % 2) == 0) {
+                    model->SetMotion(0, 105, 0.0f, 0, 0, 0.1f, 1);
+                    if (!mOwner->GetInWater() && GameVoice::instance_ != 0 && (rand() % 2) == 0) {
                         GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_CLIMB_OVER_LAND, 0, 1.0f,
                                                               10.0f);
                     }
@@ -77,10 +77,10 @@ int ControlDropDown::Execute() {
                 }
             }
 
-            if (mOwner->mType == CharaTask::TYPE_PLAYER && !fell) {
+            if (mOwner->IsPlayer() && !fell) {
                 atn::Vector3 start;
                 atn::Vector3 end;
-                end = start = mOwner->mPosition;
+                end = start = mOwner->GetPosition();
                 end.y -= 500.0f;
                 if (!atn::ColliList::GetInstance()->FindSegmentHit(0, start, end,
                                                                    mOwner->GetColliMask() |
@@ -89,7 +89,7 @@ int ControlDropDown::Execute() {
                     fell = true;
                     for (int i = 0; i < 4; i++) {
                         atn::Matrix3x4 mtx = atn::RotMatrixY(((float)M_PI / 2.0f) * i);
-                        end = start = mOwner->mPosition + mtx * atn::Vector3(0.0f, 0.0f, 2.0f);
+                        end = start = mOwner->GetPosition() + mtx * atn::Vector3(0.0f, 0.0f, 2.0f);
                         end.y -= 500.0f;
                         if (atn::ColliList::GetInstance()->FindSegmentHit(0, start, end,
                                                                           mOwner->GetColliMask() |
@@ -105,12 +105,12 @@ int ControlDropDown::Execute() {
                 mOwner->SetPosition(mReturnPosition);
                 mOwner->SetVelocity(atn::constant::VEC3_ZERO);
                 mAcceleration = atn::constant::VEC3_ZERO;
-                if (mOwner->mType != CharaTask::TYPE_PLAYER) {
+                if (!mOwner->IsPlayer()) {
                     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
                     if (player != 0) {
                         atn::Matrix3x4 randRot =
                             atn::RotMatrixY((2.0f * (float)M_PI) * RANDOM_RATE());
-                        mOwner->SetPosition(player->mPosition +
+                        mOwner->SetPosition(player->GetPosition() +
                                             (player->GetDirection().GetTransformed(randRot)) * 5.0f);
                     }
                 } else {
@@ -161,7 +161,7 @@ int ControlDropDown::Execute() {
 
                     GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentScene() : 0;
                     if (scene != 0) {
-                        int pointNo = scene->FindMovePoint(mOwner->mPosition, 0, 0, 0, -1.0f, 0);
+                        int pointNo = scene->FindMovePoint(mOwner->GetPosition(), 0, 0, 0, -1.0f, 0);
                         if (pointNo > 0) {
                             mOwner->SetPosition(scene->GetRandomMovePosition(pointNo));
                         }
@@ -171,18 +171,18 @@ int ControlDropDown::Execute() {
         }
     } else {
         bool done = mFallTime < 8;
-        if (model.GetMotion(105) == 0 || model.GetMotionFrame(0) >= model.GetMotionEndFrame(0) - 5.0f) {
+        if (model->GetMotion(105) == 0 || model->GetMotionFrame(0) >= model->GetMotionEndFrame(0) - 5.0f) {
             done = true;
         }
-        if (mOwner->mType == CharaTask::TYPE_PLAYER && mOwner->GetStickLength() > 0.6f) {
-            if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0) - 5.0f) {
+        if (mOwner->IsPlayer() && mOwner->GetStickLength() > 0.6f) {
+            if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0) - 5.0f) {
                 done = true;
             }
         }
         if (done) {
             CharaTask* owner = mOwner;
-            if (owner->mType == CharaTask::TYPE_ENEMY || owner->mType == CharaTask::TYPE_FRIEND) {
-                owner->mPrevSkill = owner->mSkill;
+            if (owner->IsEnemy() || owner->IsFriend()) {
+                owner->mPrevSkill = owner->GetSkill();
                 owner->mSkill = 0;
                 mOwner->ClearAiAction(0, 1, 1, 1);
             }
@@ -191,21 +191,21 @@ int ControlDropDown::Execute() {
         a = 0.3f * mAcceleration.GetLength();
     }
 
-    atn::Vector3 prevPos(mOwner->mPosition);
-    mOwner->ControlActionSub(a, mOwner->mRotation, b, mStuck);
+    atn::Vector3 prevPos(mOwner->GetPosition());
+    mOwner->ControlActionSub(a, mOwner->GetRotation(), b, mStuck);
 
-    float diffY = prevPos.y - mOwner->mPosition.y;
+    float diffY = prevPos.y - mOwner->GetPosition().y;
     mFallSpeed = mFallSpeed + (diffY - mFallSpeed) * 0.4f;
     if (mFallSpeed < 0.3f * atn::RenderConfig::Order()->GetFrameStep()) {
         mStuck = true;
         mStuckTime++;
     }
 
-    if (model.GetMotionNo(0) == 104) {
+    if (model->GetMotionNo(0) == 104) {
         atn::Vector3 start(prevPos);
-        atn::Vector3 end(mOwner->mPosition);
+        atn::Vector3 end(mOwner->GetPosition());
         if (BattleTask::instance_ != 0) {
-            BattleTask::instance_->PlaySplash(start, end, mOwner->mCollisionRadius);
+            BattleTask::instance_->PlaySplash(start, end, mOwner->GetCollisionRadius());
         }
     }
 
@@ -218,17 +218,17 @@ ControlDropDownQuadruped::ControlDropDownQuadruped(CharaTask* owner, const atn::
 int ControlDropDownQuadruped::Execute() {
     float a = 0.0f;
     float b = 1.6f;
-    atn::Model& model = mOwner->mModel;
-    if (mOwner->mModel.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
+    atn::Model* model = mOwner->GetModel();
+    if (mOwner->GetModel()->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
         CharaTask* owner = mOwner;
-        if (owner->mType == CharaTask::TYPE_ENEMY || owner->mType == CharaTask::TYPE_FRIEND) {
-            owner->mPrevSkill = owner->mSkill;
+        if (owner->IsEnemy() || owner->IsFriend()) {
+            owner->mPrevSkill = owner->GetSkill();
             owner->mSkill = 0;
             mOwner->ClearAiAction(0, 1, 1, 1);
         }
         return 1;
     }
-    if (model.GetMotionFrame(0) <= 14.0f) {
+    if (model->GetMotionFrame(0) <= 14.0f) {
         CharaTask* owner = mOwner;
         atn::Vector3 v(owner->mVelocity);
         v.x += mAcceleration.x;
@@ -237,8 +237,8 @@ int ControlDropDownQuadruped::Execute() {
         owner->mVelocity = v;
         a = 1.0f;
     }
-    atn::Vector3 position(mOwner->mPosition);  // the original makes this copy and does not use it
-    mOwner->ControlActionSub(a, mOwner->mRotation, b, 0);
+    atn::Vector3 position(mOwner->GetPosition());  // the original makes this copy and does not use it
+    mOwner->ControlActionSub(a, mOwner->GetRotation(), b, 0);
     return 0;
 }
 

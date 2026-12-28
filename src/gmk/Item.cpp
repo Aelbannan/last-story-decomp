@@ -46,7 +46,7 @@ void Item::Execute() {
                     ScriptParam param(3);
                     mDropItem->ScriptTrigger(&param);
                 }
-                if (mDropItem->mState == 5) {
+                if (mDropItem->GetState() == 5) {
                     ScriptParam param(3);
                     ScriptTrigger(&param);
                 }
@@ -58,7 +58,7 @@ void Item::Execute() {
             }
         }
     } else if (isHost) {
-        if (mDropItem->IsActive() && mDropItem->mState < 5) {
+        if (mDropItem->IsActive() && mDropItem->GetState() < 5) {
             ScriptParam param(6);
             mDropItem->ScriptTrigger(&param);
         }
@@ -114,7 +114,7 @@ bool Item::IsActive() {
 
 bool Item::CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int isDisabled) {
     if (IsActive() && isDisabled == 0 && PlayerManager::instance_->GetCharaTop()->mCharaId != db::CHARA_ID_MP_BERITH) {
-        atn::Vector3 diff = mDropItem->mPosition - position;
+        atn::Vector3 diff = mDropItem->GetPosition() - position;
         float length = diff.GetSquareLength();
         if (length > 0.0001f && length < 225.0f) {
             diff.Normalize();

@@ -37,8 +37,8 @@ inline int Em101ElderZesyaSecond::CountNearPlayers(const atn::Vector3& position,
     atn::Vector3 center(position);
     int count = 0;
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-        if ((player->mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD) {
-            if ((player->mPosition - center).GetSquareLength() < range * range) {
+        if (!player->GetStatus()->CheckCondition(CharaStatus::COND_DEAD)) {
+            if ((player->GetPosition() - center).GetSquareLength() < range * range) {
                 count++;
             }
         }
@@ -89,7 +89,7 @@ bool Em101ElderZesyaSecond::Query() {
     if (!IsLoading() && (mGimmick == 0 || mGimmick->IsQueriedTask()) && !mParamFile.IsLoading() &&
         !mCm00200Efp.IsLoading() && !mBs066eEfp.IsLoading() && !mBs067aEfp.IsLoading() && !mBs067bEfp.IsLoading() &&
         !mUi002bEfp.IsLoading() && !mBs007aEfp.IsLoading()) {
-        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mScene != 0) {
+        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->GetCurrentScene() != 0) {
             atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
             do {
                 const char* cell = csv.GetNextCell();
@@ -101,13 +101,13 @@ bool Em101ElderZesyaSecond::Query() {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
-                        const gs::WarpPoint* point = GameTask::instance_->mScene->FindPoint(id);
+                        const gs::WarpPoint* point = GameTask::instance_->GetCurrentScene()->FindPoint(id);
                         if (point != 0) {
                             mWarpPoint.push_back(point);
                         }
                     } while (id != 0);
                 } else if (strcmp(cell, "center_warp_point") == 0) {
-                    mCenterWarpPoint = GameTask::instance_->mScene->FindPoint(::atoi(csv.GetNextCell()));
+                    mCenterWarpPoint = GameTask::instance_->GetCurrentScene()->FindPoint(::atoi(csv.GetNextCell()));
                 }
             } while (csv.NextLine());
         }
@@ -148,10 +148,10 @@ inline void Em101ElderZesyaSecond::ControlBarrier() {
     if (fabsf(frame - 24.0f) < FLT_EPSILON) {
         mBarrierActive = 1;
         mUnk1558 = 0;
-        atn::EffectManager::instance_->mDirector.mKind = 2;
+        atn::EffectManager::instance_->SetKind(2);
         atn::eff::nbEffGroup(this, 1001);
         PlayBarrierEfp();
-        atn::EffectManager::instance_->mDirector.mKind = 0;
+        atn::EffectManager::instance_->SetKind(0);
         atn::SE::Play(sBarrierSounds[0], mPosition, 1.0f, 0, -1);
         int flag = mBarrierType == 0 ? 233 : 234;
         if (GameTask::instance_->GetLocalFlag(flag) == 0) {
@@ -268,7 +268,7 @@ void Em101ElderZesyaSecond::Execute() {
     UpdateStatus();
     Update();
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-        if (player->mType != TYPE_PLAYER && player->IsLiving()) {
+        if (!player->IsPlayer() && player->IsLiving()) {
             BattleTask::HateStruct* hate = BattleTask::instance_->GetHateStruct(player);
             if (hate != 0) {
                 int index = hate->GetCharaIndex(this);
@@ -328,12 +328,12 @@ void Em101ElderZesyaSecond::Damaged(AttackInfo& info, int unused) {
         info.mResult.mAmount = 0;
         info.mIsHateAdded = 0;
         if (info.mAttacker != 0 && info.mKind == AttackInfo::KIND_ATTACK &&
-            info.mAttacker->mCtrlMode == CONTROL_MODE_PROGRAM &&
+            info.mAttacker->GetCtrlMode() == CONTROL_MODE_PROGRAM &&
             (info.mAttacker->mCtrlModeSub == CTRL_SUB_ATTACK || info.mAttacker->mCtrlModeSub == CTRL_SUB_ATTACK_NEXT)) {
             info.mAttacker->StartGuarded(0);
         }
     } else {
-        if (info.mAttacker != 0 && info.mAttacker->mType != TYPE_PLAYER) {
+        if (info.mAttacker != 0 && !info.mAttacker->IsPlayer()) {
             info.mForce *= 0.0f;
         }
         ApplyDamage(info);
@@ -352,12 +352,12 @@ void Em101ElderZesyaSecond::DamagedSub(AttackInfo& info) {
             ResetAction();
             mNearPlayerCount = mWarpCount;
         }
-        if (mCtrlModeSub == CTRL_SUB_MAGIC && info.mAttacker != 0 && info.mAttacker->mType == TYPE_PLAYER) {
+        if (mCtrlModeSub == CTRL_SUB_MAGIC && info.mAttacker != 0 && info.mAttacker->IsPlayer()) {
             StartDamageReaction(info.mDirection * 2.0f, -1);
         }
     }
-    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
-        if (GameTask::instance_->GetLocalFlag(38) > 0 && info.mAttacker != 0 && info.mAttacker->mType == TYPE_PLAYER) {
+    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+        if (GameTask::instance_->GetLocalFlag(38) > 0 && info.mAttacker != 0 && info.mAttacker->IsPlayer()) {
             ClearConditionEffect();
             ClearBufferedSkills();
             ClearAiAction(0, 1, 1, 1);
@@ -385,7 +385,7 @@ void Em101ElderZesyaSecond::UpdateMove() {
     distance.GetLength();  // the result is not used
     if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         mPointMove.Update();
-        atn::Vector3 move(mPointMove.mMoveVector);
+        atn::Vector3 move(mPointMove.GetMoveVector());
         power = move.GetLength();
         if (power > 0.0001f) {
             direction = atn::GetRotationFromDirection(move.GetNormalize());
@@ -416,7 +416,7 @@ void Em101ElderZesyaSecond::UpdateCharge() {
     if (isEnd) {
         mChantFrame = 0.0f;
         mSkillTarget = mTarget;
-        mSkillPlace.mTarget = mTarget->mPosition;
+        mSkillPlace.mTarget = mTarget->GetPosition();
         if (mSkillIndex == 0) {
             ResetAction();
             mActionMode = ACTION_MODE_EXPLOSION;
@@ -450,7 +450,7 @@ void Em101ElderZesyaSecond::UpdateExplosion() {
         SetControlMode(CONTROL_MODE_ACTION);
         SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlMagicEnd(this));
     } else if (fabsf(mModel.GetMotionFrame(0) - 12.0f) < FLT_EPSILON) {
-        mExplodePosition = mTarget->mPosition;
+        mExplodePosition = mTarget->GetPosition();
         atn::Vector3 start = mExplodePosition + atn::Vector3(0.0f, 1.0f, 0.0f);
         atn::Vector3 end = mExplodePosition + atn::Vector3(0.0f, -100.0f, 0.0f);
         atn::ColliResult entry;

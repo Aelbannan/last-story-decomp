@@ -96,7 +96,7 @@ Em305Vampire::Em305Vampire(atn::Task* parent, const gs::NpcSetPoint* point)
       mSilverArrowCount(1) {
     mBoss = 1;
     mNoMagicCircle = 1;
-    mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_GUARD_MOTION;
+    mStatus.mBaseParam.SetParamFlag(CharaParamBase::FLAG_NO_GUARD_MOTION);
     mDoorRoutes.clear();
     mWeakenRoute.clear();
     Event::String path("database/chara/special/");
@@ -131,7 +131,7 @@ bool Em305Vampire::Query() {
         !mSk021aEfp.IsLoading() && !mSk025Efp.IsLoading() && !mSc00301cEfp.IsLoading() &&
         !mParamFile.IsLoading() && !IsLoading()) {
         CreateMindows();
-        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mScene != 0) {
+        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->GetCurrentScene() != 0) {
             atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
             do {
                 const char* cell = csv.GetNextCell();
@@ -139,7 +139,7 @@ bool Em305Vampire::Query() {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
-                        const gs::WarpPoint* point = GameTask::instance_->mScene->FindPoint(id);
+                        const gs::WarpPoint* point = GameTask::instance_->GetCurrentScene()->FindPoint(id);
                         if (point != 0) {
                             mWeakenRoute.push_back(point);
                         }
@@ -229,7 +229,7 @@ void Em305Vampire::Execute() {
         mSoundEm305001.Stop(5, 0);
         mSoundEm305002.Stop(5, 0);
     } else {
-        if ((mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD) {
+        if (!mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
             if (mActionMode == ACTION_MODE_TACKLE && mActionState == 1) {
                 mSoundEm305001.Stop(5, 0);
                 if (!mSoundEm305002.IsAttachedSound()) {
@@ -281,10 +281,10 @@ void Em305Vampire::Execute() {
 
 void Em305Vampire::Draw() {
     if (mWeakenType != 0) {
-        mModel.mPose.mColor = mWeakenColor;
+        mModel.SetColor(mWeakenColor);
         mModel.SetNodeVisible("op_02_cloud", 0);
     } else {
-        mModel.mPose.mColor = atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
+        mModel.SetColor(atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
         mModel.SetNodeVisible("op_02_cloud", 1);
     }
     DrawRegister();
@@ -342,7 +342,7 @@ void Em305Vampire::DamagedSub(AttackInfo& info) {
         mXxxState = 1;
         mXxxTime = 0;
     }
-    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
         StartDeath();
     }
 }
@@ -378,10 +378,10 @@ void Em305Vampire::UpdateMove() {
     if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         mPointMove.Update();
         atn::Vector3 direction;
-        direction = mPointMove.mMoveVector;
-        if (GameTask::instance_ != 0 && GameTask::instance_->mScene != 0 && mPointMove.mNow > 0 &&
+        direction = mPointMove.GetMoveVector();
+        if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentScene() != 0 && mPointMove.mNow > 0 &&
             mPointMove.mNext > 0) {
-            const GameScene* scene = GameTask::instance_->mScene;
+            const GameScene* scene = GameTask::instance_->GetCurrentScene();
             int pointA = scene->GetMovePointByNo(mPointMove.mNow)->mId;
             int pointB = scene->GetMovePointByNo(mPointMove.mNext)->mId;
             const DoorRoute* route = FindDoorRoute(pointA, pointB);
@@ -422,7 +422,7 @@ void Em305Vampire::SelectAction() {
         if (mActionTimer < mNormalWaitTime) {
             return;
         }
-        atn::Vector3 target = mTarget->mPosition;
+        atn::Vector3 target = mTarget->GetPosition();
         atn::Vector3 distance = target - mPosition;
         distance.y = 0.0f;
         if (distance.GetLength() < 40.0f) {
@@ -468,7 +468,7 @@ void Em305Vampire::UpdateShine() {
         BattleTask::instance_->Attack(this, mShineSkill, mHitId, 0.0f, 60, 5);
     }
     if (mTarget != 0) {
-        atn::Vector3 direction = mTarget->mPosition - mPosition;
+        atn::Vector3 direction = mTarget->GetPosition() - mPosition;
         mRotation.y = atn::GetRotationFromDirection(direction.GetNormalize()).y;
     }
 }
@@ -521,8 +521,8 @@ void Em305Vampire::UpdateDoor() {
             mActionTimer = 0;
             mActionState = 1;
             for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
-                 gimmick = gimmick->mNext) {
-                if (mDoorRoute->mGimmickId == gimmick->mId && mDoorRoute->mGimmickNo == gimmick->mNo) {
+                 gimmick = gimmick->GetNext()) {
+                if (mDoorRoute->mGimmickId == gimmick->GetId() && mDoorRoute->mGimmickNo == gimmick->GetNo()) {
                     gmk::ScriptParam param(4);
                     gimmick->ScriptTrigger(&param);
                     break;

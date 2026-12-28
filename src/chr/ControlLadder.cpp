@@ -178,8 +178,8 @@ int ControlLadder::Execute() {
                     continue;
                 }
                 if (player->IsLiving() && player->IsQueriedTask() &&
-                    player->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
-                    player->mCtrlModeSub == CharaTask::CTRL_SUB_LADDER) {
+                    player->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM &&
+                    player->GetCtrlModeSub() == CharaTask::CTRL_SUB_LADDER) {
                     other.mCenter = player->GetModel()->GetNodeMatrix("spine") != 0
                                         ? atn::GetTranslation(*player->GetModel()->GetNodeMatrix("spine"))
                                         : player->GetPosition();

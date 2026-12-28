@@ -34,7 +34,7 @@ inline void ResetShutdown::StopGame() {
 inline void ResetShutdown::StartFade() {
     if (gRootTask != 0 && ErrorManager::instance_ != 0 && !ErrorManager::instance_->IsLoading()) {
         mFade = atn::FadeColor::SetTask(gRootTask, 20, 0, 0xFF000000);
-        mFade->mHold = 300000;
+        mFade->SetHold(300000);
         mFade->mDepth = -1000000.0f;
         mFade->mDrawOnTop = 1;
         mFade->mActive = 1;

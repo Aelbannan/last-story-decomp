@@ -139,7 +139,7 @@ inline void Em302KrakenMp::UpdateDisappear() {
 inline int Em302KrakenMp::GetFootCount() const {
     int count = 0;
     for (unsigned int i = 0; i < mFootChara.size(); i++) {
-        if (mFootChara[i]->mActionMode != Em303KrakenFootMp::ACTION_MODE_HIDDEN) {
+        if (mFootChara[i]->GetActionMode() != Em303KrakenFootMp::ACTION_MODE_HIDDEN) {
             count++;
         }
     }
@@ -165,7 +165,7 @@ inline void Em302KrakenMp::RepairPillars(int no) {
     for (unsigned int i = 0; i < mPillarId.size(); i++) {
         GimmickCommon* gimmick = GimmickManager::instance_->FindGimmick(28118, mPillarId[i]);
         if (gimmick != 0) {
-            int state = gimmick->mState;
+            int state = gimmick->GetState();
             if (i != no && state == 1) {
                 gmk::ScriptParam param(2);
                 gimmick->ScriptTrigger(&param);
@@ -212,7 +212,7 @@ Em302KrakenMp::Em302KrakenMp(atn::Task* parent, const gs::NpcSetPoint* point)
       mDeathStarted(false),
       mDebugDisp(0) {
     mBoss = 1;
-    mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_GUARD_MOTION | CharaParamBase::FLAG_NO_WATER_EFFECT;
+    mStatus.mBaseParam.SetParamFlag(CharaParamBase::FLAG_NO_GUARD_MOTION | CharaParamBase::FLAG_NO_WATER_EFFECT);
     Event::String path("database/chara/special/");
     Event::String name("db_em302_00_00.csv");
     atn::Csv csv(point->mUserData, strlen(point->mUserData));
@@ -381,8 +381,9 @@ void Em302KrakenMp::Execute() {
         mPrevReinforceType = mReinforceType;
     }
     if (mGimmickOffToggle != mPrevGimmickOffToggle) {
-        for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
-            if (gimmick->mId == 1092) {
+        for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
+             gimmick = gimmick->GetNext()) {
+            if (gimmick->GetId() == 1092) {
                 gmk::ScriptParam param;
                 gimmick->ScriptTrigger(&param);
             }
@@ -586,13 +587,13 @@ bool Em302KrakenMp::GetWallSlashTarget(atn::Vector3& target) const {
     if (mBattleState != 1) {
         return false;
     }
-    target = mDamageSpheres[0].mPosition + atn::Vector3(0.0f, 1.0f, 0.0f) * mColliCapsule.mShape.mRadius * 0.6f;
+    target = mDamageSpheres[0].mPosition + atn::Vector3(0.0f, 1.0f, 0.0f) * mColliCapsule.GetShape().mRadius * 0.6f;
     return true;
 }
 
 boost::function<void()> Em302KrakenMp::GetSpecialWallSlashFunc(CharaTask* chara) {
     atn::Vector3 target =
-        mDamageSpheres[0].mPosition + atn::Vector3(0.0f, 1.0f, 0.0f) * mColliCapsule.mShape.mRadius * 0.6f;
+        mDamageSpheres[0].mPosition + atn::Vector3(0.0f, 1.0f, 0.0f) * mColliCapsule.GetShape().mRadius * 0.6f;
     return boost::bind(&CharaTask::SetProgramControl, chara,
                        new (MEMORY_TAG_0, "", "", 0) chr::ControlWallSlash(chara, target, 0));
 }
@@ -692,7 +693,7 @@ int Em302KrakenMp::UpdateHiddenWait() {
     }
     int count = 0;
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-        if (enemy->mType == TYPE_ENEMY && enemy != this && !enemy->IsFreezeTask()) {
+        if (enemy->IsEnemy() && enemy != this && !enemy->IsFreezeTask()) {
             count++;
         }
     }
@@ -713,12 +714,12 @@ void Em302KrakenMp::UpdateShadesAttack() {
         EndAction();
     }
     if (mActionTimer == 15) {
-        mAttackPosition = mAIData.mTarget->mPosition;
+        mAttackPosition = mAIData.mTarget->GetPosition();
         mAttackPosition.y += 0.1f;
         atn::Vector3 end = mAttackPosition;
         end.y -= 100.0f;
         atn::ColliResult entry;
-        if (gColliList->FindSegmentHit(&entry, mAttackPosition, end, 0, &mAIData.mTarget->mColliCapsule, 0)) {
+        if (gColliList->FindSegmentHit(&entry, mAttackPosition, end, 0, mAIData.mTarget->GetColliCapsule(), 0)) {
             mAttackPosition = entry.mPosition;
         }
         mAttackPosition.x += 0.3f;
@@ -748,8 +749,9 @@ void Em302KrakenMp::UpdateLaser() {
     }
     if (mActionTimer == 20) {
         GameTask::instance_->SetShake(120, 1.0f, 1.0f);
-        for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
-            if (gimmick->mId == 1092) {
+        for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
+             gimmick = gimmick->GetNext()) {
+            if (gimmick->GetId() == 1092) {
                 gmk::ScriptParam param(2);
                 gimmick->ScriptTrigger(&param);
                 mGimmickOffTimer = 300;

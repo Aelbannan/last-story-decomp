@@ -189,9 +189,9 @@ void Em204BigMulue::Execute() {
     }
     if (mActionMode == ACTION_MODE_STAGGER && mAction.mState == 4) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-        if ((mPosition - player->mPosition).GetLength() < 80.0f && !player->GetCrouch() &&
+        if ((mPosition - player->GetPosition()).GetLength() < 80.0f && !player->GetCrouch() &&
             !player->GetHide() &&
-            (player->mCtrlMode != CONTROL_MODE_PROGRAM || player->mCtrlModeSub == CTRL_SUB_ATTACK)) {
+            (player->GetCtrlMode() != CONTROL_MODE_PROGRAM || player->GetCtrlModeSub() == CTRL_SUB_ATTACK)) {
             if (GameUI::instance_ != 0) {
                 GameUI::ButtonHelp help(6, 17);
                 help.mReactionIndex = 1;
@@ -201,7 +201,7 @@ void Em204BigMulue::Execute() {
                 mAction.mState = 5;
                 atn::Vector3 position = mDamageSpheres[0].mPosition;
                 position.y += 18.0f;
-                mWallSlashPosition = player->mPosition;
+                mWallSlashPosition = player->GetPosition();
                 BattleCharaTask::NextActionCommand command(BattleCharaTask::NextActionCommand::COMMAND_BACK_STEP);
                 command.mPosition = mWallSlashPosition;
                 command.mTime = 90;
@@ -244,7 +244,7 @@ int Em204BigMulue::PreDamaged(AttackInfo& info) {
 }
 
 void Em204BigMulue::DamagedSub(AttackInfo& info) {
-    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
         SetActionMode(ACTION_MODE_DEAD);
         return;
     }
@@ -317,8 +317,8 @@ void Em204BigMulue::UpdateCollision() {
 
 // Triggers the gimmicks of kind 1 that touch one of the damage spheres.
 void Em204BigMulue::BreakTouchedGimmicks() {
-    for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
-        if (gimmick->mKind != GimmickCommon::KIND_FRAGILE_OBJECT || gimmick->IsDamageable() == 0) {
+    for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->GetNext()) {
+        if (gimmick->GetKind() != GimmickCommon::KIND_FRAGILE_OBJECT || gimmick->IsDamageable() == 0) {
             continue;
         }
         const atn::ColliSphere* colli = static_cast<const atn::ColliSphere*>(gimmick->GetDamageColli());
@@ -368,7 +368,7 @@ void Em204BigMulue::SetActionMode(int mode) {
     mUnk14D8 = mode;
     mActionMode = mode;
     if (mAIData.mTarget != 0) {
-        mWalkGoal = mAIData.mTarget->mPosition;
+        mWalkGoal = mAIData.mTarget->GetPosition();
     }
     if (mActionMode == ACTION_MODE_STAGGER) {
         mTargetMode = TARGET_MODE_NONE;
@@ -436,7 +436,7 @@ void Em204BigMulue::SetActionMode(int mode) {
             }
             break;
         case ACTION_MODE_DEAD:
-            if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD &&
+            if (mStatus.CheckCondition(CharaStatus::COND_DEAD) &&
                 prevMode != ACTION_MODE_DEAD) {
                 SetDead();
             }
@@ -453,7 +453,7 @@ void Em204BigMulue::UpdateActionMode() {
     mAction.mTimer++;
     atn::Vector3 difference(0.0f, 0.0f, 0.0f);
     if (mAIData.mTarget != 0) {
-        difference = mAIData.mTarget->mPosition - mPosition;
+        difference = mAIData.mTarget->GetPosition() - mPosition;
     }
     if (mActionMode >= ACTION_MODE_IDLE && mCtrlMode == CONTROL_MODE_PROGRAM) {
         mCtrlMode = CONTROL_MODE_AI;
@@ -792,7 +792,7 @@ int Em204BigMulue::CheckAttackDistance(int mode, float* distance) {
         default:
             return 0;
     }
-    float length = (mAIData.mTarget->mPosition - mPosition).GetSquareLength();
+    float length = (mAIData.mTarget->GetPosition() - mPosition).GetSquareLength();
     if (length > maxDistance) {
         result = 1;
         if (distance != 0) {

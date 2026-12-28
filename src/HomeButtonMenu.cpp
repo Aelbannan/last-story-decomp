@@ -102,8 +102,8 @@ void HomeButtonMenu::DrawIcon() {
     float aspect = device->mIsWide ? 4.0f / 3.0f : 1.0f;
     int viWidth = device->mRenderMode.viWidth;
     int viHeight = device->mRenderMode.viHeight;
-    float scaleX = (float)device->mWidth / (float)viWidth;
-    float scaleY = (float)device->mHeight / (float)viHeight;
+    float scaleX = (float)device->GetWidth() / (float)viWidth;
+    float scaleY = (float)device->GetHeight() / (float)viHeight;
     float width = 64.0f;
     float height = 64.0f;
     width /= scaleY * (aspect * scaleX);

@@ -41,26 +41,26 @@ PostFxManager::PostFxManager(Task* parent)
 PostFxManager::~PostFxManager() {}
 
 void PostFxManager::AddEffects() {
-    if (RenderConfig::instance_->mBloom.mEnabled != 0) {
+    if (RenderConfig::instance_->GetBloom().mEnabled != 0) {
         float depth = RenderConfig::instance_->mBloomDepth;
         RenderManager::instance_->AddRender(&mBloom, mLayer, depth);
     }
     if (mGodRay.IsEnabled()) {
         RenderManager::instance_->AddRender(&mGodRay, 14, 0.0f);
     }
-    if (RenderConfig::instance_->mDof.mEnabled != 0) {
+    if (RenderConfig::instance_->GetDof().mEnabled != 0) {
         float depth = RenderConfig::instance_->mDofDepth;
         RenderManager::instance_->AddRender(&mDof, 14, depth);
     }
     RenderManager::instance_->AddRender(&mMotionBlur, 14, 0.0f);
-    if (RenderConfig::instance_->mColorMatrix.mEnabled != 0) {
+    if (RenderConfig::instance_->GetColorMatrix().mEnabled != 0) {
         RenderManager::instance_->AddRender(&mColorMatrix, mLayer, mColorMatrix.mCurrent.mPriority);
     }
-    RenderManager::instance_->AddRender(&mGamma, 14, RenderConfig::instance_->mGamma.mPriority);
+    RenderManager::instance_->AddRender(&mGamma, 14, RenderConfig::instance_->GetGamma().mPriority);
     if (mRain.IsEnabled()) {
         RenderManager::instance_->AddRender(&mRain, 14, 0.0f);
     }
-    if (RenderConfig::instance_->mDamage.mEnabled != 0) {
+    if (RenderConfig::instance_->GetDamage().mEnabled != 0) {
         RenderManager::instance_->AddRender(&mDamage, 14, 0.0f);
     }
     mAllocator.Clear();

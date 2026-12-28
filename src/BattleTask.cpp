@@ -203,19 +203,14 @@ static inline bool IsGuardSphere(int flags, const db::Skill* skill) {
     return result;
 }
 
-// Is a battle of the multiplayer mode going on? Inlined in 0x8010220C; the name is a guess.
-static inline bool IsMpPlayRunning() {
-    return gManager2->mState.GetState() == MP::STATE_PLAY && gManager2->GetPlayStep() < 5;
-}
-
 // Weapon that the character attacks with, the second one in every other step of a combo. Descriptive name.
 static inline const Arms* GetAttackArms(const CharaTask* chara) {
-    if (chara == 0 || chara->mMainArms == 0) {
+    if (chara == 0 || !chara->HasMainArms()) {
         return 0;
     }
-    const Arms* arms = chara->mMainArms;
-    if (chara->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM && chara->mCtrlModeSub == CharaTask::CTRL_SUB_ATTACK &&
-        chara->mSubArms != 0) {
+    const Arms* arms = chara->GetMainArms();
+    if (chara->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM &&
+        chara->GetCtrlModeSub() == CharaTask::CTRL_SUB_ATTACK && chara->mSubArms != 0) {
         chr::ControlBase* control = chara->mControl.get();
         if (control != 0 && control->GetHitIndex() % 2 == 1) {
             arms = chara->mSubArms;
@@ -240,10 +235,10 @@ inline bool BattleTask::SurroundInfo::IsEnemy() const {
     if (PlayerManager::instance_ != 0 && PlayerManager::instance_->GetCharaTop() != 0) {
         result = !mChara->IsSameSide(PlayerManager::instance_->GetCharaTop(), 1);
     } else {
-        result = mChara->mType == CharaTask::TYPE_ENEMY;
+        result = mChara->IsEnemy();
     }
-    if ((mChara->mStatus.mCondition & CharaStatus::COND_CHARM) == CharaStatus::COND_CHARM ||
-        (mChara->mStatus.mCondition & CharaStatus::COND_SHADE) == CharaStatus::COND_SHADE) {
+    if (mChara->GetStatus()->CheckCondition(CharaStatus::COND_CHARM) ||
+        mChara->GetStatus()->CheckCondition(CharaStatus::COND_SHADE)) {
         result = !result;
     }
     return result;
@@ -794,7 +789,7 @@ void BattleTask::Execute() {
         PlayerTask* target = 0;
         for (PlayerTask* chara = PlayerManager::instance_->GetCharaTop(); chara != 0; chara = chara->GetNext()) {
             if (chara->IsLiving() && !chara->IsUntargetable()) {
-                atn::Vector3 diff = chara->mPosition - enemy->mPosition;
+                atn::Vector3 diff = chara->GetPosition() - enemy->GetPosition();
                 if (!added) {
                     if (!enemy->IsSameSide(player, 1)) {
                         AddTarget(enemy);
@@ -813,14 +808,14 @@ void BattleTask::Execute() {
         }
         UpdateAttackerNum(enemy);
         UpdateTarget(enemy);
-        if (enemy->mCtrlMode != CharaTask::CONTROL_MODE_POINT_MOVE) {
+        if (enemy->GetCtrlMode() != CharaTask::CONTROL_MODE_POINT_MOVE) {
             HateStruct& hate = mHate[GetCharaIndex(enemy)];
-            if (player->mHide) {
-                if ((enemy->GetStatus()->mCondition & CharaStatus::COND_HATE) == CharaStatus::COND_HATE &&
+            if (player->GetHide()) {
+                if (enemy->GetStatus()->CheckCondition(CharaStatus::COND_HATE) &&
                     hate.mKyoroTime <= 0 && !hate.mKyoroDone &&
                     hate.mChara->IsEnableKyoro()) {
                     hate.mKyoroDone = true;
-                    if ((enemy->mPosition - player->mPosition).GetSquareLength() < 80.0f * 80.0f) {
+                    if ((enemy->GetPosition() - player->GetPosition()).GetSquareLength() < 80.0f * 80.0f) {
                         hate.mKyoroTime = 150;
                         hate.mChara->StartLookAround(150);
                         atn::SE::Play(SE_NAME[22], 1.0f, 0, -1);
@@ -834,7 +829,7 @@ void BattleTask::Execute() {
     }
     for (NpcTask* npc = NpcManager::instance_->GetCharaTop(); npc != 0; npc = npc->GetNext()) {
         if (npc->IsLiving() && !npc->IsUntargetable()) {
-            atn::Vector3 diff = player->mPosition - npc->mPosition;
+            atn::Vector3 diff = player->GetPosition() - npc->GetPosition();
             if (diff.GetLength() < 150.0f && npc->mIsTpc != 0) {
                 AddTarget(npc);
             }
@@ -847,11 +842,10 @@ void BattleTask::Execute() {
         bool isNear = false;
         CharaTask* target = 0;
         float nearest = 1e16f;
-        atn::Vector3 diff = player->mPosition - chara->mPosition;
+        atn::Vector3 diff = player->GetPosition() - chara->GetPosition();
         if (diff.GetLength() < 150.0f) {
             if (!chara->IsSameSide(player, 1) ||
-                (player->GetStatus()->mCondition & CharaStatus::COND_FRIENDLY_FIRE) ==
-                    CharaStatus::COND_FRIENDLY_FIRE ||
+                player->GetStatus()->CheckCondition(CharaStatus::COND_FRIENDLY_FIRE) ||
                 Config::Order()->mFriendlyFire != 0) {
                 AddTarget(chara);
             }
@@ -859,7 +853,7 @@ void BattleTask::Execute() {
         }
         for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
             if (enemy->IsLiving() && !enemy->IsUntargetable() && !enemy->IsSameSideType(chara->mType)) {
-                atn::Vector3 diff = chara->mPosition - enemy->mPosition;
+                atn::Vector3 diff = chara->GetPosition() - enemy->GetPosition();
                 if (!isNear && diff.GetLength() < 150.0f) {
                     isNear = true;
                 }
@@ -871,7 +865,7 @@ void BattleTask::Execute() {
         }
         for (PlayerTask* other = FriendManager::instance_->GetFriendTop(); other != 0; other = other->GetNext()) {
             if (other->IsLiving() && !other->IsUntargetable() && !other->IsSameSideType(chara->mType)) {
-                atn::Vector3 diff = chara->mPosition - other->mPosition;
+                atn::Vector3 diff = chara->GetPosition() - other->GetPosition();
                 if (diff.GetSquareLength() < nearest) {
                     nearest = diff.GetSquareLength();
                     target = other;
@@ -890,9 +884,9 @@ void BattleTask::Execute() {
                 bool hasTarget = false;
                 bool hasMorale = false;
                 bool isFree = !GameTask::instance_->IsGatheringEnabled();
-                if ((chara->GetStatus()->mCondition & CharaStatus::COND_CONFUSION) == CharaStatus::COND_CONFUSION ||
-                    (chara->GetStatus()->mCondition & CharaStatus::COND_SHADE) == CharaStatus::COND_SHADE ||
-                    (chara->GetStatus()->mCondition & CharaStatus::COND_CHARM) == CharaStatus::COND_CHARM) {
+                if (chara->GetStatus()->CheckCondition(CharaStatus::COND_CONFUSION) ||
+                    chara->GetStatus()->CheckCondition(CharaStatus::COND_SHADE) ||
+                    chara->GetStatus()->CheckCondition(CharaStatus::COND_CHARM)) {
                     isFree = true;
                 }
                 if (Config::Order()->mIsDemo != 0) {
@@ -907,7 +901,7 @@ void BattleTask::Execute() {
                 }
                 if (Config::Order()->mEnableMorale != 0) {
                     float morale = instance_->mMorale;
-                    switch (db::GetPlayerTypeFromCharaId(chara->mCharaId)) {
+                    switch (db::GetPlayerTypeFromCharaId(chara->GetCharaId())) {
                     case db::PLAYER_TYPE_QUARK:
                         if (chara->GetAIData()->mHoldBack) {
                             hasMorale = morale >= 100.0f;
@@ -949,7 +943,7 @@ void BattleTask::Execute() {
         chara->UpdateAiHideSide();
     }
     UpdateAttackerNum(PlayerManager::instance_->GetCharaTop());
-    if (PlayerManager::instance_->GetCharaTop()->mCtrlMode == CharaTask::CONTROL_MODE_AI) {
+    if (PlayerManager::instance_->GetCharaTop()->GetCtrlMode() == CharaTask::CONTROL_MODE_AI) {
         UpdateTarget(PlayerManager::instance_->GetCharaTop());
         PlayerManager::instance_->GetCharaTop()->UpdateAiHideSide();
     }
@@ -1033,7 +1027,7 @@ void BattleTask::Draw() {
     mReticleShown = 0;
     mArrowShown = 0;
 
-    if (GameTask::instance_ != 0 && GameTask::instance_->mState == GameTask::STATE_PLAY && mMoraleDebugMode != 0) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->GetState() == GameTask::STATE_PLAY && mMoraleDebugMode != 0) {
         float width = 580.0f;
         float height = 15.0f;
         atn::DrawHelper::GetInstance()->DrawD2Rect(30.0f, 30.0f, 20.0f, width, height, 0xFFFF0033);
@@ -1047,7 +1041,7 @@ void BattleTask::Draw() {
 
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     if (mDrawHateArrow > 0 && mDrawHateNumber != 0) {
-        atn::Vector3 position = player->mPosition;
+        atn::Vector3 position = player->GetPosition();
         position.y += 18.0f;
         position = atn::RenderManager::instance_->GetScreenPosition(position);
         int num = 0;
@@ -1055,7 +1049,7 @@ void BattleTask::Draw() {
         for (EnemyTask* chara = EnemyManager::instance_->GetCharaTop(); chara != 0; chara = chara->GetNext()) {
             if (chara->IsLiving()) {
                 num++;
-                if (chara->mAIData.mTarget == player) {
+                if (chara->GetAIData()->mTarget == player) {
                     targetNum++;
                 }
             }
@@ -1081,7 +1075,7 @@ void BattleTask::Draw() {
                         .GetSquareLength() > 300.0f * 300.0f) {
                     continue;
                 }
-                atn::Vector3 position = atn::RenderManager::instance_->GetScreenPosition(hate.mChara->mPosition);
+                atn::Vector3 position = atn::RenderManager::instance_->GetScreenPosition(hate.mChara->GetPosition());
                 if (position.z < 0.0f || 1.0f < position.z) {
                     continue;
                 }
@@ -1106,14 +1100,14 @@ void BattleTask::Draw() {
                         if (other.mChara != 0 && other.mChara->IsRunning() &&
                             !other.mChara->IsSameSide(hate.mChara, 1)) {
                             unsigned int color = 0xAFFFFFFF;
-                            if (hate.mChara->mAIData.mTarget == other.mChara) {
+                            if (hate.mChara->GetAIData()->mTarget == other.mChara) {
                                 color = 0xAFAFFFAF;
                             }
                             swprintf(text, sizeof(text) / sizeof(text[0]), L"%d",
                                      GetHateValue(hate.mChara, other.mChara));
                             atn::DrawHelper::GetInstance()->DrawFontU(x, y, 0.0f, size, size, text, color, true, 1,
                                                                       0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
-                            sprintf(buffer, "[%d: %s]", other.mChara->mScriptID,
+                            sprintf(buffer, "[%d: %s]", other.mChara->GetScriptId(),
                                     other.mChara->GetCharaIdTable()->mDebugName);
                             atn::Font::instance_->ConvertUnicode(text, buffer, 256);
                             atn::DrawHelper::GetInstance()->DrawFontU(x + 30.0f, y, 0.0f, size, size, text, color, true,
@@ -1127,14 +1121,14 @@ void BattleTask::Draw() {
                         if (other.mChara != 0 && other.mChara->IsRunning() &&
                             !other.mChara->IsSameSide(hate.mChara, 1)) {
                             unsigned int color = 0xAFFFFFFF;
-                            if (other.mChara->mAIData.mTarget == hate.mChara) {
+                            if (other.mChara->GetAIData()->mTarget == hate.mChara) {
                                 color = 0xAFFFAFAF;
                             }
                             swprintf(text, sizeof(text) / sizeof(text[0]), L"%d",
                                      GetHateValue(other.mChara, hate.mChara));
                             atn::DrawHelper::GetInstance()->DrawFontU(x, y, 0.0f, size, size, text, color, true, 1,
                                                                       0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
-                            sprintf(buffer, "[%d: %s]", other.mChara->mScriptID,
+                            sprintf(buffer, "[%d: %s]", other.mChara->GetScriptId(),
                                     other.mChara->GetCharaIdTable()->mDebugName);
                             atn::Font::instance_->ConvertUnicode(text, buffer, 256);
                             atn::DrawHelper::GetInstance()->DrawFontU(x + 30.0f, y, 0.0f, size, size, text, color, true,
@@ -1195,7 +1189,7 @@ void BattleTask::Draw() {
                             swprintf(text, sizeof(text) / sizeof(text[0]), L"%d", help.mValues[k]);
                             atn::DrawHelper::GetInstance()->DrawFontU(x, y, 0.0f, size, size, text, color, true, 1,
                                                                       0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
-                            sprintf(buffer, "[%d: %s]", other->mScriptID, other->GetCharaIdTable()->mDebugName);
+                            sprintf(buffer, "[%d: %s]", other->GetScriptId(), other->GetCharaIdTable()->mDebugName);
                             atn::Font::instance_->ConvertUnicode(text, buffer, 256);
                             atn::DrawHelper::GetInstance()->DrawFontU(x + 60.0f, y, 0.0f, size, size, text, color, true,
                                                                       1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
@@ -1212,7 +1206,7 @@ void BattleTask::Draw() {
         float fontSize = 14.0f;
         PlayerTask* leader = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
         if (leader != 0) {
-            atn::Vector3 center = leader->mPosition;
+            atn::Vector3 center = leader->GetPosition();
             atn::DrawHelper::GetInstance()->DrawCylinder(center.x, center.y, center.z, 0.0f, mHateAttRange, 20.0f, 32,
                                                     0x2288AAFF);
             atn::Vector3 position =
@@ -1227,11 +1221,11 @@ void BattleTask::Draw() {
         }
         for (int i = 0; i < mCharaNum; i++) {
             HateStruct& hate = mHate[i];
-            if (hate.mChara != 0 && hate.mChara->mStatus.mHateAttLv > 0) {
+            if (hate.mChara != 0 && hate.mChara->GetStatus()->mHateAttLv > 0) {
                 atn::Vector3 position = atn::RenderManager::instance_->GetScreenPosition(
-                    hate.mChara->mPosition + atn::Vector3(0.0f, 10.0f, 0.0f));
+                    hate.mChara->GetPosition() + atn::Vector3(0.0f, 10.0f, 0.0f));
                 if (!(position.z < 0.0f) && !(1.0f < position.z)) {
-                    sprintf(text, "HateAtt: Lv%d\0", hate.mChara->mStatus.mHateAttLv);
+                    sprintf(text, "HateAtt: Lv%d\0", hate.mChara->GetStatus()->mHateAttLv);
                     atn::DrawHelper::GetInstance()->DrawFont(position.x + 15.0f, position.y, 0.0f, fontSize, fontSize,
                                                              text, 0xFFFFFFFF, true, 1, 0.0f, false);
                 }
@@ -1522,7 +1516,7 @@ int BattleTask::Throw(CharaTask* owner, const db::Skill* skill, const atn::Vecto
     const char* se = GetShotSe(skill->mEffectId);
     if (se != 0) {
         float volume = 1.0f;
-        if (owner->mType == CharaTask::TYPE_PLAYER && IsAttackMagic(skill)) {
+        if (owner->IsPlayer() && IsAttackMagic(skill)) {
             volume = 1.75f;
         }
         atn::SE::Play(se, position, volume, 0, -1);
@@ -1530,7 +1524,7 @@ int BattleTask::Throw(CharaTask* owner, const db::Skill* skill, const atn::Vecto
     atn::Matrix3x4 matrix = atn::EulerMatrix(atn::GetRotationFromDirection(direction));
     for (int i = 0; i < skill->mEffect.mBulletNum; i++) {
         atn::Vector3 velocity(0.0f, 0.0f, 1.0f);
-        float spread = owner->mStatus.mBaseParam.mSpread;
+        float spread = owner->GetStatus()->mBaseParam.mSpread;
         spread *= 1.0f - owner->mSpreadReduction;
         float theta = atn::math::DegreeToRadian(spread);
         velocity.Transform(atn::RotMatrix('y', theta * RANDOM_RATE()));
@@ -1573,12 +1567,12 @@ int BattleTask::Attack(AttackResult* results, int resultMax, CharaTask* attacker
     int no;
     std::vector<AttackTarget> targets;
     atn::Vector3 direction(0.0f, 0.0f, 1.0f);
-    direction.Transform(atn::RotMatrix('y', angle + attacker->mRotation.y));
+    direction.Transform(atn::RotMatrix('y', angle + attacker->GetRotation().y));
     for (PlayerTask* chara = PlayerManager::instance_->GetCharaTop(); chara != 0; chara = chara->GetNext()) {
         no = FindAttackHitSphere(attacker, chara, skill, hitId, angle);
         if (no >= 0) {
             const CharaTask::DamageSphere* sphere = chara->GetDamageSphere(no);
-            atn::Vector3 diff = attacker->mPosition - sphere->mPosition;
+            atn::Vector3 diff = attacker->GetPosition() - sphere->mPosition;
             float distance = diff.GetLength() - sphere->mRadius;
             diff.y = 0.0f;
             if (diff.IsZero()) {
@@ -1593,7 +1587,7 @@ int BattleTask::Attack(AttackResult* results, int resultMax, CharaTask* attacker
         no = FindAttackHitSphere(attacker, chara, skill, hitId, angle);
         if (no >= 0) {
             const CharaTask::DamageSphere* sphere = chara->GetDamageSphere(no);
-            atn::Vector3 diff = attacker->mPosition - sphere->mPosition;
+            atn::Vector3 diff = attacker->GetPosition() - sphere->mPosition;
             float distance = diff.GetLength() - sphere->mRadius;
             diff.y = 0.0f;
             if (diff.IsZero()) {
@@ -1614,7 +1608,7 @@ int BattleTask::Attack(AttackResult* results, int resultMax, CharaTask* attacker
             atn::Vector3 position = mAttackInfo.mHitPosition;
             atn::Vector3 front = targets[i].mChara->GetDamageSphere(targets[i].mNo)->mPosition +
                                  targets[i].mChara->GetDirection();
-            if (attacker->mStatus.FindWeaponSP(db::wp::SP_TYPE_INTERNAL_EXPLOSION) != 0 ||
+            if (attacker->GetStatus()->FindWeaponSP(db::wp::SP_TYPE_INTERNAL_EXPLOSION) != 0 ||
                 attacker->mStatus.FindBuffSP(db::wp::SP_TYPE_INTERNAL_EXPLOSION) != 0) {
                 int id = instance_->GetHitId();
                 Explode(attacker, db::GetSkill(db::SKILL_ID_WEAPON_INNER_EXPLOSION), id, position, attacker->mRotation,
@@ -1629,7 +1623,7 @@ int BattleTask::Attack(AttackResult* results, int resultMax, CharaTask* attacker
             if (attacker->mStatus.FindWeaponSP(db::wp::SP_TYPE_GROUNDER) != 0 ||
                 attacker->mStatus.FindBuffSP(db::wp::SP_TYPE_GROUNDER) != 0) {
                 CharaTask* target = targets[i].mChara;
-                if (target->mCharaId == db::CHARA_ID_LAST_COCOON_QUADRUPED && target->GetDamageSphere(2) != 0) {
+                if (target->GetCharaId() == db::CHARA_ID_LAST_COCOON_QUADRUPED && target->GetDamageSphere(2) != 0) {
                     int id = instance_->GetHitId();
                     Explode(attacker, db::GetSkill(db::SKILL_ID_WEAPON_GRANDA), id,
                             target->GetDamageSphere(2)->mPosition -
@@ -1641,21 +1635,21 @@ int BattleTask::Attack(AttackResult* results, int resultMax, CharaTask* attacker
                             target->mPosition + target->GetDirection(), attacker->mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
                 }
             }
-            if (attacker->mStatus.FindWeaponSP(db::wp::SP_TYPE_GOLD) != 0) {
+            if (attacker->GetStatus()->FindWeaponSP(db::wp::SP_TYPE_GOLD) != 0) {
                 PlayExplodeEfp(9005, 0, 0, 0, front, attacker->GetRotation(), 1.0f,
                                atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
                 PlayExplodeSe(9005, front, 1.0f);
             }
             if (attacker->mStatus.FindWeaponSP(db::wp::SP_TYPE_HPDR) != 0 ||
                 attacker->mStatus.FindWeaponSP(db::wp::SP_TYPE_P_HPDR) != 0 ||
-                attacker->mStatus.FindWeaponSP(db::wp::SP_TYPE_LIFEDRAIN) != 0) {
-                float distance = (attacker->mPosition - targets[i].mChara->mPosition).GetLength();
+                attacker->GetStatus()->FindWeaponSP(db::wp::SP_TYPE_LIFEDRAIN) != 0) {
+                float distance = (attacker->GetPosition() - targets[i].mChara->GetPosition()).GetLength();
                 PlayExplodeEfp(9007, 0, 0, 0, attacker->GetPosition(), attacker->GetRotation(), distance / 30.0f,
                                atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
                 PlayExplodeSe(9007, front, 1.0f);
                 atn::static_vector<const CharaTask*, 16> charas;
                 charas.push_back(attacker);
-                if (attacker->mStatus.FindWeaponSP(db::wp::SP_TYPE_P_HPDR) != 0) {
+                if (attacker->GetStatus()->FindWeaponSP(db::wp::SP_TYPE_P_HPDR) != 0) {
                     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0;
                          player = player->GetNext()) {
                         if (player->IsLiving() && !player->IsUntargetable()) {
@@ -1671,10 +1665,10 @@ int BattleTask::Attack(AttackResult* results, int resultMax, CharaTask* attacker
                     PlayExplodeSe(9008, chara->GetPosition(), 1.0f);
                 }
             }
-            const db::wp::SP* sp = attacker->mStatus.FindWeaponSP(db::wp::SP_TYPE_BOOST_SWORD);
+            const db::wp::SP* sp = attacker->GetStatus()->FindWeaponSP(db::wp::SP_TYPE_BOOST_SWORD);
             if (sp != 0 && db::GetSkill(sp->mValue) != 0) {
                 int id = instance_->GetHitId();
-                Explode(attacker, db::GetSkill(sp->mValue), id, position, attacker->mRotation, 0.0f, 0, 30, -1, -1,
+                Explode(attacker, db::GetSkill(sp->mValue), id, position, attacker->GetRotation(), 0.0f, 0, 30, -1, -1,
                         1.0f);
             }
         }
@@ -1686,15 +1680,15 @@ int BattleTask::Attack(AttackResult* results, int resultMax, CharaTask* attacker
     }
     int damage = skill->mEffect.mDamage;
     if (attacker != 0) {
-        damage += (int)(skill->mEffect.mAtkRate * attacker->mStatus.mBaseParam.mAtk);
+        damage += (int)(skill->mEffect.mAtkRate * attacker->GetStatus()->mBaseParam.mAtk);
     }
-    float range = skill->mEffect.mRange + attacker->mStatus.mBaseParam.mRange;
-    int power = skill->mEffect.mKnockBackPower + attacker->mStatus.mBaseParam.mKnockBackPower;
+    float range = skill->mEffect.mRange + attacker->GetStatus()->mBaseParam.mRange;
+    int power = skill->mEffect.mKnockBackPower + attacker->GetStatus()->mBaseParam.mKnockBackPower;
     if (damage > 0) {
         for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
              gimmick = gimmick->GetNext()) {
             atn::Vector3 center = gimmick->GetCenterPosition();
-            atn::Vector3 diff = center - attacker->mPosition;
+            atn::Vector3 diff = center - attacker->GetPosition();
             float distance = diff.GetLength() - gimmick->GetRadius();
             atn::Vector3 flat;
             flat = diff;
@@ -1704,7 +1698,7 @@ int BattleTask::Attack(AttackResult* results, int resultMax, CharaTask* attacker
                 flat.Normalize();
             }
             atn::Vector3 front(0.0f, 0.0f, 1.0f);
-            front.Transform(atn::RotMatrix('y', angle + attacker->mRotation.y));
+            front.Transform(atn::RotMatrix('y', angle + attacker->GetRotation().y));
             float dot = flat.Dot(front);
             if (!(distance <= range) || !(dot >= (float)cos(0.5f * skill->mEffect.mAngle))) {
                 continue;
@@ -1730,31 +1724,31 @@ int BattleTask::Attack(AttackResult* results, int resultMax, CharaTask* attacker
                 }
                 break;
             case GimmickCommon::KIND_BRAZIER:
-                if (attacker->mType == CharaTask::TYPE_PLAYER) {
+                if (attacker->IsPlayer()) {
                     gimmick->Damaged(&param);
                 }
                 break;
             }
         }
     }
-    if (hit > 0 && attacker != 0 && attacker->mType == CharaTask::TYPE_PLAYER) {
-        AddFriendMorale(mMoraleSwordAttack * (attacker->mAttractHate ? mMoraleHateUpBoost : 1.0f));
+    if (hit > 0 && attacker != 0 && attacker->IsPlayer()) {
+        AddFriendMorale(mMoraleSwordAttack * (attacker->GetAttractHate() ? mMoraleHateUpBoost : 1.0f));
     }
     if (mDrawAttackLog != 0) {
         AttackLog log;
         log.mType = 0;
         log.mSkill = skill;
-        log.mPosition = attacker->mPosition;
-        log.mRotation = attacker->mRotation;
+        log.mPosition = attacker->GetPosition();
+        log.mRotation = attacker->GetRotation();
         log.mRotation.y += angle;
-        log.mRadius = skill->mEffect.mRange + attacker->mStatus.mBaseParam.mRange;
+        log.mRadius = skill->mEffect.mRange + attacker->GetStatus()->mBaseParam.mRange;
         if (mAttackLog.full()) {
             mAttackLog.pop_front();
         }
         mAttackLog.push_back(log);
     }
     if (attacker != 0) {
-        attacker->mStatus.mSPs.clear();
+        attacker->GetStatus()->mSPs.clear();
     }
     return hit;
 }
@@ -1790,7 +1784,7 @@ int BattleTask::Explode(CharaTask* attacker, const db::Skill* skill, int hitId, 
         float range = skill->mEffect.mRadius * scale;
         int damage = skill->mEffect.mMagicDamage;
         if (attacker != 0) {
-            damage += (int)(skill->mEffect.mMAtkRate * attacker->mStatus.mBaseParam.mMAtk);
+            damage += (int)(skill->mEffect.mMAtkRate * attacker->GetStatus()->mBaseParam.mMAtk);
         }
         int power = skill->mEffect.mKnockBackPower;
         for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
@@ -1811,7 +1805,7 @@ int BattleTask::Explode(CharaTask* attacker, const db::Skill* skill, int hitId, 
                 switch (gimmick->GetKind()) {
                 case GimmickCommon::KIND_FRAGILE_OBJECT:
                     if (power >= 2) {
-                        int id = gimmick->mId % 1000;
+                        int id = gimmick->GetId() % 1000;
                         if (id == 58 || id == 107 || id == 123) {
                             gimmick->Damaged(&param);
                         } else if (!IsBurstArrow(skill)) {
@@ -1836,8 +1830,8 @@ int BattleTask::Explode(CharaTask* attacker, const db::Skill* skill, int hitId, 
         }
     }
     PlayExplosion(attacker, skill, position, rotation, mAttackInfo.mResultFlags, 0, scale);
-    if (hit && attacker != 0 && attacker->mType == CharaTask::TYPE_PLAYER) {
-        AddFriendMorale(mMoraleMagicAttack * (attacker->mAttractHate ? mMoraleHateUpBoost : 1.0f));
+    if (hit && attacker != 0 && attacker->IsPlayer()) {
+        AddFriendMorale(mMoraleMagicAttack * (attacker->GetAttractHate() ? mMoraleHateUpBoost : 1.0f));
     }
     if (mDrawAttackLog != 0) {
         AttackLog log;
@@ -1852,7 +1846,7 @@ int BattleTask::Explode(CharaTask* attacker, const db::Skill* skill, int hitId, 
         mAttackLog.push_back(log);
     }
     if (attacker != 0) {
-        attacker->mStatus.mSPs.clear();
+        attacker->GetStatus()->mSPs.clear();
     }
     return hit;
 }
@@ -1924,7 +1918,7 @@ bool BattleTask::ApplySkillInRange(CharaTask* attacker, const db::Skill* skill, 
         if (skill->mEffect.mTargetType == 0 && attacker != player) {
             continue;
         }
-        if ((position - player->mPosition).GetSquareLength() < radius * radius) {
+        if ((position - player->GetPosition()).GetSquareLength() < radius * radius) {
             if (IsAreaMagic(skill)) {
                 if (player->AddBufferedSkill(skill, 0, skill->mEffect.mDuration, attacker, 0)) {
                     hit = true;
@@ -1953,7 +1947,7 @@ bool BattleTask::ApplySkillInRange(CharaTask* attacker, const db::Skill* skill, 
         if (skill->mEffect.mTargetType == 0 && attacker != enemy) {
             continue;
         }
-        if ((position - enemy->mPosition).GetSquareLength() < radius * radius) {
+        if ((position - enemy->GetPosition()).GetSquareLength() < radius * radius) {
             if (IsAreaMagic(skill)) {
                 if (enemy->AddBufferedSkill(skill, 0, skill->mEffect.mDuration, attacker, 0)) {
                     hit = true;
@@ -1974,11 +1968,11 @@ bool BattleTask::ApplySkillInRange(CharaTask* attacker, const db::Skill* skill, 
                      atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
         PlayExplodeSe(skill->mEffectId, attacker->GetPosition(), 1.0f);
     }
-    if (hit && attacker != 0 && attacker->mType == CharaTask::TYPE_PLAYER) {
-        AddFriendMorale(mMoraleMagicAttack * (attacker->mAttractHate ? mMoraleHateUpBoost : 1.0f));
+    if (hit && attacker != 0 && attacker->IsPlayer()) {
+        AddFriendMorale(mMoraleMagicAttack * (attacker->GetAttractHate() ? mMoraleHateUpBoost : 1.0f));
     }
     if (attacker != 0) {
-        attacker->mStatus.mSPs.clear();
+        attacker->GetStatus()->mSPs.clear();
     }
     return hit;
 }
@@ -2006,21 +2000,22 @@ int BattleTask::FindAttackHitSphere(CharaTask* attacker, CharaTask* target, cons
             return -1;
         }
     }
-    if (target->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM && target->mCtrlModeSub == CharaTask::CTRL_SUB_ABSORBED) {
+    if (target->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM &&
+        target->GetCtrlModeSub() == CharaTask::CTRL_SUB_ABSORBED) {
         return -1;
     }
     int result = -1;
     float nearest = 1e16f;
-    float length = skill->mEffect.mRange + attacker->mStatus.mBaseParam.mRange;
+    float length = skill->mEffect.mRange + attacker->GetStatus()->mBaseParam.mRange;
     float theta = skill->mEffect.mAngle;
     float width = skill->mEffect.mWidth;
-    for (unsigned int i = 0; i < target->mDamageSpheres.size(); i++) {
+    for (unsigned int i = 0; i < target->GetDamageSpheres().size(); i++) {
         const CharaTask::DamageSphere* sphere = target->GetDamageSphere(i);
         if (sphere == 0 || IsGuardSphere(sphere->mFlags, skill)) {
             continue;
         }
         float reach = length + sphere->mRadius;
-        atn::Vector3 diff = sphere->mPosition - attacker->mPosition;
+        atn::Vector3 diff = sphere->mPosition - attacker->GetPosition();
         if (atn::Abs(diff.y) > reach) {
             continue;
         }
@@ -2032,7 +2027,7 @@ int BattleTask::FindAttackHitSphere(CharaTask* attacker, CharaTask* target, cons
         if (!diff.IsZero()) {
             diff.Normalize();
             atn::Vector3 direction(0.0f, 0.0f, 1.0f);
-            direction.Transform(atn::RotMatrix('y', angle + attacker->mRotation.y));
+            direction.Transform(atn::RotMatrix('y', angle + attacker->GetRotation().y));
             float dot = diff.Dot(direction);
             if ((float)acos(dot) > 0.5f * theta) {
                 continue;
@@ -2045,7 +2040,7 @@ int BattleTask::FindAttackHitSphere(CharaTask* attacker, CharaTask* target, cons
                 }
             }
         }
-        distance = (sphere->mPosition - attacker->mPosition).GetSquareLength();
+        distance = (sphere->mPosition - attacker->GetPosition()).GetSquareLength();
         if (distance < nearest) {
             result = i;
             nearest = distance;
@@ -2080,7 +2075,8 @@ int BattleTask::FindExplodeHitSphere(CharaTask* attacker, CharaTask* target, con
             }
         }
     }
-    if (target->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM && target->mCtrlModeSub == CharaTask::CTRL_SUB_ABSORBED) {
+    if (target->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM &&
+        target->GetCtrlModeSub() == CharaTask::CTRL_SUB_ABSORBED) {
         return -1;
     }
     float nearest = 1e16f;
@@ -2089,13 +2085,13 @@ int BattleTask::FindExplodeHitSphere(CharaTask* attacker, CharaTask* target, con
     if (db::IsMagicSkill(skill) && attacker != 0) {
         scale = attacker->GetSkillScale();
     }
-    for (unsigned int i = 0; i < target->mDamageSpheres.size(); i++) {
+    for (unsigned int i = 0; i < target->GetDamageSpheres().size(); i++) {
         const CharaTask::DamageSphere* sphere = target->GetDamageSphere(i);
         if (sphere != 0 && IsGuardSphere(sphere->mFlags, skill)) {
             continue;
         }
         if (i == 0 && target->mHasBodyDamageSphere) {
-            atn::Capsule capsule = target->mColliCapsule.mShape;
+            atn::Capsule capsule = target->GetColliCapsule()->GetShape();
             atn::Sphere explosion;
             explosion.mCenter = position;
             explosion.mRadius = skill->mEffect.mRadius * scale;
@@ -2144,7 +2140,7 @@ int BattleTask::FindBulletHitSphere(CharaTask* attacker, CharaTask* target, cons
     }
     float nearest = 1e16f;
     int result = -1;
-    for (unsigned int i = 0; i < target->mDamageSpheres.size(); i++) {
+    for (unsigned int i = 0; i < target->GetDamageSpheres().size(); i++) {
         const CharaTask::DamageSphere* sphere = target->GetDamageSphere(i);
         if (sphere == 0 || IsGuardSphere(sphere->mFlags, skill)) {
             continue;
@@ -2166,21 +2162,21 @@ int BattleTask::ApplyAttackHit(CharaTask* attacker, CharaTask* target, int no, c
     mAttackInfo.mTarget = target;
     mAttackInfo.mDamageSphereNo = no;
     mAttackInfo.mSkill = skill;
-    atn::Vector3 offset = attacker->mPosition - target->GetDamagePosition(no);
+    atn::Vector3 offset = attacker->GetPosition() - target->GetDamagePosition(no);
     if (!(atn::Abs(offset.GetSquareLength()) < FLT_EPSILON)) {
         offset.Normalize();
-        offset *= target->mCollisionRadius;
+        offset *= target->GetCollisionRadius();
         mAttackInfo.mHitPosition = offset + target->GetDamagePosition(no);
     } else {
-        offset.Set(0.0f, 0.0f, target->mCollisionRadius);
-        offset.Transform(atn::EulerMatrix(target->mRotation));
+        offset.Set(0.0f, 0.0f, target->GetCollisionRadius());
+        offset.Transform(atn::EulerMatrix(target->GetRotation()));
         mAttackInfo.mHitPosition = offset + target->GetDamagePosition(no);
     }
     mAttackInfo.mDirection = -offset.GetNormalize();
     mAttackInfo.mHitId = hitId;
     mAttackInfo.mTime = time;
     if (attacker != 0 && attacker->mMainArms != 0) {
-        mAttackInfo.mArmsCategory = attacker->mMainArms->mCategory;
+        mAttackInfo.mArmsCategory = attacker->mMainArms->GetCategory();
     }
     mAttackInfo.mKind = AttackInfo::KIND_ATTACK;
     int power = attacker->mStatus.mBaseParam.mKnockBackPower + skill->mEffect.mKnockBackPower -
@@ -2229,7 +2225,7 @@ int BattleTask::ApplyAttackHit(CharaTask* attacker, CharaTask* target, int no, c
     }
     mAttackInfo.mAttackPowerRate = attacker->mAttackPowerRate;
     float force = CalcForce(power, &mAttackInfo);
-    mAttackInfo.mForce = target->mPosition - attacker->mPosition;
+    mAttackInfo.mForce = target->GetPosition() - attacker->GetPosition();
     if (!(atn::Abs(mAttackInfo.mForce.GetSquareLength()) < FLT_EPSILON)) {
         mAttackInfo.mForce.Normalize();
     } else {
@@ -2237,7 +2233,7 @@ int BattleTask::ApplyAttackHit(CharaTask* attacker, CharaTask* target, int no, c
     }
     mAttackInfo.mForce *= force;
     if (target->mSurrounded && mAttackInfo.mForce.GetSquareLength() > 0.01f) {
-        mAttackInfo.mForce *= Config::instance_->mSurround.mForceRatio;
+        mAttackInfo.mForce *= Config::instance_->GetSurround().mForceRatio;
         if (mAttackInfo.mForce.GetLength() < 0.11f) {
             mAttackInfo.mForce.Normalize();
             mAttackInfo.mForce *= 0.11f;
@@ -2250,7 +2246,7 @@ int BattleTask::ApplyAttackHit(CharaTask* attacker, CharaTask* target, int no, c
 void BattleTask::ApplyExplodeHit(CharaTask* attacker, CharaTask* target, int no, const db::Skill* skill, int hitId,
                                  const atn::Vector3& position, int time, float radius, float attackPowerRate,
                                  AttackInfo* result) {
-    if (gManager2 != 0 && (target->mStatus.mSkillFlags & db::Skill::FLAG_NO_DAMAGE) == db::Skill::FLAG_NO_DAMAGE &&
+    if (gManager2 != 0 && (target->GetStatus()->mSkillFlags & db::Skill::FLAG_NO_DAMAGE) == db::Skill::FLAG_NO_DAMAGE &&
         skill != 0 &&
         (skill->mId == db::SKILL_ID_STICKY_ARROW_ENEMY || skill->mId == db::SKILL_ID_PARALYSIS_ARROW_ENEMY)) {
         Battle::ApplyResult damage;
@@ -2268,25 +2264,25 @@ void BattleTask::ApplyExplodeHit(CharaTask* attacker, CharaTask* target, int no,
     atn::Vector3 offset = position - target->GetDamagePosition(no);
     if (!(atn::Abs(offset.GetSquareLength()) < FLT_EPSILON)) {
         offset.Normalize();
-        offset *= target->mCollisionRadius;
+        offset *= target->GetCollisionRadius();
         mAttackInfo.mHitPosition = offset + target->GetDamagePosition(no);
     } else {
-        offset.Set(0.0f, 0.0f, target->mCollisionRadius);
-        offset.Transform(atn::EulerMatrix(target->mRotation));
+        offset.Set(0.0f, 0.0f, target->GetCollisionRadius());
+        offset.Transform(atn::EulerMatrix(target->GetRotation()));
         mAttackInfo.mHitPosition = offset + target->GetDamagePosition(no);
     }
     mAttackInfo.mDirection = -offset.GetNormalize();
     mAttackInfo.mHitId = hitId;
     mAttackInfo.mTime = time;
-    if (attacker != 0 && attacker->mMainArms != 0) {
-        mAttackInfo.mArmsCategory = attacker->mMainArms->mCategory;
+    if (attacker != 0 && attacker->HasMainArms()) {
+        mAttackInfo.mArmsCategory = attacker->GetMainArms()->GetCategory();
     }
     mAttackInfo.mKind = AttackInfo::KIND_EXPLOSION;
     mAttackInfo.mIsGuarded = 0;
-    int power = skill->mEffect.mKnockBackPower - target->mStatus.mBaseParam.mKnockBackResist;
+    int power = skill->mEffect.mKnockBackPower - target->GetStatus()->mBaseParam.mKnockBackResist;
     power = GetReducedPower(attacker, target, power);
     float force = CalcForce(power, &mAttackInfo);
-    mAttackInfo.mForce = target->mPosition - position;
+    mAttackInfo.mForce = target->GetPosition() - position;
     if (!(atn::Abs(mAttackInfo.mForce.GetSquareLength()) < FLT_EPSILON)) {
         mAttackInfo.mForce.Normalize();
     } else {
@@ -2318,14 +2314,14 @@ int BattleTask::ApplySkillHit(CharaTask* attacker, CharaTask* target, const db::
     }
     atn::Vector3 offset(0.0f, 0.0f, 1.0f);
     if (attacker != 0) {
-        offset = attacker->mPosition - target->mPosition;
+        offset = attacker->GetPosition() - target->GetPosition();
         if (!(atn::Abs(offset.GetSquareLength()) < FLT_EPSILON)) {
             offset.Normalize();
-            offset *= target->mCollisionRadius;
+            offset *= target->GetCollisionRadius();
             mAttackInfo.mHitPosition = offset + target->GetDamagePosition(0);
         } else {
-            offset.Set(0.0f, 0.0f, target->mCollisionRadius);
-            offset.Transform(atn::EulerMatrix(target->mRotation));
+            offset.Set(0.0f, 0.0f, target->GetCollisionRadius());
+            offset.Transform(atn::EulerMatrix(target->GetRotation()));
             mAttackInfo.mHitPosition = offset + target->GetDamagePosition(0);
         }
     }
@@ -2342,10 +2338,10 @@ int BattleTask::ApplyBulletHit(CharaTask* attacker, CharaTask* target, int no, c
     if (target->IsIgnoreHit(hitId, skill)) {
         return 0;
     }
-    if ((target->mStatus.mSkillFlags & db::Skill::FLAG_NO_DAMAGE) == db::Skill::FLAG_NO_DAMAGE && !IsHealMagic(skill) &&
-        skill != 0 &&
+    if ((target->GetStatus()->mSkillFlags & db::Skill::FLAG_NO_DAMAGE) == db::Skill::FLAG_NO_DAMAGE &&
+        !IsHealMagic(skill) && skill != 0 &&
         (skill->mFlags & db::Skill::FLAG_IGNORE_NO_DAMAGE) != db::Skill::FLAG_IGNORE_NO_DAMAGE) {
-        if (attacker != 0 && attacker->mIdTable->mSpecialType == SpecialEnemyBase::TYPE_EM204) {
+        if (attacker != 0 && attacker->GetCharaIdTable()->mSpecialType == SpecialEnemyBase::TYPE_EM204) {
             GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_BARRIER_EFFECT);
         }
         Battle::ApplyResult damage;
@@ -2366,17 +2362,17 @@ int BattleTask::ApplyBulletHit(CharaTask* attacker, CharaTask* target, int no, c
     mAttackInfo.mArmsCategory = 1;
     mAttackInfo.mKind = AttackInfo::KIND_BULLET;
     mAttackInfo.mIsGuarded = 0;
-    int power = skill->mEffect.mKnockBackPower - target->mStatus.mBaseParam.mKnockBackResist;
+    int power = skill->mEffect.mKnockBackPower - target->GetStatus()->mBaseParam.mKnockBackResist;
     power = GetReducedPower(attacker, target, power);
-    if (attacker != 0 && attacker->mStatus.CalcBuffSPTotal(db::wp::SP_TYPE_SPEEDSHOT, -1) > 15) {
-        power /= (attacker->mStatus.CalcBuffSPTotal(db::wp::SP_TYPE_SPEEDSHOT, -1) + 10) / 10;
+    if (attacker != 0 && attacker->GetStatus()->CalcBuffSPTotal(db::wp::SP_TYPE_SPEEDSHOT, -1) > 15) {
+        power /= (attacker->GetStatus()->CalcBuffSPTotal(db::wp::SP_TYPE_SPEEDSHOT, -1) + 10) / 10;
     }
     float force = CalcForce(power, &mAttackInfo);
     mAttackInfo.mForce = mAttackInfo.mDirection;
     mAttackInfo.mForce *= force;
     ApplyHit(mAttackInfo);
-    if (attacker != 0 && attacker->mType == CharaTask::TYPE_PLAYER) {
-        AddFriendMorale(mMoraleCrossbowAttack * (attacker->mAttractHate ? mMoraleHateUpBoost : 1.0f));
+    if (attacker != 0 && attacker->IsPlayer()) {
+        AddFriendMorale(mMoraleCrossbowAttack * (attacker->GetAttractHate() ? mMoraleHateUpBoost : 1.0f));
     }
     return 0;
 }
@@ -2411,14 +2407,14 @@ int BattleTask::ApplyHit(AttackInfo& info) {
         return 0;
     }
     if (info.mKind == AttackInfo::KIND_ATTACK) {
-        atn::Vector3 direction(0.0f, 0.0f, target->mHide ? 1.0f : -1.0f);
-        direction.Transform(atn::RotMatrix('y', target->mRotation.y));
+        atn::Vector3 direction(0.0f, 0.0f, target->GetHide() ? 1.0f : -1.0f);
+        direction.Transform(atn::RotMatrix('y', target->GetRotation().y));
         float dot = direction.Dot(info.mDirection);
         if (dot < (float)cos(atn::math::DegreeToRadian(120.0f))) {
             info.mFlags |= AttackInfo::FLAG_BACK;
         }
     }
-    if (info.mKind == AttackInfo::KIND_BULLET && attacker != 0 && attacker->mType == CharaTask::TYPE_PLAYER) {
+    if (info.mKind == AttackInfo::KIND_BULLET && attacker != 0 && attacker->IsPlayer()) {
         const atn::Matrix3x4* head = target->GetModel()->GetNodeMatrix("head");
         if (head != 0 && target->IsBoss() != 1 && !IsNoHeadChara(target)) {
             float radius = target->GetCollisionHeight();
@@ -2443,7 +2439,7 @@ int BattleTask::ApplyHit(AttackInfo& info) {
     }
     if (attacker != 0 && !attacker->IsSameSide(target, 1)) {
         if (attacker != 0 && target != 0 && attacker->mStatus.FindWeaponSP(db::wp::SP_TYPE_SNATCH) != 0) {
-            int treasureId = target->mParam != 0 ? target->mParam->mTreasureId : 0;
+            int treasureId = target->GetParam() != 0 ? target->GetParam()->mTreasureId : 0;
             if (treasureId > 0) {
                 HateStruct* hate = GetHateStruct(target);
                 if (hate != 0 && !hate->mIsStolen) {
@@ -2523,10 +2519,10 @@ int BattleTask::ApplyHit(AttackInfo& info) {
         if (attacker->mStatus.FindWeaponSP(db::wp::SP_TYPE_STRIKE_WEAPON) != 0) {
             info.mFlags &= ~AttackInfo::FLAG_CRITICAL;
         }
-        if (attacker->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
-            (attacker->mCtrlModeSub == CharaTask::CTRL_SUB_DASH_ATTACK ||
-             attacker->mCtrlModeSub == CharaTask::CTRL_SUB_JUMP_ATTACK ||
-             attacker->mCtrlModeSub == CharaTask::CTRL_SUB_WALL_SLASH)) {
+        if (attacker->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM &&
+            (attacker->GetCtrlModeSub() == CharaTask::CTRL_SUB_DASH_ATTACK ||
+             attacker->GetCtrlModeSub() == CharaTask::CTRL_SUB_JUMP_ATTACK ||
+             attacker->GetCtrlModeSub() == CharaTask::CTRL_SUB_WALL_SLASH)) {
             info.mFlags &= ~AttackInfo::FLAG_CRITICAL;
         }
     }
@@ -2549,8 +2545,8 @@ int BattleTask::ApplyHit(AttackInfo& info) {
     if ((skill->mFlags & db::Skill::FLAG_NO_DAMAGE_POPUP) == db::Skill::FLAG_NO_DAMAGE_POPUP) {
         info.mIsDamagePopupShown = 0;
     }
-    if ((attacker != 0 && attacker->mType == CharaTask::TYPE_PLAYER) ||
-        (target != 0 && target->mType == CharaTask::TYPE_PLAYER)) {
+    if ((attacker != 0 && attacker->IsPlayer()) ||
+        (target != 0 && target->IsPlayer())) {
         info.mFlags |= AttackInfo::FLAG_POPUP_ON_SCREEN;
     }
     if ((skill->mFlags & db::Skill::FLAG_USE_TENSION) == db::Skill::FLAG_USE_TENSION) {
@@ -2608,19 +2604,19 @@ int BattleTask::ApplyHit(AttackInfo& info) {
             if (attacker->GetDamageSphere(info.mDamageSphereNo) != 0) {
                 position = attacker->GetDamageSphere(info.mDamageSphereNo)->mPosition;
             } else {
-                position = attacker->mPosition;
+                position = attacker->GetPosition();
             }
             position += atn::Vector3(0.0f, 15.0f, 0.0f);
             PopupDamage(result, position, attacker, attacker, 0, 0);
         }
     }
-    if (attacker != 0 && attacker->mAttractHate && info.mResult.mAmount > 0 &&
-        Config::instance_->mPlayer.mHateAbsorbHpRate > 0.0f) {
+    if (attacker != 0 && attacker->GetAttractHate() && info.mResult.mAmount > 0 &&
+        Config::instance_->GetPlayerConfig().mHateAbsorbHpRate > 0.0f) {
         Battle::ApplyResult result;
         result.mKind = Battle::ApplyResult::KIND_HIT;
-        result.mAmount = -(int)(info.mResult.mAmount * Config::instance_->mPlayer.mHateAbsorbHpRate);
+        result.mAmount = -(int)(info.mResult.mAmount * Config::instance_->GetPlayerConfig().mHateAbsorbHpRate);
         attacker->mStatus.ApplyDamage(result.mAmount, 0, 0);
-        if (Config::instance_->mUI.mShowPlayerUI != 0 && info.mIsPopupShown != 0) {
+        if (Config::instance_->GetUI().mShowPlayerUI != 0 && info.mIsPopupShown != 0) {
             if (result.mAmount != mHpUpAmount) {
                 mHpUpTask->SetTimer(0.0f);
                 mHpUpAmount = result.mAmount;
@@ -2635,7 +2631,7 @@ int BattleTask::ApplyHit(AttackInfo& info) {
         }
     }
     if (attacker != 0 && attacker->mStatus.FindWeaponSP(db::wp::SP_TYPE_HP_REC) != 0 &&
-        (target->mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD) {
+        !target->mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
         Battle::ApplyResult result;
         result.mKind = Battle::ApplyResult::KIND_HIT;
         int value = attacker->mStatus.CalcWeaponSPTotal(db::wp::SP_TYPE_HP_REC, -1);
@@ -2646,7 +2642,7 @@ int BattleTask::ApplyHit(AttackInfo& info) {
         if (target->GetDamageSphere(info.mDamageSphereNo) != 0) {
             position = target->GetDamageSphere(info.mDamageSphereNo)->mPosition;
         } else {
-            position = target->mPosition;
+            position = target->GetPosition();
         }
         position += atn::Vector3(0.0f, 10.0f, 0.0f);
         PopupDamage(result, position, target, target, 0, 0);
@@ -2691,7 +2687,7 @@ int BattleTask::ApplyHit(AttackInfo& info) {
                         if (chara->GetDamageSphere(info.mDamageSphereNo) != 0) {
                             position = chara->GetDamageSphere(info.mDamageSphereNo)->mPosition;
                         } else {
-                            position = chara->mPosition;
+                            position = chara->GetPosition();
                         }
                         position += atn::Vector3(0.0f, 10.0f, 0.0f);
                         PopupDamage(result, position, chara, chara, 0, 0);
@@ -2712,7 +2708,7 @@ int BattleTask::ApplyHit(AttackInfo& info) {
         if (target->GetDamageSphere(info.mDamageSphereNo) != 0) {
             position = target->GetDamageSphere(info.mDamageSphereNo)->mPosition;
         } else {
-            position = target->mPosition;
+            position = target->GetPosition();
         }
         position += atn::Vector3(0.0f, 15.0f, 0.0f);
         PopupDamage(info.mResult, position, attacker, target, info.mResultFlags, 0);
@@ -2726,15 +2722,15 @@ int BattleTask::ApplyHit(AttackInfo& info) {
         int hate = 0;
         if (info.mKind == AttackInfo::KIND_ATTACK) {
             hate = 100;
-            if (attacker != 0 && attacker->mType == CharaTask::TYPE_PLAYER && attacker->mMainArms != 0 &&
-                attacker->mMainArms->mCategory != ArmsParam::CATEGORY_CROSSBOW) {
+            if (attacker != 0 && attacker->IsPlayer() && attacker->GetMainArms() != 0 &&
+                attacker->GetMainArms()->GetCategory() != ArmsParam::CATEGORY_CROSSBOW) {
                 hate = 200;
             }
             if ((mAttackInfo.mResultFlags & AttackInfo::FLAG_BACK) == AttackInfo::FLAG_BACK) {
                 hate *= 2;
             }
-            if (attacker != 0 && attacker->mAttractHate) {
-                if ((target->mStatus.mCondition & CharaStatus::COND_HATE) != CharaStatus::COND_HATE) {
+            if (attacker != 0 && attacker->GetAttractHate()) {
+                if (!target->mStatus.CheckCondition(CharaStatus::COND_HATE)) {
                     target->SetAttractState(1);
                     attacker->mStatus.AddExplosion(Config::instance_->mAttractHate.mExplsnAddHateAtt);
                 }
@@ -2744,29 +2740,29 @@ int BattleTask::ApplyHit(AttackInfo& info) {
                 }
             }
         } else if (info.mKind == AttackInfo::KIND_EXPLOSION) {
-            if (attacker->mType == CharaTask::TYPE_PLAYER) {
+            if (attacker->IsPlayer()) {
                 hate = 20;
             } else {
                 hate = 100;
             }
         } else if (info.mKind == AttackInfo::KIND_BULLET) {
             hate = 10;
-            if (attacker != 0 && attacker->mAttractHate &&
-                (target->mStatus.mCondition & CharaStatus::COND_HATE) != CharaStatus::COND_HATE) {
+            if (attacker != 0 && attacker->GetAttractHate() &&
+                !target->mStatus.CheckCondition(CharaStatus::COND_HATE)) {
                 target->SetAttractState(1);
                 attacker->mStatus.AddExplosion(Config::instance_->mAttractHate.mExplsnAddHateAtt);
             }
         }
         AddHate(target, attacker, hate, -1);
         RemoveDamageHate(attacker, target, 0);
-        if (attacker != 0 && attacker->mAttractHate) {
+        if (attacker != 0 && attacker->GetAttractHate()) {
             ClearIgnoreLongRate(target, attacker);
         }
     }
     if (attacker != 0 && !attacker->IsSameSide(target, 1)) {
         if (info.mResult.mDefeated) {
             target->mLastAttacker = attacker;
-            if (attacker->mType == CharaTask::TYPE_FRIEND) {
+            if (attacker->IsFriend()) {
                 GameUI::instance_->PlayOneshotIcon(4, attacker);
                 GameVoice::instance_->PlayBattleVoice(attacker, db::VoiceTable::VOICE_ENEMY_DEFEATED_1, 15, 1.0f,
                                                       10.0f);
@@ -2788,20 +2784,20 @@ int BattleTask::ApplyHit(AttackInfo& info) {
         if (GameTask::instance_ != 0 && GameTask::instance_->IsEnableTension()) {
             float rate = 1.0f;
             float tension = 0.0f;
-            if (attacker->mType == CharaTask::TYPE_PLAYER) {
-                if (attacker->mAttractHate) {
+            if (attacker->IsPlayer()) {
+                if (attacker->GetAttractHate()) {
                     for (int i = 0; i < mCharaNum; i++) {
                         HateStruct& hate = mHate[i];
                         if (hate.mChara != 0 && hate.mChara->IsLiving() && !hate.mChara->IsSameSide(attacker, 1) &&
-                            hate.mChara->mAIData.mTarget == attacker) {
+                            hate.mChara->GetAIData()->mTarget == attacker) {
                             rate += 0.25f;
                         }
                     }
                     rate = MIN(2.0f, rate);
                 }
-            } else if (attacker->mType == CharaTask::TYPE_FRIEND) {
+            } else if (attacker->IsFriend()) {
                 PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
-                if (player != 0 && player->mAttractHate) {
+                if (player != 0 && player->GetAttractHate()) {
                     rate = 1.5f;
                 }
             }
@@ -2818,13 +2814,13 @@ int BattleTask::ApplyHit(AttackInfo& info) {
             }
             attacker->mStatus.AddTension(tension * rate);
             target->mStatus.AddTension(mTensionDamage);
-            if ((target->mType == CharaTask::TYPE_PLAYER || target->mType == CharaTask::TYPE_FRIEND) &&
+            if ((target->IsPlayer() || target->IsFriend()) &&
                 info.mResult.mDefeated) {
-                int targetType = db::GetPlayerTypeFromCharaId(target->mCharaId);
+                int targetType = db::GetPlayerTypeFromCharaId(target->GetCharaId());
                 for (PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
                      player != 0; player = player->GetNext()) {
                     float value = 0.0f;
-                    int type = db::GetPlayerTypeFromCharaId(player->mCharaId);
+                    int type = db::GetPlayerTypeFromCharaId(player->GetCharaId());
                     switch (type) {
                     case 0:
                         if (targetType == 1 || targetType == 9 || targetType == 10) {
@@ -2884,20 +2880,20 @@ int BattleTask::ApplyHit(AttackInfo& info) {
     if (ArenaTask::instance_ != 0 && info.mResult.mDefeated) {
         ArenaTask::instance_->NotifyDefeat(1, attacker, target);
     }
-    if (attacker != 0 && attacker->mType == CharaTask::TYPE_PLAYER) {
+    if (attacker != 0 && attacker->IsPlayer()) {
         if (info.mResult.mDefeated) {
-            AddFriendMorale(mMoraleDefeat * (attacker->mAttractHate ? mMoraleHateUpBoost : 1.0f));
+            AddFriendMorale(mMoraleDefeat * (attacker->GetAttractHate() ? mMoraleHateUpBoost : 1.0f));
         }
-    } else if (target != 0 && target->mType == CharaTask::TYPE_PLAYER) {
-        AddFriendMorale(mMoraleDamage * (target->mAttractHate ? mMoraleHateUpBoost : 1.0f));
+    } else if (target != 0 && target->IsPlayer()) {
+        AddFriendMorale(mMoraleDamage * (target->GetAttractHate() ? mMoraleHateUpBoost : 1.0f));
     }
     if (attacker != 0 && !info.mResult.mDefeated && info.mKind == AttackInfo::KIND_ATTACK &&
-        (target->mParam->mFlags & CharaParamBase::FLAG_POISON_ATTACKER) == CharaParamBase::FLAG_POISON_ATTACKER) {
+        target->GetParam()->CheckParamFlag(CharaParamBase::FLAG_POISON_ATTACKER)) {
         attacker->mStatus.SetConditionChange(CharaStatus::COND_WEAK_POISON, 0, 0, 0, 0, 0, 1);
     }
-    if (gManager2 != 0 && attacker != 0 && attacker->mMainArms != 0 && info.mKind == AttackInfo::KIND_ATTACK &&
-        attacker->mMainArms->mIsUseLimited != 0) {
-        attacker->mMainArms->mUseNum = MAX(attacker->mMainArms->mUseNum - 1, 0);
+    if (gManager2 != 0 && attacker != 0 && attacker->GetMainArms() != 0 && info.mKind == AttackInfo::KIND_ATTACK &&
+        attacker->GetMainArms()->mIsUseLimited != 0) {
+        attacker->GetMainArms()->mUseNum = MAX(attacker->GetMainArms()->mUseNum - 1, 0);
     }
     return 1;
 }
@@ -2915,7 +2911,7 @@ CharaTask* BattleTask::FindTargetInDirection(const CharaTask* chara, const atn::
     bool isRangeHalved = chara->HasBufferedSkill(0, db::Skill::FLAG_USE_TENSION | db::Skill::FLAG_REFLECT_SHOTS);
     atn::Vector3 direction(0.0f, 0.0f, 1.0f);
     direction.Transform(atn::RotMatrix('y', rotation.y));
-    atn::Vector3 position = chara->mPosition;
+    atn::Vector3 position = chara->GetPosition();
     position.y += chara->GetCollisionRadius();
     if (chara->IsSwallowed()) {
         position -= atn::Vector3(0.0f, 24.0f, -2.0f);
@@ -2935,34 +2931,34 @@ CharaTask* BattleTask::FindTargetInDirection(const CharaTask* chara, const atn::
             int id = GameTask::instance_->GetCurrentMap()->GetMapId();
             int subId = GameTask::instance_->GetCurrentMap()->GetMapSubId();
             if (type == MapTask::MAP_TYPE_DUNGEON && id == db::DUNGEON_SHIPWRECK && subId == 2 &&
-                atn::Abs(chara->mPosition.y - mTargets[i]->mPosition.y) > 25.0f) {
+                atn::Abs(chara->GetPosition().y - mTargets[i]->GetPosition().y) > 25.0f) {
                 continue;
             }
             if (type == MapTask::MAP_TYPE_DUNGEON && id == db::DUNGEON_BANDIT_STOREHOUSE && subId == 2 &&
-                mTargets[i]->mIdTable->mSpecialType == SpecialEnemyBase::TYPE_EM309 &&
-                atn::Abs(chara->mPosition.y - mTargets[i]->mPosition.y) > 18.0f) {
+                mTargets[i]->GetCharaIdTable()->mSpecialType == SpecialEnemyBase::TYPE_EM309 &&
+                atn::Abs(chara->GetPosition().y - mTargets[i]->GetPosition().y) > 18.0f) {
                 continue;
             }
         }
         float range = length;
         target = mTargets[i];
-        if (isRangeHalved && target->mBoss != 1) {
+        if (isRangeHalved && target->IsBoss() != 1) {
             range *= 0.5f;
         }
-        for (unsigned int j = 0; j < target->mDamageSpheres.size(); j++) {
-            if ((target->mDamageSpheres[j].mFlags & CharaTask::DamageSphere::FLAG_NO_TARGET) ==
+        for (unsigned int j = 0; j < target->GetDamageSpheres().size(); j++) {
+            if ((target->GetDamageSpheres()[j].mFlags & CharaTask::DamageSphere::FLAG_NO_TARGET) ==
                 CharaTask::DamageSphere::FLAG_NO_TARGET) {
                 continue;
             }
-            atn::Vector3 diff = target->mDamageSpheres[j].mPosition - position;
+            atn::Vector3 diff = target->GetDamageSpheres()[j].mPosition - position;
             float distance = diff.GetLength();
             if (0.0f == distance) {
                 nearest = distance;
                 result = mTargets[i];
                 continue;
             }
-            distance -= target->mDamageSpheres[j].mRadius;
-            if (preferAttackers != 0 && !mTargets[i]->IsNpc() && mTargets[i]->mAIData.mTarget == chara &&
+            distance -= target->GetDamageSpheres()[j].mRadius;
+            if (preferAttackers != 0 && !mTargets[i]->IsNpc() && mTargets[i]->GetAIData()->mTarget == chara &&
                 static_cast<BattleCharaTask*>(mTargets[i])->IsAboutToAttack()) {
                 distance *= 0.001f;
             }
@@ -3000,7 +2996,7 @@ CharaTask* BattleTask::FindAimTarget(const CharaTask* chara, const atn::Vector3&
         if (distance < 10.0f || distance > length) {
             continue;
         }
-        distance -= mTargets[i]->mCollisionRadius;
+        distance -= mTargets[i]->GetCollisionRadius();
         diff.Normalize();
         float dot = direction.Dot(diff);
         if (dot > limit) {
@@ -3023,19 +3019,19 @@ bool BattleTask::FindLockOnPoint(LockOnPoint& point, const CharaTask* chara, con
     }
     int index = -1;
     float nearest = 2.0f * length;
-    atn::Vector3 position = chara->mPosition;
+    atn::Vector3 position = chara->GetPosition();
     position.y += chara->GetCollisionRadius();
     if (chara->IsSwallowed()) {
         position.y -= 24.0f;
     }
     atn::Vector3 direction(0.0f, 0.0f, 1.0f);
     direction.Transform(atn::RotMatrix('y', rotation.y));
-    for (unsigned int i = 0; i < target->mDamageSpheres.size(); i++) {
-        if ((target->mDamageSpheres[i].mFlags & CharaTask::DamageSphere::FLAG_NO_TARGET) ==
+    for (unsigned int i = 0; i < target->GetDamageSpheres().size(); i++) {
+        if ((target->GetDamageSpheres()[i].mFlags & CharaTask::DamageSphere::FLAG_NO_TARGET) ==
             CharaTask::DamageSphere::FLAG_NO_TARGET) {
             continue;
         }
-        atn::Vector3 diff = target->mDamageSpheres[i].mPosition - position;
+        atn::Vector3 diff = target->GetDamageSpheres()[i].mPosition - position;
         bool isNear;
         float distance;
         if (MP::IsVersusBattle()) {
@@ -3048,7 +3044,7 @@ bool BattleTask::FindLockOnPoint(LockOnPoint& point, const CharaTask* chara, con
             }
         } else {
             distance = atn::Vector3(diff.x, MAX(0.0f, atn::Abs(diff.y) - length), diff.z).GetLength();
-            distance -= target->mDamageSpheres[i].mRadius;
+            distance -= target->GetDamageSpheres()[i].mRadius;
             isNear = distance < length;
         }
         if (isNear) {
@@ -3076,7 +3072,7 @@ bool BattleTask::FindLockOnPoint(LockOnPoint& point, const CharaTask* chara, con
     }
     point.mChara = target;
     point.mIndex = index;
-    point.mPosition = target->mDamageSpheres[index].mPosition;
+    point.mPosition = target->GetDamageSpheres()[index].mPosition;
     return true;
 }
 
@@ -3091,10 +3087,10 @@ bool BattleTask::FindSlashLockOnPoint(LockOnPoint& point, const CharaTask* chara
     CharaTask* result = 0;
     atn::Vector3 direction(0.0f, 0.0f, 1.0f);
     direction.Transform(atn::RotMatrix('y', rotation.y));
-    atn::Vector3 position = chara->mPosition;
+    atn::Vector3 position = chara->GetPosition();
     position.y += chara->GetCollisionRadius();
     for (unsigned int i = 0; i < targets.size(); i++) {
-        const atn::SimpleVector<CharaTask::DamageSphere>& spheres = targets[i]->mDamageSpheres;
+        const atn::SimpleVector<CharaTask::DamageSphere>& spheres = targets[i]->GetDamageSpheres();
         for (unsigned int j = 0; j < spheres.size(); j++) {
             atn::Vector3 diff = spheres[j].mPosition - position;
             float distance = diff.GetLength();
@@ -3109,7 +3105,7 @@ bool BattleTask::FindSlashLockOnPoint(LockOnPoint& point, const CharaTask* chara
             diff.Normalize();
             float dot = diff.Dot(direction);
             atn::Vector3 front(0.0f, 0.0f, 1.0f);
-            front.Transform(atn::RotMatrix('y', chara->mRotation.y));
+            front.Transform(atn::RotMatrix('y', chara->GetRotation().y));
             distance += 16.0f * (1.0f - direction.Dot(front));
             if (dot > limit && distance < length) {
                 distance += distance * (1.0f - dot);
@@ -3126,7 +3122,7 @@ bool BattleTask::FindSlashLockOnPoint(LockOnPoint& point, const CharaTask* chara
     }
     point.mChara = result;
     point.mIndex = index;
-    point.mPosition = result->mDamageSpheres[index].mPosition;
+    point.mPosition = result->GetDamageSpheres()[index].mPosition;
     return true;
 }
 
@@ -3496,9 +3492,9 @@ void BattleTask::PlayAttackHitSe(const AttackInfo& info) {
             int no = rand() % 3 + 2;
             float pitch = 1.0f;
             const Arms* arms = GetAttackArms(attacker);
-            if (arms != 0 && arms->mParam != 0) {
-                SetHitSe(arms->mParam->mNumber, no, pitch);
-                if (attacker->mCharaId == db::CHARA_ID_JILL_LAST_FORM) {
+            if (arms != 0 && arms->GetParam() != 0) {
+                SetHitSe(arms->GetParam()->mNumber, no, pitch);
+                if (attacker->GetCharaId() == db::CHARA_ID_JILL_LAST_FORM) {
                     no = 16;
                 }
             }
@@ -3544,7 +3540,7 @@ void BattleTask::SetAimTarget(atn::ColliBase* colli, int enemy, int gimmick) {
 
 // 0x8010220C
 void BattleTask::DrawReticle(int unused) {
-    if (gManager2 != 0 && !IsMpPlayRunning()) {
+    if (gManager2 != 0 && !gManager2->IsPlayRunning()) {
         return;
     }
     float centerX = 0.5f * atn::GraphicsDevice::instance_->GetWidth();
@@ -3665,7 +3661,7 @@ void BattleTask::AddAttractHate(const CharaTask* chara, const CharaTask* target,
             HateStruct* hateStruct = &mHate[index];
             if (hateStruct->mChara != 0 && hateStruct->mChara->IsLiving()) {
                 if (minHate >= 0) {
-                    float distance = (hateStruct->mChara->mPosition - target->mPosition).GetLength();
+                    float distance = (hateStruct->mChara->GetPosition() - target->GetPosition()).GetLength();
                     float rate = MIN(MAX(distance / param->mMaxDistance, 0.0f), 1.0f);
                     hate = minHate + (int)((1.0f - rate) * (hate - minHate));
                 }
@@ -3679,7 +3675,7 @@ void BattleTask::AddAttractHate(const CharaTask* chara, const CharaTask* target,
                 HateStruct* hateStruct = &mHate[i];
                 if (hateStruct->mChara != 0 && hateStruct->mChara->IsLiving()) {
                     if (minHate >= 0) {
-                        float distance = (hateStruct->mChara->mPosition - target->mPosition).GetLength();
+                        float distance = (hateStruct->mChara->GetPosition() - target->GetPosition()).GetLength();
                         float rate = MIN(MAX(distance / param->mMaxDistance, 0.0f), 1.0f);
                         hate = minHate + (int)((1.0f - rate) * (hate - minHate));
                     }
@@ -3697,7 +3693,7 @@ void BattleTask::AddAttractHate(const CharaTask* chara, const CharaTask* target,
 // 0x80102EAC
 void BattleTask::AddHate(const CharaTask* chara, const CharaTask* target, int hate, int unused) {
     GetHateParam(Config::instance_->mAttractHate.mParamIndex);  // the result is not used
-    if (target != 0 && target->mType == CharaTask::TYPE_PLAYER && gManager2 == 0) {
+    if (target != 0 && target->IsPlayer() && gManager2 == 0) {
         hate = hate * 1.0f;
     }
     int index = GetCharaIndex(chara);
@@ -3709,16 +3705,16 @@ void BattleTask::AddHate(const CharaTask* chara, const CharaTask* target, int ha
             for (int i = 0; i < mCharaNum; i++) {
                 HateStruct* other = &mHate[i];
                 if (other->mChara != 0 && other->mChara->IsLiving() && other->mChara->IsSameSide(chara, 1) &&
-                    other->mChara->mAIData.mActMode == CharaAIData::ACT_GUARD &&
-                    other->mChara->mAIData.mGuardTarget == chara) {
+                    other->mChara->GetAIData()->mActMode == CharaAIData::ACT_GUARD &&
+                    other->mChara->GetAIData()->mGuardTarget == chara) {
                     other->AddDamageHate(targetIndex, hate);
                 }
             }
         }
-        if (hateStruct->mKyoroTime > 0 && hateStruct->mChara->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
-            hateStruct->mChara->mCtrlModeSub == CharaTask::CTRL_SUB_LOOK_AROUND) {
+        if (hateStruct->mKyoroTime > 0 && hateStruct->mChara->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM &&
+            hateStruct->mChara->GetCtrlModeSub() == CharaTask::CTRL_SUB_LOOK_AROUND) {
             hateStruct->mKyoroTime = 0;
-            hateStruct->mChara->SetControlMode(hateStruct->mChara->mPrevCtrlMode);
+            hateStruct->mChara->SetControlMode(hateStruct->mChara->GetPrevCtrlMode());
         }
     }
 }
@@ -3784,30 +3780,30 @@ void BattleTask::UpdateTarget(BattleCharaTask* chara) {
         return;
     }
     GetHateParam(Config::instance_->mAttractHate.mParamIndex);  // the result is not used
-    if (chara->mAIData.mPrevTarget != chara->mAIData.mTarget) {
-        if (chara->mAIData.mPrevTarget != 0 && chara->mAIData.mPrevTarget->HasAttacker(chara)) {
-            chara->mAIData.mPrevTarget->RemoveAttacker(chara);
+    if (chara->GetAIData()->mPrevTarget != chara->GetAIData()->mTarget) {
+        if (chara->GetAIData()->mPrevTarget != 0 && chara->GetAIData()->mPrevTarget->HasAttacker(chara)) {
+            chara->GetAIData()->mPrevTarget->RemoveAttacker(chara);
         }
-        chara->mLookTarget = chara->mAIData.mTarget;
-        if (Config::instance_->mDetectTime > 0 && chara->mAIData.mTarget != 0 && chara->mAIData.mPrevTarget != 0 &&
-            !chara->mRemote) {
+        chara->SetLookTarget(chara->GetAIData()->mTarget);
+        if (Config::instance_->mDetectTime > 0 && chara->GetAIData()->mTarget != 0 &&
+            chara->GetAIData()->mPrevTarget != 0 && !chara->GetRemote()) {
             chara->StartDetect(Config::instance_->mDetectTime);
         }
     }
-    CharaTask* target = chara->mAIData.mTarget;
-    chara->mAIData.mPrevTarget = target;
+    CharaTask* target = chara->GetAIData()->mTarget;
+    chara->GetAIData()->mPrevTarget = target;
     if (chara->mTargetMode != BattleCharaTask::TARGET_MODE_AUTO) {
         return;
     }
-    chara->mAIData.mTarget = 0;
+    chara->GetAIData()->mTarget = 0;
     bool hasLeader = false;
-    const CharaTask* leader = chara->mAIData.GetLeader();
-    if (chara->mAIData.mJob == db::AITable::JOB_LEADER_GUARD && leader != 0 && leader->IsLiving()) {
+    const CharaTask* leader = chara->GetAIData()->GetLeader();
+    if (chara->GetAIData()->mJob == db::AITable::JOB_LEADER_GUARD && leader != 0 && leader->IsLiving()) {
         hasLeader = true;
     }
     int index = GetCharaIndex(chara);
     HateStruct* hate = &mHate[index];
-    if (index >= 0 && chara->mAIData.mBattleMode > 0 && hate->mKyoroTime <= 0) {
+    if (index >= 0 && chara->GetAIData()->mBattleMode > 0 && hate->mKyoroTime <= 0) {
         GetHateParam(Config::instance_->mAttractHate.mParamIndex);  // the result is not used
         int maxHate = -1;
         int maxIndex = -1;
@@ -3820,11 +3816,11 @@ void BattleTask::UpdateTarget(BattleCharaTask* chara) {
                 break;
             }
         }
-        if (chara->mType == CharaTask::TYPE_FRIEND &&
-            (chara->mStatus.mCondition & CharaStatus::COND_SHADE) == CharaStatus::COND_SHADE &&
+        if (chara->IsFriend() &&
+            chara->GetStatus()->CheckCondition(CharaStatus::COND_SHADE) &&
             PlayerManager::instance_->GetCharaTop() != 0 &&
             PlayerManager::instance_->GetCharaTop() != chara) {
-            chara->mAIData.mTarget = PlayerManager::instance_->GetCharaTop();
+            chara->GetAIData()->mTarget = PlayerManager::instance_->GetCharaTop();
         } else {
             for (int i = 0; i < mCharaNum; i++) {
                 if (!IsEnableTarget(chara, mHate[i].mChara, isTarget)) {
@@ -3835,15 +3831,15 @@ void BattleTask::UpdateTarget(BattleCharaTask* chara) {
                     maxHateAll = value;
                     maxIndexAll = i;
                 }
-                if (chara->mAIData.mTeamAI != 0) {
+                if (chara->GetAIData()->mTeamAI != 0) {
                     BattleCharaTask* other = mHate[i].mChara;
                     int num = other->mTargetedNum;
-                    int max = chara->mAIData.mTeamAI->mAttackerMax;
+                    int max = chara->GetAIData()->mTeamAI->mAttackerMax;
                     if (hasLeader) {
                         max = 1;
                     }
                     if (other->IsLimitAttackers()) {
-                        if (other == chara->mAIData.mTarget) {
+                        if (other == chara->GetAIData()->mTarget) {
                             num--;
                         }
                         if (num >= max) {
@@ -3862,18 +3858,18 @@ void BattleTask::UpdateTarget(BattleCharaTask* chara) {
             int targetIndex = GetCharaIndex(target);
             if (targetIndex >= 0 && target->IsLiving() && !target->IsUntargetable() && !target->IsSameSide(chara, 1) &&
                 !target->IsSwallowed()) {
-                chara->mAIData.mTarget = target;
+                chara->GetAIData()->mTarget = target;
                 int targetHate = hate->CalcHate(targetIndex) + 30;
                 if (hate->CalcHate(maxIndex) > targetHate) {
-                    chara->mAIData.mTarget = mHate[maxIndex].mChara;
+                    chara->GetAIData()->mTarget = mHate[maxIndex].mChara;
                     mNewAttackerNum[maxIndex]++;
                 }
             } else {
-                chara->mAIData.mTarget = mHate[maxIndex].mChara;
+                chara->GetAIData()->mTarget = mHate[maxIndex].mChara;
                 mNewAttackerNum[maxIndex]++;
             }
-            UpdateAttackerNum(chara->mAIData.mPrevTarget);
-            UpdateAttackerNum(chara->mAIData.mTarget);
+            UpdateAttackerNum(chara->GetAIData()->mPrevTarget);
+            UpdateAttackerNum(chara->GetAIData()->mTarget);
         }
     }
 }
@@ -3886,8 +3882,9 @@ bool BattleTask::IsEnableTarget(const CharaTask* chara, const CharaTask* target,
     if (!target->IsLiving() || target->IsUntargetable() || target->IsSameSide(chara, 1) || target->IsSwallowed()) {
         return false;
     }
-    if (target->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
-        (target->mCtrlModeSub == CharaTask::CTRL_SUB_CAUGHT || target->mCtrlModeSub == CharaTask::CTRL_SUB_FALL_DEAD)) {
+    if (target->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM &&
+        (target->GetCtrlModeSub() == CharaTask::CTRL_SUB_CAUGHT ||
+         target->GetCtrlModeSub() == CharaTask::CTRL_SUB_FALL_DEAD)) {
         return false;
     }
     int index = GetCharaIndex(chara);
@@ -3963,13 +3960,13 @@ float BattleTask::GetWeakenedHate(float hate) {
 // its 5.0f (0x8088159C), in front of the constants of 0x80103FD4; the name and body are not proven.
 // Follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
 float BattleTask::GetSurroundEffectScale(const CharaTask* chara) const {
-    return MAX(1.0f, chara->mColliCapsule.mShape.mRadius / 5.0f);
+    return MAX(1.0f, chara->mColliCapsule.GetShape().mRadius / 5.0f);
 }
 
 // 0x80103FD4
 // Works out the parts of the hate that change every frame.
 void BattleTask::UpdateHate() {
-    const Config::HateConfig& config = Config::instance_->mHate;
+    const Config::HateConfig& config = Config::instance_->GetHateConfig();
     GetHateParam(Config::instance_->mAttractHate.mParamIndex);  // the result is not used
     if (mUnk363B4 > 0) {
         mUnk363B4--;
@@ -4000,17 +3997,17 @@ void BattleTask::UpdateHate() {
                 hate.mNoTargetTime--;
             }
             if (hate.mKyoroTime > 0) {
-                if (hate.mChara->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
-                    hate.mChara->mCtrlModeSub == CharaTask::CTRL_SUB_LOOK_AROUND) {
+                if (hate.mChara->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM &&
+                    hate.mChara->GetCtrlModeSub() == CharaTask::CTRL_SUB_LOOK_AROUND) {
                     hate.mKyoroTime--;
                 } else {
                     hate.mKyoroTime = 0;
                 }
             }
             if (config.mIgnoreLongHateEnabled != 0 && hate.mChara != 0) {
-                int race = hate.mChara->mParam->mRace;
+                int race = hate.mChara->GetParam()->mRace;
                 if (config.mIgnoreLongHateValue[race] > 0) {
-                    if (hate.mChara->mAIData.mTarget != hate.mChara->mAIData.mPrevTarget) {
+                    if (hate.mChara->GetAIData()->mTarget != hate.mChara->GetAIData()->mPrevTarget) {
                         hate.mTimer = 0;
                         hate.mIgnoreLongTime = config.mIgnoreLongHateValue[race];
                         if (config.mIgnoreLongHateRand[race] > 0) {
@@ -4027,7 +4024,7 @@ void BattleTask::UpdateHate() {
                     continue;
                 }
                 if (hate.mIgnoreLongTime > 0) {
-                    if (target == hate.mChara->mAIData.mTarget) {
+                    if (target == hate.mChara->GetAIData()->mTarget) {
                         hate.mIgnoreLongRate[j] =
                             MIN(MAX((float)hate.mTimer / (float)hate.mIgnoreLongTime, 0.0f), 1.0f);
                     } else if (hate.mIgnoreLongRate[j] > 0.0f) {
@@ -4036,12 +4033,12 @@ void BattleTask::UpdateHate() {
                 } else {
                     hate.mIgnoreLongRate[j] = 0.0f;
                 }
-                hate.mDistance[j] = (hate.mChara->mPosition - target->mPosition).GetLength();
-                if (target->mAttractHate) {
+                hate.mDistance[j] = (hate.mChara->GetPosition() - target->GetPosition()).GetLength();
+                if (target->GetAttractHate()) {
                     float start = 12000.0f;
                     float end = 15000.0f;
                     float rate = GetFalloff(hate.mDistance[j], start, end);
-                    if (target != hate.mChara->mAIData.mTarget && hate.mIgnoreLongRate[j] > 0.05f) {
+                    if (target != hate.mChara->GetAIData()->mTarget && hate.mIgnoreLongRate[j] > 0.05f) {
                         rate = 0.0f;
                     }
                     if (rate > 0.0f) {
@@ -4054,8 +4051,8 @@ void BattleTask::UpdateHate() {
                         }
                         hate.mAttractHate[j] = value * timeRate;
                         if (hate.mChara != 0 &&
-                            (hate.mChara->mStatus.mCondition & CharaStatus::COND_HATE) != CharaStatus::COND_HATE) {
-                            if (hate.mDistance[j] < mHateAttRange || hate.mChara->mAIData.mTarget == target ||
+                            !hate.mChara->GetStatus()->CheckCondition(CharaStatus::COND_HATE)) {
+                            if (hate.mDistance[j] < mHateAttRange || hate.mChara->GetAIData()->mTarget == target ||
                                 (hate.mChara->mPointFlags & gs::NpcSetPoint::FLAG_ATTRACT_FAR) ==
                                 gs::NpcSetPoint::FLAG_ATTRACT_FAR ||
                                 GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_GATHERING_FAR) > 0) {
@@ -4077,16 +4074,16 @@ void BattleTask::UpdateHate() {
                     hate.mAttractHateTime < target->GetProvokeStartTime()) {
                     provoker = target;
                 }
-                const CharaTask* leader = hate.mChara->mAIData.GetLeader();
-                if (leader != 0 && leader->IsLiving() && leader->mAttractHate &&
-                    (hate.mChara->mAIData.mJob == db::AITable::JOB_ATTACK_MAGIC ||
-                     hate.mChara->mAIData.mJob == db::AITable::JOB_SWORD)) {
+                const CharaTask* leader = hate.mChara->GetAIData()->GetLeader();
+                if (leader != 0 && leader->IsLiving() && leader->GetAttractHate() &&
+                    (hate.mChara->GetAIData()->mJob == db::AITable::JOB_ATTACK_MAGIC ||
+                     hate.mChara->GetAIData()->mJob == db::AITable::JOB_SWORD)) {
                     atn::Vector3 position;
                     atn::Vector3 direction(0.0f, 0.0f, 25.0f);
-                    position = leader->mPosition;
-                    direction.Transform(atn::RotMatrix('y', leader->mRotation.y));
+                    position = leader->GetPosition();
+                    direction.Transform(atn::RotMatrix('y', leader->GetRotation().y));
                     position += direction;
-                    float rate = GetFalloff((position - target->mPosition).GetLength(), 50.0f, 150.0f);
+                    float rate = GetFalloff((position - target->GetPosition()).GetLength(), 50.0f, 150.0f);
                     if (rate > 0.0f) {
                         int value = (int)(100.0f * rate + 50.0f);
                         value += hate.mHateRand;
@@ -4094,22 +4091,22 @@ void BattleTask::UpdateHate() {
                         hate.mAttractHate[j] += (int)(value * valueRate);
                     }
                 }
-                if (target->mChantFrame > 10.0f) {
+                if (target->GetChantFrame() > 10.0f) {
                     if (gManager2 == 0) {
                         if (target->mType == CharaTask::TYPE_ENEMY) {
                             hate.mSkillHate[j] = 0;
                             hate.mSkillHateTime[j] = 0;
                         } else {
-                            if (target->mSkill != 0) {
-                                hate.mSkillHate[j] = target->mSkill->mHate;
+                            if (target->GetSkill() != 0) {
+                                hate.mSkillHate[j] = target->GetSkill()->mHate;
                             } else {
                                 hate.mSkillHate[j] = 220;
                             }
-                            if (hate.mChara->mMainArms != 0 &&
-                                hate.mChara->mMainArms->mCategory != ArmsParam::CATEGORY_CROSSBOW) {
+                            if (hate.mChara->HasMainArms() &&
+                                hate.mChara->GetMainArms()->GetCategory() != ArmsParam::CATEGORY_CROSSBOW) {
                                 hate.mSkillHate[j] = 0.4f * hate.mSkillHate[j];
                             }
-                            int type = db::GetPlayerTypeFromCharaId(target->mCharaId);
+                            int type = db::GetPlayerTypeFromCharaId(target->GetCharaId());
                             if ((type >= 9 && type <= 10) || type == 1) {
                                 hate.mSkillHate[j] = 0.7f * hate.mSkillHate[j];
                             }
@@ -4123,11 +4120,11 @@ void BattleTask::UpdateHate() {
                 if (hate.mSkillHateTime[j] > 0) {
                     hate.mSkillHateTime[j]--;
                 }
-                if ((target->mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+                if (target->GetStatus()->CheckCondition(CharaStatus::COND_DEAD)) {
                     hate.mSkillHate[j] = 0;
                     hate.mSkillHateTime[j] = 0;
                 }
-                if (target->mType == CharaTask::TYPE_PLAYER && target->GetHide() && !target->IsHidingAtSide()) {
+                if (target->IsPlayer() && target->GetHide() && !target->IsHidingAtSide()) {
                     hate.mSkillHate[j] = GetWeakenedHate(hate.mSkillHate[j]);
                     for (int k = 0; k < hate.mDamageHateNum; k++) {
                         if (hate.mDamageHate[k] > 0 && j == hate.mDamageHateIndex[k]) {
@@ -4135,12 +4132,13 @@ void BattleTask::UpdateHate() {
                         }
                     }
                 }
-                if (hate.mChara->mAIData.mActMode == CharaAIData::ACT_GUARD && hate.mChara->mAIData.mGuardTarget != 0 &&
-                    hate.mChara->mAIData.mGuardTarget == target->mAIData.mTarget) {
+                if (hate.mChara->GetAIData()->mActMode == CharaAIData::ACT_GUARD &&
+                    hate.mChara->GetAIData()->mGuardTarget != 0 &&
+                    hate.mChara->GetAIData()->mGuardTarget == target->GetAIData()->mTarget) {
                     hate.mDistance[j] *= 0.5f;
                 }
                 hate.mBonusHate[j] = 0;
-                if (hate.mChara->mType == CharaTask::TYPE_FRIEND) {
+                if (hate.mChara->IsFriend()) {
                     const AiTarget* aiTarget =
                         AIManager::Instance() != 0 ? AIManager::Instance()->FindTarget(hate.mChara, 0) : 0;
                     const AiTarget* aiTarget2 =
@@ -4150,8 +4148,8 @@ void BattleTask::UpdateHate() {
                         hate.mBonusHate[j] += 2000;
                     } else if (aiTarget2 != 0) {
                         hate.mBonusHate[j] += (aiTarget2->mUnk2C + 1) * 200;
-                    } else if (player != 0 && (player->mLookTarget == target || player == target->mComboAttacker)) {
-                        if (player->mAttractHate) {
+                    } else if (player != 0 && (player->GetLookTarget() == target || player == target->mComboAttacker)) {
+                        if (player->GetAttractHate()) {
                             int job = hate.mChara->mParam != 0 ? hate.mChara->mParam->mJob : -1;
                             if (job != 3) {
                                 if (job == 2) {
@@ -4179,7 +4177,7 @@ void BattleTask::UpdateHate() {
                     PlayerTask* player = PlayerManager::instance_->FindByKey(db::PLAYER_TYPE_TASHA);
                     if (player != 0 && player->IsLiving() && !player->IsUntargetable()) {
                         float distance = (hate.mChara->mPosition - attractor->mPosition).GetSquareLength();
-                        float distance2 = (hate.mChara->mPosition - player->mPosition).GetSquareLength();
+                        float distance2 = (hate.mChara->GetPosition() - player->GetPosition()).GetSquareLength();
                         if (distance > 0.8f * distance2) {
                             hate.mAttractHate[GetCharaIndex(attractor)] = 0;
                             attractor = 0;
@@ -4195,7 +4193,7 @@ void BattleTask::UpdateHate() {
                     hate.mBonusHate[GetCharaIndex(provoker)] = 0;
                 }
             }
-            if ((hate.mChara->mStatus.mCondition & CharaStatus::COND_HATE) == CharaStatus::COND_HATE) {
+            if (hate.mChara->GetStatus()->CheckCondition(CharaStatus::COND_HATE)) {
                 if (attractor == 0) {
                     hate.mChara->SetAttractState(0);
                     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
@@ -4205,19 +4203,18 @@ void BattleTask::UpdateHate() {
                     hate.mAttractHateTime = 0;
                 }
             } else if (attractor != 0 &&
-                       (hate.mChara->mCharaFlags & CharaTask::CHARA_FLAG_INVINCIBLE) !=
-                       CharaTask::CHARA_FLAG_INVINCIBLE) {
+                       !hate.mChara->CheckFlag(CharaTask::CHARA_FLAG_INVINCIBLE)) {
                 if (hate.mChara->mType == CharaTask::TYPE_ENEMY) {
                     hate.mChara->ReactToAttractHate(attractor);
                 }
                 hate.mChara->SetAttractState(1);
-                if ((hate.mChara->mStatus.mCondition & CharaStatus::COND_HATE) == CharaStatus::COND_HATE) {
+                if (hate.mChara->GetStatus()->CheckCondition(CharaStatus::COND_HATE)) {
                     attractor->mStatus.AddExplosion(Config::instance_->mAttractHate.mExplsnAddHateAtt);
                 }
-                if (hate.mKyoroTime > 0 && hate.mChara->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
-                    hate.mChara->mCtrlModeSub == CharaTask::CTRL_SUB_LOOK_AROUND) {
+                if (hate.mKyoroTime > 0 && hate.mChara->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM &&
+                    hate.mChara->GetCtrlModeSub() == CharaTask::CTRL_SUB_LOOK_AROUND) {
                     hate.mKyoroTime = 0;
-                    hate.mChara->SetControlMode(hate.mChara->mPrevCtrlMode);
+                    hate.mChara->SetControlMode(hate.mChara->GetPrevCtrlMode());
                 }
                 hate.mAttractHateTime = attractor->mAttractHateParam.mStartTime;
             }
@@ -4225,7 +4222,7 @@ void BattleTask::UpdateHate() {
         if (hate.mChara->mType != CharaTask::TYPE_ENEMY && hate.mChara->GetHide() && !hate.mChara->IsHidingAtSide()) {
             hate.mHatedRate = MIN(MAX(hate.mHatedRate - 1.0f / 15.0f, 0.0f), 1.0f);
         } else if (hate.mChara->GetType() == CharaTask::TYPE_PLAYER &&
-                   hate.mChara->mCtrlMode == CharaTask::CONTROL_MODE_LOCK) {
+                   hate.mChara->GetCtrlMode() == CharaTask::CONTROL_MODE_LOCK) {
             hate.mHatedRate = MIN(MAX(hate.mHatedRate - 1.0f / 15.0f * 0.2f, 0.0f), 1.0f);
         } else {
             hate.mHatedRate = MIN(MAX(hate.mHatedRate + 1.0f / 15.0f, 0.0f), 1.0f);
@@ -4263,10 +4260,10 @@ void BattleTask::UpdateHateLines(int a) {
     }
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     if (mDrawHateArrow > 0 && SetConfig::instance_->mDrawHateLine != 0) {
-        int mode = SetConfig::instance_->mBattleUI.mDrawHateLine;
+        int mode = SetConfig::instance_->GetBattleUI().mDrawHateLine;
         if (mode == 1) {
-            if (player->mAttractHate) {
-                if ((player->mStatus.mCondition & CharaStatus::COND_SHADE) == CharaStatus::COND_SHADE) {
+            if (player->GetAttractHate()) {
+                if (player->GetStatus()->CheckCondition(CharaStatus::COND_SHADE)) {
                     DrawHateLine(player, 0);
                 }
                 for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0;
@@ -4280,7 +4277,7 @@ void BattleTask::UpdateHateLines(int a) {
                 }
             }
         } else if (mode == 2) {
-            if ((player->mStatus.mCondition & CharaStatus::COND_SHADE) == CharaStatus::COND_SHADE) {
+            if (player->GetStatus()->CheckCondition(CharaStatus::COND_SHADE)) {
                 DrawHateLine(player, 0);
             }
             for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
@@ -4304,9 +4301,9 @@ void BattleTask::UpdateHateLines(int a) {
         HateLine& line = mHateLine[i];
         if ((line.mFlags & HateLine::FLAG_WAS_SHOWN) == HateLine::FLAG_WAS_SHOWN &&
             (line.mFlags & HateLine::FLAG_SHOWN) != HateLine::FLAG_SHOWN) {
-            atn::EffectManager::instance_->mDisableCallback = 1;
+            atn::EffectManager::instance_->SetDisableCallback(1);
             atn::EffectManager::instance_->GroupClear(&line, 0, 0);
-            atn::EffectManager::instance_->mDisableCallback = 0;
+            atn::EffectManager::instance_->SetDisableCallback(0);
         }
     }
 }
@@ -4366,7 +4363,7 @@ void BattleTask::PlayVanishEfp(const atn::ModelBase* model) {
 // 0x80105C9C
 void BattleTask::PlayAttractHateChargeEfp(const CharaTask* chara, const atn::ModelBase* model) {
     atn::eff::nbEffGroup(chara, 3);
-    if (db::GetPlayerTypeFromCharaId(chara->mCharaId) == db::PLAYER_TYPE_QUARK) {
+    if (db::GetPlayerTypeFromCharaId(chara->GetCharaId()) == db::PLAYER_TYPE_QUARK) {
         atn::EffectManager::instance_->PlayEfp(mAttractHateChargeEfp2, model, 1.0f);
     } else {
         atn::EffectManager::instance_->PlayEfp(mAttractHateChargeEfp, model, 1.0f);
@@ -4376,7 +4373,7 @@ void BattleTask::PlayAttractHateChargeEfp(const CharaTask* chara, const atn::Mod
 // 0x80105DCC
 void BattleTask::PlayAttractHateStartEfp(const CharaTask* chara, const atn::ModelBase* model, int no) {
     atn::eff::nbEffGroup(chara, 4);
-    if (db::GetPlayerTypeFromCharaId(chara->mCharaId) == db::PLAYER_TYPE_QUARK) {
+    if (db::GetPlayerTypeFromCharaId(chara->GetCharaId()) == db::PLAYER_TYPE_QUARK) {
         atn::EffectManager::instance_->PlayEfp(mAttractHateStartEfp2, model, 1.0f);
     } else {
         // BUG: the upper limit is one too high; both callers pass 1.
@@ -4394,7 +4391,7 @@ void BattleTask::StopAttractHateStartEfp(const CharaTask* chara) {
 // 0x80105F4C
 void BattleTask::PlayAttractHateEfp(const CharaTask* chara, const atn::ModelBase* model) {
     atn::eff::nbEffGroup(chara, 3);
-    if (db::GetPlayerTypeFromCharaId(chara->mCharaId) == db::PLAYER_TYPE_QUARK) {
+    if (db::GetPlayerTypeFromCharaId(chara->GetCharaId()) == db::PLAYER_TYPE_QUARK) {
         atn::EffectManager::instance_->PlayEfp(mAttractHateEfp2, model, 1.0f);
     } else {
         atn::EffectManager::instance_->PlayEfp(mAttractHateEfp, model, 1.0f);
@@ -4409,7 +4406,7 @@ void BattleTask::StopAttractHateEfp(const CharaTask* chara) {
 // 0x8010608C
 void BattleTask::PlayAttractHateEndEfp(const CharaTask* chara, const atn::ModelBase* model) {
     atn::eff::nbEffGroup(chara, 3);
-    if (db::GetPlayerTypeFromCharaId(chara->mCharaId) == db::PLAYER_TYPE_QUARK) {
+    if (db::GetPlayerTypeFromCharaId(chara->GetCharaId()) == db::PLAYER_TYPE_QUARK) {
         atn::EffectManager::instance_->PlayEfp(mAttractHateEndEfp2, model, 1.0f);
     } else {
         atn::EffectManager::instance_->PlayEfp(mAttractHateEndEfp, model, 1.0f);
@@ -4420,7 +4417,7 @@ void BattleTask::PlayAttractHateEndEfp(const CharaTask* chara, const atn::ModelB
 void BattleTask::PlayExplosionLevelEfp(const CharaTask* chara, const atn::ModelBase* model, int level) {
     atn::eff::nbEffGroup(chara, 30);
     atn::EffectManager::instance_->mDirector.mFadeNear = 1;
-    if (db::GetPlayerTypeFromCharaId(chara->mCharaId) == db::PLAYER_TYPE_QUARK) {
+    if (db::GetPlayerTypeFromCharaId(chara->GetCharaId()) == db::PLAYER_TYPE_QUARK) {
         atn::EffectManager::instance_->PlayEfp(mExplosionLevelEfp2[level], model, 0, atn::constant::VEC3_ZERO,
                                                atn::constant::VEC3_ZERO, 1.0f, atn::Color(1.0f, 0.0f, 0.0f, 1.0f), -1,
                                                -1, 1);
@@ -4491,7 +4488,7 @@ void BattleTask::PlayDefenseDownStartEfp(const CharaTask* chara, const atn::Mode
 
 // 0x80106878
 void BattleTask::PlayAttackMotionEfp(CharaTask* chara) {
-    atn::Model* model = &chara->mModel;
+    atn::Model* model = chara->GetModel();
     const atn::Motion* motion = model->GetMotion(model->GetMotionNo(0));
     if (motion == 0) {
         return;
@@ -4518,7 +4515,7 @@ void BattleTask::PlayAttackMotionEfp(CharaTask* chara) {
     }
     atn::eff::nbEffGroup(chara, 9);
     atn::EffectManager::instance_->PlayEfp(mAttackMotionEfp[no], model, 1.0f);
-    const Arms* arms = chara->mMainArms;
+    const Arms* arms = chara->GetMainArms();
     if (arms != 0 && arms->HasSp(db::wp::SP_COND_ATTACK, -1, db::wp::SP_TYPE_HANA, -1)) {
         PlayApplyEfp(9004, chara, 9, model, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f,
                      atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
@@ -4591,7 +4588,7 @@ void BattleTask::RemoveBetoModel(const CharaTask* chara) {
 // 0x8010743C
 void BattleTask::PlayAimEff(const atn::Vector3* position, int restart, float scale) {
     mAimEffState = 1;
-    atn::EffectManager::instance_->mDisableCallback = 1;
+    atn::EffectManager::instance_->SetDisableCallback(1);
     if (restart != 0) {
         atn::EffectManager::instance_->GroupClear(&mAimEff, 0, 0);
     }
@@ -4601,7 +4598,7 @@ void BattleTask::PlayAimEff(const atn::Vector3* position, int restart, float sca
         atn::eff::nbEffGroup(&mAimEff, 0);
         atn::EffectManager::instance_->PlayEx(&mAimEff, -1, 6, position, 0, 0, scale / 15.0f, &color, 0, -1, 1);
     }
-    atn::EffectManager::instance_->mDisableCallback = 0;
+    atn::EffectManager::instance_->SetDisableCallback(0);
 }
 
 // 0x80107574
@@ -4611,7 +4608,7 @@ void BattleTask::StopAimEff() {
 
 // 0x80107584
 void BattleTask::UpdateAimEff() {
-    atn::EffectManager::instance_->mDisableCallback = 1;
+    atn::EffectManager::instance_->SetDisableCallback(1);
     switch (mAimEffState) {
     case 1: {
         mAimEffAlpha = MIN(1.0f, mAimEffAlpha + 0.1f);
@@ -4632,7 +4629,7 @@ void BattleTask::UpdateAimEff() {
         break;
     }
     }
-    atn::EffectManager::instance_->mDisableCallback = 0;
+    atn::EffectManager::instance_->SetDisableCallback(0);
 }
 
 // 0x801076D0
@@ -4711,17 +4708,17 @@ void BattleTask::StopBetoEfp(const atn::ModelBase* model) {
 
 // 0x80107BE8
 void BattleTask::PlayCurseEffect(const CharaTask* chara, const atn::ModelBase* model) {
-    atn::EffectManager::instance_->mDirector.mKind = 2;
+    atn::EffectManager::instance_->SetKind(2);
     atn::eff::nbEffGroup(chara, 27);
     atn::EffectManager::instance_->PlayEfp(mCurseEfp, model, 1.0f);
-    atn::EffectManager::instance_->mDirector.mKind = 0;
+    atn::EffectManager::instance_->SetKind(0);
 }
 
 // 0x80107CA8
 void BattleTask::StopCurseEffect(const CharaTask* chara, unsigned int stop) {
-    atn::EffectManager::instance_->mDirector.mKind = 2;
+    atn::EffectManager::instance_->SetKind(2);
     atn::EffectManager::instance_->GroupClear(chara, 27, stop);
-    atn::EffectManager::instance_->mDirector.mKind = 0;
+    atn::EffectManager::instance_->SetKind(0);
 }
 
 // 0x80107CEC
@@ -4847,19 +4844,19 @@ int BattleTask::HateStruct::CalcHate(int index) const {
         const Config::HateConfig* config;
         int hate = mHate[index];
         GetHateParam(Config::instance_->mAttractHate.mParamIndex);  // the result is not used
-        config = &Config::Order()->mHate;
+        config = &Config::Order()->GetHateConfig();
         const CharaTask* target = BattleTask::instance_ != 0 ? BattleTask::instance_->GetChara(index) : 0;
         const CharaTask* center;
-        if (mChara->mAIData.mJob == db::AITable::JOB_LEADER_GUARD) {
-            center = mChara->mAIData.GetLeader();
+        if (mChara->GetAIData()->mJob == db::AITable::JOB_LEADER_GUARD) {
+            center = mChara->GetAIData()->GetLeader();
         } else {
             center = mChara;
         }
-        if (mChara != 0 && (mChara->mStatus.mCondition & CharaStatus::COND_HATE) != CharaStatus::COND_HATE &&
-            mChara->mAIData.mTargetType == 1 && center != 0 &&
+        if (mChara != 0 && !mChara->GetStatus()->CheckCondition(CharaStatus::COND_HATE) &&
+            mChara->GetAIData()->mTargetType == 1 && center != 0 &&
             center->IsLiving()) {
             float limit = 120.0f;
-            float distance = (center->mPosition - target->mPosition).GetLength();
+            float distance = (center->GetPosition() - target->GetPosition()).GetLength();
             if (distance < limit) {
                 hate += (int)((limit - distance) * 3.0f);
             }
@@ -4868,7 +4865,7 @@ int BattleTask::HateStruct::CalcHate(int index) const {
                     hate += mDamageHate[i] / 2;
                 }
             }
-            if (target->mType == CharaTask::TYPE_PLAYER) {
+            if (target->IsPlayer()) {
                 hate = MAX(hate - config->mPlayerMinusHate, 0);
             }
             if (BattleTask::instance_ != 0) {
@@ -4879,10 +4876,10 @@ int BattleTask::HateStruct::CalcHate(int index) const {
             return hate;
         }
         float range = 500.0f;
-        if ((mChara->mStatus.mCondition & CharaStatus::COND_DARKNESS) == CharaStatus::COND_DARKNESS) {
+        if (mChara->GetStatus()->CheckCondition(CharaStatus::COND_DARKNESS)) {
             range *= 0.1f;
         }
-        if (mChara->mAIData.mTargetType == 1) {
+        if (mChara->GetAIData()->mTargetType == 1) {
             range = 50.0f;
         }
         float distance = mDistance[index];
@@ -4894,7 +4891,7 @@ int BattleTask::HateStruct::CalcHate(int index) const {
                 hate += mDamageHate[i];
             }
         }
-        if ((mChara->mStatus.mCondition & CharaStatus::COND_HATE) == CharaStatus::COND_HATE) {
+        if (mChara->GetStatus()->CheckCondition(CharaStatus::COND_HATE)) {
             hate += mAttractHate[index];
         }
         if (distance < range && mSkillHateTime[index] > 0) {
@@ -4962,20 +4959,20 @@ void BattleTask::HateStruct::RemoveDamageHate(int index, int all) {
 
 // 0x80108A54
 void BattleTask::UpdateLookTarget(CharaTask* chara) {
-    UpdateLookTarget(chara, chara->mRotation);
+    UpdateLookTarget(chara, chara->GetRotation());
 }
 
 // 0x80108A5C
 void BattleTask::UpdateLookTarget(CharaTask* chara, const atn::Vector3& rotation) {
-    CharaTask* target = chara->mLookTarget;
+    CharaTask* target = chara->GetLookTarget();
     const Config* config = Config::Order();
     if (target != 0) {
         if (!target->IsLiving()) {
             target = 0;
-        } else if ((target->mPosition - chara->mPosition).GetSquareLength() >
-                       config->mPlayer.mLockOnReleaseLen * config->mPlayer.mLockOnReleaseLen &&
-                   (target->mCtrlMode != CharaTask::CONTROL_MODE_PROGRAM ||
-                    target->mCtrlModeSub != CharaTask::CTRL_SUB_MAGIC)) {
+        } else if ((target->GetPosition() - chara->GetPosition()).GetSquareLength() >
+                       config->GetPlayerConfig().mLockOnReleaseLen * config->GetPlayerConfig().mLockOnReleaseLen &&
+                   (target->GetCtrlMode() != CharaTask::CONTROL_MODE_PROGRAM ||
+                    target->GetCtrlModeSub() != CharaTask::CTRL_SUB_MAGIC)) {
             target = 0;
         }
     }
@@ -4985,13 +4982,13 @@ void BattleTask::UpdateLookTarget(CharaTask* chara, const atn::Vector3& rotation
         target = 0;
     }
     if (target == 0) {
-        CharaTask* newTarget =
-            FindTargetInDirection(chara, rotation, 0, 1, config->mPlayer.mLockOnLen, config->mPlayer.mLockOnTheta);
+        CharaTask* newTarget = FindTargetInDirection(chara, rotation, 0, 1, config->GetPlayerConfig().mLockOnLen,
+                                                     config->GetPlayerConfig().mLockOnTheta);
         if (newTarget != 0) {
             target = newTarget;
         }
     }
-    chara->mLookTarget = target;
+    chara->SetLookTarget(target);
 }
 
 // 0x80108C10
@@ -5001,44 +4998,45 @@ void BattleTask::PopupDamage(Battle::ApplyResult& result, const atn::Vector3& po
         return;
     }
     if (gManager2 == 0) {
-        if (target != 0 && (target->mType == CharaTask::TYPE_PLAYER || target->mType == CharaTask::TYPE_FRIEND) &&
-            SetConfig::instance_->mBattleUI.mDrawFriendPopup == 0) {
+        if (target != 0 && (target->IsPlayer() || target->IsFriend()) &&
+            SetConfig::instance_->GetBattleUI().mDrawFriendPopup == 0) {
             return;
         }
-        if (target != 0 && target->mType == CharaTask::TYPE_ENEMY &&
-            SetConfig::instance_->mBattleUI.mDrawEnemyPopup == 0) {
+        if (target != 0 && target->IsEnemy() &&
+            SetConfig::instance_->GetBattleUI().mDrawEnemyPopup == 0) {
             return;
         }
     } else {
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
-        if (attacker != 0 && !attacker->mRemote) {
+        if (attacker != 0 && !attacker->GetRemote()) {
             if (gManager2->GetMode() != MP::GAME_MODE_RAID) {
                 if (player != 0) {
                     if (target != 0 && target->IsSameSide(player, 1) &&
-                        SetConfig::instance_->mBattleUI.mDrawFriendPopup == 0) {
+                        SetConfig::instance_->GetBattleUI().mDrawFriendPopup == 0) {
                         return;
                     }
                     if (target != 0 && !target->IsSameSide(player, 1) &&
-                        SetConfig::instance_->mBattleUI.mDrawEnemyPopup == 0) {
+                        SetConfig::instance_->GetBattleUI().mDrawEnemyPopup == 0) {
                         return;
                     }
                 }
             } else {
                 if (gManager2->FindPlayerByChara(target) != 0 &&
-                    SetConfig::instance_->mBattleUI.mDrawFriendPopup == 0) {
+                    SetConfig::instance_->GetBattleUI().mDrawFriendPopup == 0) {
                     return;
                 }
-                if (gManager2->FindEntryByChara(target) != 0 && SetConfig::instance_->mBattleUI.mDrawEnemyPopup == 0) {
+                if (gManager2->FindEntryByChara(target) != 0 &&
+                    SetConfig::instance_->GetBattleUI().mDrawEnemyPopup == 0) {
                     return;
                 }
             }
         } else if (player != 0) {
             if (attacker != 0 && !attacker->IsSameSide(player, 1) &&
-                SetConfig::instance_->mBattleUI.mDrawFriendPopup == 0) {
+                SetConfig::instance_->GetBattleUI().mDrawFriendPopup == 0) {
                 return;
             }
             if (attacker != 0 && attacker->IsSameSide(player, 1) &&
-                SetConfig::instance_->mBattleUI.mDrawEnemyPopup == 0) {
+                SetConfig::instance_->GetBattleUI().mDrawEnemyPopup == 0) {
                 return;
             }
         }
@@ -5050,12 +5048,12 @@ void BattleTask::PopupDamage(Battle::ApplyResult& result, const atn::Vector3& po
         amount = -amount;
     }
     int sizeType = 1;
-    if (attacker != 0 && attacker->mType == CharaTask::TYPE_PLAYER && type != 1) {
+    if (attacker != 0 && attacker->IsPlayer() && type != 1) {
         sizeType = 0;
     }
     if ((flags & AttackInfo::FLAG_GUARD_BREAK) == AttackInfo::FLAG_GUARD_BREAK) {
         flags &= ~AttackInfo::FLAG_GUARDED;
-        if (target != 0 && target->mType == CharaTask::TYPE_PLAYER) {
+        if (target != 0 && target->IsPlayer()) {
             sizeType = 0;
         }
     }
@@ -5193,15 +5191,16 @@ void BattleTask::AddLogEvent(int kind, const CharaTask* chara, int value, int nu
         case LOG_EVENT_ENEMY_BAD_CONDITION_REGIST:
         case LOG_EVENT_FRIEND_BAD_CONDITION_REGIST:
         case LOG_EVENT_REVIVE: {
-            const db::CharaIdTable* table = chara->mIdTable;
+            const db::CharaIdTable* table = chara->GetCharaIdTable();
             atn::swprintf(text, gGameTextList->GetText(line.mTextId), table->mName);
             break;
         }
         case LOG_EVENT_ENEMY_SKILL:
         case LOG_EVENT_FRIEND_SKILL: {
             const db::Skill* skill = db::GetSkill(value);
-            if (skill != 0 && chara != 0 && chara->mIdTable != 0) {
-                atn::swprintf(text, gGameTextList->GetText(line.mTextId), chara->mIdTable->mName, skill->mName);
+            if (skill != 0 && chara != 0 && chara->GetCharaIdTable() != 0) {
+                atn::swprintf(text, gGameTextList->GetText(line.mTextId), chara->GetCharaIdTable()->mName,
+                              skill->mName);
             } else {
                 atn::swprintf(text, gGameTextList->GetText(ID_LOG_NO_SKILL), value);
             }
@@ -5209,17 +5208,17 @@ void BattleTask::AddLogEvent(int kind, const CharaTask* chara, int value, int nu
         }
         case LOG_EVENT_FRIEND_GROWTH_SKILL: {
             const db::SkillGrowth* growth = db::GetSkillGrowth(value);
-            if (growth != 0 && chara != 0 && chara->mIdTable != 0) {
+            if (growth != 0 && chara != 0 && chara->GetCharaIdTable() != 0) {
                 const wchar_t* name = growth->mName.c_str();
-                atn::swprintf(text, gGameTextList->GetText(line.mTextId), chara->mIdTable->mName, name);
+                atn::swprintf(text, gGameTextList->GetText(line.mTextId), chara->GetCharaIdTable()->mName, name);
             } else {
                 atn::swprintf(text, gGameTextList->GetText(ID_LOG_NO_SKILL), value);
             }
             break;
         }
         case LOG_EVENT_GROWTH_LEVEL:
-            if (chara != 0 && chara->mIdTable != 0) {
-                atn::swprintf(text, gGameTextList->GetText(line.mTextId), chara->mIdTable->mName, value);
+            if (chara != 0 && chara->GetCharaIdTable() != 0) {
+                atn::swprintf(text, gGameTextList->GetText(line.mTextId), chara->GetCharaIdTable()->mName, value);
             }
             break;
         case LOG_EVENT_GROWTH_HP:
@@ -5236,15 +5235,15 @@ void BattleTask::AddLogEvent(int kind, const CharaTask* chara, int value, int nu
         case LOG_EVENT_DOPING_SKILL_HASTE:
         case LOG_EVENT_DOPING_SKILL_GATHERING:
         case LOG_EVENT_DOPING_ARROW_DAMAGE: {
-            const db::CharaIdTable* table = chara->mIdTable;
+            const db::CharaIdTable* table = chara->GetCharaIdTable();
             atn::swprintf(text, gGameTextList->GetText(line.mTextId), table->mName, value);
             break;
         }
         case LOG_EVENT_LEARN_SKILL: {
             const db::SkillGrowth* growth = db::GetSkillGrowth(value);
-            if (chara != 0 && chara->mIdTable != 0 && growth != 0) {
+            if (chara != 0 && chara->GetCharaIdTable() != 0 && growth != 0) {
                 const wchar_t* name = growth->mName.c_str();
-                atn::swprintf(text, gGameTextList->GetText(line.mTextId), chara->mIdTable->mName, name);
+                atn::swprintf(text, gGameTextList->GetText(line.mTextId), chara->GetCharaIdTable()->mName, name);
             }
             break;
         }
@@ -5273,7 +5272,7 @@ void BattleTask::AddWeaponSPLog(const db::wp::SP* sp, const CharaTask* chara) {
     wchar_t name[256];
     memset(name, 0, sizeof(name));
     if (MakeSpTypeText(name, sp)) {
-        atn::swprintf(text, format, chara->mIdTable->mName, name);
+        atn::swprintf(text, format, chara->GetCharaIdTable()->mName, name);
     }
     if (text[0] != 0) {
         LogMessageTask::instance_->AddMessage(text, 0xFFCCCCCC, LogMessageTask::LogMessage::FLAG_NO_REPEAT, 0);
@@ -5282,13 +5281,13 @@ void BattleTask::AddWeaponSPLog(const db::wp::SP* sp, const CharaTask* chara) {
 
 // 0x80109950
 atn::Vector3 BattleTask::CalcBattlePosition(CharaTask* chara) {
-    CharaTask* target = chara->mAIData.mTarget;
+    CharaTask* target = chara->GetAIData()->mTarget;
     if (target == 0) {
-        return chara->mPosition;
+        return chara->GetPosition();
     }
     atn::static_vector<CharaTask::SurroundChara, 8>& list = target->GetSurroundCharas();
     if (list.size() <= 1) {
-        return chara->mPosition;
+        return chara->GetPosition();
     }
     int num = list.size();
     bool found = false;
@@ -5299,24 +5298,24 @@ atn::Vector3 BattleTask::CalcBattlePosition(CharaTask* chara) {
         }
     }
     if (!found) {
-        return chara->mPosition;
+        return chara->GetPosition();
     }
-    float rotation = target->mRotation.y;
+    float rotation = target->GetRotation().y;
     float nearest = 1e16f;
     CharaTask* center = 0;
     float angle = 0.0f;
     unsigned int i;
     for (i = 0; i < list.size(); i++) {
         const CharaTask::SurroundChara& surround = list[i];
-        atn::Vector3 diff = surround.mChara->mPosition - target->mPosition;
+        atn::Vector3 diff = surround.mChara->GetPosition() - target->GetPosition();
         float distance = diff.GetSquareLength();
         CharaTask* other = surround.mChara;
-        if (other->mType == CharaTask::TYPE_PLAYER) {
+        if (other->IsPlayer()) {
             angle = surround.mAngle;
             center = other;
             break;
         }
-        if (other->mType == CharaTask::TYPE_ENEMY && other->mCharaId < 100) {
+        if (other->IsEnemy() && other->GetCharaId() < 100) {
             angle = surround.mAngle;
             center = other;
             break;
@@ -5333,11 +5332,11 @@ atn::Vector3 BattleTask::CalcBattlePosition(CharaTask* chara) {
         sum += surround.mChara->GetSurroundZocAngle();
     }
     if (sum < 2.0f * (float)M_PI) {
-        return chara->mPosition;
+        return chara->GetPosition();
     }
     float scale = 2.0f * (float)M_PI / sum;
     if (center == chara) {
-        return chara->mPosition;
+        return chara->GetPosition();
     }
     int index = num - 1;
     for (; index >= 0; index--) {
@@ -5367,8 +5366,8 @@ atn::Vector3 BattleTask::CalcBattlePosition(CharaTask* chara) {
     if (reached) {
         atn::Vector3 position(0.0f, 0.0f, chara->mAITable->mBattleMoveRange);
         position.Transform(atn::RotMatrix('y', atn::NormalizeAngle(rotation + angle - offset)));
-        atn::Vector3 result = target->mPosition + position;
-        result.y = chara->mPosition.y;
+        atn::Vector3 result = target->GetPosition() + position;
+        result.y = chara->GetPosition().y;
         return result;
     }
     for (index = 0; index < num; index++) {
@@ -5398,16 +5397,16 @@ atn::Vector3 BattleTask::CalcBattlePosition(CharaTask* chara) {
     if (reachedNext) {
         atn::Vector3 position(0.0f, 0.0f, chara->mAITable->mBattleMoveRange);
         position.Transform(atn::RotMatrix('y', atn::NormalizeAngle(rotation + angle + offsetNext)));
-        atn::Vector3 result = target->mPosition + position;
-        result.y = chara->mPosition.y;
+        atn::Vector3 result = target->GetPosition() + position;
+        result.y = chara->GetPosition().y;
         return result;
     }
-    return chara->mPosition;
+    return chara->GetPosition();
 }
 
 // 0x80109F7C
 void BattleTask::UpdateEnemyNotice() {
-    if (GameTask::instance_ != 0 && GameTask::instance_->mState != GameTask::STATE_PLAY &&
+    if (GameTask::instance_ != 0 && GameTask::instance_->GetState() != GameTask::STATE_PLAY &&
         GameTask::instance_->IsBattle()) {
         return;
     }
@@ -5418,8 +5417,8 @@ void BattleTask::UpdateEnemyNotice() {
     for (int i = 0; i < mCharaNum; i++) {
         BattleCharaTask* chara = mHate[i].mChara;
         const db::AITable* param = chara->GetAITable();
-        if (!chara->IsLiving() || chara->mType != CharaTask::TYPE_ENEMY || chara->mAIData.mBattleMode > 0 ||
-            param == 0 || chara->mAIData.mPick.HasState()) {
+        if (!chara->IsLiving() || !chara->IsEnemy() || chara->GetAIData()->mBattleMode > 0 ||
+            param == 0 || chara->GetAIData()->mPick.HasState()) {
             continue;
         }
         switch (chara->GetSpecialType()) {
@@ -5435,11 +5434,11 @@ void BattleTask::UpdateEnemyNotice() {
                 break;
         }
         int found = 0;
-        if ((player->mPosition - chara->mPosition).GetSquareLength() <
+        if ((player->GetPosition() - chara->GetPosition()).GetSquareLength() <
             param->mBattleModeRange * param->mBattleModeRange) {
             found = 1;
         }
-        if (chara->mStatus.mBaseParam.mMaxHP - chara->mStatus.mHP > 0.01f) {
+        if (chara->GetStatus()->mBaseParam.mMaxHP - chara->GetStatus()->mHP > 0.01f) {
             found = 1;
         }
         if (found <= 0) {
@@ -5448,10 +5447,10 @@ void BattleTask::UpdateEnemyNotice() {
                 if (other == chara || other->IsFreezeTask() || other->mAIData.mBattleMode == 0) {
                     continue;
                 }
-                if ((chara->mPosition - other->mPosition).GetSquareLength() <
+                if ((chara->GetPosition() - other->GetPosition()).GetSquareLength() <
                     param->mNoticeBattleRange * param->mNoticeBattleRange) {
-                    int action = other->mCtrlModeSub;
-                    if (other->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
+                    int action = other->GetCtrlModeSub();
+                    if (other->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM &&
                         (other->IsAttackAction() || action == CharaTask::CTRL_SUB_CHANT ||
                          action == CharaTask::CTRL_SUB_MAGIC)) {
                         found = 1;
@@ -5465,7 +5464,7 @@ void BattleTask::UpdateEnemyNotice() {
             }
         }
         if (found > 0) {
-            chara->mAIData.mBattleMode = found;
+            chara->GetAIData()->mBattleMode = found;
             chara->StopPointMove();
         }
     }
@@ -5516,10 +5515,10 @@ void BattleTask::SetSurroundEffect(CharaTask* chara) {
     if (PlayerManager::instance_ != 0 && PlayerManager::instance_->GetCharaTop() != 0) {
         enemy = !chara->IsSameSide(PlayerManager::instance_->GetCharaTop(), 1);
     } else {
-        enemy = chara->mType == CharaTask::TYPE_ENEMY;
+        enemy = chara->IsEnemy();
     }
-    if ((chara->mStatus.mCondition & CharaStatus::COND_CHARM) == CharaStatus::COND_CHARM ||
-        (chara->mStatus.mCondition & CharaStatus::COND_SHADE) == CharaStatus::COND_SHADE) {
+    if (chara->GetStatus()->CheckCondition(CharaStatus::COND_CHARM) ||
+        chara->GetStatus()->CheckCondition(CharaStatus::COND_SHADE)) {
         enemy = !enemy;
     }
     int no = enemy ? 0 : 1;
@@ -5534,7 +5533,7 @@ void BattleTask::SetSurroundEffect(CharaTask* chara) {
     param.mPosition.Set(0.0f, 3.0f, 0.0f);
     param.mNode = chara->GetModel()->GetNodeMatrix("neck");
     if (param.mNode == 0) {
-        param.mNode = &chara->mModel.GetMatrix();
+        param.mNode = &chara->GetModel()->GetMatrix();
         float height = chara->mCollisionHeight;
         param.mPosition.y += height;
     }
@@ -5542,7 +5541,7 @@ void BattleTask::SetSurroundEffect(CharaTask* chara) {
     param.mValue = enemy ? 0xFF6496E6 : 0xFFFF2020;
     param.mSizeType = 2;
     gPopupTask->PushPopup(param);
-    if (chara->mType == CharaTask::TYPE_PLAYER && GameTask::instance_ != 0 &&
+    if (chara->IsPlayer() && GameTask::instance_ != 0 &&
         GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_DG010_PROGRESS) >= 7) {
         GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_SURROUND);
     }
@@ -5558,7 +5557,7 @@ void BattleTask::UpdateSurroundEffects() {
             atn::EffectManager::instance_->GroupClear(entry->mChara, 1001, 0);
             atn::EffectManager::instance_->GroupClear(entry->mChara, 1002, 0);
             atn::eff::nbEffGroup(0, 0);
-            const atn::ModelBase* model = &entry->mChara->mModel;
+            const atn::ModelBase* model = entry->mChara->GetModel();
             atn::EffectManager::instance_->PlayEfp(mSurroundEfp[no][2], model, 0, atn::constant::VEC3_ZERO,
                                                    atn::constant::VEC3_ZERO, scale, atn::Color(1.0f, 1.0f, 1.0f, 1.0f),
                                                    -1, -1, 1);
@@ -5569,7 +5568,7 @@ void BattleTask::UpdateSurroundEffects() {
                 int no = enemy ? 0 : 1;
             float scale = GetSurroundEffectScale(entry->mChara);
                 atn::eff::nbEffGroup(entry->mChara, 1002);
-                const atn::ModelBase* model = &entry->mChara->mModel;
+                const atn::ModelBase* model = entry->mChara->GetModel();
                 atn::EffectManager::instance_->PlayEfp(mSurroundEfp[no][1], model, 0, atn::constant::VEC3_ZERO,
                                                        atn::constant::VEC3_ZERO, scale,
                                                        atn::Color(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1);
@@ -5603,8 +5602,8 @@ void BattleTask::EndBattlePower() {
     mBaseBattlePower.Clear();
     for (int i = 0; i < mCharaNum; i++) {
         HateStruct* hate = &mHate[i];
-        if (hate->mChara != 0 && hate->mChara->mAIData.mTargetGimmick != 0) {
-            hate->mChara->mAIData.mTargetGimmick = 0;
+        if (hate->mChara != 0 && hate->mChara->GetAIData()->mTargetGimmick != 0) {
+            hate->mChara->GetAIData()->mTargetGimmick = 0;
         }
         hate->mIsStolen = false;
     }
@@ -5624,10 +5623,10 @@ void BattleTask::UpdateBattlePower() {
     }
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
         if ((enemy->IsLiving() ||
-             (enemy->mCharaFlags & CharaTask::CHARA_FLAG_REINFORCE) == CharaTask::CHARA_FLAG_REINFORCE) &&
-             !enemy->IsUntargetable() && enemy->mAiNo != 0) {
-            mBattlePower.mEnemyPower += enemy->mStatus.mBaseParam.mLv;
-            if (enemy->mBoss == 1) {
+             enemy->CheckFlag(CharaTask::CHARA_FLAG_REINFORCE)) &&
+             !enemy->IsUntargetable() && enemy->GetAiNo() != 0) {
+            mBattlePower.mEnemyPower += enemy->GetStatus()->mBaseParam.mLv;
+            if (enemy->IsBoss() == 1) {
                 mBattlePower.mHasBoss = true;
             }
             mBattlePower.mEnemyNum++;
@@ -5687,7 +5686,7 @@ bool BattleTask::CanShootArea(const CharaTask* a, const CharaTask* b) {
 float BattleTask::CalcForce(int power, const AttackInfo* info) {
     if (info != 0 && info->mSkill != 0 && info->mAttacker != 0 && info->mTarget != 0 &&
         info->mKind != AttackInfo::KIND_BULLET) {
-        int rate = info->mTarget->mStatus.CalcBuffSPTotal(db::wp::SP_TYPE_DWALL, -1);
+        int rate = info->mTarget->GetStatus()->CalcBuffSPTotal(db::wp::SP_TYPE_DWALL, -1);
         if (rate > 0) {
             int random = rand() % 100;
             if (rate > random) {
@@ -5722,7 +5721,7 @@ bool BattleTask::AddHitSPs(AttackInfo& info) {
     atn::Vector3 position = info.mHitPosition;
     unsigned int flags = info.mFlags;
     const Arms* arms = GetAttackArms(attacker);
-    if (arms == 0 || arms->mParam == 0) {
+    if (arms == 0 || arms->GetParam() == 0) {
         return false;
     }
     const db::Skill* skill = info.mSkill;
@@ -5776,13 +5775,13 @@ bool BattleTask::AddHitSPs(AttackInfo& info) {
     }
     for (int i = 0; i < 2; i++) {
         if (arms->CheckSPHit(i, kind, position, flags, attacker, target, skill)) {
-            const db::wp::SP& sp = arms->mParam->mSPs[i];
+            const db::wp::SP& sp = arms->GetParam()->mSPs[i];
             if (sp.mRate > rand() % 100) {
                 status->AddSP(sp);
             }
         }
     }
-    if (attacker->mType == CharaTask::TYPE_PLAYER && attacker->HasCrossbow() && gCrossbowMenuTask != 0) {
+    if (attacker->IsPlayer() && attacker->HasCrossbow() && gCrossbowMenuTask != 0) {
         const db::Item* item = db::GetItem(gCrossbowMenuTask->mItemIds[gCrossbowMenuTask->mCursor]);
         if (item != 0) {
             for (int i = 0; i < 2; i++) {
@@ -5793,8 +5792,8 @@ bool BattleTask::AddHitSPs(AttackInfo& info) {
             }
         }
     }
-    if (arms->mParam->mCategory == ArmsParam::CATEGORY_SWORD) {
-        int number = arms->mParam->mNumber % 1000;
+    if (arms->GetParam()->mCategory == ArmsParam::CATEGORY_SWORD) {
+        int number = arms->GetParam()->mNumber % 1000;
         if (399 <= number && number <= 405) {
             db::wp::SP sp;
             sp.mType = db::wp::SP_TYPE_ENCHANT_SWORD;
@@ -5813,7 +5812,7 @@ bool BattleTask::AddHitSPs(AttackInfo& info) {
     }
     if (status->FindWeaponSP(db::wp::SP_TYPE_POISON_MILD) != 0 &&
         ((targetStatus->mImmuneCondition & CharaStatus::COND_WEAK_POISON) != 0 ||
-         (targetStatus->mImmuneCondition & CharaStatus::COND_POISON) != 0 || target->mBoss == 1)) {
+         (targetStatus->mImmuneCondition & CharaStatus::COND_POISON) != 0 || target->IsBoss() == 1)) {
         status->RemoveWeaponSP(db::wp::SP_TYPE_POISON_MILD, -1);
     }
     if (status->FindWeaponSP(db::wp::SP_TYPE_PARA) != 0 &&
@@ -5821,7 +5820,7 @@ bool BattleTask::AddHitSPs(AttackInfo& info) {
         status->RemoveWeaponSP(db::wp::SP_TYPE_PARA, -1);
     }
     if (status->FindWeaponSP(db::wp::SP_TYPE_POISON) != 0 &&
-        ((targetStatus->mImmuneCondition & CharaStatus::COND_POISON) != 0 || target->mBoss == 1)) {
+        ((targetStatus->mImmuneCondition & CharaStatus::COND_POISON) != 0 || target->IsBoss() == 1)) {
         status->RemoveWeaponSP(db::wp::SP_TYPE_POISON, -1);
     }
     if (status->FindWeaponSP(db::wp::SP_TYPE_STONE) != 0 &&
@@ -5845,22 +5844,22 @@ bool BattleTask::AddHitSPs(AttackInfo& info) {
         status->RemoveWeaponSP(db::wp::SP_TYPE_FURAFURA, -1);
     }
     if (status->FindWeaponSP(db::wp::SP_TYPE_PARA) != 0 &&
-        ((targetStatus->mCondition & CharaStatus::COND_STONE) == CharaStatus::COND_STONE ||
-         (targetStatus->mCondition & CharaStatus::COND_SHADE) == CharaStatus::COND_SHADE ||
-         (targetStatus->mCondition & CharaStatus::COND_DIZZY) == CharaStatus::COND_DIZZY ||
-         (targetStatus->mCondition & CharaStatus::COND_CHARM) == CharaStatus::COND_CHARM ||
-         (targetStatus->mCondition & CharaStatus::COND_SLEEP) == CharaStatus::COND_SLEEP)) {
+        (targetStatus->CheckCondition(CharaStatus::COND_STONE) ||
+         targetStatus->CheckCondition(CharaStatus::COND_SHADE) ||
+         targetStatus->CheckCondition(CharaStatus::COND_DIZZY) ||
+         targetStatus->CheckCondition(CharaStatus::COND_CHARM) ||
+         targetStatus->CheckCondition(CharaStatus::COND_SLEEP))) {
         status->RemoveWeaponSP(db::wp::SP_TYPE_PARA, -1);
     }
     if (status->FindWeaponSP(db::wp::SP_TYPE_CHARM) != 0 &&
-        ((targetStatus->mCondition & CharaStatus::COND_STONE) == CharaStatus::COND_STONE ||
-         (targetStatus->mCondition & CharaStatus::COND_SHADE) == CharaStatus::COND_SHADE ||
-         (targetStatus->mCondition & CharaStatus::COND_DIZZY) == CharaStatus::COND_DIZZY ||
-         (targetStatus->mCondition & CharaStatus::COND_PARALYSIS) == CharaStatus::COND_PARALYSIS ||
-         (targetStatus->mCondition & CharaStatus::COND_SLEEP) == CharaStatus::COND_SLEEP)) {
+        (targetStatus->CheckCondition(CharaStatus::COND_STONE) ||
+         targetStatus->CheckCondition(CharaStatus::COND_SHADE) ||
+         targetStatus->CheckCondition(CharaStatus::COND_DIZZY) ||
+         targetStatus->CheckCondition(CharaStatus::COND_PARALYSIS) ||
+         targetStatus->CheckCondition(CharaStatus::COND_SLEEP))) {
         status->RemoveWeaponSP(db::wp::SP_TYPE_CHARM, -1);
     }
-    if (status->FindWeaponSP(db::wp::SP_TYPE_IGNORE_DEF) != 0 && target->mBoss == 1) {
+    if (status->FindWeaponSP(db::wp::SP_TYPE_IGNORE_DEF) != 0 && target->IsBoss() == 1) {
         status->RemoveWeaponSP(db::wp::SP_TYPE_IGNORE_DEF, -1);
     }
     for (unsigned int i = 0; i < status->GetSPs().size(); i++) {
@@ -5901,52 +5900,53 @@ bool BattleTask::AddHitSPs(AttackInfo& info) {
 // 0x8010C00C
 void BattleTask::CalcWeaponPassiveSp(CharaTask* chara) {
     if (!chara->IsUntargetable() &&
-        (chara->mType == CharaTask::TYPE_PLAYER || chara->mType == CharaTask::TYPE_FRIEND)) {
-        const Arms* arms[2] = {chara->mMainArms, chara->mSubArms};
+        (chara->IsPlayer() || chara->IsFriend())) {
+        const Arms* arms[2] = {chara->GetMainArms(), chara->mSubArms};
         for (int i = 0; i < sizeof(arms) / sizeof(arms[0]); i++) {
             const Arms* weapon = arms[i];
-            if (weapon == 0 || weapon->mParam == 0) {
+            if (weapon == 0 || weapon->GetParam() == 0) {
                 continue;
             }
             for (int j = 0; j < 2; j++) {
                 if (weapon->CheckSPChara(j, chara)) {
-                    const db::wp::SP& sp = weapon->mParam->mSPs[j];
+                    const db::wp::SP& sp = weapon->GetParam()->mSPs[j];
                     db::wp::BuffSP buff(&sp, (unsigned int)weapon, chara, 1, 0);
                     if (sp.mType == db::wp::SP_TYPE_P_DEF || sp.mType == db::wp::SP_TYPE_P_MDEF ||
                         sp.mType == db::wp::SP_TYPE_P_POWUP) {
                         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0;
                              player = player->GetNext()) {
                             if (!player->IsUntargetable() && player->IsSameSide(chara, 1)) {
-                                player->mStatus.AddBuffSP(buff, 1);
+                                player->GetStatus()->AddBuffSP(buff, 1);
                             }
                         }
                     } else {
-                        chara->mStatus.AddBuffSP(buff, 1);
+                        chara->GetStatus()->AddBuffSP(buff, 1);
                     }
                 }
             }
-            if (weapon->mParam->mCategory == ArmsParam::CATEGORY_CROSSBOW && chara->mArmsNo >= 1) {
-                const Arms* sub = chara->mTempArms != 0 ? chara->mTempArms : chara->mArms[0];
+            if (weapon->GetParam()->mCategory == ArmsParam::CATEGORY_CROSSBOW && chara->mArmsNo >= 1) {
+                const Arms* sub = chara->mTempArms != 0 ? chara->mTempArms : chara->GetArmsList()[0];
                 if (sub != 0) {
                     for (int j = 0; j < 2; j++) {
                         if (sub->CheckSPChara(j, chara)) {
-                            const db::wp::SP& sp = sub->mParam->mSPs[j];
+                            const db::wp::SP& sp = sub->GetParam()->mSPs[j];
                             if (sp.mType == db::wp::SP_TYPE_BOOST_ARROW) {
-                                db::wp::BuffSP buff(&sp, (unsigned int)sub->mParam, chara, 1, 0);
-                                chara->mStatus.AddBuffSP(buff, 1);
+                                db::wp::BuffSP buff(&sp, (unsigned int)sub->GetParam(), chara, 1, 0);
+                                chara->GetStatus()->AddBuffSP(buff, 1);
                             }
                         }
                     }
                 }
                 if (gManager2 != 0) {
-                    const Arms* third = HasThirdArms(chara) ? chara->mArms[2] : 0;
-                    if (third != 0 && third->mParam != 0 && third->mParam->mCategory == ArmsParam::CATEGORY_SWORD) {
+                    const Arms* third = HasThirdArms(chara) ? chara->GetArmsList()[2] : 0;
+                    if (third != 0 && third->GetParam() != 0 &&
+                        third->GetParam()->mCategory == ArmsParam::CATEGORY_SWORD) {
                         for (int j = 0; j < 2; j++) {
                             if (third->CheckSPChara(j, chara)) {
-                                const db::wp::SP& sp = third->mParam->mSPs[j];
+                                const db::wp::SP& sp = third->GetParam()->mSPs[j];
                                 if (sp.mType == db::wp::SP_TYPE_BOOST_ARROW) {
-                                    db::wp::BuffSP buff(&sp, (unsigned int)third->mParam, chara, 1, 0);
-                                    chara->mStatus.AddBuffSP(buff, 1);
+                                    db::wp::BuffSP buff(&sp, (unsigned int)third->GetParam(), chara, 1, 0);
+                                    chara->GetStatus()->AddBuffSP(buff, 1);
                                 }
                             }
                         }
@@ -5968,11 +5968,11 @@ void BattleTask::CalcWeaponPassiveSp(CharaTask* chara) {
                         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0;
                              player = player->GetNext()) {
                             if (!player->IsUntargetable() && player->IsSameSide(chara, 1)) {
-                                player->mStatus.AddBuffSP(buff, 1);
+                                player->GetStatus()->AddBuffSP(buff, 1);
                             }
                         }
                     } else {
-                        chara->mStatus.AddBuffSP(buff, 1);
+                        chara->GetStatus()->AddBuffSP(buff, 1);
                     }
                 }
             }
@@ -5998,27 +5998,27 @@ void BattleTask::UpdateHelpData() {
             }
             int value = 0;
             if (other->IsLiving()) {
-                value = 100.0f * (1.0f - other->mStatus.GetHPRate());
+                value = 100.0f * (1.0f - other->GetStatus()->GetHPRate());
             }
-            float distance = (other->mPosition - chara->mPosition).GetLength();
+            float distance = (other->GetPosition() - chara->GetPosition()).GetLength();
             value += (int)(100.0f * MIN(MAX((200.0f - distance) / 200.0f, 0.0f), 1.0f));
-            if (chara->mParam != 0 && other->mParam != 0) {
-                int type = chara->mParam->mJobType;
-                int otherType = other->mParam->mJobType;
+            if (chara->GetParam() != 0 && other->GetParam() != 0) {
+                int type = chara->GetParam()->mJobType;
+                int otherType = other->GetParam()->mJobType;
                 if (type == CharaParam::JOB_TYPE_SWORD || type == CharaParam::JOB_TYPE_DOUBLE_SWORD) {
                     if (otherType != CharaParam::JOB_TYPE_SWORD && otherType != CharaParam::JOB_TYPE_DOUBLE_SWORD &&
-                        other->mType != CharaTask::TYPE_PLAYER) {
+                        !other->IsPlayer()) {
                         value += 200;
                     }
                     value += (int)(100.0f * MIN(MAX(other->mTargetedNum / 3.0f, 0.0f), 1.0f));
                 } else if (otherType == CharaParam::JOB_TYPE_SWORD || otherType == CharaParam::JOB_TYPE_DOUBLE_SWORD ||
-                           other->mType == CharaTask::TYPE_PLAYER) {
+                           other->IsPlayer()) {
                     value += 200;
                 }
             }
-            if (chara->mType == CharaTask::TYPE_FRIEND && other->mType == CharaTask::TYPE_FRIEND) {
-                int type = db::GetPlayerTypeFromCharaId(chara->mCharaId);
-                int otherType = db::GetPlayerTypeFromCharaId(other->mCharaId);
+            if (chara->IsFriend() && other->IsFriend()) {
+                int type = db::GetPlayerTypeFromCharaId(chara->GetCharaId());
+                int otherType = db::GetPlayerTypeFromCharaId(other->GetCharaId());
                 if (type == 1 || type == 9 || type == 10) {
                     if (otherType == 0) {
                         value += 200;
@@ -6035,7 +6035,7 @@ void BattleTask::UpdateHelpData() {
                     }
                 }
             }
-            if (value == 0 && other->mType == CharaTask::TYPE_PLAYER) {
+            if (value == 0 && other->IsPlayer()) {
                 value = 1;
             }
             values.mValues[j] = value;
@@ -6084,11 +6084,11 @@ float BattleTask::CalcMoveSpeed(const CharaTask* chara, float speed) {
     }
     if ((chara->mStatus.mSkillFlags & db::Skill::FLAG_HASTE) == db::Skill::FLAG_HASTE) {
         speed *= 1.5f;
-        if (chara->mType == CharaTask::TYPE_ENEMY && chara->mGuard) {
+        if (chara->IsEnemy() && chara->GetGuard()) {
             speed *= 1.5f;
         }
     }
-    if (chara->mType == CharaTask::TYPE_PLAYER) {
+    if (chara->IsPlayer()) {
         speed = MIN(2.2f, speed);
     }
     return speed;
@@ -6105,15 +6105,15 @@ float BattleTask::CalcChantSpeed(const CharaTask* chara, float speed) {
     if ((chara->mStatus.mSkillFlags & db::Skill::FLAG_HASTE) == db::Skill::FLAG_HASTE) {
         speed *= 2.4f;
     }
-    if (chara->mType == CharaTask::TYPE_PLAYER || chara->mType == CharaTask::TYPE_FRIEND) {
+    if (chara->IsPlayer() || chara->IsFriend()) {
         if ((GameTask::instance_ != 0 && !GameTask::instance_->IsGatheringEnabled()) ||
             (PlayerManager::instance_ != 0 && PlayerManager::instance_->GetCharaTop() != 0 &&
-             (PlayerManager::instance_->GetCharaTop()->mAttractHate ||
+             (PlayerManager::instance_->GetCharaTop()->GetAttractHate() ||
               PlayerManager::instance_->GetCharaTop() !=
               PlayerManager::instance_->GetPlayerByType(db::PLAYER_TYPE_ELZA)))) {
             speed *= 2.0f;
         }
-        if (chara->mType == CharaTask::TYPE_PLAYER && gManager2 != 0) {
+        if (chara->IsPlayer() && gManager2 != 0) {
             speed *= 1.4f;
         }
     }
@@ -6127,12 +6127,12 @@ float BattleTask::GetPlayerMPRecoveryRate(const CharaTask* chara) {
 
 // 0x8010CCD8
 float BattleTask::GetMagicTension(const CharaTask* chara) {
-    if (chara == 0 || chara->mType == CharaTask::TYPE_ENEMY) {
+    if (chara == 0 || chara->IsEnemy()) {
         return 0.0f;
     }
     float value = 2.0f * mTensionMagicAttack;
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
-    if (player != 0 && player->mAttractHate) {
+    if (player != 0 && player->GetAttractHate()) {
         value *= 1.5f;
     }
     return value;
@@ -6159,10 +6159,11 @@ bool BattleTask::CheckAutoSkill(int skillGrowth, const CharaTask* chara, const C
     case db::SKILL_GROWTH_MAGIC_GUARD:
     case db::SKILL_GROWTH_MAGIC_GUARD_2:
         if (chara != 0 &&
-            (chara->mCtrlMode == CharaTask::CONTROL_MODE_PLAYER || chara->mCtrlMode == CharaTask::CONTROL_MODE_AI) &&
-            (chara->mParam->mJobType == CharaParam::JOB_TYPE_SWORD ||
-             chara->mParam->mJobType == CharaParam::JOB_TYPE_ARCHER ||
-             chara->mParam->mJobType == CharaParam::JOB_TYPE_DOUBLE_SWORD) &&
+            (chara->GetCtrlMode() == CharaTask::CONTROL_MODE_PLAYER ||
+             chara->GetCtrlMode() == CharaTask::CONTROL_MODE_AI) &&
+            (chara->GetParam()->mJobType == CharaParam::JOB_TYPE_SWORD ||
+             chara->GetParam()->mJobType == CharaParam::JOB_TYPE_ARCHER ||
+             chara->GetParam()->mJobType == CharaParam::JOB_TYPE_DOUBLE_SWORD) &&
             (chara->mProvoking || rand() % 100 < 15)) {
             return true;
         }
@@ -6181,7 +6182,7 @@ void BattleTask::StartAutoSkill(int skillGrowth, CharaTask* chara, CharaTask* ta
     switch (skillGrowth) {
     case 4:
         if (chara != 0 && target != 0) {
-            int treasureId = target->mParam != 0 ? target->mParam->mTreasureId : 0;
+            int treasureId = target->GetParam() != 0 ? target->GetParam()->mTreasureId : 0;
             if (treasureId > 0) {
                 HateStruct* hate = GetHateStruct(target);
                 if (hate != 0 && !hate->mIsStolen) {
@@ -6195,7 +6196,7 @@ void BattleTask::StartAutoSkill(int skillGrowth, CharaTask* chara, CharaTask* ta
                         wchar_t text[256];
                         const db::Item* item = db::GetItem(itemId);
                         if (item != 0) {
-                            const db::CharaIdTable* data = chara->mIdTable;
+                            const db::CharaIdTable* data = chara->GetCharaIdTable();
                             atn::swprintf(text, gGameTextList->GetText(ID_LOG_SKL_STEAL), data->mName, item->mName,
                                           num);
                         } else {
@@ -6217,7 +6218,7 @@ void BattleTask::StartAutoSkill(int skillGrowth, CharaTask* chara, CharaTask* ta
     case 8:
     case 46:
     case 47:
-        if (chara != 0 && chara->mType != CharaTask::TYPE_PLAYER) {
+        if (chara != 0 && !chara->IsPlayer()) {
             AddLogEvent(LOG_EVENT_FRIEND_GROWTH_SKILL, chara, skillGrowth, 0);
         }
         break;
@@ -6237,9 +6238,9 @@ void BattleTask::StartAutoSkill(int skillGrowth, CharaTask* chara, CharaTask* ta
 // 0x8010D320
 void BattleTask::ShowArrow(atn::Vector3 position) {
     mArrowShown = 1;
-    const atn::Camera& camera = atn::RenderManager::instance_->mCamera;
+    const atn::Camera& camera = atn::RenderManager::instance_->GetCamera();
     atn::Vector3 direction = camera.GetDirection();
-    atn::Vector3 offset = position - camera.mPosition;
+    atn::Vector3 offset = position - camera.GetPosition();
     if (offset.IsZero()) {
         offset.Set(0.0f, 0.0f, 1.0f);
     }
@@ -6288,7 +6289,7 @@ void BattleTask::BetoModel::ScaleNode(atn::Matrix3x4* matrix, const atn::NodeChu
                                       const atn::ModelNodeCallbackContext& context) {
     if (mChara != 0) {
         float scale = mChara->GetBetobetoScale();
-        const atn::Matrix3x4* nodeMtx = mChara->mModel.GetNodeMatrix(node.mName);
+        const atn::Matrix3x4* nodeMtx = mChara->GetModel()->GetNodeMatrix(node.mName);
         if (nodeMtx != 0) {
             atn::Vector3 position = atn::GetTranslation(*nodeMtx);
             matrix->m[0][3] = position.x;

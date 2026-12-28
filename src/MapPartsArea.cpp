@@ -40,8 +40,8 @@ template <typename Manager>
 inline void RemoveScene(Manager* manager, atn::Scene* scene) {
     if (manager != 0) {
         for (typename Manager::Chara* chara = manager->GetCharaTop(); chara != 0; chara = chara->GetNext()) {
-            if (chara->mModel.GetScene() == scene) {
-                chara->mModel.mScene = 0;
+            if (chara->GetModel()->GetScene() == scene) {
+                chara->GetModel()->mScene = 0;
             }
         }
     }
@@ -80,10 +80,10 @@ bool MapPartsArea::Query() {
 void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
     const char* word = csv.GetCurrentCell();
     if (strcmp(word, "AMBIENT_COLOR") == 0) {
-        scene->mAmbient.r = atn::atof(csv.GetNextCell());
-        scene->mAmbient.g = atn::atof(csv.GetNextCell());
-        scene->mAmbient.b = atn::atof(csv.GetNextCell());
-        scene->mAmbient.a = atn::atof(csv.GetNextCell());
+        scene->GetAmbientLight().r = atn::atof(csv.GetNextCell());
+        scene->GetAmbientLight().g = atn::atof(csv.GetNextCell());
+        scene->GetAmbientLight().b = atn::atof(csv.GetNextCell());
+        scene->GetAmbientLight().a = atn::atof(csv.GetNextCell());
     } else if (strcmp(word, "COVERAGEMAP") == 0) {
         atn::Vector2 center;
         atn::Vector2 size;
@@ -189,12 +189,12 @@ void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
             float r = atn::atof(csv.GetNextCell());
             float g = atn::atof(csv.GetNextCell());
             float b = atn::atof(csv.GetNextCell());
-            scene->mFog.mMode = mode;
-            scene->mFog.mStart = start;
-            scene->mFog.mEnd = end;
-            scene->mFog.mColor = atn::Color(r, g, b, 1.0f);
+            scene->GetFog().mMode = mode;
+            scene->GetFog().mStart = start;
+            scene->GetFog().mEnd = end;
+            scene->GetFog().mColor = atn::Color(r, g, b, 1.0f);
         } else {
-            scene->mFog.mMode = 0;
+            scene->GetFog().mMode = 0;
         }
     } else if (strcmp(word, "LIGHT") == 0) {
         const char* type = csv.GetNextCell();
@@ -236,16 +236,16 @@ void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
             float y = atn::atof(csv.GetNextCell());
             float z = atn::atof(csv.GetNextCell());
             atn::Vector3 direction(x, y, z);
-            scene->GetLight(0)->mDirection = direction;
-            scene->GetLight(0)->mColor = atn::Color(r, g, b, a);
+            scene->GetLight(0)->SetDirection(direction);
+            scene->GetLight(0)->SetColor(atn::Color(r, g, b, a));
         }
     } else if (strcmp(word, "LIGHTSURROUND") == 0) {
-        scene->mLightSurround.r = atn::atof(csv.GetNextCell());
-        scene->mLightSurround.g = atn::atof(csv.GetNextCell());
-        scene->mLightSurround.b = atn::atof(csv.GetNextCell());
-        scene->mLightSurround.a = atn::atof(csv.GetNextCell());
+        scene->GetLightSurround().r = atn::atof(csv.GetNextCell());
+        scene->GetLightSurround().g = atn::atof(csv.GetNextCell());
+        scene->GetLightSurround().b = atn::atof(csv.GetNextCell());
+        scene->GetLightSurround().a = atn::atof(csv.GetNextCell());
     } else if (strcmp(word, "REFLECT") == 0) {
-        scene->mReflect = 1;
+        scene->SetReflect(1);
         atn::Plane2 plane;
         float x = atn::atof(csv.GetNextCell());
         float y = atn::atof(csv.GetNextCell());
@@ -253,13 +253,13 @@ void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
         plane.mNormal = atn::Vector3(x, y, z);
         plane.mDistance = atn::atof(csv.GetNextCell());
         if (strcmp(csv.GetNextCell(), "OFF") == 0) {
-            scene->mReflect = 0;
+            scene->SetReflect(0);
         }
         scene->SetReflectPlane(plane);
     } else if (strcmp(word, "GODRAY") == 0) {
         atn::RenderConfig::GodRay godRay;
         godRay.ReadCsv(csv);
-        godRay.mDebug = scene->mGodRay.mDebug;
+        godRay.mDebug = scene->GetGodRay().mDebug;
         scene->SetGodRay(godRay);
     } else if (strcmp(word, "COLOR_MATRIX") == 0) {
         atn::RenderConfig::ColorMatrix matrix;
@@ -368,24 +368,24 @@ void MapPartsArea::ParseFile() {
 void MapPartsArea::SetMindows(atn::MindowsFolder* folder) {
     for (int i = 0; i < mAreas.size(); i++) {
         atn::MindowsFolder* areaFolder = folder->AddFolder(mAreas[i]->mName);
-        areaFolder->AddFloat("Ambient R", &mAreas[i]->mScene.mAmbient.r, 0.0f, 1.0f, 0.01f, 0, 0);
-        areaFolder->AddFloat("Ambient G", &mAreas[i]->mScene.mAmbient.g, 0.0f, 1.0f, 0.01f, 0, 0);
-        areaFolder->AddFloat("Ambient B", &mAreas[i]->mScene.mAmbient.b, 0.0f, 1.0f, 0.01f, 0, 0);
-        areaFolder->AddFloat("LS R", &mAreas[i]->mScene.mLightSurround.r, 0.0f, 1.0f, 0.01f, 0, 0);
-        areaFolder->AddFloat("LS G", &mAreas[i]->mScene.mLightSurround.g, 0.0f, 1.0f, 0.01f, 0, 0);
-        areaFolder->AddFloat("LS B", &mAreas[i]->mScene.mLightSurround.b, 0.0f, 1.0f, 0.01f, 0, 0);
+        areaFolder->AddFloat("Ambient R", &mAreas[i]->mScene.GetAmbientLight().r, 0.0f, 1.0f, 0.01f, 0, 0);
+        areaFolder->AddFloat("Ambient G", &mAreas[i]->mScene.GetAmbientLight().g, 0.0f, 1.0f, 0.01f, 0, 0);
+        areaFolder->AddFloat("Ambient B", &mAreas[i]->mScene.GetAmbientLight().b, 0.0f, 1.0f, 0.01f, 0, 0);
+        areaFolder->AddFloat("LS R", &mAreas[i]->mScene.GetLightSurround().r, 0.0f, 1.0f, 0.01f, 0, 0);
+        areaFolder->AddFloat("LS G", &mAreas[i]->mScene.GetLightSurround().g, 0.0f, 1.0f, 0.01f, 0, 0);
+        areaFolder->AddFloat("LS B", &mAreas[i]->mScene.GetLightSurround().b, 0.0f, 1.0f, 0.01f, 0, 0);
 
         atn::MindowsFolder* fogFolder = areaFolder->AddFolder("Fog");
-        fogFolder->AddInt("Fog Mode", &mAreas[i]->mScene.mFog.mMode, 0, 6, 1, 0, 0);
-        fogFolder->AddFloat("Fog Start", &mAreas[i]->mScene.mFog.mStart, 0.0f, 10000.0f, 1.0f, 0, 0);
-        fogFolder->AddFloat("Fog End", &mAreas[i]->mScene.mFog.mEnd, 0.0f, 10000.0f, 1.0f, 0, 0);
-        fogFolder->AddFloat("Fog R", &mAreas[i]->mScene.mFog.mColor.r, 0.0f, 1.0f, 0.01f, 0, 0);
-        fogFolder->AddFloat("Fog G", &mAreas[i]->mScene.mFog.mColor.g, 0.0f, 1.0f, 0.01f, 0, 0);
-        fogFolder->AddFloat("Fog B", &mAreas[i]->mScene.mFog.mColor.b, 0.0f, 1.0f, 0.01f, 0, 0);
+        fogFolder->AddInt("Fog Mode", &mAreas[i]->mScene.GetFog().mMode, 0, 6, 1, 0, 0);
+        fogFolder->AddFloat("Fog Start", &mAreas[i]->mScene.GetFog().mStart, 0.0f, 10000.0f, 1.0f, 0, 0);
+        fogFolder->AddFloat("Fog End", &mAreas[i]->mScene.GetFog().mEnd, 0.0f, 10000.0f, 1.0f, 0, 0);
+        fogFolder->AddFloat("Fog R", &mAreas[i]->mScene.GetFog().mColor.r, 0.0f, 1.0f, 0.01f, 0, 0);
+        fogFolder->AddFloat("Fog G", &mAreas[i]->mScene.GetFog().mColor.g, 0.0f, 1.0f, 0.01f, 0, 0);
+        fogFolder->AddFloat("Fog B", &mAreas[i]->mScene.GetFog().mColor.b, 0.0f, 1.0f, 0.01f, 0, 0);
 
         if (mAreas[i]->mScene.mHasGodRay != 0) {
             atn::MindowsFolder* child = areaFolder->AddFolder("GodRay");
-            mAreas[i]->mScene.mGodRay.AddParams(child);
+            mAreas[i]->mScene.GetGodRay().AddParams(child);
         }
         if (mAreas[i]->mScene.mHasColorMatrix != 0) {
             atn::MindowsFolder* child = areaFolder->AddFolder("ColorMatrix");
@@ -404,7 +404,7 @@ void MapPartsArea::SetMindows(atn::MindowsFolder* folder) {
             char name[0x100];
             strcpy(name, "Shadows");
             atn::MindowsFolder* child = areaFolder->AddFolder(name);
-            mAreas[i]->mScene.mShadow.AddParams(child);
+            mAreas[i]->mScene.GetShadow().AddParams(child);
         }
         if (mAreas[i]->mScene.GetCoverageMap() != 0) {
             atn::CoverageMap* coverage = mAreas[i]->mScene.GetCoverageMap();

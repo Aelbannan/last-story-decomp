@@ -31,7 +31,7 @@ Em315Coffin::Em315Coffin(atn::Task* parent, const gs::NpcSetPoint* point)
         sprintf(path, "/database/chara/special/db_em315_00_00.csv\0");
     }
     mDbFile.LoadRequest(path);
-    mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_GUARD_MOTION;
+    mStatus.mBaseParam.SetParamFlag(CharaParamBase::FLAG_NO_GUARD_MOTION);
     mCoffinAITable = *FindAITable(mType, 1);
     mBs023aEfp.LoadRequest("/effect/ef_bs023a.efp");
     mBs023bEff.LoadRequest("/effect/ef_bs023b.eff");
@@ -197,7 +197,7 @@ void Em315Coffin::SetActionMode(int mode) {
         mWideAttack.StartCoolTime();
         mDrainAttack.StartCoolTime();
         mJumpTarget = mAIData.mTarget;
-        mJumpEnd = mJumpTarget->mPosition;
+        mJumpEnd = mJumpTarget->GetPosition();
         mJumpRotation.Set(0.0f, 0.0f, 0.0f);
         break;
     case ACTION_MODE_SHADE_RAY:
@@ -266,7 +266,7 @@ void Em315Coffin::UpdateActionMode() {
         break;
     case ACTION_MODE_APPROACH:
         if (mAction.mIsEnd) {
-            if ((mAIData.mTarget->mPosition - mPosition).GetSquareLength() <
+            if ((mAIData.mTarget->GetPosition() - mPosition).GetSquareLength() <
                 1.2f * (1.2f * (mAITable->mBattleMoveRange * mAITable->mBattleMoveRange))) {
                 SetActionMode(ACTION_MODE_BATTLE_MOVE);
             } else {
@@ -276,21 +276,22 @@ void Em315Coffin::UpdateActionMode() {
         UpdateAction();
         break;
     case ACTION_MODE_BATTLE_MOVE:
-        if ((mAIData.mTarget->mPosition - mPosition).GetSquareLength() >
+        if ((mAIData.mTarget->GetPosition() - mPosition).GetSquareLength() >
             2.0f * (2.0f * (mAITable->mBattleMoveRange * mAITable->mBattleMoveRange))) {
             SetActionMode(ACTION_MODE_APPROACH);
         } else if (mWideAttack.mTimer <= 0 && mSurroundCharas.size() >= 2) {
             SetActionMode(ACTION_MODE_WIDE_ATTACK);
-        } else if (mRayAttack.mTimer <= 0 && mAIData.mTarget->mSurrounded && mAIData.mTarget->mStatus.mCondition == 0) {
-            if (mAIData.mTarget->mCtrlMode != CONTROL_MODE_PROGRAM ||
-                mAIData.mTarget->mCtrlModeSub != CTRL_SUB_BOUND_SHADE) {
+        } else if (mRayAttack.mTimer <= 0 && mAIData.mTarget->mSurrounded &&
+                   mAIData.mTarget->GetStatus()->mCondition == 0) {
+            if (mAIData.mTarget->GetCtrlMode() != CONTROL_MODE_PROGRAM ||
+                mAIData.mTarget->GetCtrlModeSub() != CTRL_SUB_BOUND_SHADE) {
                 mAIData.mTarget->StartBoundShade(mFrame, mRayAttack.mSkillId);
-                SetEventFlag(mCatchNotifyFlag, mAIData.mTarget->mType == TYPE_PLAYER ? -1 : mAIData.mTarget->mScriptID);
+                SetEventFlag(mCatchNotifyFlag, mAIData.mTarget->IsPlayer() ? -1 : mAIData.mTarget->GetScriptId());
             }
             mAIData.mTarget->AddAttacker(this);
             SetActionMode(ACTION_MODE_SHADE_RAY);
         } else if (mDrainAttack.mTimer <= 0 &&
-                   (mAIData.mTarget->GetSurroundCharas().size() < 2 || mAIData.mTarget->mStatus.mCondition != 0)) {
+                   (mAIData.mTarget->GetSurroundCharas().size() < 2 || mAIData.mTarget->GetStatus()->mCondition != 0)) {
             if (mAIData.mTarget->HasAttacker(this) ? true : mAIData.mTarget->AddAttacker(0) != 0) {
                 mAIData.mTarget->AddAttacker(this);
                 SetActionMode(ACTION_MODE_WIDE_ATTACK);
@@ -561,7 +562,7 @@ void Em315Coffin::UpdateColliCapsule() {
 void Em315Coffin::StartRayEffect() {
     StopRayEffect();
     atn::Vector3 start = mColliCapsule.GetEnd();
-    atn::Vector3 end = mAIData.mTarget->mColliCapsule.GetEnd();
+    atn::Vector3 end = mAIData.mTarget->GetColliCapsule()->GetEnd();
     atn::Vector3 direction = end - start;
     float length = direction.GetLength();
     if (!(atn::Abs(length) < FLT_EPSILON)) {
@@ -569,7 +570,7 @@ void Em315Coffin::StartRayEffect() {
     }
     atn::eff::nbEffGroup(this, 0);
     atn::EffectManager::instance_->PlayEfp(mBs023aEfp, &mModel, 1.0f);
-    atn::EffectManager::instance_->PlayEfp(mBs023dEfp, &mAIData.mTarget->mModel, 1.0f);
+    atn::EffectManager::instance_->PlayEfp(mBs023dEfp, mAIData.mTarget->GetModel(), 1.0f);
     mEffectMatrix = atn::TransMatrix(start);
     mEffectMatrix.Rotate(atn::GetRotationFromDirection(direction));
     mEffectMatrix.Scale(1.0f, 1.0f, length / 20.0f);

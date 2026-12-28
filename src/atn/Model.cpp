@@ -44,8 +44,8 @@ ModelMaterialSet::~ModelMaterialSet() {
 
 void ModelMaterialSet::ReleaseTextures() {
     for (unsigned int i = 0; i < mMaterials.size(); i++) {
-        for (int j = 0; j < mMaterials[i]->mTextureNum; j++) {
-            Texture* texture = mMaterials[i]->mTextures[j].mTexture;
+        for (int j = 0; j < mMaterials[i]->GetNumTextures(); j++) {
+            Texture* texture = mMaterials[i]->GetTexture(j)->GetTexture();
             if (texture != 0) {
                 texture->Release();
             }
@@ -55,8 +55,9 @@ void ModelMaterialSet::ReleaseTextures() {
 
 int ModelMaterialSet::HasValidTexture() const {
     for (unsigned int i = 0; i < mMaterials.size(); i++) {
-        for (int j = 0; j < mMaterials[i]->mTextureNum; j++) {
-            if (mMaterials[i]->mTextures[j].mTexture != 0 && mMaterials[i]->mTextures[j].mTexture->IsValid()) {
+        for (int j = 0; j < mMaterials[i]->GetNumTextures(); j++) {
+            if (mMaterials[i]->GetTexture(j)->GetTexture() != 0 &&
+                mMaterials[i]->GetTexture(j)->GetTexture()->IsValid()) {
                 return 1;
             }
         }
@@ -68,8 +69,8 @@ int ModelMaterialSet::HasValidTexture() const {
 int ModelMaterialSet::IsTextureLoading() const {
     int loading = 0;
     for (unsigned int i = 0; i < mMaterials.size(); i++) {
-        for (int j = 0; j < mMaterials[i]->mTextureNum; j++) {
-            Texture* texture = mMaterials[i]->mTextures[j].mTexture;
+        for (int j = 0; j < mMaterials[i]->GetNumTextures(); j++) {
+            Texture* texture = mMaterials[i]->GetTexture(j)->GetTexture();
             if (texture != 0 && texture->IsLoading()) {
                 loading = 1;
             }
@@ -421,7 +422,7 @@ void ModelBase::CreateMaterials() {
             const char* name = mLod[0].mChunk->mMaterialNames[i];
             unsigned int crc = crc32(name);
             for (int j = 0; j < mMaterialHandle.GetMaterialNum(); j++) {
-                if (crc == mMaterialHandle.GetMaterials()[j]->mNameCrc) {
+                if (crc == mMaterialHandle.GetMaterials()[j]->GetNameCrc()) {
                     source = mMaterialHandle.GetMaterials()[j];
                     break;
                 }
@@ -500,7 +501,7 @@ void ModelBase::CreateMaterials() {
                 const char* name = mLod[0].mChunk->mMaterialNames[i];
                 unsigned int crc = crc32(name);
                 for (int j = 0; j < mMaterialHandle.GetMaterialNum(); j++) {
-                    if (crc == mMaterialHandle.GetMaterials()[j]->mNameCrc) {
+                    if (crc == mMaterialHandle.GetMaterials()[j]->GetNameCrc()) {
                         materialName = name;
                         break;
                     }
@@ -520,7 +521,7 @@ void ModelBase::AssignLodMaterials(int lodNo) {
         unsigned int crc = crc32(name);
         int materialNo = -1;
         for (unsigned int j = 0; j < mMaterialSet.mMaterials.size(); j++) {
-            if (crc == mMaterialSet.mMaterials[j]->mNameCrc) {
+            if (crc == mMaterialSet.mMaterials[j]->GetNameCrc()) {
                 materialNo = j;
                 break;
             }
@@ -669,7 +670,7 @@ void ModelBase::Prerender(RenderManager* render) {
     if (mLoadStep == 8) {
         UpdateVisible(render);
         if (mIsVisible) {
-            CalcDrawMatrices(render->mCamera.mViewMtx, mLod[GetPose().mLodNo].mNodeRemap.GetData());
+            CalcDrawMatrices(render->GetCamera().mViewMtx, mLod[GetPose().mLodNo].mNodeRemap.GetData());
         }
         if (mHasMaterialAnimation) {
             UpdateMaterialAnimations();
@@ -680,11 +681,11 @@ void ModelBase::Prerender(RenderManager* render) {
 void ModelBase::UpdateVisible(RenderManager* render) {
     Sphere sphere = GetBoundSphere();
     mIsVisible = mTreeHandle.mTree != 0 && mTreeHandle.mNode != 0 ? mTreeHandle.mTree->IsVisible(mTreeHandle.mNode) : 1;
-    if (mIsVisible && !render->mCamera.mFrustum.IsInside(sphere)) {
+    if (mIsVisible && !render->GetCamera().GetFrustum().IsInside(sphere)) {
         mIsVisible = 0;
         if (mHasShadowLod && mUseShadowLod) {
             Sphere shadowSphere = GetShadowSphere();
-            if (render->mCamera.mFrustum.IsInside(shadowSphere)) {
+            if (render->GetCamera().GetFrustum().IsInside(shadowSphere)) {
                 mIsVisible = 1;
             }
         }
@@ -702,7 +703,7 @@ void ModelBase::UpdateVisible(RenderManager* render) {
             mIsVisible = RenderManager::instance_->IsBoxVisible(box);
         }
     } else if (mIsVisible && IsOccluderOrInverted()) {
-        if (render->mCamera.mPosition.GetDistance(sphere.mCenter) - sphere.mRadius >
+        if (render->GetCamera().GetPosition().GetDistance(sphere.mCenter) - sphere.mRadius >
             RenderConfig::instance_->mOcclusionCullDist) {
             mIsVisible = 0;
         } else {
@@ -719,7 +720,7 @@ void ModelBase::UpdateVisible(RenderManager* render) {
         Sphere reflected;
         reflected.mCenter = sphere.mCenter * GetScene()->mReflectMatrix;
         reflected.mRadius = sphere.mRadius;
-        if (render->mCamera.mFrustum.IsInside(reflected)) {
+        if (render->GetCamera().GetFrustum().IsInside(reflected)) {
             mIsVisible = 1;
         }
     }
@@ -741,18 +742,18 @@ inline void ModelBase::RenderVisible(RenderManager* render) {
             mPose.mLodNo = mLodNum - 1;
         }
     }
-    Matrix3x4 view = render->mCamera.mViewMtx;
-    if (TestAttribute(ATTRIBUTE_REFLECT) && render->mKind == 4) {
+    Matrix3x4 view = render->GetCamera().mViewMtx;
+    if (TestAttribute(ATTRIBUTE_REFLECT) && render->GetKind() == 4) {
         view = view * GetScene()->GetReflectMatrix();
     }
-    if (render->mKind != 10) {
+    if (render->GetKind() != 10) {
         UpdateDrawMatrices(view);
     }
     DrawMeshes(render);
     const int* remap = mLod[mPose.mLodNo].mNodeRemap.GetData();
-    if (render->mKind == 10) {
+    if (render->GetKind() == 10) {
         CalcMatrixStack(0, 0);
-        CalcDrawMatrices(render->mCamera.mViewMtx, remap);
+        CalcDrawMatrices(render->GetCamera().mViewMtx, remap);
     }
     mPose.mLodNo = lodNo;
 }
@@ -766,11 +767,11 @@ void ModelBase::Render(RenderManager* render) {
 void ModelBase::DrawMeshes(RenderManager* render) {
     Pose& pose = GetPose();
     Lod* lod = &mLod[pose.mLodNo];
-    if (mHasShadowLod && mUseShadowLod && RenderManager::instance_->mKind == 3) {
+    if (mHasShadowLod && mUseShadowLod && RenderManager::instance_->GetKind() == 3) {
         lod = &mShadowLod;
     }
     const int* remap = lod->mNodeRemap.GetData();
-    if (render->mKind == 10) {
+    if (render->GetKind() == 10) {
         static float sColorStep = 0.01f;
         static float sColorDirection = 1.0f;
         static float sColorRate;
@@ -788,17 +789,17 @@ void ModelBase::DrawMeshes(RenderManager* render) {
         materialSet = current;
         materialNo = &materialSet->mLodMaterialNo[pose.mLodNo];
     }
-    if (render->mKind == 5) {
+    if (render->GetKind() == 5) {
         materialSet = mOutlineColorMaterialSet;
         materialNo = &materialSet->mLodMaterialNo[pose.mLodNo];
-    } else if (render->mKind == 10) {
+    } else if (render->GetKind() == 10) {
         materialSet = mOutlineMaterialSet;
         materialNo = &materialSet->mLodMaterialNo[pose.mLodNo];
     }
     ModelDraw draw(&lod->mHandle, &pose.mMtx, mDrawMtx, pose.mNodeMtx.GetData(), &pose.mColor, materialSet, materialNo,
                    GetBoundSphere(), remap, mAttributes, GetScene(), mProjectEffect.get(), mSwapParamPack);
     draw.SetNodeVisible(mNodeVisible.GetData(), mOnlyOpNodes);
-    if (mHasShadowLod && mUseShadowLod && RenderManager::instance_->mKind == 3) {
+    if (mHasShadowLod && mUseShadowLod && RenderManager::instance_->GetKind() == 3) {
         draw.mMaterialVisible = 0;
     } else {
         draw.mMaterialVisible = mMaterialVisible.GetData();
@@ -808,7 +809,7 @@ void ModelBase::DrawMeshes(RenderManager* render) {
         draw.mIsShadowLod = 1;
     }
     draw.mLightCoverage = mLightCoverage;
-    int kind = RenderManager::instance_->mKind;
+    int kind = RenderManager::instance_->GetKind();
     if (kind == 8) {
         draw.mMode = 2;
     } else if (kind == 10) {
@@ -859,7 +860,7 @@ void ModelBase::AddVisibleNodes(const NodeChunk* node, const Matrix3x4* matrix, 
 int ModelBase::IsShadowVisible(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum, AABB* box) {
     const Lod* lod = &mLod[mPose.mLodNo];
     Sphere sphere;
-    if (mHasShadowLod && mUseShadowLod && RenderManager::instance_->mKind == 3) {
+    if (mHasShadowLod && mUseShadowLod && RenderManager::instance_->GetKind() == 3) {
         sphere = GetShadowSphere();
     } else {
         sphere = GetBoundSphere();
@@ -1047,7 +1048,7 @@ void ModelBase::CalcDrawMatrices(const Matrix3x4& view, const int* remap) {
 }
 
 void ModelBase::UpdateDrawMatrices(const Matrix3x4& view) {
-    if (mUseShadowLod && mHasShadowLod && RenderManager::instance_->mKind == 3) {
+    if (mUseShadowLod && mHasShadowLod && RenderManager::instance_->GetKind() == 3) {
         CalcDrawMatrices(view, mShadowLod.mNodeRemap.GetData());
     } else if (mCacheLodNo != mPose.mLodNo) {
         CalcDrawMatrices(view, mLod[mPose.mLodNo].mNodeRemap.GetData());
@@ -1124,7 +1125,7 @@ int ModelBase::GetNodeNoByCrc(unsigned int crc, int lodNo) const {
 
 int ModelBase::GetMaterialNoByCrc(unsigned int crc) const {
     for (unsigned int i = 0; i < mMaterialSet.mMaterials.size(); i++) {
-        if (crc == mMaterialSet.mMaterials[i]->mNameCrc) {
+        if (crc == mMaterialSet.mMaterials[i]->GetNameCrc()) {
             return i;
         }
     }
@@ -1138,7 +1139,7 @@ Material* ModelBase::FindMaterial(const char* name) const {
 Material* ModelBase::FindMaterialByCrc(unsigned int crc) const {
     for (unsigned int i = 0; i < mMaterialSet.mMaterials.size(); i++) {
         Material* material = mMaterialSet.mMaterials[i];
-        if (crc == material->mNameCrc) {
+        if (crc == material->GetNameCrc()) {
             return material;
         }
     }
@@ -1154,11 +1155,11 @@ void ModelBase::SetReflectivity(float rate) {
 void ModelBase::UpdateLod() {
     if (mLodNum > 1) {
         Sphere sphere = GetBoundSphere();
-        const Camera& camera = RenderManager::instance_->mCamera;
-        float distance = (sphere.mCenter - camera.mPosition).GetLength() - sphere.mRadius;
+        const Camera& camera = RenderManager::instance_->GetCamera();
+        float distance = (sphere.mCenter - camera.GetPosition()).GetLength() - sphere.mRadius;
         mSavedLodNo = mPose.mLodNo;
         distance = 0.0f > distance ? 0.0f : distance;
-        float scale = tanf(camera.mAngleOfView) / tanf((float)M_PI / 3.0f);
+        float scale = tanf(camera.GetAngleOfView()) / tanf((float)M_PI / 3.0f);
         distance *= scale;
         for (mPose.mLodNo = mLodNum - 1; mPose.mLodNo != 0; mPose.mLodNo--) {
             float lodDistance = mLod[mPose.mLodNo].mDistance;
@@ -1583,7 +1584,7 @@ void ModelBase::SetProjectedTexture(Texture* texture, Vector2 position, float sc
         Material* material = mMaterialSet.mMaterials[i];
         int textureNo = mMaterialSet.mProjectedTextureNos[i];
         if (textureNo > -1) {
-            MaterialTexture* slot = &material->mTextures[textureNo];
+            MaterialTexture* slot = material->GetTexture(textureNo);
             slot->SetScaleX(scale);
             slot->SetScaleY(scale);
             slot->SetTransX(position.x);
@@ -1648,8 +1649,8 @@ void ModelBase::GetFileCrcs(SimpleVector<unsigned int>& models, SimpleVector<Com
     }
     models.push_back(mMaterialHandle.GetFileNameCrc());
     for (unsigned int i = 0; i < mMaterialSet.mMaterials.size(); i++) {
-        for (int j = 0; j < mMaterialSet.mMaterials[i]->mTextureNum; j++) {
-            Texture* texture = mMaterialSet.mMaterials[i]->mTextures[j].mTexture;
+        for (int j = 0; j < mMaterialSet.mMaterials[i]->GetNumTextures(); j++) {
+            Texture* texture = mMaterialSet.mMaterials[i]->GetTexture(j)->GetTexture();
             if (texture != 0) {
                 models.push_back(texture->mHandle.GetFileNameCrc());
             }
@@ -1684,8 +1685,8 @@ void ModelBase::AddAttributesToMindows(MindowsFolder* parent) {
 void ModelBase::GetTextureNames(std::vector<std::string>& names) const {
     std::map<Texture*, bool> found;
     for (unsigned int i = 0; i < mMaterialSet.mMaterials.size(); i++) {
-        for (int j = 0; j < mMaterialSet.mMaterials[i]->mTextureNum; j++) {
-            Texture* texture = mMaterialSet.mMaterials[i]->mTextures[j].mTexture;
+        for (int j = 0; j < mMaterialSet.mMaterials[i]->GetNumTextures(); j++) {
+            Texture* texture = mMaterialSet.mMaterials[i]->GetTexture(j)->GetTexture();
             if (texture != 0 && !found[texture]) {
                 found[texture] = true;
                 names.push_back(texture->mHandle.GetName());
@@ -1795,7 +1796,7 @@ void Model::CopyMotion(int motionNo, Motion& motion) {
 int Model::GetMotionNum() const {
     int num = 0;
     for (int i = 0; i < GetMotionMax(); i++) {
-        if (mMotions[i].mChunk != 0) {
+        if (mMotions[i].IsLoaded()) {
             num++;
         }
     }
@@ -1827,7 +1828,7 @@ void Model::SetMotion(int set, int motionNo, float frame, int loop, int force, f
         mMotionSets[set].mPrevFrame = mMotionSets[set].mFrame;
         mMotionSets[set].mPrevBlend = mMotionSets[set].mBlend;
         mMotionSets[set].mMotionNo = motionNo;
-        if (motionNo >= 0 && motionNo < GetMotionMax() && mMotions[motionNo].mChunk != 0) {
+        if (motionNo >= 0 && motionNo < GetMotionMax() && mMotions[motionNo].IsLoaded()) {
             mMotionSets[set].mMotion = &mMotions[motionNo];
             mMotionSets[set].mFrame = 0.0f;
             mMotionSets[set].mBlend = frame;
@@ -1864,7 +1865,7 @@ const Motion* Model::GetMotion(int motionNo) const {
     if (motionNo < 0 || motionNo >= GetMotionMax()) {
         return 0;
     }
-    if (mMotions[motionNo].mChunk == 0) {
+    if (!mMotions[motionNo].IsLoaded()) {
         return 0;
     }
     return &mMotions[motionNo];

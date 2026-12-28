@@ -114,7 +114,7 @@ void ArenaFloor::Execute() {
         ScriptTrigger(&param);
     }
     if (mState == STATE_COMING || mState == STATE_LEAVING) {
-        float step = atn::RenderConfig::instance_->mFrameSpeed;
+        float step = atn::RenderConfig::instance_->GetFrameStep();
         MovePieces(1.0f - mMoveFrame / mMoveTime);
         if (mState == STATE_COMING) {
             mMoveFrame += step;

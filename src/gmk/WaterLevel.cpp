@@ -77,7 +77,7 @@ void WaterLevel::Execute() {
             }
             atn::Vector3 trans = nodeMtx->GetTranslation();
             plane.mDistance = -plane.mNormal.Dot(trans);
-            scene->mReflect = 0;
+            scene->SetReflect(0);
             scene->SetReflectPlane(plane);
         }
     }

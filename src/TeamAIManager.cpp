@@ -136,7 +136,7 @@ void TeamAIManager::GetScriptName(char* name, int id) {
 }
 
 void TeamAIManager::CreateTeams() {
-    GameScene* scene = GameTask::instance_->mScene;
+    GameScene* scene = GameTask::instance_->GetCurrentScene();
     mTeams.Destroy();
     mRoot.Clear();
     int total = scene->mFriendTeamList.size() + scene->mEnemyTeamList.size();
@@ -184,13 +184,16 @@ void TeamAIManager::AddMoveCommand(const gs::Command* command) {
     cmd.mData.mMove.mSelect = com->mSelect;
     switch (com->mPointType) {
     case 0:
-        cmd.mData.mMove.mMovePoints = FindGroupById(GameTask::instance_->mScene->mMovePointGroupList, com->mGroupId);
+        cmd.mData.mMove.mMovePoints =
+            FindGroupById(GameTask::instance_->GetCurrentScene()->mMovePointGroupList, com->mGroupId);
         break;
     case 1:
-        cmd.mData.mMove.mHidePoints = FindGroupById(GameTask::instance_->mScene->mHidePointGroupList, com->mGroupId);
+        cmd.mData.mMove.mHidePoints =
+            FindGroupById(GameTask::instance_->GetCurrentScene()->mHidePointGroupList, com->mGroupId);
         break;
     case 2:
-        cmd.mData.mMove.mWarpPoints = FindGroupById(GameTask::instance_->mScene->mWarpPointGroupList, com->mGroupId);
+        cmd.mData.mMove.mWarpPoints =
+            FindGroupById(GameTask::instance_->GetCurrentScene()->mWarpPointGroupList, com->mGroupId);
         break;
     }
     team->AddCommand(cmd);
@@ -210,13 +213,16 @@ void TeamAIManager::AddHideCommand(const gs::Command* command) {
     cmd.mData.mMove.mSelect = com->mSelect;
     switch (com->mPointType) {
     case 0:
-        cmd.mData.mMove.mMovePoints = FindGroupById(GameTask::instance_->mScene->mMovePointGroupList, com->mGroupId);
+        cmd.mData.mMove.mMovePoints =
+            FindGroupById(GameTask::instance_->GetCurrentScene()->mMovePointGroupList, com->mGroupId);
         break;
     case 1:
-        cmd.mData.mMove.mHidePoints = FindGroupById(GameTask::instance_->mScene->mHidePointGroupList, com->mGroupId);
+        cmd.mData.mMove.mHidePoints =
+            FindGroupById(GameTask::instance_->GetCurrentScene()->mHidePointGroupList, com->mGroupId);
         break;
     case 2:
-        cmd.mData.mMove.mWarpPoints = FindGroupById(GameTask::instance_->mScene->mWarpPointGroupList, com->mGroupId);
+        cmd.mData.mMove.mWarpPoints =
+            FindGroupById(GameTask::instance_->GetCurrentScene()->mWarpPointGroupList, com->mGroupId);
         break;
     }
     team->AddCommand(cmd);
@@ -271,7 +277,7 @@ void TeamAIManager::ResetTeam(const gs::Command* command) {
     }
     team->ClearCommands();
     for (int i = 0; i < team->mMemberNum; i++) {
-        team->mMembers[i]->mAIData.mTeamAI = team;
+        team->mMembers[i]->GetAIData()->mTeamAI = team;
     }
 }
 
@@ -444,7 +450,7 @@ void TeamAIManager::Draw() {
     CharaTask* const* members = team->mMembers;
     for (int i = 0; i < team->mMemberNum; i++) {
         CharaTask* chara = members[i];
-        atn::Vector3 pos = chara->mPosition;
+        atn::Vector3 pos = chara->GetPosition();
         pos.y += offsetY;
         if (chara == team->GetLeader()) {
             draw->DrawArrow(pos + atn::Vector3(0.0f, 15.0f, 0.0f), pos, 0.0f, 7.0f, 0xFFFFFF00);
@@ -459,7 +465,7 @@ void TeamAIManager::Draw() {
             if (team->GetSide() != other->GetSide() && other->GetActiveMemberNum() > 0) {
                 CharaTask* const* otherMembers = other->mMembers;
                 for (int j = 0; j < other->mMemberNum; j++) {
-                    atn::Vector3 pos = otherMembers[j]->mPosition;
+                    atn::Vector3 pos = otherMembers[j]->GetPosition();
                     pos.y += offsetY;
                     draw->DrawArrow(pos + atn::Vector3(0.0f, 15.0f, 0.0f), pos, 0.0f, 7.0f, 0xFFFF00FF);
                 }

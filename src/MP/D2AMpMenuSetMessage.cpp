@@ -318,9 +318,9 @@ void D2AMpMenuSetMessage::Execute() {
         UpdateSlots();
         break;
     case STATE_RESET:
-        if (gD2ACommonDialog->mState != D2ACommonDialog::STATE_CLOSED) {
+        if (!gD2ACommonDialog->IsClosed()) {
             if (gD2ACommonDialog->IsYesAnswered()) {
-                gNetManager->GetUserData()->mSetting.ResetMessages();
+                gNetManager->GetUserData()->GetSetting()->ResetMessages();
                 SetState(STATE_SLOT);
             } else if (gD2ACommonDialog->IsNoAnswered()) {
                 SetState(STATE_SLOT);
@@ -459,9 +459,10 @@ void D2AMpMenuSetMessage::UpdateSlots() {
     if (page != before) {
         mScrollTimer = 0.0f;
     }
-    if (Config::instance_->mKeyInput.Press(CharaPadData::ACTION_MESSAGE_LIST)) {
-        const atn::net::MessageSlot& slot =
-            gNetManager->GetUserData()->mSetting.mMessages[mCursor + gMessagePage * atn::net::UserSetting::PAGE_SIZE];
+    if (Config::instance_->GetKeyInput().Press(CharaPadData::ACTION_MESSAGE_LIST)) {
+        const atn::net::MessageSlot& slot = gNetManager->GetUserData()
+                                                ->GetSetting()
+                                                ->mMessages[mCursor + gMessagePage * atn::net::UserSetting::PAGE_SIZE];
         PlayMessageVoice(gManager2->GetMessages().Get(slot.mCategory, slot.mIndex));
     }
 }
@@ -474,8 +475,9 @@ void D2AMpMenuSetMessage::UpdateMessages() {
     SetMessagePositions();
     int input = MoveCursor(0, 0);
     if (input == 1) {
-        atn::net::MessageSlot& slot =
-            gNetManager->GetUserData()->mSetting.mMessages[mSlot + gMessagePage * atn::net::UserSetting::PAGE_SIZE];
+        atn::net::MessageSlot& slot = gNetManager->GetUserData()
+                                          ->GetSetting()
+                                          ->mMessages[mSlot + gMessagePage * atn::net::UserSetting::PAGE_SIZE];
         slot.mCategory = mCategory;
         slot.mIndex = mRows[mCursor];
         SetState(STATE_START);
@@ -487,7 +489,7 @@ void D2AMpMenuSetMessage::UpdateMessages() {
         return;
     }
     if (mCount != 0) {
-        if (Config::instance_->mKeyInput.Press(CharaPadData::ACTION_MESSAGE_LIST)) {
+        if (Config::instance_->GetKeyInput().Press(CharaPadData::ACTION_MESSAGE_LIST)) {
             PlayMessageVoice(gManager2->GetMessages().Get(mCategory, mRows[mCursor]));
         } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_26) ||
                    pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_0)) {
@@ -643,7 +645,7 @@ void D2AMpMenuSetMessage::Draw() {
 }
 
 void D2AMpMenuSetMessage::DrawCursor() {
-    if (gMenuCommonTask != 0 && gD2ACommonDialog->mState == D2ACommonDialog::STATE_CLOSED &&
+    if (gMenuCommonTask != 0 && gD2ACommonDialog->IsClosed() &&
         (mState != STATE_MESSAGE || mCount != 0)) {
         char name[64];
         atn::D2ARect rect;
@@ -680,12 +682,12 @@ void D2AMpMenuSetMessage::DrawSlots() {
     float width = 220.0f;
     atn::net::UserSetting& setting = gNetManager->GetUserData()->mSetting;
 
-    if (gD2ACommonDialog->mState == D2ACommonDialog::STATE_CLOSED) {
+    if (gD2ACommonDialog->IsClosed()) {
         mScrollTimer += 1.0f;
         scroll = mScrollTimer < 50.0f ? 0.0f : (mScrollTimer - 50.0f) * speed;
     }
     mBase->SetVInt("page", gMessagePage + 1, 0);
-    if (SetConfig::instance_->mController.mInTacviewType == 0) {
+    if (SetConfig::instance_->GetController().mInTacviewType == 0) {
         mBase->GetVars().SetVariableString("controllerType", L"$Bu");
     } else {
         mBase->GetVars().SetVariableString("controllerType", L"$Bd");
@@ -794,7 +796,7 @@ void D2AMpMenuSetMessage::DrawMessageTexts() {
     float textWidth = 310.0f;
     float nameWidth = 120.0f;
 
-    if (gD2ACommonDialog->mState == D2ACommonDialog::STATE_CLOSED) {
+    if (gD2ACommonDialog->IsClosed()) {
         mScrollTimer += 1.0f;
         scroll = mScrollTimer < 50.0f ? 0.0f : (mScrollTimer - 50.0f) * speed;
     }

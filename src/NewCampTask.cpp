@@ -290,7 +290,7 @@ void NewCampTask::Execute() {
         }
     }
 
-    if (Config::instance_->mKeyInput.Press(CharaPadData::ACTION_CAMP_MENU) && mCurrentParts->CanClose() &&
+    if (Config::instance_->GetKeyInput().Press(CharaPadData::ACTION_CAMP_MENU) && mCurrentParts->CanClose() &&
         !mCosEditProtector->IsWaiting() && !mPartsTop->IsDialogOpen() &&
         mPartsMapSelect->mMapSelectState != NewCampPartsMapSelect::STATE_LEAVE && mPartsStatus->mTutorialTask == 0 &&
         mPartsHint->mTutorialTask == 0) {
@@ -626,13 +626,13 @@ void NewCampTask::ChangePage(int page) {
 
 void NewCampTask::MapBackup::Save() {
     mScene = *atn::RenderManager::Order()->GetMainScene();
-    mCamera = atn::RenderManager::Order()->mCamera;
+    mCamera = atn::RenderManager::Order()->GetCamera();
     mShadow = atn::RenderConfig::Order()->GetShadowParams();
-    mClearColor = atn::RenderConfig::Order()->mClearColor;
-    mBloom = atn::RenderConfig::Order()->mBloom;
-    mDof = atn::RenderConfig::Order()->mDof;
+    mClearColor = atn::RenderConfig::Order()->GetClearColor();
+    mBloom = atn::RenderConfig::Order()->GetBloom();
+    mDof = atn::RenderConfig::Order()->GetDof();
     mColorMatrix = atn::RenderConfig::Order()->GetColorMatrix();
-    mGamma = atn::RenderConfig::Order()->mGamma;
+    mGamma = atn::RenderConfig::Order()->GetGamma();
 }
 
 void NewCampTask::MapBackup::Apply() {
@@ -685,7 +685,7 @@ const NewCampTask::MemberParam& NewCampTask::GetMemberByType(int playerType) con
 
 void NewCampTask::ParseCampConfig() {
     atn::Csv csv;
-    mDamageEff = atn::RenderConfig::instance_->mDamage;
+    mDamageEff = atn::RenderConfig::instance_->GetDamage();
     csv.SetData(mCampConfigFile.GetBuffer(), mCampConfigFile.GetSize());
     do {
         const char* cell = csv.GetNextCell();
@@ -740,7 +740,7 @@ void NewCampTask::StartFadeOut(int frame) {
     mFadeColor->mTime = 0;
     mFadeColor->mStart = 0;
     mFadeColor->mDuration = frame;
-    mFadeColor->mHold = 999999;
+    mFadeColor->SetHold(999999);
     mFadeColor->mColorStart = 0;
     mFadeColor->mColorEnd = 0xFF000000;
     mFadeColor->mDepth = -100000.0f;
@@ -752,7 +752,7 @@ void NewCampTask::StartFadeIn(int frame) {
     mFadeColor->mTime = 0;
     mFadeColor->mStart = 0;
     mFadeColor->mDuration = frame;
-    mFadeColor->mHold = 0;
+    mFadeColor->SetHold(0);
     mFadeColor->mColorStart = 0xFF000000;
     mFadeColor->mColorEnd = 0;
     mFadeColor->mDepth = -100000.0f;

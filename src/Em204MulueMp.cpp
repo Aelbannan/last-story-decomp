@@ -158,7 +158,7 @@ Em204MulueMp::Em204MulueMp(atn::Task* parent, const gs::NpcSetPoint* point)
       mMoveTime(600), mMoveDistMax(1.0e16f), mAfterSpinTimer(0), mTurnFrame(0.0f), mTurnPositive(1), mUnk1604(18000),
       mSecondHalfMusic(0), mSpinTackleID(0), mDebugDisp(0) {
     mBoss = 1;
-    mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_GUARD_MOTION;
+    mStatus.mBaseParam.SetParamFlag(CharaParamBase::FLAG_NO_GUARD_MOTION);
     mSk002bEff.LoadRequest("ef_sk002b.eff");
     mSk008dEfp.LoadRequest("ef_sk008d.efp");
     mUc011Efp.LoadRequest("ef_uc011.efp");
@@ -206,7 +206,7 @@ bool Em204MulueMp::Query() {
         mTailCapsule.SetOwner(this);
         UpdatePartsColli();
         mTacklePoint.clear();
-        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mScene != 0) {
+        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->GetCurrentScene() != 0) {
             unsigned int size = mParamFile.GetSize();
             atn::Csv csv(mParamFile.GetBuffer(), size);
             do {
@@ -217,7 +217,7 @@ bool Em204MulueMp::Query() {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
-                        const gs::WarpPoint* point = GameTask::instance_->mScene->FindPoint(id);
+                        const gs::WarpPoint* point = GameTask::instance_->GetCurrentScene()->FindPoint(id);
                         if (point != 0) {
                             mTacklePoint.push_back(point);
                         }
@@ -226,7 +226,7 @@ bool Em204MulueMp::Query() {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
-                        const gs::WarpPoint* point = GameTask::instance_->mScene->FindPoint(id);
+                        const gs::WarpPoint* point = GameTask::instance_->GetCurrentScene()->FindPoint(id);
                         if (point != 0) {
                             mSpinPoint.push_back(point);
                         }
@@ -354,7 +354,7 @@ void Em204MulueMp::DamagedSub(AttackInfo& info) {
             mAttackCount = 0;
         }
     }
-    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
         StartDead();
     }
 }
@@ -534,7 +534,7 @@ void Em204MulueMp::UpdateMove() {
     float distance = 0.0f;
     float moveRate = 1.0f;
     if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
-        atn::Vector3 difference = mTarget->mPosition - mPosition;
+        atn::Vector3 difference = mTarget->GetPosition() - mPosition;
         distance = difference.GetLength();
         if (distance < 0.0001f) {
             rotation = mRotation;

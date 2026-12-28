@@ -46,19 +46,19 @@ void ReinforcePoint::Start() {
             break;
     }
     if (mChara != 0) {
-        mChara->mCharaFlags |= CharaTask::CHARA_FLAG_REINFORCE;
+        mChara->SetFlag(CharaTask::CHARA_FLAG_REINFORCE);
     }
     mReinforceRequest = (mPoint->mIntParams[2] >> 1) & 1;
 }
 
 void ReinforcePoint::Execute() {
-    if (mChara == 0 || mChara->mRemote || !IsActive()) {
+    if (mChara == 0 || mChara->GetRemote() || !IsActive()) {
         if (mChara != 0 && mChara->CheckFlag(CharaTask::CHARA_FLAG_REINFORCE)) {
-            mChara->mCharaFlags &= ~CharaTask::CHARA_FLAG_REINFORCE;
+            mChara->ClearFlag(CharaTask::CHARA_FLAG_REINFORCE);
         }
         return;
     }
-    if (GameTask::instance_ != 0 && GameTask::instance_->mState == GameTask::STATE_EVENT) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->GetState() == GameTask::STATE_EVENT) {
         return;
     }
     if (mChara->IsDead() && mIsDeadCounted == 0) {
@@ -71,7 +71,7 @@ void ReinforcePoint::Execute() {
         ScriptTrigger(&param);
         return;
     }
-    if (mChara->mDeadDone) {
+    if (mChara->GetDeadDone()) {
         mReinforceRequest = 0;
         if (mReinforceTimer > 0 || mPoint->mIntParams[3] <= 0) {
             mReinforceTimer--;
@@ -90,58 +90,58 @@ void ReinforcePoint::Execute() {
         mReinforceRequest = 0;
         mIsDeadCounted = 0;
         bool changed = false;
-        mChara->mDeadDone = 0;
+        mChara->SetDeadDone(0);
         mChara->GetModel()->SetColor(atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
         if (mState == 3) {
             if (!mChara->CheckFlag(CharaTask::CHARA_FLAG_REINFORCE_LEVEL)) {
                 mChara->SetFlag(CharaTask::CHARA_FLAG_REINFORCE_LEVEL);
-                mChara->mStatus.mGrowth.mLv += 8.0f;
+                mChara->GetStatus()->mGrowth.mLv += 8.0f;
                 changed = true;
             }
         } else {
             if (mChara->CheckFlag(CharaTask::CHARA_FLAG_REINFORCE_LEVEL)) {
                 mChara->ClearFlag(CharaTask::CHARA_FLAG_REINFORCE_LEVEL);
-                mChara->mStatus.mGrowth.mLv -= 8.0f;
+                mChara->GetStatus()->mGrowth.mLv -= 8.0f;
                 changed = true;
             }
         }
         if (Config::instance_->mCurrentLevel == 3 && mChara->IsSummoned()) {
             if (!mChara->CheckFlag(CharaTask::CHARA_FLAG_BOSS_LEVEL)) {
-                mChara->mCharaFlags |= CharaTask::CHARA_FLAG_BOSS_LEVEL;
-                mChara->mStatus.mGrowth.mLv +=
+                mChara->SetFlag(CharaTask::CHARA_FLAG_BOSS_LEVEL);
+                mChara->GetStatus()->mGrowth.mLv +=
                     Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelAddBoss;
-                mChara->mStatus.mGrowth.mAtk += 1000.0f;
-                mChara->mStatus.mGrowth.mMAtk += 1000.0f;
+                mChara->GetStatus()->mGrowth.mAtk += 1000.0f;
+                mChara->GetStatus()->mGrowth.mMAtk += 1000.0f;
                 changed = true;
             }
         } else {
             if (mChara->CheckFlag(CharaTask::CHARA_FLAG_BOSS_LEVEL)) {
-                mChara->mCharaFlags &= ~CharaTask::CHARA_FLAG_BOSS_LEVEL;
-                mChara->mStatus.mGrowth.mLv -=
+                mChara->ClearFlag(CharaTask::CHARA_FLAG_BOSS_LEVEL);
+                mChara->GetStatus()->mGrowth.mLv -=
                     Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelAddBoss;
-                mChara->mStatus.mGrowth.mAtk -= 1000.0f;
-                mChara->mStatus.mGrowth.mMAtk -= 1000.0f;
+                mChara->GetStatus()->mGrowth.mAtk -= 1000.0f;
+                mChara->GetStatus()->mGrowth.mMAtk -= 1000.0f;
                 changed = true;
             }
         }
         if (changed) {
-            mChara->mStatus.CalcNakedParam();
-            mChara->mStatus.CalcBaseParam();
+            mChara->GetStatus()->CalcNakedParam();
+            mChara->GetStatus()->CalcBaseParam();
         }
         mChara->Activate();
         mChara->SetTaskPause(0);
         if (mChara->IsInactive()) {
             mChara->mInactive = 0;
         }
-        mChara->mStatus.ResetHpMp();
-        mChara->mStatus.mLife = mChara->mStatus.mBaseParam.mMaxLife;
-        mChara->mActionMode = CharaTask::ACTION_MODE_NORMAL;
+        mChara->GetStatus()->ResetHpMp();
+        mChara->GetStatus()->mLife = mChara->GetStatus()->mBaseParam.mMaxLife;
+        mChara->StoreActionMode(CharaTask::ACTION_MODE_NORMAL);
         mChara->ClearAiAction(0, 1, 1, 1);
-        mChara->mAIData.ClearScriptData();
+        mChara->GetAIData()->ClearScriptData();
         atn::Vector3 offset(0.0f, 0.0f, mPoint->mFloatParams[0]);
         offset.Transform(atn::RotMatrixY(mPoint->mRotationY));
-        mChara->mPosition = mPoint->mPosition - offset;
-        mChara->mRotation = atn::Vector3(0.0f, mPoint->mRotationY, 0.0f);
+        mChara->SetPosition(mPoint->mPosition - offset);
+        mChara->SetRotation(atn::Vector3(0.0f, mPoint->mRotationY, 0.0f));
         if (mPoint->mIntParams[4] == 0) {
             mChara->StartAppear(mPosition - offset, offset);
         } else if (mPoint->mIntParams[4] == 2) {
@@ -187,9 +187,9 @@ int ReinforcePoint::ScriptTrigger(ScriptParam* param) {
         mState = state;
         if (mChara != 0) {
             if (state >= 2) {
-                mChara->mCharaFlags |= CharaTask::CHARA_FLAG_REINFORCE;
+                mChara->SetFlag(CharaTask::CHARA_FLAG_REINFORCE);
             } else {
-                mChara->mCharaFlags &= ~CharaTask::CHARA_FLAG_REINFORCE;
+                mChara->ClearFlag(CharaTask::CHARA_FLAG_REINFORCE);
             }
         }
     }
@@ -206,7 +206,7 @@ int ReinforcePoint::GetInfo(int kind) {
             return mDeadCount;
         case 9:
             if (mChara != 0) {
-                return mChara->mScriptID;
+                return mChara->GetScriptId();
             }
             return 0;
         default:

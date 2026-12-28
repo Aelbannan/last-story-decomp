@@ -60,17 +60,17 @@ static inline int GetLog2(int value) {
 
 PostFxGamma::PostFxGamma() : mLumFrameNum(0), mLumFrameNo(0) {
     mAverageLum.Create(1, 1, GX_TF_I8, 1, "AverageLum");
-    GXInitTexObjLOD(&mAverageLum.mTexObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+    GXInitTexObjLOD(mAverageLum.GetTexObj(), GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
     for (int i = 0; i < 8; i++) {
         mLumFrame[i].Create(1, 1, GX_TF_I8, 1, "LumFrame");
-        GXInitTexObjLOD(&mLumFrame[i].mTexObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE,
+        GXInitTexObjLOD(mLumFrame[i].GetTexObj(), GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE,
                         GX_ANISO_1);
     }
     mGammaLut.Create(64, 1, GX_TF_I8, 1, "GammaLut");
-    GXInitTexObjLOD(&mGammaLut.mTexObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+    GXInitTexObjLOD(mGammaLut.GetTexObj(), GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
     mGammaRamp.Create(64, 8, GX_TF_I8, 1, "GammaRamp");
-    GXInitTexObjLOD(&mGammaRamp.mTexObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
-    mSettings = RenderConfig::instance_->mGamma;
+    GXInitTexObjLOD(mGammaRamp.GetTexObj(), GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+    mSettings = RenderConfig::instance_->GetGamma();
     CalcGammaRamp();
 }
 
@@ -107,7 +107,7 @@ void PostFxGamma::CalcAverageLum() {
     GXSetNumIndStages(0);
     GXSetTevKColor(GX_KCOLOR0, Color(0.125f, 0.125f, 0.125f, 0.125f));
     for (int i = 0; i < 8; i++) {
-        GraphicsDevice::instance_->LoadTexObj(&mLumFrame[(i + mLumFrameNo) % 8].mTexObj, i);
+        GraphicsDevice::instance_->LoadTexObj(mLumFrame[(i + mLumFrameNo) % 8].GetTexObj(), i);
         if (i > 0) {
             GXSetTevColorIn((GXTevStageID)i, GX_CC_ZERO, GX_CC_KONST, GX_CC_TEXC, GX_CC_CPREV);
         } else {
@@ -127,7 +127,7 @@ void PostFxGamma::CalcAverageLum() {
 }
 
 void PostFxGamma::Render(RenderManager* render) {
-    if (RenderConfig::instance_->mGamma.mEnabled == 0) {
+    if (RenderConfig::instance_->GetGamma().mEnabled == 0) {
         return;
     }
     GXPixModeSync();
@@ -157,7 +157,7 @@ void PostFxGamma::Render(RenderManager* render) {
         GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
         GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
         GXSetTevDirect(GX_TEVSTAGE0);
-        GraphicsDevice::instance_->LoadTexObj(&RenderManager::instance_->mFrameBuffer.mTexObj, 0);
+        GraphicsDevice::instance_->LoadTexObj(RenderManager::instance_->GetFrameBuffer().GetTexObj(), 0);
         GraphicsDevice::instance_->SetViewport(0, 0, width << 1, height << 1);
         RenderManager::instance_->DrawFullScreen();
         GXPixModeSync();
@@ -215,8 +215,8 @@ void PostFxGamma::Render(RenderManager* render) {
     GXSetNumChans(0);
     GXSetNumTevStages(1);
     GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_COPY);
-    GraphicsDevice::instance_->LoadTexObj(&mGammaRamp.mTexObj, 0);
-    GraphicsDevice::instance_->LoadTexObj(&mAverageLum.mTexObj, 1);
+    GraphicsDevice::instance_->LoadTexObj(mGammaRamp.GetTexObj(), 0);
+    GraphicsDevice::instance_->LoadTexObj(mAverageLum.GetTexObj(), 1);
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX0);
     GXSetTexCoordGen(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     GXSetTevOp(GX_TEVSTAGE0, GX_REPLACE);
@@ -254,8 +254,8 @@ void PostFxGamma::Render(RenderManager* render) {
     GXSetNumChans(0);
     GXSetNumTevStages(2);
     GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_COPY);
-    GraphicsDevice::instance_->LoadTexObj(&RenderManager::instance_->mFrameBuffer.mTexObj, 0);
-    GraphicsDevice::instance_->LoadTexObj(&mGammaLut.mTexObj, 1);
+    GraphicsDevice::instance_->LoadTexObj(RenderManager::instance_->GetFrameBuffer().GetTexObj(), 0);
+    GraphicsDevice::instance_->LoadTexObj(mGammaLut.GetTexObj(), 1);
     GraphicsDevice::instance_->LoadTexObj(&mTexObjs[0], 2);
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     GXSetTexCoordGen(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX0);
@@ -290,7 +290,7 @@ void PostFxGamma::Render(RenderManager* render) {
     GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_COPY);
     RenderManager::instance_->DrawFullScreen();
 
-    if (RenderConfig::instance_->mGamma.mDebug != 0) {
+    if (RenderConfig::instance_->GetGamma().mDebug != 0) {
         float x = 8.0f;
         for (int i = 0; i < textureNum; i++) {
             DrawHelper::instance_->DrawD2(x, 16.0f, 0.0f, 64.0f, 64.0f, 0xFFFFFFFF, &mTexObjs[i], false);

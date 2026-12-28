@@ -36,7 +36,7 @@ void ModelDraw::DrawNodes(const NodeChunk* node) {
         RenderConfig::instance_->mSelfShadow) {
         // Outside of the frustum of the shadow.
         if (RenderConfig::instance_->mCullShadowShaders &&
-            !RenderManager::instance_->mShadowCamera.mFrustum.IsInside(mSphere)) {
+            !RenderManager::instance_->mShadowCamera.GetFrustum().IsInside(mSphere)) {
             hasShadow = 0;
         }
     }

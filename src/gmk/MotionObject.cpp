@@ -96,7 +96,7 @@ void MotionObject::Execute() {
         atn::EffectManager::instance_->GroupClear(this, 0, (prevEfp.mFlags & EfpParam::FLAG_EFF_CLEAR_IMMEDIATE) == 0);
         if (efp.mEfp.mData != 0) {
             if (efp.mEfp.GetEndFrame() <= 0) {
-                atn::EffectManager::instance_->mDirector.mKind = 1;
+                atn::EffectManager::instance_->SetKind(1);
             }
             atn::eff::nbEffGroup(this, 0);
             if (mHasModel[mState] != 0) {
@@ -108,7 +108,7 @@ void MotionObject::Execute() {
                 atn::EffectManager::instance_->GroupSetFlag(this, 0, atn::eff::Emitter::FLAG_REFLECT);
             }
             if (efp.mEfp.GetEndFrame() <= 0) {
-                atn::EffectManager::instance_->mDirector.mKind = 0;
+                atn::EffectManager::instance_->SetKind(0);
             }
         }
         if (prevColli.mColli != 0) {
@@ -145,7 +145,7 @@ void MotionObject::Execute() {
         model->GetMotionFrame(0) < model->GetMotionEndFrame(0)) {
         atn::Segment line;
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-            atn::Vector3 pos = player->mPosition;
+            atn::Vector3 pos = player->GetPosition();
             line.mStart = pos;
             line.mEnd = pos;
             line.mStart.y += 10.0f;
@@ -153,9 +153,9 @@ void MotionObject::Execute() {
             atn::ColliResult entry;
             if (gColliList->FindSegmentHit(&entry, line.mStart, line.mEnd, atn::ColliList::QUERY_NO_CHARA, 0, 0) != 0 &&
                 entry.mOwner == colli.mObject) {
-                player->mPosition = entry.mContact;
+                player->SetPosition(entry.mContact);
                 player->CalcBaseMatrix();
-                player->mModel.CalcMatrixStack(0);
+                player->GetModel()->CalcMatrixStack(0);
                 player->UpdateEquipModels(0.0f);
             }
         }
@@ -177,12 +177,12 @@ void MotionObject::UpdateCollision() {
         if (colli.mNodeMatrix != 0) {
             colli.mObject->SetMatrix(*colli.mNodeMatrix);
         } else {
-            colli.mObject->SetMatrix(model->mPose.mMtx);
+            colli.mObject->SetMatrix(model->GetMatrix());
         }
     }
     ColliParam::TargetColli* target = colli.mColli;
     if (target != 0) {
-        atn::Vector3 pos = model != 0 ? model->mPose.mMtx.GetTranslation() : MTX34_IDENTITY.GetTranslation();
+        atn::Vector3 pos = model != 0 ? model->GetMatrix().GetTranslation() : MTX34_IDENTITY.GetTranslation();
         atn::Sphere sphere;
         sphere.mCenter = pos + target->mBase.mCenter.GetTransformed(atn::RotMatrixY(mRotation.y));
         sphere.mRadius = target->mBase.mRadius;
@@ -421,11 +421,11 @@ bool MotionObject::CanOperate(const atn::Vector3& position, const atn::Vector3& 
 void MotionObject::Operate(CharaTask* chara) {
     if (mPlayerAction[mState].mIsValid != 0) {
         atn::Vector3 pos = mPlayerAction[mState].mOffset;
-        pos.Transform(mModels[mState].mPose.mMtx);
+        pos.Transform(mModels[mState].GetMatrix());
         atn::Vector3 rot = mRotation;
         rot.y = atn::NormalizeAngle(rot.y + mPlayerAction[mState].mRotationY);
-        chara->mPosition = pos;
-        chara->mRotation = rot;
+        chara->SetPosition(pos);
+        chara->SetRotation(rot);
         chara->SetProgramControl(new (MEMORY_TAG_1, "", "", 0) chr::ControlBreakOpen(chara, this));
     }
 }

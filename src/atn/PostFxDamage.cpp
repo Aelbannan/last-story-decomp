@@ -160,7 +160,7 @@ void PostFxDamage::Render(RenderManager* render) {
     GXPixModeSync();
 
     BlurTextureRotate(&blurTexture, buffer0, blurWidth, blurHeight, GX_TF_RGBA8,
-                      RenderConfig::instance_->mDamage.mAngle, RenderConfig::instance_->mDamage.mScale);
+                      RenderConfig::instance_->GetDamage().mAngle, RenderConfig::instance_->GetDamage().mScale);
 
     // Puts the corner back.
     GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_COPY);
@@ -182,13 +182,13 @@ void PostFxDamage::Render(RenderManager* render) {
     GXSetNumIndStages(0);
     GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
     GXSetChanCtrl(GX_COLOR1A1, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-    GraphicsDevice::instance_->LoadTexObj(&edgeTexture.mTexObj, 0);
+    GraphicsDevice::instance_->LoadTexObj(edgeTexture.GetTexObj(), 0);
     GraphicsDevice::instance_->LoadTexObj(&blurTexture, 1);
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX0);
     GXSetTexCoordGen(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
 
     // The picture gets larger by the zoom and stays in the middle.
-    float zoom = RenderConfig::instance_->mDamage.mZoom;
+    float zoom = RenderConfig::instance_->GetDamage().mZoom;
     float offset = 0.5 * ((1.0f + zoom) - 1.0f);
     Matrix3x4 matrix;
     matrix.SetIdentity();
@@ -199,7 +199,7 @@ void PostFxDamage::Render(RenderManager* render) {
     GXLoadTexMtxImm(matrix.m, GX_TEXMTX0, GX_MTX_2x4);
 
     // The constants of the TEV go up to 1; the first stage scales the product.
-    Color color = RenderConfig::instance_->mDamage.mColor;
+    Color color = RenderConfig::instance_->GetDamage().mColor;
     float max = MAX(color.r, MAX(color.b, color.g));
     GXTevScale scale = max > 2.0f ? GX_CS_SCALE_4 : max > 1.0f ? GX_CS_SCALE_2 : GX_CS_SCALE_1;
     float rate = 1.0f / (1 << scale);
@@ -228,7 +228,7 @@ void PostFxDamage::Render(RenderManager* render) {
     RenderManager::instance_->DrawFullScreen();
     GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_COPY);
 
-    if (RenderConfig::instance_->mDamage.mDebug) {
+    if (RenderConfig::instance_->GetDamage().mDebug) {
         DrawHelper::instance_->DrawD2(16.0f, 16.0f, 0.0f, width / 3.0f, height / 3.0f, 0xFFFFFFFF, &blurTexture, false);
         DrawHelper::instance_->DrawD2(16.0f, 32.0f + height / 3.0f, 0.0f, width / 3.0f, height / 3.0f, 0xFFFFFFFF,
                                       &edgeTexture, false);

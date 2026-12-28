@@ -69,9 +69,9 @@ bool Em316LastLaser::Query() {
             } while (csv.NextLine());
         }
         mStatus.mImmuneCondition |= CharaStatus::COND_STONE | CharaStatus::COND_PARALYSIS | CharaStatus::COND_SHADE;
-        mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_KYORO;
+        mStatus.mBaseParam.SetParamFlag(CharaParamBase::FLAG_NO_KYORO);
         mCharaFlags |= CHARA_FLAG_PASS_WALLS;
-        mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_OTTOTTO | CharaParamBase::FLAG_NO_FALL;
+        mStatus.mBaseParam.SetParamFlag(CharaParamBase::FLAG_NO_OTTOTTO | CharaParamBase::FLAG_NO_FALL);
         mStatus.mImmuneCondition |= CharaStatus::COND_CHARM;
         mStatus.mImmuneCondition |= CharaStatus::COND_POISON | CharaStatus::COND_SILENCE | CharaStatus::COND_SLOW |
                                     CharaStatus::COND_SLEEP | CharaStatus::COND_WEAK_SLOW | CharaStatus::COND_DIZZY |
@@ -92,7 +92,7 @@ inline atn::Vector3 Em316LastLaser::GetNodePosition(CharaTask* chara, const char
     if (node != 0) {
         position = node->GetTranslation();
     } else {
-        position = chara->mPosition;
+        position = chara->GetPosition();
         position.y += 10.0f;
     }
     return position;
@@ -121,7 +121,7 @@ inline PlayerTask* Em316LastLaser::GetNearestPlayer() const {
     float nearestLength = 1.0e16f;
     for (; player != 0; player = player->GetNext()) {
         if (player->IsLiving()) {
-            float length = (player->mPosition - mPosition).GetSquareLength();
+            float length = (player->GetPosition() - mPosition).GetSquareLength();
             if (length < nearestLength) {
                 nearest = player;
                 nearestLength = length;
@@ -132,7 +132,7 @@ inline PlayerTask* Em316LastLaser::GetNearestPlayer() const {
 }
 
 inline void Em316LastLaser::TurnTo(CharaTask* chara) {
-    atn::Vector3 position(chara->mPosition);
+    atn::Vector3 position(chara->GetPosition());
     mRotation = atn::GetRotationFromDirection((position - mPosition).GetNormalize());
 }
 

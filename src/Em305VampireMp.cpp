@@ -23,7 +23,7 @@ Em305VampireMp::Em305VampireMp(atn::Task* parent, const gs::NpcSetPoint* point)
     : Em305Vampire(parent, point), mSlowTimer(0) {
     mBoss = 1;
     mNoMagicCircle = 1;
-    mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_GUARD_MOTION;
+    mStatus.mBaseParam.SetParamFlag(CharaParamBase::FLAG_NO_GUARD_MOTION);
     mDoorRoutes.clear();
     mWeakenRoute.clear();
     Event::String path("database/chara/special/");
@@ -52,7 +52,7 @@ bool Em305VampireMp::Query() {
     if (!mUc031Efp.IsLoading() && (mGimmick == 0 || mGimmick->IsQueriedTask()) && !mUc007Efp.IsLoading() &&
         !mSk021aEfp.IsLoading() && !mSk025Efp.IsLoading() && !mParamFile.IsLoading() && !IsLoading()) {
         CreateMindows();
-        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mScene != 0) {
+        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->GetCurrentScene() != 0) {
             atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
             do {
                 const char* cell = csv.GetNextCell();
@@ -60,7 +60,7 @@ bool Em305VampireMp::Query() {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
-                        const gs::WarpPoint* point = GameTask::instance_->mScene->FindPoint(id);
+                        const gs::WarpPoint* point = GameTask::instance_->GetCurrentScene()->FindPoint(id);
                         if (point != 0) {
                             mWeakenRoute.push_back(point);
                         }
@@ -247,7 +247,7 @@ void Em305VampireMp::UpdateActionMode() {
 
 void Em305VampireMp::SetActionMode(int mode) {
     if (mAIData.mTarget != 0) {
-        atn::Vector3 target = mAIData.mTarget->mPosition;
+        atn::Vector3 target = mAIData.mTarget->GetPosition();
         atn::Vector3 direction = target - mPosition;
         direction.Normalize();
         switch (mActionMode) {
@@ -280,10 +280,10 @@ void Em305VampireMp::SetActionMode(int mode) {
 
 void Em305VampireMp::Draw() {
     if (mWeakenType != 0) {
-        mModel.mPose.mColor = mWeakenColor;
+        mModel.SetColor(mWeakenColor);
         mModel.SetNodeVisible("op_02_cloud", 0);
     } else {
-        mModel.mPose.mColor = atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
+        mModel.SetColor(atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
         mModel.SetNodeVisible("op_02_cloud", 1);
         if (mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.5f) {
             atn::Color color(1.0f, 0.1f, 0.1f, 1.0f);
@@ -324,7 +324,7 @@ void Em305VampireMp::Damaged(AttackInfo& info, int unused) {
 }
 
 void Em305VampireMp::DamagedSub(AttackInfo& info) {
-    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
         StartDeath();
     } else if (info.mSkill->mId == db::SKILL_ID_SILVER_ARROW) {
         if (mWeakenTimer > 0) {
@@ -387,14 +387,14 @@ void Em305VampireMp::SelectAction() {
         if (mActionTimer < mNormalWaitTime) {
             return;
         }
-        atn::Vector3 target = mTarget->mPosition;
+        atn::Vector3 target = mTarget->GetPosition();
         atn::Vector3 distance = target - mPosition;
         distance.y = 0.0f;
         if (distance.GetLength() < 40.0f) {
             StartShine();
         } else {
             atn::Vector3 start = mPosition;
-            atn::Vector3 end = mTarget->mPosition;
+            atn::Vector3 end = mTarget->GetPosition();
             start.y += 3.0f;
             end.y += 3.0f;
             atn::ColliResult entry;

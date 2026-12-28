@@ -206,12 +206,12 @@ void CrossbowMenuTask::SetArrowSlot(int index, int slot) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         int skillId = 0;
         if (player->mParam->mJobType == CharaParam::JOB_TYPE_ATTACK_MAGIC || player->mCharaId == db::CHARA_ID_MP_ZEFA) {
-            const db::Skill* skill = db::GetSkill(player->mStatus.mSkillPacks[0].mSkillIds[0]);
+            const db::Skill* skill = db::GetSkill(player->GetStatus()->mSkillPacks[0].mSkillIds[0]);
             if (skill != 0 && skill->mWeakSkillId > 0) {
                 skillId = skill->mWeakSkillId;
             }
         } else if (player->mCharaId == db::CHARA_ID_MP_ZANGURG || player->mCharaId == db::CHARA_ID_MP_BERITH) {
-            skillId = player->mStatus.mSkillPacks[1].mSkillIds[0];
+            skillId = player->GetStatus()->mSkillPacks[1].mSkillIds[0];
         }
         if (skillId > 0) {
             const db::Skill* skill = db::GetSkill(skillId);

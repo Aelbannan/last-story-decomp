@@ -38,9 +38,9 @@ WaitObject* WaitObject::SetTask(atn::Task* parent, const gs::GimmickPoint* point
     if (parent != 0) {
         WaitObject* gimmick = new (MEMORY_TAG_12, "", "", 0) WaitObject(parent, point->mGimmickId, point->mNo);
         if (gimmick != 0) {
-            gimmick->mPosition = point->mPosition;
-            gimmick->mRotation = atn::Vector3(0.0f, point->mRotationY, 0.0f);
-            gimmick->mScale = atn::Vector3(1.0f, 1.0f, 1.0f);
+            gimmick->SetPosition(point->mPosition);
+            gimmick->SetRotation(atn::Vector3(0.0f, point->mRotationY, 0.0f));
+            gimmick->SetScale(atn::Vector3(1.0f, 1.0f, 1.0f));
             gimmick->mPoint = point;
         }
         return gimmick;
@@ -93,7 +93,7 @@ bool WaitObject::Query() {
 
 inline void WaitObject::UpdateCollision() {
     if (mColli) {
-        mColli->SetMatrix(mModel.mPose.mMtx);
+        mColli->SetMatrix(mModel.GetMatrix());
     }
 }
 
@@ -114,7 +114,7 @@ void WaitObject::Execute() {
     if (mPoint != 0 && mPoint->mEnable == 0) {
         return;
     }
-    float squareDistance = (atn::RenderManager::instance_->mCamera.GetPosition() - mPosition).GetSquareLength();
+    float squareDistance = (atn::RenderManager::instance_->GetCamera().GetPosition() - mPosition).GetSquareLength();
     if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0 &&
         GameTask::instance_->GetCurrentMap()->GetMapType() == MapTask::MAP_TYPE_TOWN &&
         squareDistance > 600.0f * 600.0f) {
@@ -416,7 +416,7 @@ bool WaitObject::IsCharaNear(CharaManager<T>* manager, const Trigger& row) const
     }
     for (T* chara = manager->GetCharaTop(); chara != 0; chara = chara->GetNext()) {
         if (chara->IsLiving()) {
-            atn::Vector3 direction = mPosition - chara->mPosition;
+            atn::Vector3 direction = mPosition - chara->GetPosition();
             float squareDistance = direction.GetSquareLength();
             if (squareDistance > 0.0f) {
                 direction.Normalize();

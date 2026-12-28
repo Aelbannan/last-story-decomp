@@ -98,7 +98,7 @@ Matrix3x4 CalcProjectionMatrix(int kind, int cameraNo, int unused, const Sphere*
         texture.m[2][3] = 1.0f;
         Matrix3x4 view = RenderManager::Order()->GetCamera().GetViewMtx();  // not used
         Matrix3x4 inverseView = RenderManager::Order()->GetCamera().GetInverseViewMtx();
-        Vector3 direction = RenderManager::instance_->mScene->GetLight(0)->mDirection;
+        Vector3 direction = RenderManager::instance_->GetScene()->GetLight(0)->GetDirection();
         Vector3 up;
         if (fabsf(direction.x) < 0.000001f && fabsf(direction.z) < 0.000001f) {
             up.x = up.y = 0.0f;
@@ -136,11 +136,11 @@ Matrix3x4 CalcProjectionMatrix(int kind, int cameraNo, int unused, const Sphere*
         texture.m[2][3] = 1.0f;
         Matrix3x4 view = RenderManager::Order()->GetCamera().GetViewMtx();  // not used
         Matrix3x4 inverseView = RenderManager::Order()->GetCamera().GetInverseViewMtx();
-        Vector3 direction = RenderManager::instance_->mScene->GetLight(0)->mDirection;
+        Vector3 direction = RenderManager::instance_->GetScene()->GetLight(0)->GetDirection();
         if (direction.x == 0.0f && direction.y == 0.0f && direction.z == 0.0f) {
             direction.y = -1.0f;
         }
-        Vector3 viewDirection = RenderManager::instance_->mCamera.GetDirection();
+        Vector3 viewDirection = RenderManager::instance_->GetCamera().GetDirection();
         Vector3 half = direction + viewDirection;
         if (half.x == 0.0f && half.y == 0.0f && half.z == 0.0f) {
             half.z = -1.0f;

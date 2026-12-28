@@ -80,7 +80,7 @@ void BulletPoint::Execute() {
         if (charas.empty()) {
             return;
         }
-        target = charas[rand() % charas.size()]->mPosition;
+        target = charas[rand() % charas.size()]->GetPosition();
     }
     atn::Vector3 offset(0.0f, 0.0f, mPoint->mFloatParams[0] * RANDOM_RATE());
     offset.Transform(atn::RotMatrix('y', 2.0f * (float)M_PI * RANDOM_RATE()));

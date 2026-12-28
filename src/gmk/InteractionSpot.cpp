@@ -28,8 +28,8 @@ bool InteractionSpot::Query() {
 }
 
 inline int InteractionSpot::GetNearestPoint(const CharaTask* chara) const {
-    float dist0 = (mInteractionPoints[0]->mPosition - chara->mPosition).GetSquareLength();
-    float dist1 = (mInteractionPoints[1]->mPosition - chara->mPosition).GetSquareLength();
+    float dist0 = (mInteractionPoints[0]->mPosition - chara->GetPosition()).GetSquareLength();
+    float dist1 = (mInteractionPoints[1]->mPosition - chara->GetPosition()).GetSquareLength();
     return dist0 <= dist1 ? 0 : 1;
 }
 
@@ -49,7 +49,7 @@ void InteractionSpot::Start() {
 void InteractionSpot::Execute() {
     bool cancel = !IsActive();
     if (!cancel) {
-        cancel = (atn::RenderManager::instance_->mCamera.mPosition - mPosition).GetSquareLength() > 250000.0f;
+        cancel = (atn::RenderManager::instance_->GetCamera().GetPosition() - mPosition).GetSquareLength() > 250000.0f;
     }
     if (cancel) {
         if (mActionState != 0) {
@@ -74,14 +74,14 @@ void InteractionSpot::Execute() {
             mChara[0]->MoveToPosition(mInteractionPoints[mPointIndex]->mPosition,
                                       CharaPointMove::FLAG_ANY_ROTATION | CharaPointMove::FLAG_BEGIN_WITH_POINTS,
                                       mRotation.y, 3.0f);
-            mChara[0]->mAIData.mIsAssigned = 1;
+            mChara[0]->GetAIData()->mIsAssigned = 1;
             SetState(2);
         }
         break;
     case 2:
-        if (mChara[0]->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM) {
+        if (mChara[0]->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM) {
             SetState(11);
-        } else if (mChara[0]->mPointMove.mIsStopped != 0) {
+        } else if (mChara[0]->mPointMove.IsStopped() != 0) {
             mPointIndex = !mPointIndex;
             mChara[0]->MoveToPosition(mInteractionPoints[mPointIndex]->mPosition,
                                       CharaPointMove::FLAG_ANY_ROTATION | CharaPointMove::FLAG_BEGIN_WITH_POINTS,
@@ -98,7 +98,7 @@ void InteractionSpot::Execute() {
         }
         break;
     case 3:
-        if (mChara[0]->mPointMove.mIsStopped != 0 || mChara[0]->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM) {
+        if (mChara[0]->mPointMove.IsStopped() != 0 || mChara[0]->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM) {
             SetState(11);
         }
         break;
@@ -110,31 +110,31 @@ void InteractionSpot::Execute() {
 // proven. No other code of this file uses the 0.1f, so the linker removed it.
 void InteractionSpot::SetCharaMotion(int index, int motionNo, float frame, int loop) {
     mChara[index]->SetControlMode(CharaTask::CONTROL_MODE_MOTION);
-    mChara[index]->mModel.SetActiveSetNum(1);
-    mChara[index]->mModel.SetMotionWeight(0, 1.0f);
-    mChara[index]->mModel.SetMotionSpeed(0, 1.0f);
-    mChara[index]->mModel.SetMotion(0, motionNo, frame, loop, 0, 0.1f, 1);
+    mChara[index]->GetModel()->SetActiveSetNum(1);
+    mChara[index]->GetModel()->SetMotionWeight(0, 1.0f);
+    mChara[index]->GetModel()->SetMotionSpeed(0, 1.0f);
+    mChara[index]->GetModel()->SetMotion(0, motionNo, frame, loop, 0, 0.1f, 1);
 }
 
 CharaTask* InteractionSpot::FindNpc(CharaTask* exclude) {
     float bestDistSq = 2500.0f;
     CharaTask* best = 0;
-    GameScene* scene = GameTask::instance_->mScene;
+    GameScene* scene = GameTask::instance_->GetCurrentScene();
 
     for (NpcTask* npc = NpcManager::instance_->GetCharaTop(); npc != 0; npc = npc->GetNext()) {
         if (npc == exclude) {
             continue;
         }
-        if (exclude != 0 && npc->mCharaId == exclude->mCharaId) {
+        if (exclude != 0 && npc->GetCharaId() == exclude->GetCharaId()) {
             continue;
         }
         if (npc == mLastChara[0] || npc == mLastChara[1]) {
             continue;
         }
-        if (npc->mAIData.mIsAssigned) {
+        if (npc->GetAIData()->mIsAssigned) {
             continue;
         }
-        if (npc->mCtrlMode != CharaTask::CONTROL_MODE_AI) {
+        if (npc->GetCtrlMode() != CharaTask::CONTROL_MODE_AI) {
             continue;
         }
         if (!npc->IsRunning() || npc->IsDeleteRequestedTask()) {
@@ -155,14 +155,14 @@ CharaTask* InteractionSpot::FindNpc(CharaTask* exclude) {
         if (!matched) {
             continue;
         }
-        if (npc->mAIData.mPointMove.mNow <= 0) {
+        if (npc->GetAIData()->mPointMove.mNow <= 0) {
             continue;
         }
-        if (scene->GetNextPoint(npc->mAIData.mPointMove.mNow, mMovePoint) <= 0) {
+        if (scene->GetNextPoint(npc->GetAIData()->mPointMove.mNow, mMovePoint) <= 0) {
             continue;
         }
         int nearest = GetNearestPoint(npc);
-        atn::Vector3 diff = mInteractionPoints[nearest]->mPosition - npc->mPosition;
+        atn::Vector3 diff = mInteractionPoints[nearest]->mPosition - npc->GetPosition();
         float distSq = diff.GetSquareLength();
         if (distSq < 22500.0f && distSq > bestDistSq) {
             diff.Normalize();
@@ -185,8 +185,8 @@ void InteractionSpot::SetState(int state) {
         for (int i = 0; i < 2; i++) {
             if (mChara[i] != 0) {
                 mChara[i]->ClearAiAction(0, 1, 1, 1);
-                if (mChara[i]->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM) {
-                    if (mChara[i]->mType == CharaTask::TYPE_PLAYER) {
+                if (mChara[i]->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM) {
+                    if (mChara[i]->IsPlayer()) {
                         mChara[i]->mPrevCtrlMode = CharaTask::CONTROL_MODE_PLAYER;
                     } else {
                         mChara[i]->mPrevCtrlMode = CharaTask::CONTROL_MODE_AI;
@@ -194,7 +194,7 @@ void InteractionSpot::SetState(int state) {
                 } else {
                     mChara[i]->ResetControl(0, 0, 0);
                 }
-                mChara[i]->mAIData.mIsAssigned = 0;
+                mChara[i]->GetAIData()->mIsAssigned = 0;
             }
             mLastChara[i] = mChara[i];
             mChara[i] = 0;

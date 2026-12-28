@@ -57,11 +57,11 @@ inline void LastCocoonEgg::SetCatchMotion(int motionNo, float frame, int loop, f
 inline void LastCocoonEgg::ReleaseChara() {
     if (mCaughtChara != 0) {
         if (mCaughtChara->IsLiving()) {
-            atn::Vector3 direction = mCaughtChara->mPosition - mPosition;
+            atn::Vector3 direction = mCaughtChara->GetPosition() - mPosition;
             direction.y = 0.0f;
             direction.Normalize();
             direction *= 8.0f;
-            mCaughtChara->mPushVelocity = direction;
+            mCaughtChara->SetPushVelocity(direction);
             mCaughtChara->StartRelease(-1);
         } else {
             mCaughtChara->SetAttachMatrix(0);
@@ -89,14 +89,14 @@ inline LastCocoonEgg::DrainEffect* LastCocoonEgg::FindUnusedDrain() {
 inline void LastCocoonEgg::SetCaughtChara(CharaTask* chara) {
     mCaughtChara = chara;
     if (chara != 0 && mCatchPointMatrix != 0) {
-        atn::Vector3 direction = chara->mPosition - mPosition;
+        atn::Vector3 direction = chara->GetPosition() - mPosition;
         direction.y = 0.0f;
         direction.Normalize();
         mIvyPosition = mCaughtChara->GetPosition() - direction * 30.0f;
         mIvyRotation = atn::GetRotationFromDirection(direction);
         mIvyMatrix = atn::TransMatrix(mIvyPosition);
         mIvyMatrix.RotateYXZ(mIvyRotation);
-        mIvyGoalPosition = mCaughtChara->mPosition;
+        mIvyGoalPosition = mCaughtChara->GetPosition();
         mIvyGoalPosition += direction * mModelScale * 2.0f;
         mIvyGoalPosition.y += 30.0f;
         mCaughtChara->StartCaught(mCatchPointMatrix, 10, 472, -1);
@@ -348,7 +348,7 @@ inline void LastCocoonEgg::UpdateFilter() {
     mCurrentScreenEffect.mBloom.mEnabled = 1;
     mCurrentScreenEffect.mBloom.mColor[0] = Lerp(
         mCurrentScreenEffect.mBloom.mColor[0], mScreenEffects[mScreenEffectIndex].mBloom.mColor[0], mScreenEffectRate);
-    atn::RenderConfig::instance_->mBloom = mCurrentScreenEffect.mBloom;
+    atn::RenderConfig::instance_->SetBloom(mCurrentScreenEffect.mBloom);
     mCurrentScreenEffect.mColor.mEnabled = 1;
     mCurrentScreenEffect.mColor.mRow[0] = atn::Lerp(
         mCurrentScreenEffect.mColor.mRow[0], mScreenEffects[mScreenEffectIndex].mColor.mRow[0], mScreenEffectRate);
@@ -472,7 +472,7 @@ void LastCocoonEgg::UpdateLightColor() {
 void LastCocoonEgg::UpdateDrain() {
     for (unsigned int i = 0; i < mPlayerStates.size(); i++) {
         PlayerState& state = mPlayerStates[i];
-        int flag = (state.mChara->mStatus.mCondition >> 17) & 1;
+        int flag = (state.mChara->GetStatus()->mCondition >> 17) & 1;
         if (state.mPrevFlag == 0 && flag != 0) {
             GameTask::instance_->SetLocalFlag(state.mFlagId, 1);
         }
@@ -489,15 +489,15 @@ void LastCocoonEgg::UpdateDrain() {
                 Battle::ApplyResult result;
                 DrainEffect* effect = FindUnusedDrain();
                 if (effect != 0) {
-                    float amount = MIN(50.0f * state.mCount, state.mChara->mStatus.mHP - 1.0f);
+                    float amount = MIN(50.0f * state.mCount, state.mChara->GetStatus()->mHP - 1.0f);
                     result.mKind = Battle::ApplyResult::KIND_HIT;
                     result.mAmount = amount;
-                    state.mChara->mStatus.ApplyDamage(result.mAmount, 0, 0);
+                    state.mChara->GetStatus()->ApplyDamage(result.mAmount, 0, 0);
                     BattleTask::instance_->PopupDamage(result,
-                                                       state.mChara->mPosition + atn::Vector3(0.0f, 15.0f, 0.0f), this,
-                                                       state.mChara, 0, 0);
-                    atn::EffectManager::instance_->PlayEfp(mBs034cEfp, &state.mChara->mModel, 1.0f);
-                    effect->mStart = state.mChara->mModel.GetNodeMatrix("spine")->GetTranslation();
+                                                       state.mChara->GetPosition() + atn::Vector3(0.0f, 15.0f, 0.0f),
+                                                       this, state.mChara, 0, 0);
+                    atn::EffectManager::instance_->PlayEfp(mBs034cEfp, state.mChara->GetModel(), 1.0f);
+                    effect->mStart = state.mChara->GetModel()->GetNodeMatrix("spine")->GetTranslation();
                     effect->mTarget = mPosition;
                     effect->mTarget.y += 10.0f * mModelScale;
                     effect->mPosition = effect->mStart;
@@ -556,9 +556,9 @@ void LastCocoonEgg::SelectTarget() {
     float maxLength = 0.0f;
     CharaTask* target = 0;
     for (unsigned int i = 0; i < mPlayerStates.size(); i++) {
-        float length = (mPlayerStates[i].mChara->mPosition - mPosition).GetSquareLength();
+        float length = (mPlayerStates[i].mChara->GetPosition() - mPosition).GetSquareLength();
         if (length > maxLength) {
-            if (!mPlayerStates[i].mChara->mStatus.CheckCondition(CharaStatus::COND_PSYCHO)) {
+            if (!mPlayerStates[i].mChara->GetStatus()->CheckCondition(CharaStatus::COND_PSYCHO)) {
                 maxLength = length;
                 target = mPlayerStates[i].mChara;
             }
@@ -605,8 +605,8 @@ void LastCocoonEgg::UpdateExplosion() {
         if (mActionTimer > 20) {
             mActionTimer = 0;
             mActionState = 1;
-            mExplodePosition = mTarget->mPosition;
-            mExplodeRotation = mTarget->mRotation;
+            mExplodePosition = mTarget->GetPosition();
+            mExplodeRotation = mTarget->GetRotation();
             mExplodeRotation.x = mExplodeRotation.z = 0.0f;
             atn::EffectManager::instance_->PlayEfp(mBs040cEfp, mExplodePosition, mExplodeRotation, 1.0f);
         }
@@ -646,7 +646,7 @@ void LastCocoonEgg::UpdateShootAll() {
                 atn::Segment segment;
                 segment.mStart = position + atn::Vector3(direction) * 30.0f;
                 segment.mEnd = position;
-                if (atn::HitSegmentCapsule(&entry, segment, mColliCapsule.mShape)) {
+                if (atn::HitSegmentCapsule(&entry, segment, mColliCapsule.GetShape())) {
                     position = entry.mContact;
                 }
                 BattleTask::Order()->Throw(this, db::GetSkill(db::SKILL_ID_LAST_COCOON_NEEDLE), position, direction, 0,
@@ -671,7 +671,7 @@ void LastCocoonEgg::UpdateShootAll() {
                 atn::Segment segment;
                 segment.mStart = position + atn::Vector3(direction) * 50.0f;
                 segment.mEnd = position;
-                if (atn::HitSegmentCapsule(&entry, segment, mColliCapsule.mShape)) {
+                if (atn::HitSegmentCapsule(&entry, segment, mColliCapsule.GetShape())) {
                     position = entry.mContact;
                 }
                 BattleTask::Order()->Throw(this, db::GetSkill(db::SKILL_ID_LAST_COCOON_NEEDLE), position, direction, 0,
@@ -736,7 +736,7 @@ void LastCocoonEgg::CatchChara(CharaTask* chara) {
 }
 
 void LastCocoonEgg::UpdateCatchStart() {
-    if (mCaughtChara == 0 || !mCaughtChara->IsLiving() || mCaughtChara->mCtrlMode != CONTROL_MODE_PROGRAM ||
+    if (mCaughtChara == 0 || !mCaughtChara->IsLiving() || mCaughtChara->GetCtrlMode() != CONTROL_MODE_PROGRAM ||
         mCaughtChara->GetCtrlModeSub() != CTRL_SUB_CAUGHT) {
         ReleaseChara();
     } else if (mIvyModel.GetMotionFrame(0) >= mIvyModel.GetMotionEndFrame(0)) {
@@ -744,7 +744,7 @@ void LastCocoonEgg::UpdateCatchStart() {
         mCatchState = 2;
         SetCatchMotion(0x140, 0.0f, 1, 0.7f);
         if (mCaughtChara != 0) {
-            mCaughtChara->mModel.SetMotion(0, 472, 0.0f, 1, 0, 0.1f, 1);
+            mCaughtChara->GetModel()->SetMotion(0, 472, 0.0f, 1, 0, 0.1f, 1);
         }
     } else {
         mIvyPosition = atn::Lerp(mIvyPosition, mIvyGoalPosition, 0.15f);
@@ -755,7 +755,7 @@ void LastCocoonEgg::UpdateCatchStart() {
 }
 
 void LastCocoonEgg::UpdateCatchHold() {
-    if (mCaughtChara == 0 || !mCaughtChara->IsLiving() || mCaughtChara->mCtrlMode != CONTROL_MODE_PROGRAM ||
+    if (mCaughtChara == 0 || !mCaughtChara->IsLiving() || mCaughtChara->GetCtrlMode() != CONTROL_MODE_PROGRAM ||
         mCaughtChara->GetCtrlModeSub() != CTRL_SUB_CAUGHT) {
         ReleaseChara();
     } else if (mCatchTimer > 90) {
@@ -766,7 +766,7 @@ void LastCocoonEgg::UpdateCatchHold() {
 }
 
 void LastCocoonEgg::UpdateCatchThrow() {
-    if (mCaughtChara == 0 || !mCaughtChara->IsLiving() || mCaughtChara->mCtrlMode != CONTROL_MODE_PROGRAM ||
+    if (mCaughtChara == 0 || !mCaughtChara->IsLiving() || mCaughtChara->GetCtrlMode() != CONTROL_MODE_PROGRAM ||
         mCaughtChara->GetCtrlModeSub() != CTRL_SUB_CAUGHT) {
         ReleaseChara();
     } else {

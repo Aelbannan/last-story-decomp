@@ -194,7 +194,7 @@ void ItemSlot::StartSlot() {
         atn::SE::Play("SE_UICOM_019", mPosition, 1.0f, 0, -1);
         atn::SoundManager::instance_->mNextOwner = 0;
     }
-    if (GameTask::instance_ != 0 && GameTask::instance_->mSceneNo >= 105000 &&
+    if (GameTask::instance_ != 0 && GameTask::instance_->GetSceneNo() >= 105000 &&
         GameTask::instance_->GetCurrentMap() != 0 &&
         GameTask::instance_->GetCurrentMap()->GetMapType() == MapTask::MAP_TYPE_DUNGEON) {
         GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_SLOT_ITEM);
@@ -306,7 +306,7 @@ static inline int IsFrozen() {
 }
 
 void ItemSlot::Update() {
-    if (GameTask::instance_ != 0 && GameTask::instance_->mState == GameTask::STATE_EVENT &&
+    if (GameTask::instance_ != 0 && GameTask::instance_->GetState() == GameTask::STATE_EVENT &&
         (mState == STATE_ROLL || mState == STATE_ROLL_L || (mState == STATE_STOP && !IsFinished()))) {
         StopSlot(1);
     }

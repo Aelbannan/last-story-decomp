@@ -20,8 +20,8 @@ ControlCaught::ControlCaught(CharaTask* owner, atn::Matrix3x4* node, int release
     if (mReleaseMotionNo < 0) {
         mReleaseMotionNo = 0x68;
     }
-    mOwner->mActionMode = CharaTask::ACTION_MODE_NORMAL;
-    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_CAUGHT;
+    mOwner->StoreActionMode(CharaTask::ACTION_MODE_NORMAL);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_CAUGHT);
     mOwner->ClearChant();
     mOwner->EndAttractHate(1);
     if (mOwner->GetHide()) {
@@ -33,29 +33,29 @@ ControlCaught::ControlCaught(CharaTask* owner, atn::Matrix3x4* node, int release
     if (mOwner->IsHidingAtSide()) {
         mOwner->EndHideSide();
     }
-    if (mOwner->mCrouch) {
+    if (mOwner->GetCrouch()) {
         mOwner->SetCrouch(0);
     }
-    atn::Model& model = mOwner->mModel;
-    model.SetActiveSetNum(1);
-    model.SetMotionWeight(0, 1.0f);
-    model.SetMotion(0, mMotionNo, 0.0f, 1, 0, 0.1f, 1);
-    model.SetMotionSpeed(0, 1.0f);
+    atn::Model* model = mOwner->GetModel();
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
+    model->SetMotion(0, mMotionNo, 0.0f, 1, 0, 0.1f, 1);
+    model->SetMotionSpeed(0, 1.0f);
     mUnk08 = node;
     mOwner->mAttachMatrix = node;
 }
 
 int ControlCaught::Execute() {
-    if (mOwner->mType == CharaTask::TYPE_PLAYER) {
+    if (mOwner->IsPlayer()) {
         if (mShowLever) {
             GameUI::instance_->mIsLeverShown = 1;
         }
         if (mRestSwingCount > 0 && mLeverEnabled &&
-            Config::instance_->mKeyInput.IsShaken(CharaPadData::ACTION_SHAKE) != 0) {
+            Config::instance_->GetKeyInput().IsShaken(CharaPadData::ACTION_SHAKE) != 0) {
             mRestSwingCount--;
         }
     }
-    if ((mOwner->mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+    if (mOwner->GetStatus()->CheckCondition(CharaStatus::COND_DEAD)) {
         return 1;
     }
     if (mRestSwingCount <= 0 && mReleaseEnabled) {
@@ -71,10 +71,10 @@ boost::function<void()> ControlCaught::GetNextFunc() const {
         return boost::bind(&CharaTask::SetProgramControl, mOwner,
                            new (MEMORY_TAG_0, "", "", 0) ControlRelease(mOwner, mReleaseMotionNo));
     }
-    if (mOwner != 0 && (mOwner->mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+    if (mOwner != 0 && mOwner->GetStatus()->CheckCondition(CharaStatus::COND_DEAD)) {
         mOwner->SetDead();
         atn::Vector3 direction(0.0f, 0.0f, -0.01f);
-        atn::Matrix3x4 matrix = atn::RotMatrix('y', mOwner->mRotation.y);
+        atn::Matrix3x4 matrix = atn::RotMatrix('y', mOwner->GetRotation().y);
         direction.Transform(matrix);
         return boost::bind(&CharaTask::SetProgramControl, mOwner,
                            new (MEMORY_TAG_0, "", "", 0) ControlKnockdown(mOwner, direction, -1, 0));
@@ -83,46 +83,46 @@ boost::function<void()> ControlCaught::GetNextFunc() const {
 }
 
 ControlRelease::ControlRelease(CharaTask* owner, int motionNo) : ControlBase(owner), mDead(0) {
-    mDead = mOwner->mStatus.IsDead();
+    mDead = mOwner->GetStatus()->IsDead();
     if (mDead != 0) {
         if (motionNo < 0) {
             motionNo = 0x2E;
         }
-        atn::Model& model = mOwner->mModel;
-        model.SetActiveSetNum(1);
-        model.SetMotionWeight(0, 1.0f);
-        model.SetMotion(0, motionNo, 0.0f, 0, 0, 0.1f, 1);
-        model.SetMotionSpeed(0, 1.0f);
+        atn::Model* model = mOwner->GetModel();
+        model->SetActiveSetNum(1);
+        model->SetMotionWeight(0, 1.0f);
+        model->SetMotion(0, motionNo, 0.0f, 0, 0, 0.1f, 1);
+        model->SetMotionSpeed(0, 1.0f);
     } else {
         if (motionNo < 0) {
             motionNo = 0x68;
         }
-        atn::Model& model = mOwner->mModel;
-        model.SetActiveSetNum(1);
-        model.SetMotionWeight(0, 1.0f);
-        model.SetMotion(0, motionNo, 0.0f, 0, 0, 0.1f, 1);
-        model.SetMotionSpeed(0, 1.0f);
+        atn::Model* model = mOwner->GetModel();
+        model->SetActiveSetNum(1);
+        model->SetMotionWeight(0, 1.0f);
+        model->SetMotion(0, motionNo, 0.0f, 0, 0, 0.1f, 1);
+        model->SetMotionSpeed(0, 1.0f);
     }
-    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_RELEASE;
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_RELEASE);
     mOwner->mAttachMatrix = 0;
 }
 
 int ControlRelease::Execute() {
-    atn::Model& model = mOwner->mModel;
+    atn::Model* model = mOwner->GetModel();
     int result = 0;
     if (mDead != 0) {
-        if (model.GetMotionNo(0) == 0x2E && mOwner->mVelocity.y > -0.01f) {
-            model.SetMotion(0, 0x31, 0.0f, 1, 0, 0.1f, 1);
+        if (model->GetMotionNo(0) == 0x2E && mOwner->mVelocity.y > -0.01f) {
+            model->SetMotion(0, 0x31, 0.0f, 1, 0, 0.1f, 1);
             result = 1;
         }
-    } else if (model.GetMotionNo(0) == 0x68) {
+    } else if (model->GetMotionNo(0) == 0x68) {
         if (mOwner->mVelocity.y > -0.01f) {
-            model.SetMotion(0, 0x69, 0.0f, 0, 0, 0.1f, 1);
+            model->SetMotion(0, 0x69, 0.0f, 0, 0, 0.1f, 1);
         }
-    } else if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
+    } else if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
         result = 1;
     }
-    mOwner->MoveWithTurn(0.0f, mOwner->mRotation, 1.0f, 0);
+    mOwner->MoveWithTurn(0.0f, mOwner->GetRotation(), 1.0f, 0);
     return result;
 }
 

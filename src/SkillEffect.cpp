@@ -54,11 +54,11 @@ void SkillEffect::Start(const db::SkillBase* skill, CharaTask* owner, CharaTask*
     mIsSkillChanged = 0;
 
     if (mSkill->mLaunchKind == 0) {
-        mPosition = mTarget->mPosition;
-        mRotation = mTarget->mRotation;
+        mPosition = mTarget->GetPosition();
+        mRotation = mTarget->GetRotation();
     } else if (mSkill->mLaunchKind == 4) {
-        mPosition = mOwner->mPosition;
-        mRotation = mOwner->mRotation;
+        mPosition = mOwner->GetPosition();
+        mRotation = mOwner->GetRotation();
     } else if (mSkill->mLaunchKind == 3) {  // the same as the last branch
         mPosition = position;
         mRotation = rotation;
@@ -160,19 +160,19 @@ void SkillEffect::Update(int isPaused) {
             case 8:
             case 9:
                 if (effect != 0) {
-                    atn::Sphere sphere(mTarget->mPosition, 10.0f);
+                    atn::Sphere sphere(mTarget->GetPosition(), 10.0f);
                     atn::Color color = MapManager::instance_->GetMagicColor(sphere);
                     atn::eff::nbEffGroup(this, mSkill->mId);
-                    atn::EffectManager::instance_->PlayEfp(*effect, &mTarget->mModel, atn::constant::VEC3_ZERO,
+                    atn::EffectManager::instance_->PlayEfp(*effect, mTarget->GetModel(), atn::constant::VEC3_ZERO,
                                                            atn::constant::VEC3_ZERO, scale, color);
                 }
                 break;
             case 4:  // the same as above, although Start and state 1 take the owner
                 if (effect != 0) {
-                    atn::Sphere sphere(mTarget->mPosition, 10.0f);
+                    atn::Sphere sphere(mTarget->GetPosition(), 10.0f);
                     atn::Color color = MapManager::instance_->GetMagicColor(sphere);
                     atn::eff::nbEffGroup(this, mSkill->mId);
-                    atn::EffectManager::instance_->PlayEfp(*effect, &mTarget->mModel, atn::constant::VEC3_ZERO,
+                    atn::EffectManager::instance_->PlayEfp(*effect, mTarget->GetModel(), atn::constant::VEC3_ZERO,
                                                            atn::constant::VEC3_ZERO, scale, color);
                 }
                 break;
@@ -235,13 +235,13 @@ void SkillEffect::Update(int isPaused) {
                 }
             }
             if (mTarget != 0 && mSkill->mLaunchKind == 0) {
-                mPosition = mTarget->mPosition;
-                mRotation = mTarget->mRotation;
+                mPosition = mTarget->GetPosition();
+                mRotation = mTarget->GetRotation();
                 mSound.SetPosition(mPosition);
             }
             if (mOwner != 0 && mSkill->mLaunchKind == 4) {
-                mPosition = mOwner->mPosition;
-                mRotation = mOwner->mRotation;
+                mPosition = mOwner->GetPosition();
+                mRotation = mOwner->GetRotation();
                 mSound.SetPosition(mPosition);
             }
         }
@@ -295,16 +295,16 @@ bool SkillEffect::IsInside(const CharaTask* chara, int checkSide) const {
         skill = &mChangedSkill;
     }
     if ((skill->mFlags & db::Skill::FLAG_AURA) == db::Skill::FLAG_AURA) {
-        const CharaStatus& status = mOwner->mStatus;
-        if (status.CheckCondition(CharaStatus::COND_DEAD) || status.CheckCondition(CharaStatus::COND_SLEEP) ||
-            status.CheckCondition(CharaStatus::COND_STONE) || status.CheckCondition(CharaStatus::COND_PARALYSIS) ||
-            status.CheckCondition(CharaStatus::COND_SHADE) || status.CheckCondition(CharaStatus::COND_DIZZY) ||
-            status.CheckCondition(CharaStatus::COND_CHARM)) {
+        const CharaStatus* status = mOwner->GetStatus();
+        if (status->CheckCondition(CharaStatus::COND_DEAD) || status->CheckCondition(CharaStatus::COND_SLEEP) ||
+            status->CheckCondition(CharaStatus::COND_STONE) || status->CheckCondition(CharaStatus::COND_PARALYSIS) ||
+            status->CheckCondition(CharaStatus::COND_SHADE) || status->CheckCondition(CharaStatus::COND_DIZZY) ||
+            status->CheckCondition(CharaStatus::COND_CHARM)) {
             return false;
         }
     }
     if (skill->mLaunchKind == 3 || skill->mLaunchKind == 4 || skill->mLaunchKind == 5 || skill->mLaunchKind == 0) {
-        atn::Vector3 diff = chara->mPosition - mPosition;
+        atn::Vector3 diff = chara->GetPosition() - mPosition;
         float radius = GetRadius();
         if (diff.GetSquareLength() <= radius * radius) {
             return true;
@@ -340,7 +340,7 @@ void SkillEffect::PlayEff(const atn::EffFile* eff) {
     if (mIsAreaEffectShown != 0) {
         return;
     }
-    atn::EffectManager::instance_->mDisableCallback = 1;
+    atn::EffectManager::instance_->SetDisableCallback(1);
     atn::EffectManager::instance_->SetKind(5);
     if (atn::EffectManager::instance_->GroupCheck(&mMatrix, 1) == 0) {
         atn::Vector3 offset(0.0f, 5.0f, 0.0f);
@@ -353,16 +353,16 @@ void SkillEffect::PlayEff(const atn::EffFile* eff) {
                                               &color, 0, -1, 1);
     }
     atn::EffectManager::instance_->SetKind(0);
-    atn::EffectManager::instance_->mDisableCallback = 0;
+    atn::EffectManager::instance_->SetDisableCallback(0);
     mIsAreaEffectShown = 1;
 }
 
 // 0x8059A200
 void SkillEffect::ClearEff(int atOnce) {
     if (mIsAreaEffectShown != 0) {
-        atn::EffectManager::instance_->mDisableCallback = 1;
+        atn::EffectManager::instance_->SetDisableCallback(1);
         atn::EffectManager::instance_->GroupClear(&mMatrix, 1, atOnce == 0);
-        atn::EffectManager::instance_->mDisableCallback = 0;
+        atn::EffectManager::instance_->SetDisableCallback(0);
         mIsAreaEffectShown = 0;
     }
 }

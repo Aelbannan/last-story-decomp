@@ -187,7 +187,7 @@ static int ReadGroup(unsigned int id, unsigned int size, const char* data, Seque
 
 // Changes the actions of old files to the form that the game expects. The names of the two are descriptive.
 static void ConvertOldAction(Event::Action* action) {
-    if (action->mType == ActionType::TYPE_MESSAGE_PRINT) {
+    if (action->GetType() == ActionType::TYPE_MESSAGE_PRINT) {
         float x = action->FindParam(CalcCrc32("pos_x", 0))->mFloat;
         float y = action->FindParam(CalcCrc32("offset", 0))->mFloat;
         if (0.0f != x || 0.0f != y) {
@@ -212,19 +212,19 @@ static void ConvertOldAction(Event::Action* action) {
             param->mType = 1;
             param->mFloat = 0.0f;
         }
-    } else if (action->mType == ActionType::TYPE_ACTOR_MOTION) {
-        if (action->mFadeIn != 0) {
+    } else if (action->GetType() == ActionType::TYPE_ACTOR_MOTION) {
+        if (action->GetFadeIn() != 0) {
             if (action->FindParam(CalcCrc32("transition", 0))->mInt == 0) {
-                int fadeIn = action->mFadeIn;
+                int fadeIn = action->GetFadeIn();
                 Event::Action::Param* param = action->FindParam(CalcCrc32("transition", 0));
                 param->mType = 0;
                 param->mInt = fadeIn;
             }
             action->mFadeIn = 0;
         }
-    } else if (action->mType == ActionType::TYPE_CAMERA_EFFECT) {
-        if (action->GetParamInt(0) == Event::ActionCameraEffect::TYPE_CAPTURE_FADE && action->mFadeIn > 0) {
-            action->mEndFrame = action->mStartFrame + action->mFadeIn;
+    } else if (action->GetType() == ActionType::TYPE_CAMERA_EFFECT) {
+        if (action->GetParamInt(0) == Event::ActionCameraEffect::TYPE_CAPTURE_FADE && action->GetFadeIn() > 0) {
+            action->mEndFrame = action->GetStartFrame() + action->GetFadeIn();
             action->mFadeIn = 0;
         }
     }

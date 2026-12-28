@@ -33,7 +33,7 @@ ControlCannonLift::ControlCannonLift(CharaTask* owner, gmk::Cannonball* ball)
 
 int ControlCannonLift::Execute() {
     atn::Model* model = mOwner->GetModel();
-    if (mOwner->mCannonball == 0) {
+    if (!mOwner->HasCannonball()) {
         if (gManager2 != 0) {
             bool ok = false;
             bool fail = false;
@@ -91,7 +91,7 @@ int ControlCannonLift::Execute() {
                 param.mChara = mOwner;
                 mBall->ScriptTrigger(&param);
             }
-        } else if (model->GetMotionFrame(0) >= 15.0f && mOwner->mCannonball == 0) {
+        } else if (model->GetMotionFrame(0) >= 15.0f && !mOwner->HasCannonball()) {
             mOwner->mCannonball = mBall;
             gmk::ScriptParam param;
             param.mState = gmk::Cannonball::STATE_CARRIED;
@@ -107,7 +107,7 @@ int ControlCannonLift::Execute() {
     }
     if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0) - 8.0f) {
         if (gManager2 != 0) {
-            if (mOwner->mCannonball != 0) {
+            if (mOwner->HasCannonball()) {
                 return 1;
             }
         } else {
@@ -126,7 +126,7 @@ boost::function<void()> ControlCannonLift::GetNextFunc() const {
 }
 
 void ControlCannonLift::Cancel() {
-    if (gManager2 != 0 && mOwner->mCannonball == 0) {
+    if (gManager2 != 0 && !mOwner->HasCannonball()) {
         if (mPending == true) {
             gManager2->ReleasePending(mBall->mPendingMessage);
             mPending = false;
@@ -157,7 +157,7 @@ ControlCannonThrow::ControlCannonThrow(CharaTask* owner, const atn::Vector3& tar
 
 int ControlCannonThrow::Execute() {
     atn::Model* model = mOwner->GetModel();
-    if (model->GetMotionFrame(0) >= 10.0f && mOwner->mCannonball != 0) {
+    if (model->GetMotionFrame(0) >= 10.0f && mOwner->HasCannonball()) {
         if (GameTask::Order() != 0 && GameTask::Order()->GetCurrentMap() != 0 &&
             GameTask::Order()->GetCurrentMap()->GetMapId() == db::DUNGEON_LIZARD_HIDEOUT &&
             GameTask::Order()->GetCurrentMap()->GetMapSubId() == 3) {

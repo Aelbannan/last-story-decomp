@@ -44,7 +44,7 @@ ControlWallUp::ControlWallUp(CharaTask* owner, const atn::Vector3& position, con
     model->SetMotionSpeed(0, 1.3f);
     mOwner->SetSkill(db::GetSkill(db::SKILL_ID_VERTICAL_SLICE));
     mOwner->mSkillPlace.mTarget = mCursorPosition;
-    mOwner->mSkillPlace.mRadius = mOwner->mSkill->mEffect.mRadius;
+    mOwner->mSkillPlace.mRadius = mOwner->GetSkill()->mEffect.mRadius;
     mStartHeight = mBasePosition.y;
 }
 
@@ -89,7 +89,7 @@ int ControlWallUp::Execute() {
             }
         }
         mOwner->mSkillPlace.mTarget = mCursorPosition;
-        mOwner->mSkillPlace.mRadius = mOwner->mSkill->mEffect.mRadius;
+        mOwner->mSkillPlace.mRadius = mOwner->GetSkill()->mEffect.mRadius;
         atn::Vector3 start(mOwner->GetPosition());
         start.y = 10.0f + mBasePosition.y;
         atn::Vector3 end(mCursorPosition);
@@ -103,8 +103,8 @@ int ControlWallUp::Execute() {
             BattleTask::Order()->mAimEffColor = atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
         }
     } else {
-        const CharaAIData& data = mOwner->mAIData;
-        mCursorPosition = data.GetTargetPosition(mOwner->mMainArms->mCategory);
+        const CharaAIData* data = mOwner->GetAIData();
+        mCursorPosition = data->GetTargetPosition(mOwner->GetMainArms()->GetCategory());
         if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0) - 4.0f) {
             mSlashNext = true;
             result = 1;
@@ -161,7 +161,7 @@ boost::function<void()> ControlWallUp::GetNextFunc() const {
 void ControlWallUp::UpdateMotionCallback() {
     float rate = 1.0f - mMoveTimer / 15.0f;
     atn::Vector3 offset(0.0f, 0.0f, 5.0f * rate);
-    mOwner->GetModel()->mMotionBuffers[mOwner->mReferenceNodeNo].mTranslation += offset;
+    mOwner->GetModel()->mMotionBuffers[mOwner->GetReferenceNodeNo()].mTranslation += offset;
 }
 
 void ControlWallUp::Cancel() {
@@ -174,7 +174,7 @@ int ControlWallDown::Execute() {
     float rate = MIN(1.0f, model->GetMotionFrame(0) / model->GetMotionEndFrame(0));
     mOwner->SetPosition(atn::Lerp(mStartPosition, mGoalPosition, rate));
     if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
-        if (mOwner->mPrevCtrlMode == CharaTask::CONTROL_MODE_AI) {
+        if (mOwner->GetPrevCtrlMode() == CharaTask::CONTROL_MODE_AI) {
             mOwner->ClearAiAction(0, 1, 1, 1);
         }
         result = 1;
@@ -227,8 +227,8 @@ int ControlWallSlash::Execute() {
         if (mHitDone == 0 && mTimer <= 0.0f) {
             mHitDone = 1;
             mOwner->ClearChant();
-            Hit(mOwner->mSkill, mOwner->GetPosition(), mOwner->GetRotation());
-            if (mOwner->mStatus.HasTensionTime()) {
+            Hit(mOwner->GetSkill(), mOwner->GetPosition(), mOwner->GetRotation());
+            if (mOwner->GetStatus()->HasTensionTime()) {
                 const db::Skill* bonusSkill = db::GetSkill(db::SKILL_ID_DIFFUSE_ACCELERATE);
                 BattleTask* bonusTask = BattleTask::Order();
                 bonusTask->ApplySkillInRange(mOwner, bonusSkill, bonusTask->GetHitId(), mOwner->GetPosition(), 0, 30,
@@ -243,9 +243,9 @@ int ControlWallSlash::Execute() {
         }
         if (gManager2 == 0) {
             if (mTimer > 7.0f) {
-                atn::RenderConfig::instance_->mFrameSpeed = 0.5f;
+                atn::RenderConfig::instance_->SetFrameStep(0.5f);
             } else {
-                atn::RenderConfig::instance_->mFrameSpeed = 1.0f;
+                atn::RenderConfig::instance_->SetFrameStep(1.0f);
             }
         }
         if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
@@ -268,7 +268,7 @@ atn::Vector3 ControlWallSlash::GetPosition() const {
 }
 
 void ControlWallSlash::Cancel() {
-    atn::RenderConfig::instance_->mFrameSpeed = 1.0f;
+    atn::RenderConfig::instance_->SetFrameStep(1.0f);
     if (mHasReturnPosition != 0) {
         mOwner->SetPosition(mReturnPosition);
     } else {

@@ -1231,7 +1231,7 @@ public:
     }
     bool IsRunning() const { return !IsFreezeTask() && !IsPausedTask(); }  // name descriptive
     bool IsDead() const {  // name descriptive: COND_DEAD
-        return (mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD;
+        return mStatus.CheckCondition(CharaStatus::COND_DEAD);
     }
     // Inlined in 0x800E589C and 0x80109F7C, name descriptive.
     bool IsAttackAction() const {

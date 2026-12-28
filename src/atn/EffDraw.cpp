@@ -162,7 +162,7 @@ void ClearDrawLists() {
 // Draws a strip that is lit: the normals are made from its center. The game tests two values that are always 0 and 1
 // here; what they stand for is not known, the names are descriptive.
 static inline void DrawLitStrip(const DrawStrip* strip, int useCenter, int useCenter2) {
-    if (RenderManager::instance_->mKind == 4) {
+    if (RenderManager::instance_->GetKind() == 4) {
         GXLoadPosMtxImm(strip->mView.m, GX_PNMTX0);
         GXLoadNrmMtxImm(GetTranspose(GetInverse(strip->mView)).m, GX_PNMTX0);
     }
@@ -192,7 +192,7 @@ void DrawModelsAndStrips() {
                 model->SetTextureTrans(item->mTextureTrans[0], item->mTextureTrans[1]);
                 model->SetMatrix(item->mMatrix);
                 model->CalcMatrixStack(0, 0);
-                model->mPose.mColor = item->mColor;
+                model->SetColor(item->mColor);
                 int mode;
                 switch (item->mFlags & DRAW_BLEND_MASK) {
                 case 0x100:
@@ -218,7 +218,7 @@ void DrawModelsAndStrips() {
                                         (item->mFlags & DRAW_FOG) == 0,
                                         (item->mFlags & DRAW_NO_DEPTH_TEST) == DRAW_NO_DEPTH_TEST,
                                         (item->mFlags & DRAW_NO_DEPTH_WRITE) == DRAW_NO_DEPTH_WRITE);
-                if (RenderManager::instance_->mKind == 4) {
+                if (RenderManager::instance_->GetKind() == 4) {
                     model->SetAttribute(ModelBase::ATTRIBUTE_REFLECT | ModelBase::ATTRIBUTE_FORCE_REFLECT);
                 } else {
                     model->ClearAttribute(ModelBase::ATTRIBUTE_REFLECT);
@@ -273,7 +273,7 @@ void DrawModelsAndStrips() {
         GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
         GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
         GXSetTexCoordGen(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
-        Matrix3x4 view = RenderManager::instance_->mCamera.mViewMtx;
+        Matrix3x4 view = RenderManager::instance_->GetCamera().mViewMtx;
         GXLoadPosMtxImm(view.m, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
         GXClearVtxDesc();
@@ -282,7 +282,7 @@ void DrawModelsAndStrips() {
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
         GXLightObj light;
-        RenderManager::instance_->mScene->GetLight(0)->CreateLightObj(&light, view);
+        RenderManager::instance_->GetScene()->GetLight(0)->CreateLightObj(&light, view);
         GXLoadLightObjImm(&light, GX_LIGHT0);
         Matrix3x4 normal = GetTranspose(GetInverse(view));
         GXLoadNrmMtxImm(normal.m, GX_PNMTX0);
@@ -324,7 +324,7 @@ void DrawModelsAndStrips() {
                     }
                     SetDepthState(strip->mFlags);
                     SetStripBlend(strip);
-                    if (RenderManager::instance_->mKind == 4) {
+                    if (RenderManager::instance_->GetKind() == 4) {
                         GXLoadPosMtxImm(strip->mView.m, GX_PNMTX0);
                     }
                     SendStrip(strip->mVertexNum, strip->mVertices, &strip->mColor, 0, 0);
@@ -347,7 +347,7 @@ void DrawModelsAndStrips() {
                     DrawLitStrip(strip, 0, 1);
                 }
                 if ((strip->mFlags & DRAW_FOG) == DRAW_FOG) {
-                    RenderManager::instance_->SetFog(strip->mScene->mFog);
+                    RenderManager::instance_->SetFog(strip->mScene->GetFog());
                 } else {
                     RenderManager::instance_->ClearFog();
                 }
@@ -391,7 +391,7 @@ void DrawScreenStrips() {
     GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     GXSetTexCoordGen(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX1, GX_IDENTITY);
-    GXLoadPosMtxImm(RenderManager::instance_->mCamera.mViewMtx.m, GX_PNMTX0);
+    GXLoadPosMtxImm(RenderManager::instance_->GetCamera().mViewMtx.m, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
@@ -400,9 +400,9 @@ void DrawScreenStrips() {
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX1, GX_TEX_ST, GX_F32, 0);
-    GraphicsDevice::instance_->SetTexture(0, &RenderManager::instance_->mFrameBuffer);
-    float width = GraphicsDevice::instance_->mWidth;
-    float height = GraphicsDevice::instance_->mHeight;
+    GraphicsDevice::instance_->SetTexture(0, &RenderManager::instance_->GetFrameBuffer());
+    float width = GraphicsDevice::instance_->GetWidth();
+    float height = GraphicsDevice::instance_->GetHeight();
     float indMtx[2][3] = {{0.5f, 0.0f, 0.0f}, {0.0f, 0.5f, 0.0f}};
     for (int i = 0; i < sScreenNum; i++) {
         const DrawStrip* item = sScreens[i];

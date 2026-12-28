@@ -126,7 +126,7 @@ void D2AMpMenuResult::SetState(int state) {
             }
             break;
         case STATE_ARENA:
-            mResult = gManager2->mResult.mOutcome;
+            mResult = gManager2->GetResult()->mOutcome;
             atn::D2A_Task::Play(mArena[mResult], 1.0f, 0);
             if (mResult == 0 || mResult == 1 || mResult == 3) {
                 if (GameTask::instance_ != 0 && gManager2->GetMyPlayerInfo() != 0 &&
@@ -146,7 +146,7 @@ void D2AMpMenuResult::SetState(int state) {
             OnOpen();
             gD2AMpMenuRankMark->PlayMark(0, 1.0f, 0);
             gD2AMpMenuRankMark->ShowMark(0);
-            if (gManager2->mGameMode != GAME_MODE_RAID) {
+            if (gManager2->GetMode() != GAME_MODE_RAID) {
                 atn::D2A_Task::Play(mRankBase, 1.0f, 0);
                 SetRanking();
                 mHelp->GetVars().SetVariableString("string0003(1)", gMpText->GetText(299));
@@ -167,7 +167,7 @@ void D2AMpMenuResult::SetState(int state) {
             atn::D2A_Task::Play(mItemBase, 1.0f, 0);
             atn::D2A_Task::Play(mItemMark, 1.0f, 0);
             mHelp->GetVars().SetVariableString("string0003(1)", gMpText->GetText(300));
-            if (gManager2->mResult.mItemId > 0) {
+            if (gManager2->GetResult()->mItemId > 0) {
                 atn::SE::Play("SE_UI001_011", 1.0f, 0, -1);
                 gManager2->PlayCheerSound();
             } else {
@@ -197,7 +197,7 @@ void D2AMpMenuResult::SetState(int state) {
         case STATE_FADE:
             OnClose();
             atn::D2A_Task::Play(mRaidBase, -1.0f, 0);
-            if (gManager2->mGameMode != GAME_MODE_RAID) {
+            if (gManager2->GetMode() != GAME_MODE_RAID) {
                 atn::D2A_Task::Play(mRankBase, -1.0f, 0);
                 atn::D2A_Task::Play(mItemBase, -1.0f, 0);
                 atn::D2A_Task::Play(mItemMark, -1.0f, 0);
@@ -302,12 +302,12 @@ void D2AMpMenuResult::Execute() {
         break;
     case STATE_ARENA:
         if (mArena[mResult]->IsFinished() && mPosing == 0) {
-            if (gManager2->mGameMode == GAME_MODE_RAID) {
+            if (gManager2->GetMode() == GAME_MODE_RAID) {
                 SetState(STATE_ITEM);
                 atn::D2A_Task::Play(mHelp, 1.0f, 0);
-            } else if (gManager2->mGameMode == GAME_MODE_TEAM) {
+            } else if (gManager2->GetMode() == GAME_MODE_TEAM) {
                 SetState(STATE_RANK_TEAM);
-            } else if (gManager2->mGameMode == GAME_MODE_PLAYER) {
+            } else if (gManager2->GetMode() == GAME_MODE_PLAYER) {
                 SetState(STATE_RANK_PLAYER);
             }
         }
@@ -443,10 +443,10 @@ void D2AMpMenuResult::SetTitleMark() {
         rect = mRankUp->GetRect("rank_null");
         rect.mZ = -20.0f;
         gD2AMpMenuRankMark->SetMarkRect(rect, 0);
-        gD2AMpMenuRankMark->SetRankColor(gManager2->mResult.mTotalExp, 0);
+        gD2AMpMenuRankMark->SetRankColor(gManager2->GetResult()->mTotalExp, 0);
         return;
     }
-    if (gManager2->mGameMode != GAME_MODE_RAID) {
+    if (gManager2->GetMode() != GAME_MODE_RAID) {
         rect = mRankBase->GetRect("profile_null(1)(1)");
     } else {
         rect = mRaidBase->GetRect("profile_null01");
@@ -574,7 +574,7 @@ void D2AMpMenuResult::SetRanking() {
             }
             if (player != 0) {
                 int place = gManager2->GetPlace(player);
-                if (gManager2->mGameMode == GAME_MODE_RAID || gManager2->GetLastPlace() == 0) {
+                if (gManager2->GetMode() == GAME_MODE_RAID || gManager2->GetLastPlace() == 0) {
                     mRankList[i]->GetVars().SetVariableString("string0006(1)", L"");
                 } else {
                     mRankList[i]->SetVInt("string0006(1)", place + 1, 0);
@@ -584,7 +584,7 @@ void D2AMpMenuResult::SetRanking() {
                 mRankList[i]->GetVars().SetVariableString(
                     "string0029(1)",
                     !gManager2->IsComPlayer(player) ? gManager2->GetRankName(exp - gain) : L"");
-                int score = players[i].mScore.mScore;
+                int score = players[i].mScore.GetScore();
                 if (score < 0) {
                     atn::swprintf(text, L"−%d", -score);
                     mRankList[i]->GetVars().SetVariableString("string0027(1)", text);

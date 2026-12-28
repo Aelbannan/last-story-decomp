@@ -8,30 +8,30 @@ namespace chr {
 
 ControlAppear::ControlAppear(CharaTask* owner, const atn::Vector3& position, const atn::Vector3& offset)
     : ControlBase(owner), mStartPosition(position), mMove(offset) {
-    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_APPEAR;
-    mOwner->mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
-    atn::Model& model = mOwner->mModel;
-    model.SetActiveSetNum(1);
-    model.SetMotionWeight(0, 1.0f);
-    model.SetMotion(0, 0x2B, 1.0f, 0, 0, 0.1f, 1);
-    model.SetMotionSpeed(0, 1.0f);
-    mOwner->mPosition = position;
-    mPrevColliEnd = mOwner->mColliCapsule.GetEnd();
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_APPEAR);
+    mOwner->GetColliCapsule()->ClearFlags(atn::ColliBase::FLAG_ACTIVE);
+    atn::Model* model = mOwner->GetModel();
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
+    model->SetMotion(0, 0x2B, 1.0f, 0, 0, 0.1f, 1);
+    model->SetMotionSpeed(0, 1.0f);
+    mOwner->SetPosition(position);
+    mPrevColliEnd = mOwner->GetColliCapsule()->GetEnd();
 }
 
 int ControlAppear::Execute() {
     float a = 0.0f;
     float b = 1.0f;
-    atn::Vector3 rotation(mOwner->mRotation);
-    atn::Model& model = mOwner->mModel;
-    if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
-        mOwner->mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
+    atn::Vector3 rotation(mOwner->GetRotation());
+    atn::Model* model = mOwner->GetModel();
+    if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
+        mOwner->GetColliCapsule()->SetFlags(atn::ColliBase::FLAG_ACTIVE);
         return 1;
     }
     atn::Vector3 start(mPrevColliEnd);
-    atn::Vector3 end(mOwner->mColliCapsule.GetEnd());
+    atn::Vector3 end(mOwner->GetColliCapsule()->GetEnd());
     if (BattleTask::instance_ != 0) {
-        BattleTask::instance_->PlaySplash(start, end, mOwner->mCollisionRadius);
+        BattleTask::instance_->PlaySplash(start, end, mOwner->GetCollisionRadius());
     }
     mPrevColliEnd = end;
     mOwner->ControlActionSub(a, rotation, b, 0);
@@ -39,15 +39,15 @@ int ControlAppear::Execute() {
 }
 
 void ControlAppear::UpdateMotionCallback() {
-    atn::Model& model = mOwner->mModel;
-    float rate = model.GetMotionFrame(0) / model.GetMotionEndFrame(0);
-    atn::MotionBuffer& buffer = model.GetMotionBuffers()[mOwner->GetReferenceNodeNo()];
-    mOwner->mPosition = buffer.mTranslation + mStartPosition + mMove * rate;
+    atn::Model* model = mOwner->GetModel();
+    float rate = model->GetMotionFrame(0) / model->GetMotionEndFrame(0);
+    atn::MotionBuffer& buffer = model->GetMotionBuffers()[mOwner->GetReferenceNodeNo()];
+    mOwner->SetPosition(buffer.mTranslation + mStartPosition + mMove * rate);
     buffer.mTranslation.Set(0.0f, 0.0f, 0.0f);
 }
 
 boost::function<void()> ControlAppear::GetNextFunc() const {
-    atn::Vector3 start(mOwner->mPosition);
+    atn::Vector3 start(mOwner->GetPosition());
     atn::Vector3 end(start);
     start.y += 3.0f;
     end.y -= 9.0f;
@@ -60,24 +60,24 @@ boost::function<void()> ControlAppear::GetNextFunc() const {
     }
 }
 
-void ControlAppear::Cancel() { mOwner->mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE); }
+void ControlAppear::Cancel() { mOwner->GetColliCapsule()->SetFlags(atn::ColliBase::FLAG_ACTIVE); }
 
 ControlAppearEnd::ControlAppearEnd(CharaTask* owner, int motionNo, float frame) : ControlBase(owner) {
-    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_APPEAR_END;
-    mOwner->mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
-    atn::Model& model = mOwner->mModel;
-    model.SetActiveSetNum(1);
-    model.SetMotionWeight(0, 1.0f);
-    model.SetMotion(0, motionNo, frame, 0, 0, 0.1f, 1);
-    model.SetMotionSpeed(0, 1.0f);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_APPEAR_END);
+    mOwner->GetColliCapsule()->SetFlags(atn::ColliBase::FLAG_ACTIVE);
+    atn::Model* model = mOwner->GetModel();
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
+    model->SetMotion(0, motionNo, frame, 0, 0, 0.1f, 1);
+    model->SetMotionSpeed(0, 1.0f);
 }
 
 int ControlAppearEnd::Execute() {
     float a = 0.0f;
     float b = 1.0f;
-    atn::Vector3 rotation(mOwner->mRotation);
-    atn::Model& model = mOwner->mModel;
-    if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
+    atn::Vector3 rotation(mOwner->GetRotation());
+    atn::Model* model = mOwner->GetModel();
+    if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
         return 1;
     }
     mOwner->ControlActionSub(a, rotation, b, 0);
@@ -90,10 +90,10 @@ boost::function<void()> ControlAppearEnd::GetNextFunc() const {
 
 ControlAppearSkelton::ControlAppearSkelton(CharaTask* owner, const atn::Vector3& position)
     : ControlBase(owner), mStep(0), mTimer(0x37) {
-    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_APPEAR;
-    mOwner->mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_APPEAR);
+    mOwner->GetColliCapsule()->ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     mOwner->SetVisible(0);
-    mOwner->mPosition = position;
+    mOwner->SetPosition(position);
     mOwner->mSkillPlace.mStart = position;
 }
 
@@ -101,18 +101,18 @@ int ControlAppearSkelton::Execute() {
     if (mStep == 0) {
         if (mTimer <= 0) {
             mOwner->SetVisible(1);
-            atn::Model& model = mOwner->mModel;
-            model.SetActiveSetNum(1);
-            model.SetMotionWeight(0, 1.0f);
-            model.SetMotion(0, 0x2E, 1.0f, 0, 0, 0.1f, 1);
-            model.SetMotionSpeed(0, -1.0f);
-            model.SetMotionFrame(0, model.GetMotionEndFrame(0));
+            atn::Model* model = mOwner->GetModel();
+            model->SetActiveSetNum(1);
+            model->SetMotionWeight(0, 1.0f);
+            model->SetMotion(0, 0x2E, 1.0f, 0, 0, 0.1f, 1);
+            model->SetMotionSpeed(0, -1.0f);
+            model->SetMotionFrame(0, model->GetMotionEndFrame(0));
             mStep++;
         } else {
             mTimer--;
         }
-    } else if (mOwner->mModel.GetMotionFrame(0) <= 0.0f) {
-        mOwner->mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
+    } else if (mOwner->GetModel()->GetMotionFrame(0) <= 0.0f) {
+        mOwner->GetColliCapsule()->SetFlags(atn::ColliBase::FLAG_ACTIVE);
         return 1;
     }
     return 0;
@@ -121,7 +121,7 @@ int ControlAppearSkelton::Execute() {
 boost::function<void()> ControlAppearSkelton::GetNextFunc() const {
     if (mOwner != 0) {
         mOwner->SetVisible(1);
-        mOwner->mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
+        mOwner->GetColliCapsule()->SetFlags(atn::ColliBase::FLAG_ACTIVE);
     }
     return boost::bind(&CharaTask::ResetControl, mOwner, false, false, false);
 }
@@ -129,22 +129,22 @@ boost::function<void()> ControlAppearSkelton::GetNextFunc() const {
 void ControlAppearSkelton::Cancel() {
     if (mOwner != 0) {
         mOwner->SetVisible(1);
-        mOwner->mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
+        mOwner->GetColliCapsule()->SetFlags(atn::ColliBase::FLAG_ACTIVE);
     }
 }
 
 ControlAppearCoffin::ControlAppearCoffin(CharaTask* owner, const atn::Vector3& position)
     : ControlBase(owner), mTimer(0x3C) {
-    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_APPEAR;
-    mOwner->mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_APPEAR);
+    mOwner->GetColliCapsule()->ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     mOwner->SetVisible(0);
-    mOwner->mPosition = position;
+    mOwner->SetPosition(position);
     mOwner->mSkillPlace.mStart = position;
 }
 
 int ControlAppearCoffin::Execute() {
     if (mTimer <= 0) {
-        mOwner->mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
+        mOwner->GetColliCapsule()->SetFlags(atn::ColliBase::FLAG_ACTIVE);
         mOwner->SetVisible(1);
         return 1;
     }

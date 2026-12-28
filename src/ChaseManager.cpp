@@ -25,7 +25,7 @@ static inline MiniMapTask* GetMiniMap() {
 }
 
 static inline atn::Vector3 GetViewDirection(const atn::RenderManager* render) {
-    return (render->mCamera.GetTarget() - render->mCamera.GetPosition()).GetNormalize();
+    return (render->GetCamera().GetTarget() - render->GetCamera().GetPosition()).GetNormalize();
 }
 
 static inline void SetRotation(atn::Vector3& rotation, const atn::Vector3& direction) {
@@ -171,13 +171,13 @@ void ChaseManager::Execute() {
     if (mState != STATE_STOPPED && PlayerManager::instance_ != 0 && PlayerManager::instance_->GetCharaTop() != 0) {
         mFrame++;
         GameTask::instance_->SetCameraTarget(0);
-        if (PlayerManager::instance_->GetCharaTop()->mBaseMotions[3] != 31) {
+        if (PlayerManager::instance_->GetCharaTop()->GetBaseMotions(3) != 31) {
             PlayerManager::instance_->GetCharaTop()->SetBaseMotion(3, 31);
             PlayerManager::instance_->GetCharaTop()->SetBaseMotion(2, 25);
         }
         mLostGuardNum = mChaseGuardNum = mCaughtGuardNum = 0;
         for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-            if (enemy->IsLiving() && enemy->mIdTable->mSpecialType == SpecialEnemyBase::TYPE_CHASER) {
+            if (enemy->IsLiving() && enemy->GetCharaIdTable()->mSpecialType == SpecialEnemyBase::TYPE_CHASER) {
                 switch (((ChaserGuard*)enemy)->GetState()) {
                 case ChaserGuard::STATE_CAUGHT:
                     mCaughtGuardNum++;
@@ -203,7 +203,7 @@ void ChaseManager::Execute() {
     if (mDirectionDraw != 0 && GameTask::instance_ != 0 && GameTask::instance_->GetState() == GameTask::STATE_PLAY &&
         GetTargetPointId() > 0 &&
         !player->GetCrouch() && !player->IsHidingAtSide()) {
-        atn::Vector3 position = player->mPosition;
+        atn::Vector3 position = player->GetPosition();
         atn::Vector3 direction = mTargetPosition - position;
         float distance = direction.GetLength();
         direction.Normalize();
@@ -224,7 +224,7 @@ void ChaseManager::Execute() {
         if (mDirectionType == 0) {
             position.y += (float)sin(atn::math::DegreeToRadian(3.0f * mEffFrame)) * 0.5f;
             position.y += 5.0f * -(float)sin(rotation.x);
-            if (player->mInWater) {
+            if (player->GetInWater()) {
                 position.y += 5.0f;
             }
         }
@@ -306,7 +306,7 @@ PlayerTask* ChaseManager::GetTargetPlayer(const atn::Vector3& position) {
     float minDistance = 10000000000.0f;
     for (unsigned int i = 0; i < mPlayers.size(); i++) {
         PlayerTask* player = mPlayers[i];
-        float distance = (position - player->mPosition).GetSquareLength();
+        float distance = (position - player->GetPosition()).GetSquareLength();
         if (distance < minDistance) {
             nearest = player;
             minDistance = distance;

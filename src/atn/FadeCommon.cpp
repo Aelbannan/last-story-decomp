@@ -87,7 +87,7 @@ bool FadeCapture::Query() {
 
 void FadeCapture::Draw() {
     if (mActive != 0) {
-        DrawHelper::instance_->DrawFullScreen(mDepth, GetColor(), &mTexture.mTexObj);
+        DrawHelper::instance_->DrawFullScreen(mDepth, GetColor(), mTexture.GetTexObj());
     }
 }
 

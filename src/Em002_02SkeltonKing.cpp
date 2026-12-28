@@ -41,7 +41,7 @@ bool Em002_02SkeltonKing::Query() {
 
 void Em002_02SkeltonKing::Execute() {
     mKingColliSphere.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
-    if ((mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD) {
+    if (!mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
         mKingColliSphere.SetFlags(atn::ColliBase::FLAG_ACTIVE);
     }
     switch (mActionMode) {
@@ -58,11 +58,11 @@ void Em002_02SkeltonKing::Execute() {
     default: {
         bool update = true;
         if (mAIData.mBattleMode == 1 && mCtrlMode == CONTROL_MODE_AI && mAIData.mTarget != 0) {
-            atn::Vector3 toTarget = mAIData.mTarget->mPosition - mPosition;
+            atn::Vector3 toTarget = mAIData.mTarget->GetPosition() - mPosition;
             if (toTarget.GetSquareLength() > 400.0f) {
                 mThrowEnemy = FindEnemyToThrow();
                 if (mThrowEnemy != 0) {
-                    atn::Vector3 toSkelton = mThrowEnemy->mPosition - mPosition;
+                    atn::Vector3 toSkelton = mThrowEnemy->GetPosition() - mPosition;
                     float length = toSkelton.GetSquareLength();
                     if (length < toTarget.GetSquareLength()) {
                         mActionMode = ACTION_MODE_APPROACH_ENEMY;
@@ -90,10 +90,10 @@ CharaTask* Em002_02SkeltonKing::FindEnemyToThrow() {
     CharaTask* nearest = 0;
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
         if (enemy->IsLiving() && enemy != this &&
-            (enemy->mStatus.mCondition & CharaStatus::COND_STONE) != CharaStatus::COND_STONE &&
+            !enemy->GetStatus()->CheckCondition(CharaStatus::COND_STONE) &&
             mUnreachedEnemy != enemy &&
-            enemy->mCtrlMode == CONTROL_MODE_AI) {
-            atn::Vector3 diff = enemy->mPosition - mPosition;
+            enemy->GetCtrlMode() == CONTROL_MODE_AI) {
+            atn::Vector3 diff = enemy->GetPosition() - mPosition;
             float length = diff.GetSquareLength();
             if (nearest == 0 || length < nearestLength) {
                 nearest = enemy;
@@ -106,7 +106,7 @@ CharaTask* Em002_02SkeltonKing::FindEnemyToThrow() {
 
 void Em002_02SkeltonKing::UpdateApproachEnemy() {
     if (mCtrlMode == CONTROL_MODE_POINT_MOVE && mThrowEnemy != 0 && mThrowEnemy->IsLiving() && mApproachTimer < 300) {
-        atn::Vector3 diff = mThrowEnemy->mPosition - mPosition;
+        atn::Vector3 diff = mThrowEnemy->GetPosition() - mPosition;
         if (diff.GetSquareLength() < 1225.0f) {
             mActionMode = ACTION_MODE_THROW_ENEMY;
             mModel.SetMotion(0, 108, 0.0f, 0, 0, 0.1f, 1);
@@ -133,7 +133,8 @@ void Em002_02SkeltonKing::UpdateThrowEnemy() {
             mActionMode = ACTION_MODE_NORMAL;
             ResetControl(0, 0, 0);
             ReleaseSkelton(mThrowEnemy);
-        } else if (mThrowEnemy->mCtrlMode != CONTROL_MODE_PROGRAM || mThrowEnemy->mCtrlModeSub != CTRL_SUB_THROWN) {
+        } else if (mThrowEnemy->GetCtrlMode() != CONTROL_MODE_PROGRAM ||
+                   mThrowEnemy->GetCtrlModeSub() != CTRL_SUB_THROWN) {
             if (mModel.GetMotionFrame(0) >= 15.0f) {
                 if (mThrowEnemy->IsLiving()) {
                     mThrowEnemy->SetProgramControl(
@@ -150,7 +151,7 @@ void Em002_02SkeltonKing::UpdateThrowEnemy() {
         }
     } else if (mModel.GetMotionNo(0) == 111) {
         if (mAIData.mTarget != 0) {
-            atn::Vector3 direction = mAIData.mTarget->mPosition - mPosition;
+            atn::Vector3 direction = mAIData.mTarget->GetPosition() - mPosition;
             direction.y = 0.0f;
             mRotation = atn::GetRotationFromDirection(direction);
         }
@@ -160,7 +161,7 @@ void Em002_02SkeltonKing::UpdateThrowEnemy() {
     } else if (mModel.GetMotionNo(0) == 112) {
         if (mModel.GetMotionFrame(0) >= 10.0f && mThrowEnemy != 0) {
             atn::Vector3 target =
-                mAIData.mTarget != 0 ? mAIData.mTarget->mPosition : mPosition + GetDirection() * 10.0f;
+                mAIData.mTarget != 0 ? mAIData.mTarget->GetPosition() : mPosition + GetDirection() * 10.0f;
             target.y += 4.0f;
             if (mThrowEnemy != 0) {
                 mThrowEnemy->SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlThrownSkelton(
@@ -187,7 +188,7 @@ void Em002_02SkeltonKing::Damaged(AttackInfo& info, int unused) {
     info.mForce *= 0.0f;
     ApplyDamage(info);
     DamagedSub(info);
-    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
         if (mCtrlMode != CONTROL_MODE_PROGRAM || mCtrlModeSub != CTRL_SUB_KNOCKDOWN) {
             StartKnockdown(knockBack, -1, 0);
         }

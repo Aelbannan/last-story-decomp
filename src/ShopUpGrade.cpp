@@ -404,7 +404,7 @@ void ShopUpGrade::ChangeProtector(int playerType, const EquipParam* armor, int n
     PlayerTask* player = PlayerManager::instance_->GetPlayerByType(playerType);
     if (player != 0) {
         CostumeEditParam* color = Inventory::instance_->GetProtectorEditParam(colorNo);
-        bool hidden = Inventory::instance_->mStatus[playerType].IsHiddenArmor(armor->mCategory);
+        bool hidden = Inventory::instance_->GetPlayerStatusInfo(playerType).IsHiddenArmor(armor->mCategory);
         Protector* protector = new (MEMORY_TAG_6, "", "", 0)
             Protector(armor->mCategory, number, colorNo, player, color, 0, hidden, 1, 1);
         Loading loading;
@@ -652,12 +652,12 @@ void ShopUpGrade::UpdateLoading() {
                     mLoadings[i].mChara->SetProtector(mLoadings[i].mProtector->mKind, mLoadings[i].mProtector);
                     mLoadings[i].mProtector->RestoreParts();
                     if (BattleTask::instance_ != 0) {
-                        mLoadings[i].mChara->mStatus.ClearBuffSP();
+                        mLoadings[i].mChara->GetStatus()->ClearBuffSP();
                         BattleTask::instance_->CalcWeaponPassiveSp(mLoadings[i].mChara);
                     }
-                    mLoadings[i].mChara->mStatus.CalcBaseParam();
+                    mLoadings[i].mChara->GetStatus()->CalcBaseParam();
                     if (mLoadings[i].mChara->mArmsNo < 0) {
-                        mLoadings[i].mChara->mStatus.ResetHpMp();
+                        mLoadings[i].mChara->GetStatus()->ResetHpMp();
                     }
                 }
                 if (mLoadings[i].mChara != 0) {
@@ -1029,7 +1029,7 @@ void ShopUpGrade::MakeList() {
 
     atn::static_vector<int, 8> members;
     members.push_back(0);
-    const db::MemberTable* party = db::GetMember(GameTask::instance_->mSceneNo);
+    const db::MemberTable* party = db::GetMember(GameTask::instance_->GetSceneNo());
     if (party != 0) {
         for (int i = 1; i < Inventory::PARTY_MAX; i++) {
             if (party->mCampMembers[i]) {
@@ -1041,7 +1041,7 @@ void ShopUpGrade::MakeList() {
     if (mTab == CATEGORY_WEAPON || mTab == CATEGORY_CURSED_WEAPON) {
         int isCursed = mTab == CATEGORY_CURSED_WEAPON;
         for (unsigned int i = 0; i < members.size(); i++) {
-            const PlayerEquipInfo* equipment = &Inventory::instance_->mEquipInfos[members[i]];
+            const PlayerEquipInfo* equipment = &Inventory::instance_->GetEquipInfo(members[i]);
             for (int j = 0; j < 2; j++) {
                 const ArmsParam* weapon = GetArmsParam(0, equipment->mWeapon[j].mNumber);
                 if (members[i] == 0 && j == 1) {
@@ -1495,7 +1495,7 @@ void ShopUpGrade::DrawDetails(Entry* entry) {
             arrow->SetVariableRect("basePos", arrowRect);
         }
     }
-    if (Config::instance_->mUI.mShowItemName != 0) {
+    if (Config::instance_->GetUI().mShowItemName != 0) {
         gMenuCommonTask->DrawItemName(entry->mItemId);
     }
 }

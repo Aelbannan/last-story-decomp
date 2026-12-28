@@ -33,9 +33,9 @@ OnOff* OnOff::SetTask(atn::Task* parent, const gs::GimmickPoint* point) {
         OnOff* gimmick =
             new (MEMORY_TAG_12, "", "", 0) OnOff(parent, point->mGimmickId + point->mIntParams[0], point->mNo);
         if (gimmick != 0) {
-            gimmick->mPosition = point->mPosition;
-            gimmick->mRotation = atn::Vector3(0.0f, point->mRotationY, 0.0f);
-            gimmick->mScale = atn::Vector3(1.0f, 1.0f, 1.0f);
+            gimmick->SetPosition(point->mPosition);
+            gimmick->SetRotation(atn::Vector3(0.0f, point->mRotationY, 0.0f));
+            gimmick->SetScale(atn::Vector3(1.0f, 1.0f, 1.0f));
             gimmick->mPoint = point;
         }
         return gimmick;

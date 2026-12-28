@@ -538,7 +538,7 @@ void ErrorManager::Update() {
                 mIsErrorClosing = 1;
             }
             if (mFade != 0 && mFade->mActive) {
-                mFade->mHold = 0;
+                mFade->SetHold(0);
                 mFade->mStep = -1;
                 mFade->mTime = mFade->mDuration + mFade->mStart + mFade->mHold;
                 mFade->mActive = 1;
@@ -559,7 +559,7 @@ void ErrorManager::Update() {
             mErrorLayout->MeltTask();
         } else {
             if (mFade != 0) {
-                mFade->mHold = 30000;
+                mFade->SetHold(30000);
                 mFade->mStep = 1;
                 mFade->mTime = 0;
                 mFade->mActive = 1;
@@ -705,8 +705,8 @@ void ErrorManager::LoadSystemFont() {
     OSInitFont(mFont.get());
 
     Mtx44 projection;
-    C_MTXOrtho(projection, 0.0f, (float)atn::GraphicsDevice::instance_->mHeight, 0.0f,
-               (float)atn::GraphicsDevice::instance_->mWidth, 0.0f, -100.0f);
+    C_MTXOrtho(projection, 0.0f, (float)atn::GraphicsDevice::instance_->GetHeight(), 0.0f,
+               (float)atn::GraphicsDevice::instance_->GetWidth(), 0.0f, -100.0f);
     GXSetProjection(projection, GX_ORTHOGRAPHIC);
     Mtx modelView;
     PSMTXIdentity(modelView);

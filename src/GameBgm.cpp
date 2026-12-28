@@ -54,7 +54,7 @@ static const char* GetMusicName(int number) {
         }
         if (scene >= 600000) {
             if (GameTask::instance_->GetCurrentMap() &&
-                GameTask::instance_->GetCurrentMap()->mType == MapTask::MAP_TYPE_TOWN) {
+                GameTask::instance_->GetCurrentMap()->GetMapType() == MapTask::MAP_TYPE_TOWN) {
                 if (number == 401 || number == 501) {
                     name = GetBgmName(404);
                 }
@@ -323,7 +323,7 @@ void GameBgm::StopTownBgm(int mapType, int mapId, int mapSubId) {
     }
     if (mHasNext == 0 && mCurrent.mNumber > 0) {
         MapTask* map = GameTask::instance_->GetCurrentMap();
-        if (mapType == map->mType && mapId == map->mId) {
+        if (mapType == map->GetMapType() && mapId == map->GetMapId()) {
             return;
         }
         if (mHasNext == 0 && (mCurrent.mNumber == 401 || mCurrent.mNumber == 501)) {
@@ -333,7 +333,7 @@ void GameBgm::StopTownBgm(int mapType, int mapId, int mapSubId) {
 }
 
 void GameBgm::LoadFromFlags() {
-    if (GameTask::instance_ == 0 || GameTask::instance_->mScene == 0) {
+    if (GameTask::instance_ == 0 || GameTask::instance_->GetCurrentScene() == 0) {
         return;
     }
     int number = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SAVED_BGM_NO);
@@ -344,12 +344,12 @@ void GameBgm::LoadFromFlags() {
 }
 
 void GameBgm::SaveToFlags() {
-    if (GameTask::instance_ == 0 || GameTask::instance_->mScene == 0) {
+    if (GameTask::instance_ == 0 || GameTask::instance_->GetCurrentScene() == 0) {
         return;
     }
     int number = 0;
     float volume = 1.0f;
-    if (GameTask::instance_->mScene->mBgmBox == 0) {
+    if (GameTask::instance_->GetCurrentScene()->mBgmBox == 0) {
         if (mHasNext != 0) {
             number = mNext.mNumber;
             volume = mNext.mVolume;

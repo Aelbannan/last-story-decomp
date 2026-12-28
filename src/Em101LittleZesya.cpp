@@ -27,13 +27,13 @@ inline void Em101LittleZesya::GetWarpPosition(const CharaTask* target, atn::Vect
     if (target == 0) {
         return;
     }
-    int no = GameTask::instance_->mScene->FindMovePoint(target->mPosition, 0, 0, 0, -1.0f, 1);
-    position = GameTask::instance_->mScene->mMovePointList[no - 1].mPosition;
-    angle = atn::GetRotationFromDirection(target->mPosition - position).y;
-    atn::Vector3 difference = position - target->mPosition;
+    int no = GameTask::instance_->GetCurrentScene()->FindMovePoint(target->GetPosition(), 0, 0, 0, -1.0f, 1);
+    position = GameTask::instance_->GetCurrentScene()->mMovePointList[no - 1].mPosition;
+    angle = atn::GetRotationFromDirection(target->GetPosition() - position).y;
+    atn::Vector3 difference = position - target->GetPosition();
     difference.y = 0.0f;
     if (difference.GetLength() > 40.0f) {
-        position = target->mPosition + difference.GetNormalize() * 40.0f;
+        position = target->GetPosition() + difference.GetNormalize() * 40.0f;
         atn::ColliResult entry;
         atn::Vector3 end = atn::Vector3(0.0f, -500.0f, 0.0f) + position;
         if (gColliList->FindSegmentHit(&entry, position, end, atn::ColliList::QUERY_NO_CHARA, &mColliCapsule, 0)) {
@@ -61,7 +61,7 @@ inline void Em101LittleZesya::StartAttack() {
     mActionMode = ACTION_MODE_ATTACK;
     StartAttackFront(db::GetSkill(db::SKILL_ID_MELEE));
     mHitCount = 0;
-    atn::Vector3 direction = mTarget->mPosition - mPosition;
+    atn::Vector3 direction = mTarget->GetPosition() - mPosition;
     direction.Normalize();
     mRotation.y = atn::GetRotationFromDirection(direction).y;
 }
@@ -152,7 +152,7 @@ inline void Em101LittleZesya::SetJumpPoint() {
         atn::Vector3 center;
         center = atn::constant::VEC3_ZERO;
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-            center += player->mPosition;
+            center += player->GetPosition();
         }
         center *= 1.0f / PlayerManager::instance_->GetCount();
         mHighJumpAttackGoal = mHighJumpAttackPoint[GetNearestPoint(center)];
@@ -181,7 +181,7 @@ Em101LittleZesya::Em101LittleZesya(atn::Task* parent, const gs::NpcSetPoint* poi
     } while (csv.NextLine());
     Event::String fileName(path + name);
     mParamFile.LoadRequest(fileName.c_str());
-    mParam->mFlags |= CharaParamBase::FLAG_NO_ATTACK_SETUP;
+    mParam->SetParamFlag(CharaParamBase::FLAG_NO_ATTACK_SETUP);
     atn::MindowsFolder* folder = mMindows.CreateFolder("Em101LittleZesya");
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
     folder->AddInt("WaitFrame", &mWaitFrame, 0, 1000000, 1, 0, 0);
@@ -217,7 +217,7 @@ bool Em101LittleZesya::Query() {
 }
 
 void Em101LittleZesya::ReadParameter() {
-    GameScene* scene = GameTask::instance_->mScene;
+    GameScene* scene = GameTask::instance_->GetCurrentScene();
     atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
     do {
         const char* cell = csv.GetNextCell();
@@ -567,7 +567,7 @@ void Em101LittleZesya::DamagedSub(AttackInfo& info) {
     }
     float hpRate = mStatus.mHP / mStatus.mBaseParam.mMaxHP;
     if (hpRate < 0.5f) {
-        if (info.mAttacker != 0 && info.mAttacker->mType == TYPE_PLAYER &&
+        if (info.mAttacker != 0 && info.mAttacker->IsPlayer() &&
             GameTask::instance_->GetLocalFlag(107) == 0) {
             GameTask::instance_->SetLocalFlag(107, 1);
         }
@@ -583,7 +583,7 @@ void Em101LittleZesya::DamagedSub(AttackInfo& info) {
     if (hpRate < 0.2f) {
         mStatus.mHP = 0.2f * mStatus.mBaseParam.mMaxHP;
     }
-    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
         mStatus.ClearCondition(CharaStatus::COND_DEAD);
         StartDamageReaction(info.mDirection * 2.0f, -1);
     }

@@ -186,7 +186,7 @@ public:
 
     void SetShake(int frame, float x, float y) { mCamera.SetShake(frame, x, y); }
 
-    void SetCameraTarget(CharaTask* chara) { mCamera.mTarget = chara; }
+    void SetCameraTarget(CharaTask* chara) { mCamera.SetTargetChara(chara); }
 
     // Flags saved with the game. Out-of-range indexes are reported by name (strings in the four functions).
     int GetSceneNo() const { return mSceneNo; }            // 0x8052C650, name descriptive

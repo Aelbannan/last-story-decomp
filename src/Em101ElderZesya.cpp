@@ -42,9 +42,9 @@ inline void Em101ElderZesya::ResetAction() {
 }
 
 inline void Em101ElderZesya::EndCamera(GameCamera* camera) {
-    camera->mTarget = 0;
-    camera->mActionParamChange.mState = 0;
-    camera->mAttention.mEnable = false;
+    camera->SetTargetChara(0);
+    camera->GetActionParamChange()->mState = 0;
+    camera->GetAttention().mEnable = false;
     mCameraActive = 0;
 }
 
@@ -393,7 +393,7 @@ void Em101ElderZesya::Execute() {
             Battle::ApplyResult damage;
             Battle::ApplySkillChara(&damage, db::GetSkill(db::SKILL_ID_ZESHA_COMBO), this, player, 0,
                                     Battle::gNullFactor, 0, 0);
-            if ((player->mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD) {
+            if (!player->GetStatus()->CheckCondition(CharaStatus::COND_DEAD)) {
                 player->StartGetUp();
             } else {
                 player->StartKnockdown(-player->GetDirection(), -1, 0);
@@ -425,7 +425,7 @@ void Em101ElderZesya::Execute() {
                 if (mChantFrame >= mSkill->mCastTime) {
                     mChantFrame = 0.0f;
                     mSkillTarget = mAIData.mTarget;
-                    mSkillPlace.mTarget = mAIData.mTarget->mPosition;
+                    mSkillPlace.mTarget = mAIData.mTarget->GetPosition();
                     ResetAction();
                     mActionMode = ACTION_MODE_THUNDER;
                     SetControlMode(CONTROL_MODE_ACTION);
@@ -490,21 +490,21 @@ void Em101ElderZesya::Execute() {
     UpdateStatus();
     Update();
     GameTask* game = GameTask::instance_;
-    GameCamera* camera = &game->mCamera;
+    GameCamera* camera = &game->GetCamera();
     if (mCameraRequest != 0) {
         if (mCameraActive == 0) {
-            camera->mTarget = this;
+            camera->SetTargetChara(this);
             camera->StartAttention(mCameraTarget);
             mCameraActive = 1;
         } else {
-            camera->mTarget = this;
-            camera->mAttention.mPosition = mCameraTarget;
+            camera->SetTargetChara(this);
+            camera->GetAttention().mPosition = mCameraTarget;
         }
     } else if (mCameraActive != 0) {
-        camera->mTarget = 0;
-        camera->mAttention.mEnable = false;
+        camera->SetTargetChara(0);
+        camera->GetAttention().mEnable = false;
         mCameraActive = 0;
-        camera->mActionParamChange.mState = 0;
+        camera->GetActionParamChange()->mState = 0;
     }
     mCameraRequest = 0;
 }
@@ -553,7 +553,7 @@ void Em101ElderZesya::UpdateDamageSphere() {
     const Barrier& barrier = mChantPoint[mChantPointIndex].mBarrier;
     mDamageSpheres[0].mRadius = mCollisionRadius;
     mDamageSpheres[0].mPosition = mPosition + mColliOffset;
-    if ((mStatus.mBaseParam.mFlags & CharaParamBase::FLAG_CEILING) == CharaParamBase::FLAG_CEILING) {
+    if (mStatus.mBaseParam.CheckParamFlag(CharaParamBase::FLAG_CEILING)) {
         mDamageSpheres[0].mPosition.y -= mDamageSpheres[0].mRadius;
     } else {
         mDamageSpheres[0].mPosition.y += mDamageSpheres[0].mRadius;
@@ -704,7 +704,7 @@ void Em101ElderZesya::UpdateThunder() {
         mActionTimer = 0;
         SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlMagicEnd(this));
     } else if (fabsf(mModel.GetMotionFrame(0) - 12.0f) < FLT_EPSILON) {
-        mThunderPosition = mAIData.mTarget->mPosition;
+        mThunderPosition = mAIData.mTarget->GetPosition();
         atn::Vector3 start = mThunderPosition + atn::Vector3(0.0f, 1.0f, 0.0f);
         atn::Vector3 end = mThunderPosition + atn::Vector3(0.0f, -100.0f, 0.0f);
         atn::ColliResult entry;
@@ -724,18 +724,18 @@ void Em101ElderZesya::UpdateThunder() {
 
 void Em101ElderZesya::UpdateHighJumpAttack() {
     GameTask* game = GameTask::instance_;
-    GameCamera* camera = &game->mCamera;
+    GameCamera* camera = &game->GetCamera();
     if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         if (mCtrlModeSub == CTRL_SUB_CHARGE_ATTACK) {
             atn::Vector3 position(mPosition);
             position.y += 15.0f;
             if (mCameraActive == 0) {
-                GameCamera::Param param = camera->mDefaultParam;
+                GameCamera::Param param = camera->GetDefaultParam();
                 param.mPitch = -0.436332315f;
                 param.mAngleOfView = 0.785398185f;
                 param.mLength = 15.0f;
                 param.mOffsetY = 8.0f;
-                camera->mTarget = this;
+                camera->SetTargetChara(this);
                 camera->StartParamChange(param, 0.05f);
             }
             mCameraRequest = 1;
@@ -834,7 +834,7 @@ void Em101ElderZesya::FindHighJumpPosition() {
     atn::Vector3 center;
     center = atn::constant::VEC3_ZERO;
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-        center += player->mPosition;
+        center += player->GetPosition();
     }
     center *= 1.0f / PlayerManager::instance_->GetCount();
     float minLength = 1e16f;
@@ -884,7 +884,7 @@ void Em101ElderZesya::SetBarrierState(int index, int state) {
                 atn::EffectManager::instance_->PlayEfp(mSk053aEfp, rightPosition, rightRotation, 1.5f,
                                                        mBarrierColor[barrier.mElement]);
                 GameTask* game = GameTask::instance_;
-                game->mCamera.mAttention.Start(position);
+                game->GetCamera().GetAttention().Start(position);
             }
             GameTask::instance_->SetLocalFlag(202, 1);
             if (barrier.mElement == 3) {

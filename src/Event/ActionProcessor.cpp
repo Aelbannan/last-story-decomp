@@ -79,10 +79,10 @@ static inline void ClearProcessors() {
 }
 
 static inline ActionProcessor* GetProcessor(Action* action) {
-    if (action->mType == ACTION_BEHAVIOR) {
+    if (action->GetType() == ACTION_BEHAVIOR) {
         return GetBehavior(action->GetParamInt(0));
     }
-    return sProcessors[action->mType];
+    return sProcessors[action->GetType()];
 }
 
 void CreateProcessors() {
@@ -327,8 +327,8 @@ void Sequence::ExecTransition(int stopActions) {
                 }
             }
             if (mId == db::EVENT_ELZA_WAKES_UP || mId == db::EVENT_ELZA_ROOM_2 ||
-                (mId == db::EVENT_LEAD_FRIENDS && GetCurrentCut() != 0 && GetCurrentCut()->mId == 0) ||
-                (mId == db::EVENT_STAFF_ROLL && GetCurrentCut() != 0 && GetCurrentCut()->mId == 3)) {
+                (mId == db::EVENT_LEAD_FRIENDS && GetCurrentCut() != 0 && GetCurrentCut()->GetId() == 0) ||
+                (mId == db::EVENT_STAFF_ROLL && GetCurrentCut() != 0 && GetCurrentCut()->GetId() == 3)) {
                 mIsCameraFree = 0;
             }
         } else {
@@ -441,8 +441,8 @@ void Sequence::UpdateActions() {
         for (int i = 0; i < cut->GetSectionCount(); i++) {
             Section* section = cut->GetSection(i);
             if (section->mEnabled != 0) {
-                if (section->mType == ActionType::CATEGORY_ACTOR) {
-                    mCurrentActor = GetActors().Find(section->mId);
+                if (section->GetType() == ActionType::CATEGORY_ACTOR) {
+                    mCurrentActor = GetActors().Find(section->GetId());
                 } else {
                     mCurrentActor = 0;
                 }
@@ -455,9 +455,9 @@ void Sequence::UpdateActions() {
                             ActionProcessor* processor = GetProcessor(action);
                             if (processor != 0) {
                                 float start = action->mStartFrame;
-                                float fadeInEnd = action->mStartFrame + action->mFadeIn;
-                                float fadeOutStart = action->mEndFrame - action->mFadeOut;
-                                float end = action->mEndFrame;
+                                float fadeInEnd = action->mStartFrame + action->GetFadeIn();
+                                float fadeOutStart = action->GetEndFrame() - action->GetFadeOut();
+                                float end = action->GetEndFrame();
                                 int isStart = IsPassed(start);
                                 int isFadeInEnd = IsPassed(fadeInEnd);
                                 int isFadeOutStart = IsPassed(fadeOutStart);
@@ -541,8 +541,8 @@ void Sequence::StopActions() {
         if (section->mEnabled == 0) {
             return;
         }
-        if (section->mType == ActionType::CATEGORY_ACTOR) {
-            mCurrentActor = GetActors().Find(section->mId);
+        if (section->GetType() == ActionType::CATEGORY_ACTOR) {
+            mCurrentActor = GetActors().Find(section->GetId());
         } else {
             mCurrentActor = 0;
         }
@@ -555,8 +555,8 @@ void Sequence::StopActions() {
                 Action* action = channel->GetAction(k);
                 ActionProcessor* processor = GetProcessor(action);
                 if (processor != 0) {
-                    float start = action->mStartFrame;
-                    float end = action->mEndFrame;
+                    float start = action->GetStartFrame();
+                    float end = action->GetEndFrame();
                     if (start <= mLastFrame && end >= mLastFrame) {
                         processor->Notify(action, ActionProcessor::MODE_STOP);
                     }
@@ -576,8 +576,8 @@ void Sequence::SkipToEnd() {
             if (section->mEnabled == 0) {
                 return;
             }
-            if (section->mType == ActionType::CATEGORY_ACTOR) {
-                mCurrentActor = GetActors().Find(section->mId);
+            if (section->GetType() == ActionType::CATEGORY_ACTOR) {
+                mCurrentActor = GetActors().Find(section->GetId());
             } else {
                 mCurrentActor = 0;
             }
@@ -590,8 +590,8 @@ void Sequence::SkipToEnd() {
                     Action* action = channel->GetAction(k);
                     ActionProcessor* processor = GetProcessor(action);
                     if (processor != 0) {
-                        float start = action->mStartFrame;
-                        float end = action->mEndFrame;
+                        float start = action->GetStartFrame();
+                        float end = action->GetEndFrame();
                         if ((start <= mLastFrame && end >= mFrame) || (start > mLastFrame && start <= mFrame) ||
                             (end > mLastFrame && end <= mFrame)) {
                             processor->Notify(action, ActionProcessor::MODE_SKIP);

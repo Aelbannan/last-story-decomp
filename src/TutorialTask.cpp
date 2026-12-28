@@ -464,7 +464,7 @@ void TutorialTask::ClosePage() {
 // 0x805BC1C4
 void TutorialTask::FindFreePlace() {
     if (GameTask::instance_ != 0 && mChara != 0) {
-        GameScene* scene = GameTask::instance_->mScene;
+        GameScene* scene = GameTask::instance_->GetCurrentScene();
         int no = scene->FindMovePoint(mPosition, mChara->GetColliMask(), 0, 0, -1.0f, 1);
         atn::Vector3 position = scene->GetMovePointByNo(no)->mPosition;
         atn::Vector3 rotation = mRotation;
@@ -530,7 +530,7 @@ bool TutorialPopup::Query() {
     } else if (IsChildTaskAllQueried()) {
         float y = -16.0f;
         if (Config::instance_ != 0) {
-            y = Config::instance_->mUI.mTipsYOffset;
+            y = Config::instance_->GetUI().mTipsYOffset;
         }
         if (mId == TUTORIAL_AUTO_EQUIP) {
             y = 0.0f;
@@ -563,7 +563,7 @@ bool TutorialPopup::Query() {
             }
         }
         mPage = 0;
-        if (mPages[mPage].mType == 2 && SetConfig::instance_->mController.mAttackType != 0) {
+        if (mPages[mPage].mType == 2 && SetConfig::instance_->GetController().mAttackType != 0) {
             mPage = 1;
         }
         mPages[mPage].mLayout->MeltTask();
@@ -599,7 +599,7 @@ void TutorialPopup::Execute() {
         if (atn::Keyboard::instance_ != 0 && atn::Keyboard::instance_->Press(atn::Keyboard::PORT_0, 0xF1B1)) {
             mTimer = page.mFrame;
         }
-        if (atn::Pad::instance_ != 0 && Config::instance_->mKeyInput.Press(CharaPadData::ACTION_POPUP_CLOSE)) {
+        if (atn::Pad::instance_ != 0 && Config::instance_->GetKeyInput().Press(CharaPadData::ACTION_POPUP_CLOSE)) {
             mTimer = page.mFrame;
         }
         if (mTimer >= page.mFrame || IsWaiting()) {

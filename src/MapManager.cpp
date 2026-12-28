@@ -55,16 +55,16 @@ atn::Scene* MapManager::FindSceneCallback(atn::Sphere sphere, void* arg) {
 void MapManager::ForEachArea(const AreaCallback& callback, void* arg) {
     for (MapTask** it = mMapTasks.begin(); it != mMapTasks.end(); ++it) {
         MapTask* map = *it;
-        if (mMapType == MapTask::MAP_TYPE_WORLD && map->mType == MapTask::MAP_TYPE_6) {
+        if (mMapType == MapTask::MAP_TYPE_WORLD && map->GetMapType() == MapTask::MAP_TYPE_6) {
             continue;
         }
-        if (mMapType != MapTask::MAP_TYPE_WORLD && mMapType != map->mType) {
+        if (mMapType != MapTask::MAP_TYPE_WORLD && mMapType != map->GetMapType()) {
             continue;
         }
         if (map->mIsTown != 0) {
             continue;
         }
-        if (gManager2 != 0 && map->mType == MapTask::MAP_TYPE_WORLD) {
+        if (gManager2 != 0 && map->GetMapType() == MapTask::MAP_TYPE_WORLD) {
             continue;
         }
         MapPartsArea* area = map->GetCurrentArea();
@@ -91,7 +91,7 @@ MapArea* MapManager::FindArea(atn::Sphere sphere) {
     if (mMapType != MapTask::MAP_TYPE_WORLD) {
         for (MapTask** it = mMapTasks.begin(); it != mMapTasks.end(); ++it) {
             MapTask* map = *it;
-            if (mMapType == map->mType) {
+            if (mMapType == map->GetMapType()) {
                 MapPartsArea* area = map->GetCurrentArea();
                 if (area != 0) {
                     return area->mAreas[0];
@@ -101,8 +101,8 @@ MapArea* MapManager::FindArea(atn::Sphere sphere) {
     } else {
         for (MapTask** it = mMapTasks.begin(); it != mMapTasks.end(); ++it) {
             MapTask* map = *it;
-            if (map->mType != MapTask::MAP_TYPE_6 && map->mIsTown == 0 &&
-                (gManager2 == 0 || map->mType != MapTask::MAP_TYPE_WORLD) &&
+            if (map->GetMapType() != MapTask::MAP_TYPE_6 && map->mIsTown == 0 &&
+                (gManager2 == 0 || map->GetMapType() != MapTask::MAP_TYPE_WORLD) &&
                 map->mBox.IsCenterInside(sphere)) {
                 MapPartsArea* area = map->GetCurrentArea();
                 if (area != 0) {
@@ -123,7 +123,7 @@ MapArea* MapManager::FindArea(atn::Sphere sphere) {
                 }
                 for (MapTask** it = mMapTasks.begin(); it != mMapTasks.end(); ++it) {
                     MapTask* other = *it;
-                    if (other->mType != MapTask::MAP_TYPE_6 && other->mIsTown == 0) {
+                    if (other->GetMapType() != MapTask::MAP_TYPE_6 && other->mIsTown == 0) {
                         MapPartsArea* otherArea = other->GetCurrentArea();
                         if (otherArea != 0 && !otherArea->mAreas.empty()) {
                             return otherArea->mAreas[0];

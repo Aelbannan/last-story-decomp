@@ -96,12 +96,12 @@ void AABB::DrawEdges(unsigned int color) const {
 }
 
 AABB AABB::ProjectWorldToScreen() const {
-    Matrix4x4 matrix = ToMatrix4x4(RenderManager::instance_->mCamera.mViewMtx);
+    Matrix4x4 matrix = ToMatrix4x4(RenderManager::instance_->GetCamera().mViewMtx);
     Matrix4x4 projection;
-    PSMTX44Concat(RenderManager::instance_->mCamera.mProjectionMtx.m, matrix.m, projection.m);
+    PSMTX44Concat(RenderManager::instance_->GetCamera().GetProjectionMtx().m, matrix.m, projection.m);
     AABB box = Project(*this, projection);
-    float width = 0.5f * GraphicsDevice::instance_->mWidth;
-    float height = 0.5f * GraphicsDevice::instance_->mHeight;
+    float width = 0.5f * GraphicsDevice::instance_->GetWidth();
+    float height = 0.5f * GraphicsDevice::instance_->GetHeight();
     AABB screen;
     screen.mMax.x = box.mMax.x * width + width;
     screen.mMin.x = box.mMin.x * width + width;
@@ -114,9 +114,9 @@ AABB AABB::ProjectWorldToScreen() const {
 }
 
 AABB AABB::ProjectViewToScreen() const {
-    AABB box = Project(*this, RenderManager::instance_->mCamera.mProjectionMtx);
-    float width = 0.5f * GraphicsDevice::instance_->mWidth;
-    float height = 0.5f * GraphicsDevice::instance_->mHeight;
+    AABB box = Project(*this, RenderManager::instance_->GetCamera().GetProjectionMtx());
+    float width = 0.5f * GraphicsDevice::instance_->GetWidth();
+    float height = 0.5f * GraphicsDevice::instance_->GetHeight();
     AABB result;
     result.mMax.x = box.mMax.x * width + width;
     result.mMin.x = box.mMin.x * width + width;

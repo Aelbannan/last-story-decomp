@@ -61,7 +61,7 @@ void HomingBullet::End(int record, int unused) {
 }
 
 void HomingBullet::Execute() {
-    float step = atn::RenderConfig::instance_->mFrameSpeed;
+    float step = atn::RenderConfig::instance_->GetFrameStep();
     if (mEndTime >= 0.0f) {
         mEndTime -= step;
         if (mEndTime <= 0.0f) {
@@ -85,10 +85,10 @@ void HomingBullet::Execute() {
             mVelocity = mVelocity.GetNormalize() * mSpeed;
             mHoming.mStraightTime -= step;
         } else {
-            atn::Vector3 goal = (mHoming.mTarget->mColliCapsule.GetStart() + mHoming.mTarget->mColliCapsule.GetEnd()) *
-                                0.5f;
+            atn::Vector3 goal =
+                (mHoming.mTarget->GetColliCapsule()->GetStart() + mHoming.mTarget->GetColliCapsule()->GetEnd()) * 0.5f;
             if (mHoming.mTargetNode != 0) {
-                const atn::Matrix3x4* matrix = mHoming.mTarget->mModel.GetNodeMatrixByCrc(mHoming.mTargetNode);
+                const atn::Matrix3x4* matrix = mHoming.mTarget->GetModel()->GetNodeMatrixByCrc(mHoming.mTargetNode);
                 if (matrix != 0) {
                     goal = matrix->GetTranslation();
                 }
@@ -159,7 +159,7 @@ void HomingBullet::HitBack(const atn::Vector3& direction, CharaTask* owner, Char
 
 int HomingBullet::HitChara(CharaTask* chara, const atn::Vector3& position) {
     if ((mFlags & FLAG_GUARDABLE) == FLAG_GUARDABLE && chara->IsLiving() &&
-        (chara->mGuard || chara->mType != CharaTask::TYPE_PLAYER)) {
+        (chara->GetGuard() || !chara->IsPlayer())) {
         atn::Vector3 direction = mVelocity;
         direction.y = 0.0f;
         direction.Normalize();
@@ -169,7 +169,7 @@ int HomingBullet::HitChara(CharaTask* chara, const atn::Vector3& position) {
             if (chara->GetDamageSphere(0) != 0) {
                 textPosition = chara->GetDamageSphere(0)->mPosition;
             } else {
-                textPosition = chara->mPosition;
+                textPosition = chara->GetPosition();
             }
             textPosition += atn::Vector3(0.0f, 15.0f, 0.0f);
             unsigned int flags = AttackInfo::FLAG_GUARDED | AttackInfo::FLAG_MAGIC_GUARD;
@@ -185,7 +185,7 @@ int HomingBullet::HitChara(CharaTask* chara, const atn::Vector3& position) {
                 chara->SetProgramControl(
                     new (MEMORY_TAG_3, "", "", 0) chr::ControlHitBackBullet(chara, -mVelocity, this));
                 mVelocity.Set(0.0f, 0.55f, 0.0f);
-                mPosition = chara->mPosition + chara->GetDirection() * 8.0f;
+                mPosition = chara->GetPosition() + chara->GetDirection() * 8.0f;
                 mPosition.y += 13.0f;
                 mHoming.mHomingTime = 0.0f;
                 UpdateMatrix();
@@ -232,7 +232,8 @@ int HomingBullet::HitChara(CharaTask* chara, const atn::Vector3& position) {
                         BattleTask::Order()->Throw(chara, db::GetSkill(skillId), start, way, &mHoming, 0, 0, 0.0f,
                                                    1.0f);
                     }
-                    if (chara->mBoss == 1 && GameTask::instance_ != 0 && GameTask::instance_->GetLocalFlag(204) == 0) {
+                    if (chara->IsBoss() == 1 && GameTask::instance_ != 0 &&
+                        GameTask::instance_->GetLocalFlag(204) == 0) {
                         GameTask::instance_->SetLocalFlag(204, 1);
                     }
                     atn::SE::Play("SE_DG036_015", 1.0f, 0, -1);
@@ -258,7 +259,7 @@ int HomingBullet::HitChara(CharaTask* chara, const atn::Vector3& position) {
                 UpdateMatrix();
                 if (type == 1) {
                     float power = BattleTask::instance_->CalcForce(
-                        mParam.mSkill->mEffect.mKnockBackPower - chara->mStatus.mBaseParam.mKnockBackResist, 0);
+                        mParam.mSkill->mEffect.mKnockBackPower - chara->GetStatus()->mBaseParam.mKnockBackResist, 0);
                     atn::Vector3 move = direction * power * 5.0f;
                     chara->StartControlGuard(move, mOwner, 0.1f);
                     atn::SE::Play("SE_BTCOM_015", position, 2.0f, 0, -1);

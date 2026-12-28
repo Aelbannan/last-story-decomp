@@ -97,7 +97,7 @@ void LemonBucket::Execute() {
         ResetLemons();
         return;
     }
-    atn::Vector3 diff = atn::RenderManager::instance_->mCamera.GetPosition() - mPosition;
+    atn::Vector3 diff = atn::RenderManager::instance_->GetCamera().GetPosition() - mPosition;
     if (diff.GetSquareLength() > mActiveDistance * mActiveDistance) {
         if (mState == STATE_EMPTY) {
             Start();
@@ -160,7 +160,7 @@ void LemonBucket::ScatterLemons() {
 
 void LemonBucket::Draw() {
     if (mPoint->mEnable != 0 && Config::instance_->mDrawMap != 0 && mState != STATE_REMOVED) {
-        atn::Vector3 diff = atn::RenderManager::instance_->mCamera.GetPosition() - mPosition;
+        atn::Vector3 diff = atn::RenderManager::instance_->GetCamera().GetPosition() - mPosition;
         if (diff.GetSquareLength() > 62500.0f) {
             return;
         }
@@ -297,7 +297,7 @@ bool LemonBucket::CanOperate(const atn::Vector3& position, const atn::Vector3& d
             PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
             if (distSq < 144.0f && player != 0) {
                 atn::Vector3 playerDir(0.0f, 0.0f, 1.0f);
-                playerDir.Transform(atn::RotMatrixY(player->mRotation.y));
+                playerDir.Transform(atn::RotMatrixY(player->GetRotation().y));
                 if (playerDir.Dot(diff) >= 0.70710677f) {
                     return mDirection.Dot(-diff) < 0.9659258f;
                 }

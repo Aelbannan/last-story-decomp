@@ -135,21 +135,21 @@ RenderManager::RenderManager()
 
     mScene->AddReflectMindows(RenderConfig::instance_->mFolder->AddFolder("Reflection"));
     MindowsFolder* folder = RenderConfig::instance_->mFolder->AddFolder("Fog");
-    folder->AddInt("Fog Mode", &mScene->mFog.mMode, 0, 6, 1, 0, 0);
-    folder->AddFloat("Fog Start", &mScene->mFog.mStart, 0.0f, 10000.0f, 1.0f, 0, 0);
-    folder->AddFloat("Fog End", &mScene->mFog.mEnd, 0.0f, 10000.0f, 1.0f, 0, 0);
-    folder->AddFloat("Fog R", &mScene->mFog.mColor.r, 0.0f, 1.0f, 0.01f, 0, 0);
-    folder->AddFloat("Fog G", &mScene->mFog.mColor.g, 0.0f, 1.0f, 0.01f, 0, 0);
-    folder->AddFloat("Fog B", &mScene->mFog.mColor.b, 0.0f, 1.0f, 0.01f, 0, 0);
+    folder->AddInt("Fog Mode", &mScene->GetFog().mMode, 0, 6, 1, 0, 0);
+    folder->AddFloat("Fog Start", &mScene->GetFog().mStart, 0.0f, 10000.0f, 1.0f, 0, 0);
+    folder->AddFloat("Fog End", &mScene->GetFog().mEnd, 0.0f, 10000.0f, 1.0f, 0, 0);
+    folder->AddFloat("Fog R", &mScene->GetFog().mColor.r, 0.0f, 1.0f, 0.01f, 0, 0);
+    folder->AddFloat("Fog G", &mScene->GetFog().mColor.g, 0.0f, 1.0f, 0.01f, 0, 0);
+    folder->AddFloat("Fog B", &mScene->GetFog().mColor.b, 0.0f, 1.0f, 0.01f, 0, 0);
     folder = RenderConfig::instance_->mFolder->AddFolder("KeyLight");
     mScene->GetLight(0)->AddMindows(folder);
     folder = RenderConfig::instance_->mFolder->AddFolder("Ambient");
-    folder->AddFloat("Ambient R", &mScene->mAmbient.r, 0.0f, 1.0f, 0.01f, 0, 0);
-    folder->AddFloat("Ambient G", &mScene->mAmbient.g, 0.0f, 1.0f, 0.01f, 0, 0);
-    folder->AddFloat("Ambient B", &mScene->mAmbient.b, 0.0f, 1.0f, 0.01f, 0, 0);
-    folder->AddFloat("LS R", &mScene->mLightSurround.r, 0.0f, 1.0f, 0.01f, 0, 0);
-    folder->AddFloat("LS G", &mScene->mLightSurround.g, 0.0f, 1.0f, 0.01f, 0, 0);
-    folder->AddFloat("LS B", &mScene->mLightSurround.b, 0.0f, 1.0f, 0.01f, 0, 0);
+    folder->AddFloat("Ambient R", &mScene->GetAmbientLight().r, 0.0f, 1.0f, 0.01f, 0, 0);
+    folder->AddFloat("Ambient G", &mScene->GetAmbientLight().g, 0.0f, 1.0f, 0.01f, 0, 0);
+    folder->AddFloat("Ambient B", &mScene->GetAmbientLight().b, 0.0f, 1.0f, 0.01f, 0, 0);
+    folder->AddFloat("LS R", &mScene->GetLightSurround().r, 0.0f, 1.0f, 0.01f, 0, 0);
+    folder->AddFloat("LS G", &mScene->GetLightSurround().g, 0.0f, 1.0f, 0.01f, 0, 0);
+    folder->AddFloat("LS B", &mScene->GetLightSurround().b, 0.0f, 1.0f, 0.01f, 0, 0);
 
     mLayers[2] = new (MEMORY_TAG_6, "", "", 0) LayerPrerender;
     mLayers[3] = new (MEMORY_TAG_6, "", "", 0) LayerShadow;
@@ -186,12 +186,12 @@ void RenderManager::Create(int commandSize, const std::string&) {
     mCommands.Create(commandSize);
     ShaderManager::CreateInstance();
     LightList::CreateInstance();
-    int width = GraphicsDevice::instance_->mWidth;
-    int height = GraphicsDevice::instance_->mHeight;
+    int width = GraphicsDevice::instance_->GetWidth();
+    int height = GraphicsDevice::instance_->GetHeight();
     u32 size = GXGetTexBufferSize(width, height, GX_TF_Z16, GX_FALSE, 0);
     mDepthBuffer = MemoryManager::Instance()->AllocFromMem2(size, 0x20, MEMORY_TAG_6, "", "", 0, 0);
     mFrameBuffer.Create(width, height, GX_TF_RGBA8, 1, "FrameBuffer");
-    GXInitTexObjLOD(&mFrameBuffer.mTexObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+    GXInitTexObjLOD(mFrameBuffer.GetTexObj(), GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
     CreateRampTexture(&mRampTexObj);
     CreateDepthRamp(&mDepthRamp, RenderConfig::instance_->mBias);
     GXInitTexObj(&mDepthTexture, mDepthBuffer, width, height, GX_TF_IA8, GX_CLAMP, GX_CLAMP, GX_FALSE);
@@ -343,7 +343,7 @@ void RenderManager::Render() {
     }
 
     gPostFxManager->FreeBuffers();
-    device->mClearColor = RenderConfig::instance_->mClearColor.ToArgb();
+    device->mClearColor = RenderConfig::instance_->GetClearColor().ToArgb();
     device->BeginFrame();
     SetScene(0);
     mFrameBeginCallback();
@@ -417,12 +417,12 @@ void RenderManager::fn_800BFAC4() {}
 Vector3 RenderManager::GetScreenPosition(const Vector3& position) const {
     float projection[7];
     projection[0] = 0.0f;
-    projection[1] = mCamera.mProjectionMtx.m[0][0];
-    projection[2] = mCamera.mProjectionMtx.m[0][2];
-    projection[3] = mCamera.mProjectionMtx.m[1][1];
-    projection[4] = mCamera.mProjectionMtx.m[1][2];
-    projection[5] = mCamera.mProjectionMtx.m[2][2];
-    projection[6] = mCamera.mProjectionMtx.m[2][3];
+    projection[1] = mCamera.GetProjectionMtx().m[0][0];
+    projection[2] = mCamera.GetProjectionMtx().m[0][2];
+    projection[3] = mCamera.GetProjectionMtx().m[1][1];
+    projection[4] = mCamera.GetProjectionMtx().m[1][2];
+    projection[5] = mCamera.GetProjectionMtx().m[2][2];
+    projection[6] = mCamera.GetProjectionMtx().m[2][3];
     float viewport[6];
     GXGetViewportv(viewport);
     Vector3 result;
@@ -490,8 +490,8 @@ void RenderManager::DrawQuad(float x, float y, Color topLeft, Color topRight, Co
 }
 
 void RenderManager::CopyFrameBuffer(int clear) {
-    int width = GraphicsDevice::instance_->mWidth;
-    int height = GraphicsDevice::instance_->mHeight;
+    int width = GraphicsDevice::instance_->GetWidth();
+    int height = GraphicsDevice::instance_->GetHeight();
     GXSetTexCopySrc(0, 0, width, height);
     GXSetTexCopyDst(width, height, GX_TF_RGBA8, GX_FALSE);
     GXCopyTex(mFrameBuffer.mBuffer, clear);
@@ -499,8 +499,8 @@ void RenderManager::CopyFrameBuffer(int clear) {
 }
 
 void RenderManager::CopyDepth(int clear, int format) {
-    int width = GraphicsDevice::instance_->mWidth;
-    int height = GraphicsDevice::instance_->mHeight;
+    int width = GraphicsDevice::instance_->GetWidth();
+    int height = GraphicsDevice::instance_->GetHeight();
     GXSetTexCopySrc(0, 0, width, height);
     GXSetTexCopyDst(width, height, (GXTexFmt)format, GX_FALSE);
     GXCopyTex(mDepthBuffer, clear);
@@ -757,7 +757,7 @@ Scene* RenderManager::FindScene(Sphere sphere) const {
 
 Scene* RenderManager::FindCameraScene() const {
     Sphere sphere;
-    sphere.mCenter = mUseCameraPosition != 0 ? mCamera.mPosition : mCamera.mTarget;
+    sphere.mCenter = mUseCameraPosition != 0 ? mCamera.GetPosition() : mCamera.GetTarget();
     sphere.mRadius = 1.0f;
     return FindScene(sphere);
 }

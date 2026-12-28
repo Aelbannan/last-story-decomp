@@ -84,7 +84,7 @@ bool CrowdManager::Query() {
 }
 
 void CrowdManager::Execute() {
-    mPosition = atn::RenderManager::instance_->mCamera.GetTarget();
+    mPosition = atn::RenderManager::instance_->GetCamera().GetTarget();
 
     mTpcSize = 0;
     for (NpcTask* npc = NpcManager::instance_->GetCharaTop(); npc != 0; npc = npc->GetNext()) {
@@ -97,7 +97,7 @@ void CrowdManager::Execute() {
         mLimit = MIN(8, mLimit);
     }
 
-    if (GameTask::instance_->mState == GameTask::STATE_EVENT) {
+    if (GameTask::instance_->GetState() == GameTask::STATE_EVENT) {
         return;
     }
 
@@ -110,8 +110,8 @@ void CrowdManager::Execute() {
 
     float killSq = mKill * mKill;
     for (NpcTask* npc = NpcManager::instance_->GetCharaTop(); npc != 0; npc = npc->GetNext()) {
-        if (mNpcNum != 0 && !npc->mAIData.mIsAssigned) {
-            if ((npc->mPosition - mPosition).GetSquareLength() > killSq) {
+        if (mNpcNum != 0 && !npc->GetAIData()->mIsAssigned) {
+            if ((npc->GetPosition() - mPosition).GetSquareLength() > killSq) {
                 CrowdSimulation* sim = CrowdSimulation::sInstance;
                 for (int i = 0; i < (int)sim->GetPersons().size(); i++) {
                     if (npc == sim->GetPersons()[i].mNpc) {
@@ -147,7 +147,8 @@ void CrowdManager::Draw() {
                     atn::Color(1.0f, 0.0f, 0.0f, 1.0f).ToArgb());
             }
 
-            if ((atn::RenderManager::instance_->mCamera.GetPosition() - person.mPosition).GetSquareLength() < 1600.0f) {
+            if ((atn::RenderManager::instance_->GetCamera().GetPosition() - person.mPosition).GetSquareLength() <
+                1600.0f) {
                 atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(person.mPosition);
                 float y = screen.y;
                 if (screen.z > 0.0f && screen.z < 1.0f) {
@@ -220,13 +221,13 @@ void CrowdManager::AddNpc() {
         npc->SetTaskPause(1);
         npc->SetAITable(npc->mAiType, (*mTypes)[typeNo].mAiNo);
         npc->SetMoveSpeed((*mTypes)[typeNo].mMoveSpeed);
-        npc->mAIData.mAreaID = (*mTypes)[typeNo].mAreaID;
+        npc->GetAIData()->mAreaID = (*mTypes)[typeNo].mAreaID;
         npc->mCrowdTypeNo = typeNo;
         mTypeNums[typeNo]++;
         mNpcNum++;
 
         float angle = RANDOM_RATE() * (2.0f * (float)M_PI) - (float)M_PI;
-        npc->mRotation = atn::Vector3(0.0f, angle, 0.0f);
+        npc->SetRotation(atn::Vector3(0.0f, angle, 0.0f));
 
         atn::Vector3 pos = person->mPosition;
         atn::Vector3 end = pos;
@@ -246,13 +247,13 @@ void CrowdManager::AddNpc() {
                 pos.y = hit.y;
             }
         }
-        npc->mPosition = pos;
+        npc->SetPosition(pos);
 
         gAIManager->ExecuteScript(npc);
-        npc->mAIData.mStartMovePoint = npc->mAIData.mPointMove.mNow;
+        npc->GetAIData()->mStartMovePoint = npc->GetAIData()->mPointMove.mNow;
         npc->SetControlMode(CharaTask::CONTROL_MODE_AI);
-        npc->mCharaFlags |= CharaTask::CHARA_FLAG_NEAR;
-        npc->mTurnRate = 0.06f;
+        npc->SetFlag(CharaTask::CHARA_FLAG_NEAR);
+        npc->SetTurnRate(0.06f);
         npc->SetTaskPause(0);
         person->mNpc = npc;
     }
@@ -264,8 +265,8 @@ void CrowdManager::RemoveNpc(CrowdSimulation::Person* person) {
     mNpcNum--;
     mTypeNums[npc->mCrowdTypeNo]--;
 
-    int point = GameTask::Order()->GetCurrentScene()->FindMovePoint(npc->mPosition, npc->GetColliMask(), 0, 0, -1.0f,
-                                                                    1);
+    int point =
+        GameTask::Order()->GetCurrentScene()->FindMovePoint(npc->GetPosition(), npc->GetColliMask(), 0, 0, -1.0f, 1);
     person->mPoint = point;
     person->mDestPoint = point;
     person->mNpc = 0;
@@ -280,7 +281,7 @@ void CrowdManager::RemoveNpc(CrowdSimulation::Person* person) {
     if (GameVoice::instance_ != 0) {
         GameVoice::instance_->RemoveChara(npc);
     }
-    npc->mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
+    npc->GetColliCapsule()->ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     npc->DeleteTask();
 }
 

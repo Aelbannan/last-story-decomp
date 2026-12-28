@@ -48,16 +48,16 @@ inline void EnemyTrista::PlayEfpOnModel(const atn::EfpFile& efp) {
 namespace {
 
 ControlShingan::ControlShingan(CharaTask* owner, int time) : chr::ControlBase(owner), mTime(time) {
-    owner->mCtrlModeSub = CharaTask::CTRL_SUB_ATTRACT_HATE;
-    atn::Model& model = mOwner->mModel;
+    owner->SetCtrlModeSub(CharaTask::CTRL_SUB_ATTRACT_HATE);
+    atn::Model* model = mOwner->GetModel();
     mOwner->ClearAiAction(0, 1, 1, 1);
-    model.SetActiveSetNum(1);
-    model.SetMotionWeight(0, 1.0f);
-    model.SetMotionSpeed(0, 1.0f);
-    model.SetMotion(0, 371, 0.0f, 0, 0, 0.1f, 1);
-    mTimer = model.GetMotionEndFrame(0);
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
+    model->SetMotionSpeed(0, 1.0f);
+    model->SetMotion(0, 371, 0.0f, 0, 0, 0.1f, 1);
+    mTimer = model->GetMotionEndFrame(0);
     mOwner->StopMove();
-    atn::SE::Play(sShinganSounds[0], mOwner->mPosition, 1.0f, 0, -1);
+    atn::SE::Play(sShinganSounds[0], mOwner->GetPosition(), 1.0f, 0, -1);
     EnemyTrista* trista = static_cast<EnemyTrista*>(mOwner);
     atn::eff::nbEffGroup(0, 0);
     trista->PlayEfpOnModel(trista->mShinganEfp);
@@ -67,7 +67,7 @@ int ControlShingan::Execute() {
     int result = 0;
     mTimer -= atn::RenderConfig::instance_->GetFrameStep();
     if (mTimer <= 0.0f) {
-        atn::SE::Play(sShinganSounds[1], mOwner->mPosition, 1.0f, 0, -1);
+        atn::SE::Play(sShinganSounds[1], mOwner->GetPosition(), 1.0f, 0, -1);
         static_cast<EnemyTrista*>(mOwner)->SetShinganActive(1, mTime);
         result = 1;
     }
@@ -177,9 +177,9 @@ inline void EnemyTrista::SetAction(int mode, int timer) {
 
 inline void EnemyTrista::EndCamera(GameCamera* camera) {
     if (mCameraActive) {
-        camera->mTarget = 0;
-        camera->mActionParamChange.mState = 0;
-        camera->mAttention.mEnable = false;
+        camera->SetTargetChara(0);
+        camera->GetActionParamChange()->mState = 0;
+        camera->GetAttention().mEnable = false;
         mCameraActive = 0;
     }
 }
@@ -214,7 +214,7 @@ void EnemyTrista::Execute() {
                     mActionTimer = mWaitFrame - 15;
                 }
             } else {
-                atn::Vector3 position = mAIData.mTarget->mPosition + mAIData.mTarget->GetDirection();
+                atn::Vector3 position = mAIData.mTarget->GetPosition() + mAIData.mTarget->GetDirection();
                 BattleTask* battle = BattleTask::instance_;
                 battle->ApplySkillInRange(this, mEventDamageSkill, battle->GetHitId(), position, 0, 30, -1, 1);
             }
@@ -223,7 +223,7 @@ void EnemyTrista::Execute() {
         }
         if (mActionMode != 8) {
             GameTask* game = GameTask::instance_;
-            EndCamera(&game->mCamera);
+            EndCamera(&game->GetCamera());
         }
         if (mShinganAvoided &&
             !(mCtrlMode == CONTROL_MODE_PROGRAM && 0x14 <= mCtrlModeSub && mCtrlModeSub <= CTRL_SUB_KNOCKDOWN)) {
@@ -271,7 +271,7 @@ void EnemyTrista::Execute() {
                 }
                 break;
             case 11:
-                if (mAIData.mTarget != 0 && mAIData.mTarget->mCtrlMode == CONTROL_MODE_PROGRAM &&
+                if (mAIData.mTarget != 0 && mAIData.mTarget->GetCtrlMode() == CONTROL_MODE_PROGRAM &&
                     mAIData.mTarget->IsAttackingFrame()) {
                     StartEvent();
                     SetControlMode(CONTROL_MODE_ACTION);
@@ -297,10 +297,10 @@ inline bool EnemyTrista::IsHighJumpAttack() const {
         return false;
     }
     bool result = false;
-    atn::Vector3 difference = mAIData.mTarget->mPosition - mPosition;
+    atn::Vector3 difference = mAIData.mTarget->GetPosition() - mPosition;
     if (difference.GetLength() > 65.0f) {
         atn::Vector3 start = mPosition;
-        atn::Vector3 end = mAIData.mTarget->mPosition;
+        atn::Vector3 end = mAIData.mTarget->GetPosition();
         start.y += 9.5f;
         end.y += 9.5f;
         if (!atn::ColliList::GetInstance()->FindSegmentHit(0, start, end,
@@ -341,7 +341,7 @@ void EnemyTrista::UpdateWait() {
             mGuard = 1;
             if (mAIData.mTarget != 0 && mAIData.mTarget->IsDead()) {
                 SetAction(6, 0);
-                StartOneMotionTarget(322, &mAIData.mTarget->mModel.mPose.mMtx, 0);
+                StartOneMotionTarget(322, &mAIData.mTarget->GetModel()->GetMatrix(), 0);
                 mGuard = 0;
             } else if (mDiveNext) {
                 atn::Vector3 side = GetDirection().Cross(atn::Vector3(0.0f, 1.0f, 0.0f));
@@ -394,15 +394,15 @@ void EnemyTrista::StartNormalAttack() {
     mHitId = BattleTask::instance_->GetHitId();
     mRestHitNum = 1;
     mHitCount = 0;
-    atn::Vector3 difference = mAIData.mTarget->mPosition - mPosition;
+    atn::Vector3 difference = mAIData.mTarget->GetPosition() - mPosition;
     float distance = difference.GetLength();
     if (distance < 25.0f) {
         mGuard = 0;
         int side = GetAttackBonus(0, this, mAIData.mTarget);
         if (side == 2) {
-            StartMultiAttack(mNormalAttack, mAIData.mTarget->mPosition, 3.0f);
+            StartMultiAttack(mNormalAttack, mAIData.mTarget->GetPosition(), 3.0f);
         } else {
-            StartAttackTo(mNormalAttack, mAIData.mTarget->mPosition, 0, 3.0f, 0, 0, 0);
+            StartAttackTo(mNormalAttack, mAIData.mTarget->GetPosition(), 0, 3.0f, 0, 0, 0);
         }
     } else {
         MoveToChara(mAIData.mTarget, 20.0f, 0);
@@ -440,15 +440,15 @@ void EnemyTrista::UpdateNormalAttack() {
             }
             break;
         case CONTROL_MODE_POINT_MOVE:
-            if (mPointMove.mIsStopped != 0) {
-                StartAttackTo(mNormalAttack, mAIData.mTarget->mPosition, 0, 3.0f, 0, 0, 0);
+            if (mPointMove.IsStopped() != 0) {
+                StartAttackTo(mNormalAttack, mAIData.mTarget->GetPosition(), 0, 3.0f, 0, 0, 0);
             } else {
-                atn::Vector3 difference = mAIData.mTarget->mPosition - mPosition;
+                atn::Vector3 difference = mAIData.mTarget->GetPosition() - mPosition;
                 if (difference.GetLength() < 25.0f) {
                     if (GetAttackBonus(0, this, mAIData.mTarget) == 2) {
-                        StartMultiAttack(mNormalAttack, mAIData.mTarget->mPosition, 3.0f);
+                        StartMultiAttack(mNormalAttack, mAIData.mTarget->GetPosition(), 3.0f);
                     } else {
-                        StartAttackTo(mNormalAttack, mAIData.mTarget->mPosition, 0, 3.0f, 0, 0, 0);
+                        StartAttackTo(mNormalAttack, mAIData.mTarget->GetPosition(), 0, 3.0f, 0, 0, 0);
                     }
                 } else if (mActionTimer > mChaseCancelFrame) {
                     SetAction(6, 0);
@@ -463,7 +463,7 @@ void EnemyTrista::UpdateNormalAttack() {
 
 void EnemyTrista::UpdateHighJumpAttack() {
     GameTask* game = GameTask::instance_;
-    GameCamera* camera = &game->mCamera;
+    GameCamera* camera = &game->GetCamera();
     switch (mCtrlMode) {
         case CONTROL_MODE_PROGRAM:
             if (mCtrlModeSub == CTRL_SUB_CHARGE) {
@@ -473,20 +473,20 @@ void EnemyTrista::UpdateHighJumpAttack() {
                 atn::Vector3 position = mPosition;
                 position.y += 15.0f;
                 if (!mCameraActive) {
-                    GameCamera::Param param = camera->mDefaultParam;
+                    GameCamera::Param param = camera->GetDefaultParam();
                     param.mPitch = -0.43633232f;
                     param.mAngleOfView = 0.7853982f;
                     param.mLength = 15.0f;
                     param.mOffsetY = 8.0f;
-                    camera->mTarget = this;
+                    camera->SetTargetChara(this);
                     camera->StartParamChange(param, 0.05f);
                     atn::Vector3 attention = mPosition;
                     attention.y += 25.0f;
                     camera->StartAttention(attention);
                     mCameraActive = 1;
                 } else {
-                    camera->mTarget = this;
-                    camera->mAttention.mPosition = position;
+                    camera->SetTargetChara(this);
+                    camera->GetAttention().mPosition = position;
                 }
             } else {
                 EndCamera(camera);
@@ -618,17 +618,17 @@ bool EnemyTrista::IsEventAttack() {
     if (mAIData.mTarget == 0) {
         return false;
     }
-    if (mAIData.mTarget->mCtrlMode != CONTROL_MODE_PROGRAM || !mAIData.mTarget->IsAttackingFrame()) {
+    if (mAIData.mTarget->GetCtrlMode() != CONTROL_MODE_PROGRAM || !mAIData.mTarget->IsAttackingFrame()) {
         return false;
     }
-    const db::Skill* skill = mAIData.mTarget->mSkill;
+    const db::Skill* skill = mAIData.mTarget->GetSkill();
     if (skill == 0) {
         return false;
     }
-    float distance = (mAIData.mTarget->mPosition - mPosition).GetLength();
+    float distance = (mAIData.mTarget->GetPosition() - mPosition).GetLength();
     float range =
-        mAIData.mTarget->mCtrlModeSub == CTRL_SUB_CHARGE_ATTACK
-        ? skill->mEffect.mRadius : skill->mEffect.mRange + mAIData.mTarget->mStatus.mBaseParam.mRange;
+        mAIData.mTarget->GetCtrlModeSub() == CTRL_SUB_CHARGE_ATTACK
+        ? skill->mEffect.mRadius : skill->mEffect.mRange + mAIData.mTarget->GetStatus()->mBaseParam.mRange;
     if (distance > 8.0f + range) {
         return false;
     }
@@ -649,9 +649,9 @@ void EnemyTrista::SetShinganActive(int enable, float time) {
     if (enable) {
         if (!prev) {
             atn::eff::nbEffGroup(this, 5);
-            atn::EffectManager::instance_->mDirector.mKind = 2;
+            atn::EffectManager::instance_->SetKind(2);
             PlayEfpOnModel(mShinganLoopEfp);
-            atn::EffectManager::instance_->mDirector.mKind = 0;
+            atn::EffectManager::instance_->SetKind(0);
             atn::SE::Play("SE_PC006_001", mPosition, 1.0f, 0, -1);
         }
     } else if (prev) {

@@ -12,8 +12,8 @@
 namespace chr {
 
 ControlMoveCursor::ControlMoveCursor(CharaTask* owner)
-    : ControlBase(owner), mCursorPosition(owner->mPosition), mBasePosition(owner->mPosition), mCursorSpeed(0.0f),
-      mMoveByCamera(false) {}
+    : ControlBase(owner), mCursorPosition(owner->GetPosition()), mBasePosition(owner->GetPosition()),
+      mCursorSpeed(0.0f), mMoveByCamera(false) {}
 
 void ControlMoveCursor::MoveCursor(const RaisedArea* raisedArea, float minLength, float maxLength, float sectorAngle) {
     if (mMoveByCamera) {
@@ -121,8 +121,8 @@ void ControlMoveCursor::MoveCursorByCamera(const RaisedArea* raisedArea, float m
 }
 
 bool ControlMoveCursor::IsOverheadClear() const {
-    atn::Vector3 start = mOwner->mPosition;
-    atn::Vector3 end = mOwner->mPosition;
+    atn::Vector3 start = mOwner->GetPosition();
+    atn::Vector3 end = mOwner->GetPosition();
     start.y += 5.0f;
     end.y += 23.0f;
     return atn::ColliList::GetInstance()->FindSegmentHit(0, start, end,

@@ -475,7 +475,7 @@ void PopupTask::Draw() {
             text->mCombo->mTask->SetTimer(text->mFrame);
             text->mCombo->mTask->GetVars().SetVariablePos("basePoint", screen.x, 0);
             text->mCombo->mTask->GetVars().SetVariablePos("basePoint", y, 1);
-            if (text->mAttacker != 0 && text->mAttacker->mType == CharaTask::TYPE_PLAYER) {
+            if (text->mAttacker != 0 && text->mAttacker->IsPlayer()) {
                 text->mCombo->mTask->GetVars().SetVariablePos("basePoint", 1.9f, 2);
                 text->mCombo->mTask->GetVars().SetVariablePos("basePoint", 1.9f, 3);
             } else {
@@ -693,18 +693,18 @@ void PopupTask::AddPopup(int type, const wchar_t* text, const atn::Vector3& posi
     if (mPopups.full()) {
         return;
     }
-    if (target != 0 && (target->mType == CharaTask::TYPE_PLAYER || target->mType == CharaTask::TYPE_FRIEND) &&
-        SetConfig::instance_->mBattleUI.mDrawFriendPopup == 0) {
+    if (target != 0 && (target->IsPlayer() || target->IsFriend()) &&
+        SetConfig::instance_->GetBattleUI().mDrawFriendPopup == 0) {
         return;
     }
-    if (target != 0 && target->mType == CharaTask::TYPE_ENEMY && SetConfig::instance_->mBattleUI.mDrawEnemyPopup == 0) {
+    if (target != 0 && target->IsEnemy() && SetConfig::instance_->GetBattleUI().mDrawEnemyPopup == 0) {
         return;
     }
-    if (GameTask::instance_ != 0 && GameTask::instance_->mState == GameTask::STATE_EVENT) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->GetState() == GameTask::STATE_EVENT) {
         return;
     }
     bool isHeal = false;
-    if (target != 0 && target->mType == CharaTask::TYPE_ENEMY && type == 1) {
+    if (target != 0 && target->IsEnemy() && type == 1) {
         GameUI::Order()->AddEnemyHeal(target, atn::atoi(text));
         isHeal = true;
     }
@@ -728,7 +728,7 @@ void PopupTask::AddPopup(int type, const wchar_t* text, const atn::Vector3& posi
         switch (type) {
         case 0:
             param.mEndFrame = 30.0f;
-            if (target != 0 && (target->mType == CharaTask::TYPE_PLAYER || target->mType == CharaTask::TYPE_FRIEND)) {
+            if (target != 0 && (target->IsPlayer() || target->IsFriend())) {
                 if ((flags & AttackInfo::FLAG_GUARDED) == AttackInfo::FLAG_GUARDED ||
                     (flags & AttackInfo::FLAG_SHIELD) == AttackInfo::FLAG_SHIELD) {
                     param.mDamage = GetLayout(mDamage[9]);
@@ -820,7 +820,7 @@ void PopupTask::AddPopup(int type, const wchar_t* text, const atn::Vector3& posi
         if ((flags & AttackInfo::FLAG_CRITICAL) == AttackInfo::FLAG_CRITICAL) {
             param.mCritical = GetCriticalLayout(attacker, target);
         }
-        if (target != 0 && target->mType == CharaTask::TYPE_ENEMY && Config::instance_->mIsDemo == 0 &&
+        if (target != 0 && target->IsEnemy() && Config::instance_->mIsDemo == 0 &&
             elementColor >= 0) {
             param.mElementHit = GetLayout(mElement);
         }
@@ -873,11 +873,11 @@ void PopupTask::PushPopup(PopupText& param) {
         return;
     }
     if (param.mTarget != 0 &&
-        (param.mTarget->mType == CharaTask::TYPE_PLAYER || param.mTarget->mType == CharaTask::TYPE_FRIEND) &&
+        (param.mTarget->IsPlayer() || param.mTarget->IsFriend()) &&
         SetConfig::GetInstance()->mBattleUI.mDrawFriendPopup == 0) {
         return;
     }
-    if (param.mTarget != 0 && param.mTarget->mType == CharaTask::TYPE_ENEMY &&
+    if (param.mTarget != 0 && param.mTarget->IsEnemy() &&
         SetConfig::GetInstance()->mBattleUI.mDrawEnemyPopup == 0) {
         return;
     }
@@ -885,8 +885,8 @@ void PopupTask::PushPopup(PopupText& param) {
     for (unsigned int i = 0; i < mPopups.size(); i++) {
         if (mPopups[i].mFrame == 0 && (mPopups[i].mPosition - param.mPosition).GetLength() < 1.0f) {
             if (mPopups[i].mTarget != 0 &&
-                (mPopups[i].mTarget->mType == CharaTask::TYPE_PLAYER ||
-                 mPopups[i].mTarget->mType == CharaTask::TYPE_FRIEND)) {
+                (mPopups[i].mTarget->IsPlayer() ||
+                 mPopups[i].mTarget->IsFriend())) {
                 float frames = 1.0f;
                 param.mDelayFrame += frames;
                 param.mEndFrame += frames;

@@ -321,17 +321,19 @@ bool LastCocoonImago::Query() {
 
 void LastCocoonImago::Execute() {
     if (mGimmick28060 == 0) {
-        for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
-            if (gimmick->mId == 28060 && gimmick->mNo == 100) {
+        for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
+             gimmick = gimmick->GetNext()) {
+            if (gimmick->GetId() == 28060 && gimmick->GetNo() == 100) {
                 mGimmick28060 = gimmick;
-                mGimmickPosition = gimmick->mPosition;
+                mGimmickPosition = gimmick->GetPosition();
                 break;
             }
         }
     }
     if (mGimmick28120 == 0) {
-        for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
-            if (gimmick->mId == 28120 && gimmick->mNo == 1) {
+        for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
+             gimmick = gimmick->GetNext()) {
+            if (gimmick->GetId() == 28120 && gimmick->GetNo() == 1) {
                 mGimmick28120 = gimmick;
                 break;
             }
@@ -420,7 +422,7 @@ void LastCocoonImago::Execute() {
     if (!mFallenIntoHole && mPoint2 != 0) {
         atn::Vector3 difference = mPoint2->mPosition - mPosition;
         difference.y = 0.0f;
-        if (difference.GetSquareLength() < 15.0f * 15.0f && mGimmick28120->mState == 2) {
+        if (difference.GetSquareLength() < 15.0f * 15.0f && mGimmick28120->GetState() == 2) {
             gmk::ScriptParam param(3);
             mGimmick28120->ScriptTrigger(&param);
             StartFallIntoHole();
@@ -477,12 +479,12 @@ void LastCocoonImago::DamagedSub(AttackInfo& info) {
         return;
     }
     if (mActionMode == ACTION_MODE_DOWN) {
-        if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+        if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
             StartEnd();
         }
         return;
     }
-    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
         StartEnd();
         return;
     }
@@ -744,7 +746,7 @@ void LastCocoonImago::SelectAction() {
     if (mTarget == 0) {
         return;
     }
-    if (!mFallenIntoHole && mGimmick28120 != 0 && mGimmick28120->mState == 1) {
+    if (!mFallenIntoHole && mGimmick28120 != 0 && mGimmick28120->GetState() == 1) {
         atn::Vector3 difference = mPoint2->mPosition - mPosition;
         difference.y = 0.0f;
         if (difference.GetSquareLength() < 18.0f * 18.0f) {
@@ -910,7 +912,7 @@ void LastCocoonImago::SetEnableExtraColli(int enable) {
 }
 
 void LastCocoonImago::ControlDead() {
-    if (mGimmick28060->mState == 5 && mGimmick28060->GetCurrentModel() != 0) {
+    if (mGimmick28060->GetState() == 5 && mGimmick28060->GetCurrentModel() != 0) {
         mGimmick28060->GetCurrentModel()->SetMotionSpeed(0, 1.0f);
         if (mGimmick28060->GetCurrentModel()->GetMotionFrame(0) < 201.0f) {
             mGimmick28060->GetCurrentModel()->SetMotionFrame(0, 201.0f);
@@ -940,7 +942,7 @@ void LastCocoonImago::UpdateThrustDamage() {
     matrix.RotateYXZ(0.0f, mRotation.y, 0.0f);
     position.Transform(matrix);
     target.Transform(matrix);
-    atn::Camera camera(GameTask::instance_->GetCamera().mCamera);
+    atn::Camera camera(GameTask::instance_->GetCamera().GetCamera());
     camera.SetPosition(position);
     camera.SetTarget(target);
     float angle = atn::math::DegreeToRadian(
@@ -973,18 +975,18 @@ void LastCocoonImago::UpdateThrustDamage() {
         }
     }
     if (mModel.GetMotionFrame(0) >= 140.0f && mModel.GetMotionFrame(0) < mModel.GetMotionEndFrame(0) - 10.0f) {
-        atn::RenderConfig::instance_->mMotionBlur.mEnabled = 1;
+        atn::RenderConfig::instance_->SetMotionBlurEnabled(1);
     } else {
-        atn::RenderConfig::instance_->mMotionBlur.mEnabled = 0;
+        atn::RenderConfig::instance_->SetMotionBlurEnabled(0);
     }
-    if (mModel.GetMotionFrame(0) >= 200.0f && (mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD) {
-        GameTask::instance_->mCamera.StartInterpolation(camera, 1.0f / 30.0f);
+    if (mModel.GetMotionFrame(0) >= 200.0f && !mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+        GameTask::instance_->GetCamera().StartInterpolation(camera, 1.0f / 30.0f);
         StartDown();
         mModel.SetMotion(0, 0x30, 0.0f, 1, 0, 0.025f, 1);
         mActionState = 2;
         gmk::ScriptParam param(3);
         mGimmick28060->ScriptTrigger(&param);
-        atn::RenderConfig::instance_->mMotionBlur.mEnabled = 0;
+        atn::RenderConfig::instance_->SetMotionBlurEnabled(0);
     }
 }
 
@@ -994,22 +996,22 @@ void LastCocoonImago::UpdateDown() {
             atn::Vector3 position = mGimmick28060->GetPosition();
             position = atn::Lerp(position, mPosition, 0.05f);
             position.y = mGimmickPosition.y;
-            mGimmick28060->mPosition = position;
+            mGimmick28060->SetPosition(position);
             mGimmickPosition = position;
             atn::Vector3 rotation = mGimmick28060->GetRotation();
             float turn = atn::NormalizeAngle(mRotation.y - rotation.y) * 0.05f;
             rotation.y = atn::NormalizeAngle(rotation.y + turn);
-            mGimmick28060->mRotation = rotation;
+            mGimmick28060->SetRotation(rotation);
         } else {
             atn::Vector3 position = mGimmick28060->GetPosition();
             // The values read from the gimmick are overwritten at once, here and three times below.
             position = mPosition;
             position.y = mGimmickPosition.y;
-            mGimmick28060->mPosition = position;
+            mGimmick28060->SetPosition(position);
             mGimmickPosition = position;
             atn::Vector3 rotation = mGimmick28060->GetRotation();
             rotation = mRotation;
-            mGimmick28060->mRotation = rotation;
+            mGimmick28060->SetRotation(rotation);
             if (mModel.GetMotionFrame(0) >= 85.0f) {
                 mActionState++;
                 const db::Skill* skill = db::GetSkill(db::SKILL_ID_GUILLOTINE_LAST_COCOON);
@@ -1023,11 +1025,11 @@ void LastCocoonImago::UpdateDown() {
         atn::Vector3 position = mGimmick28060->GetPosition();
         position = mPosition;
         position.y = mGimmickPosition.y;
-        mGimmick28060->mPosition = position;
+        mGimmick28060->SetPosition(position);
         mGimmickPosition = position;
         atn::Vector3 rotation = mGimmick28060->GetRotation();
         rotation = mRotation;
-        mGimmick28060->mRotation = rotation;
+        mGimmick28060->SetRotation(rotation);
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mActionState++;
             mModel.SetMotion(0, 0x30, 1.0f, 1, 0, 0.1f, 1);
@@ -1036,10 +1038,10 @@ void LastCocoonImago::UpdateDown() {
     } else {
         mGimmick28060->GetCurrentModel()->SetMotionFrame(0, mGimmick28060->GetCurrentModel()->GetMotionEndFrame(0));
         CharaTask* player = PlayerManager::instance_->GetCharaTop();
-        atn::Vector3 difference(player->mPosition.x - mPosition.x, 0.0f, player->mPosition.z - mPosition.z);
+        atn::Vector3 difference(player->GetPosition().x - mPosition.x, 0.0f, player->GetPosition().z - mPosition.z);
         if (difference.GetLength() < 80.0f) {
             int enable = player->IsNormalMode(0);
-            if (player->mCtrlMode == CONTROL_MODE_PROGRAM && player->mCtrlModeSub == CTRL_SUB_ATTACK) {
+            if (player->GetCtrlMode() == CONTROL_MODE_PROGRAM && player->GetCtrlModeSub() == CTRL_SUB_ATTACK) {
                 enable = 1;
             }
             difference.Normalize();
@@ -1052,7 +1054,7 @@ void LastCocoonImago::UpdateDown() {
                     help.mReactionIndex = 1;
                     GameUI::instance_->mButtonRHelp = help;
                 }
-                if (Config::instance_->mKeyInput.Press(CharaPadData::ACTION_DECIDE) != 0) {
+                if (Config::instance_->GetKeyInput().Press(CharaPadData::ACTION_DECIDE) != 0) {
                     player->SetProgramControl(
                         new (MEMORY_TAG_3, "", "", 0) chr::ControlThrustForCocoon(player, this, 0x5BC));
                     StartThrustDamage();
@@ -1096,7 +1098,7 @@ void LastCocoonImago::UpdateJumpAttack() {
         EndAction();
     }
     if (mModel.GetMotionFrame(0) >= 28.0f && mModel.GetMotionFrame(0) <= 58.0f) {
-        float time = mModel.mMotionSets[0].mSpeed * atn::RenderConfig::instance_->mFrameSpeed;
+        float time = mModel.GetMotionSpeed(0) * atn::RenderConfig::instance_->GetFrameStep();
         atn::Vector3 front = atn::GetFront(mRotation);
         mPosition += front * 3.75f * time;
         float turn = time * (0.15f * (atn::GetRotationFromDirection(mTurnDirection).y - mRotation.y));
@@ -1115,7 +1117,7 @@ void LastCocoonImago::ControlThrow() {
             mActionState = 1;
             mSpreadReduction = 0.4f;
             atn::Vector3 position = mModel.GetNodeMatrix("righthand")->GetTranslation();
-            atn::Vector3 target = mThrowTarget->mModel.GetNodeMatrix("hips")->GetTranslation();
+            atn::Vector3 target = mThrowTarget->GetModel()->GetNodeMatrix("hips")->GetTranslation();
             atn::Vector3 direction = (target - position).GetNormalize();
             BattleTask::Order()->Throw(this, db::GetSkill(db::SKILL_ID_LAST_COCOON_IMAGO_SWORD), position, direction, 0,
                                        Bullet::FLAG_STAY | Bullet::FLAG_STICK, 0, 0.0f, 1.0f);
@@ -1177,21 +1179,21 @@ void LastCocoonImago::ShowTargetMark(int index) {
     target.mCenter = mDamageSpheres[index].mPosition;
     target.mRadius = mDamageSpheres[index].mRadius;
     GameUI::ButtonHelp guide;
-    if (game->mCamera.mMode == GameCamera::MODE_SHOOT || game->mCamera.mMode == GameCamera::MODE_CONTROL ||
-        game->mCamera.mMode == GameCamera::MODE_CROUCH) {
+    if (game->GetCamera().mMode == GameCamera::MODE_SHOOT || game->GetCamera().mMode == GameCamera::MODE_CONTROL ||
+        game->GetCamera().mMode == GameCamera::MODE_CROUCH) {
         atn::Segment line;
-        line.mStart = game->mCamera.mCamera.GetPosition();
-        line.mEnd = game->mCamera.mCamera.GetTarget();
+        line.mStart = game->GetCamera().mCamera.GetPosition();
+        line.mEnd = game->GetCamera().mCamera.GetTarget();
         line.mEnd -= line.mStart;
         line.mEnd.Normalize();
         line.mEnd *= 800.0f;
         line.mEnd += line.mStart;
         atn::Sphere sphere = target;
         sphere.mRadius *= 1.4f;
-        float distance = sphere.mCenter.GetDistance(game->mCamera.mCamera.GetPosition());
+        float distance = sphere.mCenter.GetDistance(game->GetCamera().mCamera.GetPosition());
         atn::Vector3 corner0(-target.mRadius, -target.mRadius, 0.0f);
         atn::Vector3 corner1(target.mRadius, target.mRadius, 0.0f);
-        atn::Matrix3x4 matrix = game->mCamera.mCamera.mInverseViewMtx;
+        atn::Matrix3x4 matrix = game->GetCamera().mCamera.mInverseViewMtx;
         matrix.m[0][3] = 0.0f;
         matrix.m[1][3] = 0.0f;
         matrix.m[2][3] = 0.0f;
@@ -1209,7 +1211,7 @@ void LastCocoonImago::ShowTargetMark(int index) {
             atn::Vector3 screen(center.x, center.y, screen0.z);
             GameUI::instance_->AddTargetLock(target.mCenter, screen, size, distance);
             int button = Config::instance_->mUseLookKey != 0
-                         ? Config::instance_->mKeyInput.On(CharaPadData::ACTION_LOOK) : 1;
+                         ? Config::instance_->GetKeyInput().On(CharaPadData::ACTION_LOOK) : 1;
             if (button != 0 && mMarkAimed == 0 && index < 3) {
                 GameTask::instance_->SetLocalFlag(sDamageSphereNodes[index].mFlag, 1);
                 mMarkAimed = 1;
@@ -1223,21 +1225,21 @@ void LastCocoonImago::ShowTargetMark(int index) {
 }
 
 void LastCocoonImago::BreakTouchedGimmicks() {
-    for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
-        if (gimmick->mKind == GimmickCommon::KIND_FRAGILE_OBJECT && gimmick->IsDamageable() != 0) {
+    for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->GetNext()) {
+        if (gimmick->GetKind() == GimmickCommon::KIND_FRAGILE_OBJECT && gimmick->IsDamageable() != 0) {
             const atn::ColliSphere* colli = static_cast<const atn::ColliSphere*>(gimmick->GetDamageColli());
             if (colli != 0) {
                 bool isHit = false;
                 atn::Sphere sphere = colli->GetShape();
-                atn::Capsule capsule = mColliCapsule.mShape;
+                atn::Capsule capsule = mColliCapsule.GetShape();
                 if (atn::IsOverlap(sphere, capsule)) {
                     isHit = true;
                 }
-                capsule = mCapsules[6].mShape;
+                capsule = mCapsules[6].GetShape();
                 if (atn::IsOverlap(sphere, capsule)) {
                     isHit = true;
                 }
-                capsule = mCapsules[8].mShape;
+                capsule = mCapsules[8].GetShape();
                 if (atn::IsOverlap(sphere, capsule)) {
                     isHit = true;
                 }

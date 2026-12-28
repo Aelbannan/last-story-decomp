@@ -110,11 +110,11 @@ void BattleResult::Execute() {
     }
 
     if (GameTask::instance_ != 0 &&
-        (GameTask::instance_->mState == GameTask::STATE_EVENT ||
-         GameTask::instance_->mState == GameTask::STATE_CAMP_MENU ||
-         GameTask::instance_->mState == GameTask::STATE_TUTORIAL ||
-         GameTask::instance_->mState == GameTask::STATE_REPLAY ||
-         GameTask::instance_->mState == GameTask::STATE_BATTLE_VIEW)) {
+        (GameTask::instance_->GetState() == GameTask::STATE_EVENT ||
+         GameTask::instance_->GetState() == GameTask::STATE_CAMP_MENU ||
+         GameTask::instance_->GetState() == GameTask::STATE_TUTORIAL ||
+         GameTask::instance_->GetState() == GameTask::STATE_REPLAY ||
+         GameTask::instance_->GetState() == GameTask::STATE_BATTLE_VIEW)) {
         return;
     }
 
@@ -153,8 +153,8 @@ void BattleResult::Execute() {
                 }
             }
             mCountFrame = 15.0f < mCountFrame + 1.0f ? 15.0f : mCountFrame + 1.0f;
-            if (--mTime < 0 && GameTask::instance_->mState != GameTask::STATE_LEARN_RESULT &&
-                GameTask::instance_->mState != GameTask::STATE_MP_RESULT) {
+            if (--mTime < 0 && GameTask::instance_->GetState() != GameTask::STATE_LEARN_RESULT &&
+                GameTask::instance_->GetState() != GameTask::STATE_MP_RESULT) {
                 if (mType != 1) {
                     mState = STATE_CLOSE;
                     mName->SetTimer(mName->GetLastFrame());
@@ -275,9 +275,9 @@ void BattleResult::Open(int type) {
         }
         mExpCounts.push_back(count);
 
-        mExp[i]->SetVariableString("name", player->mIdTable->mShortName);
-        mExpLoop[i]->SetVariableString("name", player->mIdTable->mShortName);
-        mExpLoop[i]->SetVariableString("name_sdw", player->mIdTable->mShortName);
+        mExp[i]->SetVariableString("name", player->GetCharaIdTable()->mShortName);
+        mExpLoop[i]->SetVariableString("name", player->GetCharaIdTable()->mShortName);
+        mExpLoop[i]->SetVariableString("name_sdw", player->GetCharaIdTable()->mShortName);
     }
 
     float line = members.size();

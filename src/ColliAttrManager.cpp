@@ -124,9 +124,9 @@ void ColliAttrManager::PlayEffByName(const char* name, const CharaTask* chara, i
 void ColliAttrManager::PlayEff(int effNo, const CharaTask* chara, int useNode, unsigned int nodeCrc,
                                const atn::Vector3& offset) {
     atn::Vector3 position;
-    atn::Vector3 rotation = chara->mRotation;
+    atn::Vector3 rotation = chara->GetRotation();
     atn::RenderManager* render = atn::RenderManager::instance_;
-    const atn::Scene* scene = render->FindScene(chara->mModel.GetBoundSphere());
+    const atn::Scene* scene = render->FindScene(chara->GetModel()->GetBoundSphere());
     unsigned int argb = scene->mEffectColor.ToArgb();
 
     atn::ColliResult result;
@@ -139,8 +139,8 @@ void ColliAttrManager::PlayEff(int effNo, const CharaTask* chara, int useNode, u
     }
     position = result.mPosition + offset;
     if (attrId == 20 || attrId == 21) {
-        position.y = -chara->mModel.GetScene()->mReflectPlane.mDistance *
-                         chara->mModel.GetScene()->mReflectPlane.mNormal.y +
+        position.y = -chara->GetModel()->GetScene()->mReflectPlane.mDistance *
+                         chara->GetModel()->GetScene()->mReflectPlane.mNormal.y +
                      0.01f;
     }
     if (attrId == 31) {
@@ -205,7 +205,7 @@ void ColliAttrManager::PlayMapEfp(const CharaTask* chara) {
         color.g = 1.0f;
         color.b = 1.0f;
         color.a = 1.0f;
-        atn::EffectManager::instance_->PlayEfp(mEfp, &chara->mModel, 0, position, rotation, 1.0f, color, -1, -1, 1);
+        atn::EffectManager::instance_->PlayEfp(mEfp, chara->GetModel(), 0, position, rotation, 1.0f, color, -1, -1, 1);
     }
 }
 
@@ -217,7 +217,7 @@ int ColliAttrManager::CheckAttr(atn::ColliResult* result, const CharaTask* chara
         const atn::ModelBase& model = chara->mModel;
         start = model.GetNodeMatrixByCrc(nodeCrc)->GetTranslation() + atn::Vector3(0.0f, 5.0f, 0.0f);
     } else {
-        start = chara->mPosition + atn::Vector3(0.0f, 5.0f, 0.0f);
+        start = chara->GetPosition() + atn::Vector3(0.0f, 5.0f, 0.0f);
     }
     end = start + atn::Vector3(0.0f, -15.0f, 0.0f);
     if (mForceAttrId >= 0) {

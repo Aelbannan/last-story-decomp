@@ -134,7 +134,7 @@ Em308ParmCrab::~Em308ParmCrab() {}
 bool Em308ParmCrab::Query() {
     if (!IsLoading() && (mGimmick == 0 || mGimmick->IsQueriedTask()) && !mUc001Efp.IsLoading() &&
         !mSk002dEfp.IsLoading() && !mUc007Efp.IsLoading() && !mSc00301bEfp.IsLoading() && !mParamFile.IsLoading()) {
-        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mScene != 0) {
+        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->GetCurrentScene() != 0) {
             atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
             do {
                 const char* cell = csv.GetNextCell();
@@ -433,14 +433,14 @@ void Em308ParmCrab::StartAppear(const atn::Vector3& position, const atn::Vector3
 void Em308ParmCrab::UpdateMove() {
     float power = 0.0f;
     float speed = 1.0f;
-    if ((mStatus.mCondition & CharaStatus::COND_BETOBETO) == CharaStatus::COND_BETOBETO) {
+    if (mStatus.CheckCondition(CharaStatus::COND_BETOBETO)) {
         speed *= 0.5f;
     }
     speed *= mStatus.GetMotionSpeedRate();
     atn::Vector3 rotation;
     if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         mPointMove.Update();
-        atn::Vector3 move = mPointMove.mMoveVector;
+        atn::Vector3 move = mPointMove.GetMoveVector();
         power = move.GetLength();
         if (power > 0.0001f) {
             rotation = atn::GetRotationFromDirection(move.GetNormalize());
@@ -478,7 +478,7 @@ void Em308ParmCrab::SelectAction() {
             return;
         }
     }
-    atn::Vector3 diff = mTarget->mPosition - mPosition;
+    atn::Vector3 diff = mTarget->GetPosition() - mPosition;
     float distance = diff.GetLengthXZ();
     if (mNeedleTimer < 0) {
         SetControlMode(CONTROL_MODE_ACTION);
@@ -602,7 +602,7 @@ void Em308ParmCrab::UpdateTurn() {
 
 void Em308ParmCrab::UpdateApproach() {
     atn::Vector3 rotation;
-    atn::Vector3 diff = mTarget->mPosition - mPosition;
+    atn::Vector3 diff = mTarget->GetPosition() - mPosition;
     float distance = diff.GetLengthXZ();
     rotation = atn::GetRotationFromDirection(diff);
     float range = 30.0f;
@@ -636,7 +636,7 @@ void Em308ParmCrab::UpdateKeepDistance() {
     float distance;
     float speed = 1.0f;
     atn::Vector3 rotation;
-    atn::Vector3 diff = mTarget->mPosition - mPosition;
+    atn::Vector3 diff = mTarget->GetPosition() - mPosition;
     distance = diff.GetLengthXZ();
     rotation = atn::GetRotationFromDirection(diff);
     if (mBasePoints.size() != 0 && mStatus.mHP / mStatus.mBaseParam.mMaxHP < mEscapeHpRate && mTarget != 0 &&
@@ -680,8 +680,8 @@ void Em308ParmCrab::UpdateKeepDistance() {
             distance *= distance / range;
         }
         mRotation.y = atn::GetRotationFromDirection(mTarget->GetPosition() - mPosition).y;
-        if ((mStatus.mCondition & CharaStatus::COND_SLIP) == CharaStatus::COND_SLIP ||
-            (mStatus.mCondition & CharaStatus::COND_BETOBETO) == CharaStatus::COND_BETOBETO) {
+        if (mStatus.CheckCondition(CharaStatus::COND_SLIP) ||
+            mStatus.CheckCondition(CharaStatus::COND_BETOBETO)) {
             speed *= 0.5f;
         }
         speed *= mStatus.GetMotionSpeedRate();
@@ -744,7 +744,7 @@ void Em308ParmCrab::StartTackle(CharaTask* target) {
         SetControlMode(CONTROL_MODE_PROGRAM);
         mCtrlModeSub = CTRL_SUB_ATTACK;
         mHitId = BattleTask::instance_->GetHitId();
-        atn::Vector3 position = target->mPosition;
+        atn::Vector3 position = target->GetPosition();
         mRotation = atn::GetRotationFromDirection((position - mPosition).GetNormalize());
         mRotation.x = 0.0f;
         mRotation.z = 0.0f;
@@ -767,7 +767,7 @@ void Em308ParmCrab::StartNeedle(CharaTask* target) {
         mActionMode = ACTION_MODE_NEEDLE;
         SetControlMode(CONTROL_MODE_ACTION);
         ResetAction();
-        atn::Vector3 position = target->mPosition;
+        atn::Vector3 position = target->GetPosition();
         mRotation = atn::GetRotationFromDirection((position - mPosition).GetNormalize());
         mRotation.x = 0.0f;
         mRotation.z = 0.0f;
@@ -785,7 +785,7 @@ bool Em308ParmCrab::StartTurn(CharaTask* target, int nextMode) {
         return false;
     }
     mTurnStartRotation = mRotation.y;
-    mTurnEndRotation = atn::GetRotationFromDirection(target->mPosition - mPosition).y;
+    mTurnEndRotation = atn::GetRotationFromDirection(target->GetPosition() - mPosition).y;
     float angle = atn::NormalizeAngle(mTurnEndRotation - mTurnStartRotation);
     if (-(float)M_PI / 8.0f < angle && angle < (float)M_PI / 8.0f) {
         return false;

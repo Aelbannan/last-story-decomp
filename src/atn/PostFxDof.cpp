@@ -54,7 +54,7 @@ void PostFxDof::Render(RenderManager* render) {
     GXSetTexCoordGen(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     GXSetTexCoordGen(GX_TEXCOORD2, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     GXSetTexCoordGen(GX_TEXCOORD3, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
-    GraphicsDevice::instance_->LoadTexObj(&RenderManager::instance_->mFrameBuffer.mTexObj, 0);
+    GraphicsDevice::instance_->LoadTexObj(RenderManager::instance_->GetFrameBuffer().GetTexObj(), 0);
     GraphicsDevice::instance_->LoadTexObj(&RenderManager::instance_->mDepthTexture, 1);
     GraphicsDevice::instance_->LoadTexObj(&mTexture0, 2);
     GraphicsDevice::instance_->LoadTexObj(&mDepthTexture, 3);
@@ -113,12 +113,12 @@ static inline float GetDepth(float distance, float nearClip, float farClip) {
 }
 
 void PostFxDof::UpdateDepthTexture() {
-    float nearClip = RenderManager::instance_->mCamera.mNearClip;
-    float farClip = RenderManager::instance_->mCamera.mFarClip;
-    float depth0 = GetDepth(RenderConfig::instance_->mDof.mStart, nearClip, farClip);
-    float depth1 = GetDepth(RenderConfig::instance_->mDof.mEnd, nearClip, farClip);
-    float depth2 = GetDepth(RenderConfig::instance_->mDof.mNearStart, nearClip, farClip);
-    float depth3 = GetDepth(RenderConfig::instance_->mDof.mNearEnd, nearClip, farClip);
+    float nearClip = RenderManager::instance_->GetCamera().GetNearClip();
+    float farClip = RenderManager::instance_->GetCamera().GetFarClip();
+    float depth0 = GetDepth(RenderConfig::instance_->GetDof().mStart, nearClip, farClip);
+    float depth1 = GetDepth(RenderConfig::instance_->GetDof().mEnd, nearClip, farClip);
+    float depth2 = GetDepth(RenderConfig::instance_->GetDof().mNearStart, nearClip, farClip);
+    float depth3 = GetDepth(RenderConfig::instance_->GetDof().mNearEnd, nearClip, farClip);
     int value0 = 65535.0f * depth0;
     int value1 = 65535.0f * depth1;
     int value2 = 65535.0f * depth2;
@@ -131,7 +131,7 @@ void PostFxDof::UpdateDepthTexture() {
     }
 
     if (mStartDepth != value0 || mEndDepth != value1 || mNearStartDepth != value2 || mNearEndDepth != value3 ||
-        mClearFar != RenderConfig::instance_->mDof.mClearFar) {
+        mClearFar != RenderConfig::instance_->GetDof().mClearFar) {
         unsigned char* pixels = mDepthBuffer;
         for (int i = 0; i < 0x10000; i++) {
             int x = i / 256;
@@ -157,7 +157,7 @@ void PostFxDof::UpdateDepthTexture() {
             }
             pixels[y * 256 + x] = (int)(65535.0f * rate) >> 8;
         }
-        mClearFar = RenderConfig::instance_->mDof.mClearFar;
+        mClearFar = RenderConfig::instance_->GetDof().mClearFar;
         if (mClearFar) {
             for (int y = 1; y <= 2; y++) {
                 for (int x = 1; x <= 2; x++) {

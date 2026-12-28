@@ -110,7 +110,7 @@ void LayerShadow::Prepare(RenderCommand* list) {
     Vector3 direction = -RenderConfig::instance_->GetShadowParams().mDirection;
     Scene* scene = RenderManager::Order()->FindCameraScene();
     if (scene->mHasShadow != 0) {
-        direction = -scene->mShadow.mDirection;
+        direction = -scene->GetShadow().mDirection;
     }
     if (direction.IsZero()) {
         direction = Vector3(1.0f, -1.0f, 1.0f).GetNormalize();
@@ -120,9 +120,9 @@ void LayerShadow::Prepare(RenderCommand* list) {
     AABB bounds;
     bounds.mMin = Vector3(1e16f, 1e16f, 1e16f);
     bounds.mMax = Vector3(-1e16f, -1e16f, -1e16f);
-    Frustum frustum = mCamera.mFrustum;
+    Frustum frustum = mCamera.GetFrustum();
     Matrix3x4 view = mCamera.mViewMtx;
-    Vector3 position = mCamera.mPosition;
+    Vector3 position = mCamera.GetPosition();
     for (RenderCommand* command = list; command != 0; command = command->mNext) {
         AABB box;
         box.mMin = Vector3(1e16f, 1e16f, 1e16f);
@@ -176,8 +176,8 @@ void LayerShadow::Prepare(RenderCommand* list) {
         float bottom = mShadowCamera.mBottom;
         float left = mShadowCamera.mLeft;
         float right = mShadowCamera.mRight;
-        float farClip = mShadowCamera.mFarClip;
-        float nearClip = mShadowCamera.mNearClip;
+        float farClip = mShadowCamera.GetFarClip();
+        float nearClip = mShadowCamera.GetNearClip();
         float farScale = 1.0f;
         Vector3 corners[8];
         corners[0].x = left;
@@ -301,7 +301,7 @@ void LayerShadow::End() {
     light.SetIdentity();
     CalcLightOrtho(light, mShadowCamera.GetTop(), mShadowCamera.GetBottom(), mShadowCamera.GetLeft(),
                    mShadowCamera.GetRight(), 0.5f, -0.5f, 0.5f, 0.5f);
-    Matrix3x4 depth = MakeDepthMatrix(mShadowCamera.mNearClip, mShadowCamera.mFarClip);
+    Matrix3x4 depth = MakeDepthMatrix(mShadowCamera.mNearClip, mShadowCamera.GetFarClip());
     mRampMatrix = depth * (mShadowCamera.mViewMtx * mCamera.mInverseViewMtx);
     mDepthMatrix = light * (mShadowCamera.mViewMtx * mCamera.mInverseViewMtx);
 }

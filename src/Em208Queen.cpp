@@ -81,7 +81,7 @@ inline void Em208Queen::StartCatch() {
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x145, 0.0f, 0, 0, 0.1f, 1);
-    atn::Vector3 direction(mTarget->mPosition.x - mPosition.x, 0.0f, mTarget->mPosition.z - mPosition.z);
+    atn::Vector3 direction(mTarget->GetPosition().x - mPosition.x, 0.0f, mTarget->GetPosition().z - mPosition.z);
     mRotation = atn::GetRotationFromDirection(direction);
     GameTask::instance_->SetLocalFlag(93, 2);
 }
@@ -166,9 +166,9 @@ inline void Em208Queen::UpdateRoar() {
 // Action 10, eats for two seconds.
 inline void Em208Queen::UpdateEat() {
     if (mActionTimer >= 120) {
-        if (mMouthChara != 0 && mMouthChara->mType != TYPE_ENEMY) {
+        if (mMouthChara != 0 && !mMouthChara->IsEnemy()) {
             BattleTask::instance_->RemoveDamageHate(this, mMouthChara, 1);
-            if (mMouthChara->mModel.GetMotionNo(0) != 0x220 && mMouthChara->mModel.GetMotionNo(0) != 0x221) {
+            if (mMouthChara->GetModel()->GetMotionNo(0) != 0x220 && mMouthChara->GetModel()->GetMotionNo(0) != 0x221) {
                 ResetAction();
                 mActionMode = ACTION_MODE_BITE;
                 SetControlMode(CONTROL_MODE_ACTION);
@@ -268,7 +268,7 @@ void Em208Queen::Execute() {
     if ((mActionMode == ACTION_MODE_SPIT_OUT || mActionMode == ACTION_MODE_BITE) && mActionTimer >= 5) {
         if (mMouthChara != 0) {
             mMouthChara->CalcBaseMatrix();
-            mMouthChara->mModel.CalcMatrixStack(0);
+            mMouthChara->GetModel()->CalcMatrixStack(0);
             mMouthChara->UpdateEquipModels(40.0f);
         }
     }
@@ -370,8 +370,8 @@ void Em208Queen::InitDamageSphere() {
 
 void Em208Queen::UpdateDamageSphere() {
     if (!mDamageSpheres.empty()) {
-        mDamageSpheres[0].mPosition = mColliCapsule.mShape.mStart;
-        mDamageSpheres[0].mRadius = mColliCapsule.mShape.mRadius;
+        mDamageSpheres[0].mPosition = mColliCapsule.GetShape().mStart;
+        mDamageSpheres[0].mRadius = mColliCapsule.GetShape().mRadius;
         mDamageSpheres[1].mPosition = mModel.GetNodeMatrix("head")->GetTranslation();
     }
 }
@@ -421,13 +421,13 @@ void Em208Queen::UpdateMove() {
     atn::Vector3 rotation = mRotation;
     if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         mPointMove.Update();
-        atn::Vector3 move = mPointMove.mMoveVector;
+        atn::Vector3 move = mPointMove.GetMoveVector();
         if (mActionMode == ACTION_MODE_TACKLE) {
             rate *= 3.5f;
             speed = move.GetLength();
         } else {
             rate *= 1.5f;
-            if ((mTarget->mPosition - mPosition).GetLength() < 35.0f) {
+            if ((mTarget->GetPosition() - mPosition).GetLength() < 35.0f) {
                 speed = 0.0f;
             } else {
                 speed = move.GetLength();
@@ -447,7 +447,7 @@ void Em208Queen::UpdateMove() {
 
 void Em208Queen::SelectAttack() {
     CharaTask* chara = mTarget;
-    atn::Vector3 target = chara->mPosition;
+    atn::Vector3 target = chara->GetPosition();
     atn::Vector3 direction = target - mPosition;
     float distance = direction.GetLength();
     wchar_t text[256];
@@ -589,7 +589,7 @@ void Em208Queen::UpdateCatch() {
                 if (player->IsEarlyDive()) {
                     found = true;
                 } else {
-                    float distance = (player->mPosition - center).GetSquareLength();
+                    float distance = (player->GetPosition() - center).GetSquareLength();
                     if (distance < 35.0f * 35.0f) {
                         distance *= 1.25f;
                         if (distance < charaDistance) {
@@ -602,7 +602,7 @@ void Em208Queen::UpdateCatch() {
         }
         for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
             if (enemy->IsLiving()) {
-                float distance = (enemy->mPosition - center).GetSquareLength();
+                float distance = (enemy->GetPosition() - center).GetSquareLength();
                 if (distance < 35.0f * 35.0f && distance < charaDistance) {
                     mMouthChara = enemy;
                     charaDistance = distance;
@@ -610,9 +610,10 @@ void Em208Queen::UpdateCatch() {
             }
         }
         float gimmickDistance = 1e16f;
-        for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
-            if (gimmick->mKind == GimmickCommon::KIND_CANNONBALL && gimmick->mState == 1) {
-                float distance = (gimmick->mPosition - center).GetSquareLengthXZ();
+        for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
+             gimmick = gimmick->GetNext()) {
+            if (gimmick->GetKind() == GimmickCommon::KIND_CANNONBALL && gimmick->GetState() == 1) {
+                float distance = (gimmick->GetPosition() - center).GetSquareLengthXZ();
                 if (distance < 35.0f * 35.0f && distance < gimmickDistance) {
                     mMouthGimmick = gimmick;
                     gimmickDistance = distance;
@@ -631,13 +632,13 @@ void Em208Queen::UpdateCatch() {
             mMouthGimmick->ScriptTrigger(&param);
         } else if (mMouthChara != 0) {
             atn::Vector3 position = mPosition + sCatchOffset * atn::RotMatrix('y', mRotation.y);
-            mMouthChara->mActionMode = ACTION_MODE_NORMAL;
-            if (mMouthChara->mType == TYPE_PLAYER) {
+            mMouthChara->StoreActionMode(ACTION_MODE_NORMAL);
+            if (mMouthChara->IsPlayer()) {
                 mMouthChara->StartThrown(position, 148);
             } else {
                 mMouthChara->StartThrown(position, 222);
             }
-            if (mMouthChara->mCannonball != 0) {
+            if (mMouthChara->HasCannonball()) {
                 mHasCannonball = 1;
             }
         }
@@ -655,18 +656,18 @@ void Em208Queen::UpdateEating() {
         return;
     }
     if (mActionTimer == 5 && mMouthChara != 0) {
-        if (mMouthChara->mType == TYPE_ENEMY) {
+        if (mMouthChara->IsEnemy()) {
             Battle::ApplyResult result;
-            result.mAmount = -mMouthChara->mStatus.mHP * 0.2f;
+            result.mAmount = -mMouthChara->GetStatus()->mHP * 0.2f;
             result.mKind = Battle::ApplyResult::KIND_HIT;
             atn::Vector3 position = GetDamageSphere(0)->mPosition;
             position += atn::Vector3(0.0f, 15.0f, 0.0f);
             mStatus.ApplyDamage(result.mAmount, 0, 0);
             BattleTask::instance_->PopupDamage(result, position, this, mMouthChara, 0, 0);
-            BattleTask::instance_->PlayVanishEfp(&mMouthChara->mModel);
+            BattleTask::instance_->PlayVanishEfp(mMouthChara->GetModel());
             mMouthChara->StopModelEfp(1);
             mMouthChara->SetDead();
-            mMouthChara->mDeadDone = 1;
+            mMouthChara->SetDeadDone(1);
             mMouthChara->Deactivate();
             mNowHungryRate += 1.0f;
         }
@@ -682,7 +683,7 @@ void Em208Queen::UpdateSpitOut() {
     }
     if (mActionTimer == 5) {
         if (mMouthChara != 0) {
-            if (mMouthChara->mType != TYPE_ENEMY && mMouthChara->mCannonball == 0) {
+            if (!mMouthChara->IsEnemy() && !mMouthChara->HasCannonball()) {
                 mMouthChara->StartThrownAway(&mMouthMatrix, 300);
                 mNowHungryRate += 0.5f;
             }
@@ -696,13 +697,13 @@ void Em208Queen::UpdateSpitOut() {
             direction.Transform(atn::RotMatrix('y', mRotation.y));
             atn::Vector3 start = mPosition;
             start.y += 3.0f;
-            atn::Vector3 end = mMouthChara->mPosition;
+            atn::Vector3 end = mMouthChara->GetPosition();
             end.y += 3.0f;
             atn::ColliResult entry;
             if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0) &&
                 (entry.mOwner->GetFlags() & atn::ColliBase::FLAG_TREE) == atn::ColliBase::FLAG_TREE) {
                 entry.mPosition += entry.mNormal;
-                mMouthChara->mPosition = entry.mPosition;
+                mMouthChara->SetPosition(entry.mPosition);
             }
             mMouthChara->SetDead();
             mMouthChara->StartKnockdown(direction, -1, 0);
@@ -722,12 +723,12 @@ void Em208Queen::UpdateBite() {
             offset.Transform(atn::RotMatrix('y', mRotation.y));
             mMouthChara->StartThrownAvoid(&mMouthMatrix, offset);
             mNowHungryRate += 0.5f;
-            CharaStatus& status = mMouthChara->mStatus;
-            int hp = status.mHP;
-            int damage = MAX(0, GetBiteDamage(hp, status.mBaseParam.mMaxHP));
-            status.ApplyDamage(damage, 0, 0);
+            CharaStatus* status = mMouthChara->GetStatus();
+            int hp = status->mHP;
+            int damage = MAX(0, GetBiteDamage(hp, status->mBaseParam.mMaxHP));
+            status->ApplyDamage(damage, 0, 0);
             atn::Vector3 position = mMouthChara->GetDamageSphere(0)->mPosition;
-            position += atn::Vector3(0.0f, 15.0f, 10.0f) * atn::RotMatrix('y', mMouthChara->mRotation.y);
+            position += atn::Vector3(0.0f, 15.0f, 10.0f) * atn::RotMatrix('y', mMouthChara->GetRotation().y);
             Battle::ApplyResult result;
             result.mKind = Battle::ApplyResult::KIND_HIT;
             result.mAmount = damage;
@@ -850,13 +851,13 @@ void Em208Queen::StartJump(int fixed, atn::Vector3 position) {
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x13F, 0.0f, 0, 0, 0.1f, 1);
-    atn::Vector3 target = mTarget->mPosition;
+    atn::Vector3 target = mTarget->GetPosition();
     if (fixed) {
         mJumpCheckWall = 0;
         target = position;
     } else {
         mJumpCheckWall = 1;
-        atn::Vector3 offset = atn::Vector3(0.0f, 0.0f, 10.0f) * atn::RotMatrix('y', mTarget->mRotation.y);
+        atn::Vector3 offset = atn::Vector3(0.0f, 0.0f, 10.0f) * atn::RotMatrix('y', mTarget->GetRotation().y);
         target += offset;
         atn::Vector3 start = target;
         atn::Vector3 end = target;
@@ -877,7 +878,7 @@ void Em208Queen::StartDown() {
     mModel.SetMotion(0, 0x14A, 0.0f, 0, 0, 0.1f, 1);
     mNowHungryRate = 1.0f;
     if (mMouthChara != 0) {
-        if (mMouthChara->mCtrlMode == CONTROL_MODE_PROGRAM &&
+        if (mMouthChara->GetCtrlMode() == CONTROL_MODE_PROGRAM &&
             (mMouthChara->mCtrlModeSub == CTRL_SUB_THROWN || mMouthChara->mCtrlModeSub == CTRL_SUB_THROWN_AWAY)) {
             mMouthChara->SetVelocity(atn::Vector3(0.0f, -0.1f, 0.0f));
             mMouthChara->StartDropDown(atn::constant::VEC3_ZERO);
@@ -908,7 +909,7 @@ void Em208Queen::StartTackle(int next, CharaTask* target) {
     mAfterTackleAction = next;
     if (target != 0) {
         mTacklePointId = -1;
-        mTackleGoal = target->mPosition;
+        mTackleGoal = target->GetPosition();
         return;
     }
     mTacklePointId = SelectTacklePoint();
@@ -942,8 +943,8 @@ void Em208Queen::StartDeath() {
 }
 
 void Em208Queen::DamageGimmicks(atn::Vector3 position, int damage, float distance, float angle) {
-    for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
-        if (gimmick->mKind == GimmickCommon::KIND_FRAGILE_OBJECT) {
+    for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->GetNext()) {
+        if (gimmick->GetKind() == GimmickCommon::KIND_FRAGILE_OBJECT) {
             atn::Vector3 target = gimmick->GetCenterPosition();
             atn::Vector3 diff(target.x - mPosition.x, 0.0f, target.z - mPosition.z);
             float length = diff.GetLength();

@@ -200,7 +200,7 @@ inline void Bullet::Explode(const atn::Vector3& position, const atn::Vector3& di
 }
 
 void Bullet::Execute() {
-    float step = atn::RenderConfig::instance_->mFrameSpeed;
+    float step = atn::RenderConfig::instance_->GetFrameStep();
     if (mEndTime >= 0.0f) {
         mFlags |= FLAG_HIT;
         UpdateMatrix();
@@ -264,7 +264,7 @@ void Bullet::Execute() {
 }
 
 void Bullet::Move(const atn::Matrix3x4* matrix) {
-    float step = atn::RenderConfig::instance_->mFrameSpeed;
+    float step = atn::RenderConfig::instance_->GetFrameStep();
     if (mEndTime >= 0.0f) {
         mEndTime -= step;
         if (mEndTime <= 0.0f) {
@@ -289,7 +289,7 @@ void Bullet::CheckHits() {
             segment.mStart = mLastPosition;
             segment.mEnd = mPosition;
             atn::Sphere sphere;
-            sphere.mCenter = effect->mPosition;
+            sphere.mCenter = effect->GetPosition();
             sphere.mRadius = effect->GetRadius() * 1.1f;
             atn::ColliResult entry;
             if ((segment.mStart - segment.mEnd).GetSquareLength() > 2.0f &&
@@ -330,11 +330,11 @@ void Bullet::CheckHits() {
     if ((mFlags & FLAG_NO_CHARAS) == FLAG_NO_CHARAS) {
         mask |= atn::ColliList::QUERY_NO_CHARA;
     }
-    if (mOwner != 0 && mOwner->mType == CharaTask::TYPE_FRIEND && mDistance <= 4.0f * mSpeed) {
+    if (mOwner != 0 && mOwner->IsFriend() && mDistance <= 4.0f * mSpeed) {
         mask |= atn::ColliList::QUERY_ONLY_CHARA;
     }
     atn::ColliResult entry;
-    const atn::ColliBase* ignore = &mOwner->mColliCapsule;
+    const atn::ColliBase* ignore = mOwner->GetColliCapsule();
     if ((mParam.mSkill->mFlags & db::Skill::FLAG_SLIP) == db::Skill::FLAG_SLIP && mDistance > mSpeed) {
         ignore = 0;
     }
@@ -404,7 +404,7 @@ void Bullet::HitEntry(const atn::ColliResult& entry) {
             (mParam.mExplodeEfp == 0 || (mParam.mExplodeEfp != 0 && mParam.mSkill->mEffect.mEffectDelay == 0))) {
             int damage = mParam.mSkill->mEffect.mMagicDamage;
             if (mOwner != 0) {
-                damage += (int)(mParam.mSkill->mEffect.mAtkRate * mOwner->mStatus.mBaseParam.mAtk);
+                damage += (int)(mParam.mSkill->mEffect.mAtkRate * mOwner->GetStatus()->mBaseParam.mAtk);
             }
             int power = mParam.mSkill->mEffect.mKnockBackPower;
             GimmickDamageParam param;
@@ -418,7 +418,7 @@ void Bullet::HitEntry(const atn::ColliResult& entry) {
             switch (gimmick->GetKind()) {
             case GimmickCommon::KIND_FRAGILE_OBJECT:
                 if (power >= 2) {
-                    int id = gimmick->mId % 1000;
+                    int id = gimmick->GetId() % 1000;
                     if (id == 58 || id == 107 || id == 123) {
                         gimmick->Damaged(&param);
                     } else if (BattleTask::instance_ != 0 && !BattleTask::instance_->IsBurstArrow(mParam.mSkill)) {
@@ -596,7 +596,7 @@ void Bullet::HitEntry(const atn::ColliResult& entry) {
                 break;
             }
             if (player != mOwner && player->IsLoading() == 0 && !player->IsFreezeTask() && player->mVoiceTable != 0 &&
-                (player->mPosition - mOwner->mPosition).GetSquareLength() < 10000.0f) {
+                (player->GetPosition() - mOwner->GetPosition()).GetSquareLength() < 10000.0f) {
                 charas.push_back(player);
             }
         }
@@ -605,7 +605,7 @@ void Bullet::HitEntry(const atn::ColliResult& entry) {
                 break;
             }
             if (npc != mOwner && npc->IsLoading() == 0 && !npc->IsFreezeTask() && npc->mVoiceTable != 0 &&
-                (npc->mPosition - mOwner->mPosition).GetSquareLength() < 10000.0f) {
+                (npc->GetPosition() - mOwner->GetPosition()).GetSquareLength() < 10000.0f) {
                 charas.push_back(npc);
             }
         }

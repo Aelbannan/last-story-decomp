@@ -11,8 +11,8 @@ namespace chr {
 ControlUseSkill::ControlUseSkill(CharaTask* owner, const db::Skill* skill, CharaTask* target, int motionNo,
                                  const char* node, float frame)
     : ControlBase(owner), mSkill(skill), mMotionNo(motionNo), mHitFrame(frame), mNodeMatrix(0) {
-    owner->mCtrlModeSub = CharaTask::CTRL_SUB_USE_SKILL;
-    atn::Model& model = mOwner->mModel;
+    owner->SetCtrlModeSub(CharaTask::CTRL_SUB_USE_SKILL);
+    atn::Model* model = mOwner->GetModel();
     if (mMotionNo < 0) {
         mMotionNo = 0x6A;
     }
@@ -20,38 +20,38 @@ ControlUseSkill::ControlUseSkill(CharaTask* owner, const db::Skill* skill, Chara
         mHitFrame = 24.0f;
     }
     if (node != 0) {
-        mNodeMatrix = model.GetNodeMatrix(node);
+        mNodeMatrix = model->GetNodeMatrix(node);
     }
-    model.SetActiveSetNum(1);
-    model.SetMotionWeight(0, 1.0f);
-    model.SetMotion(0, mMotionNo, 0.0f, 0, 0, 0.1f, 1);
-    model.SetMotionSpeed(0, 1.0f);
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
+    model->SetMotion(0, mMotionNo, 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotionSpeed(0, 1.0f);
     if (skill != 0 && skill->mLaunchKind == 4) {
         mTarget = mOwner;
     } else {
         mTarget = target;
     }
-    if (mOwner->mHide) {
+    if (mOwner->GetHide()) {
         mOwner->EndHide();
     }
 }
 
 int ControlUseSkill::Execute() {
     atn::Vector3 rotation;
-    atn::Model& model = mOwner->mModel;
+    atn::Model* model = mOwner->GetModel();
     int result = 0;
     atn::Vector3 direction(mTarget->GetPosition() - mOwner->GetPosition());
     if (!(atn::Abs(direction.GetSquareLength()) < FLT_EPSILON)) {
         rotation = atn::GetRotationFromDirection(direction.GetNormalize());
     } else {
-        rotation = mOwner->mRotation;
+        rotation = mOwner->GetRotation();
     }
-    float frame = model.GetMotionFrame(0);
+    float frame = model->GetMotionFrame(0);
     if (atn::Abs(frame - mHitFrame) < FLT_EPSILON) {
         const db::Skill* skill = mSkill;
         if (skill != 0) {
             if (skill->mLaunchKind == 2 || skill->mLaunchKind == 6 || skill->mLaunchKind == 1) {
-                atn::Vector3 start(mOwner->mPosition + atn::Vector3(0.0f, 10.0f, 0.0f));
+                atn::Vector3 start(mOwner->GetPosition() + atn::Vector3(0.0f, 10.0f, 0.0f));
                 if (mNodeMatrix != 0) {
                     start = atn::GetTranslation(*mNodeMatrix);
                 }
@@ -67,11 +67,11 @@ int ControlUseSkill::Execute() {
                 Battle::ApplySkillChara(&damage, skill, mOwner, mOwner, 0, Battle::gNullFactor, 0, 0);
             } else {
                 BattleTask* battle = BattleTask::instance_;
-                battle->ApplySkillInRange(mOwner, skill, battle->GetHitId(), mOwner->mPosition, 0, 30, -1, 1);
+                battle->ApplySkillInRange(mOwner, skill, battle->GetHitId(), mOwner->GetPosition(), 0, 30, -1, 1);
             }
             if (GameTask::instance_ != 0 && GameTask::instance_->IsBattle()) {
-                if (skill->mId == mOwner->mStatus.mSkillPacks[3].mSkillIds[0]) {
-                    if (mOwner->mType == CharaTask::TYPE_ENEMY) {
+                if (skill->mId == mOwner->GetStatus()->mSkillPacks[3].mSkillIds[0]) {
+                    if (mOwner->IsEnemy()) {
                         BattleTask::instance_->AddLogEvent(BattleTask::LOG_EVENT_ENEMY_SKILL, mOwner, skill->mId, 0);
                     } else {
                         BattleTask::instance_->AddLogEvent(BattleTask::LOG_EVENT_FRIEND_SKILL, mOwner, skill->mId, 0);
@@ -79,15 +79,15 @@ int ControlUseSkill::Execute() {
                 }
             }
             if ((skill->mFlags & db::Skill::FLAG_USE_TENSION) == db::Skill::FLAG_USE_TENSION) {
-                mOwner->mStatus.mTension = 0.0f;
-            } else if (mOwner->mType == CharaTask::TYPE_PLAYER) {
-                mOwner->mStatus.mMP = 0.0f;
+                mOwner->GetStatus()->mTension = 0.0f;
+            } else if (mOwner->IsPlayer()) {
+                mOwner->GetStatus()->mMP = 0.0f;
             }
         }
-    } else if (frame >= model.GetMotionEndFrame(0)) {
+    } else if (frame >= model->GetMotionEndFrame(0)) {
         CharaTask* owner = mOwner;
-        if (owner->mAIData.mSkillPack != 0 && (owner->IsEnemy() || owner->IsFriend())) {
-            owner->mAIData.mActEndFlg = 1;
+        if (owner->GetAIData()->mSkillPack != 0 && (owner->IsEnemy() || owner->IsFriend())) {
+            owner->GetAIData()->mActEndFlg = 1;
         }
         result = 1;
     }

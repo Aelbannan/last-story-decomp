@@ -57,7 +57,7 @@ inline void Em201ZanGurg::StartGuard(const CharaTask* attacker) {
     mActionMode = ACTION_MODE_GUARD;
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_GUARD_COUNTER;
-    mRotation.y = atn::GetRotationFromDirection(attacker->mPosition - mPosition).y;
+    mRotation.y = atn::GetRotationFromDirection(attacker->GetPosition() - mPosition).y;
     StartMotion(466, 0);
     if (GameVoice::instance_ != 0) {
         GameVoice::instance_->PlayBattleVoice(this, db::VoiceTable::VOICE_ATTACK_1, 0, 1.0f, 10.0f);
@@ -111,7 +111,7 @@ Em201ZanGurg::Em201ZanGurg(atn::Task* parent, const gs::NpcSetPoint* point)
     Event::String fileName(path + name);
     mParamFile.LoadRequest(fileName.c_str());
     mBoss = 1;
-    mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_GUARD_MOTION;
+    mStatus.mBaseParam.SetParamFlag(CharaParamBase::FLAG_NO_GUARD_MOTION);
     mAttackTimer = 0;
     mAttackFrequicy = 10;
     mSk026aEfp.LoadRequest("/effect/ef_sk026a.efp");
@@ -163,7 +163,7 @@ void Em201ZanGurg::ReadParameter(const char* data, unsigned int size) {
 
 void Em201ZanGurg::Execute() {
     mTarget = PlayerManager::instance_->GetCharaTop();
-    mSightControl.SetTargetNode(&mTarget->mModel, "neck", atn::constant::VEC3_ZERO, 0.3f);
+    mSightControl.SetTargetNode(mTarget->GetModel(), "neck", atn::constant::VEC3_ZERO, 0.3f);
     mUnk14C0++;
     if (mAIData.mBattleMode == 0 || mTarget == 0) {
         SetControlMode(CONTROL_MODE_ACTION);
@@ -268,12 +268,12 @@ void Em201ZanGurg::DamagedSub(AttackInfo& info) {
 void Em201ZanGurg::UpdateMove() {
     float speed = 0.0f;
     atn::Vector3 rotation = mRotation;
-    atn::Vector3 target = mTarget->mPosition;
+    atn::Vector3 target = mTarget->GetPosition();
     atn::Vector3 direction = target - mPosition;
     float distance = direction.GetLength();  // not used
     if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         mPointMove.Update();
-        atn::Vector3 move = mPointMove.mMoveVector;
+        atn::Vector3 move = mPointMove.GetMoveVector();
         speed = move.GetLength();
         if (speed > 0.0001f) {
             rotation = atn::GetRotationFromDirection(move.GetNormalize());
@@ -343,7 +343,7 @@ void Em201ZanGurg::UpdateAttack() {
         BattleTask::instance_->Attack(this, skill, mHitId, 0.0f, 30, -1);
     }
     if (mModel.GetMotionFrame(0) >= 1.0f && mModel.GetMotionFrame(0) <= 14.0f) {
-        atn::Vector3 rotation = mTarget->mPosition - mPosition;
+        atn::Vector3 rotation = mTarget->GetPosition() - mPosition;
         rotation.Normalize();
         atn::DirectionToRotation(rotation);
         mRotation.y = atn::NormalizeAngle(mRotation.y + (rotation.y - mRotation.y) * 0.1f);
@@ -365,7 +365,7 @@ void Em201ZanGurg::UpdateChant() {
             mModel.SetMotion(0, 326, 0.0f, 0, 0, 0.1f, 1);
             mModel.SetMotionFrame(0, frame);
             mModel.SetMotionSpeed(0, 0.5f);
-            mMagicTargetPosition = mTarget->mPosition;
+            mMagicTargetPosition = mTarget->GetPosition();
             atn::EffectManager::instance_->GroupClear(this, 0, 1);
             if (GameVoice::instance_ != 0) {
                 GameVoice::instance_->PlayBattleVoice(this, db::VoiceTable::VOICE_MAGIC_SHOT_1, 0, 1.0f, 10.0f);

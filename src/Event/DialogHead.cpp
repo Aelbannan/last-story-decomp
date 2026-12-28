@@ -65,7 +65,7 @@ void DialogHead::SetFadeCamera(float top, float bottom) {
     for (unsigned int i = 0; i < 8; i++) {
         Protector*& part = mProtectorParts[i];
         if (part != 0 && part->mKind < 4) {
-            part->mModel.SetTextureProjectEffect(mFadeParam);
+            part->GetModel()->SetTextureProjectEffect(mFadeParam);
         }
     }
     for (unsigned int i = 0; i < mProtectors.size(); i++) {
@@ -100,7 +100,7 @@ bool DialogHead::Query() {
         for (unsigned int i = 0; i < 8; i++) {
             Protector*& part = mProtectorParts[i];
             if (part != 0 && part->mKind < 4) {
-                part->mModel.SetPixelMode(4);
+                part->GetModel()->SetPixelMode(4);
             }
         }
         for (unsigned int i = 0; i < mProtectors.size(); i++) {
@@ -122,7 +122,7 @@ bool DialogHead::Query() {
 // 0x80225C80
 void DialogHead::SetSide(int isRight) {
     const Config::DialogConfig& config = Config::instance_->mDialog;
-    int playerType = db::GetPlayerTypeFromCharaId(mChara->mCharaId);
+    int playerType = db::GetPlayerTypeFromCharaId(mChara->GetCharaId());
     SetSettings(isRight ? config.mRight : config.mLeft);
     if (strstr(mModel.GetName(), "pc107_") != 0) {
         SetSettings(isRight ? config.mRightPc107 : config.mLeft);
@@ -174,7 +174,7 @@ void DialogHead::Execute() {
     for (unsigned int i = 0; i < 8; i++) {
         Protector*& part = mProtectorParts[i];
         if (part != 0 && part->mKind < 4) {
-            part->mModel.SetPixelMode(kind);
+            part->GetModel()->SetPixelMode(kind);
         }
     }
     for (unsigned int i = 0; i < mProtectors.size(); i++) {
@@ -272,7 +272,7 @@ void DialogHead::SetFace(int mood, int moodId, int isRight) {
         if (motionNo < 0 || mModel.GetMotion(motionNo) == 0) {
             motionNo = 180;
         }
-        if (mChara->mCharaId == db::CHARA_ID_ELZA && motionNo == 163) {
+        if (mChara->GetCharaId() == db::CHARA_ID_ELZA && motionNo == 163) {
             motionNo = 166;
         }
         mFaceControl.SetMotion(motionNo, true, true, true, 1.0f, blend);

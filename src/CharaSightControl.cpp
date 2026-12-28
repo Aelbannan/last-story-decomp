@@ -40,7 +40,7 @@ CharaSightControl::~CharaSightControl() {}
 // 0x801298EC
 void CharaSightControl::Init(CharaTask* owner) {
     mOwner = owner;
-    mNeckNodeNo = owner->mModel.GetNodeNoByName("neck", 0);
+    mNeckNodeNo = owner->GetModel()->GetNodeNoByName("neck", 0);
 }
 
 // 0x80129930
@@ -66,7 +66,7 @@ void CharaSightControl::SetTargetNode(atn::ModelBase* model, const char* node, c
         mType = TYPE_NODE;
         mSpeed = speed;
     } else {
-        mTargetMtx = &model->mPose.mMtx;
+        mTargetMtx = &model->GetMatrix();
         mOffset = offset;
         mType = TYPE_NODE;
         mSpeed = speed;
@@ -324,7 +324,7 @@ void CharaSightControl::OnChangeMindows(void* listener, void* value) {
     self->mSpeed = 1.0f;
     self->mEyeSpeed = 1.0f;
     self->Update();
-    self->mOwner->mModel.CalcMatrixStack(0);
+    self->mOwner->GetModel()->CalcMatrixStack(0);
     self->mSpeed = speed;
     self->mEyeSpeed = eyeSpeed;
 }

@@ -70,8 +70,8 @@ inline int Em001Necromancer::CountNearPlayers(float distance) const {
     atn::Vector3 position = mPosition;
     int count = 0;
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-        if ((player->mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD &&
-            (player->mPosition - position).GetSquareLength() < distance * distance) {
+        if (!player->GetStatus()->CheckCondition(CharaStatus::COND_DEAD) &&
+            (player->GetPosition() - position).GetSquareLength() < distance * distance) {
             count++;
         }
     }
@@ -85,8 +85,8 @@ inline bool Em001Necromancer::IsEnableReinforce() {
     unsigned int count = 0;
     for (unsigned int i = 0; i < mReinforceChara.size(); i++) {
         CharaTask* chara = mReinforceChara[i];
-        if (chara != 0 && (chara->mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD &&
-            chara->mAIData.mBattleMode != 0) {
+        if (chara != 0 && !chara->GetStatus()->CheckCondition(CharaStatus::COND_DEAD) &&
+            chara->GetAIData()->mBattleMode != 0) {
             count++;
         }
     }
@@ -104,7 +104,7 @@ Em001Necromancer::Em001Necromancer(atn::Task* parent, const gs::NpcSetPoint* poi
     mStatus.mImmuneCondition |= CharaStatus::COND_SILENCE;
     mStatus.mImmuneCondition |= CharaStatus::COND_DIZZY;
     mBoss = 1;
-    mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_GUARD_MOTION;
+    mStatus.mBaseParam.SetParamFlag(CharaParamBase::FLAG_NO_GUARD_MOTION);
     mStatus.mImmuneCondition |= CharaStatus::COND_BETOBETO;
     mStatus.mImmuneCondition |= CharaStatus::COND_STOP;
     mWarpCountDist = 1e16f;
@@ -326,7 +326,7 @@ void Em001Necromancer::Draw() {
         mUiPointSlash->SetTimer(0.0f);
     }
     mUiPointSlash->FreezeTask();
-    if ((mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD && mIsDefeated != 0 &&
+    if (!mStatus.CheckCondition(CharaStatus::COND_DEAD) && mIsDefeated != 0 &&
         mActionMode != ACTION_MODE_PUSHED_DEAD) {
         atn::Vector3 position = mModel.GetNodeMatrix("head")->GetTranslation();
         position.y += 2.0f;
@@ -371,7 +371,7 @@ void Em001Necromancer::DamagedSub(AttackInfo& info) {
     }
     mDamagedSinceWarp = 1;
     if (mNecroType == 2) {
-        if (info.mAttacker != 0 && (info.mAttacker->mPosition - mPosition).GetLength() < 30.0f) {
+        if (info.mAttacker != 0 && (info.mAttacker->GetPosition() - mPosition).GetLength() < 30.0f) {
             atn::Vector3 position = mPosition;
             position.y += 8.0f;
             BattleTask* battle = BattleTask::instance_;
@@ -382,12 +382,12 @@ void Em001Necromancer::DamagedSub(AttackInfo& info) {
     } else {
         for (unsigned int i = 0; i < mAlter.size(); i++) {
             Em001Necromancer* chara = mAlter[i];
-            if (chara != 0 && (chara->mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD &&
-                chara->mAIData.mBattleMode != 0) {
+            if (chara != 0 && !chara->GetStatus()->CheckCondition(CharaStatus::COND_DEAD) &&
+                chara->GetAIData()->mBattleMode != 0) {
                 chara->StartDead();
             }
         }
-        if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+        if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
             mStatus.mHP = 1.0f;
             mStatus.ClearCondition(CharaStatus::COND_DEAD);
             mIsDefeated = 1;
@@ -399,12 +399,12 @@ void Em001Necromancer::UpdateMove() {
     float speed = 0.0f;
     float rate = 1.0f;
     atn::Vector3 rotation = mRotation;
-    atn::Vector3 target = mTarget->mPosition;
+    atn::Vector3 target = mTarget->GetPosition();
     atn::Vector3 diff = target - mPosition;
     float distance = diff.GetLength();
     if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         mPointMove.Update();
-        atn::Vector3 move = mPointMove.mMoveVector;
+        atn::Vector3 move = mPointMove.GetMoveVector();
         speed = move.GetLength();
         if (speed > 0.0001f) {
             rotation = atn::GetRotationFromDirection(move.GetNormalize());
@@ -447,7 +447,7 @@ int Em001Necromancer::GetAttackedSpecialType(CharaTask* attacker) {
 }
 
 void Em001Necromancer::StartAttackedSpecialType(int type, CharaTask* attacker) {
-    atn::Vector3 direction = mPosition - attacker->mPosition;
+    atn::Vector3 direction = mPosition - attacker->GetPosition();
     direction.y = 0.0f;
     direction.Normalize();
     if (type == 9) {
@@ -489,7 +489,7 @@ void Em001Necromancer::UpdateChant() {
         mChantFrame = 0.0f;
         mSkill = mMagicSkill[mMagicSkillIndex];
         mSkillTarget = mTarget;
-        mSkillPlace.mTarget = mTarget->mPosition;
+        mSkillPlace.mTarget = mTarget->GetPosition();
         StartMagic(0, 1.0f);
         if (mMagicSkillIndex == 1) {
             mSecondMagicTimer = 900;
@@ -548,19 +548,19 @@ void Em001Necromancer::StartWarpOut(int unused) {
     if (mStatus.GetHPRate() < 0.5f) {
         for (unsigned int i = 0; i < mAlter.size(); i++) {
             Em001Necromancer* chara = mAlter[i];
-            chara->mDeadDone = 0;
+            chara->SetDeadDone(0);
             chara->Activate();
             chara->SetTaskPause(0);
             if (chara->IsInactive()) {
                 chara->mInactive = 0;
             }
-            chara->mStatus.ResetHpMp();
-            chara->mActionMode = ACTION_MODE_NORMAL;
+            chara->GetStatus()->ResetHpMp();
+            chara->StoreActionMode(ACTION_MODE_NORMAL);
             chara->ClearAiAction(0, 1, 1, 1);
-            chara->mPosition = mPosition;
-            chara->mRotation = mRotation;
+            chara->SetPosition(mPosition);
+            chara->SetRotation(mRotation);
             chara->Update();
-            chara->mAIData.mBattleMode = 1;
+            chara->GetAIData()->mBattleMode = 1;
             chara->mSummoner = this;
             chara->StartWarpOut(0);
             chara->mWarpPointIndex = -1;
@@ -624,16 +624,16 @@ void Em001Necromancer::CallReinforce() {
     for (unsigned int i = 0; i < mReinforceChara.size(); i++) {
         CharaTask* chara = mReinforceChara[i];
         if (chara != 0 &&
-            ((chara->mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD ||
-             chara->mAIData.mBattleMode == 0)) {
+            (chara->GetStatus()->CheckCondition(CharaStatus::COND_DEAD) ||
+             chara->GetAIData()->mBattleMode == 0)) {
             count++;
         }
     }
     for (int i = 0; i < count; i++) {
         CharaTask* chara = mReinforceChara[i];
         if (chara != 0 &&
-            ((chara->mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD ||
-             chara->mAIData.mBattleMode == 0)) {
+            (chara->GetStatus()->CheckCondition(CharaStatus::COND_DEAD) ||
+             chara->GetAIData()->mBattleMode == 0)) {
             atn::Vector3 position = mPosition;
             atn::Vector3 rotation = mRotation;
             atn::Vector3 offset(0.0f, 0.0f, 14.0f);
@@ -650,24 +650,24 @@ void Em001Necromancer::CallReinforce() {
             if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
                 position = entry.mContact;
             }
-            chara->mDeadDone = 0;
+            chara->SetDeadDone(0);
             chara->Activate();
             chara->SetTaskPause(0);
             if (chara->IsInactive()) {
                 chara->mInactive = 0;
             }
-            chara->mStatus.ResetHpMp();
-            chara->mStatus.mLife = 0;
-            chara->mActionMode = ACTION_MODE_NORMAL;
+            chara->GetStatus()->ResetHpMp();
+            chara->GetStatus()->mLife = 0;
+            chara->StoreActionMode(ACTION_MODE_NORMAL);
             chara->ClearAiAction(0, 1, 1, 1);
-            chara->mPosition = position;
-            chara->mRotation = rotation;
+            chara->SetPosition(position);
+            chara->SetRotation(rotation);
             chara->Update();
-            chara->mAIData.mBattleMode = 1;
+            chara->GetAIData()->mBattleMode = 1;
             // BUG: the second argument of StartAppear is the move during the appearance, not a rotation.
             chara->StartAppear(position, rotation);
             atn::eff::nbEffGroup(0, 0);
-            atn::EffectManager::instance_->PlayEfp(mReinforceEfp, &chara->mModel, 1.0f);
+            atn::EffectManager::instance_->PlayEfp(mReinforceEfp, chara->GetModel(), 1.0f);
             if (first == 0) {
                 first = chara;
             }
@@ -676,7 +676,7 @@ void Em001Necromancer::CallReinforce() {
     }
     if (nameCount > 1) {
         wchar_t text[32];
-        const db::CharaIdTable* firstTable = first->mIdTable;
+        const db::CharaIdTable* firstTable = first->GetCharaIdTable();
         atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_NECRO_SUMMON_ASASSIN), mIdTable->mName,
                       firstTable->mName);
         BattleTask::instance_->AddLogMessage(text);

@@ -56,9 +56,9 @@ void Em002Skelton::DamageReaction(AttackInfo& info) {
         }
         Die();
     }
-    if (IsLiving() && (mStatus.mCondition & CharaStatus::COND_STONE) != CharaStatus::COND_STONE &&
+    if (IsLiving() && !mStatus.CheckCondition(CharaStatus::COND_STONE) &&
         mAIData.mPick.mState >= PickData::STATE_WATCH) {
-        if (info.mAttacker != 0 && info.mAttacker->mAttractHate) {
+        if (info.mAttacker != 0 && info.mAttacker->GetAttractHate()) {
             mAIData.mPick.SetState(this, PickData::STATE_FOUND);
         } else if (mAIData.mPick.mWarpPointId >= 0 && mAIData.mPick.mState >= PickData::STATE_WATCH) {
             if (info.mKind == AttackInfo::KIND_BULLET) {

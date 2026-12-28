@@ -51,7 +51,7 @@ Em310Gargoyle::Em310Gargoyle(atn::Task* parent, const gs::NpcSetPoint* point)
       mDebugDisp(0),
       mBulletRotX(1.3f),
       mBulletRotY(0.5f) {
-    const GameScene* scene = GameTask::instance_->mScene;
+    const GameScene* scene = GameTask::instance_->GetCurrentScene();
     mBattleIndex = point->mId - 901;
     mBattleParam = sBattles[mBattleIndex];
     for (int i = 0; i < 4; i++) {
@@ -103,7 +103,7 @@ bool Em310Gargoyle::Query() {
         folder->AddInt("DamageCalcMode", &mDamageCalcMode, 0, 2, 1, 0, 0);
         folder->AddFloat("BulletRotX", &mBulletRotX, -3.14f, 3.14f, 0.01f, 0, 0);
         folder->AddFloat("BulletRotY", &mBulletRotY, -3.14f, 3.14f, 0.01f, 0, 0);
-        mPointMove.mMovePointType = 2;
+        mPointMove.SetMovePointType(2);
         mTurnRate = 1.0f;
         mShowHateLine = 0;
         mActionMode = ACTION_MODE_WAIT;
@@ -127,7 +127,7 @@ void Em310Gargoyle::Execute() {
     case 2:
         mInfoDistanceRate = 0.003f;
         mBoss = 1;
-        mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_GUARD_MOTION;
+        mStatus.mBaseParam.SetParamFlag(CharaParamBase::FLAG_NO_GUARD_MOTION);
         break;
     }
     mMotionSpeeds.x = 1.0f;
@@ -137,15 +137,15 @@ void Em310Gargoyle::Execute() {
     mStatus.ClearCondition(CharaStatus::COND_DEAD);
     if (mRemoveRiders) {
         if (mRiders[0] != 0) {
-            mRiders[0]->mAIData.mBattleMode = 0;
+            mRiders[0]->GetAIData()->mBattleMode = 0;
             mRiders[0]->Deactivate();
         }
         if (mRiders[1] != 0) {
-            mRiders[1]->mAIData.mBattleMode = 0;
+            mRiders[1]->GetAIData()->mBattleMode = 0;
             mRiders[1]->Deactivate();
         }
         if (mRiders[2] != 0) {
-            mRiders[2]->mAIData.mBattleMode = 0;
+            mRiders[2]->GetAIData()->mBattleMode = 0;
             mRiders[2]->Deactivate();
         }
     }
@@ -170,30 +170,30 @@ void Em310Gargoyle::Execute() {
     int riders = GameTask::instance_->GetLocalFlag(mBattleParam.mRiderCountFlag);
     if (riders == 1) {
         if (!mRidersDropped && mRiders[1] != 0 && mRiders[2] != 0) {
-            mRiders[1]->mAIData.mBattleMode = 0;
+            mRiders[1]->GetAIData()->mBattleMode = 0;
             mRiders[1]->Deactivate();
-            mRiders[2]->mAIData.mBattleMode = 0;
+            mRiders[2]->GetAIData()->mBattleMode = 0;
             mRiders[2]->Deactivate();
             mRiders[1]->mAttachMatrix = mModel.GetNodeMatrix("seatpoint_LF");
             mRiders[2]->mAttachMatrix = mModel.GetNodeMatrix("seatpoint_RF");
             for (int i = 1; i <= 2; i++) {
-                mRiders[i]->mModel.SetMotion(0, 40, 0.0f, 1, 0, 0.1f, 1);
-                mRiders[i]->mModel.SetMotionSpeed(0, 0.0f);
-                mRiders[i]->mModel.SetActiveSetNum(1);
-                mRiders[i]->mModel.SetMotionWeight(0, 1.0f);
+                mRiders[i]->GetModel()->SetMotion(0, 40, 0.0f, 1, 0, 0.1f, 1);
+                mRiders[i]->GetModel()->SetMotionSpeed(0, 0.0f);
+                mRiders[i]->GetModel()->SetActiveSetNum(1);
+                mRiders[i]->GetModel()->SetMotionWeight(0, 1.0f);
                 mRiders[i]->mInWater = 1;
                 mRiders[i]->Update();
             }
         }
     } else if (riders == 2) {
         if (!mRidersDropped && mRiders[0] != 0) {
-            mRiders[0]->mAIData.mBattleMode = 0;
+            mRiders[0]->GetAIData()->mBattleMode = 0;
             mRiders[0]->Deactivate();
             mRiders[0]->mAttachMatrix = mModel.GetNodeMatrix("seatpoint_RF");
-            mRiders[0]->mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
-            mRiders[0]->mModel.SetMotionSpeed(0, 0.0f);
-            mRiders[0]->mModel.SetActiveSetNum(1);
-            mRiders[0]->mModel.SetMotionWeight(0, 1.0f);
+            mRiders[0]->GetModel()->SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
+            mRiders[0]->GetModel()->SetMotionSpeed(0, 0.0f);
+            mRiders[0]->GetModel()->SetActiveSetNum(1);
+            mRiders[0]->GetModel()->SetMotionWeight(0, 1.0f);
             mRiders[0]->Update();
         }
     }
@@ -359,22 +359,22 @@ void Em310Gargoyle::MoveOnCurve(const atn::Vector3* points, float rate) {
 
 void Em310Gargoyle::FlyOnRoute() {
     mFlySpeed += (4.0f - mFlySpeed) * 0.2f;
-    int first = GameTask::instance_->mScene->GetMovePointNo(mBattleParam.mStartPointId);
-    int last = GameTask::instance_->mScene->GetMovePointNo(mBattleParam.mEndPointId);
+    int first = GameTask::instance_->GetCurrentScene()->GetMovePointNo(mBattleParam.mStartPointId);
+    int last = GameTask::instance_->GetCurrentScene()->GetMovePointNo(mBattleParam.mEndPointId);
     int route[4];
     route[0] = mPrevRoutePoint;
     route[1] = mRoutePoint;
-    route[2] = GameTask::instance_->mScene->mPointConnectList[route[1] - 1].GetNextNo(last - 1);
+    route[2] = GameTask::instance_->GetCurrentScene()->mPointConnectList[route[1] - 1].GetNextNo(last - 1);
     if (route[2] == 0) {
         route[2] = first;
     }
-    route[3] = GameTask::instance_->mScene->mPointConnectList[route[2] - 1].GetNextNo(last - 1);
+    route[3] = GameTask::instance_->GetCurrentScene()->mPointConnectList[route[2] - 1].GetNextNo(last - 1);
     if (route[3] == 0) {
         route[3] = first;
     }
     atn::Vector3 points[4];
     for (int i = 0; i < 4; i++) {
-        points[i] = GameTask::instance_->mScene->GetMovePointByNo(route[i])->mPosition;
+        points[i] = GameTask::instance_->GetCurrentScene()->GetMovePointByNo(route[i])->mPosition;
     }
     mRouteRate += mFlySpeed / (points[2] - points[1]).GetLength();
     MoveOnCurve(points, mRouteRate);
@@ -401,16 +401,16 @@ void Em310Gargoyle::FlyOnRoute() {
 
 void Em310Gargoyle::DropRider(CharaTask* rider, const atn::Vector3& direction) {
     rider->mAttachMatrix = 0;
-    rider->mDeadDone = 0;
+    rider->SetDeadDone(0);
     rider->Activate();
     rider->ResumeTask();
     rider->mInertia = 2.0f;
-    rider->mStatus.ResetHpMp();
-    rider->mActionMode = ACTION_MODE_NORMAL;
+    rider->GetStatus()->ResetHpMp();
+    rider->StoreActionMode(ACTION_MODE_NORMAL);
     rider->ClearAiAction(0, 1, 1, 1);
-    rider->mRotation = atn::Vector3(0.0f, atn::GetRotationFromDirection(direction.GetNormalize()).y, 0.0f);
+    rider->SetRotation(atn::Vector3(0.0f, atn::GetRotationFromDirection(direction.GetNormalize()).y, 0.0f));
     rider->Update();
-    rider->mAIData.mBattleMode = 1;
+    rider->GetAIData()->mBattleMode = 1;
     rider->mInWater = 0;
     rider->StartDropDown(atn::constant::VEC3_ZERO);
 }
@@ -583,12 +583,12 @@ void Em310Gargoyle::UpdateDiveAttack() {
 void Em310Gargoyle::StartFlyRound(int start) {
     mActionMode = ACTION_MODE_FLY_ROUND;
     if (start) {
-        int first = GameTask::instance_->mScene->GetMovePointNo(mBattleParam.mStartPointId);
-        int last = GameTask::instance_->mScene->GetMovePointNo(mBattleParam.mEndPointId);
+        int first = GameTask::instance_->GetCurrentScene()->GetMovePointNo(mBattleParam.mStartPointId);
+        int last = GameTask::instance_->GetCurrentScene()->GetMovePointNo(mBattleParam.mEndPointId);
         mPrevRoutePoint = last;
         mRoutePoint = first;
         mRouteRate = 0.0f;
-        mPosition = GameTask::instance_->mScene->GetMovePointByNo(first)->mPosition;
+        mPosition = GameTask::instance_->GetCurrentScene()->GetMovePointByNo(first)->mPosition;
         mTilt = 0.0f;
         mModel.SetActiveSetNum(1);
         mModel.SetMotionSpeed(0, 1.0f);
@@ -610,7 +610,7 @@ void Em310Gargoyle::StartFlyRound(int start) {
 void Em310Gargoyle::StartDiveAttack() {
     mActionMode = ACTION_MODE_DIVE_ATTACK;
     SetControlMode(CONTROL_MODE_ACTION);
-    const GameScene* scene = GameTask::instance_->mScene;
+    const GameScene* scene = GameTask::instance_->GetCurrentScene();
     mDiveCurvePoints[0] = scene->GetMovePointByNo(mPrevRoutePoint)->mPosition;
     mDiveCurvePoints[1] = mPosition;
     mDiveCurvePoints[2] = mPosition + GetDirection() * 150.0f;

@@ -43,7 +43,7 @@ void ModelInstance::AddRender(int drawFlag) {
     mEntry->mModel.SetAttribute(mAttributes);
 
     mFlag.mInView = 1;
-    if (!RenderManager::instance_->mCamera.mFrustum.IsInside(sphere)) {
+    if (!RenderManager::instance_->GetCamera().GetFrustum().IsInside(sphere)) {
         mFlag.mInView = 0;
     }
 
@@ -54,7 +54,7 @@ void ModelInstance::AddRender(int drawFlag) {
         if (entry->mModel.IsReflected() && entry->mModel.TestAttribute(ModelBase::ATTRIBUTE_REFLECT)) {
             reflected.mCenter = sphere.mCenter * entry->mModel.GetScene()->mReflectMatrix;
             reflected.mRadius = sphere.mRadius;
-            if (RenderManager::instance_->mCamera.mFrustum.IsInside(reflected)) {
+            if (RenderManager::instance_->GetCamera().GetFrustum().IsInside(reflected)) {
                 mFlag.mReflectionInView = 1;
             }
         }
@@ -110,8 +110,8 @@ void ModelInstance::AddRender(int drawFlag) {
 
 void ModelInstance::UpdateLod() {
     if (mEntry->mModel.mLodNum > 1) {
-        const Camera& camera = RenderManager::instance_->mCamera;
-        float distance = (mSphere.mCenter - camera.mPosition).GetLength() - mSphere.mRadius;
+        const Camera& camera = RenderManager::instance_->GetCamera();
+        float distance = (mSphere.mCenter - camera.GetPosition()).GetLength() - mSphere.mRadius;
         distance = MAX(0.0f, distance);
         for (mLodNo = mEntry->mModel.mLodNum - 1; mLodNo != 0; mLodNo--) {
             float lodDistance = mEntry->mModel.mLod[mLodNo].mDistance;
@@ -128,12 +128,12 @@ void ModelInstance::UpdateLod() {
 inline void ModelInstance::BeginRender(ModelBase* pModel) {
     if (pModel->mLoadStep == 8) {
         pModel->SetAttribute(mAttributes);
-        pModel->mPose.mMtx = mMtx;
+        pModel->GetPose().mMtx = mMtx;
         pModel->mSwapParamPack = ModelBase::SwapParamPack(&OnBeginSwap, &OnEndSwap, this, pModel);
         int lodNo = mLodNo;
-        pModel->mPose.mLodNo = lodNo;
+        pModel->GetPose().mLodNo = lodNo;
         if (lodNo >= pModel->mLodNum) {
-            pModel->mPose.mLodNo = pModel->mLodNum - 1;
+            pModel->GetPose().mLodNo = pModel->mLodNum - 1;
         }
         if (pModel == &mEntry->mModel) {
             PushScene(*pModel);
@@ -207,8 +207,8 @@ void ModelInstance::OnBeginSwap(ModelInstance* pInstance, ModelBase* pModel) {
 
 // Inlined in 0x8009F448 (register use), like 0x8009F444 calls 0x8009F4AC. The name is descriptive.
 inline void ModelInstance::RestoreNodeMatrices(ModelBase* pModel) {
-    Matrix3x4* nodeMtx = pModel->mPose.mNodeMtx.GetData();
-    for (int i = 0; i < pModel->mPose.mNodeMtx.size(); i++) {
+    Matrix3x4* nodeMtx = pModel->GetPose().mNodeMtx.GetData();
+    for (int i = 0; i < pModel->GetPose().mNodeMtx.size(); i++) {
         nodeMtx[i] = gSavedNodeMtx[i];
     }
 }
@@ -220,16 +220,16 @@ void ModelInstance::OnEndSwap(ModelInstance* pInstance, ModelBase* pModel) {
 void ModelInstance::SwapNodeMatrices(ModelBase* pModel) {
     Matrix3x4 mtx = mMtx;
     if ((mAttributes & ModelBase::ATTRIBUTE_REFLECT) == ModelBase::ATTRIBUTE_REFLECT &&
-        RenderManager::instance_->mKind == 4) {
-        mtx = RenderManager::instance_->mScene->mReflectMatrix * mtx;
+        RenderManager::instance_->GetKind() == 4) {
+        mtx = RenderManager::instance_->GetScene()->mReflectMatrix * mtx;
     }
-    Matrix3x4* nodeMtx = &pModel->mPose.mNodeMtx[0];
-    for (int i = 0; i < pModel->mPose.mNodeMtx.size(); i++) {
+    Matrix3x4* nodeMtx = &pModel->GetPose().mNodeMtx[0];
+    for (int i = 0; i < pModel->GetPose().mNodeMtx.size(); i++) {
         gSavedNodeMtx[i] = nodeMtx[i];
         nodeMtx[i] = mNodeMtx != 0 ? mNodeMtx[i] : mtx * nodeMtx[i];
     }
-    pModel->CalcDrawMatrices(RenderManager::instance_->mCamera.mViewMtx,
-                             pModel->mLod[pModel->mPose.mLodNo].mNodeRemap.GetData());
+    pModel->CalcDrawMatrices(RenderManager::instance_->GetCamera().mViewMtx,
+                             pModel->mLod[pModel->GetPose().mLodNo].mNodeRemap.GetData());
     if (pModel == &mEntry->mModel && mLightMap != 0) {
         pModel->SetProjectedTexture(mLightMap, mLightMapOffset, mLightMapScale);
     }

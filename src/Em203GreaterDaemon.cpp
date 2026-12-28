@@ -271,7 +271,7 @@ inline void Em203GreaterDaemon::UpdateGroundWait() {
     atn::Vector3 target(mTarget->GetPosition());
     atn::Vector3 distance(target - mPosition);
     distance.GetLengthXZ();  // the result is not used
-    if ((mStatus.mCondition & CharaStatus::COND_SILENCE) != CharaStatus::COND_SILENCE) {
+    if (!mStatus.IsSilence()) {
         if (mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.4f) {
             mNextAirAction = 4;
         } else {
@@ -292,7 +292,7 @@ void Em203GreaterDaemon::Execute() {
         if (mArganan != 0) {
             mArganan->SetTaskPause(1);
             mArganan->Update();
-            mArganan->mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
+            mArganan->GetColliCapsule()->ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         }
         mActionTimer++;
         if (mTarget != 0) {
@@ -388,7 +388,7 @@ void Em203GreaterDaemon::Damaged(AttackInfo& info, int unused) {
                 mUnk1974 = 0;
                 atn::EffectManager::GetInstance()->GroupClear(this, atn::eff::GROUP_ANY, 1);
             }
-        } else if (!down && (mStatus.mCondition & CharaStatus::COND_SILENCE) == CharaStatus::COND_SILENCE) {
+        } else if (!down && mStatus.IsSilence()) {
             ResetAction();
             mActionMode = ACTION_MODE_GROUND_DAMAGE;
             SetControlMode(CONTROL_MODE_ACTION);
@@ -419,7 +419,7 @@ void Em203GreaterDaemon::DamagedSub(AttackInfo& info) {
         const db::Skill* skill = db::GetSkill(info.mSkill->mEffect.mSubSkillId);
         if (info.mAttacker != 0 && skill != 0 && skill->mId != 0 && skill->mLaunchKind != 7) {
             info.mResultFlags |= AttackInfo::FLAG_NO_EFFECT;
-            atn::Vector3 position(mPosition + (info.mAttacker->mPosition - mPosition) * 0.5f);
+            atn::Vector3 position(mPosition + (info.mAttacker->GetPosition() - mPosition) * 0.5f);
             if (mCenterPoint != 0) {
                 atn::Vector3 direction(position - mCenterPoint->mPosition);
                 if (direction.GetLength() > 100.0f) {
@@ -751,7 +751,7 @@ void Em203GreaterDaemon::SelectGroundAction(int force) {
             if (force == 0 || mActionTimer > mGrandAttackTime) {
                 StartClaw();
             }
-        } else if ((mStatus.mCondition & CharaStatus::COND_SILENCE) != CharaStatus::COND_SILENCE) {
+        } else if (!mStatus.IsSilence()) {
             if (mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.4f) {
                 mNextAirAction = 4;
             } else {
@@ -982,8 +982,8 @@ void Em203GreaterDaemon::UpdateAbsorb() {
             result.mKind = Battle::ApplyResult::KIND_HIT;
             CharaStatusBase status(mArganan->mStatus);
             status.mHP = status.mHP - mAbsorbValue;
-            memcpy(&mArganan->mStatus, &status, sizeof(status));
-            BattleTask::instance_->PopupDamage(result, mArganan->mPosition + atn::Vector3(0.0f, 15.0f, 0.0f), this,
+            memcpy(mArganan->GetStatus(), &status, sizeof(status));
+            BattleTask::instance_->PopupDamage(result, mArganan->GetPosition() + atn::Vector3(0.0f, 15.0f, 0.0f), this,
                                                mArganan, 0, 0);
             atn::Vector3 position(mArganan->GetModel()->GetNodeMatrix("spine")->GetTranslation());
             atn::Vector3 target(GetModel()->GetNodeMatrix("spine")->GetTranslation());
@@ -999,7 +999,7 @@ void Em203GreaterDaemon::UpdateAbsorb() {
             BattleTask::Order()->Throw(mArganan, mAbsorbSkill, position, direction, &param, Bullet::FLAG_STAY, 0, 0.0f,
                                        1.0f);
             atn::eff::nbEffGroup(0, 0);
-            atn::EffectManager::GetInstance()->PlayEfp(mBs034cEfp, &mArganan->mModel, 1.0f);
+            atn::EffectManager::GetInstance()->PlayEfp(mBs034cEfp, mArganan->GetModel(), 1.0f);
             mAbsorbCount++;
         }
     }
@@ -1107,14 +1107,14 @@ void Em203GreaterDaemon::UpdateStun() {
         if (mModel.GetMotionFrame(0) < 24.0f) {
             atn::Vector3 position(mModel.GetNodeMatrix("neck")->GetTranslation());
             if (mCameraActive == 0) {
-                game->mCamera.StartAttention(this, position);
+                game->GetCamera().StartAttention(this, position);
                 mCameraActive = 1;
             } else {
-                game->mCamera.mTarget = this;
-                game->mCamera.mAttention.mPosition = position;
+                game->GetCamera().SetTargetChara(this);
+                game->GetCamera().GetAttention().mPosition = position;
             }
         } else if (mCameraActive != 0) {
-            game->mCamera.EndAttention();
+            game->GetCamera().EndAttention();
             mCameraActive = 0;
         }
         if (mTackleID != 0 && mModel.GetMotionFrame(0) < 36.0f && mTackleID != 0 && mModel.GetMotionFrame(0) >= 35.0f) {
@@ -1143,14 +1143,14 @@ void Em203GreaterDaemon::UpdateGroundDamage() {
     if (mModel.GetMotionFrame(0) < 20.0f) {
         atn::Vector3 position(mModel.GetNodeMatrix("neck")->GetTranslation());
         if (mCameraActive == 0) {
-            game->mCamera.StartAttention(this, position);
+            game->GetCamera().StartAttention(this, position);
             mCameraActive = 1;
         } else {
-            game->mCamera.mTarget = this;
-            game->mCamera.mAttention.mPosition = position;
+            game->GetCamera().SetTargetChara(this);
+            game->GetCamera().GetAttention().mPosition = position;
         }
     } else if (mCameraActive != 0) {
-        game->mCamera.EndAttention();
+        game->GetCamera().EndAttention();
         mCameraActive = 0;
     }
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -1164,14 +1164,14 @@ void Em203GreaterDaemon::UpdateAirDamage() {
     if (mModel.GetMotionFrame(0) < 30.0f) {
         atn::Vector3 position(mModel.GetNodeMatrix("neck")->GetTranslation());
         if (mCameraActive == 0) {
-            game->mCamera.StartAttention(this, position);
+            game->GetCamera().StartAttention(this, position);
             mCameraActive = 1;
         } else {
-            game->mCamera.mTarget = this;
-            game->mCamera.mAttention.mPosition = position;
+            game->GetCamera().SetTargetChara(this);
+            game->GetCamera().GetAttention().mPosition = position;
         }
     } else if (mCameraActive != 0) {
-        game->mCamera.EndAttention();
+        game->GetCamera().EndAttention();
         mCameraActive = 0;
     }
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -1525,7 +1525,7 @@ void Em203GreaterDaemon::StartTargetLines() {
         int no = 0;
         for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0; player = player->GetNext()) {
             if (player->IsLiving() &&
-                (player->mStatus.mCondition & CharaStatus::COND_SHADE) != CharaStatus::COND_SHADE &&
+                !player->GetStatus()->CheckCondition(CharaStatus::COND_SHADE) &&
                 player != mArganan) {
                 StartTargetLine(player, no, true);
                 no++;
@@ -1554,7 +1554,7 @@ void Em203GreaterDaemon::UpdateTargetLines() {
         mTargetLines[i].mLineMatrix.Scale(3.0f, 3.0f, length);
         if (IsAboutToAttack()) {
             if (mTargetLines[i].mIsAttackLine == 0) {
-                atn::EffectManager::GetInstance()->mDisableCallback = 1;
+                atn::EffectManager::GetInstance()->SetDisableCallback(1);
                 atn::eff::nbEffGroup(&mTargetLines[i], 0);
                 atn::EffectManager::GetInstance()->PlayEx(&mAttackLineEffect.mLineEff, -1, 5,
                                                           &mTargetLines[i].mLineMatrix, 0, 0, 1.0f, 0, 0, -1, 1);
@@ -1562,7 +1562,7 @@ void Em203GreaterDaemon::UpdateTargetLines() {
                                                           &mTargetLines[i].mTargetMatrix, 0, 0, 2.0f, 0, 0, -1, 1);
                 atn::EffectManager::GetInstance()->PlayEx(&mAttackLineEffect.mLineEff, -1, 5,
                                                           &mTargetLines[i].mLineMatrix, 0, 0, 1.0f, 0, 0, -1, 1);
-                atn::EffectManager::GetInstance()->mDisableCallback = 0;
+                atn::EffectManager::GetInstance()->SetDisableCallback(0);
             }
             mTargetLines[i].mIsAttackLine = 1;
         } else {

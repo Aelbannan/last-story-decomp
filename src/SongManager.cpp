@@ -114,14 +114,14 @@ void SongManager::Execute() {
             return;
         }
 
-        atn::Vector3 diff = mBgm->mHandle.GetPosition() - player->mPosition;
+        atn::Vector3 diff = mBgm->mHandle.GetPosition() - player->GetPosition();
         float dist = diff.GetLengthXZ();
         if (dist > 0.0f) {
             diff.Normalize();
         }
 
         atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-        atn::Matrix3x4 rot = atn::RotMatrixY(player->mRotation.y);
+        atn::Matrix3x4 rot = atn::RotMatrixY(player->GetRotation().y);
         dir.Transform(rot);
         float dot = diff.Dot(dir);
 

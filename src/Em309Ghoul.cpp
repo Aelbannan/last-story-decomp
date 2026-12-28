@@ -56,7 +56,7 @@ Em309Ghoul::Em309Ghoul(atn::Task* parent, const gs::NpcSetPoint* point)
     mCameraFiles[1].LoadRequest("camera/battle/cm000_em309_01.xsca");
     if (point->mCharaId == db::CHARA_ID_GHOUL) {
         mBoss = 1;
-        mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_GUARD_MOTION;
+        mStatus.mBaseParam.SetParamFlag(CharaParamBase::FLAG_NO_GUARD_MOTION);
     }
 
     atn::Csv csv(point->mUserData, strlen(point->mUserData));
@@ -144,12 +144,12 @@ bool Em309Ghoul::Query() {
         if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentScene() != 0) {
             mCurrentBasePoint = mBasePoints[0];
         }
-        mPointMove.mMovePointType = 1;
+        mPointMove.SetMovePointType(1);
         mActionMode = ACTION_MODE_NORMAL;
         SetControlMode(CONTROL_MODE_ACTION);
         for (mGimmick2058 = GimmickManager::instance_->GetHead(); mGimmick2058 != 0;
-             mGimmick2058 = mGimmick2058->mNext) {
-            if (mGimmick2058->mId == 2058) {
+             mGimmick2058 = mGimmick2058->GetNext()) {
+            if (mGimmick2058->GetId() == 2058) {
                 break;
             }
         }
@@ -361,12 +361,12 @@ void Em309Ghoul::Damaged(AttackInfo& info, int unused) {
         }
         ApplyDamage(info);
         DamagedSub(info);
-        if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+        if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
             return;
         }
         if (mActionMode != ACTION_MODE_DAMAGE_ROLLING && mActionMode != ACTION_MODE_ATTACK_ROLLING &&
             mActionMode != ACTION_MODE_FIT) {
-            atn::Vector3 direction = mPosition - info.mAttacker->mPosition;
+            atn::Vector3 direction = mPosition - info.mAttacker->GetPosition();
             direction.y = 0.0f;
             direction.Normalize();
             if (mCurrentBasePoint != 0) {
@@ -414,7 +414,7 @@ void Em309Ghoul::DamagedSub(AttackInfo& info) {
         mActionState = 0;
         mActionTimer = 0;
     }
-    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
         if (mActionMode == ACTION_MODE_FIT) {
             SetDead();
             mActionState = 0;
@@ -566,7 +566,7 @@ void Em309Ghoul::UpdateMove() {
     atn::Vector3 rotation(mRotation);
     atn::Vector3 position(mPosition);
     atn::Vector3 target;
-    target = mTarget->mPosition;
+    target = mTarget->GetPosition();
     atn::Vector3 difference = target - mPosition;
     float distance = difference.GetLength();
     if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
@@ -780,7 +780,7 @@ void Em309Ghoul::StartShake() {
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 325, 0.0f, 0, 0, 0.1f, 1);
     if (mTarget != 0) {
-        mRotation = atn::GetRotationFromDirection(mTarget->mPosition - mPosition);
+        mRotation = atn::GetRotationFromDirection(mTarget->GetPosition() - mPosition);
     }
 }
 
@@ -908,13 +908,13 @@ void Em309Ghoul::ControlDead() {
             }
         } else {
             GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_CROUCH_OFF, 0, 0);
-            atn::RenderConfig::instance_->mFrameSpeed = 1.0f;
+            atn::RenderConfig::instance_->SetFrameStep(1.0f);
             mDeadDone = 1;
             Deactivate();
             NotifyDefeat();
         }
     } else {
-        atn::RenderConfig::instance_->mFrameSpeed = 0.5f;
+        atn::RenderConfig::instance_->SetFrameStep(0.5f);
         if (mDeadEfpWait > 0) {
             mDeadEfpWait--;
             if (mDeadEfpWait == 0) {
@@ -948,7 +948,7 @@ void Em309Ghoul::ControlDead() {
 
     // Camera of the scene, relative to the model.
     const atn::XSCameraAnimation* anim = mCameraFiles[mDeadKind].GetXsca()->GetInstance(0);
-    atn::Camera camera(GameTask::Order()->mCamera.mDrawCamera);
+    atn::Camera camera(GameTask::Order()->GetCamera().mDrawCamera);
     atn::Matrix3x4 matrix;
     atn::Vector3 position;
     atn::Vector3 target;
@@ -958,7 +958,7 @@ void Em309Ghoul::ControlDead() {
     anim->GetKeyAnimVectorValue(target, atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_X,
                                 atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_Y,
                                 atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_Z, mCameraFrame);
-    matrix = mModel.mPose.mMtx;
+    matrix = mModel.GetMatrix();
     if (mDeadKind) {
         matrix.RotateY((float)M_PI);
     }
@@ -969,10 +969,10 @@ void Em309Ghoul::ControlDead() {
                                    atn::ColliAttribute::FLAG_PASS_CAMERA | atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
         position = entry.mContact;
     } else if (mModel.GetMotionFrame(0) > mModel.GetMotionFrame(0)) {  // BUG: never true, the camera is not slowed down
-        float step = atn::RenderConfig::instance_->mFrameSpeed;
+        float step = atn::RenderConfig::instance_->GetFrameStep();
         mCameraFrame += 0.5f * step;
     } else {
-        float step = atn::RenderConfig::instance_->mFrameSpeed;
+        float step = atn::RenderConfig::instance_->GetFrameStep();
         mCameraFrame += step;
     }
     camera.SetPosition(position);
@@ -1099,9 +1099,9 @@ void Em309Ghoul::UpdateJumpAttack() {
     if (mModel.GetMotionFrame(0) >= 32.0f && mModel.GetMotionFrame(0) <= 45.0f) {
         atn::Vector3 hand = mModel.GetNodeMatrix("righthand")->GetTranslation();
         hand.y -= mJumpTgtOfsetY;
-        atn::Vector3 difference = hand - PlayerManager::instance_->GetCharaTop()->mPosition;
+        atn::Vector3 difference = hand - PlayerManager::instance_->GetCharaTop()->GetPosition();
         float distance = difference.GetLengthXZ();
-        atn::Vector3 rotation(PlayerManager::instance_->GetCharaTop()->mRotation);
+        atn::Vector3 rotation(PlayerManager::instance_->GetCharaTop()->GetRotation());
         float angle = atn::NormalizeAngle(rotation.y - mRotation.y);
         atn::Vector3 offset(0.0f, 0.0f, 0.0f);
         if (atn::Abs(angle) > (float)M_PI / 2.0f) {
@@ -1458,7 +1458,7 @@ bool Em309Ghoul::IsWallBeforePlayer() {
     if (player == 0) {
         return false;
     }
-    target.Set(player->mPosition.x, player->mPosition.z);
+    target.Set(player->GetPosition().x, player->GetPosition().z);
     for (int i = 0; i < 2; i++) {
         if ((mWallEnds[i][1] - mWallEnds[i][0]).Cross(target - mWallEnds[i][0]) *
                     (mWallEnds[i][1] - mWallEnds[i][0]).Cross(own - mWallEnds[i][0]) <
@@ -1474,7 +1474,7 @@ bool Em309Ghoul::IsWallBeforePlayer() {
                 lines[j][1].Set(mWallEnds[j][1].x, 30.0f, mWallEnds[j][1].y);
                 atn::DrawHelper::instance_->DrawLine(lines[j][0], lines[j][1], 5000.0f,
                                                      atn::Color(255.0f, 0.0f, 0.0f, 255.0f).ToArgb());
-                atn::DrawHelper::instance_->DrawLine(player->mPosition, mPosition, 1000.0f,
+                atn::DrawHelper::instance_->DrawLine(player->GetPosition(), mPosition, 1000.0f,
                                                      atn::Color(0.0f, 0.0f, 255.0f, 255.0f).ToArgb());
             }
         }

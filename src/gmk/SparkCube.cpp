@@ -74,7 +74,7 @@ void SparkCube::Start() {
         Update(*GetCurrentModel(), 1);
     }
     const atn::Matrix3x4* mtx = mModel.GetNodeMatrix("model01");
-    mColli.SetMatrix(mtx != 0 ? *mtx : mModel.mPose.mMtx);
+    mColli.SetMatrix(mtx != 0 ? *mtx : mModel.GetMatrix());
     mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
     ScriptParam param(mLocData + 1);
     ScriptTrigger(&param);
@@ -111,7 +111,7 @@ void SparkCube::Execute() {
         Update(*GetCurrentModel(), 1);
     }
     const atn::Matrix3x4* mtx = mModel.GetNodeMatrix("model01");
-    mColli.SetMatrix(mtx != 0 ? *mtx : mModel.mPose.mMtx);
+    mColli.SetMatrix(mtx != 0 ? *mtx : mModel.GetMatrix());
     if (mState >= STATE_EXPLODED) {
         for (unsigned int i = 0; i < mMatAlpha.size(); i++) {
             mMatAlpha[i].Update(&mModelSpark);
@@ -249,7 +249,7 @@ int SparkCube::ScriptTrigger(ScriptParam* param) {
         BattleTask* battle = BattleTask::instance_;
         if (battle != 0) {
             battle->Explode(0, db::GetSkill(mSkillId), battle->GetHitId(),
-                            atn::GetTranslation(mModel.mPose.mMtx), atn::Vector3(0.0f, 0.0f, 0.0f),
+                            atn::GetTranslation(mModel.GetMatrix()), atn::Vector3(0.0f, 0.0f, 0.0f),
                             0.0f, 0, 30, -1, -1, 1.0f);
         }
         mStateTime = mStateChangeFrame[mState] + mStateChangeFrameRand[mState] * RANDOM_RATE();
@@ -287,7 +287,7 @@ int SparkCube::Damaged(GimmickDamageParam* param) {
     }
     if (mId != 48000) {
         if (param->mAttacker == 0 ||
-            (param->mAttacker->mType != CharaTask::TYPE_ENEMY && gManager2 == 0)) {
+            (!param->mAttacker->IsEnemy() && gManager2 == 0)) {
             return 0;
         }
         if (param->mSkill != 0) {
@@ -334,7 +334,7 @@ const atn::ColliBase* SparkCube::GetDamageColli() const {
 }
 
 atn::Vector3 SparkCube::GetCenterPosition() const {
-    return atn::GetTranslation(mModel.mPose.mMtx);
+    return atn::GetTranslation(mModel.GetMatrix());
 }
 
 float SparkCube::GetRadius() const {

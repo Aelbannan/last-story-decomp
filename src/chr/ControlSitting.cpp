@@ -7,21 +7,21 @@ namespace chr {
 ControlSitting::ControlSitting(CharaTask* owner, const atn::Vector3& position, const atn::Vector3& seat,
                                const atn::Vector3& rotation)
     : ControlBase(owner) {
-    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_SITTING;
-    atn::Model& model = mOwner->mModel;
-    model.SetActiveSetNum(1);
-    model.SetMotionWeight(0, 1.0f);
-    model.SetMotionSpeed(0, 1.0f);
-    model.SetMotion(0, 0x78, 0.0f, 0, 0, 0.1f, 1);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_SITTING);
+    atn::Model* model = mOwner->GetModel();
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
+    model->SetMotionSpeed(0, 1.0f);
+    model->SetMotion(0, 0x78, 0.0f, 0, 0, 0.1f, 1);
 
     mStartPosition = position;
-    mStartRotation = mOwner->mRotation;
+    mStartRotation = mOwner->GetRotation();
     mSeatPosition = seat;
     mSeatRotation = rotation;
     mSeatPosition.y = position.y;
     mTimer = 8;
 
-    mOwner->mPosition = position;
+    mOwner->SetPosition(position);
     mOwner->mVelocity = atn::Vector3(0.0f, 0.0f, 0.0f);
     mOwner->SetInertia(0.0f);
     mOwner->ClearTwist();

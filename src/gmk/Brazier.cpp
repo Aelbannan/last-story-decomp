@@ -45,9 +45,9 @@ Brazier* Brazier::SetTask(atn::Task* parent, const gs::GimmickPoint* point) {
     if (parent != 0) {
         Brazier* gimmick = new (MEMORY_TAG_12, "", "", 0) Brazier(parent, point->mGimmickId, point->mNo);
         if (gimmick != 0) {
-            gimmick->mPosition = point->mPosition;
-            gimmick->mRotation = atn::Vector3(0.0f, point->mRotationY, 0.0f);
-            gimmick->mScale = atn::Vector3(1.0f, 1.0f, 1.0f);
+            gimmick->SetPosition(point->mPosition);
+            gimmick->SetRotation(atn::Vector3(0.0f, point->mRotationY, 0.0f));
+            gimmick->SetScale(atn::Vector3(1.0f, 1.0f, 1.0f));
             gimmick->mPoint = point;
         }
         return gimmick;
@@ -154,7 +154,7 @@ void Brazier::Execute() {
         }
         break;
     }
-    mColli.SetMatrix(mModel.mPose.mMtx);
+    mColli.SetMatrix(mModel.GetMatrix());
 }
 
 void Brazier::Draw() {
@@ -252,7 +252,7 @@ int Brazier::ScriptTrigger(ScriptParam* param) {
         UpdateMotion(&mModelCrush);
         mModel.SetMotionFrame(0, 0.0f);
         mModelCrush.SetMotionFrame(0, 0.0f);
-        mColli.SetMatrix(mModel.mPose.mMtx);
+        mColli.SetMatrix(mModel.GetMatrix());
         mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
         atn::EffectManager::instance_->SetKind(1);
         atn::EffectManager::instance_->GroupClear(this, 1, 0);
@@ -367,7 +367,7 @@ bool Brazier::CanReset() {
     atn::Vector3 pos(mPosition);
     atn::Vector3 pointPos(mPoint->mPosition);
     float dist = 10.0f;
-    const atn::Frustum& frustum = GameTask::Order()->mCamera.mCamera.mFrustum;
+    const atn::Frustum& frustum = GameTask::Order()->GetCamera().mCamera.GetFrustum();
     sphere.mCenter = pos;
     sphere.mRadius = dist;
     if (frustum.IsInside(sphere) != 0) {
@@ -383,10 +383,10 @@ bool Brazier::CanReset() {
             if (player->IsFreezeTask()) {
                 continue;
             }
-            if ((pos - player->mPosition).GetSquareLength() < dist * dist) {
+            if ((pos - player->GetPosition()).GetSquareLength() < dist * dist) {
                 return false;
             }
-            if ((pointPos - player->mPosition).GetSquareLength() < dist * dist) {
+            if ((pointPos - player->GetPosition()).GetSquareLength() < dist * dist) {
                 return false;
             }
         }
@@ -396,10 +396,10 @@ bool Brazier::CanReset() {
             if (!enemy->IsLiving()) {
                 continue;
             }
-            if ((pos - enemy->mPosition).GetSquareLength() < dist * dist) {
+            if ((pos - enemy->GetPosition()).GetSquareLength() < dist * dist) {
                 return false;
             }
-            if ((pointPos - enemy->mPosition).GetSquareLength() < dist * dist) {
+            if ((pointPos - enemy->GetPosition()).GetSquareLength() < dist * dist) {
                 return false;
             }
         }
@@ -414,10 +414,10 @@ bool Brazier::CanReset() {
             if (chara == 0 || player->mValid == 0) {
                 continue;
             }
-            if ((pos - chara->mPosition).GetSquareLength() < dist * dist) {
+            if ((pos - chara->GetPosition()).GetSquareLength() < dist * dist) {
                 return false;
             }
-            if ((pointPos - chara->mPosition).GetSquareLength() < dist * dist) {
+            if ((pointPos - chara->GetPosition()).GetSquareLength() < dist * dist) {
                 return false;
             }
         }

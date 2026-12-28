@@ -101,7 +101,7 @@ void Em002_01BlackSkelton::Execute() {
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) && mDragTargetPlayer != 0) {
                 ChangeAction(2);
                 StartDragging(mDragTargetPlayer);
-                switch (db::GetPlayerTypeFromCharaId(mDragTargetPlayer->mCharaId)) {
+                switch (db::GetPlayerTypeFromCharaId(mDragTargetPlayer->GetCharaId())) {
                 case db::PLAYER_TYPE_QUARK:
                     GameTask::instance_->SetLocalFlag(240, 1);
                     break;
@@ -152,7 +152,7 @@ void Em002_01BlackSkelton::Execute() {
     }
     std::vector<PlayerTask*>::iterator it = mDraggedPlayers.begin();
     while (it != mDraggedPlayers.end()) {
-        if (((*it)->mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD) {
+        if (!(*it)->GetStatus()->CheckCondition(CharaStatus::COND_DEAD)) {
             it = mDraggedPlayers.erase(it);
         } else {
             ++it;
@@ -189,7 +189,7 @@ void Em002_01BlackSkelton::SaveDraggedChara(CharaTask* chara) {
     if (index > 2) {
         index = 2;
     }
-    int charaId = chara->mCharaId;
+    int charaId = chara->GetCharaId();
     const CharaFlag* flags = sCharaFlags[index];
     bool found = false;
     for (int i = 0; i < 6; i++) {
@@ -231,8 +231,8 @@ void Em002_01BlackSkelton::UpdateSearch() {
             }
         }
         if (!dragged && chara->IsRunning() &&
-            (chara->mCharaFlags & CHARA_FLAG_UNTARGETABLE) != CHARA_FLAG_UNTARGETABLE && chara->mAiNo != 0 &&
-            (chara->mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD && chara->IsControlEnd()) {
+            !chara->IsUntargetable() && chara->GetAiNo() != 0 &&
+            chara->GetStatus()->CheckCondition(CharaStatus::COND_DEAD) && chara->IsControlEnd()) {
             target = chara;
             break;
         }
@@ -240,9 +240,10 @@ void Em002_01BlackSkelton::UpdateSearch() {
     if (target != 0) {
         GimmickCommon* nearest = 0;
         float nearestLength = 1.0e16f;
-        for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
-            if (gimmick->IsActive() && gimmick->mKind == GimmickCommon::KIND_SKELTONS_MIRROR) {
-                float length = (gimmick->mPosition - target->mPosition).GetSquareLength();
+        for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
+             gimmick = gimmick->GetNext()) {
+            if (gimmick->IsActive() && gimmick->GetKind() == GimmickCommon::KIND_SKELTONS_MIRROR) {
+                float length = (gimmick->GetPosition() - target->GetPosition()).GetSquareLength();
                 if (length < nearestLength) {
                     nearest = gimmick;
                     nearestLength = length;
@@ -265,7 +266,7 @@ void Em002_01BlackSkelton::UpdateDrag() {
                 mActionState = 1;
                 atn::Vector3 position(0.0f, 0.0f, 5.0f);
                 position.Transform(atn::RotMatrix('y', mCoffin->mRotation.y));
-                position += mCoffin->mPosition;
+                position += mCoffin->GetPosition();
                 MoveToPosition(position, 0, -1.0f * mCoffin->mRotation.y, -1.0f);
             } else {
                 StartVanish(0);
@@ -274,7 +275,7 @@ void Em002_01BlackSkelton::UpdateDrag() {
     } else if (mActionState == 1) {
         atn::Vector3 rotation = mRotation;
         mPointMove.Update();
-        atn::Vector3 velocity = mPointMove.mMoveVector;
+        atn::Vector3 velocity = mPointMove.GetMoveVector();
         float speed = velocity.GetLength();
         if (speed > 1.0f) {
             rotation = atn::GetRotationFromDirection(velocity.GetNormalize());
@@ -291,7 +292,7 @@ void Em002_01BlackSkelton::UpdateDrag() {
 void Em002_01BlackSkelton::UpdateEnterCoffin() {
     atn::Vector3 position(0.0f, 0.0f, -50.0f);
     position.Transform(atn::RotMatrix('y', mCoffin->mRotation.y));
-    position += mCoffin->mPosition;
+    position += mCoffin->GetPosition();
     atn::Vector3 move(position.x - mPosition.x, 0.0f, position.z - mPosition.z);
     float length = move.GetLength();
     if (length > 0.0001f) {
@@ -303,8 +304,8 @@ void Em002_01BlackSkelton::UpdateEnterCoffin() {
         mRotation = atn::GetRotationFromDirection(move.GetNormalize());
         mRotation.y += M_PI;
     } else {
-        mDragTarget->mStatus.ResetHpMp();
-        switch (db::GetPlayerTypeFromCharaId(mDragTarget->mCharaId)) {
+        mDragTarget->GetStatus()->ResetHpMp();
+        switch (db::GetPlayerTypeFromCharaId(mDragTarget->GetCharaId())) {
         case db::PLAYER_TYPE_QUARK:
             GameTask::instance_->SetLocalFlag(30, 1);
             break;
@@ -335,10 +336,10 @@ void Em002_01BlackSkelton::StartAppearBefore(PlayerTask* chara, GimmickCommon* g
     mInactive = 0;
     mStatus.ResetHpMp();
     atn::Vector3 offset(0.0f, 0.0f, 12.0f);
-    offset.Transform(atn::RotMatrix('y', chara->mRotation.y));
-    mRotation = chara->mRotation;
+    offset.Transform(atn::RotMatrix('y', chara->GetRotation().y));
+    mRotation = chara->GetRotation();
     mRotation.y += M_PI;
-    mPosition = chara->mPosition + offset;
+    mPosition = chara->GetPosition() + offset;
     Update();
     gmk::ScriptParam param(gmk::Coffin::STATE_OPEN_START);
     mCoffin->ScriptTrigger(&param);

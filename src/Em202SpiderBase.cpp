@@ -154,7 +154,7 @@ Em202SpiderBase::~Em202SpiderBase() {}
 bool Em202SpiderBase::Query() {
     if (!IsLoading() && (mGimmick == 0 || mGimmick->IsQueriedTask()) && !mUc001Efp.IsLoading() &&
         !mSk002dEfp.IsLoading() && !mUc007Efp.IsLoading() && !mParamFile.IsLoading()) {
-        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mScene != 0) {
+        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->GetCurrentScene() != 0) {
             atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
             do {
                 const char* cell = csv.GetNextCell();
@@ -376,7 +376,7 @@ void Em202SpiderBase::DamagedSub(AttackInfo& info) {
         mNeedleChargeSound.Stop(15, 0);
         atn::EffectManager::instance_->GroupClear(this, 200, 0);
     }
-    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
         StartDeath();
     } else if (info.mSkill != 0 && info.mSkill->mId == db::SKILL_ID_SHADOW_STITCH) {
         StartStun();
@@ -404,7 +404,7 @@ void Em202SpiderBase::UpdateMove() {
     atn::Vector3 rotation;
     if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         mPointMove.Update();
-        atn::Vector3 move(mPointMove.mMoveVector);
+        atn::Vector3 move(mPointMove.GetMoveVector());
         distance = move.GetLength();
         if (distance > 0.0001f) {
             rotation = atn::GetRotationFromDirection(move.GetNormalize());
@@ -438,7 +438,7 @@ void Em202SpiderBase::SelectAction() {
             return;
         }
     }
-    atn::Vector3 difference = mTarget->mPosition - mPosition;
+    atn::Vector3 difference = mTarget->GetPosition() - mPosition;
     float distance = difference.GetLengthXZ();
     if (mNeedleTimer < 0) {
         SetControlMode(CONTROL_MODE_ACTION);
@@ -564,7 +564,7 @@ void Em202SpiderBase::UpdateTurn() {
 
 void Em202SpiderBase::UpdateApproach() {
     atn::Vector3 rotation;
-    atn::Vector3 difference = mTarget->mPosition - mPosition;
+    atn::Vector3 difference = mTarget->GetPosition() - mPosition;
     float distance = difference.GetLengthXZ();
     rotation = atn::GetRotationFromDirection(difference);
     float tackleDistance = GetTackleDistance();
@@ -595,7 +595,7 @@ void Em202SpiderBase::UpdateKeepDistance() {
     float distance;
     float rate = 1.0f;
     atn::Vector3 rotation;
-    atn::Vector3 difference = mTarget->mPosition - mPosition;
+    atn::Vector3 difference = mTarget->GetPosition() - mPosition;
     distance = difference.GetLengthXZ();
     rotation = atn::GetRotationFromDirection(difference);
     if (mDamagedCount >= mEscapeCount && !mBasePoints.empty()) {
@@ -694,7 +694,7 @@ void Em202SpiderBase::StartTackle(CharaTask* target) {
         SetControlMode(CONTROL_MODE_PROGRAM);
         mCtrlModeSub = CTRL_SUB_ATTACK;
         mHitId = BattleTask::instance_->GetHitId();
-        atn::Vector3 position(target->mPosition);
+        atn::Vector3 position(target->GetPosition());
         mRotation = atn::GetRotationFromDirection((position - mPosition).GetNormalize());
         mRotation.x = 0.0f;
         mRotation.z = 0.0f;
@@ -715,7 +715,7 @@ void Em202SpiderBase::StartNeedle(CharaTask* target) {
         mActionMode = ACTION_MODE_NEEDLE;
         SetControlMode(CONTROL_MODE_ACTION);
         ResetAction();
-        atn::Vector3 position(target->mPosition);
+        atn::Vector3 position(target->GetPosition());
         atn::Vector3 rotation = atn::GetRotationFromDirection((position - mPosition).GetNormalize());
         mRotation.x = 0.0f;
         mRotation.y = rotation.y;
@@ -734,7 +734,7 @@ int Em202SpiderBase::StartTurn(CharaTask* target, int mode) {
         return 0;
     }
     mTurnStartRotation = mRotation.y;
-    mTurnEndRotation = atn::GetRotationFromDirection(target->mPosition - mPosition).y;
+    mTurnEndRotation = atn::GetRotationFromDirection(target->GetPosition() - mPosition).y;
     float angle = atn::NormalizeAngle(mTurnEndRotation - mTurnStartRotation);
     if (-PI / 8.0f < angle && angle < PI / 8.0f) {
         return 0;

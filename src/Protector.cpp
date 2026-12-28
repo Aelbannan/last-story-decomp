@@ -51,9 +51,9 @@ Protector::Protector(int kind, int number, int slot, CharaTask* owner, CostumeEd
     if (strlen(name.c_str()) != 0) {
         char file[64];
         strcpy(file, name.c_str());
-        int type = db::GetPlayerTypeFromCharaId(owner->mCharaId);
+        int type = db::GetPlayerTypeFromCharaId(owner->GetCharaId());
         if (chara != 0) {
-            type = db::GetPlayerTypeFromCharaId(chara->mCharaId);
+            type = db::GetPlayerTypeFromCharaId(chara->GetCharaId());
         }
         if (owner->IsMainChara() && !mDress) {
             file[4] = '1';
@@ -63,7 +63,7 @@ Protector::Protector(int kind, int number, int slot, CharaTask* owner, CostumeEd
         LoadRequest(path);
     }
     if (Config::instance_->mRandomEquip && kind == 0) {
-        int type = db::GetPlayerTypeFromCharaId(mOwner->mCharaId);
+        int type = db::GetPlayerTypeFromCharaId(mOwner->GetCharaId());
         if (type < Inventory::PARTY_MAX) {
             int* colors = Inventory::instance_->mColors[type].mColorNos;
             for (int i = 0; i < 8; i++) {
@@ -128,7 +128,7 @@ void Protector::LoadEditDatabase() {
             char path[256];
             char name[256];
             strcpy(name, csv.GetNextCell());
-            int type = db::GetPlayerTypeFromCharaId(mOwner->mCharaId);
+            int type = db::GetPlayerTypeFromCharaId(mOwner->GetCharaId());
             switch (mKind) {
                 case 0:
                 case 1:
@@ -168,7 +168,7 @@ void Protector::LoadModel() {
             model = csv.GetNextCell();
             material = csv.GetNextCell();
             if (!mDress) {
-                int type = db::GetPlayerTypeFromCharaId(mOwner->mCharaId);
+                int type = db::GetPlayerTypeFromCharaId(mOwner->GetCharaId());
                 model = atn::FileGetNameWithoutExtension(atn::FileGetLeaf(model));
                 switch (mKind) {
                     case 0:
@@ -261,7 +261,7 @@ void Protector::LoadModel() {
     if (mKind < 4) {
         mEditInfo.reset(new (MEMORY_TAG_6, "", "", 0) db::CostumeEditInfo);
         ParseCostumeEditInfo(*mEditInfo, mDatabaseFile.GetBuffer(), mDatabaseFile.GetSize());
-        int type = db::GetPlayerTypeFromCharaId(mOwner->mCharaId);
+        int type = db::GetPlayerTypeFromCharaId(mOwner->GetCharaId());
         if (mColor && type < Inventory::PARTY_MAX && mEditParam != 0 && !mHidden && !mCovered && !mDress) {
             std::string name(mDatabaseFile.GetName());
             name = atn::FileGetNameWithoutExtension(atn::FileGetLeaf(name));
@@ -358,9 +358,9 @@ void Protector::HideOwnerParts() {
     if (!mEditInfo || mOwner == 0) {
         return;
     }
-    atn::Model& model = mOwner->mModel;
-    std::string name = atn::FileGetLeaf(model.GetName()).substr(0, 6);
-    model.SetMaterialVisibleAll(1);
+    atn::Model* model = mOwner->GetModel();
+    std::string name = atn::FileGetLeaf(model->GetName()).substr(0, 6);
+    model->SetMaterialVisibleAll(1);
     for (int i = 0; i < mEditInfo->mBodyHideNum; i++) {
         int visible = 1;
         for (int j = 0; j < mEditInfo->GetBodyHideOptionNum(i); j++) {
@@ -371,14 +371,14 @@ void Protector::HideOwnerParts() {
             }
         }
         std::string material = name + mEditInfo->mBodyHides[i].mMaterial.c_str();
-        model.SetMaterialVisible(material.c_str(), visible);
+        model->SetMaterialVisible(material.c_str(), visible);
     }
-    if (db::GetPlayerTypeFromCharaId(mOwner->mCharaId) == db::PLAYER_TYPE_ELZA) {
-        model.SetNodeVisible("op_hane", !db::IsArmorDress(mParam));
+    if (db::GetPlayerTypeFromCharaId(mOwner->GetCharaId()) == db::PLAYER_TYPE_ELZA) {
+        model->SetNodeVisible("op_hane", !db::IsArmorDress(mParam));
     }
-    if (db::GetPlayerTypeFromCharaId(mOwner->mCharaId) == db::PLAYER_TYPE_KANAN) {
-        model.SetNodeVisible("op_necklace01", !db::IsArmorDress(mParam));
-        model.SetNodeVisible("op_necklace02", !db::IsArmorDress(mParam));
+    if (db::GetPlayerTypeFromCharaId(mOwner->GetCharaId()) == db::PLAYER_TYPE_KANAN) {
+        model->SetNodeVisible("op_necklace01", !db::IsArmorDress(mParam));
+        model->SetNodeVisible("op_necklace02", !db::IsArmorDress(mParam));
     }
 }
 
@@ -419,7 +419,7 @@ void Protector::UpdateModel() {
             break;
         case 4: {
             if (mParentMtx == 0) {
-                mParentMtx = mOwner->mModel.GetNodeMatrix("leftarmwepoint");
+                mParentMtx = mOwner->GetModel()->GetNodeMatrix("leftarmwepoint");
             }
             atn::Matrix3x4 matrix = *mParentMtx;
             atn::Matrix3x4 scaleMatrix = atn::ScaleMatrix(mScale);
@@ -436,14 +436,14 @@ void Protector::DrawModel() {
         return;
     }
     if (mOwner != 0) {
-        mModel.mAttributes |= atn::ModelBase::ATTRIBUTE_10000;
-        mModel.mScene = mOwner->mModel.GetScene();
+        mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_10000);
+        mModel.mScene = mOwner->GetModel()->GetScene();
         if (mModel.GetScene() != 0) {
-            const atn::ModelBase* model = &mOwner->mModel;
+            const atn::ModelBase* model = mOwner->GetModel();
             mModel.mLightCoverage = mModel.GetScene()->GetCoverageMap(model->GetBoundSphere());
         }
     } else {
-        mModel.mAttributes &= ~atn::ModelBase::ATTRIBUTE_10000;
+        mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_10000);
         mModel.mLightCoverage = 0;
     }
     mModel.DrawRegister();
@@ -456,9 +456,9 @@ void Protector::CreateMatrixMap() {
     }
     int nodeCount = chunk->mNodeCount;
     mNodeNo.Create(nodeCount, MEMORY_TAG_6, "");
-    const atn::Model& model = mOwner->mModel;
+    const atn::Model* model = mOwner->GetModel();
     for (int i = 0; i < nodeCount; i++) {
-        int nodeNo = model.GetNodeNoByCrc(mModel.mLod[0].mChunk->mNodes[i]->mNameCrc, 0);
+        int nodeNo = model->GetNodeNoByCrc(mModel.mLod[0].mChunk->mNodes[i]->mNameCrc, 0);
         mNodeNo[i] = nodeNo;
     }
 }
@@ -467,15 +467,15 @@ void Protector::StartEffect() {
     if (mKind != 0) {
         return;
     }
-    int type = mOwner != 0 ? db::GetPlayerTypeFromCharaId(mOwner->mCharaId) : -1;
+    int type = mOwner != 0 ? db::GetPlayerTypeFromCharaId(mOwner->GetCharaId()) : -1;
     if (gManager2 != 0) {
-        if (mOwner == 0 || mOwner->mStatus.mArmorEffect == 0) {
+        if (mOwner == 0 || mOwner->GetStatus()->mArmorEffect == 0) {
             StopEffect(1);
             return;
         }
     } else {
         if (type < 0 || type >= Inventory::PARTY_MAX || Inventory::instance_ == 0 ||
-            Inventory::instance_->mStatus[type].mArmorEffect == 0) {
+            Inventory::instance_->GetPlayerStatusInfo(type).mArmorEffect == 0) {
             StopEffect(1);
             return;
         }
@@ -494,28 +494,28 @@ void Protector::StartEffect() {
     mEffectTime = 20;
     int no;
     if (gManager2 != 0) {
-        no = mOwner->mStatus.mArmorEffect - 1;
+        no = mOwner->GetStatus()->mArmorEffect - 1;
     } else {
-        no = Inventory::instance_->mStatus[type].mArmorEffect - 1;
+        no = Inventory::instance_->GetPlayerStatusInfo(type).mArmorEffect - 1;
     }
     if (GameTask::instance_ != 0 && GameTask::instance_->IsOpenCampMenu()) {
         atn::EffectManager::instance_->mDirector.mDrawGroup = 1;
-        atn::EffectManager::instance_->mDirector.mKind = 6;
+        atn::EffectManager::instance_->SetKind(6);
     } else {
-        atn::EffectManager::instance_->mDirector.mKind = 2;
+        atn::EffectManager::instance_->SetKind(2);
     }
     mEffect = 1;
     atn::EffectManager::instance_->GroupClear(this, 0, 1);
     atn::eff::nbEffGroup(this, 0);
     if (BattleTask::instance_ != 0) {
-        atn::EffectManager::instance_->PlayEfp(BattleTask::instance_->mProtectorEfp[no], &mOwner->mModel,
+        atn::EffectManager::instance_->PlayEfp(BattleTask::instance_->mProtectorEfp[no], mOwner->GetModel(),
                                                atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f);
     }
     if (GameTask::instance_ != 0 && GameTask::instance_->IsOpenCampMenu()) {
-        atn::EffectManager::instance_->mDirector.mKind = 0;
+        atn::EffectManager::instance_->SetKind(0);
         atn::EffectManager::instance_->mDirector.mDrawGroup = 0;
     } else {
-        atn::EffectManager::instance_->mDirector.mKind = 0;
+        atn::EffectManager::instance_->SetKind(0);
     }
 }
 
@@ -528,9 +528,9 @@ void Protector::StopEffect(int stop) {
 }
 
 void Protector::DisableShadow() {
-    mModel.mAttributes &= ~atn::ModelBase::ATTRIBUTE_SHADOW_CASTER;
+    mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_SHADOW_CASTER);
 }
 
 void Protector::EnableShadow() {
-    mModel.mAttributes |= atn::ModelBase::ATTRIBUTE_SHADOW_CASTER;
+    mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_SHADOW_CASTER);
 }

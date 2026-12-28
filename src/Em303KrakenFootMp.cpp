@@ -52,7 +52,7 @@ inline void Em303KrakenFootMp::StartAppearAction() {
 inline void Em303KrakenFootMp::StartSwing() {
     ChangeActionMode(ACTION_MODE_SWING);
     StartMotion(322, 0.0f, 0, 1);
-    atn::Vector3 diff(mTarget->mPosition.x - mPosition.x, 0.0f, mTarget->mPosition.z - mPosition.z);
+    atn::Vector3 diff(mTarget->GetPosition().x - mPosition.x, 0.0f, mTarget->GetPosition().z - mPosition.z);
     float angle = atn::GetRotationFromDirection(diff).y;
     if (mModel.GetMotionFrame(0) < 10.0f) {
         return;
@@ -63,7 +63,7 @@ inline void Em303KrakenFootMp::StartSwing() {
 inline void Em303KrakenFootMp::StartPound() {
     ChangeActionMode(ACTION_MODE_POUND);
     StartMotion(333, 0.0f, 0, 1);
-    atn::Vector3 diff(mTarget->mPosition.x - mPosition.x, 0.0f, mTarget->mPosition.z - mPosition.z);
+    atn::Vector3 diff(mTarget->GetPosition().x - mPosition.x, 0.0f, mTarget->GetPosition().z - mPosition.z);
     float angle = atn::GetRotationFromDirection(diff).y;
     if (mModel.GetMotionFrame(0) < 10.0f) {
         return;
@@ -82,7 +82,7 @@ inline void Em303KrakenFootMp::Move() {
     atn::Vector3 rotation = mRotation;
     if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         mPointMove.Update();
-        atn::Vector3 move = mPointMove.mMoveVector;
+        atn::Vector3 move = mPointMove.GetMoveVector();
         power = move.GetLength();
         if (power > 0.0001f) {
             rotation = atn::GetRotationFromDirection(move.GetNormalize());
@@ -100,7 +100,7 @@ Em303KrakenFootMp::Em303KrakenFootMp(atn::Task* parent, const gs::NpcSetPoint* p
       mDebugDisp(0) {
     mStatus.mImmuneCondition |= CharaStatus::COND_STONE;
     mStatus.mImmuneCondition |= CharaStatus::COND_STOP;
-    mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_WATER_EFFECT;
+    mStatus.mBaseParam.SetParamFlag(CharaParamBase::FLAG_NO_WATER_EFFECT);
     char path[0x100];
     const char* name = strstr(point->mUserData, "db_name=");
     if (name != 0) {
@@ -143,10 +143,10 @@ bool Em303KrakenFootMp::Query() {
     mStatus.mImmuneCondition |= CharaStatus::COND_GATHERING_SLOW | CharaStatus::COND_STOP | CharaStatus::COND_SLIP;
     unsigned int size = mParamFile.GetSize();
     ReadParameter(mParamFile.GetBuffer(), size);
-    mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_KYORO;
+    mStatus.mBaseParam.SetParamFlag(CharaParamBase::FLAG_NO_KYORO);
     mCharaFlags |= CHARA_FLAG_PASS_WALLS;
-    mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_OTTOTTO | CharaParamBase::FLAG_NO_FALL;
-    mPointMove.mMovePointType = 1;
+    mStatus.mBaseParam.SetParamFlag(CharaParamBase::FLAG_NO_OTTOTTO | CharaParamBase::FLAG_NO_FALL);
+    mPointMove.SetMovePointType(1);
     ChangeActionMode(ACTION_MODE_NORMAL);
     return true;
 }
@@ -386,7 +386,7 @@ void Em303KrakenFootMp::SelectAction() {
     switch (mActionState) {
     case 0:
         if (mActionTimer > 30) {
-            atn::Vector3 diff = mTarget->mPosition - mPosition;
+            atn::Vector3 diff = mTarget->GetPosition() - mPosition;
             diff.y = 0.0f;
             if (diff.GetLength() < 30.0f) {
                 StartSwing();
@@ -402,7 +402,7 @@ void Em303KrakenFootMp::SelectAction() {
         break;
     case 1:
         if (mTarget != 0) {
-            float distance = (mTarget->mPosition - mPosition).GetLength();
+            float distance = (mTarget->GetPosition() - mPosition).GetLength();
             switch (mNextAttackMode) {
             case 8:
                 if (distance < 60.0f) {

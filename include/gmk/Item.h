@@ -17,7 +17,7 @@ public:
         mDropItem = DropItem::SetTask(this, 18000, mNo + 8000);
         mDropItem->SetTaskPause(1);
         mDropItem->SetPosition(mPoint->mPosition);
-        mDropItem->mRotation = atn::Vector3(0.0f, mPoint->mRotationY, 0.0f);
+        mDropItem->SetRotation(atn::Vector3(0.0f, mPoint->mRotationY, 0.0f));
         mDropItem->Slot24(mPoint->mIntParams[0], 0);
         mDropItem->mFallToGround = 0;
     }

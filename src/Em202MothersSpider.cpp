@@ -49,7 +49,7 @@ bool Em202MothersSpider::Query() {
     }
     if (!IsLoading() && (mGimmick == 0 || mGimmick->IsQueriedTask()) && !mBd003Efp.IsLoading() &&
         !mUc007Efp.IsLoading() && !mSk002dEfp.IsLoading() && !mParamFile.IsLoading() && !loading) {
-        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mScene != 0) {
+        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->GetCurrentScene() != 0) {
             atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
             do {
                 const char* cell = csv.GetNextCell();
@@ -123,7 +123,7 @@ bool Em202MothersSpider::Query() {
 
 void Em202MothersSpider::Execute() {
     UpdateTarget();
-    if ((mStatus.mCondition & CharaStatus::COND_SILENCE) == CharaStatus::COND_SILENCE) {
+    if (mStatus.IsSilence()) {
         PlayerTask* player = PlayerManager::instance_->GetPlayerByType(db::PLAYER_TYPE_MANAMIA);
         if (player != 0 && player->IsLiving()) {
             mStatus.SetConditionWithTime(CharaStatus::COND_SILENCE, 10, 0);
@@ -131,20 +131,20 @@ void Em202MothersSpider::Execute() {
     }
     if (mCanCutThreads > 0) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-        if (player != 0 && player->mSkill != 0) {
-            if (player->mCtrlMode == CONTROL_MODE_PROGRAM && player->mCtrlModeSub == CTRL_SUB_CHARGE_ATTACK) {
+        if (player != 0 && player->GetSkill() != 0) {
+            if (player->GetCtrlMode() == CONTROL_MODE_PROGRAM && player->GetCtrlModeSub() == CTRL_SUB_CHARGE_ATTACK) {
                 chr::ControlBase* control = player->mControl.get();
                 if (control != 0 && control->IsHitDone() != 0 && mCheckThreadCut != 0) {
                     mCheckThreadCut = 0;
                     bool hit = false;
                     for (int i = 0; i < 4; i++) {
                         if (mThreads[i].mActive != 0) {
-                            float radius = 0.7f * player->mSkill->mEffect.mRadius;
+                            float radius = 0.7f * player->GetSkill()->mEffect.mRadius;
                             atn::Segment segment;
                             atn::Vector3 start =
                                 mThreads[i].mChara->GetModel()->GetNodeMatrix("spine")->GetTranslation();
                             atn::Vector3 end = mModel.GetNodeMatrix("head")->GetTranslation();
-                            atn::Vector3 position(player->mPosition);
+                            atn::Vector3 position(player->GetPosition());
                             start.y = 0.0f;
                             end.y = 0.0f;
                             position.y = 0.0f;
@@ -240,7 +240,7 @@ void Em202MothersSpider::Execute() {
     }
     for (unsigned int i = 0; i < mCaughtCharas.size(); i++) {
         if (!mCaughtCharas[i]->HasBufferedSkill(156, 0) && !mCaughtCharas[i]->HasBufferedSkill(160, 0)) {
-            mCaughtCharas[i]->mStatus.mBaseParam.mHPRecovery -= mDamageRate;
+            mCaughtCharas[i]->GetStatus()->mBaseParam.mHPRecovery -= mDamageRate;
         }
     }
     UpdateStatus();
@@ -270,7 +270,7 @@ void Em202MothersSpider::Execute() {
 }
 
 void Em202MothersSpider::Damaged(AttackInfo& info, int unused) {
-    if (IsAttackMagic(info.mSkill) && info.mAttacker->mType == TYPE_FRIEND && !IsCaught(info.mAttacker) &&
+    if (IsAttackMagic(info.mSkill) && info.mAttacker->IsFriend() && !IsCaught(info.mAttacker) &&
         info.mSkill->mAttributes[4] > 0.0f) {
         info.mResult.mAmount = 0;
         info.mHitEffectType = info.mSkill->mHitEffectType;
@@ -340,7 +340,7 @@ void Em202MothersSpider::DamagedSub(AttackInfo& info) {
     if (mActionMode == ACTION_MODE_STOP) {
         info.mForce *= 0.0f;
     }
-    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
         StartDead();
         mSoundHandle.Stop(0, 0);
     }
@@ -348,7 +348,7 @@ void Em202MothersSpider::DamagedSub(AttackInfo& info) {
 
 int Em202MothersSpider::GetMagicGuardType(CharaTask* attacker, const db::Skill* skill, const atn::Vector3& position,
                                           const atn::Vector3& direction) const {
-    if (IsAttackMagic(skill) && attacker->mType == TYPE_FRIEND && !IsCaught(attacker) && skill->mAttributes[4] > 0.0f) {
+    if (IsAttackMagic(skill) && attacker->IsFriend() && !IsCaught(attacker) && skill->mAttributes[4] > 0.0f) {
         return 3;
     }
     return 0;
@@ -379,7 +379,7 @@ void Em202MothersSpider::UpdateMove() {
     atn::Vector3 rotation(mRotation);
     if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         mPointMove.Update();
-        atn::Vector3 move(mPointMove.mMoveVector);
+        atn::Vector3 move(mPointMove.GetMoveVector());
         distance = move.GetLength();
         if (distance > 0.0001f) {
             rotation = atn::GetRotationFromDirection(move.GetNormalize());
@@ -407,7 +407,7 @@ void Em202MothersSpider::UpdateMove() {
 
 void Em202MothersSpider::SelectAction() {
     if (!mCaughtCharas.empty()) {
-        if ((mCaughtCharas[0]->mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+        if (mCaughtCharas[0]->GetStatus()->CheckCondition(CharaStatus::COND_DEAD)) {
             mMustSpitOut = 1;
         }
         if (mMustSpitOut != 0) {
@@ -417,10 +417,10 @@ void Em202MothersSpider::SelectAction() {
         }
     }
     if (mTarget != 0 && mActionTimer >= mWaitTime) {
-        if (mThreadWait <= 0 && (mStatus.mCondition & CharaStatus::COND_SILENCE) != CharaStatus::COND_SILENCE &&
+        if (mThreadWait <= 0 && !mStatus.IsSilence() &&
             mCaughtCharas.empty()) {
             StartMoveThread();
-        } else if ((mTarget->mPosition - mPosition).GetLengthXZ() <= mAttackDist) {
+        } else if ((mTarget->GetPosition() - mPosition).GetLengthXZ() <= mAttackDist) {
             if (mTackleCount % 5 == 0) {
                 StartAttack();
             } else {
@@ -437,16 +437,16 @@ void Em202MothersSpider::StartSwallow() {
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 328, 0.0f, 0, 0, 0.1f, 1);
-    atn::Vector3 direction = mCaughtChara->mPosition - mPosition;
+    atn::Vector3 direction = mCaughtChara->GetPosition() - mPosition;
     direction.Normalize();
     mRotation = atn::GetRotationFromDirection(direction);
     mCanCutThreads = 0;
     atn::EffectManager::instance_->GroupClear(&mThreads[0], 103, 1);
     mCaughtChara->SetPosition(mPosition + direction * 45.0f);
-    mCaughtChara->mRotation = atn::GetRotationFromDirection(direction);
+    mCaughtChara->SetRotation(atn::GetRotationFromDirection(direction));
     mCaughtChara->StartThreadDead(this);
     int id;
-    if (mCaughtChara->mType == TYPE_PLAYER) {
+    if (mCaughtChara->IsPlayer()) {
         id = -1;
         if (!GameTask::instance_->GetLocalFlag(230)) {
             GameTask::instance_->SetLocalFlag(230, 1);
@@ -454,7 +454,7 @@ void Em202MothersSpider::StartSwallow() {
             GameTask::instance_->SetLocalFlag(234, 1);
         }
     } else {
-        id = mCaughtChara->mScriptID;
+        id = mCaughtChara->GetScriptId();
         if (!GameTask::instance_->GetLocalFlag(231)) {
             GameTask::instance_->SetLocalFlag(231, 1);
         } else {
@@ -517,7 +517,7 @@ void Em202MothersSpider::StartSpitOut() {
 // Tells the scripts that the player (232) or a friend (233) was spat out; returns whether it is the first time. The
 // caller does not use the result: it is inferred from the code of 0x8027C38C.
 inline bool Em202MothersSpider::SetSpitOutFlag(const CharaTask* chara) {
-    if (chara->mType == TYPE_PLAYER) {
+    if (chara->IsPlayer()) {
         if (!GameTask::instance_->GetLocalFlag(232)) {
             GameTask::instance_->SetLocalFlag(232, 1);
             return true;
@@ -573,7 +573,8 @@ void Em202MothersSpider::UpdateSpitOut() {
                         mCaughtCharas[i]->mSwallowed = 0;
                         mCaughtCharas[i]->SetAttachMatrix(0);
                         mCaughtCharas[i]->SetPosition(position);
-                        mCaughtCharas[i]->mStatus.SetConditionChange(CharaStatus::COND_BETOBETO, 300, 0, 0, 0, 0, 1);
+                        mCaughtCharas[i]->GetStatus()->SetConditionChange(CharaStatus::COND_BETOBETO, 300, 0, 0, 0, 0,
+                                                                          1);
                         mCaughtCharas[i]->ResetControl(0, 0, 0);
                         mCaughtCharas[i]->StartKnockdown(direction * 25.0f, -1, 0);
                         SetSpitOutFlag(mCaughtCharas[i]);

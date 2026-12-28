@@ -56,8 +56,8 @@ public:
     static void Play(D2A_Task* task, float step, int loop) {
         if (task != 0) {
             task->SetTaskPause(0);
-            task->mTimerStep = step;
-            task->mLoop = loop;
+            task->SetTimerStep(step);
+            task->SetLoop(loop);
         }
     }
     // Stops a layout at a frame, usually the first one; the counterpart of Play, inlined in 0x804ACAF8, 0x804C9360 and
@@ -65,8 +65,8 @@ public:
     static void Stop(D2A_Task* task, float timer = 0.0f) {
         if (task != 0) {
             task->SetTaskPause(1);
-            task->mTimerStep = -1.0f;
-            task->mTimer = timer;
+            task->SetTimerStep(-1.0f);
+            task->SetTimer(timer);
         }
     }
     // Inlined in 0x8051D868 and 0x80521D48; the names are descriptive.

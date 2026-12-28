@@ -141,14 +141,14 @@ void Em209SmallGolem::Execute() {
     mTarget = mAIData.mTarget;
     if (IsDead() && mCanRevive && mActionMode == ACTION_MODE_DEAD && GameTask::instance_->GetLocalFlag(201) == 1) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-        float distance = (mPosition - player->mPosition).GetLength();
+        float distance = (mPosition - player->GetPosition()).GetLength();
         if (mEnemyReboot && GameTask::instance_->GetLocalFlag(200) == 1) {
             StartRevive(0);
-        } else if (distance < 50.0f && player->IsNormalMode(0) && player->mCtrlMode != CONTROL_MODE_PROGRAM) {
+        } else if (distance < 50.0f && player->IsNormalMode(0) && player->GetCtrlMode() != CONTROL_MODE_PROGRAM) {
             if (GameUI::instance_ != 0) {
                 GameUI::instance_->mButtonRHelp = GameUI::ButtonHelp(6, 20);
             }
-            if (Config::instance_->mKeyInput.Press(CharaPadData::ACTION_INTERACT)) {
+            if (Config::instance_->GetKeyInput().Press(CharaPadData::ACTION_INTERACT)) {
                 StartRevive(player);
                 atn::SE::Play("SE_UICOM_011", 1.0f, 0, -1);
                 if (GameUI::instance_ != 0) {
@@ -237,7 +237,7 @@ void Em209SmallGolem::Execute() {
         const PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
         if (player != 0) {
             // It fell down.
-            atn::Vector3 difference = mPosition - player->mPosition;
+            atn::Vector3 difference = mPosition - player->GetPosition();
             if (difference.y < -400.0f) {
                 SetDead();
                 StartDead();
@@ -287,15 +287,15 @@ void Em209SmallGolem::PlayModelEfp() {
     if (!mModelEfpPlaying) {
         if (mEfp) {
             atn::eff::nbEffGroup(mEfp.get(), 0);
-            atn::EffectManager::instance_->mDirector.mKind = 2;
+            atn::EffectManager::instance_->SetKind(2);
             atn::EffectManager::instance_->PlayEfp(*mEfp, &mModel, 1.0f);
-            atn::EffectManager::instance_->mDirector.mKind = 0;
+            atn::EffectManager::instance_->SetKind(0);
         }
         if (mMainArms != 0) {
             atn::eff::nbEffGroup(&mUc051aEfp, 0);
-            atn::EffectManager::instance_->mDirector.mKind = 2;
-            atn::EffectManager::instance_->PlayEfp(mUc051aEfp, &mMainArms->mModel, 1.0f);
-            atn::EffectManager::instance_->mDirector.mKind = 0;
+            atn::EffectManager::instance_->SetKind(2);
+            atn::EffectManager::instance_->PlayEfp(mUc051aEfp, mMainArms->GetModelBase(), 1.0f);
+            atn::EffectManager::instance_->SetKind(0);
         }
         mModelEfpPlaying = 1;
     }
@@ -367,7 +367,7 @@ void Em209SmallGolem::UpdateMove() {
     float rate = 1.0f;
     atn::Vector3 rotation = mRotation;
     if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
-        atn::Vector3 distance = mTarget->mPosition - mPosition;
+        atn::Vector3 distance = mTarget->GetPosition() - mPosition;
         atn::Vector3 direction = distance.GetNormalize();
         distance.y = 0.0f;
         if (distance.GetLength() < 0.8f * mAttackDistance) {
@@ -390,7 +390,7 @@ void Em209SmallGolem::StartAttack() {
     mActionMode = ACTION_MODE_NORMAL_ATTACK;
     SetControlMode(CONTROL_MODE_ACTION);
     StartMotion(319, 0);
-    atn::Vector3 direction = mTarget->mPosition - mPosition;
+    atn::Vector3 direction = mTarget->GetPosition() - mPosition;
     direction.y = 0.0f;
     if (!direction.IsZero()) {
         direction.Normalize();
@@ -402,7 +402,7 @@ void Em209SmallGolem::SelectAttack() {
     if (mTarget != 0) {
         if (mAIType == 0) {
             if (mActionTimer > mAttackInterval) {
-                atn::Vector3 direction = mTarget->mPosition - mPosition;
+                atn::Vector3 direction = mTarget->GetPosition() - mPosition;
                 direction.y = 0.0f;
                 float distance = direction.GetLength();
                 if (distance < mAttackDistance) {
@@ -431,7 +431,7 @@ void Em209SmallGolem::ControlNeedle() {
 
 void Em209SmallGolem::UpdateGetUp() {
     bool enemy = true;
-    if (mWakeUpPlayer != 0 && mWakeUpPlayer->mType != TYPE_ENEMY) {
+    if (mWakeUpPlayer != 0 && !mWakeUpPlayer->IsEnemy()) {
         enemy = false;
     }
     float rate = mModel.GetMotionFrame(0) / mModel.GetMotionEndFrame(0);
@@ -494,14 +494,14 @@ void Em209SmallGolem::StartNeedle() {
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 325, 0.0f, 0, 0, 0.1f, 1);
-    atn::Vector3 direction = mTarget->mPosition - mPosition;
+    atn::Vector3 direction = mTarget->GetPosition() - mPosition;
     direction.y = 0.0f;
     if (!direction.IsZero()) {
         direction.Normalize();
     }
     mRotation = atn::GetRotationFromDirection(direction);
-    const atn::Matrix3x4* hips = mTarget->mModel.GetNodeMatrix("hips");
-    mNeedleGoal = mTarget->mPosition;
+    const atn::Matrix3x4* hips = mTarget->GetModel()->GetNodeMatrix("hips");
+    mNeedleGoal = mTarget->GetPosition();
     if (hips != 0) {
         mNeedleGoal = hips->GetTranslation();
     }

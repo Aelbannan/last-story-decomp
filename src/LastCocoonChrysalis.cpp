@@ -81,13 +81,13 @@ void LastCocoonChrysalis::Execute() {
         player->SetType(0);
         player->SetAITable(player->mAiType, 1);
         player->ClearAiAction(0, 1, 1, 1);
-        player->mAIData.mTarget = 0;
+        player->GetAIData()->mTarget = 0;
         player->SetType(3);
         GameTask::Order()->SetLocalFlag(230, 0);
     } else if (GameTask::Order()->GetLocalFlag(230) == 2) {
         PlayerTask* player = PlayerManager::Order()->GetCharaTop();
         player->ClearAiAction(0, 1, 1, 1);
-        player->mAIData.mTarget = 0;
+        player->GetAIData()->mTarget = 0;
         player->SetType(0);
         GameTask::Order()->SetLocalFlag(230, 0);
     }
@@ -95,7 +95,7 @@ void LastCocoonChrysalis::Execute() {
         mCopyRobot->SetVisible(1);
         mCopyRobot->mDoppelGanger = mEnemy;
         mCopyRobot->SetCopyMode(2);
-        mEnemy->mCharaFlags |= CHARA_FLAG_HIDDEN;
+        mEnemy->SetFlag(CHARA_FLAG_HIDDEN);
         GameTask::Order()->SetLocalFlag(231, 2);
     } else if (GameTask::Order()->GetLocalFlag(231) == 2) {
         mEnemy->AddBufferedSkill(db::GetSkill(db::SKILL_ID_DIFFUSE_ACCELERATE), 0, 2, mEnemy, 0);
@@ -110,10 +110,10 @@ void LastCocoonChrysalis::Execute() {
                 text, 0xA000FFFF, true, 1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
         }
         PlayerTask* player = PlayerManager::Order()->GetCharaTop();
-        if (player->mCtrlMode == CONTROL_MODE_PROGRAM && player->mCtrlModeSub == CTRL_SUB_GUARD_COUNTER) {
+        if (player->GetCtrlMode() == CONTROL_MODE_PROGRAM && player->GetCtrlModeSub() == CTRL_SUB_GUARD_COUNTER) {
             GameTask::Order()->SetLocalFlag(231, 3);
         }
-        if (mEnemy->mCtrlMode == CONTROL_MODE_PROGRAM && mEnemy->mCtrlModeSub == CTRL_SUB_GUARD_COUNTER &&
+        if (mEnemy->GetCtrlMode() == CONTROL_MODE_PROGRAM && mEnemy->GetCtrlModeSub() == CTRL_SUB_GUARD_COUNTER &&
             GameTask::Order()->GetLocalFlag(75) == 0) {
             GameTask::Order()->SetLocalFlag(75, 1);
         }

@@ -175,10 +175,10 @@ void Coffin::Execute() {
     mColliAfter[1].ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     if (mState >= STATE_OPEN_START && mState <= STATE_OPENED_RIGHT) {
         mColliAfter[mOpenSide].SetFlags(atn::ColliBase::FLAG_ACTIVE);
-        mColliAfter[mOpenSide].SetMatrix(mModel.mPose.mMtx);
+        mColliAfter[mOpenSide].SetMatrix(mModel.GetMatrix());
     } else {
         mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
-        mColli.SetMatrix(mModel.mPose.mMtx);
+        mColli.SetMatrix(mModel.GetMatrix());
     }
 
     switch (mState) {
@@ -256,7 +256,7 @@ int Coffin::ScriptTrigger(ScriptParam* param) {
         if (player == 0) {
             return 0;
         }
-        atn::Vector3 dir = (player->mPosition - mPosition).GetNormalize();
+        atn::Vector3 dir = (player->GetPosition() - mPosition).GetNormalize();
         float diff = atn::NormalizeAngle(atn::GetRotationFromDirection(dir).y - mRotation.y);
         if (diff < 0.0f) {
             mOpenSide = 0;

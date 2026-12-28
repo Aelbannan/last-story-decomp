@@ -32,11 +32,11 @@ static const char* const LEG_SE_GROUP = "GROUP_DG001";
 static inline void GetPartyCenter(atn::Vector3& position) {
     int count = 1;
     position = atn::constant::VEC3_ZERO;
-    position = PlayerManager::instance_->GetCharaTop()->mPosition;
+    position = PlayerManager::instance_->GetCharaTop()->GetPosition();
     for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
         if (!chara->IsDead()) {
             count++;
-            position += chara->mPosition;
+            position += chara->GetPosition();
         }
     }
     float scale = 1.0f / count;
@@ -111,7 +111,7 @@ inline PlayerTask* Em202Spider::GetNearestPlayer() const {
     float minLength = 1.0e16f;
     for (; player != 0; player = player->GetNext()) {
         if (player->IsLiving()) {
-            float squareLength = (player->mPosition - mPosition).GetSquareLength();
+            float squareLength = (player->GetPosition() - mPosition).GetSquareLength();
             if (squareLength < minLength) {
                 minLength = squareLength;
                 nearest = player;
@@ -160,7 +160,7 @@ Em202Spider::Em202Spider(atn::Task* parent, const gs::NpcSetPoint* point)
       mActionAfterJump(0), mNeedleCount(0), mNeedleChargeTime(60), mAfterTurnAction(0), mTurnAngle(0.0f),
       mTackleCount(0), mWallEffectTimer(0), mPlayUc019Efp(1), mBodyColor(1.0f, 1.0f, 1.0f, 1.0f) {
     mBoss = 1;
-    mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_GUARD_MOTION;
+    mStatus.mBaseParam.SetParamFlag(CharaParamBase::FLAG_NO_GUARD_MOTION);
     mCtrlMode = CONTROL_MODE_ACTION;
     mNeedlePoint.clear();
     mOuterPoint.clear();
@@ -197,7 +197,7 @@ bool Em202Spider::Query() {
     if (!IsLoading() && (mGimmick == 0 || mGimmick->IsQueriedTask()) && !mUc019Efp.IsLoading() &&
         !mSk002bEff.IsLoading() && !mUc001Efp.IsLoading() && !mSk002dEfp.IsLoading() && !mUc007Efp.IsLoading() &&
         !mSc00301bEfp.IsLoading() && !mParamFile.IsLoading()) {
-        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mScene != 0) {
+        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->GetCurrentScene() != 0) {
             atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
             do {
                 const char* cell = csv.GetNextCell();
@@ -443,7 +443,7 @@ void Em202Spider::DamagedSub(AttackInfo& info) {
         ResetAction();
         StopEffects();
     }
-    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
         StartDeath();
         return;
     }
@@ -503,7 +503,7 @@ void Em202Spider::UpdateMove() {
     bool pointMove = false;
     if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         mPointMove.Update();
-        atn::Vector3 move(mPointMove.mMoveVector);
+        atn::Vector3 move(mPointMove.GetMoveVector());
         distance = move.GetLength();
         if (distance > 0.0001f) {
             rotation = atn::GetRotationFromDirection(move.GetNormalize());
@@ -705,7 +705,7 @@ void Em202Spider::UpdateNeedle() {
 void Em202Spider::UpdateRun() {
     mStepTimer++;
     if (mRunPointId <= 0) {
-        if ((mTarget->mPosition - mPosition).GetSquareLength() < 2500.0f) {
+        if ((mTarget->GetPosition() - mPosition).GetSquareLength() < 2500.0f) {
             StartTackle(mTarget);
             mIsRunning = 0;
             return;
@@ -779,7 +779,7 @@ void Em202Spider::StartCrow(CharaTask* target) {
         mActionMode = ACTION_MODE_CROW;
         SetControlMode(CONTROL_MODE_PROGRAM);
         mCtrlModeSub = CTRL_SUB_ATTACK;
-        atn::Vector3 position(target->mPosition);
+        atn::Vector3 position(target->GetPosition());
         mRotation = atn::GetRotationFromDirection((position - mPosition).GetNormalize());
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
@@ -794,7 +794,7 @@ void Em202Spider::StartTackle(CharaTask* target) {
         mActionMode = ACTION_MODE_TACKLE;
         SetControlMode(CONTROL_MODE_PROGRAM);
         mCtrlModeSub = CTRL_SUB_ATTACK;
-        atn::Vector3 position(target->mPosition);
+        atn::Vector3 position(target->GetPosition());
         mRotation = atn::GetRotationFromDirection((position - mPosition).GetNormalize());
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
@@ -809,7 +809,7 @@ void Em202Spider::StartJump(CharaTask* target, int next) {
     SetControlMode(CONTROL_MODE_ACTION);
     mActionAfterJump = next;
     mStepTimer = -1;
-    atn::Vector3 position(target->mPosition);
+    atn::Vector3 position(target->GetPosition());
     mRotation = atn::GetRotationFromDirection((position - mPosition).GetNormalize());
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
@@ -828,8 +828,8 @@ void Em202Spider::StartNeedle(CharaTask* target) {
             // Middle of the player and the friends that are alive.
             atn::Vector3 position;
             PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-            if (player->mAttractHate) {
-                position = player->mPosition;
+            if (player->GetAttractHate()) {
+                position = player->GetPosition();
             } else {
                 GetPartyCenter(position);
             }
@@ -970,7 +970,7 @@ int Em202Spider::StartTurn(CharaTask* target, int next) {
         return 0;
     }
     float angle = mRotation.y;
-    float targetAngle = atn::GetRotationFromDirection(target->mPosition - mPosition).y;
+    float targetAngle = atn::GetRotationFromDirection(target->GetPosition() - mPosition).y;
     mTurnAngle = atn::NormalizeAngle(targetAngle - angle);
     if (-PI / 8.0f < mTurnAngle && mTurnAngle < PI / 8.0f) {
         return 0;

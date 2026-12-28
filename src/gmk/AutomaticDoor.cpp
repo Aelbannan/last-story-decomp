@@ -189,7 +189,7 @@ void AutomaticDoor::Execute() {
                 }
                 atn::Vector3 trans = nodeMtx->GetTranslation();
                 plane.mDistance = -plane.mNormal.Dot(trans);
-                scene->mReflect = 1;
+                scene->SetReflect(1);
                 scene->SetReflectPlane(plane);
             }
         }
@@ -201,7 +201,7 @@ void AutomaticDoor::UpdateProjectEffect() {
         return;
     }
     atn::Camera camera(atn::Camera::CAM_TYPE_0, atn::Camera::CAM_PROJECTION_1);
-    GameCamera& gameCam = GameTask::Order()->mCamera;
+    GameCamera& gameCam = GameTask::Order()->GetCamera();
     if (GameUI::Order()->mIsRotateRingShown != 0 &&
         (gameCam.GetMode() == GameCamera::MODE_CROUCH || gameCam.GetMode() == GameCamera::MODE_SHOOT)) {
         float left = -1.0f;

@@ -105,8 +105,8 @@ void SpecialEnemyBase::UpdateDead() {
 }
 
 void SpecialEnemyBase::AlertByDamage(AttackInfo& info) {
-    if ((mStatus.mCondition & CharaStatus::COND_STONE) != CharaStatus::COND_STONE && !mAIData.mPick.IsNotSearching()) {
-        if (info.mAttacker != 0 && info.mAttacker->mAttractHate) {
+    if (!mStatus.CheckCondition(CharaStatus::COND_STONE) && !mAIData.mPick.IsNotSearching()) {
+        if (info.mAttacker != 0 && info.mAttacker->GetAttractHate()) {
             mAIData.mPick.SetState(this, PickData::STATE_FOUND);
         } else if (mAIData.mPick.mWarpPointId >= 0 && mAIData.mPick.mState >= PickData::STATE_WATCH) {
             if (info.mKind == AttackInfo::KIND_BULLET) {
@@ -128,7 +128,7 @@ void SpecialEnemyBase::UpdateAutoMove() {
         }
     } else if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         mPointMove.Update();
-        atn::Vector3 move = mPointMove.mMoveVector;
+        atn::Vector3 move = mPointMove.GetMoveVector();
         power = move.GetLength();
         if (power > 0.0001f) {
             rotation = atn::GetRotationFromDirection(move.GetNormalize());
@@ -139,7 +139,7 @@ void SpecialEnemyBase::UpdateAutoMove() {
             speed *= 0.3f;
         }
         if (mPathPoints.size() >= 2 && IsOnPath()) {
-            if (mPointMove.mIsStopped != 0) {
+            if (mPointMove.IsStopped() != 0) {
                 StartPathMove();
             } else if (!CanMovePath()) {
                 StopPointMove();
@@ -161,9 +161,9 @@ int SpecialEnemyBase::CountOpponentsInFront(float distance, float angle, float r
     float limit = cos(0.017453292f * angle);
     if (PlayerManager::instance_ != 0) {
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-            if (player->IsLiving() && (player->mCharaFlags & CHARA_FLAG_UNTARGETABLE) != CHARA_FLAG_UNTARGETABLE &&
+            if (player->IsLiving() && !player->IsUntargetable() &&
                 !player->IsSameSide(this, 1)) {
-                atn::Vector3 diff = player->mPosition - mPosition;
+                atn::Vector3 diff = player->GetPosition() - mPosition;
                 float length = diff.GetSquareLength();
                 if (length > 0.0f) {
                     diff.Normalize();
@@ -180,9 +180,9 @@ int SpecialEnemyBase::CountOpponentsInFront(float distance, float angle, float r
     }
     if (EnemyManager::instance_ != 0) {
         for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-            if (enemy->IsLiving() && (enemy->mCharaFlags & CHARA_FLAG_UNTARGETABLE) != CHARA_FLAG_UNTARGETABLE &&
+            if (enemy->IsLiving() && !enemy->IsUntargetable() &&
                 !enemy->IsSameSide(this, 1)) {
-                atn::Vector3 diff = enemy->mPosition - mPosition;
+                atn::Vector3 diff = enemy->GetPosition() - mPosition;
                 float length = diff.GetSquareLength();
                 if (length > 0.0f) {
                     diff.Normalize();
@@ -232,11 +232,12 @@ bool SpecialEnemyBase::ShowTargetPoint(const TargetPoint& point) {
         return false;
     }
     GameTask* game = GameTask::instance_;
-    if (game->mCamera.mMode == GameCamera::MODE_SHOOT || game->mCamera.mMode == GameCamera::MODE_CONTROL ||
-        game->mCamera.mMode == GameCamera::MODE_CROUCH) {
+    if (game->GetCamera().GetMode() == GameCamera::MODE_SHOOT ||
+        game->GetCamera().GetMode() == GameCamera::MODE_CONTROL ||
+        game->GetCamera().GetMode() == GameCamera::MODE_CROUCH) {
         atn::Segment line;
-        line.mStart = game->mCamera.mCamera.GetPosition();
-        line.mEnd = game->mCamera.mCamera.GetTarget();
+        line.mStart = game->GetCamera().mCamera.GetPosition();
+        line.mEnd = game->GetCamera().mCamera.GetTarget();
         line.mEnd -= line.mStart;
         line.mEnd.Normalize();
         line.mEnd *= 800.0f;
@@ -245,10 +246,10 @@ bool SpecialEnemyBase::ShowTargetPoint(const TargetPoint& point) {
         target.mCenter = atn::GetTranslation(*point.mMatrix) + point.mOffset;
         target.mRadius = point.mRadius;
         atn::Sphere sphere = target;
-        float distance = sphere.mCenter.GetDistance(game->mCamera.mCamera.GetPosition());
+        float distance = sphere.mCenter.GetDistance(game->GetCamera().mCamera.GetPosition());
         atn::Vector3 corner0(-target.mRadius, -target.mRadius, 0.0f);
         atn::Vector3 corner1(target.mRadius, target.mRadius, 0.0f);
-        atn::Matrix3x4 matrix = game->mCamera.mCamera.mInverseViewMtx;
+        atn::Matrix3x4 matrix = game->GetCamera().mCamera.mInverseViewMtx;
         matrix.m[0][3] = 0.0f;
         matrix.m[1][3] = 0.0f;
         matrix.m[2][3] = 0.0f;
@@ -294,15 +295,15 @@ void SpecialEnemyBase::SetSyncState(const SyncState* state) {
 
 void SpecialEnemyBase::DamagedSubRemote(AttackInfo& info) {
     EventHookList::GetInstance()->Call(8, this, &info);
-    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
         SetDead();
     }
 }
 
 void SpecialEnemyBase::DamageGimmicks(atn::Vector3 position, atn::Vector3 direction, int damage, float distance,
                                       float angle) {
-    for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
-        if (gimmick->mKind == GimmickCommon::KIND_FRAGILE_OBJECT) {
+    for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->GetNext()) {
+        if (gimmick->GetKind() == GimmickCommon::KIND_FRAGILE_OBJECT) {
             atn::Vector3 target = gimmick->GetCenterPosition();
             atn::Vector3 diff(target.x - position.x, 0.0f, target.z - position.z);
             float length = diff.GetLength();

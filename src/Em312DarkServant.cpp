@@ -97,7 +97,7 @@ bool Em312DarkServant::Query() {
         EnemyManager* manager = EnemyManager::instance_;
         if (manager != 0) {
             EnemyTask* enemy = manager->FindByScriptId(atoi(master + 7));
-            if (enemy->mSpecialType == TYPE_EM006) {
+            if (enemy->GetSpecialType() == TYPE_EM006) {
                 mMaster = static_cast<Em006DarkMaster*>(enemy);
             }
         }
@@ -178,14 +178,14 @@ int Em312DarkServant::PreDamaged(AttackInfo& info) {
 }
 
 void Em312DarkServant::DamagedSub(AttackInfo& info) {
-    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
         SetActionMode(ACTION_MODE_DEAD);
         return;
     }
     if (info.mKind != AttackInfo::KIND_BULLET) {
         mDamageCount++;
     }
-    if ((mStatus.mCondition & CharaStatus::COND_DIZZY) == CharaStatus::COND_DIZZY) {
+    if (mStatus.CheckCondition(CharaStatus::COND_DIZZY)) {
         mDamageCount = mDamageCountMax;
     }
     if (IsDamageCountMax()) {
@@ -202,7 +202,7 @@ void Em312DarkServant::StartDownMode() {
     if (mActionMode != ACTION_MODE_DOWN) {
         SetActionMode(ACTION_MODE_DOWN);
         StopBreathEffect();
-        if ((mStatus.mCondition & CharaStatus::COND_DIZZY) != CharaStatus::COND_DIZZY) {
+        if (!mStatus.CheckCondition(CharaStatus::COND_DIZZY)) {
             mStatus.SetCondition(CharaStatus::COND_DIZZY, 0);
         }
     }
@@ -210,7 +210,7 @@ void Em312DarkServant::StartDownMode() {
 
 void Em312DarkServant::RecoverFromDown() {
     mDamageCount = 0;
-    if ((mStatus.mCondition & CharaStatus::COND_DIZZY) == CharaStatus::COND_DIZZY) {
+    if (mStatus.CheckCondition(CharaStatus::COND_DIZZY)) {
         mStatus.SetConditionChange(CharaStatus::COND_DIZZY, 0, 1, 0, 0, 0, 1);
     }
     if (mVisible != 0 && IsUntargetable()) {
@@ -283,7 +283,7 @@ void Em312DarkServant::SetActionMode(int mode) {
             }
             break;
         case ACTION_MODE_DEAD:
-            if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD &&
+            if (mStatus.CheckCondition(CharaStatus::COND_DEAD) &&
                 prevMode != ACTION_MODE_DEAD) {
                 SetDead();
             }
@@ -319,9 +319,9 @@ void Em312DarkServant::UpdateActionMode() {
                 atn::constant::VEC3_ZERO, scale);
         }
         if (mActionMode != ACTION_MODE_ATTACK_VERT && mVisible == 0 && mMaster != 0) {
-            mAIData.mPrevTarget = mAIData.mTarget = mMaster->mAIData.mTarget;
+            mAIData.mPrevTarget = mAIData.mTarget = mMaster->GetAIData()->mTarget;
         }
-        if (mMaster != 0 && (mMaster->mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+        if (mMaster != 0 && mMaster->GetStatus()->CheckCondition(CharaStatus::COND_DEAD)) {
             SetActionMode(ACTION_MODE_DEAD);
         }
     }
@@ -338,8 +338,8 @@ void Em312DarkServant::UpdateActionMode() {
                 if (mDamageCount >= mDamageCountMax) {
                     SetActionMode(ACTION_MODE_DOWN);
                 } else if (mMaster != 0 &&
-                           (mMaster->mStatus.mBaseParam.mMaxHP > 0
-                                ? mMaster->mStatus.mHP / mMaster->mStatus.mBaseParam.mMaxHP
+                           (mMaster->GetStatus()->mBaseParam.mMaxHP > 0
+                                ? mMaster->GetStatus()->mHP / mMaster->GetStatus()->mBaseParam.mMaxHP
                                 : 0.0f) < 0.5f) {
                     SetActionMode(ACTION_MODE_MOVE_AROUND);
                 } else {
@@ -353,10 +353,10 @@ void Em312DarkServant::UpdateActionMode() {
                 SetActionMode(ACTION_MODE_DOWN);
                 break;
             }
-            atn::Vector3 difference = mAIData.mTarget->mPosition - mPosition;
+            atn::Vector3 difference = mAIData.mTarget->GetPosition() - mPosition;
             if (mAction.mIsEnd || mAction.mState == 0 || difference.GetSquareLength() < mAttackLength * mAttackLength) {
                 if (mBreathIntervalTimer <= 0 &&
-                    (mStatus.mCondition & CharaStatus::COND_SILENCE) != CharaStatus::COND_SILENCE) {
+                    !mStatus.IsSilence()) {
                     SetActionMode(ACTION_MODE_BREATH);
                 } else if (mAttackCount >= mAttackCountMax && mVisible != 0) {
                     SetActionMode(ACTION_MODE_ATTACK_ALL);
@@ -374,10 +374,10 @@ void Em312DarkServant::UpdateActionMode() {
                 SetActionMode(ACTION_MODE_DOWN);
                 break;
             }
-            atn::Vector3 difference = mAIData.mTarget->mPosition - mPosition;
+            atn::Vector3 difference = mAIData.mTarget->GetPosition() - mPosition;
             if (mAction.mIsEnd || difference.GetSquareLength() < mAttackLength * mAttackLength) {
                 if (mBreathIntervalTimer <= 0 &&
-                    (mStatus.mCondition & CharaStatus::COND_SILENCE) != CharaStatus::COND_SILENCE) {
+                    !mStatus.IsSilence()) {
                     SetActionMode(ACTION_MODE_BREATH);
                 } else if (mAttackCount >= mAttackCountMax && mVisible != 0) {
                     SetActionMode(ACTION_MODE_ATTACK_ALL);
@@ -387,10 +387,10 @@ void Em312DarkServant::UpdateActionMode() {
                     SetActionMode(ACTION_MODE_ATTACK_VERT);
                 }
             } else if (mMaster != 0 &&
-                       (mMaster->mStatus.mBaseParam.mMaxHP > 0
-                            ? mMaster->mStatus.mHP / mMaster->mStatus.mBaseParam.mMaxHP
+                       (mMaster->GetStatus()->mBaseParam.mMaxHP > 0
+                            ? mMaster->GetStatus()->mHP / mMaster->GetStatus()->mBaseParam.mMaxHP
                             : 0.0f) < 0.5f) {
-                atn::Vector3 toMaster = mMaster->mPosition - mPosition;
+                atn::Vector3 toMaster = mMaster->GetPosition() - mPosition;
                 if (toMaster.GetSquareLength() > mMoveRadius * mMoveRadius) {
                     SetActionMode(ACTION_MODE_MOVE_AROUND);
                 }
@@ -658,7 +658,7 @@ int Em312DarkServant::CountEnemiesInRange(float radius) {
     int count = 0;
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         if (!IsSameSide(player, 1)) {
-            atn::Vector3 difference = player->mPosition - mPosition;
+            atn::Vector3 difference = player->GetPosition() - mPosition;
             if (difference.GetSquareLength() < radius * radius) {
                 count++;
             }
@@ -666,7 +666,7 @@ int Em312DarkServant::CountEnemiesInRange(float radius) {
     }
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
         if (!IsSameSide(enemy, 1)) {
-            atn::Vector3 difference = enemy->mPosition - mPosition;
+            atn::Vector3 difference = enemy->GetPosition() - mPosition;
             if (difference.GetSquareLength() < radius * radius) {
                 count++;
             }

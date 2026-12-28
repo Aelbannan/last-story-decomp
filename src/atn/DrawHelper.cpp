@@ -59,7 +59,7 @@ void DrawHelper::DrawD2(float x, float y, float z, float w, float h, unsigned in
 }
 
 void DrawHelper::DrawD2(float x, float y, float z, float w, float h, unsigned int color, Texture* texture, bool blend) {
-    DrawTexture(x, y, z, w, h, 0.0f, 0.0f, 1.0f, 1.0f, color, &texture->mTexObj, 1, blend);
+    DrawTexture(x, y, z, w, h, 0.0f, 0.0f, 1.0f, 1.0f, color, texture->GetTexObj(), 1, blend);
 }
 
 void DrawHelper::DrawTexture(float x, float y, float z, float w, float h, float left, float top, float right,
@@ -98,7 +98,7 @@ void DrawHelper::DrawTexture(float x, float y, float z, float w, float h, float 
 
 void DrawHelper::DrawD2UV(float x, float y, float z, float w, float h, float left, float top, float right,
                           float bottom, unsigned int color, Texture* texture, int blendMode, bool blend) {
-    DrawTextureAdd(x, y, z, w, h, left, top, right, bottom, color, &texture->mTexObj, blendMode, blend);
+    DrawTextureAdd(x, y, z, w, h, left, top, right, bottom, color, texture->GetTexObj(), blendMode, blend);
 }
 
 void DrawHelper::DrawTextureAdd(float x, float y, float z, float w, float h, float left, float top, float right,
@@ -167,8 +167,8 @@ void DrawHelper::DrawD2UVMask(float x, float y, float z, float w, float h, float
         is2D = 0;
     }
     command->mIs2D = is2D;
-    command->mTexture = texture != 0 && texture->IsValid() ? &texture->mTexObj : 0;
-    command->mMask = mask != 0 && mask->IsValid() ? &mask->mTexObj : 0;
+    command->mTexture = texture != 0 && texture->IsValid() ? texture->GetTexObj() : 0;
+    command->mMask = mask != 0 && mask->IsValid() ? mask->GetTexObj() : 0;
     command->mVertices = vertices;
     if (is2D == 1 || mLayer == 8 || mLayer == 13) {
         command->mZWrite = false;
@@ -180,16 +180,16 @@ void DrawHelper::DrawD2UVMask(float x, float y, float z, float w, float h, float
 }
 
 void DrawHelper::DrawFullScreen(float z, unsigned int color, GXTexObj* texture) {
-    float height = GraphicsDevice::instance_->mHeight;
-    float width = GraphicsDevice::instance_->mWidth;
+    float height = GraphicsDevice::instance_->GetHeight();
+    float width = GraphicsDevice::instance_->GetWidth();
     DrawTexture(0.0f, 0.0f, z, width, height, 0.0f, 0.0f, 1.0f, 1.0f, color, texture, 1, true);
 }
 
 void DrawHelper::DrawD2UVRotate(float x, float y, float z, float w, float h, float angle, float left, float top,
                                 float right, float bottom, unsigned int color, Texture* texture, int blendMode,
                                 bool blend) {
-    DrawTextureRotate(x, y, z, w, h, 0.0f, 0.0f, angle, left, top, right, bottom, color, &texture->mTexObj, blendMode,
-                      blend);
+    DrawTextureRotate(x, y, z, w, h, 0.0f, 0.0f, angle, left, top, right, bottom, color, texture->GetTexObj(),
+                      blendMode, blend);
 }
 
 void DrawHelper::DrawD2UVRotateMaskCenter(float x, float y, float z, float w, float h, float angle, float left,
@@ -203,7 +203,7 @@ void DrawHelper::DrawD2UVRotateMaskCenter(float x, float y, float z, float w, fl
 void DrawHelper::DrawD2UVRotate(float x, float y, float z, float w, float h, float centerX, float centerY, float angle,
                                 float left, float top, float right, float bottom, unsigned int color, Texture* texture,
                                 int blendMode, bool blend) {
-    DrawTextureRotate(x, y, z, w, h, centerX, centerY, angle, left, top, right, bottom, color, &texture->mTexObj,
+    DrawTextureRotate(x, y, z, w, h, centerX, centerY, angle, left, top, right, bottom, color, texture->GetTexObj(),
                       blendMode, blend);
 }
 
@@ -282,8 +282,8 @@ void DrawHelper::DrawD2UVRotateMask(float x, float y, float z, float w, float h,
         is2D = 0;
     }
     command->mIs2D = is2D;
-    command->mTexture = texture != 0 && texture->IsValid() ? &texture->mTexObj : 0;
-    command->mMask = mask != 0 && mask->IsValid() ? &mask->mTexObj : 0;
+    command->mTexture = texture != 0 && texture->IsValid() ? texture->GetTexObj() : 0;
+    command->mMask = mask != 0 && mask->IsValid() ? mask->GetTexObj() : 0;
     command->mVertices = vertices;
     if (is2D == 1 || mLayer == 8 || mLayer == 13) {
         command->mZWrite = false;
@@ -318,7 +318,7 @@ void DrawHelper::DrawD2MonoUV(float x, float y, float z, float w, float h, float
         is2D = 0;
     }
     command->mIs2D = is2D;
-    command->mTexture = texture != 0 && texture->IsValid() ? &texture->mTexObj : 0;
+    command->mTexture = texture != 0 && texture->IsValid() ? texture->GetTexObj() : 0;
     command->mVertices = vertices;
     if (is2D == 1 || mLayer == 8 || mLayer == 13) {
         command->mZWrite = false;
@@ -353,8 +353,8 @@ void DrawHelper::DrawD2MonoUVMask(float x, float y, float z, float w, float h, f
         is2D = 0;
     }
     command->mIs2D = is2D;
-    command->mTexture = texture != 0 && texture->IsValid() ? &texture->mTexObj : 0;
-    command->mMask = mask != 0 && mask->IsValid() ? &mask->mTexObj : 0;
+    command->mTexture = texture != 0 && texture->IsValid() ? texture->GetTexObj() : 0;
+    command->mMask = mask != 0 && mask->IsValid() ? mask->GetTexObj() : 0;
     command->mVertices = vertices;
     if (is2D == 1 || mLayer == 8 || mLayer == 13) {
         command->mZWrite = false;
@@ -394,7 +394,7 @@ void DrawHelper::DrawD2MonoUVRotate(float x, float y, float z, float w, float h,
         is2D = 0;
     }
     command->mIs2D = is2D;
-    command->mTexture = texture != 0 && texture->IsValid() ? &texture->mTexObj : 0;
+    command->mTexture = texture != 0 && texture->IsValid() ? texture->GetTexObj() : 0;
     command->mVertices = vertices;
     if (is2D == 1 || mLayer == 8 || mLayer == 13) {
         command->mZWrite = false;
@@ -437,8 +437,8 @@ void DrawHelper::DrawD2MonoUVRotateMask(float x, float y, float z, float w, floa
         is2D = 0;
     }
     command->mIs2D = is2D;
-    command->mTexture = texture != 0 && texture->IsValid() ? &texture->mTexObj : 0;
-    command->mMask = mask != 0 && mask->IsValid() ? &mask->mTexObj : 0;
+    command->mTexture = texture != 0 && texture->IsValid() ? texture->GetTexObj() : 0;
+    command->mMask = mask != 0 && mask->IsValid() ? mask->GetTexObj() : 0;
     command->mVertices = vertices;
     if (is2D == 1 || mLayer == 8 || mLayer == 13) {
         command->mZWrite = false;
@@ -668,8 +668,8 @@ void DrawHelper::DrawWindow(float x, float y, float z, float w, float h, float m
     h -= 2.0f * marginY;
     x += marginX;
     y += marginY;
-    float textureWidth = (int)GXGetTexObjWidth(&corner->mTexObj);
-    float textureHeight = (int)GXGetTexObjHeight(&corner->mTexObj);
+    float textureWidth = (int)GXGetTexObjWidth(corner->GetTexObj());
+    float textureHeight = (int)GXGetTexObjHeight(corner->GetTexObj());
     // The corners are never larger than half of the window.
     float cornerWidth = w / fabsf(w) * MIN(fabsf(w / 2.0f), textureWidth * scaleX);
     float cornerHeight = h / fabsf(h) * MIN(fabsf(h / 2.0f), textureHeight * scaleY);
@@ -764,8 +764,8 @@ void DrawHelper::DrawWindow(float x, float y, float z, float w, float h, float m
         is2D = 0;
     }
     command->mIs2D = is2D;
-    command->mCornerTexture = corner != 0 && corner->IsValid() ? &corner->mTexObj : 0;
-    command->mSideTexture = side != 0 && side->IsValid() ? &side->mTexObj : 0;
+    command->mCornerTexture = corner != 0 && corner->IsValid() ? corner->GetTexObj() : 0;
+    command->mSideTexture = side != 0 && side->IsValid() ? side->GetTexObj() : 0;
     command->mZWrite = true;
     if (mLayer == 8 || mLayer == 13) {
         command->mZWrite = false;
@@ -1267,7 +1267,7 @@ void DrawHelper::ComDrawLine::Render(RenderManager* render) {
         GraphicsDevice::instance_->SetRenderState(STATE_TYPE_CULL_BACK, 0);
         GraphicsDevice::instance_->SetZMode(1, 2, mZWrite);
         GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
-        GXLoadPosMtxImm(render->mCamera.mViewMtx.m, GX_PNMTX0);
+        GXLoadPosMtxImm(render->GetCamera().mViewMtx.m, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
@@ -1297,7 +1297,7 @@ void DrawHelper::ComDrawTexture::Render(RenderManager* render) {
     } else {
         GraphicsDevice::instance_->SetRenderState(STATE_TYPE_CULL_BACK, 0);
         GraphicsDevice::instance_->SetZMode(1, 2, mZWrite);
-        GXLoadPosMtxImm(render->mCamera.mViewMtx.m, GX_PNMTX0);
+        GXLoadPosMtxImm(render->GetCamera().mViewMtx.m, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
     }
     GraphicsDevice::instance_->LoadTexObj(mTexture, 0);
@@ -1346,7 +1346,7 @@ void DrawHelper::ComDrawTextureAdd::Render(RenderManager* render) {
     } else {
         GraphicsDevice::instance_->SetRenderState(STATE_TYPE_CULL_BACK, 0);
         GraphicsDevice::instance_->SetZMode(1, 2, mZWrite);
-        GXLoadPosMtxImm(render->mCamera.mViewMtx.m, GX_PNMTX0);
+        GXLoadPosMtxImm(render->GetCamera().mViewMtx.m, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
     }
     GraphicsDevice::instance_->LoadTexObj(mTexture, 0);
@@ -1422,11 +1422,11 @@ void DrawHelper::ComDrawTextureMask::Render(RenderManager* render) {
     } else {
         GraphicsDevice::instance_->SetRenderState(STATE_TYPE_CULL_BACK, 0);
         GraphicsDevice::instance_->SetZMode(1, 2, mZWrite);
-        GXLoadPosMtxImm(render->mCamera.mViewMtx.m, GX_PNMTX0);
+        GXLoadPosMtxImm(render->GetCamera().mViewMtx.m, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
     }
-    GraphicsDevice::instance_->LoadTexObj(mTexture != 0 ? mTexture : &DrawHelper::instance_->mWhite.mTexObj, 0);
-    GraphicsDevice::instance_->LoadTexObj(mMask != 0 ? mMask : &DrawHelper::instance_->mWhite.mTexObj, 1);
+    GraphicsDevice::instance_->LoadTexObj(mTexture != 0 ? mTexture : DrawHelper::instance_->mWhite.GetTexObj(), 0);
+    GraphicsDevice::instance_->LoadTexObj(mMask != 0 ? mMask : DrawHelper::instance_->mWhite.GetTexObj(), 1);
     switch (mBlendMode) {
         case BLEND_ALPHA:
             GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
@@ -1538,7 +1538,7 @@ void DrawHelper::ComDrawTextureMono::Render(RenderManager* render) {
     } else {
         GraphicsDevice::instance_->SetRenderState(STATE_TYPE_CULL_BACK, 0);
         GraphicsDevice::instance_->SetZMode(1, 2, mZWrite);
-        GXLoadPosMtxImm(render->mCamera.mViewMtx.m, GX_PNMTX0);
+        GXLoadPosMtxImm(render->GetCamera().mViewMtx.m, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
     }
     GXClearVtxDesc();
@@ -1637,11 +1637,11 @@ void DrawHelper::ComDrawTextureMaskMono::Render(RenderManager* render) {
     } else {
         GraphicsDevice::instance_->SetRenderState(STATE_TYPE_CULL_BACK, 0);
         GraphicsDevice::instance_->SetZMode(1, 2, mZWrite);
-        GXLoadPosMtxImm(render->mCamera.mViewMtx.m, GX_PNMTX0);
+        GXLoadPosMtxImm(render->GetCamera().mViewMtx.m, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
     }
-    GraphicsDevice::instance_->LoadTexObj(mTexture != 0 ? mTexture : &DrawHelper::instance_->mWhite.mTexObj, 0);
-    GraphicsDevice::instance_->LoadTexObj(mMask != 0 ? mMask : &DrawHelper::instance_->mWhite.mTexObj, 1);
+    GraphicsDevice::instance_->LoadTexObj(mTexture != 0 ? mTexture : DrawHelper::instance_->mWhite.GetTexObj(), 0);
+    GraphicsDevice::instance_->LoadTexObj(mMask != 0 ? mMask : DrawHelper::instance_->mWhite.GetTexObj(), 1);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
@@ -1704,7 +1704,7 @@ void DrawHelper::ComDrawFont::Render(RenderManager* render) {
     } else {
         GraphicsDevice::instance_->SetRenderState(STATE_TYPE_CULL_BACK, 0);
         GraphicsDevice::instance_->SetZMode(1, 2, mZWrite);
-        GXLoadPosMtxImm(render->mCamera.mViewMtx.m, GX_PNMTX0);
+        GXLoadPosMtxImm(render->GetCamera().mViewMtx.m, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
     }
     if (mAdd) {
@@ -1793,7 +1793,7 @@ void DrawHelper::ComDrawFontSideFade::Render(RenderManager* render) {
     } else {
         GraphicsDevice::instance_->SetRenderState(STATE_TYPE_CULL_BACK, 0);
         GraphicsDevice::instance_->SetZMode(1, 2, mZWrite);
-        GXLoadPosMtxImm(render->mCamera.mViewMtx.m, GX_PNMTX0);
+        GXLoadPosMtxImm(render->GetCamera().mViewMtx.m, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
     }
     if (mAdd) {
@@ -1848,7 +1848,7 @@ void DrawHelper::ComDrawColliObject::Render(RenderManager* render) {
     GXSetChanAmbColor(GX_COLOR0, MakeGXColor(0, 0, 0, 0));
     GXSetChanMatColor(GX_COLOR0, MakeGXColor(0, 0xFF, 0, 0xFF));
     GXSetChanCtrl(GX_COLOR0, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-    GXLoadPosMtxImm(render->mCamera.mViewMtx.m, GX_PNMTX0);
+    GXLoadPosMtxImm(render->GetCamera().mViewMtx.m, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
@@ -1866,7 +1866,7 @@ void DrawHelper::ComDrawColliTree::Render(RenderManager* render) {
     GXSetChanAmbColor(GX_COLOR0, MakeGXColor(0, 0, 0, 0));
     GXSetChanMatColor(GX_COLOR0, MakeGXColor(0, 0xFF, 0, 0xFF));
     GXSetChanCtrl(GX_COLOR0, GX_FALSE, GX_SRC_REG, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-    GXLoadPosMtxImm(render->mCamera.mViewMtx.m, GX_PNMTX0);
+    GXLoadPosMtxImm(render->GetCamera().mViewMtx.m, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
@@ -1881,7 +1881,7 @@ void DrawHelper::ComDrawD3TextureMask::Render(RenderManager* render) {
     device->SetBlendMode(0);
     device->SetRenderState(STATE_TYPE_CULL_BACK, 0);
     device->SetZMode(mZTest, 2, false);
-    GXLoadPosMtxImm(render->mCamera.mViewMtx.m, GX_PNMTX0);
+    GXLoadPosMtxImm(render->GetCamera().mViewMtx.m, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     GXSetNumChans(1);
     GXSetNumTexGens(1);
@@ -1904,8 +1904,8 @@ void DrawHelper::ComDrawD3TextureMask::Render(RenderManager* render) {
         GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
         GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT0, GX_DF_NONE, GX_AF_NONE);
         GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
-        GraphicsDevice::instance_->LoadTexObj(&mTexture->mTexObj, 0);
-        GraphicsDevice::instance_->LoadTexObj(&mMask->mTexObj, 1);
+        GraphicsDevice::instance_->LoadTexObj(mTexture->GetTexObj(), 0);
+        GraphicsDevice::instance_->LoadTexObj(mMask->GetTexObj(), 1);
     } else {
         GXSetNumTevStages(1);
         GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP1);
@@ -1916,7 +1916,7 @@ void DrawHelper::ComDrawD3TextureMask::Render(RenderManager* render) {
         GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
         GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT0, GX_DF_NONE, GX_AF_NONE);
         GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
-        GraphicsDevice::instance_->LoadTexObj(&mMask->mTexObj, 0);
+        GraphicsDevice::instance_->LoadTexObj(mMask->GetTexObj(), 0);
     }
     GraphicsDevice::instance_->SetMaterialStages(0, 0, 0, 0, 0);
     GraphicsDevice::instance_->SetVertexDescriptor(0);
@@ -1967,7 +1967,7 @@ void DrawHelper::ComDrawWindow::Render(RenderManager* render) {
     } else {
         GraphicsDevice::instance_->SetRenderState(STATE_TYPE_CULL_BACK, 0);
         GraphicsDevice::instance_->SetZMode(1, 2, mZWrite);
-        GXLoadPosMtxImm(render->mCamera.mViewMtx.m, GX_PNMTX0);
+        GXLoadPosMtxImm(render->GetCamera().mViewMtx.m, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
     }
     switch (mBlendMode) {
@@ -2004,13 +2004,13 @@ void DrawHelper::ComDrawWindow::Render(RenderManager* render) {
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX1, GX_TEX_ST, GX_F32, 0);
     }
     for (unsigned int i = 0; i < 8; i++) {
-        GraphicsDevice::instance_->LoadTexObj(&DrawHelper::instance_->mWhite.mTexObj, 0);
+        GraphicsDevice::instance_->LoadTexObj(DrawHelper::instance_->mWhite.GetTexObj(), 0);
         if (i < 4) {
             GraphicsDevice::instance_->LoadTexObj(
-                mCornerTexture != 0 ? mCornerTexture : &DrawHelper::instance_->mWhite.mTexObj, 1);
+                mCornerTexture != 0 ? mCornerTexture : DrawHelper::instance_->mWhite.GetTexObj(), 1);
         } else {
             GraphicsDevice::instance_->LoadTexObj(
-                mSideTexture != 0 ? mSideTexture : &DrawHelper::instance_->mWhite.mTexObj, 1);
+                mSideTexture != 0 ? mSideTexture : DrawHelper::instance_->mWhite.GetTexObj(), 1);
         }
         GraphicsDevice::instance_->ApplyRenderStates();
         GXBegin(GX_QUADS, GX_VTXFMT0, 4);

@@ -12,18 +12,18 @@ namespace chr {
 
 ControlStagger::ControlStagger(CharaTask* owner, int time, int kind)
     : ControlBase(owner), mMoveDirection(0.0f, 0.0f, 0.0f), mMoveSpeed(0.0f) {
-    owner->mActionMode = CharaTask::ACTION_MODE_NORMAL;
-    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_STAGGER;
+    owner->StoreActionMode(CharaTask::ACTION_MODE_NORMAL);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_STAGGER);
     mTimer = time;
     mOwner->SetGuard(0);
     mOwner->ClearChant();
-    if (mOwner->mHide) {
+    if (mOwner->GetHide()) {
         mOwner->EndHide();
     }
     if (mOwner->IsHidingAtSide()) {
         mOwner->EndHideSide();
     }
-    if (mOwner->mCrouch) {
+    if (mOwner->GetCrouch()) {
         mOwner->SetCrouch(0);
     }
 
@@ -32,12 +32,12 @@ ControlStagger::ControlStagger(CharaTask* owner, int time, int kind)
     int loop = 1;
     atn::Vector3 start;
     atn::Vector3 end;
-    start = mOwner->mPosition;
+    start = mOwner->GetPosition();
     start.y += 15.0f;
     end = start;
-    end += atn::Vector3(0.0f, 0.0f, 7.5f) * atn::RotMatrixY(mOwner->mRotation.y - (float)M_PI / 2.0f);
+    end += atn::Vector3(0.0f, 0.0f, 7.5f) * atn::RotMatrixY(mOwner->GetRotation().y - (float)M_PI / 2.0f);
 
-    if (db::GetPlayerTypeFromCharaId(mOwner->mCharaId) == db::PLAYER_TYPE_QUARK) {
+    if (db::GetPlayerTypeFromCharaId(mOwner->GetCharaId()) == db::PLAYER_TYPE_QUARK) {
         kind = 1;
     }
 
@@ -53,7 +53,7 @@ ControlStagger::ControlStagger(CharaTask* owner, int time, int kind)
                                                                  0) != 0) {
             motionNo = 0x51;
             loop = 0;
-            mMoveDirection = atn::Vector3(0.0f, 0.0f, 1.0f) * atn::RotMatrixY(mOwner->mRotation.y);
+            mMoveDirection = atn::Vector3(0.0f, 0.0f, 1.0f) * atn::RotMatrixY(mOwner->GetRotation().y);
             mMoveSpeed = 7.5f / 38.0f;
         } else if (v > y) {
             motionNo = 0x46;
@@ -71,7 +71,7 @@ ControlStagger::ControlStagger(CharaTask* owner, int time, int kind)
                                                           0) != 0) {
             motionNo = 0x51;
             loop = 0;
-            mMoveDirection = atn::Vector3(0.0f, 0.0f, 1.0f) * atn::RotMatrixY(mOwner->mRotation.y);
+            mMoveDirection = atn::Vector3(0.0f, 0.0f, 1.0f) * atn::RotMatrixY(mOwner->GetRotation().y);
             mMoveSpeed = 7.5f / 38.0f;
         } else {
             motionNo = 0x46;
@@ -82,7 +82,7 @@ ControlStagger::ControlStagger(CharaTask* owner, int time, int kind)
                                                           0) != 0) {
             motionNo = 0x51;
             loop = 0;
-            mMoveDirection = atn::Vector3(0.0f, 0.0f, 1.0f) * atn::RotMatrixY(mOwner->mRotation.y);
+            mMoveDirection = atn::Vector3(0.0f, 0.0f, 1.0f) * atn::RotMatrixY(mOwner->GetRotation().y);
             mMoveSpeed = 7.5f / 38.0f;
         } else {
             motionNo = 0x48;
@@ -90,11 +90,11 @@ ControlStagger::ControlStagger(CharaTask* owner, int time, int kind)
         }
     }
 
-    atn::Model& model = mOwner->mModel;
-    model.SetActiveSetNum(1);
-    model.SetMotionWeight(0, 1.0f);
-    model.SetMotion(0, motionNo, 0.0f, loop, 0, 0.1f, 1);
-    model.SetMotionSpeed(0, 1.0f);
+    atn::Model* model = mOwner->GetModel();
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
+    model->SetMotion(0, motionNo, 0.0f, loop, 0, 0.1f, 1);
+    model->SetMotionSpeed(0, 1.0f);
     if (GameVoice::instance_ != 0) {
         if (kind == 2) {
             GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_FALL_OVER, 0, 1.0f, 10.0f);
@@ -109,16 +109,16 @@ int ControlStagger::Execute() {
     float b = 1.0f;
     atn::Vector3 rotation(mOwner->GetRotation());
     mTimer--;
-    int motionNo = mOwner->mModel.GetMotionNo(0);
-    bool loop = mOwner->mModel.IsMotionLoop(0);
+    int motionNo = mOwner->GetModel()->GetMotionNo(0);
+    bool loop = mOwner->GetModel()->IsMotionLoop(0);
     if (!loop) {
         if (motionNo == 0x51) {
-            atn::Vector3 pos(mOwner->mPosition);
+            atn::Vector3 pos(mOwner->GetPosition());
             pos += mMoveDirection * mMoveSpeed;
             mOwner->SetPosition(pos);
         }
-        atn::Model& model = mOwner->mModel;
-        if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
+        atn::Model* model = mOwner->GetModel();
+        if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
             return 1;
         }
     } else if (mTimer <= 0) {
@@ -129,20 +129,20 @@ int ControlStagger::Execute() {
 }
 
 ControlSlip::ControlSlip(CharaTask* owner, int inPlace) : ControlBase(owner), mInPlace(inPlace) {
-    owner->mCtrlModeSub = CharaTask::CTRL_SUB_SLIP;
-    atn::Model& model = mOwner->mModel;
-    if (mOwner->mHide) {
+    owner->SetCtrlModeSub(CharaTask::CTRL_SUB_SLIP);
+    atn::Model* model = mOwner->GetModel();
+    if (mOwner->GetHide()) {
         mOwner->EndHide();
     }
-    if (mOwner->mCrouch) {
+    if (mOwner->GetCrouch()) {
         mOwner->SetCrouch(0);
     }
     mOwner->ClearChant();
     mOwner->SetGuard(0);
-    model.SetActiveSetNum(1);
-    model.SetMotionWeight(0, 1.0f);
-    model.SetMotion(0, 0x8E, 0.0f, 0, 1, 0.1f, 1);
-    model.SetMotionSpeed(0, 1.0f);
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
+    model->SetMotion(0, 0x8E, 0.0f, 0, 1, 0.1f, 1);
+    model->SetMotionSpeed(0, 1.0f);
     mDirection = mOwner->GetDirection();
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
         GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_FALL_OVER, 0, 1.0f, 10.0f);
@@ -163,15 +163,15 @@ ControlSlip::ControlSlip(CharaTask* owner, int inPlace) : ControlBase(owner), mI
 }
 
 int ControlSlip::Execute() {
-    atn::Model& model = mOwner->mModel;
+    atn::Model* model = mOwner->GetModel();
     float a = 0.0f;
     float b = 0.0f;
-    if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
+    if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
         return 1;
     }
     if (mInPlace == 0) {
         a = 1.0f;
-        float frame = model.GetMotionFrame(0);
+        float frame = model->GetMotionFrame(0);
         if (frame <= 20.0f) {
             b = 0.8f;
         } else if (frame <= 30.0f) {

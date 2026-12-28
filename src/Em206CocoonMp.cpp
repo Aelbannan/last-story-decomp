@@ -198,7 +198,7 @@ inline void Em206CocoonMp::StartDash() {
     mModel.SetMotion(0, 0x167, 0.0f, 1, 0, 0.025f, 1);
     mModel.SetMotionSpeed(0, 1.8f);
     CharaTask* target = mAIData.mTarget;
-    mDashDirection = target->mPosition - mPosition;
+    mDashDirection = target->GetPosition() - mPosition;
     mDashDirection.y = 0.0f;
     if (mDashDirection.GetSquareLength() > 0.0001f) {
         mDashDirection.Normalize();
@@ -332,7 +332,7 @@ void Em206CocoonMp::Damaged(AttackInfo& info, int unused) {
 }
 
 void Em206CocoonMp::DamagedSub(AttackInfo& info) {
-    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
         if (mDeathStarted == 0) {
             StartDead();
         }
@@ -360,7 +360,7 @@ void Em206CocoonMp::SetActionMode(int mode) {
     if (mAIData.mTarget == 0) {
         return;
     }
-    atn::Vector3 target = mAIData.mTarget->mPosition;
+    atn::Vector3 target = mAIData.mTarget->GetPosition();
     atn::Vector3 direction = target - mPosition;
     direction.Normalize();
     switch (mActionMode) {
@@ -660,8 +660,8 @@ void Em206CocoonMp::MoveToTarget() {
     }
     if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         CharaTask* target = mAIData.mTarget;
-        atn::Vector3 direction = (target->mPosition - mPosition).GetNormalize();
-        if ((mAIData.mTarget->mPosition - mPosition).GetLength() < 50.0f) {
+        atn::Vector3 direction = (target->GetPosition() - mPosition).GetNormalize();
+        if ((mAIData.mTarget->GetPosition() - mPosition).GetLength() < 50.0f) {
             power = 0.0f;
         } else {
             power = direction.GetLength();
@@ -864,7 +864,7 @@ void Em206CocoonMp::UpdateThrow() {
             mActionState = 1;
             mSpreadReduction = 0.4f;
             atn::Vector3 position = mModel.GetNodeMatrix("righthand")->GetTranslation();
-            atn::Vector3 target = mAIData.mTarget->mModel.GetNodeMatrix("hips")->GetTranslation();
+            atn::Vector3 target = mAIData.mTarget->GetModel()->GetNodeMatrix("hips")->GetTranslation();
             atn::Vector3 direction = (target - position).GetNormalize();
             BattleTask::Order()->Throw(this, db::GetSkill(db::SKILL_ID_MP_COCOON_SWORD), position, direction, 0, 0, 0,
                                        0.0f, 1.0f);
@@ -962,8 +962,8 @@ void Em206CocoonMp::UpdateDash() {
     mPosition = oldPosition;
     mDashTimer++;
     if (mDashTimer > 60) {
-        atn::Vector3 direction(mAIData.mTarget->mPosition.x - mPosition.x, 0.0f,
-                               mAIData.mTarget->mPosition.z - mPosition.z);
+        atn::Vector3 direction(mAIData.mTarget->GetPosition().x - mPosition.x, 0.0f,
+                               mAIData.mTarget->GetPosition().z - mPosition.z);
         if (direction.GetSquareLength() < 0.0001f) {
             direction.Set(0.0f, 0.0f, 1.0f);
         } else {
@@ -976,7 +976,7 @@ void Em206CocoonMp::UpdateDash() {
 }
 
 void Em206CocoonMp::UpdateTurn() {
-    atn::Vector3 direction = mAIData.mTarget->mPosition - mPosition;
+    atn::Vector3 direction = mAIData.mTarget->GetPosition() - mPosition;
     direction.y = 0.0f;
     if (direction.GetSquareLength() < 0.0001f) {
         direction.Set(0.0f, 0.0f, 1.0f);

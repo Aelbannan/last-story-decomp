@@ -234,7 +234,7 @@ void EnemyFieldMagician::UpdateField() {
     }
     for (int i = 0; i < 2; i++) {
         if ((mFieldColli[i].GetFlags() & atn::ColliBase::FLAG_ACTIVE) == atn::ColliBase::FLAG_ACTIVE) {
-            atn::Matrix3x4 matrix = mModel.mPose.mMtx;
+            atn::Matrix3x4 matrix = mModel.GetMatrix();
             matrix.Translate(0.0f, 15.0f, 10.0f);
             mFieldColli[i].SetMatrix(matrix);
         }
@@ -301,7 +301,7 @@ void EnemyFieldMagician::Damaged(AttackInfo& info, int unused) {
     }
     if (mFieldActive && info.mAttacker != 0) {
         if (info.mKind == AttackInfo::KIND_ATTACK) {
-            atn::Vector3 start = info.mAttacker->mPosition;
+            atn::Vector3 start = info.mAttacker->GetPosition();
             atn::Vector3 end = mPosition;
             start.y += 10.0f;
             end.y += 10.0f;
@@ -311,8 +311,8 @@ void EnemyFieldMagician::Damaged(AttackInfo& info, int unused) {
             atn::ColliResult* entries = gColliList->GetEntries();
             if (mFieldColli[0].Collide2(entries, 0x100, &segment, 0, 0)) {
                 CharaTask* attacker = info.mAttacker;
-                if (attacker->mCtrlMode == CONTROL_MODE_PROGRAM) {
-                    switch (attacker->mCtrlModeSub) {
+                if (attacker->GetCtrlMode() == CONTROL_MODE_PROGRAM) {
+                    switch (attacker->GetCtrlModeSub()) {
                         case CTRL_SUB_ATTACK:
                         case CTRL_SUB_ATTACK_NEXT:
                         case CTRL_SUB_MULTI_ATTACK:

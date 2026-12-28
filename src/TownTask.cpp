@@ -88,18 +88,18 @@ void TownTask::Execute() {
     mWaitFrame--;
     switch (mPositionKind) {
     case 0:
-        mPosition = atn::RenderManager::instance_->mCamera.mTarget;
+        mPosition = atn::RenderManager::instance_->GetCamera().GetTarget();
         break;
     case 1:
-        mPosition = atn::RenderManager::instance_->mCamera.mPosition;
+        mPosition = atn::RenderManager::instance_->GetCamera().GetPosition();
         break;
     }
     if (GameTask::instance_ != 0 &&
         (GameTask::instance_->mCamera.mMode == GameCamera::MODE_SHOOT ||
          GameTask::instance_->mCamera.mMode == GameCamera::MODE_CROUCH)) {
-        mPosition = PlayerManager::instance_->GetCharaTop()->mPosition;
+        mPosition = PlayerManager::instance_->GetCharaTop()->GetPosition();
     }
-    if (GameTask::instance_ != 0 && GameTask::instance_->mState != GameTask::STATE_EVENT && mWaitFrame < 0) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->GetState() != GameTask::STATE_EVENT && mWaitFrame < 0) {
         UpdateBlocks(0);
     }
     MapTask::Execute();
@@ -121,17 +121,17 @@ void TownTask::Execute() {
             for (unsigned int j = 0; j < (blockArea->GetAreas().size() > 1 ? 1 : blockArea->GetAreas().size()); j++) {
                 const MapArea* from = area->GetArea(j);
                 MapArea* to = blockArea->GetAreas()[j];
-                to->mScene.mAmbient = from->mScene.mAmbient;
-                to->mScene.mLightSurround = from->mScene.mLightSurround;
+                to->mScene.mAmbient = from->mScene.GetAmbientLight();
+                to->mScene.mLightSurround = from->mScene.GetLightSurround();
                 *to->mScene.GetLight(0) = *from->mScene.GetLight(0);
-                to->mScene.mFog = from->mScene.mFog;
-                to->mScene.SetShadowParams(from->mScene.mShadow);
-                to->mScene.SetGodRay(from->mScene.mGodRay);
+                to->mScene.mFog = from->mScene.GetFog();
+                to->mScene.SetShadowParams(from->mScene.GetShadow());
+                to->mScene.SetGodRay(from->mScene.GetGodRay());
                 to->mScene.SetColorMatrix(from->mScene.GetColorMatrix());
                 to->mScene.mHasRain = 1;
                 to->mScene.mRain = from->mScene.mRain;
                 to->mScene.mHasHaze = 1;
-                to->mScene.mHaze = from->mScene.mHaze;
+                to->mScene.mHaze = from->mScene.GetHaze();
             }
         }
         // The rain stays around the position.
@@ -148,7 +148,7 @@ void TownTask::Execute() {
             }
         }
     }
-    if (atn::RenderManager::instance_->mScene->mCloudMapOverride == 0) {
+    if (atn::RenderManager::instance_->GetScene()->mCloudMapOverride == 0) {
         if (atn::RenderManager::instance_->GetMainScene()->GetCloudMap() != 0) {
             atn::RenderManager::instance_->GetMainScene()->GetCloudMap()->Update();
         }
@@ -229,7 +229,7 @@ atn::Vector3 TownTask::GetBlockCenter(int x, int y) const {
 TownTask::VisibleSet TownTask::GetVisibleBlocks(int x, int y, int first) {
     VisibleSet set;
     if (first != 0 && GameTask::instance_ != 0 && GameTask::instance_->IsQueriedTask() &&
-        GameTask::instance_->mNextSceneInfo.mSaveData == 0) {
+        GameTask::instance_->GetNextSceneInfo().mSaveData == 0) {
         atn::Vector3 difference = mPosition - atn::Vector3(104.0f, 0.0f, 235.0f);
         difference.y = 0.0f;
         if (difference.GetSquareLength() < 900.0f && GameTask::instance_ != 0 &&

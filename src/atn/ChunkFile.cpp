@@ -3,6 +3,7 @@
 // and its constant (0x8078FBE0) stands before the one of HermitePS.
 #include "atn/ChunkFile.h"
 
+#include "atn/MathUtil.h"
 #include "atn/ModelChunk.h"
 #include "atn/AnimationChunk.h"
 #include "atn/NodeChunk.h"
@@ -223,15 +224,6 @@ static float sHermiteBasis[8] = {
     2.0f, 1.0f, -3.0f, -2.0f, -2.0f, 1.0f, 3.0f, -1.0f,
 };
 
-// Reads a value with the scale in GQR6. Inline asm: C++ cannot use that register. The name is descriptive.
-static inline float ReadValue(register const short* value) {
-    register float result;
-    asm {
-        psq_l result, 0(value), 1, 6
-    }
-    return result;
-}
-
 static inline float ReadFrame(const short* frame) {
     return __OSs16tof32((short*)frame);
 }
@@ -275,11 +267,11 @@ float CalcCurveValue(const AnimationCurve* curve, short* lastKey, float frame) {
         const LinearKey* keys = (const LinearKey*)curve->mValues;
         int count = curve->mCount;
         if (frame <= ReadFrame(&keys[0].mFrame)) {
-            return ReadValue(&keys[0].mValue);
+            return ReadScaledValue(&keys[0].mValue);
         }
         const LinearKey* last = &keys[count - 1];
         if (frame >= ReadFrame(&last->mFrame)) {
-            return ReadValue(&last->mValue);
+            return ReadScaledValue(&last->mValue);
         }
         if (*lastKey > count - 2 || *lastKey < 0) {
             *lastKey = 0;
@@ -295,8 +287,8 @@ float CalcCurveValue(const AnimationCurve* curve, short* lastKey, float frame) {
         const LinearKey* b = &keys[next];
         float start = ReadFrame(&a->mFrame);
         float end = ReadFrame(&b->mFrame);
-        float startValue = ReadValue(&a->mValue);
-        float endValue = ReadValue(&b->mValue);
+        float startValue = ReadScaledValue(&a->mValue);
+        float endValue = ReadScaledValue(&b->mValue);
         float length = end - start;
         float rate = (frame - start) / length;
         return endValue * rate + (1.0f - rate) * startValue;
@@ -305,27 +297,27 @@ float CalcCurveValue(const AnimationCurve* curve, short* lastKey, float frame) {
         OSSetGQR6(OS_GQR_TYPE_S16, curve->mScale);
         const short* values = (const short*)curve->mValues;
         if (frame < 0.0f) {
-            return ReadValue(values);
+            return ReadScaledValue(values);
         }
         int key = (int)frame;
         if (key >= curve->mCount - 1) {
-            return ReadValue(values + curve->mCount - 1);
+            return ReadScaledValue(values + curve->mCount - 1);
         }
         float rate = frame - (float)key;
         const short* start = values + key;
-        float startValue = ReadValue(start);
-        float endValue = ReadValue(start + 1);
+        float startValue = ReadScaledValue(start);
+        float endValue = ReadScaledValue(start + 1);
         return endValue * rate + (1.0f - rate) * startValue;
     }
     OSSetGQR6(OS_GQR_TYPE_S16, curve->mScale);
     const HermiteKey* keys = (const HermiteKey*)curve->mValues;
     int count = curve->mCount;
     if (frame <= ReadFrame(&keys[0].mFrame)) {
-        return ReadValue(&keys[0].mValue);
+        return ReadScaledValue(&keys[0].mValue);
     }
     const HermiteKey* last = &keys[count - 1];
     if (frame >= ReadFrame(&last->mFrame)) {
-        return ReadValue(&last->mValue);
+        return ReadScaledValue(&last->mValue);
     }
     if (*lastKey > count - 2 || *lastKey < 0) {
         *lastKey = 0;

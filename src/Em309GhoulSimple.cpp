@@ -194,7 +194,7 @@ void Em309GhoulSimple::Execute() {
         BattleTask::HateStruct* hate = BattleTask::instance_->GetHateStruct(this);
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             int index = hate->GetCharaIndex(player);
-            hate->mHateRate[index] = player->mType == TYPE_PLAYER ? 1.0f : 0.3f;
+            hate->mHateRate[index] = player->IsPlayer() ? 1.0f : 0.3f;
         }
     }
 }
@@ -223,7 +223,7 @@ int Em309GhoulSimple::PreDamaged(AttackInfo& info) {
 }
 
 void Em309GhoulSimple::DamagedSub(AttackInfo& info) {
-    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
         SetActionMode(ACTION_MODE_DEAD);
         return;
     }
@@ -253,7 +253,7 @@ void Em309GhoulSimple::StartIdle() {
 // Direction to the target, or to the front if there is none.
 inline void Em309GhoulSimple::SetAttackDirection() {
     if (mTarget != 0) {
-        mAttackDirection = mTarget->mPosition - mPosition;
+        mAttackDirection = mTarget->GetPosition() - mPosition;
         mAttackDirection.y = 0.0f;
         if (!(atn::Abs(mAttackDirection.GetSquareLength()) < FLT_EPSILON)) {
             mAttackDirection.Normalize();
@@ -316,7 +316,7 @@ void Em309GhoulSimple::SetActionMode(int mode) {
             mAction.mNoForce = 1;
             break;
         case ACTION_MODE_DEAD:
-            if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD &&
+            if (mStatus.CheckCondition(CharaStatus::COND_DEAD) &&
                 prevMode != ACTION_MODE_DEAD) {
                 SetDead();
             }
@@ -360,14 +360,14 @@ void Em309GhoulSimple::UpdateActionMode() {
                     SetActionMode(ACTION_MODE_APPROACH);
                 }
             } else {
-                int ctrlMode = mTarget->mCtrlMode;
-                int programMode = mTarget->mCtrlModeSub;
+                int ctrlMode = mTarget->GetCtrlMode();
+                int programMode = mTarget->GetCtrlModeSub();
                 CountOpponentsInFront(50.0f, 360.0f, 0.0f);  // the result is not used
                 if (mAction.mTimer % 10 == 0 && mAttackLong.mCoolTimer <= 0 && ctrlMode == CONTROL_MODE_PROGRAM &&
                     (programMode == CTRL_SUB_CHANT || programMode == CTRL_SUB_CHARGE)) {
                     SetActionMode(ACTION_MODE_ATTACK_LONG);
                 } else if (mAction.mIsEnd) {
-                    atn::Vector3 difference = mTarget->mPosition - mPosition;
+                    atn::Vector3 difference = mTarget->GetPosition() - mPosition;
                     if (difference.GetSquareLength() < mAttackDistance * mAttackDistance) {
                         if (mAttackNormal.mCoolTimer <= 0) {
                             SetActionMode(ACTION_MODE_ATTACK_NORMAL);
@@ -599,7 +599,7 @@ void Em309GhoulSimple::UpdateAction() {
                             EnemyTask* enemy = EnemyManager::instance_ != 0
                                                    ? EnemyManager::instance_->FindByScriptId(summon.mEnemyId)
                                                    : 0;
-                            GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mScene : 0;
+                            GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentScene() : 0;
                             const gs::WarpPoint* point = scene != 0 ? scene->FindPoint(summon.mSummonWarpPoint) : 0;
                             if (enemy != 0 && point != 0) {
                                 atn::Vector3 position(point->mPosition);
@@ -607,14 +607,14 @@ void Em309GhoulSimple::UpdateAction() {
                                                          atn::RotMatrix('y', point->mRotationY);
                                 enemy->Activate();
                                 enemy->SetTaskPause(0);
-                                enemy->mActionMode = ACTION_MODE_NORMAL;
-                                enemy->mStatus.ResetHpMp();
+                                enemy->StoreActionMode(ACTION_MODE_NORMAL);
+                                enemy->GetStatus()->ResetHpMp();
                                 enemy->ClearAiAction(0, 1, 1, 1);
-                                enemy->mAIData.mBattleMode = 1;
-                                enemy->mCharaFlags &= ~CHARA_FLAG_UNTARGETABLE;
+                                enemy->GetAIData()->mBattleMode = 1;
+                                enemy->ClearFlag(CHARA_FLAG_UNTARGETABLE);
                                 enemy->StartAppear(position, direction);
                                 atn::eff::nbEffGroup(&summon, i);
-                                atn::EffectManager::instance_->PlayEfp(mSummonEfpFile, &enemy->mModel, 1.0f);
+                                atn::EffectManager::instance_->PlayEfp(mSummonEfpFile, enemy->GetModel(), 1.0f);
                             }
                         }
                         SetEventFlag(mSummonNotifyFlag, 1);
@@ -646,7 +646,7 @@ void Em309GhoulSimple::UpdateCollision() {
     atn::Vector3 end;
     int spine = mModel.GetNodeNoByName("spine1", 0);
     if (spine > -1) {
-        end = mModel.mPose.mNodeMtx[spine].GetTranslation();
+        end = mModel.GetPose().mNodeMtx[spine].GetTranslation();
     } else {
         end = start;
         end.y += mCollisionHeight - 2.0f * mColliSphere.mRadius;
@@ -669,11 +669,11 @@ void Em309GhoulSimple::UpdateDamageSphere() {
     if (mDamageSpheres.size() < 2) {
         return;
     }
-    mDamageSpheres[0].mRadius = mColliCapsule.mShape.mRadius;
-    mDamageSpheres[0].mPosition = mColliCapsule.mShape.mStart;
-    mDamageSpheres[1].mRadius = 0.5f * mColliCapsule.mShape.mRadius;
-    mDamageSpheres[1].mPosition = mColliCapsule.mShape.mEnd;
-    mDamageSpheres[1].mPosition.y += 0.5f * mColliCapsule.mShape.mRadius;
+    mDamageSpheres[0].mRadius = mColliCapsule.GetShape().mRadius;
+    mDamageSpheres[0].mPosition = mColliCapsule.GetShape().mStart;
+    mDamageSpheres[1].mRadius = 0.5f * mColliCapsule.GetShape().mRadius;
+    mDamageSpheres[1].mPosition = mColliCapsule.GetShape().mEnd;
+    mDamageSpheres[1].mPosition.y += 0.5f * mColliCapsule.GetShape().mRadius;
 }
 
 atn::Vector3 Em309GhoulSimple::GetTargetPosition(int kind) const {
@@ -700,13 +700,13 @@ bool Em309GhoulSimple::GetWallSlashTarget(atn::Vector3& target) const {
 boost::function<void()> Em309GhoulSimple::GetSpecialWallSlashFunc(CharaTask* chara) {
     StartIdle();
     SetActionMode(ACTION_MODE_ROLLING_END);
-    mMoveRotation = chara->mPosition - mPosition;
+    mMoveRotation = chara->GetPosition() - mPosition;
     mMoveRotation.y = 0.0f;
     atn::DirectionToRotation(mMoveRotation);
     atn::Vector3 target;
     GetWallSlashTarget(target);
     const db::Skill* skill = db::GetSkill(db::SKILL_ID_THRUST_GHOUL_HEAD);
-    chara->mPrevSkill = chara->mSkill;
+    chara->mPrevSkill = chara->GetSkill();
     chara->mSkill = skill;
     return boost::bind(&CharaTask::SetProgramControl, chara,
                        new (MEMORY_TAG_0, "", "", 0) chr::ControlThrustForGhoul(chara, this, "neck"));

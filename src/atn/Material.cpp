@@ -177,7 +177,7 @@ TextureType MaterialTexture::FindType(const char* name) {
 void MaterialTexture::UpdateTexObj() {
     if (mTexture != 0 && mTexture->IsValid()) {
         int minFilter;
-        GXTexObj* object = &mTexture->mTexObj;
+        GXTexObj* object = mTexture->GetTexObj();
         GXInitTexObjWrapMode(object, (GXTexWrapMode)mWrapS, (GXTexWrapMode)mWrapT);
         minFilter = mMinFilter;
         int magFilter = mMagFilter;

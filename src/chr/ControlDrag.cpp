@@ -7,7 +7,7 @@
 namespace chr {
 
 ControlDraggingStart::ControlDraggingStart(CharaTask* owner, CharaTask* target) : ControlBase(owner) {
-    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_DRAGGING_START;
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_DRAGGING_START);
     atn::Model& model = *mOwner->GetModel();
     model.SetActiveSetNum(1);
     model.SetMotionWeight(0, 1.0f);
@@ -23,7 +23,7 @@ int ControlDraggingStart::Execute() {
 }
 
 ControlDraggedStart::ControlDraggedStart(CharaTask* owner, CharaTask* target) : ControlBase(owner) {
-    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_DRAGGED_START;
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_DRAGGED_START);
     atn::Model& model = *mOwner->GetModel();
     model.SetActiveSetNum(1);
     model.SetMotionWeight(0, 1.0f);
@@ -43,7 +43,7 @@ boost::function<void()> ControlDraggedStart::GetNextFunc() const {
 }
 
 ControlDragged::ControlDragged(CharaTask* owner) : ControlBase(owner) {
-    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_DRAGGED;
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_DRAGGED);
     atn::Model& model = *mOwner->GetModel();
     model.SetActiveSetNum(1);
     model.SetMotionWeight(0, 1.0f);

@@ -407,7 +407,7 @@ void MapPartsGimmickLoc::SetScene(atn::Scene* scene) {
 
 void MapPartsGimmickLoc::SetAreaScenes(MapPartsArea* areas) {
     for (unsigned int i = 0; i < mSwings.size(); i++) {
-        atn::Sphere sphere = mSwings[i]->mInstance.mSphere;
+        atn::Sphere sphere = mSwings[i]->GetInstance()->mSphere;
         MapArea* area = areas->FindArea(sphere);
         if (area != 0) {
             mSwings[i]->SetScene(&area->mScene);

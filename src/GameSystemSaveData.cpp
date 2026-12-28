@@ -10,7 +10,7 @@ GameSystemSaveData::GameSystemSaveData() : mSceneNo(0), mUnk04(0), mSaveSlot(0),
 }
 
 void GameSystemSaveData::Save() {
-    mSceneNo = GameTask::instance_->mSceneNo;
+    mSceneNo = GameTask::instance_->GetSceneNo();
     if (Config::instance_ != 0) {
         mSaveSlot = Config::instance_->mSaveSlot;
         if (Config::instance_->mSaveTutorialShown) {

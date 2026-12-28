@@ -404,7 +404,7 @@ void EnemyQuarkStand::Damaged(AttackInfo& info, int unused) {
 
 void EnemyQuarkStand::DamagedSub(AttackInfo& info) {
     if (mActionMode == ACTION_MODE_DOWN) {
-        if (info.mAttacker != 0 && info.mAttacker->mType == TYPE_PLAYER) {
+        if (info.mAttacker != 0 && info.mAttacker->IsPlayer()) {
             mDownHitCount++;
         }
     } else if (mActionMode == ACTION_MODE_STICK_ATTACK) {
@@ -528,7 +528,7 @@ void EnemyQuarkStand::StartAction(int action) {
 
 // Moves the collision capsule in front of the character.
 void EnemyQuarkStand::UpdateColliCapsule() {
-    atn::Capsule shape = mColliCapsule.mShape;
+    atn::Capsule shape = mColliCapsule.GetShape();
     shape.mStart = mColliSphere.mCenter + GetDirection() * 10.0f;
     shape.mStart.y -= 10.0f;
     mColliCapsule.mShape = shape;
@@ -722,7 +722,7 @@ void EnemyQuarkStand::UpdateHomingSword() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) >= 35.0f) {
             atn::static_vector<CharaTask*, 8> targets;
-            if (mTarget->mAttractHate) {
+            if (mTarget->GetAttractHate()) {
                 targets.push_back(mTarget);
             } else {
                 for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0;
@@ -850,34 +850,34 @@ void EnemyQuarkStand::UpdateTackle() {
 
 // Strikes the player on the sword.
 void EnemyQuarkStand::UpdateStickAttack() {
-    GameCamera* camera = &GameTask::Order()->mCamera;
+    GameCamera* camera = &GameTask::Order()->GetCamera();
     if (mActionState == 0) {
         if (mStickChara == 0) {
             StartWait();
         } else if (mModel.GetMotionFrame(0) >= 27.0f) {
-            if (!(mStickChara->mCtrlMode == CONTROL_MODE_PROGRAM &&
-                  mStickChara->mCtrlModeSub == CTRL_SUB_STICK_BY_QUARK)) {
+            if (!(mStickChara->GetCtrlMode() == CONTROL_MODE_PROGRAM &&
+                  mStickChara->GetCtrlModeSub() == CTRL_SUB_STICK_BY_QUARK)) {
                 mStickChara->StartStickByQuark(this);
             }
             static_cast<chr::ControlStickByQuark*>(mStickChara->mControl.get())->StartStrike();
             mActionState++;
         }
     } else if (mActionState == 1) {
-        if (mStickChara != 0 && mStickChara->mType == TYPE_PLAYER) {
+        if (mStickChara != 0 && mStickChara->IsPlayer()) {
             if (camera->mTarget == 0) {
-                GameCamera::Param param = camera->mDefaultParam;
+                GameCamera::Param param = camera->GetDefaultParam();
                 param.mPitch = 0.2617994f;
                 param.mAngleOfView = 0.9599311f;
                 param.mLength = 25.0f;
                 param.mOffsetY = 10.0f;
-                camera->mTarget = this;
+                camera->SetTargetChara(this);
                 camera->StartParamChange(param, 0.05f);
                 atn::Vector3 position = mModel.GetNodeMatrix("rightarm")->GetTranslation();
                 camera->StartAttention(position);
                 mHasCamera = true;
             } else {
-                camera->mTarget = this;
-                camera->mAttention.mPosition = mModel.GetNodeMatrix("rightarm")->GetTranslation();
+                camera->SetTargetChara(this);
+                camera->GetAttention().mPosition = mModel.GetNodeMatrix("rightarm")->GetTranslation();
                 mHasCamera = true;
             }
         }
@@ -980,7 +980,7 @@ void EnemyQuarkStand::UpdateBulletRain() {
             for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0;
                  player = player->GetNext()) {
                 for (int i = 0; i < 4; i++) {
-                    atn::Vector3 target = player->mPosition;
+                    atn::Vector3 target = player->GetPosition();
                     target += atn::Vector3(GetRandomFloat(-20.0f, 20.0f), GetRandomFloat(-20.0f, 20.0f),
                                            GetRandomFloat(-20.0f, 20.0f));
                     atn::Vector3 direction = target - position;
@@ -1045,8 +1045,8 @@ void EnemyQuarkStand::AddThunders() {
         }
     }
     for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0; player = player->GetNext()) {
-        atn::Vector3 position = player->mPosition + player->GetDirection() * 0.1f;
-        if (player->mType == TYPE_PLAYER || player == mTarget) {
+        atn::Vector3 position = player->GetPosition() + player->GetDirection() * 0.1f;
+        if (player->IsPlayer() || player == mTarget) {
             thunder.mPosition = position + player->GetDirection() * 0.1f;
             thunder.mTimer = 20.0f + 30.0f * RANDOM_RATE();
             thunder.mEffectStarted = 0;
@@ -1091,8 +1091,8 @@ void EnemyQuarkStand::UpdateThunderAttack() {
 void EnemyQuarkStand::UpdatePairMotion() {
     int isEnd = 0;
     if (mActionState == 0) {
-        if (mPairChara->mCtrlMode == CONTROL_MODE_PROGRAM &&
-            mPairChara->mCtrlModeSub == CTRL_SUB_THRUST_FOR_QUARK_STAND) {
+        if (mPairChara->GetCtrlMode() == CONTROL_MODE_PROGRAM &&
+            mPairChara->GetCtrlModeSub() == CTRL_SUB_THRUST_FOR_QUARK_STAND) {
             chr::ControlBase* control = mPairChara->mControl.get();
             if (control != 0 && control->IsHitDone()) {
                 mActionState = 1;
@@ -1116,12 +1116,12 @@ void EnemyQuarkStand::UpdatePairMotion() {
         anim->GetKeyAnimVectorValue(target, atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_X,
                                     atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_Y,
                                     atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_Z, mModel.GetMotionFrame(0));
-        atn::Matrix3x4 matrix = atn::TransMatrix(mPairKind != 2 ? mPosition : mPairChara->mPosition);
+        atn::Matrix3x4 matrix = atn::TransMatrix(mPairKind != 2 ? mPosition : mPairChara->GetPosition());
         matrix.RotateYXZ(0.0f, mRotation.y, 0.0f);
         position.Transform(matrix);
         target.Transform(matrix);
-        GameCamera* gameCamera = &GameTask::Order()->mCamera;
-        atn::Camera camera = gameCamera->mCamera;
+        GameCamera* gameCamera = &GameTask::Order()->GetCamera();
+        atn::Camera camera = gameCamera->GetCamera();
         camera.SetPosition(position);
         camera.SetTarget(target);
         float angle = atn::math::DegreeToRadian(
@@ -1131,13 +1131,13 @@ void EnemyQuarkStand::UpdatePairMotion() {
         camera.CalcMatrix();
         atn::RenderManager::Order()->SetCamera(camera);
         if (isEnd || mModel.GetMotionFrame(0) >= anim->GetEndFrame()) {
-            GameTask::Order()->mCamera.StartInterpolation(camera, 0.05f);
+            GameTask::Order()->GetCamera().StartInterpolation(camera, 0.05f);
             mPairCameraActive = false;
         }
     }
     mRotation = mPairRotation;
     if (mPairKind == 2) {
-        mModel.SetMotionSpeed(0, mPairChara->mModel.GetMotionSpeed(0));
+        mModel.SetMotionSpeed(0, mPairChara->GetModel()->GetMotionSpeed(0));
         if (mModel.GetMotionFrame(0) >= 87.0f && !GameTask::Order()->GetLocalFlag(136)) {
             GameTask::Order()->SetLocalFlag(136, 1);
         }
@@ -1187,7 +1187,7 @@ void EnemyQuarkStand::UpdateDown() {
 // Falls down with an explosion and then waits for the player to come close.
 void EnemyQuarkStand::UpdateBattleEnd() {
     Fall();
-    GameCamera* camera = &GameTask::Order()->mCamera;
+    GameCamera* camera = &GameTask::Order()->GetCamera();
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) >= 10.0f) {
             mActionState++;
@@ -1199,12 +1199,12 @@ void EnemyQuarkStand::UpdateBattleEnd() {
             BattleTask::Order()->Explode(player, db::GetSkill(db::SKILL_ID_QUARK_EVENT_HEAL),
                                          BattleTask::Order()->GetHitId(),
                                                mPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
-            mManamia->mStatus.mTensionRate = 1.0f;
+            mManamia->GetStatus()->SetTensionRate(1.0f);
         }
     } else if (mActionState == 1) {
         if (camera->mTarget == 0) {
-            GameCamera::Param param = camera->mDefaultParam;
-            camera->mTarget = this;
+            GameCamera::Param param = camera->GetDefaultParam();
+            camera->SetTargetChara(this);
             param.mPitch = 0.08726646f;
             param.mAngleOfView = 0.7853982f;
             param.mLength = 15.0f;
@@ -1214,8 +1214,8 @@ void EnemyQuarkStand::UpdateBattleEnd() {
             camera->StartAttention(position);
             mHasCamera = true;
         } else {
-            camera->mTarget = this;
-            camera->mAttention.mPosition = mModel.GetNodeMatrix("spine1")->GetTranslation();
+            camera->SetTargetChara(this);
+            camera->GetAttention().mPosition = mModel.GetNodeMatrix("spine1")->GetTranslation();
             mHasCamera = true;
         }
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -1226,11 +1226,11 @@ void EnemyQuarkStand::UpdateBattleEnd() {
     } else {
         ReleaseCamera();
         CharaTask* player = PlayerManager::Order()->GetLeader();
-        atn::Vector3 difference(player->mPosition.x - mPosition.x, 0.0f, player->mPosition.z - mPosition.z);
+        atn::Vector3 difference(player->GetPosition().x - mPosition.x, 0.0f, player->GetPosition().z - mPosition.z);
         float distance = difference.GetLength();
         if (mActionTimer >= 1800 && distance < 80.0f) {
             int isEnabled = player->IsNormalMode(0);
-            if (player->mCtrlMode == CONTROL_MODE_PROGRAM && player->mCtrlModeSub == CTRL_SUB_ATTACK) {
+            if (player->GetCtrlMode() == CONTROL_MODE_PROGRAM && player->GetCtrlModeSub() == CTRL_SUB_ATTACK) {
                 isEnabled = 1;
             }
             difference.Normalize();
@@ -1243,7 +1243,7 @@ void EnemyQuarkStand::UpdateBattleEnd() {
                     help.mReactionIndex = 1;
                     GameUI::instance_->mButtonRHelp = help;
                 }
-                if (Config::instance_->mKeyInput.Press(CharaPadData::ACTION_DECIDE)) {
+                if (Config::instance_->GetKeyInput().Press(CharaPadData::ACTION_DECIDE)) {
                     player->SetSkill(mHoneSlashSkill);
                     player->SetProgramControl(new (MEMORY_TAG_3, "", "", 0)
                                                   chr::ControlThrustForQuarkStand(player, this, 2));
@@ -1298,7 +1298,7 @@ void EnemyQuarkStand::StartLaser() {
     StartMotion(327, 0, 1.0f);
     atn::EffectManager::instance_->PlayEfp(mBs070dEfp, &mModel, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO,
                                            1.0f);
-    atn::Vector3 target = mTarget->mModel.GetNodeMatrix("spine")->GetTranslation();
+    atn::Vector3 target = mTarget->GetModel()->GetNodeMatrix("spine")->GetTranslation();
     atn::Vector3 position = mModel.GetNodeMatrix("head")->GetTranslation();
     mLaserDirection = target - position;
     mLaserDirection.Normalize();
@@ -1324,7 +1324,7 @@ static inline atn::Vector3 GetFarPoint() {
     const gs::WarpPoint* point4 = GameTask::Order()->GetCurrentScene()->FindPoint(4);
     atn::Vector3 a = point3->mPosition;
     atn::Vector3 b = point4->mPosition;
-    atn::Vector3 player = PlayerManager::Order()->GetLeader()->mPosition;
+    atn::Vector3 player = PlayerManager::Order()->GetLeader()->GetPosition();
     float distanceA = (a - player).GetLengthXZ();
     float distanceB = (b - player).GetLengthXZ();
     return distanceA < distanceB ? b : a;
@@ -1462,14 +1462,14 @@ void EnemyQuarkStand::StartPairMotion(CharaTask* chara, int kind) {
     mActionMode = ACTION_MODE_PAIR_MOTION;
     if (kind == 2) {
         StartMotion(60, 0, 1.0f);
-        mPairRotation = chara->mPosition - mPosition;
+        mPairRotation = chara->GetPosition() - mPosition;
         mPairRotation.y = 0.0f;
         mPairRotation.Normalize();
         atn::DirectionToRotation(mPairRotation);
         atn::EffectManager::instance_->GroupClear(this, 1006, 1);
     } else {
         StartMotion(kind == 0 ? MOTION_55 : MOTION_54, 0, 1.0f);
-        mPairRotation = chara->mPosition - mPosition;
+        mPairRotation = chara->GetPosition() - mPosition;
         mPairRotation.y = 0.0f;
         mPairRotation.Normalize();
         atn::DirectionToRotation(mPairRotation);
@@ -1603,8 +1603,8 @@ void EnemyQuarkStand::TurnToTargetAngle(float rate) {
 
 // Damages the gimmicks in front of this character.
 void EnemyQuarkStand::DamageGimmicks(int damage, float range, float angle, int isBreak) {
-    for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
-        if (gimmick->mId != 48004 && gimmick->mId != 48001) {
+    for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->GetNext()) {
+        if (gimmick->GetId() != 48004 && gimmick->GetId() != 48001) {
             continue;
         }
         atn::Vector3 position = gimmick->GetCenterPosition();
@@ -1627,7 +1627,7 @@ void EnemyQuarkStand::DamageGimmicks(int damage, float range, float angle, int i
                 gimmick->Damaged(&param);
             }
         }
-        if (distance <= 2.0f * range && gimmick->mState == 3) {
+        if (distance <= 2.0f * range && gimmick->GetState() == 3) {
             static_cast<gmk::SparkCube*>(gimmick)->mStateFrame = 0.0f;
         }
     }
@@ -1685,7 +1685,7 @@ void EnemyQuarkStand::CreateMindows() {
 // Looks for a player that was knocked down and can be put on the sword.
 void EnemyQuarkStand::UpdateStickChara() {
     if (mStickChara == 0) {
-        if (mBarrierState == 0 && mTarget != 0 && !mTarget->mAttractHate) {
+        if (mBarrierState == 0 && mTarget != 0 && !mTarget->GetAttractHate()) {
             float nearest = 1.0e16f;
             for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0;
                  player = player->GetNext()) {
@@ -1712,9 +1712,9 @@ void EnemyQuarkStand::UpdateStickChara() {
             static_cast<chr::ControlKnockdown*>(mStickChara->mControl.get())
                 ->SetNextFunction(boost::bind(&CharaTask::StartStickByQuark, mStickChara, this));
         }
-    } else if (!(mStickChara->IsLiving() && mStickChara->mCtrlMode == CONTROL_MODE_PROGRAM &&
-                 (mStickChara->mCtrlModeSub == CTRL_SUB_STICK_BY_QUARK ||
-                  mStickChara->mCtrlModeSub == CTRL_SUB_KNOCKDOWN))) {
+    } else if (!(mStickChara->IsLiving() && mStickChara->GetCtrlMode() == CONTROL_MODE_PROGRAM &&
+                 (mStickChara->GetCtrlModeSub() == CTRL_SUB_STICK_BY_QUARK ||
+                  mStickChara->GetCtrlModeSub() == CTRL_SUB_KNOCKDOWN))) {
         mStickChara = 0;
     }
     BattleTask::HateStruct* hate = BattleTask::Order()->GetHateStruct(this);
@@ -1754,9 +1754,9 @@ int EnemyQuarkStand::IsAttackingFrame() const {
 void EnemyQuarkStand::ReleaseCamera() {
     if (mHasCamera) {
         GameTask* task = GameTask::Order();
-        task->mCamera.mTarget = 0;
-        task->mCamera.mActionParamChange.mState = 0;
-        task->mCamera.mAttention.mEnable = false;
+        task->GetCamera().SetTargetChara(0);
+        task->GetCamera().GetActionParamChange()->mState = 0;
+        task->GetCamera().GetAttention().mEnable = false;
         mHasCamera = false;
     }
 }
@@ -1778,11 +1778,11 @@ void EnemyQuarkStand::PlayModelEfp() {
     }
     mModel.SetNodeVisible("op_01_horn_l", 0);
     mModel.SetNodeVisible("op_01_hornlight_l", 0);
-    atn::EffectManager::instance_->mDirector.mKind = 2;
+    atn::EffectManager::instance_->SetKind(2);
     atn::eff::nbEffGroup(mEfp.get(), 0);
     atn::EffectManager::instance_->PlayEfp(*mEfp, &mModel, 1.0f);
     atn::EffectManager::instance_->PlayEfp(mBd008bEfp, &mModel, 1.0f);
-    atn::EffectManager::instance_->mDirector.mKind = 0;
+    atn::EffectManager::instance_->SetKind(0);
     mModelEfpPlaying = 1;
 }
 

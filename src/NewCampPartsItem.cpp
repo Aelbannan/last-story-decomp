@@ -555,7 +555,7 @@ void NewCampPartsItem::UpdateList() {
         } else {
             MenuCommonTask::GetInstance()->SetHelp(GetMenuText(1, ID_SHOP_UNAPPRAISED_DESC), 0);
         }
-        if (Config::Order()->mUI.mShowItemName != 0) {
+        if (Config::Order()->GetUI().mShowItemName != 0) {
             gMenuCommonTask->DrawItemName(entry.mItemId);
         }
     }

@@ -34,7 +34,7 @@ inline void Em306GurgBeast::ControlByPad() {
     if (power < 0.4f) {
         rotation = mRotation;
     } else {
-        float cameraRotation = atn::RenderManager::instance_->mCamera.mRotation.y;
+        float cameraRotation = atn::RenderManager::instance_->GetCamera().GetRotation().y;
         atn::DirectionToRotation(rotation);
         rotation.y = cameraRotation - rotation.y;
     }
@@ -148,7 +148,7 @@ void Em306GurgBeast::ReadParameter(const char* data, unsigned int size) {
         } else if (strcmp(cell, "WaitFrame") == 0) {
             mWaitFrame = atoi(csv.GetNextCell());
         } else if (strcmp(cell, "HomePoint") == 0) {
-            const GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mScene : 0;
+            const GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentScene() : 0;
             if (scene != 0) {
                 cell = csv.GetNextCell();
                 while (cell != 0 && *cell != '\0' && !mHomePoints.full()) {
@@ -171,7 +171,7 @@ void Em306GurgBeast::Execute() {
         // The rider plays the motions of the beast.
         mRider->Deactivate();
         int count = mModel.GetActiveSetNum();
-        mRider->mModel.SetActiveSetNum(count);
+        mRider->GetModel()->SetActiveSetNum(count);
         for (int i = 0; i < count; i++) {
             mRider->GetModel()->SetMotionWeight(i, mModel.GetMotionWeight(i));
             mRider->GetModel()->SetMotionSpeed(i, mModel.GetMotionSpeed(i));
@@ -186,7 +186,7 @@ void Em306GurgBeast::Execute() {
     UpdateColliCapsule();
     if (mRider != 0) {
         mRider->Update();
-        mRider->mSightControl.Update();
+        mRider->GetSightControl().Update();
         if (mRidePlayer) {
             if (mRider != 0 && mRiderHitRest == 0) {
                 SetActionMode(ACTION_MODE_THROW_OFF);
@@ -195,11 +195,11 @@ void Em306GurgBeast::Execute() {
                 // The rider is dead: the player can ride the beast.
                 mRider->Activate();
                 mRider->mAttachMatrix = 0;
-                mRider->mSightControl.ClearTarget(0.3f);
-                mRider->mModel.SetActiveSetNum(1);
-                mRider->mModel.SetMotionWeight(0, 1.0f);
-                mRider->mModel.SetMotionSpeed(0, 1.0f);
-                mRider->mModel.SetMotion(0, 46, 0.0f, 0, 0, 0.1f, 1);
+                mRider->GetSightControl().ClearTarget(0.3f);
+                mRider->GetModel()->SetActiveSetNum(1);
+                mRider->GetModel()->SetMotionWeight(0, 1.0f);
+                mRider->GetModel()->SetMotionSpeed(0, 1.0f);
+                mRider->GetModel()->SetMotion(0, 46, 0.0f, 0, 0, 0.1f, 1);
                 mRider = 0;
                 BattleTask::instance_->SetHate(0, this, 0);
                 ClearAiAction(0, 1, 1, 1);
@@ -226,7 +226,7 @@ void Em306GurgBeast::UpdateColliCapsule() {
     atn::Vector3 end;
     int nodeNo = mModel.GetNodeNoByName("tail", 0);
     if (nodeNo > -1) {
-        end = mModel.mPose.mNodeMtx[nodeNo].GetTranslation();
+        end = mModel.GetPose().mNodeMtx[nodeNo].GetTranslation();
         end.y -= 1.0f;
     } else {
         end = start;
@@ -320,7 +320,7 @@ void Em306GurgBeast::SetActionMode(int mode) {
             if (mRider != 0) {
                 mRider->Activate();
                 mRider->mAttachMatrix = 0;
-                mRider->mSightControl.ClearTarget(0.3f);
+                mRider->GetSightControl().ClearTarget(0.3f);
                 mRider = 0;
             }
         }
@@ -366,13 +366,14 @@ void Em306GurgBeast::UpdateActionMode() {
                 mRushTarget = mAIData.mTarget;
                 if (mRider != 0 && mRushTarget != 0) {
                     if (mRushTarget->GetModel()->GetNodeMatrix("neck") != 0) {
-                        mRider->mSightControl.SetTargetNode(mRushTarget->GetModel(), "neck", atn::constant::VEC3_ZERO,
-                                                            0.3f);
+                        mRider->GetSightControl().SetTargetNode(mRushTarget->GetModel(), "neck",
+                                                                atn::constant::VEC3_ZERO, 0.3f);
                     } else if (mRushTarget->GetModel()->GetNodeMatrix("head") != 0) {
-                        mRider->mSightControl.SetTargetNode(mRushTarget->GetModel(), "head", atn::constant::VEC3_ZERO,
-                                                            0.3f);
+                        mRider->GetSightControl().SetTargetNode(mRushTarget->GetModel(), "head",
+                                                                atn::constant::VEC3_ZERO, 0.3f);
                     } else {
-                        mRider->mSightControl.SetTargetNode(mRushTarget->GetModel(), 0, atn::constant::VEC3_ZERO, 0.3f);
+                        mRider->GetSightControl().SetTargetNode(mRushTarget->GetModel(), 0, atn::constant::VEC3_ZERO,
+                                                                0.3f);
                     }
                 }
                 SetActionMode(ACTION_MODE_READY_TARGET);
@@ -420,7 +421,7 @@ void Em306GurgBeast::UpdateActionMode() {
     case ACTION_MODE_NO_RIDER:
         if (mAction.mIsEnd) {
             CharaTask* player = PlayerManager::instance_->GetCharaTop();
-            atn::Vector3 difference = mPosition - player->mPosition;
+            atn::Vector3 difference = mPosition - player->GetPosition();
             if (difference.GetLength() < 20.0f && player->IsNormalMode(0)) {
                 if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
                     GetOn(player);
@@ -448,7 +449,7 @@ void Em306GurgBeast::UpdateActionMode() {
         UpdateAction();
         break;
     case ACTION_MODE_GET_ON:
-        if (PlayerManager::instance_->GetCharaTop()->mModel.GetMotionFrame(0) > 31.0f) {
+        if (PlayerManager::instance_->GetCharaTop()->GetModel()->GetMotionFrame(0) > 31.0f) {
             SetActionMode(ACTION_MODE_RIDDEN);
         }
         break;
@@ -483,7 +484,7 @@ void Em306GurgBeast::UpdateActionMode() {
             GetOff(1);
         } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_9)) {
             if (GameTask::instance_ != 0) {
-                GameTask::instance_->mCamera.StartRollBack(0, 0, -1.0f);
+                GameTask::instance_->GetCamera().StartRollBack(0, 0, -1.0f);
             }
         } else if (atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
             mIsFast = 1;
@@ -526,7 +527,7 @@ void Em306GurgBeast::UpdateActionMode() {
             } else if (mRider != 0) {
                 mRider->Activate();
                 mRider->mAttachMatrix = 0;
-                mRider->mSightControl.ClearTarget(0.3f);
+                mRider->GetSightControl().ClearTarget(0.3f);
                 atn::Vector3 move = mRider->GetDirection();
                 move.Transform(atn::RotMatrixY(PI));
                 move *= 2.0f;
@@ -724,7 +725,7 @@ void Em306GurgBeast::MoveRidden(const atn::Vector3& targetRotation, float power)
     move.x *= MIN(1.0f, step);
     move.y *= MIN(1.0f, step);
     move.z *= MIN(1.0f, step);
-    if ((mStatus.mBaseParam.mFlags & CharaParamBase::FLAG_NO_GRAVITY) != CharaParamBase::FLAG_NO_GRAVITY) {
+    if (!mStatus.mBaseParam.CheckParamFlag(CharaParamBase::FLAG_NO_GRAVITY)) {
         mVelocity.y += step * (-98.1f / (Config::instance_->mFrameRate * Config::instance_->mFrameRate));
     }
     move += mVelocity;
@@ -733,7 +734,7 @@ void Em306GurgBeast::MoveRidden(const atn::Vector3& targetRotation, float power)
     }
     int rotate = 1;
     if (mRidingPlayer != 0) {
-        mRidingPlayer->mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
+        mRidingPlayer->GetColliCapsule()->ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     }
     atn::Vector3 prevPosition(position);
     atn::ColliResult entry;
@@ -748,7 +749,7 @@ void Em306GurgBeast::MoveRidden(const atn::Vector3& targetRotation, float power)
     }
     mFloorAttribute = entry.mAttribute != 0 ? entry.mAttribute->mId : -1;
     if (mRidingPlayer != 0) {
-        mRidingPlayer->mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
+        mRidingPlayer->GetColliCapsule()->SetFlags(atn::ColliBase::FLAG_ACTIVE);
     }
     mNoCollisionCount = 0;
     if ((mCharaFlags & CHARA_FLAG_ABOVE_ZERO) == CHARA_FLAG_ABOVE_ZERO && position.y < 0.0f) {
@@ -803,14 +804,14 @@ void Em306GurgBeast::PlaceRider() {
         if (mIsFast && mMoveLength >= 4.0f) {
             motionNo = 497;
         }
-        mRidingPlayer->mModel.SetActiveSetNum(1);
-        mRidingPlayer->mModel.SetMotionWeight(0, 1.0f);
-        mRidingPlayer->mModel.SetMotionSpeed(0, 0.0f);
-        mRidingPlayer->mModel.SetMotionFrame(0, mModel.GetMotionFrame(0));
-        mRidingPlayer->mModel.SetMotion(0, motionNo, 0.0f, 1, 0, 0.1f, 1);
+        mRidingPlayer->GetModel()->SetActiveSetNum(1);
+        mRidingPlayer->GetModel()->SetMotionWeight(0, 1.0f);
+        mRidingPlayer->GetModel()->SetMotionSpeed(0, 0.0f);
+        mRidingPlayer->GetModel()->SetMotionFrame(0, mModel.GetMotionFrame(0));
+        mRidingPlayer->GetModel()->SetMotion(0, motionNo, 0.0f, 1, 0, 0.1f, 1);
         mRidingPlayer->mAttachMatrix = mSeatMatrix;
         mRidingPlayer->SetPosition(mSeatMatrix->GetTranslation());
-        mRidingPlayer->mRotation = mRotation;
+        mRidingPlayer->SetRotation(mRotation);
         mRidingPlayer->Update();
 }
 
@@ -821,16 +822,16 @@ void Em306GurgBeast::GetOn(CharaTask* player) {
     mPlayerHitRest = 3;
     mAction.mTimer = 0;
     mNoTargetTime = 300;
-    if (player->mHide) {
+    if (player->GetHide()) {
         player->EndHide();
     }
-    if (player->mCrouch) {
+    if (player->GetCrouch()) {
         player->SetCrouch(0);
     }
     if (player->mCarriedChara != 0) {
         player->SetCarriedChara(0, 1);
     }
-    if (player->mCannonball != 0) {
+    if (player->HasCannonball()) {
         player->ReleaseCannonball();
     }
     player->EndAttractHate(0);

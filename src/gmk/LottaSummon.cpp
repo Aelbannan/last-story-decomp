@@ -29,9 +29,9 @@ LottaSummon* LottaSummon::SetTask(atn::Task* parent, const gs::GimmickPoint* poi
     if (parent != 0) {
         LottaSummon* gimmick = new (MEMORY_TAG_12, "", "", 0) LottaSummon(parent, point->mGimmickId, point->mNo);
         if (gimmick != 0) {
-            gimmick->mPosition = point->mPosition;
-            gimmick->mRotation = atn::Vector3(0.0f, point->mRotationY, 0.0f);
-            gimmick->mScale = atn::Vector3(1.0f, 1.0f, 1.0f);
+            gimmick->SetPosition(point->mPosition);
+            gimmick->SetRotation(atn::Vector3(0.0f, point->mRotationY, 0.0f));
+            gimmick->SetScale(atn::Vector3(1.0f, 1.0f, 1.0f));
             gimmick->mPoint = point;
         }
         return gimmick;
@@ -81,8 +81,8 @@ void LottaSummon::Execute() {
     case STATE_OFF:
     case STATE_READY:
         if (mChara != 0) {
-            int ctrlMode = mChara->mCtrlMode;
-            int subMode = mChara->mCtrlModeSub;
+            int ctrlMode = mChara->GetCtrlMode();
+            int subMode = mChara->GetCtrlModeSub();
             if (!(ctrlMode == CharaTask::CONTROL_MODE_PROGRAM && subMode == CharaTask::CTRL_SUB_DIVE)) {
                 GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentScene() : 0;
                 if (scene != 0) {
@@ -100,7 +100,7 @@ void LottaSummon::Execute() {
             mIsPlayerNear = 0;
             PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
             if (player != 0) {
-                if ((player->mPosition - mPosition).GetSquareLength() < 16.0f * 16.0f) {
+                if ((player->GetPosition() - mPosition).GetSquareLength() < 16.0f * 16.0f) {
                     if (GameTask::instance_ != 0) {
                         GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_BLUE_SUMMON_CIRCLE);
                     }
@@ -118,8 +118,8 @@ void LottaSummon::Execute() {
 
     case STATE_SUMMON:
         if (mChara != 0) {
-            int ctrlMode = mChara->mCtrlMode;
-            int subMode = mChara->mCtrlModeSub;
+            int ctrlMode = mChara->GetCtrlMode();
+            int subMode = mChara->GetCtrlModeSub();
             if (!(ctrlMode == CharaTask::CONTROL_MODE_PROGRAM && subMode == CharaTask::CTRL_SUB_DIVE)) {
                 mState = STATE_SUMMONED;
             }
@@ -130,7 +130,7 @@ void LottaSummon::Execute() {
                     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0;
                          player = player->GetNext()) {
                         if (player->IsLiving()) {
-                            atn::Vector3 dir = player->mPosition - mPosition;
+                            atn::Vector3 dir = player->GetPosition() - mPosition;
                             float sqLen = dir.GetSquareLength();
                             if (!(sqLen >= 16.0f * 16.0f)) {
                                 if (!(fabsf(sqLen) < FLT_EPSILON) && sqLen > 2.0f * 2.0f) {
@@ -192,15 +192,15 @@ int LottaSummon::ScriptTrigger(ScriptParam* param) {
             atn::EfpFile& efp = mEfp[param->mState];
             if (atn::EffectManager::instance_ != 0) {
                 atn::eff::nbEffGroup(this, 0);
-                atn::EffectManager::instance_->mDirector.mKind = 1;
+                atn::EffectManager::instance_->SetKind(1);
                 atn::EffectManager::instance_->PlayEfp(efp, mPosition, mRotation, 1.0f);
-                atn::EffectManager::instance_->mDirector.mKind = 0;
+                atn::EffectManager::instance_->SetKind(0);
             }
         }
         if (mChara != 0) {
             mChara->StartBackStep(mPosition - atn::Vector3(0.0f, 50.0f, 0.0f), 0);
             if (BattleTask::instance_ != 0) {
-                BattleTask::instance_->PlayWarpEfp(mChara, &mChara->mModel);
+                BattleTask::instance_->PlayWarpEfp(mChara, mChara->GetModel());
             }
         }
         break;
@@ -213,26 +213,26 @@ int LottaSummon::ScriptTrigger(ScriptParam* param) {
             atn::EfpFile& efp = mEfp[param->mState];
             if (atn::EffectManager::GetInstance() != 0) {
                 atn::eff::nbEffGroup(this, 1);
-                atn::EffectManager::instance_->mDirector.mKind = 1;
+                atn::EffectManager::instance_->SetKind(1);
                 atn::EffectManager::instance_->PlayEfp(efp, mPosition, mRotation, 1.0f);
-                atn::EffectManager::instance_->mDirector.mKind = 0;
+                atn::EffectManager::instance_->SetKind(0);
             }
         }
         if (atn::EffectManager::instance_ != 0) {
             atn::eff::nbEffGroup(this, 0);
-            atn::EffectManager::instance_->mDirector.mKind = 1;
+            atn::EffectManager::instance_->SetKind(1);
             atn::EffectManager::instance_->PlayEfp(mEfp[4], mPosition, mRotation, 1.0f);
-            atn::EffectManager::instance_->mDirector.mKind = 0;
+            atn::EffectManager::instance_->SetKind(0);
         }
         if (mPoint != 0) {
             mChara = NpcManager::instance_ != 0 ? NpcManager::instance_->FindByScriptId(mPoint->mIntParams[0]) : 0;
             if (mChara != 0) {
-                mChara->mPosition = mPosition - atn::Vector3(0.0f, 50.0f, 0.0f);
-                mChara->mRotation = mRotation;
-                mChara->mModel.SetMotion(0, 0x153, 0.0f, 1, 0, 0.1f, 1);
+                mChara->SetPosition(mPosition - atn::Vector3(0.0f, 50.0f, 0.0f));
+                mChara->SetRotation(mRotation);
+                mChara->GetModel()->SetMotion(0, 0x153, 0.0f, 1, 0, 0.1f, 1);
                 mChara->StartBackStep(mPosition, 0);
                 if (BattleTask::instance_ != 0) {
-                    BattleTask::instance_->PlayWarpEfp(mChara, &mChara->mModel);
+                    BattleTask::instance_->PlayWarpEfp(mChara, mChara->GetModel());
                 }
                 mBlowTimer = 5;
             }
@@ -247,14 +247,14 @@ int LottaSummon::ScriptTrigger(ScriptParam* param) {
             atn::EfpFile& efp = mEfp[param->mState];
             if (atn::EffectManager::GetInstance() != 0) {
                 atn::eff::nbEffGroup(this, 1);
-                atn::EffectManager::instance_->mDirector.mKind = 1;
+                atn::EffectManager::instance_->SetKind(1);
                 atn::EffectManager::instance_->PlayEfp(efp, mPosition, mRotation, 1.0f);
-                atn::EffectManager::instance_->mDirector.mKind = 0;
+                atn::EffectManager::instance_->SetKind(0);
             }
         }
         if (mChara != 0) {
-            mChara->mPosition = mPosition;
-            mChara->mRotation = mRotation;
+            mChara->SetPosition(mPosition);
+            mChara->SetRotation(mRotation);
         }
         break;
     }

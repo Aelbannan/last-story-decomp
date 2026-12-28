@@ -45,7 +45,8 @@ inline void CosEditProtector::SetColor(int playerType, CharaTask* chara, int ind
         mColorSet = set;
         mIsOtherSet = isOther;
         mUnk20C = -1;
-        DressProtector(playerType, chara, i, 1, Inventory::instance_->mStatus[playerType].IsHiddenArmor(i), 16);
+        DressProtector(playerType, chara, i, 1, Inventory::instance_->GetPlayerStatusInfo(playerType).IsHiddenArmor(i),
+                       16);
     }
 }
 
@@ -59,9 +60,9 @@ inline void CosEditProtector::ApplyColor(int color, CharaTask* chara, int player
 
 inline void CosEditProtector::SetEffect(int playerType, CharaTask* chara, unsigned char effect) {
     if (chara != 0) {
-        chara->mStatus.mArmorEffect = effect;
+        chara->GetStatus()->mArmorEffect = effect;
     }
-    Inventory::instance_->mStatus[playerType].mArmorEffect = effect;
+    Inventory::instance_->GetPlayerStatusInfo(playerType).mArmorEffect = effect;
 }
 
 // 0x801D54C0
@@ -271,7 +272,7 @@ void CosEditProtector::ExecColorSetSave() {
     if (mLoadSetAsked != 0) {
         mLoadSetAsked = 0;
         if (gMenuCommonTask->mQuestionCursor == 0) {
-            int playerType = db::GetPlayerTypeFromCharaId(GetEditChara()->mChara->mCharaId);
+            int playerType = db::GetPlayerTypeFromCharaId(GetEditChara()->mChara->GetCharaId());
             const Inventory::ColorSet& colors = Inventory::instance_->mColors[playerType];
             Inventory::ColorSet& set = Inventory::instance_->mSavedColors[mSaveSetCursor];
             for (int i = 0; i < 8; i++) {

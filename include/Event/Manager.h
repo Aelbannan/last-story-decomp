@@ -321,10 +321,10 @@ public:
     }
     // The next ones are inlined in 0x80561248, 0x8056248C and 0x8055BCAC; the names are descriptive.
     void SetCloudMapFadeIn(int fadeIn) { mCloudMapFadeIn = fadeIn; }
-    void SaveMotionBlur() { mLastMotionBlur = atn::RenderConfig::instance_->mMotionBlur; }
+    void SaveMotionBlur() { mLastMotionBlur = atn::RenderConfig::instance_->GetMotionBlur(); }
     void RestoreMotionBlur() {
         if (atn::RenderConfig::instance_ != 0) {
-            atn::RenderConfig::instance_->mMotionBlur = mBackup.mMotionBlur;
+            atn::RenderConfig::instance_->SetMotionBlur(mBackup.mMotionBlur);
         }
     }
 

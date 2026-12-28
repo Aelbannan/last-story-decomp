@@ -352,7 +352,7 @@ NewCampTask::MemberParam* CosEditBase::GetNextMember(int move) {
     }
     NewCampTask::MemberParam* member;
     if (mIsColorPage == 0) {
-        member = &mCampTask->mMembers[index];
+        member = &mCampTask->GetMember(index);
     } else {
         member = &mCampTask->mActiveMembers[index];
     }
@@ -550,7 +550,7 @@ CostumeEditParam* CosEditBase::GetEditParam(int category) {
     if (GetEditChara() == 0 || GetEditChara()->mChara == 0) {
         return 0;
     }
-    int playerType = db::GetPlayerTypeFromCharaId(GetEditChara()->mChara->mCharaId);
+    int playerType = db::GetPlayerTypeFromCharaId(GetEditChara()->mChara->GetCharaId());
     return Inventory::instance_->GetProtectorEditParam(category + playerType * 4);
 }
 
@@ -582,7 +582,7 @@ void CosEditBase::DressProtector(int playerType, CharaTask* chara, int category,
             Inventory::instance_->mColors[playerType].mColorNos[mColorIndex] = mColor;
         }
     }
-    Inventory::instance_->mStatus[playerType].SetHiddenArmor(category, hide);
+    Inventory::instance_->GetPlayerStatusInfo(playerType).SetHiddenArmor(category, hide);
     if (isColorChange != 0 && hide != 0) {
         return;
     }
@@ -623,10 +623,10 @@ void CosEditBase::DressProtector(int playerType, CharaTask* chara, int category,
             break;
     }
     for (PlayerTask* task = PlayerManager::instance_->GetCharaTop(); task != 0; task = task->GetNext()) {
-        if (playerType == db::PLAYER_TYPE_KANAN && db::GetPlayerTypeFromCharaId(task->mCharaId) < 0) {
+        if (playerType == db::PLAYER_TYPE_KANAN && db::GetPlayerTypeFromCharaId(task->GetCharaId()) < 0) {
             continue;
         }
-        if (task->IsQueriedTask() && task != chara && strstr(task->mModel.GetName(), name.c_str()) != 0) {
+        if (task->IsQueriedTask() && task != chara && strstr(task->GetModel()->GetName(), name.c_str()) != 0) {
             CostumeEditParam* param = Inventory::instance_->GetProtectorEditParam(slot);
             Protector* protector =
                 new (MEMORY_TAG_6, "", "", 0) Protector(category, number, slot, task, param, 0, hide, 1, 0);
@@ -635,10 +635,10 @@ void CosEditBase::DressProtector(int playerType, CharaTask* chara, int category,
         }
     }
     for (NpcTask* task = NpcManager::instance_->GetCharaTop(); task != 0; task = task->GetNext()) {
-        if (playerType == db::PLAYER_TYPE_KANAN && db::GetPlayerTypeFromCharaId(task->mCharaId) < 0) {
+        if (playerType == db::PLAYER_TYPE_KANAN && db::GetPlayerTypeFromCharaId(task->GetCharaId()) < 0) {
             continue;
         }
-        if (task->IsQueriedTask() && task != chara && strstr(task->mModel.GetName(), name.c_str()) != 0) {
+        if (task->IsQueriedTask() && task != chara && strstr(task->GetModel()->GetName(), name.c_str()) != 0) {
             CostumeEditParam* param = Inventory::instance_->GetProtectorEditParam(slot);
             Protector* protector =
                 new (MEMORY_TAG_6, "", "", 0) Protector(category, number, slot, task, param, 0, hide, 1, 0);
@@ -647,7 +647,7 @@ void CosEditBase::DressProtector(int playerType, CharaTask* chara, int category,
         }
     }
     for (EnemyTask* task = EnemyManager::instance_->GetCharaTop(); task != 0; task = task->GetNext()) {
-        if (task->IsQueriedTask() && task != chara && strstr(task->mModel.GetName(), name.c_str()) != 0) {
+        if (task->IsQueriedTask() && task != chara && strstr(task->GetModel()->GetName(), name.c_str()) != 0) {
             CostumeEditParam* param = Inventory::instance_->GetProtectorEditParam(slot);
             Protector* protector =
                 new (MEMORY_TAG_6, "", "", 0) Protector(category, number, slot, task, param, 0, hide, 1, 0);
@@ -692,7 +692,7 @@ int CosEditBase::EquipWeapon(int playerType, CharaTask* chara, WeaponItem* item,
     }
     Inventory::instance_->EquipWeaponByPlayerType(slot, weapon->mNumber, -1, playerType);
     if (chara != 0) {
-        if (chara->mType == CharaTask::TYPE_PLAYER || chara->mType == CharaTask::TYPE_FRIEND) {
+        if (chara->IsPlayer() || chara->IsFriend()) {
             int arms = chara->GetArms();
             chara->RemoveArms(1);
             chara->ReplaceArms(slot, weapon->mCategory, weapon->mNumber);
@@ -744,7 +744,7 @@ int CosEditBase::EquipWeapon(int playerType, CharaTask* chara, WeaponItem* item,
             break;
     }
     for (PlayerTask* task = PlayerManager::instance_->GetCharaTop(); task != 0; task = task->GetNext()) {
-        if (task->IsQueriedTask() && task != chara && strstr(task->mModel.GetName(), name.c_str()) != 0) {
+        if (task->IsQueriedTask() && task != chara && strstr(task->GetModel()->GetName(), name.c_str()) != 0) {
             int arms = task->GetArms();
             task->RemoveArms(1);
             task->ReplaceArms(slot, weapon->mCategory, weapon->mNumber);
@@ -759,7 +759,7 @@ int CosEditBase::EquipWeapon(int playerType, CharaTask* chara, WeaponItem* item,
         }
     }
     for (EnemyTask* task = EnemyManager::instance_->GetCharaTop(); task != 0; task = task->GetNext()) {
-        if (task->IsQueriedTask() && task != chara && strstr(task->mModel.GetName(), name.c_str()) != 0) {
+        if (task->IsQueriedTask() && task != chara && strstr(task->GetModel()->GetName(), name.c_str()) != 0) {
             int arms = task->GetArms();
             task->RemoveArms(1);
             task->ReplaceArms(slot, weapon->mCategory, weapon->mNumber);
@@ -778,7 +778,7 @@ int CosEditBase::EquipWeapon(int playerType, CharaTask* chara, WeaponItem* item,
 
 // 0x801CFA5C
 const ArmsParam* CosEditBase::GetEquippedWeapon(int playerType, int slot) {
-    const PlayerEquipInfo& equipment = Inventory::instance_->mEquipInfos[playerType];
+    const PlayerEquipInfo& equipment = Inventory::instance_->GetEquipInfo(playerType);
     if (playerType == db::PLAYER_TYPE_ELZA && slot == 1) {
         return GetArmsParam(1, equipment.mWeapon[slot].mNumber);
     }
@@ -787,7 +787,7 @@ const ArmsParam* CosEditBase::GetEquippedWeapon(int playerType, int slot) {
 
 // 0x801CFAA8
 const EquipParam* CosEditBase::GetEquippedArmor(int playerType, int category) {
-    return db::GetEquipParam(category, Inventory::instance_->mEquipInfos[playerType].mArmor[category].mNumber);
+    return db::GetEquipParam(category, Inventory::instance_->GetEquipInfo(playerType).mArmor[category].mNumber);
 }
 
 // 0x801CFACC

@@ -70,15 +70,15 @@ void Augur::FindAugurChara() {
     if (mAugurChara != 0) {
         mAugurChara->SetControlMode(CharaTask::CONTROL_MODE_AUGUR);
         mAugurChara->mPointFlags |= gs::NpcSetPoint::FLAG_NO_PUSH;
-        mAugurChara->mCharaFlags |= CharaTask::CHARA_FLAG_NO_SLIP;
-        mAugurChara->mPosition = mPosition;
-        mAugurChara->mRotation = mRotation;
+        mAugurChara->SetFlag(CharaTask::CHARA_FLAG_NO_SLIP);
+        mAugurChara->SetPosition(mPosition);
+        mAugurChara->SetRotation(mRotation);
         SetState(STATE_WAIT);
         mAugurChara->CalcBaseMatrix();
-        mAugurChara->mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_40);
-        mAugurChara->mModel.SetMotionBlend(0, 1.0f);
-        mAugurChara->mModel.UpdateMotion(1);
-        mAugurChara->mModel.CalcMatrixStack(0);
+        mAugurChara->GetModel()->ClearAttribute(atn::ModelBase::ATTRIBUTE_40);
+        mAugurChara->GetModel()->SetMotionBlend(0, 1.0f);
+        mAugurChara->GetModel()->UpdateMotion(1);
+        mAugurChara->GetModel()->CalcMatrixStack(0);
     }
 }
 
@@ -89,9 +89,9 @@ void Augur::Execute() {
             mCustomer->ClearAiAction(0, 1, 1, 1);
             mCustomer->ResetControl(0, 0, 0);
             if (mCustomer->IsNpc()) {
-                mCustomer->mAIData.mIsAssigned = 0;
+                mCustomer->GetAIData()->mIsAssigned = 0;
                 mCustomer->mPointFlags &= ~gs::NpcSetPoint::FLAG_NO_PUSH;
-                mCustomer->mCharaFlags &= ~CharaTask::CHARA_FLAG_NO_SLIP;
+                mCustomer->ClearFlag(CharaTask::CHARA_FLAG_NO_SLIP);
             }
             mCustomer = 0;
             mLastCustomer = 0;
@@ -108,7 +108,7 @@ void Augur::Execute() {
     if (mState == 1) {
         return;
     }
-    if ((atn::RenderManager::instance_->mCamera.mPosition - GetPosition()).GetSquareLength() > 250000.0f &&
+    if ((atn::RenderManager::instance_->GetCamera().GetPosition() - GetPosition()).GetSquareLength() > 250000.0f &&
         mActionState == STATE_WAIT) {
         return;
     }
@@ -122,7 +122,7 @@ void Augur::Execute() {
         }
         break;
     case STATE_CALL:
-        if (mCustomer->mPointMove.mIsStopped != 0) {
+        if (mCustomer->mPointMove.IsStopped() != 0) {
             SetState(STATE_SIT);
         }
         break;
@@ -180,13 +180,13 @@ CharaTask* Augur::FindNextChara(CharaTask* exclude) {
         if (npc == exclude) {
             continue;
         }
-        if (exclude != 0 && mLastCustomerCharaId == npc->mCharaId) {
+        if (exclude != 0 && mLastCustomerCharaId == npc->GetCharaId()) {
             continue;
         }
-        if (npc->mAIData.mIsAssigned != 0) {
+        if (npc->GetAIData()->mIsAssigned != 0) {
             continue;
         }
-        if (npc->mCtrlMode != CharaTask::CONTROL_MODE_AI) {
+        if (npc->GetCtrlMode() != CharaTask::CONTROL_MODE_AI) {
             continue;
         }
         if (!npc->IsRunning() || npc->IsDeleteRequestedTask()) {
@@ -207,13 +207,13 @@ CharaTask* Augur::FindNextChara(CharaTask* exclude) {
         if (!found) {
             continue;
         }
-        if (npc->mAIData.mPointMove.mNow <= 0) {
+        if (npc->GetAIData()->mPointMove.mNow <= 0) {
             continue;
         }
-        if (GameTask::instance_->mScene->GetNextPoint(npc->mAIData.mPointMove.mNow, mMovePoint) <= 0) {
+        if (GameTask::instance_->GetCurrentScene()->GetNextPoint(npc->GetAIData()->mPointMove.mNow, mMovePoint) <= 0) {
             continue;
         }
-        atn::Vector3 diff = npc->mPosition - mPosition;
+        atn::Vector3 diff = npc->GetPosition() - mPosition;
         float distSq = diff.GetSquareLength();
         if (distSq < 6400.0f && distSq > maxDistSq) {
             maxDistSq = distSq;
@@ -231,9 +231,9 @@ void Augur::SetState(int state) {
             mCustomer->ClearAiAction(0, 1, 1, 1);
             mCustomer->ResetControl(0, 0, 0);
             if (mCustomer->IsNpc()) {
-                mCustomer->mAIData.mIsAssigned = 0;
+                mCustomer->GetAIData()->mIsAssigned = 0;
                 mCustomer->mPointFlags &= ~gs::NpcSetPoint::FLAG_NO_PUSH;
-                mCustomer->mCharaFlags &= ~CharaTask::CHARA_FLAG_NO_SLIP;
+                mCustomer->ClearFlag(CharaTask::CHARA_FLAG_NO_SLIP);
             }
             mCustomer = 0;
         }
@@ -243,15 +243,15 @@ void Augur::SetState(int state) {
     case STATE_WAIT:
         if (mAugurChara != 0) {
             CharaTask* chara = mAugurChara;
-            chara->mModel.SetActiveSetNum(1);
-            chara->mModel.SetMotionWeight(0, 1.0f);
-            chara->mModel.SetMotionSpeed(0, 1.0f);
-            chara->mModel.SetMotion(0, 0x9C, 0.0f, 1, 0, 0.1f, 1);
+            chara->GetModel()->SetActiveSetNum(1);
+            chara->GetModel()->SetMotionWeight(0, 1.0f);
+            chara->GetModel()->SetMotionSpeed(0, 1.0f);
+            chara->GetModel()->SetMotion(0, 0x9C, 0.0f, 1, 0, 0.1f, 1);
         }
         break;
     case STATE_CALL:
         mCustomer->MoveToPosition(mWaitPosition, 0, mWaitRotation.y, -1.0f);
-        mCustomer->mAIData.mIsAssigned = 1;
+        mCustomer->GetAIData()->mIsAssigned = 1;
         break;
     case STATE_SIT: {
         SetMotion(mCustomer->GetModel(), 0x9D, 0);
@@ -266,15 +266,15 @@ void Augur::SetState(int state) {
         mCustomer->ClearTwist();
         if (mCustomer->IsNpc()) {
             mCustomer->mPointFlags |= gs::NpcSetPoint::FLAG_NO_PUSH;
-            mCustomer->mCharaFlags |= CharaTask::CHARA_FLAG_NO_SLIP;
+            mCustomer->SetFlag(CharaTask::CHARA_FLAG_NO_SLIP);
         }
         break;
     }
     case STATE_TELL: {
         SetMotion(mAugurChara->GetModel(), 0x96, mCustomer->IsPlayer());
         SetMotion(mCustomer->GetModel(), 0x99, mCustomer->IsPlayer());
-        mCustomer->mPosition = mPosition;
-        mCustomer->mRotation = mRotation;
+        mCustomer->SetPosition(mPosition);
+        mCustomer->SetRotation(mRotation);
         break;
     }
     case STATE_RESULT_A: {
@@ -303,13 +303,13 @@ void Augur::SetState(int state) {
     }
     case STATE_END:
         mLastCustomer = mCustomer;
-        mLastCustomerCharaId = mCustomer->mCharaId;
+        mLastCustomerCharaId = mCustomer->GetCharaId();
         mCustomer->ClearAiAction(0, 1, 1, 1);
         mCustomer->ResetControl(0, 0, 0);
         if (mCustomer->IsNpc()) {
-            mCustomer->mAIData.mIsAssigned = 0;
+            mCustomer->GetAIData()->mIsAssigned = 0;
             mCustomer->mPointFlags &= ~gs::NpcSetPoint::FLAG_NO_PUSH;
-            mCustomer->mCharaFlags &= ~CharaTask::CHARA_FLAG_NO_SLIP;
+            mCustomer->ClearFlag(CharaTask::CHARA_FLAG_NO_SLIP);
         }
         mCustomer = 0;
         SetState(STATE_WAIT);

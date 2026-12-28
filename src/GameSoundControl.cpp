@@ -77,9 +77,9 @@ void GameSoundControl::Execute() {
     int mute = 0;
     GameTask* game = GameTask::instance_;
     if (game != 0) {
-        if (game->mState == GameTask::STATE_EVENT && Event::Manager::s_Instance != 0 &&
-            Event::Manager::s_Instance->mSequence != 0 &&
-            Event::Manager::s_Instance->mSequence->GetState() != Event::Sequence::STATE_PLAYING) {
+        if (game->GetState() == GameTask::STATE_EVENT && Event::Manager::s_Instance != 0 &&
+            Event::Manager::s_Instance->GetCurrentSequence() != 0 &&
+            Event::Manager::s_Instance->GetCurrentSequence()->GetState() != Event::Sequence::STATE_PLAYING) {
             atn::FadeColor* fadeColor = game->GetFadeColor();
             if (fadeColor->mActive != 0) {
                 if ((fadeColor->IsFadeIn() && fadeColor->mTime - fadeColor->mStart <= 0) ||
@@ -96,10 +96,10 @@ void GameSoundControl::Execute() {
                 }
             }
         }
-        if (!game->IsQueriedTask() || game->mNextSceneInfo.mStep != 0) {
+        if (!game->IsQueriedTask() || game->GetNextSceneInfo().mStep != 0) {
             mute = 1;
         }
-        if (Config::instance_->mKeyInput.IsPadDisable() != 0) {
+        if (Config::instance_->GetKeyInput().IsPadDisable() != 0) {
             atn::FadeColor* fadeColor = GameTask::instance_->GetFadeColor();
             if (fadeColor->mActive != 0 && (fadeColor->mDepth < -1.0f || isSpecialMap != 0)) {
                 if ((fadeColor->IsFadeIn() && fadeColor->mTime - fadeColor->mStart <= 0) ||
@@ -209,7 +209,7 @@ int IsTownLikeMap(int mapType, int mapId, int mapSubId) {
             mapId = GameTask::instance_->GetCurrentMap()->GetMapId();
             mapSubId = GameTask::instance_->GetCurrentMap()->GetMapSubId();
         } else if (Event::Manager::s_Instance != 0) {
-            Event::Sequence* seq = Event::Manager::s_Instance->mSequence;
+            Event::Sequence* seq = Event::Manager::s_Instance->GetCurrentSequence();
             if (seq != 0) {
                 mapType = seq->GetMapInfo().mType;
                 mapId = seq->GetMapInfo().mId;

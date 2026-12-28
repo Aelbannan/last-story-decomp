@@ -131,7 +131,7 @@ void EnemySeaLizerd::Execute() {
 void EnemySeaLizerd::StartThrow() {
     const atn::Matrix3x4* head = mModel.GetNodeMatrix("head");
     atn::Vector3 start = head->GetTranslation();
-    atn::Vector3 end = mAIData.mTarget->mPosition;
+    atn::Vector3 end = mAIData.mTarget->GetPosition();
     end.y += 11.0f;
     atn::ColliResult entry;
     if (gColliList->FindSegmentHit(&entry, start, end,
@@ -152,7 +152,7 @@ void EnemySeaLizerd::StartThrow() {
 void EnemySeaLizerd::UpdateThrow() {
     mGuard = 0;
     if (mThrown == 0) {
-        atn::Vector3 direction = mThrowTarget->mPosition - mPosition;
+        atn::Vector3 direction = mThrowTarget->GetPosition() - mPosition;
         direction.y = 0.0f;
         atn::DirectionToRotation(direction);
         float angle = atn::NormalizeAngle(direction.y - mRotation.y);
@@ -196,7 +196,7 @@ void EnemySeaLizerd::StartJumpBehind() {
     mModel.SetMotionFrame(0, 6.0f);
     mDamageCount = 0;
     mJumpStart = mPosition;
-    mJumpEnd = mAIData.mTarget->mPosition + mAIData.mTarget->GetDirection();
+    mJumpEnd = mAIData.mTarget->GetPosition() + mAIData.mTarget->GetDirection();
     atn::Vector3 start = mJumpEnd;
     start.y += 5.0f;
     atn::Vector3 end = mJumpEnd;

@@ -28,7 +28,7 @@ void PostFxColorMatrix::Update() {
     }
     mRate = Clamp(mRate, 0.0f, 1.0f);
 
-    if (mScene == 0 || RenderConfig::instance_->mColorMatrix.mEnabled == 0) {
+    if (mScene == 0 || RenderConfig::instance_->GetColorMatrix().mEnabled == 0) {
         mRate = 0.0f;
         mScene = scene;
         mCurrent = matrix;
@@ -47,9 +47,9 @@ void PostFxColorMatrix::Update() {
         mCurrent.mRow[i] = mStart.mRow[i] * (1.0f - rate) + mTarget.mRow[i] * rate;
     }
 
-    if (RenderConfig::instance_->mColorMatrix.mMonoEnable) {
-        float gray = SmoothStep(MAX(0.0f, MIN(1.0f, RenderConfig::instance_->mColorMatrix.mMonoRate)));
-        float scale = MAX(1.0f, RenderConfig::instance_->mColorMatrix.mMonoRate);
+    if (RenderConfig::instance_->GetColorMatrix().mMonoEnable) {
+        float gray = SmoothStep(MAX(0.0f, MIN(1.0f, RenderConfig::instance_->GetColorMatrix().mMonoRate)));
+        float scale = MAX(1.0f, RenderConfig::instance_->GetColorMatrix().mMonoRate);
         float luminance[4] = {0.298912f * scale, 0.586611f * scale, 0.114478f * scale};
         for (int i = 0; i < 4; i++) {
             Vector4 row(luminance[i], luminance[i], luminance[i], luminance[i]);
@@ -69,7 +69,7 @@ void PostFxColorMatrix::Render(RenderManager* render) {
     GXSetNumChans(0);
     GXSetNumTevStages(4);
     GXSetNumIndStages(0);
-    GraphicsDevice::instance_->LoadTexObj(&RenderManager::instance_->mFrameBuffer.mTexObj, 0);
+    GraphicsDevice::instance_->LoadTexObj(RenderManager::instance_->GetFrameBuffer().GetTexObj(), 0);
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
 
     float alpha = 0.0f;

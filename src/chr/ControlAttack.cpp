@@ -39,30 +39,30 @@ inline void ControlAttackBase::SetHitTimes() {
 inline float ControlAttackBase::GetStartFrame() const {
     int level = MIN(5, MAX(0, mOwner->mStatus.mBaseParam.mAgi / 100));
     float frame = sMotionRate[level].mFrame;
-    return frame * MIN(1.0f, mOwner->mModel.GetMotionSpeed(0));
+    return frame * MIN(1.0f, mOwner->GetModel()->GetMotionSpeed(0));
 }
 
 int ControlAttackBase::IsHitFrame() {
     CharaTask* owner = mOwner;
     if (GetHitTimes() != 0) {
-        float frame = owner->mModel.GetMotionFrame(0);
+        float frame = owner->GetModel()->GetMotionFrame(0);
         for (int i = 0; i < mHitTimes->mCount; i++) {
             if (mHitTimes->mStart[i] <= frame && frame <= mHitTimes->mEnd[i]) {
                 return 1;
             }
         }
     } else {
-        if (owner->mCtrlModeSub == CharaTask::CTRL_SUB_ATTACK ||
-            owner->mCtrlModeSub == CharaTask::CTRL_SUB_ATTACK_NEXT) {
-            return owner->mModel.GetMotionFrame(0) >= 9.0f && owner->mModel.GetMotionFrame(0) <= 11.0f;
-        } else if (owner->mCtrlModeSub == CharaTask::CTRL_SUB_SWAP_ATTACK) {
-            return owner->mModel.GetMotionFrame(0) >= 9.0f && owner->mModel.GetMotionFrame(0) <= 11.0f;
-        } else if (owner->mCtrlModeSub == CharaTask::CTRL_SUB_JUMP_ATTACK) {
-            return owner->mModel.GetMotionFrame(0) >= 27.0f && owner->mModel.GetMotionFrame(0) <= 29.0f;
-        } else if (owner->mCtrlModeSub == CharaTask::CTRL_SUB_WALL_SLASH) {
-            return owner->mModel.GetMotionFrame(0) >= 22.0f && owner->mModel.GetMotionFrame(0) <= 28.0f;
+        if (owner->GetCtrlModeSub() == CharaTask::CTRL_SUB_ATTACK ||
+            owner->GetCtrlModeSub() == CharaTask::CTRL_SUB_ATTACK_NEXT) {
+            return owner->GetModel()->GetMotionFrame(0) >= 9.0f && owner->GetModel()->GetMotionFrame(0) <= 11.0f;
+        } else if (owner->GetCtrlModeSub() == CharaTask::CTRL_SUB_SWAP_ATTACK) {
+            return owner->GetModel()->GetMotionFrame(0) >= 9.0f && owner->GetModel()->GetMotionFrame(0) <= 11.0f;
+        } else if (owner->GetCtrlModeSub() == CharaTask::CTRL_SUB_JUMP_ATTACK) {
+            return owner->GetModel()->GetMotionFrame(0) >= 27.0f && owner->GetModel()->GetMotionFrame(0) <= 29.0f;
+        } else if (owner->GetCtrlModeSub() == CharaTask::CTRL_SUB_WALL_SLASH) {
+            return owner->GetModel()->GetMotionFrame(0) >= 22.0f && owner->GetModel()->GetMotionFrame(0) <= 28.0f;
         } else {
-            return owner->mModel.GetMotionFrame(0) >= 16.0f && owner->mModel.GetMotionFrame(0) <= 18.0f;
+            return owner->GetModel()->GetMotionFrame(0) >= 16.0f && owner->GetModel()->GetMotionFrame(0) <= 18.0f;
         }
     }
     return 0;
@@ -73,13 +73,14 @@ float ControlAttackBase::GetHitEndFrame() {
     if (GetHitTimes() != 0) {
         return mHitTimes->mEnd[mHitTimes->mCount - 1];
     }
-    if (owner->mCtrlModeSub == CharaTask::CTRL_SUB_ATTACK || owner->mCtrlModeSub == CharaTask::CTRL_SUB_ATTACK_NEXT) {
+    if (owner->GetCtrlModeSub() == CharaTask::CTRL_SUB_ATTACK ||
+        owner->GetCtrlModeSub() == CharaTask::CTRL_SUB_ATTACK_NEXT) {
         return 11.0f;
-    } else if (owner->mCtrlModeSub == CharaTask::CTRL_SUB_SWAP_ATTACK) {
+    } else if (owner->GetCtrlModeSub() == CharaTask::CTRL_SUB_SWAP_ATTACK) {
         return 11.0f;
-    } else if (owner->mCtrlModeSub == CharaTask::CTRL_SUB_JUMP_ATTACK) {
+    } else if (owner->GetCtrlModeSub() == CharaTask::CTRL_SUB_JUMP_ATTACK) {
         return 29.0f;
-    } else if (owner->mCtrlModeSub == CharaTask::CTRL_SUB_WALL_SLASH) {
+    } else if (owner->GetCtrlModeSub() == CharaTask::CTRL_SUB_WALL_SLASH) {
         return 28.0f;
     } else {
         return 18.0f;
@@ -89,7 +90,7 @@ float ControlAttackBase::GetHitEndFrame() {
 int ControlAttackBase::IsAttackingFrame() const {
     CharaTask* owner = mOwner;
     if (mHitTimes != 0) {
-        float frame = owner->mModel.GetMotionFrame(0);
+        float frame = owner->GetModel()->GetMotionFrame(0);
         for (int i = 0; i < mHitTimes->mCount; i++) {
             if (mHitTimes->mStart[i] - 10.0f <= frame &&
                 frame <= mHitTimes->mStart[i]) {
@@ -97,17 +98,17 @@ int ControlAttackBase::IsAttackingFrame() const {
             }
         }
     } else {
-        if (owner->mCtrlModeSub == CharaTask::CTRL_SUB_ATTACK ||
-            owner->mCtrlModeSub == CharaTask::CTRL_SUB_ATTACK_NEXT) {
-            return -1.0f <= owner->mModel.GetMotionFrame(0) && owner->mModel.GetMotionFrame(0) <= 9.0f;
-        } else if (owner->mCtrlModeSub == CharaTask::CTRL_SUB_SWAP_ATTACK) {
-            return -1.0f <= owner->mModel.GetMotionFrame(0) && owner->mModel.GetMotionFrame(0) <= 9.0f;
-        } else if (owner->mCtrlModeSub == CharaTask::CTRL_SUB_JUMP_ATTACK) {
-            return 17.0f <= owner->mModel.GetMotionFrame(0) && owner->mModel.GetMotionFrame(0) <= 27.0f;
-        } else if (owner->mCtrlModeSub == CharaTask::CTRL_SUB_WALL_SLASH) {
-            return 12.0f <= owner->mModel.GetMotionFrame(0) && owner->mModel.GetMotionFrame(0) <= 22.0f;
+        if (owner->GetCtrlModeSub() == CharaTask::CTRL_SUB_ATTACK ||
+            owner->GetCtrlModeSub() == CharaTask::CTRL_SUB_ATTACK_NEXT) {
+            return -1.0f <= owner->GetModel()->GetMotionFrame(0) && owner->GetModel()->GetMotionFrame(0) <= 9.0f;
+        } else if (owner->GetCtrlModeSub() == CharaTask::CTRL_SUB_SWAP_ATTACK) {
+            return -1.0f <= owner->GetModel()->GetMotionFrame(0) && owner->GetModel()->GetMotionFrame(0) <= 9.0f;
+        } else if (owner->GetCtrlModeSub() == CharaTask::CTRL_SUB_JUMP_ATTACK) {
+            return 17.0f <= owner->GetModel()->GetMotionFrame(0) && owner->GetModel()->GetMotionFrame(0) <= 27.0f;
+        } else if (owner->GetCtrlModeSub() == CharaTask::CTRL_SUB_WALL_SLASH) {
+            return 12.0f <= owner->GetModel()->GetMotionFrame(0) && owner->GetModel()->GetMotionFrame(0) <= 22.0f;
         } else {
-            return 6.0f <= owner->mModel.GetMotionFrame(0) && owner->mModel.GetMotionFrame(0) <= 16.0f;
+            return 6.0f <= owner->GetModel()->GetMotionFrame(0) && owner->GetModel()->GetMotionFrame(0) <= 16.0f;
         }
     }
     return 0;
@@ -116,7 +117,7 @@ int ControlAttackBase::IsAttackingFrame() const {
 int ControlAttackBase::GetHitIndex() {
     CharaTask* owner = mOwner;
     if (GetHitTimes() != 0) {
-        float frame = owner->mModel.GetMotionFrame(0);
+        float frame = owner->GetModel()->GetMotionFrame(0);
         for (int i = 0; i < GetHitTimes()->mCount; i++) {
             if (GetHitTimes()->mStart[i] <= frame && frame <= GetHitTimes()->mEnd[i]) {
                 return i;
@@ -168,21 +169,21 @@ float ControlAttackBase::GetMotionSpeed() const {
     if ((mOwner->mStatus.mSkillFlags & db::Skill::FLAG_HASTE) == db::Skill::FLAG_HASTE) {
         speed *= BattleTask::instance_->GetSpeedUpMotionRate();
     }
-    if (SetConfig::instance_->mController.mAttackType != 0 && gManager2 != 0) {
+    if (SetConfig::instance_->GetController().mAttackType != 0 && gManager2 != 0) {
         speed *= 0.85f;
     }
     return speed;
 }
 
 ControlAttack::ControlAttack(CharaTask* owner, const atn::Vector3& direction) : ControlAttackBase(owner, direction) {
-    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_ATTACK;
-    atn::Model& model = mOwner->mModel;
-    model.SetActiveSetNum(1);
-    model.SetMotionWeight(0, 1.0f);
-    model.SetMotionSpeed(0, GetMotionSpeed());
-    int motion = mOwner->mBaseMotions[19];
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_ATTACK);
+    atn::Model* model = mOwner->GetModel();
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
+    model->SetMotionSpeed(0, GetMotionSpeed());
+    int motion = mOwner->GetBaseMotions(19);
     if (mOwner->GetHide() != 0) {
-        motion = mOwner->mBaseMotions[24];
+        motion = mOwner->GetBaseMotions(24);
         mDirection = mOwner->GetDirection();
     } else {
         atn::Vector3 rotation(mOwner->GetRotation());
@@ -190,7 +191,7 @@ ControlAttack::ControlAttack(CharaTask* owner, const atn::Vector3& direction) : 
         float dot = direction.Dot(ownerFront);
         float front = cosf((float)M_PI / 180.0f * 35.0f);
         float back = cosf((float)M_PI / 180.0f * 70.0f);
-        if (model.GetMotion(0x158) != 0) {
+        if (model->GetMotion(0x158) != 0) {
             if (dot > front) {
                 int random = rand() % 2;
                 int index = 20;
@@ -198,10 +199,10 @@ ControlAttack::ControlAttack(CharaTask* owner, const atn::Vector3& direction) : 
                     index = 19;
                 }
                 bool isUnk = false;
-                if (mOwner->mType == CharaTask::TYPE_PLAYER && SetConfig::instance_->mController.mAttackType != 0) {
+                if (mOwner->IsPlayer() && SetConfig::instance_->GetController().mAttackType != 0) {
                     isUnk = true;
                 }
-                int charaId = mOwner->mCharaId;
+                int charaId = mOwner->GetCharaId();
                 if (charaId == db::CHARA_ID_MP_ZANGURG || charaId == db::CHARA_ID_MP_BERITH) {
                     isUnk = false;
                 }
@@ -209,7 +210,7 @@ ControlAttack::ControlAttack(CharaTask* owner, const atn::Vector3& direction) : 
                 if (isUnkMotion) {
                     motion = 0x162;
                 } else {
-                    motion = mOwner->mBaseMotions[index];
+                    motion = mOwner->GetBaseMotions(index);
                 }
             } else if (dot < -back) {
                 float angle = atn::GetRotationFromDirection(direction).y;
@@ -228,21 +229,21 @@ ControlAttack::ControlAttack(CharaTask* owner, const atn::Vector3& direction) : 
             }
         }
     }
-    model.SetMotion(0, motion, 0.0f, 0, 1, 0.2f, 1);
-    model.SetMotionFrame(0, GetStartFrame());
-    if (mOwner->mType == CharaTask::TYPE_PLAYER) {
-        switch (mOwner->mCharaId) {
+    model->SetMotion(0, motion, 0.0f, 0, 1, 0.2f, 1);
+    model->SetMotionFrame(0, GetStartFrame());
+    if (mOwner->IsPlayer()) {
+        switch (mOwner->GetCharaId()) {
             case db::CHARA_ID_MP_ZANGURG: {
-                int motionNo = model.GetMotionNo(0);
+                int motionNo = model->GetMotionNo(0);
                 if (motionNo == 0x156 || motionNo == 0x157) {
-                    model.SetMotionFrame(0, 15.0f);
+                    model->SetMotionFrame(0, 15.0f);
                 }
                 break;
             }
             case db::CHARA_ID_MP_BERITH: {
-                int motionNo = model.GetMotionNo(0);
+                int motionNo = model->GetMotionNo(0);
                 if (motionNo == 0x156 || motionNo == 0x157) {
-                    model.SetMotionFrame(0, 48.0f);
+                    model->SetMotionFrame(0, 48.0f);
                 }
                 break;
             }
@@ -266,7 +267,7 @@ int ControlAttack::Execute() {
         atn::SE::Play(sSoundNames[rand() % 3], mOwner->GetPosition(), 1.0f, 0, -1);
     }
     float move = 0.0f;
-    if (mOwner->IsPlayer() && SetConfig::instance_->mController.mAttackType != 0 &&
+    if (mOwner->IsPlayer() && SetConfig::instance_->GetController().mAttackType != 0 &&
         (model.GetMotionNo(0) == 0x162 || model.GetMotionNo(0) == 0x163)) {
         if (model.GetMotionFrame(0) > 4.0f && model.GetMotionFrame(0) <= 16.0f) {
             move = 1.0f;
@@ -274,7 +275,7 @@ int ControlAttack::Execute() {
             mOwner->mInertia = 0.0f;
         }
     }
-    if (mOwner->mType == CharaTask::TYPE_PLAYER && mOwner->mCharaId == db::CHARA_ID_MP_ZANGURG &&
+    if (mOwner->IsPlayer() && mOwner->GetCharaId() == db::CHARA_ID_MP_ZANGURG &&
         (model.GetMotionNo(0) == 0x156 || model.GetMotionNo(0) == 0x157)) {
         if (model.GetMotionFrame(0) < 72.0f) {
             if (model.GetMotionFrame(0) > 50.0f) {
@@ -294,7 +295,7 @@ int ControlAttack::Execute() {
 
 ControlAttackNext::ControlAttackNext(CharaTask* owner, const atn::Vector3& direction)
     : ControlAttackBase(owner, direction) {
-    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_ATTACK_NEXT;
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_ATTACK_NEXT);
     atn::Model& model = mOwner->mModel;
     model.SetActiveSetNum(1);
     model.SetMotionWeight(0, 1.0f);
@@ -348,7 +349,7 @@ ControlAttackNext::ControlAttackNext(CharaTask* owner, const atn::Vector3& direc
     }
     model.SetMotion(0, motion, 0.0f, 0, 1, 0.2f, 1);
     model.SetMotionFrame(0, GetStartFrame());
-    if (mOwner->mType == CharaTask::TYPE_PLAYER) {
+    if (mOwner->IsPlayer()) {
         switch (mOwner->mCharaId) {
             case db::CHARA_ID_MP_ZANGURG:
                 if (model.GetMotionNo(0) == 0x156 || model.GetMotionNo(0) == 0x157) {
@@ -380,7 +381,7 @@ int ControlAttackNext::Execute() {
         atn::SE::Play(sSoundNames[rand() % 3], mOwner->GetPosition(), 1.0f, 0, -1);
     }
     float move = 0.0f;
-    if (mOwner->IsPlayer() && SetConfig::instance_->mController.mAttackType != 0 &&
+    if (mOwner->IsPlayer() && SetConfig::instance_->GetController().mAttackType != 0 &&
         (model.GetMotionNo(0) == 0x162 || model.GetMotionNo(0) == 0x163)) {
         if (model.GetMotionFrame(0) > 4.0f && model.GetMotionFrame(0) <= 16.0f) {
             move = 1.0f;
@@ -388,7 +389,7 @@ int ControlAttackNext::Execute() {
             mOwner->mInertia = 0.0f;
         }
     }
-    if (mOwner->mType == CharaTask::TYPE_PLAYER && mOwner->mCharaId == db::CHARA_ID_MP_ZANGURG &&
+    if (mOwner->IsPlayer() && mOwner->GetCharaId() == db::CHARA_ID_MP_ZANGURG &&
         (model.GetMotionNo(0) == 0x156 || model.GetMotionNo(0) == 0x157)) {
         if (model.GetMotionFrame(0) < 72.0f) {
             if (model.GetMotionFrame(0) > 50.0f) {
@@ -407,45 +408,45 @@ int ControlAttackNext::Execute() {
 }
 
 ControlAttackSetup::ControlAttackSetup(CharaTask* owner, int time) : ControlBase(owner), mTimer((float)time) {
-    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_ATTACK_SETUP;
-    atn::Model& model = mOwner->mModel;
-    const CharaStatus& status = mOwner->mStatus;
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_ATTACK_SETUP);
+    atn::Model* model = mOwner->GetModel();
+    const CharaStatus* status = mOwner->GetStatus();
     float speed = 1.0f;
-    if (status.CheckCondition(CharaStatus::COND_STONE)) {
+    if (status->CheckCondition(CharaStatus::COND_STONE)) {
         speed *= MAX(0.3f, 1.0f - mOwner->GetStoneTimeRate());
     }
-    if (status.CheckCondition(CharaStatus::COND_BETOBETO)) {
+    if (status->CheckCondition(CharaStatus::COND_BETOBETO)) {
         speed *= 0.5f;
     }
-    speed *= status.GetMotionSpeedRate();
-    if ((mOwner->mStatus.mSkillFlags & db::Skill::FLAG_HASTE) == db::Skill::FLAG_HASTE) {
+    speed *= status->GetMotionSpeedRate();
+    if ((mOwner->GetStatus()->mSkillFlags & db::Skill::FLAG_HASTE) == db::Skill::FLAG_HASTE) {
         speed *= BattleTask::instance_->GetSpeedUpMotionRate();
     }
-    model.SetActiveSetNum(1);
-    model.SetMotionWeight(0, 1.0f);
-    model.SetMotionSpeed(0, speed);
-    model.SetMotion(0, 0x173, 0.0f, 0, 0, 0.1f, 1);
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
+    model->SetMotionSpeed(0, speed);
+    model->SetMotion(0, 0x173, 0.0f, 0, 0, 0.1f, 1);
 }
 
 int ControlAttackSetup::Execute() {
-    float step = atn::RenderConfig::instance_->mFrameSpeed;
+    float step = atn::RenderConfig::instance_->GetFrameStep();
     mTimer = mTimer - step;
     CharaTask* owner = mOwner;
-    atn::Model& model = owner->mModel;
-    if (owner->mModel.GetMotionFrame(0) > model.GetMotionEndFrame(0)) {
-        model.SetMotion(0, 0x174, 0.0f, 1, 0, 0.1f, 1);
+    atn::Model* model = owner->GetModel();
+    if (owner->GetModel()->GetMotionFrame(0) > model->GetMotionEndFrame(0)) {
+        model->SetMotion(0, 0x174, 0.0f, 1, 0, 0.1f, 1);
     }
     return 0;
 }
 
 ControlDashAttack::ControlDashAttack(CharaTask* owner, const atn::Vector3& target)
     : ControlAttackBase(owner, owner->GetDirection()), mTargetPosition(target) {
-    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_DASH_ATTACK;
-    atn::Model& model = mOwner->mModel;
-    model.SetActiveSetNum(1);
-    model.SetMotionWeight(0, 1.0f);
-    model.SetMotionSpeed(0, 1.0f);
-    model.SetMotion(0, mOwner->mBaseMotions[21], 0.0f, 0, 0, 0.1f, 1);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_DASH_ATTACK);
+    atn::Model* model = mOwner->GetModel();
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
+    model->SetMotionSpeed(0, 1.0f);
+    model->SetMotion(0, mOwner->GetBaseMotions(21), 0.0f, 0, 0, 0.1f, 1);
     mStartPosition = mOwner->GetPosition();
     mDirection = (mTargetPosition - mStartPosition).GetNormalize();
     SetHitTimes();
@@ -455,11 +456,11 @@ ControlDashAttack::ControlDashAttack(CharaTask* owner, const atn::Vector3& targe
 }
 
 int ControlDashAttack::Execute() {
-    atn::Model& model = mOwner->mModel;
+    atn::Model* model = mOwner->GetModel();
     float move = 0.0f;
     float speed = 1.0f;
-    if ((mOwner->GetPosition() - mTargetPosition).GetLength() >= mOwner->mStatus.mBaseParam.mRange - 5.0f &&
-        model.GetMotionFrame(0) < 23.0f) {
+    if ((mOwner->GetPosition() - mTargetPosition).GetLength() >= mOwner->GetStatus()->mBaseParam.mRange - 5.0f &&
+        model->GetMotionFrame(0) < 23.0f) {
         move = 1.0f;
         speed *= 1.5f;
     }
@@ -473,12 +474,12 @@ int ControlDashAttack::Execute() {
 
 ControlJumpAttack::ControlJumpAttack(CharaTask* owner, const atn::Vector3& target, const atn::Vector3& move)
     : ControlAttackBase(owner, owner->GetDirection()), mUnk1C(target), mJumpMove(move) {
-    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_JUMP_ATTACK;
-    atn::Model& model = mOwner->mModel;
-    model.SetActiveSetNum(1);
-    model.SetMotionWeight(0, 1.0f);
-    model.SetMotionSpeed(0, 1.0f);
-    model.SetMotion(0, mOwner->mBaseMotions[23], 0.0f, 0, 0, 0.1f, 1);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_JUMP_ATTACK);
+    atn::Model* model = mOwner->GetModel();
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
+    model->SetMotionSpeed(0, 1.0f);
+    model->SetMotion(0, mOwner->GetBaseMotions(23), 0.0f, 0, 0, 0.1f, 1);
     mStartPosition = mOwner->GetPosition();
     mDirection = (target - mStartPosition).GetNormalize();
     SetHitTimes();
@@ -488,10 +489,10 @@ ControlJumpAttack::ControlJumpAttack(CharaTask* owner, const atn::Vector3& targe
 }
 
 int ControlJumpAttack::Execute() {
-    atn::Model& model = mOwner->mModel;
+    atn::Model* model = mOwner->GetModel();
     float move = 0.0f;
     float speed = 1.0f;
-    if (model.GetMotionFrame(0) <= 9.0f) {
+    if (model->GetMotionFrame(0) <= 9.0f) {
         atn::Vector3 position(mOwner->GetPosition());
         position.y += 1.0f;
         position.x += mJumpMove.x / 9.0f;
@@ -499,7 +500,7 @@ int ControlJumpAttack::Execute() {
         mOwner->SetPosition(position);
         return 0;
     }
-    if (model.GetMotionFrame(0) < 25.0f) {
+    if (model->GetMotionFrame(0) < 25.0f) {
         move = 1.0f;
         speed *= 1.5f;
     }
@@ -513,24 +514,24 @@ int ControlJumpAttack::Execute() {
 
 atn::Vector3 ControlJumpAttack::GetPosition() const {
     CharaTask* owner = mOwner;
-    atn::Vector3 position(owner->mPosition);
-    float frame = owner->mModel.GetMotionFrame(0);
+    atn::Vector3 position(owner->GetPosition());
+    float frame = owner->GetModel()->GetMotionFrame(0);
     if (frame <= 20.0f) {
         position.y = mStartPosition.y;
     } else if (frame <= 30.0f) {
-        position.y = owner->mPosition.y + (30.0f - frame) / 10.0f * (mStartPosition.y - owner->mPosition.y);
+        position.y = owner->GetPosition().y + (30.0f - frame) / 10.0f * (mStartPosition.y - owner->GetPosition().y);
     }
     return position;
 }
 
 ControlJumpAttack2::ControlJumpAttack2(CharaTask* owner, const atn::Vector3& target, const atn::Vector3& move)
     : ControlAttackBase(owner, owner->GetDirection()), mUnk1C(target), mJumpMove(move) {
-    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_JUMP_ATTACK;
-    atn::Model& model = mOwner->mModel;
-    model.SetActiveSetNum(1);
-    model.SetMotionWeight(0, 1.0f);
-    model.SetMotionSpeed(0, 1.0f);
-    model.SetMotion(0, 0x15C, 0.0f, 0, 0, 0.1f, 1);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_JUMP_ATTACK);
+    atn::Model* model = mOwner->GetModel();
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
+    model->SetMotionSpeed(0, 1.0f);
+    model->SetMotion(0, 0x15C, 0.0f, 0, 0, 0.1f, 1);
     mStartPosition = mOwner->GetPosition();
     mDirection = (target - mStartPosition).GetNormalize();
     SetHitTimes();
@@ -540,10 +541,10 @@ ControlJumpAttack2::ControlJumpAttack2(CharaTask* owner, const atn::Vector3& tar
 }
 
 int ControlJumpAttack2::Execute() {
-    atn::Model& model = mOwner->mModel;
+    atn::Model* model = mOwner->GetModel();
     float move = 0.0f;
     float speed = 1.0f;
-    if (model.GetMotionFrame(0) <= 9.0f) {
+    if (model->GetMotionFrame(0) <= 9.0f) {
         atn::Vector3 position(mOwner->GetPosition());
         position.y += 1.0f;
         position.x += mJumpMove.x / 5.0f;
@@ -551,14 +552,14 @@ int ControlJumpAttack2::Execute() {
         mOwner->SetPosition(position);
         return 0;
     }
-    if (model.GetMotionFrame(0) <= 15.0f) {
+    if (model->GetMotionFrame(0) <= 15.0f) {
         atn::Vector3 position(mOwner->GetPosition());
         position.x += mJumpMove.x / 5.0f;
         position.z += mJumpMove.z / 5.0f;
         mOwner->SetPosition(position);
         return 0;
     }
-    if (model.GetMotionFrame(0) < 31.0f) {
+    if (model->GetMotionFrame(0) < 31.0f) {
         move = 1.0f;
         speed *= 1.7f;
     }
@@ -572,25 +573,25 @@ int ControlJumpAttack2::Execute() {
 
 atn::Vector3 ControlJumpAttack2::GetPosition() const {
     CharaTask* owner = mOwner;
-    atn::Vector3 position(owner->mPosition);
-    float frame = owner->mModel.GetMotionFrame(0);
+    atn::Vector3 position(owner->GetPosition());
+    float frame = owner->GetModel()->GetMotionFrame(0);
     if (frame <= 20.0f) {
         position.y = mStartPosition.y;
     } else if (frame <= 30.0f) {
-        position.y = owner->mPosition.y + (30.0f - frame) / 10.0f * (mStartPosition.y - owner->mPosition.y);
+        position.y = owner->GetPosition().y + (30.0f - frame) / 10.0f * (mStartPosition.y - owner->GetPosition().y);
     }
     return position;
 }
 
 ControlMultiAttack::ControlMultiAttack(CharaTask* owner, const atn::Vector3& direction)
     : ControlAttackBase(owner, direction) {
-    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_MULTI_ATTACK;
-    atn::Model& model = mOwner->mModel;
-    model.SetActiveSetNum(1);
-    model.SetMotionWeight(0, 1.0f);
-    model.SetMotion(0, 0x161, 0.0f, 0, 0, 0.1f, 1);
-    model.SetMotionSpeed(0, GetMotionSpeed());
-    model.SetMotionFrame(0, GetStartFrame());
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_MULTI_ATTACK);
+    atn::Model* model = mOwner->GetModel();
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
+    model->SetMotion(0, 0x161, 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotionSpeed(0, GetMotionSpeed());
+    model->SetMotionFrame(0, GetStartFrame());
     BattleTask::instance_->PlayAttackMotionEfp(mOwner);
     SetHitTimes();
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
@@ -599,12 +600,12 @@ ControlMultiAttack::ControlMultiAttack(CharaTask* owner, const atn::Vector3& dir
 }
 
 int ControlMultiAttack::Execute() {
-    atn::Model& model = mOwner->mModel;
-    if (gManager2 == 0 && mOwner->mType == CharaTask::TYPE_PLAYER) {
-        if (model.GetMotionFrame(0) >= 11.0f && model.GetMotionFrame(0) <= 16.0f) {
-            atn::RenderConfig::instance_->mFrameSpeed = 0.5f;
+    atn::Model* model = mOwner->GetModel();
+    if (gManager2 == 0 && mOwner->IsPlayer()) {
+        if (model->GetMotionFrame(0) >= 11.0f && model->GetMotionFrame(0) <= 16.0f) {
+            atn::RenderConfig::instance_->SetFrameStep(0.5f);
         } else {
-            atn::RenderConfig::instance_->mFrameSpeed = 1.0f;
+            atn::RenderConfig::instance_->SetFrameStep(1.0f);
         }
     }
     mOwner->ControlActionSub(0.0f, atn::GetRotationFromDirection(mDirection), 1.0f, 0);
@@ -612,17 +613,17 @@ int ControlMultiAttack::Execute() {
     return 0;
 }
 
-void ControlMultiAttack::Cancel() { atn::RenderConfig::instance_->mFrameSpeed = 1.0f; }
+void ControlMultiAttack::Cancel() { atn::RenderConfig::instance_->SetFrameStep(1.0f); }
 
 ControlSideWallAttack::ControlSideWallAttack(CharaTask* owner, const atn::Vector3& direction)
     : ControlAttackBase(owner, direction) {
-    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_MULTI_ATTACK;
-    atn::Model& model = mOwner->mModel;
-    model.SetActiveSetNum(1);
-    model.SetMotionWeight(0, 1.0f);
-    model.SetMotion(0, 0x164, 0.0f, 0, 0, 0.1f, 1);
-    model.SetMotionSpeed(0, GetMotionSpeed());
-    model.SetMotionFrame(0, GetStartFrame());
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_MULTI_ATTACK);
+    atn::Model* model = mOwner->GetModel();
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
+    model->SetMotion(0, 0x164, 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotionSpeed(0, GetMotionSpeed());
+    model->SetMotionFrame(0, GetStartFrame());
     SetHitTimes();
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
         GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_STRONG_ATTACK_1, 0, 1.0f, 10.0f);
@@ -630,8 +631,8 @@ ControlSideWallAttack::ControlSideWallAttack(CharaTask* owner, const atn::Vector
 }
 
 int ControlSideWallAttack::Execute() {
-    atn::Model& model = mOwner->mModel;
-    bool isMoving = 4.0f <= model.GetMotionFrame(0) && model.GetMotionFrame(0) < 13.0f;
+    atn::Model* model = mOwner->GetModel();
+    bool isMoving = 4.0f <= model->GetMotionFrame(0) && model->GetMotionFrame(0) < 13.0f;
     float move = isMoving ? 1.0f : 0.0f;
     mOwner->ControlActionSub(move, atn::GetRotationFromDirection(mDirection), 0.6f, 0);
     mOwner->SetTwist(0.0f, 0.0f);
@@ -640,12 +641,12 @@ int ControlSideWallAttack::Execute() {
 
 ControlGuardCounter::ControlGuardCounter(CharaTask* owner, const atn::Vector3& direction)
     : ControlAttackBase(owner, owner->GetDirection()), mGuarded(0) {
-    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_GUARD_COUNTER;
-    atn::Model& model = mOwner->mModel;
-    model.SetActiveSetNum(1);
-    model.SetMotionWeight(0, 1.0f);
-    model.SetMotion(0, 0x1D2, 0.0f, 0, 0, 0.1f, 1);
-    model.SetMotionSpeed(0, GetMotionSpeed());
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_GUARD_COUNTER);
+    atn::Model* model = mOwner->GetModel();
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
+    model->SetMotion(0, 0x1D2, 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotionSpeed(0, GetMotionSpeed());
     mOwner->StopMove();
     if (direction.GetSquareLength() > 0.0001f) {
         mDirection = (-direction).GetNormalize();
@@ -669,11 +670,11 @@ int ControlGuardCounter::Execute() {
     if (model->GetMotionFrame(0) >= 12.0f) {
         if (mGuarded == 0) {
             result = 1;
-        } else if (gManager2 == 0 && mOwner->mType == CharaTask::TYPE_PLAYER) {
+        } else if (gManager2 == 0 && mOwner->IsPlayer()) {
             if (model->GetMotionFrame(0) >= 18.0f) {
-                atn::RenderConfig::instance_->mFrameSpeed = 1.0f;
+                atn::RenderConfig::instance_->SetFrameStep(1.0f);
             } else {
-                atn::RenderConfig::instance_->mFrameSpeed = 0.5f;
+                atn::RenderConfig::instance_->SetFrameStep(0.5f);
             }
         }
     }
@@ -683,17 +684,17 @@ int ControlGuardCounter::Execute() {
     return result;
 }
 
-void ControlGuardCounter::Cancel() { atn::RenderConfig::instance_->mFrameSpeed = 1.0f; }
+void ControlGuardCounter::Cancel() { atn::RenderConfig::instance_->SetFrameStep(1.0f); }
 
 ControlHitBackBullet::ControlHitBackBullet(CharaTask* owner, const atn::Vector3& direction, HomingBullet* bullet)
     : ControlAttackBase(owner, direction) {
-    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_HIT_BACK_BULLET;
-    atn::Model& model = mOwner->mModel;
-    model.SetActiveSetNum(1);
-    model.SetMotionWeight(0, 1.0f);
-    model.SetMotion(0, 0x1D2, 0.0f, 0, 0, 0.1f, 1);
-    model.SetMotionSpeed(0, GetMotionSpeed());
-    model.SetMotionFrame(0, 5.0f);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_HIT_BACK_BULLET);
+    atn::Model* model = mOwner->GetModel();
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
+    model->SetMotion(0, 0x1D2, 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotionSpeed(0, GetMotionSpeed());
+    model->SetMotionFrame(0, 5.0f);
     mOwner->StopMove();
     mOwner->SetRotation(atn::Vector3(0.0f, atn::GetRotationFromDirection(direction).y, 0.0f));
     SetHitTimes();
@@ -713,7 +714,7 @@ int ControlHitBackBullet::Execute() {
         atn::Vector3 forward(mOwner->GetDirection());
         for (unsigned int i = 0; i < mBullets.size(); i++) {
             CharaTask* target = mBullets[i]->GetOwner();
-            atn::Vector3 center((target->mColliCapsule.GetStart() + target->mColliCapsule.GetEnd()) * 0.5f);
+            atn::Vector3 center((target->GetColliCapsule()->GetStart() + target->GetColliCapsule()->GetEnd()) * 0.5f);
             atn::Vector3 direction(center - mBullets[i]->GetPosition());
             direction.Normalize();
             mBullets[i]->HitBack(direction, mOwner, target);
@@ -743,14 +744,14 @@ void ControlHitBackBullet::Cancel() {
 
 ControlSwapAttack::ControlSwapAttack(CharaTask* owner, CharaTask* target)
     : ControlAttackBase(owner, owner->GetDirection()), mTarget(target) {
-    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_SWAP_ATTACK;
-    atn::Model& model = mOwner->mModel;
-    model.SetMotion(0, 0x1D2, 0.0f, 0, 0, 0.1f, 1);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_SWAP_ATTACK);
+    atn::Model* model = mOwner->GetModel();
+    model->SetMotion(0, 0x1D2, 0.0f, 0, 0, 0.1f, 1);
     SetHitTimes();
-    model.SetActiveSetNum(1);
-    model.SetMotionWeight(0, 1.0f);
-    model.SetMotion(0, 0x62, 0.0f, 0, 0, 0.1f, 1);
-    model.SetMotionSpeed(0, 1.0f);
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
+    model->SetMotion(0, 0x62, 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotionSpeed(0, 1.0f);
     mOwner->StopMove();
     mDirection = mTarget->GetPosition() - mOwner->GetPosition();
     mDirection.y = 0.0f;
@@ -765,16 +766,16 @@ ControlSwapAttack::ControlSwapAttack(CharaTask* owner, CharaTask* target)
 }
 
 int ControlSwapAttack::Execute() {
-    atn::Model& model = mOwner->mModel;
+    atn::Model* model = mOwner->GetModel();
     mTime += atn::RenderConfig::instance_->GetFrameStep();
     float speed = 1.0f;
     float move = mTime < 20.0f ? 1.0f : 0.0f;
     atn::Vector3 direction(atn::GetRotationFromDirection(mDirection));
-    if (mTime >= 23.0f && model.GetMotionNo(0) != 0x1D2) {
-        model.SetMotion(0, 0x1D2, 0.0f, 0, 1, 0.05f, 1);
-        model.SetMotionFrame(0, 14.0f);
+    if (mTime >= 23.0f && model->GetMotionNo(0) != 0x1D2) {
+        model->SetMotion(0, 0x1D2, 0.0f, 0, 1, 0.05f, 1);
+        model->SetMotionFrame(0, 14.0f);
     }
-    if (!(model.GetMotionFrame(0) >= model.GetMotionEndFrame(0) - 1.0f)) {
+    if (!(model->GetMotionFrame(0) >= model->GetMotionEndFrame(0) - 1.0f)) {
         atn::Vector3 position(mOwner->GetPosition());
         atn::Vector3 rotation(mOwner->GetRotation());
         atn::Vector3 velocity(mOwner->mVelocity);
@@ -819,21 +820,21 @@ ControlAttackLastOne::ControlAttackLastOne(CharaTask* owner, const atn::Vector3&
       mKind(kind),
       mNextSkill(skill),
       mTarget(target) {
-    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_ATTACK_LAST_ONE;
-    atn::Model& model = mOwner->mModel;
-    model.SetActiveSetNum(1);
-    model.SetMotionWeight(0, 1.0f);
-    model.SetMotionSpeed(0, 1.0f);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_ATTACK_LAST_ONE);
+    atn::Model* model = mOwner->GetModel();
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
+    model->SetMotionSpeed(0, 1.0f);
     switch (mKind) {
         case 9:
-            model.SetMotion(0, 0x16E, 0.0f, 0, 1, 0.1f, 1);
+            model->SetMotion(0, 0x16E, 0.0f, 0, 1, 0.1f, 1);
             break;
         case 10:
         case 12:
-            model.SetMotion(0, 0x16F, 0.0f, 0, 1, 0.1f, 1);
+            model->SetMotion(0, 0x16F, 0.0f, 0, 1, 0.1f, 1);
             break;
         case 11:
-            model.SetMotion(0, 0x170, 0.0f, 0, 1, 0.1f, 1);
+            model->SetMotion(0, 0x170, 0.0f, 0, 1, 0.1f, 1);
             break;
     }
     BattleTask::instance_->PlayAttackMotionEfp(mOwner);
@@ -844,33 +845,33 @@ ControlAttackLastOne::ControlAttackLastOne(CharaTask* owner, const atn::Vector3&
 }
 
 int ControlAttackLastOne::Execute() {
-    atn::Model& model = mOwner->mModel;
+    atn::Model* model = mOwner->GetModel();
     float move = 0.0f;
     float speed = 1.0f;
     int result = 0;
-    float frame = model.GetMotionFrame(0);
-    if (frame >= model.GetMotionEndFrame(0)) {
+    float frame = model->GetMotionFrame(0);
+    if (frame >= model->GetMotionEndFrame(0)) {
         result = 1;
     }
     if (frame >= 28.0f) {
-        if (mOwner->mType == CharaTask::TYPE_PLAYER && gManager2 == 0) {
+        if (mOwner->IsPlayer() && gManager2 == 0) {
             float step = MIN(1.0f, 0.2f + atn::RenderConfig::instance_->GetFrameStep());
             atn::RenderConfig::instance_->SetFrameStep(step);
         }
         if (mBgmLowered && !mBgmRestored) {
             mBgmRestored = true;
-            if (mOwner->mType == CharaTask::TYPE_PLAYER && GameBgm::instance_ != 0) {
+            if (mOwner->IsPlayer() && GameBgm::instance_ != 0) {
                 GameBgm::instance_->SetVolume(GameBgm::instance_->mPreviousVolume, 30);
             }
         }
     } else if (frame >= 23.0f) {
-        if (mOwner->mType == CharaTask::TYPE_PLAYER && gManager2 == 0) {
+        if (mOwner->IsPlayer() && gManager2 == 0) {
             float step = MAX(0.2f, atn::RenderConfig::instance_->GetFrameStep() - 0.2f);
             atn::RenderConfig::instance_->SetFrameStep(step);
         }
         if (!mBgmLowered) {
             mBgmLowered = true;
-            if (mOwner->mType == CharaTask::TYPE_PLAYER && GameBgm::instance_ != 0) {
+            if (mOwner->IsPlayer() && GameBgm::instance_ != 0) {
                 GameBgm::instance_->SetVolume(0.4f, 10);
             }
         }
@@ -898,7 +899,7 @@ int ControlAttackLastOne::Execute() {
             GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_STRONG_ATTACK_1, 0, 1.0f, 10.0f);
         }
     }
-    if (mKind == 11 && model.GetMotionFrame(0) < 100.0f) {
+    if (mKind == 11 && model->GetMotionFrame(0) < 100.0f) {
         move = 0.7f;
         speed = 0.15f;
     }
@@ -913,7 +914,7 @@ int ControlAttackLastOne::Execute() {
 }
 
 void ControlAttackLastOne::Cancel() {
-    atn::RenderConfig::instance_->mFrameSpeed = 1.0f;
+    atn::RenderConfig::instance_->SetFrameStep(1.0f);
     if (mBgmLowered && !mBgmRestored && GameBgm::instance_ != 0) {
         GameBgm::instance_->SetVolume(GameBgm::instance_->mPreviousVolume, 30);
     }

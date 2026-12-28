@@ -184,9 +184,9 @@ void CharaPathMove::SetMindows(atn::MindowsFolder* parent) {
 void CharaPathMove::PathChara::LoadMotions(const char* motionName, const std::vector<Event::String>& upperMotions,
                                         float speed) {
     if (mChara != 0) {
-        mChara->mModel.LoadMotion(0x13F, motionName);
+        mChara->GetModel()->LoadMotion(0x13F, motionName);
         for (unsigned int i = 0; i < upperMotions.size(); i++) {
-            mChara->mModel.LoadMotion(0xEF + i, upperMotions[i].c_str());
+            mChara->GetModel()->LoadMotion(0xEF + i, upperMotions[i].c_str());
         }
     }
     mSpeed = speed;
@@ -202,17 +202,17 @@ void CharaPathMove::PathChara::Start() {
         return;
     }
     if (owner->mPathPoint.size() >= 2) {
-        chara->mPosition = owner->mPathPoint[0];
+        chara->SetPosition(owner->mPathPoint[0]);
         mNextPoint++;
         atn::Vector3 dir = owner->mPathPoint[1] - owner->mPathPoint[0];
-        mChara->mRotation = atn::GetRotationFromDirection(dir);
+        mChara->SetRotation(atn::GetRotationFromDirection(dir));
     }
     int interval = mOwner->mUpperMotionInterval;
     mUpperMotionTimer = rand() % interval;
-    mChara->mModel.SetActiveSetNum(1);
-    mChara->mModel.SetMotionWeight(0, 1.0f);
-    mChara->mModel.SetMotionSpeed(0, 1.0f);
-    mChara->mModel.SetMotion(0, 0x13F, 0.0f, 1, 0, 0.1f, 1);
+    mChara->GetModel()->SetActiveSetNum(1);
+    mChara->GetModel()->SetMotionWeight(0, 1.0f);
+    mChara->GetModel()->SetMotionSpeed(0, 1.0f);
+    mChara->GetModel()->SetMotion(0, 0x13F, 0.0f, 1, 0, 0.1f, 1);
     mIsMoving = 1;
 }
 
@@ -225,8 +225,8 @@ void CharaPathMove::PathChara::Update(int isPreMove) {
         if (mChara != 0) {
             if (owner->mPathPoint.size() >= 2) {
                 atn::Vector3 target = owner->mPathPoint[mNextPoint];
-                atn::Vector3 diff = target - mChara->mPosition;
-                atn::Vector3 rot = mChara->mRotation;
+                atn::Vector3 diff = target - mChara->GetPosition();
+                atn::Vector3 rot = mChara->GetRotation();
                 float dist = diff.GetLength();
                 float targetY = atn::GetRotationFromDirection(diff).y;
                 float angleDiff = atn::NormalizeAngle(targetY - rot.y);
@@ -235,10 +235,10 @@ void CharaPathMove::PathChara::Update(int isPreMove) {
                 }
                 rot.y += angleDiff;
                 mChara->SetRotation(rot);
-                atn::Vector3 pos = mChara->mPosition;
+                atn::Vector3 pos = mChara->GetPosition();
                 float speed = mSpeed;
                 pos += mChara->GetDirection() * speed;
-                mChara->mPosition = pos;
+                mChara->SetPosition(pos);
                 if (dist < 10.0f) {
                     mNextPoint++;
                     if (mNextPoint >= (int)owner->mPathPoint.size()) {
@@ -254,21 +254,21 @@ void CharaPathMove::PathChara::Update(int isPreMove) {
             }
         }
         if (isPreMove == 0 && mOwner->mUpperMotion.size() != 0) {
-            atn::Model& model = mChara->mModel;
+            atn::Model* model = mChara->GetModel();
             mUpperMotionTimer++;
             int interval = mOwner->mUpperMotionInterval;
             if (mUpperMotionTimer >= interval + rand() % 100) {
                 mUpperMotionTimer = 0;
-                model.SetMotion(3, 0xEF + (rand() % mOwner->mUpperMotion.size()), 0.0f, 0, 0, 0.1f, 1);
+                model->SetMotion(3, 0xEF + (rand() % mOwner->mUpperMotion.size()), 0.0f, 0, 0, 0.1f, 1);
             }
-            if (model.GetMotionFrame(3) >= model.GetMotionEndFrame(3)) {
-                model.ClearMotion(3, 0.0f);
+            if (model->GetMotionFrame(3) >= model->GetMotionEndFrame(3)) {
+                model->ClearMotion(3, 0.0f);
             }
         }
     } else {
         mChara->SetPosition(atn::Vector3(0.0f, -1000.0f, 0.0f));
         mChara->SetRotation(atn::constant::VEC3_ZERO);
-        mChara->mModel.ClearMotion(3, 0.0f);
+        mChara->GetModel()->ClearMotion(3, 0.0f);
         mUpperMotionTimer = 0;
     }
 }

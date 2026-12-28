@@ -473,7 +473,7 @@ void NewCampPartsOption::Draw() {
 
     SetConfig* config = SetConfig::GetInstance();
     page = mPages[PAGE_CONTROLLER].mAnime->GetModel();
-    if (config->mController.mAttackType == 1) {
+    if (config->GetController().mAttackType == 1) {
         page->GetVars().SetVariableFloat("aDive", 0.0f);
         for (int i = 0; i < LAYOUT_NUM; i++) {
             if (mControllerDives[i]->GetModel() != 0) {
@@ -491,7 +491,7 @@ void NewCampPartsOption::Draw() {
     if (atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0)) {
         page->GetVars().SetVariableString("dive_desc", GetMenuText(0, 1000102));
         page->GetVars().SetVariableString("dive_desc2", GetMenuText(0, 1000106));
-    } else if (config->mController.mInTacviewType == 1) {
+    } else if (config->GetController().mInTacviewType == 1) {
         page->GetVars().SetVariableString("dive_desc", GetMenuText(0, 1000100));
         page->GetVars().SetVariableString("dive_desc2", GetMenuText(0, 1000104));
     } else {
@@ -499,7 +499,7 @@ void NewCampPartsOption::Draw() {
         page->GetVars().SetVariableString("dive_desc2", GetMenuText(0, 1000105));
     }
 
-    int isAuto = SetConfig::GetInstance()->mController.mAttackType == 1;
+    int isAuto = SetConfig::GetInstance()->GetController().mAttackType == 1;
     int isClassic = atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0);
     mPages[PAGE_CONTROLLER].mItems[0].mIsShown = !isAuto;
     mPages[PAGE_CONTROLLER2].mItems[4].mIsEnabled = isClassic;
@@ -793,7 +793,7 @@ void NewCampPartsOption::ExecutePage() {
             UpdateCommand();
             break;
         case STATE_CONTROLLER:
-            if (SetConfig::instance_->mController.mAttackType == 1) {
+            if (SetConfig::instance_->GetController().mAttackType == 1) {
                 mItemIndex = 1;
                 UpdateItems(1, 1);
             } else {
@@ -849,10 +849,10 @@ void NewCampPartsOption::ExecutePage() {
 
 void NewCampPartsOption::SaveSettings() {
     SetConfig* config = SetConfig::instance_;
-    config->mController.mAttackType = mPages[PAGE_CONTROLLER].mItems[1].mValue;
-    config->mController.mDiveType = mPages[PAGE_CONTROLLER].mItems[0].mValue;
-    config->mController.mGatheringType = mCommands[0];
-    config->mController.mInTacviewType = mCommands[1];
+    config->GetController().mAttackType = mPages[PAGE_CONTROLLER].mItems[1].mValue;
+    config->GetController().mDiveType = mPages[PAGE_CONTROLLER].mItems[0].mValue;
+    config->GetController().mGatheringType = mCommands[0];
+    config->GetController().mInTacviewType = mCommands[1];
     config->mCamera.mRollbackSpeed = 0.16f * mPages[PAGE_CONTROLLER2].mItems[0].mValue;
     config->SetFlag(SetConfig::FLAG_STICK_REVERSE_Y, mPages[PAGE_CONTROLLER2].mItems[4].mValue);
     config->SetFlag(SetConfig::FLAG_STICK_REVERSE_X, mPages[PAGE_CONTROLLER2].mItems[5].mValue);
@@ -879,27 +879,27 @@ void NewCampPartsOption::SaveSettings() {
 
 void NewCampPartsOption::LoadSettings() {
     SetConfig* config = SetConfig::instance_;
-    mPages[PAGE_CONTROLLER].mItems[1].mValue = config->mController.mAttackType;
-    mPages[PAGE_CONTROLLER].mItems[0].mValue = config->mController.mDiveType;
-    mCommands[0] = config->mController.mGatheringType;
-    mCommands[1] = config->mController.mInTacviewType;
-    mPages[PAGE_CONTROLLER2].mItems[0].mValue = 6.26f * config->mCamera.mRollbackSpeed;
+    mPages[PAGE_CONTROLLER].mItems[1].mValue = config->GetController().mAttackType;
+    mPages[PAGE_CONTROLLER].mItems[0].mValue = config->GetController().mDiveType;
+    mCommands[0] = config->GetController().mGatheringType;
+    mCommands[1] = config->GetController().mInTacviewType;
+    mPages[PAGE_CONTROLLER2].mItems[0].mValue = 6.26f * config->GetCamera().mRollbackSpeed;
     mPages[PAGE_CONTROLLER2].mItems[3].mValue = config->GetFlag(SetConfig::FLAG_AMBIENT_CAMERA);
     mPages[PAGE_CONTROLLER2].mItems[4].mValue = config->GetFlag(SetConfig::FLAG_STICK_REVERSE_Y);
     mPages[PAGE_CONTROLLER2].mItems[5].mValue = config->GetFlag(SetConfig::FLAG_STICK_REVERSE_X);
-    mPages[PAGE_CONTROLLER2].mItems[2].mValue = 10.0f * ((config->mCamera.mAttackTurnSpeed - 0.25f) / 1.5f);
-    mPages[PAGE_CONTROLLER2].mItems[1].mValue = 10.0f * ((config->mCamera.mTurnSpeed - 0.25f) / 1.5f);
-    mPages[PAGE_CAMERA].mItems[0].mValue = 5.0f * config->mCamera.mCameraRotSpeed;
+    mPages[PAGE_CONTROLLER2].mItems[2].mValue = 10.0f * ((config->GetCamera().mAttackTurnSpeed - 0.25f) / 1.5f);
+    mPages[PAGE_CONTROLLER2].mItems[1].mValue = 10.0f * ((config->GetCamera().mTurnSpeed - 0.25f) / 1.5f);
+    mPages[PAGE_CAMERA].mItems[0].mValue = 5.0f * config->GetCamera().mCameraRotSpeed;
     mPages[PAGE_CAMERA].mItems[1].mValue = config->GetFlag(SetConfig::FLAG_REVERSE_Y);
     mPages[PAGE_CAMERA].mItems[2].mValue = config->GetFlag(SetConfig::FLAG_REVERSE_X);
-    mPages[PAGE_SCREEN].mItems[0].mValue = config->mBattleUI.mDrawHateLine;
-    mPages[PAGE_SCREEN].mItems[1].mValue = config->mBattleUI.mDrawEnemyHP != 0;
-    mPages[PAGE_SCREEN].mItems[2].mValue = config->mBattleUI.mDrawEnemyPopup != 0;
-    mPages[PAGE_SCREEN].mItems[3].mValue = config->mBattleUI.mDrawFriendPopup != 0;
-    mPages[PAGE_SCREEN].mItems[4].mValue = config->mEventUI.mShowDialog != 0;
-    mPages[PAGE_SCREEN].mItems[5].mValue = config->mEventUI.mShowTutorial != 0;
-    mPages[PAGE_SCREEN].mItems[6].mValue = config->mEventUI.mEventSkipType;
-    mPages[PAGE_SCREEN].mItems[7].mValue = config->mEventUI.mEventCameraControl != 0;
+    mPages[PAGE_SCREEN].mItems[0].mValue = config->GetBattleUI().mDrawHateLine;
+    mPages[PAGE_SCREEN].mItems[1].mValue = config->GetBattleUI().mDrawEnemyHP != 0;
+    mPages[PAGE_SCREEN].mItems[2].mValue = config->GetBattleUI().mDrawEnemyPopup != 0;
+    mPages[PAGE_SCREEN].mItems[3].mValue = config->GetBattleUI().mDrawFriendPopup != 0;
+    mPages[PAGE_SCREEN].mItems[4].mValue = config->GetEventUI().mShowDialog != 0;
+    mPages[PAGE_SCREEN].mItems[5].mValue = config->GetEventUI().mShowTutorial != 0;
+    mPages[PAGE_SCREEN].mItems[6].mValue = config->GetEventUI().mEventSkipType;
+    mPages[PAGE_SCREEN].mItems[7].mValue = config->GetEventUI().mEventCameraControl != 0;
     mBrightness = config->mBrightness;
     mPages[PAGE_SOUND].mItems[3].mValue = config->mSound.mSoundType;
     mPages[PAGE_SOUND].mItems[0].mValue = 10.0f * config->mSound.mBgmVolume;
@@ -922,7 +922,7 @@ void NewCampPartsOption::SetState(int state, int isLast) {
             isItems = 1;
             break;
         case STATE_CONTROLLER:
-            if (SetConfig::instance_->mController.mAttackType == 1) {
+            if (SetConfig::instance_->GetController().mAttackType == 1) {
                 mItemNum = 1;
                 mItemIndex = 1;
             } else {

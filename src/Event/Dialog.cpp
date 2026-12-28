@@ -95,7 +95,7 @@ Dialog::Dialog(atn::Task* parent)
         Cut* cut = sequence->GetCut(i);
         for (int j = 0; j < cut->GetSectionCount(); j++) {
             Section* section = cut->GetSection(j);
-            if (section->mType != ActionType::CATEGORY_DIALOG) {
+            if (section->GetType() != ActionType::CATEGORY_DIALOG) {
                 continue;
             }
             for (int k = 0; k < section->GetChannelCount(); k++) {
@@ -156,10 +156,10 @@ std::string Dialog::GetModelName(const Actor* actor, int mood) {
     if (chara == 0) {
         return std::string("");
     }
-    if (chara->mModel.GetChunk() == 0) {
+    if (chara->GetModel()->GetChunk() == 0) {
         return std::string("");
     }
-    std::string name(chara->mModel.GetName());
+    std::string name(chara->GetModel()->GetName());
     return name;
 }
 
@@ -260,13 +260,13 @@ void Dialog::Start() {
     for (int i = 0; i < sequence->GetActors().GetCount(); i++) {
         Actor* actor = &sequence->GetActors()[i];
         if (actor->IsChara()) {
-            if (actor->GetChara()->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM) {
+            if (actor->GetChara()->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM) {
                 actor->GetChara()->ResetControl(0, 0, 0);
             }
             if (actor->GetChara()->GetCrouch()) {
                 actor->GetChara()->SetCrouch(0);
             }
-            if (actor->GetChara()->mCannonball != 0) {
+            if (actor->GetChara()->HasCannonball()) {
                 actor->GetChara()->ReleaseCannonball();
             }
             actor->SetStandardMotion(0, 1, 20, 1.0f, 0.0f);
@@ -276,14 +276,14 @@ void Dialog::Start() {
         mSavedFlag = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_ELZA_WALK_SPEED);
         GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_ELZA_WALK_SPEED, 1, 0);
         GameCamera& camera = GameTask::instance_->GetCamera();
-        if (camera.mMode != GameCamera::MODE_DEFAULT) {
+        if (camera.GetMode() != GameCamera::MODE_DEFAULT) {
             camera.SetMode(GameCamera::MODE_DEFAULT);
         }
     }
     atn::TextAnimation::instance_->FadeOut(0);
     gPostFxManager->mLayer = 17;
     mFilterFrame = 0;
-    mDof = atn::RenderConfig::instance_->mDof;
+    mDof = atn::RenderConfig::instance_->GetDof();
     mIsTextComplete = 0;
     mIsStarted = 1;
 }
@@ -464,8 +464,8 @@ void Dialog::Update() {
 // 0x80229AC0
 void Dialog::Draw() {
     if (mFilterFrame >= 0) {
-        float width = atn::GraphicsDevice::instance_->mWidth;
-        float height = atn::GraphicsDevice::instance_->mHeight;
+        float width = atn::GraphicsDevice::instance_->GetWidth();
+        float height = atn::GraphicsDevice::instance_->GetHeight();
         float rate = MIN(1.0f, mFilterFrame / 30.0f);
         atn::Color color(0.0f, 0.0f, 0.0f, 0.75f * rate);
         atn::DrawHelper::instance_->DrawD2UVWholeMask(0.0f, height - 256.0f, 100.0f, width, 256.0f, 0.0f, 0.0f, 1.0f,

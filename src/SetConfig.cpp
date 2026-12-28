@@ -47,7 +47,7 @@ inline void SetConfig::EventUIConfig::SetDefault() {
 SetConfig::SetConfig()
     : mSwingReplay(1), mPlayerHpBarShow(0), mAutoSave(1), mTacviewHint(1), mDrawHateLine(1), mCampVariation(0),
       mWindKey(1), mBrightness(0) {
-    mShakeType = Config::instance_->mPlayer.mShakeType;
+    mShakeType = Config::instance_->GetPlayerConfig().mShakeType;
     SetDefault();
 }
 

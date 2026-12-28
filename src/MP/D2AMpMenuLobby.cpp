@@ -35,10 +35,6 @@ enum TextId {
     TEXT_244 = 244
 };
 
-static inline int IsHost() {
-    return gNetManager->GetMyId() == gNetManager->GetHostId();
-}
-
 // Whether there is a player for every connected console.
 static inline bool AreAllPlayersKnown() {
     for (int i = 0; i < gNetManager->GetMemberNum(); i++) {
@@ -286,7 +282,7 @@ void D2AMpMenuLobby::SetState(int state) {
             break;
         case STATE_SET_RULE:
             gD2AMpMenuSetRule->SetState(D2AMpMenuSetRule::STATE_START);
-            if (IsHost() == 1) {
+            if (gNetManager->IsHost(gNetManager->GetMyId()) == 1) {
                 gManager2->SendEnterSetting();
             }
             break;
@@ -465,7 +461,7 @@ void D2AMpMenuLobby::Execute() {
         }
         break;
     case STATE_QUIT:
-        if (gD2ACommonDialog->mState != D2ACommonDialog::STATE_CLOSED) {
+        if (!gD2ACommonDialog->IsClosed()) {
             if (gD2ACommonDialog->IsYesAnswered()) {
                 // Twice in the original.
                 mNextState = STATE_END;
@@ -554,8 +550,8 @@ int D2AMpMenuLobby::GetInput(int count) {
     }
     if (result == 0 && gD2AMpMenuMessageList != 0 &&
         (gManager2->GetLobbyTimer() == -1 || gManager2->GetLobbyTimer() > 90) &&
-        (gD2ACommonDialog->mState == D2ACommonDialog::STATE_CLOSED || gD2ACommonDialog->IsAnswered()) &&
-        Config::instance_->mKeyInput.Press(CharaPadData::ACTION_MESSAGE_LIST) &&
+        (gD2ACommonDialog->IsClosed() || gD2ACommonDialog->IsAnswered()) &&
+        Config::instance_->GetKeyInput().Press(CharaPadData::ACTION_MESSAGE_LIST) &&
         (mState == STATE_SELECT || mState == STATE_READY)) {
         PlaySystemSe(10);
         gD2AMpMenuMessageList->SetState(D2AMpMenuMessageList::STATE_START);
@@ -566,7 +562,7 @@ int D2AMpMenuLobby::GetInput(int count) {
 
 // The question whether to change the mode.
 void D2AMpMenuLobby::UpdateModeQuestion() {
-    if (gD2ACommonDialog->mState != D2ACommonDialog::STATE_CLOSED) {
+    if (!gD2ACommonDialog->IsClosed()) {
         if (gD2ACommonDialog->IsYesAnswered()) {
             if (gManager2->GetMode() == GAME_MODE_PLAYER) {
                 gManager2->mGameMode = GAME_MODE_TEAM;
@@ -590,7 +586,7 @@ void D2AMpMenuLobby::UpdateModeQuestion() {
 
 // Tells the player that the game starts soon.
 inline void D2AMpMenuLobby::ShowStartNotice() {
-    if (gD2ACommonDialog->mState == D2ACommonDialog::STATE_CLOSED || gD2ACommonDialog->IsAnswered()) {
+    if (gD2ACommonDialog->IsClosed() || gD2ACommonDialog->IsAnswered()) {
         gD2ACommonDialog->OpenNotice(0, 1.0f, 1);
         gD2ACommonDialog->ShowLayouts();
         gD2ACommonDialog->SetText(gMpText->GetText(242));
@@ -637,7 +633,7 @@ void D2AMpMenuLobby::UpdateSelect() {
         FollowHostMode();
     } else if (gManager2->GetLobbyTimer() == -1 || gManager2->GetLobbyTimer() > 900 ||
                gNetManager->GetMemberNum() == 1) {
-        if (Config::instance_->mKeyInput.Press(CharaPadData::ACTION_CHANGE_MODE)) {
+        if (Config::instance_->GetKeyInput().Press(CharaPadData::ACTION_CHANGE_MODE)) {
             if (gManager2->GetMode() != GAME_MODE_RAID) {
                 SetState(STATE_CHANGE_MODE);
                 PlaySystemSe(10);
@@ -656,13 +652,13 @@ void D2AMpMenuLobby::UpdateSelect() {
     if (mCharaRequest != -1 && mCharaRequest == player->mSetting.mChara) {
         mCharaRequest = -1;
     }
-    if (gD2ACommonDialog->mState != D2ACommonDialog::STATE_CLOSED && gD2ACommonDialog->IsAnswered()) {
+    if (!gD2ACommonDialog->IsClosed() && gD2ACommonDialog->IsAnswered()) {
         gD2ACommonDialog->Close();
         gD2ACommonDialog->HideLayouts();
         atn::D2A_Task::Play(mInfoStart, 1.0f, 0);
     }
     int input = GetInput(0);
-    if (gD2ACommonDialog->mState != D2ACommonDialog::STATE_CLOSED && !gD2ACommonDialog->IsAnswered()) {
+    if (!gD2ACommonDialog->IsClosed() && !gD2ACommonDialog->IsAnswered()) {
         input = 0;
     }
     if (input == 1) {
@@ -756,7 +752,7 @@ void D2AMpMenuLobby::UpdateReady() {
     UpdateButtonColors();
     UpdateArrows();
     gManager2->AreAllReady(0);
-    if (gD2ACommonDialog->mState != D2ACommonDialog::STATE_CLOSED && gD2ACommonDialog->IsAnswered()) {
+    if (!gD2ACommonDialog->IsClosed() && gD2ACommonDialog->IsAnswered()) {
         gD2ACommonDialog->Close();
         gD2ACommonDialog->HideLayouts();
         atn::D2A_Task::Play(mInfoStart, 1.0f, 0);
@@ -767,7 +763,7 @@ void D2AMpMenuLobby::UpdateReady() {
         }
     }
     int input = GetInput(0);
-    if (gD2ACommonDialog->mState != D2ACommonDialog::STATE_CLOSED && !gD2ACommonDialog->IsAnswered()) {
+    if (!gD2ACommonDialog->IsClosed() && !gD2ACommonDialog->IsAnswered()) {
         input = 0;
     }
     if (gManager2->GetLobbyTimer() == 0) {
@@ -935,7 +931,7 @@ void D2AMpMenuLobby::FollowHostMode() {
     if (mMode != gManager2->GetMode()) {
         if (gManager2->GetMode() == GAME_MODE_PLAYER) {
             gD2AMpMenu->mMode = D2AMpMenu::MODE_PLAYER;
-            if (gD2ACommonDialog->mState != D2ACommonDialog::STATE_CLOSED && !gD2ACommonDialog->IsAnswered()) {
+            if (!gD2ACommonDialog->IsClosed() && !gD2ACommonDialog->IsAnswered()) {
                 gD2ACommonDialog->Cancel();
             }
             gD2ACommonDialog->OpenNotice(0, 1.0f, 1);
@@ -945,7 +941,7 @@ void D2AMpMenuLobby::FollowHostMode() {
             atn::D2A_Task::Play(mInfoStart, -1.0f, 0);
         } else if (gManager2->GetMode() == GAME_MODE_TEAM) {
             gD2AMpMenu->mMode = D2AMpMenu::MODE_TEAM;
-            if (gD2ACommonDialog->mState != D2ACommonDialog::STATE_CLOSED && !gD2ACommonDialog->IsAnswered()) {
+            if (!gD2ACommonDialog->IsClosed() && !gD2ACommonDialog->IsAnswered()) {
                 gD2ACommonDialog->Cancel();
             }
             gD2ACommonDialog->OpenNotice(0, 1.0f, 1);
@@ -972,7 +968,7 @@ void D2AMpMenuLobby::UpdateClose() {
         mMapBase->GetVars().SetVariableFloat("zoomFrame", 30 - mMapTime);
         if (mMapTime < 29) {
             if (mMapTime == 15) {
-                mFade->mHold = 5;
+                mFade->SetHold(5);
                 mFade->mActive = 1;
             }
         } else {
@@ -1144,7 +1140,7 @@ void D2AMpMenuLobby::DrawSelect() {
     } else if (chara > 11) {
         chara -= 1;
     }
-    if (gD2ACommonDialog->mState == D2ACommonDialog::STATE_CLOSED) {
+    if (gD2ACommonDialog->IsClosed()) {
         if (chara >= 0) {
             gMenuCommonTask->SetHelp(gMpText->GetText(chara + 179), 0);
         } else {
@@ -1157,7 +1153,7 @@ void D2AMpMenuLobby::DrawSelect() {
 void D2AMpMenuLobby::DrawReady() {
     bool isHost = gManager2->IsHost() != 0;
 
-    if (gD2ACommonDialog->mState == D2ACommonDialog::STATE_CLOSED) {
+    if (gD2ACommonDialog->IsClosed()) {
         bool allReady = false;
         if (gNetManager->GetIsLan()) {
             if (gManager2->AreAllReady(0) == 1) {

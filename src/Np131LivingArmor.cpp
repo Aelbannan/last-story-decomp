@@ -26,8 +26,8 @@ static int sGimmickChecked;
 // One of the usable gimmicks at random.
 static inline GimmickCommon* ChooseGimmick() {
     std::vector<GimmickCommon*> gimmicks;
-    for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
-        if (gimmick->mId == 5009 && gimmick->mState == 2) {
+    for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->GetNext()) {
+        if (gimmick->GetId() == 5009 && gimmick->GetState() == 2) {
             gimmicks.push_back(gimmick);
         }
     }
@@ -68,7 +68,7 @@ bool Np131LivingArmor::Query() {
 inline void Np131LivingArmor::PlayStartEffect() {
     atn::Color color(0.8f, 0.8f, 0.8f, 0.5f);
     atn::eff::nbEffGroup(&mStartEff, 0);
-    atn::EffectManager::instance_->PlayEx(&mStartEff, -1, 5, &mModel.mPose, 0, 0, 1.0f, &color, 0, -1, 1);
+    atn::EffectManager::instance_->PlayEx(&mStartEff, -1, 5, &mModel.GetPose(), 0, 0, 1.0f, &color, 0, -1, 1);
 }
 
 void Np131LivingArmor::ControlGimmickAction() {
@@ -188,7 +188,7 @@ void Np131LivingArmor::DrawCountDownUI(GameUI* ui) {
 }
 
 void Np131LivingArmor::UpdateFlyToGimmick() {
-    if (mActionGimmick != 0 && mActionGimmick->mState != 2) {
+    if (mActionGimmick != 0 && mActionGimmick->GetState() != 2) {
         mActionGimmick = ChooseGimmick();
     }
     if (mActionGimmick == 0) {
@@ -198,7 +198,7 @@ void Np131LivingArmor::UpdateFlyToGimmick() {
         return;
     }
     mFlyFrame++;
-    atn::Vector3 target = mActionGimmick->mPosition;
+    atn::Vector3 target = mActionGimmick->GetPosition();
     target.y += 10.0f;
     atn::Vector3 direction = target - mPosition;
     float squareLength = direction.x * direction.x + direction.z * direction.z;
@@ -208,7 +208,7 @@ void Np131LivingArmor::UpdateFlyToGimmick() {
     if (direction.GetLength() < 4.0f) {
         atn::EffectManager::instance_->GroupClear(&mStartEff, 0, 1);
         mActionGimmick->SetGimmickState(1);
-        mPosition = mActionGimmick->mPosition;
+        mPosition = mActionGimmick->GetPosition();
         mRotation = mActionGimmick->mRotation;
         mActionMode = ACTION_MODE_GIMMICK_ACTION;
         mStatus.ResetHpMp();
@@ -264,9 +264,9 @@ void Np131LivingArmor::UpdateNearGimmick() {
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     GimmickCommon* nearest = 0;
     float nearestDistance = 1e16f;
-    for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
-        if (gimmick->mId == 5009 && gimmick->mState == 2) {
-            atn::Vector3 difference = player->mPosition - gimmick->mPosition;
+    for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->GetNext()) {
+        if (gimmick->GetId() == 5009 && gimmick->GetState() == 2) {
+            atn::Vector3 difference = player->GetPosition() - gimmick->GetPosition();
             if (difference.GetLength() < nearestDistance) {
                 nearestDistance = difference.GetLength();
                 nearest = gimmick;
@@ -277,14 +277,14 @@ void Np131LivingArmor::UpdateNearGimmick() {
         return;
     }
     int usable = 0;
-    atn::Vector3 direction = nearest->mPosition - player->mPosition;
+    atn::Vector3 direction = nearest->GetPosition() - player->GetPosition();
     direction.y = 0.0f;
     if (nearestDistance < 30.0f && direction.Dot(player->GetDirection()) > cosf((float)M_PI / 4.0f)) {
-        if (player->mCtrlMode == CONTROL_MODE_PROGRAM) {
-            if (player->mCtrlModeSub == CTRL_SUB_ATTACK) {
+        if (player->GetCtrlMode() == CONTROL_MODE_PROGRAM) {
+            if (player->GetCtrlModeSub() == CTRL_SUB_ATTACK) {
                 usable = 1;
             }
-        } else if (player->IsNormalMode(0) && mWasPlayerHide == 0 && !player->mCrouch && !player->mHide) {
+        } else if (player->IsNormalMode(0) && mWasPlayerHide == 0 && !player->GetCrouch() && !player->GetHide()) {
             usable = 1;
         }
     }
@@ -308,7 +308,7 @@ void Np131LivingArmor::UpdateNearGimmick() {
             }
         }
     }
-    mWasPlayerHide = player->mHide;
+    mWasPlayerHide = player->GetHide();
     mWasGimmickUsable = usable;
 }
 
@@ -316,7 +316,7 @@ void Np131LivingArmor::PlayGimmickEffect(const GimmickCommon* gimmick) {
     if (gimmick != 0) {
         atn::Color color(1.0f, 1.0f, 1.0f, 1.0f);
         atn::eff::nbEffGroup(0, 0);
-        atn::EffectManager::instance_->PlayEfp(mGimmickEfp, gimmick->mPosition, gimmick->mRotation, 1.0f, color);
+        atn::EffectManager::instance_->PlayEfp(mGimmickEfp, gimmick->GetPosition(), gimmick->mRotation, 1.0f, color);
         atn::SE::Play("SE_NP132_002", 1.0f, 0, -1);
     }
 }

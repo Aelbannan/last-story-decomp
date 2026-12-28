@@ -403,14 +403,14 @@ void CosEditProtector::Open() {
     for (int i = 0; i < 7; i++) {
         switch (i) {
             case db::PLAYER_TYPE_KANAN:
-                if (GameTask::instance_->mSceneNo <= 109000 &&
+                if (GameTask::instance_->GetSceneNo() <= 109000 &&
                     GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_KANAN_JOINED) < 1) {
                     continue;
                 }
                 break;
             case db::PLAYER_TYPE_MANAMIA:
             case db::PLAYER_TYPE_JACKAL:
-                if (GameTask::instance_->mSceneNo < 103000) {
+                if (GameTask::instance_->GetSceneNo() < 103000) {
                     continue;
                 }
                 break;
@@ -450,7 +450,7 @@ void CosEditProtector::Close() {
 void CosEditProtector::EnterPage() {
     mMemberIndex = 0;
     if (mIsColorPage == 0) {
-        mMember = &mCampTask->mMembers[0];
+        mMember = &mCampTask->GetMember(0);
     } else {
         mMember = &mCampTask->mActiveMembers[0];
     }
@@ -789,10 +789,11 @@ void CosEditProtector::DrawContents() {
     CharaTask* chara = GetEditChara() != 0 ? GetEditChara()->mChara : 0;
     if (chara == 0 && playerType < 0) {
         chara = PlayerManager::instance_->GetCharaTop();
-        playerType = db::GetPlayerTypeFromCharaId(chara->mCharaId);
+        playerType = db::GetPlayerTypeFromCharaId(chara->GetCharaId());
     }
     if (playerType >= 0) {
-        CharaStatus* status = HasOwnStatus(chara) ? &chara->mStatus : &Inventory::instance_->mStatus[playerType];
+        CharaStatus* status =
+            HasOwnStatus(chara) ? chara->GetStatus() : &Inventory::instance_->GetPlayerStatusInfo(playerType);
         atn::D2A_Task* statusTask = mEquipStatus != 0 ? mEquipStatus->GetModel() : 0;
         if (statusTask != 0) {
             atn::D2ARect rect;
@@ -900,7 +901,7 @@ void CosEditProtector::DrawContents() {
     } else {
         charaNum = mCampTask->mActiveMembers.size();
     }
-    if (mCampTask->mCurrentParts == this && mCampTask->mIsCameraMove != 1 && charaNum > 1) {
+    if (mCampTask->mCurrentParts == this && mCampTask->IsCameraStopped() && charaNum > 1) {
         if (mIsColorPage == 0) {
             mCampCharaSelect->MeltTask();
         } else {
@@ -1349,10 +1350,10 @@ void CosEditProtector::ChangeState(int value) {
             mTop = 0;
             CharaStatus* status;
             if (GetEditChara()->mChara != 0) {
-                status = &GetEditChara()->mChara->mStatus;
+                status = GetEditChara()->mChara->GetStatus();
             } else {
                 int playerType = GetEditChara()->mPlayerType;
-                status = &Inventory::instance_->mStatus[playerType];
+                status = &Inventory::instance_->GetPlayerStatusInfo(playerType);
             }
             int index = GetEffectPosition(status->mArmorEffect - 1);
             mEffectColumn = index % 8;

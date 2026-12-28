@@ -190,7 +190,7 @@ void GimmickMotionCommand::Update(GimmickCommon* gimmick) {
                     atn::EffectManager::GetInstance()->PlayEx(&mEffs[command.mIndex], -1, 5, matrix, &command.mOffset,
                                                               0, command.mScale, 0, 0, -1, 1);
                 } else {
-                    atn::Vector3 position = gimmick->mPosition + command.mOffset;
+                    atn::Vector3 position = gimmick->GetPosition() + command.mOffset;
                     atn::Vector3 rotation = gimmick->mRotation;
                     atn::eff::nbEffGroup(this, motionNo);
                     atn::EffectManager::GetInstance()->PlayEx(&mEffs[command.mIndex], -1, 0, 0, &position, &rotation,
@@ -225,7 +225,7 @@ void GimmickMotionCommand::Update(GimmickCommon* gimmick) {
                     if (matrix != 0) {
                         position += matrix->GetTranslation();
                     } else {
-                        position += gimmick->mPosition;
+                        position += gimmick->GetPosition();
                     }
                     if (CanPlaySound(mNames[command.mIndex].c_str(), 7, 0) != 0) {
                         atn::SoundManager::instance_->mNextCategory = 7;
@@ -247,9 +247,9 @@ void GimmickMotionCommand::Update(GimmickCommon* gimmick) {
                     if (matrix != 0) {
                         position += matrix->GetTranslation();
                     } else {
-                        position += gimmick->mPosition;
+                        position += gimmick->GetPosition();
                     }
-                    atn::Vector3 playerPosition = PlayerManager::instance_->GetCharaTop()->mPosition;
+                    atn::Vector3 playerPosition = PlayerManager::instance_->GetCharaTop()->GetPosition();
                     int shakeFrame = command.mOffset.z;
                     float distance = (position - playerPosition).GetLength();
                     // Weaker the farther the player is away.
@@ -267,7 +267,7 @@ void GimmickMotionCommand::Update(GimmickCommon* gimmick) {
                 if (matrix != 0) {
                     position += matrix->GetTranslation();
                 } else {
-                    position += gimmick->mPosition;
+                    position += gimmick->GetPosition();
                 }
                 int skillId = atoi(mNames[command.mIndex].c_str());
                 BattleTask* battle = BattleTask::instance_;
@@ -401,7 +401,7 @@ void GimmickStateCommand::Execute() {
                         if (matrix != 0) {
                             position += matrix->GetTranslation();
                         } else {
-                            position += mGimmick->mPosition;
+                            position += mGimmick->GetPosition();
                         }
                         handle = atn::SE::Play(table->mName.c_str(), position, table->mVolume, 0, -1);
                         if (table->mDistance != 0) {

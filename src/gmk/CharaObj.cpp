@@ -45,12 +45,12 @@ void CharaObj::Start() {
     ScriptTrigger(&param);
 
     if (mChara != 0) {
-        mChara->mPosition = mPosition;
-        mChara->mRotation = mRotation;
-        mChara->mModel.SetActiveSetNum(1);
-        mChara->mModel.SetMotionWeight(0, 1.0f);
-        mChara->mModel.SetMotionSpeed(0, 1.0f);
-        mChara->mModel.SetMotion(0, 0x13F, 1.0f, 1, 0, 0.1f, 1);
+        mChara->SetPosition(mPosition);
+        mChara->SetRotation(mRotation);
+        mChara->GetModel()->SetActiveSetNum(1);
+        mChara->GetModel()->SetMotionWeight(0, 1.0f);
+        mChara->GetModel()->SetMotionSpeed(0, 1.0f);
+        mChara->GetModel()->SetMotion(0, 0x13F, 1.0f, 1, 0, 0.1f, 1);
         if (mHasFaceMotion != 0) {
             mChara->GetFaceControl().SetMotion(0x142, true, true, true, 1.0f, 0.0f);
         }
@@ -97,12 +97,12 @@ void CharaObj::ParseFile() {
         } else if (strcmp(token, "MOTION") == 0) {
             if (mChara != 0) {
                 strcpy(name, csv.GetNextCell());
-                mChara->mModel.LoadMotion(0x13F, name);
+                mChara->GetModel()->LoadMotion(0x13F, name);
             }
         } else if (strcmp(token, "FACE_MOTION") == 0) {
             if (mChara != 0) {
                 strcpy(name, csv.GetNextCell());
-                mChara->mModel.LoadMotion(0x142, name);
+                mChara->GetModel()->LoadMotion(0x142, name);
                 mHasFaceMotion = 1;
             }
         }

@@ -12,8 +12,8 @@ template <>
 void CharaManager<PlayerTask>::Execute() {
     PlayerTask* task = mHead;
     while (task != 0) {
-        if (task->mModel.mReloadTextures) {
-            task->mModel.IsLoading();
+        if (task->GetModel()->mReloadTextures) {
+            task->GetModel()->IsLoading();
         }
         if (task->IsFreezeTask()) {
             task->mFreezeFrame++;
@@ -29,7 +29,7 @@ void CharaManager<PlayerTask>::Draw() {
     PlayerTask* task = mHead;
     while (task != 0) {
         if (task->mReleaseTextures) {
-            task->mModel.mMaterialSet.ReleaseTextures();
+            task->GetModel()->mMaterialSet.ReleaseTextures();
             task->mReleaseTextures = 0;
         }
         task = task->GetNext();
@@ -92,7 +92,7 @@ template <>
 PlayerTask* CharaManager<PlayerTask>::FindByCharaId(int value) {
     PlayerTask* task = mHead;
     while (task != 0) {
-        if (value == task->mCharaId) {
+        if (value == task->GetCharaId()) {
             return task;
         }
         task = task->GetNext();
@@ -104,7 +104,7 @@ template <>
 PlayerTask* CharaManager<PlayerTask>::FindByScriptId(int value) {
     PlayerTask* task = mHead;
     while (task != 0) {
-        if (value == task->mScriptID) {
+        if (value == task->GetScriptId()) {
             return task;
         }
         task = task->GetNext();
@@ -131,7 +131,7 @@ PlayerTask* CharaManager<PlayerTask>::FindByKey(int key) {
     int value = db::GetCharaIdFromPlayerType(key);
     PlayerTask* task = mHead;
     while (task != 0) {
-        if (value == task->mCharaId) {
+        if (value == task->GetCharaId()) {
             return task;
         }
         task = task->GetNext();
@@ -150,8 +150,8 @@ template <>
 void CharaManager<EnemyTask>::Execute() {
     EnemyTask* task = mHead;
     while (task != 0) {
-        if (task->mModel.mReloadTextures) {
-            task->mModel.IsLoading();
+        if (task->GetModel()->mReloadTextures) {
+            task->GetModel()->IsLoading();
         }
         if (task->IsFreezeTask()) {
             task->mFreezeFrame++;
@@ -167,7 +167,7 @@ void CharaManager<EnemyTask>::Draw() {
     EnemyTask* task = mHead;
     while (task != 0) {
         if (task->mReleaseTextures) {
-            task->mModel.mMaterialSet.ReleaseTextures();
+            task->GetModel()->mMaterialSet.ReleaseTextures();
             task->mReleaseTextures = 0;
         }
         task = task->GetNext();
@@ -230,7 +230,7 @@ template <>
 EnemyTask* CharaManager<EnemyTask>::FindByScriptId(int value) {
     EnemyTask* task = mHead;
     while (task != 0) {
-        if (value == task->mScriptID) {
+        if (value == task->GetScriptId()) {
             return task;
         }
         task = task->GetNext();
@@ -249,8 +249,8 @@ template <>
 void CharaManager<NpcTask>::Execute() {
     NpcTask* task = mHead;
     while (task != 0) {
-        if (task->mModel.mReloadTextures) {
-            task->mModel.IsLoading();
+        if (task->GetModel()->mReloadTextures) {
+            task->GetModel()->IsLoading();
         }
         if (task->IsFreezeTask()) {
             task->mFreezeFrame++;
@@ -266,7 +266,7 @@ void CharaManager<NpcTask>::Draw() {
     NpcTask* task = mHead;
     while (task != 0) {
         if (task->mReleaseTextures) {
-            task->mModel.mMaterialSet.ReleaseTextures();
+            task->GetModel()->mMaterialSet.ReleaseTextures();
             task->mReleaseTextures = 0;
         }
         task = task->GetNext();
@@ -320,7 +320,7 @@ template <>
 NpcTask* CharaManager<NpcTask>::FindByScriptId(int value) {
     NpcTask* task = mHead;
     while (task != 0) {
-        if (value == task->mScriptID) {
+        if (value == task->GetScriptId()) {
             return task;
         }
         task = task->GetNext();

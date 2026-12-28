@@ -206,8 +206,8 @@ void Chain::SimulateNodes() {
             diff *= delta;
             n0->mPosition -= diff;
             n1->mPosition += diff;
-            n0->mPosition.y = MAX(n0->mPosition.y, mChara->mPosition.y);
-            n1->mPosition.y = MAX(n1->mPosition.y, mChara->mPosition.y);
+            n0->mPosition.y = MAX(n0->mPosition.y, mChara->GetPosition().y);
+            n1->mPosition.y = MAX(n1->mPosition.y, mChara->GetPosition().y);
         }
     }
 

@@ -66,7 +66,7 @@ void SkeltonsMirror::Start() {
         Update(*GetCurrentModel(), 1);
     }
     mState = 1;
-    mColli.SetMatrix(mModel.mPose.mMtx);
+    mColli.SetMatrix(mModel.GetMatrix());
     mColli.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
 }
 

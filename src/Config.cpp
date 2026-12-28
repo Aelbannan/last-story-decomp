@@ -135,18 +135,18 @@ void Config::DialogConfig::AddMenu(atn::MindowsFolder* parent) {
         atn::MindowsFolder* folder = dialog->AddFolder(sceneNames[i]);
         atn::Scene& scene = mScenes[i][0];
         atn::Scene& darkScene = mScenes[i][1];
-        folder->AddColorRGB("Ambient", &scene.mAmbient, 0.0f, 1.0f, 0.01f, 0, 0);
-        folder->AddColorRGB("LS", &scene.mLightSurround, 0.0f, 1.0f, 0.01f, 0, 0);
-        folder->AddColorRGB("AmbientDark", &darkScene.mAmbient, 0.0f, 1.0f, 0.01f, 0, 0);
-        folder->AddColorRGB("LSDark", &darkScene.mLightSurround, 0.0f, 1.0f, 0.01f, 0, 0);
+        folder->AddColorRGB("Ambient", &scene.GetAmbientLight(), 0.0f, 1.0f, 0.01f, 0, 0);
+        folder->AddColorRGB("LS", &scene.GetLightSurround(), 0.0f, 1.0f, 0.01f, 0, 0);
+        folder->AddColorRGB("AmbientDark", &darkScene.GetAmbientLight(), 0.0f, 1.0f, 0.01f, 0, 0);
+        folder->AddColorRGB("LSDark", &darkScene.GetLightSurround(), 0.0f, 1.0f, 0.01f, 0, 0);
 
         atn::MindowsFolder* fog = folder->AddFolder("Fog");
-        fog->AddInt("Fog Mode", &scene.mFog.mMode, 0, 6, 1, 0, 0);
-        fog->AddFloat("Fog Start", &scene.mFog.mStart, 0.0f, 10000.0f, 1.0f, 0, 0);
-        fog->AddFloat("Fog End", &scene.mFog.mEnd, 0.0f, 10000.0f, 1.0f, 0, 0);
-        fog->AddFloat("Fog R", &scene.mFog.mColor.r, 0.0f, 1.0f, 0.01f, 0, 0);
-        fog->AddFloat("Fog G", &scene.mFog.mColor.g, 0.0f, 1.0f, 0.01f, 0, 0);
-        fog->AddFloat("Fog B", &scene.mFog.mColor.b, 0.0f, 1.0f, 0.01f, 0, 0);
+        fog->AddInt("Fog Mode", &scene.GetFog().mMode, 0, 6, 1, 0, 0);
+        fog->AddFloat("Fog Start", &scene.GetFog().mStart, 0.0f, 10000.0f, 1.0f, 0, 0);
+        fog->AddFloat("Fog End", &scene.GetFog().mEnd, 0.0f, 10000.0f, 1.0f, 0, 0);
+        fog->AddFloat("Fog R", &scene.GetFog().mColor.r, 0.0f, 1.0f, 0.01f, 0, 0);
+        fog->AddFloat("Fog G", &scene.GetFog().mColor.g, 0.0f, 1.0f, 0.01f, 0, 0);
+        fog->AddFloat("Fog B", &scene.GetFog().mColor.b, 0.0f, 1.0f, 0.01f, 0, 0);
 
         scene.GetLight(0)->AddMindows(folder->AddFolder("KeyLight"));
     }

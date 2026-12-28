@@ -43,21 +43,21 @@ CostumeEditChara::~CostumeEditChara() {}
 bool CostumeEditChara::Query() {
     if (IsChildTaskAllQueried()) {
         if (mChara != 0) {
-            mChara->mModel.SetActiveSetNum(1);
-            mChara->mModel.SetMotionWeight(0, 1.0f);
-            mChara->mModel.SetMotionSpeed(0, 1.0f);
-            mChara->mModel.SetMotion(0, 2, 1.0f, 1, 0, 0.1f, 1);
-            mChara->mModel.SetMatrix(mMatrix);
-            mChara->mModel.UpdateMotion(1);
+            mChara->GetModel()->SetActiveSetNum(1);
+            mChara->GetModel()->SetMotionWeight(0, 1.0f);
+            mChara->GetModel()->SetMotionSpeed(0, 1.0f);
+            mChara->GetModel()->SetMotion(0, 2, 1.0f, 1, 0, 0.1f, 1);
+            mChara->GetModel()->SetMatrix(mMatrix);
+            mChara->GetModel()->UpdateMotion(1);
             mChara->UpdateEquipModels(
                 (atn::RenderManager::instance_->GetCamera().GetPosition() - atn::GetTranslation(mMatrix))
                     .GetSquareLength());
-            mChara->mModel.CalcMatrixStack(0);
+            mChara->GetModel()->CalcMatrixStack(0);
             mChara->SetBrightness(0);
             mChara->ClearUpperRandomMotion();
             mChara->ClearTwist();
-            mChara->mSightControl.ClearTarget(1.0f);
-            mChara->mSightControl.Update();
+            mChara->GetSightControl().ClearTarget(1.0f);
+            mChara->GetSightControl().Update();
         }
         if (mFaceLayout != 0) {
             mFaceLayout->SetTaskPause(0);
@@ -79,10 +79,10 @@ void CostumeEditChara::Execute() {
         mMatrix = atn::TransMatrix(mPosition);
         mMatrix.RotateYXZ(mRotation);
         mMatrix.Scale(mScale);
-        mChara->mModel.SetMatrix(mMatrix);
-        mChara->mModel.ResetLodNo();
-        mChara->mModel.UpdateMotion(1);
-        mChara->mModel.CalcMatrixStack(0);
+        mChara->GetModel()->SetMatrix(mMatrix);
+        mChara->GetModel()->ResetLodNo();
+        mChara->GetModel()->UpdateMotion(1);
+        mChara->GetModel()->CalcMatrixStack(0);
         mChara->UpdateEquipModels(
             (atn::RenderManager::instance_->GetCamera().GetPosition() - atn::GetTranslation(mMatrix))
                 .GetSquareLength());
@@ -122,15 +122,15 @@ void CostumeEditChara::Execute() {
 void CostumeEditChara::Draw() {
     if (mVisible != 0) {
         if (mChara != 0) {
-            mChara->mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_TEXTURE_PROJECT);
+            mChara->GetModel()->ClearAttribute(atn::ModelBase::ATTRIBUTE_TEXTURE_PROJECT);
             for (unsigned int i = 0; i < Event::Actor::GetProtectorPartNum(); i++) {
                 if (mChara->mProtectorParts.begin()[i] != 0) {
-                    mChara->mProtectorParts.begin()[i]->mModel.ClearAttribute(
+                    mChara->mProtectorParts.begin()[i]->GetModel()->ClearAttribute(
                         atn::ModelBase::ATTRIBUTE_TEXTURE_PROJECT);
                 }
             }
-            mChara->mModel.SetColor(atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
-            mChara->mModel.DrawRegister();
+            mChara->GetModel()->SetColor(atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
+            mChara->GetModel()->DrawRegister();
             boost::array<Protector*, 8>& parts = mChara->mProtectorParts;
             for (unsigned int i = 0; i < 8; i++) {
                 Protector* part = parts[i];
@@ -182,10 +182,10 @@ void CostumeEditChara::Show(atn::Vector3 rotation, atn::Vector3 scale) {
     if (mChara != 0) {
         mRotation = rotation;
         mScale = scale;
-        mChara->mModel.SetActiveSetNum(1);
-        mChara->mModel.SetMotionWeight(0, 1.0f);
-        mChara->mModel.SetMotionSpeed(0, 0.0f);
-        mChara->mModel.SetMotion(0, 115, 0.0f, 0, 1, 0.1f, 1);
+        mChara->GetModel()->SetActiveSetNum(1);
+        mChara->GetModel()->SetMotionWeight(0, 1.0f);
+        mChara->GetModel()->SetMotionSpeed(0, 0.0f);
+        mChara->GetModel()->SetMotion(0, 115, 0.0f, 0, 1, 0.1f, 1);
     }
 }
 
@@ -195,7 +195,7 @@ void CostumeEditChara::StartWalk(atn::Vector3 position, atn::Vector3 target) {
     SetMovePosition(position);
     SetMoveTarget(target);
     if (mChara != 0) {
-        mChara->mModel.SetMotionSpeed(0, 1.0f);
-        mChara->mModel.SetMotion(0, 2, 1.0f, 1, 1, 0.1f, 1);
+        mChara->GetModel()->SetMotionSpeed(0, 1.0f);
+        mChara->GetModel()->SetMotion(0, 2, 1.0f, 1, 1, 0.1f, 1);
     }
 }

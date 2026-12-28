@@ -127,7 +127,7 @@ inline void Em302Kraken::UpdateWait() {
 inline int Em302Kraken::GetFootCount() const {
     int count = 0;
     for (unsigned int i = 0; i < mFootChara.size(); i++) {
-        if (!mFootChara[i]->IsDead() && mFootChara[i]->mAIData.mBattleMode == 1) {
+        if (!mFootChara[i]->IsDead() && mFootChara[i]->GetAIData()->mBattleMode == 1) {
             count++;
         }
     }
@@ -153,7 +153,7 @@ inline void Em302Kraken::RepairPillars(int no) {
     for (unsigned int i = 0; i < mPillarId.size(); i++) {
         GimmickCommon* gimmick = GimmickManager::instance_->FindGimmick(28118, mPillarId[i]);
         if (gimmick != 0) {
-            int state = gimmick->mState;
+            int state = gimmick->GetState();
             if (i != no && state == 1) {
                 gmk::ScriptParam param(2);
                 gimmick->ScriptTrigger(&param);
@@ -199,7 +199,7 @@ Em302Kraken::Em302Kraken(atn::Task* parent, const gs::NpcSetPoint* point)
       mCatchWaitTimer(0),
       mDebugDisp(0) {
     mBoss = 1;
-    mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_GUARD_MOTION | CharaParamBase::FLAG_NO_WATER_EFFECT;
+    mStatus.mBaseParam.SetParamFlag(CharaParamBase::FLAG_NO_GUARD_MOTION | CharaParamBase::FLAG_NO_WATER_EFFECT);
     Event::String path("database/chara/special/");
     Event::String name("db_em302_00_00.csv");
     atn::Csv csv(point->mUserData, strlen(point->mUserData));
@@ -381,8 +381,8 @@ void Em302Kraken::Execute() {
     if (mActionMode != ACTION_MODE_SHADES_ATTACK) {
         mAIData.mPrevTarget = mAIData.mTarget;
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-        if (player->mAttractHate &&
-            !(player->mCtrlMode == CONTROL_MODE_PROGRAM && player->mCtrlModeSub == CTRL_SUB_CAUGHT)) {
+        if (player->GetAttractHate() &&
+            !(player->GetCtrlMode() == CONTROL_MODE_PROGRAM && player->GetCtrlModeSub() == CTRL_SUB_CAUGHT)) {
             mTargetMode = TARGET_MODE_NONE;
             mTarget = player;
         } else {
@@ -394,16 +394,16 @@ void Em302Kraken::Execute() {
     if (mPillarCameraTimer > 0) {
         mPillarCameraTimer--;
         if (mBrokenPillar != 0) {
-            GameCamera& camera = GameTask::instance_->mCamera;
+            GameCamera& camera = GameTask::instance_->GetCamera();
             if (mPillarCameraTimer > 0) {
-                atn::Vector3 position = mBrokenPillar->mPosition;
+                atn::Vector3 position = mBrokenPillar->GetPosition();
                 position.y += 20.0f;
                 if (mCameraActive == 0) {
                     camera.StartAttention(this, position);
                     mCameraActive = 1;
                 } else {
                     camera.SetTarget(this);
-                    camera.mAttention.mPosition = position;
+                    camera.GetAttention().mPosition = position;
                 }
             } else if (mCameraActive != 0) {
                 camera.EndAttention();
@@ -421,8 +421,8 @@ void Em302Kraken::Execute() {
             mGimmickOffTimer--;
             if (mGimmickOffTimer == 0) {
                 for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
-                     gimmick = gimmick->mNext) {
-                    if (gimmick->mId == 1092) {
+                     gimmick = gimmick->GetNext()) {
+                    if (gimmick->GetId() == 1092) {
                         gmk::ScriptParam param;
                         gimmick->ScriptTrigger(&param);
                     }
@@ -563,14 +563,14 @@ bool Em302Kraken::GetWallSlashTarget(atn::Vector3& target) const {
     if (mBattleState != 1) {
         return false;
     }
-    target = mDamageSpheres[0].mPosition + atn::Vector3(0.0f, 1.0f, 0.0f) * mColliCapsule.mShape.mRadius * 0.6f;
+    target = mDamageSpheres[0].mPosition + atn::Vector3(0.0f, 1.0f, 0.0f) * mColliCapsule.GetShape().mRadius * 0.6f;
     return true;
 }
 
 boost::function<void()> Em302Kraken::GetSpecialWallSlashFunc(CharaTask* chara) {
     StartThrustDamage(0);
     return boost::bind(&CharaTask::SetProgramControl, chara,
-                       new (MEMORY_TAG_0, "", "", 0) chr::ControlThrustForKraken(chara, this, chara->mPosition));
+                       new (MEMORY_TAG_0, "", "", 0) chr::ControlThrustForKraken(chara, this, chara->GetPosition()));
 }
 
 void Em302Kraken::GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& shootDirection) const {
@@ -735,12 +735,12 @@ void Em302Kraken::UpdateShadesAttack() {
         EndAction();
     }
     if (mActionTimer == 15) {
-        mAttackPosition = mTarget->mPosition;
+        mAttackPosition = mTarget->GetPosition();
         mAttackPosition.y += 0.1f;
         atn::Vector3 end = mAttackPosition;
         end.y -= 100.0f;
         atn::ColliResult entry;
-        if (gColliList->FindSegmentHit(&entry, mAttackPosition, end, 0, &mTarget->mColliCapsule, 0)) {
+        if (gColliList->FindSegmentHit(&entry, mAttackPosition, end, 0, mTarget->GetColliCapsule(), 0)) {
             mAttackPosition = entry.mPosition;
         }
         mAttackPosition.x += 0.3f;
@@ -775,7 +775,7 @@ void Em302Kraken::UpdateAbsorb() {
             mAbsorbCharas[i].mPosition = mAbsorbCharas[i].mStartPosition;
             atn::EffectManager::instance_->PlayEx(&mBs034b01Eff, -1, 6, &mAbsorbCharas[i].mPosition, 0, 0, 1.0f, 0, 0,
                                                   -1, 1);
-            atn::EffectManager::instance_->PlayEfp(mBs034cEfp, &mAbsorbCharas[i].mChara->mModel, 1.0f);
+            atn::EffectManager::instance_->PlayEfp(mBs034cEfp, mAbsorbCharas[i].mChara->GetModel(), 1.0f);
         }
         wchar_t text[256];
         memset(text, 0, sizeof(text));
@@ -803,16 +803,16 @@ void Em302Kraken::UpdateAbsorb() {
         result.mKind = Battle::ApplyResult::KIND_HIT;
         for (unsigned int i = 0; i < mAbsorbCharas.size(); i++) {
             chara = mAbsorbCharas[i].mChara;
-            total -= (int)(mAbsorbRate * chara->mStatus.mHP) + 1;
-            int damage = (int)chara->mStatus.mHP + 1;
+            total -= (int)(mAbsorbRate * chara->GetStatus()->mHP) + 1;
+            int damage = (int)chara->GetStatus()->mHP + 1;
             result.mAmount = damage;
-            chara->mStatus.ApplyDamage(damage, 0, 0);
-            BattleTask::instance_->PopupDamage(result, chara->mPosition + atn::Vector3(0.0f, 15.0f, 0.0f), this, chara,
-                                               0, 0);
-            BattleTask::instance_->StopBetrayEfp(&chara->mModel);
+            chara->GetStatus()->ApplyDamage(damage, 0, 0);
+            BattleTask::instance_->PopupDamage(result, chara->GetPosition() + atn::Vector3(0.0f, 15.0f, 0.0f), this,
+                                               chara, 0, 0);
+            BattleTask::instance_->StopBetrayEfp(chara->GetModel());
             atn::Vector3 direction;
             // BUG: takes the rotation of the character for a direction and the result for one too.
-            direction = atn::GetRotationFromDirection(chara->mRotation) * -1.0f;
+            direction = atn::GetRotationFromDirection(chara->GetRotation()) * -1.0f;
             direction.y = 0.0f;
             direction.Normalize();
             direction *= 0.01f;
@@ -842,7 +842,7 @@ void Em302Kraken::UpdateCallEnemies() {
     if (mActionTimer == 50) {
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             atn::eff::nbEffGroup(player, 1000);
-            atn::EffectManager::instance_->PlayEfp(mBs033cEfp, &player->mModel, 1.0f);
+            atn::EffectManager::instance_->PlayEfp(mBs033cEfp, player->GetModel(), 1.0f);
         }
     }
     if (mActionTimer > 60) {
@@ -872,8 +872,9 @@ void Em302Kraken::UpdateLaser() {
     }
     if (mActionTimer == 20) {
         GameTask::instance_->SetShake(120, 1.0f, 1.0f);
-        for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
-            if (gimmick->mId == 1092) {
+        for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
+             gimmick = gimmick->GetNext()) {
+            if (gimmick->GetId() == 1092) {
                 gmk::ScriptParam param(2);
                 gimmick->ScriptTrigger(&param);
                 mGimmickOffTimer = 300;
@@ -1109,7 +1110,7 @@ const KrakenFootOrder* Em302Kraken::GetNextFootOrder() {
             attackCount++;
         }
         if (!foot->IsDead()) {
-            if (IsCatchMode(foot->mActionMode)) {
+            if (IsCatchMode(foot->GetActionMode())) {
                 catchCount++;
             } else if (IsCatchMode(foot->mOrderedActionMode)) {
                 catchCount++;
@@ -1143,10 +1144,10 @@ void Em302Kraken::GivePlayersCondition(int type, int count) {
     std::vector<PlayerTask*> players;
     players.clear();
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-        if ((player->mStatus.mCondition & CharaStatus::COND_POISON) != CharaStatus::COND_POISON &&
-            (player->mStatus.mCondition & CharaStatus::COND_STONE) != CharaStatus::COND_STONE &&
-            (player->mStatus.mCondition & CharaStatus::COND_SHADE) != CharaStatus::COND_SHADE &&
-            (player->mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD) {
+        if (!player->GetStatus()->CheckCondition(CharaStatus::COND_POISON) &&
+            !player->GetStatus()->CheckCondition(CharaStatus::COND_STONE) &&
+            !player->GetStatus()->CheckCondition(CharaStatus::COND_SHADE) &&
+            !player->GetStatus()->CheckCondition(CharaStatus::COND_DEAD)) {
             players.push_back(player);
         }
     }
@@ -1178,7 +1179,7 @@ void Em302Kraken::GivePlayersCondition(int type, int count) {
     }
     case 0: {
         for (unsigned int i = 0; i < targets.size(); i++) {
-            targets[i]->mStatus.SetConditionWithTime(CharaStatus::COND_POISON, 900, 0);
+            targets[i]->GetStatus()->SetConditionWithTime(CharaStatus::COND_POISON, 900, 0);
             targets[i]->StartPoison();
         }
         const wchar_t* format = gGameTextList->GetText(ID_LOG_ENSP_GHSADE_POISON);
@@ -1188,7 +1189,7 @@ void Em302Kraken::GivePlayersCondition(int type, int count) {
     }
     case 3:
         for (unsigned int i = 0; i < targets.size(); i++) {
-            targets[i]->mStatus.SetCondition(CharaStatus::COND_SHADE, 0);
+            targets[i]->GetStatus()->SetCondition(CharaStatus::COND_SHADE, 0);
             targets[i]->StartShade(1);
         }
         break;
@@ -1206,7 +1207,7 @@ void Em302Kraken::ReviveReinforcements(int phase) {
     }
     float min = sRates[phase].mMin;
     float max = sRates[phase].mMax;
-    float rate = min + (max - min) * RANDOM_RATE();
+    float rate = GetRandom(min, max);
     int count = rate * mReinforceChara.size();
     if (count <= 0) {
         return;
@@ -1230,19 +1231,19 @@ void Em302Kraken::ReviveReinforcements(int phase) {
         }
         const gs::WarpPoint* point = points[i];
         CharaTask* chara = charas[i];
-        BattleTask::instance_->StopBetrayEfp(&chara->mModel);
-        BattleTask::instance_->PlayBetrayEfp(&chara->mModel, &chara->mModel);
+        BattleTask::instance_->StopBetrayEfp(chara->GetModel());
+        BattleTask::instance_->PlayBetrayEfp(chara->GetModel(), chara->GetModel());
         atn::eff::nbEffGroup(chara, 1000);
-        atn::EffectManager::instance_->PlayEfp(mBs033cEfp, &chara->mModel, 1.0f);
-        chara->mDeadDone = 0;
+        atn::EffectManager::instance_->PlayEfp(mBs033cEfp, chara->GetModel(), 1.0f);
+        chara->SetDeadDone(0);
         chara->MeltTask();
         chara->ResumeTask();
-        chara->mStatus.ResetHpMp();
-        chara->mActionMode = ACTION_MODE_NORMAL;
-        chara->mAIData.mBattleMode = 1;
+        chara->GetStatus()->ResetHpMp();
+        chara->StoreActionMode(ACTION_MODE_NORMAL);
+        chara->GetAIData()->mBattleMode = 1;
         chara->ClearAiAction(0, 1, 1, 1);
-        chara->mPosition = point->mPosition;
-        chara->mRotation = atn::Vector3(0.0f, point->mRotationY, 0.0f);
+        chara->SetPosition(point->mPosition);
+        chara->SetRotation(atn::Vector3(0.0f, point->mRotationY, 0.0f));
         chara->Update();
     }
     wchar_t text[256];
@@ -1255,12 +1256,12 @@ void Em302Kraken::ReviveReinforcements(int phase) {
 void Em302Kraken::ReviveFeet() {
     for (unsigned int i = 0; i < mFootChara.size(); i++) {
         Em303KrakenFoot* foot = mFootChara[i];
-        if (foot->IsDead() || foot->mAIData.mBattleMode != 1) {
-            foot->mDeadDone = 0;
+        if (foot->IsDead() || foot->GetAIData()->mBattleMode != 1) {
+            foot->SetDeadDone(0);
             foot->MeltTask();
             foot->ResumeTask();
-            foot->mStatus.ResetHpMp();
-            foot->mAIData.mBattleMode = 1;
+            foot->GetStatus()->ResetHpMp();
+            foot->GetAIData()->mBattleMode = 1;
             foot->ClearAiAction(0, 1, 1, 1);
             foot->AppearAtBasePoint();
         }

@@ -32,9 +32,9 @@ bool Courtyard::Query() {
 // Inlined twice; the name is descriptive.
 inline void Courtyard::SetColliMatrix() {
     atn::ColliObject* colli = &mColli;
-    colli->SetMatrix(mModel.mPose.mMtx);
+    colli->SetMatrix(mModel.GetMatrix());
     colli = &mColli2;
-    colli->SetMatrix(mModel.mPose.mMtx);
+    colli->SetMatrix(mModel.GetMatrix());
 }
 
 void Courtyard::Start() {

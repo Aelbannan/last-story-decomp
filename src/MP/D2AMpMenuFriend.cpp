@@ -356,7 +356,7 @@ void D2AMpMenuFriend::UpdateList() {
     } else if (input == 2) {
         SetState(STATE_CLOSE);
     }
-    if (Config::instance_->mKeyInput.Press(CharaPadData::ACTION_MESSAGE_LIST) && mCursor != 0 &&
+    if (Config::instance_->GetKeyInput().Press(CharaPadData::ACTION_MESSAGE_LIST) && mCursor != 0 &&
         !gNetManager->IsConnected()) {
         PlaySystemSe(1);
         SetState(STATE_DELETE);

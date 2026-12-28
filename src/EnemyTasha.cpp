@@ -197,7 +197,7 @@ void EnemyTasha::Execute() {
     }
     if (mAIData.mBattleMode == 0) {
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
-        if (player != 0 && player->mCtrlMode == CONTROL_MODE_LOCK) {
+        if (player != 0 && player->GetCtrlMode() == CONTROL_MODE_LOCK) {
             SetEventFlag(mProvokeNotifyFlag, 0);
             SetEventFlag(mFullGuardActNotifyFlag, 0);
             SetEventFlag(mFullGuardHitNotifyFlag, 0);
@@ -226,7 +226,8 @@ void EnemyTasha::Execute() {
             } else {
                 mStatus.mHP += 0.05f * mStatus.mBaseParam.mMaxHP;
                 if (mEventDamageSkill != 0) {
-                    atn::Vector3 position = mAIData.mTarget->mPosition + atn::GetFront(mAIData.mTarget->mRotation);
+                    atn::Vector3 position = mAIData.mTarget->GetPosition() +
+                                            atn::GetFront(mAIData.mTarget->GetRotation());
                     BattleTask* battle = BattleTask::instance_;
                     battle->Explode(this, mEventDamageSkill, battle->GetHitId(), position, mRotation, 0.0f, 0, 30, -1,
                                     -1, 1.0f);
@@ -282,7 +283,7 @@ int EnemyTasha::PreDamaged(AttackInfo& info) {
         return 0;
     }
     CharaTask* attacker = info.mAttacker;
-    atn::Vector3 direction = attacker->mPosition - mPosition;
+    atn::Vector3 direction = attacker->GetPosition() - mPosition;
     direction = atn::GetRotationFromDirection(direction.GetNormalize());
     // Not used; the constant of RadToDeg is in the pool at this place.
     float angle = atn::RadToDeg(atn::NormalizeAngle(mRotation.y - direction.y));
@@ -329,7 +330,7 @@ int EnemyTasha::PreDamaged(AttackInfo& info) {
     }
     }
     if ((IsSkillAction() && !(mActionMode == ACTION_MODE_SWORD_DANCE_FINISH && mAction.mState == 1) &&
-         info.mAttacker->mCtrlModeSub != CTRL_SUB_GUARD_COUNTER && mActionMode != ACTION_MODE_CHANGE_STANCE) ||
+         info.mAttacker->GetCtrlModeSub() != CTRL_SUB_GUARD_COUNTER && mActionMode != ACTION_MODE_CHANGE_STANCE) ||
         mTurnsAtGetUp) {
         info.mForce *= 0.0f;
     }
@@ -408,7 +409,7 @@ void EnemyTasha::StartIdle() {
 
 bool EnemyTasha::TurnToTarget(float rate, float limit) {
     if (mAIData.mTarget != 0) {
-        atn::Vector3 direction = mAIData.mTarget->mPosition - mPosition;
+        atn::Vector3 direction = mAIData.mTarget->GetPosition() - mPosition;
         if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
             direction.Normalize();
         }
@@ -427,7 +428,7 @@ bool EnemyTasha::TurnToTarget(float rate, float limit) {
 
 void EnemyTasha::SelectMovePosition(float radius) {
     atn::Vector3 direction(0.0f, 0.0f, 0.0f);
-    atn::Vector3 target = mAIData.mTarget->mPosition;
+    atn::Vector3 target = mAIData.mTarget->GetPosition();
     atn::Vector3 difference = target - mPosition;
     int count = 0;
     for (;;) {
@@ -578,7 +579,7 @@ void EnemyTasha::UpdateActionMode() {
         mActionMode <= ACTION_MODE_APPROACH &&
         mCtrlMode != CONTROL_MODE_PROGRAM) {
         SetActionMode(ACTION_MODE_IDLE);
-        StartOneMotionTarget(321, &mAIData.mTarget->mModel.mPose.mMtx, 0);
+        StartOneMotionTarget(321, &mAIData.mTarget->GetModel()->GetMatrix(), 0);
         mModel.SetMotionSpeed(0, 1.2f);
     }
     if (mAIData.mBattleMode != 0) {
@@ -590,7 +591,7 @@ void EnemyTasha::UpdateActionMode() {
     }
     atn::Vector3 difference;
     if (mAIData.mTarget != 0) {
-        difference = mAIData.mTarget->mPosition - mPosition;
+        difference = mAIData.mTarget->GetPosition() - mPosition;
     }
     switch (mActionMode) {
     case ACTION_MODE_IDLE:
@@ -740,10 +741,10 @@ void EnemyTasha::UpdateAction() {
                 speedRate = 1.5f;
             }
             mAIData.mPointMove.Update();
-            if (mAIData.mPointMove.mIsStopped != 0) {
+            if (mAIData.mPointMove.IsStopped() != 0) {
                 mAction.mIsEnd = 1;
             }
-            atn::Vector3 direction = mAIData.mPointMove.mMoveVector;
+            atn::Vector3 direction = mAIData.mPointMove.GetMoveVector();
             speed = direction.GetSquareLength();
             if (speed > 0.0001f) {
                 rotation = atn::GetRotationFromDirection(direction.GetNormalize());
@@ -967,7 +968,7 @@ void EnemyTasha::UpdateAction() {
 }
 
 bool EnemyTasha::PrepareWarpAttack() {
-    atn::Vector3 direction = mAIData.mTarget->mPosition - mPosition;
+    atn::Vector3 direction = mAIData.mTarget->GetPosition() - mPosition;
     direction.y = 0.0f;
     float distance = direction.GetLength();
     if (distance > 12.0f) {
@@ -994,10 +995,10 @@ bool EnemyTasha::IsNextEventHP() {
     if (mAIData.mTarget == 0) {
         return false;
     }
-    if (mAIData.mTarget->mCtrlMode != CONTROL_MODE_PROGRAM || !mAIData.mTarget->IsAttackingFrame()) {
+    if (mAIData.mTarget->GetCtrlMode() != CONTROL_MODE_PROGRAM || !mAIData.mTarget->IsAttackingFrame()) {
         return false;
     }
-    if (mAIData.mTarget->mSkill == 0) {
+    if (mAIData.mTarget->GetSkill() == 0) {
         return false;
     }
     float rate = mStatus.mHP / mStatus.mBaseParam.mMaxHP;
@@ -1028,9 +1029,9 @@ void EnemyTasha::PlayActionEffect(int actionMode) {
     }
     case 14:
         atn::eff::nbEffGroup(this, 5);
-        atn::EffectManager::instance_->mDirector.mKind = 2;
+        atn::EffectManager::instance_->SetKind(2);
         atn::EffectManager::instance_->PlayEfp(mSp007dEfp, &mModel, 1.0f);
-        atn::EffectManager::instance_->mDirector.mKind = 0;
+        atn::EffectManager::instance_->SetKind(0);
         break;
     case 17:
         atn::eff::nbEffGroup(this, 0);
@@ -1080,7 +1081,7 @@ int EnemyTasha::GetAttackedSpecialType(CharaTask* attacker) {
         enable = false;
     }
     if (enable) {
-        int damage = CalcDamage(db::GetSkill(db::SKILL_ID_MELEE), &attacker->mStatus, &mStatus, 0x80,
+        int damage = CalcDamage(db::GetSkill(db::SKILL_ID_MELEE), attacker->GetStatus(), &mStatus, 0x80,
                                 &Battle::gNullFactor);
         if (mStatus.mHP - damage <= 0.0f) {
             return 10;
@@ -1090,7 +1091,7 @@ int EnemyTasha::GetAttackedSpecialType(CharaTask* attacker) {
 }
 
 void EnemyTasha::StartAttackedSpecialType(int type, CharaTask* attacker) {
-    atn::Vector3 direction = mPosition - attacker->mPosition;
+    atn::Vector3 direction = mPosition - attacker->GetPosition();
     direction.y = 0.0f;
     direction.Normalize();
     switch (type) {

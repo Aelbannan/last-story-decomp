@@ -144,7 +144,7 @@ void FallingTower::Start() {
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
     }
-    mColli.SetMatrix(mModel.mPose.mMtx);
+    mColli.SetMatrix(mModel.GetMatrix());
     ScriptParam param(STATE_STAND);
     ScriptTrigger(&param);
 }
@@ -177,9 +177,9 @@ void FallingTower::UpdateWave() {
 
     for (int i = 0; i < 2; i++) {
         if (nodes[i] > -1) {
-            atn::Matrix3x4& mtx = mModel.mPose.mNodeMtx[nodes[i]];
+            atn::Matrix3x4& mtx = mModel.GetPose().mNodeMtx[nodes[i]];
             mtx = atn::TransMatrix(atn::Vector3(0.0f, heights[i], 0.0f));
-            mtx.PreMultiply(mModel.mPose.mMtx);
+            mtx.PreMultiply(mModel.GetMatrix());
         }
     }
 
@@ -204,7 +204,7 @@ int FallingTower::ScriptTrigger(ScriptParam* param) {
         if (GetCurrentModel() != 0) {
             Update(*GetCurrentModel(), 1);
         }
-        mColli.SetMatrix(mModel.mPose.mMtx);
+        mColli.SetMatrix(mModel.GetMatrix());
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }

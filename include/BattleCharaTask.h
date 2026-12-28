@@ -157,7 +157,7 @@ public:
         }
     }
     void UpdateAttackSpeed() {
-        const Config::PlayerConfig& player = Config::instance_->mPlayer;
+        const Config::PlayerConfig& player = Config::instance_->GetPlayerConfig();
         float frame = GetAttackEndFrame();
         if (mAttackGuarded && player.mAttackGuardWait > 0.0f && mModel.GetMotionFrame(0) >= frame) {
             float rest = mModel.GetMotionEndFrame(0) - frame;

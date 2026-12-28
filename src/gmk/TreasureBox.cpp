@@ -91,7 +91,7 @@ void TreasureBox::Execute() {
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
     }
-    mColli.SetMatrix(mModel.mPose.mMtx);
+    mColli.SetMatrix(mModel.GetMatrix());
     if (mState != STATE_REMOVED) {
         mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
     } else {
@@ -144,7 +144,7 @@ void TreasureBox::Start() {
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
     }
-    mColli.SetMatrix(mModel.mPose.mMtx);
+    mColli.SetMatrix(mModel.GetMatrix());
     if (mState != STATE_REMOVED) {
         mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
     } else {

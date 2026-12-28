@@ -76,7 +76,7 @@ public:
     // The player who fights alone, otherwise the owner of the sphere.
     PlayerTask* GetOwnerPlayer() const {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-        return player->mAttractHate ? player : mTargetPlayer;
+        return player->GetAttractHate() ? player : mTargetPlayer;
     }
 
     static float mTurnAngle;     // 0x8087F3F0, 70 degrees

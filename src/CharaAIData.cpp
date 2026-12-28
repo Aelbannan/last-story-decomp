@@ -119,13 +119,13 @@ void CharaAIData::SetAction(int action) {
 void CharaAIData::StartAction(CharaTask* chara, int action) {
     SetAction(action);
     if (mActMode == ACT_BATTLE_MOVE || (mActMode == ACT_WAIT && !gAIManager->HasNoSkillEffect(chara))) {
-        chara->mGuard = 1;
-        chara->mLookTarget = mTarget;
+        chara->SetGuard(1);
+        chara->SetLookTarget(mTarget);
     } else {
-        chara->mLookTarget = 0;
-        chara->mGuard = 0;
+        chara->SetLookTarget(0);
+        chara->SetGuard(0);
     }
-    if (chara->mHide) {
+    if (chara->GetHide()) {
         if (mActMode != ACT_WAIT && mActMode != ACT_FAR_ATTACK && mActMode != ACT_SKILL) {
             int side = chara->FindHideSide();
             if ((side == 1 || side == 2) && chara->HasSwordArms() && rand() % 100 < 50) {
@@ -138,9 +138,10 @@ void CharaAIData::StartAction(CharaTask* chara, int action) {
         } else if (chara->IsHidingAtSide() && mOldActMode == ACT_FAR_ATTACK && mActMode != ACT_FAR_ATTACK) {
             chara->EndHideSide();
         }
-    } else if (!chara->mCrouch && mActMode == ACT_FAR_ATTACK) {
+    } else if (!chara->GetCrouch() && mActMode == ACT_FAR_ATTACK) {
         chara->SetCrouch(1);
-    } else if (chara->mCrouch && mOldActMode == ACT_FAR_ATTACK && mActMode != ACT_FAR_ATTACK && mActMode != ACT_WAIT) {
+    } else if (chara->GetCrouch() && mOldActMode == ACT_FAR_ATTACK && mActMode != ACT_FAR_ATTACK &&
+               mActMode != ACT_WAIT) {
         chara->SetCrouch(0);
     }
 }
@@ -154,7 +155,7 @@ void CharaAIData::StartWait(CharaTask* chara, int time) {
 // 0x8011C314
 void CharaAIData::StartMoveToMovePoint(CharaTask* chara, int no) {
     StartAction(chara, ACT_MOVE_TO_POINT);
-    mPointMove.SetPoint(no, chara->mPosition, 0);
+    mPointMove.SetPoint(no, chara->GetPosition(), 0);
     mPointMove.Start();
 }
 
@@ -164,7 +165,7 @@ void CharaAIData::StartMoveToHidePoint(CharaTask* chara, int no) {
     if ((mActionFlag & 4) == 4) {
         mActionFlag &= ~4;
     }
-    mPointMove.StartHidePoint(no, chara->mPosition, 0);
+    mPointMove.StartHidePoint(no, chara->GetPosition(), 0);
     mPointMove.Start();
 }
 
@@ -172,7 +173,7 @@ void CharaAIData::StartMoveToHidePoint(CharaTask* chara, int no) {
 void CharaAIData::StartMoveToChara(CharaTask* chara, CharaTask* target, float distance) {
     StartAction(chara, ACT_MOVE_TO_CHARA);
     mDistance = distance;
-    mPointMove.SetTarget(target, chara->mPosition, 0);
+    mPointMove.SetTarget(target, chara->GetPosition(), 0);
     mPointMove.mGoalDistance = distance;
     mPointMove.Start();
 }
@@ -185,8 +186,8 @@ void CharaAIData::StartBattleMove(CharaTask* chara, int time) {
 
 // 0x8011C4AC
 void CharaAIData::StartMeleeAttack(CharaTask* chara) {
-    if (chara->mType == CharaTask::TYPE_FRIEND && !chara->IsMainChara() && chara->mStatus.mTension >= 1.0f &&
-        chara->mStatus.mSkillPacks[3].mSkillIds[0] > 0) {
+    if (chara->IsFriend() && !chara->IsMainChara() && chara->GetStatus()->mTension >= 1.0f &&
+        chara->GetStatus()->mSkillPacks[3].mSkillIds[0] > 0) {
         if (mTarget != 0 && mTarget->HasAttacker(chara)) {
             mTarget->RemoveAttacker(chara);
         }
@@ -197,11 +198,11 @@ void CharaAIData::StartMeleeAttack(CharaTask* chara) {
     if (mTarget == 0) {
         return;
     }
-    atn::Vector3 from = chara->mColliCapsule.GetEnd();
-    atn::Vector3 to = mTarget->mColliCapsule.GetEnd();
+    atn::Vector3 from = chara->GetColliCapsule()->GetEnd();
+    atn::Vector3 to = mTarget->GetColliCapsule()->GetEnd();
     if (gColliList->FindSegmentHitPosition(0, from, to, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
         mActModeSub = 0;
-        mPointMove.SetTarget(mTarget, chara->mPosition, 0);
+        mPointMove.SetTarget(mTarget, chara->GetPosition(), 0);
         mPointMove.Start();
     } else {
         mActModeSub = 1;
@@ -218,8 +219,8 @@ void CharaAIData::StartRangedAttack(CharaTask* chara, int count) {
 void CharaAIData::StartUseSkillPack(CharaTask* chara, unsigned int no, CharaTask* target) {
     StartAction(chara, ACT_SKILL);
     mActTarget = target;
-    if (no < chara->mStatus.mSkillPacks.size()) {
-        mSkillPack = &chara->mStatus.mSkillPacks[no];
+    if (no < chara->GetStatus()->mSkillPacks.size()) {
+        mSkillPack = &chara->GetStatus()->mSkillPacks[no];
     }
 }
 
@@ -233,7 +234,7 @@ void CharaAIData::StartGuardPoint(CharaTask* chara, int pointId, float distance)
     if (point != 0) {
         mDestPosition = point->mPosition;
     } else {
-        mDestPosition = chara->mPosition;
+        mDestPosition = chara->GetPosition();
     }
 }
 
@@ -243,9 +244,9 @@ void CharaAIData::StartGuardChara(CharaTask* chara, CharaTask* target, float dis
     mGuardTarget = target;
     mDistance = distance;
     if (target != 0) {
-        mDestPosition = target->mPosition;
+        mDestPosition = target->GetPosition();
     } else {
-        mDestPosition = chara->mPosition;
+        mDestPosition = chara->GetPosition();
     }
 }
 
@@ -284,9 +285,9 @@ void CharaAIData::StartTrackChara(CharaTask* chara, CharaTask* target, float dis
     StartAction(chara, ACT_CHASE_CHARA);
     mActTarget = target;
     mDistance = distance;
-    chara->mAIData.mPointMove.SetTarget(target, chara->mPosition, 0);
-    chara->mAIData.mPointMove.mGoalDistance = distance;
-    chara->mAIData.mPointMove.Start();
+    chara->GetAIData()->mPointMove.SetTarget(target, chara->GetPosition(), 0);
+    chara->GetAIData()->mPointMove.mGoalDistance = distance;
+    chara->GetAIData()->mPointMove.Start();
 }
 
 // 0x8011C9F8
@@ -307,7 +308,7 @@ void CharaAIData::StartGuardStance(CharaTask* chara, CharaTask* target, float di
 void CharaAIData::StartMoveToCharaRot(CharaTask* chara, CharaTask* target, float distance, float rotationY) {
     StartAction(chara, ACT_MOVE_TO_CHARA_ROT);
     mDistance = distance;
-    mPointMove.SetTargetAngle(target, chara->mPosition, rotationY, 0);
+    mPointMove.SetTargetAngle(target, chara->GetPosition(), rotationY, 0);
     mPointMove.mGoalDistance = distance;
     mPointMove.Start();
 }
@@ -322,7 +323,7 @@ void CharaAIData::StartReturnToSetPoint(CharaTask* chara, float distance) {
     if (chara->IsNpc()) {
         points = &scene->mNpcSetPointList;
     } else if (chara->IsEnemy()) {
-        points = &scene->mEnemySetPointList;
+        points = &scene->GetEnemySetPointList();
     } else if (chara->IsFriend()) {
         points = &scene->mFriendSetPointList;
     }
@@ -339,7 +340,7 @@ void CharaAIData::StartReturnToSetPoint(CharaTask* chara, float distance) {
     if (point != 0) {
         StartAction(chara, ACT_RETURN);
         mDistance = distance;
-        mPointMove.SetPosition(point->mPosition, chara->mPosition, point->mRotationY, 0);
+        mPointMove.SetPosition(point->mPosition, chara->GetPosition(), point->mRotationY, 0);
         mPointMove.mGoalDistance = distance;
         mPointMove.Start();
     }
@@ -377,7 +378,7 @@ void CharaAIData::StartMotion(CharaTask* chara, int motion0, int motion1, int mo
 
 // 0x8011CD84
 void PickData::SetState(BattleCharaTask* chara, int state) {
-    if (chara != 0 && (chara->mStatus.mCondition & CharaStatus::COND_PARALYSIS) == CharaStatus::COND_PARALYSIS) {
+    if (chara != 0 && chara->GetStatus()->CheckCondition(CharaStatus::COND_PARALYSIS)) {
         chara->SetNextAction(BattleCharaTask::NextActionCommand(BattleCharaTask::NextActionCommand::COMMAND_PICK_STATE,
                                                                 state));
         return;
@@ -393,7 +394,7 @@ void PickData::SetState(BattleCharaTask* chara, int state) {
     }
     switch (mState) {
         case STATE_NONE:
-            chara->mShowHateLine = 1;
+            chara->SetShowHateLine(1);
             mFirstState = mState;
             break;
         case STATE_WATCH:
@@ -412,10 +413,10 @@ void PickData::SetState(BattleCharaTask* chara, int state) {
                 if (mWarpPointId > 0) {
                     chara->MoveToWarpPoint(mWarpPointId, 0);
                 } else {
-                    float length = (player->mPosition - chara->mPosition).GetLength();
+                    float length = (player->GetPosition() - chara->GetPosition()).GetLength();
                     float nearest = 3.0f + (player->GetCollisionRadius() + chara->GetCollisionRadius());
                     float distance;
-                    if (chara->mAIData.mPick.mSightRadius > 0.0f) {
+                    if (chara->GetAIData()->mPick.mSightRadius > 0.0f) {
                         if (mApproachCount < 1) {
                             distance = 0.2f * length > 30.0f ? 0.2f * length : 30.0f;
                         } else {
@@ -435,7 +436,7 @@ void PickData::SetState(BattleCharaTask* chara, int state) {
                     if (length < 90.0f) {
                         mFlags |= FLAG_SLOW_WALK;
                     }
-                    chara->MoveToPosition(player->mPosition, CharaPointMove::FLAG_ANY_ROTATION, 0.0f, distance);
+                    chara->MoveToPosition(player->GetPosition(), CharaPointMove::FLAG_ANY_ROTATION, 0.0f, distance);
                 }
                 chara->mNoticeMarkTime = 10;
                 mApproachCount++;
@@ -458,7 +459,7 @@ void PickData::SetState(BattleCharaTask* chara, int state) {
             if (scene != 0) {
                 for (unsigned int i = 0; i < scene->mEnemySetPointList.size(); i++) {
                     const gs::NpcSetPoint& point = scene->mEnemySetPointList[i];
-                    if (point.mId == chara->mScriptID) {
+                    if (point.mId == chara->GetScriptId()) {
                         chara->MoveToPosition(point.mPosition, 0, point.mRotationY, -1.0f);
                         mFlags |= FLAG_SLOW_WALK;
                         break;
@@ -469,13 +470,13 @@ void PickData::SetState(BattleCharaTask* chara, int state) {
         }
         case STATE_FOUND:
             chara->StopPointMove();
-            if ((chara->mStatus.mCondition & CharaStatus::COND_SLEEP) == CharaStatus::COND_SLEEP) {
+            if (chara->GetStatus()->CheckCondition(CharaStatus::COND_SLEEP)) {
                 chara->ResetControl(0, 0, 0);
                 chara->StartRestoreSleep();
-            } else if ((chara->mStatus.mCondition & CharaStatus::COND_STONE) != CharaStatus::COND_STONE) {
+            } else if (!chara->GetStatus()->CheckCondition(CharaStatus::COND_STONE)) {
                 chara->ResetControl(0, 0, 0);
             }
-            chara->mShowHateLine = 1;
+            chara->SetShowHateLine(1);
             if ((GetFlags() & FLAG_SAFE) == FLAG_SAFE) {
                 mFlags |= FLAG_FOUND_SAFE;
             } else {

@@ -88,10 +88,10 @@ void CopyRobotTask::Execute() {
             }
             mCharaFlags |= CHARA_FLAG_UNTARGETABLE;
             mModel.CopyMatrix(*mCopyChara->GetModel());
-            mPosition = mCopyChara->mPosition;
-            mRotation = mCopyChara->mRotation;
-            mModel.SetMotion(0, mCopyChara->mModel.GetMotionNo(0), 0.0f, 1, 0, 0.1f, 1);
-            memcpy(mModel.GetMotionBuffers(), mCopyChara->mModel.GetMotionBuffers(),
+            mPosition = mCopyChara->GetPosition();
+            mRotation = mCopyChara->GetRotation();
+            mModel.SetMotion(0, mCopyChara->GetModel()->GetMotionNo(0), 0.0f, 1, 0, 0.1f, 1);
+            memcpy(mModel.GetMotionBuffers(), mCopyChara->GetModel()->GetMotionBuffers(),
                    mModel.GetChunk()->mNodeCount * sizeof(atn::MotionBuffer));
             mModel.CalcMatrixStack(0);
             UpdateEquipModels((atn::RenderManager::instance_->GetCamera().GetPosition() - mPosition).GetSquareLength());
@@ -115,10 +115,10 @@ void CopyRobotTask::Execute() {
                 mModel.SetMotionFrame(i, model->GetMotionFrame(i));
                 mModel.SetMotion(i, model->GetMotionNo(i), 1.0f, model->IsMotionLoop(i), 0, 0.1f, 1);
             }
-            mPosition = mDoppelGanger->mPosition;
+            mPosition = mDoppelGanger->GetPosition();
             mPosition.z = 2.0f * sMirrorPosition.z - mPosition.z;
             atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-            dir.Transform(atn::RotMatrixY(mDoppelGanger->mRotation.y));
+            dir.Transform(atn::RotMatrixY(mDoppelGanger->GetRotation().y));
             float angle = (float)acos(-1.0f * dir.Dot(sForward));
             if (dir.x < 0.0f) {
                 angle *= -1.0f;
@@ -146,8 +146,8 @@ void CopyRobotTask::Execute() {
                 mModel.SetMotionFrame(i, model->GetMotionFrame(i));
                 mModel.SetMotion(i, model->GetMotionNo(i), 0.0f, model->IsMotionLoop(i), 0, 0.1f, 1);
             }
-            mPosition = mDoppelGanger->mPosition;
-            mRotation = mDoppelGanger->mRotation;
+            mPosition = mDoppelGanger->GetPosition();
+            mRotation = mDoppelGanger->GetRotation();
             Update();
             mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         }

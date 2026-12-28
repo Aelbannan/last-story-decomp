@@ -155,7 +155,7 @@ Em301LShade::Em301LShade(atn::Task* parent, const gs::NpcSetPoint* point)
       mFirstAppearNumber(0),
       mUnk16AC(0) {
     mBoss = 1;
-    mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_GUARD_MOTION;
+    mStatus.mBaseParam.SetParamFlag(CharaParamBase::FLAG_NO_GUARD_MOTION);
     Event::String path("database/chara/special/");
     Event::String name("db_em301_00_00.csv");
     atn::Csv csv(point->mUserData, strlen(point->mUserData));
@@ -343,7 +343,7 @@ void Em301LShade::Execute() {
             int cameraId = mBattleState == 3 ? 0 : 1;
             if (cameraId != map->GetCameraId()) {
                 map->SetCameraId(cameraId, 20, -1, 0);
-                map->mDefaultCameraId = cameraId;
+                map->SetDefaultCameraId(cameraId);
             }
         }
     }
@@ -364,39 +364,39 @@ void Em301LShade::Execute() {
         int type = mMagicType;
         color.r = type == 0 ? MIN(1.0f, 0.02f + color.r) : MIN(0.05f, 0.005f + color.r);
         color.g = type == 0 ? MIN(0.5f, 0.01f + color.g) : MIN(0.2f, 0.01f + color.g);
-        mModel.FindMaterial("em301_inner")->mMatColor = atn::ToGXColor(color);
+        mModel.FindMaterial("em301_inner")->SetMatColor(atn::ToGXColor(color));
         mModel.FindMaterial("em301_inner")->mAmbColor = atn::ToGXColor(color * 0.5f);
         color = atn::Color(mModel.FindMaterial("em301_outer")->GetMatColor());
         type = mMagicType;
         color.r = type == 0 ? MIN(1.0f, 0.02f + color.r) : MIN(0.05f, 0.005f + color.r);
         color.g = type == 0 ? MIN(0.5f, 0.01f + color.g) : MIN(0.2f, 0.01f + color.g);
-        mModel.FindMaterial("em301_outer")->mMatColor = atn::ToGXColor(color);
+        mModel.FindMaterial("em301_outer")->SetMatColor(atn::ToGXColor(color));
         mModel.FindMaterial("em301_outer")->mAmbColor = atn::ToGXColor(color * 0.5f);
     } else if (mActionMode == ACTION_MODE_DEAD) {
         atn::Color color = atn::Color(mModel.FindMaterial("em301_inner")->GetMatColor());
         int type = mDeadType;
         color.r = type == 0 ? MIN(1.0f, 0.02f + color.r) : MIN(0.05f, 0.005f + color.r);
         color.g = type == 0 ? MIN(0.5f, 0.01f + color.g) : MIN(0.2f, 0.01f + color.g);
-        mModel.FindMaterial("em301_inner")->mMatColor = atn::ToGXColor(color);
+        mModel.FindMaterial("em301_inner")->SetMatColor(atn::ToGXColor(color));
         mModel.FindMaterial("em301_inner")->mAmbColor = atn::ToGXColor(color * 0.5f);
         color = atn::Color(mModel.FindMaterial("em301_outer")->GetMatColor());
         type = mDeadType;
         color.r = type == 0 ? MIN(1.0f, 0.02f + color.r) : MIN(0.05f, 0.005f + color.r);
         color.g = type == 0 ? MIN(0.5f, 0.01f + color.g) : MIN(0.2f, 0.01f + color.g);
-        mModel.FindMaterial("em301_outer")->mMatColor = atn::ToGXColor(color);
+        mModel.FindMaterial("em301_outer")->SetMatColor(atn::ToGXColor(color));
         mModel.FindMaterial("em301_outer")->mAmbColor = atn::ToGXColor(color * 0.5f);
     } else {
         atn::Color color = atn::Color(mModel.FindMaterial("em301_inner")->GetMatColor());
         int type = mMagicType;
         color.r = type == 0 ? MAX(0.0f, color.r - 0.02f) : MAX(0.0f, color.r - 0.005f);
         color.g = type == 0 ? MAX(0.0f, color.g - 0.01f) : MAX(0.0f, color.g - 0.01f);
-        mModel.FindMaterial("em301_inner")->mMatColor = atn::ToGXColor(color);
+        mModel.FindMaterial("em301_inner")->SetMatColor(atn::ToGXColor(color));
         mModel.FindMaterial("em301_inner")->mAmbColor = atn::ToGXColor(color * 0.5f);
         color = atn::Color(mModel.FindMaterial("em301_outer")->GetMatColor());
         type = mMagicType;
         color.r = type == 0 ? MAX(0.0f, color.r - 0.02f) : MAX(0.0f, color.r - 0.005f);
         color.g = type == 0 ? MAX(0.0f, color.g - 0.01f) : MAX(0.0f, color.g - 0.01f);
-        mModel.FindMaterial("em301_outer")->mMatColor = atn::ToGXColor(color);
+        mModel.FindMaterial("em301_outer")->SetMatColor(atn::ToGXColor(color));
         mModel.FindMaterial("em301_outer")->mAmbColor = atn::ToGXColor(color * 0.5f);
         if (mActionMode != ACTION_MODE_APPEAR && mActionMode != ACTION_MODE_DISAPPEAR &&
             mActionMode != ACTION_MODE_ABSORB) {
@@ -414,7 +414,7 @@ void Em301LShade::Execute() {
     }
     mPosition.y -= 13.0f * mScale.x;
     if (mTarget != 0) {
-        atn::Vector3 direction = mTarget->mPosition - mPosition;
+        atn::Vector3 direction = mTarget->GetPosition() - mPosition;
         direction.y = 0.0f;
         direction.Normalize();
         atn::DirectionToRotation(direction);
@@ -785,11 +785,11 @@ int Em301LShade::SelectAttack() {
 int Em301LShade::UpdateHiddenWait() {
     if (mAIData.mBattleMode == 1) {
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-            player->mAIData.mTarget = 0;
-            player->mAIData.mPrevTarget = 0;
+            player->GetAIData()->mTarget = 0;
+            player->GetAIData()->mPrevTarget = 0;
             BattleTask::instance_->UpdateTarget(player);
-            if (IsAttackMagic(player->mSkill)) {
-                player->ChangeChantSkill(player->mSkill, player->mAIData.mTarget);
+            if (IsAttackMagic(player->GetSkill())) {
+                player->ChangeChantSkill(player->GetSkill(), player->GetAIData()->mTarget);
             }
         }
     }
@@ -822,7 +822,7 @@ void Em301LShade::UpdateDisappear() {
         atn::EffectManager::instance_->GroupClear(mMagicEfps, 0, 1);
         for (int i = 0; i < 32; i++) {
             SkillEffect* effect = SkillEffectManager::instance_->GetEffect(i);
-            if (effect->IsActive() && (effect->mOwner == 0 || effect->mOwner->mType != TYPE_ENEMY)) {
+            if (effect->IsActive() && (effect->mOwner == 0 || !effect->mOwner->IsEnemy())) {
                 effect->Finish();
             }
         }
@@ -845,7 +845,7 @@ void Em301LShade::UpdateShadesAttack() {
     wchar_t text[256];
     memset(text, 0, sizeof(text));
     if (mActionTimer == 15) {
-        mAttackPosition = mTarget->mPosition;
+        mAttackPosition = mTarget->GetPosition();
         mAttackPosition.y += 1.0f;
         atn::Vector3 end = mAttackPosition;
         end.y -= 100.0f;
@@ -877,7 +877,7 @@ void Em301LShade::UpdateAbsorb() {
             mAbsorbCharas[i].mPosition = mAbsorbCharas[i].mStartPosition;
             atn::EffectManager::instance_->PlayEx(&mMb001bEff, -1, 6, &mAbsorbCharas[i].mPosition, 0, 0, 1.0f, 0, 0, -1,
                                                   1);
-            atn::EffectManager::instance_->PlayEfp(mSk013cEfp, &mAbsorbCharas[i].mChara->mModel, 1.0f);
+            atn::EffectManager::instance_->PlayEfp(mSk013cEfp, mAbsorbCharas[i].mChara->GetModel(), 1.0f);
         }
     }
     if (mActionTimer == 25) {
@@ -906,10 +906,10 @@ void Em301LShade::UpdateAbsorb() {
             result.mAmount = damage;
             chara->mStatus.ApplyDamage(damage, 0, 0);
             BattleTask::Order()->PopupDamage(result, chara->GetPopupDefaultPos(), this, chara, 0, 0);
-            BattleTask::instance_->StopBetrayEfp(&chara->mModel);
+            BattleTask::instance_->StopBetrayEfp(chara->GetModel());
             atn::Vector3 direction;
             // BUG: takes the rotation of the character for a direction and the result for one too.
-            direction = atn::GetRotationFromDirection(chara->mRotation) * -1.0f;
+            direction = atn::GetRotationFromDirection(chara->GetRotation()) * -1.0f;
             direction.y = 0.0f;
             direction.Normalize();
             direction *= 0.01f;
@@ -946,7 +946,7 @@ void Em301LShade::UpdateRoar() {
     if (mActionTimer == 70) {
         GameTask::instance_->SetShake(40, 1.0f, 1.0f);
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-            if (!player->IsDead() && player->mAIData.mBattleMode == 1) {
+            if (!player->IsDead() && player->GetAIData()->mBattleMode == 1) {
                 player->StartStaggerControl(40, 0);
             }
         }
@@ -972,7 +972,7 @@ void Em301LShade::UpdateCallEnemies() {
     if (mActionTimer == 80) {
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             atn::eff::nbEffGroup(player, 1000);
-            atn::EffectManager::instance_->PlayEfp(mSk006cEfp, &player->mModel, 1.0f);
+            atn::EffectManager::instance_->PlayEfp(mSk006cEfp, player->GetModel(), 1.0f);
         }
     }
     if (mActionTimer > 120) {
@@ -994,7 +994,7 @@ void Em301LShade::ControlDead() {
     param.mTarget = mModel.GetNodeMatrix("head")->GetTranslation();
     param.mAngleOfView = (float)M_PI / 4.0f;
     param.mPlayerOffset = 0;
-    GameTask::Order()->mCamera.mFixProgramParam = param;
+    GameTask::Order()->GetCamera().mFixProgramParam = param;
     atn::Vector3 direction = mDeadCamera - mPosition;
     direction.y = 0.0f;
     mRotation.y = atn::GetRotationFromDirection(direction).y;
@@ -1005,13 +1005,13 @@ void Em301LShade::ControlDead() {
         NotifyDefeat();
         mDeadDone = 1;
         Deactivate();
-        GameCamera& camera = GameTask::instance_->mCamera;
+        GameCamera& camera = GameTask::instance_->GetCamera();
         camera.SetMode(camera.mMapMode);
-        atn::RenderConfig::MBlur effect = atn::RenderConfig::instance_->mMotionBlur;
+        atn::RenderConfig::MBlur effect = atn::RenderConfig::instance_->GetMotionBlur();
         effect.mEnabled = 0;
-        atn::RenderConfig::instance_->mMotionBlur = effect;
+        atn::RenderConfig::instance_->SetMotionBlur(effect);
         atn::RenderConfig* config = atn::RenderConfig::instance_;
-        config->mFrameSpeed = 1.0f;
+        config->SetFrameStep(1.0f);
     }
 }
 
@@ -1065,13 +1065,13 @@ void Em301LShade::StartDeath() {
     param.mTarget = mModel.GetNodeMatrix("head")->GetTranslation();
     param.mAngleOfView = 55.0f * (float)M_PI / 180.0f;
     param.mPlayerOffset = 0;
-    GameTask::Order()->mCamera.mFixProgramParam = param;
-    GameTask::instance_->mCamera.SetMode(19);
-    atn::RenderConfig::MBlur effect = atn::RenderConfig::instance_->mMotionBlur;
+    GameTask::Order()->GetCamera().mFixProgramParam = param;
+    GameTask::instance_->GetCamera().SetMode(19);
+    atn::RenderConfig::MBlur effect = atn::RenderConfig::instance_->GetMotionBlur();
     effect.mEnabled = 1;
-    atn::RenderConfig::instance_->mMotionBlur = effect;
+    atn::RenderConfig::instance_->SetMotionBlur(effect);
     atn::RenderConfig* config = atn::RenderConfig::instance_;
-    config->mFrameSpeed = 0.5f;
+    config->SetFrameStep(0.5f);
     GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_CROUCH_OFF, 1, 0);
     atn::Vector3 direction = param.mTarget - mPosition;
     direction.y = 0.0f;
@@ -1083,10 +1083,10 @@ void Em301LShade::ChangeFriendsToShades(int callKind) {
     switch (mCallKind) {
     case 0:
         for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
-            if (db::GetPlayerTypeFromCharaId(chara->mCharaId) == db::PLAYER_TYPE_QUARK) {
-                if ((chara->mStatus.mCondition & CharaStatus::COND_STONE) != CharaStatus::COND_STONE &&
-                    (chara->mStatus.mCondition & CharaStatus::COND_SHADE) != CharaStatus::COND_SHADE) {
-                    chara->mStatus.SetCondition(CharaStatus::COND_SHADE, 0);
+            if (db::GetPlayerTypeFromCharaId(chara->GetCharaId()) == db::PLAYER_TYPE_QUARK) {
+                if (!chara->GetStatus()->CheckCondition(CharaStatus::COND_STONE) &&
+                    !chara->GetStatus()->CheckCondition(CharaStatus::COND_SHADE)) {
+                    chara->GetStatus()->SetCondition(CharaStatus::COND_SHADE, 0);
                     chara->StartShade(1);
                     result = 1;
                 }
@@ -1097,11 +1097,11 @@ void Em301LShade::ChangeFriendsToShades(int callKind) {
     case 1: {
         atn::static_vector<CharaTask*, 16> charas;
         for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
-            if ((chara->mStatus.mCondition & CharaStatus::COND_SHADE) != CharaStatus::COND_SHADE &&
-                (chara->mStatus.mCondition & CharaStatus::COND_STONE) != CharaStatus::COND_STONE &&
+            if (!chara->GetStatus()->CheckCondition(CharaStatus::COND_SHADE) &&
+                !chara->GetStatus()->CheckCondition(CharaStatus::COND_STONE) &&
                 chara->IsAlive() && chara->IsMainChara() &&
-                (mBigShade == 0 || db::GetPlayerTypeFromCharaId(chara->mCharaId) == db::PLAYER_TYPE_QUARK ||
-                 chara->mStatus.mLife > 1)) {
+                (mBigShade == 0 || db::GetPlayerTypeFromCharaId(chara->GetCharaId()) == db::PLAYER_TYPE_QUARK ||
+                 chara->GetStatus()->mLife > 1)) {
                 charas.push_back(chara);
             }
         }
@@ -1112,7 +1112,7 @@ void Em301LShade::ChangeFriendsToShades(int callKind) {
         for (int i = 0; i < count; i++) {
             if (charas.size() != 0) {
                 int index = rand() % charas.size();
-                charas[index]->mStatus.SetCondition(CharaStatus::COND_SHADE, 0);
+                charas[index]->GetStatus()->SetCondition(CharaStatus::COND_SHADE, 0);
                 charas[index]->StartShade(1);
                 charas.erase(charas.begin() + index);
                 result = 1;
@@ -1130,7 +1130,7 @@ int Em301LShade::CollectAbsorbTargets() {
     mAbsorbCharas.clear();
     AbsorbChara element;
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-        if ((player->mStatus.mCondition & CharaStatus::COND_SHADE) == CharaStatus::COND_SHADE) {
+        if (player->GetStatus()->CheckCondition(CharaStatus::COND_SHADE)) {
             element.mChara = player;
             element.mStartPosition = player->GetModel()->GetNodeMatrix("hips")->GetTranslation();
             element.mPosition = element.mStartPosition;
@@ -1140,7 +1140,7 @@ int Em301LShade::CollectAbsorbTargets() {
     }
     for (unsigned int i = 0; i < mReinforceChara.size(); i++) {
         CharaTask* chara = mReinforceChara[i];
-        if (!chara->IsDead() && chara->mAIData.mBattleMode != 0) {
+        if (!chara->IsDead() && chara->GetAIData()->mBattleMode != 0) {
             element.mChara = chara;
             element.mStartPosition = chara->GetModel()->GetNodeMatrix("hips")->GetTranslation();
             element.mPosition = element.mStartPosition;
@@ -1182,19 +1182,19 @@ void Em301LShade::ReviveReinforcements(int phase) {
         }
         const gs::WarpPoint* point = points[i];
         CharaTask* chara = charas[i];
-        BattleTask::instance_->StopBetrayEfp(&chara->mModel);
-        BattleTask::instance_->PlayBetrayEfp(&chara->mModel, &chara->mModel);
+        BattleTask::instance_->StopBetrayEfp(chara->GetModel());
+        BattleTask::instance_->PlayBetrayEfp(chara->GetModel(), chara->GetModel());
         atn::eff::nbEffGroup(chara, 1000);
-        atn::EffectManager::instance_->PlayEfp(mSk006cEfp, &chara->mModel, 1.0f);
-        chara->mDeadDone = 0;
+        atn::EffectManager::instance_->PlayEfp(mSk006cEfp, chara->GetModel(), 1.0f);
+        chara->SetDeadDone(0);
         chara->Activate();
         chara->ResumeTask();
-        chara->mStatus.ResetHpMp();
-        chara->mActionMode = ACTION_MODE_NORMAL;
-        chara->mAIData.mBattleMode = 1;
+        chara->GetStatus()->ResetHpMp();
+        chara->StoreActionMode(ACTION_MODE_NORMAL);
+        chara->GetAIData()->mBattleMode = 1;
         chara->ClearAiAction(0, 1, 1, 1);
-        chara->mPosition = point->mPosition;
-        chara->mRotation = atn::Vector3(0.0f, point->mRotationY, 0.0f);
+        chara->SetPosition(point->mPosition);
+        chara->SetRotation(atn::Vector3(0.0f, point->mRotationY, 0.0f));
         chara->Update();
     }
     wchar_t text[256];
@@ -1207,13 +1207,13 @@ void Em301LShade::ReviveReinforcements(int phase) {
 int Em301LShade::IsAllShadesDead() {
     for (unsigned int i = 0; i < mReinforceChara.size(); i++) {
         CharaTask* chara = mReinforceChara[i];
-        if (!chara->IsDead() && chara->mAIData.mBattleMode == 1) {
+        if (!chara->IsDead() && chara->GetAIData()->mBattleMode == 1) {
             return 0;
         }
     }
     for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
-        if ((chara->mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD &&
-            (chara->mStatus.mCondition & CharaStatus::COND_SHADE) == CharaStatus::COND_SHADE) {
+        if (!chara->GetStatus()->CheckCondition(CharaStatus::COND_DEAD) &&
+            chara->GetStatus()->CheckCondition(CharaStatus::COND_SHADE)) {
             return 0;
         }
     }

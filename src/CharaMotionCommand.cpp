@@ -180,7 +180,7 @@ void CharaMotionCommand::Update() {
         StopLoop(0);
         mMotionNo = motionNo;
     }
-    if (mOwner->mType == CharaTask::TYPE_PLAYER && atn::SoundManager::instance_ != 0) {
+    if (mOwner->IsPlayer() && atn::SoundManager::instance_ != 0) {
         atn::SoundManager::instance_->mRefuseSilent = 0;
     }
     const atn::Motion* motion = model->mMotionSets[mMotionSetNo].mMotion;
@@ -196,7 +196,7 @@ void CharaMotionCommand::Update() {
             mHasCommands = found != 0;
         }
     }
-    if (mOwner->mType == CharaTask::TYPE_PLAYER && atn::SoundManager::instance_ != 0) {
+    if (mOwner->IsPlayer() && atn::SoundManager::instance_ != 0) {
         atn::SoundManager::instance_->mRefuseSilent = 1;
     }
     if (mLoopSound.GetCore() != 0 && mLoopSoundMtx != 0) {
@@ -296,8 +296,8 @@ int CharaMotionCommand::ExecCommands(const atn::MotionCommandData* data, int* fo
                                                                   &command.mOffset, 0, command.mScale, 0, 0, -1, 1);
                     }
                 } else {
-                    atn::Vector3 position = mOwner->mPosition + command.mOffset;
-                    atn::Vector3 rotation = mOwner->mRotation;
+                    atn::Vector3 position = mOwner->GetPosition() + command.mOffset;
+                    atn::Vector3 rotation = mOwner->GetRotation();
                     atn::EffectManager::GetInstance()->PlayEx(&data->mEffs[command.mIndex], -1, 0, 0, &position,
                                                               &rotation, command.mScale, 0, 0, -1, 1);
                 }
@@ -322,7 +322,7 @@ int CharaMotionCommand::ExecCommands(const atn::MotionCommandData* data, int* fo
                     atn::Vector3 rotation(0.0f, 0.0f, 0.0f);
                     const atn::ModelBase* target;
                     if (GetWeaponNo(command.mNodeCrc) == 0) {
-                        target = mOwner->mMainArms != 0 ? &mOwner->mMainArms->mModel : 0;
+                        target = mOwner->GetMainArms() != 0 ? mOwner->GetMainArms()->GetModelBase() : 0;
                     } else {
                         target = mOwner->GetModel();
                     }
@@ -332,8 +332,8 @@ int CharaMotionCommand::ExecCommands(const atn::MotionCommandData* data, int* fo
                     }
                 } else {
                     atn::Vector3 position =
-                        mOwner->mPosition + command.mOffset * atn::RotMatrixY(mOwner->mRotation.y);
-                    atn::Vector3 rotation = mOwner->mRotation;
+                        mOwner->GetPosition() + command.mOffset * atn::RotMatrixY(mOwner->GetRotation().y);
+                    atn::Vector3 rotation = mOwner->GetRotation();
                     atn::EffectManager::instance_->PlayEfp(data->mEfps[command.mIndex], position, rotation,
                                                            command.mScale);
                 }
@@ -352,11 +352,11 @@ int CharaMotionCommand::ExecCommands(const atn::MotionCommandData* data, int* fo
             case atn::MotionCommandData::TYPE_SE_ATR:
                 if (mSeEnabled) {
                     float volume = 1.0f;
-                    if (mOwner->mCtrlMode != CharaTask::CONTROL_MODE_EVENT) {
+                    if (mOwner->GetCtrlMode() != CharaTask::CONTROL_MODE_EVENT) {
                         if (mOwner->IsNpc()) {
                             volume = 0.0f;
-                        } else if (mOwner->mType == CharaTask::TYPE_FRIEND ||
-                                   (mOwner->mType == CharaTask::TYPE_ENEMY && mOwner->mBoss != 1)) {
+                        } else if (mOwner->IsFriend() ||
+                                   (mOwner->IsEnemy() && mOwner->IsBoss() != 1)) {
                             volume = 0.7f;
                         }
                     }
@@ -394,8 +394,8 @@ int CharaMotionCommand::ExecCommands(const atn::MotionCommandData* data, int* fo
                                 handle = atn::SE::Play(name, matrix->GetTranslation(), command.mScale, 0, -1);
                             }
                         } else {
-                            atn::Vector3 offset = command.mOffset * atn::RotMatrixY(mOwner->mRotation.y);
-                            handle = atn::SE::Play(name, mOwner->mPosition + offset, command.mScale, 0, -1);
+                            atn::Vector3 offset = command.mOffset * atn::RotMatrixY(mOwner->GetRotation().y);
+                            handle = atn::SE::Play(name, mOwner->GetPosition() + offset, command.mScale, 0, -1);
                         }
                     }
                     if (command.mArgument != 0) {

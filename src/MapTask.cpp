@@ -211,23 +211,24 @@ MapTask::MapTask(atn::Task* parent, int type, int id, int subId)
             sprintf(path, "/camera/ambient/%s.xsca", mMapIdTable->mAmbientCameraFile);
             mAmbientCamera.LoadRequest(path);
         }
-        int width = atn::GraphicsDevice::instance_->mWidth / 2;
-        int height = atn::GraphicsDevice::instance_->mHeight / 2;
+        int width = atn::GraphicsDevice::instance_->GetWidth() / 2;
+        int height = atn::GraphicsDevice::instance_->GetHeight() / 2;
         if (mMapIdTable->mReflectScale > 0) {
             width *= mMapIdTable->mReflectScale;
             height *= mMapIdTable->mReflectScale;
         }
         if (type == 1) {
-            width = atn::GraphicsDevice::instance_->mWidth / 4;
-            height = atn::GraphicsDevice::instance_->mHeight / 4;
+            width = atn::GraphicsDevice::instance_->GetWidth() / 4;
+            height = atn::GraphicsDevice::instance_->GetHeight() / 4;
         }
         atn::Texture& texture =
-            static_cast<atn::LayerReflect*>(atn::RenderManager::instance_->mLayers[4])->GetTexture();
+            static_cast<atn::LayerReflect*>(atn::RenderManager::instance_->GetLayer(4))->GetTexture();
         int oldWidth = texture.GetWidth();
         int oldHeight = texture.GetHeight();
         if (oldWidth != width || oldHeight != height) {
             texture.Create(width, height, GX_TF_RGB565, 0, "ReflectionTexture");
-            GXInitTexObjLOD(&texture.mTexObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+            GXInitTexObjLOD(texture.GetTexObj(), GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE,
+                            GX_ANISO_1);
         }
     }
     if (GimmickManager::instance_ != 0) {
@@ -293,7 +294,7 @@ bool MapTask::Query() {
             }
         }
         SetPartsScenes();
-        mNearEnd = atn::RenderConfig::instance_->mDof.mNearEnd;
+        mNearEnd = atn::RenderConfig::instance_->GetDof().mNearEnd;
 
         // All rains of the areas that are mixed need the same number of drops.
         int count = 0;
@@ -383,7 +384,7 @@ void MapTask::Execute() {
             for (unsigned int j = 0; j < area->mMatColors.size(); j++) {
                 MapPartsModel* model = static_cast<MapPartsModel*>(FindParts(0, area->mMatColors[j].mNameCrc));
                 if (model != 0) {
-                    model->GetModel().mPose.mColor = area->mMatColors[j].mColor;
+                    model->GetModel().SetColor(area->mMatColors[j].mColor);
                 }
             }
         }
@@ -391,7 +392,7 @@ void MapTask::Execute() {
     if (IsRenderLocked() == 0) {
         atn::ModelInstanceEntry::UpdateInstances();
     }
-    if (TownTask::instance_ == 0 && atn::RenderManager::instance_->mScene->mCloudMapOverride == 0) {
+    if (TownTask::instance_ == 0 && atn::RenderManager::instance_->GetScene()->mCloudMapOverride == 0) {
         if (atn::RenderManager::instance_->GetMainScene()->GetCloudMap() != 0) {
             atn::RenderManager::instance_->GetMainScene()->GetCloudMap()->Update();
         }
@@ -427,15 +428,15 @@ void MapTask::ReadMapFile() {
         atn::RenderManager::instance_->GetMainScene()->SetCloudMap(0);
         atn::RenderManager::instance_->GetMainScene()->SetCloudTexture(0);
         atn::RenderConfig::instance_->ResetEffects();
-        atn::RenderConfig::instance_->mGamma.mEnabled = 0;
+        atn::RenderConfig::instance_->GetGamma().mEnabled = 0;
         atn::RenderConfig::instance_->ResetShadow();
         atn::RenderConfig::instance_->SetClearColor(atn::Color(0.0f, 0.0f, 0.0f, 1.0f));
         atn::RenderConfig::instance_->mNoDepth = IsNoDepthMap(mType, mId, mSubId);
         atn::RenderConfig::instance_->mDeferred = GetMapDeferred(mType, mId, mSubId);
         gPostFxManager->mGodRay.mColor.Set(0.0f, 0.0f, 0.0f, 0.0f);
         for (int i = 0; i < 20; i++) {
-            if (atn::RenderManager::instance_->mLayers[i] != 0) {
-                atn::RenderManager::instance_->mLayers[i]->SetEnabled(1);
+            if (atn::RenderManager::instance_->GetLayer(i) != 0) {
+                atn::RenderManager::instance_->GetLayer(i)->SetEnabled(1);
             }
         }
     }
@@ -479,18 +480,18 @@ void MapTask::CreateParts(atn::CsvTab& csv, int update) {
             continue;
         }
         if (strcmp(cell, "AMBIENT_COLOR") == 0 && isLocked == 0) {
-            atn::Scene* scene = atn::RenderManager::instance_->mScene;
-            scene->mAmbient.r = atn::atof(csv.GetNextCell());
-            scene->mAmbient.g = atn::atof(csv.GetNextCell());
-            scene->mAmbient.b = atn::atof(csv.GetNextCell());
-            scene->mAmbient.a = atn::atof(csv.GetNextCell());
+            atn::Scene* scene = atn::RenderManager::instance_->GetScene();
+            scene->GetAmbientLight().r = atn::atof(csv.GetNextCell());
+            scene->GetAmbientLight().g = atn::atof(csv.GetNextCell());
+            scene->GetAmbientLight().b = atn::atof(csv.GetNextCell());
+            scene->GetAmbientLight().a = atn::atof(csv.GetNextCell());
         } else if (strcmp(cell, "CLEAR_COLOR") == 0 && isLocked == 0) {
             mClearColor.r = atn::atof(csv.GetNextCell());
             mClearColor.g = atn::atof(csv.GetNextCell());
             mClearColor.b = atn::atof(csv.GetNextCell());
             atn::RenderConfig::instance_->SetClearColor(mClearColor);
         } else if (strcmp(cell, "CLOUDMAP") == 0 && isLocked == 0) {
-            atn::Scene* scene = atn::RenderManager::instance_->mScene;
+            atn::Scene* scene = atn::RenderManager::instance_->GetScene();
             atn::CoverageMap unused;  // not used in the game either
             float x = atn::atof(csv.GetNextCell());
             float y = atn::atof(csv.GetNextCell());
@@ -524,7 +525,7 @@ void MapTask::CreateParts(atn::CsvTab& csv, int update) {
                 atn::RenderConfig::instance_->SetDof(dof);
             }
         } else if (strcmp(cell, "FOG") == 0 && isLocked == 0) {
-            atn::Scene* scene = atn::RenderManager::instance_->mScene;
+            atn::Scene* scene = atn::RenderManager::instance_->GetScene();
             int enabled = strcmp(csv.GetNextCell(), "ON") == 0;
             if (enabled) {
                 int mode = atn::atoi(csv.GetNextCell());
@@ -533,18 +534,18 @@ void MapTask::CreateParts(atn::CsvTab& csv, int update) {
                 float r = atn::atof(csv.GetNextCell());
                 float g = atn::atof(csv.GetNextCell());
                 float b = atn::atof(csv.GetNextCell());
-                scene->mFog.mMode = mode;
-                scene->mFog.mStart = start;
-                scene->mFog.mEnd = end;
-                scene->mFog.mColor = atn::Color(r, g, b, 1.0f);
+                scene->GetFog().mMode = mode;
+                scene->GetFog().mStart = start;
+                scene->GetFog().mEnd = end;
+                scene->GetFog().mColor = atn::Color(r, g, b, 1.0f);
             } else {
-                scene->mFog.mMode = 0;
+                scene->GetFog().mMode = 0;
             }
         } else if (strcmp(cell, "BLOOM") == 0 && isLocked == 0) {
             int enabled = strcmp(csv.GetNextCell(), "true") == 0;
             atn::RenderConfig::instance_->mBloom.mEnabled = enabled;
             if (enabled) {
-                atn::RenderConfig::Bloom bloom = atn::RenderConfig::instance_->mBloom;
+                atn::RenderConfig::Bloom bloom = atn::RenderConfig::instance_->GetBloom();
                 for (int i = 0; i < 3; i++) {
                     if (strcmp("", csv.GetNextCell()) == 0) {
                         break;
@@ -570,16 +571,16 @@ void MapTask::CreateParts(atn::CsvTab& csv, int update) {
         } else if (strcmp(cell, "SHADOW") == 0 && isLocked == 0) {
             atn::RenderConfig::instance_->GetShadowParams().ReadCsv(csv);
         } else if (strcmp(cell, "GAMMA") == 0 && isLocked == 0) {
-            atn::RenderConfig::instance_->mGamma.ReadCsv(csv);
+            atn::RenderConfig::instance_->GetGamma().ReadCsv(csv);
         } else if (strcmp(cell, "REFLECT") == 0 && isLocked == 0) {
-            atn::Scene* scene = atn::RenderManager::instance_->mScene;
-            scene->mReflect = 1;
+            atn::Scene* scene = atn::RenderManager::instance_->GetScene();
+            scene->SetReflect(1);
             atn::Plane2 plane;
             plane.mNormal =
                 atn::Vector3(atn::atof(csv.GetNextCell()), atn::atof(csv.GetNextCell()), atn::atof(csv.GetNextCell()));
             plane.mDistance = atn::atof(csv.GetNextCell());
             if (strcmp(csv.GetNextCell(), "OFF") == 0) {
-                scene->mReflect = 0;
+                scene->SetReflect(0);
             }
             scene->SetReflectPlane(plane);
         } else if (strcmp(cell, "LIGHT") == 0 && isLocked == 0) {
@@ -591,10 +592,10 @@ void MapTask::CreateParts(atn::CsvTab& csv, int update) {
                 float x = atn::atof(csv.GetNextCell());
                 float y = atn::atof(csv.GetNextCell());
                 float z = atn::atof(csv.GetNextCell());
-                atn::Scene* scene = atn::RenderManager::instance_->mScene;
+                atn::Scene* scene = atn::RenderManager::instance_->GetScene();
                 atn::Vector3 direction(x, y, z);
-                scene->GetLight(0)->mDirection = direction;
-                scene->GetLight(0)->mColor = atn::Color(r, g, b, a);
+                scene->GetLight(0)->SetDirection(direction);
+                scene->GetLight(0)->SetColor(atn::Color(r, g, b, a));
             }
         } else if (strcmp(cell, "COLOR_MATRIX") == 0 && isLocked == 0) {
             atn::RenderConfig::ColorMatrix matrix = atn::RenderConfig::instance_->GetColorMatrix();
@@ -640,7 +641,7 @@ void MapTask::SetCameraId(int cameraId, int frames, int cameraKind, const gs::Ca
     } else {
         frames = mCameraFadeFrame;
     }
-    GameCamera& camera = GameTask::instance_->mCamera;
+    GameCamera& camera = GameTask::instance_->GetCamera();
     if (mCameraFile.GetBuffer() != 0) {
         camera.ReadParams(mCameraFile.GetBuffer(), mCameraFile.GetSize(), cameraId, frames);
     }
@@ -790,10 +791,10 @@ void MapTask::UpdateArea() {
                     atn::Lerp(from->mScene.GetAmbientLight(), to->mScene.GetAmbientLight(), mAreaBlend);
                 area->mScene.GetLightSurround() =
                     atn::Lerp(from->mScene.GetLightSurround(), to->mScene.GetLightSurround(), mAreaBlend);
-                area->mScene.GetLight(0)->mDirection =
-                    atn::Lerp(from->mScene.GetLight(0)->mDirection, to->mScene.GetLight(0)->mDirection, mAreaBlend);
-                area->mScene.GetLight(0)->mColor =
-                    atn::Lerp(from->mScene.GetLight(0)->mColor, to->mScene.GetLight(0)->mColor, mAreaBlend);
+                area->mScene.GetLight(0)->SetDirection(atn::Lerp(from->mScene.GetLight(0)->GetDirection(),
+                                                                 to->mScene.GetLight(0)->GetDirection(), mAreaBlend));
+                area->mScene.GetLight(0)->SetColor(
+                    atn::Lerp(from->mScene.GetLight(0)->GetColor(), to->mScene.GetLight(0)->GetColor(), mAreaBlend));
 
                 area->mScene.GetShadow() = to->mScene.GetShadow();
                 area->mScene.GetShadow().mDirection =
@@ -871,7 +872,7 @@ void MapTask::LoadAreaFromFlags() {
         float blend = (int)(value >> 16) / 10000.0f;
         float speed = (int)(value & 0xFFFF) / 10000.0f;
         ChangeArea(index, blend, speed);
-        atn::RenderManager::instance_->mLayers[4]->SetEnabled(
+        atn::RenderManager::instance_->GetLayer(4)->SetEnabled(
             GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_SAVED_LAYER_4));
     }
 }
@@ -882,6 +883,6 @@ void MapTask::SaveAreaToFlags() {
         GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_SAVED_AREA_INDEX, mAreaIndex, 0);
         GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_SAVED_AREA_BLEND, value, 0);
         GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_SAVED_LAYER_4,
-                                           atn::RenderManager::instance_->mLayers[4]->IsEnabled(), 0);
+                                           atn::RenderManager::instance_->GetLayer(4)->IsEnabled(), 0);
     }
 }

@@ -243,8 +243,8 @@ void NewCampPartsTop::ExecutePage() {
                 case INFO_LOAD:
                     mCampTask->Close();
                     GameTask::instance_->ContinueGame(0, GameLoadTask::GetSaveData(), 0);
-                    if (GameTask::instance_->mScene != 0) {
-                        GameTask::instance_->mScene->FreezeTask();
+                    if (GameTask::instance_->GetCurrentScene() != 0) {
+                        GameTask::instance_->GetCurrentScene()->FreezeTask();
                     }
                     break;
                 case INFO_TITLE:
@@ -254,15 +254,15 @@ void NewCampPartsTop::ExecutePage() {
                 case INFO_LEAVE_DUNGEON:
                     mCampTask->Close();
                     GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_LEAVE_DUNGEON, 1, 0);
-                    if (GameTask::instance_->mScene != 0) {
-                        GameTask::instance_->mScene->SetEventWaitFrames(999999);
+                    if (GameTask::instance_->GetCurrentScene() != 0) {
+                        GameTask::instance_->GetCurrentScene()->SetEventWaitFrames(999999);
                     }
-                    GameUI::instance_->mMessageWindow->Close(1);
-                    GameUI::instance_->mTextMessageWindow->Close(1);
+                    GameUI::instance_->GetMessageWindow()->Close(1);
+                    GameUI::instance_->GetTextMessageWindow()->Close(1);
                     PlayerManager::instance_->SetTaskPause(1);
                     EnemyManager::instance_->SetTaskPause(1);
                     NpcManager::instance_->SetTaskPause(1);
-                    if (gTacView != 0 && gTacView->mIsOpen != 0) {
+                    if (gTacView != 0 && gTacView->IsOpen() != 0) {
                         gTacView->Close();
                         GameTask::instance_->CloseBattleView();
                     }
@@ -321,7 +321,7 @@ void NewCampPartsTop::ExecutePage() {
             fade->mTime = 0;
             fade->mStart = 0;
             fade->mDuration = 45;
-            fade->mHold = 30;
+            fade->SetHold(30);
             fade->mColorStart = 0;
             fade->mColorEnd = 0xFF000000;
             fade->mDepth = -100000.0f;
@@ -362,7 +362,7 @@ void NewCampPartsTop::ExecutePage() {
                 fade->mTime = 0;
                 fade->mStart = 0;
                 fade->mDuration = 45;
-                fade->mHold = 20;
+                fade->SetHold(20);
                 fade->mColorStart = 0;
                 fade->mColorEnd = 0xFF000000;
                 fade->mDepth = -100000.0f;

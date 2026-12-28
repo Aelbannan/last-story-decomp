@@ -52,20 +52,20 @@ void MeetingSpot::Start() {
     if (mPoint->mIntParams[3] == 1 || mPoint->mIntParams[3] == 4) {
         mRotation.y = atn::NormalizeAngle((float)M_PI + mRotation.y);
     }
-    mMovePoint = GameTask::instance_->mScene->FindMovePoint(mPosition, 0, 0, 0, -1.0f, 1);
+    mMovePoint = GameTask::instance_->GetCurrentScene()->FindMovePoint(mPosition, 0, 0, 0, -1.0f, 1);
     SetState(0);
 }
 
 void MeetingSpot::Execute() {
     bool cancel = !IsActive();
     if (!cancel) {
-        cancel = (atn::RenderManager::instance_->mCamera.mPosition - mPosition).GetSquareLength() > 250000.0f;
+        cancel = (atn::RenderManager::instance_->GetCamera().GetPosition() - mPosition).GetSquareLength() > 250000.0f;
     }
     if (!cancel && mPoint->mIntParams[3] == 1 && mActionState < 7) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-        if (player->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
-            player->mCtrlModeSub == CharaTask::CTRL_SUB_SITTING) {
-            atn::Vector3 pos = player->mPosition;
+        if (player->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM &&
+            player->GetCtrlModeSub() == CharaTask::CTRL_SUB_SITTING) {
+            atn::Vector3 pos = player->GetPosition();
             if ((pos - mPosition).GetSquareLengthXZ() < 49.0f) {
                 cancel = true;
             }
@@ -80,8 +80,8 @@ void MeetingSpot::Execute() {
 
     for (int i = 0; i < 2; i++) {
         if (mChara[i] != 0) {
-            if ((mChara[i]->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
-                 mChara[i]->mCtrlModeSub == CharaTask::CTRL_SUB_PUSHED_DOWN) ||
+            if ((mChara[i]->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM &&
+                 mChara[i]->GetCtrlModeSub() == CharaTask::CTRL_SUB_PUSHED_DOWN) ||
                 mChara[i]->IsSlipping()) {
                 switch (mActionState) {
                 case 3:
@@ -119,12 +119,12 @@ void MeetingSpot::Execute() {
         }
         if (mChara[0] != 0) {
             mChara[0]->MoveToPosition(mPosition, 0, mRotation.y, -1.0f);
-            mChara[0]->mAIData.mIsAssigned = 1;
+            mChara[0]->GetAIData()->mIsAssigned = 1;
             SetState(2);
         }
         break;
     case 2:
-        if (mChara[0]->mPointMove.mIsStopped != 0) {
+        if (mChara[0]->mPointMove.IsStopped() != 0) {
             SetState(3);
         }
         break;
@@ -163,7 +163,7 @@ void MeetingSpot::Execute() {
             }
             offset.Transform(atn::RotMatrixY(mRotation.y));
             mChara[1]->MoveToPosition(mPosition + offset, 0, rotY, -1.0f);
-            mChara[1]->mAIData.mIsAssigned = 1;
+            mChara[1]->GetAIData()->mIsAssigned = 1;
             SetState(5);
         } else {
             mStateTimer++;
@@ -173,7 +173,7 @@ void MeetingSpot::Execute() {
         }
         break;
     case 5:
-        if (mChara[1]->mPointMove.mIsStopped != 0) {
+        if (mChara[1]->mPointMove.IsStopped() != 0) {
             SetState(6);
         } else {
             mStateTimer++;
@@ -216,10 +216,10 @@ void MeetingSpot::Execute() {
 
 void MeetingSpot::SetCharaMotion(int index, int motionNo, float frame, int loop) {
     mChara[index]->SetControlMode(CharaTask::CONTROL_MODE_MOTION);
-    mChara[index]->mModel.SetActiveSetNum(1);
-    mChara[index]->mModel.SetMotionWeight(0, 1.0f);
-    mChara[index]->mModel.SetMotionSpeed(0, 1.0f);
-    mChara[index]->mModel.SetMotion(0, motionNo, frame, loop, 0, 0.1f, 1);
+    mChara[index]->GetModel()->SetActiveSetNum(1);
+    mChara[index]->GetModel()->SetMotionWeight(0, 1.0f);
+    mChara[index]->GetModel()->SetMotionSpeed(0, 1.0f);
+    mChara[index]->GetModel()->SetMotion(0, motionNo, frame, loop, 0, 0.1f, 1);
 }
 
 CharaTask* MeetingSpot::FindNpc(CharaTask* exclude) {
@@ -231,16 +231,16 @@ CharaTask* MeetingSpot::FindNpc(CharaTask* exclude) {
         if (npc == exclude) {
             continue;
         }
-        if (exclude != 0 && npc->mCharaId == exclude->mCharaId) {
+        if (exclude != 0 && npc->GetCharaId() == exclude->GetCharaId()) {
             continue;
         }
         if (npc == mLastChara[0] || npc == mLastChara[1]) {
             continue;
         }
-        if (npc->mAIData.mIsAssigned) {
+        if (npc->GetAIData()->mIsAssigned) {
             continue;
         }
-        if (npc->mCtrlMode != CharaTask::CONTROL_MODE_AI) {
+        if (npc->GetCtrlMode() != CharaTask::CONTROL_MODE_AI) {
             continue;
         }
         if (!npc->IsRunning() || npc->IsDeleteRequestedTask()) {
@@ -261,13 +261,13 @@ CharaTask* MeetingSpot::FindNpc(CharaTask* exclude) {
         if (!matched) {
             continue;
         }
-        if (npc->mAIData.mPointMove.mNow <= 0) {
+        if (npc->GetAIData()->mPointMove.mNow <= 0) {
             continue;
         }
-        if (GameTask::instance_->mScene->GetNextPoint(npc->mAIData.mPointMove.mNow, mMovePoint) <= 0) {
+        if (GameTask::instance_->GetCurrentScene()->GetNextPoint(npc->GetAIData()->mPointMove.mNow, mMovePoint) <= 0) {
             continue;
         }
-        float distSq = (npc->mPosition - mPosition).GetSquareLength();
+        float distSq = (npc->GetPosition() - mPosition).GetSquareLength();
         if (distSq < maxDistSq && distSq > bestDistSq) {
             bestDistSq = distSq;
             best = npc;
@@ -310,9 +310,9 @@ void MeetingSpot::SetState(int state) {
             case 1: {
                 SetCharaMotion(0, MOTION_79, 1.0f, 1);
                 atn::Vector3 rot;
-                rot = mChara[0]->mRotation;
+                rot = mChara[0]->GetRotation();
                 rot.y = atn::NormalizeAngle((float)M_PI + rot.y);
-                mChara[0]->mRotation = rot;
+                mChara[0]->SetRotation(rot);
                 break;
             }
             case 3:
@@ -321,9 +321,9 @@ void MeetingSpot::SetState(int state) {
             case 4: {
                 SetCharaMotion(0, MOTION_82, 1.0f, 1);
                 atn::Vector3 rot;
-                rot = mChara[0]->mRotation;
+                rot = mChara[0]->GetRotation();
                 rot.y = atn::NormalizeAngle((float)M_PI + rot.y);
-                mChara[0]->mRotation = rot;
+                mChara[0]->SetRotation(rot);
                 break;
             }
             }
@@ -363,9 +363,9 @@ void MeetingSpot::SetState(int state) {
                 case 1:
                     SetCharaMotion(i, i == 0 ? MOTION_7B : MOTION_7C, 0.0f, 0);
                     if (i == 1) {
-                        atn::Vector3 rot = mChara[0]->mRotation;
+                        atn::Vector3 rot = mChara[0]->GetRotation();
                         rot.y = atn::NormalizeAngle((float)M_PI + rot.y);
-                        mChara[i]->mRotation = rot;
+                        mChara[i]->SetRotation(rot);
                     }
                     break;
                 case 3:
@@ -424,10 +424,10 @@ void MeetingSpot::SetState(int state) {
         for (int i = 0; i < 2; i++) {
             if (mChara[i] != 0) {
                 mChara[i]->ClearAiAction(0, 1, 1, 1);
-                if ((mChara[i]->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
-                     mChara[i]->mCtrlModeSub == CharaTask::CTRL_SUB_PUSHED_DOWN) ||
+                if ((mChara[i]->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM &&
+                     mChara[i]->GetCtrlModeSub() == CharaTask::CTRL_SUB_PUSHED_DOWN) ||
                     mChara[i]->IsSlipping()) {
-                    if (mChara[i]->mType == CharaTask::TYPE_PLAYER) {
+                    if (mChara[i]->IsPlayer()) {
                         mChara[i]->mPrevCtrlMode = CharaTask::CONTROL_MODE_PLAYER;
                     } else {
                         mChara[i]->mPrevCtrlMode = CharaTask::CONTROL_MODE_AI;
@@ -435,7 +435,7 @@ void MeetingSpot::SetState(int state) {
                 } else {
                     mChara[i]->ResetControl(0, 0, 0);
                 }
-                mChara[i]->mAIData.mIsAssigned = 0;
+                mChara[i]->GetAIData()->mIsAssigned = 0;
             }
             mLastChara[i] = mChara[i];
             mChara[i] = 0;

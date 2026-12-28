@@ -57,7 +57,7 @@ inline void Em202_01_BSpider::StartStun() {
 }
 
 inline float Em202_01_BSpider::GetDistance(const CharaTask* target) const {
-    atn::Vector3 position(target->mPosition);
+    atn::Vector3 position(target->GetPosition());
     return (position - mPosition).GetLength();
 }
 
@@ -151,7 +151,7 @@ void Em202_01_BSpider::Execute() {
                 UpdateNeedle();
                 break;
             case ACTION_MODE_MOVE_TO_POINT:
-                if (mPointMove.mIsStopped != 0) {
+                if (mPointMove.IsStopped() != 0) {
                     mMoveSpeed = 0.5f;
                     StartNeedle(mTarget);
                 } else {
@@ -267,7 +267,7 @@ void Em202_01_BSpider::DamagedSub(AttackInfo& info) {
         ResetAction();
         StopEffects();
     }
-    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
         StartDeath();
     } else if (info.mSkill != 0 && info.mSkill->mId == db::SKILL_ID_SHADOW_STITCH) {
         StartStun();
@@ -280,7 +280,7 @@ void Em202_01_BSpider::UpdateMove() {
     atn::Vector3 rotation(mRotation);
     if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         mPointMove.Update();
-        atn::Vector3 move(mPointMove.mMoveVector);
+        atn::Vector3 move(mPointMove.GetMoveVector());
         distance = move.GetLength();
         if (distance > 0.0001f) {
             rotation = atn::GetRotationFromDirection(move.GetNormalize());
@@ -361,11 +361,11 @@ void Em202_01_BSpider::UpdateNeedle() {
 void Em202_01_BSpider::GetPartyCenter(atn::Vector3& position) {
     int count = 1;
     position = atn::constant::VEC3_ZERO;
-    position = PlayerManager::instance_->GetCharaTop()->mPosition;
+    position = PlayerManager::instance_->GetCharaTop()->GetPosition();
     for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
         if (!chara->IsDead()) {
             count++;
-            position += chara->mPosition;
+            position += chara->GetPosition();
         }
     }
     float scale = 1.0f / count;
@@ -427,7 +427,7 @@ void Em202_01_BSpider::StartCrow(CharaTask* target) {
         SetControlMode(CONTROL_MODE_PROGRAM);
         mCtrlModeSub = CTRL_SUB_ATTACK;
         mAttackCount++;
-        atn::Vector3 position(target->mPosition);
+        atn::Vector3 position(target->GetPosition());
         mRotation = atn::GetRotationFromDirection((position - mPosition).GetNormalize());
         mRotation.x = 0.0f;
         mRotation.z = 0.0f;
@@ -446,7 +446,7 @@ void Em202_01_BSpider::StartTackle(CharaTask* target) {
         SetControlMode(CONTROL_MODE_PROGRAM);
         mCtrlModeSub = CTRL_SUB_ATTACK;
         mHitId = BattleTask::instance_->GetHitId();
-        atn::Vector3 position(target->mPosition);
+        atn::Vector3 position(target->GetPosition());
         mRotation = atn::GetRotationFromDirection((position - mPosition).GetNormalize());
         mRotation.x = 0.0f;
         mRotation.z = 0.0f;
@@ -467,8 +467,8 @@ void Em202_01_BSpider::StartNeedle(CharaTask* target) {
         // Middle of the player and the friends that are alive.
         atn::Vector3 position;
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-        if (player->mAttractHate) {
-            position = player->mPosition;
+        if (player->GetAttractHate()) {
+            position = player->GetPosition();
         } else {
             GetPartyCenter(position);
         }
@@ -524,7 +524,7 @@ int Em202_01_BSpider::StartTurn(CharaTask* target, int mode) {
         return 0;
     }
     mTurnStartRotation = mRotation.y;
-    mTurnEndRotation = atn::GetRotationFromDirection(target->mPosition - mPosition).y;
+    mTurnEndRotation = atn::GetRotationFromDirection(target->GetPosition() - mPosition).y;
     float angle = atn::NormalizeAngle(mTurnEndRotation - mTurnStartRotation);
     if (-PI / 8.0f < angle && angle < PI / 8.0f) {
         return 0;

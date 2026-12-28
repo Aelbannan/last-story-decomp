@@ -49,7 +49,7 @@ Material* Shader::CreateMaterial() {
     Material* material = new (MEMORY_TAG_6, "", "", 0) Material(this);
     material->mNameCrc = crc32(mChunk->mName);
     material->mShaderCrc = crc32(mChunk->mName);
-    material->mMatColor = mChunk->mMatColor;
+    material->SetMatColor(mChunk->mMatColor);
     material->mSpecColor = mChunk->mSpecColor;
     material->mAmbColor = mChunk->mAmbColor;
     for (int i = 0; i < 3; i++) {
@@ -63,8 +63,8 @@ Material* Shader::CreateMaterial() {
     material->mLighting = -1;
     material->mTextureNum = mChunk->mTexMapNum;
     material->mTextures = new (MEMORY_TAG_6, "", "", 0) MaterialTexture[mChunk->mTexMapNum];
-    for (int i = 0; i < material->mTextureNum; i++) {
-        material->mTextures[i].InitFromChunk(mChunk, i);
+    for (int i = 0; i < material->GetNumTextures(); i++) {
+        material->GetTexture(i)->InitFromChunk(mChunk, i);
     }
     material->mMatSrc = mChunk->mChannels[0].mMatSrc;
     material->mSpecSrc = mChunk->mChannels[1].mMatSrc;

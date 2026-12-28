@@ -11,7 +11,7 @@
 enum { ITEM_BOLT_6F = 0x6F, ITEM_BOLT_70 = 0x70, ITEM_BOLT_71 = 0x71 };
 
 Gun::Gun(int category, int number, int c, CharaTask* owner, int unused) : Arms(category, number, c, owner, unused) {
-    if (mOwner->mType == CharaTask::TYPE_PLAYER || mOwner->mCharaId == db::CHARA_ID_ELZA) {
+    if (mOwner->IsPlayer() || mOwner->GetCharaId() == db::CHARA_ID_ELZA) {
         mArrowModel.reset(new (MEMORY_TAG_3, "", "", 0) atn::ModelBase(0x505));
         mArrowModel->LoadRequest("it090_00.model", 0);
     }
@@ -54,13 +54,14 @@ void Gun::DrawRegister() {
             break;
         }
     }
-    if (mOwner->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM && mOwner->mCtrlModeSub == CharaTask::CTRL_SUB_SHOOT) {
+    if (mOwner->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM &&
+        mOwner->GetCtrlModeSub() == CharaTask::CTRL_SUB_SHOOT) {
         boltVisible = 0;
         arrowVisible = 0;
     }
     mModel.SetNodeVisible("op_01_arrow", arrowVisible);
     if (boltVisible && mArrowModel && mArrowModel->mLod[0].mChunk != 0) {
-        atn::Matrix3x4 matrix = mModel.mPose.mMtx;
+        atn::Matrix3x4 matrix = mModel.GetMatrix();
         matrix.Translate(0.0f, 0.5f, 3.7f);
         mArrowModel->SetMatrix(matrix);
         mArrowModel->CalcMatrixStack(0, 0);

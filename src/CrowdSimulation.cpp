@@ -26,7 +26,7 @@ CrowdSimulation::CrowdSimulation(atn::Task* parent, atn::SimpleArray<CrowdType>*
     unsigned int count = 0;
     int sceneNo = -1;
     if (GameTask::instance_ != 0) {
-        sceneNo = GameTask::instance_->mSceneNo;
+        sceneNo = GameTask::instance_->GetSceneNo();
     }
 
     for (unsigned int i = 0; i < mTypes->size(); i++) {
@@ -105,7 +105,7 @@ void CrowdSimulation::Execute() {
                 }
             }
         } else {
-            person.mPosition = person.mNpc->mPosition;
+            person.mPosition = person.mNpc->GetPosition();
         }
     }
 }

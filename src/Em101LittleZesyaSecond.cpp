@@ -29,9 +29,9 @@ inline void Em101LittleZesyaSecond::ResetAction() {
 }
 
 inline void Em101LittleZesyaSecond::EndCamera(GameTask* game) {
-    game->mCamera.mTarget = 0;
-    game->mCamera.mActionParamChange.mState = 0;
-    game->mCamera.mAttention.mEnable = false;
+    game->GetCamera().SetTargetChara(0);
+    game->GetCamera().GetActionParamChange()->mState = 0;
+    game->GetCamera().GetAttention().mEnable = false;
     mCameraActive = 0;
 }
 
@@ -57,7 +57,7 @@ inline void Em101LittleZesyaSecond::StartAttack() {
         mModel.SetMotionSpeed(0, 0.9f);
     }
     mHitCount = 0;
-    atn::Vector3 direction = mTarget->mPosition - mPosition;
+    atn::Vector3 direction = mTarget->GetPosition() - mPosition;
     direction.Normalize();
     mRotation.y = atn::GetRotationFromDirection(direction).y;
 }
@@ -321,7 +321,7 @@ void Em101LittleZesyaSecond::DamagedSub(AttackInfo& info) {
         }
     }
     mDamagedCount++;
-    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+    if (mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
         StartDefeat();
     }
 }
@@ -465,7 +465,7 @@ void Em101LittleZesyaSecond::UpdateLightSword() {
 
 void Em101LittleZesyaSecond::UpdateChargeSlash() {
     GameTask* game = GameTask::instance_;
-    GameCamera* camera = &game->mCamera;
+    GameCamera* camera = &game->GetCamera();
     if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         switch (mCtrlModeSub) {
             case CTRL_SUB_CHARGE:
@@ -476,20 +476,20 @@ void Em101LittleZesyaSecond::UpdateChargeSlash() {
                 atn::Vector3 position = mPosition;
                 position.y += 15.0f;
                 if (mCameraActive == 0) {
-                    GameCamera::Param param = camera->mDefaultParam;
+                    GameCamera::Param param = camera->GetDefaultParam();
                     param.mPitch = -0.43633232f;
                     param.mAngleOfView = (float)M_PI / 4;
                     param.mLength = 15.0f;
                     param.mOffsetY = 8.0f;
-                    camera->mTarget = this;
+                    camera->SetTargetChara(this);
                     camera->StartParamChange(param, 0.05f);
                     atn::Vector3 attention = mPosition;
                     attention.y += 25.0f;
                     camera->StartAttention(attention);
                     mCameraActive = 1;
                 } else {
-                    camera->mTarget = this;
-                    camera->mAttention.mPosition = position;
+                    camera->SetTargetChara(this);
+                    camera->GetAttention().mPosition = position;
                 }
                 break;
             }
@@ -532,10 +532,10 @@ void Em101LittleZesyaSecond::GetAppearPosition(atn::Vector3& position, float& an
     if (mTarget == 0) {
         return;
     }
-    atn::Vector3 direction = mTarget->mPosition - mWarpCenterPoint;
+    atn::Vector3 direction = mTarget->GetPosition() - mWarpCenterPoint;
     direction.Normalize();
     if (mWarpBehindTarget == 1) {
-        position = mTarget->mPosition +
+        position = mTarget->GetPosition() +
                    -direction * (mNormalAttack->mEffect.mRange + mStatus.mBaseParam.mRange) * 0.75f;
         position.y += 100.0f;
     } else {
@@ -549,9 +549,9 @@ void Em101LittleZesyaSecond::GetAppearPosition(atn::Vector3& position, float& an
     if (gColliList->FindSegmentHit(&entry, position, end, atn::ColliList::QUERY_NO_CHARA, &mColliCapsule, 0)) {
         position = entry.mPosition;
     }
-    int no = GameTask::instance_->mScene->FindMovePoint(position, 0, 0, 0, -1.0f, 1);
-    position = GameTask::instance_->mScene->mMovePointList[no - 1].mPosition;
-    angle = atn::GetRotationFromDirection(mTarget->mPosition - position).y;
+    int no = GameTask::instance_->GetCurrentScene()->FindMovePoint(position, 0, 0, 0, -1.0f, 1);
+    position = GameTask::instance_->GetCurrentScene()->mMovePointList[no - 1].mPosition;
+    angle = atn::GetRotationFromDirection(mTarget->GetPosition() - position).y;
 }
 
 int Em101LittleZesyaSecond::GetMagicGuardType(CharaTask* attacker, const db::Skill* skill, const atn::Vector3& position,

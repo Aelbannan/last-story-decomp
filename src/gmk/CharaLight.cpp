@@ -116,8 +116,8 @@ void CharaLight::Execute() {
         }
     }
     if (mChara != 0) {
-        mLight.mCenter.x = mChara->mPosition.x;
-        mLight.mCenter.y = mChara->mPosition.z;
+        mLight.mCenter.x = mChara->GetPosition().x;
+        mLight.mCenter.y = mChara->GetPosition().z;
         mLight.mDirection = atn::Vector3(0.0f, 0.0f, 0.0f);
     } else {
         mLight.mCenter.x = mPosition.x;

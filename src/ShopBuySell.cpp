@@ -481,7 +481,7 @@ void ShopBuySell::DrawPartyStatus(int itemId) {
         mStatusBase->MeltTask();
         int row = 0;
         DrawMemberStatus(itemId, 0, row++);
-        const db::MemberTable* member = db::GetMember(GameTask::instance_->mSceneNo);
+        const db::MemberTable* member = db::GetMember(GameTask::instance_->GetSceneNo());
         if (member != 0) {
             for (unsigned int i = 1; i < db::NUM_MEMBERS; i++) {
                 if (member->mCampMembers[i] != 0) {

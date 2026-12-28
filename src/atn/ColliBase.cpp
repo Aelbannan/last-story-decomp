@@ -492,7 +492,7 @@ int ColliTree::DrawEdges(int color, int attrColor, int unused) {
 
 int ColliTree::DrawNodeEdges(int unused1, int unused2, int count, ColliTreeNode* node, int unusedColor, int attrColor,
                              int unused3) {
-    if (RenderManager::instance_->mCamera.mFrustum.IsVisible(node->mBox) == 0) {
+    if (RenderManager::instance_->GetCamera().GetFrustum().IsVisible(node->mBox) == 0) {
         return count;
     }
     ColliTreeItem** items = node->mItems;

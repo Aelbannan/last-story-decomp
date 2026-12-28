@@ -45,8 +45,8 @@ void GameActionCamera::SetTarget(int type, CharaTask* chara, const atn::Vector3&
     mChara = chara;
     mTargetPosition = position;
     mTargetPosition.y += mOffsetY;
-    mCharaPosition = chara->mPosition;
-    mCharaRotation = chara->mRotation;
+    mCharaPosition = chara->GetPosition();
+    mCharaRotation = chara->GetRotation();
 }
 
 // 0x8037865C
@@ -88,7 +88,7 @@ void GameActionCamera::Start(int frame) {
         }
         break;
     case TYPE_CHARA:
-        target = mChara->mPosition;
+        target = mChara->GetPosition();
         target.y += mOffsetY;
         position.Set(0.0f, 0.0f, mLength);
         position.Transform(atn::RotMatrixY(2.0f * (float)M_PI * RANDOM_RATE()));
@@ -228,7 +228,7 @@ static float FindVisibleAngle(const atn::XSCameraAnimation* anim, const atn::Vec
 
 // Inlined in 0x803792F0; the name is descriptive.
 inline const atn::Vector3& GameActionCamera::GetPosition() const {
-    return mChara ? mChara->mPosition : mCharaPosition;
+    return mChara ? mChara->GetPosition() : mCharaPosition;
 }
 
 // 0x803792F0
@@ -242,9 +242,9 @@ void GameActionCamera::Update() {
     float angle = mAngleOfView;
     if (mMoveRestFrame > 0) {
         if (mMoveRestFrame == mMoveFrame) {
-            mMoveTarget = PlayerManager::instance_->GetCharaTop()->mModel.GetMatrix().GetTranslation();
+            mMoveTarget = PlayerManager::instance_->GetCharaTop()->GetModel()->GetMatrix().GetTranslation();
             mMoveTarget.y += mOffsetY;
-            mStartTarget = mChara->mModel.GetMatrix().GetTranslation();
+            mStartTarget = mChara->GetModel()->GetMatrix().GetTranslation();
             mStartTarget.y += mOffsetY;
             atn::Vector3 direction = mStartPosition - mStartTarget;
             atn::DirectionToRotation(direction);
@@ -254,7 +254,7 @@ void GameActionCamera::Update() {
             mMovePosition += mMoveTarget;
             if (!mIsBirdViewRotationSet) {
                 direction.Set(0.0f, 0.0f, 1.0f);
-                atn::Matrix3x4 matrix = atn::GetRotationMatrix(mChara->mModel.GetMatrix());
+                atn::Matrix3x4 matrix = atn::GetRotationMatrix(mChara->GetModel()->GetMatrix());
                 direction.Transform(matrix);
                 float rotation = 0.0f;
                 direction.y = 0.0f;
@@ -269,7 +269,7 @@ void GameActionCamera::Update() {
                 mIsBirdViewRotationSet = 1;
             }
         }
-        target = mChara->mModel.GetMatrix().GetTranslation();
+        target = mChara->GetModel()->GetMatrix().GetTranslation();
         target.y += mOffsetY;
         float rate =
             0.5f * sinf(0.5f * ((float)M_PI * (2.0f * ((float)(mMoveFrame - mMoveRestFrame) / mMoveFrame) - 1.0f))) +
@@ -283,7 +283,7 @@ void GameActionCamera::Update() {
         switch (mType) {
         case TYPE_HIT:
             if (mFrame < 20) {
-                target = mChara->mModel.GetMatrix().GetTranslation();
+                target = mChara->GetModel()->GetMatrix().GetTranslation();
                 target.y += mOffsetY;
                 position = mCamera.GetPosition();
                 mMoveTarget = target;
@@ -308,7 +308,7 @@ void GameActionCamera::Update() {
             break;
         case TYPE_CHARA:
             if (mFrame < 160) {
-                target = mChara->mModel.GetMatrix().GetTranslation();
+                target = mChara->GetModel()->GetMatrix().GetTranslation();
                 target.y += mOffsetY;
                 float stickX = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0);
                 float stickY = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_1, 0);
@@ -359,14 +359,14 @@ void GameActionCamera::Update() {
                     angle *= atn::Lerp(1.0f, 0.3f, rate);
                     position.y += 2.0f * rate;
                     target.y += 2.5f * rate;
-                    atn::RenderConfig::instance_->mFrameSpeed = 0.5f;
+                    atn::RenderConfig::instance_->SetFrameStep(0.5f);
                 }
                 AvoidWall(position, mCharaPosition + atn::Vector3(0.0f, 5.0f, 0.0f), lastPosition, mFrame > 0);
                 up.Transform(atn::RotMatrixZ(atn::math::DegreeToRadian(anim->GetRotation(frame).z)));
                 if ((mNextXsca && mFrame > anim->GetEndFrame() - 30.0f) ||
                     (!mNextXsca && mFrame > anim->GetEndFrame())) {
                     if (mChara->mSkill && mChara->mSkill->mId == db::SKILL_ID_BIG_BANG) {
-                        atn::RenderConfig::instance_->mFrameSpeed = 1.0f;
+                        atn::RenderConfig::instance_->SetFrameStep(1.0f);
                     }
                     if (mNextXsca) {
                         mXsca = 0;
@@ -503,22 +503,22 @@ void GameActionCamera::Update() {
                 }
             }
             mMotionChara = mChara;
-            atn::Model& model = mMotionChara->mModel;
-            if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
+            atn::Model* model = mMotionChara->GetModel();
+            if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
                 if (gManager2) {
-                    mMotionChara->mModel.SetMotion(0, mMotionChara->mBaseMotions[0], 0.0f, 1, 0, 0.1f, 1);
-                } else if (mMotionChara->mParam->mJobType == CharaParam::JOB_TYPE_DOUBLE_SWORD) {
-                    mMotionChara->mModel.SetMotion(0, 4, 1.0f, 1, 0, 0.1f, 1);
-                } else if (mMotionChara->mCharaId == db::CHARA_ID_ELZA) {
-                    mMotionChara->mModel.SetMotion(0, 5, 1.0f, 1, 0, 0.1f, 1);
+                    mMotionChara->GetModel()->SetMotion(0, mMotionChara->GetBaseMotions(0), 0.0f, 1, 0, 0.1f, 1);
+                } else if (mMotionChara->GetParam()->mJobType == CharaParam::JOB_TYPE_DOUBLE_SWORD) {
+                    mMotionChara->GetModel()->SetMotion(0, 4, 1.0f, 1, 0, 0.1f, 1);
+                } else if (mMotionChara->GetCharaId() == db::CHARA_ID_ELZA) {
+                    mMotionChara->GetModel()->SetMotion(0, 5, 1.0f, 1, 0, 0.1f, 1);
                 } else {
-                    mMotionChara->mModel.SetMotion(0, 3, 1.0f, 1, 0, 0.1f, 1);
+                    mMotionChara->GetModel()->SetMotion(0, 3, 1.0f, 1, 0, 0.1f, 1);
                 }
             }
             mMotionChara->mMotionCommand.Update();
-            mMotionChara->mModel.SetMotionSpeed(0, 1.0f);
-            mMotionChara->mModel.UpdateMotion(1);
-            mMotionChara->mModel.CalcMatrixStack(0);
+            mMotionChara->GetModel()->SetMotionSpeed(0, 1.0f);
+            mMotionChara->GetModel()->UpdateMotion(1);
+            mMotionChara->GetModel()->CalcMatrixStack(0);
             mMotionChara->UpdateEquipModels(10.0f);
             if (!started && mIsMessageStarted && GameVoice::instance_) {
                 GameVoice::instance_->PlayBattleVoice(mMotionChara, db::VoiceTable::VOICE_LEVEL_UP_1, 15, 1.0f, 10.0f);
@@ -535,13 +535,13 @@ void GameActionCamera::Update() {
             } else {
                 mFrame++;
                 if (mFrame >= 3 && mFrame < endFrame - 5 && mCharaInfos[mCharaInfoIndex].mSkillNum <= 0 &&
-                    Config::instance_->mKeyInput.Press(CharaPadData::ACTION_DECIDE) && !gManager2) {
+                    Config::instance_->GetKeyInput().Press(CharaPadData::ACTION_DECIDE) && !gManager2) {
                     mFrame = endFrame - 5;
                 }
                 if (GameUI::Order()->HasNewSkill()) {
                     if (mFrame == endFrame - 5) {
                         if (GameUI::Order()->HasNewSkill()) {
-                            if (Config::instance_->mKeyInput.Press(CharaPadData::ACTION_DECIDE) || gManager2) {
+                            if (Config::instance_->GetKeyInput().Press(CharaPadData::ACTION_DECIDE) || gManager2) {
                                 mFrame = endFrame - 5;
                             } else {
                                 mFrame = endFrame - 6;
@@ -598,13 +598,13 @@ void GameActionCamera::Update() {
             }
             for (unsigned int i = 0; i < mCharaInfos.size(); i++) {
                 CharaTask* chara = mCharaInfos[i].mChara;
-                if (chara->mModel.GetMotionFrame(0) >= chara->mModel.GetMotionEndFrame(0)) {
-                    chara->mModel.SetMotion(0, chara->mBaseMotions[0], 0.0f, 1, 0, 0.05f, 1);
+                if (chara->GetModel()->GetMotionFrame(0) >= chara->GetModel()->GetMotionEndFrame(0)) {
+                    chara->GetModel()->SetMotion(0, chara->GetBaseMotions(0), 0.0f, 1, 0, 0.05f, 1);
                 }
                 chara->mMotionCommand.Update();
-                chara->mModel.SetMotionSpeed(0, 1.0f);
-                chara->mModel.UpdateMotion(1);
-                chara->mModel.CalcMatrixStack(0);
+                chara->GetModel()->SetMotionSpeed(0, 1.0f);
+                chara->GetModel()->UpdateMotion(1);
+                chara->GetModel()->CalcMatrixStack(0);
                 chara->UpdateEquipModels(10.0f);
                 if (i == 0 && !started && mIsMessageStarted && GameVoice::instance_) {
                     GameVoice::instance_->PlayBattleVoice(chara, db::VoiceTable::VOICE_LEVEL_UP_1, 15, 1.0f, 10.0f);

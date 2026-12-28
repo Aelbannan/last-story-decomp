@@ -83,7 +83,7 @@ static void StretchTexture(GXTexObj* source, unsigned char* destination, int wid
     GXLoadTexMtxImm(matrix.m, GX_TEXMTX0, GX_MTX_2x4);
     GXLoadTexMtxImm(radialMatrix.m, GX_TEXMTX1, GX_MTX_2x4);
     GraphicsDevice::instance_->LoadTexObj(source, 0);
-    GraphicsDevice::instance_->LoadTexObj(&sRadial.mTexObj, 1);
+    GraphicsDevice::instance_->LoadTexObj(sRadial.GetTexObj(), 1);
     GXSetTevSwapModeTable(GX_TEV_SWAP0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
     GXColor quarter = {0x3F, 0x3F, 0x3F, 0x3F};
     GXSetTevKColor(GX_KCOLOR0, quarter);
@@ -135,17 +135,17 @@ static void ClearTexture(Texture* texture, float) {  // 0x800AECD4, name descrip
     data[width * height - 1] = 0xFF;
     EncodeTexture(texture->mBuffer, texture->GetFormat(), texture->GetWidth(),
                   texture->GetHeight());
-    GXInitTexObj(&texture->mTexObj, texture->mBuffer, texture->GetWidth(),
+    GXInitTexObj(texture->GetTexObj(), texture->mBuffer, texture->GetWidth(),
                  texture->GetHeight(), texture->GetFormat(), GX_CLAMP, GX_CLAMP,
                  GX_FALSE);
-    GXInitTexObjLOD(&texture->mTexObj, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+    GXInitTexObjLOD(texture->GetTexObj(), GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
 }
 
 PostFxGodRay::PostFxGodRay()
     : mSettings(0), mColor(0.0f, 0.0f, 0.0f, 0.0f), mUnk68(0.0f), mPosition(0.5f, 0.5f), mStrength(0.0f) {
     mDofDepthRamp.Create(256, 256, GX_TF_I8, 1, "DoFDepthRamp");
     ClearTexture(&mDofDepthRamp, mUnk68);
-    mSettings = &RenderConfig::instance_->mGodRay;
+    mSettings = &RenderConfig::instance_->GetGodRay();
 }
 
 int PostFxGodRay::IsEnabled() const {
@@ -157,7 +157,7 @@ void PostFxGodRay::Update() {
     mSettings = &RenderConfig::Order()->GetGodRay();
     const Scene* scene = render->FindCameraScene();
     if (scene->mHasGodRay != 0) {
-        mSettings = &scene->mGodRay;
+        mSettings = &scene->GetGodRay();
     }
     float width = GraphicsDevice::Order()->GetWidth();
     float height = GraphicsDevice::Order()->GetHeight();
@@ -264,7 +264,7 @@ void PostFxGodRay::Render(RenderManager* render) {
         GXSetNumTexGens(3);
         GXSetNumChans(1);
         GXSetNumIndStages(1);
-        GraphicsDevice::instance_->LoadTexObj(&RenderManager::instance_->mFrameBuffer.mTexObj, 2);
+        GraphicsDevice::instance_->LoadTexObj(RenderManager::instance_->GetFrameBuffer().GetTexObj(), 2);
         GXSetTexCoordGen(GX_TEXCOORD2, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     } else {
         GXSetNumTevStages(1);
@@ -273,7 +273,7 @@ void PostFxGodRay::Render(RenderManager* render) {
         GXSetNumIndStages(1);
     }
     GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-    GraphicsDevice::instance_->LoadTexObj(&mDofDepthRamp.mTexObj, 0);
+    GraphicsDevice::instance_->LoadTexObj(mDofDepthRamp.GetTexObj(), 0);
     GraphicsDevice::instance_->LoadTexObj(&RenderManager::instance_->mDepthTexture, 1);
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     GXSetTexCoordGen(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
@@ -373,13 +373,13 @@ void PostFxGodRay::Render(RenderManager* render) {
     GXSetTevDirect(GX_TEVSTAGE1);
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     GXSetTexCoordGen(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
-    GraphicsDevice::instance_->LoadTexObj(&RenderManager::instance_->mFrameBuffer.mTexObj, 0);
+    GraphicsDevice::instance_->LoadTexObj(RenderManager::instance_->GetFrameBuffer().GetTexObj(), 0);
     GraphicsDevice::instance_->LoadTexObj(&mBrightTexObj, 1);
     GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_COPY);
     GraphicsDevice::instance_->SetViewport(0, 0, screenWidth, screenHeight);
     RenderManager::instance_->DrawFullScreen();
 
-    if (RenderConfig::instance_->mGodRay.mDebug != 0) {
+    if (RenderConfig::instance_->GetGodRay().mDebug != 0) {
         DrawHelper::instance_->DrawD2(16.0f, 16.0f, 0.0f, screenWidth / 3.0f, screenHeight / 3.0f, 0xFFFFFFFF,
                                       &RenderManager::instance_->mDepthTexture, false);
         DrawHelper::instance_->DrawD2(16.0f, 32.0f + screenHeight / 3.0f, 0.0f, screenWidth / 3.0f,

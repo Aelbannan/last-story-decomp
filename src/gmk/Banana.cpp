@@ -69,7 +69,7 @@ void Banana::Execute() {
     if (mState == STATE_OFF || mPoint->mEnable == 0) {
         return;
     }
-    atn::Vector3 diff = atn::RenderManager::instance_->mCamera.GetPosition() - mPosition;
+    atn::Vector3 diff = atn::RenderManager::instance_->GetCamera().GetPosition() - mPosition;
     if (diff.GetSquareLength() > 250000.0f && mState == STATE_ON_GROUND) {
         return;
     }

@@ -572,7 +572,7 @@ void D2AMpMenu::Execute() {
     case STATE_PLAY:
         if (Config::instance_->GetKeyInput().Press(CharaPadData::ACTION_MESSAGE_LIST) && gManager2->IsPlayState() &&
             gD2AMpMenuMessageList != 0 &&
-            gD2AMpMenuMessageList->IsEnd() && (gManager2->mState != MP::STATE_PLAY || gManager2->GetPlayStep() == 0)) {
+            gD2AMpMenuMessageList->IsEnd() && (!gManager2->IsPlaying() || gManager2->GetPlayStep() == 0)) {
             PlaySystemSe(10);
             gD2AMpMenuMessageList->SetState(D2AMpMenuMessageList::STATE_START);
         }
@@ -874,7 +874,7 @@ void D2AMpMenu::SetMode(int mode, int gameMode) {
         unsigned char* session = gNetManager->GetSessionMode();
         if (session != 0) {
             session[0] = gManager2->GetConnectType();
-            session[1] = gManager2->mGameMode;
+            session[1] = gManager2->GetMode();
             gNetManager->SetSessionMode(session);
         }
     }
