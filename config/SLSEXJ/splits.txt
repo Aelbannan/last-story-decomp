@@ -1814,7 +1814,7 @@ Em204Mulue.cpp:
 
 Em204BigMulue.cpp:
 	.text       start:0x802AC364 end:0x802B23E8
-	.rodata     start:0x80746288 end:0x80746570
+	.rodata     start:0x80746288 end:0x8074656B
 	.data       start:0x80785E58 end:0x807860A0
 	.sdata2     start:0x80883F30 end:0x80884020
 

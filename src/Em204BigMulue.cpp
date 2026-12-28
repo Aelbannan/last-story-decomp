@@ -1018,7 +1018,8 @@ void Em204BigMulue::fn_802B1B08(int enable) {
     }
 }
 
-void Em204BigMulue::ShootSting(const atn::Vector3& target) {
+// Returns whether there was a free bullet; the caller does not use it. The result is inferred from the code of 0x802B1B50.
+bool Em204BigMulue::ShootSting(const atn::Vector3& target) {
     Bullet* bullet = BattleTask::instance_->fn_801010A0();
     if (bullet != 0) {
         atn::Vector3 position = GetModel()->GetNodeMatrix("hips")->GetTranslation();
@@ -1029,7 +1030,9 @@ void Em204BigMulue::ShootSting(const atn::Vector3& target) {
         param.mUnk08 = 0;
         param.mSkill = mStingID;
         bullet->fn_8010EE78(param, position, direction, this, -1, 0, -1.0f);
+        return true;
     }
+    return false;
 }
 
 void Em204BigMulue::fn_802B1B50(int fire) {
@@ -1042,11 +1045,10 @@ void Em204BigMulue::fn_802B1B50(int fire) {
     }
     atn::SE::Play("SE_EM204_014", mPosition, 1.0f, 0, -1);
     for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
-        if (!player->IsActiveChara()) {
-            continue;
+        if (player->IsUnkD()) {
+            atn::Vector3 target = player->GetModel()->GetNodeMatrix("hips")->GetTranslation();
+            ShootSting(target);
         }
-        atn::Vector3 target = player->GetModel()->GetNodeMatrix("hips")->GetTranslation();
-        ShootSting(target);
     }
 }
 
