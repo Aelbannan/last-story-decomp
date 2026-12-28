@@ -5,17 +5,17 @@
 #include "atn/GraphicsDevice.h"
 #include "atn/IRender.h"
 #include "atn/IRenderLayer.h"
+#include "atn/Layer3D.h"
 #include "atn/Layer2D.h"
+#include "atn/LayerPrerender.h"
+#include "atn/LayerZPrePass.h"
 #include "atn/Layer2D3D.h"
 #include "atn/Layer2DBlur.h"
-#include "atn/Layer3D.h"
 #include "atn/LayerOcclusionCPU.h"
 #include "atn/LayerPost3D.h"
 #include "atn/LayerPostFx.h"
-#include "atn/LayerPrerender.h"
 #include "atn/LayerReflect.h"
 #include "atn/LayerShadow.h"
-#include "atn/LayerZPrePass.h"
 #include "atn/Light.h"
 #include "atn/LightList.h"
 #include "atn/Material.h"
@@ -782,7 +782,5 @@ float RenderManager::fn_800C169C(const AABB& box) const {
 Scene* RenderManager::fn_800C16B4() const {
     return sMainScene;
 }
-
-void RenderManager::fn_800C16BC() {}
 
 }  // namespace atn

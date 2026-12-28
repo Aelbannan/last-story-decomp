@@ -775,7 +775,7 @@ void Em403WarLion::fn_803267E8() {
                         atn::Vector3 start = mPosition;
                         start.y += 10.0f;
                         atn::Vector3 end = start + difference.GetNormalize() * 500.0f;
-                        if (fn_801404F8()->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0)) {
+                        if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0)) {
                             entry.mUnk04 -= difference.GetNormalize() * mUnk614.mRadius;
                             if ((entry.mUnk04 - start).fn_8000D3A4() > 80.0f) {
                                 mUnk1500 = entry.mUnk04;
@@ -795,7 +795,7 @@ void Em403WarLion::fn_803267E8() {
                         atn::Vector3 start = mPosition;
                         start.y += 10.0f;
                         atn::Vector3 end = start + difference.GetNormalize() * 500.0f;
-                        if (fn_801404F8()->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0)) {
+                        if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0)) {
                             entry.mUnk04 -= difference.GetNormalize() * mUnk614.mRadius;
                             if ((entry.mUnk04 - start).fn_8000D3A4() > 60.0f) {
                                 mUnk1500 = entry.mUnk04;
@@ -847,7 +847,7 @@ void Em403WarLion::fn_803267E8() {
                 start.y += 10.0f;
                 atn::Vector3 end = target;
                 end.y += 10.0f;
-                if (fn_801404F8()->fn_8004ECC0(0, start, end, 0x80000000, &mColliCapsule, 0) == 0) {
+                if (atn::ColliList::GetInstance()->fn_8004ECC0(0, start, end, 0x80000000, &mColliCapsule, 0) == 0) {
                     mUnk14CC = 4;
                     fn_80327A64();
                 }

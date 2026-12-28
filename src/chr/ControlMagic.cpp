@@ -94,7 +94,7 @@ ControlChant::ControlChant(CharaTask* owner, CharaTask* target, const atn::Vecto
     atn::Vector3 end(mOwner->GetPosition());
     start.y += 5.0f;
     end.y -= 60.0f;
-    if (fn_801404F8()->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0) != 0) {
+    if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0) != 0) {
         mUnk14 = entry.mUnk04;
     }
     GameUI::instance_->fn_803E2110(0, mOwner);
@@ -196,18 +196,18 @@ int ControlChant::VFunc01() {
                     unsigned int mask = 0x80000002;
                     float range = skill != 0 ? skill->mEffect.mUnk44 : 1.0f;
                     end -= direction * range * 0.8f;
-                    if (length > range && fn_801404F8()->fn_8004ECC0(0, start, end, 0x80000002, 0, 0) != 0) {
+                    if (length > range && atn::ColliList::GetInstance()->fn_8004ECC0(0, start, end, 0x80000002, 0, 0) != 0) {
                         atn::Vector3 side(direction.fn_8013C394(atn::Vector3(0.0f, 1.0f, 0.0f)));
                         end = mUnk08 - side * range * 0.8f;
                         direction = end - start;
                         direction.fn_800F7FF0();
                         end -= direction;
-                        if (fn_801404F8()->fn_8004ECC0(0, start, end, mask, 0, 0) != 0) {
+                        if (atn::ColliList::GetInstance()->fn_8004ECC0(0, start, end, mask, 0, 0) != 0) {
                             end = mUnk08 + side * range * 0.8f;
                             direction = end - start;
                             direction.fn_800F7FF0();
                             end -= direction;
-                            if (fn_801404F8()->fn_8004ECC0(0, start, end, mask, 0, 0) != 0) {
+                            if (atn::ColliList::GetInstance()->fn_8004ECC0(0, start, end, mask, 0, 0) != 0) {
                                 isClear = 0;
                             } else {
                                 mUnk08 = end + direction;

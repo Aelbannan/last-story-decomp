@@ -141,7 +141,7 @@ void FlamingArrow::LoopExecute() {
             atn::Vector3 start(mArrows[i].mUnk3D4);
             atn::Vector3 end(mArrows[i].mUnk3D4 + mArrows[i].mUnk3E0);
             atn::ColliEntry entry;
-            if (fn_801404F8()->fn_8004ED34(&entry, start, end, 0x80000004, 0, 0) != 0) {
+            if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, 0x80000004, 0, 0) != 0) {
                 mArrows[i].mUnk3D4 = entry.mUnk04;
                 mArrows[i].mUnk3D0 = 2;
                 mArrows[i].mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);

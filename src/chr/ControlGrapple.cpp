@@ -146,7 +146,7 @@ int ControlGrappleThrown::VFunc01() {
         move.fn_80011410(atn::EulerMatrix(mOwner->GetDirection()));
         atn::ColliEntry entry;
         atn::Sphere sphere = mOwner->fn_80176548(mOwner->GetPosition());
-        fn_801404F8()->fn_8004D388(&entry, sphere.mCenter, move, sphere.mRadius, 0x80000000,
+        atn::ColliList::GetInstance()->fn_8004D388(&entry, sphere.mCenter, move, sphere.mRadius, 0x80000000,
                                    mOwner->GetColliCapsule(), 0);
         atn::Vector3 position;
         position = entry.mPosition;

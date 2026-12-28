@@ -1173,7 +1173,7 @@ void GameCamera::fn_80382A1C(const CharaTask* player) {
     direction.fn_80011410(atn::EulerMatrix(rotation));
     position = direction + target;
 
-    if (fn_801404F8()->fn_8004ED34(&entry, target, position, 0x80000008, 0, 0)) {
+    if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, target, position, 0x80000008, 0, 0)) {
         atn::Vector3 hitOffset = target - entry.mPosition;
         if (hitOffset.GetSquareLength() > 0.0001f) {
             position = entry.mPosition;
@@ -1189,7 +1189,7 @@ void GameCamera::fn_80382A1C(const CharaTask* player) {
             position = atn::Lerp(mCamera.GetPosition(), position, 1.0f - mUnk880 / 10.0f);
         }
     }
-    if (fn_801404F8()->fn_8004D388(&entry, position, lbl_807C7030, 3.0f, 0x80000008, 0, 0)) {
+    if (atn::ColliList::GetInstance()->fn_8004D388(&entry, position, lbl_807C7030, 3.0f, 0x80000008, 0, 0)) {
         position = entry.mPosition;
     }
 

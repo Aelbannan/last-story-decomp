@@ -582,7 +582,7 @@ void Em316LaserSphere::fn_8031958C() {
         atn::ColliEntry entry;
         atn::Vector3 start(mPosition);
         atn::Vector3 target = start + mUnk155C * 1000.0f;
-        if (fn_801404F8()->fn_8004ED34(&entry, start, target, 0x80000004, 0, 0)) {
+        if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, target, 0x80000004, 0, 0)) {
             end = entry.mUnk04;
         } else {
             end = target;

@@ -3636,7 +3636,7 @@ void GameTask::fn_80371790() {
                         start.y += 5.0f;
                         atn::Vector3 direction(0.0f, 0.0f, 1.0f);
                         direction.fn_80011410(atn::RotMatrixY(rotation.y));
-                        if (fn_801404F8()->fn_8004ED34(0, start, start + direction * 20.0f, 0x80000008, 0, 0) == 0) {
+                        if (atn::ColliList::GetInstance()->fn_8004ED34(0, start, start + direction * 20.0f, 0x80000008, 0, 0) == 0) {
                             break;
                         }
                         rotation.y = atn::NormalizeAngle(rotation.y + (float)M_PI / 2);
@@ -3797,7 +3797,7 @@ void GameTask::fn_803729B4(CharaTask* chara) {
             atn::Vector3 direction(0.0f, 0.0f, 1.0f);
             direction.fn_80011410(atn::RotMatrixY(rotation.y));
             atn::Vector3 end = start + direction * 20.0f;
-            if (fn_801404F8()->fn_8004ED34(0, start, end, 0x80000008, 0, 0) == 0) {
+            if (atn::ColliList::GetInstance()->fn_8004ED34(0, start, end, 0x80000008, 0, 0) == 0) {
                 break;
             }
             rotation.y = atn::NormalizeAngle((float)M_PI / 2 + rotation.y);

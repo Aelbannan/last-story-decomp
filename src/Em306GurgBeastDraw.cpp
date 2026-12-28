@@ -653,7 +653,7 @@ void Em306GurgBeast::vfunc64() {
                 atn::Vector3 move = mUnk14D8 * distance;
                 move *= step;
                 atn::ColliEntry entry;
-                fn_801404F8()->fn_8004D388(&entry, mUnk614.mCenter, move, mUnk614.mRadius, 0x80, &mColliCapsule, 0);
+                atn::ColliList::GetInstance()->fn_8004D388(&entry, mUnk614.mCenter, move, mUnk614.mRadius, 0x80, &mColliCapsule, 0);
                 mPosition = entry.mPosition;
                 mPosition -= mUnk5A4;
                 mPosition.y -= mUnk614.mRadius;

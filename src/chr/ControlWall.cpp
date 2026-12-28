@@ -95,7 +95,7 @@ int ControlWallUp::VFunc01() {
         atn::Vector3 end(mUnk08);
         end.y += 10.0f;
         atn::ColliEntry entry;
-        if (fn_801404F8()->fn_8004ED34(&entry, start, end, 0x80000020, 0, 0) != 0) {
+        if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, 0x80000020, 0, 0) != 0) {
             BattleTask::GetInstance()->mUnk3E304 = atn::Color(0.6f, 0.6f, 0.6f, 1.0f);
         } else {
             BattleTask::GetInstance()->mUnk3E304 = atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
@@ -129,7 +129,7 @@ int ControlWallUp::VFunc01() {
             top.y += 3.0f;
             bottom.y -= 100.0f;
             unsigned int mask = mOwner->fn_80179D44() | 0x80000000;
-            if (fn_801404F8()->fn_8004ED34(&entry, top, bottom, mask, 0, 0) != 0) {
+            if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, top, bottom, mask, 0, 0) != 0) {
                 mUnk08.y = entry.mUnk04.y;
             }
         }

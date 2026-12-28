@@ -59,7 +59,7 @@ int ControlMountle::VFunc01() {
         start.y = end.y;
         end += mUnk08 * radius;
         unsigned int mask = mOwner->fn_80179D44() | 0x80000000;
-        if (fn_801404F8()->fn_8004ED34(&entry, start, end, mask, 0, 0) != 0) {
+        if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, mask, 0, 0) != 0) {
             position = entry.mUnk04 - mUnk08 * radius;
             position.y = mOwner->GetPosition().y;
             mOwner->SetPosition(position);
@@ -155,7 +155,7 @@ int ControlGuardMountle::VFunc01() {
             end.y += 10.0f;
             start.y = end.y;
             end += mUnk08 * radius;
-            if (fn_801404F8()->fn_8004ED34(&entry, start, end, mOwner->fn_80179D44() | 0x80000000, 0, 0) != 0) {
+            if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, mOwner->fn_80179D44() | 0x80000000, 0, 0) != 0) {
                 position = entry.mUnk04 - mUnk08 * radius;
                 position.y = mOwner->GetPosition().y;
                 mOwner->SetPosition(position);
@@ -168,7 +168,7 @@ int ControlGuardMountle::VFunc01() {
         atn::Vector3 before(mOwner->GetPosition());
         atn::Sphere sphere = mOwner->fn_80176548(mOwner->GetPosition());
         unsigned int mask = mOwner->fn_80179D44();
-        int isHit = fn_801404F8()->fn_8004D388(&entry, sphere.mCenter, move, sphere.mRadius, mask,
+        int isHit = atn::ColliList::GetInstance()->fn_8004D388(&entry, sphere.mCenter, move, sphere.mRadius, mask,
                                                mOwner->GetColliCapsule(), 0);
         atn::Vector3 position;
         position = entry.mPosition;
@@ -224,7 +224,7 @@ ControlWallMountle::ControlWallMountle(CharaTask* owner, const atn::Vector3& dir
     atn::Vector3 end(position + direction);
     start.y = end.y;
     atn::Vector3 normal(-direction);
-    if (fn_801404F8()->fn_8004ED34(&entry, start, end, mOwner->fn_80179D44() | 0x80000000, 0, 0) != 0) {
+    if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, mOwner->fn_80179D44() | 0x80000000, 0, 0) != 0) {
         normal = entry.mUnk28;
     }
     normal.y = 0.0f;
@@ -242,7 +242,7 @@ ControlWallMountle::ControlWallMountle(CharaTask* owner, const atn::Vector3& dir
     start = mUnk2C;
     end = mUnk2C;
     start.y += 35.0f;
-    if (fn_801404F8()->fn_8004ED34(&entry, start, end, mOwner->fn_80179D44() | 0x80000000, 0, 0) != 0) {
+    if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, mOwner->fn_80179D44() | 0x80000000, 0, 0) != 0) {
         mUnk2C = entry.mUnk04;
     } else {
         mUnk2C = mUnk20;
@@ -317,7 +317,7 @@ bool ControlJump::fn_801C2198(atn::Vector3& move, const atn::Vector3& direction)
     end = start + direction * length;
     start.y -= 3.0f;
     end.y -= 3.0f;
-    if (fn_801404F8()->fn_8004ED34(&entry, start, end, mOwner->fn_80179D44() | 0x80000000, 0, 0) != 0 &&
+    if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, mOwner->fn_80179D44() | 0x80000000, 0, 0) != 0 &&
         ((entry.mUnk3C & 0x400) == 0x400 || Config::instance_->mPlayer.mWallMountleTest != 0)) {
         end = entry.mUnk04 - entry.mUnk28 * 5.0f;
         float distance = (end - start).fn_8000D3A4();
@@ -337,7 +337,7 @@ bool ControlJump::fn_801C2198(atn::Vector3& move, const atn::Vector3& direction)
     end = start + direction * length;
     start.y += 3.0f;
     end.y += 3.0f;
-    if (fn_801404F8()->fn_8004ED34(&entry, start, end, mOwner->fn_80179D44() | 0x80000000, 0, 0) != 0 &&
+    if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, mOwner->fn_80179D44() | 0x80000000, 0, 0) != 0 &&
         ((entry.mUnk3C & 0x400) == 0x400 || Config::instance_->mPlayer.mWallMountleTest != 0)) {
         float distance = (entry.mUnk04 - start).fn_8000D3A4();
         move.y = atn::Lerp(1.0f, 2.0f, MIN(1.0f, MAX(0.0f, (distance - 20.0f) / 40.0f)));

@@ -1182,13 +1182,13 @@ void Em202ForestSpider::fn_80279280() {
                                 gmk::ScriptParam param;
                                 param.mState = 4;
                                 gimmick->ScriptTrigger(&param);
-                                fn_801404F8()->fn_8004D124();
+                                atn::ColliList::GetInstance()->fn_8004D124();
                             }
                         }
                     }
                 }
                 atn::ColliEntry entry;
-                if (fn_801404F8()->fn_8004ED34(&entry, start, end, mUnk1900, &mColliCapsule, 0)) {
+                if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, mUnk1900, &mColliCapsule, 0)) {
                     if (entry.mOwner != 0 && entry.mOwner->fn_801A03F4()) {
                         if (entry.mOwner->GetOwner() == thread->mUnk88) {
                             thread->mUnk28.SetTranslation(entry.mPosition);

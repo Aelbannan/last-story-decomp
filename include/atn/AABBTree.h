@@ -12,9 +12,9 @@ namespace atn {
 
 class Frustum;
 
-// Its vtable has the VFunc03 and VFunc05 of IRender (0x80046200, 0x800461FC), like the PostFx classes. The type
-// information at 0x80777510 does not list the base; the reason is unknown.
-class AABBTree : public IRender {
+// Its vtable has the VFunc03 and VFunc05 of IRender (0x80046200, 0x800461FC), but the type information at 0x80777510
+// lists no base: the compiler leaves out private bases, so the inheritance is private.
+class AABBTree : IRender {
 public:
     // Nested names and the scoped_ptr<Node> are in the RSO.
     struct Node {

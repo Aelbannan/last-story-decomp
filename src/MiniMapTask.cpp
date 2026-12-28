@@ -7,7 +7,6 @@
 #include "Unk80081DC8.h"
 #include "atn/Csv.h"
 #include "atn/DrawHelper.h"
-#include "atn/DrawHelper/ComDrawTextureMask.h"
 #include "atn/GraphicsDevice.h"
 #include "atn/IRenderLayer.h"
 #include "atn/Material.h"

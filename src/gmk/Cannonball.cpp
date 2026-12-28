@@ -209,7 +209,7 @@ void Cannonball::LoopExecute() {
             atn::Vector3 start(mPosition);
             start.y += 10.0f;
             atn::Vector3 hit;
-            if (fn_801404F8()->fn_8004ECC0(&hit, start, mPosition, 0x80000020, 0, 0) != 0) {
+            if (atn::ColliList::GetInstance()->fn_8004ECC0(&hit, start, mPosition, 0x80000020, 0, 0) != 0) {
                 mState = 4;
                 SetUnk520(0xFF);
                 mPosition = hit;
@@ -225,7 +225,7 @@ void Cannonball::LoopExecute() {
                 mask |= 0x80000000;
             }
             atn::ColliEntry entry;
-            if (fn_801404F8()->fn_8004ED34(&entry, prevPos, mPosition, mask, mUnk4CC, 0) != 0) {
+            if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, prevPos, mPosition, mask, mUnk4CC, 0) != 0) {
                 if (mPoint->mIntParams[0] == 1) {
                     if (entry.mUnk28.fn_801A03E8(atn::Vector3(0.0f, 1.0f, 0.0f)) < 0.70710677f) {
                         atn::Vector3 n = entry.mUnk28.fn_801A03E8(mUnk4E4) * entry.mUnk28;

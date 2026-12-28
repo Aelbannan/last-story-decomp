@@ -481,9 +481,9 @@ atn/LayerReflect.cpp:
 
 atn/LayerShadow.cpp:
 	.text       start:0x800B6BEC end:0x800B95C4
-	.rodata     start:0x80732ED0 end:0x80732F00
+	.rodata     start:0x80732ED0 end:0x80732EFB
 	.data       start:0x807791A0 end:0x807791E0
-	.sdata2     start:0x80880F78 end:0x80880FB8
+	.sdata2     start:0x80880F78 end:0x80880FB4
 
 atn/RenderConfig.cpp:
 	.text       start:0x800B95C4 end:0x800BC438
@@ -664,10 +664,10 @@ atn/WordWrap.cpp:
 unk/unk_800E0B90.cpp:
 	.text       start:0x800E0A64 end:0x800E2A24
 	.ctors      start:0x8072D2C8 end:0x8072D2CC
-	.rodata     start:0x80735070 end:0x807351F8
-	.data       start:0x807799C0 end:0x80779AD8
+	.rodata     start:0x80735070 end:0x807351F2
+	.data       start:0x807799C0 end:0x80779AD2
 	.bss        start:0x807C7810 end:0x807C7828
-	.sdata      start:0x8087D960 end:0x8087D968
+	.sdata      start:0x8087D960 end:0x8087D962
 	.sbss       start:0x8087F020 end:0x8087F028
 
 AttackInfo.cpp:
@@ -2139,7 +2139,7 @@ GameBgm.cpp:
 
 GameCamera.cpp:
 	.text       start:0x8037D8B8 end:0x803935AC
-	.rodata     start:0x8074E008 end:0x8074E440
+	.rodata     start:0x8074E008 end:0x8074E43A
 	.data       start:0x8078A528 end:0x8078A780
 	.sdata      start:0x8087DCF0 end:0x8087DD38
 	.sdata2     start:0x808858E8 end:0x80885AD0
@@ -2783,8 +2783,8 @@ atn/Loader.cpp:
 	.rodata     start:0x80755610 end:0x80755B88
 	.data       start:0x8078FB70 end:0x8078FBB0
 	.sdata      start:0x8087E050 end:0x8087E058
-	.sbss       start:0x8087F518 end:0x8087F520
-	.sdata2     start:0x80886EC0 end:0x80886EE0
+	.sbss       start:0x8087F518 end:0x8087F51C
+	.sdata2     start:0x80886EC0 end:0x80886EDC
 
 atn/PackFile.cpp:
 	.text       start:0x8046FA18 end:0x80470364
@@ -3042,7 +3042,7 @@ MP/D2AMpMenu.cpp:
 	.data       start:0x80790930 end:0x80790B78
 	.sdata      start:0x8087E0F0 end:0x8087E100
 	.sbss       start:0x8087F598 end:0x8087F5A8
-	.sdata2     start:0x80887308 end:0x80887348
+	.sdata2     start:0x80887308 end:0x80887344
 
 MP/D2AMpMenuCockpit.cpp:
 	.text       start:0x804B4C50 end:0x804B6988
@@ -3653,7 +3653,7 @@ TutorialTask.cpp:
 atn/XSCAObject.cpp:
 	.text       start:0x805BD4BC end:0x805BEAD0
 	.rodata     start:0x80764040 end:0x807640B0
-	.data       start:0x807979E8 end:0x80797A08
+	.data       start:0x807979E8 end:0x80797A02
 
 atn/XSFFile.cpp:
 	.text       start:0x805BEAD0 end:0x805BEEC8
@@ -3872,10 +3872,10 @@ revolution/thp/THPDec.c:
 	.text       start:0x805E4090 end:0x805E7520 align:16
 	.rodata     start:0x807646A8 end:0x80764738
 	.data       start:0x8079BCC8 end:0x8079BD10
-	.bss        start:0x807CAE00 end:0x807CAF50
-	.sdata      start:0x8087E718 end:0x8087E720
-	.sbss       start:0x8087FA40 end:0x8087FB68
-	.sdata2     start:0x808884C8 end:0x808884E8
+	.bss        start:0x807CAE00 end:0x807CAF4C
+	.sdata      start:0x8087E718 end:0x8087E71C
+	.sbss       start:0x8087FA40 end:0x8087FB64
+	.sdata2     start:0x808884C8 end:0x808884E4
 
 revolution/thp/THPAudio.c:
 	.text       start:0x805E7520 end:0x805E7A90
@@ -4843,8 +4843,8 @@ revolution/wud/WUDHidHost.c:
 
 revolution/NdevExi2AD/DebuggerDriver.c:
 	.text       start:0x80674438 end:0x8067476C
-	.sdata      start:0x8087EBE0 end:0x8087EBE8
-	.sbss       start:0x808802D8 end:0x808802F0
+	.sdata      start:0x8087EBE0 end:0x8087EBE1
+	.sbss       start:0x808802D8 end:0x808802EC
 
 revolution/NdevExi2AD/exi2.c:
 	.text       start:0x8067476C end:0x80674EF8

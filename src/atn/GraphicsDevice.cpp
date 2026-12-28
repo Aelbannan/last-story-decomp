@@ -65,9 +65,6 @@ static unsigned short sShownToken;          // 0x8087EEDC
 
 GraphicsDevice* GraphicsDevice::instance_;
 
-static Unk800C16C0* sLight0;  // 0x8087EEE8: arguments of the last call of 0x80074EC8
-static Unk800C16C0* sLight1;  // 0x8087EEEC
-
 static inline BOOL IsQueueEmpty() {
     return sQueue.mTop == QUEUE_EMPTY;
 }
@@ -722,11 +719,12 @@ private:
     }
 };
 
-static void fn_80073194(TevState& state, int flags, Unk800C16C0* light);
-static void fn_80073A6C(TevState& state, int flags);
-static void fn_800742C8(TevState& state, int flags);
-static void fn_800748D8(TevState& state, int flags);
-static void fn_80074B24(TevState& state, const ModelBase::Unk208* projection, int flags);
+// Not static: the destructor record of sPetrify (0x807C6FBC) comes before sNormalToRamp of the function in front of it.
+void fn_80073194(TevState& state, int flags, Unk800C16C0* light);
+void fn_80073A6C(TevState& state, int flags);
+void fn_800742C8(TevState& state, int flags);
+void fn_800748D8(TevState& state, int flags);
+void fn_80074B24(TevState& state, const ModelBase::Unk208* projection, int flags);
 
 TevState::TevState(const MaterialChunk* material, int fixedCoords)
     : mFixedCoords(fixedCoords), mTexMapNum(0), mModelCoordNum(0), mCalcCoordNum(0),
@@ -827,7 +825,7 @@ static inline void SetTexture(int map, const GXTexObj* texture) {
 }
 
 // 0x80073194: adds the picture that a light throws on the ground, for example the shadow of the clouds.
-static void fn_80073194(TevState& state, int flags, Unk800C16C0* light) {
+void fn_80073194(TevState& state, int flags, Unk800C16C0* light) {
     if (light != 0 && 0.0f == light->mUnk0C.x && 0.0f == light->mUnk0C.y) {
         return;
     }
@@ -952,7 +950,7 @@ static void fn_80073194(TevState& state, int flags, Unk800C16C0* light) {
 
 // 0x80073A6C: adds the shadow of LayerShadow. It compares the depth from the light (the ramp of the RenderManager) with
 // the one of the shadow texture.
-static void fn_80073A6C(TevState& state, int flags) {
+void fn_80073A6C(TevState& state, int flags) {
     GXTevSwapSel rampSwap = (GXTevSwapSel)state.AddSwapTable();
     GXTevSwapSel depthSwap = (GXTevSwapSel)state.AddSwapTable();
     GXTevKColorID konst = (GXTevKColorID)state.AddKonst();
@@ -1064,7 +1062,7 @@ static inline Matrix3x4 GetNormalMatrix(const Matrix3x4& matrix) {
 }
 
 // 0x800742C8: adds a projected shadow that ends at the side of an object that is turned away from the light.
-static void fn_800742C8(TevState& state, int flags) {
+void fn_800742C8(TevState& state, int flags) {
     GXTevStageID stage0 = (GXTevStageID)state.AddStage();
     GXTevStageID stage1 = (GXTevStageID)state.AddStage();
     GXTevStageID stage2 = (GXTevStageID)state.AddStage();
@@ -1137,7 +1135,7 @@ static void fn_800742C8(TevState& state, int flags) {
 }
 
 // 0x800748D8: adds a projected shadow in one stage.
-static void fn_800748D8(TevState& state, int flags) {
+void fn_800748D8(TevState& state, int flags) {
     GXTevStageID stage = (GXTevStageID)state.AddStage();
     GXTexMapID map = (GXTexMapID)state.AddTexMap();
     GXTexCoordID coord = (GXTexCoordID)state.AddProjectedCoord();
@@ -1172,7 +1170,7 @@ static void fn_800748D8(TevState& state, int flags) {
 }
 
 // 0x80074B24: mixes the result with a projected texture, the one of petrified characters if there is no other.
-static void fn_80074B24(TevState& state, const ModelBase::Unk208* projection, int flags) {
+void fn_80074B24(TevState& state, const ModelBase::Unk208* projection, int flags) {
     GXTevStageID stage0 = (GXTevStageID)state.AddStage();
     GXTevStageID stage1 = (GXTevStageID)state.AddStage();
     GXTexMapID map = (GXTexMapID)state.AddTexMap();
@@ -1221,6 +1219,9 @@ static void fn_80074B24(TevState& state, const ModelBase::Unk208* projection, in
     }
     GXSetTevAlphaOp(stage1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
 }
+
+static Unk800C16C0* sLight0;  // 0x8087EEE8: arguments of the last call of 0x80074EC8
+static Unk800C16C0* sLight1;  // 0x8087EEEC
 
 void GraphicsDevice::fn_80074EC8(const MaterialChunk* material, int flags, Unk800C16C0* light0, Unk800C16C0* light1,
                                  const ModelBase::Unk208* projection) {

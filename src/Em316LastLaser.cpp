@@ -340,7 +340,7 @@ void Em316LastLaser::fn_8031D350() {
     direction = (mUnk150C - mPosition).GetNormalize();
     atn::Vector3 end = mPosition + direction * 1000.0f;
     atn::ColliEntry entry;
-    if (fn_801404F8()->fn_8004ED34(&entry, mPosition, end, 0x80000004, &mColliCapsule, 0)) {
+    if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, mPosition, end, 0x80000004, &mColliCapsule, 0)) {
         mLaserTrace.fn_8031D6DC(entry.mPosition, entry.mUnk28);
         mRotation = atn::fn_80011034((entry.mPosition - mPosition).GetNormalize());
     } else {

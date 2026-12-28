@@ -196,8 +196,7 @@ private:
 
 // The one ColliList; the original pointer name is unknown.
 extern atn::ColliList* lbl_8087EE98;
-inline atn::ColliList* fn_801404F8() { return lbl_8087EE98; }  // 0x801404F8
 
-inline atn::ColliList* atn::ColliList::GetInstance() { return lbl_8087EE98; }
+inline atn::ColliList* atn::ColliList::GetInstance() { return lbl_8087EE98; }  // 0x801404F8
 
 #endif  // ATN_COLLIBASE_H

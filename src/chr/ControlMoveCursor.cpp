@@ -105,7 +105,7 @@ void ControlMoveCursor::fn_801C3944(const UnkParam* a, float b, float c, float d
     atn::Vector3 direction = view.GetDirection();
     atn::Vector3 position = mOwner->fn_8017C9AC();
     atn::ColliEntry entry;
-    if (fn_801404F8()->fn_8004ED34(&entry, position, position + direction * c, 4, mOwner->GetColliCapsule(), 0)) {
+    if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, position, position + direction * c, 4, mOwner->GetColliCapsule(), 0)) {
         mUnk08 = entry.mUnk04;
     } else {
         mUnk08 = position + direction * c;
@@ -120,7 +120,7 @@ bool ControlMoveCursor::fn_801C3D1C() const {
     atn::Vector3 end = mOwner->mPosition;
     start.y += 5.0f;
     end.y += 23.0f;
-    return fn_801404F8()->fn_8004ED34(0, start, end, mOwner->fn_80179D44() | 0x80000000, 0, 0) == 0;
+    return atn::ColliList::GetInstance()->fn_8004ED34(0, start, end, mOwner->fn_80179D44() | 0x80000000, 0, 0) == 0;
 }
 
 }  // namespace chr

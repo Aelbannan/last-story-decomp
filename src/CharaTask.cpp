@@ -1863,11 +1863,11 @@ void CharaTask::fn_8013CB68(float a, const atn::Vector3& direction, float moveSp
                 top = position;
             }
             atn::Vector3 ground;
-            if (fn_801404F8()->fn_8004ECC0(&ground, top, bottom, fn_80179D44() | 0x80000000, &mColliCapsule, 0)) {
+            if (atn::ColliList::GetInstance()->fn_8004ECC0(&ground, top, bottom, fn_80179D44() | 0x80000000, &mColliCapsule, 0)) {
                 position.y = ground.y;
             } else if (!mStatus.mUnkE8.fn_801404E0(0x40)) {
                 top.y += mUnk5B4;
-                if (fn_801404F8()->fn_8004ECC0(&ground, top, bottom, fn_80179D44() | 0x80000000, &mColliCapsule, 0)) {
+                if (atn::ColliList::GetInstance()->fn_8004ECC0(&ground, top, bottom, fn_80179D44() | 0x80000000, &mColliCapsule, 0)) {
                     position.y = ground.y;
                 }
             }
@@ -1884,7 +1884,7 @@ void CharaTask::fn_8013CB68(float a, const atn::Vector3& direction, float moveSp
         if (HitsPlayerWall(this)) {
             mask |= 0x2000000;
         }
-        int hit = fn_801404F8()->fn_8004D388(&entry, sphere.mCenter, velocity, sphere.mRadius, mask, &mColliCapsule, 0);
+        int hit = atn::ColliList::GetInstance()->fn_8004D388(&entry, sphere.mCenter, velocity, sphere.mRadius, mask, &mColliCapsule, 0);
         if (fn_8013C404(0x200)) {
             velocity.y = 0.0f;
             position += velocity;
@@ -2038,7 +2038,7 @@ void CharaTask::fn_8013CB68(float a, const atn::Vector3& direction, float moveSp
             bottom = position;
             top.y += 3.0f;
             bottom.y -= 7.0f;
-            if (!fn_801404F8()->fn_8004ED34(0, top, bottom, 0x80000000, &mColliCapsule, 0)) {
+            if (!atn::ColliList::GetInstance()->fn_8004ED34(0, top, bottom, 0x80000000, &mColliCapsule, 0)) {
                 fall = true;
             }
             if (fn_8013C404(2) && bottom.y < 0.0f) {
@@ -2051,7 +2051,7 @@ void CharaTask::fn_8013CB68(float a, const atn::Vector3& direction, float moveSp
                 atn::Vector3 center;
                 center = position;
                 atn::Vector3 move(0.0f, -3.0f, 0.0f);
-                if (!fn_801404F8()->fn_8004D314(0, center, move, 3.0f, 0x80000000, 0, 0)) {
+                if (!atn::ColliList::GetInstance()->fn_8004D314(0, center, move, 3.0f, 0x80000000, 0, 0)) {
                     StartDropDown(velocity);
                 } else {
                     mUnk630 = 0;
@@ -2134,7 +2134,7 @@ void CharaTask::CheckFloor() {
     start.y += 5.0f;
     atn::Vector3 end = mPosition;
     end.y -= 5.0f;
-    if (fn_801404F8()->fn_8004ED34(&entry, start, end, fn_80179D44() | 0x80000000, 0, 0)) {
+    if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, fn_80179D44() | 0x80000000, 0, 0)) {
         mUnk12A7_08 = entry.IsAttribute(0x1A) && !fn_8013C404(0x4000000);
         if (mUnk12A7_08) {
             fn_801539E0();
@@ -2196,7 +2196,7 @@ void CharaTask::fn_80140588(float a, const atn::Vector3& direction, float moveSp
         if (HitsPlayerWall(this)) {
             mask |= 0x2000000;
         }
-        int hit = fn_801404F8()->fn_8004D388(&entry, sphere.mCenter, velocity, sphere.mRadius, mask, &mColliCapsule, 0);
+        int hit = atn::ColliList::GetInstance()->fn_8004D388(&entry, sphere.mCenter, velocity, sphere.mRadius, mask, &mColliCapsule, 0);
         if (fn_8013C404(0x200)) {
             velocity.y = 0.0f;
             position += velocity;
@@ -2240,7 +2240,7 @@ void CharaTask::fn_80140588(float a, const atn::Vector3& direction, float moveSp
             bottom = position;
             top.y += 3.0f;
             bottom.y -= 7.0f;
-            if (!fn_801404F8()->fn_8004ED34(0, top, bottom, 0x80000000, &mColliCapsule, 0)) {
+            if (!atn::ColliList::GetInstance()->fn_8004ED34(0, top, bottom, 0x80000000, &mColliCapsule, 0)) {
                 fall = true;
             }
             if (fn_8013C404(2) && bottom.y < 0.0f) {
@@ -2253,7 +2253,7 @@ void CharaTask::fn_80140588(float a, const atn::Vector3& direction, float moveSp
                 atn::Vector3 center;
                 center = position;
                 atn::Vector3 move(0.0f, -3.0f, 0.0f);
-                if (!fn_801404F8()->fn_8004D314(0, center, move, 3.0f, 0x80000000, 0, 0)) {
+                if (!atn::ColliList::GetInstance()->fn_8004D314(0, center, move, 3.0f, 0x80000000, 0, 0)) {
                     StartDropDown(velocity);
                 } else {
                     mUnk630 = 0;
@@ -2416,7 +2416,7 @@ void CharaTask::fn_80141674(float a, const atn::Vector3& direction, float moveSp
     sphere.mCenter -= front * 2.5f;
     sphere.mRadius = 3.0f;
     unsigned int mask = fn_80179D44() | 0x80000000;
-    int hit = fn_801404F8()->fn_8004D388(&entry, sphere.mCenter, velocity, sphere.mRadius, mask, &mColliCapsule, 0);
+    int hit = atn::ColliList::GetInstance()->fn_8004D388(&entry, sphere.mCenter, velocity, sphere.mRadius, mask, &mColliCapsule, 0);
     position = entry.mPosition;
     position -= sphere.mCenter - start;
     position.y = start.y;
@@ -2426,7 +2426,7 @@ void CharaTask::fn_80141674(float a, const atn::Vector3& direction, float moveSp
     sphere = fn_80176548(position);
     sphere.mRadius = mColliCapsule.GetRadius();
     sphere.mCenter += front * 2.0f;
-    if (fn_801404F8()->fn_8004D388(&wall, sphere.mCenter, atn::Vector3(0.0f, 0.0f, 0.0f), sphere.mRadius, mask,
+    if (atn::ColliList::GetInstance()->fn_8004D388(&wall, sphere.mCenter, atn::Vector3(0.0f, 0.0f, 0.0f), sphere.mRadius, mask,
                                    &mColliCapsule, 0)) {
         position = wall.mPosition - front * 2.0f;
         position.y = start.y;
@@ -2463,7 +2463,7 @@ void CharaTask::fn_80141674(float a, const atn::Vector3& direction, float moveSp
     atn::Vector3 bottom;
     bottom = mPosition;
     bottom.y -= 5.0f;
-    if (fn_801404F8()->fn_8004ED34(&entry, top, bottom, fn_80179D44() | 0x80000000, 0, 0)) {
+    if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, top, bottom, fn_80179D44() | 0x80000000, 0, 0)) {
         mPosition.y = entry.mUnk04.y;
         mUnk12A7_08 = entry.IsAttribute(0x1A) && !fn_8013C404(0x4000000);
         if (mUnk12A7_08) {
@@ -2539,7 +2539,7 @@ void CharaTask::fn_801426A4(float a, const atn::Vector3& direction, float moveSp
                 top = position;
             }
             atn::Vector3 hit;
-            if (fn_801404F8()->fn_8004ECC0(&hit, top, bottom, fn_80179D44() | 0x80000000, &mColliCapsule, 0)) {
+            if (atn::ColliList::GetInstance()->fn_8004ECC0(&hit, top, bottom, fn_80179D44() | 0x80000000, &mColliCapsule, 0)) {
                 position.y = hit.y;
             }
         }
@@ -2551,7 +2551,7 @@ void CharaTask::fn_801426A4(float a, const atn::Vector3& direction, float moveSp
         if (HitsPlayerWall(this)) {
             mask |= 0x2000000;
         }
-        int hit = fn_801404F8()->fn_8004D388(&entry, sphere.mCenter, velocity, sphere.mRadius, mask, &mColliCapsule, 0);
+        int hit = atn::ColliList::GetInstance()->fn_8004D388(&entry, sphere.mCenter, velocity, sphere.mRadius, mask, &mColliCapsule, 0);
         if (fn_8013C404(0x200)) {
             velocity.y = 0.0f;
             position += velocity;
@@ -2602,7 +2602,7 @@ void CharaTask::fn_801426A4(float a, const atn::Vector3& direction, float moveSp
             bottom = position;
             top.y += 3.0f;
             bottom.y -= 7.0f;
-            if (!fn_801404F8()->fn_8004ED34(0, top, bottom, 0x80000000, &mColliCapsule, 0)) {
+            if (!atn::ColliList::GetInstance()->fn_8004ED34(0, top, bottom, 0x80000000, &mColliCapsule, 0)) {
                 fall = true;
             }
             if (fn_8013C404(2) && bottom.y < 0.0f) {
@@ -2615,7 +2615,7 @@ void CharaTask::fn_801426A4(float a, const atn::Vector3& direction, float moveSp
                 atn::Vector3 center;
                 center = position;
                 atn::Vector3 move(0.0f, -3.0f, 0.0f);
-                if (!fn_801404F8()->fn_8004D314(0, center, move, 3.0f, 0x80000000, 0, 0)) {
+                if (!atn::ColliList::GetInstance()->fn_8004D314(0, center, move, 3.0f, 0x80000000, 0, 0)) {
                     StartDropDown(velocity);
                 } else {
                     mUnk630 = 0;
@@ -3169,7 +3169,7 @@ void CharaTask::Update() {
                 atn::Sphere sphere = fn_80176548(mPosition);
                 sphere.mRadius = mUnk12A7_40 ? 4.0f : 3.0f;
                 sphere.mRadius += addRadius;
-                if (fn_801404F8()->fn_8004D388(&entry, sphere.mCenter, move, sphere.mRadius, mask, &mColliCapsule, 0)) {
+                if (atn::ColliList::GetInstance()->fn_8004D388(&entry, sphere.mCenter, move, sphere.mRadius, mask, &mColliCapsule, 0)) {
                     atn::Vector3 back = entry.mPosition - (sphere.mCenter + move);
                     back.y = 0.0f;
                     if (back.GetSquareLength() > 0.01f) {
@@ -5449,7 +5449,7 @@ void CharaTask::fn_8015076C(int a, const atn::Vector3& direction, const atn::Vec
         atn::ColliEntry entry;
         atn::Vector3 start = mPosition + atn::Vector3(0.0f, 5.0f, 0.0f);
         atn::Vector3 end = mPosition + atn::Vector3(0.0f, 5.0f, 0.0f) + direction * 8.0f;
-        if (fn_801404F8()->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0) &&
+        if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0) &&
             (entry.mUnk3C & 4) == 4) {
             entry.mUnk04 -= atn::Vector3(0.0f, 5.0f, 0.0f);
             fn_8016DA4C();
@@ -5471,7 +5471,7 @@ void CharaTask::fn_8015076C(int a, const atn::Vector3& direction, const atn::Vec
             atn::Vector3 end = mPosition + fn_8014052C() * -10.0f;
             start.y -= 10.0f;
             end.y -= 10.0f;
-            if (fn_801404F8()->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0)) {
+            if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0)) {
                 rotation = atn::fn_80011034(entry.mUnk28);
             }
             fn_8016DA4C();
@@ -6240,7 +6240,7 @@ int CharaTask::fn_80153B44() {
             }
             start.y += mUnk12A4_40 && side != 3 ? 6.0f : 12.0f;
             atn::Vector3 end = start + fn_8014052C() * 5.0f;
-            if (fn_801404F8()->fn_8004ED34(0, start, end, 0x80000006, 0, 0)) {
+            if (atn::ColliList::GetInstance()->fn_8004ED34(0, start, end, 0x80000006, 0, 0)) {
                 if (mUnk12A4_40 && side != 3) {
                     retry = true;
                     side = 3;
@@ -6257,7 +6257,7 @@ int CharaTask::fn_80153B44() {
                 } else if (side == 2) {
                     end += mUnkC14 * 6.0f;
                 }
-                if (fn_801404F8()->fn_8004ED34(0, start, end, 0x80000006, 0, 0)) {
+                if (atn::ColliList::GetInstance()->fn_8004ED34(0, start, end, 0x80000006, 0, 0)) {
                     if (mUnk12A4_40 && side != 3) {
                         retry = true;
                         side = 3;
@@ -6303,7 +6303,7 @@ bool CharaTask::fn_80153FD8(int side) {
                 } else {
                     end -= mUnkC14 * 8.0f;
                 }
-                if (fn_801404F8()->fn_8004ED34(0, start, end, fn_80179D44() | 0x80000000, 0, 0)) {
+                if (atn::ColliList::GetInstance()->fn_8004ED34(0, start, end, fn_80179D44() | 0x80000000, 0, 0)) {
                     mUnk12A4_20 = !mUnk12A4_20;
                 }
             }

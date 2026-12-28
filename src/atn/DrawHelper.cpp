@@ -5,19 +5,6 @@
 #include "atn/ColliObject.h"
 #include "atn/ColliTree.h"
 #include "atn/Color.h"
-// In the order of their Render functions and vtables (0x807777D8, the last class first).
-#include "atn/DrawHelper/ComDrawLine.h"
-#include "atn/DrawHelper/ComDrawTexture.h"
-#include "atn/DrawHelper/ComDrawTextureAdd.h"
-#include "atn/DrawHelper/ComDrawTextureMask.h"
-#include "atn/DrawHelper/ComDrawTextureMono.h"
-#include "atn/DrawHelper/ComDrawTextureMaskMono.h"
-#include "atn/DrawHelper/ComDrawFont.h"
-#include "atn/DrawHelper/ComDrawFontSideFade.h"
-#include "atn/DrawHelper/ComDrawColliObject.h"
-#include "atn/DrawHelper/ComDrawColliTree.h"
-#include "atn/DrawHelper/ComDrawD3TextureMask.h"
-#include "atn/DrawHelper/ComDrawWindow.h"
 #include "atn/Font.h"
 #include "atn/GraphicsDevice.h"
 #include "atn/MatrixUtil.h"
@@ -44,6 +31,20 @@ extern "C" {
 }  // extern "C"
 
 namespace atn {
+
+// Matrix that turns a color into its brightness. The name is descriptive. It stands here because its
+// table (0x80731140) comes before all other constants of the file.
+static inline void SetLuminanceMatrix(Matrix4x4& matrix, float scale) {
+    const float weights[4] = {0.29891199f, 0.58661097f, 0.114478f, 0.0f};
+    matrix.m[0][3] = matrix.m[1][3] = matrix.m[2][3] = 0.0f;
+    matrix.m[3][3] = 1.0f;
+    for (int i = 0; i < 3; i++) {
+        matrix.m[0][i] = weights[0] * scale;
+        matrix.m[1][i] = weights[1] * scale;
+        matrix.m[2][i] = weights[2] * scale;
+        matrix.m[3][i] = 0.0f;
+    }
+}
 
 DrawHelper* DrawHelper::instance_;
 
@@ -1481,19 +1482,6 @@ void DrawHelper::ComDrawTextureMask::Render(RenderManager* pParam) {
     }
     GXSetTevSwapMode(GX_TEVSTAGE1, GX_TEV_SWAP0, GX_TEV_SWAP0);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
-}
-
-// Matrix that turns a color into its brightness. The name is descriptive.
-static inline void SetLuminanceMatrix(Matrix4x4& matrix, float scale) {
-    const float weights[4] = {0.29891199f, 0.58661097f, 0.114478f, 0.0f};
-    matrix.m[0][3] = matrix.m[1][3] = matrix.m[2][3] = 0.0f;
-    matrix.m[3][3] = 1.0f;
-    for (int i = 0; i < 3; i++) {
-        matrix.m[0][i] = weights[0] * scale;
-        matrix.m[1][i] = weights[1] * scale;
-        matrix.m[2][i] = weights[2] * scale;
-        matrix.m[3][i] = 0.0f;
-    }
 }
 
 void DrawHelper::ComDrawTextureMono::Render(RenderManager* pParam) {

@@ -421,7 +421,7 @@ void Em315Coffin::vfunc64() {
                 start.y += 1.0f;
                 atn::Vector3 end = start;
                 end.y -= 20.0f;
-                if (fn_801404F8()->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0)) {
+                if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0)) {
                     mUnk15F8.y = entry.mUnk04.y;
                 }
                 if (mUnk15F8.y - mPosition.y >= 35.0f) {

@@ -153,7 +153,7 @@ int ControlLadder::VFunc01() {
                 atn::Vector3 end(position + mOwner->fn_8014052C() * 8.0f);
                 start.y -= 5.0f;
                 end.y -= 5.0f;
-                if (fn_801404F8()->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0) != 0) {
+                if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0) != 0) {
                     position.x = entry.mUnk04.x;
                     position.z = entry.mUnk04.z;
                     rotation = atn::fn_80011034(-entry.mUnk28);
@@ -330,12 +330,12 @@ ControlClimbDeck::ControlClimbDeck(CharaTask* owner, const atn::Vector3& a) : Co
     end += direction * 15.0f;
     atn::ColliEntry entry;
     mUnk18 = mOwner->GetPosition() + direction * 10.0f;
-    if (fn_801404F8()->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0) != 0) {
+    if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0) != 0) {
         start = mOwner->GetPosition();
         start.y = entry.mUnk04.y - 2.0f;
         end = start;
         end += direction * 15.0f;
-        if (fn_801404F8()->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0) != 0) {
+        if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0) != 0) {
             mUnk18 = entry.mUnk04;
             mUnk18.y += 2.0f;
             mUnk18 += direction * 4.0f;

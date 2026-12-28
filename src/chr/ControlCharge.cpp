@@ -94,7 +94,7 @@ ControlCharge::ControlCharge(CharaTask* owner, int a, const atn::Vector3* b, int
     atn::Vector3 end(mUnk14);
     start.y += 5.0f;
     end.y -= 60.0f;
-    if (fn_801404F8()->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0) != 0) {
+    if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0) != 0) {
         mUnk14 = entry.mUnk04;
     }
     if (a != 0) {
@@ -294,7 +294,7 @@ void fn_801A4E08(CharaTask* owner, const atn::Vector3& start, atn::Vector3& goal
     int count = 0;
     while (isRetry) {
         isRetry = false;
-        if (fn_801404F8()->fn_8004ED34(&entry, from, to, mask, 0, 0) != 0) {
+        if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, from, to, mask, 0, 0) != 0) {
             if (GameTask::instance_->mUnk10D8->fn_803CC1A4(entry.mUnk04, direction, 6.0f, 0.25881904f) != 0) {
                 from = entry.mUnk04 + direction * 0.1f;
                 isRetry = (from - to).GetSquareLength() > 1.0f;
@@ -324,7 +324,7 @@ void fn_801A4E08(CharaTask* owner, const atn::Vector3& start, atn::Vector3& goal
         to = goal + offset;
         from.y += 10.0f;
         to.y += 10.0f;
-        if (fn_801404F8()->fn_8004ED34(&entry, from, to, mask, 0, 0) != 0) {
+        if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, from, to, mask, 0, 0) != 0) {
             isHit = true;
             atn::Vector3 way(entry.mUnk04 - from);
             float distance = way.fn_8000D3A4();
@@ -338,7 +338,7 @@ void fn_801A4E08(CharaTask* owner, const atn::Vector3& start, atn::Vector3& goal
     }
     from = goal;
     from.y += owner->mUnk614.mRadius;
-    if (fn_801404F8()->fn_8004D388(&entry, from, lbl_807C7030, owner->mUnk614.mRadius, mask, 0, 0) != 0) {
+    if (atn::ColliList::GetInstance()->fn_8004D388(&entry, from, lbl_807C7030, owner->mUnk614.mRadius, mask, 0, 0) != 0) {
         goal.x = entry.mPosition.x;
         goal.z = entry.mPosition.z;
         goal.y = MAX(goal.y, entry.mPosition.y - owner->mUnk614.mRadius);
@@ -360,7 +360,7 @@ void fn_801A4E08(CharaTask* owner, const atn::Vector3& start, atn::Vector3& goal
         to = goal + offset;
         from.y += 10.0f;
         to.y -= depth;
-        if (fn_801404F8()->fn_8004ED34(&entry, from, to, mask, 0, 0) != 0) {
+        if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, from, to, mask, 0, 0) != 0) {
             if (ground < entry.mUnk04.y) {
                 ground = entry.mUnk04.y;
             }
@@ -374,7 +374,7 @@ void fn_801A4E08(CharaTask* owner, const atn::Vector3& start, atn::Vector3& goal
             to = goal;
             from.y += 3.0f;
             to.y += 3.0f;
-            if (fn_801404F8()->fn_8004ED34(&entry, from, to, mask, 0, 0) != 0 &&
+            if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, from, to, mask, 0, 0) != 0 &&
                 entry.mUnk28.fn_801A03E8(atn::Vector3(0.0f, 1.0f, 0.0f)) > 0.9659258f) {
                 goal.y = height;
             }
@@ -396,7 +396,7 @@ void fn_801A4E08(CharaTask* owner, const atn::Vector3& start, atn::Vector3& goal
             from.y += 3.0f;
             to.y -= 100.0f;
             unsigned int mask = owner->fn_80179D44() | 0x80000000;
-            if (fn_801404F8()->fn_8004ED34(&entry, from, to, mask, 0, 0) != 0) {
+            if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, from, to, mask, 0, 0) != 0) {
                 goal.y = entry.mUnk04.y;
             }
         }
@@ -478,7 +478,7 @@ ControlHighJumpAttack::ControlHighJumpAttack(CharaTask* owner, const atn::Vector
             end.y -= 30.0f;
             atn::ColliEntry entry;
             unsigned int mask = mOwner->fn_80179D44() | 0x80000000;
-            if (fn_801404F8()->fn_8004ED34(&entry, start, end, mask, 0, 0) != 0) {
+            if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, mask, 0, 0) != 0) {
                 mUnk08 = entry.mUnk04;
             }
             if (GetSquareLengthXZ(mUnk08 - mUnk14) < 0.00001f) {
@@ -582,7 +582,7 @@ ControlQuarkSeirenAttack::ControlQuarkSeirenAttack(CharaTask* owner, const atn::
             end.y -= 30.0f;
             atn::ColliEntry entry;
             unsigned int mask = mOwner->fn_80179D44() | 0x80000000;
-            if (fn_801404F8()->fn_8004ED34(&entry, start, end, mask, 0, 0) != 0) {
+            if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, mask, 0, 0) != 0) {
                 mUnk08 = entry.mUnk04;
             }
             if (GetSquareLengthXZ(mUnk08 - mUnk14) < 0.00001f) {

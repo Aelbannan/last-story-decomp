@@ -852,7 +852,7 @@ void LastCocoonQuadruped::fn_80463174() {
             start.y += 10.0f;
             atn::Vector3 end = target;
             end.y += 10.0f;
-            if (fn_801404F8()->fn_8004ECC0(0, start, end, 0x80000080, &mColliCapsule, 0) == 0) {
+            if (atn::ColliList::GetInstance()->fn_8004ECC0(0, start, end, 0x80000080, &mColliCapsule, 0) == 0) {
                 mUnk14C4 = 5;
                 fn_804678F4();
             }

@@ -902,7 +902,7 @@ void Em203GreaterDaemon::fn_8028CB38() {
                 start = position;
                 end = start + direction * 1000.0f;
                 atn::ColliEntry entry;
-                if (fn_801404F8()->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0)) {
+                if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0)) {
                     atn::Vector3 hit(entry.mUnk04);
                     BattleTask::GetInstance()->Explode(this, mBreathID, mUnk1550, hit, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
                 }

@@ -3,6 +3,7 @@
 #define ATN_DRAWHELPER_H
 
 #include "atn/FrameAllocator.h"
+#include "atn/IRender.h"
 #include "atn/Matrix3x4.h"
 #include "atn/Sphere.h"
 #include "atn/Texture.h"
@@ -15,8 +16,8 @@ namespace atn {
 class ColliObject;
 class ColliTree;
 
-// Draws text and simple shapes, sizeof 0x504 (0x8005DD60). The nested classes are the queued commands (see
-// atn/DrawHelper/).
+// Draws text and simple shapes, sizeof 0x504 (0x8005DD60). The nested classes are the queued commands; their
+// vtables follow that of DrawHelper (0x807777C0), so they are defined inside of it.
 class DrawHelper {
 public:
     DrawHelper() : mUnkA0(18) { mMatrix.SetIdentity(); }  // inlined in 0x8005DD60
@@ -24,20 +25,6 @@ public:
 
     static void fn_8005DD60();                          // 0x8005DD60: creates the instance
     void fn_8005DED8(int size, const std::string& fontName);   // 0x8005DED8: size of the memory for the commands of a frame
-
-    class DrawCommand;
-    class ComDrawColliObject;
-    class ComDrawColliTree;
-    class ComDrawD3TextureMask;
-    class ComDrawFont;
-    class ComDrawFontSideFade;
-    class ComDrawLine;
-    class ComDrawTexture;
-    class ComDrawTextureAdd;
-    class ComDrawTextureMask;
-    class ComDrawTextureMaskMono;
-    class ComDrawTextureMono;
-    class ComDrawWindow;
 
     // Corner of a texture, sizeof 0x20. The name is descriptive.
     struct TextureVertex {
@@ -190,6 +177,151 @@ public:
     void fn_8006471C(const Vector3& start, const Vector3& end, float radius, float depth, unsigned int color);
 
     Texture* GetWhiteTexture() { return &mWhite; }  // inlined in 0x801F9FB0, the name is descriptive
+
+    // Base of the queued commands, sizeof 0x08. The class name is in the RTTI at 0x80777B00.
+    class DrawCommand : public IRender {
+    public:
+        int mIs2D;  // +0x04: screen coordinates, otherwise the view matrix is used. The name is descriptive.
+    };
+
+    // Vertices without a texture: lines and filled shapes, sizeof 0x1C. The member names are descriptive.
+    class ComDrawLine : public DrawCommand {
+    public:
+        virtual void Render(RenderManager* pParam);  // 0x80065060
+
+        LineVertex* mVertices;   // +0x08
+        GXPrimitive mPrimitive;  // +0x0C
+        int mNumPrimitives;      // +0x10
+        int mNumVertices;        // +0x14
+        bool mZWrite;            // +0x18
+    };
+
+    // Textured rectangle, sizeof 0x14. The member names are descriptive.
+    class ComDrawTexture : public DrawCommand {
+    public:
+        virtual void Render(RenderManager* pParam);  // 0x8006533C
+
+        Vertex* mVertices;    // +0x08: four
+        GXTexObj* mTexture;   // +0x0C
+        bool mBlend;          // +0x10
+        bool mZWrite;         // +0x11
+    };
+
+    // The same with a blend mode, sizeof 0x18. The member names are descriptive.
+    class ComDrawTextureAdd : public DrawCommand {
+    public:
+        virtual void Render(RenderManager* pParam);  // 0x800656C8
+
+        Vertex* mVertices;    // +0x08: four
+        GXTexObj* mTexture;   // +0x0C
+        bool mBlend;          // +0x10
+        bool mZWrite;         // +0x11
+        int mBlendMode;       // +0x14
+    };
+
+    // Textured rectangle, a second texture is its alpha, sizeof 0x1C. The member names are descriptive.
+    class ComDrawTextureMask : public DrawCommand {
+    public:
+        virtual void Render(RenderManager* pParam);  // 0x80065B34
+
+        TextureVertex* mVertices;  // +0x08: four
+        GXTexObj* mTexture;        // +0x0C
+        GXTexObj* mMask;           // +0x10
+        bool mZWrite;              // +0x14
+        int mBlendMode;            // +0x18
+    };
+
+    // The same in shades of gray, sizeof 0x14.
+    class ComDrawTextureMono : public ComDrawTexture {
+    public:
+        virtual void Render(RenderManager* pParam);  // 0x80066098
+    };
+
+    // The same in shades of gray without a blend mode, sizeof 0x1C.
+    class ComDrawTextureMaskMono : public ComDrawTextureMask {
+    public:
+        virtual void Render(RenderManager* pParam);  // 0x80066A74
+    };
+
+    // Text, sizeof 0x70. The member names are descriptive.
+    class ComDrawFont : public DrawCommand {
+    public:
+        virtual void Render(RenderManager* pParam);  // 0x80067480
+
+        int mFont;            // +0x08: argument of Font, meaning unknown
+        unsigned int mFlags;  // +0x0C: argument of Font. 1: proportional, 4: 3D, 2, 8 and 0x10: the values of mUnk60
+        wchar_t* mText;       // +0x10
+        float mX;             // +0x14
+        float mY;             // +0x18
+        float mWidth;         // +0x1C: size of a character
+        float mHeight;        // +0x20
+        unsigned int mColor;  // +0x24
+        float mUnk28;         // +0x28
+        bool mZWrite;         // +0x2C
+        bool mAdd;            // +0x2D: adds to the picture
+        Matrix3x4 mMatrix;    // +0x30: the one of DrawHelper
+        int mUnk60;           // +0x60: 1 to 3
+        Vector2 mUnk64;       // +0x64
+        unsigned int mUnk6C;  // +0x6C: a second color
+    };
+
+    // Text that fades at the left and the right side, sizeof 0x7C. The member names are descriptive.
+    class ComDrawFontSideFade : public ComDrawFont {
+    public:
+        virtual void Render(RenderManager* pParam);  // 0x800678BC
+
+        float mLeft;       // +0x70: visible area
+        float mAreaWidth;  // +0x74
+        float mFade;       // +0x78: part of the width that fades
+    };
+
+    // Collision shapes, sizeof 0x18. The member names are descriptive.
+    class ComDrawColliObject : public DrawCommand {
+    public:
+        virtual void Render(RenderManager* pParam);  // 0x80067EB8
+
+        int mUnk08;    // +0x08: not used by Render
+        int mField0C;  // +0x0C
+        int mField10;  // +0x10
+        ColliObject* mObject;  // +0x14
+    };
+
+    // Collision mesh, sizeof 0x18. The member names are descriptive.
+    class ComDrawColliTree : public DrawCommand {
+    public:
+        virtual void Render(RenderManager* pParam);  // 0x80067FFC
+
+        int mUnk08;    // +0x08: not used by Render
+        int mField0C;  // +0x0C
+        int mField10;  // +0x10
+        ColliTree* mTree;  // +0x14
+    };
+
+    // Textured shape in 3D, a second texture is its alpha, sizeof 0x24. The member names are descriptive.
+    class ComDrawD3TextureMask : public DrawCommand {
+    public:
+        virtual void Render(RenderManager* pParam);  // 0x80068164
+
+        Vertex* mVertices;       // +0x08
+        GXPrimitive mPrimitive;  // +0x0C
+        int mNumPrimitives;      // +0x10
+        int mNumVertices;        // +0x14
+        Texture* mTexture;       // +0x18: can be null
+        Texture* mMask;          // +0x1C
+        int mZTest;              // +0x20
+    };
+
+    // Frame of a window, first the four corners, then the four sides, sizeof 0x38. The member names are descriptive.
+    class ComDrawWindow : public DrawCommand {
+    public:
+        virtual void Render(RenderManager* pParam);  // 0x800685E4
+
+        TextureVertex* mVertices[8];  // +0x08
+        GXTexObj* mCornerTexture;     // +0x28
+        GXTexObj* mSideTexture;       // +0x2C
+        bool mZWrite;                 // +0x30
+        int mBlendMode;               // +0x34
+    };
 
     static DrawHelper* instance_;  // 0x8087EEB0
 

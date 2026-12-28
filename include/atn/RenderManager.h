@@ -163,7 +163,6 @@ public:
     void AddResolveTexture(Texture* texture, int layer);  // 0x800C1660
     float fn_800C169C(const AABB& box) const;         // 0x800C169C: which part of the box is hidden
     Scene* fn_800C16B4() const;                       // 0x800C16B4: returns the main scene
-    void fn_800C16BC();                               // 0x800C16BC: empty
 
     // Also out of line at 0x80116BD4, inlined at 0x80301B58; the name is descriptive.
     void SetCamera(const Camera& camera) { mCamera = camera; }
