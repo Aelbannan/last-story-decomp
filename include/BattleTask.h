@@ -93,7 +93,7 @@ public:
         int fn_80108378(const CharaTask* chara);  // number of the character in the BattleTask, -1 if there is none
         void fn_801088B8(int index, int hate);
         void fn_8010895C(int index, int all);  // removes the entry of the character, or all of them
-        int fn_801083D8(int index);               // hate of that character with the modifiers applied
+        int fn_801083D8(int index) const;         // hate of that character with the modifiers applied
 
         BattleCharaTask* mChara;       // +0x000
         CharaTask* mUnk004;            // +0x004, the nearest character of the other side (0x800F3EF4)

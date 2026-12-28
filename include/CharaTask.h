@@ -787,8 +787,10 @@ public:
     int IsUnkQ() const { return IsFreezeTask() || IsDeletedTask(); }  // inlined in 0x8056B3D8
     bool IsUnkJ() const { return (mUnk54C & 0x2000) == 0x2000; }  // set when the HP is used up (0x803112F8)
     int IsUnkC() const { return mCtrlMode == 6 && mUnk560 == 0x1C; }
-    // Inlined in 0x803A4568, the name is descriptive.
-    EquipItemData* GetProtector(int index) const { return index < (int)mProtectors.size() ? mProtectors[index] : 0; }
+    // Inlined in 0x803A4568, the name is descriptive. The version that is not const uses the operator[] at 0x80339F24:
+    // it stands in front of SetUnkJ behind EnemyQuarkSecond::LoopExecute, so a header mentions it before.
+    const EquipItemData* GetProtector(int index) const { return index < (int)mProtectors.size() ? mProtectors[index] : 0; }
+    EquipItemData* GetProtector(int index) { return index < (int)mProtectors.size() ? mProtectors[index] : 0; }
 
     // Inlined in at least 7 places, always these two steps (0x8030C1F8, 0x80246D90, 0x802474C8, 0x802C68DC,
     // 0x802D6EFC, 0x802DD938, 0x802DDAF8). The name is descriptive.

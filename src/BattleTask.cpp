@@ -4711,7 +4711,7 @@ int BattleTask::HateStruct::fn_80108378(const CharaTask* chara) {
 }
 
 // 0x801083D8
-int BattleTask::HateStruct::fn_801083D8(int index) {
+int BattleTask::HateStruct::fn_801083D8(int index) const {
     int result = -1;
     if (index >= 0) {
         const Config::HateConfig* config;

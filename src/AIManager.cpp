@@ -48,6 +48,8 @@ static const char* const sActionName[] = {
 };
 static const char* const sKindName[] = {"[TPC]", "[Enemy]", "[Friend]", "[Player]", "[NPC]", 0};
 
+AIManager* lbl_8087EE68;
+
 // One bit for each HidePoint that 0x800197A4 has tested.
 static unsigned int sTestedPoints[128];
 
@@ -472,7 +474,7 @@ void AIManager::Draw() {
                 nameX += width;
                 helper->DrawFont(nameX, lineHeight, z, fontSize, fontSize, "Hate", nameColor, true, 1, 0.0f, false);
                 float hateY = lineHeight + lineHeight;
-                BattleTask::HateStruct* hates = BattleTask::instance_->GetHate();
+                const BattleTask::HateStruct* hates = BattleTask::instance_->GetHate();
                 int index = BattleTask::instance_->GetCharaIndex(chara);
                 if (index >= 0) {
                     for (int i = 0; i < BattleTask::instance_->mCharaNum; i++) {
