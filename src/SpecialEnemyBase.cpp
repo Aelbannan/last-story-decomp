@@ -61,8 +61,8 @@ int SpecialEnemyBase::GetDbName(char* name, const char* userData) {
 
 bool SpecialEnemyBase::CanFight() {
     bool result = false;
-    if (mAIData.mUnkC0 != 0 && mAIData.mPick.fn_8011D21C() && mAIData.mTarget != 0 &&
-        mAIData.mTarget->mAIData.mUnkC0 != 0) {
+    if (mAIData.mBattleMode != 0 && mAIData.mPick.fn_8011D21C() && mAIData.mTarget != 0 &&
+        mAIData.mTarget->mAIData.mBattleMode != 0) {
         result = true;
     }
     return result;
@@ -73,7 +73,7 @@ int SpecialEnemyBase::PreDamaged(AttackInfo& info) {
         return false;
     }
     if (mAction.mUnk10_10) {
-        info.mUnk10 *= 0.0f;
+        info.mForce *= 0.0f;
     }
     return true;
 }
@@ -108,7 +108,7 @@ void SpecialEnemyBase::fn_805A418C(AttackInfo& info) {
         if (info.mAttacker != 0 && info.mAttacker->mAttractHate) {
             mAIData.mPick.SetState(this, 1);
         } else if (mAIData.mPick.mWarpPointId >= 0 && mAIData.mPick.mState >= 2) {
-            if (info.mUnk44 == 1) {
+            if (info.mKind == 1) {
                 mAIData.mPick.SetState(this, 4);
             } else {
                 mAIData.mPick.SetState(this, 1);
@@ -127,7 +127,7 @@ void SpecialEnemyBase::fn_805A4258() {
         }
     } else if (mCtrlMode == 7) {
         mPointMove.Update();
-        atn::Vector3 move = mPointMove.mUnk58;
+        atn::Vector3 move = mPointMove.mMoveVector;
         power = move.GetLength();
         if (power > 0.0001f) {
             rotation = atn::GetRotationFromDirection(move.GetNormalize());
@@ -138,7 +138,7 @@ void SpecialEnemyBase::fn_805A4258() {
             speed *= 0.3f;
         }
         if (mPathPoints.size() >= 2 && IsUnkH()) {
-            if (mPointMove.mUnk2C != 0) {
+            if (mPointMove.mIsStopped != 0) {
                 fn_8017B434();
             } else if (!fn_8017B3C0()) {
                 fn_80171DB0();

@@ -23,7 +23,7 @@ bool GameSaveBackground::Query() {
 void GameSaveBackground::LoopExecute() {
     int error;
 
-    if (!mUnk154) {
+    if (!mIsRunning) {
         return;
     }
 

@@ -23,6 +23,7 @@ class MapPartsArea;
 
 // Placement of the gimmicks and swinging objects of a map (part type 5).
 // sizeof 0x138 (allocation in 0x80496EE8), primary vtable 0x80790560.
+// The names of the members are descriptive, unless a comment says something else.
 class MapPartsGimmickLoc : public MapPartsBase {
 public:
     // Background effect, sizeof 0xA0, constructor 0x804997E4, destructor 0x8049707C.
@@ -75,7 +76,7 @@ public:
     const atn::LH_Binary& GetFile() const { return mFile; }      // inlined in 0x80429964, name descriptive
 
 private:
-    int mUnk50;                              // +0x050: 0, step of Query
+    int mQueryState;                         // +0x050: 0, step of Query
     int mActive;                             // +0x054: 1 before the effects start, 2 afterwards, 0 without effects
     atn::LH_Binary mFile;                    // +0x058
     atn::SimpleArray<BeInfo> mBeInfos;       // +0x060

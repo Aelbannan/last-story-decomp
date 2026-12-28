@@ -9,10 +9,11 @@ class GameSaveBackground;
 
 // sizeof 0x142E0. Creator 0x803B7944 with the constructor inlined in it, destructor 0x803B7A08, vtable 0x8078B508.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+// The names of the members are descriptive, unless a comment says something else.
 class GameSaveTask : public GameSaveLoadCommon {
 public:
     GameSaveTask(atn::Task* parent, GameSaveBackground* background)
-        : GameSaveLoadCommon(parent), mUnkD68(0), mUnkD6C(0), mUnkD70(background) {
+        : GameSaveLoadCommon(parent), mOverwrite(0), mState(0), mBackground(background) {
         StartReadHeaders(-1);
     }
     virtual ~GameSaveTask();     // slot 0, 0x803B7A08
@@ -26,11 +27,11 @@ public:
     void StartSave(int slot);    // 0x803B7FC8, name descriptive: saves the game
     void StartDelete(int slot);  // 0x803B807C, name descriptive: deletes a slot
 
-    int mUnkD68;                     // +0xD68, 0x803B79BC
-    int mUnkD6C;                     // +0xD6C, 0x803B79C4
-    GameSaveBackground* mUnkD70;     // +0xD70, the second constructor argument
-    unsigned char mUnkD74[0xC];      // +0xD74, unknown
-    GameSaveWriteBuffer mUnkD80;     // +0xD80, save file: a GameSaveDataHeader and 0x134A8 bytes of GameSaveData, cleared at 0x803B79CC
+    int mOverwrite;                   // +0xD68, 0x803B79BC: the question to overwrite is answered with yes
+    int mState;                       // +0xD6C, 0x803B79C4
+    GameSaveBackground* mBackground;  // +0xD70, the second constructor argument
+    unsigned char mUnkD74[0xC];       // +0xD74, unknown
+    GameSaveWriteBuffer mBuffer;      // +0xD80, save file: a GameSaveDataHeader and 0x134A8 bytes of GameSaveData, cleared at 0x803B79CC
 };
 
 #endif  // GAMESAVETASK_H

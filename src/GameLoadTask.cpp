@@ -27,11 +27,11 @@ GameLoadTask* GameLoadTask::SetTask(atn::Task* parent, const Option& option) {
 }
 
 GameLoadTask::GameLoadTask(atn::Task* parent, const Option& option)
-    : GameSaveLoadCommon(parent), mUnkD68(0), mUnkD6C(option), mUnkDB0(false), mUnkDB1(false) {
-    mUnk14F60 = GameLoadBackground::SetTask(this);
-    if (mUnkD6C.mSequence.size() != 0) {
+    : GameSaveLoadCommon(parent), mState(0), mOption(option), mUnkDB0(false), mUnkDB1(false) {
+    mBackground = GameLoadBackground::SetTask(this);
+    if (mOption.mSequence.size() != 0) {
         ReadSaveDataList();
-    } else if (mUnkD6C.mUnk40 != 0) {
+    } else if (mOption.mMode != 0) {
         StartReadHeaders(-1);
     }
 }
@@ -50,36 +50,36 @@ static inline char* ReadFile(const char* name) {
 }
 
 void GameLoadTask::LoopExecute() {
-    if (mUnkD64 == 0) {
+    if (mShowList == 0) {
         return;
     }
 
-    switch (mUnkD68) {
+    switch (mState) {
         case 0:
-            mUnkD68 = 1;
+            mState = 1;
             break;
 
         case 1:
-            if (mUnkD6C.mSequence == "Multiplayer") {
+            if (mOption.mSequence == "Multiplayer") {
             }
 
             if (atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_0) ||
                 atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_26)) {
-                if (mUnkD6C.mSequence == "Multiplayer") {
-                    mUnk48 = mUnk48 < 0 ? 16 : mUnk48 - 1;
+                if (mOption.mSequence == "Multiplayer") {
+                    mCursor = mCursor < 0 ? 16 : mCursor - 1;
                 } else {
-                    mUnk48 = mUnk48 == 0 ? 16 : mUnk48 - 1;
+                    mCursor = mCursor == 0 ? 16 : mCursor - 1;
                 }
             } else if (atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_1) ||
                        atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_25)) {
-                mUnk48 = (mUnk48 + 1) % 17;
+                mCursor = (mCursor + 1) % 17;
             }
 
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-                if (mUnk48 < 0) {
-                    mUnkD68 = 4;
+                if (mCursor < 0) {
+                    mState = 4;
                 } else if (mUnkDB0) {
-                    if (mUnkDB4[mUnk48].IsEnable()) {
+                    if (mUnkDB4[mCursor].IsEnable()) {
                         char filename[256];
                         sprintf(filename, "/test/savedata/savedata.dat");
                         if (saveData_ != 0) {
@@ -90,14 +90,14 @@ void GameLoadTask::LoopExecute() {
 
                         int offset;
                         char* buffer = ReadFile(filename);
-                        GetSaveFilename(filename, offset, mUnk48);
+                        GetSaveFilename(filename, offset, mCursor);
                         memcpy(saveData_, buffer + offset + sizeof(GameSaveDataHeader), sizeof(GameSaveData));
                         atn::FileFreeBuffer(buffer, false);
                         saveData_->Swap();
-                        mUnkD68 = 4;
+                        mState = 4;
                     }
-                } else if (mUnk4C[mUnk48].IsEnable()) {
-                    fn_803B3270(mUnk48);
+                } else if (mHeaders[mCursor].IsEnable()) {
+                    fn_803B3270(mCursor);
                 }
             }
 
@@ -108,29 +108,29 @@ void GameLoadTask::LoopExecute() {
             break;
 
         case 3:
-            if (!mUnk14F60->mUnk154) {
-                mUnkD68 = 4;
+            if (!mBackground->mIsRunning) {
+                mState = 4;
             }
             break;
 
         case 4:
-            if (!mUnkDB0 && mUnk48 >= 0) {
+            if (!mUnkDB0 && mCursor >= 0) {
                 if (saveData_ != 0) {
                     delete saveData_;
                     saveData_ = 0;
                 }
 
                 saveData_ = new (MEMORY_TAG_1, "", "", 0) GameSaveData();
-                saveDataIndex_ = mUnk48;
-                saveDataVersion_ = mUnk4C[mUnk48].mVersion;
+                saveDataIndex_ = mCursor;
+                saveDataVersion_ = mHeaders[mCursor].mVersion;
                 if (saveDataVersion_ < 4) {
-                    memcpy(saveData_, &mUnk1A00[0x38], sizeof(GameSaveData));
+                    memcpy(saveData_, &mBuffer[0x38], sizeof(GameSaveData));
                 } else {
-                    memcpy(saveData_, &mUnk1A00[sizeof(GameSaveDataHeader)], sizeof(GameSaveData));
+                    memcpy(saveData_, &mBuffer[sizeof(GameSaveDataHeader)], sizeof(GameSaveData));
                 }
                 saveData_->Swap();
             }
-            Sequence::instance_->SetNextSequence(mUnkD6C.mSequence.c_str());
+            Sequence::instance_->SetNextSequence(mOption.mSequence.c_str());
             DeleteTask();
             break;
     }
@@ -148,27 +148,27 @@ void GameLoadTask::fn_803B2FBC(int slot) {
 
     saveData_ = new (MEMORY_TAG_1, "", "", 0) GameSaveData();
     saveDataIndex_ = slot;
-    saveDataVersion_ = mUnk4C[slot].mVersion;
+    saveDataVersion_ = mHeaders[slot].mVersion;
     if (saveDataVersion_ < 4) {
-        memcpy(saveData_, &mUnk1A00[0x38], sizeof(GameSaveData));
+        memcpy(saveData_, &mBuffer[0x38], sizeof(GameSaveData));
     } else {
-        memcpy(saveData_, &mUnk1A00[sizeof(GameSaveDataHeader)], sizeof(GameSaveData));
+        memcpy(saveData_, &mBuffer[sizeof(GameSaveDataHeader)], sizeof(GameSaveData));
     }
     saveData_->Swap();
 }
 
 void GameLoadTask::Draw() {
-    if (mUnkD64 == 0) {
+    if (mShowList == 0) {
         return;
     }
 
     if (mUnkDB0) {
         DrawSlotList(mUnkDB4);
     } else {
-        DrawSlotList(mUnk4C);
+        DrawSlotList(mHeaders);
     }
 
-    if (mUnkD6C.mSequence == "Multiplayer") {
+    if (mOption.mSequence == "Multiplayer") {
         const char* text;
         if (gLanPlayerNum == 0) {
             text = sUnk8087DD68;
@@ -178,7 +178,7 @@ void GameLoadTask::Draw() {
             text = sUnk807C85C0;
         }
         atn::DrawHelper::instance_->DrawFont(100.0f, 62.0f, 0.0f, 16.0f, 16.0f, text,
-                                             mUnk48 == -1 ? 0xFFFFFF00 : 0xFFFFFFFF, true, 1, 0.0f, false);
+                                             mCursor == -1 ? 0xFFFFFF00 : 0xFFFFFFFF, true, 1, 0.0f, false);
     }
 
     if (mUnkDB0) {
@@ -192,21 +192,21 @@ void GameLoadTask::fn_803B3270(int slot) {
     int offset;
 
     GetSaveFilename(filename, offset, slot);
-    memset(mUnk1A00, 0, sizeof(mUnk1A00));
-    mUnk14F60->Start(filename, mUnk1A00, sizeof(mUnk1A00), offset);
-    memcpy(&backupHeader_, &mUnk4C[slot], sizeof(GameSaveDataHeader));
-    mUnkD68 = 3;
+    memset(mBuffer, 0, sizeof(mBuffer));
+    mBackground->Start(filename, mBuffer, sizeof(mBuffer), offset);
+    memcpy(&backupHeader_, &mHeaders[slot], sizeof(GameSaveDataHeader));
+    mState = 3;
 }
 
 void GameLoadTask::fn_803B3310(int slot) {
-    if (mUnk14F60 == 0) {
-        mUnkD68 = 1;
+    if (mBackground == 0) {
+        mState = 1;
         return;
     }
 
-    if (mUnk14F60 != 0) {
-        mUnk14F60->ClearSlot(slot);
-        memset(&mUnk4C[slot], 0, sizeof(GameSaveDataHeader));
+    if (mBackground != 0) {
+        mBackground->ClearSlot(slot);
+        memset(&mHeaders[slot], 0, sizeof(GameSaveDataHeader));
     }
-    mUnkD68 = 5;
+    mState = 5;
 }

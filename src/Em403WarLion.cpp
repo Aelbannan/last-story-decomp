@@ -118,7 +118,7 @@ bool Em403WarLion::Query() {
         mModel.AddCallbackNode("waist");
         mModel.SetMotionCallback(boost::bind(&Em403WarLion::MotionCallback, this, _1, _2));
         atn::Vector3 limit((float)M_PI / 4, (float)M_PI / 5, 0.0f);
-        mSightControl.SetUnk24(limit);
+        mSightControl.SetMaxAngle(limit);
         if (mGimmick != 0) {
             mGimmick->SetTaskPause(0);
             mGimmick->FreezeTask();
@@ -143,7 +143,7 @@ void Em403WarLion::LoopExecute() {
     atn::Vector3 rotation = mRotation;
     bool isAngry = IsAngry();
     bool hasTarget = true;
-    if (mAIData.mUnkC0 == 0 || mAIData.mTarget == 0) {
+    if (mAIData.mBattleMode == 0 || mAIData.mTarget == 0) {
         hasTarget = false;
     }
     if (!hasTarget) {
@@ -298,17 +298,17 @@ void Em403WarLion::Damaged(AttackInfo& info, int a) {
     }
     if (mActionMode == 9 || mActionMode == 10 || mActionMode == 19 || mActionMode == 17 || mActionMode == 16 ||
         mActionMode == 20) {
-        info.mUnk10 *= 0.0f;
+        info.mForce *= 0.0f;
     }
     if (info.mSkill->mId == 208) {
         ApplyDamage(info);
         DamagedSub(info);
         return;
     }
-    info.mUnk10 *= 0.0f;
+    info.mForce *= 0.0f;
     if (mActionMode == 11 && info.mSkill->mCondition.Check(0x4000)) {
-        info.mUnk64.mAmount = 0;
-        info.mUnk90 = 1;
+        info.mResult.mAmount = 0;
+        info.mIsPopupShown = 1;
         return;
     }
     ApplyDamage(info);
@@ -401,7 +401,7 @@ void Em403WarLion::UpdateMove() {
             rotation = mRotation;
         } else {
             mPointMove.Update();
-            atn::Vector3 direction = mPointMove.mUnk58;
+            atn::Vector3 direction = mPointMove.mMoveVector;
             speed = direction.GetLength();
             if (speed > 0.0001f) {
                 rotation = atn::GetRotationFromDirection(direction.GetNormalize());

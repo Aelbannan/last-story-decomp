@@ -520,8 +520,8 @@ void CosEditProtector::fn_801D924C() {
 
 // 0x801D9388
 void CosEditProtector::fn_801D9388() {
-    int playerType = GetEditChara()->mUnk4C;
-    CharaTask* chara = GetEditChara()->mUnk48;
+    int playerType = GetEditChara()->mPlayerType;
+    CharaTask* chara = GetEditChara()->mChara;
     ListArmors(playerType);
     if (CanChangeWeapon(playerType, 0)) {
         EquipBestWeapon(playerType, chara, 0, 1);
@@ -572,7 +572,7 @@ void CosEditProtector::fn_801D94D0() {
                 }
             }
         }
-        mBestPlayerType = GetEditChara()->mUnk4C;
+        mBestPlayerType = GetEditChara()->mPlayerType;
         for (int i = 0; i < memberNum; i++) {
             const NewCampTask::Member* member = &mCampTask->GetMember(i);
             if (member != 0) {
@@ -1332,11 +1332,11 @@ void CosEditProtector::fn_801E6714() {
     if (mItemNum >= mRowNum && mItemNum - 1 <= mTop + mRowNum - 1) {
         mTop = mItemNum - mRowNum;
     }
-    int playerType = GetEditChara()->mUnk4C;
+    int playerType = GetEditChara()->mPlayerType;
     Inventory::Equipment& equipment = Inventory::Order()->GetEquipment(playerType);
     if (mBoards[0].mBase != 0) {
         atn::D2A_Task* task = mBoards[0].mBase->GetModel();
-        SetEquipItem(GetEditChara()->mUnk4C, task, mSelectCursor);
+        SetEquipItem(GetEditChara()->mPlayerType, task, mSelectCursor);
     }
     for (int i = 0; i < mRowNum; i++) {
         atn::D2A_TaskInstanceBase<32, 8>* task = mBoards[0].mLines[i]->GetModel();

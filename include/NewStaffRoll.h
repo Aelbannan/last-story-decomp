@@ -15,6 +15,7 @@ class FadeColor;
 
 // sizeof 0xB0. Creator 0x8048FE88, constructor 0x80531090, destructor 0x8053121C, vtable 0x80793888.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+// The names of the members are descriptive, unless a comment says something else.
 class NewStaffRoll : public atn::Task {
 public:
     // One parsed line of the staff roll CSV, sizeof 0x110. The names are descriptive.
@@ -40,19 +41,19 @@ public:
     void fn_80531398();          // 0x80531398: parses the staff roll CSV
     bool fn_80531E84() const;    // 0x80531E84: has the last line, the END mark, been reached
 
-    float mUnk48;                    // +0x48, 0x805310CC
+    float mScrollPos;                // +0x48, 0x805310CC: how far the text has moved
     float mSpeed;                    // +0x4C, debug label "Speed"
-    float mUnk50;                    // +0x50, 0x805310D4
-    float mUnk54;                    // +0x54, 0x805310D8
+    float mBrakePos;                 // +0x50, 0x805310D4: word "BRAKE" of the file
+    float mStartWaitTime;            // +0x54, 0x805310D8: frames until it starts to move
     float mUnk58;                    // +0x58, 0x805310DC
     float mUnk5C;                    // +0x5C, 0x805310E0
-    float mUnk60;                    // +0x60, 0x805310E4
-    atn::LH_Binary mUnk64;           // +0x64, constructed at 0x805310E8
-    atn::SimpleArray<Unk6C> mUnk6C;  // +0x6C, freed at 0x805312D0, elements destroyed by 0x805311DC
+    float mEndTime;                  // +0x60, 0x805310E4: frames after the end
+    atn::LH_Binary mFile;            // +0x64, constructed at 0x805310E8
+    atn::SimpleArray<Unk6C> mLines;  // +0x6C, freed at 0x805312D0, elements destroyed by 0x805311DC
     int mDrawOff;                    // +0x74, debug label "DrawOff"
-    atn::MindowsScopePtr mUnk78;     // +0x78, destroyed at 0x805312C4
-    atn::Texture mUnk7C;   // +0x7C, constructed at 0x80531110
-    atn::FadeColor* mUnkAC;          // +0xAC, 0x80531114
+    atn::MindowsScopePtr mMindows;   // +0x78, destroyed at 0x805312C4
+    atn::Texture mLogoTexture;  // +0x7C, constructed at 0x80531110: file "ui_logo_nm.texture"
+    atn::FadeColor* mFade;           // +0xAC, 0x80531114
 };
 
 #endif  // NEWSTAFFROLL_H

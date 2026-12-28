@@ -172,7 +172,7 @@ void CharaLight::SetGimmickState(int state) {
 }
 
 bool CharaLight::IsActive() {
-    return mState >= 2 && mPoint->mUnk7C != 0;
+    return mState >= 2 && mPoint->mEnable != 0;
 }
 
 void CharaLight::SetMindows(atn::MindowsFolder* parent) {

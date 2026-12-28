@@ -612,7 +612,7 @@ void GimmickCommon::SetMindows(atn::MindowsFolder* parent) {
 void GimmickCommon::SetGimmickState(int state) {
     mState = state;
     if (mStateCommand != 0) {
-        mStateCommand->mUnk58 = 1;
+        mStateCommand->mForceFrame = 1;
     }
 }
 

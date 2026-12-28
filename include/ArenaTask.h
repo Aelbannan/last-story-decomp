@@ -11,15 +11,16 @@ class CharaTask;
 
 // Match of the arena: counts the kills of both teams and shows the count down and the result. sizeof 0x3E8
 // (allocation in 0x8004318C), constructor 0x80043214, primary vtable 0x80777358.
+// The names of the members are descriptive, unless a comment says something else.
 class ArenaTask : public atn::Task {
 public:
     // Element of mMembers, sizeof 0x14. The names of this and the next type are descriptive.
     struct Member {
-        Member() : mTask(0), mKillNum(0), mUnk08(0), mFlag(0), mStartPoint(0) {}
+        Member() : mTask(0), mKillNum(0), mDeathNum(0), mFlag(0), mStartPoint(0) {}
 
         CharaTask* mTask;                              // +0x00
         int mKillNum;                                  // +0x04: incremented by 0x80043BF4
-        int mUnk08;                                    // +0x08: incremented by 0x80043BF4 for the character that fell
+        int mDeathNum;                                 // +0x08: incremented by 0x80043BF4 for the character that fell
         unsigned int mFlag;                            // +0x0C: bit 0 until a new start point has been selected
         const gs::WarpPoint* mStartPoint;     // +0x10: removed from mStartPoints while it is in use
     };
@@ -61,7 +62,7 @@ public:
     static ArenaTask* instance_;  // 0x8087EE78
 
     int mState;                // +0x048: 1 during the match, 2 after it
-    GameScene* mUnk4C;  // +0x04C: copied from GameTask +0x10D8 by 0x80043A24
+    GameScene* mScene;  // +0x04C: copied from GameTask +0x10D8 by 0x80043A24
     int mUnk50;                // +0x050
     int mUnk54;                // +0x054
     int mRule;                 // +0x058: compared with 0 and 1 by 0x80043B34; characters start again with 0

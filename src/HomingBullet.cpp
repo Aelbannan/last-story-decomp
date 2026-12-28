@@ -18,14 +18,14 @@ HomingBullet::HomingBullet() {}
 
 void HomingBullet::Fire(const BulletParam& param, const atn::Vector3& position, const atn::Vector3& direction,
                           CharaTask* owner, const HomingParam& homing, unsigned int flags) {
-    mUnk84 = 0;
+    mOwnerKind = 0;
     mOwner = owner;
-    mUnk8C = 0;
-    mUnk90 = owner->mType;
+    mOwnerEffect = 0;
+    mOwnerType = owner->mType;
     mHoming = homing;
     float speed = homing.mSpeed;
     ShootMain(param, position, direction, homing.mHitId > 0 ? homing.mHitId : -1, flags, 0, speed);
-    mUnkC4 = 0.0f;
+    mTurnAngle = 0.0f;
     if (GameTask::Order()->mReplayBuffer != 0) {
         ReplayBulletCommand command;
         command.mType = ReplayBulletCommand::TYPE_FIRE_HOMING;
@@ -33,7 +33,7 @@ void HomingBullet::Fire(const BulletParam& param, const atn::Vector3& position, 
         command.mPosition = position;
         command.mDirection = direction;
         command.mOwner = mOwner;
-        command.mUnk3C = 0;
+        command.mOwnerEffect = 0;
         command.mBullet = this;
         GameTask::Order()->mReplayBuffer->AddBulletCommand(command);
     }
@@ -62,32 +62,32 @@ void HomingBullet::End(int record, int arg1) {
 
 void HomingBullet::Execute() {
     float step = atn::RenderConfig::instance_->mFrameSpeed;
-    if (mUnk94 >= 0.0f) {
-        mUnk94 -= step;
-        if (mUnk94 <= 0.0f) {
+    if (mEndTime >= 0.0f) {
+        mEndTime -= step;
+        if (mEndTime <= 0.0f) {
             End(1, 0);
         }
         return;
     }
-    if (mUnk78 >= mParam.mSkill->mEffect.mDistance) {
+    if (mDistance >= mParam.mSkill->mEffect.mDistance) {
         End(1, 0);
         return;
     }
-    mUnk14 = mPosition;
+    mLastPosition = mPosition;
     mPosition += mVelocity * step;
-    mUnk78 += mSpeed * step;
+    mDistance += mSpeed * step;
     if (mHoming.mTarget == 0) {
         End(1, 0);
         return;
     }
     if (mHoming.IsActive()) {
-        if (mHoming.mUnk18 > 0.0f) {
+        if (mHoming.mStraightTime > 0.0f) {
             mVelocity = mVelocity.GetNormalize() * mSpeed;
-            mHoming.mUnk18 -= step;
+            mHoming.mStraightTime -= step;
         } else {
             atn::Vector3 goal = (mHoming.mTarget->mColliCapsule.GetStart() + mHoming.mTarget->mColliCapsule.GetEnd()) * 0.5f;
-            if (mHoming.mUnk1C != 0) {
-                const atn::Matrix3x4* matrix = mHoming.mTarget->mModel.GetNodeMtx(mHoming.mUnk1C);
+            if (mHoming.mTargetNode != 0) {
+                const atn::Matrix3x4* matrix = mHoming.mTarget->mModel.GetNodeMtx(mHoming.mTargetNode);
                 if (matrix != 0) {
                     goal = matrix->GetTranslation();
                 }
@@ -99,38 +99,38 @@ void HomingBullet::Execute() {
             float speed = direction.GetLength();
             direction.Normalize();
             float dot = direction.Dot(to);
-            if (dot >= cosf(mUnkC4)) {
+            if (dot >= cosf(mTurnAngle)) {
                 mVelocity = to * mSpeed;
-                mUnkC4 = 0.0f;
+                mTurnAngle = 0.0f;
             } else {
                 atn::Vector3 axis = to.Cross(direction);
                 if (!axis.IsZero()) {
-                    direction.Transform(atn::RotMatrix(axis, -mUnkC4));
+                    direction.Transform(atn::RotMatrix(axis, -mTurnAngle));
                 }
                 mVelocity = direction * mSpeed;
-                mUnkC4 = MIN(mHoming.mUnk10, mUnkC4 + mHoming.mUnk10 * 0.1f);
+                mTurnAngle = MIN(mHoming.mTurnAngleMax, mTurnAngle + mHoming.mTurnAngleMax * 0.1f);
             }
             if ((mFlags & 0x400000) == 0x400000 && distance < 1.5f * speed) {
                 End(1, 0);
                 return;
             }
         }
-        mHoming.mUnk14 -= step;
-        mSpeed += mHoming.mUnk04 * step;
-        float limit = mHoming.mUnk0C + mParam.mSkill->mEffect.mBulletSpeed;
+        mHoming.mHomingTime -= step;
+        mSpeed += mHoming.mAcceleration * step;
+        float limit = mHoming.mSpeedAddMax + mParam.mSkill->mEffect.mBulletSpeed;
         if (mSpeed > limit) {
             mSpeed = limit;
         }
     }
     UpdateMatrix();
     if ((mFlags & 0x200000) != 0x200000) {
-        if (mUnk84 == 0) {
+        if (mOwnerKind == 0) {
             if (mParam.mSkill->mUnk02 == 6) {
                 CheckMapHit();
             } else {
                 CheckHits();
             }
-        } else if (mUnk84 == 1) {
+        } else if (mOwnerKind == 1) {
             CheckMapHitEffect();
         }
     }
@@ -143,15 +143,15 @@ void HomingBullet::vfunc3(const atn::Matrix3x4* matrix) {
 void HomingBullet::ClearUsed() {}
 
 void HomingBullet::fn_80441E8C(const atn::Vector3& direction, CharaTask* owner, CharaTask* target) {
-    mUnk84 = 0;
+    mOwnerKind = 0;
     mOwner = owner;
-    mUnk8C = 0;
-    mUnk90 = owner->mType;
+    mOwnerEffect = 0;
+    mOwnerType = owner->mType;
     mHoming.mTarget = target;
     mVelocity = direction * mSpeed;
-    mUnk78 = 0.0f;
-    mHoming.mUnk14 = 300.0f;
-    mHoming.mUnk18 = 5.0f;
+    mDistance = 0.0f;
+    mHoming.mHomingTime = 300.0f;
+    mHoming.mStraightTime = 5.0f;
     mFlags &= ~0x200000;
     UpdateMatrix();
 }
@@ -184,7 +184,7 @@ int HomingBullet::HitChara(CharaTask* chara, const atn::Vector3& position) {
                 mVelocity.Set(0.0f, 0.55f, 0.0f);
                 mPosition = chara->mPosition + chara->GetFront() * 8.0f;
                 mPosition.y += 13.0f;
-                mHoming.mUnk14 = 0.0f;
+                mHoming.mHomingTime = 0.0f;
                 UpdateMatrix();
                 mFlags |= 0x200000;
             } else if (type == 4) {
@@ -200,11 +200,11 @@ int HomingBullet::HitChara(CharaTask* chara, const atn::Vector3& position) {
                     back.y = 0.3f;
                     back.Normalize();
                     mHoming.mSpeed = 1.5f;
-                    mHoming.mUnk18 = 0.0f;
-                    mHoming.mUnk04 = 0.18f;
-                    mHoming.mUnk10 = 0.03f * (float)M_PI;
-                    mHoming.mUnk14 = 300.0f;
-                    mHoming.mUnk0C = 2.3f;
+                    mHoming.mStraightTime = 0.0f;
+                    mHoming.mAcceleration = 0.18f;
+                    mHoming.mTurnAngleMax = 0.03f * (float)M_PI;
+                    mHoming.mHomingTime = 300.0f;
+                    mHoming.mSpeedAddMax = 2.3f;
                     float angle = 90.0f;
                     for (int i = 0; i < 2; i++) {
                         if (i % 2 == 0) {
@@ -250,7 +250,7 @@ int HomingBullet::HitChara(CharaTask* chara, const atn::Vector3& position) {
                 mVelocity = back;
                 mPosition = position;
                 mFlags |= 0x200;
-                mHoming.mUnk14 = 0.0f;
+                mHoming.mHomingTime = 0.0f;
                 UpdateMatrix();
                 if (type == 1) {
                     float power = BattleTask::instance_->fn_8010B250(

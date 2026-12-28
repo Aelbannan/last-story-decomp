@@ -11,6 +11,7 @@ class CharaTask;
 // 0x80126214 and the other methods get its address in r3 (0x801399B8).
 // The class name is in LastWorld_tools.rso; it is matched to this layout by the
 // "invalid pointmove" messages of the CharaTask functions that drive it (0x8016F824).
+// The names of the members are descriptive, unless a comment says something else.
 class CharaPointMove {
 public:
     // Straight piece of the way, between two points of GameScene::mMovePointList (0x80129670). sizeof 0x20.
@@ -29,9 +30,9 @@ public:
     void Update();                      // 0x80126214, name descriptive: per-frame update
     void Stop(int keepHide, int keepGuard, int c);  // 0x80127D8C, name descriptive: stops; the arguments go to CharaTask::fn_8016EB48
     float GetDistance() const;          // 0x801279E8, name descriptive: distance to the destination
-    bool StopUnlessKept();              // 0x80127EF4, name descriptive: stops unless bit 0 of mUnk48 is set
+    bool StopUnlessKept();              // 0x80127EF4, name descriptive: stops unless bit 0 of mFlags is set
     void Restart();                     // 0x80128090, name descriptive: sets the same destination again
-    // Each sets a destination. position is the present position, flags goes to mUnk48.
+    // Each sets a destination. position is the present position, flags goes to mFlags.
     void SetPoint(int no, const atn::Vector3& position, int flags);              // 0x80128508, name descriptive: point of GameScene::mMovePointList, from 1
     void StartHidePoint(int no, const atn::Vector3& position, int flags);        // 0x801286F0, name descriptive: point of GameScene::mHidePointList, from 1
     void SetWarpPoint(int id, const atn::Vector3& position, int flags);          // 0x80128818, name descriptive: gs::WarpPoint by id
@@ -47,41 +48,41 @@ public:
     atn::Vector3 GetPointPosition(int no) const;
 
     // Inlined at every use, like CharaTask::CheckFlag; the name is descriptive.
-    bool HasFlag(unsigned int mask) const { return (mUnk48 & mask) == mask; }
+    bool HasFlag(unsigned int mask) const { return (mFlags & mask) == mask; }
 
     // Weak functions in the game, names unknown.
-    int GetUnk2C() const { return mUnk2C; }                       // 0x8013C3F4
-    int GetUnk94() const { return mUnk94; }                       // 0x8013C424
-    const atn::Vector3& GetUnk58() const { return mUnk58; }       // 0x80139F58
-    const Section& GetUnk70() const { return mUnk70; }            // 0x8013C3FC
-    int GetUnkA0() const { return mMovePointType; }  // inlined in 0x801B0ED0, name is descriptive
-    void SetUnkA0(int type) { mMovePointType = type; }  // 0x800EC24C, value of "movePointType="
+    int IsStopped() const { return mIsStopped; }                       // 0x8013C3F4
+    int GetUsePoints() const { return mUsePoints; }                    // 0x8013C424
+    const atn::Vector3& GetMoveVector() const { return mMoveVector; }  // 0x80139F58
+    const Section& GetSection() const { return mSection; }             // 0x8013C3FC
+    int GetMovePointType() const { return mMovePointType; }  // inlined in 0x801B0ED0, name is descriptive
+    void SetMovePointType(int type) { mMovePointType = type; }  // 0x800EC24C, value of "movePointType="
 
-    int mNow;                 // +0x00
-    int mNext;                // +0x04
-    int mDest;                // +0x08
-    int mHide;                // +0x0C
-    atn::Vector3 mUnk10;      // +0x10
-    int mUnk1C;               // +0x1C
-    int mUnk20;               // +0x20
-    CharaTask* mTarget;       // +0x24, its position is read
-    float mUnk28;             // +0x28
-    int mUnk2C;               // +0x2C, initially 1
-    atn::Vector3 mUnk30;      // +0x30
-    float mUnk3C;             // +0x3C
-    int mUnk40;               // +0x40
-    int mUnk44;               // +0x44, previous mUnk40
-    unsigned int mUnk48;      // +0x48, bit flags
-    atn::Vector3 mUnk4C;      // +0x4C, copied from the owner's or target's position
-    atn::Vector3 mUnk58;      // +0x58
-    atn::Vector3 mUnk64;      // +0x64
-    Section mUnk70;           // +0x70, present piece of the way, initially with the direction (0, 0, 1)
-    int mUnk90;               // +0x90
-    int mUnk94;               // +0x94
-    int mUnk98;               // +0x98
-    float mUnk9C;             // +0x9C
-    int mMovePointType;       // +0xA0
-    CharaTask* mOwner;        // +0xA4
+    int mNow;                      // +0x00
+    int mNext;                     // +0x04
+    int mDest;                     // +0x08
+    int mHide;                     // +0x0C
+    atn::Vector3 mHidePosition;    // +0x10, place behind the wall
+    int mHideSide;                 // +0x1C, side of the wall: 1 or 2, 3 for none
+    int mWarpPointId;              // +0x20, number of a WarpPoint as goal
+    CharaTask* mTarget;            // +0x24, its position is read
+    float mGoalDistance;           // +0x28, the goal is reached inside this distance
+    int mIsStopped;                // +0x2C, initially 1
+    atn::Vector3 mTargetPosition;  // +0x30
+    float mTargetRotationY;        // +0x3C
+    int mMoveKind;                 // +0x40, how the way is chosen
+    int mDestKind;                 // +0x44, previous mMoveKind
+    unsigned int mFlags;           // +0x48, bit flags
+    atn::Vector3 mNextPosition;    // +0x4C, copied from the owner's or target's position
+    atn::Vector3 mMoveVector;      // +0x58, way of the present frame
+    atn::Vector3 mLastPosition;    // +0x64, position at the last update
+    Section mSection;              // +0x70, present piece of the way, initially with the direction (0, 0, 1)
+    int mHideMoveFrame;            // +0x90, frames on the way to the wall
+    int mUsePoints;                // +0x94, uses the MovePoints
+    int mStuckFrame;               // +0x98, frames without a movement
+    float mTargetOffsetAngle;      // +0x9C, angle of the place around the target
+    int mMovePointType;            // +0xA0
+    CharaTask* mOwner;             // +0xA4
 };
 
 #endif  // CHARAPOINTMOVE_H

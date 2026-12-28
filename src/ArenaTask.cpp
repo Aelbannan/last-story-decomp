@@ -46,7 +46,7 @@ int ArenaTask::IsArenaScene(int type, int sceneId, int subId) {
 }
 
 ArenaTask::ArenaTask(atn::Task* parent)
-    : atn::Task(parent), mState(0), mUnk4C(0), mUnk50(0), mUnk54(0), mRule(0), mUnk5C(0), mUnk2A8(0), mUnk2AC(0),
+    : atn::Task(parent), mState(0), mScene(0), mUnk50(0), mUnk54(0), mRule(0), mUnk5C(0), mUnk2A8(0), mUnk2AC(0),
       mFlashTimer(0), mResult(0), mStartLayout(1), mKillSe(1), mEnableMessage(1) {
     for (int i = 0; i < 4; i++) {
         if (sLayoutNames[i] != 0) {
@@ -73,9 +73,9 @@ void ArenaTask::LoopExecute() {
         for (unsigned int i = 0; i < mMembers.size(); i++) {
             Member& member = mMembers[i];
             if (member.mTask->GetType() == 2) {
-                mUnk2A8 += member.mUnk08;
+                mUnk2A8 += member.mDeathNum;
             } else {
-                mUnk2AC += member.mUnk08;
+                mUnk2AC += member.mDeathNum;
             }
         }
     }
@@ -161,8 +161,8 @@ void ArenaTask::Draw() {
 }
 
 void ArenaTask::fn_80043A24() {
-    mUnk4C = GameTask::instance_ != 0 ? GameTask::instance_->GetScene() : 0;
-    if (mUnk4C == 0) {
+    mScene = GameTask::instance_ != 0 ? GameTask::instance_->GetScene() : 0;
+    if (mScene == 0) {
         return;
     }
     BattleTask* battle = BattleTask::instance_;
@@ -177,7 +177,7 @@ void ArenaTask::fn_80043A24() {
         mMembers.push_back(member);
     }
     mStartPoints.clear();
-    const atn::SimpleArray<gs::WarpPoint>& points = mUnk4C->mWarpPointList;
+    const atn::SimpleArray<gs::WarpPoint>& points = mScene->mWarpPointList;
     for (unsigned int i = 0; i < points.size(); i++) {
         const gs::WarpPoint* point = &points[i];
         if (point->mId >= 50000) {
@@ -226,7 +226,7 @@ void ArenaTask::fn_80043BF4(int type, CharaTask* attacker, CharaTask* target) {
             attackerMember->mKillNum++;
         }
         if (targetMember != 0) {
-            targetMember->mUnk08++;
+            targetMember->mDeathNum++;
             if (mRule == 0) {
                 targetMember->mFlag |= 1;
             }
@@ -262,7 +262,7 @@ void ArenaTask::fn_80043D58(int index) {
     if (message != 0) {
         window->Open(*message, 0, 6.0f);
     }
-    window->mUnkB4.clear();
+    window->mNextMessages.clear();
     if (range->mLast > 0) {
         for (int id = range->mFirst + 1; id <= range->mLast; id++) {
             const GameMessage* next = scene->GetMessage(id);

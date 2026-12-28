@@ -275,7 +275,7 @@ int FlamingArrow::ScriptTrigger(ScriptParam* param) {
 }
 
 bool FlamingArrow::IsActive() {
-    return mState == 2 && mPoint->mUnk7C != 0;
+    return mState == 2 && mPoint->mEnable != 0;
 }
 
 }  // namespace gmk

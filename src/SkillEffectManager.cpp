@@ -61,7 +61,7 @@ SkillEffectManager* SkillEffectManager::SetTask(atn::Task* parent) {
 
 // 0x8059AC0C
 SkillEffectManager::SkillEffectManager(atn::Task* parent)
-    : atn::Task(parent), mLoaded(0), mUnk2924(0), mUnk2928(0) {}
+    : atn::Task(parent), mLoaded(0), mUnk2924(0), mIsPaused(0) {}
 
 // 0x8059AD10
 SkillEffectManager::~SkillEffectManager() {
@@ -168,14 +168,14 @@ void SkillEffectManager::LoopExecute() {
     SkillEffect* effects = mEffects;
     int i;
     for (i = 0; i < 32; i++) {
-        effects[i].Update(mUnk2928);
+        effects[i].Update(mIsPaused);
     }
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     if (player != 0 && player->mStatus.mHP < 0.3f * player->mStatus.mBaseParam.mMaxHP) {
         fn_8059D17C();
     } else if (gManager2 != 0) {
         for (i = 0; i < 32; i++, effects++) {
-            if (effects->IsActive() && effects->mUnk60 > 90) {
+            if (effects->IsActive() && effects->mFrame > 90) {
                 effects->ClearEff(0);
             }
         }
@@ -572,7 +572,7 @@ void SkillEffectManager::fn_8059D17C() {
     for (unsigned int i = 0; i < 32; i++) {
         SkillEffect* effect = SkillEffectManager::instance_->GetEffect(i);
         if (effect != 0 && effect->IsActive() && (effect->mOwner->mType == 3 || effect->mOwner->mType == 0) &&
-            IsSkillType5(!effect->fn_8059A268() ? effect->mSkill : &effect->mUnk080)) {
+            IsSkillType5(!effect->fn_8059A268() ? effect->mSkill : &effect->mChangedSkill)) {
             effect->PlayEff(&mUnk28A0);
         }
     }
@@ -596,7 +596,7 @@ int SkillEffectManager::fn_8059D310(const CharaTask* chara) const {
             const db::SkillBase* skill = mEffects[i].mSkill;
             if (skill != 0) {
                 if (mEffects[i].fn_8059A268()) {
-                    skill = mEffects[i].GetUnk080();
+                    skill = mEffects[i].GetChangedSkill();
                 }
                 if (IsSkillType5(skill)) {
                     count++;
@@ -632,9 +632,9 @@ void SkillEffectManager::fn_8059D3B4(CharaTask* chara) {
             if (fn_8059A29C(pos, rot, 0)) {
                 effect->mPosition = pos;
                 effect->mRotation = rot;
-                effect->SetRadius(&effect->mUnk080);
-                effect->mUnk13C = 1;
-                effect->mUnk60 = 0;
+                effect->SetRadius(&effect->mChangedSkill);
+                effect->mIsSkillChanged = 1;
+                effect->mFrame = 0;
                 effect->mOwner = chara;
                 float scale = effect->GetEfpScale(0);
                 atn::Sphere sphere(effect->mPosition, 10.0f);
@@ -650,8 +650,8 @@ void SkillEffectManager::fn_8059D3B4(CharaTask* chara) {
                 }
             }
         } else if (IsSkillType4(skill) || IsSkillType5(skill)) {
-            effect->mUnk13C = 1;
-            effect->mUnk60 = 0;
+            effect->mIsSkillChanged = 1;
+            effect->mFrame = 0;
             effect->mOwner = chara;
             float scale = effect->GetEfpScale(0);
             atn::Sphere sphere(effect->mPosition, 10.0f);

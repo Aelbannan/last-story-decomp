@@ -97,7 +97,7 @@ MenuSaveTask::MenuSaveTask(atn::Task* parent) : CampSaveLoad(parent) {
     mSelect = atn::D2A_Task::SetTask(this, "/data/d2anime/save_select.d2a", 0);
     mSelect->SetTaskPause(1);
     mSaveTask = GameSaveTask::SetTask(this, GameTask::instance_ != 0 ? GameTask::instance_->mGameSaveBackground : 0);
-    mSaveTask->mUnkD64 = 0;
+    mSaveTask->mShowList = 0;
 }
 
 // 0x801177E8
@@ -130,10 +130,10 @@ MenuLoadTask::MenuLoadTask(atn::Task* parent, GameLoadTask* loadTask, GameLoadBa
     if (loadTask == 0) {
         GameLoadTask::Option option("\0", 1);
         mLoadTask = GameLoadTask::SetTask(this, option);
-    } else if (loadTask->mUnkD60 == 0) {
+    } else if (loadTask->mHasHeaders == 0) {
         loadTask->StartReadHeaders(-1);
     }
-    mLoadTask->mUnkD64 = 0;
+    mLoadTask->mShowList = 0;
 }
 
 // 0x80117A48
@@ -397,7 +397,7 @@ inline const wchar_t* CampSaveLoad::GetStoryLog(const GameSaveDataHeader& header
         isValid = !header.IsBroken();
     }
     if (isValid) {
-        return FindStoryLog(header.mUnk7C, header.mSceneNo);
+        return FindStoryLog(header.mStoryLogNo, header.mSceneNo);
     }
     return 0;
 }
@@ -493,7 +493,7 @@ void CampSaveLoad::OnClose() {}
 void CampSaveLoad::UpdateSelect() {
     if (atn::Pad::IsPress(atn::Pad::KEY_4)) {
         if (mIsLoad == 1) {
-            if (!mLoadTask->mUnk4C[mSlot].IsEnable()) {
+            if (!mLoadTask->mHeaders[mSlot].IsEnable()) {
                 PlaySystemSe(11);
             } else {
                 mAccessType = 0;
@@ -629,10 +629,10 @@ void CampSaveLoad::UpdateAccess() {
     mAccessFrame++;
     if (mAccessType == 0) {
         if (mIsLoad == 0) {
-            GameSaveBackground* background = mSaveTask->mUnkD70;
-            if (!background->mUnk154) {
+            GameSaveBackground* background = mSaveTask->mBackground;
+            if (!background->mIsRunning) {
                 if (background->GetLastError() == 0) {
-                    SetSlot(mSlot, mSaveTask->mUnk4C[mSlot]);
+                    SetSlot(mSlot, mSaveTask->mHeaders[mSlot]);
                     SetState(STATE_SAVED, 0);
                     PlaySystemSe(12);
                 } else {
@@ -645,8 +645,8 @@ void CampSaveLoad::UpdateAccess() {
                 }
             }
         } else {
-            GameLoadBackground* background = mLoadTask->mUnk14F60;
-            if (!background->mUnk154) {
+            GameLoadBackground* background = mLoadTask->mBackground;
+            if (!background->mIsRunning) {
                 if (background->GetLastError() != 0) {
                     SetState(STATE_WARNING, 1);
                     PlaySystemSe(11);
@@ -678,10 +678,10 @@ void CampSaveLoad::UpdateAccess() {
         }
     } else {
         if (mIsLoad == 0) {
-            GameSaveBackground* background = mSaveTask->mUnkD70;
-            if (!background->mUnk154) {
+            GameSaveBackground* background = mSaveTask->mBackground;
+            if (!background->mIsRunning) {
                 if (background->GetLastError() == 0) {
-                    SetSlot(mSlot, mSaveTask->mUnk4C[mSlot]);
+                    SetSlot(mSlot, mSaveTask->mHeaders[mSlot]);
                     SetState(STATE_DELETED, 0);
                     PlaySystemSe(12);
                 } else {
@@ -694,10 +694,10 @@ void CampSaveLoad::UpdateAccess() {
                 }
             }
         } else {
-            GameLoadBackground* background = mLoadTask->mUnk14F60;
-            if (!background->mUnk154) {
+            GameLoadBackground* background = mLoadTask->mBackground;
+            if (!background->mIsRunning) {
                 if (background->GetLastError() == 0) {
-                    SetSlot(mSlot, mLoadTask->mUnk4C[mSlot]);
+                    SetSlot(mSlot, mLoadTask->mHeaders[mSlot]);
                     SetState(STATE_DELETED, 0);
                     PlaySystemSe(12);
                 } else {
@@ -765,7 +765,7 @@ void CampSaveLoad::DrawSlotInfo() {
             // Not used, but the function converts it.
             float hour = header.mTime.hour;
             mSaveInfoBar->SetVString("ampm", "");
-            int seconds = header.mUnk70 / 30;
+            int seconds = header.mPlayTime / 30;
             int minutes = seconds / 60;
             atn::swprintf(text, L"%d:%02d:%02d", minutes / 60, minutes % 60, seconds % 60);
             mSaveInfoBar->GetVars().SetVariableString("playTime", text);
@@ -929,7 +929,7 @@ void CampSaveLoad::SetSlot(int slot, const GameSaveDataHeader& header) {
         atn::D2A_Task* task = slot == 0 ? mSelectIcon2 : mSelectIcon[index];
         task->SetVInt("indexStr", slot, -2);
         wchar_t text[0x100];
-        int seconds = header.mUnk70 / 30;
+        int seconds = header.mPlayTime / 30;
         int minutes = seconds / 60;
         atn::swprintf(text, L"%d:%02d:%02d", minutes / 60, minutes % 60, seconds % 60);
         task->SetVariableString("dayStr", text);
@@ -943,7 +943,7 @@ void CampSaveLoad::SetSlot(int slot, const GameSaveDataHeader& header) {
         mSlotLayouts[index] = task;
         task->MeltTask();
         mSelectNodata[index]->FreezeTask();
-        mIsClear[index] = header.mUnk78 != 0;
+        mIsClear[index] = header.mIsClear != 0;
         if (index == 0) {
             if (slot == 0) {
                 mSelectIcon[index]->FreezeTask();

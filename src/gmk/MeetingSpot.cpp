@@ -106,7 +106,7 @@ void MeetingSpot::LoopExecute() {
     switch (mActionState) {
     case 0:
         mStateTimer++;
-        if (mPoint->mUnk7C != 0 && mStateTimer > mPoint->mIntParams[0]) {
+        if (mPoint->mEnable != 0 && mStateTimer > mPoint->mIntParams[0]) {
             SetState(1);
         }
         break;
@@ -121,7 +121,7 @@ void MeetingSpot::LoopExecute() {
         }
         break;
     case 2:
-        if (mChara[0]->mPointMove.mUnk2C != 0) {
+        if (mChara[0]->mPointMove.mIsStopped != 0) {
             SetState(3);
         }
         break;
@@ -170,7 +170,7 @@ void MeetingSpot::LoopExecute() {
         }
         break;
     case 5:
-        if (mChara[1]->mPointMove.mUnk2C != 0) {
+        if (mChara[1]->mPointMove.mIsStopped != 0) {
             SetState(6);
         } else {
             mStateTimer++;
@@ -456,7 +456,7 @@ int MeetingSpot::ScriptTrigger(ScriptParam* param) {
 }
 
 bool MeetingSpot::IsActive() {
-    return mState == 2 && mPoint->mUnk7C != 0;
+    return mState == 2 && mPoint->mEnable != 0;
 }
 
 MeetingSpot::~MeetingSpot() {}

@@ -21,6 +21,7 @@ class MindowsFolder;
 
 // Effects and sounds that a gimmick plays at given motion frames. sizeof 0x34.
 // Constructor 0x803EF608, destructor 0x803EF64C; the element types of the arrays follow the destructor.
+// The names of the members are descriptive, unless a comment says something else.
 class GimmickMotionCommand {
 public:
     // Values of MotcmdData::mType, the index in the table 0x80752040.
@@ -65,8 +66,8 @@ public:
     atn::SimpleArray<atn::SoundHandle> mSounds;     // +0x18
     atn::SimpleArray<atn::static_string<32, char> > mNames;  // +0x20, sounds, for EXPLODE the number of the skill
     int mMotionNo;                                  // +0x28, last motion, -1
-    int mUnk2C;                                     // +0x2C, 1; 0 stops everything
-    int mUnk30;                                     // +0x30, 1; 0 switches the sounds off
+    int mEnabled;                                   // +0x2C, 1; 0 stops everything
+    int mSeEnabled;                                 // +0x30, 1; 0 switches the sounds off
 };
 
 #endif  // GIMMICKMOTIONCOMMAND_H

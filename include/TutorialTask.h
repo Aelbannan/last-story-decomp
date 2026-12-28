@@ -41,8 +41,8 @@ public:
         float mLoopFrame;              // +0x38, the layout goes back and forth around it (0x805BAC18)
         atn::VideoTHP* mVideo;         // +0x3C
         atn::D2A_Task* mMovieLayout;   // +0x40, drawn with the movie
-        int mUnk44;                    // +0x44, number of the first text of the movie
-        int mUnk48;                    // +0x48, number of the second text of the movie
+        int mFirstTextNo;              // +0x44, number of the first text of the movie
+        int mSecondTextNo;             // +0x48, number of the second text of the movie
     };
 
     enum State {
@@ -89,10 +89,10 @@ public:
     atn::LH_Binary mFile;               // +0x5A4
     int mLoading;                       // +0x5AC, mFile is loading
     int mPage;                          // +0x5B0
-    int mUnk5B4;                        // +0x5B4, the pointer is used (SetConfig)
+    int mUsePointer;                    // +0x5B4, the pointer is used (SetConfig)
     Unk5B8* mUnk5B8;                    // +0x5B8
-    int mUnk5BC;                        // +0x5BC, shows the help for the buttons
-    int mUnk5C0;                        // +0x5C0, the movie has been shown once
+    int mShowHelp;                      // +0x5BC, shows the help for the buttons
+    int mIsMovieShown;                  // +0x5C0, the movie has been shown once
 };
 
 #endif  // TUTORIALTASK_H

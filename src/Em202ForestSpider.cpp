@@ -209,7 +209,7 @@ void Em202ForestSpider::LoopExecute() {
     } else {
         mUnk1904 = 1;
     }
-    if (mAIData.mUnkC0 == 0 || mTarget == 0) {
+    if (mAIData.mBattleMode == 0 || mTarget == 0) {
         SetControlMode(3);
         mActionMode = 6;
         UpdateMove();
@@ -299,17 +299,17 @@ void Em202ForestSpider::Draw() {
 void Em202ForestSpider::Damaged(AttackInfo& info, int a) {
     if (!mStatus.fn_80267B30() && mActionMode != 17) {
         if (mActionMode != 6) {
-            info.mUnk10 = atn::constant::VEC3_ZERO;
+            info.mForce = atn::constant::VEC3_ZERO;
         }
         if (info.mSkill->mType != 1) {
             bool guard = false;
-            float dot = (info.mUnk1C - mPosition).Dot(GetFront());
+            float dot = (info.mHitPosition - mPosition).Dot(GetFront());
             if (dot > (float)cos(mGuardTheta / 2.0f)) {
                 guard = true;
             }
             if (guard) {
-                info.mUnk10 = atn::constant::VEC3_ZERO;
-                info.mUnk48 = 1;
+                info.mForce = atn::constant::VEC3_ZERO;
+                info.mIsGuarded = 1;
             }
         } else {
             mUnk1534++;
@@ -319,12 +319,12 @@ void Em202ForestSpider::Damaged(AttackInfo& info, int a) {
         }
     }
     if (mActionMode == 18) {
-        info.mUnk10 *= 0.0f;
+        info.mForce *= 0.0f;
     }
-    float squareLength = info.mUnk10.GetSquareLength();
+    float squareLength = info.mForce.GetSquareLength();
     if (!(fabsf(squareLength) < FLT_EPSILON) && squareLength >= 25.0f) {
-        info.mUnk10.Normalize();
-        info.mUnk10 *= 4.9f;
+        info.mForce.Normalize();
+        info.mForce *= 4.9f;
     }
     ApplyDamage(info);
     DamagedSub(info);
@@ -403,7 +403,7 @@ void Em202ForestSpider::UpdateMove() {
     atn::Vector3 rotation(mRotation);
     if (mCtrlMode == 7) {
         mPointMove.Update();
-        atn::Vector3 move(mPointMove.mUnk58);
+        atn::Vector3 move(mPointMove.mMoveVector);
         distance = move.GetLength();
         if (distance > 0.0001f) {
             rotation = atn::GetRotationFromDirection(move.GetNormalize());
@@ -970,7 +970,7 @@ void Em202ForestSpider::ReviveCharas() {
     atn::Vector3 offset(0.0f, 0.0f, 40.0f);
     for (unsigned int i = 0; i < mReinforceChara.size(); i++) {
         CharaTask* chara = mReinforceChara[i];
-        if (chara != 0 && (chara->IsUnkI() || chara->mAIData.mUnkC0 == 0)) {
+        if (chara != 0 && (chara->IsUnkI() || chara->mAIData.mBattleMode == 0)) {
             offset.Transform(atn::RotMatrix('y', PI / 2.0f));
             atn::Vector3 position = mPosition + offset;
             atn::Vector3 rotation(0.0f, atn::GetRotationFromDirection(offset).y, 0.0f);
@@ -984,7 +984,7 @@ void Em202ForestSpider::ReviveCharas() {
             chara->SetPosition(position);
             chara->SetRotation(rotation);
             chara->Update();
-            chara->mAIData.mUnkC0 = 1;
+            chara->mAIData.mBattleMode = 1;
             chara->StartAppear(position, offset);
             count++;
         }
@@ -1005,7 +1005,7 @@ bool Em202ForestSpider::fn_8027819C() const {
     unsigned int num = mReinforceChara.size();
     for (unsigned int i = 0; i < num; i++) {
         CharaTask* chara = mReinforceChara[i];
-        if (chara != 0 && !chara->IsUnkI() && chara->mAIData.mUnkC0 != 0) {
+        if (chara != 0 && !chara->IsUnkI() && chara->mAIData.mBattleMode != 0) {
             count++;
         }
     }
@@ -1020,7 +1020,7 @@ void Em202ForestSpider::GetPlayersCenter(atn::Vector3& result) {
     result = atn::constant::VEC3_ZERO;
     result = PlayerManager::instance_->GetCharaTop()->mPosition;
     for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
-        if (!chara->IsUnkI() && chara->mAIData.mUnkC0 != 0) {
+        if (!chara->IsUnkI() && chara->mAIData.mBattleMode != 0) {
             count++;
             result += chara->mPosition;
         }

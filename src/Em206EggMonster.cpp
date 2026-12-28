@@ -175,7 +175,7 @@ void Em206EggMonster::LoopExecute() {
         }
         mQueryStep++;
     }
-    if (mAIData.mUnkC0 != 0) {
+    if (mAIData.mBattleMode != 0) {
         UpdateWeakPointLockOn();
     }
     bool isAttack = false;
@@ -183,7 +183,7 @@ void Em206EggMonster::LoopExecute() {
     mTarget = mAIData.mTarget;
     mActionTimer++;
     mUnk15BC--;
-    if (mAIData.mUnkC0 == 0 || mTarget == 0) {
+    if (mAIData.mBattleMode == 0 || mTarget == 0) {
         SetControlMode(3);
     } else if (mTarget != 0) {
         switch (mActionMode) {
@@ -385,17 +385,17 @@ void Em206EggMonster::UpdateMaterialColor() {
 
 void Em206EggMonster::Damaged(AttackInfo& info, int a) {
     if (info.mAttacker == this) {
-        info.mUnk90 = 0;
-        info.mUnk84 = 2;
-        info.mUnk64.mAmount = 0;
-        info.mUnk8C = 1;
+        info.mIsPopupShown = 0;
+        info.mEffectKind = 2;
+        info.mResult.mAmount = 0;
+        info.mIsHateAdded = 1;
         return;
     }
-    info.mUnk10 *= 0.0f;
-    if (info.mSkill->mType == 1 && info.mUnk40 == 1 && info.mSkill->mId != 20104) {
+    info.mForce *= 0.0f;
+    if (info.mSkill->mType == 1 && info.mDamageSphereNo == 1 && info.mSkill->mId != 20104) {
         SetParam(mWeakParam);
         if (GameTask::instance_->GetLocalFlag(0xFC) == 0 && mUnk15F4 == 0) {
-            info.mUnk0C |= 0x200000;
+            info.mFlags |= 0x200000;
             mUnk15F8++;
             if (((float)mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.85f || mUnk15F8 >= 3) &&
                 GameTask::instance_->mIsDungeonFinished == 0) {
@@ -429,13 +429,13 @@ void Em206EggMonster::Damaged(AttackInfo& info, int a) {
             mUnk15C4 = 0;
         }
     }
-    if (info.mUnk40 == 1) {
-        info.mUnk0C = 0x80000000;
-        info.mUnk94 = 0x80000000;
+    if (info.mDamageSphereNo == 1) {
+        info.mFlags = 0x80000000;
+        info.mResultFlags = 0x80000000;
     }
-    info.mUnk1C = mDamageSpheres[info.mUnk40].mPosition;
-    info.mUnk1C += info.mUnk28 * mDamageSpheres[info.mUnk40].mRadius;
-    info.mUnk1C.y += mDamageSpheres[info.mUnk40].mRadius;
+    info.mHitPosition = mDamageSpheres[info.mDamageSphereNo].mPosition;
+    info.mHitPosition += info.mDirection * mDamageSpheres[info.mDamageSphereNo].mRadius;
+    info.mHitPosition.y += mDamageSpheres[info.mDamageSphereNo].mRadius;
     ApplyDamage(info);
     DamagedSub(info);
     SetParam(mNormalParam);
@@ -490,7 +490,7 @@ void Em206EggMonster::UpdateMove() {
     atn::Vector3 rotation = mRotation;
     if (mCtrlMode == 7) {
         mPointMove.Update();
-        atn::Vector3 velocity = mPointMove.mUnk58;
+        atn::Vector3 velocity = mPointMove.mMoveVector;
         speed = velocity.GetLength();
         if (speed > 0.0001f) {
             rotation = atn::GetRotationFromDirection(velocity.GetNormalize());
@@ -1066,7 +1066,7 @@ void Em206EggMonster::CallEnemies() {
 }
 
 void Em206EggMonster::ReviveEnemy(CharaTask* chara, atn::Vector3& position) {
-    if (chara != 0 && ((chara->mStatus.mCondition & 0x20) == 0x20 || chara->mAIData.mUnkC0 == 0)) {
+    if (chara != 0 && ((chara->mStatus.mCondition & 0x20) == 0x20 || chara->mAIData.mBattleMode == 0)) {
         chara->mDeadDone = 0;
         chara->MeltTask();
         chara->Activate();
@@ -1078,7 +1078,7 @@ void Em206EggMonster::ReviveEnemy(CharaTask* chara, atn::Vector3& position) {
         chara->SetRotation(atn::Vector3(0.0f, 0.0f, 0.0f));
         chara->mVelocity = atn::Vector3(0.0f, -0.1f, 0.0f);
         chara->Update();
-        chara->mAIData.mUnkC0 = 1;
+        chara->mAIData.mBattleMode = 1;
         chara->StartDropDown(atn::constant::VEC3_ZERO);
     }
 }

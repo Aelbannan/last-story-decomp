@@ -70,13 +70,13 @@ bool Em002_01BlackSkelton::Query() {
 void Em002_01BlackSkelton::LoopExecute() {
     fn_8014C540();
     int visible = 0;
-    if (mAIData.mUnkC0 == 0) {
+    if (mAIData.mBattleMode == 0) {
         mPosition = atn::Vector3(0.0f, 1000.0f, 0.0f);
         CalcBaseMatrix();
         mActionMode = 0;
         SetControlMode(0);
         mDraggedPlayers.clear();
-    } else if (mAIData.mUnkC0 == 1) {
+    } else if (mAIData.mBattleMode == 1) {
         switch (mActionMode) {
         case 0:
             fn_80247DA4();
@@ -155,9 +155,9 @@ void Em002_01BlackSkelton::Damaged(AttackInfo& info, int a) {
     if (mActionMode == 0 || mActionMode == 3 || mActionMode == 4) {
         return;
     }
-    info.mUnk90 = 0;
-    info.mUnk88 = -1;
-    info.mUnk84 = 0;
+    info.mIsPopupShown = 0;
+    info.mHitEffectType = -1;
+    info.mEffectKind = 0;
     DamagedSub(info);
 }
 
@@ -257,7 +257,7 @@ void Em002_01BlackSkelton::fn_80247FB0() {
     } else if (mActionState == 1) {
         atn::Vector3 rotation = mRotation;
         mPointMove.Update();
-        atn::Vector3 velocity = mPointMove.mUnk58;
+        atn::Vector3 velocity = mPointMove.mMoveVector;
         float speed = velocity.GetLength();
         if (speed > 1.0f) {
             rotation = atn::GetRotationFromDirection(velocity.GetNormalize());

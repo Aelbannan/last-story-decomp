@@ -6,6 +6,7 @@
 #include "atn/ColliBox.h"
 
 // Sound that comes from the surface of a box, sizeof 0xA8 (0x803626A8). Primary vtable 0x80789D38.
+// The names of the members are descriptive, unless a comment says something else.
 class EnvSeBox : public EnvSeBase {
 public:
     EnvSeBox(atn::Task* parent, int index) : EnvSeBase(parent, index, EnvSeParam::ENV_SE_TYPE_BOX) {}
@@ -19,7 +20,7 @@ public:
 
 private:
     atn::ColliBoxBound mBox;  // +0x64, half size, rotation about y and centre
-    float mUnkA0;             // +0xA0, length of mBox.mHalfSize (0x8036290C)
+    float mRadius;            // +0xA0, length of mBox.mHalfSize (0x8036290C)
 };
 
 #endif  // ENVSEBOX_H

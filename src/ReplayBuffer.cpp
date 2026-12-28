@@ -421,9 +421,9 @@ inline void ReplayBuffer::PlayBullets(int frame) {
                 if (command.mOwner != 0) {
                     command.mBullet->Shoot(command.mParam, command.mPosition, command.mDirection,
                                            command.mOwner, -1, 0, -1.0f);
-                } else if (command.mUnk3C != 0) {
+                } else if (command.mOwnerEffect != 0) {
                     command.mBullet->ShootFromEffect(command.mParam, command.mPosition, command.mDirection,
-                                                     command.mUnk3C, -1, 0, -1.0f);
+                                                     command.mOwnerEffect, -1, 0, -1.0f);
                 }
                 break;
             case ReplayBulletCommand::TYPE_END:
@@ -722,9 +722,9 @@ void ReplayBuffer::StartReplay(int frame) {
                     if (command.mOwner != 0) {
                         command.mBullet->Shoot(command.mParam, command.mPosition, command.mDirection,
                                                command.mOwner, -1, 0, -1.0f);
-                    } else if (command.mUnk3C != 0) {
+                    } else if (command.mOwnerEffect != 0) {
                         command.mBullet->ShootFromEffect(command.mParam, command.mPosition, command.mDirection,
-                                                         command.mUnk3C, -1, 0, -1.0f);
+                                                         command.mOwnerEffect, -1, 0, -1.0f);
                     }
                     break;
                 case ReplayBulletCommand::TYPE_END:
@@ -773,9 +773,9 @@ void ReplayBuffer::EndReplay() {
                     if (command.mOwner != 0) {
                         command.mBullet->Shoot(command.mParam, command.mPosition, command.mDirection,
                                                command.mOwner, -1, 0, -1.0f);
-                    } else if (command.mUnk3C != 0) {
+                    } else if (command.mOwnerEffect != 0) {
                         command.mBullet->ShootFromEffect(command.mParam, command.mPosition, command.mDirection,
-                                                         command.mUnk3C, -1, 0, -1.0f);
+                                                         command.mOwnerEffect, -1, 0, -1.0f);
                     }
                     break;
                 case ReplayBulletCommand::TYPE_END:

@@ -85,7 +85,7 @@ inline void Em302Kraken::SetState(int state) {
 }
 
 inline void Em302Kraken::SetEnable(int enable) {
-    mAIData.mUnkC0 = enable;
+    mAIData.mBattleMode = enable;
     if (enable) {
         mUnk54C &= ~0x2000;
     } else {
@@ -126,7 +126,7 @@ inline void Em302Kraken::UpdateWait() {
 inline int Em302Kraken::GetFootCount() const {
     int count = 0;
     for (unsigned int i = 0; i < mFootChara.size(); i++) {
-        if (!mFootChara[i]->IsUnkI() && mFootChara[i]->mAIData.mUnkC0 == 1) {
+        if (!mFootChara[i]->IsUnkI() && mFootChara[i]->mAIData.mBattleMode == 1) {
             count++;
         }
     }
@@ -406,7 +406,7 @@ void Em302Kraken::LoopExecute() {
             }
         }
     }
-    if (mAIData.mUnkC0 == 0 || mAIData.mTarget == 0) {
+    if (mAIData.mBattleMode == 0 || mAIData.mTarget == 0) {
         SetControlMode(3);
         if (mActionMode == 7 && mBattleState == 3) {
             UpdatePhase();
@@ -519,8 +519,8 @@ void Em302Kraken::Draw() {
 }
 
 void Em302Kraken::Damaged(AttackInfo& info, int a) {
-    info.mUnk50 |= 0x10;
-    info.mUnk10 *= 0.0f;
+    info.mIgnoreFlags |= 0x10;
+    info.mForce *= 0.0f;
     ApplyDamage(info);
     DamagedSub(info);
 }
@@ -1225,7 +1225,7 @@ void Em302Kraken::ReviveReinforcements(int phase) {
         chara->ResumeTask();
         chara->mStatus.ResetHpMp();
         chara->mActionMode = 0;
-        chara->mAIData.mUnkC0 = 1;
+        chara->mAIData.mBattleMode = 1;
         chara->fn_8015495C(0, 1, 1, 1);
         chara->mPosition = point->mPosition;
         chara->mRotation = atn::Vector3(0.0f, point->mRotationY, 0.0f);
@@ -1241,12 +1241,12 @@ void Em302Kraken::ReviveReinforcements(int phase) {
 void Em302Kraken::ReviveFeet() {
     for (unsigned int i = 0; i < mFootChara.size(); i++) {
         Em303KrakenFoot* foot = mFootChara[i];
-        if (foot->IsUnkI() || foot->mAIData.mUnkC0 != 1) {
+        if (foot->IsUnkI() || foot->mAIData.mBattleMode != 1) {
             foot->mDeadDone = 0;
             foot->MeltTask();
             foot->ResumeTask();
             foot->mStatus.ResetHpMp();
-            foot->mAIData.mUnkC0 = 1;
+            foot->mAIData.mBattleMode = 1;
             foot->fn_8015495C(0, 1, 1, 1);
             foot->AppearAtBasePoint();
         }

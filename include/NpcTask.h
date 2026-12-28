@@ -7,6 +7,7 @@
 // sizeof 0x1438 (operator new(0x1438) at 0x80547C64). The constructor is inlined into 0x80547C2C,
 // destructor 0x80547D20, vtable 0x80794788 (55 slots, none added). Base list 0x80794864: CharaTask,
 // not BattleCharaTask. The method names other than GetNext are descriptive.
+// The names of the members are descriptive, unless a comment says something else.
 class NpcTask : public CharaTask {
 public:
     NpcTask(atn::Task* parent, int charaId);  // passes 1 as the type of CharaTask
@@ -27,8 +28,8 @@ private:
 
 public:
     // Written and read from outside the class.
-    int mUnk1428;    // +0x1428, 1 for the six NPCs that 0x80547984 creates and in 0x803C0634; 0x80014A5C tests it
-    int mUnk142C;    // +0x142C, initially -1; index of the table row the NPC was made from (0x801EB188)
+    int mIsTpc;        // +0x1428, 1 for the six NPCs that 0x80547984 creates and in 0x803C0634; 0x80014A5C tests it
+    int mCrowdTypeNo;  // +0x142C, initially -1; index of the table row the NPC was made from (0x801EB188)
 
 private:
     int mUnk1430[2];  // +0x1430, never written by the constructor and no access seen

@@ -20,7 +20,7 @@
 
 Arms::Arms(int category, int number, int c, CharaTask* owner, int e)
     : mCategory(category), mNumber(number), mUnk00C(c), mModel(0x505), mParentMtx(0), mRotation(0.0f, 0.0f, 0.0f),
-      mScale(1.0f, 1.0f, 1.0f), mOwner(owner), mShotNodeNo(-1), mState(3), mUnk288(-1), mUnk28C(0), mEfpPlaying(0),
+      mScale(1.0f, 1.0f, 1.0f), mOwner(owner), mShotNodeNo(-1), mState(3), mUseNum(-1), mIsUseLimited(0), mEfpPlaying(0),
       mEffect(0) {
     mMtx.SetIdentity();
     mParam = GetArmsParam(mCategory, mNumber);

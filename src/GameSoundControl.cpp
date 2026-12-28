@@ -162,7 +162,7 @@ void GameSoundControl::fn_803CDF84() {
 void GameSoundControl::fn_803CE070() {}
 
 int GameSoundControl::fn_803CE074(unsigned int sound) const {
-    for (const BgmPosition* it = mUnk64.begin(); it != mUnk64.end(); ++it) {
+    for (const BgmPosition* it = mBgmPositions.begin(); it != mBgmPositions.end(); ++it) {
         if (it->mSoundId == sound) {
             return it->mPosition;
         }
@@ -171,11 +171,11 @@ int GameSoundControl::fn_803CE074(unsigned int sound) const {
 }
 
 int GameSoundControl::fn_803CE0B4(unsigned int sound, int position) {
-    if (mUnk64.full()) {
+    if (mBgmPositions.full()) {
         return 0;
     }
     if (position >= 0) {
-        for (BgmPosition* it = mUnk64.begin(); it != mUnk64.end(); ++it) {
+        for (BgmPosition* it = mBgmPositions.begin(); it != mBgmPositions.end(); ++it) {
             if (it->mSoundId == sound) {
                 it->mPosition = position;
                 return 1;
@@ -184,7 +184,7 @@ int GameSoundControl::fn_803CE0B4(unsigned int sound, int position) {
         BgmPosition entry;
         entry.mSoundId = sound;
         entry.mPosition = position;
-        mUnk64.push_back(entry);
+        mBgmPositions.push_back(entry);
         return 1;
     }
     return 0;

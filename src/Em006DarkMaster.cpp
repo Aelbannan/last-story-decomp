@@ -110,12 +110,12 @@ int Em006DarkMaster::PreDamaged(AttackInfo& info) {
             mStatus.ApplyDamage(0, 4, info.mSkill);
         }
     }
-    info.mUnk10 = atn::constant::VEC3_ZERO;
-    info.mUnk48 = 0;
-    info.mUnk90 = 0;
-    info.mUnk64.mAmount = 0;
-    info.mUnk8C = 0;
-    info.mUnk84 = 2;
+    info.mForce = atn::constant::VEC3_ZERO;
+    info.mIsGuarded = 0;
+    info.mIsPopupShown = 0;
+    info.mResult.mAmount = 0;
+    info.mIsHateAdded = 0;
+    info.mEffectKind = 2;
     DamagedSub(info);
     return false;
 }
@@ -174,14 +174,14 @@ void Em006DarkMaster::SetActionMode(int mode) {
             BattleTask::instance_->fn_8010653C(this, &mModel);
         }
         const GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mScene : 0;
-        int no = AIManager::Instance()->FindMovePointInDirection(mPosition, (float)M_PI + mRotation.y, mAIData.mUnkB4, 240.0f, 100.0f,
+        int no = AIManager::Instance()->FindMovePointInDirection(mPosition, (float)M_PI + mRotation.y, mAIData.mAreaID, 240.0f, 100.0f,
                                                                  200.0f, 0, -1, 0, GetColliMask(), 1);
         if (no <= 0) {
-            no = AIManager::Instance()->FindMovePointInDirection(mPosition, (float)M_PI + mRotation.y, mAIData.mUnkB4,
+            no = AIManager::Instance()->FindMovePointInDirection(mPosition, (float)M_PI + mRotation.y, mAIData.mAreaID,
                                                                  240.0f, 30.0f, 200.0f, 0, -1, 0, GetColliMask(), 1);
         }
         if (no <= 0) {
-            no = AIManager::Instance()->FindMovePointInDirection(mPosition, (float)M_PI + mRotation.y, mAIData.mUnkB4,
+            no = AIManager::Instance()->FindMovePointInDirection(mPosition, (float)M_PI + mRotation.y, mAIData.mAreaID,
                                                                  360.0f, 30.0f, 100.0f, 0, -1, 0, GetColliMask(), 1);
         }
         if (no > 0) {

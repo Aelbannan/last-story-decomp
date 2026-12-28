@@ -271,12 +271,12 @@ void LastCocoonEgg::LoopExecute() {
     }
     mActionTimer++;
     mCatchTimer++;
-    if (mAIData.mUnkC0 == 0 || mTarget == 0) {
+    if (mAIData.mBattleMode == 0 || mTarget == 0) {
         SetControlMode(3);
         mLightOn = 0;
         mActionTimer = 0;
         mCatchTimer = 0;
-        if (mAIData.mUnkC0 == 0) {
+        if (mAIData.mBattleMode == 0) {
             mStatus.mHP = 1.0f;
         }
     } else {
@@ -367,7 +367,7 @@ inline void LastCocoonEgg::UpdateFilter() {
 
 void LastCocoonEgg::Draw() {
     DrawRegister();
-    if (mAIData.mUnkC0 == 1) {
+    if (mAIData.mBattleMode == 1) {
         UpdateFilter();
     }
 }
@@ -378,10 +378,10 @@ void LastCocoonEgg::Damaged(AttackInfo& info, int a) {
 
 void LastCocoonEgg::DamagedSub(AttackInfo& info) {
     if (mShieldBroken != 0) {
-        info.mUnk64.mAmount = 0;
-        info.mUnk64.mKind = 1;
-        info.mUnk90 = 1;
-        info.mUnk94 |= 8;
+        info.mResult.mAmount = 0;
+        info.mResult.mKind = 1;
+        info.mIsPopupShown = 1;
+        info.mResultFlags |= 8;
         return;
     }
     for (unsigned int i = 0; i < mPlayerStates.size(); i++) {
@@ -397,10 +397,10 @@ void LastCocoonEgg::DamagedSub(AttackInfo& info) {
         gPopupTask->AddPopup(0, L"Shield Break!!", position, 0, 0, 1, 0, 0, 0, 1, -1, -1);
     } else {
         PlayGuardEffect();
-        info.mUnk64.mAmount = 0;
-        info.mUnk64.mKind = 1;
-        info.mUnk90 = 1;
-        info.mUnk94 |= 8;
+        info.mResult.mAmount = 0;
+        info.mResult.mKind = 1;
+        info.mIsPopupShown = 1;
+        info.mResultFlags |= 8;
     }
 }
 
@@ -424,7 +424,7 @@ void LastCocoonEgg::UpdateSecondModel() {
 }
 
 void LastCocoonEgg::UpdateMove() {
-    if (mAIData.mUnkC0 != 0) {
+    if (mAIData.mBattleMode != 0) {
         if (mIsFloating != 0) {
             mFloatTimer++;
         }

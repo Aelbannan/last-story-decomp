@@ -381,7 +381,7 @@ inline void ChickenManager::PlaySE(const char* name) {
 }
 
 void ChickenManager::LoopExecute() {
-    if (mPoint->mUnk7C == 0) {
+    if (mPoint->mEnable == 0) {
         if (mSound.GetCore() != 0) {
             mSound.Stop(0, 0);
         }
@@ -439,7 +439,7 @@ void ChickenManager::LoopExecute() {
 }
 
 void ChickenManager::Draw() {
-    if (mPoint->mUnk7C != 0 && mState2 == STATE_ACTIVE) {
+    if (mPoint->mEnable != 0 && mState2 == STATE_ACTIVE) {
         for (int i = 0; i < mUnitNum; i++) {
             Unit& unit = mUnits[i];
             if (Config::instance_->mDrawMap != 0) {

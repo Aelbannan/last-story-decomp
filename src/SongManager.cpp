@@ -20,7 +20,7 @@ struct Song {
     int mUnk0C;
 };
 
-// The songs, chosen with mUnk4C: which of the two tracks are heard, and whether the direction of the player mixes them.
+// The songs, chosen with mSongNo: which of the two tracks are heard, and whether the direction of the player mixes them.
 const Song sSongs[3] = {
     { "SE_DG063_100", 1, 1, 1 },
     { "SE_DG063_101", 1, 1, 1 },
@@ -34,12 +34,12 @@ SongManager* SongManager::instance_;
 SongManager::SongManager(atn::Task* parent)
     : atn::Task(parent),
       mState(0),
-      mUnk4C(0),
+      mSongNo(0),
       mPosition(atn::constant::VEC3_ZERO),
-      mUnk90(300.0f),
-      mUnkB0(0.1f),
-      mUnkD0(1.0f),
-      mUnkF0(0),
+      mDistance(300.0f),
+      mMinVolume(0.1f),
+      mMaxVolume(1.0f),
+      mReduceEnvSe(0),
       mFadeFrame(0),
       mBgm(0),
       mLoading(0) {}
@@ -78,7 +78,7 @@ void SongManager::LoopExecute() {
         mLoading = 0;
         mBgm->Start(1.75f, 60);
         if (mState == 1 && EnvSeManager::instance_ != 0) {
-            if (mUnkF0 != 0) {
+            if (mReduceEnvSe != 0) {
                 if (EnvSeManager::instance_->IsVolumeReduced() == 0) {
                     EnvSeManager::instance_->ReduceVolumeNow(GetFadeFrame());
                 }
@@ -96,13 +96,13 @@ void SongManager::LoopExecute() {
     }
 
     mPosition.Update();
-    mUnk90.Update();
-    mUnkD0.Update();
-    mUnkB0.Update();
+    mDistance.Update();
+    mMaxVolume.Update();
+    mMinVolume.Update();
 
     if (mBgm->mHandle.HasCore()) {
         mBgm->mHandle.SetPosition(mPosition.mValue);
-        mBgm->GetHandle().GetCore()->SetSound3d(mUnk90.mValue, 1);
+        mBgm->GetHandle().GetCore()->SetSound3d(mDistance.mValue, 1);
 
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
         if (player == 0) {
@@ -120,11 +120,11 @@ void SongManager::LoopExecute() {
         dir.Transform(rot);
         float dot = diff.Dot(dir);
 
-        float rate = MIN(MAX(dist / mUnk90.mValue, 0.0f), 1.0f);
-        float volume = (1.0f - rate) * (mUnkD0.mValue - mUnkB0.mValue) + mUnkB0.mValue;
+        float rate = MIN(MAX(dist / mDistance.mValue, 0.0f), 1.0f);
+        float volume = (1.0f - rate) * (mMaxVolume.mValue - mMinVolume.mValue) + mMinVolume.mValue;
 
         if (mBgm->mHandle.HasCore()) {
-            if (sSongs[mUnk4C].mUnk0C != 0) {
+            if (sSongs[mSongNo].mUnk0C != 0) {
                 float ratio = 1.0f;
                 if (dot >= 0.9659258f) {
                     ratio = 1.0f;
@@ -143,12 +143,12 @@ void SongManager::LoopExecute() {
                 mBgm->GetHandle().GetCore()->SetStreamTrackVolume(0, ratio, 60);
                 mBgm->GetHandle().GetCore()->SetStreamTrackVolume(1, v1, 60);
             } else {
-                if (sSongs[mUnk4C].mUnk04 != 0) {
+                if (sSongs[mSongNo].mUnk04 != 0) {
                     mBgm->GetHandle().GetCore()->SetStreamTrackVolume(0, volume, 60);
                 } else {
                     mBgm->GetHandle().GetCore()->SetStreamTrackVolume(0, 0.0f, 60);
                 }
-                if (sSongs[mUnk4C].mUnk08 != 0) {
+                if (sSongs[mSongNo].mUnk08 != 0) {
                     mBgm->GetHandle().GetCore()->SetStreamTrackVolume(1, volume, 60);
                 } else {
                     mBgm->GetHandle().GetCore()->SetStreamTrackVolume(1, 0.0f, 60);
@@ -168,9 +168,9 @@ void SongManager::SetState(int state) {
     mState = state;
     if (prevState == 0 && mState == 1) {
         GameBgm::instance_->ChangeBgm(-100, 1.0f, GetFadeFrame(), 0, 0);
-        mBgm = GameBgm::instance_->mUnk74[1];
+        mBgm = GameBgm::instance_->mActivePlayers[1];
         atn::SoundManager::instance_->mNextCategory = 1;
-        mBgm->fn_8004AFAC(sSongs[mUnk4C].mName, mPosition.mValue, 0);
+        mBgm->fn_8004AFAC(sSongs[mSongNo].mName, mPosition.mValue, 0);
         atn::SoundManager::instance_->mNextCategory = 0;
         mLoading = 1;
     } else if (prevState == 1 && mState == 0) {
@@ -178,27 +178,27 @@ void SongManager::SetState(int state) {
             GameBgm::instance_->ChangeBgm(-200, 1.0f, GetFadeFrame() > 0 ? GetFadeFrame() : 90, 0, 0);
             mBgm->Stop(GetFadeFrame());
             mBgm = 0;
-            if (mUnkF0 != 0) {
+            if (mReduceEnvSe != 0) {
                 fn_805A380C(0);
-                mUnkF0 = 1;
+                mReduceEnvSe = 1;
             }
         }
     }
 }
 
 void SongManager::fn_805A32CC(int value) {
-    int prev = mUnk4C;
-    mUnk4C = value;
-    if (mState == 1 && prev != mUnk4C) {
+    int prev = mSongNo;
+    mSongNo = value;
+    if (mState == 1 && prev != mSongNo) {
         int startTime = 0;
         if (mBgm != 0 && mBgm->mHandle.GetCore() != 0 && mBgm->mHandle.IsAttachedSound()) {
             startTime = mBgm->GetHandle().GetCore()->GetPlayBufferPositionMsec() + 133;
             mBgm->Stop(GetFadeFrame());
         }
-        GameBgm::instance_->ChangeBgm(mUnk4C * -100 - 1000, 1.0f, GetFadeFrame(), 1, 0);
-        mBgm = GameBgm::instance_->mUnk74[1];
+        GameBgm::instance_->ChangeBgm(mSongNo * -100 - 1000, 1.0f, GetFadeFrame(), 1, 0);
+        mBgm = GameBgm::instance_->mActivePlayers[1];
         atn::SoundManager::instance_->mNextCategory = 1;
-        mBgm->fn_8004AFAC(sSongs[mUnk4C].mName, mPosition.mValue, startTime);
+        mBgm->fn_8004AFAC(sSongs[mSongNo].mName, mPosition.mValue, startTime);
         atn::SoundManager::instance_->mNextCategory = 0;
         mLoading = 1;
     }
@@ -211,23 +211,23 @@ void SongManager::SetPosition(const atn::Vector3& position) {
 
 void SongManager::fn_805A3590(float value) {
     float frame = GetFadeFrame();
-    mUnk90.Start(value, frame);
+    mDistance.Start(value, frame);
 }
 
 void SongManager::fn_805A3664(float value) {
     float frame = GetFadeFrame();
-    mUnkB0.Start(value, frame);
+    mMinVolume.Start(value, frame);
 }
 
 void SongManager::fn_805A3738(float value) {
     float frame = GetFadeFrame();
-    mUnkD0.Start(value, frame);
+    mMaxVolume.Start(value, frame);
 }
 
 void SongManager::fn_805A380C(int value) {
-    mUnkF0 = value;
+    mReduceEnvSe = value;
     if (mState == 1 && EnvSeManager::instance_ != 0) {
-        if (mUnkF0 != 0) {
+        if (mReduceEnvSe != 0) {
             if (EnvSeManager::instance_->IsVolumeReduced() == 0) {
                 EnvSeManager::instance_->ReduceVolumeNow(GetFadeFrame());
             }

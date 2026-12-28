@@ -48,18 +48,18 @@ public:
     int IsProcessing() const;                           // 0x8050284C, name descriptive: is something being loaded or saved
     int AddRequest(RequestType type, void* buffer, int size);  // 0x80502874, name descriptive: adds a request
 
-    GameSaveData* GetSaveData() const { return mUnk48; }  // 0x804D610C
+    GameSaveData* GetSaveData() const { return mSaveData; }  // 0x804D610C
 
-    GameSaveData* mUnk48;                             // +0x48, deleted by the destructor
-    int mSlot;                                        // +0x4C, -1 for none
-    int mVersion;                                     // +0x50, -1 for none
-    boost::scoped_ptr<GameSaveWriteBuffer> mUnk54;    // +0x54, 0x13560 bytes
-    GameLoadBackground* mLoad;                        // +0x58
-    GameSaveBackground* mSave;                        // +0x5C
+    GameSaveData* mSaveData;                              // +0x48, deleted by the destructor
+    int mSlot;                                            // +0x4C, -1 for none
+    int mVersion;                                         // +0x50, -1 for none
+    boost::scoped_ptr<GameSaveWriteBuffer> mWriteBuffer;  // +0x54, 0x13560 bytes
+    GameLoadBackground* mLoad;                            // +0x58
+    GameSaveBackground* mSave;                            // +0x5C
     boost::scoped_array<signed char> mTransferBuffer;  // +0x60, copy of the data of the current request
     atn::static_deque<Request, 48> mRequests;         // +0x64
     int mState;                                       // +0x36C, State
-    int mUnk370;                                      // +0x370, last error, 0 for none
+    int mLastError;                                   // +0x370, last error, 0 for none
     unsigned char mUnk374[0x4];                       // +0x374, unknown
 };
 

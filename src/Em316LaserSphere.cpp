@@ -133,7 +133,7 @@ void Em316LaserSphere::LoopExecute() {
     mActionTimer++;
     mAttackWaitTimer--;
     mUnk1520++;
-    if (mAIData.mUnkC0 == 0 || mTargetChara == 0) {
+    if (mAIData.mBattleMode == 0 || mTargetChara == 0) {
         SetControlMode(3);
     } else {
         if (mTargetChara != 0) {
@@ -212,7 +212,7 @@ void Em316LaserSphere::Draw() {
 }
 
 void Em316LaserSphere::Damaged(AttackInfo& info, int a) {
-    info.mUnk10 *= 0.0f;
+    info.mForce *= 0.0f;
     ApplyDamage(info);
     DamagedSub(info);
 }

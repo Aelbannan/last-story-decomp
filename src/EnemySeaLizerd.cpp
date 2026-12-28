@@ -103,7 +103,7 @@ void EnemySeaLizerd::LoopExecute() {
         fn_8014C540();
         break;
     default:
-        if (IsUnkD() && mCtrlMode == 2 && mAIData.mUnkC0 == 1 && mAIData.mTarget != 0) {
+        if (IsUnkD() && mCtrlMode == 2 && mAIData.mBattleMode == 1 && mAIData.mTarget != 0) {
             if (mActionWaitTimer > 0) {
                 mActionWaitTimer--;
             } else {

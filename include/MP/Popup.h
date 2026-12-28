@@ -19,16 +19,17 @@ namespace MP {
 
 // sizeof 0x90. Creator 0x805012C8 with the constructor inlined in it, destructor 0x80501434, vtable 0x80792A70.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+// The names of the members are descriptive, unless a comment says something else.
 class Popup : public atn::Task {
 public:
     static Popup* GetInstance() { return gPopup; }        // 0x804D640C, weak
     // sizeof 0xC.
     struct Unk5C {
-        Unk5C() : mUnk00(0), mUnk04(1e16f), mUnk08(0.0f) {}
+        Unk5C() : mItem(0), mSquareDistance(1e16f), mDirectionDot(0.0f) {}
 
-        gmk::DropItem* mUnk00;  // +0x00, 0x80501370
-        float mUnk04;           // +0x04, 0x8050134C
-        float mUnk08;           // +0x08, 0x80501350
+        gmk::DropItem* mItem;   // +0x00, 0x80501370
+        float mSquareDistance;  // +0x04, 0x8050134C: square of the distance to the player
+        float mDirectionDot;    // +0x08, 0x80501350: above 0 in front of the player
     };
 
     explicit Popup(atn::Task* parent);
@@ -39,9 +40,9 @@ public:
     // 0x805012C8. Named like the creators in LastWorld_tools.rso.
     static Popup* SetTask(atn::Task* parent);
 
-    atn::D2A_TaskGroup<atn::D2A_Task*, 4> mUnk48;  // +0x48, capacity checked at 0x8050139C
-    Unk5C mUnk5C[4];                               // +0x5C, elements of 0xC bytes
-    unsigned char mUnk8C[0x4];                     // +0x8C, unknown
+    atn::D2A_TaskGroup<atn::D2A_Task*, 4> mLayouts;  // +0x48, capacity checked at 0x8050139C
+    Unk5C mEntries[4];                               // +0x5C, elements of 0xC bytes
+    unsigned char mUnk8C[0x4];                       // +0x8C, unknown
 };
 
 }  // namespace MP

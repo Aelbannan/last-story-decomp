@@ -306,20 +306,20 @@ void Em206CocoonMp::LoopExecute() {
 }
 
 void Em206CocoonMp::Damaged(AttackInfo& info, int a) {
-    info.mUnk10 *= 0.0f;
+    info.mForce *= 0.0f;
     if (!mStatus.fn_80267B30() && !info.mSkill->mCondition.Check(0x80000)) {
-        info.mUnk0C |= 8;
+        info.mFlags |= 8;
     }
-    if (info.mUnk40 == 1) {
-        if (info.mUnk44 == 0) {
-            info.mUnk40 = 0;
+    if (info.mDamageSphereNo == 1) {
+        if (info.mKind == 0) {
+            info.mDamageSphereNo = 0;
         } else {
-            info.mUnk0C |= 0x80000000;
-            info.mUnk0C &= ~8;
+            info.mFlags |= 0x80000000;
+            info.mFlags &= ~8;
         }
     }
     if (mUnk14F0 != 0 && mActionMode == 15) {
-        info.mUnk0C &= ~8;
+        info.mFlags &= ~8;
     }
     ApplyDamage(info);
     if (!mRemote) {
@@ -396,7 +396,7 @@ void Em206CocoonMp::UpdateActionMode() {
     if (mAIData.mTarget == 0) {
         mAIData.mTarget = PlayerManager::Order()->GetLeader();
     }
-    if (mAIData.mUnkC0 == 0 || mAIData.mTarget == 0) {
+    if (mAIData.mBattleMode == 0 || mAIData.mTarget == 0) {
         if (mActionMode == 2) {
             ControlDead();
         } else {

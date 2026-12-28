@@ -351,7 +351,7 @@ void Em204Mulue::LoopExecute() {
             break;
     }
     mActionTimer++;
-    if (mAIData.mUnkC0 == 0 || mTarget == 0) {
+    if (mAIData.mBattleMode == 0 || mTarget == 0) {
         SetControlMode(3);
         mModel.ClearMotion(0, 0.0f);
         StartMotion(2, 1, 1.0f);
@@ -551,31 +551,31 @@ void Em204Mulue::Damaged(AttackInfo& info, int a) {
     if (mActionMode == 22) {
         return;
     }
-    info.mUnk10 = atn::constant::VEC3_ZERO;
-    info.mUnk50 |= 0x10;
+    info.mForce = atn::constant::VEC3_ZERO;
+    info.mIgnoreFlags |= 0x10;
     if (mActionMode != 21 && mActionMode != 24 && mActionMode != 23 && !mStatus.fn_80267B30()) {
-        info.mUnk48 = 1;
+        info.mIsGuarded = 1;
     }
     if (info.mSkill != 0 && info.mSkill->mId == 204) {
-        info.mUnk50 |= 0x80;
+        info.mIgnoreFlags |= 0x80;
     }
     ApplyDamage(info);
     DamagedSub(info);
     if (info.mSkill != 0 && info.mSkill->mId == 204) {
-        info.mUnk94 |= 0x80;
+        info.mResultFlags |= 0x80;
     }
 }
 
 void Em204Mulue::DamagedSub(AttackInfo& info) {
-    if (info.mUnk64.mAmount != 0) {
-        mDamageSum += info.mUnk64.mAmount;
+    if (info.mResult.mAmount != 0) {
+        mDamageSum += info.mResult.mAmount;
         if (mActionMode == 21) {
             if (info.mAttacker != 0 && info.mAttacker->mType == 0) {
                 StartDamage();
                 mStaggerHitCount++;
             }
         } else if (mActionMode == 11 || mActionMode == 12) {
-            mCatchDamage += info.mUnk64.mAmount;
+            mCatchDamage += info.mResult.mAmount;
             if (mCatchDamage > mReleaseDamage && mCaughtPlayer != 0) {
                 mCaughtPlayer->StartRelease(-1);
                 mCaughtPlayer = 0;
@@ -994,9 +994,9 @@ void Em204Mulue::ShootStings(int aimed, int arg) {
                 break;
             }
             BulletParam param;
-            param.mUnk00 = 2.0f;
+            param.mForce = 2.0f;
             param.mEff = &mSk002bEff;
-            param.mUnk08 = 0;
+            param.mExplodeEfp = 0;
             param.mSkill = mStingID;
             bullet->Shoot(param, position, direction, this, -1, 0, -1.0f);
         }
@@ -1025,9 +1025,9 @@ void Em204Mulue::ShootStings(int aimed, int arg) {
                 }
             }
             BulletParam param;
-            param.mUnk00 = 2.0f;
+            param.mForce = 2.0f;
             param.mEff = i % 3 != 1 ? 0 : &mSk002bEff;
-            param.mUnk08 = 0;
+            param.mExplodeEfp = 0;
             param.mSkill = mStingID;
             bullet->Shoot(param, position, direction, this, -1, 0, -1.0f);
         }

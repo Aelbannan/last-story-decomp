@@ -94,7 +94,7 @@ SoftKeyboard* SoftKeyboard::SetTask(atn::Task* parent) {
 }
 
 SoftKeyboard::SoftKeyboard(atn::Task* parent)
-    : atn::Task(parent), mState(STATE_CLOSED), mCursor(0), mLength(0), mUnk25B8(1) {
+    : atn::Task(parent), mState(STATE_CLOSED), mCursor(0), mLength(0), mIsDecided(1) {
     for (int row = 0; row < ROW_NUM; row++) {
         for (int column = 0; column < COLUMN_NUM; column++) {
             Key key;
@@ -186,7 +186,7 @@ void SoftKeyboard::LoopExecute() {
         break;
     case STATE_OPEN:
         mState = STATE_INPUT;
-        mUnk25B8 = 1;
+        mIsDecided = 1;
         mKeyboard.Start();
         atn::D2A_Task::Play(mLogo, 1.0f, 0);
         atn::D2A_Task::Play(mBase, 1.0f, 0);
@@ -383,7 +383,7 @@ void SoftKeyboard::fn_80505AB8() {
 
 void SoftKeyboard::fn_80505BBC() {
     if (wcslen(gNetManager->GetUserData()->GetName()) != 0) {
-        mUnk25B8 = 0;
+        mIsDecided = 0;
         PlaySystemSe(2);
         fn_8050541C();
     }

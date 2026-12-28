@@ -20,7 +20,7 @@ ResetShutdown* ResetShutdown::instance_;
 
 inline void ResetShutdown::StopGame() {
     if (ErrorManager::instance_ != 0) {
-        ErrorManager::instance_->mUnk20 = 1;
+        ErrorManager::instance_->mIsStopped = 1;
     }
     if (atn::SequenceControl::m_pSequenceControl != 0) {
         atn::SequenceControl::m_pSequenceControl->SetTaskPause(1);
@@ -33,25 +33,25 @@ inline void ResetShutdown::StopGame() {
 
 inline void ResetShutdown::StartFade() {
     if (gRootTask != 0 && ErrorManager::instance_ != 0 && !ErrorManager::instance_->IsLoading()) {
-        mUnk18 = atn::FadeColor::fn_8006A250(gRootTask, 20, 0, 0xFF000000);
-        mUnk18->mHold = 300000;
-        mUnk18->mDepth = -1000000.0f;
-        mUnk18->mDrawOnTop = 1;
-        mUnk18->mActive = 1;
+        mFade = atn::FadeColor::fn_8006A250(gRootTask, 20, 0, 0xFF000000);
+        mFade->mHold = 300000;
+        mFade->mDepth = -1000000.0f;
+        mFade->mDrawOnTop = 1;
+        mFade->mActive = 1;
         StopGame();
     } else {
-        mUnk20 = 1;
+        mNoFade = 1;
     }
     OSSetResetCallback(0);
     OSSetPowerCallback(0);
 }
 
 inline void ResetShutdown::RequestShutdown() {
-    if (mUnk24) {
-        mUnk2C = 1;
+    if (mIsSaving) {
+        mShutdownPending = 1;
         return;
     }
-    mUnk04 = 1;
+    mShutdownRequest = 1;
     StopGame();
 }
 
@@ -66,8 +66,8 @@ static void OnPowerButton() {
 }
 
 ResetShutdown::ResetShutdown()
-    : mUnk00(0), mUnk04(0), mUnk08(0), mUnk0C(0), mUnk10(0), mUnk14(0), mUnk18(0), mUnk1C(0), mUnk20(0), mUnk24(0),
-      mUnk28(0), mUnk2C(0) {
+    : mRestartRequest(0), mShutdownRequest(0), mIsImmediate(0), mMenuRequest(0), mDataManagerRequest(0), mIsBlackOut(0), mFade(0), mIdleFrame(0), mNoFade(0), mIsSaving(0),
+      mRestartPending(0), mShutdownPending(0) {
     OSSetResetCallback(OnResetButton);
     OSSetPowerCallback(OnPowerButton);
 }
@@ -80,31 +80,31 @@ void ResetShutdown::CreateInstance() {
 
 void ResetShutdown::Update() {
     int error;
-    if (!mUnk24) {
-        if (mUnk28) {
-            mUnk28 = 0;
+    if (!mIsSaving) {
+        if (mRestartPending) {
+            mRestartPending = 0;
             RequestRestart(0);
         }
-        if (mUnk2C) {
-            mUnk2C = 0;
+        if (mShutdownPending) {
+            mShutdownPending = 0;
             RequestShutdown();
         }
     }
 
-    if (mUnk14) {
-        if (mUnk00 && mUnk08 && !atn::NandManager::instance_->IsProcessing(error)) {
+    if (mIsBlackOut) {
+        if (mRestartRequest && mIsImmediate && !atn::NandManager::instance_->IsProcessing(error)) {
             OSRestart(0);
         }
         return;
     }
 
-    if (mUnk20 || mUnk18 != 0) {
-        if (mUnk18 != 0 && HomeButtonMenu::instance_ != 0 && HomeButtonMenu::instance_->IsOpen()) {
+    if (mNoFade || mFade != 0) {
+        if (mFade != 0 && HomeButtonMenu::instance_ != 0 && HomeButtonMenu::instance_->IsOpen()) {
             // The tasks do not run while the home button menu is open.
-            mUnk18->SetDrawnTask();
-            mUnk18->fn_8006A0F4();
+            mFade->SetDrawnTask();
+            mFade->fn_8006A0F4();
         }
-        if (mUnk20 || (mUnk18 != 0 && mUnk18->mTime > mUnk18->mDuration)) {
+        if (mNoFade || (mFade != 0 && mFade->mTime > mFade->mDuration)) {
             if (atn::NandManager::instance_ != 0 && atn::NandManager::instance_->IsProcessing(error)) {
                 return;
             }
@@ -114,11 +114,11 @@ void ResetShutdown::Update() {
             VISetBlack(TRUE);
             VIFlush();
             VIWaitForRetrace();
-            if (mUnk00) {
+            if (mRestartRequest) {
                 OSRestart(0);
-            } else if (mUnk0C) {
+            } else if (mMenuRequest) {
                 OSReturnToMenu();
-            } else if (mUnk10) {
+            } else if (mDataManagerRequest) {
                 OSReturnToDataManager();
             } else {
                 OSShutdownSystem();
@@ -127,16 +127,16 @@ void ResetShutdown::Update() {
         return;
     }
 
-    if (mUnk00) {
+    if (mRestartRequest) {
         if (HomeButtonMenu::instance_ != 0 && (HomeButtonMenu::instance_->mState == HomeButtonMenu::STATE_OPEN ||
                                                HomeButtonMenu::instance_->mState == HomeButtonMenu::STATE_END)) {
-            if (mUnk08) {
+            if (mIsImmediate) {
                 if (!atn::NandManager::instance_->IsProcessing(error)) {
                     OSRestart(0);
                 }
             } else {
                 HBMStartBlackOut();
-                mUnk14 = 1;
+                mIsBlackOut = 1;
                 OSSetResetCallback(0);
                 OSSetPowerCallback(0);
                 StopGame();
@@ -144,50 +144,50 @@ void ResetShutdown::Update() {
         } else {
             StartFade();
         }
-    } else if (mUnk0C) {
-        if (mUnk08) {
+    } else if (mMenuRequest) {
+        if (mIsImmediate) {
             if (!atn::NandManager::instance_->IsProcessing(error)) {
                 OSReturnToMenu();
             }
         } else {
             StartFade();
         }
-    } else if (mUnk10) {
+    } else if (mDataManagerRequest) {
         StartFade();
-    } else if (mUnk04) {
+    } else if (mShutdownRequest) {
         StartFade();
     }
 
     if (atn::Pad::instance_ != 0) {
-        mUnk1C++;
+        mIdleFrame++;
         if (atn::Pad::instance_->IsAnyKeyOn(atn::Pad::PORT_0, 1) ||
             atn::Pad::instance_->IsAnyStickOn(atn::Pad::PORT_0)) {
-            mUnk1C = 0;
+            mIdleFrame = 0;
         }
-        if (Config::instance_->mIsDemo && mUnk1C > 3 * 60 * 30) {
+        if (Config::instance_->mIsDemo && mIdleFrame > 3 * 60 * 30) {
             RequestRestart(0);
         }
     }
 }
 
 void ResetShutdown::RequestRestart(int isImmediate) {
-    if (mUnk24) {
-        mUnk28 = 1;
+    if (mIsSaving) {
+        mRestartPending = 1;
         return;
     }
-    mUnk00 = 1;
-    mUnk08 = isImmediate;
+    mRestartRequest = 1;
+    mIsImmediate = isImmediate;
     StopGame();
 }
 
 void ResetShutdown::RequestReturnToMenu(int isImmediate) {
-    mUnk0C = 1;
-    mUnk08 = isImmediate;
+    mMenuRequest = 1;
+    mIsImmediate = isImmediate;
     StopGame();
 }
 
 void ResetShutdown::RequestReturnToDataManager(int isImmediate) {
-    mUnk10 = 1;
-    mUnk08 = isImmediate;
+    mDataManagerRequest = 1;
+    mIsImmediate = isImmediate;
     StopGame();
 }

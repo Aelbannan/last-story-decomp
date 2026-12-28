@@ -542,7 +542,7 @@ void Actor::SaveState() {
                       (mCharaPuppeteer->GetObject()->mColliCapsule.GetFlags() & 1);
         mSavedParamFlag = mCharaPuppeteer->GetObject()->mStatus.mBaseParam.CheckParamFlag(1);
         mUnk18Bit10 = mCharaPuppeteer->GetObject()->GetModelEfpPlaying() != 0;
-        mSavedMotionEffect = mCharaPuppeteer->GetObject()->mMotionCommand.GetUnk10() != 0;
+        mSavedMotionEffect = mCharaPuppeteer->GetObject()->mMotionCommand.IsEnabled() != 0;
         mSavedState.mNodeVars = mCharaPuppeteer->GetObject()->mModel.mNodeVariations;
         mSavedState.mArms = mCharaPuppeteer->GetObject()->mArmsNo;
         mSavedState.mPosition = mCharaPuppeteer->GetObject()->mPosition;
@@ -640,7 +640,7 @@ void Actor::RestoreState() {
         } else {
             mCharaPuppeteer->GetObject()->StopModelEfp(0);
         }
-        mCharaPuppeteer->GetObject()->mMotionCommand.mUnk10 = GetSavedMotionEffect() == 1;
+        mCharaPuppeteer->GetObject()->mMotionCommand.mEnabled = GetSavedMotionEffect() == 1;
         if (mSavedCtrlMode == 6) {
             mCharaPuppeteer->GetObject()->SetControlMode(mSavedCtrlMode);
             mCharaPuppeteer->GetObject()->fn_8016EB48(1, 1, 1);
@@ -1099,13 +1099,13 @@ void Actor::SetMotionCommand(int enable) {
     switch (mState) {
     case 7:
     case 1:
-        mCharaPuppeteer->GetObject()->mMotionCommand.mUnk10 = enable != 0;
+        mCharaPuppeteer->GetObject()->mMotionCommand.mEnabled = enable != 0;
         break;
     case 2: {
         GimmickCommon* gimmick = mGimmick;
-        gimmick->mMotionCommand.mUnk2C = enable;
+        gimmick->mMotionCommand.mEnabled = enable;
         if (gimmick->mStateCommand != 0) {
-            gimmick->mStateCommand->mUnk50 = enable;
+            gimmick->mStateCommand->mEnabled = enable;
         }
         break;
     }
@@ -1116,13 +1116,13 @@ void Actor::SetMotionSound(int enable) {
     switch (mState) {
     case 7:
     case 1:
-        mCharaPuppeteer->GetObject()->mMotionCommand.mUnk11 = enable != 0;
+        mCharaPuppeteer->GetObject()->mMotionCommand.mSeEnabled = enable != 0;
         break;
     case 2: {
         GimmickCommon* gimmick = mGimmick;
-        gimmick->mMotionCommand.mUnk30 = enable;
+        gimmick->mMotionCommand.mSeEnabled = enable;
         if (gimmick->mStateCommand != 0) {
-            gimmick->mStateCommand->mUnk54 = enable;
+            gimmick->mStateCommand->mSeEnabled = enable;
         }
         break;
     }

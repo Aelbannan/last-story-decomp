@@ -174,7 +174,7 @@ void Em202MothersSpider::LoopExecute() {
     } else {
         mUnk1904 = 1;
     }
-    if (mAIData.mUnkC0 == 0 || mTarget == 0) {
+    if (mAIData.mBattleMode == 0 || mTarget == 0) {
         SetControlMode(3);
         mActionMode = 6;
         UpdateMove();
@@ -270,25 +270,25 @@ void Em202MothersSpider::LoopExecute() {
 void Em202MothersSpider::Damaged(AttackInfo& info, int a) {
     if (fn_8021A888(info.mSkill) && info.mAttacker->mType == 3 && !fn_80277B84(info.mAttacker) &&
         info.mSkill->mAttributes[4] > 0.0f) {
-        info.mUnk64.mAmount = 0;
-        info.mUnk88 = info.mSkill->mHitEffectType;
-        info.mUnk84 = 1;
-        info.mUnk90 = 0;
+        info.mResult.mAmount = 0;
+        info.mHitEffectType = info.mSkill->mHitEffectType;
+        info.mEffectKind = 1;
+        info.mIsPopupShown = 0;
         return;
     }
     if (!mStatus.fn_80267B30() && mActionMode != 17) {
         if (mActionMode != 6) {
-            info.mUnk10 = atn::constant::VEC3_ZERO;
+            info.mForce = atn::constant::VEC3_ZERO;
         }
         if (info.mSkill->mType != 1) {
             bool guard = false;
-            float dot = (info.mUnk1C - mPosition).Dot(GetFront());
+            float dot = (info.mHitPosition - mPosition).Dot(GetFront());
             if (dot > (float)cos(mGuardTheta / 2.0f)) {
                 guard = true;
             }
             if (guard) {
-                info.mUnk10 = atn::constant::VEC3_ZERO;
-                info.mUnk48 = 1;
+                info.mForce = atn::constant::VEC3_ZERO;
+                info.mIsGuarded = 1;
             }
         } else {
             mUnk1534++;
@@ -298,20 +298,20 @@ void Em202MothersSpider::Damaged(AttackInfo& info, int a) {
         }
     }
     if (info.mAttacker != 0 && info.mAttacker->mUnk12AA_02) {
-        info.mUnk48 = 0;
-        info.mUnk0C |= 0x800;
-        info.mUnk0C |= 0x100000;
+        info.mIsGuarded = 0;
+        info.mFlags |= 0x800;
+        info.mFlags |= 0x100000;
         if (info.mSkill->mType == 1) {
-            info.mUnk10 = atn::constant::VEC3_ZERO;
+            info.mForce = atn::constant::VEC3_ZERO;
         }
     }
-    float squareLength = info.mUnk10.GetSquareLength();
+    float squareLength = info.mForce.GetSquareLength();
     if (!(fabsf(squareLength) < FLT_EPSILON) && squareLength >= 25.0f) {
-        info.mUnk10.Normalize();
-        info.mUnk10 *= 4.9f;
+        info.mForce.Normalize();
+        info.mForce *= 4.9f;
     }
     if (mActionMode == 19 || mActionMode == 20) {
-        info.mUnk10 *= 0.0f;
+        info.mForce *= 0.0f;
     }
     ApplyDamage(info);
     DamagedSub(info);
@@ -336,7 +336,7 @@ void Em202MothersSpider::DamagedSub(AttackInfo& info) {
         }
     }
     if (mActionMode == 18) {
-        info.mUnk10 *= 0.0f;
+        info.mForce *= 0.0f;
     }
     if ((mStatus.mCondition & 0x20) == 0x20) {
         StartDead();
@@ -377,7 +377,7 @@ void Em202MothersSpider::UpdateMove() {
     atn::Vector3 rotation(mRotation);
     if (mCtrlMode == 7) {
         mPointMove.Update();
-        atn::Vector3 move(mPointMove.mUnk58);
+        atn::Vector3 move(mPointMove.mMoveVector);
         distance = move.GetLength();
         if (distance > 0.0001f) {
             rotation = atn::GetRotationFromDirection(move.GetNormalize());

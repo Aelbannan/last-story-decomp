@@ -20,7 +20,7 @@
 #include <string.h>
 
 inline MapPartsArea::MapPartsArea(atn::Task* parent, int type, const char* name)
-    : MapPartsBase(parent, type), mUnk64(0), mNameCrc(atn::crc32(name)) {
+    : MapPartsBase(parent, type), mIsRead(0), mNameCrc(atn::crc32(name)) {
     mFile.LoadRequest(name);
 }
 
@@ -59,7 +59,7 @@ MapPartsArea::~MapPartsArea() {
 }
 
 bool MapPartsArea::Query() {
-    if (mUnk64 != 0) {
+    if (mIsRead != 0) {
         int isLoaded = 1;
         for (int i = 0; i < mAreas.size(); i++) {
             if (mAreas[i]->mScene.IsLoading()) {
@@ -72,7 +72,7 @@ bool MapPartsArea::Query() {
     } else if (!mFile.IsLoading()) {
         fn_80494354();
         mFile.Release();
-        mUnk64 = 1;
+        mIsRead = 1;
     }
     return false;
 }

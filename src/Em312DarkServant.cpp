@@ -158,18 +158,18 @@ int Em312DarkServant::PreDamaged(AttackInfo& info) {
         case 9:
         case 10:
         case 11:
-            info.mUnk10 *= 0.0f;
+            info.mForce *= 0.0f;
             break;
         case 12:
             if (mAction.mTimer >= 25) {
-                info.mUnk10 *= 0.0f;
+                info.mForce *= 0.0f;
                 break;
             }
             // fall through
         default:
-            if (info.mUnk10.GetSquareLength() > 0.2f) {
-                info.mUnk10.Normalize();
-                info.mUnk10 *= 0.2f;
+            if (info.mForce.GetSquareLength() > 0.2f) {
+                info.mForce.Normalize();
+                info.mForce *= 0.2f;
             }
             break;
     }
@@ -181,7 +181,7 @@ void Em312DarkServant::DamagedSub(AttackInfo& info) {
         SetActionMode(2);
         return;
     }
-    if (info.mUnk44 != 1) {
+    if (info.mKind != 1) {
         mDamageCount++;
     }
     if ((mStatus.mCondition & 0x4000) == 0x4000) {
@@ -504,14 +504,14 @@ void Em312DarkServant::UpdateAction() {
                     }
                 } else if (mAction.mState == 1) {
                     mAIData.mPointMove.Update();
-                    atn::Vector3 move(mAIData.mPointMove.GetUnk58());
+                    atn::Vector3 move(mAIData.mPointMove.GetMoveVector());
                     if (move.GetSquareLength() > 0.0f) {
                         distance = move.GetLength();
                         move.Normalize();
                         rotation = atn::GetRotationFromDirection(move);
                     }
-                    if (mAIData.mPointMove.GetUnk2C() ||
-                        (mPosition - mAIData.mUnkF8).GetSquareLength() < farRadius * farRadius) {
+                    if (mAIData.mPointMove.IsStopped() ||
+                        (mPosition - mAIData.mDestPosition).GetSquareLength() < farRadius * farRadius) {
                         mAction.mState = 0;
                     }
                     moveRate = 1.5f;
@@ -524,12 +524,12 @@ void Em312DarkServant::UpdateAction() {
             }
             case 8: {
                 mAIData.mPointMove.Update();
-                atn::Vector3 move(mAIData.mPointMove.GetUnk58());
+                atn::Vector3 move(mAIData.mPointMove.GetMoveVector());
                 distance = move.GetLength();
                 if (distance > 0.0001f) {
                     rotation = atn::GetRotationFromDirection(move.GetNormalize());
                 }
-                if (mAIData.mPointMove.GetUnk2C()) {
+                if (mAIData.mPointMove.IsStopped()) {
                     mAction.mUnk10_80 = 1;
                 }
                 break;

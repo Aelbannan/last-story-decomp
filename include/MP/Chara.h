@@ -10,11 +10,12 @@ namespace MP {
 
 // Character that is controlled by another console. The only instance is that for EnemyTask, created in 0x804DE888
 // with the constructor inlined: sizeof 0x14B8, vtable 0x80791570.
+// The names of the members are descriptive, unless a comment says something else.
 template <typename T>
 class Chara : public T {
 public:
     // Inlined in 0x804DE888.
-    Chara(atn::Task* parent, int charaId) : T(parent, charaId), mUnk14B0(0), mUnk14B4(0) {
+    Chara(atn::Task* parent, int charaId) : T(parent, charaId), mIsActivated(0), mIsDefeatEnded(0) {
         mRemote = 1;
         if (BattleTask::instance_ != 0) {
             BattleTask::instance_->AddChara(this);
@@ -26,9 +27,9 @@ public:
     virtual ~Chara() {}          // slot 0, 0x804FC52C
     virtual bool Query() { return IsLoading() == 0; }  // slot 1, 0x804FC584
     virtual void LoopExecute() {                       // slot 2, 0x804FC5AC
-        if (mUnk14B0 == 0) {
+        if (mIsActivated == 0) {
             Activate();
-            mUnk14B0 = 1;
+            mIsActivated = 1;
         }
         if (IsDeletedTask()) {
             return;
@@ -41,18 +42,18 @@ public:
                 mRemote = 1;
             }
             if (mActionMode == 2) {
-                if (!fn_8015EB2C() && mUnk14B4 == 0) {
+                if (!fn_8015EB2C() && mIsDefeatEnded == 0) {
                     ControlAction();
                     mReviveTime = 0;
                 } else if (mReviveTime == 0) {
                     EventHookList::GetInstance()->Call(5, this, 0);
                     mColliCapsule.ClearFlags(1);
                     SetTaskPause(1);
-                    mUnk14B4 = 1;
+                    mIsDefeatEnded = 1;
                     mReviveTime = 1;
                 }
             } else {
-                mUnk14B4 = 0;
+                mIsDefeatEnded = 0;
             }
             fn_8014C540();
             UpdateArmsEfp(mMainArms);
@@ -61,7 +62,7 @@ public:
             }
             Update();
         } else {
-            mUnk14B4 = 0;
+            mIsDefeatEnded = 0;
             fn_800E2FE0();
         }
     }
@@ -75,8 +76,8 @@ public:
     }
 
 private:
-    int mUnk14B0;  // +0x14B0: 0, 1 after the first LoopExecute
-    int mUnk14B4;  // +0x14B4: 0
+    int mIsActivated;    // +0x14B0: 0, 1 after the first LoopExecute
+    int mIsDefeatEnded;  // +0x14B4: 0
 };
 
 }  // namespace MP

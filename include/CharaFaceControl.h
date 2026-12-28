@@ -13,36 +13,37 @@ class MotionBuffer;
 }  // namespace atn
 
 // sizeof 0x80, constructor 0x8011D24C. Class and nested type names from LastWorld_tools.rso.
+// The names of the members are descriptive, unless a comment says something else.
 class CharaFaceControl {
 public:
     // sizeof 0x10 (constructor 0x8011EAF8, destructor 0x8011D320).
     struct MotionPart {
-        MotionPart() : mUnk00(-1), mUnk04(0.0f) {}  // 0x8011EAF8
+        MotionPart() : mMotionId(-1), mWeight(0.0f) {}  // 0x8011EAF8
 
-        int mUnk00;                    // +0x00, motion id
-        float mUnk04;                  // +0x04, weight, multiplied with the blend rate
-        atn::SimpleArray<unsigned int> mUnk08;  // +0x08, CRCs of the node names that it moves, empty for all
+        int mMotionId;                 // +0x00, motion id
+        float mWeight;                 // +0x04, weight, multiplied with the blend rate
+        atn::SimpleArray<unsigned int> mNodeCrcs;  // +0x08, CRCs of the node names that it moves, empty for all
     };
 
     // sizeof 0x20 (constructor 0x8011D2E0, destructor 0x8011D394).
     struct MotionSet {
         MotionSet()
-            : mUnk00(0.0f), mUnk04(1.0f), mUnk08(0.0f), mUnk0C(0.1f), mUnk10(1.0f), mUnk1C(false), mUnk1D(true),
-              mUnk1E(true) {}
+            : mFrame(0.0f), mFrameStep(1.0f), mBlendRate(0.0f), mBlendStep(0.1f), mBlendMax(1.0f), mIsActive(false), mMoveEyes(true),
+              mMoveHead(true) {}
 
         // Inlined in 0x8011D844 and four other functions; the name is descriptive.
-        bool IsPlaying() const { return mParts.size() != 0 && mUnk1C; }
+        bool IsPlaying() const { return mParts.size() != 0 && mIsActive; }
 
-        float mUnk00;                         // +0x00, frame of the motions
-        float mUnk04;                         // +0x04, added to mUnk00 on update
-        float mUnk08;                         // +0x08, blend rate, limited by mUnk10
-        float mUnk0C;                         // +0x0C, added to mUnk08 on update
-        float mUnk10;                         // +0x10
+        float mFrame;                         // +0x00, frame of the motions
+        float mFrameStep;                     // +0x04, added to mFrame on update
+        float mBlendRate;                     // +0x08, blend rate, limited by mBlendMax
+        float mBlendStep;                     // +0x0C, added to mBlendRate on update
+        float mBlendMax;                      // +0x10, blend rate at the end
         atn::SimpleArray<MotionPart> mParts;  // +0x14
-        bool mUnk1C;                          // +0x1C, cleared once mUnk08 is 0
-        bool mUnk1D;                          // +0x1D, moves the nodes eye_L and eye_R
-        bool mUnk1E;                          // +0x1E, moves the nodes neck and head
-        bool mUnk1F;                          // +0x1F, moves the hair; not set by the constructor
+        bool mIsActive;                       // +0x1C, cleared once mBlendRate is 0
+        bool mMoveEyes;                       // +0x1D, moves the nodes eye_L and eye_R
+        bool mMoveHead;                       // +0x1E, moves the nodes neck and head
+        bool mMoveHair;                       // +0x1F, moves the hair; not set by the constructor
     };
 
     CharaFaceControl();
@@ -58,21 +59,21 @@ public:
     void SetMotion(int motionNo, bool eyes, bool neck, bool hair, float maxBlend, float blend);          // 0x8011E81C
     void SetMotionParts(const atn::SimpleArray<MotionPart>& parts, bool eyes, bool neck, float maxBlend, float blend);  // 0x8011EB18
     void StartBlink(float a, float b, float frames, float fadeIn, float fadeOut);                        // 0x8011EE58
-    void SetNodeVariationList(const atn::SimpleVector<atn::ModelNodeVariation>& list) { mNodeVariationList[mUnk5C] = list; }
+    void SetNodeVariationList(const atn::SimpleVector<atn::ModelNodeVariation>& list) { mNodeVariationList[mActiveSet] = list; }
 
     atn::Model* mModel;                                  // +0x00
     MotionSet mMotionSets[2];                            // +0x04
     atn::SimpleVector<atn::ModelNodeVariation> mNodeVariationList[2];  // +0x44
-    int mUnk5C;                                          // +0x5C, index of the active motion set (0 or 1)
+    int mActiveSet;                                      // +0x5C, index of the active motion set (0 or 1)
     // The time of a blink, set by 0x8011EE58; the constructor sets only +0x60.
-    float mUnk60;                                        // +0x60, runs down from mUnk6C, below 0 if there is none
-    float mUnk64;                                        // +0x64
-    float mUnk68;                                        // +0x68
-    float mUnk6C;                                        // +0x6C
-    float mUnk70;                                        // +0x70
+    float mBlinkFrame;                                   // +0x60, runs down from mBlinkTotalFrame, below 0 if there is none
+    float mBlinkOpenFrame;                               // +0x64, frame at which the eyes are open again
+    float mBlinkCloseFrame;                              // +0x68, frame at which the eyes are closed
+    float mBlinkTotalFrame;                              // +0x6C
+    float mBlinkRate;                                    // +0x70
     float mUnk74;                                        // +0x74
     unsigned char mUnk78;                                // +0x78
-    float mUnk7C;                                        // +0x7C, weight of the nodes neck and head
+    float mHeadWeight;                                   // +0x7C, weight of the nodes neck and head
 };
 
 // File with an expression of a face, sizeof 0x1C (allocated in 0x80227D2C). Class and method names from LastWorld_tools.rso.

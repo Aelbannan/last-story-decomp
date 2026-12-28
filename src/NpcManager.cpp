@@ -11,9 +11,9 @@ NpcManager* NpcManager::SetTask(atn::Task* parent) {
     return instance_;
 }
 
-NpcManager::NpcManager(atn::Task* parent) : CharaManager<NpcTask>(parent), mUnk58(0) {
-    for (unsigned int i = 0; i < mUnk5C.size(); i++) {
-        mUnk5C[i] = 0;
+NpcManager::NpcManager(atn::Task* parent) : CharaManager<NpcTask>(parent), mMindowsFolder(0) {
+    for (unsigned int i = 0; i < mTpcs.size(); i++) {
+        mTpcs[i] = 0;
     }
 }
 
@@ -23,7 +23,7 @@ NpcManager::~NpcManager() {
 
 bool NpcManager::Query() {
     if (IsChildTaskAllQueried()) {
-        mUnk58 = mFolder.CreateFolder("NpcManager");
+        mMindowsFolder = mFolder.CreateFolder("NpcManager");
         return true;
     }
     return false;
@@ -31,11 +31,11 @@ bool NpcManager::Query() {
 
 void NpcManager::CreateNpcs() {
     for (int i = 1; i < 7; i++) {
-        NpcTask*& npc = mUnk5C[i - 1];
+        NpcTask*& npc = mTpcs[i - 1];
         if (npc == 0 && i != 4) {
             NpcTask* task = NpcTask::SetTask(this, 100001 + i * 100);
             task->SetTaskPause(1);
-            task->mUnk1428 = 1;
+            task->mIsTpc = 1;
             task->mScriptID = -i * 100;
             task->mAIData.mUnkE0_8000 = 1;
             npc = task;
@@ -44,8 +44,8 @@ void NpcManager::CreateNpcs() {
 }
 
 void NpcManager::DeleteNpcs() {
-    for (unsigned int i = 0; i < mUnk5C.size(); i++) {
-        NpcTask*& npc = mUnk5C[i];
+    for (unsigned int i = 0; i < mTpcs.size(); i++) {
+        NpcTask*& npc = mTpcs[i];
         if (npc != 0) {
             npc->DeleteTask();
         }
@@ -57,8 +57,8 @@ void NpcManager::DeleteOtherNpcs() {
     NpcTask* task = mHead;
     while (task != 0) {
         bool found = false;
-        for (unsigned int i = 0; i < mUnk5C.size(); i++) {
-            NpcTask*& npc = mUnk5C[i];
+        for (unsigned int i = 0; i < mTpcs.size(); i++) {
+            NpcTask*& npc = mTpcs[i];
             if (npc == task) {
                 found = true;
                 break;
@@ -73,8 +73,8 @@ void NpcManager::DeleteOtherNpcs() {
 
 int NpcManager::IsNpcsLoading() {
     int loading = 0;
-    for (unsigned int i = 0; i < mUnk5C.size(); i++) {
-        NpcTask*& npc = mUnk5C[i];
+    for (unsigned int i = 0; i < mTpcs.size(); i++) {
+        NpcTask*& npc = mTpcs[i];
         if (npc != 0 && !npc->IsFreezeTask()) {
             if (npc->IsQueriedTask()) {
                 npc->SetTaskPause(0);

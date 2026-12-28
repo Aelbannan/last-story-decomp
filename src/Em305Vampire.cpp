@@ -295,10 +295,10 @@ void Em305Vampire::Damaged(AttackInfo& info, int a) {
         ApplyDamage(info);
         DamagedSub(info);
     } else if (mWeakenTimer <= 0 && info.mSkill->mId != 308) {
-        info.mUnk64.mAmount = 0;
-        info.mUnk88 = info.mSkill->mHitEffectType;
-        info.mUnk84 = 1;
-        info.mUnk90 = 1;
+        info.mResult.mAmount = 0;
+        info.mHitEffectType = info.mSkill->mHitEffectType;
+        info.mEffectKind = 1;
+        info.mIsPopupShown = 1;
         mUnk1504++;
         if (mUnk1504 == 3) {
             GameTask::instance_->SetLocalFlag(4, 1);
@@ -308,12 +308,12 @@ void Em305Vampire::Damaged(AttackInfo& info, int a) {
         }
     } else {
         if ((mActionMode >= 6 && mActionMode <= 8) || (mActionMode >= 14 && mActionMode <= 15)) {
-            info.mUnk10 *= 0.0f;
+            info.mForce *= 0.0f;
         } else {
-            info.mUnk10 *= 0.1f;
+            info.mForce *= 0.1f;
         }
         if (mActionMode == 15) {
-            info.mUnk0C |= 0x80;
+            info.mFlags |= 0x80;
         }
         if (info.mSkill->mId == 308) {
             if (mUnk153C == 0) {
@@ -322,7 +322,7 @@ void Em305Vampire::Damaged(AttackInfo& info, int a) {
             } else {
                 GameTask::instance_->SetLocalFlag(4, 4);
             }
-            info.mUnk0C |= 0x800;
+            info.mFlags |= 0x800;
         }
         ApplyDamage(info);
         DamagedSub(info);
@@ -377,7 +377,7 @@ void Em305Vampire::UpdateMove() {
     if (mCtrlMode == 7) {
         mPointMove.Update();
         atn::Vector3 direction;
-        direction = mPointMove.mUnk58;
+        direction = mPointMove.mMoveVector;
         if (GameTask::instance_ != 0 && GameTask::instance_->mScene != 0 && mPointMove.mNow > 0 &&
             mPointMove.mNext > 0) {
             const GameScene* scene = GameTask::instance_->mScene;

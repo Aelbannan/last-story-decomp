@@ -40,26 +40,26 @@ Np131LivingArmor::Np131LivingArmor(atn::Task* parent, const gs::NpcSetPoint* poi
       mUnk14B4(0),
       mUnk14E0(0),
       mUnk14E4(0),
-      mUnk14E8(0),
-      mUnk14F8(0),
-      mUnk14FC(0) {
+      mCountDownFrame(0),
+      mWasPlayerHide(0),
+      mWasGimmickUsable(0) {
     mUnk54C |= 0x2000000;
-    mUnk14B8.LoadRequest("ef_uc069.eff");
+    mStartEff.LoadRequest("ef_uc069.eff");
     mUnk14C4.LoadRequest("gm005_009a_01.eff");
-    mUnk14D0.LoadRequest("ef_uc068.efp");
+    mGimmickEfp.LoadRequest("ef_uc068.efp");
     mDrawCountDown = 1;
 }
 
 Np131LivingArmor::~Np131LivingArmor() {}
 
 bool Np131LivingArmor::Query() {
-    if (mUnk14B8.IsLoading() || mUnk14C4.IsLoading() || mUnk14D0.IsLoading()) {
+    if (mStartEff.IsLoading() || mUnk14C4.IsLoading() || mGimmickEfp.IsLoading()) {
         return false;
     }
     if (BattleCharaTask::Query()) {
         mStatus.mImmuneCondition |= 0x180;
         mStatus.mImmuneCondition |= 0x10041;
-        mUnk14EC = 0.8f * mStatus.mBaseParam.mMaxHP;
+        mRestoreHP = 0.8f * mStatus.mBaseParam.mMaxHP;
         return true;
     }
     return false;
@@ -67,8 +67,8 @@ bool Np131LivingArmor::Query() {
 
 inline void Np131LivingArmor::PlayStartEffect() {
     atn::Color color(0.8f, 0.8f, 0.8f, 0.5f);
-    atn::eff::nbEffGroup(&mUnk14B8, 0);
-    atn::EffectManager::instance_->PlayEx(&mUnk14B8, -1, 5, &mModel.mPose, 0, 0, 1.0f, &color, 0, -1, 1);
+    atn::eff::nbEffGroup(&mStartEff, 0);
+    atn::EffectManager::instance_->PlayEx(&mStartEff, -1, 5, &mModel.mPose, 0, 0, 1.0f, &color, 0, -1, 1);
 }
 
 void Np131LivingArmor::ControlGimmickAction() {
@@ -103,20 +103,20 @@ void Np131LivingArmor::LoopExecute() {
         break;
     case 2:
         if (mUnk14E0 == 1) {
-            mUnk14E8++;
+            mCountDownFrame++;
             mPosition.y += 0.2f;
             mRotation.y += (float)M_PI / 10.0f;
             mScale *= 0.99f;
-            float brightness = atn::Lerp(0.8f, 1.0f, mUnk14E8 / 60.0f);
-            float alpha = atn::Lerp(0.5f, 1.0f, mUnk14E8 / 60.0f);
+            float brightness = atn::Lerp(0.8f, 1.0f, mCountDownFrame / 60.0f);
+            float alpha = atn::Lerp(0.5f, 1.0f, mCountDownFrame / 60.0f);
             atn::Color color(brightness, brightness, brightness, alpha);
-            atn::EffectManager::instance_->GroupSetColor(&mUnk14B8, 0, &color);
+            atn::EffectManager::instance_->GroupSetColor(&mStartEff, 0, &color);
             Update();
             fn_8014C540();
-            if (mUnk14E8 > 60) {
+            if (mCountDownFrame > 60) {
                 atn::Vector3 position = mPosition;
                 position.y += 8.0f;
-                atn::EffectManager::instance_->GroupClear(&mUnk14B8, 0, 1);
+                atn::EffectManager::instance_->GroupClear(&mStartEff, 0, 1);
                 BattleTask* battle = BattleTask::instance_;
                 battle->Explode(this, db::GetSkill(0x7F1), battle->GetHitId(), mPosition, mRotation, 0.0f, 0, 30, -1, -1,
                                 1.0f);
@@ -135,16 +135,16 @@ void Np131LivingArmor::LoopExecute() {
             BattleTask::instance_->fn_80105BD8(&mModel);
             GimmickCommon* gimmick = ChooseGimmick();
             SetVisible(0);
-            mUnk14DC = gimmick;
+            mActionGimmick = gimmick;
             mActionMode = 6;
             PlayStartEffect();
             mPosition.y += 4.0f;
             CalcBaseMatrix();
             mStatus.ResetHpMp();
-            mStatus.mHP = mUnk14EC;
-            mAIData.mUnkC0 = 1;
+            mStatus.mHP = mRestoreHP;
+            mAIData.mBattleMode = 1;
             mUnk14B4 = 0;
-            mUnk14F0 = 0;
+            mFlyFrame = 0;
             if (GameTask::instance_->GetLocalFlag(250) == 0) {
                 GameTask::instance_->SetLocalFlag(250, mScriptID);
             }
@@ -172,7 +172,7 @@ void Np131LivingArmor::Draw() {
 
 void Np131LivingArmor::DrawCountDownUI(GameUI* ui) {
     if (mActionMode == 2 && mUnk14E0 == 1) {
-        float rest = 1.0f - mUnk14E8 / 60.0f;
+        float rest = 1.0f - mCountDownFrame / 60.0f;
         rest *= 90.0f;
         atn::Vector3 position = mPosition + atn::Vector3(0.0f, 10.0f, 0.0f);
         atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(position);
@@ -187,17 +187,17 @@ void Np131LivingArmor::DrawCountDownUI(GameUI* ui) {
 }
 
 void Np131LivingArmor::UpdateFlyToGimmick() {
-    if (mUnk14DC != 0 && mUnk14DC->mState != 2) {
-        mUnk14DC = ChooseGimmick();
+    if (mActionGimmick != 0 && mActionGimmick->mState != 2) {
+        mActionGimmick = ChooseGimmick();
     }
-    if (mUnk14DC == 0) {
+    if (mActionGimmick == 0) {
         mUnk14E0 = 1;
-        mUnk14E8 = 0;
+        mCountDownFrame = 0;
         SetDead();
         return;
     }
-    mUnk14F0++;
-    atn::Vector3 target = mUnk14DC->mPosition;
+    mFlyFrame++;
+    atn::Vector3 target = mActionGimmick->mPosition;
     target.y += 10.0f;
     atn::Vector3 direction = target - mPosition;
     float squareLength = direction.x * direction.x + direction.z * direction.z;
@@ -205,16 +205,16 @@ void Np131LivingArmor::UpdateFlyToGimmick() {
         direction.y = 0.0f;
     }
     if (direction.GetLength() < 4.0f) {
-        atn::EffectManager::instance_->GroupClear(&mUnk14B8, 0, 1);
-        mUnk14DC->SetGimmickState(1);
-        mPosition = mUnk14DC->mPosition;
-        mRotation = mUnk14DC->mRotation;
+        atn::EffectManager::instance_->GroupClear(&mStartEff, 0, 1);
+        mActionGimmick->SetGimmickState(1);
+        mPosition = mActionGimmick->mPosition;
+        mRotation = mActionGimmick->mRotation;
         mActionMode = 7;
         mStatus.ResetHpMp();
         mStatus.mLife = 0;
         mColliCapsule.SetFlags(1);
         fn_8015495C(0, 1, 1, 1);
-        mAIData.mUnkC0 = 1;
+        mAIData.mBattleMode = 1;
         StartOneMotion(2, 0, 0, -1.0f, -1.0f);
         mModel.mMotionSets[0].mBlend = 1.0f;
         SetVisible(1);
@@ -226,7 +226,7 @@ void Np131LivingArmor::UpdateFlyToGimmick() {
         Update();
     } else {
         direction.Normalize();
-        float speed = mUnk14F0 > 30 ? 1.2f : 0.8f;
+        float speed = mFlyFrame > 30 ? 1.2f : 0.8f;
         mPosition += direction * (speed * mStatus.GetMotionSpeedRate());
         mRotation = atn::GetRotationFromDirection(direction);
         CalcBaseMatrix();
@@ -244,11 +244,11 @@ void Np131LivingArmor::UpdateFlyToGimmick() {
 
 void Np131LivingArmor::Damaged(AttackInfo& info, int a) {
     if (mActionMode == 6) {
-        info.mUnk64.mKind = 3;
-        info.mUnk90 = 0;
-        info.mUnk84 = 2;
-        info.mUnk88 = info.mSkill->mHitEffectType;
-        info.mUnk64.mAmount = 0;
+        info.mResult.mKind = 3;
+        info.mIsPopupShown = 0;
+        info.mEffectKind = 2;
+        info.mHitEffectType = info.mSkill->mHitEffectType;
+        info.mResult.mAmount = 0;
         return;
     }
     ApplyDamage(info);
@@ -283,11 +283,11 @@ void Np131LivingArmor::UpdateNearGimmick() {
             if (player->mCtrlModeSub == 4) {
                 usable = 1;
             }
-        } else if (player->IsNormalMode(0) && mUnk14F8 == 0 && !player->mCrouch && !player->mHide) {
+        } else if (player->IsNormalMode(0) && mWasPlayerHide == 0 && !player->mCrouch && !player->mHide) {
             usable = 1;
         }
     }
-    if (mUnk14FC != 0) {
+    if (mWasGimmickUsable != 0) {
         if (GameUI::instance_ != 0) {
             GameUI::Unk764& help = GameUI::instance_->mButtonRHelp;
             help.mAction = 6;
@@ -307,15 +307,15 @@ void Np131LivingArmor::UpdateNearGimmick() {
             }
         }
     }
-    mUnk14F8 = player->mHide;
-    mUnk14FC = usable;
+    mWasPlayerHide = player->mHide;
+    mWasGimmickUsable = usable;
 }
 
 void Np131LivingArmor::PlayGimmickEffect(const GimmickCommon* gimmick) {
     if (gimmick != 0) {
         atn::Color color(1.0f, 1.0f, 1.0f, 1.0f);
         atn::eff::nbEffGroup(0, 0);
-        atn::EffectManager::instance_->PlayEfp(mUnk14D0, gimmick->mPosition, gimmick->mRotation, 1.0f, color);
+        atn::EffectManager::instance_->PlayEfp(mGimmickEfp, gimmick->mPosition, gimmick->mRotation, 1.0f, color);
         atn::SE::Play("SE_NP132_002", 1.0f, 0, -1);
     }
 }

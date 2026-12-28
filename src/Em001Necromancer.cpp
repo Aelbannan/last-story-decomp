@@ -85,7 +85,7 @@ inline bool Em001Necromancer::IsEnableReinforce() {
     unsigned int count = 0;
     for (unsigned int i = 0; i < mReinforceChara.size(); i++) {
         CharaTask* chara = mReinforceChara[i];
-        if (chara != 0 && (chara->mStatus.mCondition & 0x20) != 0x20 && chara->mAIData.mUnkC0 != 0) {
+        if (chara != 0 && (chara->mStatus.mCondition & 0x20) != 0x20 && chara->mAIData.mBattleMode != 0) {
             count++;
         }
     }
@@ -229,7 +229,7 @@ void Em001Necromancer::LoopExecute() {
     if (mActionMode != 10 && mActionMode != 11) {
         mNearPlayerCount += CountNearPlayers(mWarpCountDist);
     }
-    if (mAIData.mUnkC0 == 0) {
+    if (mAIData.mBattleMode == 0) {
         if (mActionMode != 0 && mActionMode != 2) {
             return;
         }
@@ -345,14 +345,14 @@ void Em001Necromancer::Draw() {
 
 void Em001Necromancer::Damaged(AttackInfo& info, int a) {
     if (mUnk15AC != 0 || mActionMode == 9 || mActionMode == 10 || mActionMode == 11 || mActionMode == 12) {
-        info.mUnk90 = 0;
-        info.mUnk84 = 0;
-        info.mUnk64.mAmount = 0;
-        info.mUnk8C = 0;
+        info.mIsPopupShown = 0;
+        info.mEffectKind = 0;
+        info.mResult.mAmount = 0;
+        info.mIsHateAdded = 0;
         return;
     }
     if (mActionMode == 0 && mCtrlMode == 6 && (mCtrlModeSub == 0x17 || mCtrlModeSub == 0x1B)) {
-        info.mUnk10 *= 0.0f;
+        info.mForce *= 0.0f;
     }
     ApplyDamage(info);
     DamagedSub(info);
@@ -377,7 +377,7 @@ void Em001Necromancer::DamagedSub(AttackInfo& info) {
     } else {
         for (unsigned int i = 0; i < mAlter.size(); i++) {
             Em001Necromancer* chara = mAlter[i];
-            if (chara != 0 && (chara->mStatus.mCondition & 0x20) != 0x20 && chara->mAIData.mUnkC0 != 0) {
+            if (chara != 0 && (chara->mStatus.mCondition & 0x20) != 0x20 && chara->mAIData.mBattleMode != 0) {
                 chara->StartDead();
             }
         }
@@ -398,7 +398,7 @@ void Em001Necromancer::fn_80245F14() {
     float distance = diff.GetLength();
     if (mCtrlMode == 7) {
         mPointMove.Update();
-        atn::Vector3 move = mPointMove.mUnk58;
+        atn::Vector3 move = mPointMove.mMoveVector;
         speed = move.GetLength();
         if (speed > 0.0001f) {
             rotation = atn::GetRotationFromDirection(move.GetNormalize());
@@ -554,7 +554,7 @@ void Em001Necromancer::fn_80246C30(int a) {
             chara->mPosition = mPosition;
             chara->mRotation = mRotation;
             chara->Update();
-            chara->mAIData.mUnkC0 = 1;
+            chara->mAIData.mBattleMode = 1;
             chara->mSummoner = this;
             chara->fn_80246C30(0);
             chara->mWarpPointIndex = -1;
@@ -617,13 +617,13 @@ void Em001Necromancer::fn_80247258() {
     int count = 0;
     for (unsigned int i = 0; i < mReinforceChara.size(); i++) {
         CharaTask* chara = mReinforceChara[i];
-        if (chara != 0 && ((chara->mStatus.mCondition & 0x20) == 0x20 || chara->mAIData.mUnkC0 == 0)) {
+        if (chara != 0 && ((chara->mStatus.mCondition & 0x20) == 0x20 || chara->mAIData.mBattleMode == 0)) {
             count++;
         }
     }
     for (int i = 0; i < count; i++) {
         CharaTask* chara = mReinforceChara[i];
-        if (chara != 0 && ((chara->mStatus.mCondition & 0x20) == 0x20 || chara->mAIData.mUnkC0 == 0)) {
+        if (chara != 0 && ((chara->mStatus.mCondition & 0x20) == 0x20 || chara->mAIData.mBattleMode == 0)) {
             atn::Vector3 position = mPosition;
             atn::Vector3 rotation = mRotation;
             atn::Vector3 offset(0.0f, 0.0f, 14.0f);
@@ -653,7 +653,7 @@ void Em001Necromancer::fn_80247258() {
             chara->mPosition = position;
             chara->mRotation = rotation;
             chara->Update();
-            chara->mAIData.mUnkC0 = 1;
+            chara->mAIData.mBattleMode = 1;
             chara->StartAppear(position, rotation);
             atn::eff::nbEffGroup(0, 0);
             atn::EffectManager::instance_->PlayEfp(mUnk159C, &chara->mModel, 1.0f);

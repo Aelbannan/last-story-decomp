@@ -113,7 +113,7 @@ bool Em310Gargoyle::Query() {
 
 void Em310Gargoyle::LoopExecute() {
     if (!GameTask::instance_->GetLocalFlag(mBattleParam.mAppearFlag)) {
-        mAIData.mUnkC0 = 0;
+        mAIData.mBattleMode = 0;
         return;
     }
     switch (mDamageCalcMode) {
@@ -135,20 +135,20 @@ void Em310Gargoyle::LoopExecute() {
     mStatus.ClearCondition(0x20);
     if (mUnk150D) {
         if (mRiders[0] != 0) {
-            mRiders[0]->mAIData.mUnkC0 = 0;
+            mRiders[0]->mAIData.mBattleMode = 0;
             mRiders[0]->Deactivate();
         }
         if (mRiders[1] != 0) {
-            mRiders[1]->mAIData.mUnkC0 = 0;
+            mRiders[1]->mAIData.mBattleMode = 0;
             mRiders[1]->Deactivate();
         }
         if (mRiders[2] != 0) {
-            mRiders[2]->mAIData.mUnkC0 = 0;
+            mRiders[2]->mAIData.mBattleMode = 0;
             mRiders[2]->Deactivate();
         }
     }
-    mAIData.mUnkC0 = 1;
-    if (mAIData.mUnkC0 == 0) {
+    mAIData.mBattleMode = 1;
+    if (mAIData.mBattleMode == 0) {
         SetControlMode(3);  // never reached; the game has the call without its arguments (0x8030A97C)
     } else {
         switch (mActionMode) {
@@ -168,9 +168,9 @@ void Em310Gargoyle::LoopExecute() {
     int riders = GameTask::instance_->GetLocalFlag(mBattleParam.mRiderCountFlag);
     if (riders == 1) {
         if (!mRidersDropped && mRiders[1] != 0 && mRiders[2] != 0) {
-            mRiders[1]->mAIData.mUnkC0 = 0;
+            mRiders[1]->mAIData.mBattleMode = 0;
             mRiders[1]->Deactivate();
-            mRiders[2]->mAIData.mUnkC0 = 0;
+            mRiders[2]->mAIData.mBattleMode = 0;
             mRiders[2]->Deactivate();
             mRiders[1]->mAttachMatrix = mModel.GetNodeMatrix("seatpoint_LF");
             mRiders[2]->mAttachMatrix = mModel.GetNodeMatrix("seatpoint_RF");
@@ -185,7 +185,7 @@ void Em310Gargoyle::LoopExecute() {
         }
     } else if (riders == 2) {
         if (!mRidersDropped && mRiders[0] != 0) {
-            mRiders[0]->mAIData.mUnkC0 = 0;
+            mRiders[0]->mAIData.mBattleMode = 0;
             mRiders[0]->Deactivate();
             mRiders[0]->mAttachMatrix = mModel.GetNodeMatrix("seatpoint_RF");
             mRiders[0]->mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
@@ -277,21 +277,21 @@ void Em310Gargoyle::Damaged(AttackInfo& info, int a) {
     switch (mDamageCalcMode) {
     case 1:
         if (info.mSkill != 0 && info.mSkill->mId == 316) {
-            info.mUnk0C |= 0x880;
+            info.mFlags |= 0x880;
         }
         EnemyTask::Damaged(info, a);
         break;
     case 2:
     case 0:
         if (info.mSkill != 0 && (info.mSkill->mId == 316 || info.mSkill->mId == 9004)) {
-            info.mUnk0C |= 0x800;
+            info.mFlags |= 0x800;
         } else {
-            info.mUnk64.mAmount = 0;
-            info.mUnk90 = 1;
+            info.mResult.mAmount = 0;
+            info.mIsPopupShown = 1;
             break;
         }
-        if ((info.mUnk1C - mModel.GetNodeMatrix("head")->GetTranslation()).GetSquareLength() < 900.0f) {
-            info.mUnk0C |= 0x80000000;
+        if ((info.mHitPosition - mModel.GetNodeMatrix("head")->GetTranslation()).GetSquareLength() < 900.0f) {
+            info.mFlags |= 0x80000000;
         }
         ApplyDamage(info);
         DamagedSub(info);
@@ -314,7 +314,7 @@ void Em310Gargoyle::DamagedSub(AttackInfo& info) {
                 atn::EffectManager::instance_->PlayEfp(mUc037Efp, &mModel, 1.0f);
             }
         }
-    } else if (info.mUnk64.mAmount > mStatus.mBaseParam.mMaxHP * 0.05f) {
+    } else if (info.mResult.mAmount > mStatus.mBaseParam.mMaxHP * 0.05f) {
         mModel.SetMotion(0, 51, 0.0f, 0, 0, 0.1f, 1);
     }
 }
@@ -360,11 +360,11 @@ void Em310Gargoyle::FlyOnRoute() {
     int route[4];
     route[0] = mPrevRoutePoint;
     route[1] = mRoutePoint;
-    route[2] = GameTask::instance_->mScene->mUnkA0[route[1] - 1].fn_803CD958(last - 1);
+    route[2] = GameTask::instance_->mScene->mPointConnectList[route[1] - 1].fn_803CD958(last - 1);
     if (route[2] == 0) {
         route[2] = first;
     }
-    route[3] = GameTask::instance_->mScene->mUnkA0[route[2] - 1].fn_803CD958(last - 1);
+    route[3] = GameTask::instance_->mScene->mPointConnectList[route[2] - 1].fn_803CD958(last - 1);
     if (route[3] == 0) {
         route[3] = first;
     }
@@ -405,7 +405,7 @@ void Em310Gargoyle::DropRider(CharaTask* rider, const atn::Vector3& direction) {
     rider->fn_8015495C(0, 1, 1, 1);
     rider->mRotation = atn::Vector3(0.0f, atn::GetRotationFromDirection(direction.GetNormalize()).y, 0.0f);
     rider->Update();
-    rider->mAIData.mUnkC0 = 1;
+    rider->mAIData.mBattleMode = 1;
     rider->mInWater = 0;
     rider->StartDropDown(atn::constant::VEC3_ZERO);
 }
@@ -477,7 +477,7 @@ void Em310Gargoyle::UpdateFlyRound() {
             // Fewer riders get down when many other enemies fight.
             int count = -3;
             for (EnemyTask* enemy = EnemyManager::Order()->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-                if (enemy->IsUnkD() && enemy->GetAIData()->mUnkC0) {
+                if (enemy->IsUnkD() && enemy->GetAIData()->mBattleMode) {
                     count++;
                 }
             }

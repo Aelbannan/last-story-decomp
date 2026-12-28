@@ -352,7 +352,7 @@ bool PigeonManager::Query() {
 }
 
 void PigeonManager::LoopExecute() {
-    if (mPoint->mUnk7C == 0) {
+    if (mPoint->mEnable == 0) {
         return;
     }
     int activeNum = 0;
@@ -400,7 +400,7 @@ void PigeonManager::LoopExecute() {
 }
 
 void PigeonManager::Draw() {
-    if (mPoint->mUnk7C != 0 && mState2 == STATE_ACTIVE) {
+    if (mPoint->mEnable != 0 && mState2 == STATE_ACTIVE) {
         for (int i = 0; i < mUnitNum; i++) {
             Unit& unit = mUnits[i];
             if (unit.GetState() != Unit::STATE_NONE && Config::instance_->mDrawMap != 0) {

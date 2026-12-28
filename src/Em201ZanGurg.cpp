@@ -163,7 +163,7 @@ void Em201ZanGurg::LoopExecute() {
     mTarget = PlayerManager::instance_->GetCharaTop();
     mSightControl.SetTargetNode(&mTarget->mModel, "neck", atn::constant::VEC3_ZERO, 0.3f);
     mUnk14C0++;
-    if (mAIData.mUnkC0 == 0 || mTarget == 0) {
+    if (mAIData.mBattleMode == 0 || mTarget == 0) {
         SetControlMode(3);
         mWaitEnd = 0;
         mAttackTimer = mWaitTime;
@@ -215,27 +215,27 @@ void Em201ZanGurg::Draw() {
 }
 
 void Em201ZanGurg::Damaged(AttackInfo& info, int a) {
-    info.mUnk10 *= 0.0f;
+    info.mForce *= 0.0f;
     if (mAIType == 1) {
         mStatus.mBaseParam.mDef -= rand() % 50 + 300;
     } else {
         if (info.mAttacker != 0) {
-            if (info.mUnk44 == 0) {
+            if (info.mKind == 0) {
                 info.mAttacker->StartGuarded(1);
                 StartGuard(info.mAttacker);
             }
         } else {
-            info.mUnk8C = 1;
+            info.mIsHateAdded = 1;
         }
-        info.mUnk64.mKind = 1;
-        info.mUnk90 = 1;
-        info.mUnk84 = 1;
-        info.mUnk88 = info.mSkill->mHitEffectType;
-        info.mUnk64.mAmount = 0;
-        info.mUnk94 |= 0x8008;
+        info.mResult.mKind = 1;
+        info.mIsPopupShown = 1;
+        info.mEffectKind = 1;
+        info.mHitEffectType = info.mSkill->mHitEffectType;
+        info.mResult.mAmount = 0;
+        info.mResultFlags |= 0x8008;
         DamageInfo damage;
-        damage.mHitId = info.mUnk34;
-        damage.mTime = info.mUnk38;
+        damage.mHitId = info.mHitId;
+        damage.mTime = info.mTime;
         mDamageInfos.push_back(damage);
         return;
     }
@@ -248,8 +248,8 @@ void Em201ZanGurg::Damaged(AttackInfo& info, int a) {
 }
 
 void Em201ZanGurg::DamagedSub(AttackInfo& info) {
-    if (info.mUnk64.mAmount != 0 && mAIType == 1) {
-        StartDamage(-info.mUnk28);
+    if (info.mResult.mAmount != 0 && mAIType == 1) {
+        StartDamage(-info.mDirection);
         fn_8016DA4C();
     }
     if (IsUnkI()) {
@@ -271,7 +271,7 @@ void Em201ZanGurg::UpdateMove() {
     float distance = direction.GetLength();  // not used
     if (mCtrlMode == 7) {
         mPointMove.Update();
-        atn::Vector3 move = mPointMove.mUnk58;
+        atn::Vector3 move = mPointMove.mMoveVector;
         speed = move.GetLength();
         if (speed > 0.0001f) {
             rotation = atn::GetRotationFromDirection(move.GetNormalize());

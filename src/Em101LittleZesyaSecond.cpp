@@ -160,7 +160,7 @@ void Em101LittleZesyaSecond::LoopExecute() {
         SetControlMode(3);
         GameTask::instance_->SetLocalFlag(250, 0);
     }
-    if (mAIData.mUnkC0 == 0 || mTarget == 0) {
+    if (mAIData.mBattleMode == 0 || mTarget == 0) {
         if (mActionMode == 2) {
             UpdateDead();
         } else {
@@ -297,7 +297,7 @@ void Em101LittleZesyaSecond::Damaged(AttackInfo& info, int a) {
         case 6:
         case 7:
         case 11:
-            info.mUnk10 *= 0.0f;
+            info.mForce *= 0.0f;
             break;
         case 8:
             return;
@@ -443,9 +443,9 @@ void Em101LittleZesyaSecond::UpdateLightSword() {
                     atn::Vector3 direction = (target - position).GetNormalize();
                     atn::Vector3 start = position + direction * 15.0f;
                     HomingParam homing;
-                    homing.mUnk18 = 3.0f;
+                    homing.mStraightTime = 3.0f;
                     homing.mTarget = player;
-                    homing.mUnk10 = 1.2566371f;
+                    homing.mTurnAngleMax = 1.2566371f;
                     BattleTask* battle = BattleTask::instance_;
                     battle->Throw(this, db::GetSkill(1511), start, direction, &homing, 0x24, 0, 0.0f, 1.0f);
                 }

@@ -57,7 +57,7 @@ void Em002_02SkeltonKing::LoopExecute() {
         break;
     default: {
         bool update = true;
-        if (mAIData.mUnkC0 == 1 && mCtrlMode == 2 && mAIData.mTarget != 0) {
+        if (mAIData.mBattleMode == 1 && mCtrlMode == 2 && mAIData.mTarget != 0) {
             atn::Vector3 toTarget = mAIData.mTarget->mPosition - mPosition;
             if (toTarget.GetSquareLength() > 400.0f) {
                 mThrowEnemy = FindEnemyToThrow();
@@ -180,8 +180,8 @@ void Em002_02SkeltonKing::UpdateThrowEnemy() {
 }
 
 void Em002_02SkeltonKing::Damaged(AttackInfo& info, int a) {
-    atn::Vector3 knockBack = info.mUnk10;
-    info.mUnk10 *= 0.0f;
+    atn::Vector3 knockBack = info.mForce;
+    info.mForce *= 0.0f;
     ApplyDamage(info);
     DamagedSub(info);
     if ((mStatus.mCondition & 0x20) == 0x20) {

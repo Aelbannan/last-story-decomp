@@ -68,7 +68,7 @@ void SavePoint::LoopExecute() {
     }
     int prev33C = mIsEnabled;
     mIsEnabled = 1;
-    if (mPoint != 0 && mPoint->mUnk7C == 0) {
+    if (mPoint != 0 && mPoint->mEnable == 0) {
         mIsEnabled = 0;
     }
     if (GameTask::instance_ != 0) {

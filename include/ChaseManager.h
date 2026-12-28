@@ -50,8 +50,8 @@ public:
     State GetState() const { return mState; }
     int GetFrame() const { return mFrame; }
     // Inlined in 0x803A5A8C, the names are descriptive.
-    int GetUnk4C() const { return mUnk4C; }
-    int GetUnk50() const { return mUnk50; }
+    int GetLostGuardNum() const { return mLostGuardNum; }
+    int GetChaseGuardNum() const { return mChaseGuardNum; }
     int GetTargetPointId() const { return mTargetPointId; }
     int GetDirectionDraw() const { return mDirectionDraw; }
     ChaserGuard* GetFoundGuard() const { return mFoundGuard; }
@@ -70,9 +70,9 @@ private:
     void StopDirectionEff();
 
     State mState;                                   // +0x048
-    int mUnk4C;                                     // +0x04C, number of guards in state 4
-    int mUnk50;                                     // +0x050, number of guards in states 1 to 3
-    int mUnk54;                                     // +0x054, number of guards in state 3
+    int mLostGuardNum;                              // +0x04C, number of guards in state 4
+    int mChaseGuardNum;                             // +0x050, number of guards in states 1 to 3
+    int mCaughtGuardNum;                            // +0x054, number of guards in state 3
     int mFrame;                                     // +0x058, frames since Start
     int mTargetPointId;                             // +0x05C, 0 if none
     atn::Vector3 mTargetPosition;                   // +0x060
@@ -81,10 +81,10 @@ private:
     atn::static_vector<ChaserGuard*, 32> mGuards;   // +0x074, every guard that found a player
     PlayerTask* mFoundPlayer;                       // +0x0F8, player found by mFoundGuard
     atn::EffFile mUnkFC[2];                         // +0x0FC, played with mUnk144 for type 1
-    atn::EffFile mUnk114[2];                        // +0x114, direction arrow
-    atn::EffFile mUnk12C[2];                        // +0x12C, played when the target is near
+    atn::EffFile mArrowEffs[2];                     // +0x114, direction arrow
+    atn::EffFile mNearEffs[2];                      // +0x12C, played when the target is near
     atn::Matrix3x4 mUnk144;                         // +0x144, matrix of mUnkFC
-    atn::Matrix3x4 mUnk174;                         // +0x174, matrix of mUnk114 and mUnk12C
+    atn::Matrix3x4 mArrowMatrix;                    // +0x174, matrix of mArrowEffs and mNearEffs
     atn::Color mUnk1A4;                             // +0x1A4
     float mEffFrame;                                // +0x1B4, frames since the arrow started
     int mDirectionDraw;                             // +0x1B8, set by SetDirectionDraw

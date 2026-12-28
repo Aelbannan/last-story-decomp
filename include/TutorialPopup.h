@@ -58,8 +58,8 @@ public:
     int mLoading;                      // +0x64, mFile is loading
     boost::array<PageInfo, 4> mPages;  // +0x68
     int mPage;                         // +0xA8
-    float mUnkAC;                      // +0xAC, 0.65: step of mTimer
-    atn::D2A_Task* mUnkB0;             // +0xB0, tips_shd.d2a, the shadow
+    float mTimerStep;                  // +0xAC, 0.65: step of mTimer
+    atn::D2A_Task* mShadow;            // +0xB0, tips_shd.d2a, the shadow
 };
 
 #endif  // TUTORIALPOPUP_H

@@ -20,25 +20,26 @@ class Model;
 namespace gs {
 
 // Place where characters can start, section "WarpPoint". sizeof 0x28.
+// The names of the members of the types in this file are descriptive, unless a comment says something else.
 struct WarpPoint : public BaseLocation {
-    int mUnk10;                    // +0x10, number in the file
+    int mNumber;                   // +0x10, number in the file
     float mRotationY;              // +0x14, y of the start rotation (0x8036FF8C)
     PointConditionSub mCondition;  // +0x18
-    int mUnk24;                    // +0x24, 0 if the point cannot be used
+    int mEnable;                   // +0x24, 0 if the point cannot be used
 };
 
 // Point of the way finding, section "MovePoint". sizeof 0x30.
 struct MovePoint : public BaseLocation {
-    int GetUnk10() const { return mUnk10; }
+    int GetNumber() const { return mNumber; }
 
-    int mUnk10;     // +0x10, number in the file
+    int mNumber;    // +0x10, number in the file
     float mRadius;  // +0x14, 0x801285E4
     int mUnk18;     // +0x18
-    int mUnk1C;     // +0x1C
-    int mUnk20;     // +0x20, selects the points in 0x803C1560
+    int mWeight;    // +0x1C, weight for the random choice
+    int mAreaID;    // +0x20, selects the points in 0x803C1560
     int mUnk24;     // +0x24
-    int mUnk28;     // +0x28, selects the points in 0x803C1560
-    int mUnk2C;     // +0x2C, 0 if the point cannot be used (0x801254D4)
+    int mType;      // +0x28, selects the points in 0x803C1560
+    int mEnable;    // +0x2C, 0 if the point cannot be used (0x801254D4)
 };
 
 // Points in a row that have the same next point, sizeof 4. The names of the members are descriptive.
@@ -51,7 +52,7 @@ struct ConnectPack {
 // at 0x80310654). sizeof 8, constructor 0x803C94BC, destructor 0x803BF898.
 class ConnectPackList {
 public:
-    ConnectPackList() : mUnk00(0), mCount(0), mPacks(0) {}
+    ConnectPackList() : mPointNum(0), mCount(0), mPacks(0) {}
     ~ConnectPackList() { fn_803CD918(); }
 
     void fn_803CCF64(const unsigned short* next, unsigned int count);  // 0x803CCF64, only calls the next one
@@ -60,29 +61,29 @@ public:
     void fn_803CD918();                                                // 0x803CD918, frees the packs
     unsigned short fn_803CD958(unsigned int no) const;                 // 0x803CD958, next point on the way to the point no
 
-    unsigned short mUnk00;  // +0x00, number of points
-    unsigned short mCount;  // +0x02
-    ConnectPack* mPacks;    // +0x04
+    unsigned short mPointNum;  // +0x00, number of points
+    unsigned short mCount;     // +0x02
+    ConnectPack* mPacks;       // +0x04
 };
 
 // Point to hide at, section "HidePoint". sizeof 0x40.
 struct HidePoint : public BaseLocation {
-    int mUnk10;                 // +0x10, number in the file
-    int mUnk14;                 // +0x14
+    int mNumber;                // +0x10, number in the file
+    int mKind;                  // +0x14, kind of the wall: 0 high, 1 low
     int mUnk18;                 // +0x18
-    int mUnk1C;                 // +0x1C
-    int mUnk20;                 // +0x20
-    int mUnk24;                 // +0x24
+    int mAreaID;                // +0x1C
+    int mBaseAreaID;            // +0x20
+    int mIsPlayerOnly;          // +0x24, only for the player side
     PointCondition mCondition;  // +0x28
-    int mUnk38;                 // +0x38, 0 if the point cannot be used (0x80125540)
-    int mUnk3C;                 // +0x3C, 1 while a character is on the way to it (0x801287C8)
+    int mEnable;                // +0x38, 0 if the point cannot be used (0x80125540)
+    int mIsUsed;                // +0x3C, 1 while a character is on the way to it (0x801287C8)
 };
 
 // Two points of the list of HidePoint that are connected. sizeof 0xC.
 struct HidePointConnect {
     int mFrom;    // +0x00, index
     int mTo;      // +0x04
-    int mUnk08;   // +0x08, 0 if the connection cannot be used
+    int mEnable;  // +0x08, 0 if the connection cannot be used
 };
 
 // The same with the point between them. sizeof 0x18. The copy in 0x803C95EC (push_back) shows the base class.
@@ -92,11 +93,11 @@ struct HidePointConnectCenter : public HidePointConnect {
 
 // Edge or door that a character can use, section "InteractionPoint". sizeof 0x30.
 struct InteractionPoint : public BaseLocation {
-    int mUnk10;                 // +0x10, number in the file
+    int mNumber;                // +0x10, number in the file
     int mKind;                  // +0x14
     int mUnk18;                 // +0x18
     PointCondition mCondition;  // +0x1C
-    int mUnk2C;                 // +0x2C, 0 if the point cannot be used
+    int mEnable;                // +0x2C, 0 if the point cannot be used
 };
 
 // Two points of the list of InteractionPoint that are connected. sizeof 8.
@@ -119,23 +120,23 @@ struct ConstrainModel {
 
 // Box that starts scripts, section "EventBox". sizeof 0x48.
 struct EventBox : public BaseLocation {
-    int mUnk10;                     // +0x10, number in the file
+    int mNumber;                    // +0x10, number in the file
     float mRotationY;               // +0x14
     atn::Vector3 mSize;             // +0x18, half of the size
     atn::SimpleArray<int> mPages;   // +0x24, numbers of the event pages
     int mParent;                    // +0x2C, index of another box, -1 if there is none; the file has its id
     int mHasTreasure;               // +0x30
     int mTreasureNo;                // +0x34, number for 0x8021ECD0
-    int mUnk38;                     // +0x38, attribute of the collision box
-    int mUnk3C;                     // +0x3C, attribute id of the collision box
-    int mUnk40;                     // +0x40, the front of the box is a door (0x803CA604); the player must look at it
+    int mAttribute;                 // +0x38, attribute of the collision box
+    int mAttributeId;               // +0x3C, attribute id of the collision box
+    int mIsFrontOnly;               // +0x40, the front of the box is a door (0x803CA604); the player must look at it
     // +0x44, 0 or the cases in which the pages count: bit 1 while GameTask::mIsDungeonFinished is not 0, bit 0 else (0x80396298)
     int mPageMode;
 };
 
 // Sphere that starts scripts, section "EventSphere". sizeof 0x28.
 struct EventSphere : public BaseLocation {
-    int mUnk10;                     // +0x10, number in the file
+    int mNumber;                    // +0x10, number in the file
     float mRadius;                  // +0x14
     atn::SimpleArray<int> mPages;   // +0x18, numbers of the event pages
     int mParent;                    // +0x20, index of another sphere, -1 if there is none; the file has its id
@@ -144,17 +145,17 @@ struct EventSphere : public BaseLocation {
 
 // Box with a number for the enemies, section "AiArea". sizeof 0x30.
 struct AiArea : public BaseLocation {
-    int mUnk10;          // +0x10, number in the file
+    int mNumber;         // +0x10, number in the file
     float mRotationY;    // +0x14
     atn::Vector3 mSize;  // +0x18, half of the size
-    int mUnk24;          // +0x24, number of the area (0x803C1884)
+    int mAreaID;         // +0x24, number of the area (0x803C1884)
     int mShootAreaID;    // +0x28
-    int mUnk2C;          // +0x2C
+    int mIsBaseArea;     // +0x2C, area to which characters go back (0x80017F18), not one for 0x803C1884
 };
 
 // Point that characters look at, section "AttentionPoint". sizeof 0x40.
 struct AttentionPoint : public BaseLocation {
-    int mUnk10;                       // +0x10, number in the file
+    int mNumber;                      // +0x10, number in the file
     float mRadius;                    // +0x14
     int mPriority;                    // +0x18, the highest one near the character wins (0x80175B18)
     PointCondition mCondition;        // +0x1C
@@ -165,22 +166,22 @@ struct AttentionPoint : public BaseLocation {
 
 // Box that changes the area or the camera of the map, section "CameraBox". sizeof 0x58.
 struct CameraBox : public BaseLocation {
-    int mUnk10;                       // +0x10, number in the file
+    int mNumber;                      // +0x10, number in the file
     float mRotationY;                 // +0x14
     atn::Vector3 mSize;               // +0x18, half of the size
-    int mUnk24;                       // +0x24, first argument of MapTask 0x804A04AC, with the next two
-    int mUnk28;                       // +0x28
-    int mUnk2C;                       // +0x2C
-    int mUnk30;                       // +0x30
-    unsigned int mUnk34;              // +0x34
+    int mCameraLevel;                 // +0x24, first argument of MapTask 0x804A04AC, with the next two
+    int mCameraFadeFrame;             // +0x28, length of the change of the camera, or -1
+    int mCameraKind;                  // +0x2C, 1: fixed camera, 2: fixed camera that turns around y
+    int mViewDistance;                // +0x30, distance from which the angle of view gets smaller
+    unsigned int mFlags;              // +0x34, bit 0: own depth of field
     PointCondition mCondition;        // +0x38
     PointConditionSub mConditionSub;  // +0x48
-    int mUnk54;                       // +0x54, 0 if the box cannot be used
+    int mEnable;                      // +0x54, 0 if the box cannot be used
 };
 
 // Box with its own music, section "BgmBox". sizeof 0x50.
 struct BgmBox : public BaseLocation {
-    int mUnk10;                       // +0x10, number in the file
+    int mNumber;                      // +0x10, number in the file
     float mRotationY;                 // +0x14
     atn::Vector3 mSize;               // +0x18, half of the size
     int mBgmNo;                       // +0x24, first argument of GameBgm::ChangeBgm, with the next two
@@ -188,7 +189,7 @@ struct BgmBox : public BaseLocation {
     int mFrame;                       // +0x2C
     PointCondition mCondition;        // +0x30
     PointConditionSub mConditionSub;  // +0x40
-    int mUnk4C;                       // +0x4C, 0 if the box cannot be used
+    int mEnable;                      // +0x4C, 0 if the box cannot be used
 };
 
 // Points that belong together, sections "MovePointGroup", "HidePointGroup" and "WarpPointGroup". sizeof 0x94.
@@ -204,15 +205,15 @@ struct CharaPointGroup : public BaseLocation {
     T* mPoints[32];  // +0x10, the points that exist, then 0
     int mLeaderId;   // +0x90
     T* mLeader;      // +0x94
-    int mUnk98;      // +0x98
-    int mUnk9C;      // +0x9C, condition bits as in NpcSetPoint +0x13C
+    int mAIType;     // +0x98, type of the TeamAI
+    int mPageMode;   // +0x9C, condition bits as in NpcSetPoint +0x13C
 };
 
 // Characters made from one CharaPointGroup (0x803CA0F4). sizeof 0x90.
 struct CharaTeam {
     int mType;               // +0x00, 2 enemies, 3 friends
     int mId;                 // +0x04
-    int mUnk08;              // +0x08, copy of CharaPointGroup +0x98
+    int mAIType;             // +0x08, copy of CharaPointGroup +0x98
     CharaTask* mMembers[32];  // +0x0C
     CharaTask* mLeader;      // +0x8C
 };

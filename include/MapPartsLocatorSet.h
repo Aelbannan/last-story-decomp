@@ -18,6 +18,7 @@ class MapPartsArea;
 
 // One building placed by a locator file, sizeof 0x90 (allocated in 0x8049B1F0, constructors 0x80490884 and 0x80490B0C).
 // Class and method names (MapLocatorInstance, Query, Execute, Draw) are in LastWorld_tools.rso.
+// The names of the members are descriptive, unless a comment says something else.
 class MapLocatorInstance {
 public:
     MapLocatorInstance(const char* name, const atn::Locator& locator);    // 0x80490884
@@ -30,9 +31,9 @@ public:
     unsigned int GetNameCrc() const { return mNameCrc; }  // inlined in 0x8050FE48, name descriptive
 
     atn::ModelInstance mInstance;    // +0x00
-    unsigned int mUnk88_31 : 1;      // +0x88
+    unsigned int mIsHidden : 1;      // +0x88, 1: is not drawn
     unsigned int mDrawCount : 15;    //         counted up by each draw (0x80490E38)
-    unsigned int mUnk88_15 : 16;     //         added to mDrawCount: drawn only if the sum is a multiple of 8
+    unsigned int mDrawOffset : 16;   //         added to mDrawCount: drawn only if the sum is a multiple of 8
     unsigned int mNameCrc;           // +0x8C: crc32 of the name (0x804A0614)
 };
 

@@ -34,7 +34,7 @@ public:
     struct StoryLog {
         int mStart;          // +0x00, first place in the story with this text
         int mEnd;            // +0x04, the first place after it
-        int mType;           // +0x08, 0 or the GameSaveDataHeader::mUnk7C that it belongs to
+        int mType;           // +0x08, 0 or the GameSaveDataHeader::mStoryLogNo that it belongs to
         std::wstring mText;  // +0x0C
     };
 

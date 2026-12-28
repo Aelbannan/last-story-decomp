@@ -67,12 +67,12 @@ bool LastCocoonChrysalis::Query() {
 
 void LastCocoonChrysalis::LoopExecute() {
     mUnk14C0++;
-    if (mAIData.mUnkC0 == 0) {
+    if (mAIData.mBattleMode == 0) {
         SetControlMode(3);
     }
     if (GameTask::Order()->GetLocalFlag(200) == 1) {
         if (mCopyRobot != 0) {
-            mCopyRobot->mUnk14B4 = mPlayerChara;
+            mCopyRobot->mCopyChara = mPlayerChara;
         }
         GameTask::Order()->SetLocalFlag(200, 2);
     }
@@ -93,7 +93,7 @@ void LastCocoonChrysalis::LoopExecute() {
     }
     if (GameTask::Order()->GetLocalFlag(231) == 1) {
         mCopyRobot->SetVisible(1);
-        mCopyRobot->mUnk14B8 = mEnemy;
+        mCopyRobot->mDoppelGanger = mEnemy;
         mCopyRobot->fn_801CCD00(2);
         mEnemy->mUnk54C |= 8;
         GameTask::Order()->SetLocalFlag(231, 2);

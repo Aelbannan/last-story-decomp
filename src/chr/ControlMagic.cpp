@@ -175,13 +175,13 @@ int ControlChant::Execute() {
         if (mChantFrame >= mChantTime) {
             mChanted = true;
         }
-        if (skill != 0 && mOwner->mAIData.mUnkD0 == 0 && mOwner->mAIData.mTarget == 0) {
+        if (skill != 0 && mOwner->mAIData.mTargetGimmick == 0 && mOwner->mAIData.mTarget == 0) {
             mChanted = false;
             result = 1;
         }
         if (mChanted) {
             int isClear = 1;
-            if (mOwner->mAIData.mUnkD0 == 0 && mOwner->mAIData.mTarget != 0) {
+            if (mOwner->mAIData.mTargetGimmick == 0 && mOwner->mAIData.mTarget != 0) {
                 CharaTask* target = mOwner->mAIData.mTarget;
                 if (target->mCtrlMode == 6 && target->mCtrlModeSub == 0x1D) {
                     mCursorPosition.y += 5.0f;
@@ -219,7 +219,7 @@ int ControlChant::Execute() {
                 }
             }
             if (isClear || mChantFrame >= mChantTime + 60) {
-                if (mTarget == 0 && mOwner->mAIData.mUnkD0 == 0 && mOwner->mAIData.mTarget != 0) {
+                if (mTarget == 0 && mOwner->mAIData.mTargetGimmick == 0 && mOwner->mAIData.mTarget != 0) {
                     mTarget = mOwner->mAIData.mTarget;
                 }
                 mMagicNext = true;
@@ -485,9 +485,9 @@ int ControlMagic::Execute() {
                     if (isHoming) {
                         HomingParam homing;
                         homing.mTarget = mTarget;
-                        homing.mUnk10 = 0.04f * (float)M_PI;
-                        homing.mUnk18 = 0.0f;
-                        homing.mUnk14 = length / skill->mEffect.mBulletSpeed;
+                        homing.mTurnAngleMax = 0.04f * (float)M_PI;
+                        homing.mStraightTime = 0.0f;
+                        homing.mHomingTime = length / skill->mEffect.mBulletSpeed;
                         BattleTask::instance_->Throw(mOwner, skill, start, direction, &homing, 0x100, 0, 0.0f, 1.0f);
                     } else {
                         BattleTask::instance_->Throw(mOwner, skill, start, direction, 0, 0, 0, 0.0f, mUnk20);
@@ -514,13 +514,13 @@ int ControlMagic::Execute() {
                     HomingParam homing;
                     homing.mTarget = targets.size() == 0 ? PlayerManager::instance_->GetCharaTop()
                                                          : targets[rand() % targets.size()];
-                    homing.mUnk10 = 0.1f * (float)M_PI;
+                    homing.mTurnAngleMax = 0.1f * (float)M_PI;
                     atn::Vector3 way;
                     way = front;
                     float rate = (i - 0.5f * (num - 1)) / (0.5f * (num - 1));
                     way.Transform(atn::RotMatrix(mOwner->GetFront(), (float)M_PI / 4.0f * rate));
-                    homing.mUnk18 = rand() % 5 + 15;
-                    homing.mUnk1C = atn::crc32(nodes[i]);
+                    homing.mStraightTime = rand() % 5 + 15;
+                    homing.mTargetNode = atn::crc32(nodes[i]);
                     BattleTask::instance_->Throw(mOwner, skill, start, way, &homing, 2, 0, 0.0f, 1.0f);
                 }
                 if (skill->mId == 6042) {

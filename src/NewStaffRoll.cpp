@@ -15,27 +15,27 @@
 #include "atn/StringUtil.h"
 
 NewStaffRoll::NewStaffRoll(atn::Task* parent)
-    : atn::Task(parent), mUnk48(0.0f), mSpeed(1.3812156f), mUnk50(0.0f), mUnk54(0.0f), mUnk58(0.0f), mUnk5C(0.0f),
-      mUnk60(0.0f), mDrawOff(0), mUnkAC(0) {
-    mUnk64.LoadRequest("database/staffroll/staffroll_type1_xx.u16");
-    atn::MindowsFolder* folder = mUnk78.CreateFolder("StaffRoll");
+    : atn::Task(parent), mScrollPos(0.0f), mSpeed(1.3812156f), mBrakePos(0.0f), mStartWaitTime(0.0f), mUnk58(0.0f), mUnk5C(0.0f),
+      mEndTime(0.0f), mDrawOff(0), mFade(0) {
+    mFile.LoadRequest("database/staffroll/staffroll_type1_xx.u16");
+    atn::MindowsFolder* folder = mMindows.CreateFolder("StaffRoll");
     folder->AddBool("DrawOff", &mDrawOff, 0, 0);
     folder->AddFloat("Speed", &mSpeed, 0.0f, 10000.0f, 1.0f, 0, 0);
-    mUnk7C.LoadRequest("ui_logo_nm.texture");
+    mLogoTexture.LoadRequest("ui_logo_nm.texture");
 }
 
 NewStaffRoll::~NewStaffRoll() {
     if (GameTask::instance_ != 0) {
-        mUnkAC = atn::FadeColor::fn_8006A250(GameTask::instance_, 15, 0xFF000000, 0);
-        mUnkAC->mStart = 99999;
-        mUnkAC->mDepth = 10.0f;
-        mUnkAC->mDeleteAtEnd = 1;
-        mUnkAC->mActive = 1;
+        mFade = atn::FadeColor::fn_8006A250(GameTask::instance_, 15, 0xFF000000, 0);
+        mFade->mStart = 99999;
+        mFade->mDepth = 10.0f;
+        mFade->mDeleteAtEnd = 1;
+        mFade->mActive = 1;
     }
 }
 
 bool NewStaffRoll::Query() {
-    if (mUnk64.IsLoading() || mUnk7C.IsLoading()) {
+    if (mFile.IsLoading() || mLogoTexture.IsLoading()) {
         return false;
     }
     fn_80531398();
@@ -72,7 +72,7 @@ static inline int GetAlign(const wchar_t* str) {
 }
 
 void NewStaffRoll::fn_80531398() {
-    atn::CsvU csv((const wchar_t*)mUnk64.GetBuffer(), mUnk64.GetSize() / 2);
+    atn::CsvU csv((const wchar_t*)mFile.GetBuffer(), mFile.GetSize() / 2);
 
     unsigned int count = 0;
     while (csv.NextLine()) {
@@ -82,39 +82,39 @@ void NewStaffRoll::fn_80531398() {
     }
 
     csv.Reset();
-    mUnk6C.Create(count);
+    mLines.Create(count);
 
     float y = 0.0f;
     unsigned int index = 0;
     while (csv.NextLine()) {
-        if (index >= mUnk6C.size()) {
+        if (index >= mLines.size()) {
             break;
         }
-        mUnk6C[index].mKind = GetKind(csv.GetNextCell());
-        if (mUnk6C[index].mKind == 0) {
+        mLines[index].mKind = GetKind(csv.GetNextCell());
+        if (mLines[index].mKind == 0) {
             continue;
         }
-        mUnk6C[index].mPos = y + atn::atof(csv.GetNextCell()) * 3.0f;
-        mUnk6C[index].mFontSize = wcscmp(csv.GetNextCell(), L"SML") == 0 ? 16.0f : 16.0f;
-        mUnk6C[index].mAlign = GetAlign(csv.GetNextCell());
-        mUnk6C[index].mText = csv.GetNextCell();
-        y = mUnk6C[index].mPos;
-        if (mUnk6C[index].mKind == 3) {
-            mUnk50 = y;
+        mLines[index].mPos = y + atn::atof(csv.GetNextCell()) * 3.0f;
+        mLines[index].mFontSize = wcscmp(csv.GetNextCell(), L"SML") == 0 ? 16.0f : 16.0f;
+        mLines[index].mAlign = GetAlign(csv.GetNextCell());
+        mLines[index].mText = csv.GetNextCell();
+        y = mLines[index].mPos;
+        if (mLines[index].mKind == 3) {
+            mBrakePos = y;
         }
         index++;
     }
 }
 
 void NewStaffRoll::LoopExecute() {
-    if (mUnk54 > 0.0f) {
-        mUnk54 -= atn::RenderConfig::instance_->GetFrameStep();
-        if (mUnk54 <= 0.0f) {
-            mUnk54 = 0.0f;
+    if (mStartWaitTime > 0.0f) {
+        mStartWaitTime -= atn::RenderConfig::instance_->GetFrameStep();
+        if (mStartWaitTime <= 0.0f) {
+            mStartWaitTime = 0.0f;
         }
         return;
     }
-    if (mUnk48 >= mUnk58 && mUnk5C > 0.0f) {
+    if (mScrollPos >= mUnk58 && mUnk5C > 0.0f) {
         mUnk5C -= atn::RenderConfig::instance_->GetFrameStep();
         if (mUnk5C <= 0.0f) {
             mUnk5C = 0.0f;
@@ -126,18 +126,18 @@ void NewStaffRoll::LoopExecute() {
             Event::Manager::s_Instance->mSequence->mId == 5406) {
             return;
         }
-        mUnk60 += atn::RenderConfig::instance_->GetFrameStep();
-        if (mUnk60 > 420.0f) {
+        mEndTime += atn::RenderConfig::instance_->GetFrameStep();
+        if (mEndTime > 420.0f) {
             Event::Manager::s_Instance->EndBlackMask(1);
             Event::Manager::s_Instance->DeleteSequences();
             Event::Manager::s_Instance->EndFadeColor();
             DeleteTask();
         }
     } else {
-        if (mUnk50 > 0.0f && mUnk48 >= mUnk50) {
+        if (mBrakePos > 0.0f && mScrollPos >= mBrakePos) {
             mSpeed *= 0.95f;
         }
-        mUnk48 += mSpeed * atn::RenderConfig::instance_->GetFrameStep();
+        mScrollPos += mSpeed * atn::RenderConfig::instance_->GetFrameStep();
     }
 }
 
@@ -147,13 +147,13 @@ void NewStaffRoll::Draw() {
     }
     float screenW = (float)atn::GraphicsDevice::instance_->mWidth;
     float screenH = (float)atn::GraphicsDevice::instance_->mHeight;
-    for (unsigned int i = 0; i < mUnk6C.size(); i++) {
-        const Unk6C& item = mUnk6C[i];
-        float y = screenH - (mUnk48 - item.mPos);
+    for (unsigned int i = 0; i < mLines.size(); i++) {
+        const Unk6C& item = mLines[i];
+        float y = screenH - (mScrollPos - item.mPos);
         if (y >= -item.mFontSize && y <= screenH) {
             if (item.mKind == 2) {
-                float texW = (int)GXGetTexObjWidth(&mUnk7C.mTexObj) * 0.95f;
-                float texH = (int)GXGetTexObjHeight(&mUnk7C.mTexObj) * 0.95f;
+                float texW = (int)GXGetTexObjWidth(&mLogoTexture.mTexObj) * 0.95f;
+                float texH = (int)GXGetTexObjHeight(&mLogoTexture.mTexObj) * 0.95f;
                 float x = 0.0f;
                 switch (item.mAlign) {
                     case 0:
@@ -174,7 +174,7 @@ void NewStaffRoll::Draw() {
                 }
                 atn::DrawHelper::instance_->mLayer = 0x13;
                 atn::DrawHelper::instance_->DrawD2UVWholeMask(x, y, -1.05f, texW, texH, 0.0f, 0.0f, 1.0f, 1.0f,
-                                                              0xFFFFFFFF, 0, &mUnk7C);
+                                                              0xFFFFFFFF, 0, &mLogoTexture);
                 atn::DrawHelper::instance_->mLayer = 0x12;
             } else {
                 float textW =
@@ -207,8 +207,8 @@ void NewStaffRoll::Draw() {
             }
         }
     }
-    if (mUnk60 > 300.0f) {
-        float rate = MIN(MAX((mUnk60 - 300.0f) / 90.0f, 0.0f), 1.0f);
+    if (mEndTime > 300.0f) {
+        float rate = MIN(MAX((mEndTime - 300.0f) / 90.0f, 0.0f), 1.0f);
         unsigned int alpha = (unsigned int)(rate * 255.0f) << 24;
         atn::DrawHelper::instance_->mLayer = 0x13;
         atn::DrawHelper::instance_->DrawD2Rect(0.0f, 0.0f, -3.0f, (float)atn::GraphicsDevice::instance_->mWidth,
@@ -218,11 +218,11 @@ void NewStaffRoll::Draw() {
 }
 
 bool NewStaffRoll::fn_80531E84() const {
-    if (mUnk6C.size() == 0) {
+    if (mLines.size() == 0) {
         return true;
     }
-    const Unk6C& last = mUnk6C[mUnk6C.size() - 1];
-    if (last.mKind == 4 && mUnk48 >= last.mPos) {
+    const Unk6C& last = mLines[mLines.size() - 1];
+    if (last.mKind == 4 && mScrollPos >= last.mPos) {
         return true;
     }
     return false;

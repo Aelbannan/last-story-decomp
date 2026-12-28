@@ -8,6 +8,7 @@
 
 // Player of the song scene: moves the sound source and its distance and volume. sizeof 0x100, created by
 // 0x805A2244 with the constructor inlined, primary vtable 0x80797330.
+// The names of the members are descriptive, unless a comment says something else.
 class SongManager : public atn::Task {
 public:
     // Value that goes from one end to the other in a given time (0x805A2510). The name is descriptive.
@@ -110,8 +111,8 @@ public:
     static SongManager* instance_;  // 0x8087F9F0
 
     // Inlined in 0x803A7EB8; the names are descriptive.
-    float GetUnkB0() const { return mUnkB0.mEnd; }
-    float GetUnkD0() const { return mUnkD0.mEnd; }
+    float GetMinVolume() const { return mMinVolume.mEnd; }
+    float GetMaxVolume() const { return mMaxVolume.mEnd; }
 
     bool IsPlaying() const {
         bool playing = false;
@@ -129,12 +130,12 @@ public:
     }
 
     int mState;                            // +0x48: 1 while the song is playing
-    int mUnk4C;                            // +0x4C
+    int mSongNo;                           // +0x4C, index of the song
     Interpolator<atn::Vector3> mPosition;  // +0x50: position of the sound
-    Interpolator<float> mUnk90;            // +0x90: 300
-    Interpolator<float> mUnkB0;            // +0xB0: 0.1
-    Interpolator<float> mUnkD0;            // +0xD0: 1
-    int mUnkF0;                            // +0xF0: value for EnvSeManager +0x18C
+    Interpolator<float> mDistance;         // +0x90: 300
+    Interpolator<float> mMinVolume;        // +0xB0: 0.1
+    Interpolator<float> mMaxVolume;        // +0xD0: 1
+    int mReduceEnvSe;                      // +0xF0: value for EnvSeManager +0x18C
     int mFadeFrame;                        // +0xF4
     atn::Bgm* mBgm;                        // +0xF8
     int mLoading;                          // +0xFC: 1 until the stream is ready

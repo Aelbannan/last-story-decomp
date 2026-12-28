@@ -152,7 +152,7 @@ bool Em203GreaterDaemon::Query() {
     if (!IsLoading() && !mParamFile.IsLoading() && !mBs014aEfp.IsLoading() && !mBs012aEfp.IsLoading() &&
         !mBs012b01Eff.IsLoading() && !mEv093Efp.IsLoading() && !mReadyLineEffect.IsLoading() && !mIdleLineEffect.IsLoading() &&
         !mAttackLineEffect.IsLoading() && !mMb005cEfp.IsLoading() && !mBs034cEfp.IsLoading()) {
-        mPointMove.SetUnkA0(2);
+        mPointMove.SetMovePointType(2);
         fn_80288E30(1.0f);
         mStatus.mImmuneCondition |= 0x1C0;
         mStatus.mImmuneCondition |= 0x10000;
@@ -292,7 +292,7 @@ inline void Em203GreaterDaemon::UpdateGroundWait() {
 
 void Em203GreaterDaemon::LoopExecute() {
     UpdateTarget();
-    if (mAIData.mUnkC0 == 0) {
+    if (mAIData.mBattleMode == 0) {
         SetControlMode(3);
     } else {
         if (mArganan != 0) {
@@ -365,14 +365,14 @@ void Em203GreaterDaemon::Draw() {
 
 void Em203GreaterDaemon::Damaged(AttackInfo& info, int a) {
     bool down = mStatus.fn_8029597C();
-    info.mUnk10 *= 0.0f;
+    info.mForce *= 0.0f;
     if (mLowHp != 0 || info.mSkill == mAbsorbSkill) {
-        info.mUnk64.mAmount = 0;
-        info.mUnk4C = 0;
+        info.mResult.mAmount = 0;
+        info.mIsDamagePopupShown = 0;
         return;
     }
     if (mActionMode == 18) {
-        info.mUnk0C |= 0x80;
+        info.mFlags |= 0x80;
     }
     ApplyDamage(info);
     DamagedSub(info);
@@ -420,10 +420,10 @@ void Em203GreaterDaemon::DamagedSub(AttackInfo& info) {
             fn_80168E60();
         }
     }
-    if (mActionMode >= 6 && mActionMode <= 12 && info.mSkill != 0 && info.mUnk44 == 2) {
+    if (mActionMode >= 6 && mActionMode <= 12 && info.mSkill != 0 && info.mKind == 2) {
         const db::Skill* skill = db::GetSkill(info.mSkill->mEffect.mSubSkillId);
         if (info.mAttacker != 0 && skill != 0 && skill->mId != 0 && skill->mUnk02 != 7) {
-            info.mUnk94 |= 0x20000000;
+            info.mResultFlags |= 0x20000000;
             atn::Vector3 position(mPosition + (info.mAttacker->mPosition - mPosition) * 0.5f);
             if (mCenterPoint != 0) {
                 atn::Vector3 direction(position - mCenterPoint->mPosition);
@@ -984,11 +984,11 @@ void Em203GreaterDaemon::UpdateAbsorb() {
             direction.Transform(atn::RotMatrixZ(PI / 4.0f));
             HomingParam param;
             param.mTarget = this;
-            param.mUnk18 = 5.0f;
-            param.mUnk04 = 0.3f;
-            param.mUnk0C = mBulletSpeed;
-            param.mUnk14 = mLaserID->mEffect.mDuration;
-            param.mUnk10 = atn::math::DegreeToRadian(mLimitAngle);
+            param.mStraightTime = 5.0f;
+            param.mAcceleration = 0.3f;
+            param.mSpeedAddMax = mBulletSpeed;
+            param.mHomingTime = mLaserID->mEffect.mDuration;
+            param.mTurnAngleMax = atn::math::DegreeToRadian(mLimitAngle);
             BattleTask::Order()->Throw(mArganan, mAbsorbSkill, position, direction, &param, 4, 0, 0.0f, 1.0f);
             atn::eff::nbEffGroup(0, 0);
             atn::EffectManager::GetInstance()->PlayEfp(mBs034cEfp, &mArganan->mModel, 1.0f);
@@ -1410,11 +1410,11 @@ void Em203GreaterDaemon::ShootLasers() {
         } else {
             param.mTarget = player->IsUnkD() ? player : PlayerManager::Order()->GetCharaTop();
         }
-        param.mUnk18 = 10.0f;
-        param.mUnk04 = 0.3f;
-        param.mUnk0C = mBulletSpeed;
-        param.mUnk14 = mLaserID->mEffect.mDuration;
-        param.mUnk10 = atn::math::DegreeToRadian(mLimitAngle);
+        param.mStraightTime = 10.0f;
+        param.mAcceleration = 0.3f;
+        param.mSpeedAddMax = mBulletSpeed;
+        param.mHomingTime = mLaserID->mEffect.mDuration;
+        param.mTurnAngleMax = atn::math::DegreeToRadian(mLimitAngle);
         BattleTask::Order()->Throw(this, mLaserID, position, direction, &param, 0x504, 0, 0.0f, 1.0f);
         no++;
     }
@@ -1431,11 +1431,11 @@ void Em203GreaterDaemon::ShootSpecialBreath(CharaTask* target, float angle) {
     direction.Transform(atn::EulerMatrix(mRotation));
     HomingParam param;
     param.mTarget = target;
-    param.mUnk18 = 10.0f;
-    param.mUnk04 = 0.6f;
-    param.mUnk0C = mBulletSpeed;
-    param.mUnk14 = mLaserID->mEffect.mDuration;
-    param.mUnk10 = atn::math::DegreeToRadian(mLimitAngle);
+    param.mStraightTime = 10.0f;
+    param.mAcceleration = 0.6f;
+    param.mSpeedAddMax = mBulletSpeed;
+    param.mHomingTime = mLaserID->mEffect.mDuration;
+    param.mTurnAngleMax = atn::math::DegreeToRadian(mLimitAngle);
     BattleTask::Order()->Throw(this, mSpecialBreathID, position, direction, &param, 4, 0, 0.0f, 1.0f);
 }
 

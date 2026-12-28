@@ -6,6 +6,7 @@
 
 // Settings of the "SetConfig" debug folder, sizeof 0xAC. The class name is in the RTTI at 0x807967A0. The names in quotes
 // at the members are the labels in the debug menu (0x8057EAF4).
+// The names of the members are descriptive, unless a comment says something else.
 class SetConfig {
 public:
     // The names of the five types are in LastWorld_tools.rso (.dwarf_type.SetConfig::CameraConfig and so on); the folders of
@@ -13,9 +14,9 @@ public:
     // Settings of the GameCamera, folder "Camera".
     struct CameraConfig {
         // Inlined in 0x8037F9AC; the name is descriptive.
-        bool IsFlag(unsigned int flag) const { return (mUnk10 & flag) == flag; }
-        bool fn_801156CC() const { return (mUnk10 & 4) == 4; }               // 0x801156CC, weak
-        bool fn_801156F8() const { return (mUnk10 & 8) == 8; }               // 0x801156F8, weak
+        bool IsFlag(unsigned int flag) const { return (mFlags & flag) == flag; }
+        bool fn_801156CC() const { return (mFlags & 4) == 4; }               // 0x801156CC, weak
+        bool fn_801156F8() const { return (mFlags & 8) == 8; }               // 0x801156F8, weak
         float fn_801156E0() const { return 1.0f + 0.3f * (mCameraRotSpeed - 1.0f); }  // 0x801156E0, weak
 
         void SetDefault();  // inlined in 0x8057E8C8 and 0x8057EF44 like those of the next structs, name descriptive
@@ -26,7 +27,7 @@ public:
         float mCameraRotSpeed;  // +0x0C, "CameraRotSpeed": speed of the camera while the player aims (0x80384188)
         // +0x10, flags: 1 and 2 invert the camera stick, 4 and 8 the same while the player aims (0x80384188), 0x10
         // lets the camera swing (0x803918EC)
-        unsigned int mUnk10;
+        unsigned int mFlags;
         float mRotDelay;  // +0x14, "RotDelay": frames until the camera follows the player, times 10 (0x8037F9AC)
     };
 
@@ -76,7 +77,7 @@ public:
     const BattleUIConfig& GetBattleUI() const { return mBattleUI; }  // 0x803D7174, weak, name descriptive
     const CameraConfig& GetCamera() const { return mCamera; }  // 0x801156D8, name descriptive
 
-    // Bits of CameraConfig::mUnk10. The names are unknown.
+    // Bits of CameraConfig::mFlags. The names are unknown.
     enum { FLAG_1 = 0x1, FLAG_2 = 0x2, FLAG_4 = 0x4, FLAG_8 = 0x8, FLAG_10 = 0x10 };
 
     // Settings of the sound, folder "Sound", copied as a whole in 0x80524F3C.
@@ -100,12 +101,12 @@ public:
     void SetSound(const SoundConfig& sound);  // 0x8057F1B8
 
     // Inlined in 0x805251D0 and 0x8052549C; the names are descriptive.
-    int GetFlag(unsigned int flag) const { return (mCamera.mUnk10 & flag) != 0; }
+    int GetFlag(unsigned int flag) const { return (mCamera.mFlags & flag) != 0; }
     void SetFlag(unsigned int flag, int isOn) {
         if (isOn) {
-            mCamera.mUnk10 |= flag;
+            mCamera.mFlags |= flag;
         } else {
-            mCamera.mUnk10 &= ~flag;
+            mCamera.mFlags &= ~flag;
         }
     }
 

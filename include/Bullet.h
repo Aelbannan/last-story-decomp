@@ -21,16 +21,17 @@ struct Skill;
 }
 
 // What a bullet looks like and does, sizeof 0x1C. The name is in LastWorld_tools.rso.
+// The names of the members are descriptive, unless a comment says something else.
 struct BulletParam {
-    BulletParam() : mUnk00(0.1f), mEff(0), mUnk08(0), mUnk10(0), mUnk14(0.0f), mUnk18(1.0f) {}
+    BulletParam() : mForce(0.1f), mEff(0), mExplodeEfp(0), mWaitFrame(0), mDistanceMax(0.0f), mExplodeScale(1.0f) {}
 
-    float mUnk00;               // +0x00
-    const atn::EffFile* mEff;   // +0x04, played by 0x8010F018 while the bullet flies, may be null
-    const atn::EfpFile* mUnk08; // +0x08, tested only (0x801109C8)
-    const db::Skill* mSkill;    // +0x0C
-    int mUnk10;                 // +0x10
-    float mUnk14;               // +0x14
-    float mUnk18;               // +0x18
+    float mForce;                     // +0x00
+    const atn::EffFile* mEff;         // +0x04, played by 0x8010F018 while the bullet flies, may be null
+    const atn::EfpFile* mExplodeEfp;  // +0x08, tested only (0x801109C8)
+    const db::Skill* mSkill;          // +0x0C
+    int mWaitFrame;                   // +0x10, frames until it flies
+    float mDistanceMax;               // +0x14, longest way, used if it is above 1
+    float mExplodeScale;              // +0x18, scale of mExplodeEfp
 };
 
 // Parameter of event 12 of the EventHookList, a shot. The names are descriptive.
@@ -45,6 +46,7 @@ struct BulletEvent {
 
 // Projectile of a skill, sizeof 0xA0. Vtable 0x80779F10. BattleTask owns 256 of them. The class name is in
 // LastWorld_tools.rso.
+// The names of the members are descriptive, unless a comment says something else.
 class Bullet {
 public:
     Bullet();                                       // 0x8010ED4C
@@ -87,7 +89,7 @@ public:
     atn::Vector3 GetVelocity() const { return mVelocity; }
     const atn::Vector3& GetUnk20() const { return mVelocity; }  // inlined in 0x8056C3DC, the name is unknown
     void SetVelocity(const atn::Vector3& velocity) { mVelocity = velocity; }
-    float GetUnk78() const { return mUnk78; }
+    float GetDistance() const { return mDistance; }
 
     // Inlined in 0x80101340, the names are descriptive.
     void ClearUnk2000000() {  // inlined in 0x800F3EF4
@@ -99,7 +101,7 @@ public:
     bool IsUnk2000000() const { return (mFlags & 0x2000000) == 0x2000000; }
     bool IsUnk200000() const { return (mFlags & 0x200000) == 0x200000; }
     bool IsHit() const { return (mFlags & 0x20000) == 0x20000; }
-    CharaTask* GetHitChara() const { return mUnk9C; }
+    CharaTask* GetHitChara() const { return mHitChara; }
 
 protected:
     // The part shared with HomingBullet. A new hit id is taken if hitId is negative.
@@ -107,7 +109,7 @@ protected:
                    unsigned int flags, int record, float speed);  // 0x8010F018, name descriptive
     void UpdateMatrix();                                          // 0x8010F4BC, name descriptive, updates mMatrix
 
-    // The attack around position when a bullet with mUnk08 ends or hits.
+    // The attack around position when a bullet with mExplodeEfp ends or hits.
     void Explode(const atn::Vector3& position, const atn::Vector3& direction);
 
     // The bullet stays in the character that is hit: position and velocity become relative to its node.
@@ -119,22 +121,22 @@ protected:
     void CheckMapHit();                              // 0x801120B0, name descriptive: only the map, for skills of type 6
     void CheckMapHitEffect();                        // 0x80112174, name descriptive: only the map, for a skill effect
 
-    unsigned int mFlags;      // +0x04, 0x10000: in use
-    atn::Vector3 mPosition;   // +0x08
-    atn::Vector3 mUnk14;      // +0x14, position of the frame before
-    atn::Vector3 mVelocity;   // +0x20, a second
-    atn::Matrix3x4 mMatrix;   // +0x2C
-    BulletParam mParam;       // +0x5C
-    float mUnk78;             // +0x78, distance flown
-    int mUnk7C;               // +0x7C, hit id
-    float mSpeed;             // +0x80
-    int mUnk84;               // +0x84, 0: fired by mOwner, 1: by mUnk8C
-    CharaTask* mOwner;        // +0x88
-    SkillEffect* mUnk8C;      // +0x8C, gets the position that is hit (0x80112174)
-    int mUnk90;               // +0x90, type of the owner
-    float mUnk94;             // +0x94, seconds until the bullet ends, negative before it hits
-    int mUnk98;               // +0x98, starts as mUnk10 of the parameters
-    CharaTask* mUnk9C;        // +0x9C, character hit
+    unsigned int mFlags;         // +0x04, 0x10000: in use
+    atn::Vector3 mPosition;      // +0x08
+    atn::Vector3 mLastPosition;  // +0x14, position of the frame before
+    atn::Vector3 mVelocity;      // +0x20, a second
+    atn::Matrix3x4 mMatrix;      // +0x2C
+    BulletParam mParam;          // +0x5C
+    float mDistance;             // +0x78, distance flown
+    int mHitId;                  // +0x7C, hit id
+    float mSpeed;                // +0x80
+    int mOwnerKind;              // +0x84, 0: fired by mOwner, 1: by mOwnerEffect
+    CharaTask* mOwner;           // +0x88
+    SkillEffect* mOwnerEffect;   // +0x8C, gets the position that is hit (0x80112174)
+    int mOwnerType;              // +0x90, type of the owner
+    float mEndTime;              // +0x94, seconds until the bullet ends, negative before it hits
+    int mWaitFrame;              // +0x98, starts as mWaitFrame of the parameters
+    CharaTask* mHitChara;        // +0x9C, character hit
 };
 
 #endif  // BULLET_H

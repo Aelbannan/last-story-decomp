@@ -179,7 +179,7 @@ void EnemyJill::LoopExecute() {
         } else {
             mAttackHitTimer = 0;
         }
-        if (mAIData.mUnkC0 != 0) {
+        if (mAIData.mBattleMode != 0) {
             mActionTimer++;
             mAttackWaitTimer++;
             PlayNextVoice();
@@ -304,11 +304,11 @@ void EnemyJill::Damaged(AttackInfo& info, int a) {
         case 20:
         case 15:
         case 18:
-            info.mUnk10 *= 0.0f;
+            info.mForce *= 0.0f;
             break;
         case 12:
             if (mModel.GetMotionFrame(0) < 10.0f) {
-                info.mUnk10 *= 0.0f;
+                info.mForce *= 0.0f;
             }
             break;
     }
@@ -472,7 +472,7 @@ void EnemyJill::PlayNextVoice() {
         if (GameUI::instance_->mMessageWindow != 0 && !GameUI::instance_->mMessageWindow->IsClosed()) {
             play = false;
         }
-        if (GameUI::instance_->mTextMessageWindow != 0 && GameUI::instance_->mTextMessageWindow->mUnk50 != 0) {
+        if (GameUI::instance_->mTextMessageWindow != 0 && GameUI::instance_->mTextMessageWindow->mState != 0) {
             play = false;
         }
     }
@@ -607,7 +607,7 @@ void EnemyJill::UpdateApproach() {
         if (mAIData.mTarget->IsUnkI()) {
             StartDefaultAction();
         }
-        if (mPointMove.mUnk2C != 0) {
+        if (mPointMove.mIsStopped != 0) {
             if (!StartAttackByDistance()) {
                 StartDefaultAction();
             }
@@ -682,7 +682,7 @@ void EnemyJill::UpdateAttack() {
             if (mAIData.mTarget->IsUnkI()) {
                 StartDefaultAction();
             }
-            if (mPointMove.mUnk2C != 0) {
+            if (mPointMove.mIsStopped != 0) {
                 StartNormalAttack();
             } else {
                 atn::Vector3 difference = mAIData.mTarget->mPosition - mPosition;

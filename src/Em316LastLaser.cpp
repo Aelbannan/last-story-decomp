@@ -150,7 +150,7 @@ void Em316LastLaser::LoopExecute() {
     mUnk1454 = 0;
     mAIData.mTarget = mTarget;
     mActionTimer++;
-    if (mAIData.mUnkC0 == 0 || mTarget == 0) {
+    if (mAIData.mBattleMode == 0 || mTarget == 0) {
         SetControlMode(3);
         if (mLaserTrace.mActive) {
             mLaserTrace.Clear();

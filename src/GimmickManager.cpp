@@ -31,9 +31,9 @@ GimmickManager::GimmickManager(atn::Task* parent)
       mLoadSeTableTask(0),
       mSeTableLoading(0),
       mState(0) {
-    mUnk74 = mFolder.CreateFolder("GimmickManager");
-    mUnk78.Create(68, MEMORY_TAG_1);
-    memset(&mUnk78[0], 0, mUnk78.size() * sizeof(atn::MindowsFolder*));
+    mMindowsFolder = mFolder.CreateFolder("GimmickManager");
+    mKindFolders.Create(68, MEMORY_TAG_1);
+    memset(&mKindFolders[0], 0, mKindFolders.size() * sizeof(atn::MindowsFolder*));
 }
 
 GimmickManager::~GimmickManager() {
@@ -43,9 +43,9 @@ GimmickManager::~GimmickManager() {
 bool GimmickManager::Query() {
     if (mState == 0) {
         mState = 1;
-        mUnk80 = gmk::SavePoint::SetTask(this, 63000, -1);
-        mUnk80->SetTaskPause(1);
-        GimmickCommon* task80 = mUnk80;
+        mSavePoint = gmk::SavePoint::SetTask(this, 63000, -1);
+        mSavePoint->SetTaskPause(1);
+        GimmickCommon* task80 = mSavePoint;
         if (mHead != 0) {
             if (mHead == task80) {
                 GimmickCommon* next = mHead->mNext;
@@ -58,9 +58,9 @@ bool GimmickManager::Query() {
                 mHead->RemoveFromList(task80);
             }
         }
-        mUnk84 = gmk::DropItem::SetTask(this, 18000, -1);
-        mUnk84->SetTaskPause(1);
-        GimmickCommon* task84 = mUnk84;
+        mDropItem = gmk::DropItem::SetTask(this, 18000, -1);
+        mDropItem->SetTaskPause(1);
+        GimmickCommon* task84 = mDropItem;
         if (mHead != 0) {
             if (mHead == task84) {
                 GimmickCommon* next = mHead->mNext;
@@ -74,8 +74,8 @@ bool GimmickManager::Query() {
             }
         }
     } else if (IsChildTaskAllQueried() != 0) {
-        mUnk80->FreezeTask();
-        mUnk84->FreezeTask();
+        mSavePoint->FreezeTask();
+        mDropItem->FreezeTask();
         return true;
     }
     return false;
@@ -192,13 +192,13 @@ GimmickCommon* GimmickManager::FindGimmick(int id, int no) {
 }
 
 atn::MindowsFolder* GimmickManager::GetMindowsFolder(int kind) {
-    if (mUnk74 == 0) {
+    if (mMindowsFolder == 0) {
         return 0;
     }
-    if (mUnk78[kind] == 0) {
+    if (mKindFolders[kind] == 0) {
         char name[32];
         sprintf(name, "gm%03d\0", kind);
-        mUnk78[kind] = mUnk74->AddFolder(name);
+        mKindFolders[kind] = mMindowsFolder->AddFolder(name);
     }
-    return mUnk78[kind];
+    return mKindFolders[kind];
 }

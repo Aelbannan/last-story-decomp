@@ -121,7 +121,7 @@ void Augur::LoopExecute() {
         }
         break;
     case STATE_3:
-        if (mCustomer->mPointMove.mUnk2C != 0) {
+        if (mCustomer->mPointMove.mIsStopped != 0) {
             SetState(STATE_4);
         }
         break;
@@ -169,7 +169,7 @@ int Augur::ScriptTrigger(ScriptParam* param) {
 }
 
 bool Augur::IsActive() {
-    return mState != 1 && mPoint->mUnk7C != 0;
+    return mState != 1 && mPoint->mEnable != 0;
 }
 
 CharaTask* Augur::FindNextChara(CharaTask* exclude) {

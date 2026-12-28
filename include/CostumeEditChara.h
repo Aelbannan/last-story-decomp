@@ -18,6 +18,7 @@ class D2A_TaskInstanceBase;
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
 class CharaTask;
 
+// The names of the members are descriptive, unless a comment says something else.
 class CostumeEditChara : public atn::Task {
 public:
     CostumeEditChara(atn::Task* parent, CharaTask* chara, int playerType);
@@ -31,32 +32,32 @@ public:
 
     void End();                                                      // 0x801E9164: empty, before it is deleted
     void SetMoveTarget(atn::Vector3 position);                       // 0x801E9168: sets mMoveTarget
-    void SetPosition(atn::Vector3 position);                         // 0x801E917C, name descriptive: sets mMoveTarget and mUnk488
-    void SetRotation(atn::Vector3 rotation);                         // 0x801E91A0, name descriptive: sets mUnk8C
-    bool IsAtTarget();                                               // 0x801E91B4, name descriptive: is it at mUnk488
+    void SetPosition(atn::Vector3 position);                         // 0x801E917C, name descriptive: sets mMoveTarget and mMovePosition
+    void SetRotation(atn::Vector3 rotation);                         // 0x801E91A0, name descriptive: sets mRotation
+    bool IsAtTarget();                                               // 0x801E91B4, name descriptive: is it at mMovePosition
     void Show(atn::Vector3 rotation, atn::Vector3 scale);            // 0x801E9218, name descriptive: shows it
     void StartWalk(atn::Vector3 target, atn::Vector3 position);      // 0x801E92D4, name descriptive: lets it walk
 
     // Inlined in 0x801CE148, 0x801CD648 and 0x801D8CC4; the names are descriptive.
-    CharaTask* GetChara() const { return mUnk48; }
-    int GetPlayerType() const { return mUnk4C; }
-    void SetUnk488(atn::Vector3 position) { mUnk488 = position; }
-    void SetUnk4A0(atn::Vector3 offset) { mUnk4A0 = offset; }
+    CharaTask* GetChara() const { return mChara; }
+    int GetPlayerType() const { return mPlayerType; }
+    void SetMovePosition(atn::Vector3 position) { mMovePosition = position; }
+    void SetOffsetTarget(atn::Vector3 offset) { mOffsetTarget = offset; }
 
-    CharaTask* mUnk48;                          // +0x48, 0x801E814C, may be 0, passed to 0x801DC42C
-    int mUnk4C;                                 // +0x4C, 0x801E8104, type of the player
-    atn::Matrix3x4 mUnk50;                      // +0x50, copied at 0x801E82E0
-    atn::Vector3 mUnk80;                        // +0x80, 0x801E86D8
-    atn::Vector3 mUnk8C;                        // +0x8C, 0x801E80D0
-    atn::Vector3 mUnk98;                        // +0x98, 0x801E80DC
-    atn::Model mUnkA4;                          // +0xA4, constructed at 0x801E80E8
-    atn::D2A_TaskInstanceBase<32, 8>* mUnk474;  // +0x474, data/d2anime/equip_face.d2a
-    int mUnk478;                                // +0x478, 0x801E8C5C
-    atn::Vector3 mMoveTarget;                   // +0x47C, 0x801E8128
-    atn::Vector3 mUnk488;                       // +0x488, 0x801E813C
-    atn::Vector3 mUnk494;                       // +0x494, 0x801E8144
-    atn::Vector3 mUnk4A0;                       // +0x4A0, 0x801E8118
-    unsigned char mUnk4AC[0x4];                 // +0x4AC, unknown
+    CharaTask* mChara;                              // +0x48, 0x801E814C, may be 0, passed to 0x801DC42C
+    int mPlayerType;                                // +0x4C, 0x801E8104, type of the player
+    atn::Matrix3x4 mMatrix;                         // +0x50, copied at 0x801E82E0
+    atn::Vector3 mPosition;                         // +0x80, 0x801E86D8
+    atn::Vector3 mRotation;                         // +0x8C, 0x801E80D0
+    atn::Vector3 mScale;                            // +0x98, 0x801E80DC
+    atn::Model mShadowModel;                        // +0xA4, constructed at 0x801E80E8: file "hk_shadow1.model"
+    atn::D2A_TaskInstanceBase<32, 8>* mFaceLayout;  // +0x474, data/d2anime/equip_face.d2a
+    int mVisible;                                   // +0x478, 0x801E8C5C: the character is shown
+    atn::Vector3 mMoveTarget;                       // +0x47C, 0x801E8128
+    atn::Vector3 mMovePosition;                     // +0x488, 0x801E813C: moves to mMoveTarget
+    atn::Vector3 mOffset;                           // +0x494, 0x801E8144: moves to mOffsetTarget
+    atn::Vector3 mOffsetTarget;                     // +0x4A0, 0x801E8118: goal of mOffset
+    unsigned char mUnk4AC[0x4];                     // +0x4AC, unknown
 };
 
 #endif  // COSTUMEEDITCHARA_H

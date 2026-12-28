@@ -26,6 +26,7 @@ struct ScriptCondition {
 
 // Page of an event script, sizeof 0xD0; its commands follow behind it. The class name is in LastWorld_tools.rso, that it
 // belongs to this record is inferred.
+// The names of the members are descriptive, unless a comment says something else.
 struct EventScript {
     // What starts a page.
     enum {
@@ -55,11 +56,11 @@ struct EventScript {
     ScriptCondition mConditions[8];  // +0x10
     int mConditionCount;             // +0xB0
     int mUnkB4;                      // +0xB4
-    int mUnkB8;                      // +0xB8
+    int mFlags;                      // +0xB8
     int mUnkBC;                      // +0xBC
-    int mUnkC0;                      // +0xC0
-    int mUnkC4;                      // +0xC4, kind of the button help (0x80399388)
-    int mUnkC8;                      // +0xC8
+    int mWarpPointId;                // +0xC0, id of the WarpPoint at which the character starts
+    int mKeyHelpKind;                // +0xC4, kind of the button help (0x80399388)
+    int mMarkType;                   // +0xC8, kind of the mark over the place or the character
     unsigned int mCommandCount;      // +0xCC
 };
 

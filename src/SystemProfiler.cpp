@@ -8,15 +8,15 @@ SystemProfiler::SystemProfiler() {}
 void SystemProfiler::fn_805A6BD8() {}
 
 void SystemProfiler::fn_805A6BDC() {
-    mUnk78 = mUnk00.GetMicroSeconds();
-    mUnk7C = mUnk18.GetMicroSeconds();
-    mUnk80 = mUnk30.GetMicroSeconds();
-    mUnk84 = mUnk48.GetMicroSeconds();
-    mUnk88 = atn::MemoryManager::Instance()->mMem1.GetField10();
-    mUnk8C = atn::MemoryManager::Instance()->mMem2.GetField10();
-    mUnk90 = atn::MemoryManager::Instance()->mOverflow.GetField10();
+    mFrameTime = mFrame.GetMicroSeconds();
+    mTaskTime = mTask.GetMicroSeconds();
+    mDrawTime = mDraw.GetMicroSeconds();
+    mSoundTime = mSound.GetMicroSeconds();
+    mMem1Used = atn::MemoryManager::Instance()->mMem1.GetField10();
+    mMem2Used = atn::MemoryManager::Instance()->mMem2.GetField10();
+    mOverflowUsed = atn::MemoryManager::Instance()->mOverflow.GetField10();
 }
 
 float SystemProfiler::fn_805A6D14() const {
-    return 1000000.0f / mUnk78;
+    return 1000000.0f / mFrameTime;
 }

@@ -234,8 +234,8 @@ int ControlWallSlash::Execute() {
                     mOwner->RemoveBufferedSkill(bonusSkill, mOwner);
                 }
             }
-            if (mOwner->mMainArms != 0 && mOwner->mMainArms->mUnk28C != 0) {
-                mOwner->mMainArms->mUnk288 = MAX(mOwner->mMainArms->mUnk288 - 1, 0);
+            if (mOwner->mMainArms != 0 && mOwner->mMainArms->mIsUseLimited != 0) {
+                mOwner->mMainArms->mUseNum = MAX(mOwner->mMainArms->mUseNum - 1, 0);
             }
         }
         if (gManager2 == 0) {

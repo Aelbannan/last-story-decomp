@@ -115,7 +115,7 @@ bool Em401_01_WhiteLeoPard::Query() {
         mModel.AddCallbackNode("waist");
         mModel.SetMotionCallback(boost::bind(&Em401_01_WhiteLeoPard::MotionCallback, this, _1, _2));
         atn::Vector3 limit((float)M_PI / 2, 2 * (float)M_PI / 3, 0.0f);
-        mSightControl.SetUnk24(limit);
+        mSightControl.SetMaxAngle(limit);
         return true;
     }
     return false;
@@ -207,19 +207,19 @@ void Em401_01_WhiteLeoPard::SelectTarget() {
 
 void Em401_01_WhiteLeoPard::Damaged(AttackInfo& info, int a) {
     if (mDamageIgnore) {
-        if (info.mUnk44 == 1) {
-            info.mUnk10 *= 2.0f;
+        if (info.mKind == 1) {
+            info.mForce *= 2.0f;
         } else {
             if (mActionMode == 7) {
-                info.mUnk64.mAmount = 0;
-                info.mUnk90 = 1;
+                info.mResult.mAmount = 0;
+                info.mIsPopupShown = 1;
                 return;
             }
             if (mActionMode == 1 && GameTask::instance_->GetLocalFlag(61) == 1) {
-                info.mUnk10 *= 0.0f;
+                info.mForce *= 0.0f;
             } else {
-                info.mUnk10 *= 0.7f;
-                info.mUnk50 |= 0x90;
+                info.mForce *= 0.7f;
+                info.mIgnoreFlags |= 0x90;
             }
         }
         GameTask::instance_->GetLocalFlag(61);
@@ -238,7 +238,7 @@ void Em401_01_WhiteLeoPard::fn_8031FD34(AttackInfo& info) {
     }
     if (IsUnkI()) {
         if (!(mCtrlMode == 6 && (mCtrlModeSub == 0x17 || mCtrlModeSub == 0x3B))) {
-            StartKnockdown(info.mUnk28 * 5.0f, -1, 0);
+            StartKnockdown(info.mDirection * 5.0f, -1, 0);
         }
         fn_800EB49C();
     }
@@ -345,7 +345,7 @@ void Em401_01_WhiteLeoPard::UpdateMove() {
             rotation = mRotation;
         } else {
             mPointMove.Update();
-            atn::Vector3 direction = mPointMove.mUnk58;
+            atn::Vector3 direction = mPointMove.mMoveVector;
             speed = direction.GetLength();
             if (speed > 0.0001f) {
                 rotation = atn::GetRotationFromDirection(direction.GetNormalize());

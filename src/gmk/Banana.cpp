@@ -66,7 +66,7 @@ void Banana::Start() {
 }
 
 void Banana::LoopExecute() {
-    if (mState == 1 || mPoint->mUnk7C == 0) {
+    if (mState == 1 || mPoint->mEnable == 0) {
         return;
     }
     atn::Vector3 diff = atn::RenderManager::instance_->mCamera.GetPosition() - mPosition;
@@ -97,7 +97,7 @@ void Banana::LoopExecute() {
 }
 
 void Banana::Draw() {
-    if (mState == 1 || mState == 4 || mPoint->mUnk7C == 0) {
+    if (mState == 1 || mState == 4 || mPoint->mEnable == 0) {
         return;
     }
     mModel.DrawRegister();
@@ -122,7 +122,7 @@ int Banana::ScriptTrigger(ScriptParam* param) {
 
 bool Banana::IsActive() {
     bool result = false;
-    if (mState == 2 && mPoint->mUnk7C != 0) {
+    if (mState == 2 && mPoint->mEnable != 0) {
         result = true;
     }
     return result;

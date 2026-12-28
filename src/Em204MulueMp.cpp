@@ -333,8 +333,8 @@ void Em204MulueMp::Draw() {
 }
 
 void Em204MulueMp::Damaged(AttackInfo& info, int a) {
-    info.mUnk10 = atn::constant::VEC3_ZERO;
-    info.mUnk50 |= 0x10;
+    info.mForce = atn::constant::VEC3_ZERO;
+    info.mIgnoreFlags |= 0x10;
     ApplyDamage(info);
     if (!mRemote) {
         DamagedSub(info);
@@ -344,8 +344,8 @@ void Em204MulueMp::Damaged(AttackInfo& info, int a) {
 }
 
 void Em204MulueMp::DamagedSub(AttackInfo& info) {
-    if (info.mUnk64.mAmount != 0) {
-        mDamageSum += info.mUnk64.mAmount;
+    if (info.mResult.mAmount != 0) {
+        mDamageSum += info.mResult.mAmount;
         if (mDamageSum >= mStatus.mBaseParam.mMaxHP / 2 && mUnk14E4 == 1) {
             mUnk14E4 = 3;
             mAttackCount = 0;
@@ -381,7 +381,7 @@ void Em204MulueMp::UpdateActionMode() {
         ChangeBattleBgm();
     }
     mActionTimer++;
-    if (mAIData.mUnkC0 == 0 || mTarget == 0) {
+    if (mAIData.mBattleMode == 0 || mTarget == 0) {
         SetControlMode(3);
         mModel.ClearMotion(0, 0.0f);
         StartMotion(2, 1, 1.0f);
@@ -687,9 +687,9 @@ void Em204MulueMp::ShootStings(int fire, int arg) {
                 break;
             }
             BulletParam param;
-            param.mUnk00 = 2.0f;
+            param.mForce = 2.0f;
             param.mEff = &mSk002bEff;
-            param.mUnk08 = 0;
+            param.mExplodeEfp = 0;
             param.mSkill = mStingID;
             bullet->Shoot(param, position, direction, this, -1, 0, -1.0f);
         }

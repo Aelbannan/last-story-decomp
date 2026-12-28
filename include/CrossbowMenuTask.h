@@ -16,6 +16,7 @@ struct Item;
 
 // sizeof 0x168. Creator 0x801E9398 with the constructor inlined in it, destructor 0x801E9464, vtable 0x8078298C.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+// The names of the members are descriptive, unless a comment says something else.
 class CrossbowMenuTask : public atn::Task {
 public:
     // sizeof 0x14, icon index and color returned by GetArrowIcon. The name is descriptive.
@@ -42,13 +43,13 @@ public:
     void UseSelectedArrow();                      // 0x801EA0B4, name descriptive: consumes one of the selected arrow
     ArrowIcon GetArrowIcon(const db::Item* item);  // 0x801EA11C, name descriptive: icon index and color for an arrow item
 
-    atn::D2A_Task* mUnk48;       // +0x48, /data/d2anime/ui_bowgun_select.d2a
+    atn::D2A_Task* mLayout;      // +0x48, /data/d2anime/ui_bowgun_select.d2a
     atn::static_vector<int, 64> mItemIds;  // +0x4C, one per entry, 0: none (0x801EA0B4)
-    int mUnk150;                 // +0x150, index of the selected entry (0x801EA0B4)
-    int mUnk154;                 // +0x154, 0x801E9420
-    int mUnk158;                 // +0x158, 0x801E9424
-    int mUnk15C;                 // +0x15C, 0x801E9428
-    int mUnk160;                 // +0x160, 0x801E942C
+    int mCursor;                 // +0x150, index of the selected entry (0x801EA0B4)
+    int mIsDirty;                // +0x154, 0x801E9420: the items are read again
+    int mDefaultItemId;          // +0x158, 0x801E9424: item of the normal arrow, from the global flag 109
+    int mAnimeKind;              // +0x15C, 0x801E9428: motion of the layout: 1 opens, 2 and 3 move
+    int mIsSingle;               // +0x160, 0x801E942C: there is only one kind of arrow
     unsigned char mUnk164[0x4];  // +0x164, unknown
 };
 

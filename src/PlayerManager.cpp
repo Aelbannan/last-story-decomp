@@ -17,8 +17,8 @@ PlayerManager* PlayerManager::SetTask(atn::Task* parent) {
 }
 
 PlayerManager::PlayerManager(atn::Task* parent)
-    : CharaManager<PlayerTask>(parent), mUnk54(0), mFolder(), mUnk5C(0) {
-    mUnk5C = mFolder.CreateFolder("PlayerManager");
+    : CharaManager<PlayerTask>(parent), mFirstPlayer(0), mFolder(), mMindowsFolder(0) {
+    mMindowsFolder = mFolder.CreateFolder("PlayerManager");
 }
 
 PlayerManager::~PlayerManager() {
@@ -50,7 +50,7 @@ void PlayerManager::fn_80549F18(int mapType) {
         player->SetTaskPause(1);
         player->mScriptID = -1;
     }
-    mUnk54 = mHead;
+    mFirstPlayer = mHead;
 }
 
 void PlayerManager::StartAll() {
@@ -87,17 +87,17 @@ void PlayerManager::SetLeader(PlayerTask* player, int swapScriptId) {
         player->fn_8000DCFC(temp);
 
         GameScene* scene = GameTask::instance_->GetScene();
-        for (unsigned int i = 0; i < scene->mUnk148.size(); i++) {
-            if (scene->mUnk148[i].mLeader == mHead) {
-                scene->mUnk148[i].mLeader = player;
-            } else if (scene->mUnk148[i].mLeader == player) {
-                scene->mUnk148[i].mLeader = mHead;
+        for (unsigned int i = 0; i < scene->mFriendTeamList.size(); i++) {
+            if (scene->mFriendTeamList[i].mLeader == mHead) {
+                scene->mFriendTeamList[i].mLeader = player;
+            } else if (scene->mFriendTeamList[i].mLeader == player) {
+                scene->mFriendTeamList[i].mLeader = mHead;
             }
             for (int j = 0; j < 32; j++) {
-                if (scene->mUnk148[i].mMembers[j] == mHead) {
-                    scene->mUnk148[i].mMembers[j] = player;
-                } else if (scene->mUnk148[i].mMembers[j] == player) {
-                    scene->mUnk148[i].mMembers[j] = mHead;
+                if (scene->mFriendTeamList[i].mMembers[j] == mHead) {
+                    scene->mFriendTeamList[i].mMembers[j] = player;
+                } else if (scene->mFriendTeamList[i].mMembers[j] == player) {
+                    scene->mFriendTeamList[i].mMembers[j] = mHead;
                 }
             }
         }

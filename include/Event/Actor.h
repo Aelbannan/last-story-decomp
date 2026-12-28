@@ -264,7 +264,7 @@ public:
             unsigned int mSavedColli : 1;
             unsigned int mSavedParamFlag : 1;   // bit 1 of CharaParamBase::mFlags
             unsigned int mUnk18Bit10 : 1;   // CharaTask::mModelEfpPlaying
-            unsigned int mSavedMotionEffect : 1;  // CharaMotionCommand::mUnk10
+            unsigned int mSavedMotionEffect : 1;  // CharaMotionCommand::mEnabled
             unsigned int mUnk18Rest1 : 9;
         };
     };

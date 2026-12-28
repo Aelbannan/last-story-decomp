@@ -340,7 +340,7 @@ void LastCocoonImago::LoopExecute() {
         mAIData.mTarget = mTarget = PlayerManager::instance_->GetCharaTop();
     }
     mActionTimer++;
-    if (mAIData.mUnkC0 == 0 || mTarget == 0) {
+    if (mAIData.mBattleMode == 0 || mTarget == 0) {
         SetControlMode(3);
         if (mActionMode == 6) {
             ControlAppear();
@@ -430,7 +430,7 @@ void LastCocoonImago::Damaged(AttackInfo& info, int a) {
     if (mActionMode == 12 && info.mSkill->mId != 0x5BC) {
         return;
     }
-    if (info.mUnk40 == 3) {
+    if (info.mDamageSphereNo == 3) {
         if (mGimmick28060->mState < 3 || mGimmick28060->mState > 4) {
             mGimmickHitCount++;
             if (mGimmickHitCount > 3) {
@@ -454,15 +454,15 @@ void LastCocoonImago::Damaged(AttackInfo& info, int a) {
         }
         return;
     }
-    info.mUnk10 *= 0.0f;
+    info.mForce *= 0.0f;
     if (mActionMode == 14 || mActionMode == 12) {
-        info.mUnk0C |= 0x80;
+        info.mFlags |= 0x80;
     } else if (!mStatus.fn_80267B30() && !info.mSkill->mCondition.Check(0x80000)) {
-        info.mUnk0C |= 8;
+        info.mFlags |= 8;
     }
-    if (info.mUnk40 == 1) {
-        info.mUnk0C |= 0x80000000;
-        info.mUnk0C &= ~8;
+    if (info.mDamageSphereNo == 1) {
+        info.mFlags |= 0x80000000;
+        info.mFlags &= ~8;
         atn::eff::nbEffGroup(0, 0);
         atn::EffectManager::instance_->PlayEfp(mUc030Efp, &mModel, 1.0f);
     }
@@ -485,7 +485,7 @@ void LastCocoonImago::DamagedSub(AttackInfo& info) {
         return;
     }
     if (info.mSkill->mId == 6033) {
-        atn::Vector3 direction = info.mUnk28 * 0.5f;
+        atn::Vector3 direction = info.mDirection * 0.5f;
         if (mUnk18EC != 0) {
             SetFlagOnce(207);
             direction = mPoint2->mPosition - mPosition;
@@ -496,9 +496,9 @@ void LastCocoonImago::DamagedSub(AttackInfo& info) {
         if (!mFallenIntoHole) {
             StartAction7(direction);
         }
-    } else if (info.mUnk40 == 1) {
+    } else if (info.mDamageSphereNo == 1) {
         if (info.mSkill->mEffect.mPower >= 3 && mActionMode != 7) {
-            atn::Vector3 direction = info.mUnk28 * 5.0f;
+            atn::Vector3 direction = info.mDirection * 5.0f;
             direction.y = 0.0f;
             if (mUnk18EC != 0) {
                 direction *= 0.1f;

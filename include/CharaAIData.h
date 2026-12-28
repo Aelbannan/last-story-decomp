@@ -14,12 +14,13 @@ struct SkillPack;
 
 // What a character does around an item that is lying on the ground, sizeof 0x24. The name follows the option "pick="
 // that sets it (0x800EBF1C); the area and radius names are the debug labels the menu code gives these fields.
+// The names of the members are descriptive, unless a comment says something else.
 struct CharaPickData {
     CharaPickData()
         : mState(0),
           mFirstState(0),
-          mUnk02(0),
-          mUnk04(0),
+          mSightFrame(0),
+          mFoundFrame(0),
           mUnk06(0),
           mWarpPointId(0),
           mSafeAreaId(0),
@@ -38,8 +39,8 @@ struct CharaPickData {
 
     signed char mState;       // +0x00, 0 to 6
     signed char mFirstState;  // +0x01, the state that was set by state 0
-    short mUnk02;             // +0x02
-    short mUnk04;             // +0x04
+    short mSightFrame;        // +0x02, frames that it has seen the player
+    short mFoundFrame;        // +0x04, frames since it has found the player
     short mUnk06;             // +0x06, counts the times that state 4 has started
     int mWarpPointId;         // +0x08
     int mSafeAreaId;          // +0x0C
@@ -52,6 +53,7 @@ struct CharaPickData {
 
 // sizeof 0x2BC (CharaTask +0xC58 up to +0xF14), constructor 0x8011BD14.
 // The class name is in LastWorld_tools.rso with CharaTask::GetAIData().
+// The names of the members are descriptive, unless a comment says something else.
 class CharaAIData {
 public:
     CharaAIData();
@@ -59,7 +61,7 @@ public:
     // 0x802E974C, 0x802EE07C; the name is descriptive.
     bool HasTarget() const {
         bool result = true;
-        if (mUnkC0 == 0 || mTarget == 0) {
+        if (mBattleMode == 0 || mTarget == 0) {
             result = false;
         }
         return result;
@@ -98,9 +100,9 @@ public:
 
     // Inlined in 0x80103600 and 0x801083D8, the name is descriptive.
     CharaTask* GetLeader() const {
-        if (mUnkD4 != 0) {
-            if (mUnkD4->mUnk218 != 0) {
-                return mUnkD4->mUnk218->mLeader;
+        if (mTeamAI != 0) {
+            if (mTeamAI->mCharaTeam != 0) {
+                return mTeamAI->mCharaTeam->mLeader;
             }
             return 0;
         }
@@ -109,23 +111,23 @@ public:
 
     int mState;                  // +0x00
     int mStateTimer;             // +0x04
-    int mUnk08;                  // +0x08
+    int mStartMovePoint;         // +0x08, number of the MovePoint at the start
     CharaPointMove mPointMove;   // +0x0C
-    int mUnkB4;                  // +0xB4
-    int mUnkB8;                  // +0xB8
+    int mAreaID;                 // +0xB4
+    int mBaseAreaID;             // +0xB8, second number of the label "AreaID %d / %d"
     int mTime;                   // +0xBC, timer
-    int mUnkC0;                  // +0xC0
+    int mBattleMode;             // +0xC0
     CharaTask* GetTarget() const { return mTarget; }  // inlined in 0x8012DB04, name descriptive
-    CharaTask* mTarget;          // +0xC4
-    CharaTask* mPrevTarget;      // +0xC8, previous mTarget
-    CharaTask* mUnkCC;           // +0xCC, its position is read
-    GimmickCommon* mUnkD0;       // +0xD0, found by its id in the list of GimmickManager (0x80017EB0)
-    TeamAI* mUnkD4;               // +0xD4, team that it belongs to
+    CharaTask* mTarget;             // +0xC4
+    CharaTask* mPrevTarget;         // +0xC8, previous mTarget
+    CharaTask* mGuardTarget;        // +0xCC, its position is read
+    GimmickCommon* mTargetGimmick;  // +0xD0, found by its id in the list of GimmickManager (0x80017EB0)
+    TeamAI* mTeamAI;              // +0xD4, team that it belongs to
     unsigned int mActionFlag;    // +0xD8, bit flags
-    SkillPack* mUnkDC;           // +0xDC, element of CharaStatus::mSkillPacks
+    SkillPack* mSkillPack;       // +0xDC, element of CharaStatus::mSkillPacks
     unsigned short mUnkE0_8000 : 1;  // +0xE0
     unsigned short mActEndFlg : 1;   // the action has failed or is over
-    unsigned short mUnkE0_2000 : 1;  // last argument of the actions 20 to 22
+    unsigned short mLoopMotion : 1;  // last argument of the actions 20 to 22
     unsigned short mUnkE0_1000 : 1;
     unsigned short mUnkE0_0800 : 1;
     unsigned short mUnkE0_0400 : 1;
@@ -133,23 +135,23 @@ public:
     short mActMode;              // +0xE2, action
     short mOldActMode;           // +0xE4, previous mActMode
     short mActModeSub;           // +0xE6
-    int mUnkE8;                  // +0xE8
-    int mActCount;               // +0xEC, number of motions in mUnkF0
-    short mUnkF0[4];             // +0xF0, ids of motions, -1 for none
-    atn::Vector3 mUnkF8;         // +0xF8, position to go to
-    int mUnk104;                 // +0x104, id of a gs::WarpPoint; not written by the constructor
-    float mUnk108;               // +0x108, distance
-    CharaTask* mUnk10C;          // +0x10C
-    SkillEffect* mUnk110;        // +0x110, the character goes to its position (0x8013A4E8)
+    int mActFrame;               // +0xE8, frames in the present action
+    int mActCount;               // +0xEC, number of motions in mMotionIds
+    short mMotionIds[4];         // +0xF0, ids of motions, -1 for none
+    atn::Vector3 mDestPosition;  // +0xF8, position to go to
+    int mWarpPointId;            // +0x104, id of a gs::WarpPoint; not written by the constructor
+    float mDistance;             // +0x108, distance
+    CharaTask* mActTarget;       // +0x10C, character of the present action
+    SkillEffect* mTargetEffect;  // +0x110, the character goes to its position (0x8013A4E8)
     int mUnk114;                 // +0x114
     int mUnk118;                 // +0x118
     CharaPickData mPick;         // +0x11C
-    float mUnk140[24];           // +0x140, zeroed as one 0x60-byte block, indexed floats
-    CharaTask* mUnk1A0[4];       // +0x1A0, characters of the scripts (0x800176B4)
+    float mVar[24];              // +0x140, zeroed as one 0x60-byte block, indexed floats, label "L%02d"
+    CharaTask* mChara[4];        // +0x1A0, characters of the scripts (0x800176B4)
     char mComment[0x100];        // +0x1B0, comment of the script for the debug window (0x80016198)
-    int mUnk2B0;                 // +0x2B0, counter
-    int mUnk2B4;                 // +0x2B4, timer
-    int mUnk2B8;                 // +0x2B8, timer
+    int mStuckCount;             // +0x2B0, counter
+    int mDamageWait;             // +0x2B4, timer
+    int mTargetEffectTime;       // +0x2B8, timer
 };
 
 #endif  // CHARAAIDATA_H

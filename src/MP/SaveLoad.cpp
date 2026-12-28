@@ -18,16 +18,16 @@ SaveLoad* SaveLoad::SetTask(atn::Task* parent) {
 }
 
 SaveLoad::SaveLoad(atn::Task* parent)
-    : atn::Task(parent), mUnk48(0), mSlot(-1), mVersion(-1), mLoad(0), mSave(0), mState(STATE_IDLE), mUnk370(0) {
-    mUnk54.reset(new (MEMORY_TAG_1, "", "", 0) GameSaveWriteBuffer);
+    : atn::Task(parent), mSaveData(0), mSlot(-1), mVersion(-1), mLoad(0), mSave(0), mState(STATE_IDLE), mLastError(0) {
+    mWriteBuffer.reset(new (MEMORY_TAG_1, "", "", 0) GameSaveWriteBuffer);
     mLoad = GameLoadBackground::SetTask(this);
     mSave = GameSaveBackground::SetTask(this);
 }
 
 SaveLoad::~SaveLoad() {
-    if (mUnk48 != 0) {
-        delete mUnk48;
-        mUnk48 = 0;
+    if (mSaveData != 0) {
+        delete mSaveData;
+        mSaveData = 0;
         mSlot = -1;
     }
 }
@@ -60,13 +60,13 @@ void SaveLoad::LoopExecute() {
         }
         break;
     case STATE_LOAD:
-        if (!mLoad->mUnk154) {
+        if (!mLoad->mIsRunning) {
             if (mLoad->GetLastError() == 0) {
                 Request& request = mRequests.front();
                 memcpy(request.mBuffer, mTransferBuffer.get(), request.mSize);
                 mState = STATE_IDLE;
             } else {
-                mUnk370 = mLoad->GetLastError();
+                mLastError = mLoad->GetLastError();
                 mState = STATE_ERROR;
             }
             mRequests.pop_front();
@@ -74,11 +74,11 @@ void SaveLoad::LoopExecute() {
         atn::Loader::Order()->SetNowLoading(0);
         break;
     case STATE_SAVE:
-        if (!mSave->mUnk154) {
+        if (!mSave->mIsRunning) {
             if (mSave->GetLastError() == 0) {
                 mState = STATE_IDLE;
             } else {
-                mUnk370 = mLoad->GetLastError();
+                mLastError = mLoad->GetLastError();
                 mState = STATE_ERROR;
             }
             mRequests.pop_front();
@@ -91,23 +91,23 @@ void SaveLoad::LoopExecute() {
 }
 
 void SaveLoad::TakeSaveData() {
-    mUnk48 = GameLoadTask::saveData_;
+    mSaveData = GameLoadTask::saveData_;
     mSlot = GameLoadTask::saveDataIndex_;
     mVersion = GameLoadTask::saveDataVersion_;
     GameLoadTask::saveData_ = 0;
 }
 
 void SaveLoad::WriteSaveData() {
-    if (mUnk48 == 0 || mUnk54.get() == 0 || mSlot < 0) {
+    if (mSaveData == 0 || mWriteBuffer.get() == 0 || mSlot < 0) {
         return;
     }
-    mUnk48->SetCrc();
-    memcpy(mUnk54->mData, mUnk48, sizeof(GameSaveData));
-    mUnk54->GetHeader()->Create(*mUnk54->GetData(), atn::GetCalenderTime());
-    mUnk54->GetHeader()->SetMembers(GameLoadTask::backupHeader_);
-    mUnk54->GetHeader()->mVersion = mVersion;
-    mUnk54->GetHeader()->SetCrc();
-    mRequests.push_back(Request(REQUEST_SAVE_SLOT, mUnk54.get(), mSlot));
+    mSaveData->SetCrc();
+    memcpy(mWriteBuffer->mData, mSaveData, sizeof(GameSaveData));
+    mWriteBuffer->GetHeader()->Create(*mWriteBuffer->GetData(), atn::GetCalenderTime());
+    mWriteBuffer->GetHeader()->SetMembers(GameLoadTask::backupHeader_);
+    mWriteBuffer->GetHeader()->mVersion = mVersion;
+    mWriteBuffer->GetHeader()->SetCrc();
+    mRequests.push_back(Request(REQUEST_SAVE_SLOT, mWriteBuffer.get(), mSlot));
 }
 
 int SaveLoad::IsProcessing() const {

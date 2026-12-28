@@ -689,7 +689,7 @@ void CharaStatus::Update() {
     }
     if (!CheckCondition(0x20) && !CheckCondition(0x4000000)) {
         if (mOwner != 0 && mOwner->mType == 0) {
-            if (mOwner->mAIData.mUnkC0 != 0 && IsFree(mOwner)) {
+            if (mOwner->mAIData.mBattleMode != 0 && IsFree(mOwner)) {
                 float rate = BattleTask::Order() != 0 ? BattleTask::instance_->fn_8010CCD0(mOwner) : 1.0f;
                 if (FindBuffSP(5) != 0) {
                     rate *= 1.0f + CalcBuffSPTotal(5, -1) / 100.0f;

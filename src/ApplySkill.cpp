@@ -110,8 +110,8 @@ int Battle::ApplySkillChara(ApplyResult* result, const db::Skill* skill, CharaTa
     event.mFlags = flags;
     event.mAttacker = attacker;
     event.mTarget = target;
-    event.mUnk14 = factor.mUnk04;
-    event.mDefeated = result->mUnk1C_80;
+    event.mAttackPowerRate = factor.mAttackPowerRate;
+    event.mDefeated = result->mDefeated;
     EventHookList::GetInstance()->Call(7, attacker, &event);
     return result->mKind;
 }
@@ -150,7 +150,7 @@ int ApplyItem(Battle::ApplyResult* result, const db::Item* item, CharaTask* atta
     event.mFlags = flags;
     event.mAttacker = attacker;
     event.mTarget = target;
-    event.mDefeated = result->mUnk1C_80;
+    event.mDefeated = result->mDefeated;
     EventHookList::GetInstance()->Call(6, attacker, &event);
     return result->mKind;
 }
@@ -235,7 +235,7 @@ int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* t
             damage *= ratio;
         }
         if (!IsAbsorbed(skill, attacker, target, flags)) {
-            damage *= GetHitRate(option->mUnk00);
+            damage *= GetHitRate(option->mComboCount);
         }
         if ((flags & 0x20000) == 0x20000) {
             damage = 1.5f * damage;
@@ -262,7 +262,7 @@ int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* t
         if (attacker->FindWeaponSP(0x30) != 0) {
             defense = 0.5f * defense;
         }
-        if ((flags & 0x800) == 0x800 || (option->mUnk14 == 0 && attacker->FindWeaponSP(1) != 0)) {
+        if ((flags & 0x800) == 0x800 || (option->mIsBoss == 0 && attacker->FindWeaponSP(1) != 0)) {
             defense = 0;
         }
         int magicDefense = target->mBaseParam.mMDef * skill->mEffect.mMDefRate;
@@ -276,7 +276,7 @@ int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* t
         int total = MAX(0, damage - defense) + MAX(0, (int)(magicRate * (magic - magicDefense) + 0.01f));
         const Config::PlayerConfig& config = Config::instance_->GetPlayer();
         total = MAX(total, (int)((damage + magic) * config.mAttackMinDamage));
-        float rate = 0.8f * option->mUnk04 + 0.2f;
+        float rate = 0.8f * option->mAttackPowerRate + 0.2f;
         total = total * rate;
         damage = total * skill->mEffect.mDamageRate;
 
@@ -374,7 +374,7 @@ int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* t
             damage -= damage - (int)target->mHP + 1;
         }
         damage += option->mUnk0C / 10;
-        result = damage * option->mUnk10;
+        result = damage * option->mDamageRate;
         if ((flags & 0x2000) == 0x2000) {
             result = 0;
         }
@@ -611,7 +611,7 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
     result->mKind = 0;
     result->mAmount = 0;
     result->mUnk08 = 0;
-    result->mUnk1C_80 = 0;
+    result->mDefeated = 0;
     int down = target->GetCondition_20();
 
     bool hit = rand() % 100 < skill->mConditionRate;
@@ -686,7 +686,7 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
             target->ApplyDamage(-amount, condition, skill);
         }
         result->mAmount = -amount;
-        result->mUnk0C = 0;
+        result->mLevelChange = 0;
         result->mKind = 1;
     } else if (skill->mType == 3) {
         result->mAmount = 0;
@@ -698,7 +698,7 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
             target->SetLevelOffset(target->mLevelOffset - level);
         }
         int damage = CalcDamage(skill, attacker, target, flags, option);
-        result->mUnk14 = FindWeakAttribute(skill, attacker, target, flags);
+        result->mElement = FindWeakAttribute(skill, attacker, target, flags);
         result->mUnk18 = fn_800407F4(skill, attacker, target, flags);
         // In the network game only the console that controls the target changes its HP.
         unsigned int own = 1;
@@ -737,7 +737,7 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
             target->ApplyDamage(damage, condition, skill);
         }
         result->mAmount = damage;
-        result->mUnk0C = -level;
+        result->mLevelChange = -level;
 
         float values[7];
         memcpy(values, skill->mAttributes, sizeof(values));
@@ -771,7 +771,7 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
         result->mKind = 1;
     }
     if (!down && target->CheckCondition(0x20)) {
-        result->mUnk1C_80 = 1;
+        result->mDefeated = 1;
     }
     return result->mKind;
 }

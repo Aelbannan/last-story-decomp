@@ -276,7 +276,7 @@ void Em202Spider::LoopExecute() {
     }
     mAIData.mTarget = mTarget;
     mActionTimer++;
-    if (mAIData.mUnkC0 == 0 || mTarget == 0) {
+    if (mAIData.mBattleMode == 0 || mTarget == 0) {
         SetControlMode(3);
     } else {
         if (mUnk154C != 0) {
@@ -406,11 +406,11 @@ void Em202Spider::Draw() {
 void Em202Spider::Damaged(AttackInfo& info, int a) {
     if (!mStatus.fn_80267B30() && mActionMode != 11) {
         if (mActionMode >= 4 && mActionMode <= 5) {
-            info.mUnk10 = atn::constant::VEC3_ZERO;
+            info.mForce = atn::constant::VEC3_ZERO;
         }
         if (info.mSkill->mType != 1) {
             bool guard = false;
-            float dot = (info.mUnk1C - mPosition).Dot(GetFront());
+            float dot = (info.mHitPosition - mPosition).Dot(GetFront());
             // The angle is in degrees here, but cos takes radians.
             if (mActionMode >= 4 && mActionMode <= 5) {
                 if (dot < -(float)cos(90.0)) {
@@ -420,25 +420,25 @@ void Em202Spider::Damaged(AttackInfo& info, int a) {
                 guard = true;
             }
             if (guard) {
-                info.mUnk10 = atn::constant::VEC3_ZERO;
-                info.mUnk48 = 1;
+                info.mForce = atn::constant::VEC3_ZERO;
+                info.mIsGuarded = 1;
             }
         }
     }
     if (mActionMode == 12) {
-        info.mUnk10 *= 0.0f;
+        info.mForce *= 0.0f;
     }
-    float squareLength = info.mUnk10.GetSquareLength();
+    float squareLength = info.mForce.GetSquareLength();
     if (!(fabsf(squareLength) < FLT_EPSILON) && squareLength >= 25.0f) {
-        info.mUnk10.Normalize();
-        info.mUnk10 *= 4.9f;
+        info.mForce.Normalize();
+        info.mForce *= 4.9f;
     }
     ApplyDamage(info);
     DamagedSub(info);
 }
 
 void Em202Spider::DamagedSub(AttackInfo& info) {
-    mDamageSum += info.mUnk64.mAmount;
+    mDamageSum += info.mResult.mAmount;
     if (mCtrlMode == 6 && (mCtrlModeSub == 0x16 || mCtrlModeSub == 0x17)) {
         mActionMode = 0;
         ResetAction();
@@ -504,7 +504,7 @@ void Em202Spider::UpdateMove() {
     bool pointMove = false;
     if (mCtrlMode == 7) {
         mPointMove.Update();
-        atn::Vector3 move(mPointMove.mUnk58);
+        atn::Vector3 move(mPointMove.mMoveVector);
         distance = move.GetLength();
         if (distance > 0.0001f) {
             rotation = atn::GetRotationFromDirection(move.GetNormalize());

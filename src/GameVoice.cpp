@@ -106,7 +106,7 @@ static void CheckPrepared(GameVoice::Voice* voice, unsigned int id) {
 static bool IsTextNearer(float distance) {
     if (GameUI::instance_ != 0) {
         GameTextMessageWindow* window = GameUI::instance_->mTextMessageWindow;
-        if (window != 0 && window->mUnk50 != 0 && window->mUnk60 < distance) {
+        if (window != 0 && window->mState != 0 && window->mPriority < distance) {
             return false;
         }
     }
@@ -163,7 +163,7 @@ void GameVoice::LoopExecute() {
             if (GameTask::instance_ != 0 && GameTask::instance_->mState == 0 && Event::Manager::s_Instance != 0 &&
                 Event::Manager::s_Instance->mSequence == 0) {
                 voice->mChara->fn_80179F98(voice->mVoice);
-                fn_803EA09C(voice->mChara, voice->mName, voice->mUnk18, voice->mUnk1C, 0, voice->mVolume);
+                fn_803EA09C(voice->mChara, voice->mName, voice->mIs3D, voice->mReplace, 0, voice->mVolume);
             }
             mBattleVoices.erase(voice);
         } else {
@@ -445,8 +445,8 @@ void GameVoice::PlayBattleVoice(CharaTask* chara, int voice, int delay, float vo
     battleVoice.mName = name;
     battleVoice.mVolume = volume;
     battleVoice.mUnk14 = arg4;
-    battleVoice.mUnk18 = is3D;
-    battleVoice.mUnk1C = replace;
+    battleVoice.mIs3D = is3D;
+    battleVoice.mReplace = replace;
     battleVoice.mDelay = delay;
     mBattleVoices.push_back(battleVoice);
 }
@@ -589,7 +589,7 @@ GameVoice::Voice* GameVoice::fn_803EB668(CharaTask* chara, const char* name, int
     unsigned int id = GetSoundNumber(name);
     Voice* result = 0;
     if (id != 0) {
-        for (int i = 0; i < mUnk10C; i++) {
+        for (int i = 0; i < mVoiceNum; i++) {
             Voice& voice = mVoices[i];
             if (id == voice.mHandle.GetSoundId()) {
                 result = &voice;
@@ -598,7 +598,7 @@ GameVoice::Voice* GameVoice::fn_803EB668(CharaTask* chara, const char* name, int
         }
     }
     if (result == 0 && chara != 0) {
-        for (int i = 0; i < mUnk10C; i++) {
+        for (int i = 0; i < mVoiceNum; i++) {
             Voice& voice = mVoices[i];
             if (voice.mOwner == chara) {
                 voice.Reset(5);
@@ -625,7 +625,7 @@ GameVoice::Voice* GameVoice::fn_803EB7E4(unsigned int id, int replace) {
     }
     Voice* result = 0;
     if (id != 0) {
-        for (int i = 0; i < mUnk10C; i++) {
+        for (int i = 0; i < mVoiceNum; i++) {
             Voice& voice = mVoices[i];
             if (id == voice.mHandle.GetSoundId()) {
                 result = &voice;
@@ -634,7 +634,7 @@ GameVoice::Voice* GameVoice::fn_803EB7E4(unsigned int id, int replace) {
         }
     }
     if (result == 0) {
-        for (int i = 0; i < mUnk10C; i++) {
+        for (int i = 0; i < mVoiceNum; i++) {
             Voice& voice = mVoices[i];
             if (!voice.mHandle.IsAttachedSound() && voice.mOwner == 0) {
                 result = &voice;
@@ -643,7 +643,7 @@ GameVoice::Voice* GameVoice::fn_803EB7E4(unsigned int id, int replace) {
         }
     }
     if (result == 0) {
-        for (int i = 0; i < mUnk10C; i++) {
+        for (int i = 0; i < mVoiceNum; i++) {
             Voice& voice = mVoices[i];
             if (!voice.mHandle.IsAttachedSound()) {
                 result = &voice;
@@ -653,7 +653,7 @@ GameVoice::Voice* GameVoice::fn_803EB7E4(unsigned int id, int replace) {
     }
     if (result == 0 && replace) {
         int frame = -1;
-        for (int i = 0; i < mUnk10C; i++) {
+        for (int i = 0; i < mVoiceNum; i++) {
             Voice& voice = mVoices[i];
             if (voice.mFrame > frame) {
                 frame = voice.mFrame;
@@ -665,7 +665,7 @@ GameVoice::Voice* GameVoice::fn_803EB7E4(unsigned int id, int replace) {
 }
 
 bool GameVoice::fn_803EBA54() {
-    for (int i = 0; i < mUnk10C; i++) {
+    for (int i = 0; i < mVoiceNum; i++) {
         Voice& voice = mVoices[i];
         if (!voice.mHandle.IsAttachedSound()) {
             return true;

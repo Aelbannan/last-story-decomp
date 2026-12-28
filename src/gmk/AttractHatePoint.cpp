@@ -178,14 +178,14 @@ bool AttractHatePoint::IsActive() {
     if (Config::instance_->mIsDemo != 0) {
         return false;
     }
-    return mState >= 2 && mPoint->mUnk7C != 0;
+    return mState >= 2 && mPoint->mEnable != 0;
 }
 
 void AttractHatePoint::SetGimmickState(int state) {
     ScriptParam param(state);
     ScriptTrigger(&param);
     if (mStateCommand != 0) {
-        mStateCommand->mUnk58 = 1;
+        mStateCommand->mForceFrame = 1;
     }
 }
 

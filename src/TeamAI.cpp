@@ -67,42 +67,42 @@ static inline bool IsAbsent(const CharaTask* chara) {
 
 inline CharaTask* TeamAI::GetMagician() const {
     for (int i = 0; i < mMemberNum; i++) {
-        CharaTask* chara = mUnk250[i];
+        CharaTask* chara = mMembers[i];
         if (chara->mParam->mJob == 2) {
             return chara;
         }
     }
-    return mUnk250[0];
+    return mMembers[0];
 }
 
 // 0x805AE270
 void TeamAI::SetTeam(int side, const gs::CharaTeam* team) {
     mSide = side;
-    mUnk218 = team;
-    if (team->mUnk08 == 0) {
-        fn_805AE9BC(GetUnk218_08());
+    mCharaTeam = team;
+    if (team->mAIType == 0) {
+        fn_805AE9BC(GetCharaTeamAIType());
         fn_805AE9BC(0);
     } else {
-        fn_805AE9BC(team->mUnk08);
+        fn_805AE9BC(team->mAIType);
     }
     mTargetMode = 0;
     mTargetType = 0;
-    mUnk378 = 1;
+    mIsChanged = 1;
     mTgtCtrlMode.push_back(0);
-    mUnk378 = 1;
+    mIsChanged = 1;
     memset(mUnk2D0, 0, sizeof(mUnk2D0));
     FindMembers();
 }
 
 // 0x805AE3C8
 void TeamAI::FindMembers() {
-    memset(mUnk250, 0, sizeof(mUnk250));
+    memset(mMembers, 0, sizeof(mMembers));
     mMemberNum = 0;
     if (TeamAIManager::instance_->fn_805B38A0(this)) {
-        mMemberNum = ListMembers(mUnk250, 0);
+        mMemberNum = ListMembers(mMembers, 0);
     }
     for (int i = 0; i < mMemberNum; i++) {
-        mUnk250[i]->mAIData.mUnkD4 = this;
+        mMembers[i]->mAIData.mTeamAI = this;
     }
 }
 
@@ -111,7 +111,7 @@ float TeamAI::GetHpRate() {
     int maximum = 0;
     float hp = 0.0f;
     for (int i = 0; i < mMemberNum; i++) {
-        const CharaStatus& status = mUnk250[i]->mStatus;
+        const CharaStatus& status = mMembers[i]->mStatus;
         hp += status.mHP;
         maximum += status.mBaseParam.mMaxHP;
     }
@@ -126,13 +126,13 @@ float TeamAI::GetMemberRate() {
     int count = 0;
     if (mSide == 2) {
         for (int i = 0; i < mMemberNum; i++) {
-            if (mUnk250[i]->IsUnkA()) {
+            if (mMembers[i]->IsUnkA()) {
                 count++;
             }
         }
     } else {
         for (int i = 0; i < mMemberNum; i++) {
-            const CharaTask* chara = mUnk250[i];
+            const CharaTask* chara = mMembers[i];
             if (chara->IsFreezeTask()) {
                 continue;
             }
@@ -161,7 +161,7 @@ float TeamAI::GetLeaderHpRate() {
 int TeamAI::GetActiveMemberNum() const {
     int count = 0;
     for (int i = 0; i < mMemberNum; i++) {
-        const CharaTask* chara = mUnk250[i];
+        const CharaTask* chara = mMembers[i];
         if (chara->IsUnkD()) {
             count++;
         }
@@ -172,7 +172,7 @@ int TeamAI::GetActiveMemberNum() const {
 // 0x805AE868
 void TeamAI::SetHpRate(int value) {
     for (int i = 0; i < mMemberNum; i++) {
-        CharaTask* chara = mUnk250[i];
+        CharaTask* chara = mMembers[i];
         chara->mStatus.mHP = value * chara->mStatus.mBaseParam.mMaxHP / 100.0f;
         chara->mStatus.ClampHpMp();
         if (value <= 0 && BattleTask::instance_ != 0) {
@@ -185,33 +185,33 @@ void TeamAI::SetHpRate(int value) {
 void TeamAI::fn_805AE9BC(unsigned int value) {
     if (value <= 2) {
         mAIType = value;
-        mUnk378 = 1;
+        mIsChanged = 1;
     }
 }
 
 // 0x805AE9D4
 void TeamAI::fn_805AE9D4(int value) {
     mBattleMode = value;
-    mUnk378 = 1;
+    mIsChanged = 1;
     for (int i = 0; i < mMemberNum; i++) {
-        mUnk250[i]->mAIData.mUnkC0 = value;
+        mMembers[i]->mAIData.mBattleMode = value;
     }
 }
 
 // 0x805AEA0C
 void TeamAI::fn_805AEA0C(int value) {
     mAreaID = value;
-    mUnk378 = 1;
+    mIsChanged = 1;
     for (int i = 0; i < mMemberNum; i++) {
-        mUnk250[i]->mAIData.mUnkB4 = value;
+        mMembers[i]->mAIData.mAreaID = value;
     }
 }
 
 // 0x805AEA44
 void TeamAI::fn_805AEA44(int value) {
-    mUnk242 = value;
+    mBaseAreaID = value;
     for (int i = 0; i < mMemberNum; i++) {
-        mUnk250[i]->mAIData.mUnkB8 = value;
+        mMembers[i]->mAIData.mBaseAreaID = value;
     }
 }
 
@@ -223,9 +223,9 @@ void TeamAI::AddCommand(Command& command) {
 // 0x805AEAC4
 void TeamAI::ClearCommands() {
     mCommands.clear();
-    mUnk23E = 0;
+    mWaitFlags = 0;
     for (int i = 0; i < mMemberNum; i++) {
-        mUnk250[i]->fn_80171DB0();
+        mMembers[i]->fn_80171DB0();
     }
 }
 
@@ -235,15 +235,15 @@ int TeamAI::IsMoveFinished(int wait) const {
         case 0:
         case 1:
             for (int i = 0; i < mMemberNum; i++) {
-                const CharaTask* chara = mUnk250[i];
-                if ((chara->IsUnkD() || wait == 0) && chara->mPointMove.mUnk2C == 0) {
+                const CharaTask* chara = mMembers[i];
+                if ((chara->IsUnkD() || wait == 0) && chara->mPointMove.mIsStopped == 0) {
                     return 0;
                 }
             }
             return 1;
         case 2:
             for (int i = 0; i < mMemberNum; i++) {
-                if (mUnk250[i]->mPointMove.mUnk2C != 0) {
+                if (mMembers[i]->mPointMove.mIsStopped != 0) {
                     return 1;
                 }
             }
@@ -259,7 +259,7 @@ int TeamAI::ListMembers(CharaTask** list, int count) const {
     }
     CharaTask** end = &list[count];
     for (int i = 0; i < 32; i++) {
-        CharaTask* chara = mUnk218->mMembers[i];
+        CharaTask* chara = mCharaTeam->mMembers[i];
         if (chara == 0) {
             continue;
         }
@@ -278,8 +278,8 @@ int TeamAI::ListMembers(CharaTask** list, int count) const {
             count++;
         }
     }
-    if (mUnk04 != 0) {
-        count = static_cast<TeamAI*>(mUnk04)->ListMembers(list, count);
+    if (mFirstChild != 0) {
+        count = static_cast<TeamAI*>(mFirstChild)->ListMembers(list, count);
     }
     if (!TeamAIManager::instance_->fn_805B38A0(this) && mNext != 0) {
         count = static_cast<TeamAI*>(mNext)->ListMembers(list, count);
@@ -291,10 +291,10 @@ int TeamAI::ListMembers(CharaTask** list, int count) const {
 // Removed by the linker. Reconstructed from the place of FLT_MAX before the 32767.0f of SelectPoint in the constants of the
 // game (0x80888374) and from the code inlined in 0x805B1E60; the name and body are not proven.
 CharaTask* TeamAI::GetNearestChara(const CharaTask* target) const {
-    CharaTask* nearestChara = mUnk250[0];
+    CharaTask* nearestChara = mMembers[0];
     float nearest = FLT_MAX;
     for (int i = 0; i < mMemberNum; i++) {
-        CharaTask* chara = mUnk250[i];
+        CharaTask* chara = mMembers[i];
         float length = (target->GetPosition() - chara->GetPosition()).GetSquareLength();
         if (length < nearest) {
             nearestChara = chara;
@@ -318,9 +318,9 @@ int TeamAI::SelectPoint(int index, T* const* points, int select) {
             int start = count * (rand() / 32767.0f);
             for (int i = 0; i < count; i++) {
                 int no = (start + i) % count;
-                if (mUnk21C[no] <= mUnk23C / count) {
-                    mUnk21C[no]++;
-                    mUnk23C++;
+                if (mPointMemberNums[no] <= mPointMemberSum / count) {
+                    mPointMemberNums[no]++;
+                    mPointMemberSum++;
                     return points[no]->mId;
                 }
             }
@@ -330,17 +330,17 @@ int TeamAI::SelectPoint(int index, T* const* points, int select) {
             float nearest = FLT_MAX;
             int no = -1;
             for (int i = 0; i < count; i++) {
-                if (mUnk21C[i] <= mUnk23C / count) {
+                if (mPointMemberNums[i] <= mPointMemberSum / count) {
                     const T* point = points[i];
-                    float length = (point->mPosition - mUnk250[index]->mPosition).GetSquareLength();
+                    float length = (point->mPosition - mMembers[index]->mPosition).GetSquareLength();
                     if (length < nearest) {
                         no = i;
                         nearest = length;
                     }
                 }
             }
-            mUnk21C[no]++;
-            mUnk23C++;
+            mPointMemberNums[no]++;
+            mPointMemberSum++;
             return points[no]->mId;
         }
         default:
@@ -357,7 +357,7 @@ void TeamAI::MoveToPoints(int pointType, const gs::PointGroup<T>* group, unsigne
     atn::Vector3 center(0.0f, 0.0f, 0.0f);
     int count = 0;
     for (unsigned int i = 0; i < mMemberNum; i++) {
-        const CharaTask* chara = mUnk250[i];
+        const CharaTask* chara = mMembers[i];
         if ((flags & 4) == 4 && chara == GetLeader()) {
             continue;
         }
@@ -397,7 +397,7 @@ void TeamAI::MoveToPoints(int pointType, const gs::PointGroup<T>* group, unsigne
     std::map<float, CharaTask*> charas;
     std::map<float, int> points;
     for (unsigned int i = 0; i < mMemberNum; i++) {
-        CharaTask* chara = mUnk250[i];
+        CharaTask* chara = mMembers[i];
         if ((flags & 4) == 4 && chara == GetLeader()) {
             continue;
         }
@@ -442,7 +442,7 @@ void TeamAI::MoveToPoints(int pointType, const gs::PointGroup<T>* group, unsigne
 
 // 0x805AED78
 void TeamAI::ExecMoveCommand(MoveCommand& command) {
-    if (!(mUnk23E & 1)) {
+    if (!(mWaitFlags & 1)) {
         if (command.mSelect == SELECT_SIDE || command.mSelect == SELECT_FORWARD) {
             if (command.mPointType == 0) {
                 MoveToPoints(command.mPointType, command.mMovePoints, command.mFlags, command.mSelect);
@@ -452,10 +452,10 @@ void TeamAI::ExecMoveCommand(MoveCommand& command) {
                 MoveToPoints(command.mPointType, command.mWarpPoints, command.mFlags, command.mSelect);
             }
         } else {
-            mUnk23C = 0;
-            memset(mUnk21C, 0, sizeof(mUnk21C));
+            mPointMemberSum = 0;
+            memset(mPointMemberNums, 0, sizeof(mPointMemberNums));
             for (int i = 0; i < mMemberNum; i++) {
-                CharaTask* chara = mUnk250[i];
+                CharaTask* chara = mMembers[i];
                 if ((command.mFlags & 4) == 4 && chara == GetLeader()) {
                     continue;
                 }
@@ -475,27 +475,27 @@ void TeamAI::ExecMoveCommand(MoveCommand& command) {
                     default:
                         return;
                 }
-                if (command.mWait == 2 && mUnk23C != 0) {
+                if (command.mWait == 2 && mPointMemberSum != 0) {
                     break;
                 }
             }
         }
-        mUnk23E |= 1;
+        mWaitFlags |= 1;
     } else if (IsMoveFinished(command.mWait)) {
-        mUnk23E = 0;
+        mWaitFlags = 0;
     }
 }
 
 // 0x805B191C
 void TeamAI::ExecHideCommand(MoveCommand& command) {
-    if (!(mUnk23E & 1)) {
+    if (!(mWaitFlags & 1)) {
         if (command.mSelect == SELECT_SIDE || command.mSelect == SELECT_FORWARD) {
             MoveToPoints(command.mPointType, command.mHidePoints, command.mFlags, command.mSelect);
         } else {
-            mUnk23C = 0;
-            memset(mUnk21C, 0, sizeof(mUnk21C));
+            mPointMemberSum = 0;
+            memset(mPointMemberNums, 0, sizeof(mPointMemberNums));
             for (int i = 0; i < mMemberNum; i++) {
-                CharaTask* chara = mUnk250[i];
+                CharaTask* chara = mMembers[i];
                 if ((command.mFlags & 4) == 4 && chara == GetLeader()) {
                     continue;
                 }
@@ -509,14 +509,14 @@ void TeamAI::ExecHideCommand(MoveCommand& command) {
                     default:
                         return;
                 }
-                if (command.mWait == 2 && mUnk23C != 0) {
+                if (command.mWait == 2 && mPointMemberSum != 0) {
                     break;
                 }
             }
         }
-        mUnk23E |= 1;
+        mWaitFlags |= 1;
     } else if (IsMoveFinished(command.mWait)) {
-        mUnk23E = 0;
+        mWaitFlags = 0;
     }
 }
 
@@ -608,7 +608,7 @@ void TeamAI::ExecuteAimGimmick(AimGimmickCommand& command) {
         case 0:
         case 1:
             for (int i = 0; i < mMemberNum; i++) {
-                CharaTask* chara = mUnk250[i];
+                CharaTask* chara = mMembers[i];
                 if (chara->IsUnkD() || command.mType == 0) {
                     gAIManager->SetAimGimmick(chara, command.mGimmickId, command.mNo);
                 }
@@ -635,7 +635,7 @@ void TeamAI::ExecAimCharaCommand(AimCharaCommand& command) {
         case 0:
         case 1:
             for (int i = 0; i < mMemberNum; i++) {
-                CharaTask* chara = mUnk250[i];
+                CharaTask* chara = mMembers[i];
                 if (chara->IsUnkD() || command.mType == 0) {
                     BattleTask* battle = BattleTask::instance_;
                     battle->AddAttractHate(chara, command.mTarget, 100000, -1);
@@ -746,7 +746,7 @@ void TeamAI::ExecCommands() {
                 ExecCheckInfoCommand(command->mData.mInfo);
                 break;
         }
-        if (mUnk23E & 1) {
+        if (mWaitFlags & 1) {
             break;
         }
         mCommands.pop_back();
@@ -758,10 +758,10 @@ void TeamAI::ExecCommands() {
 
 // 0x805B27A4
 void TeamAI::UpdateHate() {
-    if (mUnk378 == 0) {
+    if (mIsChanged == 0) {
         return;
     }
-    mUnk378 = 0;
+    mIsChanged = 0;
     const BattleTask::HateStruct* hates = BattleTask::instance_->mHate;
     if (hates == 0) {
         return;
@@ -776,7 +776,7 @@ void TeamAI::UpdateHate() {
     for (int i = 0; i < (int)teams.size(); i++) {
         const TeamAI& team = teams[i];
         if (GetSide() != team.GetSide() && team.GetActiveMemberNum() > 0) {
-            CharaTask* const* member = team.mUnk250;
+            CharaTask* const* member = team.mMembers;
             for (int j = 0; j < team.mMemberNum; member++, j++) {
                 int index = BattleTask::instance_->GetCharaIndex(*member);
                 if (index >= 0) {
@@ -790,13 +790,13 @@ void TeamAI::UpdateHate() {
     if (*state == 0) {
         switch (mTargetMode) {
             case 0:
-                mUnk245 = 2;
+                mAttackerMax = 2;
                 break;
             case 1:
-                mUnk245 = 1;
+                mAttackerMax = 1;
                 break;
             case 2:
-                mUnk245 = 4;
+                mAttackerMax = 4;
                 break;
         }
         switch (mTargetType) {
@@ -905,7 +905,7 @@ void TeamAI::UpdateHate() {
         }
     }
     for (int i = 0; i < mMemberNum; i++) {
-        BattleTask::HateStruct* hate = BattleTask::instance_->GetHateStruct(mUnk250[i]);
+        BattleTask::HateStruct* hate = BattleTask::instance_->GetHateStruct(mMembers[i]);
         if (hate != 0) {
             for (int j = 0; j < BattleTask::CHARA_MAX; j++) {
                 if (others[j] != 0) {

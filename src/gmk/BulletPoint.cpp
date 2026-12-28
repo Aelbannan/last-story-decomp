@@ -105,9 +105,9 @@ void BulletPoint::LoopExecute() {
         direction.Normalize();
     }
     BulletParam param;
-    param.mUnk00 = 0.1f;
+    param.mForce = 0.1f;
     param.mEff = BattleEffSe::GetBulletEff(skill->mEffectId);
-    param.mUnk08 = BattleEffSe::GetExplodeEfp(skill->mEffectId);
+    param.mExplodeEfp = BattleEffSe::GetExplodeEfp(skill->mEffectId);
     param.mSkill = skill;
     bullet->ShootFromType(param, mPoint->mPosition, direction, mPoint->mIntParams[3], -1, 0, speed);
 }
@@ -123,7 +123,7 @@ int BulletPoint::ScriptTrigger(ScriptParam* param) {
 }
 
 bool BulletPoint::IsActive() {
-    return mState == 2 && mPoint->mUnk7C != 0;
+    return mState == 2 && mPoint->mEnable != 0;
 }
 
 }  // namespace gmk

@@ -33,9 +33,9 @@ GameSaveBanner* gGameSaveBanner;
 static const char* const sBannerListName = "/savebanner/savebanner_xx.u16";
 
 inline GameSaveBanner::GameSaveBanner(atn::Task* parent, GameSaveBackground* background)
-    : atn::Task(parent), mUnk48(background), mUnk4C(0), mUnkC0(0) {
-    mUnk148 = 0;
-    mUnk50.LoadRequest(sBannerListName);
+    : atn::Task(parent), mBackground(background), mState(0), mIconNum(0) {
+    mHasLastBanner = 0;
+    mListFile.LoadRequest(sBannerListName);
 }
 
 GameSaveBanner* GameSaveBanner::SetTask(atn::Task* parent, GameSaveBackground* background) {
@@ -48,46 +48,46 @@ GameSaveBanner* GameSaveBanner::SetTask(atn::Task* parent, GameSaveBackground* b
 GameSaveBanner::~GameSaveBanner() { gGameSaveBanner = 0; }
 
 bool GameSaveBanner::Query() {
-    switch (mUnk4C) {
+    switch (mState) {
     case 0: {
-        if (mUnk50.IsLoading()) {
+        if (mListFile.IsLoading()) {
             return false;
         }
         ReadBannerList();
         char name[0x100];
         int error;
         GameSaveLoadCommon::GetSaveBannerFilename(name);
-        atn::NandManager::instance_->LoadRequest(name, (char*)&mUnkF200, GetSize(), 0, error);
-        mUnk4C = 1;
+        atn::NandManager::instance_->LoadRequest(name, (char*)&mLastBanner, GetSize(), 0, error);
+        mState = 1;
     }
     case 1: {
         int error;
         if (!atn::NandManager::instance_->IsProcessing(error)) {
             if (error == 0) {
-                mUnk148 = 1;
+                mHasLastBanner = 1;
             }
-            mUnk4C = 2;
+            mState = 2;
         } else {
             return false;
         }
     }
     case 2:
-        if (mUnk58.IsLoading()) {
+        if (mBannerFile.IsLoading()) {
             return false;
         }
-        for (int i = 0; i < mUnkC0; i++) {
-            if (mUnk60[i].IsLoading()) {
+        for (int i = 0; i < mIconNum; i++) {
+            if (mIconFiles[i].IsLoading()) {
                 return false;
             }
         }
-        mUnk4C = 3;
+        mState = 3;
         break;
     }
     return true;
 }
 
 void GameSaveBanner::ReadBannerList() {
-    atn::CsvTabU csv((const wchar_t*)mUnk50.GetBuffer(), mUnk50.GetSize() / sizeof(wchar_t));
+    atn::CsvTabU csv((const wchar_t*)mListFile.GetBuffer(), mListFile.GetSize() / sizeof(wchar_t));
     do {
         const wchar_t* cell = csv.GetNextCell();
         if (cell[0] == L';' || cell[0] == 0) {
@@ -95,67 +95,67 @@ void GameSaveBanner::ReadBannerList() {
         }
         char name[0x100];
         if (wcscmp(cell, L"Title") == 0) {
-            mUnkC4 = csv.GetNextCell();
+            mTitle = csv.GetNextCell();
         } else if (wcscmp(cell, L"Comment") == 0) {
-            mUnk104 = csv.GetNextCell();
+            mComment = csv.GetNextCell();
         } else if (wcscmp(cell, L"Banner") == 0) {
             atn::Font::Order()->ConvertSjis(name, csv.GetNextCell(), sizeof(name));
-            mUnk58.LoadRequest(name);
+            mBannerFile.LoadRequest(name);
         } else if (wcscmp(cell, L"Icon") == 0) {
             atn::Font::Order()->ConvertSjis(name, csv.GetNextCell(), sizeof(name));
-            mUnk60[mUnkC0].LoadRequest(name);
+            mIconFiles[mIconNum].LoadRequest(name);
             cell = csv.GetNextCell();
             if (wcscmp(cell, L"FAST") == 0) {
-                mUnkA0[mUnkC0] = ICON_SPEED_FAST;
+                mIconSpeeds[mIconNum] = ICON_SPEED_FAST;
             } else if (wcscmp(cell, L"SLOW") == 0) {
-                mUnkA0[mUnkC0] = ICON_SPEED_SLOW;
+                mIconSpeeds[mIconNum] = ICON_SPEED_SLOW;
             } else {
-                mUnkA0[mUnkC0] = ICON_SPEED_NORMAL;
+                mIconSpeeds[mIconNum] = ICON_SPEED_NORMAL;
             }
-            mUnkC0++;
+            mIconNum++;
         } else if (wcscmp(cell, L"Animation") == 0) {
             if (wcscmp(csv.GetNextCell(), L"BOUNCE") == 0) {
-                mUnk144 = BANNER_FLAG_BOUNCE;
+                mAnimeFlag = BANNER_FLAG_BOUNCE;
             } else {
-                mUnk144 = 0;
+                mAnimeFlag = 0;
             }
         }
     } while (csv.NextLine());
 }
 
 inline void GameSaveBanner::SetIcon(unsigned int index) {
-    memcpy((u8*)mUnk160.iconTexture + index * ICON_SIZE, mUnk60[index].GetBuffer(), ICON_SIZE);
-    SET_ICON_SPEED(&mUnk160, index, mUnkA0[index]);
+    memcpy((u8*)mBanner.iconTexture + index * ICON_SIZE, mIconFiles[index].GetBuffer(), ICON_SIZE);
+    SET_ICON_SPEED(&mBanner, index, mIconSpeeds[index]);
 }
 
 inline void GameSaveBanner::MakeBanner() {
-    memset(&mUnk160, 0, sizeof(mUnk160));
-    NANDInitBanner(&mUnk160, 0, mUnkC4.c_str(), mUnk104.c_str());
-    memcpy(mUnk160.bannerTexture, mUnk58.GetBuffer(), sizeof(mUnk160.bannerTexture));
-    for (int i = 0; i < mUnkC0; i++) {
+    memset(&mBanner, 0, sizeof(mBanner));
+    NANDInitBanner(&mBanner, 0, mTitle.c_str(), mComment.c_str());
+    memcpy(mBanner.bannerTexture, mBannerFile.GetBuffer(), sizeof(mBanner.bannerTexture));
+    for (int i = 0; i < mIconNum; i++) {
         SetIcon(i);
     }
-    if (mUnkC0 < NAND_BANNER_ICON_MAX_FRAME) {
-        SET_ICON_SPEED(&mUnk160, mUnkC0, ICON_SPEED_END);
+    if (mIconNum < NAND_BANNER_ICON_MAX_FRAME) {
+        SET_ICON_SPEED(&mBanner, mIconNum, ICON_SPEED_END);
     }
-    mUnk160.flags = mUnk160.flags | mUnk144 | BANNER_FLAG_NO_COPY;
+    mBanner.flags = mBanner.flags | mAnimeFlag | BANNER_FLAG_NO_COPY;
 }
 
 void GameSaveBanner::SaveBanner() {
-    if (mUnk4C < 3) {
+    if (mState < 3) {
         return;
     }
     MakeBanner();
 
     bool isChanged = true;
     int size = GetSize();
-    if (mUnk148 != 0 && memcmp(&mUnkF200, &mUnk160, size) == 0) {
+    if (mHasLastBanner != 0 && memcmp(&mLastBanner, &mBanner, size) == 0) {
         isChanged = false;
     }
     if (isChanged) {
         char name[0x40];
         GameSaveLoadCommon::GetSaveBannerFilename(name);
-        mUnk48->Start(name, (const signed char*)&mUnk160, size, 0, 1);
+        mBackground->Start(name, (const signed char*)&mBanner, size, 0, 1);
     }
 }
 
@@ -163,9 +163,9 @@ void GameSaveBanner::SaveBanner() {
 // NandManager puts the home directory in front of such a name. The name and body are not proven.
 int GameSaveBanner::SaveRequest(int& error) {
     MakeBanner();
-    return atn::NandManager::instance_->SaveRequest("banner.bin", (const char*)&mUnk160, GetSize(), 0, error);
+    return atn::NandManager::instance_->SaveRequest("banner.bin", (const char*)&mBanner, GetSize(), 0, error);
 }
 
 void GameSaveBanner::LoopExecute() {}
 
-int GameSaveBanner::GetSize() const { return mUnkC0 * ICON_SIZE + offsetof(NANDBanner, iconTexture); }
+int GameSaveBanner::GetSize() const { return mIconNum * ICON_SIZE + offsetof(NANDBanner, iconTexture); }

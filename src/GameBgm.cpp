@@ -73,9 +73,9 @@ GameBgm* GameBgm::SetTask(atn::Task* parent) {
     return instance_;
 }
 
-GameBgm::GameBgm(atn::Task* parent) : atn::Task(parent), mState(0), mUnk7C(1), mUnk80(0), mUnk84(0), mUnk88(0), mUnkE0(0.0f) {
+GameBgm::GameBgm(atn::Task* parent) : atn::Task(parent), mState(0), mPlayerIndex(1), mIsRequested(0), mHasNext(0), mSwapPlayers(0), mPreviousVolume(0.0f) {
     for (unsigned int i = 0; i < 2; i++) {
-        mUnk74[(i + 1) % 2] = &mPlayers[i];
+        mActivePlayers[(i + 1) % 2] = &mPlayers[i];
     }
 }
 
@@ -110,28 +110,28 @@ inline void GameBgm::StopPlayer(atn::Bgm* player, int frame) {
 }
 
 void GameBgm::LoopExecute() {
-    if (mUnk84 != 0 && (mState == 6 || mState == 7)) {
-        mUnk84 = 0;
-        mUnk88 = 1;
+    if (mHasNext != 0 && (mState == 6 || mState == 7)) {
+        mHasNext = 0;
+        mSwapPlayers = 1;
         mState = 1;
     }
     if (mState == 1) {
-        if (mUnk88 != 0) {
-            mUnk88 = 0;
-            mUnk74[1] = &mPlayers[mUnk7C];
-            mUnk7C = (mUnk7C + 1) % 2;
-            mUnk74[0] = &mPlayers[mUnk7C];
+        if (mSwapPlayers != 0) {
+            mSwapPlayers = 0;
+            mActivePlayers[1] = &mPlayers[mPlayerIndex];
+            mPlayerIndex = (mPlayerIndex + 1) % 2;
+            mActivePlayers[0] = &mPlayers[mPlayerIndex];
             mPrevious = mCurrent;
             mCurrent = mNext;
         }
         if (mCurrent.mCrossFade != 0) {
             if (CanPlaySound(mCurrent.mName, 1, 1) != 0) {
-                mUnk74[0]->mFlags |= mCurrent.mUnk18 != 0;
-                LoadBgm(mUnk74[0], mCurrent.mName);
+                mActivePlayers[0]->mFlags |= mCurrent.mKeepsPosition != 0;
+                LoadBgm(mActivePlayers[0], mCurrent.mName);
                 mState = 2;
             }
         } else {
-            if (mCurrent.mNumber <= 0 && EnvSeManager::instance_ != 0 && EnvSeManager::instance_->mUnk080 != 0) {
+            if (mCurrent.mNumber <= 0 && EnvSeManager::instance_ != 0 && EnvSeManager::instance_->mStreamStopFlags != 0) {
                 EnvSeManager::instance_->fn_80360848(1, 2, mCurrent.mFrame);
             }
             bool changing = false;
@@ -141,24 +141,24 @@ void GameBgm::LoopExecute() {
             if (changing) {
                 return;
             }
-            StopPlayer(mUnk74[1], mCurrent.mFrame);
-            if (mUnk74[1]->HasFlag(1)) {
-                mUnk74[1]->ClearFlag(1);
+            StopPlayer(mActivePlayers[1], mCurrent.mFrame);
+            if (mActivePlayers[1]->HasFlag(1)) {
+                mActivePlayers[1]->ClearFlag(1);
             }
             mState = 3;
             if (mCurrent.mNumber <= 0 && fn_803CE160(0, 0, 0) == 0 &&
                 (fn_803CE278(0, 0, 0) != 0 || mPrevious.mNumber == 103) && gManager2 == 0 &&
-                EnvSeManager::instance_ != 0 && EnvSeManager::instance_->mUnk18C != 0) {
+                EnvSeManager::instance_ != 0 && EnvSeManager::instance_->mIsVolumeReduced != 0) {
                 EnvSeManager::instance_->RestoreVolumeNow(mCurrent.mFrame);
             }
         }
     } else if (mState == 2) {
-        if (mUnk74[0]->fn_8004B0E4() == 0 && mUnk80 != 0) {
-            mUnk74[0]->Start(mCurrent.mVolume, mCurrent.mFrame);
+        if (mActivePlayers[0]->fn_8004B0E4() == 0 && mIsRequested != 0) {
+            mActivePlayers[0]->Start(mCurrent.mVolume, mCurrent.mFrame);
             if (mCurrent.mCrossFade != 0) {
-                StopPlayer(mUnk74[1], mCurrent.mFrame > 15 ? mCurrent.mFrame : 15);
-                if (mUnk74[1]->HasFlag(1)) {
-                    mUnk74[1]->ClearFlag(1);
+                StopPlayer(mActivePlayers[1], mCurrent.mFrame > 15 ? mCurrent.mFrame : 15);
+                if (mActivePlayers[1]->HasFlag(1)) {
+                    mActivePlayers[1]->ClearFlag(1);
                 }
                 mState = 5;
             } else {
@@ -170,20 +170,20 @@ void GameBgm::LoopExecute() {
                     EnvSeManager::instance_->fn_80360848(0, 2, mCurrent.mFrame);
                 } else {
                     EnvSeManager::instance_->fn_80360848(1, 2, mCurrent.mFrame);
-                    if (EnvSeManager::instance_->mUnk18C == 0) {
+                    if (EnvSeManager::instance_->mIsVolumeReduced == 0) {
                         EnvSeManager::instance_->ReduceVolumeNow(mCurrent.mFrame);
                     }
                 }
             }
         }
     } else if (mState == 3) {
-        if (mUnk74[1]->mHandle.IsFading() == 0) {
-            mUnk74[1]->mHandle.Release();
+        if (mActivePlayers[1]->mHandle.IsFading() == 0) {
+            mActivePlayers[1]->mHandle.Release();
             if (mCurrent.mNumber > 0) {
                 const char* name = mCurrent.mName;
                 if (CanPlaySound(name, 1, 1) != 0) {
-                    mUnk74[0]->mFlags |= mCurrent.mUnk18 != 0;
-                    LoadBgm(mUnk74[0], name);
+                    mActivePlayers[0]->mFlags |= mCurrent.mKeepsPosition != 0;
+                    LoadBgm(mActivePlayers[0], name);
                     mState = 2;
                 }
             } else {
@@ -191,28 +191,28 @@ void GameBgm::LoopExecute() {
             }
         }
     } else if (mState == 4) {
-        if (mUnk74[0]->mHandle.IsFading() == 0) {
+        if (mActivePlayers[0]->mHandle.IsFading() == 0) {
             mState = 6;
         }
     } else if (mState == 5) {
-        if (mUnk74[0]->mHandle.IsFading() == 0 && mUnk74[1]->mHandle.IsFading() == 0) {
-            mUnk74[1]->mHandle.Release();
+        if (mActivePlayers[0]->mHandle.IsFading() == 0 && mActivePlayers[1]->mHandle.IsFading() == 0) {
+            mActivePlayers[1]->mHandle.Release();
             mState = 6;
         }
     } else if (mState == 6) {
-        if (mUnk74[0]->mHandle.IsAttachedSound() == 0) {
+        if (mActivePlayers[0]->mHandle.IsAttachedSound() == 0) {
             ChangeBgm(0, 1.0f, 0, 0, 0);
-            mUnk80 = 0;
+            mIsRequested = 0;
         }
         if (EnvSeManager::instance_ != 0) {
             if (fn_803CE160(0, 0, 0) != 0 || (fn_803CE278(0, 0, 0) == 0 && mCurrent.mNumber != 103) ||
                 gManager2 != 0) {
-                if (EnvSeManager::instance_->mUnk080 == 0) {
+                if (EnvSeManager::instance_->mStreamStopFlags == 0) {
                     EnvSeManager::instance_->fn_80360848(0, 2, mCurrent.mFrame);
                 }
-            } else if (EnvSeManager::instance_->mUnk080 != 0) {
+            } else if (EnvSeManager::instance_->mStreamStopFlags != 0) {
                 EnvSeManager::instance_->fn_80360848(1, 2, mCurrent.mFrame);
-                if (EnvSeManager::instance_->mUnk18C == 0) {
+                if (EnvSeManager::instance_->mIsVolumeReduced == 0) {
                     EnvSeManager::instance_->ReduceVolumeNow(mCurrent.mFrame);
                 }
             }
@@ -246,29 +246,29 @@ void GameBgm::LoadBgm(atn::Bgm* player, const char* name) {
 }
 
 bool GameBgm::IsPaused() const {
-    if (mUnk74[0] != 0 && mUnk74[0]->mHandle.IsAttachedSound() != 0 && mUnk74[0]->mHandle.IsPaused() != 0) {
+    if (mActivePlayers[0] != 0 && mActivePlayers[0]->mHandle.IsAttachedSound() != 0 && mActivePlayers[0]->mHandle.IsPaused() != 0) {
         return true;
     }
-    if (mUnk74[1] != 0 && mUnk74[1]->mHandle.IsAttachedSound() != 0 && mUnk74[1]->mHandle.IsPaused() != 0) {
+    if (mActivePlayers[1] != 0 && mActivePlayers[1]->mHandle.IsAttachedSound() != 0 && mActivePlayers[1]->mHandle.IsPaused() != 0) {
         return true;
     }
     return false;
 }
 
 void GameBgm::SetPause(int pause, unsigned int flags, int fadeFrames) {
-    if (mUnk74[0] != 0 && mUnk74[0]->mHandle.IsAttachedSound() != 0) {
-        mUnk74[0]->mHandle.SetPause(pause, flags, fadeFrames);
+    if (mActivePlayers[0] != 0 && mActivePlayers[0]->mHandle.IsAttachedSound() != 0) {
+        mActivePlayers[0]->mHandle.SetPause(pause, flags, fadeFrames);
     }
-    if (mUnk74[1] != 0 && mUnk74[1]->mHandle.IsAttachedSound() != 0) {
-        mUnk74[1]->mHandle.SetPause(pause, flags, fadeFrames);
+    if (mActivePlayers[1] != 0 && mActivePlayers[1]->mHandle.IsAttachedSound() != 0) {
+        mActivePlayers[1]->mHandle.SetPause(pause, flags, fadeFrames);
     }
 }
 
 void GameBgm::SetVolume(float volume, int frame) {
-    mUnkE0 = mCurrent.mVolume;
+    mPreviousVolume = mCurrent.mVolume;
     mCurrent.mVolume = volume;
-    if (mUnk74[0] != 0) {
-        mUnk74[0]->mHandle.SetVolume(volume, frame);
+    if (mActivePlayers[0] != 0) {
+        mActivePlayers[0]->mHandle.SetVolume(volume, frame);
     }
 }
 
@@ -296,16 +296,16 @@ int GameBgm::ChangeBgm(int number, float volume, int frame, int crossFade, int s
         if (number <= 0 || fn_803CE160(0, 0, 0) != 0) {
             mNext.mCrossFade = 0;
         }
-        mNext.mUnk18 = fn_80207F34(number);
-        mUnk80 = 1;
-        mUnk84 = 1;
+        mNext.mKeepsPosition = fn_80207F34(number);
+        mIsRequested = 1;
+        mHasNext = 1;
         return 1;
     }
     mCurrent.mNumber = number;
     mCurrent.mVolume = volume;
     mCurrent.mFrame = frame;
     SetVolume(volume, frame);
-    mUnk84 = 0;
+    mHasNext = 0;
     return 0;
 }
 
@@ -313,12 +313,12 @@ void GameBgm::StopTownBgm(int mapType, int mapId, int mapSubId) {
     if (GameTask::instance_ == 0 || GameTask::instance_->GetCurrentMap() == 0) {
         return;
     }
-    if (mUnk84 == 0 && mCurrent.mNumber > 0) {
+    if (mHasNext == 0 && mCurrent.mNumber > 0) {
         MapTask* map = GameTask::instance_->GetCurrentMap();
         if (mapType == map->mType && mapId == map->mId) {
             return;
         }
-        if (mUnk84 == 0 && (mCurrent.mNumber == 401 || mCurrent.mNumber == 501)) {
+        if (mHasNext == 0 && (mCurrent.mNumber == 401 || mCurrent.mNumber == 501)) {
             ChangeBgm(0, 1.0f, 45, 1, 0);
         }
     }
@@ -341,8 +341,8 @@ void GameBgm::SaveToFlags() {
     }
     int number = 0;
     float volume = 1.0f;
-    if (GameTask::instance_->mScene->mUnk140 == 0) {
-        if (mUnk84 != 0) {
+    if (GameTask::instance_->mScene->mBgmBox == 0) {
+        if (mHasNext != 0) {
             number = mNext.mNumber;
             volume = mNext.mVolume;
         } else {

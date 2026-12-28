@@ -82,7 +82,7 @@ inline void Em303KrakenFootMp::Move() {
     atn::Vector3 rotation = mRotation;
     if (mCtrlMode == 7) {
         mPointMove.Update();
-        atn::Vector3 move = mPointMove.mUnk58;
+        atn::Vector3 move = mPointMove.mMoveVector;
         power = move.GetLength();
         if (power > 0.0001f) {
             rotation = atn::GetRotationFromDirection(move.GetNormalize());
@@ -276,7 +276,7 @@ void Em303KrakenFootMp::UpdateActionMode() {
         mAIData.mTarget = mTarget;
     }
     mActionTimer++;
-    if (mAIData.mUnkC0 == 0 || mTarget == 0) {
+    if (mAIData.mBattleMode == 0 || mTarget == 0) {
         switch (mActionMode) {
         case 2:
             ControlDead();
@@ -337,7 +337,7 @@ void Em303KrakenFootMp::Damaged(AttackInfo& info, int a) {
     if (mActionMode == 7) {
         return;
     }
-    if (info.mUnk44 == 1) {
+    if (info.mKind == 1) {
         return;
     }
     ApplyDamage(info);

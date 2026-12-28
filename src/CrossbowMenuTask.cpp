@@ -36,9 +36,9 @@ CrossbowMenuTask* CrossbowMenuTask::SetTask(atn::Task* parent) {
 }
 
 CrossbowMenuTask::CrossbowMenuTask(atn::Task* parent)
-    : atn::Task(parent), mUnk150(0), mUnk154(1), mUnk158(101), mUnk15C(1), mUnk160(1) {
-    mUnk48 = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_bowgun_select.d2a", 0);
-    mUnk48->SetTaskPause(1);
+    : atn::Task(parent), mCursor(0), mIsDirty(1), mDefaultItemId(101), mAnimeKind(1), mIsSingle(1) {
+    mLayout = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_bowgun_select.d2a", 0);
+    mLayout->SetTaskPause(1);
 }
 
 CrossbowMenuTask::~CrossbowMenuTask() {
@@ -51,37 +51,37 @@ bool CrossbowMenuTask::Query() {
     if (!IsChildTaskAllQueried()) {
         return false;
     }
-    mUnk48->SetTaskPause(0);
-    mUnk48->SetTimerStep(0.0f);
-    mUnk48->SetLoop(0);
+    mLayout->SetTaskPause(0);
+    mLayout->SetTimerStep(0.0f);
+    mLayout->SetLoop(0);
     MakeItemList();
     return true;
 }
 
 void CrossbowMenuTask::MakeItemList() {
-    mUnk158 = GameTask::instance_->GetGlobalFlag(0x6D);
-    if (mUnk158 == 0) {
-        mUnk158 = 101;
-    } else if (mUnk160 != 0) {
-        mUnk150 = 0;
+    mDefaultItemId = GameTask::instance_->GetGlobalFlag(0x6D);
+    if (mDefaultItemId == 0) {
+        mDefaultItemId = 101;
+    } else if (mIsSingle != 0) {
+        mCursor = 0;
     }
     mItemIds.clear();
-    mUnk160 = 1;
+    mIsSingle = 1;
     const ArrowSet* arrowSet = GetArrowSet(GameTask::instance_->GetGlobalFlag(0x64));
     if (arrowSet == 0 || arrowSet->mItemIds.size() == 0) {
-        mItemIds.push_back(mUnk158);
+        mItemIds.push_back(mDefaultItemId);
         for (int i = 0; i < db::GetSkillNum(); i++) {
             int itemId = Inventory::Order()->fn_804446BC(5, db::GetSkillList()[i].mId);
-            if (itemId != 0 && itemId != mUnk158) {
+            if (itemId != 0 && itemId != mDefaultItemId) {
                 mItemIds.push_back(itemId);
-                mUnk160 = 0;
+                mIsSingle = 0;
             }
         }
         mItemIds.push_back(412);
     } else {
         int found = 0;
         for (unsigned int i = 0; i < arrowSet->mItemIds.size(); i++) {
-            if (mUnk158 == arrowSet->mItemIds[i]) {
+            if (mDefaultItemId == arrowSet->mItemIds[i]) {
                 mItemIds.insert(mItemIds.begin(), arrowSet->mItemIds[i]);
                 found = 1;
             } else {
@@ -89,19 +89,19 @@ void CrossbowMenuTask::MakeItemList() {
             }
         }
         if (!found && !mItemIds.empty()) {
-            mUnk158 = mItemIds[0];
+            mDefaultItemId = mItemIds[0];
         }
     }
 }
 
 void CrossbowMenuTask::ResetCursor() {
-    mUnk150 = 0;
+    mCursor = 0;
 }
 
 void CrossbowMenuTask::LoopExecute() {
-    if (mUnk154 != 0) {
+    if (mIsDirty != 0) {
         MakeItemList();
-        mUnk154 = 0;
+        mIsDirty = 0;
     }
     int count = 1;
     for (unsigned int i = 1; i < mItemIds.size(); i++) {
@@ -110,61 +110,61 @@ void CrossbowMenuTask::LoopExecute() {
             count++;
         }
     }
-    mUnk160 = count <= 1;
-    if (mUnk15C == 1) {
-        if (mUnk48->GetTimer() >= 10.0f) {
-            mUnk15C = 0;
-            mUnk48->SetTimer(10.0f);
-            mUnk48->SetTimerStep(0.0f);
+    mIsSingle = count <= 1;
+    if (mAnimeKind == 1) {
+        if (mLayout->GetTimer() >= 10.0f) {
+            mAnimeKind = 0;
+            mLayout->SetTimer(10.0f);
+            mLayout->SetTimerStep(0.0f);
         }
-    } else if (mUnk15C == 2) {
-        if (mUnk48->GetTimer() >= 15.0f) {
-            mUnk15C = 0;
-            mUnk48->SetTimer(10.0f);
-            mUnk48->SetTimerStep(0.0f);
+    } else if (mAnimeKind == 2) {
+        if (mLayout->GetTimer() >= 15.0f) {
+            mAnimeKind = 0;
+            mLayout->SetTimer(10.0f);
+            mLayout->SetTimerStep(0.0f);
         }
-    } else if (mUnk15C == 3) {
-        if (mUnk48->GetTimer() >= 20.0f) {
-            mUnk15C = 0;
-            mUnk48->SetTimer(10.0f);
-            mUnk48->SetTimerStep(0.0f);
+    } else if (mAnimeKind == 3) {
+        if (mLayout->GetTimer() >= 20.0f) {
+            mAnimeKind = 0;
+            mLayout->SetTimer(10.0f);
+            mLayout->SetTimerStep(0.0f);
         }
     }
 }
 
 void CrossbowMenuTask::Draw() {
-    if (mItemIds.empty() || mUnk154 != 0) {
+    if (mItemIds.empty() || mIsDirty != 0) {
         return;
     }
-    if (mUnk15C == 2) {
+    if (mAnimeKind == 2) {
         MoveSelection(-1, 0);
-        SetArrowSlot(mUnk150, 1);
+        SetArrowSlot(mCursor, 1);
         MoveSelection(1, 0);
-        SetArrowSlot(mUnk150, 2);
+        SetArrowSlot(mCursor, 2);
         MoveSelection(1, 0);
-        SetArrowSlot(mUnk150, 3);
+        SetArrowSlot(mCursor, 3);
         MoveSelection(1, 0);
-        SetArrowSlot(mUnk150, 4);
+        SetArrowSlot(mCursor, 4);
         MoveSelection(-1, 0);
         MoveSelection(-1, 0);
     } else {
         MoveSelection(-1, 0);
         MoveSelection(-1, 0);
-        SetArrowSlot(mUnk150, 1);
+        SetArrowSlot(mCursor, 1);
         MoveSelection(1, 0);
-        SetArrowSlot(mUnk150, 2);
+        SetArrowSlot(mCursor, 2);
         MoveSelection(1, 0);
-        SetArrowSlot(mUnk150, 3);
+        SetArrowSlot(mCursor, 3);
         MoveSelection(1, 0);
-        SetArrowSlot(mUnk150, 4);
+        SetArrowSlot(mCursor, 4);
         MoveSelection(-1, 0);
     }
-    if (mUnk160 != 0) {
-        mUnk48->GetVars().SetVariableFloat("multiArrow", 0.0f);
+    if (mIsSingle != 0) {
+        mLayout->GetVars().SetVariableFloat("multiArrow", 0.0f);
     } else {
-        mUnk48->GetVars().SetVariableFloat("multiArrow", 1.0f);
+        mLayout->GetVars().SetVariableFloat("multiArrow", 1.0f);
     }
-    if (mItemIds[mUnk150] == 412) {
+    if (mItemIds[mCursor] == 412) {
         GameUI::instance_->mIsRotateRingShown = 1;
     }
 }
@@ -187,9 +187,9 @@ void CrossbowMenuTask::SetArrowSlot(int index, int slot) {
     }
     int num = Inventory::instance_->GetItemNum(mItemIds[index]);
     ArrowIcon icon = GetArrowIcon(item);
-    mUnk48->GetVars().SetVariableFloat(showIcon, icon.mIndex < 0 ? 0.0f : 1.0f);
-    mUnk48->GetVars().SetVariableFloat(iconIndex, (float)icon.mIndex);
-    mUnk48->SetVColorRGB(iconColor, 255.0f * icon.mColor.r, 255.0f * icon.mColor.g, 255.0f * icon.mColor.b);
+    mLayout->GetVars().SetVariableFloat(showIcon, icon.mIndex < 0 ? 0.0f : 1.0f);
+    mLayout->GetVars().SetVariableFloat(iconIndex, (float)icon.mIndex);
+    mLayout->SetVColorRGB(iconColor, 255.0f * icon.mColor.r, 255.0f * icon.mColor.g, 255.0f * icon.mColor.b);
     char numStr[32];
     sprintf(numStr, "%d", num);
     if (fn_80211734(item) != 0) {
@@ -217,57 +217,57 @@ void CrossbowMenuTask::SetArrowSlot(int index, int slot) {
             atn::swprintf(nameBuf, L"%s", skill->mName);
         }
     }
-    mUnk48->GetVars().SetVariableString(arrowName, nameBuf);
-    mUnk48->SetVString(arrowNum, numStr);
+    mLayout->GetVars().SetVariableString(arrowName, nameBuf);
+    mLayout->SetVString(arrowNum, numStr);
 }
 
 void CrossbowMenuTask::Open() {
-    mUnk154 = 1;
-    mUnk48->SetTimer(0.0f);
-    mUnk48->SetTimerStep(1.0f);
-    mUnk15C = 1;
+    mIsDirty = 1;
+    mLayout->SetTimer(0.0f);
+    mLayout->SetTimerStep(1.0f);
+    mAnimeKind = 1;
 }
 
 void CrossbowMenuTask::MoveSelection(int step, int animate) {
-    if (animate != 0 && mUnk160 != 0) {
+    if (animate != 0 && mIsSingle != 0) {
         return;
     }
     if (step != 0) {
         int dir = step > 0 ? 1 : -1;
         if (animate != 0) {
             if (dir < 0) {
-                mUnk15C = 2;
-                mUnk48->SetTimerStep(1.0f);
-                mUnk48->SetTimer(10.0f);
+                mAnimeKind = 2;
+                mLayout->SetTimerStep(1.0f);
+                mLayout->SetTimer(10.0f);
             } else if (dir > 0) {
-                mUnk15C = 3;
-                mUnk48->SetTimerStep(1.0f);
-                mUnk48->SetTimer(15.0f);
+                mAnimeKind = 3;
+                mLayout->SetTimerStep(1.0f);
+                mLayout->SetTimer(15.0f);
             }
         }
         for (unsigned int i = 0; i < mItemIds.size(); i++) {
-            mUnk150 += dir;
-            if (mUnk150 < 0) {
-                mUnk150 = mItemIds.size() - 1;
+            mCursor += dir;
+            if (mCursor < 0) {
+                mCursor = mItemIds.size() - 1;
             }
-            if ((unsigned int)mUnk150 >= mItemIds.size()) {
-                mUnk150 = 0;
+            if ((unsigned int)mCursor >= mItemIds.size()) {
+                mCursor = 0;
             }
-            if (mUnk150 == 0) {
+            if (mCursor == 0) {
                 return;
             }
-            const db::Item* item = db::GetItem(mItemIds[mUnk150]);
+            const db::Item* item = db::GetItem(mItemIds[mCursor]);
             if (item != 0 && (fn_80211734(item) != 0 || Inventory::instance_->GetItemNum(item->mId) > 0)) {
                 return;
             }
         }
     }
-    mUnk150 = 0;
+    mCursor = 0;
 }
 
 int CrossbowMenuTask::GetSelectedSkillId() const {
     int skillId = -1;
-    int itemId = mItemIds[mUnk150];
+    int itemId = mItemIds[mCursor];
     if (itemId != 0 && Inventory::instance_->GetItemNum(itemId) > 0) {
         const db::Item* item = db::GetItem(itemId);
         skillId = item->mSkillId;
@@ -279,7 +279,7 @@ int CrossbowMenuTask::GetSelectedSkillId() const {
 }
 
 void CrossbowMenuTask::UseSelectedArrow() {
-    int itemId = mItemIds[mUnk150];
+    int itemId = mItemIds[mCursor];
     if (itemId != 0) {
         const db::Item* item = db::GetItem(itemId);
         if (item != 0 && fn_80211734(item) == 0) {

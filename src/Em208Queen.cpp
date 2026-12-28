@@ -138,7 +138,7 @@ bool Em208Queen::Query() {
         mUiPointSlash->SetTaskPause(0);
         mUiPointSlash->FreezeTask();
         mUiPointSlash->SetLoop(0);
-        mPointMove.SetUnkA0(1);
+        mPointMove.SetMovePointType(1);
         return true;
     }
     return false;
@@ -203,7 +203,7 @@ void Em208Queen::LoopExecute() {
     }
     mPrevTarget = mTarget;
     mTarget = mAIData.mTarget;
-    if (mAIData.mUnkC0 == 0 || mTarget == 0) {
+    if (mAIData.mBattleMode == 0 || mTarget == 0) {
         SetControlMode(3);
     } else if (mTarget != 0) {
         switch (mActionMode) {
@@ -275,7 +275,7 @@ void Em208Queen::LoopExecute() {
 
 void Em208Queen::Draw() {
     DrawRegister();
-    if (mAIData.mUnkC0 != 0) {
+    if (mAIData.mBattleMode != 0) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         if (mActionMode == 10 && mMouthChara != player) {
             if (mUiPointSlash->IsFreezeTask()) {
@@ -309,26 +309,26 @@ void Em208Queen::Draw() {
 
 void Em208Queen::Damaged(AttackInfo& info, int a) {
     if (info.mAttacker == this) {
-        info.mUnk64.mAmount = 0;
-        info.mUnk84 = 2;
-        info.mUnk88 = -1;
-        info.mUnk90 = 0;
-        info.mUnk8C = 0;
+        info.mResult.mAmount = 0;
+        info.mEffectKind = 2;
+        info.mHitEffectType = -1;
+        info.mIsPopupShown = 0;
+        info.mIsHateAdded = 0;
         return;
     }
-    info.mUnk10 *= 0.0f;
-    if (IsDropSkill(info.mSkill) && info.mUnk40 == 1 && mActionMode == 10) {
-        info.mUnk0C |= 0x880;
+    info.mForce *= 0.0f;
+    if (IsDropSkill(info.mSkill) && info.mDamageSphereNo == 1 && mActionMode == 10) {
+        info.mFlags |= 0x880;
     }
     if (mActionMode == 14) {
-        info.mUnk0C |= 0x80;
+        info.mFlags |= 0x80;
     }
     ApplyDamage(info);
     DamagedSub(info);
 }
 
 void Em208Queen::DamagedSub(AttackInfo& info) {
-    float oldRate = (mStatus.mHP + info.mUnk64.mAmount) / mStatus.mBaseParam.mMaxHP;
+    float oldRate = (mStatus.mHP + info.mResult.mAmount) / mStatus.mBaseParam.mMaxHP;
     float rate = mStatus.mHP / mStatus.mBaseParam.mMaxHP;
     float limit = 0.0f;
     switch (mHpLimitCount) {
@@ -346,7 +346,7 @@ void Em208Queen::DamagedSub(AttackInfo& info) {
         mHpLimitReached = 1;
         mHpLimitCount++;
     }
-    if (IsDropSkill(info.mSkill) && info.mUnk40 == 1 && mActionMode == 10) {
+    if (IsDropSkill(info.mSkill) && info.mDamageSphereNo == 1 && mActionMode == 10) {
         StartDown();
     }
     if (IsUnkI()) {
@@ -417,7 +417,7 @@ void Em208Queen::UpdateMove() {
     atn::Vector3 rotation = mRotation;
     if (mCtrlMode == 7) {
         mPointMove.Update();
-        atn::Vector3 move = mPointMove.mUnk58;
+        atn::Vector3 move = mPointMove.mMoveVector;
         if (mActionMode == 15) {
             rate *= 3.5f;
             speed = move.GetLength();

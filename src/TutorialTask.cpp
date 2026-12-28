@@ -65,7 +65,7 @@ TutorialTask* TutorialTask::SetTask(atn::Task* parent, int id, CharaTask* chara)
 // 0x805B9FC8
 TutorialTask::TutorialTask(atn::Task* parent, int id, CharaTask* chara)
     : atn::Task(parent), mId(id), mInfo(db::GetTutorialInfo(id)), mChara(chara), mTimer(0.0f), mState(STATE_LOAD),
-      mLoading(1), mPage(0), mUnk5B4(0), mUnk5B8(0), mUnk5BC(0), mUnk5C0(0) {
+      mLoading(1), mPage(0), mUsePointer(0), mUnk5B8(0), mShowHelp(0), mIsMovieShown(0) {
     char path[0x100];
     sprintf(path, "database/tutorial/%s", mInfo->mFileName.c_str());
     mFile.LoadRequest(path);
@@ -101,9 +101,9 @@ bool TutorialTask::Query() {
                     page.mLayout->SetVString("comment", mInfo->mComment.c_str());
                     if (page.mVideo != 0) {
                         page.mLayout->GetVars().SetVariableString("string0009(1)(1)",
-                                                                       GetMenuText(0, page.mUnk44));
+                                                                       GetMenuText(0, page.mFirstTextNo));
                         page.mLayout->GetVars().SetVariableString("string0009(1)",
-                                                                       GetMenuText(0, page.mUnk48));
+                                                                       GetMenuText(0, page.mSecondTextNo));
                     }
                     if (page.mMovieLayout != 0) {
                         page.mMovieLayout->FreezeTask();
@@ -147,18 +147,18 @@ void TutorialTask::Start(const atn::Camera& camera) {
 // 0x805BA938
 void TutorialTask::fn_805BA938() {
     mTimer = 0.0f;
-    mUnk5B4 = 0;
-    mUnk5C0 = 0;
+    mUsePointer = 0;
+    mIsMovieShown = 0;
     if (mPages[mPage].mType == 1) {
-        mUnk5B4 = !SetConfig::GetInstance()->fn_801231B8();
+        mUsePointer = !SetConfig::GetInstance()->fn_801231B8();
     }
     mState = STATE_PAGE;
     fn_805BC1C4();
     atn::SE::Play(sPageSound, 0.5f, 0, -1);
-    mUnk5BC = 1;
+    mShowHelp = 1;
     HomeButtonMenu::instance_->mIsEnabled = 1;
     if (mPages[mPage].mVideo != 0) {
-        mUnk5BC = 0;
+        mShowHelp = 0;
         mPages[mPage].mVideo->Open();
         mPages[mPage].mLayout->UpdateParts();
         atn::D2ARect rect = mPages[mPage].mLayout->GetRect("tt_mv");
@@ -240,11 +240,11 @@ void TutorialTask::LoopExecute() {
                 }
             }
             if (page.mVideo != 0 && page.mVideo->fn_805BB568()) {
-                mUnk5C0 = 1;
+                mIsMovieShown = 1;
             }
             int finished = page.mLayout->IsFinished();
             if (page.mType != 0 && page.mLayout->GetTimer() >= page.mLoopFrame - 1.0f) {
-                if (mUnk5B4 == 0) {
+                if (mUsePointer == 0) {
                     if (page.mLayout->GetTimer() >= 1.0f + page.mLoopFrame) {
                         page.mLayout->SetTimerStep(-1.0f);
                     } else {
@@ -274,17 +274,17 @@ void TutorialTask::LoopExecute() {
                     if (Config::Order()->GetKeyInput().Press(0x26)) {
                         SetConfig::GetInstance()->fn_80122280().mAttackType = 1;
                     }
-                    mUnk5B4 = !SetConfig::GetInstance()->fn_801231B8();
+                    mUsePointer = !SetConfig::GetInstance()->fn_801231B8();
                 }
                 int close = 0;
                 if (page.mVideo != 0) {
-                    if (mUnk5BC == 0) {
+                    if (mShowHelp == 0) {
                         if (Config::Order()->GetKeyInput().Press(0x29)) {
-                            mUnk5BC = 1;
+                            mShowHelp = 1;
                         }
                         if (atn::Keyboard::Order() != 0 &&
                             atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 0xF1B1)) {
-                            mUnk5BC = 1;
+                            mShowHelp = 1;
                         }
                     } else {
                         if (Config::Order()->GetKeyInput().Press(0x2A)) {
@@ -294,7 +294,7 @@ void TutorialTask::LoopExecute() {
                             atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 0xF1B1)) {
                             close = 1;
                         } else if (Config::Order()->GetKeyInput().Press(1)) {
-                            mUnk5BC = 0;
+                            mShowHelp = 0;
                         }
                     }
                 } else {
@@ -306,10 +306,10 @@ void TutorialTask::LoopExecute() {
                         close = 1;
                     }
                 }
-                if (mUnk5C0 != 0) {
-                    mUnk5BC = 1;
+                if (mIsMovieShown != 0) {
+                    mShowHelp = 1;
                 }
-                if (mUnk5BC != 0 && MenuCommonTask::GetInstance() != 0) {
+                if (mShowHelp != 0 && MenuCommonTask::GetInstance() != 0) {
                     if (page.mVideo != 0) {
                         MenuCommonTask::GetInstance()->AddButtonHint(7, atn::constant::VEC3_ZERO, 0);
                     } else {
@@ -404,8 +404,8 @@ void TutorialTask::fn_805BB658() {
                     }
                 }
                 page.mVideo = new (MEMORY_TAG_6, "", "", 0) atn::VideoTHP(path.c_str());
-                page.mUnk44 = atoi(csv.GetNextCell());
-                page.mUnk48 = atoi(csv.GetNextCell());
+                page.mFirstTextNo = atoi(csv.GetNextCell());
+                page.mSecondTextNo = atoi(csv.GetNextCell());
                 std::string layout = "mv_" + atn::FileChangeExtension(name, "d2b");
                 page.mMovieLayout = atn::D2A_Task::SetTask(this, layout.c_str(), 0);
                 page.mMovieLayout->SetTaskPause(1);
@@ -514,7 +514,7 @@ TutorialPopup* TutorialPopup::SetTask(atn::Task* parent, int id, CharaTask* char
 // 0x805BC740
 TutorialPopup::TutorialPopup(atn::Task* parent, int id, CharaTask* chara)
     : atn::Task(parent), mId(id), mInfo(db::GetTutorialInfo(id)), mChara(chara), mTimer(0.0f), mState(STATE_LOAD),
-      mLoading(1), mPage(0), mUnkAC(0.65f), mUnkB0(0) {
+      mLoading(1), mPage(0), mTimerStep(0.65f), mShadow(0) {
     char path[0x100];
     if (atn::FileGetExtension(mInfo->mFileName.c_str()) == "d2b") {
         sprintf(path, "database/tutorial/tutorial_popup_temp.csv");
@@ -523,8 +523,8 @@ TutorialPopup::TutorialPopup(atn::Task* parent, int id, CharaTask* chara)
     }
     mFile.LoadRequest(path);
     if (id != 0x8E) {
-        mUnkB0 = atn::D2A_Task::SetTask(this, "tips_shd.d2a", 0);
-        mUnkB0->SetTaskPause(1);
+        mShadow = atn::D2A_Task::SetTask(this, "tips_shd.d2a", 0);
+        mShadow->SetTaskPause(1);
     }
 }
 
@@ -553,16 +553,16 @@ bool TutorialPopup::Query() {
                 page.mLayout->GetVars().SetVariablePos("basePoint", y, 1);
             }
         }
-        if (mUnkB0 != 0) {
-            mUnkB0->SetTaskPause(0);
-            mUnkB0->SetTimerStep(0.0f);
-            mUnkB0->SetLoop(0);
-            mUnkB0->SetTimer(0.0f);
-            mUnkB0->GetVars().SetVariablePos("basePoint", y, 1);
+        if (mShadow != 0) {
+            mShadow->SetTaskPause(0);
+            mShadow->SetTimerStep(0.0f);
+            mShadow->SetLoop(0);
+            mShadow->SetTimer(0.0f);
+            mShadow->GetVars().SetVariablePos("basePoint", y, 1);
             atn::Font* font = atn::Font::Order();
             float width = font->GetFontSizeUnicode(15.0f, GetMenuText(0, 0x895472), true, 1, 0.0f);
-            mUnkB0->GetVars().SetVariablePos("pos0011(1)", 445.0f - width, 0);
-            mUnkB0->GetVars().SetVariablePos("pos0002(1)", 404.0f - width, 0);
+            mShadow->GetVars().SetVariablePos("pos0011(1)", 445.0f - width, 0);
+            mShadow->GetVars().SetVariablePos("pos0002(1)", 404.0f - width, 0);
         }
         for (unsigned int i = 0; i < mPages.size(); i++) {
             PageInfo& page = mPages[i];
@@ -604,7 +604,7 @@ void TutorialPopup::LoopExecute() {
         }
         break;
     case STATE_WAIT:
-        mTimer += mUnkAC;
+        mTimer += mTimerStep;
         if (atn::Keyboard::instance_ != 0 && atn::Keyboard::instance_->Press(atn::Keyboard::PORT_0, 0xF1B1)) {
             mTimer = page.mFrame;
         }
@@ -622,8 +622,8 @@ void TutorialPopup::LoopExecute() {
         }
         break;
     }
-    if (mUnkB0 != 0) {
-        mUnkB0->SetTimer(page.mLayout->GetTimer());
+    if (mShadow != 0) {
+        mShadow->SetTimer(page.mLayout->GetTimer());
     }
 }
 

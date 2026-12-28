@@ -112,7 +112,7 @@ bool DialogHead::Query() {
         mCameraOffset.y = MIN(1.6f, -(mHeadPosition.y - 15.771023f) * 0.3f);
         SetSide(0);
         mBlinkTime = rand() % 90;
-        mFaceControl.mUnk7C = 0.5f;
+        mFaceControl.mHeadWeight = 0.5f;
         return true;
     }
     return false;

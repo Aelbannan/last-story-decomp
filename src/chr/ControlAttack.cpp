@@ -858,7 +858,7 @@ int ControlAttackLastOne::Execute() {
         if (mBgmLowered && !mBgmRestored) {
             mBgmRestored = true;
             if (mOwner->mType == 0 && GameBgm::instance_ != 0) {
-                GameBgm::instance_->SetVolume(GameBgm::instance_->mUnkE0, 30);
+                GameBgm::instance_->SetVolume(GameBgm::instance_->mPreviousVolume, 30);
             }
         }
     } else if (frame >= 23.0f) {
@@ -913,7 +913,7 @@ int ControlAttackLastOne::Execute() {
 void ControlAttackLastOne::Cancel() {
     atn::RenderConfig::instance_->mFrameSpeed = 1.0f;
     if (mBgmLowered && !mBgmRestored && GameBgm::instance_ != 0) {
-        GameBgm::instance_->SetVolume(GameBgm::instance_->mUnkE0, 30);
+        GameBgm::instance_->SetVolume(GameBgm::instance_->mPreviousVolume, 30);
     }
 }
 

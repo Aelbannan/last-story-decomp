@@ -8,6 +8,7 @@
 #include "db/BattleEffSe.h"
 
 // The files of one record of battle_eff_se_table.csv, sizeof 0x48. The type name is descriptive.
+// The names of the members are descriptive, unless a comment says something else.
 struct BattleEffSeFiles {
     BattleEffSeFiles() : mData(0), mLoaded(0) {}  // 0x800EF6BC
 
@@ -21,8 +22,8 @@ struct BattleEffSeFiles {
             mLoopEfp.Destroy();
             mBulletEff.Destroy();
             mExplodeEfp.Destroy();
-            mUnk34.Release();
-            mUnk3C.Release();
+            mCamera0.Release();
+            mCamera1.Release();
         }
     }
     bool IsLoading() {
@@ -38,10 +39,10 @@ struct BattleEffSeFiles {
         if (mExplodeEfp.IsLoading()) {
             return true;
         }
-        if (mUnk34.IsLoading()) {
+        if (mCamera0.IsLoading()) {
             return true;
         }
-        return mUnk3C.IsLoading();
+        return mCamera1.IsLoading();
     }
 
     const db::BattleEffSe* mData;  // +0x00
@@ -49,8 +50,8 @@ struct BattleEffSeFiles {
     atn::EfpFile mLoopEfp;     // +0x10, from db::BattleEffSe::mLoopEfp
     atn::EffFile mBulletEff;   // +0x1C, from db::BattleEffSe::mBulletEff, effect of a bullet
     atn::EfpFile mExplodeEfp;  // +0x28, from db::BattleEffSe::mExplodeEfp
-    atn::LH_Xsca mUnk34;       // +0x34, from db::BattleEffSe::mCamera0, camera of a special attack
-    atn::LH_Xsca mUnk3C;       // +0x3C, from db::BattleEffSe::mCamera1, camera of a special attack
+    atn::LH_Xsca mCamera0;     // +0x34, from db::BattleEffSe::mCamera0, camera of a special attack
+    atn::LH_Xsca mCamera1;     // +0x3C, from db::BattleEffSe::mCamera1, camera of a special attack
     int mLoaded;               // +0x44
 };
 

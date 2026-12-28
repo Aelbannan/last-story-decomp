@@ -93,7 +93,7 @@ inline void LemonBucket::ResetLemons() {
 }
 
 void LemonBucket::LoopExecute() {
-    if (mPoint->mUnk7C == 0) {
+    if (mPoint->mEnable == 0) {
         ResetLemons();
         return;
     }
@@ -159,7 +159,7 @@ void LemonBucket::CreateLemon() {
 }
 
 void LemonBucket::Draw() {
-    if (mPoint->mUnk7C != 0 && Config::instance_->mDrawMap != 0 && mState != 5) {
+    if (mPoint->mEnable != 0 && Config::instance_->mDrawMap != 0 && mState != 5) {
         atn::Vector3 diff = atn::RenderManager::instance_->mCamera.GetPosition() - mPosition;
         if (diff.GetSquareLength() > 62500.0f) {
             return;

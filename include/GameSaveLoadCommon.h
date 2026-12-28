@@ -9,6 +9,7 @@
 #include "atn/Task.h"
 
 // Header of one save slot, sizeof 0xB8. Constructor 0x803BE8B4. The name is from LastWorld_tools.rso.
+// The names of the members are descriptive, unless a comment says something else.
 class GameSaveDataHeader {
 public:
     enum { VERSION = 15, MEMBER_MAX = 7 };
@@ -37,10 +38,10 @@ public:
     OSCalendarTime mTime;        // +0x08
     GameSceneSaveData::MapInfo mMapNo;  // +0x30
     MemberList mMembers;         // +0x38
-    int mUnk70;                  // +0x70, GameTask::mPlayTime: time played in frames, 30 a second (0x8011A29C)
+    int mPlayTime;                  // +0x70, GameTask::mPlayTime: time played in frames, 30 a second (0x8011A29C)
     int mSceneNo;                // +0x74, the act is this / 100000 (0x80119FD4)
-    int mUnk78;                  // +0x78, global flag 283
-    int mUnk7C;                  // +0x7C, global flag 285
+    int mIsClear;                // +0x78, global flag 283
+    int mStoryLogNo;             // +0x7C, global flag 285
     int mUnk80;                  // +0x80, Config::mIsDemo was set
     unsigned char mUnk84[0x30];  // +0x84, unknown
     unsigned int mCrc;           // +0xB4, checksum of everything before it
@@ -48,6 +49,7 @@ public:
 
 // Base of GameLoadTask and GameSaveTask, own members end at 0xD68. Constructor 0x803B82C0, vtable 0x8078B588.
 // The class name is from RTTI.
+// The names of the members are descriptive, unless a comment says something else.
 class GameSaveLoadCommon : public atn::Task {
 public:
     explicit GameSaveLoadCommon(atn::Task* parent);
@@ -66,18 +68,18 @@ public:
     int UpdateReadHeaders();     // 0x803B87A8, name descriptive: reads the headers, 0 when it is finished
     void DrawSlotList(const GameSaveDataHeader* headers);  // 0x803B8B08, name descriptive: draws the slot list
 
-    int mUnk48;                      // +0x48, cleared by the constructor
+    int mCursor;                     // +0x48, cleared by the constructor
     // Inlined in CampSaveLoad.cpp; the name is descriptive.
-    const GameSaveDataHeader& GetHeader(int slot) const { return mUnk4C[slot]; }
+    const GameSaveDataHeader& GetHeader(int slot) const { return mHeaders[slot]; }
 
-    GameSaveDataHeader mUnk4C[17];   // +0x4C, constructed at 0x803B8300
-    int mUnkC84;                     // +0xC84, cleared by the constructor
-    int mUnkC88;                     // +0xC88, cleared by the constructor
-    int mUnkC8C;                     // +0xC8C, cleared by the constructor
-    unsigned char mUnkC90[0x10];     // +0xC90, unknown
-    char mUnkCA0[0xC0];              // +0xCA0, buffer for one header, cleared at 0x803B87F4
-    int mUnkD60;                     // +0xD60, cleared by the constructor
-    int mUnkD64;                     // +0xD64, set to 1 by the constructor
+    GameSaveDataHeader mHeaders[17];  // +0x4C, constructed at 0x803B8300
+    int mReadState;                   // +0xC84, cleared by the constructor
+    int mReadSlot;                    // +0xC88, cleared by the constructor
+    int mLastSlot;                    // +0xC8C, cleared by the constructor
+    unsigned char mUnkC90[0x10];      // +0xC90, unknown
+    char mHeaderBuffer[0xC0];         // +0xCA0, buffer for one header, cleared at 0x803B87F4
+    int mHasHeaders;                  // +0xD60, cleared by the constructor
+    int mShowList;                    // +0xD64, set to 1 by the constructor
 };
 
 #endif  // GAMESAVELOADCOMMON_H

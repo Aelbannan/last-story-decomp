@@ -218,11 +218,11 @@ void RandomMerchant::LoopExecute() {
             fn_8068B2A0(mPrice, priceBuf, 10);
             atn::FormatStrings(textBuf, msg->mText, 3, itemName, numBuf, priceBuf);
             mMessage.mText = textBuf;
-            mMessage.mUnk34 = msg->mUnk34;
-            mMessage.mUnk30 = msg->mUnk30;
+            mMessage.mTime = msg->mTime;
+            mMessage.mWaitFrame = msg->mWaitFrame;
             mMessage.mId = msg->mId;
-            mMessage.mUnk0C = msg->mUnk0C;
-            GameUI::instance_->OpenMessage(&mMessage, mMessage.mUnk34, 7.5f);
+            mMessage.mCharaId = msg->mCharaId;
+            GameUI::instance_->OpenMessage(&mMessage, mMessage.mTime, 7.5f);
 
             if (GameTask::instance_ != 0) {
                 GameTask::instance_->SetGlobalFlagOnce(220);

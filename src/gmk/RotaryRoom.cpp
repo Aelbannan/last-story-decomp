@@ -363,7 +363,7 @@ void RotaryRoom::ParseFile() {
         if (strcmp(token, "MAP") == 0 && GetParent() != 0) {
             mMap = MapTask::SetTask(GetParent(), csv.GetNextCell());
             if (mMap != 0) {
-                mMap->mUnk0F4 = 1;
+                mMap->mIsRenderLocked = 1;
             }
         } else if (strcmp(token, "STATE") == 0 && GetParent() != 0) {
             Room& room = mRooms[atoi(csv.GetNextCell())];
@@ -417,7 +417,7 @@ void RotaryRoom::SetGimmickState(int state) {
     ScriptParam param(state);
     ScriptTrigger(&param);
     if (mStateCommand != 0) {
-        mStateCommand->mUnk58 = 1;
+        mStateCommand->mForceFrame = 1;
     }
 }
 

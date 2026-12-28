@@ -200,12 +200,12 @@ inline void EnemyTasha::StartEvent() {
 }
 
 void EnemyTasha::LoopExecute() {
-    if (mAIData.mUnkC0 == 0) {
+    if (mAIData.mBattleMode == 0) {
         mUnk54C |= 0x2000;
     } else {
         mUnk54C &= ~0x2000;
     }
-    if (mAIData.mUnkC0 == 0) {
+    if (mAIData.mBattleMode == 0) {
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
         if (player != 0 && player->mCtrlMode == 5) {
             SetEventFlag(mProvokeNotifyFlag, 0);
@@ -223,7 +223,7 @@ void EnemyTasha::LoopExecute() {
             mLastEventIndex = -1;
         }
     }
-    if (IsUnkD() && mActionMode != 6 && mAIData.mUnkC0 == 0) {
+    if (IsUnkD() && mActionMode != 6 && mAIData.mBattleMode == 0) {
         SetActionMode(6);
     }
     if (mCurrentEventIndex >= 0) {
@@ -308,7 +308,7 @@ int EnemyTasha::PreDamaged(AttackInfo& info) {
                 SetEventFlag(mFullGuardBreakNotifyFlag, 1);
             }
         } else {
-            info.mUnk48 = 1;
+            info.mIsGuarded = 1;
             if (GetEventFlag(mFullGuardHitNotifyFlag) == 0) {
                 SetEventFlag(mFullGuardHitNotifyFlag, 1);
             }
@@ -337,10 +337,10 @@ int EnemyTasha::PreDamaged(AttackInfo& info) {
     }
     if ((IsSkillAction() && !(mActionMode == 13 && mAction.mState == 1) && info.mAttacker->mCtrlModeSub != 10 && mActionMode != 14) ||
         mUnk1545) {
-        info.mUnk10 *= 0.0f;
+        info.mForce *= 0.0f;
     }
     if (mActionMode == 16) {
-        info.mUnk10 *= 0.0f;
+        info.mForce *= 0.0f;
     }
     return 1;
 }
@@ -358,9 +358,9 @@ void EnemyTasha::DamagedSub(AttackInfo& info) {
             mStatus.ClearCondition(0x20);
         } else {
             SetActionMode(2);
-            StartKnockdown(info.mUnk28 * 6.0f, -1, 0);
+            StartKnockdown(info.mDirection * 6.0f, -1, 0);
         }
-    } else if (!info.mUnk10.IsZero() || mUnk1544) {
+    } else if (!info.mForce.IsZero() || mUnk1544) {
         mUnk1550 = 60;
         switch (mStance) {
         case 3:
@@ -376,7 +376,7 @@ void EnemyTasha::DamagedSub(AttackInfo& info) {
             break;
         case 1:
             mUnk1554++;
-            if (mUnk1554 >= 1 && info.mUnk44 == 0) {
+            if (mUnk1554 >= 1 && info.mKind == 0) {
                 info.mAttacker->StartGuarded(1);
                 mUnk1554 = 0;
                 mUnk1544 = true;
@@ -469,7 +469,7 @@ void EnemyTasha::SetActionMode(int mode) {
         SetGuard(0);
         TargetPlayer();
         mAIData.mPointMove.SetTarget(mTarget, mPosition, 0);
-        mAIData.mPointMove.mUnk28 = 30.0f;
+        mAIData.mPointMove.mGoalDistance = 30.0f;
         mAIData.mPointMove.Start();
         mAction.mEnableControlMotion = 1;
         break;
@@ -584,7 +584,7 @@ void EnemyTasha::UpdateActionMode() {
         StartOneMotionTarget(321, &mAIData.mTarget->mModel.mPose.mMtx, 0);
         mModel.SetMotionSpeed(0, 1.2f);
     }
-    if (mAIData.mUnkC0 != 0) {
+    if (mAIData.mBattleMode != 0) {
         mStanceTimer -= atn::RenderConfig::instance_->GetFrameStep();
         if (mStanceTimer <= 0.0f && mCtrlMode == 2 && mActionMode >= 6 && mActionMode <= 8) {
             SetActionMode(14);
@@ -742,10 +742,10 @@ void EnemyTasha::UpdateAction() {
                 speedRate = 1.5f;
             }
             mAIData.mPointMove.Update();
-            if (mAIData.mPointMove.mUnk2C != 0) {
+            if (mAIData.mPointMove.mIsStopped != 0) {
                 mAction.mUnk10_80 = 1;
             }
-            atn::Vector3 direction = mAIData.mPointMove.mUnk58;
+            atn::Vector3 direction = mAIData.mPointMove.mMoveVector;
             speed = direction.GetSquareLength();
             if (speed > 0.0001f) {
                 rotation = atn::GetRotationFromDirection(direction.GetNormalize());

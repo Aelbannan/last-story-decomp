@@ -410,7 +410,7 @@ void Em302KrakenMp::LoopExecute() {
     } else if (mActionMode == 2) {
         ControlDead();
     }
-    mAIData.mUnkC0 = mBattleState != 3;
+    mAIData.mBattleMode = mBattleState != 3;
     if (mBattleState == 3) {
         mUnk54C |= 0x2000;
     } else {
@@ -463,7 +463,7 @@ void Em302KrakenMp::SetActionMode(int mode) {
 }
 
 void Em302KrakenMp::UpdateActionMode() {
-    if (mAIData.mUnkC0 == 0 || mAIData.mTarget == 0) {
+    if (mAIData.mBattleMode == 0 || mAIData.mTarget == 0) {
         SetControlMode(3);
         if (!IsUnkI() && mBattleState != 1) {
             UpdatePhase();
@@ -527,10 +527,10 @@ void Em302KrakenMp::UpdateAction() {}
 
 void Em302KrakenMp::Damaged(AttackInfo& info, int a) {
     if (mBattleState == 3) {
-        info.mUnk64.mAmount = 0;
-        info.mUnk88 = info.mSkill->mHitEffectType;
-        info.mUnk84 = 1;
-        info.mUnk90 = 0;
+        info.mResult.mAmount = 0;
+        info.mHitEffectType = info.mSkill->mHitEffectType;
+        info.mEffectKind = 1;
+        info.mIsPopupShown = 0;
         if (!mRemote) {
             DamagedSub(info);
         } else {
@@ -538,8 +538,8 @@ void Em302KrakenMp::Damaged(AttackInfo& info, int a) {
         }
         return;
     }
-    info.mUnk50 |= 0x10;
-    info.mUnk10 *= 0.0f;
+    info.mIgnoreFlags |= 0x10;
+    info.mForce *= 0.0f;
     ApplyDamage(info);
     if (!mRemote) {
         DamagedSub(info);

@@ -20,7 +20,7 @@ int BehaviorFollow::Notify(Action* action, int mode) {
             float velocity = action->GetParamFloat(5);
             CharaPointMove* pointMove = &actor->GetChara()->mAIData.mPointMove;
             pointMove->SetPosition(vec, vec, 0.0f, 8);
-            pointMove->mUnk28 = velocity;
+            pointMove->mGoalDistance = velocity;
             pointMove->Start();
             actor->SetHasArrived(0);
         }
@@ -53,7 +53,7 @@ int BehaviorFollow::Update(Action* action) {
         float dist = action->GetParamFloat(5);
         if ((vec - actor->GetPosition()).GetSquareLength() > dist * dist) {
             pointMove->SetPosition(vec, vec, 0.0f, 8);
-            pointMove->mUnk28 = dist;
+            pointMove->mGoalDistance = dist;
             pointMove->Start();
             actor->SetHasArrived(0);
         }
@@ -61,12 +61,12 @@ int BehaviorFollow::Update(Action* action) {
     Vector3 localVec = chara->mRotation;
     float scale = 0.0f;
     if (actor->GetHasArrived() != 1) {
-        if (pointMove->mUnk2C != 0) {
+        if (pointMove->mIsStopped != 0) {
             actor->SetHasArrived(1);
         }
-        pointMove->mUnk30 = action->GetActorPosition(1);
+        pointMove->mTargetPosition = action->GetActorPosition(1);
         pointMove->Update();
-        Vector3 cur = pointMove->mUnk58;
+        Vector3 cur = pointMove->mMoveVector;
         scale = cur.GetLength();
         if (scale > 1.0f) {
             scale = 1.0f;
@@ -75,7 +75,7 @@ int BehaviorFollow::Update(Action* action) {
             localVec = atn::GetRotationFromDirection(cur.GetNormalize());
         }
     } else {
-        Vector3 diff = pointMove->mUnk30 - chara->mPosition;
+        Vector3 diff = pointMove->mTargetPosition - chara->mPosition;
         if (!(atn::Abs(diff.GetSquareLength()) < FLT_EPSILON)) {
             localVec = atn::GetRotationFromDirection(diff.GetNormalize());
         }

@@ -86,14 +86,14 @@ struct PlayerSaveData {
         bool IsChara(const CharaTask* chara) const { return mId == chara->mScriptID; }
 
         unsigned short mFlags;       // +0x00
-        unsigned char mBattleMode;   // +0x02, CharaAIData::mUnkC0
+        unsigned char mBattleMode;   // +0x02, CharaAIData::mBattleMode
         signed char mArms;           // +0x03, index of the weapon, negative for none
         int mId;                     // +0x04, CharaTask::mScriptID
         atn::Vector3 mPosition;      // +0x08
         atn::Vector3 mRotation;      // +0x14
-        int mAreaID;                 // +0x20, CharaAIData::mUnkB4
-        unsigned short mMoveType;    // +0x24, CharaPointMove::mUnk44
-        unsigned short mMoveFlags;   // +0x26, CharaPointMove::mUnk48
+        int mAreaID;                 // +0x20, CharaAIData::mAreaID
+        unsigned short mMoveType;    // +0x24, CharaPointMove::mDestKind
+        unsigned short mMoveFlags;   // +0x26, CharaPointMove::mFlags
         int mMoveId;                 // +0x28, point or character to go to
         int mMoveDistance;           // +0x2C
         unsigned char mUnk30[0x14];  // +0x30, unknown
@@ -173,10 +173,10 @@ struct EnemySaveData {
         Info() : mFlags(0) {}
 
         unsigned short mFlags;       // +0x00
-        unsigned char mBattleMode;   // +0x02, CharaAIData::mUnkC0
+        unsigned char mBattleMode;   // +0x02, CharaAIData::mBattleMode
         unsigned char mArms;         // +0x03, index of the weapon
         int mId;                     // +0x04, CharaTask::mScriptID
-        int mAreaID;                 // +0x08, CharaAIData::mUnkB4
+        int mAreaID;                 // +0x08, CharaAIData::mAreaID
         unsigned char mUnk0C[0x20];  // +0x0C, unknown
     };
 

@@ -17,7 +17,7 @@ int ControlRide::Execute() {
         result = 1;
         break;
     }
-    if (mBeast != 0 && mBeast->mType == 0 && mBeast->mAIData.mUnkC0 == 0) {
+    if (mBeast != 0 && mBeast->mType == 0 && mBeast->mAIData.mBattleMode == 0) {
         mOwner->fn_8017AC3C(0);
         mOwner->mAttachMatrix = 0;
         return 1;
@@ -71,7 +71,7 @@ void ControlRideBeast::Cancel() {
 }
 
 boost::function<void()> ControlRideBeast::GetNextFunc() const {
-    if (mBeast != 0 && mBeast->mAIData.mUnkC0 == 0) {
+    if (mBeast != 0 && mBeast->mAIData.mBattleMode == 0) {
         return boost::bind(&CharaTask::fn_8016EB48, mOwner, false, false, false);
     }
     return boost::bind(&CharaTask::SetProgramControl, mOwner,

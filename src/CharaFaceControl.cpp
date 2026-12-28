@@ -20,7 +20,7 @@
 #include <math.h>
 #include <string.h>
 
-CharaFaceControl::CharaFaceControl() : mModel(0), mUnk5C(0), mUnk60(-1.0f), mUnk78(0), mUnk7C(1.0f) {}
+CharaFaceControl::CharaFaceControl() : mModel(0), mActiveSet(0), mBlinkFrame(-1.0f), mUnk78(0), mHeadWeight(1.0f) {}
 
 void CharaFaceControl::Initialize(atn::Model* model) {
     mModel = model;
@@ -28,56 +28,56 @@ void CharaFaceControl::Initialize(atn::Model* model) {
 }
 
 void CharaFaceControl::fn_8011D844(atn::MotionBuffer* buffers, int count) {
-    fn_8011E200(mMotionSets[mUnk5C == 0], mNodeVariationList[mUnk5C == 0], -1.0f);
-    fn_8011E200(mMotionSets[mUnk5C], mNodeVariationList[mUnk5C], -1.0f);
-    if (mMotionSets[mUnk5C == 0].IsPlaying() && fabsf(mMotionSets[mUnk5C].mUnk08 - 1.0f) < FLT_EPSILON) {
-        mMotionSets[mUnk5C == 0].mUnk1C = false;
+    fn_8011E200(mMotionSets[mActiveSet == 0], mNodeVariationList[mActiveSet == 0], -1.0f);
+    fn_8011E200(mMotionSets[mActiveSet], mNodeVariationList[mActiveSet], -1.0f);
+    if (mMotionSets[mActiveSet == 0].IsPlaying() && fabsf(mMotionSets[mActiveSet].mBlendRate - 1.0f) < FLT_EPSILON) {
+        mMotionSets[mActiveSet == 0].mIsActive = false;
     }
-    if (mUnk60 >= 0.0f) {
+    if (mBlinkFrame >= 0.0f) {
         float rate;
-        if (mUnk60 <= mUnk64) {
-            rate = mUnk70 * (mUnk60 / mUnk64);
+        if (mBlinkFrame <= mBlinkOpenFrame) {
+            rate = mBlinkRate * (mBlinkFrame / mBlinkOpenFrame);
         } else {
-            rate = mUnk70 * ((mUnk6C - mUnk60) / mUnk68);
+            rate = mBlinkRate * ((mBlinkTotalFrame - mBlinkFrame) / mBlinkCloseFrame);
         }
-        if (mUnk78 && mUnk60 <= mUnk6C - mUnk68 && mUnk60 >= mUnk64) {
-            rate = mUnk70;
+        if (mUnk78 && mBlinkFrame <= mBlinkTotalFrame - mBlinkCloseFrame && mBlinkFrame >= mBlinkOpenFrame) {
+            rate = mBlinkRate;
         }
         if (rate > 0.0001f) {
-            fn_8011E200(mMotionSets[mUnk5C], mNodeVariationList[mUnk5C], rate);
+            fn_8011E200(mMotionSets[mActiveSet], mNodeVariationList[mActiveSet], rate);
         }
-        mUnk60 -= atn::RenderConfig::instance_->GetFrameStep();
+        mBlinkFrame -= atn::RenderConfig::instance_->GetFrameStep();
     }
 
-    if (mNodeVariationList[mUnk5C == 0].size() == 0 && mNodeVariationList[mUnk5C].size() == 0) {
+    if (mNodeVariationList[mActiveSet == 0].size() == 0 && mNodeVariationList[mActiveSet].size() == 0) {
         return;
     }
     const atn::ModelChunk* chunk = mModel->GetChunk();
     atn::static_vector<atn::ModelNodeVariation, 32> variations;
-    for (unsigned int i = 0; i < mNodeVariationList[mUnk5C == 0].size(); i++) {
-        atn::ModelNodeVariation variation = mNodeVariationList[mUnk5C == 0][i];
-        variation.mTranslation *= mMotionSets[mUnk5C == 0].mUnk08;
-        variation.mRotation *= mMotionSets[mUnk5C == 0].mUnk08;
-        variation.mScale = Lerp(atn::Vector3(1.0f, 1.0f, 1.0f), variation.mScale, mMotionSets[mUnk5C == 0].mUnk08);
+    for (unsigned int i = 0; i < mNodeVariationList[mActiveSet == 0].size(); i++) {
+        atn::ModelNodeVariation variation = mNodeVariationList[mActiveSet == 0][i];
+        variation.mTranslation *= mMotionSets[mActiveSet == 0].mBlendRate;
+        variation.mRotation *= mMotionSets[mActiveSet == 0].mBlendRate;
+        variation.mScale = Lerp(atn::Vector3(1.0f, 1.0f, 1.0f), variation.mScale, mMotionSets[mActiveSet == 0].mBlendRate);
         variations.push_back(variation);
     }
-    for (unsigned int i = 0; i < mNodeVariationList[mUnk5C].size(); i++) {
-        atn::ModelNodeVariation variation = mNodeVariationList[mUnk5C][i];
+    for (unsigned int i = 0; i < mNodeVariationList[mActiveSet].size(); i++) {
+        atn::ModelNodeVariation variation = mNodeVariationList[mActiveSet][i];
         bool found = false;
         for (unsigned int j = 0; j < variations.size(); j++) {
-            if (variations[j].mNameCrc == mNodeVariationList[mUnk5C][i].mNameCrc) {
-                variation.mTranslation = Lerp(variations[j].mTranslation, variation.mTranslation, mMotionSets[mUnk5C].mUnk08);
-                variation.mRotation = Lerp(variations[j].mRotation, variation.mRotation, mMotionSets[mUnk5C].mUnk08);
-                variation.mScale = Lerp(variations[j].mScale, variation.mScale, mMotionSets[mUnk5C].mUnk08);
+            if (variations[j].mNameCrc == mNodeVariationList[mActiveSet][i].mNameCrc) {
+                variation.mTranslation = Lerp(variations[j].mTranslation, variation.mTranslation, mMotionSets[mActiveSet].mBlendRate);
+                variation.mRotation = Lerp(variations[j].mRotation, variation.mRotation, mMotionSets[mActiveSet].mBlendRate);
+                variation.mScale = Lerp(variations[j].mScale, variation.mScale, mMotionSets[mActiveSet].mBlendRate);
                 variations[j] = variation;
                 found = true;
                 break;
             }
         }
         if (!found) {
-            variation.mTranslation *= mMotionSets[mUnk5C].mUnk08;
-            variation.mRotation *= mMotionSets[mUnk5C].mUnk08;
-            variation.mScale = Lerp(atn::Vector3(1.0f, 1.0f, 1.0f), variation.mScale, mMotionSets[mUnk5C].mUnk08);
+            variation.mTranslation *= mMotionSets[mActiveSet].mBlendRate;
+            variation.mRotation *= mMotionSets[mActiveSet].mBlendRate;
+            variation.mScale = Lerp(atn::Vector3(1.0f, 1.0f, 1.0f), variation.mScale, mMotionSets[mActiveSet].mBlendRate);
             variations.push_back(variation);
         }
     }
@@ -104,7 +104,7 @@ void CharaFaceControl::fn_8011E200(MotionSet& set, const atn::SimpleVector<atn::
     }
     bool isBlink = rate >= 0.0f;
     if (!isBlink) {
-        set.mUnk08 = MAX(0.0f, MIN(set.mUnk10, set.mUnk08 + set.mUnk0C));
+        set.mBlendRate = MAX(0.0f, MIN(set.mBlendMax, set.mBlendRate + set.mBlendStep));
     }
     atn::MotionBuffer* buffers = mModel->mMotionBuffers.GetData();
     atn::MotionBuffer buffer;
@@ -130,17 +130,17 @@ void CharaFaceControl::fn_8011E200(MotionSet& set, const atn::SimpleVector<atn::
     for (unsigned int i = 0; i < set.mParts.size(); i++) {
         const MotionPart& part = set.mParts[i];
         // Blinking uses the motion after the one of the expression.
-        const atn::Motion* motion = mModel->GetMotion(part.mUnk00 + isBlink);
+        const atn::Motion* motion = mModel->GetMotion(part.mMotionId + isBlink);
         if (motion == 0) {
             continue;
         }
         float blend;
         if (rate > 0.0f) {
-            blend = rate * part.mUnk04;
+            blend = rate * part.mWeight;
         } else {
-            blend = set.mUnk08 * part.mUnk04;
+            blend = set.mBlendRate * part.mWeight;
         }
-        bool isFull = fabsf(blend - 1.0f) < FLT_EPSILON && mUnk7C >= 0.999f;
+        bool isFull = fabsf(blend - 1.0f) < FLT_EPSILON && mHeadWeight >= 0.999f;
         for (int j = 0; j < chunk->mNodeCount; j++) {
             const atn::NodeChunk* node = chunk->mNodes[j];
             int nodeNo = node->mNodeNo;
@@ -148,23 +148,23 @@ void CharaFaceControl::fn_8011E200(MotionSet& set, const atn::SimpleVector<atn::
                 node->mNameCrc != leftLowerEyelid && node->mNameCrc != rightLowerEyelid) {
                 continue;
             }
-            if (!set.mUnk1D && (node->mNameCrc == leftEye || node->mNameCrc == rightEye)) {
+            if (!set.mMoveEyes && (node->mNameCrc == leftEye || node->mNameCrc == rightEye)) {
                 continue;
             }
-            if (!set.mUnk1E && (node->mNameCrc == neck || node->mNameCrc == head)) {
+            if (!set.mMoveHead && (node->mNameCrc == neck || node->mNameCrc == head)) {
                 continue;
             }
-            if (!set.mUnk1F &&
+            if (!set.mMoveHair &&
                 (node->mNameCrc == hairBack || node->mNameCrc == hairBack1 || node->mNameCrc == hairBack2 ||
                  node->mNameCrc == hairBackLong || node->mNameCrc == hairFront || node->mNameCrc == hairFront1 ||
                  node->mNameCrc == hairLeft || node->mNameCrc == hairLeftEnd || node->mNameCrc == hairRight ||
                  node->mNameCrc == hairRightEnd)) {
                 continue;
             }
-            if (part.mUnk08.size() != 0) {
+            if (part.mNodeCrcs.size() != 0) {
                 bool found = false;
-                for (unsigned int k = 0; k < part.mUnk08.size(); k++) {
-                    if (node->mNameCrc == part.mUnk08[k]) {
+                for (unsigned int k = 0; k < part.mNodeCrcs.size(); k++) {
+                    if (node->mNameCrc == part.mNodeCrcs[k]) {
                         found = true;
                         break;
                     }
@@ -177,7 +177,7 @@ void CharaFaceControl::fn_8011E200(MotionSet& set, const atn::SimpleVector<atn::
             memset(lastFrame, 0, sizeof(lastFrame));
             buffer.mFlags = 0;
             if (isFull) {
-                if (!motion->CalcNodeByCrc(&buffers[nodeNo], node->mNameCrc, lastFrame, set.mUnk00)) {
+                if (!motion->CalcNodeByCrc(&buffers[nodeNo], node->mNameCrc, lastFrame, set.mFrame)) {
                     if (node->mNameCrc == neck || node->mNameCrc == head) {
                         CompleteMotionBuffer(&buffers[nodeNo], node);
                         CompleteMotionBuffer(&buffer, node);
@@ -186,8 +186,8 @@ void CharaFaceControl::fn_8011E200(MotionSet& set, const atn::SimpleVector<atn::
                 }
             } else {
                 bool isHead = node->mNameCrc == neck || node->mNameCrc == head;
-                float nodeBlend = isHead ? blend * mUnk7C : blend;
-                if (motion->CalcNodeByCrc(&buffer, node->mNameCrc, lastFrame, set.mUnk00)) {
+                float nodeBlend = isHead ? blend * mHeadWeight : blend;
+                if (motion->CalcNodeByCrc(&buffer, node->mNameCrc, lastFrame, set.mFrame)) {
                     CompleteMotionBuffer(&buffers[nodeNo], node);
                     CompleteMotionBuffer(&buffer, node);
                     BlendMotionBuffer(&buffers[nodeNo], 1, &buffers[nodeNo], &buffer, nodeBlend);
@@ -200,80 +200,80 @@ void CharaFaceControl::fn_8011E200(MotionSet& set, const atn::SimpleVector<atn::
         }
     }
     if (!isBlink) {
-        set.mUnk00 += set.mUnk04;
+        set.mFrame += set.mFrameStep;
     }
-    if (set.mUnk08 <= 0.0f) {
-        set.mUnk1C = false;
+    if (set.mBlendRate <= 0.0f) {
+        set.mIsActive = false;
     }
 }
 
 void CharaFaceControl::SetMotion(int motionNo, bool eyes, bool neck, bool hair, float maxBlend, float blend) {
-    if (mMotionSets[mUnk5C].IsPlaying()) {
-        if (motionNo == mMotionSets[mUnk5C].mParts[0].mUnk00) {
+    if (mMotionSets[mActiveSet].IsPlaying()) {
+        if (motionNo == mMotionSets[mActiveSet].mParts[0].mMotionId) {
             return;
         }
-        mMotionSets[mUnk5C].mUnk0C = 0.0f;
-        mUnk5C = mUnk5C == 0;
+        mMotionSets[mActiveSet].mBlendStep = 0.0f;
+        mActiveSet = mActiveSet == 0;
     }
     MotionPart part;
-    part.mUnk00 = motionNo;
-    part.mUnk04 = 1.0f;
-    mMotionSets[mUnk5C].mParts.Create(1, MEMORY_TAG_1);
-    mMotionSets[mUnk5C].mParts[0] = part;
-    mMotionSets[mUnk5C].mUnk00 = 0.0f;
-    mMotionSets[mUnk5C].mUnk04 = 1.0f;
-    mMotionSets[mUnk5C].mUnk08 = blend;
-    mMotionSets[mUnk5C].mUnk0C = 0.1f;
-    mMotionSets[mUnk5C].mUnk10 = maxBlend;
-    mMotionSets[mUnk5C].mUnk1C = true;
-    mMotionSets[mUnk5C].mUnk1D = eyes;
-    mMotionSets[mUnk5C].mUnk1E = neck;
-    mMotionSets[mUnk5C].mUnk1F = hair;
-    mNodeVariationList[mUnk5C].clear();
+    part.mMotionId = motionNo;
+    part.mWeight = 1.0f;
+    mMotionSets[mActiveSet].mParts.Create(1, MEMORY_TAG_1);
+    mMotionSets[mActiveSet].mParts[0] = part;
+    mMotionSets[mActiveSet].mFrame = 0.0f;
+    mMotionSets[mActiveSet].mFrameStep = 1.0f;
+    mMotionSets[mActiveSet].mBlendRate = blend;
+    mMotionSets[mActiveSet].mBlendStep = 0.1f;
+    mMotionSets[mActiveSet].mBlendMax = maxBlend;
+    mMotionSets[mActiveSet].mIsActive = true;
+    mMotionSets[mActiveSet].mMoveEyes = eyes;
+    mMotionSets[mActiveSet].mMoveHead = neck;
+    mMotionSets[mActiveSet].mMoveHair = hair;
+    mNodeVariationList[mActiveSet].clear();
 }
 
 void CharaFaceControl::SetMotionParts(const atn::SimpleArray<MotionPart>& parts, bool eyes, bool neck, float maxBlend, float blend) {
-    if (mMotionSets[mUnk5C].IsPlaying()) {
-        if (mMotionSets[mUnk5C].mParts[0].mUnk00 == parts[0].mUnk00) {
+    if (mMotionSets[mActiveSet].IsPlaying()) {
+        if (mMotionSets[mActiveSet].mParts[0].mMotionId == parts[0].mMotionId) {
             return;
         }
-        mMotionSets[mUnk5C].mUnk0C = 0.0f;
-        mUnk5C = mUnk5C == 0;
+        mMotionSets[mActiveSet].mBlendStep = 0.0f;
+        mActiveSet = mActiveSet == 0;
     }
-    mMotionSets[mUnk5C].mParts = parts;
-    mMotionSets[mUnk5C].mUnk00 = 0.0f;
-    mMotionSets[mUnk5C].mUnk04 = 1.0f;
-    mMotionSets[mUnk5C].mUnk08 = blend;
-    mMotionSets[mUnk5C].mUnk0C = 0.1f;
-    mMotionSets[mUnk5C].mUnk10 = maxBlend;
-    mMotionSets[mUnk5C].mUnk1C = true;
-    mMotionSets[mUnk5C].mUnk1D = eyes;
-    mMotionSets[mUnk5C].mUnk1E = neck;
-    mNodeVariationList[mUnk5C].clear();
+    mMotionSets[mActiveSet].mParts = parts;
+    mMotionSets[mActiveSet].mFrame = 0.0f;
+    mMotionSets[mActiveSet].mFrameStep = 1.0f;
+    mMotionSets[mActiveSet].mBlendRate = blend;
+    mMotionSets[mActiveSet].mBlendStep = 0.1f;
+    mMotionSets[mActiveSet].mBlendMax = maxBlend;
+    mMotionSets[mActiveSet].mIsActive = true;
+    mMotionSets[mActiveSet].mMoveEyes = eyes;
+    mMotionSets[mActiveSet].mMoveHead = neck;
+    mNodeVariationList[mActiveSet].clear();
 }
 
 void CharaFaceControl::fn_8011EDE0(int fade) {
     if (fade) {
-        if (mMotionSets[mUnk5C].IsPlaying()) {
-            mMotionSets[mUnk5C].mUnk0C = -0.1f;
+        if (mMotionSets[mActiveSet].IsPlaying()) {
+            mMotionSets[mActiveSet].mBlendStep = -0.1f;
         }
     } else {
-        mMotionSets[mUnk5C == 0].mUnk1C = false;
-        mMotionSets[mUnk5C].mUnk1C = false;
+        mMotionSets[mActiveSet == 0].mIsActive = false;
+        mMotionSets[mActiveSet].mIsActive = false;
     }
 }
 
 void CharaFaceControl::StartBlink(float a, float b, float frames, float fadeIn, float fadeOut) {
-    mUnk70 = a;
+    mBlinkRate = a;
     mUnk74 = b;
-    mUnk64 = fadeOut;
-    mUnk68 = fadeIn;
+    mBlinkOpenFrame = fadeOut;
+    mBlinkCloseFrame = fadeIn;
     if (fabsf(frames) < FLT_EPSILON) {
-        mUnk6C = mUnk64 + mUnk68;
+        mBlinkTotalFrame = mBlinkOpenFrame + mBlinkCloseFrame;
     } else {
-        mUnk6C = frames;
+        mBlinkTotalFrame = frames;
     }
-    mUnk60 = mUnk6C;
+    mBlinkFrame = mBlinkTotalFrame;
 }
 
 void CharaFaceData::LoadRequest(const char* name) {
@@ -314,9 +314,9 @@ int CharaFaceData::IsLoading() {
             if (cell[0] != '\0' && cell[0] != ';') {
                 if (strcmp(cell, "MOTION") == 0) {
                     CharaFaceControl::MotionPart& part = mMotionParts[motionNo++];
-                    part.mUnk00 = db::GetMotionIdFromMotionName(csv.GetNextCell());
-                    if (part.mUnk00 >= 0) {
-                        part.mUnk04 = atn::atof(csv.GetNextCell());
+                    part.mMotionId = db::GetMotionIdFromMotionName(csv.GetNextCell());
+                    if (part.mMotionId >= 0) {
+                        part.mWeight = atn::atof(csv.GetNextCell());
                         std::vector<unsigned int> nodes;
                         while (true) {
                             if (csv.GetNextCell()[0] == '\0') {
@@ -325,9 +325,9 @@ int CharaFaceData::IsLoading() {
                             nodes.push_back(atn::crc32(cell));
                         }
                         if (!nodes.empty()) {
-                            part.mUnk08.Create(nodes.size(), MEMORY_TAG_1);
+                            part.mNodeCrcs.Create(nodes.size(), MEMORY_TAG_1);
                             for (unsigned int i = 0; i < nodes.size(); i++) {
-                                part.mUnk08[i] = nodes[i];
+                                part.mNodeCrcs[i] = nodes[i];
                             }
                         }
                     }

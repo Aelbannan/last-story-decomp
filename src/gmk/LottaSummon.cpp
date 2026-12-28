@@ -61,7 +61,7 @@ void LottaSummon::Start() {
 
 void LottaSummon::LoopExecute() {
     if (mPoint != 0) {
-        int active = mPoint->mUnk7C;
+        int active = mPoint->mEnable;
         if (active == 0 && mIsEnabled != 0) {
             if (atn::EffectManager::instance_ != 0) {
                 atn::EffectManager::instance_->GroupClear(this, 0, 1);

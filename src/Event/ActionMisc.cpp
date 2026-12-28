@@ -876,7 +876,7 @@ int ActionMoviePlay::Notify(Action* action, int mode) {
             player->SetVolume(action->mFadeIn, volume);
             int stopBgm = 1;
             if (GameBgm::instance_ != 0 && GameBgm::instance_->GetNumber() > 0) {
-                atn::Bgm* bgm = GameBgm::instance_->mUnk74[0];
+                atn::Bgm* bgm = GameBgm::instance_->mActivePlayers[0];
                 if (bgm != 0 && bgm->mHandle.GetCore() != 0 && bgm->mHandle.IsStreamSound() == 0 &&
                     fn_803CE160(0, 0, 0) == 0) {
                     stopBgm = 0;
@@ -887,11 +887,11 @@ int ActionMoviePlay::Notify(Action* action, int mode) {
             }
             Manager::s_Instance->PauseSounds(sequence, "", 1.0f, 10, stopBgm, 1, 1, 1, 1, 0x400000);
             if (sequence->mId == 0x5E6 && GameBgm::instance_ != 0) {
-                if (GameBgm::instance_->mUnk74[0] != 0) {
-                    GameBgm::instance_->mUnk74[0]->Stop(0);
+                if (GameBgm::instance_->mActivePlayers[0] != 0) {
+                    GameBgm::instance_->mActivePlayers[0]->Stop(0);
                 }
-                if (GameBgm::instance_->mUnk74[1] != 0) {
-                    GameBgm::instance_->mUnk74[1]->Stop(0);
+                if (GameBgm::instance_->mActivePlayers[1] != 0) {
+                    GameBgm::instance_->mActivePlayers[1]->Stop(0);
                 }
             }
         }
@@ -1330,7 +1330,7 @@ int ActionLocatorHide::Notify(Action* action, int mode) {
             if (name != 0) {
                 MapLocatorInstance* locator = map->FindLocator(name->GetName());
                 if (locator != 0) {
-                    locator->mUnk88_31 = 1;
+                    locator->mIsHidden = 1;
                 }
             }
         }
@@ -1345,7 +1345,7 @@ int ActionLocatorHide::Notify(Action* action, int mode) {
             if (name != 0) {
                 MapLocatorInstance* locator = map->FindLocator(name->GetName());
                 if (locator != 0) {
-                    locator->mUnk88_31 = 0;
+                    locator->mIsHidden = 0;
                 }
             }
         }

@@ -31,6 +31,7 @@ struct GimmickPoint;
 // The name is descriptive.
 // Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.
+// The names of the members are descriptive, unless a comment says something else.
 struct GimmickDamageParam {
     int mDamage;              // +0x00, amount: gmk::FragileObject subtracts it (0x803F3F38)
     int mUnk04[3];            // +0x04
@@ -51,6 +52,7 @@ struct GimmickDamageParam {
 // The members are public because Item, GimmickManager and the game scenes access them directly.
 // Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.
+// The names of the members are descriptive, unless a comment says something else.
 class GimmickCommon : public atn::Task {
 public:
     GimmickCommon(atn::Task* parent, int id, int no);  // 0x803EC568

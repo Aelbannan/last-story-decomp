@@ -48,7 +48,7 @@ struct SP;
 class AttackResult {
 public:
     CharaTask* mChara;    // +0x00, 0x800F8C6C stores the attacker
-    unsigned int mFlags;  // +0x04, AttackInfo::mUnk94
+    unsigned int mFlags;  // +0x04, AttackInfo::mResultFlags
 };
 
 // sizeof 0x3E3B0 (0x800F13BC), vtable 0x80779DA0, constructor 0x800F1430. The layout follows the constructor and the

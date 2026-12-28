@@ -9,6 +9,7 @@
 
 // Owner of the running skill effects and of the effect files that they share. sizeof 0x2930 (allocation in
 // 0x8059AB9C), constructor 0x8059AC0C, primary vtable 0x80796B28.
+// The names of the members are descriptive, unless a comment says something else.
 class SkillEffectManager : public atn::Task {
 public:
     static SkillEffectManager* SetTask(atn::Task* parent);  // 0x8059AB9C, creates the instance when needed
@@ -96,7 +97,7 @@ public:
         return 0;
     }
 
-    void SetUnk2928(int a) { mUnk2928 = a; }  // inlined in 0x8036D2D0
+    void SetPaused(int a) { mIsPaused = a; }  // inlined in 0x8036D2D0
     static SkillEffectManager* GetInstance() { return instance_; }  // 0x80356FFC
     static SkillEffectManager* instance_;  // 0x8087F9E8
 
@@ -123,7 +124,7 @@ private:
     atn::EfpFile mUnk290C;     // +0x290C
     atn::EfpFile mUnk2918;     // +0x2918
     int mUnk2924;              // +0x2924
-    int mUnk2928;              // +0x2928
+    int mIsPaused;             // +0x2928, 1: the duration does not run
 };
 
 #endif  // SKILLEFFECTMANAGER_H

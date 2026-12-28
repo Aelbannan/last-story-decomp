@@ -182,7 +182,7 @@ void Em204BigMulue::LoopExecute() {
     } else {
         mUnk14D4 = 0;
     }
-    if (!GetRemote() && mUnk1A40 && mAIData.mUnkC0 > 0) {
+    if (!GetRemote() && mUnk1A40 && mAIData.mBattleMode > 0) {
         BreakTouchedGimmicks();
         UpdateDamageColliPosition();
     }
@@ -225,23 +225,23 @@ void Em204BigMulue::Draw() {
 }
 
 int Em204BigMulue::PreDamaged(AttackInfo& info) {
-    info.mUnk10 = atn::constant::VEC3_ZERO;
-    info.mUnk50 |= 0x10;
+    info.mForce = atn::constant::VEC3_ZERO;
+    info.mIgnoreFlags |= 0x10;
     if (mActionMode == 12 && mCollisionOnOff == 0) {
         mCollisionOnOff = 1;
     }
     if (mActionMode == 14) {
         if (mAction.mState == 7) {
-            info.mUnk48 = 1;
+            info.mIsGuarded = 1;
         } else if (mAction.mState == 5 && info.mSkill == mWallSlashID) {
-            info.mUnk0C |= 0x80;
+            info.mFlags |= 0x80;
         }
     } else {
-        info.mUnk48 = 1;
+        info.mIsGuarded = 1;
     }
     bool isGuard = mStatus.fn_80267B30();
     if (isGuard) {
-        info.mUnk48 = 0;
+        info.mIsGuarded = 0;
     }
     return true;
 }
@@ -1025,9 +1025,9 @@ bool Em204BigMulue::ShootSting(const atn::Vector3& target) {
         atn::Vector3 position = GetModel()->GetNodeMatrix("hips")->GetTranslation();
         atn::Vector3 direction = (target - position).GetNormalize();
         BulletParam param;
-        param.mUnk00 = 2.0f;
+        param.mForce = 2.0f;
         param.mEff = &mSk002bEff;
-        param.mUnk08 = 0;
+        param.mExplodeEfp = 0;
         param.mSkill = mStingID;
         bullet->Shoot(param, position, direction, this, -1, 0, -1.0f);
         return true;

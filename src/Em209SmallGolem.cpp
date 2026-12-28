@@ -156,7 +156,7 @@ void Em209SmallGolem::LoopExecute() {
         }
     }
     mActionTimer++;
-    if (mAIData.mUnkC0 == 0 || mTarget == 0) {
+    if (mAIData.mBattleMode == 0 || mTarget == 0) {
         SetControlMode(3);
         if (mActionMode == 7) {
             UpdateGetUp();
@@ -229,7 +229,7 @@ void Em209SmallGolem::LoopExecute() {
     if (light != 0) {
         mModel.SetMaterialColor("em209_core_light", mStoneColor, atn::Color(light->GetSpecColor()), atn::Color(light->GetAmbColor()));
     }
-    if (IsUnkD() && !IsUnkJ() && mAIData.mUnkC0 != 0) {
+    if (IsUnkD() && !IsUnkJ() && mAIData.mBattleMode != 0) {
         const PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
         if (player != 0) {
             // It fell down.
@@ -248,23 +248,23 @@ void Em209SmallGolem::Draw() {
 
 void Em209SmallGolem::Damaged(AttackInfo& info, int a) {
     if (mActionMode == 7) {
-        info.mUnk64.mKind = 0;
-        info.mUnk64.mAmount = 0;
-        info.mUnk64.mUnk08 = 0;
-        info.mUnk64.mUnk0C = 0;
-        info.mUnk64.mUnk10 = 0;
-        info.mUnk64.mUnk14 = -1;
-        info.mUnk64.mUnk1C_80 = 0;
-        info.mUnk64.mUnk1C_40 = 0;
-        info.mUnk64.mUnk1C_20 = 0;
-        info.mUnk64.mUnk1C_10 = 0;
-        info.mUnk64.mUnk18 = -1;
-        info.mUnk64.mKind = 3;
-        info.mUnk90 = 0;
+        info.mResult.mKind = 0;
+        info.mResult.mAmount = 0;
+        info.mResult.mUnk08 = 0;
+        info.mResult.mLevelChange = 0;
+        info.mResult.mComboCount = 0;
+        info.mResult.mElement = -1;
+        info.mResult.mDefeated = 0;
+        info.mResult.mUnk1C_40 = 0;
+        info.mResult.mUnk1C_20 = 0;
+        info.mResult.mUnk1C_10 = 0;
+        info.mResult.mUnk18 = -1;
+        info.mResult.mKind = 3;
+        info.mIsPopupShown = 0;
         return;
     }
     if (mAIType == 1) {
-        info.mUnk10 *= 0.0f;
+        info.mForce *= 0.0f;
     }
     ApplyDamage(info);
     DamagedSub(info);

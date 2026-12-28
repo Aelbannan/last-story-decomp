@@ -132,7 +132,7 @@ int TodomeCountUp::ScriptTrigger(ScriptParam* param) {
 }
 
 bool TodomeCountUp::IsActive() {
-    return mState >= 2 && mPoint->mUnk7C != 0;
+    return mState >= 2 && mPoint->mEnable != 0;
 }
 
 void TodomeCountUp::SetMindows(atn::MindowsFolder* folder) {

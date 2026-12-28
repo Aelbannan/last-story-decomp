@@ -64,7 +64,7 @@ void EnvSeParam::Load(atn::Csv* csv) {
 EnvSeBase::~EnvSeBase() {}
 
 void EnvSeBase::Load(atn::Csv* csv) {
-    mUnk4C = atoi(csv->GetNextCell());
+    mNumber = atoi(csv->GetNextCell());
     csv->GetNextCell();
     mParam->Load(csv);
     ParseParam(csv);
@@ -72,7 +72,7 @@ void EnvSeBase::Load(atn::Csv* csv) {
         atn::MindowsFolder* folder = EnvSeManager::instance_->mFolder;
         if (folder != 0) {
             char name[0x100];
-            sprintf(name, "%s[%d] %s\0", sUnk8074B658[mParam->mType], mUnk4C, mParam->mName);
+            sprintf(name, "%s[%d] %s\0", sUnk8074B658[mParam->mType], mNumber, mParam->mName);
             folder = mMindows.CreateFolder(folder, name);
             folder->AddVector3("Position", &mParam->mPosition, -9999.0f, 9999.0f, 1.0f, fn_80361100,
                                this);
@@ -92,7 +92,7 @@ void EnvSeBase::UpdatePlaying() {
     if (EnvSeManager::instance_ == 0) {
         return;
     }
-    if (EnvSeManager::instance_->IsLoading() || EnvSeManager::instance_->mUnk078 != 0) {
+    if (EnvSeManager::instance_->IsLoading() || EnvSeManager::instance_->mSoundStopFlags != 0) {
         return;
     }
     if (GameTask::instance_ != 0 && GameTask::instance_->mState != 0 && GameTask::instance_->mState != 8) {
@@ -160,7 +160,7 @@ void EnvSeBase::DrawName(const atn::Vector3& position) {
     atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(position);
     if (0.0f < screen.z && screen.z < 1.0f) {
         char text[0x100];
-        sprintf(text, "%s[%d] %s\0", sUnk8074B658[mParam->mType], mUnk4C, mParam->mName);
+        sprintf(text, "%s[%d] %s\0", sUnk8074B658[mParam->mType], mNumber, mParam->mName);
         atn::DrawHelper::instance_->DrawFont(screen.x, screen.y, 0.0f, 12.0f, 12.0f, text,
                                              mPlaying ? 0xFFFFFFFF : 0xFF7F7F7F, true, 1, 0.0f, false);
     }
@@ -341,7 +341,7 @@ void EnvSeBox::ParseParam(atn::Csv* csv) {
     pos.y += mBox.mHalfSize.y;
     mBox.mMatrix = atn::RotMatrixY(rotY);
     mBox.mMatrix.SetTranslation(pos);
-    mUnkA0 = mBox.mHalfSize.GetLength();
+    mRadius = mBox.mHalfSize.GetLength();
 }
 
 bool EnvSeBox::Query() {
@@ -355,7 +355,7 @@ void EnvSeBox::LoopExecute() {
     atn::Vector3 listener;
     listener = atn::SoundManager::instance_->mListener.mPosition;
     atn::Vector3 diff = listener - mBox.mMatrix.GetTranslation();
-    if (diff.GetSquareLength() < (mParam->mDistance + mUnkA0) * (mParam->mDistance + mUnkA0)) {
+    if (diff.GetSquareLength() < (mParam->mDistance + mRadius) * (mParam->mDistance + mRadius)) {
         atn::Sphere sphere;
         sphere.mCenter = listener;
         sphere.mRadius = 0.0f;
@@ -365,7 +365,7 @@ void EnvSeBox::LoopExecute() {
             if (!(fabsf(diff.GetSquareLength()) < FLT_EPSILON)) {
                 diff.Normalize();
             }
-            diff *= mUnkA0;
+            diff *= mRadius;
             atn::ColliSegment segment;
             segment.mStart = mBox.mMatrix.GetTranslation() + diff;
             segment.mEnd = mBox.mMatrix.GetTranslation();

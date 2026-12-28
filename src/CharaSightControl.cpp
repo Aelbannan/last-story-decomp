@@ -12,25 +12,25 @@
 CharaSightControl::CharaSightControl()
     : mOwner(0),
       mType(0),
-      mUnk08(0),
+      mTargetMtx(0),
       mOffset(0.0f, 0.0f, 0.0f),
-      mUnk18(0.0f, 0.0f, 0.0f),
-      mUnk24(0.62831855f, 0.7853982f, 0.0f),
-      mUnk30(0),
-      mUnk34(0),
-      mUnk35(0),
-      mUnk36(1),
+      mRotation(0.0f, 0.0f, 0.0f),
+      mMaxAngle(0.62831855f, 0.7853982f, 0.0f),
+      mNeckNodeNo(0),
+      mIsHeadTurned(0),
+      mIsEyeTurned(0),
+      mTurnNodeNum(1),
       mSpeed(0.3f),
       mEyeType(0),
-      mUnk50(0),
+      mEyeTargetMtx(0),
       mEyeOffset(0.0f, 0.0f, 0.0f),
       mEyeSpeed(0.3f) {
-    mUnk3C = 0.0f;
-    mUnk40 = 0.0f;
-    mUnk44 = 0.0f;
-    mUnk48 = 0.0f;
+    mHeadRate = 0.0f;
+    mNeckRate = 0.0f;
+    mSpine1Rate = 0.0f;
+    mSpineRate = 0.0f;
     for (int i = 0; i < 2; i++) {
-        mUnk60[i].Set(0.0f, 0.0f, 0.0f);
+        mEyeRotations[i].Set(0.0f, 0.0f, 0.0f);
     }
 }
 
@@ -40,7 +40,7 @@ CharaSightControl::~CharaSightControl() {}
 // 0x801298EC
 void CharaSightControl::Init(CharaTask* owner) {
     mOwner = owner;
-    mUnk30 = owner->mModel.GetNodeNoByName("neck", 0);
+    mNeckNodeNo = owner->mModel.GetNodeNoByName("neck", 0);
 }
 
 // 0x80129930
@@ -61,12 +61,12 @@ void CharaSightControl::fn_80129954(const atn::Vector3& offset, float speed) {
 void CharaSightControl::SetTargetNode(atn::ModelBase* model, const char* node, const atn::Vector3& offset,
                                       float speed) {
     if (node != 0) {
-        mUnk08 = model->GetNodeMatrix(node);
+        mTargetMtx = model->GetNodeMatrix(node);
         mOffset = offset;
         mType = 1;
         mSpeed = speed;
     } else {
-        mUnk08 = &model->mPose.mMtx;
+        mTargetMtx = &model->mPose.mMtx;
         mOffset = offset;
         mType = 1;
         mSpeed = speed;
@@ -75,7 +75,7 @@ void CharaSightControl::SetTargetNode(atn::ModelBase* model, const char* node, c
 
 // 0x80129A48
 void CharaSightControl::ClearTarget(float speed) {
-    mUnk08 = 0;
+    mTargetMtx = 0;
     mOffset.Set(0.0f, 0.0f, 0.0f);
     mType = 0;
     mSpeed = speed;
@@ -84,53 +84,53 @@ void CharaSightControl::ClearTarget(float speed) {
 // 0x80129A6C
 void CharaSightControl::Update() {
     atn::Vector3 targetRot(0.0f, 0.0f, 0.0f);
-    atn::Vector3 maxAngle(mUnk24);
+    atn::Vector3 maxAngle(mMaxAngle);
 
-    mUnk3C = 0.0f;
-    mUnk40 = 0.0f;
-    mUnk44 = 0.0f;
-    mUnk48 = 0.0f;
+    mHeadRate = 0.0f;
+    mNeckRate = 0.0f;
+    mSpine1Rate = 0.0f;
+    mSpineRate = 0.0f;
 
-    switch (mUnk36) {
+    switch (mTurnNodeNum) {
         case 0:
-            mUnk3C = 1.0f;
+            mHeadRate = 1.0f;
             break;
         case 1:
-            mUnk3C = 0.5f;
-            mUnk40 = 0.5f;
+            mHeadRate = 0.5f;
+            mNeckRate = 0.5f;
             break;
         case 2:
-            mUnk3C = 0.4f;
-            mUnk40 = 0.4f;
-            mUnk44 = 0.2f;
+            mHeadRate = 0.4f;
+            mNeckRate = 0.4f;
+            mSpine1Rate = 0.2f;
             maxAngle *= 1.5f;
             break;
         case 3:
-            mUnk3C = 0.35f;
-            mUnk40 = 0.35f;
-            mUnk44 = 0.1f;
+            mHeadRate = 0.35f;
+            mNeckRate = 0.35f;
+            mSpine1Rate = 0.1f;
             maxAngle *= 2.0f;
             break;
     }
 
     if (mType == 3) {
         targetRot = mOffset;
-        if (atn::Fabs(targetRot.y) > mUnk24.y) {
-            targetRot.y = targetRot.y > 0.0f ? mUnk24.y : -mUnk24.y;
+        if (atn::Fabs(targetRot.y) > mMaxAngle.y) {
+            targetRot.y = targetRot.y > 0.0f ? mMaxAngle.y : -mMaxAngle.y;
         }
-        if (atn::Fabs(targetRot.x) > mUnk24.x) {
-            targetRot.x = targetRot.x > 0.0f ? mUnk24.x : -mUnk24.x;
+        if (atn::Fabs(targetRot.x) > mMaxAngle.x) {
+            targetRot.x = targetRot.x > 0.0f ? mMaxAngle.x : -mMaxAngle.x;
         }
     } else if (mType != 0) {
         atn::Vector3 targetPos(mOffset);
-        if (mType == 1 && mUnk08 != 0) {
-            targetPos += mUnk08->GetTranslation();
+        if (mType == 1 && mTargetMtx != 0) {
+            targetPos += mTargetMtx->GetTranslation();
         }
         atn::Vector3 dir;
-        if (mUnk30 < 0) {
+        if (mNeckNodeNo < 0) {
             targetRot = mOwner->GetDirection();
         } else {
-            dir = targetPos - mOwner->GetModel()->GetNodeMatrix(mUnk30)->GetTranslation();
+            dir = targetPos - mOwner->GetModel()->GetNodeMatrix(mNeckNodeNo)->GetTranslation();
             if (dir.IsZero()) {
                 targetRot = mOwner->GetDirection();
             } else {
@@ -153,12 +153,12 @@ void CharaSightControl::Update() {
         }
     }
 
-    mUnk18 = atn::Lerp(mUnk18, targetRot, mSpeed);
-    mUnk34 = 0;
+    mRotation = atn::Lerp(mRotation, targetRot, mSpeed);
+    mIsHeadTurned = 0;
     if (mType == 3) {
-        mUnk34 = 1;
-    } else if (atn::Fabs(mUnk18.x) > 0.001f || atn::Fabs(mUnk18.y) > 0.001f) {
-        mUnk34 = 1;
+        mIsHeadTurned = 1;
+    } else if (atn::Fabs(mRotation.x) > 0.001f || atn::Fabs(mRotation.y) > 0.001f) {
+        mIsHeadTurned = 1;
     }
 
     atn::Vector3 eyeMax(atn::math::DegreeToRadian(10.0f), atn::math::DegreeToRadian(25.0f), 0.0f);
@@ -169,8 +169,8 @@ void CharaSightControl::Update() {
         eyeTargetRot[1] = mEyeOffset;
     } else if (mEyeType != 0) {
         atn::Vector3 eyeTargetPos(mEyeOffset);
-        if (mEyeType == 1 && mUnk50 != 0) {
-            eyeTargetPos += mUnk50->GetTranslation();
+        if (mEyeType == 1 && mEyeTargetMtx != 0) {
+            eyeTargetPos += mEyeTargetMtx->GetTranslation();
         }
         int eyeNodeNo[2];
         eyeNodeNo[0] = mOwner->GetModel()->GetNodeNoByName("eye_L", 0);
@@ -204,81 +204,81 @@ void CharaSightControl::Update() {
         eyeTargetRot[1].Set(0.0f, 0.0f, 0.0f);
     }
 
-    mUnk35 = 0;
+    mIsEyeTurned = 0;
     for (int i = 0; i < 2; i++) {
-        mUnk60[i] = atn::Lerp(mUnk60[i], eyeTargetRot[i], mEyeSpeed);
+        mEyeRotations[i] = atn::Lerp(mEyeRotations[i], eyeTargetRot[i], mEyeSpeed);
         if (mEyeType == 3) {
-            mUnk35 = 1;
-        } else if (atn::Fabs(mUnk60[i].x) > 0.001f || atn::Fabs(mUnk60[i].y) > 0.001f) {
-            mUnk35 = 1;
+            mIsEyeTurned = 1;
+        } else if (atn::Fabs(mEyeRotations[i].x) > 0.001f || atn::Fabs(mEyeRotations[i].y) > 0.001f) {
+            mIsEyeTurned = 1;
         }
     }
 }
 
 // 0x8012A288
 int CharaSightControl::TurnNode(atn::Matrix3x4* matrix, const atn::NodeChunk& node) {
-    if (mUnk34 != 0) {
+    if (mIsHeadTurned != 0) {
         if (strcmp(node.mName, "head") == 0) {
             atn::Matrix3x4 m(*matrix);
-            m.RotateY(-mUnk18.x * mUnk3C);
+            m.RotateY(-mRotation.x * mHeadRate);
             if (mType == 3) {
-                m.RotateZ(mUnk18.z * mUnk3C);
+                m.RotateZ(mRotation.z * mHeadRate);
             }
             *matrix = m;
             atn::Vector3 translation = matrix->GetTranslation();
             matrix->ClearTranslation();
-            matrix->PreMultiply(atn::RotMatrixY(mUnk18.y * mUnk3C));
+            matrix->PreMultiply(atn::RotMatrixY(mRotation.y * mHeadRate));
             matrix->SetTranslation(translation);
             return 1;
-        } else if (mUnk36 >= 1 && strcmp(node.mName, "neck") == 0) {
+        } else if (mTurnNodeNum >= 1 && strcmp(node.mName, "neck") == 0) {
             atn::Matrix3x4 m(*matrix);
-            m.RotateY(-mUnk18.x * mUnk40);
+            m.RotateY(-mRotation.x * mNeckRate);
             if (mType == 3) {
-                m.RotateZ(mUnk18.z * mUnk40);
+                m.RotateZ(mRotation.z * mNeckRate);
             }
             *matrix = m;
             atn::Vector3 translation = matrix->GetTranslation();
             matrix->ClearTranslation();
-            matrix->PreMultiply(atn::RotMatrixY(mUnk18.y * mUnk40));
+            matrix->PreMultiply(atn::RotMatrixY(mRotation.y * mNeckRate));
             matrix->SetTranslation(translation);
             return 1;
-        } else if (mUnk36 >= 2 && strcmp(node.mName, "spine1") == 0) {
+        } else if (mTurnNodeNum >= 2 && strcmp(node.mName, "spine1") == 0) {
             atn::Matrix3x4 m(*matrix);
-            m.RotateY(-mUnk18.x * mUnk44);
+            m.RotateY(-mRotation.x * mSpine1Rate);
             *matrix = m;
             atn::Vector3 translation = matrix->GetTranslation();
             matrix->ClearTranslation();
-            matrix->PreMultiply(atn::RotMatrixY(mUnk18.y * mUnk44));
+            matrix->PreMultiply(atn::RotMatrixY(mRotation.y * mSpine1Rate));
             matrix->SetTranslation(translation);
             return 1;
-        } else if (mUnk36 >= 3 && strcmp(node.mName, "spine") == 0) {
+        } else if (mTurnNodeNum >= 3 && strcmp(node.mName, "spine") == 0) {
             atn::Matrix3x4 m(*matrix);
-            m.RotateY(-mUnk18.x * mUnk48);
+            m.RotateY(-mRotation.x * mSpineRate);
             *matrix = m;
             atn::Vector3 translation = matrix->GetTranslation();
             matrix->ClearTranslation();
-            matrix->PreMultiply(atn::RotMatrixY(mUnk18.y * mUnk48));
+            matrix->PreMultiply(atn::RotMatrixY(mRotation.y * mSpineRate));
             matrix->SetTranslation(translation);
             return 1;
         }
     }
-    if (mUnk35 != 0) {
+    if (mIsEyeTurned != 0) {
         if (strcmp(node.mName, "eye_L") == 0) {
             atn::Matrix3x4 m(*matrix);
-            m.RotateX(mUnk60[0].x);
+            m.RotateX(mEyeRotations[0].x);
             if (mType == 3) {
-                m.RotateZ(mUnk60[0].z);
+                m.RotateZ(mEyeRotations[0].z);
             }
-            m.RotateY(mUnk60[0].y);
+            m.RotateY(mEyeRotations[0].y);
             *matrix = m;
             return 1;
         } else if (strcmp(node.mName, "eye_R") == 0) {
             atn::Matrix3x4 m(*matrix);
-            m.RotateX(mUnk60[1].x);
+            m.RotateX(mEyeRotations[1].x);
             if (mType == 3) {
-                m.RotateZ(mUnk60[1].z);
+                m.RotateZ(mEyeRotations[1].z);
             }
-            m.RotateY(mUnk60[1].y);
+            m.RotateY(mEyeRotations[1].y);
             *matrix = m;
             return 1;
         }
@@ -302,7 +302,7 @@ void CharaSightControl::SetEyeTargetPoint(const atn::Vector3& offset, float spee
 
 // 0x8012AC18
 void CharaSightControl::fn_8012AC18(const atn::Matrix3x4* matrix, const atn::Vector3& offset, float speed) {
-    mUnk50 = matrix;
+    mEyeTargetMtx = matrix;
     mEyeOffset = offset;
     mEyeType = 1;
     mEyeSpeed = speed;
@@ -310,7 +310,7 @@ void CharaSightControl::fn_8012AC18(const atn::Matrix3x4* matrix, const atn::Vec
 
 // 0x8012AC40
 void CharaSightControl::ClearEyeTarget(float speed) {
-    mUnk50 = 0;
+    mEyeTargetMtx = 0;
     mEyeOffset.Set(0.0f, 0.0f, 0.0f);
     mEyeType = 0;
     mEyeSpeed = speed;

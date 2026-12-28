@@ -11,6 +11,7 @@ class TownTpcLoader;
 
 // Map of type 1. The town is divided into blocks with a map each; only the blocks around the position are loaded.
 // sizeof 0x268 (allocation in 0x8049D704), primary vtable 0x807978C8.
+// The names of the members are descriptive, unless a comment says something else.
 class TownTask : public MapTask {
 public:
     // Numbers of blocks (y * width + x), ended by -1. The name is in LastWorld_tools.rso.
@@ -55,27 +56,27 @@ public:
 
     static TownTask* instance_;  // 0x8087FA20, name from LastWorld_tools.rso
 
-    atn::MindowsScopePtr mUnk11C;         // +0x11C, folder "Town" of the debug menu
-    int mUnk120;                          // +0x120, 1 once the map file is read
-    int mUnk124;                          // +0x124, 1 until the first blocks are created
-    int mUnk128;                          // +0x128, set by the constructor of GameScene: waits for StartLoad
-    int mUnk12C;                          // +0x12C, frames until the blocks follow the position
-    int mUnk130;                          // +0x130, 0: target of the camera, 1: its position
+    atn::MindowsScopePtr mTownMindows;    // +0x11C, folder "Town" of the debug menu
+    int mIsMapRead;                       // +0x120, 1 once the map file is read
+    int mIsFirst;                         // +0x124, 1 until the first blocks are created
+    int mIsWaiting;                          // +0x128, set by the constructor of GameScene: waits for StartLoad
+    int mWaitFrame;                       // +0x12C, frames until the blocks follow the position
+    int mPositionKind;                    // +0x130, 0: target of the camera, 1: its position
     float mBlockSize;                     // +0x134, word SIZE
     int mWidth;                           // +0x138, blocks in a row
     int mHeight;                          // +0x13C, rows
     atn::Vector3 mOrigin;                 // +0x140, word ORIGIN
     std::string mPattern;                 // +0x14C, word PATTERN: name of the map of a block
     std::string mPath;                    // +0x158, word MAPS
-    float mUnk164;                        // +0x164, the active block changes outside of this part of its size
+    float mBlockScale;                    // +0x164, the active block changes outside of this part of its size
     atn::Vector3 mPosition;               // +0x168
     int mBlockX;                          // +0x174, active block
     int mBlockY;                          // +0x178
     Block mBlocks[9];                     // +0x17C
     std::map<int, VisibleSet> mVisible;   // +0x230, word BLOCKVIS: blocks to load for a block
     std::map<int, VisibleSet> mShow;      // +0x240, word BLOCKSHOW: blocks to draw for a block
-    int mUnk250;                          // +0x250, debug menu "Width"
-    int mUnk254;                          // +0x254, debug menu "Height"
+    int mLoadWidth;                       // +0x250, debug menu "Width"
+    int mLoadHeight;                      // +0x254, debug menu "Height"
     MiniMapTask* mMiniMap;                // +0x258, created by 0x804A7EA4
     std::vector<int> mUnk25C;             // +0x25C, never filled here; the type is unknown
 

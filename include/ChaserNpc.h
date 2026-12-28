@@ -10,6 +10,7 @@
 // 0x805A5C30). Constructor 0x801805A4, destructor 0x80180960, vtable 0x8077CAE8 (60 slots, none
 // added). Base list: EnemyTask, not NpcTask. There is one at a time.
 // The method names are descriptive.
+// The names of the members are descriptive, unless a comment says something else.
 class ChaserNpc : public EnemyTask {
 public:
     ChaserNpc(atn::Task* parent, const gs::NpcSetPoint* point);  // 0x801805A4
@@ -42,11 +43,11 @@ private:
     int mState;                  // +0x14B0, 0 to 5
     std::vector<int> mPoints;    // +0x14B4, numbers of the points of the route
     int mPointIndex;             // +0x14C0, index into mPoints, -1 if none
-    float mUnk14C4;              // +0x14C4, speed; the debug text prints it after "V"
-    int mUnk14C8;                // +0x14C8, frames in state 3, counted down in state 1
-    int mUnk14CC;                // +0x14CC, frames without a clear line to the player (0x8018128C)
-    int mUnk14D0;                // +0x14D0, frames until the next catch is possible, counts down
-    atn::Matrix3x4 mUnk14D4;     // +0x14D4, transformation in front of the player in state 4 (0x8018161C);
+    float mSpeed;                // +0x14C4, speed; the debug text prints it after "V"
+    int mRunFrame;               // +0x14C8, frames in state 3, counted down in state 1
+    int mLostFrame;              // +0x14CC, frames without a clear line to the player (0x8018128C)
+    int mCatchRestFrame;         // +0x14D0, frames until the next catch is possible, counts down
+    atn::Matrix3x4 mCatchMtx;    // +0x14D4, transformation in front of the player in state 4 (0x8018161C);
                                  //          not set by the constructor
 };
 

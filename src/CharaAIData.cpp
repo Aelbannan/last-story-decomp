@@ -19,48 +19,48 @@
 CharaAIData::CharaAIData()
     : mState(0),
       mStateTimer(0),
-      mUnk08(0),
-      mUnkB4(0),
-      mUnkB8(0),
+      mStartMovePoint(0),
+      mAreaID(0),
+      mBaseAreaID(0),
       mTime(0),
-      mUnkC0(0),
+      mBattleMode(0),
       mTarget(0),
       mPrevTarget(0),
-      mUnkCC(0),
-      mUnkD0(0),
-      mUnkD4(0),
+      mGuardTarget(0),
+      mTargetGimmick(0),
+      mTeamAI(0),
       mActionFlag(0),
-      mUnkDC(0),
+      mSkillPack(0),
       mUnkE0_8000(0),
       mActEndFlg(0),
-      mUnkE0_2000(0),
+      mLoopMotion(0),
       mUnkE0_1000(0),
       mUnkE0_0800(0),
       mUnkE0_0400(0),
       mActMode(0),
       mOldActMode(0),
       mActModeSub(0),
-      mUnkE8(0),
+      mActFrame(0),
       mActCount(0),
-      mUnkF8(0.0f, 0.0f, 0.0f),
-      mUnk108(0.0f),
-      mUnk10C(0),
-      mUnk110(0),
+      mDestPosition(0.0f, 0.0f, 0.0f),
+      mDistance(0.0f),
+      mActTarget(0),
+      mTargetEffect(0),
       mUnk114(0),
       mUnk118(0),
-      mUnk2B0(0),
-      mUnk2B4(0),
-      mUnk2B8(0) {
+      mStuckCount(0),
+      mDamageWait(0),
+      mTargetEffectTime(0) {
     fn_8011BE54();
-    memset(mUnkF0, 0, sizeof(mUnkF0));
+    memset(mMotionIds, 0, sizeof(mMotionIds));
     mPointMove.Reset();
 }
 
 // 0x8011BE54
 void CharaAIData::fn_8011BE54() {
     mActionFlag &= ~6;
-    memset(mUnk140, 0, sizeof(mUnk140));
-    memset(mUnk1A0, 0, sizeof(mUnk1A0));
+    memset(mVar, 0, sizeof(mVar));
+    memset(mChara, 0, sizeof(mChara));
     memset(mComment, 0, sizeof(mComment));
 }
 
@@ -68,7 +68,7 @@ void CharaAIData::fn_8011BE54() {
 void CharaAIData::ClearAction(int clearGimmick) {
     mState = 0;
     if (clearGimmick != 0) {
-        mUnkD0 = 0;
+        mTargetGimmick = 0;
     }
     mTime = 0;
     SetAction(0);
@@ -78,8 +78,8 @@ void CharaAIData::ClearAction(int clearGimmick) {
 
 // 0x8011BF3C
 atn::Vector3 CharaAIData::GetTargetPosition(int kind) const {
-    if (mUnkD0 != 0) {
-        return mUnkD0->GetCenterPosition();
+    if (mTargetGimmick != 0) {
+        return mTargetGimmick->GetCenterPosition();
     }
     if (mTarget != 0) {
         return mTarget->GetTargetPosition(kind);
@@ -90,18 +90,18 @@ atn::Vector3 CharaAIData::GetTargetPosition(int kind) const {
 // 0x8011BF94
 void CharaAIData::Clear() {
     ClearAction(1);
-    mUnkB4 = 0;
+    mAreaID = 0;
     mActionFlag &= ~1;
-    mUnkB8 = 0;
+    mBaseAreaID = 0;
     mUnk118 = 0;
-    mUnk2B0 = 0;
+    mStuckCount = 0;
     mTarget = 0;
     mPrevTarget = 0;
-    mUnkD0 = 0;
-    mUnkCC = 0;
-    mUnkD4 = 0;
-    mUnkDC = 0;
-    mUnkC0 = 0;
+    mTargetGimmick = 0;
+    mGuardTarget = 0;
+    mTeamAI = 0;
+    mSkillPack = 0;
+    mBattleMode = 0;
 }
 
 // 0x8011C044
@@ -110,7 +110,7 @@ void CharaAIData::SetAction(int action) {
     mActMode = action;
     mActModeSub = 0;
     mActEndFlg = 0;
-    mUnkE8 = 0;
+    mActFrame = 0;
     mActCount = 0;
     mPointMove.Reset();
 }
@@ -171,9 +171,9 @@ void CharaAIData::fn_8011C378(CharaTask* chara, int no) {
 // 0x8011C3F4
 void CharaAIData::StartMoveToChara(CharaTask* chara, CharaTask* target, float distance) {
     StartAction(chara, 3);
-    mUnk108 = distance;
+    mDistance = distance;
     mPointMove.SetTarget(target, chara->mPosition, 0);
-    mPointMove.mUnk28 = distance;
+    mPointMove.mGoalDistance = distance;
     mPointMove.Start();
 }
 
@@ -217,35 +217,35 @@ void CharaAIData::fn_8011C610(CharaTask* chara, int count) {
 // 0x8011C650
 void CharaAIData::StartUseSkillPack(CharaTask* chara, unsigned int no, CharaTask* target) {
     StartAction(chara, 7);
-    mUnk10C = target;
+    mActTarget = target;
     if (no < chara->mStatus.mSkillPacks.size()) {
-        mUnkDC = &chara->mStatus.mSkillPacks[no];
+        mSkillPack = &chara->mStatus.mSkillPacks[no];
     }
 }
 
 // 0x8011C6C4
 void CharaAIData::fn_8011C6C4(CharaTask* chara, int pointId, float distance) {
     StartAction(chara, 8);
-    mUnk104 = pointId;
-    mUnk108 = distance;
+    mWarpPointId = pointId;
+    mDistance = distance;
     GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetScene() : 0;
     const gs::WarpPoint* point = scene != 0 ? scene->FindPoint(pointId) : 0;
     if (point != 0) {
-        mUnkF8 = point->mPosition;
+        mDestPosition = point->mPosition;
     } else {
-        mUnkF8 = chara->mPosition;
+        mDestPosition = chara->mPosition;
     }
 }
 
 // 0x8011C7C0
 void CharaAIData::fn_8011C7C0(CharaTask* chara, CharaTask* target, float distance) {
     StartAction(chara, 9);
-    mUnkCC = target;
-    mUnk108 = distance;
+    mGuardTarget = target;
+    mDistance = distance;
     if (target != 0) {
-        mUnkF8 = target->mPosition;
+        mDestPosition = target->mPosition;
     } else {
-        mUnkF8 = chara->mPosition;
+        mDestPosition = chara->mPosition;
     }
 }
 
@@ -255,8 +255,8 @@ void CharaAIData::fn_8011C850(CharaTask* chara) {
     atn::Vector3 position;
     float radius;
     if (gAIManager->FindNearestSkillEffect(chara, &position, &radius)) {
-        mUnkF8 = position;
-        mUnk108 = 0.75f * radius;
+        mDestPosition = position;
+        mDistance = 0.75f * radius;
     } else {
         mActModeSub = -1;
         mActEndFlg = 1;
@@ -269,23 +269,23 @@ void CharaAIData::fn_8011C8E4(CharaTask* chara) { StartAction(chara, 10); }
 // 0x8011C8EC
 void CharaAIData::fn_8011C8EC(CharaTask* chara, int warpPointId) {
     StartAction(chara, 11);
-    mUnk104 = warpPointId;
+    mWarpPointId = warpPointId;
 }
 
 // 0x8011C92C
 void CharaAIData::fn_8011C92C(CharaTask* chara, int warpPointId, float distance) {
     StartAction(chara, 12);
-    mUnk104 = warpPointId;
-    mUnk108 = distance;
+    mWarpPointId = warpPointId;
+    mDistance = distance;
 }
 
 // 0x8011C97C
 void CharaAIData::fn_8011C97C(CharaTask* chara, CharaTask* target, float distance) {
     StartAction(chara, 13);
-    mUnk10C = target;
-    mUnk108 = distance;
+    mActTarget = target;
+    mDistance = distance;
     chara->mAIData.mPointMove.SetTarget(target, chara->mPosition, 0);
-    chara->mAIData.mPointMove.mUnk28 = distance;
+    chara->mAIData.mPointMove.mGoalDistance = distance;
     chara->mAIData.mPointMove.Start();
 }
 
@@ -298,17 +298,17 @@ void CharaAIData::fn_8011CA00(CharaTask* chara) { StartAction(chara, 16); }
 // 0x8011CA08
 void CharaAIData::fn_8011CA08(CharaTask* chara, CharaTask* target, float distance) {
     StartAction(chara, 17);
-    mUnkCC = target;
-    mUnk10C = target;
-    mUnk108 = distance;
+    mGuardTarget = target;
+    mActTarget = target;
+    mDistance = distance;
 }
 
 // 0x8011CA5C
 void CharaAIData::fn_8011CA5C(CharaTask* chara, CharaTask* target, float distance, float rotationY) {
     StartAction(chara, 18);
-    mUnk108 = distance;
+    mDistance = distance;
     mPointMove.fn_80128C08(target, chara->mPosition, rotationY, 0);
-    mPointMove.mUnk28 = distance;
+    mPointMove.mGoalDistance = distance;
     mPointMove.Start();
 }
 
@@ -338,9 +338,9 @@ void CharaAIData::StartReturnToSetPoint(CharaTask* chara, float distance) {
     }
     if (point != 0) {
         StartAction(chara, 19);
-        mUnk108 = distance;
+        mDistance = distance;
         mPointMove.SetPosition(point->mPosition, chara->mPosition, point->mRotationY, 0);
-        mPointMove.mUnk28 = distance;
+        mPointMove.mGoalDistance = distance;
         mPointMove.Start();
     }
 }
@@ -348,30 +348,30 @@ void CharaAIData::StartReturnToSetPoint(CharaTask* chara, float distance) {
 // 0x8011CC30
 void CharaAIData::StartMotion(CharaTask* chara, int motion, int loop) {
     StartAction(chara, 20);
-    mUnkF0[0] = motion;
-    mUnkF0[1] = mUnkF0[2] = mUnkF0[3] = -1;
-    mUnkE0_2000 = loop;
+    mMotionIds[0] = motion;
+    mMotionIds[1] = mMotionIds[2] = mMotionIds[3] = -1;
+    mLoopMotion = loop;
     mActCount = 1;
 }
 
 // 0x8011CCA0
 void CharaAIData::StartMotion(CharaTask* chara, int motion0, int motion1, int loop) {
     StartAction(chara, 21);
-    mUnkF0[0] = motion0;
-    mUnkF0[1] = motion1;
-    mUnkF0[2] = mUnkF0[3] = -1;
-    mUnkE0_2000 = loop;
+    mMotionIds[0] = motion0;
+    mMotionIds[1] = motion1;
+    mMotionIds[2] = mMotionIds[3] = -1;
+    mLoopMotion = loop;
     mActCount = 2;
 }
 
 // 0x8011CD1C
 void CharaAIData::StartMotion(CharaTask* chara, int motion0, int motion1, int motion2, int loop) {
     StartAction(chara, 22);
-    mUnkF0[0] = motion0;
-    mUnkF0[1] = motion1;
-    mUnkF0[2] = motion2;
-    mUnkF0[3] = -1;
-    mUnkE0_2000 = loop;
+    mMotionIds[0] = motion0;
+    mMotionIds[1] = motion1;
+    mMotionIds[2] = motion2;
+    mMotionIds[3] = -1;
+    mLoopMotion = loop;
     mActCount = 3;
 }
 
@@ -383,8 +383,8 @@ void CharaPickData::SetState(BattleCharaTask* chara, int state) {
     }
     int oldState = mState;
     mState = state;
-    mUnk02 = 0;
-    mUnk04 = 0;
+    mSightFrame = 0;
+    mFoundFrame = 0;
     mFlags &= ~1;
     if (chara->HasPoint()) {
         chara->fn_80171DB0();

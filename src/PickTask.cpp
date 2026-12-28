@@ -68,7 +68,7 @@ void PickTask::LoopExecute() {
     int activeCount = 0;
     for (int i = 0; i < charaNum; i++) {
         BattleCharaTask* chara = BattleTask::instance_->GetHate()[i].mChara;
-        if (chara != 0 && chara->mType == 2 && chara->IsActiveChara() && !chara->IsUnkJ() && chara->mAIData.mUnkC0 > 0 &&
+        if (chara != 0 && chara->mType == 2 && chara->IsActiveChara() && !chara->IsUnkJ() && chara->mAIData.mBattleMode > 0 &&
             chara->mAIData.mPick.HasState()) {
             float warnRadius = chara->mAIData.mPick.mWarnRadius;
             float sightRadius = chara->mAIData.mPick.mSightRadius;
@@ -79,7 +79,7 @@ void PickTask::LoopExecute() {
                 }
                 BattleCharaTask* other = BattleTask::instance_->GetHate()[j].mChara;
                 if (other != 0 && (other->mType == 2 || other->mType == 0) && other->IsActiveChara() && !other->IsUnkJ() &&
-                    other->mAIData.mUnkC0 > 0 && (other->mAIData.mPick.HasState() || other->mType == 0)) {
+                    other->mAIData.mBattleMode > 0 && (other->mAIData.mPick.HasState() || other->mType == 0)) {
                     atn::Vector3 diff = other->mPosition - chara->mPosition;
                     float distSq = diff.GetSquareLength();
                     if (distSq > 0.0f) {
@@ -108,7 +108,7 @@ void PickTask::LoopExecute() {
     for (int i = 0; i < charaNum; i++) {
         BattleCharaTask* chara = BattleTask::instance_->GetHate()[i].mChara;
         CharaPickData& pick = chara->mAIData.mPick;
-        if (!chara->IsUnkD() || chara->mType != 2 || chara->mAIData.mUnkC0 <= 0) {
+        if (!chara->IsUnkD() || chara->mType != 2 || chara->mAIData.mBattleMode <= 0) {
             pick.mFirstState = 0;
             continue;
         }
@@ -142,7 +142,7 @@ void PickTask::LoopExecute() {
                 int inUnsafe = 0;
                 for (unsigned int j = 0; j < scene->mAiAreaList.size(); j++) {
                     const gs::AiArea& area = scene->mAiAreaList[j];
-                    if (area.mUnk24 == pick.mSafeAreaId || area.mUnk24 == pick.mUnsafeAreaId) {
+                    if (area.mAreaID == pick.mSafeAreaId || area.mAreaID == pick.mUnsafeAreaId) {
                         const atn::Sphere& sphere = chara->mColliSphere;
                         atn::ColliBoxBound box;
                         box.mMatrix.SetIdentity();
@@ -151,7 +151,7 @@ void PickTask::LoopExecute() {
                         box.mHalfSize = area.mSize;
                         box.mHalfSize.y += 10.0f;
                         if (atn::IsOverlap(sphere, box)) {
-                            if (area.mUnk24 == pick.mSafeAreaId) {
+                            if (area.mAreaID == pick.mSafeAreaId) {
                                 inSafe = 1;
                                 break;
                             }
@@ -233,7 +233,7 @@ void PickTask::LoopExecute() {
                     BattleCharaTask* ally = BattleTask::instance_->GetHate()[j].mChara;
                     int allyState = ally->mAIData.mPick.mState;
                     if (chara == ally || !ally->IsUnkD() || ally->IsUnkJ() || !ally->IsSameSide(chara, 1) ||
-                        ally->mAIData.mUnkC0 <= 0) {
+                        ally->mAIData.mBattleMode <= 0) {
                         continue;
                     }
                     if (pick.mSightRadius > 0.0f) {
@@ -278,8 +278,8 @@ void PickTask::LoopExecute() {
                 } else if (seesPlayer == 0) {
                     pick.SetState(chara, 2);
                 } else {
-                    pick.mUnk02++;
-                    if (pick.mUnk02 > 150) {
+                    pick.mSightFrame++;
+                    if (pick.mSightFrame > 150) {
                         spottedPlayer = 1;
                     }
                 }
@@ -287,16 +287,16 @@ void PickTask::LoopExecute() {
             case 4:
                 if (seesPlayer != 0) {
                     spottedPlayer = 1;
-                } else if (chara->mPointMove.mUnk2C != 0) {
+                } else if (chara->mPointMove.mIsStopped != 0) {
                     pick.SetState(chara, 5);
                 } else {
                     if (seesPlayer != 0) {
-                        pick.mUnk02++;
-                    } else if (pick.mUnk02 > 0) {
-                        int val = pick.mUnk02 - 3;
-                        pick.mUnk02 = val > 0 ? val : 0;
+                        pick.mSightFrame++;
+                    } else if (pick.mSightFrame > 0) {
+                        int val = pick.mSightFrame - 3;
+                        pick.mSightFrame = val > 0 ? val : 0;
                     }
-                    if (pick.mUnk02 > 150) {
+                    if (pick.mSightFrame > 150) {
                         spottedPlayer = 1;
                     }
                 }
@@ -313,18 +313,18 @@ void PickTask::LoopExecute() {
                     pick.SetState(chara, 4);
                 } else if (seesPlayer != 0) {
                     spottedPlayer = 1;
-                } else if (chara->mPointMove.mUnk2C != 0) {
+                } else if (chara->mPointMove.mIsStopped != 0) {
                     pick.SetState(chara, 2);
                 }
                 break;
             case 1:
-                pick.mUnk04++;
+                pick.mFoundFrame++;
                 break;
         }
 
         if (pick.mState != 1 && spottedPlayer != 0) {
-            pick.mUnk04++;
-            if (pick.mUnk04 >= 45 || inNear) {
+            pick.mFoundFrame++;
+            if (pick.mFoundFrame >= 45 || inNear) {
                 pick.SetState(chara, 1);
             }
         }

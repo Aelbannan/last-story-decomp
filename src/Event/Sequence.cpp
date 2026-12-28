@@ -207,7 +207,7 @@ void Sequence::StartEvent() {
     }
     if (Manager::s_Instance->mStaffRoll != 0 && (mId == 9998 || mId == 5403)) {
         Manager::s_Instance->mStaffRoll->SetTaskPause(0);
-        Manager::s_Instance->mStaffRoll->mUnk48 = 0.0f;
+        Manager::s_Instance->mStaffRoll->mScrollPos = 0.0f;
     }
     if (mType == 1 || mType == 3) {
         Manager::s_Instance->SaveBackup();
@@ -246,7 +246,7 @@ void Sequence::EndEvent() {
     }
     if (Manager::s_Instance->mStaffRoll != 0 && mId != 5403 && mId != 5407 && mId != 5406) {
         Manager::s_Instance->mStaffRoll->SetTaskPause(1);
-        Manager::s_Instance->mStaffRoll->mUnk48 = 0.0f;
+        Manager::s_Instance->mStaffRoll->mScrollPos = 0.0f;
     }
     if (mType == 1 || mType == 3) {
         if (Config::instance_->mIsDemo == 0 || mId != 413) {
@@ -525,7 +525,7 @@ void Sequence::LoadResources() {
                 Manager::s_Instance->CreateStaffRoll();
                 Manager::s_Instance->mStaffRoll->SetTaskPause(1);
                 Manager::s_Instance->mStaffRoll->mSpeed /= 1.31f;
-                Manager::s_Instance->mStaffRoll->mUnk54 = 1763.0f;
+                Manager::s_Instance->mStaffRoll->mStartWaitTime = 1763.0f;
             }
             if (Config::instance_->mIsDemo != 0 && mId == 413) {
                 mDemoEnd = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_demo_end.d2a", 0);

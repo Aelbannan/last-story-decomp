@@ -50,7 +50,7 @@ void GameMessageList::fn_803B35FC(const wchar_t* data, unsigned int size) {
         }
     } while (csv.NextLine());
 
-    mUnk00.Create(length, MEMORY_TAG_1);
+    mTexts.Create(length, MEMORY_TAG_1);
     mMessages.Create(num, MEMORY_TAG_1);
 
     csv.SetData(data, size / 2 - 1);
@@ -65,7 +65,7 @@ void GameMessageList::fn_803B35FC(const wchar_t* data, unsigned int size) {
             csv.GetNextCell();
             message.mId = atn::atoi(csv.GetNextCell());
             message.mUnk04 = atn::atoi(csv.GetNextCell());
-            message.mText = &mUnk00[position];
+            message.mText = &mTexts[position];
             wcscpy(message.mText, csv.GetNextCell());
 
             // Removes each carriage return without a line feed.
@@ -84,11 +84,11 @@ void GameMessageList::fn_803B35FC(const wchar_t* data, unsigned int size) {
 
             char name[16];
             atn::Font::Order()->ConvertSjis(name, csv.GetNextCell(), sizeof(name));
-            message.mUnk0C = GetCharaIdFromName(name);
+            message.mCharaId = GetCharaIdFromName(name);
             atn::Font::Order()->ConvertSjis(name, csv.GetNextCell(), sizeof(name));
-            message.mUnk10 = name;
-            message.mUnk30 = atn::atoi(csv.GetNextCell());
-            message.mUnk34 = atn::atoi(csv.GetNextCell());
+            message.mVoiceName = name;
+            message.mWaitFrame = atn::atoi(csv.GetNextCell());
+            message.mTime = atn::atoi(csv.GetNextCell());
 
             index++;
             position += wcslen(message.mText) + 1;
@@ -98,7 +98,7 @@ void GameMessageList::fn_803B35FC(const wchar_t* data, unsigned int size) {
 
 void GameMessageList::Destroy() {
     mMessages.Destroy();
-    mUnk00.Destroy();
+    mTexts.Destroy();
     mFile.Release();
 }
 

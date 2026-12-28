@@ -23,10 +23,10 @@
 
 // 0x80378474
 FinishCamera::FinishCamera()
-    : mUnk000(0), mUnk308(0.0f, 0.0f, 0.0f), mUnk314(0.0f, 0.0f, 0.0f), mUnk35C(0), mUnk360(0), mUnk368(0), mUnk394(0),
-      mUnk3A8(0), mUnk3AC(0.0f), mUnk3B0(0.0f), mUnk3B4(0) {
-    mUnk2F8 = 0;
-    mUnk3A4 = 0;
+    : mIsRunning(0), mCharaPosition(0.0f, 0.0f, 0.0f), mCharaRotation(0.0f, 0.0f, 0.0f), mXsca(0), mNextXsca(0), mGameCamera(0), mIsBirdView(0),
+      mUnk3A8(0), mDistanceOffset(0.0f), mMinFrame(0.0f), mCheckCollision(0) {
+    mMemberIndex = 0;
+    mIsMessageStarted = 0;
     mCamera.SetAspectRate(atn::GraphicsDevice::instance_->GetAspect());
     mAngleOfView = 50.0f * (float)M_PI / 180.0f;
     mLength = 25.0f;
@@ -41,12 +41,12 @@ FinishCamera::FinishCamera()
 
 // 0x80378610
 void FinishCamera::SetTarget(int type, CharaTask* chara, const atn::Vector3& position) {
-    mUnk004 = type;
-    mUnk210 = chara;
-    mUnk2FC = position;
-    mUnk2FC.y += mOffsetY;
-    mUnk308 = chara->mPosition;
-    mUnk314 = chara->mRotation;
+    mType = type;
+    mChara = chara;
+    mTargetPosition = position;
+    mTargetPosition.y += mOffsetY;
+    mCharaPosition = chara->mPosition;
+    mCharaRotation = chara->mRotation;
 }
 
 // 0x8037865C
@@ -56,14 +56,14 @@ void FinishCamera::AddMember(CharaTask* chara, const atn::Vector3& position, con
     member.mPosition = position;
     member.mRotation = rotation;
     member.mSkillNum = skillNum;
-    if (!mUnk214.full()) {
-        mUnk214.push_back(member);
+    if (!mMembers.full()) {
+        mMembers.push_back(member);
     }
 }
 
 // 0x803786F0
 void FinishCamera::ClearMembers() {
-    mUnk214.clear();
+    mMembers.clear();
 }
 
 // 0x803786FC
@@ -72,22 +72,22 @@ void FinishCamera::Start(int frame) {
     atn::Vector3 target;
     atn::Vector3 hit;
     float angle = mAngleOfView;
-    mUnk000 = 1;
-    mUnk3B4 = 0;
-    switch (mUnk004) {
+    mIsRunning = 1;
+    mCheckCollision = 0;
+    switch (mType) {
     case TYPE_0:
-        target = mUnk308;
+        target = mCharaPosition;
         target.y += 6.0f + mOffsetY;
         position.Set(0.0f, 0.0f, mLength);
         position.Transform(
-            atn::RotMatrixY(1.2f * (float)M_PI + mUnk314.y - 0.4f * (float)M_PI * RANDOM_RATE()));
+            atn::RotMatrixY(1.2f * (float)M_PI + mCharaRotation.y - 0.4f * (float)M_PI * RANDOM_RATE()));
         position += target;
         if (gColliList->FindSegmentHitPosition(&hit, target, position, 0x80000000, 0, 0)) {
             position = hit;
         }
         break;
     case TYPE_CHARA:
-        target = mUnk210->mPosition;
+        target = mChara->mPosition;
         target.y += mOffsetY;
         position.Set(0.0f, 0.0f, mLength);
         position.Transform(atn::RotMatrixY(2.0f * (float)M_PI * RANDOM_RATE()));
@@ -98,12 +98,12 @@ void FinishCamera::Start(int frame) {
         break;
     case TYPE_2:
     case TYPE_3:
-        if (mUnk35C) {
-            const atn::XSCameraAnimation* anim = mUnk35C->GetInstance(0);
-            target = mUnk308;
-            target += anim->GetTarget(0.0f) * atn::RotMatrixY(mUnk314.y);
-            position = mUnk308;
-            position += anim->GetPosition(0.0f) * atn::RotMatrixY(mUnk314.y);
+        if (mXsca) {
+            const atn::XSCameraAnimation* anim = mXsca->GetInstance(0);
+            target = mCharaPosition;
+            target += anim->GetTarget(0.0f) * atn::RotMatrixY(mCharaRotation.y);
+            position = mCharaPosition;
+            position += anim->GetPosition(0.0f) * atn::RotMatrixY(mCharaRotation.y);
         } else {
             target = atn::RenderManager::instance_->GetCamera().GetTarget();
             position = atn::RenderManager::instance_->GetCamera().GetPosition();
@@ -112,53 +112,53 @@ void FinishCamera::Start(int frame) {
     case TYPE_RESULT:
         target = atn::RenderManager::instance_->GetCamera().GetTarget();
         position = atn::RenderManager::instance_->GetCamera().GetPosition();
-        mUnk394 = Config::instance_->mUnk0D0 == 1;
+        mIsBirdView = Config::instance_->mUnk0D0 == 1;
         break;
     case TYPE_RESULT_GROUP:
         target = atn::RenderManager::instance_->GetCamera().GetTarget();
         position = atn::RenderManager::instance_->GetCamera().GetPosition();
-        mUnk394 = Config::instance_->mUnk0D0 == 1;
+        mIsBirdView = Config::instance_->mUnk0D0 == 1;
         break;
     }
-    mUnk354 = frame;
-    mUnk350 = frame;
+    mMoveFrame = frame;
+    mMoveRestFrame = frame;
     mUnk32C = position;
     mUnk344 = target;
     mCamera.SetTarget(target);
     mCamera.SetPosition(position);
     mCamera.SetAngleOfView(angle);
     mCamera.CalcMatrix();
-    mUnk358 = 0;
+    mFrame = 0;
     mUnk364 = 0;
-    if (mUnk394) {
-        mUnk368->SaveMode(mUnk36C);
-        mUnk368->SetMode(GameCamera::MODE_BIRD_VIEW);
-        mUnk368->SetBirdViewTarget(target, (float)M_PI, 1);
+    if (mIsBirdView) {
+        mGameCamera->SaveMode(mBackupMode);
+        mGameCamera->SetMode(GameCamera::MODE_BIRD_VIEW);
+        mGameCamera->SetBirdViewTarget(target, (float)M_PI, 1);
     }
-    mUnk398 = 0;
+    mIsBirdViewRotationSet = 0;
     mUnk3A0 = 1.0f;
-    mUnk2F8 = 0;
-    mUnk3A4 = 0;
+    mMemberIndex = 0;
+    mIsMessageStarted = 0;
     mUnk3A8 = 0;
 }
 
 // 0x80378CAC
 void FinishCamera::SaveCameraMode() {
-    if (mUnk394) {
-        mUnk368->SaveMode(mUnk36C);
+    if (mIsBirdView) {
+        mGameCamera->SaveMode(mBackupMode);
     }
 }
 
 // 0x80378CCC
 void FinishCamera::Stop() {
-    mUnk000 = 0;
-    mUnk35C = 0;
-    mUnk360 = 0;
-    mUnk3AC = 0.0f;
-    mUnk3B0 = 0.0f;
-    if (mUnk394) {
-        mUnk368->LoadMode(mUnk36C);
-        mUnk394 = 0;
+    mIsRunning = 0;
+    mXsca = 0;
+    mNextXsca = 0;
+    mDistanceOffset = 0.0f;
+    mMinFrame = 0.0f;
+    if (mIsBirdView) {
+        mGameCamera->LoadMode(mBackupMode);
+        mIsBirdView = 0;
     }
 }
 
@@ -221,32 +221,32 @@ static float FindVisibleAngle(const atn::XSCameraAnimation* anim, const atn::Vec
 
 // Inlined in 0x803792F0; the name is descriptive.
 inline const atn::Vector3& FinishCamera::GetPosition() const {
-    return mUnk210 ? mUnk210->mPosition : mUnk308;
+    return mChara ? mChara->mPosition : mCharaPosition;
 }
 
 // 0x803792F0
 void FinishCamera::Update() {
-    if (!mUnk000) {
+    if (!mIsRunning) {
         return;
     }
     atn::Vector3 position;
     atn::Vector3 target;
     atn::Vector3 up(0.0f, 1.0f, 0.0f);
     float angle = mAngleOfView;
-    if (mUnk350 > 0) {
-        if (mUnk350 == mUnk354) {
+    if (mMoveRestFrame > 0) {
+        if (mMoveRestFrame == mMoveFrame) {
             mUnk338 = PlayerManager::instance_->GetCharaTop()->mModel.GetMatrix().GetTranslation();
             mUnk338.y += mOffsetY;
-            mUnk344 = mUnk210->mModel.GetMatrix().GetTranslation();
+            mUnk344 = mChara->mModel.GetMatrix().GetTranslation();
             mUnk344.y += mOffsetY;
             atn::Vector3 direction = mUnk32C - mUnk344;
             atn::DirectionToRotation(direction);
             mUnk320.Set(0.0f, 0.0f, mLength);
             mUnk320.Transform(atn::RotMatrixY(0.1f * (float)M_PI + (0.2f * (float)M_PI * RANDOM_RATE() + direction.y)));
             mUnk320 += mUnk338;
-            if (!mUnk398) {
+            if (!mIsBirdViewRotationSet) {
                 direction.Set(0.0f, 0.0f, 1.0f);
-                atn::Matrix3x4 matrix = atn::GetRotationMatrix(mUnk210->mModel.GetMatrix());
+                atn::Matrix3x4 matrix = atn::GetRotationMatrix(mChara->mModel.GetMatrix());
                 direction.Transform(matrix);
                 float rotation = 0.0f;
                 direction.y = 0.0f;
@@ -256,28 +256,28 @@ void FinishCamera::Update() {
                     rotation = (float)M_PI;
                 }
                 rotation -= 0.2f * (float)M_PI;
-                mUnk39C = rotation;
-                mUnk368->SetBirdViewTarget(mUnk368->mBirdViewTarget, rotation, 1);
-                mUnk398 = 1;
+                mBirdViewRotation = rotation;
+                mGameCamera->SetBirdViewTarget(mGameCamera->mBirdViewTarget, rotation, 1);
+                mIsBirdViewRotationSet = 1;
             }
         }
-        target = mUnk210->mModel.GetMatrix().GetTranslation();
+        target = mChara->mModel.GetMatrix().GetTranslation();
         target.y += mOffsetY;
-        float rate = 0.5f * sinf(0.5f * ((float)M_PI * (2.0f * ((float)(mUnk354 - mUnk350) / mUnk354) - 1.0f))) + 0.5f;
+        float rate = 0.5f * sinf(0.5f * ((float)M_PI * (2.0f * ((float)(mMoveFrame - mMoveRestFrame) / mMoveFrame) - 1.0f))) + 0.5f;
         position = atn::Lerp(mUnk320, mUnk32C, rate);
         target = atn::Lerp(mUnk338, target, rate);
-        mUnk368->SetBirdViewTarget(mUnk368->mBirdViewTarget, mUnk39C + 0.2f * (float)M_PI * (1.0f - mUnk3A0), 1);
-        mUnk350--;
+        mGameCamera->SetBirdViewTarget(mGameCamera->mBirdViewTarget, mBirdViewRotation + 0.2f * (float)M_PI * (1.0f - mUnk3A0), 1);
+        mMoveRestFrame--;
     } else {
-        switch (mUnk004) {
+        switch (mType) {
         case TYPE_0:
-            if (mUnk358 < 20) {
-                target = mUnk210->mModel.GetMatrix().GetTranslation();
+            if (mFrame < 20) {
+                target = mChara->mModel.GetMatrix().GetTranslation();
                 target.y += mOffsetY;
                 position = mCamera.GetPosition();
                 mUnk338 = target;
-            } else if (mUnk358 < 50) {
-                target = atn::Lerp(mUnk338, mUnk2FC, (mUnk358 - 20) / 30.0f);
+            } else if (mFrame < 50) {
+                target = atn::Lerp(mUnk338, mTargetPosition, (mFrame - 20) / 30.0f);
                 position = mCamera.GetPosition();
                 atn::Vector3 direction = target - position;
                 float length = direction.GetLength();
@@ -289,15 +289,15 @@ void FinishCamera::Update() {
             } else {
                 target = mCamera.GetTarget();
                 position = mCamera.GetPosition();
-                if (mUnk394) {
+                if (mIsBirdView) {
                     return;
                 }
             }
-            mUnk358++;
+            mFrame++;
             break;
         case TYPE_CHARA:
-            if (mUnk358 < 160) {
-                target = mUnk210->mModel.GetMatrix().GetTranslation();
+            if (mFrame < 160) {
+                target = mChara->mModel.GetMatrix().GetTranslation();
                 target.y += mOffsetY;
                 float stickX = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0);
                 float stickY = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_1, 0);
@@ -321,78 +321,78 @@ void FinishCamera::Update() {
                 direction.Set(0.0f, 0.0f, 1.0f);
                 direction.Transform(atn::EulerMatrix(rotation));
                 position = direction * -length + target;
-            } else if (mUnk394) {
+            } else if (mIsBirdView) {
                 return;
             }
-            mUnk358++;
+            mFrame++;
             break;
         case TYPE_2:
-            if (mUnk35C) {
+            if (mXsca) {
                 atn::Vector3 lastPosition = mCamera.GetPosition();
-                const atn::XSCameraAnimation* anim = mUnk35C->GetInstance(0);
-                float frame = mUnk358 > anim->GetEndFrame() ? anim->GetEndFrame() : mUnk358;
-                float rotationY = mUnk3B4 ? FindVisibleAngle(anim, mUnk308, 5.0f, mUnk314.y) : 0.0f;
-                target = mUnk308;
-                position = mUnk308;
-                target += anim->GetTarget(frame) * atn::RotMatrixY(mUnk314.y + rotationY);
-                position += anim->GetPosition(frame) * atn::RotMatrixY(mUnk314.y + rotationY);
+                const atn::XSCameraAnimation* anim = mXsca->GetInstance(0);
+                float frame = mFrame > anim->GetEndFrame() ? anim->GetEndFrame() : mFrame;
+                float rotationY = mCheckCollision ? FindVisibleAngle(anim, mCharaPosition, 5.0f, mCharaRotation.y) : 0.0f;
+                target = mCharaPosition;
+                position = mCharaPosition;
+                target += anim->GetTarget(frame) * atn::RotMatrixY(mCharaRotation.y + rotationY);
+                position += anim->GetPosition(frame) * atn::RotMatrixY(mCharaRotation.y + rotationY);
                 if (anim->IsAnimation(atn::XSCameraAnimation::ANIM_ELEMENT_ANGLE_OF_VIEW)) {
                     angle = atn::math::DegreeToRadian(
                         anim->GetKeyAnim(atn::XSCameraAnimation::ANIM_ELEMENT_ANGLE_OF_VIEW, frame));
                     float aspectRate = mCamera.mAspectRate;
                     angle = 2.0f * (float)atan((float)tan(0.5f * angle) / aspectRate);
                 }
-                if (frame > 50.0f && mUnk210->mSkill && mUnk210->mSkill->mId == 6042) {
+                if (frame > 50.0f && mChara->mSkill && mChara->mSkill->mId == 6042) {
                     float rate = MIN(1.0f, (frame - 50.0f) / 4.0f);
                     angle *= atn::Lerp(1.0f, 0.3f, rate);
                     position.y += 2.0f * rate;
                     target.y += 2.5f * rate;
                     atn::RenderConfig::instance_->mFrameSpeed = 0.5f;
                 }
-                AvoidWall(position, mUnk308 + atn::Vector3(0.0f, 5.0f, 0.0f), lastPosition, mUnk358 > 0);
+                AvoidWall(position, mCharaPosition + atn::Vector3(0.0f, 5.0f, 0.0f), lastPosition, mFrame > 0);
                 up.Transform(atn::RotMatrixZ(atn::math::DegreeToRadian(anim->GetRotation(frame).z)));
-                if ((mUnk360 && mUnk358 > anim->GetEndFrame() - 30.0f) || (!mUnk360 && mUnk358 > anim->GetEndFrame())) {
-                    if (mUnk210->mSkill && mUnk210->mSkill->mId == 6042) {
+                if ((mNextXsca && mFrame > anim->GetEndFrame() - 30.0f) || (!mNextXsca && mFrame > anim->GetEndFrame())) {
+                    if (mChara->mSkill && mChara->mSkill->mId == 6042) {
                         atn::RenderConfig::instance_->mFrameSpeed = 1.0f;
                     }
-                    if (mUnk360) {
-                        mUnk35C = 0;
-                        mUnk358 = -1;
+                    if (mNextXsca) {
+                        mXsca = 0;
+                        mFrame = -1;
                     } else {
                         Stop();
                     }
                 }
-            } else if (mUnk360) {
+            } else if (mNextXsca) {
                 atn::Vector3 lastPosition = mCamera.GetPosition();
-                const atn::XSCameraAnimation* anim = mUnk360->GetInstance(0);
-                float frame = mUnk358 > anim->GetEndFrame() ? anim->GetEndFrame() : mUnk358;
+                const atn::XSCameraAnimation* anim = mNextXsca->GetInstance(0);
+                float frame = mFrame > anim->GetEndFrame() ? anim->GetEndFrame() : mFrame;
                 float rotationY =
-                    FindVisibleAngle(anim, mUnk2FC + atn::Vector3(0.0f, 5.0f, 0.0f), 5.0f, (float)M_PI + mUnk314.y);
+                    FindVisibleAngle(anim, mTargetPosition + atn::Vector3(0.0f, 5.0f, 0.0f), 5.0f, (float)M_PI + mCharaRotation.y);
                 float scale = 1.5f * sinf(0.5f * rotationY);
-                if (mUnk210->mSkill && mUnk210->mSkill->mId == 6042) {
-                    frame = MIN(anim->GetEndFrame(), 0.6f * mUnk358);
+                if (mChara->mSkill && mChara->mSkill->mId == 6042) {
+                    frame = MIN(anim->GetEndFrame(), 0.6f * mFrame);
                 }
-                target = mUnk2FC;
-                position = mUnk2FC;
-                target += anim->GetTarget(frame) * atn::RotMatrixY(rotationY + ((float)M_PI + mUnk314.y));
-                position += anim->GetPosition(frame) * atn::RotMatrixY(rotationY + ((float)M_PI + mUnk314.y));
+                target = mTargetPosition;
+                position = mTargetPosition;
+                target += anim->GetTarget(frame) * atn::RotMatrixY(rotationY + ((float)M_PI + mCharaRotation.y));
+                position += anim->GetPosition(frame) * atn::RotMatrixY(rotationY + ((float)M_PI + mCharaRotation.y));
                 atn::Vector3 direction = target - position;
                 direction.y = 0.0f;
-                position -= direction * (mUnk3AC + scale);
+                position -= direction * (mDistanceOffset + scale);
                 if (anim->IsAnimation(atn::XSCameraAnimation::ANIM_ELEMENT_ANGLE_OF_VIEW)) {
                     angle = atn::math::DegreeToRadian(
                         anim->GetKeyAnim(atn::XSCameraAnimation::ANIM_ELEMENT_ANGLE_OF_VIEW, frame));
                     float aspectRate = mCamera.mAspectRate;
                     angle = 2.0f * (float)atan((float)tan(0.5f * angle) / aspectRate);
                 }
-                if (mUnk210->mSkill && mUnk210->mSkill->mId == 6042) {
+                if (mChara->mSkill && mChara->mSkill->mId == 6042) {
                     angle *= 1.2f;
                 }
-                AvoidWall(position, mUnk2FC + atn::Vector3(0.0f, 5.0f, 0.0f), lastPosition, mUnk358 > 0);
+                AvoidWall(position, mTargetPosition + atn::Vector3(0.0f, 5.0f, 0.0f), lastPosition, mFrame > 0);
                 up.Transform(atn::RotMatrixZ(atn::math::DegreeToRadian(anim->GetRotation(frame).z)));
-                up.Transform(atn::RotMatrixY((float)M_PI + mUnk314.y));
-                if (mUnk368->mShake.IsActive()) {
-                    atn::Vector3 offset = mUnk368->mShake.fn_803933F4();
+                up.Transform(atn::RotMatrixY((float)M_PI + mCharaRotation.y));
+                if (mGameCamera->mShake.IsActive()) {
+                    atn::Vector3 offset = mGameCamera->mShake.fn_803933F4();
                     atn::Vector3 view = target - position;
                     if (!(atn::Abs(view.GetSquareLength()) < FLT_EPSILON)) {
                         view.Normalize();
@@ -400,36 +400,36 @@ void FinishCamera::Update() {
                     offset.Transform(atn::RotMatrixY(atn::GetRotationFromDirection(view).y));
                     target += offset;
                 }
-                if (mUnk210->mSkill && mUnk210->mSkill->mId == 6042) {
-                    if (0.6f * mUnk358 > anim->GetEndFrame() && mUnk358 > mUnk3B0) {
+                if (mChara->mSkill && mChara->mSkill->mId == 6042) {
+                    if (0.6f * mFrame > anim->GetEndFrame() && mFrame > mMinFrame) {
                         Stop();
                     }
-                } else if (mUnk358 > anim->GetEndFrame() && mUnk358 > mUnk3B0) {
+                } else if (mFrame > anim->GetEndFrame() && mFrame > mMinFrame) {
                     Stop();
                 }
             }
-            mUnk358++;
+            mFrame++;
             break;
         case TYPE_3:
-            if (mUnk35C) {
+            if (mXsca) {
                 atn::Vector3 lastPosition = mCamera.GetPosition();
-                const atn::XSCameraAnimation* anim = mUnk35C->GetInstance(0);
+                const atn::XSCameraAnimation* anim = mXsca->GetInstance(0);
                 float rotationY;
-                float frame = mUnk358 > anim->GetEndFrame() ? anim->GetEndFrame() : mUnk358;
+                float frame = mFrame > anim->GetEndFrame() ? anim->GetEndFrame() : mFrame;
                 if (frame >= 61.0f) {
                     const atn::Vector3& start = GetPosition();
-                    rotationY = FindVisibleAngle(anim, start, anim->GetEndFrame(), mUnk314.y);
+                    rotationY = FindVisibleAngle(anim, start, anim->GetEndFrame(), mCharaRotation.y);
                 } else {
-                    rotationY = FindVisibleAngle(anim, GetPosition(), 5.0f, mUnk314.y);
+                    rotationY = FindVisibleAngle(anim, GetPosition(), 5.0f, mCharaRotation.y);
                 }
                 target = GetPosition();
                 position = GetPosition();
-                target += anim->GetTarget(frame) * atn::RotMatrixY(mUnk314.y + rotationY);
-                position += anim->GetPosition(frame) * atn::RotMatrixY(mUnk314.y + rotationY);
+                target += anim->GetTarget(frame) * atn::RotMatrixY(mCharaRotation.y + rotationY);
+                position += anim->GetPosition(frame) * atn::RotMatrixY(mCharaRotation.y + rotationY);
                 if (frame >= 61.0f) {
                     atn::Vector3 direction = target - position;
                     direction.y = 0.0f;
-                    position -= direction * mUnk3AC;
+                    position -= direction * mDistanceOffset;
                 }
                 if (anim->IsAnimation(atn::XSCameraAnimation::ANIM_ELEMENT_ANGLE_OF_VIEW)) {
                     angle = atn::math::DegreeToRadian(
@@ -441,23 +441,23 @@ void FinishCamera::Update() {
                     float rate = MIN(1.0f, (frame - 50.0f) / 5.0f);
                     angle *= atn::Lerp(1.0f, 0.3f, rate);
                 }
-                AvoidWall(position, GetPosition() + atn::Vector3(0.0f, 5.0f, 0.0f), lastPosition, mUnk358 > 0);
+                AvoidWall(position, GetPosition() + atn::Vector3(0.0f, 5.0f, 0.0f), lastPosition, mFrame > 0);
                 up.Transform(atn::RotMatrixZ(atn::math::DegreeToRadian(anim->GetRotation(frame).z)));
-                if (mUnk358 > anim->GetEndFrame()) {
+                if (mFrame > anim->GetEndFrame()) {
                     Stop();
                 }
             }
-            mUnk358++;
+            mFrame++;
             break;
         case TYPE_RESULT: {
-            int started = mUnk3A4;
+            int started = mIsMessageStarted;
             atn::Vector3 lastPosition = mCamera.GetPosition();
-            int endFrame = mUnk214[mUnk2F8].mSkillNum * 30 + 120;
-            atn::Vector3 charaPosition = mUnk214[mUnk2F8].mPosition;
-            atn::Vector3 charaRotation = mUnk214[mUnk2F8].mRotation;
-            const atn::XSCameraAnimation* anim = mUnk35C->GetInstance(0);
+            int endFrame = mMembers[mMemberIndex].mSkillNum * 30 + 120;
+            atn::Vector3 charaPosition = mMembers[mMemberIndex].mPosition;
+            atn::Vector3 charaRotation = mMembers[mMemberIndex].mRotation;
+            const atn::XSCameraAnimation* anim = mXsca->GetInstance(0);
             float frame = anim->GetEndFrame();
-            float time = mUnk214[mUnk2F8].mSkillNum > 0 ? 0.7f * mUnk358 : mUnk358;
+            float time = mMembers[mMemberIndex].mSkillNum > 0 ? 0.7f * mFrame : mFrame;
             frame = time > frame ? frame : time;
             target = charaPosition;
             target += anim->GetTarget(frame) * atn::RotMatrixY(charaRotation.y);
@@ -467,15 +467,15 @@ void FinishCamera::Update() {
             atn::Vector3 side = target - position;
             side.y = 0.0f;
             side = side.GetNormalize().CrossProduct(up);
-            AvoidWall(position, charaPosition, lastPosition, mUnk358 > 0);
-            if (mUnk358 < 3) {
-                float rate = (3 - mUnk358) / 3.0f;
+            AvoidWall(position, charaPosition, lastPosition, mFrame > 0);
+            if (mFrame < 3) {
+                float rate = (3 - mFrame) / 3.0f;
                 target -= side * rate * rate * 6.0f;
                 atn::RenderConfig::MBlur blur = atn::RenderConfig::instance_->GetMotionBlur();
                 blur.mEnabled = 1;
                 atn::RenderConfig::instance_->SetMotionBlur(blur);
-            } else if (mUnk358 > endFrame - 5) {
-                float rate = (mUnk358 - (endFrame - 5)) / 5.0f;
+            } else if (mFrame > endFrame - 5) {
+                float rate = (mFrame - (endFrame - 5)) / 5.0f;
                 target += side * rate * rate * 10.0f;
                 atn::RenderConfig::MBlur blur = atn::RenderConfig::instance_->GetMotionBlur();
                 blur.mEnabled = 1;
@@ -484,12 +484,12 @@ void FinishCamera::Update() {
                 atn::RenderConfig::MBlur blur = atn::RenderConfig::instance_->GetMotionBlur();
                 blur.mEnabled = 0;
                 atn::RenderConfig::instance_->SetMotionBlur(blur);
-                if (!mUnk3A4) {
-                    mUnk3A4 = 1;
-                    GameUI::Order()->StartLevelUp(mUnk210);
+                if (!mIsMessageStarted) {
+                    mIsMessageStarted = 1;
+                    GameUI::Order()->StartLevelUp(mChara);
                 }
             }
-            mUnk3A8 = mUnk210;
+            mUnk3A8 = mChara;
             atn::Model& model = mUnk3A8->mModel;
             if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
                 if (gManager2) {
@@ -507,36 +507,36 @@ void FinishCamera::Update() {
             mUnk3A8->mModel.UpdateMotion(1);
             mUnk3A8->mModel.CalcMatrixStack(0);
             mUnk3A8->fn_80148B38(10.0f);
-            if (!started && mUnk3A4 && GameVoice::instance_) {
+            if (!started && mIsMessageStarted && GameVoice::instance_) {
                 GameVoice::instance_->PlayBattleVoice(mUnk3A8, 40, 15, 1.0f, 10.0f);
             }
-            if (mUnk358 > endFrame) {
-                mUnk2F8++;
-                if (mUnk2F8 >= (int)mUnk214.size()) {
+            if (mFrame > endFrame) {
+                mMemberIndex++;
+                if (mMemberIndex >= (int)mMembers.size()) {
                     Stop();
                 } else {
-                    mUnk358 = 0;
-                    mUnk210 = mUnk214[mUnk2F8].mChara;
-                    mUnk3A4 = 0;
+                    mFrame = 0;
+                    mChara = mMembers[mMemberIndex].mChara;
+                    mIsMessageStarted = 0;
                 }
             } else {
-                mUnk358++;
-                if (mUnk358 >= 3 && mUnk358 < endFrame - 5 && mUnk214[mUnk2F8].mSkillNum <= 0 &&
+                mFrame++;
+                if (mFrame >= 3 && mFrame < endFrame - 5 && mMembers[mMemberIndex].mSkillNum <= 0 &&
                     Config::instance_->mKeyInput.Press(0) && !gManager2) {
-                    mUnk358 = endFrame - 5;
+                    mFrame = endFrame - 5;
                 }
                 if (GameUI::Order()->HasNewSkill()) {
-                    if (mUnk358 == endFrame - 5) {
+                    if (mFrame == endFrame - 5) {
                         if (GameUI::Order()->HasNewSkill()) {
                             if (Config::instance_->mKeyInput.Press(0) || gManager2) {
-                                mUnk358 = endFrame - 5;
+                                mFrame = endFrame - 5;
                             } else {
-                                mUnk358 = endFrame - 6;
+                                mFrame = endFrame - 6;
                                 GameUI::Order()->mIsResultKept = 1;
                                 gMenuCommonTask->AddButtonHint(14, atn::Vector3(atn::constant::VEC3_ZERO), 0);
                             }
                         }
-                    } else if (mUnk358 < endFrame - 5) {
+                    } else if (mFrame < endFrame - 5) {
                         GameUI::Order()->mIsResultKept = 1;
                     }
                 }
@@ -544,11 +544,11 @@ void FinishCamera::Update() {
             break;
         }
         case TYPE_RESULT_GROUP: {
-            int started = mUnk3A4;
-            atn::Vector3 charaPosition = mUnk214[mUnk2F8].mPosition;
-            atn::Vector3 charaRotation = mUnk214[mUnk2F8].mRotation;
-            const atn::XSCameraAnimation* anim = mUnk35C->GetInstance(0);
-            float frame = 0.6f * mUnk358;
+            int started = mIsMessageStarted;
+            atn::Vector3 charaPosition = mMembers[mMemberIndex].mPosition;
+            atn::Vector3 charaRotation = mMembers[mMemberIndex].mRotation;
+            const atn::XSCameraAnimation* anim = mXsca->GetInstance(0);
+            float frame = 0.6f * mFrame;
             frame = frame > anim->GetEndFrame() ? anim->GetEndFrame() : frame;
             target = charaPosition;
             target += anim->GetTarget(frame) * atn::RotMatrixY(charaRotation.y);
@@ -558,14 +558,14 @@ void FinishCamera::Update() {
             atn::Vector3 side = target - position;
             side.y = 0.0f;
             side = side.GetNormalize().CrossProduct(up);
-            if (mUnk358 < 3) {
-                float rate = (3 - mUnk358) / 3.0f;
+            if (mFrame < 3) {
+                float rate = (3 - mFrame) / 3.0f;
                 target -= side * rate * rate * 6.0f;
                 atn::RenderConfig::MBlur blur = atn::RenderConfig::instance_->GetMotionBlur();
                 blur.mEnabled = 1;
                 atn::RenderConfig::instance_->SetMotionBlur(blur);
-            } else if (mUnk358 > 40) {
-                float rate = MIN(1.0f, (mUnk358 - 40) / 15.0f);
+            } else if (mFrame > 40) {
+                float rate = MIN(1.0f, (mFrame - 40) / 15.0f);
                 float ease = 0.5f * (1.0f + sinf((float)M_PI * rate - (float)M_PI / 2.0f));
                 side = position - target;
                 side.Normalize();
@@ -578,13 +578,13 @@ void FinishCamera::Update() {
                 atn::RenderConfig::MBlur blur = atn::RenderConfig::instance_->GetMotionBlur();
                 blur.mEnabled = 0;
                 atn::RenderConfig::instance_->SetMotionBlur(blur);
-                if (!mUnk3A4) {
-                    mUnk3A4 = 1;
-                    GameUI::Order()->StartLevelUp(mUnk210);
+                if (!mIsMessageStarted) {
+                    mIsMessageStarted = 1;
+                    GameUI::Order()->StartLevelUp(mChara);
                 }
             }
-            for (unsigned int i = 0; i < mUnk214.size(); i++) {
-                CharaTask* chara = mUnk214[i].mChara;
+            for (unsigned int i = 0; i < mMembers.size(); i++) {
+                CharaTask* chara = mMembers[i].mChara;
                 if (chara->mModel.GetMotionFrame(0) >= chara->mModel.GetMotionEndFrame(0)) {
                     chara->mModel.SetMotion(0, chara->mBaseMotions[0], 0.0f, 1, 0, 0.05f, 1);
                 }
@@ -593,11 +593,11 @@ void FinishCamera::Update() {
                 chara->mModel.UpdateMotion(1);
                 chara->mModel.CalcMatrixStack(0);
                 chara->fn_80148B38(10.0f);
-                if (i == 0 && !started && mUnk3A4 && GameVoice::instance_) {
+                if (i == 0 && !started && mIsMessageStarted && GameVoice::instance_) {
                     GameVoice::instance_->PlayBattleVoice(chara, 40, 15, 1.0f, 10.0f);
                 }
             }
-            mUnk358++;
+            mFrame++;
             break;
         }
         }
@@ -607,10 +607,10 @@ void FinishCamera::Update() {
     mCamera.SetAngleOfView(angle);
     mCamera.SetUpVector(up);
     mCamera.CalcMatrix();
-    if (mUnk394) {
-        mUnk368->SetBirdViewTarget(target, mUnk368->mBirdViewRotationY, 1);
-        mUnk368->Update();
-        atn::RenderManager::Order()->SetCamera(mUnk368->GetCamera());
+    if (mIsBirdView) {
+        mGameCamera->SetBirdViewTarget(target, mGameCamera->mBirdViewRotationY, 1);
+        mGameCamera->Update();
+        atn::RenderManager::Order()->SetCamera(mGameCamera->GetCamera());
     } else {
         atn::RenderManager::Order()->SetCamera(mCamera);
     }
@@ -618,8 +618,8 @@ void FinishCamera::Update() {
 
 // 0x8037C690
 void FinishCamera::SetAnimations(atn::XSCAObject* a, atn::XSCAObject* b) {
-    mUnk35C = a;
-    mUnk360 = b;
+    mXsca = a;
+    mNextXsca = b;
 }
 
 // 0x8037C69C
@@ -627,9 +627,9 @@ void FinishCamera::Draw() {
     if (mUnk3A8) {
         mUnk3A8->DrawRegister();
     }
-    if (mUnk004 == TYPE_RESULT_GROUP) {
-        for (unsigned int i = 0; i < mUnk214.size(); i++) {
-            mUnk214[i].mChara->DrawRegister();
+    if (mType == TYPE_RESULT_GROUP) {
+        for (unsigned int i = 0; i < mMembers.size(); i++) {
+            mMembers[i].mChara->DrawRegister();
         }
     }
 }

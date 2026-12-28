@@ -15,7 +15,7 @@ void ConnectPackList::fn_803CCF68(const unsigned short* next, unsigned int count
     if (count == 0) {
         return;
     }
-    mUnk00 = count;
+    mPointNum = count;
 
     std::vector<ConnectPack> packs;
     ConnectPack pack;
@@ -44,7 +44,7 @@ void ConnectPackList::fn_803CD598(atn::Csv& csv, int count) {
     if (count == 0) {
         return;
     }
-    mUnk00 = count;
+    mPointNum = count;
 
     std::vector<ConnectPack> packs;
     while (true) {
@@ -68,7 +68,7 @@ void ConnectPackList::fn_803CD598(atn::Csv& csv, int count) {
 void ConnectPackList::fn_803CD918() {
     delete[] mPacks;
     mPacks = 0;
-    mUnk00 = 0;
+    mPointNum = 0;
     mCount = 0;
 }
 

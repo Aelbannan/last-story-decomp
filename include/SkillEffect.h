@@ -17,6 +17,7 @@ class EffFile;
 // Area on the ground made by a skill, sizeof 0x140 (elements of SkillEffectManager::mEffects), constructor 0x80598878,
 // destructor 0x80598904. The class name is in LastWorld_tools.rso (SkillEffect::SkillEffect); that it is this
 // type is inferred.
+// The names of the members are descriptive, unless a comment says something else.
 struct SkillEffect {
     SkillEffect();
     ~SkillEffect();
@@ -24,7 +25,7 @@ struct SkillEffect {
     // 0x8013C514, inlined in 0x8059B670 and 0x80599C70. The name is descriptive.
     bool IsActive() const { return mSkill != 0 && mState != 3; }
     // Inlined in 0x8059D310, the name is from the offset.
-    const db::SkillBase* GetUnk080() const { return &mUnk080; }
+    const db::SkillBase* GetChangedSkill() const { return &mChangedSkill; }
     float GetRadius() const { return mRadius * mScale; }  // 0x8013C544, inlined in Em205Ogre, name descriptive
     // Inlined in 0x805989A8 and 0x80599458, the name is descriptive.
     void UpdateMatrix() {
@@ -38,12 +39,12 @@ struct SkillEffect {
     const db::SkillBase* GetSkill() const {
         const db::SkillBase* skill = mSkill;
         if (fn_8059A268()) {
-            skill = &mUnk080;
+            skill = &mChangedSkill;
         }
         return skill;
     }
 
-    // Inlined in 0x8059D3B4, which tests the address of mUnk080. The name is descriptive.
+    // Inlined in 0x8059D3B4, which tests the address of mChangedSkill. The name is descriptive.
     void SetRadius(const db::SkillBase* skill) {
         if (skill != 0) {
             mRadius = skill->mEffect.mRadius;
@@ -65,7 +66,7 @@ struct SkillEffect {
     void PlayLoopEfp(const atn::Vector3& position);  // 0x8059A000, name descriptive: plays the effect Skill +0xB0 there
     void PlayEff(const atn::EffFile* eff);  // 0x8059A0B8, name descriptive
     void ClearEff(int atOnce);                                      // 0x8059A200, name descriptive: clears the effects of mMatrix
-    bool fn_8059A268() const;                                       // is mUnk080 in use
+    bool fn_8059A268() const;                                       // is mChangedSkill in use
     void SetCallback(boost::function<void(SkillEffect*)> callback) { mUnk68 = callback; }  // 0x8059C3F8, name descriptive
 
     int mState;                                    // +0x000: 3 when it is free
@@ -77,12 +78,12 @@ struct SkillEffect {
     float mScale;                                  // +0x028: 1
     atn::Matrix3x4 mMatrix;                        // +0x02C: made of mPosition and mRotation by 0x805989A8
     float mRadius;                                 // +0x05C: copied from Skill +0x58
-    int mUnk60;                                    // +0x060
+    int mFrame;                                    // +0x060, frames in the present state, compared with the duration
     atn::SoundHandle mSound;                       // +0x064
     boost::function<void(SkillEffect*)> mUnk68;    // +0x068: last argument of 0x805989A8, called with this by Finish
-    int mUnk7C;                                    // +0x07C
-    db::SkillBase mUnk080;                         // +0x080: a changed copy of the skill
-    int mUnk13C;                                   // +0x13C
+    int mIsAreaEffectShown;                        // +0x07C, the effect of its area is running
+    db::SkillBase mChangedSkill;                   // +0x080: a changed copy of the skill
+    int mIsSkillChanged;                           // +0x13C, mChangedSkill is in use
 };
 
 // 0x8059A29C: moves a position to the ground below it and turns the rotation to the ground; false without ground.

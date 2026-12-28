@@ -34,10 +34,10 @@ ChaserNpc::ChaserNpc(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId),
       mState(0),
       mPointIndex(-1),
-      mUnk14C4(1.0f),
-      mUnk14C8(0),
-      mUnk14CC(0),
-      mUnk14D0(0) {
+      mSpeed(1.0f),
+      mRunFrame(0),
+      mLostFrame(0),
+      mCatchRestFrame(0) {
     atn::Csv csv(point->mUserData, strlen(point->mUserData));
     for (const char* cell = csv.GetNextCell(); cell != 0 && strcmp("", cell) != 0; cell = csv.GetNextCell()) {
         mPoints.push_back(atn::atoi(cell));
@@ -53,7 +53,7 @@ ChaserNpc::~ChaserNpc() {
 void ChaserNpc::LoopExecute() {
     mMoveSpeed = 1.0f;
     if (mCtrlMode == 6) {
-        if (mState != 0 && mState != 4 && mUnk14D0 == 0 && PlayerManager::instance_->GetCharaTop()->mCtrlModeSub != 0x69 &&
+        if (mState != 0 && mState != 4 && mCatchRestFrame == 0 && PlayerManager::instance_->GetCharaTop()->mCtrlModeSub != 0x69 &&
             GetPlayerDistance() < Config::instance_->mChaseNpc.mCatchDistance) {
             SetState(4);
         } else {
@@ -73,18 +73,18 @@ void ChaserNpc::Draw() {
 void ChaserNpc::UpdateState() {
     mAIData.mTarget = 0;
     mAIData.mPick.mFirstState = 0;
-    mUnk14D0 = MAX(0, mUnk14D0 - 1);
+    mCatchRestFrame = MAX(0, mCatchRestFrame - 1);
     switch (mState) {
     case 0:
         ControlAction();
         break;
     case 1:
-        if (GetPlayerDistance() < Config::instance_->mChaseNpc.mCatchDistance && mUnk14D0 == 0 &&
+        if (GetPlayerDistance() < Config::instance_->mChaseNpc.mCatchDistance && mCatchRestFrame == 0 &&
             PlayerManager::instance_->GetCharaTop()->mCtrlModeSub != 0x69) {
             SetState(4);
         } else {
-            mUnk14C4 = 1.0f;
-            mUnk14C8 = MAX(0, mUnk14C8 - 1);
+            mSpeed = 1.0f;
+            mRunFrame = MAX(0, mRunFrame - 1);
         }
         break;
     case 3:
@@ -94,11 +94,11 @@ void ChaserNpc::UpdateState() {
         UpdateWalk();
         break;
     case 4:
-        mUnk14D0 = Config::instance_->mChaseNpc.mCatchRest;
+        mCatchRestFrame = Config::instance_->mChaseNpc.mCatchRest;
         SetState(3);
         break;
     case 5:
-        mUnk14C8 = 0;
+        mRunFrame = 0;
         break;
     }
 
@@ -114,12 +114,12 @@ void ChaserNpc::UpdateState() {
         sprintf(text, "%s", stateNames[mState]);
         atn::DrawHelper::instance_->DrawFont(screen.x, y, 0.0f, 12.0f, 12.0f, text,
                                              atn::Color(1.0f, 1.0f, 1.0f, 1.0f).ToArgb(), true, 1, 0.0f, false);
-        sprintf(text, "W %d, V %f", mPointIndex >= 0 ? mPoints[mPointIndex] : -1, mUnk14C4 / 1.32f);
+        sprintf(text, "W %d, V %f", mPointIndex >= 0 ? mPoints[mPointIndex] : -1, mSpeed / 1.32f);
         y += 12.0f;
         atn::DrawHelper::instance_->DrawFont(screen.x, y, 0.0f, 12.0f, 12.0f, text,
                                              atn::Color(1.0f, 1.0f, 1.0f, 1.0f).ToArgb(), true, 1, 0.0f, false);
         y += 12.0f;
-        sprintf(text, "S %d, R %d, D %f", mUnk14C8, mUnk14D0,
+        sprintf(text, "S %d, R %d, D %f", mRunFrame, mCatchRestFrame,
                 (PlayerManager::instance_->GetCharaTop()->mPosition - mPosition).GetLength());
         atn::DrawHelper::instance_->DrawFont(screen.x, y, 0.0f, 12.0f, 12.0f, text,
                                              atn::Color(1.0f, 1.0f, 1.0f, 1.0f).ToArgb(), true, 1, 0.0f, false);
@@ -142,34 +142,34 @@ void ChaserNpc::UpdateRun() {
     mAIData.mPick.mFirstState = 1;
     float distance = GetPlayerDistance();
     const Config* config = Config::instance_;
-    if (distance < config->mChaseNpc.mCatchDistance && mUnk14D0 == 0 &&
+    if (distance < config->mChaseNpc.mCatchDistance && mCatchRestFrame == 0 &&
         PlayerManager::instance_->GetCharaTop()->mCtrlModeSub != 0x69) {
         SetState(4);
         return;
     }
-    mUnk14C8++;
+    mRunFrame++;
     if (distance > config->mChaseNpc.mRunToWalkDistance &&
         gColliList->FindSegmentHit(0, mPosition, PlayerManager::instance_->GetCharaTop()->mPosition, 0x80000000, 0,
                                      0)) {
-        if (++mUnk14CC > config->mChaseNpc.mRunToWalkFrames) {
+        if (++mLostFrame > config->mChaseNpc.mRunToWalkFrames) {
             SetState(2);
             return;
         }
     } else {
-        mUnk14CC = 0;
+        mLostFrame = 0;
     }
-    mUnk14C4 /= 1.32f;
+    mSpeed /= 1.32f;
     if (distance > 100.0f) {
-        mUnk14C4 = MAX(mUnk14C4 - config->mChaseNpc.mAcceleration, config->mChaseNpc.mMinSpeed);
+        mSpeed = MAX(mSpeed - config->mChaseNpc.mAcceleration, config->mChaseNpc.mMinSpeed);
     } else if (distance < 60.0f) {
-        mUnk14C4 = MIN(mUnk14C4 + config->mChaseNpc.mAcceleration, config->mChaseNpc.mMaxSpeed);
+        mSpeed = MIN(mSpeed + config->mChaseNpc.mAcceleration, config->mChaseNpc.mMaxSpeed);
     }
-    float deceleration = config->mChaseNpc.mDeceleration * (mUnk14C8 / config->mChaseNpc.mDecelerationFrames);
+    float deceleration = config->mChaseNpc.mDeceleration * (mRunFrame / config->mChaseNpc.mDecelerationFrames);
     float maxSpeed = config->mChaseNpc.mMaxSpeed - deceleration;
-    mUnk14C4 = MIN(mUnk14C4, maxSpeed);
-    mUnk14C4 = MAX(mUnk14C4, config->mChaseNpc.mMinSpeed);
-    mUnk14C4 *= 1.32f;
-    if (mAIData.mPointMove.mUnk2C != 0) {
+    mSpeed = MIN(mSpeed, maxSpeed);
+    mSpeed = MAX(mSpeed, config->mChaseNpc.mMinSpeed);
+    mSpeed *= 1.32f;
+    if (mAIData.mPointMove.mIsStopped != 0) {
         if (distance > config->mChaseNpc.mRunStopDistance) {
             SetState(1);
             return;
@@ -181,14 +181,14 @@ void ChaserNpc::UpdateRun() {
 
 void ChaserNpc::UpdateWalk() {
     const Config* config = Config::instance_;
-    mUnk14C4 = 1.32f * config->mChaseNpc.mWalkSpeed;
+    mSpeed = 1.32f * config->mChaseNpc.mWalkSpeed;
     float distance = GetPlayerDistance();
-    if (distance < config->mChaseNpc.mCatchDistance && mUnk14D0 == 0 &&
+    if (distance < config->mChaseNpc.mCatchDistance && mCatchRestFrame == 0 &&
         PlayerManager::instance_->GetCharaTop()->mCtrlModeSub != 0x69) {
         SetState(4);
         return;
     }
-    if (mAIData.mPointMove.mUnk2C != 0) {
+    if (mAIData.mPointMove.mIsStopped != 0) {
         SetState(1);
         return;
     }
@@ -205,7 +205,7 @@ void ChaserNpc::SetState(int state) {
         ChooseNextPoint();
         break;
     case 3:
-        mUnk14CC = 0;
+        mLostFrame = 0;
         break;
     case 4:
         ChooseNextPoint();
@@ -231,9 +231,9 @@ void ChaserNpc::SetState(int state) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         atn::Vector3 front(0.0f, 0.0f, 1.0f);
         front.Transform(atn::RotMatrixY(player->mRotation.y));
-        mUnk14D4 = ScaleMatrix(mScale);
-        mUnk14D4.PreMultiply(atn::EulerMatrix(player->mRotation));
-        mUnk14D4.SetTranslation(player->mPosition - front * 5.0f + atn::Vector3(0.0f, 0.5f, 0.0f));
+        mCatchMtx = ScaleMatrix(mScale);
+        mCatchMtx.PreMultiply(atn::EulerMatrix(player->mRotation));
+        mCatchMtx.SetTranslation(player->mPosition - front * 5.0f + atn::Vector3(0.0f, 0.5f, 0.0f));
         StartChaseCaught(player, -1, 0x96);
         player->StartChaseCatch(this);
         break;
@@ -308,10 +308,10 @@ void ChaserNpc::MoveOnPath() {
         mAIData.mPointMove.Start();
     }
     pointMove->Update();
-    atn::Vector3 direction = pointMove->GetUnk58();
+    atn::Vector3 direction = pointMove->GetMoveVector();
     atn::Vector3 rotation = mRotation;
-    float speed = mUnk14C4;
-    if (mAIData.mPointMove.mUnk2C == 0) {
+    float speed = mSpeed;
+    if (mAIData.mPointMove.mIsStopped == 0) {
         if (direction.GetSquareLength() > 0.01f) {
             direction.Normalize();
             rotation = atn::GetRotationFromDirection(direction);
@@ -319,7 +319,7 @@ void ChaserNpc::MoveOnPath() {
     } else {
         speed = 0.0f;
     }
-    ControlActionSub(speed, rotation, mUnk14C4, 0);
+    ControlActionSub(speed, rotation, mSpeed, 0);
 }
 
 bool ChaserNpc::CheckPlayer() {
@@ -333,7 +333,7 @@ bool ChaserNpc::CheckPlayer() {
         atn::Vector3 end = player->mPosition + offset;
         atn::Vector3 direction = (end - start).GetNormalize();
         atn::Vector3 front(0.0f, 0.0f, 1.0f);
-        front.Transform(atn::RotMatrixY(mRotation.y + mSightControl.mUnk18.y));
+        front.Transform(atn::RotMatrixY(mRotation.y + mSightControl.mRotation.y));
         if ((float)acos(front.GetNormalize().Dot(direction)) < 0.5f * viewAngle) {
             atn::ColliEntry entry;
             result = !gColliList->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0);

@@ -114,7 +114,7 @@ bool Em314Ivy::Query() {
                 if (mAppearPoints.full()) {
                     break;
                 }
-                if (i == scene->mUnkA0[no - 1].fn_803CD958(i - 1)) {
+                if (i == scene->mPointConnectList[no - 1].fn_803CD958(i - 1)) {
                     mAppearPoints.push_back(&scene->mMovePointList[i - 1]);
                 }
             }
@@ -133,7 +133,7 @@ bool Em314Ivy::Query() {
                             break;
                         }
                     }
-                    if (!found && j == scene->mUnkA0[from->mUnk10 - 1].fn_803CD958(j - 1)) {
+                    if (!found && j == scene->mPointConnectList[from->mNumber - 1].fn_803CD958(j - 1)) {
                         neighbors.push_back(point);
                     }
                 }
@@ -210,15 +210,15 @@ int Em314Ivy::PreDamaged(AttackInfo& info) {
     if (mActionMode == 7 || mActionMode == 8 || mActionMode == 10) {
         return false;
     }
-    if ((info.mSkill->mFlags & 4) != 4 && info.mUnk44 == 1) {
+    if ((info.mSkill->mFlags & 4) != 4 && info.mKind == 1) {
         return false;
     }
-    info.mUnk10 *= 0.0f;
+    info.mForce *= 0.0f;
     return true;
 }
 
 void Em314Ivy::DamagedSub(AttackInfo& info) {
-    if (mStrong == 0 || (mCaughtChara != 0 && mCaughtChara->mType != 0) || info.mUnk64.mUnk1C_80 ||
+    if (mStrong == 0 || (mCaughtChara != 0 && mCaughtChara->mType != 0) || info.mResult.mDefeated ||
         (mStatus.mCondition & 0x20) == 0x20) {
         if (mActionMode == 11 || mActionMode == 13) {
             mIsHit = 1;
@@ -286,7 +286,7 @@ void Em314Ivy::SetActionMode(int mode) {
             }
         }
         if (!CanFight() && IsUnkJ()) {
-            mAIData.mUnkC0 = 0;
+            mAIData.mBattleMode = 0;
         }
         StoreDamageSpheres();
         mIsHit = 0;
@@ -303,7 +303,7 @@ void Em314Ivy::SetActionMode(int mode) {
         if (mAppearPoints.size() != 0 && mRandomPosition) {
             const GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mScene : 0;
             if (scene != 0) {
-                mPosition = scene->GetRandomMovePosition(mAppearPoints[rand() % mAppearPoints.size()]->mUnk10);
+                mPosition = scene->GetRandomMovePosition(mAppearPoints[rand() % mAppearPoints.size()]->mNumber);
             }
         }
         mAction.mEnableControlMotion = 1;
@@ -457,7 +457,7 @@ void Em314Ivy::UpdateAction() {
                 mAction.mUnk10_80 = 1;
                 mActionWaitFrame = 0;
             }
-            if (mAIData.mUnkC0 && IsUnkJ() && mUnk15A8 && GameTask::instance_ != 0 &&
+            if (mAIData.mBattleMode && IsUnkJ() && mUnk15A8 && GameTask::instance_ != 0 &&
                 GameTask::instance_->IsBattle()) {
                 mUnk54C &= ~0x2000;
                 mIsHit = 0;
@@ -606,7 +606,7 @@ void Em314Ivy::FindHiddenTarget() {
 }
 
 bool Em314Ivy::CanFight() {
-    return mAIData.mUnkC0 != 0 && IsUnkD() && !IsUnkJ();
+    return mAIData.mBattleMode != 0 && IsUnkD() && !IsUnkJ();
 }
 
 void Em314Ivy::CatchChara(CharaTask* chara) {

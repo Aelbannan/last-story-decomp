@@ -80,18 +80,18 @@ struct HalfMatrix {
 
 // One atn::Model::MotionSet, sizeof 0x18. Written by 0x8056BAA8 and 0x8056D610, read by 0x8056A9E8.
 struct ReplayMotion {
-    atn::Motion* mMotion;      // +0x00
-    atn::Motion* mPrevMotion;  // +0x04
-    short mMotionNo;           // +0x08
-    short mFrame;              // +0x0A, half
-    short mSpeed;              // +0x0C, half
-    short mPrevFrame;          // +0x0E, half
-    signed char mLoop;         // +0x10
-    unsigned char mBlend;      // +0x11, the next five are 255 times the value
-    unsigned char mBlendSpeed; // +0x12
-    unsigned char mBlendMax;   // +0x13
-    unsigned char mUnk20;      // +0x14
-    unsigned char mPrevBlend;  // +0x15
+    atn::Motion* mMotion;       // +0x00
+    atn::Motion* mPrevMotion;   // +0x04
+    short mMotionNo;            // +0x08
+    short mFrame;               // +0x0A, half
+    short mSpeed;               // +0x0C, half
+    short mPrevFrame;           // +0x0E, half
+    signed char mLoop;          // +0x10
+    unsigned char mBlend;       // +0x11, the next five are 255 times the value
+    unsigned char mBlendSpeed;  // +0x12
+    unsigned char mBlendMax;    // +0x13
+    unsigned char mUnk20;       // +0x14
+    unsigned char mPrevBlend;   // +0x15
 };
 
 // Pose of a character, sizeof 0x8C.
@@ -160,18 +160,19 @@ public:
 };
 
 // What happens to a bullet, sizeof 0x44. Argument of ReplayBuffer::AddBulletCommand (0x8010EE78, 0x8010F30C, 0x80441610).
+// The names of the members are descriptive, unless a comment says something else.
 struct ReplayBulletCommand {
     enum Type { TYPE_FIRE, TYPE_END, TYPE_FIRE_HOMING, TYPE_END_HOMING };
 
     ReplayBulletCommand() {}
 
-    int mType;                // +0x00
-    BulletParam mParam;       // +0x04
-    atn::Vector3 mPosition;   // +0x20
-    atn::Vector3 mDirection;  // +0x2C
-    CharaTask* mOwner;        // +0x38
-    SkillEffect* mUnk3C;      // +0x3C, Bullet::mUnk8C
-    Bullet* mBullet;          // +0x40
+    int mType;                  // +0x00
+    BulletParam mParam;         // +0x04
+    atn::Vector3 mPosition;     // +0x20
+    atn::Vector3 mDirection;    // +0x2C
+    CharaTask* mOwner;          // +0x38
+    SkillEffect* mOwnerEffect;  // +0x3C, Bullet::mOwnerEffect
+    Bullet* mBullet;            // +0x40
 };
 
 // Records the last seconds of a battle, sizeof 0x5BDBC (0x8036CBA0). Vtable 0x80795828. The name is in the type

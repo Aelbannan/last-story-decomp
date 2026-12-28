@@ -300,19 +300,19 @@ void Em305VampireMp::Draw() {
 
 void Em305VampireMp::Damaged(AttackInfo& info, int a) {
     if (mWeakenTimer <= 0 && info.mSkill->mId != 308) {
-        info.mUnk64.mAmount = 0;
-        info.mUnk88 = info.mSkill->mHitEffectType;
-        info.mUnk84 = 1;
-        info.mUnk90 = 1;
+        info.mResult.mAmount = 0;
+        info.mHitEffectType = info.mSkill->mHitEffectType;
+        info.mEffectKind = 1;
+        info.mIsPopupShown = 1;
         if (!mRemote) {
             DamagedSub(info);
         } else {
             vfunc68(info);
         }
     } else {
-        info.mUnk10 *= 0.0f;
+        info.mForce *= 0.0f;
         if (info.mSkill->mId == 308) {
-            info.mUnk0C |= 0x800;
+            info.mFlags |= 0x800;
         }
         ApplyDamage(info);
         if (!mRemote) {

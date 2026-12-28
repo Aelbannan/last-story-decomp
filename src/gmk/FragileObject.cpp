@@ -575,7 +575,7 @@ void FragileObject::SetGimmickState(int state) {
     }
     }
     if (mStateCommand != 0) {
-        mStateCommand->mUnk58 = 1;
+        mStateCommand->mForceFrame = 1;
     }
 }
 

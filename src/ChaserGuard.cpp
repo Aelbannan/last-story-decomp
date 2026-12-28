@@ -54,11 +54,11 @@ inline bool ChaserGuard::IsHearing() const {
 
 inline void ChaserGuard::TurnHead() {
     const Config::ChaseConfig& chase = Config::Order()->GetChase();
-    atn::Vector3 offset(0.0f, mUnk1500 * chase.mScanRate, 0.0f);
-    atn::Vector3 target = mSightControl.mUnk18 + offset;
+    atn::Vector3 offset(0.0f, mHeadTurnSide * chase.mScanRate, 0.0f);
+    atn::Vector3 target = mSightControl.mRotation + offset;
     mSightControl.fn_80129954(target, 0.3f);
-    if (fabsf(target.y) > mSightControl.mUnk24.y) {
-        mUnk1500 *= -1.0f;
+    if (fabsf(target.y) > mSightControl.mMaxAngle.y) {
+        mHeadTurnSide *= -1.0f;
     }
 }
 
@@ -66,15 +66,15 @@ ChaserGuard::ChaserGuard(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId),
       mState(STATE_START),
       mTarget(0),
-      mUnk14B8(0.0f, 0.0f, 0.0f),
-      mUnk14D0(0),
-      mUnk14D4(0),
+      mLastSeenPosition(0.0f, 0.0f, 0.0f),
+      mSeeFrame(0),
+      mLoseFrame(0),
       mUnk14D8(0),
       mPointIndex(0),
-      mUnk14FC(0),
-      mUnk1500(1.0f),
-      mUnk1504(0),
-      mUnk1508(0),
+      mIsReturning(0),
+      mHeadTurnSide(1.0f),
+      mIsSeeing(0),
+      mChaseFrame(0),
       mUnk1510(0.0f, 0.0f, 0.0f) {
     atn::Csv csv(point->mUserData, strlen(point->mUserData));
     for (const char* cell = csv.GetNextCell(); cell != 0 && strcmp("", cell) != 0; cell = csv.GetNextCell()) {
@@ -117,7 +117,7 @@ void ChaserGuard::UpdateState() {
         return;
     }
     if (ChaseManager::sInstance->GetState() == ChaseManager::STATE_0) {
-        mUnk14D0 = 0;
+        mSeeFrame = 0;
     }
     mColliCapsule.SetFlags(1);
     switch (mState) {
@@ -130,8 +130,8 @@ void ChaserGuard::UpdateState() {
     case STATE_DETECT:
         mAIData.mPick.mFirstState = 1;
         CheckPlayer();
-        mUnk14D4 = 0;
-        if (++mUnk14D0 > Config::instance_->mChase.mChaseDelay) {
+        mLoseFrame = 0;
+        if (++mSeeFrame > Config::instance_->mChase.mChaseDelay) {
             fn_8016EB48(0, 0, 0);
             SetState(STATE_CHASE);
         }
@@ -147,7 +147,7 @@ void ChaserGuard::UpdateState() {
         break;
     }
     if (mState != STATE_CHASE) {
-        mUnk1504 = 0;
+        mIsSeeing = 0;
     }
 
     float distance = Config::instance_->mChase.mVisSearchDistance;
@@ -162,7 +162,7 @@ void ChaserGuard::UpdateState() {
         distance = Config::instance_->mChase.mVisChaseDistance;
         color = atn::Color(1.0f, 1.0f, 0.0f, 1.0f);
         atn::DrawHelper::instance_->DrawLine(mPosition + atn::Vector3(0.0f, 5.0f, 0.0f),
-                                             mUnk14B8 + atn::Vector3(0.0f, 5.0f, 0.0f), 0.0f,
+                                             mLastSeenPosition + atn::Vector3(0.0f, 5.0f, 0.0f), 0.0f,
                                              atn::Color(1.0f, 1.0f, 1.0f, 1.0f).ToArgb());
         atn::DrawHelper::instance_->DrawCylinder(mPosition.x, mPosition.y, mPosition.z, 0.0f, Config::instance_->mChase.mCatchDistance, 10.0f, 12, color.ToArgb());
         break;
@@ -173,7 +173,7 @@ void ChaserGuard::UpdateState() {
     case STATE_LOST:
         color = atn::Color(0.0f, 0.0f, 1.0f, 1.0f);
         atn::DrawHelper::instance_->DrawLine(mPosition + atn::Vector3(0.0f, 5.0f, 0.0f),
-                                             mUnk14B8 + atn::Vector3(0.0f, 5.0f, 0.0f), 0.0f,
+                                             mLastSeenPosition + atn::Vector3(0.0f, 5.0f, 0.0f), 0.0f,
                                              atn::Color(1.0f, 1.0f, 1.0f, 1.0f).ToArgb());
         atn::DrawHelper::instance_->DrawLine(
             mPosition + atn::Vector3(0.0f, 5.0f, 0.0f),
@@ -190,7 +190,7 @@ void ChaserGuard::UpdateState() {
         break;
     }
     float direction = mRotation.y;
-    float sight = direction + mSightControl.mUnk18.y;
+    float sight = direction + mSightControl.mRotation.y;
     atn::DrawHelper::instance_->DrawFan(mPosition.x, 15.0f + mPosition.y, mPosition.z, sight, 0.0f, distance, Config::instance_->mChase.mVisAngle, 12, color.ToArgb());
     atn::Vector3 screen =
         atn::RenderManager::instance_->GetScreenPosition(mPosition + atn::Vector3(0.0f, 25.0f, 0.0f));
@@ -203,10 +203,10 @@ void ChaserGuard::UpdateState() {
 
 void ChaserGuard::UpdateChase() {
     mAIData.mPick.mFirstState = 1;
-    mUnk1508++;
+    mChaseFrame++;
     if (CheckPlayer()) {
-        mUnk14D4 = 0;
-        mUnk1504 = 1;
+        mLoseFrame = 0;
+        mIsSeeing = 1;
         PlayerTask* player = ChaseManager::sInstance->GetTargetPlayer(mPosition);
         if (player == 0 || (player->mCtrlMode == 6 && player->mCtrlModeSub == 0x66)) {
             SetState(STATE_CAUGHT);
@@ -230,25 +230,25 @@ void ChaserGuard::UpdateChase() {
             }
         }
     } else {
-        mUnk1504 = 0;
-        mUnk14D4++;
+        mIsSeeing = 0;
+        mLoseFrame++;
         const Config::ChaseConfig& chase = Config::instance_->mChase;
-        if (mUnk14D4 > chase.mLoseTime) {
+        if (mLoseFrame > chase.mLoseTime) {
             SetState(STATE_LOST);
             return;
         }
         for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
             if (enemy != this && enemy->IsActiveChara() && enemy->mIdTable->mSpecialType == 0x35) {
                 ChaserGuard* guard = static_cast<ChaserGuard*>(enemy);
-                if (guard->mUnk1504 != 0 && (guard->mPosition - mPosition).GetSquareLength() < 1600.0f) {
-                    mUnk14D4 = 0;
-                    mUnk14B8 = guard->mUnk14B8;
+                if (guard->mIsSeeing != 0 && (guard->mPosition - mPosition).GetSquareLength() < 1600.0f) {
+                    mLoseFrame = 0;
+                    mLastSeenPosition = guard->mLastSeenPosition;
                     break;
                 }
             }
         }
     }
-    mAIData.mPointMove.SetPosition(mUnk14B8, mPosition, 0.0f, 8);
+    mAIData.mPointMove.SetPosition(mLastSeenPosition, mPosition, 0.0f, 8);
     mAIData.mPointMove.Start();
     MoveOnPath();
 }
@@ -257,8 +257,8 @@ void ChaserGuard::UpdateCaught() {
     mColliCapsule.ClearFlags(1);
     if (mTarget != 0) {
         if (IsCaught(mTarget)) {
-            mUnk14D4++;
-            if (mUnk150C != 0) {
+            mLoseFrame++;
+            if (mFoundGuard != 0) {
                 if (mModel.GetMotionNo(0) != 0x8C) {
                     atn::Vector3 direction = mUnk1510 - mPosition;
                     if (direction.GetSquareLength() <= 9.0f) {
@@ -305,7 +305,7 @@ void ChaserGuard::UpdateCaught() {
             ControlAction();
         } else {
             GameTask::instance_->mIsChased = 0;
-            if (++mUnk14D0 > Config::instance_->mChase.mCatchDelay) {
+            if (++mSeeFrame > Config::instance_->mChase.mCatchDelay) {
                 mUnk14D8 = 45;
                 SetState(STATE_CHASE);
             }
@@ -316,26 +316,26 @@ void ChaserGuard::UpdateCaught() {
 void ChaserGuard::UpdateLost() {
     mAIData.mPick.mFirstState = 5;
     if (CheckPlayer()) {
-        mUnk14D4 = 0;
-        mUnk14D0++;
+        mLoseFrame = 0;
+        mSeeFrame++;
         const Config::ChaseConfig& chase = Config::Order()->GetChase();
-        if (mUnk14D0 > chase.mFindTime) {
+        if (mSeeFrame > chase.mFindTime) {
             fn_8016EB48(0, 0, 0);
             SetState(STATE_CHASE);
             return;
         }
     } else {
-        mUnk14D0 = 0;
-        mUnk14D4++;
+        mSeeFrame = 0;
+        mLoseFrame++;
         const Config::ChaseConfig& chase = Config::Order()->GetChase();
-        if (mUnk14D4 > chase.mWaitTime) {
+        if (mLoseFrame > chase.mWaitTime) {
             fn_8016EB48(0, 0, 0);
-            mUnk14FC = 1;
+            mIsReturning = 1;
             SetState(STATE_SEARCH);
             return;
         }
     }
-    if (mAIData.mPointMove.mUnk2C != 0) {
+    if (mAIData.mPointMove.mIsStopped != 0) {
         if (mModel.GetMotionNo(0) != 0x45) {
             mModel.PlayMotion(0x45, 1, 1.0f);
         }
@@ -350,16 +350,16 @@ void ChaserGuard::UpdateSearch() {
     bool found = CheckPlayer();
     if (ChaseManager::sInstance->GetState() != ChaseManager::STATE_0) {
         if (found) {
-            if (++mUnk14D0 > Config::instance_->mChase.mFindTime) {
+            if (++mSeeFrame > Config::instance_->mChase.mFindTime) {
                 SetState(STATE_DETECT);
                 return;
             }
         } else {
-            mUnk14D0 = 0;
+            mSeeFrame = 0;
         }
     }
-    if (mAIData.mPointMove.mUnk2C != 0 && mPoints.size() != 0) {
-        mUnk14FC = 0;
+    if (mAIData.mPointMove.mIsStopped != 0 && mPoints.size() != 0) {
+        mIsReturning = 0;
         mPointIndex = (mPointIndex + 1) % mPoints.size();
         mAIData.mPointMove.SetPoint(mPoints[mPointIndex], mPosition, 8);
         mAIData.mPointMove.Start();
@@ -370,16 +370,16 @@ void ChaserGuard::UpdateSearch() {
 
 void ChaserGuard::SetState(State state) {
     mTarget = 0;
-    mUnk14D0 = 0;
-    mUnk14D4 = 0;
+    mSeeFrame = 0;
+    mLoseFrame = 0;
     mSightControl.ClearTarget(0.3f);
     switch (state) {
     case STATE_LOST: {
-        mAIData.mPointMove.SetPosition(mUnk14B8, mPosition, 0.0f, 8);
+        mAIData.mPointMove.SetPosition(mLastSeenPosition, mPosition, 0.0f, 8);
         mAIData.mPointMove.Start();
-        mAIData.mUnkC0 = 0;
+        mAIData.mBattleMode = 0;
         if (ChaseManager::sInstance->GetTargetPlayer(mPosition) != 0) {
-            ChaseManager::sInstance->GetTargetPlayer(mPosition)->mAIData.mUnkC0--;
+            ChaseManager::sInstance->GetTargetPlayer(mPosition)->mAIData.mBattleMode--;
         }
         GameUI* ui = GameUI::instance_;
         if (ui != 0) {
@@ -401,7 +401,7 @@ void ChaserGuard::SetState(State state) {
         break;
     }
     case STATE_CAUGHT: {
-        mUnk150C = 0;
+        mFoundGuard = 0;
         ChaserGuard* found = ChaseManager::sInstance->GetFoundGuard();
         if (found == this) {
             mModel.PlayMotion(0x87, 0, 1.0f);
@@ -410,17 +410,17 @@ void ChaserGuard::SetState(State state) {
             GameUI* ui = GameUI::instance_;
             ui->OpenMessage(GameTask::instance_->mScene->GetMessage(10007), 0, 10.0f);
         } else {
-            mUnk150C = found;
+            mFoundGuard = found;
             mUnk1510 = mPosition;
-            if (mUnk150C != 0) {
+            if (mFoundGuard != 0) {
                 float angle = 2.0f * (float)M_PI * (ChaseManager::sInstance->GetGuardCount() - 2) / 8.0f;
                 for (int i = 0; i < 8; i++) {
-                    atn::Vector3 direction = -mUnk150C->GetFront();
+                    atn::Vector3 direction = -mFoundGuard->GetFront();
                     direction.Transform(atn::RotMatrixY(angle + 2.0f * (float)M_PI * i / 9.0f));
-                    atn::Vector3 position = mUnk150C->mPosition + direction * 20.0f;
+                    atn::Vector3 position = mFoundGuard->mPosition + direction * 20.0f;
                     atn::Vector3 start;
                     atn::Vector3 end;
-                    start = mUnk150C->mPosition;
+                    start = mFoundGuard->mPosition;
                     end = position;
                     start.y += 5.0f;
                     end.y += 5.0f;
@@ -434,10 +434,10 @@ void ChaserGuard::SetState(State state) {
             }
         }
         PlayerTask* player = ChaseManager::sInstance->GetTargetPlayer(mPosition);
-        if (mAIData.mUnkC0 != 0) {
-            mAIData.mUnkC0 = 0;
+        if (mAIData.mBattleMode != 0) {
+            mAIData.mBattleMode = 0;
             if (player != 0) {
-                player->mAIData.mUnkC0--;
+                player->mAIData.mBattleMode--;
             }
         }
         if (player != 0) {
@@ -453,7 +453,7 @@ void ChaserGuard::SetState(State state) {
             mSightControl.SetTargetNode(&player->mModel, "neck", atn::constant::VEC3_ZERO, 0.3f);
         }
         mModel.PlayMotion(2, 1, 1.0f);
-        mUnk1508 = 0;
+        mChaseFrame = 0;
         TownTask::instance_->mMiniMap->fn_804AAD68(this, atn::Color(1.0f, 0.0f, 0.0f, 1.0f));
         break;
     }
@@ -461,13 +461,13 @@ void ChaserGuard::SetState(State state) {
         if (mState != STATE_DETECT) {
             mUnk12C8 = 10;
         }
-        mAIData.mUnkC0 = 1;
+        mAIData.mBattleMode = 1;
         PlayerTask* player = ChaseManager::sInstance->GetTargetPlayer(mPosition);
         if (player != 0) {
-            player->mAIData.mUnkC0++;
+            player->mAIData.mBattleMode++;
             mSightControl.SetTargetNode(&player->mModel, "neck", atn::constant::VEC3_ZERO, 0.3f);
         }
-        mAIData.mPointMove.SetPosition(mUnk14B8, mPosition, 0.0f, 8);
+        mAIData.mPointMove.SetPosition(mLastSeenPosition, mPosition, 0.0f, 8);
         mAIData.mPointMove.Start();
         GameUI* ui = GameUI::instance_;
         if (ui != 0) {
@@ -500,7 +500,7 @@ bool ChaserGuard::CheckPlayer() {
         atn::Vector3 end = player->mPosition + offset;
         atn::Vector3 direction = (end - start).GetNormalize();
         atn::Vector3 front(0.0f, 0.0f, 1.0f);
-        front.Transform(atn::RotMatrixY(mRotation.y + mSightControl.mUnk18.y));
+        front.Transform(atn::RotMatrixY(mRotation.y + mSightControl.mRotation.y));
         if ((float)acos(front.GetNormalize().Dot(direction)) < 0.5f * Config::instance_->mChase.mVisAngle) {
             atn::ColliEntry entry;
             result = !gColliList->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0);
@@ -514,8 +514,8 @@ bool ChaserGuard::CheckPlayer() {
             }
         }
         if (result) {
-            mUnk14B8 = player->mPosition;
-            mUnk14C4 = mPosition - mUnk14B8;
+            mLastSeenPosition = player->mPosition;
+            mLastSeenOffset = mPosition - mLastSeenPosition;
         }
         return result;
     }
@@ -525,10 +525,10 @@ bool ChaserGuard::CheckPlayer() {
 void ChaserGuard::MoveOnPath() {
     CharaPointMove* pointMove = &mAIData.mPointMove;
     pointMove->Update();
-    atn::Vector3 direction = pointMove->GetUnk58();
+    atn::Vector3 direction = pointMove->GetMoveVector();
     atn::Vector3 rotation = mRotation;
     float speed = 1.0f;
-    if (mAIData.mPointMove.mUnk2C == 0) {
+    if (mAIData.mPointMove.mIsStopped == 0) {
         if (direction.GetSquareLength() > 0.01f) {
             direction.Normalize();
             rotation = atn::GetRotationFromDirection(direction);
@@ -544,7 +544,7 @@ void ChaserGuard::MoveOnPath() {
     }
     float moveSpeed = Config::instance_->mChase.mRunSpeed;
     if (mState == STATE_SEARCH) {
-        if (mUnk14FC != 0) {
+        if (mIsReturning != 0) {
             moveSpeed = Config::instance_->mChase.mReturnSpeed;
         } else {
             moveSpeed = Config::instance_->mChase.mWalkSpeed;
@@ -552,18 +552,18 @@ void ChaserGuard::MoveOnPath() {
     } else if (mState == STATE_LOST) {
         moveSpeed = Config::instance_->mChase.mLostSpeed;
     } else if (mState == STATE_CHASE) {
-        if (mUnk1508 < 450) {
+        if (mChaseFrame < 450) {
             moveSpeed *= 1.15f;
-        } else if (mUnk1508 < 750) {
+        } else if (mChaseFrame < 750) {
             moveSpeed *= 1.1f;
-        } else if (mUnk1508 >= 1800) {
-            if (mUnk1508 < 2700) {
+        } else if (mChaseFrame >= 1800) {
+            if (mChaseFrame < 2700) {
                 moveSpeed *= 0.9f;
             } else {
                 moveSpeed *= 0.8f;
             }
         }
-        if (mUnk1504 == 0) {
+        if (mIsSeeing == 0) {
             moveSpeed *= 0.9f;
         }
         if (mUnk14D8 > 0) {

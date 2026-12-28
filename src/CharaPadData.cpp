@@ -17,7 +17,7 @@
 // Is a menu of the player open while the game runs normally. Inlined everywhere; the name is descriptive.
 static bool IsPlayerMenu() {
     if (GameTask::Order() != 0 && GameTask::Order()->mState == 0) {
-        if (TacView::GetInstance() != 0 && TacView::GetInstance()->mUnkA70 == 0) {
+        if (TacView::GetInstance() != 0 && TacView::GetInstance()->mIsOpen == 0) {
             const PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
             if (player != 0) {
                 return player->fn_8017C974() == true;

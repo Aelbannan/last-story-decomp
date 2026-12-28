@@ -243,7 +243,7 @@ void Em306GurgBeast::Draw() {
 }
 
 int Em306GurgBeast::PreDamaged(AttackInfo& info) {
-    info.mUnk10 *= 0.0f;
+    info.mForce *= 0.0f;
     if (mUnk1548) {
         // The rider is hit instead of the beast.
         if (mRider != 0) {

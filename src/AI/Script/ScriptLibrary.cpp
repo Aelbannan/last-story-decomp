@@ -90,8 +90,8 @@ void ListAllies(CharaTask** list) {
     for (int i = 0; i < BattleTask::instance_->mCharaNum; i++) {
         CharaTask* chara = hate[i].mChara;
         if (chara != 0 && chara->IsUnkA() && self->IsSameSide(chara, 1)) {
-            if (self->mAIData.mUnkB4 > 0 && chara->mAIData.mUnkB4 > 0 &&
-                self->mAIData.mUnkB4 != chara->mAIData.mUnkB4) {
+            if (self->mAIData.mAreaID > 0 && chara->mAIData.mAreaID > 0 &&
+                self->mAIData.mAreaID != chara->mAIData.mAreaID) {
                 continue;
             }
             list[num] = chara;
@@ -568,14 +568,14 @@ void InitScriptState() {
     output->mChanged = 0;
     output->mState = input->mState;
     output->mSkillId = input->mSkillId;
-    output->mUnk0C = input->mUnk68;
-    output->mUnk10 = input->mUnk6C;
+    output->mArmsNo = input->mArmsNo;
+    output->mBattleMode = input->mBattleMode;
     // Both arrays give a limit, see 0x80017128.
     for (int i = 0; i < 25 && i < 25; i++) {
         output->mVar[i] = input->mVar[i];
     }
     for (int i = 0; i < 25 && i < 25; i++) {
-        output->mUnk78[i] = input->mUnk108[i];
+        output->mGlobalVar[i] = input->mGlobalVar[i];
     }
     for (int i = 0; i < 5 && i < 5; i++) {
         output->mChara[i] = input->mChara[i];

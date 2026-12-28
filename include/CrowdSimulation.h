@@ -10,34 +10,36 @@
 class NpcTask;
 
 // One kind of people in the crowd of a scene, sizeof 0x20. The name and the members are descriptive.
+// The names of the members are descriptive, unless a comment says something else.
 struct CrowdType {
-    CrowdType() : mId(0), mUnk04(0), mNum(0), mUnk0C(0.0f), mUnk10(0.0f), mCharaId(0), mUnk18(0), mUnk1C(0) {}
+    CrowdType() : mId(0), mAiNo(0), mNum(0), mUnk0C(0.0f), mMoveSpeed(0.0f), mCharaId(0), mSceneMin(0), mSceneMax(0) {}
 
     int mId;                  // +0x00
-    int mUnk04;               // +0x04, number in the scene file
+    int mAiNo;                // +0x04, number in the scene file
     unsigned int mNum;        // +0x08, number of people
     float mUnk0C;             // +0x0C
-    float mUnk10;             // +0x10
+    float mMoveSpeed;         // +0x10, speed of the walk
     int mCharaId;             // +0x14, given to 0x80016C10
-    int mUnk18;               // +0x18, first value of GameTask +0x10D0 that shows this kind, negative for always
-    int mUnk1C;               // +0x1C, last one
+    int mSceneMin;            // +0x18, first value of GameTask +0x10D0 that shows this kind, negative for always
+    int mSceneMax;            // +0x1C, last one
 };
 
 // The people of the crowd that walk around; the CrowdManager turns the near ones into characters. Child of the
 // CrowdManager. sizeof 0x1640 (allocation in 0x801EB93C). Vtable 0x80782A18.
+// The names of the members are descriptive, unless a comment says something else.
 class CrowdSimulation : public atn::Task {
 public:
     // sizeof 0x34. The empty constructor is 0x801EBD7C.
     struct Person {
         Person() {}
 
-        int mTypeNo;             // +0x00, index in mTypes
-        int mUnk04;              // +0x04, point index (0x801EAEAC, 0x801EB844)
-        int mUnk08;              // +0x08, point index (0x801EAEAC, 0x801EB848)
-        atn::Vector3 mUnk0C;     // +0x0C, position
-        atn::Vector3 mDPos;      // +0x18
-        atn::Vector3 mUnk24;     // +0x24
-        NpcTask* mUnk30;         // +0x30, spawned NPC (0x801EB77C, 0x801EB7EC)
+        int mTypeNo;              // +0x00, index in mTypes
+        int mPoint;               // +0x04, point index (0x801EAEAC, 0x801EB844): debug text "Point: %3d to %3d"
+        int mDestPoint;           // +0x08, point index (0x801EAEAC, 0x801EB848): debug text "Point: %3d to %3d"
+        atn::Vector3 mPosition;   // +0x0C, position
+        atn::Vector3 mDPos;       // +0x18
+        atn::Vector3 mDirection;  // +0x24, direction of the walk
+        NpcTask* mNpc;            // +0x30, spawned NPC (0x801EB77C, 0x801EB7EC)
     };
 
     CrowdSimulation(atn::Task* parent, atn::SimpleArray<CrowdType>* types);  // 0x801EB9B0
@@ -56,8 +58,8 @@ public:
     int GetPersonNum() const { return mPersons.size(); }  // inlined in 0x801EAB24, name descriptive
 
 private:
-    int mUnk48;                         // +0x48
-    unsigned char mUnk4C[0x15E0];       // +0x4C, unknown
+    int mFileSize;                      // +0x48, size of the data in mFileData
+    unsigned char mFileData[0x15E0];    // +0x4C, contents of the file
     atn::SimpleArray<Person> mPersons;  // +0x162C
     atn::SimpleArray<CrowdType>* mTypes;  // +0x1634, owned by the scene
     atn::MindowsScopePtr mFolder;       // +0x1638

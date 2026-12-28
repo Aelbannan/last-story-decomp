@@ -18,6 +18,7 @@ struct Skill;
 
 // Weapon in the hand of a character, sizeof 0x2A4. Vtable 0x80777494. Bases of Sword and Gun, which 0x800457A4 creates.
 // The class name comes from the RTTI; no method name is recovered.
+// The names of the members are descriptive, unless a comment says something else.
 class Arms {
 public:
     // The last argument is not used.
@@ -32,7 +33,7 @@ public:
     virtual void VFunc04(const atn::Vector3& a, const atn::Vector3& b, int c, int skillId);  // slot 4, 0x800457A0
 
     // Inlined in 0x80145334, the name is descriptive: a weapon that can be used only so many times.
-    bool IsUsedUp() const { return mUnk28C != 0 && mUnk288 <= 0; }
+    bool IsUsedUp() const { return mIsUseLimited != 0 && mUseNum <= 0; }
     int GetCategory() const { return mCategory; }  // 0x8013C43C, weak function in the game
     int GetNumber() const { return mNumber; }      // inlined in 0x80266254, name descriptive
     void ReadChrFile();                    // 0x8004439C, name descriptive: reads the .chr file
@@ -74,8 +75,8 @@ public:
     int mShotNodeNo;                       // +0x278, node "shot", -1 if there is none
     atn::LH_Binary mFile;                  // +0x27C, /database/equipment/%s.chr
     int mState;                            // +0x284, 0 file, 1 parse, 2 model, 3 ready
-    int mUnk288;                           // +0x288, -1
-    int mUnk28C;                           // +0x28C
+    int mUseNum;                           // +0x288, -1
+    int mIsUseLimited;                     // +0x28C, the uses are counted
     const db::Skill* mSkills[3];           // +0x290, ArmsParam::mSkillIds
     boost::scoped_ptr<atn::EfpFile> mEfp;  // +0x29C
     int mEfpPlaying;                       // +0x2A0

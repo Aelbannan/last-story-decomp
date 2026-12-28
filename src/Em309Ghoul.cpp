@@ -187,11 +187,11 @@ void Em309Ghoul::LoopExecute() {
     UpdateTarget();
     mActionTimer++;
     mUnk15EC++;
-    if (mAIData.mUnkC0 != 0) {
+    if (mAIData.mBattleMode != 0) {
         mStayTimer++;
     }
     GameTask::instance_->SetCameraTarget(0);
-    if (mAIData.mUnkC0 != 0 && mAIData.mTarget != 0) {
+    if (mAIData.mBattleMode != 0 && mAIData.mTarget != 0) {
         switch (mActionMode) {
             case 1:
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -359,17 +359,17 @@ void Em309Ghoul::LoopExecute() {
 }
 
 void Em309Ghoul::Damaged(AttackInfo& info, int a) {
-    if ((info.mUnk40 == 1 && mActionMode != 10) || info.mSkill->mId == 308) {
-        if (info.mUnk40 == 1) {
+    if ((info.mDamageSphereNo == 1 && mActionMode != 10) || info.mSkill->mId == 308) {
+        if (info.mDamageSphereNo == 1) {
             GameTask::instance_->fn_80376254(3, 5);
         }
-        info.mUnk0C |= 0x800;
+        info.mFlags |= 0x800;
         if (info.mSkill->mId == 308) {
             GameTask::instance_->SetLocalFlag(6, 1);
         }
         if (mActionMode == 1 || (mActionMode == 6 && mActionState == 1) || mActionMode == 7 || mActionMode == 8 ||
             mActionMode == 10 || mActionMode == 12) {
-            info.mUnk10 *= 0.0f;
+            info.mForce *= 0.0f;
         }
         ApplyDamage(info);
         DamagedSub(info);
@@ -401,14 +401,14 @@ void Em309Ghoul::Damaged(AttackInfo& info, int a) {
         mUnk14F8 = 1;
     } else {
         if (mActionMode == 12 && (mActionState == 0 || (mActionState == 1 && mModel.GetMotionFrame(0) < 40.0f))) {
-            info.mUnk0C |= 0x80;
-            info.mUnk10 *= 0.0f;
+            info.mFlags |= 0x80;
+            info.mForce *= 0.0f;
             mModel.SetActiveSetNum(2);
             mModel.SetMotionWeight(1, 1.0f);
             mModel.SetMotionSpeed(1, 1.0f);
             mModel.SetMotion(1, 56, 0.0f, 0, 1, 0.1f, 1);
         } else {
-            info.mUnk10 *= 0.0f;
+            info.mForce *= 0.0f;
         }
         ApplyDamage(info);
         DamagedSub(info);
@@ -416,7 +416,7 @@ void Em309Ghoul::Damaged(AttackInfo& info, int a) {
 }
 
 void Em309Ghoul::DamagedSub(AttackInfo& info) {
-    mDamageSum += info.mUnk64.mAmount;
+    mDamageSum += info.mResult.mAmount;
     if (mCtrlMode == 6 && mCtrlModeSub == 22 && (mActionMode == 1 || mActionMode == 6 || mActionMode == 8)) {
         mActionMode = 0;
         mActionState = 0;
@@ -579,7 +579,7 @@ void Em309Ghoul::UpdateMove() {
     float distance = difference.GetLength();
     if (mCtrlMode == 7) {
         mPointMove.Update();
-        atn::Vector3 move(mPointMove.GetUnk58());
+        atn::Vector3 move(mPointMove.GetMoveVector());
         speed = move.GetLength();
         if (speed > 0.0001f) {
             float limit = -100.0f;

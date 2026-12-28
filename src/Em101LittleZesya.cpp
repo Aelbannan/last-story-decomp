@@ -260,7 +260,7 @@ void Em101LittleZesya::LoopExecute() {
     if (mTarget == 0) {
         mTarget = PlayerManager::instance_->GetCharaTop();
     }
-    if (mAIData.mUnkC0 != 0 && mTarget != 0) {
+    if (mAIData.mBattleMode != 0 && mTarget != 0) {
         mActionTimer++;
         UpdateAction();
     }
@@ -470,11 +470,11 @@ void Em101LittleZesya::ShootLightSwords() {
         } else {
             param.mTarget = player->IsUnkD() ? player : PlayerManager::instance_->GetCharaTop();
         }
-        param.mUnk18 = 10.0f;
-        param.mUnk04 = 0.3f;
-        param.mUnk0C = 2.5f;
-        param.mUnk14 = mLightSword->mEffect.mDuration;
-        param.mUnk10 = (float)M_PI / 6.0f;
+        param.mStraightTime = 10.0f;
+        param.mAcceleration = 0.3f;
+        param.mSpeedAddMax = 2.5f;
+        param.mHomingTime = mLightSword->mEffect.mDuration;
+        param.mTurnAngleMax = (float)M_PI / 6.0f;
         BattleTask::instance_->Throw(this, mLightSword, position, direction, &param, 0x24, 30, 0.0f, 1.0f);
         no++;
     }
@@ -534,17 +534,17 @@ void Em101LittleZesya::UpdateHighJumpAttack() {
 void Em101LittleZesya::Damaged(AttackInfo& info, int a) {
     switch (mActionMode) {
         case 10:
-            info.mUnk10 *= 0.0f;
-            info.mUnk64.mKind = 3;
-            info.mUnk90 = 0;
-            info.mUnk84 = 2;
-            info.mUnk88 = info.mSkill->mHitEffectType;
-            info.mUnk64.mAmount = 0;
+            info.mForce *= 0.0f;
+            info.mResult.mKind = 3;
+            info.mIsPopupShown = 0;
+            info.mEffectKind = 2;
+            info.mHitEffectType = info.mSkill->mHitEffectType;
+            info.mResult.mAmount = 0;
             return;
         case 11:
         case 12:
         case 13:
-            info.mUnk10 *= 0.0f;
+            info.mForce *= 0.0f;
             break;
     }
     ApplyDamage(info);
@@ -582,7 +582,7 @@ void Em101LittleZesya::DamagedSub(AttackInfo& info) {
     }
     if ((mStatus.mCondition & 0x20) == 0x20) {
         mStatus.ClearCondition(0x20);
-        StartDamageReaction(info.mUnk28 * 2.0f, -1);
+        StartDamageReaction(info.mDirection * 2.0f, -1);
     }
 }
 

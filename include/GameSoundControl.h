@@ -8,6 +8,7 @@
 
 // sizeof 0x88. Creator 0x803CD9A8 with the constructor inlined in it, destructor 0x803CDA5C, vtable 0x8078BDD0.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+// The names of the members are descriptive, unless a comment says something else.
 class GameSoundControl : public atn::Task {
 public:
     // Saved playback position of one piece of music, sizeof 0x8 (0x803CE074, 0x803CE0B4). The name is descriptive.
@@ -36,14 +37,14 @@ public:
     static GameSoundControl* GetInstance() { return instance_; }
     static GameSoundControl* instance_;  // 0x8087F480, name as in the other task singletons
 
-    atn::MindowsScopePtr mUnk48;                // +0x48, destroyed at 0x803CDAA8
-    int mUnk4C;                                 // +0x4C, 0x803CDA20
-    int mUnk50;                                 // +0x50, 0x803CDA24
-    int mUnk54;                                 // +0x54, 0x803CDA28
-    int mUnk58;                                 // +0x58, 0x803CDA2C
-    float mUnk5C;                               // +0x5C, 0x803CDA30
-    int mUnk60;                                 // +0x60, 0x803CDA34
-    atn::static_vector<BgmPosition, 4> mUnk64;  // +0x64, 0x803CDA38
+    atn::MindowsScopePtr mMindows;                     // +0x48, destroyed at 0x803CDAA8
+    int mUnk4C;                                        // +0x4C, 0x803CDA20
+    int mUnk50;                                        // +0x50, 0x803CDA24
+    int mUnk54;                                        // +0x54, 0x803CDA28
+    int mUnk58;                                        // +0x58, 0x803CDA2C
+    float mUnk5C;                                      // +0x5C, 0x803CDA30
+    int mUnk60;                                        // +0x60, 0x803CDA34
+    atn::static_vector<BgmPosition, 4> mBgmPositions;  // +0x64, 0x803CDA38
 };
 
 unsigned int GetBootSoundHeapSize();  // 0x803CE148, name descriptive

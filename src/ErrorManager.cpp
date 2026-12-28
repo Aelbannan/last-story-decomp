@@ -413,87 +413,87 @@ void ErrorManager::CreateInstance() {
 }
 
 ErrorManager::ErrorManager()
-    : mUnk00(ERROR_NONE),
-      mUnk04(ERROR_NONE),
-      mUnk08(0),
-      mUnk0C(0),
-      mUnk10(0),
-      mUnk14(0),
+    : mError(ERROR_NONE),
+      mLastError(ERROR_NONE),
+      mWaitFrame(0),
+      mCheckPad(0),
+      mExtensionWaitFrame(0),
+      mPauseFlags(0),
       mUnk18(0),
       mUnk1C(0),
-      mUnk20(0),
-      mUnk24(0),
-      mUnk28(0),
-      mUnk2C(0),
-      mUnk30(0),
-      mUnk34(0),
-      mUnk38(0),
-      mUnk3C(0),
-      mUnk40(0),
-      mUnk44(0) {
+      mIsStopped(0),
+      mErrorLayout(0),
+      mSaveErrorLayout(0),
+      mChoiceLayout(0),
+      mCursorLayout(0),
+      mIsLayoutReady(0),
+      mIsErrorClosing(0),
+      mIsSaveErrorClosing(0),
+      mChoice(0),
+      mFade(0) {
     DVDSetAutoFatalMessaging(TRUE);
 }
 
 void ErrorManager::Update() {
-    if (mUnk20) {
+    if (mIsStopped) {
         return;
     }
-    if (mUnk24 == 0) {
+    if (mErrorLayout == 0) {
         if (!mUnk1C) {
-            mUnk24 = atn::D2A_Task::SetTask(gRootTask, "/data/d2anime/camp_info4.d2a", 0);
-            mUnk24->SetTaskPause(1);
-            mUnk24->SetField108(0x13);
-            mUnk28 = atn::D2A_Task::SetTask(gRootTask, "/data/d2anime/camp_info4.d2a", 0);
-            mUnk28->SetTaskPause(1);
-            mUnk2C = atn::D2A_Task::SetTask(gRootTask, "/data/d2anime/camp_info7.d2a", 0);
-            mUnk2C->SetTaskPause(1);
-            mUnk30 = atn::D2A_Task::SetTask(gRootTask, "/data/d2anime/camp_cursor.d2a", 0);
-            mUnk30->SetTaskPause(1);
+            mErrorLayout = atn::D2A_Task::SetTask(gRootTask, "/data/d2anime/camp_info4.d2a", 0);
+            mErrorLayout->SetTaskPause(1);
+            mErrorLayout->SetField108(0x13);
+            mSaveErrorLayout = atn::D2A_Task::SetTask(gRootTask, "/data/d2anime/camp_info4.d2a", 0);
+            mSaveErrorLayout->SetTaskPause(1);
+            mChoiceLayout = atn::D2A_Task::SetTask(gRootTask, "/data/d2anime/camp_info7.d2a", 0);
+            mChoiceLayout->SetTaskPause(1);
+            mCursorLayout = atn::D2A_Task::SetTask(gRootTask, "/data/d2anime/camp_cursor.d2a", 0);
+            mCursorLayout->SetTaskPause(1);
         }
-    } else if (!mUnk34) {
-        if (mUnk24->IsQueriedTask() && mUnk28->IsQueriedTask() && mUnk2C->IsQueriedTask()) {
-            mUnk24->SetTaskPause(0);
-            mUnk24->FreezeTask();
-            mUnk24->SetLoop(0);
-            mUnk24->mData.mVars.SetVariablePos("pos0001(1)", -15000.0f, 4);
-            mUnk28->SetTaskPause(0);
-            mUnk28->FreezeTask();
-            mUnk28->SetLoop(0);
-            mUnk2C->SetTaskPause(0);
-            mUnk2C->FreezeTask();
-            mUnk2C->SetLoop(0);
-            mUnk30->SetTaskPause(0);
-            mUnk30->FreezeTask();
-            mUnk30->SetLoop(1);
-            mUnk34 = 1;
+    } else if (!mIsLayoutReady) {
+        if (mErrorLayout->IsQueriedTask() && mSaveErrorLayout->IsQueriedTask() && mChoiceLayout->IsQueriedTask()) {
+            mErrorLayout->SetTaskPause(0);
+            mErrorLayout->FreezeTask();
+            mErrorLayout->SetLoop(0);
+            mErrorLayout->mData.mVars.SetVariablePos("pos0001(1)", -15000.0f, 4);
+            mSaveErrorLayout->SetTaskPause(0);
+            mSaveErrorLayout->FreezeTask();
+            mSaveErrorLayout->SetLoop(0);
+            mChoiceLayout->SetTaskPause(0);
+            mChoiceLayout->FreezeTask();
+            mChoiceLayout->SetLoop(0);
+            mCursorLayout->SetTaskPause(0);
+            mCursorLayout->FreezeTask();
+            mCursorLayout->SetLoop(1);
+            mIsLayoutReady = 1;
         }
     }
-    if (mUnk44 == 0 && gRootTask != 0) {
-        mUnk44 = atn::FadeColor::fn_8006A250(gRootTask, 1, 0, 0xFF000000);
-        mUnk44->mDepth = -10000.0f;
+    if (mFade == 0 && gRootTask != 0) {
+        mFade = atn::FadeColor::fn_8006A250(gRootTask, 1, 0, 0xFF000000);
+        mFade->mDepth = -10000.0f;
     }
 
-    if (mUnk00 == ERROR_NONE && mUnk04 != ERROR_NONE) {
-        mUnk04 = ERROR_NONE;
+    if (mError == ERROR_NONE && mLastError != ERROR_NONE) {
+        mLastError = ERROR_NONE;
     }
 
     int error = ERROR_NONE;
     if (!IsLoading()) {
-        if (mUnk0C) {
+        if (mCheckPad) {
             atn::WiiPad* pad = atn::WiiPad::instance_;
             if (pad != 0 && !(HomeButtonMenu::instance_ != 0 && HomeButtonMenu::instance_->IsOpen())) {
                 if (!atn::WiiPad::instance_->IsConnected(0)) {
                     error = ERROR_PAD_DISCONNECTED;
                 }
                 int type = pad->mStatus[0][0].dev_type;
-                if (mUnk00 != ERROR_PAD_DISCONNECTED && error == ERROR_NONE && mUnk10 <= 0 &&
+                if (mError != ERROR_PAD_DISCONNECTED && error == ERROR_NONE && mExtensionWaitFrame <= 0 &&
                     type != WPAD_DEV_FREESTYLE && type != WPAD_DEV_CLASSIC) {
                     error = ERROR_PAD_NO_EXTENSION;
                 }
             }
         }
-        if (mUnk10 > 0) {
-            mUnk10--;
+        if (mExtensionWaitFrame > 0) {
+            mExtensionWaitFrame--;
         }
     }
     switch (DVDGetDriveStatus()) {
@@ -513,98 +513,98 @@ void ErrorManager::Update() {
     // A message of the drive stays while __DVDGetDriveStatus() is 0, one of the Wii Remote while the home button menu is
     // open.
     if (error == ERROR_NONE) {
-        if (mUnk00 >= ERROR_DVD_FATAL && mUnk00 <= ERROR_DVD_RETRY && __DVDGetDriveStatus() == 0) {
-            error = mUnk00;
+        if (mError >= ERROR_DVD_FATAL && mError <= ERROR_DVD_RETRY && __DVDGetDriveStatus() == 0) {
+            error = mError;
         }
-        if (GetUnk00() >= ERROR_PAD_DISCONNECTED && GetUnk00() <= ERROR_PAD_NO_EXTENSION &&
+        if (GetError() >= ERROR_PAD_DISCONNECTED && GetError() <= ERROR_PAD_NO_EXTENSION &&
             HomeButtonMenu::instance_ != 0 && HomeButtonMenu::instance_->IsOpen()) {
-            error = mUnk00;
+            error = mError;
         }
     }
 
     if (error == ERROR_NONE) {
-        if (mUnk08 > 0) {
-            mUnk08--;
-        } else if (mUnk00 != ERROR_NONE) {
-            if (mUnk00 == ERROR_PAD_DISCONNECTED) {
-                mUnk10 = 15;
+        if (mWaitFrame > 0) {
+            mWaitFrame--;
+        } else if (mError != ERROR_NONE) {
+            if (mError == ERROR_PAD_DISCONNECTED) {
+                mExtensionWaitFrame = 15;
             }
-            mUnk04 = mUnk00;
-            mUnk00 = error;
-            if (mUnk34 && !mUnk24->IsFreezeTask()) {
-                mUnk24->SetTimerStep(-1.0f);
-                mUnk38 = 1;
+            mLastError = mError;
+            mError = error;
+            if (mIsLayoutReady && !mErrorLayout->IsFreezeTask()) {
+                mErrorLayout->SetTimerStep(-1.0f);
+                mIsErrorClosing = 1;
             }
-            if (mUnk44 != 0 && mUnk44->mActive) {
-                mUnk44->mHold = 0;
-                mUnk44->mStep = -1;
-                mUnk44->mTime = mUnk44->mDuration + mUnk44->mStart + mUnk44->mHold;
-                mUnk44->mActive = 1;
+            if (mFade != 0 && mFade->mActive) {
+                mFade->mHold = 0;
+                mFade->mStep = -1;
+                mFade->mTime = mFade->mDuration + mFade->mStart + mFade->mHold;
+                mFade->mActive = 1;
             }
-            mUnk48.reset();
+            mFont.reset();
         }
-    } else if (mUnk00 != error) {
-        mUnk00 = error;
-        mUnk08 = 3;
+    } else if (mError != error) {
+        mError = error;
+        mWaitFrame = 3;
         if (!IsLoading()) {
-            mUnk38 = 0;
+            mIsErrorClosing = 0;
             for (int i = 0; i < 4; i++) {
                 wchar_t text[0x100];
-                ConvertMessage(text, sUnk8074CCD0[atn::GetLangType()][mUnk00][i], 0x100);
-                mUnk24->mData.mVars.SetVariableString(sUnk80789EB0[i], text);
+                ConvertMessage(text, sUnk8074CCD0[atn::GetLangType()][mError][i], 0x100);
+                mErrorLayout->mData.mVars.SetVariableString(sUnk80789EB0[i], text);
             }
-            mUnk24->SetTimerStep(1.0f);
-            mUnk24->MeltTask();
+            mErrorLayout->SetTimerStep(1.0f);
+            mErrorLayout->MeltTask();
         } else {
-            if (mUnk44 != 0) {
-                mUnk44->mHold = 30000;
-                mUnk44->mStep = 1;
-                mUnk44->mTime = 0;
-                mUnk44->mActive = 1;
+            if (mFade != 0) {
+                mFade->mHold = 30000;
+                mFade->mStep = 1;
+                mFade->mTime = 0;
+                mFade->mActive = 1;
             }
             LoadSystemFont();
         }
-        if (mUnk00 >= ERROR_DVD_FATAL && mUnk00 <= ERROR_DVD_RETRY && gManager2 != 0) {
+        if (mError >= ERROR_DVD_FATAL && mError <= ERROR_DVD_RETRY && gManager2 != 0) {
             gManager2->fn_804FB534();
         }
     }
 
-    if (mUnk38 && !mUnk24->IsFreezeTask() && mUnk24->GetTimer() <= 0.0f) {
-        mUnk24->FreezeTask();
-        mUnk38 = 0;
+    if (mIsErrorClosing && !mErrorLayout->IsFreezeTask() && mErrorLayout->GetTimer() <= 0.0f) {
+        mErrorLayout->FreezeTask();
+        mIsErrorClosing = 0;
     }
-    if (mUnk3C) {
-        if (!mUnk28->IsFreezeTask() && mUnk28->GetTimer() <= 0.0f) {
-            mUnk28->FreezeTask();
-            mUnk3C = 0;
+    if (mIsSaveErrorClosing) {
+        if (!mSaveErrorLayout->IsFreezeTask() && mSaveErrorLayout->GetTimer() <= 0.0f) {
+            mSaveErrorLayout->FreezeTask();
+            mIsSaveErrorClosing = 0;
         }
-        if (!mUnk2C->IsFreezeTask() && mUnk2C->GetTimer() <= 0.0f) {
-            mUnk2C->FreezeTask();
-            mUnk3C = 0;
+        if (!mChoiceLayout->IsFreezeTask() && mChoiceLayout->GetTimer() <= 0.0f) {
+            mChoiceLayout->FreezeTask();
+            mIsSaveErrorClosing = 0;
         }
     }
-    if (mUnk44 != 0 && mUnk44->mActive && mUnk44->mStep > 0.0f && mUnk44->mTime >= mUnk44->mDuration) {
-        mUnk44->mStep = 0;
+    if (mFade != 0 && mFade->mActive && mFade->mStep > 0.0f && mFade->mTime >= mFade->mDuration) {
+        mFade->mStep = 0;
     }
 
-    if (mUnk00 == ERROR_NONE) {
-        if (mUnk14) {
-            if (atn::SequenceControl::m_pSequenceControl != 0 && (mUnk14 & 1) == 1) {
+    if (mError == ERROR_NONE) {
+        if (mPauseFlags) {
+            if (atn::SequenceControl::m_pSequenceControl != 0 && (mPauseFlags & 1) == 1) {
                 atn::SequenceControl::m_pSequenceControl->SetTaskPause(0);
             }
-            if (atn::SoundManager::instance_ != 0 && (mUnk14 & 2) == 2) {
+            if (atn::SoundManager::instance_ != 0 && (mPauseFlags & 2) == 2) {
                 atn::SoundManager::instance_->SetPauseAll(0, 8, 9);
             }
-            if (atn::AudioDevice::instance_ != 0 && (mUnk14 & 4) == 4) {
+            if (atn::AudioDevice::instance_ != 0 && (mPauseFlags & 4) == 4) {
                 atn::AudioDevice::instance_->SetPauseSoundFx(0, 8, 0);
             }
-            if (gVideoTHP != 0 && gVideoTHP->fn_805BB570() == 5 && (mUnk14 & 8) == 8) {
+            if (gVideoTHP != 0 && gVideoTHP->fn_805BB570() == 5 && (mPauseFlags & 8) == 8) {
                 gVideoTHP->fn_805BB584();
             }
             if (GameTask::instance_ != 0) {
                 GameTask::instance_->fn_8037177C();
             }
-            mUnk14 = 0;
+            mPauseFlags = 0;
         }
     } else {
         int canPause = 1;
@@ -614,23 +614,23 @@ void ErrorManager::Update() {
         if (atn::NandManager::instance_ != 0 && atn::NandManager::instance_->IsBusy()) {
             canPause = 0;
         }
-        if (canPause && !mUnk14) {
+        if (canPause && !mPauseFlags) {
             if (atn::SequenceControl::m_pSequenceControl != 0 &&
                 !atn::SequenceControl::m_pSequenceControl->IsDeletedTask()) {
                 atn::SequenceControl::m_pSequenceControl->SetTaskPause(1);
-                mUnk14 |= 1;
+                mPauseFlags |= 1;
             }
             if (atn::SoundManager::instance_ != 0) {
                 atn::SoundManager::instance_->SetPauseAll(1, 8, 0);
-                mUnk14 |= 2;
+                mPauseFlags |= 2;
             }
             if (atn::AudioDevice::instance_ != 0) {
                 atn::AudioDevice::instance_->SetPauseSoundFx(1, 8, 0);
-                mUnk14 |= 4;
+                mPauseFlags |= 4;
             }
             if (gVideoTHP != 0 && gVideoTHP->fn_805BB570() == 4) {
                 gVideoTHP->fn_805BB578();
-                mUnk14 |= 8;
+                mPauseFlags |= 8;
             }
         }
     }
@@ -638,12 +638,12 @@ void ErrorManager::Update() {
 
 void ErrorManager::LoadFontTexture(void* texture) {
     GXTexObj object;
-    GXInitTexObj(&object, texture, mUnk48->sheetWidth, mUnk48->sheetHeight, (GXTexFmt)mUnk48->sheetFormat, GX_CLAMP,
+    GXInitTexObj(&object, texture, mFont->sheetWidth, mFont->sheetHeight, (GXTexFmt)mFont->sheetFormat, GX_CLAMP,
                  GX_CLAMP, GX_FALSE);
     GXInitTexObjLOD(&object, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
     GXLoadTexObj(&object, GX_TEXMAP0);
     Mtx matrix;
-    PSMTXScale(matrix, 1.0f / mUnk48->sheetWidth, 1.0f / mUnk48->sheetHeight, 1.0f);
+    PSMTXScale(matrix, 1.0f / mFont->sheetWidth, 1.0f / mFont->sheetHeight, 1.0f);
     GXLoadTexMtxImm(matrix, GX_TEXMTX0, GX_MTX_2x4);
     GXSetNumTexGens(1);
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX0);
@@ -668,27 +668,27 @@ void ErrorManager::DrawString(int x, int y, const char* message) {
 
 void ErrorManager::Draw() {
     if (!IsLoading()) {
-        if (mUnk00 != ERROR_NONE && (!mUnk34 || mUnk24 == 0 || mUnk24->IsFreezeTask())) {
+        if (mError != ERROR_NONE && (!mIsLayoutReady || mErrorLayout == 0 || mErrorLayout->IsFreezeTask())) {
             float size = 20.0f;
             for (unsigned int i = 0; i < 4; i++) {
                 wchar_t text[0x100];
-                ConvertMessage(text, sUnk8074CCD0[atn::GetLangType()][mUnk00][i], 0x100);
+                ConvertMessage(text, sUnk8074CCD0[atn::GetLangType()][mError][i], 0x100);
                 atn::DrawHelper::instance_->DrawFontU(80.0f, 80.0f + 1.1f * size * i, -100000.0f, size, size, text,
                                                       0xFFFFFFFF, true, 1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
             }
         }
-    } else if (mUnk00 != ERROR_NONE) {
-        if (mUnk48) {
+    } else if (mError != ERROR_NONE) {
+        if (mFont) {
             atn::GraphicsDevice* device = atn::GraphicsDevice::Order();
             device->mClearColor = atn::Color(0.0f, 0.0f, 0.0f, 1.0f).ToArgb();
             device->BeginFrame();
             device->ResetViewport();
             for (unsigned int i = 0; i < 4; i++) {
-                DrawString(50, i * 30 + 50, sUnk8074CCD0[atn::GetLangType()][mUnk00][i]);
+                DrawString(50, i * 30 + 50, sUnk8074CCD0[atn::GetLangType()][mError][i]);
             }
             device->EndFrame();
             device->SetSkipOddRetrace(1);
-        } else if (!mUnk34 || mUnk24->IsFreezeTask()) {
+        } else if (!mIsLayoutReady || mErrorLayout->IsFreezeTask()) {
             LoadSystemFont();
         }
     }
@@ -696,11 +696,11 @@ void ErrorManager::Draw() {
 
 void ErrorManager::LoadSystemFont() {
     if (OSGetFontEncode() == OS_FONT_ENCODE_SJIS) {
-        mUnk48.reset((OSFontHeader*)new (MEMORY_TAG_1, "", "", 0) unsigned char[OS_FONT_SIZE_SJIS]);
+        mFont.reset((OSFontHeader*)new (MEMORY_TAG_1, "", "", 0) unsigned char[OS_FONT_SIZE_SJIS]);
     } else {
-        mUnk48.reset((OSFontHeader*)new (MEMORY_TAG_1, "", "", 0) unsigned char[OS_FONT_SIZE_ANSI]);
+        mFont.reset((OSFontHeader*)new (MEMORY_TAG_1, "", "", 0) unsigned char[OS_FONT_SIZE_ANSI]);
     }
-    OSInitFont(mUnk48.get());
+    OSInitFont(mFont.get());
 
     Mtx44 projection;
     C_MTXOrtho(projection, 0.0f, (float)atn::GraphicsDevice::instance_->mHeight, 0.0f,
@@ -725,13 +725,13 @@ void ErrorManager::LoadSystemFont() {
 
 void ErrorManager::DrawChar(int x, int y, int u, int v) {
     s16 left = x;
-    s16 right = left + mUnk48->cellWidth;
+    s16 right = left + mFont->cellWidth;
     s16 top = y;
-    s16 bottom = top + mUnk48->cellHeight;
+    s16 bottom = top + mFont->cellHeight;
     s16 textureLeft = u;
-    s16 textureRight = u + mUnk48->cellWidth;
+    s16 textureRight = u + mFont->cellWidth;
     s16 textureTop = v;
-    s16 textureBottom = v + mUnk48->cellHeight;
+    s16 textureBottom = v + mFont->cellHeight;
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition3s16(left, top, 0);
     GXTexCoord2s16(textureLeft, textureTop);
@@ -745,86 +745,86 @@ void ErrorManager::DrawChar(int x, int y, int u, int v) {
 }
 
 void ErrorManager::ShowSaveError(int error) {
-    if (!mUnk34) {
+    if (!mIsLayoutReady) {
         return;
     }
     if (error == ERROR_NAND_BROKEN2 || error == ERROR_NAND_BROKEN || error == ERROR_OPEN_DATA_MANAGER) {
         for (int i = 0; i < 2; i++) {
             wchar_t text[0x100];
             ConvertMessage(text, sUnk8074CCD0[atn::GetLangType()][error][i], 0x100);
-            mUnk2C->mData.mVars.SetVariableString(sUnk80789EC0[i], text);
+            mChoiceLayout->mData.mVars.SetVariableString(sUnk80789EC0[i], text);
         }
-        mUnk2C->SetTimerStep(1.0f);
-        mUnk2C->SetTimer(0.0f);
-        mUnk2C->MeltTask();
-        mUnk30->SetTimerStep(1.0f);
-        mUnk30->SetTimer(0.0f);
-        mUnk30->MeltTask();
-        mUnk40 = 1;
+        mChoiceLayout->SetTimerStep(1.0f);
+        mChoiceLayout->SetTimer(0.0f);
+        mChoiceLayout->MeltTask();
+        mCursorLayout->SetTimerStep(1.0f);
+        mCursorLayout->SetTimer(0.0f);
+        mCursorLayout->MeltTask();
+        mChoice = 1;
         UpdateCursor();
     } else {
         for (int i = 0; i < 4; i++) {
             wchar_t text[0x100];
             ConvertMessage(text, sUnk8074CCD0[atn::GetLangType()][error][i], 0x100);
-            mUnk28->mData.mVars.SetVariableString(sUnk80789EB0[i], text);
+            mSaveErrorLayout->mData.mVars.SetVariableString(sUnk80789EB0[i], text);
         }
-        mUnk28->SetTimerStep(1.0f);
-        mUnk28->SetTimer(0.0f);
-        mUnk28->MeltTask();
-        mUnk40 = 0;
+        mSaveErrorLayout->SetTimerStep(1.0f);
+        mSaveErrorLayout->SetTimer(0.0f);
+        mSaveErrorLayout->MeltTask();
+        mChoice = 0;
     }
 }
 
 void ErrorManager::UpdateCursor() {
-    if (!mUnk34) {
+    if (!mIsLayoutReady) {
         return;
     }
-    if (mUnk2C->IsFreezeTask()) {
+    if (mChoiceLayout->IsFreezeTask()) {
         return;
     }
     atn::D2ARect rect;
-    if (mUnk40 == 0) {
-        rect = mUnk2C->GetRect("cursor_point0");
+    if (mChoice == 0) {
+        rect = mChoiceLayout->GetRect("cursor_point0");
     } else {
-        rect = mUnk2C->GetRect("cursor_point1");
+        rect = mChoiceLayout->GetRect("cursor_point1");
     }
-    mUnk30->mData.mVars.SetVariablePos("cursor_pos", rect.mField00, 0);
-    mUnk30->mData.mVars.SetVariablePos("cursor_pos", rect.mField04, 1);
-    mUnk30->mData.mVars.SetVariablePos("cursor_pos", rect.mField10, 4);
-    mUnk30->mData.mVars.SetVariableFloat("wRate", rect.mField08);
-    mUnk30->mData.mVars.SetVariableFloat("hRate", rect.mField0C);
+    mCursorLayout->mData.mVars.SetVariablePos("cursor_pos", rect.mField00, 0);
+    mCursorLayout->mData.mVars.SetVariablePos("cursor_pos", rect.mField04, 1);
+    mCursorLayout->mData.mVars.SetVariablePos("cursor_pos", rect.mField10, 4);
+    mCursorLayout->mData.mVars.SetVariableFloat("wRate", rect.mField08);
+    mCursorLayout->mData.mVars.SetVariableFloat("hRate", rect.mField0C);
 
     atn::Pad* pad = atn::Pad::instance_;
     if (pad == 0) {
         return;
     }
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_0) || pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_26)) {
-        mUnk40--;
-        if (mUnk40 < 0) {
-            mUnk40 += 2;
+        mChoice--;
+        if (mChoice < 0) {
+            mChoice += 2;
         }
         atn::SE::Play("SE_UICOM_003", 1.0f, 0, -1);
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_1) || pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_25)) {
-        mUnk40++;
-        if (mUnk40 >= sizeof(sUnk80789EC0) / sizeof(sUnk80789EC0[0])) {
-            mUnk40 -= 2;
+        mChoice++;
+        if (mChoice >= sizeof(sUnk80789EC0) / sizeof(sUnk80789EC0[0])) {
+            mChoice -= 2;
         }
         atn::SE::Play("SE_UICOM_003", 1.0f, 0, -1);
     }
 }
 
 void ErrorManager::CloseMessage() {
-    if (!mUnk34) {
+    if (!mIsLayoutReady) {
         return;
     }
-    if (!mUnk28->IsFreezeTask()) {
-        mUnk28->SetTimerStep(-1.0f);
+    if (!mSaveErrorLayout->IsFreezeTask()) {
+        mSaveErrorLayout->SetTimerStep(-1.0f);
     }
-    if (!mUnk2C->IsFreezeTask()) {
-        mUnk2C->SetTimerStep(-1.0f);
+    if (!mChoiceLayout->IsFreezeTask()) {
+        mChoiceLayout->SetTimerStep(-1.0f);
     }
-    if (!mUnk30->IsFreezeTask()) {
-        mUnk30->FreezeTask();
+    if (!mCursorLayout->IsFreezeTask()) {
+        mCursorLayout->FreezeTask();
     }
-    mUnk3C = 1;
+    mIsSaveErrorClosing = 1;
 }

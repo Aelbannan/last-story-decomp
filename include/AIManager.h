@@ -22,6 +22,7 @@ struct Skill;
 }
 
 // Name from RTTI (vtable 0x80775B18). sizeof 0x34: stride of the arrays in AIManager's constructor (0x80014564).
+// The names of the members are descriptive, unless a comment says something else.
 class AiTarget {
 public:
     AiTarget() { fn_8003E918(); }  // 0x800147F0
@@ -37,14 +38,15 @@ public:
         CharaTask* mChara;          // +0x0C
         SkillEffect* mSkillEffect;  // the target of mUnk458 (0x80018A30)
     };
-    atn::Vector3 mUnk10;       // +0x10, not cleared
-    atn::Vector3 mUnk1C;       // +0x1C
+    atn::Vector3 mPosition;    // +0x10, not cleared
+    atn::Vector3 mOffset;      // +0x1C
     const db::Skill* mSkill;   // +0x28, compared in 0x800185B4
     int mUnk2C;                // +0x2C, a number (0x80103FD4)
     int mTime;                 // +0x30, frames until it is dropped, or -1 (0x80018900)
 };
 
 // Layout from the constructor 0x80014564 and the destructor 0x8001486C.
+// The names of the members are descriptive, unless a comment says something else.
 class AIManager : public atn::Task {
 public:
     // Element of mUnk6C, a struct without a destructor (0x8001486C). The size and the members are not known.
@@ -74,7 +76,7 @@ public:
     int ExecuteScript(CharaTask* chara);  // 0x80017064, name descriptive: runs the script of a character
     int RunBattleScript(CharaTask* chara);  // 0x80017128, name descriptive: runs it once
     int RunTownScript(CharaTask* chara);  // 0x8001794C, name descriptive: the same for the people of a town, every fourth frame
-    int GetUnk90() const { return mUnk90; }  // inlined in 0x80171F3C, descriptive name
+    int GetUpdateGroup() const { return mUpdateGroup; }  // inlined in 0x80171F3C, descriptive name
     void AddMaxHate(const CharaTask* chara, const CharaTask* target);   // 0x80017E90, name descriptive: adds a lot of hate
     void SetAimGimmick(CharaTask* chara, int gimmickId, int no);        // 0x80017EB0, name descriptive: sets the gimmick of a character
     int fn_80017F18(const CharaTask* chara, atn::Vector3* position);  // looks for a position, 0 without one
@@ -113,26 +115,26 @@ public:
     int mUnk4C;                             // +0x4C
     int mDebugMode;                         // +0x50, on/off value of the debug menu
     int mDrawHate;                          // +0x54, on/off value of the debug menu
-    int mUnk58;                             // +0x58, shows mUnk9C
+    int mDrawGlobalVar;                     // +0x58, shows mGlobalVar
     atn::LH_Binary mUnk5C;                  // +0x5C
     atn::LH_Binary mUnk64;                  // +0x64
     std::vector<Unk6C> mUnk6C;              // +0x6C, a struct: numbers and pointers have one more base (std/vector.h)
     // The character that the debug window shows, for each kind the present one (0x80015000).
-    int mUnk78;                             // +0x78, kind: 0 "[TPC]", 1 "[Enemy]", 2 "[Friend]", 3 "[Player]", 4 "[NPC]"
-    PlayerTask* mUnk7C;                     // +0x7C, the player
-    PlayerTask* mUnk80;                     // +0x80, a friend
-    NpcTask* mUnk84;                        // +0x84, with NpcTask::mUnk1428 0
-    NpcTask* mUnk88;                        // +0x88, with NpcTask::mUnk1428 1
-    EnemyTask* mUnk8C;                      // +0x8C
-    int mUnk90;                             // +0x90, 0 to 3, counts the frames
-    float mUnk94;                           // +0x94
-    int mUnk98;                             // +0x98, number of steps of this frame
-    float mUnk9C[16];                       // +0x9C, numbers of the scripts, "G01" to "G16"
+    int mDebugKind;                         // +0x78, kind: 0 "[TPC]", 1 "[Enemy]", 2 "[Friend]", 3 "[Player]", 4 "[NPC]"
+    PlayerTask* mDebugPlayer;               // +0x7C, the player
+    PlayerTask* mDebugFriend;               // +0x80, a friend
+    NpcTask* mDebugNpc;                     // +0x84, with NpcTask::mIsTpc 0
+    NpcTask* mDebugTpc;                     // +0x88, with NpcTask::mIsTpc 1, text "[TPC]"
+    EnemyTask* mDebugEnemy;                 // +0x8C
+    int mUpdateGroup;                       // +0x90, 0 to 3, counts the frames
+    float mStepTime;                        // +0x94, frame counter of the update groups
+    int mStepNum;                           // +0x98, number of steps of this frame
+    float mGlobalVar[16];                   // +0x9C, numbers of the scripts, "G01" to "G16", label "G%02d"
     int mUnkDC;                             // +0xDC
     atn::static_vector<AiTarget, 16> mUnkE0;   // +0xE0
     AiTarget mUnk424;                       // +0x424
     AiTarget mUnk458;                       // +0x458
-    atn::static_vector<AiTarget, 16> mUnk48C;  // +0x48C
+    atn::static_vector<AiTarget, 16> mCharaTargets;  // +0x48C, targets that FindTarget has chosen, by owner
     int mAttackTargetFrame;                 // +0x7D0, debug menu number from -1 to 9999
     int mSupportTargetFrame;                // +0x7D4, debug menu number from -1 to 9999
     int mOffensiveWithTarget;               // +0x7D8, on/off value of the debug menu

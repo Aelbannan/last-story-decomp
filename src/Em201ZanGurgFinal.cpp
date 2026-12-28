@@ -248,7 +248,7 @@ void Em201ZanGurgFinal::LoopExecute() {
         SetBaseMotion(26, 449);
     }
     mStatus.mBaseParam.ClearFlag(4);
-    if (mAIData.mUnkC0 == 0 || mTarget == 0) {
+    if (mAIData.mBattleMode == 0 || mTarget == 0) {
         if (mTarget == 0) {
             if (mActionMode == 6) {
                 UpdateDefaultAction();
@@ -377,19 +377,19 @@ void Em201ZanGurgFinal::Draw() {
 void Em201ZanGurgFinal::Damaged(AttackInfo& info, int a) {
     mUnk1688++;
     if (mActionMode == 16) {
-        info.mUnk10 *= 0.0f;
-        info.mUnk64.mKind = 3;
-        info.mUnk90 = 0;
-        info.mUnk84 = 2;
-        info.mUnk88 = info.mSkill->mHitEffectType;
-        info.mUnk64.mAmount = 0;
+        info.mForce *= 0.0f;
+        info.mResult.mKind = 3;
+        info.mIsPopupShown = 0;
+        info.mEffectKind = 2;
+        info.mHitEffectType = info.mSkill->mHitEffectType;
+        info.mResult.mAmount = 0;
         return;
     }
-    if (info.mUnk44 == 1 || info.mSkill->mType == 1) {
-        info.mUnk10 *= 0.0f;
+    if (info.mKind == 1 || info.mSkill->mType == 1) {
+        info.mForce *= 0.0f;
     }
     if (mActionMode == 12) {
-        info.mUnk10 *= 0.0f;
+        info.mForce *= 0.0f;
     }
     if ((info.mSkill->mFlags & 0x8000) == 0x8000) {
         if ((mUnk54C & 0x1000000) != 0x1000000) {
@@ -400,58 +400,58 @@ void Em201ZanGurgFinal::Damaged(AttackInfo& info, int a) {
                 ReleaseSword(1);
             }
         }
-        info.mUnk90 = 0;
+        info.mIsPopupShown = 0;
         return;
     }
     if (mSequence == 1) {
         if (mShieldBroken != 0) {
-            info.mUnk10 *= 0.01f;
+            info.mForce *= 0.01f;
             ApplyDamage(info);
             DamagedSub(info);
             return;
         }
         if (info.mAttacker != 0 && info.mAttacker->mMainArms != 0 && IsShieldBreaker(info.mAttacker->mMainArms)) {
-            info.mUnk50 |= 8;
-            info.mUnk0C |= 0x40000000;
-            atn::Vector3 rotation = atn::GetRotationFromDirection(info.mUnk28);  // not used
+            info.mIgnoreFlags |= 8;
+            info.mFlags |= 0x40000000;
+            atn::Vector3 rotation = atn::GetRotationFromDirection(info.mDirection);  // not used
             atn::EffectManager::GetInstance()->SetGroup(0, 0);
             atn::EffectManager::GetInstance()->PlayEfp(mBu040hEfp, &mModel, 1);
             if (GameTask::Order()->GetLocalFlag(236) == 0) {
                 GameTask::Order()->SetLocalFlag(236, 1);
             }
             if (!(mActionMode >= 17 && mActionMode <= 19) && mActionMode != 7 && mActionMode != 9) {
-                info.mUnk10 *= 0.0f;
+                info.mForce *= 0.0f;
             }
         } else {
             if (info.mSkill->mId == 208 && mSwordOut == 0) {
                 StartAction22();
             }
-            info.mUnk48 = 1;
-            info.mUnk0C |= 0x8008;
+            info.mIsGuarded = 1;
+            info.mFlags |= 0x8008;
             if (GameTask::Order()->GetLocalFlag(235) == 0) {
                 GameTask::Order()->SetLocalFlag(235, 1);
             }
             if (!(mActionMode >= 17 && mActionMode <= 19) && mActionMode != 7) {
-                info.mUnk64.mKind = 1;
-                info.mUnk90 = 1;
-                info.mUnk84 = 1;
-                info.mUnk88 = info.mSkill->mHitEffectType;
-                info.mUnk64.mAmount = 0;
-                info.mUnk94 = info.mUnk0C;
+                info.mResult.mKind = 1;
+                info.mIsPopupShown = 1;
+                info.mEffectKind = 1;
+                info.mHitEffectType = info.mSkill->mHitEffectType;
+                info.mResult.mAmount = 0;
+                info.mResultFlags = info.mFlags;
                 atn::EffectManager::GetInstance()->SetGroup(0, 0);
                 atn::EffectManager::GetInstance()->PlayEfp(mBu031aEfp, &mModel, 1);
                 mStatus.AddTension(0.01f);
-                atn::SE::Play("SE_EM201_008", info.mUnk1C, 1.0f, 0, -1);
+                atn::SE::Play("SE_EM201_008", info.mHitPosition, 1.0f, 0, -1);
                 DamageInfo damage;
-                damage.mHitId = info.mUnk34;
-                damage.mTime = info.mUnk38;
+                damage.mHitId = info.mHitId;
+                damage.mTime = info.mTime;
                 mDamageInfos.push_back(damage);
                 return;
             }
         }
         ApplyDamage(info);
         DamagedSub(info);
-    } else if (mUnk1544 == 0 || info.mUnk44 == 0) {
+    } else if (mUnk1544 == 0 || info.mKind == 0) {
         ApplyDamage(info);
         DamagedSub(info);
     }
@@ -460,7 +460,7 @@ void Em201ZanGurgFinal::Damaged(AttackInfo& info, int a) {
 void Em201ZanGurgFinal::DamagedSub(AttackInfo& info) {
     if (mSequence == 1) {
         if (mShieldBroken == 0) {
-            mShieldHP -= info.mUnk64.mAmount;
+            mShieldHP -= info.mResult.mAmount;
             mStatus.mHP = mStatus.mBaseParam.mMaxHP;
             if (mStatus.GetCondition_20()) {
                 mStatus.ClearCondition(0x20);
@@ -486,10 +486,10 @@ void Em201ZanGurgFinal::DamagedSub(AttackInfo& info) {
     if (mCtrlMode == 6) {
         if (mCtrlModeSub == 0x16 || mCtrlModeSub == 0x17) {
             atn::EffectManager::GetInstance()->SetGroup(this, 101);
-            if ((info.mUnk0C & 0x40000000) == 0x40000000 && mShieldHP > 0) {
-                atn::Vector3 move = info.mUnk10;
+            if ((info.mFlags & 0x40000000) == 0x40000000 && mShieldHP > 0) {
+                atn::Vector3 move = info.mForce;
                 mUnk1504++;
-                if (mShieldHP > 0 && info.mAttacker != 0 && info.mUnk44 == 0 && mUnk1504 >= 4) {
+                if (mShieldHP > 0 && info.mAttacker != 0 && info.mKind == 0 && mUnk1504 >= 4) {
                     info.mAttacker->StartGuarded(1);
                     StartCounter(info.mAttacker);
                     mUnk1504 = 0;
@@ -510,7 +510,7 @@ void Em201ZanGurgFinal::DamagedSub(AttackInfo& info) {
             atn::EffectManager::GetInstance()->GroupClear(this, 100, 0);
             atn::EffectManager::GetInstance()->GroupClear(this, 101, 1);
         } else if (mCtrlModeSub == 0x14) {
-            mRotation.y = atn::GetRotationFromDirection(-info.mUnk28).y;
+            mRotation.y = atn::GetRotationFromDirection(-info.mDirection).y;
             atn::EffectManager::GetInstance()->SetGroup(0, 0);
             atn::EffectManager::GetInstance()->PlayEfp(mBu031aEfp, &mModel, 1);
             if (mActionMode != 7) {
@@ -523,7 +523,7 @@ void Em201ZanGurgFinal::DamagedSub(AttackInfo& info) {
             } else if (info.mAttacker != 0) {
                 mUnk1504++;
                 if (mUnk1504 >= 2) {
-                    if (info.mUnk44 == 0) {
+                    if (info.mKind == 0) {
                         info.mAttacker->StartGuarded(1);
                         StartCounter(info.mAttacker);
                     } else {
@@ -593,7 +593,7 @@ void Em201ZanGurgFinal::UpdateMove() {
         atn::Vector3 move = atn::constant::VEC3_ZERO;
         if (mSequence == 1) {
             mPointMove.Update();
-            move = mPointMove.mUnk58;
+            move = mPointMove.mMoveVector;
             speed = move.GetLength();
             if (speed > 0.0001f) {
                 rotation = atn::GetRotationFromDirection(move.GetNormalize());
@@ -857,8 +857,8 @@ void Em201ZanGurgFinal::UpdateAction9() {
         if (mSequence == 1) {
             HomingParam homing;
             homing.mTarget = mTarget;
-            homing.mUnk10 = 0.3f * (float)M_PI;
-            homing.mUnk1C = atn::crc32("hips");
+            homing.mTurnAngleMax = 0.3f * (float)M_PI;
+            homing.mTargetNode = atn::crc32("hips");
             BattleTask* battle = BattleTask::Order();
             battle->Throw(this, db::GetSkill(0x617), left, mShotDirection, &homing, 0, 0, 0.0f, 1.0f);
             // The second one follows a magician.
@@ -870,8 +870,8 @@ void Em201ZanGurgFinal::UpdateAction9() {
                 }
             }
             homing.mTarget = target != 0 ? target : mTarget;
-            homing.mUnk10 = 0.3f * (float)M_PI;
-            homing.mUnk1C = atn::crc32("hips");
+            homing.mTurnAngleMax = 0.3f * (float)M_PI;
+            homing.mTargetNode = atn::crc32("hips");
             battle = BattleTask::Order();
             battle->Throw(this, db::GetSkill(0x617), right, mShotDirection, &homing, 0, 0, 0.0f, 1.0f);
         } else {
@@ -945,7 +945,7 @@ void Em201ZanGurgFinal::UpdateAction12() {
         battle->Explode(this, skill, battle->GetHitId(), mPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
         atn::static_vector<CharaTask*, 32> targets;
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-            if (player->IsUnkD() && !player->IsUnkJ() && !IsSameSide(player, 1) && player->mAIData.mUnkC0 != 0) {
+            if (player->IsUnkD() && !player->IsUnkJ() && !IsSameSide(player, 1) && player->mAIData.mBattleMode != 0) {
                 targets.push_back(player);
             }
         }
@@ -957,8 +957,8 @@ void Em201ZanGurgFinal::UpdateAction12() {
             if (targets.size() != 0) {
                 HomingParam homing;
                 homing.mTarget = targets[i % targets.size()];
-                homing.mUnk10 = 1.25663708f;
-                homing.mUnk18 = 0.0f;
+                homing.mTurnAngleMax = 1.25663708f;
+                homing.mStraightTime = 0.0f;
                 homing.mHitId = hitId;
                 battle = BattleTask::Order();
                 battle->Throw(this, db::GetSkill(skill->mEffect.mSubSkillId), GetCapsuleCenter(), direction, &homing, 0x2006,
@@ -1579,7 +1579,7 @@ void Em201ZanGurgFinal::UpdateSword() {
                 direction.Normalize();
                 int guard = chara->GetMagicGuardType(this, skill, hitPosition, direction);
                 if (db::GetPlayerTypeFromCharaId(chara->mCharaId) == 3 && chara->IsUnkD() &&
-                    chara->mAIData.mUnkC0 != 0 && rand() % 3 == 0) {
+                    chara->mAIData.mBattleMode != 0 && rand() % 3 == 0) {
                     guard = 2;
                 }
                 if (guard != 0) {

@@ -482,7 +482,7 @@ void NewCampPartsMapSelect::Draw() {
                 part->mAnime->SetVisible(1);
             }
             if (part->mLocator != 0) {
-                part->mLocator->mUnk88_31 = 0;
+                part->mLocator->mIsHidden = 0;
                 SetPartScale(part, 0.0f);
                 PlacePart(part, "reference");
                 UpdatePartScale(part);
@@ -494,7 +494,7 @@ void NewCampPartsMapSelect::Draw() {
                 part->mAnime->SetVisible(1);
             }
             if (part->mLocator != 0) {
-                part->mLocator->mUnk88_31 = 0;
+                part->mLocator->mIsHidden = 0;
                 SetPartScale(part, 0.0f);
                 PlacePart(part, "reference");
                 UpdatePartScale(part);
@@ -509,7 +509,7 @@ void NewCampPartsMapSelect::Draw() {
         Unk3ED4* place = FindPlace(param.mId);
         if (place == 0 || mBoard != param.mBoard) {
             if (part->mLocator != 0) {
-                part->mLocator->mUnk88_31 = 1;
+                part->mLocator->mIsHidden = 1;
             }
             if (part->mAnime != 0) {
                 part->mAnime->SetVisible(0);
@@ -517,7 +517,7 @@ void NewCampPartsMapSelect::Draw() {
             continue;
         }
         if (part->mLocator != 0) {
-            part->mLocator->mUnk88_31 = 0;
+            part->mLocator->mIsHidden = 0;
         }
         if (part->mAnime != 0) {
             part->mAnime->SetVisible(1);
@@ -597,9 +597,9 @@ void NewCampPartsMapSelect::Draw() {
         if (part->mLocator != 0) {
             if (sBackRanges[i].mSceneMin > sceneNo || sBackRanges[i].mSceneMax <= sceneNo ||
                 mBoard != sBackRanges[i].mBoard) {
-                part->mLocator->mUnk88_31 = 1;
+                part->mLocator->mIsHidden = 1;
             } else {
-                part->mLocator->mUnk88_31 = 0;
+                part->mLocator->mIsHidden = 0;
             }
             UpdatePartMotion(part, 0, 7, 0.0f);
             atn::Matrix3x4 matrix(part->GetInstance()->mMtx);
@@ -964,7 +964,7 @@ void NewCampPartsMapSelect::GoToMap() {
     if (GameTask::instance_->GetCurrentMap()->mType == 1 && place->mMapType == 1) {
         GameTask::instance_->fn_8036FB4C(place->mPointNo);
     } else {
-        if (gTacView != 0 && gTacView->mUnkA70 != 0) {
+        if (gTacView != 0 && gTacView->mIsOpen != 0) {
             gTacView->Close();
             GameTask::instance_->fn_803743AC();
         }

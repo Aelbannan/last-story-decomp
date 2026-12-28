@@ -273,7 +273,7 @@ void NewCampPartsHint::SetLayoutVisible(int visible) {
                 mParts[i].GetAnime()->SetVisible(visible);
             }
             if (mParts[i].GetLocator() != 0) {
-                mParts[i].GetLocator()->mUnk88_31 = visible == 0;
+                mParts[i].GetLocator()->mIsHidden = visible == 0;
             }
         }
     }

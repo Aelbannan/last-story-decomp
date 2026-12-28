@@ -429,7 +429,7 @@ void Em003LesserDaemon::LoopExecute() {
         }
     }
 
-    if (mAIData.mUnkC0 == 0) {
+    if (mAIData.mBattleMode == 0) {
         if (mActionMode != 0 && mActionMode != 2) {
             return;
         }
@@ -503,7 +503,7 @@ void Em003LesserDaemon::UpdateGlowColor() {
                                             "em003_skin03", "em003_wep01",  "em003_wep02"};
     static const char* const lightName = "em003_light";
     static const char* const weaponLightName = "em003_wep_light";
-    if (mAIData.mUnkC0 == 0) {
+    if (mAIData.mBattleMode == 0) {
         return;
     }
     if (mBarrierHitsLeft == 0 && mActionMode != 12) {
@@ -568,9 +568,9 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int a) {
         }
         int damage = 0;
         if (mBarrierHitsLeft > 0) {
-            if (info.mUnk44 == 2) {
+            if (info.mKind == 2) {
                 damage = 10;
-            } else if (info.mUnk44 == 1) {
+            } else if (info.mKind == 1) {
                 damage = 1;
             } else {
                 damage = 3;
@@ -586,19 +586,19 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int a) {
                     }
                 }
                 if (info.mSkill->mAttributes[6] > 0.0f || isStrong) {
-                    info.mUnk64.mUnk14 = 6;
+                    info.mResult.mElement = 6;
                     damage *= 2;
                 }
             }
             mBarrierHitsLeft -= damage;
         }
-        atn::Vector3 position = info.mUnk1C;
-        atn::Vector3 rotation = atn::GetRotationFromDirection(info.mUnk28);
+        atn::Vector3 position = info.mHitPosition;
+        atn::Vector3 rotation = atn::GetRotationFromDirection(info.mDirection);
         if (mBarrierHitsLeft <= 0) {
             mBarrierHitsLeft = 0;
             DamageInfo damageInfo;
-            damageInfo.mHitId = info.mUnk34;
-            damageInfo.mTime = info.mUnk38;
+            damageInfo.mHitId = info.mHitId;
+            damageInfo.mTime = info.mTime;
             mDamageInfos.push_back(damageInfo);
             atn::EffectManager::instance_->GroupClear(&mSk047bEfp, 0, 0);
             atn::eff::nbEffGroup(0, 0);
@@ -619,10 +619,10 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int a) {
             }
         } else {
             DamageInfo damageInfo;
-            damageInfo.mHitId = info.mUnk34;
-            damageInfo.mTime = info.mUnk38;
+            damageInfo.mHitId = info.mHitId;
+            damageInfo.mTime = info.mTime;
             mDamageInfos.push_back(damageInfo);
-            switch (info.mUnk44) {
+            switch (info.mKind) {
             case 0:
             case 1:
                 atn::eff::nbEffGroup(0, 0);
@@ -635,22 +635,22 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int a) {
             }
             atn::EffectManager::instance_->PlayEx(&mBu040g01Eff, -1, 0, 0, &position, &rotation, 1.0f, 0, 0, -1, 1);
             atn::SE::Play("SE_UI001_008", mPosition, 1.0f, 0, -1);
-            info.mUnk10 *= 0.0f;
-            info.mUnk64.mKind = 4;
-            info.mUnk90 = 1;
-            info.mUnk84 = 1;
-            info.mUnk64.mAmount = damage * 10;
-            info.mUnk94 |= 0x40000000;
+            info.mForce *= 0.0f;
+            info.mResult.mKind = 4;
+            info.mIsPopupShown = 1;
+            info.mEffectKind = 1;
+            info.mResult.mAmount = damage * 10;
+            info.mResultFlags |= 0x40000000;
             return;
         }
     }
     if (mActionMode != 0 || mCtrlMode == 7) {
-        info.mUnk10 *= 0.0f;
+        info.mForce *= 0.0f;
     }
-    float force = info.mUnk10.GetSquareLength();
+    float force = info.mForce.GetSquareLength();
     if (!(fabsf(force) < FLT_EPSILON) && force >= 25.0f) {
-        info.mUnk10.Normalize();
-        info.mUnk10 *= 4.9f;
+        info.mForce.Normalize();
+        info.mForce *= 4.9f;
     }
     if (mIsChild != 0) {
         SetAction(12);
@@ -1004,8 +1004,8 @@ void Em003LesserDaemon::UpdateHomingLaser() {
                     direction.Transform(atn::RotMatrix(axis, (float)M_PI / 4.0f * rate));
                     HomingParam param;
                     param.mTarget = control->GetTarget();
-                    param.mUnk18 = rand() % 3 + 2;
-                    param.mUnk10 = 0.188495561f;
+                    param.mStraightTime = rand() % 3 + 2;
+                    param.mTurnAngleMax = 0.188495561f;
                     BattleTask::instance_->Throw(this, skill, position, direction, &param, 0, 0, 0.0f, 1.0f);
                 }
                 atn::SE::Play("SE_EM003_003", position, 1.0f, 0, -1);

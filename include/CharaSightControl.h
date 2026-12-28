@@ -39,25 +39,25 @@ public:
 
     CharaTask* mOwner;        // +0x00
     int mType;                // +0x04
-    const atn::Matrix3x4* mUnk08;  // +0x08, what type 1 looks at
+    const atn::Matrix3x4* mTargetMtx;  // +0x08, what type 1 looks at
     atn::Vector3 mOffset;     // +0x0C
-    atn::Vector3 mUnk18;      // +0x18
-    void SetUnk24(const atn::Vector3& limit) { mUnk24 = limit; }  // inlined in 0x8045FE70, name descriptive
-    atn::Vector3 mUnk24;      // +0x24, 36 and 45 degrees
-    int mUnk30;               // +0x30, node index found by name
-    unsigned char mUnk34;     // +0x34
-    unsigned char mUnk35;     // +0x35
-    short mUnk36;             // +0x36, initially 1
-    float mSpeed;             // +0x38
-    float mUnk3C;             // +0x3C
-    float mUnk40;             // +0x40
-    float mUnk44;             // +0x44
-    float mUnk48;             // +0x48
-    int mEyeType;             // +0x4C
-    const atn::Matrix3x4* mUnk50;  // +0x50, what type 1 looks at
-    atn::Vector3 mEyeOffset;  // +0x54
-    atn::Vector3 mUnk60[2];   // +0x60, indexed
-    float mEyeSpeed;          // +0x78
+    atn::Vector3 mRotation;   // +0x18
+    void SetMaxAngle(const atn::Vector3& limit) { mMaxAngle = limit; }  // inlined in 0x8045FE70, name descriptive
+    atn::Vector3 mMaxAngle;       // +0x24, 36 and 45 degrees
+    int mNeckNodeNo;              // +0x30, node index found by name
+    unsigned char mIsHeadTurned;  // +0x34, the head is turned to the target
+    unsigned char mIsEyeTurned;   // +0x35, the eyes are turned to the target
+    short mTurnNodeNum;           // +0x36, initially 1
+    float mSpeed;                 // +0x38
+    float mHeadRate;              // +0x3C, share of the head in the turn
+    float mNeckRate;              // +0x40, share of the neck
+    float mSpine1Rate;            // +0x44, share of the first spine node
+    float mSpineRate;             // +0x48, share of the second spine node
+    int mEyeType;                 // +0x4C
+    const atn::Matrix3x4* mEyeTargetMtx;  // +0x50, what type 1 looks at
+    atn::Vector3 mEyeOffset;        // +0x54
+    atn::Vector3 mEyeRotations[2];  // +0x60, indexed
+    float mEyeSpeed;                // +0x78
 };
 
 #endif  // CHARASIGHTCONTROL_H

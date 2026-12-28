@@ -7,9 +7,9 @@ FriendArganan::FriendArganan(atn::Task* parent, int type, int charaId) : PlayerT
 FriendArganan::~FriendArganan() {}
 
 void FriendArganan::Damaged(AttackInfo& info, int a) {
-    info.mUnk90 = 0;
-    info.mUnk10.x *= 0.0f;
-    info.mUnk10.y *= 0.0f;
-    info.mUnk10.z *= 0.0f;
-    info.mUnk64.mAmount = 0;
+    info.mIsPopupShown = 0;
+    info.mForce.x *= 0.0f;
+    info.mForce.y *= 0.0f;
+    info.mForce.z *= 0.0f;
+    info.mResult.mAmount = 0;
 }

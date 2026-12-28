@@ -13,6 +13,7 @@ struct NpcSetPoint;
 }
 
 // sizeof 0x1500 (operator new in 0x805A5378). Constructor 0x80546004, vtable 0x80794608.
+// The names of the members are descriptive, unless a comment says something else.
 class Np131LivingArmor : public EnemyTask {
 public:
     Np131LivingArmor(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -33,20 +34,20 @@ private:
     void UpdateFlyToGimmick();  // 0x80546B88, name descriptive: action mode 6, flies to the gimmick
     void UpdateNearGimmick();  // 0x8054746C, name descriptive: lets the player use the nearest gimmick
 
-    int mUnk14B0;               // +0x14B0
-    int mUnk14B4;               // +0x14B4
-    atn::EffFile mUnk14B8;      // +0x14B8, "ef_uc069.eff"
-    atn::EffFile mUnk14C4;      // +0x14C4, "gm005_009a_01.eff"
-    atn::EfpFile mUnk14D0;      // +0x14D0, "ef_uc068.efp"
-    GimmickCommon* mUnk14DC;    // +0x14DC, gimmick used by the action (0x80546F18)
-    int mUnk14E0;               // +0x14E0
-    int mUnk14E4;               // +0x14E4
-    int mUnk14E8;               // +0x14E8
-    float mUnk14EC;             // +0x14EC
-    int mUnk14F0;               // +0x14F0
-    unsigned char mUnk14F4[4];  // +0x14F4, unknown
-    int mUnk14F8;               // +0x14F8
-    int mUnk14FC;               // +0x14FC
+    int mUnk14B0;                   // +0x14B0
+    int mUnk14B4;                   // +0x14B4
+    atn::EffFile mStartEff;         // +0x14B8, "ef_uc069.eff"
+    atn::EffFile mUnk14C4;          // +0x14C4, "gm005_009a_01.eff"
+    atn::EfpFile mGimmickEfp;       // +0x14D0, "ef_uc068.efp"
+    GimmickCommon* mActionGimmick;  // +0x14DC, gimmick used by the action (0x80546F18)
+    int mUnk14E0;                   // +0x14E0
+    int mUnk14E4;                   // +0x14E4
+    int mCountDownFrame;            // +0x14E8, frames of the count down, 60 at the end
+    float mRestoreHP;               // +0x14EC, HP after it has come back
+    int mFlyFrame;                  // +0x14F0, frames in the air
+    unsigned char mUnk14F4[4];      // +0x14F4, unknown
+    int mWasPlayerHide;             // +0x14F8, mHide of the player in the last frame
+    int mWasGimmickUsable;          // +0x14FC, the gimmick could be used in the last frame
 };
 
 #endif  // NP131LIVINGARMOR_H

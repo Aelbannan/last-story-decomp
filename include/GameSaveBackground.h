@@ -13,7 +13,7 @@ class GameSaveBackground : public GameSaveLoadBackgroundCommon {
 public:
     explicit GameSaveBackground(atn::Task* parent)
         : GameSaveLoadBackgroundCommon(parent), mBuffer(0), mSlot(-1), mWriteInfo(false) {
-        mUnk148 = true;
+        mIsSave = true;
     }
     virtual ~GameSaveBackground();  // slot 0, 0x803B8FE8
     virtual bool Query();           // slot 1, 0x803B8D10

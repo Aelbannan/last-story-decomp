@@ -51,7 +51,7 @@ public:
     State mState;                  // +0x25AC
     int mCursor;                   // +0x25B0, number of the cursor position in the layout
     int mLength;                   // +0x25B4, number of characters that are shown
-    int mUnk25B8;                  // +0x25B8, 0 if the input was cancelled
+    int mIsDecided;                // +0x25B8, 0 if the input was cancelled
     unsigned char mUnk25BC[0x4];   // +0x25BC, unknown
 
 private:

@@ -91,7 +91,7 @@ HcChunkFile::HcChunkFile(char* buffer, unsigned int magic)
         WriteSwapped(mHeader->mMagic, &mHeader->mMagic);
         WriteSwapped(mHeader->mUnk04[0], &mHeader->mUnk04[0]);
         WriteSwapped(mHeader->mUnk04[1], &mHeader->mUnk04[1]);
-        WriteSwapped(mHeader->mUnk0C, &mHeader->mUnk0C);
+        WriteSwapped(mHeader->mFlags, &mHeader->mFlags);
         WriteSwapped(mHeader->mUnk10, &mHeader->mUnk10);
         WriteSwapped(mHeader->mDirectory, &mHeader->mDirectory);
         WriteSwapped(mHeader->mUnk18, &mHeader->mUnk18);

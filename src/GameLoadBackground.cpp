@@ -15,7 +15,7 @@ GameLoadBackground* GameLoadBackground::SetTask(atn::Task* parent) {
 void GameLoadBackground::LoopExecute() {
     int value;
 
-    if (!mUnk154) {
+    if (!mIsRunning) {
         return;
     }
 

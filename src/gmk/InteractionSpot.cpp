@@ -61,7 +61,7 @@ void InteractionSpot::LoopExecute() {
     switch (mActionState) {
     case 0:
         mStateTimer++;
-        if (mPoint->mUnk7C != 0 && mStateTimer > mPoint->mIntParams[1]) {
+        if (mPoint->mEnable != 0 && mStateTimer > mPoint->mIntParams[1]) {
             SetState(1);
         }
         break;
@@ -79,7 +79,7 @@ void InteractionSpot::LoopExecute() {
     case 2:
         if (mChara[0]->mCtrlMode == 6) {
             SetState(11);
-        } else if (mChara[0]->mPointMove.mUnk2C != 0) {
+        } else if (mChara[0]->mPointMove.mIsStopped != 0) {
             mPointIndex = !mPointIndex;
             mChara[0]->MoveToPosition(mInteractionPoints[mPointIndex]->mPosition, 0x48, mRotation.y, 3.0f);
             SetState(3);
@@ -92,7 +92,7 @@ void InteractionSpot::LoopExecute() {
         }
         break;
     case 3:
-        if (mChara[0]->mPointMove.mUnk2C != 0 || mChara[0]->mCtrlMode == 6) {
+        if (mChara[0]->mPointMove.mIsStopped != 0 || mChara[0]->mCtrlMode == 6) {
             SetState(11);
         }
         break;
@@ -218,7 +218,7 @@ bool InteractionSpot::IsActive() {
     bool ret;
 
     ret = false;
-    if (mState == 2 && mPoint->mUnk7C != 0) {
+    if (mState == 2 && mPoint->mEnable != 0) {
         ret = true;
     }
     return ret;

@@ -211,7 +211,7 @@ void NewCampPartsTop::Open() {
         mLoadTask = 0;
     }
     mLoadTask = GameLoadTask::SetTask(this, GameLoadTask::Option("\0", 0));
-    mLoadTask->mUnkD64 = 0;
+    mLoadTask->mShowList = 0;
 }
 
 void NewCampPartsTop::Close() {
@@ -256,7 +256,7 @@ void NewCampPartsTop::ExecutePage() {
                     PlayerManager::instance_->SetTaskPause(1);
                     EnemyManager::instance_->SetTaskPause(1);
                     NpcManager::instance_->SetTaskPause(1);
-                    if (gTacView != 0 && gTacView->mUnkA70 != 0) {
+                    if (gTacView != 0 && gTacView->mIsOpen != 0) {
                         gTacView->Close();
                         GameTask::instance_->fn_803743AC();
                     }
@@ -272,7 +272,7 @@ void NewCampPartsTop::ExecutePage() {
         if (table[mInfoCursor] == 0) {
             if (mUnk1D0 != 0) {
                 if (mLoadTask->UpdateReadHeaders() == 0) {
-                    if (mLoadTask->mUnkC84 == 7) {
+                    if (mLoadTask->mReadState == 7) {
                         mUnk1D0 = 0;
                         isError = 1;
                     } else {
@@ -280,8 +280,8 @@ void NewCampPartsTop::ExecutePage() {
                         mLoadTask->fn_803B3270(0);
                     }
                 }
-            } else if (mLoadTask != 0 && !mLoadTask->mUnk14F60->mUnk154) {
-                if (mLoadTask->mUnk14F60->GetLastError() != 0) {
+            } else if (mLoadTask != 0 && !mLoadTask->mBackground->mIsRunning) {
+                if (mLoadTask->mBackground->GetLastError() != 0) {
                     isError = 1;
                 } else {
                     mLoadTask->fn_803B2FBC(0);
@@ -325,8 +325,8 @@ void NewCampPartsTop::ExecutePage() {
             gIsCheckPointBroken = 1;
             GameLoadTask* load = mLoadTask;
             if (load != 0) {
-                load->mUnkD60 = 0;
-                load->mUnkC84 = 0;
+                load->mHasHeaders = 0;
+                load->mReadState = 0;
             }
             gMenuCommonTask->SetWarningMessage(gGameTextList->GetText(283));
             mState = 6;
@@ -336,7 +336,7 @@ void NewCampPartsTop::ExecutePage() {
         if (gMenuCommonTask->mQuestionCursor == 0) {
             if (table[mInfoCursor] == 0) {
                 if (mLoadTask != 0) {
-                    if (mLoadTask->mUnkD60 == 0) {
+                    if (mLoadTask->mHasHeaders == 0) {
                         mLoadTask->StartReadHeaders(0);
                         mUnk1D0 = 1;
                     } else {

@@ -137,70 +137,70 @@ void ReadMotionCommands(MotionCommandData* sub, char* buffer, unsigned int size)
 }  // namespace atn
 
 CharaMotionCommand::CharaMotionCommand()
-    : mUnk00(0), mUnk0C(0), mUnk10(1), mUnk11(1), mUnk12(1), mUnk20(0), mUnk24(0), mUnk2C(0), mUnk30(0) {
+    : mOwner(0), mUnk0C(0), mEnabled(1), mSeEnabled(1), mHasCommands(1), mData(0), mLoopEfp(0), mLoopSoundMtx(0), mMotionCrc(0) {
 }
 
 CharaMotionCommand::~CharaMotionCommand() {
 }
 
 void CharaMotionCommand::LoadRequest(const char* name) {
-    mUnk14.LoadRequest(name);
+    mFile.LoadRequest(name);
 }
 
 int CharaMotionCommand::IsLoading() {
-    if (!mUnk14.IsLoading()) {
-        mUnk20 = mUnk14.fn_80476CE4();
+    if (!mFile.IsLoading()) {
+        mData = mFile.fn_80476CE4();
         return 0;
     }
     return 1;
 }
 
 void CharaMotionCommand::fn_80121114(CharaTask* owner) {
-    mUnk00 = owner;
+    mOwner = owner;
 }
 
 void CharaMotionCommand::fn_8012111C() {
-    if (!mUnk10) {
+    if (!mEnabled) {
         return;
     }
-    const atn::Model* model = mUnk00->GetModel();
+    const atn::Model* model = mOwner->GetModel();
     int setNum = model->GetActiveSetNum();
-    mUnk08 = 0;
+    mMotionSetNo = 0;
     if (setNum > 1) {
         float weight = 0.0f;
         for (int i = 0; i < setNum; i++) {
             if (model->GetMotionWeight(i) > weight) {
                 weight = model->GetMotionWeight(i);
-                mUnk08 = i;
+                mMotionSetNo = i;
             }
         }
     }
-    int motionNo = model->GetMotionNo(mUnk08);
-    if (motionNo != mUnk04) {
+    int motionNo = model->GetMotionNo(mMotionSetNo);
+    if (motionNo != mMotionNo) {
         fn_80121E14(0);
-        mUnk04 = motionNo;
+        mMotionNo = motionNo;
     }
-    if (mUnk00->mType == 0 && atn::SoundManager::instance_ != 0) {
+    if (mOwner->mType == 0 && atn::SoundManager::instance_ != 0) {
         atn::SoundManager::instance_->mRefuseSilent = 0;
     }
-    const atn::Motion* motion = model->mMotionSets[mUnk08].mMotion;
+    const atn::Motion* motion = model->mMotionSets[mMotionSetNo].mMotion;
     if (motion != 0) {
         unsigned int crc = motion->mHandle.GetNameCrc();
-        if (mUnk30 != crc || mUnk04 == 88 || mUnk12) {
+        if (mMotionCrc != crc || mMotionNo == 88 || mHasCommands) {
             int found = 0;
-            int played = fn_8012133C(mUnk20, &found);
+            int played = fn_8012133C(mData, &found);
             if (db::MotionCommandCommon::instance_ != 0 && played == 0) {
                 fn_8012133C(db::MotionCommandCommon::instance_->GetData(), &found);
             }
-            mUnk30 = crc;
-            mUnk12 = found != 0;
+            mMotionCrc = crc;
+            mHasCommands = found != 0;
         }
     }
-    if (mUnk00->mType == 0 && atn::SoundManager::instance_ != 0) {
+    if (mOwner->mType == 0 && atn::SoundManager::instance_ != 0) {
         atn::SoundManager::instance_->mRefuseSilent = 1;
     }
-    if (mUnk28.GetCore() != 0 && mUnk2C != 0) {
-        mUnk28.SetPosition(mUnk2C->GetTranslation());
+    if (mLoopSound.GetCore() != 0 && mLoopSoundMtx != 0) {
+        mLoopSound.SetPosition(mLoopSoundMtx->GetTranslation());
     }
 }
 
@@ -218,17 +218,17 @@ int CharaMotionCommand::fn_8012133C(const atn::MotionCommandData* data, int* fou
     if (data == 0 || data->mUnk00.empty()) {
         return 0;
     }
-    atn::Model* model = mUnk00->GetModel();
-    if (model->mMotionSets[mUnk08].mMotion == 0) {
+    atn::Model* model = mOwner->GetModel();
+    if (model->mMotionSets[mMotionSetNo].mMotion == 0) {
         return 0;
     }
-    unsigned int fileCrc = model->mMotionSets[mUnk08].mMotion->mHandle.GetNameCrc();
-    unsigned int motionCrc = atn::crc32(db::GetMotionNameFromMotionId(mUnk04));
-    float frame = model->GetMotionFrame(mUnk08);
-    float endFrame = model->GetMotionEndFrame(mUnk08);
-    float step = model->GetMotionSpeed(mUnk08) * atn::RenderConfig::instance_->GetFrameStep();
-    bool isLoop = model->mMotionSets[mUnk08].mLoop;
-    int motionNo = mUnk04;
+    unsigned int fileCrc = model->mMotionSets[mMotionSetNo].mMotion->mHandle.GetNameCrc();
+    unsigned int motionCrc = atn::crc32(db::GetMotionNameFromMotionId(mMotionNo));
+    float frame = model->GetMotionFrame(mMotionSetNo);
+    float endFrame = model->GetMotionEndFrame(mMotionSetNo);
+    float step = model->GetMotionSpeed(mMotionSetNo) * atn::RenderConfig::instance_->GetFrameStep();
+    bool isLoop = model->mMotionSets[mMotionSetNo].mLoop;
+    int motionNo = mMotionNo;
     if (motionNo == 88) {
         // Only this motion is followed while it runs backwards.
         if (step < 0.0f) {
@@ -282,12 +282,12 @@ int CharaMotionCommand::fn_8012133C(const atn::MotionCommandData* data, int* fou
             (frame >= 0.0f && frame - step < 0.0f && (endFrame + (frame - step) < command.mFrame || command.mFrame < frame))) {
             switch (command.mType) {
             case atn::MotionCommandData::TYPE_EFF_ATR:
-                ColliAttrManager::instance_->PlayEffByName(data->mSeNames[command.mIndex].c_str(), mUnk00, command.mUseNode,
+                ColliAttrManager::instance_->PlayEffByName(data->mSeNames[command.mIndex].c_str(), mOwner, command.mUseNode,
                                                            command.mNodeCrc, command.mOffset);
                 played = 1;
                 break;
             case atn::MotionCommandData::TYPE_EFF:
-                atn::eff::nbEffGroup(this, mUnk04);
+                atn::eff::nbEffGroup(this, mMotionNo);
                 if (command.mUseNode != 0) {
                     const atn::Matrix3x4* matrix = model->GetNodeMatrixByCrc(command.mNodeCrc);
                     if (matrix != 0) {
@@ -295,8 +295,8 @@ int CharaMotionCommand::fn_8012133C(const atn::MotionCommandData* data, int* fou
                                                               command.mScale, 0, 0, -1, 1);
                     }
                 } else {
-                    atn::Vector3 position = mUnk00->mPosition + command.mOffset;
-                    atn::Vector3 rotation = mUnk00->mRotation;
+                    atn::Vector3 position = mOwner->mPosition + command.mOffset;
+                    atn::Vector3 rotation = mOwner->mRotation;
                     atn::EffectManager::GetInstance()->PlayEx(&data->mEffs[command.mIndex], -1, 0, 0, &position, &rotation,
                                                           command.mScale, 0, 0, -1, 1);
                 }
@@ -304,7 +304,7 @@ int CharaMotionCommand::fn_8012133C(const atn::MotionCommandData* data, int* fou
                 break;
             case atn::MotionCommandData::TYPE_EFP:
             case atn::MotionCommandData::TYPE_EFP_LOOP:
-                if (command.mType == atn::MotionCommandData::TYPE_EFP_LOOP && mUnk24 != 0) {
+                if (command.mType == atn::MotionCommandData::TYPE_EFP_LOOP && mLoopEfp != 0) {
                     break;
                 }
                 if (command.mType == atn::MotionCommandData::TYPE_EFP_LOOP) {
@@ -316,14 +316,14 @@ int CharaMotionCommand::fn_8012133C(const atn::MotionCommandData* data, int* fou
                     atn::EffectManager::instance_->fn_8031564C(1);
                     atn::EffectManager::instance_->mDirector.mUnk7C = 1;
                 }
-                atn::eff::nbEffGroup(&data->mEfps[command.mIndex], mUnk04);
+                atn::eff::nbEffGroup(&data->mEfps[command.mIndex], mMotionNo);
                 if (command.mUseNode != 0) {
                     atn::Vector3 rotation(0.0f, 0.0f, 0.0f);
                     const atn::ModelBase* target;
                     if (GetWeaponNo(command.mNodeCrc) == 0) {
-                        target = mUnk00->mMainArms != 0 ? &mUnk00->mMainArms->mModel : 0;
+                        target = mOwner->mMainArms != 0 ? &mOwner->mMainArms->mModel : 0;
                     } else {
-                        target = mUnk00->GetModel();
+                        target = mOwner->GetModel();
                     }
                     if (target != 0) {
                         atn::EffectManager::instance_->PlayEfp(data->mEfps[command.mIndex], target, command.mOffset, rotation,
@@ -331,8 +331,8 @@ int CharaMotionCommand::fn_8012133C(const atn::MotionCommandData* data, int* fou
                     }
                 } else {
                     atn::Vector3 position =
-                        mUnk00->mPosition + command.mOffset * atn::RotMatrixY(mUnk00->mRotation.y);
-                    atn::Vector3 rotation = mUnk00->mRotation;
+                        mOwner->mPosition + command.mOffset * atn::RotMatrixY(mOwner->mRotation.y);
+                    atn::Vector3 rotation = mOwner->mRotation;
                     atn::EffectManager::instance_->PlayEfp(data->mEfps[command.mIndex], position, rotation, command.mScale);
                 }
                 if ((command.mUnk30 & 1) == 1) {
@@ -343,17 +343,17 @@ int CharaMotionCommand::fn_8012133C(const atn::MotionCommandData* data, int* fou
                 }
                 if (command.mType == atn::MotionCommandData::TYPE_EFP_LOOP) {
                     atn::EffectManager::instance_->SetKind(0);
-                    mUnk24 = &data->mEfps[command.mIndex];
+                    mLoopEfp = &data->mEfps[command.mIndex];
                 }
                 played = 1;
                 break;
             case atn::MotionCommandData::TYPE_SE_ATR:
-                if (mUnk11) {
+                if (mSeEnabled) {
                     float volume = 1.0f;
-                    if (mUnk00->mCtrlMode != 8) {
-                        if (mUnk00->IsUnkF()) {
+                    if (mOwner->mCtrlMode != 8) {
+                        if (mOwner->IsUnkF()) {
                             volume = 0.0f;
-                        } else if (mUnk00->mType == 3 || (mUnk00->mType == 2 && mUnk00->mBoss != 1)) {
+                        } else if (mOwner->mType == 3 || (mOwner->mType == 2 && mOwner->mBoss != 1)) {
                             volume = 0.7f;
                         }
                     }
@@ -363,7 +363,7 @@ int CharaMotionCommand::fn_8012133C(const atn::MotionCommandData* data, int* fou
                         if (command.mNodeCrc == sRightFootCrc) {
                             side = 2;
                         }
-                        ColliAttrManager::instance_->PlaySe(data->mSeNames[command.mIndex].c_str(), mUnk00, command.mUseNode,
+                        ColliAttrManager::instance_->PlaySe(data->mSeNames[command.mIndex].c_str(), mOwner, command.mUseNode,
                                                             command.mNodeCrc, command.mOffset, side, volume);
                     }
                 }
@@ -371,12 +371,12 @@ int CharaMotionCommand::fn_8012133C(const atn::MotionCommandData* data, int* fou
                 break;
             case atn::MotionCommandData::TYPE_SE:
             case atn::MotionCommandData::TYPE_SE_LOOP:
-                if (mUnk11 && (command.mType != atn::MotionCommandData::TYPE_SE_LOOP || mUnk28.GetCore() == 0)) {
+                if (mSeEnabled && (command.mType != atn::MotionCommandData::TYPE_SE_LOOP || mLoopSound.GetCore() == 0)) {
                     const atn::Matrix3x4* matrix = 0;
                     atn::SoundHandle handle;
                     if (step <= 5.0f) {
                         const char* name = data->mSeNames[command.mIndex].c_str();
-                        if (isMap18 && 85 <= mUnk04 && mUnk04 <= 90) {
+                        if (isMap18 && 85 <= mMotionNo && mMotionNo <= 90) {
                             if (strncmp(name, "SE_ATTR100_L", 12) == 0) {
                                 name = "SE_ATTR102_L";
                             } else if (strncmp(name, "SE_ATTR100_R", 12) == 0) {
@@ -389,16 +389,16 @@ int CharaMotionCommand::fn_8012133C(const atn::MotionCommandData* data, int* fou
                                 handle = atn::SE::Play(name, matrix->GetTranslation(), command.mScale, 0, -1);
                             }
                         } else {
-                            atn::Vector3 offset = command.mOffset * atn::RotMatrixY(mUnk00->mRotation.y);
-                            handle = atn::SE::Play(name, mUnk00->mPosition + offset, command.mScale, 0, -1);
+                            atn::Vector3 offset = command.mOffset * atn::RotMatrixY(mOwner->mRotation.y);
+                            handle = atn::SE::Play(name, mOwner->mPosition + offset, command.mScale, 0, -1);
                         }
                     }
                     if (command.mUnk30 != 0) {
                         handle.SetSound3d(command.mUnk30, 1);
                     }
                     if (command.mType == atn::MotionCommandData::TYPE_SE_LOOP) {
-                        mUnk28 = handle;
-                        mUnk2C = matrix;
+                        mLoopSound = handle;
+                        mLoopSoundMtx = matrix;
                     }
                     played = 1;
                 }
@@ -416,14 +416,14 @@ int CharaMotionCommand::fn_8012133C(const atn::MotionCommandData* data, int* fou
 }
 
 void CharaMotionCommand::fn_80121E14(int atOnce) {
-    if (mUnk24 != 0) {
+    if (mLoopEfp != 0) {
         if (atn::EffectManager::instance_ != 0) {
-            atn::EffectManager::instance_->GroupClear(mUnk24, mUnk04, atOnce == 0);
+            atn::EffectManager::instance_->GroupClear(mLoopEfp, mMotionNo, atOnce == 0);
         }
-        mUnk24 = 0;
+        mLoopEfp = 0;
     }
-    if (mUnk28.GetCore() != 0) {
-        mUnk28.Stop(atOnce ? 0 : 15, 0);
-        mUnk2C = 0;
+    if (mLoopSound.GetCore() != 0) {
+        mLoopSound.Stop(atOnce ? 0 : 15, 0);
+        mLoopSoundMtx = 0;
     }
 }

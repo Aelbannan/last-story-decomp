@@ -6,9 +6,10 @@
 
 // Event timer, sizeof 0x58. Creator 0x803CE4B0 with the constructor inlined in it, destructor 0x803CE550,
 // vtable 0x8078BE08.
+// The names of the members are descriptive, unless a comment says something else.
 class GameTimer : public atn::Task {
 public:
-    explicit GameTimer(atn::Task* parent) : atn::Task(parent), mUnk48(0), mUnk4C(0), mUnk50(0), mUnk54(1) {}
+    explicit GameTimer(atn::Task* parent) : atn::Task(parent), mState(0), mTime(0), mEndTime(0), mCountDown(1) {}
     virtual ~GameTimer();        // slot 0, 0x803CE550
     virtual bool Query();        // slot 1, 0x803CE5B0
     virtual void LoopExecute();  // slot 2, 0x803CE5DC
@@ -27,10 +28,10 @@ public:
 
     static GameTimer* instance_;  // 0x8087F488, name as in the other task singletons
 
-    int mUnk48;  // +0x48, 0 = stopped, 1 = running, 2 = paused
-    int mUnk4C;  // +0x4C, current time
-    int mUnk50;  // +0x50, time at which it stops
-    int mUnk54;  // +0x54, counts down if set
+    int mState;      // +0x48, 0 = stopped, 1 = running, 2 = paused
+    int mTime;       // +0x4C, current time
+    int mEndTime;    // +0x50, time at which it stops
+    int mCountDown;  // +0x54, counts down if set
 };
 
 #endif  // GAMETIMER_H

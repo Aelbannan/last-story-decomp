@@ -119,7 +119,7 @@ bool SkeltonsMirror::IsActive() {
     case 2:
     case 3:
     case 4:
-        if (mPoint->mUnk7C != 0) {
+        if (mPoint->mEnable != 0) {
             result = true;
         }
         break;

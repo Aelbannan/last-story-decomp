@@ -10,8 +10,9 @@ namespace gs {
 // One gimmick placed in a scene. GameScene +0x104 holds atn::SimpleArray<gs::GimmickPoint> and passes each
 // element to the gimmick factory at 0x803EC374. sizeof 0x80; member types and array bounds follow the
 // generated copy in SimpleArray::resize (0x803C8C6C).
+// The names of the members are descriptive, unless a comment says something else.
 struct GimmickPoint : public BaseLocation {
-    int mUnk10;              // +0x10, number in the file
+    int mNumber;             // +0x10, number in the file
     float mRotationY;        // +0x14, becomes the y component of the gimmick rotation
     int mGimmickId;          // +0x18, kind * 1000 + number
     int mNo;                 // +0x1C, instance number
@@ -19,7 +20,7 @@ struct GimmickPoint : public BaseLocation {
     float mFloatParams[8];   // +0x40, meaning depends on the gimmick
     PointCondition mCondition;        // +0x60
     PointConditionSub mConditionSub;  // +0x70
-    int mUnk7C;              // +0x7C, gimmicks ignore the player while this is 0
+    int mEnable;             // +0x7C, gimmicks ignore the player while this is 0
 };
 
 }  // namespace gs

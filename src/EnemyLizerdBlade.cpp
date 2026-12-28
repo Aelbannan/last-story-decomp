@@ -84,8 +84,8 @@ void EnemyLizerdBlade::LoopExecute() {
     default:
         if (IsUnkD() && mCtrlMode == 2) {
             bool active = false;
-            if (mAIData.mUnkC0 != 0 && mAIData.mPick.fn_8011D21C() && mAIData.mTarget != 0 &&
-                mAIData.mTarget->mAIData.mUnkC0 != 0) {
+            if (mAIData.mBattleMode != 0 && mAIData.mPick.fn_8011D21C() && mAIData.mTarget != 0 &&
+                mAIData.mTarget->mAIData.mBattleMode != 0) {
                 active = true;
             }
             if (active) {
@@ -147,7 +147,7 @@ void EnemyLizerdBlade::UpdateTackle() {
             mTackleFrame = 0.0f;
             mActionState++;
             mHitId = BattleTask::instance_->GetHitId();
-            mAIData.mUnk2B0 = 0;
+            mAIData.mStuckCount = 0;
         }
     } else if (mActionState == 1) {
         mTackleFrame += atn::RenderConfig::instance_->GetFrameStep();
@@ -159,12 +159,12 @@ void EnemyLizerdBlade::UpdateTackle() {
         moved -= mPosition;
         moved.y = 0.0f;
         if (mInertia > 1.0f && moved.GetSquareLength() < 0.2f) {
-            mAIData.mUnk2B0++;
+            mAIData.mStuckCount++;
         } else {
-            mAIData.mUnk2B0 = 0;
+            mAIData.mStuckCount = 0;
         }
-        if (mTackleFrame > 60.0f || mAIData.mUnk2B0 > 2) {
-            mAIData.mUnk2B0 = 0;
+        if (mTackleFrame > 60.0f || mAIData.mStuckCount > 2) {
+            mAIData.mStuckCount = 0;
             mModel.SetMotion(0, 324, 0.0f, 0, 0, 0.1f, 1);
             mModel.SetMotionSpeed(0, 1.0f);
             mActionState++;
@@ -254,7 +254,7 @@ void EnemyLizerdBlade::ControlMotion() {
 }
 
 void EnemyLizerdBlade::Damaged(AttackInfo& info, int a) {
-    info.mUnk10 *= 0.0f;
+    info.mForce *= 0.0f;
     ApplyDamage(info);
     DamagedSub(info);
 }

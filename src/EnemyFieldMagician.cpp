@@ -192,7 +192,7 @@ void EnemyFieldMagician::LoopExecute() {
             fn_8014C540();
             break;
         default:
-            if (!mFieldActive && mCtrlMode == 2 && mAIData.mUnkC0 == 1 && !unuse) {
+            if (!mFieldActive && mCtrlMode == 2 && mAIData.mBattleMode == 1 && !unuse) {
                 if (mWarpAfterDamage) {
                     mActionMode = 8;
                     mModel.SetMotion(0, 490, 0.0f, 0, 0, 0.1f, 1);
@@ -289,17 +289,17 @@ void EnemyFieldMagician::AppearAtNextPoint() {
 
 void EnemyFieldMagician::Damaged(AttackInfo& info, int a) {
     if (mActionMode == 8 || mActionMode == 9) {
-        info.mUnk88 = -1;
-        info.mUnk64.mKind = 3;
-        info.mUnk90 = 0;
-        info.mUnk84 = 2;
+        info.mHitEffectType = -1;
+        info.mResult.mKind = 3;
+        info.mIsPopupShown = 0;
+        info.mEffectKind = 2;
         return;
     }
     if (info.mSkill->mId >= 506 && info.mSkill->mId <= 508) {
         return;
     }
     if (mFieldActive && info.mAttacker != 0) {
-        if (info.mUnk44 == 0) {
+        if (info.mKind == 0) {
             atn::Vector3 start = info.mAttacker->mPosition;
             atn::Vector3 end = mPosition;
             start.y += 10.0f;
@@ -319,16 +319,16 @@ void EnemyFieldMagician::Damaged(AttackInfo& info, int a) {
                             break;
                     }
                 }
-                info.mUnk88 = -1;
-                info.mUnk64.mKind = 3;
-                info.mUnk90 = 0;
-                info.mUnk84 = 2;
+                info.mHitEffectType = -1;
+                info.mResult.mKind = 3;
+                info.mIsPopupShown = 0;
+                info.mEffectKind = 2;
                 atn::eff::nbEffGroup(0, 0);
                 atn::EffectManager::instance_->PlayEx(&mBu040g01Eff, &entries[0].mContact, &mRotation, 1.0f);
                 return;
             }
-        } else if (info.mUnk44 == 2) {
-            atn::Vector3 direction = info.mUnk28;
+        } else if (info.mKind == 2) {
+            atn::Vector3 direction = info.mDirection;
             direction.y = 0.0f;
             direction.Normalize();
             if (direction.Dot(-GetFront()) >= 0.0f) {
@@ -337,7 +337,7 @@ void EnemyFieldMagician::Damaged(AttackInfo& info, int a) {
                 if (info.mSkill->mType == 1 && info.mSkill->mAttributes[2] < 0.1f) {
                     SetFieldColli(false, true);
                     mWeakFieldTimer = mFieldWeakTime;
-                    info.mUnk90 = 0;
+                    info.mIsPopupShown = 0;
                     atn::EffectManager::instance_->GroupClear(mFieldEfps, 0, 1);
                     PlayFieldEfp(1);
                     if (atn::SoundManager::instance_ != 0) {
@@ -365,15 +365,15 @@ void EnemyFieldMagician::DamagedSub(AttackInfo& info) {
     if (mFieldActive || mActionMode == 6) {
         if (mActionMode >= 6) {
             if (mActionMode == 7 && mCtrlMode == 6 && mCtrlModeSub == 22) {
-                if (info.mUnk10.GetSquareLength() < 16.0f) {
-                    if (info.mUnk10.GetSquareLength() < 0.00001f) {
-                        info.mUnk10 = -GetFront();
+                if (info.mForce.GetSquareLength() < 16.0f) {
+                    if (info.mForce.GetSquareLength() < 0.00001f) {
+                        info.mForce = -GetFront();
                     } else {
-                        info.mUnk10.Normalize();
+                        info.mForce.Normalize();
                     }
-                    info.mUnk10 *= 4.0f;
+                    info.mForce *= 4.0f;
                 }
-                StartKnockdown(info.mUnk10, -1, 0);
+                StartKnockdown(info.mForce, -1, 0);
             }
             mActionMode = 0;
         }

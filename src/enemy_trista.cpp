@@ -197,7 +197,7 @@ void EnemyTrista::LoopExecute() {
     if (mCtrlMode == 2) {
         SetControlMode(3);
     }
-    if (mAIData.mUnkC0 != 0) {
+    if (mAIData.mBattleMode != 0) {
         mActionTimer++;
         if (mAIData.mTarget == 0) {
             mAIData.mTarget = PlayerManager::instance_->GetCharaTop();
@@ -430,7 +430,7 @@ void EnemyTrista::UpdateNormalAttack() {
             }
             break;
         case 7:
-            if (mPointMove.mUnk2C != 0) {
+            if (mPointMove.mIsStopped != 0) {
                 fn_801562A0(mNormalAttack, mAIData.mTarget->mPosition, 0, 3.0f, 0, 0, 0);
             } else {
                 atn::Vector3 difference = mAIData.mTarget->mPosition - mPosition;
@@ -495,7 +495,7 @@ bool EnemyTrista::CalcKnockBackPosition(const AttackInfo& info) {
     if (mAIData.mTarget == 0) {
         return false;
     }
-    atn::Vector3 direction = info.mUnk28;
+    atn::Vector3 direction = info.mDirection;
     direction.y = 0.0f;
     atn::Vector3 start = mPosition;
     atn::Vector3 end = mPosition + direction * 80.0f;
@@ -563,8 +563,8 @@ inline void EnemyTrista::KeepEventHp() {
 }
 
 void EnemyTrista::Damaged(AttackInfo& info, int a) {
-    if (info.mUnk44 == 1) {
-        info.mUnk0C |= 0x8008;
+    if (info.mKind == 1) {
+        info.mFlags |= 0x8008;
         if (mCtrlMode == 6 && mCtrlModeSub == 14) {
             return;
         }
@@ -575,16 +575,16 @@ void EnemyTrista::Damaged(AttackInfo& info, int a) {
                 SetAction(9, 0);
                 mGuard = 0;
                 StartBackStep(mBackStepPosition, 0);
-                mDamageInfos.push_back(DamageInfo(info.mUnk34, info.mUnk38));
-                info.mUnk88 = -1;
+                mDamageInfos.push_back(DamageInfo(info.mHitId, info.mTime));
+                info.mHitEffectType = -1;
                 return;
             }
-            info.mUnk0C |= 0x8008;
+            info.mFlags |= 0x8008;
         } else {
             mAvoidSkills.push_back(info.mSkill);
             fn_8035DC58(0, 0.0f);
             GameTask::instance_->SetLocalFlag(118, 1);
-            info.mUnk50 |= 8;
+            info.mIgnoreFlags |= 8;
             mUnk14DC = 1;
         }
     }

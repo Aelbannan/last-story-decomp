@@ -7,50 +7,52 @@ class CharaTask;
 
 // State a script reads. AIManager refills it before each call, and it copies the
 // result block back afterwards.
+// The names of the members are descriptive, unless a comment says something else.
 struct ScriptInput {
-    CharaTask* mSelf;         // +0x00
-    int mState;               // +0x04
-    int mOrderDone;           // +0x08
-    int mStateTime;           // +0x0C
-    atn::Vector3 mPosition;   // +0x10
-    float mTargetDistance;    // +0x1C (9999 without a target)
-    CharaTask* mTarget;       // +0x20
-    float mUnk24;             // +0x24
-    CharaTask* mUnk28;        // +0x28
-    int mUnk2C;               // +0x2C
-    int mUnk30;               // +0x30
-    int mUnk34;               // +0x34
-    int mUnk38;               // +0x38
-    int mUnk3C;               // +0x3C
-    int mUnk40;               // +0x40
-    int mUnk44;               // +0x44
-    int mWaitTimeMean;        // +0x48
-    int mWaitTimeWidth;       // +0x4C
-    int mAttackTimeMean;      // +0x50
-    int mAttackTimeWidth;     // +0x54
-    int mHpPercent;           // +0x58
-    int mUnk5C;               // +0x5C
-    int mUnk60;               // +0x60
-    int mSkillId;             // +0x64
-    int mUnk68;               // +0x68
-    int mUnk6C;               // +0x6C
-    int mUnk70;               // +0x70
-    int mUnk74;               // +0x74
-    int mParam[11];           // +0x78 (scripts use 1 to 9)
-    int mVar[25];             // +0xA4
-    int mUnk108[25];          // +0x108
-    CharaTask* mChara[5];     // +0x16C
+    CharaTask* mSelf;            // +0x00
+    int mState;                  // +0x04
+    int mOrderDone;              // +0x08
+    int mStateTime;              // +0x0C
+    atn::Vector3 mPosition;      // +0x10
+    float mTargetDistance;       // +0x1C (9999 without a target)
+    CharaTask* mTarget;          // +0x20
+    float mGuardTargetDistance;  // +0x24
+    CharaTask* mGuardTarget;     // +0x28
+    int mHasTargetGimmick;       // +0x2C, is there a gimmick to use
+    int mUnk30;                  // +0x30
+    int mUnk34;                  // +0x34
+    int mUnk38;                  // +0x38
+    int mBattleMoveRange;        // +0x3C
+    int mUnk40;                  // +0x40
+    int mUnk44;                  // +0x44
+    int mWaitTimeMean;           // +0x48
+    int mWaitTimeWidth;          // +0x4C
+    int mAttackTimeMean;         // +0x50
+    int mAttackTimeWidth;        // +0x54
+    int mHpPercent;              // +0x58
+    int mMpPercent;              // +0x5C
+    int mStartMovePoint;         // +0x60, number of the MovePoint at the start
+    int mSkillId;                // +0x64
+    int mArmsNo;                 // +0x68, number of the arms
+    int mBattleMode;             // +0x6C
+    int mUnk70;                  // +0x70
+    int mUnk74;                  // +0x74
+    int mParam[11];              // +0x78 (scripts use 1 to 9)
+    int mVar[25];                // +0xA4
+    int mGlobalVar[25];          // +0x108, label "G%02d"
+    CharaTask* mChara[5];        // +0x16C
 };
 
 // State a script writes.
+// The names of the members are descriptive, unless a comment says something else.
 struct ScriptOutput {
     int mChanged;             // +0x00
     int mState;               // +0x04
     int mSkillId;             // +0x08
-    int mUnk0C;               // +0x0C
-    int mUnk10;               // +0x10
+    int mArmsNo;              // +0x0C
+    int mBattleMode;          // +0x10
     int mVar[25];             // +0x14 (scripts use 1 to 20)
-    int mUnk78[25];           // +0x78
+    int mGlobalVar[25];       // +0x78, label "G%02d"
     CharaTask* mChara[5];     // +0xDC
 };
 

@@ -9,14 +9,15 @@ class GameLoadBackground;
 
 // sizeof 0x14F80. Creator 0x803B27F8, constructor 0x803B2870, destructor 0x803B29E8, vtable 0x8078B3A0.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+// The names of the members are descriptive, unless a comment says something else.
 class GameLoadTask : public GameSaveLoadCommon {
 public:
     // sizeof 0x44, copied word by word to +0xD6C. The name is from LastWorld_tools.rso.
     struct Option {
-        Option(const char* sequence, int mode) : mSequence(sequence), mUnk40(mode) {}  // 0x80572E70
+        Option(const char* sequence, int mode) : mSequence(sequence), mMode(mode) {}  // 0x80572E70
 
         atn::static_string<64, char> mSequence;  // +0x00, if it is empty +0x40 decides (0x803B295C)
-        int mUnk40;                              // +0x40
+        int mMode;                               // +0x40
     };
 
     static GameSaveDataHeader backupHeader_;  // 0x807C8508, header of the save data that was loaded
@@ -37,15 +38,15 @@ public:
 
     static GameSaveData* saveData_;  // 0x8087F460, save data for the next GameTask; the name is in LastWorld_tools.rso
 
-    int mUnkD68;                      // +0xD68, 0x803B28E8
-    Option mUnkD6C;                   // +0xD6C, copied from the constructor argument
+    int mState;                       // +0xD68, 0x803B28E8
+    Option mOption;                   // +0xD6C, copied from the constructor argument
     bool mUnkDB0;                     // +0xDB0, 0x803B2930
     bool mUnkDB1;                     // +0xDB1, 0x803B2934
     unsigned char mUnkDB2[0x2];       // +0xDB2, unknown
     GameSaveDataHeader mUnkDB4[17];   // +0xDB4, constructed at 0x803B293C
     unsigned char mUnk19EC[0x14];     // +0x19EC, unknown
-    signed char mUnk1A00[0x13560];    // +0x1A00, save file: a GameSaveDataHeader and 0x134A8 bytes of GameSaveData (0x803B2DFC)
-    GameLoadBackground* mUnk14F60;    // +0x14F60, 0x803B2958
+    signed char mBuffer[0x13560];     // +0x1A00, save file: a GameSaveDataHeader and 0x134A8 bytes of GameSaveData (0x803B2DFC)
+    GameLoadBackground* mBackground;  // +0x14F60, 0x803B2958
     unsigned char mUnk14F64[0x1C];    // +0x14F64, unknown
 };
 

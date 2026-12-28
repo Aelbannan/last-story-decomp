@@ -8,21 +8,23 @@
 #include "std/basic_string.h"
 
 // Text of a message table, sizeof 0x38. The name is descriptive.
+// The names of the members are descriptive, unless a comment says something else.
 struct GameMessage {
-    GameMessage() : mId(0), mUnk04(0), mText(0), mUnk0C(0), mUnk30(0), mUnk34(0) {}
+    GameMessage() : mId(0), mUnk04(0), mText(0), mCharaId(0), mWaitFrame(0), mTime(0) {}
     ~GameMessage() {}  // 0x80366364
 
-    int mId;                              // +0x00: number of the text
-    int mUnk04;                           // +0x04
-    wchar_t* mText;                       // +0x08 (0x802C2B40)
-    int mUnk0C;                           // +0x0C
-    atn::static_string<32, char> mUnk10;  // +0x10
-    int mUnk30;                           // +0x30
-    int mUnk34;                           // +0x34
+    int mId;                                  // +0x00: number of the text
+    int mUnk04;                               // +0x04
+    wchar_t* mText;                           // +0x08 (0x802C2B40)
+    int mCharaId;                             // +0x0C, speaker
+    atn::static_string<32, char> mVoiceName;  // +0x10, name of the voice
+    int mWaitFrame;                           // +0x30, frames before the message is shown
+    int mTime;                                // +0x34, frames that it stays, 0 for the length of the voice
 };
 
 // Texts of a sequence, of a scene (GameScene +0x11C) and of the game (GameTask +0x54F4, preload/game_start_dg.pk).
 // sizeof 0x18, constructor 0x8053E4B0, destructor 0x803663A4, loaded by 0x803B3C10.
+// The names of the members are descriptive, unless a comment says something else.
 class GameMessageList {
 public:
     void fn_803B35FC(const wchar_t* data, unsigned int size);  // reads the messages
@@ -31,7 +33,7 @@ public:
     void LoadRequest(const char* name);                        // requests the file
     bool IsLoading();                                          // is it loading; reads the messages at the end
 
-    atn::SimpleArray<wchar_t> mUnk00;         // +0x00, freed with delete[] without destructors; the element type is inferred
+    atn::SimpleArray<wchar_t> mTexts;         // +0x00, freed with delete[] without destructors; the element type is inferred
     atn::SimpleArray<GameMessage> mMessages;  // +0x08
     atn::LH_Binary mFile;                     // +0x10
 };

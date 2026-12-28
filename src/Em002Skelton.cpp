@@ -52,7 +52,7 @@ void Em002Skelton::DamageReaction(AttackInfo& info) {
     }
     if (IsUnkI()) {
         if (mCtrlMode != 6 || mCtrlModeSub != 0x3B) {
-            StartKnockdown(info.mUnk28 * 5.0f, 46, 0);
+            StartKnockdown(info.mDirection * 5.0f, 46, 0);
         }
         fn_800EB49C();
     }
@@ -60,7 +60,7 @@ void Em002Skelton::DamageReaction(AttackInfo& info) {
         if (info.mAttacker != 0 && info.mAttacker->mAttractHate) {
             mAIData.mPick.SetState(this, 1);
         } else if (mAIData.mPick.mWarpPointId >= 0 && mAIData.mPick.mState >= 2) {
-            if (info.mUnk44 == 1) {
+            if (info.mKind == 1) {
                 mAIData.mPick.SetState(this, 4);
             } else {
                 mAIData.mPick.SetState(this, 1);

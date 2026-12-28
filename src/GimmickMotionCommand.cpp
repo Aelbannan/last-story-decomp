@@ -43,7 +43,7 @@ int FindCommandType(const char* name) {  // 0x803EF590
     return -1;
 }
 
-GimmickMotionCommand::GimmickMotionCommand() : mMotionNo(-1), mUnk2C(1), mUnk30(1) {
+GimmickMotionCommand::GimmickMotionCommand() : mMotionNo(-1), mEnabled(1), mSeEnabled(1) {
 }
 
 GimmickMotionCommand::~GimmickMotionCommand() {
@@ -152,7 +152,7 @@ void GimmickMotionCommand::fn_803F0764(GimmickCommon* gimmick) {
     if (gimmick == 0 || gimmick->GetCurrentModel() == 0) {
         return;
     }
-    if (mUnk2C == 0) {
+    if (mEnabled == 0) {
         fn_803F10AC(1);
         return;
     }
@@ -214,7 +214,7 @@ void GimmickMotionCommand::fn_803F0764(GimmickCommon* gimmick) {
                 break;
             case TYPE_SE_PLAY:
             case TYPE_SE_LOOP:
-                if (mUnk30 != 0 && atn::SoundManager::instance_ != 0 &&
+                if (mSeEnabled != 0 && atn::SoundManager::instance_ != 0 &&
                     (command.mType == TYPE_SE_PLAY || command.mPlayed == 0)) {
                     atn::Vector3 position = command.mOffset;
                     position.Transform(atn::RotMatrixY(gimmick->mRotation.y));
@@ -321,7 +321,7 @@ void GimmickMotionCommand::fn_803F11F8(atn::MindowsFolder* parent) {
 }
 
 inline GimmickStateCommand::GimmickStateCommand(GimmickCommon* gimmick)
-    : atn::Task(gimmick), mGimmick(gimmick), mState(0), mUnk50(1), mUnk54(1), mUnk58(0) {
+    : atn::Task(gimmick), mGimmick(gimmick), mState(0), mEnabled(1), mSeEnabled(1), mForceFrame(0) {
 }
 
 GimmickStateCommand* GimmickStateCommand::fn_803F1310(GimmickCommon* gimmick) {
@@ -336,8 +336,8 @@ GimmickStateCommand::~GimmickStateCommand() {
 }
 
 void GimmickStateCommand::LoopExecute() {
-    if (mUnk58 > 0) {
-        mUnk58--;
+    if (mForceFrame > 0) {
+        mForceFrame--;
         mState = mGimmick->GetState();
     } else {
         int oldState = mState;
@@ -357,7 +357,7 @@ void GimmickStateCommand::LoopExecute() {
             mState = state;
         }
     }
-    if (mUnk50 == 0) {
+    if (mEnabled == 0) {
         fn_803F1A38(1);
         return;
     }
@@ -369,7 +369,7 @@ void GimmickStateCommand::LoopExecute() {
             continue;
         }
         const gmk::SeTable* table = command->mSeTable;
-        if (mUnk54 != 0 && atn::SoundManager::instance_ != 0 && table != 0 && table->mFrame <= command->mFrame) {
+        if (mSeEnabled != 0 && atn::SoundManager::instance_ != 0 && table != 0 && table->mFrame <= command->mFrame) {
             atn::SoundHandle handle;
             if (CanPlaySound(table->mName.c_str(), 7, 0) != 0) {
                 // The sound of the last state goes on.

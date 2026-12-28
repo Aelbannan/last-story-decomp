@@ -12,14 +12,15 @@ namespace gs {
 //
 // LastWorld_tools.rso has atn::SimpleArray<gs::NpcSetPoint>, which is returned by
 // GameScene::GetEnemySetPointList(): GameScene +0x88, from which 0x803C0C2C makes the enemies.
+// The names of the members are descriptive, unless a comment says something else.
 struct NpcSetPoint : public BaseLocation {
-    int mUnk10;                      // +0x10, number in the file
+    int mNumber;                     // +0x10, number in the file
     float mRotationY;                // +0x14
     int mUnk18;                      // +0x18
-    int mUnk1C;                      // +0x1C
+    int mAiNo;                       // +0x1C, number for the AI of an enemy without event pages
     int mCharaId;                    // +0x20, last constructor argument of the character
-    int mUnk24;                      // +0x24
-    int mUnk28;                      // +0x28
+    int mPageAiNo;                   // +0x24, number for the AI while an event page is active
+    int mWaitMotionNo;               // +0x28, number of the waiting motion, minus 213
     char mUserData[0x100];           // +0x2C, comma-separated text with entries such as "db_name=" (0x805A3D6C)
     int mFlags;                      // +0x12C, bit flags
     int mUnk130[3];                  // +0x130, read in a loop (0x803C78AC)

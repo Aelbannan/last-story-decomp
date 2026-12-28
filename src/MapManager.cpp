@@ -16,7 +16,7 @@ MapManager* MapManager::SetTask(atn::Task* parent) {
     return instance_;
 }
 
-MapManager::MapManager(atn::Task* parent) : atn::Task(parent), mUnk14C(0) {
+MapManager::MapManager(atn::Task* parent) : atn::Task(parent), mMapType(0) {
     atn::RenderManager::instance_->fn_8049103C(fn_804914BC, this);
 }
 
@@ -53,10 +53,10 @@ atn::Scene* MapManager::fn_804914BC(atn::Sphere sphere, void* arg) {
 void MapManager::ForEachArea(const AreaCallback& callback, void* arg) {
     for (MapTask** it = mMapTasks.begin(); it != mMapTasks.end(); ++it) {
         MapTask* map = *it;
-        if (mUnk14C == 0 && map->mType == 6) {
+        if (mMapType == 0 && map->mType == 6) {
             continue;
         }
-        if (mUnk14C != 0 && mUnk14C != map->mType) {
+        if (mMapType != 0 && mMapType != map->mType) {
             continue;
         }
         if (map->mUnk0F8 != 0) {
@@ -86,10 +86,10 @@ void MapManager::ForEachArea(const AreaCallback& callback, void* arg) {
 }
 
 MapArea* MapManager::FindArea(atn::Sphere sphere) {
-    if (mUnk14C != 0) {
+    if (mMapType != 0) {
         for (MapTask** it = mMapTasks.begin(); it != mMapTasks.end(); ++it) {
             MapTask* map = *it;
-            if (mUnk14C == map->mType) {
+            if (mMapType == map->mType) {
                 MapPartsArea* area = map->GetCurrentArea();
                 if (area != 0) {
                     return area->mAreas[0];

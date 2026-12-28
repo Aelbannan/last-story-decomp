@@ -49,44 +49,44 @@ public:
     void SetAnimations(atn::XSCAObject* a, atn::XSCAObject* b);  // 0x8037C690, name descriptive
     void Draw();  // 0x8037C69C, name descriptive: draws the characters
 
-    int mUnk000;                          // +0x000, 1 while it runs (0x803786FC, 0x80378CCC)
-    int mUnk004;                          // +0x004, Type
+    int mIsRunning;                       // +0x000, 1 while it runs (0x803786FC, 0x80378CCC)
+    int mType;                            // +0x004, Type
     atn::Camera mCamera;                  // +0x008
     atn::MindowsScopePtr mMindows;        // +0x1FC
     float mLength;                        // +0x200, 25
     float mAngleOfView;                   // +0x204
     float mTargetRatio;                   // +0x208, 0.5
     float mOffsetY;                       // +0x20C, 12
-    CharaTask* mUnk210;                   // +0x210 (0x8037328C)
-    atn::static_vector<Member, 7> mUnk214;  // +0x214
-    int mUnk2F8;                          // +0x2F8, index in mUnk214
-    void SetUnk2FC(const atn::Vector3& position) { mUnk2FC = position; }
+    CharaTask* mChara;                    // +0x210 (0x8037328C): character that is shown
+    atn::static_vector<Member, 7> mMembers;  // +0x214
+    int mMemberIndex;                     // +0x2F8, index in mMembers
+    void SetTargetPosition(const atn::Vector3& position) { mTargetPosition = position; }
     // Inlined in 0x803792F0; the name is descriptive.
     const atn::Vector3& GetPosition() const;
-    atn::Vector3 mUnk2FC;                 // +0x2FC (0x803731C4)
-    atn::Vector3 mUnk308;                 // +0x308, position of mUnk210 at the start
-    atn::Vector3 mUnk314;                 // +0x314, its rotation
+    atn::Vector3 mTargetPosition;         // +0x2FC (0x803731C4): goal of a skill
+    atn::Vector3 mCharaPosition;          // +0x308, position of mChara at the start
+    atn::Vector3 mCharaRotation;          // +0x314, its rotation
     atn::Vector3 mUnk320;                 // +0x320, the camera moves here
     atn::Vector3 mUnk32C;                 // +0x32C, position of the camera at the start
     atn::Vector3 mUnk338;                 // +0x338, target
     atn::Vector3 mUnk344;                 // +0x344, target at the start
-    int mUnk350;                          // +0x350, frames that are left (0x80373DC8)
-    int mUnk354;                          // +0x354, frames of the movement
-    int mUnk358;                          // +0x358, frame (0x80373198)
-    atn::XSCAObject* mUnk35C;             // +0x35C
-    atn::XSCAObject* mUnk360;             // +0x360, follows after mUnk35C
+    int mMoveRestFrame;                   // +0x350, frames that are left (0x80373DC8)
+    int mMoveFrame;                       // +0x354, frames of the movement
+    int mFrame;                           // +0x358, frame (0x80373198)
+    atn::XSCAObject* mXsca;               // +0x35C, camera animation
+    atn::XSCAObject* mNextXsca;           // +0x360, follows after mXsca
     int mUnk364;                          // +0x364
-    GameCamera* mUnk368;                  // +0x368, set by the constructor of GameTask (0x80366148)
-    GameCamera::BackupMode mUnk36C;       // +0x36C
-    int mUnk394;                          // +0x394, 1 (0x80373288): mUnk368 is changed too
-    int mUnk398;                          // +0x398, mUnk39C is set
-    float mUnk39C;                        // +0x39C, rotation of the bird view
+    GameCamera* mGameCamera;              // +0x368, set by the constructor of GameTask (0x80366148)
+    GameCamera::BackupMode mBackupMode;   // +0x36C, mode of mGameCamera before the start
+    int mIsBirdView;                      // +0x394, 1 (0x80373288): mGameCamera is changed too
+    int mIsBirdViewRotationSet;           // +0x398, mBirdViewRotation is set
+    float mBirdViewRotation;              // +0x39C, rotation of the bird view
     float mUnk3A0;                        // +0x3A0 (0x80373C10)
-    int mUnk3A4;                          // +0x3A4, the message of the character was started
+    int mIsMessageStarted;                // +0x3A4, the message of the character was started
     CharaTask* mUnk3A8;                   // +0x3A8
-    float mUnk3AC;                        // +0x3AC, moves the camera away
-    float mUnk3B0;                        // +0x3B0, shortest time in frames
-    int mUnk3B4;                          // +0x3B4, turns until nothing is in the way
+    float mDistanceOffset;                // +0x3AC, moves the camera away
+    float mMinFrame;                      // +0x3B0, shortest time in frames
+    int mCheckCollision;                  // +0x3B4, turns until nothing is in the way
 };
 
 #endif  // FINISHCAMERA_H

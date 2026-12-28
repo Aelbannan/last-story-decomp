@@ -47,11 +47,11 @@ void InitSystem();  // 0x8047A4C8, name descriptive
 
 // The renderer calls the two before and after it draws the layers of a frame.
 static void OnFrameStart(void*) {  // 0x80479998, name descriptive
-    gSystemProfiler->mUnk30.Start();
+    gSystemProfiler->mDraw.Start();
 }
 
 static void OnFrameEnd(void*) {  // 0x804799CC, name descriptive
-    gSystemProfiler->mUnk30.End();
+    gSystemProfiler->mDraw.End();
 }
 
 int main() {
@@ -62,7 +62,7 @@ int main() {
         atn::RenderManager::instance_->fn_8047A158(OnFrameEnd, 0);
 
         gSystemProfiler->fn_805A6BD8();
-        gSystemProfiler->mUnk00.Start();
+        gSystemProfiler->mFrame.Start();
         if (Event::Manager::s_Instance != 0) {
             Event::Manager::s_Instance->mFps = gSystemProfiler->fn_805A6D14();
         }
@@ -70,12 +70,12 @@ int main() {
         atn::Pad::instance_->Update();
         atn::RenderManager::instance_->Render();
 
-        gSystemProfiler->mUnk18.Start();
+        gSystemProfiler->mTask.Start();
         if (!HomeButtonMenu::instance_->IsOpen()) {
             gRootTask->ExecuteRoot();
             gColliList->UpdateActives();
         }
-        gSystemProfiler->mUnk18.End();
+        gSystemProfiler->mTask.End();
 
         gRootTask->DestroyDeletedRoot();
         gRootTask->DrawRoot();
@@ -87,13 +87,13 @@ int main() {
         atn::ErrorMessage::instance_->fn_80069E50(Config::instance_->mDrawErrorMessage);
         atn::RenderManager::instance_->fn_800BFAC4();
 
-        gSystemProfiler->mUnk48.Start();
+        gSystemProfiler->mSound.Start();
         atn::AudioDevice::instance_->Update();
         atn::SoundManager::instance_->Update();
         atn::SoundManager::instance_->DrawDebug();
-        gSystemProfiler->mUnk48.End();
+        gSystemProfiler->mSound.End();
 
-        gSystemProfiler->mUnk00.End();
+        gSystemProfiler->mFrame.End();
         gSystemProfiler->fn_805A6BDC();
 
         atn::GraphicsDevice::instance_->SetSkipOddRetrace(Config::instance_->mFrameRate == 30);

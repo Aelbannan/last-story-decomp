@@ -29,7 +29,7 @@ MapPartsGimmickLoc* MapPartsGimmickLoc::SetTask(atn::Task* parent, int type, atn
 }
 
 MapPartsGimmickLoc::MapPartsGimmickLoc(atn::Task* parent, int type, atn::CsvTab& csv)
-    : MapPartsBase(parent, type), mUnk50(0), mActive(0), mName(""), mVisible(true), mHideBirdView(false),
+    : MapPartsBase(parent, type), mQueryState(0), mActive(0), mName(""), mVisible(true), mHideBirdView(false),
       mPosition(0.0f, 0.0f, 0.0f), mHideY(0.0f) {
     mFile.LoadRequest(csv.GetNextCell());
     ParseOption(csv);
@@ -79,7 +79,7 @@ static inline void LoadTexture(atn::static_string<0x80, char>& name, const atn::
 }
 
 bool MapPartsGimmickLoc::Query() {
-    switch (mUnk50) {
+    switch (mQueryState) {
     case 0:
         if (mFile.IsLoading()) {
             return false;
@@ -92,13 +92,13 @@ bool MapPartsGimmickLoc::Query() {
             const atn::LocatorFile* file = (const atn::LocatorFile*)(mFile.GetBuffer() + 0x10);
             LoadTexture(mName, mFile, file, mTexture);
         }
-        mUnk50 = 1;
+        mQueryState = 1;
     case 1:
         if (mTexture.IsLoading()) {
             return false;
         }
         fn_804985E4();
-        mUnk50 = 3;
+        mQueryState = 3;
     case 3:
         for (unsigned int i = 0; i < mBeInfos.size(); i++) {
             if (mBeInfos[i].mFile.IsLoading()) {
@@ -113,10 +113,10 @@ bool MapPartsGimmickLoc::Query() {
         if (!IsChildTaskAllQueried()) {
             return false;
         }
-        mUnk50 = 4;
+        mQueryState = 4;
         break;
     }
-    if (mUnk50 == 4) {
+    if (mQueryState == 4) {
         if (mActive == 0) {
             mActive = 1;
             for (unsigned int i = 0; i < mBeInfos.size(); i++) {

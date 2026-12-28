@@ -98,7 +98,7 @@ inline void Em005DoppelGanger::ControlMove() {
     float speed = 0.0f;
     if (mCtrlMode == 7) {
         mPointMove.Update();
-        atn::Vector3 move = mPointMove.mUnk58;
+        atn::Vector3 move = mPointMove.mMoveVector;
         speed = move.GetLength();
         if (speed > 0.0001f) {
             rotation = atn::GetRotationFromDirection(move.GetNormalize());
@@ -182,7 +182,7 @@ bool Em005DoppelGanger::Query() {
                 }
             } while (csv.NextLine());
         }
-        mCopyRobot->mUnk14B4 = mCopySource;
+        mCopyRobot->mCopyChara = mCopySource;
         if (mGimmick != 0) {
             mGimmick->SetTaskPause(0);
             mGimmick->FreezeTask();
@@ -291,7 +291,7 @@ void Em005DoppelGanger::LoopExecute() {
             mCopyRobot->SetModelAttributes(0x10, 1);
             mCopyRobot->SetModelAttributes(4, 1);
             mCopyRobot->StopModelEfp(0);
-            mCopyRobot->mUnk14B8 = this;
+            mCopyRobot->mDoppelGanger = this;
             if (mActionMode == 9 || mActionMode == 10 || mActionMode == 11 || mActionMode == 5 || mActionMode == 6 ||
                 mActionMode == 1) {
                 mCopyRobot->fn_801CCD00(1);
@@ -370,7 +370,7 @@ void Em005DoppelGanger::LoopExecute() {
                     SetVisible(1);
                 }
             }
-            mCopyRobot->mUnk14B8 = this;
+            mCopyRobot->mDoppelGanger = this;
             mCopyRobot->fn_801CCD00(2);
             mCopyRobot->SetModelAttributes(0x20, 0);
             mCopyRobot->SetModelAttributes(0x10, 0);
@@ -417,7 +417,7 @@ void Em005DoppelGanger::LoopExecute() {
     }
 
     mUnk14B8++;
-    if (mAIData.mUnkC0 == 0) {
+    if (mAIData.mBattleMode == 0) {
         SetControlMode(3);
     } else if (GetMirrorState() == 2 || GetMirrorState() == 3) {
         if (mActionMode == 8) {
@@ -518,21 +518,21 @@ void Em005DoppelGanger::Damaged(AttackInfo& info, int a) {
     if (mMirrorState == 0) {
         if (info.mAttacker == mCopySource) {
             if (mActionMode == 11 || mActionMode == 10 || mActionMode == 6) {
-                if (info.mUnk10.GetSquareLength() > 0.0001f) {
-                    info.mUnk10.Normalize();
+                if (info.mForce.GetSquareLength() > 0.0001f) {
+                    info.mForce.Normalize();
                 }
-                info.mUnk10 *= 8.0f;
+                info.mForce *= 8.0f;
                 if (GameTask::instance_->GetLocalFlag(233) == 0) {
                     GameTask::instance_->SetLocalFlag(233, 1);
                 }
             } else if (info.mSkill != 0) {
                 if (info.mSkill->mId == 200) {
                     ResetAction(1);
-                    StartGuardCounter(info.mUnk10);
+                    StartGuardCounter(info.mForce);
                     static_cast<chr::ControlGuardCounter*>(mControl.get())->SetGuarded(1);
                     info.mAttacker->StartGuarded(1);
-                    info.mUnk90 = 0;
-                    info.mUnk84 = 2;
+                    info.mIsPopupShown = 0;
+                    info.mEffectKind = 2;
                     return;
                 }
                 if (info.mSkill->mId != 208 && info.mSkill->mId != 10000) {

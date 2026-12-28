@@ -134,7 +134,7 @@ void OnOff::Start() {
 }
 
 void OnOff::LoopExecute() {
-    if (mPoint != 0 && mPoint->mUnk7C == 0) {
+    if (mPoint != 0 && mPoint->mEnable == 0) {
         if ((mColliBox.GetFlags() & 1) == 1) {
             mColliBox.ClearFlags(1);
         }
@@ -203,7 +203,7 @@ void OnOff::UpdateCollision() {
 }
 
 void OnOff::Draw() {
-    if (mPoint != 0 && mPoint->mUnk7C == 0) {
+    if (mPoint != 0 && mPoint->mEnable == 0) {
         return;
     }
     if (Config::instance_->mDrawMap != 0) {
@@ -288,7 +288,7 @@ void OnOff::ParseFile() {
             } else if (strcmp(token, "MAP") == 0) {
                 mMap = MapTask::SetTask(this, csv.GetNextCell());
                 if (mMap != 0) {
-                    mMap->mUnk0F4 = 1;
+                    mMap->mIsRenderLocked = 1;
                 }
             } else if (strcmp(token, "INIT") == 0) {
                 strcpy(name, csv.GetNextCell());

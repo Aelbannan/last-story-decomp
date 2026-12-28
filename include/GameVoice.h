@@ -14,6 +14,7 @@ class CharaTask;
 
 // Character voices, sizeof 0x1F98. Primary vtable 0x8078C690. SetTask and the names of the nested classes are in
 // LastWorld_tools.rso; the names of the inlined functions are descriptive.
+// The names of the members are descriptive, unless a comment says something else.
 class GameVoice : public atn::Task {
 public:
     enum { VOICE_MAX = 4 };
@@ -40,7 +41,7 @@ public:
     class BattleVoice {
     public:
         BattleVoice()
-            : mChara(0), mUnk04(0), mVoice(-1), mName(0), mVolume(1.0f), mUnk14(0.0f), mUnk18(1), mUnk1C(0), mDelay(0),
+            : mChara(0), mUnk04(0), mVoice(-1), mName(0), mVolume(1.0f), mUnk14(0.0f), mIs3D(1), mReplace(0), mDelay(0),
               mFrame(0) {}
 
         CharaTask* mChara;  // +0x00
@@ -49,8 +50,8 @@ public:
         const char* mName;  // +0x0C
         float mVolume;      // +0x10
         float mUnk14;       // +0x14
-        int mUnk18;         // +0x18, the sound has the position of the character
-        int mUnk1C;         // +0x1C, may replace the oldest voice
+        int mIs3D;          // +0x18, the sound has the position of the character
+        int mReplace;       // +0x1C, may replace the oldest voice
         int mDelay;         // +0x20, in frames
         int mFrame;         // +0x24
     };
@@ -109,7 +110,7 @@ public:
         int mUnk60[32];     // +0x60
     };
 
-    explicit GameVoice(atn::Task* parent) : atn::Task(parent), mUnk10C(1) {}
+    explicit GameVoice(atn::Task* parent) : atn::Task(parent), mVoiceNum(1) {}
     virtual ~GameVoice();        // slot 0 0x803E8948
     virtual bool Query();        // slot 1 0x803E8A24
     virtual void LoopExecute();  // slot 2 0x803E8A50
@@ -152,14 +153,14 @@ public:
     void fn_803EBBCC(CharaTask* chara);  // 0x803EBBCC, called when the character is destroyed
 
     // Inlined twice in 0x805A38F4; the name is descriptive.
-    int GetUnk10C() const { return mUnk10C; }  // inlined in 0x805A38F4; the name is descriptive
-    static int GetMax() { return instance_ != 0 ? instance_->GetUnk10C() : 1; }
+    int GetVoiceNum() const { return mVoiceNum; }  // inlined in 0x805A38F4; the name is descriptive
+    static int GetMax() { return instance_ != 0 ? instance_->GetVoiceNum() : 1; }
 
     static GameVoice* instance_;  // 0x8087F498
 
     Voice mVoices[VOICE_MAX];                          // +0x48
     int mUnk108;                                       // +0x108, not set by the constructor
-    int mUnk10C;                                       // +0x10C, 2 in towns, 3 in the multiplayer (0x804D123C), else 1
+    int mVoiceNum;                                     // +0x10C, 2 in towns, 3 in the multiplayer (0x804D123C), else 1
     atn::static_vector<BattleVoice, 16> mBattleVoices;  // +0x110
     atn::static_vector<Command, 32> mCommands;         // +0x394
 };

@@ -9,6 +9,7 @@ class FadeColor;
 // Restarts the game, returns to the Wii Menu or turns the console off, sizeof 0x30 (0x80570C54). The class name is in the
 // boost::bind type at 0x807561F4 (0x8047A4C8 binds 0x80570CFC to the instance), the names of the methods are
 // descriptive.
+// The names of the members are descriptive, unless a comment says something else.
 class ResetShutdown {
 public:
     static void CreateInstance();  // 0x80570C54, name descriptive: creates instance_, sets the callbacks of the reset and the power button
@@ -23,18 +24,18 @@ public:
 
     static ResetShutdown* instance_;  // 0x8087F9A0
 
-    int mUnk00;               // +0x00, 1: OSRestart
-    int mUnk04;               // +0x04, 1: OSShutdownSystem (0x80570BD4)
-    int mUnk08;               // +0x08, argument of the three functions
-    int mUnk0C;               // +0x0C, 1: OSReturnToMenu
-    int mUnk10;               // +0x10, 1: OSReturnToDataManager
-    int mUnk14;               // +0x14, 1: the home button menu fades out (HBMStartBlackOut) and is still needed for the end
-    atn::FadeColor* mUnk18;   // +0x18, fade before the end
-    int mUnk1C;               // +0x1C, frames without input
-    int mUnk20;               // +0x20, 1: end without a fade
-    int mUnk24;               // +0x24, 1 while the save file is written; the two buttons have to wait
-    int mUnk28;               // +0x28, 1: the reset button was pressed during that time
-    int mUnk2C;               // +0x2C, 1: the same for the power button
+    int mRestartRequest;      // +0x00, 1: OSRestart
+    int mShutdownRequest;     // +0x04, 1: OSShutdownSystem (0x80570BD4)
+    int mIsImmediate;         // +0x08, argument of the three functions
+    int mMenuRequest;         // +0x0C, 1: OSReturnToMenu
+    int mDataManagerRequest;  // +0x10, 1: OSReturnToDataManager
+    int mIsBlackOut;          // +0x14, 1: the home button menu fades out (HBMStartBlackOut) and is still needed for the end
+    atn::FadeColor* mFade;    // +0x18, fade before the end
+    int mIdleFrame;           // +0x1C, frames without input
+    int mNoFade;              // +0x20, 1: end without a fade
+    int mIsSaving;            // +0x24, 1 while the save file is written; the two buttons have to wait
+    int mRestartPending;      // +0x28, 1: the reset button was pressed during that time
+    int mShutdownPending;     // +0x2C, 1: the same for the power button
 
 private:
     // Inlined, the names are descriptive.

@@ -10,6 +10,7 @@
 
 // Makes characters of the people of the CrowdSimulation that are near the camera and removes them again.
 // sizeof 0x98 (allocation in 0x801EA4B0). Vtable 0x807829E0. The class and sInstance are in LastWorld_tools.rso.
+// The names of the members are descriptive, unless a comment says something else.
 class CrowdManager : public atn::Task {
 public:
     CrowdManager(atn::Task* parent, atn::SimpleArray<CrowdType>* types, int arg2);  // 0x801EA534
@@ -20,7 +21,7 @@ public:
 
     static CrowdManager* SetTask(atn::Task* parent, atn::SimpleArray<CrowdType>* types, int arg2);  // 0x801EA4B0
 
-    void SetPosition(const atn::Vector3& position) { mUnk48 = position; }  // inlined at 0x803C10D8; descriptive name
+    void SetPosition(const atn::Vector3& position) { mPosition = position; }  // inlined at 0x803C10D8; descriptive name
     void CreateFirstNpcs();                                                // 0x801EB078, name descriptive: spawns the initial crowd
     void SetNpcsVisible(int enable);                                       // 0x801EB8C0, name descriptive: shows or hides crowd NPCs
 
@@ -30,20 +31,20 @@ private:
     void AddNpc();                                     // 0x801EB188, name descriptive: makes one more character
     void RemoveNpc(CrowdSimulation::Person* person);   // 0x801EB7C4, name descriptive: removes one character
 
-    atn::Vector3 mUnk48;                  // +0x48, position of the camera
+    atn::Vector3 mPosition;               // +0x48, position of the camera
     float mInner;                         // +0x54, debug label "Inner", 220
     float mOuter;                         // +0x58, debug label "Outer", 300
     float mKill;                          // +0x5C, debug label "Kill", 330
     int mLimit;                           // +0x60, debug label "Limit"
-    int mUnk64;                           // +0x64, number of characters made
+    int mNpcNum;                          // +0x64, number of characters made
     int mSizeMax;                         // +0x68, debug label "SizeMax"
     int mSizeMin;                         // +0x6C, debug label "SizeMin"
     int mNpcSizeMax;                      // +0x70, debug label "NpcSizeMax", 100
     int mTpcSize;                         // +0x74, debug label "TpcSize", number of other NPCs
-    int mUnk78;                           // +0x78, 1
+    int mIsFirst;                         // +0x78, 1
     atn::SimpleArray<CrowdType>* mTypes;  // +0x7C, owned by the scene
     int mUnk80;                           // +0x80
-    atn::SimpleArray<unsigned int> mUnk84;         // +0x84, one for every type
+    atn::SimpleArray<unsigned int> mTypeNums;      // +0x84, one for every type
     int mDebug;                           // +0x8C, debug label "Debug"
     atn::MindowsScopePtr mFolder;         // +0x90
 };

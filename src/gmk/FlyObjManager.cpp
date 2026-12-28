@@ -127,7 +127,7 @@ bool FlyObjManager::Query() {
 }
 
 void FlyObjManager::LoopExecute() {
-    if (mPoint->mUnk7C != 0 && mFlyState == 3) {
+    if (mPoint->mEnable != 0 && mFlyState == 3) {
         for (unsigned int i = 0; i < mUnitNum; i++) {
             mUnits[i].Update();
         }
@@ -135,7 +135,7 @@ void FlyObjManager::LoopExecute() {
 }
 
 void FlyObjManager::Draw() {
-    if (mPoint->mUnk7C != 0 && mFlyState == 3) {
+    if (mPoint->mEnable != 0 && mFlyState == 3) {
         for (unsigned int i = 0; i < mUnitNum; i++) {
             Unit& unit = mUnits[i];
             if (unit.mState <= 1) {

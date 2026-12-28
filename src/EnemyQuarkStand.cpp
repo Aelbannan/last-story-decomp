@@ -289,7 +289,7 @@ void EnemyQuarkStand::LoopExecute() {
         mUnk1808 = true;
     }
     int isLook = 0;
-    if (mAIData.mUnkC0 == 0 || mTarget == 0) {
+    if (mAIData.mBattleMode == 0 || mTarget == 0) {
         if (mActionMode == 13) {
             fn_8034DE90();
         } else {
@@ -356,9 +356,9 @@ void EnemyQuarkStand::LoopExecute() {
         SetUnk1454(mActionMode < 6 || mActionMode > 13);
         MapTask* map = GameTask::Order()->GetCurrentMap();
         int level = mPosition.y - PlayerManager::Order()->GetLeader()->GetPosition().y > 20.0f ? 3 : 1;
-        if (level != map->GetUnk0E0()) {
+        if (level != map->GetCameraLevel()) {
             map->SetCameraLevel(level, 15, -1, 0);
-            map->SetUnk0E8(level);
+            map->SetDefaultCameraLevel(level);
         }
     }
     fn_8014C540();
@@ -391,12 +391,12 @@ void EnemyQuarkStand::Damaged(AttackInfo& info, int a) {
     if (mUnk1809) {
         return;
     }
-    info.mUnk10 *= 0.0f;
-    info.mUnk50 |= 0x10;
+    info.mForce *= 0.0f;
+    info.mIgnoreFlags |= 0x10;
     if (mBarrierState == 1) {
         return;
     }
-    info.mUnk40 = 0;
+    info.mDamageSphereNo = 0;
     ApplyDamage(info);
     DamagedSub(info);
 }
@@ -640,12 +640,12 @@ void EnemyQuarkStand::UpdateLaser() {
             Bullet* bullet = BattleTask::Order()->GetFreeBullet();
             if (bullet != 0) {
                 BulletParam param;
-                param.mUnk00 = BattleTask::Order()->fn_8010B250(mLaserSkill->mEffect.mPower, 0);
+                param.mForce = BattleTask::Order()->fn_8010B250(mLaserSkill->mEffect.mPower, 0);
                 param.mEff = BattleEffSe::GetBulletEff(mLaserSkill->mEffectId);
-                param.mUnk08 = BattleEffSe::GetExplodeEfp(mLaserSkill->mEffectId);
+                param.mExplodeEfp = BattleEffSe::GetExplodeEfp(mLaserSkill->mEffectId);
                 param.mSkill = mLaserSkill;
-                param.mUnk10 = 0;
-                param.mUnk14 = 0.0f;
+                param.mWaitFrame = 0;
+                param.mDistanceMax = 0.0f;
                 bullet->Shoot(param, position, mLaserDirection, this, mHitId, 0, -1.0f);
             }
             float distance =
@@ -738,11 +738,11 @@ void EnemyQuarkStand::UpdateHomingSword() {
                 atn::Vector3 position = mModel.GetNodeMatrix("spine")->GetTranslation();
                 HomingParam param;
                 param.mTarget = target;
-                param.mUnk18 = 12.0f;
-                param.mUnk04 = 0.3f;
-                param.mUnk0C = 8.0f;
-                param.mUnk14 = 300.0f;
-                param.mUnk10 = 0.62831855f;
+                param.mStraightTime = 12.0f;
+                param.mAcceleration = 0.3f;
+                param.mSpeedAddMax = 8.0f;
+                param.mHomingTime = 300.0f;
+                param.mTurnAngleMax = 0.62831855f;
                 param.mHitId = BattleTask::Order()->GetHitId();
                 BattleTask::Order()->Throw(this, mHomingSkill, position, direction, &param, 0x104, 0, 0.0f, 1.0f);
             }
@@ -1250,7 +1250,7 @@ void EnemyQuarkStand::fn_8034ECE8() {
                         GameVoice::instance_->fn_803EAF60(0);
                     }
                     atn::SE::Play("SE_DG040_107", 1.0f, 0, -1);
-                    mAIData.mUnkC0 = 0;
+                    mAIData.mBattleMode = 0;
                 }
             }
         }
@@ -1647,7 +1647,7 @@ boost::function<void()> EnemyQuarkStand::GetSpecialWallSlashFunc(CharaTask* char
             GameVoice::instance_->fn_803EBAC8(15, 0);
         }
         atn::SE::Play("SE_DG040_107", 1.0f, 0, -1);
-        mAIData.mUnkC0 = 0;
+        mAIData.mBattleMode = 0;
         return boost::bind(&CharaTask::SetProgramControl, chara,
                            new (MEMORY_TAG_0, "", "", 0) chr::ControlThrustForQuarkStand(chara, this, 2));
     }

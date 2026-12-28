@@ -33,7 +33,7 @@
 
 // The next two are inlined where the camera collides; the names are descriptive.
 static inline bool HasCeiling() {
-    return GameTask::instance_ && GameTask::instance_->GetCurrentMap() && GameTask::instance_->GetCurrentMap()->mUnk0EC;
+    return GameTask::instance_ && GameTask::instance_->GetCurrentMap() && GameTask::instance_->GetCurrentMap()->mHasCeiling;
 }
 
 static inline float GetBirdViewHeight() {
@@ -105,12 +105,12 @@ static inline float GetSplineWeight(float t, int i) {
 }
 
 // Both are inlined in 0x80390A88, the names are descriptive.
-static inline bool HasTacViewUnk15AC() {
-    return TacView::GetInstance() && TacView::GetInstance()->GetUnk15AC();
+static inline bool HasTacViewAreaChara() {
+    return TacView::GetInstance() && TacView::GetInstance()->GetAreaChara();
 }
 
-static inline bool HasUnk15AC() {
-    return HasTacViewUnk15AC() && !TacView::GetInstance()->GetUnk15AC()->IsPlayer();
+static inline bool HasAreaChara() {
+    return HasTacViewAreaChara() && !TacView::GetInstance()->GetAreaChara()->IsPlayer();
 }
 
 // Attribute of the floor below a position, inlined in 0x80387DE4. The name is descriptive.
@@ -1392,7 +1392,7 @@ void GameCamera::UpdateShoot(const CharaTask* player) {
         x += atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_2, 0);
     }
     const SetConfig::CameraConfig& configX = SetConfig::instance_->mCamera;
-    if ((configX.mUnk10 & 8) == 8) {
+    if ((configX.mFlags & 8) == 8) {
         x *= -1.0f;
     }
     if (SetConfig::GetInstance()) {
@@ -1404,7 +1404,7 @@ void GameCamera::UpdateShoot(const CharaTask* player) {
         y += atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_3, 0);
     }
     const SetConfig::CameraConfig& configY = SetConfig::instance_->mCamera;
-    if ((configY.mUnk10 & 4) == 4) {
+    if ((configY.mFlags & 4) == 4) {
         y *= -1.0f;
     }
     if (SetConfig::GetInstance()) {
@@ -1582,7 +1582,7 @@ void GameCamera::UpdateCrouch(const CharaTask* player) {
         x += atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_2, 0);
     }
     const SetConfig::CameraConfig& configX = SetConfig::instance_->mCamera;
-    if ((configX.mUnk10 & 8) == 8) {
+    if ((configX.mFlags & 8) == 8) {
         x *= -1.0f;
     }
     if (SetConfig::GetInstance()) {
@@ -1594,7 +1594,7 @@ void GameCamera::UpdateCrouch(const CharaTask* player) {
         y += atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_3, 0);
     }
     const SetConfig::CameraConfig& configY = SetConfig::instance_->mCamera;
-    if ((configY.mUnk10 & 4) == 4) {
+    if ((configY.mFlags & 4) == 4) {
         y *= -1.0f;
     }
     if (SetConfig::GetInstance()) {
@@ -2000,9 +2000,9 @@ void GameCamera::UpdateFix(const CharaTask* player) {
     atn::Vector3 target = player->fn_80178088() + atn::Vector3(0.0f, mFixParam.mCrouchOffset, 0.0f);
     mCamera.SetTarget(target);
     mCamera.SetAngleOfView(mFixParam.mAngleOfView);
-    if (mCameraBox && mCameraBox->mUnk30 > 0) {
+    if (mCameraBox && mCameraBox->mViewDistance > 0) {
         float distance = (mCamera.mPosition - mCamera.mTarget).GetLength();
-        float size = mCameraBox->mUnk30 * tanf(mFixParam.mAngleOfView / 2.0f);
+        float size = mCameraBox->mViewDistance * tanf(mFixParam.mAngleOfView / 2.0f);
         float angle = 2.0f * (float)atan(size / distance);
         mCamera.SetAngleOfView(MIN(angle, mFixParam.mAngleOfView));
     }
@@ -2137,7 +2137,7 @@ void GameCamera::SetMode(int mode) {
 
 // 0x80389884
 void GameCamera::SetRestoreMode(int mode) {
-    if (mCameraBox && (mCameraBox->mUnk34 & 1) == 1) {
+    if (mCameraBox && (mCameraBox->mFlags & 1) == 1) {
         if (!mIsBoxDof) {
             mSavedDof = atn::RenderConfig::instance_->mDof;
             atn::RenderConfig::instance_->mDof = mBoxDof;
@@ -2679,9 +2679,9 @@ void GameCamera::StartFix(const CharaTask* player) {
     atn::Vector3 position(mFixParam.mOffsetX, mFixParam.mOffsetY, mFixParam.mOffsetZ);
     atn::Vector3 target = player->fn_80178088() + atn::Vector3(0.0f, mFixParam.mCrouchOffset, 0.0f);
     float angle = mFixParam.mAngleOfView;
-    if (mCameraBox && mCameraBox->mUnk30 > 0) {
+    if (mCameraBox && mCameraBox->mViewDistance > 0) {
         float distance = (position - target).GetLength();
-        float size = mCameraBox->mUnk30 * tanf(mFixParam.mAngleOfView / 2.0f);
+        float size = mCameraBox->mViewDistance * tanf(mFixParam.mAngleOfView / 2.0f);
         angle = 2.0f * (float)atan(size / distance);
         angle = MIN(angle, mFixParam.mAngleOfView);
     }
@@ -3354,9 +3354,9 @@ void GameCamera::CheckModeChange(const CharaTask* player) {
         } else if (GameTask::Order() && GameTask::Order()->GetScene()) {
             const gs::CameraBox* box = GameTask::Order()->GetScene()->FindCameraBox(player);
             if (box) {
-                if (box->mUnk2C == 1) {
+                if (box->mCameraKind == 1) {
                     SetMode(MODE_FIX);
-                } else if (box->mUnk2C == 2) {
+                } else if (box->mCameraKind == 2) {
                     SetMode(MODE_FIX_ROT_Y);
                 } else {
                     RestoreMode();
@@ -3449,12 +3449,12 @@ void GameCamera::ControlBirdView() {
         move.z = 0.0f;
     }
 
-    int limited = TacView::GetInstance()->GetUnkA70() == 0;
+    int limited = TacView::GetInstance()->IsOpen() == 0;
     float radius = Config::instance_->GetCameraRadius();
     atn::Vector3 position = GetBirdViewCenter(mBirdViewTarget);
-    if (TacView::GetInstance() && TacView::GetInstance()->GetUnkA70()) {
-        TacView::Unk48 target = TacView::GetInstance()->GetUnk48();
-        if (TacView::GetInstance()->GetUnk15D8().mUnk00 == 1) {
+    if (TacView::GetInstance() && TacView::GetInstance()->IsOpen()) {
+        TacView::Unk48 target = TacView::GetInstance()->GetTarget();
+        if (TacView::GetInstance()->GetArea().mKind == 1) {
             limited = 1;
         }
         TacView::GetInstance()->SelectTarget(mBirdViewTarget, move, limited, mForceBirdViewTarget);
@@ -3474,12 +3474,12 @@ void GameCamera::ControlBirdView() {
         }
         int enable = 1;
         atn::Vector3 center = mBirdViewStart;
-        const TacView::Unk15D8& area = TacView::GetInstance()->GetUnk15D8();
-        if (area.mUnk00 == 1) {
+        const TacView::Unk15D8& area = TacView::GetInstance()->GetArea();
+        if (area.mKind == 1) {
             if (!TacView::GetInstance()->IsUnk15A8()) {
                 minimum = 0.001f;
                 maximum = area.mUnk15 ? 600.0f : 200.0f;
-                center = area.mUnk04;
+                center = area.mPosition;
             } else {
                 enable = 0;
             }
@@ -3524,7 +3524,7 @@ void GameCamera::ControlBirdView() {
             atn::ColliEntry entry;
             if (HasCeiling()) {
                 int count = 0;
-                int baseY = HasUnk15AC() ? TacView::GetInstance()->GetUnk15D8().mUnk04.y : mBirdViewStart.y;
+                int baseY = HasAreaChara() ? TacView::GetInstance()->GetArea().mPosition.y : mBirdViewStart.y;
                 do {
                     if (gColliList->FindSphereHit(&entry, position, move, radius, mask, 0, -1)) {
                         atn::Vector3 hitMove = entry.mPosition - position;
@@ -3573,10 +3573,10 @@ void GameCamera::ControlBirdView() {
                 mBirdViewTarget += hitMove;
             }
         }
-    } else if (TacView::GetInstance()->GetUnk48().mUnk00 == 0) {
-        mBirdViewTarget += (TacView::GetInstance()->GetUnk48().mUnk04->GetTacViewPosition() - mBirdViewTarget) * 0.2f;
-    } else if (TacView::GetInstance()->GetUnk48().mUnk00 == 1) {
-        mBirdViewTarget += (TacView::GetInstance()->GetUnk48().mUnk08->mPosition - mBirdViewTarget) * 0.2f;
+    } else if (TacView::GetInstance()->GetTarget().mType == 0) {
+        mBirdViewTarget += (TacView::GetInstance()->GetTarget().mChara->GetTacViewPosition() - mBirdViewTarget) * 0.2f;
+    } else if (TacView::GetInstance()->GetTarget().mType == 1) {
+        mBirdViewTarget += (TacView::GetInstance()->GetTarget().mSkillEffect->mPosition - mBirdViewTarget) * 0.2f;
     }
 
     float turn = 0.0f;
@@ -3587,7 +3587,7 @@ void GameCamera::ControlBirdView() {
         }
         turn = stick * -atn::math::DegreeToRadian(5.0f);
     }
-    if (!TacView::GetInstance() || !TacView::GetInstance()->GetUnkA70() || TacView::GetInstance()->mMode) {
+    if (!TacView::GetInstance() || !TacView::GetInstance()->IsOpen() || TacView::GetInstance()->mMode) {
         if (atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_2)) {
             turn -= atn::math::DegreeToRadian(5.0f);
         }
@@ -3608,7 +3608,7 @@ void GameCamera::ApplySwing() {
         atn::Vector3 up = mDrawCamera.mUpVector;
         float length = mDrawCamera.mLength;
         float rate = mAmbientRate;
-        if (SetConfig::instance_ && (SetConfig::instance_->mCamera.mUnk10 & 0x10) != 0x10) {
+        if (SetConfig::instance_ && (SetConfig::instance_->mCamera.mFlags & 0x10) != 0x10) {
             rate = 0.0f;
         }
 

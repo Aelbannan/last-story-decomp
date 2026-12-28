@@ -29,9 +29,9 @@ TownTask* TownTask::SetTask(atn::Task* parent, int type, int id, int subId) {
 
 // 0x805B6C60
 TownTask::TownTask(atn::Task* parent, int type, int id, int subId)
-    : MapTask(parent, type, id, subId), mUnk120(0), mUnk124(1), mUnk128(0), mUnk12C(2), mUnk130(0), mBlockSize(50.0f),
-      mWidth(0), mHeight(0), mOrigin(0.0f, 0.0f, 0.0f), mUnk164(1.1f), mPosition(0.0f, 0.0f, 0.0f), mBlockX(0),
-      mBlockY(0), mUnk250(3), mUnk254(3) {
+    : MapTask(parent, type, id, subId), mIsMapRead(0), mIsFirst(1), mIsWaiting(0), mWaitFrame(2), mPositionKind(0), mBlockSize(50.0f),
+      mWidth(0), mHeight(0), mOrigin(0.0f, 0.0f, 0.0f), mBlockScale(1.1f), mPosition(0.0f, 0.0f, 0.0f), mBlockX(0),
+      mBlockY(0), mLoadWidth(3), mLoadHeight(3) {
     instance_ = this;
     mUnk0F8 = 1;
     mMiniMap = MiniMapTask::fn_804A7EA4(this, "boot/minimap_town.csv");
@@ -47,19 +47,19 @@ bool TownTask::Query() {
     if (mMapFile.IsLoading()) {
         return false;
     }
-    if (mUnk120 == 0) {
-        mUnk120 = 1;
+    if (mIsMapRead == 0) {
+        mIsMapRead = 1;
         ReadTownFile();
-        atn::MindowsFolder* folder = mUnk11C.CreateFolder("Town");
-        folder->AddInt("Width", &mUnk250, 1, 3, 1, 0, 0);
-        folder->AddInt("Height", &mUnk254, 1, 3, 1, 0, 0);
+        atn::MindowsFolder* folder = mTownMindows.CreateFolder("Town");
+        folder->AddInt("Width", &mLoadWidth, 1, 3, 1, 0, 0);
+        folder->AddInt("Height", &mLoadHeight, 1, 3, 1, 0, 0);
     }
-    if (mUnk128 != 0) {
+    if (mIsWaiting != 0) {
         return false;
     }
-    if (mUnk124 != 0) {
+    if (mIsFirst != 0) {
         UpdateBlocks(1);
-        mUnk124 = 0;
+        mIsFirst = 0;
     }
     if (MapTask::Query()) {
         for (MapPartsBase* part = mParts; part != 0; part = part->GetNext()) {
@@ -74,8 +74,8 @@ bool TownTask::Query() {
 
 // 0x805B739C
 void TownTask::LoopExecute() {
-    mUnk12C--;
-    switch (mUnk130) {
+    mWaitFrame--;
+    switch (mPositionKind) {
     case 0:
         mPosition = atn::RenderManager::instance_->mCamera.mTarget;
         break;
@@ -87,7 +87,7 @@ void TownTask::LoopExecute() {
         (GameTask::instance_->mCamera.mMode == 3 || GameTask::instance_->mCamera.mMode == 4)) {
         mPosition = PlayerManager::instance_->GetCharaTop()->mPosition;
     }
-    if (GameTask::instance_ != 0 && GameTask::instance_->mState != 8 && mUnk12C < 0) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->mState != 8 && mWaitFrame < 0) {
         UpdateBlocks(0);
     }
     MapTask::LoopExecute();
@@ -145,7 +145,7 @@ void TownTask::LoopExecute() {
 
 // 0x805B7B08
 void TownTask::StartLoad(atn::Vector3 position) {
-    mUnk128 = 0;
+    mIsWaiting = 0;
     mPosition = position;
 }
 
@@ -375,11 +375,11 @@ TownTask::VisibleSet TownTask::GetVisibleBlocks(int x, int y, int first) {
     }
     int* cell = set.mCells;
     *cell++ = y * mWidth + x;
-    for (int i = x - mUnk250 / 2; i <= x + mUnk250 / 2; i++) {
+    for (int i = x - mLoadWidth / 2; i <= x + mLoadWidth / 2; i++) {
         if (i < 0 || i >= mWidth) {
             continue;
         }
-        for (int j = y - mUnk254 / 2; j <= y + mUnk254 / 2; j++) {
+        for (int j = y - mLoadHeight / 2; j <= y + mLoadHeight / 2; j++) {
             if (j < 0 || j >= mHeight) {
                 continue;
             }
@@ -395,7 +395,7 @@ TownTask::VisibleSet TownTask::GetVisibleBlocks(int x, int y, int first) {
 // 0x805B8DB8
 void TownTask::UpdateBlocks(int first) {
     if (Config::instance_->mTownAllLoad != 0) {
-        if (mUnk124 != 0) {
+        if (mIsFirst != 0) {
             for (int x = 0; x < 6; x++) {
                 for (int y = 0; y < 5; y++) {
                     char name[256];
@@ -405,7 +405,7 @@ void TownTask::UpdateBlocks(int first) {
                     if (atn::FileExist(path)) {
                         MapTask* map = MapTask::SetTask(this, path);
                         if (map != 0) {
-                            map->mUnk0F4 = 1;
+                            map->mIsRenderLocked = 1;
                         }
                         if (GameTask::instance_ != 0) {
                             TownTpcLoader::SetTask(this, x, y, 0);
@@ -420,7 +420,7 @@ void TownTask::UpdateBlocks(int first) {
     int x;
     int y;
     GetBlockIndex(mPosition, &x, &y);
-    if ((mBlockX != x || mBlockY != y) && !IsInBlock(mBlockX, mBlockY, mUnk164)) {
+    if ((mBlockX != x || mBlockY != y) && !IsInBlock(mBlockX, mBlockY, mBlockScale)) {
         mBlockX = x;
         mBlockY = y;
     }
@@ -487,7 +487,7 @@ void TownTask::UpdateBlocks(int first) {
                 block.mActive = 1;
                 block.mMap = MapTask::SetTask(this, path);
                 if (block.mMap != 0) {
-                    block.mMap->mUnk0F4 = 1;
+                    block.mMap->mIsRenderLocked = 1;
                 }
                 if (GameTask::instance_ != 0) {
                     block.mLoader = TownTpcLoader::SetTask(this, blockX, blockY, first != 0 ? 0 : block.mMap);

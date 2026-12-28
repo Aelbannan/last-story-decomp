@@ -69,7 +69,7 @@ void CosEditProtector::fn_801D54C0() {
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         CostumeEditChara* chara = GetEditChara();
-        Inventory::Equipment& equipment = Inventory::Order()->GetEquipment(chara->mUnk4C);
+        Inventory::Equipment& equipment = Inventory::Order()->GetEquipment(chara->mPlayerType);
         switch (mColorSelectCursor) {
             case 0:
             case 1:
@@ -185,8 +185,8 @@ void CosEditProtector::fn_801D5AB0() {
     if (mUnk1B90 != 0) {
         mUnk1B90 = 0;
         if (gMenuCommonTask->mQuestionCursor == 0) {
-            int playerType = GetEditChara()->mUnk4C;
-            CharaTask* chara = GetEditChara()->mUnk48;
+            int playerType = GetEditChara()->mPlayerType;
+            CharaTask* chara = GetEditChara()->mChara;
             int set;
             if (mIsOtherSets == 1) {
                 set = mOtherSets[mOtherSetCursor].mIndex;
@@ -209,7 +209,7 @@ void CosEditProtector::fn_801D5AB0() {
 
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-        int playerType = GetEditChara()->mUnk4C;
+        int playerType = GetEditChara()->mPlayerType;
         Inventory::Equipment& equipment = Inventory::Order()->GetEquipment(playerType);
         if (db::IsArmorDress(db::GetEquipParam(0, equipment.mArmor[0].mNumber))) {
             MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, 261));
@@ -270,7 +270,7 @@ void CosEditProtector::fn_801D5F04() {
     if (mUnk1B90 != 0) {
         mUnk1B90 = 0;
         if (gMenuCommonTask->mQuestionCursor == 0) {
-            int playerType = db::GetPlayerTypeFromCharaId(GetEditChara()->mUnk48->mCharaId);
+            int playerType = db::GetPlayerTypeFromCharaId(GetEditChara()->mChara->mCharaId);
             const Inventory::ColorSet& colors = Inventory::instance_->mColors[playerType];
             Inventory::ColorSet& set = Inventory::instance_->mSavedColors[mSaveSetCursor];
             for (int i = 0; i < 8; i++) {
@@ -287,7 +287,7 @@ void CosEditProtector::fn_801D5F04() {
 
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-        int playerType = GetEditChara()->mUnk4C;
+        int playerType = GetEditChara()->mPlayerType;
         Inventory::Equipment& equipment = Inventory::Order()->GetEquipment(playerType);
         if (db::IsArmorDress(db::GetEquipParam(0, equipment.mArmor[0].mNumber))) {
             MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, 261));
@@ -343,7 +343,7 @@ void CosEditProtector::fn_801D6390() {
         if (icon != 0) {
             if (icon->mIsOwned != 0) {
                 int playerType = GetEditChara()->GetPlayerType();
-                CharaTask* chara = GetEditChara()->mUnk48;
+                CharaTask* chara = GetEditChara()->mChara;
                 if (icon->mNumber == 31) {
                     SetEffect(playerType, chara, 0);
                 } else {
@@ -371,7 +371,7 @@ void CosEditProtector::fn_801D6560() {
             int no = mPartsLines[0][mCursor].mNumber;
             db::CostumeEditInfo* info = GetEditInfo(category);
             CostumeEditParam* param = GetEditParam(category);
-            Protector* protector = GetEditChara()->mUnk48->GetProtectorParts(category);
+            Protector* protector = GetEditChara()->mChara->GetProtectorParts(category);
             db::OptionList* list = GetOptionList(protector->mParam->mType, category);
             if (param != 0 && list != 0) {
                 db::OptionName& option = list->mOptions[no];
@@ -550,19 +550,19 @@ void CosEditProtector::fn_801D6C1C(int index) {
         if (index >= 0 && index < mItemNum) {
             const Unk1380& line = mPartsLines[page][index];
             if (line.mCategory == 0 || line.mCategory == 2) {
-                int playerType = GetEditChara()->mUnk4C;
+                int playerType = GetEditChara()->mPlayerType;
                 SetEquipItem(playerType, task, 2);
             } else {
-                int playerType = GetEditChara()->mUnk4C;
+                int playerType = GetEditChara()->mPlayerType;
                 SetEquipItem(playerType, task, 3);
             }
         } else {
-            int playerType = GetEditChara()->mUnk4C;
+            int playerType = GetEditChara()->mPlayerType;
             SetEquipItem(playerType, task, -1);
         }
     }
 
-    int playerType = GetEditChara()->mUnk4C;
+    int playerType = GetEditChara()->mPlayerType;
     atn::Vector4 uv;
     for (int i = 0; i < mRowNum; i++) {
         atn::D2A_TaskInstanceBase<32, 8>* task = mBoards[2].mLines[i]->GetModel();

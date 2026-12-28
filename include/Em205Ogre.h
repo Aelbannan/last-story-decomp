@@ -62,7 +62,7 @@ public:
     int mHealCircleMoveHpMax;       // +0x1504, label "HealCircleMoveHpMax", percent
     atn::MindowsScopePtr mMindows;  // +0x1508, destroyed at 0x802BA8F0
     int mUnk150C;                   // +0x150C, 0x802B7840, possibly the folder returned by CreateFolder
-    int mUnk1510;                   // +0x1510, 1 if AttackInfo::mUnk40 of the last hit was 1
+    int mUnk1510;                   // +0x1510, 1 if AttackInfo::mDamageSphereNo of the last hit was 1
     boost::scoped_ptr<atn::EffFile> mGm001000a02Eff;  // +0x1514, only in map dg010_02
 };
 

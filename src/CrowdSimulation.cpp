@@ -21,7 +21,7 @@ CrowdSimulation* CrowdSimulation::SetTask(atn::Task* parent, atn::SimpleArray<Cr
 }
 
 CrowdSimulation::CrowdSimulation(atn::Task* parent, atn::SimpleArray<CrowdType>* types)
-    : atn::Task(parent), mUnk48(0), mTypes(types) {
+    : atn::Task(parent), mFileSize(0), mTypes(types) {
     unsigned int count = 0;
     int sceneNo = -1;
     if (GameTask::instance_ != 0) {
@@ -29,9 +29,9 @@ CrowdSimulation::CrowdSimulation(atn::Task* parent, atn::SimpleArray<CrowdType>*
     }
 
     for (unsigned int i = 0; i < mTypes->size(); i++) {
-        if (sceneNo >= 0 && (*mTypes)[i].mUnk18 >= 0 && (*mTypes)[i].mUnk1C > 0 &&
-            (*mTypes)[i].mUnk18 <= (*mTypes)[i].mUnk1C) {
-            if (sceneNo < (*mTypes)[i].mUnk18 || (*mTypes)[i].mUnk1C < sceneNo) {
+        if (sceneNo >= 0 && (*mTypes)[i].mSceneMin >= 0 && (*mTypes)[i].mSceneMax > 0 &&
+            (*mTypes)[i].mSceneMin <= (*mTypes)[i].mSceneMax) {
+            if (sceneNo < (*mTypes)[i].mSceneMin || (*mTypes)[i].mSceneMax < sceneNo) {
                 continue;
             }
         }
@@ -42,20 +42,20 @@ CrowdSimulation::CrowdSimulation(atn::Task* parent, atn::SimpleArray<CrowdType>*
 
     int index = 0;
     for (unsigned int i = 0; i < mTypes->size(); i++) {
-        if (sceneNo >= 0 && (*mTypes)[i].mUnk18 >= 0 && (*mTypes)[i].mUnk1C > 0 &&
-            (*mTypes)[i].mUnk18 <= (*mTypes)[i].mUnk1C) {
-            if (sceneNo < (*mTypes)[i].mUnk18 || (*mTypes)[i].mUnk1C < sceneNo) {
+        if (sceneNo >= 0 && (*mTypes)[i].mSceneMin >= 0 && (*mTypes)[i].mSceneMax > 0 &&
+            (*mTypes)[i].mSceneMin <= (*mTypes)[i].mSceneMax) {
+            if (sceneNo < (*mTypes)[i].mSceneMin || (*mTypes)[i].mSceneMax < sceneNo) {
                 continue;
             }
         }
         for (unsigned int j = 0; j < (*mTypes)[i].mNum; j++) {
             int point = gAIManager->GetRandomMovePoint((*mTypes)[i].mCharaId, 0);
             mPersons[index].mTypeNo = i;
-            mPersons[index].mUnk04 = point;
-            mPersons[index].mUnk08 = point;
-            mPersons[index].mUnk30 = 0;
-            mPersons[index].mUnk24 = atn::Vector3(0.0f, (float)(rand() % 1001) / 1000.0f * 2.0f - 1.0f, 0.0f);
-            mPersons[index].mUnk0C = GameTask::instance_->GetScene()->GetRandomMovePosition(point);
+            mPersons[index].mPoint = point;
+            mPersons[index].mDestPoint = point;
+            mPersons[index].mNpc = 0;
+            mPersons[index].mDirection = atn::Vector3(0.0f, (float)(rand() % 1001) / 1000.0f * 2.0f - 1.0f, 0.0f);
+            mPersons[index].mPosition = GameTask::instance_->GetScene()->GetRandomMovePosition(point);
             mPersons[index].mDPos = atn::Vector3(0.0f, 0.0f, 0.0f);
             index++;
         }
@@ -78,33 +78,33 @@ void CrowdSimulation::LoopExecute() {
 
     for (unsigned int i = 0; i < mPersons.size(); i++) {
         Person& person = mPersons[i];
-        if (person.mUnk04 <= 0) {
+        if (person.mPoint <= 0) {
             continue;
         }
 
-        if (person.mUnk30 == 0) {
-            if (person.mUnk04 == person.mUnk08 || person.mUnk04 <= 0 || person.mUnk08 <= 0) {
-                person.mUnk08 = gAIManager->FindMovePointInDirection(
-                    person.mUnk04, person.mUnk0C, person.mUnk24.y, (*mTypes)[person.mTypeNo].mCharaId, 360.0f,
+        if (person.mNpc == 0) {
+            if (person.mPoint == person.mDestPoint || person.mPoint <= 0 || person.mDestPoint <= 0) {
+                person.mDestPoint = gAIManager->FindMovePointInDirection(
+                    person.mPoint, person.mPosition, person.mDirection.y, (*mTypes)[person.mTypeNo].mCharaId, 360.0f,
                     100.0f, 10000.0f, 0, 1);
-                if (person.mUnk08 != 0 && person.mUnk04 != person.mUnk08) {
-                    int next = scene->GetNextPoint(person.mUnk04, person.mUnk08);
+                if (person.mDestPoint != 0 && person.mPoint != person.mDestPoint) {
+                    int next = scene->GetNextPoint(person.mPoint, person.mDestPoint);
                     person.mDPos = scene->GetRandomMovePosition(next);
-                    person.mUnk24 = (person.mDPos - person.mUnk0C).GetNormalize();
+                    person.mDirection = (person.mDPos - person.mPosition).GetNormalize();
                 }
             } else {
-                float radius = scene->GetMovePointByNo(person.mUnk08)->mRadius;
+                float radius = scene->GetMovePointByNo(person.mDestPoint)->mRadius;
                 float radiusSq = radius * radius;
-                if ((person.mDPos - person.mUnk0C).GetSquareLength() < radiusSq) {
-                    person.mUnk04 = scene->GetNextPoint(person.mUnk04, person.mUnk08);
-                    person.mDPos = scene->GetRandomMovePosition(person.mUnk04);
-                    person.mUnk24 = (person.mDPos - person.mUnk0C).GetNormalize();
+                if ((person.mDPos - person.mPosition).GetSquareLength() < radiusSq) {
+                    person.mPoint = scene->GetNextPoint(person.mPoint, person.mDestPoint);
+                    person.mDPos = scene->GetRandomMovePosition(person.mPoint);
+                    person.mDirection = (person.mDPos - person.mPosition).GetNormalize();
                 } else {
-                    person.mUnk0C += person.mUnk24 * (*mTypes)[person.mTypeNo].mUnk10;
+                    person.mPosition += person.mDirection * (*mTypes)[person.mTypeNo].mMoveSpeed;
                 }
             }
         } else {
-            person.mUnk0C = person.mUnk30->mPosition;
+            person.mPosition = person.mNpc->mPosition;
         }
     }
 }
@@ -115,13 +115,13 @@ void CrowdSimulation::Draw() {}
 bool CrowdSimulation::LoadFile(const char* name) {
     unsigned int size = 0;
     char* data = atn::FileReadBuffer(name, size, false);
-    if (data == 0 || size > sizeof(mUnk4C)) {
+    if (data == 0 || size > sizeof(mFileData)) {
         OSReport("Error reading crowd file '%s'", name);
         atn::FileFreeBuffer(data, false);
         return false;
     }
-    memcpy(mUnk4C, data, size);
-    mUnk48 = size;
+    memcpy(mFileData, data, size);
+    mFileSize = size;
     atn::FileFreeBuffer(data, false);
     return true;
 }

@@ -20,7 +20,7 @@ GameSaveTask::~GameSaveTask() {}
 
 bool GameSaveTask::Query() {
     atn::Loader::sInstance->SetNowLoading(0);
-    if (mUnkD70 != 0 && mUnkD70->mUnk154) {
+    if (mBackground != 0 && mBackground->mIsRunning) {
         return false;
     }
     if (UpdateReadHeaders() == 0) {
@@ -30,102 +30,102 @@ bool GameSaveTask::Query() {
 }
 
 void GameSaveTask::LoopExecute() {
-    if (mUnkD64 == 0) {
+    if (mShowList == 0) {
         return;
     }
 
-    switch (mUnkD6C) {
+    switch (mState) {
         case 0:
-            mUnkD6C = 1;
+            mState = 1;
             break;
 
         case 1:
             if (atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_0) ||
                 atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_26)) {
-                mUnk48 = mUnk48 == 0 ? 16 : mUnk48 - 1;
+                mCursor = mCursor == 0 ? 16 : mCursor - 1;
             } else if (atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_1) ||
                        atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_25)) {
-                mUnk48 = (mUnk48 + 1) % 17;
+                mCursor = (mCursor + 1) % 17;
             }
 
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-                if (!mUnk4C[mUnk48].IsEnable()) {
-                    mUnkD80.GetData()->Save();
-                    mUnk4C[mUnk48].Create(*mUnkD80.GetData(), atn::GetCalenderTime());
-                    memcpy(mUnkD80.GetHeader(), &mUnk4C[mUnk48], sizeof(GameSaveDataHeader));
-                    if (mUnkD70 != 0) {
-                        mUnkD70->Start(mUnkD80, mUnk48, 1);
+                if (!mHeaders[mCursor].IsEnable()) {
+                    mBuffer.GetData()->Save();
+                    mHeaders[mCursor].Create(*mBuffer.GetData(), atn::GetCalenderTime());
+                    memcpy(mBuffer.GetHeader(), &mHeaders[mCursor], sizeof(GameSaveDataHeader));
+                    if (mBackground != 0) {
+                        mBackground->Start(mBuffer, mCursor, 1);
                     }
-                    mUnkD6C = 4;
+                    mState = 4;
                 } else {
-                    mUnkD6C = 2;
-                    mUnkD68 = 0;
+                    mState = 2;
+                    mOverwrite = 0;
                 }
             } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-                mUnkD6C = 3;
+                mState = 3;
             }
             break;
 
         case 2:
             if (atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_26) ||
                 atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_25)) {
-                mUnkD68 = !mUnkD68;
+                mOverwrite = !mOverwrite;
             }
 
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-                mUnkD6C = 1;
-                if (mUnkD68 != 0) {
-                    mUnkD80.GetData()->Save();
-                    mUnk4C[mUnk48].Create(*mUnkD80.GetData(), atn::GetCalenderTime());
-                    memcpy(mUnkD80.GetHeader(), &mUnk4C[mUnk48], sizeof(GameSaveDataHeader));
-                    if (mUnkD70 != 0) {
-                        mUnkD70->Start(mUnkD80, mUnk48, 1);
+                mState = 1;
+                if (mOverwrite != 0) {
+                    mBuffer.GetData()->Save();
+                    mHeaders[mCursor].Create(*mBuffer.GetData(), atn::GetCalenderTime());
+                    memcpy(mBuffer.GetHeader(), &mHeaders[mCursor], sizeof(GameSaveDataHeader));
+                    if (mBackground != 0) {
+                        mBackground->Start(mBuffer, mCursor, 1);
                     }
-                    mUnkD6C = 4;
+                    mState = 4;
                 }
             } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-                mUnkD6C = 1;
+                mState = 1;
             }
             break;
 
         case 4:
-            if (mUnkD70 != 0) {
-                if (!mUnkD70->mUnk154) {
-                    mUnkD6C = 1;
+            if (mBackground != 0) {
+                if (!mBackground->mIsRunning) {
+                    mState = 1;
                 }
             } else {
-                mUnkD6C = 1;
+                mState = 1;
             }
             break;
 
         case 5:
-            if (mUnkD70 != 0) {
-                if (!mUnkD70->mUnk154) {
-                    mUnkD6C = 1;
+            if (mBackground != 0) {
+                if (!mBackground->mIsRunning) {
+                    mState = 1;
                 }
             } else {
-                mUnkD6C = 1;
+                mState = 1;
             }
             break;
     }
 }
 
 void GameSaveTask::Draw() {
-    if (mUnkD64 == 0) {
+    if (mShowList == 0) {
         return;
     }
 
-    DrawSlotList(mUnk4C);
+    DrawSlotList(mHeaders);
 
-    switch (mUnkD6C) {
+    switch (mState) {
         case 2:
             atn::DrawHelper::instance_->DrawD2Rect(180.0f, 180.0f, 0.0f, 200.0f, 200.0f, 0xFF000000);
             atn::DrawHelper::instance_->DrawFont(200.0f, 200.0f, 0.0f, 16.0f, 16.0f, "上書きしますか？",
                                                  0xFFFFFFFF, true, 1, 0.0f, false);
             atn::DrawHelper::instance_->DrawFont(250.0f, 240.0f, 0.0f, 16.0f, 16.0f, "はい",
-                                                 mUnkD68 != 0 ? 0xFFFFFF00 : 0xFFFFFFFF, true, 1, 0.0f, false);
+                                                 mOverwrite != 0 ? 0xFFFFFF00 : 0xFFFFFFFF, true, 1, 0.0f, false);
             atn::DrawHelper::instance_->DrawFont(250.0f, 260.0f, 0.0f, 16.0f, 16.0f, "いいえ",
-                                                 mUnkD68 == 0 ? 0xFFFFFF00 : 0xFFFFFFFF, true, 1, 0.0f, false);
+                                                 mOverwrite == 0 ? 0xFFFFFF00 : 0xFFFFFFFF, true, 1, 0.0f, false);
             break;
 
         case 4:
@@ -137,29 +137,29 @@ void GameSaveTask::Draw() {
 }
 
 void GameSaveTask::StartSave(int slot) {
-    if (mUnkD70 == 0) {
-        mUnkD6C = 1;
+    if (mBackground == 0) {
+        mState = 1;
         return;
     }
 
-    mUnkD80.GetData()->Save();
-    mUnk4C[slot].Create(*mUnkD80.GetData(), atn::GetCalenderTime());
-    memcpy(mUnkD80.GetHeader(), &mUnk4C[slot], sizeof(GameSaveDataHeader));
-    if (mUnkD70 != 0) {
-        mUnkD70->Start(mUnkD80, slot, 1);
+    mBuffer.GetData()->Save();
+    mHeaders[slot].Create(*mBuffer.GetData(), atn::GetCalenderTime());
+    memcpy(mBuffer.GetHeader(), &mHeaders[slot], sizeof(GameSaveDataHeader));
+    if (mBackground != 0) {
+        mBackground->Start(mBuffer, slot, 1);
     }
-    mUnkD6C = 4;
+    mState = 4;
 }
 
 void GameSaveTask::StartDelete(int slot) {
-    if (mUnkD70 == 0) {
-        mUnkD6C = 1;
+    if (mBackground == 0) {
+        mState = 1;
         return;
     }
 
-    if (mUnkD70 != 0) {
-        mUnkD70->ClearSlot(slot);
-        memset(&mUnk4C[slot], 0, sizeof(GameSaveDataHeader));
+    if (mBackground != 0) {
+        mBackground->ClearSlot(slot);
+        memset(&mHeaders[slot], 0, sizeof(GameSaveDataHeader));
     }
-    mUnkD6C = 5;
+    mState = 5;
 }

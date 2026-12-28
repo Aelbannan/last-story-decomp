@@ -781,8 +781,8 @@ void CosEditProtector::DrawContents() {
         }
     }
 
-    int playerType = GetEditChara() != 0 ? GetEditChara()->mUnk4C : -1;
-    CharaTask* chara = GetEditChara() != 0 ? GetEditChara()->mUnk48 : 0;
+    int playerType = GetEditChara() != 0 ? GetEditChara()->mPlayerType : -1;
+    CharaTask* chara = GetEditChara() != 0 ? GetEditChara()->mChara : 0;
     if (chara == 0 && playerType < 0) {
         chara = PlayerManager::instance_->GetCharaTop();
         playerType = db::GetPlayerTypeFromCharaId(chara->mCharaId);
@@ -907,7 +907,7 @@ void CosEditProtector::DrawContents() {
             mCampCharaSelect2->SetTimerStep(1.0f);
             if (mMoveDirection == 0) {
                 atn::Vector3 position =
-                    atn::RenderManager::instance_->GetScreenPosition(mCurrentChara->mMoveTarget + mCurrentChara->mUnk4A0);
+                    atn::RenderManager::instance_->GetScreenPosition(mCurrentChara->mMoveTarget + mCurrentChara->mOffsetTarget);
                 position.x -= 4.0f;
                 if (mIsColorPage == 0) {
                     position.y = 220.0f;
@@ -942,7 +942,7 @@ void CosEditProtector::DrawContents() {
     }
 
     if (mCampSort != 0) {
-        int type = GetEditChara() != 0 ? GetEditChara()->mUnk4C : -1;
+        int type = GetEditChara() != 0 ? GetEditChara()->mPlayerType : -1;
         mCampSort->FreezeTask();
         if (mState == 2 || mState == 3) {
             atn::D2ARect rect;
@@ -1014,7 +1014,7 @@ void CosEditProtector::DrawContents() {
     if (IsWaiting()) {
         gMenuCommonTask->fn_804A65A0(gGameTextList->GetText(269));
     }
-    if (IsActivePage() && mCampTask->mCameraFrame >= 25.0f && GetEditChara() != 0 && GetEditChara()->mUnk48 != 0) {
+    if (IsActivePage() && mCampTask->mCameraFrame >= 25.0f && GetEditChara() != 0 && GetEditChara()->mChara != 0) {
         float offset = 60.0f * gMenuCommonTask->GetOpenRate();
         gMenuCommonTask->AddButtonHint(16, atn::Vector3(0.0f, -offset, 0.0f), 0);
     }
@@ -1193,7 +1193,7 @@ void CosEditProtector::ExecutePage() {
             }
             if (move != 0) {
                 NewCampTask::Member* chara = GetNextMember(move);
-                if (chara != 0 && chara->mPlayerType != mCurrentChara->mUnk4C) {
+                if (chara != 0 && chara->mPlayerType != mCurrentChara->mPlayerType) {
                     ChangeMember(chara, move);
                     PlaySystemSe(10);
                 }
@@ -1269,15 +1269,15 @@ void CosEditProtector::ChangeState(int value) {
         case 2:
             fn_801CE5B0(2, 1);
             mUnkFC = 0;
-            ListArmors(GetEditChara()->mUnk4C);
-            SetCursorToEquipArmor(GetEditChara()->mUnk4C, mSlot, mCursor, mTop, 1);
+            ListArmors(GetEditChara()->mPlayerType);
+            SetCursorToEquipArmor(GetEditChara()->mPlayerType, mSlot, mCursor, mTop, 1);
             fn_801E6714();
             break;
         case 3:
             fn_801CE5B0(3, 1);
             mUnkFC = 0;
-            ListWeapons(GetEditChara()->mUnk4C, mSlot);
-            SetCursorToEquipWeapon(GetEditChara()->mUnk4C, mSlot, mCursor, mTop, 1);
+            ListWeapons(GetEditChara()->mPlayerType, mSlot);
+            SetCursorToEquipWeapon(GetEditChara()->mPlayerType, mSlot, mCursor, mTop, 1);
             fn_801E6B10();
             break;
         case 4:
@@ -1329,7 +1329,7 @@ void CosEditProtector::ChangeState(int value) {
             break;
         case 8: {
             fn_801CE5B0(7, 1);
-            int playerType = GetEditChara()->mUnk4C;
+            int playerType = GetEditChara()->mPlayerType;
             Inventory::ColorSet* colors = &Inventory::instance_->mColors[playerType];
             int index = GetColorPosition(colors->mColorNos[GetPaletteColorIndex(mPaletteCursor)]);
             mColorColumn = index % 8;
@@ -1344,10 +1344,10 @@ void CosEditProtector::ChangeState(int value) {
             mUnkFC = 1;
             mTop = 0;
             CharaStatus* status;
-            if (GetEditChara()->mUnk48 != 0) {
-                status = &GetEditChara()->mUnk48->mStatus;
+            if (GetEditChara()->mChara != 0) {
+                status = &GetEditChara()->mChara->mStatus;
             } else {
-                int playerType = GetEditChara()->mUnk4C;
+                int playerType = GetEditChara()->mPlayerType;
                 status = &Inventory::instance_->mStatus[playerType];
             }
             int index = GetEffectPosition(status->mArmorEffect - 1);
@@ -1429,13 +1429,13 @@ void CosEditProtector::SetEquipItem(int playerType, atn::D2A_Task* task, int slo
 void CosEditProtector::RefreshPage() {
     switch (mState) {
         case 2:
-            ListArmors(GetEditChara()->mUnk4C);
-            SetCursorToEquipArmor(GetEditChara()->mUnk4C, mSlot, mCursor, mTop, 1);
+            ListArmors(GetEditChara()->mPlayerType);
+            SetCursorToEquipArmor(GetEditChara()->mPlayerType, mSlot, mCursor, mTop, 1);
             fn_801E6714();
             break;
         case 3:
-            ListWeapons(GetEditChara()->mUnk4C, mSlot);
-            SetCursorToEquipWeapon(GetEditChara()->mUnk4C, mSlot, mCursor, mTop, 1);
+            ListWeapons(GetEditChara()->mPlayerType, mSlot);
+            SetCursorToEquipWeapon(GetEditChara()->mPlayerType, mSlot, mCursor, mTop, 1);
             fn_801E6B10();
             break;
         case 5:

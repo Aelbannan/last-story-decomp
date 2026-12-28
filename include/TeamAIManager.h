@@ -54,13 +54,13 @@ private:
         if (parent == 0) {
             parent = &mRoot;
         }
-        team->mUnk00 = parent;
+        team->mParent = parent;
         team->mPrev = 0;
-        team->mNext = parent->mUnk04;
-        if (parent->mUnk04 != 0) {
-            parent->mUnk04->mPrev = team;
+        team->mNext = parent->mFirstChild;
+        if (parent->mFirstChild != 0) {
+            parent->mFirstChild->mPrev = team;
         }
-        parent->mUnk04 = team;
+        parent->mFirstChild = team;
     }
 
     static int mUnk8087FA04;  // cleared by the constructor

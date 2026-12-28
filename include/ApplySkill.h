@@ -20,14 +20,14 @@ namespace Battle {
 // Factors for what a skill does, sizeof 0x18. The type name and that of gNullFactor are in LastWorld_tools.rso, the
 // member names are descriptive.
 struct ApplyFactor {
-    ApplyFactor() : mUnk00(1), mUnk04(1.0f), mUnk08(1.0f), mUnk0C(0), mUnk10(1.0f), mUnk14(0) {}
+    ApplyFactor() : mComboCount(1), mAttackPowerRate(1.0f), mUnk08(1.0f), mUnk0C(0), mDamageRate(1.0f), mIsBoss(0) {}
 
-    int mUnk00;    // +0x00, number of hits: each one after the first makes the skill stronger
-    float mUnk04;  // +0x04, 80 % of the damage depend on it
-    float mUnk08;  // +0x08
-    int mUnk0C;    // +0x0C, a tenth of it is added to the damage
-    float mUnk10;  // +0x10, factor for the whole damage
-    int mUnk14;    // +0x14, 1: the defense counts although the skill ignores it
+    int mComboCount;         // +0x00, number of hits: each one after the first makes the skill stronger
+    float mAttackPowerRate;  // +0x04, 80 % of the damage depend on it
+    float mUnk08;            // +0x08
+    int mUnk0C;              // +0x0C, a tenth of it is added to the damage
+    float mDamageRate;       // +0x10, factor for the whole damage
+    int mIsBoss;             // +0x14, 1: the defense counts although the skill ignores it
 };
 
 extern ApplyFactor gNullFactor;  // 0x807C6B90: the values without a factor
@@ -36,12 +36,12 @@ extern ApplyFactor gNullFactor;  // 0x807C6B90: the values without a factor
 
 // Parameter of the events 6 (item) and 7 (skill) of the EventHookList, sizeof 0x18. The name is descriptive.
 struct DefeatEvent {
-    CharaTask* mAttacker;   // +0x00
-    CharaTask* mTarget;     // +0x04
-    int mSkill;             // +0x08
-    unsigned int mFlags;    // +0x0C
-    int mDefeated;          // +0x10
-    float mUnk14;           // +0x14, Battle::ApplyFactor::mUnk04, not set for an item
+    CharaTask* mAttacker;    // +0x00
+    CharaTask* mTarget;      // +0x04
+    int mSkill;              // +0x08
+    unsigned int mFlags;     // +0x0C
+    int mDefeated;           // +0x10
+    float mAttackPowerRate;  // +0x14, Battle::ApplyFactor::mAttackPowerRate, not set for an item
 };
 
 // The flags are the same everywhere: 0x8 the target guards, 0x20 no condition, 0x100000 no attribute, 0x800000 to

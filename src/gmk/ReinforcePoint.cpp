@@ -195,7 +195,7 @@ int ReinforcePoint::ScriptTrigger(ScriptParam* param) {
 }
 
 bool ReinforcePoint::IsActive() {
-    return mState >= 2 && mPoint->mUnk7C != 0;
+    return mState >= 2 && mPoint->mEnable != 0;
 }
 
 int ReinforcePoint::GetInfo(int kind) {

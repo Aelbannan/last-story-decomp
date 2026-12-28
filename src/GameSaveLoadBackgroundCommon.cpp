@@ -8,7 +8,7 @@
 #include <string.h>
 
 GameSaveLoadBackgroundCommon::GameSaveLoadBackgroundCommon(atn::Task* parent)
-    : atn::Task(parent), mUnk148(false), mSize(0), mUnk150(0), mUnk154(false) {}
+    : atn::Task(parent), mIsSave(false), mSize(0), mWriteBuffer(0), mIsRunning(false) {}
 
 int GameSaveLoadBackgroundCommon::GetLastError() const {
     if (atn::NandManager::instance_ != 0) {
@@ -25,24 +25,24 @@ void GameSaveLoadBackgroundCommon::ClearSlot(int slot) {
     if (atn::NandManager::instance_ != 0) {
         int error;
         StartTransfer(1);
-        atn::NandManager::instance_->SaveRequest(name, mUnk150, sizeof(GameSaveWriteBuffer), offset, error);
+        atn::NandManager::instance_->SaveRequest(name, mWriteBuffer, sizeof(GameSaveWriteBuffer), offset, error);
     }
 }
 
 void GameSaveLoadBackgroundCommon::StartTransfer(int allocate) {
-    mUnk154 = true;
+    mIsRunning = true;
 
     if (allocate) {
-        mUnk150 = new (MEMORY_TAG_1, "", "", 0) char[sizeof(GameSaveWriteBuffer)];
-        memset(mUnk150, 0, sizeof(GameSaveWriteBuffer));
+        mWriteBuffer = new (MEMORY_TAG_1, "", "", 0) char[sizeof(GameSaveWriteBuffer)];
+        memset(mWriteBuffer, 0, sizeof(GameSaveWriteBuffer));
     }
 }
 
 void GameSaveLoadBackgroundCommon::EndTransfer() {
-    mUnk154 = false;
+    mIsRunning = false;
 
-    if (mUnk150) {
-        delete[] mUnk150;
-        mUnk150 = 0;
+    if (mWriteBuffer) {
+        delete[] mWriteBuffer;
+        mWriteBuffer = 0;
     }
 }

@@ -176,7 +176,7 @@ void Em303KrakenFoot::ReadParameter(const char* str, unsigned int len) {
 void Em303KrakenFoot::LoopExecute() {
     SelectTarget();
     mActionTimer++;
-    if (mAIData.mUnkC0 == 0 || mTarget == 0) {
+    if (mAIData.mBattleMode == 0 || mTarget == 0) {
         SetControlMode(3);
     } else {
         switch (mActionMode) {
@@ -292,7 +292,7 @@ void Em303KrakenFoot::Damaged(AttackInfo& info, int a) {
     if (mActionMode == 7 || mActionMode == 10) {
         return;
     }
-    if (info.mUnk44 == 1 && info.mSkill != 0 && info.mSkill->mId != 507 && info.mSkill->mId != 508) {
+    if (info.mKind == 1 && info.mSkill != 0 && info.mSkill->mId != 507 && info.mSkill->mId != 508) {
         return;
     }
     ApplyDamage(info);
@@ -369,7 +369,7 @@ void Em303KrakenFoot::UpdateMove() {
     atn::Vector3 rotation = mRotation;
     if (mCtrlMode == 7) {
         mPointMove.Update();
-        atn::Vector3 move = mPointMove.mUnk58;
+        atn::Vector3 move = mPointMove.mMoveVector;
         power = move.GetLength();
         if (power > 0.0001f) {
             rotation = atn::GetRotationFromDirection(move.GetNormalize());

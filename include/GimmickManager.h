@@ -53,6 +53,7 @@ class CharaTask;
 class GimmickCommon;
 
 // sizeof 0x90 (allocation in 0x803EDFBC). Constructor 0x803EE024, instance pointer 0x8087F4A0.
+// The names of the members are descriptive, unless a comment says something else.
 class GimmickManager : public atn::Task {
 public:
     explicit GimmickManager(atn::Task* parent);
@@ -81,18 +82,18 @@ public:
 
 private:
     GimmickCommon* mHead;                        // +0x48
-    unsigned int mCount;                           // +0x4C
-    int mSeTableArg0;                              // +0x50, arguments of the last LoadSeTable call
-    int mSeTableArg1;                              // +0x54
-    int mSeTableArg2;                              // +0x58
-    atn::SimpleVector<gmk::SeTable> mSeTable;      // +0x5C
-    atn::Task* mLoadSeTableTask;                   // +0x68, a LoadSeTableTask (0x803EEB78)
-    int mSeTableLoading;                           // +0x6C
-    atn::MindowsScopePtr mFolder;                  // +0x70
-    atn::MindowsFolder* mUnk74;                    // +0x74, folder returned by CreateFolder
-    atn::SimpleArray<atn::MindowsFolder*> mUnk78;  // +0x78, 68 folders "gm%03d", created on demand
-    GimmickCommon* mUnk80;                       // +0x80, gimmick with id 63000
-    GimmickCommon* mUnk84;                       // +0x84, gimmick with id 18000
+    unsigned int mCount;                                 // +0x4C
+    int mSeTableArg0;                                    // +0x50, arguments of the last LoadSeTable call
+    int mSeTableArg1;                                    // +0x54
+    int mSeTableArg2;                                    // +0x58
+    atn::SimpleVector<gmk::SeTable> mSeTable;            // +0x5C
+    atn::Task* mLoadSeTableTask;                         // +0x68, a LoadSeTableTask (0x803EEB78)
+    int mSeTableLoading;                                 // +0x6C
+    atn::MindowsScopePtr mFolder;                        // +0x70
+    atn::MindowsFolder* mMindowsFolder;                  // +0x74, folder returned by CreateFolder
+    atn::SimpleArray<atn::MindowsFolder*> mKindFolders;  // +0x78, 68 folders "gm%03d", created on demand
+    GimmickCommon* mSavePoint;                   // +0x80, gimmick with id 63000
+    GimmickCommon* mDropItem;                    // +0x84, gimmick with id 18000
     int mState;                                    // +0x88
     int mUnk8C;                                    // +0x8C, unknown: not initialised
 };

@@ -119,11 +119,11 @@ void Em205Ogre::Draw() { DrawRegister(); }
 
 int Em205Ogre::PreDamaged(AttackInfo& info) {
     mUnk1510 = 0;
-    if (info.mUnk40 == 1) {
-        info.mUnk0C |= 0x80;
+    if (info.mDamageSphereNo == 1) {
+        info.mFlags |= 0x80;
         mUnk1510 = 1;
     } else if (mActionMode == 9 && mAction.mState <= 1) {
-        info.mUnk10 *= 0.0f;
+        info.mForce *= 0.0f;
     }
     return true;
 }
@@ -184,7 +184,7 @@ void Em205Ogre::SetActionMode(int mode) {
             mTarget = mAIData.mTarget;
             mAIData.mPointMove.SetTarget(mTarget, mPosition, 0);
             float distance = MAX(3.0f * mCollisionRadius, mAttackDistance);
-            mAIData.mPointMove.mUnk28 = 0.8f * distance;
+            mAIData.mPointMove.mGoalDistance = 0.8f * distance;
             mAIData.mPointMove.Start();
             mAction.mEnableControlMotion = 1;
             SetControlMode(2);
@@ -207,7 +207,7 @@ void Em205Ogre::SetActionMode(int mode) {
         case 11:
             if (mHealCircle != 0) {
                 mAIData.mPointMove.SetPosition(mHealCircle->mPosition, mPosition, 0.0f, 8);
-                mAIData.mPointMove.mUnk28 = 0.75f * mHealCircle->GetRadius();
+                mAIData.mPointMove.mGoalDistance = 0.75f * mHealCircle->GetRadius();
                 mAIData.mPointMove.Start();
                 mGoToHealCircle = 1;
             } else {
@@ -263,7 +263,7 @@ void Em205Ogre::UpdateActionMode() {
             SetControlMode(2);
         }
     }
-    if (IsUnkD() && mAIData.mUnkC0 != 0) {
+    if (IsUnkD() && mAIData.mBattleMode != 0) {
         if (mGoToHealCircle == 0) {
             if (IsHealCircleMove()) {
                 SetActionMode(11);
@@ -356,10 +356,10 @@ void Em205Ogre::UpdateAction() {
             case 8:
             case 11: {
                 mAIData.mPointMove.Update();
-                if (mAIData.mPointMove.mUnk2C != 0) {
+                if (mAIData.mPointMove.mIsStopped != 0) {
                     mAction.mUnk10_80 = 1;
                 }
-                atn::Vector3 move = mAIData.mPointMove.mUnk58;
+                atn::Vector3 move = mAIData.mPointMove.mMoveVector;
                 distance = move.GetSquareLength();
                 if (distance > 0.0001f) {
                     rotation = atn::GetRotationFromDirection(move.GetNormalize());

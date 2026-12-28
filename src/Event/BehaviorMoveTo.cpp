@@ -20,7 +20,7 @@ int BehaviorMoveTo::Notify(Action* action, int mode) {
             float velocity = action->GetParamFloat(5);
             CharaPointMove* pointMove = &actor->GetChara()->mAIData.mPointMove;
             pointMove->SetPosition(vec, actor->GetChara()->mPosition, 0.0f, 8);
-            pointMove->mUnk28 = velocity;
+            pointMove->mGoalDistance = velocity;
             pointMove->Start();
             actor->SetHasArrived(0);
         }
@@ -48,11 +48,11 @@ int BehaviorMoveTo::Update(Action* action) {
     Vector3 localVec = chara->mRotation;
     float scale = 0.0f;
     CharaPointMove* pointMove = &chara->mAIData.mPointMove;
-    if (pointMove->mUnk2C != 0 || actor->GetHasArrived() == 1) {
+    if (pointMove->mIsStopped != 0 || actor->GetHasArrived() == 1) {
         actor->SetHasArrived(1);
     } else {
         pointMove->Update();
-        Vector3 cur = pointMove->mUnk58;
+        Vector3 cur = pointMove->mMoveVector;
         scale = cur.GetLength();
         if (scale > 1.0f) {
             scale = 1.0f;

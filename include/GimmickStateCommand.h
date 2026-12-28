@@ -14,6 +14,7 @@ class GimmickCommon;
 
 // Child task that runs the commands attached to a gimmick's state. sizeof 0x160 (allocation in 0x803F1310,
 // which inlines the constructor). Vtable 0x8078CB48, destructor 0x803F1474.
+// The names of the members are descriptive, unless a comment says something else.
 class GimmickStateCommand : public atn::Task {
 public:
     // Inlined in 0x803F1310.
@@ -36,9 +37,9 @@ public:
 
     GimmickCommon* mGimmick;  // +0x48
     int mState;               // +0x4C, last state of the gimmick
-    int mUnk50;               // +0x50, 1; 0 stops everything
-    int mUnk54;               // +0x54, 1; 0 starts no new sounds
-    int mUnk58;               // +0x58, set to 1 when the state of the gimmick is forced
+    int mEnabled;             // +0x50, 1; 0 stops everything
+    int mSeEnabled;           // +0x54, 1; 0 starts no new sounds
+    int mForceFrame;          // +0x58, set to 1 when the state of the gimmick is forced
     atn::static_vector<Command, 16> mCommands;  // +0x5C
 };
 

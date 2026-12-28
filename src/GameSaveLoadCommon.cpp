@@ -27,7 +27,7 @@ static const char* const sSaveFilename = "savedata.dat";
 static const char* const sBannerFilename = "banner.bin";
 
 GameSaveLoadCommon::GameSaveLoadCommon(atn::Task* parent)
-    : atn::Task(parent), mUnk48(0), mUnkC84(0), mUnkC88(0), mUnkC8C(0), mUnkD60(0), mUnkD64(1) {}
+    : atn::Task(parent), mCursor(0), mReadState(0), mReadSlot(0), mLastSlot(0), mHasHeaders(0), mShowList(1) {}
 
 GameSaveLoadCommon::~GameSaveLoadCommon() {}
 
@@ -157,13 +157,13 @@ void GameSaveLoadCommon::ReadSaveDataList() {
             if (result == offset) {
                 result = NANDRead(&info, header, sizeof(header));
                 if (result > 0) {
-                    memcpy(&mUnk4C[i], header, sizeof(GameSaveDataHeader));
+                    memcpy(&mHeaders[i], header, sizeof(GameSaveDataHeader));
                 }
                 NANDSimpleSafeClose(&info);
             }
         }
     }
-    mUnkD60 = 1;
+    mHasHeaders = 1;
 }
 
 void GameSaveLoadCommon::StartReadHeaders(int slot) {
@@ -171,42 +171,42 @@ void GameSaveLoadCommon::StartReadHeaders(int slot) {
         return;
     }
 
-    mUnkC84 = 1;
+    mReadState = 1;
     if (slot >= 0) {
-        mUnkC88 = slot;
-        mUnkC8C = slot;
+        mReadSlot = slot;
+        mLastSlot = slot;
     } else {
-        mUnkC8C = SLOT_MAX - 1;
-        mUnkC88 = 0;
+        mLastSlot = SLOT_MAX - 1;
+        mReadSlot = 0;
         gHasCheckPoint = 0;
         gHasSaveData = 0;
     }
-    mUnkD60 = 0;
+    mHasHeaders = 0;
 }
 
 int GameSaveLoadCommon::UpdateReadHeaders() {
-    switch (mUnkC84) {
+    switch (mReadState) {
     case 0:
         return 0;
     case 1: {
         char name[0x100];
         int offset;
         int error;
-        memset(mUnkCA0, 0, sizeof(mUnkCA0));
+        memset(mHeaderBuffer, 0, sizeof(mHeaderBuffer));
         GetSaveFilename(name, offset, -1);
         if (atn::NandManager::instance_ != 0) {
             atn::NandManager::instance_->OpenRequest(name, error);
         }
-        mUnkC84 = 2;
+        mReadState = 2;
         break;
     }
     case 2: {
         int error = 0;
         if (atn::NandManager::instance_ == 0 || !atn::NandManager::instance_->IsProcessing(error)) {
             if (error == 0) {
-                mUnkC84 = 3;
+                mReadState = 3;
             } else {
-                mUnkC84 = 7;
+                mReadState = 7;
             }
         }
         break;
@@ -215,20 +215,20 @@ int GameSaveLoadCommon::UpdateReadHeaders() {
         char name[0x100];
         int offset;
         int error;
-        GetSaveFilename(name, offset, mUnkC88);
+        GetSaveFilename(name, offset, mReadSlot);
         if (atn::NandManager::instance_ != 0) {
-            atn::NandManager::instance_->ReadRequest(mUnkCA0, sizeof(mUnkCA0), offset, error);
+            atn::NandManager::instance_->ReadRequest(mHeaderBuffer, sizeof(mHeaderBuffer), offset, error);
         }
-        mUnkC84 = 4;
+        mReadState = 4;
         break;
     }
     case 4: {
         int error = 0;
         if (atn::NandManager::instance_ == 0 || !atn::NandManager::instance_->IsProcessing(error)) {
             if (error == 0) {
-                memcpy(&mUnk4C[mUnkC88], mUnkCA0, sizeof(GameSaveDataHeader));
-                if (mUnk4C[mUnkC88].IsEnable()) {
-                    if (mUnkC88 == 0) {
+                memcpy(&mHeaders[mReadSlot], mHeaderBuffer, sizeof(GameSaveDataHeader));
+                if (mHeaders[mReadSlot].IsEnable()) {
+                    if (mReadSlot == 0) {
                         if (gIsCheckPointBroken == 0) {
                             gHasCheckPoint = 1;
                         }
@@ -236,14 +236,14 @@ int GameSaveLoadCommon::UpdateReadHeaders() {
                         gHasSaveData = 1;
                     }
                 }
-                mUnkC88++;
-                if (mUnkC88 <= mUnkC8C) {
-                    mUnkC84 = 3;
+                mReadSlot++;
+                if (mReadSlot <= mLastSlot) {
+                    mReadState = 3;
                 } else {
-                    mUnkC84 = 5;
+                    mReadState = 5;
                 }
             } else {
-                mUnkC84 = 7;
+                mReadState = 7;
             }
         }
         break;
@@ -253,17 +253,17 @@ int GameSaveLoadCommon::UpdateReadHeaders() {
         if (atn::NandManager::instance_ != 0) {
             atn::NandManager::instance_->CloseRequest(error);
         }
-        mUnkC84 = 6;
+        mReadState = 6;
         break;
     }
     case 6: {
         int error = 0;
         if (atn::NandManager::instance_ == 0 || !atn::NandManager::instance_->IsProcessing(error)) {
             if (error == 0) {
-                mUnkC84 = 0;
-                mUnkD60 = 1;
+                mReadState = 0;
+                mHasHeaders = 1;
             } else {
-                mUnkC84 = 7;
+                mReadState = 7;
             }
         }
         break;
@@ -272,7 +272,7 @@ int GameSaveLoadCommon::UpdateReadHeaders() {
         return 0;
     }
 
-    if (mUnkC88 < mUnkC8C) {
+    if (mReadSlot < mLastSlot) {
         atn::Loader::sInstance->SetNowLoading(0);
     }
     return 1;
@@ -300,6 +300,6 @@ void GameSaveLoadCommon::DrawSlotList(const GameSaveDataHeader* headers) {
                     header.mTime.mday, header.mTime.hour, header.mTime.min, header.mTime.sec, mapName);
         }
         atn::DrawHelper::instance_->DrawFont(100.0f, 80.0f + 18.0f * i, 0.0f, 16.0f, 16.0f, text,
-                                             i == mUnk48 ? 0xFFFFFF00 : 0xFFFFFFFF, true, 1, 0.0f, false);
+                                             i == mCursor ? 0xFFFFFF00 : 0xFFFFFFFF, true, 1, 0.0f, false);
     }
 }

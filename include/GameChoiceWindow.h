@@ -7,6 +7,7 @@
 #include "atn/Task.h"
 
 // sizeof 0x88. Constructor 0x803B434C, destructor 0x803B443C, vtable 0x8078B4D0.
+// The names of the members are descriptive, unless a comment says something else.
 class GameChoiceWindow : public atn::Task {
 public:
     enum { CHOICE_MAX = 4 };
@@ -59,7 +60,7 @@ public:
     int mTime;                     // +0x74, frames since the change of the state
     int mState;                    // +0x78
     int mAnswer;                   // +0x7C, -1 for none
-    int mUnk80;                    // +0x80, set to 1 by 0x803B4C38
+    int mChoiceNum;                // +0x80, set to 1 by 0x803B4C38
     int mStickFree;                // +0x84, the stick has been let go since the window opened
 };
 

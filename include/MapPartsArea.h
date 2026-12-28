@@ -16,6 +16,7 @@ class MapPartsRain;
 struct MapArea;
 
 // Scene areas of a map (part type 6). sizeof 0x70 (allocation in 0x80491F94), primary vtable 0x80790218.
+// The names of the members are descriptive, unless a comment says something else.
 class MapPartsArea : public MapPartsBase {
 public:
     // Colour of a model of the map, sizeof 0x14.
@@ -48,7 +49,7 @@ public:
     const std::vector<MapArea*>& GetAreas() const { return mAreas; }  // inlined in 0x805B739C, name descriptive
     MapArea* GetArea(unsigned int index) const { return mAreas[index]; }           // inlined there too, name descriptive
     std::vector<MapArea*> mAreas;  // +0x58
-    int mUnk64;                 // +0x64: set once mFile is read
+    int mIsRead;                // +0x64: set once mFile is read
     unsigned int mNameCrc;      // +0x68: crc32 of the file name
 };
 

@@ -133,7 +133,7 @@ void Cannonball::Start() {
 }
 
 void Cannonball::LoopExecute() {
-    if (mPoint->mUnk7C == 0) {
+    if (mPoint->mEnable == 0) {
         return;
     }
     if (GameTask::Order() != 0) {
@@ -288,7 +288,7 @@ void Cannonball::LoopExecute() {
 }
 
 void Cannonball::Draw() {
-    if (mPoint->mUnk7C == 0) {
+    if (mPoint->mEnable == 0) {
         return;
     }
     if (GameTask::instance_ != 0 && GameTask::instance_->mState >= 8 && GameTask::instance_->mState <= 11) {
@@ -424,7 +424,7 @@ int Cannonball::ScriptTrigger(ScriptParam* param) {
 }
 
 bool Cannonball::IsActive() {
-    return mPoint->mUnk7C != 0 && mCarrier == 0 && mVisible != 0;
+    return mPoint->mEnable != 0 && mCarrier == 0 && mVisible != 0;
 }
 
 void Cannonball::Operate(CharaTask* chara) {

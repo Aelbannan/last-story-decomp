@@ -289,7 +289,7 @@ void Em301LShade::LoopExecute() {
     if (mActionMode != 8) {
         mTarget = mAIData.mTarget;
     }
-    if (mAIData.mUnkC0 == 0 || mAIData.mTarget == 0) {
+    if (mAIData.mBattleMode == 0 || mAIData.mTarget == 0) {
         SetControlMode(3);
         mActionTimer++;
         if (mActionMode == 7) {
@@ -342,9 +342,9 @@ void Em301LShade::LoopExecute() {
         MapTask* map = GameTask::instance_->GetCurrentMap();
         if (map != 0) {
             int level = mBattleState == 3 ? 0 : 1;
-            if (level != map->GetUnk0E0()) {
+            if (level != map->GetCameraLevel()) {
                 map->SetCameraLevel(level, 20, -1, 0);
-                map->mUnk0E8 = level;
+                map->mDefaultCameraLevel = level;
             }
         }
     }
@@ -461,10 +461,10 @@ void Em301LShade::Damaged(AttackInfo& info, int a) {
         return;
     }
     if (mBattleState != 1 || mActionMode == 9 || mActionMode == 6 || mActionMode == 7 || mActionMode == 12) {
-        info.mUnk64.mAmount = 0;
-        info.mUnk90 = 1;
-        info.mUnk84 = 2;
-        info.mUnk8C = 0;
+        info.mResult.mAmount = 0;
+        info.mIsPopupShown = 1;
+        info.mEffectKind = 2;
+        info.mIsHateAdded = 0;
         return;
     }
     if (info.mSkill->mAttributes[0] > 0.0f) {
@@ -518,23 +518,23 @@ void Em301LShade::Damaged(AttackInfo& info, int a) {
         }
     }
     if (isHit == 0) {
-        info.mUnk64.mAmount = 0;
-        info.mUnk90 = 1;
-        info.mUnk84 = 2;
-        info.mUnk8C = 0;
+        info.mResult.mAmount = 0;
+        info.mIsPopupShown = 1;
+        info.mEffectKind = 2;
+        info.mIsHateAdded = 0;
         if (mAttackMissNotifyFlag.mType >= 0 && GetEventFlag(mAttackMissNotifyFlag) == 0) {
             SetEventFlag(mAttackMissNotifyFlag, 1);
         }
     } else {
-        atn::Vector3 position = info.mUnk1C;
-        info.mUnk1C = mDamageSpheres[info.mUnk40].mPosition;
-        info.mUnk1C += info.mUnk28 * mDamageSpheres[info.mUnk40].mRadius;
-        info.mUnk1C.y += mDamageSpheres[info.mUnk40].mRadius;
-        info.mUnk50 |= 0x10;
-        info.mUnk10 *= 0.0f;
+        atn::Vector3 position = info.mHitPosition;
+        info.mHitPosition = mDamageSpheres[info.mDamageSphereNo].mPosition;
+        info.mHitPosition += info.mDirection * mDamageSpheres[info.mDamageSphereNo].mRadius;
+        info.mHitPosition.y += mDamageSpheres[info.mDamageSphereNo].mRadius;
+        info.mIgnoreFlags |= 0x10;
+        info.mForce *= 0.0f;
         ApplyDamage(info);
         DamagedSub(info);
-        info.mUnk1C = position;
+        info.mHitPosition = position;
     }
 }
 
@@ -779,7 +779,7 @@ int Em301LShade::SelectAttack() {
 }
 
 int Em301LShade::UpdateHiddenWait() {
-    if (mAIData.mUnkC0 == 1) {
+    if (mAIData.mBattleMode == 1) {
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             player->mAIData.mTarget = 0;
             player->mAIData.mPrevTarget = 0;
@@ -789,7 +789,7 @@ int Em301LShade::UpdateHiddenWait() {
             }
         }
     }
-    mAIData.mUnkC0 = 0;
+    mAIData.mBattleMode = 0;
     mUnk54C |= 0x2000;
     if (mBattleStateTimer == 0) {
         StartDisappear();
@@ -803,7 +803,7 @@ int Em301LShade::UpdateHiddenWait() {
         mBattleStateTimer = 390;
     }
     if (mBattleStateTimer > 450) {
-        mAIData.mUnkC0 = 1;
+        mAIData.mBattleMode = 1;
         mUnk54C &= ~0x2000;
         mBattleState = 0;
         mBattleStateTimer = 0;
@@ -936,7 +936,7 @@ void Em301LShade::UpdateRoar() {
     if (mActionTimer == 70) {
         GameTask::instance_->SetShake(40, 1.0f, 1.0f);
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-            if (!player->IsUnkI() && player->mAIData.mUnkC0 == 1) {
+            if (!player->IsUnkI() && player->mAIData.mBattleMode == 1) {
                 player->StartStaggerControl(40, 0);
             }
         }
@@ -1127,7 +1127,7 @@ int Em301LShade::CollectAbsorbTargets() {
     }
     for (unsigned int i = 0; i < mReinforceChara.size(); i++) {
         CharaTask* chara = mReinforceChara[i];
-        if (!chara->IsUnkI() && chara->mAIData.mUnkC0 != 0) {
+        if (!chara->IsUnkI() && chara->mAIData.mBattleMode != 0) {
             element.mChara = chara;
             element.mStartPosition = chara->GetModel()->GetNodeMatrix("hips")->GetTranslation();
             element.mPosition = element.mStartPosition;
@@ -1178,7 +1178,7 @@ void Em301LShade::ReviveReinforcements(int phase) {
         chara->ResumeTask();
         chara->mStatus.ResetHpMp();
         chara->mActionMode = 0;
-        chara->mAIData.mUnkC0 = 1;
+        chara->mAIData.mBattleMode = 1;
         chara->fn_8015495C(0, 1, 1, 1);
         chara->mPosition = point->mPosition;
         chara->mRotation = atn::Vector3(0.0f, point->mRotationY, 0.0f);
@@ -1194,7 +1194,7 @@ void Em301LShade::ReviveReinforcements(int phase) {
 int Em301LShade::IsAllShadesDead() {
     for (unsigned int i = 0; i < mReinforceChara.size(); i++) {
         CharaTask* chara = mReinforceChara[i];
-        if (!chara->IsUnkI() && chara->mAIData.mUnkC0 == 1) {
+        if (!chara->IsUnkI() && chara->mAIData.mBattleMode == 1) {
             return 0;
         }
     }

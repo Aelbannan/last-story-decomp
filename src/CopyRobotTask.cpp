@@ -43,10 +43,10 @@ static inline int ResolveCharaId(int charaId) {
 
 CopyRobotTask::CopyRobotTask(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, ResolveCharaId(point->mCharaId)),
-      mUnk14B0(0),
-      mUnk14B4(0),
-      mUnk14B8(0),
-      mUnk14D4(db::GetMotionIdFromMotionName) {
+      mCopyMode(0),
+      mCopyChara(0),
+      mDoppelGanger(0),
+      mExtraMotionSet(db::GetMotionIdFromMotionName) {
     mUnk54C |= 0x2000;
     mUnk14BC.LoadRequest("/effect/ef_bu016.efp");
     mUnk14C8.LoadRequest("/effect/ef_bu017.efp");
@@ -54,18 +54,18 @@ CopyRobotTask::CopyRobotTask(atn::Task* parent, const gs::NpcSetPoint* point)
     std::string path("/database/chara/motion/");
     path += table->mMotionName;
     atn::FileChangeExtension(path, "mchr");
-    mUnk14D4.LoadRequest(path.c_str());
+    mExtraMotionSet.LoadRequest(path.c_str());
 }
 
 CopyRobotTask::~CopyRobotTask() {}
 
 bool CopyRobotTask::Query() {
     bool ready = true;
-    if (IsLoading() || mUnk14D4.IsLoading() || mUnk14BC.IsLoading() || mUnk14C8.IsLoading()) {
+    if (IsLoading() || mExtraMotionSet.IsLoading() || mUnk14BC.IsLoading() || mUnk14C8.IsLoading()) {
         ready = false;
     }
     if (ready) {
-        mUnk14D4.LoadMotion(mModel);
+        mExtraMotionSet.LoadMotion(mModel);
         return true;
     }
     return false;
@@ -75,23 +75,23 @@ void CopyRobotTask::LoopExecute() {
     if (!mDamageSpheres.empty()) {
         mDamageSpheres.clear();
     }
-    if (mAIData.mUnkC0 == 0) {
+    if (mAIData.mBattleMode == 0) {
         Update();
         return;
     }
     fn_8014C540();
-    switch (mUnk14B0) {
+    switch (mCopyMode) {
     case 0:
-        if (mUnk14B4 != 0) {
-            if (mUnk14B4->mArmsNo != mArmsNo) {
-                ChangeArms(mUnk14B4->mArmsNo, 0, 0);
+        if (mCopyChara != 0) {
+            if (mCopyChara->mArmsNo != mArmsNo) {
+                ChangeArms(mCopyChara->mArmsNo, 0, 0);
             }
             mUnk54C |= 0x2000;
-            mModel.SetMatrix(mUnk14B4->mModel.GetMatrix());
-            mPosition = mUnk14B4->mPosition;
-            mRotation = mUnk14B4->mRotation;
-            mModel.SetMotion(0, mUnk14B4->mModel.GetMotionNo(0), 0.0f, 1, 0, 0.1f, 1);
-            memcpy(mModel.GetMotionBuffers(), mUnk14B4->mModel.GetMotionBuffers(),
+            mModel.SetMatrix(mCopyChara->mModel.GetMatrix());
+            mPosition = mCopyChara->mPosition;
+            mRotation = mCopyChara->mRotation;
+            mModel.SetMotion(0, mCopyChara->mModel.GetMotionNo(0), 0.0f, 1, 0, 0.1f, 1);
+            memcpy(mModel.GetMotionBuffers(), mCopyChara->mModel.GetMotionBuffers(),
                    mModel.GetChunk()->mNodeCount * sizeof(atn::MotionBuffer));
             mModel.CalcMatrixStack(0);
             fn_80148B38((atn::RenderManager::instance_->GetCamera().GetPosition() - mPosition).GetSquareLength());
@@ -101,12 +101,12 @@ void CopyRobotTask::LoopExecute() {
         }
         break;
     case 1:
-        if (mUnk14B8 != 0) {
+        if (mDoppelGanger != 0) {
             if (mArmsNo == 1) {
                 ChangeArms(0, 0, 0);
             }
             mUnk54C |= 0x2000;
-            atn::Model* model = mUnk14B8->GetModel();
+            atn::Model* model = mDoppelGanger->GetModel();
             int count = model->GetActiveSetNum();
             mModel.SetActiveSetNum(count);
             for (int i = 0; i < count; i++) {
@@ -115,10 +115,10 @@ void CopyRobotTask::LoopExecute() {
                 mModel.SetMotionFrame(i, model->GetMotionFrame(i));
                 mModel.SetMotion(i, model->GetMotionNo(i), 1.0f, model->mMotionSets[i].mLoop, 0, 0.1f, 1);
             }
-            mPosition = mUnk14B8->mPosition;
+            mPosition = mDoppelGanger->mPosition;
             mPosition.z = 2.0f * sUnk807C7CAC.z - mPosition.z;
             atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-            dir.Transform(atn::RotMatrixY(mUnk14B8->mRotation.y));
+            dir.Transform(atn::RotMatrixY(mDoppelGanger->mRotation.y));
             float angle = (float)acos(-1.0f * dir.Dot(sUnk807C7CA0));
             if (dir.x < 0.0f) {
                 angle *= -1.0f;
@@ -132,12 +132,12 @@ void CopyRobotTask::LoopExecute() {
         break;
     case 2:
     case 3:
-        if (mUnk14B8 != 0) {
+        if (mDoppelGanger != 0) {
             if (mArmsNo == 1) {
                 ChangeArms(0, 0, 0);
             }
             mUnk54C |= 0x2000;
-            atn::Model* model = mUnk14B8->GetModel();
+            atn::Model* model = mDoppelGanger->GetModel();
             int count = model->GetActiveSetNum();
             mModel.SetActiveSetNum(count);
             for (int i = 0; i < count; i++) {
@@ -146,8 +146,8 @@ void CopyRobotTask::LoopExecute() {
                 mModel.SetMotionFrame(i, model->GetMotionFrame(i));
                 mModel.SetMotion(i, model->GetMotionNo(i), 0.0f, model->mMotionSets[i].mLoop, 0, 0.1f, 1);
             }
-            mPosition = mUnk14B8->mPosition;
-            mRotation = mUnk14B8->mRotation;
+            mPosition = mDoppelGanger->mPosition;
+            mRotation = mDoppelGanger->mRotation;
             Update();
             mColliCapsule.ClearFlags(1);
         }
@@ -166,16 +166,16 @@ void CopyRobotTask::Draw() {
 void CopyRobotTask::Damaged(AttackInfo& info, int a) {}
 
 void CopyRobotTask::fn_801CCD00(int mode) {
-    if (mode == mUnk14B0) {
+    if (mode == mCopyMode) {
         return;
     }
-    mUnk14B0 = mode;
+    mCopyMode = mode;
     atn::EffectManager::instance_->SetKind(2);
     atn::EffectManager::instance_->GroupClear(this, 100, 1);
-    if (mUnk14B0 == 1 || mUnk14B0 == 2) {
+    if (mCopyMode == 1 || mCopyMode == 2) {
         atn::eff::nbEffGroup(this, 100);
         atn::EffectManager::instance_->PlayEfp(mUnk14BC, &mModel, 1.0f);
-        if (mUnk14B0 == 1) {
+        if (mCopyMode == 1) {
             atn::EffectManager::instance_->GroupSetFlag(this, 100, 0x10);
             atn::EffectManager::instance_->GroupSetFlag(this, 100, 8);
         }

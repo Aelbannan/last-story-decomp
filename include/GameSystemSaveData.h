@@ -4,17 +4,18 @@
 
 // First 0x20 bytes of the save file. The class name is in LastWorld_tools.rso; that it is this class is inferred: the
 // files are linked by name, and this one is between GameSoundControl and GameTimer.
+// The names of the members are descriptive, unless a comment says something else.
 struct GameSystemSaveData {
     GameSystemSaveData();  // 0x803CE3B8
     void fn_803CE408();    // copies the values of GameTask and Config
     void fn_803CE448();    // empty
     int fn_803CE44C();     // 1 if a value is not valid
 
-    int mUnk00;                 // +0x00, GameTask +0x10D0, valid from 0 to 999999
-    int mUnk04;                 // +0x04, valid from 0 to 999
-    short mUnk08;               // +0x08, Config +0x113C, valid from 0 to 16
-    unsigned short mUnk0A;      // +0x0A, bit 0 is set with Config +0x1140
-    unsigned char mUnk0C[0x14]; // +0x0C, cleared by the constructor
+    int mSceneNo;                // +0x00, GameTask +0x10D0, valid from 0 to 999999
+    int mUnk04;                  // +0x04, valid from 0 to 999
+    short mUnk08;                // +0x08, Config +0x113C, valid from 0 to 16
+    unsigned short mFlags;       // +0x0A, bit 0 is set with Config +0x1140
+    unsigned char mUnk0C[0x14];  // +0x0C, cleared by the constructor
 };
 
 #endif  // GAMESYSTEMSAVEDATA_H

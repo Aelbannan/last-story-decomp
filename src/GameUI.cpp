@@ -1820,7 +1820,7 @@ void GameUI::UpdateScreen() {
                 if (enemy->GetBoss()) {
                     int isVisible = 1;
                     if (enemy->IsFreezeTask() || enemy->GetStatus()->GetCondition_20() || enemy->IsUnkJ() ||
-                        enemy->GetAIData()->mUnkC0 == 0) {
+                        enemy->GetAIData()->mBattleMode == 0) {
                         isVisible = 0;
                     }
                     if (!isVisible && enemy->GetSpecialType() == 5 && GameTask::Order() != 0) {
@@ -2225,7 +2225,7 @@ void GameUI::UpdateScreen() {
             }
             for (EnemyTask* enemy = EnemyManager::Order()->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
                 if (!enemy->GetStatus()->GetCondition_20() && enemy->IsUnkD() && !enemy->IsUnkJ() &&
-                    enemy->GetAIData()->mUnkC0 != 0 && enemy->GetUnk12A4_04() && !enemy->GetBoss() &&
+                    enemy->GetAIData()->mBattleMode != 0 && enemy->GetUnk12A4_04() && !enemy->GetBoss() &&
                     !(MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->fn_804EB014(enemy))) {
                     enemyDistance = (center - enemy->GetPosition()).GetSquareLength();
                     enemyDistance *= enemy->GetInfoDistanceRate();
@@ -2233,8 +2233,8 @@ void GameUI::UpdateScreen() {
                         enemyDistance = 0.01f;
                     }
                     int isVisible = 0;
-                    if (TacView::GetInstance() != 0 && TacView::GetInstance()->GetUnkA70()) {
-                        if (TacView::GetInstance()->GetUnk15D8().mUnk00 == 1) {
+                    if (TacView::GetInstance() != 0 && TacView::GetInstance()->IsOpen()) {
+                        if (TacView::GetInstance()->GetArea().mKind == 1) {
                             isVisible = 1;
                         }
                     } else if (camera->GetMode() != 6 || MP::Manager2::Instance() != 0) {
@@ -2261,8 +2261,8 @@ void GameUI::UpdateScreen() {
                     playerDistance = (center - chara->GetPosition()).GetSquareLength();
                     playerDistance *= chara->GetInfoDistanceRate();
                     int isVisible = 0;
-                    if (TacView::GetInstance() != 0 && TacView::GetInstance()->GetUnkA70()) {
-                        if (TacView::GetInstance()->GetUnk15D8().mUnk00 == 1) {
+                    if (TacView::GetInstance() != 0 && TacView::GetInstance()->IsOpen()) {
+                        if (TacView::GetInstance()->GetArea().mKind == 1) {
                             isVisible = 1;
                         }
                     } else if (camera->GetMode() != 6 || MP::Manager2::Instance() != 0) {
@@ -2669,17 +2669,17 @@ void GameUI::UpdateTacView() {
         atn::static_vector<AiTarget, 16>& orders = gAIManager->mUnkE0;
         for (AiTarget* order = orders.begin(); order != orders.end(); order++) {
             if (order->mType == 0 && order->mChara != 0 && order->mChara->IsUnkD() && gTacView != 0 &&
-                gTacView->mUnkA70 != 0) {
+                gTacView->mIsOpen != 0) {
                 target = order->mChara;
             }
         }
 
         // Lines from the characters to their targets.
-        if (TacView::GetInstance() != 0 && TacView::GetInstance()->GetUnkA70() != 0) {
+        if (TacView::GetInstance() != 0 && TacView::GetInstance()->IsOpen() != 0) {
             atn::EffectManager::GetInstance()->mDirector.mKind = 5;
             atn::EffectManager::GetInstance()->SetGroup(mTacViewStartEffs, 0);
             int index = 0;
-            if (TacView::GetInstance()->mUnk1590 == 1) {
+            if (TacView::GetInstance()->mLineMode == 1) {
                 for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0;
                      player = player->GetNext()) {
                     if (player->IsUnkD()) {
@@ -2695,7 +2695,7 @@ void GameUI::UpdateTacView() {
                         }
                     }
                 }
-            } else if (TacView::GetInstance()->mUnk1590 == 0) {
+            } else if (TacView::GetInstance()->mLineMode == 0) {
                 for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
                     if (enemy->IsUnkD()) {
                         CharaTask* other = enemy->mAIData.mTarget;
@@ -3068,13 +3068,13 @@ void GameUI::UpdateTacViewCursor(int visible, int a) {
         int isVisible = 0;
         mEventIconAction = 0;
         TacView* view = TacView::GetInstance();
-        if (view != 0 && view->mUnkA70 != 0) {
+        if (view != 0 && view->mIsOpen != 0) {
             atn::Vector3 center;
             center = GameTask::Order()->mCamera.mBirdViewTarget;
-            if (view->mUnk48.mUnk00 != 2) {
+            if (view->mTarget.mType != 2) {
                 mCursorAngle -= 2 * (float)M_PI / 50.0f;
                 mCursorAngle = atn::NormalizeAngle(mCursorAngle);
-            } else if (view->mUnk15D8.mUnk00 != 0) {
+            } else if (view->mArea.mKind != 0) {
                 mCursorAngle -= 2 * (float)M_PI / 100.0f;
                 mCursorAngle = atn::NormalizeAngle(mCursorAngle);
             } else {
@@ -3086,7 +3086,7 @@ void GameUI::UpdateTacViewCursor(int visible, int a) {
             atn::Vector3 rotation(-(float)M_PI / 2.0f, mCursorAngle, 0.0f);
             center.y += 1.0f;
             atn::Vector3 screenPosition = atn::RenderManager::instance_->GetScreenPosition(center);
-            if (TacView::GetInstance()->GetUnk48().mUnk00 != 0 && TacView::GetInstance()->GetUnk15D8().mUnk00 == 0) {
+            if (TacView::GetInstance()->GetTarget().mType != 0 && TacView::GetInstance()->GetArea().mKind == 0) {
                 mCursor->MeltTask();
                 mCursor->GetVars().SetVariablePos("base_pos", screenPosition.x, 0);
                 mCursor->GetVars().SetVariablePos("base_pos", screenPosition.y, 1);
@@ -3094,12 +3094,12 @@ void GameUI::UpdateTacViewCursor(int visible, int a) {
                     mCursor->SetTimer(5.0f);
                 }
             }
-            if (TacView::GetInstance()->GetUnk15D8().mUnk00 != 0) {
+            if (TacView::GetInstance()->GetArea().mKind != 0) {
                 atn::Vector3 position;
                 position = GameTask::Order()->mCamera.mBirdViewTarget;
                 int isMarked = 1;
                 SkillEffect* effect = 0;
-                if (TacView::GetInstance()->GetUnk15D8().mUnk00 == 1) {
+                if (TacView::GetInstance()->GetArea().mKind == 1) {
                     float nearest = 1.0e16f;
                     for (unsigned int i = 0; i < 32; i++) {
                         SkillEffect* other = SkillEffectManager::instance_->GetEffect(i);
@@ -3122,7 +3122,7 @@ void GameUI::UpdateTacViewCursor(int visible, int a) {
                 if (effect != 0) {
                     const db::SkillBase* skill = effect->mSkill;
                     if (effect->fn_8059A268()) {
-                        skill = &effect->mUnk080;
+                        skill = &effect->mChangedSkill;
                     }
                     if (skill == 0 || (skill->mFlags & 0x40) == 0x40) {
                         isMarked = 0;
@@ -3155,7 +3155,7 @@ void GameUI::UpdateTacViewCursor(int visible, int a) {
                     TacView::GetInstance()->fn_805AE038(0);
                 }
             }
-            if (mReplay[REPLAY_REMAIN] != 0 && view->mUnk48.mUnk00 != 2) {
+            if (mReplay[REPLAY_REMAIN] != 0 && view->mTarget.mType != 2) {
                 isVisible = 1;
                 mEventIconAction = TacView::GetInstance()->fn_805AA828();
                 if (mEventIconAction == 0) {
@@ -3163,7 +3163,7 @@ void GameUI::UpdateTacViewCursor(int visible, int a) {
                 }
             }
         }
-        if (TacView::GetInstance() != 0 && TacView::GetInstance()->mUnkA7C > 0) {
+        if (TacView::GetInstance() != 0 && TacView::GetInstance()->mCloseFrame > 0) {
             isVisible = 0;
         }
 
@@ -3263,10 +3263,10 @@ void GameUI::UpdateEnemyNames() {
     if (mOverlookWaitFrame < 1) {
         int isVisible = 1;
         if (TacView::GetInstance() != 0) {
-            if (TacView::GetInstance()->mUnk15D8.mUnk00 == 1 && !TacView::GetInstance()->mUnk15D8.mUnk14) {
+            if (TacView::GetInstance()->mArea.mKind == 1 && !TacView::GetInstance()->mArea.mUnk14) {
                 isVisible = 0;
             }
-            if (TacView::GetInstance()->GetUnkA70() == 0) {
+            if (TacView::GetInstance()->IsOpen() == 0) {
                 isVisible = 0;
             }
         }
@@ -3341,7 +3341,7 @@ void GameUI::UpdateEnemyNames() {
         Event::Manager::s_Instance->IsBlackMaskActive()) {
         isEnabled = 0;
     }
-    if (TacView::GetInstance() != 0 && TacView::GetInstance()->GetUnkA70() != 0 && TacView::GetInstance()->GetUnk15D8().mUnk00 == 1) {
+    if (TacView::GetInstance() != 0 && TacView::GetInstance()->IsOpen() != 0 && TacView::GetInstance()->GetArea().mKind == 1) {
         isEnabled = 0;
     }
     CharaTask* target = 0;
@@ -3359,7 +3359,7 @@ void GameUI::UpdateEnemyNames() {
             if (mOverlookWaitFrame < 1 || isTarget) {
                 if (GameTask::Order()->mState != 1) {
                     int isTacView = 0;
-                    if (TacView::GetInstance() != 0 && TacView::GetInstance()->GetUnkA70() != 0) {
+                    if (TacView::GetInstance() != 0 && TacView::GetInstance()->IsOpen() != 0) {
                         isTacView = 1;
                     }
                     SetEnemyName(mOverlookCharas[mOverlookOrder[i]], i, isTacView, isTarget);
@@ -3458,9 +3458,9 @@ void GameUI::DrawEnemyRing(CharaTask* chara, float* scale) {
     position.y += 6.0f;
     int job = chara->mParam->mJob;
     int isCursor = 0;
-    if (TacView::GetInstance() != 0 && TacView::GetInstance()->GetUnkA70() != 0 && TacView::GetInstance()->GetUnk48().IsValid()) {
-        if (TacView::GetInstance()->GetUnk48().mUnk00 == 0 && TacView::GetInstance()->GetUnk48().mUnk04 == chara &&
-            TacView::GetInstance()->GetUnk15D8().mUnk00 == 0) {
+    if (TacView::GetInstance() != 0 && TacView::GetInstance()->IsOpen() != 0 && TacView::GetInstance()->GetTarget().IsValid()) {
+        if (TacView::GetInstance()->GetTarget().mType == 0 && TacView::GetInstance()->GetTarget().mChara == chara &&
+            TacView::GetInstance()->GetArea().mKind == 0) {
             isCursor = 1;
         }
     }
@@ -3476,7 +3476,7 @@ void GameUI::DrawEnemyRing(CharaTask* chara, float* scale) {
     unsigned int color = 0xFFFFFF;
     int isMarked = 0;
     if (job == 2 || job == 3 || chara->mBoss == 1 ||
-        (chara->mAIData.mUnkD4 != 0 && (chara->mAIData.mUnkD4->mUnk218 != 0 ? chara->mAIData.mUnkD4->mUnk218->mLeader : 0) == chara)) {
+        (chara->mAIData.mTeamAI != 0 && (chara->mAIData.mTeamAI->mCharaTeam != 0 ? chara->mAIData.mTeamAI->mCharaTeam->mLeader : 0) == chara)) {
         isMarked = 1;
     }
     unsigned int teamColor = 0x0A0AFF;
@@ -3492,7 +3492,7 @@ void GameUI::DrawEnemyRing(CharaTask* chara, float* scale) {
         shineColor = teamColor | 0x80000000;
         color |= 0x20000000;
     }
-    if ((TacView::GetInstance() == 0 || TacView::GetInstance()->GetUnk15D8().mUnk00 == 0) && MP::Manager2::Instance() == 0) {
+    if ((TacView::GetInstance() == 0 || TacView::GetInstance()->GetArea().mKind == 0) && MP::Manager2::Instance() == 0) {
         atn::Vector2 uvStart(0.0f, 0.0f);
         atn::Vector2 uvEnd(1.0f, 1.0f);
         atn::Vector3 rectScale(size, size, size);
@@ -3511,8 +3511,8 @@ void GameUI::SetEnemyName(CharaTask* chara, int index, int isTacView, int isTarg
     atn::D2A_TaskInstanceFBig* info = mOverlookInfo[mOverlookOrder[index]];
     info->SetVariableFloat("leader", 0.0f);
     info->MeltTask();
-    if ((TacView::GetInstance()->GetUnk48().mUnk00 != 2 && TacView::GetInstance()->GetUnk48().mUnk00 == 0 &&
-         TacView::GetInstance()->GetUnk48().mUnk04 == chara) ||
+    if ((TacView::GetInstance()->GetTarget().mType != 2 && TacView::GetInstance()->GetTarget().mType == 0 &&
+         TacView::GetInstance()->GetTarget().mChara == chara) ||
         isTacView == 0) {
         info->SetStep(1.0f);
         info->SetVariablePos("basePoint", index + 1, 4);
@@ -3760,7 +3760,7 @@ void GameUI::UpdateSkillAreaNames() {
         SkillEffect* effect = SkillEffectManager::instance_->GetEffect(i);
         const db::SkillBase* skill = effect->mSkill;
         if (effect->fn_8059A268()) {
-            skill = &effect->mUnk080;
+            skill = &effect->mChangedSkill;
         }
         if (effect->IsActive() && skill != 0 && fn_8021A9CC(skill) && effect->GetRadius() >= 15.0f &&
             skill->mUnk02 != 4 && skill->mUnk02 != 0) {
@@ -3782,7 +3782,7 @@ void GameUI::SetSkillAreaName(SkillEffect* effect, int index) {
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     atn::Vector3 cursor(0.0f, 0.0f, 0.0f);
     if (GameTask::Order() != 0) {
-        if (gTacView->mUnk15D8.mUnk00 == 1) {
+        if (gTacView->mArea.mKind == 1) {
             cursor = GameTask::Order()->mCamera.mBirdViewTarget;
             hasCursor = 1;
         } else if (GameTask::Order()->mCamera.mMode == 7) {
@@ -4372,7 +4372,7 @@ void GameUI::DrawSkillCount(CharaTask* chara) {
     if (!chara->IsUnkD()) {
         return;
     }
-    if (chara->GetType() != 0 && chara->mAIData.mUnkC0 == 0) {
+    if (chara->GetType() != 0 && chara->mAIData.mBattleMode == 0) {
         return;
     }
     if (chara->mUnk12A4_04 != 1) {
@@ -4419,7 +4419,7 @@ void GameUI::DrawSkillCount(CharaTask* chara) {
                 }
             }
         }
-    } else if (gTacView != 0 && gTacView->mUnkA70 != 0) {
+    } else if (gTacView != 0 && gTacView->mIsOpen != 0) {
         atn::Vector3 center = chara->GetPopupDefaultPos();
         atn::Vector3 position = atn::RenderManager::instance_->GetScreenPosition(center);
         if (0.0f < position.z && position.z < 1.0f && chara->mType != 2) {
@@ -4934,7 +4934,7 @@ void GameUI::SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, Unk764* he
 
 void GameUI::OpenMessage(const GameMessage* message, int a, float time) {
     if (message != 0 && mTextMessageWindow != 0) {
-        mTextMessageWindow->mUnkB4.clear();
+        mTextMessageWindow->mNextMessages.clear();
         mTextMessageWindow->fn_803B78E8();
         mTextMessageWindow->Open(*message, a, time);
         mSpeaker = 0;
@@ -5195,7 +5195,7 @@ void GameUI::SortEnemies(atn::static_vector<CharaSortParam, 32>* list, bool (*fi
     }
     list->clear();
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-        if (!enemy->IsUnkD() || enemy->IsUnkJ() || enemy->mAIData.mUnkC0 == 0 || enemy->mUnk12A4_04 != 1) {
+        if (!enemy->IsUnkD() || enemy->IsUnkJ() || enemy->mAIData.mBattleMode == 0 || enemy->mUnk12A4_04 != 1) {
             continue;
         }
         float distance = (position - enemy->mPosition).GetSquareLength();

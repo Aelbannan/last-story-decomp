@@ -142,7 +142,7 @@ void Em315Coffin::Draw() {
 }
 
 int Em315Coffin::PreDamaged(AttackInfo& info) {
-    info.mUnk10 = atn::constant::VEC3_ZERO;
+    info.mForce = atn::constant::VEC3_ZERO;
     return true;
 }
 
@@ -182,7 +182,7 @@ void Em315Coffin::SetActionMode(int mode) {
         break;
     case 7:
         mAIData.mPointMove.SetTarget(mAIData.mTarget, mPosition, 0);
-        mAIData.mPointMove.mUnk28 = mAiParam->mBattleMoveRange;
+        mAIData.mPointMove.mGoalDistance = mAiParam->mBattleMoveRange;
         mAIData.mPointMove.Start();
         mAction.mEnableControlMotion = 1;
         break;
@@ -234,7 +234,7 @@ void Em315Coffin::SetActionMode(int mode) {
 void Em315Coffin::UpdateActionMode() {
     mAction.mTimer++;
     if (mStableStart != 0) {
-        if (mAIData.mUnkC0 > 0) {
+        if (mAIData.mBattleMode > 0) {
             mStableStart = 0;
             mAlpha.Start(1.0f, 30.0f, 1.0f);
             SetActionMode(13);
@@ -250,7 +250,7 @@ void Em315Coffin::UpdateActionMode() {
         }
     }
     if (IsUnkD() && mActionMode != 6 && mActionMode != 2 && mActionMode != 9 && mActionMode != 13) {
-        if (mAIData.mUnkC0 == 0 || mAIData.mTarget == 0 || mAIData.mTarget->mAIData.mUnkC0 == 0) {
+        if (mAIData.mBattleMode == 0 || mAIData.mTarget == 0 || mAIData.mTarget->mAIData.mBattleMode == 0) {
             SetActionMode(6);
         } else if (mAIData.mTarget != mAIData.mPrevTarget) {
             SetActionMode(6);
@@ -258,7 +258,7 @@ void Em315Coffin::UpdateActionMode() {
     }
     switch (mActionMode) {
     case 6:
-        if (mAIData.mUnkC0 != 0 && mAIData.mTarget != 0 && mAIData.mTarget->mAIData.mUnkC0 != 0) {
+        if (mAIData.mBattleMode != 0 && mAIData.mTarget != 0 && mAIData.mTarget->mAIData.mBattleMode != 0) {
             SetActionMode(7);
         }
         UpdateAction();
@@ -342,12 +342,12 @@ void Em315Coffin::UpdateAction() {
             break;
         case 7: {
             mAIData.mPointMove.Update();
-            atn::Vector3 direction = mAIData.mPointMove.GetUnk58();
+            atn::Vector3 direction = mAIData.mPointMove.GetMoveVector();
             speed = direction.GetLength();
             if (speed > 0.0001f) {
                 rotation = atn::GetRotationFromDirection(direction.GetNormalize());
             }
-            if (mAIData.mPointMove.GetUnk2C()) {
+            if (mAIData.mPointMove.IsStopped()) {
                 mAction.mUnk10_80 = 1;
             }
             break;
@@ -489,12 +489,12 @@ void Em315Coffin::UpdateAction() {
             break;
         case 11: {
             mAIData.mPointMove.Update();
-            atn::Vector3 direction = mAIData.mPointMove.GetUnk58();
+            atn::Vector3 direction = mAIData.mPointMove.GetMoveVector();
             speed = direction.GetLength();
             if (speed > 0.0001f) {
                 rotation = atn::GetRotationFromDirection(direction.GetNormalize());
             }
-            if (mAIData.mPointMove.GetUnk2C()) {
+            if (mAIData.mPointMove.IsStopped()) {
                 mAction.mUnk10_80 = 1;
             }
             break;

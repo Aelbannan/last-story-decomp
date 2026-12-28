@@ -179,11 +179,11 @@ int ControlCharge::Execute() {
         } else if (IsTacViewWind() && mChargeFrame >= 20.0f) {
             if (mUnk3C == 0 && mOwner->mCharaId == 1) {
                 TacView::Unk15D8 wind;
-                wind.mUnk00 = 1;
-                wind.mUnk04 = mOwner->GetPosition() + mOwner->GetFront() * 5.0f;
-                wind.mUnk10 = 100.0f;
+                wind.mKind = 1;
+                wind.mPosition = mOwner->GetPosition() + mOwner->GetFront() * 5.0f;
+                wind.mRadius = 100.0f;
                 wind.mUnk14 = false;
-                TacView::GetInstance()->mUnk15D8 = wind;
+                TacView::GetInstance()->mArea = wind;
             }
             GameTask::instance_->fn_80373FC4();
             result = 1;

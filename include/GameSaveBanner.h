@@ -13,6 +13,7 @@ class GameSaveBackground;
 
 // sizeof 0x1E2A0. Creator 0x803B9044 with the constructor inlined in it, destructor 0x803B9140, vtable 0x8078B620.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+// The names of the members are descriptive, unless a comment says something else.
 class GameSaveBanner : public atn::Task {
 public:
     GameSaveBanner(atn::Task* parent, GameSaveBackground* background);
@@ -28,23 +29,23 @@ public:
     int SaveRequest(int& error);  // removed by the linker, see GameSaveBanner.cpp
     // Both inlined in 0x803B9638, the names are descriptive. The index there is converted from int for each access.
     void SetIcon(unsigned int index);
-    void MakeBanner();  // fills in mUnk160
+    void MakeBanner();  // fills in mBanner
     int GetSize() const;    // 0x803B97C8: size of the file, the name is descriptive
 
-    GameSaveBackground* mUnk48;      // +0x48, 0x803B90B0
-    int mUnk4C;                      // +0x4C, 0x803B90B8
-    atn::LH_Binary mUnk50;           // +0x50, constructed at 0x803B90BC
-    atn::LH_Binary mUnk58;           // +0x58, constructed at 0x803B90D4
-    atn::LH_Binary mUnk60[8];        // +0x60, array built at 0x803B90F8, 0x8-byte elements
-    boost::array<int, 8> mUnkA0;                   // +0xA0, speeds of the icons
-    int mUnkC0;                      // +0xC0, number of icons
-    atn::static_string<32, wchar_t> mUnkC4;   // +0xC4, title
-    atn::static_string<32, wchar_t> mUnk104;  // +0x104, comment
-    int mUnk144;                     // +0x144, flag of the animation, 0x803B95F4
-    int mUnk148;                     // +0x148, 1: mUnkF200 has the banner that was saved before
+    GameSaveBackground* mBackground;  // +0x48, 0x803B90B0
+    int mState;                       // +0x4C, 0x803B90B8
+    atn::LH_Binary mListFile;         // +0x50, constructed at 0x803B90BC
+    atn::LH_Binary mBannerFile;       // +0x58, constructed at 0x803B90D4
+    atn::LH_Binary mIconFiles[8];     // +0x60, array built at 0x803B90F8, 0x8-byte elements
+    boost::array<int, 8> mIconSpeeds;              // +0xA0, speeds of the icons
+    int mIconNum;                    // +0xC0, number of icons
+    atn::static_string<32, wchar_t> mTitle;    // +0xC4, title
+    atn::static_string<32, wchar_t> mComment;  // +0x104, comment
+    int mAnimeFlag;                  // +0x144, flag of the animation, 0x803B95F4
+    int mHasLastBanner;              // +0x148, 1: mLastBanner has the banner that was saved before
     unsigned char mUnk14C[0x14];     // +0x14C, unknown, may be alignment
-    NANDBanner mUnk160;              // +0x160, the new banner
-    NANDBanner mUnkF200;             // +0xF200, the banner of the last save
+    NANDBanner mBanner;              // +0x160, the new banner
+    NANDBanner mLastBanner;          // +0xF200, the banner of the last save
 };
 
 extern GameSaveBanner* gGameSaveBanner;  // the instance, the name is descriptive

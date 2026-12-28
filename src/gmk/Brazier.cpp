@@ -99,16 +99,16 @@ inline bool Brazier::CheckCrush() {
 
 void Brazier::LoopExecute() {
     if (mPoint != 0) {
-        if (mIsEnabled != mPoint->mUnk7C) {
+        if (mIsEnabled != mPoint->mEnable) {
             if (mIsEnabled != 0) {
                 mColli.ClearFlags(1);
                 atn::EffectManager::instance_->GroupClear(this, 1, 0);
             } else {
                 Start();
             }
-            mIsEnabled = mPoint->mUnk7C;
+            mIsEnabled = mPoint->mEnable;
         }
-        if (mPoint->mUnk7C == 0) {
+        if (mPoint->mEnable == 0) {
             return;
         }
     }
@@ -156,7 +156,7 @@ void Brazier::LoopExecute() {
 }
 
 void Brazier::Draw() {
-    if (mPoint != 0 && mPoint->mUnk7C == 0) {
+    if (mPoint != 0 && mPoint->mEnable == 0) {
         return;
     }
     if (GetCurrentModel() != 0) {
@@ -311,7 +311,7 @@ int Brazier::Damaged(GimmickDamageParam* param) {
     if (param == 0) {
         return 0;
     }
-    if (mPoint != 0 && mPoint->mUnk7C == 0) {
+    if (mPoint != 0 && mPoint->mEnable == 0) {
         return 0;
     }
     if (mState == 6) {
@@ -424,7 +424,7 @@ bool Brazier::CanReset() {
 }
 
 bool Brazier::IsActive() {
-    return (mPoint == 0 || mPoint->mUnk7C != 0) && mState == 1;
+    return (mPoint == 0 || mPoint->mEnable != 0) && mState == 1;
 }
 
 atn::Model* Brazier::GetCurrentModel() {

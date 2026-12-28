@@ -209,15 +209,15 @@ int Em309GhoulSimple::PreDamaged(AttackInfo& info) {
     }
     if (mActionMode == 13) {
         if (info.mSkill != 0 && info.mSkill->mId == 1624) {
-            info.mUnk10 *= 0.0f;
-            info.mUnk0C |= 0x80;
+            info.mForce *= 0.0f;
+            info.mFlags |= 0x80;
             return 1;
         }
         return 0;
     }
-    info.mUnk10 *= 0.0f;
+    info.mForce *= 0.0f;
     if (!mStatus.fn_80267B30()) {
-        info.mUnk0C |= 8;
+        info.mFlags |= 8;
     }
     return 1;
 }
@@ -228,7 +228,7 @@ void Em309GhoulSimple::DamagedSub(AttackInfo& info) {
         return;
     }
     if (info.mSkill != 0 && info.mSkill->mId == 203) {
-        atn::Vector3 direction(info.mUnk10);
+        atn::Vector3 direction(info.mForce);
         direction.y = 0.0f;
         if (!(atn::Abs(direction.GetSquareLength()) < FLT_EPSILON)) {
             direction.Normalize();
@@ -280,7 +280,7 @@ void Em309GhoulSimple::SetActionMode(int mode) {
         case 8:
             mTarget = mAIData.mTarget;
             mAIData.mPointMove.SetTarget(mTarget, mPosition, 0);
-            mAIData.mPointMove.mUnk28 = 0.9f * mAttackDistance;
+            mAIData.mPointMove.mGoalDistance = 0.9f * mAttackDistance;
             mAIData.mPointMove.Start();
             mAction.mEnableControlMotion = 1;
             break;
@@ -426,10 +426,10 @@ void Em309GhoulSimple::UpdateAction() {
                 break;
             case 8: {
                 mAIData.mPointMove.Update();
-                if (mAIData.mPointMove.GetUnk2C()) {
+                if (mAIData.mPointMove.IsStopped()) {
                     mAction.mUnk10_80 = 1;
                 }
-                atn::Vector3 move(mAIData.mPointMove.GetUnk58());
+                atn::Vector3 move(mAIData.mPointMove.GetMoveVector());
                 distance = move.GetSquareLength();
                 if (distance > 0.0001f) {
                     rotation = atn::GetRotationFromDirection(move.GetNormalize());
@@ -601,7 +601,7 @@ void Em309GhoulSimple::UpdateAction() {
                                 enemy->mActionMode = 0;
                                 enemy->mStatus.ResetHpMp();
                                 enemy->fn_8015495C(0, 1, 1, 1);
-                                enemy->mAIData.mUnkC0 = 1;
+                                enemy->mAIData.mBattleMode = 1;
                                 enemy->mUnk54C &= ~0x2000;
                                 enemy->StartAppear(position, direction);
                                 atn::eff::nbEffGroup(&summon, i);

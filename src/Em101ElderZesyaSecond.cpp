@@ -188,7 +188,7 @@ void Em101ElderZesyaSecond::LoopExecute() {
     if (mDamagedCount > 2 || GameTask::instance_->GetLocalFlag(232) == 1) {
         mBarrierReady = 1;
     }
-    if (mAIData.mUnkC0 == 0 || mTarget == 0) {
+    if (mAIData.mBattleMode == 0 || mTarget == 0) {
         SetControlMode(3);
     } else {
         switch (mActionMode) {
@@ -292,10 +292,10 @@ void Em101ElderZesyaSecond::Draw() {
 
 void Em101ElderZesyaSecond::Damaged(AttackInfo& info, int a) {
     if (mActionMode == 10 || mActionMode == 11) {
-        info.mUnk90 = 1;
-        info.mUnk84 = 2;
-        info.mUnk64.mAmount = 0;
-        info.mUnk8C = 0;
+        info.mIsPopupShown = 1;
+        info.mEffectKind = 2;
+        info.mResult.mAmount = 0;
+        info.mIsHateAdded = 0;
     } else if (mBarrierActive != 0) {
         if (info.mAttacker != 0 && info.mSkill != 0) {
             bool broken = false;
@@ -320,18 +320,18 @@ void Em101ElderZesyaSecond::Damaged(AttackInfo& info, int a) {
             GameTask::instance_->SetLocalFlag(231, 1);
             mUnk15CC = 0;
         }
-        info.mUnk64.mKind = 1;
-        info.mUnk90 = 1;
-        info.mUnk84 = 1;
-        info.mUnk64.mAmount = 0;
-        info.mUnk8C = 0;
-        if (info.mAttacker != 0 && info.mUnk44 == 0 && info.mAttacker->mCtrlMode == 6 &&
+        info.mResult.mKind = 1;
+        info.mIsPopupShown = 1;
+        info.mEffectKind = 1;
+        info.mResult.mAmount = 0;
+        info.mIsHateAdded = 0;
+        if (info.mAttacker != 0 && info.mKind == 0 && info.mAttacker->mCtrlMode == 6 &&
             (info.mAttacker->mCtrlModeSub == 4 || info.mAttacker->mCtrlModeSub == 5)) {
             info.mAttacker->StartGuarded(0);
         }
     } else {
         if (info.mAttacker != 0 && info.mAttacker->mType != 0) {
-            info.mUnk10 *= 0.0f;
+            info.mForce *= 0.0f;
         }
         ApplyDamage(info);
         DamagedSub(info);
@@ -350,7 +350,7 @@ void Em101ElderZesyaSecond::DamagedSub(AttackInfo& info) {
             mNearPlayerCount = mWarpCount;
         }
         if (mCtrlModeSub == 30 && info.mAttacker != 0 && info.mAttacker->mType == 0) {
-            StartDamageReaction(info.mUnk28 * 2.0f, -1);
+            StartDamageReaction(info.mDirection * 2.0f, -1);
         }
     }
     if ((mStatus.mCondition & 0x20) == 0x20) {
@@ -368,7 +368,7 @@ void Em101ElderZesyaSecond::DamagedSub(AttackInfo& info) {
         } else {
             mStatus.ClearCondition(0x20);
             mStatus.mHP = 1.0f;
-            StartDamageReaction(info.mUnk28 * 2.0f, -1);
+            StartDamageReaction(info.mDirection * 2.0f, -1);
         }
     }
 }
@@ -382,7 +382,7 @@ void Em101ElderZesyaSecond::UpdateMove() {
     distance.GetLength();
     if (mCtrlMode == 7) {
         mPointMove.Update();
-        atn::Vector3 move(mPointMove.mUnk58);
+        atn::Vector3 move(mPointMove.mMoveVector);
         power = move.GetLength();
         if (power > 0.0001f) {
             direction = atn::GetRotationFromDirection(move.GetNormalize());

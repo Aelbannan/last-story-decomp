@@ -229,7 +229,7 @@ void Em308InvertCrab::LoopExecute() {
     if (mLastActionTarget == 0) {
         mLastActionTarget = mTarget;
     }
-    if (mAIData.mUnkC0 == 0 || mTarget == 0) {
+    if (mAIData.mBattleMode == 0 || mTarget == 0) {
         SetControlMode(3);
         if (mActionMode == 2) {
             ControlDead();
@@ -389,32 +389,32 @@ bool Em308InvertCrab::IsOverWater() {
 
 void Em308InvertCrab::Damaged(AttackInfo& info, int a) {
     if (info.mSkill->mId != 209 && mActionMode >= 14 && mActionMode <= 18) {
-        info.mUnk64.mAmount = 0;
-        info.mUnk8C = 0;
-        info.mUnk84 = 1;
-        info.mUnk90 = 0;
+        info.mResult.mAmount = 0;
+        info.mIsHateAdded = 0;
+        info.mEffectKind = 1;
+        info.mIsPopupShown = 0;
         return;
     }
     bool isHelpless = mStatus.fn_80267B30();
     if (!isHelpless) {
         if (mActionMode == 8) {
-            info.mUnk10 = atn::constant::VEC3_ZERO;
+            info.mForce = atn::constant::VEC3_ZERO;
         }
         if (!(atn::Abs(mGuardTheta) < FLT_EPSILON) && info.mSkill->mId != 209) {
-            atn::Vector3 direction = (info.mUnk1C - mPosition).GetNormalize();
+            atn::Vector3 direction = (info.mHitPosition - mPosition).GetNormalize();
             if (mActionMode == 8) {
                 direction *= -1.0f;
             }
             if (info.mSkill->mType != 1) {
                 float cosine = direction.Dot(GetFront());
                 if (cosine < (float)cos((float)M_PI / 180.0f * (mGuardTheta / 2.0f))) {
-                    info.mUnk48 = 1;
-                    info.mUnk10 = atn::constant::VEC3_ZERO;
+                    info.mIsGuarded = 1;
+                    info.mForce = atn::constant::VEC3_ZERO;
                 }
             }
         }
     }
-    if (info.mUnk48 == 0 && mActionMode == 8 && mActionState == 1) {
+    if (info.mIsGuarded == 0 && mActionMode == 8 && mActionState == 1) {
         atn::EffectManager::instance_->GroupClear(this, 0, 0);
         mNeedleChargeSound.Stop(0, 0);
     }
@@ -474,7 +474,7 @@ void Em308InvertCrab::UpdateMove() {
     atn::Vector3 rotation = mRotation;
     if (mCtrlMode == 7) {
         mPointMove.Update();
-        atn::Vector3 move = mPointMove.mUnk58;
+        atn::Vector3 move = mPointMove.mMoveVector;
         power = move.GetLength();
         if (power > 0.0001f) {
             rotation = atn::GetRotationFromDirection(move.GetNormalize());

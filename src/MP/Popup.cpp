@@ -33,9 +33,9 @@ Popup* Popup::SetTask(atn::Task* parent) {
 
 Popup::Popup(atn::Task* parent) : atn::Task(parent) {
     for (unsigned int i = 0; i < 4; i++) {
-        mUnk48.push_back(atn::D2A_Task::SetTask(this, sUnk80887680, 0));
+        mLayouts.push_back(atn::D2A_Task::SetTask(this, sUnk80887680, 0));
     }
-    mUnk48.SetTaskPause(1);
+    mLayouts.SetTaskPause(1);
 }
 
 Popup::~Popup() {
@@ -44,9 +44,9 @@ Popup::~Popup() {
 
 bool Popup::Query() {
     if (IsChildTaskAllQueried()) {
-        mUnk48.SetTaskPause(0);
-        mUnk48.FreezeTask();
-        mUnk48.SetLoop(0);
+        mLayouts.SetTaskPause(0);
+        mLayouts.FreezeTask();
+        mLayouts.SetLoop(0);
         return true;
     }
     return false;
@@ -81,37 +81,37 @@ void Popup::LoopExecute() {
                 int slot = -1;
                 float maxDist = 0.0f;
                 for (int i = 0; i < 4; i++) {
-                    if (mUnk5C[i].mUnk00 != 0 && mUnk5C[i].mUnk00 == item) {
+                    if (mEntries[i].mItem != 0 && mEntries[i].mItem == item) {
                         maxDist = 1e16f;
                         slot = i;
                         break;
                     }
-                    if (maxDist < mUnk5C[i].mUnk04) {
-                        maxDist = mUnk5C[i].mUnk04;
+                    if (maxDist < mEntries[i].mSquareDistance) {
+                        maxDist = mEntries[i].mSquareDistance;
                         slot = i;
                     }
                 }
 
                 if (sqDist < maxDist && slot >= 0) {
-                    mUnk5C[slot].mUnk00 = item;
-                    mUnk5C[slot].mUnk04 = sqDist;
-                    mUnk5C[slot].mUnk08 = diff.Dot(chara->GetFront());
+                    mEntries[slot].mItem = item;
+                    mEntries[slot].mSquareDistance = sqDist;
+                    mEntries[slot].mDirectionDot = diff.Dot(chara->GetFront());
                 }
             }
         }
         gimmick = gimmick->GetNext();
     }
 
-    mUnk48.FreezeTask();
+    mLayouts.FreezeTask();
 
     for (int i = 0; i < 4; i++) {
-        Unk5C& entry = mUnk5C[i];
-        if (entry.mUnk00 == 0 || !entry.mUnk00->IsActive()) {
+        Unk5C& entry = mEntries[i];
+        if (entry.mItem == 0 || !entry.mItem->IsActive()) {
             continue;
         }
-        atn::D2A_Task* task = mUnk48[i];
-        atn::Vector3 screenPos = atn::RenderManager::instance_->GetScreenPosition(entry.mUnk00->mItemSlot.mPosition);
-        if (0.0f <= screenPos.z && screenPos.z <= 1.0f && entry.mUnk04 < 3600.0f && entry.mUnk08 >= 0.5f) {
+        atn::D2A_Task* task = mLayouts[i];
+        atn::Vector3 screenPos = atn::RenderManager::instance_->GetScreenPosition(entry.mItem->mItemSlot.mPosition);
+        if (0.0f <= screenPos.z && screenPos.z <= 1.0f && entry.mSquareDistance < 3600.0f && entry.mDirectionDot >= 0.5f) {
             float add = 30.0f;
             task->GetVars().SetVariablePos("pos0001(1)", screenPos.x, 0);
             task->GetVars().SetVariablePos("pos0001(1)", screenPos.y, 1);
@@ -121,7 +121,7 @@ void Popup::LoopExecute() {
                 curWeapon = chara->mTempArms->mParam;
             }
 
-            const ArmsParam* dropWeapon = db::GetWeaponByItemId(entry.mUnk00->mItemSlot.GetItemId());
+            const ArmsParam* dropWeapon = db::GetWeaponByItemId(entry.mItem->mItemSlot.GetItemId());
             if (curWeapon == 0 || dropWeapon == 0) {
                 continue;
             }

@@ -40,23 +40,23 @@ EnvSeManager::EnvSeManager(atn::Task* parent)
       mState(0),
       mUnk06C(0),
       mUnk070(0),
-      mUnk074(0),
-      mUnk078(0),
-      mUnk07C(0),
-      mUnk080(0),
+      mMusicWaitFrame(0),
+      mSoundStopFlags(0),
+      mMusicStopFlags(0),
+      mStreamStopFlags(0),
       mAreaId(0),
-      mUnk088(0),
-      mUnk0B4(0),
-      mUnk0B8(0),
-      mUnk0BC(0),
-      mUnk180(0),
-      mUnk184(1.0f),
-      mUnk188(1.0f),
-      mUnk18C(0),
+      mPreviousAreaId(0),
+      mCurrentPlayer(0),
+      mNextPlayer(0),
+      mNextPlayerIndex(0),
+      mMusicState(0),
+      mVolume(1.0f),
+      mNormalVolume(1.0f),
+      mIsVolumeReduced(0),
       mReduceVolume(0.35f),
-      mUnk198(0),
-      mUnk19C(0),
-      mUnk1A0(0),
+      mIsLoadingSoundStarted(0),
+      mIsLoadingSoundStopping(0),
+      mLoadingEnvSe(0),
       mDebugLevel(0),
       mFolder(0) {
     mFolder = mMindows.CreateFolder("EnvSE");
@@ -88,10 +88,10 @@ bool EnvSeManager::Query() {
 }
 
 void EnvSeManager::LoopExecute() {
-    if (mUnk19C != 0 && !mUnk194.IsAttachedSound()) {
-        mUnk194.Release();
+    if (mIsLoadingSoundStopping != 0 && !mLoadingSound.IsAttachedSound()) {
+        mLoadingSound.Release();
         atn::SE::ReleaseExtraBank();
-        mUnk19C = 0;
+        mIsLoadingSoundStopping = 0;
     }
     UpdateArea();
     UpdateBgm();
@@ -137,7 +137,7 @@ bool EnvSeManager::IsLoading() {
 }
 
 void EnvSeManager::Start() {
-    if (mUnk074 <= 0) {
+    if (mMusicWaitFrame <= 0) {
         mState = 5;
         for (unsigned int i = 0; i < mSounds.size(); i++) {
             if (mSounds[i].mTask != 0) {
@@ -156,27 +156,27 @@ void EnvSeManager::FadeOutAll() {
     mUnk06C = 0;
     SetAreaId(-1);
     if (Config::instance_->mUnk158 == 0) {
-        mUnk0B4->Stop(60);
-        mUnk0B4->mHandle.Release();
+        mCurrentPlayer->Stop(60);
+        mCurrentPlayer->mHandle.Release();
         int reverbParamId = mCurrent.mReverbParamId;
         mCurrent = EnvSeMusic();
         mCurrent.mReverbParamId = reverbParamId;
     }
-    if (mUnk180 == 1 || mUnk180 == 2) {
-        if (mUnk0B8 != 0) {
-            mUnk0B8->Stop(0);
-            mUnk0B8->mHandle.Release();
+    if (mMusicState == 1 || mMusicState == 2) {
+        if (mNextPlayer != 0) {
+            mNextPlayer->Stop(0);
+            mNextPlayer->mHandle.Release();
         }
-        mUnk180 = 0;
+        mMusicState = 0;
     }
 }
 
 void EnvSeManager::UpdateArea() {
-    if (mUnk074 > 0) {
-        mUnk074--;
+    if (mMusicWaitFrame > 0) {
+        mMusicWaitFrame--;
         Start();
     }
-    if (mUnk06C == 1 && (IsMusicIdle() || mUnk180 == 2) && mUnk07C == 0) {
+    if (mUnk06C == 1 && (IsMusicIdle() || mMusicState == 2) && mMusicStopFlags == 0) {
         EnvSeArea* nearest = 0;
         float nearestDistance = 1.0e16f;
         for (unsigned int i = 0; i < mAreas.size(); i++) {
@@ -210,7 +210,7 @@ void EnvSeManager::UpdateArea() {
             }
         }
         if (nearest != 0) {
-            if (mAreaId != nearest->mId || (mUnk0B4->mHandle.GetCore() == 0 && mUnk0B8->mHandle.GetCore() == 0)) {
+            if (mAreaId != nearest->mId || (mCurrentPlayer->mHandle.GetCore() == 0 && mNextPlayer->mHandle.GetCore() == 0)) {
                 SetMusic(nearest->mId, 60, 1);
             }
         } else if (mAreaId != 0) {
@@ -220,71 +220,71 @@ void EnvSeManager::UpdateArea() {
 }
 
 void EnvSeManager::UpdateBgm() {
-    if (mUnk180 == 1) {
+    if (mMusicState == 1) {
         if (mCurrent.mSoundId != mNext.mSoundId) {
-            if (mNext.mSoundId > 0 && mNext.mCrossFade != 0 && mUnk07C == 0) {
+            if (mNext.mSoundId > 0 && mNext.mCrossFade != 0 && mMusicStopFlags == 0) {
                 if (CanPlaySound(mNext.mName, 2, 1) != 0) {
-                    mUnk180 = 2;
+                    mMusicState = 2;
                     atn::SoundManager::instance_->mNextCategory = 2;
-                    mUnk0B8->Load(mNext.mName, 0);
+                    mNextPlayer->Load(mNext.mName, 0);
                     atn::SoundManager::instance_->mNextCategory = 0;
                 }
             } else {
-                mUnk180 = 3;
-                mUnk0B4->Stop(mNext.mFrame);
+                mMusicState = 3;
+                mCurrentPlayer->Stop(mNext.mFrame);
             }
         } else {
-            mUnk180 = 6;
-            mUnk0B4->SetVolume(mNext.mVolume, mNext.mFrame);
-            mUnk0B4->SetLpf(mNext.mLpf, mNext.mFrame);
+            mMusicState = 6;
+            mCurrentPlayer->SetVolume(mNext.mVolume, mNext.mFrame);
+            mCurrentPlayer->SetLpf(mNext.mLpf, mNext.mFrame);
             ChangeReverb(mNext.mReverbParamId, mNext.mUnk34);
             mPrevious = mCurrent;
             mCurrent = mNext;
         }
-    } else if (mUnk180 == 2) {
-        if (!mUnk0B8->fn_8004B0E4()) {
+    } else if (mMusicState == 2) {
+        if (!mNextPlayer->fn_8004B0E4()) {
             if (mNext.mCrossFade != 0) {
-                mUnk180 = 5;
-                mUnk0B4->Stop(mNext.mFrame);
+                mMusicState = 5;
+                mCurrentPlayer->Stop(mNext.mFrame);
             } else {
-                mUnk180 = 4;
+                mMusicState = 4;
             }
-            mUnk0B8->Start(mNext.mVolume, mNext.mFrame);
-            mUnk0B8->SetLpf(mNext.mLpf, 0);
+            mNextPlayer->Start(mNext.mVolume, mNext.mFrame);
+            mNextPlayer->SetLpf(mNext.mLpf, 0);
             ChangeReverb(mNext.mReverbParamId, mNext.mUnk34);
             mPrevious = mCurrent;
             mCurrent = mNext;
             SwapPlayers();
         }
-    } else if (mUnk180 == 3) {
-        if (mUnk0B4->mHandle.GetCore() == 0 || !mUnk0B4->mHandle.IsFading()) {
-            mUnk0B4->mHandle.Release();
-            if (mNext.mSoundId > 0 && mUnk07C == 0) {
+    } else if (mMusicState == 3) {
+        if (mCurrentPlayer->mHandle.GetCore() == 0 || !mCurrentPlayer->mHandle.IsFading()) {
+            mCurrentPlayer->mHandle.Release();
+            if (mNext.mSoundId > 0 && mMusicStopFlags == 0) {
                 if (CanPlaySound(mNext.mName, 2, 0) != 0) {
-                    mUnk180 = 2;
+                    mMusicState = 2;
                     atn::SoundManager::instance_->mNextCategory = 2;
-                    mUnk0B8->Load(mNext.mName, 0);
+                    mNextPlayer->Load(mNext.mName, 0);
                     atn::SoundManager::instance_->mNextCategory = 0;
                 }
             } else {
-                mUnk180 = 6;
+                mMusicState = 6;
                 ChangeReverb(mNext.mReverbParamId, mNext.mUnk34);
                 mPrevious = mCurrent;
                 mCurrent = mNext;
                 SwapPlayers();
             }
         }
-    } else if (mUnk180 == 4) {
-        if (!mUnk0B4->mHandle.IsFading()) {
-            mUnk180 = 6;
+    } else if (mMusicState == 4) {
+        if (!mCurrentPlayer->mHandle.IsFading()) {
+            mMusicState = 6;
         }
-    } else if (mUnk180 == 5) {
-        if (!mUnk0B4->mHandle.IsFading() && !mUnk0B8->mHandle.IsFading()) {
-            mUnk0B8->mHandle.Release();
-            mUnk180 = 6;
+    } else if (mMusicState == 5) {
+        if (!mCurrentPlayer->mHandle.IsFading() && !mNextPlayer->mHandle.IsFading()) {
+            mNextPlayer->mHandle.Release();
+            mMusicState = 6;
         }
-    } else if (mUnk180 == 6) {
-        mUnk180 = 0;
+    } else if (mMusicState == 6) {
+        mMusicState = 0;
     }
 }
 
@@ -488,7 +488,7 @@ void EnvSeManager::SetMusic(int areaId, int frame, int crossFade) {
     if (area != 0) {
         sprintf(mNext.mName, "%s\0", area->mParam.mName);
         mNext.mSoundId = area->mSoundId;
-        if (mUnk07C != 0 || (mUnk080 != 0 && atn::AudioDevice::Order() != 0 &&
+        if (mMusicStopFlags != 0 || (mStreamStopFlags != 0 && atn::AudioDevice::Order() != 0 &&
                              atn::AudioDevice::Order()->IsStreamSound(area->mSoundId))) {
             mNext.mSoundId = 0;
         }
@@ -501,14 +501,14 @@ void EnvSeManager::SetMusic(int areaId, int frame, int crossFade) {
     mNext.mCrossFade = crossFade;
     if (areaId != GetAreaId() || mCurrent.mSoundId != mNext.mSoundId) {
         SetAreaId(areaId);
-        if (mUnk180 == 2 || mUnk0B8->fn_8004B0E4()) {
-            mUnk0B8->Stop(0);
-            mUnk0B8->mHandle.Release();
-        } else if (mUnk180 == 5) {
-            mUnk0B8->Stop(frame);
-            mUnk0B8->mHandle.Release();
+        if (mMusicState == 2 || mNextPlayer->fn_8004B0E4()) {
+            mNextPlayer->Stop(0);
+            mNextPlayer->mHandle.Release();
+        } else if (mMusicState == 5) {
+            mNextPlayer->Stop(frame);
+            mNextPlayer->mHandle.Release();
         }
-        mUnk180 = 1;
+        mMusicState = 1;
     }
 }
 
@@ -529,7 +529,7 @@ inline int EnvSeManager::CanPlay(EnvSe& slot) {
     if (slot.mParam.mUnk40 == 1) {
         return CanPlaySound(slot.mParam.mName, 8, 0);
     }
-    if (mUnk0B4->mHandle.GetCore() == 0 && mUnk0B8->mHandle.GetCore() == 0) {
+    if (mCurrentPlayer->mHandle.GetCore() == 0 && mNextPlayer->mHandle.GetCore() == 0) {
         return CanPlaySound(slot.mParam.mName, 2, 0);
     }
     return 0;
@@ -594,27 +594,27 @@ void EnvSeManager::UpdateSound(int index) {
 
 void EnvSeManager::fn_803605EC(float volume, int frame) {
     const atn::SoundParam* param = atn::SoundManager::instance_->fn_800CFDC8(2);
-    mUnk188 = param != 0 ? param->mVolume : 0.0f;
+    mNormalVolume = param != 0 ? param->mVolume : 0.0f;
     if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0) {
         MapTask* map = GameTask::instance_->GetCurrentMap();
         if (map->mType == 2 && map->mId == 0x28 && 9 <= map->mSubId && map->mSubId <= 12) {
             volume = 1.0f;
         }
     }
-    mUnk184 = volume;
+    mVolume = volume;
     if (frame < 60) {
         frame = 60;
     }
-    atn::SoundManager::instance_->SetCategoryVolume(2, mUnk184, frame);
+    atn::SoundManager::instance_->SetCategoryVolume(2, mVolume, frame);
 }
 
 void EnvSeManager::fn_803606CC(int clear, unsigned int bits, int frame) {
     if (clear != 0) {
-        mUnk078 &= ~bits;
+        mSoundStopFlags &= ~bits;
     } else {
-        mUnk078 |= bits;
+        mSoundStopFlags |= bits;
     }
-    if (clear == 0 && mUnk078 != 0) {
+    if (clear == 0 && mSoundStopFlags != 0) {
         for (unsigned int i = 0; i < mSounds.size(); i++) {
             Stop(i, frame);
         }
@@ -623,35 +623,35 @@ void EnvSeManager::fn_803606CC(int clear, unsigned int bits, int frame) {
 
 void EnvSeManager::fn_80360780(int clear, unsigned int bits, int frame) {
     if (clear != 0) {
-        mUnk07C &= ~bits;
+        mMusicStopFlags &= ~bits;
     } else {
-        mUnk07C |= bits;
+        mMusicStopFlags |= bits;
     }
     if (clear != 0) {
-        if (mUnk07C == 0) {
+        if (mMusicStopFlags == 0) {
             UpdateArea();
         }
-    } else if (mUnk07C != 0) {
-        mUnk0B4->Stop(frame);
-        mUnk0B4->mHandle.Release();
+    } else if (mMusicStopFlags != 0) {
+        mCurrentPlayer->Stop(frame);
+        mCurrentPlayer->mHandle.Release();
         mCurrent.mSoundId = 0;
-        mUnk0B8->Stop(frame);
-        mUnk0B8->mHandle.Release();
+        mNextPlayer->Stop(frame);
+        mNextPlayer->mHandle.Release();
         mNext.mSoundId = 0;
     }
 }
 
 void EnvSeManager::fn_80360848(int clear, unsigned int bits, int frame) {
     if (clear != 0) {
-        mUnk080 &= ~bits;
+        mStreamStopFlags &= ~bits;
     } else {
-        mUnk080 |= bits;
+        mStreamStopFlags |= bits;
     }
     if (clear != 0) {
-        if (mUnk080 == 0) {
+        if (mStreamStopFlags == 0) {
             UpdateArea();
         }
-    } else if (mUnk080 != 0) {
+    } else if (mStreamStopFlags != 0) {
         SetMusic(mAreaId, frame, 1);
     }
 }
@@ -661,8 +661,8 @@ void EnvSeManager::fn_803608A4() {}
 void EnvSeManager::SaveToFlags() {
     if (GameTask::instance_ != 0) {
         unsigned int number = 0;
-        if (mUnk0B4 != 0 && mUnk0B4->mHandle.GetCore() != 0) {
-            number = mUnk0B4->mHandle.GetSoundId();
+        if (mCurrentPlayer != 0 && mCurrentPlayer->mHandle.GetCore() != 0) {
+            number = mCurrentPlayer->mHandle.GetSoundId();
         }
         if (number == 0) {
             for (unsigned int i = 0; i < mSounds.size(); i++) {
@@ -683,43 +683,43 @@ void EnvSeManager::LoadLoadingSe(int mapType, int mapId, int mapSubId, int point
         if (mapType == 4) {
             mapType = 3;
         }
-        mUnk1A0 = 0;
+        mLoadingEnvSe = 0;
         if (data != 0) {
-            mUnk1A0 = GetLoadingEnvSeBySoundId(GameTask::instance_->GetGlobalFlag(0x393));
+            mLoadingEnvSe = GetLoadingEnvSeBySoundId(GameTask::instance_->GetGlobalFlag(0x393));
         } else {
-            mUnk1A0 = GetLoadingEnvSe(mapType, mapId, mapSubId, pointId);
+            mLoadingEnvSe = GetLoadingEnvSe(mapType, mapId, mapSubId, pointId);
         }
-        if (mUnk1A0 != 0) {
+        if (mLoadingEnvSe != 0) {
             char group[0x100];
-            if (GetLoadingEnvSeGroupName(mUnk1A0, group) != 0) {
+            if (GetLoadingEnvSeGroupName(mLoadingEnvSe, group) != 0) {
                 atn::SE::LoadExtraBank(group);
             }
         }
-        mUnk198 = 0;
-        mUnk19C = 0;
+        mIsLoadingSoundStarted = 0;
+        mIsLoadingSoundStopping = 0;
     }
 }
 
 int EnvSeManager::StartLoadingSe() {
-    if (mUnk198 != 0) {
+    if (mIsLoadingSoundStarted != 0) {
         return 0;
     }
     if (atn::SE::IsLoadingExtraBank() == 0) {
         char name[0x100];
-        if (mUnk1A0 != 0 && GetLoadingEnvSeName(mUnk1A0, name) != 0) {
+        if (mLoadingEnvSe != 0 && GetLoadingEnvSeName(mLoadingEnvSe, name) != 0) {
             atn::SoundManager::instance_->mNextCategory = 2;
-            mUnk194 = atn::SE::Play(name, 1.0f, 0, -1);
+            mLoadingSound = atn::SE::Play(name, 1.0f, 0, -1);
             atn::SoundManager::instance_->mNextCategory = 0;
-            mUnk194.FadeIn(60);
+            mLoadingSound.FadeIn(60);
         }
-        mUnk198 = 1;
-        mUnk19C = 0;
+        mIsLoadingSoundStarted = 1;
+        mIsLoadingSoundStopping = 0;
         return 0;
     }
     return 1;
 }
 
 void EnvSeManager::StopLoadingSe() {
-    mUnk194.Stop(60, 1);
-    mUnk19C = 1;
+    mLoadingSound.Stop(60, 1);
+    mIsLoadingSoundStopping = 1;
 }

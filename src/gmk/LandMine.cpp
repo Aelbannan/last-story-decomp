@@ -169,7 +169,7 @@ int LandMine::Damaged(GimmickDamageParam* param) {
 
 bool LandMine::IsActive() {
     bool result = false;
-    if (mState == 2 && mPoint->mUnk7C != 0) {
+    if (mState == 2 && mPoint->mEnable != 0) {
         result = true;
     }
     return result;

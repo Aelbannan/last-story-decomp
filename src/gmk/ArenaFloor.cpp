@@ -201,7 +201,7 @@ void ArenaFloor::ParseFile() {
             if (strcmp(token, "MAP") == 0 && GetParent() != 0) {
                 mMapTask = MapTask::SetTask(GetParent(), csv.GetNextCell());
                 if (mMapTask != 0) {
-                    mMapTask->mUnk0F4 = 1;
+                    mMapTask->mIsRenderLocked = 1;
                 }
             } else if (strcmp(token, "OFFSET") == 0) {
                 mOffset.x = atn::atof(csv.GetNextCell());
@@ -256,7 +256,7 @@ void ArenaFloor::SetGimmickState(int state) {
     ScriptParam param(state);
     ScriptTrigger(&param);
     if (mStateCommand != 0) {
-        mStateCommand->mUnk58 = 1;
+        mStateCommand->mForceFrame = 1;
     }
 }
 

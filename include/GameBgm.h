@@ -6,19 +6,20 @@
 #include "atn/Task.h"
 
 // Plays the background music, sizeof 0xE8. Creator 0x8037C8C4, constructor 0x8037C934, vtable 0x8078A4F0.
+// The names of the members are descriptive, unless a comment says something else.
 class GameBgm : public atn::Task {
 public:
     // One piece of music, sizeof 0x1C. The name is from LastWorld_tools.rso; that it is this type is an inference.
     struct BgmData {
-        BgmData() : mNumber(0), mName(0), mVolume(1.0f), mFrame(0), mStartTime(0), mCrossFade(0), mUnk18(0) {}
+        BgmData() : mNumber(0), mName(0), mVolume(1.0f), mFrame(0), mStartTime(0), mCrossFade(0), mKeepsPosition(0) {}
 
-        int mNumber;        // +0x00, first argument of ChangeBgm
-        const char* mName;  // +0x04, result of 0x8037C71C
-        float mVolume;      // +0x08
-        int mFrame;         // +0x0C, length of the fades
-        int mStartTime;     // +0x10, fifth argument of ChangeBgm
-        int mCrossFade;     // +0x14, fourth argument of ChangeBgm: starts before the other music has stopped
-        int mUnk18;         // +0x18, result of 0x80207F34: if not 0, the position is kept when the music stops
+        int mNumber;         // +0x00, first argument of ChangeBgm
+        const char* mName;   // +0x04, result of 0x8037C71C
+        float mVolume;       // +0x08
+        int mFrame;          // +0x0C, length of the fades
+        int mStartTime;      // +0x10, fifth argument of ChangeBgm
+        int mCrossFade;      // +0x14, fourth argument of ChangeBgm: starts before the other music has stopped
+        int mKeepsPosition;  // +0x18, result of 0x80207F34: if not 0, the position is kept when the music stops
     };
 
     explicit GameBgm(atn::Task* parent);
@@ -46,7 +47,7 @@ public:
         return changing;
     }
     float GetVolume() const { return mCurrent.mVolume; }  // inlined in 0x80374190, name descriptive
-    int GetNumber() const { return mUnk84 != 0 ? mNext.mNumber : mCurrent.mNumber; }
+    int GetNumber() const { return mHasNext != 0 ? mNext.mNumber : mCurrent.mNumber; }
 
     int GetState() const { return mState; }  // inlined at 0x803C0500; the name is descriptive
     static GameBgm* GetInstance() { return instance_; }  // weak at 0x804814F0
@@ -61,16 +62,16 @@ private:
     atn::Bgm mPlayers[2];  // +0x4C
 
 public:
-    atn::Bgm* mUnk74[2];  // +0x74, the players in +0x4C, swapped when the music changes (0x8037CC08)
-    int mUnk7C;           // +0x7C, index of the player in mUnk74[0], starts as 1
-    int mUnk80;           // +0x80, set once music was requested
-    int mUnk84;           // +0x84, set while the music in mNext waits (0x8037D620)
-    int mUnk88;           // +0x88, set until the players are swapped
-    BgmData mCurrent;     // +0x8C
-    BgmData mPrevious;    // +0xA8
-    BgmData mNext;        // +0xC4
-    float mUnkE0;         // +0xE0, the volume before the last change
-    int mUnkE4;           // +0xE4
+    atn::Bgm* mActivePlayers[2];  // +0x74, the players in +0x4C, swapped when the music changes (0x8037CC08)
+    int mPlayerIndex;             // +0x7C, index of the player in mActivePlayers[0], starts as 1
+    int mIsRequested;             // +0x80, set once music was requested
+    int mHasNext;                 // +0x84, set while the music in mNext waits (0x8037D620)
+    int mSwapPlayers;             // +0x88, set until the players are swapped
+    BgmData mCurrent;             // +0x8C
+    BgmData mPrevious;            // +0xA8
+    BgmData mNext;                // +0xC4
+    float mPreviousVolume;        // +0xE0, the volume before the last change
+    int mUnkE4;                   // +0xE4
 };
 
 #endif  // GAMEBGM_H

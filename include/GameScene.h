@@ -44,6 +44,7 @@ inline const T* FindPointById(const atn::SimpleArray<T>& points, int id) {
 // sizeof 0x9B8. Creator 0x803BEBAC, constructor 0x803BEC40, destructor 0x803BF9D4, vtable 0x8078BC48.
 // The names GetMap, GetEventBoxList, GetEnemySetPointList, LoadScene, ComEvFreezeParam and the types of gs:: are from
 // LastWorld_tools.rso.
+// The names of the members are descriptive, unless a comment says something else.
 class GameScene : public atn::Task {
 public:
 
@@ -61,7 +62,7 @@ public:
         atn::Vector3 mStart;      // +0x18, position of the first point
         atn::Vector3 mEnd;        // +0x24
         unsigned int mFlags;      // +0x30, bit 0 and 1: HidePoint +0x18 of the two points, bit 2: +0x14 is 1 or 2
-        int mUnk34;               // +0x34, HidePoint +0x14
+        int mKind;                // +0x34, HidePoint +0x14
         int mStartNo;             // +0x38, number of the first point, from 1
         int mEndNo;               // +0x3C
     };
@@ -108,7 +109,7 @@ public:
     const gs::InteractionPoint* FindConnectSecond(const gs::InteractionPoint* point) const {
         for (unsigned int i = 0; i < mInteractionConnectionList.size(); i++) {
             const gs::InteractionPointConnect& connect = mInteractionConnectionList[i];
-            if (point->mUnk10 - 1 == connect.mFrom) {
+            if (point->mNumber - 1 == connect.mFrom) {
                 return &mInteractionPointList[connect.mTo];
             }
         }
@@ -117,7 +118,7 @@ public:
     const gs::InteractionPoint* FindConnectFirst(const gs::InteractionPoint* point) const {
         for (unsigned int i = 0; i < mInteractionConnectionList.size(); i++) {
             const gs::InteractionPointConnect& connect = mInteractionConnectionList[i];
-            if (point->mUnk10 - 1 == connect.mTo) {
+            if (point->mNumber - 1 == connect.mTo) {
                 return &mInteractionPointList[connect.mFrom];
             }
         }
@@ -228,8 +229,8 @@ public:
     // The number of the points is read again for every loop in 0x80016C10. The name is descriptive.
     int GetMovePointNum() const { return mMovePointNum; }
 
-    int mUnk48;                                         // +0x48, state of Query, 3 when the scene is ready
-    atn::LH_Binary mUnk4C[3];                           // +0x4C, the scene files
+    int mQueryState;                                    // +0x48, state of Query, 3 when the scene is ready
+    atn::LH_Binary mSceneFiles[3];                      // +0x4C, the scene files
     MapTask* mMap;                                      // +0x64
     int mNpcNum;                                        // +0x68, NpcNum, given to the CrowdManager
     int mEnemyNum;                                      // +0x6C, EnemyNum
@@ -239,12 +240,12 @@ public:
     atn::SimpleArray<gs::NpcSetPoint> mNpcSetPointList;  // +0x80, the npcs
     atn::SimpleArray<gs::NpcSetPoint> mEnemySetPointList;  // +0x88, the enemies
     atn::SimpleArray<gs::NpcSetPoint> mFriendSetPointList;  // +0x90, the friends
-    atn::SimpleArray<gs::MovePoint> mMovePointList;     // +0x98
-    atn::SimpleArray<gs::ConnectPackList> mUnkA0;       // +0xA0, one for every MovePoint
-    int mHidePointNum;                                  // +0xA8, number of HidePoints
-    atn::SimpleArray<gs::HidePoint> mHidePointList;     // +0xAC
-    atn::SimpleArray<gs::HidePointConnectCenter> mUnkB4;  // +0xB4, walls
-    atn::SimpleArray<gs::HidePointConnect> mUnkBC;      // +0xBC, ways from one wall to another
+    atn::SimpleArray<gs::MovePoint> mMovePointList;           // +0x98
+    atn::SimpleArray<gs::ConnectPackList> mPointConnectList;  // +0xA0, one for every MovePoint, memory name "ScenePointConnect"
+    int mHidePointNum;                                        // +0xA8, number of HidePoints
+    atn::SimpleArray<gs::HidePoint> mHidePointList;           // +0xAC
+    atn::SimpleArray<gs::HidePointConnectCenter> mHideWallList;  // +0xB4, walls
+    atn::SimpleArray<gs::HidePointConnect> mHideWayList;  // +0xBC, ways from one wall to another
     atn::SimpleArray<gs::InteractionPoint> mInteractionPointList;  // +0xC4
     atn::SimpleArray<gs::InteractionPointConnect> mInteractionConnectionList;  // +0xCC
     atn::SimpleArray<CrowdType> mNpcAiList;             // +0xD4, the people of the crowd
@@ -256,31 +257,31 @@ public:
     atn::SimpleArray<gs::GimmickPoint> mGimmickList;    // +0x104
     atn::SimpleArray<gs::CameraBox> mCameraBoxList;     // +0x10C
     atn::SimpleArray<gs::BgmBox> mBgmBoxList;           // +0x114
-    GameMessageList mUnk11C;                            // +0x11C, texts of the scene
+    GameMessageList mMessages;                          // +0x11C, texts of the scene
     GameEventScript* mEventScript;                      // +0x134
     int mUnk138;                                        // +0x138, -1
     float mUnk13C;                                      // +0x13C, 1
-    const gs::BgmBox* mUnk140;                          // +0x140, box that has set the music
-    const db::MapIDTable* mUnk144;                      // +0x144
-    atn::SimpleArray<gs::CharaTeam> mUnk148;            // +0x148, teams of the friends
-    atn::SimpleArray<gs::CharaTeam> mUnk150;            // +0x150, teams of the enemies
+    const gs::BgmBox* mBgmBox;                          // +0x140, box that has set the music
+    const db::MapIDTable* mMapConfig;                   // +0x144
+    atn::SimpleArray<gs::CharaTeam> mFriendTeamList;    // +0x148, teams of the friends
+    atn::SimpleArray<gs::CharaTeam> mEnemyTeamList;     // +0x150, teams of the enemies
     atn::SimpleArray<gs::PointGroup<gs::MovePoint> > mMovePointGroupList;  // +0x158
     atn::SimpleArray<gs::PointGroup<gs::HidePoint> > mHidePointGroupList;  // +0x160
     atn::SimpleArray<gs::PointGroup<gs::WarpPoint> > mWarpPointGroupList;  // +0x168
     atn::SimpleArray<gs::CharaPointGroup<gs::NpcSetPoint> > mFriendGroupList;  // +0x170, groups of the friends
     atn::SimpleArray<gs::CharaPointGroup<gs::NpcSetPoint> > mEnemyGroupList;  // +0x178, groups of the enemies
-    atn::SimpleArray<int> mEventIdList;                 // +0x180, numbers for the Event::Manager
-    atn::SimpleArray<GimmickCommon*> mUnk188;           // +0x188, the doors made by 0x803CA604
-    atn::static_vector<ComEvFreezeParam, 256> mUnk190;  // +0x190
-    atn::MotionSetRefHolder mUnk994;                    // +0x994, /levels/%s.pk; the class is used for all .pk files
-    atn::MotionSetRefHolder mUnk998[6];                 // +0x998, /levels/%s_tmp.pk to _tmp5.pk or town_sp.pk
-    GameSaveData* mSaveData;                            // +0x9B0, set by GameTask::Query (0x80367464)
-    unsigned char mUnk9B4[0x4];                         // +0x9B4, unknown
+    atn::SimpleArray<int> mEventIdList;                            // +0x180, numbers for the Event::Manager
+    atn::SimpleArray<GimmickCommon*> mEventBoxGimmicks;            // +0x188, the doors made by 0x803CA604
+    atn::static_vector<ComEvFreezeParam, 256> mComEvFreezeParams;  // +0x190
+    atn::MotionSetRefHolder mMotionSet;                            // +0x994, /levels/%s.pk; the class is used for all .pk files
+    atn::MotionSetRefHolder mTmpMotionSets[6];                     // +0x998, /levels/%s_tmp.pk to _tmp5.pk or town_sp.pk
+    GameSaveData* mSaveData;                                       // +0x9B0, set by GameTask::Query (0x80367464)
+    unsigned char mUnk9B4[0x4];                                    // +0x9B4, unknown
 };
 
 // Inlined in 0x8028AFD8.
 inline int GameScene::GetNextPoint(int from, int to) const {
-    return mUnkA0[from - 1].fn_803CD958(to - 1);
+    return mPointConnectList[from - 1].fn_803CD958(to - 1);
 }
 
 #endif  // GAMESCENE_H

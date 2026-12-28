@@ -14,6 +14,7 @@
 class MapTask;
 
 // sizeof 0x160 (allocation in 0x80490EB8). Primary vtable 0x807901E8, instance pointer 0x8087F558.
+// The names of the members are descriptive, unless a comment says something else.
 class MapManager : public atn::Task {
 public:
     explicit MapManager(atn::Task* parent);  // inlined in SetTask
@@ -47,7 +48,7 @@ public:
 
     // Inlined in 0x80145334, the name is descriptive.
     const atn::static_vector<MapTask*, 64>& GetMaps() const { return mMapTasks; }
-    void SetUnk14C(int id) { mUnk14C = id; }  // inlined in 0x8036EA6C
+    void SetMapType(int id) { mMapType = id; }  // inlined in 0x8036EA6C
     unsigned int GetMapCount() const { return mMapTasks.size(); }
     MapTask* GetMap(int index) const { return mMapTasks[index]; }
 
@@ -56,7 +57,7 @@ public:
     static MapManager* instance_;  // 0x8087F558
 
     atn::static_vector<MapTask*, 64> mMapTasks;  // +0x048
-    int mUnk14C;                                 // +0x14C, map id that restricts the area search
+    int mMapType;                                // +0x14C, map id that restricts the area search
     std::vector<MapPartsArea*> mAreas;           // +0x150
     int mUnk15C;                                 // +0x15C, unknown: not initialised
 };

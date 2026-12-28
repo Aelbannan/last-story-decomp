@@ -297,7 +297,7 @@ void EnemyQuarkSecond::LoopExecute() {
     }
     PlayerManager::Order()->GetLeader();
     int isLook = 0;
-    if (mAIData.mUnkC0 == 0 || mTarget == 0) {
+    if (mAIData.mBattleMode == 0 || mTarget == 0) {
         SetControlMode(3);
         SetUnk1454(1);
     } else {
@@ -359,9 +359,9 @@ void EnemyQuarkSecond::LoopExecute() {
         SetUnk1454(mActionMode < 6 || mActionMode > 10);
         MapTask* map = GameTask::Order()->GetCurrentMap();
         int level = mPosition.y - PlayerManager::Order()->GetLeader()->GetPosition().y > 20.0f ? 3 : 0;
-        if (level != map->GetUnk0E0()) {
+        if (level != map->GetCameraLevel()) {
             map->SetCameraLevel(level, 15, -1, 0);
-            map->SetUnk0E8(level);
+            map->SetDefaultCameraLevel(level);
         }
     }
     fn_8014C540();
@@ -391,25 +391,25 @@ void EnemyQuarkSecond::Damaged(AttackInfo& info, int a) {
     if (mActionMode == 11) {
         return;
     }
-    info.mUnk10 *= 0.0f;
-    info.mUnk50 |= 0x10;
-    info.mUnk40 = 0;
+    info.mForce *= 0.0f;
+    info.mIgnoreFlags |= 0x10;
+    info.mDamageSphereNo = 0;
     switch (mBarrierState) {
     case 1:
         if (info.mSkill->mId == 6042 || info.mSkill->mId == 10000) {
-            info.mUnk0C |= 0x80;
+            info.mFlags |= 0x80;
             SetLocalFlagOnce(148, 1);
         } else {
-            info.mUnk0C |= 0x8008;
+            info.mFlags |= 0x8008;
             SetLocalFlagOnce(145, 1);
-            if (info.mAttacker != 0 && info.mUnk44 == 0 && info.mAttacker->mCtrlMode == 6 &&
+            if (info.mAttacker != 0 && info.mKind == 0 && info.mAttacker->mCtrlMode == 6 &&
                 (info.mAttacker->mCtrlModeSub == 4 || info.mAttacker->mCtrlModeSub == 5)) {
                 info.mAttacker->StartGuarded(0);
             }
         }
         break;
     case 2:
-        if (info.mAttacker == PlayerManager::Order()->GetLeader() && info.mUnk44 == 0) {
+        if (info.mAttacker == PlayerManager::Order()->GetLeader() && info.mKind == 0) {
             break;
         }
         return;
@@ -460,13 +460,13 @@ void EnemyQuarkSecond::DamagedSub(AttackInfo& info) {
         }
         break;
     case 1:
-        mStatus.mHP += info.mUnk64.mAmount;
+        mStatus.mHP += info.mResult.mAmount;
         mStatus.ClearCondition(0x20);
-        mBarrierHp -= info.mUnk64.mAmount;
+        mBarrierHp -= info.mResult.mAmount;
         if (mBarrierHp <= 0 || info.mSkill->mId == 6042 || info.mSkill->mId == 10000) {
             mBarrierHp = 0;
-            info.mUnk94 &= ~0x100;
-            info.mUnk94 |= 2;
+            info.mResultFlags &= ~0x100;
+            info.mResultFlags |= 2;
             mBarrierState = 0;
             atn::EffectManager::GetInstance()->GroupClear(&mBu040aEfp, 0, 0);
             atn::eff::nbEffGroup(0, 0);
@@ -618,7 +618,7 @@ void EnemyQuarkSecond::UpdateMove() {
     if (mCtrlMode == 7) {
         mPointMove.Update();
         rate *= 0.2f;
-        atn::Vector3 move = mPointMove.mUnk58;
+        atn::Vector3 move = mPointMove.mMoveVector;
         if ((mTarget->mPosition - mPosition).GetLength() < 0.7f * mShortRange) {
             speed = 0.0f;
         } else {
@@ -791,7 +791,7 @@ void EnemyQuarkSecond::UpdateBurst() {
             atn::static_vector<CharaTask*, 32> targets;
             for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0;
                  player = player->GetNext()) {
-                if (player->IsUnkD() && !player->IsUnkJ() && !IsSameSide(player, 1) && player->mAIData.mUnkC0 != 0) {
+                if (player->IsUnkD() && !player->IsUnkJ() && !IsSameSide(player, 1) && player->mAIData.mBattleMode != 0) {
                     targets.push_back(player);
                 }
             }
@@ -803,8 +803,8 @@ void EnemyQuarkSecond::UpdateBurst() {
                 if (targets.size() != 0) {
                     HomingParam param;
                     param.mTarget = targets[i % targets.size()];
-                    param.mUnk10 = 1.2566371f;
-                    param.mUnk18 = 0.0f;
+                    param.mTurnAngleMax = 1.2566371f;
+                    param.mStraightTime = 0.0f;
                     param.mHitId = hitId;
                     BattleTask::Order()->Throw(this, db::GetSkill(mBurstSkill->mEffect.mSubSkillId), GetCapsuleCenter(), direction,
                                                      &param, 0x2006, 0, 0.0f, 1.0f);
@@ -948,11 +948,11 @@ void EnemyQuarkSecond::UpdateHomingSword() {
                     atn::Vector3 position = mModel.GetNodeMatrix("spine")->GetTranslation();
                     HomingParam param;
                     param.mTarget = target;
-                    param.mUnk18 = 6.0f;
-                    param.mUnk04 = 0.3f;
-                    param.mUnk0C = 8.0f;
-                    param.mUnk14 = 300.0f;
-                    param.mUnk10 = 0.62831855f;
+                    param.mStraightTime = 6.0f;
+                    param.mAcceleration = 0.3f;
+                    param.mSpeedAddMax = 8.0f;
+                    param.mHomingTime = 300.0f;
+                    param.mTurnAngleMax = 0.62831855f;
                     param.mHitId = BattleTask::Order()->GetHitId();
                     BattleTask::Order()->Throw(this, mSwordSkill, position, direction, &param, 0x104, 0, 0.0f,
                                                      1.0f);
@@ -1075,9 +1075,9 @@ void EnemyQuarkSecond::DrawInBullet(Bullet* bullet, const atn::Vector3& position
     difference.Normalize();
     atn::Vector3 velocity = bullet->GetVelocity();
     float speed = velocity.GetLength();
-    if (bullet->GetUnk78() > 250.0f) {
+    if (bullet->GetDistance() > 250.0f) {
         velocity.Normalize();
-        velocity = atn::Lerp(velocity, difference, MIN(1.0f, (bullet->GetUnk78() - 200.0f) / 400.0f));
+        velocity = atn::Lerp(velocity, difference, MIN(1.0f, (bullet->GetDistance() - 200.0f) / 400.0f));
     } else {
         difference *= 3.0f;
         velocity = velocity + difference;

@@ -5,16 +5,16 @@
 
 #include <string.h>
 
-GameSystemSaveData::GameSystemSaveData() : mUnk00(0), mUnk04(0), mUnk08(0), mUnk0A(0) {
+GameSystemSaveData::GameSystemSaveData() : mSceneNo(0), mUnk04(0), mUnk08(0), mFlags(0) {
     memset(mUnk0C, 0, sizeof(mUnk0C));
 }
 
 void GameSystemSaveData::fn_803CE408() {
-    mUnk00 = GameTask::instance_->mSceneNo;
+    mSceneNo = GameTask::instance_->mSceneNo;
     if (Config::instance_ != 0) {
         mUnk08 = Config::instance_->mSaveSlot;
         if (Config::instance_->mSaveTutorialShown) {
-            mUnk0A |= 1;
+            mFlags |= 1;
         }
     }
 }
@@ -22,7 +22,7 @@ void GameSystemSaveData::fn_803CE408() {
 void GameSystemSaveData::fn_803CE448() {}
 
 int GameSystemSaveData::fn_803CE44C() {
-    if (0 > mUnk00 || 999999 < mUnk00) {
+    if (0 > mSceneNo || 999999 < mSceneNo) {
         return 1;
     }
     if (0 > mUnk04 || 999 < mUnk04) {

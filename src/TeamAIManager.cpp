@@ -136,7 +136,7 @@ void TeamAIManager::CreateTeams() {
     GameScene* scene = GameTask::instance_->mScene;
     mTeams.Destroy();
     mRoot.Clear();
-    int total = scene->mUnk148.size() + scene->mUnk150.size();
+    int total = scene->mFriendTeamList.size() + scene->mEnemyTeamList.size();
     if (total == 0) {
         return;
     }
@@ -144,28 +144,28 @@ void TeamAIManager::CreateTeams() {
     for (int i = 0; i < total; i++) {
         AddChild(&mTeams[i], 0);
     }
-    for (int i = 0; i < (int)scene->mUnk148.size(); i++) {
-        mTeams[i].SetTeam(3, &scene->mUnk148[i]);
+    for (int i = 0; i < (int)scene->mFriendTeamList.size(); i++) {
+        mTeams[i].SetTeam(3, &scene->mFriendTeamList[i]);
     }
-    int offset = scene->mUnk148.size();
-    for (int i = 0; i < (int)scene->mUnk150.size(); i++) {
-        mTeams[offset + i].SetTeam(2, &scene->mUnk150[i]);
+    int offset = scene->mFriendTeamList.size();
+    for (int i = 0; i < (int)scene->mEnemyTeamList.size(); i++) {
+        mTeams[offset + i].SetTeam(2, &scene->mEnemyTeamList[i]);
     }
 }
 
 TeamAI::TeamAI()
-    : mUnk218(0), mUnk23C(0), mSide(0xFF), mUnk23E(0), mAIType(0), mBattleMode(0), mAreaID(0), mTargetMode(0),
+    : mCharaTeam(0), mPointMemberSum(0), mSide(0xFF), mWaitFlags(0), mAIType(0), mBattleMode(0), mAreaID(0), mTargetMode(0),
       mTargetType(0),
-      mUnk245(2), mState(0), mMemberNum(0) {}
+      mAttackerMax(2), mState(0), mMemberNum(0) {}
 
 void TeamAIManager::LoopExecute() {
-    for (TeamNode* team = mRoot.mUnk04; team != 0; team = team->mNext) {
+    for (TeamNode* team = mRoot.mFirstChild; team != 0; team = team->mNext) {
         static_cast<TeamAI*>(team)->ExecCommands();
     }
 }
 
 bool TeamAIManager::fn_805B38A0(const TeamAI* team) const {
-    return team->mUnk00 == &mRoot;
+    return team->mParent == &mRoot;
 }
 
 void TeamAIManager::AddMoveCommand(const gs::ScriptCommand* command) {
@@ -246,9 +246,9 @@ void TeamAIManager::AddJoinCommand(const gs::ScriptCommand* command) {
     if (target == 0) {
         return;
     }
-    if (team->mUnk00 != 0 && team->mUnk00->mUnk04 == team) {
-        team->mUnk00->mUnk04 = team->mNext;
-        team->mUnk00 = 0;
+    if (team->mParent != 0 && team->mParent->mFirstChild == team) {
+        team->mParent->mFirstChild = team->mNext;
+        team->mParent = 0;
     }
     if (team->mPrev != 0) {
         team->mPrev->mNext = team->mNext;
@@ -269,7 +269,7 @@ void TeamAIManager::ResetTeam(const gs::ScriptCommand* command) {
     }
     team->ClearCommands();
     for (int i = 0; i < team->mMemberNum; i++) {
-        team->mUnk250[i]->mAIData.mUnkD4 = team;
+        team->mMembers[i]->mAIData.mTeamAI = team;
     }
 }
 
@@ -439,7 +439,7 @@ void TeamAIManager::Draw() {
     draw->DrawFont(val1, curY, z, fontSize, fontSize, buf, 0xD0FFFFFF, true, 1, 0.0f, false);
 
     float offsetY = 17.0f;
-    CharaTask* const* members = team->mUnk250;
+    CharaTask* const* members = team->mMembers;
     for (int i = 0; i < team->mMemberNum; i++) {
         CharaTask* chara = members[i];
         atn::Vector3 pos = chara->mPosition;
@@ -455,7 +455,7 @@ void TeamAIManager::Draw() {
         for (int i = 0; i < (int)mTeams.size(); i++) {
             TeamAI* other = &mTeams[i];
             if (team->GetSide() != other->GetSide() && other->GetActiveMemberNum() > 0) {
-                CharaTask* const* otherMembers = other->mUnk250;
+                CharaTask* const* otherMembers = other->mMembers;
                 for (int j = 0; j < other->mMemberNum; j++) {
                     atn::Vector3 pos = otherMembers[j]->mPosition;
                     pos.y += offsetY;
@@ -469,7 +469,7 @@ void TeamAIManager::Draw() {
 TeamAI* TeamAIManager::FindTeam(int side, int id) {
     for (int i = 0; i < (int)mTeams.size(); i++) {
         TeamAI* team = &mTeams[i];
-        if (side == team->mSide && (team->mUnk218 != 0 ? team->mUnk218->mId : 0) == id) {
+        if (side == team->mSide && (team->mCharaTeam != 0 ? team->mCharaTeam->mId : 0) == id) {
             return team;
         }
     }

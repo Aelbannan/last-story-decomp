@@ -25,9 +25,9 @@ SkillEffect::SkillEffect()
       mPosition(0.0f, 0.0f, 0.0f),
       mRotation(0.0f, 0.0f, 0.0f),
       mScale(1.0f),
-      mUnk60(0),
-      mUnk7C(0),
-      mUnk13C(0) {}
+      mFrame(0),
+      mIsAreaEffectShown(0),
+      mIsSkillChanged(0) {}
 
 // 0x80598904
 SkillEffect::~SkillEffect() {}
@@ -48,10 +48,10 @@ void SkillEffect::Start(const db::SkillBase* skill, CharaTask* owner, CharaTask*
     mTarget = target;
     mRadius = mSkill->mEffect.mRadius;
     mScale = scale;
-    mUnk60 = 0;
+    mFrame = 0;
     mUnk68 = callback;
-    mUnk7C = 0;
-    mUnk13C = 0;
+    mIsAreaEffectShown = 0;
+    mIsSkillChanged = 0;
 
     if (mSkill->mUnk02 == 0) {
         mPosition = mTarget->mPosition;
@@ -69,52 +69,52 @@ void SkillEffect::Start(const db::SkillBase* skill, CharaTask* owner, CharaTask*
 
     UpdateMatrix();
 
-    mUnk080 = *skill;
+    mChangedSkill = *skill;
     if (IsSkillType4(mSkill) || IsSkillType5(mSkill)) {
-        mUnk080.mEffect.mDuration = mSkill->mEffect.mDuration;
+        mChangedSkill.mEffect.mDuration = mSkill->mEffect.mDuration;
         for (int i = 0; i < 4; i++) {
-            int v = mUnk080.mParamRates[i];
+            int v = mChangedSkill.mParamRates[i];
             if (v > 0) {
-                mUnk080.mParamRates[i] = -MIN(v, 5);
+                mChangedSkill.mParamRates[i] = -MIN(v, 5);
             } else {
-                mUnk080.mParamRates[i] = -MAX(v, -5);
+                mChangedSkill.mParamRates[i] = -MAX(v, -5);
             }
         }
-        if (mUnk080.mType == 5) {
-            mUnk080.mType = 4;
+        if (mChangedSkill.mType == 5) {
+            mChangedSkill.mType = 4;
             const db::Skill* s = db::GetSkill(1684);
             if (s != 0) {
-                mUnk080.mId = s->mId;
-                mUnk080.mName = s->mName;
-                mUnk080.mHelp = s->mHelp;
-                mUnk080.mEffect.mTargetType = s->mEffect.mTargetType;
-                mUnk080.mEffect.mSubSkillId = s->mEffect.mSubSkillId;
-                mUnk080.mEffect.mUnk5C = s->mEffect.mUnk5C;
-                mUnk080.mUnk02 = s->mUnk02;
-                mUnk080.mCondition.mFlags = s->mCondition.mFlags;
-                mUnk080.mCondition.mTime = s->mCondition.mTime;
-                mUnk080.mFlags = s->mFlags & ~0x20;
-                memcpy(mUnk080.mAttributes, s->mAttributes, sizeof(mUnk080.mAttributes));
+                mChangedSkill.mId = s->mId;
+                mChangedSkill.mName = s->mName;
+                mChangedSkill.mHelp = s->mHelp;
+                mChangedSkill.mEffect.mTargetType = s->mEffect.mTargetType;
+                mChangedSkill.mEffect.mSubSkillId = s->mEffect.mSubSkillId;
+                mChangedSkill.mEffect.mUnk5C = s->mEffect.mUnk5C;
+                mChangedSkill.mUnk02 = s->mUnk02;
+                mChangedSkill.mCondition.mFlags = s->mCondition.mFlags;
+                mChangedSkill.mCondition.mTime = s->mCondition.mTime;
+                mChangedSkill.mFlags = s->mFlags & ~0x20;
+                memcpy(mChangedSkill.mAttributes, s->mAttributes, sizeof(mChangedSkill.mAttributes));
             }
-        } else if (mUnk080.mType == 4) {
-            mUnk080.mType = 5;
+        } else if (mChangedSkill.mType == 4) {
+            mChangedSkill.mType = 5;
             const db::Skill* s1 = db::GetSkill(2028);
             const db::Skill* s2 = db::GetSkill(20216);
             if (s1 != 0 && s2 != 0) {
-                mUnk080.mId = s2->mId;
-                mUnk080.mName = s2->mName;
-                mUnk080.mHelp = s2->mHelp;
-                mUnk080.mEffect.mTargetType = s1->mEffect.mTargetType;
-                mUnk080.mEffect.mSubSkillId = s1->mEffect.mSubSkillId;
-                mUnk080.mEffect.mUnk5C = s1->mEffect.mUnk5C;
-                mUnk080.mUnk02 = s1->mUnk02;
-                mUnk080.mCondition.mFlags = s1->mCondition.mFlags;
-                mUnk080.mCondition.mTime = s1->mCondition.mTime;
-                mUnk080.mFlags = s1->mFlags;
-                memcpy(mUnk080.mAttributes, s1->mAttributes, sizeof(mUnk080.mAttributes));
+                mChangedSkill.mId = s2->mId;
+                mChangedSkill.mName = s2->mName;
+                mChangedSkill.mHelp = s2->mHelp;
+                mChangedSkill.mEffect.mTargetType = s1->mEffect.mTargetType;
+                mChangedSkill.mEffect.mSubSkillId = s1->mEffect.mSubSkillId;
+                mChangedSkill.mEffect.mUnk5C = s1->mEffect.mUnk5C;
+                mChangedSkill.mUnk02 = s1->mUnk02;
+                mChangedSkill.mCondition.mFlags = s1->mCondition.mFlags;
+                mChangedSkill.mCondition.mTime = s1->mCondition.mTime;
+                mChangedSkill.mFlags = s1->mFlags;
+                memcpy(mChangedSkill.mAttributes, s1->mAttributes, sizeof(mChangedSkill.mAttributes));
                 if ((skill->mFlags & 0x20) == 0x20) {
-                    mUnk080.mEffect.mRadius = s1->mEffect.mRadius;
-                    mUnk080.mEffect.mDuration = s1->mEffect.mDuration;
+                    mChangedSkill.mEffect.mRadius = s1->mEffect.mRadius;
+                    mChangedSkill.mEffect.mDuration = s1->mEffect.mDuration;
                 }
             }
         }
@@ -142,7 +142,7 @@ void SkillEffect::Finish() {
     mOwner = 0;
     mTarget = 0;
     mSkill = 0;
-    mUnk60 = 0;
+    mFrame = 0;
     mUnk68.clear();
 }
 
@@ -201,14 +201,14 @@ void SkillEffect::Update(int a) {
     } else if (mState == 1) {
         if (a == 0) {
             int duration = mSkill->mEffect.mDuration;
-            if (mUnk13C != 0) {
-                duration = mUnk080.mEffect.mDuration;
+            if (mIsSkillChanged != 0) {
+                duration = mChangedSkill.mEffect.mDuration;
             }
             if (duration >= 0) {
-                if (mUnk60 >= duration) {
+                if (mFrame >= duration) {
                     mState = 2;
                 } else {
-                    mUnk60++;
+                    mFrame++;
                 }
             }
             if (mSkill->mId == 6004 || mSkill->mId == 6047) {
@@ -263,7 +263,7 @@ void SkillEffect::Draw() {
 bool SkillEffect::IsTarget(const CharaTask* chara) const {
     const db::SkillBase* skill = mSkill;
     if (fn_8059A268()) {
-        skill = &mUnk080;
+        skill = &mChangedSkill;
     }
     if (skill->mEffect.mTargetType == 0) {
         if (chara != mOwner) {
@@ -291,7 +291,7 @@ bool SkillEffect::IsInside(const CharaTask* chara, int checkSide) const {
     }
     const db::SkillBase* skill = mSkill;
     if (fn_8059A268()) {
-        skill = &mUnk080;
+        skill = &mChangedSkill;
     }
     if ((skill->mFlags & 0x100000) == 0x100000) {
         const CharaStatus& status = mOwner->mStatus;
@@ -334,7 +334,7 @@ void SkillEffect::PlayLoopEfp(const atn::Vector3& position) {
 
 // 0x8059A0B8
 void SkillEffect::PlayEff(const atn::EffFile* eff) {
-    if (mUnk7C != 0) {
+    if (mIsAreaEffectShown != 0) {
         return;
     }
     atn::EffectManager::instance_->mDisableCallback = 1;
@@ -351,22 +351,22 @@ void SkillEffect::PlayEff(const atn::EffFile* eff) {
     }
     atn::EffectManager::instance_->SetKind(0);
     atn::EffectManager::instance_->mDisableCallback = 0;
-    mUnk7C = 1;
+    mIsAreaEffectShown = 1;
 }
 
 // 0x8059A200
 void SkillEffect::ClearEff(int atOnce) {
-    if (mUnk7C != 0) {
+    if (mIsAreaEffectShown != 0) {
         atn::EffectManager::instance_->mDisableCallback = 1;
         atn::EffectManager::instance_->GroupClear(&mMatrix, 1, atOnce == 0);
         atn::EffectManager::instance_->mDisableCallback = 0;
-        mUnk7C = 0;
+        mIsAreaEffectShown = 0;
     }
 }
 
 // 0x8059A268
 bool SkillEffect::fn_8059A268() const {
-    if (mOwner != 0 && mSkill != 0 && mUnk13C != 0) {
+    if (mOwner != 0 && mSkill != 0 && mIsSkillChanged != 0) {
         return true;
     }
     return false;

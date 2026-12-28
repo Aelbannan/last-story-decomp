@@ -105,7 +105,7 @@ void WaitObject::Start() {
 }
 
 void WaitObject::LoopExecute() {
-    if (mPoint != 0 && mPoint->mUnk7C == 0) {
+    if (mPoint != 0 && mPoint->mEnable == 0) {
         return;
     }
     float squareDistance = (atn::RenderManager::instance_->mCamera.GetPosition() - mPosition).GetSquareLength();
@@ -146,7 +146,7 @@ void WaitObject::LoopExecute() {
 }
 
 void WaitObject::Draw() {
-    if ((mPoint != 0 && mPoint->mUnk7C == 0) || mState == 0) {
+    if ((mPoint != 0 && mPoint->mEnable == 0) || mState == 0) {
         return;
     }
     if (Config::instance_->mDrawMap != 0 && (mStateParam[mState].mFlags & State::FLAG_DRAWOFF) != State::FLAG_DRAWOFF) {
@@ -430,7 +430,7 @@ void WaitObject::SetGimmickState(int state) {
     ScriptParam param(state);
     ScriptTrigger(&param);
     if (mStateCommand != 0) {
-        mStateCommand->mUnk58 = 1;
+        mStateCommand->mForceFrame = 1;
     }
 }
 

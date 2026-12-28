@@ -45,10 +45,11 @@ struct ChunkRelocation {
 };
 
 // Start of a chunk file. The offsets are relative to the word they are in.
+// The names of the members are descriptive, unless a comment says something else.
 struct ChunkFileHeader {
     unsigned int mMagic;     // +0x00
     unsigned int mUnk04[2];  // +0x04
-    unsigned int mUnk0C;     // +0x0C, bit flags (0x8043FA08)
+    unsigned int mFlags;     // +0x0C, bit flags (0x8043FA08)
     unsigned int mUnk10;     // +0x10
     int mDirectory;          // +0x14, offset of the directory
     int mUnk18;              // +0x18

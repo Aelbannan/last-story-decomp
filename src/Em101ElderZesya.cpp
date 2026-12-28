@@ -369,7 +369,7 @@ void Em101ElderZesya::LoopExecute() {
             }
         }
     }
-    if (mAIData.mUnkC0 != 0 && mAIData.mTarget != 0) {
+    if (mAIData.mBattleMode != 0 && mAIData.mTarget != 0) {
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             AiTarget* target = gAIManager != 0 ? gAIManager->FindTarget(player, 0) : 0;
             if (target != 0 && target->mType == 0 && target->mChara == this) {
@@ -674,8 +674,8 @@ void Em101ElderZesya::UpdateLightSword() {
                             param.mTarget = targets[rand() % targets.size()];
                         }
                     }
-                    param.mUnk18 = rand() % 3 + 5;
-                    param.mUnk10 = 0.188495561f;
+                    param.mStraightTime = rand() % 3 + 5;
+                    param.mTurnAngleMax = 0.188495561f;
                     BattleTask::instance_->Throw(this, skill, position, direction, &param, 0x44, 0, 0.0f, 1.0f);
                 }
             } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -771,23 +771,23 @@ void Em101ElderZesya::AppearAtNextPoint() {
 
 void Em101ElderZesya::Damaged(AttackInfo& info, int a) {
     if (mActionMode == 12 || mActionMode == 13 || mActionMode == 9) {
-        info.mUnk10 *= 0.0f;
-        info.mUnk64.mKind = 3;
-        info.mUnk90 = 0;
-        info.mUnk84 = 2;
-        info.mUnk88 = info.mSkill->mHitEffectType;
-        info.mUnk64.mAmount = 0;
+        info.mForce *= 0.0f;
+        info.mResult.mKind = 3;
+        info.mIsPopupShown = 0;
+        info.mEffectKind = 2;
+        info.mHitEffectType = info.mSkill->mHitEffectType;
+        info.mResult.mAmount = 0;
         return;
     }
-    if (info.mUnk40 != 0) {
+    if (info.mDamageSphereNo != 0) {
         const Barrier& barrier = mChantPoint[mChantPointIndex].mBarrier;
         if (barrier.mState == 0) {
-            if (info.mUnk44 == 0) {
+            if (info.mKind == 0) {
                 info.mAttacker->StartGuarded(1);
-                info.mUnk64.mKind = 4;
-                info.mUnk90 = 0;
-                info.mUnk64.mAmount = 0;
-            } else if (info.mUnk44 == 2 && info.mSkill->mAttributes[barrier.mElement] > 0.5f) {
+                info.mResult.mKind = 4;
+                info.mIsPopupShown = 0;
+                info.mResult.mAmount = 0;
+            } else if (info.mKind == 2 && info.mSkill->mAttributes[barrier.mElement] > 0.5f) {
                 SetBarrierState(mChantPointIndex, 2);
                 mBarrierBreaking = 1;
                 mBarrierTimer = 0;
@@ -800,7 +800,7 @@ void Em101ElderZesya::Damaged(AttackInfo& info, int a) {
     }
     CharaTask::Damaged(info, a);
     mActionTimer += 30;
-    mPhaseDamage += info.mUnk64.mAmount;
+    mPhaseDamage += info.mResult.mAmount;
     if ((float)mPhaseDamage / mStatus.mBaseParam.mMaxHP > 0.1f) {
         mStartPhase2 = 1;
         mPhaseDamage = 0;
@@ -811,7 +811,7 @@ void Em101ElderZesya::Damaged(AttackInfo& info, int a) {
             SetBarrierState(i, 2);
         }
     }
-    if (info.mUnk64.mAmount > 0) {
+    if (info.mResult.mAmount > 0) {
         BattleTask::instance_->AddHate(mLittle, info.mAttacker, 100, -1);
     }
     if (mCtrlMode == 6) {

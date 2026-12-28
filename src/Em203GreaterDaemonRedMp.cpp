@@ -375,9 +375,9 @@ void Em203GreaterDaemonRedMp::LoopExecute() {
     MapTask* map = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentMap() : 0;
     if (map != 0 && mHasOwnerDaemon == 0) {
         int level = fabsf(mTarget->mPosition.y - mPosition.y) < 20.0f ? 1 : 2;
-        if (level != map->mUnk0E0) {
+        if (level != map->mCameraLevel) {
             map->SetCameraLevel(level, 15, -1, 0);
-            map->mUnk0E8 = level;
+            map->mDefaultCameraLevel = level;
         }
     }
 }
@@ -416,8 +416,8 @@ void Em203GreaterDaemonRedMp::TurnToTarget(float speed) {
 }
 
 int Em203GreaterDaemonRedMp::PreDamaged(AttackInfo& info) {
-    info.mUnk10 = atn::constant::VEC3_ZERO;
-    info.mUnk50 |= 0x10;
+    info.mForce = atn::constant::VEC3_ZERO;
+    info.mIgnoreFlags |= 0x10;
     return true;
 }
 
@@ -655,13 +655,13 @@ void Em203GreaterDaemonRedMp::UpdateFly() {
     if (mActionState == 0) {
         atn::Vector3 point(mNextHoverPoint->GetPosition());
         (point - mPosition).GetLengthXZ();
-        if (mLastHoverPointId == mNextHoverPoint->GetUnk10()) {
+        if (mLastHoverPointId == mNextHoverPoint->GetNumber()) {
             mMoveDistance = point - mPosition;
             StartWait();
         } else {
             MoveToPoint();
             if (mHoverRate >= 1.0f) {
-                mLastHoverPointId = mNextHoverPoint->mUnk10;
+                mLastHoverPointId = mNextHoverPoint->mNumber;
             }
         }
     } else if (mActionState == 1) {
@@ -1274,11 +1274,11 @@ void Em203GreaterDaemonRedMp::ShootLasers(int leaderOnly) {
         direction.Transform(atn::EulerMatrix(mRotation));
         HomingParam param;
         param.mTarget = target;
-        param.mUnk18 = 10.0f;
-        param.mUnk04 = 0.3f;
-        param.mUnk0C = mBulletSpeed;
-        param.mUnk14 = mLaserID->mEffect.mDuration;
-        param.mUnk10 = atn::math::DegreeToRadian(mLimitAngle);
+        param.mStraightTime = 10.0f;
+        param.mAcceleration = 0.3f;
+        param.mSpeedAddMax = mBulletSpeed;
+        param.mHomingTime = mLaserID->mEffect.mDuration;
+        param.mTurnAngleMax = atn::math::DegreeToRadian(mLimitAngle);
         BattleTask::Order()->Throw(this, mLaserID, position, direction, &param, 0x104, 0, 0.0f, 1.0f);
     }
 }
@@ -1368,7 +1368,7 @@ void Em203GreaterDaemonRedMp::UpdateActionMode() {
         mTarget = player;
     }
     mActionTimer++;
-    if (mAIData.mUnkC0 == 0 || mTarget == 0) {
+    if (mAIData.mBattleMode == 0 || mTarget == 0) {
         SetControlMode(3);
     } else if (mTarget != 0) {
         switch (mActionMode) {

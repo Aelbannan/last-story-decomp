@@ -134,7 +134,7 @@ NewTitleTask::NewTitleTask(atn::Task* parent, int titleNo)
     mLogoCamera.mAng = atn::math::DegreeToRadian(60.0f);
     mLogoCamera.mLerpRate = 1.0f;
     if (ErrorManager::instance_ != 0) {
-        ErrorManager::instance_->mUnk0C = 1;
+        ErrorManager::instance_->mCheckPad = 1;
     }
     if (atn::WiiPad::instance_ != 0) {
         atn::WiiPad::instance_->mRequireFreestyle[0] = 1;
@@ -158,32 +158,32 @@ NewTitleTask::~NewTitleTask() {
         atn::EffectManager::instance_->DeleteTask();
     }
     if (ErrorManager::instance_ != 0) {
-        ErrorManager::instance_->mUnk0C = 0;
+        ErrorManager::instance_->mCheckPad = 0;
     }
     if (atn::WiiPad::instance_ != 0) {
         atn::WiiPad::instance_->mRequireFreestyle[0] = 0;
     }
-    if (ResetShutdown::instance_ != 0 && ResetShutdown::instance_->mUnk24 != 0) {
-        ResetShutdown::instance_->mUnk24 = 0;
+    if (ResetShutdown::instance_ != 0 && ResetShutdown::instance_->mIsSaving != 0) {
+        ResetShutdown::instance_->mIsSaving = 0;
     }
 }
 
 bool NewTitleTask::Query() {
     atn::Loader::sInstance->SetNowLoading(0);
     if (mQueryStep == 0) {
-        if (!mLoadBackground->mUnk154) {
+        if (!mLoadBackground->mIsRunning) {
             mQueryStep++;
             mLoadTask = GameLoadTask::SetTask(this, GameLoadTask::Option("\0", 1));
-            mLoadTask->mUnkD64 = 0;
+            mLoadTask->mShowList = 0;
             GameSystemSaveData* info = (GameSystemSaveData*)mSystemSaveData;
             info->fn_803CE448();
             if (!info->fn_803CE44C() && Config::instance_ != 0) {
-                Config::instance_->mSaveTutorialShown = info->mUnk0A & 1;
+                Config::instance_->mSaveTutorialShown = info->mFlags & 1;
                 Config::instance_->mSaveSlot = info->mUnk08;
             }
             // The title changes with the progress of the last game.
             if (mTitleNo == -1) {
-                int scene = !info->fn_803CE44C() ? info->mUnk00 : 0;
+                int scene = !info->fn_803CE44C() ? info->mSceneNo : 0;
                 if (scene < 106000) {
                     mTitleNo = 0;
                 } else if (scene < 201000) {
@@ -332,7 +332,7 @@ bool NewTitleTask::Query() {
 
             mNoSaveData = 1;
             for (int i = 0; i < 17; i++) {
-                if (mLoadTask->mUnk4C[i].IsEnable()) {
+                if (mLoadTask->mHeaders[i].IsEnable()) {
                     mNoSaveData = 0;
                     break;
                 }
@@ -697,7 +697,7 @@ void NewTitleTask::LoopExecute() {
                 if (ErrorManager::instance_ != 0) {
                     ErrorManager::instance_->CloseMessage();
                 }
-                if (ErrorManager::instance_->mUnk40 == 0) {
+                if (ErrorManager::instance_->mChoice == 0) {
                     char name[0x100];
                     int size;
                     GameSaveLoadCommon::GetWholeSaveFilename(name, size);
@@ -961,7 +961,7 @@ void NewTitleTask::LoopExecute() {
                     }
                     SetState(STATE_WAIT_FILE);
                     if (ResetShutdown::instance_ != 0) {
-                        ResetShutdown::instance_->mUnk24 = 1;
+                        ResetShutdown::instance_->mIsSaving = 1;
                     }
                 } else {
                     if (ErrorManager::instance_ != 0) {
@@ -1030,7 +1030,7 @@ void NewTitleTask::LoopExecute() {
             if (atn::NandManager::instance_ != 0) {
                 if (error == 0) {
                     if (ResetShutdown::instance_ != 0) {
-                        ResetShutdown::instance_->mUnk24 = 0;
+                        ResetShutdown::instance_->mIsSaving = 0;
                     }
                     SetState(STATE_END);
                 } else {
@@ -1045,8 +1045,8 @@ void NewTitleTask::LoopExecute() {
             break;
         }
         case STATE_SAVE_ERROR:
-            if (ResetShutdown::instance_ != 0 && ResetShutdown::instance_->mUnk24 != 0) {
-                ResetShutdown::instance_->mUnk24 = 0;
+            if (ResetShutdown::instance_ != 0 && ResetShutdown::instance_->mIsSaving != 0) {
+                ResetShutdown::instance_->mIsSaving = 0;
             }
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4) ||
                 atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
@@ -1067,7 +1067,7 @@ void NewTitleTask::LoopExecute() {
                 if (ErrorManager::instance_ != 0) {
                     ErrorManager::instance_->CloseMessage();
                 }
-                if (ErrorManager::instance_->mUnk40 == 0) {
+                if (ErrorManager::instance_->mChoice == 0) {
                     ResetShutdown::instance_->RequestReturnToDataManager(0);
                     if (atn::SoundManager::instance_ != 0) {
                         atn::SoundManager::instance_->StopAll(25, 0);
@@ -1080,8 +1080,8 @@ void NewTitleTask::LoopExecute() {
             }
             break;
         case STATE_END:
-            if (ResetShutdown::instance_ != 0 && ResetShutdown::instance_->mUnk24 != 0) {
-                ResetShutdown::instance_->mUnk24 = 0;
+            if (ResetShutdown::instance_ != 0 && ResetShutdown::instance_->mIsSaving != 0) {
+                ResetShutdown::instance_->mIsSaving = 0;
             }
             if (mFadeColor->mTime >= 60 && !mTitleBgm.mHandle.IsFading()) {
                 mLogoBgm.mHandle.Release();

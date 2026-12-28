@@ -33,7 +33,7 @@ void Item::LoopExecute() {
         isHost = 0;
     }
     if (mState == 2) {
-        if (mPoint->mUnk7C != 0) {
+        if (mPoint->mEnable != 0) {
             if (mDropItem->mIsMpWeapon != 0 && mDropItem->IsActive()) {
                 mHelpAction = 6;
                 mHelpGimmickAction = 0;
@@ -106,7 +106,7 @@ void Item::SetupDropItem() {
 
 bool Item::IsActive() {
     bool result = false;
-    if (mState == 2 && mPoint->mUnk7C != 0) {
+    if (mState == 2 && mPoint->mEnable != 0) {
         result = true;
     }
     return result;

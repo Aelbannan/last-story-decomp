@@ -270,15 +270,15 @@ int EnemyQuarkFirst::PreDamaged(AttackInfo& info) {
             isGuard = 1;
         } else {
             if (mActionMode != 9) {
-                info.mUnk48 = 1;
-                info.mUnk10 *= 0.01f;
+                info.mIsGuarded = 1;
+                info.mForce *= 0.01f;
                 isGuard = 1;
             }
             NotifyEvent(mFullGuardHitNotifyFlag);
         }
     }
     if (!isGuard) {
-        info.mUnk10 *= 0.0f;
+        info.mForce *= 0.0f;
     }
     mStatus.LearnSkill(2);
     mStatus.LearnSkill(3);
@@ -288,7 +288,7 @@ int EnemyQuarkFirst::PreDamaged(AttackInfo& info) {
 void EnemyQuarkFirst::DamagedSub(AttackInfo& info) {
     if ((mStatus.mCondition & 0x20) == 0x20) {
         SetActionMode(2);
-        atn::Vector3 force = info.mUnk28 * 5.0f;
+        atn::Vector3 force = info.mDirection * 5.0f;
         force.y = 0.0f;
         mPushVelocity = force;
         return;
@@ -308,7 +308,7 @@ void EnemyQuarkFirst::DamagedSub(AttackInfo& info) {
             mTarget = mAIData.mTarget;
             mHitCount = 0;
             SetProgramControl(new (MEMORY_TAG_3, "", "", 0)
-                                  chr::ControlAttackLastOne(this, -info.mUnk28, mTarget, 10, mCounterAttack));
+                                  chr::ControlAttackLastOne(this, -info.mDirection, mTarget, 10, mCounterAttack));
             mModel.SetMotionFrame(0, 12.0f);
         }
         if ((mCtrlModeSub >= 22 && mCtrlModeSub <= 23) || mCtrlModeSub == 10) {
@@ -370,7 +370,7 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
         mGuard = 0;
         mTarget = mAIData.mTarget;
         mAIData.mPointMove.SetTarget(mTarget, mPosition, 0);
-        mAIData.mPointMove.mUnk28 = 30.0f;
+        mAIData.mPointMove.mGoalDistance = 30.0f;
         mAIData.mPointMove.Start();
         mAction.mEnableControlMotion = 1;
         break;
@@ -432,7 +432,7 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
     case 10:
         mTarget = mAIData.mTarget;
         mAIData.mPointMove.SetTarget(mTarget, mPosition, 0);
-        mAIData.mPointMove.mUnk28 = 30.0f;
+        mAIData.mPointMove.mGoalDistance = 30.0f;
         mAIData.mPointMove.Start();
         mAction.mEnableControlMotion = 1;
         StartWarpEffect();
@@ -592,10 +592,10 @@ void EnemyQuarkFirst::UpdateAction() {
             break;
         case 7: {
             mAIData.mPointMove.Update();
-            if (mAIData.mPointMove.mUnk2C != 0) {
+            if (mAIData.mPointMove.mIsStopped != 0) {
                 mAction.mUnk10_80 = 1;
             }
-            atn::Vector3 move = mAIData.mPointMove.mUnk58;
+            atn::Vector3 move = mAIData.mPointMove.mMoveVector;
             distance = move.GetSquareLength();
             if (distance > 0.0001f) {
                 rotation = atn::GetRotationFromDirection(move.GetNormalize());
@@ -627,10 +627,10 @@ void EnemyQuarkFirst::UpdateAction() {
             break;
         case 10: {
             mAIData.mPointMove.Update();
-            if (mAIData.mPointMove.mUnk2C != 0) {
+            if (mAIData.mPointMove.mIsStopped != 0) {
                 mAction.mUnk10_80 = 1;
             }
-            atn::Vector3 move = mAIData.mPointMove.mUnk58;
+            atn::Vector3 move = mAIData.mPointMove.mMoveVector;
             distance = move.GetSquareLength();
             if (distance > 0.0001f) {
                 rotation = atn::GetRotationFromDirection(move.GetNormalize());

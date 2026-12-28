@@ -9,20 +9,21 @@ class CharaTask;
 class TeamAI;
 
 // Intrusive tree node for teams (0x805B3658, 0x805B3CE0); sizeof 0x10. The name is descriptive.
+// The names of the members are descriptive, unless a comment says something else.
 struct TeamNode {
-    TeamNode() : mUnk00(0), mUnk04(0), mPrev(0), mNext(0) {}
+    TeamNode() : mParent(0), mFirstChild(0), mPrev(0), mNext(0) {}
 
     void Clear() {
         mNext = 0;
         mPrev = 0;
-        mUnk04 = 0;
-        mUnk00 = 0;
+        mFirstChild = 0;
+        mParent = 0;
     }
 
-    TeamNode* mUnk00;  // +0x00: parent node
-    TeamNode* mUnk04;  // +0x04: first child
-    TeamNode* mPrev;   // +0x08
-    TeamNode* mNext;   // +0x0C
+    TeamNode* mParent;      // +0x00: parent node
+    TeamNode* mFirstChild;  // +0x04: first child
+    TeamNode* mPrev;        // +0x08
+    TeamNode* mNext;        // +0x0C
 };
 
 // Characters of a scene that act together: runs the team commands of the event scripts one after the other. sizeof
@@ -200,34 +201,34 @@ public:
     void UpdateHate();                          // 0x805B27A4, name descriptive: what the members think of the characters of the other teams
 
     // The next functions are always inlined.
-    CharaTask* GetLeader() const { return mUnk218 != 0 ? mUnk218->mLeader : 0; }
-    unsigned int GetUnk218_08() const { return mUnk218 != 0 ? mUnk218->mUnk08 : 0; }
+    CharaTask* GetLeader() const { return mCharaTeam != 0 ? mCharaTeam->mLeader : 0; }
+    unsigned int GetCharaTeamAIType() const { return mCharaTeam != 0 ? mCharaTeam->mAIType : 0; }
     CharaTask* GetMagician() const;  // the first member with magic, or the first one
     CharaTask* GetNearestChara(const CharaTask* target) const;  // inlined in 0x805B1E60, the name is descriptive
-    CharaTask* GetMember(int index) const { return mUnk250[index]; }  // inlined in 0x8001A464, the name is descriptive
+    CharaTask* GetMember(int index) const { return mMembers[index]; }  // inlined in 0x8001A464, the name is descriptive
     int GetSide() const { return mSide; }
-    int GetTeamId() const { return mUnk218 != 0 ? mUnk218->mId : 0; }
+    int GetTeamId() const { return mCharaTeam != 0 ? mCharaTeam->mId : 0; }
 
     const RingBuffer<Command, 32>& GetCommands() const { return mCommands; }  // inlined in 0x803B9804, descriptive
-    RingBuffer<Command, 32> mCommands;  // +0x010
-    const gs::CharaTeam* mUnk218;       // +0x218: 0
-    unsigned char mUnk21C[32];          // +0x21C: number of members at every point of a group
-    unsigned char mUnk23C;              // +0x23C: sum of mUnk21C
-    unsigned char mSide;                // +0x23D: 0xFF, 2 or 3 after 0x805AE270
-    unsigned char mUnk23E;              // +0x23E: 0; bit 0: waits until a movement is over
-    unsigned char mAIType;              // +0x23F: 0, up to 2
-    unsigned char mBattleMode;          // +0x240: 0, CharaAIData::mUnkC0 of the members
-    unsigned char mAreaID;              // +0x241: 0, CharaAIData::mUnkB4 of the members
-    unsigned char mUnk242;              // +0x242: CharaAIData::mUnkB8 of the members
-    unsigned char mTargetMode;          // +0x243: 0, selects mUnk245
-    unsigned char mTargetType;          // +0x244: 0, characters that are attacked first (0x805B27A4)
-    unsigned char mUnk245;              // +0x245: 2
-    int mState;                         // +0x248: 0
-    unsigned char mMemberNum;           // +0x24C: 0, number of the members
-    CharaTask* mUnk250[32];             // +0x250: members (0x803A48A8)
-    CharaTask* mUnk2D0[32];             // +0x2D0
+    RingBuffer<Command, 32> mCommands;   // +0x010
+    const gs::CharaTeam* mCharaTeam;     // +0x218: 0
+    unsigned char mPointMemberNums[32];  // +0x21C: number of members at every point of a group
+    unsigned char mPointMemberSum;       // +0x23C: sum of mPointMemberNums
+    unsigned char mSide;                 // +0x23D: 0xFF, 2 or 3 after 0x805AE270
+    unsigned char mWaitFlags;            // +0x23E: 0; bit 0: waits until a movement is over
+    unsigned char mAIType;               // +0x23F: 0, up to 2
+    unsigned char mBattleMode;           // +0x240: 0, CharaAIData::mBattleMode of the members
+    unsigned char mAreaID;               // +0x241: 0, CharaAIData::mAreaID of the members
+    unsigned char mBaseAreaID;           // +0x242: CharaAIData::mBaseAreaID of the members, second number of the label "AreaID %d / %d"
+    unsigned char mTargetMode;           // +0x243: 0, selects mAttackerMax
+    unsigned char mTargetType;           // +0x244: 0, characters that are attacked first (0x805B27A4)
+    unsigned char mAttackerMax;          // +0x245: 2
+    int mState;                          // +0x248: 0
+    unsigned char mMemberNum;            // +0x24C: 0, number of the members
+    CharaTask* mMembers[32];             // +0x250: members (0x803A48A8)
+    CharaTask* mUnk2D0[32];              // +0x2D0
     RingBuffer<unsigned char, 32> mTgtCtrlMode;  // +0x350
-    int mUnk378;                        // +0x378: something for 0x805B27A4 has changed
+    int mIsChanged;                     // +0x378: something for 0x805B27A4 has changed
 
 private:
     // One instance for every type of point.

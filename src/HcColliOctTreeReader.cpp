@@ -86,7 +86,7 @@ HcColliOctTreeReader::HcColliOctTreeReader(char* buffer)
       mTreeData(0),
       mItems(0),
       mItemNum(0),
-      mIsOffsetSwapped(mFile.mHeader->mUnk0C & 4),
+      mIsOffsetSwapped(mFile.mHeader->mFlags & 4),
       mIsSwapNeeded(mFile.fn_80442EA4()) {
     if (mIsOffsetSwapped == 0 && mIsSwapNeeded != 0) {
         fn_8043FEE8();

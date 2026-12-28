@@ -8,10 +8,11 @@
 
 // Base of the environment sounds, sizeof 0x68, the last word is alignment padding that the derived classes use.
 // The constructor is inlined in 0x8036111C and in the four functions like it. Primary vtable 0x80789E58.
+// The names of the members are descriptive, unless a comment says something else.
 class EnvSeBase : public atn::Task {
 public:
     EnvSeBase(atn::Task* parent, int index, EnvSeParam::ENVSE_TYPE type)
-        : atn::Task(parent), mIndex(index), mUnk4C(0), mParam(0), mActive(0), mPlaying(0), mWait(0) {
+        : atn::Task(parent), mIndex(index), mNumber(0), mParam(0), mActive(0), mPlaying(0), mWait(0) {
         mParam = &EnvSeManager::instance_->mSounds[index].mParam;
         mParam->mType = type;
     }
@@ -32,7 +33,7 @@ public:
 
 protected:
     int mIndex;                     // +0x48, index into EnvSeManager::mSounds
-    int mUnk4C;                     // +0x4C, first cell of the entry; a line refers to its points by it
+    int mNumber;                    // +0x4C, first cell of the entry; a line refers to its points by it
     EnvSeParam* mParam;               // +0x50
     int mActive;                    // +0x54, the sound should play now
     int mPlaying;                   // +0x58, the sound was started

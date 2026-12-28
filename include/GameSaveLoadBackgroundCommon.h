@@ -6,6 +6,7 @@
 
 // Base of GameLoadBackground and GameSaveBackground, own members end at 0x155. Constructor 0x803B80F4,
 // vtable 0x8078B548. The class name is from RTTI.
+// The names of the members are descriptive, unless a comment says something else.
 class GameSaveLoadBackgroundCommon : public atn::Task {
 public:
     explicit GameSaveLoadBackgroundCommon(atn::Task* parent);
@@ -18,10 +19,10 @@ public:
     void EndTransfer();              // 0x803B8270, name descriptive: marks it as finished, frees +0x150
 
     char mName[0x100];       // +0x48, file name
-    bool mUnk148;            // +0x148, set by the GameSaveBackground constructor
+    bool mIsSave;            // +0x148, set by the GameSaveBackground constructor
     unsigned int mSize;      // +0x14C, bytes to transfer
-    char* mUnk150;           // +0x150, 0x13560 bytes allocated by 0x803B8200
-    bool mUnk154;            // +0x154, true while the transfer is running
+    char* mWriteBuffer;      // +0x150, 0x13560 bytes allocated by 0x803B8200
+    bool mIsRunning;         // +0x154, true while the transfer is running
 };
 
 #endif  // GAMESAVELOADBACKGROUNDCOMMON_H

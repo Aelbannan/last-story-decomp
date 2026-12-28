@@ -473,7 +473,7 @@ void D2AMpMenu::EndPrevState() {
         break;
     case STATE_NAME:
         if (gSoftKeyboard != 0) {
-            if (gSoftKeyboard->mUnk25B8 != 0) {
+            if (gSoftKeyboard->mIsDecided != 0) {
                 atn::net::UserData* user = gNetManager->GetUserData();
                 if (wcsncmp(user->GetName(), gSoftKeyboard->GetText(), 8) != 0) {
                     user->SetName(gSoftKeyboard->GetText(), 0);

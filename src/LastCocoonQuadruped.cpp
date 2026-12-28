@@ -207,7 +207,7 @@ bool LastCocoonQuadruped::Query() {
         mModel.AddCallbackNode("waist");
         mModel.AddCallbackNode("spine");
         atn::Vector3 range((float)M_PI / 4, (float)M_PI / 5, 0.0f);
-        mSightControl.SetUnk24(range);
+        mSightControl.SetMaxAngle(range);
         return true;
     }
     return false;
@@ -218,7 +218,7 @@ void LastCocoonQuadruped::LoopExecute() {
     atn::Vector3 position = mPosition;
     atn::Vector3 rotation = mRotation;
     mActionTimer++;
-    if (mAIData.mUnkC0 == 0 || mTarget == 0) {
+    if (mAIData.mBattleMode == 0 || mTarget == 0) {
         SetControlMode(3);
     } else {
         if (mUnk14C4 == 0 && mActionMode != 6 && mActionMode != 8) {
@@ -310,9 +310,9 @@ void LastCocoonQuadruped::LoopExecute() {
             switch (mActionMode) {
                 case 6:
                     if (mModel.GetMotionNo(0) == 0x14A) {
-                        if (map->GetUnk0E0() != 0) {
+                        if (map->GetCameraLevel() != 0) {
                             map->SetCameraLevel(0, 15, -1, 0);
-                            map->SetUnk0E8(0);
+                            map->SetDefaultCameraLevel(0);
                         }
                     } else {
                         atn::Vector3 target = mModel.GetNodeMatrix("spine1")->GetTranslation();
@@ -324,35 +324,35 @@ void LastCocoonQuadruped::LoopExecute() {
                             camera.fn_8026616C(this);
                             camera.GetAttention().mPosition = target;
                         }
-                        if (map->GetUnk0E0() != 2) {
+                        if (map->GetCameraLevel() != 2) {
                             map->SetCameraLevel(2, 150, -1, 0);
-                            map->SetUnk0E8(2);
+                            map->SetDefaultCameraLevel(2);
                         }
                     }
                     break;
                 case 15:
                 case 16:
-                    if (map->GetUnk0E0() != 2) {
+                    if (map->GetCameraLevel() != 2) {
                         map->SetCameraLevel(2, 30, -1, 0);
-                        map->SetUnk0E8(2);
+                        map->SetDefaultCameraLevel(2);
                     }
                     break;
                 case 17:
-                    if (map->GetUnk0E0() != 0) {
+                    if (map->GetCameraLevel() != 0) {
                         map->SetCameraLevel(0, 30, -1, 0);
-                        map->SetUnk0E8(0);
+                        map->SetDefaultCameraLevel(0);
                     }
                     break;
                 case 18:
-                    if (map->GetUnk0E0() != 0) {
+                    if (map->GetCameraLevel() != 0) {
                         map->SetCameraLevel(0, 60, -1, 0);
-                        map->SetUnk0E8(0);
+                        map->SetDefaultCameraLevel(0);
                     }
                     break;
                 default:
-                    if (map->GetUnk0E0() != 0) {
+                    if (map->GetCameraLevel() != 0) {
                         map->SetCameraLevel(0, 15, -1, 0);
-                        map->SetUnk0E8(0);
+                        map->SetDefaultCameraLevel(0);
                     }
                     break;
             }
@@ -388,7 +388,7 @@ void LastCocoonQuadruped::Damaged(AttackInfo& info, int a) {
         return;
     }
     if (mUnk14C4 == 6 || mUnk14C4 == 1 || mActionMode == 17 || mActionMode == 18 || mActionMode == 19) {
-        info.mUnk10 *= 0.0f;
+        info.mForce *= 0.0f;
     }
     ApplyDamage(info);
     DamagedSub(info);
@@ -505,7 +505,7 @@ void LastCocoonQuadruped::UpdateMove() {
         rotation = mRotation;
     } else if (mCtrlMode == 7) {
         mPointMove.Update();
-        atn::Vector3 direction = mPointMove.mUnk58;
+        atn::Vector3 direction = mPointMove.mMoveVector;
         speed = direction.GetLength();
         if (speed > 0.0001f) {
             rotation = atn::GetRotationFromDirection(direction.GetNormalize());
@@ -1107,9 +1107,9 @@ void LastCocoonQuadruped::UpdateAction16() {
             const db::Skill* skill = db::GetSkill(0x5BA);
             HomingParam homing;
             homing.mTarget = mTarget;
-            homing.mUnk10 = (float)M_PI / 25;
-            homing.mUnk18 = 0.0f;
-            homing.mUnk14 = distance / skill->mEffect.mBulletSpeed;
+            homing.mTurnAngleMax = (float)M_PI / 25;
+            homing.mStraightTime = 0.0f;
+            homing.mHomingTime = distance / skill->mEffect.mBulletSpeed;
             BattleTask::instance_->Throw(this, skill, position, direction, &homing, 0x100, 0, 0.0f, 1.0f);
         }
     } else if (mActionState == 2) {

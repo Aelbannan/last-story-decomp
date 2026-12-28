@@ -6,6 +6,7 @@
 
 // Times of the parts of a frame and the used memory, sizeof 0x98. Created by 0x8047A4C8, the parts are measured by main
 // and GameTask. The type name is descriptive.
+// The names of the members are descriptive, unless a comment says something else.
 class SystemProfiler {
 public:
     // One part, sizeof 0x18.
@@ -30,25 +31,25 @@ public:
 
     SystemProfiler();           // 0x805A6B58
     // The start of the game, inlined in 0x80366E54 and GameTask::LoopExecute; the names are descriptive.
-    void StartLoad() { mUnk60.Start(); }
-    void EndLoad() { mUnk60.End(); }
+    void StartLoad() { mLoad.Start(); }
+    void EndLoad() { mLoad.End(); }
     void fn_805A6BD8();         // empty, called at the start of a frame
     void fn_805A6BDC();         // converts the times, called at the end of a frame
     float fn_805A6D14() const;  // frames in one second
 
-    Record mUnk00;        // +0x00, the whole frame
-    Record mUnk18;        // +0x18, the tasks
-    Record mUnk30;        // +0x30, the drawing (callbacks 0x80479998 and 0x804799CC)
-    Record mUnk48;        // +0x48, the sound
-    Record mUnk60;        // +0x60, the start of the game (0x80366E54)
-    float mUnk78;         // +0x78, mUnk00 in microseconds
-    float mUnk7C;         // +0x7C, mUnk18
-    float mUnk80;         // +0x80, mUnk30
-    float mUnk84;         // +0x84, mUnk48
-    unsigned int mUnk88;  // +0x88, used bytes of MEM1
-    unsigned int mUnk8C;  // +0x8C, used bytes of MEM2
-    unsigned int mUnk90;  // +0x90, used bytes of the spare heap
-    int mUnk94;           // +0x94, no access is known
+    Record mFrame;               // +0x00, the whole frame
+    Record mTask;                // +0x18, the tasks
+    Record mDraw;                // +0x30, the drawing (callbacks 0x80479998 and 0x804799CC)
+    Record mSound;               // +0x48, the sound
+    Record mLoad;                // +0x60, the start of the game (0x80366E54)
+    float mFrameTime;            // +0x78, mFrame in microseconds
+    float mTaskTime;             // +0x7C, mTask
+    float mDrawTime;             // +0x80, mDraw
+    float mSoundTime;            // +0x84, mSound
+    unsigned int mMem1Used;      // +0x88, used bytes of MEM1
+    unsigned int mMem2Used;      // +0x8C, used bytes of MEM2
+    unsigned int mOverflowUsed;  // +0x90, used bytes of the spare heap
+    int mUnk94;                  // +0x94, no access is known
 };
 
 extern SystemProfiler* gSystemProfiler;

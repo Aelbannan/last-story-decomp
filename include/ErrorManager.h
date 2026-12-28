@@ -14,6 +14,7 @@ class FadeColor;
 // is visible. sizeof 0x4C (0x80363CE4). The class name is in the boost::bind types at 0x807561AC (0x8047A4C8 binds
 // 0x80363DBC and 0x803646C4 to the instance), the names of the methods are unknown or
 // descriptive.
+// The names of the members are descriptive, unless a comment says something else.
 class ErrorManager {
 public:
     // Numbers of the messages in the table. 1 to 6 are found by Update, the others are shown with ShowSaveError. The
@@ -48,11 +49,11 @@ public:
     void DrawString(int x, int y, const char* message);
 
     static ErrorManager* GetInstance() { return instance_; }  // 0x804D16F4
-    int GetUnk00() const { return mUnk00; }                   // inlined in 0x80363DBC
-    int GetUnk40() const { return mUnk40; }                   // 0x804D6038
+    int GetError() const { return mError; }                   // inlined in 0x80363DBC
+    int GetChoice() const { return mChoice; }                 // 0x804D6038
 
     // Inlined in 0x80363DBC and 0x803646C4: the layouts cannot be used, the font of the console is needed.
-    bool IsLoading() const { return mUnk18 || mUnk1C || !mUnk34; }
+    bool IsLoading() const { return mUnk18 || mUnk1C || !mIsLayoutReady; }
 
     // Inlined in the constructor of the GameScene and in NewTitleTask, the name is descriptive.
     void SetLoading(int loading) {
@@ -62,25 +63,25 @@ public:
 
     static ErrorManager* instance_;  // 0x8087F420
 
-    int mUnk00;                 // +0x00, Error that is shown
-    int mUnk04;                 // +0x04, the one before
-    int mUnk08;                 // +0x08, frames until the message may disappear
-    int mUnk0C;                 // +0x0C, 1 while the Wii Remote is checked
-    int mUnk10;                 // +0x10, frames until the extension is checked after a new connection
-    unsigned int mUnk14;        // +0x14, what is paused: 1 game, 2 sounds, 4 reverb, 8 movie
-    int mUnk18;                 // +0x18, 1 while files are loaded
-    int mUnk1C;                 // +0x1C, the same
-    int mUnk20;                 // +0x20, 1 turns Update off
-    atn::D2A_Task* mUnk24;      // +0x24, layout for the errors that are found
-    atn::D2A_Task* mUnk28;      // +0x28, layout for a message of ShowSaveError
-    atn::D2A_Task* mUnk2C;      // +0x2C, layout with a choice
-    atn::D2A_Task* mUnk30;      // +0x30, cursor
-    int mUnk34;                 // +0x34, 1 when the layouts are ready
-    int mUnk38;                 // +0x38, 1 while mUnk24 disappears
-    int mUnk3C;                 // +0x3C, 1 while mUnk28 or mUnk2C disappears
-    int mUnk40;                 // +0x40, choice, 0 is yes
-    atn::FadeColor* mUnk44;     // +0x44, black screen
-    boost::scoped_ptr<OSFontHeader> mUnk48;  // +0x48, font of the console
+    int mError;                       // +0x00, Error that is shown
+    int mLastError;                   // +0x04, the one before
+    int mWaitFrame;                   // +0x08, frames until the message may disappear
+    int mCheckPad;                    // +0x0C, 1 while the Wii Remote is checked
+    int mExtensionWaitFrame;          // +0x10, frames until the extension is checked after a new connection
+    unsigned int mPauseFlags;         // +0x14, what is paused: 1 game, 2 sounds, 4 reverb, 8 movie
+    int mUnk18;                       // +0x18, 1 while files are loaded
+    int mUnk1C;                       // +0x1C, the same
+    int mIsStopped;                 // +0x20, 1 turns Update off
+    atn::D2A_Task* mErrorLayout;      // +0x24, layout for the errors that are found
+    atn::D2A_Task* mSaveErrorLayout;  // +0x28, layout for a message of ShowSaveError
+    atn::D2A_Task* mChoiceLayout;     // +0x2C, layout with a choice
+    atn::D2A_Task* mCursorLayout;     // +0x30, cursor
+    int mIsLayoutReady;               // +0x34, 1 when the layouts are ready
+    int mIsErrorClosing;              // +0x38, 1 while mErrorLayout disappears
+    int mIsSaveErrorClosing;          // +0x3C, 1 while mSaveErrorLayout or mChoiceLayout disappears
+    int mChoice;                      // +0x40, choice, 0 is yes
+    atn::FadeColor* mFade;            // +0x44, black screen
+    boost::scoped_ptr<OSFontHeader> mFont;  // +0x48, font of the console
 };
 
 #endif  // ERRORMANAGER_H

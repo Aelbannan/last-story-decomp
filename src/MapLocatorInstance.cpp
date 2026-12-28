@@ -7,9 +7,9 @@ static int sUnk8087F550;  // number of the next instance
 
 MapLocatorInstance::MapLocatorInstance(const char* name, const atn::Locator& locator)
     : mInstance(atn::ModelInstanceEntry::GetEntry(name)) {
-    mUnk88_15 = sUnk8087F550++;
+    mDrawOffset = sUnk8087F550++;
     mDrawCount = 0;
-    mUnk88_31 = 0;
+    mIsHidden = 0;
 
     atn::Vector3 rotation(atn::math::DegreeToRadian(locator.mRotation.x),
                           atn::math::DegreeToRadian(locator.mRotation.y),
@@ -25,9 +25,9 @@ MapLocatorInstance::MapLocatorInstance(const char* name, const atn::Locator& loc
 
 MapLocatorInstance::MapLocatorInstance(const char* name, const atn::LocatorEx& locator)
     : mInstance(atn::ModelInstanceEntry::GetEntry(name)) {
-    mUnk88_15 = sUnk8087F550++;
+    mDrawOffset = sUnk8087F550++;
     mDrawCount = 0;
-    mUnk88_31 = 0;
+    mIsHidden = 0;
 
     atn::Vector3 rotation(atn::math::DegreeToRadian(locator.mRotation.x),
                           atn::math::DegreeToRadian(locator.mRotation.y),
@@ -56,7 +56,7 @@ bool MapLocatorInstance::Query() {
 }
 
 void MapLocatorInstance::Execute() {
-    int count = mUnk88_15 + mDrawCount;
+    int count = mDrawOffset + mDrawCount;
     if (count % 8 == 0) {
         mInstance.UpdateLod();
     }
@@ -64,7 +64,7 @@ void MapLocatorInstance::Execute() {
 }
 
 void MapLocatorInstance::Draw(int arg) {
-    if (mUnk88_31 == 1) {
+    if (mIsHidden == 1) {
         return;
     }
     mInstance.AddRender(arg);

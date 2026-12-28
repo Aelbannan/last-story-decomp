@@ -1968,17 +1968,17 @@ void Manager::PauseSounds(Sequence* sequence, const char* name, float volume, in
     if ((flags & 0x10) == 0 && charas != 0) {
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
         while (player != 0) {
-            player->mMotionCommand.mUnk11 = 0;
+            player->mMotionCommand.mSeEnabled = 0;
             player = player->GetNext();
         }
         EnemyTask* enemy = EnemyManager::instance_ != 0 ? EnemyManager::instance_->GetCharaTop() : 0;
         while (enemy != 0) {
-            enemy->mMotionCommand.mUnk11 = 0;
+            enemy->mMotionCommand.mSeEnabled = 0;
             enemy = enemy->GetNext();
         }
         NpcTask* npc = NpcManager::instance_ != 0 ? NpcManager::instance_->GetCharaTop() : 0;
         while (npc != 0) {
-            npc->mMotionCommand.mUnk11 = 0;
+            npc->mMotionCommand.mSeEnabled = 0;
             npc = npc->GetNext();
         }
         if (ColliAttrManager::instance_ != 0) {
@@ -2021,17 +2021,17 @@ void Manager::ResumeSounds(Sequence* sequence, int frame) {
         }
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
         while (player != 0) {
-            player->mMotionCommand.mUnk11 = 1;
+            player->mMotionCommand.mSeEnabled = 1;
             player = player->GetNext();
         }
         EnemyTask* enemy = EnemyManager::instance_ != 0 ? EnemyManager::instance_->GetCharaTop() : 0;
         while (enemy != 0) {
-            enemy->mMotionCommand.mUnk11 = 1;
+            enemy->mMotionCommand.mSeEnabled = 1;
             enemy = enemy->GetNext();
         }
         NpcTask* npc = NpcManager::instance_ != 0 ? NpcManager::instance_->GetCharaTop() : 0;
         while (npc != 0) {
-            npc->mMotionCommand.mUnk11 = 1;
+            npc->mMotionCommand.mSeEnabled = 1;
             npc = npc->GetNext();
         }
     }

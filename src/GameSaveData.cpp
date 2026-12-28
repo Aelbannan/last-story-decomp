@@ -88,11 +88,11 @@ void GameSceneSaveData::Save() {
     // The flag that is set when the message is closed
     if (GameUI::instance_ != 0) {
         GameTextMessageWindow* window = GameUI::instance_->mTextMessageWindow;
-        if (window != 0 && window->mUnk71) {
-            if (window->mUnk74 == 1) {
-                mGlobalFlag[window->mUnk78] = 1;
-            } else if (window->mUnk74 == 0) {
-                mLocalFlag[window->mUnk78] = 1;
+        if (window != 0 && window->mHasEndFlag) {
+            if (window->mIsEndFlagGlobal == 1) {
+                mGlobalFlag[window->mEndFlagNo] = 1;
+            } else if (window->mIsEndFlagGlobal == 0) {
+                mLocalFlag[window->mEndFlagNo] = 1;
             }
         }
     }
@@ -311,16 +311,16 @@ void PlayerSaveData::Save() {
         mPlayers[i].mId = player->mScriptID;
         mPlayers[i].mPosition = player->mPosition;
         mPlayers[i].mRotation = player->mRotation;
-        mPlayers[i].mBattleMode = player->mAIData.mUnkC0;
-        mPlayers[i].mAreaID = player->mAIData.mUnkB4;
+        mPlayers[i].mBattleMode = player->mAIData.mBattleMode;
+        mPlayers[i].mAreaID = player->mAIData.mAreaID;
         mPlayers[i].mArms = player->mArmsNo;
         if (player->mCtrlMode == 7 || (player->mCtrlMode == 6 && player->mPrevCtrlMode == 7)) {
             mPlayers[i].mFlags |= FLAG_POINT_MOVE;
             GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mScene : 0;
             if (scene != 0) {
-                mPlayers[i].mMoveType = player->mPointMove.mUnk44;
-                mPlayers[i].mMoveFlags = player->mPointMove.mUnk48;
-                switch (player->mPointMove.mUnk44) {
+                mPlayers[i].mMoveType = player->mPointMove.mDestKind;
+                mPlayers[i].mMoveFlags = player->mPointMove.mFlags;
+                switch (player->mPointMove.mDestKind) {
                 case 0:
                     mPlayers[i].mMoveId = scene->mMovePointList[player->mPointMove.mDest - 1].mId;
                     break;
@@ -328,13 +328,13 @@ void PlayerSaveData::Save() {
                     mPlayers[i].mMoveId = scene->mHidePointList[player->mPointMove.mHide - 1].mId;
                     break;
                 case 3:
-                    mPlayers[i].mMoveId = player->mPointMove.mUnk20;
+                    mPlayers[i].mMoveId = player->mPointMove.mWarpPointId;
                     break;
                 case 6: {
                     CharaTask* target = player->mPointMove.mTarget;
                     if (target != 0 && (target->mType == 0 || player->mType == 3)) {
                         mPlayers[i].mMoveId = target->mScriptID;
-                        mPlayers[i].mMoveDistance = player->mPointMove.mUnk28;
+                        mPlayers[i].mMoveDistance = player->mPointMove.mGoalDistance;
                     }
                     break;
                 }
@@ -372,8 +372,8 @@ void PlayerSaveData::Load() {
 
         player->mPosition = mPlayers[index].mPosition;
         player->mRotation = mPlayers[index].mRotation;
-        player->mAIData.mUnkC0 = mPlayers[index].mBattleMode;
-        player->mAIData.mUnkB4 = mPlayers[index].mAreaID;
+        player->mAIData.mBattleMode = mPlayers[index].mBattleMode;
+        player->mAIData.mAreaID = mPlayers[index].mAreaID;
         player->mActionMode = 0;
         if ((mPlayers[index].mFlags & FLAG_DEAD) == FLAG_DEAD) {
             player->SetDead();
@@ -497,8 +497,8 @@ void EnemySaveData::Save() {
             data->mFlags |= FLAG_UNK40;
         }
         data->mId = enemy->mScriptID;
-        data->mBattleMode = enemy->mAIData.mUnkC0;
-        data->mAreaID = enemy->mAIData.mUnkB4;
+        data->mBattleMode = enemy->mAIData.mBattleMode;
+        data->mAreaID = enemy->mAIData.mAreaID;
         data->mArms = enemy->mArmsNo;
         data++;
     }
@@ -509,8 +509,8 @@ void EnemySaveData::Load() {
     Info* data = mEnemies;
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
         if ((data->mFlags & FLAG_VALID) == FLAG_VALID) {
-            enemy->mAIData.mUnkC0 = data->mBattleMode;
-            enemy->mAIData.mUnkB4 = data->mAreaID;
+            enemy->mAIData.mBattleMode = data->mBattleMode;
+            enemy->mAIData.mAreaID = data->mAreaID;
             if ((data->mFlags & FLAG_DEAD) == FLAG_DEAD) {
                 enemy->mStatus.fn_8012DD70();
                 enemy->Deactivate();
@@ -870,7 +870,7 @@ void ConfigSaveData::Load() {
         camera.mRollbackSpeed = 0.8f;
         camera.mCameraRotSpeed = 1.0f;
         camera.mRotDelay = 31.0f;
-        camera.mUnk10 = SetConfig::FLAG_10;
+        camera.mFlags = SetConfig::FLAG_10;
     }
     if (GameLoadTask::saveDataVersion_ < 14) {
         SetConfig::instance_->mCamera.mTurnSpeed = 1.0f;
@@ -1002,10 +1002,10 @@ void GameSaveDataHeader::Create(const GameSaveData& data, const OSCalendarTime& 
     mVersion = VERSION;
     mTime = time;
     mMapNo = data.mMap.mMapNo;
-    mUnk70 = data.mInventoryInfo.mUnk94C8;
+    mPlayTime = data.mInventoryInfo.mUnk94C8;
     mSceneNo = data.mMap.mSceneNo;
-    mUnk78 = data.mMap.mGlobalFlag[283];
-    mUnk7C = data.mMap.mGlobalFlag[285];
+    mIsClear = data.mMap.mGlobalFlag[283];
+    mStoryLogNo = data.mMap.mGlobalFlag[285];
     mUnk80 = Config::instance_->mIsDemo != 0;
     int num = 0;
     mMembers.Clear();
