@@ -99,6 +99,8 @@ public:
 
     virtual ~ios_base();  // 0x8068B50C
 
+    static bool sync_with_stdio(bool sync = true);  // removed by the linker
+
     iostate rdstate() const { return mState; }
     iostate exceptions() const { return mExceptions; }
     void exceptions(iostate mask) {  // inlined in 0x8023FD90

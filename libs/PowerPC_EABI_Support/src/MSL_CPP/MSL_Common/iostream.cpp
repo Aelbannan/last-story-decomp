@@ -159,5 +159,7 @@ ios_base::WideInit::~WideInit() {
 }  // namespace std
 
 // Not linked: the .bss of the game has 0x18 more bytes at 0x80832A58, behind the records for the destructors of the
-// buffers. Two more records fit, those of the two objects in std/ios_base/Init.h, but the game has no function here
-// that constructs them.
+// buffers. Two more records fit, those of two local statics of a function that the linker removed: such a function with
+// one Init and one WideInit gives the right .bss. The other trace is the order of the weak destructors behind
+// ~WideInit: the game has the one of wostream before the one of wistream (0x8068C370), so an inline function in front of
+// ~WideInit names the destructor of wostream first. What the two functions are is not known.

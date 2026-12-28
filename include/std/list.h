@@ -6,6 +6,9 @@
 
 namespace std {
 
+template <typename T>
+class __list_imp;
+
 // Doubly linked list with the element count first, as laid out by the runtime's C++ library. The names __list_deleter and
 // __list_imp are in LastWorld_tools.rso. The destructor of 0x8046D9B0 has a test of its address for each of the three
 // classes.
@@ -21,50 +24,10 @@ protected:
     };
     typedef allocator<Node> NodeAllocator;
 
-    __list_deleter() : mSize(0) {
-        NodeBase& end = mEnd.second();
-        end.mPrev = end.mNext = &end;
-    }
-    ~__list_deleter() { clear(); }
-
-    // Each element is destroyed before the next one is looked up (0x804FC2F4).
-    void clear() {
-        NodeBase* node = mEnd.second().mNext;
-        NodeBase* end = &mEnd.second();
-        if (mEnd.second().mNext != end) {
-            NodeBase* tail = end->mPrev;
-            node->mPrev->mNext = tail->mNext;
-            tail->mNext->mPrev = node->mPrev;
-            while (node != end) {
-                static_cast<Node*>(node)->mValue.~T();
-                NodeBase* erased = node;
-                node = node->mNext;
-                mEnd.first().deallocate(static_cast<Node*>(erased), 1);
-                --mSize;
-            }
-        }
-    }
-
-    void DeleteNode(Node* node) {
-        node->mValue.~T();
-        mEnd.first().deallocate(node, 1);
-        --mSize;
-    }
-
-    unsigned int mSize;
-    Metrowerks::details::compressed_pair_imp<NodeAllocator, NodeBase, 1> mEnd;
-};
-
-template <typename T>
-class __list_imp : private __list_deleter<T> {
-    typedef typename __list_deleter<T>::NodeBase NodeBase;
-    typedef typename __list_deleter<T>::Node Node;
-    typedef typename __list_deleter<T>::NodeAllocator NodeAllocator;
-    typedef Metrowerks::alloc_ptr<Node, NodeAllocator&, Metrowerks::number<unsigned long, 1> > NodeHolder;
-
 public:
     class iterator {
-        friend class __list_imp;
+        friend class __list_deleter;
+        friend class __list_imp<T>;
 
     public:
         // The comparisons are friends that take both sides, as in the runtime: the registers of 0x8046F4D4 need it.
@@ -83,8 +46,61 @@ public:
         NodeBase* mNode;
     };
 
+protected:
+    __list_deleter() : mSize(0) {
+        NodeBase& end = mEnd.second();
+        end.mPrev = end.mNext = &end;
+    }
+    ~__list_deleter() { clear(); }
+
+    // Const, as the destructors need it: 0x8046D9B0, 0x804D14BC and 0x804FC2F4. __list_imp has its own, for the loops of
+    // the game and for clear() in 0x8054FBE4.
+    iterator begin() const { return iterator(mEnd.second().mNext); }
+    iterator end() const { return iterator(const_cast<NodeBase*>(&mEnd.second())); }
+
+    void clear() { erase(begin(), end()); }
+
+    // Each element is destroyed before the next one is looked up (0x804FC2F4).
+    iterator erase(iterator first, iterator last) {
+        if (first != last) {
+            NodeBase* back = last.mNode->mPrev;
+            first.mNode->mPrev->mNext = back->mNext;
+            back->mNext->mPrev = first.mNode->mPrev;
+            while (first != last) {
+                (*first).~T();
+                NodeBase* erased = first.mNode;
+                ++first;
+                mEnd.first().deallocate(static_cast<Node*>(erased), 1);
+                --mSize;
+            }
+        }
+        return last;
+    }
+
+    void DeleteNode(Node* node) {
+        node->mValue.~T();
+        mEnd.first().deallocate(node, 1);
+        --mSize;
+    }
+
+    unsigned int mSize;  // +0x00
+    Metrowerks::details::compressed_pair_imp<NodeAllocator, NodeBase, 1> mEnd;  // +0x04: allocator and end of the list
+};
+
+template <typename T>
+class __list_imp : private __list_deleter<T> {
+    typedef typename __list_deleter<T>::NodeBase NodeBase;
+    typedef typename __list_deleter<T>::Node Node;
+    typedef typename __list_deleter<T>::NodeAllocator NodeAllocator;
+    typedef Metrowerks::alloc_ptr<Node, NodeAllocator&, Metrowerks::number<unsigned long, 1> > NodeHolder;
+
+public:
+    typedef typename __list_deleter<T>::iterator iterator;
+    using __list_deleter<T>::erase;
+
     iterator begin() { return iterator(mEnd.second().mNext); }
     iterator end() { return iterator(&mEnd.second()); }
+    void clear() { erase(begin(), end()); }
 
     bool empty() const { return mSize == 0; }
     T& front() { return *begin(); }
@@ -107,26 +123,6 @@ public:
     }
 
     iterator insert(iterator position, const T& value) { return iterator(insert(position.mNode, value)); }
-
-    void clear() { erase(begin(), end()); }
-
-    iterator erase(iterator first, iterator last) {
-        NodeBase* node = first.mNode;
-        NodeBase* end = last.mNode;
-        if (node != end) {
-            NodeBase* tail = end->mPrev;
-            node->mPrev->mNext = tail->mNext;
-            tail->mNext->mPrev = node->mPrev;
-            while (node != end) {
-                static_cast<Node*>(node)->mValue.~T();
-                NodeBase* erased = node;
-                node = node->mNext;
-                mEnd.first().deallocate(static_cast<Node*>(erased), 1);
-                --mSize;
-            }
-        }
-        return last;
-    }
 
 private:
     // Inlined in Loader::Request (0x80470604 and others).

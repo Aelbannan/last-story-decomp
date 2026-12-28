@@ -1236,7 +1236,7 @@ config.libs.append({
     "cflags": [*cflags_mslc, "-lang=c++", "-Cpp_exceptions on", "-RTTI on", "-enum min", "-inline auto"],
     "progress_category": "sdk",
     "objects": [
-        Object(NonMatching, "MSL_CPP/MSL_Common/ios.cpp"),
+        Object(Matching, "MSL_CPP/MSL_Common/ios.cpp"),
         Object(NonMatching, "MSL_CPP/MSL_Common/iostream.cpp"),
         Object(NonMatching, "MSL_CPP/MSL_Common/locale.cpp"),
         Object(Matching, "MSL_CPP/MSL_Common/shared_ptr.cpp"),

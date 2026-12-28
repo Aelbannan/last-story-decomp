@@ -118,12 +118,7 @@ public:
 
     __vec_deleter() : mData(0), mSize(0) {}
     explicit __vec_deleter(Allocator& allocator) : mData(0), mSize(0), mCapacity(allocator) {}
-    ~__vec_deleter() {
-        if (mData != 0) {
-            clear();
-            alloc().deallocate(mData, cap());
-        }
-    }
+    ~__vec_deleter();
 
     size_type size() const { return mSize; }
     bool empty() const { return mSize == 0; }
@@ -226,6 +221,15 @@ public:
     size_type mSize;                                          // +0x04
     Metrowerks::compressed_pair<size_type, Allocator> mCapacity;  // +0x08
 };
+
+// Outside of the class: 0x8053A514 (Event/Channel) stands in front of the destructor that it needs.
+template <typename T, typename Allocator>
+__vec_deleter<T, Allocator>::~__vec_deleter() {
+    if (mData != 0) {
+        clear();
+        alloc().deallocate(mData, cap());
+    }
+}
 
 template <typename T, typename Allocator>
 void __vec_deleter<T, Allocator>::allocate_exact(size_type n) {
