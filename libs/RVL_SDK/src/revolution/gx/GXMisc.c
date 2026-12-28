@@ -42,10 +42,10 @@ void GXSetMisc(UNKWORD token, UNKWORD val) {
     case GX_MT_NULL:
         break;
     case GX_MT_XF_FLUSH:
-        gxdt->SHORT_0x4 = (u16)val;
-        gxdt->SHORT_0x0 = (u16)!gxdt->SHORT_0x4;
-        gxdt->lastWriteWasXF = TRUE;
-        if (gxdt->SHORT_0x4 > 0) {
+        gxdt->vNum = (u16)val;
+        gxdt->vNumNot = (u16)!gxdt->vNum;
+        gxdt->bpSentNot = TRUE;
+        if (gxdt->vNum > 0) {
             gxdt->gxDirtyFlags |= GX_DIRTY_VCD;
         }
         break;
@@ -152,7 +152,7 @@ void GXSetDrawSync(u16 token) {
 
     GXFlush();
     OSRestoreInterrupts(en);
-    gxdt->lastWriteWasXF = FALSE;
+    gxdt->bpSentNot = FALSE;
 }
 
 u16 GXReadDrawSync(void) {
@@ -170,7 +170,7 @@ void GXSetDrawDone(void) {
     GXFlush();
     DrawDone = FALSE;
     OSRestoreInterrupts(en);
-    gxdt->lastWriteWasXF = FALSE;
+    gxdt->bpSentNot = FALSE;
 }
 
 static inline void GXWaitDrawDone(void) {
@@ -189,7 +189,7 @@ void GXDrawDone(void) {
 
 void GXPixModeSync(void) {
     GX_BP_LOAD_REG(gxdt->zControl);
-    gxdt->lastWriteWasXF = FALSE;
+    gxdt->bpSentNot = FALSE;
 }
 
 void GXPokeAlphaMode(GXCompare func, u8 threshold) {

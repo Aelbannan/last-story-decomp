@@ -19,12 +19,13 @@ typedef enum {
     WPAD_EXT_REG_DPD = 0xB0
 } WPADExtRegType;
 
+// Named as in the public decompilation github.com/robojumper/sdk_2009-12-11 (WPADMem.h)
 typedef struct WPADMemBlock {
-    int at_0x00;          // at 0x00
-    int at_0x04;          // at 0x04
-    s16 at_0x08;          // at 0x08
-    int at_0x0c;          // at 0x0C
-    WPADCallback at_0x10; // at 0x10
+    BOOL busy;       // at 0x00
+    const u8* data;  // at 0x04
+    u16 len;         // at 0x08
+    u32 addr;        // at 0x0C
+    WPADCallback cb; // at 0x10
 } WPADMemBlock;
 
 typedef struct WPADGameInfo {

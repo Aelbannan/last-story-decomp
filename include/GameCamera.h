@@ -430,6 +430,11 @@ public:
     const atn::Vector3& GetBirdViewTarget() const { return mBirdViewTarget; }  // inlined in 0x803903E0
     float GetBirdViewRotationY() const { return mBirdViewRotationY; }  // inlined in 0x80387DE4
     int GetMode() const { return mMode; }                        // 0x803D6F70, weak
+    // Does the camera show what the player looks at? Inlined in gmk/RandomItem.cpp and gmk/WindyItem.cpp; descriptive.
+    bool IsLookMode() const {
+        int mode = GetMode();
+        return mode == MODE_CONTROL || mode == MODE_SHOOT || mode == MODE_CROUCH;
+    }
     const atn::Camera& GetCamera() const { return mCamera; }  // 0x803D6EEC, weak
     // Inlined in 0x8019356C (stack layout), the name is descriptive.
     void KeepView() { mThrustOffset = mCamera.GetPosition() - mCamera.GetTarget(); }

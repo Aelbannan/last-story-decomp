@@ -17,12 +17,16 @@ typedef struct OSSram {
     u8 flags;        // at 0x13
 } OSSram;
 
+// Named as in the public decompilation github.com/ACreTeam/cf-decomp (OSSram.h)
 typedef struct OSSramEx {
-    char UNK_0x0[0x1C];
-    u16 wirelessPadId[4]; // at 0x1C
-    char UNK_0x38[0x3C - 0x38];
-    u16 gbs; // at 0x3C
-    char UNK_0x3E[0x40 - 0x3E];
+    u8 flashID[2][12];      // at 0x0
+    u32 wirelessKeyboardID; // at 0x18
+    u16 wirelessPadId[4];   // at 0x1C
+    u8 dvdErrorCode;        // at 0x24
+    u8 padding;             // at 0x25
+    u8 flashIDCheckSum[2];  // at 0x26
+    u16 gbs;                // at 0x28
+    u8 padding2[2];         // at 0x2A
 } OSSramEx;
 
 void __OSInitSram(void);

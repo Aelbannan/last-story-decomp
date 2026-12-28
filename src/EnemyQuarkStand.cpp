@@ -1580,7 +1580,7 @@ void EnemyQuarkStand::TurnToTargetAngle(float rate) {
     float angle = atn::GetRotationFromDirection(mTarget->GetPosition() - mPosition).y;
     float difference = atn::NormalizeAngle(angle - mRotation.y);
     float limit = 12.0f * rate;
-    float length = difference < 0.0f ? -difference : difference;
+    float length = ABS(difference);
     limit = atn::math::DegreeToRadian(limit);
     if (length <= limit) {
         mModel.ClearMotion(1, 0.0f);

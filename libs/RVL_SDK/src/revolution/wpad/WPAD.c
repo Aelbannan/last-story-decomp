@@ -1047,8 +1047,8 @@ static void __wpadManageHandler(void) {
         __wpadCertWork(chan);
 
         if (IS_MOTION_PLUS(__rvl_p_wpadcb[chan]->devType)) {
-            if (__rvl_p_wpadcb[chan]->UNK_0xBAD < 200) {
-                __rvl_p_wpadcb[chan]->UNK_0xBAD++;
+            if (__rvl_p_wpadcb[chan]->mplsUptimeMs < 200) {
+                __rvl_p_wpadcb[chan]->mplsUptimeMs++;
             }
         }
     }
@@ -1118,7 +1118,7 @@ static void __wpadClearControlBlock(s32 chan) {
     p->getInfoBusy = FALSE;
     p->getInfoCB = NULL;
     p->contReport = FALSE;
-    p->UNK_0xB87 = 4;
+    p->blcBattery = 4;
     p->savedDevType = WPAD_DEV_NOT_FOUND;
     p->extWasDetached = FALSE;
     p->extDetachedWait = 0;
@@ -1139,8 +1139,8 @@ static void __wpadClearControlBlock(s32 chan) {
     ((WPADStatus*)p->rxBufs[1])->err = WPAD_ERR_NO_CONTROLLER;
     memcpy(p->rxBufMain, p->rxBufs[0], RX_BUFFER_SIZE);
 
-    p->UNK_0x38[0] = -1;
-    p->UNK_0x38[1] = -1;
+    p->gameInfoErr[0] = -1;
+    p->gameInfoErr[1] = -1;
 
     p->stdCmdQueue.buffer = p->stdCmdQueueList;
     p->stdCmdQueue.capacity = ARRAY_SIZE(p->stdCmdQueueList);
@@ -1155,9 +1155,9 @@ static void __wpadClearControlBlock(s32 chan) {
     p->mpModeReadBuf[1] = 0;
     p->mpModeRequest = 0;
     p->mpModeRetryCount = 3;
-    p->UNK_0x939 = 5;
+    p->noParseMplsCount = 5;
     p->mpModeCB = NULL;
-    p->UNK_0xBAD = 0;
+    p->mplsUptimeMs = 0;
 
     p->certChallenge = -1;
     p->certBusy = FALSE;
@@ -1527,8 +1527,8 @@ static void __wpadConnectionCallback(WUDDevInfo* pInfo, u8 open) {
 
             if (p->cmdBlkCB != NULL) {
                 p->cmdBlkCB(chan, WPAD_ERR_NO_CONTROLLER);
-            } else if (p->memBlock.at_0x10 != NULL) {
-                p->memBlock.at_0x10(chan, WPAD_ERR_NO_CONTROLLER);
+            } else if (p->memBlock.cb != NULL) {
+                p->memBlock.cb(chan, WPAD_ERR_NO_CONTROLLER);
             }
 
             while (WPADiGetCommand(&p->stdCmdQueue, &command)) {
@@ -2790,7 +2790,7 @@ s32 WPADiControlMpls(s32 chan, u8 mode, WPADCallback pCallback) {
                  mode == WPAD_DEV_MODE_MPLS_PT_FS ||
                  mode == WPAD_DEV_MODE_MPLS_PT_CLASSIC))) {
 
-        if (mode == 0x80 && p->UNK_0xBAD < 200) {
+        if (mode == 0x80 && p->mplsUptimeMs < 200) {
             status = WPAD_ERR_COMMUNICATION_ERROR;
         } else {
             p->mpModeRequest = mode;

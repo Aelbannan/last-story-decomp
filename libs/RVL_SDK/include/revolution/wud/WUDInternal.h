@@ -220,9 +220,10 @@ typedef struct WUDCB {
     u16 bufferStatus0; // at 0x744
     u16 bufferStatus1; // at 0x746
 
-    u8 UNK_0x748;  // at 0x748
-    s8 UNK_0x749;  // at 0x749
-    s16 UNK_0x74A; // at 0x74A
+    // Named as in the public decompilation github.com/robojumper/sdk_2009-12-11 (WUD.h)
+    u8 initWaitDeviceUpFrames; // at 0x748
+    s8 waitStartSearchFrames;  // at 0x749
+    s16 waitIncomingFrames;    // at 0x74A
     u8 pad_0x74C[0x4]; // at 0x74C
 } WUDCB;
 // The retail .bss continues past WUDCB with separate objects that are all

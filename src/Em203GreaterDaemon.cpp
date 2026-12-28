@@ -25,15 +25,9 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-static inline atn::Matrix3x4 ZeroMatrix() {
-    atn::Matrix3x4 result;
-    memset(&result, 0, sizeof(result));
-    return result;
-}
-
 inline void Em203GreaterDaemon::TargetLine::Clear() {
-    mTargetMatrix = ZeroMatrix();
-    mLineMatrix = ZeroMatrix();
+    mTargetMatrix = atn::Matrix3x4::GetZero();
+    mLineMatrix = atn::Matrix3x4::GetZero();
     mChara = 0;
     mDirection = atn::constant::VEC3_ZERO;
     mIsAttackLine = 0;

@@ -34,11 +34,6 @@ namespace gmk {
 
 static const char* const SE_NAMES[] = {"SE_UICOM_011", "SE_UICOM_008", "SE_TWGIM_022", 0};
 
-// Does the camera show what the player looks at?
-static inline bool CanCatch(int mode) {
-    return mode == 1 || mode == 3 || mode == 4;
-}
-
 // Sphere around the first player, or around the camera if there is none.
 static inline atn::Sphere GetPlayerSphere() {
     atn::Sphere sphere;
@@ -184,7 +179,7 @@ void WindyItem::LoopExecute() {
     UpdateUnits();
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     GameTask* game = GameTask::instance_;
-    if (game != 0 && player != 0 && CanCatch(game->mCamera.GetMode())) {
+    if (game != 0 && player != 0 && game->mCamera.IsLookMode()) {
         float range = 600.0f;
         if (mWindBox != 0 && mWindBox->mDirection.Dot(player->GetFront()) < 0.0f) {
             range = 200.0f;

@@ -122,7 +122,7 @@ void __GXSetDirtyState(void) {
             __GXSetProjection();
         }
 
-        gxdt->lastWriteWasXF = TRUE;
+        gxdt->bpSentNot = TRUE;
     }
 
     gxdt->gxDirtyFlags = 0;
@@ -133,7 +133,7 @@ void GXBegin(GXPrimitive prim, GXVtxFmt fmt, u16 verts) {
         __GXSetDirtyState();
     }
 
-    if (gxdt->WORD_0x0 == 0) {
+    if (gxdt->vNumNotBpSentNot == 0) {
         __GXSendFlushPrim();
     }
 
@@ -143,34 +143,34 @@ void GXBegin(GXPrimitive prim, GXVtxFmt fmt, u16 verts) {
 
 void __GXSendFlushPrim(void) {
     u32 i;
-    u32 sz = gxdt->SHORT_0x4 * gxdt->vlim;
+    u32 sz = gxdt->vNum * gxdt->vlim;
     WGPIPE.uc = GX_TRIANGLESTRIP;
-    WGPIPE.us = gxdt->SHORT_0x4;
+    WGPIPE.us = gxdt->vNum;
     for (i = 0; i < sz; i += 4) {
         WGPIPE.i = 0;
     }
-    gxdt->lastWriteWasXF = TRUE;
+    gxdt->bpSentNot = TRUE;
 }
 
 void GXSetLineWidth(u8 width, u32 offset) {
     GX_BP_SET_LINEPTWIDTH_LINESZ(gxdt->linePtWidth, width);
     GX_BP_SET_LINEPTWIDTH_LINEOFS(gxdt->linePtWidth, offset);
     GX_BP_LOAD_REG(gxdt->linePtWidth);
-    gxdt->lastWriteWasXF = FALSE;
+    gxdt->bpSentNot = FALSE;
 }
 
 void GXSetPointSize(u8 size, u32 offset) {
     GX_BP_SET_LINEPTWIDTH_POINTSZ(gxdt->linePtWidth, size);
     GX_BP_SET_LINEPTWIDTH_POINTOFS(gxdt->linePtWidth, offset);
     GX_BP_LOAD_REG(gxdt->linePtWidth);
-    gxdt->lastWriteWasXF = FALSE;
+    gxdt->bpSentNot = FALSE;
 }
 
 void GXEnableTexOffsets(GXTexCoordID id, GXBool lineOfs, GXBool pointOfs) {
     GX_BP_SET_SU_SIZE_USELINEOFS(gxdt->txcRegs[id], lineOfs);
     GX_BP_SET_SU_SIZE_USEPOINTOFS(gxdt->txcRegs[id], pointOfs);
     GX_BP_LOAD_REG(gxdt->txcRegs[id]);
-    gxdt->lastWriteWasXF = FALSE;
+    gxdt->bpSentNot = FALSE;
 }
 
 void GXSetCullMode(GXCullMode mode) {
@@ -191,10 +191,10 @@ void GXSetCoPlanar(GXBool coplanar) {
 
     GX_BP_LOAD_REG(reg);
     GX_BP_LOAD_REG(gxdt->genMode);
-    gxdt->lastWriteWasXF = FALSE;
+    gxdt->bpSentNot = FALSE;
 }
 
 void __GXSetGenMode(void) {
     GX_BP_LOAD_REG(gxdt->genMode);
-    gxdt->lastWriteWasXF = FALSE;
+    gxdt->bpSentNot = FALSE;
 }

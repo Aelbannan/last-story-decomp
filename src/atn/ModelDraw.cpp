@@ -26,8 +26,6 @@ static unsigned char sShadowAlphaTest;  // 0x8087EF28: the shadow of the materia
 static unsigned char sDepthPass;        // 0x8087EF29: only the depth is drawn, before the model itself
 static const Material* sMaterial;       // 0x8087EF2C: the last one that was set
 
-static inline bool TestFlag(unsigned int value, unsigned int flag) { return (value & flag) == flag; }
-
 // Texture of the material for a slot of the shader; both lists are sorted by type. The index goes on from the last call.
 static inline const MaterialTexture* FindTexture(const Material* material, const Shader::Slot& slot, int& index) {
     int type = slot.GetType();
@@ -599,7 +597,7 @@ void ModelDraw::DrawMesh(const NodeChunk* node, const NodeDisplayList* displayLi
     if (material == 0) {
         return;
     }
-    if (sDepthPass && !TestFlag(material->mFlags, 2)) {
+    if (sDepthPass && !HasFlag(material->mFlags, 2)) {
         return;
     }
     const IRenderLayer* layer = RenderManager::instance_->GetLayer(RenderManager::instance_->mKind);
@@ -622,7 +620,7 @@ void ModelDraw::DrawMesh(const NodeChunk* node, const NodeDisplayList* displayLi
                 flags |= 2;
             } else if (config->mForceProject) {
                 flags |= 0x10;
-            } else if (TestAttribute(ModelBase::ATTRIBUTE_SHADOW_PROJ) || TestFlag(material->mFlags, 1)) {
+            } else if (TestAttribute(ModelBase::ATTRIBUTE_SHADOW_PROJ) || HasFlag(material->mFlags, 1)) {
                 flags |= 0x10;
             } else {
                 flags |= 2;
@@ -636,9 +634,9 @@ void ModelDraw::DrawMesh(const NodeChunk* node, const NodeDisplayList* displayLi
     }
     if (config->mCloudsEnabled) {
         // The shadow of the clouds, on characters or on the background.
-        bool hasClouds = (TestFlag(mScene->mCloudTargets, 1) &&
+        bool hasClouds = (HasFlag(mScene->mCloudTargets, 1) &&
                           TestAttribute(ModelBase::ATTRIBUTE_COVERAGE_RECEIVER)) ||
-                         (TestFlag(mScene->mCloudTargets, 2) && TestAttribute(ModelBase::ATTRIBUTE_SHADOW_RECEIVER)) ||
+                         (HasFlag(mScene->mCloudTargets, 2) && TestAttribute(ModelBase::ATTRIBUTE_SHADOW_RECEIVER)) ||
                          TestAttribute(ModelBase::ATTRIBUTE_100000);
         hasClouds = hasClouds && !TestAttribute(ModelBase::ATTRIBUTE_200000);
         if (hasClouds) {

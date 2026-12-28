@@ -5461,11 +5461,11 @@ revolution/VF/pf_memset.c:
 revolution/VF/pf_code.c:
 	.text       start:0x806A5DA0 end:0x806A5DC0 align:16
 
-revolution/VF/unk_806A5DC0.c:
+revolution/VF/pdm_dskmng.c:
 	.text       start:0x806A5DC0 end:0x806A5EF0 align:16
 	.bss        start:0x80837140 end:0x80837D0C
 
-revolution/VF/unk_806A5EF0.c:
+revolution/VF/pf_volume.c:
 	.text       start:0x806A5EF0 end:0x806A6090 align:16
 	.bss        start:0x80837D10 end:0x8085FA60
 
@@ -5473,17 +5473,17 @@ revolution/VF/pf_cp932.c:
 	.text       start:0x806A6090 end:0x806A6590 align:16
 	.rodata     start:0x80767388 end:0x8076B5FA
 
-revolution/VF/unk_806A6590.c:
+revolution/VF/pf_api_util.c:
 	.text       start:0x806A6590 end:0x806A65A0 align:16
 
 revolution/VF/pf_init_prfile2.c:
 	.text       start:0x806A65A0 end:0x806A65E0 align:16
 
-revolution/VF/unk_806A65E0.c:
+revolution/VF/pf_filelock.c:
 	.text       start:0x806A65E0 end:0x806A6600 align:16
 	.sbss       start:0x80880458 end:0x8088045C
 
-revolution/VF/unk_806A6600.c:
+revolution/VF/d_vf.c:
 	.text       start:0x806A6600 end:0x806A6760 align:16
 	.bss        start:0x8085FA60 end:0x8085FA78
 	.sbss       start:0x80880460 end:0x80880468
@@ -5501,7 +5501,7 @@ revolution/VF/dCommon.c:
 	.text       start:0x806A6BA0 end:0x806A6C90 align:16
 	.bss        start:0x8085FD10 end:0x8085FF18
 
-revolution/VF/unk_806A6C90.c:
+revolution/VF/sd_drv.c:
 	.text       start:0x806A6C90 end:0x806A6CA0 align:16
 
 dwc/dwc_base64.c:

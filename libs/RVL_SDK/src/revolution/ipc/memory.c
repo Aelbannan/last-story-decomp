@@ -18,7 +18,7 @@ typedef struct IPCHeapChunk {
 
 typedef struct IPCHeapDesc {
     void* start;        // at 0x0
-    u32 WORD_0x4;       // at 0x4
+    u32 owner;          // at 0x4 (cf-decomp)
     u32 size;           // at 0x8
     IPCHeapChunk* head; // at 0xC
 } IPCHeapDesc;

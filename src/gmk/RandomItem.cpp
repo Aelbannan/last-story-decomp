@@ -34,13 +34,6 @@ namespace gmk {
 
 static const char* const SE_NAMES[] = {"SE_UICOM_011", "SE_UICOM_008"};
 
-// Does the camera show what the player looks at?
-static inline bool CanCatch(const GameCamera& camera) {
-    int mode = camera.GetMode();
-    return mode == 1 || mode == 3 || mode == 4;
-}
-
-
 RandomItem* RandomItem::SetTask(atn::Task* parent, int id, int no) {
     if (parent != 0) {
         return new (MEMORY_TAG_12, "", "", 0) RandomItem(parent, id, no);
@@ -258,7 +251,7 @@ void RandomItem::UpdateItem() {
         return;
     }
     GameCamera& camera = GameTask::instance_->mCamera;
-    if (!CanCatch(camera)) {
+    if (!camera.IsLookMode()) {
         camera.mTurnOnly = 0;
         camera.mIsTurning = 0;
     }
@@ -274,7 +267,7 @@ void RandomItem::UpdateItem() {
             SetState(2);
             break;
         }
-        if (CanCatch(camera)) {
+        if (camera.IsLookMode()) {
             atn::Segment line;
             line.mStart = camera.mCamera.GetPosition();
             line.mEnd = camera.mCamera.GetTarget();

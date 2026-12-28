@@ -4,7 +4,7 @@
 static u32 __DBRecvDataSize;
 static u32 __DBRecvMail;
 static u8 __DBEXIInputFlag;
-static OSInterruptHandler lbl_808802DC;
+static OSInterruptHandler __DBDbgCallback; // named as in github.com/ACreTeam/cf-decomp
 static OSInterruptHandler __DBMtrCallback;
 
 static u8 __DBReadUSB_CSR(void);
@@ -19,8 +19,8 @@ void __DBMtrHandler(s16 type, OSContext* ctx) {
 
 void __DBIntrHandler(s16 type, OSContext* ctx) {
     PI_HW_REGS[PI_INTSR] = PI_INTSR_DEBUG;
-    if (lbl_808802DC != NULL)
-        lbl_808802DC(type, ctx);
+    if (__DBDbgCallback != NULL)
+        __DBDbgCallback(type, ctx);
 }
 
 static void __DBCheckMailBox(void) {
@@ -59,7 +59,7 @@ void DBInitInterrupts(void) {
     __OSMaskInterrupts(OS_INTR_MASK(OS_INTR_EXI_2_EXI) |
                        OS_INTR_MASK(OS_INTR_EXI_2_TC));
     __OSMaskInterrupts(OS_INTR_MASK(OS_INTR_PI_DEBUG));
-    lbl_808802DC = (OSInterruptHandler)__DBMtrHandler;
+    __DBDbgCallback = (OSInterruptHandler)__DBMtrHandler;
     __OSSetInterruptHandler(OS_INTR_PI_DEBUG, (OSInterruptHandler)__DBIntrHandler);
     __OSUnmaskInterrupts(OS_INTR_MASK(OS_INTR_PI_DEBUG));
 }

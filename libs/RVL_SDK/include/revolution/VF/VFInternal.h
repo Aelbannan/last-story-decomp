@@ -5,19 +5,20 @@
 extern "C" {
 #endif
 
-// Parts of the VF library, a FAT file system, that the game links. Few of its names are in the game.
+// Parts of the VF library, a FAT file system, that the game links. Few of its names are in the game; the names of the files,
+// types, members and variables are those of the public decompilation github.com/ACreTeam/cf-decomp (lib/RevoEX, vf).
 
 #define VF_DRIVE_MAX 26 // A to Z
 
 // The functions of a code page return the sizes of both characters as (OEM << 16) + Unicode.
-typedef struct VFCodePage {
-    s32 (*oemToUnicode)(const s8* oem, u16* unicode);   // 0x00
-    s32 (*unicodeToOem)(const u16* unicode, s8* oem);   // 0x04
-    s32 (*oemCharWidth)(const s8* oem);                 // 0x08
-    BOOL (*isOemMultiByte)(s8 character, u32 position); // 0x0C
-    s32 (*unicodeCharWidth)(const u16* unicode);        // 0x10
-    BOOL (*isUnicodeMultiByte)(u16 character, u32 position); // 0x14
-} VFCodePage;
+typedef struct PF_CHARCODE {
+    s32 (*oem2unicode)(const s8* oem, u16* unicode);             // 0x00
+    s32 (*unicode2oem)(const u16* unicode, s8* oem);             // 0x04
+    s32 (*oem_char_width)(const s8* oem);                         // 0x08
+    BOOL (*is_oem_mb_char)(s8 character, u32 position);       // 0x0C
+    s32 (*unicode_char_width)(const u16* unicode);                // 0x10
+    BOOL (*is_unicode_mb_char)(u16 character, u32 position); // 0x14
+} PF_CHARCODE;
 
 void* VFipf_memset(void* dest, int value, u32 size);
 

@@ -394,7 +394,7 @@ u8 __wudSyncPrepareSearch(void) {
         p->syncLoopNum--;
     }
 
-    p->UNK_0x749 = 50;
+    p->waitStartSearchFrames = 50;
     return WUD_STATE_SYNC_WAIT_FOR_START_SEARCH;
 }
 
@@ -684,7 +684,7 @@ static u8 WUDiWaitForStartSearch(void) {
         return WUD_STATE_SYNC_DONE;
     }
 
-    if (--p->UNK_0x749 < 0) {
+    if (--p->waitStartSearchFrames < 0) {
         return WUD_STATE_SYNC_START_SEARCH;
     }
 
@@ -752,7 +752,7 @@ static u8 WUDiNextStepBySearchResult(void) {
         nextState == WUD_STATE_SYNC_PREPARE_SEARCH) {
 
         nextState = WUD_STATE_SYNC_WAIT_FOR_INCOMING;
-        _wcb.UNK_0x74A = WUDiGetLinkNum() == WUD_MAX_CHANNELS - 1 ? 200 : 100;
+        _wcb.waitIncomingFrames = WUDiGetLinkNum() == WUD_MAX_CHANNELS - 1 ? 200 : 100;
         WUDSetVisibility(FALSE, TRUE);
     }
 
@@ -767,9 +767,9 @@ static u8 WUDiWaitForIncomingConnection(void) {
         nextState = WUD_STATE_SYNC_DONE;
     }
 
-    _wcb.UNK_0x74A--;
+    _wcb.waitIncomingFrames--;
 
-    if (_wcb.UNK_0x74A < 0) {
+    if (_wcb.waitIncomingFrames < 0) {
         nextState = WUD_STATE_SYNC_PREPARE_SEARCH;
     }
 
@@ -795,7 +795,7 @@ static u8 WUDiExistedDevice(void) {
 
     pWork->status = 1;
 
-    switch (pWork->UNK_0x5B) {
+    switch (pWork->syncType) {
     case 0:
     case 2:
     case 4:
@@ -805,7 +805,7 @@ static u8 WUDiExistedDevice(void) {
             WUDiRemoveDevice(pWork->devAddr);
             return WUD_STATE_SYNC_PREPARE_FOR_UNKNOWN_DEVICE;
         } else {
-            pWork->UNK_0x5B = 4;
+            pWork->syncType = 4;
         }
 
         break;
@@ -826,7 +826,7 @@ static u8 WUDiUnknownDevice(void) {
     WUDDevInfo* pWork = &_wudDiscWork;
 
     pWork->status = 1;
-    pWork->UNK_0x5B = _wcb.syncType == WUD_SYNC_TYPE_STANDARD ? 0 : 1;
+    pWork->syncType = _wcb.syncType == WUD_SYNC_TYPE_STANDARD ? 0 : 1;
 
     WUD_BDCPY(pWork->devAddr, _wudDiscResp.devAddr);
     memcpy(pWork->conf.devName, _wudDiscResp.devName,
@@ -873,7 +873,7 @@ static u8 WUDiChangeSimpleToStandard(void) {
 static u8 WUDiRegisterSyncDevice(void) {
     u8 nextState;
 
-    switch (_wudDiscWork.UNK_0x5B) {
+    switch (_wudDiscWork.syncType) {
     case 1: {
         nextState = WUD_STATE_SYNC_VIRGIN_SIMPLE;
         break;
@@ -1518,7 +1518,7 @@ u8 __wudInitDevInfo(void) {
                 memcpy(&pInfo->conf, &_scArray.regist[i].info, sizeof(SCDevInfo));
 
                 pInfo->status = 1;
-                pInfo->UNK_0x5B = 0;
+                pInfo->syncType = 0;
                 pInfo->UNK_0x5C = 2;
                 WUDiSetHidDevInfo(pInfo);
 
@@ -1544,7 +1544,7 @@ u8 __wudInitDevInfo(void) {
         memcpy(pInfo->linkKey, &_scArray.active[4].info.at_0x14, LINK_KEY_LEN);
 
         pInfo->status = 1;
-        pInfo->UNK_0x5B = 0;
+        pInfo->syncType = 0;
         WUDiSetHidDevInfo(pInfo);
         pInfo->UNK_0x5C = 3;
 
@@ -1582,7 +1582,7 @@ u8 __wudInitDevInfo(void) {
             memcpy(pInfo->linkKey, &_spArray.regist[i].linkKey, LINK_KEY_LEN);
 
             pInfo->status = 1;
-            pInfo->UNK_0x5B = 1;
+            pInfo->syncType = 1;
             pInfo->UNK_0x5C = 3;
 
             if (memcmp(pInfo->conf.devName, "Nintendo RVL-CNT-01",
@@ -1775,7 +1775,7 @@ static u8 WUDiWaitBTModule(void) {
     WUDCB* p = &_wcb;
     u8 nextState = WUD_STATE_INIT_WAIT_FOR_MODULE;
 
-    p->UNK_0x748--;
+    p->initWaitDeviceUpFrames--;
 
     if (BTA_DmIsDeviceUp()) {
         nextState = WUD_STATE_INIT_WAIT_FOR_INITIALIZATION;
@@ -1968,7 +1968,7 @@ BOOL WUDInit(void) {
     p->hidRecvCB = NULL;
 
     p->initState = WUD_STATE_INIT_WAIT_FOR_MODULE;
-    p->UNK_0x748 = 20;
+    p->initWaitDeviceUpFrames = 20;
 
     SCInit();
 
@@ -2146,8 +2146,8 @@ BOOL __wudStartSyncDevice(u8 syncType, s8 syncLoopNum, u8 target,
         p->syncType = syncType;
         p->syncSkipChecks = syncSkipChecks ? TRUE : FALSE;
         p->syncedNum = 0;
-        p->UNK_0x749 = 50;
-        p->UNK_0x74A = 200;
+        p->waitStartSearchFrames = 50;
+        p->waitIncomingFrames = 200;
 
         OSCreateAlarm(&p->alarm);
         OSSetPeriodicAlarm(&p->alarm, OSGetTime(), OS_MSEC_TO_TICKS(20),
@@ -2598,8 +2598,8 @@ void WUDiRegisterDevice(BD_ADDR addr) {
                      pInfo->appID, desc);
     }
 
-    if (pInfo->UNK_0x5B == 0 || pInfo->UNK_0x5B == 4 || pInfo->UNK_0x5B == 2 ||
-        pInfo->UNK_0x5B == 5) {
+    if (pInfo->syncType == 0 || pInfo->syncType == 4 || pInfo->syncType == 2 ||
+        pInfo->syncType == 5) {
 
         p->devNums++;
     } else {
@@ -2629,8 +2629,8 @@ void WUDiRemoveDevice(BD_ADDR addr) {
 
         status = BTA_DmRemoveDevice(pInfo->devAddr);
 
-        if (pInfo->UNK_0x5B == 0 || pInfo->UNK_0x5B == 2 ||
-            pInfo->UNK_0x5B == 4 || pInfo->UNK_0x5B == 5) {
+        if (pInfo->syncType == 0 || pInfo->syncType == 2 ||
+            pInfo->syncType == 4 || pInfo->syncType == 5) {
             p->devNums--;
         } else {
             p->devSmpNums--;
@@ -3198,7 +3198,7 @@ void __wudSecurityEventStackCallback(tBTA_DM_SEC_EVT event,
             p->syncType == WUD_SYNC_TYPE_STANDARD ? p->hostAddr
                                                   : pData->pin_req.bd_addr;
 
-        if (_wudDiscWork.UNK_0x5B == 4) {
+        if (_wudDiscWork.syncType == 4) {
             WUDiRemoveDevice(_wudDiscWork.devAddr);
             btm_remove_acl(_wudDiscWork.devAddr);
         }

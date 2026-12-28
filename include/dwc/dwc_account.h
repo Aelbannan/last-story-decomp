@@ -42,7 +42,7 @@ typedef union DWCAccount {
     struct {
         /* 0x00 */ u32 mFlags;
         /* 0x04 */ int mProfileId;
-        /* 0x08 */ u32 mUnk08;
+        /* 0x08 */ u32 mReserved; // cf-decomp
     } mProfile;
 } DWCAccount;
 

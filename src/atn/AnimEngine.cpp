@@ -2,6 +2,8 @@
 
 #include <math.h>
 
+#include "atn/MathUtil.h"
+
 // Evaluation of Maya animation curves. The functions below AnimSegment are those of animEngine.c in the developer kit of
 // Autodesk Maya, with float instead of double; the names of functions, types and variables are taken from there.
 
@@ -72,7 +74,7 @@ float AnimSegment::Evaluate() {
 
 // Name descriptive.
 static bool equal(EtFloat a, EtFloat b) {
-    return (a - b < 0.0f ? -(a - b) : a - b) <= 0.0001f;
+    return ABS(a - b) <= 0.0001f;
 }
 
 static void init_tolerance() {

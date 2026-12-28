@@ -4,6 +4,10 @@
 
 static const float PI = 3.1415927f;
 
+// Absolute value by a comparison, unlike fabsf. Its argument is computed three times in the "equal" of AnimEngine.cpp, so a
+// macro; the name and the place are descriptive.
+#define ABS(x) ((x) < 0 ? -(x) : (x))
+
 namespace atn {
 
 // They keep the first value if both are equal, unlike the macros MIN and MAX. The names are descriptive.

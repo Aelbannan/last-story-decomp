@@ -241,7 +241,7 @@ void GXLoadLightObjImm(const GXLightObj* light, GXLightID id) {
 
     GX_XF_LOAD_REGS(XF_MEM_LOBJ_SIZE - 1, num + GX_XF_MEM_LIGHTOBJ);
     WriteLightObj(&WGPIPE, impl);
-    gxdt->lastWriteWasXF = TRUE;
+    gxdt->bpSentNot = TRUE;
 }
 
 void GXSetChanAmbColor(GXChannelID chan, GXColor color) {

@@ -137,12 +137,6 @@ static inline unsigned int GetChange(const StateBlock& a, const StateBlock& b, S
     return 0;
 }
 
-static inline Matrix3x4 ZeroMatrix() {
-    Matrix3x4 result;
-    memset(&result, 0, sizeof(result));
-    return result;
-}
-
 // Removed by the linker. Reconstructed from the empty GXVtxAttrFmtList at 0x807316B8, which no code uses. It is the
 // first constant of this file: 0x800761A8 takes its address as the start of .rodata. LoadModel::SetupMeshes clears its
 // lists in the same way. The name and body are not proven.
@@ -1113,7 +1107,7 @@ void AddProjectedShadowStages(TevState& state, int flags) {
     projection.SetIdentity();
     CalcLightOrtho(projection, manager->mShadowCamera.GetTop(), manager->mShadowCamera.GetBottom(), manager->mShadowCamera.GetLeft(),
                    manager->mShadowCamera.GetRight(), 0.5f, -0.5f, 0.5f, 0.5f);
-    static Matrix3x4 sNormalToRamp = ZeroMatrix();
+    static Matrix3x4 sNormalToRamp = Matrix3x4::GetZero();
     sNormalToRamp.m[0][2] = 1.0f;
     sNormalToRamp.m[0][3] = 1.0f;
     Matrix3x4 inverseView = GetRotationMatrix(manager->mCamera.GetInverseViewMtx());

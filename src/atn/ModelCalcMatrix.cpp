@@ -263,10 +263,6 @@ enum MotionFlag {
     MOTION_SCALE = 4
 };
 
-static inline bool HasFlag(unsigned int flags, unsigned int flag) {
-    return (flags & flag) == flag;
-}
-
 static inline Matrix3x4 MakeMatrix(const Quaternion& rotation, const Vector3& translation) {
     Matrix3x4 matrix;
     PSMTXQuat(matrix.m, (const ::Quaternion*)&rotation);

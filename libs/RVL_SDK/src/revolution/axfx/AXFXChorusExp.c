@@ -137,7 +137,7 @@ void AXFXChorusExpCallback(AXFX_BUFFERUPDATE* update, AXFX_CHORUS_EXP* fx) {
     u32 frac;
     u32 histPos;
     u32 histIndex;
-    SrcCoef* coef;
+    f32* coef;
     f32 out;
     f32 data;
 
@@ -200,16 +200,16 @@ void AXFXChorusExpCallback(AXFX_BUFFERUPDATE* update, AXFX_CHORUS_EXP* fx) {
 
         for (ch = 0; ch < 3; ch++) {
             out = 0.0f;
-            out += coef->unk0 * fx->history[ch][histIndex];
+            out += coef[0] * fx->history[ch][histIndex];
             histIndex++;
             histIndex &= 3;
-            out += coef->unk4 * fx->history[ch][histIndex];
+            out += coef[1] * fx->history[ch][histIndex];
             histIndex++;
             histIndex &= 3;
-            out += coef->unk8 * fx->history[ch][histIndex];
+            out += coef[2] * fx->history[ch][histIndex];
             histIndex++;
             histIndex &= 3;
-            out += coef->unkC * fx->history[ch][histIndex];
+            out += coef[3] * fx->history[ch][histIndex];
             histIndex++;
             histIndex &= 3;
 

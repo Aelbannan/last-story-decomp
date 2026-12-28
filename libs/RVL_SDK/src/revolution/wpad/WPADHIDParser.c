@@ -401,10 +401,10 @@ static inline void __wpadSetFSConfig(s32 chan, u8* data) {
     p->extConfig.u.fs.accY1g = (data[5] << 2) | ((data[7] >> 2) & 0x03);
     p->extConfig.u.fs.accZ1g = (data[6] << 2) | ((data[7] >> 0) & 0x03);
 
-    p->extConfig.u.fs.at_0x04 = (s8)data[8];
-    p->extConfig.u.fs.at_0x02 = (s8)data[9];
-    p->extConfig.u.fs.at_0x0a = (s8)data[11];
-    p->extConfig.u.fs.at_0x08 = (s8)data[12];
+    p->extConfig.u.fs.stickXMax = (s8)data[8];
+    p->extConfig.u.fs.stickXMin = (s8)data[9];
+    p->extConfig.u.fs.stickYMax = (s8)data[11];
+    p->extConfig.u.fs.stickYMin = (s8)data[12];
 
     if (!p->calibrated) {
         p->extConfig.u.fs.stickXCenter = (s8)data[10];
@@ -415,14 +415,14 @@ static inline void __wpadSetFSConfig(s32 chan, u8* data) {
 static void __wpadGetClConfig(s32 chan, u8* data) {
     WPADCB* p = __rvl_p_wpadcb[chan];
 
-    p->extConfig.u.cl.at_0x04 = (s8)data[0];
-    p->extConfig.u.cl.at_0x02 = (s8)data[1];
-    p->extConfig.u.cl.at_0x0a = (s8)data[3];
-    p->extConfig.u.cl.at_0x08 = (s8)data[4];
-    p->extConfig.u.cl.at_0x10 = (s8)data[6];
-    p->extConfig.u.cl.at_0x0e = (s8)data[7];
-    p->extConfig.u.cl.at_0x16 = (s8)data[9];
-    p->extConfig.u.cl.at_0x14 = (s8)data[10];
+    p->extConfig.u.cl.lStickXMax = (s8)data[0];
+    p->extConfig.u.cl.lStickXMin = (s8)data[1];
+    p->extConfig.u.cl.lStickYMax = (s8)data[3];
+    p->extConfig.u.cl.lStickYMin = (s8)data[4];
+    p->extConfig.u.cl.rStickXMax = (s8)data[6];
+    p->extConfig.u.cl.rStickXMin = (s8)data[7];
+    p->extConfig.u.cl.rStickYMax = (s8)data[9];
+    p->extConfig.u.cl.rStickYMin = (s8)data[10];
 
     if (!p->calibrated) {
         p->extConfig.u.cl.lStickXCenter = (s8)data[2];
@@ -517,7 +517,7 @@ static void __wpadGetExtConfig(s32 chan, s32 result) {
                p->devType == WPAD_DEV_MPLS_PT_FS ||
                p->devType == WPAD_DEV_MPLS_PT_CLASSIC ||
                p->devType == WPAD_DEV_MPLS_PT_UNKNOWN) {
-        p->UNK_0x939 = 5;
+        p->noParseMplsCount = 5;
 
         p->extConfig.mp.fast.pitchZero = p->extConfig.mp.fast.yawZero =
             p->extConfig.mp.fast.rollZero = 8192.0f;
@@ -769,7 +769,7 @@ static void __wpadGetExtType(s32 chan, s32 result) {
                 p->UNK_0x93C = WPAD_DEV_NOT_FOUND;
                 _wpadDevType2[chan] = data[9];
                 _wpadDevType2Sub[chan] = data[8];
-                p->UNK_0xBAD = 0;
+                p->mplsUptimeMs = 0;
                 break;
 
             default:
@@ -861,12 +861,12 @@ static void __wpadGetGameInfo(s32 chan, s32 result, u8 index) {
 
         if (data[offsetof(WPADGameInfo, checksum)] == (u8)(sum + 0x55)) {
             memcpy(&p->gameInfo, data, sizeof(WPADGameInfo));
-            p->UNK_0x38[index] = WPAD_ERR_OK;
+            p->gameInfoErr[index] = WPAD_ERR_OK;
         } else {
-            p->UNK_0x38[index] = WPAD_ERR_INVALID;
+            p->gameInfoErr[index] = WPAD_ERR_INVALID;
         }
     } else {
-        p->UNK_0x38[index] = WPAD_ERR_INVALID;
+        p->gameInfoErr[index] = WPAD_ERR_INVALID;
     }
 }
 
@@ -981,7 +981,7 @@ static void __a1_20_status_report(u8 chan, u8* data, WPADStatusEx* status) {
     p->wpInfo.speaker = (data[RPT20_FLAGS] & 0x04) >> 2;
 
     if (p->devType == WPAD_DEV_BALANCE_CHECKER) {
-        p->wpInfo.battery = p->UNK_0xB87;
+        p->wpInfo.battery = p->blcBattery;
     } else {
         if (data[RPT20_BATTERY] >= 0x55) {
             p->wpInfo.battery = 4;
@@ -1144,9 +1144,9 @@ static void __a1_21_user_data(u8 chan, u8* data, WPADStatusEx* status) {
             }
 
             if (p->wmReadAddress == WM_REG_EXTENSION_F3) {
-                if (p->UNK_0xBA4 == 3) {
+                if (p->parseMPBuf == 3) {
                     p->mpState = 9;
-                } else if (p->UNK_0xBA4 == 4) {
+                } else if (p->parseMPBuf == 4) {
                     p->mpState = 6;
                 }
             }
@@ -1498,15 +1498,15 @@ static void __parse_bl_data(s32 chan, WPADStatusEx** status, s32 devMode, u8* da
     voltage = (*bl)->battery * 2;
 
     if (voltage >= 260) {
-        p->UNK_0xB87 = 4;
+        p->blcBattery = 4;
     } else if (voltage >= 250 && voltage < 260) {
-        p->UNK_0xB87 = 3;
+        p->blcBattery = 3;
     } else if (voltage >= 240 && voltage < 250) {
-        p->UNK_0xB87 = 2;
+        p->blcBattery = 2;
     } else if (voltage >= 212 && voltage < 240) {
-        p->UNK_0xB87 = 1;
+        p->blcBattery = 1;
     } else {
-        p->UNK_0xB87 = 0;
+        p->blcBattery = 0;
     }
 
     if (!p->calibrated) {
@@ -1551,8 +1551,8 @@ static void __parse_mp_data(s32 chan, WPADStatusEx** status, u32 devMode, u8* da
     u8 connected;
     u8 index;
 
-    if (p->UNK_0x939 != 0) {
-        p->UNK_0x939--;
+    if (p->noParseMplsCount != 0) {
+        p->noParseMplsCount--;
         (*mp)->err = WPAD_ERR_INVALID;
     }
 
@@ -1791,7 +1791,7 @@ static void __parse_mp_data(s32 chan, WPADStatusEx** status, u32 devMode, u8* da
         if (WPADiIsAvailableCmdQueue(&p->extCmdQueue, 2)) {
             WPADiSendWriteDataCmd(&p->extCmdQueue, 1, WM_REG_EXTENSION_F3,
                                   NULL);
-            WPADiSendReadData(&p->extCmdQueue, &p->UNK_0xBA4, 1,
+            WPADiSendReadData(&p->extCmdQueue, &p->parseMPBuf, 1,
                               WM_REG_EXTENSION_F3, NULL);
             p->mpState = 7;
         }

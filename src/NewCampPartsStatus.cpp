@@ -56,15 +56,6 @@ static const char* const sCursorNames[NewCampPartsStatus::SKILL_NUM] = {
 // Offset of the parts while the page of the hints is open.
 static const atn::Vector3 sHintOffset(500.0f, 0.0f, 0.0f);
 
-// Brings a value back to 0.
-static inline void ApproachZero(float& value, float step) {
-    if (value > 0.0f) {
-        value = MAX(0.0f, value - step);
-    } else if (value < 0.0f) {
-        value = MIN(0.0f, step + value);
-    }
-}
-
 NewCampPartsStatus* NewCampPartsStatus::SetTask(NewCampTask* parent) {
     if (parent != 0) {
         return new (MEMORY_TAG_1, "", "", 0) NewCampPartsStatus(parent);

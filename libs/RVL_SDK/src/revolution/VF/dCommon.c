@@ -1,25 +1,25 @@
 #include <revolution/VF/VFInternal.h>
 
-typedef struct dDriveInfo {
-    int mUnk00; // 0x00
-    int mUnk04; // 0x04
-    int mUnk08; // 0x08
-    int mUnk0C; // 0x0C
-    int mUnk10; // 0x10
-} dDriveInfo;
+typedef struct dCommon_DriveInfo {
+    int prf_file_size;     // 0x00
+    int last_device_error; // 0x04
+    int fat_type;          // 0x08
+    int reserved_sec_num;  // 0x0C
+    int root_ent_num;      // 0x10
+} dCommon_DriveInfo;
 
-static dDriveInfo sDriveInfo[VF_DRIVE_MAX];
+static dCommon_DriveInfo l_driveInfo[VF_DRIVE_MAX];
 
 void dCommon_initDriveInfo(void) {
     int i;
-    dDriveInfo* info = sDriveInfo;
+    dCommon_DriveInfo* info = l_driveInfo;
 
     for (i = 0; i < VF_DRIVE_MAX; i++) {
-        info->mUnk00 = 0;
-        info->mUnk04 = 0;
-        info->mUnk08 = 0;
-        info->mUnk0C = 0;
-        info->mUnk10 = 0;
+        info->prf_file_size = 0;
+        info->last_device_error = 0;
+        info->fat_type = 0;
+        info->reserved_sec_num = 0;
+        info->root_ent_num = 0;
         info++;
     }
 }

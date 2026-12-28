@@ -31,7 +31,7 @@ static void __GXXfVtxSpecs(void) {
     cmd = (txc << 3) & ~0xF | cmd;
     WGPIPE.i = cmd | nrm << 2;
 
-    gxdt->lastWriteWasXF = TRUE;
+    gxdt->bpSentNot = TRUE;
 }
 
 void GXSetVtxDesc(GXAttr name, GXAttrType type) {
@@ -208,7 +208,7 @@ void __GXCalculateVLim(void) {
     u32 vcdHi;
     s32 compCnt;
 
-    if (gxdt->SHORT_0x4 == 0) {
+    if (gxdt->vNum == 0) {
         return;
     }
 

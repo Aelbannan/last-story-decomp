@@ -12,14 +12,15 @@ extern "C" {
 u32 __ntd_get_allocated_mem_size(void);
 
 /* UUSB private control block (retail global `usb`, size 0x4C).
- * Field names are recovered where semantics are understood; unknown
- * members keep `field_0xNN` offsets. */
+ * Field names are recovered where semantics are understood (the endpoints and
+ * reading_intr_data as in github.com/ACreTeam/cf-decomp, uusb_ppc.c);
+ * unknown members keep `field_0xNN` offsets. */
 typedef struct tUUSB_CB {
     IPCResult fd;                 /* 0x00 device file descriptor */
     u8 field_0x04[0xC];          /* 0x04 unused in matched functions */
-    u8 field_0x10;                /* 0x10 endpoint (intr/bulk ctrl) */
-    u8 field_0x11;                /* 0x11 endpoint */
-    u8 field_0x12;                /* 0x12 endpoint */
+    u8 bulkEndpoint1;             /* 0x10 written */
+    u8 bulkEndpoint2;             /* 0x11 read */
+    u8 intrEndpoint1;             /* 0x12 read */
     u8 field_0x13;                /* 0x13 endpoint */
     u32 vid;                      /* 0x14 USB vendor id */
     u32 pid;                      /* 0x18 USB product id */
@@ -31,7 +32,7 @@ typedef struct tUUSB_CB {
     u8 trace_state;             /* 0x28 trace init state */
     u8 state;                    /* 0x29 UUSB state machine */
     u8 field_0x2A;              /* 0x2A */
-    u8 field_0x2B;              /* 0x2B read-restart flag */
+    u8 reading_intr_data;       /* 0x2B */
     BUFFER_Q bulk_write_q;       /* 0x2C bulk write buffer queue */
     u8 bulk_pending;            /* 0x38 outstanding bulk writes */
     u8 field_0x39[3];           /* 0x39 */

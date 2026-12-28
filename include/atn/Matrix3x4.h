@@ -2,6 +2,8 @@
 #ifndef ATN_MATRIX3X4_H
 #define ATN_MATRIX3X4_H
 
+#include <string.h>
+
 #include "atn/Vector3.h"
 
 namespace atn {
@@ -91,6 +93,12 @@ public:
     static Matrix3x4 GetIdentity() {
         Matrix3x4 matrix;
         matrix.SetIdentity();
+        return matrix;
+    }
+    // Inlined in AddProjectedShadowStages and Em203GreaterDaemon::TargetLine::Clear, the name is descriptive.
+    static Matrix3x4 GetZero() {
+        Matrix3x4 matrix;
+        memset(&matrix, 0, sizeof(matrix));
         return matrix;
     }
     // One chain for each value: the game stores from the last element to the first (0x800C2EE0).

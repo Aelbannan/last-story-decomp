@@ -17,7 +17,7 @@ void GXSetTevIndirect(GXTevStageID tevStage, GXIndTexStageID texStage,
     GX_BP_SET_INDTEVSTAGE_ADDPREV(cmd, addPrev);
     GX_BP_SET_OPCODE(cmd, tevStage + GX_BP_REG_INDTEVSTAGE0);
     GX_BP_LOAD_REG(cmd);
-    gxdt->lastWriteWasXF = FALSE;
+    gxdt->bpSentNot = FALSE;
 }
 
 void GXSetIndTexMtx(GXIndTexMtxID id, const f32 offset[2][3], s8 scaleExp) {
@@ -75,7 +75,7 @@ void GXSetIndTexMtx(GXIndTexMtxID id, const f32 offset[2][3], s8 scaleExp) {
     GX_BP_SET_OPCODE(cmd, index * 3 + GX_BP_REG_INDMTX0C);
     GX_BP_LOAD_REG(cmd);
 
-    gxdt->lastWriteWasXF = FALSE;
+    gxdt->bpSentNot = FALSE;
 }
 
 void GXSetIndTexCoordScale(GXIndTexStageID stage, GXIndTexScale scaleS,
@@ -108,7 +108,7 @@ void GXSetIndTexCoordScale(GXIndTexStageID stage, GXIndTexScale scaleS,
     default:
         break;
     }
-    gxdt->lastWriteWasXF = FALSE;
+    gxdt->bpSentNot = FALSE;
 }
 
 void GXSetIndTexOrder(GXIndTexStageID stage, GXTexCoordID coord,
@@ -154,7 +154,7 @@ void GXSetIndTexOrder(GXIndTexStageID stage, GXTexCoordID coord,
     GX_BP_LOAD_REG(gxdt->ras1_iref);
     gxdt->gxDirtyFlags |= GX_DIRTY_SU_TEX;
     gxdt->gxDirtyFlags |= GX_DIRTY_BP_MASK;
-    gxdt->lastWriteWasXF = FALSE;
+    gxdt->bpSentNot = FALSE;
 }
 
 void GXSetNumIndStages(u8 num) {
@@ -183,10 +183,10 @@ void __GXUpdateBPMask(void) {}
 void __GXSetIndirectMask(u32 mask) {
     GX_BP_SET_INDIMASK_IMASK(gxdt->ind_imask, mask);
     GX_BP_LOAD_REG(gxdt->ind_imask);
-    gxdt->lastWriteWasXF = FALSE;
+    gxdt->bpSentNot = FALSE;
 }
 
 void __GXFlushTextureState(void) {
     GX_BP_LOAD_REG(gxdt->ind_imask);
-    gxdt->lastWriteWasXF = FALSE;
+    gxdt->bpSentNot = FALSE;
 }

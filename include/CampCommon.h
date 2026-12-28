@@ -2,6 +2,8 @@
 #ifndef CAMPCOMMON_H
 #define CAMPCOMMON_H
 
+#include <macros.h>
+
 #include "atn/Color.h"
 #include "atn/SoundHandle.h"
 
@@ -30,5 +32,14 @@ atn::SoundHandle PlaySystemSe(int sound);
 int IsItemInCategory(int category, const db::Item* item);  // 0x8011728C, name descriptive: is the item in a category of the menu
 int GetItemCategoryOrder(const db::Item* item);       // 0x801173A8, name descriptive: place of the category of an item, 100 for none
 const wchar_t* GetItemCategoryName(int category);     // 0x8011745C, name descriptive: name of a category
+
+// Brings a value back to 0. Inlined in the option and the status page; the name and the place are descriptive.
+inline void ApproachZero(float& value, float step) {
+    if (value > 0.0f) {
+        value = MAX(0.0f, value - step);
+    } else if (value < 0.0f) {
+        value = MIN(0.0f, step + value);
+    }
+}
 
 #endif  // CAMPCOMMON_H

@@ -16,16 +16,18 @@ extern void __OSWriteExpiredFlag(void);
 extern BOOL __OSCreateNandbootInfo(void);
 extern BOOL __OSWriteNandbootInfo(s32* arg0);
 
-// NANDBootInfo structure (stored at /shared2/sys/NANDBOOTINFO, 0x1020 bytes)
+// NANDBootInfo structure (stored at /shared2/sys/NANDBOOTINFO, 0x1020 bytes). Members named as in the public decompilation
+// github.com/ACreTeam/cf-decomp (OSNandbootInfo.h).
 typedef struct NANDBootInfo {
-    s32 checksum;        // 0x00
-    u8 UNK_0x04[6];      // 0x04
-    u8 appType;          // 0x0A
-    u8 field_0xB;        // 0x0B
-    u32 launchFlags;     // 0x0C
-    u8 UNK_0x10[8];      // 0x10
-    ESTitleId titleId;          // 0x18
-    u8 reserved[0x1000]; // 0x20
+    s32 checksum;          // 0x00
+    u32 argsOff;           // 0x04
+    u8 padding_0x08[2];    // 0x08
+    u8 prevAppType;        // 0x0A
+    u8 returnValue;        // 0x0B
+    u32 argValue;          // 0x0C
+    u8 padding_0x10[8];    // 0x10
+    ESTitleId prevTitleId; // 0x18
+    u8 args[0x1000];       // 0x20
 } NANDBootInfo; // total 0x1020
 
 // 0x2000 MEM1 buffer: NANDBootInfo at 0xFE0 (0xFE0 + 0x1020 = 0x2000).
@@ -95,16 +97,16 @@ void __OSRelaunchTitle(u32 flags) {
 
     memset(buffer, 0, 0x2000);
 
-    bootInfo->titleId = titleId;
-    bootInfo->appType = OSGetAppType();
-    bootInfo->field_0xB = 1;
-    bootInfo->launchFlags = flags | 0x80000000;
+    bootInfo->prevTitleId = titleId;
+    bootInfo->prevAppType = OSGetAppType();
+    bootInfo->returnValue = 1;
+    bootInfo->argValue = flags | 0x80000000;
 
     __OSCreateNandbootInfo();
     __OSWriteNandbootInfo((s32*)bootInfo);
 
     __OSReadStateFlags(&state);
-    (&state)->BYTE_0x5 = 3;
+    (&state)->shutdownType = 3;
     __OSWriteStateFlags(&state);
 
     if (ESP_LaunchTitle(titleId, ticketView) != 0)

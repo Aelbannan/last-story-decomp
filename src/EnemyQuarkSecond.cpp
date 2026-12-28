@@ -676,7 +676,7 @@ void EnemyQuarkSecond::UpdateFollow() {
 inline void EnemyQuarkSecond::Turn(const atn::Vector3& target) {
     float angle = atn::GetRotationFromDirection(target - mPosition).y;
     float difference = atn::NormalizeAngle(angle - mRotation.y);
-    float length = difference < 0.0f ? -difference : difference;
+    float length = ABS(difference);
     float limit = atn::math::DegreeToRadian(12.0f);
     if (length <= limit) {
         mRotation.y = angle;

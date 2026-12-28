@@ -93,9 +93,11 @@ typedef struct KPADInternal {
     u8 unk_674;                      // at 0x674: numbers of the last two reads
     u8 unk_675;                      // at 0x675
     u8 mpls_mode;                    // at 0x676
-    u8 unk_677;                      // at 0x677
-    u8 unk_678;                      // at 0x678
-    u8 unk_679;                      // at 0x679
+    // activeMplsCmd, mplsDevMode3 and pendingMplsCmd: names of the public decompilation
+    // github.com/robojumper/sdk_2009-12-11 (KPAD.c)
+    u8 activeMplsCmd;                // at 0x677
+    u8 mplsDevMode3;                 // at 0x678
+    u8 pendingMplsCmd;               // at 0x679
     u8 mpls_busy;                    // at 0x67A
     u8 mpls_cb_start;                // at 0x67B
     u8 mpls_cb_end;                  // at 0x67C
@@ -1885,11 +1887,11 @@ void KPADInitEx(KPADUnifiedWpadStatus* uwStatus, u32 length) {
         kp->dpd_cb_start = 0;
         kp->dpd_cb_end = 1;
 
-        kp->unk_679 = 0;
+        kp->pendingMplsCmd = 0;
         kp->mpls_mode = 0;
         kp->mpls_busy = 0;
         kp->mpls_wait = 3;
-        kp->unk_677 = kp->unk_678 = WPADiGetMplsStatus(i);
+        kp->activeMplsCmd = kp->mplsDevMode3 = WPADiGetMplsStatus(i);
         kp->mpls_cb_start = 0;
         kp->mpls_cb_end = 1;
 
@@ -2011,8 +2013,8 @@ void KPADiConnectCallback(s32 chan, s32 result) {
 
         kp->mpls_busy = 0;
         kp->mpls_wait = 1;
-        kp->unk_678 = kp->unk_679;
-        kp->unk_677 = 0;
+        kp->mplsDevMode3 = kp->pendingMplsCmd;
+        kp->activeMplsCmd = 0;
         kp->mpls_cb_start = 0;
         kp->mpls_cb_end = 1;
     } else {
@@ -2085,12 +2087,12 @@ void KPADiControlMplsCallback(s32 chan, s32 result) {
     kp->mpls_wait = 1;
 
     if (result == WPAD_ERR_OK) {
-        kp->unk_677 = kp->mpls_mode;
+        kp->activeMplsCmd = kp->mpls_mode;
         return;
     }
 
     if ((result == WPAD_ERR_INVALID || result == WPAD_ERR_TRANSFER) && !kp->mpls_cb_end &&
-        kp->mpls_mode != 0 && kp->mpls_mode == kp->unk_678) {
+        kp->mpls_mode != 0 && kp->mpls_mode == kp->mplsDevMode3) {
 
         switch (kp->mpls_mode) {
         case WPAD_DEV_MODE_MPLS_PT_FS:
@@ -2113,7 +2115,7 @@ void KPADiControlMplsCallback(s32 chan, s32 result) {
         kp->mpls_cb_start = 1;
     }
 
-    kp->unk_677 = 0;
+    kp->activeMplsCmd = 0;
 }
 
 #define IS_MOTION_PLUS(type)                                                   \
@@ -2408,21 +2410,21 @@ void KPADiSamplingCallback(s32 chan) {
     mode = WPADiGetMplsStatus(chan);
 
     if (!kp->mpls_busy) {
-        if (kp->mpls_cb_start && mode == kp->unk_677 && mode == kp->unk_678) {
-            if (kp->unk_678 == kp->unk_679) {
+        if (kp->mpls_cb_start && mode == kp->activeMplsCmd && mode == kp->mplsDevMode3) {
+            if (kp->mplsDevMode3 == kp->pendingMplsCmd) {
                 kp->mpls_cb_start = 0;
                 if (kp->mpls_callback != NULL) {
                     kp->mpls_callback(chan, 1);
                 }
                 kp->mpls_cb_end = 1;
             } else {
-                kp->unk_678 = kp->unk_679;
+                kp->mplsDevMode3 = kp->pendingMplsCmd;
             }
         } else if (kp->mpls_wait != 0) {
             kp->mpls_wait--;
             goto end;
         } else {
-            kp->mpls_mode = kp->unk_678;
+            kp->mpls_mode = kp->mplsDevMode3;
 
             if (mode != 0 && mode != kp->mpls_mode) {
                 kp->mpls_mode = 0;
@@ -2430,7 +2432,7 @@ void KPADiSamplingCallback(s32 chan) {
 
             if (mode != kp->mpls_mode) {
                 if (!kp->mpls_cb_start) {
-                    kp->unk_677 = 0;
+                    kp->activeMplsCmd = 0;
                 }
 
                 kp->mpls_busy = 1;
@@ -2439,20 +2441,20 @@ void KPADiSamplingCallback(s32 chan) {
                     kp->mpls_cb_start = 1;
 
                     if (kp->mpls_callback != NULL) {
-                        if (mode != 0 || kp->unk_678 == 0 ||
+                        if (mode != 0 || kp->mplsDevMode3 == 0 ||
                             !IS_MOTION_PLUS(kp->dev_type)) {
                             state = 0;
-                        } else if (kp->unk_678 == WPAD_DEV_MODE_MPLS_PT_FS) {
+                        } else if (kp->mplsDevMode3 == WPAD_DEV_MODE_MPLS_PT_FS) {
                             state = -2;
                         } else {
-                            state = kp->unk_678 == WPAD_DEV_MODE_MPLS_PT_CLASSIC ? -3 : -1;
+                            state = kp->mplsDevMode3 == WPAD_DEV_MODE_MPLS_PT_CLASSIC ? -3 : -1;
                         }
 
                         kp->mpls_callback(chan, state);
 
-                        if (state < 0 && kp->unk_679 == 0) {
-                            kp->unk_678 = kp->unk_679;
-                            kp->mpls_mode = kp->unk_679;
+                        if (state < 0 && kp->pendingMplsCmd == 0) {
+                            kp->mplsDevMode3 = kp->pendingMplsCmd;
+                            kp->mpls_mode = kp->pendingMplsCmd;
                         }
                     }
 
@@ -2461,12 +2463,12 @@ void KPADiSamplingCallback(s32 chan) {
 
                 WPADiControlMpls(chan, kp->mpls_mode, KPADiControlMplsCallback);
             } else {
-                kp->unk_678 = kp->unk_679;
+                kp->mplsDevMode3 = kp->pendingMplsCmd;
             }
         }
 
-        if (mode == 0 && kp->unk_679 == 0) {
-            kp->unk_678 = kp->unk_679;
+        if (mode == 0 && kp->pendingMplsCmd == 0) {
+            kp->mplsDevMode3 = kp->pendingMplsCmd;
         }
     }
 

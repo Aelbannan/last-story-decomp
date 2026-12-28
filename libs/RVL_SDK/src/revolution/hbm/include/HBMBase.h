@@ -225,10 +225,11 @@ private:
 
     // TODO(kiwi) Document states
     // Member offsets below are the retail layout (verified against the
-    // retail HBMBase object: ctor/calc/update/set_text/setAdjustFlag).
+    // retail HBMBase object: ctor/calc/update/set_text/setAdjustFlag). Names as in the public decompilation
+    // github.com/robojumper/sdk_2009-12-11 (HBMBase.h).
     eSeq mSequence;                                            // at 0x0
     const HBMDataInfo* mpHBInfo;                               // at 0x4
-    int unk08;                                                 // at 0x8 (retail; zeroed in ctor, unused in this TU)
+    const void* mpHBInfoEx;                                    // at 0x8 (zeroed in ctor, unused in this TU)
     int mButtonNum;                                            // at 0xC
     int mAnmNum;                                               // at 0x10
     int mState;                                                // at 0x14
@@ -244,7 +245,7 @@ private:
     int mGetPadInfoTime;                                       // at 0x7C
     bool mControllerFlag[WPAD_MAX_CONTROLLERS];                // at 0x80
     int mVolumeNum;                                            // at 0x84
-    int unk88;                                                 // at 0x88 (retail; connect-window channel, update()/calc())
+    int mConnectNum;                                           // at 0x88
     bool mVibFlag;                                             // at 0x8C
     bool mControlFlag;                                         // at 0x8D
     bool mLetterFlag;                                          // at 0x8E
@@ -252,7 +253,7 @@ private:
     bool mReassignedFlag;                                      // at 0x90
     bool mSimpleSyncFlag;                                      // at 0x91
     bool mEndSimpleSyncFlag;                                   // at 0x92
-    bool unk93;                                                // at 0x93 (retail; "all controllers connected" latch)
+    bool mForthConnectFlag;                                    // at 0x93
     bool mInitFlag;                                            // at 0x94
     bool mForceSttInitProcFlag;                                // at 0x95
     bool mForceSttFadeInProcFlag;                              // at 0x96
@@ -288,10 +289,11 @@ private:
     OSAlarm mAlarm[WPAD_MAX_CONTROLLERS];                  // at 0x408
     OSAlarm mSpeakerAlarm[WPAD_MAX_CONTROLLERS];           // at 0x4C8
     OSAlarm mSimpleSyncAlarm;                              // at 0x588
-    int unk5B8;                                              // at 0x5B8 (retail; ctor/calc blackout-related counter)
+    BOOL iVISetBlackFlag;                                  // at 0x5B8
     int iReConnectTime;                                    // at 0x5BC
     int iReConnectTime2;                                   // at 0x5C0
-    u16 mAppVolume[4];                                     // at 0x5C4 (retail; AUX return volumes + 4th latch)
+    u16 mAppVolume[3];                                     // at 0x5C4
+    u16 mBatteryCheck;                                     // at 0x5CA
     AXFXAllocHook mAxFxAlloc;                              // at 0x5CC
     AXFXFreeHook mAxFxFree;                                // at 0x5D0
     AXFX_REVERBHI mAxFxReverb;                             // at 0x5D4

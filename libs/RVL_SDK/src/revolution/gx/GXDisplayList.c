@@ -5,7 +5,7 @@ void GXCallDisplayList(void* list, u32 size) {
         __GXSetDirtyState();
     }
 
-    if (gxdt->WORD_0x0 == 0) {
+    if (gxdt->vNumNotBpSentNot == 0) {
         __GXSendFlushPrim();
     }
 

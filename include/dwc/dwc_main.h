@@ -49,7 +49,7 @@ GT2Connection DWCi_GetGT2Connection(u8 aid); // NULL if there is none
 u8 DWCi_GetConnectionAID(GT2Connection connection);
 int DWCi_GT2GetConnectionListIdx(void); // free entry of the list, or -1
 GT2Connection* DWCi_GetGT2ConnectionByIdx(int index);
-GT2Connection* DWCi_GetGT2ConnectionByProfileID(int profileId, BOOL unk);
+GT2Connection* DWCi_GetGT2ConnectionByProfileID(int profileId, int numHost);
 DWCConnectionInfo* DWCi_GetConnectionInfoByIdx(int index);
 BOOL DWCi_IsValidAID(u8 aid);
 int DWCi_CloseConnectionHard(u8 aid);     // closes the connection at once

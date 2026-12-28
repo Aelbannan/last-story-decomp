@@ -270,7 +270,7 @@ void GXSetScissor(u32 x, u32 y, u32 w, u32 h) {
 
     GX_BP_LOAD_REG(gxdt->scissorTL);
     GX_BP_LOAD_REG(gxdt->scissorBR);
-    gxdt->lastWriteWasXF = FALSE;
+    gxdt->bpSentNot = FALSE;
 }
 
 void GXSetScissorBoxOffset(s32 ox, s32 oy) {
@@ -280,12 +280,12 @@ void GXSetScissorBoxOffset(s32 ox, s32 oy) {
     GX_BP_SET_OPCODE(cmd, GX_BP_REG_SCISSOROFFSET);
 
     GX_BP_LOAD_REG(cmd);
-    gxdt->lastWriteWasXF = FALSE;
+    gxdt->bpSentNot = FALSE;
 }
 
 void GXSetClipMode(GXClipMode mode) {
     GX_XF_LOAD_REG(GX_XF_REG_CLIPDISABLE, mode);
-    gxdt->lastWriteWasXF = TRUE;
+    gxdt->bpSentNot = TRUE;
 }
 
 void __GXSetMatrixIndex(GXAttr index) {
@@ -298,5 +298,5 @@ void __GXSetMatrixIndex(GXAttr index) {
         GX_XF_LOAD_REG(GX_XF_REG_MATRIXINDEX1, gxdt->matrixIndex1);
     }
 
-    gxdt->lastWriteWasXF = TRUE;
+    gxdt->bpSentNot = TRUE;
 }

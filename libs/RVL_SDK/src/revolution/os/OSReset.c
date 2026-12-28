@@ -170,9 +170,9 @@ void OSShutdownSystem(void) {
 
     stateFlags.discState = GetDiscState(stateFlags.discState);
     if (idleMode.wc24 == TRUE) {
-        stateFlags.BYTE_0x5 = 5;
+        stateFlags.shutdownType = 5;
     } else {
-        stateFlags.BYTE_0x5 = 1;
+        stateFlags.shutdownType = 1;
     }
 
     __OSClearRTCFlags();
@@ -252,8 +252,8 @@ void __OSReturnToMenu(u8 menuMode) {
     disc = stateFlags.discState;
     stateFlags.discState = GetDiscState(disc);
     disc = 3;
-    stateFlags.BYTE_0x5 = disc;
-    stateFlags.BYTE_0x7 = menuMode;
+    stateFlags.shutdownType = disc;
+    stateFlags.menuMode = menuMode;
     __OSClearRTCFlags();
     __OSWriteStateFlags(&stateFlags);
 
@@ -263,7 +263,7 @@ void __OSReturnToMenu(u8 menuMode) {
     if (ESP_InitLib() != 0) {
         __OSReadStateFlags(&stateFlagsEsp);
         stateFlagsEsp.discState = 2;
-        stateFlagsEsp.BYTE_0x5 = disc;
+        stateFlagsEsp.shutdownType = disc;
         __OSClearRTCFlags();
         __OSWriteStateFlags(&stateFlagsEsp);
         __OSLaunchMenu();
@@ -276,7 +276,7 @@ void __OSReturnToMenu(u8 menuMode) {
     if (ticketView == NULL) {
         __OSReadStateFlags(&stateFlagsAlloc);
         stateFlagsAlloc.discState = 2;
-        stateFlagsAlloc.BYTE_0x5 = disc;
+        stateFlagsAlloc.shutdownType = disc;
         __OSClearRTCFlags();
         __OSWriteStateFlags(&stateFlagsAlloc);
         __OSLaunchMenu();
@@ -288,12 +288,12 @@ void __OSReturnToMenu(u8 menuMode) {
     memset(ticketView, 0, 0xE0);
     if (ESP_DiGetTicketView(NULL, ticketView) == 0) {
         if (OSPlayTimeIsLimited()) {
-            u32 unk;
+            u32 type;
             s32 playTime;
 
-            unk = 0;
+            type = 0;
             playTime = -1;
-            __OSGetPlayTime(ticketView, &unk, &playTime);
+            __OSGetPlayTime(ticketView, &type, &playTime);
             if (playTime == 0) {
                 __OSWriteExpiredFlagIfSet();
             }
@@ -362,7 +362,7 @@ void __OSReturnToMenuForError(void) {
 
     __OSReadStateFlags(&stateFlags);
     stateFlags.discState = 2;
-    stateFlags.BYTE_0x5 = 3;
+    stateFlags.shutdownType = 3;
     __OSClearRTCFlags();
     __OSWriteStateFlags(&stateFlags);
     __OSLaunchMenu();

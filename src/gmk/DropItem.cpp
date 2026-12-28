@@ -82,11 +82,6 @@ bool DropItem::Query() {
     return false;
 }
 
-// Is an event running? The same test as in CharaTask.cpp, there with a bool result. The name is descriptive.
-static inline int IsEvent() {
-    return GameTask::instance_ != 0 && GameTask::instance_->GetState() == GameTask::STATE_EVENT;
-}
-
 void DropItem::LoopExecute() {
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
@@ -112,7 +107,7 @@ void DropItem::LoopExecute() {
             nearRange /= 1.5f;
         }
         float squareDistance = (mPosition - atn::RenderManager::instance_->mCamera.GetPosition()).GetSquareLength();
-        if (!IsEvent() && squareDistance < 150.0f * 150.0f) {
+        if (!GameTask::IsEvent() && squareDistance < 150.0f * 150.0f) {
             atn::Vector3 position = player->GetColliCapsule()->GetShape().mStart;
             if (mPosition.y - 15.0f < position.y && position.y < 15.0f + mPosition.y) {
                 position.y = mPosition.y;
@@ -228,7 +223,7 @@ void DropItem::LoopExecute() {
             mNameAlpha = 0.0f;
             mItemSlot.mHideRare = 1;
         }
-        int isVisible = !IsEvent() && squareDistance < 400.0f * 400.0f;
+        int isVisible = !GameTask::IsEvent() && squareDistance < 400.0f * 400.0f;
         if (isVisible) {
             if (!atn::EffectManager::instance_->GroupCheck(this, 0)) {
                 atn::EffectManager::instance_->SetKind(1);

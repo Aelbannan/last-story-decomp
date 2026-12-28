@@ -33,10 +33,6 @@ static inline float GetSquareLengthXZ(const atn::Vector3& v) {
     return v.x * v.x + v.z * v.z;
 }
 
-static inline bool IsMpBattle() {
-    return gManager2 != 0 && gManager2->IsVersusMode();
-}
-
 static inline bool IsTacViewWindMode() {
     return MP::Manager2::Instance() == 0 && Config::instance_->mPlayer.mTacViewWind != 0;
 }
@@ -384,7 +380,7 @@ void AdjustGoalPosition(CharaTask* owner, const atn::Vector3& start, atn::Vector
     } else if (way.GetNormalize().Dot(direction) < 0.0f) {
         goal = start + owner->GetFront() * 0.001f;
     }
-    if (IsMpBattle()) {
+    if (MP::IsVersusBattle()) {
         if (GameTask::instance_->GetCurrentMap()->GetMapId() == 1 &&
             GameTask::instance_->GetCurrentMap()->GetMapSubId() == 5) {
             atn::ColliResult entry;

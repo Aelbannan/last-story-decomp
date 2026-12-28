@@ -551,7 +551,7 @@ int CalcTextureAnimation(Vector4* rect, const EffectEntry* entry, int time, int 
         case 2:
             rate *= 2.0f;
             rate = 1.0f - rate;
-            rate = 1.0f - (rate < 0.0f ? -rate : rate);
+            rate = 1.0f - ABS(rate);
             break;
         case 3:
             rate *= 2.0f;
@@ -562,7 +562,7 @@ int CalcTextureAnimation(Vector4* rect, const EffectEntry* entry, int time, int 
             break;
         default:
             rate = 1.0f - rate;
-            rate = 1.0f - (rate < 0.0f ? -rate : rate);
+            rate = 1.0f - ABS(rate);
             break;
     }
     int current = (int)(entry->mFrameNum * rate);

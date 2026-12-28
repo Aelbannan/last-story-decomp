@@ -24,10 +24,6 @@
 
 static const float HOVER_HEIGHT = 60.0f;
 
-static inline float Abs(float value) {
-    return value < 0.0f ? -value : value;
-}
-
 inline void Em203GreaterDaemonRedMp::ResetAction() {
     mActionState = 0;
     mActionTimer = 0;
@@ -387,13 +383,13 @@ void Em203GreaterDaemonRedMp::fn_8029DB54() {}
 void Em203GreaterDaemonRedMp::MoveToHoverHeight() {
     float distance = HOVER_HEIGHT - mPosition.y;
     if (mPosition.y > HOVER_HEIGHT) {
-        if (Abs(distance) < 1.635f) {
+        if (ABS(distance) < 1.635f) {
             mPosition.y = HOVER_HEIGHT;
         } else {
             mPosition.y -= 1.635f;
         }
     } else if (mPosition.y < HOVER_HEIGHT) {
-        if (Abs(distance) < 2.0f / 3.0f) {
+        if (ABS(distance) < 2.0f / 3.0f) {
             mPosition.y = HOVER_HEIGHT;
         } else {
             mPosition.y += 2.0f / 3.0f;
@@ -406,7 +402,7 @@ void Em203GreaterDaemonRedMp::TurnToTarget(float speed) {
     float targetAngle = rotation.y;
     float angle = atn::NormalizeAngle(targetAngle - mRotation.y);
     float step = speed * atn::math::DegreeToRadian(3.0f);
-    if (Abs(angle) <= step) {
+    if (ABS(angle) <= step) {
         mRotation.y = targetAngle;
     } else if (angle <= 0.0f) {
         mRotation.y -= step;

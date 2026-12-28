@@ -91,7 +91,7 @@ void GXSetFog(GXFogType type, f32 start, f32 end, f32 near,
     GX_BP_LOAD_REG(fogParamReg3);
     GX_BP_LOAD_REG(fogColorReg);
 
-    gxdt->lastWriteWasXF = FALSE;
+    gxdt->bpSentNot = FALSE;
 }
 
 void GXInitFogAdjTable(GXFogAdjTable* table, u16 width, const Mtx44 proj) {
@@ -138,7 +138,7 @@ void GXSetFogRangeAdj(GXBool enable, u16 center, const GXFogAdjTable* table) {
     GX_BP_SET_OPCODE(fogRangeReg, GX_BP_REG_FOGRANGE);
     GX_BP_LOAD_REG(fogRangeReg);
 
-    gxdt->lastWriteWasXF = FALSE;
+    gxdt->bpSentNot = FALSE;
 }
 
 void GXSetBlendMode(GXBlendMode mode, GXBlendFactor src, GXBlendFactor dst,
@@ -154,7 +154,7 @@ void GXSetBlendMode(GXBlendMode mode, GXBlendFactor src, GXBlendFactor dst,
     GX_BP_LOAD_REG(blendModeReg);
     gxdt->blendMode = blendModeReg;
 
-    gxdt->lastWriteWasXF = FALSE;
+    gxdt->bpSentNot = FALSE;
 }
 
 void GXSetColorUpdate(GXBool enable) {
@@ -162,7 +162,7 @@ void GXSetColorUpdate(GXBool enable) {
     GX_BP_SET_BLENDMODE_COLOR_UPDATE(blendModeReg, enable);
     GX_BP_LOAD_REG(blendModeReg);
     gxdt->blendMode = blendModeReg;
-    gxdt->lastWriteWasXF = FALSE;
+    gxdt->bpSentNot = FALSE;
 }
 
 void GXSetAlphaUpdate(GXBool enable) {
@@ -170,7 +170,7 @@ void GXSetAlphaUpdate(GXBool enable) {
     GX_BP_SET_BLENDMODE_ALPHA_UPDATE(blendModeReg, enable);
     GX_BP_LOAD_REG(blendModeReg);
     gxdt->blendMode = blendModeReg;
-    gxdt->lastWriteWasXF = FALSE;
+    gxdt->bpSentNot = FALSE;
 }
 
 void GXSetZMode(GXBool enableTest, GXCompare func, GXBool enableUpdate) {
@@ -180,13 +180,13 @@ void GXSetZMode(GXBool enableTest, GXCompare func, GXBool enableUpdate) {
     GX_BP_SET_ZMODE_UPDATE_ENABLE(zModeReg, enableUpdate);
     GX_BP_LOAD_REG(zModeReg);
     gxdt->zMode = zModeReg;
-    gxdt->lastWriteWasXF = FALSE;
+    gxdt->bpSentNot = FALSE;
 }
 
 void GXSetZCompLoc(GXBool beforeTex) {
     GX_BP_SET_ZCONTROL_BEFORE_TEX(gxdt->zControl, beforeTex);
     GX_BP_LOAD_REG(gxdt->zControl);
-    gxdt->lastWriteWasXF = FALSE;
+    gxdt->bpSentNot = FALSE;
 }
 
 void GXSetPixelFmt(GXPixelFmt pixelFmt, GXZFmt16 zFmt) {
@@ -213,7 +213,7 @@ void GXSetPixelFmt(GXPixelFmt pixelFmt, GXZFmt16 zFmt) {
         GX_BP_LOAD_REG(gxdt->dstAlpha);
     }
 
-    gxdt->lastWriteWasXF = FALSE;
+    gxdt->bpSentNot = FALSE;
 }
 
 void GXSetDither(GXBool enable) {
@@ -223,7 +223,7 @@ void GXSetDither(GXBool enable) {
     GX_BP_LOAD_REG(blendModeReg);
     gxdt->blendMode = blendModeReg;
 
-    gxdt->lastWriteWasXF = FALSE;
+    gxdt->bpSentNot = FALSE;
 }
 
 void GXSetDstAlpha(GXBool enable, u8 alpha) {
@@ -234,7 +234,7 @@ void GXSetDstAlpha(GXBool enable, u8 alpha) {
     GX_BP_LOAD_REG(dstAlphaReg);
     gxdt->dstAlpha = dstAlphaReg;
 
-    gxdt->lastWriteWasXF = FALSE;
+    gxdt->bpSentNot = FALSE;
 }
 
 void GXSetFieldMask(GXBool enableEven, GXBool enableOdd) {
@@ -244,7 +244,7 @@ void GXSetFieldMask(GXBool enableEven, GXBool enableOdd) {
     GX_BP_SET_OPCODE(fieldMaskReg, GX_BP_REG_FIELDMASK);
 
     GX_BP_LOAD_REG(fieldMaskReg);
-    gxdt->lastWriteWasXF = FALSE;
+    gxdt->bpSentNot = FALSE;
 }
 
 void GXSetFieldMode(GXBool texLOD, GXBool adjustAR) {

@@ -85,7 +85,7 @@ void WUDiHidHostEventCallback(tBTA_HH_EVT event, tBTA_HH* pData) {
             WUDiSetQueueSizeForHandle(pConn->handle, 0);
             WUDiSetNotAckNumForHandle(pConn->handle, 0);
 
-            if (pInfo->UNK_0x5B == 3 || pInfo->UNK_0x5B == 1) {
+            if (pInfo->syncType == 3 || pInfo->syncType == 1) {
                 WUDiMoveTopSmpDevInfoPtr(pInfo);
             } else if (!WUDIsLinkedWBC() ||
                        (WUDIsLinkedWBC() &&
@@ -118,7 +118,7 @@ void WUDiHidHostEventCallback(tBTA_HH_EVT event, tBTA_HH* pData) {
                        pConn->status == 12) {
                 pInfo = WUDiGetDevInfo(pConn->bda);
                 if (pInfo != NULL) {
-                    if (pInfo->UNK_0x5B == 3 || pInfo->UNK_0x5B == 1) {
+                    if (pInfo->syncType == 3 || pInfo->syncType == 1) {
                         WUDiMoveBottomSmpDevInfoPtr(pInfo);
                     } else {
                         WUDiMoveBottomStdDevInfoPtr(pInfo);
@@ -145,7 +145,7 @@ void WUDiHidHostEventCallback(tBTA_HH_EVT event, tBTA_HH* pData) {
 
         pInfo = WUDiGetDevInfo(WUDiGetDevAddrForHandle(pCbData->handle));
         if (pInfo != NULL) {
-            if (pInfo->UNK_0x5B == 3 || pInfo->UNK_0x5B == 1) {
+            if (pInfo->syncType == 3 || pInfo->syncType == 1) {
                 WUDiMoveTopOfDisconnectedSmpDevice(pInfo);
             } else if (!WUDIsLinkedWBC() ||
                        (WUDIsLinkedWBC() &&

@@ -644,7 +644,7 @@ void GXLoadTexObjPreLoaded(const GXTexObj* obj, const GXTexRegion* region, GXTex
     gxdt->tImage0[id] = t->image0;
     gxdt->tMode0[id] = t->mode0;
     gxdt->gxDirtyFlags |= GX_DIRTY_SU_TEX;
-    gxdt->lastWriteWasXF = 0;
+    gxdt->bpSentNot = 0;
 }
 
 void GXLoadTexObj(const GXTexObj* obj, GXTexMapID id) {
@@ -786,7 +786,7 @@ void GXSetTexCoordScaleManually(GXTexCoordID coord, GXBool enable, u16 ss, u16 t
 
         GX_BP_LOAD_REG(gxdt->suTs0[coord]);
         GX_BP_LOAD_REG(gxdt->suTs1[coord]);
-        gxdt->lastWriteWasXF = FALSE;
+        gxdt->bpSentNot = FALSE;
     }
 }
 
@@ -798,7 +798,7 @@ void GXSetTexCoordCylWrap(GXTexCoordID coord, GXBool s_enable, GXBool t_enable) 
     if (gxdt->tcsManEnab & (1 << coord)) {
         GX_BP_LOAD_REG(gxdt->suTs0[coord]);
         GX_BP_LOAD_REG(gxdt->suTs1[coord]);
-        gxdt->lastWriteWasXF = FALSE;
+        gxdt->bpSentNot = FALSE;
     }
 }
 
@@ -841,7 +841,7 @@ void __SetSURegs(u32 tmap, u32 tcoord) {
 
     GX_BP_LOAD_REG(gxdt->suTs0[tcoord]);
     GX_BP_LOAD_REG(gxdt->suTs1[tcoord]);
-    gxdt->lastWriteWasXF = FALSE;
+    gxdt->bpSentNot = FALSE;
 }
 
 void __GXSetSUTexRegs(void) {

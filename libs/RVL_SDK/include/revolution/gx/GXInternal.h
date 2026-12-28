@@ -44,7 +44,7 @@ typedef struct _GXFifoObjImpl {
 } GXFifoObjImpl;
 
 typedef struct _GXLightObjImpl {
-    char UNK_0x0[0xC];
+    u32 reserved[3]; // at 0x0 (cf-decomp)
     GXColor color; // at 0xC
     f32 aa;        // at 0x10
     f32 ab;        // at 0x14

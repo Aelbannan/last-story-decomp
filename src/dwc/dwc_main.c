@@ -800,7 +800,7 @@ GT2Connection* DWCi_GetGT2ConnectionByIdx(int index) {
     return &stGt2ConnectionList[index];
 }
 
-GT2Connection* DWCi_GetGT2ConnectionByProfileID(int profileId, BOOL unk) {
+GT2Connection* DWCi_GetGT2ConnectionByProfileID(int profileId, int numHost) {
     int i;
 
     for (i = 0; i < DWC_MAX_CONNECTIONS; i++) {

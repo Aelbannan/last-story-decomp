@@ -192,7 +192,7 @@ u32 GXSetDispCopyYScale(f32 scaleY) {
     WGPIPE.c = GX_FIFO_CMD_LOAD_BP_REG;
     WGPIPE.i = reg;
 
-    gxdt->lastWriteWasXF = FALSE;
+    gxdt->bpSentNot = FALSE;
     gxdt->cpDisp = GX_BITSET(gxdt->cpDisp, 21, 1, stepLo != 0x100);
 
     efbHeight = GX_BITGET(gxdt->cpDispSize, 12, 10) + 1;
@@ -221,7 +221,7 @@ void GXSetCopyClear(GXColor color, u32 z) {
     GX_BP_SET_OPCODE(reg, GX_BP_REG_COPYCLEARZ);
     GX_BP_LOAD_REG(reg);
 
-    gxdt->lastWriteWasXF = FALSE;
+    gxdt->bpSentNot = FALSE;
 }
 
 void GXSetCopyFilter(GXBool aa, const u8 sample_pattern[12][2], GXBool vf,
@@ -307,7 +307,7 @@ void GXSetCopyFilter(GXBool aa, const u8 sample_pattern[12][2], GXBool vf,
     GX_BP_LOAD_REG(cf0);
     GX_BP_LOAD_REG(cf1);
 
-    gxdt->lastWriteWasXF = FALSE;
+    gxdt->bpSentNot = FALSE;
 }
 
 void GXSetDispCopyGamma(u32 gamma) {
@@ -363,7 +363,7 @@ void GXCopyDisp(void* dest, GXBool clear) {
         GX_BP_LOAD_REG(gxdt->zControl);
     }
 
-    gxdt->lastWriteWasXF = FALSE;
+    gxdt->bpSentNot = FALSE;
 }
 
 void GXCopyTex(void* dest, GXBool clear) {
@@ -427,13 +427,13 @@ void GXCopyTex(void* dest, GXBool clear) {
         GX_BP_LOAD_REG(gxdt->zControl);
     }
 
-    gxdt->lastWriteWasXF = FALSE;
+    gxdt->bpSentNot = FALSE;
 }
 
 void GXClearBoundingBox(void) {
     GX_BP_LOAD_REG((GX_BP_REG_BOUNDINGBOX0 << 24) | 0x3FF);
     GX_BP_LOAD_REG((GX_BP_REG_BOUNDINGBOX1 << 24) | 0x3FF);
-    gxdt->lastWriteWasXF = FALSE;
+    gxdt->bpSentNot = FALSE;
 }
 
 GXRenderModeObj GXNtsc240Ds = {

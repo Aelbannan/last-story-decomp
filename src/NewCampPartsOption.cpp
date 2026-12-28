@@ -148,15 +148,6 @@ inline int NewCampPartsOption::Page::IsLoading() const {
     return 0;
 }
 
-// Brings a value back to 0.
-static inline void ApproachZero(float& value) {
-    if (value > 0.0f) {
-        value = MAX(0.0f, value - 0.2f);
-    } else if (value < 0.0f) {
-        value = MIN(0.0f, value + 0.2f);
-    }
-}
-
 NewCampPartsOption* NewCampPartsOption::SetTask(NewCampTask* parent) {
     if (parent != 0) {
         return new (MEMORY_TAG_1, "", "", 0) NewCampPartsOption(parent);
@@ -385,8 +376,8 @@ void NewCampPartsOption::LoopExecute() {
             }
         }
     }
-    ApproachZero(mMoveRate);
-    ApproachZero(mArrow);
+    ApproachZero(mMoveRate, 0.2f);
+    ApproachZero(mArrow, 0.2f);
 }
 
 void NewCampPartsOption::Draw() {

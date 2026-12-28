@@ -11,11 +11,11 @@
 #define TICKET_VIEW_SIZE 0xD8
 
 /* Set by Callback when the drive is ready for the restart. */
-volatile BOOL lbl_8087FC08;
+volatile BOOL Prepared;
 BOOL __OSInReboot;
 volatile u32 DVDLowIntType;
-/* The apploader position; its place in .sbss says that it is not a static of GetApploaderPosition. */
-static s32 lbl_8087FBFC;
+/* In .sbss it is not a static of GetApploaderPosition. This name and Prepared: github.com/ACreTeam/cf-decomp */
+static s32 apploaderPosition;
 void* __OSNextPartitionType;
 DVDDiskID id ALIGN(32);
 
@@ -190,7 +190,7 @@ void Run(void* entryPoint) {
 #endif
 
 void Callback(void) {
-    lbl_8087FC08 = TRUE;
+    Prepared = TRUE;
 }
 
 void __OSGetExecParams(OSExecParams* out) {
@@ -656,18 +656,18 @@ static s32 GetApploaderPosition(void) {
     void* tgcHeader;
     s32 apploaderOffsetInTGC;
 
-    if (lbl_8087FBFC != 0) {
-        return lbl_8087FBFC;
+    if (apploaderPosition != 0) {
+        return apploaderPosition;
     }
     if (*(s32*)0x800030F4 != 0) {
         tgcHeader = OSAllocFromMEM1ArenaLo(0x40, 0x20);
         ReadDisc(tgcHeader, 0x40, *(s32*)0x800030F4 >> 2);
         apploaderOffsetInTGC = *(s32*)((u8*)tgcHeader + 0x38);
-        lbl_8087FBFC = (*(s32*)0x800030F4 + apploaderOffsetInTGC) >> 2;
+        apploaderPosition = (*(s32*)0x800030F4 + apploaderOffsetInTGC) >> 2;
     } else {
-        lbl_8087FBFC = 0x2440 >> 2;
+        apploaderPosition = 0x2440 >> 2;
     }
-    return lbl_8087FBFC;
+    return apploaderPosition;
 }
 
 /* Apploader image header read from the start of the apploader region. */
@@ -744,12 +744,12 @@ void __OSBootDolSimple(u32 doloffset, u32 restartCode, void* regionStart,
     DVDInit();
     DVDSetAutoInvalidation(TRUE);
     DVDResume();
-    lbl_8087FC08 = FALSE;
+    Prepared = FALSE;
     __DVDPrepareResetAsync((DVDCommandCallback)Callback);
     __OSMaskInterrupts(-0x10);
     __OSUnmaskInterrupts(0x10);
     OSEnableInterrupts();
-    while (lbl_8087FC08 != TRUE) {
+    while (Prepared != TRUE) {
         ;
     }
     __OSLaunchNextFirmware();

@@ -5,14 +5,8 @@
 extern "C" {
 #endif
 
-typedef struct SrcCoef{
-    f32 unk0;
-    f32 unk4;
-    f32 unk8;
-    f32 unkC;
-} SrcCoef;
-
-SrcCoef* __AXFXGetSrcCoef(u32 i);
+// Four coefficients of a 12 kHz filter
+f32* __AXFXGetSrcCoef(u32 i);
 
 
 #ifdef __cplusplus

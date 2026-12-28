@@ -5,11 +5,11 @@
 void WPADiClearMemBlock(s32 chan) {
     WPADMemBlock* block = &__rvl_p_wpadcb[chan]->memBlock;
 
-    block->at_0x00 = 0;
-    block->at_0x04 = 0;
-    block->at_0x08 = 0;
-    block->at_0x0c = 0;
-    block->at_0x10 = NULL;
+    block->busy = FALSE;
+    block->data = NULL;
+    block->len = 0;
+    block->addr = 0;
+    block->cb = NULL;
 }
 
 s32 WPADWriteExtReg(s32 chan, const void* pData, u16 len, s32 type, u16 addr,

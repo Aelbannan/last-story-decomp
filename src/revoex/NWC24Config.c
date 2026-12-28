@@ -8,9 +8,11 @@
 
 #define USER_ID_NONE 9999999999999999ULL
 
+// The start of NWC24ConfigData; names of the public decompilation github.com/ACreTeam/cf-decomp
 typedef struct NWC24WorkHeader {
-    u8 mUnk00[8];  // +0x00
-    u64 userId;    // +0x08
+    u32 magic;   // +0x00
+    u32 version; // +0x04
+    u64 userId;  // +0x08
 } NWC24WorkHeader;
 
 NWC24WorkHeader* NWC24WorkP;    // nothing that is left in the game sets it

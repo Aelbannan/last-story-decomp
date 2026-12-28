@@ -10,14 +10,15 @@ extern "C" {
 #endif
 
 typedef struct _GXData {
+    // vNumNot, bpSentNot and vNum: github.com/yannicksuter/mscharged-decomp and cf-decomp
     union {
-        UNKWORD WORD_0x0;
+        u32 vNumNotBpSentNot; // both members at once
         struct {
-            u16 SHORT_0x0;      // at 0x0
-            u16 lastWriteWasXF; // at 0x2
+            u16 vNumNot;   // at 0x0
+            u16 bpSentNot; // at 0x2
         };
     }; // at 0x0
-    u16 SHORT_0x4;
+    u16 vNum;      // at 0x4
     u16 vlim;      // at 0x6
     u32 cpCtrlReg; // at 0x8
     u32 cpStatReg; // at 0xC

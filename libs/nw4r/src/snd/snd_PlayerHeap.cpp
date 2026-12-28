@@ -11,7 +11,7 @@ PlayerHeap::PlayerHeap() {
     mSound = NULL;
     mPlayer = NULL;
     mStart = NULL;
-    mUnk0x10 = NULL;
+    mEndAddress = NULL;
     mEnd = NULL;
     node.Init();
 }
@@ -45,7 +45,7 @@ bool PlayerHeap::Create(void* pBase, u32 size) {
     }
 
     mStart = reinterpret_cast<void*>(aligned);
-    mUnk0x10 = reinterpret_cast<void*>(limit);
+    mEndAddress = reinterpret_cast<void*>(limit);
     mEnd = reinterpret_cast<void*>(aligned);
     return true;
 }
@@ -56,7 +56,7 @@ void* PlayerHeap::Alloc(u32 size) {
     nextAddr += reinterpret_cast<u32>(pCur);
     u8* pNext = reinterpret_cast<u8*>(nextAddr);
 
-    if (pNext > static_cast<u8*>(mUnk0x10)) {
+    if (pNext > static_cast<u8*>(mEndAddress)) {
         return NULL;
     }
 
@@ -78,7 +78,7 @@ void PlayerHeap::Clear() {
 }
 
 u32 PlayerHeap::GetFreeSize() const {
-    return static_cast<u32>(static_cast<u8*>(mUnk0x10) - static_cast<u8*>(mEnd));
+    return static_cast<u32>(static_cast<u8*>(mEndAddress) - static_cast<u8*>(mEnd));
 }
 
 void PlayerHeap::AttachSound(BasicSound* pSound) {

@@ -544,8 +544,7 @@ public:
     bool IsPlayRunning() const { return mState == STATE_PLAY && GetPlayStep() < 5; }  // 0x803D6DF4, name descriptive
     // Inlined in 0x801004FC. Descriptive name.
     bool IsVersusMode() const { return GetMode() == GAME_MODE_PLAYER || GetMode() == GAME_MODE_TEAM; }  // name descriptive; inlined in 0x801A4E08
-    // BattleTask.cpp, CharaStatus.cpp and CharaTask.cpp have a static function each that tests the same and the instance;
-    // through this one their code differs.
+    // MP::IsVersusBattle tests the same and the instance; through this one its users differ.
     PlayMessageTable& GetMessages() { return mMessages; }
     // Player on a console, 0 if none. Inlined in the menus (0x804BC4BC).
     PlayerInfo* FindPlayer(unsigned char id) {
@@ -891,5 +890,15 @@ inline MP::Manager2* MP::Manager2::SetTask(atn::Task* parent) {
     }
     return gManager2;
 }
+
+namespace MP {
+
+// Is a battle between players or teams running? Inlined in 0x801004FC, CharaStatus.cpp, CharaTask.cpp and
+// chr/ControlCharge.cpp; the name and the place are descriptive. Through IsVersusMode the code differs.
+inline bool IsVersusBattle() {
+    return gManager2 != 0 && (gManager2->GetMode() == GAME_MODE_PLAYER || gManager2->GetMode() == GAME_MODE_TEAM);
+}
+
+}  // namespace MP
 
 #endif  // MP_MANAGER2_H

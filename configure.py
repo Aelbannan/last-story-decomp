@@ -1113,17 +1113,17 @@ config.libs.append({
     "objects": [
         Object(Matching, "revolution/VF/pf_memset.c"),
         Object(Matching, "revolution/VF/pf_code.c"),
-        Object(Matching, "revolution/VF/unk_806A5DC0.c"),
-        Object(Matching, "revolution/VF/unk_806A5EF0.c"),
+        Object(Matching, "revolution/VF/pdm_dskmng.c"),
+        Object(Matching, "revolution/VF/pf_volume.c"),
         Object(Matching, "revolution/VF/pf_cp932.c"),
-        Object(Matching, "revolution/VF/unk_806A6590.c"),
+        Object(Matching, "revolution/VF/pf_api_util.c"),
         Object(Matching, "revolution/VF/pf_init_prfile2.c"),
-        Object(Matching, "revolution/VF/unk_806A65E0.c"),
-        Object(Matching, "revolution/VF/unk_806A6600.c"),
+        Object(Matching, "revolution/VF/pf_filelock.c"),
+        Object(Matching, "revolution/VF/d_vf.c"),
         Object(Matching, "revolution/VF/VFSys.c"),
         Object(Matching, "revolution/VF/dHash.c"),
         Object(Matching, "revolution/VF/dCommon.c"),
-        Object(Matching, "revolution/VF/unk_806A6C90.c"),
+        Object(Matching, "revolution/VF/sd_drv.c"),
     ],
 })
 config.libs.append({

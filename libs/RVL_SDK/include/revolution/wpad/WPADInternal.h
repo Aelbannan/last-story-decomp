@@ -146,11 +146,11 @@ typedef struct WPADExtConfig {
     union {
         struct WPADFSConfig {
             s16 stickXCenter; // at 0x0
-            s16 at_0x02;      // at 0x2
-            s16 at_0x04;      // at 0x4
+            s16 stickXMin;    // at 0x2
+            s16 stickXMax;    // at 0x4
             s16 stickYCenter; // at 0x6
-            s16 at_0x08;      // at 0x8
-            s16 at_0x0a;      // at 0xA
+            s16 stickYMin;    // at 0x8
+            s16 stickYMax;    // at 0xA
 
             s16 accX0g; // at 0xC
             s16 accY0g; // at 0xE
@@ -163,18 +163,18 @@ typedef struct WPADExtConfig {
 
         struct WPADCLConfig {
             s16 lStickXCenter; // at 0x0
-            s16 at_0x02;       // at 0x2
-            s16 at_0x04;       // at 0x4
+            s16 lStickXMin;    // at 0x2
+            s16 lStickXMax;    // at 0x4
             s16 lStickYCenter; // at 0x6
-            s16 at_0x08;       // at 0x8
-            s16 at_0x0a;       // at 0xA
+            s16 lStickYMin;    // at 0x8
+            s16 lStickYMax;    // at 0xA
 
             s16 rStickXCenter; // at 0xC
-            s16 at_0x0e;       // at 0xE
-            s16 at_0x10;       // at 0x10
+            s16 rStickXMin;    // at 0xE
+            s16 rStickXMax;    // at 0x10
             s16 rStickYCenter; // at 0x12
-            s16 at_0x14;       // at 0x14
-            s16 at_0x16;       // at 0x16
+            s16 rStickYMin;    // at 0x14
+            s16 rStickYMax;    // at 0x16
 
             u8 triggerLZero; // at 0x18
             u8 triggerRZero; // at 0x19
@@ -198,9 +198,11 @@ typedef struct WPADMPCertNum {
     u32 word[WPAD_MP_CERT_NUM_SIZE];
 } WPADMPCertNum;
 
+// vsmCallback, noParseMplsCount, blcBattery, parseMPBuf, mplsUptimeMs and pendingPwmDuty are named as in the public
+// decompilation github.com/robojumper/sdk_2009-12-11 (WPAD.h).
 typedef struct WPADCB {
     WPADGameInfo gameInfo; // at 0x0
-    s32 UNK_0x38[2];
+    s32 gameInfoErr[2];    // at 0x38 (github.com/ACreTeam/cf-decomp)
     u8 rxBufMain[RX_BUFFER_SIZE] ALIGN(32); // at 0x40
     u8 rxBufs[2][RX_BUFFER_SIZE] ALIGN(32); // at 0xA0
     WPADCommandQueue stdCmdQueue;      // at 0x160
@@ -239,12 +241,12 @@ typedef struct WPADCB {
     BOOL handshakeFinished;    // at 0x920
     s32 configIndex;           // at 0x924
     OSThreadQueue threadQueue; // at 0x928
-    s32 UNK_0x930;
+    WPADCallback vsmCallback;  // at 0x930
     u8 mpModeBusy;       // at 0x934
     u8 mpModeReadBuf[2]; // at 0x935 (device mode, device type)
     u8 mpModeRetryCount; // at 0x937
     u8 mpModeRequest;    // at 0x938
-    u8 UNK_0x939;
+    u8 noParseMplsCount; // at 0x939
     u8 UNK_0x93A;
     u8 mpExtConnected; // at 0x93B
     u8 UNK_0x93C;
@@ -292,19 +294,19 @@ typedef struct WPADCB {
     u8 getInfoBusy;         // at 0xB84
     u8 extState;            // at 0xB85
     u8 contReport;          // at 0xB86
-    u8 UNK_0xB87;
+    u8 blcBattery;       // at 0xB87
     u8 savedDevType;     // at 0xB88
     u8 extWasDetached;   // at 0xB89
     s16 extDetachedWait; // at 0xB8A
     WPADMemBlock memBlock; // at 0xB8C
     WPADCallback mpModeCB; // at 0xBA0
-    u8 UNK_0xBA4;
+    u8 parseMPBuf;        // at 0xBA4
     u8 certProbe;         // at 0xBA5
     u8 dpdBusy;           // at 0xBA6
     u8 interleaveFlags;   // at 0xBA7
     u32 mpModeReadAddress; // at 0xBA8
     u8 mpModeState;        // at 0xBAC
-    u8 UNK_0xBAD;
+    u8 mplsUptimeMs;       // at 0xBAD
     s8 certPassed;         // at 0xBAE
     u8 UNK_0xBAF[0xBB1 - 0xBAF];
     u8 mpVersion;          // at 0xBB1
@@ -315,7 +317,7 @@ typedef struct WPADCB {
     u8 lastExtSize;       // at 0xBBA
     u8 lastExtDevType;    // at 0xBBB
     u8 vsFirmware;        // at 0xBBC
-    u8 UNK_0xBBD;
+    u8 pendingPwmDuty;    // at 0xBBD
     s8 UNK_0xBBE;
     u8 UNK_0xBBF;
     u8 lastExtData[32]; // at 0xBC0

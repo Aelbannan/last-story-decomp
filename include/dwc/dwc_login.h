@@ -35,7 +35,10 @@ typedef struct DWCLoginControl {
     /* 0x014 */ DWCLoginCallback callback;
     /* 0x018 */ void* param;
     /* 0x01C */ DWCUserData* userdata;
-    /* 0x020 */ u32 mUnk20[4];
+    // bmwork, http and startTick: github.com/ACreTeam/cf-decomp (dwc_login.h)
+    /* 0x020 */ void* bmwork;
+    /* 0x024 */ void* http;
+    /* 0x028 */ s64 startTick;
     /* 0x030 */ BOOL connectFlag;
     /* 0x038 */ s64 connectTick;
     /* 0x040 */ DWCAccount tempLoginId;

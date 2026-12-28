@@ -31,7 +31,7 @@ struct VoiceLayout {
     bool mIsStarted;                               // 0x9E
     bool mIsPause;                                 // 0x9F
     bool mIsPausing;                               // 0xA0
-    u8 field_0xA1;                                 // 0xA1
+    bool mVoiceOutParamPitchDisableFlag;           // 0xA1 (cf-decomp, as mPanMode and mPanCurve)
     u16 mSyncFlag;                                 // 0xA2
     u8 mRemoteFilter;                              // 0xA4
     u8 mBiquadType;                                // 0xA5
@@ -51,8 +51,8 @@ struct VoiceLayout {
     float mVolume;                                 // 0x108
     float mVeInitVolume;                           // 0x10C
     float mVeTargetVolume;                         // 0x110
-    int field_0x114;                               // 0x114
-    int field_0x118;                               // 0x118
+    int mPanMode;                                  // 0x114
+    int mPanCurve;                                 // 0x118
     ut::LinkListNode node;                         // 0x11C
 };
 

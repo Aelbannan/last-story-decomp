@@ -239,10 +239,10 @@ const char* HomeButton::scBatteryPaneName //
 #undef X
 
 HomeButton::HomeButton(const HBMDataInfo* pDataInfo)
-    : mpHBInfo(pDataInfo), unk08(NULL), mpLayout(NULL), mpPaneManager(NULL),
+    : mpHBInfo(pDataInfo), mpHBInfoEx(NULL), mpLayout(NULL), mpPaneManager(NULL),
       mFader(30) {
 
-    unk5B8 = 1;
+    iVISetBlackFlag = TRUE;
     mState = 2;
     mSelectBtnNum = HBM_SELECT_NULL;
     mSelectAnmNum = -1;
@@ -627,7 +627,7 @@ void HomeButton::init() {
     }
 
     mInitFlag = true;
-    mAppVolume[3] = 1; // "home button sound active" latch (retail 0x5CA)
+    mBatteryCheck = 1;
 
     WPADStopSimpleSync();
 
@@ -1023,7 +1023,7 @@ void HomeButton::calc(const HBMControllerData* pController) {
         mSoundRetryCnt = 0;
         WPADSetSimpleSyncCallback(&SimpleSyncCallback);
         mEndSimpleSyncFlag = false;
-        unk93 = false;
+        mForthConnectFlag = false;
 
         for (i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
             getController(i)->setEnableRumble(true);
@@ -1073,13 +1073,13 @@ void HomeButton::calc(const HBMControllerData* pController) {
         }
 
         if (i >= WPAD_MAX_CONTROLLERS) {
-            unk93 = true;
+            mForthConnectFlag = true;
         }
 
-        if (unk93) {
+        if (mForthConnectFlag) {
             if (mState != 6) {
-                if (!getController(unk88)->isPlayReady() ||
-                    getController(unk88)
+                if (!getController(mConnectNum)->isPlayReady() ||
+                    getController(mConnectNum)
                         ->isPlayingSoundId(HBM_SE_SELECT)) {
 
                     mState = 6;
@@ -1316,7 +1316,7 @@ void HomeButton::calc(const HBMControllerData* pController) {
     }
 
     case 16: {
-        mAppVolume[3] = 0;
+        mBatteryCheck = FALSE;
 
         if (mSequence <= 2) {
             pAnim = mpGroupAnmController[mSelectAnmNum];
@@ -1439,7 +1439,7 @@ void HomeButton::calc(const HBMControllerData* pController) {
 
             mState = 17;
 
-            VISetBlack(unk5B8 != 0 || mFader.mBlackOutFlag == 0);
+            VISetBlack(iVISetBlackFlag || mFader.mBlackOutFlag == 0);
             VIFlush();
 
             fadeout_sound(0.0f);
@@ -1480,7 +1480,7 @@ void HomeButton::calc(const HBMControllerData* pController) {
 
     mFader.calc();
 
-    if (pController != NULL && mAppVolume[3] != 0) {
+    if (pController != NULL && mBatteryCheck != 0) {
         update(pController);
     }
 
@@ -1746,7 +1746,7 @@ void HomeButton::update(const HBMControllerData* pController) {
             }
 
             if (!mControllerFlag[i]) {
-                unk88 = i;
+                mConnectNum = i;
                 mControllerFlag[i] = true;
 
                 getController(i)->getInfoAsync(

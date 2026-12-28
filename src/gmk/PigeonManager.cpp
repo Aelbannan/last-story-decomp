@@ -271,7 +271,7 @@ void PigeonManager::Unit::RunAway(const CharaTask* chara) {
         difference.Normalize();
         atn::Vector3 rotation = atn::GetRotationFromDirection(difference);
         float angle = atn::NormalizeAngle(rotation.y - mRotation.y);
-        if ((angle < 0.0f ? -angle : angle) > atn::math::DegreeToRadian(5.0f)) {
+        if (ABS(angle) > atn::math::DegreeToRadian(5.0f)) {
             if (angle > 0.0f) {
                 angle = atn::math::DegreeToRadian(5.0f);
                 mTurn = 1;

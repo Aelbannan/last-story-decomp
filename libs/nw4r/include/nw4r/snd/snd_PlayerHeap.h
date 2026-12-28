@@ -39,7 +39,7 @@ private:
     BasicSound* mSound;   // at 0x4
     SoundPlayer* mPlayer; // at 0x8
     void* mStart;         // at 0xC
-    void* mUnk0x10;       // at 0x10
+    void* mEndAddress;    // at 0x10 (cf-decomp)
     void* mEnd;           // at 0x14
 
 public:

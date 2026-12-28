@@ -40,6 +40,12 @@ class Scene;
 class Vector2;
 struct ModelNodeCallbackContext;
 
+// Is every bit of flag set? Inlined in the node matrices (ModelCalcMatrix.cpp) and the model drawing (ModelDraw.cpp);
+// the name and the place are descriptive.
+inline bool HasFlag(unsigned int flags, unsigned int flag) {
+    return (flags & flag) == flag;
+}
+
 // Texture that is projected onto a model. Copied by 0x80095F10, sizeof 0x1FC (0x801368A8). The name is in
 // LastWorld_tools.rso, only as the argument of the same boost::scoped_ptr that ModelBase has.
 class TextureProjectEffect {

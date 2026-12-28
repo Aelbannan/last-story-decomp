@@ -52,9 +52,9 @@ void uusb_CloseDeviceCB(IPCResult result, void* arg) {
 
     /* Forget the device and all endpoint/pool bookkeeping. */
     usb.fd = 0;
-    usb.field_0x10 = 0;
-    usb.field_0x11 = 0;
-    usb.field_0x12 = 0;
+    usb.bulkEndpoint1 = 0;
+    usb.bulkEndpoint2 = 0;
+    usb.intrEndpoint1 = 0;
     usb.field_0x13 = 0;
     uusb_g_usb_devid_found = 0;
 
@@ -87,12 +87,12 @@ static inline void uusb_issue_intr_read(void) {
     buf->len = 0;
     data = (u8*)(((u32)buf + 0x27) & ~0x1Fu);
     buf->offset = (u16)(data - ((u8*)buf + BT_HDR_SIZE));
-    if (IUSB_ReadIntrMsgAsync(usb.fd, usb.field_0x12,
+    if (IUSB_ReadIntrMsgAsync(usb.fd, usb.intrEndpoint1,
                               (u16)GKI_get_buf_size(buf) - 0x28 - buf->offset,
                               data, uusb_ReadIntrDataCB, buf) != 0) {
         GKI_freebuf(buf);
     }
-    usb.field_0x2B = 1;
+    usb.reading_intr_data = 1;
 }
 
 /* uusb_ReadIntrDataCB - IUSB_ReadIntrMsgAsync completion callback.
@@ -106,7 +106,7 @@ void uusb_ReadIntrDataCB(IPCResult result, void* arg) {
     BT_HDR* msg = (BT_HDR*)arg;
     u32 len = 0;
 
-    usb.field_0x2B = 0;
+    usb.reading_intr_data = 0;
 
     if (usb.state != UUSB_STATE_OPEN) {
         GKI_freebuf(msg);
@@ -151,7 +151,7 @@ static inline void uusb_issue_bulk_read(void) {
     buf->len = 0;
     data = (u8*)(((u32)buf + 0x27) & ~0x1Fu);
     buf->offset = (u16)(data - ((u8*)buf + BT_HDR_SIZE));
-    if (IUSB_ReadBlkMsgAsync(usb.fd, usb.field_0x11,
+    if (IUSB_ReadBlkMsgAsync(usb.fd, usb.bulkEndpoint2,
                              (u16)GKI_get_buf_size(buf) - 0x28 - buf->offset,
                              data, uusb_ReadBulkDataCB, buf) != 0) {
         GKI_freebuf(buf);
@@ -258,7 +258,7 @@ void uusb_WriteBulkDataCB(IPCResult result, void* arg) {
      * non-empty, dispatch the next queued bulk-write buffer. */
     if (usb.bulk_pending < 5 && usb.bulk_write_q.count != 0) {
         buf = (BT_HDR*)GKI_dequeue(&usb.bulk_write_q);
-        rc = IUSB_WriteBlkMsgAsync(usb.fd, usb.field_0x10, buf->len,
+        rc = IUSB_WriteBlkMsgAsync(usb.fd, usb.bulkEndpoint1, buf->len,
                                    (u8*)buf + buf->offset + BT_HDR_SIZE,
                                    uusb_WriteBulkDataCB, buf);
         if (rc < IPC_RESULT_OK) {
@@ -328,18 +328,18 @@ void UUSB_Register(void* cb_arg) {
         usb.pid = 0x305;
     }
 
-    usb.field_0x10 = 0;
-    usb.field_0x11 = 0;
-    usb.field_0x12 = 0;
+    usb.bulkEndpoint1 = 0;
+    usb.bulkEndpoint2 = 0;
+    usb.intrEndpoint1 = 0;
     usb.field_0x13 = 0;
 
     if (uusb_get_devId(usb.vid, usb.pid) < 0) {
         return;
     }
 
-    usb.field_0x10 = 2;
-    usb.field_0x11 = 0x82;
-    usb.field_0x12 = 0x81;
+    usb.bulkEndpoint1 = 2;
+    usb.bulkEndpoint2 = 0x82;
+    usb.intrEndpoint1 = 0x81;
     usb.field_0x13 = 0;
     GKI_init_q(&usb.bulk_write_q);
     usb.bulk_pending = 0;
@@ -441,7 +441,7 @@ s32 UUSB_Write(s32 type, void* data, u16 length) {
         wbuf->offset = (u16)(wp - ((u8*)wbuf + BT_HDR_SIZE));
         memcpy(wp, data, length);
         if (usb.bulk_pending < 5 && usb.bulk_write_q.count == 0) {
-            rc = IUSB_WriteBlkMsgAsync(usb.fd, usb.field_0x10, length, wp,
+            rc = IUSB_WriteBlkMsgAsync(usb.fd, usb.bulkEndpoint1, length, wp,
                                        uusb_WriteBulkDataCB, wbuf);
         } else {
             GKI_enqueue(&usb.bulk_write_q, wbuf);

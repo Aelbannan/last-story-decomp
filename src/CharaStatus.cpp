@@ -45,10 +45,6 @@ static inline const LevelEntry* FindLevelEntry(int charaId) {
     return 0;
 }
 
-static inline bool IsMpVersusMode() {
-    return gManager2 != 0 && (gManager2->mGameMode == 0 || gManager2->mGameMode == 1);
-}
-
 // 0x8012AE50
 CharaStatusBase::CharaStatusBase() {
     memset(this, 0, sizeof(*this));
@@ -178,7 +174,7 @@ void CharaStatus::CalcBaseParam() {
     } else if (arms != 0) {
         AddParam(&mBaseParam, arms->mParam);
     }
-    if (!IsMpVersusMode()) {
+    if (!MP::IsVersusBattle()) {
         for (int i = 0; i < 5; i++) {
             const Protector* equipment = mOwner->mProtectorParts[i];
             if (equipment != 0) {
@@ -1735,7 +1731,7 @@ CharaParamBase CharaStatus::CalcEquipParam(int playerType, int kind0, int slot0,
         }
         AddParam(&param, GetArmsParam(0, weapon));
     }
-    if (!IsMpVersusMode()) {
+    if (!MP::IsVersusBattle()) {
         for (int i = 0; i < 4; i++) {
             int armor = equipment.mArmor[i].mNumber;
             if (kind0 == 2 && slot0 == i) {

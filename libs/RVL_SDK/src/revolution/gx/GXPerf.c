@@ -324,7 +324,7 @@ void GXSetGPMetric(GXPerf0 perf0, GXPerf1 perf1) {
         break;
     }
 
-    gxdt->lastWriteWasXF = GX_FALSE;
+    gxdt->bpSentNot = GX_FALSE;
 }
 
 void GXClearGPMetric(void) {

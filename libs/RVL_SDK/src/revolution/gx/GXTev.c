@@ -35,7 +35,7 @@ void GXSetTevOp(GXTevStageID stage, GXTevMode mode)
     WGPIPE.i = teva;
     __GXData->teva[idx] = teva;
 
-    __GXData->lastWriteWasXF = 0;
+    __GXData->bpSentNot = 0;
 }
 
 void GXSetTevColorIn(GXTevStageID stage, GXTevColorArg a, GXTevColorArg b,
@@ -50,7 +50,7 @@ void GXSetTevColorIn(GXTevStageID stage, GXTevColorArg a, GXTevColorArg b,
     WGPIPE.c = GX_FIFO_CMD_LOAD_BP_REG;
     WGPIPE.i = reg;
     __GXData->tevc[idx] = reg;
-    __GXData->lastWriteWasXF = 0;
+    __GXData->bpSentNot = 0;
 }
 
 void GXSetTevAlphaIn(GXTevStageID stage, GXTevAlphaArg a, GXTevAlphaArg b,
@@ -65,7 +65,7 @@ void GXSetTevAlphaIn(GXTevStageID stage, GXTevAlphaArg a, GXTevAlphaArg b,
     WGPIPE.c = GX_FIFO_CMD_LOAD_BP_REG;
     WGPIPE.i = reg;
     __GXData->teva[idx] = reg;
-    __GXData->lastWriteWasXF = 0;
+    __GXData->bpSentNot = 0;
 }
 
 void GXSetTevColorOp(GXTevStageID stage, GXTevOp op, GXTevBias bias,
@@ -86,7 +86,7 @@ void GXSetTevColorOp(GXTevStageID stage, GXTevOp op, GXTevBias bias,
     WGPIPE.c = GX_FIFO_CMD_LOAD_BP_REG;
     WGPIPE.i = reg;
     __GXData->tevc[idx] = reg;
-    __GXData->lastWriteWasXF = 0;
+    __GXData->bpSentNot = 0;
 }
 
 void GXSetTevAlphaOp(GXTevStageID stage, GXTevOp op, GXTevBias bias,
@@ -107,7 +107,7 @@ void GXSetTevAlphaOp(GXTevStageID stage, GXTevOp op, GXTevBias bias,
     WGPIPE.c = GX_FIFO_CMD_LOAD_BP_REG;
     WGPIPE.i = reg;
     __GXData->teva[idx] = reg;
-    __GXData->lastWriteWasXF = 0;
+    __GXData->bpSentNot = 0;
 }
 
 void GXSetTevColor(GXTevRegID reg, GXColor color)
@@ -135,7 +135,7 @@ void GXSetTevColor(GXTevRegID reg, GXColor color)
     WGPIPE.c = GX_FIFO_CMD_LOAD_BP_REG;
     WGPIPE.i = w1;
 
-    __GXData->lastWriteWasXF = 0;
+    __GXData->bpSentNot = 0;
 }
 
 void GXSetTevColorS10(GXTevRegID reg, GXColorS10 color)
@@ -167,7 +167,7 @@ void GXSetTevColorS10(GXTevRegID reg, GXColorS10 color)
     WGPIPE.c = GX_FIFO_CMD_LOAD_BP_REG;
     WGPIPE.i = w1;
 
-    __GXData->lastWriteWasXF = 0;
+    __GXData->bpSentNot = 0;
 }
 
 void GXSetTevKColor(GXTevKColorID id, GXColor color)
@@ -194,7 +194,7 @@ void GXSetTevKColor(GXTevKColorID id, GXColor color)
     WGPIPE.c = GX_FIFO_CMD_LOAD_BP_REG;
     WGPIPE.i = w1;
 
-    __GXData->lastWriteWasXF = 0;
+    __GXData->bpSentNot = 0;
 }
 
 void GXSetTevKColorSel(GXTevStageID stage, GXTevKColorSel sel)
@@ -210,7 +210,7 @@ void GXSetTevKColorSel(GXTevStageID stage, GXTevKColorSel sel)
     }
     WGPIPE.c = GX_FIFO_CMD_LOAD_BP_REG;
     WGPIPE.i = *ptr;
-    __GXData->lastWriteWasXF = 0;
+    __GXData->bpSentNot = 0;
 }
 
 void GXSetTevKAlphaSel(GXTevStageID stage, GXTevKAlphaSel sel)
@@ -226,7 +226,7 @@ void GXSetTevKAlphaSel(GXTevStageID stage, GXTevKAlphaSel sel)
     }
     WGPIPE.c = GX_FIFO_CMD_LOAD_BP_REG;
     WGPIPE.i = *ptr;
-    __GXData->lastWriteWasXF = 0;
+    __GXData->bpSentNot = 0;
 }
 
 void GXSetTevSwapMode(GXTevStageID stage, GXTevSwapSel rasSel, GXTevSwapSel texSel)
@@ -239,7 +239,7 @@ void GXSetTevSwapMode(GXTevStageID stage, GXTevSwapSel rasSel, GXTevSwapSel texS
     *ptr = reg;
     WGPIPE.c = GX_FIFO_CMD_LOAD_BP_REG;
     WGPIPE.i = *ptr;
-    __GXData->lastWriteWasXF = 0;
+    __GXData->bpSentNot = 0;
 }
 
 void GXSetTevSwapModeTable(GXTevSwapSel sel, GXTevColorChan r, GXTevColorChan g,
@@ -262,7 +262,7 @@ void GXSetTevSwapModeTable(GXTevSwapSel sel, GXTevColorChan r, GXTevColorChan g,
     WGPIPE.c = GX_FIFO_CMD_LOAD_BP_REG;
     WGPIPE.i = *Kreg;
 
-    __GXData->lastWriteWasXF = 0;
+    __GXData->bpSentNot = 0;
 }
 
 void GXSetAlphaCompare(GXCompare comp0, u8 ref0, GXAlphaOp op,
@@ -276,7 +276,7 @@ void GXSetAlphaCompare(GXCompare comp0, u8 ref0, GXAlphaOp op,
     reg = __rlwimi(reg, op,    22,  8,  9);
     WGPIPE.c = GX_FIFO_CMD_LOAD_BP_REG;
     WGPIPE.i = reg;
-    __GXData->lastWriteWasXF = 0;
+    __GXData->bpSentNot = 0;
 }
 
 void GXSetZTexture(GXZTexOp op, GXTexFmt fmt, u32 bias)
@@ -313,7 +313,7 @@ void GXSetZTexture(GXZTexOp op, GXTexFmt fmt, u32 bias)
     WGPIPE.c = GX_FIFO_CMD_LOAD_BP_REG;
     WGPIPE.i = w1;
 
-    __GXData->lastWriteWasXF = 0;
+    __GXData->bpSentNot = 0;
 }
 
 void GXSetTevOrder(GXTevStageID stage, GXTexCoordID coord, GXTexMapID map,
@@ -369,7 +369,7 @@ void GXSetTevOrder(GXTevStageID stage, GXTexCoordID coord, GXTexMapID map,
     WGPIPE.c = GX_FIFO_CMD_LOAD_BP_REG;
     WGPIPE.i = *ptref;
 
-    __GXData->lastWriteWasXF = 0;
+    __GXData->bpSentNot = 0;
     __GXData->gxDirtyFlags |= 1;
 }
 

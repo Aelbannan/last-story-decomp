@@ -199,11 +199,6 @@ static inline bool IsGuardSphere(int flags, const db::Skill* skill) {
     return result;
 }
 
-// Is it a battle of the multiplayer mode 0 or 1? Inlined in 0x801004FC; descriptive name.
-static inline bool IsMultiMode() {
-    return gManager2 != 0 && (gManager2->GetMode() == 0 || gManager2->GetMode() == 1);
-}
-
 // Is a battle of the multiplayer mode going on? Inlined in 0x8010220C; the name is a guess.
 static inline bool IsMpPlayRunning() {
     return gManager2->mState.GetState() == MP::STATE_PLAY && gManager2->GetPlayStep() < 5;
@@ -3012,7 +3007,7 @@ bool BattleTask::FindLockOnPoint(LockOnPoint& point, const CharaTask* chara, con
         atn::Vector3 diff = target->mDamageSpheres[i].mPosition - position;
         bool isNear;
         float distance;
-        if (IsMultiMode()) {
+        if (MP::IsVersusBattle()) {
             distance = atn::Vector3(diff.x, 0.0f, diff.z).GetLength();
             distance -= target->mDamageSpheres[i].mRadius;
             float height = atn::Abs(diff.y) - chara->mStatus.mBaseParam.mRange;

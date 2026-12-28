@@ -3,189 +3,189 @@
 
 #define HEAP_SIZE_PER_DRIVE 0x4000
 
-typedef struct VFDriveHeap {
-    MEMiHeapHead* heap; // 0x00
-    u32 mUnk04;         // 0x04
-    void* mUnk08;       // 0x08
-    void* mUnk0C;       // 0x0C
-} VFDriveHeap;
+typedef struct VFSys_cache {
+    MEMiHeapHead* heap_handle; // 0x00
+    u32 cache_pages;           // 0x04
+    void* pf_cache_page_p;     // 0x08
+    void* pf_cache_buf_p;      // 0x0C
+} VFSys_cache;
 
-typedef struct VFDrive {
+typedef struct VFSys_handle {
     char unk000[0x1C];
-    VFDriveHeap heap; // 0x01C
+    VFSys_cache cache; // 0x01C
     char unk02C[0x114];
-} VFDrive;
+} VFSys_handle;
 
-#define UNK_8085FA78_SIZE 0xA0
+#define DEVICE_TABLE_ENTRY_SIZE 0xA0
 
-static int sUnk80880484;
-static int sUnk80880480;
-static u32 sUnk8088047C;
-static VFDrive* sDrives;
-static BOOL sUnk80880474;
-static MEMiHeapHead* sHeap;
-static int sUnk8088046C;
-static u32 sDriveNum;
+static int VF_nand_sleep_msec;
+static int VF_nand_retry_max;
+static u32 l_timeStampCallback;
+static VFSys_handle* l_sys_handle_table_p;
+static BOOL l_vfsys_dev_table_init;
+static MEMiHeapHead* l_vfsys_exp_heap_handle;
+static int l_vfsys_last_err;
+static u32 l_vfsys_vol_max;
 
-static void* sUnk8085FA78[VF_DRIVE_MAX];
+static void* l_vfsys_dev_table[VF_DRIVE_MAX];
 
-static inline void* AllocFromHeap(u32 size) {
-    if (sHeap == NULL) {
+static inline void* VFiSysAlloc(u32 size) {
+    if (l_vfsys_exp_heap_handle == NULL) {
         return NULL;
     }
-    return MEMAllocFromExpHeapEx(sHeap, size, 32);
+    return MEMAllocFromExpHeapEx(l_vfsys_exp_heap_handle, size, 32);
 }
 
-static inline void FreeToHeap(void* block) {
-    if (sHeap != NULL) {
-        MEMFreeToExpHeap(sHeap, block);
+static inline void VFiSysFree(void* block) {
+    if (l_vfsys_exp_heap_handle != NULL) {
+        MEMFreeToExpHeap(l_vfsys_exp_heap_handle, block);
     }
 }
 
-static inline VFDrive* AllocDrives(u32 num) {
-    if (sHeap == NULL) {
+static inline VFSys_handle* AllocHandles(u32 num) {
+    if (l_vfsys_exp_heap_handle == NULL) {
         return NULL;
     }
-    return MEMAllocFromExpHeapEx(sHeap, num * sizeof(VFDrive), 32);
+    return MEMAllocFromExpHeapEx(l_vfsys_exp_heap_handle, num * sizeof(VFSys_handle), 32);
 }
 
-static inline VFDrive* GetDrives(void) {
-    if (sDriveNum != 0 && sDrives != NULL) {
-        return sDrives;
+static inline VFSys_handle* GetHandles(void) {
+    if (l_vfsys_vol_max != 0 && l_sys_handle_table_p != NULL) {
+        return l_sys_handle_table_p;
     }
     return NULL;
 }
 
-static inline void InitDriveHeap(VFDriveHeap* heap) {
-    if (heap != NULL) {
-        heap->heap = NULL;
-        heap->mUnk04 = 0;
-        heap->mUnk08 = NULL;
-        heap->mUnk0C = NULL;
+static inline void VFiSysClearCache(VFSys_cache* cache) {
+    if (cache != NULL) {
+        cache->heap_handle = NULL;
+        cache->cache_pages = 0;
+        cache->pf_cache_page_p = NULL;
+        cache->pf_cache_buf_p = NULL;
     }
 }
 
-static inline void FinishDriveHeap(VFDriveHeap* heap) {
-    if (heap != NULL) {
-        if (heap->mUnk08 != NULL && heap->heap != NULL) {
-            MEMFreeToExpHeap(heap->heap, heap->mUnk08);
+static inline void VFiSysFreeCache(VFSys_cache* cache) {
+    if (cache != NULL) {
+        if (cache->pf_cache_page_p != NULL && cache->heap_handle != NULL) {
+            MEMFreeToExpHeap(cache->heap_handle, cache->pf_cache_page_p);
         }
-        if (heap->mUnk0C != NULL && heap->heap != NULL) {
-            MEMFreeToExpHeap(heap->heap, heap->mUnk0C);
+        if (cache->pf_cache_buf_p != NULL && cache->heap_handle != NULL) {
+            MEMFreeToExpHeap(cache->heap_handle, cache->pf_cache_buf_p);
         }
-        InitDriveHeap(heap);
+        VFiSysClearCache(cache);
     }
 }
 
-static inline void InitDrive(VFDrive* drive) {
-    VFipf_memset(drive, 0, sizeof(VFDrive));
-    InitDriveHeap(&drive->heap);
+static inline void VFiSysClearHandle(VFSys_handle* handle) {
+    VFipf_memset(handle, 0, sizeof(VFSys_handle));
+    VFiSysClearCache(&handle->cache);
 }
 
-static inline void FinishDrive(VFDrive* drive) {
-    VFDriveHeap* driveHeap;
+static inline void VFiSysDestroyCache(VFSys_handle* handle) {
+    VFSys_cache* cache;
     MEMiHeapHead* heap;
 
-    if (drive != NULL) {
-        driveHeap = &drive->heap;
-        heap = driveHeap->heap;
-        FinishDriveHeap(driveHeap);
-        if (heap != sHeap && heap != NULL) {
+    if (handle != NULL) {
+        cache = &handle->cache;
+        heap = cache->heap_handle;
+        VFiSysFreeCache(cache);
+        if (heap != l_vfsys_exp_heap_handle && heap != NULL) {
             MEMDestroyExpHeap(heap);
         }
     }
 }
 
-static inline void InitDrives(void) {
-    VFDrive* drive;
-    VFDrive* end;
+static inline void InitHandles(void) {
+    VFSys_handle* handle;
+    VFSys_handle* end;
 
-    if (sDrives == NULL) {
-        sDrives = AllocDrives(sDriveNum);
+    if (l_sys_handle_table_p == NULL) {
+        l_sys_handle_table_p = AllocHandles(l_vfsys_vol_max);
     }
-    drive = GetDrives();
-    end = drive + sDriveNum;
-    for (; drive != end; drive++) {
-        InitDrive(drive);
+    handle = GetHandles();
+    end = handle + l_vfsys_vol_max;
+    for (; handle != end; handle++) {
+        VFiSysClearHandle(handle);
     }
 }
 
-static inline void DestroyDrives(VFDrive* drive, u32 num) {
-    VFDrive* end;
+static inline void DestroyHandles(VFSys_handle* handle, u32 num) {
+    VFSys_handle* end;
 
-    if (drive != NULL) {
-        end = drive + num;
-        for (; drive != end; drive++) {
-            FinishDrive(drive);
+    if (handle != NULL) {
+        end = handle + num;
+        for (; handle != end; handle++) {
+            VFiSysDestroyCache(handle);
         }
     }
 }
 
-static inline void FinishDrives(void) {
-    if (sDrives != NULL) {
-        DestroyDrives(GetDrives(), sDriveNum);
-        FreeToHeap(sDrives);
-        sDrives = NULL;
+static inline void VFiSysDestroyHandleTable(void) {
+    if (l_sys_handle_table_p != NULL) {
+        DestroyHandles(GetHandles(), l_vfsys_vol_max);
+        VFiSysFree(l_sys_handle_table_p);
+        l_sys_handle_table_p = NULL;
     }
 }
 
-static inline void InitUnk8085FA78(u32 num) {
+static inline void VFiSysCreateDeviceTable(u32 num) {
     u32 i;
 
-    if (!sUnk80880474) {
+    if (!l_vfsys_dev_table_init) {
         for (i = 0; i < num; i++) {
-            sUnk8085FA78[i] = AllocFromHeap(UNK_8085FA78_SIZE);
+            l_vfsys_dev_table[i] = VFiSysAlloc(DEVICE_TABLE_ENTRY_SIZE);
         }
-        sUnk80880474 = TRUE;
+        l_vfsys_dev_table_init = TRUE;
     }
 }
 
-static inline void FinishUnk8085FA78(u32 num) {
+static inline void VFiSysDestroyDeviceTable(u32 num) {
     u32 i;
 
-    if (sUnk80880474) {
+    if (l_vfsys_dev_table_init) {
         for (i = 0; i < num; i++) {
-            if (sUnk8085FA78[i] != NULL) {
-                FreeToHeap(sUnk8085FA78[i]);
-                sUnk8085FA78[i] = NULL;
+            if (l_vfsys_dev_table[i] != NULL) {
+                VFiSysFree(l_vfsys_dev_table[i]);
+                l_vfsys_dev_table[i] = NULL;
             }
         }
-        sUnk80880474 = FALSE;
+        l_vfsys_dev_table_init = FALSE;
     }
 }
 
 void VFSysInit(void* heapStart, u32 heapSize) {
     u32 num = heapSize / HEAP_SIZE_PER_DRIVE;
 
-    if (heapStart != NULL && heapSize != 0 && sHeap == NULL) {
-        sHeap = MEMCreateExpHeapEx(heapStart, heapSize, 0);
+    if (heapStart != NULL && heapSize != 0 && l_vfsys_exp_heap_handle == NULL) {
+        l_vfsys_exp_heap_handle = MEMCreateExpHeapEx(heapStart, heapSize, 0);
     }
 
-    sDriveNum = num > VF_DRIVE_MAX ? VF_DRIVE_MAX : num;
-    InitDrives();
-    InitUnk8085FA78(sDriveNum);
+    l_vfsys_vol_max = num > VF_DRIVE_MAX ? VF_DRIVE_MAX : num;
+    InitHandles();
+    VFiSysCreateDeviceTable(l_vfsys_vol_max);
     dCommon_initDriveInfo();
-    sUnk8088046C = 0;
-    sUnk80880484 = 2;
-    sUnk80880480 = 8;
+    l_vfsys_last_err = 0;
+    VF_nand_sleep_msec = 2;
+    VF_nand_retry_max = 8;
     VFi_InitSDWrok();
 }
 
 // 0x806A68F0
 void VFSysFinalize(void) {
-    FinishDrives();
-    FinishUnk8085FA78(sDriveNum);
-    if (sHeap != NULL) {
-        MEMDestroyExpHeap(sHeap);
-        sHeap = NULL;
+    VFiSysDestroyHandleTable();
+    VFiSysDestroyDeviceTable(l_vfsys_vol_max);
+    if (l_vfsys_exp_heap_handle != NULL) {
+        MEMDestroyExpHeap(l_vfsys_exp_heap_handle);
+        l_vfsys_exp_heap_handle = NULL;
     }
-    sDriveNum = 0;
+    l_vfsys_vol_max = 0;
 }
 
 // 0x806A6A80: sets a value and returns the previous one
 u32 VFSysSetTimeStampCallback(u32 value) {
-    u32 old = sUnk8088047C;
+    u32 old = l_timeStampCallback;
 
-    sUnk8088047C = value;
+    l_timeStampCallback = value;
     return old;
 }

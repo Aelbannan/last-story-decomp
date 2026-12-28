@@ -31,10 +31,6 @@ static const char* const sLightMaterials[] = {
     "op_middlewing_L1", "op_middlewing_L2", "op_middlewing_R1", "op_middlewing_R2",
 };
 
-static inline float Abs(float value) {
-    return value < 0.0f ? -value : value;
-}
-
 inline void Em203GreaterDaemonRed::ResetAction() {
     mActionState = 0;
     mActionTimer = 0;
@@ -148,13 +144,13 @@ inline int Em203GreaterDaemonRed::SelectFarPoint() {
 inline void Em203GreaterDaemonRed::MoveHeight() {
     float distance = HOVER_HEIGHT - mPosition.y;
     if (mPosition.y > HOVER_HEIGHT) {
-        if (Abs(distance) < 1.635f) {
+        if (ABS(distance) < 1.635f) {
             mPosition.y = HOVER_HEIGHT;
         } else {
             mPosition.y -= 1.635f;
         }
     } else if (mPosition.y < HOVER_HEIGHT) {
-        if (Abs(distance) < 2.0f / 3.0f) {
+        if (ABS(distance) < 2.0f / 3.0f) {
             mPosition.y = HOVER_HEIGHT;
         } else {
             mPosition.y += 2.0f / 3.0f;
@@ -524,7 +520,7 @@ void Em203GreaterDaemonRed::TurnToTarget() {
     atn::Vector3 rotation(atn::GetRotationFromDirection(direction));
     float targetAngle = rotation.y;
     float angle = atn::NormalizeAngle(targetAngle - mRotation.y);
-    if (Abs(angle) <= PI / 60.0f) {
+    if (ABS(angle) <= PI / 60.0f) {
         mRotation.y = targetAngle;
     } else if (angle <= 0.0f) {
         mRotation.y -= PI / 60.0f;

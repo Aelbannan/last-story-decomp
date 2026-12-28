@@ -297,6 +297,8 @@ public:
     atn::FadeCapture* GetFadeCapture() { return mFadeCapture; }
     const Option& GetOption() const { return mOption; }  // inlined in 0x80228AF8, the name is descriptive
     int IsDungeonFinished() const { return mIsDungeonFinished; }  // inlined in 0x80422084, name is descriptive
+    // Is an event running? Inlined in CharaTask.cpp and gmk/DropItem.cpp, whose code needs the int; the name is descriptive.
+    static int IsEvent() { return instance_ != 0 && instance_->GetState() == STATE_EVENT; }
     int GetState() const { return mState; }                                   // 0x803D6E24, weak
     const NextSceneInfo& GetNextSceneInfo() const { return mNextSceneInfo; }  // 0x803D7058, weak
     GameScene* GetScene() { return mScene; }

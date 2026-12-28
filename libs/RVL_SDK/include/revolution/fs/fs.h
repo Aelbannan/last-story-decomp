@@ -11,8 +11,15 @@ extern "C" {
 
 typedef void (*FSAsyncCallback)(s32 result, void* arg);
 
+// Named as ISFSStats in the public decompilation github.com/ACreTeam/cf-decomp
 typedef struct FSStats {
-    char UNK_0x0[0x1C];
+    u32 blockSize;      // at 0x0
+    u32 freeBlocks;     // at 0x4
+    u32 usedBlocks;     // at 0x8
+    u32 badBlocks;      // at 0xC
+    u32 reservedBlocks; // at 0x10
+    u32 freeInodes;     // at 0x14
+    u32 usedInodes;     // at 0x18
 } FSStats;
 
 // Could be more fields, but not larger than 32B
