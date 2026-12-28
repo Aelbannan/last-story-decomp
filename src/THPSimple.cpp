@@ -12,10 +12,11 @@
 #define AUDIO_BUFFER_NUM 3
 #define SOUND_BUFFER_SIZE 0x180  // bytes for 3 ms at 32 kHz
 
+// The volatile member follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
 typedef struct {
-    u8* ptr;          // +0x00
-    s32 frameNumber;  // +0x04
-    BOOL isValid;     // +0x08
+    u8* ptr;                // +0x00
+    s32 frameNumber;        // +0x04
+    volatile BOOL isValid;  // +0x08, set in the DVD callback: the game moves no load across its stores (0x805B60B8)
 } THPReadBuffer;
 
 typedef struct {
@@ -382,15 +383,6 @@ void THPSimpleAudioStop(void) {
     SimpleControl.audioState = 0;
 }
 
-// Inlined in 0x805B6030. The name is descriptive.
-static void ResetReadBuffer(void) {
-    s32 i;
-
-    for (i = 0; i < READ_BUFFER_NUM; i++) {
-        SimpleControl.readBuffer[i].isValid = FALSE;
-    }
-}
-
 BOOL THPSimpleLoadStop(void) {
     s32 i;
 
@@ -401,7 +393,9 @@ BOOL THPSimpleLoadStop(void) {
             SimpleControl.readProgress = FALSE;
         }
 
-        ResetReadBuffer();
+        for (i = 0; i < READ_BUFFER_NUM; i++) {
+            SimpleControl.readBuffer[i].isValid = FALSE;
+        }
         for (i = 0; i < AUDIO_BUFFER_NUM; i++) {
             SimpleControl.audioBuffer[i].validSample = 0;
         }

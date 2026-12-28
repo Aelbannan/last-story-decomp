@@ -80,6 +80,8 @@ wchar_t* fn_800DD2A8(wchar_t* spec, wchar_t* text) {
     return text;
 }
 
+// The separate pointers specEnd and wholeText follow the public decompilation of the European version
+// (TheSoraHD/TheLastStoryDecomp, CC0).
 int atn::swprintf(wchar_t* buffer, const wchar_t* format, ...) {
     va_list args;
     va_start(args, format);
@@ -87,7 +89,9 @@ int atn::swprintf(wchar_t* buffer, const wchar_t* format, ...) {
     wchar_t spec[64];
     wchar_t* digits;
     int value;
+    wchar_t* wholeText;
     wchar_t* text;
+    wchar_t* specEnd;
     const wchar_t* in = format;
     wchar_t* out = buffer;
     int hasPlus;
@@ -98,6 +102,7 @@ int atn::swprintf(wchar_t* buffer, const wchar_t* format, ...) {
             *out++ = *in++;
             continue;
         }
+        specEnd = spec;
         text = 0;
         hasPlus = 0;
         hasSpace = 0;
@@ -166,10 +171,10 @@ int atn::swprintf(wchar_t* buffer, const wchar_t* format, ...) {
                     if (value > 0) {
                         value += 5;
                     }
-                    text = fn_8068B2A0(whole, number, 10);
-                    int length = wcslen(text);
-                    text[length] = GetDecimalPoint();
-                    fn_8068B2A0(value, &text[length + 1], 10);
+                    wholeText = fn_8068B2A0(whole, number, 10);
+                    int length = wcslen(wholeText);
+                    wholeText[length] = GetDecimalPoint();
+                    fn_8068B2A0(value, &wholeText[length + 1], 10);
                     digits = number;
                     text = digits;
                     if (specLength > 0) {
@@ -189,7 +194,7 @@ int atn::swprintf(wchar_t* buffer, const wchar_t* format, ...) {
                 case L'9':
                 case L'.':
                     spec[specLength++] = c;
-                    spec[specLength] = 0;
+                    *++specEnd = 0;
                     in++;
                     break;
                 case L'+':

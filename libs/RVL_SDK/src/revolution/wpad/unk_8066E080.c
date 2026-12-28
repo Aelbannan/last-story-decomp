@@ -110,6 +110,7 @@ void fn_8066E4B0(u32* dst, u32* a, u32* b) {
 }
 
 // dst = a * b
+// Follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
 void fn_8066E5C0(u32* dst, u32* a, u32* b) {
     u32 i;
     u32 j;
@@ -133,7 +134,8 @@ void fn_8066E5C0(u32* dst, u32* a, u32* b) {
         for (j = 0; j < aCount; j++) {
             carry = (u64)aWords[j] * bWords[i] + dstWords[i + j] + carry;
             dstWords[i + j] = carry & 0xFFFFFFFF;
-            carry = (carry & 0xFFFFFFFF00000000) >> 32;
+            // The high word is widened again from 32 bits: the game sets the upper half to zero behind the mask.
+            carry = (u32)((carry >> 32) & 0xFFFFFFFF);
         }
 
         dstWords[i + j] = carry;

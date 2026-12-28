@@ -2,6 +2,7 @@
 #include <revolution/WPAD.h>
 #include <revolution/WPAD/WPADInternal.h>
 
+#include <errno.h>
 #include <math.h>
 #include <string.h>
 

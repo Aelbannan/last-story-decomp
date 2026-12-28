@@ -460,7 +460,7 @@ atn/LayerOcclusionCPU.cpp:
 	.bss        start:0x807C74A0 end:0x807C75A0
 	.sdata      start:0x8087D888 end:0x8087D8F8
 	.sbss       start:0x8087EFA0 end:0x8087EFA8
-	.sdata2     start:0x80880F40 end:0x80880F60
+	.sdata2     start:0x80880F40 end:0x80880F5C
 
 atn/LayerPost3D.cpp:
 	.text       start:0x800B66A4 end:0x800B675C
@@ -642,7 +642,7 @@ atn/VideoTHP.cpp:
 unk/unk_800DD1EC.cpp:
 	.text       start:0x800DD1EC end:0x800DDA34
 	.rodata     start:0x80734DC0 end:0x80734DC8
-	.sdata2     start:0x80881290 end:0x80881298
+	.sdata2     start:0x80881290 end:0x80881294
 
 atn/WiiPad.cpp:
 	.text       start:0x800DDA34 end:0x800DF22C
@@ -1696,10 +1696,10 @@ Em003LesserDaemon.cpp:
 em005_doppel_ganger.cpp:
 	.text       start:0x80250A24 end:0x8025457C
 	.ctors      start:0x8072D324 end:0x8072D328
-	.rodata     start:0x80743AA8 end:0x80743C70
+	.rodata     start:0x80743AA8 end:0x80743C6A
 	.data       start:0x80784340 end:0x807844E8
-	.bss        start:0x807C8300 end:0x807C8328
-	.sbss       start:0x8087F3D8 end:0x8087F3E0
+	.bss        start:0x807C8300 end:0x807C8324
+	.sbss       start:0x8087F3D8 end:0x8087F3DC
 	.sdata2     start:0x80883338 end:0x808833B0
 
 Em006DarkMaster.cpp:
@@ -2775,8 +2775,8 @@ LibraryTask.cpp:
 atn/LoaderDVD.cpp:
 	.text       start:0x8046BBB0 end:0x8046CBC0
 	.rodata     start:0x80755608 end:0x80755610
-	.data       start:0x8078FB50 end:0x8078FB70
-	.sbss       start:0x8087F510 end:0x8087F518
+	.data       start:0x8078FB50 end:0x8078FB6A
+	.sbss       start:0x8087F510 end:0x8087F514
 
 atn/Loader.cpp:
 	.text       start:0x8046CBC0 end:0x8046FA18
@@ -3205,9 +3205,9 @@ unk/unk_8050E680.cpp:
 
 unk/unk_8050E8CC.cpp:
 	.text       start:0x8050E8CC end:0x8050F940
-	.rodata     start:0x8075B200 end:0x8075B2A8
+	.rodata     start:0x8075B200 end:0x8075B2A4
 	.data       start:0x807931A0 end:0x807932B8
-	.sbss       start:0x8087F880 end:0x8087F888
+	.sbss       start:0x8087F880 end:0x8087F884
 
 NewCampPartsBase.cpp:
 	.text       start:0x8050F940 end:0x805128C4
@@ -4813,8 +4813,8 @@ revolution/wpad/WPAD.c:
 revolution/wpad/WPADHIDParser.c:
 	.text       start:0x80667E40 end:0x8066D0B0 align:16
 	.rodata     start:0x80765188 end:0x807651B8
-	.data       start:0x807B9558 end:0x807B9658
-	.bss        start:0x8082DDA0 end:0x8082DE00
+	.data       start:0x807B9558 end:0x807B9654
+	.bss        start:0x8082DDA0 end:0x8082DDF0
 	.sbss       start:0x80880280 end:0x80880298
 	.sdata2     start:0x808889D8 end:0x80888A50
 
@@ -4832,7 +4832,7 @@ revolution/wpad/unk_8066E080.c:
 revolution/wud/WUD.c:
 	.text       start:0x8066E8F0 end:0x80673FD0 align:16
 	.data       start:0x807BA8B8 end:0x807BAC00
-	.bss        start:0x8082DE00 end:0x8082FFA8
+	.bss        start:0x8082DE00 end:0x8082FFA8 align:32
 	.sdata      start:0x8087EBD0 end:0x8087EBE0
 	.sbss       start:0x808802A0 end:0x808802D8
 	.sdata2     start:0x80888A50 end:0x80888A58

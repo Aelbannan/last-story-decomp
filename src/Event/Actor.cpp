@@ -968,7 +968,11 @@ void Actor::fn_80011E98(int motionNo, Sequence* sequence, int a, int b, int c, f
             }
             model->CopyMotion(motionNo, *data->GetMotion());
         }
-        chara->mFaceControl.SetMotion(motionNo, a != 0, b != 0, c != 0, d, 0.0f);
+        // Follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
+        bool isA = a ? true : false;
+        bool isB = b ? true : false;
+        bool isC = c ? true : false;
+        chara->mFaceControl.SetMotion(motionNo, isA, isB, isC, d, 0.0f);
     }
 }
 

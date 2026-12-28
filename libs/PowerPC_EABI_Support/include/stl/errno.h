@@ -51,6 +51,10 @@ extern "C" {
 #define EXDEV 18
 
 extern int errno;
+// Names the error code for the optimizer, which then no longer expects that sin, cos and the like can change other memory.
+// The published errno.h of robojumper/sdk_2009-12-11 has "errno_name ..." with the same effect. In the game only
+// __parse_dpd_data (WPADHIDParser.c) shows it; with this header in math.h 24 finished functions would differ.
+#pragma errno_name errno
 
 #ifdef __cplusplus
 }
