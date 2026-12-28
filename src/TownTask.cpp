@@ -19,13 +19,23 @@
 TownTask* TownTask::instance_;
 
 // Removed by the linker. Reconstructed from the empty text at 0x80763DFC, which stands in front of that of the
-// constructor, and from the name in LastWorld_tools.rso; 0x8049D704 creates the task itself.
-// The parameters and body are not proven.
-TownTask* TownTask::SetTask(atn::Task* parent, int type, int id, int subId) {
+// constructor. The name and the parameters are in LastWorld_tools.rso, where ViewTown starts a town with a file name.
+// The body is not proven; the model is MapTask::SetTask.
+TownTask* TownTask::SetTask(atn::Task* parent, const char* fileName) {
     if (parent != 0) {
-        return new (MEMORY_TAG_12, "", "", 0) TownTask(parent, type, id, subId);
+        return new (MEMORY_TAG_12, "", "", 0) TownTask(parent, fileName);
     }
     return 0;
+}
+
+// Removed by the linker with SetTask, its only user; not proven. MapTask has the same two constructors in this order.
+TownTask::TownTask(atn::Task* parent, const char* fileName)
+    : MapTask(parent, fileName), mIsMapRead(0), mIsFirst(1), mIsWaiting(0), mWaitFrame(2), mPositionKind(0),
+      mBlockSize(50.0f), mWidth(0), mHeight(0), mOrigin(0.0f, 0.0f, 0.0f), mBlockScale(1.1f),
+      mPosition(0.0f, 0.0f, 0.0f), mBlockX(0), mBlockY(0), mLoadWidth(3), mLoadHeight(3) {
+    instance_ = this;
+    mIsTown = 1;
+    mMiniMap = MiniMapTask::SetTask(this, "boot/minimap_town.csv");
 }
 
 // 0x805B6C60

@@ -64,7 +64,7 @@ public:
         atn::Vector3 mValue;  // +0x04
     };
 
-    // LastWorld_tools.rso has a type of this name; that it is this struct is inferred.
+    // The name is in LastWorld_tools.rso, whose debug symbols have it at the place of mSavedState.
     // State of the character before the event, sizeof 0x34. It has its own copy constructor (0x80543C04).
     struct Backup {
         atn::SimpleVector<NodeVar> mNodeVars;  // +0x00

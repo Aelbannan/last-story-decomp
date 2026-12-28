@@ -488,7 +488,8 @@ int Loader::ListFileSystem(FileList* list, const char* path, const char* extensi
 }
 
 // Removed by the linker. Reconstructed from the strings "wt" at 0x80755B0F and "%08x %s ref=%d %s pack=%d\n" after it
-// and from LoadCore::GetInfoText at 0x8046F5B4; the name and body are not proven.
+// and from LoadCore::GetInfoText at 0x8046F5B4. The name and the parameter are in LastWorld_tools.rso, the body is not
+// proven.
 void Loader::OutputLog(const char* path) {
     FILE* file = fopen(path, "wt");
     if (file != 0) {

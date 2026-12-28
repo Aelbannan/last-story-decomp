@@ -7,8 +7,8 @@
 
 namespace atn {
 
-// Materials of a model, sizeof 0x30 (inline destructor in 0x8008AA90). The class name is in the RSO;
-// that it names this type is inferred from ModelBase::GetMaterialSet.
+// Materials of a model, sizeof 0x30 (inline destructor in 0x8008AA90). The class name is in
+// LastWorld_tools.rso, whose debug symbols have it at the place of ModelBase::mMaterialSet.
 class ModelMaterialSet {
 public:
     ModelMaterialSet() {}

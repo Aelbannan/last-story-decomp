@@ -681,18 +681,17 @@ MapLocatorInstance* MapTask::FindLocator(const std::string& name) {
 }
 
 // Removed by the linker. Reconstructed from the text "vector length error" at 0x80757053, which stands between the
-// texts of CreateParts and 0x804A06B4 and which no other function explains: a function here filled a vector. The model
-// is 0x804A0614; the name and body are not proven.
-void MapTask::GetBuildings(std::vector<MapLocatorInstance*>& result) {
+// texts of CreateParts and 0x804A06B4 and which no other function explains: a function here filled a vector. The name
+// is in LastWorld_tools.rso, whose only caller gets a vector of MapPartsGimmickLoc* from it and calls SetAreaEffConfig
+// for each. That it is the function of the text and the body are not proven.
+std::vector<MapPartsGimmickLoc*> MapTask::GetMapGimmickLocatorSetList() {
+    std::vector<MapPartsGimmickLoc*> list;
     for (MapPartsBase* part = mParts; part != 0; part = part->GetNext()) {
-        if (part->GetType() == MapPartsBase::TYPE_LOCATOR_SET) {
-            atn::SimpleArray<MapLocatorInstance*>& buildings =
-                static_cast<MapPartsLocatorSet*>(part)->GetBuildings();
-            for (int i = 0; i < (int)buildings.size(); i++) {
-                result.push_back(buildings[i]);
-            }
+        if (part->GetType() == MapPartsBase::TYPE_GIMMICK_LOC) {
+            list.push_back(static_cast<MapPartsGimmickLoc*>(part));
         }
     }
+    return list;
 }
 
 MapPartsBase* MapTask::FindParts(int type, const char* fileName) {

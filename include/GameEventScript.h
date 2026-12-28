@@ -23,8 +23,9 @@
 class CharaTask;
 
 // sizeof 0x390. Creator 0x80393610, constructor 0x803936A4, destructor 0x80394320, vtable 0x8078B128.
-// The names of the nested types except ExecResult and the function types are in LastWorld_tools.rso; which record they
-// belong to is inferred. The other member names are descriptive. The commands are described in GameEventScript.cpp.
+// The names of the nested types except ExecResult and the function types are in LastWorld_tools.rso; its debug
+// symbols have them in the order of the members here. The other member names are descriptive. The commands are
+// described in GameEventScript.cpp.
 class GameEventScript : public atn::Task {
 public:
     // Types of a flag. Names from sFlagTypeNames ("L", "G").

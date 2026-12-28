@@ -27,7 +27,8 @@ class Csv;
 }
 
 // Settings of a sound in the csv file, sizeof 0x54 (constructor inlined in 0x8035FCB4 and 0x8035FDE4). The names
-// EnvSeParam and ENVSE_TYPE are in the RSO; that they name these types is inferred.
+// EnvSeParam and ENVSE_TYPE are in LastWorld_tools.rso, whose debug symbols list both behind EnvSe.
+// Those symbols have a type EnvSeCondition there too, which is not in our source: probably the four words from +0x44.
 struct EnvSeParam {
     // Set by the constructors of the classes and used as index into the names "Point", "Line", "Sphere",
     // "Box", "Global" and "Area" (0x8074B658).
@@ -93,31 +94,12 @@ struct EnvSeArea {
 };
 
 // End points of a line: two indices into EnvSeManager::mSounds (0x80361DF4). The name is in
-// the RSO; that it names this type is inferred.
+// LastWorld_tools.rso, as the element of a SimpleArray behind that of EnvSeArea, like in EnvSeManager.
 struct EnvSeConnection {
     EnvSeConnection() : mStart(0), mEnd(0) {}
 
     int mStart;  // +0x00
     int mEnd;    // +0x04
-};
-
-// State of the area music, three copies (0x8035FF94 fills the last one). sizeof 0x40.
-struct EnvSeMusic {
-    EnvSeMusic()
-        : mSoundId(0), mVolume(1.0f), mLpf(0.0f), mUnk2C(0), mReverbParamId(0), mReverbArg(1.0f), mFrame(0),
-          mCrossFade(1) {
-        memset(mName, 0, sizeof(mName));
-    }
-
-    char mName[0x20];       // +0x00
-    int mSoundId;           // +0x20
-    float mVolume;          // +0x24
-    float mLpf;             // +0x28
-    int mUnk2C;             // +0x2C, only set by the constructor
-    int mReverbParamId;     // +0x30
-    float mReverbArg;       // +0x34, copy of EnvSeArea::mReverbArg
-    int mFrame;             // +0x38, frames of the change
-    int mCrossFade;         // +0x3C, start the new music while the old one ends
 };
 
 // Environment sounds, sizeof 0x1B0 (0x8035DF48). Primary vtable 0x80789CB8.
@@ -134,7 +116,27 @@ public:
         MUSIC_NONE = 0, MUSIC_REQUESTED = 1, MUSIC_LOADING = 2, MUSIC_FADE_OUT = 3, MUSIC_FADE_IN = 4,
         MUSIC_CROSS_FADE = 5, MUSIC_DONE = 6
     };
-    // Element of mSounds, sizeof 0x5C (0x8035FCB4). The name is in the RSO; that it names this type is inferred.
+    // State of the area music, three copies (0x8035FF94 fills the last one). sizeof 0x40. The name is in
+    // LastWorld_tools.rso, whose debug symbols have it at this place among the types of the members.
+    struct EnvSeCommand {
+        EnvSeCommand()
+            : mSoundId(0), mVolume(1.0f), mLpf(0.0f), mUnk2C(0), mReverbParamId(0), mReverbArg(1.0f), mFrame(0),
+              mCrossFade(1) {
+            memset(mName, 0, sizeof(mName));
+        }
+
+        char mName[0x20];       // +0x00
+        int mSoundId;           // +0x20
+        float mVolume;          // +0x24
+        float mLpf;             // +0x28
+        int mUnk2C;             // +0x2C, only set by the constructor
+        int mReverbParamId;     // +0x30
+        float mReverbArg;       // +0x34, copy of EnvSeArea::mReverbArg
+        int mFrame;             // +0x38, frames of the change
+        int mCrossFade;         // +0x3C, start the new music while the old one ends
+    };
+
+    // Element of mSounds, sizeof 0x5C (0x8035FCB4). LastWorld_tools.rso has SimpleArray<EnvSeManager::EnvSe>.
     struct EnvSe {
         EnvSe() : mTask(0), mParam(EnvSeParam::ENV_SE_TYPE_NONE) {}
 
@@ -275,9 +277,9 @@ public:
     atn::Bgm* mCurrentPlayer;                     // +0x0B4, one of the two players
     atn::Bgm* mNextPlayer;                        // +0x0B8, the other one
     int mNextPlayerIndex;                         // +0x0BC, index 0 or 1 of the player in mNextPlayer
-    EnvSeMusic mPrevious;                         // +0x0C0
-    EnvSeMusic mCurrent;                          // +0x100
-    EnvSeMusic mNext;                             // +0x140
+    EnvSeCommand mPrevious;                       // +0x0C0
+    EnvSeCommand mCurrent;                        // +0x100
+    EnvSeCommand mNext;                           // +0x140
     int mMusicState;                              // +0x180, state of the music change
     float mVolume;                                // +0x184, 1.0f
     float mNormalVolume;                          // +0x188, 1.0f

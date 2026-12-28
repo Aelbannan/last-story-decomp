@@ -15,7 +15,7 @@ namespace atn {
 class Texture;
 
 // Shared model of all instances of one file, sizeof 0x22C (allocated at 0x8009F788).
-// The class name is in the RSO; that it names this type is inferred.
+// The class name is in LastWorld_tools.rso, whose debug symbols have it as the first type of ModelInstance.
 // Member names without a source in their comment are descriptive.
 class ModelInstanceEntry {
 public:

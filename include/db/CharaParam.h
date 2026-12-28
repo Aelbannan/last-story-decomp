@@ -12,8 +12,8 @@ struct Skill;
 }
 
 // Record of chara_param.csv, sizeof 0x13C. Constructor 0x8020A3EC, parser 0x80209960. The class
-// name is inferred from db::GetCharaParam, the names of the members are descriptive. The first 0xC0 bytes are the block
-// that 0x8012C6D4 copies into CharaStatusBase.
+// name is in LastWorld_tools.rso (without the namespace), the names of the members are descriptive. The first
+// 0xC0 bytes are the block that 0x8012C6D4 copies into CharaStatusBase.
 struct CharaParam : public CharaParamBase {
     // Values of mJob: "cX", "cF", "cM", "cH", "cA". Names from the tests IsJobFighter, IsJobMagic, IsJobHeal and
     // IsJobArcher of CharaStatus.

@@ -159,7 +159,7 @@ void EnvSeManager::FadeOutAll() {
         mCurrentPlayer->Stop(60);
         mCurrentPlayer->mHandle.Release();
         int reverbParamId = mCurrent.mReverbParamId;
-        mCurrent = EnvSeMusic();
+        mCurrent = EnvSeCommand();
         mCurrent.mReverbParamId = reverbParamId;
     }
     if (mMusicState == MUSIC_REQUESTED || mMusicState == MUSIC_LOADING) {
@@ -485,7 +485,7 @@ EnvSePoint* EnvSeManager::FindPoint(int number) {
 
 void EnvSeManager::SetMusic(int areaId, int frame, int crossFade) {
     EnvSeArea* area = FindArea(areaId);
-    mNext = EnvSeMusic();
+    mNext = EnvSeCommand();
     if (area != 0) {
         sprintf(mNext.mName, "%s\0", area->mParam.mName);
         mNext.mSoundId = area->mSoundId;

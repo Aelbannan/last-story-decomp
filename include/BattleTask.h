@@ -113,7 +113,8 @@ public:
         CharaTask* mChara;        // +0x218, character that uses the model (0x80107274)
     };
 
-    // What one enemy thinks of every character, sizeof 0x934. The name is inferred from the size of the array.
+    // What one enemy thinks of every character, sizeof 0x934. The name is in LastWorld_tools.rso, whose debug symbols
+    // have the types of the members of this class in the same order.
     struct HateStruct {
         HateStruct();   // 0x80108090
         ~HateStruct();  // 0x80108150
@@ -583,7 +584,7 @@ public:
     atn::Vector3 mArrowDirection;                        // +0x0CB64, 0, 0, 1
     atn::Vector3 mArrowGoalDirection;                    // +0x0CB70, 0, 0, 1
     atn::Texture mIconDamage;                    // +0x0CB7C, icon_damage.texture
-    // std::pair is inferred: LastWorld_tools.rso has static_vector<std::pair<float, int>, 8> and nothing else fits it.
+    // The type is in LastWorld_tools.rso, whose debug symbols have it just before HateStruct.
     atn::static_vector<std::pair<float, int>, 8> mUnkCBAC;  // +0x0CBAC, UpdateUnkCBAC counts the second value down;
                                                             // nothing fills it
     HateStruct mHate[CHARA_MAX];                         // +0x0CBF0

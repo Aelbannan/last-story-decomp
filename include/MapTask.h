@@ -23,6 +23,7 @@ struct CameraBox;
 }
 class MapPartsArea;
 class MapPartsBase;
+class MapPartsGimmickLoc;
 namespace db {
 struct MapIDTable;
 }
@@ -97,7 +98,8 @@ public:
     // Freezes the parts that hide the view from the position, or melts all of them.
     void SetHidingPartsVisible(int show, const atn::Vector3& position);  // 0x804A0580, name descriptive
     MapLocatorInstance* FindLocator(const std::string& name);  // 0x804A0614, name descriptive, 0 if there is none
-    void GetBuildings(std::vector<MapLocatorInstance*>& result);  // removed by the linker, see the source
+    // Removed by the linker, the name is in LastWorld_tools.rso.
+    std::vector<MapPartsGimmickLoc*> GetMapGimmickLocatorSetList();
     MapPartsBase* FindParts(int type, const char* fileName);  // 0x804A06B4, name descriptive
     MapPartsBase* FindParts(int type, unsigned int nameCrc);  // 0x804A0BCC, name descriptive
     void SetPartsVisible(const char* name, int visible);      // 0x804A0E18, name descriptive

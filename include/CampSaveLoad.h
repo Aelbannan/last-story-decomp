@@ -31,14 +31,14 @@ public:
         ACCESS_DELETE = 1,
         ACCESS_CLOSE = 2    // asks whether to close without saving
     };
-    // sizeof 0x08. The name is from LastWorld_tools.rso; that it is this type is an inference.
+    // sizeof 0x08. The name is from LastWorld_tools.rso, which has it just before StoryLog.
     struct ArrowAnime {
         atn::D2A_Task* mAnime;  // +0x00, save_arrow_l.d2a and save_arrow_r.d2a
         int mIsPlaying;         // +0x04, cleared by the constructor
     };
 
-    // sizeof 0x18, destructor 0x80117E88. The name is from LastWorld_tools.rso (inferred), the
-    // members have descriptive names.
+    // sizeof 0x18, destructor 0x80117E88. The name is from LastWorld_tools.rso, which has a SimpleArray of it;
+    // the members have descriptive names.
     struct StoryLog {
         int mStart;          // +0x00, first place in the story with this text
         int mEnd;            // +0x04, the first place after it

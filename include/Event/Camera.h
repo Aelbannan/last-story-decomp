@@ -14,9 +14,9 @@ namespace Event {
 
 class Actor;
 
-// Camera of an event, sizeof 0x65C (0x801162A4 updates it). Event::Camera is a class of the RSO; that it is this one is
-// inferred. In the member comments a quoted word is one of the parameter tables of the actions; the other member
-// names are descriptive.
+// Camera of an event, sizeof 0x65C (0x801162A4 updates it). The name is in LastWorld_tools.rso, whose
+// debug symbols have the types nested in it at the place of Manager::mCameras. In the member comments a quoted
+// word is one of the parameter tables of the actions; the other member names are descriptive.
 class Camera : public atn::Camera {
 public:
     // Place that the camera stands at or looks at: a point beside an actor or on a path. sizeof 0x18.

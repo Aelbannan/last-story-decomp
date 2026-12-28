@@ -43,7 +43,8 @@ public:
     Entry* GetEntry(int index) { return &mEntries[index]; }    // the same
     Entry* GetEntryById(int id);                  // 0x8020F71C
     int GetIdByFilename(const char* filename);    // 0x8020F75C, -1 if there is none; the name is descriptive
-    std::string GetFilenameById(int id);          // removed by the linker, the name is descriptive
+    // Removed by the linker, the name is in LastWorld_tools.rso. 0 if there is none.
+    Entry* GetEntryByFilename(const std::string& filename);
 
 private:
     atn::SimpleArray<Entry> mEntries;  // +0x00

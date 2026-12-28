@@ -196,8 +196,8 @@ public:
         CharaTask* mChara;  // +0x04
     };
 
-    // sizeof 0x14, argument of 0x80164B00. The type name is in the RSO; that it is
-    // this argument is inferred.
+    // sizeof 0x14, argument of 0x80164B00. The type name is in LastWorld_tools.rso, whose
+    // debug symbols have it at the place of mAttractHateParam.
     struct AttractHateParam {
         AttractHateParam() : mUnk00(0.0f), mKeepTime(0.0f), mDecayTime(0.0f), mAttackedDelay(0.0f), mStartTime(0) {}
 
@@ -983,8 +983,8 @@ public:
     bool GetControlLock() const;                        // 0x8017C9A0, name descriptive: bit 0x10 of mCharaFlags
     bool fn_8017CB2C() const;  // bit 0x400 of mPointFlags or one of three character ids
 
-    // Weak functions in the game: small functions inline them, large ones call them. The names are in the RSO;
-    // the member behind each is inferred.
+    // Weak functions in the game: small functions inline them, large ones call them. The names are in
+    // LastWorld_tools.rso, which has inline copies of most of them that return the same members.
     atn::Model* GetModel() { return &mModel; }                      // 0x8000DD0C
     const atn::Model* GetModel() const { return &mModel; }          // 0x800F84C8
     CharaStatus* GetStatus() { return &mStatus; }                   // 0x800F52F0

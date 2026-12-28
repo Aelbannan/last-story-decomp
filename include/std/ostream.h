@@ -157,6 +157,8 @@ inline basic_ostream<charT, traits>& operator<<(basic_ostream<charT, traits>& os
     return put_text(os, s.data(), s.size());
 }
 
+typedef basic_ostream<char, char_traits<char> > ostream;
+
 }  // namespace std
 
 #endif  // STD_OSTREAM_H

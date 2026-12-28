@@ -104,10 +104,18 @@ int Table::GetIdByFilename(const char* filename) {
     return -1;
 }
 
-// Removed by the linker. Reconstructed from the texts of std::string at 0x8073F8A7; the name and body are not proven.
-std::string Table::GetFilenameById(int id) {
-    Entry* entry = GetEntryById(id);
-    return std::string(entry != 0 ? entry->mName.c_str() : "");
+// Removed by the linker. Reconstructed from the texts of std::string at 0x8073F8A7, which no other function here
+// brings. The name and the parameter are in LastWorld_tools.rso, whose callers read mAutoLightFixType to
+// mAmbientIntensity from the result or get 0. The body is not proven: it is the test of the function above, the texts
+// ask for a std::string made from characters.
+Table::Entry* Table::GetEntryByFilename(const std::string& filename) {
+    for (int i = 0; i < GetEntryNum(); i++) {
+        std::string name(GetEntry(i)->mName.c_str());
+        if (filename.find(name) != std::string::npos) {
+            return GetEntry(i);
+        }
+    }
+    return 0;
 }
 
 }  // namespace Event

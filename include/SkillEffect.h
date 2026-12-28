@@ -16,7 +16,7 @@ class EffFile;
 
 // Area on the ground made by a skill, sizeof 0x140 (elements of SkillEffectManager::mEffects), constructor 0x80598878,
 // destructor 0x80598904. The class name is in LastWorld_tools.rso (SkillEffect::SkillEffect); that it is this
-// type is inferred.
+// type is inferred: only the name is there, among the members of CharaAIData, which points to one.
 // The names of the members are descriptive, unless a comment says something else.
 struct SkillEffect {
     // Values of mState. Names descriptive, from what each value does.

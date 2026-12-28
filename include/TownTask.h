@@ -36,8 +36,9 @@ public:
         TownTpcLoader* mLoader;  // +0x10, npcs of the block
     };
 
-    static TownTask* SetTask(atn::Task* parent, int type, int id, int subId);
+    static TownTask* SetTask(atn::Task* parent, const char* fileName);  // removed by the linker, see the source
 
+    TownTask(atn::Task* parent, const char* fileName);         // removed by the linker, see the source
     TownTask(atn::Task* parent, int type, int id, int subId);  // 0x805B6C60
     virtual ~TownTask();                                       // slot 0, 0x805B6EB0
     virtual bool Query();                                      // slot 1, 0x805B7220

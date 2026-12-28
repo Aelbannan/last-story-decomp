@@ -41,8 +41,9 @@ void MapManager::RemoveMap(MapTask* map) {
 }
 
 // Removed by the linker. Reconstructed from the text "vector length error" at 0x807566C5, which only a vector that
-// grows brings into this file, and from mAreas, which is read here but filled nowhere;
-// the name and body are not proven.
+// grows brings into this file, and from mAreas, which is read here but filled nowhere. The name and the parameter are
+// in LastWorld_tools.rso, where ViewArea adds its area with it and takes it out again with DeleteArea; the body is not
+// proven.
 void MapManager::AddArea(MapPartsArea* area) {
     mAreas.push_back(area);
 }

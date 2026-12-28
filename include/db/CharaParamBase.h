@@ -39,7 +39,7 @@ struct ParamCommon {
 };
 
 // sizeof 0xC0: the block 0x8012C6D4 copies as a unit out of the character parameter
-// table. The type name is in LastWorld_tools.rso; that it is this block is inferred.
+// table. The type name is in LastWorld_tools.rso, whose debug symbols have it in CharaParam.
 // 0x8012D628 combines two blocks: +0x10 and +0x14 multiply, +0x00..+0x34 otherwise add.
 // The names of the members are descriptive, also in ParamCommon, unless a comment names a text for them.
 class CharaParamBase : public ParamCommon {

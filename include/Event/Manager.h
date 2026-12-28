@@ -113,7 +113,7 @@ public:
         unsigned int mArea;               // +0x190: MapArea::mNameCrc, not set for the main scene
     };
 
-    // Values of the renderer. sizeof 0x2C0. The name is in LastWorld_tools.rso; that it is this struct is inferred.
+    // Values of the renderer. sizeof 0x2C0. The name is in LastWorld_tools.rso, just before SceneBackup.
     struct BackupData {
         unsigned char mIsSaved;                     // +0x000: 0, set while the values are saved
         unsigned char mIsBlending;                  // +0x001: 0, set while the values come back step by step
@@ -343,7 +343,7 @@ public:
     float mTargetRadius;                  // +0x0058, "target": radius of the sphere at mTargetPosition (0x8055E720)
     float mAcceptAnimeScale;              // +0x005C: 5
     float mAcceptAnimeSpeed;              // +0x0060: 2
-    std::vector<Sequence*> mSequences;    // +0x0064: inferred from the next member; pointers
+    std::vector<Sequence*> mSequences;    // +0x0064: the type is in LastWorld_tools.rso
     Sequence* mSequence;                  // +0x0070: current sequence
     Sequence* mRunningSequences[16];      // +0x0074: running sequences of the other types
     float mFrameStep;                     // +0x00B4: frames that pass in one update
