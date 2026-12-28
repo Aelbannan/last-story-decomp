@@ -69,27 +69,21 @@ public:
         while (blockSize->mSize < size) {
             blockSize++;
         }
-        unsigned int* bits = mPools[blockSize - mSizes].mUsedBits;
+        BlockPosition position;
+        position.mWord = mPools[blockSize - mSizes].mUsedBits;
         const BlockSize& lastSize = mSizes[mNum - 1];
         const Pool& lastPool = mPools[mNum - 1];
         unsigned int* last = lastPool.mUsedBits + lastSize.mWordNum;
-        for (; bits != last; bits++) {
-            unsigned int used = *bits;
+        for (; position.mWord != last; position.mWord++) {
+            unsigned int used = *position.mWord;
             if (used == 0xFFFFFFFF) {
                 continue;
             }
-            for (int bit = 0; bit < 32; bit++) {
-                unsigned int mask = 1 << bit;
+            for (position.mBit = 0; position.mBit < 32; position.mBit++) {
+                unsigned int mask = 1 << position.mBit;
                 if ((mask & used) != mask) {
-                    *bits |= mask;
-                    unsigned int word = bits - mPools[0].mUsedBits;
-                    int index = FindPool(word);
-                    Pool& pool = mPools[index];
-                    const BlockSize& size = mSizes[index];
-                    unsigned char* result = pool.mBlocks + bit * size.mSize + word * (size.mSize * 32);
-                    pool.mUsedNum++;
-                    pool.mUsedNumMax = pool.mUsedNumMax > pool.mUsedNum ? pool.mUsedNumMax : pool.mUsedNum;
-                    return result;
+                    *position.mWord |= mask;
+                    return TakeBlock(position);
                 }
             }
         }
@@ -100,7 +94,10 @@ public:
         for (int i = mNum - 1; i >= 0; i--) {
             if (mPools[i].mBlocks <= block) {
                 int index = (block - mPools[i].mBlocks) / mSizes[i].mSize;
-                mPools[i].mUsedBits[index / 32] &= ~(1 << (index % 32));
+                BlockPosition position;
+                position.mWord = &mPools[i].mUsedBits[index / 32];
+                position.mBit = index % 32;
+                *position.mWord &= ~(1 << position.mBit);
                 mPools[i].mUsedNum--;
                 return;
             }
@@ -114,14 +111,28 @@ public:
     virtual void GetInfo() {}                                              // slot 5
 
 private:
-    // Finds the pool that owns a word of the bitmaps and makes the number relative to it. Inlined in Alloc.
-    int FindPool(unsigned int& word) {
+    // The place of a block in the bitmaps: the word and the bit in it. Inferred from the registers of Alloc; the names are
+    // descriptive.
+    struct BlockPosition {
+        unsigned int* mWord;
+        int mBit;
+    };
+
+    // Finds the pool of a block that is taken, counts the block and returns its address. Inlined in Alloc, the name is
+    // descriptive.
+    unsigned char* TakeBlock(const BlockPosition& position) {
+        unsigned int word = position.mWord - mPools[0].mUsedBits;
         int index = 0;
         while (word >= mSizes[index].mWordNum) {
             word -= mSizes[index].mWordNum;
             index++;
         }
-        return index;
+        Pool& pool = mPools[index];
+        const BlockSize& size = mSizes[index];
+        unsigned char* result = pool.mBlocks + position.mBit * size.mSize + word * (size.mSize * 32);
+        pool.mUsedNum++;
+        pool.mUsedNumMax = pool.mUsedNumMax > pool.mUsedNum ? pool.mUsedNumMax : pool.mUsedNum;
+        return result;
     }
 
     unsigned char* mMemory;    // +0x04
