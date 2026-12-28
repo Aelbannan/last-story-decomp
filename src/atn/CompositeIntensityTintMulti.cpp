@@ -1,6 +1,7 @@
 #include "atn/CompositeIntensityTintMulti.h"
 
 #include "MemoryTag.h"
+#include "atn/CompositeIntensityTint.h"
 #include "atn/CompositedTexture.h"
 #include "atn/TextureCompositeCopy.h"
 #include "atn/TextureCompositeCopyAlpha.h"
@@ -25,6 +26,79 @@ void CompositedTextureHandle::fn_800D87C4() {
 
 Texture* CompositedTextureHandle::fn_800D8808() const {
     return &mTexture->mTexture;
+}
+
+// The class CompositeIntensityTint was removed by the linker. Reconstructed from the weak functions 0x800D8814-0x800D8C14,
+// which stand here although CompositeIntensityTintMulti is the first class that uses them, from the constant 0.0f
+// (0x80881220) before 1.0f and from the name of that class; the name and bodies are not proven. The model is
+// CompositeIntensityTintMulti. The weak constructor of TextureCompositeMaskIntensitySingle stands behind that class, so
+// this one had no masks.
+CompositeIntensityTint::CompositeIntensityTint(const char* name, const Color& color) : mComposited(0) {
+    mColor = color;
+    // The texture stands for the mask in the list of the results.
+    CompositeIntensityTintMulti::Mask mask;
+    mask.mName = name;
+    for (int i = 0; i < 3; i++) {
+        mask.mColors[i] = Color(0.0f, 0.0f, 0.0f, 0.0f);
+        mask.mEnabled[i] = 0;
+    }
+    mask.mColors[0] = color;
+    mask.mEnabled[0] = 1;
+    CompositedTexture* texture = CompositedTextureList::GetInstance()->Find(name, &mask, 1);
+    if (texture == 0) {
+        mResult.mTexture = CompositedTextureList::GetInstance()->Create(name, &mask, 1);
+        mResult.mTexture->AddReference();
+        mTexture.LoadRequest(name);
+    } else {
+        mResult.mTexture = texture;
+        mResult.mTexture->AddReference();
+        mComposited = 1;
+    }
+}
+
+CompositeIntensityTint::~CompositeIntensityTint() {
+    mResult.fn_800D87C4();
+}
+
+int CompositeIntensityTint::IsLoading() {
+    if (mComposited == 0) {
+        return mTexture.IsLoading();
+    }
+    return 0;
+}
+
+void CompositeIntensityTint::Composite() {
+    mUnk008 = 1;
+    if (mComposited == 0) {
+        Texture* result = mResult.fn_800D8808();
+        result->fn_800D5B58(mTexture.GetWidth(), mTexture.GetHeight(), GX_TF_CMPR, mTexture.GetNumMipLevels(),
+                            "CompositeTexture");
+
+        mIntensityTexture.fn_800D5B58(mTexture.GetWidth(), mTexture.GetHeight(), GX_TF_I8, mTexture.GetNumMipLevels(),
+                                      "BaseTextureIntensity");
+        mIntensityComposite.Setup(&mIntensityTexture, GX_TF_I8);
+        mIntensityComposite.AddCommand(new (MEMORY_TAG_6, "", "", 0)
+                                           TextureCompositeCopy(&mTexture, Color(1.0f, 1.0f, 1.0f, 1.0f)));
+
+        mAlphaTexture.fn_800D5B58(mTexture.GetWidth(), mTexture.GetHeight(), GX_TF_I4, mTexture.GetNumMipLevels(),
+                                  "BaseTextureIntensity");
+        mAlphaComposite.Setup(&mAlphaTexture, GX_CTF_R4);
+        mAlphaComposite.AddCommand(new (MEMORY_TAG_6, "", "", 0)
+                                       TextureCompositeCopyAlpha(&mTexture, Color(1.0f, 1.0f, 1.0f, 1.0f)));
+
+        mComposite.Setup(result, -1);
+        mComposite.SetAlphaTexture(&mAlphaTexture);
+        mComposite.AddCommand(new (MEMORY_TAG_6, "", "", 0) TextureCompositeCopy(&mIntensityTexture, mColor));
+    }
+}
+
+int CompositeIntensityTint::IsComposited() {
+    mComposited = mComposited || mComposite.IsFinished();
+    return mComposited;
+}
+
+Color* CompositeIntensityTint::GetColor(int index) {
+    return &mColor;
 }
 
 CompositeIntensityTintMulti::CompositeIntensityTintMulti(const char* name, const Mask* masks, int maskNum)

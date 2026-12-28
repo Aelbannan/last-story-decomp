@@ -13,6 +13,7 @@
 #include "atn/ModelBase.h"
 #include "atn/StringUtil.h"
 #include "db/ColorPalette.h"
+#include "db/EquipNames.h"
 #include "db/EquipParam.h"
 #include "std/basic_string.h"
 
@@ -22,7 +23,6 @@
 
 enum { NUM_COLOR_CATEGORIES = 8, NUM_ARMOR_TYPES = 11, NUM_PLACES = 4, NUM_PARTS = 16, NUM_LEVELS = 10 };
 
-static const char* const sPlaceShortNames[NUM_PLACES + 1] = {"up", "lo", "ga", "wa", "qs"};
 static const char sArmorTypes[] = "abdfgjlmwxy";
 static const char* const sColorCategories[NUM_COLOR_CATEGORIES] = {"B", "F", "M", "L", "A", "J", "P", "S"};
 static const char* const sPlaceNames[NUM_PLACES] = {"UPPER", "LOWER", "GAUNTLET", "WAIST"};
@@ -391,7 +391,7 @@ void fn_8020DE0C(db::CostumeEditInfo* info, const char* name) {
     int place = -1;
     if (length >= 9) {
         for (int i = 0; i < NUM_PLACES; i++) {
-            if (strncmp(sPlaceShortNames[i], name + 8, 2) == 0) {
+            if (strncmp(sArmorSlots[i], name + 8, 2) == 0) {
                 place = i;
                 break;
             }

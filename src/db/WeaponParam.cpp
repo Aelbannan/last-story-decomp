@@ -12,12 +12,12 @@
 #include "atn/File.h"
 #include "atn/Loader.h"
 #include "atn/StringUtil.h"
+#include "db/EquipNames.h"
 
 typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 
 // Reads /boot/weapon_param.csv (0x80204E54) and its texts (0x8020689C). The file name is descriptive.
 
-static const char* const sWeaponRanks[] = {"\x81\x7c", "S", "A", "B", "C"};
 static const char* const sFileName = "/boot/weapon_param.csv";
 static const char* const sTextFileName = "/boot/weapon_param_text_xx.u16";
 static const char* const sWeaponKinds[] = {

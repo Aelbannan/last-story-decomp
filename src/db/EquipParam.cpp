@@ -10,13 +10,12 @@
 #include "atn/File.h"
 #include "atn/Loader.h"
 #include "atn/StringUtil.h"
+#include "db/EquipNames.h"
 
 typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 
 // Reads /boot/equip_param.csv (0x8020DF88) and its texts (0x8020EB0C). The file name is descriptive.
 
-static const char* const sArmorNames[] = {"qu", "ql", "qg", "qw", "qs"};
-static const char* const sArmorSlots[] = {"up", "lo", "ga", "wa", "qs"};
 static const char sArmorTypes[] = "ABDFGJLMWXY";
 static const char* const sFileName = "/boot/equip_param.csv";
 static const char* const sTextFileName = "/boot/equip_param_text_xx.u16";
@@ -57,7 +56,7 @@ void fn_8020DF88() {
         armor.mNumber = 0;
         const char* name = csv.GetNextCell();
         for (int i = 0; i < 5; i++) {
-            if (strncmp(name, sArmorNames[i], 2) == 0) {
+            if (strncmp(name, sArmorKinds[i], 2) == 0) {
                 armor.mCategory = i;
                 armor.mNumber = atoi(name + 2);
                 break;

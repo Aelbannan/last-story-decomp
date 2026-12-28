@@ -7,10 +7,10 @@
 #include "atn/Csv.h"
 #include "atn/Loader.h"
 #include "atn/StringUtil.h"
+#include "db/EquipNames.h"
 
 // Reads the start equipment and the drop rates. The file name is descriptive.
 
-static const char* const sProtectorKinds[] = {"qu", "ql", "qg", "qw", "qs"};
 static const char* const sWeaponKinds[] = {"ws", "wg", "wm"};
 static const char* const sFileName = "/boot/init_setting.csv";
 
@@ -101,7 +101,7 @@ void fn_80210244() {
                 }
                 int kind = -1;
                 for (int i = 0; i < 5; i++) {
-                    if (strncmp(cell, sProtectorKinds[i], 2) == 0) {
+                    if (strncmp(cell, sArmorKinds[i], 2) == 0) {
                         kind = i;
                         break;
                     }

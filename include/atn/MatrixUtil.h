@@ -42,9 +42,10 @@ inline void Matrix3x4::fn_80551E98() {
     PSMTXTranspose(m, m);
 }
 
-inline Vector3 Vector3::fn_8010F6FC(const Matrix3x4& matrix) const {
+template <typename Matrix>
+inline Vector3 Vector3::fn_8010F6FC(const Matrix& matrix) const {
     Vector3 result(*this);
-    PSMTXMultVec(matrix.m, (const Vec*)&result, (Vec*)&result);
+    result.fn_80011410(matrix);
     return result;
 }
 

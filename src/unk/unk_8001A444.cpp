@@ -212,6 +212,7 @@ CharaTask* fn_8001AEBC(int no) {
 void fn_8001AEDC(int command, ScriptArg a, ScriptArg b, ScriptArg c, ScriptArg d) {
     CharaTask* self = lbl_8087EE60;
     CharaAIData* data = self->GetAIData();
+    float distance = -1.0f;  // its constant stands at 0x8088076C, before those of the first command
     switch (command) {
         case 0: {
             int time = a.GetInt();
@@ -311,11 +312,10 @@ void fn_8001AEDC(int command, ScriptArg a, ScriptArg b, ScriptArg c, ScriptArg d
             data->fn_8011CD1C(self, motion0, motion1, motion2, d.GetInt());
             break;
         }
-        case 18: {
-            float distance = b.GetFloat();
+        case 18:
+            distance = b.GetFloat();
             data->fn_8011CA5C(self, a.GetChara(), distance, atn::math::DegreeToRadian(c.GetFloat()));
             break;
-        }
         case 19:
             data->fn_8011CAE4(self, a.GetFloat());
             break;
