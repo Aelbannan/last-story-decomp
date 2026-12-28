@@ -79,6 +79,14 @@ static mutex& stream_mutex_object() {
 
 static void init_stream_mutex() { stream_mutex_object(); }
 
+// Destroys a stream. Inferred from the place of the weak destructors (0x8068C370): a call written in ~__wInit itself puts that
+// of wistream in front of that of wostream, one from an instance of a function template puts them in the game's order. No
+// removed function can do that, its weak functions would stand behind it. The name is descriptive.
+template <class T>
+inline void destroy(T& stream) {
+    stream.~T();
+}
+
 // 0x8068B730
 static mutex& stream_mutex() {
     static bool ready;
@@ -114,10 +122,10 @@ __nInit::~__nInit() {
         ((ostream&)cout).flush();
         ((ostream&)cerr).flush();
         ((ostream&)clog).flush();
-        ((istream&)cin).~istream();
-        ((ostream&)cout).~ostream();
-        ((ostream&)cerr).~ostream();
-        ((ostream&)clog).~ostream();
+        destroy((istream&)cin);
+        destroy((ostream&)cout);
+        destroy((ostream&)cerr);
+        destroy((ostream&)clog);
     }
 }
 
@@ -149,10 +157,10 @@ __wInit::~__wInit() {
         ((wostream&)wcout).flush();
         ((wostream&)wcerr).flush();
         ((wostream&)wclog).flush();
-        ((wistream&)wcin).~wistream();
-        ((wostream&)wcout).~wostream();
-        ((wostream&)wcerr).~wostream();
-        ((wostream&)wclog).~wostream();
+        destroy((wistream&)wcin);
+        destroy((wostream&)wcout);
+        destroy((wostream&)wcerr);
+        destroy((wostream&)wclog);
     }
 }
 

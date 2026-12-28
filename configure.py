@@ -1148,7 +1148,7 @@ config.libs.append({
     "progress_category": "sdk",
     "objects": [
         Object(Matching, "MSL_CPP/MSL_Common/ios.cpp"),
-        Object(NonMatching, "MSL_CPP/MSL_Common/iostream.cpp"),
+        Object(Matching, "MSL_CPP/MSL_Common/iostream.cpp"),
         Object(Matching, "MSL_CPP/MSL_Common/locale.cpp"),
         Object(Matching, "MSL_CPP/MSL_Common/shared_ptr.cpp"),
     ],
