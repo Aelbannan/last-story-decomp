@@ -83,11 +83,11 @@ bool EnemyJill::Query() {
         mColMat[0] = atn::RenderConfig::Order()->GetColorMatrix();
         mCurrentColMat = &mColMat[0];
         ReadParameter();
-        mStatus.mImmuneCondition |= 0x140;
-        mStatus.mImmuneCondition |= 0x10000;
-        mStatus.mImmuneCondition |= 0x11;
-        mStatus.mImmuneCondition |= 0x400000;
-        mStatus.mImmuneCondition |= 0x4000;
+        mStatus.mImmuneCondition |= CharaStatus::COND_STONE | CharaStatus::COND_SHADE;
+        mStatus.mImmuneCondition |= CharaStatus::COND_CHARM;
+        mStatus.mImmuneCondition |= CharaStatus::COND_POISON | CharaStatus::COND_SLEEP;
+        mStatus.mImmuneCondition |= CharaStatus::COND_WEAK_POISON;
+        mStatus.mImmuneCondition |= CharaStatus::COND_DIZZY;
         return true;
     }
     return false;
@@ -166,8 +166,8 @@ inline void EnemyJill::EndCamera(GameCamera* camera) {
 
 void EnemyJill::LoopExecute() {
     if (mLastEventStarted == 0) {
-        if (mCtrlMode == 2) {
-            SetControlMode(3);
+        if (mCtrlMode == CONTROL_MODE_AI) {
+            SetControlMode(CONTROL_MODE_ACTION);
         }
         if (mAttackHit) {
             mAttackHitTimer--;
@@ -314,17 +314,18 @@ void EnemyJill::Damaged(AttackInfo& info, int a) {
     EnemyTask::Damaged(info, a);
     mAttackHit = 0;
     mDamagedCount++;
-    if (mCtrlMode == 6 && (mCtrlModeSub == 0x16 || mCtrlModeSub == 0x17 || mCtrlModeSub == 0x14)) {
+    if (mCtrlMode == CONTROL_MODE_PROGRAM &&
+        (mCtrlModeSub == CTRL_SUB_DAMAGE || mCtrlModeSub == CTRL_SUB_KNOCKDOWN || mCtrlModeSub == CTRL_SUB_GUARD)) {
         StartDefaultAction();
     }
 }
 
 void EnemyJill::SetDead() {
-    mStatus.ClearCondition(32);
+    mStatus.ClearCondition(CharaStatus::COND_DEAD);
 }
 
 void EnemyJill::SelectAction() {
-    if (mCtrlMode == 3) {
+    if (mCtrlMode == CONTROL_MODE_ACTION) {
         if (mAIData.mTarget != 0) {
             if (mStartWithHighJump) {
                 if (mAttackWaitTimer >= mWaitFrame) {
@@ -447,7 +448,7 @@ void EnemyJill::TurnToTarget(float rate) {
 
 bool EnemyJill::IsTargetDefeated() {
     float distance = (mAIData.mTarget->mPosition - mPosition).GetLength();
-    if (mCtrlMode == 6) {
+    if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         return false;
     }
     if (mAIData.mTarget != 0 && mAIData.mTarget->IsUnkI()) {
@@ -464,7 +465,7 @@ void EnemyJill::PlayNextVoice() {
     if (mStopTalking) {
         play = false;
     }
-    if (GameTask::instance_ != 0 && GameTask::instance_->mState != 0) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->mState != GameTask::STATE_PLAY) {
         play = false;
     }
     if (GameUI::instance_ != 0) {
@@ -531,7 +532,7 @@ bool EnemyJill::IsEventAttack() {
     if (mAIData.mTarget == 0) {
         return false;
     }
-    if (mAIData.mTarget->mCtrlMode != 6 || !mAIData.mTarget->IsAttackingFrame()) {
+    if (mAIData.mTarget->mCtrlMode != CONTROL_MODE_PROGRAM || !mAIData.mTarget->IsAttackingFrame()) {
         return false;
     }
     if (mAIData.mTarget->mSkill == 0) {
@@ -564,28 +565,28 @@ void EnemyJill::StartNextEvent() {
 
 void EnemyJill::UpdateWait() {
     switch (mCtrlMode) {
-        case 6:
-            if (mCtrlModeSub == 10) {
+        case CONTROL_MODE_PROGRAM:
+            if (mCtrlModeSub == CTRL_SUB_GUARD_COUNTER) {
                 SetAction(8);
                 mIsMultiAttack = 0;
                 mIsAttackNext = 0;
                 mUnk59F = 1;
                 SetSkill(mGuardCounter);
                 static_cast<chr::ControlGuardCounter*>(mControl.get())->SetGuarded(1);
-            } else if (mCtrlModeSub == 0x27) {
+            } else if (mCtrlModeSub == CTRL_SUB_ONE_MOTION) {
                 mActionTimer = 0;
             }
             break;
-        case 7:
-            SetControlMode(3);
+        case CONTROL_MODE_POINT_MOVE:
+            SetControlMode(CONTROL_MODE_ACTION);
             break;
         default:
             if (mAttackHit == 0) {
                 mGuard = 1;
             }
             mLookTarget = mAIData.mTarget;
-            SetControlMode(3);
-            if (mDamagedCount > 5 && (mStatus.mCondition & 0x1000000) != 0x1000000) {
+            SetControlMode(CONTROL_MODE_ACTION);
+            if (mDamagedCount > 5 && (mStatus.mCondition & CharaStatus::COND_STOP) != CharaStatus::COND_STOP) {
                 if (rand() % 3 < 2 && FindMovePosition()) {
                     mAttackWaitTimer = 0;
                     SetAction(11);
@@ -602,7 +603,7 @@ void EnemyJill::UpdateWait() {
 }
 
 void EnemyJill::UpdateApproach() {
-    if (mCtrlMode == 7) {
+    if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         if (mAIData.mTarget->IsUnkI()) {
             StartDefaultAction();
         }
@@ -647,9 +648,9 @@ inline void EnemyJill::StartNormalAttack() {
 
 void EnemyJill::UpdateAttack() {
     switch (mCtrlMode) {
-        case 6:
+        case CONTROL_MODE_PROGRAM:
             if (!IsAttackEnd()) {
-                if ((mCtrlModeSub == 4 || mCtrlModeSub == 9) &&
+                if ((mCtrlModeSub == CTRL_SUB_ATTACK || mCtrlModeSub == CTRL_SUB_MULTI_ATTACK) &&
                     mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) - 6.0001f) {
                     mModel.SetMotionSpeed(0, 6.0f / (6.0f + mAttackChanceFrame));
                 }
@@ -671,13 +672,14 @@ void EnemyJill::UpdateAttack() {
                     }
                 }
             } else {
-                if (mCtrlModeSub == 4 || mCtrlModeSub == 9 || mCtrlModeSub == 10) {
-                    SetControlMode(3);
+                if (mCtrlModeSub == CTRL_SUB_ATTACK || mCtrlModeSub == CTRL_SUB_MULTI_ATTACK ||
+                    mCtrlModeSub == CTRL_SUB_GUARD_COUNTER) {
+                    SetControlMode(CONTROL_MODE_ACTION);
                 }
                 StartDefaultAction();
             }
             break;
-        case 7:
+        case CONTROL_MODE_POINT_MOVE:
             if (mAIData.mTarget->IsUnkI()) {
                 StartDefaultAction();
             }
@@ -702,11 +704,11 @@ void EnemyJill::UpdateHighJumpAttack() {
     GameTask* game = GameTask::instance_;
     GameCamera* camera = &game->mCamera;
     switch (mCtrlMode) {
-        case 6:
-            if (mCtrlModeSub == 13) {
+        case CONTROL_MODE_PROGRAM:
+            if (mCtrlModeSub == CTRL_SUB_CHARGE) {
                 break;
             }
-            if (mCtrlModeSub == 14) {
+            if (mCtrlModeSub == CTRL_SUB_CHARGE_ATTACK) {
                 atn::Vector3 position = mPosition;
                 position.y += 15.0f;
                 if (!mCameraActive) {
@@ -730,7 +732,7 @@ void EnemyJill::UpdateHighJumpAttack() {
                 StartDefaultAction();
             }
             break;
-        case 7:
+        case CONTROL_MODE_POINT_MOVE:
             break;
         default:
             StartDefaultAction();
@@ -740,13 +742,13 @@ void EnemyJill::UpdateHighJumpAttack() {
 
 void EnemyJill::UpdateMoveAway() {
     switch (mCtrlMode) {
-        case 6:
-            if (mCtrlModeSub != 2) {
+        case CONTROL_MODE_PROGRAM:
+            if (mCtrlModeSub != CTRL_SUB_DIVE) {
                 StartDefaultAction();
                 mActionTimer = mWaitFrame / 2;
             }
             break;
-        case 7:
+        case CONTROL_MODE_POINT_MOVE:
             break;
         default:
             if (rand() % 3 > 0 && IsTargetFar()) {
@@ -763,8 +765,8 @@ void EnemyJill::UpdateSpecialAttack() {
     atn::Vector3 move(0.0f, 0.0f, 5.0f / mModel.GetMotionEndFrame(0));
     move.Transform(atn::EulerMatrix(mRotation));
     mPosition += move;
-    if (mCtrlMode == 6) {
-        if (mCtrlModeSub == 0x16) {
+    if (mCtrlMode == CONTROL_MODE_PROGRAM) {
+        if (mCtrlModeSub == CTRL_SUB_DAMAGE) {
             StartDefaultAction();
             return;
         }
@@ -786,13 +788,13 @@ void EnemyJill::UpdateSpecialAttack() {
 }
 
 void EnemyJill::UpdateAction14() {
-    if (mCtrlMode != 6) {
+    if (mCtrlMode != CONTROL_MODE_PROGRAM) {
         StartDefaultAction();
     }
 }
 
 void EnemyJill::UpdateColorChange() {
-    if (mCtrlMode == 6) {
+    if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         if (mModel.GetMotionFrame(0) >= 10.0f) {
             atn::RenderConfig::ColorMatrix param = atn::RenderConfig::Order()->GetColorMatrix();
             param.mRow[0] = atn::Lerp(param.mRow[0], mColMat[mColMatIndex].mRow[0], 0.1f);
@@ -823,9 +825,10 @@ inline void EnemyJill::EndAbsorb() {
 }
 
 void EnemyJill::UpdateCatch() {
-    if (mCtrlMode == 6) {
-        if (mCtrlModeSub != 0x27) {
-            if (mAIData.mTarget->mCtrlMode != 6 || mAIData.mTarget->mCtrlModeSub != 0x82) {
+    if (mCtrlMode == CONTROL_MODE_PROGRAM) {
+        if (mCtrlModeSub != CTRL_SUB_ONE_MOTION) {
+            if (mAIData.mTarget->mCtrlMode != CONTROL_MODE_PROGRAM ||
+                mAIData.mTarget->mCtrlModeSub != CTRL_SUB_ABSORBED_HP) {
                 StartDefaultAction();
             } else {
                 StartAbsorb();
@@ -839,7 +842,8 @@ void EnemyJill::UpdateCatch() {
                 mAIData.mTarget->StartAbsorbedHP(this, mAbsorbHPSkill);
             }
         }
-    } else if (mAIData.mTarget->mCtrlMode != 6 || mAIData.mTarget->mCtrlModeSub != 0x82) {
+    } else if (mAIData.mTarget->mCtrlMode != CONTROL_MODE_PROGRAM ||
+               mAIData.mTarget->mCtrlModeSub != CTRL_SUB_ABSORBED_HP) {
         StartDefaultAction();
     } else {
         StartAbsorb();
@@ -847,8 +851,9 @@ void EnemyJill::UpdateCatch() {
 }
 
 void EnemyJill::UpdateAction16() {
-    if (mCtrlMode == 6) {
-        if (mAIData.mTarget->mCtrlMode != 6 || mAIData.mTarget->mCtrlModeSub != 0x82) {
+    if (mCtrlMode == CONTROL_MODE_PROGRAM) {
+        if (mAIData.mTarget->mCtrlMode != CONTROL_MODE_PROGRAM ||
+            mAIData.mTarget->mCtrlModeSub != CTRL_SUB_ABSORBED_HP) {
             EndAbsorb();
         }
     } else {
@@ -857,8 +862,8 @@ void EnemyJill::UpdateAction16() {
 }
 
 void EnemyJill::UpdateAction17() {
-    if (mCtrlMode == 6) {
-        if (mCtrlModeSub != 0x27) {
+    if (mCtrlMode == CONTROL_MODE_PROGRAM) {
+        if (mCtrlModeSub != CTRL_SUB_ONE_MOTION) {
             StartDefaultAction();
         }
     } else {

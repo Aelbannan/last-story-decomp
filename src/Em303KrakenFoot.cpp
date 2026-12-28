@@ -29,7 +29,7 @@ inline void Em303KrakenFoot::ResetAction() {
 inline void Em303KrakenFoot::ChangeActionMode(int mode) {
     ResetAction();
     mActionMode = mode;
-    SetControlMode(3);
+    SetControlMode(CONTROL_MODE_ACTION);
 }
 
 inline void Em303KrakenFoot::StartMotion(int motionNo, float frame, int loop, int force) {
@@ -56,7 +56,7 @@ inline void Em303KrakenFoot::ReleaseTarget() {
 }
 
 inline void Em303KrakenFoot::StartStagger() {
-    ChangeActionMode(16);
+    ChangeActionMode(ACTION_MODE_STAGGER);
     StartMotion(51, 0.0f, 0, 1);
     if (mCaughtChara != 0) {
         if (mCaughtChara->IsUnkD()) {
@@ -67,7 +67,7 @@ inline void Em303KrakenFoot::StartStagger() {
 }
 
 inline void Em303KrakenFoot::StartHoldEnd() {
-    ChangeActionMode(10);
+    ChangeActionMode(ACTION_MODE_HOLD_END);
     StartMotion(330, 0.0f, 0, 1);
     ReleaseTarget();
 }
@@ -76,7 +76,7 @@ Em303KrakenFoot::Em303KrakenFoot(atn::Task* parent, const gs::NpcSetPoint* point
     : EnemyTask(parent, point->mCharaId), mUnk14B8(0), mActionTimer(0), mActionState(0), mYOffset(20.0f), mTarget(0),
       mCaughtChara(0), mSwingSkill(0), mPoundSkill(0), mHoldDamageInterval(0), mCatchDistance(0.0f), mBasePoint(0),
       mUnk14EC(0), mCatchNotifyFlagKind(-1), mCatchNotifyFlag(0), mKraken(0), mDebugDisp(0) {
-    mStatus.mBaseParam.mFlags |= 0x200;
+    mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_WATER_EFFECT;
     char path[0x100];
     const char* name = strstr(point->mUserData, "db_name=");
     if (name != 0) {
@@ -101,11 +101,13 @@ float Em303KrakenFoot::GetCameraShake() {
     float shake = 0.0f;
     float rate = (60.0f - (PlayerManager::instance_->GetCharaTop()->mPosition - mPosition).GetLength()) / 60.0f;
     if (rate > 0.0f) {
-        if (mActionMode == 2 && mModel.mMotionSets[0].mMotionNo == 47 && 10.0f < mModel.GetMotionFrame(0) &&
+        if (mActionMode == ACTION_MODE_DEAD && mModel.mMotionSets[0].mMotionNo == 47 &&
+            10.0f < mModel.GetMotionFrame(0) &&
             mModel.GetMotionFrame(0) < 20.0f) {
             shake += 0.5f * rate;
         }
-        if (mActionMode == 13 && mModel.GetMotionFrame(0) >= 25.0f && mModel.GetMotionFrame(0) <= 34.0f) {
+        if (mActionMode == ACTION_MODE_POUND && mModel.GetMotionFrame(0) >= 25.0f &&
+            mModel.GetMotionFrame(0) <= 34.0f) {
             shake += 0.5f * rate;
         }
     }
@@ -135,18 +137,20 @@ bool Em303KrakenFoot::Query() {
         mGimmick->SetTaskPause(0);
         mGimmick->FreezeTask();
     }
-    mStatus.mImmuneCondition |= 0x1C0;
-    mStatus.mImmuneCondition |= 0x10000;
-    mStatus.mImmuneCondition |= 0xC21D;
-    mStatus.mImmuneCondition |= 0x3800000;
+    mStatus.mImmuneCondition |= CharaStatus::COND_STONE | CharaStatus::COND_PARALYSIS | CharaStatus::COND_SHADE;
+    mStatus.mImmuneCondition |= CharaStatus::COND_CHARM;
+    mStatus.mImmuneCondition |= CharaStatus::COND_POISON | CharaStatus::COND_SILENCE | CharaStatus::COND_SLOW |
+                                CharaStatus::COND_SLEEP | CharaStatus::COND_WEAK_SLOW | CharaStatus::COND_DIZZY |
+                                CharaStatus::COND_BETOBETO;
+    mStatus.mImmuneCondition |= CharaStatus::COND_GATHERING_SLOW | CharaStatus::COND_STOP | CharaStatus::COND_SLIP;
     unsigned int size = mParamFile.GetSize();
     ReadParameter(mParamFile.GetBuffer(), size);
     mCatchPointMatrix = mModel.GetNodeMatrix("catch_point");
-    mStatus.mBaseParam.mFlags |= 2;
+    mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_KYORO;
     mUnk54C |= 0x200;
-    mStatus.mBaseParam.mFlags |= 0x28;
+    mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_OTTOTTO | CharaParamBase::FLAG_NO_FALL;
     mPointMove.mMovePointType = 1;
-    ChangeActionMode(0);
+    ChangeActionMode(ACTION_MODE_NORMAL);
     return true;
 }
 
@@ -177,73 +181,73 @@ void Em303KrakenFoot::LoopExecute() {
     SelectTarget();
     mActionTimer++;
     if (mAIData.mBattleMode == 0 || mTarget == 0) {
-        SetControlMode(3);
+        SetControlMode(CONTROL_MODE_ACTION);
     } else {
         switch (mActionMode) {
-        case 7:
+        case ACTION_MODE_APPEAR:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                ChangeActionMode(0);
+                ChangeActionMode(ACTION_MODE_NORMAL);
                 mActionState = 0;
             }
             break;
-        case 8:
+        case ACTION_MODE_CATCH:
             UpdateCatch();
             break;
-        case 9:
+        case ACTION_MODE_CATCH_MISS:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                ChangeActionMode(0);
+                ChangeActionMode(ACTION_MODE_NORMAL);
             }
             break;
-        case 11:
+        case ACTION_MODE_HOLD:
             UpdateCarryTarget();
             break;
-        case 10:
+        case ACTION_MODE_HOLD_END:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                ChangeActionMode(0);
+                ChangeActionMode(ACTION_MODE_NORMAL);
             }
             break;
-        case 12:
+        case ACTION_MODE_SWING:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 if (mActionState == 0) {
                     StartWaitTime(10);
                 } else {
-                    ChangeActionMode(0);
+                    ChangeActionMode(ACTION_MODE_NORMAL);
                 }
             } else if (mModel.GetMotionFrame(0) >= 19.0f && mModel.GetMotionFrame(0) <= 23.0f) {
                 BattleTask::Order()->Attack(this, mSwingSkill, mHitId, 0.0f, 30, -1);
             }
             break;
-        case 13:
+        case ACTION_MODE_POUND:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                ChangeActionMode(0);
+                ChangeActionMode(ACTION_MODE_NORMAL);
             } else if (mModel.GetMotionFrame(0) >= 24.0f && mModel.GetMotionFrame(0) <= 28.0f) {
                 BattleTask::Order()->Attack(this, mPoundSkill, mHitId, 0.0f, 30, -1);
             }
             break;
-        case 14:
+        case ACTION_MODE_STICK:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                ChangeActionMode(0);
+                ChangeActionMode(ACTION_MODE_NORMAL);
             } else if (mModel.GetMotionFrame(0) >= 19.0f && mModel.GetMotionFrame(0) <= 22.0f) {
                 BattleTask::Order()->Attack(this, mPoundSkill, mHitId, 0.0f, 30, -1);
             }
             break;
-        case 15:
-            if (mCtrlMode != 6) {
-                SetControlMode(3);
+        case ACTION_MODE_WAIT:
+            if (mCtrlMode != CONTROL_MODE_PROGRAM) {
+                SetControlMode(CONTROL_MODE_ACTION);
             }
             UpdateMove();
             if (mActionTimer >= mUnk14EC) {
-                ChangeActionMode(0);
+                ChangeActionMode(ACTION_MODE_NORMAL);
             }
             break;
-        case 2:
+        case ACTION_MODE_DEAD:
             ControlDead();
             break;
         default:
-            if (mCtrlMode != 6) {
-                if (mCtrlMode == 7) {
+            if (mCtrlMode != CONTROL_MODE_PROGRAM) {
+                if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
                     if (mActionState == 1 && mTarget != mPointMove.mTarget) {
-                        SetControlMode(3);
+                        SetControlMode(CONTROL_MODE_ACTION);
                     }
                 } else {
                     switch (mActionState) {
@@ -289,10 +293,11 @@ void Em303KrakenFoot::Draw() {
 }
 
 void Em303KrakenFoot::Damaged(AttackInfo& info, int a) {
-    if (mActionMode == 7 || mActionMode == 10) {
+    if (mActionMode == ACTION_MODE_APPEAR || mActionMode == ACTION_MODE_HOLD_END) {
         return;
     }
-    if (info.mKind == 1 && info.mSkill != 0 && info.mSkill->mId != 507 && info.mSkill->mId != 508) {
+    if (info.mKind == AttackInfo::KIND_BULLET && info.mSkill != 0 && info.mSkill->mId != 507 &&
+        info.mSkill->mId != 508) {
         return;
     }
     ApplyDamage(info);
@@ -301,7 +306,7 @@ void Em303KrakenFoot::Damaged(AttackInfo& info, int a) {
 
 void Em303KrakenFoot::DamagedSub(AttackInfo& info) {
     bool physical = false;
-    if (info.mSkill->mType == 0) {
+    if (info.mSkill->mType == db::Skill::TYPE_ATTACK) {
         physical = true;
     }
     if (IsUnkI()) {
@@ -320,7 +325,7 @@ void Em303KrakenFoot::UpdateDamageSphere() {
     DamageSphere sphere;
     sphere.mRadius = mCollisionRadius;
     sphere.mPosition = mPosition + mColliOffset;
-    if (mStatus.mBaseParam.CheckParamFlag(0x40)) {
+    if (mStatus.mBaseParam.CheckParamFlag(CharaParamBase::FLAG_CEILING)) {
         sphere.mPosition.y -= sphere.mRadius;
     } else {
         sphere.mPosition.y += sphere.mRadius;
@@ -345,11 +350,13 @@ PlayerTask* Em303KrakenFoot::GetNearestPlayer() {
 
 void Em303KrakenFoot::SelectTarget() {
     mAIData.mPrevTarget = mAIData.mTarget;
-    if (mActionMode == 8 || mActionMode == 9 || mActionMode == 10 || mActionMode == 11) {
+    if (mActionMode == ACTION_MODE_CATCH || mActionMode == ACTION_MODE_CATCH_MISS ||
+        mActionMode == ACTION_MODE_HOLD_END || mActionMode == ACTION_MODE_HOLD) {
         mUnk1454 = 0;
     } else {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-        if (player->mAttractHate && !(player->mCtrlMode == 6 && player->mCtrlModeSub == 17)) {
+        if (player->mAttractHate &&
+            !(player->mCtrlMode == CONTROL_MODE_PROGRAM && player->mCtrlModeSub == CTRL_SUB_CAUGHT)) {
             mUnk1454 = 0;
             mTarget = player;
         } else if (mActionState == 0) {
@@ -367,14 +374,14 @@ void Em303KrakenFoot::UpdateMove() {
     float power = 0.0f;
     float speed = 1.0f;
     atn::Vector3 rotation = mRotation;
-    if (mCtrlMode == 7) {
+    if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         mPointMove.Update();
         atn::Vector3 move = mPointMove.mMoveVector;
         power = move.GetLength();
         if (power > 0.0001f) {
             rotation = atn::GetRotationFromDirection(move.GetNormalize());
         }
-        if (mActionMode == 11) {
+        if (mActionMode == ACTION_MODE_HOLD) {
             atn::Vector3 diff = mKraken->mPosition - mPosition;
             diff.y = 0.0f;
             if (diff.GetLength() < 70.0f) {
@@ -383,7 +390,7 @@ void Em303KrakenFoot::UpdateMove() {
                 rotation = mRotation;
             }
         }
-    } else if (mCtrlMode == 6) {
+    } else if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         UpdateProgramControl();
         return;
     }
@@ -467,7 +474,7 @@ void Em303KrakenFoot::SelectAction() {
 }
 
 void Em303KrakenFoot::AppearAtBasePoint() {
-    ChangeActionMode(7);
+    ChangeActionMode(ACTION_MODE_APPEAR);
     SetVisible(1);
     mColliCapsule.SetFlags(1);
     PlayModelEfp();
@@ -480,7 +487,7 @@ void Em303KrakenFoot::AppearAtBasePoint() {
 
 void Em303KrakenFoot::StartCatch(CharaTask* target) {
     if (target != 0) {
-        ChangeActionMode(8);
+        ChangeActionMode(ACTION_MODE_CATCH);
         StartMotion(319, 0.0f, 0, 1);
         mTarget = target;
         mCaughtChara = 0;
@@ -497,7 +504,9 @@ bool Em303KrakenFoot::CanCatch(CharaTask* target) {
         if (target->IsUnkI()) {
             result = false;
         }
-        if (target->mCtrlMode == 6 && (target->mCtrlModeSub == 17 || target->mCtrlModeSub == 48 || target->mCtrlModeSub == 77)) {
+        if (target->mCtrlMode == CONTROL_MODE_PROGRAM &&
+            (target->mCtrlModeSub == CTRL_SUB_CAUGHT || target->mCtrlModeSub == CTRL_SUB_STONE ||
+             target->mCtrlModeSub == CTRL_SUB_THRUST_FOR_KRAKEN)) {
             result = false;
         }
     } else {
@@ -530,16 +539,17 @@ void Em303KrakenFoot::UpdateCatch() {
                 }
             }
         } else {
-            ChangeActionMode(9);
+            ChangeActionMode(ACTION_MODE_CATCH_MISS);
         }
     } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        ChangeActionMode(11);
+        ChangeActionMode(ACTION_MODE_HOLD);
         StartMotion(321, 0.0f, 1, 1);
         if (mCaughtChara != 0) {
             mCaughtChara->mModel.SetMotion(0, 472, 0.0f, 1, 0, 0.1f, 1);
         }
     }
-    if (mCaughtChara != 0 && !(mCaughtChara->mCtrlMode == 6 && mCaughtChara->mCtrlModeSub == 17)) {
+    if (mCaughtChara != 0 &&
+        !(mCaughtChara->mCtrlMode == CONTROL_MODE_PROGRAM && mCaughtChara->mCtrlModeSub == CTRL_SUB_CAUGHT)) {
         if (!mCaughtChara->IsUnkI()) {
             StartStagger();
         } else {
@@ -554,7 +564,8 @@ void Em303KrakenFoot::UpdateCarryTarget() {
         mActionTimer = 0;
     }
     CharaTask* target = mCaughtChara;
-    if (target == 0 || !target->IsUnkD() || target->mCtrlMode != 6 || target->mCtrlModeSub != 17) {
+    if (target == 0 || !target->IsUnkD() || target->mCtrlMode != CONTROL_MODE_PROGRAM ||
+        target->mCtrlModeSub != CTRL_SUB_CAUGHT) {
         if (target->IsPlayer() && !target->IsUnkI()) {
             atn::Vector3 diff = mKraken->mPosition - mPosition;
             diff.y = 0.0f;
@@ -593,7 +604,7 @@ void Em303KrakenFoot::UpdateCarryTarget() {
 }
 
 void Em303KrakenFoot::StartMode12() {
-    ChangeActionMode(12);
+    ChangeActionMode(ACTION_MODE_SWING);
     StartMotion(322, 0.0f, 0, 1);
     atn::Vector3 diff(mTarget->mPosition.x - mPosition.x, 0.0f, mTarget->mPosition.z - mPosition.z);
     float angle = atn::GetRotationFromDirection(diff).y;
@@ -604,7 +615,7 @@ void Em303KrakenFoot::StartMode12() {
 }
 
 void Em303KrakenFoot::StartMode13() {
-    ChangeActionMode(13);
+    ChangeActionMode(ACTION_MODE_POUND);
     StartMotion(333, 0.0f, 0, 1);
     atn::Vector3 diff(mTarget->mPosition.x - mPosition.x, 0.0f, mTarget->mPosition.z - mPosition.z);
     float angle = atn::GetRotationFromDirection(diff).y;
@@ -615,7 +626,7 @@ void Em303KrakenFoot::StartMode13() {
 }
 
 void Em303KrakenFoot::StartMode14() {
-    ChangeActionMode(14);
+    ChangeActionMode(ACTION_MODE_STICK);
     StartMotion(325, 0.0f, 0, 1);
     atn::Vector3 diff(mTarget->mPosition.x - mPosition.x, 0.0f, mTarget->mPosition.z - mPosition.z);
     float angle = atn::GetRotationFromDirection(diff).y;
@@ -626,7 +637,7 @@ void Em303KrakenFoot::StartMode14() {
 }
 
 void Em303KrakenFoot::StartWaitTime(int time) {
-    ChangeActionMode(15);
+    ChangeActionMode(ACTION_MODE_WAIT);
     mUnk14EC = time;
 }
 
@@ -636,8 +647,8 @@ void Em303KrakenFoot::StartDeath(int type) {
     ClearBufferedSkills();
     ClearAiAction(0, 1, 1, 1);
     ClearChant();
-    mActionMode = 2;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_DEAD;
+    SetControlMode(CONTROL_MODE_ACTION);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -680,7 +691,7 @@ void Em303KrakenFoot::ControlDead() {
 }
 
 void Em303KrakenFoot::ControlMotion() {
-    if (mActionMode != 11) {
+    if (mActionMode != ACTION_MODE_HOLD) {
         mModel.mActiveSetNum = 1;
         mModel.mMotionSets[0].mWeight = 1.0f;
         mModel.SetMotion(0, 20, 0.0f, 1, 0, 0.1f, 1);

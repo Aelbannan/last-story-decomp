@@ -139,13 +139,13 @@ void PlayersFrameBuffer::Save() {
     mCharaNum = 0;
     atn::Matrix3x4 inverse = atn::GetInverse(mMatrix);
     for (PlayerTask* chara = PlayerManager::instance_->GetCharaTop(); chara != 0; chara = chara->GetNext()) {
-        if (chara->IsFreezeTask() || (chara->mType == 2 && chara->IsUnkQ())) {
+        if (chara->IsFreezeTask() || (chara->mType == CharaTask::TYPE_ENEMY && chara->IsUnkQ())) {
             continue;
         }
         AddChara(chara, inverse);
     }
     for (NpcTask* chara = NpcManager::instance_->GetCharaTop(); chara != 0; chara = chara->GetNext()) {
-        if (chara->IsFreezeTask() || (chara->mType == 2 && chara->IsUnkQ())) {
+        if (chara->IsFreezeTask() || (chara->mType == CharaTask::TYPE_ENEMY && chara->IsUnkQ())) {
             continue;
         }
         if (chara->IsMainChara()) {
@@ -233,14 +233,14 @@ void ReplayBuffer::RecordFrame() {
             frame->AddChara(PlayerManager::instance_->GetCharaTop(), inverse);
             for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
                 if (chara->IsFreezeTask() ||
-                    (chara->mType == 2 && chara->IsUnkQ())) {
+                    (chara->mType == CharaTask::TYPE_ENEMY && chara->IsUnkQ())) {
                     continue;
                 }
                 frame->AddChara(chara, inverse);
             }
             for (EnemyTask* chara = EnemyManager::instance_->GetCharaTop(); chara != 0; chara = chara->GetNext()) {
                 if (chara->IsFreezeTask() ||
-                    (chara->mType == 2 && chara->IsUnkQ())) {
+                    (chara->mType == CharaTask::TYPE_ENEMY && chara->IsUnkQ())) {
                     continue;
                 }
                 frame->AddChara(chara, inverse);
@@ -649,13 +649,13 @@ void ReplayBuffer::RecordCurrent(int charaOnly) {
     atn::Matrix3x4 inverse = atn::GetInverse(mCurrent.mMatrix);
     mCurrent.AddChara(PlayerManager::instance_->GetCharaTop(), inverse);
     for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
-        if (chara->IsFreezeTask() || (chara->mType == 2 && chara->IsUnkQ())) {
+        if (chara->IsFreezeTask() || (chara->mType == CharaTask::TYPE_ENEMY && chara->IsUnkQ())) {
             continue;
         }
         mCurrent.AddChara(chara, inverse);
     }
     for (EnemyTask* chara = EnemyManager::instance_->GetCharaTop(); chara != 0; chara = chara->GetNext()) {
-        if (chara->IsFreezeTask() || (chara->mType == 2 && chara->IsUnkQ())) {
+        if (chara->IsFreezeTask() || (chara->mType == CharaTask::TYPE_ENEMY && chara->IsUnkQ())) {
             continue;
         }
         mCurrent.AddChara(chara, inverse);

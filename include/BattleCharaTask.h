@@ -96,7 +96,11 @@ public:
     float GetHateLineRadius() const { return mUseHateLinePosition ? mHateLineRadius : mCollisionRadius; }            // 0x800F7FF8
     float GetInfoOffsetY() const { return mInfoOffsetY; }  // inlined in 0x803E5200
 
-    bool IsAttackAction() const { return mCtrlMode == 6 && mCtrlModeSub >= 4 && mCtrlModeSub < 12; }  // inlined in 0x800E589C, name descriptive
+    // inlined in 0x800E589C, name descriptive
+    bool IsAttackAction() const {
+        return mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub >= CTRL_SUB_ATTACK &&
+               mCtrlModeSub < CTRL_SUB_ATTACK_SETUP;
+    }
     // Inlined in 0x800E4278 and 0x800E62AC, the name is descriptive: does it look out of the place where it hides.
     bool IsHideShoot() const { return mHide && mHideSide != 0; }
     // Inlined in 0x800E589C and 0x800E9ED8, the names are descriptive. The frame at which the attack motion ends its
@@ -125,7 +129,7 @@ public:
         if (mAttackGuarded && player.mAttackGuardWait > 0.0f && mModel.GetMotionFrame(0) >= frame) {
             float rest = mModel.GetMotionEndFrame(0) - frame;
             float speed = rest / (rest + player.mAttackGuardWait);
-            if ((mStatus.mSkillFlags & 0x2000) == 0x2000) {
+            if ((mStatus.mSkillFlags & db::Skill::FLAG_HASTE) == db::Skill::FLAG_HASTE) {
                 speed *= BattleTask::instance_->GetSpeedUpMotionRate();
             }
             mModel.SetMotionSpeed(0, speed);

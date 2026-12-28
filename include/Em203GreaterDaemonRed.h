@@ -20,6 +20,15 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em203GreaterDaemonRed : public EnemyTask {
 public:
+    // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
+    enum {
+        ACTION_MODE_FLY = 6, ACTION_MODE_FLY_2 = 7, ACTION_MODE_FLARE = 8, ACTION_MODE_LASER = 9,
+        ACTION_MODE_THUNDERBOLT = 10, ACTION_MODE_TACKLE = 11, ACTION_MODE_GROUND_WAIT = 12, ACTION_MODE_TAKE_OFF = 13,
+        ACTION_MODE_CLAW = 14, ACTION_MODE_GROUND_TURN = 15, ACTION_MODE_BREATH = 16, ACTION_MODE_STUN = 17,
+        ACTION_MODE_GROUND_DAMAGE = 19, ACTION_MODE_AIR_DAMAGE = 20, ACTION_MODE_THUNDERBOLT_TURN = 21,
+        ACTION_MODE_DEATH_END = 22, ACTION_MODE_SPECIAL_ATTACKED = 23
+    };
+
     // One thunderbolt, sizeof 0x10.
     struct ThunderBolt {
         atn::Vector3 mPosition;  // +0x00

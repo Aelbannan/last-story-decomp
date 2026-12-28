@@ -93,7 +93,7 @@ void MotionObject::LoopExecute() {
         if (colli.mObject != 0) {
             colli.mObject->SetFlags(1);
         }
-        atn::EffectManager::instance_->GroupClear(this, 0, (prevEfp.mFlags & 1) == 0);
+        atn::EffectManager::instance_->GroupClear(this, 0, (prevEfp.mFlags & EfpParam::FLAG_EFF_CLEAR_IMMEDIATE) == 0);
         if (efp.mEfp.mField00 != 0) {
             if (efp.mEfp.GetEndFrame() <= 0) {
                 atn::EffectManager::instance_->mDirector.mKind = 1;
@@ -104,7 +104,7 @@ void MotionObject::LoopExecute() {
             } else {
                 atn::EffectManager::instance_->PlayEfp(efp.mEfp, mPosition, mRotation, mScale.x);
             }
-            if ((efp.mFlags & 2) == 2) {
+            if ((efp.mFlags & EfpParam::FLAG_EFF_REFLECT) == EfpParam::FLAG_EFF_REFLECT) {
                 atn::EffectManager::instance_->GroupSetFlag(this, 0, 8);
             }
             if (efp.mEfp.GetEndFrame() <= 0) {
@@ -288,10 +288,10 @@ void MotionObject::ParseFile() {
             efp.mEfp.LoadRequest(csv.GetNextCell());
             for (const char* opt = csv.GetNextCell(); opt[0] != 0; opt = csv.GetNextCell()) {
                 if (strcmp(opt, "EFF_CLEAR_IMMEDIATE") == 0) {
-                    efp.mFlags |= 1;
+                    efp.mFlags |= EfpParam::FLAG_EFF_CLEAR_IMMEDIATE;
                 }
                 if (strcmp(opt, "EFF_REFLECT") == 0) {
-                    efp.mFlags |= 2;
+                    efp.mFlags |= EfpParam::FLAG_EFF_REFLECT;
                 }
             }
         } else if (strcmp(token, "PLAYER_ACTION") == 0) {

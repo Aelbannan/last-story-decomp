@@ -58,6 +58,9 @@ public:
     // Effect of one state, a line EFP of the file. sizeof 0x10. Constructor 0x80412E5C, destructor 0x80412EA0.
     // The name is descriptive.
     struct EfpParam {
+        // Bits of mFlags, names from the words of the line EFP (0x80752DEE and 0x80752E02).
+        enum { FLAG_EFF_CLEAR_IMMEDIATE = 1, FLAG_EFF_REFLECT = 2 };
+
         EfpParam() : mFlags(0) {}
 
         atn::EfpFile mEfp;    // +0x00, csv EFP

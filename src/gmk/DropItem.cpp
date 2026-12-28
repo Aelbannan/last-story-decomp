@@ -84,7 +84,7 @@ bool DropItem::Query() {
 
 // Is the game over? The name is descriptive.
 static inline int IsGameOver() {
-    return GameTask::instance_ != 0 && GameTask::instance_->GetState() == 8;
+    return GameTask::instance_ != 0 && GameTask::instance_->GetState() == GameTask::STATE_EVENT;
 }
 
 void DropItem::LoopExecute() {
@@ -145,10 +145,11 @@ void DropItem::LoopExecute() {
                 if (!bullet.IsUsed() && !bullet.IsUnk2000000()) {
                     continue;
                 }
-                if (bullet.GetOwner() == 0 || bullet.GetOwner()->mType != 0) {
+                if (bullet.GetOwner() == 0 || bullet.GetOwner()->mType != CharaTask::TYPE_PLAYER) {
                     continue;
                 }
-                if (bullet.GetParam().mSkill != 0 && (bullet.GetParam().mSkill->mFlags & 0x8000) == 0x8000) {
+                if (bullet.GetParam().mSkill != 0 &&
+                    (bullet.GetParam().mSkill->mFlags & db::Skill::FLAG_SLIP) == db::Skill::FLAG_SLIP) {
                     continue;
                 }
                 if (bullet.IsUnk200000()) {
@@ -192,7 +193,7 @@ void DropItem::LoopExecute() {
             isNear = 0;
         }
         if (squareDistance < 150.0f * 150.0f) {
-            if (GameTask::instance_ != 0 && GameTask::instance_->mState != 0) {
+            if (GameTask::instance_ != 0 && GameTask::instance_->mState != GameTask::STATE_PLAY) {
                 isShown = 0;
             }
             if (mItemSlot.IsRollingOrPop()) {

@@ -20,6 +20,9 @@ class D2A_TaskInstance;
 // and helpers are descriptive.
 class ShopUpGrade : public ShopBase {
 public:
+    // More values of mState, names descriptive from UpdateItemList and UpdateLoading.
+    enum { STATE_ITEM_LIST = 7, STATE_LOADING = 8 };
+
     typedef atn::D2A_TaskInstance Layout;
 
     // Tabs of the list.

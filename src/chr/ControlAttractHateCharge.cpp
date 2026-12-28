@@ -25,7 +25,7 @@ static const char* const sUnk8073B1B0[] = {
 };
 
 ControlAttractHateCharge::ControlAttractHateCharge(CharaTask* owner) : ControlBase(owner) {
-    mOwner->mCtrlModeSub = 0x2E;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_ATTRACT_HATE;
     atn::Model& model = mOwner->mModel;
     mOwner->ClearAiAction(0, 1, 1, 1);
     model.mActiveSetNum = 1;
@@ -93,7 +93,7 @@ void ControlAttractHateCharge::Cancel() {
 
 ControlOverdrive::ControlOverdrive(CharaTask* owner, int skillId)
     : ControlBase(owner), mSkillId(skillId), mApplied(false), mEfpPlayed(false) {
-    mOwner->mCtrlModeSub = 0x84;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_OVERDRIVE;
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;
     model.mMotionSets[0].mWeight = 1.0f;
@@ -126,7 +126,7 @@ ControlOverdrive::ControlOverdrive(CharaTask* owner, int skillId)
 int ControlOverdrive::Execute() {
     atn::Model& model = mOwner->mModel;
     int result = 0;
-    if (mOwner->mType == 0 && gManager2 == 0) {
+    if (mOwner->mType == CharaTask::TYPE_PLAYER && gManager2 == 0) {
         if (model.GetMotionFrame(0) >= 14.0f && model.GetMotionFrame(0) <= 20.0f) {
             // Not used; the comparison is still in the game (0x801B7A60). The name is descriptive.
             float step = MAX(0.2f, atn::RenderConfig::instance_->GetFrameStep() - 0.1f);

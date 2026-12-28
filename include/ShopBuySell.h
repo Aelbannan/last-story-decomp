@@ -14,6 +14,9 @@ class D2A_TaskInstance;
 // The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
 class ShopBuySell : public ShopBase {
 public:
+    // More values of mState, names descriptive from UpdateBuyList and UpdateBuyCount.
+    enum { STATE_BUY_LIST = 7, STATE_BUY_COUNT = 8 };
+
     typedef atn::D2A_TaskInstance Layout;
 
     enum { MEMBER_MAX = 7, PARAM_MAX = 3 };

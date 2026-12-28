@@ -49,7 +49,7 @@ inline void Em101LittleZesyaSecond::UpdateDash() {
 
 inline void Em101LittleZesyaSecond::StartAttack() {
     ResetAction();
-    mActionMode = 1;
+    mActionMode = ACTION_MODE_ATTACK;
     StartAttackFront(db::GetSkill(200));
     if (!mStatus.IsSlow()) {
         mModel.SetMotionSpeed(0, 1.5f);
@@ -110,17 +110,19 @@ Em101LittleZesyaSecond::Em101LittleZesyaSecond(atn::Task* parent, const gs::NpcS
 bool Em101LittleZesyaSecond::Query() {
     if (!IsLoading() && (mGimmick == 0 || mGimmick->IsQueriedTask()) && !mBs007aEfp.IsLoading() &&
         !mSc019aEfp.IsLoading() && !mSk030b2Efp.IsLoading() && !mParamFile.IsLoading()) {
-        mActionMode = 0;
-        SetControlMode(2);
+        mActionMode = ACTION_MODE_NORMAL;
+        SetControlMode(CONTROL_MODE_AI);
         ReadParameter();
         if (mGimmick != 0) {
             mGimmick->SetTaskPause(0);
             mGimmick->FreezeTask();
         }
-        mStatus.mImmuneCondition |= 0x1C0;
-        mStatus.mImmuneCondition |= 0x10000;
-        mStatus.mImmuneCondition |= 0xC21D;
-        mStatus.mImmuneCondition |= 0x3800000;
+        mStatus.mImmuneCondition |= CharaStatus::COND_STONE | CharaStatus::COND_PARALYSIS | CharaStatus::COND_SHADE;
+        mStatus.mImmuneCondition |= CharaStatus::COND_CHARM;
+        mStatus.mImmuneCondition |= CharaStatus::COND_POISON | CharaStatus::COND_SILENCE | CharaStatus::COND_SLOW |
+                                    CharaStatus::COND_SLEEP | CharaStatus::COND_WEAK_SLOW | CharaStatus::COND_DIZZY |
+                                    CharaStatus::COND_BETOBETO;
+        mStatus.mImmuneCondition |= CharaStatus::COND_GATHERING_SLOW | CharaStatus::COND_STOP | CharaStatus::COND_SLIP;
         mStatus.LearnSkill(2);
         mStatus.LearnSkill(3);
         return true;
@@ -155,24 +157,24 @@ void Em101LittleZesyaSecond::LoopExecute() {
             EndCamera(GameTask::instance_);
         }
         ResetAction();
-        mActionMode = 0;
-        SetControlMode(3);
+        mActionMode = ACTION_MODE_NORMAL;
+        SetControlMode(CONTROL_MODE_ACTION);
         GameTask::instance_->SetLocalFlag(250, 0);
     }
     if (mAIData.mBattleMode == 0 || mTarget == 0) {
-        if (mActionMode == 2) {
+        if (mActionMode == ACTION_MODE_DEAD) {
             UpdateDead();
         } else {
-            SetControlMode(3);
-            mActionMode = 0;
+            SetControlMode(CONTROL_MODE_ACTION);
+            mActionMode = ACTION_MODE_NORMAL;
         }
     } else {
         switch (mActionMode) {
-            case 1:
+            case ACTION_MODE_ATTACK:
                 if (IsAttackEnd()) {
                     ResetAction();
-                    mActionMode = 0;
-                    SetControlMode(3);
+                    mActionMode = ACTION_MODE_NORMAL;
+                    SetControlMode(CONTROL_MODE_ACTION);
                 } else {
                     ControlAction();
                     if (BattleTask::instance_ != 0 && IsHitFrame()) {
@@ -186,39 +188,39 @@ void Em101LittleZesyaSecond::LoopExecute() {
                     }
                 }
                 break;
-            case 6:
+            case ACTION_MODE_LIGHT_SWORD:
                 UpdateLightSword();
                 break;
-            case 7: {
+            case ACTION_MODE_EXPLODE: {
                 float frame = mModel.GetMotionFrame(0);
                 if (fabsf(frame - 24.0f) < FLT_EPSILON) {
                     BattleTask::instance_->Explode(this, db::GetSkill(1513), mHitId, mPosition, mRotation, 0.0f, 0, 30,
                                                    -1, -1, 1.0f);
                 } else if (frame >= mModel.GetMotionEndFrame(0)) {
                     ResetAction();
-                    mActionMode = 0;
-                    SetControlMode(3);
+                    mActionMode = ACTION_MODE_NORMAL;
+                    SetControlMode(CONTROL_MODE_ACTION);
                 }
                 break;
             }
-            case 11:
+            case ACTION_MODE_CHARGE_SLASH:
                 UpdateChargeSlash();
                 break;
-            case 12:
+            case ACTION_MODE_DASH:
                 if (mModel.GetMotionFrame(0) >= 17.0f && mModel.GetMotionFrame(0) < 25.0f) {
                     UpdateDash();
                 } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     ResetAction();
-                    mActionMode = 0;
-                    SetControlMode(3);
+                    mActionMode = ACTION_MODE_NORMAL;
+                    SetControlMode(CONTROL_MODE_ACTION);
                 }
                 break;
-            case 8:
+            case ACTION_MODE_WARP:
                 if (mActionTimer > 10) {
                     if (mWarpBehindTarget == 1) {
                         ResetAction();
-                        mActionMode = 10;
-                        SetControlMode(3);
+                        mActionMode = ACTION_MODE_WARP_SLASH;
+                        SetControlMode(CONTROL_MODE_ACTION);
                         mModel.mActiveSetNum = 1;
                         mModel.mMotionSets[0].mWeight = 1.0f;
                         mModel.SetMotionSpeed(0, 1.0f);
@@ -230,8 +232,8 @@ void Em101LittleZesyaSecond::LoopExecute() {
                         mActionMotionFrame = 0.0f;
                     } else {
                         ResetAction();
-                        mActionMode = 9;
-                        SetControlMode(3);
+                        mActionMode = ACTION_MODE_APPEAR;
+                        SetControlMode(CONTROL_MODE_ACTION);
                         mModel.mActiveSetNum = 1;
                         mModel.mMotionSets[0].mWeight = 1.0f;
                         mModel.SetMotionSpeed(0, 1.0f);
@@ -242,34 +244,34 @@ void Em101LittleZesyaSecond::LoopExecute() {
                     }
                 }
                 break;
-            case 9:
+            case ACTION_MODE_APPEAR:
                 if (mActionTimer > 10) {
                     ResetAction();
-                    mActionMode = 0;
-                    SetControlMode(3);
+                    mActionMode = ACTION_MODE_NORMAL;
+                    SetControlMode(CONTROL_MODE_ACTION);
                     mActionTimer = mAttackWaitTime;
                     GameTask* game = GameTask::instance_;
                     game->SetLocalFlag(241, game->GetLocalFlag(241) + 1);
                 }
                 break;
-            case 10:
+            case ACTION_MODE_WARP_SLASH:
                 if (17.0f < mModel.GetMotionFrame(0) && mModel.GetMotionFrame(0) <= 19.0f) {
                     BattleTask::instance_->Attack(0, 0, this, db::GetSkill(1512), mHitId, 0.0f, 30, -1);
                 } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     ResetAction();
-                    mActionMode = 0;
-                    SetControlMode(3);
+                    mActionMode = ACTION_MODE_NORMAL;
+                    SetControlMode(CONTROL_MODE_ACTION);
                     GameTask* game = GameTask::instance_;
                     game->SetLocalFlag(241, game->GetLocalFlag(241) + 1);
                 }
                 mActionMotionFrame = mModel.GetMotionFrame(0);
                 break;
-            case 2:
+            case ACTION_MODE_DEAD:
                 UpdateDead();
                 break;
             default:
                 UpdateNormalAttack();
-                if (mCtrlMode != 6) {
+                if (mCtrlMode != CONTROL_MODE_PROGRAM) {
                     SelectAction();
                 }
                 break;
@@ -279,7 +281,7 @@ void Em101LittleZesyaSecond::LoopExecute() {
         } else {
             SetBaseMotion(25, 0x1C4);
         }
-        if (mActionMode != 11) {
+        if (mActionMode != ACTION_MODE_CHARGE_SLASH) {
             GameTask* game = GameTask::instance_;
             if (mCameraActive != 0) {
                 EndCamera(game);
@@ -292,13 +294,13 @@ void Em101LittleZesyaSecond::LoopExecute() {
 
 void Em101LittleZesyaSecond::Damaged(AttackInfo& info, int a) {
     switch (mActionMode) {
-        case 1:
-        case 6:
-        case 7:
-        case 11:
+        case ACTION_MODE_ATTACK:
+        case ACTION_MODE_LIGHT_SWORD:
+        case ACTION_MODE_EXPLODE:
+        case ACTION_MODE_CHARGE_SLASH:
             info.mForce *= 0.0f;
             break;
-        case 8:
+        case ACTION_MODE_WARP:
             return;
     }
     mStatus.LearnSkill(2);
@@ -308,17 +310,17 @@ void Em101LittleZesyaSecond::Damaged(AttackInfo& info, int a) {
 }
 
 void Em101LittleZesyaSecond::DamagedSub(AttackInfo& info) {
-    if (mCtrlMode == 6) {
-        if (mCtrlModeSub == 22 || mCtrlModeSub == 23 || mCtrlModeSub == 20) {
-            if (mCtrlModeSub == 23) {
+    if (mCtrlMode == CONTROL_MODE_PROGRAM) {
+        if (mCtrlModeSub == CTRL_SUB_DAMAGE || mCtrlModeSub == CTRL_SUB_KNOCKDOWN || mCtrlModeSub == CTRL_SUB_GUARD) {
+            if (mCtrlModeSub == CTRL_SUB_KNOCKDOWN) {
                 StartDamageReaction(mPushVelocity * 0.5f, -1);
             }
-            mActionMode = 0;
+            mActionMode = ACTION_MODE_NORMAL;
             ResetAction();
         }
     }
     mDamagedCount++;
-    if ((mStatus.mCondition & 0x20) == 0x20) {
+    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
         StartDefeat();
     }
 }
@@ -336,8 +338,8 @@ void Em101LittleZesyaSecond::SelectAction() {
     }
     if (mDamagedCount > 5) {
         ResetAction();
-        mActionMode = 8;
-        SetControlMode(3);
+        mActionMode = ACTION_MODE_WARP;
+        SetControlMode(CONTROL_MODE_ACTION);
         mModel.mActiveSetNum = 1;
         mModel.mMotionSets[0].mWeight = 1.0f;
         mModel.SetMotionSpeed(0, 1.0f);
@@ -350,8 +352,8 @@ void Em101LittleZesyaSecond::SelectAction() {
         if (mActionTimer > mAttackWaitTime) {
             if (rand() % 2 == 1) {
                 ResetAction();
-                mActionMode = 11;
-                SetControlMode(3);
+                mActionMode = ACTION_MODE_CHARGE_SLASH;
+                SetControlMode(CONTROL_MODE_ACTION);
                 mHitId = BattleTask::instance_->GetHitId();
                 mRestHitNum = 1;
                 mHitCount = 0;
@@ -360,8 +362,8 @@ void Em101LittleZesyaSecond::SelectAction() {
                 StartCharge(db::GetSkill(1506), 0, 0);
             } else {
                 ResetAction();
-                mActionMode = 6;
-                SetControlMode(3);
+                mActionMode = ACTION_MODE_LIGHT_SWORD;
+                SetControlMode(CONTROL_MODE_ACTION);
                 mModel.mActiveSetNum = 1;
                 mModel.mMotionSets[0].mWeight = 1.0f;
                 mModel.SetMotion(0, 0x13F, 0.0f, 0, 0, 0.1f, 1);
@@ -378,16 +380,16 @@ void Em101LittleZesyaSecond::SelectAction() {
     } else if (mActionTimer > mWarpWaitTime) {
         if (rand() % 2 == 1 && length < 120.0f) {
             ResetAction();
-            mActionMode = 12;
-            SetControlMode(3);
+            mActionMode = ACTION_MODE_DASH;
+            SetControlMode(CONTROL_MODE_ACTION);
             mModel.mActiveSetNum = 1;
             mModel.mMotionSets[0].mWeight = 1.0f;
             mModel.SetMotionSpeed(0, 0.6f);
             mModel.SetMotion(0, 0x145, 0.0f, 0, 0, 0.1f, 1);
         } else {
             ResetAction();
-            mActionMode = 8;
-            SetControlMode(3);
+            mActionMode = ACTION_MODE_WARP;
+            SetControlMode(CONTROL_MODE_ACTION);
             mModel.mActiveSetNum = 1;
             mModel.mMotionSets[0].mWeight = 1.0f;
             mModel.SetMotionSpeed(0, 1.0f);
@@ -400,8 +402,8 @@ void Em101LittleZesyaSecond::SelectAction() {
 
 void Em101LittleZesyaSecond::UpdateNormalAttack() {
     switch (mCtrlMode) {
-        case 6:
-            if (mCtrlModeSub == 10) {
+        case CONTROL_MODE_PROGRAM:
+            if (mCtrlModeSub == CTRL_SUB_GUARD_COUNTER) {
                 mHitCount = 0;
                 mIsMultiAttack = 0;
                 mIsAttackNext = 0;
@@ -411,18 +413,18 @@ void Em101LittleZesyaSecond::UpdateNormalAttack() {
                 mPrevSkill = mSkill;
                 mSkill = skill;
                 static_cast<chr::ControlGuardCounter*>(mControl.get())->SetGuarded(1);
-                mActionMode = 1;
+                mActionMode = ACTION_MODE_ATTACK;
                 GameTask* game = GameTask::instance_;
                 game->SetLocalFlag(241, game->GetLocalFlag(240) + 1);
             }
             break;
-        case 7:
+        case CONTROL_MODE_POINT_MOVE:
             mLookTarget = 0;
             mGuard = 0;
             break;
         default:
-            SetControlMode(3);
-            if (mActionMode == 0) {
+            SetControlMode(CONTROL_MODE_ACTION);
+            if (mActionMode == ACTION_MODE_NORMAL) {
                 mGuard = 1;
             }
             mLookTarget = mTarget;
@@ -453,20 +455,20 @@ void Em101LittleZesyaSecond::UpdateLightSword() {
         }
     } else if (mModel.GetMotionFrame(0) >= 100.0f) {
         ResetAction();
-        mActionMode = 0;
-        SetControlMode(3);
+        mActionMode = ACTION_MODE_NORMAL;
+        SetControlMode(CONTROL_MODE_ACTION);
     }
 }
 
 void Em101LittleZesyaSecond::UpdateChargeSlash() {
     GameTask* game = GameTask::instance_;
     GameCamera* camera = &game->mCamera;
-    if (mCtrlMode == 6) {
+    if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         switch (mCtrlModeSub) {
-            case 13:
+            case CTRL_SUB_CHARGE:
                 ControlAction();
                 break;
-            case 14: {
+            case CTRL_SUB_CHARGE_ATTACK: {
                 ControlAction();
                 atn::Vector3 position = mPosition;
                 position.y += 15.0f;
@@ -493,19 +495,19 @@ void Em101LittleZesyaSecond::UpdateChargeSlash() {
                     EndCamera(game);
                 }
                 ResetAction();
-                mActionMode = 0;
-                SetControlMode(3);
+                mActionMode = ACTION_MODE_NORMAL;
+                SetControlMode(CONTROL_MODE_ACTION);
                 break;
         }
     } else {
         ResetAction();
-        mActionMode = 0;
-        SetControlMode(3);
+        mActionMode = ACTION_MODE_NORMAL;
+        SetControlMode(CONTROL_MODE_ACTION);
     }
 }
 
 void Em101LittleZesyaSecond::StartDefeat() {
-    if (mActionMode == 11) {
+    if (mActionMode == ACTION_MODE_CHARGE_SLASH) {
         mDefeatPosition = mActionStartPosition;
     } else {
         mDefeatPosition = mPosition;
@@ -515,8 +517,8 @@ void Em101LittleZesyaSecond::StartDefeat() {
     ClearAiAction(0, 1, 1, 1);
     ClearChant();
     ResetAction();
-    mActionMode = 2;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_DEAD;
+    SetControlMode(CONTROL_MODE_ACTION);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -552,7 +554,7 @@ int Em101LittleZesyaSecond::GetMagicGuardType(CharaTask* attacker, const db::Ski
                                               const atn::Vector3& direction) const {
     if (mGuard && !mStatus.IsDefenseDown()) {
         if (direction.Dot(-GetFront()) > -0.5f) {
-            return mCtrlMode != 6 ? 2 : 1;
+            return mCtrlMode != CONTROL_MODE_PROGRAM ? 2 : 1;
         }
     }
     return 0;

@@ -528,9 +528,9 @@ void Protector::StopEffect(int stop) {
 }
 
 void Protector::DisableShadow() {
-    mModel.mAttributes &= ~4;
+    mModel.mAttributes &= ~atn::ModelBase::ATTRIBUTE_SHADOW_CASTER;
 }
 
 void Protector::EnableShadow() {
-    mModel.mAttributes |= 4;
+    mModel.mAttributes |= atn::ModelBase::ATTRIBUTE_SHADOW_CASTER;
 }

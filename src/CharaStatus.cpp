@@ -82,9 +82,9 @@ void CharaStatus::CalcNakedParam() {
     const db::ChapterTable* chapter = GameTask::Order() != 0 ? GameTask::Order()->mChapter : 0;
     int addLevel = 0;
     int addAttack = 0;
-    if (Config::instance_->mPlayer.mLevelCorrection != 0 && mOwner->mType == 2 && chapter != 0 &&
+    if (Config::instance_->mPlayer.mLevelCorrection != 0 && mOwner->mType == CharaTask::TYPE_ENEMY && chapter != 0 &&
         db::GetGrowthCurve(mOwner->GetParam()->mGrowthCurveId) != 0) {
-        if (mOwner->mBoss == 1 || mOwner->GetParam()->CheckParamFlag(0x20000)) {
+        if (mOwner->mBoss == 1 || mOwner->GetParam()->CheckParamFlag(CharaParamBase::FLAG_BOSS_LEVEL)) {
             addLevel = chapter->mAddLevel * Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelMulBoss +
                        0.2f;
             addLevel += Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelAddBoss;
@@ -96,20 +96,20 @@ void CharaStatus::CalcNakedParam() {
             addLevel = MIN(addLevel, MAX(chapter->mAddLevel, 60));
         }
     }
-    if (GameTask::Order() != 0 && mOwner->mType == 2) {
+    if (GameTask::Order() != 0 && mOwner->mType == CharaTask::TYPE_ENEMY) {
         addLevel += GameTask::instance_->GetDungeonLevel(true);
     }
     int curveId = mOwner->GetParam()->mGrowthCurveId;
     int level = addLevel + mNakedParam.mLv;
     int growLevel = mGrowth.mLv;
-    CalcLevelParam(&mNakedParam, growLevel + level, mLevelOffset - (CheckCondition(0x400) ? 3 : 0), curveId);
+    CalcLevelParam(&mNakedParam, growLevel + level, mLevelOffset - (CheckCondition(COND_LEVEL_DOWN) ? 3 : 0), curveId);
     mNakedParam.mMaxHP += (int)mGrowth.mMaxHP;
     mNakedParam.mAtk += mGrowth.mAtk + addAttack;
     mNakedParam.mMAtk += mGrowth.mMAtk + addAttack;
     mNakedParam.mDef += mGrowth.mDef;
     mNakedParam.mMDef += mGrowth.mMDef;
     mNakedParam.mAgi += mGrowth.mAgi;
-    if (Config::instance_->mPlayer.mLevelCorrection != 0 && mOwner->mType == 2 && chapter != 0 &&
+    if (Config::instance_->mPlayer.mLevelCorrection != 0 && mOwner->mType == CharaTask::TYPE_ENEMY && chapter != 0 &&
         db::GetGrowthCurve(mOwner->GetParam()->mGrowthCurveId) == 0) {
         mNakedParam.mMaxHP =
             mNakedParam.mMaxHP * Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mHPMul + 0.2f;
@@ -137,11 +137,11 @@ inline void CharaStatus::UpdateWeaponCondition() {
     if (mOwner == 0) {
         return;
     }
-    mCondition &= ~0x100000;
-    mPermanentCondition &= ~0x100000;
+    mCondition &= ~COND_CURSE;
+    mPermanentCondition &= ~COND_CURSE;
     for (unsigned int i = 0; i < mOwner->GetArmsList().size(); i++) {
         if (mOwner->GetArmsList()[i]->mParam->mIsCrossbow != 0) {
-            SetCondition(0x100000, 1);
+            SetCondition(COND_CURSE, 1);
             return;
         }
     }
@@ -153,8 +153,8 @@ void CharaStatus::CalcBaseParam() {
         return;
     }
     mBaseParam = mNakedParam;
-    mBaseParam.mLv = MAX(1, mBaseParam.mLv + mLevelOffset - (CheckCondition(0x400) ? 3 : 0));
-    if (mOwner->mType == 2 && (Config::instance_->mGameOver.mEasyModeType == 2 ||
+    mBaseParam.mLv = MAX(1, mBaseParam.mLv + mLevelOffset - (CheckCondition(COND_LEVEL_DOWN) ? 3 : 0));
+    if (mOwner->mType == CharaTask::TYPE_ENEMY && (Config::instance_->mGameOver.mEasyModeType == 2 ||
                                db::GetGrowthCurve(mOwner->GetParam()->mGrowthCurveId) == 0) &&
         GameTask::Order() != 0) {
         int num = GameTask::instance_->GetGlobalFlag(282);
@@ -165,7 +165,7 @@ void CharaStatus::CalcBaseParam() {
             mBaseParam.mMAtk *= rate;
         }
     }
-    if (mOwner != 0 && mOwner->mType == 2 && mOwner->GetParam()->mGrowthCurveId >= 0) {
+    if (mOwner != 0 && mOwner->mType == CharaTask::TYPE_ENEMY && mOwner->GetParam()->mGrowthCurveId >= 0) {
         mBaseParam.mLevelAdd += mLevelAdd;
     }
     int type = db::GetPlayerTypeFromCharaId(mOwner->mCharaId);
@@ -211,7 +211,7 @@ void CharaStatus::CalcBaseParam() {
     mBaseParam.mAtk = MAX(mBaseParam.mAtk + add00, 1.0f);
     mBaseParam.mMDef = MAX(mBaseParam.mMDef + add0C, 1.0f);
     mBaseParam.mMAtk = MAX(mBaseParam.mMAtk + add04, 1.0f);
-    if (mOwner->mType != 2) {
+    if (mOwner->mType != CharaTask::TYPE_ENEMY) {
         mBaseParam.mMaxHP = MIN(mBaseParam.mMaxHP, 99999);
         mBaseParam.mDef = MIN(mBaseParam.mDef, 9999.0f);
         mBaseParam.mAtk = MIN(mBaseParam.mAtk, 9999.0f);
@@ -236,11 +236,11 @@ void CharaStatus::CalcBaseParam() {
 void CharaStatus::CalcLevelParam(CharaParamBase* param, int level, int levelOffset, int curveId) {
     param->mLv = MAX(1, level);
     int curveLevel = MAX(1, level + levelOffset);
-    if (mOwner == 0 || mOwner->mType != 2) {
+    if (mOwner == 0 || mOwner->mType != CharaTask::TYPE_ENEMY) {
         param->mLv = MIN(99, MAX(1, level));
         curveLevel = MIN(99, MAX(1, level + levelOffset));
     }
-    if (gManager2 == 0 && mOwner != 0 && mOwner->mType == 2) {
+    if (gManager2 == 0 && mOwner != 0 && mOwner->mType == CharaTask::TYPE_ENEMY) {
         if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(283) == 0) {
             param->mLv = MIN(69, MAX(1, level));
             curveLevel = MIN(69, MAX(1, level + levelOffset));
@@ -255,7 +255,7 @@ void CharaStatus::CalcLevelParam(CharaParamBase* param, int level, int levelOffs
     }
     if (gManager2 != 0) {
         int limit = 60;
-        if (mOwner != 0 && mOwner->mType == 2) {
+        if (mOwner != 0 && mOwner->mType == CharaTask::TYPE_ENEMY) {
             limit = 120;
         }
         if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(283) > 0) {
@@ -473,7 +473,7 @@ void CharaStatus::AddMeanParam(ParamCommon* param, const ParamCommon* a, const P
 // 0x8012D8B8
 void CharaStatus::ResetHpMp() {
     mHP = mBaseParam.mMaxHP;
-    if (mOwner != 0 && mOwner->mType == 0) {
+    if (mOwner != 0 && mOwner->mType == CharaTask::TYPE_PLAYER) {
         mMP = 0.0f;
     } else {
         mMP = mBaseParam.mMaxMP;
@@ -490,12 +490,12 @@ void CharaStatus::ResetHpMp() {
 
 inline int CharaStatus::GetSlowStage() const {
     int stage = mHateAttLv;
-    if (CheckCondition(0x8)) {
+    if (CheckCondition(COND_SLOW)) {
         stage += 3;
-    } else if (CheckCondition(0x200)) {
+    } else if (CheckCondition(COND_WEAK_SLOW)) {
         stage += 2;
     }
-    if (CheckCondition(0x800000)) {
+    if (CheckCondition(COND_GATHERING_SLOW)) {
         stage += 4;
     }
     return stage;
@@ -505,18 +505,18 @@ inline int CharaStatus::GetSlowStage() const {
 float CharaStatus::GetMotionSpeedRate() const {
     int stage = GetSlowStage();
     float speed = 1.0f - 0.1f * stage;
-    if ((mImmuneCondition & 0x8) == 0 && (mImmuneCondition & 0x800000) == 0) {
-        if (CheckCondition(0x800) && mHateAttTime < 180.0f) {
+    if ((mImmuneCondition & COND_SLOW) == 0 && (mImmuneCondition & COND_GATHERING_SLOW) == 0) {
+        if (CheckCondition(COND_HATE) && mHateAttTime < 180.0f) {
             speed = MIN(MAX(speed - 0.6f * (180.0f - mHateAttTime) / 180.0f, 0.05f), 1.0f);
         }
-        if (CheckCondition(0x800) && mOwner != 0) {
+        if (CheckCondition(COND_HATE) && mOwner != 0) {
             if (mOwner->mAIData.GetTarget() != 0 && mOwner->mAIData.GetTarget()->mStatus.FindBuffSP(0x44) != 0) {
                 int rate = mOwner->mAIData.GetTarget()->mStatus.CalcBuffSPTotal(0x44, -1);
                 speed = MIN(MAX(speed - 0.1f * rate / 100.0f, 0.05f), 1.0f);
             }
         }
     }
-    if (CheckCondition(0x1000000)) {
+    if (CheckCondition(COND_STOP)) {
         speed = 0.05f;
     }
     return speed;
@@ -524,21 +524,21 @@ float CharaStatus::GetMotionSpeedRate() const {
 
 // 0x8012DD70
 void CharaStatus::SetDead() {
-    if (CheckCondition(0x20)) {
+    if (CheckCondition(COND_DEAD)) {
         return;
     }
     mHP = 0.0f;
-    if (CheckCondition(0x100)) {
+    if (CheckCondition(COND_SHADE)) {
         mOwner->EndBetray();
     }
-    if (CheckCondition(0x10000)) {
+    if (CheckCondition(COND_CHARM)) {
         mOwner->EndBetray2();
     }
-    if (CheckCondition(0x40)) {
+    if (CheckCondition(COND_STONE)) {
         mOwner->EndStone();
     }
     ClearCondition(0xFFFFFFFF);
-    mCondition |= 0x20;
+    mCondition |= COND_DEAD;
     if (mUnk300 <= 0 && mLife > 0) {
         mLife--;
     }
@@ -556,14 +556,14 @@ void CharaStatus::ApplyDamage(int damage, unsigned int condition, const db::Skil
     int show = 0;
     int time = 0;
     if (skill != 0) {
-        recover = skill->mType == 2;
+        recover = skill->mType == db::Skill::TYPE_RECOVER;
         time = skill->mCondition.mTime;
-        flag8 = (skill->mFlags & 0x100) == 0x100;
-        flag9 = (skill->mFlags & 0x200) == 0x200;
-        show = (skill->mFlags & 0x200000) != 0x200000;
+        flag8 = (skill->mFlags & db::Skill::FLAG_INSTANT_CONDITION) == db::Skill::FLAG_INSTANT_CONDITION;
+        flag9 = (skill->mFlags & db::Skill::FLAG_PERMANENT_CONDITION) == db::Skill::FLAG_PERMANENT_CONDITION;
+        show = (skill->mFlags & db::Skill::FLAG_NO_CONDITION_POPUP) != db::Skill::FLAG_NO_CONDITION_POPUP;
     }
-    if (!CheckCondition(0x1000) || (skill != 0 && IsHealMagic(skill))) {
-        if (!recover && (condition & 0x20) == 0x20 && flag8) {
+    if (!CheckCondition(COND_INVINCIBLE) || (skill != 0 && IsHealMagic(skill))) {
+        if (!recover && (condition & COND_DEAD) == COND_DEAD && flag8) {
             mHP = 0.0f;
         } else {
             mHP -= damage;
@@ -578,13 +578,13 @@ void CharaStatus::ApplyDamage(int damage, unsigned int condition, const db::Skil
     if (change != 0 && mOwner != 0 && GameTask::Order() != 0 && GameTask::Order()->IsBattle() &&
         BattleTask::Order() != 0) {
         if (change > 0) {
-            if (mOwner->mType == 2) {
+            if (mOwner->mType == CharaTask::TYPE_ENEMY) {
                 BattleTask::instance_->AddLogEvent(8, mOwner, 0, 0);
             } else {
                 BattleTask::instance_->AddLogEvent(9, mOwner, 0, 0);
             }
         } else if (change < 0) {
-            if (mOwner->mType == 2) {
+            if (mOwner->mType == CharaTask::TYPE_ENEMY) {
                 BattleTask::instance_->AddLogEvent(10, mOwner, 0, 0);
             } else {
                 BattleTask::instance_->AddLogEvent(11, mOwner, 0, 0);
@@ -632,8 +632,10 @@ void CharaStatus::ApplyBufferedSkill(const db::SkillBase* skill) {
     if (IsHealMagic(skill)) {
         recover = 1;
     }
-    SetConditionChange(skill->mCondition.mFlags, skill->mCondition.mTime, recover, 0, (skill->mFlags & 0x100) == 0x100,
-                       (skill->mFlags & 0x200) == 0x200, (skill->mFlags & 0x200000) != 0x200000);
+    SetConditionChange(skill->mCondition.mFlags, skill->mCondition.mTime, recover, 0,
+                       (skill->mFlags & db::Skill::FLAG_INSTANT_CONDITION) == db::Skill::FLAG_INSTANT_CONDITION,
+                       (skill->mFlags & db::Skill::FLAG_PERMANENT_CONDITION) == db::Skill::FLAG_PERMANENT_CONDITION,
+                       (skill->mFlags & db::Skill::FLAG_NO_CONDITION_POPUP) != db::Skill::FLAG_NO_CONDITION_POPUP);
 }
 
 // 0x8012E534
@@ -644,10 +646,10 @@ bool CharaStatus::IsInvincible() const {
 // The controls 13 and 14 keep the MP from rising. Inlined in 0x8012E540, the name is descriptive.
 static inline bool IsFree(const CharaTask* chara) {
     bool free = true;
-    if (chara->mCtrlMode == 6) {
+    if (chara->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM) {
         switch (chara->mCtrlModeSub) {
-            case 13:
-            case 14:
+            case CharaTask::CTRL_SUB_CHARGE:
+            case CharaTask::CTRL_SUB_CHARGE_ATTACK:
                 free = false;
                 break;
         }
@@ -657,7 +659,7 @@ static inline bool IsFree(const CharaTask* chara) {
 
 // 0x8012E540
 void CharaStatus::Update() {
-    if (!CheckCondition(0x1000) && (mCondition & 0x20) != 0x20 && mOwner != 0 && !mOwner->mRemote) {
+    if (!CheckCondition(COND_INVINCIBLE) && (mCondition & COND_DEAD) != COND_DEAD && mOwner != 0 && !mOwner->mRemote) {
         mHP += mBaseParam.mMaxHP * mBaseParam.mHPRecovery / 30.0f;
         if (mHP < 1.0f) {
             CharaTask* attacker = 0;
@@ -687,8 +689,8 @@ void CharaStatus::Update() {
             mHP = MIN(mHP, mBaseParam.mMaxHP);
         }
     }
-    if (!CheckCondition(0x20) && !CheckCondition(0x4000000)) {
-        if (mOwner != 0 && mOwner->mType == 0) {
+    if (!CheckCondition(COND_DEAD) && !CheckCondition(COND_NO_SKILL_GAUGE)) {
+        if (mOwner != 0 && mOwner->mType == CharaTask::TYPE_PLAYER) {
             if (mOwner->mAIData.mBattleMode != 0 && IsFree(mOwner)) {
                 float rate = BattleTask::Order() != 0 ? BattleTask::instance_->GetPlayerMPRecoveryRate(mOwner) : 1.0f;
                 if (FindBuffSP(5) != 0) {
@@ -710,45 +712,45 @@ void CharaStatus::Update() {
         int bit = 1 << i;
         if (CheckCondition(bit) && mConditionTimes[i] > 0) {
             mConditionTimes[i]--;
-            if (mOwner != 0 && mOwner->mType == 0) {
-                if (Config::instance_->mKeyInput.IsShaken(0x22) && (bit & 0x80) == bit) {
+            if (mOwner != 0 && mOwner->mType == CharaTask::TYPE_PLAYER) {
+                if (Config::instance_->mKeyInput.IsShaken(0x22) && (bit & COND_PARALYSIS) == bit) {
                     mConditionTimes[i] -= 4;
                 }
                 mConditionTimes[i] = MAX(mConditionTimes[i], 0);
             }
             if (mConditionTimes[i] == 0) {
                 ClearCondition(1 << i);
-                if ((bit & 1) == bit) {
+                if ((bit & COND_POISON) == bit) {
                     atn::Vector3 direction(0.0f, 0.0f, -0.001f);
                     direction.Transform(atn::RotMatrixY(mOwner->mRotation.y));
                     mOwner->SetDead();
                     mOwner->StartKnockdown(direction, -1, 0);
                 } else if ((bit & (1 << 31)) == bit) {
                     mOwner->StartBombDead();
-                } else if ((bit & 0x80) == bit) {
+                } else if ((bit & COND_PARALYSIS) == bit) {
                     mOwner->StartRestoreParalyzed();
-                } else if ((bit & 0x400000) == bit) {
+                } else if ((bit & COND_WEAK_POISON) == bit) {
                     mOwner->EndPoison();
-                } else if ((bit & 2) == bit) {
+                } else if ((bit & COND_CONFUSION) == bit) {
                     mOwner->StopPiyoEfp();
-                } else if ((bit & 0x8000) == bit) {
+                } else if ((bit & COND_BETOBETO) == bit) {
                     mOwner->EndBetobeto();
-                } else if ((bit & 4) == bit) {
+                } else if ((bit & COND_SILENCE) == bit) {
                     mOwner->EndSilence();
-                } else if ((bit & 0x10000) == bit) {
+                } else if ((bit & COND_CHARM) == bit) {
                     mOwner->EndBetray2();
-                } else if ((bit & 0x80000) == bit) {
+                } else if ((bit & COND_GUARD_BREAK) == bit) {
                     mOwner->EndDefenseDown();
                     mDefenseDownRate = 0.0f;
-                } else if ((bit & 0x400) == bit) {
+                } else if ((bit & COND_LEVEL_DOWN) == bit) {
                     mOwner->EndLevelDown();
-                } else if ((bit & 0x2000000) == bit) {
+                } else if ((bit & COND_SLIP) == bit) {
                     if (BattleTask::Order() != 0) {
                         BattleTask::Order()->StopSlipEfp(&mOwner->mModel);
                     }
                 }
             }
-            if ((bit & 0x400000) == bit && mConditionTimes[i] % 90 == 0) {
+            if ((bit & COND_WEAK_POISON) == bit && mConditionTimes[i] % 90 == 0) {
                 Battle::ApplyResult result;
                 result.mKind = 1;
                 result.mAmount = MAX(mBaseParam.mMaxHP / 20, 1);
@@ -768,7 +770,8 @@ void CharaStatus::Update() {
     }
     if (SkillEffectManager::GetInstance() != 0 && !SkillEffectManager::GetInstance()->IsDeletedTask() &&
         !SkillEffectManager::GetInstance()->IsFreezeTask() && HasTensionTime() &&
-        !(mOwner->mCtrlMode == 6 && mOwner->mCtrlModeSub == 0x84)) {
+        !(mOwner->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
+          mOwner->mCtrlModeSub == CharaTask::CTRL_SUB_OVERDRIVE)) {
         mTensionTime -= atn::RenderConfig::instance_->GetFrameStep();
     }
     db::wp::BuffSP* buff = mBuffSPs.begin();
@@ -782,7 +785,7 @@ void CharaStatus::Update() {
             buff++;
         }
     }
-    if (CheckCondition(0x800)) {
+    if (CheckCondition(COND_HATE)) {
         mHateAttTime += atn::RenderConfig::instance_->GetFrameStep();
     } else if (mHateAttLv > 0) {
         mHateAttRest -= atn::RenderConfig::instance_->GetFrameStep();
@@ -835,7 +838,7 @@ void CharaStatus::AddExplosion(float rate) {
     }
     int before = GetExplosionStage();
     float scale = 1.0f;
-    if (mOwner->HasBufferedSkill(0, 0x2000)) {
+    if (mOwner->HasBufferedSkill(0, db::Skill::FLAG_HASTE)) {
         scale *= 1.5f;
     }
     mExplosion = MIN(MAX(mExplosion + rate * scale, 0.0f), max - 0.1f);
@@ -868,7 +871,7 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
                                     int show) {
     unsigned int before = mCondition;
     if (damage > 0) {
-        ClearCondition(0x10);
+        ClearCondition(COND_SLEEP);
     }
     if (clear != 0) {
         if (permanent != 0 || (mPermanentCondition & condition) == 0) {
@@ -886,10 +889,10 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
     }
     int change = 0;
     unsigned int immune = mImmuneCondition | mSkillImmuneCondition;
-    if ((before & 0x20) == 0x20 && (mCondition & 0x20) != 0x20) {
+    if ((before & COND_DEAD) == COND_DEAD && (mCondition & COND_DEAD) != COND_DEAD) {
         mOwner->SetTaskPause(0);
-        mOwner->mActionMode = 0;
-        if (mOwner->mType == 0) {
+        mOwner->mActionMode = CharaTask::ACTION_MODE_NORMAL;
+        if (mOwner->mType == CharaTask::TYPE_PLAYER) {
             mOwner->StartRevival(45);
         } else {
             mOwner->StartRevival(15);
@@ -898,237 +901,244 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
             mUnk300--;
         }
     }
-    if ((before & 0x20) != 0x20 && (mCondition & 0x20) == 0x20) {
-        mCondition &= ~0x20;
+    if ((before & COND_DEAD) != COND_DEAD && (mCondition & COND_DEAD) == COND_DEAD) {
+        mCondition &= ~COND_DEAD;
         SetDead();
     }
-    if ((before & 1) == 1 && (mCondition & 1) != 1) {
+    if ((before & COND_POISON) == COND_POISON && (mCondition & COND_POISON) != COND_POISON) {
         mOwner->EndDoom();
-    } else if ((before & 1) != 1 && (mCondition & 1) == 1) {
-        if ((immune & 1) == 0 && mOwner->GetBoss() != 1) {
+    } else if ((before & COND_POISON) != COND_POISON && (mCondition & COND_POISON) == COND_POISON) {
+        if ((immune & COND_POISON) == 0 && mOwner->GetBoss() != 1) {
             if (a != 0) {
-                SetConditionWithTime(1, 1, permanent);
+                SetConditionWithTime(COND_POISON, 1, permanent);
             } else {
-                SetConditionWithTime(1, time > 0 ? time : 900, permanent);
+                SetConditionWithTime(COND_POISON, time > 0 ? time : 900, permanent);
             }
             mOwner->StartDoom();
             if (show != 0) {
-                BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), 1);
+                BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), COND_POISON);
             }
             change = 1;
         } else {
-            ClearCondition(1);
+            ClearCondition(COND_POISON);
             change = -1;
         }
     }
-    if ((before & 0x400000) == 0x400000 && (mCondition & 0x400000) != 0x400000) {
+    if ((before & COND_WEAK_POISON) == COND_WEAK_POISON && (mCondition & COND_WEAK_POISON) != COND_WEAK_POISON) {
         mOwner->EndPoison();
-    } else if ((before & 0x400000) != 0x400000 && (mCondition & 0x400000) == 0x400000) {
-        if ((immune & 0x400001) == 0) {
-            SetConditionWithTime(0x400000, time > 0 ? time : 900, permanent);
+    } else if ((before & COND_WEAK_POISON) != COND_WEAK_POISON && (mCondition & COND_WEAK_POISON) == COND_WEAK_POISON) {
+        if ((immune & (COND_POISON | COND_WEAK_POISON)) == 0) {
+            SetConditionWithTime(COND_WEAK_POISON, time > 0 ? time : 900, permanent);
             mOwner->StartPoison();
             if (show != 0) {
-                BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), 0x400000);
+                BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), COND_WEAK_POISON);
             }
             change = 1;
         } else {
-            ClearCondition(0x400000);
+            ClearCondition(COND_WEAK_POISON);
             change = -1;
         }
     }
-    if ((before & 0x8000) == 0x8000 && (mCondition & 0x8000) != 0x8000) {
+    if ((before & COND_BETOBETO) == COND_BETOBETO && (mCondition & COND_BETOBETO) != COND_BETOBETO) {
         mOwner->EndBetobeto();
-    } else if ((before & 0x8000) != 0x8000 && (mCondition & 0x8000) == 0x8000) {
-        if ((immune & 0x8000) == 0) {
-            SetConditionWithTime(0x8000, time > 0 ? time : 300, permanent);
+    } else if ((before & COND_BETOBETO) != COND_BETOBETO && (mCondition & COND_BETOBETO) == COND_BETOBETO) {
+        if ((immune & COND_BETOBETO) == 0) {
+            SetConditionWithTime(COND_BETOBETO, time > 0 ? time : 300, permanent);
             mOwner->StartBetobeto();
             if (show != 0) {
-                BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), 0x8000);
+                BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), COND_BETOBETO);
             }
             change = 1;
         } else {
-            ClearCondition(0x8000);
+            ClearCondition(COND_BETOBETO);
             change = -1;
         }
     }
-    if ((before & 0x100) == 0x100 && (mCondition & 0x100) != 0x100) {
+    if ((before & COND_SHADE) == COND_SHADE && (mCondition & COND_SHADE) != COND_SHADE) {
         mOwner->EndBetray();
-    } else if ((before & 0x100) != 0x100 && (mCondition & 0x100) == 0x100) {
-        if ((immune & 0x100) == 0 && (mCondition & 0x40) != 0x40 && (mCondition & 0x10000) != 0x10000 &&
-            (mCondition & 0x10) != 0x10 && !mOwner->IsPlayer()) {
-            if (mOwner->GetType() == 2) {
+    } else if ((before & COND_SHADE) != COND_SHADE && (mCondition & COND_SHADE) == COND_SHADE) {
+        if ((immune & COND_SHADE) == 0 && (mCondition & COND_STONE) != COND_STONE &&
+            (mCondition & COND_CHARM) != COND_CHARM &&
+            (mCondition & COND_SLEEP) != COND_SLEEP && !mOwner->IsPlayer()) {
+            if (mOwner->GetType() == CharaTask::TYPE_ENEMY) {
                 mOwner->StartBetray(0);
                 change = 1;
-            } else if (mOwner->IsPlayer() || mOwner->GetType() == 3) {
+            } else if (mOwner->IsPlayer() || mOwner->GetType() == CharaTask::TYPE_FRIEND) {
                 mOwner->StartBetray(1);
                 change = 1;
             }
             if (show != 0) {
-                BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), 0x100);
+                BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), COND_SHADE);
             }
         } else {
-            ClearCondition(0x100);
+            ClearCondition(COND_SHADE);
             change = -1;
         }
     }
-    if ((before & 0x40) == 0x40 && (mCondition & 0x40) != 0x40) {
+    if ((before & COND_STONE) == COND_STONE && (mCondition & COND_STONE) != COND_STONE) {
         mOwner->EndStone();
-    } else if ((before & 0x40) != 0x40 && (mCondition & 0x40) == 0x40) {
-        if ((immune & 0x40) == 0) {
+    } else if ((before & COND_STONE) != COND_STONE && (mCondition & COND_STONE) == COND_STONE) {
+        if ((immune & COND_STONE) == 0) {
             if (a != 0) {
                 mOwner->StartStone(1);
             } else {
                 mOwner->StartStoneTimer();
             }
             if (show != 0) {
-                BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), 0x40);
+                BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), COND_STONE);
             }
             change = 1;
         } else {
-            ClearCondition(0x40);
+            ClearCondition(COND_STONE);
             change = -1;
         }
     }
-    if ((before & 0x80) == 0x80 && (mCondition & 0x80) != 0x80) {
+    if ((before & COND_PARALYSIS) == COND_PARALYSIS && (mCondition & COND_PARALYSIS) != COND_PARALYSIS) {
         mOwner->StartRestoreParalyzed();
-    } else if (clear == 0 && (condition & 0x80) == 0x80) {
-        if ((immune & 0x80) == 0 && (mCondition & 0x40) != 0x40 && (mCondition & 0x100) != 0x100 &&
-            (mCondition & 0x4000) != 0x4000 &&
-            (mCondition & 0x10000) != 0x10000 && (mCondition & 0x10) != 0x10) {
-            SetConditionWithTime(0x80, time > 0 ? time : 150, permanent);
-            if ((before & 0x80) != 0x80) {
+    } else if (clear == 0 && (condition & COND_PARALYSIS) == COND_PARALYSIS) {
+        if ((immune & COND_PARALYSIS) == 0 && (mCondition & COND_STONE) != COND_STONE &&
+            (mCondition & COND_SHADE) != COND_SHADE &&
+            (mCondition & COND_DIZZY) != COND_DIZZY &&
+            (mCondition & COND_CHARM) != COND_CHARM && (mCondition & COND_SLEEP) != COND_SLEEP) {
+            SetConditionWithTime(COND_PARALYSIS, time > 0 ? time : 150, permanent);
+            if ((before & COND_PARALYSIS) != COND_PARALYSIS) {
                 mOwner->StartParalyzed();
             }
-            if ((before & 0x80) != 0x80 && show != 0) {
-                BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), 0x80);
+            if ((before & COND_PARALYSIS) != COND_PARALYSIS && show != 0) {
+                BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), COND_PARALYSIS);
             }
             change = 1;
         } else {
-            ClearCondition(0x80);
+            ClearCondition(COND_PARALYSIS);
             change = -1;
         }
     }
-    if ((before & 0x10000) == 0x10000 && (mCondition & 0x10000) != 0x10000) {
+    if ((before & COND_CHARM) == COND_CHARM && (mCondition & COND_CHARM) != COND_CHARM) {
         mOwner->EndBetray2();
-    } else if ((before & 0x10000) != 0x10000 && (mCondition & 0x10000) == 0x10000) {
-        if ((immune & 0x10000) == 0 && (mCondition & 0x40) != 0x40 && (mCondition & 0x100) != 0x100 &&
-            (mCondition & 0x4000) != 0x4000 && (mCondition & 0x80) != 0x80 && (mCondition & 0x10) != 0x10) {
-            if (mOwner->mType == 2) {
+    } else if ((before & COND_CHARM) != COND_CHARM && (mCondition & COND_CHARM) == COND_CHARM) {
+        if ((immune & COND_CHARM) == 0 && (mCondition & COND_STONE) != COND_STONE &&
+            (mCondition & COND_SHADE) != COND_SHADE &&
+            (mCondition & COND_DIZZY) != COND_DIZZY && (mCondition & COND_PARALYSIS) != COND_PARALYSIS &&
+            (mCondition & COND_SLEEP) != COND_SLEEP) {
+            if (mOwner->mType == CharaTask::TYPE_ENEMY) {
                 mOwner->StartBetray2(0);
                 change = 1;
-            } else if (mOwner->mType == 0 || mOwner->mType == 3) {
+            } else if (mOwner->mType == CharaTask::TYPE_PLAYER || mOwner->mType == CharaTask::TYPE_FRIEND) {
                 mOwner->StartBetray2(1);
                 change = 1;
             }
             if (show != 0) {
-                BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), 0x10000);
+                BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), COND_CHARM);
             }
         } else {
-            ClearCondition(0x10000);
+            ClearCondition(COND_CHARM);
             change = -1;
         }
     }
-    if ((before & 0x10) == 0x10 && (mCondition & 0x10) != 0x10) {
-        if (mOwner->mCtrlMode == 6 && mOwner->mCtrlModeSub == 0x6A) {
+    if ((before & COND_SLEEP) == COND_SLEEP && (mCondition & COND_SLEEP) != COND_SLEEP) {
+        if (mOwner->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM && mOwner->mCtrlModeSub == CharaTask::CTRL_SUB_SLEEP) {
             mOwner->StartRestoreSleep();
         }
-    } else if ((before & 0x10) != 0x10 && (mCondition & 0x10) == 0x10) {
-        if ((immune & 0x10) == 0) {
+    } else if ((before & COND_SLEEP) != COND_SLEEP && (mCondition & COND_SLEEP) == COND_SLEEP) {
+        if ((immune & COND_SLEEP) == 0) {
             mOwner->StartSleep();
             if (show != 0) {
-                BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), 0x10);
+                BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), COND_SLEEP);
             }
             change = 1;
         } else {
-            ClearCondition(0x10);
+            ClearCondition(COND_SLEEP);
             change = -1;
         }
     }
-    if ((before & 0x4000) == 0x4000 && (mCondition & 0x4000) != 0x4000) {
+    if ((before & COND_DIZZY) == COND_DIZZY && (mCondition & COND_DIZZY) != COND_DIZZY) {
         mOwner->StartRestorePiyo();
-    } else if ((before & 0x4000) != 0x4000 && (mCondition & 0x4000) == 0x4000) {
-        if ((immune & 0x4000) == 0 && (mCondition & 0x40) != 0x40 && (mCondition & 0x100) != 0x100 &&
-            (mCondition & 0x10000) != 0x10000 && (mCondition & 0x80) != 0x80 && (mCondition & 0x10) != 0x10) {
+    } else if ((before & COND_DIZZY) != COND_DIZZY && (mCondition & COND_DIZZY) == COND_DIZZY) {
+        if ((immune & COND_DIZZY) == 0 && (mCondition & COND_STONE) != COND_STONE &&
+            (mCondition & COND_SHADE) != COND_SHADE &&
+            (mCondition & COND_CHARM) != COND_CHARM && (mCondition & COND_PARALYSIS) != COND_PARALYSIS &&
+            (mCondition & COND_SLEEP) != COND_SLEEP) {
             if (show != 0) {
-                BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), 0x4000);
+                BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), COND_DIZZY);
             }
             change = 1;
         } else {
-            ClearCondition(0x4000);
+            ClearCondition(COND_DIZZY);
             change = -1;
         }
     }
-    if ((before & 0x20000) == 0x20000 && (mCondition & 0x20000) != 0x20000) {
-    } else if ((before & 0x20000) != 0x20000 && (mCondition & 0x20000) == 0x20000) {
-        if ((immune & 0x20000) == 0) {
+    if ((before & COND_PSYCHO) == COND_PSYCHO && (mCondition & COND_PSYCHO) != COND_PSYCHO) {
+    } else if ((before & COND_PSYCHO) != COND_PSYCHO && (mCondition & COND_PSYCHO) == COND_PSYCHO) {
+        if ((immune & COND_PSYCHO) == 0) {
             change = 1;
         } else {
-            ClearCondition(0x20000);
+            ClearCondition(COND_PSYCHO);
             change = -1;
         }
     }
-    if ((before & 4) == 4 && (mCondition & 4) != 4) {
+    if ((before & COND_SILENCE) == COND_SILENCE && (mCondition & COND_SILENCE) != COND_SILENCE) {
         mOwner->EndSilence();
-    } else if ((before & 4) != 4 && (mCondition & 4) == 4) {
-        if ((immune & 4) == 0) {
-            SetConditionWithTime(4, time > 0 ? time : 600, permanent);
+    } else if ((before & COND_SILENCE) != COND_SILENCE && (mCondition & COND_SILENCE) == COND_SILENCE) {
+        if ((immune & COND_SILENCE) == 0) {
+            SetConditionWithTime(COND_SILENCE, time > 0 ? time : 600, permanent);
             mOwner->StartSilence();
             if (show != 0) {
-                BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), 4);
+                BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), COND_SILENCE);
             }
             change = 1;
         } else {
-            ClearCondition(4);
+            ClearCondition(COND_SILENCE);
             change = -1;
         }
     }
-    if ((before & 2) == 2 && (mCondition & 2) != 2) {
+    if ((before & COND_CONFUSION) == COND_CONFUSION && (mCondition & COND_CONFUSION) != COND_CONFUSION) {
         mOwner->EndSilence();
-    } else if ((before & 2) != 2 && (mCondition & 2) == 2) {
-        if ((immune & 2) == 0) {
-            SetConditionWithTime(2, time > 0 ? time : 450, permanent);
+    } else if ((before & COND_CONFUSION) != COND_CONFUSION && (mCondition & COND_CONFUSION) == COND_CONFUSION) {
+        if ((immune & COND_CONFUSION) == 0) {
+            SetConditionWithTime(COND_CONFUSION, time > 0 ? time : 450, permanent);
             mOwner->PlayPiyoEfp();
             if (show != 0) {
-                BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), 2);
+                BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), COND_CONFUSION);
             }
             change = 1;
         } else {
-            ClearCondition(2);
+            ClearCondition(COND_CONFUSION);
             change = -1;
         }
     }
-    if ((before & 8) == 8 && (mCondition & 8) != 8) {
-    } else if ((before & 8) != 8 && (mCondition & 8) == 8) {
-        if ((immune & 8) == 0) {
-            SetConditionWithTime(8, time > 0 ? time : 600, permanent);
-            if (show != 0 && ((before & 0x400) == 0x400 || (mCondition & 0x400) != 0x400)) {
-                BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), 8);
+    if ((before & COND_SLOW) == COND_SLOW && (mCondition & COND_SLOW) != COND_SLOW) {
+    } else if ((before & COND_SLOW) != COND_SLOW && (mCondition & COND_SLOW) == COND_SLOW) {
+        if ((immune & COND_SLOW) == 0) {
+            SetConditionWithTime(COND_SLOW, time > 0 ? time : 600, permanent);
+            if (show != 0 &&
+                ((before & COND_LEVEL_DOWN) == COND_LEVEL_DOWN || (mCondition & COND_LEVEL_DOWN) != COND_LEVEL_DOWN)) {
+                BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), COND_SLOW);
             }
             change = 1;
         } else {
-            ClearCondition(8);
+            ClearCondition(COND_SLOW);
             change = -1;
         }
     }
-    if ((before & 0x200) == 0x200 && (mCondition & 0x200) != 0x200) {
-    } else if ((before & 0x200) != 0x200 && (mCondition & 0x200) == 0x200) {
-        if ((immune & 0x208) == 0) {
-            SetConditionWithTime(0x200, time > 0 ? time : 600, permanent);
+    if ((before & COND_WEAK_SLOW) == COND_WEAK_SLOW && (mCondition & COND_WEAK_SLOW) != COND_WEAK_SLOW) {
+    } else if ((before & COND_WEAK_SLOW) != COND_WEAK_SLOW && (mCondition & COND_WEAK_SLOW) == COND_WEAK_SLOW) {
+        if ((immune & (COND_SLOW | COND_WEAK_SLOW)) == 0) {
+            SetConditionWithTime(COND_WEAK_SLOW, time > 0 ? time : 600, permanent);
             if (show != 0) {
-                BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), 0x200);
+                BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), COND_WEAK_SLOW);
             }
             change = 1;
         } else {
-            ClearCondition(0x200);
+            ClearCondition(COND_WEAK_SLOW);
             change = -1;
         }
     }
-    if ((before & 0x80000) == 0x80000 && (mCondition & 0x80000) != 0x80000) {
+    if ((before & COND_GUARD_BREAK) == COND_GUARD_BREAK && (mCondition & COND_GUARD_BREAK) != COND_GUARD_BREAK) {
         mOwner->EndDefenseDown();
-    } else if ((before & 0x80000) != 0x80000 && (mCondition & 0x80000) == 0x80000) {
-        if ((immune & 0x80000) == 0) {
+    } else if ((before & COND_GUARD_BREAK) != COND_GUARD_BREAK && (mCondition & COND_GUARD_BREAK) == COND_GUARD_BREAK) {
+        if ((immune & COND_GUARD_BREAK) == 0) {
             BattleTask::Order()->PlayDefenseDownStartEfp(mOwner, &mOwner->mModel);
-            SetConditionWithTime(0x80000, time > 0 ? time : 600, permanent);
+            SetConditionWithTime(COND_GUARD_BREAK, time > 0 ? time : 600, permanent);
             mOwner->StartDefenseDown();
             if (permanent != 0) {
                 mDefenseDownRate = 0.2f;
@@ -1136,81 +1146,84 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
                 mDefenseDownRate = 0.1f;
             }
         } else {
-            ClearCondition(0x80000);
+            ClearCondition(COND_GUARD_BREAK);
             mDefenseDownRate = 0.0f;
         }
     }
-    if ((before & 0x40000) == 0x40000 && (mCondition & 0x40000) != 0x40000) {
-    } else if ((before & 0x40000) != 0x40000 && (mCondition & 0x40000) == 0x40000) {
-        if ((immune & 0x40000) == 0) {
+    if ((before & COND_SHIELD_BREAK) == COND_SHIELD_BREAK && (mCondition & COND_SHIELD_BREAK) != COND_SHIELD_BREAK) {
+    } else if ((before & COND_SHIELD_BREAK) != COND_SHIELD_BREAK &&
+               (mCondition & COND_SHIELD_BREAK) == COND_SHIELD_BREAK) {
+        if ((immune & COND_SHIELD_BREAK) == 0) {
             BattleTask::Order()->PlayDefenseDownStartEfp(mOwner, &mOwner->mModel);
             if (show != 0) {
-                BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), 0x40000);
+                BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), COND_SHIELD_BREAK);
             }
-            SetConditionWithTime(0x40000, -1, permanent);
+            SetConditionWithTime(COND_SHIELD_BREAK, -1, permanent);
             change = 1;
         } else {
-            ClearCondition(0x40000);
+            ClearCondition(COND_SHIELD_BREAK);
             change = -1;
         }
     }
-    if ((before & 0x400) == 0x400 && (mCondition & 0x400) != 0x400) {
+    if ((before & COND_LEVEL_DOWN) == COND_LEVEL_DOWN && (mCondition & COND_LEVEL_DOWN) != COND_LEVEL_DOWN) {
         mOwner->EndLevelDown();
-    } else if ((before & 0x400) != 0x400 && (mCondition & 0x400) == 0x400) {
-        if ((immune & 0x400) == 0) {
-            SetConditionWithTime(0x400, time > 0 ? time : 600, permanent);
+    } else if ((before & COND_LEVEL_DOWN) != COND_LEVEL_DOWN && (mCondition & COND_LEVEL_DOWN) == COND_LEVEL_DOWN) {
+        if ((immune & COND_LEVEL_DOWN) == 0) {
+            SetConditionWithTime(COND_LEVEL_DOWN, time > 0 ? time : 600, permanent);
             mOwner->StartLevelDown();
-            if (show != 0 && ((before & 0x1000000) == 0x1000000 || (mCondition & 0x1000000) != 0x1000000)) {
-                BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), 0x400);
+            if (show != 0 && ((before & COND_STOP) == COND_STOP || (mCondition & COND_STOP) != COND_STOP)) {
+                BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), COND_LEVEL_DOWN);
             }
             change = 1;
         } else {
-            ClearCondition(0x400);
+            ClearCondition(COND_LEVEL_DOWN);
             change = -1;
         }
     }
-    if ((before & 0x1000000) == 0x1000000 && (mCondition & 0x1000000) != 0x1000000) {
-    } else if ((before & 0x1000000) != 0x1000000 && (mCondition & 0x1000000) == 0x1000000) {
-        if ((immune & 0x1000000) == 0) {
-            SetConditionWithTime(0x1000000, time > 0 ? time : 240, permanent);
+    if ((before & COND_STOP) == COND_STOP && (mCondition & COND_STOP) != COND_STOP) {
+    } else if ((before & COND_STOP) != COND_STOP && (mCondition & COND_STOP) == COND_STOP) {
+        if ((immune & COND_STOP) == 0) {
+            SetConditionWithTime(COND_STOP, time > 0 ? time : 240, permanent);
             if (show != 0) {
-                BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), 0x1000000);
+                BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), COND_STOP);
             }
             change = 1;
         } else {
-            ClearCondition(0x1000000);
+            ClearCondition(COND_STOP);
             change = -1;
         }
     }
-    if ((before & 0x800000) == 0x800000 && (mCondition & 0x800000) != 0x800000) {
-    } else if ((before & 0x800000) != 0x800000 && (mCondition & 0x800000) == 0x800000) {
-        if ((immune & 0x800008) == 0) {
-            SetConditionWithTime(0x800000, time > 0 ? time : 600, permanent);
-            if (show != 0 && ((before & 0x1000000) == 0x1000000 || (mCondition & 0x1000000) != 0x1000000)) {
-                BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), 0x800000);
+    if ((before & COND_GATHERING_SLOW) == COND_GATHERING_SLOW &&
+        (mCondition & COND_GATHERING_SLOW) != COND_GATHERING_SLOW) {
+    } else if ((before & COND_GATHERING_SLOW) != COND_GATHERING_SLOW &&
+               (mCondition & COND_GATHERING_SLOW) == COND_GATHERING_SLOW) {
+        if ((immune & (COND_SLOW | COND_GATHERING_SLOW)) == 0) {
+            SetConditionWithTime(COND_GATHERING_SLOW, time > 0 ? time : 600, permanent);
+            if (show != 0 && ((before & COND_STOP) == COND_STOP || (mCondition & COND_STOP) != COND_STOP)) {
+                BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), COND_GATHERING_SLOW);
             }
             change = 1;
         } else {
-            ClearCondition(0x800000);
+            ClearCondition(COND_GATHERING_SLOW);
             change = -1;
         }
     }
-    if ((before & 0x2000000) == 0x2000000 && (mCondition & 0x2000000) != 0x2000000) {
+    if ((before & COND_SLIP) == COND_SLIP && (mCondition & COND_SLIP) != COND_SLIP) {
         if (BattleTask::Order() != 0) {
             BattleTask::Order()->StopSlipEfp(&mOwner->mModel);
         }
-    } else if ((before & 0x2000000) != 0x2000000 && (mCondition & 0x2000000) == 0x2000000) {
-        if ((immune & 0x2000000) == 0) {
+    } else if ((before & COND_SLIP) != COND_SLIP && (mCondition & COND_SLIP) == COND_SLIP) {
+        if ((immune & COND_SLIP) == 0) {
             if (BattleTask::Order() != 0) {
                 BattleTask::Order()->PlaySlipEfp(&mOwner->mModel, &mOwner->mModel, mOwner->GetConditionEffScale());
             }
-            SetConditionWithTime(0x2000000, time > 0 ? time : 240, permanent);
+            SetConditionWithTime(COND_SLIP, time > 0 ? time : 240, permanent);
             if (show != 0) {
-                BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), 0x2000000);
+                BattleTask::Order()->PopupCondition(mOwner->GetCapsuleCenter(), COND_SLIP);
             }
             change = 1;
         } else {
-            ClearCondition(0x2000000);
+            ClearCondition(COND_SLIP);
             change = -1;
         }
     }
@@ -1344,7 +1357,7 @@ int CharaStatus::CalcLevel(int a) const {
         level += GameTask::Order()->GetDungeonLevel(true);
     }
     if (db::GetGrowthCurve(mOwner->GetParam()->mGrowthCurveId) != 0) {
-        if (mOwner->mBoss == 1 || mOwner->GetParam()->CheckParamFlag(0x20000)) {
+        if (mOwner->mBoss == 1 || mOwner->GetParam()->CheckParamFlag(CharaParamBase::FLAG_BOSS_LEVEL)) {
             level += Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelAddBoss;
         } else {
             level += Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelAdd;
@@ -1361,7 +1374,7 @@ int CharaStatus::CalcLevel(int a) const {
             }
         }
     }
-    if (gManager2 == 0 && mOwner != 0 && mOwner->mType == 2) {
+    if (gManager2 == 0 && mOwner != 0 && mOwner->mType == CharaTask::TYPE_ENEMY) {
         if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(283) == 0) {
             level = MIN(69, MAX(1, level));
         } else {
@@ -1684,14 +1697,15 @@ CharaParamBase CharaStatus::CalcEquipParam(int playerType, int kind0, int slot0,
         return param;
     }
     param = *base;
-    CalcLevelParam(&param, param.mLv + (int)mGrowth.mLv, mLevelOffset - (CheckCondition(0x400) ? 3 : 0), base->mGrowthCurveId);
+    CalcLevelParam(&param, param.mLv + (int)mGrowth.mLv, mLevelOffset - (CheckCondition(COND_LEVEL_DOWN) ? 3 : 0),
+                   base->mGrowthCurveId);
     param.mMaxHP += (int)mGrowth.mMaxHP;
     param.mAtk += mGrowth.mAtk;
     param.mMAtk += mGrowth.mMAtk;
     param.mDef += mGrowth.mDef;
     param.mMDef += mGrowth.mMDef;
     param.mAgi += mGrowth.mAgi;
-    param.mLv = MAX(1, param.mLv + mLevelOffset - (CheckCondition(0x400) ? 3 : 0));
+    param.mLv = MAX(1, param.mLv + mLevelOffset - (CheckCondition(COND_LEVEL_DOWN) ? 3 : 0));
     const Inventory::Equipment& equipment = Inventory::instance_->mEquipment[playerType];
     if (playerType == 3) {
         int weapon0 = equipment.mWeapon[0].mNumber;

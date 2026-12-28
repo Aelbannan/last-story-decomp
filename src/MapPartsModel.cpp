@@ -31,13 +31,13 @@ void MapPartsModel::ParseOption(atn::CsvTab& csv) {
     do {
         if (strcmp(option, "") == 0) {
         } else if (strcmp(option, "INVERT") == 0) {
-            mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_80);
+            mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_INVERTED);
         } else if (strcmp(option, "OCCLUSION") == 0) {
-            mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_2);
+            mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_OCCLUDER);
         } else if (strcmp(option, "NO_SHADOW") == 0) {
-            mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_8);
+            mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_SHADOW_RECEIVER);
         } else if (strcmp(option, "SHADOW_RECEIVER") == 0) {
-            mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_8);
+            mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_SHADOW_RECEIVER);
         } else if (strcmp(option, "NO_CLOUD_MAP") == 0) {
             mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_200000);
         } else if (strcmp(option, "CLOUD_MAP") == 0) {
@@ -52,15 +52,15 @@ void MapPartsModel::ParseOption(atn::CsvTab& csv) {
             mCenterCamera = 1;
             mModel.mPriority = -1000.0f;
         } else if (strcmp(option, "REFLECT") == 0) {
-            mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_400);
+            mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_REFLECT);
         } else if (strcmp(option, "REFRACT") == 0) {
-            mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_800);
+            mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_REFRACT);
         } else if (strcmp(option, "FORCE_REFLECT") == 0) {
-            mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_400 | atn::ModelBase::ATTRIBUTE_1000);
+            mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_REFLECT | atn::ModelBase::ATTRIBUTE_FORCE_REFLECT);
         } else if (strcmp(option, "FORCE_REFRACT") == 0) {
-            mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_800 | atn::ModelBase::ATTRIBUTE_1000);
+            mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_REFRACT | atn::ModelBase::ATTRIBUTE_FORCE_REFLECT);
         } else if (strcmp(option, "PROJECTED_SHADOW") == 0) {
-            mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_8000);
+            mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_SHADOW_PROJ);
         } else if (strcmp(option, "OFF_RENDER_3D_OBJECT") == 0) {
             mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_1000000);
         } else if (strcmp(option, "POSITION") == 0) {

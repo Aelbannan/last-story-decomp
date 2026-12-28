@@ -417,22 +417,22 @@ void GimmickCommon::ReadModelAttributes(atn::ModelBase* model, atn::CsvTab* csv)
         if (strcmp(cell, "REFLECT") == 0) {
             mReflect = 1;
         } else if (strcmp(cell, "REFRACT") == 0) {
-            model->AddAttribute(atn::ModelBase::ATTRIBUTE_800 | atn::ModelBase::ATTRIBUTE_1000);
+            model->AddAttribute(atn::ModelBase::ATTRIBUTE_REFRACT | atn::ModelBase::ATTRIBUTE_FORCE_REFLECT);
         } else if (strcmp(cell, "SHADOW_CASTER") == 0) {
-            model->AddAttribute(atn::ModelBase::ATTRIBUTE_4);
+            model->AddAttribute(atn::ModelBase::ATTRIBUTE_SHADOW_CASTER);
         } else if (strcmp(cell, "SHADOW_CASTER_OFF") == 0) {
-            model->RemoveAttribute(atn::ModelBase::ATTRIBUTE_4);
+            model->RemoveAttribute(atn::ModelBase::ATTRIBUTE_SHADOW_CASTER);
         } else if (strcmp(cell, "SHADOW_RECEIVER") == 0) {
             model->AddAttribute(8);
         } else if (strcmp(cell, "SHADOW_RECEIVER_OFF") == 0) {
-            model->RemoveAttribute(8);
+            model->RemoveAttribute(atn::ModelBase::ATTRIBUTE_SHADOW_RECEIVER);
         } else if (strcmp(cell, "CLOUDMAP") == 0) {
             model->AddAttribute(0x100000);
         }
         cell = csv->GetNextCell();
     }
     if (mReflect != 0) {
-        model->AddAttribute(atn::ModelBase::ATTRIBUTE_400 | atn::ModelBase::ATTRIBUTE_1000);
+        model->AddAttribute(atn::ModelBase::ATTRIBUTE_REFLECT | atn::ModelBase::ATTRIBUTE_FORCE_REFLECT);
     }
 }
 

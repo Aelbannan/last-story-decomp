@@ -30,6 +30,13 @@ class Csv;
 // effect has the name of its file.
 class EnemyQuarkSecond : public EnemyTask {
 public:
+    // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
+    enum {
+        ACTION_MODE_LASER = 6, ACTION_MODE_SHOCK_WAVE = 7, ACTION_MODE_HOMING_SWORD = 8, ACTION_MODE_SWORD_ATTACK = 9,
+        ACTION_MODE_PIERCE = 10, ACTION_MODE_BARRIER = 11, ACTION_MODE_FALL = 12, ACTION_MODE_DOWN = 13,
+        ACTION_MODE_BURST = 14, ACTION_MODE_BULLET_RAIN = 15, ACTION_MODE_GATHERING_BURST = 16, ACTION_MODE_END = 17
+    };
+
     // Way of an attack that moves, sizeof 0x30. The constructor 0x80338D04 is made by the compiler. The
     // names of the type and the members are descriptive.
     struct AttackWay {

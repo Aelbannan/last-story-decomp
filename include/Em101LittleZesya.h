@@ -21,6 +21,12 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em101LittleZesya : public EnemyTask {
 public:
+    // Values of mActionMode from 8 on. Names descriptive, from the functions that start and update them.
+    enum {
+        ACTION_MODE_WARP_TO_GOAL = 8, ACTION_MODE_WARP_SLASH = 9, ACTION_MODE_HIGH_JUMP_ATTACK = 10,
+        ACTION_MODE_WARP = 11, ACTION_MODE_APPEAR = 12, ACTION_MODE_RECOVER = 13, ACTION_MODE_LIGHT_SWORD = 14
+    };
+
     // Action that starts after a number of frames, sizeof 0x14 (copied as a whole at 0x8025FD54).
     struct Reservation {
         int mAction;             // +0x00, 0: StartAction8, 1: StartHighJump, 2: StartWarpToPoint
@@ -58,7 +64,7 @@ public:
     void ReserveAction(const Reservation& reservation);  // 0x8025FE30, name descriptive: starts an action later
 
     // Inlined at 0x80256D04; the name is unknown.
-    bool IsUnk9() const { return mActionMode == 9 && mActionState == 1; }
+    bool IsUnk9() const { return mActionMode == ACTION_MODE_WARP_SLASH && mActionState == 1; }
 
     atn::LH_Binary mParamFile;                             // +0x14B0, constructed at 0x8025C9D0
     CharaTask* mTarget;                                    // +0x14B8, target, or the leader of the players

@@ -92,31 +92,31 @@ bool ShopIdentify::Query() {
 
 void ShopIdentify::LoopExecute() {
     switch (mState) {
-    case 0:
+    case STATE_OPEN:
         UpdateOpen();
         break;
-    case 1:
+    case STATE_CLOSE:
         UpdateClose();
         break;
-    case 2:
+    case STATE_MESSAGE:
         UpdateMessage();
         break;
-    case 3:
+    case STATE_QUESTION:
         UpdateQuestion();
         break;
-    case 4:
+    case STATE_TOP_MENU:
         UpdateTopMenu();
         break;
-    case 7:
+    case STATE_ITEM_LIST:
         UpdateItemList();
         break;
-    case 8:
+    case STATE_RESULT:
         UpdateResult();
         break;
-    case 5:
+    case STATE_SELL_LIST:
         UpdateSellList();
         break;
-    case 6:
+    case STATE_SELL_COUNT:
         UpdateSellCount();
         break;
     }
@@ -134,14 +134,14 @@ void ShopIdentify::Draw() {
     mIdentify->FreezeTask();
 
     switch (mState) {
-    case 4: {
+    case STATE_TOP_MENU: {
         mTopBase->MeltTask();
         char name[64];
         sprintf(name, "lw_list_text_select%02d", mMenuCursor);
         gMenuCommonTask->SetTextCursor(mTopBase, name, 0);
         break;
     }
-    case 7: {
+    case STATE_ITEM_LIST: {
         DrawItemList();
         if (mListCursor < (int)mEntries.size()) {
             DrawDetails(&mEntries[mListCursor], 1);
@@ -152,7 +152,7 @@ void ShopIdentify::Draw() {
         gMenuCommonTask->SetLayoutCursor(mIdentifyList[mListCursor - mListTop], 0, &rect, 0);
         break;
     }
-    case 8:
+    case STATE_RESULT:
         DrawItemList();
         if (mListCursor < (int)mEntries.size()) {
             Entry* entry = &mEntries[mListCursor];
@@ -160,14 +160,14 @@ void ShopIdentify::Draw() {
             DrawResult(entry);
         }
         break;
-    case 2:
-    case 3:
+    case STATE_MESSAGE:
+    case STATE_QUESTION:
         DrawLastState();
         break;
-    case 5:
+    case STATE_SELL_LIST:
         DrawSellSelect();
         break;
-    case 6:
+    case STATE_SELL_COUNT:
         DrawSellCount();
         break;
     }
@@ -189,7 +189,7 @@ void ShopIdentify::ChangeState(int state) {
         mRowNum = 3;
         break;
     case 7:
-        if (mLastState == 4) {
+        if (mLastState == STATE_TOP_MENU) {
             MakeList();
             mListCursor = 0;
             mListTop = 0;
@@ -198,8 +198,8 @@ void ShopIdentify::ChangeState(int state) {
         if (mEntries.empty()) {
             PlaySystemSe(11);
             ShowMessage(1, 11, 0);
-            mState = 4;
-            ChangeState(2);
+            mState = STATE_TOP_MENU;
+            ChangeState(STATE_MESSAGE);
         } else {
             mCursor = mListCursor;
             mTop = mListTop;
@@ -212,7 +212,7 @@ void ShopIdentify::ChangeState(int state) {
         mTop = mSellTop;
         mRowNum = ROW_MAX;
         MakeSellList();
-        if (mLastState == 4) {
+        if (mLastState == STATE_TOP_MENU) {
             mCursor = 0;
             mTop = 0;
             mSellCursor = 0;
@@ -221,8 +221,8 @@ void ShopIdentify::ChangeState(int state) {
         if (mSellItems.size() == 0) {
             PlaySystemSe(11);
             ShowMessage(1, 10, 0);
-            mState = 4;
-            ChangeState(2);
+            mState = STATE_TOP_MENU;
+            ChangeState(STATE_MESSAGE);
         }
         break;
     case 6:
@@ -249,20 +249,20 @@ void ShopIdentify::AcceptQuestion(int state) {
     Entry* entry = &mEntries[mListCursor];
     if (state == 3) {
         PlaySystemSe(28);
-        ChangeState(8);
+        ChangeState(STATE_RESULT);
         Inventory::instance_->SubMoney(entry->mPrice);
     } else if (state == 5) {
         SellItem(&mSellItems[mSellCursor], mCount);
         MakeSellList();
         PlaySystemSe(25);
-        ChangeState(5);
+        ChangeState(STATE_SELL_LIST);
     } else if (state == 4) {
         int next = SellIdentifiedItem(mListCursor, 1);
         PlaySystemSe(25);
         ChangeState(next);
     } else {
         PlaySystemSe(1);
-        ChangeState(7);
+        ChangeState(STATE_ITEM_LIST);
     }
 }
 
@@ -309,20 +309,20 @@ void ShopIdentify::UpdateTopMenu() {
         switch (mMenuCursor) {
         case 0:
             PlaySystemSe(1);
-            ChangeState(7);
+            ChangeState(STATE_ITEM_LIST);
             break;
         case 1:
             PlaySystemSe(1);
-            ChangeState(5);
+            ChangeState(STATE_SELL_LIST);
             break;
         case 2:
             PlaySystemSe(2);
-            ChangeState(1);
+            ChangeState(STATE_CLOSE);
             break;
         }
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         PlaySystemSe(2);
-        ChangeState(1);
+        ChangeState(STATE_CLOSE);
     }
 }
 
@@ -351,19 +351,19 @@ void ShopIdentify::UpdateItemList() {
         if (message == 0) {
             PlaySystemSe(1);
             ShowQuestion(1, 3, 0);
-            ChangeState(3);
+            ChangeState(STATE_QUESTION);
         } else if (message == 6) {
             PlaySystemSe(1);
             ShowQuestion(1, 4, 0);
-            ChangeState(3);
+            ChangeState(STATE_QUESTION);
         } else {
             PlaySystemSe(11);
             ShowMessage(1, message, 0);
-            ChangeState(2);
+            ChangeState(STATE_MESSAGE);
         }
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         PlaySystemSe(2);
-        ChangeState(4);
+        ChangeState(STATE_TOP_MENU);
     }
 }
 
@@ -386,20 +386,20 @@ void ShopIdentify::UpdateResult() {
             PlaySystemSe(1);
             if (num >= 10) {
                 ShowMessage(1, 17, 0);
-                ChangeState(2);
+                ChangeState(STATE_MESSAGE);
             } else {
-                ChangeState(7);
+                ChangeState(STATE_ITEM_LIST);
             }
         }
     }
 }
 
 void ShopIdentify::DrawLastState() {
-    if (mLastState == 4) {
+    if (mLastState == STATE_TOP_MENU) {
         mTopBase->MeltTask();
-    } else if (mLastState == 5) {
+    } else if (mLastState == STATE_SELL_LIST) {
         DrawSellItems();
-    } else if (mLastState == 6) {
+    } else if (mLastState == STATE_SELL_COUNT) {
         DrawSellItems();
         if (mSellItems.size() != 0 && mSellCursor < (int)mSellItems.size()) {
             Unk3300* item = &mSellItems[mSellCursor];
@@ -408,7 +408,7 @@ void ShopIdentify::DrawLastState() {
             SetHelpText(item->mItemId, item->mIsOwned);
         }
         SetListCursor(mMaterialListBase, mMaterialList[mSellCursor - mSellTop], mSellCursor, mSellTop, 1);
-    } else if (mLastState == 7 || mLastState == 8) {
+    } else if (mLastState == STATE_ITEM_LIST || mLastState == STATE_RESULT) {
         DrawItemList();
         if (mListCursor < (int)mEntries.size()) {
             DrawDetails(&mEntries[mListCursor], 1);
@@ -514,7 +514,7 @@ void ShopIdentify::DrawResult(Entry* entry) {
 }
 
 void ShopIdentify::RefreshList() {
-    if (mState == 5) {
+    if (mState == STATE_SELL_LIST) {
         MakeSellList();
     }
 }

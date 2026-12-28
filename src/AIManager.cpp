@@ -485,7 +485,8 @@ void AIManager::Draw() {
                         sprintf(text, "%s: %d, %.2f, %.2f\0", hates[i].mChara->GetCharaIdName(), hates[index].CalcHate(i),
                                 hates[index].mHateRate[i], hates[i].mHatedRate);
                         const CharaTask* other = hates[i].mChara;
-                        if (other->IsUnkD() && (other->mType == 0 || other->mAIData.mBattleMode != 0)) {
+                        if (other->IsUnkD() &&
+                            (other->mType == CharaTask::TYPE_PLAYER || other->mAIData.mBattleMode != 0)) {
                             unsigned int color = 0xFFFFFFFF;
                             if (chara->IsSameSide(hates[i].mChara, 1)) {
                                 color = 0x80FFFFFF;
@@ -654,7 +655,7 @@ void AIManager::ClearTargets() {
 void AIManager::fn_80017060() { ClearTargets(); }
 
 int AIManager::ExecuteScript(CharaTask* chara) {
-    if (chara->mCtrlMode != 2) {
+    if (chara->mCtrlMode != CharaTask::CONTROL_MODE_AI) {
         return 0;
     }
     if (chara->IsUnkJ() || chara->mAiNo == 0) {
@@ -662,7 +663,7 @@ int AIManager::ExecuteScript(CharaTask* chara) {
     }
     int result = 0;
     for (int i = 0; i < mStepNum; i++) {
-        if (chara->mType == 1 && chara->mAiType == 1) {
+        if (chara->mType == CharaTask::TYPE_NPC && chara->mAiType == 1) {
             result = RunTownScript(chara);
         } else {
             result = RunBattleScript(chara);
@@ -698,7 +699,7 @@ int AIManager::RunBattleScript(CharaTask* chara) {
             mp = 100.0f * chara->mStatus.mMP / chara->mStatus.mBaseParam.mMaxMP;
         }
     }
-    if (data->mState == 0) {
+    if (data->mState == CharaAIData::STATE_INIT) {
         int region = data->mPointMove.mMovePointType;
         data->mPointMove.mNow = scene->FindMovePoint(chara->mPosition, chara->GetColliMask(), data->mAreaID,
                                                     region, -1.0f, 1);
@@ -721,7 +722,8 @@ int AIManager::RunBattleScript(CharaTask* chara) {
     input->mBattleMoveRange = aiParam->mBattleMoveRange;
     input->mUnk40 = aiParam->mUnk34;
     input->mUnk44 = aiParam->mUnk38;
-    if (chara->mType == 3 && GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(10) > 0) {
+    if (chara->mType == CharaTask::TYPE_FRIEND && GameTask::instance_ != 0 &&
+        GameTask::instance_->GetGlobalFlag(10) > 0) {
         input->mUnk40 *= 3;
         input->mUnk44 *= 3;
     }
@@ -803,7 +805,7 @@ int AIManager::RunTownScript(CharaTask* chara) {
         return 0;
     }
     int oldState = data->mState;
-    if (data->mState == 0) {
+    if (data->mState == CharaAIData::STATE_INIT) {
         int region = data->mPointMove.mMovePointType;
         data->mPointMove.mNow = scene->FindMovePoint(chara->mPosition, chara->GetColliMask(), data->mAreaID,
                                                     region, -1.0f, 1);
@@ -1369,7 +1371,7 @@ int AIManager::FindHidePoint(atn::Vector3* position, int* edgeSide, const CharaT
             if (subArea > 0 && subArea != points[j]->mBaseAreaID) {
                 continue;
             }
-            if (points[j]->mIsPlayerOnly != 0 && chara->mType != 0) {
+            if (points[j]->mIsPlayerOnly != 0 && chara->mType != CharaTask::TYPE_PLAYER) {
                 continue;
             }
             atn::Vector3 pointDirection = points[j]->mPosition - start;

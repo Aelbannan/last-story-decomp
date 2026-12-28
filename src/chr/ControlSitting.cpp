@@ -7,7 +7,7 @@ namespace chr {
 ControlSitting::ControlSitting(CharaTask* owner, const atn::Vector3& position, const atn::Vector3& seat,
                                const atn::Vector3& rotation)
     : ControlBase(owner) {
-    mOwner->mCtrlModeSub = 0x3D;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_SITTING;
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;
     model.mMotionSets[0].mWeight = 1.0f;

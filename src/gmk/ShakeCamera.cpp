@@ -49,7 +49,7 @@ void ShakeCamera::LoopExecute() {
             float x = mShakeX * rate;
             float y = mShakeY * rate;
             GameTask::instance_->mCamera.SetShake(mShakeFrame, x, y);
-            if (GameTask::instance_->mState == 0) {
+            if (GameTask::instance_->mState == GameTask::STATE_PLAY) {
                 atn::SoundHandle sound =
                     atn::SE::Play("SE_DGCOM_008", MIN(sqrtf(rate) * sqrtf(x * x + y * y), 1.5f), 0, -1);
                 sound.SetPitch(atn::SoundManager::instance_->GetRandomPitch(), 0);

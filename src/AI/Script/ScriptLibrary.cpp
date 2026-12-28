@@ -116,7 +116,7 @@ void KeepActive(CharaTask** list) {
 void KeepLeaders(CharaTask** list) {
     for (int i = 0; i < LIST_MAX; i++) {
         bool isLeader = false;
-        if (gScriptChara != 0 && !gScriptChara->mStatus.CheckCondition(0x800)) {
+        if (gScriptChara != 0 && !gScriptChara->mStatus.CheckCondition(CharaStatus::COND_HATE)) {
             const atn::SimpleArray<TeamAI>& teams = TeamAIManager::instance_->GetTeams();
             for (int j = 0; j < (int)teams.size(); j++) {
                 if (list[i] == teams[j].GetLeader()) {
@@ -214,9 +214,9 @@ void StartScriptAction(int command, ScriptArg a, ScriptArg b, ScriptArg c, Scrip
     switch (command) {
         case 0: {
             int time = a.GetInt();
-            if (self->mType == 3) {
+            if (self->mType == CharaTask::TYPE_FRIEND) {
                 time = MAX(time + GetSlowTimeFriend(self), 0);
-            } else if (self->mType == 2) {
+            } else if (self->mType == CharaTask::TYPE_ENEMY) {
                 time = MAX(time + GetSlowTimeEnemy(self), 0);
             }
             const CharaStatus* status = self->GetStatus();
@@ -244,9 +244,9 @@ void StartScriptAction(int command, ScriptArg a, ScriptArg b, ScriptArg c, Scrip
             if (target != 0 && target->mSurrounded) {
                 time = time * Config::instance_->mSurround.mBattleWaitRatio;
             }
-            if (self->mType == 3) {
+            if (self->mType == CharaTask::TYPE_FRIEND) {
                 time = MAX(time + GetSlowTimeFriend(self), 0);
-            } else if (self->mType == 2) {
+            } else if (self->mType == CharaTask::TYPE_ENEMY) {
                 time = MAX(time + GetSlowTimeEnemy(self), 30);
             }
             if (self->mStatus.FindBuffSP(26) != 0) {
@@ -418,7 +418,8 @@ int IsInSlotRange(const CharaTask* chara, int slot, const CharaTask* target) {
             if (id > 0) {
                 const db::Skill* skill = db::GetSkill(id);
                 if (skill != 0) {
-                    float range = skill->mType == 0 ? skill->mEffect.mRange + chara->mStatus.mBaseParam.mRange
+                    float range = skill->mType == db::Skill::TYPE_ATTACK
+                                  ? skill->mEffect.mRange + chara->mStatus.mBaseParam.mRange
                                                     : skill->mEffect.mDistance;
                     if (distance >= 0.9f * range) {
                         result = 0;
@@ -474,7 +475,8 @@ float GetWeaponRange(const CharaTask* chara) {
                     result = aiParam->mUnk38;
                     break;
             }
-            if (chara->mType == 3 && GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(10) > 0) {
+            if (chara->mType == CharaTask::TYPE_FRIEND && GameTask::instance_ != 0 &&
+                GameTask::instance_->GetGlobalFlag(10) > 0) {
                 if (chara->mParam != 0 && (chara->mParam->mJob == 4 || chara->mParam->mJob == 2)) {
                     result *= 3.0f;
                 }

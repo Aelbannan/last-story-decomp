@@ -85,17 +85,17 @@ bool Em309GhoulSimple::Query() {
         if (mSummonHp > 0.0f && mSummonEnemy.size() != 0) {
             mCanSummon = 1;
         }
-        mStatus.mImmuneCondition |= 0x40;
-        mStatus.mImmuneCondition |= 0x80;
-        mStatus.mImmuneCondition |= 0x100;
-        mStatus.mImmuneCondition |= 0x10000;
-        mStatus.mImmuneCondition |= 0x1;
-        mStatus.mImmuneCondition |= 0x10;
-        mStatus.mImmuneCondition |= 0x4000;
-        mStatus.mImmuneCondition |= 0x1000000;
-        mStatus.mImmuneCondition |= 0x2000000;
-        mStatus.mImmuneCondition |= 0x4;
-        mStatus.mImmuneCondition |= 0x8000;
+        mStatus.mImmuneCondition |= CharaStatus::COND_STONE;
+        mStatus.mImmuneCondition |= CharaStatus::COND_PARALYSIS;
+        mStatus.mImmuneCondition |= CharaStatus::COND_SHADE;
+        mStatus.mImmuneCondition |= CharaStatus::COND_CHARM;
+        mStatus.mImmuneCondition |= CharaStatus::COND_POISON;
+        mStatus.mImmuneCondition |= CharaStatus::COND_SLEEP;
+        mStatus.mImmuneCondition |= CharaStatus::COND_DIZZY;
+        mStatus.mImmuneCondition |= CharaStatus::COND_STOP;
+        mStatus.mImmuneCondition |= CharaStatus::COND_SLIP;
+        mStatus.mImmuneCondition |= CharaStatus::COND_SILENCE;
+        mStatus.mImmuneCondition |= CharaStatus::COND_BETOBETO;
         StartIdle();
         return true;
     }
@@ -194,7 +194,7 @@ void Em309GhoulSimple::LoopExecute() {
         BattleTask::HateStruct* hate = BattleTask::instance_->GetHateStruct(this);
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             int index = hate->GetCharaIndex(player);
-            hate->mHateRate[index] = player->mType == 0 ? 1.0f : 0.3f;
+            hate->mHateRate[index] = player->mType == TYPE_PLAYER ? 1.0f : 0.3f;
         }
     }
 }
@@ -210,21 +210,21 @@ int Em309GhoulSimple::PreDamaged(AttackInfo& info) {
     if (mActionMode == 13) {
         if (info.mSkill != 0 && info.mSkill->mId == 1624) {
             info.mForce *= 0.0f;
-            info.mFlags |= 0x80;
+            info.mFlags |= AttackInfo::FLAG_CRITICAL;
             return 1;
         }
         return 0;
     }
     info.mForce *= 0.0f;
     if (!mStatus.IsDefenseDown()) {
-        info.mFlags |= 8;
+        info.mFlags |= AttackInfo::FLAG_GUARDED;
     }
     return 1;
 }
 
 void Em309GhoulSimple::DamagedSub(AttackInfo& info) {
-    if ((mStatus.mCondition & 0x20) == 0x20) {
-        SetActionMode(2);
+    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+        SetActionMode(ACTION_MODE_DEAD);
         return;
     }
     if (info.mSkill != 0 && info.mSkill->mId == 203) {
@@ -245,7 +245,7 @@ void Em309GhoulSimple::DamagedSub(AttackInfo& info) {
 }
 
 void Em309GhoulSimple::StartIdle() {
-    SetControlMode(2);
+    SetControlMode(CONTROL_MODE_AI);
     SetActionMode(6);
 }
 
@@ -315,7 +315,7 @@ void Em309GhoulSimple::SetActionMode(int mode) {
             mAction.mUnk10_10 = 1;
             break;
         case 2:
-            if ((mStatus.mCondition & 0x20) == 0x20 && prevMode != 2) {
+            if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD && prevMode != 2) {
                 SetDead();
             }
             PlayMotion(46, 1.0f, 0.0f, 0, 1);
@@ -398,7 +398,7 @@ void Em309GhoulSimple::UpdateActionMode() {
             }
             UpdateAction();
             break;
-        case 2:
+        case ACTION_MODE_DEAD:
             UpdateDead();
             break;
         default:
@@ -412,8 +412,8 @@ void Em309GhoulSimple::UpdateAction() {
     float moveRate = !mStatus.IsUnkA() ? mSpeed : 0.8f;
     atn::Vector3 rotation(mRotation);
     int isLockMove = 0;
-    if (mCtrlMode == 2) {
-        if (mActionMode != 11 && mActionMode != 12 && mActionMode != 13 && mActionMode != 2) {
+    if (mCtrlMode == CONTROL_MODE_AI) {
+        if (mActionMode != 11 && mActionMode != 12 && mActionMode != 13 && mActionMode != ACTION_MODE_DEAD) {
             mModel.SetMotionSpeed(0, !mStatus.IsUnkA() ? 2.0f : 0.6f);
         } else {
             mModel.SetMotionSpeed(0, 1.0f);
@@ -598,7 +598,7 @@ void Em309GhoulSimple::UpdateAction() {
                                 atn::Vector3 direction = atn::Vector3(0.0f, 0.0f, 1.0f) * atn::RotMatrix('y', point->mRotationY);
                                 enemy->Activate();
                                 enemy->SetTaskPause(0);
-                                enemy->mActionMode = 0;
+                                enemy->mActionMode = ACTION_MODE_NORMAL;
                                 enemy->mStatus.ResetHpMp();
                                 enemy->ClearAiAction(0, 1, 1, 1);
                                 enemy->mAIData.mBattleMode = 1;
@@ -680,7 +680,7 @@ atn::Vector3 Em309GhoulSimple::GetTargetPosition(int kind) const {
 }
 
 bool Em309GhoulSimple::GetWallSlashTarget(atn::Vector3& target) const {
-    if (mCtrlMode != 2 || mActionMode == 12 || mDamageSpheres.size() < 2) {
+    if (mCtrlMode != CONTROL_MODE_AI || mActionMode == 12 || mDamageSpheres.size() < 2) {
         return false;
     }
     float radius = mColliCapsule.GetRadius();

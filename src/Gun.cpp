@@ -11,7 +11,7 @@
 enum { ITEM_BOLT_6F = 0x6F, ITEM_BOLT_70 = 0x70, ITEM_BOLT_71 = 0x71 };
 
 Gun::Gun(int category, int number, int c, CharaTask* owner, int e) : Arms(category, number, c, owner, e) {
-    if (mOwner->mType == 0 || mOwner->mCharaId == 1) {
+    if (mOwner->mType == CharaTask::TYPE_PLAYER || mOwner->mCharaId == 1) {
         mArrowModel.reset(new (MEMORY_TAG_3, "", "", 0) atn::ModelBase(0x505));
         mArrowModel->LoadRequest("it090_00.model", 0);
     }
@@ -54,7 +54,7 @@ void Gun::DrawRegister() {
             break;
         }
     }
-    if (mOwner->mCtrlMode == 6 && mOwner->mCtrlModeSub == 0x62) {
+    if (mOwner->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM && mOwner->mCtrlModeSub == CharaTask::CTRL_SUB_SHOOT) {
         boltVisible = 0;
         arrowVisible = 0;
     }

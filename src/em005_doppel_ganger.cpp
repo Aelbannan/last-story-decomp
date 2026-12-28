@@ -44,7 +44,7 @@ namespace {
 class ControlCall : public chr::ControlBase {
 public:
     ControlCall(CharaTask* owner) : chr::ControlBase(owner) {
-        owner->mCtrlModeSub = 0x25;
+        owner->mCtrlModeSub = CharaTask::CTRL_SUB_USE_SKILL;
         atn::Model& model = mOwner->mModel;
         model.mActiveSetNum = 1;
         model.mMotionSets[0].mWeight = 1.0f;
@@ -65,7 +65,7 @@ inline void Em005DoppelGanger::ResetAction(int action) {
 
 inline void Em005DoppelGanger::ChangeAction(int action) {
     ResetAction(action);
-    SetControlMode(3);
+    SetControlMode(CONTROL_MODE_ACTION);
 }
 
 inline void Em005DoppelGanger::StartMotion(int motionNo, int force, float speed) {
@@ -96,14 +96,14 @@ inline void Em005DoppelGanger::ChangeState(int state) {
 inline void Em005DoppelGanger::ControlMove() {
     atn::Vector3 rotation = mRotation;
     float speed = 0.0f;
-    if (mCtrlMode == 7) {
+    if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         mPointMove.Update();
         atn::Vector3 move = mPointMove.mMoveVector;
         speed = move.GetLength();
         if (speed > 0.0001f) {
             rotation = atn::GetRotationFromDirection(move.GetNormalize());
         }
-    } else if (mCtrlMode == 6) {
+    } else if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         UpdateProgramControl();
         return;
     }
@@ -146,13 +146,13 @@ Em005DoppelGanger::~Em005DoppelGanger() {
 bool Em005DoppelGanger::Query() {
     if (!IsLoading() && (mGimmick == 0 || mGimmick->IsQueriedTask()) && !mParamFile.IsLoading() &&
         !mCm007Efp.IsLoading() && !mBs024aEfp.IsLoading() && !mBs038aEfp.IsLoading() && !mCm007Efp2.IsLoading()) {
-        mStatus.mImmuneCondition |= 0x40;
-        mStatus.mImmuneCondition |= 0x80;
-        mStatus.mImmuneCondition |= 0x100;
-        mStatus.mImmuneCondition |= 0x10000;
-        mStatus.mImmuneCondition |= 0x1;
-        mStatus.mImmuneCondition |= 0x10;
-        mStatus.mImmuneCondition |= 0x4000;
+        mStatus.mImmuneCondition |= CharaStatus::COND_STONE;
+        mStatus.mImmuneCondition |= CharaStatus::COND_PARALYSIS;
+        mStatus.mImmuneCondition |= CharaStatus::COND_SHADE;
+        mStatus.mImmuneCondition |= CharaStatus::COND_CHARM;
+        mStatus.mImmuneCondition |= CharaStatus::COND_POISON;
+        mStatus.mImmuneCondition |= CharaStatus::COND_SLEEP;
+        mStatus.mImmuneCondition |= CharaStatus::COND_DIZZY;
         mUnkC10 |= 2;
         const GameScene* scene = GameTask::instance_->GetScene();
         if (mParamFile.GetBuffer() != 0 && scene != 0) {
@@ -289,11 +289,12 @@ void Em005DoppelGanger::LoopExecute() {
         if (mCopyRobot != 0) {
             mCopyRobot->SetModelAttributes(0x20, 1);
             mCopyRobot->SetModelAttributes(0x10, 1);
-            mCopyRobot->SetModelAttributes(4, 1);
+            mCopyRobot->SetModelAttributes(atn::ModelBase::ATTRIBUTE_SHADOW_CASTER, 1);
             mCopyRobot->StopModelEfp(0);
             mCopyRobot->mDoppelGanger = this;
-            if (mActionMode == 9 || mActionMode == 10 || mActionMode == 11 || mActionMode == 5 || mActionMode == 6 ||
-                mActionMode == 1) {
+            if (mActionMode == 9 || mActionMode == 10 || mActionMode == 11 || mActionMode == ACTION_MODE_ATTACK_SETUP ||
+                mActionMode == 6 ||
+                mActionMode == ACTION_MODE_ATTACK) {
                 mCopyRobot->SetCopyMode(1);
             } else {
                 mCopyRobot->SetCopyMode(0);
@@ -301,10 +302,10 @@ void Em005DoppelGanger::LoopExecute() {
         }
         for (int i = 0; i < 32; i++) {
             SkillEffect* effect = SkillEffectManager::GetInstance()->GetEffect(i);
-            if (!effect->IsActive() || (effect->mOwner != 0 && effect->mOwner->mType == 2)) {
+            if (!effect->IsActive() || (effect->mOwner != 0 && effect->mOwner->mType == TYPE_ENEMY)) {
                 continue;
             }
-            if (effect->mSkill == 0 || effect->mSkill->mType != 4) {
+            if (effect->mSkill == 0 || effect->mSkill->mType != db::Skill::TYPE_MAGIC_CIRCLE) {
                 continue;
             }
             if (effect->mPosition.z > sMirrorCenter.z) {
@@ -344,7 +345,9 @@ void Em005DoppelGanger::LoopExecute() {
         if (mCopyRobot != 0 && mCopyRobot->IsVisible()) {
             mCopyRobot->SetVisible(0);
         }
-        if (mCtrlMode != 6 || (mCtrlModeSub != 0x7C && mCtrlModeSub != 0x7E && mCtrlModeSub != 0x7B)) {
+        if (mCtrlMode != CONTROL_MODE_PROGRAM ||
+            (mCtrlModeSub != CTRL_SUB_GRAPPLE && mCtrlModeSub != CTRL_SUB_GRAPPLE_THROWN &&
+             mCtrlModeSub != CTRL_SUB_JUMP_AT)) {
             atn::EffectManager::GetInstance()->PlayEfp(mCm007Efp, &mModel, 1.0f);
             atn::SE::Play("SE_EM005_010_1", mPosition, 1.0f, 0, -1);
             if (mWarpPoint != 0) {
@@ -374,14 +377,14 @@ void Em005DoppelGanger::LoopExecute() {
             mCopyRobot->SetCopyMode(2);
             mCopyRobot->SetModelAttributes(0x20, 0);
             mCopyRobot->SetModelAttributes(0x10, 0);
-            mCopyRobot->SetModelAttributes(4, 0);
+            mCopyRobot->SetModelAttributes(atn::ModelBase::ATTRIBUTE_SHADOW_CASTER, 0);
             CharaStatus* status = PlayerManager::Order()->GetCharaTop()->GetStatus();
-            if (!status->CheckCondition(2)) {
-                status->SetConditionWithTime(0x200000, 999999999, 1);
+            if (!status->CheckCondition(CharaStatus::COND_CONFUSION)) {
+                status->SetConditionWithTime(CharaStatus::COND_FRIENDLY_FIRE, 999999999, 1);
             }
         }
         if (mNextAction.mCommand != 0 && --mNextAction.mDelay < 0) {
-            if (mCtrlMode == 2) {
+            if (mCtrlMode == CONTROL_MODE_AI) {
                 switch (mNextAction.mCommand) {
                 case 13:
                     SetProgramControl(new (MEMORY_TAG_3, "", "", 0) ControlCall(this));
@@ -418,29 +421,30 @@ void Em005DoppelGanger::LoopExecute() {
 
     mUnk14B8++;
     if (mAIData.mBattleMode == 0) {
-        SetControlMode(3);
+        SetControlMode(CONTROL_MODE_ACTION);
     } else if (GetMirrorState() == 2 || GetMirrorState() == 3) {
         if (mActionMode == 8) {
             UpdateSwapPlace();
         } else {
-            if (mCtrlMode == 3) {
+            if (mCtrlMode == CONTROL_MODE_ACTION) {
                 ClearAiAction(0, 1, 1, 1);
                 ResetControl(0, 0, 0);
             }
-            if ((mStatus.mCondition & 0x20) == 0x20 && mActionMode != 2) {
+            if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD &&
+                mActionMode != ACTION_MODE_DEAD) {
                 SetDead();
             }
             ExecNextAction();
         }
     } else {
-        if (mCtrlMode == 2) {
-            SetControlMode(3);
+        if (mCtrlMode == CONTROL_MODE_AI) {
+            SetControlMode(CONTROL_MODE_ACTION);
         }
         switch (mActionMode) {
-        case 5:
+        case ACTION_MODE_ATTACK_SETUP:
             ControlAttackSetup();
             break;
-        case 1:
+        case ACTION_MODE_ATTACK:
             UpdateAttack();
             break;
         case 6:
@@ -453,7 +457,7 @@ void Em005DoppelGanger::LoopExecute() {
             break;
         case 10:
             UpdateMirror();
-            if (mCtrlMode != 6) {
+            if (mCtrlMode != CONTROL_MODE_PROGRAM) {
                 ChangeAction(0);
             }
             break;
@@ -463,10 +467,10 @@ void Em005DoppelGanger::LoopExecute() {
             }
             break;
         default:
-            if (mCtrlMode == 3) {
+            if (mCtrlMode == CONTROL_MODE_ACTION) {
                 SelectNextAction();
             }
-            if (mActionMode == 0) {
+            if (mActionMode == ACTION_MODE_NORMAL) {
                 UpdateMirror();
             }
             break;
@@ -492,7 +496,8 @@ void Em005DoppelGanger::LoopExecute() {
         }
         sIsAreaSearched = 1;
     }
-    if (mMirrorState != 0 && (mStatus.mCondition & 4) == 4 && GameTask::Order()->GetLocalFlag(235) == 0) {
+    if (mMirrorState != 0 && (mStatus.mCondition & CharaStatus::COND_SILENCE) == CharaStatus::COND_SILENCE &&
+        GameTask::Order()->GetLocalFlag(235) == 0) {
         GameTask::Order()->SetLocalFlag(235, 1);
     }
 }
@@ -532,7 +537,7 @@ void Em005DoppelGanger::Damaged(AttackInfo& info, int a) {
                     static_cast<chr::ControlGuardCounter*>(mControl.get())->SetGuarded(1);
                     info.mAttacker->StartGuarded(1);
                     info.mIsPopupShown = 0;
-                    info.mEffectKind = 2;
+                    info.mEffectKind = AttackInfo::EFFECT_KIND_AVOIDED;
                     return;
                 }
                 if (info.mSkill->mId != 208 && info.mSkill->mId != 10000) {
@@ -550,28 +555,29 @@ void Em005DoppelGanger::Damaged(AttackInfo& info, int a) {
 }
 
 void Em005DoppelGanger::DamagedSub(AttackInfo& info) {
-    if (mMirrorState == 0 && mCtrlMode == 6 && mCtrlModeSub >= 0x14 && mCtrlModeSub <= 0x17) {
+    if (mMirrorState == 0 && mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub >= CTRL_SUB_GUARD &&
+        mCtrlModeSub <= CTRL_SUB_KNOCKDOWN) {
         mActionMode = 10;
         mUnk14B4 = 0;
         mUnk14B8 = 0;
         mHitId = BattleTask::instance_->GetHitId();
     }
-    if ((mStatus.mCondition & 0x20) == 0x20) {
+    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
         if (mMirrorState == 0) {
             mStatus.mHP = 1.0f;
-            mStatus.ClearCondition(0x20);
+            mStatus.ClearCondition(CharaStatus::COND_DEAD);
         } else {
             SetDead();
-            mActionMode = 2;
+            mActionMode = ACTION_MODE_DEAD;
             StartMotion(330, 0, 1.0f);
             AddDefeatExp();
         }
-    } else if (mMirrorState == 2 && mCtrlModeSub >= 0x14 && mCtrlModeSub <= 0x17) {
+    } else if (mMirrorState == 2 && mCtrlModeSub >= CTRL_SUB_GUARD && mCtrlModeSub <= CTRL_SUB_KNOCKDOWN) {
         mUnk1520++;
         if (mUnk1520 >= mUnk1524 && mNextAction.mCommand != 14) {
             NextActionCommand command(14);
             SetNextAction(command);
-            if (mCtrlModeSub != 0x17 && mPushVelocity.GetLength() > 0.01f) {
+            if (mCtrlModeSub != CTRL_SUB_KNOCKDOWN && mPushVelocity.GetLength() > 0.01f) {
                 mPushVelocity.Normalize();
                 mPushVelocity *= 5.0f;
                 mGuard = 0;
@@ -584,7 +590,7 @@ void Em005DoppelGanger::DamagedSub(AttackInfo& info) {
 void Em005DoppelGanger::SetDead() {
     if (mMirrorState == 0) {
         mStatus.mHP = 1.0f;
-        mStatus.ClearCondition(0x20);
+        mStatus.ClearCondition(CharaStatus::COND_DEAD);
     } else {
         BattleCharaTask::SetDead();
     }
@@ -597,7 +603,7 @@ void Em005DoppelGanger::ControlAttackSetup() {
         }
     } else {
         ControlMove();
-        if (mCtrlMode == 6 && mCtrlModeSub == 0xC) {
+        if (mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_ATTACK_SETUP) {
             if (static_cast<chr::ControlAttackSetup*>(mControl.get())->IsEnd()) {
                 ResetAction(1);
                 StartAttackFront(db::GetSkill(200));
@@ -696,9 +702,9 @@ void Em005DoppelGanger::SelectNextAction() {
 }
 
 void Em005DoppelGanger::UpdateMirror() {
-    if (mCtrlMode == 6) {
+    if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         ControlMove();
-        if (mCtrlModeSub == 0x7E) {
+        if (mCtrlModeSub == CTRL_SUB_GRAPPLE_THROWN) {
             if (fabsf(mModel.GetMotionFrame(0) - 43.0f) < FLT_EPSILON) {
                 atn::EffectManager::instance_->PlayEfp(mCm007Efp, &mModel, 1.0f);
                 atn::SE::Play("SE_EM005_010_1", mPosition, 1.0f, 0, -1);
@@ -711,7 +717,7 @@ void Em005DoppelGanger::UpdateMirror() {
             }
         }
     } else {
-        SetControlMode(3);
+        SetControlMode(CONTROL_MODE_ACTION);
         if (mCopySource != 0) {
             mPosition = mCopySource->mPosition;
             mPosition.z = GetMirrorZ(mPosition.z);
@@ -754,13 +760,13 @@ void Em005DoppelGanger::vfunc58() {
 void Em005DoppelGanger::UpdateAttack() {
     atn::Vector3 rotation = mRotation;
     if (IsAttackEnd()) {
-        if (mCtrlModeSub == 10) {
+        if (mCtrlModeSub == CTRL_SUB_GUARD_COUNTER) {
             ChangeAction(6);
             mModel.mActiveSetNum = 1;
             mModel.mMotionSets[0].mWeight = 1.0f;
             mModel.SetMotion(0, 320, 0.0f, 0, 1, 0.1f, 1);
             mModel.SetMotionSpeed(0, 1.3f);
-        } else if (mCtrlModeSub == 0x15 || mCtrlModeSub == 0x16) {
+        } else if (mCtrlModeSub == CTRL_SUB_GUARDED || mCtrlModeSub == CTRL_SUB_DAMAGE) {
             mActionMode = 10;
         } else {
             ChangeAction(0);
@@ -770,7 +776,7 @@ void Em005DoppelGanger::UpdateAttack() {
         if (BattleTask::instance_ != 0 && IsHitFrame()) {
             CalcBaseMatrix();
             const db::Skill* skill;
-            if (mCtrlModeSub == 10) {
+            if (mCtrlModeSub == CTRL_SUB_GUARD_COUNTER) {
                 skill = db::GetSkill(229);
             } else {
                 skill = db::GetSkill(200);
@@ -785,22 +791,22 @@ void Em005DoppelGanger::UpdateSwapPlace() {
         atn::static_vector<CharaTask*, 8> targets;
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             CharaTask* chara = player;
-            if (chara->mType != 0 && chara->IsUnkD()) {
-                if (chara->mCtrlMode == 6) {
+            if (chara->mType != TYPE_PLAYER && chara->IsUnkD()) {
+                if (chara->mCtrlMode == CONTROL_MODE_PROGRAM) {
                     bool isBusy = false;
                     switch (chara->mCtrlModeSub) {
-                    case 4:
-                    case 0x1D:
-                    case 2:
-                    case 0x14:
-                    case 0x16:
+                    case CTRL_SUB_ATTACK:
+                    case CTRL_SUB_CHANT:
+                    case CTRL_SUB_DIVE:
+                    case CTRL_SUB_GUARD:
+                    case CTRL_SUB_DAMAGE:
                         isBusy = true;
                         break;
                     }
                     if (isBusy) {
                         continue;
                     }
-                } else if (chara->mCtrlMode != 2) {
+                } else if (chara->mCtrlMode != CONTROL_MODE_AI) {
                     continue;
                 }
                 if (!targets.full()) {
@@ -839,7 +845,8 @@ int ControlCall::Execute() {
     SkillEffect* effect = 0;
     for (int i = 0; i < 32; i++) {
         SkillEffect* other = SkillEffectManager::instance_->GetEffect(i);
-        if (other->IsActive() && other->mOwner == mOwner && other->mSkill != 0 && other->mSkill->mType == 5) {
+        if (other->IsActive() && other->mOwner == mOwner && other->mSkill != 0 &&
+            other->mSkill->mType == db::Skill::TYPE_RECOVER_CIRCLE) {
             effect = other;
             break;
         }

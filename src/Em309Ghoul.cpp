@@ -70,7 +70,7 @@ Em309Ghoul::Em309Ghoul(atn::Task* parent, const gs::NpcSetPoint* point)
     mCameraFiles[1].LoadRequest("camera/battle/cm000_em309_01.xsca");
     if (point->mCharaId == 301001) {
         mBoss = 1;
-        mStatus.mBaseParam.mFlags |= 0x10;
+        mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_GUARD_MOTION;
     }
 
     atn::Csv csv(point->mUserData, strlen(point->mUserData));
@@ -159,25 +159,25 @@ bool Em309Ghoul::Query() {
             mCurrentBasePoint = mBasePoints[0];
         }
         mPointMove.mMovePointType = 1;
-        mActionMode = 0;
-        SetControlMode(3);
+        mActionMode = ACTION_MODE_NORMAL;
+        SetControlMode(CONTROL_MODE_ACTION);
         for (mGimmick2058 = GimmickManager::instance_->GetHead(); mGimmick2058 != 0; mGimmick2058 = mGimmick2058->mNext) {
             if (mGimmick2058->mId == 2058) {
                 break;
             }
         }
         mTurnRate = 0.08f;
-        mStatus.mImmuneCondition |= 0x40;
-        mStatus.mImmuneCondition |= 0x80;
-        mStatus.mImmuneCondition |= 0x100;
-        mStatus.mImmuneCondition |= 0x10000;
-        mStatus.mImmuneCondition |= 0x1;
-        mStatus.mImmuneCondition |= 0x10;
-        mStatus.mImmuneCondition |= 0x4000;
-        mStatus.mImmuneCondition |= 0x1000000;
-        mStatus.mImmuneCondition |= 0x2000000;
-        mStatus.mImmuneCondition |= 0x4;
-        mStatus.mImmuneCondition |= 0x8000;
+        mStatus.mImmuneCondition |= CharaStatus::COND_STONE;
+        mStatus.mImmuneCondition |= CharaStatus::COND_PARALYSIS;
+        mStatus.mImmuneCondition |= CharaStatus::COND_SHADE;
+        mStatus.mImmuneCondition |= CharaStatus::COND_CHARM;
+        mStatus.mImmuneCondition |= CharaStatus::COND_POISON;
+        mStatus.mImmuneCondition |= CharaStatus::COND_SLEEP;
+        mStatus.mImmuneCondition |= CharaStatus::COND_DIZZY;
+        mStatus.mImmuneCondition |= CharaStatus::COND_STOP;
+        mStatus.mImmuneCondition |= CharaStatus::COND_SLIP;
+        mStatus.mImmuneCondition |= CharaStatus::COND_SILENCE;
+        mStatus.mImmuneCondition |= CharaStatus::COND_BETOBETO;
     }
     return result;
 }
@@ -198,8 +198,8 @@ void Em309Ghoul::LoopExecute() {
                     mActionTimer = 0;
                     mHitId = BattleTask::instance_->GetHitId();
                     mModel.ClearMotion(2, 0.0f);
-                    mActionMode = 0;
-                    SetControlMode(3);
+                    mActionMode = ACTION_MODE_NORMAL;
+                    SetControlMode(CONTROL_MODE_ACTION);
                     mAttackTimer++;
                 }
                 if (mModel.GetMotionFrame(0) >= 35.0f && mModel.GetMotionFrame(0) <= 38.0f) {
@@ -219,8 +219,8 @@ void Em309Ghoul::LoopExecute() {
                     mActionTimer = 0;
                     mHitId = BattleTask::instance_->GetHitId();
                     mModel.ClearMotion(2, 0.0f);
-                    mActionMode = 0;
-                    SetControlMode(3);
+                    mActionMode = ACTION_MODE_NORMAL;
+                    SetControlMode(CONTROL_MODE_ACTION);
                     mAttackTimer++;
                 }
                 if (mModel.GetMotionFrame(0) >= 35.0f && mModel.GetMotionFrame(0) <= 38.0f) {
@@ -234,7 +234,7 @@ void Em309Ghoul::LoopExecute() {
                                                                0xFFFF0000);
                 }
                 break;
-            case 2:
+            case ACTION_MODE_DEAD:
                 ControlDead();
                 break;
             case 6:
@@ -262,8 +262,8 @@ void Em309Ghoul::LoopExecute() {
                     mActionTimer = 0;
                     mHitId = BattleTask::instance_->GetHitId();
                     mModel.ClearMotion(2, 0.0f);
-                    mActionMode = 0;
-                    SetControlMode(3);
+                    mActionMode = ACTION_MODE_NORMAL;
+                    SetControlMode(CONTROL_MODE_ACTION);
                     mAttackTimer++;
                 }
                 break;
@@ -292,7 +292,7 @@ void Em309Ghoul::LoopExecute() {
             mHitId = BattleTask::instance_->GetHitId();
             mModel.ClearMotion(2, 0.0f);
             mActionMode = 7;
-            SetControlMode(3);
+            SetControlMode(CONTROL_MODE_ACTION);
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
@@ -309,7 +309,7 @@ void Em309Ghoul::LoopExecute() {
             mHitId = BattleTask::instance_->GetHitId();
             mModel.ClearMotion(2, 0.0f);
             mActionMode = 9;
-            SetControlMode(3);
+            SetControlMode(CONTROL_MODE_ACTION);
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
@@ -330,8 +330,8 @@ void Em309Ghoul::LoopExecute() {
             mActionTimer = 0;
             mHitId = BattleTask::instance_->GetHitId();
             mModel.ClearMotion(2, 0.0f);
-            mActionMode = 0;
-            SetControlMode(3);
+            mActionMode = ACTION_MODE_NORMAL;
+            SetControlMode(CONTROL_MODE_ACTION);
             mAttackTimer++;
         }
         if (!mUnk166A) {
@@ -362,7 +362,7 @@ void Em309Ghoul::Damaged(AttackInfo& info, int a) {
         if (info.mDamageSphereNo == 1) {
             GameTask::instance_->StartMotionBlur(3, 5);
         }
-        info.mFlags |= 0x800;
+        info.mFlags |= AttackInfo::FLAG_NO_DEFENSE;
         if (info.mSkill->mId == 308) {
             GameTask::instance_->SetLocalFlag(6, 1);
         }
@@ -372,7 +372,7 @@ void Em309Ghoul::Damaged(AttackInfo& info, int a) {
         }
         ApplyDamage(info);
         DamagedSub(info);
-        if ((mStatus.mCondition & 0x20) == 0x20) {
+        if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
             return;
         }
         if (mActionMode != 10 && mActionMode != 11 && mActionMode != 12) {
@@ -400,7 +400,7 @@ void Em309Ghoul::Damaged(AttackInfo& info, int a) {
         mUnk14F8 = 1;
     } else {
         if (mActionMode == 12 && (mActionState == 0 || (mActionState == 1 && mModel.GetMotionFrame(0) < 40.0f))) {
-            info.mFlags |= 0x80;
+            info.mFlags |= AttackInfo::FLAG_CRITICAL;
             info.mForce *= 0.0f;
             mModel.SetActiveSetNum(2);
             mModel.SetMotionWeight(1, 1.0f);
@@ -416,20 +416,21 @@ void Em309Ghoul::Damaged(AttackInfo& info, int a) {
 
 void Em309Ghoul::DamagedSub(AttackInfo& info) {
     mDamageSum += info.mResult.mAmount;
-    if (mCtrlMode == 6 && mCtrlModeSub == 22 && (mActionMode == 1 || mActionMode == 6 || mActionMode == 8)) {
-        mActionMode = 0;
+    if (mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_DAMAGE &&
+        (mActionMode == 1 || mActionMode == 6 || mActionMode == 8)) {
+        mActionMode = ACTION_MODE_NORMAL;
         mActionState = 0;
         mActionTimer = 0;
     }
-    if ((mStatus.mCondition & 0x20) == 0x20) {
+    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
         if (mActionMode == 12) {
             SetDead();
             mActionState = 0;
             mActionTimer = 0;
             mHitId = BattleTask::instance_->GetHitId();
             mModel.ClearMotion(2, 0.0f);
-            mActionMode = 2;
-            SetControlMode(3);
+            mActionMode = ACTION_MODE_DEAD;
+            SetControlMode(CONTROL_MODE_ACTION);
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
@@ -446,8 +447,8 @@ void Em309Ghoul::DamagedSub(AttackInfo& info) {
             mActionTimer = 0;
             mHitId = BattleTask::instance_->GetHitId();
             mModel.ClearMotion(2, 0.0f);
-            mActionMode = 2;
-            SetControlMode(3);
+            mActionMode = ACTION_MODE_DEAD;
+            SetControlMode(CONTROL_MODE_ACTION);
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
@@ -521,7 +522,7 @@ void Em309Ghoul::SetDead() {
     mLookTarget = 0;
     mDeadTime = 80;
     mUnk15B0 = 30;
-    if (GameTask::instance_ != 0 && GameTask::instance_->IsBattle() && mType == 2) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->IsBattle() && mType == TYPE_ENEMY) {
         BattleTask::instance_->AddLogEvent(6, this, 0, 0);
     }
 }
@@ -576,7 +577,7 @@ void Em309Ghoul::UpdateMove() {
     target = mTarget->mPosition;
     atn::Vector3 difference = target - mPosition;
     float distance = difference.GetLength();
-    if (mCtrlMode == 7) {
+    if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         mPointMove.Update();
         atn::Vector3 move(mPointMove.GetMoveVector());
         speed = move.GetLength();
@@ -599,15 +600,15 @@ void Em309Ghoul::UpdateMove() {
         } else {
             rotation = mRotation;
         }
-    } else if (mCtrlMode == 3) {
-        if (mActionMode == 0) {
+    } else if (mCtrlMode == CONTROL_MODE_ACTION) {
+        if (mActionMode == ACTION_MODE_NORMAL) {
             rotation = atn::GetRotationFromDirection(difference.GetNormalize());
             if (atn::Abs(rotation.y - mRotation.y) > (float)M_PI / 10.0f && speed < 0.0001f) {
                 speed = 1.0f;
                 isTurn = 1;
             }
         }
-    } else if (mCtrlMode == 6) {
+    } else if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         UpdateProgramControl();
         return;
     }
@@ -618,7 +619,7 @@ void Em309Ghoul::UpdateMove() {
 }
 
 void Em309Ghoul::SelectAction() {
-    if (mCtrlMode == 6 && mCtrlModeSub == 22) {
+    if (mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_DAMAGE) {
         return;
     }
     GameTask::Order()->GetScene();  // the result is not used
@@ -735,7 +736,7 @@ void Em309Ghoul::SelectAction() {
         }
     }
 
-    if (attack == 0 && (mCtrlMode < 6 || mCtrlMode > 7)) {
+    if (attack == 0 && (mCtrlMode < CONTROL_MODE_PROGRAM || mCtrlMode > CONTROL_MODE_POINT_MOVE)) {
         if (move == 0) {
             mPointMove.Stop(0, 0, 0);
         } else if (move == 1) {
@@ -747,7 +748,7 @@ void Em309Ghoul::SelectAction() {
         }
     }
     if (attack > 0) {
-        SetControlMode(3);
+        SetControlMode(CONTROL_MODE_ACTION);
     }
     if (attack == 1) {
         StartMode1();
@@ -764,7 +765,7 @@ void Em309Ghoul::StartMode1() {
     mHitId = BattleTask::instance_->GetHitId();
     mModel.ClearMotion(2, 0.0f);
     mActionMode = 1;
-    SetControlMode(3);
+    SetControlMode(CONTROL_MODE_ACTION);
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
@@ -781,7 +782,7 @@ void Em309Ghoul::StartMode6() {
     mHitId = BattleTask::instance_->GetHitId();
     mModel.ClearMotion(2, 0.0f);
     mActionMode = 6;
-    SetControlMode(3);
+    SetControlMode(CONTROL_MODE_ACTION);
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
@@ -797,7 +798,7 @@ void Em309Ghoul::StartMode9() {
     mHitId = BattleTask::instance_->GetHitId();
     mModel.ClearMotion(2, 0.0f);
     mActionMode = 9;
-    SetControlMode(3);
+    SetControlMode(CONTROL_MODE_ACTION);
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
@@ -814,7 +815,7 @@ void Em309Ghoul::StartDamageRolling() {
     mHitId = BattleTask::instance_->GetHitId();
     mModel.ClearMotion(2, 0.0f);
     mActionMode = 10;
-    SetControlMode(3);
+    SetControlMode(CONTROL_MODE_ACTION);
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
@@ -842,7 +843,7 @@ void Em309Ghoul::StartAttackRolling() {
     mHitId = BattleTask::instance_->GetHitId();
     mModel.ClearMotion(2, 0.0f);
     mActionMode = 11;
-    SetControlMode(3);
+    SetControlMode(CONTROL_MODE_ACTION);
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
@@ -865,7 +866,7 @@ void Em309Ghoul::StartFit() {
     mHitId = BattleTask::instance_->GetHitId();
     mModel.ClearMotion(2, 0.0f);
     mActionMode = 12;
-    SetControlMode(3);
+    SetControlMode(CONTROL_MODE_ACTION);
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
@@ -888,7 +889,7 @@ void Em309Ghoul::StartMode13() {
     mHitId = BattleTask::instance_->GetHitId();
     mModel.ClearMotion(2, 0.0f);
     mActionMode = 13;
-    SetControlMode(3);
+    SetControlMode(CONTROL_MODE_ACTION);
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
@@ -1024,8 +1025,8 @@ void Em309Ghoul::UpdateMode6() {
             mActionTimer = 0;
             mHitId = BattleTask::instance_->GetHitId();
             mModel.ClearMotion(2, 0.0f);
-            mActionMode = 0;
-            SetControlMode(3);
+            mActionMode = ACTION_MODE_NORMAL;
+            SetControlMode(CONTROL_MODE_ACTION);
             mAttackTimer++;
         }
         if (mActionTimer == 40) {
@@ -1074,8 +1075,8 @@ void Em309Ghoul::UpdateMode8() {
             mActionTimer = 0;
             mHitId = BattleTask::instance_->GetHitId();
             mModel.ClearMotion(2, 0.0f);
-            mActionMode = 0;
-            SetControlMode(3);
+            mActionMode = ACTION_MODE_NORMAL;
+            SetControlMode(CONTROL_MODE_ACTION);
             mAttackTimer++;
         } else {
             BattleTask* battle = BattleTask::instance_;
@@ -1094,8 +1095,8 @@ void Em309Ghoul::UpdateMode9() {
         mActionTimer = 0;
         mHitId = BattleTask::instance_->GetHitId();
         mModel.ClearMotion(2, 0.0f);
-        mActionMode = 0;
-        SetControlMode(3);
+        mActionMode = ACTION_MODE_NORMAL;
+        SetControlMode(CONTROL_MODE_ACTION);
         mAttackTimer++;
     }
     if (mModel.GetMotionFrame(0) >= 32.0f && mModel.GetMotionFrame(0) <= 45.0f) {

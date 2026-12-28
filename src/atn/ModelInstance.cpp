@@ -50,7 +50,7 @@ void ModelInstance::AddRender(int arg) {
     Sphere reflected;
     {
         ModelInstanceEntry* entry = mEntry;
-        if (entry->mModel.IsReflected() && entry->mModel.TestAttribute(ModelBase::ATTRIBUTE_400)) {
+        if (entry->mModel.IsReflected() && entry->mModel.TestAttribute(ModelBase::ATTRIBUTE_REFLECT)) {
             reflected.mCenter = sphere.mCenter * entry->mModel.GetScene()->mReflectMatrix;
             reflected.mRadius = sphere.mRadius;
             if (RenderManager::instance_->mCamera.mFrustum.IsInside(reflected)) {
@@ -65,14 +65,14 @@ void ModelInstance::AddRender(int arg) {
     }
 
     RenderManager::instance_->AddRender(this, 2, 0.0f);
-    if (mEntry->mModel.TestAttribute(ModelBase::ATTRIBUTE_4) && mFlag.mBit7 != 0) {
+    if (mEntry->mModel.TestAttribute(ModelBase::ATTRIBUTE_SHADOW_CASTER) && mFlag.mBit7 != 0) {
         RenderManager::instance_->AddRender(this, 3, mEntry->mModel.mPriority);
     }
 
     {
         ModelBase& model = mEntry->mModel;
         if (model.IsReflected()) {
-            if ((model.GetAttributes() & ModelBase::ATTRIBUTE_400) == ModelBase::ATTRIBUTE_400) {
+            if ((model.GetAttributes() & ModelBase::ATTRIBUTE_REFLECT) == ModelBase::ATTRIBUTE_REFLECT) {
                 if (mFlag.mBit5 != 0) {
                     const Plane2& plane = model.GetScene()->mReflectPlane;
                     if (plane.mNormal.Dot(reflected.mCenter) + plane.mDistance < reflected.mRadius) {
@@ -218,7 +218,7 @@ void ModelInstance::OnEndSwap(ModelInstance* pInstance, ModelBase* pModel) {
 
 void ModelInstance::SwapNodeMatrices(ModelBase* pModel) {
     Matrix3x4 mtx = mMtx;
-    if ((mAttributes & ModelBase::ATTRIBUTE_400) == ModelBase::ATTRIBUTE_400 &&
+    if ((mAttributes & ModelBase::ATTRIBUTE_REFLECT) == ModelBase::ATTRIBUTE_REFLECT &&
         RenderManager::instance_->mKind == 4) {
         mtx = RenderManager::instance_->mScene->mReflectMatrix * mtx;
     }

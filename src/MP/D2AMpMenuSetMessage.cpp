@@ -80,7 +80,7 @@ D2AMpMenuSetMessage* D2AMpMenuSetMessage::CreateInstance(atn::Task* parent) {
 
 D2AMpMenuSetMessage::D2AMpMenuSetMessage(atn::Task* parent)
     : atn::Task(parent),
-      mState(0),
+      mState(STATE_NONE),
       mPrevState(0),
       mSkipExecute(0),
       mCursor(0),
@@ -145,7 +145,7 @@ D2AMpMenuSetMessage::~D2AMpMenuSetMessage() {
 bool D2AMpMenuSetMessage::Query() {
     if (IsChildTaskAllQueried()) {
         mLayouts.SetTaskPause(0);
-        SetState(1);
+        SetState(STATE_START);
         return true;
     }
     return false;
@@ -172,7 +172,7 @@ void D2AMpMenuSetMessage::SetState(int state) {
         mState = state;
         EndPrevState();
         switch (mState) {
-        case 1:
+        case STATE_START:
             OnOpen();
             atn::D2A_Task::Play(mBase, 1.0f, 0);
             atn::D2A_Task::Play(mLogo, 1.0f, 0);
@@ -183,28 +183,28 @@ void D2AMpMenuSetMessage::SetState(int state) {
             mSelectBase->GetVars().SetVariableString("string0029(1)", L"");
             mCursor = 0;
             break;
-        case 2:
+        case STATE_SLOT:
             mCursor = mSlot;
             mScrollTimer = 0.0f;
             break;
-        case 3:
+        case STATE_RESET:
             gD2ACommonDialog->OpenYesNo(0, 1.0f, 1, 0);
             gD2ACommonDialog->ShowLayouts();
             gD2ACommonDialog->SetTextLine(gMpText->GetText(248), 0);
             break;
-        case 4:
+        case STATE_CATEGORY:
             SetCategoryTexts();
             SetGroupPositions();
             mCursor = mCategory;
             PlaySelect();
             break;
-        case 5:
+        case STATE_GROUP:
             SetGroupTexts();
             SetGroupPositions();
             mCursor = mGroup;
             PlaySelect();
             break;
-        case 6:
+        case STATE_MESSAGE:
             mCursor = mMessageCursor;
             mScrollTimer = 0.0f;
             FindMessages();
@@ -212,7 +212,7 @@ void D2AMpMenuSetMessage::SetState(int state) {
             atn::D2A_Task::Play(mMessageWindow, 1.0f, 0);
             atn::D2A_Task::Play(mScrollBar, 1.0f, 0);
             break;
-        case 7:
+        case STATE_CLOSE:
             OnClose();
             atn::D2A_Task::Play(mBase, -1.0f, 0);
             atn::D2A_Task::Play(mLogo, -1.0f, 0);
@@ -233,7 +233,7 @@ void D2AMpMenuSetMessage::OnClose() {
 void D2AMpMenuSetMessage::EndPrevState() {
     switch (mPrevState) {
     case 2:
-        if (mState != 7 && mState != 3) {
+        if (mState != STATE_CLOSE && mState != STATE_RESET) {
             atn::D2A_Task::Stop(mBase);
         }
         mSlot = mCursor;
@@ -243,7 +243,7 @@ void D2AMpMenuSetMessage::EndPrevState() {
         gD2ACommonDialog->HideLayouts();
         break;
     case 4:
-        if (mState != 5) {
+        if (mState != STATE_GROUP) {
             atn::D2A_Task::Stop(mSelectBase);
             for (int i = 0; i < COLUMN_COUNT; i++) {
                 atn::D2A_Task::Stop(mColumns[i]);
@@ -256,7 +256,7 @@ void D2AMpMenuSetMessage::EndPrevState() {
                 atn::D2A_Task::Stop(mSelectedText[i]);
             }
         }
-        if (mCategory != mCursor && mState == 5) {
+        if (mCategory != mCursor && mState == STATE_GROUP) {
             mGroup = 0;
             mMessageCursor = 0;
             mTop = 0;
@@ -264,12 +264,12 @@ void D2AMpMenuSetMessage::EndPrevState() {
         mCategory = mCursor;
         break;
     case 5:
-        if (mState == 5) {
+        if (mState == STATE_GROUP) {
             for (int i = 0; i < COLUMN_COUNT; i++) {
                 atn::D2A_Task::Stop(mColumns[i]);
             }
         }
-        if (mGroup != mCursor && mState == 6) {
+        if (mGroup != mCursor && mState == STATE_MESSAGE) {
             mMessageCursor = 0;
             mTop = 0;
         }
@@ -294,25 +294,25 @@ void D2AMpMenuSetMessage::LoopExecute() {
         return;
     }
     switch (mState) {
-    case 1:
+    case STATE_START:
         if (mLogo->GetTimer() >= 10.0f) {
-            SetState(2);
+            SetState(STATE_SLOT);
         }
         break;
-    case 2:
+    case STATE_SLOT:
         UpdateSlots();
         break;
-    case 3:
-        if (gD2ACommonDialog->mState != 0) {
+    case STATE_RESET:
+        if (gD2ACommonDialog->mState != D2ACommonDialog::STATE_CLOSED) {
             if (gD2ACommonDialog->IsYesAnswered()) {
                 gNetManager->GetUserData()->mSetting.ResetMessages();
-                SetState(2);
+                SetState(STATE_SLOT);
             } else if (gD2ACommonDialog->IsNoAnswered()) {
-                SetState(2);
+                SetState(STATE_SLOT);
             }
         }
         break;
-    case 4: {
+    case STATE_CATEGORY: {
         SetGroupPositions();
         if (mSelectBase->GetTimer() < 10.0f) {
             break;
@@ -320,33 +320,33 @@ void D2AMpMenuSetMessage::LoopExecute() {
         int input = MoveCursor(COLUMN_COUNT, ROW_COUNT);
         if (input == 1) {
             if (mCursor <= 21) {
-                SetState(5);
+                SetState(STATE_GROUP);
                 mSelectedText[0]->GetVars().SetVariableString("string0029(1)", GetCategoryName(mCategory));
             }
         } else if (input == 2) {
-            SetState(1);
+            SetState(STATE_START);
         }
         break;
     }
-    case 5: {
+    case STATE_GROUP: {
         SetGroupPositions();
         int input = MoveCursor(COLUMN_COUNT, ROW_COUNT);
         if (input == 1) {
             if (mCursor < GROUP_COUNT && mGroupEnabled[mCursor] != 0) {
-                SetState(6);
+                SetState(STATE_MESSAGE);
                 mSelectedText[1]->GetVars().SetVariableString("string0029(1)", gMpText->GetText(mGroup + 69));
             }
         } else if (input == 2) {
-            SetState(4);
+            SetState(STATE_CATEGORY);
         }
         break;
     }
-    case 6:
+    case STATE_MESSAGE:
         UpdateMessages();
         break;
-    case 7:
+    case STATE_CLOSE:
         if (mBase->GetTimer() <= 0.0f) {
-            SetState(8);
+            SetState(STATE_END);
         }
         break;
     }
@@ -392,7 +392,7 @@ int D2AMpMenuSetMessage::MoveCursor(int columns, int rows) {
         mScrollTimer = 0.0f;
     }
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-        if (mState != 6 || mCount != 0) {
+        if (mState != STATE_MESSAGE || mCount != 0) {
             PlaySystemSe(1);
             result = 1;
         }
@@ -418,12 +418,12 @@ void D2AMpMenuSetMessage::UpdateSlots() {
     int before = gMessagePage;
     int page = before;
     if (input == 1) {
-        SetState(4);
+        SetState(STATE_CATEGORY);
     } else if (input == 2) {
-        SetState(7);
+        SetState(STATE_CLOSE);
     } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_12)) {
         PlaySystemSe(1);
-        SetState(3);
+        SetState(STATE_RESET);
     } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_2) ||
                atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_23)) {
         page = before - 1;
@@ -463,12 +463,12 @@ void D2AMpMenuSetMessage::UpdateMessages() {
             gNetManager->GetUserData()->mSetting.mMessages[mSlot + gMessagePage * atn::net::UserSetting::PAGE_SIZE];
         slot.mCategory = mCategory;
         slot.mIndex = mRows[mCursor];
-        SetState(1);
+        SetState(STATE_START);
         mChanged = 1;
         return;
     }
     if (input == 2) {
-        SetState(5);
+        SetState(STATE_GROUP);
         return;
     }
     if (mCount != 0) {
@@ -599,9 +599,9 @@ void D2AMpMenuSetMessage::SetMessagePositions() {
 void D2AMpMenuSetMessage::Draw() {
     mLayouts.SetFlag4();
     switch (mState) {
-    case 1:
-    case 2:
-    case 3:
+    case STATE_START:
+    case STATE_SLOT:
+    case STATE_RESET:
         mBase->ClearFlag4();
         mLogo->ClearFlag4();
         if (mLogo->GetTimer() < 2.0f) {
@@ -610,16 +610,16 @@ void D2AMpMenuSetMessage::Draw() {
         DrawCursor();
         DrawSlots();
         break;
-    case 4:
+    case STATE_CATEGORY:
         DrawCategories();
         break;
-    case 5:
+    case STATE_GROUP:
         DrawGroups();
         break;
-    case 6:
+    case STATE_MESSAGE:
         DrawMessages();
         break;
-    case 7:
+    case STATE_CLOSE:
         OnClose();
         mBase->ClearFlag4();
         mLogo->ClearFlag4();
@@ -628,23 +628,24 @@ void D2AMpMenuSetMessage::Draw() {
 }
 
 void D2AMpMenuSetMessage::DrawCursor() {
-    if (gMenuCommonTask != 0 && gD2ACommonDialog->mState == 0 && (mState != 6 || mCount != 0)) {
+    if (gMenuCommonTask != 0 && gD2ACommonDialog->mState == D2ACommonDialog::STATE_CLOSED &&
+        (mState != STATE_MESSAGE || mCount != 0)) {
         char name[64];
         atn::D2ARect rect;
-        if (mState == 2) {
+        if (mState == STATE_SLOT) {
             sprintf(name, "message_list%02d", mCursor + 1);
             rect = mBase->GetRect(name);
             rect.mField08 = 2.56f;
             rect.mField0C = 0.24f;
             rect.mField10 = -10.0f;
-        } else if (mState == 4 || mState == 5) {
+        } else if (mState == STATE_CATEGORY || mState == STATE_GROUP) {
             int column = mCursor / 8.0f;
             sprintf(name, "message_list%02d", mCursor % ROW_COUNT + 1);
             rect = mColumns[column]->GetRect(name);
             rect.mField08 = 1.28f;
             rect.mField0C = 0.24f;
             rect.mField10 = -10.0f;
-        } else if (mState == 6) {
+        } else if (mState == STATE_MESSAGE) {
             sprintf(name, "message_list%02d", mCursor + ROW_COUNT + 1);
             rect = mMessageWindow->GetRect(name);
             rect.mField08 = 3.18f;
@@ -664,7 +665,7 @@ void D2AMpMenuSetMessage::DrawSlots() {
     float width = 220.0f;
     atn::net::UserSetting& setting = gNetManager->GetUserData()->mSetting;
 
-    if (gD2ACommonDialog->mState == 0) {
+    if (gD2ACommonDialog->mState == D2ACommonDialog::STATE_CLOSED) {
         mScrollTimer += 1.0f;
         scroll = mScrollTimer < 50.0f ? 0.0f : (mScrollTimer - 50.0f) * speed;
     }
@@ -778,7 +779,7 @@ void D2AMpMenuSetMessage::DrawMessageTexts() {
     float textWidth = 310.0f;
     float nameWidth = 120.0f;
 
-    if (gD2ACommonDialog->mState == 0) {
+    if (gD2ACommonDialog->mState == D2ACommonDialog::STATE_CLOSED) {
         mScrollTimer += 1.0f;
         scroll = mScrollTimer < 50.0f ? 0.0f : (mScrollTimer - 50.0f) * speed;
     }

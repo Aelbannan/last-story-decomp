@@ -25,7 +25,7 @@ ControlDropDown::ControlDropDown(CharaTask* owner, const atn::Vector3& velocity)
       mStuck(false),
       mUnk2D(false),
       mStuckTime(0) {
-    owner->mCtrlModeSub = 90;
+    owner->mCtrlModeSub = CharaTask::CTRL_SUB_DROP_DOWN;
     atn::Model& model = mOwner->mModel;
     model.SetActiveSetNum(1);
     model.SetMotionWeight(0, 1.0f);
@@ -75,7 +75,7 @@ int ControlDropDown::Execute() {
                 }
             }
 
-            if (mOwner->mType == 0 && !fell) {
+            if (mOwner->mType == CharaTask::TYPE_PLAYER && !fell) {
                 atn::Vector3 start;
                 atn::Vector3 end;
                 end = start = mOwner->mPosition;
@@ -100,7 +100,7 @@ int ControlDropDown::Execute() {
                 mOwner->SetPosition(mReturnPosition);
                 mOwner->SetVelocity(atn::constant::VEC3_ZERO);
                 mAcceleration = atn::constant::VEC3_ZERO;
-                if (mOwner->mType != 0) {
+                if (mOwner->mType != CharaTask::TYPE_PLAYER) {
                     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
                     if (player != 0) {
                         atn::Matrix3x4 randRot =
@@ -164,14 +164,14 @@ int ControlDropDown::Execute() {
         if (model.GetMotion(105) == 0 || model.GetMotionFrame(0) >= model.GetMotionEndFrame(0) - 5.0f) {
             done = true;
         }
-        if (mOwner->mType == 0 && mOwner->GetStickLength() > 0.6f) {
+        if (mOwner->mType == CharaTask::TYPE_PLAYER && mOwner->GetStickLength() > 0.6f) {
             if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0) - 5.0f) {
                 done = true;
             }
         }
         if (done) {
             CharaTask* owner = mOwner;
-            if (owner->mType == 2 || owner->mType == 3) {
+            if (owner->mType == CharaTask::TYPE_ENEMY || owner->mType == CharaTask::TYPE_FRIEND) {
                 owner->mPrevSkill = owner->mSkill;
                 owner->mSkill = 0;
                 mOwner->ClearAiAction(0, 1, 1, 1);
@@ -211,7 +211,7 @@ int ControlDropDownQuadruped::Execute() {
     atn::Model& model = mOwner->mModel;
     if (mOwner->mModel.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
         CharaTask* owner = mOwner;
-        if (owner->mType == 2 || owner->mType == 3) {
+        if (owner->mType == CharaTask::TYPE_ENEMY || owner->mType == CharaTask::TYPE_FRIEND) {
             owner->mPrevSkill = owner->mSkill;
             owner->mSkill = 0;
             mOwner->ClearAiAction(0, 1, 1, 1);

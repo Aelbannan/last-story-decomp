@@ -52,15 +52,15 @@ bool Em002_01BlackSkelton::Query() {
         StartWait();
         mUnk14A8_04 = 0;
         mDraggedPlayers.clear();
-        mStatus.mImmuneCondition |= 0x40;
-        mStatus.mImmuneCondition |= 0x80;
-        mStatus.mImmuneCondition |= 0x100;
-        mStatus.mImmuneCondition |= 0x10000;
-        mStatus.mImmuneCondition |= 0x1;
-        mStatus.mImmuneCondition |= 0x4000;
-        mStatus.mImmuneCondition |= 0x8000;
-        mStatus.mImmuneCondition |= 0x1000000;
-        mStatus.mImmuneCondition |= 0x2000000;
+        mStatus.mImmuneCondition |= CharaStatus::COND_STONE;
+        mStatus.mImmuneCondition |= CharaStatus::COND_PARALYSIS;
+        mStatus.mImmuneCondition |= CharaStatus::COND_SHADE;
+        mStatus.mImmuneCondition |= CharaStatus::COND_CHARM;
+        mStatus.mImmuneCondition |= CharaStatus::COND_POISON;
+        mStatus.mImmuneCondition |= CharaStatus::COND_DIZZY;
+        mStatus.mImmuneCondition |= CharaStatus::COND_BETOBETO;
+        mStatus.mImmuneCondition |= CharaStatus::COND_STOP;
+        mStatus.mImmuneCondition |= CharaStatus::COND_SLIP;
         mUnk54C |= 0x1000000;
         return true;
     }
@@ -73,15 +73,15 @@ void Em002_01BlackSkelton::LoopExecute() {
     if (mAIData.mBattleMode == 0) {
         mPosition = atn::Vector3(0.0f, 1000.0f, 0.0f);
         CalcBaseMatrix();
-        mActionMode = 0;
-        SetControlMode(0);
+        mActionMode = ACTION_MODE_NORMAL;
+        SetControlMode(CONTROL_MODE_NONE);
         mDraggedPlayers.clear();
     } else if (mAIData.mBattleMode == 1) {
         switch (mActionMode) {
-        case 0:
+        case ACTION_MODE_NORMAL:
             UpdateSearch();
             break;
-        case 1:
+        case ACTION_MODE_ATTACK:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) && mDragTargetPlayer != 0) {
                 ChangeAction(2);
                 StartDragging(mDragTargetPlayer);
@@ -102,15 +102,15 @@ void Em002_01BlackSkelton::LoopExecute() {
             }
             visible = 1;
             break;
-        case 2:
+        case ACTION_MODE_DEAD:
             UpdateDrag();
             visible = 1;
             break;
-        case 3:
+        case ACTION_MODE_STONE:
             UpdateEnterCoffin();
             visible = 1;
             break;
-        case 4:
+        case ACTION_MODE_PARALYZED:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 mColliCapsule.ClearFlags(1);
                 if (mDeadTime > 0) {
@@ -127,7 +127,7 @@ void Em002_01BlackSkelton::LoopExecute() {
             break;
         }
     }
-    mStatus.ClearCondition(0x20);
+    mStatus.ClearCondition(CharaStatus::COND_DEAD);
     GameTask::instance_->SetLocalFlag(7, visible);
     if (visible) {
         mUnk54C &= ~0x2000;
@@ -136,7 +136,7 @@ void Em002_01BlackSkelton::LoopExecute() {
     }
     std::vector<PlayerTask*>::iterator it = mDraggedPlayers.begin();
     while (it != mDraggedPlayers.end()) {
-        if (((*it)->mStatus.mCondition & 0x20) != 0x20) {
+        if (((*it)->mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD) {
             it = mDraggedPlayers.erase(it);
         } else {
             ++it;
@@ -146,18 +146,18 @@ void Em002_01BlackSkelton::LoopExecute() {
 }
 
 void Em002_01BlackSkelton::Draw() {
-    if (mActionMode != 0) {
+    if (mActionMode != ACTION_MODE_NORMAL) {
         DrawRegister();
     }
 }
 
 void Em002_01BlackSkelton::Damaged(AttackInfo& info, int a) {
-    if (mActionMode == 0 || mActionMode == 3 || mActionMode == 4) {
+    if (mActionMode == ACTION_MODE_NORMAL || mActionMode == ACTION_MODE_STONE || mActionMode == ACTION_MODE_PARALYZED) {
         return;
     }
     info.mIsPopupShown = 0;
     info.mHitEffectType = -1;
-    info.mEffectKind = 0;
+    info.mEffectKind = AttackInfo::EFFECT_KIND_HIT;
     DamagedSub(info);
 }
 
@@ -215,7 +215,7 @@ void Em002_01BlackSkelton::UpdateSearch() {
             }
         }
         if (!dragged && chara->IsUnkA() && (chara->mUnk54C & 0x2000) != 0x2000 && chara->mAiNo != 0 &&
-            (chara->mStatus.mCondition & 0x20) == 0x20 && chara->IsControlEnd()) {
+            (chara->mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD && chara->IsControlEnd()) {
             target = chara;
             break;
         }

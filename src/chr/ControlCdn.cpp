@@ -24,9 +24,9 @@ static const float PIYO_TIME_LONG = 450;
 
 ControlCdnStone::ControlCdnStone(CharaTask* owner, int a)
     : ControlBase(owner), mOffset(0.0f, 0.0f, 0.0f), mUnk24(a) {
-    mOwner->mActionMode = 3;
-    mOwner->mCtrlModeSub = 0x30;
-    mOwner->mStatus.SetCondition(0x40, 0);
+    mOwner->mActionMode = CharaTask::ACTION_MODE_STONE;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_STONE;
+    mOwner->mStatus.SetCondition(CharaStatus::COND_STONE, 0);
     mOwner->mStoneTime = 0;
     mOwner->mGuard = 0;
     mOwner->ClearChant();
@@ -55,7 +55,7 @@ ControlCdnStone::ControlCdnStone(CharaTask* owner, int a)
 
 int ControlCdnStone::Execute() {
     atn::Model& model = mOwner->mModel;
-    if (mOwner->mType == 0) {
+    if (mOwner->mType == CharaTask::TYPE_PLAYER) {
         if (Config::instance_->mKeyInput.IsShaken(0x22)) {
             mTimer -= 14;
             if (mShake.y <= 0.0f) {
@@ -81,9 +81,9 @@ int ControlCdnStone::Execute() {
         }
         mOwner->mStoneOffset = mOffset;
     }
-    if (mOwner->mType != 2 || (mOwner->mUnk54C & 0x2000) != 0x2000) {
+    if (mOwner->mType != CharaTask::TYPE_ENEMY || (mOwner->mUnk54C & 0x2000) != 0x2000) {
         mOwner->fn_8013CB68(0.0f, mOwner->mRotation, 1.0f, 0);
-        if ((mOwner->mStatus.mCondition & 0x20) == 0x20) {
+        if ((mOwner->mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
             return 1;
         }
     }
@@ -97,7 +97,7 @@ int ControlCdnStone::Execute() {
 }
 
 boost::function<void()> ControlCdnStone::GetNextFunc() const {
-    if (mOwner != 0 && (mOwner->mStatus.mCondition & 0x20) == 0x20) {
+    if (mOwner != 0 && (mOwner->mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
         mOwner->SetDead();
         atn::Vector3 direction(0.0f, 0.0f, -0.01f);
         atn::Matrix3x4 matrix = atn::RotMatrix('y', mOwner->mRotation.y);
@@ -112,20 +112,21 @@ boost::function<void()> ControlCdnStone::GetNextFunc() const {
 int ControlCdnRestoreStone::Execute() { return 1; }
 
 inline ControlCdnRestoreStone::ControlCdnRestoreStone(CharaTask* owner) : ControlBase(owner) {
-    mOwner->mActionMode = 0;
-    mOwner->mCtrlModeSub = 0x31;
-    mOwner->mStatus.ClearCondition(0x40);
+    mOwner->mActionMode = CharaTask::ACTION_MODE_NORMAL;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_RESTORE_STONE;
+    mOwner->mStatus.ClearCondition(CharaStatus::COND_STONE);
     mOwner->mStoneTime = -1;
     mOwner->mModel.SetMotionSpeed(0, 0.0f);
     if (BattleTask::instance_ != 0) {
-        BattleTask::instance_->PlayConditionEffect(mOwner->mPosition, mOwner->mRotation, 0x40, 0, mOwner);
+        BattleTask::instance_->PlayConditionEffect(mOwner->mPosition, mOwner->mRotation, CharaStatus::COND_STONE, 0,
+                                                   mOwner);
     }
 }
 
 ControlCdnParalyzed::ControlCdnParalyzed(CharaTask* owner) : ControlBase(owner) {
-    mOwner->mActionMode = 4;
-    mOwner->mCtrlModeSub = 0x32;
-    mOwner->mStatus.SetCondition(0x80, 0);
+    mOwner->mActionMode = CharaTask::ACTION_MODE_PARALYZED;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_PARALYZED;
+    mOwner->mStatus.SetCondition(CharaStatus::COND_PARALYSIS, 0);
     mOwner->mGuard = 0;
     mOwner->ClearChant();
     if (mOwner->mHide) {
@@ -149,7 +150,7 @@ int ControlCdnParalyzed::Execute() { return 0; }
 
 void ControlCdnParalyzed::Cancel() {
     if (mOwner != 0 && BattleTask::instance_ != 0) {
-        mOwner->mStatus.ClearCondition(0x80);
+        mOwner->mStatus.ClearCondition(CharaStatus::COND_PARALYSIS);
         BattleTask::instance_->StopParalyzedEfp(&mOwner->mModel, 1);
     }
 }
@@ -160,9 +161,9 @@ boost::function<void()> ControlCdnParalyzed::GetNextFunc() const {
 }
 
 ControlCdnRestoreParalyzed::ControlCdnRestoreParalyzed(CharaTask* owner) : ControlBase(owner) {
-    mOwner->mActionMode = 0;
-    mOwner->mCtrlModeSub = 0x33;
-    mOwner->mStatus.ClearCondition(0x80);
+    mOwner->mActionMode = CharaTask::ACTION_MODE_NORMAL;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_RESTORE_PARALYZED;
+    mOwner->mStatus.ClearCondition(CharaStatus::COND_PARALYSIS);
     BattleTask::instance_->StopParalyzedEfp(&mOwner->mModel, 1);
     atn::SE::Play("SE_BTCOM_074", mOwner->mPosition, 1.0f, 0, -1);
 }
@@ -170,17 +171,17 @@ ControlCdnRestoreParalyzed::ControlCdnRestoreParalyzed(CharaTask* owner) : Contr
 int ControlCdnRestoreParalyzed::Execute() { return 1; }
 
 ControlCdnBetray::ControlCdnBetray(CharaTask* owner, int team, int b) : ControlBase(owner), mTeam(team), mUnk0C(b) {
-    mOwner->mActionMode = 0;
+    mOwner->mActionMode = CharaTask::ACTION_MODE_NORMAL;
     if (mUnk0C != 0) {
-        mOwner->mCtrlModeSub = 0x35;
-        if (mOwner->mType == 2 && TownTask::instance_ == 0) {
-            mOwner->mStatus.SetConditionWithTime(0x10000, 450, 0);
+        mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_BETRAY_CHARM;
+        if (mOwner->mType == CharaTask::TYPE_ENEMY && TownTask::instance_ == 0) {
+            mOwner->mStatus.SetConditionWithTime(CharaStatus::COND_CHARM, 450, 0);
         } else {
-            mOwner->mStatus.SetCondition(0x10000, 0);
+            mOwner->mStatus.SetCondition(CharaStatus::COND_CHARM, 0);
         }
     } else {
-        mOwner->mCtrlModeSub = 0x34;
-        mOwner->mStatus.SetCondition(0x100, 0);
+        mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_BETRAY_SHADE;
+        mOwner->mStatus.SetCondition(CharaStatus::COND_SHADE, 0);
     }
     mOwner->ClearChant();
     wchar_t buffer[64];
@@ -203,11 +204,11 @@ ControlCdnBetray::ControlCdnBetray(CharaTask* owner, int team, int b) : ControlB
 int ControlCdnBetray::Execute() {
     atn::Model& model = mOwner->mModel;
     if (mUnk0C != 0) {
-        if ((mOwner->mStatus.mCondition & 0x10000) != 0x10000) {
+        if ((mOwner->mStatus.mCondition & CharaStatus::COND_CHARM) != CharaStatus::COND_CHARM) {
             return 1;
         }
     } else {
-        if ((mOwner->mStatus.mCondition & 0x100) != 0x100) {
+        if ((mOwner->mStatus.mCondition & CharaStatus::COND_SHADE) != CharaStatus::COND_SHADE) {
             BattleTask::instance_->StopBetrayEfp(&model);
             return 1;
         }
@@ -218,7 +219,7 @@ int ControlCdnBetray::Execute() {
         }
         mOwner->ClearAiAction(0, 1, 1, 1);
         mOwner->mAIData.mTarget = 0;
-        if (mOwner->mType == 0) {
+        if (mOwner->mType == CharaTask::TYPE_PLAYER) {
             mOwner->mBetrayTime = Config::instance_->mUnk068;
         }
         mOwner->SetTeam(mTeam);
@@ -228,8 +229,8 @@ int ControlCdnBetray::Execute() {
 }
 
 boost::function<void()> ControlCdnBetray::GetNextFunc() const {
-    if (mOwner->mType == 0) {
-        return boost::bind(&CharaTask::SetControlMode, mOwner, CharaTask::CONTROL_MODE_2);
+    if (mOwner->mType == CharaTask::TYPE_PLAYER) {
+        return boost::bind(&CharaTask::SetControlMode, mOwner, CharaTask::CONTROL_MODE_AI);
     }
     return boost::bind(&CharaTask::SetControlMode, mOwner, mOwner->mPrevCtrlMode);
 }
@@ -237,9 +238,9 @@ boost::function<void()> ControlCdnBetray::GetNextFunc() const {
 void ControlCdnBetray::Cancel() {
     if (mOwner != 0) {
         mOwner->ClearAiAction(0, 1, 1, 1);
-        if (!mOwner->GetStatus()->CheckCondition(0x20) &&
-            ((mUnk0C != 0 && mOwner->GetStatus()->CheckCondition(0x10000)) ||
-             (mUnk0C == 0 && mOwner->GetStatus()->CheckCondition(0x100)))) {
+        if (!mOwner->GetStatus()->CheckCondition(CharaStatus::COND_DEAD) &&
+            ((mUnk0C != 0 && mOwner->GetStatus()->CheckCondition(CharaStatus::COND_CHARM)) ||
+             (mUnk0C == 0 && mOwner->GetStatus()->CheckCondition(CharaStatus::COND_SHADE)))) {
             mOwner->mAIData.mTarget = 0;
             mOwner->SetTeam(mTeam);
         }
@@ -247,8 +248,8 @@ void ControlCdnBetray::Cancel() {
 }
 
 ControlCdnSleep::ControlCdnSleep(CharaTask* owner) : ControlBase(owner), mUnk08(0), mUnk0C(0) {
-    mOwner->mCtrlModeSub = 0x6A;
-    mOwner->mStatus.SetCondition(0x10, 0);
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_SLEEP;
+    mOwner->mStatus.SetCondition(CharaStatus::COND_SLEEP, 0);
     mOwner->mGuard = 0;
     mOwner->ClearChant();
     if (mOwner->mHide) {
@@ -271,7 +272,7 @@ ControlCdnSleep::ControlCdnSleep(CharaTask* owner) : ControlBase(owner), mUnk08(
 }
 
 ControlCdnSleep::~ControlCdnSleep() {
-    mOwner->mStatus.ClearCondition(0x10);
+    mOwner->mStatus.ClearCondition(CharaStatus::COND_SLEEP);
     if (BattleTask::instance_ != 0) {
         BattleTask::instance_->StopSleepEfp(&mOwner->mModel);
     }
@@ -285,9 +286,9 @@ boost::function<void()> ControlCdnSleep::GetNextFunc() const {
 }
 
 ControlCdnRestoreSleep::ControlCdnRestoreSleep(CharaTask* owner) : ControlBase(owner) {
-    mOwner->mActionMode = 0;
-    mOwner->mCtrlModeSub = 0x6B;
-    mOwner->mStatus.ClearCondition(0x10);
+    mOwner->mActionMode = CharaTask::ACTION_MODE_NORMAL;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_RESTORE_SLEEP;
+    mOwner->mStatus.ClearCondition(CharaStatus::COND_SLEEP);
     atn::Model* model = mOwner->GetModel();
     model->mActiveSetNum = 1;
     model->mMotionSets[0].mWeight = 1.0f;
@@ -304,7 +305,7 @@ int ControlCdnRestoreSleep::Execute() {
 }
 
 boost::function<void()> ControlCdnRestoreSleep::GetNextFunc() const {
-    if (mOwner->mPrevCtrlMode == 7) {
+    if (mOwner->mPrevCtrlMode == CharaTask::CONTROL_MODE_POINT_MOVE) {
         return ControlBase::GetNextFunc();
     }
     return boost::bind(&CharaTask::ResetControl, mOwner, false, false, false);
@@ -313,9 +314,9 @@ boost::function<void()> ControlCdnRestoreSleep::GetNextFunc() const {
 ControlCdnPiyo::ControlCdnPiyo(CharaTask* owner, const atn::Vector3& direction, int time, int b)
     : ControlBase(owner), mTimer(time), mLong(b) {
     mStep = 0;
-    mOwner->mActionMode = 0;
-    mOwner->mCtrlModeSub = 0x36;
-    mOwner->mStatus.SetCondition(0x4000, 0);
+    mOwner->mActionMode = CharaTask::ACTION_MODE_NORMAL;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_PIYO;
+    mOwner->mStatus.SetCondition(CharaStatus::COND_DIZZY, 0);
     mOwner->mGuard = 0;
     mOwner->ClearChant();
     if (mOwner->mHide) {
@@ -347,7 +348,7 @@ ControlCdnPiyo::ControlCdnPiyo(CharaTask* owner, const atn::Vector3& direction, 
 }
 
 ControlCdnPiyo::~ControlCdnPiyo() {
-    mOwner->mStatus.ClearCondition(0x4000);
+    mOwner->mStatus.ClearCondition(CharaStatus::COND_DIZZY);
     BattleTask* effect = BattleTask::instance_;
     atn::Model* model = &mOwner->mModel;
     if (effect != 0) {
@@ -359,7 +360,7 @@ int ControlCdnPiyo::Execute() {
     int result = 0;
     mTimer -= atn::RenderConfig::instance_->GetFrameStep();
     atn::Model& model = mOwner->mModel;
-    if (mOwner->mType == 0) {
+    if (mOwner->mType == CharaTask::TYPE_PLAYER) {
         if (Config::instance_->mKeyInput.IsShaken(0x22)) {
             mTimer -= 14.0f * atn::RenderConfig::instance_->GetFrameStep();
         }
@@ -381,7 +382,7 @@ int ControlCdnPiyo::Execute() {
         break;
     case 1:
         mOwner->mPushVelocity = atn::Vector3(0.0f, 0.0f, 0.0f);
-        if (mTimer < 0.0f || (mOwner->mStatus.mCondition & 0x4000) != 0x4000) {
+        if (mTimer < 0.0f || (mOwner->mStatus.mCondition & CharaStatus::COND_DIZZY) != CharaStatus::COND_DIZZY) {
             result = 1;
         }
         break;
@@ -394,9 +395,9 @@ boost::function<void()> ControlCdnPiyo::GetNextFunc() const { return boost::bind
                                                                                  mOwner); }
 
 ControlCdnRestorePiyo::ControlCdnRestorePiyo(CharaTask* owner) : ControlBase(owner) {
-    mOwner->mActionMode = 0;
-    mOwner->mCtrlModeSub = 0x37;
-    mOwner->mStatus.ClearCondition(0x4000);
+    mOwner->mActionMode = CharaTask::ACTION_MODE_NORMAL;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_RESTORE_PIYO;
+    mOwner->mStatus.ClearCondition(CharaStatus::COND_DIZZY);
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;
     model.mMotionSets[0].mWeight = 1.0f;
@@ -414,7 +415,7 @@ int ControlCdnRestorePiyo::Execute() {
 }
 
 boost::function<void()> ControlCdnRestorePiyo::GetNextFunc() const {
-    if (mOwner->mPrevCtrlMode == 7) {
+    if (mOwner->mPrevCtrlMode == CharaTask::CONTROL_MODE_POINT_MOVE) {
         return ControlBase::GetNextFunc();
     }
     return boost::bind(&CharaTask::ResetControl, mOwner, false, false, false);
@@ -422,8 +423,8 @@ boost::function<void()> ControlCdnRestorePiyo::GetNextFunc() const {
 
 ControlCdnPsycho::ControlCdnPsycho(CharaTask* owner, int a)
     : ControlBase(owner), mStep(0), mTimer(210.0f), mUnk10(a) {
-    mOwner->mCtrlModeSub = 0x38;
-    mOwner->mStatus.SetCondition(0x20000, 0);
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_PSYCHO;
+    mOwner->mStatus.SetCondition(CharaStatus::COND_PSYCHO, 0);
     mOwner->mGuard = 0;
     mOwner->ClearChant();
     if (mOwner->mHide) {
@@ -441,13 +442,13 @@ ControlCdnPsycho::ControlCdnPsycho(CharaTask* owner, int a)
     mOwner->StopMove();
 }
 
-ControlCdnPsycho::~ControlCdnPsycho() { mOwner->mStatus.ClearCondition(0x20000); }
+ControlCdnPsycho::~ControlCdnPsycho() { mOwner->mStatus.ClearCondition(CharaStatus::COND_PSYCHO); }
 
 int ControlCdnPsycho::Execute() {
     atn::Model& model = mOwner->mModel;
     int result = 0;
     mTimer -= atn::RenderConfig::instance_->GetFrameStep();
-    if (mOwner->mType == 0) {
+    if (mOwner->mType == CharaTask::TYPE_PLAYER) {
         if (Config::instance_->mKeyInput.IsShaken(0x22)) {
             mTimer -= 9.0f * atn::RenderConfig::instance_->GetFrameStep();
         }
@@ -476,15 +477,15 @@ boost::function<void()> ControlCdnPsycho::GetNextFunc() const { return boost::bi
                                                                                mOwner); }
 
 ControlCdnRestorePsycho::ControlCdnRestorePsycho(CharaTask* owner) : ControlBase(owner) {
-    mOwner->mActionMode = 0;
-    mOwner->mCtrlModeSub = 0x39;
-    mOwner->mStatus.ClearCondition(0x20000);
+    mOwner->mActionMode = CharaTask::ACTION_MODE_NORMAL;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_RESTORE_PSYCHO;
+    mOwner->mStatus.ClearCondition(CharaStatus::COND_PSYCHO);
 }
 
 int ControlCdnRestorePsycho::Execute() { return 1; }
 
 boost::function<void()> ControlCdnRestorePsycho::GetNextFunc() const {
-    if (mOwner->mPrevCtrlMode == 7) {
+    if (mOwner->mPrevCtrlMode == CharaTask::CONTROL_MODE_POINT_MOVE) {
         return ControlBase::GetNextFunc();
     }
     return boost::bind(&CharaTask::ResetControl, mOwner, false, false, false);

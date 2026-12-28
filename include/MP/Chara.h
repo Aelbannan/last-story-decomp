@@ -34,14 +34,14 @@ public:
         if (IsDeletedTask()) {
             return;
         }
-        if (IsUnkI() && mActionMode != 2) {
-            mActionMode = 2;
+        if (IsUnkI() && mActionMode != ACTION_MODE_DEAD) {
+            mActionMode = ACTION_MODE_DEAD;
         }
-        if (!mUnk14A8_02 || mActionMode == 2) {
-            if (mUnk14A8_02 && !GetRemote() && mCtrlMode != 6) {
+        if (!mUnk14A8_02 || mActionMode == ACTION_MODE_DEAD) {
+            if (mUnk14A8_02 && !GetRemote() && mCtrlMode != CONTROL_MODE_PROGRAM) {
                 mRemote = 1;
             }
-            if (mActionMode == 2) {
+            if (mActionMode == ACTION_MODE_DEAD) {
                 if (!IsControlEnd() && mIsDefeatEnded == 0) {
                     ControlAction();
                     mReviveTime = 0;

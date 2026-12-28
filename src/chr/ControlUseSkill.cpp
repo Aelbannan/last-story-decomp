@@ -11,7 +11,7 @@ namespace chr {
 ControlUseSkill::ControlUseSkill(CharaTask* owner, const db::Skill* skill, CharaTask* target, int motionNo,
                                  const char* node, float frame)
     : ControlBase(owner), mSkill(skill), mMotionNo(motionNo), mHitFrame(frame), mNodeMatrix(0) {
-    owner->mCtrlModeSub = 0x25;
+    owner->mCtrlModeSub = CharaTask::CTRL_SUB_USE_SKILL;
     atn::Model& model = mOwner->mModel;
     if (mMotionNo < 0) {
         mMotionNo = 0x6A;
@@ -60,7 +60,7 @@ int ControlUseSkill::Execute() {
                     dir.Normalize();
                 }
                 BattleTask::instance_->Throw(mOwner, skill, start, dir, 0, 0, 0, 0.0f, 1.0f);
-            } else if (skill->mType == 0) {
+            } else if (skill->mType == db::Skill::TYPE_ATTACK) {
                 BattleTask::instance_->Attack(0, 0, mOwner, skill, BattleTask::instance_->GetHitId(), 0.0f, 30, -1);
             } else if ((skill->mFlags & 0x100000) == 0x100000) {
                 Battle::ApplyResult damage;
@@ -71,16 +71,16 @@ int ControlUseSkill::Execute() {
             }
             if (GameTask::instance_ != 0 && GameTask::instance_->IsBattle()) {
                 if (skill->mId == mOwner->mStatus.mSkillPacks[3].mSkillIds[0]) {
-                    if (mOwner->mType == 2) {
+                    if (mOwner->mType == CharaTask::TYPE_ENEMY) {
                         BattleTask::instance_->AddLogEvent(12, mOwner, skill->mId, 0);
                     } else {
                         BattleTask::instance_->AddLogEvent(13, mOwner, skill->mId, 0);
                     }
                 }
             }
-            if ((skill->mFlags & 0x40000) == 0x40000) {
+            if ((skill->mFlags & db::Skill::FLAG_USE_TENSION) == db::Skill::FLAG_USE_TENSION) {
                 mOwner->mStatus.mTension = 0.0f;
-            } else if (mOwner->mType == 0) {
+            } else if (mOwner->mType == CharaTask::TYPE_PLAYER) {
                 mOwner->mStatus.mMP = 0.0f;
             }
         }

@@ -22,6 +22,12 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em301LShade : public SpecialEnemyBase {
 public:
+    // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
+    enum {
+        ACTION_MODE_APPEAR = 6, ACTION_MODE_DISAPPEAR = 7, ACTION_MODE_SHADES_ATTACK = 8, ACTION_MODE_ABSORB = 9,
+        ACTION_MODE_SWING = 10, ACTION_MODE_ROAR = 11, ACTION_MODE_CALL_ENEMIES = 12
+    };
+
     // A character that is absorbed (0x802D6004), sizeof 0x1C. The type name is descriptive.
     struct AbsorbChara {
         CharaTask* mChara;            // +0x00

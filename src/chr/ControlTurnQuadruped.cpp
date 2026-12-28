@@ -8,7 +8,7 @@
 namespace chr {
 
 ControlTurnQuadruped::ControlTurnQuadruped(CharaTask* owner, float angle) : ControlBase(owner) {
-    mOwner->mCtrlModeSub = 0x56;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_TURN_QUADRUPED;
     mAngle = angle;
     if (mAngle < 0.0f) {
         mTurnRight = 1;

@@ -23,6 +23,12 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em316LaserSphere : public EnemyTask {
 public:
+    // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
+    enum {
+        ACTION_MODE_APPEAR = 6, ACTION_MODE_MOVE = 7, ACTION_MODE_CHARGE = 8, ACTION_MODE_LASER = 9,
+        ACTION_MODE_TURN_AROUND = 10, ACTION_MODE_STAGGER_END = 11, ACTION_MODE_STAGGER = 12
+    };
+
     Em316LaserSphere(atn::Task* parent, const gs::NpcSetPoint* point);
 
     // The destructor (slot 0, 0x8031AF88) is not declared: it stands behind vector<unsigned long>::insert, where

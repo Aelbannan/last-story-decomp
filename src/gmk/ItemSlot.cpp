@@ -42,7 +42,7 @@ static const char* const sPopTextNames[3] = {"arrowName02", "string0006(1)", "st
 static const char* const sPosName = "pos0001(1)";
 
 inline void ItemSlot::ReleaseAnime() {
-    mState = 0;
+    mState = STATE_LOAD;
     if (mAnime != 0) {
         if (gItemSlotAnimeBuffer != 0) {
             mAnime->mAll.FreezeTask();
@@ -91,7 +91,7 @@ inline void ItemSlot::EndItemPop() {
     if (!mHasSlot) {
         return;
     }
-    mState = 5;
+    mState = STATE_STOP;
     TakeAnime();
     mAnime->mItemPop.SetTimer(10.0f);
     mAnime->mItemPop.SetStep(1.0f);
@@ -100,7 +100,7 @@ inline void ItemSlot::EndItemPop() {
 
 ItemSlot::ItemSlot()
     : mAnime(0),
-      mState(0),
+      mState(STATE_LOAD),
       mPosition(0.0f, 0.0f, 0.0f),
       mScale(1.0f),
       mSlotTime(0),
@@ -135,13 +135,13 @@ void ItemSlot::Create(atn::Task* parent) {
 }
 
 int ItemSlot::IsLoading() {
-    if (mState > 0) {
+    if (mState > STATE_LOAD) {
         return 0;
     }
     if (gItemSlotAnimeBuffer->IsLoading()) {
         return 1;
     }
-    mState = 1;
+    mState = STATE_WAIT;
     return 0;
 }
 
@@ -149,7 +149,7 @@ void ItemSlot::SetItem(const atn::Vector3& position, int slotTime, int slotTime2
                               int showName, int tableId) {
     mPosition = position;
     Update();
-    mState = 2;
+    mState = STATE_SET;
     mSlotTime = slotTime;
     mSlotTime2 = slotTime2;
     mItem = item;
@@ -157,7 +157,7 @@ void ItemSlot::SetItem(const atn::Vector3& position, int slotTime, int slotTime2
     mShowName = showName;
     mTableId = tableId;
     if (!mHasSlot) {
-        mState = 1;
+        mState = STATE_WAIT;
         if (mAnime == 0) {
             mAnime = gItemSlotAnimeBuffer->Get();
             if (mAnime != 0 && IsRareDrop()) {
@@ -168,14 +168,14 @@ void ItemSlot::SetItem(const atn::Vector3& position, int slotTime, int slotTime2
 }
 
 int ItemSlot::HasItem() {
-    return mState == 2 && mItem != 0 && mNum > 0;
+    return mState == STATE_SET && mItem != 0 && mNum > 0;
 }
 
 void ItemSlot::StartSlot() {
     if (!mHasSlot) {
         return;
     }
-    mState = 3;
+    mState = STATE_ROLL;
     mIsItemPop = 0;
     TakeAnime();
     mAnime->mBase->SetTimer(0.0f);
@@ -204,7 +204,7 @@ void ItemSlot::StartSlotL() {
     if (!mHasSlot) {
         return;
     }
-    mState = 4;
+    mState = STATE_ROLL_L;
     mSlotTime = 0;
     TakeAnime();
     mAnime->mBase->SetTimerEnd();
@@ -221,7 +221,7 @@ void ItemSlot::StopSlot(int skip) {
     if (!mHasSlot) {
         return;
     }
-    mState = 5;
+    mState = STATE_STOP;
     mSlotTime = 0;
     TakeAnime();
     mAnime->mBase->SetTimer(10.0f);
@@ -253,17 +253,17 @@ void ItemSlot::StopSlot(int skip) {
 }
 
 int ItemSlot::IsFinished() const {
-    if (mState == 1) {
+    if (mState == STATE_WAIT) {
         return 1;
     }
-    bool isStopped = mState == 5 || mState == 6;
+    bool isStopped = mState == STATE_STOP || mState == STATE_SHOW_ITEM;
     if (isStopped) {
         atn::D2A_TaskInstance* ok = GetSlotOk();
         atn::D2A_TaskInstance* pop = GetItemPop();
         if ((!ok->IsFreezeTask() && ok->IsFinished()) || (!pop->IsFreezeTask() && pop->IsFinished())) {
             return 1;
         }
-        if (mState == 5 && !ok->IsFreezeTask() && fabsf(ok->GetTimer() - 10.0f) < FLT_EPSILON &&
+        if (mState == STATE_STOP && !ok->IsFreezeTask() && fabsf(ok->GetTimer() - 10.0f) < FLT_EPSILON &&
             mAnime->mBase->IsFinished()) {
             return 1;
         }
@@ -272,7 +272,7 @@ int ItemSlot::IsFinished() const {
 }
 
 void ItemSlot::ShowItem() {
-    mState = 6;
+    mState = STATE_SHOW_ITEM;
     TakeAnime();
     if (mHasSlot) {
         if (mAnime->mBase->GetTimer() < 20.0f) {
@@ -290,7 +290,7 @@ void ItemSlot::ShowTakenItem() {
     if (!mHasSlot) {
         return;
     }
-    mState = 7;
+    mState = STATE_SHOW_TAKEN_ITEM;
     mIsItemPop = 1;
     TakeAnime();
     mAnime->mItemPop.SetTimer(0.0f);
@@ -305,8 +305,8 @@ static inline int IsFrozen() {
 }
 
 void ItemSlot::Update() {
-    if (GameTask::instance_ != 0 && GameTask::instance_->mState == 8 &&
-        (mState == 3 || mState == 4 || (mState == 5 && !IsFinished()))) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->mState == GameTask::STATE_EVENT &&
+        (mState == STATE_ROLL || mState == STATE_ROLL_L || (mState == STATE_STOP && !IsFinished()))) {
         StopSlot(1);
     }
     if (IsFrozen()) {
@@ -314,33 +314,33 @@ void ItemSlot::Update() {
     }
     MakeTexts();
     SetLayouts();
-    if (mState == 3) {
+    if (mState == STATE_ROLL) {
         if (--mSlotTime <= 0) {
             StartSlotL();
         }
-    } else if (mState == 4) {
+    } else if (mState == STATE_ROLL_L) {
         if (--mSlotTime2 <= 0) {
             StopSlot(0);
         }
-    } else if (mState == 5) {
+    } else if (mState == STATE_STOP) {
         if (IsFinished()) {
-            mState = 1;
+            mState = STATE_WAIT;
             if (mAnime != 0 && !IsRareDrop()) {
                 mAnime->mSlotOk.FreezeTask();
                 gItemSlotAnimeBuffer->Release(mAnime);
                 mAnime = 0;
             }
         }
-    } else if (mState == 6) {
+    } else if (mState == STATE_SHOW_ITEM) {
         if (IsFinished()) {
-            mState = 1;
+            mState = STATE_WAIT;
             if (mAnime != 0) {
                 mAnime->mAll.FreezeTask();
                 gItemSlotAnimeBuffer->Release(mAnime);
                 mAnime = 0;
             }
         }
-    } else if (mState == 7) {
+    } else if (mState == STATE_SHOW_TAKEN_ITEM) {
         if (GetItemPop()->GetTimer() >= 10.0f) {
             EndItemPop();
         }
@@ -353,7 +353,7 @@ void ItemSlot::SetLayouts() {
             if (!mAnime->mSlotRare->IsFreezeTask()) {
                 mAnime->mSlotRare->FreezeTask();
             }
-            if (mState == 1) {
+            if (mState == STATE_WAIT) {
                 mAnime->mAll.FreezeTask();
             }
         }
@@ -372,7 +372,8 @@ void ItemSlot::SetLayouts() {
         return;
     }
 
-    if (mEnableRare && !mHideRare && IsRareDrop() && (mState == 5 || mState == 6 || mShowRareWaiting)) {
+    if (mEnableRare && !mHideRare && IsRareDrop() &&
+        (mState == STATE_STOP || mState == STATE_SHOW_ITEM || mShowRareWaiting)) {
         if (mUnkEC_20 || (GetSlotOk() != 0 && GetSlotOk()->GetTimer() < 30.0f)) {
             mAnime->mSlotRare->MeltTask();
         } else {
@@ -382,7 +383,7 @@ void ItemSlot::SetLayouts() {
         mAnime->mSlotRare->FreezeTask();
     }
 
-    if (mState == 3) {
+    if (mState == STATE_ROLL) {
         mAnime->mBase->MeltTask();
         if (mAnime->mBase->GetTimer() > 10.0f) {
             mAnime->mBase->SetTimer(10.0f);
@@ -396,22 +397,22 @@ void ItemSlot::SetLayouts() {
                 }
             }
         }
-    } else if (mState == 4 || mState == 5) {
+    } else if (mState == STATE_ROLL_L || mState == STATE_STOP) {
         if (mIsItemPop == 0) {
             mAnime->mBase->MeltTask();
-            if (mState == 4 && mAnime->mBase->GetTimer() > 10.0f) {
+            if (mState == STATE_ROLL_L && mAnime->mBase->GetTimer() > 10.0f) {
                 mAnime->mBase->SetTimer(10.0f);
             }
             for (int i = 0; i < 3; i++) {
                 atn::D2A_TaskInstance* slot = mAnime->mSlotL[i];
                 slot->MeltTask();
-                if (mState == 4 || i != 1) {
+                if (mState == STATE_ROLL_L || i != 1) {
                     slot->SetVariableString(sTextName, mText[i].c_str());
                 } else {
                     slot->SetVariableString(sTextName, L"");
                 }
             }
-            if (mState == 5) {
+            if (mState == STATE_STOP) {
                 atn::D2A_TaskInstance* ok = GetSlotOk();
                 ok->MeltTask();
                 if (ok->GetTimer() > 10.0f) {
@@ -433,7 +434,7 @@ void ItemSlot::SetLayouts() {
         } else {
             GetItemPop()->MeltTask();
         }
-    } else if (mState == 6) {
+    } else if (mState == STATE_SHOW_ITEM) {
         if (mHasSlot) {
             mAnime->mBase->MeltTask();
         }
@@ -451,7 +452,7 @@ void ItemSlot::SetLayouts() {
                 ok->SetVariableString(sOkTextNames[i], L"");
             }
         }
-    } else if (mState == 7) {
+    } else if (mState == STATE_SHOW_TAKEN_ITEM) {
         atn::D2A_TaskInstance* pop = GetItemPop();
         pop->MeltTask();
         for (int i = 0; i < 3; i++) {
@@ -461,12 +462,12 @@ void ItemSlot::SetLayouts() {
 }
 
 void ItemSlot::MakeTexts() {
-    bool isWaiting = mState == 1 || mState == 2;
-    if (!isWaiting && mItem != 0 && mState >= 3) {
+    bool isWaiting = mState == STATE_WAIT || mState == STATE_SET;
+    if (!isWaiting && mItem != 0 && mState >= STATE_ROLL) {
         wchar_t text[64];
         memset(text, 0, sizeof(text));
-        if (mState != 7) {
-            if (mState == 3 || mState == 4) {
+        if (mState != STATE_SHOW_TAKEN_ITEM) {
+            if (mState == STATE_ROLL || mState == STATE_ROLL_L) {
                 for (int i = 2; i > 0; i--) {
                     mText[i] = mText[i - 1];
                 }
@@ -496,7 +497,8 @@ void ItemSlot::GiveItem() {
         if (BattleTask::instance_ != 0) {
             BattleTask::instance_->AddLogEvent(3, 0, mNum, 0);
         }
-    } else if ((mItem != 0 && mItem->mUseType == 3) || (mItem->mFlags & 0x100) == 0x100) {
+    } else if ((mItem != 0 && mItem->mUseType == 3) ||
+               (mItem->mFlags & db::Skill::FLAG_INSTANT_CONDITION) == db::Skill::FLAG_INSTANT_CONDITION) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         const db::Skill* skill = mItem->mSkillId > 0 ? db::GetSkill(mItem->mSkillId) : 0;
         if (player != 0 && skill != 0 && (gManager2 == 0 || player->IsUnkD())) {

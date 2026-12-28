@@ -18,8 +18,8 @@ ControlCaught::ControlCaught(CharaTask* owner, atn::Matrix3x4* node, int release
     if (mReleaseMotionNo < 0) {
         mReleaseMotionNo = 0x68;
     }
-    mOwner->mActionMode = 0;
-    mOwner->mCtrlModeSub = 0x11;
+    mOwner->mActionMode = CharaTask::ACTION_MODE_NORMAL;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_CAUGHT;
     mOwner->ClearChant();
     mOwner->EndAttractHate(1);
     if (mOwner->GetHide()) {
@@ -44,7 +44,7 @@ ControlCaught::ControlCaught(CharaTask* owner, atn::Matrix3x4* node, int release
 }
 
 int ControlCaught::Execute() {
-    if (mOwner->mType == 0) {
+    if (mOwner->mType == CharaTask::TYPE_PLAYER) {
         if (mShowLever) {
             GameUI::instance_->mIsLeverShown = 1;
         }
@@ -52,7 +52,7 @@ int ControlCaught::Execute() {
             mRestSwingCount--;
         }
     }
-    if ((mOwner->mStatus.mCondition & 0x20) == 0x20) {
+    if ((mOwner->mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
         return 1;
     }
     if (mRestSwingCount <= 0 && mReleaseEnabled) {
@@ -68,7 +68,7 @@ boost::function<void()> ControlCaught::GetNextFunc() const {
         return boost::bind(&CharaTask::SetProgramControl, mOwner,
                            new (MEMORY_TAG_0, "", "", 0) ControlRelease(mOwner, mReleaseMotionNo));
     }
-    if (mOwner != 0 && (mOwner->mStatus.mCondition & 0x20) == 0x20) {
+    if (mOwner != 0 && (mOwner->mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
         mOwner->SetDead();
         atn::Vector3 direction(0.0f, 0.0f, -0.01f);
         atn::Matrix3x4 matrix = atn::RotMatrix('y', mOwner->mRotation.y);
@@ -100,7 +100,7 @@ ControlRelease::ControlRelease(CharaTask* owner, int motionNo) : ControlBase(own
         model.SetMotion(0, motionNo, 0.0f, 0, 0, 0.1f, 1);
         model.SetMotionSpeed(0, 1.0f);
     }
-    mOwner->mCtrlModeSub = 0x13;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_RELEASE;
     mOwner->mAttachMatrix = 0;
 }
 

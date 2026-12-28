@@ -23,6 +23,13 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em202Spider : public EnemyTask {
 public:
+    // Values of mActionMode from 1 on. Names descriptive, from the functions that start and update them.
+    enum {
+        ACTION_MODE_CROW = 1, ACTION_MODE_JUMP_ATTACK = 2, ACTION_MODE_TACKLE = 3, ACTION_MODE_JUMP = 4,
+        ACTION_MODE_NEEDLE = 5, ACTION_MODE_RUN = 6, ACTION_MODE_RUN_TO_NEEDLE_POINT = 7, ACTION_MODE_RUN_AWAY = 8,
+        ACTION_MODE_TURN = 9, ACTION_MODE_DEATH = 10, ACTION_MODE_GUARDED = 11, ACTION_MODE_STUN = 12
+    };
+
     Em202Spider(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~Em202Spider();                         // slot 0  0x8027CD9C

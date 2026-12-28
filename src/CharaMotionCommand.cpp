@@ -180,7 +180,7 @@ void CharaMotionCommand::Update() {
         StopLoop(0);
         mMotionNo = motionNo;
     }
-    if (mOwner->mType == 0 && atn::SoundManager::instance_ != 0) {
+    if (mOwner->mType == CharaTask::TYPE_PLAYER && atn::SoundManager::instance_ != 0) {
         atn::SoundManager::instance_->mRefuseSilent = 0;
     }
     const atn::Motion* motion = model->mMotionSets[mMotionSetNo].mMotion;
@@ -196,7 +196,7 @@ void CharaMotionCommand::Update() {
             mHasCommands = found != 0;
         }
     }
-    if (mOwner->mType == 0 && atn::SoundManager::instance_ != 0) {
+    if (mOwner->mType == CharaTask::TYPE_PLAYER && atn::SoundManager::instance_ != 0) {
         atn::SoundManager::instance_->mRefuseSilent = 1;
     }
     if (mLoopSound.GetCore() != 0 && mLoopSoundMtx != 0) {
@@ -350,10 +350,11 @@ int CharaMotionCommand::ExecCommands(const atn::MotionCommandData* data, int* fo
             case atn::MotionCommandData::TYPE_SE_ATR:
                 if (mSeEnabled) {
                     float volume = 1.0f;
-                    if (mOwner->mCtrlMode != 8) {
+                    if (mOwner->mCtrlMode != CharaTask::CONTROL_MODE_EVENT) {
                         if (mOwner->IsUnkF()) {
                             volume = 0.0f;
-                        } else if (mOwner->mType == 3 || (mOwner->mType == 2 && mOwner->mBoss != 1)) {
+                        } else if (mOwner->mType == CharaTask::TYPE_FRIEND ||
+                                   (mOwner->mType == CharaTask::TYPE_ENEMY && mOwner->mBoss != 1)) {
                             volume = 0.7f;
                         }
                     }

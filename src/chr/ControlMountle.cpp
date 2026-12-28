@@ -18,7 +18,7 @@ namespace chr {
 
 ControlMountle::ControlMountle(CharaTask* owner, const atn::Vector3& direction, float moveSpeed)
     : ControlBase(owner) {
-    mOwner->SetCtrlModeSub(3);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_MOUNTLE);
     atn::Model* model = mOwner->GetModel();
     mDirection = direction;
     mSpeed = moveSpeed;
@@ -67,7 +67,7 @@ int ControlMountle::Execute() {
         return 0;
     }
     if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0) - 5.0f) {
-        if (mOwner->mPrevCtrlMode == 2) {
+        if (mOwner->mPrevCtrlMode == CharaTask::CONTROL_MODE_AI) {
             mOwner->ClearAiAction(0, 1, 1, 1);
         }
         result = 1;
@@ -106,7 +106,7 @@ void ControlMountleQuadruped::UpdateAttack() {
 }
 
 ControlGuardMountle::ControlGuardMountle(CharaTask* owner, const atn::Vector3& position) : ControlBase(owner) {
-    mOwner->SetCtrlModeSub(0x2D);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_JUMP);
     atn::Model* model = mOwner->GetModel();
     mOwner->SetGuard(0);
     mOwner->SetUnk12A7_10(0);
@@ -182,7 +182,7 @@ int ControlGuardMountle::Execute() {
         mOwner->SetVelocity(move);
         return 0;
     }
-    if (mOwner->mPrevCtrlMode == 2) {
+    if (mOwner->mPrevCtrlMode == CharaTask::CONTROL_MODE_AI) {
         mOwner->ClearAiAction(0, 1, 1, 1);
     }
     mOwner->fn_8013CB68(1.0f, mOwner->GetDirection(), mSpeed, 0);
@@ -203,7 +203,7 @@ atn::Vector3 ControlGuardMountle::GetPosition() const {
 ControlWallMountle::ControlWallMountle(CharaTask* owner, const atn::Vector3& direction, const atn::Vector3& position,
                                        int a)
     : ControlBase(owner) {
-    mOwner->SetCtrlModeSub(0x2D);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_JUMP);
     atn::Model* model = mOwner->GetModel();
     mOwner->SetGuard(0);
     mOwner->SetUnk12A7_10(0);
@@ -277,7 +277,7 @@ atn::Vector3 ControlWallMountle::GetPosition() const { return mOwner->GetPositio
 
 ControlJump::ControlJump(CharaTask* owner, const atn::Vector3& position, const atn::Vector3& direction)
     : ControlBase(owner), mTime(0.0f) {
-    mOwner->SetCtrlModeSub(0x2D);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_JUMP);
     atn::Model* model = mOwner->GetModel();
     mOwner->SetGuard(0);
     mOwner->SetUnk12A7_10(0);

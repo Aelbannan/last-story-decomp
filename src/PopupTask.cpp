@@ -474,7 +474,7 @@ void PopupTask::Draw() {
             text->mCombo->mTask->SetTimer(text->mFrame);
             text->mCombo->mTask->GetVars().SetVariablePos("basePoint", screen.x, 0);
             text->mCombo->mTask->GetVars().SetVariablePos("basePoint", y, 1);
-            if (text->mAttacker != 0 && text->mAttacker->mType == 0) {
+            if (text->mAttacker != 0 && text->mAttacker->mType == CharaTask::TYPE_PLAYER) {
                 text->mCombo->mTask->GetVars().SetVariablePos("basePoint", 1.9f, 2);
                 text->mCombo->mTask->GetVars().SetVariablePos("basePoint", 1.9f, 3);
             } else {
@@ -689,17 +689,18 @@ void PopupTask::AddPopup(int type, const wchar_t* text, const atn::Vector3& posi
     if (mPopups.full()) {
         return;
     }
-    if (target != 0 && (target->mType == 0 || target->mType == 3) && SetConfig::instance_->mBattleUI.mDrawFriendPopup == 0) {
+    if (target != 0 && (target->mType == CharaTask::TYPE_PLAYER || target->mType == CharaTask::TYPE_FRIEND) &&
+        SetConfig::instance_->mBattleUI.mDrawFriendPopup == 0) {
         return;
     }
-    if (target != 0 && target->mType == 2 && SetConfig::instance_->mBattleUI.mDrawEnemyPopup == 0) {
+    if (target != 0 && target->mType == CharaTask::TYPE_ENEMY && SetConfig::instance_->mBattleUI.mDrawEnemyPopup == 0) {
         return;
     }
-    if (GameTask::instance_ != 0 && GameTask::instance_->mState == 8) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->mState == GameTask::STATE_EVENT) {
         return;
     }
     bool isHeal = false;
-    if (target != 0 && target->mType == 2 && type == 1) {
+    if (target != 0 && target->mType == CharaTask::TYPE_ENEMY && type == 1) {
         GameUI::Order()->AddEnemyHeal(target, atn::atoi(text));
         isHeal = true;
     }
@@ -723,7 +724,7 @@ void PopupTask::AddPopup(int type, const wchar_t* text, const atn::Vector3& posi
         switch (type) {
         case 0:
             param.mEndFrame = 30.0f;
-            if (target != 0 && (target->mType == 0 || target->mType == 3)) {
+            if (target != 0 && (target->mType == CharaTask::TYPE_PLAYER || target->mType == CharaTask::TYPE_FRIEND)) {
                 if ((flags & 8) == 8 || (flags & 0x40000000) == 0x40000000) {
                     param.mDamage = GetLayout(mDamage[9]);
                 } else {
@@ -813,7 +814,7 @@ void PopupTask::AddPopup(int type, const wchar_t* text, const atn::Vector3& posi
         if ((flags & 0x80) == 0x80) {
             param.mCritical = GetCriticalLayout(attacker, target);
         }
-        if (target != 0 && target->mType == 2 && Config::instance_->mIsDemo == 0 && arg11 >= 0) {
+        if (target != 0 && target->mType == CharaTask::TYPE_ENEMY && Config::instance_->mIsDemo == 0 && arg11 >= 0) {
             param.mElementHit = GetLayout(mElement);
         }
     }
@@ -864,17 +865,21 @@ void PopupTask::PushPopup(Unk50& param) {
     if (mPopups.full()) {
         return;
     }
-    if (param.mTarget != 0 && (param.mTarget->mType == 0 || param.mTarget->mType == 3) &&
+    if (param.mTarget != 0 &&
+        (param.mTarget->mType == CharaTask::TYPE_PLAYER || param.mTarget->mType == CharaTask::TYPE_FRIEND) &&
         SetConfig::GetInstance()->mBattleUI.mDrawFriendPopup == 0) {
         return;
     }
-    if (param.mTarget != 0 && param.mTarget->mType == 2 && SetConfig::GetInstance()->mBattleUI.mDrawEnemyPopup == 0) {
+    if (param.mTarget != 0 && param.mTarget->mType == CharaTask::TYPE_ENEMY &&
+        SetConfig::GetInstance()->mBattleUI.mDrawEnemyPopup == 0) {
         return;
     }
     float angle = 0.0f;
     for (unsigned int i = 0; i < mPopups.size(); i++) {
         if (mPopups[i].mFrame == 0 && (mPopups[i].mPosition - param.mPosition).GetLength() < 1.0f) {
-            if (mPopups[i].mTarget != 0 && (mPopups[i].mTarget->mType == 0 || mPopups[i].mTarget->mType == 3)) {
+            if (mPopups[i].mTarget != 0 &&
+                (mPopups[i].mTarget->mType == CharaTask::TYPE_PLAYER ||
+                 mPopups[i].mTarget->mType == CharaTask::TYPE_FRIEND)) {
                 float frames = 1.0f;
                 param.mDelayFrame += frames;
                 param.mEndFrame += frames;

@@ -515,7 +515,7 @@ int FragileObject::Damaged(GimmickDamageParam* param) {
     if (mHasTarget == 0) {
         return 0;
     }
-    if (mId == 1051 && param->mAttacker != 0 && param->mAttacker->mType == 2) {
+    if (mId == 1051 && param->mAttacker != 0 && param->mAttacker->mType == CharaTask::TYPE_ENEMY) {
         return 0;
     }
     if (mState < 4) {
@@ -583,7 +583,7 @@ void MaterialGlowRow::Update(atn::Model* model) {
     CharaTask* nearest = 0;
     if (PlayerManager::instance_ != 0) {
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-            if (player->IsFreezeTask() && player->mCtrlMode != 8) {
+            if (player->IsFreezeTask() && player->mCtrlMode != CharaTask::CONTROL_MODE_EVENT) {
                 continue;
             }
             if (player->GetIdNameType() == mCharaKind && player->GetIdNameNumber() / 10000 == mCharaNumber) {
@@ -597,7 +597,7 @@ void MaterialGlowRow::Update(atn::Model* model) {
     }
     if (EnemyManager::instance_ != 0) {
         for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-            if (enemy->IsFreezeTask() && enemy->mCtrlMode != 8) {
+            if (enemy->IsFreezeTask() && enemy->mCtrlMode != CharaTask::CONTROL_MODE_EVENT) {
                 continue;
             }
             if (enemy->GetIdNameType() == mCharaKind && enemy->GetIdNameNumber() / 10000 == mCharaNumber) {

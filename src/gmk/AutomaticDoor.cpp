@@ -106,9 +106,9 @@ void AutomaticDoor::LoopExecute() {
             ScriptTrigger(&param);
         }
     } else if (mState == 3) {
-        if (mModel.TestAttribute(atn::ModelBase::ATTRIBUTE_4) &&
+        if (mModel.TestAttribute(atn::ModelBase::ATTRIBUTE_SHADOW_CASTER) &&
             mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_4);
+            mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_SHADOW_CASTER);
         }
     }
     if (GetCurrentModel() != 0) {

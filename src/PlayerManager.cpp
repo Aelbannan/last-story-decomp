@@ -36,7 +36,7 @@ void PlayerManager::CreatePlayer(int mapType) {
         if (info != 0) {
             charaId += info->mSetting.mChara;
         }
-        PlayerTask* player = PlayerTask::SetTask(this, 0, charaId);
+        PlayerTask* player = PlayerTask::SetTask(this, CharaTask::TYPE_PLAYER, charaId);
         player->SetTaskPause(1);
         player->mScriptID = -1;
         while (player != mHead) {
@@ -46,7 +46,7 @@ void PlayerManager::CreatePlayer(int mapType) {
             AddChara(head);
         }
     } else {
-        PlayerTask* player = PlayerTask::SetTask(this, 0, 1);
+        PlayerTask* player = PlayerTask::SetTask(this, CharaTask::TYPE_PLAYER, 1);
         player->SetTaskPause(1);
         player->mScriptID = -1;
     }

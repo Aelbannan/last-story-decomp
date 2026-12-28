@@ -20,6 +20,13 @@ struct WarpPoint;
 // effect has the name of its file.
 class Em303KrakenFootMp : public SpecialEnemyBase {
 public:
+    // Values of mActionMode from 7 on. SWING to WAIT from the words of the table sFootActionNames in Em302KrakenMp.cpp,
+    // the others descriptive.
+    enum {
+        ACTION_MODE_APPEAR = 7, ACTION_MODE_SWING = 8, ACTION_MODE_POUND = 9, ACTION_MODE_WAIT = 10,
+        ACTION_MODE_STAGGER = 11, ACTION_MODE_HIDDEN = 12
+    };
+
     // Written by slot 66 and read by slot 67, sizeof 0x0C. The name is descriptive.
     struct KrakenFootSyncState : public SyncState {
         int mDeathType;  // +0x08, mDeathType

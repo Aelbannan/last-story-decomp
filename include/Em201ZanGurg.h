@@ -20,6 +20,12 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em201ZanGurg : public EnemyTask {
 public:
+    // Values of mActionMode from 7 on. Names descriptive, from the functions that start and update them.
+    enum {
+        ACTION_MODE_WAIT = 7, ACTION_MODE_NORMAL_ATTACK = 8, ACTION_MODE_CHANT = 9, ACTION_MODE_MAGIC_SHOT = 10,
+        ACTION_MODE_DAMAGE = 11, ACTION_MODE_GUARD = 12
+    };
+
     Em201ZanGurg(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~Em201ZanGurg();                        // slot 0  0x80262C40

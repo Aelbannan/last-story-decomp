@@ -256,7 +256,7 @@ void Dialog::Start() {
     for (int i = 0; i < sequence->GetActors().GetCount(); i++) {
         Actor* actor = &sequence->GetActors()[i];
         if (actor->IsChara()) {
-            if (actor->GetChara()->mCtrlMode == 6) {
+            if (actor->GetChara()->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM) {
                 actor->GetChara()->ResetControl(0, 0, 0);
             }
             if (actor->GetChara()->GetCrouch()) {
@@ -272,8 +272,8 @@ void Dialog::Start() {
         mSavedFlag = GameTask::instance_->GetGlobalFlag(3);
         GameTask::instance_->SetGlobalFlag(3, 1, 0);
         GameCamera& camera = GameTask::instance_->GetCamera();
-        if (camera.mMode != 0) {
-            camera.SetMode(0);
+        if (camera.mMode != GameCamera::MODE_DEFAULT) {
+            camera.SetMode(GameCamera::MODE_DEFAULT);
         }
     }
     atn::TextAnimation::instance_->FadeOut(0);

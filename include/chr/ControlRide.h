@@ -12,7 +12,7 @@ namespace chr {
 class ControlRide : public ControlBase {
 public:
     ControlRide(CharaTask* owner, CharaTask* target) : ControlBase(owner), mBeast(target), mStep(0) {
-        mOwner->mCtrlModeSub = 0x79;
+        mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_RIDE;
     }
     virtual int Execute();  // slot 1, 0x801C6F90
     virtual void Cancel();  // slot 5, 0x801C702C

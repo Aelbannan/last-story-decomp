@@ -25,6 +25,15 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em203GreaterDaemon : public EnemyTask {
 public:
+    // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
+    enum {
+        ACTION_MODE_AIR_WAIT = 6, ACTION_MODE_FLY = 7, ACTION_MODE_FLY_2 = 8, ACTION_MODE_FLARE = 9,
+        ACTION_MODE_BREATH = 10, ACTION_MODE_LASER = 11, ACTION_MODE_ABSORB = 12, ACTION_MODE_TACKLE = 13,
+        ACTION_MODE_GROUND_WAIT = 14, ACTION_MODE_CLAW = 15, ACTION_MODE_GROUND_TURN = 16, ACTION_MODE_TAKE_OFF = 17,
+        ACTION_MODE_STUN = 18, ACTION_MODE_GROUND_DAMAGE = 19, ACTION_MODE_AIR_DAMAGE = 20,
+        ACTION_MODE_SPECIAL_BREATH = 21
+    };
+
     // Two effects that are loaded together, for the line and for the character. The name is descriptive.
     struct LineEffect {
         // 0x80288DD8

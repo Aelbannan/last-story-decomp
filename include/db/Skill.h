@@ -67,6 +67,38 @@ struct SkillBase {
     void ReadText(atn::CsvU& csv, int version, char* buffer, wchar_t* text, int& bufferSize, int& textSize);
 
     signed char mKind;           // +0x00, 0 in a Skill, 1 in an Item, 2 until one of them sets it
+    // Values of mType (column of skill_param.csv), names descriptive from the uses; SkillBase starts with 12.
+    enum {
+        TYPE_ATTACK = 0,
+        TYPE_MAGIC = 1,
+        TYPE_RECOVER = 2,         // undoes conditions
+        TYPE_SUPPORT = 3,
+        TYPE_MAGIC_CIRCLE = 4,    // the same three with a circle on the ground (SkillEffect)
+        TYPE_RECOVER_CIRCLE = 5,
+        TYPE_SUPPORT_CIRCLE = 6
+    };
+    // Bits of mFlags (column of skill_param.csv), names descriptive from the uses. The other bits are not clear.
+    enum {
+        FLAG_NO_DAMAGE = 0x1,               // while it works, hits do no damage to the character
+        FLAG_IGNORE_GUARD = 0x4,            // no guard and no reflection against it
+        FLAG_DRAIN = 0x8,                   // the attacker gets half of the damage
+        FLAG_RANDOM_CONDITION = 0x80,       // one of the conditions, by chance
+        FLAG_INSTANT_CONDITION = 0x100,     // condition without the resistance time
+        FLAG_PERMANENT_CONDITION = 0x200,   // condition without an end
+        FLAG_AVOID_HIDE = 0x400,            // misses a character that hides
+        FLAG_HASTE = 0x2000,                // the character acts faster while it works
+        FLAG_ALWAYS_HIT = 0x4000,           // hits in every action of the target
+        FLAG_SLIP = 0x8000,                 // the bullet leaves a slippery floor
+        FLAG_HIT_AT_END = 0x10000,          // the bullet also hits at the end of its way
+        FLAG_HIT_NPC = 0x20000,             // also hits characters that nothing else hits
+        FLAG_USE_TENSION = 0x40000,         // costs the tension, not MP
+        FLAG_NO_DAMAGE_POPUP = 0x80000,     // no number at the target
+        FLAG_NO_CONDITION_POPUP = 0x200000, // no text for the condition
+        FLAG_COMBO = 0x4000000,             // hits always continue a combo, which lasts longer
+        FLAG_IGNORE_NO_DAMAGE = 0x10000000, // works against FLAG_NO_DAMAGE
+        FLAG_GUARD_PUSH = 0x20000000        // a guard is pushed back faster
+    };
+
     signed char mType;           // +0x01, column 5; see the tests below
     signed char mUnk02;          // +0x02
     signed char mConditionRate;  // +0x03, always 100 in an Item (0x80210ACC)

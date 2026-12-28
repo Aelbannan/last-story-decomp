@@ -201,7 +201,7 @@ inline void D2AMpMenu::ReadRanking() {
 
 void D2AMpMenu::SetState(int state) {
     if (mReady && mState != state && state >= 0) {
-        if (mState >= 0 && mState < STATE_NUM) {
+        if (mState >= STATE_NONE && mState < STATE_NUM) {
             mCursors[mState] = mCursor;
         }
         int cursor = mCursor;
@@ -358,7 +358,7 @@ void D2AMpMenu::SetState(int state) {
             mCancelTime = 0;
             break;
         case STATE_FRIEND_ROOM:
-            gD2AMpMenuFriendRoom->SetState(1);
+            gD2AMpMenuFriendRoom->SetState(D2AMpMenuFriendRoom::STATE_START);
             gManager2->SendStatus(4);
             break;
         case STATE_LOBBY:
@@ -540,11 +540,11 @@ void D2AMpMenu::LoopExecute() {
         }
         break;
     case STATE_SET_MESSAGE:
-        if (gD2AMpMenuSetMessage->GetState() == 8) {
+        if (gD2AMpMenuSetMessage->GetState() == D2AMpMenuSetMessage::STATE_END) {
             SetState(STATE_TITLE);
-        } else if (gD2AMpMenuSetMessage->GetState() == 1) {
+        } else if (gD2AMpMenuSetMessage->GetState() == D2AMpMenuSetMessage::STATE_START) {
             atn::D2A_Task::Play(mInfoBack, 1.0f, 0);
-        } else if (gD2AMpMenuSetMessage->GetState() == 7) {
+        } else if (gD2AMpMenuSetMessage->GetState() == D2AMpMenuSetMessage::STATE_CLOSE) {
             atn::D2A_Task::Play(mInfoBack, -1.0f, 0);
         }
         break;
@@ -573,7 +573,7 @@ void D2AMpMenu::LoopExecute() {
         if (Config::instance_->GetKeyInput().Press(52) && gManager2->fn_804EA524() && gD2AMpMenuMessageList != 0 &&
             gD2AMpMenuMessageList->IsEnd() && (gManager2->mState != MP::STATE_PLAY || gManager2->GetPlayStep() == 0)) {
             PlaySystemSe(10);
-            gD2AMpMenuMessageList->SetState(1);
+            gD2AMpMenuMessageList->SetState(D2AMpMenuMessageList::STATE_START);
         }
         break;
     case STATE_RANKING_LOAD:
@@ -586,8 +586,8 @@ void D2AMpMenu::LoopExecute() {
         UpdateGame();
         break;
     case STATE_FRIEND_ROOM:
-        if (gD2AMpMenuFriendRoom->GetState() == 5 && gD2AMpMenuFriendRoom->IsCanceled()) {
-            gD2AMpMenuFriendRoom->SetState(6);
+        if (gD2AMpMenuFriendRoom->GetState() == D2AMpMenuFriendRoom::STATE_END && gD2AMpMenuFriendRoom->IsCanceled()) {
+            gD2AMpMenuFriendRoom->SetState(D2AMpMenuFriendRoom::STATE_WAIT);
             SetState(STATE_GAME);
         }
         break;
@@ -759,7 +759,7 @@ void D2AMpMenu::UpdateRankingWait() {
         mUnkE0 = 0;
         if (mUnkDC == 0) {
             SetState(STATE_RANKING);
-            gManager2->SetState(42);
+            gManager2->SetState(STATE_RANK_SHOW);
         }
         atn::D2ARect rect = mRankingBase->GetRect("sb_null_0003(1)");
         rect.mField0C = 1.0f;
@@ -998,7 +998,8 @@ void D2AMpMenu::Draw() {
     case STATE_SET_MESSAGE:
         if (gD2AMpMenuSetMessage != 0) {
             mInfoBack->ClearFlag4();
-            if (gD2AMpMenuSetMessage->GetState() < 1 || gD2AMpMenuSetMessage->GetState() == 8) {
+            if (gD2AMpMenuSetMessage->GetState() < D2AMpMenuSetMessage::STATE_START ||
+                gD2AMpMenuSetMessage->GetState() == D2AMpMenuSetMessage::STATE_END) {
                 DrawScreen(100.0f, 0x80000000);
             }
         }

@@ -624,7 +624,7 @@ void ModelBase::DrawRegister() {
     if (IsOccluderOrInverted()) {
         RenderManager::instance_->AddRender(this, 0, mPriority);
     } else if (RenderConfig::instance_->mDebugParam.mModelDrawOff == 0) {
-        if (TestAttribute(ATTRIBUTE_4)) {
+        if (TestAttribute(ATTRIBUTE_SHADOW_CASTER)) {
             RenderManager::instance_->AddRender(this, 3, mPriority);
         }
         if (IsReflected()) {
@@ -710,7 +710,7 @@ void ModelBase::UpdateVisible(RenderManager* pParam) {
             }
         }
     }
-    if (!mIsVisible && IsReflected() && TestAttribute(ATTRIBUTE_400)) {
+    if (!mIsVisible && IsReflected() && TestAttribute(ATTRIBUTE_REFLECT)) {
         Sphere reflected;
         reflected.mCenter = sphere.mCenter * GetScene()->mReflectMatrix;
         reflected.mRadius = sphere.mRadius;
@@ -737,7 +737,7 @@ inline void ModelBase::RenderVisible(RenderManager* pParam) {
         }
     }
     Matrix3x4 view = pParam->mCamera.mViewMtx;
-    if (TestAttribute(ATTRIBUTE_400) && pParam->mKind == 4) {
+    if (TestAttribute(ATTRIBUTE_REFLECT) && pParam->mKind == 4) {
         view = view * GetScene()->GetReflectMatrix();
     }
     if (pParam->mKind != 10) {
@@ -813,7 +813,7 @@ void ModelBase::DrawMeshes(RenderManager* pParam) {
     } else if (kind == 9) {
         draw.mMode = 4;
     } else if (kind == 0) {
-        if (TestAttribute(ATTRIBUTE_80)) {
+        if (TestAttribute(ATTRIBUTE_INVERTED)) {
             GraphicsDevice::instance_->SetRenderState((StateType)6, 2);
         } else {
             GraphicsDevice::instance_->SetRenderState((StateType)6, 1);
@@ -1651,18 +1651,18 @@ void ModelBase::GetFileCrcs(SimpleVector<unsigned int>& models, SimpleVector<Com
 
 // Removed by the linker. Reconstructed from the texts "Flags" to "Shadow Proj" at 0x8073253A; the name and the parameter are
 // in LastWorld_tools.rso, the body is not proven. The masks are the attributes that the drawing tests for these meanings:
-// ATTRIBUTE_80 turns the culling around in the layer of the occluders (0x8008E818).
+// ATTRIBUTE_INVERTED turns the culling around in the layer of the occluders (0x8008E818).
 void ModelBase::AddAttributesToMindows(MindowsFolder* parent) {
     MindowsFolder* folder = parent->AddFolder("Flags");
-    folder->AddFlag("Shadow Caster", &mAttributes, ATTRIBUTE_4, 0, 0);
-    folder->AddFlag("Shadow Receiver", &mAttributes, ATTRIBUTE_8, 0, 0);
-    folder->AddFlag("Coverage Receiver", &mAttributes, ATTRIBUTE_100, 0, 0);
-    folder->AddFlag("Reflect", &mAttributes, ATTRIBUTE_400, 0, 0);
-    folder->AddFlag("Refract", &mAttributes, ATTRIBUTE_800, 0, 0);
-    folder->AddFlag("Force Reflect/Refract", &mAttributes, ATTRIBUTE_1000, 0, 0);
-    folder->AddFlag("Occluder", &mAttributes, ATTRIBUTE_2, 0, 0);
-    folder->AddFlag("Inverted", &mAttributes, ATTRIBUTE_80, 0, 0);
-    folder->AddFlag("Shadow Proj", &mAttributes, ATTRIBUTE_8000, 0, 0);
+    folder->AddFlag("Shadow Caster", &mAttributes, ATTRIBUTE_SHADOW_CASTER, 0, 0);
+    folder->AddFlag("Shadow Receiver", &mAttributes, ATTRIBUTE_SHADOW_RECEIVER, 0, 0);
+    folder->AddFlag("Coverage Receiver", &mAttributes, ATTRIBUTE_COVERAGE_RECEIVER, 0, 0);
+    folder->AddFlag("Reflect", &mAttributes, ATTRIBUTE_REFLECT, 0, 0);
+    folder->AddFlag("Refract", &mAttributes, ATTRIBUTE_REFRACT, 0, 0);
+    folder->AddFlag("Force Reflect/Refract", &mAttributes, ATTRIBUTE_FORCE_REFLECT, 0, 0);
+    folder->AddFlag("Occluder", &mAttributes, ATTRIBUTE_OCCLUDER, 0, 0);
+    folder->AddFlag("Inverted", &mAttributes, ATTRIBUTE_INVERTED, 0, 0);
+    folder->AddFlag("Shadow Proj", &mAttributes, ATTRIBUTE_SHADOW_PROJ, 0, 0);
 }
 
 // Removed by the linker. Reconstructed from the texts "vector length error" at 0x807325B4 and "tree::insert length error" at

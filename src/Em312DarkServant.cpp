@@ -78,15 +78,15 @@ bool Em312DarkServant::Query() {
     }
     unsigned int size = mDbFile.GetSize();
     ReadParameter(mDbFile.GetBuffer(), size);
-    mStatus.mImmuneCondition |= 0x100;
-    mStatus.mImmuneCondition |= 0x10000;
-    mStatus.mImmuneCondition |= 0x8;
-    mStatus.mImmuneCondition |= 0x10;
-    mStatus.mImmuneCondition |= 0x200;
-    mStatus.mImmuneCondition |= 0x4000;
-    mStatus.mImmuneCondition |= 0x8000;
-    mStatus.mImmuneCondition |= 0x800000;
-    mStatus.mImmuneCondition |= 0x2000000;
+    mStatus.mImmuneCondition |= CharaStatus::COND_SHADE;
+    mStatus.mImmuneCondition |= CharaStatus::COND_CHARM;
+    mStatus.mImmuneCondition |= CharaStatus::COND_SLOW;
+    mStatus.mImmuneCondition |= CharaStatus::COND_SLEEP;
+    mStatus.mImmuneCondition |= CharaStatus::COND_WEAK_SLOW;
+    mStatus.mImmuneCondition |= CharaStatus::COND_DIZZY;
+    mStatus.mImmuneCondition |= CharaStatus::COND_BETOBETO;
+    mStatus.mImmuneCondition |= CharaStatus::COND_GATHERING_SLOW;
+    mStatus.mImmuneCondition |= CharaStatus::COND_SLIP;
     if (mGimmick != 0) {
         mGimmick->SetTaskPause(0);
         mGimmick->FreezeTask();
@@ -177,14 +177,14 @@ int Em312DarkServant::PreDamaged(AttackInfo& info) {
 }
 
 void Em312DarkServant::DamagedSub(AttackInfo& info) {
-    if ((mStatus.mCondition & 0x20) == 0x20) {
-        SetActionMode(2);
+    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+        SetActionMode(ACTION_MODE_DEAD);
         return;
     }
-    if (info.mKind != 1) {
+    if (info.mKind != AttackInfo::KIND_BULLET) {
         mDamageCount++;
     }
-    if ((mStatus.mCondition & 0x4000) == 0x4000) {
+    if ((mStatus.mCondition & CharaStatus::COND_DIZZY) == CharaStatus::COND_DIZZY) {
         mDamageCount = mDamageCountMax;
     }
     if (IsDamageCountMax()) {
@@ -201,16 +201,16 @@ void Em312DarkServant::StartDownMode() {
     if (mActionMode != 13) {
         SetActionMode(13);
         StopBreathEffect();
-        if ((mStatus.mCondition & 0x4000) != 0x4000) {
-            mStatus.SetCondition(0x4000, 0);
+        if ((mStatus.mCondition & CharaStatus::COND_DIZZY) != CharaStatus::COND_DIZZY) {
+            mStatus.SetCondition(CharaStatus::COND_DIZZY, 0);
         }
     }
 }
 
 void Em312DarkServant::RecoverFromDown() {
     mDamageCount = 0;
-    if ((mStatus.mCondition & 0x4000) == 0x4000) {
-        mStatus.SetConditionChange(0x4000, 0, 1, 0, 0, 0, 1);
+    if ((mStatus.mCondition & CharaStatus::COND_DIZZY) == CharaStatus::COND_DIZZY) {
+        mStatus.SetConditionChange(CharaStatus::COND_DIZZY, 0, 1, 0, 0, 0, 1);
     }
     if (mVisible != 0 && IsUnkJ()) {
         mUnk14A8_04 = 1;
@@ -231,7 +231,7 @@ void Em312DarkServant::ClearAttackCounts() {
 }
 
 void Em312DarkServant::StartIdle() {
-    SetControlMode(2);
+    SetControlMode(CONTROL_MODE_AI);
     SetActionMode(6);
     mBreathIntervalTimer = mBreathIntervalInit;
 }
@@ -282,7 +282,7 @@ void Em312DarkServant::SetActionMode(int mode) {
             }
             break;
         case 2:
-            if ((mStatus.mCondition & 0x20) == 0x20 && prevMode != 2) {
+            if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD && prevMode != 2) {
                 SetDead();
             }
             mAction.mEnableControlMotion = 0;
@@ -318,8 +318,8 @@ void Em312DarkServant::UpdateActionMode() {
         if (mActionMode != 9 && mVisible == 0 && mMaster != 0) {
             mAIData.mPrevTarget = mAIData.mTarget = mMaster->mAIData.mTarget;
         }
-        if (mMaster != 0 && (mMaster->mStatus.mCondition & 0x20) == 0x20) {
-            SetActionMode(2);
+        if (mMaster != 0 && (mMaster->mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+            SetActionMode(ACTION_MODE_DEAD);
         }
     }
     if (IsUnkD() && mActionMode != 6 && mActionMode != 11) {
@@ -331,7 +331,7 @@ void Em312DarkServant::UpdateActionMode() {
     }
     switch (mActionMode) {
         case 6:
-            if (mCtrlMode == 2 && CanFight()) {
+            if (mCtrlMode == CONTROL_MODE_AI && CanFight()) {
                 if (mDamageCount >= mDamageCountMax) {
                     SetActionMode(13);
                 } else if (mMaster != 0 &&
@@ -352,7 +352,8 @@ void Em312DarkServant::UpdateActionMode() {
             }
             atn::Vector3 difference = mAIData.mTarget->mPosition - mPosition;
             if (mAction.mUnk10_80 || mAction.mState == 0 || difference.GetSquareLength() < mAttackLength * mAttackLength) {
-                if (mBreathIntervalTimer <= 0 && (mStatus.mCondition & 4) != 4) {
+                if (mBreathIntervalTimer <= 0 &&
+                    (mStatus.mCondition & CharaStatus::COND_SILENCE) != CharaStatus::COND_SILENCE) {
                     SetActionMode(12);
                 } else if (mAttackCount >= mAttackCountMax && mVisible != 0) {
                     SetActionMode(11);
@@ -372,7 +373,8 @@ void Em312DarkServant::UpdateActionMode() {
             }
             atn::Vector3 difference = mAIData.mTarget->mPosition - mPosition;
             if (mAction.mUnk10_80 || difference.GetSquareLength() < mAttackLength * mAttackLength) {
-                if (mBreathIntervalTimer <= 0 && (mStatus.mCondition & 4) != 4) {
+                if (mBreathIntervalTimer <= 0 &&
+                    (mStatus.mCondition & CharaStatus::COND_SILENCE) != CharaStatus::COND_SILENCE) {
                     SetActionMode(12);
                 } else if (mAttackCount >= mAttackCountMax && mVisible != 0) {
                     SetActionMode(11);
@@ -408,7 +410,7 @@ void Em312DarkServant::UpdateActionMode() {
             }
             UpdateAction();
             break;
-        case 2:
+        case ACTION_MODE_DEAD:
             mColliCapsule.ClearFlags(1);
             mUnk12A4_02 = 1;
             UpdateDeadTime();
@@ -454,7 +456,7 @@ void Em312DarkServant::UpdateAction() {
     float moveRate = 1.0f;
     atn::Vector3 rotation(mRotation);
     int isLockMove = 0;
-    if (mCtrlMode == 2) {
+    if (mCtrlMode == CONTROL_MODE_AI) {
         switch (mActionMode) {
             case 6:
                 mAction.mUnk10_80 = 1;

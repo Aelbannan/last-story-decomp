@@ -5,7 +5,7 @@
 namespace chr {
 
 ControlLookAround::ControlLookAround(CharaTask* owner, int time) : ControlBase(owner), mTimer(time) {
-    mOwner->mCtrlModeSub = 0x60;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_LOOK_AROUND;
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;
     model.mMotionSets[0].mWeight = 1.0f;
@@ -32,7 +32,7 @@ int ControlLookAround::Execute() {
 
 ControlLookAroundEgg::ControlLookAroundEgg(CharaTask* owner, int time) : ControlBase(owner), mUnk08(time) {
     atn::Model& model = owner->mModel;
-    owner->mActionMode = 5;
+    owner->mActionMode = CharaTask::ACTION_MODE_ATTACK_SETUP;
     model.mActiveSetNum = 1;
     model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotionSpeed(0, 1.0f);

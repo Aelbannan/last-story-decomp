@@ -92,10 +92,12 @@ bool Em310Gargoyle::Query() {
         for (int i = 0; i < 3; i++) {
             mRiders[i] = EnemyManager::instance_->FindByField58(mRide[i]);
         }
-        mStatus.mImmuneCondition |= 0x1C0;
-        mStatus.mImmuneCondition |= 0x10000;
-        mStatus.mImmuneCondition |= 0xC21D;
-        mStatus.mImmuneCondition |= 0x3800000;
+        mStatus.mImmuneCondition |= CharaStatus::COND_STONE | CharaStatus::COND_PARALYSIS | CharaStatus::COND_SHADE;
+        mStatus.mImmuneCondition |= CharaStatus::COND_CHARM;
+        mStatus.mImmuneCondition |= CharaStatus::COND_POISON | CharaStatus::COND_SILENCE | CharaStatus::COND_SLOW |
+                                    CharaStatus::COND_SLEEP | CharaStatus::COND_WEAK_SLOW | CharaStatus::COND_DIZZY |
+                                    CharaStatus::COND_BETOBETO;
+        mStatus.mImmuneCondition |= CharaStatus::COND_GATHERING_SLOW | CharaStatus::COND_STOP | CharaStatus::COND_SLIP;
         atn::MindowsFolder* folder = mMindows.CreateFolder("em310");
         folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
         folder->AddInt("DamageCalcMode", &mDamageCalcMode, 0, 2, 1, 0, 0);
@@ -105,7 +107,7 @@ bool Em310Gargoyle::Query() {
         mTurnRate = 1.0f;
         mUnk14A8_04 = 0;
         mActionMode = 6;
-        SetControlMode(3);
+        SetControlMode(CONTROL_MODE_ACTION);
         return true;
     }
     return false;
@@ -125,14 +127,14 @@ void Em310Gargoyle::LoopExecute() {
     case 2:
         mInfoDistanceRate = 0.003f;
         mBoss = 1;
-        mStatus.mBaseParam.mFlags |= 0x10;
+        mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_GUARD_MOTION;
         break;
     }
     mMotionSpeeds.x = 1.0f;
     mMotionSpeeds.y = 1.0f;
     mMotionSpeeds.z = 1.0f;
     mUnk14B4++;
-    mStatus.ClearCondition(0x20);
+    mStatus.ClearCondition(CharaStatus::COND_DEAD);
     if (mUnk150D) {
         if (mRiders[0] != 0) {
             mRiders[0]->mAIData.mBattleMode = 0;
@@ -149,7 +151,7 @@ void Em310Gargoyle::LoopExecute() {
     }
     mAIData.mBattleMode = 1;
     if (mAIData.mBattleMode == 0) {
-        SetControlMode(3);  // never reached; the game has the call without its arguments (0x8030A97C)
+        SetControlMode(CONTROL_MODE_ACTION);  // never reached; the game has the call without its arguments (0x8030A97C)
     } else {
         switch (mActionMode) {
         case 7:
@@ -277,21 +279,21 @@ void Em310Gargoyle::Damaged(AttackInfo& info, int a) {
     switch (mDamageCalcMode) {
     case 1:
         if (info.mSkill != 0 && info.mSkill->mId == 316) {
-            info.mFlags |= 0x880;
+            info.mFlags |= AttackInfo::FLAG_CRITICAL | AttackInfo::FLAG_NO_DEFENSE;
         }
         EnemyTask::Damaged(info, a);
         break;
     case 2:
     case 0:
         if (info.mSkill != 0 && (info.mSkill->mId == 316 || info.mSkill->mId == 9004)) {
-            info.mFlags |= 0x800;
+            info.mFlags |= AttackInfo::FLAG_NO_DEFENSE;
         } else {
             info.mResult.mAmount = 0;
             info.mIsPopupShown = 1;
             break;
         }
         if ((info.mHitPosition - mModel.GetNodeMatrix("head")->GetTranslation()).GetSquareLength() < 900.0f) {
-            info.mFlags |= 0x80000000;
+            info.mFlags |= AttackInfo::FLAG_HEAD_SHOT;
         }
         ApplyDamage(info);
         DamagedSub(info);
@@ -401,7 +403,7 @@ void Em310Gargoyle::DropRider(CharaTask* rider, const atn::Vector3& direction) {
     rider->ResumeTask();
     rider->mInertia = 2.0f;
     rider->mStatus.ResetHpMp();
-    rider->mActionMode = 0;
+    rider->mActionMode = ACTION_MODE_NORMAL;
     rider->ClearAiAction(0, 1, 1, 1);
     rider->mRotation = atn::Vector3(0.0f, atn::GetRotationFromDirection(direction.GetNormalize()).y, 0.0f);
     rider->Update();
@@ -412,7 +414,7 @@ void Em310Gargoyle::DropRider(CharaTask* rider, const atn::Vector3& direction) {
 
 void Em310Gargoyle::UpdateFlyRound() {
     GameScene* scene = GameTask::Order()->GetScene();
-    SetControlMode(3);
+    SetControlMode(CONTROL_MODE_ACTION);
     FlyOnRoute();
     if (mUnk14F1) {
         // Dives through the nearest pair of points in front of it.
@@ -558,7 +560,7 @@ void Em310Gargoyle::UpdateDiveAttack() {
         mRouteRate = 0.0f;
         if (mDiveState == 3) {
             mActionMode = 6;
-            SetControlMode(3);
+            SetControlMode(CONTROL_MODE_ACTION);
             mUnk14F0 = false;
             mUnk14F1 = false;
             mUnk14EC = 0;
@@ -604,7 +606,7 @@ void Em310Gargoyle::StartFlyRound(int start) {
 
 void Em310Gargoyle::StartDiveAttack() {
     mActionMode = 8;
-    SetControlMode(3);
+    SetControlMode(CONTROL_MODE_ACTION);
     const GameScene* scene = GameTask::instance_->mScene;
     mDiveCurvePoints[0] = scene->GetMovePointByNo(mPrevRoutePoint)->mPosition;
     mDiveCurvePoints[1] = mPosition;

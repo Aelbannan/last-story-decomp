@@ -69,14 +69,27 @@ enum {
 
 // Values of StateMachine::mState. The labels are in the string pool of the file (0x804FAF4C).
 enum State {
-    STATE_INIT = 0,        // the names of the debug text are INIT, INIT3 = 3, WAIT_INIT = 5, OFFLINE = 7, REGISTER = 8,
-                           // WAIT_REG = 9, MENU, WAIT_JOIN, LOBBY, LOAD = 18, WAIT_LOAD, WAIT_SYNC = 26, PLAY = 30,
-                           // PLAY_END, FINISH = 33 and RANK_... = 38 to 42 (0x804F8468)
+    // The names up to 42 are the ones of the debug text (0x804F8468), which has no name for the others.
+    STATE_INIT = 0,
+    STATE_INIT3 = 3,
+    STATE_WAIT_INIT = 5,
+    STATE_OFFLINE = 7,
     STATE_REGISTER = 8,
+    STATE_WAIT_REG = 9,
     STATE_MENU = 10,
     STATE_WAIT_JOIN = 11,
     STATE_LOBBY = 12,
+    STATE_LOAD = 18,
+    STATE_WAIT_LOAD = 19,
+    STATE_WAIT_SYNC = 26,
     STATE_PLAY = 30,
+    STATE_PLAY_END = 31,
+    STATE_FINISH = 33,
+    STATE_RANK_LOAD_TOPRANKING = 38,
+    STATE_RANK_LOAD_NEARRANKING = 39,
+    STATE_RANK_LOAD_FRIENDRANKING = 40,
+    STATE_RANK_WAIT_LOAD_RANKING = 41,
+    STATE_RANK_SHOW = 42,
     STATE_ERROR = 43
 };
 
@@ -126,7 +139,7 @@ typedef atn::net::Ranking Ranking;
 
 // sizeof 0x10
 struct StateMachine {
-    StateMachine() : mState(0), mPrevState(0) {}
+    StateMachine() : mState(STATE_INIT), mPrevState(0) {}
 
     void fn_804FB224(int state);
     // Assignment and conversion like a number; 0x804D16A0 and 0x804D5F08.

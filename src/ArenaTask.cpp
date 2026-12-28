@@ -72,7 +72,7 @@ void ArenaTask::LoopExecute() {
         mUnk2AC = 0;
         for (unsigned int i = 0; i < mMembers.size(); i++) {
             Member& member = mMembers[i];
-            if (member.mTask->GetType() == 2) {
+            if (member.mTask->GetType() == CharaTask::TYPE_ENEMY) {
                 mUnk2A8 += member.mDeathNum;
             } else {
                 mUnk2AC += member.mDeathNum;
@@ -194,14 +194,14 @@ void ArenaTask::Start() {
     if (mRule == 0) {
         for (unsigned int i = 0; i < mMembers.size(); i++) {
             Member& member = mMembers[i];
-            if (member.mTask->GetType() == 2) {
+            if (member.mTask->GetType() == CharaTask::TYPE_ENEMY) {
                 member.mTask->mUnk12A5_01 = 1;
             }
         }
     } else if (mRule == 1) {
         for (unsigned int i = 0; i < mMembers.size(); i++) {
             Member& member = mMembers[i];
-            if (member.mTask->GetType() == 2) {
+            if (member.mTask->GetType() == CharaTask::TYPE_ENEMY) {
                 member.mTask->mUnk12A5_01 = 0;
             }
         }
@@ -234,9 +234,9 @@ void ArenaTask::NotifyDefeat(int type, CharaTask* attacker, CharaTask* target) {
         mFlashTimer = 15;
     }
 
-    if (target->GetType() == 0 || target->GetType() == 3) {
+    if (target->GetType() == CharaTask::TYPE_PLAYER || target->GetType() == CharaTask::TYPE_FRIEND) {
         OpenMessage(0);
-    } else if (target->GetType() == 2) {
+    } else if (target->GetType() == CharaTask::TYPE_ENEMY) {
         OpenMessage(1);
     }
 }

@@ -58,14 +58,14 @@ inline void Em208Queen::ResetAction() {
 inline void Em208Queen::SetAction(int mode) {
     ResetAction();
     mActionMode = mode;
-    SetControlMode(3);
+    SetControlMode(CONTROL_MODE_ACTION);
 }
 
 // Starts action 8.
 inline void Em208Queen::StartRoar() {
     ResetAction();
-    mActionMode = 8;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_ROAR;
+    SetControlMode(CONTROL_MODE_ACTION);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -75,8 +75,8 @@ inline void Em208Queen::StartRoar() {
 // Starts action 9 and turns to the target.
 inline void Em208Queen::StartCatch() {
     ResetAction();
-    mActionMode = 9;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_CATCH;
+    SetControlMode(CONTROL_MODE_ACTION);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -120,10 +120,12 @@ bool Em208Queen::Query() {
         ready = false;
     }
     if (ready) {
-        mStatus.mImmuneCondition |= 0x1C0;
-        mStatus.mImmuneCondition |= 0x10000;
-        mStatus.mImmuneCondition |= 0xC21D;
-        mStatus.mImmuneCondition |= 0x3800000;
+        mStatus.mImmuneCondition |= CharaStatus::COND_STONE | CharaStatus::COND_PARALYSIS | CharaStatus::COND_SHADE;
+        mStatus.mImmuneCondition |= CharaStatus::COND_CHARM;
+        mStatus.mImmuneCondition |= CharaStatus::COND_POISON | CharaStatus::COND_SILENCE | CharaStatus::COND_SLOW |
+                                    CharaStatus::COND_SLEEP | CharaStatus::COND_WEAK_SLOW | CharaStatus::COND_DIZZY |
+                                    CharaStatus::COND_BETOBETO;
+        mStatus.mImmuneCondition |= CharaStatus::COND_GATHERING_SLOW | CharaStatus::COND_STOP | CharaStatus::COND_SLIP;
         atn::MindowsFolder* folder = mMindows.CreateFolder("em208");
         folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
         folder->AddFloat("Hungry_Jump", &mHungryJump, 0.0f, 1.0f, 0.1f, 0, 0);
@@ -164,20 +166,20 @@ inline void Em208Queen::UpdateRoar() {
 // Action 10, eats for two seconds.
 inline void Em208Queen::UpdateEat() {
     if (mActionTimer >= 120) {
-        if (mMouthChara != 0 && mMouthChara->mType != 2) {
+        if (mMouthChara != 0 && mMouthChara->mType != TYPE_ENEMY) {
             BattleTask::instance_->RemoveDamageHate(this, mMouthChara, 1);
             if (mMouthChara->mModel.GetMotionNo(0) != 0x220 && mMouthChara->mModel.GetMotionNo(0) != 0x221) {
                 ResetAction();
-                mActionMode = 13;
-                SetControlMode(3);
+                mActionMode = ACTION_MODE_BITE;
+                SetControlMode(CONTROL_MODE_ACTION);
                 mModel.mActiveSetNum = 1;
                 mModel.mMotionSets[0].mWeight = 1.0f;
                 mModel.SetMotionSpeed(0, 1.0f);
                 mModel.SetMotion(0, 0x147, 0.0f, 0, 0, 0.1f, 1);
             } else if (mHasCannonball == 0) {
                 ResetAction();
-                mActionMode = 12;
-                SetControlMode(3);
+                mActionMode = ACTION_MODE_SPIT_OUT;
+                SetControlMode(CONTROL_MODE_ACTION);
                 mModel.mActiveSetNum = 1;
                 mModel.mMotionSets[0].mWeight = 1.0f;
                 mModel.SetMotionSpeed(0, 1.0f);
@@ -185,8 +187,8 @@ inline void Em208Queen::UpdateEat() {
             }
         } else {
             ResetAction();
-            mActionMode = 11;
-            SetControlMode(3);
+            mActionMode = ACTION_MODE_EATING;
+            SetControlMode(CONTROL_MODE_ACTION);
             mModel.mActiveSetNum = 1;
             mModel.mMotionSets[0].mWeight = 1.0f;
             mModel.SetMotionSpeed(0, 1.0f);
@@ -196,7 +198,7 @@ inline void Em208Queen::UpdateEat() {
 }
 
 void Em208Queen::LoopExecute() {
-    if (mActionMode == 15) {
+    if (mActionMode == ACTION_MODE_TACKLE) {
         mTurnRate = 1.0f / 6.0f;
     } else {
         mTurnRate = 0.1f;
@@ -204,48 +206,48 @@ void Em208Queen::LoopExecute() {
     mPrevTarget = mTarget;
     mTarget = mAIData.mTarget;
     if (mAIData.mBattleMode == 0 || mTarget == 0) {
-        SetControlMode(3);
+        SetControlMode(CONTROL_MODE_ACTION);
     } else if (mTarget != 0) {
         switch (mActionMode) {
-        case 7:
+        case ACTION_MODE_JUMP:
             UpdateJump();
             break;
-        case 8:
+        case ACTION_MODE_ROAR:
             UpdateRoar();
             break;
-        case 9:
+        case ACTION_MODE_CATCH:
             UpdateCatch();
             break;
-        case 10:
+        case ACTION_MODE_EAT:
             UpdateEat();
             break;
-        case 11:
+        case ACTION_MODE_EATING:
             UpdateEating();
             break;
-        case 12:
+        case ACTION_MODE_SPIT_OUT:
             UpdateSpitOut();
             break;
-        case 13:
+        case ACTION_MODE_BITE:
             UpdateBite();
             break;
-        case 14:
+        case ACTION_MODE_DOWN:
             UpdateDown();
             break;
-        case 15:
+        case ACTION_MODE_TACKLE:
             UpdateTackle();
             break;
-        case 2:
+        case ACTION_MODE_DEAD:
             ControlDead();
             break;
         default:
-            if (mCtrlMode != 6) {
-                if (mCtrlMode == 7) {
+            if (mCtrlMode != CONTROL_MODE_PROGRAM) {
+                if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
                     if (mPrevTarget != mTarget) {
-                        SetControlMode(3);
+                        SetControlMode(CONTROL_MODE_ACTION);
                         MoveToChara(mTarget, -1.0f, 0);
                     }
                 } else {
-                    SetControlMode(3);
+                    SetControlMode(CONTROL_MODE_ACTION);
                     MoveToChara(mTarget, -1.0f, 0);
                 }
             }
@@ -256,14 +258,14 @@ void Em208Queen::LoopExecute() {
     }
     UpdateStatus();
     Update();
-    if (mActionMode == 13) {
+    if (mActionMode == ACTION_MODE_BITE) {
         mMouthMatrix.SetIdentity();
         mMouthMatrix.RotateY((float)M_PI + mRotation.y);
         mMouthMatrix.SetTranslation(mModel.GetNodeMatrix("eat_point")->GetTranslation());
     } else {
         mMouthMatrix = *mModel.GetNodeMatrix("eat_point");
     }
-    if ((mActionMode == 12 || mActionMode == 13) && mActionTimer >= 5) {
+    if ((mActionMode == ACTION_MODE_SPIT_OUT || mActionMode == ACTION_MODE_BITE) && mActionTimer >= 5) {
         if (mMouthChara != 0) {
             mMouthChara->CalcBaseMatrix();
             mMouthChara->mModel.CalcMatrixStack(0);
@@ -277,7 +279,7 @@ void Em208Queen::Draw() {
     DrawRegister();
     if (mAIData.mBattleMode != 0) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-        if (mActionMode == 10 && mMouthChara != player) {
+        if (mActionMode == ACTION_MODE_EAT && mMouthChara != player) {
             if (mUiPointSlash->IsFreezeTask()) {
                 mUiPointSlash->MeltTask();
                 mUiPointSlash->SetTimer(0.0f);
@@ -310,18 +312,18 @@ void Em208Queen::Draw() {
 void Em208Queen::Damaged(AttackInfo& info, int a) {
     if (info.mAttacker == this) {
         info.mResult.mAmount = 0;
-        info.mEffectKind = 2;
+        info.mEffectKind = AttackInfo::EFFECT_KIND_AVOIDED;
         info.mHitEffectType = -1;
         info.mIsPopupShown = 0;
         info.mIsHateAdded = 0;
         return;
     }
     info.mForce *= 0.0f;
-    if (IsDropSkill(info.mSkill) && info.mDamageSphereNo == 1 && mActionMode == 10) {
-        info.mFlags |= 0x880;
+    if (IsDropSkill(info.mSkill) && info.mDamageSphereNo == 1 && mActionMode == ACTION_MODE_EAT) {
+        info.mFlags |= AttackInfo::FLAG_CRITICAL | AttackInfo::FLAG_NO_DEFENSE;
     }
-    if (mActionMode == 14) {
-        info.mFlags |= 0x80;
+    if (mActionMode == ACTION_MODE_DOWN) {
+        info.mFlags |= AttackInfo::FLAG_CRITICAL;
     }
     ApplyDamage(info);
     DamagedSub(info);
@@ -346,7 +348,7 @@ void Em208Queen::DamagedSub(AttackInfo& info) {
         mHpLimitReached = 1;
         mHpLimitCount++;
     }
-    if (IsDropSkill(info.mSkill) && info.mDamageSphereNo == 1 && mActionMode == 10) {
+    if (IsDropSkill(info.mSkill) && info.mDamageSphereNo == 1 && mActionMode == ACTION_MODE_EAT) {
         StartDown();
     }
     if (IsUnkI()) {
@@ -391,8 +393,10 @@ void Em208Queen::UpdateCollision() {
 }
 
 void Em208Queen::ControlMotion() {
-    if (mCtrlMode == 6 && (mCtrlModeSub == 4 || mCtrlModeSub == 22 || mCtrlModeSub == 23 || mCtrlModeSub == 59 || mCtrlModeSub == 63 ||
-                           mCtrlModeSub == 39)) {
+    if (mCtrlMode == CONTROL_MODE_PROGRAM &&
+        (mCtrlModeSub == CTRL_SUB_ATTACK || mCtrlModeSub == CTRL_SUB_DAMAGE || mCtrlModeSub == CTRL_SUB_KNOCKDOWN ||
+         mCtrlModeSub == CTRL_SUB_FALL_DEAD || mCtrlModeSub == CTRL_SUB_SWAP_POS ||
+                           mCtrlModeSub == CTRL_SUB_ONE_MOTION)) {
         return;
     }
     if (mInertia < 0.01f) {
@@ -403,7 +407,7 @@ void Em208Queen::ControlMotion() {
             mModel.SetMotionFrame(0, 0.0f);
         }
         mModel.SetMotion(0, 0x20, 0.0f, 1, 0, 0.1f, 1);
-        if (mActionMode == 15) {
+        if (mActionMode == ACTION_MODE_TACKLE) {
             mModel.SetMotionSpeed(0, 3.5f);
         } else {
             mModel.SetMotionSpeed(0, 1.5f);
@@ -415,10 +419,10 @@ void Em208Queen::UpdateMove() {
     float speed = 0.0f;
     float rate = 1.0f;
     atn::Vector3 rotation = mRotation;
-    if (mCtrlMode == 7) {
+    if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         mPointMove.Update();
         atn::Vector3 move = mPointMove.mMoveVector;
-        if (mActionMode == 15) {
+        if (mActionMode == ACTION_MODE_TACKLE) {
             rate *= 3.5f;
             speed = move.GetLength();
         } else {
@@ -434,7 +438,7 @@ void Em208Queen::UpdateMove() {
         } else {
             rotation = mRotation;
         }
-    } else if (mCtrlMode == 6) {
+    } else if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         UpdateProgramControl();
         return;
     }
@@ -562,8 +566,8 @@ void Em208Queen::UpdateCatch() {
         } else {
             mNowHungryRate += 0.3f;
             ResetAction();
-            mActionMode = 10;
-            SetControlMode(3);
+            mActionMode = ACTION_MODE_EAT;
+            SetControlMode(CONTROL_MODE_ACTION);
             mModel.mActiveSetNum = 1;
             mModel.mMotionSets[0].mWeight = 1.0f;
             mModel.SetMotionSpeed(0, 1.0f);
@@ -626,8 +630,8 @@ void Em208Queen::UpdateCatch() {
             mMouthGimmick->ScriptTrigger(&param);
         } else if (mMouthChara != 0) {
             atn::Vector3 position = mPosition + sCatchOffset * atn::RotMatrix('y', mRotation.y);
-            mMouthChara->mActionMode = 0;
-            if (mMouthChara->mType == 0) {
+            mMouthChara->mActionMode = ACTION_MODE_NORMAL;
+            if (mMouthChara->mType == TYPE_PLAYER) {
                 mMouthChara->StartThrown(position, 148);
             } else {
                 mMouthChara->StartThrown(position, 222);
@@ -650,7 +654,7 @@ void Em208Queen::UpdateEating() {
         return;
     }
     if (mActionTimer == 5 && mMouthChara != 0) {
-        if (mMouthChara->mType == 2) {
+        if (mMouthChara->mType == TYPE_ENEMY) {
             Battle::ApplyResult result;
             result.mAmount = -mMouthChara->mStatus.mHP * 0.2f;
             result.mKind = 1;
@@ -677,7 +681,7 @@ void Em208Queen::UpdateSpitOut() {
     }
     if (mActionTimer == 5) {
         if (mMouthChara != 0) {
-            if (mMouthChara->mType != 2 && mMouthChara->mCannonball == 0) {
+            if (mMouthChara->mType != TYPE_ENEMY && mMouthChara->mCannonball == 0) {
                 mMouthChara->StartThrownAway(&mMouthMatrix, 300);
                 mNowHungryRate += 0.5f;
             }
@@ -837,8 +841,8 @@ void Em208Queen::ControlDead() {
 
 void Em208Queen::StartJump(int fixed, atn::Vector3 position) {
     ResetAction();
-    mActionMode = 7;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_JUMP;
+    SetControlMode(CONTROL_MODE_ACTION);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -862,15 +866,16 @@ void Em208Queen::StartJump(int fixed, atn::Vector3 position) {
 
 void Em208Queen::StartDown() {
     ResetAction();
-    mActionMode = 14;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_DOWN;
+    SetControlMode(CONTROL_MODE_ACTION);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x14A, 0.0f, 0, 0, 0.1f, 1);
     mNowHungryRate = 1.0f;
     if (mMouthChara != 0) {
-        if (mMouthChara->mCtrlMode == 6 && (mMouthChara->mCtrlModeSub == 113 || mMouthChara->mCtrlModeSub == 114)) {
+        if (mMouthChara->mCtrlMode == CONTROL_MODE_PROGRAM &&
+            (mMouthChara->mCtrlModeSub == CTRL_SUB_THROWN || mMouthChara->mCtrlModeSub == CTRL_SUB_THROWN_AWAY)) {
             mMouthChara->SetVelocity(atn::Vector3(0.0f, -0.1f, 0.0f));
             mMouthChara->StartDropDown(atn::constant::VEC3_ZERO);
             mMouthChara->ClearAiAction(0, 1, 1, 1);
@@ -895,8 +900,8 @@ inline int Em208Queen::SelectTacklePoint() const {
 
 void Em208Queen::StartTackle(int next, CharaTask* target) {
     ResetAction();
-    mActionMode = 15;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_TACKLE;
+    SetControlMode(CONTROL_MODE_ACTION);
     mAfterTackleAction = next;
     if (target != 0) {
         mTacklePointId = -1;
@@ -918,7 +923,7 @@ void Em208Queen::StartDeath() {
     ClearBufferedSkills();
     ClearAiAction(0, 1, 1, 1);
     ClearChant();
-    mActionMode = 2;
+    mActionMode = ACTION_MODE_DEAD;
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -960,7 +965,7 @@ void Em208Queen::DamageGimmicks(atn::Vector3 position, int damage, float distanc
 }
 
 bool Em208Queen::IsEating() const {
-    return IsUnkD() && mActionMode == 10;
+    return IsUnkD() && mActionMode == ACTION_MODE_EAT;
 }
 
 atn::Vector3 Em208Queen::GetTargetPosition(int kind) const {

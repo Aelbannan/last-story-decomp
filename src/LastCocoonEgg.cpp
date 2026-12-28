@@ -45,7 +45,7 @@ inline void LastCocoonEgg::ResetAction(int action) {
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
     mActionMode = action;
-    SetControlMode(3);
+    SetControlMode(CONTROL_MODE_ACTION);
 }
 
 inline void LastCocoonEgg::EndAction() {
@@ -121,10 +121,10 @@ LastCocoonEgg::LastCocoonEgg(atn::Task* parent, const gs::NpcSetPoint* point)
       mUnk194C(2), mShieldBroken(0), mUnk1984(0), mScreenEffectIndex(0), mScreenEffectRate(0.1f), mDebugDisp(0),
       mThrowPower(40.0f), mGrowScaling(1) {
     mBoss = 1;
-    GetStatus()->mBaseParam.SetParamFlag(0x10);
-    GetStatus()->mBaseParam.SetParamFlag(2);
-    GetStatus()->mBaseParam.SetParamFlag(8);
-    GetStatus()->mBaseParam.SetParamFlag(0x20);
+    GetStatus()->mBaseParam.SetParamFlag(CharaParamBase::FLAG_NO_GUARD_MOTION);
+    GetStatus()->mBaseParam.SetParamFlag(CharaParamBase::FLAG_NO_KYORO);
+    GetStatus()->mBaseParam.SetParamFlag(CharaParamBase::FLAG_NO_OTTOTTO);
+    GetStatus()->mBaseParam.SetParamFlag(CharaParamBase::FLAG_NO_FALL);
     Event::String path("database/chara/special/");
     Event::String name("db_last_cocoon.csv");
     Event::String text(point->mUserData);
@@ -166,12 +166,14 @@ bool LastCocoonEgg::Query() {
     if (!IsLoading() && !mParamFile.IsLoading() && !mIvyModel.IsLoading() && !mBs039aEfp.IsLoading() &&
         !mBs039dEfp.IsLoading() && !mBs039eEfp.IsLoading() && !mBs040aEfp.IsLoading() && !mBs040cEfp.IsLoading() &&
         !mBs034cEfp.IsLoading() && !mBs034b01Eff.IsLoading() && !mBs045aEfp.IsLoading() && !mBs045eEfp.IsLoading()) {
-        mStatus.mImmuneCondition |= 0x1C0;
-        mStatus.mImmuneCondition |= 0x10000;
-        mStatus.mImmuneCondition |= 0x15;
-        mStatus.mImmuneCondition |= 0x400000;
-        mStatus.mImmuneCondition |= 0xC208;
-        mStatus.mImmuneCondition |= 0x3880000;
+        mStatus.mImmuneCondition |= CharaStatus::COND_STONE | CharaStatus::COND_PARALYSIS | CharaStatus::COND_SHADE;
+        mStatus.mImmuneCondition |= CharaStatus::COND_CHARM;
+        mStatus.mImmuneCondition |= CharaStatus::COND_POISON | CharaStatus::COND_SILENCE | CharaStatus::COND_SLEEP;
+        mStatus.mImmuneCondition |= CharaStatus::COND_WEAK_POISON;
+        mStatus.mImmuneCondition |= CharaStatus::COND_SLOW | CharaStatus::COND_WEAK_SLOW | CharaStatus::COND_DIZZY |
+                                    CharaStatus::COND_BETOBETO;
+        mStatus.mImmuneCondition |= CharaStatus::COND_GUARD_BREAK | CharaStatus::COND_GATHERING_SLOW |
+                                    CharaStatus::COND_STOP | CharaStatus::COND_SLIP;
         CreateMindows();
         if (mParamFile.GetBuffer() != 0 && GameTask::Order() != 0) {
             if (GameTask::Order()->GetScene() != 0) {
@@ -271,7 +273,7 @@ void LastCocoonEgg::LoopExecute() {
     mActionTimer++;
     mCatchTimer++;
     if (mAIData.mBattleMode == 0 || mTarget == 0) {
-        SetControlMode(3);
+        SetControlMode(CONTROL_MODE_ACTION);
         mLightOn = 0;
         mActionTimer = 0;
         mCatchTimer = 0;
@@ -299,7 +301,7 @@ void LastCocoonEgg::LoopExecute() {
                     break;
                 default:
                     UpdateDefaultAction();
-                    if (mCtrlMode == 3) {
+                    if (mCtrlMode == CONTROL_MODE_ACTION) {
                         StartNextAction();
                     }
                     break;
@@ -380,7 +382,7 @@ void LastCocoonEgg::DamagedSub(AttackInfo& info) {
         info.mResult.mAmount = 0;
         info.mResult.mKind = 1;
         info.mIsPopupShown = 1;
-        info.mResultFlags |= 8;
+        info.mResultFlags |= AttackInfo::FLAG_GUARDED;
         return;
     }
     for (unsigned int i = 0; i < mPlayerStates.size(); i++) {
@@ -399,7 +401,7 @@ void LastCocoonEgg::DamagedSub(AttackInfo& info) {
         info.mResult.mAmount = 0;
         info.mResult.mKind = 1;
         info.mIsPopupShown = 1;
-        info.mResultFlags |= 8;
+        info.mResultFlags |= AttackInfo::FLAG_GUARDED;
     }
 }
 
@@ -561,7 +563,7 @@ void LastCocoonEgg::SelectTarget() {
     for (unsigned int i = 0; i < mPlayerStates.size(); i++) {
         float length = (mPlayerStates[i].mChara->mPosition - mPosition).GetSquareLength();
         if (length > maxLength) {
-            if (!mPlayerStates[i].mChara->mStatus.CheckCondition(0x20000)) {
+            if (!mPlayerStates[i].mChara->mStatus.CheckCondition(CharaStatus::COND_PSYCHO)) {
                 maxLength = length;
                 target = mPlayerStates[i].mChara;
             }
@@ -598,8 +600,8 @@ void LastCocoonEgg::UpdateColliCapsule() {
 }
 
 void LastCocoonEgg::UpdateDefaultAction() {
-    if (mCtrlMode != 6) {
-        SetControlMode(3);
+    if (mCtrlMode != CONTROL_MODE_PROGRAM) {
+        SetControlMode(CONTROL_MODE_ACTION);
     }
 }
 
@@ -736,7 +738,8 @@ void LastCocoonEgg::CatchChara(CharaTask* chara) {
 }
 
 void LastCocoonEgg::UpdateCatch1() {
-    if (mCaughtChara == 0 || !mCaughtChara->IsUnkD() || mCaughtChara->mCtrlMode != 6 || mCaughtChara->GetCtrlModeSub() != 0x11) {
+    if (mCaughtChara == 0 || !mCaughtChara->IsUnkD() || mCaughtChara->mCtrlMode != CONTROL_MODE_PROGRAM ||
+        mCaughtChara->GetCtrlModeSub() != CTRL_SUB_CAUGHT) {
         ReleaseChara();
     } else if (mIvyModel.GetMotionFrame(0) >= mIvyModel.GetMotionEndFrame(0)) {
         mCatchTimer = 0;
@@ -754,7 +757,8 @@ void LastCocoonEgg::UpdateCatch1() {
 }
 
 void LastCocoonEgg::UpdateCatch2() {
-    if (mCaughtChara == 0 || !mCaughtChara->IsUnkD() || mCaughtChara->mCtrlMode != 6 || mCaughtChara->GetCtrlModeSub() != 0x11) {
+    if (mCaughtChara == 0 || !mCaughtChara->IsUnkD() || mCaughtChara->mCtrlMode != CONTROL_MODE_PROGRAM ||
+        mCaughtChara->GetCtrlModeSub() != CTRL_SUB_CAUGHT) {
         ReleaseChara();
     } else if (mCatchTimer > 90) {
         mCatchTimer = 0;
@@ -764,7 +768,8 @@ void LastCocoonEgg::UpdateCatch2() {
 }
 
 void LastCocoonEgg::UpdateCatch3() {
-    if (mCaughtChara == 0 || !mCaughtChara->IsUnkD() || mCaughtChara->mCtrlMode != 6 || mCaughtChara->GetCtrlModeSub() != 0x11) {
+    if (mCaughtChara == 0 || !mCaughtChara->IsUnkD() || mCaughtChara->mCtrlMode != CONTROL_MODE_PROGRAM ||
+        mCaughtChara->GetCtrlModeSub() != CTRL_SUB_CAUGHT) {
         ReleaseChara();
     } else {
         if (mIvyModel.GetMotionFrame(0) >= mIvyModel.GetMotionEndFrame(0)) {

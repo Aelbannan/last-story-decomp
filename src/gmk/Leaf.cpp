@@ -250,8 +250,10 @@ void Leaf::UpdateChara() {
 }
 
 void Leaf::BlowPieces(CharaTask* chara) {
-    bool isAttack = (chara->mCtrlMode == 6 && chara->mCtrlModeSub >= 4 && chara->mCtrlModeSub < 12);
-    isAttack &= (chara->mActionMode == 1);
+    bool isAttack = (chara->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
+                     chara->mCtrlModeSub >= CharaTask::CTRL_SUB_ATTACK &&
+                     chara->mCtrlModeSub < CharaTask::CTRL_SUB_ATTACK_SETUP);
+    isAttack &= (chara->mActionMode == CharaTask::ACTION_MODE_ATTACK);
     isAttack &= chara->IsHitFrame();
 
     for (int i = 0; i < mNumLeaf; i++) {

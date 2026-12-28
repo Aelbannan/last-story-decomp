@@ -151,7 +151,7 @@ void OnOff::LoopExecute() {
         ScriptParam param(mInit);
         ScriptTrigger(&param);
     }
-    if (mIsOn != 0 || (mOnOffFlags & 0x80) == 0x80) {
+    if (mIsOn != 0 || (mOnOffFlags & FLAG_FORCE_MOTION_ENABLE) == FLAG_FORCE_MOTION_ENABLE) {
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }
@@ -208,7 +208,7 @@ void OnOff::Draw() {
     }
     if (Config::instance_->mDrawMap != 0) {
         if (mHasModel != 0) {
-            if (mIsOn != 0 || (mOnOffFlags & 1) == 1) {
+            if (mIsOn != 0 || (mOnOffFlags & FLAG_FORCE_MODEL_ENABLE) == FLAG_FORCE_MODEL_ENABLE) {
                 if (GetCurrentModel() != 0) {
                     DrawModel(GetCurrentModel());
                 }
@@ -304,25 +304,25 @@ void OnOff::ReadFlags(atn::CsvTab* csv) {
     char* token = csv->GetNextCell();
     while (token != 0 && strcmp("", token) != 0) {
         if (strcmp(token, "FORCE_MODEL_ENABLE") == 0) {
-            mOnOffFlags |= 0x1;
+            mOnOffFlags |= FLAG_FORCE_MODEL_ENABLE;
         } else if (strcmp(token, "NO_MOTION_LOOP") == 0) {
-            mOnOffFlags |= 0x2;
+            mOnOffFlags |= FLAG_NO_MOTION_LOOP;
         } else if (strcmp(token, "EFF_CLEAR_IMMEDIATE") == 0) {
-            mOnOffFlags |= 0x4;
+            mOnOffFlags |= FLAG_EFF_CLEAR_IMMEDIATE;
         } else if (strcmp(token, "EFF_NO_OFFSET") == 0) {
-            mOnOffFlags |= 0x8;
+            mOnOffFlags |= FLAG_EFF_NO_OFFSET;
         } else if (strcmp(token, "EFF_PARENT_PLAYER") == 0) {
-            mOnOffFlags |= 0x10;
+            mOnOffFlags |= FLAG_EFF_PARENT_PLAYER;
         } else if (strcmp(token, "ONOFF_REVERSE_COLLI") == 0) {
-            mOnOffFlags |= 0x20;
+            mOnOffFlags |= FLAG_ONOFF_REVERSE_COLLI;
         } else if (strcmp(token, "EFF_REFLECT") == 0) {
-            mOnOffFlags |= 0x40;
+            mOnOffFlags |= FLAG_EFF_REFLECT;
         } else if (strcmp(token, "FORCE_MOTION_ENABLE") == 0) {
-            mOnOffFlags |= 0x80;
+            mOnOffFlags |= FLAG_FORCE_MOTION_ENABLE;
         } else if (strcmp(token, "FORCE_EFF_ENABLE") == 0) {
-            mOnOffFlags |= 0x100;
+            mOnOffFlags |= FLAG_FORCE_EFF_ENABLE;
         } else if (strcmp(token, "MOTION_RESET") == 0) {
-            mOnOffFlags |= 0x200;
+            mOnOffFlags |= FLAG_MOTION_RESET;
         }
         token = csv->GetNextCell();
     }
@@ -352,19 +352,19 @@ void OnOff::SetOn(int on) {
     mIsOn = on;
     mState = on != 0 ? STATE_ON : STATE_OFF;
     if (mHasModel != 0) {
-        if (mIsOn != 0 || (mOnOffFlags & 0x80) == 0x80) {
+        if (mIsOn != 0 || (mOnOffFlags & FLAG_FORCE_MOTION_ENABLE) == FLAG_FORCE_MOTION_ENABLE) {
             if (mModel.GetMotionNum() > 0) {
-                int loop = (mOnOffFlags & 2) != 2 ? 1 : 0;
-                int force = (loop == 0 || (mOnOffFlags & 0x200) == 0x200) ? 1 : 0;
+                int loop = (mOnOffFlags & FLAG_NO_MOTION_LOOP) != FLAG_NO_MOTION_LOOP ? 1 : 0;
+                int force = (loop == 0 || (mOnOffFlags & FLAG_MOTION_RESET) == FLAG_MOTION_RESET) ? 1 : 0;
                 float frame = force != 0 ? 1.0f : 0.0f;
                 mModel.SetMotion(0, mMotion, frame, loop, force, 0.1f, 1);
             }
         }
     }
     int colliOn = mIsOn;
-    if ((mOnOffFlags & 0x20) == 0x20) {
+    if ((mOnOffFlags & FLAG_ONOFF_REVERSE_COLLI) == FLAG_ONOFF_REVERSE_COLLI) {
         colliOn = colliOn == 0;
-    } else if ((mOnOffFlags & 1) == 1) {
+    } else if ((mOnOffFlags & FLAG_FORCE_MODEL_ENABLE) == FLAG_FORCE_MODEL_ENABLE) {
         colliOn = 1;
     }
     if (mHasColliObject != 0) {
@@ -404,8 +404,8 @@ void OnOff::SetOn(int on) {
             }
         }
     }
-    atn::EffectManager::instance_->GroupClear(this, 0, (mOnOffFlags & 4) == 0);
-    if (mIsOn != 0 || (mOnOffFlags & 0x100) == 0x100) {
+    atn::EffectManager::instance_->GroupClear(this, 0, (mOnOffFlags & FLAG_EFF_CLEAR_IMMEDIATE) == 0);
+    if (mIsOn != 0 || (mOnOffFlags & FLAG_FORCE_EFF_ENABLE) == FLAG_FORCE_EFF_ENABLE) {
         atn::eff::nbEffGroup(this, 0);
         atn::EffectManager::instance_->SetKind(1);
         if (mId == 5049) {
@@ -414,20 +414,20 @@ void OnOff::SetOn(int on) {
         atn::EffectManager::GetInstance()->PlayEx(&mEff, -1, 5, &mMatrix, 0, 0, 1.0f, 0, 0, -1, 1);
 
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
-        if ((mOnOffFlags & 0x10) == 0x10 && player != 0) {
+        if ((mOnOffFlags & FLAG_EFF_PARENT_PLAYER) == FLAG_EFF_PARENT_PLAYER && player != 0) {
             atn::EffectManager::instance_->PlayEfp(mEfp, player->GetModel(), 1.0f);
         } else if (GetCurrentModel() != 0) {
             atn::EffectManager::instance_->PlayEfp(mEfp, GetCurrentModel(), 1.0f);
         } else {
             atn::Vector3 pos(0.0f, 0.0f, 0.0f);
             atn::Vector3 rot(0.0f, 0.0f, 0.0f);
-            if ((mOnOffFlags & 8) != 8) {
+            if ((mOnOffFlags & FLAG_EFF_NO_OFFSET) != FLAG_EFF_NO_OFFSET) {
                 pos = mPosition;
                 rot = mRotation;
             }
             atn::EffectManager::instance_->PlayEfp(mEfp, pos, rot, mScale.x);
         }
-        if ((mOnOffFlags & 0x40) == 0x40) {
+        if ((mOnOffFlags & FLAG_EFF_REFLECT) == FLAG_EFF_REFLECT) {
             atn::EffectManager::instance_->GroupSetFlag(this, 0, 8);
         }
         atn::EffectManager::instance_->SetKind(0);

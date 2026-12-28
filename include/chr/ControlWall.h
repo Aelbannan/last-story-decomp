@@ -40,7 +40,7 @@ class ControlWallDown : public ControlBase {
 public:
     // Only inlined in the game.
     ControlWallDown(CharaTask* owner, const atn::Vector3& goal) : ControlBase(owner), mGoalPosition(goal) {
-        mOwner->SetCtrlModeSub(0x10);
+        mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_WALL_DOWN);
         mStartPosition = mOwner->GetPosition();
         atn::Model* model = mOwner->GetModel();
         atn::Vector3 rotation(mOwner->GetDirection());

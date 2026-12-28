@@ -54,6 +54,9 @@ public:
 // effect has the name of its file.
 class Em316LastLaser : public EnemyTask {
 public:
+    // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
+    enum { ACTION_MODE_APPEAR = 6, ACTION_MODE_CHARGE = 7, ACTION_MODE_LASER = 8, ACTION_MODE_LASER_END = 9 };
+
     Em316LastLaser(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~Em316LastLaser();                            // slot 0  0x8031B3CC

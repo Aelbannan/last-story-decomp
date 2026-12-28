@@ -51,7 +51,7 @@ inline bool ControlCharge::IsTacViewWind() const {
 
 ControlCharge::ControlCharge(CharaTask* owner, int a, const atn::Vector3* position, int c)
     : ControlMoveCursor(owner), mChargeFrame(0.0f), mCharged(0), mFullyCharged(0), mUnk3C(c) {
-    mOwner->SetCtrlModeSub(0xD);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_CHARGE);
     atn::Model& model = *mOwner->GetModel();
     if (mOwner->GetHide() != 0) {
         mOwner->EndHide();
@@ -61,7 +61,7 @@ ControlCharge::ControlCharge(CharaTask* owner, int a, const atn::Vector3* positi
     }
     mSkill = mOwner->mSkill;
     const db::Skill* skill;
-    if (mOwner->mType == 0) {
+    if (mOwner->mType == CharaTask::TYPE_PLAYER) {
         skill = mSkill->mBaseSkillId > 0 ? db::GetSkill(mSkill->mBaseSkillId) : mSkill;
     } else {
         skill = mSkill;
@@ -100,7 +100,7 @@ ControlCharge::ControlCharge(CharaTask* owner, int a, const atn::Vector3* positi
         mChargeFrame = mSkill->mCastTime;
     }
     owner = mOwner;
-    if (owner->mType != 0) {
+    if (owner->mType != CharaTask::TYPE_PLAYER) {
         CharaTask* target = owner->mAIData.mTarget;
         if (target != 0) {
             atn::Vector3 direction(target->GetTargetPosition(1) - owner->GetPosition());
@@ -117,11 +117,11 @@ int ControlCharge::Execute() {
     float bonus = 0.0f;
     bonus += rate * mOwner->mStatus.CalcBuffSPTotal(0x2B, -1) / 100.0f;
     rate += bonus;
-    if ((mOwner->GetStatus()->mSkillFlags & 0x2000) == 0x2000) {
+    if ((mOwner->GetStatus()->mSkillFlags & db::Skill::FLAG_HASTE) == db::Skill::FLAG_HASTE) {
         rate *= BattleTask::instance_->GetSpeedUpChargeRate();
     }
     mChargeFrame += rate * atn::RenderConfig::instance_->mFrameSpeed;
-    if (mOwner->mType == 0) {
+    if (mOwner->mType == CharaTask::TYPE_PLAYER) {
         if (!IsTacViewWind()) {
             MoveCursor(0, 0.0f, 250.0f, 2.0f * (float)M_PI);
         }
@@ -140,7 +140,7 @@ int ControlCharge::Execute() {
             }
         }
         atn::Vector3 position(mOwner->GetPosition());
-        if (position.y - mBasePosition.y < 4.0f && IsOverheadClear() && mSkill->mType == 1) {
+        if (position.y - mBasePosition.y < 4.0f && IsOverheadClear() && mSkill->mType == db::Skill::TYPE_MAGIC) {
             position.y += 4.0f * rate / fullSkill->mCastTime;
         }
         mOwner->SetPosition(position);
@@ -222,7 +222,8 @@ int ControlCharge::Execute() {
     }
     if (result != 0 && mCharged != 0) {
         const db::Skill* skill = mOwner->mSkill;
-        if ((skill->mId == 6024 || skill->mId == 6033) && (skill->mFlags & 0x40000) == 0x40000 &&
+        if ((skill->mId == 6024 || skill->mId == 6033) &&
+            (skill->mFlags & db::Skill::FLAG_USE_TENSION) == db::Skill::FLAG_USE_TENSION &&
             !GameTask::instance_->RequestFinishCamera(mOwner)) {
             result = 0;
         }
@@ -233,11 +234,12 @@ int ControlCharge::Execute() {
 boost::function<void()> ControlCharge::GetNextFunc() const {
     if (mCharged != 0) {
         const db::Skill* skill = mOwner->mSkill;
-        if (skill->mType == 1) {
+        if (skill->mType == db::Skill::TYPE_MAGIC) {
             return boost::bind(&CharaTask::SetProgramControl, mOwner,
                                new (MEMORY_TAG_0, "", "", 0) ControlChargeAttack(mOwner, mCursorPosition, mHasGoal == 0));
         }
-        if ((skill->mId == 6024 || skill->mId == 6033) && (skill->mFlags & 0x40000) == 0x40000) {
+        if ((skill->mId == 6024 || skill->mId == 6033) &&
+            (skill->mFlags & db::Skill::FLAG_USE_TENSION) == db::Skill::FLAG_USE_TENSION) {
             return boost::bind(&CharaTask::SetProgramControl, mOwner,
                                new (MEMORY_TAG_0, "", "", 0)
                                    ControlQuarkSeirenAttack(mOwner, mCursorPosition, mHasGoal == 0, 150.0f));
@@ -411,7 +413,7 @@ inline void ControlChargeAttackBase::Hit(const db::Skill* skill, const atn::Vect
 
 ControlChargeAttack::ControlChargeAttack(CharaTask* owner, const atn::Vector3& position, int a)
     : ControlChargeAttackBase(owner, position, 20.0f, a) {
-    mOwner->SetCtrlModeSub(0xE);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_CHARGE_ATTACK);
     atn::Model& model = *mOwner->GetModel();
     model.mActiveSetNum = 1;
     model.mMotionSets[0].mWeight = 1.0f;
@@ -446,7 +448,7 @@ int ControlChargeAttack::Execute() {
         }
         CharaTask* owner = mOwner;
         owner->mStatus.mMP = MAX(0.0f, owner->mStatus.mMP - 0.25f * owner->mStatus.mBaseParam.mMaxMP);
-        mOwner->mStatus.SetConditionWithTime(0x4000000, 150, 0);
+        mOwner->mStatus.SetConditionWithTime(CharaStatus::COND_NO_SKILL_GAUGE, 150, 0);
     }
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0) - 4.0f) {
         model.SetMotionSpeed(0, 0.2f);
@@ -459,7 +461,7 @@ int ControlChargeAttack::Execute() {
 
 ControlHighJumpAttack::ControlHighJumpAttack(CharaTask* owner, const atn::Vector3& position, int a, float height)
     : ControlChargeAttackBase(owner, position, height > 20.0f ? 50.0f : 20.0f, 0), mJumpHeight(height) {
-    mOwner->SetCtrlModeSub(0xE);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_CHARGE_ATTACK);
     atn::Model& model = *mOwner->GetModel();
     model.mActiveSetNum = 1;
     model.mMotionSets[0].mWeight = 1.0f;
@@ -468,7 +470,7 @@ ControlHighJumpAttack::ControlHighJumpAttack(CharaTask* owner, const atn::Vector
     model.SetMotionFrame(0, 12.0f);
     mOwner->StopMove();
     if (a != 0) {
-        if (mOwner->mType == 0 || mOwner->mType == 3) {
+        if (mOwner->mType == CharaTask::TYPE_PLAYER || mOwner->mType == CharaTask::TYPE_FRIEND) {
             AdjustGoalPosition(mOwner, mStartPosition, mGoalPosition);
         } else {
             atn::Vector3 start(mGoalPosition);
@@ -519,16 +521,16 @@ int ControlHighJumpAttack::Execute() {
             mOwner->ClearChant();
             const db::Skill* skill = mOwner->GetSkill();
             Hit(skill, mOwner->GetPosition() + mOwner->GetFront() * 10.0f, mOwner->GetDirection());
-            if ((skill->mFlags & 0x40000) == 0x40000) {
+            if ((skill->mFlags & db::Skill::FLAG_USE_TENSION) == db::Skill::FLAG_USE_TENSION) {
                 mOwner->mStatus.mTension = 0.0f;
                 if (gAIManager != 0 && gAIManager->FindTarget(mOwner, skill) != 0) {
                     gAIManager->RemoveTarget(mOwner, skill);
                 }
             }
-            if (mOwner->mType == 0 && gManager2 != 0) {
+            if (mOwner->mType == CharaTask::TYPE_PLAYER && gManager2 != 0) {
                 CharaStatus& status = mOwner->mStatus;
                 status.mMP = MAX(0.0f, status.mMP - 0.25f * status.mBaseParam.mMaxMP);
-                mOwner->mStatus.SetConditionWithTime(0x4000000, 150, 0);
+                mOwner->mStatus.SetConditionWithTime(CharaStatus::COND_NO_SKILL_GAUGE, 150, 0);
             }
         }
     } else {
@@ -543,8 +545,8 @@ int ControlHighJumpAttack::Execute() {
             BattleTask::instance_->StopWarpEfp(mOwner);
         }
         switch (mOwner->mType) {
-            case 2:
-            case 3:
+            case CharaTask::TYPE_ENEMY:
+            case CharaTask::TYPE_FRIEND:
                 mOwner->SetSkill(0);
                 mOwner->ClearAiAction(0, 1, 1, 1);
                 break;
@@ -563,7 +565,7 @@ void ControlHighJumpAttack::Cancel() {
 ControlQuarkSeirenAttack::ControlQuarkSeirenAttack(CharaTask* owner, const atn::Vector3& position, int a,
                                                    float height)
     : ControlChargeAttackBase(owner, position, 77.0f, 0), mUnk2C(height) {
-    mOwner->SetCtrlModeSub(0xE);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_CHARGE_ATTACK);
     atn::Model& model = *mOwner->GetModel();
     model.mActiveSetNum = 1;
     model.mMotionSets[0].mWeight = 1.0f;
@@ -572,7 +574,7 @@ ControlQuarkSeirenAttack::ControlQuarkSeirenAttack(CharaTask* owner, const atn::
     model.SetMotionFrame(0, 0.0f);
     mOwner->StopMove();
     if (a != 0) {
-        if (mOwner->mType == 0) {
+        if (mOwner->mType == CharaTask::TYPE_PLAYER) {
             AdjustGoalPosition(mOwner, mStartPosition, mGoalPosition);
         } else {
             atn::Vector3 start(mGoalPosition);
@@ -594,7 +596,7 @@ ControlQuarkSeirenAttack::ControlQuarkSeirenAttack(CharaTask* owner, const atn::
         direction = mOwner->GetFront();
     }
     atn::Vector3 rotation(0.0f, atn::GetRotationFromDirection(direction).y, 0.0f);
-    if (mOwner->mType != 0) {
+    if (mOwner->mType != CharaTask::TYPE_PLAYER) {
         CharaTask* target = mOwner->mAIData.mTarget;
         if (target != 0) {
             rotation.y = target->GetKagenuiTargetRotate(direction);
@@ -630,7 +632,7 @@ int ControlQuarkSeirenAttack::Execute() {
         mOwner->ClearChant();
         const db::Skill* skill = mOwner->GetSkill();
         Hit(skill, mOwner->GetPosition() + mOwner->GetFront() * 10.0f, mOwner->GetDirection());
-        if ((skill->mFlags & 0x40000) == 0x40000) {
+        if ((skill->mFlags & db::Skill::FLAG_USE_TENSION) == db::Skill::FLAG_USE_TENSION) {
             mOwner->mStatus.mTension = 0.0f;
             if (gAIManager != 0 && gAIManager->FindTarget(mOwner, skill) != 0) {
                 gAIManager->RemoveTarget(mOwner, skill);
@@ -639,8 +641,8 @@ int ControlQuarkSeirenAttack::Execute() {
     }
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
         switch (mOwner->mType) {
-            case 2:
-            case 3:
+            case CharaTask::TYPE_ENEMY:
+            case CharaTask::TYPE_FRIEND:
                 mOwner->SetSkill(0);
                 mOwner->ClearAiAction(0, 1, 1, 1);
                 break;
@@ -663,7 +665,7 @@ boost::function<void()> ControlQuarkSeirenAttack::GetNextFunc() const {
 }
 
 ControlZanTackle::ControlZanTackle(CharaTask* owner) : ControlBase(owner) {
-    mOwner->SetCtrlModeSub(0xE);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_CHARGE_ATTACK);
     atn::Model& model = *mOwner->GetModel();
     if (mOwner->GetHide() != 0) {
         mOwner->EndHide();
@@ -687,7 +689,7 @@ int ControlZanTackle::Execute() {
         }
     } else if (model.GetMotionNo(0) == 0x14B) {
         move = 1.0f;
-        if (mOwner->mType == 0) {
+        if (mOwner->mType == CharaTask::TYPE_PLAYER) {
             float speed = mOwner->mCharaId == 700023 ? 0.05f : 0.03f;
             rotation.y += speed * ((float)M_PI * -atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0));
             if (Config::instance_->GetKeyInput().On(9) == 0) {

@@ -147,9 +147,10 @@ bool Em314Ivy::Query() {
         }
     }
     mUnk1454 = 0;
-    mStatus.mImmuneCondition |= 0x1C0;
-    mStatus.mImmuneCondition |= 0x1C010;
-    mStatus.mImmuneCondition |= 0x2000000;
+    mStatus.mImmuneCondition |= CharaStatus::COND_STONE | CharaStatus::COND_PARALYSIS | CharaStatus::COND_SHADE;
+    mStatus.mImmuneCondition |= CharaStatus::COND_SLEEP | CharaStatus::COND_DIZZY | CharaStatus::COND_BETOBETO |
+                                CharaStatus::COND_CHARM;
+    mStatus.mImmuneCondition |= CharaStatus::COND_SLIP;
     mUnk14A8_04 = 0;
     StartIdle();
     StoreDamageSpheres();
@@ -210,7 +211,8 @@ int Em314Ivy::PreDamaged(AttackInfo& info) {
     if (mActionMode == 7 || mActionMode == 8 || mActionMode == 10) {
         return false;
     }
-    if ((info.mSkill->mFlags & 4) != 4 && info.mKind == 1) {
+    if ((info.mSkill->mFlags & db::Skill::FLAG_IGNORE_GUARD) != db::Skill::FLAG_IGNORE_GUARD &&
+        info.mKind == AttackInfo::KIND_BULLET) {
         return false;
     }
     info.mForce *= 0.0f;
@@ -218,8 +220,8 @@ int Em314Ivy::PreDamaged(AttackInfo& info) {
 }
 
 void Em314Ivy::DamagedSub(AttackInfo& info) {
-    if (mStrong == 0 || (mCaughtChara != 0 && mCaughtChara->mType != 0) || info.mResult.mDefeated ||
-        (mStatus.mCondition & 0x20) == 0x20) {
+    if (mStrong == 0 || (mCaughtChara != 0 && mCaughtChara->mType != TYPE_PLAYER) || info.mResult.mDefeated ||
+        (mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
         if (mActionMode == 11 || mActionMode == 13) {
             mIsHit = 1;
         } else {
@@ -227,7 +229,7 @@ void Em314Ivy::DamagedSub(AttackInfo& info) {
             mIsHit = 1;
         }
     }
-    if ((mStatus.mCondition & 0x20) == 0x20) {
+    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
         mStatus.ResetHpMp();
         mUnk54C |= 0x2000;
     }
@@ -255,7 +257,7 @@ void Em314Ivy::RestoreDamageSpheres() {
 }
 
 void Em314Ivy::StartIdle() {
-    SetControlMode(2);
+    SetControlMode(CONTROL_MODE_AI);
     SetActionMode(10);
 }
 
@@ -318,7 +320,7 @@ void Em314Ivy::SetActionMode(int mode) {
         if (mCaughtChara != 0) {
             mCaughtChara->mModel.SetMotion(0, 472, 0.0f, 1, 0, 0.1f, 1);
             chr::ControlCaught* control = static_cast<chr::ControlCaught*>(mCaughtChara->mControl.get());
-            if (control != 0 && (mStrong == 0 || mCaughtChara->mType != 0)) {
+            if (control != 0 && (mStrong == 0 || mCaughtChara->mType != TYPE_PLAYER)) {
                 control->mLeverEnabled = true;
                 control->mReleaseEnabled = mRandomPosition == 1;
             }
@@ -406,7 +408,7 @@ void Em314Ivy::UpdateActionMode() {
         }
         UpdateAction();
         break;
-    case 2:
+    case ACTION_MODE_DEAD:
         UpdateDead();
         break;
     default:
@@ -421,7 +423,7 @@ void Em314Ivy::UpdateAction() {
     atn::Vector3 rotation = mRotation;
     float motionSpeed = MAX(mStatus.GetMotionSpeedRate(), 0.5f);
     int enable = 0;
-    if (mCtrlMode == 2) {
+    if (mCtrlMode == CONTROL_MODE_AI) {
         switch (mActionMode) {
         case 7:
             mModel.SetMotionSpeed(0, motionSpeed);
@@ -466,7 +468,7 @@ void Em314Ivy::UpdateAction() {
             return;
         case 11: {
             mModel.SetMotionSpeed(0, motionSpeed);
-            if (mStrong && mCaughtChara != 0 && mCaughtChara->mType == 0 && GameTask::instance_ != 0) {
+            if (mStrong && mCaughtChara != 0 && mCaughtChara->mType == TYPE_PLAYER && GameTask::instance_ != 0) {
                 GameTask::instance_->mBattleViewButtonTime = 2;
             }
             float frame = mModel.GetMotionFrame(0);
@@ -499,7 +501,7 @@ void Em314Ivy::UpdateAction() {
         }
         case 12: {
             mModel.SetMotionSpeed(0, motionSpeed);
-            if (mStrong && mCaughtChara != 0 && mCaughtChara->mType == 0 && GameTask::instance_ != 0) {
+            if (mStrong && mCaughtChara != 0 && mCaughtChara->mType == TYPE_PLAYER && GameTask::instance_ != 0) {
                 GameTask::instance_->mBattleViewButtonTime = 2;
             }
             if (mAction.mTimer > (int)(mHoldDamageInterval / mStatus.GetMotionSpeedRate())) {
@@ -510,7 +512,8 @@ void Em314Ivy::UpdateAction() {
                     if (mCaughtChara != 0 && GameVoice::instance_ != 0 && rand() % 2 == 0) {
                         GameVoice::instance_->PlayBattleVoice(mCaughtChara, 42, 0, 1.0f, 10.0f);
                     }
-                    if (mCaughtChara != 0 && mCaughtChara->mType == 0 && mStrong && Inventory::instance_ != 0) {
+                    if (mCaughtChara != 0 && mCaughtChara->mType == TYPE_PLAYER && mStrong &&
+                        Inventory::instance_ != 0) {
                         Inventory::instance_->SubMoney(10);
                         BattleTask::Order()->PlayExplodeEfp(9005, 0, 0, 0, mCaughtChara->GetCapsuleCenter(), atn::constant::VEC3_ZERO, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
                         BattleTask::instance_->AddLogEvent(4, 0, 10, 0);
@@ -525,7 +528,9 @@ void Em314Ivy::UpdateAction() {
                 }
             }
             if (mCaughtChara == 0 || !mCaughtChara->IsUnkD() || mCaughtChara->IsUnkJ() ||
-                mCaughtChara->mCtrlMode != 6 || mCaughtChara->mCtrlModeSub != 0x11 || !CanFight() || mIsHit ||
+                mCaughtChara->mCtrlMode != CONTROL_MODE_PROGRAM || mCaughtChara->mCtrlModeSub != CTRL_SUB_CAUGHT ||
+                !CanFight() ||
+                mIsHit ||
                 rest <= 0) {
                 mAction.mUnk10_80 = 1;
                 mAction.mUnk08 = GetReleaseMode();
@@ -553,7 +558,7 @@ void Em314Ivy::UpdateAction() {
     } else {
         fn_8013CB68(distance, rotation, mMoveSpeed * speed, 0);
     }
-    if (GameTask::instance_ != 0 && GameTask::instance_->mState == 8 && mCaughtChara != 0) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->mState == GameTask::STATE_EVENT && mCaughtChara != 0) {
         if (mCaughtChara->mAttachMatrix == mCatchPointMatrix) {
             mCaughtChara->mAttachMatrix = 0;
         }
@@ -574,21 +579,21 @@ void Em314Ivy::FindTargetWhileHidden() {
         if (!player->IsUnkD() || player->IsUnkJ()) {
             continue;
         }
-        if (player->mCtrlMode == 6) {
+        if (player->mCtrlMode == CONTROL_MODE_PROGRAM) {
             switch (player->mCtrlModeSub) {
-            case 0x11:
+            case CTRL_SUB_CAUGHT:
             case 0x12:
-            case 0x13:
-            case 0x30:
-            case 0x32:
-            case 0x57:
-            case 0x58:
-            case 0x59:
-            case 0x6A:
-            case 0x6E:
-            case 0x74:
-            case 0x75:
-            case 0x76:
+            case CTRL_SUB_RELEASE:
+            case CTRL_SUB_STONE:
+            case CTRL_SUB_PARALYZED:
+            case CTRL_SUB_DRAGGING_START:
+            case CTRL_SUB_DRAGGED_START:
+            case CTRL_SUB_DRAGGED:
+            case CTRL_SUB_SLEEP:
+            case CTRL_SUB_MAT_HOLD:
+            case CTRL_SUB_THREAD_CATCH:
+            case CTRL_SUB_THREAD_CATCH_2:
+            case CTRL_SUB_THREAD_DEAD:
                 continue;
             }
         }
@@ -626,8 +631,8 @@ void Em314Ivy::CatchChara(CharaTask* chara) {
             }
         }
     }
-    if (GameTask::instance_ != 0 && mCaughtChara->mType != 2) {
-        SetEventFlag(mCatchNotifyFlag, mCaughtChara->mType == 0 ? -1 : mCaughtChara->mScriptID);
+    if (GameTask::instance_ != 0 && mCaughtChara->mType != TYPE_ENEMY) {
+        SetEventFlag(mCatchNotifyFlag, mCaughtChara->mType == TYPE_PLAYER ? -1 : mCaughtChara->mScriptID);
     }
     PlaySe(0, mCaughtChara->mPosition);
     if (GameVoice::instance_ != 0) {
@@ -639,7 +644,7 @@ void Em314Ivy::ThrowCaughtChara() {
     if (mCaughtChara == 0) {
         return;
     }
-    if (mCaughtChara->mType == 0 && mStrong && BattleTask::instance_ != 0 && Inventory::instance_ != 0) {
+    if (mCaughtChara->mType == TYPE_PLAYER && mStrong && BattleTask::instance_ != 0 && Inventory::instance_ != 0) {
         int amount = Inventory::instance_->mMoney / 3;
         Inventory::instance_->SubMoney(amount);
         for (int i = 0; i < 5; i++) {

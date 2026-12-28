@@ -100,10 +100,10 @@ bool EnemyTasha::Query() {
     if (mSp007dEfp.IsLoading() || mBs007aEfp.IsLoading() || mCm006Efp.IsLoading() || mEv027Efp.IsLoading()) {
         return false;
     }
-    mStatus.mImmuneCondition |= 0x100;
-    mStatus.mImmuneCondition |= 0x10000;
-    mStatus.mImmuneCondition |= 1;
-    mStatus.mImmuneCondition |= 0x1000000;
+    mStatus.mImmuneCondition |= CharaStatus::COND_SHADE;
+    mStatus.mImmuneCondition |= CharaStatus::COND_CHARM;
+    mStatus.mImmuneCondition |= CharaStatus::COND_POISON;
+    mStatus.mImmuneCondition |= CharaStatus::COND_STOP;
     unsigned int size = mDbFile.GetSize();
     ReadParameter(mDbFile.GetBuffer(), size);
     if (mGimmick != 0) {
@@ -207,7 +207,7 @@ void EnemyTasha::LoopExecute() {
     }
     if (mAIData.mBattleMode == 0) {
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
-        if (player != 0 && player->mCtrlMode == 5) {
+        if (player != 0 && player->mCtrlMode == CONTROL_MODE_LOCK) {
             SetEventFlag(mProvokeNotifyFlag, 0);
             SetEventFlag(mFullGuardActNotifyFlag, 0);
             SetEventFlag(mFullGuardHitNotifyFlag, 0);
@@ -249,7 +249,7 @@ void EnemyTasha::LoopExecute() {
     }
     if (mLastCtrlMode != mCtrlMode) {
         mLastCtrlMode = mCtrlMode;
-        if (mCtrlMode == 6 && mPrevCtrlMode == 2) {
+        if (mCtrlMode == CONTROL_MODE_PROGRAM && mPrevCtrlMode == CONTROL_MODE_AI) {
             if (mUnk14D8 == 14) {
                 atn::EffectManager::instance_->GroupClear(this, 5, 1);
             }
@@ -300,7 +300,7 @@ int EnemyTasha::PreDamaged(AttackInfo& info) {
     }
     switch (mStance) {
     case 1:
-        if (info.mSkill->mCondition.Check(0x80000)) {
+        if (info.mSkill->mCondition.Check(CharaStatus::COND_GUARD_BREAK)) {
             mStance = 3;
             mStanceTimer = 300.0f;
             SkillEffectManager::GetInstance()->Stop(this, mStanceSkill[1]);
@@ -319,8 +319,9 @@ int EnemyTasha::PreDamaged(AttackInfo& info) {
         if (skill != 0 && skill->mId >= 503 && skill->mId <= 505) {
             return 0;
         }
-        if (info.mSkill->mCondition.Check(8) || info.mSkill->mCondition.Check(0x200) ||
-            info.mSkill->mCondition.Check(0x800000)) {
+        if (info.mSkill->mCondition.Check(CharaStatus::COND_SLOW) ||
+            info.mSkill->mCondition.Check(CharaStatus::COND_WEAK_SLOW) ||
+            info.mSkill->mCondition.Check(CharaStatus::COND_GATHERING_SLOW)) {
             mStance = 3;
             mStanceTimer = 300.0f;
             SkillEffectManager::GetInstance()->Stop(this, mStanceSkill[2]);
@@ -335,7 +336,8 @@ int EnemyTasha::PreDamaged(AttackInfo& info) {
         break;
     }
     }
-    if ((IsSkillAction() && !(mActionMode == 13 && mAction.mState == 1) && info.mAttacker->mCtrlModeSub != 10 && mActionMode != 14) ||
+    if ((IsSkillAction() && !(mActionMode == 13 && mAction.mState == 1) &&
+         info.mAttacker->mCtrlModeSub != CTRL_SUB_GUARD_COUNTER && mActionMode != 14) ||
         mUnk1545) {
         info.mForce *= 0.0f;
     }
@@ -355,9 +357,9 @@ void EnemyTasha::DamagedSub(AttackInfo& info) {
                     mStatus.mHP = hp;
                 }
             }
-            mStatus.ClearCondition(0x20);
+            mStatus.ClearCondition(CharaStatus::COND_DEAD);
         } else {
-            SetActionMode(2);
+            SetActionMode(ACTION_MODE_DEAD);
             StartKnockdown(info.mDirection * 6.0f, -1, 0);
         }
     } else if (!info.mForce.IsZero() || mUnk1544) {
@@ -369,14 +371,14 @@ void EnemyTasha::DamagedSub(AttackInfo& info) {
             if (mUnk1554 >= 3) {
                 mUnk1554 = 0;
                 SetActionMode(16);
-                SetControlMode(2);
+                SetControlMode(CONTROL_MODE_AI);
             } else {
                 SetActionMode(6);
             }
             break;
         case 1:
             mUnk1554++;
-            if (mUnk1554 >= 1 && info.mKind == 0) {
+            if (mUnk1554 >= 1 && info.mKind == AttackInfo::KIND_ATTACK) {
                 info.mAttacker->StartGuarded(1);
                 mUnk1554 = 0;
                 mUnk1544 = true;
@@ -389,7 +391,7 @@ void EnemyTasha::DamagedSub(AttackInfo& info) {
             SetActionMode(6);
             break;
         }
-        if (mCtrlMode == 6 && mCtrlModeSub == 0x17) {
+        if (mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_KNOCKDOWN) {
             StartDamageReaction(mPushVelocity * 0.5f, -1);
         }
     }
@@ -408,7 +410,7 @@ void EnemyTasha::TargetPlayer() {
 }
 
 void EnemyTasha::StartIdle() {
-    SetControlMode(2);
+    SetControlMode(CONTROL_MODE_AI);
     SetActionMode(6);
 }
 
@@ -521,7 +523,7 @@ void EnemyTasha::SetActionMode(int mode) {
         break;
     }
     case 15:
-        SetControlMode(2);
+        SetControlMode(CONTROL_MODE_AI);
         SetGuard(0);
         TurnToTarget(1.0f, 0.0f);
         mHitId = BattleTask::Order()->GetHitId();
@@ -559,7 +561,7 @@ void EnemyTasha::SetActionMode(int mode) {
         StartMotion(330, 0, 1.0f);
         mModel.SetMotionFrame(0, 10.0f);
         break;
-    case 2:
+    case ACTION_MODE_DEAD:
         SetDead();
         break;
     }
@@ -579,14 +581,15 @@ inline int EnemyTasha::SelectAttack() const {
 
 void EnemyTasha::UpdateActionMode() {
     mAction.mTimer++;
-    if (mAIData.mTarget != 0 && mAIData.mTarget->IsUnkI() && mActionMode >= 6 && mActionMode <= 8 && mCtrlMode != 6) {
+    if (mAIData.mTarget != 0 && mAIData.mTarget->IsUnkI() && mActionMode >= 6 && mActionMode <= 8 &&
+        mCtrlMode != CONTROL_MODE_PROGRAM) {
         SetActionMode(6);
         StartOneMotionTarget(321, &mAIData.mTarget->mModel.mPose.mMtx, 0);
         mModel.SetMotionSpeed(0, 1.2f);
     }
     if (mAIData.mBattleMode != 0) {
         mStanceTimer -= atn::RenderConfig::instance_->GetFrameStep();
-        if (mStanceTimer <= 0.0f && mCtrlMode == 2 && mActionMode >= 6 && mActionMode <= 8) {
+        if (mStanceTimer <= 0.0f && mCtrlMode == CONTROL_MODE_AI && mActionMode >= 6 && mActionMode <= 8) {
             SetActionMode(14);
         }
     }
@@ -596,7 +599,7 @@ void EnemyTasha::UpdateActionMode() {
     }
     switch (mActionMode) {
     case 6:
-        if (CanFight() && mCtrlMode == 2) {
+        if (CanFight() && mCtrlMode == CONTROL_MODE_AI) {
             SetActionMode(8);
         }
         UpdateAction();
@@ -707,7 +710,7 @@ void EnemyTasha::UpdateActionMode() {
         }
         UpdateAction();
         break;
-    case 2:
+    case ACTION_MODE_DEAD:
         if (mAction.mUnk10_80) {
             SetActionMode(6);
         }
@@ -723,7 +726,7 @@ void EnemyTasha::UpdateAction() {
     float speed = 0.0f;
     float speedRate = 1.0f;
     atn::Vector3 rotation = mRotation;
-    if (mCtrlMode == 2) {
+    if (mCtrlMode == CONTROL_MODE_AI) {
         switch (mActionMode) {
         case 7:
             if (mAction.mTimer % 15 >= 10) {
@@ -989,7 +992,7 @@ bool EnemyTasha::IsNextEventHP() {
     if (mAIData.mTarget == 0) {
         return false;
     }
-    if (mAIData.mTarget->mCtrlMode != 6 || !mAIData.mTarget->IsAttackingFrame()) {
+    if (mAIData.mTarget->mCtrlMode != CONTROL_MODE_PROGRAM || !mAIData.mTarget->IsAttackingFrame()) {
         return false;
     }
     if (mAIData.mTarget->mSkill == 0) {
@@ -1052,21 +1055,21 @@ void EnemyTasha::SetMindows(atn::MindowsFolder* parent) {
 
 int EnemyTasha::GetAttackedSpecialType(CharaTask* attacker) {
     bool enable = true;
-    if (mCtrlMode == 6) {
+    if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         switch (mCtrlModeSub) {
-        case 0x17:
-        case 0x1B:
-        case 0x1C:
-        case 0x23:
-        case 0x24:
-        case 0x3B:
-        case 0x71:
-        case 0x7B:
-        case 0x7C:
-        case 0x7D:
-        case 0x7E:
-        case 0x7F:
-        case 0x8E:
+        case CTRL_SUB_KNOCKDOWN:
+        case CTRL_SUB_GET_UP:
+        case CTRL_SUB_REVIVAL:
+        case CTRL_SUB_APPEAR:
+        case CTRL_SUB_APPEAR_END:
+        case CTRL_SUB_FALL_DEAD:
+        case CTRL_SUB_THROWN:
+        case CTRL_SUB_JUMP_AT:
+        case CTRL_SUB_GRAPPLE:
+        case CTRL_SUB_GRAPPLED:
+        case CTRL_SUB_GRAPPLE_THROWN:
+        case CTRL_SUB_GRAPPLED_THROW:
+        case CTRL_SUB_DAMAGE_LAST_ONE:
             enable = false;
             break;
         }

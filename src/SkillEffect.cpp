@@ -80,8 +80,8 @@ void SkillEffect::Start(const db::SkillBase* skill, CharaTask* owner, CharaTask*
                 mChangedSkill.mParamRates[i] = -MAX(v, -5);
             }
         }
-        if (mChangedSkill.mType == 5) {
-            mChangedSkill.mType = 4;
+        if (mChangedSkill.mType == db::Skill::TYPE_RECOVER_CIRCLE) {
+            mChangedSkill.mType = db::Skill::TYPE_MAGIC_CIRCLE;
             const db::Skill* s = db::GetSkill(1684);
             if (s != 0) {
                 mChangedSkill.mId = s->mId;
@@ -96,8 +96,8 @@ void SkillEffect::Start(const db::SkillBase* skill, CharaTask* owner, CharaTask*
                 mChangedSkill.mFlags = s->mFlags & ~0x20;
                 memcpy(mChangedSkill.mAttributes, s->mAttributes, sizeof(mChangedSkill.mAttributes));
             }
-        } else if (mChangedSkill.mType == 4) {
-            mChangedSkill.mType = 5;
+        } else if (mChangedSkill.mType == db::Skill::TYPE_MAGIC_CIRCLE) {
+            mChangedSkill.mType = db::Skill::TYPE_RECOVER_CIRCLE;
             const db::Skill* s1 = db::GetSkill(2028);
             const db::Skill* s2 = db::GetSkill(20216);
             if (s1 != 0 && s2 != 0) {
@@ -295,8 +295,10 @@ bool SkillEffect::IsInside(const CharaTask* chara, int checkSide) const {
     }
     if ((skill->mFlags & 0x100000) == 0x100000) {
         const CharaStatus& status = mOwner->mStatus;
-        if (status.CheckCondition(0x20) || status.CheckCondition(0x10) || status.CheckCondition(0x40) || status.CheckCondition(0x80) ||
-            status.CheckCondition(0x100) || status.CheckCondition(0x4000) || status.CheckCondition(0x10000)) {
+        if (status.CheckCondition(CharaStatus::COND_DEAD) || status.CheckCondition(CharaStatus::COND_SLEEP) ||
+            status.CheckCondition(CharaStatus::COND_STONE) || status.CheckCondition(CharaStatus::COND_PARALYSIS) ||
+            status.CheckCondition(CharaStatus::COND_SHADE) || status.CheckCondition(CharaStatus::COND_DIZZY) ||
+            status.CheckCondition(CharaStatus::COND_CHARM)) {
             return false;
         }
     }

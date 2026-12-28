@@ -61,7 +61,7 @@ void LogMessageTask::LoopExecute() {
 }
 
 void LogMessageTask::Draw() {
-    if (GameTask::instance_ == 0 || GameTask::instance_->mState != 0) {
+    if (GameTask::instance_ == 0 || GameTask::instance_->mState != GameTask::STATE_PLAY) {
         return;
     }
     if (mAlpha <= 0.0f) {

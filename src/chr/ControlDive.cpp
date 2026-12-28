@@ -12,8 +12,8 @@
 namespace chr {
 
 ControlDive::ControlDive(CharaTask* owner, const atn::Vector3& direction) : ControlBase(owner) {
-    mOwner->mCtrlModeSub = 2;
-    mOwner->mStatus.mImmuneCondition |= 0x20000;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_DIVE;
+    mOwner->mStatus.mImmuneCondition |= CharaStatus::COND_PSYCHO;
     mDirection = direction;
     atn::Model& model = mOwner->mModel;
     if (mOwner->mHide) {
@@ -25,7 +25,7 @@ ControlDive::ControlDive(CharaTask* owner, const atn::Vector3& direction) : Cont
     model.SetMotion(0, 0x61, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     mUnk14 = mOwner->mRotation;
-    if (mOwner->mType == 0 && mOwner->mInertia < 1.2f) {
+    if (mOwner->mType == CharaTask::TYPE_PLAYER && mOwner->mInertia < 1.2f) {
         mOwner->mInertia = 1.2f;
     }
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
@@ -39,7 +39,7 @@ int ControlDive::Execute() {
     float speed = BattleTask::instance_->CalcMoveSpeed(mOwner, 1.5f);
     model.SetMotionSpeed(0, speed / 1.5f);
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0) - 5.0f) {
-        if (mOwner->mPrevCtrlMode == 2) {
+        if (mOwner->mPrevCtrlMode == CharaTask::CONTROL_MODE_AI) {
             // compared with +0x20 of a MovePoint in 0x803C1560; the name is descriptive
             int group = mOwner->mAIData.mAreaID;
             GameScene* scene = GameTask::Order()->GetScene();
@@ -48,17 +48,17 @@ int ControlDive::Execute() {
                                      mOwner->mAIData.mPointMove.GetMovePointType(), -1.0f, 1);
         }
         result = 1;
-        mOwner->mStatus.mImmuneCondition &= ~0x20000;
+        mOwner->mStatus.mImmuneCondition &= ~CharaStatus::COND_PSYCHO;
     }
     mOwner->fn_8013CB68(1.0f, atn::GetRotationFromDirection(mDirection), speed, 0);
     return result;
 }
 
-void ControlDive::Cancel() { mOwner->mStatus.mImmuneCondition &= ~0x20000; }
+void ControlDive::Cancel() { mOwner->mStatus.mImmuneCondition &= ~CharaStatus::COND_PSYCHO; }
 
 ControlSwatTurn::ControlSwatTurn(CharaTask* owner, const atn::Vector3& goal, int b)
     : ControlBase(owner), mUnk14(b) {
-    mOwner->mCtrlModeSub = 0;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_SWAT_TURN;
     mTargetPosition = goal;
     mTime = 0;
     if (mOwner->mHide) {
@@ -89,7 +89,7 @@ int ControlSwatTurn::Execute() {
 }
 
 ControlCoverSlip::ControlCoverSlip(CharaTask* owner) : ControlBase(owner) {
-    mOwner->mCtrlModeSub = 1;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_COVER_SLIP;
     atn::Model& model = mOwner->mModel;
     int side = mOwner->FindHideSide();
     mDirection = mOwner->mHideDirection;
@@ -117,7 +117,7 @@ int ControlCoverSlip::Execute() {
         return 0;
     }
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0) - 5.0f) {
-        if (mOwner->mPrevCtrlMode == 2) {
+        if (mOwner->mPrevCtrlMode == CharaTask::CONTROL_MODE_AI) {
             mOwner->mAIData.mPointMove.mNow = GameTask::Order()->GetScene()->FindMovePoint(
                 mOwner->GetPosition(), mOwner->GetColliMask(), mOwner->mAIData.mAreaID,
                 mOwner->mAIData.mPointMove.mMovePointType, -1.0f, 1);
@@ -129,7 +129,7 @@ int ControlCoverSlip::Execute() {
 }
 
 ControlStool::ControlStool(CharaTask* owner) : ControlBase(owner) {
-    mOwner->mCtrlModeSub = 0x47;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_STOOL;
     CharaTask* chara = mOwner;
     mTimer = 0x1E;
     atn::Model& model = chara->mModel;
@@ -143,7 +143,7 @@ int ControlStool::Execute() { return --mTimer <= 0; }
 
 ControlSwapPos::ControlSwapPos(CharaTask* owner, const atn::Vector3& position)
     : ControlBase(owner), mDirection(position), mTurnState(0) {
-    mOwner->mCtrlModeSub = 0x3F;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_SWAP_POS;
     CharaTask* chara = mOwner;
     atn::Model& model = chara->mModel;
     chara->mModel.mActiveSetNum = 1;
@@ -161,7 +161,7 @@ int ControlSwapPos::Execute() {
     atn::Vector3 rotation = atn::GetRotationFromDirection(mDirection);
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0) - 5.0f) {
         CharaTask* owner = mOwner;
-        if (owner->mPrevCtrlMode == 2) {
+        if (owner->mPrevCtrlMode == CharaTask::CONTROL_MODE_AI) {
             mOwner->mAIData.mPointMove.mNow = GameTask::Order()->GetScene()->FindMovePoint(
                 owner->mPosition, owner->GetColliMask(), owner->mAIData.mAreaID,
                 owner->mAIData.mPointMove.mMovePointType, -1.0f, 1);
@@ -179,7 +179,7 @@ int ControlSwapPos::Execute() {
             pos.y += 9.0f / 19.0f;
             vel.y = 0.0f;
         } else if (mTurnState == 0) {
-            if (mOwner->mType != 0 || Config::instance_->mKeyInput.On(7)) {
+            if (mOwner->mType != CharaTask::TYPE_PLAYER || Config::instance_->mKeyInput.On(7)) {
                 mTurnState = 1;
             } else {
                 mTurnState = 2;
@@ -204,7 +204,7 @@ int ControlSwapPos::Execute() {
 
 ControlBackStep::ControlBackStep(CharaTask* owner, const atn::Vector3& goal, int b)
     : ControlBase(owner), mGoalPosition(goal), mTimer(15.0f) {
-    mOwner->mCtrlModeSub = 2;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_DIVE;
     atn::Model& model = mOwner->mModel;
     if (mOwner->mHide) {
         mOwner->EndHide();
@@ -238,7 +238,7 @@ int ControlBackStep::Execute() {
         model.SetMotionSpeed(0, 1.0f);
     }
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
-        if (mOwner->mPrevCtrlMode == 2) {
+        if (mOwner->mPrevCtrlMode == CharaTask::CONTROL_MODE_AI) {
             mOwner->mAIData.mPointMove.mNow = GameTask::Order()->GetScene()->FindMovePoint(
                 mOwner->GetPosition(), mOwner->GetColliMask(), mOwner->mAIData.mAreaID,
                 mOwner->mAIData.mPointMove.mMovePointType, -1.0f, 1);
@@ -257,7 +257,7 @@ void ControlBackStep::Cancel() {
 
 ControlWarp::ControlWarp(CharaTask* owner, const atn::Vector3& position, const atn::Vector3& rotation)
     : ControlBase(owner), mGoalPosition(position), mGoalRotation(rotation), mStep(0) {
-    mOwner->mCtrlModeSub = 2;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_DIVE;
     atn::Model& model = mOwner->mModel;
     if (mOwner->mHide) {
         mOwner->EndHide();
@@ -286,7 +286,7 @@ int ControlWarp::Execute() {
     case 1:
         if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
             CharaTask* owner = mOwner;
-            if (owner->mPrevCtrlMode == 2) {
+            if (owner->mPrevCtrlMode == CharaTask::CONTROL_MODE_AI) {
                 GameScene* scene = GameTask::instance_->mScene;
                 mOwner->mAIData.mPointMove.mNow =
                     scene->FindMovePoint(owner->mPosition, owner->GetColliMask(), owner->mAIData.mAreaID,

@@ -104,7 +104,7 @@ int Em006DarkMaster::PreDamaged(AttackInfo& info) {
         return true;
     }
     if (info.mSkill != 0) {
-        if (info.mSkill->mCondition.Check(4) ||
+        if (info.mSkill->mCondition.Check(CharaStatus::COND_SILENCE) ||
             (info.mAttacker != 0 && info.mAttacker->mStatus.FindWeaponSP(25) != 0)) {
             mStatus.ApplyDamage(0, 4, info.mSkill);
         }
@@ -114,14 +114,14 @@ int Em006DarkMaster::PreDamaged(AttackInfo& info) {
     info.mIsPopupShown = 0;
     info.mResult.mAmount = 0;
     info.mIsHateAdded = 0;
-    info.mEffectKind = 2;
+    info.mEffectKind = AttackInfo::EFFECT_KIND_AVOIDED;
     DamagedSub(info);
     return false;
 }
 
 void Em006DarkMaster::DamagedSub(AttackInfo& info) {
-    if ((mStatus.mCondition & 0x20) == 0x20) {
-        SetActionMode(2);
+    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+        SetActionMode(ACTION_MODE_DEAD);
     } else if (mActionMode != 9 ||
                (info.mAttacker != 0 && db::GetPlayerTypeFromCharaId(info.mAttacker->mCharaId) == 0)) {
         if (mActionMode == 9) {
@@ -131,9 +131,9 @@ void Em006DarkMaster::DamagedSub(AttackInfo& info) {
                     servant->RecoverFromDown();
                 }
             }
-            mStatus.SetConditionChange(4, 0, 1, 0, 0, 0, 1);
+            mStatus.SetConditionChange(CharaStatus::COND_SILENCE, 0, 1, 0, 0, 0, 1);
         }
-        if ((mStatus.mCondition & 4) == 4) {
+        if ((mStatus.mCondition & CharaStatus::COND_SILENCE) == CharaStatus::COND_SILENCE) {
             for (unsigned int i = 0; i < mServants.size(); i++) {
                 Em312DarkServant* servant = mServants[i];
                 if (servant->mMaster == this && servant->IsUnkD()) {
@@ -148,7 +148,7 @@ void Em006DarkMaster::DamagedSub(AttackInfo& info) {
 }
 
 void Em006DarkMaster::StartIdle() {
-    SetControlMode(2);
+    SetControlMode(CONTROL_MODE_AI);
     SetActionMode(6);
 }
 
@@ -196,7 +196,7 @@ void Em006DarkMaster::SetActionMode(int mode) {
         mAction.mEnableControlMotion = 0;
         break;
     case 2:
-        if ((mStatus.mCondition & 0x20) == 0x20 && prevMode != 2) {
+        if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD && prevMode != 2) {
             SetDead();
         }
         mAction.mEnableControlMotion = 0;
@@ -211,7 +211,7 @@ void Em006DarkMaster::UpdateActionMode() {
     }
     switch (mActionMode) {
     case 6:
-        if (mCtrlMode == 2 && CanFight()) {
+        if (mCtrlMode == CONTROL_MODE_AI && CanFight()) {
             SetActionMode(7);
         }
         UpdateAction();
@@ -231,7 +231,7 @@ void Em006DarkMaster::UpdateActionMode() {
         }
         UpdateAction();
         break;
-    case 2:
+    case ACTION_MODE_DEAD:
         UpdateDead();
         break;
     default:
@@ -244,7 +244,7 @@ void Em006DarkMaster::UpdateAction() {
     float power = 0.0f;
     float speed = 1.0f;
     atn::Vector3 direction = mRotation;
-    if (mCtrlMode == 2) {
+    if (mCtrlMode == CONTROL_MODE_AI) {
         switch (mActionMode) {
         case 6:
             mAction.mUnk10_80 = 1;

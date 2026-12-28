@@ -687,7 +687,7 @@ int CosEditBase::EquipWeapon(int playerType, CharaTask* chara, WeaponItem* item,
     }
     Inventory::instance_->EquipWeaponByPlayerType(slot, weapon->mNumber, -1, playerType);
     if (chara != 0) {
-        if (chara->mType == 0 || chara->mType == 3) {
+        if (chara->mType == CharaTask::TYPE_PLAYER || chara->mType == CharaTask::TYPE_FRIEND) {
             int arms = chara->GetArms();
             chara->RemoveArms(1);
             chara->ReplaceArms(slot, weapon->mCategory, weapon->mNumber);

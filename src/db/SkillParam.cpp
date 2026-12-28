@@ -125,7 +125,7 @@ Skill::Skill() {
     mHitEffectType = 1;
     mUnkCC = 0;
     mKind = 0;
-    mType = 0;
+    mType = TYPE_ATTACK;
     mEffect.mTargetType = 4;
 }
 

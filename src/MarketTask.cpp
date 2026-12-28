@@ -103,7 +103,7 @@ void MarketTask::UpdatePrices() {
         if (game->mScene == 0 || !game->mScene->IsQueriedTask()) {
             return;
         }
-        if (game->mState != 0 || Config::instance_->mKeyInput.IsPadDisable()) {
+        if (game->mState != GameTask::STATE_PLAY || Config::instance_->mKeyInput.IsPadDisable()) {
             return;
         }
         if (TownTask::instance_ != 0) {

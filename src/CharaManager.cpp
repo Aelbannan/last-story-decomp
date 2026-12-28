@@ -60,7 +60,7 @@ template <>
 void CharaManager<PlayerTask>::StartAll() {
     PlayerTask* task = mHead;
     while (task != 0) {
-        task->SetControlMode(2);
+        task->SetControlMode(CharaTask::CONTROL_MODE_AI);
         task->SetTaskPause(0);
         task = task->GetNext();
     }
@@ -198,7 +198,7 @@ template <>
 void CharaManager<EnemyTask>::StartAll() {
     EnemyTask* task = mHead;
     while (task != 0) {
-        task->SetControlMode(2);
+        task->SetControlMode(CharaTask::CONTROL_MODE_AI);
         task->SetTaskPause(0);
         task = task->GetNext();
     }
@@ -297,7 +297,7 @@ template <>
 void CharaManager<NpcTask>::StartAll() {
     NpcTask* task = mHead;
     while (task != 0) {
-        task->SetControlMode(2);
+        task->SetControlMode(CharaTask::CONTROL_MODE_AI);
         task->SetTaskPause(0);
         task = task->GetNext();
     }

@@ -931,8 +931,8 @@ CharaTask* Manager::CreateChara(int kind, int charaId, const atn::Vector3& posit
     }
     chara->mPosition = position;
     chara->mRotation = atn::Vector3(0.0f, rotation, 0.0f);
-    chara->mStatus.mBaseParam.mFlags |= 1;
-    chara->SetControlMode(9);
+    chara->mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_GRAVITY;
+    chara->SetControlMode(CharaTask::CONTROL_MODE_MOTION);
     chara->mColliCapsule.SetFlags(1);
     mCharas.push_back(chara);
     return chara;

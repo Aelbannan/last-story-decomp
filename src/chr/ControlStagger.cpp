@@ -12,8 +12,8 @@ namespace chr {
 
 ControlStagger::ControlStagger(CharaTask* owner, int time, int kind)
     : ControlBase(owner), mMoveDirection(0.0f, 0.0f, 0.0f), mMoveSpeed(0.0f) {
-    owner->mActionMode = 0;
-    mOwner->mCtrlModeSub = 0x55;
+    owner->mActionMode = CharaTask::ACTION_MODE_NORMAL;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_STAGGER;
     mTimer = time;
     mOwner->SetGuard(0);
     mOwner->ClearChant();
@@ -126,7 +126,7 @@ int ControlStagger::Execute() {
 }
 
 ControlSlip::ControlSlip(CharaTask* owner, int a) : ControlBase(owner), mInPlace(a) {
-    owner->mCtrlModeSub = 0x63;
+    owner->mCtrlModeSub = CharaTask::CTRL_SUB_SLIP;
     atn::Model& model = mOwner->mModel;
     if (mOwner->mHide) {
         mOwner->EndHide();

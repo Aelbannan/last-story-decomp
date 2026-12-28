@@ -93,6 +93,40 @@ struct BuffSP {
 // members are descriptive here and in the next class, unless a comment names a text for them.
 class CharaStatusBase {
 public:
+    // Bits of mCondition, mPermanentCondition, mImmuneCondition and of db::SkillBase::Condition::mFlags. Names from the
+    // table at 0x807375C0 (sConditionNames in CharaTask.cpp, in the order of the bits), which the debug text
+    // "COND [%s] count=%d" shows; COND_BOMB has no text there, its name follows StartBombDead.
+    enum {
+        COND_POISON = 1 << 0,           // "ポイズン", dead at the end of the time
+        COND_CONFUSION = 1 << 1,        // "混乱"
+        COND_SILENCE = 1 << 2,          // "サイレンス"
+        COND_SLOW = 1 << 3,             // "スロウ"
+        COND_SLEEP = 1 << 4,            // "スリープ"
+        COND_DEAD = 1 << 5,             // "死亡"
+        COND_STONE = 1 << 6,            // "石化"
+        COND_PARALYSIS = 1 << 7,        // "マヒ"
+        COND_SHADE = 1 << 8,            // "シェード"
+        COND_WEAK_SLOW = 1 << 9,        // "弱スロウ"
+        COND_LEVEL_DOWN = 1 << 10,      // "レベルダウン"
+        COND_HATE = 1 << 11,            // "HATE集中影響"
+        COND_INVINCIBLE = 1 << 12,      // "擬似無敵"
+        COND_DARKNESS = 1 << 13,        // "暗闇"
+        COND_DIZZY = 1 << 14,           // "フラフラ"
+        COND_BETOBETO = 1 << 15,        // "ベトベト"
+        COND_CHARM = 1 << 16,           // "チャーム"
+        COND_PSYCHO = 1 << 17,          // "精神異常"
+        COND_SHIELD_BREAK = 1 << 18,    // "盾破壊"
+        COND_GUARD_BREAK = 1 << 19,     // "ガードブレイク"
+        COND_CURSE = 1 << 20,           // "呪い"
+        COND_FRIENDLY_FIRE = 1 << 21,   // "味方に当たる"
+        COND_WEAK_POISON = 1 << 22,     // "弱いポイズン"
+        COND_GATHERING_SLOW = 1 << 23,  // "ギャザリングスロウ"
+        COND_STOP = 1 << 24,            // "ストップ"
+        COND_SLIP = 1 << 25,            // "スリップ"
+        COND_NO_SKILL_GAUGE = 1 << 26,  // "スキルゲージ溜まらない"
+        COND_BOMB = 1 << 31
+    };
+
     CharaStatusBase();
     virtual ~CharaStatusBase();
 
@@ -102,7 +136,7 @@ public:
     // 0x8029F3AC: mHP as a part of its maximum. The name is descriptive.
     float GetHPRate() const { return mBaseParam.mMaxHP > 0 ? mHP / mBaseParam.mMaxHP : 0.0f; }
     // Weak function in the game, name descriptive: is condition 4 set.
-    bool IsSilence() const { return (mCondition & 4) == 4; }  // 0x8029597C
+    bool IsSilence() const { return (mCondition & COND_SILENCE) == COND_SILENCE; }  // 0x8029597C
     // Weak function in the game, name descriptive: are all bits of condition set.
     bool CheckCondition(unsigned int condition) const { return (mCondition & condition) == condition; }  // 0x8013A16C
 
@@ -115,11 +149,18 @@ public:
     // Inlined four times in 0x800E62AC. The name is descriptive.
     float GetMPRate() const { return mBaseParam.mMaxMP > 0 ? mMP / mBaseParam.mMaxMP : 0.0f; }
     // Weak functions in the game: is one of two conditions set.
-    bool IsDefenseDown() const { return (mCondition & 0x80000) == 0x80000 || (mCondition & 0x1000000) == 0x1000000; }  // 0x80267B30, name descriptive
-    bool IsSlow() const { return (mCondition & 8) == 8 || (mCondition & 0x200) == 0x200; }                           // 0x80316F74, name descriptive
+    // 0x80267B30, name descriptive
+    bool IsDefenseDown() const {
+        return (mCondition & COND_GUARD_BREAK) == COND_GUARD_BREAK || (mCondition & COND_STOP) == COND_STOP;
+    }
+    // 0x80316F74, name descriptive
+    bool IsSlow() const {
+        return (mCondition & COND_SLOW) == COND_SLOW || (mCondition & COND_WEAK_SLOW) == COND_WEAK_SLOW;
+    }
     // Inlined at 0x80307404, 0x803074BC and 0x8030756C.
     bool IsUnkA() const {
-        return IsSlow() || (mCondition & 0x800000) == 0x800000 || (mCondition & 0x1000000) == 0x1000000;
+        return IsSlow() || (mCondition & COND_GATHERING_SLOW) == COND_GATHERING_SLOW ||
+               (mCondition & COND_STOP) == COND_STOP;
     }
 
     // Names of members without a debug text in the comment are descriptive.

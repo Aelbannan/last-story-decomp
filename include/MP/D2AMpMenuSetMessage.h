@@ -25,6 +25,19 @@ public:
     virtual void OnOpen();                            // slot 5, 0x804C9358, name descriptive
     virtual void OnClose();                           // slot 6, 0x804C935C, name descriptive
 
+    // Values of mState. The names are descriptive.
+    enum {
+        STATE_NONE = 0,
+        STATE_START = 1,
+        STATE_SLOT = 2,
+        STATE_RESET = 3,  // asks whether to reset
+        STATE_CATEGORY = 4,
+        STATE_GROUP = 5,
+        STATE_MESSAGE = 6,
+        STATE_CLOSE = 7,
+        STATE_END = 8
+    };
+
     void SetState(int state);                // 0x804C8D80, name descriptive: next state
     void EndPrevState();                     // 0x804C9360, name descriptive: ends the previous state
     int MoveCursor(int columns, int rows);   // 0x804C9C88, name descriptive: moves the cursor, 1 for the A button, 2 for B

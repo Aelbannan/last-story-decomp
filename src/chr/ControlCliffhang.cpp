@@ -18,7 +18,7 @@ namespace chr {
 
 ControlCliffhang::ControlCliffhang(CharaTask* owner, int a, int flags, float b)
     : ControlBase(owner), mMoving(0), mFinished(0), mStep(1), mFlags(flags), mDropDown(0), mUnk98(0) {
-    owner->SetCtrlModeSub(0x3A);
+    owner->SetCtrlModeSub(CharaTask::CTRL_SUB_CLIFFHANG);
     mOwner->ClearChant();
     if (mOwner->GetCrouch() != 0) {
         mOwner->SetCrouch(0);
@@ -152,7 +152,7 @@ void ControlCliffhang::StartPoint(int pointId, int useAngle, float angle) {
             model->SetMotion(0, mUnk98 != 0 ? 0x206 : 0x59, 0.0f, 0, 0, 0.1f, 1);
             model->SetMotionSpeed(0, 1.0f);
             mStartPosition = mOwner->GetPosition();
-            if (GameVoice::instance_ != 0 && (mOwner->GetType() == 0 || rand() % 2 == 0)) {
+            if (GameVoice::instance_ != 0 && (mOwner->GetType() == CharaTask::TYPE_PLAYER || rand() % 2 == 0)) {
                 GameVoice::instance_->PlayBattleVoice(mOwner, 0xF, 0, 1.0f, 10.0f);
             }
         } else {
@@ -174,7 +174,8 @@ void ControlCliffhang::StartPoint(int pointId, int useAngle, float angle) {
             mStartPosition = mOwner->GetPosition();
             float diffY = atn::NormalizeAngle(rot.y - mOwner->GetDirection().y);
             mTurnStep = diffY / (model->GetMotionEndFrame(0) - 2.0f);
-            if (mUnk98 != 0 && GameVoice::instance_ != 0 && (mOwner->GetType() == 0 || rand() % 2 == 0)) {
+            if (mUnk98 != 0 && GameVoice::instance_ != 0 &&
+                (mOwner->GetType() == CharaTask::TYPE_PLAYER || rand() % 2 == 0)) {
                 GameVoice::instance_->PlayBattleVoice(mOwner, 0xC, 0, 1.0f, 10.0f);
             }
             break;

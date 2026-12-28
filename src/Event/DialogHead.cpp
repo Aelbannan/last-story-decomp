@@ -33,10 +33,11 @@ DialogHead* DialogHead::SetTask(atn::Task* parent, const CharaTask* chara) {
 
 // 0x8022526C
 DialogHead::DialogHead(atn::Task* parent, const CharaTask* chara)
-    : CharaTask(parent, chara->mType == 5 ? 5 : 1, chara->GetCharaId()), mChara(chara), mSettings(0), mFadeRate(0.0f),
+    : CharaTask(parent, chara->mType == TYPE_GIMMICK ? TYPE_GIMMICK : TYPE_NPC, chara->GetCharaId()), mChara(chara),
+      mSettings(0), mFadeRate(0.0f),
       mHeadNodeNo(-1), mCameraOffset(0.0f, 0.0f, 0.0f), mBlinkTime(0), mUnk1A14(0) {
     mUnk12A9_80 = 1;
-    if (chara->mType == 5) {
+    if (chara->mType == TYPE_GIMMICK) {
         LoadRequest(chara->mUnk84.GetName());
     }
     mCamera.SetPosition(0.0f, 0.0f, 40.0f);

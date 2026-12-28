@@ -12,7 +12,7 @@
 #include "gs/NpcSetPoint.h"
 
 inline void EnemyLizerdBlade::FinishAction() {
-    mActionMode = 0;
+    mActionMode = ACTION_MODE_NORMAL;
     ClearAiAction(0, 1, 1, 1);
     ResetControl(0, 0, 0);
 }
@@ -69,18 +69,18 @@ void EnemyLizerdBlade::ReadParameter() {
 
 void EnemyLizerdBlade::LoopExecute() {
     switch (mActionMode) {
-    case 6:
+    case ACTION_MODE_PRESS:
         UpdatePress();
         Update();
         UpdateStatus();
         break;
-    case 7:
+    case ACTION_MODE_TACKLE:
         UpdateTackle();
         Update();
         UpdateStatus();
         break;
     default:
-        if (IsUnkD() && mCtrlMode == 2) {
+        if (IsUnkD() && mCtrlMode == CONTROL_MODE_AI) {
             bool active = false;
             if (mAIData.mBattleMode != 0 && mAIData.mPick.fn_8011D21C() && mAIData.mTarget != 0 &&
                 mAIData.mTarget->mAIData.mBattleMode != 0) {
@@ -96,7 +96,7 @@ void EnemyLizerdBlade::LoopExecute() {
                 }
             }
         }
-        if (mActionMode < 6) {
+        if (mActionMode < ACTION_MODE_PRESS) {
             LoopExecuteChara();
         } else {
             Update();
@@ -115,7 +115,7 @@ void EnemyLizerdBlade::StartTackle() {
     if (gColliList->FindSegmentHit(&entry, start, end, GetColliMask() | 0x80000000, 0, 0)) {
         mTackleTimer -= 30;
     } else {
-        mActionMode = 7;
+        mActionMode = ACTION_MODE_TACKLE;
         mActionState = 0;
         mModel.SetMotion(0, 322, 0.0f, 0, 0, 0.1f, 1);
         mModel.mActiveSetNum = 1;
@@ -127,8 +127,8 @@ void EnemyLizerdBlade::StartTackle() {
 }
 
 void EnemyLizerdBlade::UpdateTackle() {
-    if (mCtrlMode != 2) {
-        mActionMode = 0;
+    if (mCtrlMode != CONTROL_MODE_AI) {
+        mActionMode = ACTION_MODE_NORMAL;
         return;
     }
     mGuard = 0;
@@ -188,7 +188,7 @@ void EnemyLizerdBlade::StartPress() {
     if (gColliList->FindSegmentHit(&entry, start, end, GetColliMask() | 0x80000000, 0, 0)) {
         mPressTimer -= 30;
     } else {
-        mActionMode = 6;
+        mActionMode = ACTION_MODE_PRESS;
         mActionState = 0;
         mModel.SetMotion(0, 319, 0.0f, 0, 0, 0.1f, 1);
         mModel.mActiveSetNum = 1;
@@ -200,8 +200,8 @@ void EnemyLizerdBlade::StartPress() {
 }
 
 void EnemyLizerdBlade::UpdatePress() {
-    if (mCtrlMode != 2) {
-        mActionMode = 0;
+    if (mCtrlMode != CONTROL_MODE_AI) {
+        mActionMode = ACTION_MODE_NORMAL;
         return;
     }
     mGuard = 0;
@@ -245,7 +245,7 @@ void EnemyLizerdBlade::UpdatePress() {
 }
 
 void EnemyLizerdBlade::ControlMotion() {
-    if (mActionMode == 7) {
+    if (mActionMode == ACTION_MODE_TACKLE) {
         return;
     }
     EnemyTask::ControlMotion();
@@ -259,13 +259,13 @@ void EnemyLizerdBlade::Damaged(AttackInfo& info, int a) {
 
 void EnemyLizerdBlade::DamagedSub(AttackInfo& info) {
     EnemyTask::DamagedSub(info);
-    if (mActionMode >= 6 && mCtrlMode != 2) {
-        mActionMode = 0;
+    if (mActionMode >= ACTION_MODE_PRESS && mCtrlMode != CONTROL_MODE_AI) {
+        mActionMode = ACTION_MODE_NORMAL;
     }
 }
 
 bool EnemyLizerdBlade::IsEnableKyoro() const {
-    if (mActionMode >= 6) {
+    if (mActionMode >= ACTION_MODE_PRESS) {
         return false;
     }
     return EnemyTask::IsEnableKyoro();

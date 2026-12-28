@@ -50,7 +50,7 @@ bool TownTpcLoader::Query() {
     }
     if (ready) {
         for (unsigned int i = 0; i < mCharas.size(); i++) {
-            mCharas[i]->SetControlMode(2);
+            mCharas[i]->SetControlMode(CharaTask::CONTROL_MODE_AI);
             mCharas[i]->SetTaskPause(0);
         }
     }

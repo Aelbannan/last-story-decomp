@@ -63,7 +63,7 @@ int CanGetAngry(const CharaTask* chara) {
 
 ControlPushedDown::ControlPushedDown(CharaTask* owner, const atn::Vector3& direction, int a, int heavy, int playVoice)
     : ControlBase(owner), mReturnToStart(heavy), mEndFallEarly(a), mPlayVoice(playVoice) {
-    mOwner->mCtrlModeSub = 0x44;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_PUSHED_DOWN;
     mOwner->SetCrouch(0);
     if (mOwner->mHide) {
         mOwner->EndHide();
@@ -270,7 +270,7 @@ int ControlPushedDown::CanPushAgain() const {
 
 ControlOttotto::ControlOttotto(CharaTask* owner, const atn::Vector3& direction, int time, int motionNo)
     : ControlBase(owner), mDirection(direction), mTimer(time) {
-    mOwner->mCtrlModeSub = 0x61;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_OTTOTTO;
     mOwner->SetCrouch(0);
     if (mOwner->mHide) {
         mOwner->EndHide();
@@ -326,8 +326,8 @@ int ControlOttotto::Execute() {
 
 ControlPushedAvoid::ControlPushedAvoid(CharaTask* owner, const atn::Vector3& direction, CharaTask* chara)
     : ControlBase(owner), mTime(0.0f), mPassingChara(chara) {
-    mWasFollowing = owner->mCtrlModeSub == 0x68;
-    mOwner->mCtrlModeSub = 0x45;
+    mWasFollowing = owner->mCtrlModeSub == CharaTask::CTRL_SUB_CHASE_FOLLOW;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_PUSHED_AVOID;
     mOwner->SetCrouch(0);
     if (mOwner->mHide) {
         mOwner->EndHide();

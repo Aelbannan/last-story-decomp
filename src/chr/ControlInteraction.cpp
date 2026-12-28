@@ -50,7 +50,8 @@ void ControlInteractionBase::Init(const atn::Vector3& start, const atn::Vector3&
     mOwner->StopMove();
 }
 
-ControlDuckUnderA::ControlDuckUnderA(CharaTask* owner) : ControlInteractionBase(owner, 0x18, 0x49) {}
+ControlDuckUnderA::ControlDuckUnderA(CharaTask* owner) : ControlInteractionBase(owner, CharaTask::CTRL_SUB_DUCK_UNDER_A,
+                                                                                0x49) {}
 
 int ControlDuckUnderA::Execute() {
     int result = 0;
@@ -69,7 +70,7 @@ int ControlDuckUnderA::Execute() {
 }
 
 ControlDuckUnderB::ControlDuckUnderB(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end)
-    : ControlInteractionBase(owner, 0x19, 0x4A) {
+    : ControlInteractionBase(owner, CharaTask::CTRL_SUB_DUCK_UNDER_B, 0x4A) {
     mDirection = mOwner->GetFront();
     mSpeed = 0.5f;
     mBlendTimer = 3;
@@ -86,7 +87,7 @@ ControlDuckUnderB::ControlDuckUnderB(CharaTask* owner, const atn::Vector3& start
 }
 
 ControlDuckJoist::ControlDuckJoist(CharaTask* owner, const atn::Vector3& rotation)
-    : ControlInteractionBase(owner, 0x1A, 0x200) {
+    : ControlInteractionBase(owner, CharaTask::CTRL_SUB_DUCK_JOIST, 0x200) {
     mOwner->mRotation = rotation;
     mDirection = mOwner->GetFront();
     mSpeed = 0.5f;
@@ -95,7 +96,7 @@ ControlDuckJoist::ControlDuckJoist(CharaTask* owner, const atn::Vector3& rotatio
 }
 
 ControlConstrict::ControlConstrict(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end, float c)
-    : ControlInteractionBase(owner, 0x29, 0x4E) {
+    : ControlInteractionBase(owner, CharaTask::CTRL_SUB_CONSTRICT, 0x4E) {
     Init(start, end, c);
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
         GameVoice::instance_->PlayBattleVoice(mOwner, 12, 0, 1.0f, 10.0f);
@@ -103,7 +104,7 @@ ControlConstrict::ControlConstrict(CharaTask* owner, const atn::Vector3& start, 
 }
 
 ControlBumpHead::ControlBumpHead(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end)
-    : ControlInteractionBase(owner, 0x2A, 0x4F) {
+    : ControlInteractionBase(owner, CharaTask::CTRL_SUB_BUMP_HEAD, 0x4F) {
     Init(start, end, 0.52f);
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
         GameVoice::instance_->PlayBattleVoice(mOwner, 0x11, 0, 1.0f, 10.0f);
@@ -111,7 +112,7 @@ ControlBumpHead::ControlBumpHead(CharaTask* owner, const atn::Vector3& start, co
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
         GameVoice::instance_->PlayBattleVoice(mOwner, 0x12, 0x2D, 1.0f, 10.0f);
     }
-    if (mOwner->mType == 0 && GameTask::instance_ != 0) {
+    if (mOwner->mType == CharaTask::TYPE_PLAYER && GameTask::instance_ != 0) {
         int val = GameTask::instance_->GetGlobalFlag(0xF8) + 1 < 999
                       ? GameTask::instance_->GetGlobalFlag(0xF8) + 1
                       : 999;
@@ -120,12 +121,12 @@ ControlBumpHead::ControlBumpHead(CharaTask* owner, const atn::Vector3& start, co
 }
 
 ControlStepOn::ControlStepOn(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end)
-    : ControlInteractionBase(owner, 0x2B, 0x50) {
+    : ControlInteractionBase(owner, CharaTask::CTRL_SUB_STEP_ON, 0x50) {
     Init(start, end, 0.52f);
 }
 
 ControlThroughRope::ControlThroughRope(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end)
-    : ControlInteractionBase(owner, 0x2C, 0x201) {
+    : ControlInteractionBase(owner, CharaTask::CTRL_SUB_THROUGH_ROPE, 0x201) {
     Init(start, end, 0.467f);
 }
 
@@ -148,7 +149,7 @@ atn::Vector3 ControlDiveIntoWater::GetBodyPos() const {
 }
 
 ControlDiveIntoWater::ControlDiveIntoWater(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end)
-    : ControlInteractionBase(owner, 0x02, 0x5F) {
+    : ControlInteractionBase(owner, CharaTask::CTRL_SUB_DIVE, 0x5F) {
     mDirection = end - start;
     mDirection.y = 0.0f;
     if (!(atn::Abs(mDirection.GetSquareLength()) < FLT_EPSILON)) {

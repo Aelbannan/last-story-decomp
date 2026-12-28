@@ -37,7 +37,7 @@ inline int Em101ElderZesyaSecond::CountNearPlayers(const atn::Vector3& position,
     atn::Vector3 center(position);
     int count = 0;
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-        if ((player->mStatus.mCondition & 0x20) != 0x20) {
+        if ((player->mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD) {
             if ((player->mPosition - center).GetSquareLength() < range * range) {
                 count++;
             }
@@ -111,11 +111,13 @@ bool Em101ElderZesyaSecond::Query() {
                 }
             } while (csv.NextLine());
         }
-        mStatus.mImmuneCondition |= 0x141;
-        mStatus.mImmuneCondition |= 0x10000;
-        mStatus.mImmuneCondition |= 0x21C;
-        mStatus.mImmuneCondition |= 0x80C000;
-        mStatus.mImmuneCondition |= 0x3000000;
+        mStatus.mImmuneCondition |= CharaStatus::COND_POISON | CharaStatus::COND_STONE | CharaStatus::COND_SHADE;
+        mStatus.mImmuneCondition |= CharaStatus::COND_CHARM;
+        mStatus.mImmuneCondition |= CharaStatus::COND_SILENCE | CharaStatus::COND_SLOW | CharaStatus::COND_SLEEP |
+                                    CharaStatus::COND_WEAK_SLOW;
+        mStatus.mImmuneCondition |= CharaStatus::COND_DIZZY | CharaStatus::COND_BETOBETO |
+                                    CharaStatus::COND_GATHERING_SLOW;
+        mStatus.mImmuneCondition |= CharaStatus::COND_STOP | CharaStatus::COND_SLIP;
         atn::Sphere shape;
         shape.mRadius = 20.0f;
         shape.mCenter = atn::Vector3(0.0f, -10000.0f, 0.0f);
@@ -163,13 +165,14 @@ inline void Em101ElderZesyaSecond::ControlBarrier() {
     } else if (frame >= mModel.GetMotionEndFrame(0)) {
         mChantFrame = 0.0f;
         ResetAction();
-        mActionMode = 0;
-        SetControlMode(3);
+        mActionMode = ACTION_MODE_NORMAL;
+        SetControlMode(CONTROL_MODE_ACTION);
     }
 }
 
 inline void Em101ElderZesyaSecond::UpdateMagicFlag() {
-    if (mCtrlModeSub == 30 && mControl && static_cast<chr::ControlMagic*>(mControl.get())->IsMagicStarted() &&
+    if (mCtrlModeSub == CTRL_SUB_MAGIC && mControl &&
+        static_cast<chr::ControlMagic*>(mControl.get())->IsMagicStarted() &&
         GameTask::instance_->GetLocalFlag(236) == 0) {
         GameTask::instance_->SetLocalFlag(236, 1);
     }
@@ -181,17 +184,17 @@ void Em101ElderZesyaSecond::LoopExecute() {
         mAIData.mTarget = mTarget = PlayerManager::instance_->GetCharaTop();
     }
     mActionTimer++;
-    if (mActionMode != 10 && mActionMode != 11) {
+    if (mActionMode != ACTION_MODE_WARP && mActionMode != ACTION_MODE_APPEAR) {
         mNearPlayerCount += CountNearPlayers(mPosition, mWarpCountDist);
     }
     if (mDamagedCount > 2 || GameTask::instance_->GetLocalFlag(232) == 1) {
         mBarrierReady = 1;
     }
     if (mAIData.mBattleMode == 0 || mTarget == 0) {
-        SetControlMode(3);
+        SetControlMode(CONTROL_MODE_ACTION);
     } else {
         switch (mActionMode) {
-            case 2:
+            case ACTION_MODE_DEAD:
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     mUnk12A4_02 = 1;
                     mColliCapsule.ClearFlags(1);
@@ -200,50 +203,50 @@ void Em101ElderZesyaSecond::LoopExecute() {
                     NotifyDefeat();
                 }
                 break;
-            case 7:
+            case ACTION_MODE_CHARGE:
                 UpdateCharge();
                 break;
-            case 8:
+            case ACTION_MODE_EXPLOSION:
                 UpdateExplosion();
                 break;
-            case 10:
+            case ACTION_MODE_WARP:
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     AppearAtOtherPoint();
                 }
                 break;
-            case 11:
+            case ACTION_MODE_APPEAR:
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     if (mBarrierReady == 1 && mBarrierActive == 0) {
                         ResetAction();
-                        mActionMode = 9;
-                        SetControlMode(3);
+                        mActionMode = ACTION_MODE_BARRIER;
+                        SetControlMode(CONTROL_MODE_ACTION);
                         mModel.mActiveSetNum = 1;
                         mModel.mMotionSets[0].mWeight = 1.0f;
                         mModel.SetMotionSpeed(0, 1.0f);
                         mModel.SetMotion(0, 0x6A, 0.0f, 0, 0, 0.1f, 1);
                     } else {
                         ResetAction();
-                        mActionMode = 0;
-                        SetControlMode(3);
+                        mActionMode = ACTION_MODE_NORMAL;
+                        SetControlMode(CONTROL_MODE_ACTION);
                     }
                 }
                 break;
-            case 9:
+            case ACTION_MODE_BARRIER:
                 ControlBarrier();
                 break;
             default:
-                if (mCtrlMode == 6) {
+                if (mCtrlMode == CONTROL_MODE_PROGRAM) {
                     UpdateMagicFlag();
                 } else {
-                    SetControlMode(3);
+                    SetControlMode(CONTROL_MODE_ACTION);
                 }
                 UpdateMove();
-                if (mCtrlMode != 6) {
+                if (mCtrlMode != CONTROL_MODE_PROGRAM) {
                     if (mNearPlayerCount >= mWarpCount) {
                         mNearPlayerCount = 0;
                         ResetAction();
-                        mActionMode = 10;
-                        SetControlMode(3);
+                        mActionMode = ACTION_MODE_WARP;
+                        SetControlMode(CONTROL_MODE_ACTION);
                         mModel.mActiveSetNum = 1;
                         mModel.mMotionSets[0].mWeight = 1.0f;
                         mModel.SetMotionSpeed(0, 1.0f);
@@ -265,7 +268,7 @@ void Em101ElderZesyaSecond::LoopExecute() {
     UpdateStatus();
     Update();
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-        if (player->mType != 0 && player->IsUnkD()) {
+        if (player->mType != TYPE_PLAYER && player->IsUnkD()) {
             BattleTask::HateStruct* hate = BattleTask::instance_->GetHateStruct(player);
             if (hate != 0) {
                 int index = hate->GetCharaIndex(this);
@@ -290,9 +293,9 @@ void Em101ElderZesyaSecond::Draw() {
 }
 
 void Em101ElderZesyaSecond::Damaged(AttackInfo& info, int a) {
-    if (mActionMode == 10 || mActionMode == 11) {
+    if (mActionMode == ACTION_MODE_WARP || mActionMode == ACTION_MODE_APPEAR) {
         info.mIsPopupShown = 1;
-        info.mEffectKind = 2;
+        info.mEffectKind = AttackInfo::EFFECT_KIND_AVOIDED;
         info.mResult.mAmount = 0;
         info.mIsHateAdded = 0;
     } else if (mBarrierActive != 0) {
@@ -321,15 +324,16 @@ void Em101ElderZesyaSecond::Damaged(AttackInfo& info, int a) {
         }
         info.mResult.mKind = 1;
         info.mIsPopupShown = 1;
-        info.mEffectKind = 1;
+        info.mEffectKind = AttackInfo::EFFECT_KIND_GUARDED;
         info.mResult.mAmount = 0;
         info.mIsHateAdded = 0;
-        if (info.mAttacker != 0 && info.mKind == 0 && info.mAttacker->mCtrlMode == 6 &&
-            (info.mAttacker->mCtrlModeSub == 4 || info.mAttacker->mCtrlModeSub == 5)) {
+        if (info.mAttacker != 0 && info.mKind == AttackInfo::KIND_ATTACK &&
+            info.mAttacker->mCtrlMode == CONTROL_MODE_PROGRAM &&
+            (info.mAttacker->mCtrlModeSub == CTRL_SUB_ATTACK || info.mAttacker->mCtrlModeSub == CTRL_SUB_ATTACK_NEXT)) {
             info.mAttacker->StartGuarded(0);
         }
     } else {
-        if (info.mAttacker != 0 && info.mAttacker->mType != 0) {
+        if (info.mAttacker != 0 && info.mAttacker->mType != TYPE_PLAYER) {
             info.mForce *= 0.0f;
         }
         ApplyDamage(info);
@@ -339,33 +343,33 @@ void Em101ElderZesyaSecond::Damaged(AttackInfo& info, int a) {
 
 void Em101ElderZesyaSecond::DamagedSub(AttackInfo& info) {
     mDamagedCount++;
-    if (mCtrlMode == 6) {
-        if (mCtrlModeSub == 22 || mCtrlModeSub == 23) {
-            if (mCtrlModeSub == 23) {
+    if (mCtrlMode == CONTROL_MODE_PROGRAM) {
+        if (mCtrlModeSub == CTRL_SUB_DAMAGE || mCtrlModeSub == CTRL_SUB_KNOCKDOWN) {
+            if (mCtrlModeSub == CTRL_SUB_KNOCKDOWN) {
                 StartDamageReaction(mPushVelocity, -1);
             }
-            mActionMode = 0;
+            mActionMode = ACTION_MODE_NORMAL;
             ResetAction();
             mNearPlayerCount = mWarpCount;
         }
-        if (mCtrlModeSub == 30 && info.mAttacker != 0 && info.mAttacker->mType == 0) {
+        if (mCtrlModeSub == CTRL_SUB_MAGIC && info.mAttacker != 0 && info.mAttacker->mType == TYPE_PLAYER) {
             StartDamageReaction(info.mDirection * 2.0f, -1);
         }
     }
-    if ((mStatus.mCondition & 0x20) == 0x20) {
-        if (GameTask::instance_->GetLocalFlag(38) > 0 && info.mAttacker != 0 && info.mAttacker->mType == 0) {
+    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+        if (GameTask::instance_->GetLocalFlag(38) > 0 && info.mAttacker != 0 && info.mAttacker->mType == TYPE_PLAYER) {
             ClearConditionEffect();
             ClearBufferedSkills();
             ClearAiAction(0, 1, 1, 1);
             ClearChant();
-            mActionMode = 2;
+            mActionMode = ACTION_MODE_DEAD;
             mModel.mActiveSetNum = 1;
             mModel.mMotionSets[0].mWeight = 1.0f;
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x2E, 0.0f, 0, 0, 0.1f, 1);
             AddDefeatExp();
         } else {
-            mStatus.ClearCondition(0x20);
+            mStatus.ClearCondition(CharaStatus::COND_DEAD);
             mStatus.mHP = 1.0f;
             StartDamageReaction(info.mDirection * 2.0f, -1);
         }
@@ -379,14 +383,14 @@ void Em101ElderZesyaSecond::UpdateMove() {
     atn::Vector3 target(mTarget->GetPosition());
     atn::Vector3 distance = target - mPosition;
     distance.GetLength();
-    if (mCtrlMode == 7) {
+    if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         mPointMove.Update();
         atn::Vector3 move(mPointMove.mMoveVector);
         power = move.GetLength();
         if (power > 0.0001f) {
             direction = atn::GetRotationFromDirection(move.GetNormalize());
         }
-    } else if (mCtrlMode == 6) {
+    } else if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         UpdateProgramControl();
         return;
     }
@@ -415,16 +419,16 @@ void Em101ElderZesyaSecond::UpdateCharge() {
         mSkillPlace.mTarget = mTarget->mPosition;
         if (mSkillIndex == 0) {
             ResetAction();
-            mActionMode = 8;
-            SetControlMode(3);
+            mActionMode = ACTION_MODE_EXPLOSION;
+            SetControlMode(CONTROL_MODE_ACTION);
             mModel.mActiveSetNum = 1;
             mModel.mMotionSets[0].mWeight = 1.0f;
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x6B, 0.0f, 0, 0, 0.1f, 1);
         } else {
             ResetAction();
-            mActionMode = 0;
-            SetControlMode(3);
+            mActionMode = ACTION_MODE_NORMAL;
+            SetControlMode(CONTROL_MODE_ACTION);
             if (mCenterWarpPoint != 0) {
                 mSkillPlace.mTarget = mCenterWarpPoint->mPosition;
                 StartMagic(1, 1.0f);
@@ -442,8 +446,8 @@ void Em101ElderZesyaSecond::UpdateExplosion() {
         atn::EffectManager::instance_->GroupClear(this, 1000, 1);
         mChantFrame = 0.0f;
         ResetAction();
-        mActionMode = 0;
-        SetControlMode(3);
+        mActionMode = ACTION_MODE_NORMAL;
+        SetControlMode(CONTROL_MODE_ACTION);
         SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlMagicEnd(this));
     } else if (fabsf(mModel.GetMotionFrame(0) - 12.0f) < FLT_EPSILON) {
         mExplodePosition = mTarget->mPosition;
@@ -468,9 +472,9 @@ void Em101ElderZesyaSecond::UpdateExplosion() {
 
 void Em101ElderZesyaSecond::StartSkillCharge(int index) {
     ResetAction();
-    mActionMode = 7;
-    SetControlMode(6);
-    mCtrlModeSub = 29;
+    mActionMode = ACTION_MODE_CHARGE;
+    SetControlMode(CONTROL_MODE_PROGRAM);
+    mCtrlModeSub = CTRL_SUB_CHANT;
     mSkillIndex = index;
     mSkill = db::GetSkill(mSkillIds[index]);
     mRiseStartPosition = mPosition;
@@ -489,8 +493,8 @@ void Em101ElderZesyaSecond::StartSkillCharge(int index) {
 
 void Em101ElderZesyaSecond::AppearAtOtherPoint() {
     ResetAction();
-    mActionMode = 11;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_APPEAR;
+    SetControlMode(CONTROL_MODE_ACTION);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);

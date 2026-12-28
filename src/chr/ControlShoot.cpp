@@ -17,7 +17,7 @@ static inline int HasPushBack(const db::Skill* skill) { return skill != 0 ? (ski
 
 ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& position, const atn::Vector3& direction)
     : ControlBase(owner), mSkill(db::GetSkill(skillId)), mPosition(position), mDirection(direction), mUnk28(1) {
-    mOwner->mCtrlModeSub = 0x62;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_SHOOT;
     atn::Model& model = mOwner->mModel;
     int pushBack = HasPushBack(mSkill);
     model.mActiveSetNum = 1;
@@ -116,7 +116,7 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
     }
     model.SetMotionSpeed(0, speed);
     int wait = MAX(0, (int)(mSkill->mEffect.mInterval * rate));
-    if (mOwner->mType == 0) {
+    if (mOwner->mType == CharaTask::TYPE_PLAYER) {
         wait = MIN(40, wait);
     }
     if (mOwner->mStatus.CalcBuffSPTotal(0x43, -1) > 0) {
@@ -125,7 +125,7 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
     CharaTask* chara = mOwner;
     chara->mShootWait = chara->mShootWaitMax = wait;
     mOwner->mUnk12AA_01 = 0;
-    if (mOwner->mType == 0) {
+    if (mOwner->mType == CharaTask::TYPE_PLAYER) {
         gCrossbowMenuTask->UseSelectedArrow();
     }
     mOwner->mReloadTime = 0;
@@ -134,7 +134,7 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
         mOwner->mReloadTime = rate * mOwner->mStatus.mBaseParam.mReloadTime;
         mOwner->mShootCount = 0;
     }
-    if (pushBack && mOwner->mType == 0 && GameTask::instance_ != 0) {
+    if (pushBack && mOwner->mType == CharaTask::TYPE_PLAYER && GameTask::instance_ != 0) {
         GameTask::instance_->SetShake(2, 0.0f, 1.0f);
     }
 }

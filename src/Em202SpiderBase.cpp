@@ -51,13 +51,13 @@ inline void Em202SpiderBase::ResetAction() {
 
 inline void Em202SpiderBase::StartWait() {
     ResetAction();
-    mActionMode = 6;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_WAIT;
+    SetControlMode(CONTROL_MODE_ACTION);
 }
 
 inline void Em202SpiderBase::StartApproach() {
     ResetAction();
-    mActionMode = 10;
+    mActionMode = ACTION_MODE_APPROACH;
     mModel.ClearMotion(0, 0.0f);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -68,7 +68,7 @@ inline void Em202SpiderBase::StartApproach() {
 
 inline void Em202SpiderBase::StartKeepDistance() {
     ResetAction();
-    mActionMode = 11;
+    mActionMode = ACTION_MODE_KEEP_DISTANCE;
     mModel.ClearMotion(0, 0.0f);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -80,20 +80,20 @@ inline void Em202SpiderBase::StartKeepDistance() {
 
 inline void Em202SpiderBase::StartStun() {
     ResetAction();
-    mActionMode = 15;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_STUN;
+    SetControlMode(CONTROL_MODE_ACTION);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 0.0f);
     mModel.SetMotion(0, 2, 0.0f, 1, 1, 0.1f, 1);
     atn::eff::nbEffGroup(this, 200);
     atn::EffectManager::instance_->PlayEfp(mSc00301bEfp, &mModel, 1.0f);
-    BattleTask::Order()->PopupCondition(GetCapsuleCenter(), 0x80);
+    BattleTask::Order()->PopupCondition(GetCapsuleCenter(), CharaStatus::COND_PARALYSIS);
 }
 
 inline void Em202SpiderBase::StartJump(const atn::Vector3& position, const atn::Vector3& offset) {
     ResetAction();
-    mActionMode = 13;
+    mActionMode = ACTION_MODE_JUMP;
     mModel.ClearMotion(0, 0.0f);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -160,15 +160,15 @@ bool Em202SpiderBase::Query() {
                 const char* cell = csv.GetNextCell();
                 if (strcmp(cell, "NormalAttack") == 0) {
                     if (strcmp(csv.GetNextCell(), "on") == 0) {
-                        mEnableActions |= 2;
+                        mEnableActions |= ENABLE_NORMAL_ATTACK;
                     }
                 } else if (strcmp(cell, "Needle") == 0) {
                     if (strcmp(csv.GetNextCell(), "on") == 0) {
-                        mEnableActions |= 4;
+                        mEnableActions |= ENABLE_NEEDLE;
                     }
                 } else if (strcmp(cell, "Move") == 0) {
                     if (strcmp(csv.GetNextCell(), "on") == 0) {
-                        mEnableActions |= 1;
+                        mEnableActions |= ENABLE_MOVE;
                     }
                 } else if (strcmp(cell, "BasePoints") == 0) {
                     int id;
@@ -210,10 +210,11 @@ bool Em202SpiderBase::Query() {
                 }
             } while (csv.NextLine());
         }
-        mStatus.mImmuneCondition |= 0x1C0;
-        mStatus.mImmuneCondition |= 0x10000;
-        mStatus.mImmuneCondition |= 0x4218;
-        mStatus.mImmuneCondition |= 0x3800000;
+        mStatus.mImmuneCondition |= CharaStatus::COND_STONE | CharaStatus::COND_PARALYSIS | CharaStatus::COND_SHADE;
+        mStatus.mImmuneCondition |= CharaStatus::COND_CHARM;
+        mStatus.mImmuneCondition |= CharaStatus::COND_SLOW | CharaStatus::COND_SLEEP | CharaStatus::COND_WEAK_SLOW |
+                                    CharaStatus::COND_DIZZY;
+        mStatus.mImmuneCondition |= CharaStatus::COND_GATHERING_SLOW | CharaStatus::COND_STOP | CharaStatus::COND_SLIP;
         mMindows.CreateFolder("em308_ParmCrab")->AddBool("DebugDisp", &mDebugDisp, 0, 0);
         if (mGimmick != 0) {
             mGimmick->SetTaskPause(0);
@@ -226,7 +227,7 @@ bool Em202SpiderBase::Query() {
 
 void Em202SpiderBase::LoopExecute() {
     mAIData.mPrevTarget = mAIData.mTarget;
-    if (mActionMode == 9) {
+    if (mActionMode == ACTION_MODE_TURN) {
         mUnk1454 = 0;
     } else {
         mUnk1454 = 1;
@@ -235,19 +236,19 @@ void Em202SpiderBase::LoopExecute() {
     mAIData.mTarget = mTarget;
     mActionTimer++;
     if (mAIData.mBattleMode == 0 || mTarget == 0) {
-        SetControlMode(3);
-        if (mActionMode == 2) {
+        SetControlMode(CONTROL_MODE_ACTION);
+        if (mActionMode == ACTION_MODE_DEAD) {
             ControlDead();
         } else {
             UpdateMove();
         }
     } else {
         switch (mActionMode) {
-            case 7: {
+            case ACTION_MODE_TACKLE: {
                 if (IsAttackEnd()) {
-                    mActionMode = 6;
-                    if (mCtrlMode == 6 && mCtrlModeSub == 4) {
-                        SetControlMode(3);
+                    mActionMode = ACTION_MODE_WAIT;
+                    if (mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_ATTACK) {
+                        SetControlMode(CONTROL_MODE_ACTION);
                     }
                 }
                 float frame = mModel.GetMotionFrame(0);
@@ -258,42 +259,42 @@ void Em202SpiderBase::LoopExecute() {
                 }
                 break;
             }
-            case 8:
+            case ACTION_MODE_NEEDLE:
                 UpdateNeedle();
                 break;
-            case 2:
+            case ACTION_MODE_DEAD:
                 ControlDead();
                 break;
-            case 9:
+            case ACTION_MODE_TURN:
                 UpdateTurn();
                 break;
-            case 10:
+            case ACTION_MODE_APPROACH:
                 UpdateApproach();
                 break;
-            case 11:
+            case ACTION_MODE_KEEP_DISTANCE:
                 UpdateKeepDistance();
                 break;
-            case 12:
+            case ACTION_MODE_ESCAPE:
                 UpdateEscape();
                 break;
-            case 13:
+            case ACTION_MODE_JUMP:
                 if (mActionState == 0) {
                     UpdateJump();
                 }
                 break;
-            case 14:
+            case ACTION_MODE_GUARDED:
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     StartWait();
                 }
                 break;
-            case 15:
+            case ACTION_MODE_STUN:
                 if (mActionTimer >= 450) {
                     StartWait();
                 }
                 break;
             default:
-                if (mCtrlMode < 6 || mCtrlMode > 7) {
-                    mCtrlMode = 3;
+                if (mCtrlMode < CONTROL_MODE_PROGRAM || mCtrlMode > CONTROL_MODE_POINT_MOVE) {
+                    mCtrlMode = CONTROL_MODE_ACTION;
                     MoveToChara(mTarget, -1.0f, 0);
                 }
                 UpdateMove();
@@ -305,7 +306,7 @@ void Em202SpiderBase::LoopExecute() {
     Update();
     atn::Vector3 start(mPosition);
     start.y -= 2.0f;
-    if (mActionMode == 8) {
+    if (mActionMode == ACTION_MODE_NEEDLE) {
         atn::Vector3 offset = GetFront() * 10.0f;
         start += offset;
         mColliSphere.mRadius = mCollisionRadius;
@@ -330,14 +331,14 @@ void Em202SpiderBase::Draw() {
 }
 
 void Em202SpiderBase::Damaged(AttackInfo& info, int a) {
-    if (!mStatus.IsDefenseDown() && mActionMode != 14) {
-        if (mActionMode == 8) {
+    if (!mStatus.IsDefenseDown() && mActionMode != ACTION_MODE_GUARDED) {
+        if (mActionMode == ACTION_MODE_NEEDLE) {
             info.mForce = atn::constant::VEC3_ZERO;
         }
-        if (info.mSkill->mType != 1 && !(fabsf(mGuardTheta) < FLT_EPSILON)) {
+        if (info.mSkill->mType != db::Skill::TYPE_MAGIC && !(fabsf(mGuardTheta) < FLT_EPSILON)) {
             bool guard = false;
             float dot = (info.mHitPosition - mPosition).Dot(GetFront());
-            if (mActionMode == 8) {
+            if (mActionMode == ACTION_MODE_NEEDLE) {
                 if (dot < -(float)cos(mGuardTheta / 2.0f)) {
                     guard = true;
                 }
@@ -349,12 +350,12 @@ void Em202SpiderBase::Damaged(AttackInfo& info, int a) {
                 info.mIsGuarded = 1;
             }
         }
-        if (info.mIsGuarded == 0 && mActionMode == 8 && mActionState == 1) {
+        if (info.mIsGuarded == 0 && mActionMode == ACTION_MODE_NEEDLE && mActionState == 1) {
             atn::EffectManager::instance_->GroupClear(this, 0, 0);
             mNeedleChargeSound.Stop(0, 0);
         }
     }
-    if (mActionMode == 15) {
+    if (mActionMode == ACTION_MODE_STUN) {
         info.mForce *= 0.0f;
     }
     float squareLength = info.mForce.GetSquareLength();
@@ -368,13 +369,13 @@ void Em202SpiderBase::Damaged(AttackInfo& info, int a) {
 
 void Em202SpiderBase::DamagedSub(AttackInfo& info) {
     mDamagedCount++;
-    if (mCtrlMode == 6 && (mCtrlModeSub == 0x16 || mCtrlModeSub == 0x17)) {
-        mActionMode = 6;
+    if (mCtrlMode == CONTROL_MODE_PROGRAM && (mCtrlModeSub == CTRL_SUB_DAMAGE || mCtrlModeSub == CTRL_SUB_KNOCKDOWN)) {
+        mActionMode = ACTION_MODE_WAIT;
         ResetAction();
         mNeedleChargeSound.Stop(15, 0);
         atn::EffectManager::instance_->GroupClear(this, 200, 0);
     }
-    if ((mStatus.mCondition & 0x20) == 0x20) {
+    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
         StartDeath();
     } else if (info.mSkill != 0 && info.mSkill->mId == 6033) {
         StartStun();
@@ -387,9 +388,9 @@ void Em202SpiderBase::StartAppear(const atn::Vector3& position, const atn::Vecto
 
 void Em202SpiderBase::StartGuarded(int a) {
     ResetAction();
-    mActionMode = 14;
-    SetControlMode(6);
-    mCtrlModeSub = 0x16;
+    mActionMode = ACTION_MODE_GUARDED;
+    SetControlMode(CONTROL_MODE_PROGRAM);
+    mCtrlModeSub = CTRL_SUB_DAMAGE;
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -400,7 +401,7 @@ void Em202SpiderBase::UpdateMove() {
     float distance = 0.0f;
     float rate = 1.0f;
     atn::Vector3 rotation;
-    if (mCtrlMode == 7) {
+    if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         mPointMove.Update();
         atn::Vector3 move(mPointMove.mMoveVector);
         distance = move.GetLength();
@@ -412,11 +413,11 @@ void Em202SpiderBase::UpdateMove() {
         move.Normalize();
         atn::DirectionToRotation(move);
         mRotation.y = move.y;
-        if (mActionMode == 12) {
+        if (mActionMode == ACTION_MODE_ESCAPE) {
             rate *= mEscapeSpeed;
         }
         fn_801426A4(distance, rotation, mMoveSpeed * rate);
-    } else if (mCtrlMode == 6) {
+    } else if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         UpdateProgramControl();
     } else {
         rotation = mRotation;
@@ -430,7 +431,7 @@ void Em202SpiderBase::SelectAction() {
         StartEscape(mTarget);
     }
     if (mTarget != mLastActionTarget) {
-        SetControlMode(3);
+        SetControlMode(CONTROL_MODE_ACTION);
         mNeedleTimer = GetNeedleWaitFrame();
         if (StartTurn(mTarget, 6)) {
             return;
@@ -439,7 +440,7 @@ void Em202SpiderBase::SelectAction() {
     atn::Vector3 difference = mTarget->mPosition - mPosition;
     float distance = difference.GetLengthXZ();
     if (mNeedleTimer < 0) {
-        SetControlMode(3);
+        SetControlMode(CONTROL_MODE_ACTION);
         if (distance <= mNeedleDist) {
             if (!StartTurn(mTarget, 8)) {
                 StartNeedle(mTarget);
@@ -451,12 +452,12 @@ void Em202SpiderBase::SelectAction() {
         atn::Vector3 move(0.0f, -3.0f, 0.0f);
         if (gColliList->FindSphereHitPosition(0, mPosition, move, 3.0f, 0x80000000, 0, 0)) {
             if (distance < GetTackleDistance()) {
-                SetControlMode(3);
+                SetControlMode(CONTROL_MODE_ACTION);
                 if (!StartTurn(mTarget, 11)) {
                     StartKeepDistance();
                 }
             } else if (distance < mAttackDist) {
-                SetControlMode(3);
+                SetControlMode(CONTROL_MODE_ACTION);
                 if (!StartTurn(mTarget, 10)) {
                     StartApproach();
                 }
@@ -484,8 +485,8 @@ void Em202SpiderBase::UpdateNeedle() {
             if (mNeedleChargeFrame >= mNeedleChargeTime) {
                 mActionState = 2;
                 mNeedleChargeFrame = 0;
-                SetControlMode(6);
-                mCtrlModeSub = 4;
+                SetControlMode(CONTROL_MODE_PROGRAM);
+                mCtrlModeSub = CTRL_SUB_ATTACK;
                 atn::EffectManager::instance_->GroupClear(this, 0, 1);
                 mNeedleChargeSound.Stop(15, 0);
                 mModel.mActiveSetNum = 1;
@@ -569,18 +570,18 @@ void Em202SpiderBase::UpdateApproach() {
         StartEscape(mTarget);
     }
     if (distance < tackleDistance) {
-        SetControlMode(3);
+        SetControlMode(CONTROL_MODE_ACTION);
         if (!StartTurn(mTarget, 11) && !StartTurn(mTarget, 11)) {
             StartKeepDistance();
         }
     } else if (distance > mAttackDist) {
-        SetControlMode(3);
+        SetControlMode(CONTROL_MODE_ACTION);
         if (!StartTurn(mTarget, 8)) {
             StartNeedle(mTarget);
         }
     } else {
-        if (mCtrlMode < 6 || mCtrlMode > 7) {
-            mCtrlMode = 3;
+        if (mCtrlMode < CONTROL_MODE_PROGRAM || mCtrlMode > CONTROL_MODE_POINT_MOVE) {
+            mCtrlMode = CONTROL_MODE_ACTION;
             MoveToChara(mTarget, -1.0f, 0);
         }
         UpdateMove();
@@ -599,17 +600,17 @@ void Em202SpiderBase::UpdateKeepDistance() {
         return;
     }
     if (distance > mAttackDist) {
-        SetControlMode(3);
+        SetControlMode(CONTROL_MODE_ACTION);
         if (!StartTurn(mTarget, 8)) {
             StartNeedle(mTarget);
         }
     } else if (distance > 0.8f * mAttackDist) {
-        SetControlMode(3);
+        SetControlMode(CONTROL_MODE_ACTION);
         if (!StartTurn(mTarget, 10) && !StartTurn(mTarget, 10)) {
             StartApproach();
         }
     } else if (mTimer < 0) {
-        SetControlMode(3);
+        SetControlMode(CONTROL_MODE_ACTION);
         if (!StartTurn(mTarget, 7)) {
             StartTackle(mTarget);
         }
@@ -643,14 +644,14 @@ void Em202SpiderBase::UpdateEscape() {
     float distance = difference.GetLengthXZ();
     rotation = atn::GetRotationFromDirection(difference);
     if (distance < 20.0f) {
-        SetControlMode(3);
+        SetControlMode(CONTROL_MODE_ACTION);
         mDamagedCount = 0;
         if (!StartTurn(mTarget, 8)) {
             StartNeedle(mTarget);
         }
     } else {
-        if (mCtrlMode < 6 || mCtrlMode > 7) {
-            mCtrlMode = 3;
+        if (mCtrlMode < CONTROL_MODE_PROGRAM || mCtrlMode > CONTROL_MODE_POINT_MOVE) {
+            mCtrlMode = CONTROL_MODE_ACTION;
             MoveToWarpPoint(mEscapePoint->mId, 0);
         }
         UpdateMove();
@@ -679,15 +680,15 @@ void Em202SpiderBase::ControlDead() {
 }
 
 void Em202SpiderBase::StartTackle(CharaTask* target) {
-    if ((mEnableActions & 2) != 2) {
+    if ((mEnableActions & ENABLE_NORMAL_ATTACK) != ENABLE_NORMAL_ATTACK) {
         if (!StartTurn(target, 8)) {
             StartNeedle(mTarget);
         }
     } else if (!StartTurn(target, 7)) {
         ResetAction();
-        mActionMode = 7;
-        SetControlMode(6);
-        mCtrlModeSub = 4;
+        mActionMode = ACTION_MODE_TACKLE;
+        SetControlMode(CONTROL_MODE_PROGRAM);
+        mCtrlModeSub = CTRL_SUB_ATTACK;
         mHitId = BattleTask::instance_->GetHitId();
         atn::Vector3 position(target->mPosition);
         mRotation = atn::GetRotationFromDirection((position - mPosition).GetNormalize());
@@ -702,13 +703,13 @@ void Em202SpiderBase::StartTackle(CharaTask* target) {
 }
 
 void Em202SpiderBase::StartNeedle(CharaTask* target) {
-    if ((mEnableActions & 4) != 4) {
+    if ((mEnableActions & ENABLE_NEEDLE) != ENABLE_NEEDLE) {
         if (!StartTurn(target, 6)) {
             StartWait();
         }
     } else if (!StartTurn(target, 8)) {
-        mActionMode = 8;
-        SetControlMode(3);
+        mActionMode = ACTION_MODE_NEEDLE;
+        SetControlMode(CONTROL_MODE_ACTION);
         ResetAction();
         atn::Vector3 position(target->mPosition);
         atn::Vector3 rotation = atn::GetRotationFromDirection((position - mPosition).GetNormalize());
@@ -725,7 +726,7 @@ void Em202SpiderBase::StartNeedle(CharaTask* target) {
 }
 
 int Em202SpiderBase::StartTurn(CharaTask* target, int mode) {
-    if (mActionMode == 9) {
+    if (mActionMode == ACTION_MODE_TURN) {
         return 0;
     }
     mTurnStartRotation = mRotation.y;
@@ -738,7 +739,7 @@ int Em202SpiderBase::StartTurn(CharaTask* target, int mode) {
     mAfterTurnAction = mode;
     mTurnTarget = target;
     ResetAction();
-    mActionMode = 9;
+    mActionMode = ACTION_MODE_TURN;
     mModel.ClearMotion(0, 0.0f);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -756,7 +757,7 @@ void Em202SpiderBase::StartDeath() {
     ClearBufferedSkills();
     ClearAiAction(0, 1, 1, 1);
     ClearChant();
-    mActionMode = 2;
+    mActionMode = ACTION_MODE_DEAD;
     mModel.ClearMotion(0, 0.0f);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -771,7 +772,7 @@ void Em202SpiderBase::StartEscape(CharaTask* target) {
         return;
     }
     ResetAction();
-    mActionMode = 12;
+    mActionMode = ACTION_MODE_ESCAPE;
     mModel.ClearMotion(0, 0.0f);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;

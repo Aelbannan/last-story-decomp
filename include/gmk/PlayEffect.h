@@ -25,6 +25,8 @@ public:
     virtual int ScriptTrigger(ScriptParam* param);
     virtual void SetGimmickState(int state);
 
+    enum { FLAG_EFF_REFLECT = 1 };  // bit of mEffectFlags, name from the word of the line FLAG (0x807523C7)
+
     static PlayEffect* SetTask(atn::Task* parent, int id, int no);
 
 private:

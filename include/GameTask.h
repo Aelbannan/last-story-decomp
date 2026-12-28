@@ -145,6 +145,24 @@ public:
         LOCAL_FLAG_LAST = 0xFF     // limit in GetLocalFlag and SetLocalFlag
     };
 
+    // Values of mState, names descriptive from the functions that set them. 2 is never set.
+    enum {
+        STATE_PLAY = 0,
+        STATE_CAMP_MENU = 1,       // OpenCampMenu
+        STATE_SHOP = 3,            // OpenShop, also OpenLibrary
+        STATE_SAVE_LOAD = 4,       // OpenSaveLoadMenu
+        STATE_SELECT_MEMBER = 5,   // OpenSelectMember
+        STATE_GAME_OVER = 6,       // StartGameOver
+        STATE_REPLAY = 7,          // StartReplay
+        STATE_EVENT = 8,           // StartEvent
+        STATE_LEARN_RESULT = 9,    // 0x80371790, the members that have learned something
+        STATE_MP_RESULT = 10,      // StartMpResultCamera
+        STATE_MP_RESULT_LATE = 11, // the same after 150 frames
+        STATE_WARP = 12,           // 0x8036FB4C, black picture while the player is put to a point
+        STATE_TUTORIAL = 13,       // StartTutorial
+        STATE_BATTLE_VIEW = 14     // 0x80373FC4
+    };
+
     GameTask(atn::Task* parent, const Option& option);                  // 0x803658B8
     static atn::Task* SetTask(atn::Task* parent, const Option& option);  // 0x80365708, return type in the RTTI string
 

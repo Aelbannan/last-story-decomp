@@ -22,6 +22,13 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em308ParmCrab : public EnemyTask {
 public:
+    // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
+    enum {
+        ACTION_MODE_WAIT = 6, ACTION_MODE_TACKLE = 7, ACTION_MODE_NEEDLE = 8, ACTION_MODE_TURN = 9,
+        ACTION_MODE_APPROACH = 10, ACTION_MODE_KEEP_DISTANCE = 11, ACTION_MODE_ESCAPE = 12, ACTION_MODE_JUMP = 13,
+        ACTION_MODE_FREEZE = 14
+    };
+
     Em308ParmCrab(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~Em308ParmCrab();                             // slot 0  0x802F726C
@@ -99,6 +106,8 @@ public:
     const gs::WarpPoint* mEscapePoint;// +0x159C, 0x802FC428, point that it flees to
     atn::Vector3 mEscapePosition;    // +0x15A0, 0x802FC70C, position of that point
     std::vector<const gs::WarpPoint*> mBasePoints;// +0x15AC, "BasePoints"
+    // Bits of mEnableActions, names from the words of the csv file (0x8074880E and the following).
+    enum { ENABLE_MOVE = 1, ENABLE_NORMAL_ATTACK = 2, ENABLE_NEEDLE = 4, ENABLE_RECOVER = 8, ENABLE_RECOVER_MOVE = 16 };
     int mEnableActions;              // +0x15B8, 0x802F6F60, bit flags: 1 "Move", 2 "NormalAttack", 4 "Needle", 8 "Recover", 0x10 "RecoverMove"
     CharaTask* mTarget;              // +0x15BC, 0x802F6F64
     unsigned char mUnk15C0[0x4];     // +0x15C0, unknown

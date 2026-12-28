@@ -15,6 +15,9 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em002_02SkeltonKing : public EnemyTask {
 public:
+    // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
+    enum { ACTION_MODE_APPROACH_ENEMY = 6, ACTION_MODE_THROW_ENEMY = 7 };
+
     Em002_02SkeltonKing(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~Em002_02SkeltonKing();                 // slot 0  0x80249F98

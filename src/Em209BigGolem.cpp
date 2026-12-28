@@ -18,8 +18,8 @@ void Em209BigGolem::Damaged(AttackInfo& info, int a) {
 }
 
 void Em209BigGolem::DamagedSub(AttackInfo& info) {
-    if (mCtrlMode == 6 && (mCtrlModeSub == 0x16 || mCtrlModeSub == 0x17)) {
-        mActionMode = 0;
+    if (mCtrlMode == CONTROL_MODE_PROGRAM && (mCtrlModeSub == CTRL_SUB_DAMAGE || mCtrlModeSub == CTRL_SUB_KNOCKDOWN)) {
+        mActionMode = ACTION_MODE_NORMAL;
     }
     if (IsUnkI()) {
         StartDead();

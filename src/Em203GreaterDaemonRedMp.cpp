@@ -38,8 +38,8 @@ inline void Em203GreaterDaemonRedMp::ResetAction() {
 
 inline void Em203GreaterDaemonRedMp::StartWait() {
     ResetAction();
-    mActionMode = 6;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_WAIT;
+    SetControlMode(CONTROL_MODE_ACTION);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.5f);
@@ -48,10 +48,10 @@ inline void Em203GreaterDaemonRedMp::StartWait() {
 }
 
 inline void Em203GreaterDaemonRedMp::StartGroundWait() {
-    mActionMode = 13;
+    mActionMode = ACTION_MODE_GROUND_WAIT;
     ResetAction();
-    SetControlMode(6);
-    mCtrlModeSub = 4;
+    SetControlMode(CONTROL_MODE_PROGRAM);
+    mCtrlModeSub = CTRL_SUB_ATTACK;
     mHitId = BattleTask::instance_->GetHitId();
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -60,7 +60,7 @@ inline void Em203GreaterDaemonRedMp::StartGroundWait() {
 }
 
 inline void Em203GreaterDaemonRedMp::StartArrival() {
-    mActionMode = 19;
+    mActionMode = ACTION_MODE_ARRIVAL;
     ResetAction();
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -71,10 +71,10 @@ inline void Em203GreaterDaemonRedMp::StartArrival() {
 }
 
 inline void Em203GreaterDaemonRedMp::StartLaser() {
-    mActionMode = 10;
+    mActionMode = ACTION_MODE_LASER;
     ResetAction();
-    SetControlMode(6);
-    mCtrlModeSub = 4;
+    SetControlMode(CONTROL_MODE_PROGRAM);
+    mCtrlModeSub = CTRL_SUB_ATTACK;
     mHitId = BattleTask::instance_->GetHitId();
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -90,10 +90,10 @@ inline void Em203GreaterDaemonRedMp::StartDeath() {
     ClearBufferedSkills();
     ClearAiAction(0, 1, 1, 1);
     ClearChant();
-    mActionMode = 2;
+    mActionMode = ACTION_MODE_DEAD;
     ResetAction();
-    SetControlMode(6);
-    mCtrlModeSub = 0x17;
+    SetControlMode(CONTROL_MODE_PROGRAM);
+    mCtrlModeSub = CTRL_SUB_KNOCKDOWN;
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -150,11 +150,12 @@ Em203GreaterDaemonRedMp::Em203GreaterDaemonRedMp(atn::Task* parent, const gs::Np
 bool Em203GreaterDaemonRedMp::Query() {
     if (!IsLoading() && !mParamFile.IsLoading() && !mUc015Efp.IsLoading()) {
         SetTurnRate(1.0f);
-        mStatus.mImmuneCondition |= 0x10000;
-        mStatus.mImmuneCondition |= 0x2C9;
-        mStatus.mImmuneCondition |= 0x3800000;
-        mStatus.mImmuneCondition |= 0x8410;
-        mStatus.mImmuneCondition |= 0x80004;
+        mStatus.mImmuneCondition |= CharaStatus::COND_CHARM;
+        mStatus.mImmuneCondition |= CharaStatus::COND_POISON | CharaStatus::COND_SLOW | CharaStatus::COND_STONE |
+                                    CharaStatus::COND_PARALYSIS | CharaStatus::COND_WEAK_SLOW;
+        mStatus.mImmuneCondition |= CharaStatus::COND_GATHERING_SLOW | CharaStatus::COND_STOP | CharaStatus::COND_SLIP;
+        mStatus.mImmuneCondition |= CharaStatus::COND_SLEEP | CharaStatus::COND_LEVEL_DOWN | CharaStatus::COND_BETOBETO;
+        mStatus.mImmuneCondition |= CharaStatus::COND_SILENCE | CharaStatus::COND_GUARD_BREAK;
         GameScene* scene = GameTask::Order() != 0 ? GameTask::Order()->GetScene() : 0;
         const gs::WarpPoint* center = 0;
         if (mParamFile.GetBuffer() != 0 && scene != 0) {
@@ -317,7 +318,7 @@ void Em203GreaterDaemonRedMp::LoopExecute() {
     if (!mRemote) {
         UpdateActionMode();
     } else {
-        if (mActionMode == 2) {
+        if (mActionMode == ACTION_MODE_DEAD) {
             mActionTimer++;
             UpdateDeath();
         }
@@ -332,7 +333,7 @@ void Em203GreaterDaemonRedMp::LoopExecute() {
             GameTask::instance_->SetLocalFlag(100, 1);
         }
     }
-    if (mActionMode == 2) {
+    if (mActionMode == ACTION_MODE_DEAD) {
         GameTask* game = GameTask::instance_;
         mDeathCameraTimer++;
         if (mDeathCameraTimer < 60) {
@@ -416,13 +417,13 @@ void Em203GreaterDaemonRedMp::TurnToTarget(float speed) {
 
 int Em203GreaterDaemonRedMp::PreDamaged(AttackInfo& info) {
     info.mForce = atn::constant::VEC3_ZERO;
-    info.mIgnoreFlags |= 0x10;
+    info.mIgnoreFlags |= AttackInfo::FLAG_BACK;
     return true;
 }
 
 void Em203GreaterDaemonRedMp::DamagedSub(AttackInfo& info) {
     if (!mRemote) {
-        if ((mStatus.mCondition & 0x20) == 0x20) {
+        if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
             if (mDeathStarted == 0) {
                 StartDeath();
             }
@@ -612,7 +613,7 @@ void Em203GreaterDaemonRedMp::SelectGroundAction(int force) {
     } else {
         direction.Normalize();
     }
-    float limit = mActionMode == 16 ? 0.0f : 0.5f;
+    float limit = mActionMode == ACTION_MODE_GROUND_TURN ? 0.0f : 0.5f;
     atn::Vector3 front(GetFront());
     if (direction.Dot(front) > limit) {
         if (length <= 40.0f + mClawID->mEffect.mRange) {
@@ -674,10 +675,10 @@ void Em203GreaterDaemonRedMp::UpdateFly() {
 
 void Em203GreaterDaemonRedMp::UpdateFlare() {
     if (mActionState == 0) {
-        SetControlMode(6);
-        mCtrlModeSub = 0x1D;
+        SetControlMode(CONTROL_MODE_PROGRAM);
+        mCtrlModeSub = CTRL_SUB_CHANT;
         if (IsChargeEnd() && mModel.GetMotionFrame(0) >= 28.0f) {
-            SetControlMode(3);
+            SetControlMode(CONTROL_MODE_ACTION);
             mActionState = 1;
             mModel.mActiveSetNum = 1;
             mModel.mMotionSets[0].mWeight = 1.0f;
@@ -710,10 +711,10 @@ void Em203GreaterDaemonRedMp::UpdateFlare() {
 
 void Em203GreaterDaemonRedMp::UpdateLaser() {
     if (mActionState == 0) {
-        SetControlMode(6);
-        mCtrlModeSub = 0x1D;
+        SetControlMode(CONTROL_MODE_PROGRAM);
+        mCtrlModeSub = CTRL_SUB_CHANT;
         if (IsChargeEnd() && mModel.GetMotionFrame(0) >= 28.0f) {
-            SetControlMode(3);
+            SetControlMode(CONTROL_MODE_ACTION);
             mModel.mActiveSetNum = 1;
             mModel.mMotionSets[0].mWeight = 1.0f;
             mModel.SetMotionSpeed(0, 1.0f);
@@ -967,7 +968,7 @@ void Em203GreaterDaemonRedMp::UpdateTakeOff() {
 void Em203GreaterDaemonRedMp::UpdateDeath() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            if (mActionMode == 2) {
+            if (mActionMode == ACTION_MODE_DEAD) {
                 mActionState = 2;
                 mPosition.y = 0.0f;
                 atn::eff::nbEffGroup(0, 0);
@@ -981,7 +982,7 @@ void Em203GreaterDaemonRedMp::UpdateDeath() {
             }
             mActionTimer = 0;
         }
-        if (mActionMode == 2) {
+        if (mActionMode == ACTION_MODE_DEAD) {
             if (mModel.GetMotionFrame(0) >= 25.0f) {
                 float speed = 0.05f + mModel.GetMotionSpeed(0);
                 mModel.SetMotionSpeed(0, 1.0f < speed ? 1.0f : speed);
@@ -1019,15 +1020,15 @@ void Em203GreaterDaemonRedMp::UpdateDeath() {
 
 void Em203GreaterDaemonRedMp::StartFly(int type) {
     if (type == 0) {
-        mActionMode = 7;
+        mActionMode = ACTION_MODE_FLY;
         mSkillListNo = 0;
     } else if (type == 1) {
-        mActionMode = 8;
+        mActionMode = ACTION_MODE_FLY_2;
         mSkillListNo = 1;
     }
     ResetAction();
-    SetControlMode(6);
-    mCtrlModeSub = 4;
+    SetControlMode(CONTROL_MODE_PROGRAM);
+    mCtrlModeSub = CTRL_SUB_ATTACK;
     mHitId = BattleTask::instance_->GetHitId();
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -1037,10 +1038,10 @@ void Em203GreaterDaemonRedMp::StartFly(int type) {
 }
 
 void Em203GreaterDaemonRedMp::StartFlare() {
-    mActionMode = 9;
+    mActionMode = ACTION_MODE_FLARE;
     ResetAction();
-    SetControlMode(6);
-    mCtrlModeSub = 4;
+    SetControlMode(CONTROL_MODE_PROGRAM);
+    mCtrlModeSub = CTRL_SUB_ATTACK;
     mHitId = BattleTask::instance_->GetHitId();
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -1049,10 +1050,10 @@ void Em203GreaterDaemonRedMp::StartFlare() {
 }
 
 void Em203GreaterDaemonRedMp::StartThunderbolt() {
-    mActionMode = 11;
+    mActionMode = ACTION_MODE_THUNDERBOLT;
     ResetAction();
-    SetControlMode(6);
-    mCtrlModeSub = 4;
+    SetControlMode(CONTROL_MODE_PROGRAM);
+    mCtrlModeSub = CTRL_SUB_ATTACK;
     mHitId = BattleTask::instance_->GetHitId();
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -1061,14 +1062,14 @@ void Em203GreaterDaemonRedMp::StartThunderbolt() {
 }
 
 void Em203GreaterDaemonRedMp::StartTackle() {
-    mActionMode = 12;
+    mActionMode = ACTION_MODE_TACKLE;
     ResetAction();
     mUnk1618 = 0;
     mGroundTimer = 0;
     mClawCount = 0;
     mTurnCount = 0;
-    SetControlMode(6);
-    mCtrlModeSub = 4;
+    SetControlMode(CONTROL_MODE_PROGRAM);
+    mCtrlModeSub = CTRL_SUB_ATTACK;
     mHitId = BattleTask::instance_->GetHitId();
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -1083,10 +1084,10 @@ void Em203GreaterDaemonRedMp::StartTackle() {
 }
 
 void Em203GreaterDaemonRedMp::StartClaw() {
-    mActionMode = 15;
+    mActionMode = ACTION_MODE_CLAW;
     ResetAction();
-    SetControlMode(6);
-    mCtrlModeSub = 4;
+    SetControlMode(CONTROL_MODE_PROGRAM);
+    mCtrlModeSub = CTRL_SUB_ATTACK;
     mHitId = BattleTask::instance_->GetHitId();
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -1101,7 +1102,7 @@ void Em203GreaterDaemonRedMp::StartClaw() {
 }
 
 void Em203GreaterDaemonRedMp::StartGroundTurn() {
-    mActionMode = 16;
+    mActionMode = ACTION_MODE_GROUND_TURN;
     ResetAction();
     atn::Vector3 target(mTarget->GetPosition());
     atn::Vector3 direction(target - mPosition);
@@ -1139,7 +1140,7 @@ void Em203GreaterDaemonRedMp::StartOutsideTurn() {
 }
 
 void Em203GreaterDaemonRedMp::StartBreath() {
-    mActionMode = 17;
+    mActionMode = ACTION_MODE_BREATH;
     ResetAction();
     mHitId = BattleTask::instance_->GetHitId();
     mModel.mActiveSetNum = 1;
@@ -1155,7 +1156,7 @@ void Em203GreaterDaemonRedMp::StartBreath() {
 }
 
 void Em203GreaterDaemonRedMp::StartRoar() {
-    mActionMode = 18;
+    mActionMode = ACTION_MODE_ROAR;
     ResetAction();
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -1165,13 +1166,13 @@ void Em203GreaterDaemonRedMp::StartRoar() {
 
 void Em203GreaterDaemonRedMp::StartTakeOff(int next) {
     ResetAction();
-    mActionMode = 14;
+    mActionMode = ACTION_MODE_TAKE_OFF;
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 10, 0.0f, 0, 0, 0.1f, 1);
-    SetControlMode(6);
-    mCtrlModeSub = 4;
+    SetControlMode(CONTROL_MODE_PROGRAM);
+    mCtrlModeSub = CTRL_SUB_ATTACK;
     FindFarHoverPoint();
     mMoveDistance = mNextHoverPoint->mPosition - mPosition;
     mGroundTimer = 0;
@@ -1368,54 +1369,54 @@ void Em203GreaterDaemonRedMp::UpdateActionMode() {
     }
     mActionTimer++;
     if (mAIData.mBattleMode == 0 || mTarget == 0) {
-        SetControlMode(3);
+        SetControlMode(CONTROL_MODE_ACTION);
     } else if (mTarget != 0) {
         switch (mActionMode) {
-        case 7:
-        case 8:
+        case ACTION_MODE_FLY:
+        case ACTION_MODE_FLY_2:
             TurnToTarget(2.0f);
             UpdateFly();
             break;
-        case 10:
+        case ACTION_MODE_LASER:
             UpdateLaser();
             break;
-        case 9:
+        case ACTION_MODE_FLARE:
             TurnToTarget(1.0f);
             UpdateFlare();
             break;
-        case 11:
+        case ACTION_MODE_THUNDERBOLT:
             TurnToTarget(1.0f);
             UpdateThunderbolt();
             break;
-        case 12:
+        case ACTION_MODE_TACKLE:
             UpdateTackle();
             break;
-        case 15:
+        case ACTION_MODE_CLAW:
             UpdateClaw();
             mGroundTimer++;
             break;
-        case 16:
+        case ACTION_MODE_GROUND_TURN:
             UpdateGroundTurn();
             mGroundTimer++;
             break;
-        case 17:
+        case ACTION_MODE_BREATH:
             UpdateBreath();
             mGroundTimer++;
             break;
-        case 18:
+        case ACTION_MODE_ROAR:
             UpdateRoar();
             break;
-        case 19:
+        case ACTION_MODE_ARRIVAL:
             UpdateArrival();
             break;
-        case 13:
+        case ACTION_MODE_GROUND_WAIT:
             UpdateGroundWait();
             mGroundTimer++;
             break;
-        case 14:
+        case ACTION_MODE_TAKE_OFF:
             UpdateTakeOff();
             break;
-        case 2:
+        case ACTION_MODE_DEAD:
             UpdateDeath();
             mGroundTimer++;
             break;
@@ -1447,10 +1448,10 @@ void Em203GreaterDaemonRedMp::UpdateActionMode() {
 void Em203GreaterDaemonRedMp::UpdateAction() {}
 
 bool Em203GreaterDaemonRedMp::IsInAir() {
-    if (mActionMode == 12) {
+    if (mActionMode == ACTION_MODE_TACKLE) {
         return false;
     }
-    if (mActionMode == 14) {
+    if (mActionMode == ACTION_MODE_TAKE_OFF) {
         return true;
     }
     return mPosition.y > 30.0f;

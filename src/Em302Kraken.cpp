@@ -36,7 +36,8 @@ struct FootActionName {
 };
 
 static const FootActionName sFootActionNames[] = {
-    {"swing", 12}, {"pound", 13}, {"stick", 14}, {"wait", 15}, {0, -1},
+    {"swing", Em303KrakenFoot::ACTION_MODE_SWING}, {"pound", Em303KrakenFoot::ACTION_MODE_POUND}, {"stick",
+        Em303KrakenFoot::ACTION_MODE_STICK}, {"wait", Em303KrakenFoot::ACTION_MODE_WAIT}, {0, -1},
 };
 
 static KrakenFootOrder sCatchOrder = {8, 0};
@@ -64,7 +65,7 @@ inline void Em302Kraken::ResetAction() {
 inline void Em302Kraken::SetAction(int mode) {
     ResetAction();
     mActionMode = mode;
-    SetControlMode(3);
+    SetControlMode(CONTROL_MODE_ACTION);
 }
 
 inline void Em302Kraken::StopCharge() {
@@ -74,7 +75,7 @@ inline void Em302Kraken::StopCharge() {
 }
 
 inline void Em302Kraken::EndAction() {
-    SetAction(0);
+    SetAction(ACTION_MODE_NORMAL);
     StopCharge();
 }
 
@@ -109,7 +110,7 @@ inline void Em302Kraken::MoveWait() {
     atn::Vector3 rotation = mRotation;
     float speed = 0.0f;
     float rate = 1.0f;
-    if (mCtrlMode == 6) {
+    if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         UpdateProgramControl();
         return;
     }
@@ -117,7 +118,7 @@ inline void Em302Kraken::MoveWait() {
 }
 
 inline void Em302Kraken::UpdateWait() {
-    SetControlMode(3);
+    SetControlMode(CONTROL_MODE_ACTION);
     MoveWait();
     UpdatePhase();
 }
@@ -198,7 +199,7 @@ Em302Kraken::Em302Kraken(atn::Task* parent, const gs::NpcSetPoint* point)
       mCatchWaitTimer(0),
       mDebugDisp(0) {
     mBoss = 1;
-    mStatus.mBaseParam.mFlags |= 0x210;
+    mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_GUARD_MOTION | CharaParamBase::FLAG_NO_WATER_EFFECT;
     Event::String path("database/chara/special/");
     Event::String name("db_em302_00_00.csv");
     atn::Csv csv(point->mUserData, strlen(point->mUserData));
@@ -351,16 +352,19 @@ bool Em302Kraken::Query() {
                     }
                 } while (csv.NextLine());
             }
-            mStatus.mImmuneCondition |= 0x1C0;
-            mStatus.mImmuneCondition |= 0x10000;
-            mStatus.mImmuneCondition |= 0xC21D;
-            mStatus.mImmuneCondition |= 0x3800000;
+            mStatus.mImmuneCondition |= CharaStatus::COND_STONE | CharaStatus::COND_PARALYSIS | CharaStatus::COND_SHADE;
+            mStatus.mImmuneCondition |= CharaStatus::COND_CHARM;
+            mStatus.mImmuneCondition |= CharaStatus::COND_POISON | CharaStatus::COND_SILENCE | CharaStatus::COND_SLOW |
+                                        CharaStatus::COND_SLEEP | CharaStatus::COND_WEAK_SLOW |
+                                        CharaStatus::COND_DIZZY | CharaStatus::COND_BETOBETO;
+            mStatus.mImmuneCondition |= CharaStatus::COND_GATHERING_SLOW | CharaStatus::COND_STOP |
+                                        CharaStatus::COND_SLIP;
             for (unsigned int i = 0; i < mFootChara.size(); i++) {
                 mFootChara[i]->SetKraken(this);
             }
             CreateMindows();
             mQueryStep = 1;
-            mModel.RemoveAttribute(4);
+            mModel.RemoveAttribute(atn::ModelBase::ATTRIBUTE_SHADOW_CASTER);
         }
     } else if (mQueryStep == 1) {
         if (!mAngerEfp.IsLoading()) {
@@ -374,10 +378,11 @@ bool Em302Kraken::Query() {
 }
 
 void Em302Kraken::LoopExecute() {
-    if (mActionMode != 8) {
+    if (mActionMode != ACTION_MODE_SHADES_ATTACK) {
         mAIData.mPrevTarget = mAIData.mTarget;
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-        if (player->mAttractHate && !(player->mCtrlMode == 6 && player->mCtrlModeSub == 17)) {
+        if (player->mAttractHate &&
+            !(player->mCtrlMode == CONTROL_MODE_PROGRAM && player->mCtrlModeSub == CTRL_SUB_CAUGHT)) {
             mUnk1454 = 0;
             mTarget = player;
         } else {
@@ -407,8 +412,8 @@ void Em302Kraken::LoopExecute() {
         }
     }
     if (mAIData.mBattleMode == 0 || mAIData.mTarget == 0) {
-        SetControlMode(3);
-        if (mActionMode == 7 && mBattleState == 3) {
+        SetControlMode(CONTROL_MODE_ACTION);
+        if (mActionMode == ACTION_MODE_DISAPPEAR && mBattleState == 3) {
             UpdatePhase();
         }
     } else {
@@ -429,28 +434,28 @@ void Em302Kraken::LoopExecute() {
         }
         mActionTimer++;
         switch (mActionMode) {
-        case 6:
+        case ACTION_MODE_APPEAR:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 EndAction();
             }
             break;
-        case 7:
+        case ACTION_MODE_DISAPPEAR:
             if (mModel.GetMotionFrame(0) <= 0.0f) {
                 StopModelEfp(1);
                 mHidden = 1;
                 EndAction();
             }
             break;
-        case 8:
+        case ACTION_MODE_SHADES_ATTACK:
             UpdateShadesAttack();
             break;
-        case 9:
+        case ACTION_MODE_ABSORB:
             UpdateAbsorb();
             break;
-        case 10:
+        case ACTION_MODE_CALL_ENEMIES:
             UpdateCallEnemies();
             break;
-        case 11:
+        case ACTION_MODE_LASER_CHARGE:
             if (mModel.GetMotionNo(0) == 0x145) {
                 mModel.mActiveSetNum = 1;
                 mModel.mMotionSets[0].mWeight = 1.0f;
@@ -464,19 +469,19 @@ void Em302Kraken::LoopExecute() {
                 StartLaser();
             }
             break;
-        case 12:
+        case ACTION_MODE_LASER:
             UpdateLaser();
             break;
-        case 13:
+        case ACTION_MODE_THUNDER_CHARGE:
             UpdateThunderCharge();
             break;
-        case 14:
+        case ACTION_MODE_THUNDER:
             UpdateThunder();
             break;
-        case 15:
+        case ACTION_MODE_THRUST_DAMAGE:
             UpdateThrustDamage();
             break;
-        case 2:
+        case ACTION_MODE_DEAD:
             ControlDead();
             break;
         default:
@@ -494,7 +499,7 @@ void Em302Kraken::LoopExecute() {
     }
     if (!IsUnkI()) {
         CharaTask* player = PlayerManager::instance_->GetCharaTop();
-        if (mActionMode == 12 && mActionTimer > 45) {
+        if (mActionMode == ACTION_MODE_LASER && mActionTimer > 45) {
             mUnk16A0 += 0.5f;
         }
         for (unsigned int i = 0; i < mFootChara.size(); i++) {
@@ -519,7 +524,7 @@ void Em302Kraken::Draw() {
 }
 
 void Em302Kraken::Damaged(AttackInfo& info, int a) {
-    info.mIgnoreFlags |= 0x10;
+    info.mIgnoreFlags |= AttackInfo::FLAG_BACK;
     info.mForce *= 0.0f;
     ApplyDamage(info);
     DamagedSub(info);
@@ -596,7 +601,7 @@ int Em302Kraken::UpdateFight() {
         return 0;
     }
     if (mSinceAttackTimer > 0) {
-        SetAction(8);
+        SetAction(ACTION_MODE_SHADES_ATTACK);
         atn::SE::Play("SE_EM302_013", mColliSphere.mCenter, 1.0f, 0, -1);
         mSinceAttackTimer = 0;
         mAttackCount++;
@@ -621,8 +626,8 @@ int Em302Kraken::UpdateHidden() {
 // Starts action 10.
 void Em302Kraken::StartReinforce() {
     ResetAction();
-    mActionMode = 10;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_CALL_ENEMIES;
+    SetControlMode(CONTROL_MODE_ACTION);
     mModel.ClearMotion(0, 0.0f);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -633,8 +638,8 @@ void Em302Kraken::StartReinforce() {
 // Starts action 13.
 void Em302Kraken::StartThunderCharge() {
     ResetAction();
-    mActionMode = 13;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_THUNDER_CHARGE;
+    SetControlMode(CONTROL_MODE_ACTION);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -881,8 +886,8 @@ void Em302Kraken::UpdateLaser() {
 // Starts action 14.
 void Em302Kraken::StartThunder() {
     ResetAction();
-    mActionMode = 14;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_THUNDER;
+    SetControlMode(CONTROL_MODE_ACTION);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -961,8 +966,8 @@ void Em302Kraken::ControlDead() {
 
 void Em302Kraken::StartAppearAction(int type) {
     ResetAction();
-    mActionMode = 6;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_APPEAR;
+    SetControlMode(CONTROL_MODE_ACTION);
     mAppearType = type;
     PlayModelEfp();
     mHidden = 0;
@@ -985,8 +990,8 @@ void Em302Kraken::StartAppearAction(int type) {
 
 void Em302Kraken::StartDisappear() {
     ResetAction();
-    mActionMode = 7;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_DISAPPEAR;
+    SetControlMode(CONTROL_MODE_ACTION);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, -1.0f);
@@ -1005,8 +1010,8 @@ void Em302Kraken::StartDisappear() {
 
 void Em302Kraken::StartLaserCharge() {
     ResetAction();
-    mActionMode = 11;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_LASER_CHARGE;
+    SetControlMode(CONTROL_MODE_ACTION);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -1026,8 +1031,8 @@ void Em302Kraken::StartLaserCharge() {
 
 void Em302Kraken::StartLaser() {
     ResetAction();
-    mActionMode = 12;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_LASER;
+    SetControlMode(CONTROL_MODE_ACTION);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -1042,8 +1047,8 @@ void Em302Kraken::StartLaser() {
 
 void Em302Kraken::StartThrustDamage(Em303KrakenFoot* foot) {
     ResetAction();
-    mActionMode = 15;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_THRUST_DAMAGE;
+    SetControlMode(CONTROL_MODE_ACTION);
     mThrustFoot = foot;
 }
 
@@ -1053,8 +1058,8 @@ void Em302Kraken::StartDeath() {
     ClearBufferedSkills();
     ClearAiAction(0, 1, 1, 1);
     ClearChant();
-    mActionMode = 2;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_DEAD;
+    SetControlMode(CONTROL_MODE_ACTION);
     mModel.ClearMotion(0, 0.0f);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -1069,7 +1074,7 @@ void Em302Kraken::StartDeath() {
     atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->PlayEfp(mBd005Efp, &mModel, 1.0f);
     StopCharge();
-    if (GameTask::instance_ != 0 && GameTask::instance_->IsBattle() && mType == 2) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->IsBattle() && mType == TYPE_ENEMY) {
         BattleTask::instance_->AddLogEvent(6, this, 0, 0);
     }
     atn::RenderConfig::Rain effect = atn::RenderConfig::instance_->mRain;
@@ -1131,8 +1136,10 @@ void Em302Kraken::GivePlayersCondition(int type, int count) {
     std::vector<PlayerTask*> players;
     players.clear();
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-        if ((player->mStatus.mCondition & 1) != 1 && (player->mStatus.mCondition & 0x40) != 0x40 &&
-            (player->mStatus.mCondition & 0x100) != 0x100 && (player->mStatus.mCondition & 0x20) != 0x20) {
+        if ((player->mStatus.mCondition & CharaStatus::COND_POISON) != CharaStatus::COND_POISON &&
+            (player->mStatus.mCondition & CharaStatus::COND_STONE) != CharaStatus::COND_STONE &&
+            (player->mStatus.mCondition & CharaStatus::COND_SHADE) != CharaStatus::COND_SHADE &&
+            (player->mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD) {
             players.push_back(player);
         }
     }
@@ -1164,7 +1171,7 @@ void Em302Kraken::GivePlayersCondition(int type, int count) {
     }
     case 0: {
         for (unsigned int i = 0; i < targets.size(); i++) {
-            targets[i]->mStatus.SetConditionWithTime(1, 900, 0);
+            targets[i]->mStatus.SetConditionWithTime(CharaStatus::COND_POISON, 900, 0);
             targets[i]->StartDoom();
         }
         const wchar_t* format = gGameTextList->GetText(157);
@@ -1174,7 +1181,7 @@ void Em302Kraken::GivePlayersCondition(int type, int count) {
     }
     case 3:
         for (unsigned int i = 0; i < targets.size(); i++) {
-            targets[i]->mStatus.SetCondition(0x100, 0);
+            targets[i]->mStatus.SetCondition(CharaStatus::COND_SHADE, 0);
             targets[i]->StartBetray(1);
         }
         break;
@@ -1224,7 +1231,7 @@ void Em302Kraken::ReviveReinforcements(int phase) {
         chara->MeltTask();
         chara->ResumeTask();
         chara->mStatus.ResetHpMp();
-        chara->mActionMode = 0;
+        chara->mActionMode = ACTION_MODE_NORMAL;
         chara->mAIData.mBattleMode = 1;
         chara->ClearAiAction(0, 1, 1, 1);
         chara->mPosition = point->mPosition;

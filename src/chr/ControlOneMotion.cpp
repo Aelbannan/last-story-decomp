@@ -8,7 +8,7 @@ namespace chr {
 
 ControlOneMotion::ControlOneMotion(CharaTask* owner, int motionNo, int loop, int time, float startFrame, float endFrame)
     : ControlBase(owner), mLoop(loop), mLoopTime(0), mTime(0) {
-    mOwner->mCtrlModeSub = 0x27;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_ONE_MOTION;
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;
     model.mMotionSets[0].mWeight = 1.0f;
@@ -44,7 +44,7 @@ int ControlOneMotion::Execute() {
 
 ControlOneMotionTarget::ControlOneMotionTarget(CharaTask* owner, int motionNo, const atn::Matrix3x4* target, int loop)
     : ControlBase(owner), mTargetMatrix(target) {
-    mOwner->mCtrlModeSub = 0x27;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_ONE_MOTION;
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;
     model.mMotionSets[0].mWeight = 1.0f;
@@ -80,7 +80,7 @@ int ControlOneMotionTarget::Execute() {
 
 ControlOneMotionTransition::ControlOneMotionTransition(CharaTask* owner, int motionNo, const atn::Vector3& offset)
     : ControlBase(owner), mMove(offset) {
-    mOwner->mCtrlModeSub = 0x27;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_ONE_MOTION;
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;
     model.mMotionSets[0].mWeight = 1.0f;

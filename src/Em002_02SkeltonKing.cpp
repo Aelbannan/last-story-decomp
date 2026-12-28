@@ -23,10 +23,10 @@ Em002_02SkeltonKing::Em002_02SkeltonKing(atn::Task* parent, const gs::NpcSetPoin
 
 bool Em002_02SkeltonKing::Query() {
     if (EnemyTask::Query()) {
-        mStatus.mImmuneCondition |= 0x100;
-        mStatus.mImmuneCondition |= 0x10000;
-        mStatus.mImmuneCondition |= 0x10;
-        mStatus.mImmuneCondition |= 0x40;
+        mStatus.mImmuneCondition |= CharaStatus::COND_SHADE;
+        mStatus.mImmuneCondition |= CharaStatus::COND_CHARM;
+        mStatus.mImmuneCondition |= CharaStatus::COND_SLEEP;
+        mStatus.mImmuneCondition |= CharaStatus::COND_STONE;
         const atn::Matrix3x4* node = mModel.GetNodeMatrix("neck");
         atn::Vector3 position = node != 0 ? node->GetTranslation() : atn::constant::VEC3_ZERO;
         mKingColliSphere.Set(position, 5.0f);
@@ -41,23 +41,23 @@ bool Em002_02SkeltonKing::Query() {
 
 void Em002_02SkeltonKing::LoopExecute() {
     mKingColliSphere.ClearFlags(1);
-    if ((mStatus.mCondition & 0x20) != 0x20) {
+    if ((mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD) {
         mKingColliSphere.SetFlags(1);
     }
     switch (mActionMode) {
-    case 6:
+    case ACTION_MODE_APPROACH_ENEMY:
         UpdateApproachEnemy();
         Update();
         UpdateStatus();
         break;
-    case 7:
+    case ACTION_MODE_THROW_ENEMY:
         UpdateThrowEnemy();
         Update();
         UpdateStatus();
         break;
     default: {
         bool update = true;
-        if (mAIData.mBattleMode == 1 && mCtrlMode == 2 && mAIData.mTarget != 0) {
+        if (mAIData.mBattleMode == 1 && mCtrlMode == CONTROL_MODE_AI && mAIData.mTarget != 0) {
             atn::Vector3 toTarget = mAIData.mTarget->mPosition - mPosition;
             if (toTarget.GetSquareLength() > 400.0f) {
                 mThrowEnemy = FindEnemyToThrow();
@@ -65,7 +65,7 @@ void Em002_02SkeltonKing::LoopExecute() {
                     atn::Vector3 toSkelton = mThrowEnemy->mPosition - mPosition;
                     float length = toSkelton.GetSquareLength();
                     if (length < toTarget.GetSquareLength()) {
-                        mActionMode = 6;
+                        mActionMode = ACTION_MODE_APPROACH_ENEMY;
                         MoveToChara(mThrowEnemy, -1.0f, 0);
                         mApproachTimer = 0;
                         mUnreachedEnemy = 0;
@@ -89,8 +89,10 @@ CharaTask* Em002_02SkeltonKing::FindEnemyToThrow() {
     float nearestLength = 1.0e16f;
     CharaTask* nearest = 0;
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-        if (enemy->IsUnkD() && enemy != this && (enemy->mStatus.mCondition & 0x40) != 0x40 && mUnreachedEnemy != enemy &&
-            enemy->mCtrlMode == 2) {
+        if (enemy->IsUnkD() && enemy != this &&
+            (enemy->mStatus.mCondition & CharaStatus::COND_STONE) != CharaStatus::COND_STONE &&
+            mUnreachedEnemy != enemy &&
+            enemy->mCtrlMode == CONTROL_MODE_AI) {
             atn::Vector3 diff = enemy->mPosition - mPosition;
             float length = diff.GetSquareLength();
             if (nearest == 0 || length < nearestLength) {
@@ -103,10 +105,10 @@ CharaTask* Em002_02SkeltonKing::FindEnemyToThrow() {
 }
 
 void Em002_02SkeltonKing::UpdateApproachEnemy() {
-    if (mCtrlMode == 7 && mThrowEnemy != 0 && mThrowEnemy->IsUnkD() && mApproachTimer < 300) {
+    if (mCtrlMode == CONTROL_MODE_POINT_MOVE && mThrowEnemy != 0 && mThrowEnemy->IsUnkD() && mApproachTimer < 300) {
         atn::Vector3 diff = mThrowEnemy->mPosition - mPosition;
         if (diff.GetSquareLength() < 1225.0f) {
-            mActionMode = 7;
+            mActionMode = ACTION_MODE_THROW_ENEMY;
             mModel.SetMotion(0, 108, 0.0f, 0, 0, 0.1f, 1);
             mModel.mActiveSetNum = 1;
             mModel.mMotionSets[0].mWeight = 1.0f;
@@ -119,7 +121,7 @@ void Em002_02SkeltonKing::UpdateApproachEnemy() {
         if (mApproachTimer >= 300) {
             mUnreachedEnemy = mThrowEnemy;
         }
-        mActionMode = 0;
+        mActionMode = ACTION_MODE_NORMAL;
         ResetControl(0, 0, 0);
         ReleaseSkelton(mThrowEnemy);
     }
@@ -128,16 +130,16 @@ void Em002_02SkeltonKing::UpdateApproachEnemy() {
 void Em002_02SkeltonKing::UpdateThrowEnemy() {
     if (mModel.mMotionSets[0].mMotionNo == 108) {
         if (mThrowEnemy == 0) {
-            mActionMode = 0;
+            mActionMode = ACTION_MODE_NORMAL;
             ResetControl(0, 0, 0);
             ReleaseSkelton(mThrowEnemy);
-        } else if (mThrowEnemy->mCtrlMode != 6 || mThrowEnemy->mCtrlModeSub != 0x71) {
+        } else if (mThrowEnemy->mCtrlMode != CONTROL_MODE_PROGRAM || mThrowEnemy->mCtrlModeSub != CTRL_SUB_THROWN) {
             if (mModel.GetMotionFrame(0) >= 15.0f) {
                 if (mThrowEnemy->IsUnkD()) {
                     mThrowEnemy->SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlCaughtSkelton(mThrowEnemy, this));
                 } else {
                     mThrowEnemy = 0;
-                    mActionMode = 0;
+                    mActionMode = ACTION_MODE_NORMAL;
                     ResetControl(0, 0, 0);
                 }
             }
@@ -169,11 +171,11 @@ void Em002_02SkeltonKing::UpdateThrowEnemy() {
             }
         }
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            mActionMode = 0;
+            mActionMode = ACTION_MODE_NORMAL;
             ResetControl(0, 0, 0);
         }
     } else {
-        mActionMode = 0;
+        mActionMode = ACTION_MODE_NORMAL;
         ResetControl(0, 0, 0);
         ReleaseSkelton(mThrowEnemy);
     }
@@ -184,8 +186,8 @@ void Em002_02SkeltonKing::Damaged(AttackInfo& info, int a) {
     info.mForce *= 0.0f;
     ApplyDamage(info);
     DamagedSub(info);
-    if ((mStatus.mCondition & 0x20) == 0x20) {
-        if (mCtrlMode != 6 || mCtrlModeSub != 0x17) {
+    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+        if (mCtrlMode != CONTROL_MODE_PROGRAM || mCtrlModeSub != CTRL_SUB_KNOCKDOWN) {
             StartKnockdown(knockBack, -1, 0);
         }
         SetDead();

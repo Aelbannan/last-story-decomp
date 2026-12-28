@@ -22,6 +22,13 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em202SpiderBase : public EnemyTask {
 public:
+    // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
+    enum {
+        ACTION_MODE_WAIT = 6, ACTION_MODE_TACKLE = 7, ACTION_MODE_NEEDLE = 8, ACTION_MODE_TURN = 9,
+        ACTION_MODE_APPROACH = 10, ACTION_MODE_KEEP_DISTANCE = 11, ACTION_MODE_ESCAPE = 12, ACTION_MODE_JUMP = 13,
+        ACTION_MODE_GUARDED = 14, ACTION_MODE_STUN = 15
+    };
+
     Em202SpiderBase(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~Em202SpiderBase();                           // slot 0  0x80282EA4
@@ -87,6 +94,8 @@ public:
     const gs::WarpPoint* mEscapePoint;           // +0x1560, point of the escape
     atn::Vector3 mEscapePosition;                   // +0x1564, its position
     std::vector<const gs::WarpPoint*> mBasePoints;  // +0x1570, label "BasePoints"
+    // Bits of mEnableActions, names from the words of the csv file (0x80745190 and the following).
+    enum { ENABLE_MOVE = 1, ENABLE_NORMAL_ATTACK = 2, ENABLE_NEEDLE = 4 };
     int mEnableActions;              // +0x157C, allowed actions: 1 "Move", 2 "NormalAttack", 4 "Needle"
     CharaTask* mTarget;              // +0x1580, target of the current action
     CharaTask* mLastActionTarget;    // +0x1584, target when the last action started

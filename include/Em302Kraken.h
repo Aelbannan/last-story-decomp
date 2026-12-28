@@ -33,6 +33,13 @@ struct KrakenFootOrder {
 // effect has the name of its file.
 class Em302Kraken : public EnemyTask {
 public:
+    // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
+    enum {
+        ACTION_MODE_APPEAR = 6, ACTION_MODE_DISAPPEAR = 7, ACTION_MODE_SHADES_ATTACK = 8, ACTION_MODE_ABSORB = 9,
+        ACTION_MODE_CALL_ENEMIES = 10, ACTION_MODE_LASER_CHARGE = 11, ACTION_MODE_LASER = 12,
+        ACTION_MODE_THUNDER_CHARGE = 13, ACTION_MODE_THUNDER = 14, ACTION_MODE_THRUST_DAMAGE = 15
+    };
+
     // A foot whose HP are absorbed (0x802DAA38), sizeof 0x1C. The type name is descriptive. Nothing in this file adds
     // an element.
     struct AbsorbChara {

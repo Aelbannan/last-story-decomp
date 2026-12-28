@@ -22,6 +22,14 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em308InvertCrab : public EnemyTask {
 public:
+    // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
+    enum {
+        ACTION_MODE_WAIT = 6, ACTION_MODE_TACKLE = 7, ACTION_MODE_NEEDLE = 8, ACTION_MODE_TURN = 9,
+        ACTION_MODE_APPROACH = 10, ACTION_MODE_KEEP_DISTANCE = 11, ACTION_MODE_ESCAPE = 12, ACTION_MODE_JUMP = 13,
+        ACTION_MODE_RECOVER = 14, ACTION_MODE_FALL = 15, ACTION_MODE_FALL_END = 16, ACTION_MODE_DOWN = 17,
+        ACTION_MODE_FINISHED = 18
+    };
+
     Em308InvertCrab(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~Em308InvertCrab();                           // slot 0  0x802F18E0
@@ -94,6 +102,8 @@ public:
     const gs::WarpPoint* mEscapePoint;  // +0x1560, 0x802F6A78, point that it flees to
     atn::Vector3 mEscapePosition;    // +0x1564, 0x802F6D48, position of that point
     std::vector<const gs::WarpPoint*> mBasePoints;  // +0x1570, "BasePoints"
+    // Bits of mEnableActions, names from the words of the csv file (0x807485E5 and the following).
+    enum { ENABLE_NORMAL_ATTACK = 2, ENABLE_NEEDLE = 4, ENABLE_RECOVER = 8 };
     int mEnableActions;              // +0x157C, 0x802F15CC, bit flags: 2 "NormalAttack", 4 "Needle", 8 "Recover"
     CharaTask* mTarget;              // +0x1580, 0x802F15D0
     CharaTask* mLastActionTarget;    // +0x1584, 0x802F15D4

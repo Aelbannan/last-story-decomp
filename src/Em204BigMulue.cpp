@@ -81,12 +81,13 @@ bool Em204BigMulue::Query() {
             damageFolder->AddFloat(name, &mDamageColli[i].mRadius, 0.0f, 9999.0f, 1.0f, 0, 0);
         }
     }
-    mStatus.mImmuneCondition |= 0x1C0;
-    mStatus.mImmuneCondition |= 0x10000;
-    mStatus.mImmuneCondition |= 0xC219;
-    mStatus.mImmuneCondition |= 0x1800000;
-    mStatus.mImmuneCondition |= 0x4;
-    mStatus.mImmuneCondition &= ~0x2000000;
+    mStatus.mImmuneCondition |= CharaStatus::COND_STONE | CharaStatus::COND_PARALYSIS | CharaStatus::COND_SHADE;
+    mStatus.mImmuneCondition |= CharaStatus::COND_CHARM;
+    mStatus.mImmuneCondition |= CharaStatus::COND_POISON | CharaStatus::COND_SLOW | CharaStatus::COND_SLEEP |
+                                CharaStatus::COND_WEAK_SLOW | CharaStatus::COND_DIZZY | CharaStatus::COND_BETOBETO;
+    mStatus.mImmuneCondition |= CharaStatus::COND_GATHERING_SLOW | CharaStatus::COND_STOP;
+    mStatus.mImmuneCondition |= CharaStatus::COND_SILENCE;
+    mStatus.mImmuneCondition &= ~CharaStatus::COND_SLIP;
     mColliCapsule.ClearFlags(0x80000000);
     UpdateCollision();
     for (int i = 0; i < mPartsColli.size(); i++) {
@@ -194,7 +195,7 @@ void Em204BigMulue::LoopExecute() {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         if ((mPosition - player->mPosition).GetLength() < 80.0f && !player->GetCrouch() &&
             !player->GetHide() &&
-            (player->mCtrlMode != 6 || player->mCtrlModeSub == 4)) {
+            (player->mCtrlMode != CONTROL_MODE_PROGRAM || player->mCtrlModeSub == CTRL_SUB_ATTACK)) {
             if (GameUI::instance_ != 0) {
                 GameUI::Unk764 help(6, 17);
                 help.mReactionIndex = 1;
@@ -226,7 +227,7 @@ void Em204BigMulue::Draw() {
 
 int Em204BigMulue::PreDamaged(AttackInfo& info) {
     info.mForce = atn::constant::VEC3_ZERO;
-    info.mIgnoreFlags |= 0x10;
+    info.mIgnoreFlags |= AttackInfo::FLAG_BACK;
     if (mActionMode == 12 && mCollisionOnOff == 0) {
         mCollisionOnOff = 1;
     }
@@ -234,7 +235,7 @@ int Em204BigMulue::PreDamaged(AttackInfo& info) {
         if (mAction.mState == 7) {
             info.mIsGuarded = 1;
         } else if (mAction.mState == 5 && info.mSkill == mWallSlashID) {
-            info.mFlags |= 0x80;
+            info.mFlags |= AttackInfo::FLAG_CRITICAL;
         }
     } else {
         info.mIsGuarded = 1;
@@ -247,8 +248,8 @@ int Em204BigMulue::PreDamaged(AttackInfo& info) {
 }
 
 void Em204BigMulue::DamagedSub(AttackInfo& info) {
-    if ((mStatus.mCondition & 0x20) == 0x20) {
-        SetActionMode(2);
+    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+        SetActionMode(ACTION_MODE_DEAD);
         return;
     }
     if (mActionMode != 14) {
@@ -265,7 +266,7 @@ void Em204BigMulue::DamagedSub(AttackInfo& info) {
         if (mUnk1550 > 5.0f) {
             mNextActionState = 3;
             SetActionMode(14);
-        } else if (info.mSkill != 0 && info.mSkill->mCondition.Check(0x2000000)) {
+        } else if (info.mSkill != 0 && info.mSkill->mCondition.Check(CharaStatus::COND_SLIP)) {
             mNextActionState = 3;
             SetActionMode(14);
         }
@@ -273,7 +274,7 @@ void Em204BigMulue::DamagedSub(AttackInfo& info) {
 }
 
 void Em204BigMulue::StartIdle() {
-    SetControlMode(2);
+    SetControlMode(CONTROL_MODE_AI);
     SetActionMode(6);
 }
 
@@ -438,8 +439,8 @@ void Em204BigMulue::SetActionMode(int mode) {
                 StartMotion(56, 0, 2.0f * mBaseMotionSpeed, 0.0f);
             }
             break;
-        case 2:
-            if ((mStatus.mCondition & 0x20) == 0x20 && prevMode != 2) {
+        case ACTION_MODE_DEAD:
+            if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD && prevMode != 2) {
                 SetDead();
             }
             mModel.mActiveSetNum = 1;
@@ -457,8 +458,8 @@ void Em204BigMulue::UpdateActionMode() {
     if (mAIData.mTarget != 0) {
         difference = mAIData.mTarget->mPosition - mPosition;
     }
-    if (mActionMode >= 6 && mCtrlMode == 6) {
-        mCtrlMode = 2;
+    if (mActionMode >= 6 && mCtrlMode == CONTROL_MODE_PROGRAM) {
+        mCtrlMode = CONTROL_MODE_AI;
     }
     switch (mActionMode) {
         case 6:
@@ -554,7 +555,7 @@ void Em204BigMulue::UpdateActionMode() {
             }
             UpdateAction();
             break;
-        case 2:
+        case ACTION_MODE_DEAD:
             UpdateDead();
             if (mUnk12A4_02) {
                 SetPartsColliEnable(0);
@@ -570,7 +571,7 @@ void Em204BigMulue::UpdateAction() {
     float distance = 0.0f;
     float moveRate = 1.0f;
     atn::Vector3 rotation = mRotation;
-    if (mCtrlMode == 2) {
+    if (mCtrlMode == CONTROL_MODE_AI) {
         switch (mActionMode) {
             case 7:
                 if (mAction.mTimer > mWaitFrame + mExtraWaitFrame) {
@@ -756,7 +757,7 @@ void Em204BigMulue::UpdateAction() {
                         break;
                 }
                 break;
-            case 2:
+            case ACTION_MODE_DEAD:
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     PlayActionEffect(2);
                 }

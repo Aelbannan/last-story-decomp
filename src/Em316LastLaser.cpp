@@ -25,7 +25,7 @@ Em316LastLaser::Em316LastLaser(atn::Task* parent, const gs::NpcSetPoint* point)
       mUnk14D4(0.0f, 0.0f, 0.0f), mUnk14E0(0.0f, 0.0f, 0.0f), mAppearMoveRate(0.25f), mLaserDirection(0.0f, 0.0f, 0.0f),
       mLaserTargetPosition(0.0f, 0.0f, 0.0f), mUnk1518(0.0f, 0.0f, 0.0f), mAttackWaitTimer(90), mDebugDisp(1),
       mDebugLog(0), mUnk15C8(4), mUnk15CC(8) {
-    GetStatus()->mBaseParam.SetParamFlag(0x10);
+    GetStatus()->mBaseParam.SetParamFlag(CharaParamBase::FLAG_NO_GUARD_MOTION);
     Event::String path("database/chara/special/");
     Event::String name("db_em601_00_00.csv");
     typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
@@ -68,13 +68,16 @@ bool Em316LastLaser::Query() {
                 }
             } while (csv.NextLine());
         }
-        mStatus.mImmuneCondition |= 0x1C0;
-        mStatus.mBaseParam.mFlags |= 0x2;
+        mStatus.mImmuneCondition |= CharaStatus::COND_STONE | CharaStatus::COND_PARALYSIS | CharaStatus::COND_SHADE;
+        mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_KYORO;
         mUnk54C |= 0x200;
-        mStatus.mBaseParam.mFlags |= 0x28;
-        mStatus.mImmuneCondition |= 0x10000;
-        mStatus.mImmuneCondition |= 0xC21D;
-        mStatus.mImmuneCondition |= 0x3880000;
+        mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_OTTOTTO | CharaParamBase::FLAG_NO_FALL;
+        mStatus.mImmuneCondition |= CharaStatus::COND_CHARM;
+        mStatus.mImmuneCondition |= CharaStatus::COND_POISON | CharaStatus::COND_SILENCE | CharaStatus::COND_SLOW |
+                                    CharaStatus::COND_SLEEP | CharaStatus::COND_WEAK_SLOW | CharaStatus::COND_DIZZY |
+                                    CharaStatus::COND_BETOBETO;
+        mStatus.mImmuneCondition |= CharaStatus::COND_GUARD_BREAK | CharaStatus::COND_GATHERING_SLOW |
+                                    CharaStatus::COND_STOP | CharaStatus::COND_SLIP;
         mLaserTrace.mLineEffect = &mSk043f01Eff;
         mLaserTrace.mEndEffect = &mSk043c01Eff;
         mHomePosition = mPosition;
@@ -141,7 +144,7 @@ inline void Em316LastLaser::TurnToTarget() {
 
 void Em316LastLaser::LoopExecute() {
     mAIData.mPrevTarget = mAIData.mTarget;
-    if (mActionMode < 7 || mActionMode > 9) {
+    if (mActionMode < ACTION_MODE_CHARGE || mActionMode > ACTION_MODE_LASER_END) {
         mTarget = GetNearestPlayer();
         mUnk14A8_04 = 1;
     } else {
@@ -151,7 +154,7 @@ void Em316LastLaser::LoopExecute() {
     mAIData.mTarget = mTarget;
     mActionTimer++;
     if (mAIData.mBattleMode == 0 || mTarget == 0) {
-        SetControlMode(3);
+        SetControlMode(CONTROL_MODE_ACTION);
         if (mLaserTrace.mActive) {
             mLaserTrace.Clear();
         }
@@ -161,25 +164,25 @@ void Em316LastLaser::LoopExecute() {
     } else if (mTarget != 0) {
         mAttackWaitTimer--;
         switch (mActionMode) {
-            case 2:
+            case ACTION_MODE_DEAD:
                 ControlDead();
                 break;
-            case 6:
+            case ACTION_MODE_APPEAR:
                 if (mActionTimer >= 60) {
                     StartDefaultMode();
                     mAttackWaitTimer = rand() % 90 + 15;
                 }
                 break;
-            case 7:
+            case ACTION_MODE_CHARGE:
                 if (mActionTimer >= 60) {
                     atn::EffectManager::instance_->GroupClear(this, 101, 0);
                     StartLaser();
                 }
                 break;
-            case 8:
+            case ACTION_MODE_LASER:
                 UpdateLaser();
                 break;
-            case 9:
+            case ACTION_MODE_LASER_END:
                 if (mActionTimer > 50) {
                     StartDefaultMode();
                     atn::EffectManager::instance_->GroupClear(this, 102, 0);
@@ -223,8 +226,8 @@ void Em316LastLaser::Damaged(AttackInfo& info, int a) {
 
 inline void Em316LastLaser::StartFall() {
     ClearCounter();
-    mActionMode = 2;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_DEAD;
+    SetControlMode(CONTROL_MODE_ACTION);
     atn::EffectManager::instance_->GroupClear(this, 1000, 0);
     mFallMove = mPushVelocity.GetNormalize() * 2.0f;
     mFallMove.y *= 0.5f;
@@ -247,8 +250,8 @@ void Em316LastLaser::DamagedSub(AttackInfo& info) {
 
 inline void Em316LastLaser::Appear(const atn::Vector3& position, const atn::Vector3& offset) {
     ClearCounter();
-    mActionMode = 6;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_APPEAR;
+    SetControlMode(CONTROL_MODE_ACTION);
     mUnk14D4 = position;
     mUnk14E0 = position + offset;
     mPosition = position;
@@ -272,8 +275,8 @@ void Em316LastLaser::ControlDead() {
 inline void Em316LastLaser::EndLaser() {
     atn::EffectManager::instance_->GroupClear(this, 101, 0);
     ClearCounter();
-    mActionMode = 9;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_LASER_END;
+    SetControlMode(CONTROL_MODE_ACTION);
     atn::eff::nbEffGroup(this, 102);
     atn::EffectManager::instance_->PlayEfp(mSk043eEfp, &mModel, 1.0f);
     mLaserTrace.mActive = 0;
@@ -316,8 +319,8 @@ void Em316LastLaser::ClearCounter() {
 
 void Em316LastLaser::StartDefaultMode() {
     ClearCounter();
-    mActionMode = 0;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_NORMAL;
+    SetControlMode(CONTROL_MODE_ACTION);
     atn::EffectManager::instance_->GroupClear(this, 1000, 0);
     atn::EffectManager::instance_->GroupClear(this, 101, 0);
     atn::EffectManager::instance_->GroupClear(this, 102, 0);
@@ -325,8 +328,8 @@ void Em316LastLaser::StartDefaultMode() {
 
 void Em316LastLaser::StartLaser() {
     ClearCounter();
-    StoreActionMode(8);
-    SetControlMode(3);
+    StoreActionMode(ACTION_MODE_LASER);
+    SetControlMode(CONTROL_MODE_ACTION);
     atn::EffectManager::GetInstance()->SetGroup(this, 101);
     atn::EffectManager::GetInstance()->PlayEfp(mSk043dEfp, &mModel, 1);
     atn::Vector3 direction = mTarget->GetPosition() - mPosition;

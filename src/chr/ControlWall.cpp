@@ -23,7 +23,7 @@ namespace chr {
 
 ControlWallUp::ControlWallUp(CharaTask* owner, const atn::Vector3& position, const atn::Vector3& direction)
     : ControlMoveCursor(owner), mMoveTimer(15.0f), mTimer(300.0f), mSlashNext(false), mUnk4D(false), mCanceled(false), mSlashTarget(0) {
-    mOwner->SetCtrlModeSub(0xF);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_WALL_UP);
     atn::Model* model = mOwner->GetModel();
     mDirection = direction;
     mDirection.y = 0.0f;
@@ -171,7 +171,7 @@ int ControlWallDown::Execute() {
     float rate = MIN(1.0f, model->GetMotionFrame(0) / model->GetMotionEndFrame(0));
     mOwner->SetPosition(atn::Lerp(mStartPosition, mGoalPosition, rate));
     if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
-        if (mOwner->mPrevCtrlMode == 2) {
+        if (mOwner->mPrevCtrlMode == CharaTask::CONTROL_MODE_AI) {
             mOwner->ClearAiAction(0, 1, 1, 1);
         }
         result = 1;
@@ -185,7 +185,7 @@ void ControlWallDown::Cancel() {
 
 ControlWallSlash::ControlWallSlash(CharaTask* owner, const atn::Vector3& target, const atn::Vector3* goal)
     : ControlBase(owner), mTimer(26.0f), mHitDone(0), mHasReturnPosition(goal != 0) {
-    mOwner->SetCtrlModeSub(0xB);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_WALL_SLASH);
     atn::Model* model = mOwner->GetModel();
     mStartPosition = mOwner->GetPosition();
     mTargetPosition = target;

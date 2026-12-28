@@ -21,12 +21,11 @@ namespace chr {
 
 static const char* const sHitSeNames[] = {"SE_BTCOM_016", "SE_BTCOM_017", "SE_BTCOM_018", 0};
 
-// Motion numbers and values of CharaTask::mCtrlModeSub that depend on a condition, names descriptive.
+// Motion numbers that depend on a condition, names descriptive.
 enum { MOTION_DAMAGE_A = 0x33, MOTION_DAMAGE_B = 0x34, MOTION_GUARDED_A = 0x1DD, MOTION_GUARDED_B = 0x1DE };
-enum { ACTION_GUARDED = 0x15, ACTION_DAMAGE = 0x16 };
 
 ControlDamage::ControlDamage(CharaTask* owner, const atn::Vector3& direction, int motionNo) : ControlBase(owner) {
-    mOwner->mCtrlModeSub = 0x16;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_DAMAGE;
     atn::Model& model = mOwner->mModel;
     atn::Vector3 normal = direction.GetNormalize();
     atn::Vector3 velocity(direction);
@@ -90,7 +89,7 @@ int ControlDamage::Execute() {
 
 ControlGuard::ControlGuard(CharaTask* owner, const atn::Vector3& direction, CharaTask* attacker, float speed)
     : ControlBase(owner), mUnk14(attacker) {
-    mOwner->mCtrlModeSub = 0x14;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_GUARD;
     atn::Model& model = mOwner->mModel;
     atn::Vector3 velocity = direction * speed;
     velocity.y *= 0.0f;
@@ -121,7 +120,7 @@ int ControlGuard::Execute() {
 }
 
 ControlAvoid::ControlAvoid(CharaTask* owner, const atn::Vector3& direction) : ControlBase(owner) {
-    mOwner->mCtrlModeSub = 0x40;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_AVOID;
     atn::Model& model = mOwner->mModel;
     mOwner->StopMove();
     if (direction.GetSquareLength() > 0.0001f) {
@@ -150,10 +149,10 @@ int ControlAvoid::Execute() {
 ControlKnockdown::ControlKnockdown(CharaTask* owner, const atn::Vector3& direction, int motionNo, int b)
     : ControlBase(owner), mStepFrame(0), mStep(0), mPushEndFrame(999999.0f), mHitGimmick(b), mCheckWall(1), mCheckWater(1) {
     int fromUnk72 = 0;
-    if (owner->mCtrlModeSub == 0x72) {
+    if (owner->mCtrlModeSub == CharaTask::CTRL_SUB_THROWN_AWAY) {
         fromUnk72 = 1;
     }
-    owner->mCtrlModeSub = 0x17;
+    owner->mCtrlModeSub = CharaTask::CTRL_SUB_KNOCKDOWN;
     atn::Model& model = *mOwner->GetModel();
     atn::Vector3 velocity(direction);
     velocity.y *= 0.3f;
@@ -174,7 +173,7 @@ ControlKnockdown::ControlKnockdown(CharaTask* owner, const atn::Vector3& directi
         int no = rand() % 3;
         if (fromUnk72) {
             model.SetMotion(0, 0x30, 0.0f, 0, 0, 0.1f, 1);
-        } else if ((mOwner->mStatus.mCondition & 0x20) == 0x20) {
+        } else if ((mOwner->mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
             if (model.GetMotion(0x2E + no) != 0) {
                 model.SetMotion(0, 0x2E + no, 0.0f, 0, 0, 0.1f, 1);
             } else {
@@ -211,9 +210,10 @@ ControlKnockdown::ControlKnockdown(CharaTask* owner, const atn::Vector3& directi
         }
     }
     if (GameVoice::instance_ != 0 && !mOwner->mRemote) {
-        if ((mOwner->mStatus.mCondition & 0x20) == 0x20) {
+        if ((mOwner->mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
             GameVoice::instance_->PlayBattleVoice(owner, 0xA, 0, 1.0f, 10.0f);
-            if (mOwner->mType == 0 && GameTask::instance_ != 0 && !GameTask::instance_->GetGlobalFlag(0xB6)) {
+            if (mOwner->mType == CharaTask::TYPE_PLAYER && GameTask::instance_ != 0 &&
+                !GameTask::instance_->GetGlobalFlag(0xB6)) {
                 GameTask::instance_->SetGlobalFlag(0xB6, 1, 0);
             }
         } else if (rand() % 2 == 0) {
@@ -379,7 +379,7 @@ void ControlKnockdown::Cancel() {
 }
 
 ControlGetUp::ControlGetUp(CharaTask* owner) : ControlBase(owner) {
-    mOwner->mCtrlModeSub = 0x1B;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_GET_UP;
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;
     model.SetMotionWeight(0, 1.0f);
@@ -399,7 +399,7 @@ int ControlGetUp::Execute() {
     int result = 0;
     if (mOwner->mModel.GetMotionFrame(0) >= mOwner->mModel.GetMotionEndFrame(0)) {
         result = 1;
-        if (mOwner->mType == 0 && gManager2 != 0 && gManager2->mMode540 != 2) {
+        if (mOwner->mType == CharaTask::TYPE_PLAYER && gManager2 != 0 && gManager2->mMode540 != 2) {
             gManager2->fn_804DA694();
         }
     }
@@ -408,7 +408,7 @@ int ControlGetUp::Execute() {
 }
 
 ControlRevival::ControlRevival(CharaTask* owner, int time) : ControlBase(owner), mTimer(time) {
-    mOwner->mCtrlModeSub = 0x1C;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_REVIVAL;
     mOwner->mModel.SetMotionSpeed(0, 0.0f);
 }
 
@@ -423,7 +423,7 @@ int ControlRevival::Execute() {
 }
 
 boost::function<void()> ControlRevival::GetNextFunc() const {
-    if (mOwner->mType != 0 && mOwner->mPrevCtrlMode != 7) {
+    if (mOwner->mType != CharaTask::TYPE_PLAYER && mOwner->mPrevCtrlMode != CharaTask::CONTROL_MODE_POINT_MOVE) {
         return DoubleFunction(boost::bind(&CharaTask::ResetControl, mOwner, false, false, false),
                               boost::bind(&CharaTask::StartGetUp, mOwner));
     }
@@ -437,7 +437,7 @@ void ControlRevival::UpdateMotionCallback() {
 }
 
 ControlRevivalSkelton::ControlRevivalSkelton(CharaTask* owner, int time) : ControlBase(owner), mUnk08(time) {
-    mOwner->mCtrlModeSub = 0x1C;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_REVIVAL;
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;
     model.SetMotionWeight(0, 1.0f);
@@ -463,7 +463,7 @@ boost::function<void()> ControlRevivalSkelton::GetNextFunc() const {
 void ControlRevivalSkelton::Cancel() { mOwner->mColliCapsule.SetFlags(1); }
 
 ControlFallDead::ControlFallDead(CharaTask* owner, const atn::Vector3& newRotation) : ControlBase(owner) {
-    mOwner->mCtrlModeSub = 0x3B;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_FALL_DEAD;
     atn::Model& model = mOwner->mModel;
     mTimer = 45;
     mDirection.Set(0.0f, 0.0f, 1.0f);
@@ -556,14 +556,14 @@ int ControlFallDead::IsEnd() const {
 }
 
 ControlGuarded::ControlGuarded(CharaTask* owner, int a) : ControlBase(owner), mUnk08(a) {
-    owner->mCtrlModeSub = a ? ACTION_DAMAGE : ACTION_GUARDED;
+    owner->mCtrlModeSub = a ? CharaTask::CTRL_SUB_DAMAGE : CharaTask::CTRL_SUB_GUARDED;
     atn::Model& model = mOwner->mModel;
     mOwner->StopMove();
     model.mActiveSetNum = 1;
     model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, a ? MOTION_GUARDED_A : MOTION_GUARDED_B, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
-    if (mOwner->mType != 2) {
+    if (mOwner->mType != CharaTask::TYPE_ENEMY) {
         atn::SE::Play(sHitSeNames[0], mOwner->mPosition, 1.0f, 0, -1);
     }
 }
@@ -584,7 +584,7 @@ int ControlGuarded::Execute() {
 
 ControlDamageLastOne::ControlDamageLastOne(CharaTask* owner, const atn::Vector3& direction, int type)
     : ControlBase(owner), mKind(type) {
-    mOwner->mCtrlModeSub = 0x8E;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_DAMAGE_LAST_ONE;
     atn::Model& model = mOwner->mModel;
     atn::Vector3 normal = direction.GetNormalize();
     atn::Vector3 velocity(direction);

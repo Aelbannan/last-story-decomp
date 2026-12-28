@@ -14,7 +14,7 @@ void AttackInfo::Clear() {
     mTime = 0;
     mArmsCategory = 3;
     mDamageSphereNo = -1;
-    mKind = 4;
+    mKind = KIND_NONE;
     mIsGuarded = 0;
     mIsDamagePopupShown = 1;
     mIgnoreFlags = 0;
@@ -23,7 +23,7 @@ void AttackInfo::Clear() {
     mAttackPowerRate = 1.0f;
     mUnk60 = 1.0f;
     mResult.Clear();
-    mEffectKind = 3;
+    mEffectKind = EFFECT_KIND_NONE;
     mHitEffectType = 2;
     mIsHateAdded = 0;
     mIsPopupShown = 0;

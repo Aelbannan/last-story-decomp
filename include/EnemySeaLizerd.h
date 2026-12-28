@@ -16,6 +16,9 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class EnemySeaLizerd : public EnemyTask {
 public:
+    // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
+    enum { ACTION_MODE_JUMP_BEHIND = 6, ACTION_MODE_THROW = 7 };
+
     EnemySeaLizerd(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~EnemySeaLizerd() {}                    // slot 0  0x8035598C

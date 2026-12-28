@@ -14,6 +14,14 @@
 // effect has the name of its file.
 class Em202_01_BSpider : public EnemyTask {
 public:
+    // Values of mActionMode from 6 on. Names descriptive, the same attacks as in Em202Spider; 7 and 9 have no code of
+    // their own.
+    enum {
+        ACTION_MODE_CROW = 6, ACTION_MODE_JUMP_ATTACK = 7, ACTION_MODE_TACKLE = 8, ACTION_MODE_JUMP = 9,
+        ACTION_MODE_NEEDLE = 10, ACTION_MODE_TURN = 11, ACTION_MODE_MOVE_TO_POINT = 12, ACTION_MODE_GUARDED = 13,
+        ACTION_MODE_STUN = 14
+    };
+
     Em202_01_BSpider(atn::Task* parent, int charaId);
 
     virtual ~Em202_01_BSpider();                    // slot 0  0x8026FDD0

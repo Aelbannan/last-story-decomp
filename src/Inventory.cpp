@@ -279,7 +279,8 @@ int Inventory::AddTreasureBoxItem(int treasureId, int showMessage, int index, co
             } else {
                 int id = treasure.mItemId;
                 int itemNum = treasure.mNum;
-                if (item->mUseType == 3 || (item->mFlags & 0x100) == 0x100) {
+                if (item->mUseType == 3 ||
+                    (item->mFlags & db::Skill::FLAG_INSTANT_CONDITION) == db::Skill::FLAG_INSTANT_CONDITION) {
                     // A trap: its skill hits the first player.
                     PlayerTask* target = PlayerManager::instance_->GetCharaTop();
                     const db::Skill* skill = item->mSkillId > 0 ? db::GetSkill(item->mSkillId) : 0;
@@ -287,7 +288,8 @@ int Inventory::AddTreasureBoxItem(int treasureId, int showMessage, int index, co
                         Battle::ApplyResult result;
                         Battle::ApplySkillChara(&result, skill, target, target, 0, Battle::gNullFactor, 0, 0);
                         BattleTask* battle = BattleTask::instance_;
-                        if (battle != 0 && (skill->mFlags & 0x80000) != 0x80000 &&
+                        if (battle != 0 &&
+                            (skill->mFlags & db::Skill::FLAG_NO_DAMAGE_POPUP) != db::Skill::FLAG_NO_DAMAGE_POPUP &&
                             (gManager2 == 0 || (skill->mId != 6004 && skill->mId != 20428))) {
                             battle->PopupDamage(result, target->GetChantCountPos(), target, target, 0, 0);
                         }

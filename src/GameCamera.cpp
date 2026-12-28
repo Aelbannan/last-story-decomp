@@ -136,7 +136,8 @@ static inline int GetFloor(const atn::Vector3& position) {
 // 0x8037D8B8
 GameCamera::GameCamera()
     : mCamera(atn::Camera::CAM_TYPE_0, atn::Camera::CAM_PROJECTION_0),
-      mDrawCamera(atn::Camera::CAM_TYPE_0, atn::Camera::CAM_PROJECTION_0), mDrawDebugInfo(0), mIsRollBack(0), mMode(0),
+      mDrawCamera(atn::Camera::CAM_TYPE_0, atn::Camera::CAM_PROJECTION_0), mDrawDebugInfo(0), mIsRollBack(0),
+      mMode(MODE_DEFAULT),
       mMapMode(0), mModeFrame(0), mTarget(0), mIsTurning(0), mTurnFrame(0), mTurnTarget(0.0f, 0.0f, 0.0f),
       mTurnStartTarget(0.0f, 0.0f, 0.0f), mTurnOnly(0), mInterpCount(0), mSavedPosition(0.0f, 0.0f, 0.0f), mUnk890(0.0f, 0.0f, 0.0f),
       mCollisionFrame(0), mBirdViewRotationY(3.1415927f), mBirdViewTarget(0.0f, 0.0f, 0.0f), mUnk8B0(0.0f, 0.0f, 0.0f),
@@ -911,7 +912,7 @@ void GameCamera::UpdateDefault(const CharaTask* player) {
         x = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_2, 0);
         y = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_3, 0);
     }
-    if (gManager2 && player->GetActionMode() == 2 && player->IsControlEnd()) {
+    if (gManager2 && player->GetActionMode() == CharaTask::ACTION_MODE_DEAD && player->IsControlEnd()) {
         x += atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0);
         y += atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_1, 0);
     }
@@ -1014,7 +1015,7 @@ void GameCamera::UpdateDefault(const CharaTask* player) {
     position = direction + target;
 
     // The camera moves with a special attack.
-    if (player->mCtrlMode == 6 && player->mCtrlModeSub == 0x4B) {
+    if (player->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM && player->mCtrlModeSub == CharaTask::CTRL_SUB_THRUST) {
         atn::Vector3 move = mThrustOffset;
         move.Transform(atn::RotMatrix('y', mThrustRate * atn::math::DegreeToRadian(150.0f)));
         move += move * (0.5f * mThrustRate);
@@ -1364,7 +1365,7 @@ void GameCamera::UpdateShoot(const CharaTask* player) {
     if (++mModeFrame < 0) {
         return;
     }
-    if (mTurnOnly || player->mCtrlMode == 5) {
+    if (mTurnOnly || player->mCtrlMode == CharaTask::CONTROL_MODE_LOCK) {
         if (mIsTurning) {
             UpdateTurn(mShootParam);
         }
@@ -1416,7 +1417,8 @@ void GameCamera::UpdateShoot(const CharaTask* player) {
     TurnTarget(mAimSpeedY, target, position, side, mCrouchParam, zoom, y, rate);
 
     // Turns to the target that the player aims at.
-    if (player->mCtrlMode == 6 && player->mCtrlModeSub == 29 && BattleTask::instance_ &&
+    if (player->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM && player->mCtrlModeSub == CharaTask::CTRL_SUB_CHANT &&
+        BattleTask::instance_ &&
         Config::instance_->mKeyInput.Press(0x24)) {
         mTurnChara = BattleTask::instance_->FindAimTarget(player, position, direction, 1, 1000000.0f,
                                                           0.3f * (float)M_PI);
@@ -1556,7 +1558,7 @@ void GameCamera::UpdateCrouch(const CharaTask* player) {
     if (++mModeFrame < 0) {
         return;
     }
-    if (mTurnOnly || player->mCtrlMode == 5) {
+    if (mTurnOnly || player->mCtrlMode == CharaTask::CONTROL_MODE_LOCK) {
         if (mIsTurning) {
             UpdateTurn(mCrouchParam);
         }
@@ -1604,14 +1606,14 @@ void GameCamera::UpdateCrouch(const CharaTask* player) {
     y = MIN(1.0f, MAX(-1.0f, y));
 
     int disabled = 0;
-    if (player->mCtrlMode == 6) {
+    if (player->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM) {
         switch (player->mCtrlModeSub) {
-            case 30:
+            case CharaTask::CTRL_SUB_MAGIC:
                 if (player->GetControl() && static_cast<chr::ControlMagic*>(player->GetControl())->IsMagicStarted()) {
                     disabled = 1;
                 }
                 break;
-            case 31:
+            case CharaTask::CTRL_SUB_MAGIC_END:
                 disabled = 1;
                 break;
         }
@@ -1625,7 +1627,8 @@ void GameCamera::UpdateCrouch(const CharaTask* player) {
     TurnTarget(mAimSpeedY, target, position, side, mCrouchParam, zoom, y, rate);
 
     // Turns to the target that the player aims at.
-    if (player->mCtrlMode == 6 && player->mCtrlModeSub == 29 && BattleTask::instance_ &&
+    if (player->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM && player->mCtrlModeSub == CharaTask::CTRL_SUB_CHANT &&
+        BattleTask::instance_ &&
         Config::instance_->mKeyInput.Press(0x24)) {
         mTurnChara = BattleTask::instance_->FindAimTarget(player, position, direction, 1, 1000000.0f,
                                                           0.3f * (float)M_PI);
@@ -1783,7 +1786,8 @@ void GameCamera::UpdateChant(const CharaTask* player) {
     if (!Config::Order()->mUnk040) {
         aim = (player->GetSkillTargetPosition() + player->mPosition) * 0.5f;
     }
-    if (player->mCtrlMode == 6 && player->mCtrlModeSub == 14) {
+    if (player->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
+        player->mCtrlModeSub == CharaTask::CTRL_SUB_CHARGE_ATTACK) {
         aim += player->GetFront() * 10.0f;
     }
     target += (aim - target) * mChantParam.mMoveSpeed;
@@ -1961,11 +1965,11 @@ void GameCamera::UpdateWallUp(const CharaTask* player) {
     float offsetZ = mWallUpParam.mOffsetZ;
     float speed = mChantParam.mMoveSpeed;
     switch (player->mCtrlModeSub) {
-        case 15:
+        case CharaTask::CTRL_SUB_WALL_UP:
             front = -front;
             offset = (player->mSkillPlace.mTarget - mUnk890) * 0.3f;
             break;
-        case 11: {
+        case CharaTask::CTRL_SUB_WALL_SLASH: {
             offsetX *= 1.0f - MIN(0.9f, 2.5f * player->mModel.GetMotionFrame(0) / player->mModel.GetMotionEndFrame(0));
             float height = atn::Lerp(offsetY, 50.0f, MIN(1.0f, player->mModel.GetMotionFrame(0) / 10.0f));
             offsetY = height * (1.0f + MIN(0.5f, 2.0f * MAX(0.0f, player->mModel.GetMotionFrame(0) - 10.0f) / (player->mModel.GetMotionEndFrame(0) - 10.0f)));
@@ -1973,7 +1977,7 @@ void GameCamera::UpdateWallUp(const CharaTask* player) {
             speed = 1.0f;
             break;
         }
-        case 16:
+        case CharaTask::CTRL_SUB_WALL_DOWN:
             offsetZ *= 1.0f - MIN(0.9f, 2.0f * player->mModel.GetMotionFrame(0) / player->mModel.GetMotionEndFrame(0));
             speed = 0.3f;
             break;
@@ -2587,7 +2591,8 @@ void GameCamera::StartChant(const CharaTask* player) {
 // 0x8038C070
 void GameCamera::StartBirdView(const CharaTask* player) {
     int frame = 45;
-    if (!GameTask::instance_ || GameTask::instance_->mState == 7 || GameTask::instance_->mState == 14) {
+    if (!GameTask::instance_ || GameTask::instance_->mState == GameTask::STATE_REPLAY ||
+        GameTask::instance_->mState == GameTask::STATE_BATTLE_VIEW) {
         frame = 10;
     }
     if (mModeFrame == 0) {
@@ -3104,7 +3109,7 @@ void GameCamera::SetModeParam(const Param& param, int mode) {
         break;
     case MODE_FIX_ROT_Y:
         if (mMode == mode) {
-            mPrevMode = 0;
+            mPrevMode = MODE_DEFAULT;
             mModeFrame = 0;
         }
         mFixRotYParam = param;
@@ -3124,14 +3129,14 @@ void GameCamera::CheckModeChange(const CharaTask* player) {
             }
         } else if (player->GetCrouch()) {
             SetMode(MODE_CROUCH);
-        } else if (player->GetCtrlMode() == 6) {
+        } else if (player->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM) {
             switch (player->GetCtrlModeSub()) {
-                case 13:
-            case 33:
-            case 34:
+                case CharaTask::CTRL_SUB_CHARGE:
+            case CharaTask::CTRL_SUB_CANNON_TARGET:
+            case CharaTask::CTRL_SUB_CANNON_THROW:
                     SetMode(MODE_CHANT);
                     break;
-            case 14: {
+            case CharaTask::CTRL_SUB_CHARGE_ATTACK: {
                     float frame = player->GetModel()->GetMotionFrame(0);
                     float endFrame = player->GetModel()->GetMotionEndFrame(0);
                     Param param = mDefaultParam;
@@ -3147,42 +3152,42 @@ void GameCamera::CheckModeChange(const CharaTask* player) {
                     StartRollBack(0, 0, -1.0f);
                     break;
                 }
-            case 29:
+            case CharaTask::CTRL_SUB_CHANT:
                     if (player->GetControl() && player->GetControl()->IsCameraCursor()) {
                         SetMode(MODE_CROUCH);
                     } else {
                         SetMode(MODE_CHANT);
                     }
                     break;
-            case 30:
-            case 31:
+            case CharaTask::CTRL_SUB_MAGIC:
+            case CharaTask::CTRL_SUB_MAGIC_END:
                     if (player->GetSkill() && player->GetSkill()->mUnk02 == 4) {
                         RestoreMode();
                     }
                     break;
-            case 11:
-            case 15:
-            case 16:
+            case CharaTask::CTRL_SUB_WALL_SLASH:
+            case CharaTask::CTRL_SUB_WALL_UP:
+            case CharaTask::CTRL_SUB_WALL_DOWN:
                     SetMode(MODE_7);
                     break;
-            case 8:
-            case 24:
-            case 25:
-            case 26:
-            case 27:
-            case 41:
-            case 58:
-            case 84:
+            case CharaTask::CTRL_SUB_SWAP_ATTACK:
+            case CharaTask::CTRL_SUB_DUCK_UNDER_A:
+            case CharaTask::CTRL_SUB_DUCK_UNDER_B:
+            case CharaTask::CTRL_SUB_DUCK_JOIST:
+            case CharaTask::CTRL_SUB_GET_UP:
+            case CharaTask::CTRL_SUB_CONSTRICT:
+            case CharaTask::CTRL_SUB_CLIFFHANG:
+            case CharaTask::CTRL_SUB_LADDER:
                     RestoreMode();
                     StartRollBack(0, 1, -1.0f);
                     break;
-            case 23:
+            case CharaTask::CTRL_SUB_KNOCKDOWN:
                     RestoreMode();
-                    if (player->GetActionMode() != 2 || !player->IsControlEnd()) {
+                    if (player->GetActionMode() != CharaTask::ACTION_MODE_DEAD || !player->IsControlEnd()) {
                         StartRollBack(0, 0, -1.0f);
                     }
                     break;
-            case 40: {
+            case CharaTask::CTRL_SUB_ALLEY_WAY: {
                     Param param = mDefaultParam;
                     param.mOffsetX = 0.0f;
                     mActionParamChange.Start(2, param, 0.1f);
@@ -3191,37 +3196,37 @@ void GameCamera::CheckModeChange(const CharaTask* player) {
                     StartRollBack(0, 0, -1.0f);
                     break;
                 }
-            case 4:
-            case 48:
-            case 50: {
+            case CharaTask::CTRL_SUB_ATTACK:
+            case CharaTask::CTRL_SUB_STONE:
+            case CharaTask::CTRL_SUB_PARALYZED: {
                     RestoreMode();
                     const SetConfig::CameraConfig& config = SetConfig::GetInstance()->GetCamera();
                     StartRollBack(0, 0, config.mAttackTurnSpeed);
                     break;
                 }
-            case 113:
-            case 115:
+            case CharaTask::CTRL_SUB_THROWN:
+            case CharaTask::CTRL_SUB_THROWN_AVOID:
                     SetMode(MODE_13);
                     break;
-            case 76:
+            case CharaTask::CTRL_SUB_THRUST_FOR_CRAB:
                     SetMode(MODE_14);
                     break;
-            case 77:
+            case CharaTask::CTRL_SUB_THRUST_FOR_KRAKEN:
                     SetMode(MODE_15);
                     break;
-            case 81:
+            case CharaTask::CTRL_SUB_THRUST_FOR_GHOUL:
                     SetMode(MODE_20);
                     StartRollBack(1, 1, -1.0f);
                     break;
-            case 110:
-            case 111:
-            case 112:
+            case CharaTask::CTRL_SUB_MAT_HOLD:
+            case CharaTask::CTRL_SUB_MAT_HOLD_DAMAGE:
+            case CharaTask::CTRL_SUB_MAT_HOLD_RELEASE:
                     RestoreMode();
                     StartRollBack(1, 1, -1.0f);
                     break;
-            case 9:
-            case 10:
-            case 95: {
+            case CharaTask::CTRL_SUB_MULTI_ATTACK:
+            case CharaTask::CTRL_SUB_GUARD_COUNTER:
+            case CharaTask::CTRL_SUB_BREAK_ARMOR: {
                     Param param = mDefaultParam;
                     param.mAngleOfView *= 0.7f;
                     mActionParamChange.Start(3, param, 0.1f);
@@ -3230,7 +3235,7 @@ void GameCamera::CheckModeChange(const CharaTask* player) {
                     StartRollBack(0, 0, -1.0f);
                     break;
                 }
-            case 141: {
+            case CharaTask::CTRL_SUB_ATTACK_LAST_ONE: {
                     float frame = player->GetModel()->GetMotionFrame(0);
                     float endFrame = player->GetModel()->GetMotionEndFrame(0);
                     Param param = mDefaultParam;
@@ -3288,7 +3293,7 @@ void GameCamera::CheckModeChange(const CharaTask* player) {
                     StartRollBack(0, 1, -1.0f);
                     break;
                 }
-            case 121: {
+            case CharaTask::CTRL_SUB_RIDE: {
                     Param param = mDefaultParam;
                     param.mLength = 45.0f;
                     param.mRollSpeed = 0.3f;
@@ -3299,7 +3304,7 @@ void GameCamera::CheckModeChange(const CharaTask* player) {
                     RestoreMode();
                     break;
                 }
-            case 138: {
+            case CharaTask::CTRL_SUB_RIDE_BEAST: {
                     Param param = mDefaultParam;
                     param.mLength = 45.0f;
                     param.mRollSpeed = 0.3f;
@@ -3310,7 +3315,7 @@ void GameCamera::CheckModeChange(const CharaTask* player) {
                     RestoreMode();
                     break;
                 }
-            case 132: {
+            case CharaTask::CTRL_SUB_OVERDRIVE: {
                     Param param = mDefaultParam;
                     if (player->GetModel()->GetMotionFrame(0) < 22.0f) {
                         param.mLength *= 0.6f;
@@ -3343,7 +3348,7 @@ void GameCamera::CheckModeChange(const CharaTask* player) {
                     StartRollBack(0, 0, -1.0f);
                     break;
                 }
-            case 129:
+            case CharaTask::CTRL_SUB_BREAK_OPEN:
                     break;
                 default:
                     RestoreMode();

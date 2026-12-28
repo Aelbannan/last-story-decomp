@@ -16,7 +16,7 @@ namespace chr {
 
 ControlJumpAt::ControlJumpAt(CharaTask* owner, const atn::Vector3& position, CharaTask* target)
     : ControlBase(owner), mStartPosition(position), mTarget(target) {
-    mOwner->SetCtrlModeSub(0x7B);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_JUMP_AT);
     mOwner->mColliCapsule.ClearFlags(1);
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);
@@ -62,7 +62,8 @@ int ControlGrapple::Execute() {
         mHeldChara->StartDamageReaction(direction, -1);
         return 1;
     }
-    if (mHeldChara->mCtrlMode != 6 || mHeldChara->mCtrlModeSub != 0x7D) {
+    if (mHeldChara->mCtrlMode != CharaTask::CONTROL_MODE_PROGRAM ||
+        mHeldChara->mCtrlModeSub != CharaTask::CTRL_SUB_GRAPPLED) {
         return 1;
     }
     return 0;
@@ -75,7 +76,7 @@ boost::function<void()> ControlGrapple::GetNextFunc() const {
 }
 
 ControlGrappled::ControlGrappled(CharaTask* owner, CharaTask* a) : ControlBase(owner), mHolder(a), mRestSwingCount(60) {
-    mOwner->SetCtrlModeSub(0x7D);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_GRAPPLED);
     mOwner->ClearChant();
     if (mOwner->GetCrouch() != 0) {
         mOwner->SetCrouch(0);
@@ -114,7 +115,7 @@ int ControlGrappled::Execute() {
         mHolder->StartDamageReaction(direction, -1);
         return 1;
     }
-    if (mHolder->mCtrlMode != 6 || mHolder->mCtrlModeSub != 0x7C) {
+    if (mHolder->mCtrlMode != CharaTask::CONTROL_MODE_PROGRAM || mHolder->mCtrlModeSub != CharaTask::CTRL_SUB_GRAPPLE) {
         return 1;
     }
     return 0;
@@ -161,7 +162,7 @@ int ControlGrappleThrown::Execute() {
 }
 
 ControlGrappledThrow::ControlGrappledThrow(CharaTask* owner, CharaTask* a) : ControlBase(owner), mUnk08(a) {
-    mOwner->SetCtrlModeSub(0x7F);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_GRAPPLED_THROW);
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);

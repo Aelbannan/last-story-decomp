@@ -38,22 +38,22 @@ inline void Em202_01_BSpider::StopEffects() {
 
 inline void Em202_01_BSpider::StartWait() {
     ResetAction();
-    mActionMode = 0;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_NORMAL;
+    SetControlMode(CONTROL_MODE_ACTION);
     StopEffects();
 }
 
 inline void Em202_01_BSpider::StartStun() {
     ResetAction();
-    mActionMode = 14;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_STUN;
+    SetControlMode(CONTROL_MODE_ACTION);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 0.0f);
     mModel.SetMotion(0, 2, 0.0f, 1, 1, 0.1f, 1);
     atn::eff::nbEffGroup(this, 200);
     atn::EffectManager::instance_->PlayEfp(mSc00301bEfp, &mModel, 1.0f);
-    BattleTask::Order()->PopupCondition(GetCapsuleCenter(), 0x80);
+    BattleTask::Order()->PopupCondition(GetCapsuleCenter(), CharaStatus::COND_PARALYSIS);
 }
 
 inline float Em202_01_BSpider::GetDistance(const CharaTask* target) const {
@@ -70,7 +70,7 @@ Em202_01_BSpider::Em202_01_BSpider(atn::Task* parent, int charaId)
         sPointPositions[i] = GameTask::instance_->GetScene()->FindMovePoint(POINT_IDS[i])->mPosition;
     }
     mMoveSpeed = 0.5f;
-    mCtrlMode = 3;
+    mCtrlMode = CONTROL_MODE_ACTION;
     for (int i = 0; i < 6; i++) {
         sPointUsed[i] = 0;
     }
@@ -86,18 +86,18 @@ Em202_01_BSpider::~Em202_01_BSpider() {}
 bool Em202_01_BSpider::Query() {
     if (!IsLoading() && (mGimmick == 0 || mGimmick->IsQueriedTask()) && !mSk002bEff.IsLoading() &&
         !mUc001Efp.IsLoading() && !mSk002dEfp.IsLoading() && !mUc007Efp.IsLoading() && !mSc00301bEfp.IsLoading()) {
-        mStatus.mImmuneCondition |= 0x40;
-        mStatus.mImmuneCondition |= 0x80;
-        mStatus.mImmuneCondition |= 0x100;
-        mStatus.mImmuneCondition |= 0x10000;
-        mStatus.mImmuneCondition |= 0x8;
-        mStatus.mImmuneCondition |= 0x10;
-        mStatus.mImmuneCondition |= 0x200;
-        mStatus.mImmuneCondition |= 0x4000;
-        mStatus.mImmuneCondition |= 0x8000;
-        mStatus.mImmuneCondition |= 0x800000;
-        mStatus.mImmuneCondition |= 0x1000000;
-        mStatus.mImmuneCondition |= 0x2000000;
+        mStatus.mImmuneCondition |= CharaStatus::COND_STONE;
+        mStatus.mImmuneCondition |= CharaStatus::COND_PARALYSIS;
+        mStatus.mImmuneCondition |= CharaStatus::COND_SHADE;
+        mStatus.mImmuneCondition |= CharaStatus::COND_CHARM;
+        mStatus.mImmuneCondition |= CharaStatus::COND_SLOW;
+        mStatus.mImmuneCondition |= CharaStatus::COND_SLEEP;
+        mStatus.mImmuneCondition |= CharaStatus::COND_WEAK_SLOW;
+        mStatus.mImmuneCondition |= CharaStatus::COND_DIZZY;
+        mStatus.mImmuneCondition |= CharaStatus::COND_BETOBETO;
+        mStatus.mImmuneCondition |= CharaStatus::COND_GATHERING_SLOW;
+        mStatus.mImmuneCondition |= CharaStatus::COND_STOP;
+        mStatus.mImmuneCondition |= CharaStatus::COND_SLIP;
         mMotionSpeeds *= 4.0f;
         mAttackCount = 2;
         if (mGimmick != 0) {
@@ -111,7 +111,7 @@ bool Em202_01_BSpider::Query() {
 
 void Em202_01_BSpider::LoopExecute() {
     mAIData.mPrevTarget = mAIData.mTarget;
-    if (mActionMode >= 10 && mActionMode <= 12) {
+    if (mActionMode >= ACTION_MODE_NEEDLE && mActionMode <= ACTION_MODE_MOVE_TO_POINT) {
         mUnk1454 = 0;
     } else {
         mUnk1454 = 1;
@@ -120,15 +120,15 @@ void Em202_01_BSpider::LoopExecute() {
     mAIData.mTarget = mTarget;
     mActionTimer++;
     if (mAIData.mBattleMode == 0 || mAIData.mTarget == 0) {
-        SetControlMode(3);
-        if (mActionMode == 2) {
+        SetControlMode(CONTROL_MODE_ACTION);
+        if (mActionMode == ACTION_MODE_DEAD) {
             ControlDead();
         } else {
             UpdateMove();
         }
     } else {
         switch (mActionMode) {
-            case 6:
+            case ACTION_MODE_CROW:
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     StartWait();
                 } else if (mModel.GetMotionFrame(0) >= 17.0f && mModel.GetMotionFrame(0) <= 22.0f) {
@@ -138,7 +138,7 @@ void Em202_01_BSpider::LoopExecute() {
                     BattleTask::instance_->Attack(0, 0, this, skill, hitId, 0.0f, 30, -1);
                 }
                 break;
-            case 8:
+            case ACTION_MODE_TACKLE:
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     StartWait();
                 } else if (mModel.GetMotionFrame(0) >= 12.0f && mModel.GetMotionFrame(0) <= 17.0f) {
@@ -147,10 +147,10 @@ void Em202_01_BSpider::LoopExecute() {
                     BattleTask::instance_->Attack(0, 0, this, skill, hitId, 0.0f, 30, -1);
                 }
                 break;
-            case 10:
+            case ACTION_MODE_NEEDLE:
                 UpdateNeedle();
                 break;
-            case 12:
+            case ACTION_MODE_MOVE_TO_POINT:
                 if (mPointMove.mIsStopped != 0) {
                     mMoveSpeed = 0.5f;
                     StartNeedle(mTarget);
@@ -158,24 +158,24 @@ void Em202_01_BSpider::LoopExecute() {
                     UpdateMove();
                 }
                 break;
-            case 2:
+            case ACTION_MODE_DEAD:
                 ControlDead();
                 break;
-            case 11:
+            case ACTION_MODE_TURN:
                 UpdateTurn();
                 break;
-            case 13:
+            case ACTION_MODE_GUARDED:
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     StartWait();
                 }
                 break;
-            case 14:
+            case ACTION_MODE_STUN:
                 if (mActionTimer >= 450) {
                     StartWait();
                 }
                 break;
             default:
-                if (mCtrlMode != 6 && mTarget != 0) {
+                if (mCtrlMode != CONTROL_MODE_PROGRAM && mTarget != 0) {
                     float distance = GetDistance(mTarget);
                     if (mAttackCount >= 2) {
                         mAttackCount = 0;
@@ -192,20 +192,20 @@ void Em202_01_BSpider::LoopExecute() {
                         }
                     }
                 }
-                if (mActionMode == 0) {
-                    if (mCtrlMode != 6) {
-                        if (mCtrlMode == 7) {
+                if (mActionMode == ACTION_MODE_NORMAL) {
+                    if (mCtrlMode != CONTROL_MODE_PROGRAM) {
+                        if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
                             if (mTarget != mPointMove.mTarget) {
                                 if (StartTurn(mTarget, 0)) {
                                     break;
                                 }
-                                SetControlMode(3);
+                                SetControlMode(CONTROL_MODE_ACTION);
                             }
                         } else {
                             if (StartTurn(mTarget, 0)) {
                                 break;
                             }
-                            mCtrlMode = 3;
+                            mCtrlMode = CONTROL_MODE_ACTION;
                             MoveToChara(mTarget, -1.0f, 0);
                         }
                     }
@@ -230,14 +230,14 @@ void Em202_01_BSpider::Draw() {
 }
 
 void Em202_01_BSpider::Damaged(AttackInfo& info, int a) {
-    if (mActionMode >= 9 && mActionMode <= 10) {
+    if (mActionMode >= ACTION_MODE_JUMP && mActionMode <= ACTION_MODE_NEEDLE) {
         info.mForce = atn::constant::VEC3_ZERO;
     }
-    if (!mStatus.IsDefenseDown() && mActionMode != 13 && info.mSkill->mType != 1) {
+    if (!mStatus.IsDefenseDown() && mActionMode != ACTION_MODE_GUARDED && info.mSkill->mType != db::Skill::TYPE_MAGIC) {
         bool guard = false;
         float dot = (info.mHitPosition - mPosition).Dot(GetFront());
         // The angle is in degrees here, but cos takes radians.
-        if (mActionMode >= 9 && mActionMode <= 10) {
+        if (mActionMode >= ACTION_MODE_JUMP && mActionMode <= ACTION_MODE_NEEDLE) {
             if (dot < -(float)cos(90.0)) {
                 guard = true;
             }
@@ -249,7 +249,7 @@ void Em202_01_BSpider::Damaged(AttackInfo& info, int a) {
             info.mIsGuarded = 1;
         }
     }
-    if (mActionMode == 14) {
+    if (mActionMode == ACTION_MODE_STUN) {
         info.mForce *= 0.0f;
     }
     float squareLength = info.mForce.GetSquareLength();
@@ -262,12 +262,12 @@ void Em202_01_BSpider::Damaged(AttackInfo& info, int a) {
 }
 
 void Em202_01_BSpider::DamagedSub(AttackInfo& info) {
-    if (mCtrlMode == 6 && (mCtrlModeSub == 0x16 || mCtrlModeSub == 0x17)) {
-        mActionMode = 0;
+    if (mCtrlMode == CONTROL_MODE_PROGRAM && (mCtrlModeSub == CTRL_SUB_DAMAGE || mCtrlModeSub == CTRL_SUB_KNOCKDOWN)) {
+        mActionMode = ACTION_MODE_NORMAL;
         ResetAction();
         StopEffects();
     }
-    if ((mStatus.mCondition & 0x20) == 0x20) {
+    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
         StartDeath();
     } else if (info.mSkill != 0 && info.mSkill->mId == 6033) {
         StartStun();
@@ -278,7 +278,7 @@ void Em202_01_BSpider::UpdateMove() {
     float distance = 0.0f;
     float rate = 1.0f;
     atn::Vector3 rotation(mRotation);
-    if (mCtrlMode == 7) {
+    if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         mPointMove.Update();
         atn::Vector3 move(mPointMove.mMoveVector);
         distance = move.GetLength();
@@ -291,7 +291,7 @@ void Em202_01_BSpider::UpdateMove() {
         atn::DirectionToRotation(move);
         mRotation.y = move.y;
         fn_801426A4(distance, rotation, mMoveSpeed * rate);
-    } else if (mCtrlMode == 6) {
+    } else if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         UpdateProgramControl();
     } else {
         fn_8013CB68(distance, rotation, mMoveSpeed * rate, 0);
@@ -300,9 +300,9 @@ void Em202_01_BSpider::UpdateMove() {
 
 void Em202_01_BSpider::StartGuarded(int a) {
     ResetAction();
-    mActionMode = 13;
-    SetControlMode(6);
-    mCtrlModeSub = 0x16;
+    mActionMode = ACTION_MODE_GUARDED;
+    SetControlMode(CONTROL_MODE_PROGRAM);
+    mCtrlModeSub = CTRL_SUB_DAMAGE;
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -375,7 +375,7 @@ void Em202_01_BSpider::UpdateTurn() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         switch (mAfterTurnAction) {
             case 0:
-                mActionMode = 0;
+                mActionMode = ACTION_MODE_NORMAL;
                 break;
             case 6:
                 StartAction6(mTurnTarget);
@@ -422,9 +422,9 @@ void Em202_01_BSpider::ControlDead() {
 void Em202_01_BSpider::StartAction6(CharaTask* target) {
     if (!StartTurn(target, 6)) {
         ResetAction();
-        mActionMode = 6;
-        SetControlMode(6);
-        mCtrlModeSub = 4;
+        mActionMode = ACTION_MODE_CROW;
+        SetControlMode(CONTROL_MODE_PROGRAM);
+        mCtrlModeSub = CTRL_SUB_ATTACK;
         mAttackCount++;
         atn::Vector3 position(target->mPosition);
         mRotation = atn::GetRotationFromDirection((position - mPosition).GetNormalize());
@@ -441,9 +441,9 @@ void Em202_01_BSpider::StartAction6(CharaTask* target) {
 void Em202_01_BSpider::StartAction8(CharaTask* target) {
     if (!StartTurn(target, 8)) {
         ResetAction();
-        mActionMode = 8;
-        SetControlMode(6);
-        mCtrlModeSub = 4;
+        mActionMode = ACTION_MODE_TACKLE;
+        SetControlMode(CONTROL_MODE_PROGRAM);
+        mCtrlModeSub = CTRL_SUB_ATTACK;
         mHitId = BattleTask::instance_->GetHitId();
         atn::Vector3 position(target->mPosition);
         mRotation = atn::GetRotationFromDirection((position - mPosition).GetNormalize());
@@ -460,9 +460,9 @@ void Em202_01_BSpider::StartAction8(CharaTask* target) {
 void Em202_01_BSpider::StartNeedle(CharaTask* target) {
     if (!StartTurn(target, 10)) {
         ResetAction();
-        mActionMode = 10;
-        SetControlMode(6);
-        mCtrlModeSub = 4;
+        mActionMode = ACTION_MODE_NEEDLE;
+        SetControlMode(CONTROL_MODE_PROGRAM);
+        mCtrlModeSub = CTRL_SUB_ATTACK;
         // Middle of the player and the friends that are alive.
         atn::Vector3 position;
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
@@ -508,7 +508,7 @@ void Em202_01_BSpider::StartMoveToPoint() {
     sPointUsed[index] = 1;
     mPointIndex = index;
     MoveToMovePoint(POINT_IDS[index], 2);
-    mActionMode = 12;
+    mActionMode = ACTION_MODE_MOVE_TO_POINT;
     mNeedleChargeFrame = 0;
     mMoveSpeed = 1.0f;
     mModel.ClearMotion(0, 0.0f);
@@ -519,7 +519,7 @@ void Em202_01_BSpider::StartMoveToPoint() {
 }
 
 int Em202_01_BSpider::StartTurn(CharaTask* target, int mode) {
-    if (mActionMode == 11) {
+    if (mActionMode == ACTION_MODE_TURN) {
         return 0;
     }
     mTurnStartRotation = mRotation.y;
@@ -531,7 +531,7 @@ int Em202_01_BSpider::StartTurn(CharaTask* target, int mode) {
     mTurnProgress = 0;
     mAfterTurnAction = mode;
     mTurnTarget = target;
-    mActionMode = 11;
+    mActionMode = ACTION_MODE_TURN;
     mModel.ClearMotion(0, 0.0f);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -541,7 +541,7 @@ int Em202_01_BSpider::StartTurn(CharaTask* target, int mode) {
 }
 
 void Em202_01_BSpider::StartDeath() {
-    if (mActionMode == 10 && mNeedleState == 1) {
+    if (mActionMode == ACTION_MODE_NEEDLE && mNeedleState == 1) {
         atn::EffectManager::instance_->GroupClear(this, 0, 0);
     }
     StopEffects();
@@ -549,7 +549,7 @@ void Em202_01_BSpider::StartDeath() {
     ClearBufferedSkills();
     ClearAiAction(0, 1, 1, 1);
     ClearChant();
-    mActionMode = 2;
+    mActionMode = ACTION_MODE_DEAD;
     mModel.ClearMotion(0, 0.0f);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;

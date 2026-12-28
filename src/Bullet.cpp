@@ -221,7 +221,8 @@ void Bullet::Execute() {
         return;
     }
     if (mDistance >= mParam.mSkill->mEffect.mDistance || (mParam.mDistanceMax > 1.0f && mDistance >= mParam.mDistanceMax)) {
-        if ((mParam.mSkill->mFlags & 0x10000) == 0x10000 || (mParam.mDistanceMax > 1.0f && mDistance >= mParam.mDistanceMax)) {
+        if ((mParam.mSkill->mFlags & db::Skill::FLAG_HIT_AT_END) == db::Skill::FLAG_HIT_AT_END ||
+            (mParam.mDistanceMax > 1.0f && mDistance >= mParam.mDistanceMax)) {
             atn::ColliEntry entry;
             entry.mPosition = entry.mContact = mPosition;
             entry.mContactNormal = entry.mNormal = -mVelocity.GetNormalize();
@@ -235,7 +236,7 @@ void Bullet::Execute() {
     mPosition += mVelocity * step;
     mDistance += mSpeed * step;
     if ((mParam.mSkill->mUnk02 == 1 || mParam.mSkill->mUnk02 == 5) &&
-        ((mParam.mSkill->mFlags & 0x8000) != 0x8000 || (mFlags & 0x10) != 0x10)) {
+        ((mParam.mSkill->mFlags & db::Skill::FLAG_SLIP) != db::Skill::FLAG_SLIP || (mFlags & 0x10) != 0x10)) {
         mVelocity.y += step * (-98.1f / (float)(Config::instance_->mFrameRate * Config::instance_->mFrameRate));
     }
     if ((mFlags & 0x800000) == 0x800000) {
@@ -325,12 +326,12 @@ void Bullet::CheckHits() {
     if ((mFlags & 0x200) == 0x200) {
         mask |= 0x80000000;
     }
-    if (mOwner != 0 && mOwner->mType == 3 && mDistance <= 4.0f * mSpeed) {
+    if (mOwner != 0 && mOwner->mType == CharaTask::TYPE_FRIEND && mDistance <= 4.0f * mSpeed) {
         mask |= 0x40000000;
     }
     atn::ColliEntry entry;
     const atn::ColliBase* ignore = &mOwner->mColliCapsule;
-    if ((mParam.mSkill->mFlags & 0x8000) == 0x8000 && mDistance > mSpeed) {
+    if ((mParam.mSkill->mFlags & db::Skill::FLAG_SLIP) == db::Skill::FLAG_SLIP && mDistance > mSpeed) {
         ignore = 0;
     }
     int hit;
@@ -437,7 +438,7 @@ void Bullet::HitEntry(const atn::ColliEntry& entry) {
     hit = mHitChara != 0;
     atn::Vector3 position = entry.mPosition;
     atn::Vector3 rotation = atn::GetRotationFromDirection(entry.mNormal);
-    if ((mParam.mSkill->mFlags & 0x8000) == 0x8000) {
+    if ((mParam.mSkill->mFlags & db::Skill::FLAG_SLIP) == db::Skill::FLAG_SLIP) {
         if (mHitChara == 0) {
             if ((mFlags & 0x10) == 0x10) {
                 return;
@@ -512,7 +513,7 @@ void Bullet::HitEntry(const atn::ColliEntry& entry) {
                 type = BattleTask::Order()->ApplyBulletHit(mOwner, mHitChara, no, mParam.mSkill, mHitId, position, way,
                                                               mParam.mForce, 10);
             }
-            if ((mParam.mSkill->mFlags & 0x8000) == 0x8000) {
+            if ((mParam.mSkill->mFlags & db::Skill::FLAG_SLIP) == db::Skill::FLAG_SLIP) {
                 type = -1;
             }
         }
@@ -543,7 +544,7 @@ void Bullet::HitEntry(const atn::ColliEntry& entry) {
         }
         GameTask::instance_->SetFinishCameraHit(mOwner, entry.mContact, hit);
     }
-    if ((mParam.mSkill->mFlags & 0x8000) != 0x8000 && mParam.mSkill->mUnk02 != 9) {
+    if ((mParam.mSkill->mFlags & db::Skill::FLAG_SLIP) != db::Skill::FLAG_SLIP && mParam.mSkill->mUnk02 != 9) {
         if ((mFlags & 4) == 4) {
             if ((mFlags & 0x20) == 0x20) {
                 mEndTime = (float)mParam.mSkill->mEffect.mExplodeDelay;
@@ -598,7 +599,8 @@ void Bullet::HitEntry(const atn::ColliEntry& entry) {
             GameVoice::instance_->OpenVoiceMessage(charas[rand() % charas.size()], 7, 10.0f);
         }
     }
-    if (GameTask::instance_ != 0 && mParam.mSkill != 0 && (mParam.mSkill->mFlags & 0x40000) == 0x40000) {
+    if (GameTask::instance_ != 0 && mParam.mSkill != 0 &&
+        (mParam.mSkill->mFlags & db::Skill::FLAG_USE_TENSION) == db::Skill::FLAG_USE_TENSION) {
         GameTask::instance_->SetShake(15, 1.0f, 1.0f);
     }
 }

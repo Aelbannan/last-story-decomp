@@ -195,7 +195,7 @@ int Arms::CheckSPHit(int index, int kind, const atn::Vector3& position, unsigned
     if (index < 0 || 2 <= index) {
         return 0;
     }
-    if (target != 0 && (target->mBoss == 1 || (target->mStatus.mImmuneCondition & 1))) {
+    if (target != 0 && (target->mBoss == 1 || (target->mStatus.mImmuneCondition & CharaStatus::COND_POISON))) {
         if (mParam->mSPs[index].mType == 0x10) {
             return 0;
         }
@@ -289,7 +289,8 @@ int CheckSPHitCondition(const db::wp::SP& sp, int kind, const atn::Vector3& posi
     case 7:
         switch (sp.mArgument) {
         case 1:
-            if (target->GetCtrlMode() == 6 && target->GetCtrlModeSub() == 29) {
+            if (target->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM &&
+                target->GetCtrlModeSub() == CharaTask::CTRL_SUB_CHANT) {
                 return 1;
             }
             break;
@@ -332,12 +333,12 @@ int CheckSPHitCondition(const db::wp::SP& sp, int kind, const atn::Vector3& posi
     case 15:
         switch (sp.mArgument) {
         case 1:
-            if ((target->mStatus.mCondition & 1) == 1) {
+            if ((target->mStatus.mCondition & CharaStatus::COND_POISON) == CharaStatus::COND_POISON) {
                 return 1;
             }
             break;
         case 2:
-            if ((target->mStatus.mCondition & 0x40) == 0x40) {
+            if ((target->mStatus.mCondition & CharaStatus::COND_STONE) == CharaStatus::COND_STONE) {
                 return 1;
             }
             break;
@@ -399,12 +400,14 @@ int CheckSPCharaCondition(const db::wp::SP& sp, const CharaTask* chara) {
         }
         break;
     case 11:
-        if (chara->mCtrlMode == 6 && chara->mCtrlModeSub == 6) {
+        if (chara->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
+            chara->mCtrlModeSub == CharaTask::CTRL_SUB_DASH_ATTACK) {
             return 1;
         }
         break;
     case 12:
-        if (chara->mCtrlMode == 6 && chara->mCtrlModeSub == 10) {
+        if (chara->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
+            chara->mCtrlModeSub == CharaTask::CTRL_SUB_GUARD_COUNTER) {
             return 1;
         }
         break;
@@ -414,7 +417,8 @@ int CheckSPCharaCondition(const db::wp::SP& sp, const CharaTask* chara) {
         }
         break;
     case 21:
-        if (chara->mCtrlMode == 6 && chara->mCtrlModeSub == 11) {
+        if (chara->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
+            chara->mCtrlModeSub == CharaTask::CTRL_SUB_WALL_SLASH) {
             return 1;
         }
         break;

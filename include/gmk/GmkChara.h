@@ -16,7 +16,7 @@ public:
         return 0;
     }
 
-    GmkChara(atn::Task* parent, const std::string& name) : CharaTask(parent, 5, 0) {
+    GmkChara(atn::Task* parent, const std::string& name) : CharaTask(parent, TYPE_GIMMICK, 0) {
         LoadRequest(name.c_str());
         mFaceControl.Initialize(&mModel);
     }

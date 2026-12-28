@@ -32,7 +32,7 @@ static inline float DegToRad(float degree) {
 
 inline void Em003LesserDaemon::SetAction(int mode) {
     mActionMode = mode;
-    SetControlMode(3);
+    SetControlMode(CONTROL_MODE_ACTION);
     mActionState = 0;
 }
 
@@ -212,18 +212,18 @@ bool Em003LesserDaemon::Query() {
         mSk047dEfp.IsLoading() || mSk047eEfp.IsLoading() || mSk047fEfp.IsLoading() || mSk045aEfp.IsLoading() ||
         mSk046aEfp.IsLoading() || mSk040Efp.IsLoading() || mSk021aEfp.IsLoading() || mBu040g01Eff.IsLoading() ||
         mBu040h01Eff.IsLoading() || mBs007aEfp.IsLoading())) {
-        mStatus.mImmuneCondition |= 0x40;
-        mStatus.mImmuneCondition |= 0x80;
-        mStatus.mImmuneCondition |= 0x100;
-        mStatus.mImmuneCondition |= 0x10000;
-        mStatus.mImmuneCondition |= 0x1;
-        mStatus.mImmuneCondition |= 0x4;
-        mStatus.mImmuneCondition |= 0x8;
-        mStatus.mImmuneCondition |= 0x200;
-        mStatus.mImmuneCondition |= 0x8000;
-        mStatus.mImmuneCondition |= 0x800000;
-        mStatus.mImmuneCondition |= 0x1000000;
-        mStatus.mImmuneCondition |= 0x2000000;
+        mStatus.mImmuneCondition |= CharaStatus::COND_STONE;
+        mStatus.mImmuneCondition |= CharaStatus::COND_PARALYSIS;
+        mStatus.mImmuneCondition |= CharaStatus::COND_SHADE;
+        mStatus.mImmuneCondition |= CharaStatus::COND_CHARM;
+        mStatus.mImmuneCondition |= CharaStatus::COND_POISON;
+        mStatus.mImmuneCondition |= CharaStatus::COND_SILENCE;
+        mStatus.mImmuneCondition |= CharaStatus::COND_SLOW;
+        mStatus.mImmuneCondition |= CharaStatus::COND_WEAK_SLOW;
+        mStatus.mImmuneCondition |= CharaStatus::COND_BETOBETO;
+        mStatus.mImmuneCondition |= CharaStatus::COND_GATHERING_SLOW;
+        mStatus.mImmuneCondition |= CharaStatus::COND_STOP;
+        mStatus.mImmuneCondition |= CharaStatus::COND_SLIP;
         const GameScene* scene = GameTask::instance_->mScene;
         if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mScene != 0) {
             unsigned int size = mParamFile.GetSize();
@@ -363,11 +363,11 @@ void Em003LesserDaemon::UpdateBarrier() {
 
 inline void Em003LesserDaemon::UpdateApproach() {
     switch (mCtrlMode) {
-    case 6:
+    case CONTROL_MODE_PROGRAM:
         break;
-    case 7:
+    case CONTROL_MODE_POINT_MOVE:
         if ((mMoveGoal - mPosition).GetLength() < 20.0f || mActionTimer > 600) {
-            SetControlMode(3);
+            SetControlMode(CONTROL_MODE_ACTION);
             StartWait();
         }
         break;
@@ -381,11 +381,11 @@ inline void Em003LesserDaemon::UpdateApproach() {
 
 inline void Em003LesserDaemon::UpdateChildDamaged() {
     switch (mCtrlMode) {
-    case 6:
-    case 7:
+    case CONTROL_MODE_PROGRAM:
+    case CONTROL_MODE_POINT_MOVE:
         break;
     default:
-        SetControlMode(3);
+        SetControlMode(CONTROL_MODE_ACTION);
         MoveToChara(mTarget, -1.0f, 0);
         break;
     }
@@ -416,7 +416,7 @@ void Em003LesserDaemon::LoopExecute() {
         mEventEndSeen = 1;
         if (IsUnkI()) {
             StartDeath();
-            SetControlMode(3);
+            SetControlMode(CONTROL_MODE_ACTION);
         } else {
             if (mBarrierHitsLeft != 0) {
                 atn::EffectManager::instance_->GroupClear(&mSk047bEfp, 0, 0);
@@ -425,20 +425,20 @@ void Em003LesserDaemon::LoopExecute() {
             }
             ClearChant();
             StartWait();
-            SetControlMode(3);
+            SetControlMode(CONTROL_MODE_ACTION);
         }
     }
 
     if (mAIData.mBattleMode == 0) {
-        if (mActionMode != 0 && mActionMode != 2) {
+        if (mActionMode != ACTION_MODE_NORMAL && mActionMode != ACTION_MODE_DEAD) {
             return;
         }
     } else {
         if (!IsAngry()) {
             GameUI::instance_->AddBarrierCount(this, mBarrierHitsLeft, mBarrierHitCount[mPhase], 0);
         }
-        if (mCtrlMode == 2) {
-            SetControlMode(3);
+        if (mCtrlMode == CONTROL_MODE_AI) {
+            SetControlMode(CONTROL_MODE_ACTION);
         }
         bool isAngry = IsAngry();
         mActionTimer++;
@@ -448,34 +448,34 @@ void Em003LesserDaemon::LoopExecute() {
             mNoBarrierTimer = 0;
         }
         switch (mActionMode) {
-        case 1:
+        case ACTION_MODE_ATTACK:
             UpdateAttack();
             break;
-        case 2:
+        case ACTION_MODE_DEAD:
             ControlDead();
             break;
-        case 6:
+        case ACTION_MODE_DASH:
             UpdateDash();
             break;
-        case 7:
+        case ACTION_MODE_HOMING_LASER:
             UpdateHomingLaser();
             break;
-        case 8:
+        case ACTION_MODE_PENETRATE_LASER:
             UpdatePenetrateLaser();
             break;
-        case 9:
+        case ACTION_MODE_BARRIER:
             UpdateBarrier();
             break;
-        case 10:
+        case ACTION_MODE_FAR_WARP:
             UpdateApproach();
             break;
-        case 12:
+        case ACTION_MODE_CHILD_DAMAGED:
             UpdateChildDamaged();
             break;
         default:
             switch (mCtrlMode) {
-            case 6:
-            case 7:
+            case CONTROL_MODE_PROGRAM:
+            case CONTROL_MODE_POINT_MOVE:
                 break;
             default:
                 if (mTarget != 0) {
@@ -506,7 +506,7 @@ void Em003LesserDaemon::UpdateGlowColor() {
     if (mAIData.mBattleMode == 0) {
         return;
     }
-    if (mBarrierHitsLeft == 0 && mActionMode != 12) {
+    if (mBarrierHitsLeft == 0 && mActionMode != ACTION_MODE_CHILD_DAMAGED) {
         mSkinGlow = MAX(0.1f, mSkinGlow - 0.05f * atn::RenderConfig::instance_->GetFrameStep());
     } else {
         mSkinGlow = MIN(1.0f, mSkinGlow + 0.05f * atn::RenderConfig::instance_->GetFrameStep());
@@ -519,10 +519,10 @@ void Em003LesserDaemon::UpdateGlowColor() {
     }
 
     float light;
-    if (mActionMode == 2) {
+    if (mActionMode == ACTION_MODE_DEAD) {
         light = 0.5f * (float)sin(DegToRad(mGlowAngle)) + 0.5f;
         light *= 1.0f - MIN(1.0f, mModel.GetMotionFrame(0) / 20.0f);
-    } else if (mActionMode == 12) {
+    } else if (mActionMode == ACTION_MODE_CHILD_DAMAGED) {
         mGlowAngle += 20.0f * atn::RenderConfig::instance_->GetFrameStep();
         if (mGlowAngle >= 360.0f) {
             mGlowAngle -= 360.0f;
@@ -539,7 +539,7 @@ void Em003LesserDaemon::UpdateGlowColor() {
     atn::Color color(light, light, light, 1.0f);
     mModel.SetMaterialColor(lightName, color, atn::Color(material->GetSpecColor()), atn::Color(material->GetAmbColor()));
 
-    if (mActionMode == 1 || mActionMode == 12) {
+    if (mActionMode == ACTION_MODE_ATTACK || mActionMode == ACTION_MODE_CHILD_DAMAGED) {
         mWeaponGlow += 0.02f;
     } else {
         mWeaponGlow -= 0.02f;
@@ -555,7 +555,7 @@ void Em003LesserDaemon::Draw() {
 }
 
 void Em003LesserDaemon::Damaged(AttackInfo& info, int a) {
-    if (mActionMode == 12) {
+    if (mActionMode == ACTION_MODE_CHILD_DAMAGED) {
         return;
     }
     if (mBarrierHitsLeft != 0) {
@@ -568,9 +568,9 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int a) {
         }
         int damage = 0;
         if (mBarrierHitsLeft > 0) {
-            if (info.mKind == 2) {
+            if (info.mKind == AttackInfo::KIND_EXPLOSION) {
                 damage = 10;
-            } else if (info.mKind == 1) {
+            } else if (info.mKind == AttackInfo::KIND_BULLET) {
                 damage = 1;
             } else {
                 damage = 3;
@@ -609,12 +609,12 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int a) {
                 GameTask::instance_->SetLocalFlag(mBarrierBreakFlag, 1);
             }
             for (unsigned int i = 0; i < mChildren.size(); i++) {
-                if (mChildren[i]->mActionMode != 2) {
+                if (mChildren[i]->mActionMode != ACTION_MODE_DEAD) {
                     mChildren[i]->StartChildDeath(0);
                 }
             }
             atn::EffectManager::instance_->PlayEx(&mBu040h01Eff, -1, 0, 0, &position, &rotation, 1.0f, 0, 0, -1, 1);
-            if (mPiyoBarrierBreak == 0 || info.mSkill == 0 || !info.mSkill->mCondition.Check(0x4000)) {
+            if (mPiyoBarrierBreak == 0 || info.mSkill == 0 || !info.mSkill->mCondition.Check(CharaStatus::COND_DIZZY)) {
                 return;
             }
         } else {
@@ -623,12 +623,12 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int a) {
             damageInfo.mTime = info.mTime;
             mDamageInfos.push_back(damageInfo);
             switch (info.mKind) {
-            case 0:
-            case 1:
+            case AttackInfo::KIND_ATTACK:
+            case AttackInfo::KIND_BULLET:
                 atn::eff::nbEffGroup(0, 0);
                 atn::EffectManager::instance_->PlayEfp(mSk047dEfp, mPosition, mRotation, 1.0f);
                 break;
-            case 2:
+            case AttackInfo::KIND_EXPLOSION:
                 atn::eff::nbEffGroup(0, 0);
                 atn::EffectManager::instance_->PlayEfp(mSk047eEfp, mPosition, mRotation, 1.0f);
                 break;
@@ -638,13 +638,13 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int a) {
             info.mForce *= 0.0f;
             info.mResult.mKind = 4;
             info.mIsPopupShown = 1;
-            info.mEffectKind = 1;
+            info.mEffectKind = AttackInfo::EFFECT_KIND_GUARDED;
             info.mResult.mAmount = damage * 10;
             info.mResultFlags |= 0x40000000;
             return;
         }
     }
-    if (mActionMode != 0 || mCtrlMode == 7) {
+    if (mActionMode != ACTION_MODE_NORMAL || mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         info.mForce *= 0.0f;
     }
     float force = info.mForce.GetSquareLength();
@@ -656,7 +656,7 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int a) {
         SetAction(12);
         mActionTimer = 0;
         MoveToChara(mTarget, -1.0f, 0);
-        mStatus.SetConditionWithTime(0x80000000, 100, 0);
+        mStatus.SetConditionWithTime(CharaStatus::COND_BOMB, 100, 0);
         return;
     }
     ApplyDamage(info);
@@ -668,8 +668,9 @@ void Em003LesserDaemon::DamagedSub(AttackInfo& info) {
         StartDeath();
         return;
     }
-    if (mCtrlMode == 6 && (mCtrlModeSub == 0x16 || mCtrlModeSub == 0x17 || mCtrlModeSub == 0x36)) {
-        if (mCtrlModeSub == 0x17) {
+    if (mCtrlMode == CONTROL_MODE_PROGRAM &&
+        (mCtrlModeSub == CTRL_SUB_DAMAGE || mCtrlModeSub == CTRL_SUB_KNOCKDOWN || mCtrlModeSub == CTRL_SUB_PIYO)) {
+        if (mCtrlModeSub == CTRL_SUB_KNOCKDOWN) {
             StartDamageReaction(mPushVelocity, -1);
         }
         mActionTimer += 30;
@@ -678,7 +679,7 @@ void Em003LesserDaemon::DamagedSub(AttackInfo& info) {
 }
 
 void Em003LesserDaemon::ControlMotion() {
-    if (mCtrlMode == 6) {
+    if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         return;
     }
     mModel.mActiveSetNum = 1;
@@ -712,7 +713,7 @@ void Em003LesserDaemon::SelectAction() {
     if (mTarget == 0) {
         return;
     }
-    if (mCtrlMode == 6) {
+    if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         return;
     }
     if (mLastAttackChara != 0) {
@@ -770,7 +771,7 @@ void Em003LesserDaemon::SelectAction() {
                 } else if (distance < mAttackRange) {
                     StartAttack();
                 } else if (distance < mApproachRange) {
-                    if (mCtrlMode != 7 || mTargetChanged != 0) {
+                    if (mCtrlMode != CONTROL_MODE_POINT_MOVE || mTargetChanged != 0) {
                         MoveToChara(mTarget, -1.0f, 0);
                     }
                 } else {
@@ -800,7 +801,7 @@ void Em003LesserDaemon::SelectAction() {
             } else if (distance < mAttackRange) {
                 StartAttack();
             } else if (distance < mApproachRange) {
-                if (mCtrlMode != 7 || mTargetChanged != 0) {
+                if (mCtrlMode != CONTROL_MODE_POINT_MOVE || mTargetChanged != 0) {
                     MoveToChara(mTarget, -1.0f, 0);
                 }
             } else if (distance < mArrowRange) {
@@ -840,7 +841,7 @@ void Em003LesserDaemon::SelectAction() {
             } else if (distance < mAttackRange) {
                 StartAttack();
             } else if (distance < mApproachRange) {
-                if (mCtrlMode != 7 || mTargetChanged != 0) {
+                if (mCtrlMode != CONTROL_MODE_POINT_MOVE || mTargetChanged != 0) {
                     MoveToChara(mTarget, -1.0f, 0);
                 }
             } else {
@@ -973,14 +974,14 @@ void Em003LesserDaemon::UpdateDash() {
 
 void Em003LesserDaemon::UpdateHomingLaser() {
     bool isEnd = true;
-    if (mActionState == 0 && mCtrlMode == 6) {
+    if (mActionState == 0 && mCtrlMode == CONTROL_MODE_PROGRAM) {
         switch (mCtrlModeSub) {
-        case 29:
+        case CTRL_SUB_CHANT:
             isEnd = false;
             mUnk12A7_10 = 1;
             ControlAction();
             break;
-        case 30: {
+        case CTRL_SUB_MAGIC: {
             const db::Skill* skill = mSkill;
             chr::ControlMagic* control = static_cast<chr::ControlMagic*>(mControl.get());
             bool isThrow = false;
@@ -1015,7 +1016,7 @@ void Em003LesserDaemon::UpdateHomingLaser() {
             isEnd = false;
             break;
         }
-        case 31:
+        case CTRL_SUB_MAGIC_END:
             isEnd = false;
             mUnk12A7_10 = 1;
             ControlAction();
@@ -1153,7 +1154,7 @@ void Em003LesserDaemon::StartDeath() {
     atn::EffectManager::instance_->GroupClear(&mSk047bEfp, 0, 0);
     AddDefeatExp();
     for (unsigned int i = 0; i < mChildren.size(); i++) {
-        if (mChildren[i]->mActionMode != 2) {
+        if (mChildren[i]->mActionMode != ACTION_MODE_DEAD) {
             mChildren[i]->StartChildDeath(0);
         }
     }
@@ -1265,8 +1266,8 @@ void Em003LesserDaemon::StartFarWarp() {
         StartWait();
         return;
     }
-    SetControlMode(3);
-    mActionMode = 10;
+    SetControlMode(CONTROL_MODE_ACTION);
+    mActionMode = ACTION_MODE_FAR_WARP;
     mActionState = 0;
     mActionTimer = 0;
     float max = 0.0f;
@@ -1283,7 +1284,7 @@ void Em003LesserDaemon::StartFarWarp() {
         farthest = 0;
     }
     for (unsigned int i = 0; i < mChildren.size(); i++) {
-        if (mChildren[i]->mActionMode != 2) {
+        if (mChildren[i]->mActionMode != ACTION_MODE_DEAD) {
             mChildren[i]->StartChildDeath(0);
         }
     }

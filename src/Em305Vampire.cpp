@@ -45,8 +45,8 @@ inline void Em305Vampire::StartDoor(const atn::Vector3& position, const DoorRout
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
     mActionMode = 8;
-    SetControlMode(6);
-    mCtrlModeSub = 4;
+    SetControlMode(CONTROL_MODE_PROGRAM);
+    mCtrlModeSub = CTRL_SUB_ATTACK;
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -96,7 +96,7 @@ Em305Vampire::Em305Vampire(atn::Task* parent, const gs::NpcSetPoint* point)
       mSilverArrowCount(1) {
     mBoss = 1;
     mUnk12A5_20 = 1;
-    mStatus.mBaseParam.mFlags |= 0x10;
+    mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_GUARD_MOTION;
     mDoorRoutes.clear();
     mWeakenRoute.clear();
     Event::String path("database/chara/special/");
@@ -187,9 +187,10 @@ bool Em305Vampire::Query() {
                 }
             } while (csv.NextLine());
         }
-        mStatus.mImmuneCondition |= 0x1C0;
-        mStatus.mImmuneCondition |= 0x1C015;
-        mStatus.mImmuneCondition |= 0x3000000;
+        mStatus.mImmuneCondition |= CharaStatus::COND_STONE | CharaStatus::COND_PARALYSIS | CharaStatus::COND_SHADE;
+        mStatus.mImmuneCondition |= CharaStatus::COND_POISON | CharaStatus::COND_SILENCE | CharaStatus::COND_SLEEP |
+                                    CharaStatus::COND_DIZZY | CharaStatus::COND_BETOBETO | CharaStatus::COND_CHARM;
+        mStatus.mImmuneCondition |= CharaStatus::COND_STOP | CharaStatus::COND_SLIP;
         if (mGimmick != 0) {
             mGimmick->SetTaskPause(0);
             mGimmick->FreezeTask();
@@ -224,11 +225,11 @@ void Em305Vampire::LoopExecute() {
         }
     }
     if (!mAIData.HasTarget()) {
-        SetControlMode(3);
+        SetControlMode(CONTROL_MODE_ACTION);
         mSoundEm305001.Stop(5, 0);
         mSoundEm305002.Stop(5, 0);
     } else {
-        if ((mStatus.mCondition & 0x20) != 0x20) {
+        if ((mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD) {
             if (mActionMode == 7 && mActionState == 1) {
                 mSoundEm305001.Stop(5, 0);
                 if (!mSoundEm305002.IsAttachedSound()) {
@@ -263,7 +264,7 @@ void Em305Vampire::LoopExecute() {
                 case 15:
                     UpdateMode15();
                     break;
-                case 2:
+                case ACTION_MODE_DEAD:
                     ControlDead();
                     break;
                 default:
@@ -296,13 +297,13 @@ void Em305Vampire::Damaged(AttackInfo& info, int a) {
     } else if (mWeakenTimer <= 0 && info.mSkill->mId != 308) {
         info.mResult.mAmount = 0;
         info.mHitEffectType = info.mSkill->mHitEffectType;
-        info.mEffectKind = 1;
+        info.mEffectKind = AttackInfo::EFFECT_KIND_GUARDED;
         info.mIsPopupShown = 1;
         mUnk1504++;
         if (mUnk1504 == 3) {
             GameTask::instance_->SetLocalFlag(4, 1);
         }
-        if (mWeakenType == 0 && mActionMode == 0) {
+        if (mWeakenType == 0 && mActionMode == ACTION_MODE_NORMAL) {
             StartTackle();
         }
     } else {
@@ -312,7 +313,7 @@ void Em305Vampire::Damaged(AttackInfo& info, int a) {
             info.mForce *= 0.1f;
         }
         if (mActionMode == 15) {
-            info.mFlags |= 0x80;
+            info.mFlags |= AttackInfo::FLAG_CRITICAL;
         }
         if (info.mSkill->mId == 308) {
             if (mUnk153C == 0) {
@@ -321,7 +322,7 @@ void Em305Vampire::Damaged(AttackInfo& info, int a) {
             } else {
                 GameTask::instance_->SetLocalFlag(4, 4);
             }
-            info.mFlags |= 0x800;
+            info.mFlags |= AttackInfo::FLAG_NO_DEFENSE;
         }
         ApplyDamage(info);
         DamagedSub(info);
@@ -340,7 +341,7 @@ void Em305Vampire::DamagedSub(AttackInfo& info) {
         mXxxState = 1;
         mXxxTime = 0;
     }
-    if ((mStatus.mCondition & 0x20) == 0x20) {
+    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
         StartMode2();
     }
 }
@@ -373,7 +374,7 @@ void Em305Vampire::UpdateMove() {
     float distance = 0.0f;
     float speed = 1.0f;
     atn::Vector3 rotation(mRotation);
-    if (mCtrlMode == 7) {
+    if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         mPointMove.Update();
         atn::Vector3 direction;
         direction = mPointMove.mMoveVector;
@@ -408,7 +409,7 @@ void Em305Vampire::UpdateMove() {
         if (mWeakenType != 0) {
             speed *= mStatus.GetMotionSpeedRate();
         }
-    } else if (mCtrlMode == 6) {
+    } else if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         UpdateProgramControl();
         return;
     }
@@ -445,8 +446,8 @@ void Em305Vampire::SelectAction() {
 }
 
 void Em305Vampire::fn_802EABE4() {
-    if (mCtrlMode < 6 || mCtrlMode > 7) {
-        SetControlMode(3);
+    if (mCtrlMode < CONTROL_MODE_PROGRAM || mCtrlMode > CONTROL_MODE_POINT_MOVE) {
+        SetControlMode(CONTROL_MODE_ACTION);
         if (mWeakened == 1) {
             MoveToWarpPoint(mWeakenRoute[mWeakenRouteIndex]->mId, 0);
         } else {
@@ -630,8 +631,8 @@ void Em305Vampire::StartMode0() {
     mActionState = 0;
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
-    mActionMode = 0;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_NORMAL;
+    SetControlMode(CONTROL_MODE_ACTION);
 }
 
 void Em305Vampire::StartMode6() {
@@ -639,8 +640,8 @@ void Em305Vampire::StartMode6() {
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
     mActionMode = 6;
-    SetControlMode(6);
-    mCtrlModeSub = 4;
+    SetControlMode(CONTROL_MODE_PROGRAM);
+    mCtrlModeSub = CTRL_SUB_ATTACK;
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -653,8 +654,8 @@ void Em305Vampire::StartTackle() {
         mActionTimer = 0;
         mHitId = BattleTask::instance_->GetHitId();
         mActionMode = 7;
-        SetControlMode(6);
-        mCtrlModeSub = 4;
+        SetControlMode(CONTROL_MODE_PROGRAM);
+        mCtrlModeSub = CTRL_SUB_ATTACK;
         mModel.mActiveSetNum = 1;
         mModel.mMotionSets[0].mWeight = 1.0f;
         mModel.SetMotionSpeed(0, 1.0f);
@@ -709,14 +710,14 @@ void Em305Vampire::StartMode15() {
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
     mActionMode = 15;
-    SetControlMode(3);
+    SetControlMode(CONTROL_MODE_ACTION);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 0.0f);
     mModel.SetMotion(0, 2, 0.0f, 1, 1, 0.1f, 1);
     atn::eff::nbEffGroup(this, 100);
     atn::EffectManager::instance_->PlayEfp(mSc00301cEfp, &mModel, 1.0f);
-    BattleTask::Order()->PopupCondition(GetCapsuleCenter(), 0x80);
+    BattleTask::Order()->PopupCondition(GetCapsuleCenter(), CharaStatus::COND_PARALYSIS);
 }
 
 void Em305Vampire::StartMode2() {
@@ -727,7 +728,7 @@ void Em305Vampire::StartMode2() {
     ClearBufferedSkills();
     ClearAiAction(0, 1, 1, 1);
     ClearChant();
-    mActionMode = 2;
+    mActionMode = ACTION_MODE_DEAD;
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);

@@ -48,6 +48,22 @@ public:
         : mLv(1), mLevelAdd(0), mUnk80(0), mMaxHP(0), mMaxMP(0),
           mHPRecovery(0.0f), mMPRecovery(0.0f), mAgi(0), mMaxLife(0), mFlags(0) {}
 
+    // Bits of mFlags (column of the character table), names descriptive from the uses. The other bits are not clear.
+    enum {
+        FLAG_NO_GRAVITY = 0x1,           // does not fall
+        FLAG_NO_KYORO = 0x2,             // does not look around (CharaTask::IsEnableKyoro)
+        FLAG_NO_OTTOTTO = 0x8,           // does not sway at an edge (CharaTask::StartOttotto)
+        FLAG_NO_GUARD_MOTION = 0x10,     // no reaction when it guards or avoids
+        FLAG_NO_FALL = 0x20,             // does not start to fall without a floor
+        FLAG_CEILING = 0x40,             // hangs from the ceiling: everything upside down
+        FLAG_NO_WATER_EFFECT = 0x200,    // no effects of steps in water
+        FLAG_NO_PHYSICAL_DAMAGE = 0x400,
+        FLAG_NO_MAGIC_DAMAGE = 0x800,
+        FLAG_POISON_ATTACKER = 0x8000,   // who hits it gets COND_WEAK_POISON
+        FLAG_NO_SILENCE = 0x10000,       // immune to COND_SILENCE
+        FLAG_BOSS_LEVEL = 0x20000        // level like that of a boss
+    };
+
     // Weak function in the game, name descriptive.
     bool CheckParamFlag(unsigned int mask) const { return (mFlags & mask) == mask; }  // 0x801404E0
     void SetParamFlag(unsigned int flags) { mFlags |= flags; }  // 0x802660FC, name descriptive

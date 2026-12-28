@@ -63,7 +63,8 @@ void MeetingSpot::LoopExecute() {
     }
     if (!cancel && mPoint->mIntParams[3] == 1 && mActionState < 7) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-        if (player->mCtrlMode == 6 && player->mCtrlModeSub == 0x3D) {
+        if (player->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
+            player->mCtrlModeSub == CharaTask::CTRL_SUB_SITTING) {
             atn::Vector3 pos = player->mPosition;
             if ((pos - mPosition).GetSquareLengthXZ() < 49.0f) {
                 cancel = true;
@@ -79,7 +80,9 @@ void MeetingSpot::LoopExecute() {
 
     for (int i = 0; i < 2; i++) {
         if (mChara[i] != 0) {
-            if ((mChara[i]->mCtrlMode == 6 && mChara[i]->mCtrlModeSub == 0x44) || mChara[i]->fn_8016D3F8()) {
+            if ((mChara[i]->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
+                 mChara[i]->mCtrlModeSub == CharaTask::CTRL_SUB_PUSHED_DOWN) ||
+                mChara[i]->fn_8016D3F8()) {
                 switch (mActionState) {
                 case 3:
                 case 4:
@@ -212,7 +215,7 @@ void MeetingSpot::LoopExecute() {
 }
 
 void MeetingSpot::SetCharaMotion(int index, int motionNo, float frame, int loop) {
-    mChara[index]->SetControlMode(9);
+    mChara[index]->SetControlMode(CharaTask::CONTROL_MODE_MOTION);
     mChara[index]->mModel.SetActiveSetNum(1);
     mChara[index]->mModel.SetMotionWeight(0, 1.0f);
     mChara[index]->mModel.SetMotionSpeed(0, 1.0f);
@@ -237,7 +240,7 @@ CharaTask* MeetingSpot::FindNpc(CharaTask* exclude) {
         if (npc->mAIData.mUnkE0_8000) {
             continue;
         }
-        if (npc->mCtrlMode != 2) {
+        if (npc->mCtrlMode != CharaTask::CONTROL_MODE_AI) {
             continue;
         }
         if (!npc->IsUnkA() || npc->IsDeleteRequestedTask()) {
@@ -421,11 +424,13 @@ void MeetingSpot::SetState(int state) {
         for (int i = 0; i < 2; i++) {
             if (mChara[i] != 0) {
                 mChara[i]->ClearAiAction(0, 1, 1, 1);
-                if ((mChara[i]->mCtrlMode == 6 && mChara[i]->mCtrlModeSub == 0x44) || mChara[i]->fn_8016D3F8()) {
-                    if (mChara[i]->mType == 0) {
-                        mChara[i]->mPrevCtrlMode = 1;
+                if ((mChara[i]->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
+                     mChara[i]->mCtrlModeSub == CharaTask::CTRL_SUB_PUSHED_DOWN) ||
+                    mChara[i]->fn_8016D3F8()) {
+                    if (mChara[i]->mType == CharaTask::TYPE_PLAYER) {
+                        mChara[i]->mPrevCtrlMode = CharaTask::CONTROL_MODE_PLAYER;
                     } else {
-                        mChara[i]->mPrevCtrlMode = 2;
+                        mChara[i]->mPrevCtrlMode = CharaTask::CONTROL_MODE_AI;
                     }
                 } else {
                     mChara[i]->ResetControl(0, 0, 0);

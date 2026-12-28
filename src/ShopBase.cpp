@@ -39,7 +39,8 @@ static const int sArmorParams[3] = {1, 3, 2};
 
 ShopBase::ShopBase(atn::Task* parent, int shopType, int shopNo, int town)
     : atn::Task(parent), mParentTask(parent), mShopType(shopType), mShopNo(shopNo), mTown(town), mShopTitle(0), mShopName(0),
-      mIsScrollBarShown(0), mIsMessageOpen(0), mMessage(-1), mIsQuestionOpen(0), mQuestionCursor(0), mSellCursor(0), mSellTop(0), mState(0), mOpenStep(0), mUnkF0(0),
+      mIsScrollBarShown(0), mIsMessageOpen(0), mMessage(-1), mIsQuestionOpen(0), mQuestionCursor(0), mSellCursor(0),
+      mSellTop(0), mState(STATE_OPEN), mOpenStep(0), mUnkF0(0),
       mCursor(0), mItemNum(0), mTop(0), mRowNum(0), mIsCountShown(0), mCountRow(0), mCountFrame(0),
       mCountDirection(0), mCount(0), mCountMax(0), mIsTownOpened(0), mIsActive(1), mGameChapter(0), mDisableAppraise(0),
       mDisableChapter(0), mDisableGlobalFlag(0), mUnk25B5C(0), mUnk25B60(0), mUnk25B64(0) {
@@ -119,12 +120,12 @@ int ShopBase::IsLoadingLayouts() {
 void ShopBase::InitShop() {
     mPreload.Release();
     if (mTown > 0) {
-        ChangeState(0);
+        ChangeState(STATE_OPEN);
         if (GameUI::instance_ != 0 && mIsTownOpened != 0) {
             GameUI::instance_->StopTownPictures();
         }
     } else {
-        ChangeState(4);
+        ChangeState(STATE_TOP_MENU);
         PlaySystemSe(30);
     }
     StartTextLayout(mCampInfo, 0.0f, 1, -3.0f, 0);
@@ -167,7 +168,7 @@ void ShopBase::UpdateOpen() {
     } else if (mOpenStep == 1) {
         if (GameUI::instance_ == 0 || GameUI::instance_->mTownState == 2 || mIsTownOpened == 0) {
             mOpenStep = 2;
-            ChangeState(4);
+            ChangeState(STATE_TOP_MENU);
             PlaySystemSe(30);
         }
     }
@@ -246,16 +247,16 @@ void ShopBase::UpdateSellList() {
             }
             if (message == 0) {
                 PlaySystemSe(1);
-                ChangeState(6);
+                ChangeState(STATE_SELL_COUNT);
             } else {
                 PlaySystemSe(11);
                 ShowMessage(1, message, 0);
-                ChangeState(2);
+                ChangeState(STATE_MESSAGE);
             }
         }
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         PlaySystemSe(2);
-        ChangeState(4);
+        ChangeState(STATE_TOP_MENU);
     }
 }
 
@@ -267,16 +268,16 @@ void ShopBase::UpdateSellCount() {
         int price = item->mPrice * mCount;
         if (price + Inventory::instance_->mMoney >= MONEY_MAX) {
             ShowQuestion(1, 5, 0);
-            ChangeState(3);
+            ChangeState(STATE_QUESTION);
         } else {
             SellItem(item, mCount);
             MakeSellList();
             PlaySystemSe(25);
-            ChangeState(5);
+            ChangeState(STATE_SELL_LIST);
         }
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         PlaySystemSe(2);
-        ChangeState(5);
+        ChangeState(STATE_SELL_LIST);
     }
 }
 
@@ -308,7 +309,7 @@ void ShopBase::UpdateLayouts() {
 
 void ShopBase::DrawTitle() {
     mShopLogo->FreezeTask();
-    if (mState != 0 && mState != 1) {
+    if (mState != STATE_OPEN && mState != STATE_CLOSE) {
         mShopLogo->MeltTask();
     }
     mScrollBar->FreezeTask();
@@ -1032,7 +1033,7 @@ int ShopBase::GetLostWeaponPrice(const db::Item* item, float rate) {
 }
 
 void ShopBase::RefreshList() {
-    if (mState == 5) {
+    if (mState == STATE_SELL_LIST) {
         MakeSellList();
     }
 }

@@ -76,7 +76,7 @@ void GameSoundControl::LoopExecute() {
     int mute = 0;
     GameTask* game = GameTask::instance_;
     if (game != 0) {
-        if (game->mState == 8 && Event::Manager::s_Instance != 0 &&
+        if (game->mState == GameTask::STATE_EVENT && Event::Manager::s_Instance != 0 &&
             Event::Manager::s_Instance->mSequence != 0 && Event::Manager::s_Instance->mSequence->GetState() != 10) {
             atn::FadeColor* fadeColor = game->GetFadeColor();
             if (fadeColor->mActive != 0) {

@@ -24,6 +24,12 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em003LesserDaemon : public EnemyTask {
 public:
+    // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
+    enum {
+        ACTION_MODE_DASH = 6, ACTION_MODE_HOMING_LASER = 7, ACTION_MODE_PENETRATE_LASER = 8, ACTION_MODE_BARRIER = 9,
+        ACTION_MODE_FAR_WARP = 10, ACTION_MODE_CHILD_DAMAGED = 12
+    };
+
     Em003LesserDaemon(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~Em003LesserDaemon();                   // slot 0  0x8024AB20

@@ -29,6 +29,17 @@ public:
     virtual void OnOpen();  // name descriptive
     virtual void OnClose();  // name descriptive
 
+    // Values of mState. The names are descriptive.
+    enum {
+        STATE_NONE = 0,
+        STATE_START = 1,
+        STATE_SELECT = 2,
+        STATE_RESET = 3,  // asks whether to reset
+        STATE_CLOSE = 4,
+        STATE_END = 5,
+        STATE_WAIT = 6  // waits for the others
+    };
+
     void SetState(int state);  // 0x804CDE1C, name descriptive
     int GetInput(int count);  // 0x804CE2EC, name descriptive
     void UpdateSelect();  // 0x804CE61C, name descriptive

@@ -46,7 +46,7 @@ inline void Em101LittleZesya::ResetAction(int mode) {
     mActionTimer = 0;
     mActionState = 0;
     mActionMode = mode;
-    SetControlMode(3);
+    SetControlMode(CONTROL_MODE_ACTION);
 }
 
 inline void Em101LittleZesya::EndAction() {
@@ -58,7 +58,7 @@ inline void Em101LittleZesya::EndAction() {
 inline void Em101LittleZesya::StartAttack() {
     mActionTimer = 0;
     mActionState = 0;
-    mActionMode = 1;
+    mActionMode = ACTION_MODE_ATTACK;
     StartAttackFront(db::GetSkill(200));
     mHitCount = 0;
     atn::Vector3 direction = mTarget->mPosition - mPosition;
@@ -197,12 +197,14 @@ Em101LittleZesya::~Em101LittleZesya() {}
 bool Em101LittleZesya::Query() {
     if (!IsLoading() && (mGimmick == 0 || mGimmick->IsQueriedTask()) && !mBs007aEfp.IsLoading() &&
         !mCm00200Efp.IsLoading() && !mSc019aEfp.IsLoading() && !mParamFile.IsLoading()) {
-        mStatus.mImmuneCondition |= 0x1C0;
-        mStatus.mImmuneCondition |= 0x10000;
-        mStatus.mImmuneCondition |= 0xC21D;
-        mStatus.mImmuneCondition |= 0x3800000;
-        mActionMode = 0;
-        SetControlMode(3);
+        mStatus.mImmuneCondition |= CharaStatus::COND_STONE | CharaStatus::COND_PARALYSIS | CharaStatus::COND_SHADE;
+        mStatus.mImmuneCondition |= CharaStatus::COND_CHARM;
+        mStatus.mImmuneCondition |= CharaStatus::COND_POISON | CharaStatus::COND_SILENCE | CharaStatus::COND_SLOW |
+                                    CharaStatus::COND_SLEEP | CharaStatus::COND_WEAK_SLOW | CharaStatus::COND_DIZZY |
+                                    CharaStatus::COND_BETOBETO;
+        mStatus.mImmuneCondition |= CharaStatus::COND_GATHERING_SLOW | CharaStatus::COND_STOP | CharaStatus::COND_SLIP;
+        mActionMode = ACTION_MODE_NORMAL;
+        SetControlMode(CONTROL_MODE_ACTION);
         ReadParameter();
         mInitialMoveSpeed = mMoveSpeed;
         if (mGimmick != 0) {
@@ -278,7 +280,7 @@ void Em101LittleZesya::RestartAction() {
     mColliCapsule.SetFlags(1);
     ClearChant();
     EndAction();
-    SetControlMode(3);
+    SetControlMode(CONTROL_MODE_ACTION);
     ClearAiAction(0, 1, 1, 1);
     mActionStopped = 0;
 }
@@ -287,10 +289,10 @@ void Em101LittleZesya::UpdateAction() {
     if (mActionStopped > 0) {
         return;
     }
-    if (mCtrlMode == 2) {
-        SetControlMode(3);
+    if (mCtrlMode == CONTROL_MODE_AI) {
+        SetControlMode(CONTROL_MODE_ACTION);
     }
-    if (mIsReserved != 0 && --mReservation.mFrame <= 0 && mCtrlMode == 3) {
+    if (mIsReserved != 0 && --mReservation.mFrame <= 0 && mCtrlMode == CONTROL_MODE_ACTION) {
         switch (mReservation.mAction) {
             case 0:
                 StartAction8();
@@ -306,33 +308,33 @@ void Em101LittleZesya::UpdateAction() {
         return;
     }
     switch (mActionMode) {
-        case 1:
+        case ACTION_MODE_ATTACK:
             UpdateAttack();
             break;
-        case 11:
+        case ACTION_MODE_WARP:
             UpdateWarp();
             break;
-        case 9:
+        case ACTION_MODE_WARP_SLASH:
             UpdateWarpSlash();
             break;
-        case 12:
+        case ACTION_MODE_APPEAR:
             UpdateAppear();
             break;
-        case 13:
+        case ACTION_MODE_RECOVER:
             UpdateRecover();
             break;
-        case 8:
+        case ACTION_MODE_WARP_TO_GOAL:
             UpdateAction8();
             break;
-        case 10:
+        case ACTION_MODE_HIGH_JUMP_ATTACK:
             UpdateHighJumpAttack();
             break;
-        case 14:
+        case ACTION_MODE_LIGHT_SWORD:
             UpdateLightSword();
             break;
         default:
             UpdateWait();
-            if (mCtrlMode != 6) {
+            if (mCtrlMode != CONTROL_MODE_PROGRAM) {
                 SelectAction();
             }
             break;
@@ -363,8 +365,8 @@ void Em101LittleZesya::SelectAction() {
 
 void Em101LittleZesya::UpdateWait() {
     switch (mCtrlMode) {
-        case 6:
-        case 7:
+        case CONTROL_MODE_PROGRAM:
+        case CONTROL_MODE_POINT_MOVE:
             break;
         default:
             mGuard = 1;
@@ -480,7 +482,7 @@ void Em101LittleZesya::ShootLightSwords() {
 }
 
 void Em101LittleZesya::StartAction8() {
-    mActionMode = 8;
+    mActionMode = ACTION_MODE_WARP_TO_GOAL;
     mActionTimer = 0;
     mActionState = 0;
     wchar_t text[256];
@@ -494,13 +496,13 @@ void Em101LittleZesya::StartAction8() {
 
 void Em101LittleZesya::UpdateAction8() {
     switch (mCtrlMode) {
-        case 6:
-            if (mCtrlModeSub != 2) {
+        case CONTROL_MODE_PROGRAM:
+            if (mCtrlModeSub != CTRL_SUB_DIVE) {
                 EndAction();
                 mActionTimer = mWaitFrame / 2;
             }
             break;
-        case 7:
+        case CONTROL_MODE_POINT_MOVE:
             break;
         default:
             EndAction();
@@ -511,7 +513,7 @@ void Em101LittleZesya::UpdateAction8() {
 }
 
 void Em101LittleZesya::StartHighJump() {
-    mActionMode = 10;
+    mActionMode = ACTION_MODE_HIGH_JUMP_ATTACK;
     mActionTimer = 0;
     mActionState = 0;
     wchar_t text[256];
@@ -524,7 +526,7 @@ void Em101LittleZesya::StartHighJump() {
 }
 
 void Em101LittleZesya::UpdateHighJumpAttack() {
-    if (mCtrlMode != 6) {
+    if (mCtrlMode != CONTROL_MODE_PROGRAM) {
         EndAction();
     }
     ControlAction();
@@ -532,17 +534,17 @@ void Em101LittleZesya::UpdateHighJumpAttack() {
 
 void Em101LittleZesya::Damaged(AttackInfo& info, int a) {
     switch (mActionMode) {
-        case 10:
+        case ACTION_MODE_HIGH_JUMP_ATTACK:
             info.mForce *= 0.0f;
             info.mResult.mKind = 3;
             info.mIsPopupShown = 0;
-            info.mEffectKind = 2;
+            info.mEffectKind = AttackInfo::EFFECT_KIND_AVOIDED;
             info.mHitEffectType = info.mSkill->mHitEffectType;
             info.mResult.mAmount = 0;
             return;
-        case 11:
-        case 12:
-        case 13:
+        case ACTION_MODE_WARP:
+        case ACTION_MODE_APPEAR:
+        case ACTION_MODE_RECOVER:
             info.mForce *= 0.0f;
             break;
     }
@@ -552,19 +554,20 @@ void Em101LittleZesya::Damaged(AttackInfo& info, int a) {
 }
 
 void Em101LittleZesya::DamagedSub(AttackInfo& info) {
-    if (mCtrlMode == 6) {
-        if (mCtrlModeSub == 22 || mCtrlModeSub == 23 || mCtrlModeSub == 20) {
-            if (mCtrlModeSub == 23) {
+    if (mCtrlMode == CONTROL_MODE_PROGRAM) {
+        if (mCtrlModeSub == CTRL_SUB_DAMAGE || mCtrlModeSub == CTRL_SUB_KNOCKDOWN || mCtrlModeSub == CTRL_SUB_GUARD) {
+            if (mCtrlModeSub == CTRL_SUB_KNOCKDOWN) {
                 StartDamageReaction(mPushVelocity, -1);
             }
-            mActionMode = 0;
+            mActionMode = ACTION_MODE_NORMAL;
             mActionTimer = 0;
             mActionState = 0;
         }
     }
     float hpRate = mStatus.mHP / mStatus.mBaseParam.mMaxHP;
     if (hpRate < 0.5f) {
-        if (info.mAttacker != 0 && info.mAttacker->mType == 0 && GameTask::instance_->GetLocalFlag(107) == 0) {
+        if (info.mAttacker != 0 && info.mAttacker->mType == TYPE_PLAYER &&
+            GameTask::instance_->GetLocalFlag(107) == 0) {
             GameTask::instance_->SetLocalFlag(107, 1);
         }
         if (mIsReserved == 0) {
@@ -579,8 +582,8 @@ void Em101LittleZesya::DamagedSub(AttackInfo& info) {
     if (hpRate < 0.2f) {
         mStatus.mHP = 0.2f * mStatus.mBaseParam.mMaxHP;
     }
-    if ((mStatus.mCondition & 0x20) == 0x20) {
-        mStatus.ClearCondition(0x20);
+    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+        mStatus.ClearCondition(CharaStatus::COND_DEAD);
         StartDamageReaction(info.mDirection * 2.0f, -1);
     }
 }

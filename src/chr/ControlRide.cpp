@@ -16,7 +16,7 @@ int ControlRide::Execute() {
         result = 1;
         break;
     }
-    if (mBeast != 0 && mBeast->mType == 0 && mBeast->mAIData.mBattleMode == 0) {
+    if (mBeast != 0 && mBeast->mType == CharaTask::TYPE_PLAYER && mBeast->mAIData.mBattleMode == 0) {
         mOwner->SetSeatChara(0);
         mOwner->mAttachMatrix = 0;
         return 1;
@@ -31,7 +31,7 @@ void ControlRide::Cancel() {
 
 ControlRideBeast::ControlRideBeast(CharaTask* owner, CharaTask* beast)
     : ControlBase(owner), mRider(owner), mBeast(beast) {
-    mOwner->mCtrlModeSub = 0x8A;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_RIDE_BEAST;
     mRider->mModel.mActiveSetNum = 1;
     mRider->mModel.mMotionSets[0].mWeight = 1.0f;
     mRider->mModel.SetMotionSpeed(0, 1.0f);

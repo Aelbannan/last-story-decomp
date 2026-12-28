@@ -72,7 +72,7 @@ void SavePoint::LoopExecute() {
         mIsEnabled = 0;
     }
     if (GameTask::instance_ != 0) {
-        if (GameTask::instance_->mState == 8) {
+        if (GameTask::instance_->mState == GameTask::STATE_EVENT) {
             mIsEnabled = 0;
         }
         if ((GameTask::instance_->mCamera.mCamera.mPosition - mPosition).GetSquareLength() >= 300.0f * 300.0f) {

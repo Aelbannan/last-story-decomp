@@ -21,11 +21,11 @@ DoorSeal::~DoorSeal() {}
 bool DoorSeal::Query() {
     if (CheckCommonState() == 0) {
         mState = 1;
-        mModel.mAttributes &= ~0x100;
-        mModel.mAttributes &= ~0x8;
+        mModel.mAttributes &= ~atn::ModelBase::ATTRIBUTE_COVERAGE_RECEIVER;
+        mModel.mAttributes &= ~atn::ModelBase::ATTRIBUTE_SHADOW_RECEIVER;
         mModel.mAttributes |= 0x100000;
-        mModelAfter.mAttributes &= ~0x100;
-        mModelAfter.mAttributes &= ~0x8;
+        mModelAfter.mAttributes &= ~atn::ModelBase::ATTRIBUTE_COVERAGE_RECEIVER;
+        mModelAfter.mAttributes &= ~atn::ModelBase::ATTRIBUTE_SHADOW_RECEIVER;
         mModelAfter.mAttributes |= 0x100000;
         ApplyLightMap(&mModel);
         ApplyLightMap(&mModelAfter);

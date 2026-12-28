@@ -602,7 +602,7 @@ void D2AMpMenuFriend::SetRows() {
     } else {
         mMyself->GetVars().SetVariableFloat("showError", 1.0f);
     }
-    const wchar_t* status = gManager2->mState == 7 ? gMpText->GetText(283) : gMpText->GetText(287);
+    const wchar_t* status = gManager2->mState == STATE_OFFLINE ? gMpText->GetText(283) : gMpText->GetText(287);
     mMyself->GetVars().SetVariableString("string0027(1)", status);
 
     for (int i = 0; i < ROW_NUM; i++) {

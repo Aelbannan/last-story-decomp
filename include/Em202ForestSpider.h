@@ -24,6 +24,14 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em202ForestSpider : public EnemyTask {
 public:
+    // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
+    enum {
+        ACTION_MODE_WAIT = 6, ACTION_MODE_NORMAL_ATTACK = 7, ACTION_MODE_TACKLE = 8, ACTION_MODE_THREAD = 9,
+        ACTION_MODE_PULL = 10, ACTION_MODE_SWALLOW = 11, ACTION_MODE_THREAD_CUT = 12, ACTION_MODE_REINFORCE = 13,
+        ACTION_MODE_MOVE_REINFORCE = 14, ACTION_MODE_MOVE_THREAD = 15, ACTION_MODE_TURN = 16, ACTION_MODE_GUARDED = 17,
+        ACTION_MODE_STOP = 18, ACTION_MODE_MOVE_SPIT_OUT = 19, ACTION_MODE_SPIT_OUT = 20
+    };
+
     // A thread of the spider (the name is descriptive), sizeof 0xEC, constructor 0x80272C6C, destructor 0x80272CF0 (both inline).
     struct Thread {
         Thread() : mActive(0), mHit(0), mFlightTimer(0), mIsTarget(0), mChara(0) {}

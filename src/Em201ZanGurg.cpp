@@ -27,17 +27,17 @@ inline void Em201ZanGurg::StartMotion(int motionNo, int loop) {
 }
 
 inline void Em201ZanGurg::StartAttack() {
-    mActionMode = 8;
-    SetControlMode(6);
-    mCtrlModeSub = 4;
+    mActionMode = ACTION_MODE_NORMAL_ATTACK;
+    SetControlMode(CONTROL_MODE_PROGRAM);
+    mCtrlModeSub = CTRL_SUB_ATTACK;
     mHitId = BattleTask::instance_->GetHitId();
     StartMotion(321, 0);
 }
 
 inline void Em201ZanGurg::StartChant() {
-    mActionMode = 9;
-    SetControlMode(6);
-    mCtrlModeSub = 0x1D;
+    mActionMode = ACTION_MODE_CHANT;
+    SetControlMode(CONTROL_MODE_PROGRAM);
+    mCtrlModeSub = CTRL_SUB_CHANT;
     mHitId = BattleTask::instance_->GetHitId();
     StartMotion(325, 1);
     mChantFrame = 0.0f;
@@ -46,17 +46,17 @@ inline void Em201ZanGurg::StartChant() {
 }
 
 inline void Em201ZanGurg::StartDamage(const atn::Vector3& direction) {
-    mActionMode = 11;
-    SetControlMode(6);
+    mActionMode = ACTION_MODE_DAMAGE;
+    SetControlMode(CONTROL_MODE_PROGRAM);
     mRotation.y = atn::GetRotationFromDirection(direction).y;
     StartMotion(53, 0);
 }
 
 inline void Em201ZanGurg::StartGuard(const CharaTask* attacker) {
     mHitId = BattleTask::instance_->GetHitId();
-    mActionMode = 12;
-    SetControlMode(6);
-    mCtrlModeSub = 10;
+    mActionMode = ACTION_MODE_GUARD;
+    SetControlMode(CONTROL_MODE_PROGRAM);
+    mCtrlModeSub = CTRL_SUB_GUARD_COUNTER;
     mRotation.y = atn::GetRotationFromDirection(attacker->mPosition - mPosition).y;
     StartMotion(466, 0);
     if (GameVoice::instance_ != 0) {
@@ -111,7 +111,7 @@ Em201ZanGurg::Em201ZanGurg(atn::Task* parent, const gs::NpcSetPoint* point)
     Event::String fileName(path + name);
     mParamFile.LoadRequest(fileName.c_str());
     mBoss = 1;
-    mStatus.mBaseParam.mFlags |= 0x10;
+    mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_GUARD_MOTION;
     mAttackTimer = 0;
     mAttackFrequicy = 10;
     mSk026aEfp.LoadRequest("/effect/ef_sk026a.efp");
@@ -123,10 +123,12 @@ bool Em201ZanGurg::Query() {
     if (!IsLoading() && (mGimmick == 0 || mGimmick->IsQueriedTask()) && !mSk026aEfp.IsLoading() &&
         !mParamFile.IsLoading()) {
         ReadParameter(mParamFile.GetBuffer(), mParamFile.GetSize());
-        mStatus.mImmuneCondition |= 0x1C0;
-        mStatus.mImmuneCondition |= 0x10000;
-        mStatus.mImmuneCondition |= 0xC21D;
-        mStatus.mImmuneCondition |= 0x3800000;
+        mStatus.mImmuneCondition |= CharaStatus::COND_STONE | CharaStatus::COND_PARALYSIS | CharaStatus::COND_SHADE;
+        mStatus.mImmuneCondition |= CharaStatus::COND_CHARM;
+        mStatus.mImmuneCondition |= CharaStatus::COND_POISON | CharaStatus::COND_SILENCE | CharaStatus::COND_SLOW |
+                                    CharaStatus::COND_SLEEP | CharaStatus::COND_WEAK_SLOW | CharaStatus::COND_DIZZY |
+                                    CharaStatus::COND_BETOBETO;
+        mStatus.mImmuneCondition |= CharaStatus::COND_GATHERING_SLOW | CharaStatus::COND_STOP | CharaStatus::COND_SLIP;
         mTurnRate = 0.1f;
         mSightEnabled = 0;
         mModel.SetMaterialColor("em201_arm_l", atn::Color(0.49803925f, 0.49803925f, 0.49803925f, 0.0f),
@@ -164,18 +166,18 @@ void Em201ZanGurg::LoopExecute() {
     mSightControl.SetTargetNode(&mTarget->mModel, "neck", atn::constant::VEC3_ZERO, 0.3f);
     mUnk14C0++;
     if (mAIData.mBattleMode == 0 || mTarget == 0) {
-        SetControlMode(3);
+        SetControlMode(CONTROL_MODE_ACTION);
         mWaitEnd = 0;
         mAttackTimer = mWaitTime;
     } else if (mTarget != 0) {
         switch (mActionMode) {
-        case 7:
+        case ACTION_MODE_WAIT:
             UpdateAction7();
             break;
-        case 8:
+        case ACTION_MODE_NORMAL_ATTACK:
             UpdateAttack();
             break;
-        case 2:
+        case ACTION_MODE_DEAD:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 mColliCapsule.ClearFlags(1);
                 mUnk12A4_02 = 1;
@@ -184,20 +186,20 @@ void Em201ZanGurg::LoopExecute() {
                 NotifyDefeat();
             }
             break;
-        case 9:
+        case ACTION_MODE_CHANT:
             UpdateChant();
             break;
-        case 10:
+        case ACTION_MODE_MAGIC_SHOT:
             UpdateMagicShot();
             break;
-        case 11:
+        case ACTION_MODE_DAMAGE:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                mActionMode = 0;
-                SetControlMode(3);
+                mActionMode = ACTION_MODE_NORMAL;
+                SetControlMode(CONTROL_MODE_ACTION);
                 mWaitEnd = 0;
             }
             break;
-        case 12:
+        case ACTION_MODE_GUARD:
             UpdateCounter();
             break;
         default:
@@ -220,7 +222,7 @@ void Em201ZanGurg::Damaged(AttackInfo& info, int a) {
         mStatus.mBaseParam.mDef -= rand() % 50 + 300;
     } else {
         if (info.mAttacker != 0) {
-            if (info.mKind == 0) {
+            if (info.mKind == AttackInfo::KIND_ATTACK) {
                 info.mAttacker->StartGuarded(1);
                 StartGuard(info.mAttacker);
             }
@@ -229,10 +231,10 @@ void Em201ZanGurg::Damaged(AttackInfo& info, int a) {
         }
         info.mResult.mKind = 1;
         info.mIsPopupShown = 1;
-        info.mEffectKind = 1;
+        info.mEffectKind = AttackInfo::EFFECT_KIND_GUARDED;
         info.mHitEffectType = info.mSkill->mHitEffectType;
         info.mResult.mAmount = 0;
-        info.mResultFlags |= 0x8008;
+        info.mResultFlags |= AttackInfo::FLAG_GUARDED | AttackInfo::FLAG_NO_DAMAGE;
         DamageInfo damage;
         damage.mHitId = info.mHitId;
         damage.mTime = info.mTime;
@@ -257,7 +259,7 @@ void Em201ZanGurg::DamagedSub(AttackInfo& info) {
         ClearBufferedSkills();
         ClearAiAction(0, 1, 1, 1);
         ClearChant();
-        mActionMode = 2;
+        mActionMode = ACTION_MODE_DEAD;
         StartMotion(46, 0);
         AddDefeatExp();
     }
@@ -269,15 +271,15 @@ void Em201ZanGurg::UpdateMove() {
     atn::Vector3 target = mTarget->mPosition;
     atn::Vector3 direction = target - mPosition;
     float distance = direction.GetLength();  // not used
-    if (mCtrlMode == 7) {
+    if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         mPointMove.Update();
         atn::Vector3 move = mPointMove.mMoveVector;
         speed = move.GetLength();
         if (speed > 0.0001f) {
             rotation = atn::GetRotationFromDirection(move.GetNormalize());
         }
-    } else if (mCtrlMode == 6) {
-        if (mCtrlModeSub == 4) {
+    } else if (mCtrlMode == CONTROL_MODE_PROGRAM) {
+        if (mCtrlModeSub == CTRL_SUB_ATTACK) {
             mTurnTwist = 0.0f;
             mLeanTwist = 0.0f;
         } else {
@@ -289,8 +291,8 @@ void Em201ZanGurg::UpdateMove() {
 }
 
 void Em201ZanGurg::UpdateDefaultAction() {
-    if (mCtrlMode < 6 || mCtrlMode > 7) {
-        if (mCtrlMode == 3) {
+    if (mCtrlMode < CONTROL_MODE_PROGRAM || mCtrlMode > CONTROL_MODE_POINT_MOVE) {
+        if (mCtrlMode == CONTROL_MODE_ACTION) {
             mModel.mActiveSetNum = 1;
             mModel.mMotionSets[0].mWeight = 1.0f;
             mModel.SetMotionSpeed(0, 1.0f);
@@ -305,7 +307,7 @@ void Em201ZanGurg::UpdateDefaultAction() {
             }
             return;
         }
-        SetControlMode(3);
+        SetControlMode(CONTROL_MODE_ACTION);
     }
     UpdateMove();
 }
@@ -318,8 +320,8 @@ void Em201ZanGurg::UpdateAction7() {
         atn::Vector3 rotation = atn::GetRotationFromDirection(direction.GetNormalize());
         float angle = atn::NormalizeDegree(atn::RadToDeg(rotation.y - mRotation.y));  // not used
         if (rand() % (100 / mAttackFrequicy) == 0 || distance > 30.0f) {
-            mActionMode = 0;
-            SetControlMode(3);
+            mActionMode = ACTION_MODE_NORMAL;
+            SetControlMode(CONTROL_MODE_ACTION);
             mWaitEnd = 1;
         } else {
             mAttackTimer = mWaitTime;
@@ -331,8 +333,8 @@ void Em201ZanGurg::UpdateAction7() {
 
 void Em201ZanGurg::UpdateAttack() {
     if (IsAttackEnd()) {
-        mActionMode = 0;
-        SetControlMode(3);
+        mActionMode = ACTION_MODE_NORMAL;
+        SetControlMode(CONTROL_MODE_ACTION);
         mWaitEnd = 0;
     }
     if (mModel.GetMotionFrame(0) >= 15.0f && mModel.GetMotionFrame(0) <= 18.0f) {
@@ -357,8 +359,8 @@ void Em201ZanGurg::UpdateChant() {
             mModel.SetMotionSpeed(0, 0.1f);
         }
         if (mChantFrame == mSkill->mCastTime) {
-            mActionMode = 10;
-            mCtrlModeSub = 0x1E;
+            mActionMode = ACTION_MODE_MAGIC_SHOT;
+            mCtrlModeSub = CTRL_SUB_MAGIC;
             float frame = mModel.GetMotionFrame(0);
             mModel.SetMotion(0, 326, 0.0f, 0, 0, 0.1f, 1);
             mModel.SetMotionFrame(0, frame);
@@ -389,8 +391,8 @@ void Em201ZanGurg::UpdateMagicShot() {
         mChantFrame = 0.0f;
     }
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        mActionMode = 0;
-        SetControlMode(3);
+        mActionMode = ACTION_MODE_NORMAL;
+        SetControlMode(CONTROL_MODE_ACTION);
         mWaitEnd = 0;
         mChantFrame = 0.0f;
     }
@@ -398,8 +400,8 @@ void Em201ZanGurg::UpdateMagicShot() {
 
 void Em201ZanGurg::UpdateCounter() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        mActionMode = 0;
-        SetControlMode(3);
+        mActionMode = ACTION_MODE_NORMAL;
+        SetControlMode(CONTROL_MODE_ACTION);
     } else if (mModel.GetMotionFrame(0) >= 19.0f && mModel.GetMotionFrame(0) <= 21.0f) {
         const db::Skill* skill = db::GetSkill(mAttackSkillId);
         CalcBaseMatrix();

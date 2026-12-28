@@ -78,13 +78,13 @@ inline void Em206CocoonMp::ResetAction(int action) {
 
 inline void Em206CocoonMp::EndAction() {
     ResetAction(0);
-    SetControlMode(3);
+    SetControlMode(CONTROL_MODE_ACTION);
 }
 
 inline void Em206CocoonMp::StartDead() {
     ResetAction(2);
-    SetControlMode(6);
-    mCtrlModeSub = 0x17;
+    SetControlMode(CONTROL_MODE_PROGRAM);
+    mCtrlModeSub = CTRL_SUB_KNOCKDOWN;
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 0.5f);
@@ -101,7 +101,7 @@ inline void Em206CocoonMp::StartDead() {
 
 inline void Em206CocoonMp::StartAction6() {
     ResetAction(6);
-    SetControlMode(3);
+    SetControlMode(CONTROL_MODE_ACTION);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -110,7 +110,7 @@ inline void Em206CocoonMp::StartAction6() {
 
 inline void Em206CocoonMp::StartAction7() {
     ResetAction(7);
-    SetControlMode(3);
+    SetControlMode(CONTROL_MODE_ACTION);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -119,7 +119,7 @@ inline void Em206CocoonMp::StartAction7() {
 
 inline void Em206CocoonMp::StartAction8(atn::Vector3 direction) {
     ResetAction(8);
-    SetControlMode(3);
+    SetControlMode(CONTROL_MODE_ACTION);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -129,7 +129,7 @@ inline void Em206CocoonMp::StartAction8(atn::Vector3 direction) {
 
 inline void Em206CocoonMp::StartAction9(atn::Vector3 direction) {
     ResetAction(9);
-    SetControlMode(3);
+    SetControlMode(CONTROL_MODE_ACTION);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -139,7 +139,7 @@ inline void Em206CocoonMp::StartAction9(atn::Vector3 direction) {
 
 inline void Em206CocoonMp::StartThrow() {
     ResetAction(10);
-    SetControlMode(3);
+    SetControlMode(CONTROL_MODE_ACTION);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -261,11 +261,13 @@ Em206CocoonMp::Em206CocoonMp(atn::Task* parent, const gs::NpcSetPoint* point)
 
 bool Em206CocoonMp::Query() {
     if (!IsLoading() && !mParamFile.IsLoading() && !mUc015Efp.IsLoading()) {
-        mStatus.mImmuneCondition |= 0xC1D1;
-        mStatus.mImmuneCondition |= 0x1010000;
-        mStatus.mImmuneCondition |= 0x208;
-        mStatus.mImmuneCondition |= 0x2800000;
-        mStatus.mImmuneCondition |= 0x4;
+        mStatus.mImmuneCondition |= CharaStatus::COND_POISON | CharaStatus::COND_SLEEP | CharaStatus::COND_STONE |
+                                    CharaStatus::COND_PARALYSIS | CharaStatus::COND_SHADE | CharaStatus::COND_DIZZY |
+                                    CharaStatus::COND_BETOBETO;
+        mStatus.mImmuneCondition |= CharaStatus::COND_CHARM | CharaStatus::COND_STOP;
+        mStatus.mImmuneCondition |= CharaStatus::COND_SLOW | CharaStatus::COND_WEAK_SLOW;
+        mStatus.mImmuneCondition |= CharaStatus::COND_GATHERING_SLOW | CharaStatus::COND_SLIP;
+        mStatus.mImmuneCondition |= CharaStatus::COND_SILENCE;
         atn::MindowsFolder* folder = mMindows.CreateFolder("Em206CocoonMp");
         folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
         mTurnRate = 0.05f;
@@ -291,8 +293,8 @@ void Em206CocoonMp::LoopExecute() {
         if (mUnk1904 > 0) {
             mUnk1904--;
         }
-        if (IsUnkD() && mActionMode != 0 && !CanFight()) {
-            SetActionMode(0);
+        if (IsUnkD() && mActionMode != ACTION_MODE_NORMAL && !CanFight()) {
+            SetActionMode(ACTION_MODE_NORMAL);
         }
         mUnk14F4++;
         mUnk1910--;
@@ -305,19 +307,19 @@ void Em206CocoonMp::LoopExecute() {
 
 void Em206CocoonMp::Damaged(AttackInfo& info, int a) {
     info.mForce *= 0.0f;
-    if (!mStatus.IsDefenseDown() && !info.mSkill->mCondition.Check(0x80000)) {
-        info.mFlags |= 8;
+    if (!mStatus.IsDefenseDown() && !info.mSkill->mCondition.Check(CharaStatus::COND_GUARD_BREAK)) {
+        info.mFlags |= AttackInfo::FLAG_GUARDED;
     }
     if (info.mDamageSphereNo == 1) {
-        if (info.mKind == 0) {
+        if (info.mKind == AttackInfo::KIND_ATTACK) {
             info.mDamageSphereNo = 0;
         } else {
-            info.mFlags |= 0x80000000;
-            info.mFlags &= ~8;
+            info.mFlags |= AttackInfo::FLAG_HEAD_SHOT;
+            info.mFlags &= ~AttackInfo::FLAG_GUARDED;
         }
     }
     if (mUnk14F0 != 0 && mActionMode == 15) {
-        info.mFlags &= ~8;
+        info.mFlags &= ~AttackInfo::FLAG_GUARDED;
     }
     ApplyDamage(info);
     if (!mRemote) {
@@ -328,11 +330,12 @@ void Em206CocoonMp::Damaged(AttackInfo& info, int a) {
 }
 
 void Em206CocoonMp::DamagedSub(AttackInfo& info) {
-    if ((mStatus.mCondition & 0x20) == 0x20) {
+    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
         if (mDeathStarted == 0) {
             StartDead();
         }
-    } else if (mUnk14F0 != 0 && (mActionMode == 13 || mActionMode == 14) && info.mSkill->mCondition.Check(0x4000)) {
+    } else if (mUnk14F0 != 0 && (mActionMode == 13 || mActionMode == 14) &&
+               info.mSkill->mCondition.Check(CharaStatus::COND_DIZZY)) {
         StartDown();
     }
 }
@@ -377,12 +380,12 @@ void Em206CocoonMp::SetActionMode(int mode) {
     case 11:
         StartCall();
         break;
-    case 2:
+    case ACTION_MODE_DEAD:
         StartDead();
         break;
     default:
         EndAction();
-        if (mCtrlMode != 6) {
+        if (mCtrlMode != CONTROL_MODE_PROGRAM) {
             SelectAction();
         }
         break;
@@ -395,10 +398,10 @@ void Em206CocoonMp::UpdateActionMode() {
         mAIData.mTarget = PlayerManager::Order()->GetLeader();
     }
     if (mAIData.mBattleMode == 0 || mAIData.mTarget == 0) {
-        if (mActionMode == 2) {
+        if (mActionMode == ACTION_MODE_DEAD) {
             ControlDead();
         } else {
-            SetControlMode(3);
+            SetControlMode(CONTROL_MODE_ACTION);
         }
         return;
     }
@@ -440,13 +443,13 @@ void Em206CocoonMp::UpdateActionMode() {
         case 18:
             UpdateAction18();
             break;
-        case 2:
+        case ACTION_MODE_DEAD:
             ControlDead();
             break;
-        case 0:
+        case ACTION_MODE_NORMAL:
         default:
             UpdateApproach();
-            if (mCtrlMode != 6) {
+            if (mCtrlMode != CONTROL_MODE_PROGRAM) {
                 SelectAction();
             }
             break;
@@ -604,7 +607,7 @@ void Em206CocoonMp::TurnAndMove(float power, const atn::Vector3& rotation, float
 }
 
 void Em206CocoonMp::ControlMotion() {
-    if (mCtrlMode == 6 && mControl && !mControl->EnableControlMotion()) {
+    if (mCtrlMode == CONTROL_MODE_PROGRAM && mControl && !mControl->EnableControlMotion()) {
         return;
     }
     if (mUnk14E8 != 0) {
@@ -652,7 +655,7 @@ void Em206CocoonMp::MoveToTarget() {
     if (!mStatus.IsSlow()) {
         speed *= 2.0f;
     }
-    if (mCtrlMode == 7) {
+    if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         CharaTask* target = mAIData.mTarget;
         atn::Vector3 direction = (target->mPosition - mPosition).GetNormalize();
         if ((mAIData.mTarget->mPosition - mPosition).GetLength() < 50.0f) {
@@ -661,7 +664,7 @@ void Em206CocoonMp::MoveToTarget() {
             power = direction.GetLength();
         }
         rotation = atn::GetRotationFromDirection(direction);
-    } else if (mCtrlMode == 6) {
+    } else if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         UpdateProgramControl();
         return;
     }
@@ -791,8 +794,8 @@ void Em206CocoonMp::SetEnableExtraColli(int enable) {
 }
 
 void Em206CocoonMp::UpdateApproach() {
-    if (mCtrlMode != 6) {
-        SetControlMode(3);
+    if (mCtrlMode != CONTROL_MODE_PROGRAM) {
+        SetControlMode(CONTROL_MODE_ACTION);
         MoveToChara(mAIData.mTarget, -1.0f, 0);
     }
     MoveToTarget();
@@ -1055,7 +1058,7 @@ void Em206CocoonMp::UpdateTurn() {
 
 void Em206CocoonMp::UpdateAction15() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        mStatus.ClearCondition(0x4000);
+        mStatus.ClearCondition(CharaStatus::COND_DIZZY);
         BattleTask::instance_->StopPiyoEfp(&mModel);
         if (mUnk14F4 > 1200) {
             StartJump();
@@ -1102,7 +1105,7 @@ void Em206CocoonMp::StartDown() {
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotion(0, 0x16A, 0.0f, 0, 0, 0.025f, 1);
     mModel.SetMotionSpeed(0, 0.1f);
-    BattleTask::Order()->PopupCondition(GetChantCountPos(), 0x4000);
+    BattleTask::Order()->PopupCondition(GetChantCountPos(), CharaStatus::COND_DIZZY);
 }
 
 void Em206CocoonMp::GetSyncState(SyncState* state) {
@@ -1136,7 +1139,7 @@ void Em206CocoonMp::SetSyncState(const SyncState* state) {
             }
         }
         if (cocoonState->mActionMode == 15 && mActionMode != 15) {
-            BattleTask::Order()->PopupCondition(GetChantCountPos(), 0x4000);
+            BattleTask::Order()->PopupCondition(GetChantCountPos(), CharaStatus::COND_DIZZY);
         }
     }
     mActionMode = cocoonState->mActionMode;

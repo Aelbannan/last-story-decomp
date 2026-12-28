@@ -160,7 +160,8 @@ bool GameVoice::Query() {
 void GameVoice::LoopExecute() {
     for (BattleVoice* voice = mBattleVoices.begin(); voice != mBattleVoices.end();) {
         if (voice->mFrame >= voice->mDelay) {
-            if (GameTask::instance_ != 0 && GameTask::instance_->mState == 0 && Event::Manager::s_Instance != 0 &&
+            if (GameTask::instance_ != 0 && GameTask::instance_->mState == GameTask::STATE_PLAY &&
+                Event::Manager::s_Instance != 0 &&
                 Event::Manager::s_Instance->mSequence == 0) {
                 voice->mChara->SetLastVoice(voice->mVoice);
                 PlayCharaVoice(voice->mChara, voice->mName, voice->mIs3D, voice->mReplace, 0, voice->mVolume);
@@ -393,7 +394,7 @@ void GameVoice::PlayBattleVoice(CharaTask* chara, int voice, int delay, float vo
     if (GameTask::instance_ != 0 && !GameTask::instance_->fn_803761CC()) {
         return;
     }
-    if ((GameTask::instance_ != 0 && GameTask::instance_->mState == 8) ||
+    if ((GameTask::instance_ != 0 && GameTask::instance_->mState == GameTask::STATE_EVENT) ||
         (Event::Manager::s_Instance != 0 && Event::Manager::s_Instance->mSequence != 0)) {
         return;
     }

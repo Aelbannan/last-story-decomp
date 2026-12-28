@@ -107,7 +107,7 @@ inline void LastCocoonImago::ResetAction(int action) {
 
 inline void LastCocoonImago::EndAction() {
     ResetAction(0);
-    SetControlMode(3);
+    SetControlMode(CONTROL_MODE_ACTION);
 }
 
 inline void LastCocoonImago::SetMotion(int motionNo, int loop, int force, float blendSpeed) {
@@ -132,7 +132,7 @@ inline void LastCocoonImago::InitSphereState() {
 
 inline void LastCocoonImago::StartAction7(atn::Vector3 direction) {
     ResetAction(7);
-    SetControlMode(3);
+    SetControlMode(CONTROL_MODE_ACTION);
     SetMotion(0x14A, 0, 1, 0.025f);
     atn::Vector3 back = direction.GetNormalize();
     atn::Vector3 push = direction;
@@ -143,7 +143,7 @@ inline void LastCocoonImago::StartAction7(atn::Vector3 direction) {
 
 inline void LastCocoonImago::StartAction8(atn::Vector3 direction) {
     ResetAction(8);
-    SetControlMode(3);
+    SetControlMode(CONTROL_MODE_ACTION);
     SetMotion(0x33, 0, 1, 0.025f);
     atn::Vector3 back = direction.GetNormalize();
     atn::Vector3 push = direction;
@@ -154,21 +154,21 @@ inline void LastCocoonImago::StartAction8(atn::Vector3 direction) {
 
 inline void LastCocoonImago::StartAction9(atn::Vector3 direction) {
     ResetAction(9);
-    SetControlMode(3);
+    SetControlMode(CONTROL_MODE_ACTION);
     SetMotion(0x156, 0, 1, 0.025f);
     mTurnDirection = direction;
 }
 
 inline void LastCocoonImago::StartAction10(atn::Vector3 direction) {
     ResetAction(10);
-    SetControlMode(3);
+    SetControlMode(CONTROL_MODE_ACTION);
     SetMotion(0x14D, 0, 1, 0.025f);
     mTurnDirection = direction;
 }
 
 inline void LastCocoonImago::StartThrow() {
     ResetAction(11);
-    SetControlMode(3);
+    SetControlMode(CONTROL_MODE_ACTION);
     SetMotion(0x13F, 0, 1, 0.025f);
     atn::eff::nbEffGroup(this, 1000);
     atn::EffectManager::instance_->PlayEfp(mSk023aEfp, &mModel, 1.0f);
@@ -178,14 +178,14 @@ inline void LastCocoonImago::StartThrow() {
 
 inline void LastCocoonImago::StartAction14() {
     ResetAction(14);
-    SetControlMode(3);
+    SetControlMode(CONTROL_MODE_ACTION);
     SetMotion(0x2F, 0, 0, 0.1f);
     mVelocity = atn::constant::VEC3_ZERO;
 }
 
 inline void LastCocoonImago::StartAction15() {
     ResetAction(15);
-    SetControlMode(3);
+    SetControlMode(CONTROL_MODE_ACTION);
     SetMotion(0x38, 0, 1, 0.025f);
     mFallenIntoHole = true;
     mVelocity.y = 0.0f;
@@ -288,10 +288,11 @@ LastCocoonImago::LastCocoonImago(atn::Task* parent, const gs::NpcSetPoint* point
 bool LastCocoonImago::Query() {
     if (!IsLoading() && !mSk023aEfp.IsLoading() && !mParamFile.IsLoading() && !mCamera.IsLoading() &&
         !mUc030Efp.IsLoading()) {
-        mStatus.mImmuneCondition |= 0x1C0;
-        mStatus.mImmuneCondition |= 0x10000;
-        mStatus.mImmuneCondition |= 0xC219;
-        mStatus.mImmuneCondition |= 0x3800000;
+        mStatus.mImmuneCondition |= CharaStatus::COND_STONE | CharaStatus::COND_PARALYSIS | CharaStatus::COND_SHADE;
+        mStatus.mImmuneCondition |= CharaStatus::COND_CHARM;
+        mStatus.mImmuneCondition |= CharaStatus::COND_POISON | CharaStatus::COND_SLOW | CharaStatus::COND_SLEEP |
+                                    CharaStatus::COND_WEAK_SLOW | CharaStatus::COND_DIZZY | CharaStatus::COND_BETOBETO;
+        mStatus.mImmuneCondition |= CharaStatus::COND_GATHERING_SLOW | CharaStatus::COND_STOP | CharaStatus::COND_SLIP;
         atn::MindowsFolder* folder = mMindows.CreateFolder("LastCocoonImago");
         folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
         if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0) {
@@ -340,7 +341,7 @@ void LastCocoonImago::LoopExecute() {
     }
     mActionTimer++;
     if (mAIData.mBattleMode == 0 || mTarget == 0) {
-        SetControlMode(3);
+        SetControlMode(CONTROL_MODE_ACTION);
         if (mActionMode == 6) {
             ControlAppear();
         }
@@ -380,17 +381,17 @@ void LastCocoonImago::LoopExecute() {
                 case 15:
                     ControlAction15();
                     break;
-                case 2:
+                case ACTION_MODE_DEAD:
                     ControlDead();
                     break;
-                case 0:
+                case ACTION_MODE_NORMAL:
                 default:
-                    if (mCtrlMode != 6) {
-                        SetControlMode(3);
+                    if (mCtrlMode != CONTROL_MODE_PROGRAM) {
+                        SetControlMode(CONTROL_MODE_ACTION);
                         MoveToChara(mTarget, -1.0f, 0);
                     }
                     MoveToTarget();
-                    if (mCtrlMode != 6) {
+                    if (mCtrlMode != CONTROL_MODE_PROGRAM) {
                         SelectAction();
                     }
                     break;
@@ -455,13 +456,13 @@ void LastCocoonImago::Damaged(AttackInfo& info, int a) {
     }
     info.mForce *= 0.0f;
     if (mActionMode == 14 || mActionMode == 12) {
-        info.mFlags |= 0x80;
-    } else if (!mStatus.IsDefenseDown() && !info.mSkill->mCondition.Check(0x80000)) {
-        info.mFlags |= 8;
+        info.mFlags |= AttackInfo::FLAG_CRITICAL;
+    } else if (!mStatus.IsDefenseDown() && !info.mSkill->mCondition.Check(CharaStatus::COND_GUARD_BREAK)) {
+        info.mFlags |= AttackInfo::FLAG_GUARDED;
     }
     if (info.mDamageSphereNo == 1) {
-        info.mFlags |= 0x80000000;
-        info.mFlags &= ~8;
+        info.mFlags |= AttackInfo::FLAG_HEAD_SHOT;
+        info.mFlags &= ~AttackInfo::FLAG_GUARDED;
         atn::eff::nbEffGroup(0, 0);
         atn::EffectManager::instance_->PlayEfp(mUc030Efp, &mModel, 1.0f);
     }
@@ -474,12 +475,12 @@ void LastCocoonImago::DamagedSub(AttackInfo& info) {
         return;
     }
     if (mActionMode == 14) {
-        if ((mStatus.mCondition & 0x20) == 0x20) {
+        if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
             StartEnd();
         }
         return;
     }
-    if ((mStatus.mCondition & 0x20) == 0x20) {
+    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
         StartEnd();
         return;
     }
@@ -656,7 +657,7 @@ void LastCocoonImago::TurnAndMove(const atn::Vector3& rotation, float power, flo
 }
 
 void LastCocoonImago::ControlMotion() {
-    if (mCtrlMode == 6 && mControl && !mControl->EnableControlMotion()) {
+    if (mCtrlMode == CONTROL_MODE_PROGRAM && mControl && !mControl->EnableControlMotion()) {
         return;
     }
     if (mFallenIntoHole) {
@@ -698,7 +699,7 @@ void LastCocoonImago::MoveToTarget() {
     if (!mStatus.IsSlow()) {
         speed *= 2.0f;
     }
-    if (mCtrlMode == 7) {
+    if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         bool isPoint = false;
         if (mUnk18EC != 0 && mTarget == PlayerManager::instance_->GetCharaTop()) {
             atn::Vector3 toPoint = mPoint2->mPosition - mPosition;
@@ -730,7 +731,7 @@ void LastCocoonImago::MoveToTarget() {
             }
             rotation = atn::GetRotationFromDirection(direction);
         }
-    } else if (mCtrlMode == 6) {
+    } else if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         UpdateProgramControl();
         return;
     }
@@ -793,7 +794,7 @@ void LastCocoonImago::SelectAction() {
 
 inline void LastCocoonImago::Appear(const atn::Vector3& position, const atn::Vector3& offset) {
     ResetAction(6);
-    SetControlMode(3);
+    SetControlMode(CONTROL_MODE_ACTION);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -968,7 +969,7 @@ void LastCocoonImago::UpdateAction12() {
     } else {
         atn::RenderConfig::instance_->mMotionBlur.mEnabled = 0;
     }
-    if (mModel.GetMotionFrame(0) >= 200.0f && (mStatus.mCondition & 0x20) != 0x20) {
+    if (mModel.GetMotionFrame(0) >= 200.0f && (mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD) {
         GameTask::instance_->mCamera.StartInterpolation(camera, 1.0f / 30.0f);
         StartAction14();
         mModel.SetMotion(0, 0x30, 0.0f, 1, 0, 0.025f, 1);
@@ -1029,7 +1030,7 @@ void LastCocoonImago::UpdateAction14() {
         atn::Vector3 difference(player->mPosition.x - mPosition.x, 0.0f, player->mPosition.z - mPosition.z);
         if (difference.GetLength() < 80.0f) {
             int enable = player->IsNormalMode(0);
-            if (player->mCtrlMode == 6 && player->mCtrlModeSub == 4) {
+            if (player->mCtrlMode == CONTROL_MODE_PROGRAM && player->mCtrlModeSub == CTRL_SUB_ATTACK) {
                 enable = 1;
             }
             difference.Normalize();
@@ -1123,8 +1124,8 @@ void LastCocoonImago::StartEnd() {
     ClearBufferedSkills();
     ClearAiAction(0, 1, 1, 1);
     ClearChant();
-    mActionMode = 2;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_DEAD;
+    SetControlMode(CONTROL_MODE_ACTION);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotion(0, isDown ? 0x31 : 0x37, 0.0f, 0, 0, 0.025f, 1);
@@ -1148,7 +1149,7 @@ void LastCocoonImago::StartAction12() {
     ClearAiAction(0, 1, 1, 1);
     ClearChant();
     mActionMode = 12;
-    SetControlMode(3);
+    SetControlMode(CONTROL_MODE_ACTION);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -1165,7 +1166,8 @@ void LastCocoonImago::ShowTargetMark(int index) {
     target.mCenter = mDamageSpheres[index].mPosition;
     target.mRadius = mDamageSpheres[index].mRadius;
     GameUI::Unk764 guide;
-    if (game->mCamera.mMode == 3 || game->mCamera.mMode == 1 || game->mCamera.mMode == 4) {
+    if (game->mCamera.mMode == GameCamera::MODE_SHOOT || game->mCamera.mMode == GameCamera::MODE_CONTROL ||
+        game->mCamera.mMode == GameCamera::MODE_CROUCH) {
         atn::ColliSegment line;
         line.mStart = game->mCamera.mCamera.GetPosition();
         line.mEnd = game->mCamera.mCamera.GetTarget();

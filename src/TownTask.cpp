@@ -84,10 +84,11 @@ void TownTask::LoopExecute() {
         break;
     }
     if (GameTask::instance_ != 0 &&
-        (GameTask::instance_->mCamera.mMode == 3 || GameTask::instance_->mCamera.mMode == 4)) {
+        (GameTask::instance_->mCamera.mMode == GameCamera::MODE_SHOOT ||
+         GameTask::instance_->mCamera.mMode == GameCamera::MODE_CROUCH)) {
         mPosition = PlayerManager::instance_->GetCharaTop()->mPosition;
     }
-    if (GameTask::instance_ != 0 && GameTask::instance_->mState != 8 && mWaitFrame < 0) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->mState != GameTask::STATE_EVENT && mWaitFrame < 0) {
         UpdateBlocks(0);
     }
     MapTask::LoopExecute();

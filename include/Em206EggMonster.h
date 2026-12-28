@@ -20,6 +20,13 @@ struct CharaParam;
 // effect has the name of its file.
 class Em206EggMonster : public EnemyTask {
 public:
+    // Values of mActionMode from 1 on. Names descriptive, from the functions that start and update them.
+    enum {
+        ACTION_MODE_WALK = 1, ACTION_MODE_SWING = 2, ACTION_MODE_THROW = 3, ACTION_MODE_JUMP = 4, ACTION_MODE_CALL = 5,
+        ACTION_MODE_DAMAGE = 6, ACTION_MODE_WEAK_POINT = 7, ACTION_MODE_HALF_HP = 8, ACTION_MODE_DEATH = 9,
+        ACTION_MODE_RUN = 10, ACTION_MODE_END_NEAR_TARGET = 11
+    };
+
     Em206EggMonster(atn::Task* parent, int charaId);
 
     virtual ~Em206EggMonster() {}                         // slot 0  0x802C7AA8

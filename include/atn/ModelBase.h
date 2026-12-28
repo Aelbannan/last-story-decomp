@@ -58,24 +58,25 @@ class ModelBase : public IRender {
 public:
     typedef boost::function<void(Matrix3x4*, const NodeChunk&, const ModelNodeCallbackContext&)> NodeCallback;
 
-    // The type name is in LastWorld_tools.rso, the names of the flags are unknown.
+    // The type name is in LastWorld_tools.rso. The flags with a word are named after the texts of the debug menu
+    // (AddAttributesToMindows, "Shadow Caster" at 0x80732540 and the following); the others are unknown.
     enum ATTRIBUTE_FLAG {
         ATTRIBUTE_1 = 0x1,
-        ATTRIBUTE_2 = 0x2,
-        ATTRIBUTE_4 = 0x4,
-        ATTRIBUTE_8 = 0x8,
+        ATTRIBUTE_OCCLUDER = 0x2,
+        ATTRIBUTE_SHADOW_CASTER = 0x4,
+        ATTRIBUTE_SHADOW_RECEIVER = 0x8,
         ATTRIBUTE_10 = 0x10,
         ATTRIBUTE_20 = 0x20,
         ATTRIBUTE_40 = 0x40,
-        ATTRIBUTE_80 = 0x80,
-        ATTRIBUTE_100 = 0x100,
+        ATTRIBUTE_INVERTED = 0x80,
+        ATTRIBUTE_COVERAGE_RECEIVER = 0x100,
         ATTRIBUTE_200 = 0x200,
-        ATTRIBUTE_400 = 0x400,
-        ATTRIBUTE_800 = 0x800,
-        ATTRIBUTE_1000 = 0x1000,
+        ATTRIBUTE_REFLECT = 0x400,
+        ATTRIBUTE_REFRACT = 0x800,
+        ATTRIBUTE_FORCE_REFLECT = 0x1000,
         ATTRIBUTE_2000 = 0x2000,
         ATTRIBUTE_4000 = 0x4000,
-        ATTRIBUTE_8000 = 0x8000,
+        ATTRIBUTE_SHADOW_PROJ = 0x8000,
         ATTRIBUTE_10000 = 0x10000,
         ATTRIBUTE_20000 = 0x20000,
         ATTRIBUTE_40000 = 0x40000,
@@ -276,7 +277,7 @@ public:
     bool IsNotUnk1() const { return !TestAttribute(ATTRIBUTE_1); }  // inlined in 0x8008D78C, descriptive
     const OccluderChunk* GetOccluder() const { return mLod[0].mHandle.GetOccluder(); }
     const OccluderTree* GetOccluderTree() const { return mLod[0].mHandle.GetOccluderTree(); }
-    bool IsOccluder() const { return (mAttributes & ATTRIBUTE_2) == ATTRIBUTE_2 || GetOccluder(); }
+    bool IsOccluder() const { return (mAttributes & ATTRIBUTE_OCCLUDER) == ATTRIBUTE_OCCLUDER || GetOccluder(); }
     bool IsOccluderOrInverted() const { return IsOccluder() || GetOccluderTree(); }
     void RenderVisible(RenderManager* pParam);  // inlined in Render, the name is descriptive
     // Bounding sphere of the model for the shadow. Inlined in 0x8008D78C and 0x8008FA24; the name is descriptive.
@@ -290,8 +291,10 @@ public:
     }
     bool IsSceneAutomatic() const { return !TestAttribute(ATTRIBUTE_10000); }
     unsigned int GetAttributes() const { return mAttributes; }  // inlined in 0x8009E6EC, the name is descriptive
-    bool HasReflection() const { return TestAttribute(ATTRIBUTE_400) || TestAttribute(ATTRIBUTE_800); }
-    bool IsReflectionEnabled() const { return GetScene()->mReflect != 0 || (mAttributes & ATTRIBUTE_1000) == ATTRIBUTE_1000; }
+    bool HasReflection() const { return TestAttribute(ATTRIBUTE_REFLECT) || TestAttribute(ATTRIBUTE_REFRACT); }
+    bool IsReflectionEnabled() const {
+        return GetScene()->mReflect != 0 || (mAttributes & ATTRIBUTE_FORCE_REFLECT) == ATTRIBUTE_FORCE_REFLECT;
+    }
     bool IsReflected() const {
         bool reflected = false;
         if (HasReflection() && IsReflectionEnabled()) {

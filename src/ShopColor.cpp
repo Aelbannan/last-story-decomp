@@ -83,34 +83,34 @@ bool ShopColor::Query() {
 
 void ShopColor::LoopExecute() {
     switch (mState) {
-    case 0:
+    case STATE_OPEN:
         UpdateOpen();
         break;
-    case 1:
+    case STATE_CLOSE:
         UpdateClose();
         break;
-    case 2:
+    case STATE_MESSAGE:
         UpdateMessage();
         break;
-    case 3:
+    case STATE_QUESTION:
         UpdateQuestion();
         break;
-    case 4:
+    case STATE_TOP_MENU:
         UpdateTopMenu();
         break;
-    case 7:
+    case STATE_COLOR_LIST:
         UpdateColorList();
         break;
-    case 8: {
+    case STATE_COLOR_INFO: {
         atn::Pad* pad = atn::Pad::instance_;
         if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4) || pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
             PlaySystemSe(2);
-            ChangeState(7);
+            ChangeState(STATE_COLOR_LIST);
         }
         break;
     }
     }
-    if (mState == 8) {
+    if (mState == STATE_COLOR_INFO) {
         mColorInfo->SetTimerStep(1.0f);
     } else {
         mColorInfo->SetTimerStep(-1.0f);
@@ -131,14 +131,14 @@ void ShopColor::Draw() {
     }
 
     switch (mState) {
-    case 4: {
+    case STATE_TOP_MENU: {
         mTopBase->MeltTask();
         char name[64];
         sprintf(name, "lw_list_text_select%02d", mMenuCursor);
         gMenuCommonTask->SetTextCursor(mTopBase, name, 0);
         break;
     }
-    case 7: {
+    case STATE_COLOR_LIST: {
         DrawColorList();
         if (mListCursor < (int)mEntries.size()) {
             DrawMaterials(&mEntries[mListCursor]);
@@ -151,14 +151,14 @@ void ShopColor::Draw() {
         }
         break;
     }
-    case 8:
+    case STATE_COLOR_INFO:
         DrawColorList();
         if (mListCursor < (int)mEntries.size()) {
             DrawMaterials(&mEntries[mListCursor]);
         }
         break;
-    case 2:
-        if (mLastState == 4) {
+    case STATE_MESSAGE:
+        if (mLastState == STATE_TOP_MENU) {
             mTopBase->MeltTask();
         } else {
             DrawColorList();
@@ -245,10 +245,10 @@ void ShopColor::AcceptQuestion(int state) {
         SellItem(&mSellItems[mSellCursor], mCount);
         MakeSellList();
         PlaySystemSe(25);
-        ChangeState(5);
+        ChangeState(STATE_SELL_LIST);
     } else {
         PlaySystemSe(2);
-        ChangeState(7);
+        ChangeState(STATE_COLOR_LIST);
     }
 }
 
@@ -260,16 +260,16 @@ void ShopColor::UpdateTopMenu() {
         switch (mMenuCursor) {
         case 0:
             PlaySystemSe(1);
-            ChangeState(7);
+            ChangeState(STATE_COLOR_LIST);
             break;
         case 1:
             PlaySystemSe(2);
-            ChangeState(1);
+            ChangeState(STATE_CLOSE);
             break;
         }
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         PlaySystemSe(2);
-        ChangeState(1);
+        ChangeState(STATE_CLOSE);
     }
 }
 
@@ -289,15 +289,15 @@ void ShopColor::UpdateColorList() {
                 mColorInfo->GetVars().SetVariableString("warning_msg", text);
             }
             PlaySystemSe(25);
-            ChangeState(8);
+            ChangeState(STATE_COLOR_INFO);
         } else {
             PlaySystemSe(11);
             ShowMessage(1, message, 0);
-            ChangeState(2);
+            ChangeState(STATE_MESSAGE);
         }
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         PlaySystemSe(2);
-        ChangeState(4);
+        ChangeState(STATE_TOP_MENU);
     }
 }
 

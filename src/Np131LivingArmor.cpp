@@ -57,8 +57,8 @@ bool Np131LivingArmor::Query() {
         return false;
     }
     if (BattleCharaTask::Query()) {
-        mStatus.mImmuneCondition |= 0x180;
-        mStatus.mImmuneCondition |= 0x10041;
+        mStatus.mImmuneCondition |= CharaStatus::COND_PARALYSIS | CharaStatus::COND_SHADE;
+        mStatus.mImmuneCondition |= CharaStatus::COND_POISON | CharaStatus::COND_STONE | CharaStatus::COND_CHARM;
         mRestoreHP = 0.8f * mStatus.mBaseParam.mMaxHP;
         return true;
     }
@@ -73,8 +73,8 @@ inline void Np131LivingArmor::PlayStartEffect() {
 
 void Np131LivingArmor::ControlGimmickAction() {
     ControlAction();
-    if (mCtrlMode != 6) {
-        mActionMode = 0;
+    if (mCtrlMode != CONTROL_MODE_PROGRAM) {
+        mActionMode = ACTION_MODE_NORMAL;
         if (mPosition.y > 90.0f) {
             mPushVelocity = GetFront() * 3.0f;
         }
@@ -89,19 +89,19 @@ void Np131LivingArmor::LoopExecute() {
     mUnk14A8_04 = 1;
     mUnk12A4_04 = 1;
     switch (mActionMode) {
-    case 6:
+    case ACTION_MODE_FLY_TO_GIMMICK:
         UpdateFlyToGimmick();
         mUnk14A8_04 = 0;
         mUnk12A4_04 = 0;
         mUnk54C |= 0x2000;
         break;
-    case 7:
+    case ACTION_MODE_GIMMICK_ACTION:
         ControlGimmickAction();
         mUnk14A8_04 = 0;
         mUnk12A4_04 = 0;
         mUnk54C &= ~0x2000;
         break;
-    case 2:
+    case ACTION_MODE_DEAD:
         if (mUnk14E0 == 1) {
             mCountDownFrame++;
             mPosition.y += 0.2f;
@@ -136,7 +136,7 @@ void Np131LivingArmor::LoopExecute() {
             GimmickCommon* gimmick = ChooseGimmick();
             SetVisible(0);
             mActionGimmick = gimmick;
-            mActionMode = 6;
+            mActionMode = ACTION_MODE_FLY_TO_GIMMICK;
             PlayStartEffect();
             mPosition.y += 4.0f;
             CalcBaseMatrix();
@@ -171,7 +171,7 @@ void Np131LivingArmor::Draw() {
 }
 
 void Np131LivingArmor::DrawCountDownUI(GameUI* ui) {
-    if (mActionMode == 2 && mUnk14E0 == 1) {
+    if (mActionMode == ACTION_MODE_DEAD && mUnk14E0 == 1) {
         float rest = 1.0f - mCountDownFrame / 60.0f;
         rest *= 90.0f;
         atn::Vector3 position = mPosition + atn::Vector3(0.0f, 10.0f, 0.0f);
@@ -209,7 +209,7 @@ void Np131LivingArmor::UpdateFlyToGimmick() {
         mActionGimmick->SetGimmickState(1);
         mPosition = mActionGimmick->mPosition;
         mRotation = mActionGimmick->mRotation;
-        mActionMode = 7;
+        mActionMode = ACTION_MODE_GIMMICK_ACTION;
         mStatus.ResetHpMp();
         mStatus.mLife = 0;
         mColliCapsule.SetFlags(1);
@@ -243,10 +243,10 @@ void Np131LivingArmor::UpdateFlyToGimmick() {
 }
 
 void Np131LivingArmor::Damaged(AttackInfo& info, int a) {
-    if (mActionMode == 6) {
+    if (mActionMode == ACTION_MODE_FLY_TO_GIMMICK) {
         info.mResult.mKind = 3;
         info.mIsPopupShown = 0;
-        info.mEffectKind = 2;
+        info.mEffectKind = AttackInfo::EFFECT_KIND_AVOIDED;
         info.mHitEffectType = info.mSkill->mHitEffectType;
         info.mResult.mAmount = 0;
         return;
@@ -279,8 +279,8 @@ void Np131LivingArmor::UpdateNearGimmick() {
     atn::Vector3 direction = nearest->mPosition - player->mPosition;
     direction.y = 0.0f;
     if (nearestDistance < 30.0f && direction.Dot(player->GetFront()) > cosf((float)M_PI / 4.0f)) {
-        if (player->mCtrlMode == 6) {
-            if (player->mCtrlModeSub == 4) {
+        if (player->mCtrlMode == CONTROL_MODE_PROGRAM) {
+            if (player->mCtrlModeSub == CTRL_SUB_ATTACK) {
                 usable = 1;
             }
         } else if (player->IsNormalMode(0) && mWasPlayerHide == 0 && !player->mCrouch && !player->mHide) {

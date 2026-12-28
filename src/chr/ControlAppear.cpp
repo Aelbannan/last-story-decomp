@@ -8,7 +8,7 @@ namespace chr {
 
 ControlAppear::ControlAppear(CharaTask* owner, const atn::Vector3& position, const atn::Vector3& offset)
     : ControlBase(owner), mStartPosition(position), mMove(offset) {
-    mOwner->mCtrlModeSub = 0x23;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_APPEAR;
     mOwner->mColliCapsule.ClearFlags(1);
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;
@@ -61,7 +61,7 @@ boost::function<void()> ControlAppear::GetNextFunc() const {
 void ControlAppear::Cancel() { mOwner->mColliCapsule.SetFlags(1); }
 
 ControlAppearEnd::ControlAppearEnd(CharaTask* owner, int motionNo, float frame) : ControlBase(owner) {
-    mOwner->mCtrlModeSub = 0x24;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_APPEAR_END;
     mOwner->mColliCapsule.SetFlags(1);
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;
@@ -88,7 +88,7 @@ boost::function<void()> ControlAppearEnd::GetNextFunc() const {
 
 ControlAppearSkelton::ControlAppearSkelton(CharaTask* owner, const atn::Vector3& position)
     : ControlBase(owner), mStep(0), mTimer(0x37) {
-    mOwner->mCtrlModeSub = 0x23;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_APPEAR;
     mOwner->mColliCapsule.ClearFlags(1);
     mOwner->SetVisible(0);
     mOwner->mPosition = position;
@@ -133,7 +133,7 @@ void ControlAppearSkelton::Cancel() {
 
 ControlAppearCoffin::ControlAppearCoffin(CharaTask* owner, const atn::Vector3& position)
     : ControlBase(owner), mTimer(0x3C) {
-    mOwner->mCtrlModeSub = 0x23;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_APPEAR;
     mOwner->mColliCapsule.ClearFlags(1);
     mOwner->SetVisible(0);
     mOwner->mPosition = position;

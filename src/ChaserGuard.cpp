@@ -30,7 +30,8 @@
 static const char* sStateNames[] = {"START", "CHASE", "DETECT", "CAUGHT", "LOST", "SEARCH", "CLEAR"};
 
 static inline bool IsCaught(const CharaTask* chara) {
-    return chara->mCtrlModeSub == 0x64 || chara->mCtrlModeSub == 0x65;
+    return chara->mCtrlModeSub == CharaTask::CTRL_SUB_CHASE_CAUGHT ||
+           chara->mCtrlModeSub == CharaTask::CTRL_SUB_CHASE_HELD;
 }
 
 // Vector from a position to the player of the chase.
@@ -95,7 +96,7 @@ ChaserGuard::~ChaserGuard() {
 void ChaserGuard::LoopExecute() {
     if (ChaseManager::sInstance->GetState() != ChaseManager::STATE_0 && PlayerManager::instance_->GetCharaTop() != 0 &&
         !PlayerManager::instance_->GetCharaTop()->IsUnkI()) {
-        if (mCtrlMode == 6) {
+        if (mCtrlMode == CONTROL_MODE_PROGRAM) {
             ControlAction();
             Update();
         } else if (ChaseManager::sInstance->GetState() != ChaseManager::STATE_3) {
@@ -208,7 +209,8 @@ void ChaserGuard::UpdateChase() {
         mLoseFrame = 0;
         mIsSeeing = 1;
         PlayerTask* player = ChaseManager::sInstance->GetTargetPlayer(mPosition);
-        if (player == 0 || (player->mCtrlMode == 6 && player->mCtrlModeSub == 0x66)) {
+        if (player == 0 ||
+            (player->mCtrlMode == CONTROL_MODE_PROGRAM && player->mCtrlModeSub == CTRL_SUB_CHASE_RELEASE)) {
             SetState(STATE_CAUGHT);
             atn::Vector3 direction =
                 player != 0 ? (mPosition - player->mPosition).GetNormalize() : atn::Vector3(0.0f, 0.0f, 1.0f);
@@ -301,7 +303,7 @@ void ChaserGuard::UpdateCaught() {
         }
     }
     if (mTarget == 0) {
-        if (mCtrlMode != 2) {
+        if (mCtrlMode != CONTROL_MODE_AI) {
             ControlAction();
         } else {
             GameTask::instance_->mIsChased = 0;

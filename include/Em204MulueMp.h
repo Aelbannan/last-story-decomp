@@ -24,6 +24,13 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em204MulueMp : public SpecialEnemyBase {
 public:
+    // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
+    enum {
+        ACTION_MODE_WAIT = 6, ACTION_MODE_BITE = 7, ACTION_MODE_PRESS = 8, ACTION_MODE_BEFORE_SPIN = 9,
+        ACTION_MODE_SPIN = 10, ACTION_MODE_SPIN_STING = 11, ACTION_MODE_ICE_SPIN = 12, ACTION_MODE_SPIN_TACKLE = 13,
+        ACTION_MODE_SPIN_TACKLE_SHOOT = 14, ACTION_MODE_SPIN_END = 15, ACTION_MODE_TURN = 16, ACTION_MODE_DEATH = 17
+    };
+
     // Written by slot 66 and read by slot 67, sizeof 0x10. The name is descriptive.
     struct MulueSyncState : public SyncState {
         short mColorType;        // +0x08, mColorType

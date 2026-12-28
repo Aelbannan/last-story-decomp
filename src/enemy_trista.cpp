@@ -46,7 +46,7 @@ inline void EnemyTrista::PlayEfpOnModel(const atn::EfpFile& efp) {
 namespace {
 
 ControlShingan::ControlShingan(CharaTask* owner, int time) : chr::ControlBase(owner), mUnk0C(time) {
-    owner->mCtrlModeSub = 0x2E;
+    owner->mCtrlModeSub = CharaTask::CTRL_SUB_ATTRACT_HATE;
     atn::Model& model = mOwner->mModel;
     mOwner->ClearAiAction(0, 1, 1, 1);
     model.mActiveSetNum = 1;
@@ -126,10 +126,10 @@ bool EnemyTrista::Query() {
     if (result) {
         mActionMode = 6;
         ReadParameter();
-        mStatus.mImmuneCondition |= 0x1C0;
-        mStatus.mImmuneCondition |= 0x10000;
-        mStatus.mImmuneCondition |= 1;
-        mStatus.mImmuneCondition |= 0x1000000;
+        mStatus.mImmuneCondition |= CharaStatus::COND_STONE | CharaStatus::COND_PARALYSIS | CharaStatus::COND_SHADE;
+        mStatus.mImmuneCondition |= CharaStatus::COND_CHARM;
+        mStatus.mImmuneCondition |= CharaStatus::COND_POISON;
+        mStatus.mImmuneCondition |= CharaStatus::COND_STOP;
         return true;
     }
     return false;
@@ -194,8 +194,8 @@ inline void EnemyTrista::StartEvent() {
 }
 
 void EnemyTrista::LoopExecute() {
-    if (mCtrlMode == 2) {
-        SetControlMode(3);
+    if (mCtrlMode == CONTROL_MODE_AI) {
+        SetControlMode(CONTROL_MODE_ACTION);
     }
     if (mAIData.mBattleMode != 0) {
         mActionTimer++;
@@ -223,7 +223,8 @@ void EnemyTrista::LoopExecute() {
             GameTask* game = GameTask::instance_;
             EndCamera(&game->mCamera);
         }
-        if (mUnk14DC && !(mCtrlMode == 6 && 0x14 <= mCtrlModeSub && mCtrlModeSub <= 0x17)) {
+        if (mUnk14DC &&
+            !(mCtrlMode == CONTROL_MODE_PROGRAM && 0x14 <= mCtrlModeSub && mCtrlModeSub <= CTRL_SUB_KNOCKDOWN)) {
             mUnk14DC = 0;
         }
         if (mShinganActive) {
@@ -241,12 +242,12 @@ void EnemyTrista::LoopExecute() {
                 break;
             case 9:
                 switch (mCtrlMode) {
-                    case 6:
-                        if (mCtrlModeSub != 2) {
+                    case CONTROL_MODE_PROGRAM:
+                        if (mCtrlModeSub != CTRL_SUB_DIVE) {
                             SetAction(6, mWaitFrame / 2);
                         }
                         break;
-                    case 7:
+                    case CONTROL_MODE_POINT_MOVE:
                         break;
                     default:
                         SetAction(6, mWaitFrame / 2);
@@ -255,12 +256,12 @@ void EnemyTrista::LoopExecute() {
                 break;
             case 10:
                 switch (mCtrlMode) {
-                    case 6:
-                        if (mCtrlModeSub != 0x2E) {
+                    case CONTROL_MODE_PROGRAM:
+                        if (mCtrlModeSub != CTRL_SUB_ATTRACT_HATE) {
                             SetAction(6, 0);
                         }
                         break;
-                    case 7:
+                    case CONTROL_MODE_POINT_MOVE:
                         break;
                     default:
                         SetAction(6, 0);
@@ -268,9 +269,10 @@ void EnemyTrista::LoopExecute() {
                 }
                 break;
             case 11:
-                if (mAIData.mTarget != 0 && mAIData.mTarget->mCtrlMode == 6 && mAIData.mTarget->IsAttackingFrame()) {
+                if (mAIData.mTarget != 0 && mAIData.mTarget->mCtrlMode == CONTROL_MODE_PROGRAM &&
+                    mAIData.mTarget->IsAttackingFrame()) {
                     StartEvent();
-                    SetControlMode(3);
+                    SetControlMode(CONTROL_MODE_ACTION);
                     SetAction(6, 0);
                 }
                 break;
@@ -308,8 +310,8 @@ inline bool EnemyTrista::IsHighJumpAttack() const {
 
 void EnemyTrista::UpdateWait() {
     switch (mCtrlMode) {
-        case 6:
-            if (mCtrlModeSub == 10) {
+        case CONTROL_MODE_PROGRAM:
+            if (mCtrlModeSub == CTRL_SUB_GUARD_COUNTER) {
                 SetAction(7, 0);
                 mHitId = BattleTask::instance_->GetHitId();
                 mHitCount = 0;
@@ -319,12 +321,12 @@ void EnemyTrista::UpdateWait() {
                 mUnk59F = 1;
                 SetSkill(mGuardCounter);
                 static_cast<chr::ControlGuardCounter*>(mControl.get())->SetGuarded(1);
-            } else if (mCtrlModeSub == 0x27) {
+            } else if (mCtrlModeSub == CTRL_SUB_ONE_MOTION) {
                 mActionTimer = 0;
             }
             break;
-        case 7:
-            SetControlMode(3);
+        case CONTROL_MODE_POINT_MOVE:
+            SetControlMode(CONTROL_MODE_ACTION);
             if (mUnk14BC) {
                 StartDive(GetFront());
                 mUnk14BC = 0;
@@ -402,9 +404,9 @@ void EnemyTrista::StartNormalAttack() {
 
 void EnemyTrista::UpdateNormalAttack() {
     switch (mCtrlMode) {
-        case 6:
+        case CONTROL_MODE_PROGRAM:
             if (!IsAttackEnd()) {
-                if ((mCtrlModeSub == 4 || mCtrlModeSub == 9) &&
+                if ((mCtrlModeSub == CTRL_SUB_ATTACK || mCtrlModeSub == CTRL_SUB_MULTI_ATTACK) &&
                     mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) - 6.0001f) {
                     mModel.SetMotionSpeed(0, 6.0f / (6.0f + mAttackChanceFrame));
                 }
@@ -423,13 +425,14 @@ void EnemyTrista::UpdateNormalAttack() {
                     }
                 }
             } else {
-                if (mCtrlModeSub == 4 || mCtrlModeSub == 9 || mCtrlModeSub == 10) {
-                    SetControlMode(3);
+                if (mCtrlModeSub == CTRL_SUB_ATTACK || mCtrlModeSub == CTRL_SUB_MULTI_ATTACK ||
+                    mCtrlModeSub == CTRL_SUB_GUARD_COUNTER) {
+                    SetControlMode(CONTROL_MODE_ACTION);
                 }
                 SetAction(6, 0);
             }
             break;
-        case 7:
+        case CONTROL_MODE_POINT_MOVE:
             if (mPointMove.mIsStopped != 0) {
                 StartAttackTo(mNormalAttack, mAIData.mTarget->mPosition, 0, 3.0f, 0, 0, 0);
             } else {
@@ -455,11 +458,11 @@ void EnemyTrista::UpdateHighJumpAttack() {
     GameTask* game = GameTask::instance_;
     GameCamera* camera = &game->mCamera;
     switch (mCtrlMode) {
-        case 6:
-            if (mCtrlModeSub == 13) {
+        case CONTROL_MODE_PROGRAM:
+            if (mCtrlModeSub == CTRL_SUB_CHARGE) {
                 break;
             }
-            if (mCtrlModeSub == 14) {
+            if (mCtrlModeSub == CTRL_SUB_CHARGE_ATTACK) {
                 atn::Vector3 position = mPosition;
                 position.y += 15.0f;
                 if (!mCameraActive) {
@@ -483,7 +486,7 @@ void EnemyTrista::UpdateHighJumpAttack() {
                 SetAction(6, 0);
             }
             break;
-        case 7:
+        case CONTROL_MODE_POINT_MOVE:
             break;
         default:
             SetAction(6, 0);
@@ -563,9 +566,9 @@ inline void EnemyTrista::KeepEventHp() {
 }
 
 void EnemyTrista::Damaged(AttackInfo& info, int a) {
-    if (info.mKind == 1) {
-        info.mFlags |= 0x8008;
-        if (mCtrlMode == 6 && mCtrlModeSub == 14) {
+    if (info.mKind == AttackInfo::KIND_BULLET) {
+        info.mFlags |= AttackInfo::FLAG_GUARDED | AttackInfo::FLAG_NO_DAMAGE;
+        if (mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_CHARGE_ATTACK) {
             return;
         }
     } else if (mShinganActive) {
@@ -579,12 +582,12 @@ void EnemyTrista::Damaged(AttackInfo& info, int a) {
                 info.mHitEffectType = -1;
                 return;
             }
-            info.mFlags |= 0x8008;
+            info.mFlags |= AttackInfo::FLAG_GUARDED | AttackInfo::FLAG_NO_DAMAGE;
         } else {
             mAvoidSkills.push_back(info.mSkill);
             SetShinganActive(0, 0.0f);
             GameTask::instance_->SetLocalFlag(118, 1);
-            info.mIgnoreFlags |= 8;
+            info.mIgnoreFlags |= AttackInfo::FLAG_GUARDED;
             mUnk14DC = 1;
         }
     }
@@ -595,7 +598,7 @@ void EnemyTrista::Damaged(AttackInfo& info, int a) {
 
 void EnemyTrista::SetDead() {
     KeepEventHp();
-    mStatus.ClearCondition(0x20);
+    mStatus.ClearCondition(CharaStatus::COND_DEAD);
 }
 
 bool EnemyTrista::IsEventAttack() {
@@ -608,7 +611,7 @@ bool EnemyTrista::IsEventAttack() {
     if (mAIData.mTarget == 0) {
         return false;
     }
-    if (mAIData.mTarget->mCtrlMode != 6 || !mAIData.mTarget->IsAttackingFrame()) {
+    if (mAIData.mTarget->mCtrlMode != CONTROL_MODE_PROGRAM || !mAIData.mTarget->IsAttackingFrame()) {
         return false;
     }
     const db::Skill* skill = mAIData.mTarget->mSkill;
@@ -617,7 +620,8 @@ bool EnemyTrista::IsEventAttack() {
     }
     float distance = (mAIData.mTarget->mPosition - mPosition).GetLength();
     float range =
-        mAIData.mTarget->mCtrlModeSub == 14 ? skill->mEffect.mRadius : skill->mEffect.mRange + mAIData.mTarget->mStatus.mBaseParam.mRange;
+        mAIData.mTarget->mCtrlModeSub == CTRL_SUB_CHARGE_ATTACK
+        ? skill->mEffect.mRadius : skill->mEffect.mRange + mAIData.mTarget->mStatus.mBaseParam.mRange;
     if (distance > 8.0f + range) {
         return false;
     }

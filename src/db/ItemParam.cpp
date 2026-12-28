@@ -227,7 +227,7 @@ Item::Item()
     mUpgradePrice = 0;
     mUpgradeId = 0;
     mKind = 1;
-    mType = 2;
+    mType = TYPE_RECOVER;
     mEffect.mTargetType = 0;
     memset(mMaterialIds, 0, sizeof(mMaterialIds));
     memset(mMaterialNums, 0, sizeof(mMaterialNums));

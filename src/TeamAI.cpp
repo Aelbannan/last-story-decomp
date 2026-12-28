@@ -52,7 +52,7 @@ static inline bool IsPresent(const CharaTask* chara) {
     bool present = false;
     if (!chara->IsFreezeTask()) {
         canMove = true;
-        if (chara->mType == 2 && chara->IsUnkI()) {
+        if (chara->mType == CharaTask::TYPE_ENEMY && chara->IsUnkI()) {
             canMove = false;
         }
         if (canMove) {
@@ -62,7 +62,7 @@ static inline bool IsPresent(const CharaTask* chara) {
     return present;
 }
 static inline bool IsAbsent(const CharaTask* chara) {
-    return chara->IsFreezeTask() || (chara->mType == 2 && chara->IsUnkI());
+    return chara->IsFreezeTask() || (chara->mType == CharaTask::TYPE_ENEMY && chara->IsUnkI());
 }
 
 inline CharaTask* TeamAI::GetMagician() const {

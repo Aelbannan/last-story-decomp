@@ -56,6 +56,51 @@ struct CharaPickData {
 // The names of the members are descriptive, unless a comment says something else.
 class CharaAIData {
 public:
+    // Values of mState. Names from the texts of the debug window (sStateName in AIManager.cpp, in this order).
+    enum {
+        STATE_INIT,         // "初期状態"
+        STATE_WAIT,         // "待機"
+        STATE_WARP,         // "ワープ"
+        STATE_POINT_MOVE,   // "ポイント移動"
+        STATE_HIDE_MOVE,    // "隠れ移動"
+        STATE_BATTLE_MOVE,  // "バトル移動"
+        STATE_CHASE,        // "追跡"
+        STATE_HIDE,         // "隠れる"
+        STATE_NEAR_ATTACK,  // "近距離攻撃"
+        STATE_FAR_ATTACK,   // "遠距離攻撃"
+        STATE_ESCAPE,       // "逃げる"
+        STATE_IDLING,       // "アイドリング"
+        STATE_RECOVER,      // "回復"
+        STATE_GUARD         // "防御体勢"
+    };
+    // Values of mActMode and mOldActMode. Names from the texts of the debug window (sActionName in AIManager.cpp),
+    // in this order.
+    enum {
+        ACT_WAIT,                 // "待機"
+        ACT_MOVE_TO_POINT,        // "目的地移動"
+        ACT_MOVE_TO_HIDE,         // "隠れる移動"
+        ACT_MOVE_TO_CHARA,        // "キャラ移動"
+        ACT_BATTLE_MOVE,          // "バトル移動"
+        ACT_NEAR_ATTACK,          // "近距離攻撃"
+        ACT_FAR_ATTACK,           // "遠距離攻撃"
+        ACT_SKILL,                // "スキル"
+        ACT_GUARD_POINT,          // "ポイントガード"
+        ACT_GUARD_CHARA,          // "キャラガード"
+        ACT_DIVE,                 // "ダイブ"
+        ACT_WARP,                 // "ワープ"
+        ACT_MOVE_TO_WARP_POINT,   // "ワープポイント移動"
+        ACT_CHASE_CHARA,          // "キャラ追跡"
+        ACT_MOVE_TO_CIRCLE,       // "回復サークル移動"
+        ACT_GUARD_CIRCLE,         // "回復サークルガード"
+        ACT_MOVE_TO_BASE_AREA,    // "拠点エリア移動"
+        ACT_GUARD,                // "防御体勢"
+        ACT_MOVE_TO_CHARA_ROT,    // "キャラ移動+ROT"
+        ACT_RETURN,               // "元の位置に戻る"
+        ACT_MOTION_1,             // "1モーション"
+        ACT_MOTION_2,             // "2モーション"
+        ACT_MOTION_3              // "3モーション"
+    };
+
     CharaAIData();
 
     // 0x802E974C, 0x802EE07C; the name is descriptive.

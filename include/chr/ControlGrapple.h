@@ -25,7 +25,7 @@ class ControlGrapple : public ControlBase {
 public:
     // Only inlined in the game.
     ControlGrapple(CharaTask* owner, CharaTask* a) : ControlBase(owner), mHeldChara(a) {
-        mOwner->SetCtrlModeSub(0x7C);
+        mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_GRAPPLE);
         mOwner->mColliCapsule.SetFlags(1);
         atn::Model* model = mOwner->GetModel();
         model->SetActiveSetNum(1);
@@ -57,7 +57,7 @@ class ControlGrappleThrown : public ControlBase {
 public:
     // Only inlined in the game.
     ControlGrappleThrown(CharaTask* owner, CharaTask* a) : ControlBase(owner), mUnk08(a) {
-        mOwner->SetCtrlModeSub(0x7E);
+        mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_GRAPPLE_THROWN);
         atn::Model* model = mOwner->GetModel();
         model->SetActiveSetNum(1);
         model->SetMotionWeight(0, 1.0f);

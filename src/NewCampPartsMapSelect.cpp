@@ -1103,7 +1103,7 @@ void NewCampPartsMapSelect::MakePlaceList() {
             int value = state->mState;
             Unk19D0* param = FindParam(id);
             if (value == 2 && GameTask::instance_ != 0) {
-                if (GameTask::instance_->IsBattle() || GameTask::instance_->mState == 3 ||
+                if (GameTask::instance_->IsBattle() || GameTask::instance_->mState == GameTask::STATE_SHOP ||
                     GameTask::instance_->GetGlobalFlag(916) || GameTask::instance_->GetGlobalFlag(98)) {
                     value = 1;
                 }

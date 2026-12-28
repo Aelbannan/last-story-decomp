@@ -449,7 +449,7 @@ CharaTask* GameScene::CreateFriend(int index) {
         if (charaId >= 199900 && charaId < 200000) {
             charaId = db::GetCharaIdFromPlayerType(Inventory::instance_->mPlayerTypes[charaId % 100]);
         }
-        PlayerTask* chara = PlayerTask::SetTask(PlayerManager::instance_, 3, charaId);
+        PlayerTask* chara = PlayerTask::SetTask(PlayerManager::instance_, CharaTask::TYPE_FRIEND, charaId);
         chara->SetTaskPause(1);
         chara->mPosition = mFriendSetPointList[index].mPosition;
         chara->mRotation = atn::Vector3(0.0f, mFriendSetPointList[index].mRotationY, 0.0f);
@@ -710,7 +710,7 @@ void GameScene::UpdateBgmBox() {
     if (player == 0) {
         return;
     }
-    if (GameTask::instance_ != 0 && GameTask::instance_->mState == 8) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->mState == GameTask::STATE_EVENT) {
         return;
     }
     for (unsigned int i = 0; i < mBgmBoxList.size(); i++) {
@@ -2157,14 +2157,14 @@ int GameScene::StartInteraction(const atn::Vector3& position, const atn::Vector3
         if (from.mEnable == 0) {
             continue;
         }
-        if (chara->mCtrlMode == 6) {
-            if (chara->mCtrlModeSub == 104) {
+        if (chara->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM) {
+            if (chara->mCtrlModeSub == CharaTask::CTRL_SUB_CHASE_FOLLOW) {
                 if (from.mKind != 4) {
                     continue;
                 }
             } else if (from.mKind != 6) {
                 continue;
-            } else if (chara->mType != 2) {
+            } else if (chara->mType != CharaTask::TYPE_ENEMY) {
                 continue;
             }
         } else if (from.mKind == 6) {
@@ -2209,7 +2209,7 @@ int GameScene::StartInteraction(const atn::Vector3& position, const atn::Vector3
                 }
                 break;
             case 10:
-                if (from.mUnk18 == 1 && chara->mType == 0) {
+                if (from.mUnk18 == 1 && chara->mType == CharaTask::TYPE_PLAYER) {
                     continue;
                 }
                 normal = side;
@@ -2501,7 +2501,7 @@ int GameScene::GetNpcSetPoint(const CharaTask* chara, atn::Vector3* position, at
         return 0;
     }
     switch (chara->mType) {
-        case 1:
+        case CharaTask::TYPE_NPC:
             for (unsigned int i = 0; i < mNpcSetPointList.size(); i++) {
                 const gs::NpcSetPoint& point = mNpcSetPointList[i];
                 if (point.mId == chara->mScriptID) {
@@ -2515,7 +2515,7 @@ int GameScene::GetNpcSetPoint(const CharaTask* chara, atn::Vector3* position, at
                 }
             }
             break;
-        case 2:
+        case CharaTask::TYPE_ENEMY:
             for (unsigned int i = 0; i < mEnemySetPointList.size(); i++) {
                 const gs::NpcSetPoint& point = mEnemySetPointList[i];
                 if (point.mId == chara->mScriptID) {
@@ -2529,7 +2529,7 @@ int GameScene::GetNpcSetPoint(const CharaTask* chara, atn::Vector3* position, at
                 }
             }
             break;
-        case 3:
+        case CharaTask::TYPE_FRIEND:
             for (unsigned int i = 0; i < mFriendSetPointList.size(); i++) {
                 const gs::NpcSetPoint& point = mFriendSetPointList[i];
                 if (point.mId == chara->mScriptID) {

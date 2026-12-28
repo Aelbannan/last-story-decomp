@@ -102,10 +102,13 @@ bool Em316LaserSphere::Query() {
                 }
             } while (csv.NextLine());
         }
-        mStatus.mImmuneCondition |= 0x1C0;
-        mStatus.mImmuneCondition |= 0x10000;
-        mStatus.mImmuneCondition |= 0xC21D;
-        mStatus.mImmuneCondition |= 0x2880000;
+        mStatus.mImmuneCondition |= CharaStatus::COND_STONE | CharaStatus::COND_PARALYSIS | CharaStatus::COND_SHADE;
+        mStatus.mImmuneCondition |= CharaStatus::COND_CHARM;
+        mStatus.mImmuneCondition |= CharaStatus::COND_POISON | CharaStatus::COND_SILENCE | CharaStatus::COND_SLOW |
+                                    CharaStatus::COND_SLEEP | CharaStatus::COND_WEAK_SLOW | CharaStatus::COND_DIZZY |
+                                    CharaStatus::COND_BETOBETO;
+        mStatus.mImmuneCondition |= CharaStatus::COND_GUARD_BREAK | CharaStatus::COND_GATHERING_SLOW |
+                                    CharaStatus::COND_SLIP;
         if (mTarget <= 0) {
             mTargetPlayer = PlayerManager::instance_->GetCharaTop();
         } else {
@@ -133,30 +136,30 @@ void Em316LaserSphere::LoopExecute() {
     mAttackWaitTimer--;
     mUnk1520++;
     if (mAIData.mBattleMode == 0 || mTargetChara == 0) {
-        SetControlMode(3);
+        SetControlMode(CONTROL_MODE_ACTION);
     } else {
         if (mTargetChara != 0) {
             switch (mActionMode) {
-                case 7:
-                case 12:
+                case ACTION_MODE_MOVE:
+                case ACTION_MODE_STAGGER:
                     UpdateMoveBetween();
                     break;
-                case 2:
+                case ACTION_MODE_DEAD:
                     ControlDead();
                     break;
-                case 6:
+                case ACTION_MODE_APPEAR:
                     UpdateFirstMove();
                     break;
-                case 10:
+                case ACTION_MODE_TURN_AROUND:
                     UpdateTurnAround();
                     break;
-                case 8:
+                case ACTION_MODE_CHARGE:
                     UpdateMode8();
                     break;
-                case 9:
+                case ACTION_MODE_LASER:
                     UpdateLaser();
                     break;
-                case 11:
+                case ACTION_MODE_STAGGER_END:
                     UpdateMode11();
                     break;
                 default:
@@ -165,15 +168,17 @@ void Em316LaserSphere::LoopExecute() {
                     break;
             }
         }
-        if (mActionMode != 2 && mActionMode != 11 && mActionMode != 12) {
+        if (mActionMode != ACTION_MODE_DEAD && mActionMode != ACTION_MODE_STAGGER_END &&
+            mActionMode != ACTION_MODE_STAGGER) {
             FindAttackingPlayer();
         }
         if (!mIsCountUpdated) {
             CountPlayerSpheres();
             mIsCountUpdated = 1;
         }
-        if (mStatus.IsSlow() || (mStatus.mCondition & 0x800000) == 0x800000 ||
-            (mStatus.mCondition & 0x1000000) == 0x1000000) {
+        if (mStatus.IsSlow() ||
+            (mStatus.mCondition & CharaStatus::COND_GATHERING_SLOW) == CharaStatus::COND_GATHERING_SLOW ||
+            (mStatus.mCondition & CharaStatus::COND_STOP) == CharaStatus::COND_STOP) {
             atn::Material* material = mModel.FindMaterial("em316_light");
             atn::Color color(material->GetMatColor());
             color.r = MAX(0.2f, color.r - 0.1f);
@@ -218,8 +223,8 @@ void Em316LaserSphere::Damaged(AttackInfo& info, int a) {
 
 inline void Em316LaserSphere::StartStagger() {
     ClearCounter();
-    mActionMode = 12;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_STAGGER;
+    SetControlMode(CONTROL_MODE_ACTION);
     atn::Vector3 position = GetSpinePosition(mTargetChara);
     mMoveStart = mPosition;
     mMoveEnd = mPosition;
@@ -232,7 +237,7 @@ inline void Em316LaserSphere::StartStagger() {
 void Em316LaserSphere::DamagedSub(AttackInfo& info) {
     if (IsUnkI()) {
         StartDeath();
-    } else if (info.mSkill != 0 && info.mSkill->mCondition.Check(0x800000)) {
+    } else if (info.mSkill != 0 && info.mSkill->mCondition.Check(CharaStatus::COND_GATHERING_SLOW)) {
         StartStagger();
     } else {
         StartDefaultMode();
@@ -241,8 +246,8 @@ void Em316LaserSphere::DamagedSub(AttackInfo& info) {
 
 inline void Em316LaserSphere::Appear(const atn::Vector3& position, const atn::Vector3& offset) {
     ClearCounter();
-    mActionMode = 6;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_APPEAR;
+    SetControlMode(CONTROL_MODE_ACTION);
     mUnk14D8 = position + offset;
     mPosition = mAppearPosition = position + offset;
     if (!offset.IsZero()) {
@@ -326,16 +331,16 @@ void Em316LaserSphere::SelectTarget() {
 
 inline void Em316LaserSphere::StartCharge() {
     ClearCounter();
-    mActionMode = 8;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_CHARGE;
+    SetControlMode(CONTROL_MODE_ACTION);
     atn::eff::nbEffGroup(this, 1000);
     atn::EffectManager::instance_->PlayEfp(mSk043aEfp, &mModel, 1.0f);
 }
 
 inline void Em316LaserSphere::StartMove() {
     ClearCounter();
-    mActionMode = 7;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_MOVE;
+    SetControlMode(CONTROL_MODE_ACTION);
     atn::Vector3 position = GetSpinePosition(mTargetChara);
     mMoveStart = mPosition;
     mMoveEnd = GetMovePosition(mTargetChara);
@@ -354,7 +359,8 @@ void Em316LaserSphere::SelectAction() {
     } else {
         int wait = mMoveWait;
         wait += rand() % mMoveWait;
-        if (mStatus.IsSlow() || (mStatus.mCondition & 0x800000) == 0x800000) {
+        if (mStatus.IsSlow() ||
+            (mStatus.mCondition & CharaStatus::COND_GATHERING_SLOW) == CharaStatus::COND_GATHERING_SLOW) {
             wait *= 3;
         }
         if (mUnk1520 > wait) {
@@ -377,10 +383,11 @@ void Em316LaserSphere::UpdateColliCapsule() {
 // Moves from mMoveStart to mMoveEnd. Returns true at the end.
 bool Em316LaserSphere::Move() {
     float speed = 0.34f;
-    if (mStatus.IsSlow() || (mStatus.mCondition & 0x800000) == 0x800000) {
+    if (mStatus.IsSlow() ||
+        (mStatus.mCondition & CharaStatus::COND_GATHERING_SLOW) == CharaStatus::COND_GATHERING_SLOW) {
         speed *= 0.1f;
     }
-    if ((mStatus.mCondition & 0x1000000) == 0x1000000) {
+    if ((mStatus.mCondition & CharaStatus::COND_STOP) == CharaStatus::COND_STOP) {
         speed *= 0.01f;
     }
     mMoveRate += speed * atn::RenderConfig::instance_->GetFrameStep();
@@ -434,7 +441,7 @@ PlayerTask* Em316LaserSphere::FindAttackingPlayer() {
 
 bool Em316LaserSphere::IsAttackedByPlayer(PlayerTask* player) {
     if (player->IsUnkA()) {
-        if (player->mCtrlMode == 6 && player->mCtrlModeSub == 0x1E) {
+        if (player->mCtrlMode == CONTROL_MODE_PROGRAM && player->mCtrlModeSub == CTRL_SUB_MAGIC) {
             chr::ControlMagic* control = (chr::ControlMagic*)player->fn_80318F90();
             if (player->mAIData.mTarget == this && control->IsMagicStarted()) {
                 atn::ColliSegment segment;
@@ -446,7 +453,7 @@ bool Em316LaserSphere::IsAttackedByPlayer(PlayerTask* player) {
                 }
             }
         } else if (player->IsAttackingFrame() || player->IsHitFrame()) {
-            if (player->mCtrlMode == 6 && player->mCtrlModeSub == 0x1E) {
+            if (player->mCtrlMode == CONTROL_MODE_PROGRAM && player->mCtrlModeSub == CTRL_SUB_MAGIC) {
                 if (player->mAIData.mTarget == this) {
                     return true;
                 }
@@ -479,7 +486,8 @@ void Em316LaserSphere::fn_80318F98() {}
 inline void Em316LaserSphere::SetLaserWait() {
     int wait = mLaserWait;
     mAttackWaitTimer = wait + rand() % wait;
-    if (mStatus.IsSlow() || (mStatus.mCondition & 0x800000) == 0x800000) {
+    if (mStatus.IsSlow() ||
+        (mStatus.mCondition & CharaStatus::COND_GATHERING_SLOW) == CharaStatus::COND_GATHERING_SLOW) {
         mAttackWaitTimer *= 2;
     }
 }
@@ -532,10 +540,10 @@ void Em316LaserSphere::UpdateFirstMove() {
 
 void Em316LaserSphere::UpdateMoveBetween() {
     if (Move()) {
-        if (mActionMode == 12) {
+        if (mActionMode == ACTION_MODE_STAGGER) {
             ClearCounter();
-            mActionMode = 11;
-            SetControlMode(3);
+            mActionMode = ACTION_MODE_STAGGER_END;
+            SetControlMode(CONTROL_MODE_ACTION);
             atn::EffectManager::instance_->GroupClear(this, 1000, 1);
         } else {
             StartDefaultMode();
@@ -553,7 +561,8 @@ void Em316LaserSphere::UpdateMode8() {
 void Em316LaserSphere::UpdateLaser() {
     if (mActionTimer > 90) {
         StartDefaultMode();
-        if (mLaserTarget->GetCtrlMode() == 6 && mLaserTarget->GetCtrlModeSub() == 0x8C) {
+        if (mLaserTarget->GetCtrlMode() == CONTROL_MODE_PROGRAM &&
+            mLaserTarget->GetCtrlModeSub() == CTRL_SUB_REFLECT_LASER) {
             ((chr::ControlReflectLaser*)mLaserTarget->fn_80318F90())->RequestEnd();
             mLaserTarget = 0;
         }
@@ -562,7 +571,8 @@ void Em316LaserSphere::UpdateLaser() {
         return;
     }
     atn::Vector3 end;
-    if (mLaserTarget->GetCtrlMode() == 6 && mLaserTarget->GetCtrlModeSub() == 0x8C) {
+    if (mLaserTarget->GetCtrlMode() == CONTROL_MODE_PROGRAM &&
+        mLaserTarget->GetCtrlModeSub() == CTRL_SUB_REFLECT_LASER) {
         end = mLaserTarget->GetPosition();
         end.y += 13.0f;
         end += mLaserTarget->GetFront() * 4.0f;
@@ -608,10 +618,11 @@ void Em316LaserSphere::UpdateTurnAround() {
         StartDefaultMode();
     } else {
         float rate = 0.35f;
-        if (mStatus.IsSlow() || (mStatus.mCondition & 0x800000) == 0x800000) {
+        if (mStatus.IsSlow() ||
+            (mStatus.mCondition & CharaStatus::COND_GATHERING_SLOW) == CharaStatus::COND_GATHERING_SLOW) {
             rate *= 0.1f;
         }
-        if ((mStatus.mCondition & 0x1000000) == 0x1000000) {
+        if ((mStatus.mCondition & CharaStatus::COND_STOP) == CharaStatus::COND_STOP) {
             rate *= 0.01f;
         }
         mCurrentTurnAngle = atn::Lerp(mCurrentTurnAngle, mGoalTurnAngle, rate);
@@ -629,8 +640,8 @@ inline void Em316LaserSphere::ClearCounter() {
 
 void Em316LaserSphere::StartDefaultMode() {
     ClearCounter();
-    mActionMode = 0;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_NORMAL;
+    SetControlMode(CONTROL_MODE_ACTION);
     atn::EffectManager::instance_->GroupClear(this, 1000, 1);
     atn::EffectManager::instance_->GroupClear(this, 1001, 1);
 }
@@ -639,8 +650,8 @@ void Em316LaserSphere::StartLaser() {
     SetLaserWait();
     atn::EffectManager::instance_->GroupClear(this, 1000, 1);
     ClearCounter();
-    mActionMode = 9;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_LASER;
+    SetControlMode(CONTROL_MODE_ACTION);
     mUnk1568 = mPosition;
     atn::Vector3 position = GetSpinePosition(mTargetChara);
     mLaserDirection = position - mPosition;
@@ -662,8 +673,8 @@ void Em316LaserSphere::StartLaser() {
 
 void Em316LaserSphere::StartDeath() {
     ClearCounter();
-    mActionMode = 2;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_DEAD;
+    SetControlMode(CONTROL_MODE_ACTION);
     atn::EffectManager::instance_->GroupClear(this, 1000, 1);
     atn::EffectManager::instance_->GroupClear(this, 1001, 1);
     atn::SE::Play(sSoundName[3], mPosition, 1.0f, 0, -1);
@@ -675,7 +686,8 @@ void Em316LaserSphere::StartDeath() {
         }
     }
     mFallAcceleration = Config::instance_->GetGravity() * atn::RenderConfig::instance_->GetFrameStep() * 1.5f;
-    if (mLaserTarget != 0 && mLaserTarget->mCtrlMode == 6 && mLaserTarget->mCtrlModeSub == 0x8C) {
+    if (mLaserTarget != 0 && mLaserTarget->mCtrlMode == CONTROL_MODE_PROGRAM &&
+        mLaserTarget->mCtrlModeSub == CTRL_SUB_REFLECT_LASER) {
         ((chr::ControlReflectLaser*)mLaserTarget->mControl.get())->RequestEnd();
         mLaserTarget = 0;
     }
@@ -701,8 +713,8 @@ inline int Em316LaserSphere::GetTurnSide(CharaTask* chara) {
 
 void Em316LaserSphere::StartMoveAside(PlayerTask* player) {
     ClearCounter();
-    mActionMode = 10;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_TURN_AROUND;
+    SetControlMode(CONTROL_MODE_ACTION);
     atn::EffectManager::instance_->GroupClear(this, 1000, 1);
     atn::EffectManager::instance_->GroupClear(this, 1001, 1);
     mTurnTarget = player;
@@ -714,9 +726,9 @@ void Em316LaserSphere::StartMoveAside(PlayerTask* player) {
     mMoveStart = mPosition;
     mMoveEnd = GetSpinePosition(mTargetChara) + direction * 25.0f;
     mMoveRate = 0.0f;
-    mActionMode = 7;
+    mActionMode = ACTION_MODE_MOVE;
 }
 
 bool Em316LaserSphere::IsAboutToAttack() {
-    return mActionMode == 8;
+    return mActionMode == ACTION_MODE_CHARGE;
 }

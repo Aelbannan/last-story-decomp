@@ -23,7 +23,7 @@ Em305VampireMp::Em305VampireMp(atn::Task* parent, const gs::NpcSetPoint* point)
     : Em305Vampire(parent, point), mSlowTimer(0) {
     mBoss = 1;
     mUnk12A5_20 = 1;
-    mStatus.mBaseParam.mFlags |= 0x10;
+    mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_GUARD_MOTION;
     mDoorRoutes.clear();
     mWeakenRoute.clear();
     Event::String path("database/chara/special/");
@@ -114,9 +114,10 @@ bool Em305VampireMp::Query() {
                 }
             } while (csv.NextLine());
         }
-        mStatus.mImmuneCondition |= 0x1C0;
-        mStatus.mImmuneCondition |= 0x1C011;
-        mStatus.mImmuneCondition |= 0x3000000;
+        mStatus.mImmuneCondition |= CharaStatus::COND_STONE | CharaStatus::COND_PARALYSIS | CharaStatus::COND_SHADE;
+        mStatus.mImmuneCondition |= CharaStatus::COND_POISON | CharaStatus::COND_SLEEP | CharaStatus::COND_DIZZY |
+                                    CharaStatus::COND_BETOBETO | CharaStatus::COND_CHARM;
+        mStatus.mImmuneCondition |= CharaStatus::COND_STOP | CharaStatus::COND_SLIP;
         if (mGimmick != 0) {
             mGimmick->SetTaskPause(0);
             mGimmick->FreezeTask();
@@ -130,8 +131,8 @@ bool Em305VampireMp::Query() {
 void Em305VampireMp::LoopExecute() {
     mTarget = mAIData.mTarget;
     if (!mRemote || !IsUnkD()) {
-        if (IsUnkD() && mActionMode != 0 && !CanFight()) {
-            SetActionMode(0);
+        if (IsUnkD() && mActionMode != ACTION_MODE_NORMAL && !CanFight()) {
+            SetActionMode(ACTION_MODE_NORMAL);
         }
         if (mSlowTimer > 0) {
             mSlowTimer--;
@@ -211,7 +212,7 @@ void Em305VampireMp::UpdateActionMode() {
         }
     }
     if (!mAIData.HasTarget()) {
-        SetControlMode(3);
+        SetControlMode(CONTROL_MODE_ACTION);
     } else if (mTarget != 0) {
         switch (mActionMode) {
             case 6:
@@ -232,7 +233,7 @@ void Em305VampireMp::UpdateActionMode() {
             case 15:
                 UpdateMode15();
                 break;
-            case 2:
+            case ACTION_MODE_DEAD:
                 ControlDead();
                 break;
             default:
@@ -264,12 +265,12 @@ void Em305VampireMp::SetActionMode(int mode) {
             case 14:
                 StartMode14();
                 break;
-            case 2:
+            case ACTION_MODE_DEAD:
                 StartMode2();
                 break;
             default:
                 StartMode0();
-                if (mCtrlMode != 6) {
+                if (mCtrlMode != CONTROL_MODE_PROGRAM) {
                     SelectAction();
                 }
                 break;
@@ -301,7 +302,7 @@ void Em305VampireMp::Damaged(AttackInfo& info, int a) {
     if (mWeakenTimer <= 0 && info.mSkill->mId != 308) {
         info.mResult.mAmount = 0;
         info.mHitEffectType = info.mSkill->mHitEffectType;
-        info.mEffectKind = 1;
+        info.mEffectKind = AttackInfo::EFFECT_KIND_GUARDED;
         info.mIsPopupShown = 1;
         if (!mRemote) {
             DamagedSub(info);
@@ -311,7 +312,7 @@ void Em305VampireMp::Damaged(AttackInfo& info, int a) {
     } else {
         info.mForce *= 0.0f;
         if (info.mSkill->mId == 308) {
-            info.mFlags |= 0x800;
+            info.mFlags |= AttackInfo::FLAG_NO_DEFENSE;
         }
         ApplyDamage(info);
         if (!mRemote) {
@@ -323,7 +324,7 @@ void Em305VampireMp::Damaged(AttackInfo& info, int a) {
 }
 
 void Em305VampireMp::DamagedSub(AttackInfo& info) {
-    if ((mStatus.mCondition & 0x20) == 0x20) {
+    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
         StartMode2();
     } else if (info.mSkill->mId == 308) {
         if (mWeakenTimer > 0) {
@@ -368,7 +369,7 @@ void Em305VampireMp::SetSyncState(const SyncState* state) {
     if (vampireState->mActionMode == 15 && mActionMode != 15) {
         atn::eff::nbEffGroup(this, 100);
         atn::EffectManager::instance_->PlayEfp(mSc00301cEfp, &mModel, 1.0f);
-        BattleTask::Order()->PopupCondition(GetCapsuleCenter(), 0x80);
+        BattleTask::Order()->PopupCondition(GetCapsuleCenter(), CharaStatus::COND_PARALYSIS);
     }
     if (vampireState->mActionMode != 15 && mActionMode == 15) {
         atn::EffectManager::instance_->GroupClear(this, 100, 0);

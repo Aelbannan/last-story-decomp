@@ -14,7 +14,7 @@
 #include "gs/NpcSetPoint.h"
 
 inline void EnemySeaLizerd::FinishAction() {
-    mActionMode = 0;
+    mActionMode = ACTION_MODE_NORMAL;
     ClearAiAction(0, 1, 1, 1);
     ResetControl(0, 0, 0);
 }
@@ -44,7 +44,7 @@ bool EnemySeaLizerd::Query() {
         mThrowTimer = mThrowWaitTime / 2;
         mUnk14A8_01 = 1;
         mUnk54C |= 0x400;
-        mStatus.mImmuneCondition |= 0x4;
+        mStatus.mImmuneCondition |= CharaStatus::COND_SILENCE;
         return true;
     }
     return false;
@@ -91,18 +91,18 @@ void EnemySeaLizerd::LoopExecute() {
         return;
     }
     switch (mActionMode) {
-    case 6:
+    case ACTION_MODE_JUMP_BEHIND:
         ControlAppear();
         Update();
         UpdateStatus();
         break;
-    case 7:
+    case ACTION_MODE_THROW:
         UpdateThrow();
         Update();
         UpdateStatus();
         break;
     default:
-        if (IsUnkD() && mCtrlMode == 2 && mAIData.mBattleMode == 1 && mAIData.mTarget != 0) {
+        if (IsUnkD() && mCtrlMode == CONTROL_MODE_AI && mAIData.mBattleMode == 1 && mAIData.mTarget != 0) {
             if (mActionWaitTimer > 0) {
                 mActionWaitTimer--;
             } else {
@@ -114,8 +114,8 @@ void EnemySeaLizerd::LoopExecute() {
                 }
             }
         }
-        if (mActionMode < 6) {
-            if (mCtrlMode == 6 && mCtrlModeSub == 59) {
+        if (mActionMode < ACTION_MODE_JUMP_BEHIND) {
+            if (mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_FALL_DEAD) {
                 mDamageCount = mSwimDamageCount;
                 mActionWaitTimer = 60;
             }
@@ -136,7 +136,7 @@ void EnemySeaLizerd::StartThrow() {
     if (gColliList->FindSegmentHit(&entry, start, end, 0x80000006, 0, 0)) {
         mThrowTimer -= 30;
     } else {
-        mActionMode = 7;
+        mActionMode = ACTION_MODE_THROW;
         mThrown = 0;
         mModel.SetMotion(0, 322, 0.0f, 0, 1, 0.2f, 1);
         mModel.mActiveSetNum = 1;
@@ -185,7 +185,7 @@ void EnemySeaLizerd::UpdateThrow() {
 }
 
 void EnemySeaLizerd::StartJumpBehind() {
-    mActionMode = 6;
+    mActionMode = ACTION_MODE_JUMP_BEHIND;
     mThrown = 0;
     mModel.SetMotion(0, 319, 0.0f, 0, 1, 0.2f, 1);
     mModel.mActiveSetNum = 1;
@@ -215,7 +215,7 @@ void EnemySeaLizerd::StartJumpBehind() {
 }
 
 void EnemySeaLizerd::UpdateMotionCallback() {
-    if (mActionMode == 6) {
+    if (mActionMode == ACTION_MODE_JUMP_BEHIND) {
         float rate = mModel.GetMotionFrame(0) / mModel.GetMotionEndFrame(0);
         atn::Vector3& translation = mModel.GetMotionBuffers()[mReferenceNodeNo].mTranslation;
         mPosition = translation + atn::Lerp(mJumpStart, mJumpEnd, rate);
@@ -224,7 +224,7 @@ void EnemySeaLizerd::UpdateMotionCallback() {
 }
 
 void EnemySeaLizerd::Damaged(AttackInfo& info, int a) {
-    if (mActionMode != 6) {
+    if (mActionMode != ACTION_MODE_JUMP_BEHIND) {
         ApplyDamage(info);
         DamagedSub(info);
     }
@@ -238,20 +238,20 @@ void EnemySeaLizerd::DamagedSub(AttackInfo& info) {
     if (mInWater) {
         mDamageCount++;
     }
-    if (mActionMode >= 6 && mCtrlMode != 2) {
-        mActionMode = 0;
+    if (mActionMode >= ACTION_MODE_JUMP_BEHIND && mCtrlMode != CONTROL_MODE_AI) {
+        mActionMode = ACTION_MODE_NORMAL;
     }
 }
 
 bool EnemySeaLizerd::IsEnableKyoro() const {
-    if (mActionMode >= 6) {
+    if (mActionMode >= ACTION_MODE_JUMP_BEHIND) {
         return false;
     }
     return EnemyTask::IsEnableKyoro();
 }
 
 bool EnemySeaLizerd::IsAboutToAttack() {
-    if (mActionMode == 7 && mModel.GetMotionFrame(0) > 5.0f && mModel.GetMotionFrame(0) < 21.0f) {
+    if (mActionMode == ACTION_MODE_THROW && mModel.GetMotionFrame(0) > 5.0f && mModel.GetMotionFrame(0) < 21.0f) {
         return true;
     }
     return EnemyTask::IsAboutToAttack();

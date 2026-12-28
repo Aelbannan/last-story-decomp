@@ -58,7 +58,7 @@ void ReinforcePoint::LoopExecute() {
         }
         return;
     }
-    if (GameTask::instance_ != 0 && GameTask::instance_->mState == 8) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->mState == GameTask::STATE_EVENT) {
         return;
     }
     if (mChara->IsUnkI() && mIsDeadCounted == 0) {
@@ -133,7 +133,7 @@ void ReinforcePoint::LoopExecute() {
         }
         mChara->mStatus.ResetHpMp();
         mChara->mStatus.mLife = mChara->mStatus.mBaseParam.mMaxLife;
-        mChara->mActionMode = 0;
+        mChara->mActionMode = CharaTask::ACTION_MODE_NORMAL;
         mChara->ClearAiAction(0, 1, 1, 1);
         mChara->mAIData.ClearScriptData();
         atn::Vector3 offset(0.0f, 0.0f, mPoint->mFloatParams[0]);

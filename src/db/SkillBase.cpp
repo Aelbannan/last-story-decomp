@@ -149,23 +149,29 @@ int fn_8021A684(const db::SkillBase* skill) {
     return IsSkillType0(skill) || (IsAttackMagic(skill) && !IsAreaMagic(skill));
 }
 
-int IsSkillType0(const db::SkillBase* skill) { return skill != 0 && skill->mType == 0; }
+int IsSkillType0(const db::SkillBase* skill) { return skill != 0 && skill->mType == db::Skill::TYPE_ATTACK; }
 
 int fn_8021A7A0(const db::SkillBase* skill) {
     return IsAttackMagic(skill) || IsHealMagic(skill) || fn_8021A918(skill);
 }
 
-int IsAttackMagic(const db::SkillBase* skill) { return (skill != 0 && skill->mType == 1) || IsSkillType4(skill); }
+int IsAttackMagic(const db::SkillBase* skill) {
+    return (skill != 0 && skill->mType == db::Skill::TYPE_MAGIC) || IsSkillType4(skill);
+}
 
-int IsHealMagic(const db::SkillBase* skill) { return (skill != 0 && skill->mType == 2) || IsSkillType5(skill); }
+int IsHealMagic(const db::SkillBase* skill) {
+    return (skill != 0 && skill->mType == db::Skill::TYPE_RECOVER) || IsSkillType5(skill);
+}
 
-int fn_8021A918(const db::SkillBase* skill) { return (skill != 0 && skill->mType == 3) || IsSkillType6(skill); }
+int fn_8021A918(const db::SkillBase* skill) {
+    return (skill != 0 && skill->mType == db::Skill::TYPE_SUPPORT) || IsSkillType6(skill);
+}
 
-int IsSkillType4(const db::SkillBase* skill) { return skill != 0 && skill->mType == 4; }
+int IsSkillType4(const db::SkillBase* skill) { return skill != 0 && skill->mType == db::Skill::TYPE_MAGIC_CIRCLE; }
 
-int IsSkillType5(const db::SkillBase* skill) { return skill != 0 && skill->mType == 5; }
+int IsSkillType5(const db::SkillBase* skill) { return skill != 0 && skill->mType == db::Skill::TYPE_RECOVER_CIRCLE; }
 
-int IsSkillType6(const db::SkillBase* skill) { return skill != 0 && skill->mType == 6; }
+int IsSkillType6(const db::SkillBase* skill) { return skill != 0 && skill->mType == db::Skill::TYPE_SUPPORT_CIRCLE; }
 
 int IsAreaMagic(const db::SkillBase* skill) {
     return IsSkillType4(skill) || IsSkillType5(skill) || IsSkillType6(skill);

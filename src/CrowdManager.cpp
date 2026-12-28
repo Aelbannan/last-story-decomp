@@ -93,7 +93,7 @@ void CrowdManager::LoopExecute() {
         mLimit = MIN(8, mLimit);
     }
 
-    if (GameTask::instance_->mState == 8) {
+    if (GameTask::instance_->mState == GameTask::STATE_EVENT) {
         return;
     }
 
@@ -239,7 +239,7 @@ void CrowdManager::AddNpc() {
 
         gAIManager->ExecuteScript(npc);
         npc->mAIData.mStartMovePoint = npc->mAIData.mPointMove.mNow;
-        npc->SetControlMode(2);
+        npc->SetControlMode(CharaTask::CONTROL_MODE_AI);
         npc->mUnk54C |= 0x20;
         npc->mTurnRate = 0.06f;
         npc->SetTaskPause(0);

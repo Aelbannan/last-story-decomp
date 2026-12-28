@@ -43,15 +43,15 @@ static CharaStatus* GetEmptyStatus() {
 int Battle::ApplySkillChara(ApplyResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target,
                             unsigned int flags, ApplyFactor& factor, const atn::Vector3* position,
                             const atn::Vector3* rotation) {
-    if (attacker != 0 && (flags & 8) != 8) {
+    if (attacker != 0 && (flags & AttackInfo::FLAG_GUARDED) != AttackInfo::FLAG_GUARDED) {
         attacker->mStatus.RemoveWeaponSP(0x40, 9);
         attacker->mStatus.RemoveWeaponSP(0x23, 9);
         if (attacker->mStatus.GetWeaponSPNum(-1, -1) <= 0) {
-            flags &= ~0x2000000;
+            flags &= ~AttackInfo::FLAG_WEAPON_SP;
             result->mUnk1C_20 = 1;
         }
-        if ((flags & 0x8000) == 0x8000) {
-            flags &= ~0x8000;
+        if ((flags & AttackInfo::FLAG_NO_DAMAGE) == AttackInfo::FLAG_NO_DAMAGE) {
+            flags &= ~AttackInfo::FLAG_NO_DAMAGE;
             result->mUnk1C_10 = 1;
         }
     }
@@ -71,7 +71,7 @@ int Battle::ApplySkillChara(ApplyResult* result, const db::Skill* skill, CharaTa
         if (attacker != 0 && result->mAmount < 0) {
             attacker->mStatus.RemoveWeaponSP(0x23, 9);
             if (attacker->mStatus.GetWeaponSPNum(-1, -1) <= 0) {
-                flags &= ~0x2000000;
+                flags &= ~AttackInfo::FLAG_WEAPON_SP;
                 result->mUnk1C_20 = 1;
             }
         }
@@ -186,16 +186,16 @@ static int CalcAttributeDamage(int damage, const float* values, const CharaStatu
 // The attributes that are given by the flags. Inlined, the name is descriptive.
 static void AddFlagAttributes(float* values, unsigned int flags) {
     float least = 1.0f;
-    if ((flags & 0x800000) == 0x800000) {
+    if ((flags & AttackInfo::FLAG_ATTRIBUTE_0) == AttackInfo::FLAG_ATTRIBUTE_0) {
         values[0] = MAX(values[0], least);
     }
-    if ((flags & 0x1000000) == 0x1000000) {
+    if ((flags & AttackInfo::FLAG_ATTRIBUTE_1) == AttackInfo::FLAG_ATTRIBUTE_1) {
         values[1] = MAX(values[1], least);
     }
-    if ((flags & 0x4000000) == 0x4000000) {
+    if ((flags & AttackInfo::FLAG_ATTRIBUTE_4) == AttackInfo::FLAG_ATTRIBUTE_4) {
         values[4] = MAX(values[4], least);
     }
-    if ((flags & 0x8000000) == 0x8000000) {
+    if ((flags & AttackInfo::FLAG_ATTRIBUTE_3) == AttackInfo::FLAG_ATTRIBUTE_3) {
         values[3] = MAX(values[3], least);
     }
 }
@@ -225,9 +225,9 @@ int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* t
         int damage = attacker->mBaseParam.mAtk * skill->mEffect.mAtkRate;
         damage += skill->mEffect.mDamage;
         damage += skill->mEffect.mDamageRand > 0 ? rand() % skill->mEffect.mDamageRand : 0;
-        if ((flags & 0x40) == 0x40 && attacker->mOwner != 0) {
+        if ((flags & AttackInfo::FLAG_SURROUNDED) == AttackInfo::FLAG_SURROUNDED && attacker->mOwner != 0) {
             float ratio;
-            if (attacker->mOwner->GetType() == 2) {
+            if (attacker->mOwner->GetType() == CharaTask::TYPE_ENEMY) {
                 ratio = Config::instance_->mSurround.mEnemyDamageRatio;
             } else {
                 ratio = Config::instance_->mSurround.mPlayerDamageRatio;
@@ -240,7 +240,8 @@ int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* t
         if ((flags & 0x20000) == 0x20000) {
             damage = 1.5f * damage;
         }
-        if (damage > 0 && target->mBaseParam.CheckParamFlag(0x400) && (flags & 0x10000) != 0x10000) {
+        if (damage > 0 && target->mBaseParam.CheckParamFlag(CharaParamBase::FLAG_NO_PHYSICAL_DAMAGE) &&
+            (flags & AttackInfo::FLAG_FORCE) != AttackInfo::FLAG_FORCE) {
             damage = 0;
         }
 
@@ -248,28 +249,30 @@ int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* t
         int magic = skill->mEffect.GetMAtkRate() * attacker->mBaseParam.mMAtk;
         magic += skill->mEffect.mMagicDamage;
         magic += skill->mEffect.mMagicDamageRand > 0 ? rand() % skill->mEffect.mMagicDamageRand : 0;
-        if (magic > 0 && target->mBaseParam.CheckParamFlag(0x800) && (flags & 0x10000) != 0x10000) {
+        if (magic > 0 && target->mBaseParam.CheckParamFlag(CharaParamBase::FLAG_NO_MAGIC_DAMAGE) &&
+            (flags & AttackInfo::FLAG_FORCE) != AttackInfo::FLAG_FORCE) {
             magic = 0;
         }
 
         int defense = target->mBaseParam.mDef * skill->mEffect.mDefRate;
-        if (target->CheckCondition(0x40000)) {
+        if (target->CheckCondition(CharaStatus::COND_SHIELD_BREAK)) {
             defense = 0.2f * defense;
         }
-        if ((flags & 8) == 8) {
+        if ((flags & AttackInfo::FLAG_GUARDED) == AttackInfo::FLAG_GUARDED) {
             defense *= target->mBaseParam.mGuardDefRate;
         }
         if (attacker->FindWeaponSP(0x30) != 0) {
             defense = 0.5f * defense;
         }
-        if ((flags & 0x800) == 0x800 || (option->mIsBoss == 0 && attacker->FindWeaponSP(1) != 0)) {
+        if ((flags & AttackInfo::FLAG_NO_DEFENSE) == AttackInfo::FLAG_NO_DEFENSE ||
+            (option->mIsBoss == 0 && attacker->FindWeaponSP(1) != 0)) {
             defense = 0;
         }
         int magicDefense = target->mBaseParam.mMDef * skill->mEffect.mMDefRate;
-        if ((flags & 8) == 8) {
+        if ((flags & AttackInfo::FLAG_GUARDED) == AttackInfo::FLAG_GUARDED) {
             magicDefense *= target->mBaseParam.mGuardMDefRate;
         }
-        if ((flags & 0x800) == 0x800) {
+        if ((flags & AttackInfo::FLAG_NO_DEFENSE) == AttackInfo::FLAG_NO_DEFENSE) {
             magicDefense = 0;
         }
 
@@ -281,20 +284,24 @@ int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* t
         damage = total * skill->mEffect.mDamageRate;
 
         if (gManager2 == 0 && attacker->mOwner != 0 && target->mOwner != 0) {
-            if ((config.mLvBonusType == 0 && attacker->mOwner->mType == 0 && target->mOwner->mType == 2) ||
-                (config.mLvBonusType == 1 && attacker->mOwner->mType == 0 && target->mOwner->mType == 2) ||
-                (config.mLvBonusType == 1 && attacker->mOwner->mType == 3 && target->mOwner->mType == 2)) {
+            if ((config.mLvBonusType == 0 && attacker->mOwner->mType == CharaTask::TYPE_PLAYER &&
+                 target->mOwner->mType == CharaTask::TYPE_ENEMY) ||
+                (config.mLvBonusType == 1 && attacker->mOwner->mType == CharaTask::TYPE_PLAYER &&
+                 target->mOwner->mType == CharaTask::TYPE_ENEMY) ||
+                (config.mLvBonusType == 1 && attacker->mOwner->mType == CharaTask::TYPE_FRIEND &&
+                 target->mOwner->mType == CharaTask::TYPE_ENEMY)) {
                 int difference = attacker->mBaseParam.mLv - target->CalcLevel(0);
                 damage *= Config::Order()->GetLvBonusDamage(MAX(-5, MIN(5, difference)));
             }
         }
 
-        if ((flags & 8) == 8) {
-            if ((flags & 0x80000) == 0x80000) {
+        if ((flags & AttackInfo::FLAG_GUARDED) == AttackInfo::FLAG_GUARDED) {
+            if ((flags & AttackInfo::FLAG_MAGIC_GUARD) == AttackInfo::FLAG_MAGIC_GUARD) {
                 damage *= Config::instance_->mGuard.mMagicNormalGuard;
             } else {
                 damage /= 4;
-                if (Config::instance_->mCurrentLevel == 3 && target->mOwner != 0 && target->mOwner->mType != 2) {
+                if (Config::instance_->mCurrentLevel == 3 && target->mOwner != 0 &&
+                    target->mOwner->mType != CharaTask::TYPE_ENEMY) {
                     damage /= 2;
                 }
             }
@@ -305,28 +312,29 @@ int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* t
         if (target->FindBuffSP(0x45) != 0) {
             // The value is not used.
             int rate = target->CalcBuffSPTotal(0x45, -1);
-            if ((flags & 8) != 8) {
+            if ((flags & AttackInfo::FLAG_GUARDED) != AttackInfo::FLAG_GUARDED) {
                 rate = target->CalcBuffSPTotal(0x45, 9);
             }
             damage = damage * (100 - MIN(target->CalcBuffSPTotal(0x45, -1), 100)) / 100.0f;
         }
-        if ((flags & 0x80) == 0x80) {
+        if ((flags & AttackInfo::FLAG_CRITICAL) == AttackInfo::FLAG_CRITICAL) {
             damage *= 2;
         }
-        if ((flags & 0x10) == 0x10) {
+        if ((flags & AttackInfo::FLAG_BACK) == AttackInfo::FLAG_BACK) {
             damage = 1.1f * damage;
         }
-        if ((flags & 0x80000000) == 0x80000000) {
-            if (attacker->mOwner != 0 && attacker->mOwner->mType == 0 && skill->mId == 307) {
+        if ((flags & AttackInfo::FLAG_HEAD_SHOT) == AttackInfo::FLAG_HEAD_SHOT) {
+            if (attacker->mOwner != 0 && attacker->mOwner->mType == CharaTask::TYPE_PLAYER && skill->mId == 307) {
                 damage *= config.mHeadShootDamage;
             } else {
                 damage *= config.mHeadShootSubDamage;
             }
         }
-        if ((flags & 0x1000) == 0x1000) {
+        if ((flags & AttackInfo::FLAG_UNAWARE) == AttackInfo::FLAG_UNAWARE) {
             damage *= 2;
         }
-        if ((flags & 0x400) == 0x400 || (flags & 1) == 1) {
+        if ((flags & AttackInfo::FLAG_DIVING) == AttackInfo::FLAG_DIVING ||
+            (flags & AttackInfo::FLAG_HIDDEN) == AttackInfo::FLAG_HIDDEN) {
             damage *= Config::instance_->mGuard.mDiveDamageRatio;
         }
 
@@ -337,15 +345,17 @@ int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* t
             }
             damage *= rate;
         } else {
-            if ((flags & 0x800000) == 0x800000 || (flags & 0x1000000) == 0x1000000 ||
-                (flags & 0x4000000) == 0x4000000 || (flags & 0x8000000) == 0x8000000) {
-                if ((flags & 4) == 4) {
+            if ((flags & AttackInfo::FLAG_ATTRIBUTE_0) == AttackInfo::FLAG_ATTRIBUTE_0 ||
+                (flags & AttackInfo::FLAG_ATTRIBUTE_1) == AttackInfo::FLAG_ATTRIBUTE_1 ||
+                (flags & AttackInfo::FLAG_ATTRIBUTE_4) == AttackInfo::FLAG_ATTRIBUTE_4 ||
+                (flags & AttackInfo::FLAG_ATTRIBUTE_3) == AttackInfo::FLAG_ATTRIBUTE_3) {
+                if ((flags & AttackInfo::FLAG_STRONG_ATTRIBUTE) == AttackInfo::FLAG_STRONG_ATTRIBUTE) {
                     damage = 1.2f * damage;
                 } else {
                     damage = 1.1f * damage;
                 }
             }
-            if ((flags & 0x100000) != 0x100000) {
+            if ((flags & AttackInfo::FLAG_NO_ATTRIBUTE) != AttackInfo::FLAG_NO_ATTRIBUTE) {
                 damage += CalcAttributeDamage(damage, skill->mAttributes, target, 1);
                 float values[7];
                 memset(values, 0, sizeof(values));
@@ -375,10 +385,10 @@ int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* t
         }
         damage += option->mUnk0C / 10;
         result = damage * option->mDamageRate;
-        if ((flags & 0x2000) == 0x2000) {
+        if ((flags & AttackInfo::FLAG_GUARD_COUNTER) == AttackInfo::FLAG_GUARD_COUNTER) {
             result = 0;
         }
-        if ((flags & 0x8000) == 0x8000) {
+        if ((flags & AttackInfo::FLAG_NO_DAMAGE) == AttackInfo::FLAG_NO_DAMAGE) {
             result = 0;
         }
         if (attacker->FindWeaponSP(0xE) != 0) {
@@ -459,29 +469,29 @@ float GetStrongestResistance(const float* values, const CharaStatus* target, int
 // 0x80040664
 int FindWeakAttribute(const db::SkillBase* skill, CharaStatus* attacker, const CharaStatus* target,
                       unsigned int flags) {
-    if ((flags & 0x100000) == 0x100000) {
+    if ((flags & AttackInfo::FLAG_NO_ATTRIBUTE) == AttackInfo::FLAG_NO_ATTRIBUTE) {
         return -1;
     }
     int index = -1;
-    if ((flags & 0x800000) == 0x800000) {
+    if ((flags & AttackInfo::FLAG_ATTRIBUTE_0) == AttackInfo::FLAG_ATTRIBUTE_0) {
         index = 0;
         if (target->mBaseParam.mAttributeRates[0] < 0.0f) {
             return 0;
         }
     }
-    if ((flags & 0x1000000) == 0x1000000) {
+    if ((flags & AttackInfo::FLAG_ATTRIBUTE_1) == AttackInfo::FLAG_ATTRIBUTE_1) {
         index = 1;
         if (target->mBaseParam.mAttributeRates[1] < 0.0f) {
             return 1;
         }
     }
-    if ((flags & 0x4000000) == 0x4000000) {
+    if ((flags & AttackInfo::FLAG_ATTRIBUTE_4) == AttackInfo::FLAG_ATTRIBUTE_4) {
         index = 4;
         if (target->mBaseParam.mAttributeRates[4] < 0.0f) {
             return 4;
         }
     }
-    if ((flags & 0x8000000) == 0x8000000) {
+    if ((flags & AttackInfo::FLAG_ATTRIBUTE_3) == AttackInfo::FLAG_ATTRIBUTE_3) {
         index = 3;
         if (target->mBaseParam.mAttributeRates[3] < 0.0f) {
             return 3;
@@ -508,19 +518,23 @@ int FindWeakAttribute(const db::SkillBase* skill, CharaStatus* attacker, const C
 int FindAbsorbAttribute(const db::SkillBase* skill, CharaStatus* attacker, const CharaStatus* target,
                         unsigned int flags) {
     int index = -1;
-    if ((flags & 0x100000) == 0x100000) {
+    if ((flags & AttackInfo::FLAG_NO_ATTRIBUTE) == AttackInfo::FLAG_NO_ATTRIBUTE) {
         return -1;
     }
-    if ((flags & 0x800000) == 0x800000 && target->mBaseParam.mAttributeRates[0] < 0.0f) {
+    if ((flags & AttackInfo::FLAG_ATTRIBUTE_0) == AttackInfo::FLAG_ATTRIBUTE_0 &&
+        target->mBaseParam.mAttributeRates[0] < 0.0f) {
         index = 0;
     }
-    if ((flags & 0x1000000) == 0x1000000 && target->mBaseParam.mAttributeRates[1] < 0.0f) {
+    if ((flags & AttackInfo::FLAG_ATTRIBUTE_1) == AttackInfo::FLAG_ATTRIBUTE_1 &&
+        target->mBaseParam.mAttributeRates[1] < 0.0f) {
         index = 1;
     }
-    if ((flags & 0x4000000) == 0x4000000 && target->mBaseParam.mAttributeRates[4] < 0.0f) {
+    if ((flags & AttackInfo::FLAG_ATTRIBUTE_4) == AttackInfo::FLAG_ATTRIBUTE_4 &&
+        target->mBaseParam.mAttributeRates[4] < 0.0f) {
         index = 4;
     }
-    if ((flags & 0x8000000) == 0x8000000 && target->mBaseParam.mAttributeRates[3] < 0.0f) {
+    if ((flags & AttackInfo::FLAG_ATTRIBUTE_3) == AttackInfo::FLAG_ATTRIBUTE_3 &&
+        target->mBaseParam.mAttributeRates[3] < 0.0f) {
         index = 3;
     }
     if (index >= 0) {
@@ -550,7 +564,7 @@ int FindAbsorbAttribute(const db::SkillBase* skill, CharaStatus* attacker, const
 bool IsAbsorbed(const db::SkillBase* skill, CharaStatus* attacker, const CharaStatus* target, unsigned int flags) {
     bool absorbed = false;
     bool other = false;
-    if ((flags & 0x800000) == 0x800000) {
+    if ((flags & AttackInfo::FLAG_ATTRIBUTE_0) == AttackInfo::FLAG_ATTRIBUTE_0) {
         bool absorb = target->mBaseParam.mAttributeRates[0] > 0.0f;
         if (absorb) {
             absorbed = true;
@@ -559,7 +573,7 @@ bool IsAbsorbed(const db::SkillBase* skill, CharaStatus* attacker, const CharaSt
             other = true;
         }
     }
-    if ((flags & 0x1000000) == 0x1000000) {
+    if ((flags & AttackInfo::FLAG_ATTRIBUTE_1) == AttackInfo::FLAG_ATTRIBUTE_1) {
         bool absorb = target->mBaseParam.mAttributeRates[1] > 0.0f;
         if (absorb) {
             absorbed = true;
@@ -568,7 +582,7 @@ bool IsAbsorbed(const db::SkillBase* skill, CharaStatus* attacker, const CharaSt
             other = true;
         }
     }
-    if ((flags & 0x4000000) == 0x4000000) {
+    if ((flags & AttackInfo::FLAG_ATTRIBUTE_4) == AttackInfo::FLAG_ATTRIBUTE_4) {
         bool absorb = target->mBaseParam.mAttributeRates[4] > 0.0f;
         if (absorb) {
             absorbed = true;
@@ -577,7 +591,7 @@ bool IsAbsorbed(const db::SkillBase* skill, CharaStatus* attacker, const CharaSt
             other = true;
         }
     }
-    if ((flags & 0x8000000) == 0x8000000) {
+    if ((flags & AttackInfo::FLAG_ATTRIBUTE_3) == AttackInfo::FLAG_ATTRIBUTE_3) {
         bool absorb = target->mBaseParam.mAttributeRates[3] > 0.0f;
         if (absorb) {
             absorbed = true;
@@ -616,14 +630,14 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
     int down = target->GetCondition_20();
 
     bool hit = rand() % 100 < skill->mConditionRate;
-    if ((flags & 0x20) == 0x20) {
+    if ((flags & AttackInfo::FLAG_AVOIDED) == AttackInfo::FLAG_AVOIDED) {
         hit = false;
     }
     unsigned int condition = 0;
     if (hit) {
         condition = skill->mCondition.mFlags;
     }
-    if ((skill->mFlags & 0x80) == 0x80) {
+    if ((skill->mFlags & db::Skill::FLAG_RANDOM_CONDITION) == db::Skill::FLAG_RANDOM_CONDITION) {
         // One of them at random.
         unsigned int conditions[32];
         unsigned int* next = conditions;
@@ -641,42 +655,44 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
     }
     if (target->mOwner != 0 && !target->IsInvincible()) {
         if (attacker->FindWeaponSP(0x10) != 0) {
-            condition |= 0x20;
+            condition |= CharaStatus::COND_DEAD;
             if (BattleTask::Order() != 0) {
-                BattleTask::Order()->PopupCondition(target->mOwner->GetCapsuleCenter(), 0x20);
+                BattleTask::Order()->PopupCondition(target->mOwner->GetCapsuleCenter(), CharaStatus::COND_DEAD);
             }
         }
         if (attacker->FindWeaponSP(0x11) != 0) {
-            condition |= 0x10000;
+            condition |= CharaStatus::COND_CHARM;
         }
         if (attacker->FindWeaponSP(0x12) != 0) {
-            condition |= 0x400000;
+            condition |= CharaStatus::COND_WEAK_POISON;
         }
         if (attacker->FindWeaponSP(0x13) != 0) {
-            condition |= 0x80;
+            condition |= CharaStatus::COND_PARALYSIS;
         }
         if (attacker->FindWeaponSP(0x14) != 0) {
-            condition |= 1;
+            condition |= CharaStatus::COND_POISON;
         }
         if (attacker->FindWeaponSP(0x15) != 0) {
-            condition |= 0x40;
+            condition |= CharaStatus::COND_STONE;
         }
         if (attacker->FindWeaponSP(0x16) != 0) {
-            condition |= 0x10;
+            condition |= CharaStatus::COND_SLEEP;
         }
         if (attacker->FindWeaponSP(0x17) != 0) {
-            condition |= 0x8000;
+            condition |= CharaStatus::COND_BETOBETO;
         }
         if (attacker->FindWeaponSP(0x19) != 0) {
-            condition |= 4;
+            condition |= CharaStatus::COND_SILENCE;
         }
-        if (attacker->FindWeaponSP(0x18) != 0 && (flags & 8) != 8 && (flags & 0x400) != 0x400 && (flags & 1) != 1 &&
-            (flags & 0x20) != 0x20) {
-            condition |= 0x4000;
+        if (attacker->FindWeaponSP(0x18) != 0 && (flags & AttackInfo::FLAG_GUARDED) != AttackInfo::FLAG_GUARDED &&
+            (flags & AttackInfo::FLAG_DIVING) != AttackInfo::FLAG_DIVING &&
+            (flags & AttackInfo::FLAG_HIDDEN) != AttackInfo::FLAG_HIDDEN &&
+            (flags & AttackInfo::FLAG_AVOIDED) != AttackInfo::FLAG_AVOIDED) {
+            condition |= CharaStatus::COND_DIZZY;
         }
     }
 
-    if (skill->mType == 2) {
+    if (skill->mType == db::Skill::TYPE_RECOVER) {
         if (skill->mEffect.mUnk10 != 0 && (skill->mFlags & 0x20) == 0x20) {
             target->mLife = MIN(target->mLife + skill->mEffect.mUnk10, target->mBaseParam.mMaxLife);
         }
@@ -689,10 +705,10 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
         result->mAmount = -amount;
         result->mLevelChange = 0;
         result->mKind = 1;
-    } else if (skill->mType == 3) {
+    } else if (skill->mType == db::Skill::TYPE_SUPPORT) {
         result->mAmount = 0;
         result->mKind = 1;
-    } else if (skill->mType == 0 || skill->mType == 1) {
+    } else if (skill->mType == db::Skill::TYPE_ATTACK || skill->mType == db::Skill::TYPE_MAGIC) {
         int level = 0;
         if (skill->mEffect.mUnk10 != 0) {
             level = MIN(skill->mEffect.mUnk10, target->mBaseParam.mLv - 1);
@@ -745,7 +761,7 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
         AddWeaponAttributes(values, attacker, flags);
         AddFlagAttributes(values, flags);
         int effect = CalcAttributeDamage(4, values, target, 0);
-        if ((flags & 0x100000) == 0x100000) {
+        if ((flags & AttackInfo::FLAG_NO_ATTRIBUTE) == AttackInfo::FLAG_NO_ATTRIBUTE) {
             effect = 0;
         }
         if (effect <= -2) {
@@ -757,21 +773,23 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
             result->mKind = 4;
         } else if (effect >= 1) {
             result->mKind = 1;
-            if (attacker->mOwner != 0 && attacker->mOwner->mType == 0 && GameTask::instance_ != 0) {
+            if (attacker->mOwner != 0 && attacker->mOwner->mType == CharaTask::TYPE_PLAYER &&
+                GameTask::instance_ != 0) {
                 GameTask::instance_->SetGlobalFlagOnce(0x15A);
             }
         } else {
             result->mKind = 1;
         }
         unsigned int resistance = target->mImmuneCondition | target->mSkillImmuneCondition;
-        if ((condition & 0x80000) == 0x80000 && !(resistance & 0x80000)) {
+        if ((condition & CharaStatus::COND_GUARD_BREAK) == CharaStatus::COND_GUARD_BREAK &&
+            !(resistance & CharaStatus::COND_GUARD_BREAK)) {
             result->mUnk1C_40 = 1;
         }
     } else if (IsAreaMagic(skill)) {
         result->mAmount = 0;
         result->mKind = 1;
     }
-    if (!down && target->CheckCondition(0x20)) {
+    if (!down && target->CheckCondition(CharaStatus::COND_DEAD)) {
         result->mDefeated = 1;
     }
     return result->mKind;
@@ -783,7 +801,7 @@ int GetPlayerAttackBonus(int kind, const CharaTask* attacker, const CharaTask* t
     unsigned int type = attacker->mParam->mArmsType;
     float levelRate = 0.1f * (attacker->mStatus.mBaseParam.mLv - target->mStatus.CalcLevel(0));
     float rate = MIN(0.5f, MAX(0.0f, levelRate));
-    if (kind == 0 && (attacker->mStatus.mSkillFlags & 0x2000) == 0x2000) {
+    if (kind == 0 && (attacker->mStatus.mSkillFlags & db::Skill::FLAG_HASTE) == db::Skill::FLAG_HASTE) {
         rate += BattleTask::instance_->GetSpeedUpAttackBonus();
     }
     if (kind == 1 && Config::instance_->mPlayer.mCounterBonus == 0) {
@@ -863,7 +881,8 @@ int GetEnemyAttackBonus(int kind, const CharaTask* attacker, const CharaTask* ta
         if (attacker->mParam->mUnk80 > 0) {
             rate = MIN(attacker->mParam->mUnk80, 2) * 0.3f;
         }
-        if (attacker->mType == 3 && (attacker->mStatus.mSkillFlags & 0x2000) == 0x2000) {
+        if (attacker->mType == CharaTask::TYPE_FRIEND &&
+            (attacker->mStatus.mSkillFlags & db::Skill::FLAG_HASTE) == db::Skill::FLAG_HASTE) {
             rate += BattleTask::instance_->GetSpeedUpAttackBonus();
         }
     }
@@ -904,7 +923,7 @@ int GetAttackBonus(int kind, const CharaTask* attacker, const CharaTask* target)
     if (target == 0) {
         return 0;
     }
-    if (attacker->mType == 0) {
+    if (attacker->mType == CharaTask::TYPE_PLAYER) {
         return GetPlayerAttackBonus(kind, attacker, target);
     } else {
         return GetEnemyAttackBonus(kind, attacker, target);

@@ -59,6 +59,52 @@ struct ApplyResult {
 // One hit, passed to CharaTask::Damaged and DamagedSub. sizeof 0x98.
 // The type name is in LastWorld_tools.rso (DamagedSub__9CharaTaskFR10AttackInfo); the member names are not.
 struct AttackInfo {
+    // Bits of mFlags, mIgnoreFlags and mResultFlags and of the parameter "flags" of the functions of ApplySkill.cpp.
+    // Names descriptive from the damage formula and from the places that set them; the other bits are not clear.
+    enum {
+        FLAG_HIDDEN = 0x1,                  // the target hides behind something
+        FLAG_STRONG_ATTRIBUTE = 0x4,        // with a weapon attribute: 1.2 times the damage in place of 1.1
+        FLAG_GUARDED = 0x8,
+        FLAG_BACK = 0x10,                   // from behind
+        FLAG_AVOIDED = 0x20,                // no damage and no condition
+        FLAG_SURROUNDED = 0x40,
+        FLAG_CRITICAL = 0x80,
+        FLAG_STOLEN = 0x200,                // the hit has stolen an item
+        FLAG_DIVING = 0x400,                // the target dives
+        FLAG_NO_DEFENSE = 0x800,            // the defense does not count
+        FLAG_UNAWARE = 0x1000,              // the target has not noticed the attacker
+        FLAG_GUARD_COUNTER = 0x2000,        // guarded at the right moment: no damage and a counter
+        FLAG_NO_DAMAGE = 0x8000,
+        FLAG_FORCE = 0x10000,               // CharaParamBase::FLAG_NO_..._DAMAGE do not count
+        FLAG_MAGIC_GUARD = 0x80000,         // guard against magic, with another rate
+        FLAG_NO_ATTRIBUTE = 0x100000,
+        FLAG_GUARD_BREAK = 0x200000,        // the hit has ended the guard (COND_GUARD_BREAK)
+        FLAG_IGNORE_GUARD = 0x400000,
+        FLAG_ATTRIBUTE_0 = 0x800000,        // the weapon has this element of mAttributes
+        FLAG_ATTRIBUTE_1 = 0x1000000,
+        FLAG_WEAPON_SP = 0x2000000,         // a special property of the weapon was used
+        FLAG_ATTRIBUTE_4 = 0x4000000,
+        FLAG_ATTRIBUTE_3 = 0x8000000,
+        FLAG_HEAD_SHOT = 0x80000000         // Config::PlayerConfig::mHeadShootDamage
+    };
+
+    // Values of mKind, names descriptive from the four functions of BattleTask that fill the object.
+    enum {
+        KIND_ATTACK = 0,     // 0x800FC410
+        KIND_BULLET = 1,     // 0x800FDB20
+        KIND_EXPLOSION = 2,  // 0x800FCD24
+        KIND_EFFECT = 3,     // 0x800FD658, also the damage of a dead character
+        KIND_NONE = 4
+    };
+
+    // Values of mEffectKind, names descriptive from CharaTask::ExecDamage and the effects of a hit in BattleTask.
+    enum {
+        EFFECT_KIND_HIT = 0,
+        EFFECT_KIND_GUARDED = 1,
+        EFFECT_KIND_AVOIDED = 2,
+        EFFECT_KIND_NONE = 3
+    };
+
     AttackInfo() { Clear(); }  // inlined in 0x804F2998
 
     void Clear();  // 0x800E2A24, name descriptive: sets the initial values; also used on an object that exists already (0x800FABE0)

@@ -18,7 +18,7 @@ namespace chr {
 
 ControlChaseCaught::ControlChaseCaught(CharaTask* owner, CharaTask* chaser, int releaseSwingCount, int time)
     : ControlBase(owner), mChaser(chaser), mReleaseSwingCount(releaseSwingCount), mCapturedTime(time) {
-    mOwner->SetCtrlModeSub(0x64);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_CHASE_CAUGHT);
     if (mOwner->GetCrouch() != 0) {
         mOwner->SetCrouch(0);
     }
@@ -49,8 +49,8 @@ boost::function<void()> ControlChaseCaught::GetNextFunc() const {
 
 ControlChaseHeld::ControlChaseHeld(CharaTask* owner, CharaTask* chaser, int releaseSwingCount, int time)
     : ControlBase(owner), mChaser(chaser), mReleaseSwingCount(releaseSwingCount), mTimer(time), mSwingCount(0) {
-    mOwner->mActionMode = 0;
-    mOwner->SetCtrlModeSub(0x65);
+    mOwner->mActionMode = CharaTask::ACTION_MODE_NORMAL;
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_CHASE_HELD);
     mOwner->ClearChant();
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);
@@ -109,7 +109,7 @@ boost::function<void()> ControlChaseRelease::GetNextFunc() const {
 }
 
 ControlChaseAssist::ControlChaseAssist(CharaTask* owner) : ControlBase(owner), mArrived(false), mMoveTime(0) {
-    mOwner->SetCtrlModeSub(0x67);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_CHASE_ASSIST);
     if (mOwner->GetCrouch() != 0) {
         mOwner->SetCrouch(0);
     }
@@ -154,7 +154,7 @@ boost::function<void()> ControlChaseAssist::GetNextFunc() const {
 }
 
 ControlChaseFollow::ControlChaseFollow(CharaTask* owner) : ControlBase(owner) {
-    mOwner->SetCtrlModeSub(0x68);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_CHASE_FOLLOW);
     mOwner->SetAttachMatrix(0);
 }
 
@@ -198,7 +198,7 @@ int ControlChaseFollow::Execute() {
 }
 
 ControlChaseCatch::ControlChaseCatch(CharaTask* owner, CharaTask* a) : ControlBase(owner), mCaughtChara(a) {
-    mOwner->SetCtrlModeSub(0x69);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_CHASE_HOLD);
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
@@ -232,7 +232,8 @@ boost::function<void()> ControlChaseCatch::GetNextFunc() const {
 
 int ControlChaseHold::Execute() {
     int result = 0;
-    if (mCaughtChara->mCtrlModeSub != 0x65 && mCaughtChara->mCtrlModeSub != 0x64) {
+    if (mCaughtChara->mCtrlModeSub != CharaTask::CTRL_SUB_CHASE_HELD &&
+        mCaughtChara->mCtrlModeSub != CharaTask::CTRL_SUB_CHASE_CAUGHT) {
         result = 1;
     } else {
         atn::Vector3 direction(0.0f, 0.0f, 1.0f);
@@ -263,7 +264,7 @@ int ControlChaseReleased::Execute() {
 }
 
 boost::function<void()> ControlChaseReleased::GetNextFunc() const {
-    mOwner->SetCtrlModeSub(0);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_SWAT_TURN);
     return ControlBase::GetNextFunc();
 }
 

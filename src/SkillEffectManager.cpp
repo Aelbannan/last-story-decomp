@@ -321,7 +321,8 @@ void SkillEffectManager::BufferSkills(CharaTask* chara) {
         return;
     }
     int check = 1;
-    if (chara->mCtrlMode == 6 && (chara->mCtrlModeSub == 27 || chara->mCtrlModeSub == 28)) {
+    if (chara->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
+        (chara->mCtrlModeSub == CharaTask::CTRL_SUB_GET_UP || chara->mCtrlModeSub == CharaTask::CTRL_SUB_REVIVAL)) {
         check = 0;
     }
     if (check == 0) {
@@ -346,7 +347,8 @@ void SkillEffectManager::BufferSkills(CharaTask* chara) {
                 if (chara->mUnk12AB_02) {
                     continue;
                 }
-                if (chara->mType == 0 && chara->mCtrlMode == 6 && chara->mCtrlModeSub == 14) {
+                if (chara->mType == CharaTask::TYPE_PLAYER && chara->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
+                    chara->mCtrlModeSub == CharaTask::CTRL_SUB_CHARGE_ATTACK) {
                     continue;
                 }
             }
@@ -418,7 +420,7 @@ bool SkillEffectManager::HasEffect(const db::Skill* skill, const CharaTask* owne
 // 0x8059C804
 void SkillEffectManager::StartGroup10(CharaTask* chara) {
     atn::eff::nbEffGroup(chara, 10);
-    const atn::EfpFile& efp = (chara->mType == 2 && gManager2 == 0) ? mUnk2858 : mUnk284C;
+    const atn::EfpFile& efp = (chara->mType == CharaTask::TYPE_ENEMY && gManager2 == 0) ? mUnk2858 : mUnk284C;
     atn::EffectManager::instance_->PlayEfp(efp, &chara->mModel, atn::Vector3(0.0f, 0.0f, 0.0f),
                                            atn::Vector3(0.0f, 0.0f, 0.0f), chara->mSkillEffectScale);
 }
@@ -442,7 +444,7 @@ void SkillEffectManager::StopGroup11(const CharaTask* chara) {
 // 0x8059C9A0
 void SkillEffectManager::StartGroup12(CharaTask* chara) {
     atn::eff::nbEffGroup(chara, 12);
-    const atn::EfpFile& efp = (chara->mType == 2 && gManager2 == 0) ? mUnk287C : mUnk2870;
+    const atn::EfpFile& efp = (chara->mType == CharaTask::TYPE_ENEMY && gManager2 == 0) ? mUnk287C : mUnk2870;
     atn::EffectManager::instance_->PlayEfp(efp, &chara->mModel, atn::Vector3(0.0f, 0.0f, 0.0f),
                                            atn::Vector3(0.0f, 0.0f, 0.0f), chara->mSkillEffectScale);
 }
@@ -571,7 +573,8 @@ void SkillEffectManager::StopGroup20(const CharaTask* chara) {
 void SkillEffectManager::PlayHealCircleEff() {
     for (unsigned int i = 0; i < 32; i++) {
         SkillEffect* effect = SkillEffectManager::instance_->GetEffect(i);
-        if (effect != 0 && effect->IsActive() && (effect->mOwner->mType == 3 || effect->mOwner->mType == 0) &&
+        if (effect != 0 && effect->IsActive() &&
+            (effect->mOwner->mType == CharaTask::TYPE_FRIEND || effect->mOwner->mType == CharaTask::TYPE_PLAYER) &&
             IsSkillType5(!effect->IsSkillChanged() ? effect->mSkill : &effect->mChangedSkill)) {
             effect->PlayEff(&mUnk28A0);
         }
@@ -624,9 +627,9 @@ void SkillEffectManager::TakeEnemyCircles(CharaTask* chara) {
             continue;
         }
         const db::Skill* skill = effect->mSkill;
-        if (IsSkillType4(skill) && !skill->mCondition.Check(1) &&
-            !skill->mCondition.Check(0x400000) &&
-            !skill->mCondition.Check(0x40)) {
+        if (IsSkillType4(skill) && !skill->mCondition.Check(CharaStatus::COND_POISON) &&
+            !skill->mCondition.Check(CharaStatus::COND_WEAK_POISON) &&
+            !skill->mCondition.Check(CharaStatus::COND_STONE)) {
             atn::Vector3 pos = chara->mPosition;
             atn::Vector3 rot = chara->mRotation;
             if (FitToGround(pos, rot, 0)) {

@@ -98,7 +98,7 @@ void ControlMoveCursor::MoveCursorByStick(const RaisedArea* a, float minLength, 
 
 void ControlMoveCursor::MoveCursorByCamera(const RaisedArea* a, float minLength, float maxLength, float sectorAngle) {
     GameCamera& camera = GameTask::instance_->GetCamera();
-    if (camera.GetMode() != 4 || camera.GetMode() != camera.GetPrevMode()) {
+    if (camera.GetMode() != GameCamera::MODE_CROUCH || camera.GetMode() != camera.GetPrevMode()) {
         return;
     }
     const atn::Camera& view = camera.mDrawCamera;

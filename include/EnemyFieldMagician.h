@@ -20,6 +20,9 @@ struct WarpPoint;
 // effect has the name of its file.
 class EnemyFieldMagician : public EnemyTask {
 public:
+    // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
+    enum { ACTION_MODE_FIELD_START = 6, ACTION_MODE_FIELD = 7, ACTION_MODE_WARP = 8, ACTION_MODE_APPEAR = 9 };
+
     EnemyFieldMagician(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~EnemyFieldMagician() {}                // slot 0  0x8032DDD0

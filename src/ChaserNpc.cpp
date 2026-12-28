@@ -51,8 +51,9 @@ ChaserNpc::~ChaserNpc() {
 
 void ChaserNpc::LoopExecute() {
     mMoveSpeed = 1.0f;
-    if (mCtrlMode == 6) {
-        if (mState != 0 && mState != 4 && mCatchRestFrame == 0 && PlayerManager::instance_->GetCharaTop()->mCtrlModeSub != 0x69 &&
+    if (mCtrlMode == CONTROL_MODE_PROGRAM) {
+        if (mState != 0 && mState != 4 && mCatchRestFrame == 0 &&
+            PlayerManager::instance_->GetCharaTop()->mCtrlModeSub != CTRL_SUB_CHASE_HOLD &&
             GetPlayerDistance() < Config::instance_->mChaseNpc.mCatchDistance) {
             SetState(4);
         } else {
@@ -79,7 +80,7 @@ void ChaserNpc::UpdateState() {
         break;
     case 1:
         if (GetPlayerDistance() < Config::instance_->mChaseNpc.mCatchDistance && mCatchRestFrame == 0 &&
-            PlayerManager::instance_->GetCharaTop()->mCtrlModeSub != 0x69) {
+            PlayerManager::instance_->GetCharaTop()->mCtrlModeSub != CTRL_SUB_CHASE_HOLD) {
             SetState(4);
         } else {
             mSpeed = 1.0f;
@@ -142,7 +143,7 @@ void ChaserNpc::UpdateRun() {
     float distance = GetPlayerDistance();
     const Config* config = Config::instance_;
     if (distance < config->mChaseNpc.mCatchDistance && mCatchRestFrame == 0 &&
-        PlayerManager::instance_->GetCharaTop()->mCtrlModeSub != 0x69) {
+        PlayerManager::instance_->GetCharaTop()->mCtrlModeSub != CTRL_SUB_CHASE_HOLD) {
         SetState(4);
         return;
     }
@@ -183,7 +184,7 @@ void ChaserNpc::UpdateWalk() {
     mSpeed = 1.32f * config->mChaseNpc.mWalkSpeed;
     float distance = GetPlayerDistance();
     if (distance < config->mChaseNpc.mCatchDistance && mCatchRestFrame == 0 &&
-        PlayerManager::instance_->GetCharaTop()->mCtrlModeSub != 0x69) {
+        PlayerManager::instance_->GetCharaTop()->mCtrlModeSub != CTRL_SUB_CHASE_HOLD) {
         SetState(4);
         return;
     }

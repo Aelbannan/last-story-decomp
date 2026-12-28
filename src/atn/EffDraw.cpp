@@ -217,10 +217,10 @@ void DrawModelsAndStrips() {
                                         (item->mFlags & DRAW_NO_DEPTH_TEST) == DRAW_NO_DEPTH_TEST,
                                         (item->mFlags & DRAW_NO_DEPTH_WRITE) == DRAW_NO_DEPTH_WRITE);
                 if (RenderManager::instance_->mKind == 4) {
-                    model->SetAttribute(ModelBase::ATTRIBUTE_400 | ModelBase::ATTRIBUTE_1000);
+                    model->SetAttribute(ModelBase::ATTRIBUTE_REFLECT | ModelBase::ATTRIBUTE_FORCE_REFLECT);
                 } else {
-                    model->ClearAttribute(ModelBase::ATTRIBUTE_400);
-                    model->ClearAttribute(ModelBase::ATTRIBUTE_1000);
+                    model->ClearAttribute(ModelBase::ATTRIBUTE_REFLECT);
+                    model->ClearAttribute(ModelBase::ATTRIBUTE_FORCE_REFLECT);
                 }
                 model->mScene = item->mScene;
                 model->Prerender(RenderManager::instance_);

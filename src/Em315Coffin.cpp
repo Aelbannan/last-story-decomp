@@ -31,7 +31,7 @@ Em315Coffin::Em315Coffin(atn::Task* parent, const gs::NpcSetPoint* point)
         sprintf(path, "/database/chara/special/db_em315_00_00.csv\0");
     }
     mDbFile.LoadRequest(path);
-    mStatus.mBaseParam.mFlags |= 0x10;
+    mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_GUARD_MOTION;
     mCoffinAiParam = *FindAiParam(mType, 1);
     mBs023aEfp.LoadRequest("/effect/ef_bs023a.efp");
     mBs023bEff.LoadRequest("/effect/ef_bs023b.eff");
@@ -67,9 +67,9 @@ bool Em315Coffin::Query() {
     mCoffinAiParam.mBattleMoveRange = 5.0f * mCollisionRadius;
     mModel.SetHipsOffset("hips", 0.5f, "em305");
     ReadParameter(mDbFile.GetBuffer(), mDbFile.GetSize());
-    mStatus.mImmuneCondition |= 0xC010;
-    mStatus.mImmuneCondition |= 0x2000000;
-    mStatus.mImmuneCondition |= 4;
+    mStatus.mImmuneCondition |= CharaStatus::COND_SLEEP | CharaStatus::COND_DIZZY | CharaStatus::COND_BETOBETO;
+    mStatus.mImmuneCondition |= CharaStatus::COND_SLIP;
+    mStatus.mImmuneCondition |= CharaStatus::COND_SILENCE;
     if (mGimmick != 0) {
         mGimmick->SetTaskPause(0);
         mGimmick->FreezeTask();
@@ -153,14 +153,14 @@ void Em315Coffin::DamagedSub(AttackInfo& info) {
         StopRayEffect();
     }
     if (IsUnkI()) {
-        SetActionMode(2);
+        SetActionMode(ACTION_MODE_DEAD);
     } else if (mActionMode != 9) {
         SetActionMode(6);
     }
 }
 
 void Em315Coffin::StartIdle() {
-    SetControlMode(2);
+    SetControlMode(CONTROL_MODE_AI);
     if (mStableStart != 0) {
         SetActionMode(12);
     } else {
@@ -187,7 +187,7 @@ void Em315Coffin::SetActionMode(int mode) {
         mAction.mEnableControlMotion = 1;
         break;
     case 8:
-        mAIData.mActMode = 4;
+        mAIData.mActMode = CharaAIData::ACT_BATTLE_MOVE;
         mAction.mEnableControlMotion = 1;
         break;
     case 9:
@@ -249,7 +249,7 @@ void Em315Coffin::UpdateActionMode() {
             mMaterial->SetMatColor(ToGXColor(color));
         }
     }
-    if (IsUnkD() && mActionMode != 6 && mActionMode != 2 && mActionMode != 9 && mActionMode != 13) {
+    if (IsUnkD() && mActionMode != 6 && mActionMode != ACTION_MODE_DEAD && mActionMode != 9 && mActionMode != 13) {
         if (mAIData.mBattleMode == 0 || mAIData.mTarget == 0 || mAIData.mTarget->mAIData.mBattleMode == 0) {
             SetActionMode(6);
         } else if (mAIData.mTarget != mAIData.mPrevTarget) {
@@ -279,9 +279,10 @@ void Em315Coffin::UpdateActionMode() {
         } else if (mWideAttack.mTimer <= 0 && mSurroundCharas.size() >= 2) {
             SetActionMode(9);
         } else if (mRayAttack.mTimer <= 0 && mAIData.mTarget->mSurrounded && mAIData.mTarget->mStatus.mCondition == 0) {
-            if (mAIData.mTarget->mCtrlMode != 6 || mAIData.mTarget->mCtrlModeSub != 0x7A) {
+            if (mAIData.mTarget->mCtrlMode != CONTROL_MODE_PROGRAM ||
+                mAIData.mTarget->mCtrlModeSub != CTRL_SUB_BOUND_SHADE) {
                 mAIData.mTarget->StartBoundShade(mFrame, mRayAttack.mSkillId);
-                SetEventFlag(mCatchNotifyFlag, mAIData.mTarget->mType == 0 ? -1 : mAIData.mTarget->mScriptID);
+                SetEventFlag(mCatchNotifyFlag, mAIData.mTarget->mType == TYPE_PLAYER ? -1 : mAIData.mTarget->mScriptID);
             }
             mAIData.mTarget->AddAttacker(this);
             SetActionMode(10);
@@ -318,7 +319,7 @@ void Em315Coffin::UpdateActionMode() {
         }
         UpdateAction();
         break;
-    case 2:
+    case ACTION_MODE_DEAD:
         UpdateDead();
         if (!mAction.mUnk10_80) {
             UpdateAction();
@@ -335,7 +336,7 @@ void Em315Coffin::UpdateAction() {
     float speedRate = 1.0f;
     atn::Vector3 rotation = mRotation;
     bool isLookAtTarget = false;
-    if (mCtrlMode == 2) {
+    if (mCtrlMode == CONTROL_MODE_AI) {
         switch (mActionMode) {
         case 6:
             mAction.mUnk10_80 = 1;
@@ -508,7 +509,7 @@ void Em315Coffin::UpdateAction() {
             }
             break;
         }
-        case 2: {
+        case ACTION_MODE_DEAD: {
             float frame = mModel.GetMotionFrame(0);
             if (frame >= mModel.GetMotionEndFrame(0)) {
                 atn::EffectManager::GetInstance()->fn_8031564C(1);

@@ -28,14 +28,14 @@ static const char* const SE_LOCK_ON = "SE_UICOM_011";
 
 SpecialEnemyBase::SpecialEnemyBase(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mSetPoint(point) {
-    mStatus.mImmuneCondition |= 0x1;
-    mStatus.mImmuneCondition |= 0x10;
-    mStatus.mImmuneCondition |= 0x40;
-    mStatus.mImmuneCondition |= 0x80;
-    mStatus.mImmuneCondition |= 0x100;
-    mStatus.mImmuneCondition |= 0x4000;
-    mStatus.mImmuneCondition |= 0x10000;
-    mStatus.mImmuneCondition |= 0x2000000;
+    mStatus.mImmuneCondition |= CharaStatus::COND_POISON;
+    mStatus.mImmuneCondition |= CharaStatus::COND_SLEEP;
+    mStatus.mImmuneCondition |= CharaStatus::COND_STONE;
+    mStatus.mImmuneCondition |= CharaStatus::COND_PARALYSIS;
+    mStatus.mImmuneCondition |= CharaStatus::COND_SHADE;
+    mStatus.mImmuneCondition |= CharaStatus::COND_DIZZY;
+    mStatus.mImmuneCondition |= CharaStatus::COND_CHARM;
+    mStatus.mImmuneCondition |= CharaStatus::COND_SLIP;
 }
 
 SpecialEnemyBase::~SpecialEnemyBase() {}
@@ -79,7 +79,7 @@ int SpecialEnemyBase::PreDamaged(AttackInfo& info) {
 }
 
 void SpecialEnemyBase::Damaged(AttackInfo& info, int a) {
-    if (mActionMode != 2 && PreDamaged(info)) {
+    if (mActionMode != ACTION_MODE_DEAD && PreDamaged(info)) {
         ApplyDamage(info);
         if (!mRemote) {
             DamagedSub(info);
@@ -91,8 +91,9 @@ void SpecialEnemyBase::Damaged(AttackInfo& info, int a) {
 
 void SpecialEnemyBase::UpdateDead() {
     if (!mUnk12A4_02) {
-        if ((mCtrlMode == 2 && mModel.GetMotionFrame(0) < mModel.GetMotionEndFrame(0) && !mModel.mMotionSets[0].mLoop) ||
-            (mCtrlMode == 6 && !IsControlEnd())) {
+        if ((mCtrlMode == CONTROL_MODE_AI && mModel.GetMotionFrame(0) < mModel.GetMotionEndFrame(0) &&
+             !mModel.mMotionSets[0].mLoop) ||
+            (mCtrlMode == CONTROL_MODE_PROGRAM && !IsControlEnd())) {
             UpdateAction();
             mReviveTime = 0;
             return;
@@ -104,11 +105,11 @@ void SpecialEnemyBase::UpdateDead() {
 }
 
 void SpecialEnemyBase::AlertByDamage(AttackInfo& info) {
-    if ((mStatus.mCondition & 0x40) != 0x40 && !mAIData.mPick.fn_8011D21C()) {
+    if ((mStatus.mCondition & CharaStatus::COND_STONE) != CharaStatus::COND_STONE && !mAIData.mPick.fn_8011D21C()) {
         if (info.mAttacker != 0 && info.mAttacker->mAttractHate) {
             mAIData.mPick.SetState(this, 1);
         } else if (mAIData.mPick.mWarpPointId >= 0 && mAIData.mPick.mState >= 2) {
-            if (info.mKind == 1) {
+            if (info.mKind == AttackInfo::KIND_BULLET) {
                 mAIData.mPick.SetState(this, 4);
             } else {
                 mAIData.mPick.SetState(this, 1);
@@ -121,11 +122,11 @@ void SpecialEnemyBase::UpdateAutoMove() {
     float power = 0.0f;
     float speed = 1.0f;
     atn::Vector3 rotation = mRotation;
-    if (mCtrlMode == 2) {
+    if (mCtrlMode == CONTROL_MODE_AI) {
         if (mPathPoints.size() >= 2 && CanMovePath()) {
             StartPathMove();
         }
-    } else if (mCtrlMode == 7) {
+    } else if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         mPointMove.Update();
         atn::Vector3 move = mPointMove.mMoveVector;
         power = move.GetLength();
@@ -145,7 +146,7 @@ void SpecialEnemyBase::UpdateAutoMove() {
                 ClearPathIndex();
             }
         }
-    } else if (mCtrlMode == 6) {
+    } else if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         UpdateProgramControl();
         return;
     }
@@ -229,7 +230,8 @@ bool SpecialEnemyBase::ShowTargetPoint(const TargetPoint& point) {
         return false;
     }
     GameTask* game = GameTask::instance_;
-    if (game->mCamera.mMode == 3 || game->mCamera.mMode == 1 || game->mCamera.mMode == 4) {
+    if (game->mCamera.mMode == GameCamera::MODE_SHOOT || game->mCamera.mMode == GameCamera::MODE_CONTROL ||
+        game->mCamera.mMode == GameCamera::MODE_CROUCH) {
         atn::ColliSegment line;
         line.mStart = game->mCamera.mCamera.GetPosition();
         line.mEnd = game->mCamera.mCamera.GetTarget();
@@ -290,7 +292,7 @@ void SpecialEnemyBase::SetSyncState(const SyncState* state) {
 
 void SpecialEnemyBase::vfunc68(AttackInfo& info) {
     EventHookList::GetInstance()->Call(8, this, &info);
-    if ((mStatus.mCondition & 0x20) == 0x20) {
+    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
         SetDead();
     }
 }

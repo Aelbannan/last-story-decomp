@@ -138,10 +138,10 @@ void Cannonball::LoopExecute() {
     }
     if (GameTask::Order() != 0) {
         switch (GameTask::Order()->GetState()) {
-        case 8:
-        case 9:
-        case 10:
-        case 11:
+        case GameTask::STATE_EVENT:
+        case GameTask::STATE_LEARN_RESULT:
+        case GameTask::STATE_MP_RESULT:
+        case GameTask::STATE_MP_RESULT_LATE:
             if (GetVisible() != 0) {
                 ScriptParam param(8);
                 ScriptTrigger(&param);
@@ -291,7 +291,8 @@ void Cannonball::Draw() {
     if (mPoint->mEnable == 0) {
         return;
     }
-    if (GameTask::instance_ != 0 && GameTask::instance_->mState >= 8 && GameTask::instance_->mState <= 11) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->mState >= GameTask::STATE_EVENT &&
+        GameTask::instance_->mState <= GameTask::STATE_MP_RESULT_LATE) {
         return;
     }
     if (GetCurrentModel() != 0) {

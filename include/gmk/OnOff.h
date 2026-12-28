@@ -26,6 +26,20 @@ public:
         STATE_ON = 2,
     };
 
+    // Bits of mOnOffFlags. Names from the words of the line FLAG that ReadOptions reads (0x80752441 to 0x807524DC).
+    enum {
+        FLAG_FORCE_MODEL_ENABLE = 0x1,
+        FLAG_NO_MOTION_LOOP = 0x2,
+        FLAG_EFF_CLEAR_IMMEDIATE = 0x4,
+        FLAG_EFF_NO_OFFSET = 0x8,
+        FLAG_EFF_PARENT_PLAYER = 0x10,
+        FLAG_ONOFF_REVERSE_COLLI = 0x20,
+        FLAG_EFF_REFLECT = 0x40,
+        FLAG_FORCE_MOTION_ENABLE = 0x80,
+        FLAG_FORCE_EFF_ENABLE = 0x100,
+        FLAG_MOTION_RESET = 0x200
+    };
+
     OnOff(atn::Task* parent, int id, int no);  // 0x803F75B8
     virtual ~OnOff();
     virtual bool Query();

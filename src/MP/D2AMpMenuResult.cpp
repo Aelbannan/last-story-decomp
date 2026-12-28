@@ -283,7 +283,7 @@ void D2AMpMenuResult::UpdateItem() {
 }
 
 void D2AMpMenuResult::LoopExecute() {
-    if (mPosing != 0 && GameTask::instance_ != 0 && GameTask::instance_->GetState() != 10) {
+    if (mPosing != 0 && GameTask::instance_ != 0 && GameTask::instance_->GetState() != GameTask::STATE_MP_RESULT) {
         CharaTask* chara = gManager2->GetMyPlayerInfo()->mChara;
         chara->SetControlLock(0);
         chara->SetTaskPause(0);

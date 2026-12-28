@@ -35,7 +35,7 @@ inline void Em001Necromancer::ChangeAction(int action) {
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
     mActionMode = action;
-    SetControlMode(3);
+    SetControlMode(CONTROL_MODE_ACTION);
 }
 
 inline void Em001Necromancer::StartMotion(int motionNo, int loop, float blend) {
@@ -50,7 +50,7 @@ inline void Em001Necromancer::StartDead() {
     ClearBufferedSkills();
     ClearAiAction(0, 1, 1, 1);
     ClearChant();
-    mActionMode = 2;
+    mActionMode = ACTION_MODE_DEAD;
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -70,7 +70,7 @@ inline int Em001Necromancer::CountNearPlayers(float distance) const {
     atn::Vector3 position = mPosition;
     int count = 0;
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-        if ((player->mStatus.mCondition & 0x20) != 0x20 &&
+        if ((player->mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD &&
             (player->mPosition - position).GetSquareLength() < distance * distance) {
             count++;
         }
@@ -85,7 +85,8 @@ inline bool Em001Necromancer::IsEnableReinforce() {
     unsigned int count = 0;
     for (unsigned int i = 0; i < mReinforceChara.size(); i++) {
         CharaTask* chara = mReinforceChara[i];
-        if (chara != 0 && (chara->mStatus.mCondition & 0x20) != 0x20 && chara->mAIData.mBattleMode != 0) {
+        if (chara != 0 && (chara->mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD &&
+            chara->mAIData.mBattleMode != 0) {
             count++;
         }
     }
@@ -96,16 +97,16 @@ Em001Necromancer::Em001Necromancer(atn::Task* parent, const gs::NpcSetPoint* poi
     : EnemyTask(parent, point->mCharaId), mNecroType(0), mSummoner(0), mTarget(0), mUnk1514(0), mActionTimer(0), mUnk151C(0),
       mMagicSkillIndex(1), mUnk1530(0), mUnk154C(0), mUnk1550(0), mNearPlayerCount(0), mUnk1570(0), mQueryStep(0), mUnk15AC(0),
       mUnk15C4(0) {
-    mStatus.mImmuneCondition |= 0x40;
-    mStatus.mImmuneCondition |= 0x100;
-    mStatus.mImmuneCondition |= 0x10000;
-    mStatus.mImmuneCondition |= 0x1;
-    mStatus.mImmuneCondition |= 0x4;
-    mStatus.mImmuneCondition |= 0x4000;
+    mStatus.mImmuneCondition |= CharaStatus::COND_STONE;
+    mStatus.mImmuneCondition |= CharaStatus::COND_SHADE;
+    mStatus.mImmuneCondition |= CharaStatus::COND_CHARM;
+    mStatus.mImmuneCondition |= CharaStatus::COND_POISON;
+    mStatus.mImmuneCondition |= CharaStatus::COND_SILENCE;
+    mStatus.mImmuneCondition |= CharaStatus::COND_DIZZY;
     mBoss = 1;
-    mStatus.mBaseParam.mFlags |= 0x10;
-    mStatus.mImmuneCondition |= 0x8000;
-    mStatus.mImmuneCondition |= 0x1000000;
+    mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_GUARD_MOTION;
+    mStatus.mImmuneCondition |= CharaStatus::COND_BETOBETO;
+    mStatus.mImmuneCondition |= CharaStatus::COND_STOP;
     mWarpCountDist = 1e16f;
     mWarpPoint.clear();
     mReinforcePoint.clear();
@@ -230,12 +231,12 @@ void Em001Necromancer::LoopExecute() {
         mNearPlayerCount += CountNearPlayers(mWarpCountDist);
     }
     if (mAIData.mBattleMode == 0) {
-        if (mActionMode != 0 && mActionMode != 2) {
+        if (mActionMode != ACTION_MODE_NORMAL && mActionMode != ACTION_MODE_DEAD) {
             return;
         }
     } else if (mTarget != 0) {
         switch (mActionMode) {
-        case 2:
+        case ACTION_MODE_DEAD:
             ControlDead();
             break;
         case 14:
@@ -305,11 +306,11 @@ void Em001Necromancer::LoopExecute() {
         case 13:
             break;
         default:
-            if (mCtrlMode != 6) {
-                SetControlMode(3);
+            if (mCtrlMode != CONTROL_MODE_PROGRAM) {
+                SetControlMode(CONTROL_MODE_ACTION);
             }
             UpdateMove();
-            if (mCtrlMode == 3) {
+            if (mCtrlMode == CONTROL_MODE_ACTION) {
                 SelectAction();
             }
             break;
@@ -325,7 +326,7 @@ void Em001Necromancer::Draw() {
         mUiPointSlash->SetTimer(0.0f);
     }
     mUiPointSlash->FreezeTask();
-    if ((mStatus.mCondition & 0x20) != 0x20 && mUnk15AC != 0 && mActionMode != 14) {
+    if ((mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD && mUnk15AC != 0 && mActionMode != 14) {
         atn::Vector3 position = mModel.GetNodeMatrix("head")->GetTranslation();
         position.y += 2.0f;
         atn::Vector3 screenPosition = atn::RenderManager::instance_->GetScreenPosition(position);
@@ -346,12 +347,13 @@ void Em001Necromancer::Draw() {
 void Em001Necromancer::Damaged(AttackInfo& info, int a) {
     if (mUnk15AC != 0 || mActionMode == 9 || mActionMode == 10 || mActionMode == 11 || mActionMode == 12) {
         info.mIsPopupShown = 0;
-        info.mEffectKind = 0;
+        info.mEffectKind = AttackInfo::EFFECT_KIND_HIT;
         info.mResult.mAmount = 0;
         info.mIsHateAdded = 0;
         return;
     }
-    if (mActionMode == 0 && mCtrlMode == 6 && (mCtrlModeSub == 0x17 || mCtrlModeSub == 0x1B)) {
+    if (mActionMode == ACTION_MODE_NORMAL && mCtrlMode == CONTROL_MODE_PROGRAM &&
+        (mCtrlModeSub == CTRL_SUB_KNOCKDOWN || mCtrlModeSub == CTRL_SUB_GET_UP)) {
         info.mForce *= 0.0f;
     }
     ApplyDamage(info);
@@ -359,8 +361,9 @@ void Em001Necromancer::Damaged(AttackInfo& info, int a) {
 }
 
 void Em001Necromancer::DamagedSub(AttackInfo& info) {
-    if (mActionMode != 14 && mCtrlMode == 6 && (mCtrlModeSub == 0x16 || mCtrlModeSub == 0x17)) {
-        mActionMode = 0;
+    if (mActionMode != 14 && mCtrlMode == CONTROL_MODE_PROGRAM &&
+        (mCtrlModeSub == CTRL_SUB_DAMAGE || mCtrlModeSub == CTRL_SUB_KNOCKDOWN)) {
+        mActionMode = ACTION_MODE_NORMAL;
         mUnk1514 = 0;
         mActionTimer = 0;
     }
@@ -377,13 +380,14 @@ void Em001Necromancer::DamagedSub(AttackInfo& info) {
     } else {
         for (unsigned int i = 0; i < mAlter.size(); i++) {
             Em001Necromancer* chara = mAlter[i];
-            if (chara != 0 && (chara->mStatus.mCondition & 0x20) != 0x20 && chara->mAIData.mBattleMode != 0) {
+            if (chara != 0 && (chara->mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD &&
+                chara->mAIData.mBattleMode != 0) {
                 chara->StartDead();
             }
         }
-        if ((mStatus.mCondition & 0x20) == 0x20) {
+        if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
             mStatus.mHP = 1.0f;
-            mStatus.ClearCondition(0x20);
+            mStatus.ClearCondition(CharaStatus::COND_DEAD);
             mUnk15AC = 1;
         }
     }
@@ -396,14 +400,14 @@ void Em001Necromancer::UpdateMove() {
     atn::Vector3 target = mTarget->mPosition;
     atn::Vector3 diff = target - mPosition;
     float distance = diff.GetLength();
-    if (mCtrlMode == 7) {
+    if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         mPointMove.Update();
         atn::Vector3 move = mPointMove.mMoveVector;
         speed = move.GetLength();
         if (speed > 0.0001f) {
             rotation = atn::GetRotationFromDirection(move.GetNormalize());
         }
-    } else if (mCtrlMode == 6) {
+    } else if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         UpdateProgramControl();
         return;
     }
@@ -497,8 +501,8 @@ void Em001Necromancer::StartSkillAction(int skillNo) {
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
     mActionMode = 7;
-    SetControlMode(6);
-    mCtrlModeSub = 0x1D;
+    SetControlMode(CONTROL_MODE_PROGRAM);
+    mCtrlModeSub = CTRL_SUB_CHANT;
     mHitId = BattleTask::instance_->GetHitId();
     mMagicSkillIndex = skillNo;
     mSkill = mMagicSkill[mMagicSkillIndex];
@@ -522,8 +526,8 @@ void Em001Necromancer::StartPushedDead(atn::Vector3 direction) {
     ClearAiAction(0, 1, 1, 1);
     ClearChant();
     mActionMode = 14;
-    SetControlMode(6);
-    mCtrlModeSub = 0x8E;
+    SetControlMode(CONTROL_MODE_PROGRAM);
+    mCtrlModeSub = CTRL_SUB_DAMAGE_LAST_ONE;
     mDeadTime = 65;
     StartMotion(369, 0, 0.05f);
     atn::Vector3 normal = direction.GetNormalize();
@@ -549,7 +553,7 @@ void Em001Necromancer::StartWarpOut(int a) {
                 chara->mUnk12A4_02 = 0;
             }
             chara->mStatus.ResetHpMp();
-            chara->mActionMode = 0;
+            chara->mActionMode = ACTION_MODE_NORMAL;
             chara->ClearAiAction(0, 1, 1, 1);
             chara->mPosition = mPosition;
             chara->mRotation = mRotation;
@@ -617,13 +621,17 @@ void Em001Necromancer::CallReinforce() {
     int count = 0;
     for (unsigned int i = 0; i < mReinforceChara.size(); i++) {
         CharaTask* chara = mReinforceChara[i];
-        if (chara != 0 && ((chara->mStatus.mCondition & 0x20) == 0x20 || chara->mAIData.mBattleMode == 0)) {
+        if (chara != 0 &&
+            ((chara->mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD ||
+             chara->mAIData.mBattleMode == 0)) {
             count++;
         }
     }
     for (int i = 0; i < count; i++) {
         CharaTask* chara = mReinforceChara[i];
-        if (chara != 0 && ((chara->mStatus.mCondition & 0x20) == 0x20 || chara->mAIData.mBattleMode == 0)) {
+        if (chara != 0 &&
+            ((chara->mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD ||
+             chara->mAIData.mBattleMode == 0)) {
             atn::Vector3 position = mPosition;
             atn::Vector3 rotation = mRotation;
             atn::Vector3 offset(0.0f, 0.0f, 14.0f);
@@ -648,7 +656,7 @@ void Em001Necromancer::CallReinforce() {
             }
             chara->mStatus.ResetHpMp();
             chara->mStatus.mLife = 0;
-            chara->mActionMode = 0;
+            chara->mActionMode = ACTION_MODE_NORMAL;
             chara->ClearAiAction(0, 1, 1, 1);
             chara->mPosition = position;
             chara->mRotation = rotation;

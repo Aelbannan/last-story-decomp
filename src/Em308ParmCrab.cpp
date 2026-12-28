@@ -44,13 +44,13 @@ inline void Em308ParmCrab::ChangeActionMode(int mode) {
 }
 
 inline void Em308ParmCrab::StartWait() {
-    ChangeActionMode(6);
-    SetControlMode(3);
+    ChangeActionMode(ACTION_MODE_WAIT);
+    SetControlMode(CONTROL_MODE_ACTION);
 }
 
 inline void Em308ParmCrab::StartApproach(CharaTask* target) {
     if (!StartTurn(target, 10)) {
-        ChangeActionMode(10);
+        ChangeActionMode(ACTION_MODE_APPROACH);
         mModel.ClearMotion(0, 0.0f);
         mModel.mActiveSetNum = 1;
         mModel.mMotionSets[0].mWeight = 1.0f;
@@ -61,7 +61,7 @@ inline void Em308ParmCrab::StartApproach(CharaTask* target) {
 
 inline void Em308ParmCrab::StartKeepDistance(CharaTask* target) {
     if (!StartTurn(target, 11)) {
-        ChangeActionMode(11);
+        ChangeActionMode(ACTION_MODE_KEEP_DISTANCE);
         mModel.ClearMotion(0, 0.0f);
         mModel.mActiveSetNum = 1;
         mModel.mMotionSets[0].mWeight = 1.0f;
@@ -87,15 +87,15 @@ inline void Em308ParmCrab::UpdateJump() {
 
 // Cannot move for some time.
 inline void Em308ParmCrab::StartFreeze() {
-    ChangeActionMode(14);
-    SetControlMode(3);
+    ChangeActionMode(ACTION_MODE_FREEZE);
+    SetControlMode(CONTROL_MODE_ACTION);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 0.0f);
     mModel.SetMotion(0, 2, 0.0f, 1, 1, 0.1f, 1);
     atn::eff::nbEffGroup(this, 200);
     atn::EffectManager::instance_->PlayEfp(mSc00301bEfp, &mModel, 1.0f);
-    BattleTask::Order()->PopupCondition(GetCapsuleCenter(), 0x80);
+    BattleTask::Order()->PopupCondition(GetCapsuleCenter(), CharaStatus::COND_PARALYSIS);
 }
 
 Em308ParmCrab::Em308ParmCrab(atn::Task* parent, const gs::NpcSetPoint* point)
@@ -140,23 +140,23 @@ bool Em308ParmCrab::Query() {
                 const char* cell = csv.GetNextCell();
                 if (strcmp(cell, "NormalAttack") == 0) {
                     if (strcmp(csv.GetNextCell(), "on") == 0) {
-                        mEnableActions |= 2;
+                        mEnableActions |= ENABLE_NORMAL_ATTACK;
                     }
                 } else if (strcmp(cell, "Needle") == 0) {
                     if (strcmp(csv.GetNextCell(), "on") == 0) {
-                        mEnableActions |= 4;
+                        mEnableActions |= ENABLE_NEEDLE;
                     }
                 } else if (strcmp(cell, "Move") == 0) {
                     if (strcmp(csv.GetNextCell(), "on") == 0) {
-                        mEnableActions |= 1;
+                        mEnableActions |= ENABLE_MOVE;
                     }
                 } else if (strcmp(cell, "Recover") == 0) {
                     if (strcmp(csv.GetNextCell(), "on") == 0) {
-                        mEnableActions |= 8;
+                        mEnableActions |= ENABLE_RECOVER;
                     }
                 } else if (strcmp(cell, "RecoverMove") == 0) {
                     if (strcmp(csv.GetNextCell(), "on") == 0) {
-                        mEnableActions |= 0x10;
+                        mEnableActions |= ENABLE_RECOVER_MOVE;
                     }
                 } else if (strcmp(cell, "AutoLockon") == 0) {
                     if (strcmp(csv.GetNextCell(), "off") == 0) {
@@ -215,10 +215,11 @@ bool Em308ParmCrab::Query() {
                 }
             } while (csv.NextLine());
         }
-        mStatus.mImmuneCondition |= 0x1C1;
-        mStatus.mImmuneCondition |= 0x10000;
-        mStatus.mImmuneCondition |= 0x4010;
-        mStatus.mImmuneCondition |= 0x3000000;
+        mStatus.mImmuneCondition |= CharaStatus::COND_POISON | CharaStatus::COND_STONE | CharaStatus::COND_PARALYSIS |
+                                    CharaStatus::COND_SHADE;
+        mStatus.mImmuneCondition |= CharaStatus::COND_CHARM;
+        mStatus.mImmuneCondition |= CharaStatus::COND_SLEEP | CharaStatus::COND_DIZZY;
+        mStatus.mImmuneCondition |= CharaStatus::COND_STOP | CharaStatus::COND_SLIP;
         mTimer += rand() % 60;
         mSkillEffectScale = mEffectCharaScale;
         atn::MindowsFolder* folder = mMindows.CreateFolder("em308_ParmCrab");
@@ -234,7 +235,7 @@ bool Em308ParmCrab::Query() {
 
 void Em308ParmCrab::LoopExecute() {
     mAIData.mPrevTarget = mAIData.mTarget;
-    if (mActionMode == 9) {
+    if (mActionMode == ACTION_MODE_TURN) {
         mUnk1454 = 0;
     } else {
         mUnk1454 = 1;
@@ -247,51 +248,51 @@ void Em308ParmCrab::LoopExecute() {
     mActionTimer++;
     mUnk1538 = 0;
     if (mAIData.mBattleMode == 0 || mTarget == 0) {
-        SetControlMode(3);
-        if (mActionMode == 2) {
+        SetControlMode(CONTROL_MODE_ACTION);
+        if (mActionMode == ACTION_MODE_DEAD) {
             ControlDead();
         } else {
             UpdateMove();
         }
     } else {
         switch (mActionMode) {
-        case 7:
+        case ACTION_MODE_TACKLE:
             if (IsAttackEnd()) {
                 StartWait();
             } else if (mModel.GetMotionFrame(0) >= 12.0f && mModel.GetMotionFrame(0) <= 17.0f) {
                 BattleTask::instance_->Attack(this, mTackleSkill, mHitId, 0.0f, 30, -1);
             }
             break;
-        case 8:
+        case ACTION_MODE_NEEDLE:
             UpdateNeedle();
             break;
-        case 2:
+        case ACTION_MODE_DEAD:
             ControlDead();
             break;
-        case 9:
+        case ACTION_MODE_TURN:
             UpdateTurn();
             break;
-        case 10:
+        case ACTION_MODE_APPROACH:
             UpdateApproach();
             break;
-        case 11:
+        case ACTION_MODE_KEEP_DISTANCE:
             UpdateKeepDistance();
             break;
-        case 12:
+        case ACTION_MODE_ESCAPE:
             UpdateEscape();
             break;
-        case 13:
+        case ACTION_MODE_JUMP:
             UpdateJump();
             break;
-        case 14:
+        case ACTION_MODE_FREEZE:
             if (mActionTimer >= 450) {
                 StartWait();
             }
             break;
         default:
-            if (mCtrlMode < 6 || mCtrlMode > 7) {
-                mCtrlMode = 3;
-                if (mActionMode == 12) {
+            if (mCtrlMode < CONTROL_MODE_PROGRAM || mCtrlMode > CONTROL_MODE_POINT_MOVE) {
+                mCtrlMode = CONTROL_MODE_ACTION;
+                if (mActionMode == ACTION_MODE_ESCAPE) {
                     MoveToWarpPoint(mUnk1564->mId, 8);
                 } else {
                     MoveToChara(mTarget, 30.0f < 0.8f * mAttackDist ? 30.0f : 0.8f * mAttackDist, 0);
@@ -303,7 +304,7 @@ void Em308ParmCrab::LoopExecute() {
         }
     }
     bool isOverWater = false;
-    if ((mEnableActions & 8) == 8 && !IsUnkI()) {
+    if ((mEnableActions & ENABLE_RECOVER) == ENABLE_RECOVER && !IsUnkI()) {
         atn::ColliSegment line;
         line.mStart = mPosition;
         line.mStart.y += 5.0f;
@@ -318,7 +319,8 @@ void Em308ParmCrab::LoopExecute() {
         }
         if (isOverWater) {
             Battle::ApplyResult result;
-            if (mBuildUpSkill->mType >= 4 && mBuildUpSkill->mType <= 6) {
+            if (mBuildUpSkill->mType >= db::Skill::TYPE_MAGIC_CIRCLE &&
+                mBuildUpSkill->mType <= db::Skill::TYPE_SUPPORT_CIRCLE) {
                 SkillEffectManager::instance_->Play(mBuildUpSkill, this, this, mPosition, mRotation, 1.0f);
             } else {
                 ApplySkill(&result, mBuildUpSkill, &mStatus, &mStatus, 0, &Battle::gNullFactor);
@@ -346,7 +348,7 @@ void Em308ParmCrab::UpdateCollision() {
     atn::Vector3 position = mPosition;
     position.y -= 2.0f;
     atn::Vector3 offset(0.0f, 0.0f, 0.0f);
-    if (mActionMode == 8) {
+    if (mActionMode == ACTION_MODE_NEEDLE) {
         offset = GetFront() * 10.0f;
     }
     position += offset;
@@ -361,7 +363,7 @@ void Em308ParmCrab::UpdateCollision() {
 void Em308ParmCrab::Damaged(AttackInfo& info, int a) {
     bool isHelpless = mStatus.IsDefenseDown();
     if (!isHelpless) {
-        if (mActionMode == 8) {
+        if (mActionMode == ACTION_MODE_NEEDLE) {
             info.mForce = atn::constant::VEC3_ZERO;
         }
         if (!(atn::Abs(mGuardTheta) < FLT_EPSILON) && info.mSkill->mId != 209) {
@@ -369,7 +371,7 @@ void Em308ParmCrab::Damaged(AttackInfo& info, int a) {
             if (mUnk1538 != 0) {
                 direction *= -1.0f;
             }
-            if (info.mSkill->mType != 1) {
+            if (info.mSkill->mType != db::Skill::TYPE_MAGIC) {
                 float cosine = direction.Dot(GetFront());
                 if (cosine > (float)cos((float)M_PI / 180.0f * (mGuardTheta / 2.0f))) {
                     info.mIsGuarded = 1;
@@ -378,11 +380,11 @@ void Em308ParmCrab::Damaged(AttackInfo& info, int a) {
             }
         }
     }
-    if (info.mIsGuarded == 0 && mActionMode == 8 && mActionState == 1) {
+    if (info.mIsGuarded == 0 && mActionMode == ACTION_MODE_NEEDLE && mActionState == 1) {
         atn::EffectManager::instance_->GroupClear(this, 0, 0);
         mNeedleChargeSound.Stop(0, 0);
     }
-    if (mActionMode == 14) {
+    if (mActionMode == ACTION_MODE_FREEZE) {
         info.mForce *= 0.0f;
     }
     ApplyDamage(info);
@@ -391,8 +393,8 @@ void Em308ParmCrab::Damaged(AttackInfo& info, int a) {
 
 void Em308ParmCrab::DamagedSub(AttackInfo& info) {
     mUnk1590++;
-    if (mCtrlMode == 6 && (mCtrlModeSub == 22 || mCtrlModeSub == 23)) {
-        mActionMode = 6;
+    if (mCtrlMode == CONTROL_MODE_PROGRAM && (mCtrlModeSub == CTRL_SUB_DAMAGE || mCtrlModeSub == CTRL_SUB_KNOCKDOWN)) {
+        mActionMode = ACTION_MODE_WAIT;
         ResetAction();
         mNeedleChargeSound.Stop(15, 0);
         atn::EffectManager::instance_->GroupClear(this, 200, 0);
@@ -408,7 +410,7 @@ void Em308ParmCrab::DamagedSub(AttackInfo& info) {
 
 // Jumps from a by b; the jump takes as long as the motion.
 inline void Em308ParmCrab::StartJump(const atn::Vector3& position, const atn::Vector3& offset) {
-    ChangeActionMode(13);
+    ChangeActionMode(ACTION_MODE_JUMP);
     mModel.ClearMotion(0, 0.0f);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -430,12 +432,12 @@ void Em308ParmCrab::StartAppear(const atn::Vector3& position, const atn::Vector3
 void Em308ParmCrab::UpdateMove() {
     float power = 0.0f;
     float speed = 1.0f;
-    if ((mStatus.mCondition & 0x8000) == 0x8000) {
+    if ((mStatus.mCondition & CharaStatus::COND_BETOBETO) == CharaStatus::COND_BETOBETO) {
         speed *= 0.5f;
     }
     speed *= mStatus.GetMotionSpeedRate();
     atn::Vector3 rotation;
-    if (mCtrlMode == 7) {
+    if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         mPointMove.Update();
         atn::Vector3 move = mPointMove.mMoveVector;
         power = move.GetLength();
@@ -447,14 +449,14 @@ void Em308ParmCrab::UpdateMove() {
         move.Normalize();
         atn::DirectionToRotation(move);
         mRotation.y = move.y;
-        if (mActionMode == 12) {
+        if (mActionMode == ACTION_MODE_ESCAPE) {
             speed *= mEscapeSpeed;
         }
         speed *= mStatus.GetMotionSpeedRate();
         fn_801426A4(power, rotation, mMoveSpeed * speed);
         return;
     }
-    if (mCtrlMode == 6) {
+    if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         UpdateProgramControl();
         return;
     }
@@ -469,7 +471,7 @@ void Em308ParmCrab::SelectAction() {
         StartEscape(mTarget);
     }
     if (mTarget != mAIData.mPrevTarget) {
-        SetControlMode(3);
+        SetControlMode(CONTROL_MODE_ACTION);
         mNeedleTimer = GetWaitTime();
         if (StartTurn(mTarget, 6)) {
             return;
@@ -478,7 +480,7 @@ void Em308ParmCrab::SelectAction() {
     atn::Vector3 diff = mTarget->mPosition - mPosition;
     float distance = diff.GetLengthXZ();
     if (mNeedleTimer < 0) {
-        SetControlMode(3);
+        SetControlMode(CONTROL_MODE_ACTION);
         if (distance <= mNeedleDist) {
             if (!StartTurn(mTarget, 8)) {
                 StartNeedle(mTarget);
@@ -494,10 +496,10 @@ void Em308ParmCrab::SelectAction() {
                 range = mTackleSkill->mEffect.mRange;
             }
             if (distance < range) {
-                SetControlMode(3);
+                SetControlMode(CONTROL_MODE_ACTION);
                 StartKeepDistance(mTarget);
             } else if (distance < mAttackDist) {
-                SetControlMode(3);
+                SetControlMode(CONTROL_MODE_ACTION);
                 StartApproach(mTarget);
             }
         }
@@ -527,8 +529,8 @@ void Em308ParmCrab::UpdateNeedle() {
         if (mNeedleChargeFrame >= mNeedleChargeTime) {
             mActionState = 2;
             mNeedleChargeFrame = 0;
-            SetControlMode(6);
-            mCtrlModeSub = 4;
+            SetControlMode(CONTROL_MODE_PROGRAM);
+            mCtrlModeSub = CTRL_SUB_ATTACK;
             atn::EffectManager::instance_->GroupClear(this, 0, 1);
             mNeedleChargeSound.Stop(15, 0);
             mModel.mActiveSetNum = 1;
@@ -611,18 +613,18 @@ void Em308ParmCrab::UpdateApproach() {
         StartEscape(mTarget);
     }
     if (distance < range) {
-        SetControlMode(3);
+        SetControlMode(CONTROL_MODE_ACTION);
         if (!StartTurn(mTarget, 11)) {
             StartKeepDistance(mTarget);
         }
     } else if (distance > mAttackDist) {
-        SetControlMode(3);
+        SetControlMode(CONTROL_MODE_ACTION);
         if (!StartTurn(mTarget, 8)) {
             StartNeedle(mTarget);
         }
     } else {
-        if (mCtrlMode < 6 || mCtrlMode > 7) {
-            mCtrlMode = 3;
+        if (mCtrlMode < CONTROL_MODE_PROGRAM || mCtrlMode > CONTROL_MODE_POINT_MOVE) {
+            mCtrlMode = CONTROL_MODE_ACTION;
             MoveToChara(mTarget, 30.0f < 0.8f * mAttackDist ? 30.0f : 0.8f * mAttackDist, 0);
         }
         UpdateMove();
@@ -641,17 +643,17 @@ void Em308ParmCrab::UpdateKeepDistance() {
         StartEscape(mTarget);
     }
     if (distance > mAttackDist) {
-        SetControlMode(3);
+        SetControlMode(CONTROL_MODE_ACTION);
         if (!StartTurn(mTarget, 8)) {
             StartNeedle(mTarget);
         }
     } else if (distance > 0.8f * mAttackDist) {
-        SetControlMode(3);
+        SetControlMode(CONTROL_MODE_ACTION);
         if (!StartTurn(mTarget, 10)) {
             StartApproach(mTarget);
         }
     } else if (mTimer < 0) {
-        SetControlMode(3);
+        SetControlMode(CONTROL_MODE_ACTION);
         if (!StartTurn(mTarget, 7)) {
             StartTackle(mTarget);
         }
@@ -677,7 +679,8 @@ void Em308ParmCrab::UpdateKeepDistance() {
             distance *= distance / range;
         }
         mRotation.y = atn::GetRotationFromDirection(mTarget->GetPosition() - mPosition).y;
-        if ((mStatus.mCondition & 0x2000000) == 0x2000000 || (mStatus.mCondition & 0x8000) == 0x8000) {
+        if ((mStatus.mCondition & CharaStatus::COND_SLIP) == CharaStatus::COND_SLIP ||
+            (mStatus.mCondition & CharaStatus::COND_BETOBETO) == CharaStatus::COND_BETOBETO) {
             speed *= 0.5f;
         }
         speed *= mStatus.GetMotionSpeedRate();
@@ -692,14 +695,14 @@ void Em308ParmCrab::UpdateEscape() {
     float distance = diff.GetLengthXZ();
     rotation = atn::GetRotationFromDirection(diff);
     if (distance < 20.0f) {
-        SetControlMode(3);
+        SetControlMode(CONTROL_MODE_ACTION);
         mUnk1590 = 0;
         if (!StartTurn(mTarget, 8)) {
             StartNeedle(mTarget);
         }
     } else {
-        if (mCtrlMode < 6 || mCtrlMode > 7) {
-            mCtrlMode = 3;
+        if (mCtrlMode < CONTROL_MODE_PROGRAM || mCtrlMode > CONTROL_MODE_POINT_MOVE) {
+            mCtrlMode = CONTROL_MODE_ACTION;
             MoveToWarpPoint(mEscapePoint->mId, 0);
         }
         UpdateMove();
@@ -729,16 +732,16 @@ void Em308ParmCrab::ControlDead() {
 }
 
 void Em308ParmCrab::StartTackle(CharaTask* target) {
-    if ((mEnableActions & 2) != 2) {
+    if ((mEnableActions & ENABLE_NORMAL_ATTACK) != ENABLE_NORMAL_ATTACK) {
         if (!StartTurn(target, 8)) {
             StartNeedle(mTarget);
         }
         return;
     }
     if (!StartTurn(target, 7)) {
-        ChangeActionMode(7);
-        SetControlMode(6);
-        mCtrlModeSub = 4;
+        ChangeActionMode(ACTION_MODE_TACKLE);
+        SetControlMode(CONTROL_MODE_PROGRAM);
+        mCtrlModeSub = CTRL_SUB_ATTACK;
         mHitId = BattleTask::instance_->GetHitId();
         atn::Vector3 position = target->mPosition;
         mRotation = atn::GetRotationFromDirection((position - mPosition).GetNormalize());
@@ -753,15 +756,15 @@ void Em308ParmCrab::StartTackle(CharaTask* target) {
 }
 
 void Em308ParmCrab::StartNeedle(CharaTask* target) {
-    if ((mEnableActions & 4) != 4) {
+    if ((mEnableActions & ENABLE_NEEDLE) != ENABLE_NEEDLE) {
         if (!StartTurn(target, 6)) {
             StartWait();
         }
         return;
     }
     if (!StartTurn(target, 8)) {
-        mActionMode = 8;
-        SetControlMode(3);
+        mActionMode = ACTION_MODE_NEEDLE;
+        SetControlMode(CONTROL_MODE_ACTION);
         ResetAction();
         atn::Vector3 position = target->mPosition;
         mRotation = atn::GetRotationFromDirection((position - mPosition).GetNormalize());
@@ -777,7 +780,7 @@ void Em308ParmCrab::StartNeedle(CharaTask* target) {
 }
 
 bool Em308ParmCrab::StartTurn(CharaTask* target, int nextMode) {
-    if (mActionMode == 9) {
+    if (mActionMode == ACTION_MODE_TURN) {
         return false;
     }
     mTurnStartRotation = mRotation.y;
@@ -790,7 +793,7 @@ bool Em308ParmCrab::StartTurn(CharaTask* target, int nextMode) {
     mAfterTurnAction = nextMode;
     mTurnTarget = target;
     ResetAction();
-    mActionMode = 9;
+    mActionMode = ACTION_MODE_TURN;
     mModel.ClearMotion(0, 0.0f);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -807,8 +810,8 @@ void Em308ParmCrab::StartDeath() {
     ClearBufferedSkills();
     ClearAiAction(0, 1, 1, 1);
     ClearChant();
-    ChangeActionMode(2);
-    SetControlMode(9);
+    ChangeActionMode(ACTION_MODE_DEAD);
+    SetControlMode(CONTROL_MODE_MOTION);
     mModel.ClearMotion(0, 0.0f);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -819,7 +822,7 @@ void Em308ParmCrab::StartDeath() {
 
 void Em308ParmCrab::StartEscape(CharaTask* target) {
     if (!StartTurn(target, 12)) {
-        ChangeActionMode(12);
+        ChangeActionMode(ACTION_MODE_ESCAPE);
         mModel.ClearMotion(0, 0.0f);
         mModel.mActiveSetNum = 1;
         mModel.mMotionSets[0].mWeight = 1.0f;

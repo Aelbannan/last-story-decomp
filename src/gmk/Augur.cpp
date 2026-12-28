@@ -68,7 +68,7 @@ void Augur::FindAugurChara() {
         }
     }
     if (mAugurChara != 0) {
-        mAugurChara->SetControlMode(10);
+        mAugurChara->SetControlMode(CharaTask::CONTROL_MODE_AUGUR);
         mAugurChara->mPointFlags |= 1;
         mAugurChara->mUnk54C |= 0x1000000;
         mAugurChara->mPosition = mPosition;
@@ -185,7 +185,7 @@ CharaTask* Augur::FindNextChara(CharaTask* exclude) {
         if (npc->mAIData.mUnkE0_8000 != 0) {
             continue;
         }
-        if (npc->mCtrlMode != 2) {
+        if (npc->mCtrlMode != CharaTask::CONTROL_MODE_AI) {
             continue;
         }
         if (!npc->IsUnkA() || npc->IsDeleteRequestedTask()) {
@@ -261,7 +261,7 @@ void Augur::SetState(int state) {
         mRotationStep.y = atn::NormalizeAngle(mRotationStep.y);
         mRotationStep.z = atn::NormalizeAngle(mRotationStep.z);
         mRotationStep *= 1.0f / mCustomer->GetModel()->GetMotionEndFrame(0);
-        mCustomer->SetControlMode(10);
+        mCustomer->SetControlMode(CharaTask::CONTROL_MODE_AUGUR);
         mCustomer->ClearTwist();
         if (mCustomer->IsUnkF()) {
             mCustomer->mPointFlags |= 1;

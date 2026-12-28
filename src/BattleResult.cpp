@@ -110,9 +110,11 @@ void BattleResult::LoopExecute() {
     }
 
     if (GameTask::instance_ != 0 &&
-        (GameTask::instance_->mState == 8 || GameTask::instance_->mState == 1 ||
-         GameTask::instance_->mState == 13 || GameTask::instance_->mState == 7 ||
-         GameTask::instance_->mState == 14)) {
+        (GameTask::instance_->mState == GameTask::STATE_EVENT ||
+         GameTask::instance_->mState == GameTask::STATE_CAMP_MENU ||
+         GameTask::instance_->mState == GameTask::STATE_TUTORIAL ||
+         GameTask::instance_->mState == GameTask::STATE_REPLAY ||
+         GameTask::instance_->mState == GameTask::STATE_BATTLE_VIEW)) {
         return;
     }
 
@@ -151,7 +153,8 @@ void BattleResult::LoopExecute() {
                 }
             }
             mCountFrame = 15.0f < mCountFrame + 1.0f ? 15.0f : mCountFrame + 1.0f;
-            if (--mTime < 0 && GameTask::instance_->mState != 9 && GameTask::instance_->mState != 10) {
+            if (--mTime < 0 && GameTask::instance_->mState != GameTask::STATE_LEARN_RESULT &&
+                GameTask::instance_->mState != GameTask::STATE_MP_RESULT) {
                 if (mType != 1) {
                     mState = STATE_CLOSE;
                     mName->SetTimer(mName->GetLastFrame());

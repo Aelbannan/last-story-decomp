@@ -18,7 +18,7 @@ namespace chr {
 
 ControlLadder::ControlLadder(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end)
     : ControlBase(owner), mStartPosition(start), mGoalPosition(end), mLeanOffset(0.0f) {
-    mOwner->SetCtrlModeSub(0x54);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_LADDER);
     atn::Model* model = mOwner->GetModel();
     if (mOwner->GetHide() != 0) {
         mOwner->EndHide();
@@ -71,7 +71,8 @@ int ControlLadder::Execute() {
                         mMotionStartPosition.y -= 16.0f;
                         position = goal;
                         mOwner->SetMotionMoveFlags(0, 0, 0);
-                        if (GameVoice::instance_ != 0 && (mOwner->GetType() == 0 || rand() % 2 == 0)) {
+                        if (GameVoice::instance_ != 0 &&
+                            (mOwner->GetType() == CharaTask::TYPE_PLAYER || rand() % 2 == 0)) {
                             GameVoice::instance_->PlayBattleVoice(mOwner, 0xF, 0, 1.0f, 10.0f);
                         }
                     }
@@ -87,7 +88,8 @@ int ControlLadder::Execute() {
                         rotation.y = atn::NormalizeAngle((float)M_PI + rotation.y);
                         mOwner->SetRotation(rotation);
                         mOwner->SetMotionMoveFlags(0, 0, 0);
-                        if (GameVoice::instance_ != 0 && (mOwner->GetType() == 0 || rand() % 2 == 0)) {
+                        if (GameVoice::instance_ != 0 &&
+                            (mOwner->GetType() == CharaTask::TYPE_PLAYER || rand() % 2 == 0)) {
                             GameVoice::instance_->PlayBattleVoice(mOwner, 0xF, 0, 1.0f, 10.0f);
                         }
                     }
@@ -98,7 +100,7 @@ int ControlLadder::Execute() {
         case 1: {
             bool isUp = mDirection.y > 0.0f;
             float move = 0.0f;
-            if (mOwner->GetType() == 0 && !mOwner->mUnk12A7_01) {
+            if (mOwner->GetType() == CharaTask::TYPE_PLAYER && !mOwner->mUnk12A7_01) {
                 float stick = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_1, 0);
                 if (fabsf(stick) > 0.4f) {
                     if (stick > 0.0f) {
@@ -129,7 +131,7 @@ int ControlLadder::Execute() {
                     mMotionStartPosition.y -= 16.0f;
                     position = goal;
                     isClimbing = 0;
-                    if (GameVoice::instance_ != 0 && (mOwner->GetType() == 0 || rand() % 2 == 0)) {
+                    if (GameVoice::instance_ != 0 && (mOwner->GetType() == CharaTask::TYPE_PLAYER || rand() % 2 == 0)) {
                         GameVoice::instance_->PlayBattleVoice(mOwner, 0xF, 0, 1.0f, 10.0f);
                     }
                 }
@@ -142,7 +144,7 @@ int ControlLadder::Execute() {
                     mMotionStartPosition = position;
                     mMotionGoalPosition = goal;
                     isClimbing = 0;
-                    if (GameVoice::instance_ != 0 && (mOwner->GetType() == 0 || rand() % 2 == 0)) {
+                    if (GameVoice::instance_ != 0 && (mOwner->GetType() == CharaTask::TYPE_PLAYER || rand() % 2 == 0)) {
                         GameVoice::instance_->PlayBattleVoice(mOwner, 0xF, 0, 1.0f, 10.0f);
                     }
                 }
@@ -172,7 +174,9 @@ int ControlLadder::Execute() {
                 if (player == mOwner) {
                     continue;
                 }
-                if (player->IsUnkD() && player->IsQueriedTask() && player->mCtrlMode == 6 && player->mCtrlModeSub == 0x54) {
+                if (player->IsUnkD() && player->IsQueriedTask() &&
+                    player->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
+                    player->mCtrlModeSub == CharaTask::CTRL_SUB_LADDER) {
                     other.mCenter = player->GetModel()->GetNodeMatrix("spine") != 0
                                         ? atn::GetTranslation(*player->GetModel()->GetNodeMatrix("spine"))
                                         : player->GetPosition();
@@ -237,13 +241,13 @@ void ControlLadder::UpdateMotionCallback() {
         atn::Model* model = mOwner->GetModel();
         atn::MotionBuffer* buffers = &model->mMotionBuffers[0];
         atn::MotionBuffer& hips = buffers[model->GetNodeNoByName("hips", 0)];
-        hips.mTranslation.x += mOwner->GetType() == 0 ? mLeanOffset : -mLeanOffset;
+        hips.mTranslation.x += mOwner->GetType() == CharaTask::TYPE_PLAYER ? mLeanOffset : -mLeanOffset;
     }
 }
 
 ControlAlleyWay::ControlAlleyWay(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end)
     : ControlBase(owner), mStartPosition(start), mGoalPosition(end) {
-    mOwner->SetCtrlModeSub(0x28);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_ALLEY_WAY);
     if (mOwner->GetCrouch() != 0) {
         mOwner->SetCrouch(0);
     }
@@ -265,7 +269,7 @@ ControlAlleyWay::ControlAlleyWay(CharaTask* owner, const atn::Vector3& start, co
 int ControlAlleyWay::Execute() {
     int result = 0;
     atn::Model* model = mOwner->GetModel();
-    if (mOwner->GetType() == 0 && !mOwner->mUnk12A7_01) {
+    if (mOwner->GetType() == CharaTask::TYPE_PLAYER && !mOwner->mUnk12A7_01) {
         atn::Vector3 rotation = mOwner->GetStickRotation();
         float move;
         if (model->GetMotionNo(0) == 0x4D || model->GetMotionFrame(0) >= model->GetMotionEndFrame(0) - 1.0f) {
@@ -314,7 +318,7 @@ int ControlAlleyWay::Execute() {
 }
 
 ControlClimbDeck::ControlClimbDeck(CharaTask* owner, const atn::Vector3& rotation) : ControlBase(owner), mUnk08(0) {
-    mOwner->SetCtrlModeSub(0x6C);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_CLIMB_DECK);
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
@@ -357,7 +361,7 @@ int ControlClimbDeck::Execute() {
 
 ControlCrawling::ControlCrawling(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end)
     : ControlBase(owner), mUnk08(start), mGoalPosition(end), mStep(0) {
-    mOwner->SetCtrlModeSub(0x78);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_CRAWLING);
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);

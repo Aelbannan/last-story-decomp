@@ -108,7 +108,7 @@ void PlayEffect::ParseFile() {
                 token = csv.GetNextCell();
                 while (token[0] != 0) {
                     if (strcmp(token, "EFF_REFLECT") == 0) {
-                        mEffectFlags |= 1;
+                        mEffectFlags |= FLAG_EFF_REFLECT;
                     }
                     token = csv.GetNextCell();
                 }
@@ -155,7 +155,7 @@ void PlayEffect::UpdateEffect(int mode) {
     } else {
         atn::EffectManager::instance_->PlayEfp(elem->mEfp, mPosition, mRotation, 1.0f);
     }
-    if ((mEffectFlags & 1) == 1) {
+    if ((mEffectFlags & FLAG_EFF_REFLECT) == FLAG_EFF_REFLECT) {
         atn::EffectManager::instance_->GroupSetFlag(this, 0, 8);
     }
     if (mode == 0) {

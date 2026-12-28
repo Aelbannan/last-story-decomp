@@ -120,7 +120,7 @@ void RandomMerchant::LoopExecute() {
     }
 
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
-    if (GameTask::instance_ != 0 && GameTask::instance_->mState != 0) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->mState != GameTask::STATE_PLAY) {
         return;
     }
     if (player == 0 || player->IsControlLocked()) {

@@ -15,6 +15,9 @@ class D2A_TaskInstance;
 // The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
 class ShopColor : public ShopBase {
 public:
+    // More values of mState, names descriptive from UpdateColorList and mColorInfo.
+    enum { STATE_COLOR_LIST = 7, STATE_COLOR_INFO = 8 };
+
     typedef atn::D2A_TaskInstance Layout;
 
     enum { ROW_MAX = 10, NEED_MAX = 3 };

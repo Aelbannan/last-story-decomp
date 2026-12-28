@@ -615,13 +615,14 @@ void ModelDraw::DrawMesh(const NodeChunk* node, const NodeChunk::Mesh* nodeMesh,
     const RenderConfig* config = RenderConfig::instance_;
     if (config->mForceCoverage) {
         flags |= 4;
-    } else if ((TestAttribute(ModelBase::ATTRIBUTE_8) && config->mShadow.mEnabled) || config->mSelfShadow) {
+    } else if ((TestAttribute(ModelBase::ATTRIBUTE_SHADOW_RECEIVER) && config->mShadow.mEnabled) ||
+               config->mSelfShadow) {
         if (hasShadow) {
             if (config->mForceDepth) {
                 flags |= 2;
             } else if (config->mForceProject) {
                 flags |= 0x10;
-            } else if (TestAttribute(ModelBase::ATTRIBUTE_8000) || TestFlag(material->mFlags, 1)) {
+            } else if (TestAttribute(ModelBase::ATTRIBUTE_SHADOW_PROJ) || TestFlag(material->mFlags, 1)) {
                 flags |= 0x10;
             } else {
                 flags |= 2;
@@ -630,13 +631,14 @@ void ModelDraw::DrawMesh(const NodeChunk* node, const NodeChunk::Mesh* nodeMesh,
         if (config->mNoDepth) {
             flags &= ~2;
         }
-    } else if (TestAttribute(ModelBase::ATTRIBUTE_100) && config->mEnableCoverage) {
+    } else if (TestAttribute(ModelBase::ATTRIBUTE_COVERAGE_RECEIVER) && config->mEnableCoverage) {
         flags |= 4;
     }
     if (config->mCloudsEnabled) {
         // The shadow of the clouds, on characters or on the background.
-        bool hasClouds = (TestFlag(mScene->mCloudTargets, 1) && TestAttribute(ModelBase::ATTRIBUTE_100)) ||
-                         (TestFlag(mScene->mCloudTargets, 2) && TestAttribute(ModelBase::ATTRIBUTE_8)) ||
+        bool hasClouds = (TestFlag(mScene->mCloudTargets, 1) &&
+                          TestAttribute(ModelBase::ATTRIBUTE_COVERAGE_RECEIVER)) ||
+                         (TestFlag(mScene->mCloudTargets, 2) && TestAttribute(ModelBase::ATTRIBUTE_SHADOW_RECEIVER)) ||
                          TestAttribute(ModelBase::ATTRIBUTE_100000);
         hasClouds = hasClouds && !TestAttribute(ModelBase::ATTRIBUTE_200000);
         if (hasClouds) {

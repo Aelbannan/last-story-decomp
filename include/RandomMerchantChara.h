@@ -18,7 +18,7 @@ public:
         return 0;
     }
 
-    RandomMerchantChara(atn::Task* parent, const std::string& name) : CharaTask(parent, 1, 0) {
+    RandomMerchantChara(atn::Task* parent, const std::string& name) : CharaTask(parent, TYPE_NPC, 0) {
         LoadRequest(name.c_str());
         mFaceControl.Initialize(&mModel);
         mPointFlags |= 1;

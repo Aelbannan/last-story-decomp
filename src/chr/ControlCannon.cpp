@@ -22,7 +22,7 @@ namespace chr {
 
 ControlCannonLift::ControlCannonLift(CharaTask* owner, gmk::Cannonball* ball)
     : ControlBase(owner), mBall(ball), mAimNext(true), mRequested(false), mPending(false) {
-    mOwner->SetCtrlModeSub(0x20);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_CANNON_LIFT);
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
@@ -146,7 +146,7 @@ void ControlCannonLift::Cancel() {
 
 ControlCannonThrow::ControlCannonThrow(CharaTask* owner, const atn::Vector3& target, float radius)
     : ControlBase(owner), mTargetPosition(target), mRadius(radius) {
-    mOwner->SetCtrlModeSub(0x22);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_CANNON_THROW);
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
@@ -203,7 +203,7 @@ int ControlCannonThrow::Execute() {
 }
 
 ControlCannonTarget::ControlCannonTarget(CharaTask* owner) : ControlMoveCursor(owner), mThrowNext(0) {
-    mOwner->SetCtrlModeSub(0x21);
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_CANNON_TARGET);
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);

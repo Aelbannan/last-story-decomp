@@ -22,7 +22,7 @@ D2ACommonDialog* D2ACommonDialog::CreateInstance(atn::Task* parent) {
     return gD2ACommonDialog;
 }
 
-D2ACommonDialog::D2ACommonDialog(atn::Task* parent) : atn::Task(parent), mCursor(0), mState(0) {
+D2ACommonDialog::D2ACommonDialog(atn::Task* parent) : atn::Task(parent), mCursor(0), mState(STATE_CLOSED) {
     mLayouts[0] = atn::D2A_Task::SetTask(this, "/data/d2anime/camp_info.d2a", 0);
     mLayouts[0]->SetTaskPause(1);
     mLayouts[1] = atn::D2A_Task::SetTask(this, "/data/d2anime/camp_info3.d2a", 0);
@@ -58,21 +58,21 @@ bool D2ACommonDialog::IsAnswered() const {
     if (mLayouts[5]->GetTimer() != 0.0f || mLayouts[3]->GetTimer() != 0.0f || mLayouts[4]->GetTimer() != 0.0f) {
         return false;
     }
-    return mState == 2 || mState == 4 || mState == 5;
+    return mState == STATE_NOTICE_END || mState == STATE_YES || mState == STATE_NO;
 }
 
 bool D2ACommonDialog::IsYesAnswered() const {
     if (mLayouts[5]->GetTimer() != 0.0f || mLayouts[3]->GetTimer() != 0.0f || mLayouts[4]->GetTimer() != 0.0f) {
         return false;
     }
-    return mState == 4;
+    return mState == STATE_YES;
 }
 
 bool D2ACommonDialog::IsNoAnswered() const {
     if (mLayouts[5]->GetTimer() != 0.0f || mLayouts[3]->GetTimer() != 0.0f || mLayouts[4]->GetTimer() != 0.0f) {
         return false;
     }
-    return mState == 5;
+    return mState == STATE_NO;
 }
 
 void D2ACommonDialog::OpenNotice(int loop, float step, int type) {
@@ -84,7 +84,7 @@ void D2ACommonDialog::OpenNotice(int loop, float step, int type) {
         atn::D2A_Task::Play(mLayouts[2], step, loop);
     }
     atn::D2A_Task::Play(mLayouts[5], step, loop);
-    mState = 1;
+    mState = STATE_NOTICE;
     mType = type;
     mCursorRowNum = 1;
     mCursorNum = 1;
@@ -102,7 +102,7 @@ void D2ACommonDialog::OpenYesNo(int loop, float step, int cursor, int type) {
         mLayouts[4]->GetVars().SetVariablePos("pos0003", -40.0f, 1);
         atn::D2A_Task::Play(mLayouts[4], step, loop);
     }
-    mState = 3;
+    mState = STATE_YES_NO;
     mCursor = cursor;
     mType = type;
     mCursorRowNum = 2;
@@ -122,11 +122,11 @@ void D2ACommonDialog::Close() {
     mLayouts[2]->GetVars().SetVariableString("select00_text", L"");
     mLayouts[2]->GetVars().SetVariableString("select01_text", L"");
     mLayouts[2]->GetVars().SetVariableString("select02_text", L"");
-    mState = 0;
+    mState = STATE_CLOSED;
 }
 
 void D2ACommonDialog::ShowLayouts() {
-    if (mState == 1 || mState == 2) {
+    if (mState == STATE_NOTICE || mState == STATE_NOTICE_END) {
         if (mType == 0) {
             mLayouts[0]->ClearFlag4();
         } else if (mType == 1) {
@@ -135,7 +135,7 @@ void D2ACommonDialog::ShowLayouts() {
             mLayouts[2]->ClearFlag4();
         }
         mLayouts[5]->ClearFlag4();
-    } else if (mState != 0) {
+    } else if (mState != STATE_CLOSED) {
         if (mType == 0) {
             mLayouts[3]->ClearFlag4();
         } else {
@@ -145,7 +145,7 @@ void D2ACommonDialog::ShowLayouts() {
 }
 
 void D2ACommonDialog::HideLayouts() {
-    if (mState == 1 || mState == 2) {
+    if (mState == STATE_NOTICE || mState == STATE_NOTICE_END) {
         if (mType == 0) {
             mLayouts[0]->SetFlag4();
         } else if (mType == 1) {
@@ -154,7 +154,7 @@ void D2ACommonDialog::HideLayouts() {
             mLayouts[2]->SetFlag4();
         }
         mLayouts[5]->SetFlag4();
-    } else if (mState != 0) {
+    } else if (mState != STATE_CLOSED) {
         if (mType == 0) {
             mLayouts[3]->SetFlag4();
         } else {
@@ -180,7 +180,7 @@ void D2ACommonDialog::ClearTexts() {
 
 void D2ACommonDialog::SetTextLine(const wchar_t* text, int line) {
     char name[256] = {0};
-    if (mState == 1 || mState == 2) {
+    if (mState == STATE_NOTICE || mState == STATE_NOTICE_END) {
         if (mType == 0) {
             mLayouts[0]->GetVars().SetVariableString("warning_msg", text);
         } else if (mType == 1) {
@@ -198,7 +198,7 @@ void D2ACommonDialog::SetTextLine(const wchar_t* text, int line) {
             }
             mLayouts[2]->GetVars().SetVariableString(name, text);
         }
-    } else if (mState != 0) {
+    } else if (mState != STATE_CLOSED) {
         if (mType == 0) {
             mLayouts[3]->GetVars().SetVariableString("check_msg", text);
         } else {
@@ -219,14 +219,14 @@ void D2ACommonDialog::SetText(const wchar_t* text) {
 }
 
 void D2ACommonDialog::Cancel() {
-    if (mState != 1 && mState != 3) {
+    if (mState != STATE_NOTICE && mState != STATE_YES_NO) {
         return;
     }
-    if (mState == 1) {
-        mState = 2;
+    if (mState == STATE_NOTICE) {
+        mState = STATE_NOTICE_END;
         PlaySystemSe(1);
-    } else if (mState == 3) {
-        mState = 5;
+    } else if (mState == STATE_YES_NO) {
+        mState = STATE_NO;
         PlaySystemSe(2);
     }
     atn::D2A_Task::Play(mLayouts[0], -1.0f, 0);
@@ -238,35 +238,36 @@ void D2ACommonDialog::Cancel() {
 }
 
 void D2ACommonDialog::LoopExecute() {
-    if (mState != 1 && mState != 3) {
+    if (mState != STATE_NOTICE && mState != STATE_YES_NO) {
         return;
     }
-    if (mState == 1 && mLayouts[5]->GetTimer() < 5.0f) {
+    if (mState == STATE_NOTICE && mLayouts[5]->GetTimer() < 5.0f) {
         return;
     }
-    if ((mState == 3 && mLayouts[3]->GetTimer() < 5.0f) && (mState == 3 && mLayouts[4]->GetTimer() < 5.0f)) {
+    if ((mState == STATE_YES_NO && mLayouts[3]->GetTimer() < 5.0f) &&
+        (mState == STATE_YES_NO && mLayouts[4]->GetTimer() < 5.0f)) {
         return;
     }
     atn::Pad* pad = atn::Pad::instance_;
     MoveListCursor(&mCursor, mCursorNum, mCursorRowNum, 1, 3);
     bool decided = false;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-        if (mState == 1) {
-            mState = 2;
-        } else if (mState == 3) {
-            mState = mCursor + 4;
+        if (mState == STATE_NOTICE) {
+            mState = STATE_NOTICE_END;
+        } else if (mState == STATE_YES_NO) {
+            mState = mCursor + STATE_YES;
         }
         decided = true;
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-        if (mState == 1) {
-            mState = 2;
-        } else if (mState == 3) {
-            mState = 5;
+        if (mState == STATE_NOTICE) {
+            mState = STATE_NOTICE_END;
+        } else if (mState == STATE_YES_NO) {
+            mState = STATE_NO;
         }
         decided = true;
     }
     if (decided) {
-        if (mState == 5) {
+        if (mState == STATE_NO) {
             PlaySystemSe(2);
         } else {
             PlaySystemSe(1);
@@ -281,7 +282,7 @@ void D2ACommonDialog::LoopExecute() {
 }
 
 void D2ACommonDialog::Draw() {
-    if (gMenuCommonTask != 0 && mState == 3) {
+    if (gMenuCommonTask != 0 && mState == STATE_YES_NO) {
         char name[64];
         atn::D2ARect rect;
         if (mType == 0) {

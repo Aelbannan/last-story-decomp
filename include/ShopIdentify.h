@@ -14,6 +14,9 @@ class D2A_TaskInstance;
 // and helpers are descriptive.
 class ShopIdentify : public ShopBase {
 public:
+    // More values of mState, names descriptive from UpdateItemList and UpdateResult.
+    enum { STATE_ITEM_LIST = 7, STATE_RESULT = 8 };
+
     typedef atn::D2A_TaskInstance Layout;
 
     enum { ROW_MAX = 10 };

@@ -21,6 +21,14 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em303KrakenFoot : public EnemyTask {
 public:
+    // Values of mActionMode from 7 on. SWING to WAIT from the words of the table sFootActionNames in Em302Kraken.cpp,
+    // the others descriptive.
+    enum {
+        ACTION_MODE_APPEAR = 7, ACTION_MODE_CATCH = 8, ACTION_MODE_CATCH_MISS = 9, ACTION_MODE_HOLD_END = 10,
+        ACTION_MODE_HOLD = 11, ACTION_MODE_SWING = 12, ACTION_MODE_POUND = 13, ACTION_MODE_STICK = 14,
+        ACTION_MODE_WAIT = 15, ACTION_MODE_STAGGER = 16
+    };
+
     Em303KrakenFoot(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~Em303KrakenFoot();                     // slot 0  0x802E2270

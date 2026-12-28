@@ -24,7 +24,7 @@ ModelDraw::ModelDraw(const LH_Model* model, const Matrix3x4* matrix, const Matri
     mChunk = mModel->GetChunk();
     Vector3 scale = GetScale(*mMtx);
     mMaxScale = MAX(scale.x, MAX(scale.y, scale.z));
-    if (mSphere.mRadius < 15.0f || TestAttribute(ModelBase::ATTRIBUTE_4)) {
+    if (mSphere.mRadius < 15.0f || TestAttribute(ModelBase::ATTRIBUTE_SHADOW_CASTER)) {
         mUnk28 = 1;
     }
     mLights = gLightList->FindNearLights(mSphere.mCenter, mSphere.mRadius, mScene);
@@ -32,7 +32,7 @@ ModelDraw::ModelDraw(const LH_Model* model, const Matrix3x4* matrix, const Matri
 
 void ModelDraw::DrawNodes(const NodeChunk* node) {
     int hasShadow = 1;
-    if ((TestAttribute(ModelBase::ATTRIBUTE_8) && RenderConfig::instance_->mShadow.mEnabled) ||
+    if ((TestAttribute(ModelBase::ATTRIBUTE_SHADOW_RECEIVER) && RenderConfig::instance_->mShadow.mEnabled) ||
         RenderConfig::instance_->mSelfShadow) {
         // Outside of the frustum of the shadow.
         if (RenderConfig::instance_->mCullShadowShaders && !RenderManager::instance_->mShadowCamera.mFrustum.IsInside(mSphere)) {

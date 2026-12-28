@@ -75,9 +75,10 @@ bool QuadrupedTask::Query() {
         mModel.AddCallbackNode("neck");
         mModel.AddCallbackNode("waist");
         mModel.SetMotionCallback(boost::bind(&QuadrupedTask::MotionCallback, this, _1, _2));
-        mStatus.mImmuneCondition |= 0x1C0;
-        mStatus.mImmuneCondition |= 0x1C015;
-        mStatus.mImmuneCondition |= 0x3000000;
+        mStatus.mImmuneCondition |= CharaStatus::COND_STONE | CharaStatus::COND_PARALYSIS | CharaStatus::COND_SHADE;
+        mStatus.mImmuneCondition |= CharaStatus::COND_POISON | CharaStatus::COND_SILENCE | CharaStatus::COND_SLEEP |
+                                    CharaStatus::COND_DIZZY | CharaStatus::COND_BETOBETO | CharaStatus::COND_CHARM;
+        mStatus.mImmuneCondition |= CharaStatus::COND_STOP | CharaStatus::COND_SLIP;
         atn::Vector3 range((float)M_PI / 2, (float)M_PI, 0.0f);
         mSightControl.SetMaxAngle(range);
         return true;
@@ -93,13 +94,13 @@ void QuadrupedTask::InitMindows() {
 }
 
 void QuadrupedTask::LoopExecute() {
-    if (mCtrlMode == 2) {
-        mCtrlMode = 4;
+    if (mCtrlMode == CONTROL_MODE_AI) {
+        mCtrlMode = CONTROL_MODE_QUADRUPED;
     }
     atn::Vector3 position = mPosition;
     atn::Vector3 rotation = mRotation;
     UpdateStatus();
-    if (IsUnkI() && mActionMode != 2) {
+    if (IsUnkI() && mActionMode != ACTION_MODE_DEAD) {
         SetDead();
     }
     UpdateAction();
@@ -134,7 +135,8 @@ void QuadrupedTask::Damaged(AttackInfo& info, int a) {
     ApplyDamage(info);
     mSkill = 0;
     if (IsUnkI()) {
-        if (mCtrlMode != 6 || (mCtrlModeSub != 0x17 && mCtrlModeSub != 0x3B)) {
+        if (mCtrlMode != CONTROL_MODE_PROGRAM ||
+            (mCtrlModeSub != CTRL_SUB_KNOCKDOWN && mCtrlModeSub != CTRL_SUB_FALL_DEAD)) {
             StartKnockdown(info.mDirection * 5.0f, -1, 0);
         }
         fn_800EB49C();
@@ -143,14 +145,17 @@ void QuadrupedTask::Damaged(AttackInfo& info, int a) {
 
 void QuadrupedTask::UpdateAction() {
     switch (mActionMode) {
-    case 0:
-        if (mCtrlMode == 6 &&
-            (mCtrlModeSub == 2 || mCtrlModeSub == 3 || mCtrlModeSub == 0x11 || mCtrlModeSub == 0x12 || mCtrlModeSub == 0x13 ||
-             mCtrlModeSub == 0x16 || mCtrlModeSub == 0x17 || mCtrlModeSub == 0x27 || mCtrlModeSub == 0x34 || mCtrlModeSub == 0x35 ||
-             mCtrlModeSub == 0x41 || mCtrlModeSub == 0x47)) {
+    case ACTION_MODE_NORMAL:
+        if (mCtrlMode == CONTROL_MODE_PROGRAM &&
+            (mCtrlModeSub == CTRL_SUB_DIVE || mCtrlModeSub == CTRL_SUB_MOUNTLE || mCtrlModeSub == CTRL_SUB_CAUGHT ||
+             mCtrlModeSub == 0x12 || mCtrlModeSub == CTRL_SUB_RELEASE ||
+             mCtrlModeSub == CTRL_SUB_DAMAGE || mCtrlModeSub == CTRL_SUB_KNOCKDOWN ||
+             mCtrlModeSub == CTRL_SUB_ONE_MOTION || mCtrlModeSub == CTRL_SUB_BETRAY_SHADE ||
+             mCtrlModeSub == CTRL_SUB_BETRAY_CHARM ||
+             mCtrlModeSub == CTRL_SUB_ABSORBED || mCtrlModeSub == CTRL_SUB_STOOL)) {
             mAIData.mStuckCount = 0;
             UpdateMove();
-        } else if (mCtrlMode == 7) {
+        } else if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
             atn::Vector3 move = mPosition;
             UpdateMove();
             move -= mPosition;
@@ -169,7 +174,7 @@ void QuadrupedTask::UpdateAction() {
             if (reset) {
                 mAIData.mStuckCount = 0;
             }
-        } else if (mAIData.mActMode == 4 && mAIData.mActModeSub == 2) {
+        } else if (mAIData.mActMode == CharaAIData::ACT_BATTLE_MOVE && mAIData.mActModeSub == 2) {
             AttackAITarget(200);
         } else {
             atn::Vector3 move = mPosition;
@@ -187,13 +192,14 @@ void QuadrupedTask::UpdateAction() {
             }
         }
         break;
-    case 1:
+    case ACTION_MODE_ATTACK:
         if (IsAttackEnd()) {
-            mActionMode = 0;
-            if (mCtrlModeSub != 0x16 && mCtrlModeSub != 0x17 && mCtrlModeSub != 0x47 && mCtrlMode != 7) {
+            mActionMode = ACTION_MODE_NORMAL;
+            if (mCtrlModeSub != CTRL_SUB_DAMAGE && mCtrlModeSub != CTRL_SUB_KNOCKDOWN &&
+                mCtrlModeSub != CTRL_SUB_STOOL && mCtrlMode != CONTROL_MODE_POINT_MOVE) {
                 ResetControl(1, 1, 1);
-                if (mCtrlMode == 2) {
-                    mCtrlMode = 4;
+                if (mCtrlMode == CONTROL_MODE_AI) {
+                    mCtrlMode = CONTROL_MODE_QUADRUPED;
                 }
             }
         }
@@ -206,7 +212,7 @@ void QuadrupedTask::UpdateAction() {
             }
         }
         break;
-    case 2:
+    case ACTION_MODE_DEAD:
         if (!IsControlEnd()) {
             UpdateMove();
         } else {
@@ -215,8 +221,8 @@ void QuadrupedTask::UpdateAction() {
             UpdateDeadTime();
         }
         break;
-    case 3:
-    case 4:
+    case ACTION_MODE_STONE:
+    case ACTION_MODE_PARALYZED:
         UpdateMove();
         break;
     }
@@ -233,27 +239,27 @@ bool QuadrupedTask::SelectAiAction(CharaTask* chara) {
     if (data->mTarget != 0) {
         float distance = (chara->mPosition - data->mTarget->mPosition).GetLength();
     }
-    if (data->mState == 0) {
+    if (data->mState == CharaAIData::STATE_INIT) {
         pointMove->mNow =
             scene->FindMovePoint(chara->mPosition, chara->GetColliMask(), 0, 0, -1.0f, 1);
     }
     if (data->mBattleMode >= 1) {
         if (data->mActEndFlg) {
             switch (data->mActMode) {
-            case 0:
-                mAIData.SetAction(3);
+            case CharaAIData::ACT_WAIT:
+                mAIData.SetAction(CharaAIData::ACT_MOVE_TO_CHARA);
                 if (mAIData.mTime <= 0) {
                     mAIData.mTime = mWaitFrameMin + rand() % mWaitFrameRand;
                 }
                 break;
-            case 1:
-                mAIData.SetAction(4);
+            case CharaAIData::ACT_MOVE_TO_POINT:
+                mAIData.SetAction(CharaAIData::ACT_BATTLE_MOVE);
                 break;
-            case 3:
-                mAIData.SetAction(4);
+            case CharaAIData::ACT_MOVE_TO_CHARA:
+                mAIData.SetAction(CharaAIData::ACT_BATTLE_MOVE);
                 break;
-            case 4:
-                mAIData.SetAction(3);
+            case CharaAIData::ACT_BATTLE_MOVE:
+                mAIData.SetAction(CharaAIData::ACT_MOVE_TO_CHARA);
                 if (mAIData.mTime <= 0) {
                     mAIData.mTime = mWaitFrameMin + rand() % mWaitFrameRand;
                 }
@@ -261,7 +267,7 @@ bool QuadrupedTask::SelectAiAction(CharaTask* chara) {
             }
         }
     } else {
-        mAIData.SetAction(0);
+        mAIData.SetAction(CharaAIData::ACT_WAIT);
         mAIData.mTime = 30;
     }
     if (action != data->mActMode) {
@@ -274,48 +280,49 @@ void QuadrupedTask::UpdateMove() {
     atn::Vector3 rotation = mRotation;
     float speed = 0.0f;
     float motionSpeed = 1.0f;
-    if (mCtrlMode == 0 || mCtrlMode == 5 || mCtrlMode == 9 || mRemote) {
+    if (mCtrlMode == CONTROL_MODE_NONE || mCtrlMode == CONTROL_MODE_LOCK || mCtrlMode == CONTROL_MODE_MOTION ||
+        mRemote) {
         rotation = mRotation;
-    } else if (mCtrlMode == 1) {
+    } else if (mCtrlMode == CONTROL_MODE_PLAYER) {
         rotation = mRotation;
-    } else if (mCtrlMode == 4) {
+    } else if (mCtrlMode == CONTROL_MODE_QUADRUPED) {
         speed = 0.0f;
         rotation = mRotation;
-        if (mAIData.mState == 0) {
+        if (mAIData.mState == CharaAIData::STATE_INIT) {
             SelectAiAction(this);
         }
         SelectAiAction(this);
         switch (mAIData.mActMode) {
-        case 0:
+        case CharaAIData::ACT_WAIT:
             CalcWaitMove(&speed, &rotation);
             break;
-        case 1:
+        case CharaAIData::ACT_MOVE_TO_POINT:
             CalcTurnMove(&speed, &rotation);
             break;
-        case 2:
+        case CharaAIData::ACT_MOVE_TO_HIDE:
             CalcPointMove(&speed, &rotation);
             break;
-        case 3:
+        case CharaAIData::ACT_MOVE_TO_CHARA:
             CalcBattleMove(&speed, &rotation);
             break;
-        case 4:
+        case CharaAIData::ACT_BATTLE_MOVE:
             CalcAttackMove(&speed, &rotation);
             break;
         }
         float angle = atn::NormalizeAngle(rotation.y - mRotation.y);
-        if (mAIData.mActMode == 3 || mAIData.mActMode == 4) {
+        if (mAIData.mActMode == CharaAIData::ACT_MOVE_TO_CHARA || mAIData.mActMode == CharaAIData::ACT_BATTLE_MOVE) {
             if (atn::Abs(angle) >= atn::math::DegreeToRadian(75.0f)) {
                 StartTurnQuadruped(angle);
                 return;
             }
-        } else if (mAIData.mActMode == 1) {
+        } else if (mAIData.mActMode == CharaAIData::ACT_MOVE_TO_POINT) {
             if (atn::Abs(angle) >= atn::math::DegreeToRadian(45.0f)) {
                 StartTurnQuadruped(MAX(atn::math::DegreeToRadian(-90.0f),
                                        MIN(atn::math::DegreeToRadian(90.0f), angle)));
                 return;
             }
         }
-    } else if (mCtrlMode == 7) {
+    } else if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         if (mStatus.GetCondition_20()) {
             speed = 0.0f;
             rotation = mRotation;
@@ -329,7 +336,7 @@ void QuadrupedTask::UpdateMove() {
                 rotation = mRotation;
             }
         }
-    } else if (mCtrlMode == 6) {
+    } else if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         UpdateProgramControl();
         return;
     }
@@ -412,7 +419,7 @@ void QuadrupedTask::TurnAndMove(float speed, const atn::Vector3& targetRotation,
     if (velocity.y < -6.0f) {
         velocity.y = -6.0f;
     }
-    if (mActionMode == 1 && mModel.GetMotionFrame(0) <= 24.0f) {
+    if (mActionMode == ACTION_MODE_ATTACK && mModel.GetMotionFrame(0) <= 24.0f) {
         atn::Vector3 front(0.0f, 0.0f, 0.8333333f);
         front.Transform(atn::RotMatrixY(mRotation.y));
         velocity += front * mStatus.GetMotionSpeedRate();
@@ -423,11 +430,11 @@ void QuadrupedTask::TurnAndMove(float speed, const atn::Vector3& targetRotation,
     int rotate = 1;
     atn::Sphere sphere = GetColliSphere(position);
     unsigned int mask = b != 0 ? 0x80000000 : 0;
-    if (mType == 0) {
+    if (mType == TYPE_PLAYER) {
         mask |= 0x20;
-    } else if (mType == 3) {
+    } else if (mType == TYPE_FRIEND) {
         mask |= 0x40;
-    } else if (mType == 2) {
+    } else if (mType == TYPE_ENEMY) {
         mask |= 0x80;
     }
     int hit = gColliList->FindSphereHit(&entry, sphere.mCenter, velocity, sphere.mRadius, mask, &mColliCapsule, 0);
@@ -463,13 +470,14 @@ void QuadrupedTask::ControlMotion() {
     if (mCrouch) {
         return;
     }
-    if (mCtrlMode == 6 && mControl && !mControl->EnableControlMotion()) {
+    if (mCtrlMode == CONTROL_MODE_PROGRAM && mControl && !mControl->EnableControlMotion()) {
         return;
     }
-    if (mCtrlMode == 9 || mRemote) {
+    if (mCtrlMode == CONTROL_MODE_MOTION || mRemote) {
         return;
     }
-    if (mCtrlMode == 2 && mAIData.mActMode >= 20 && mAIData.mActMode <= 22 && !mAIData.mActEndFlg) {
+    if (mCtrlMode == CONTROL_MODE_AI && mAIData.mActMode >= CharaAIData::ACT_MOTION_1 &&
+        mAIData.mActMode <= CharaAIData::ACT_MOTION_3 && !mAIData.mActEndFlg) {
         return;
     }
     float step = atn::RenderConfig::instance_->mFrameSpeed;
@@ -583,7 +591,7 @@ void QuadrupedTask::NodeCallback(atn::Matrix3x4* matrix, const atn::NodeChunk& n
             matrix->SetTranslation(translation);
         }
     } else if (strcmp(name, "waist") == 0) {
-        if (mCtrlMode != 8) {
+        if (mCtrlMode != CONTROL_MODE_EVENT) {
             atn::Vector3 translation = matrix->GetTranslation();
             matrix->ClearTranslation();
             atn::Matrix3x4 rotation = atn::EulerMatrix(0.0f, mBodyTurn, 0.1f * mBodyTurn);

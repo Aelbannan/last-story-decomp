@@ -26,6 +26,16 @@ public:
     virtual void LoopExecute();                   // 0x804AD8CC
     virtual void Draw();                          // 0x804ADB60
 
+    // Values of mState. The names are descriptive.
+    enum {
+        STATE_CLOSED = 0,
+        STATE_NOTICE = 1,
+        STATE_NOTICE_END = 2,  // the notice was closed
+        STATE_YES_NO = 3,
+        STATE_YES = 4,  // answers of STATE_YES_NO
+        STATE_NO = 5
+    };
+
     bool IsAnswered() const;                                      // 0x804AC734, name descriptive, was the dialog answered
     bool IsYesAnswered() const;                                   // 0x804AC79C, name descriptive
     bool IsNoAnswered() const;                                    // 0x804AC7EC, name descriptive
@@ -39,7 +49,7 @@ public:
     void SetText(const wchar_t* text);                            // 0x804AD1EC, name descriptive
     void Cancel();                                                // 0x804AD738, name descriptive
 
-    bool IsClosed() const { return mState == 0; }  // 0x804D6000
+    bool IsClosed() const { return mState == STATE_CLOSED; }  // 0x804D6000
 
     int mCursor;               // +0x48, cursor of the answer
     int mState;                // +0x4C, 0 while closed, 4 or 5 once answered

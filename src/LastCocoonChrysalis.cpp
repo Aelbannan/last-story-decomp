@@ -24,8 +24,8 @@ typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 LastCocoonChrysalis::LastCocoonChrysalis(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mUnk14B8(0), mUnk14BC(0), mUnk14C0(0), mUnk14C4(0), mDebugDisp(0) {
     mBoss = 1;
-    mStatus.mImmuneCondition |= 0x40;
-    mStatus.mImmuneCondition |= 0x1000000;
+    mStatus.mImmuneCondition |= CharaStatus::COND_STONE;
+    mStatus.mImmuneCondition |= CharaStatus::COND_STOP;
     Event::String path("database/chara/special/");
     Event::String name("db_last_cocoon.csv");
     Event::String text(point->mUserData);
@@ -68,7 +68,7 @@ bool LastCocoonChrysalis::Query() {
 void LastCocoonChrysalis::LoopExecute() {
     mUnk14C0++;
     if (mAIData.mBattleMode == 0) {
-        SetControlMode(3);
+        SetControlMode(CONTROL_MODE_ACTION);
     }
     if (GameTask::Order()->GetLocalFlag(200) == 1) {
         if (mCopyRobot != 0) {
@@ -110,10 +110,11 @@ void LastCocoonChrysalis::LoopExecute() {
                 text, 0xA000FFFF, true, 1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
         }
         PlayerTask* player = PlayerManager::Order()->GetCharaTop();
-        if (player->mCtrlMode == 6 && player->mCtrlModeSub == 10) {
+        if (player->mCtrlMode == CONTROL_MODE_PROGRAM && player->mCtrlModeSub == CTRL_SUB_GUARD_COUNTER) {
             GameTask::Order()->SetLocalFlag(231, 3);
         }
-        if (mEnemy->mCtrlMode == 6 && mEnemy->mCtrlModeSub == 10 && GameTask::Order()->GetLocalFlag(75) == 0) {
+        if (mEnemy->mCtrlMode == CONTROL_MODE_PROGRAM && mEnemy->mCtrlModeSub == CTRL_SUB_GUARD_COUNTER &&
+            GameTask::Order()->GetLocalFlag(75) == 0) {
             GameTask::Order()->SetLocalFlag(75, 1);
         }
     } else if (GameTask::Order()->GetLocalFlag(231) == 3) {

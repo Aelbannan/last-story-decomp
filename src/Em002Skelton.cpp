@@ -47,20 +47,21 @@ void Em002Skelton::DamageReaction(AttackInfo& info) {
         Deactivate();
         return;
     }
-    if (mCtrlMode != 2) {
+    if (mCtrlMode != CONTROL_MODE_AI) {
         ClearAiAction(0, 1, 1, 1);
     }
     if (IsUnkI()) {
-        if (mCtrlMode != 6 || mCtrlModeSub != 0x3B) {
+        if (mCtrlMode != CONTROL_MODE_PROGRAM || mCtrlModeSub != CTRL_SUB_FALL_DEAD) {
             StartKnockdown(info.mDirection * 5.0f, 46, 0);
         }
         fn_800EB49C();
     }
-    if (IsUnkD() && (mStatus.mCondition & 0x40) != 0x40 && mAIData.mPick.mState >= 2) {
+    if (IsUnkD() && (mStatus.mCondition & CharaStatus::COND_STONE) != CharaStatus::COND_STONE &&
+        mAIData.mPick.mState >= 2) {
         if (info.mAttacker != 0 && info.mAttacker->mAttractHate) {
             mAIData.mPick.SetState(this, 1);
         } else if (mAIData.mPick.mWarpPointId >= 0 && mAIData.mPick.mState >= 2) {
-            if (info.mKind == 1) {
+            if (info.mKind == AttackInfo::KIND_BULLET) {
                 mAIData.mPick.SetState(this, 4);
             } else {
                 mAIData.mPick.SetState(this, 1);
@@ -72,7 +73,7 @@ void Em002Skelton::DamageReaction(AttackInfo& info) {
 void Em002Skelton::vfunc58() {
     if (!IsControlEnd()) {
         ControlAction();
-        if (mCtrlModeSub == 0x3B) {
+        if (mCtrlModeSub == CTRL_SUB_FALL_DEAD) {
             mUnk14B0 = 0;
         }
         return;
@@ -104,7 +105,7 @@ void Em002Skelton::vfunc58() {
 
 void Em002Skelton::SetDead() {
     CharaTask::SetDead();
-    if (mType == 2) {
+    if (mType == TYPE_ENEMY) {
         mDeadTime = 30;
     }
     mNextAction.mCommand = 0;

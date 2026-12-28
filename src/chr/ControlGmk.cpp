@@ -15,8 +15,8 @@ namespace chr {
 
 ControlGmkCoffinOpening::ControlGmkCoffinOpening(CharaTask* owner, const atn::Vector3& position, float angle)
     : ControlBase(owner), mStep(0) {
-    mOwner->mActionMode = 0;
-    mOwner->SetCtrlModeSub(0x5B);
+    mOwner->mActionMode = CharaTask::ACTION_MODE_NORMAL;
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_COFFIN_OPENING);
     mOwner->SetPosition(position);
     mOwner->SetRotation(atn::Vector3(0.0f, angle, 0.0f));
     atn::Model& model = mOwner->mModel;
@@ -42,8 +42,8 @@ int ControlGmkCoffinOpening::Execute() {
 
 ControlGmkCoffinOpen::ControlGmkCoffinOpen(CharaTask* owner, const atn::Vector3& position, float angle, int a)
     : ControlBase(owner) {
-    mOwner->mActionMode = 0;
-    mOwner->SetCtrlModeSub(0x5C);
+    mOwner->mActionMode = CharaTask::ACTION_MODE_NORMAL;
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_COFFIN_OPEN);
     mOwner->SetPosition(position);
     mOwner->SetRotation(atn::Vector3(0.0f, angle, 0.0f));
     atn::Model& model = mOwner->mModel;
@@ -65,13 +65,13 @@ int ControlGmkCoffinOpen::Execute() {
 ControlGmkCoffinGetUp::ControlGmkCoffinGetUp(CharaTask* owner, const atn::Vector3& position,
                                              const atn::Vector3& rotation)
     : ControlBase(owner), mTimer(60), mStep(0) {
-    mOwner->mActionMode = 0;
-    mOwner->SetCtrlModeSub(0x5D);
+    mOwner->mActionMode = CharaTask::ACTION_MODE_NORMAL;
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_COFFIN_GET_UP);
     mOwner->mColliCapsule.ClearFlags(1);
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;
     model.mMotionSets[0].mWeight = 1.0f;
-    if (mOwner->mType == 2) {
+    if (mOwner->mType == CharaTask::TYPE_ENEMY) {
         model.SetMotion(0, 0x230, 1.0f, 0, 0, 0.1f, 1);
     } else {
         model.SetMotion(0, 0x22F, 1.0f, 0, 0, 0.1f, 1);
@@ -90,7 +90,7 @@ int ControlGmkCoffinGetUp::Execute() {
     if (mStep == 0) {
         mTimer--;
         if (mTimer < 0) {
-            if (mOwner->mType == 2) {
+            if (mOwner->mType == CharaTask::TYPE_ENEMY) {
                 model.SetMotionSpeed(0, 1.0f);
             } else {
                 model.SetMotionSpeed(0, 0.7f);
@@ -124,8 +124,8 @@ int ControlGmkCoffinGetUp::Execute() {
 }
 
 ControlGmkTrapBat::ControlGmkTrapBat(CharaTask* owner, float damage) : ControlBase(owner), mDamage(damage) {
-    mOwner->mActionMode = 0;
-    mOwner->mCtrlModeSub = 0x5E;
+    mOwner->mActionMode = CharaTask::ACTION_MODE_NORMAL;
+    mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_TRAP_BAT;
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;
     model.mMotionSets[0].mWeight = 1.0f;
@@ -143,7 +143,7 @@ int ControlGmkTrapBat::Execute() {
 }
 
 boost::function<void()> ControlGmkTrapBat::GetNextFunc() const {
-    if ((mOwner->mStatus.mCondition & 0x20) == 0x20) {
+    if ((mOwner->mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
         atn::Vector3 direction(0.0f, 0.0f, -0.01f);
         atn::Matrix3x4 matrix = atn::RotMatrix('y', mOwner->mRotation.y);
         direction.Transform(matrix);
@@ -154,8 +154,8 @@ boost::function<void()> ControlGmkTrapBat::GetNextFunc() const {
 
 ControlGmkBreakArmor::ControlGmkBreakArmor(CharaTask* owner, GimmickCommon* gimmick, Np131LivingArmor* armor)
     : ControlBase(owner), mGimmick(gimmick), mArmor(armor) {
-    mOwner->mActionMode = 0;
-    mOwner->SetCtrlModeSub(0x5F);
+    mOwner->mActionMode = CharaTask::ACTION_MODE_NORMAL;
+    mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_BREAK_ARMOR);
     if (mGimmick != 0) {
         atn::Vector3 direction = mGimmick->GetPosition() - mOwner->GetPosition();
         atn::Vector3 rotation;

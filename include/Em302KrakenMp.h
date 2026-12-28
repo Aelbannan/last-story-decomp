@@ -30,6 +30,12 @@ struct KrakenFootMpOrder {
 // effect has the name of its file.
 class Em302KrakenMp : public SpecialEnemyBase {
 public:
+    // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
+    enum {
+        ACTION_MODE_APPEAR = 6, ACTION_MODE_DISAPPEAR = 7, ACTION_MODE_SHADES_ATTACK = 8, ACTION_MODE_LASER_CHARGE = 9,
+        ACTION_MODE_LASER = 10, ACTION_MODE_THRUST_DAMAGE = 11
+    };
+
     // Written by slot 66 and read by slot 67, sizeof 0x10. The name is descriptive.
     struct KrakenSyncState : public SyncState {
         short mHidden;                  // +0x08, mHidden

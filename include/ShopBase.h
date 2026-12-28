@@ -27,6 +27,18 @@ struct Item;
 // The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
 class ShopBase : public atn::Task {
 public:
+    // Values of mState that all shops share, names descriptive from UpdateOpen to UpdateSellCount. 7 and 8 belong to the
+    // single shops.
+    enum {
+        STATE_OPEN = 0,
+        STATE_CLOSE = 1,
+        STATE_MESSAGE = 2,
+        STATE_QUESTION = 3,
+        STATE_TOP_MENU = 4,
+        STATE_SELL_LIST = 5,
+        STATE_SELL_COUNT = 6
+    };
+
     // Item that needs another one, sizeof 0x8. Added by 0x805849EC, no reader is known.
     struct Unk25B30 {
         int mItemId;  // +0x00, id of the item that was bought

@@ -42,6 +42,18 @@ public:
     int IsFinished() const;  // 0x8044EEC0, name descriptive: has it finished
     void ShowItem();     // 0x8044F14C, name descriptive: shows the item without the slot
     void ShowTakenItem();  // 0x8044F2D4, name descriptive: shows the item that was taken
+    // Values of mState, names descriptive from the functions that set them.
+    enum {
+        STATE_LOAD = 0,
+        STATE_WAIT = 1,
+        STATE_SET = 2,             // the item is known
+        STATE_ROLL = 3,            // StartSlot
+        STATE_ROLL_L = 4,          // StartSlotL
+        STATE_STOP = 5,
+        STATE_SHOW_ITEM = 6,
+        STATE_SHOW_TAKEN_ITEM = 7
+    };
+
     void Update();       // 0x8044F434, name descriptive: called every frame
     void SetLayouts();   // 0x8044F96C, name descriptive: passes the position, the texts and the colours on to the layouts
     void MakeTexts();    // 0x80450590, name descriptive: makes the texts
@@ -55,11 +67,20 @@ public:
     static int HasSeveralItems(int tableId, int itemId, int a);  // 0x80450B84, name descriptive
     int GetRandomItemText(wchar_t* text);  // 0x804515A8, name descriptive: text of a random item for the slot
 
-    bool IsRolling() const { return 3 <= mState && mState < 5; }        // inlined at 0x8043A38C; the name is descriptive
-    bool IsRollingOrPop() const { return IsRolling() || mState == 7; }  // inlined at 0x8043A38C; the name is descriptive
-    bool IsStopped() const { return mState == 5 || mState == 6; }  // inlined at 0x804354C4; the name is descriptive
+    // inlined at 0x8043A38C; the name is descriptive
+    bool IsRolling() const {
+        return STATE_ROLL <= mState && mState < STATE_STOP;
+    }
+    // inlined at 0x8043A38C; the name is descriptive
+    bool IsRollingOrPop() const {
+        return IsRolling() || mState == STATE_SHOW_TAKEN_ITEM;
+    }
+    // inlined at 0x804354C4; the name is descriptive
+    bool IsStopped() const {
+        return mState == STATE_STOP || mState == STATE_SHOW_ITEM;
+    }
     // Inlined at 0x8044F96C; the name is descriptive.
-    bool IsWaiting() const { return mState == 1 || mState == 2; }
+    bool IsWaiting() const { return mState == STATE_WAIT || mState == STATE_SET; }
     int GetShowRareWaiting() const { return mShowRareWaiting; }  // inlined at 0x8040A3A8; the name is descriptive
 
     ItemSlotAnime* mAnime;                     // +0x00

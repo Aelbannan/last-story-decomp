@@ -46,8 +46,8 @@ public:
     // Inlined at 0x80320888; the name is descriptive.
     void StartRush(CharaTask* target) {
         mActionMode = 6;
-        SetControlMode(6);
-        mCtrlModeSub = 4;
+        SetControlMode(CONTROL_MODE_PROGRAM);
+        mCtrlModeSub = CTRL_SUB_ATTACK;
         mHitId = BattleTask::instance_->GetHitId();
         mModel.mActiveSetNum = 1;
         mModel.mMotionSets[0].mWeight = 1.0f;

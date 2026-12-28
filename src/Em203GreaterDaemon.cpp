@@ -48,10 +48,10 @@ inline void Em203GreaterDaemon::ResetAction() {
 }
 
 inline void Em203GreaterDaemon::StartGroundWait() {
-    mActionMode = 14;
+    mActionMode = ACTION_MODE_GROUND_WAIT;
     ResetAction();
-    SetControlMode(6);
-    SetCtrlModeSub(4);
+    SetControlMode(CONTROL_MODE_PROGRAM);
+    SetCtrlModeSub(CTRL_SUB_ATTACK);
     mHitId = BattleTask::Order()->GetHitId();
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
@@ -61,13 +61,13 @@ inline void Em203GreaterDaemon::StartGroundWait() {
 
 inline void Em203GreaterDaemon::StartTakeOff() {
     ResetAction();
-    mActionMode = 17;
+    mActionMode = ACTION_MODE_TAKE_OFF;
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 10, 0.0f, 0, 0, 0.1f, 1);
-    SetControlMode(6);
-    SetCtrlModeSub(4);
+    SetControlMode(CONTROL_MODE_PROGRAM);
+    SetCtrlModeSub(CTRL_SUB_ATTACK);
     GameScene* scene = GameTask::Order()->GetScene();
     int no = scene->FindMovePoint(mPosition, GetColliMask(), 0, 1, -1.0f, 1);
     const gs::MovePoint* point = &scene->mMovePointList[no - 1];
@@ -152,10 +152,11 @@ bool Em203GreaterDaemon::Query() {
         !mAttackLineEffect.IsLoading() && !mMb005cEfp.IsLoading() && !mBs034cEfp.IsLoading()) {
         mPointMove.SetMovePointType(2);
         SetTurnRate(1.0f);
-        mStatus.mImmuneCondition |= 0x1C0;
-        mStatus.mImmuneCondition |= 0x10000;
-        mStatus.mImmuneCondition |= 0xC219;
-        mStatus.mImmuneCondition |= 0x3800000;
+        mStatus.mImmuneCondition |= CharaStatus::COND_STONE | CharaStatus::COND_PARALYSIS | CharaStatus::COND_SHADE;
+        mStatus.mImmuneCondition |= CharaStatus::COND_CHARM;
+        mStatus.mImmuneCondition |= CharaStatus::COND_POISON | CharaStatus::COND_SLOW | CharaStatus::COND_SLEEP |
+                                    CharaStatus::COND_WEAK_SLOW | CharaStatus::COND_DIZZY | CharaStatus::COND_BETOBETO;
+        mStatus.mImmuneCondition |= CharaStatus::COND_GATHERING_SLOW | CharaStatus::COND_STOP | CharaStatus::COND_SLIP;
         GameScene* scene = GameTask::Order()->GetScene();
         if (mParamFile.GetBuffer() != 0 && scene != 0) {
             atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
@@ -275,7 +276,7 @@ inline void Em203GreaterDaemon::UpdateGroundWait() {
     atn::Vector3 target(mTarget->GetPosition());
     atn::Vector3 distance(target - mPosition);
     distance.GetLengthXZ();
-    if ((mStatus.mCondition & 4) != 4) {
+    if ((mStatus.mCondition & CharaStatus::COND_SILENCE) != CharaStatus::COND_SILENCE) {
         if (mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.4f) {
             mNextAirAction = 4;
         } else {
@@ -291,7 +292,7 @@ inline void Em203GreaterDaemon::UpdateGroundWait() {
 void Em203GreaterDaemon::LoopExecute() {
     UpdateTarget();
     if (mAIData.mBattleMode == 0) {
-        SetControlMode(3);
+        SetControlMode(CONTROL_MODE_ACTION);
     } else {
         if (mArganan != 0) {
             mArganan->SetTaskPause(1);
@@ -301,48 +302,48 @@ void Em203GreaterDaemon::LoopExecute() {
         mActionTimer++;
         if (mTarget != 0) {
             switch (mActionMode) {
-            case 7:
+            case ACTION_MODE_FLY:
                 UpdateFly();
                 break;
-            case 9:
+            case ACTION_MODE_FLARE:
                 UpdateFlare();
                 break;
-            case 10:
+            case ACTION_MODE_BREATH:
                 UpdateBreath();
                 break;
-            case 21:
+            case ACTION_MODE_SPECIAL_BREATH:
                 UpdateSpecialBreath();
                 break;
-            case 11:
+            case ACTION_MODE_LASER:
                 UpdateLaser();
                 break;
-            case 12:
+            case ACTION_MODE_ABSORB:
                 UpdateAbsorb();
                 break;
-            case 13:
+            case ACTION_MODE_TACKLE:
                 UpdateTackle();
                 break;
-            case 15:
+            case ACTION_MODE_CLAW:
                 UpdateClaw();
                 mGroundTimer++;
                 break;
-            case 16:
+            case ACTION_MODE_GROUND_TURN:
                 UpdateGroundTurn();
                 mGroundTimer++;
                 break;
-            case 14:
+            case ACTION_MODE_GROUND_WAIT:
                 UpdateGroundWait();
                 break;
-            case 17:
+            case ACTION_MODE_TAKE_OFF:
                 ControlTakeOff();
                 break;
-            case 18:
+            case ACTION_MODE_STUN:
                 UpdateStun();
                 break;
-            case 19:
+            case ACTION_MODE_GROUND_DAMAGE:
                 UpdateGroundDamage();
                 break;
-            case 20:
+            case ACTION_MODE_AIR_DAMAGE:
                 UpdateAirDamage();
                 break;
             default:
@@ -369,18 +370,18 @@ void Em203GreaterDaemon::Damaged(AttackInfo& info, int a) {
         info.mIsDamagePopupShown = 0;
         return;
     }
-    if (mActionMode == 18) {
-        info.mFlags |= 0x80;
+    if (mActionMode == ACTION_MODE_STUN) {
+        info.mFlags |= AttackInfo::FLAG_CRITICAL;
     }
     ApplyDamage(info);
     DamagedSub(info);
-    if (mActionMode != 21 && info.mSkill != 0) {
-        if ((info.mSkill->mFlags & 0x40000) == 0x40000) {
+    if (mActionMode != ACTION_MODE_SPECIAL_BREATH && info.mSkill != 0) {
+        if ((info.mSkill->mFlags & db::Skill::FLAG_USE_TENSION) == db::Skill::FLAG_USE_TENSION) {
             if (IsStunEnable(mActionMode)) {
-                mActionMode = 20;
+                mActionMode = ACTION_MODE_AIR_DAMAGE;
                 ResetAction();
-                SetControlMode(6);
-                SetCtrlModeSub(4);
+                SetControlMode(CONTROL_MODE_PROGRAM);
+                SetCtrlModeSub(CTRL_SUB_ATTACK);
                 mHitId = BattleTask::Order()->GetHitId();
                 mModel.SetActiveSetNum(1);
                 mModel.SetMotionWeight(0, 1.0f);
@@ -392,16 +393,16 @@ void Em203GreaterDaemon::Damaged(AttackInfo& info, int a) {
                 mUnk1974 = 0;
                 atn::EffectManager::GetInstance()->GroupClear(this, -2, 1);
             }
-        } else if (!down && (mStatus.mCondition & 4) == 4) {
+        } else if (!down && (mStatus.mCondition & CharaStatus::COND_SILENCE) == CharaStatus::COND_SILENCE) {
             ResetAction();
-            mActionMode = 19;
-            SetControlMode(3);
+            mActionMode = ACTION_MODE_GROUND_DAMAGE;
+            SetControlMode(CONTROL_MODE_ACTION);
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x37, 0.0f, 0, 0, 0.1f, 1);
             atn::EffectManager::GetInstance()->GroupClear(this, -2, 1);
-            mStatus.SetConditionWithTime(4, 600, 0);
+            mStatus.SetConditionWithTime(CharaStatus::COND_SILENCE, 600, 0);
             mNextAirAction = 3;
             if (GameTask::Order()->GetLocalFlag(230) == 0) {
                 GameTask::Order()->SetLocalFlag(230, 1);
@@ -413,12 +414,13 @@ void Em203GreaterDaemon::Damaged(AttackInfo& info, int a) {
 void Em203GreaterDaemon::DamagedSub(AttackInfo& info) {
     if (mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.1f && mLowHp == 0) {
         mLowHp = 1;
-        if (mStatus.CheckCondition(4)) {
-            mStatus.ClearCondition(4);
+        if (mStatus.CheckCondition(CharaStatus::COND_SILENCE)) {
+            mStatus.ClearCondition(CharaStatus::COND_SILENCE);
             EndSilence();
         }
     }
-    if (mActionMode >= 6 && mActionMode <= 12 && info.mSkill != 0 && info.mKind == 2) {
+    if (mActionMode >= ACTION_MODE_AIR_WAIT && mActionMode <= ACTION_MODE_ABSORB && info.mSkill != 0 &&
+        info.mKind == AttackInfo::KIND_EXPLOSION) {
         const db::Skill* skill = db::GetSkill(info.mSkill->mEffect.mSubSkillId);
         if (info.mAttacker != 0 && skill != 0 && skill->mId != 0 && skill->mUnk02 != 7) {
             info.mResultFlags |= 0x20000000;
@@ -439,11 +441,11 @@ void Em203GreaterDaemon::DamagedSub(AttackInfo& info) {
 }
 
 bool Em203GreaterDaemon::IsAboutToAttack() {
-    if (mActionMode == 11 && mActionState == 0) {
+    if (mActionMode == ACTION_MODE_LASER && mActionState == 0) {
         if (220.0f <= mModel.GetMotionFrame(0) && mModel.GetMotionFrame(0) <= 225.0f) {
             return true;
         }
-    } else if (mActionMode == 9 && mActionState == 1) {
+    } else if (mActionMode == ACTION_MODE_FLARE && mActionState == 1) {
         if (27.0f <= mModel.GetMotionFrame(0) && mModel.GetMotionFrame(0) <= 33.0f) {
             return true;
         }
@@ -519,7 +521,7 @@ void Em203GreaterDaemon::MoveOnCurve(const atn::Vector3* points, float rate) {
     atn::Vector3 direction(position - mPosition);
     direction.Normalize();
     atn::Vector3 rotation(atn::GetRotationFromDirection(direction));
-    if (mActionMode == 7) {
+    if (mActionMode == ACTION_MODE_FLY) {
         mFlownDistance += (position - mPosition).GetLength();
     }
     mPosition = position;
@@ -544,7 +546,7 @@ void Em203GreaterDaemon::MoveOnCurve(const atn::Vector3* points, float rate) {
     // in Em310Gargoyle::MoveOnCurve, where the tilt is given to the rotation.
     float tilt = -atn::Lerp(start, end, rate);
     tilt *= 0.8f;
-    if (mActionMode == 7) {
+    if (mActionMode == ACTION_MODE_FLY) {
         mRotation.y = atn::NormalizeAngle(atn::GetRotationFromDirection(mCenterPosition - mPosition).y) - PI / 2.0f;
     } else {
         mRotation.y = atn::NormalizeAngle(atn::GetRotationFromDirection(mCenterPosition - mPosition).y);
@@ -554,14 +556,14 @@ void Em203GreaterDaemon::MoveOnCurve(const atn::Vector3* points, float rate) {
 void Em203GreaterDaemon::UpdateTarget() {
     CharaTask* target = mTarget;
     int kind = mTargetLineType;
-    if (mActionMode == 11) {
+    if (mActionMode == ACTION_MODE_LASER) {
         if (PlayerManager::Order()->GetCharaTop()->GetAttractHate()) {
             mTargetLineType = 3;
         } else {
             mTargetLineType = 2;
         }
         mTarget = PlayerManager::Order()->GetCharaTop();
-    } else if (mActionMode == 12) {
+    } else if (mActionMode == ACTION_MODE_ABSORB) {
         mTargetLineType = 1;
         mTarget = mArganan;
     } else {
@@ -586,13 +588,13 @@ void Em203GreaterDaemon::UpdateTarget() {
 void Em203GreaterDaemon::FlyToNextPoint(int curve) {
     bool arrived = false;
     float step;
-    if (mActionMode == 7) {
+    if (mActionMode == ACTION_MODE_FLY) {
         step = 1.0f / mFlySpeed;
     } else {
         step = 1.0f / mHoverSpeed;
     }
     int route[4];  // numbers of the points: the last one, the start, the end, the next one
-    if (mActionMode == 7) {
+    if (mActionMode == ACTION_MODE_FLY) {
         int start = GameTask::Order()->GetScene()->FindMovePoint(mFlightStartPoint->mPosition, GetColliMask(), 0, 2, -1.0f, 1);
         int end = GameTask::Order()->GetScene()->FindMovePoint(mFlightEndPoint->mPosition, GetColliMask(), 0, 2, -1.0f, 1);
         route[1] = mRoutePoint;
@@ -606,7 +608,7 @@ void Em203GreaterDaemon::FlyToNextPoint(int curve) {
         if (route[3] == 0) {
             route[3] = GameTask::Order()->GetScene()->GetNextPoint(route[1], start);
         }
-    } else if (mActionMode == 8) {
+    } else if (mActionMode == ACTION_MODE_FLY_2) {
         int start = GameTask::Order()->GetScene()->FindMovePoint(mFlightStartPoint->mPosition, GetColliMask(), 0, 1, -1.0f, 1);
         int end = GameTask::Order()->GetScene()->FindMovePoint(mFlightEndPoint->mPosition, GetColliMask(), 0, 1, -1.0f, 1);
         route[1] = mRoutePoint;
@@ -749,7 +751,7 @@ void Em203GreaterDaemon::SelectGroundAction(int force) {
             if (force == 0 || mActionTimer > mGrandAttackTime) {
                 StartClaw();
             }
-        } else if ((mStatus.mCondition & 4) != 4) {
+        } else if ((mStatus.mCondition & CharaStatus::COND_SILENCE) != CharaStatus::COND_SILENCE) {
             if (mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.4f) {
                 mNextAirAction = 4;
             } else {
@@ -819,8 +821,8 @@ void Em203GreaterDaemon::UpdateFly() {
 void Em203GreaterDaemon::UpdateFlare() {
     if (mActionState == 0) {
         if (UpdateCharge() && mModel.GetMotionFrame(0) >= 28.0f) {
-            SetControlMode(6);
-            SetCtrlModeSub(0x1E);
+            SetControlMode(CONTROL_MODE_PROGRAM);
+            SetCtrlModeSub(CTRL_SUB_MAGIC);
             mActionState = 1;
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
@@ -847,8 +849,8 @@ void Em203GreaterDaemon::UpdateFlare() {
 void Em203GreaterDaemon::UpdateBreath() {
     if (mActionState == 0) {
         if (UpdateCharge() && mModel.GetMotionFrame(0) >= 28.0f) {
-            SetControlMode(6);
-            SetCtrlModeSub(0x1E);
+            SetControlMode(CONTROL_MODE_PROGRAM);
+            SetCtrlModeSub(CTRL_SUB_MAGIC);
             mActionState = 1;
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
@@ -929,8 +931,8 @@ void Em203GreaterDaemon::UpdateLaser() {
             atn::EffectManager::GetInstance()->PlayEfp(mBs014aEfp, &mModel, offset, atn::constant::VEC3_ZERO, 2.0f);
         }
         if (mModel.GetMotionFrame(0) >= 212.0f && mModel.GetMotionFrame(0) < 213.0f) {
-            SetControlMode(6);
-            SetCtrlModeSub(0x1E);
+            SetControlMode(CONTROL_MODE_PROGRAM);
+            SetCtrlModeSub(CTRL_SUB_MAGIC);
             atn::EffectManager::GetInstance()->GroupClear(this, 0, 1);
             ShootLasers();
         }
@@ -1219,8 +1221,8 @@ void Em203GreaterDaemon::UpdateSpecialBreath() {
 
 void Em203GreaterDaemon::StartAirWait() {
     ResetAction();
-    mActionMode = 6;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_AIR_WAIT;
+    SetControlMode(CONTROL_MODE_ACTION);
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
@@ -1230,8 +1232,8 @@ void Em203GreaterDaemon::StartAirWait() {
 
 void Em203GreaterDaemon::StartFly() {
     ResetAction();
-    mActionMode = 7;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_FLY;
+    SetControlMode(CONTROL_MODE_ACTION);
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
@@ -1244,10 +1246,10 @@ void Em203GreaterDaemon::StartFly() {
 }
 
 void Em203GreaterDaemon::StartFlare() {
-    mActionMode = 9;
+    mActionMode = ACTION_MODE_FLARE;
     ResetAction();
-    SetControlMode(6);
-    SetCtrlModeSub(0x1D);
+    SetControlMode(CONTROL_MODE_PROGRAM);
+    SetCtrlModeSub(CTRL_SUB_CHANT);
     mHitId = BattleTask::Order()->GetHitId();
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
@@ -1256,10 +1258,10 @@ void Em203GreaterDaemon::StartFlare() {
 }
 
 void Em203GreaterDaemon::StartBreath() {
-    mActionMode = 10;
+    mActionMode = ACTION_MODE_BREATH;
     ResetAction();
-    SetControlMode(6);
-    SetCtrlModeSub(0x1D);
+    SetControlMode(CONTROL_MODE_PROGRAM);
+    SetCtrlModeSub(CTRL_SUB_CHANT);
     mHitId = BattleTask::Order()->GetHitId();
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
@@ -1269,10 +1271,10 @@ void Em203GreaterDaemon::StartBreath() {
 }
 
 void Em203GreaterDaemon::StartLaser() {
-    mActionMode = 11;
+    mActionMode = ACTION_MODE_LASER;
     ResetAction();
-    SetControlMode(6);
-    SetCtrlModeSub(0x1D);
+    SetControlMode(CONTROL_MODE_PROGRAM);
+    SetCtrlModeSub(CTRL_SUB_CHANT);
     mHitId = BattleTask::Order()->GetHitId();
     mActionState = 0;
     mModel.SetActiveSetNum(1);
@@ -1285,10 +1287,10 @@ void Em203GreaterDaemon::StartLaser() {
 
 void Em203GreaterDaemon::StartAbsorbArganan() {
     if (mArganan != 0) {
-        mActionMode = 12;
+        mActionMode = ACTION_MODE_ABSORB;
         ResetAction();
-        SetControlMode(6);
-        SetCtrlModeSub(4);
+        SetControlMode(CONTROL_MODE_PROGRAM);
+        SetCtrlModeSub(CTRL_SUB_ATTACK);
         mHitId = BattleTask::Order()->GetHitId();
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
@@ -1301,11 +1303,11 @@ void Em203GreaterDaemon::StartAbsorbArganan() {
 }
 
 void Em203GreaterDaemon::StartTackle() {
-    mActionMode = 13;
+    mActionMode = ACTION_MODE_TACKLE;
     ResetAction();
     mGroundTimer = 0;
-    SetControlMode(6);
-    SetCtrlModeSub(4);
+    SetControlMode(CONTROL_MODE_PROGRAM);
+    SetCtrlModeSub(CTRL_SUB_ATTACK);
     mHitId = BattleTask::Order()->GetHitId();
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
@@ -1320,10 +1322,10 @@ void Em203GreaterDaemon::StartTackle() {
 }
 
 void Em203GreaterDaemon::StartClaw() {
-    mActionMode = 15;
+    mActionMode = ACTION_MODE_CLAW;
     ResetAction();
-    SetControlMode(6);
-    SetCtrlModeSub(4);
+    SetControlMode(CONTROL_MODE_PROGRAM);
+    SetCtrlModeSub(CTRL_SUB_ATTACK);
     mHitId = BattleTask::Order()->GetHitId();
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
@@ -1338,7 +1340,7 @@ void Em203GreaterDaemon::StartClaw() {
 }
 
 void Em203GreaterDaemon::StartGroundTurn() {
-    mActionMode = 16;
+    mActionMode = ACTION_MODE_GROUND_TURN;
     ResetAction();
     atn::Vector3 target(mTarget->GetPosition());
     atn::Vector3 direction(target - mPosition);
@@ -1358,10 +1360,10 @@ void Em203GreaterDaemon::StartGroundTurn() {
 }
 
 void Em203GreaterDaemon::StartSpecialBreath() {
-    mActionMode = 21;
+    mActionMode = ACTION_MODE_SPECIAL_BREATH;
     ResetAction();
-    SetControlMode(6);
-    SetCtrlModeSub(4);
+    SetControlMode(CONTROL_MODE_PROGRAM);
+    SetCtrlModeSub(CTRL_SUB_ATTACK);
     mHitId = BattleTask::Order()->GetHitId();
     mActionTimer = 0;
     mActionState = 0;
@@ -1511,7 +1513,8 @@ void Em203GreaterDaemon::StartTargetLines() {
         mUnk14A8_04 = 0;
         int no = 0;
         for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0; player = player->GetNext()) {
-            if (player->IsUnkD() && (player->mStatus.mCondition & 0x100) != 0x100 && player != mArganan) {
+            if (player->IsUnkD() && (player->mStatus.mCondition & CharaStatus::COND_SHADE) != CharaStatus::COND_SHADE &&
+                player != mArganan) {
                 StartTargetLine(player, no, true);
                 no++;
             }

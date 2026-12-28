@@ -11,7 +11,7 @@ namespace chr {
 
 ControlBreakOpen::ControlBreakOpen(CharaTask* owner, GimmickCommon* gimmick)
     : ControlBase(owner), mStep(0), mGimmick(gimmick), mRestPressCount(20) {
-    owner->mCtrlModeSub = 0x81;
+    owner->mCtrlModeSub = CharaTask::CTRL_SUB_BREAK_OPEN;
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;
     model.SetMotionWeight(0, 1.0f);

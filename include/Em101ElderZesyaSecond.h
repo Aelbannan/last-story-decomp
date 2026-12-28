@@ -20,6 +20,12 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em101ElderZesyaSecond : public EnemyTask {
 public:
+    // Values of mActionMode from 7 on. Names descriptive, from the functions that start and update them.
+    enum {
+        ACTION_MODE_CHARGE = 7, ACTION_MODE_EXPLOSION = 8, ACTION_MODE_BARRIER = 9, ACTION_MODE_WARP = 10,
+        ACTION_MODE_APPEAR = 11
+    };
+
     Em101ElderZesyaSecond(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~Em101ElderZesyaSecond();                     // slot 0  0x8025A4A4

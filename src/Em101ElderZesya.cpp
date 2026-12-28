@@ -51,7 +51,7 @@ inline void Em101ElderZesya::EndCamera(GameCamera* camera) {
 inline void Em101ElderZesya::StartWarp() {
     ResetAction();
     mActionMode = 12;
-    SetControlMode(3);
+    SetControlMode(CONTROL_MODE_ACTION);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -63,7 +63,7 @@ inline void Em101ElderZesya::StartWarp() {
 inline void Em101ElderZesya::StartBarrier() {
     ResetAction();
     mActionMode = 14;
-    SetControlMode(3);
+    SetControlMode(CONTROL_MODE_ACTION);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -73,8 +73,8 @@ inline void Em101ElderZesya::StartBarrier() {
 inline void Em101ElderZesya::StartChant() {
     ResetAction();
     mActionMode = 10;
-    SetControlMode(6);
-    mCtrlModeSub = 29;
+    SetControlMode(CONTROL_MODE_PROGRAM);
+    mCtrlModeSub = CTRL_SUB_CHANT;
     mSkill = mThunder;
     mRiseStartPosition = mPosition;
     mModel.mActiveSetNum = 1;
@@ -157,12 +157,15 @@ bool Em101ElderZesya::Query() {
         if (!IsLoading() && (mGimmick == 0 || mGimmick->IsQueriedTask()) && !mParamFile.IsLoading() &&
             !mBs007aEfp.IsLoading() && !mBs066eEfp.IsLoading() && !mBs066cEfp.IsLoading() && !mSk053aEfp.IsLoading() &&
             !mSk053bEfp.IsLoading() && !mSk053cEfp.IsLoading()) {
-            mStatus.mImmuneCondition |= 0x1C0;
-            mStatus.mImmuneCondition |= 0x10000;
-            mStatus.mImmuneCondition |= 0xC21D;
-            mStatus.mImmuneCondition |= 0x3800000;
-            mActionMode = 0;
-            SetControlMode(2);
+            mStatus.mImmuneCondition |= CharaStatus::COND_STONE | CharaStatus::COND_PARALYSIS | CharaStatus::COND_SHADE;
+            mStatus.mImmuneCondition |= CharaStatus::COND_CHARM;
+            mStatus.mImmuneCondition |= CharaStatus::COND_POISON | CharaStatus::COND_SILENCE | CharaStatus::COND_SLOW |
+                                        CharaStatus::COND_SLEEP | CharaStatus::COND_WEAK_SLOW |
+                                        CharaStatus::COND_DIZZY | CharaStatus::COND_BETOBETO;
+            mStatus.mImmuneCondition |= CharaStatus::COND_GATHERING_SLOW | CharaStatus::COND_STOP |
+                                        CharaStatus::COND_SLIP;
+            mActionMode = ACTION_MODE_NORMAL;
+            SetControlMode(CONTROL_MODE_AI);
             ReadParameter();
             mActionTimer = 100000;
             if (mGimmick != 0) {
@@ -389,7 +392,7 @@ void Em101ElderZesya::LoopExecute() {
             player->StartRestoreParalyzed();
             Battle::ApplyResult damage;
             Battle::ApplySkillChara(&damage, db::GetSkill(4010), this, player, 0, Battle::gNullFactor, 0, 0);
-            if ((player->mStatus.mCondition & 0x20) != 0x20) {
+            if ((player->mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD) {
                 player->StartGetUp();
             } else {
                 player->StartKnockdown(-player->GetFront(), -1, 0);
@@ -401,8 +404,8 @@ void Em101ElderZesya::LoopExecute() {
             mActionTimer = mWaitFrame;
             mStartPhase2 = 0;
         }
-        if (mCtrlMode == 2) {
-            SetControlMode(3);
+        if (mCtrlMode == CONTROL_MODE_AI) {
+            SetControlMode(CONTROL_MODE_ACTION);
         }
         switch (mActionMode) {
             case 7:
@@ -424,7 +427,7 @@ void Em101ElderZesya::LoopExecute() {
                     mSkillPlace.mTarget = mAIData.mTarget->mPosition;
                     ResetAction();
                     mActionMode = 11;
-                    SetControlMode(3);
+                    SetControlMode(CONTROL_MODE_ACTION);
                     mModel.mActiveSetNum = 1;
                     mModel.mMotionSets[0].mWeight = 1.0f;
                     mModel.SetMotionSpeed(0, 1.0f);
@@ -470,14 +473,14 @@ void Em101ElderZesya::LoopExecute() {
                 }
                 break;
             default:
-                if (mCtrlMode != 6) {
-                    if (mCtrlMode == 7) {
-                        SetControlMode(3);
+                if (mCtrlMode != CONTROL_MODE_PROGRAM) {
+                    if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
+                        SetControlMode(CONTROL_MODE_ACTION);
                     } else if (mActionTimer > mWaitFrame) {
                         SelectAction();
                     }
                 }
-                if (mCtrlMode != 3) {
+                if (mCtrlMode != CONTROL_MODE_ACTION) {
                     ControlAction();
                 }
                 break;
@@ -549,7 +552,7 @@ void Em101ElderZesya::UpdateDamageSphere() {
     const Barrier& barrier = mChantPoint[mChantPointIndex].mBarrier;
     mDamageSpheres[0].mRadius = mCollisionRadius;
     mDamageSpheres[0].mPosition = mPosition + mColliOffset;
-    if ((mStatus.mBaseParam.mFlags & 0x40) == 0x40) {
+    if ((mStatus.mBaseParam.mFlags & CharaParamBase::FLAG_CEILING) == CharaParamBase::FLAG_CEILING) {
         mDamageSpheres[0].mPosition.y -= mDamageSpheres[0].mRadius;
     } else {
         mDamageSpheres[0].mPosition.y += mDamageSpheres[0].mRadius;
@@ -634,8 +637,8 @@ void Em101ElderZesya::SelectAction() {
 
 void Em101ElderZesya::UpdateLightSword() {
     switch (mCtrlMode) {
-    case 6:
-        if (mCtrlModeSub == 30 && mSkill == mLightSword) {
+    case CONTROL_MODE_PROGRAM:
+        if (mCtrlModeSub == CTRL_SUB_MAGIC && mSkill == mLightSword) {
             const db::Skill* skill = mSkill;
             chr::ControlMagic* control = static_cast<chr::ControlMagic*>(mControl.get());
             bool isThrow = false;
@@ -720,8 +723,8 @@ void Em101ElderZesya::UpdateThunder() {
 void Em101ElderZesya::UpdateHighJumpAttack() {
     GameTask* game = GameTask::instance_;
     GameCamera* camera = &game->mCamera;
-    if (mCtrlMode == 6) {
-        if (mCtrlModeSub == 14) {
+    if (mCtrlMode == CONTROL_MODE_PROGRAM) {
+        if (mCtrlModeSub == CTRL_SUB_CHARGE_ATTACK) {
             atn::Vector3 position(mPosition);
             position.y += 15.0f;
             if (mCameraActive == 0) {
@@ -751,7 +754,7 @@ void Em101ElderZesya::UpdateHighJumpAttack() {
 void Em101ElderZesya::AppearAtNextPoint() {
     ResetAction();
     mActionMode = 13;
-    SetControlMode(3);
+    SetControlMode(CONTROL_MODE_ACTION);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -773,7 +776,7 @@ void Em101ElderZesya::Damaged(AttackInfo& info, int a) {
         info.mForce *= 0.0f;
         info.mResult.mKind = 3;
         info.mIsPopupShown = 0;
-        info.mEffectKind = 2;
+        info.mEffectKind = AttackInfo::EFFECT_KIND_AVOIDED;
         info.mHitEffectType = info.mSkill->mHitEffectType;
         info.mResult.mAmount = 0;
         return;
@@ -781,12 +784,12 @@ void Em101ElderZesya::Damaged(AttackInfo& info, int a) {
     if (info.mDamageSphereNo != 0) {
         const Barrier& barrier = mChantPoint[mChantPointIndex].mBarrier;
         if (barrier.mState == 0) {
-            if (info.mKind == 0) {
+            if (info.mKind == AttackInfo::KIND_ATTACK) {
                 info.mAttacker->StartGuarded(1);
                 info.mResult.mKind = 4;
                 info.mIsPopupShown = 0;
                 info.mResult.mAmount = 0;
-            } else if (info.mKind == 2 && info.mSkill->mAttributes[barrier.mElement] > 0.5f) {
+            } else if (info.mKind == AttackInfo::KIND_EXPLOSION && info.mSkill->mAttributes[barrier.mElement] > 0.5f) {
                 SetBarrierState(mChantPointIndex, 2);
                 mBarrierBreaking = 1;
                 mBarrierTimer = 0;
@@ -813,12 +816,12 @@ void Em101ElderZesya::Damaged(AttackInfo& info, int a) {
     if (info.mResult.mAmount > 0) {
         BattleTask::instance_->AddHate(mLittle, info.mAttacker, 100, -1);
     }
-    if (mCtrlMode == 6) {
-        if (mCtrlModeSub == 22 || mCtrlModeSub == 23 || mCtrlModeSub == 20) {
-            if (mCtrlModeSub == 23) {
+    if (mCtrlMode == CONTROL_MODE_PROGRAM) {
+        if (mCtrlModeSub == CTRL_SUB_DAMAGE || mCtrlModeSub == CTRL_SUB_KNOCKDOWN || mCtrlModeSub == CTRL_SUB_GUARD) {
+            if (mCtrlModeSub == CTRL_SUB_KNOCKDOWN) {
                 StartDamageReaction(mPushVelocity, -1);
             }
-            mActionMode = 0;
+            mActionMode = ACTION_MODE_NORMAL;
             ResetAction();
         }
     }

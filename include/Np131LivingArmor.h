@@ -16,6 +16,9 @@ struct NpcSetPoint;
 // The names of the members are descriptive, unless a comment says something else.
 class Np131LivingArmor : public EnemyTask {
 public:
+    // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
+    enum { ACTION_MODE_FLY_TO_GIMMICK = 6, ACTION_MODE_GIMMICK_ACTION = 7 };
+
     Np131LivingArmor(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~Np131LivingArmor();                    // slot 0  0x805460D0

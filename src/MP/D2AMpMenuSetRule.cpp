@@ -34,7 +34,7 @@ D2AMpMenuSetRule* D2AMpMenuSetRule::CreateInstance(atn::Task* parent) {
 }
 
 D2AMpMenuSetRule::D2AMpMenuSetRule(atn::Task* parent)
-    : atn::Task(parent), mState(0), mPrevState(0), mSkipExecute(0), mCursor(0), mMode(0) {
+    : atn::Task(parent), mState(STATE_NONE), mPrevState(0), mSkipExecute(0), mCursor(0), mMode(0) {
     mRuleBase = atn::D2A_Task::SetTask(this, "/data/d2anime/online_rule_base.d2a", 0);
     mLayouts.push_back(mRuleBase);
     mInfoBack = atn::D2A_Task::SetTask(this, "/data/d2anime/online_info_back.d2a", 0);
@@ -77,7 +77,7 @@ bool D2AMpMenuSetRule::Query() {
             float width = atn::Font::instance_->GetFontSizeUnicode(16.0f, var->GetValue(0, 0).c_str(), true, 1, 0.0f);
             mInfoBack->GetVars().SetVariablePos("pos0017", 590.0f - width, 0);
         }
-        mState = 5;
+        mState = STATE_END;
         mPrevState = 5;
         return true;
     }
@@ -95,7 +95,7 @@ void D2AMpMenuSetRule::SetState(int state) {
             gD2ACommonDialog->HideLayouts();
         }
         switch (mState) {
-        case 1:
+        case STATE_START:
             OnOpen();
             atn::D2A_Task::Play(mRuleBase, 1.0f, 0);
             atn::D2A_Task::Play(mInfoBack, 1.0f, 0);
@@ -106,21 +106,21 @@ void D2AMpMenuSetRule::SetState(int state) {
             mInfoBack->GetVars().SetVariablePos("pos0017", -200.0f, 4);
             gMenuCommonTask->SetHelpOffset(-100.0f);
             break;
-        case 2:
+        case STATE_SELECT:
             mCursor = cursor;
             break;
-        case 3:
+        case STATE_RESET:
             gD2ACommonDialog->OpenYesNo(0, 1.0f, 1, 0);
             gD2ACommonDialog->ShowLayouts();
             gD2ACommonDialog->SetTextLine(gGameTextList->GetText(446), 0);
             mCursor = cursor;
             break;
-        case 4:
+        case STATE_CLOSE:
             OnClose();
             atn::D2A_Task::Play(mRuleBase, -1.0f, 0);
             atn::D2A_Task::Play(mInfoBack, -1.0f, 0);
             break;
-        case 5:
+        case STATE_END:
             ApplyRule(0);
             break;
         }
@@ -136,7 +136,7 @@ void D2AMpMenuSetRule::OnClose() {
 // Waits until the menu has opened.
 void D2AMpMenuSetRule::UpdateStart() {
     if (mRuleBase->GetTimer() >= 10.0f) {
-        SetState(2);
+        SetState(STATE_SELECT);
     }
     PlaceRuleLists();
 }
@@ -147,28 +147,28 @@ void D2AMpMenuSetRule::LoopExecute() {
         return;
     }
     switch (mState) {
-    case 1:
+    case STATE_START:
         UpdateStart();
         break;
-    case 2:
+    case STATE_SELECT:
         UpdateSelect();
         break;
-    case 6:
+    case STATE_WAIT:
         UpdateSelect();
         break;
-    case 3:
-        if (gD2ACommonDialog->mState != 0) {
+    case STATE_RESET:
+        if (gD2ACommonDialog->mState != D2ACommonDialog::STATE_CLOSED) {
             if (gD2ACommonDialog->IsYesAnswered()) {
                 ResetRule();
-                SetState(2);
+                SetState(STATE_SELECT);
             } else if (gD2ACommonDialog->IsNoAnswered()) {
-                SetState(2);
+                SetState(STATE_SELECT);
             }
         }
         break;
-    case 4:
+    case STATE_CLOSE:
         if (mRuleBase->GetTimer() == 0.0f) {
-            SetState(5);
+            SetState(STATE_END);
         }
         break;
     }
@@ -228,9 +228,9 @@ int D2AMpMenuSetRule::GetInput(int count) {
 
 void D2AMpMenuSetRule::UpdateSelect() {
     atn::Pad* pad = GetMenuPad();
-    if (mState == 6) {
+    if (mState == STATE_WAIT) {
         if (!gManager2->IsHost() || gManager2->CheckLocalPlayer(0) == 1) {
-            SetState(4);
+            SetState(STATE_CLOSE);
         }
     } else {
         int count;
@@ -245,10 +245,10 @@ void D2AMpMenuSetRule::UpdateSelect() {
             if (gManager2->IsHost() == 1) {
                 gManager2->SendLocalPlayer(0);
             }
-            SetState(6);
+            SetState(STATE_WAIT);
         } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_12)) {
             PlaySystemSe(1);
-            SetState(3);
+            SetState(STATE_RESET);
         }
     }
     PlaceRuleLists();
@@ -282,16 +282,17 @@ void D2AMpMenuSetRule::SetRuleTexts(int item, int before, int after, int directi
 void D2AMpMenuSetRule::Draw() {
     mLayouts.SetFlag4();
     switch (mState) {
-    case 1:
-    case 2:
-    case 3:
-    case 6:
+    case STATE_START:
+    case STATE_SELECT:
+    case STATE_RESET:
+    case STATE_WAIT:
         mRuleBase->ClearFlag4();
         mInfoBack->ClearFlag4();
         for (int i = 0; i < ITEM_COUNT; i++) {
             mRuleList[i]->ClearFlag4();
         }
-        if (gMenuCommonTask != 0 && gD2ACommonDialog->mState == 0 && mState == 2) {
+        if (gMenuCommonTask != 0 && gD2ACommonDialog->mState == D2ACommonDialog::STATE_CLOSED &&
+            mState == STATE_SELECT) {
             atn::D2ARect rect;
             rect = mRuleList[mCursor]->GetRect("cursor_point(1)");
             rect.mField10 = -10.0f;
@@ -303,7 +304,7 @@ void D2AMpMenuSetRule::Draw() {
             gMenuCommonTask->SetHelp(gMpText->GetText(mCursor + 211), 0);
         }
         break;
-    case 4:
+    case STATE_CLOSE:
         OnClose();
         mLayouts.ClearFlag4();
         break;

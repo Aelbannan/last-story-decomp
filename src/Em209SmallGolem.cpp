@@ -42,11 +42,11 @@ Em209SmallGolem::Em209SmallGolem(atn::Task* parent, const gs::NpcSetPoint* point
       mAttackInterval(60), mNeedleInterval(150),
       mDefaultParam(0), mFriendsParam(0), mCanRevive(false), mEnemyReboot(false), mWakeUpPlayer(0),
       mDebugDisp(0) {
-    GetStatus()->mBaseParam.SetParamFlag(0x10);
-    GetStatus()->mBaseParam.SetParamFlag(2);
-    GetStatus()->mBaseParam.SetParamFlag(8);
-    GetStatus()->mBaseParam.SetParamFlag(0x20);
-    mStatus.mImmuneCondition |= 0x40;
+    GetStatus()->mBaseParam.SetParamFlag(CharaParamBase::FLAG_NO_GUARD_MOTION);
+    GetStatus()->mBaseParam.SetParamFlag(CharaParamBase::FLAG_NO_KYORO);
+    GetStatus()->mBaseParam.SetParamFlag(CharaParamBase::FLAG_NO_OTTOTTO);
+    GetStatus()->mBaseParam.SetParamFlag(CharaParamBase::FLAG_NO_FALL);
+    mStatus.mImmuneCondition |= CharaStatus::COND_STONE;
     Event::String path("database/chara/special/");
     Event::String name("db_last_cocoon.csv");
     Event::String data(point->mUserData);
@@ -73,8 +73,10 @@ bool Em209SmallGolem::Query() {
         folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
         folder->AddColorRGB("StoneColor", &mStoneColor, 0.0f, 1.0f, 0.01f, 0, 0);
         mDefaultParam = mParam;
-        mStatus.mImmuneCondition |= 0xC2D8;
-        mStatus.mImmuneCondition |= 0x3800000;
+        mStatus.mImmuneCondition |= CharaStatus::COND_SLOW | CharaStatus::COND_SLEEP | CharaStatus::COND_STONE |
+                                    CharaStatus::COND_PARALYSIS | CharaStatus::COND_WEAK_SLOW |
+                                    CharaStatus::COND_DIZZY | CharaStatus::COND_BETOBETO;
+        mStatus.mImmuneCondition |= CharaStatus::COND_GATHERING_SLOW | CharaStatus::COND_STOP | CharaStatus::COND_SLIP;
         if (mParamFile.GetBuffer() != 0) {
             atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
             do {
@@ -111,14 +113,14 @@ bool Em209SmallGolem::Query() {
 
 void Em209SmallGolem::StartWait() {
     ResetCounter();
-    mActionMode = 0;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_NORMAL;
+    SetControlMode(CONTROL_MODE_ACTION);
 }
 
 void Em209SmallGolem::StartRevive(CharaTask* chara) {
     ResetCounter();
-    mActionMode = 7;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_REVIVE;
+    SetControlMode(CONTROL_MODE_ACTION);
     StartMotion(333, 0);
     PlayModelEfp();
     mColliCapsule.SetFlags(1);
@@ -137,12 +139,12 @@ inline void Em209SmallGolem::ControlAppear() {
 
 void Em209SmallGolem::LoopExecute() {
     mTarget = mAIData.mTarget;
-    if (IsUnkI() && mCanRevive && mActionMode == 2 && GameTask::instance_->GetLocalFlag(201) == 1) {
+    if (IsUnkI() && mCanRevive && mActionMode == ACTION_MODE_DEAD && GameTask::instance_->GetLocalFlag(201) == 1) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         float distance = (mPosition - player->mPosition).GetLength();
         if (mEnemyReboot && GameTask::instance_->GetLocalFlag(200) == 1) {
             StartRevive(0);
-        } else if (distance < 50.0f && player->IsNormalMode(0) && player->mCtrlMode != 6) {
+        } else if (distance < 50.0f && player->IsNormalMode(0) && player->mCtrlMode != CONTROL_MODE_PROGRAM) {
             if (GameUI::instance_ != 0) {
                 GameUI::instance_->mButtonRHelp = GameUI::Unk764(6, 20);
             }
@@ -157,27 +159,27 @@ void Em209SmallGolem::LoopExecute() {
     }
     mActionTimer++;
     if (mAIData.mBattleMode == 0 || mTarget == 0) {
-        SetControlMode(3);
-        if (mActionMode == 7) {
+        SetControlMode(CONTROL_MODE_ACTION);
+        if (mActionMode == ACTION_MODE_REVIVE) {
             UpdateGetUp();
-        } else if (mActionMode == 6) {
+        } else if (mActionMode == ACTION_MODE_NEEDLE) {
             ControlNeedle();
-        } else if (mActionMode == 2) {
+        } else if (mActionMode == ACTION_MODE_DEAD) {
             ControlDead();
-        } else if (mActionMode == 8) {
-            mActionMode = 0;
+        } else if (mActionMode == ACTION_MODE_NORMAL_ATTACK) {
+            mActionMode = ACTION_MODE_NORMAL;
         } else {
             UpdateMove();
         }
     } else if (mTarget != 0) {
         switch (mActionMode) {
-        case 6:
+        case ACTION_MODE_NEEDLE:
             ControlNeedle();
             break;
-        case 7:
+        case ACTION_MODE_REVIVE:
             UpdateGetUp();
             break;
-        case 8:
+        case ACTION_MODE_NORMAL_ATTACK:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 StartWait();
             }
@@ -192,28 +194,28 @@ void Em209SmallGolem::LoopExecute() {
                 atn::DrawHelper::instance_->DrawLineSphere(mPosition, radius, 0.0f, 0xFFFF0000);
             }
             break;
-        case 9:
+        case ACTION_MODE_APPEAR:
             ControlAppear();
             break;
-        case 10:
+        case ACTION_MODE_APPEAR_END:
             if (mActionTimer > 1) {
                 StartWait();
             }
             break;
-        case 2:
+        case ACTION_MODE_DEAD:
             ControlDead();
             break;
         default:
-            if (mCtrlMode != 6) {
+            if (mCtrlMode != CONTROL_MODE_PROGRAM) {
                 if (mAIType == 0) {
-                    SetControlMode(3);
+                    SetControlMode(CONTROL_MODE_ACTION);
                     MoveToChara(mTarget, -1.0f, 0);
                 } else if (mAIType == 1) {
-                    SetControlMode(9);
+                    SetControlMode(CONTROL_MODE_MOTION);
                 }
             }
             UpdateMove();
-            if (mCtrlMode != 6) {
+            if (mCtrlMode != CONTROL_MODE_PROGRAM) {
                 SelectAttack();
             }
             break;
@@ -247,7 +249,7 @@ void Em209SmallGolem::Draw() {
 }
 
 void Em209SmallGolem::Damaged(AttackInfo& info, int a) {
-    if (mActionMode == 7) {
+    if (mActionMode == ACTION_MODE_REVIVE) {
         info.mResult.mKind = 0;
         info.mResult.mAmount = 0;
         info.mResult.mUnk08 = 0;
@@ -271,8 +273,8 @@ void Em209SmallGolem::Damaged(AttackInfo& info, int a) {
 }
 
 void Em209SmallGolem::DamagedSub(AttackInfo& info) {
-    if (mCtrlMode == 6 && (mCtrlModeSub == 0x16 || mCtrlModeSub == 0x17)) {
-        mActionMode = 0;
+    if (mCtrlMode == CONTROL_MODE_PROGRAM && (mCtrlModeSub == CTRL_SUB_DAMAGE || mCtrlModeSub == CTRL_SUB_KNOCKDOWN)) {
+        mActionMode = ACTION_MODE_NORMAL;
     }
     if (IsUnkI()) {
         StartDead();
@@ -327,8 +329,8 @@ void Em209SmallGolem::UpdateDamageSphere() {
 
 inline void Em209SmallGolem::Appear(const atn::Vector3& position, const atn::Vector3& offset) {
     ResetCounter();
-    mActionMode = 9;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_APPEAR;
+    SetControlMode(CONTROL_MODE_ACTION);
     StartMotion(20, 1);
     mAppearStart = position;
     mAppearEnd = position + offset;
@@ -341,8 +343,8 @@ void Em209SmallGolem::StartAppear(const atn::Vector3& position, const atn::Vecto
 
 void Em209SmallGolem::StartAppearEnd(int a, float b) {
     ResetCounter();
-    mActionMode = 10;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_APPEAR_END;
+    SetControlMode(CONTROL_MODE_ACTION);
 }
 
 void Em209SmallGolem::UpdateCollision() {
@@ -362,7 +364,7 @@ void Em209SmallGolem::UpdateMove() {
     float speed = 0.0f;
     float rate = 1.0f;
     atn::Vector3 rotation = mRotation;
-    if (mCtrlMode == 7) {
+    if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         atn::Vector3 distance = mTarget->mPosition - mPosition;
         atn::Vector3 direction = distance.GetNormalize();
         distance.y = 0.0f;
@@ -372,9 +374,9 @@ void Em209SmallGolem::UpdateMove() {
             speed = direction.GetLength();
         }
         rotation = atn::GetRotationFromDirection(direction);
-    } else if (mCtrlMode == 9) {
+    } else if (mCtrlMode == CONTROL_MODE_MOTION) {
         StartMotion(2, 1);
-    } else if (mCtrlMode == 6) {
+    } else if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         UpdateProgramControl();
         return;
     }
@@ -383,8 +385,8 @@ void Em209SmallGolem::UpdateMove() {
 
 void Em209SmallGolem::StartAttack() {
     ResetCounter();
-    mActionMode = 8;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_NORMAL_ATTACK;
+    SetControlMode(CONTROL_MODE_ACTION);
     StartMotion(319, 0);
     atn::Vector3 direction = mTarget->mPosition - mPosition;
     direction.y = 0.0f;
@@ -427,7 +429,7 @@ void Em209SmallGolem::ControlNeedle() {
 
 void Em209SmallGolem::UpdateGetUp() {
     bool enemy = true;
-    if (mWakeUpPlayer != 0 && mWakeUpPlayer->mType != 2) {
+    if (mWakeUpPlayer != 0 && mWakeUpPlayer->mType != TYPE_ENEMY) {
         enemy = false;
     }
     float rate = mModel.GetMotionFrame(0) / mModel.GetMotionEndFrame(0);
@@ -484,8 +486,8 @@ void Em209SmallGolem::ResetCounter() {
 
 void Em209SmallGolem::StartNeedle() {
     ResetCounter();
-    mActionMode = 6;
-    SetControlMode(3);
+    mActionMode = ACTION_MODE_NEEDLE;
+    SetControlMode(CONTROL_MODE_ACTION);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);

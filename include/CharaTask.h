@@ -221,9 +221,166 @@ public:
     virtual float GetKagenuiCameraAddScale() const { return (GetConditionEffScale() - 1.0f) * 0.5f; }  // slot 53 0x800EF270
     virtual float GetKagenuiTargetRotate(const atn::Vector3& direction) const { return atn::GetRotationFromDirection(direction).y; }  // slot 54 0x800EF080
 
+    // Values of mCtrlModeSub while mCtrlMode is CONTROL_MODE_PROGRAM: what the control object does. The names follow
+    // the classes of chr/ (names from the RTTI) whose constructors set the value; several classes can share one.
+    enum {
+        CTRL_SUB_SWAT_TURN = 0,                 // ControlSwatTurn
+        CTRL_SUB_COVER_SLIP = 1,                // ControlCoverSlip
+        CTRL_SUB_DIVE = 2,                      // ControlDive, ControlBackStep, ControlWarp, ControlDiveIntoWater
+        CTRL_SUB_MOUNTLE = 3,                   // ControlMountle
+        CTRL_SUB_ATTACK = 4,                    // ControlAttack
+        CTRL_SUB_ATTACK_NEXT = 5,               // ControlAttackNext
+        CTRL_SUB_DASH_ATTACK = 6,               // ControlDashAttack
+        CTRL_SUB_JUMP_ATTACK = 7,               // ControlJumpAttack, ControlJumpAttack2
+        CTRL_SUB_SWAP_ATTACK = 8,               // ControlSwapAttack
+        CTRL_SUB_MULTI_ATTACK = 9,              // ControlMultiAttack, ControlSideWallAttack
+        CTRL_SUB_GUARD_COUNTER = 10,            // ControlGuardCounter
+        CTRL_SUB_WALL_SLASH = 11,               // ControlWallSlash
+        CTRL_SUB_ATTACK_SETUP = 12,             // ControlAttackSetup
+        CTRL_SUB_CHARGE = 13,                   // ControlCharge
+        CTRL_SUB_CHARGE_ATTACK = 14,            // ControlChargeAttack, HighJumpAttack, QuarkSeirenAttack, ZanTackle
+        CTRL_SUB_WALL_UP = 15,                  // ControlWallUp
+        CTRL_SUB_WALL_DOWN = 16,                // ControlWallDown
+        CTRL_SUB_CAUGHT = 17,                   // ControlCaught
+        CTRL_SUB_RELEASE = 19,                  // ControlRelease
+        CTRL_SUB_GUARD = 20,                    // ControlGuard
+        CTRL_SUB_GUARDED = 21,                  // ControlGuarded
+        CTRL_SUB_DAMAGE = 22,                   // ControlDamage, ControlGuarded
+        CTRL_SUB_KNOCKDOWN = 23,                // ControlKnockdown
+        CTRL_SUB_DUCK_UNDER_A = 24,             // ControlDuckUnderA
+        CTRL_SUB_DUCK_UNDER_B = 25,             // ControlDuckUnderB
+        CTRL_SUB_DUCK_JOIST = 26,               // ControlDuckJoist
+        CTRL_SUB_GET_UP = 27,                   // ControlGetUp
+        CTRL_SUB_REVIVAL = 28,                  // ControlRevival, ControlRevivalSkelton
+        CTRL_SUB_CHANT = 29,                    // ControlChant
+        CTRL_SUB_MAGIC = 30,                    // ControlMagic
+        CTRL_SUB_MAGIC_END = 31,                // ControlMagicEnd
+        CTRL_SUB_CANNON_LIFT = 32,              // ControlCannonLift
+        CTRL_SUB_CANNON_TARGET = 33,            // ControlCannonTarget
+        CTRL_SUB_CANNON_THROW = 34,             // ControlCannonThrow
+        CTRL_SUB_APPEAR = 35,                   // ControlAppear, ControlAppearSkelton, ControlAppearCoffin
+        CTRL_SUB_APPEAR_END = 36,               // ControlAppearEnd
+        CTRL_SUB_USE_SKILL = 37,                // ControlUseSkill
+        CTRL_SUB_ONE_MOTION = 39,               // ControlOneMotion, ControlOneMotionTarget, ControlOneMotionTransition
+        CTRL_SUB_ALLEY_WAY = 40,                // ControlAlleyWay
+        CTRL_SUB_CONSTRICT = 41,                // ControlConstrict
+        CTRL_SUB_BUMP_HEAD = 42,                // ControlBumpHead
+        CTRL_SUB_STEP_ON = 43,                  // ControlStepOn
+        CTRL_SUB_THROUGH_ROPE = 44,             // ControlThroughRope
+        CTRL_SUB_JUMP = 45,                     // ControlJump, ControlGuardMountle, ControlWallMountle
+        CTRL_SUB_ATTRACT_HATE = 46,             // ControlAttractHateCharge
+        CTRL_SUB_DETECT = 47,                   // ControlDetect, ControlDetectHateAtt
+        CTRL_SUB_STONE = 48,                    // ControlCdnStone
+        CTRL_SUB_RESTORE_STONE = 49,            // ControlCdnRestoreStone
+        CTRL_SUB_PARALYZED = 50,                // ControlCdnParalyzed
+        CTRL_SUB_RESTORE_PARALYZED = 51,        // ControlCdnRestoreParalyzed
+        CTRL_SUB_BETRAY_SHADE = 52,             // ControlCdnBetray, with COND_SHADE
+        CTRL_SUB_BETRAY_CHARM = 53,             // ControlCdnBetray, with COND_CHARM
+        CTRL_SUB_PIYO = 54,                     // ControlCdnPiyo
+        CTRL_SUB_RESTORE_PIYO = 55,             // ControlCdnRestorePiyo
+        CTRL_SUB_PSYCHO = 56,                   // ControlCdnPsycho
+        CTRL_SUB_RESTORE_PSYCHO = 57,           // ControlCdnRestorePsycho
+        CTRL_SUB_CLIFFHANG = 58,                // ControlCliffhang
+        CTRL_SUB_FALL_DEAD = 59,                // ControlFallDead
+        CTRL_SUB_SITTING = 61,                  // ControlSitting
+        CTRL_SUB_SWAP_POS = 63,                 // ControlSwapPos
+        CTRL_SUB_AVOID = 64,                    // ControlAvoid
+        CTRL_SUB_ABSORBED = 65,                 // ControlAbsorbed
+        CTRL_SUB_PUSHED_DOWN = 68,              // ControlPushedDown
+        CTRL_SUB_PUSHED_AVOID = 69,             // ControlPushedAvoid
+        CTRL_SUB_STOOL = 71,                    // ControlStool
+        CTRL_SUB_THRUST = 75,                   // ControlThrust
+        CTRL_SUB_THRUST_FOR_CRAB = 76,          // ControlThrustForCrab
+        CTRL_SUB_THRUST_FOR_KRAKEN = 77,        // ControlThrustForKraken
+        CTRL_SUB_THRUST_FOR_COCOON = 79,        // ControlThrustForCocoon
+        CTRL_SUB_THRUST_FOR_GHOUL = 81,         // ControlThrustForGhoul
+        CTRL_SUB_STICK_BY_QUARK = 83,           // ControlStickByQuark
+        CTRL_SUB_LADDER = 84,                   // ControlLadder
+        CTRL_SUB_STAGGER = 85,                  // ControlStagger
+        CTRL_SUB_TURN_QUADRUPED = 86,           // ControlTurnQuadruped
+        CTRL_SUB_DRAGGING_START = 87,           // ControlDraggingStart
+        CTRL_SUB_DRAGGED_START = 88,            // ControlDraggedStart
+        CTRL_SUB_DRAGGED = 89,                  // ControlDragged
+        CTRL_SUB_DROP_DOWN = 90,                // ControlDropDown
+        CTRL_SUB_COFFIN_OPENING = 91,           // ControlGmkCoffinOpening
+        CTRL_SUB_COFFIN_OPEN = 92,              // ControlGmkCoffinOpen
+        CTRL_SUB_COFFIN_GET_UP = 93,            // ControlGmkCoffinGetUp
+        CTRL_SUB_TRAP_BAT = 94,                 // ControlGmkTrapBat
+        CTRL_SUB_BREAK_ARMOR = 95,              // ControlGmkBreakArmor
+        CTRL_SUB_LOOK_AROUND = 96,              // ControlLookAround
+        CTRL_SUB_OTTOTTO = 97,                  // ControlOttotto
+        CTRL_SUB_SHOOT = 98,                    // ControlShoot
+        CTRL_SUB_SLIP = 99,                     // ControlSlip
+        CTRL_SUB_CHASE_CAUGHT = 100,            // ControlChaseCaught
+        CTRL_SUB_CHASE_HELD = 101,              // ControlChaseHeld
+        CTRL_SUB_CHASE_RELEASE = 102,           // ControlChaseRelease
+        CTRL_SUB_CHASE_ASSIST = 103,            // ControlChaseAssist
+        CTRL_SUB_CHASE_FOLLOW = 104,            // ControlChaseFollow
+        CTRL_SUB_CHASE_HOLD = 105,              // ControlChaseHold, ControlChaseCatch, ControlChaseReleased
+        CTRL_SUB_SLEEP = 106,                   // ControlCdnSleep
+        CTRL_SUB_RESTORE_SLEEP = 107,           // ControlCdnRestoreSleep
+        CTRL_SUB_CLIMB_DECK = 108,              // ControlClimbDeck
+        CTRL_SUB_MAT_HOLD = 110,                // ControlMatHold, ControlMatHoldPre
+        CTRL_SUB_MAT_HOLD_DAMAGE = 111,         // ControlMatHoldDamage
+        CTRL_SUB_MAT_HOLD_RELEASE = 112,        // ControlMatHoldRelease
+        CTRL_SUB_THROWN = 113,                  // ControlThrown, CaughtSkelton, ThrownSkelton, ThrownBreakSkelton
+        CTRL_SUB_THROWN_AWAY = 114,             // ControlThrownAway
+        CTRL_SUB_THROWN_AVOID = 115,            // ControlThrownAvoid
+        CTRL_SUB_THREAD_CATCH = 116,            // ControlThreadCatch
+        CTRL_SUB_THREAD_CATCH_2 = 117,          // ControlThreadCatch, second part
+        CTRL_SUB_THREAD_DEAD = 118,             // ControlThreadDead
+        CTRL_SUB_THREAD_RELEASE = 119,          // ControlThreadRelease
+        CTRL_SUB_CRAWLING = 120,                // ControlCrawling
+        CTRL_SUB_RIDE = 121,                    // ControlRide
+        CTRL_SUB_BOUND_SHADE = 122,             // ControlBoundShade
+        CTRL_SUB_JUMP_AT = 123,                 // ControlJumpAt
+        CTRL_SUB_GRAPPLE = 124,                 // ControlGrapple
+        CTRL_SUB_GRAPPLED = 125,                // ControlGrappled
+        CTRL_SUB_GRAPPLE_THROWN = 126,          // ControlGrappleThrown
+        CTRL_SUB_GRAPPLED_THROW = 127,          // ControlGrappledThrow
+        CTRL_SUB_HIT_BACK_BULLET = 128,         // ControlHitBackBullet
+        CTRL_SUB_BREAK_OPEN = 129,              // ControlBreakOpen
+        CTRL_SUB_ABSORBED_HP = 130,             // ControlAbsorbedHP
+        CTRL_SUB_ABSORBED_HP_RELEASED = 131,    // ControlAbsorbedHPReleased
+        CTRL_SUB_OVERDRIVE = 132,               // ControlOverdrive
+        CTRL_SUB_CLIFFHANG_ZAN_GURG = 133,      // ControlCliffhangZanGurg
+        CTRL_SUB_END_CLIFFHANG_ZAN_GURG = 134,  // ControlEndCliffhangZanGurg
+        CTRL_SUB_STICK_ZAN_GURG_STAND = 135,    // ControlStickZanGurgStand
+        CTRL_SUB_STICK_ZAN_GURG_CLIFF = 136,    // ControlStickZanGurgCliff
+        CTRL_SUB_THRUST_FOR_QUARK_STAND = 137,  // ControlThrustForQuarkStand
+        CTRL_SUB_RIDE_BEAST = 138,              // ControlRideBeast
+        CTRL_SUB_REFLECT_LASER = 140,           // ControlReflectLaser
+        CTRL_SUB_ATTACK_LAST_ONE = 141,         // ControlAttackLastOne
+        CTRL_SUB_DAMAGE_LAST_ONE = 142,         // ControlDamageLastOne
+    };
+    // Values of mActionMode, names descriptive from BattleCharaTask::ExecNextAction and ControlButtons (which ends the
+    // conditions stone and paralysis for 3 and 4; nothing sets these two). The enemies have more of them, from 6 on.
+    enum {
+        ACTION_MODE_NORMAL = 0,
+        ACTION_MODE_ATTACK = 1,
+        ACTION_MODE_DEAD = 2,          // ControlDead
+        ACTION_MODE_STONE = 3,
+        ACTION_MODE_PARALYZED = 4,
+        ACTION_MODE_ATTACK_SETUP = 5   // chr::ControlAttackSetup
+    };
+    // Values of mType, names descriptive: from the constructors of the classes (NpcTask, EnemyTask, GmkChara) and from
+    // PlayerManager and GameScene, which make a PlayerTask of both kinds. 4 only appears in IsUnkF, together with 1.
+    enum { TYPE_PLAYER = 0, TYPE_NPC = 1, TYPE_ENEMY = 2, TYPE_FRIEND = 3, TYPE_GIMMICK = 5 };
     // Name and scope from the RTTI at 0x80190728 (boost::_bi::value<CharaTask::CONTROL_MODE>);
-    // the enumerator names are unknown.
-    enum CONTROL_MODE { CONTROL_MODE_2 = 2 };
+    // the enumerator names are descriptive. Values of mCtrlMode, debug label "ctrlMode" (0 to 10).
+    enum CONTROL_MODE {
+        CONTROL_MODE_NONE = 0,         // stands still
+        CONTROL_MODE_PLAYER = 1,       // the stick and the buttons
+        CONTROL_MODE_AI = 2,           // the scripts of AIManager
+        CONTROL_MODE_ACTION = 3,       // the actions of the class itself (mActionMode), only enemies
+        CONTROL_MODE_QUADRUPED = 4,    // QuadrupedTask, in place of CONTROL_MODE_AI
+        CONTROL_MODE_LOCK = 5,         // the player stands still during a message or a choice
+        CONTROL_MODE_PROGRAM = 6,      // mControl, see mCtrlModeSub
+        CONTROL_MODE_POINT_MOVE = 7,   // mPointMove
+        CONTROL_MODE_EVENT = 8,        // Event::Actor
+        CONTROL_MODE_MOTION = 9,       // stands still and keeps the motion that somebody has set
+        CONTROL_MODE_AUGUR = 10        // gmk::Augur, not even the movement is calculated
+    };
     // Motions along the edge of a wall (0x80141674): plain numbers would give other code. The names are unknown.
     enum { MOTION_439 = 439, MOTION_440 = 440 };
 
@@ -598,7 +755,7 @@ public:
     const atn::Vector3& GetDirection() const { return mRotation; }  // 0x8012A1B8
     CharaSightControl& GetSightControl() { return mSightControl; }  // 0x80373094, name descriptive
     chr::ControlBase* fn_80318F90() const { return mControl.get(); }  // 0x80318F90
-    bool IsPlayer() const { return mType == 0; }                    // 0x800F7F80
+    bool IsPlayer() const { return mType == TYPE_PLAYER; }                    // 0x800F7F80
 
     // Weak functions in the game, names unknown or descriptive.
     atn::Vector3 GetFront() const {  // 0x8014052C, name descriptive: direction that the character looks in
@@ -608,7 +765,7 @@ public:
     }
     int GetType() const { return mType; }
     bool HasPoint() const { return mPathIndex >= 0 && mPathEnabled; }  // descriptive name, inlined in 0x8011CD84
-    bool IsUnkF() const { return mType == 1 || mType == 4; }    // 0x800F7F60
+    bool IsUnkF() const { return mType == TYPE_NPC || mType == 4; }    // 0x800F7F60
     int GetAttractHate() const { return mAttractHate; }           // 0x800F5300
     unsigned int GetBoss() const { return mBoss; }           // 0x803D70A8
     int GetUnk12A4_02() const { return mUnk12A4_02; }           // inlined at 0x80246DA4 and 0x802474D8
@@ -620,7 +777,7 @@ public:
     int GetStoneTime() const { return mStoneTime; }                   // 0x805ABD70
     // The part of the timer mStoneTime that is over. Inlined in 0x80189B28 (order of the constants), descriptive name.
     float GetStoneTimeRate() const { return 1.0f - (float)mStoneTime / (float)mStoneTimeMax; }
-    bool IsUnkG() const { return mType == 2; }                  // 0x8013A158
+    bool IsUnkG() const { return mType == TYPE_ENEMY; }                  // 0x8013A158
     CharaTask* GetLookTarget() const { return mLookTarget; }            // 0x8013C478
     int GetHide() const { return mHide; }           // 0x8013C3A8
     // Inlined in BattleTask::Throw (0x800F8574), descriptive name.
@@ -666,10 +823,10 @@ public:
     void SetUnk12A7_10(int a) { mUnk12A7_10 = a; }                     // 0x801C1050
     void SetLookTarget(CharaTask* target) { mLookTarget = target; }            // 0x8013C470
     bool IsUnkM() const { return GetHide() && mHideSide != 0; }    // inlined in 0x80151448 and 0x801829B4
-    bool IsUnkL() const { return mType == 3; }                         // 0x80140518
+    bool IsUnkL() const { return mType == TYPE_FRIEND; }                         // 0x80140518
     bool IsUnkN() const {
         bool result = true;
-        if (mType != 0 && mBoss != 1) {
+        if (mType != TYPE_PLAYER && mBoss != 1) {
             result = false;
         }
         return result;
@@ -790,11 +947,14 @@ public:
                             push.z * MIN(1.0f, (1.0f - 0.8f) * step));
     }
     bool IsUnkA() const { return !IsFreezeTask() && !IsDeletedTask(); }
-    bool IsUnkI() const { return (mStatus.mCondition & 0x20) == 0x20; }  // condition 5
+    // condition 5
+    bool IsUnkI() const {
+        return (mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD;
+    }
     bool IsUnkB() const { return IsUnkA() && !IsUnkI(); }
     int IsUnkQ() const { return IsFreezeTask() || IsDeletedTask(); }  // inlined in 0x8056B3D8
     bool IsUnkJ() const { return (mUnk54C & 0x2000) == 0x2000; }  // set when the HP is used up (0x803112F8)
-    int IsUnkC() const { return mCtrlMode == 6 && mCtrlModeSub == 0x1C; }
+    int IsUnkC() const { return mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_REVIVAL; }
     // Inlined in 0x803A4568, the name is descriptive. The version that is not const uses the operator[] at 0x80339F24:
     // it stands in front of SetUnkJ behind EnemyQuarkSecond::LoopExecute, so a header mentions it before.
     const EquipItemData* GetProtector(int index) const { return index < (int)mProtectors.size() ? mProtectors[index] : 0; }
@@ -816,7 +976,9 @@ public:
     bool IsUnkD() const { return IsUnkB() && !IsUnkC(); }  // 0x8013C480 where it is not inlined
     // The same check through IsUnkQ, inlined in 0x8041BAC0, 0x80417F40, 0x805AE5EC and 0x80258CE4: the code differs from IsUnkD.
     // The name is descriptive.
-    bool IsAlive() const { return !IsUnkQ() && (mStatus.mCondition & 0x20) != 0x20 && !IsUnkC(); }
+    bool IsAlive() const {
+        return !IsUnkQ() && (mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD && !IsUnkC();
+    }
 
     // The same check as IsUnkD, but both task flags are tested directly. Inlined twice in 0x80548E74; the names are
     // descriptive.

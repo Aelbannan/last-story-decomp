@@ -111,10 +111,13 @@ bool EnemyQuarkSecond::Query() {
         AddUnk54C(0x200);
         SetTurnRate(0.03f);
         mModel.SetHipsOffset("hips", 4.3f, "em211");
-        mStatus.mImmuneCondition |= 0x1C0;
-        mStatus.mImmuneCondition |= 0x10015;
-        mStatus.mImmuneCondition |= 0x40C208;
-        mStatus.mImmuneCondition |= 0x3880400;
+        mStatus.mImmuneCondition |= CharaStatus::COND_STONE | CharaStatus::COND_PARALYSIS | CharaStatus::COND_SHADE;
+        mStatus.mImmuneCondition |= CharaStatus::COND_POISON | CharaStatus::COND_SILENCE | CharaStatus::COND_SLEEP |
+                                    CharaStatus::COND_CHARM;
+        mStatus.mImmuneCondition |= CharaStatus::COND_SLOW | CharaStatus::COND_WEAK_SLOW | CharaStatus::COND_DIZZY |
+                                    CharaStatus::COND_BETOBETO | CharaStatus::COND_WEAK_POISON;
+        mStatus.mImmuneCondition |= CharaStatus::COND_LEVEL_DOWN | CharaStatus::COND_GUARD_BREAK |
+                                    CharaStatus::COND_GATHERING_SLOW | CharaStatus::COND_STOP | CharaStatus::COND_SLIP;
         mBarrierHpMax = mStatus.mBaseParam.mMaxHP / 5;
         GameScene* scene = GameTask::Order() ? GameTask::Order()->GetScene() : 0;
         if (mParamFile.GetBuffer() != 0 && scene != 0) {
@@ -237,20 +240,20 @@ void EnemyQuarkSecond::LoopExecute() {
         mAIData.mTarget = mTarget = PlayerManager::Order()->GetLeader();
     }
     if (GameTask::Order()->GetLocalFlag(140)) {
-        if (mActionMode == 13) {
-            SetControlMode(3);
+        if (mActionMode == ACTION_MODE_DOWN) {
+            SetControlMode(CONTROL_MODE_ACTION);
             StartMotion(62, 1, 1.0f);
             mModel.SetMotionBlend(0, 1.0f);
             mActionState = 1;
             mActionTimer = 0;
         } else {
-            SetControlMode(3);
+            SetControlMode(CONTROL_MODE_ACTION);
             StartWait();
             ResetAction();
             ReleaseCamera();
             for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0;
                  player = player->GetNext()) {
-                if (player->GetCtrlModeSub() == 0x53 && player->IsUnkD()) {
+                if (player->GetCtrlModeSub() == CTRL_SUB_STICK_BY_QUARK && player->IsUnkD()) {
                     player->StartGetUp();
                 }
             }
@@ -283,62 +286,62 @@ void EnemyQuarkSecond::LoopExecute() {
     }
     if (mBarrierState == 1 && mUnk14C4->GetStatus()->mTension >= 1.0f) {
         if (mUnk14C8) {
-            if (mUnk14C4->GetCtrlModeSub() == 0x1E) {
+            if (mUnk14C4->GetCtrlModeSub() == CTRL_SUB_MAGIC) {
                 SetLocalFlagOnce(119, 1);
                 mUnk14C8 = false;
-            } else if (mUnk14C4->GetCtrlModeSub() != 0x1D) {
+            } else if (mUnk14C4->GetCtrlModeSub() != CTRL_SUB_CHANT) {
                 SetLocalFlagOnce(117, 1);
                 mUnk14C8 = false;
             }
-        } else if (mUnk14C4->GetCtrlModeSub() == 0x1D && mUnk14C4->GetSkill()->mId == 6042) {
+        } else if (mUnk14C4->GetCtrlModeSub() == CTRL_SUB_CHANT && mUnk14C4->GetSkill()->mId == 6042) {
             mUnk14C8 = true;
         }
     }
     PlayerManager::Order()->GetLeader();
     int isLook = 0;
     if (mAIData.mBattleMode == 0 || mTarget == 0) {
-        SetControlMode(3);
+        SetControlMode(CONTROL_MODE_ACTION);
         SetUnk1454(1);
     } else {
         if (mTarget != 0) {
             switch (mActionMode) {
-            case 6:
+            case ACTION_MODE_LASER:
                 UpdateLaser();
                 break;
-            case 7:
+            case ACTION_MODE_SHOCK_WAVE:
                 UpdateShockWave();
                 break;
-            case 8:
+            case ACTION_MODE_HOMING_SWORD:
                 UpdateHomingSword();
                 break;
-            case 9:
+            case ACTION_MODE_SWORD_ATTACK:
                 UpdateSwordAttack();
                 break;
-            case 10:
+            case ACTION_MODE_PIERCE:
                 UpdatePierce();
                 isLook = 1;
                 break;
-            case 12:
+            case ACTION_MODE_FALL:
                 fn_80340E54();
                 break;
-            case 13:
+            case ACTION_MODE_DOWN:
                 UpdateDown();
                 break;
-            case 17:
+            case ACTION_MODE_END:
                 UpdateEnd();
                 break;
-            case 14:
+            case ACTION_MODE_BURST:
                 UpdateBurst();
                 break;
-            case 15:
+            case ACTION_MODE_BULLET_RAIN:
                 UpdateBulletRain();
                 isLook = 1;
                 break;
-            case 16:
+            case ACTION_MODE_GATHERING_BURST:
                 UpdateGatheringBurst();
                 isLook = 1;
                 break;
-            case 11:
+            case ACTION_MODE_BARRIER:
                 UpdateBarrier();
                 break;
             default:
@@ -348,14 +351,14 @@ void EnemyQuarkSecond::LoopExecute() {
                 break;
             }
         }
-        if (mActionMode == 0) {
+        if (mActionMode == ACTION_MODE_NORMAL) {
             if (mTarget != 0) {
                 mSightControl.SetTargetNode(mTarget->GetModel(), "neck", atn::constant::VEC3_ZERO, 0.3f);
             }
         } else {
             mSightControl.ClearTarget(0.3f);
         }
-        SetUnk1454(mActionMode < 6 || mActionMode > 10);
+        SetUnk1454(mActionMode < ACTION_MODE_LASER || mActionMode > ACTION_MODE_PIERCE);
         MapTask* map = GameTask::Order()->GetCurrentMap();
         int level = mPosition.y - PlayerManager::Order()->GetLeader()->GetPosition().y > 20.0f ? 3 : 0;
         if (level != map->GetCameraLevel()) {
@@ -384,31 +387,33 @@ void EnemyQuarkSecond::Damaged(AttackInfo& info, int a) {
     if (mUnk16B4) {
         return;
     }
-    if (mActionMode == 16 && info.mSkill->mType == 1) {
+    if (mActionMode == ACTION_MODE_GATHERING_BURST && info.mSkill->mType == db::Skill::TYPE_MAGIC) {
         return;
     }
-    if (mActionMode == 11) {
+    if (mActionMode == ACTION_MODE_BARRIER) {
         return;
     }
     info.mForce *= 0.0f;
-    info.mIgnoreFlags |= 0x10;
+    info.mIgnoreFlags |= AttackInfo::FLAG_BACK;
     info.mDamageSphereNo = 0;
     switch (mBarrierState) {
     case 1:
         if (info.mSkill->mId == 6042 || info.mSkill->mId == 10000) {
-            info.mFlags |= 0x80;
+            info.mFlags |= AttackInfo::FLAG_CRITICAL;
             SetLocalFlagOnce(148, 1);
         } else {
-            info.mFlags |= 0x8008;
+            info.mFlags |= AttackInfo::FLAG_GUARDED | AttackInfo::FLAG_NO_DAMAGE;
             SetLocalFlagOnce(145, 1);
-            if (info.mAttacker != 0 && info.mKind == 0 && info.mAttacker->mCtrlMode == 6 &&
-                (info.mAttacker->mCtrlModeSub == 4 || info.mAttacker->mCtrlModeSub == 5)) {
+            if (info.mAttacker != 0 && info.mKind == AttackInfo::KIND_ATTACK &&
+                info.mAttacker->mCtrlMode == CONTROL_MODE_PROGRAM &&
+                (info.mAttacker->mCtrlModeSub == CTRL_SUB_ATTACK ||
+                 info.mAttacker->mCtrlModeSub == CTRL_SUB_ATTACK_NEXT)) {
                 info.mAttacker->StartGuarded(0);
             }
         }
         break;
     case 2:
-        if (info.mAttacker == PlayerManager::Order()->GetLeader() && info.mKind == 0) {
+        if (info.mAttacker == PlayerManager::Order()->GetLeader() && info.mKind == AttackInfo::KIND_ATTACK) {
             break;
         }
         return;
@@ -420,8 +425,8 @@ void EnemyQuarkSecond::Damaged(AttackInfo& info, int a) {
 // Falls down.
 inline void EnemyQuarkSecond::StartDown() {
     ResetAction();
-    SetControlMode(3);
-    mActionMode = 13;
+    SetControlMode(CONTROL_MODE_ACTION);
+    mActionMode = ACTION_MODE_DOWN;
     StartMotion(61, 0, 1.0f);
     ReleaseCamera();
     mVelocity.y = 0.0f;
@@ -431,7 +436,7 @@ inline void EnemyQuarkSecond::StartDown() {
 }
 
 void EnemyQuarkSecond::DamagedSub(AttackInfo& info) {
-    if (mActionMode == 13 && info.mAttacker != 0 && info.mAttacker->mType == 0) {
+    if (mActionMode == ACTION_MODE_DOWN && info.mAttacker != 0 && info.mAttacker->mType == TYPE_PLAYER) {
         mDownHitCount++;
     }
     switch (mBarrierState) {
@@ -439,7 +444,7 @@ void EnemyQuarkSecond::DamagedSub(AttackInfo& info) {
         mUnk16C8++;
         if (mStatus.mHP <= 0.0f) {
             mStatus.mHP = 1.0f;
-            mStatus.ClearCondition(0x20);
+            mStatus.ClearCondition(CharaStatus::COND_DEAD);
             mBarrierState = 2;
             StartDown();
         } else if (info.mSkill->mId == 6033) {
@@ -448,9 +453,9 @@ void EnemyQuarkSecond::DamagedSub(AttackInfo& info) {
         break;
     case 2:
         if (mStatus.mHP <= 0.0f) {
-            if (mActionMode != 17 || info.mSkill->mId != 226) {
+            if (mActionMode != ACTION_MODE_END || info.mSkill->mId != 226) {
                 mStatus.mHP = 1.0f;
-                mStatus.ClearCondition(0x20);
+                mStatus.ClearCondition(CharaStatus::COND_DEAD);
             } else {
                 GameTask::Order()->SetLocalFlag(206, 1);
                 mModel.SetNodeVisible("op_01_horn_l", 0);
@@ -460,7 +465,7 @@ void EnemyQuarkSecond::DamagedSub(AttackInfo& info) {
         break;
     case 1:
         mStatus.mHP += info.mResult.mAmount;
-        mStatus.ClearCondition(0x20);
+        mStatus.ClearCondition(CharaStatus::COND_DEAD);
         mBarrierHp -= info.mResult.mAmount;
         if (mBarrierHp <= 0 || info.mSkill->mId == 6042 || info.mSkill->mId == 10000) {
             mBarrierHp = 0;
@@ -614,7 +619,7 @@ void EnemyQuarkSecond::UpdateMove() {
     float speed = 0.0f;
     float rate = 1.0f;
     atn::Vector3 rotation = mRotation;
-    if (mCtrlMode == 7) {
+    if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         mPointMove.Update();
         rate *= 0.2f;
         atn::Vector3 move = mPointMove.mMoveVector;
@@ -628,7 +633,7 @@ void EnemyQuarkSecond::UpdateMove() {
         } else {
             rotation = mRotation;
         }
-    } else if (mCtrlMode == 6) {
+    } else if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         UpdateProgramControl();
         return;
     }
@@ -637,7 +642,7 @@ void EnemyQuarkSecond::UpdateMove() {
 }
 
 void EnemyQuarkSecond::ControlMotion() {
-    if (mCtrlMode == 6) {
+    if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         return;
     }
     if (mInertia <= 0.0f) {
@@ -650,14 +655,14 @@ void EnemyQuarkSecond::ControlMotion() {
 }
 
 void EnemyQuarkSecond::UpdateFollow() {
-    if (mCtrlMode != 6) {
-        if (mCtrlMode == 7) {
+    if (mCtrlMode != CONTROL_MODE_PROGRAM) {
+        if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
             if (mAIData.mPrevTarget != mTarget) {
-                SetControlMode(3);
+                SetControlMode(CONTROL_MODE_ACTION);
                 MoveToChara(mTarget, -1.0f, 0);
             }
         } else {
-            SetControlMode(3);
+            SetControlMode(CONTROL_MODE_ACTION);
             MoveToChara(mTarget, -1.0f, 0);
         }
     }
@@ -905,8 +910,8 @@ void EnemyQuarkSecond::UpdateHomingSword() {
             mModel.SetMotionSpeed(0, 1.0f);
             mActionTimer = 0;
             mActionState++;
-            SetControlMode(6);
-            mCtrlModeSub = 0x1D;
+            SetControlMode(CONTROL_MODE_PROGRAM);
+            mCtrlModeSub = CTRL_SUB_CHANT;
             SetSkill(mSwordSkill);
             mChantFrame = mActionTimer;
             mChantTime = mSwordSkill->mCastTime;
@@ -920,7 +925,7 @@ void EnemyQuarkSecond::UpdateHomingSword() {
     } else if (mActionState == 2) {
         mChantFrame = mActionTimer;
         if (mActionTimer >= mSwordSkill->mCastTime) {
-            SetControlMode(3);
+            SetControlMode(CONTROL_MODE_ACTION);
             mModel.SetMotion(0, 333, 0.0f, 0, 0, 0.05f, 1);
             mModel.SetMotionSpeed(0, 0.7f);
             mActionState++;
@@ -989,8 +994,8 @@ void EnemyQuarkSecond::UpdateBulletRain() {
             mLaserMatrix.Scale(0.1f, 0.1f, 0.1f);
             atn::eff::nbEffGroup(this, 1007);
             atn::EffectManager::GetInstance()->PlayEx(&mBs051bEff, -1, 5, &mLaserMatrix, 0, 0, 1.0f, 0, 0, -1, 1);
-            SetControlMode(6);
-            mCtrlModeSub = 0x1D;
+            SetControlMode(CONTROL_MODE_PROGRAM);
+            mCtrlModeSub = CTRL_SUB_CHANT;
             mPrevSkill = mSkill;
             mSkill = mSwordSkill;
             mChantFrame = mActionTimer;
@@ -1016,7 +1021,7 @@ void EnemyQuarkSecond::UpdateBulletRain() {
             atn::EffectManager::GetInstance()->PlayEx(&mBs051bEff, -1, 5, &mLaserMatrix, 0, 0, 1.0f, 0, 0, -1, 1);
         }
     } else if (mActionState == 3) {
-        SetControlMode(3);
+        SetControlMode(CONTROL_MODE_ACTION);
         atn::Vector3 position = mPosition + GetFront() * 35.0f;
         position.y += 30.0f;
         float scale = atn::Lerp(0.1f, 4.0f, mModel.GetMotionFrame(0) / 35.0f);
@@ -1202,7 +1207,7 @@ void EnemyQuarkSecond::UpdateEnd() {
             mActionState++;
             if (!IsUnkI()) {
                 mStatus.mHP = 0.0f;
-                mStatus.SetCondition(0x20, 0);
+                mStatus.SetCondition(CharaStatus::COND_DEAD, 0);
                 GameTask::Order()->SetLocalFlag(206, 1);
                 mModel.SetNodeVisible("op_01_horn_l", 0);
                 mModel.SetNodeVisible("op_01_hornlight_l", 0);
@@ -1297,15 +1302,15 @@ void EnemyQuarkSecond::ResetAction() {
 
 void EnemyQuarkSecond::StartWait() {
     ResetAction();
-    SetControlMode(3);
-    mActionMode = 0;
+    SetControlMode(CONTROL_MODE_ACTION);
+    mActionMode = ACTION_MODE_NORMAL;
     StartMotion(2, 1, 1.0f);
 }
 
 void EnemyQuarkSecond::StartLaser() {
     ResetAction();
-    SetControlMode(3);
-    mActionMode = 6;
+    SetControlMode(CONTROL_MODE_ACTION);
+    mActionMode = ACTION_MODE_LASER;
     atn::eff::nbEffGroup(this, 1000);
     StartMotion(327, 0, 2.0f);
     atn::EffectManager::GetInstance()->PlayEfp(mBs054dEfp, &mModel, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f);
@@ -1318,8 +1323,8 @@ void EnemyQuarkSecond::StartLaser() {
 
 void EnemyQuarkSecond::StartShockWave() {
     ResetAction();
-    SetControlMode(3);
-    mActionMode = 7;
+    SetControlMode(CONTROL_MODE_ACTION);
+    mActionMode = ACTION_MODE_SHOCK_WAVE;
     mSonicRadius = 0.0f;
     mSonicActive = false;
     StartMotion(319, 0, 1.0f);
@@ -1341,8 +1346,8 @@ static inline atn::Vector3 GetFarPoint() {
 
 void EnemyQuarkSecond::StartHomingSword() {
     ResetAction();
-    SetControlMode(3);
-    mActionMode = 8;
+    SetControlMode(CONTROL_MODE_ACTION);
+    mActionMode = ACTION_MODE_HOMING_SWORD;
     mHitId = BattleTask::Order()->GetHitId();
     StartMotion(319, 0, 1.0f);
     atn::Vector3 target = GetFarPoint();
@@ -1351,8 +1356,8 @@ void EnemyQuarkSecond::StartHomingSword() {
 
 void EnemyQuarkSecond::StartSwordAttack() {
     ResetAction();
-    SetControlMode(3);
-    mActionMode = 9;
+    SetControlMode(CONTROL_MODE_ACTION);
+    mActionMode = ACTION_MODE_SWORD_ATTACK;
     mHitId = BattleTask::Order()->GetHitId();
     StartMotion(342, 0, 1.0f);
     atn::Vector3 target = mTarget->GetPosition();
@@ -1361,8 +1366,8 @@ void EnemyQuarkSecond::StartSwordAttack() {
 
 void EnemyQuarkSecond::StartBurst() {
     ResetAction();
-    SetControlMode(3);
-    mActionMode = 14;
+    SetControlMode(CONTROL_MODE_ACTION);
+    mActionMode = ACTION_MODE_BURST;
     mHitId = BattleTask::Order()->GetHitId();
     StartMotion(348, 0, 1.0f);
     mUnk16C8 = 0;
@@ -1372,8 +1377,8 @@ void EnemyQuarkSecond::StartBurst() {
 
 void EnemyQuarkSecond::StartPierce() {
     ResetAction();
-    SetControlMode(3);
-    mActionMode = 10;
+    SetControlMode(CONTROL_MODE_ACTION);
+    mActionMode = ACTION_MODE_PIERCE;
     mHitId = BattleTask::Order()->GetHitId();
     StartMotion(322, 0, 1.0f);
     atn::Vector3 target = mTarget->GetPosition();
@@ -1384,9 +1389,9 @@ void EnemyQuarkSecond::StartPierce() {
 
 void EnemyQuarkSecond::StartBulletRain() {
     ResetAction();
-    SetControlMode(3);
-    SetControlMode(3);
-    mActionMode = 15;
+    SetControlMode(CONTROL_MODE_ACTION);
+    SetControlMode(CONTROL_MODE_ACTION);
+    mActionMode = ACTION_MODE_BULLET_RAIN;
     StartMotion(319, 0, 1.0f);
     atn::Vector3 target = GetFarPoint();
     SetWay(target);
@@ -1394,8 +1399,8 @@ void EnemyQuarkSecond::StartBulletRain() {
 
 void EnemyQuarkSecond::StartGatheringBurst() {
     ResetAction();
-    SetControlMode(3);
-    mActionMode = 16;
+    SetControlMode(CONTROL_MODE_ACTION);
+    mActionMode = ACTION_MODE_GATHERING_BURST;
     mHitId = BattleTask::Order()->GetHitId();
     StartMotion(319, 0, 1.0f);
     atn::Vector3 target = GetFarPoint();
@@ -1404,8 +1409,8 @@ void EnemyQuarkSecond::StartGatheringBurst() {
 
 void EnemyQuarkSecond::StartBarrier() {
     ResetAction();
-    SetControlMode(3);
-    mActionMode = 11;
+    SetControlMode(CONTROL_MODE_ACTION);
+    mActionMode = ACTION_MODE_BARRIER;
     StartMotion(333, 0, 1.0f);
     mUnk1628 = true;
     if (GameVoice::instance_ != 0) {
@@ -1520,13 +1525,13 @@ void EnemyQuarkSecond::UpdateHate() {
 int EnemyQuarkSecond::IsAttackingFrame() const {
     if (mTarget != 0) {
         switch (mActionMode) {
-        case 6:
+        case ACTION_MODE_LASER:
             return mModel.GetMotionFrame(0) >= 23.0f && mModel.GetMotionFrame(0) <= 24.0f;
-        case 7:
+        case ACTION_MODE_SHOCK_WAVE:
             return mModel.GetMotionFrame(0) >= 43.0f && mModel.GetMotionFrame(0) <= 45.0f;
-        case 9:
+        case ACTION_MODE_SWORD_ATTACK:
             return mModel.GetMotionFrame(0) >= 61.0f && mModel.GetMotionFrame(0) <= 63.0f;
-        case 10:
+        case ACTION_MODE_PIERCE:
             return mModel.GetMotionFrame(0) >= 7.0f && mModel.GetMotionFrame(0) <= 9.0f;
         }
     }
@@ -1548,7 +1553,7 @@ int EnemyQuarkSecond::GetMagicGuardType(CharaTask* attacker, const db::Skill* sk
 }
 
 int EnemyQuarkSecond::GetAttackedSpecialType(CharaTask* attacker) {
-    if (mBarrierState == 2 && attacker->mType == 0) {
+    if (mBarrierState == 2 && attacker->mType == TYPE_PLAYER) {
         return 9;
     }
     return 0;
@@ -1560,8 +1565,8 @@ void EnemyQuarkSecond::StartAttackedSpecialType(int type, CharaTask* attacker) {
     direction.Normalize();
     if (type == 9) {
         ResetAction();
-        SetControlMode(3);
-        mActionMode = 17;
+        SetControlMode(CONTROL_MODE_ACTION);
+        mActionMode = ACTION_MODE_END;
         StartMotion(482, 0, 1.0f);
         atn::eff::nbEffGroup(0, 0);
         atn::EffectManager::GetInstance()->PlayEfp(mBd008dEfp, &mModel, atn::Vector3(0.0f, 0.0f, 0.0f),

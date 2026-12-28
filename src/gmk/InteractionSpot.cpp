@@ -77,7 +77,7 @@ void InteractionSpot::LoopExecute() {
         }
         break;
     case 2:
-        if (mChara[0]->mCtrlMode == 6) {
+        if (mChara[0]->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM) {
             SetState(11);
         } else if (mChara[0]->mPointMove.mIsStopped != 0) {
             mPointIndex = !mPointIndex;
@@ -92,7 +92,7 @@ void InteractionSpot::LoopExecute() {
         }
         break;
     case 3:
-        if (mChara[0]->mPointMove.mIsStopped != 0 || mChara[0]->mCtrlMode == 6) {
+        if (mChara[0]->mPointMove.mIsStopped != 0 || mChara[0]->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM) {
             SetState(11);
         }
         break;
@@ -103,7 +103,7 @@ void InteractionSpot::LoopExecute() {
 // and 0x8042917C, and from MeetingSpot::SetCharaMotion, which stands at the same place there. That one
 // has its 0.1f behind the 1.0f, here it is missing, so the blend time is an argument. The name and body are not proven.
 void InteractionSpot::SetCharaMotion(int index, int motionNo, float frame, int loop, float blend) {
-    mChara[index]->SetControlMode(9);
+    mChara[index]->SetControlMode(CharaTask::CONTROL_MODE_MOTION);
     mChara[index]->mModel.SetActiveSetNum(1);
     mChara[index]->mModel.SetMotionWeight(0, 1.0f);
     mChara[index]->mModel.SetMotionSpeed(0, 1.0f);
@@ -128,7 +128,7 @@ CharaTask* InteractionSpot::FindNpc(CharaTask* exclude) {
         if (npc->mAIData.mUnkE0_8000) {
             continue;
         }
-        if (npc->mCtrlMode != 2) {
+        if (npc->mCtrlMode != CharaTask::CONTROL_MODE_AI) {
             continue;
         }
         if (!npc->IsUnkA() || npc->IsDeleteRequestedTask()) {
@@ -179,11 +179,11 @@ void InteractionSpot::SetState(int state) {
         for (int i = 0; i < 2; i++) {
             if (mChara[i] != 0) {
                 mChara[i]->ClearAiAction(0, 1, 1, 1);
-                if (mChara[i]->mCtrlMode == 6) {
-                    if (mChara[i]->mType == 0) {
-                        mChara[i]->mPrevCtrlMode = 1;
+                if (mChara[i]->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM) {
+                    if (mChara[i]->mType == CharaTask::TYPE_PLAYER) {
+                        mChara[i]->mPrevCtrlMode = CharaTask::CONTROL_MODE_PLAYER;
                     } else {
-                        mChara[i]->mPrevCtrlMode = 2;
+                        mChara[i]->mPrevCtrlMode = CharaTask::CONTROL_MODE_AI;
                     }
                 } else {
                     mChara[i]->ResetControl(0, 0, 0);

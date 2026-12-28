@@ -298,7 +298,7 @@ void PlayerSaveData::Save() {
     int i = 0;
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         mPlayers[i].mFlags |= FLAG_VALID;
-        if (player->mStatus.CheckCondition(0x20)) {
+        if (player->mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
             mPlayers[i].mFlags |= FLAG_DEAD;
         }
         if (player->mHide) {
@@ -313,7 +313,9 @@ void PlayerSaveData::Save() {
         mPlayers[i].mBattleMode = player->mAIData.mBattleMode;
         mPlayers[i].mAreaID = player->mAIData.mAreaID;
         mPlayers[i].mArms = player->mArmsNo;
-        if (player->mCtrlMode == 7 || (player->mCtrlMode == 6 && player->mPrevCtrlMode == 7)) {
+        if (player->mCtrlMode == CharaTask::CONTROL_MODE_POINT_MOVE ||
+            (player->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
+             player->mPrevCtrlMode == CharaTask::CONTROL_MODE_POINT_MOVE)) {
             mPlayers[i].mFlags |= FLAG_POINT_MOVE;
             GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mScene : 0;
             if (scene != 0) {
@@ -331,7 +333,8 @@ void PlayerSaveData::Save() {
                     break;
                 case 6: {
                     CharaTask* target = player->mPointMove.mTarget;
-                    if (target != 0 && (target->mType == 0 || player->mType == 3)) {
+                    if (target != 0 &&
+                        (target->mType == CharaTask::TYPE_PLAYER || player->mType == CharaTask::TYPE_FRIEND)) {
                         mPlayers[i].mMoveId = target->mScriptID;
                         mPlayers[i].mMoveDistance = player->mPointMove.mGoalDistance;
                     }
@@ -373,7 +376,7 @@ void PlayerSaveData::Load() {
         player->mRotation = mPlayers[index].mRotation;
         player->mAIData.mBattleMode = mPlayers[index].mBattleMode;
         player->mAIData.mAreaID = mPlayers[index].mAreaID;
-        player->mActionMode = 0;
+        player->mActionMode = CharaTask::ACTION_MODE_NORMAL;
         if ((mPlayers[index].mFlags & FLAG_DEAD) == FLAG_DEAD) {
             player->SetDead();
             player->StartKnockdown(-player->GetFront(), -1, 0);
@@ -477,7 +480,7 @@ void EnemySaveData::Save() {
     Info* data = mEnemies;
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
         data->mFlags |= FLAG_VALID;
-        if (enemy->mStatus.CheckCondition(0x20)) {
+        if (enemy->mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
             data->mFlags |= FLAG_DEAD;
         }
         if (enemy->mHide) {

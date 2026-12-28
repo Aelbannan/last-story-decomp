@@ -31,7 +31,7 @@ Em205Ogre::Em205Ogre(atn::Task* parent, const gs::NpcSetPoint* point)
     : SpecialEnemyBase(parent, point), mAttackDirection(0.0f, 0.0f, 0.0f), mAttackDistance(40.0f), mSkillId(1040),
       mSwingSkillId(1041), mSpitSkillId(1042), mWaitFrame(90), mHealCircle(0), mGoToHealCircle(0), mHealCircleMoveHpMin(0),
       mHealCircleMoveHpMax(100), mUnk150C(0) {
-    mStatus.mImmuneCondition &= ~0x40;
+    mStatus.mImmuneCondition &= ~CharaStatus::COND_STONE;
     // Both literals are followed by a second zero in the string pool (0x80746837, 0x80746863).
     char name[0x100];
     char path[0x100];
@@ -72,12 +72,12 @@ bool Em205Ogre::Query() {
         mGimmick->FreezeTask();
     }
     StartIdle();
-    mStatus.mImmuneCondition |= 0x8;
-    mStatus.mImmuneCondition |= 0x200;
-    mStatus.mImmuneCondition |= 0x8000;
-    mStatus.mImmuneCondition |= 0x800000;
-    mStatus.mImmuneCondition |= 0x1000000;
-    mStatus.mImmuneCondition |= 0x2000000;
+    mStatus.mImmuneCondition |= CharaStatus::COND_SLOW;
+    mStatus.mImmuneCondition |= CharaStatus::COND_WEAK_SLOW;
+    mStatus.mImmuneCondition |= CharaStatus::COND_BETOBETO;
+    mStatus.mImmuneCondition |= CharaStatus::COND_GATHERING_SLOW;
+    mStatus.mImmuneCondition |= CharaStatus::COND_STOP;
+    mStatus.mImmuneCondition |= CharaStatus::COND_SLIP;
     return true;
 }
 
@@ -120,7 +120,7 @@ void Em205Ogre::Draw() { DrawRegister(); }
 int Em205Ogre::PreDamaged(AttackInfo& info) {
     mUnk1510 = 0;
     if (info.mDamageSphereNo == 1) {
-        info.mFlags |= 0x80;
+        info.mFlags |= AttackInfo::FLAG_CRITICAL;
         mUnk1510 = 1;
     } else if (mActionMode == 9 && mAction.mState <= 1) {
         info.mForce *= 0.0f;
@@ -129,8 +129,8 @@ int Em205Ogre::PreDamaged(AttackInfo& info) {
 }
 
 void Em205Ogre::DamagedSub(AttackInfo& info) {
-    if ((mStatus.mCondition & 0x20) == 0x20) {
-        SetActionMode(2);
+    if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
+        SetActionMode(ACTION_MODE_DEAD);
         return;
     }
     if (mUnk1510 != 0 || mActionMode != 9 || mAction.mState > 1) {
@@ -145,7 +145,7 @@ void Em205Ogre::StartGuarded(int a) {
 }
 
 void Em205Ogre::StartIdle() {
-    SetControlMode(2);
+    SetControlMode(CONTROL_MODE_AI);
     SetActionMode(6);
 }
 
@@ -178,7 +178,7 @@ void Em205Ogre::SetActionMode(int mode) {
             break;
         case 7:
             mAction.mEnableControlMotion = 1;
-            SetControlMode(2);
+            SetControlMode(CONTROL_MODE_AI);
             break;
         case 8: {
             mTarget = mAIData.mTarget;
@@ -187,22 +187,22 @@ void Em205Ogre::SetActionMode(int mode) {
             mAIData.mPointMove.mGoalDistance = 0.8f * distance;
             mAIData.mPointMove.Start();
             mAction.mEnableControlMotion = 1;
-            SetControlMode(2);
+            SetControlMode(CONTROL_MODE_AI);
             break;
         }
         case 9:
             SetAttackDirection();
             PlayMotion(348, 1.0f, 0.0f, 0, 1);
             mAction.mEnableControlMotion = 0;
-            SetControlMode(6);
-            mCtrlModeSub = 4;
+            SetControlMode(CONTROL_MODE_PROGRAM);
+            mCtrlModeSub = CTRL_SUB_ATTACK;
             break;
         case 10:
             SetAttackDirection();
             PlayMotion(319, 1.0f, 0.0f, 0, 1);
             mAction.mEnableControlMotion = 0;
-            SetControlMode(6);
-            mCtrlModeSub = 4;
+            SetControlMode(CONTROL_MODE_PROGRAM);
+            mCtrlModeSub = CTRL_SUB_ATTACK;
             break;
         case 11:
             if (mHealCircle != 0) {
@@ -215,15 +215,15 @@ void Em205Ogre::SetActionMode(int mode) {
                 break;
             }
             mAction.mEnableControlMotion = 1;
-            SetControlMode(2);
+            SetControlMode(CONTROL_MODE_AI);
             break;
         case 2:
-            if ((mStatus.mCondition & 0x20) == 0x20 && prevMode != 2) {
+            if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD && prevMode != 2) {
                 SetDead();
             }
             PlayMotion(46, 1.0f, 0.0f, 0, 1);
             mAction.mEnableControlMotion = 0;
-            SetControlMode(2);
+            SetControlMode(CONTROL_MODE_AI);
             break;
     }
 }
@@ -259,8 +259,8 @@ void Em205Ogre::UpdateActionMode() {
     mAction.mTimer++;
     if (IsUnkD() && mActionMode != 6 && !CanFight()) {
         SetActionMode(6);
-        if (mControl.get() == 0 && mCtrlMode == 6) {
-            SetControlMode(2);
+        if (mControl.get() == 0 && mCtrlMode == CONTROL_MODE_PROGRAM) {
+            SetControlMode(CONTROL_MODE_AI);
         }
     }
     if (IsUnkD() && mAIData.mBattleMode != 0) {
@@ -275,11 +275,11 @@ void Em205Ogre::UpdateActionMode() {
     }
     switch (mActionMode) {
         case 6:
-            if (mCtrlMode == 2 && CanFight()) {
+            if (mCtrlMode == CONTROL_MODE_AI && CanFight()) {
                 SetActionMode(8);
             }
-            if (mControl.get() == 0 && mCtrlMode == 6) {
-                SetControlMode(2);
+            if (mControl.get() == 0 && mCtrlMode == CONTROL_MODE_PROGRAM) {
+                SetControlMode(CONTROL_MODE_AI);
             }
             UpdateAction();
             break;
@@ -325,11 +325,11 @@ void Em205Ogre::UpdateActionMode() {
             }
             UpdateAction();
             break;
-        case 2:
+        case ACTION_MODE_DEAD:
             UpdateDead();
             break;
-        case 3:
-        case 4:
+        case ACTION_MODE_STONE:
+        case ACTION_MODE_PARALYZED:
             UpdateAction();
             break;
         default:
@@ -343,7 +343,7 @@ void Em205Ogre::UpdateAction() {
     float distance = 0.0f;
     float moveRate = 1.0f;
     float speed = MAX(mStatus.GetMotionSpeedRate(), 0.5f);
-    if (mCtrlMode == 2) {
+    if (mCtrlMode == CONTROL_MODE_AI) {
         switch (mActionMode) {
             case 6:
                 UpdateAutoMove();
@@ -373,7 +373,7 @@ void Em205Ogre::UpdateAction() {
                 break;
             }
         }
-    } else if (mCtrlModeSub == 4) {
+    } else if (mCtrlModeSub == CTRL_SUB_ATTACK) {
         switch (mActionMode) {
             case 9: {
                 rotation = atn::GetRotationFromDirection(mAttackDirection);
@@ -560,7 +560,7 @@ void Em205Ogre::UpdateDamageSphere() {
 }
 
 bool Em205Ogre::GetWallSlashTarget(atn::Vector3& target) const {
-    if (mActionMode == 2) {
+    if (mActionMode == ACTION_MODE_DEAD) {
         return false;
     }
     target = mDamageSpheres[1].mPosition;

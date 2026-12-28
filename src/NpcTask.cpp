@@ -4,7 +4,7 @@
 #include "NpcManager.h"
 
 inline NpcTask::NpcTask(atn::Task* parent, int charaId)
-    : CharaTask(parent, 1, charaId), mNext(0), mIsTpc(0), mCrowdTypeNo(-1) {
+    : CharaTask(parent, TYPE_NPC, charaId), mNext(0), mIsTpc(0), mCrowdTypeNo(-1) {
     if (NpcManager::instance_ != 0) {
         mUnique = NpcManager::instance_->GetNewId();
         NpcManager::instance_->AddChara(this);

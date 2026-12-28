@@ -95,7 +95,8 @@ void EnvSeBase::UpdatePlaying() {
     if (EnvSeManager::instance_->IsLoading() || EnvSeManager::instance_->mSoundStopFlags != 0) {
         return;
     }
-    if (GameTask::instance_ != 0 && GameTask::instance_->mState != 0 && GameTask::instance_->mState != 8) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->mState != GameTask::STATE_PLAY &&
+        GameTask::instance_->mState != GameTask::STATE_EVENT) {
         return;
     }
     mActive = 1;

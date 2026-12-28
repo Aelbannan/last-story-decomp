@@ -19,6 +19,12 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em209SmallGolem : public EnemyTask {
 public:
+    // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
+    enum {
+        ACTION_MODE_NEEDLE = 6, ACTION_MODE_REVIVE = 7, ACTION_MODE_NORMAL_ATTACK = 8, ACTION_MODE_APPEAR = 9,
+        ACTION_MODE_APPEAR_END = 10
+    };
+
     Em209SmallGolem(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~Em209SmallGolem();                           // slot 0  0x802CD2E4
@@ -60,8 +66,8 @@ public:
         ClearBufferedSkills();
         ClearAiAction(0, 1, 1, 1);
         ClearChant();
-        mActionMode = 2;
-        SetControlMode(3);
+        mActionMode = ACTION_MODE_DEAD;
+        SetControlMode(CONTROL_MODE_ACTION);
         StartMotion(46, 0);
         mVelocity = atn::constant::VEC3_ZERO;
         mDeadTime = 30;

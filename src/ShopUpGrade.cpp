@@ -242,31 +242,31 @@ bool ShopUpGrade::Query() {
 
 void ShopUpGrade::LoopExecute() {
     switch (mState) {
-    case 0:
+    case STATE_OPEN:
         UpdateOpen();
         break;
-    case 1:
+    case STATE_CLOSE:
         UpdateClose();
         break;
-    case 2:
+    case STATE_MESSAGE:
         UpdateMessage();
         break;
-    case 3:
+    case STATE_QUESTION:
         UpdateQuestion();
         break;
-    case 4:
+    case STATE_TOP_MENU:
         UpdateTopMenu();
         break;
-    case 7:
+    case STATE_ITEM_LIST:
         UpdateItemList();
         break;
-    case 8:
+    case STATE_LOADING:
         UpdateLoading();
         break;
-    case 5:
+    case STATE_SELL_LIST:
         UpdateSellList();
         break;
-    case 6:
+    case STATE_SELL_COUNT:
         UpdateSellCount();
         break;
     }
@@ -306,25 +306,25 @@ void ShopUpGrade::Draw() {
     mCampSort->FreezeTask();
 
     switch (mState) {
-    case 2:
-    case 3:
+    case STATE_MESSAGE:
+    case STATE_QUESTION:
         DrawLastState();
         break;
-    case 4:
+    case STATE_TOP_MENU:
         mTopBase->MeltTask();
         sprintf(name, "lw_list_text_select%02d", mMenuCursor);
         gMenuCommonTask->SetTextCursor(mTopBase, name, 0);
         break;
-    case 7:
+    case STATE_ITEM_LIST:
         DrawItemPage();
         break;
-    case 8:
+    case STATE_LOADING:
         DrawUpgradePage();
         break;
-    case 5:
+    case STATE_SELL_LIST:
         DrawSellSelect();
         break;
-    case 6:
+    case STATE_SELL_COUNT:
         DrawSellCount();
         break;
     }
@@ -366,7 +366,7 @@ void ShopUpGrade::ChangeState(int state) {
         mTop = mSellTop;
         mRowNum = ROW_MAX;
         MakeSellList();
-        if (mLastState == 4) {
+        if (mLastState == STATE_TOP_MENU) {
             mCursor = 0;
             mTop = 0;
             mSellCursor = 0;
@@ -375,8 +375,8 @@ void ShopUpGrade::ChangeState(int state) {
         if (mSellItems.size() == 0) {
             PlaySystemSe(11);
             ShowMessage(1, 10, 0);
-            mState = 4;
-            ChangeState(2);
+            mState = STATE_TOP_MENU;
+            ChangeState(STATE_MESSAGE);
         }
         break;
     case 6:
@@ -496,21 +496,21 @@ void ShopUpGrade::AcceptQuestion(int state) {
                 mUpgradeEffectIndex = 0;
             }
         }
-        ChangeState(8);
+        ChangeState(STATE_LOADING);
     } else if (state == 2) {
         if (GameTask::instance_->GetGlobalFlag(FLAG_TUTORIAL)) {
             GameTask::instance_->SetGlobalFlag(FLAG_TUTORIAL, 0, 0);
         }
         PlaySystemSe(1);
-        ChangeState(1);
+        ChangeState(STATE_CLOSE);
     } else if (state == 5) {
         SellItem(&mSellItems[mSellCursor], mCount);
         MakeSellList();
         PlaySystemSe(25);
-        ChangeState(5);
+        ChangeState(STATE_SELL_LIST);
     } else {
         PlaySystemSe(2);
-        ChangeState(4);
+        ChangeState(STATE_TOP_MENU);
     }
 }
 
@@ -540,24 +540,24 @@ void ShopUpGrade::UpdateTopMenu() {
                 } else {
                     ShowMessage(1, 12, 0);
                 }
-                ChangeState(2);
+                ChangeState(STATE_MESSAGE);
             } else {
                 PlaySystemSe(1);
-                ChangeState(7);
+                ChangeState(STATE_ITEM_LIST);
             }
             break;
         case 3:
             PlaySystemSe(1);
-            ChangeState(5);
+            ChangeState(STATE_SELL_LIST);
             break;
         case 4:
             if (GameTask::instance_->GetGlobalFlag(FLAG_TUTORIAL)) {
                 PlaySystemSe(2);
                 ShowQuestion(1, 2, 0);
-                ChangeState(3);
+                ChangeState(STATE_QUESTION);
             } else {
                 PlaySystemSe(2);
-                ChangeState(1);
+                ChangeState(STATE_CLOSE);
             }
             break;
         }
@@ -565,20 +565,20 @@ void ShopUpGrade::UpdateTopMenu() {
         if (GameTask::instance_->GetGlobalFlag(FLAG_TUTORIAL)) {
             PlaySystemSe(2);
             ShowQuestion(1, 2, 1);
-            ChangeState(3);
+            ChangeState(STATE_QUESTION);
         } else {
             PlaySystemSe(2);
-            ChangeState(1);
+            ChangeState(STATE_CLOSE);
         }
     }
 }
 
 void ShopUpGrade::UpdateItemList() {
     if (mEntries.size() == 0) {
-        ChangeState(4);
+        ChangeState(STATE_TOP_MENU);
         PlaySystemSe(11);
         ShowMessage(1, 13, 0);
-        ChangeState(2);
+        ChangeState(STATE_MESSAGE);
         return;
     }
     MoveListCursorScroll(1);
@@ -600,15 +600,15 @@ void ShopUpGrade::UpdateItemList() {
             } else {
                 ShowQuestion(1, 0, 0);
             }
-            ChangeState(3);
+            ChangeState(STATE_QUESTION);
         } else {
             PlaySystemSe(11);
             ShowMessage(1, message, 0);
-            ChangeState(2);
+            ChangeState(STATE_MESSAGE);
         }
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         PlaySystemSe(2);
-        ChangeState(4);
+        ChangeState(STATE_TOP_MENU);
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_12)) {
         if (mSortType == 1) {
             mSortType = 0;
@@ -672,12 +672,12 @@ void ShopUpGrade::UpdateLoading() {
             atn::Loader::sInstance->HideLoading();
         }
     } else if (mUpgradeEffectIndex < 0) {
-        ChangeState(7);
+        ChangeState(STATE_ITEM_LIST);
         if (mTab == CATEGORY_CROSSBOW) {
             const db::Item* item = db::GetItem(mOldItemId);
             if (item != 0) {
                 ShowMessage(1, 15, item->mName);
-                ChangeState(2);
+                ChangeState(STATE_MESSAGE);
             }
         }
     }
@@ -753,11 +753,11 @@ void ShopUpGrade::DrawUpgradePage() {
 }
 
 void ShopUpGrade::DrawLastState() {
-    if (mLastState == 4) {
+    if (mLastState == STATE_TOP_MENU) {
         mTopBase->MeltTask();
-    } else if (mLastState == 5) {
+    } else if (mLastState == STATE_SELL_LIST) {
         DrawSellItems();
-    } else if (mLastState == 6) {
+    } else if (mLastState == STATE_SELL_COUNT) {
         DrawSellItems();
         if (mSellItems.size() != 0 && mSellCursor < (int)mSellItems.size()) {
             const Unk3300* item = &mSellItems[mSellCursor];
@@ -1545,7 +1545,7 @@ void ShopUpGrade::SetItemTexts(Layout* layout, const db::Item* item, int price, 
 }
 
 void ShopUpGrade::RefreshList() {
-    if (mState == 7) {
+    if (mState == STATE_ITEM_LIST) {
         MakeList();
         mItemNum = mEntries.size();
         if (mCursor >= mItemNum) {
@@ -1554,7 +1554,7 @@ void ShopUpGrade::RefreshList() {
         if (mCursor >= mRowNum && mItemNum - 1 <= mRowNum + mTop - 1) {
             mTop = mItemNum - mRowNum;
         }
-    } else if (mState == 5) {
+    } else if (mState == STATE_SELL_LIST) {
         MakeSellList();
     }
 }

@@ -49,7 +49,7 @@ inline void Em403WarLion::ResetAction(int action) {
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
     mActionMode = action;
-    SetControlMode(3);
+    SetControlMode(CONTROL_MODE_ACTION);
 }
 
 inline void Em403WarLion::SetMotion(int motionNo, float frame, int loop, int force) {
@@ -86,7 +86,7 @@ Em403WarLion::Em403WarLion(atn::Task* parent, int charaId)
       mEscapeRotation(0.0f, 0.0f, 0.0f), mUnk14F4(0), mHoldChara(0), mUnk15CC(0), mUnk15D0(0), mUnk15D4(0), mUnk15D8(0),
       mUnk15DC(0), mUnk15E0(0), mUnk15E4(0), mUnk15E8(0), mAngryTimer(0), mUnk15F0(0), mUnk15F4(0), mDebugDisp(0) {
     mBoss = 1;
-    mStatus.mBaseParam.mFlags |= 0x10;
+    mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_GUARD_MOTION;
     mJumpCurve.Clear();
     mBs001aEfp.LoadRequest("/effect/ef_bs001a.efp");
     mUseHateLinePosition = 1;
@@ -106,10 +106,11 @@ bool Em403WarLion::Query() {
         result = false;
     }
     if (result) {
-        mStatus.mImmuneCondition |= 0x1C0;
-        mStatus.mImmuneCondition |= 0x10000;
-        mStatus.mImmuneCondition |= 0x8219;
-        mStatus.mImmuneCondition |= 0x2800000;
+        mStatus.mImmuneCondition |= CharaStatus::COND_STONE | CharaStatus::COND_PARALYSIS | CharaStatus::COND_SHADE;
+        mStatus.mImmuneCondition |= CharaStatus::COND_CHARM;
+        mStatus.mImmuneCondition |= CharaStatus::COND_POISON | CharaStatus::COND_SLOW | CharaStatus::COND_SLEEP |
+                                    CharaStatus::COND_WEAK_SLOW | CharaStatus::COND_BETOBETO;
+        mStatus.mImmuneCondition |= CharaStatus::COND_GATHERING_SLOW | CharaStatus::COND_SLIP;
         mTurnRate = 0.125f;
         mMotionSpeeds.x = 0.8f;
         mMotionSpeeds.z = 1.0f;
@@ -147,7 +148,7 @@ void Em403WarLion::LoopExecute() {
         hasTarget = false;
     }
     if (!hasTarget) {
-        SetControlMode(3);
+        SetControlMode(CONTROL_MODE_ACTION);
         StoreActionMode(6);
     } else {
         if (mUnk14CC == 0 && mActionMode != 9 && mActionMode != 10 && mActionMode != 11 && mActionMode != 20 &&
@@ -231,11 +232,11 @@ void Em403WarLion::LoopExecute() {
                 case 20:
                     UpdateAction20();
                     break;
-                case 2:
+                case ACTION_MODE_DEAD:
                     ControlDead();
                     break;
                 default:
-                    if (mCtrlMode != 6) {
+                    if (mCtrlMode != CONTROL_MODE_PROGRAM) {
                         SelectAction();
                     }
                     if (mActionMode == 6) {
@@ -244,7 +245,8 @@ void Em403WarLion::LoopExecute() {
                     break;
             }
             mSightEnabled = 0;
-            if ((mActionMode >= 8 && mActionMode <= 15) || (mActionMode >= 20 && mActionMode <= 21) || mActionMode == 2) {
+            if ((mActionMode >= 8 && mActionMode <= 15) || (mActionMode >= 20 && mActionMode <= 21) ||
+                mActionMode == ACTION_MODE_DEAD) {
                 mSightControl.ClearTarget(0.3f);
             } else {
                 mSightControl.SetTargetNode(mTarget->GetModel(), "neck", atn::constant::VEC3_ZERO, 0.3f);
@@ -306,7 +308,7 @@ void Em403WarLion::Damaged(AttackInfo& info, int a) {
         return;
     }
     info.mForce *= 0.0f;
-    if (mActionMode == 11 && info.mSkill->mCondition.Check(0x4000)) {
+    if (mActionMode == 11 && info.mSkill->mCondition.Check(CharaStatus::COND_DIZZY)) {
         info.mResult.mAmount = 0;
         info.mIsPopupShown = 1;
         return;
@@ -340,21 +342,22 @@ void Em403WarLion::DamagedSub(AttackInfo& info) {
             mActionMode = 6;
         }
     }
-    if (mActionMode == 18 && mCtrlMode == 6) {
+    if (mActionMode == 18 && mCtrlMode == CONTROL_MODE_PROGRAM) {
         mActionMode = 6;
     }
-    if (mCtrlMode == 6 && mCtrlModeSub == 0x17) {
+    if (mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_KNOCKDOWN) {
         StartDamageReaction(mPushVelocity, -1);
     }
-    if (info.mSkill->mCondition.Check(0x1000000)) {
-        mStatus.SetConditionWithTime(0x4000, 10, 0);
-        mStatus.ClearCondition(0x1000000);
+    if (info.mSkill->mCondition.Check(CharaStatus::COND_STOP)) {
+        mStatus.SetConditionWithTime(CharaStatus::COND_DIZZY, 10, 0);
+        mStatus.ClearCondition(CharaStatus::COND_STOP);
     }
-    if ((mStatus.mCondition & 0x4000) == 0x4000 &&
-        (info.mSkill->mCondition.Check(0x4000) || info.mSkill->mCondition.Check(0x1000000) ||
+    if ((mStatus.mCondition & CharaStatus::COND_DIZZY) == CharaStatus::COND_DIZZY &&
+        (info.mSkill->mCondition.Check(CharaStatus::COND_DIZZY) ||
+         info.mSkill->mCondition.Check(CharaStatus::COND_STOP) ||
          (info.mAttacker != 0 && info.mAttacker->mStatus.FindWeaponSP(24) != 0))) {
         ResetAction(20);
-        mStatus.ClearCondition(0x4000);
+        mStatus.ClearCondition(CharaStatus::COND_DIZZY);
         mModel.mActiveSetNum = 1;
         mModel.mMotionSets[0].mWeight = 1.0f;
         mModel.SetMotionSpeed(0, 0.2f);
@@ -372,7 +375,7 @@ void Em403WarLion::DamagedSub(AttackInfo& info) {
         ClearBufferedSkills();
         ClearAiAction(0, 1, 1, 1);
         ClearChant();
-        mActionMode = 2;
+        mActionMode = ACTION_MODE_DEAD;
         SetMotion(0x2E, 0.0f, 0, 0);
         if (mHoldChara != 0) {
             mHoldChara->ResetControl(0, 0, 0);
@@ -391,11 +394,12 @@ void Em403WarLion::UpdateMove() {
     float speed = 0.0f;
     float moveSpeed = 1.0f;
     atn::Vector3 rotation = mRotation;
-    if (mCtrlMode == 0 || mCtrlMode == 5 || mCtrlMode == 9 || mRemote) {
+    if (mCtrlMode == CONTROL_MODE_NONE || mCtrlMode == CONTROL_MODE_LOCK || mCtrlMode == CONTROL_MODE_MOTION ||
+        mRemote) {
         rotation = mRotation;
-    } else if (mCtrlMode == 1) {
+    } else if (mCtrlMode == CONTROL_MODE_PLAYER) {
         rotation = mRotation;
-    } else if (mCtrlMode == 7) {
+    } else if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         if (IsUnkI()) {
             speed = 0.0f;
             rotation = mRotation;
@@ -409,7 +413,7 @@ void Em403WarLion::UpdateMove() {
                 rotation = mRotation;
             }
         }
-    } else if (mCtrlMode == 3) {
+    } else if (mCtrlMode == CONTROL_MODE_ACTION) {
         if (mUnk14CC == 0) {
             atn::Vector3 direction = mTarget->GetPosition() - mPosition;
             float distance = direction.GetLength();
@@ -437,7 +441,7 @@ void Em403WarLion::UpdateMove() {
                 }
             }
         }
-    } else if (mCtrlMode == 6) {
+    } else if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         UpdateProgramControl();
         return;
     }
@@ -501,7 +505,7 @@ void Em403WarLion::TurnAndMove(float speed, const atn::Vector3& targetRotation, 
     if (mInertia > 1.0f) {
         move *= 2.0f;
     }
-    if (!((mStatus.mBaseParam.mFlags & 1) == 1)) {
+    if (!((mStatus.mBaseParam.mFlags & CharaParamBase::FLAG_NO_GRAVITY) == CharaParamBase::FLAG_NO_GRAVITY)) {
         mVelocity.y += step * (-98.1f / (Config::instance_->mFrameRate * Config::instance_->mFrameRate));
     }
     move += mPushVelocity;
@@ -520,11 +524,11 @@ void Em403WarLion::TurnAndMove(float speed, const atn::Vector3& targetRotation, 
     atn::ColliEntry entry;
     atn::Sphere shape = GetColliSphere(position);
     unsigned int mask = a ? 0x80000000 : 0;
-    if (mType == 0) {
+    if (mType == TYPE_PLAYER) {
         mask |= 0x20;
-    } else if (mType == 3) {
+    } else if (mType == TYPE_FRIEND) {
         mask |= 0x40;
-    } else if (mType == 2) {
+    } else if (mType == TYPE_ENEMY) {
         mask |= 0x80;
     }
     int hit = gColliList->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
@@ -559,13 +563,14 @@ void Em403WarLion::ControlMotion() {
     if (mCrouch) {
         return;
     }
-    if (mCtrlMode == 6 && mControl && !mControl->EnableControlMotion()) {
+    if (mCtrlMode == CONTROL_MODE_PROGRAM && mControl && !mControl->EnableControlMotion()) {
         return;
     }
-    if (mCtrlMode == 9 || mRemote) {
+    if (mCtrlMode == CONTROL_MODE_MOTION || mRemote) {
         return;
     }
-    if (mCtrlMode == 2 && mAIData.mActMode >= 20 && mAIData.mActMode <= 22 && !mAIData.mActEndFlg) {
+    if (mCtrlMode == CONTROL_MODE_AI && mAIData.mActMode >= CharaAIData::ACT_MOTION_1 &&
+        mAIData.mActMode <= CharaAIData::ACT_MOTION_3 && !mAIData.mActEndFlg) {
         return;
     }
     float step = atn::RenderConfig::instance_->GetFrameStep();
@@ -677,7 +682,7 @@ void Em403WarLion::NodeCallback(atn::Matrix3x4* matrix, const atn::NodeChunk& no
             matrix->SetTranslation(translation);
         }
     } else if (strcmp(name, "waist") == 0) {
-        if (mCtrlMode != 8) {
+        if (mCtrlMode != CONTROL_MODE_EVENT) {
             atn::Vector3 translation = matrix->GetTranslation();
             matrix->ClearTranslation();
             matrix->PreMultiply(atn::EulerMatrix(0.0f, mBodyTurn.y, 0.1f * mBodyTurn.y));
@@ -924,7 +929,7 @@ void Em403WarLion::StartLeap() {
 }
 
 void Em403WarLion::UpdateAction6() {
-    if (mUnk14CC == 3 && (mCtrlMode < 6 || mCtrlMode > 7)) {
+    if (mUnk14CC == 3 && (mCtrlMode < CONTROL_MODE_PROGRAM || mCtrlMode > CONTROL_MODE_POINT_MOVE)) {
         MoveToChara(mTarget, -1.0f, 0);
     }
     UpdateMove();
@@ -1167,12 +1172,12 @@ void Em403WarLion::UpdateLeap() {
         return;
     }
     mModel.SetMotionSpeed(0, 1.0f);
-    if (mHoldChara != 0 && mHoldChara->mCtrlMode == 6) {
+    if (mHoldChara != 0 && mHoldChara->mCtrlMode == CONTROL_MODE_PROGRAM) {
         if (mHoldChara->mCtrlModeSub == 0x6D) {
             if (mModel.GetMotionFrame(0) < 50.0f) {
                 mModel.SetMotionSpeed(0, 0.02f);
             }
-        } else if (mHoldChara->mCtrlModeSub == 0xA) {
+        } else if (mHoldChara->mCtrlModeSub == CTRL_SUB_GUARD_COUNTER) {
             StartAction18(0.7f);
             mHoldChara = 0;
         }
@@ -1180,8 +1185,10 @@ void Em403WarLion::UpdateLeap() {
 }
 
 void Em403WarLion::UpdateAction17() {
-    if (mHoldChara == 0 || mHoldChara->mCtrlMode != 6 || mHoldChara->mCtrlModeSub != 0x6E) {
-        bool isDamaged = mHoldChara->mCtrlMode == 6 && mHoldChara->mCtrlModeSub == 0xA;
+    if (mHoldChara == 0 || mHoldChara->mCtrlMode != CONTROL_MODE_PROGRAM ||
+        mHoldChara->mCtrlModeSub != CTRL_SUB_MAT_HOLD) {
+        bool isDamaged = mHoldChara->mCtrlMode == CONTROL_MODE_PROGRAM &&
+                         mHoldChara->mCtrlModeSub == CTRL_SUB_GUARD_COUNTER;
         StartAction18(isDamaged ? 0.7f : 1.0f);
         if (mHoldChara->IsUnkD() && !isDamaged) {
             mHoldChara->StartMatHoldRelease();
@@ -1248,7 +1255,7 @@ bool Em403WarLion::FindEscapePosition(int* count, atn::Vector3* position, float*
         if (!player->IsUnkA() || !player->IsAttackingFrame()) {
             continue;
         }
-        if (player->GetCtrlModeSub() == 4 || player->GetCtrlModeSub() == 5) {
+        if (player->GetCtrlModeSub() == CTRL_SUB_ATTACK || player->GetCtrlModeSub() == CTRL_SUB_ATTACK_NEXT) {
             if (BattleTask::instance_->FindAttackHitSphere(player, this, player->mSkill, -1, 0.0f) >= 0) {
                 attackPosition = player->mPosition;
                 attackRotation = player->mRotation.y;
@@ -1256,8 +1263,8 @@ bool Em403WarLion::FindEscapePosition(int* count, atn::Vector3* position, float*
                 isAttacked = true;
                 break;
             }
-        } else if (player->GetCtrlModeSub() == 30) {
-            if (player->mSkill != 0 && player->mSkill->mType == 1) {
+        } else if (player->GetCtrlModeSub() == CTRL_SUB_MAGIC) {
+            if (player->mSkill != 0 && player->mSkill->mType == db::Skill::TYPE_MAGIC) {
                 atn::Vector3 direction = player->GetControlDirection().GetNormalize();
                 atn::Vector3 start = player->mPosition;
                 start.y += 20.0f;
@@ -1272,7 +1279,7 @@ bool Em403WarLion::FindEscapePosition(int* count, atn::Vector3* position, float*
                     break;
                 }
             }
-        } else if (player->GetCtrlModeSub() == 14) {
+        } else if (player->GetCtrlModeSub() == CTRL_SUB_CHARGE_ATTACK) {
             atn::Vector3 direction = player->GetControlDirection();
             if (BattleTask::instance_->FindExplodeHitSphere(player, this, player->mSkill, -1, direction, 1, -1) >= 0) {
                 attackPosition = direction;

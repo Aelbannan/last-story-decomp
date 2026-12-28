@@ -105,10 +105,10 @@ bool EnemyFieldMagician::Query() {
     }
     if (EnemyTask::Query()) {
         ReadParameter();
-        mStatus.mImmuneCondition |= 0x140;
-        mStatus.mImmuneCondition |= 0x10000;
-        mStatus.mImmuneCondition |= 5;
-        mStatus.mImmuneCondition |= 0x400000;
+        mStatus.mImmuneCondition |= CharaStatus::COND_STONE | CharaStatus::COND_SHADE;
+        mStatus.mImmuneCondition |= CharaStatus::COND_CHARM;
+        mStatus.mImmuneCondition |= CharaStatus::COND_POISON | CharaStatus::COND_SILENCE;
+        mStatus.mImmuneCondition |= CharaStatus::COND_WEAK_POISON;
         return true;
     }
     return false;
@@ -153,9 +153,9 @@ void EnemyFieldMagician::LoopExecute() {
         GameTask::instance_->GetLocalFlag(mFieldUnuseLocalFlag) == 1) {
         unuse = true;
     }
-    if (mCtrlMode == 7 || unuse) {
-        if (mActionMode >= 6) {
-            mActionMode = 0;
+    if (mCtrlMode == CONTROL_MODE_POINT_MOVE || unuse) {
+        if (mActionMode >= ACTION_MODE_FIELD_START) {
+            mActionMode = ACTION_MODE_NORMAL;
         }
         if (mFieldActive) {
             atn::EffectManager::instance_->GroupClear(mFieldEfps, 0, 0);
@@ -166,12 +166,12 @@ void EnemyFieldMagician::LoopExecute() {
         mWarpAfterDamage = 0;
     }
     switch (mActionMode) {
-        case 6:
+        case ACTION_MODE_FIELD_START:
             UpdateFieldStart();
             Update();
             UpdateStatus();
             break;
-        case 7:
+        case ACTION_MODE_FIELD:
             mUnk1610++;
             if (mUnk1610 >= 600) {
                 GameTask::instance_->SetGlobalFlagOnce(247);
@@ -179,22 +179,22 @@ void EnemyFieldMagician::LoopExecute() {
             Update();
             UpdateStatus();
             break;
-        case 8:
-        case 9:
+        case ACTION_MODE_WARP:
+        case ACTION_MODE_APPEAR:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                if (mActionMode == 8) {
+                if (mActionMode == ACTION_MODE_WARP) {
                     AppearAtNextPoint();
                 } else {
-                    mActionMode = 0;
+                    mActionMode = ACTION_MODE_NORMAL;
                 }
             }
             Update();
             UpdateStatus();
             break;
         default:
-            if (!mFieldActive && mCtrlMode == 2 && mAIData.mBattleMode == 1 && !unuse) {
+            if (!mFieldActive && mCtrlMode == CONTROL_MODE_AI && mAIData.mBattleMode == 1 && !unuse) {
                 if (mWarpAfterDamage) {
-                    mActionMode = 8;
+                    mActionMode = ACTION_MODE_WARP;
                     mModel.SetMotion(0, 490, 0.0f, 0, 0, 0.1f, 1);
                     mModel.mActiveSetNum = 1;
                     mModel.SetMotionSpeed(0, 1.0f);
@@ -204,7 +204,7 @@ void EnemyFieldMagician::LoopExecute() {
                                                                   atn::Vector3(0.0f, 0.0f, 0.0f), 1.0f);
                     mWarpAfterDamage = 0;
                 } else {
-                    mActionMode = 6;
+                    mActionMode = ACTION_MODE_FIELD_START;
                     mModel.SetMotion(0, 319, 0.0f, 0, 0, 0.2f, 1);
                     mModel.mActiveSetNum = 1;
                     mModel.SetMotionWeight(0, 1.0f);
@@ -256,7 +256,7 @@ void EnemyFieldMagician::UpdateFieldStart() {
         StartLocalFlag(mFieldExecuteLocalFlag);
     }
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        mActionMode = 7;
+        mActionMode = ACTION_MODE_FIELD;
         mModel.SetMotion(0, 320, 1.0f, 1, 0, 0.1f, 1);
         mModel.mActiveSetNum = 1;
         mModel.SetMotionSpeed(0, 1.0f);
@@ -265,7 +265,7 @@ void EnemyFieldMagician::UpdateFieldStart() {
 }
 
 void EnemyFieldMagician::AppearAtNextPoint() {
-    mActionMode = 9;
+    mActionMode = ACTION_MODE_APPEAR;
     mModel.SetMotion(0, 490, 0.0f, 0, 0, 0.1f, 1);
     mModel.mActiveSetNum = 1;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -288,18 +288,18 @@ void EnemyFieldMagician::AppearAtNextPoint() {
 }
 
 void EnemyFieldMagician::Damaged(AttackInfo& info, int a) {
-    if (mActionMode == 8 || mActionMode == 9) {
+    if (mActionMode == ACTION_MODE_WARP || mActionMode == ACTION_MODE_APPEAR) {
         info.mHitEffectType = -1;
         info.mResult.mKind = 3;
         info.mIsPopupShown = 0;
-        info.mEffectKind = 2;
+        info.mEffectKind = AttackInfo::EFFECT_KIND_AVOIDED;
         return;
     }
     if (info.mSkill->mId >= 506 && info.mSkill->mId <= 508) {
         return;
     }
     if (mFieldActive && info.mAttacker != 0) {
-        if (info.mKind == 0) {
+        if (info.mKind == AttackInfo::KIND_ATTACK) {
             atn::Vector3 start = info.mAttacker->mPosition;
             atn::Vector3 end = mPosition;
             start.y += 10.0f;
@@ -310,11 +310,11 @@ void EnemyFieldMagician::Damaged(AttackInfo& info, int a) {
             atn::ColliEntry* entries = gColliList->GetEntries();
             if (mFieldColli[0].Collide2(entries, 0x100, &segment, 0, 0)) {
                 CharaTask* attacker = info.mAttacker;
-                if (attacker->mCtrlMode == 6) {
+                if (attacker->mCtrlMode == CONTROL_MODE_PROGRAM) {
                     switch (attacker->mCtrlModeSub) {
-                        case 4:
-                        case 5:
-                        case 9:
+                        case CTRL_SUB_ATTACK:
+                        case CTRL_SUB_ATTACK_NEXT:
+                        case CTRL_SUB_MULTI_ATTACK:
                             attacker->StartGuarded(0);
                             break;
                     }
@@ -322,19 +322,19 @@ void EnemyFieldMagician::Damaged(AttackInfo& info, int a) {
                 info.mHitEffectType = -1;
                 info.mResult.mKind = 3;
                 info.mIsPopupShown = 0;
-                info.mEffectKind = 2;
+                info.mEffectKind = AttackInfo::EFFECT_KIND_AVOIDED;
                 atn::eff::nbEffGroup(0, 0);
                 atn::EffectManager::instance_->PlayEx(&mBu040g01Eff, &entries[0].mContact, &mRotation, 1.0f);
                 return;
             }
-        } else if (info.mKind == 2) {
+        } else if (info.mKind == AttackInfo::KIND_EXPLOSION) {
             atn::Vector3 direction = info.mDirection;
             direction.y = 0.0f;
             direction.Normalize();
             if (direction.Dot(-GetFront()) >= 0.0f) {
                 bool weak = mWeakFieldTimer > 0;
                 bool damage = false;
-                if (info.mSkill->mType == 1 && info.mSkill->mAttributes[2] < 0.1f) {
+                if (info.mSkill->mType == db::Skill::TYPE_MAGIC && info.mSkill->mAttributes[2] < 0.1f) {
                     SetFieldColli(false, true);
                     mWeakFieldTimer = mFieldWeakTime;
                     info.mIsPopupShown = 0;
@@ -347,7 +347,7 @@ void EnemyFieldMagician::Damaged(AttackInfo& info, int a) {
                     }
                     StartLocalFlag(mFieldWeakLocalFlag);
                 }
-                if (weak && info.mSkill->mType == 0) {
+                if (weak && info.mSkill->mType == db::Skill::TYPE_ATTACK) {
                     damage = true;
                 }
                 if (!damage) {
@@ -362,9 +362,10 @@ void EnemyFieldMagician::Damaged(AttackInfo& info, int a) {
 
 void EnemyFieldMagician::DamagedSub(AttackInfo& info) {
     BattleCharaTask::DamagedSub(info);
-    if (mFieldActive || mActionMode == 6) {
-        if (mActionMode >= 6) {
-            if (mActionMode == 7 && mCtrlMode == 6 && mCtrlModeSub == 22) {
+    if (mFieldActive || mActionMode == ACTION_MODE_FIELD_START) {
+        if (mActionMode >= ACTION_MODE_FIELD_START) {
+            if (mActionMode == ACTION_MODE_FIELD && mCtrlMode == CONTROL_MODE_PROGRAM &&
+                mCtrlModeSub == CTRL_SUB_DAMAGE) {
                 if (info.mForce.GetSquareLength() < 16.0f) {
                     if (info.mForce.GetSquareLength() < 0.00001f) {
                         info.mForce = -GetFront();
@@ -375,7 +376,7 @@ void EnemyFieldMagician::DamagedSub(AttackInfo& info) {
                 }
                 StartKnockdown(info.mForce, -1, 0);
             }
-            mActionMode = 0;
+            mActionMode = ACTION_MODE_NORMAL;
         }
         if (mFieldActive) {
             atn::EffectManager::instance_->GroupClear(mFieldEfps, 0, 0);
