@@ -23,9 +23,9 @@ struct TreasureBoxParam {
         FLAG_MORE_MATERIAL = 2,      // 1.5 times
         FLAG_MORE_MONEY = 4,         // twice
         FLAG_NO_MONEY = 8,
-        FLAG_NO_ITEM_TYPE_0 = 0x10,  // db::Item::mItemType is 0
+        FLAG_NO_PRECIOUS = 0x10,     // db::Item::CATEGORY_PRECIOUS
         FLAG_NO_WEAPON = 0x20,
-        FLAG_NO_ITEM_TYPE_6 = 0x40
+        FLAG_NO_GROWTH = 0x40        // db::Item::CATEGORY_GROWTH
     };
     TreasureBoxParam() : mId(0), mItemNum(0) {}  // 0x8021E41C
 

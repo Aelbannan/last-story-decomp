@@ -67,7 +67,7 @@ public:
         atn::Vector3 mNormal;     // +0x0C
         atn::Vector3 mStart;      // +0x18, position of the first point
         atn::Vector3 mEnd;        // +0x24
-        unsigned int mFlags;      // +0x30, bit 0 and 1: HidePoint::mIsEdge of the two points, bit 2: +0x14 is 1 or 2
+        unsigned int mFlags;      // +0x30, bit 0 and 1: HidePoint::mPeekAt of the two points, bit 2: +0x14 is 1 or 2
         int mKind;                // +0x34, HidePoint +0x14
         int mStartNo;             // +0x38, number of the first point, from 1
         int mEndNo;               // +0x3C

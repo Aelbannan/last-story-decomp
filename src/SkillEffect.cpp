@@ -89,7 +89,7 @@ void SkillEffect::Start(const db::SkillBase* skill, CharaTask* owner, CharaTask*
                 mChangedSkill.mHelp = s->mHelp;
                 mChangedSkill.mEffect.mTargetType = s->mEffect.mTargetType;
                 mChangedSkill.mEffect.mSubSkillId = s->mEffect.mSubSkillId;
-                mChangedSkill.mEffect.mNextSkillId = s->mEffect.mNextSkillId;
+                mChangedSkill.mEffect.mLinkSkillId = s->mEffect.mLinkSkillId;
                 mChangedSkill.mLaunchKind = s->mLaunchKind;
                 mChangedSkill.mCondition.mFlags = s->mCondition.mFlags;
                 mChangedSkill.mCondition.mTime = s->mCondition.mTime;
@@ -106,7 +106,7 @@ void SkillEffect::Start(const db::SkillBase* skill, CharaTask* owner, CharaTask*
                 mChangedSkill.mHelp = s2->mHelp;
                 mChangedSkill.mEffect.mTargetType = s1->mEffect.mTargetType;
                 mChangedSkill.mEffect.mSubSkillId = s1->mEffect.mSubSkillId;
-                mChangedSkill.mEffect.mNextSkillId = s1->mEffect.mNextSkillId;
+                mChangedSkill.mEffect.mLinkSkillId = s1->mEffect.mLinkSkillId;
                 mChangedSkill.mLaunchKind = s1->mLaunchKind;
                 mChangedSkill.mCondition.mFlags = s1->mCondition.mFlags;
                 mChangedSkill.mCondition.mTime = s1->mCondition.mTime;

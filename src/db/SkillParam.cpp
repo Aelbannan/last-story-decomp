@@ -57,10 +57,10 @@ void LoadSkillParam() {
         } else {
             skill.mHitEffectType = atoi(csv.GetCurrentCell() + 2);
         }
-        skill.mBaseSkillId = atoi(csv.GetNextCell());
-        skill.mUnkCC = atoi(csv.GetNextCell());
-        skill.mEffect.mNextSkillId = atoi(csv.GetNextCell());
-        skill.mEffect.mExplodeDelay = atoi(csv.GetNextCell());
+        skill.mWeakSkillId = atoi(csv.GetNextCell());
+        skill.mEffectKind = atoi(csv.GetNextCell());
+        skill.mEffect.mLinkSkillId = atoi(csv.GetNextCell());
+        skill.mEffect.mEffectDelay = atoi(csv.GetNextCell());
         csv.GetNextCell();
         index++;
     }
@@ -123,7 +123,7 @@ Skill::Skill() {
     mMPCost = 0;
     mCastTime = 0;
     mHitEffectType = 1;
-    mUnkCC = 0;
+    mEffectKind = 0;
     mKind = 0;
     mType = TYPE_ATTACK;
     mEffect.mTargetType = 4;

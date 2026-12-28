@@ -19,26 +19,26 @@ struct SkillBase {
         int mDamageRand;            // +0x04
         int mMagicDamage;           // +0x08
         int mMagicDamageRand;       // +0x0C
-        int mLifeOrLevelNum;        // +0x10, lives that it gives or levels that it takes, last column of the common part
+        int mLifeOrLevelNum;        // +0x10, column 「レベルダメージ」, lives that it gives or levels that it takes
         float mAtkRate;             // +0x14
         float mMAtkRate;            // +0x18
         float mDefRate;             // +0x1C
         float mMDefRate;            // +0x20
         float mDamageRate;          // +0x24
-        int mPower;                 // +0x28
-        float mRange;               // +0x2C
-        float mDistance;            // +0x30
-        int mBulletNum;             // +0x34, added to CharaTask +0xFB4 for every shot
-        float mBulletSpeed;         // +0x38
-        float mAngle;               // +0x3C, converted from degrees by 0x801125F8
-        float mWidth;               // +0x40
-        float mRadius;              // +0x44
-        int mDuration;              // +0x48, 100 by default
-        int mExplodeDelay;          // +0x4C, only Skill has a column for it
-        int mTargetType;            // +0x50, 6 by default, 4 in a Skill, 0 in an Item
-        int mInterval;              // +0x54, frames chr::ControlShoot waits after the shot
-        int mSubSkillId;            // +0x58
-        int mNextSkillId;           // +0x5C, skill that follows when it hits; only Skill has a column for it
+        int mKnockBackPower;        // +0x28, column 「効果：ノックバック力」 of skill_param.csv
+        float mRange;               // +0x2C, column 「効果：間合い補正（近距離射程）」 of skill_param.csv
+        float mDistance;            // +0x30, column 「効果：遠距離射程」 of skill_param.csv
+        int mBulletNum;             // +0x34, column 「効果：発射数」, added to CharaTask +0xFB4 for every shot
+        float mBulletSpeed;         // +0x38, column 「効果：投射スピード」 of skill_param.csv
+        float mAngle;               // +0x3C, column 「効果：角度」, converted from degrees by 0x801125F8
+        float mWidth;               // +0x40, column 「効果：最大幅」 of skill_param.csv
+        float mRadius;              // +0x44, column 「効果：半径」 of skill_param.csv
+        int mDuration;              // +0x48, column 「効果：時間」, 100 by default
+        int mEffectDelay;           // +0x4C, column 「効果：効果ディレイ」, only Skill has a column for it
+        int mTargetType;            // +0x50, column 「効果：対象」, 6 by default, 4 in a Skill, 0 in an Item
+        int mInterval;              // +0x54, column 「効果：攻撃間隔」, frames chr::ControlShoot waits after the shot
+        int mSubSkillId;            // +0x58, column 「効果：付随マップ継続スキル」 of skill_param.csv
+        int mLinkSkillId;  // +0x5C, column 「リンクスキル」, skill that follows when it hits; only Skill has a column for it
 
         float GetMAtkRate() const { return mMAtkRate; }  // inlined in 0x8003F538
     };
@@ -108,20 +108,20 @@ struct SkillBase {
         FLAG_STRONG_ATTRIBUTE = 0x40000000  // sets AttackInfo::FLAG_STRONG_ATTRIBUTE
     };
 
-    signed char mType;           // +0x01, column 5; see the tests below
-    signed char mLaunchKind;     // +0x02, how it reaches its targets: 0 at the target, 1, 2, 6 and 9 with bullets, 3 at a place, 4 around the user
-    signed char mConditionRate;  // +0x03, always 100 in an Item (0x80210ACC)
+    signed char mType;           // +0x01, column 「カテゴリ」, column 5; see the tests below
+    signed char mLaunchKind;     // +0x02, column 「軌道」, 0 at the target, 1, 2, 6, 9 bullets, 3 at a place, 4 around it
+    signed char mSuccessRate;    // +0x03, column 「成功率」, always 100 in an Item (0x80210ACC)
     int mId;                     // +0x04, column 1; the key of db::GetSkill and db::GetItem
     const wchar_t* mName;        // +0x08, first column of the text file; menus show it as the name
     const wchar_t* mHelp;        // +0x0C, second column; shown in the help line (0x801D80BC)
-    int mUnk10;                  // +0x10, never read
+    int mUsePlace;               // +0x10, column 「使用可能場所」, never read
     Effect mEffect;              // +0x14
-    float mAttributes[7];        // +0x74, one column, separated
-    Condition mCondition;        // +0x90
+    float mAttributes[7];        // +0x74, column 「属性：値（炎：氷：風：水）」, one column, separated
+    Condition mCondition;        // +0x90, column 「状態異常：フラグ」 of skill_param.csv
     int mParamRates[4];          // +0x98, one column, separated
-    int mHate;                   // +0xA8
-    int mFlags;                  // +0xAC, bit flags; 0x20: shakes the screen when a shot starts
-    int mEffectId;               // +0xB0
+    int mHate;                   // +0xA8, column 「HATE：詠唱したときにあがる」 of skill_param.csv
+    int mFlags;                  // +0xAC, column 「特殊効果」, bit flags; 0x20: shakes the screen when a shot starts
+    int mEffectId;               // +0xB0, column 「EffSeパックID」 of skill_param.csv
     Doping mDoping;              // +0xB4
 };
 
@@ -129,11 +129,11 @@ struct SkillBase {
 struct Skill : public SkillBase {
     Skill();  // 0x80219EC4
 
-    int mMPCost;         // +0xBC
-    int mCastTime;       // +0xC0
-    int mHitEffectType;  // +0xC4, 1 by default, -1 if the column is empty
-    int mBaseSkillId;    // +0xC8, the constructor leaves it out
-    int mUnkCC;          // +0xCC, never read
+    int mMPCost;         // +0xBC, column 「消費MP」 of skill_param.csv
+    int mCastTime;       // +0xC0, column 「詠唱時間」 of skill_param.csv
+    int mHitEffectType;  // +0xC4, column 「ヒットエフェクト」, 1 by default, -1 if the column is empty
+    int mWeakSkillId;    // +0xC8, column 「弱スキルID」, the constructor leaves it out
+    int mEffectKind;     // +0xCC, column 「効果種別」, never read
 };
 
 const Skill* GetSkillList();     // 0x80219EB4

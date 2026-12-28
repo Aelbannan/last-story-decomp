@@ -694,7 +694,7 @@ void AudioDevice::AddReverbPreset(const db::ReverbPresetParam* info) {
     nw4r::snd::detail::FxReverbStdParam param;
     param.fusedMode = info->mFusedMode;
     param.fusedTime = info->mFusedTime;
-    param.iirType = MIN(MAX((int)info->mFilter, 5), 40) / 5 - 1;
+    param.iirType = MIN(MAX((int)info->mInitialDelay, 5), 40) / 5 - 1;
     param.damping = info->mDamping;
     param.preDelayTimeMax = 0.05f;
     param.preDelayTime = MIN(info->mPreDelayTime, 0.05f);

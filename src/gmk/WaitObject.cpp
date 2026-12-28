@@ -347,7 +347,7 @@ int WaitObject::Damaged(GimmickDamageParam* param) {
             continue;
         }
         const State& state = mStateParam[mState];
-        if (state.mColli == 0 || param->mSkill == 0 || param->mSkill->mEffect.mPower < row.mValues[0]) {
+        if (state.mColli == 0 || param->mSkill == 0 || param->mSkill->mEffect.mKnockBackPower < row.mValues[0]) {
             continue;
         }
         BattleTask* battle = BattleTask::instance_;

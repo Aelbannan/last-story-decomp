@@ -136,7 +136,7 @@ inline void CharaStatus::UpdateWeaponCondition() {
     mCondition &= ~COND_CURSE;
     mPermanentCondition &= ~COND_CURSE;
     for (unsigned int i = 0; i < mOwner->GetArmsList().size(); i++) {
-        if (mOwner->GetArmsList()[i]->mParam->mIsCrossbow != 0) {
+        if (mOwner->GetArmsList()[i]->mParam->mIsCursed != 0) {
             SetCondition(COND_CURSE, 1);
             return;
         }
@@ -440,9 +440,9 @@ void CharaStatus::AddParam(ParamCommon* param, const ParamCommon* add) {
     param->mShotMax += add->mShotMax;
     param->mReloadTime += add->mReloadTime;
     param->mCriticalRate += add->mCriticalRate;
-    param->mGuardPower += add->mGuardPower;
-    param->mPower += add->mPower;
-    param->mPowerResist += add->mPowerResist;
+    param->mPhysicalAvoidRate += add->mPhysicalAvoidRate;
+    param->mKnockBackPower += add->mKnockBackPower;
+    param->mKnockBackResist += add->mKnockBackResist;
 }
 
 // 0x8012D714
@@ -461,9 +461,9 @@ void CharaStatus::AddMeanParam(ParamCommon* param, const ParamCommon* a, const P
     param->mShotMax += (a->mShotMax + b->mShotMax) / 2;
     param->mReloadTime += (a->mReloadTime + b->mReloadTime) / 2;
     param->mCriticalRate += (a->mCriticalRate + b->mCriticalRate) / 2.0f;
-    param->mGuardPower += (a->mGuardPower + b->mGuardPower) / 2.0f;
-    param->mPower += (a->mPower + b->mPower) / 2;
-    param->mPowerResist += (a->mPowerResist + b->mPowerResist) / 2;
+    param->mPhysicalAvoidRate += (a->mPhysicalAvoidRate + b->mPhysicalAvoidRate) / 2.0f;
+    param->mKnockBackPower += (a->mKnockBackPower + b->mKnockBackPower) / 2;
+    param->mKnockBackResist += (a->mKnockBackResist + b->mKnockBackResist) / 2;
 }
 
 // 0x8012D8B8
@@ -1510,7 +1510,7 @@ bool CharaStatus::IsJobFighter() const {
 
 // 0x80134234
 bool CharaStatus::fn_80134234() const {
-    return mOwner->GetParam()->mArmsType == 2;
+    return mOwner->GetParam()->mJobType == CharaParam::JOB_TYPE_DOUBLE_SWORD;
 }
 
 // 0x80134250

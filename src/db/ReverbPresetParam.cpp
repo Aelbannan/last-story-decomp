@@ -56,7 +56,7 @@ void LoadReverbPresetParam() {
             param->mId = atoi(csv.GetCurrentCell());
             param->mFusedMode = GetFusedMode(csv.GetNextCell());
             param->mFusedTime = atn::atof(csv.GetNextCell());
-            param->mFilter = atn::atof(csv.GetNextCell());
+            param->mInitialDelay = atn::atof(csv.GetNextCell());
             param->mDamping = atn::atof(csv.GetNextCell());
             param->mPreDelayTime = atn::atof(csv.GetNextCell());
             param->mColoration = atn::atof(csv.GetNextCell());

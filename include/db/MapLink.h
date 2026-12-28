@@ -34,7 +34,7 @@ void LoadMapLink();                                                        // 0x
 const db::MapLinkJump* GetMapLinkJump(int id, int sceneNo, int flag);      // 0x80216544, name descriptive: where a place leads to
 const db::MapLinkDisp* GetMapLinkDisp(int id, int sceneNo, int flag);      // 0x80216700, name descriptive: state of a place
 const wchar_t* GetMapLinkName(int id);                                     // 0x802168BC, name descriptive: name of a place
-int fn_80216908(int id);                                                   // last column of maplink_name_xx.u16
+int fn_80216908(int id);                                                   // column 「枠タイプID」: 0 to 4, frame of the name
 int GetMapLinkId(int index);                                               // 0x80216954, name descriptive: number of a place
 int GetMapLinkNum();                                                       // 0x80216988, name descriptive: number of places
 

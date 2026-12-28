@@ -19,16 +19,16 @@ struct ScriptInput {
     float mGuardTargetDistance;  // +0x24
     CharaTask* mGuardTarget;     // +0x28
     int mHasTargetGimmick;       // +0x2C, is there a gimmick to use
-    int mAttackRange;            // +0x30, db::AITable::mAttackRange
-    int mUnk34;                  // +0x34
-    int mUnk38;                  // +0x38
+    int mNearRange;              // +0x30, db::AITable::mNearRange
+    int mMiddleRange;            // +0x34, db::AITable::mMiddleRange
+    int mFarRange;               // +0x38, db::AITable::mFarRange
     int mBattleMoveRange;        // +0x3C
     int mBattleMoveRange1;       // +0x40, db::AITable::mBattleMoveRange1
     int mBattleMoveRange2;       // +0x44, db::AITable::mBattleMoveRange2
-    int mWaitTimeMean;           // +0x48
-    int mWaitTimeWidth;          // +0x4C
-    int mAttackTimeMean;         // +0x50
-    int mAttackTimeWidth;        // +0x54
+    int mHideFrameMean;          // +0x48, db::AITable::mHideFrameMean
+    int mHideFrameWidth;         // +0x4C, db::AITable::mHideFrameWidth
+    int mBattleMoveWaitMean;     // +0x50, db::AITable::mBattleMoveWaitMean
+    int mBattleMoveWaitWidth;    // +0x54, db::AITable::mBattleMoveWaitWidth
     int mHpPercent;              // +0x58
     int mMpPercent;              // +0x5C
     int mStartMovePoint;         // +0x60, number of the MovePoint at the start

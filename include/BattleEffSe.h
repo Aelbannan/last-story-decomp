@@ -22,8 +22,8 @@ struct BattleEffSeFiles {
             mLoopEfp.Destroy();
             mBulletEff.Destroy();
             mExplodeEfp.Destroy();
-            mCamera0.Release();
-            mCamera1.Release();
+            mApplyCamera.Release();
+            mHitCamera.Release();
         }
     }
     bool IsLoading() {
@@ -39,10 +39,10 @@ struct BattleEffSeFiles {
         if (mExplodeEfp.IsLoading()) {
             return true;
         }
-        if (mCamera0.IsLoading()) {
+        if (mApplyCamera.IsLoading()) {
             return true;
         }
-        return mCamera1.IsLoading();
+        return mHitCamera.IsLoading();
     }
 
     const db::BattleEffSe* mData;  // +0x00
@@ -50,8 +50,8 @@ struct BattleEffSeFiles {
     atn::EfpFile mLoopEfp;     // +0x10, from db::BattleEffSe::mLoopEfp
     atn::EffFile mBulletEff;   // +0x1C, from db::BattleEffSe::mBulletEff, effect of a bullet
     atn::EfpFile mExplodeEfp;  // +0x28, from db::BattleEffSe::mExplodeEfp
-    atn::LH_Xsca mCamera0;     // +0x34, from db::BattleEffSe::mCamera0, camera of a special attack
-    atn::LH_Xsca mCamera1;     // +0x3C, from db::BattleEffSe::mCamera1, camera of a special attack
+    atn::LH_Xsca mApplyCamera;  // +0x34, from db::BattleEffSe::mApplyCamera, camera of a special attack
+    atn::LH_Xsca mHitCamera;    // +0x3C, from db::BattleEffSe::mHitCamera, camera of a special attack
     int mLoaded;               // +0x44
 };
 

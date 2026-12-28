@@ -72,7 +72,7 @@ void CrossbowMenuTask::MakeItemList() {
     if (arrowSet == 0 || arrowSet->mItemIds.size() == 0) {
         mItemIds.push_back(mDefaultItemId);
         for (int i = 0; i < db::GetSkillNum(); i++) {
-            int itemId = Inventory::Order()->FindItemIdBySkill(5, db::GetSkillList()[i].mId);
+            int itemId = Inventory::Order()->FindItemIdBySkill(db::Item::CATEGORY_ARROW, db::GetSkillList()[i].mId);
             if (itemId != 0 && itemId != mDefaultItemId) {
                 mItemIds.push_back(itemId);
                 mIsSingle = 0;
@@ -205,10 +205,10 @@ void CrossbowMenuTask::SetArrowSlot(int index, int slot) {
     if (gManager2 != 0 && item->mId == 101) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         int skillId = 0;
-        if (player->mParam->mArmsType == 3 || player->mCharaId == 700018) {
+        if (player->mParam->mJobType == CharaParam::JOB_TYPE_ATTACK_MAGIC || player->mCharaId == 700018) {
             const db::Skill* skill = db::GetSkill(player->mStatus.mSkillPacks[0].mSkillIds[0]);
-            if (skill != 0 && skill->mBaseSkillId > 0) {
-                skillId = skill->mBaseSkillId;
+            if (skill != 0 && skill->mWeakSkillId > 0) {
+                skillId = skill->mWeakSkillId;
             }
         } else if (player->mCharaId == 700022 || player->mCharaId == 700023) {
             skillId = player->mStatus.mSkillPacks[1].mSkillIds[0];

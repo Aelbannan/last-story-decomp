@@ -184,11 +184,11 @@ void ParseCostumeEditInfo(db::CostumeEditInfo& info, const char* data, unsigned 
             info.mColors[info.mColorNum].mEnabled = atoi(csv.GetNextCell()) != 0;
             const char* type = csv.GetNextCell();
             if (type[0] == '1') {
-                info.mColors[info.mColorNum].mUnk52 = 1;
+                info.mColors[info.mColorNum].mCategory2 = 1;
             } else if (type[0] == '2') {
-                info.mColors[info.mColorNum].mUnk52 = 2;
+                info.mColors[info.mColorNum].mCategory2 = 2;
             } else {
-                info.mColors[info.mColorNum].mUnk52 = 0;
+                info.mColors[info.mColorNum].mCategory2 = 0;
             }
             info.mColorNum++;
         } else if (strcmp(cell, "hide") == 0) {

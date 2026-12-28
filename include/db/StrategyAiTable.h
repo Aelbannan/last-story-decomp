@@ -6,7 +6,7 @@
 // name is descriptive.
 struct StrategyAi {
     int mNo;            // +0x00, column 2, compared with GameTask::mStrategyAiId
-    int mType;          // +0x04, 0 "ATTACK", 1 "GUARD", 2 all others
+    int mType;          // +0x04, column 「作戦タイプ」, 0 "ATTACK", 1 "GUARD", 2 all others
     int mAiNumbers[6];  // +0x08, index is CharaTask::GetAiKind
 };
 

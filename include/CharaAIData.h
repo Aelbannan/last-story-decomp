@@ -215,8 +215,8 @@ public:
     float mDistance;             // +0x108, distance
     CharaTask* mActTarget;       // +0x10C, character of the present action
     SkillEffect* mTargetEffect;  // +0x110, the character goes to its position (0x8013A4E8)
-    int mUnk114;                 // +0x114
-    int mUnk118;                 // +0x118
+    int mJob;                    // +0x114, copy of db::AITable::mJob
+    int mTargetType;             // +0x118, copy of db::AITable::mTargetType
     PickData mPick;              // +0x11C
     float mVar[24];              // +0x140, zeroed as one 0x60-byte block, indexed floats, label "L%02d"
     CharaTask* mChara[4];        // +0x1A0, characters of the scripts (0x800176B4)

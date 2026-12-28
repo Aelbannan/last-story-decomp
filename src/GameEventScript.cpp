@@ -6226,11 +6226,11 @@ void GameEventScript::ExecComExp(ExecResult& result, const gs::Command* command)
                 bonus += difficulty.mLevelAdd;
             }
             int exp = param->mLv;
-            int money = param->mUnk80;
+            int starNum = param->mStarNum;
             if (GameTask::instance_ != 0 && GameTask::instance_->mChapter != 0) {
                 exp = param->mLevelAdd + GameTask::instance_->GetAdditionalLevel();
             }
-            Inventory::instance_->AddExp(0, exp + bonus, money, 0, 1.0f);
+            Inventory::instance_->AddExp(0, exp + bonus, starNum, 0, 1.0f);
         }
     }
     result.mNext = GetNextCommand(com);

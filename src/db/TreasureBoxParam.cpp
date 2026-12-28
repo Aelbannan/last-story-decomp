@@ -156,7 +156,7 @@ static bool IsMoney(int id) {
 
 static bool IsItemKind(int id, int kind) {
     const db::Item* item = id > 0 ? db::GetItem(id) : 0;
-    if (item != 0 && item->mItemType == kind) {
+    if (item != 0 && item->mMenuCategory == kind) {
         return true;
     }
     return false;
@@ -177,16 +177,16 @@ static inline void GetRate(const db::TBItem& item, unsigned int flags, float& ra
     if ((flags & db::TreasureBoxParam::FLAG_NO_MONEY) == db::TreasureBoxParam::FLAG_NO_MONEY && IsMoney(item.mItemId)) {
         rate = 0.0f;
     }
-    if ((flags & db::TreasureBoxParam::FLAG_NO_ITEM_TYPE_0) == db::TreasureBoxParam::FLAG_NO_ITEM_TYPE_0 &&
-        IsItemKind(item.mItemId, 0)) {
+    if ((flags & db::TreasureBoxParam::FLAG_NO_PRECIOUS) == db::TreasureBoxParam::FLAG_NO_PRECIOUS &&
+        IsItemKind(item.mItemId, db::Item::CATEGORY_PRECIOUS)) {
         rate = 0.0f;
     }
     if ((flags & db::TreasureBoxParam::FLAG_NO_WEAPON) == db::TreasureBoxParam::FLAG_NO_WEAPON &&
         db::IsWeaponItemId(item.mItemId)) {
         rate = 0.0f;
     }
-    if ((flags & db::TreasureBoxParam::FLAG_NO_ITEM_TYPE_6) == db::TreasureBoxParam::FLAG_NO_ITEM_TYPE_6 &&
-        IsItemKind(item.mItemId, 6)) {
+    if ((flags & db::TreasureBoxParam::FLAG_NO_GROWTH) == db::TreasureBoxParam::FLAG_NO_GROWTH &&
+        IsItemKind(item.mItemId, db::Item::CATEGORY_GROWTH)) {
         rate = 0.0f;
     }
     if (gManager2 != 0 && gManager2->GetMode() == MP::GAME_MODE_RAID && item.mItemId >= 1101 && item.mItemId <= 1104) {

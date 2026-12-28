@@ -842,7 +842,8 @@ void InventorySaveData::InitNewGame(int type) {
         mEquipInfos[2].mWeapon[0].mNumber = 504;
         for (int i = 0; i < ITEM_MAX; i++) {
             const db::Item* item = db::GetItemByIndex(i);
-            if (item != 0 && item->mItemType == 0 && item->mId != 450 && item->mId != 451 && item->mId != 330 &&
+            if (item != 0 && item->mMenuCategory == db::Item::CATEGORY_PRECIOUS && item->mId != 450 &&
+                item->mId != 451 && item->mId != 330 &&
                 item->mId != 413) {
                 if (i < OLD_ITEM_MAX + OLD_ITEM2_MAX) {
                     mItems[i].mNum = 0;

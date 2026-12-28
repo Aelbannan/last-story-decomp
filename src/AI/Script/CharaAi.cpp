@@ -75,9 +75,9 @@ inline int Random(int mean, int width) {
     return min;
 }
 
-inline int WaitTime() { return Random(gScriptInput.mWaitTimeMean, gScriptInput.mWaitTimeWidth); }
+inline int HideFrame() { return Random(gScriptInput.mHideFrameMean, gScriptInput.mHideFrameWidth); }
 
-inline int AttackTime() { return Random(gScriptInput.mAttackTimeMean, gScriptInput.mAttackTimeWidth); }
+inline int BattleMoveWait() { return Random(gScriptInput.mBattleMoveWaitMean, gScriptInput.mBattleMoveWaitWidth); }
 
 inline int Distance(CharaTask* a, CharaTask* b) {
     if (!a || !b) {
@@ -270,7 +270,7 @@ inline int Move() {
 
 inline int Wait() {
     if (gScriptInput.mOrderDone) {
-        Order(SCRIPT_COMMAND_WAIT, Random(gScriptInput.mWaitTimeMean, gScriptInput.mWaitTimeWidth));
+        Order(SCRIPT_COMMAND_WAIT, Random(gScriptInput.mHideFrameMean, gScriptInput.mHideFrameWidth));
         return Change(7);
     }
     return -1;
@@ -313,12 +313,12 @@ inline int CastOrStop() {
 }
 
 inline int SwingOrWait() {
-    if (gScriptInput.mTargetDistance < gScriptInput.mAttackRange) {
+    if (gScriptInput.mTargetDistance < gScriptInput.mNearRange) {
         Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget);
         return Change(5);
     }
     if (gScriptInput.mOrderDone) {
-        Order(SCRIPT_COMMAND_WAIT, Random(gScriptInput.mWaitTimeMean, gScriptInput.mWaitTimeWidth));
+        Order(SCRIPT_COMMAND_WAIT, Random(gScriptInput.mHideFrameMean, gScriptInput.mHideFrameWidth));
         return Change(7);
     }
     return -1;
@@ -327,14 +327,14 @@ inline int SwingOrWait() {
 inline int SwingAfterWait() {
     if (gScriptInput.mOrderDone) {
         Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget,
-              Random(gScriptInput.mAttackTimeMean, gScriptInput.mAttackTimeWidth));
+              Random(gScriptInput.mBattleMoveWaitMean, gScriptInput.mBattleMoveWaitWidth));
         return Change(5);
     }
     return -1;
 }
 
 inline int Combo() {
-    if (gScriptInput.mTargetDistance > gScriptInput.mAttackRange * 2) {
+    if (gScriptInput.mTargetDistance > gScriptInput.mNearRange * 2) {
         return Change(6);
     }
     if (gScriptInput.mOrderDone) {
@@ -1178,7 +1178,7 @@ using namespace AI::Script;
 
 int AI_archer_attack01::State00() {
     int state = 1;
-    gScriptOutput.mVar[2] = gScriptInput.mAttackRange;
+    gScriptOutput.mVar[2] = gScriptInput.mNearRange;
     gScriptOutput.mVar[3] = 90;
     gScriptOutput.mChanged = 1;
     if (IsCharaHiding(gScriptInput.mSelf)) {
@@ -1225,7 +1225,7 @@ int AI_archer_attack01::State06() {
         }
         return -1;
     }
-    if (gScriptInput.mTargetDistance < gScriptInput.mAttackRange) {
+    if (gScriptInput.mTargetDistance < gScriptInput.mNearRange) {
         Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget);
         return Change(5);
     }
@@ -1389,7 +1389,7 @@ int SelectArmsArcherAttack01() {
 
 int AI_archer_guard01::State00() {
     int state = 1;
-    gScriptOutput.mVar[2] = gScriptInput.mAttackRange;
+    gScriptOutput.mVar[2] = gScriptInput.mNearRange;
     gScriptOutput.mVar[3] = 90;
     gScriptOutput.mVar[4] = 60;
     gScriptOutput.mVar[5] = 100;
@@ -1448,7 +1448,7 @@ int AI_archer_guard01::State06() {
         }
         return -1;
     }
-    if (gScriptInput.mTargetDistance < gScriptInput.mAttackRange) {
+    if (gScriptInput.mTargetDistance < gScriptInput.mNearRange) {
         Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget);
         return Change(5);
     }
@@ -2066,7 +2066,7 @@ int AI_buffer_pointguard01::State01() {
                 gScriptOutput.mArmsNo = 1;
                 gScriptOutput.mChanged = 1;
                 gScriptOutput.mVar[15] = 0;
-                Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget, AttackTime());
+                Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget, BattleMoveWait());
                 return 5;
             }
             if (gScriptOutput.mVar[15] == 0) {
@@ -2087,7 +2087,7 @@ int AI_buffer_pointguard01::State01() {
             gScriptOutput.mArmsNo = 1;
             gScriptOutput.mChanged = 1;
             gScriptOutput.mVar[15] = 0;
-            Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget, AttackTime());
+            Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget, BattleMoveWait());
             return 5;
         }
         if (gScriptOutput.mVar[15] == 0) {
@@ -2102,7 +2102,7 @@ int AI_buffer_pointguard01::State01() {
         gScriptOutput.mArmsNo = 1;
         gScriptOutput.mChanged = 1;
         gScriptOutput.mVar[15] = 0;
-        Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget, AttackTime());
+        Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget, BattleMoveWait());
         return 5;
     }
     if (gScriptOutput.mVar[15] == 0) {
@@ -2231,7 +2231,7 @@ int AI_em_archer_attack02::State06() {
         }
         return -1;
     }
-    if (gScriptInput.mTargetDistance < gScriptInput.mAttackRange) {
+    if (gScriptInput.mTargetDistance < gScriptInput.mNearRange) {
         Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget);
         return Change(5);
     }
@@ -2489,7 +2489,7 @@ int AI_em_monster_attack01::State06() {
             return Change(5);
         }
         if (gScriptInput.mStateTime < gScriptOutput.mVar[1]) {
-            if (gScriptInput.mTargetDistance < gScriptInput.mAttackRange) {
+            if (gScriptInput.mTargetDistance < gScriptInput.mNearRange) {
                 Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget, gScriptOutput.mVar[2]);
                 return Change(5);
             }
@@ -2681,12 +2681,12 @@ int AI_em_sword_attack01::State07() {
 }
 
 int AI_em_sword_attack01::State04() {
-    if (gScriptInput.mTargetDistance < gScriptInput.mAttackRange) {
+    if (gScriptInput.mTargetDistance < gScriptInput.mNearRange) {
         Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget, gScriptOutput.mVar[2]);
         return Change(5);
     }
     if (gScriptInput.mOrderDone) {
-        Order(SCRIPT_COMMAND_WAIT, WaitTime());
+        Order(SCRIPT_COMMAND_WAIT, HideFrame());
         return Change(7);
     }
     return -1;
@@ -2725,13 +2725,13 @@ int AI_em_sword_attack01::State06() {
             return Change(5);
         }
         if (gScriptInput.mStateTime < gScriptOutput.mVar[1]) {
-            if (gScriptInput.mTargetDistance < gScriptInput.mAttackRange) {
+            if (gScriptInput.mTargetDistance < gScriptInput.mNearRange) {
                 Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget, gScriptOutput.mVar[2]);
                 return Change(5);
             }
             return -1;
         }
-        if (gScriptInput.mTargetDistance > gScriptInput.mUnk34) {
+        if (gScriptInput.mTargetDistance > gScriptInput.mMiddleRange) {
             if (SelectHidePointToTarget()) {
                 Order(SCRIPT_COMMAND_MOVE_TO_HIDE_POINT, gScriptInput.mSkillId);
                 return Change(4);
@@ -2795,12 +2795,12 @@ int AI_em_sword_attack02::State07() {
 }
 
 int AI_em_sword_attack02::State04() {
-    if (gScriptInput.mTargetDistance < gScriptInput.mAttackRange) {
+    if (gScriptInput.mTargetDistance < gScriptInput.mNearRange) {
         Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget, gScriptOutput.mVar[2]);
         return Change(5);
     }
     if (gScriptInput.mOrderDone) {
-        Order(SCRIPT_COMMAND_WAIT, WaitTime());
+        Order(SCRIPT_COMMAND_WAIT, HideFrame());
         return Change(7);
     }
     return -1;
@@ -2855,13 +2855,13 @@ int AI_em_sword_attack02::State06() {
             return Change(5);
         }
         if (gScriptInput.mStateTime < gScriptOutput.mVar[1]) {
-            if (gScriptInput.mTargetDistance < gScriptInput.mAttackRange) {
+            if (gScriptInput.mTargetDistance < gScriptInput.mNearRange) {
                 Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget, gScriptOutput.mVar[2]);
                 return Change(5);
             }
             return -1;
         }
-        if (gScriptInput.mTargetDistance > gScriptInput.mUnk34) {
+        if (gScriptInput.mTargetDistance > gScriptInput.mMiddleRange) {
             if (SelectHidePointToTarget()) {
                 Order(SCRIPT_COMMAND_MOVE_TO_HIDE_POINT, gScriptInput.mSkillId);
                 return Change(4);
@@ -2913,7 +2913,7 @@ int AI_em_sword_pointguard01::State05() {
         if (gScriptOutput.mVar[1] == 4) {
             int state = Combo();
             if (state == 6) {
-                Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mAttackRange));
+                Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mNearRange));
                 return Change(6);
             }
             if (state == 8) {
@@ -2925,7 +2925,7 @@ int AI_em_sword_pointguard01::State05() {
             gScriptOutput.mVar[1] = 0;
             return Change(1);
         }
-        if (Distance(gScriptInput.mTarget, gScriptInput.mSelf) < 0.5f * gScriptInput.mAttackRange) {
+        if (Distance(gScriptInput.mTarget, gScriptInput.mSelf) < 0.5f * gScriptInput.mNearRange) {
             Order(SCRIPT_COMMAND_MELEE_ATTACK, 1);
             gScriptOutput.mChanged = 1;
             gScriptOutput.mVar[10] = gScriptOutput.mVar[5];
@@ -2964,8 +2964,8 @@ int AI_em_sword_pointguard01::State06() {
     if (state == 1) {
         return Change(1);
     }
-    if (gScriptInput.mTargetDistance < gScriptInput.mAttackRange) {
-        Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget, AttackTime());
+    if (gScriptInput.mTargetDistance < gScriptInput.mNearRange) {
+        Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget, BattleMoveWait());
         return Change(5);
     }
     return -1;
@@ -3013,7 +3013,7 @@ int AI_em_sword_pointguard01::State01() {
                 Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget);
                 return 5;
             }
-            if (Distance(gScriptInput.mTarget, gScriptInput.mSelf) < 0.75 * gScriptInput.mAttackRange) {
+            if (Distance(gScriptInput.mTarget, gScriptInput.mSelf) < 0.75 * gScriptInput.mNearRange) {
                 Order(SCRIPT_COMMAND_MELEE_ATTACK, 1);
                 gScriptOutput.mChanged = 1;
                 gScriptOutput.mVar[1] = 3;
@@ -3026,7 +3026,7 @@ int AI_em_sword_pointguard01::State01() {
     }
     if (gScriptOutput.mVar[1] == 3) {
         if (CanCharaAct(gScriptInput.mTarget)) {
-            Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mAttackRange));
+            Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mNearRange));
             return Change(6);
         }
         gScriptOutput.mVar[1] = 0;
@@ -3034,7 +3034,7 @@ int AI_em_sword_pointguard01::State01() {
     }
     if (CanCharaAct(gScriptInput.mTarget)) {
         if (gScriptInput.mOrderDone) {
-            Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mAttackRange));
+            Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mNearRange));
             return Change(6);
         }
         return -1;
@@ -3316,7 +3316,7 @@ int AI_em_type103::State06() {
     if (state == 1) {
         return Change(1);
     }
-    if (gScriptInput.mTargetDistance < gScriptInput.mAttackRange) {
+    if (gScriptInput.mTargetDistance < gScriptInput.mNearRange) {
         Swing(gScriptInput.mTarget);
         return Change(5);
     }
@@ -3493,7 +3493,7 @@ int AI_em_type104::State06() {
     if (state == 1) {
         return Change(1);
     }
-    if (gScriptInput.mTargetDistance < gScriptInput.mAttackRange) {
+    if (gScriptInput.mTargetDistance < gScriptInput.mNearRange) {
         Swing(gScriptInput.mTarget);
         return Change(5);
     }
@@ -3581,7 +3581,7 @@ int SelectArmsEmType104() {
 }
 
 int AI_em_type105::State00() {
-    gScriptOutput.mVar[2] = gScriptInput.mAttackRange;
+    gScriptOutput.mVar[2] = gScriptInput.mNearRange;
     gScriptOutput.mVar[3] = 0;
     return Change(1);
 }
@@ -3835,7 +3835,7 @@ int fn_80029B68() {
 
 int AI_fr_archer_pick01::State00() {
     int state = 1;
-    gScriptOutput.mVar[2] = gScriptInput.mAttackRange;
+    gScriptOutput.mVar[2] = gScriptInput.mNearRange;
     gScriptOutput.mVar[3] = 90;
     gScriptOutput.mChanged = 1;
     if (IsCharaHiding(gScriptInput.mSelf)) {
@@ -3892,7 +3892,7 @@ int AI_fr_archer_pick01::State06() {
         }
         return -1;
     }
-    if (gScriptInput.mTargetDistance < gScriptInput.mAttackRange) {
+    if (gScriptInput.mTargetDistance < gScriptInput.mNearRange) {
         Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget);
         return Change(5);
     }
@@ -4584,7 +4584,7 @@ int AI_fr_runaway::State03() {
 
 int AI_fr_runaway::State04() {
     if (gScriptInput.mOrderDone) {
-        Order(SCRIPT_COMMAND_WAIT, WaitTime());
+        Order(SCRIPT_COMMAND_WAIT, HideFrame());
         return Change(1);
     }
     return -1;
@@ -4661,13 +4661,13 @@ int AI_fr_sword_attack01::State06() {
         return Change(5);
     }
     if (gScriptInput.mStateTime < gScriptOutput.mVar[1]) {
-        if (gScriptInput.mTargetDistance < gScriptInput.mAttackRange) {
+        if (gScriptInput.mTargetDistance < gScriptInput.mNearRange) {
             Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget);
             return Change(5);
         }
         return -1;
     }
-    if (gScriptInput.mTargetDistance > gScriptInput.mUnk34) {
+    if (gScriptInput.mTargetDistance > gScriptInput.mMiddleRange) {
         if (SelectHidePointToTarget()) {
             Order(SCRIPT_COMMAND_MOVE_TO_HIDE_POINT, gScriptInput.mSkillId);
             return Change(4);
@@ -4793,13 +4793,13 @@ int AI_fr_sword_pick01::State06() {
         return Change(1);
     }
     if (gScriptInput.mStateTime < gScriptOutput.mVar[1]) {
-        if (gScriptInput.mTargetDistance < gScriptInput.mAttackRange) {
+        if (gScriptInput.mTargetDistance < gScriptInput.mNearRange) {
             Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget);
             return Change(5);
         }
         return -1;
     }
-    if (gScriptInput.mTargetDistance > gScriptInput.mUnk34) {
+    if (gScriptInput.mTargetDistance > gScriptInput.mMiddleRange) {
         if (SelectHidePointToTarget()) {
             Order(SCRIPT_COMMAND_MOVE_TO_HIDE_POINT, gScriptInput.mSkillId);
             return Change(4);
@@ -4822,7 +4822,7 @@ int AI_fr_sword_pick01::State01() {
     }
     if (gScriptInput.mOrderDone) {
         if (CanCharaAct(gScriptInput.mTarget)) {
-            if (gScriptInput.mTargetDistance < gScriptInput.mUnk38) {
+            if (gScriptInput.mTargetDistance < gScriptInput.mFarRange) {
                 int skill = UseSkill(gScriptInput.mTarget);
                 if (skill == 1) {
                     return Change(1);
@@ -4914,7 +4914,7 @@ int AI_fr_sword_pointguard01::State05() {
         if (gScriptOutput.mVar[1] == 4) {
             int state = Combo();
             if (state == 6) {
-                Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mAttackRange));
+                Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mNearRange));
                 return Change(6);
             }
             if (state == 8) {
@@ -4926,7 +4926,7 @@ int AI_fr_sword_pointguard01::State05() {
             gScriptOutput.mVar[1] = 0;
             return Change(1);
         }
-        if (Distance(gScriptInput.mTarget, gScriptInput.mSelf) < 0.5f * gScriptInput.mAttackRange) {
+        if (Distance(gScriptInput.mTarget, gScriptInput.mSelf) < 0.5f * gScriptInput.mNearRange) {
             Order(SCRIPT_COMMAND_MELEE_ATTACK, 1);
             gScriptOutput.mChanged = 1;
             gScriptOutput.mVar[10] = gScriptOutput.mVar[5];
@@ -4965,8 +4965,8 @@ int AI_fr_sword_pointguard01::State06() {
     if (state == 1) {
         return Change(1);
     }
-    if (gScriptInput.mTargetDistance < gScriptInput.mAttackRange) {
-        Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget, AttackTime());
+    if (gScriptInput.mTargetDistance < gScriptInput.mNearRange) {
+        Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget, BattleMoveWait());
         return Change(5);
     }
     return -1;
@@ -5014,7 +5014,7 @@ int AI_fr_sword_pointguard01::State01() {
                 Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget);
                 return 5;
             }
-            if (Distance(gScriptInput.mTarget, gScriptInput.mSelf) < 0.75 * gScriptInput.mAttackRange) {
+            if (Distance(gScriptInput.mTarget, gScriptInput.mSelf) < 0.75 * gScriptInput.mNearRange) {
                 Order(SCRIPT_COMMAND_MELEE_ATTACK, 1);
                 gScriptOutput.mChanged = 1;
                 gScriptOutput.mVar[1] = 3;
@@ -5027,7 +5027,7 @@ int AI_fr_sword_pointguard01::State01() {
     }
     if (gScriptOutput.mVar[1] == 3) {
         if (CanCharaAct(gScriptInput.mTarget)) {
-            Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mAttackRange));
+            Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mNearRange));
             return Change(6);
         }
         gScriptOutput.mVar[1] = 0;
@@ -5035,7 +5035,7 @@ int AI_fr_sword_pointguard01::State01() {
     }
     if (CanCharaAct(gScriptInput.mTarget)) {
         if (gScriptInput.mOrderDone) {
-            Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mAttackRange));
+            Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mNearRange));
             return Change(6);
         }
         return -1;
@@ -5164,7 +5164,7 @@ int AI_fr_warppointescape::State07() {
 
 int AI_fr_warppointescape::State04() {
     if (gScriptInput.mOrderDone) {
-        Order(SCRIPT_COMMAND_WAIT, WaitTime());
+        Order(SCRIPT_COMMAND_WAIT, HideFrame());
         gScriptOutput.mChanged = 1;
         ShowText("隠れて待機");
         return 1;
@@ -5219,7 +5219,7 @@ int fn_80030494() {
 
 int AI_jackal01::State00() {
     int state = 1;
-    gScriptOutput.mVar[2] = gScriptInput.mAttackRange;
+    gScriptOutput.mVar[2] = gScriptInput.mNearRange;
     gScriptOutput.mVar[3] = 90;
     gScriptOutput.mVar[4] = 60;
     gScriptOutput.mVar[5] = 100;
@@ -5275,7 +5275,7 @@ int AI_jackal01::State06() {
         }
         return -1;
     }
-    if (gScriptInput.mTargetDistance < gScriptInput.mAttackRange) {
+    if (gScriptInput.mTargetDistance < gScriptInput.mNearRange) {
         Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget);
         return Change(5);
     }
@@ -6885,7 +6885,7 @@ int AI_quark01::State00() {
     gScriptOutput.mVar[1] = 240;
     gScriptOutput.mVar[4] = gScriptInput.mParam[1];
     gScriptOutput.mVar[5] = 100;
-    gScriptOutput.mVar[2] = (int)(1.5f * gScriptInput.mAttackRange);
+    gScriptOutput.mVar[2] = (int)(1.5f * gScriptInput.mNearRange);
     gScriptOutput.mChanged = 1;
     if (IsCharaHiding(gScriptInput.mSelf)) {
         state = 7;
@@ -6984,13 +6984,13 @@ int AI_quark01::State06() {
         return Change(1);
     }
     if (gScriptInput.mStateTime < gScriptOutput.mVar[1]) {
-        if (gScriptInput.mTargetDistance < gScriptInput.mAttackRange) {
+        if (gScriptInput.mTargetDistance < gScriptInput.mNearRange) {
             Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget);
             return Change(5);
         }
         return -1;
     }
-    if (gScriptInput.mTargetDistance > gScriptInput.mUnk34) {
+    if (gScriptInput.mTargetDistance > gScriptInput.mMiddleRange) {
         if (SelectHidePointToTarget()) {
             Order(SCRIPT_COMMAND_MOVE_TO_HIDE_POINT, gScriptInput.mSkillId);
             return Change(4);
@@ -7044,7 +7044,7 @@ int AI_quark01::State12() {
     }
     if (CountAttackers(gScriptInput.mSelf) == 1) {
         if (gScriptInput.mStateTime >= 30) {
-            if (gScriptInput.mTargetDistance <= gScriptInput.mAttackRange) {
+            if (gScriptInput.mTargetDistance <= gScriptInput.mNearRange) {
                 Order(SCRIPT_COMMAND_MELEE_ATTACK, 1);
                 return Change(8);
             }
@@ -7059,8 +7059,8 @@ int AI_quark01::State12() {
 int AI_quark01::State13() {
     if (IsHoldingBack(gScriptInput.mSelf)) {
         if (Distance(gScriptInput.mGuardTarget, gScriptInput.mSelf) < gScriptOutput.mVar[2]) {
-            if (gScriptInput.mTargetDistance < gScriptInput.mAttackRange) {
-                Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget, AttackTime() / 3);
+            if (gScriptInput.mTargetDistance < gScriptInput.mNearRange) {
+                Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget, BattleMoveWait() / 3);
                 return Change(5);
             }
             return -1;
@@ -7335,13 +7335,13 @@ int AI_sword_guard01::State06() {
         return Change(1);
     }
     if (gScriptInput.mStateTime < gScriptOutput.mVar[1]) {
-        if (gScriptInput.mTargetDistance < gScriptInput.mAttackRange) {
+        if (gScriptInput.mTargetDistance < gScriptInput.mNearRange) {
             Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget);
             return Change(5);
         }
         return -1;
     }
-    if (gScriptInput.mTargetDistance > gScriptInput.mUnk34) {
+    if (gScriptInput.mTargetDistance > gScriptInput.mMiddleRange) {
         if (SelectHidePointToTarget()) {
             Order(SCRIPT_COMMAND_MOVE_TO_HIDE_POINT, gScriptInput.mSkillId);
             return Change(4);
@@ -7393,7 +7393,7 @@ int AI_sword_guard01::State12() {
     }
     if (CountAttackers(gScriptInput.mSelf) == 1) {
         if (gScriptInput.mStateTime >= 30) {
-            if (gScriptInput.mTargetDistance <= gScriptInput.mAttackRange) {
+            if (gScriptInput.mTargetDistance <= gScriptInput.mNearRange) {
                 Order(SCRIPT_COMMAND_MELEE_ATTACK, 1);
                 return Change(8);
             }
@@ -7419,7 +7419,7 @@ int AI_sword_leaderguard01::State05() {
         if (gScriptOutput.mVar[1] == 4) {
             int state = Combo();
             if (state == 6) {
-                Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mAttackRange));
+                Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mNearRange));
                 return Change(6);
             }
             if (state == 8) {
@@ -7433,7 +7433,7 @@ int AI_sword_leaderguard01::State05() {
                 gScriptOutput.mVar[1] = 0;
                 return Change(1);
             }
-            if (Distance(gScriptInput.mTarget, gScriptInput.mSelf) < 0.5f * gScriptInput.mAttackRange) {
+            if (Distance(gScriptInput.mTarget, gScriptInput.mSelf) < 0.5f * gScriptInput.mNearRange) {
                 Order(SCRIPT_COMMAND_MELEE_ATTACK, 1);
                 gScriptOutput.mChanged = 1;
                 gScriptOutput.mVar[10] = gScriptOutput.mVar[5];
@@ -7475,8 +7475,8 @@ int AI_sword_leaderguard01::State06() {
     if (state == 1) {
         return Change(1);
     }
-    if (gScriptInput.mTargetDistance < gScriptInput.mAttackRange) {
-        Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget, AttackTime());
+    if (gScriptInput.mTargetDistance < gScriptInput.mNearRange) {
+        Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget, BattleMoveWait());
         return Change(5);
     }
     return -1;
@@ -7528,7 +7528,7 @@ int AI_sword_leaderguard01::State01() {
                     Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget);
                     return 5;
                 }
-                if (Distance(gScriptInput.mTarget, gScriptInput.mSelf) < 0.75 * gScriptInput.mAttackRange) {
+                if (Distance(gScriptInput.mTarget, gScriptInput.mSelf) < 0.75 * gScriptInput.mNearRange) {
                     Order(SCRIPT_COMMAND_MELEE_ATTACK, 1);
                     gScriptOutput.mChanged = 1;
                     gScriptOutput.mVar[1] = 3;
@@ -7552,7 +7552,7 @@ int AI_sword_leaderguard01::State01() {
     }
     if (CanCharaAct(gScriptInput.mTarget)) {
         if (gScriptInput.mOrderDone) {
-            Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mAttackRange));
+            Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mNearRange));
             return Change(6);
         }
         return -1;
@@ -7574,7 +7574,7 @@ int AI_sword_leaderguard02::State05() {
         if (gScriptOutput.mVar[1] == 4) {
             int state = Combo();
             if (state == 6) {
-                Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mAttackRange));
+                Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mNearRange));
                 return Change(6);
             }
             if (state == 8) {
@@ -7587,7 +7587,7 @@ int AI_sword_leaderguard02::State05() {
                 gScriptOutput.mVar[1] = 0;
                 return Change(1);
             }
-            if (Distance(gScriptInput.mTarget, gScriptInput.mSelf) < 0.5f * gScriptInput.mAttackRange) {
+            if (Distance(gScriptInput.mTarget, gScriptInput.mSelf) < 0.5f * gScriptInput.mNearRange) {
                 Order(SCRIPT_COMMAND_MELEE_ATTACK, 1);
                 gScriptOutput.mChanged = 1;
                 gScriptOutput.mVar[10] = gScriptOutput.mVar[5];
@@ -7629,8 +7629,8 @@ int AI_sword_leaderguard02::State06() {
     if (state == 1) {
         return Change(1);
     }
-    if (gScriptInput.mTargetDistance < gScriptInput.mAttackRange) {
-        Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget, AttackTime());
+    if (gScriptInput.mTargetDistance < gScriptInput.mNearRange) {
+        Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget, BattleMoveWait());
         return Change(5);
     }
     return -1;
@@ -7693,7 +7693,7 @@ int AI_sword_leaderguard02::State01() {
                     Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget);
                     return 5;
                 }
-                if (Distance(gScriptInput.mTarget, gScriptInput.mSelf) < 0.75 * gScriptInput.mAttackRange) {
+                if (Distance(gScriptInput.mTarget, gScriptInput.mSelf) < 0.75 * gScriptInput.mNearRange) {
                     Order(SCRIPT_COMMAND_MELEE_ATTACK, 1);
                     gScriptOutput.mChanged = 1;
                     gScriptOutput.mVar[1] = 3;
@@ -7709,7 +7709,7 @@ int AI_sword_leaderguard02::State01() {
     }
     if (gScriptOutput.mVar[1] == 3) {
         if (CanCharaAct(gScriptInput.mTarget)) {
-            Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mAttackRange));
+            Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mNearRange));
             return Change(6);
         }
         gScriptOutput.mVar[1] = 0;
@@ -7717,7 +7717,7 @@ int AI_sword_leaderguard02::State01() {
     }
     if (CanCharaAct(gScriptInput.mTarget)) {
         if (gScriptInput.mOrderDone) {
-            Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mAttackRange));
+            Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mNearRange));
             return Change(6);
         }
         return -1;
@@ -7740,7 +7740,7 @@ int AI_sword_leaderguard03::State05() {
         if (gScriptOutput.mVar[1] == 4) {
             int state = Combo();
             if (state == 6) {
-                Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mAttackRange));
+                Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mNearRange));
                 return Change(6);
             }
             if (state == 8) {
@@ -7757,7 +7757,7 @@ int AI_sword_leaderguard03::State05() {
                 gScriptOutput.mVar[1] = 0;
                 return Change(1);
             }
-            if (Distance(gScriptInput.mTarget, gScriptInput.mSelf) < 0.5f * gScriptInput.mAttackRange) {
+            if (Distance(gScriptInput.mTarget, gScriptInput.mSelf) < 0.5f * gScriptInput.mNearRange) {
                 int next = fn_8003BEB0();
                 if (next == 8) {
                     gScriptOutput.mChanged = 1;
@@ -7804,8 +7804,8 @@ int AI_sword_leaderguard03::State06() {
     if (state == 1) {
         return Change(1);
     }
-    if (gScriptInput.mTargetDistance < gScriptInput.mAttackRange) {
-        Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget, AttackTime());
+    if (gScriptInput.mTargetDistance < gScriptInput.mNearRange) {
+        Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget, BattleMoveWait());
         return Change(5);
     }
     return -1;
@@ -7856,7 +7856,7 @@ int AI_sword_leaderguard03::State01() {
                     Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget);
                     return 5;
                 }
-                if (Distance(gScriptInput.mTarget, gScriptInput.mSelf) < 0.75 * gScriptInput.mAttackRange) {
+                if (Distance(gScriptInput.mTarget, gScriptInput.mSelf) < 0.75 * gScriptInput.mNearRange) {
                     gScriptOutput.mVar[1] = 3;
                     gScriptOutput.mChanged = 1;
                     int next = fn_8003BEB0();
@@ -7883,7 +7883,7 @@ int AI_sword_leaderguard03::State01() {
     }
     if (CanCharaAct(gScriptInput.mTarget)) {
         if (gScriptInput.mOrderDone) {
-            Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mAttackRange));
+            Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mNearRange));
             return Change(6);
         }
         return -1;
@@ -7929,7 +7929,7 @@ int AI_sword_pointguard01::State05() {
         if (gScriptOutput.mVar[1] == 4) {
             int state = Combo();
             if (state == 6) {
-                Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mAttackRange));
+                Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mNearRange));
                 return Change(6);
             }
             if (state == 8) {
@@ -7941,7 +7941,7 @@ int AI_sword_pointguard01::State05() {
             gScriptOutput.mVar[1] = 0;
             return Change(1);
         }
-        if (Distance(gScriptInput.mTarget, gScriptInput.mSelf) < 0.5f * gScriptInput.mAttackRange) {
+        if (Distance(gScriptInput.mTarget, gScriptInput.mSelf) < 0.5f * gScriptInput.mNearRange) {
             Order(SCRIPT_COMMAND_MELEE_ATTACK, 1);
             gScriptOutput.mChanged = 1;
             gScriptOutput.mVar[10] = gScriptOutput.mVar[5];
@@ -7980,8 +7980,8 @@ int AI_sword_pointguard01::State06() {
     if (state == 1) {
         return Change(1);
     }
-    if (gScriptInput.mTargetDistance < gScriptInput.mAttackRange) {
-        Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget, AttackTime());
+    if (gScriptInput.mTargetDistance < gScriptInput.mNearRange) {
+        Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget, BattleMoveWait());
         return Change(5);
     }
     return -1;
@@ -8016,7 +8016,7 @@ int AI_sword_pointguard01::State01() {
             Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget);
             return 5;
         }
-        if (Distance(gScriptInput.mTarget, gScriptInput.mSelf) < 0.75 * gScriptInput.mAttackRange) {
+        if (Distance(gScriptInput.mTarget, gScriptInput.mSelf) < 0.75 * gScriptInput.mNearRange) {
             Order(SCRIPT_COMMAND_MELEE_ATTACK, 1);
             gScriptOutput.mChanged = 1;
             gScriptOutput.mVar[1] = 3;
@@ -8035,7 +8035,7 @@ int AI_sword_pointguard01::State01() {
     }
     if (CanCharaAct(gScriptInput.mTarget)) {
         if (gScriptInput.mOrderDone) {
-            Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mAttackRange));
+            Approach(gScriptInput.mTarget, (int)(0.8f * gScriptInput.mNearRange));
             return Change(6);
         }
         return -1;
@@ -8044,7 +8044,7 @@ int AI_sword_pointguard01::State01() {
 }
 
 int AI_return_guard01::State00() {
-    gScriptOutput.mVar[2] = (int)(1.5f * gScriptInput.mAttackRange);
+    gScriptOutput.mVar[2] = (int)(1.5f * gScriptInput.mNearRange);
     return Change(1);
 }
 
@@ -8175,7 +8175,7 @@ int fn_8003D3F8() {
 
 int fn_8003D6E8() {
     if (gScriptInput.mTargetDistance < gScriptInput.mBattleMoveRange2) {
-        if (gScriptInput.mTargetDistance >= gScriptInput.mAttackRange * 2) {
+        if (gScriptInput.mTargetDistance >= gScriptInput.mNearRange * 2) {
             if (IsCharaHiding(gScriptInput.mSelf)) {
                 return -1;
             }
@@ -8185,7 +8185,7 @@ int fn_8003D6E8() {
             }
             return -1;
         }
-        if (gScriptInput.mTargetDistance >= gScriptInput.mAttackRange) {
+        if (gScriptInput.mTargetDistance >= gScriptInput.mNearRange) {
             if (SelectHidePointAway()) {
                 Order(SCRIPT_COMMAND_MOVE_TO_HIDE_POINT, gScriptInput.mSkillId);
                 return Change(4);
@@ -8194,10 +8194,10 @@ int fn_8003D6E8() {
                 Order(SCRIPT_COMMAND_MOVE_TO_HIDE_POINT, gScriptInput.mSkillId);
                 return Change(4);
             }
-            Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget, AttackTime() / 2);
+            Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget, BattleMoveWait() / 2);
             return Change(5);
         }
-        Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget, AttackTime() / 2);
+        Order(SCRIPT_COMMAND_BATTLE_MOVE, gScriptInput.mTarget, BattleMoveWait() / 2);
         return Change(5);
     }
     if (SelectHidePointToTarget()) {
@@ -8213,7 +8213,7 @@ int fn_8003D6E8() {
 
 int fn_8003DBA4() {
     int state;
-    if (gScriptInput.mTargetDistance < gScriptInput.mUnk34 || IsCharaHiding(gScriptInput.mSelf)) {
+    if (gScriptInput.mTargetDistance < gScriptInput.mMiddleRange || IsCharaHiding(gScriptInput.mSelf)) {
         Approach(gScriptInput.mTarget);
         gScriptOutput.mChanged = 1;
         state = 6;

@@ -179,46 +179,46 @@ void SelectMapMotions(int mapType, int mapNo, int subNo) {
     if (table == 0) {
         return;
     }
-    if ((table->mCharaFlags & 0x1) != 0x1) {
+    if ((table->mMotionFlags & 0x1) != 0x1) {
         ClearMotions(501, 511);  // "CH_MCN002" to "CH_MCN006_01"
     }
-    if ((table->mCharaFlags & 0x2) != 0x2) {
+    if ((table->mMotionFlags & 0x2) != 0x2) {
         ClearMotions(567, 569);  // "CH_AES02A" to "CH_AES02C"
     }
-    if ((table->mCharaFlags & 0x4) != 0x4) {
+    if ((table->mMotionFlags & 0x4) != 0x4) {
         ClearMotions(559, 564);  // "CH_ACS01_01" to "CH_ACS01C_02"
     }
-    if ((table->mCharaFlags & 0x8) != 0x8) {
+    if ((table->mMotionFlags & 0x8) != 0x8) {
         ClearMotions(565, 566);  // "CH_ACS10" to "CH_DMN01"
     }
-    if ((table->mCharaFlags & 0x10) != 0x10) {
+    if ((table->mMotionFlags & 0x10) != 0x10) {
         ClearMotions(514, 518);  // "CH_MWN02" to "CH_MWN07"
     }
-    if ((table->mCharaFlags & 0x20) != 0x20) {
+    if ((table->mMotionFlags & 0x20) != 0x20) {
         ClearMotions(519, 521);  // "CH_IMA15_00" to "CH_IMA15_02"
     }
-    if ((table->mCharaFlags & 0x40) != 0x40) {
+    if ((table->mMotionFlags & 0x40) != 0x40) {
         ClearMotions(536, 539);  // "CH_IOA05A" to "CH_IOA06B"
     }
-    if ((table->mCharaFlags & 0x80) != 0x80) {
+    if ((table->mMotionFlags & 0x80) != 0x80) {
         ClearMotions(540, 543);  // "CH_IOA07A" to "CH_IOA07D"
     }
-    if ((table->mCharaFlags & 0x100) != 0x100) {
+    if ((table->mMotionFlags & 0x100) != 0x100) {
         ClearMotions(544, 545);  // "CH_IOA08A" to "CH_IOA08B"
     }
-    if ((table->mCharaFlags & 0x200) != 0x200) {
+    if ((table->mMotionFlags & 0x200) != 0x200) {
         ClearMotions(549, 550);  // "CH_IOA09A" to "CH_IOA09B"
     }
-    if ((table->mCharaFlags & 0x400) != 0x400) {
+    if ((table->mMotionFlags & 0x400) != 0x400) {
         ClearMotions(551, 553);  // "CH_IOA10A" to "CH_IOA10C"
     }
-    if ((table->mCharaFlags & 0x800) != 0x800) {
+    if ((table->mMotionFlags & 0x800) != 0x800) {
         ClearMotions(528, 530);  // "CH_DMA10A" to "CH_IOS04_08"
     }
-    if ((table->mCharaFlags & 0x1000) != 0x1000) {
+    if ((table->mMotionFlags & 0x1000) != 0x1000) {
         ClearMotions(554, 558);  // "CH_IOA11A" to "CH_IOA12_02"
     }
-    if ((table->mCharaFlags & 0x2000) != 0x2000) {
+    if ((table->mMotionFlags & 0x2000) != 0x2000) {
         ClearMotions(533, 535);  // "CH_IOS04_05" to "CH_DMA17"
     }
 }

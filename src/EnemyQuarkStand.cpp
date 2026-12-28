@@ -641,7 +641,7 @@ void EnemyQuarkStand::UpdateLaser() {
             Bullet* bullet = BattleTask::Order()->GetFreeBullet();
             if (bullet != 0) {
                 BulletParam param;
-                param.mForce = BattleTask::Order()->CalcForce(mLaserSkill->mEffect.mPower, 0);
+                param.mForce = BattleTask::Order()->CalcForce(mLaserSkill->mEffect.mKnockBackPower, 0);
                 param.mEff = BattleEffSe::GetBulletEff(mLaserSkill->mEffectId);
                 param.mExplodeEfp = BattleEffSe::GetExplodeEfp(mLaserSkill->mEffectId);
                 param.mSkill = mLaserSkill;

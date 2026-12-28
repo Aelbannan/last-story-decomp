@@ -46,8 +46,8 @@ CharaAIData::CharaAIData()
       mDistance(0.0f),
       mActTarget(0),
       mTargetEffect(0),
-      mUnk114(0),
-      mUnk118(0),
+      mJob(0),
+      mTargetType(0),
       mStuckCount(0),
       mDamageWait(0),
       mTargetEffectTime(0) {
@@ -93,7 +93,7 @@ void CharaAIData::Clear() {
     mAreaID = 0;
     mActionFlag &= ~ACTION_FLAG_NO_TARGET;
     mBaseAreaID = 0;
-    mUnk118 = 0;
+    mTargetType = 0;
     mStuckCount = 0;
     mTarget = 0;
     mPrevTarget = 0;

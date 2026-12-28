@@ -466,7 +466,7 @@ void AIManager::Draw() {
                 atn::Vector3 rotation = chara->mRotation;
                 helper->DrawFan(position.x, position.y + 3.0f, position.z, rotation.y, z, aiTable->mSightRange,
                                 atn::math::DegreeToRadian(aiTable->mSightAngle), 12, 0xFFFFFF00);
-                helper->DrawCircle(position.x, 3.0f + position.y, position.z, z, aiTable->mAttackRange, 12, 0xFFFF9900);
+                helper->DrawCircle(position.x, 3.0f + position.y, position.z, z, aiTable->mNearRange, 12, 0xFFFF9900);
             }
             if (data->mPointMove.mHide > 0) {
                 const atn::Vector3& target = data->mPointMove.mHidePosition;
@@ -592,10 +592,10 @@ int AIManager::GetRandomMovePoint(int area, boost::function<bool(const gs::MoveP
                 weights[no - 1] = 0;
                 if (function.empty()) {
                     if (area == point.mAreaID) {
-                        weights[no - 1] = (int)point.mRadius + (point.mWeight < 100 ? point.mWeight : 100) * 5;
+                        weights[no - 1] = (int)point.mRadius + (point.mPopular < 100 ? point.mPopular : 100) * 5;
                     }
                 } else if (function(point)) {
-                    weights[no - 1] = (int)point.mRadius + (point.mWeight < 100 ? point.mWeight : 100) * 5;
+                    weights[no - 1] = (int)point.mRadius + (point.mPopular < 100 ? point.mPopular : 100) * 5;
                 }
             }
         }
@@ -604,7 +604,7 @@ int AIManager::GetRandomMovePoint(int area, boost::function<bool(const gs::MoveP
             if (scene->mMovePointList[no - 1].mEnable != 0) {
                 const gs::MovePoint& point = *scene->GetMovePointByNo(no);
                 if (function.empty() || function(point)) {
-                    weights[no - 1] = (int)point.mRadius + (point.mWeight < 100 ? point.mWeight : 100) * 5;
+                    weights[no - 1] = (int)point.mRadius + (point.mPopular < 100 ? point.mPopular : 100) * 5;
                 }
             }
         }
@@ -716,9 +716,9 @@ int AIManager::RunBattleScript(CharaTask* chara) {
     input->mGuardTargetDistance = distance;
     input->mGuardTarget = data->mGuardTarget;
     input->mHasTargetGimmick = data->mTargetGimmick != 0;
-    input->mAttackRange = aiTable->mAttackRange;
-    input->mUnk34 = aiTable->mUnk5C;
-    input->mUnk38 = aiTable->mUnk60;
+    input->mNearRange = aiTable->mNearRange;
+    input->mMiddleRange = aiTable->mMiddleRange;
+    input->mFarRange = aiTable->mFarRange;
     input->mBattleMoveRange = aiTable->mBattleMoveRange;
     input->mBattleMoveRange1 = aiTable->mBattleMoveRange1;
     input->mBattleMoveRange2 = aiTable->mBattleMoveRange2;
@@ -727,10 +727,10 @@ int AIManager::RunBattleScript(CharaTask* chara) {
         input->mBattleMoveRange1 *= 3;
         input->mBattleMoveRange2 *= 3;
     }
-    input->mWaitTimeMean = aiTable->mWaitTimeMean;
-    input->mWaitTimeWidth = aiTable->mWaitTimeWidth;
-    input->mAttackTimeMean = aiTable->mAttackTimeMean;
-    input->mAttackTimeWidth = aiTable->mAttackTimeWidth;
+    input->mHideFrameMean = aiTable->mHideFrameMean;
+    input->mHideFrameWidth = aiTable->mHideFrameWidth;
+    input->mBattleMoveWaitMean = aiTable->mBattleMoveWaitMean;
+    input->mBattleMoveWaitWidth = aiTable->mBattleMoveWaitWidth;
     for (int i = 0; i < 9; i++) {
         input->mParam[i + 1] = aiTable->mParams[i];
     }
@@ -818,9 +818,9 @@ int AIManager::RunTownScript(CharaTask* chara) {
     input->mOrderDone = data->mActEndFlg;
     input->mStateTime = data->mStateTimer;
     input->mPosition = chara->mPosition;
-    input->mAttackRange = aiTable->mAttackRange;
-    input->mUnk34 = aiTable->mUnk5C;
-    input->mUnk38 = aiTable->mUnk60;
+    input->mNearRange = aiTable->mNearRange;
+    input->mMiddleRange = aiTable->mMiddleRange;
+    input->mFarRange = aiTable->mFarRange;
     for (int i = 0; i < 9; i++) {
         input->mParam[i + 1] = aiTable->mParams[i];
     }
@@ -998,7 +998,7 @@ void AIManager::RemoveTarget(CharaTask* chara, const db::Skill* skill) {
                 }
                 mCharaTargets.erase(target);
             } else {
-                const db::Skill* baseSkill = skill->mBaseSkillId > 0 ? db::GetSkill(skill->mBaseSkillId) : 0;
+                const db::Skill* baseSkill = skill->mWeakSkillId > 0 ? db::GetSkill(skill->mWeakSkillId) : 0;
                 if (target->mSkill == skill || (baseSkill != 0 && target->mSkill == baseSkill)) {
                     if (gTacView != 0) {
                         gTacView->StartCommandMotion(target->mOwner, 6);
@@ -1107,7 +1107,7 @@ int AIManager::FindMovePointInDirection(const atn::Vector3& position, float rota
         for (int no = 1; no <= scene->GetMovePointNum(); no++) {
             const gs::MovePoint& point = scene->mMovePointList[no - 1];
             if (point.mEnable != 0 && (areaId <= 0 || point.mAreaID == areaId)) {
-                weight += point.mWeight;
+                weight += point.mPopular;
                 if (weight > 0) {
                     break;
                 }
@@ -1130,10 +1130,10 @@ int AIManager::FindMovePointInDirection(const atn::Vector3& position, float rota
             if (scene->GetNextPoint(start, no) <= 0) {
                 continue;
             }
-            if (point.mWeight < minWeight) {
+            if (point.mPopular < minWeight) {
                 continue;
             }
-            if (d >= 0 && point.mUnk18 != d) {
+            if (d >= 0 && point.mFlag != d) {
                 continue;
             }
             if (areaId > 0 && point.mAreaID != areaId) {
@@ -1161,11 +1161,11 @@ int AIManager::FindMovePointInDirection(const atn::Vector3& position, float rota
             if (minWeight >= 0) {
                 int total = 0;
                 for (int i = 0; i < count; i++) {
-                    total += scene->mMovePointList[points[i] - 1].mWeight;
+                    total += scene->mMovePointList[points[i] - 1].mPopular;
                 }
                 int value = rand() % total;
                 for (int i = 0; i < count; i++) {
-                    int pointWeight = scene->mMovePointList[points[i] - 1].mWeight;
+                    int pointWeight = scene->mMovePointList[points[i] - 1].mPopular;
                     if (value < pointWeight) {
                         result = points[i];
                         break;
@@ -1199,7 +1199,7 @@ int AIManager::FindMovePointInDirection(int start, const atn::Vector3& position,
         for (int no = 1; no <= scene->GetMovePointNum(); no++) {
             const gs::MovePoint& point = scene->mMovePointList[no - 1];
             if (point.mEnable != 0 && (areaId <= 0 || point.mAreaID == areaId)) {
-                weight += point.mWeight;
+                weight += point.mPopular;
                 if (weight > 0) {
                     break;
                 }
@@ -1224,7 +1224,7 @@ int AIManager::FindMovePointInDirection(int start, const atn::Vector3& position,
             if (scene->GetNextPoint(start, no) <= 0) {
                 continue;
             }
-            if (point.mWeight < minWeight) {
+            if (point.mPopular < minWeight) {
                 continue;
             }
             if (areaId > 0 && point.mAreaID != areaId) {
@@ -1260,11 +1260,11 @@ int AIManager::FindMovePointInDirection(int start, const atn::Vector3& position,
                 result = points[0];
                 int total = 0;
                 for (int i = 0; i < count; i++) {
-                    total += scene->mMovePointList[points[i] - 1].mWeight;
+                    total += scene->mMovePointList[points[i] - 1].mPopular;
                 }
                 int value = rand() % total;
                 for (int i = 0; i < count; i++) {
-                    int pointWeight = scene->mMovePointList[points[i] - 1].mWeight;
+                    int pointWeight = scene->mMovePointList[points[i] - 1].mPopular;
                     if (value < pointWeight) {
                         result = points[i];
                         break;
@@ -1448,7 +1448,7 @@ int AIManager::GetHidePosition(atn::Vector3* position, int* edgeSide, int no,
         direction.Normalize();
     }
     const gs::HidePoint& point = scene->mHidePointList[no - 1];
-    if (point.mKind == 1 || point.mKind == 2) {
+    if (point.mCrouch == 1 || point.mCrouch == 2) {
         if (position != 0) {
             float distance = 0.2f * length;
             if (connect->mFrom + 1 == no) {
@@ -1462,7 +1462,7 @@ int AIManager::GetHidePosition(atn::Vector3* position, int* edgeSide, int no,
         }
         return 1;
     }
-    if (point.mIsEdge != 0) {
+    if (point.mPeekAt != 0) {
         if (position != 0) {
             float distance = length / 2.0f < 4.0f ? length / 2.0f : 4.0f;
             if (connect->mFrom + 1 == no) {

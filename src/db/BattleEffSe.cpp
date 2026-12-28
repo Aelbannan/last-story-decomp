@@ -41,8 +41,8 @@ void LoadBattleEffSe() {
             strncpy(record.mApplySe, csv.GetNextCell(), sizeof(record.mApplySe));
             strncpy(record.mLoopSe, csv.GetNextCell(), sizeof(record.mLoopSe));
             strncpy(record.mBulletSe, csv.GetNextCell(), sizeof(record.mBulletSe));
-            strncpy(record.mCamera0, csv.GetNextCell(), sizeof(record.mCamera0));
-            strncpy(record.mCamera1, csv.GetNextCell(), sizeof(record.mCamera1));
+            strncpy(record.mApplyCamera, csv.GetNextCell(), sizeof(record.mApplyCamera));
+            strncpy(record.mHitCamera, csv.GetNextCell(), sizeof(record.mHitCamera));
             record.mUsedInTown = atoi(csv.GetNextCell());
             memset(record.mMapNos, 0, sizeof(record.mMapNos));
             cell = csv.GetNextCell();

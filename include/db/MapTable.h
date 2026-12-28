@@ -9,29 +9,29 @@ namespace db {
 // Record of map_id_table_xx.u16, map_motion_table.csv and map_chara_list.csv, sizeof 0xCC.
 // Constructor 0x802174E8, parsers 0x80216CD0 and 0x802174F4. The names of the members are descriptive.
 struct MapIDTable {
-    MapIDTable() : mCharaFlags(0) {}
+    MapIDTable() : mMotionFlags(0) {}
 
     const char* mFileName;     // +0x00
     wchar_t mName[0x20];       // +0x04
     int mMapType;              // +0x44, letters of mFileName: 0 "wd", 1 "tw", 2 "dg", 3 "mp" (0x80216AFC)
     int mMapNo;                // +0x48, first number of mFileName
     int mSubNo;                // +0x4C, second number of mFileName
-    int mUnk50;                // +0x50, never read
-    int mMemberMax;                // +0x54
-    int mReflectScale;                // +0x58
-    char* mCameraFile;              // +0x5C
-    char* mAmbientCameraFile;              // +0x60
-    float mAmbientCameraRate;              // +0x64
-    char* mSoundBank;              // +0x68
-    char* mEfpName;            // +0x6C, ColliAttrManager loads it
-    char* mTextureName;              // +0x70
-    int mAttrIds[16];          // +0x74, for ColliAttrManager::LoadAttr
-    unsigned int mCharaFlags;  // +0xB4, one bit for each of the 32 columns of map_motion_table.csv
+    int mChapter;              // +0x50, column 「Chapter」, never read
+    int mMemberMax;                // +0x54, column 「再訪メンバー数」 of map_id_table_xx.u16
+    int mReflectScale;                // +0x58, column 「反射」 of map_id_table_xx.u16
+    char* mCameraFile;              // +0x5C, column 「カメラ」 of map_id_table_xx.u16
+    char* mAmbientCameraFile;              // +0x60, column 「環境カメラモーション」 of map_id_table_xx.u16
+    float mAmbientCameraRate;              // +0x64, column 「環境カメラ適用率」 of map_id_table_xx.u16
+    char* mSoundBank;              // +0x68, column 「SEバンク」 of map_id_table_xx.u16
+    char* mEfpName;            // +0x6C, column 「環境キャラエフェクト」, ColliAttrManager loads it
+    char* mTextureName;              // +0x70, column 「マップ絵」 of map_id_table_xx.u16
+    int mAttrIds[16];          // +0x74, column 「colliAttr1」 to 「colliAttr16」, for ColliAttrManager::LoadAttr
+    unsigned int mMotionFlags;  // +0xB4, one bit for each column of map_motion_table.csv, kinds of motions
     int* mCharaIds;               // +0xB8, numbers from map_chara_list.csv, ended by -1; 0 if there is no line
-    int mLevelAdd;                // +0xBC
-    int mLevelBase;                // +0xC0
-    float mLevelRate;              // +0xC4
-    int mShownLevel;           // +0xC8, level that the map of the menu shows
+    int mLevelAdd;                // +0xBC, column 「ランクオフセット」 of map_sub_id_table.csv
+    int mRevisitLevelAdd;          // +0xC0, column 「再訪ランクオフセット」 of map_sub_id_table.csv
+    float mRevisitLevelRate;       // +0xC4, column 「再訪ランク倍率」 of map_sub_id_table.csv
+    int mRevisitShownLevel;    // +0xC8, column 「再訪表示難易度」, the map of the menu shows it
 };
 
 // Record of chapter_list.csv, sizeof 0x64. Constructor 0x802085B4, parser 0x80208144. The names of the members are
@@ -40,14 +40,14 @@ struct ChapterTable {
     ChapterTable()
         : mChapter(0), mMapType(-1), mMapNo(0), mSubNo(0), mLevel(0), mAddLevel(0), mPrev(0), mNext(0) {}
 
-    int mUnk00;           // +0x00, first column, never read
-    int mChapter;         // +0x04, second column, ascending
+    int mAct;             // +0x00, column 「Act」, first column, never read
+    int mChapter;         // +0x04, column 「チャプター」, second column, ascending
     int mMapType;         // +0x08
     int mMapNo;           // +0x0C
     int mSubNo;           // +0x10
     char mName[0x40];     // +0x14, "debug" in the first record
-    int mLevel;           // +0x54
-    int mAddLevel;        // +0x58
+    int mLevel;           // +0x54, column 「想定ＬＶ」 of chapter_list.csv
+    int mAddLevel;        // +0x58, column 「敵ＲＫオフセット」 of chapter_list.csv
     ChapterTable* mPrev;  // +0x5C
     ChapterTable* mNext;  // +0x60
 };

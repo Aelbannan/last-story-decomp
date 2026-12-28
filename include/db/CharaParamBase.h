@@ -11,30 +11,30 @@
 struct ParamCommon {
     ParamCommon()
         : mAtk(0.0f), mMAtk(0.0f), mDef(0.0f), mMDef(0.0f), mGuardDefRate(1.0f), mGuardMDefRate(1.0f),
-          mCriticalRate(0.0f), mGuardPower(0.0f), mShotMax(0), mReloadTime(0), mRange(0.0f), mSpread(0.0f),
-          mPower(0), mPowerResist(0) {
+          mCriticalRate(0.0f), mPhysicalAvoidRate(0.0f), mShotMax(0), mReloadTime(0), mRange(0.0f), mSpread(0.0f),
+          mKnockBackPower(0), mKnockBackResist(0) {
         for (int i = 0; i < 7; i++) {
-            mUnk38[i] = 0.0f;
-            mAttributeRates[i] = 0.0f;
+            mAttributes[i] = 0.0f;
+            mAttributeResists[i] = 0.0f;
         }
     }
 
-    float mAtk;                // +0x00, debug text "Atk %.2f"
-    float mMAtk;               // +0x04, debug text "MAtk %.2f"
-    float mDef;                // +0x08, debug text "Def %.2f"
-    float mMDef;               // +0x0C, debug text "MDef %.2f"
-    float mGuardDefRate;       // +0x10
-    float mGuardMDefRate;      // +0x14
-    float mCriticalRate;       // +0x18
-    float mGuardPower;         // +0x1C, 0: the guard does not work
-    int mShotMax;              // +0x20, no column in equip_param.csv
-    int mReloadTime;           // +0x24, no column in equip_param.csv
-    float mRange;              // +0x28
-    float mSpread;             // +0x2C
-    int mPower;                // +0x30
-    int mPowerResist;          // +0x34
-    float mUnk38[7];           // +0x38, one column, separated; never read
-    float mAttributeRates[7];  // +0x54, only chara_param.csv has a column for it
+    float mAtk;                // +0x00, column 「物理攻撃力」, debug text "Atk %.2f"
+    float mMAtk;               // +0x04, column 「魔法攻撃力」, debug text "MAtk %.2f"
+    float mDef;                // +0x08, column 「物理防御力」, debug text "Def %.2f"
+    float mMDef;               // +0x0C, column 「魔法防御力」, debug text "MDef %.2f"
+    float mGuardDefRate;       // +0x10, column 「ガード物理防御補正」 of chara_param.csv
+    float mGuardMDefRate;      // +0x14, column 「ガード魔法防御補正」 of chara_param.csv
+    float mCriticalRate;       // +0x18, column 「クリティカル率」 of chara_param.csv
+    float mPhysicalAvoidRate;  // +0x1C, column 「物理回避率(%)」, a fraction; 0: the guard does not work
+    int mShotMax;              // +0x20, column 「装填数補正」, no column in equip_param.csv
+    int mReloadTime;           // +0x24, column 「リロード時間補正」, no column in equip_param.csv
+    float mRange;              // +0x28, column 「近距離射程（間合い）」 of chara_param.csv
+    float mSpread;             // +0x2C, column 「発散角度（逆集弾率）」 of chara_param.csv
+    int mKnockBackPower;       // +0x30, column 「ノックバック力」 of chara_param.csv
+    int mKnockBackResist;      // +0x34, column 「ノックバック防御力」 of chara_param.csv
+    float mAttributes[7];      // +0x38, column 「属性：値（炎：氷：風：水）」, separated by colons; never read
+    float mAttributeResists[7];  // +0x54, column 「属性耐性：値（炎：氷：風：水）」, only in this file
     int mUnk70[2];             // +0x70, never used
 };
 
@@ -45,7 +45,7 @@ struct ParamCommon {
 class CharaParamBase : public ParamCommon {
 public:
     CharaParamBase()
-        : mLv(1), mLevelAdd(0), mUnk80(0), mMaxHP(0), mMaxMP(0),
+        : mLv(1), mLevelAdd(0), mStarNum(0), mMaxHP(0), mMaxMP(0),
           mHPRecovery(0.0f), mMPRecovery(0.0f), mAgi(0), mMaxLife(0), mFlags(0) {}
 
     // Bits of mFlags (column 「特殊フラグ」 of chara_param.csv), names descriptive from the uses. The others are not clear.
@@ -75,16 +75,16 @@ public:
     void SetParamFlag(unsigned int flags) { mFlags |= flags; }  // 0x802660FC, name descriptive
     void ClearFlag(unsigned int flags) { mFlags &= ~flags; }    // 0x802660EC, name descriptive
 
-    int mLv;              // +0x78, debug text "Lv %d"
-    int mLevelAdd;        // +0x7C
-    int mUnk80;           // +0x80
+    int mLv;              // +0x78, column 「強さ(元レベル)」, debug text "Lv %d"
+    int mLevelAdd;        // +0x7C, column 「レベル差ボーナスオフセット」 of chara_param.csv
+    int mStarNum;         // +0x80, column 「☆の数」 of chara_param.csv
     int mMaxHP;           // +0x84
     int mMaxMP;           // +0x88
-    float mHPRecovery;    // +0x8C
-    float mMPRecovery;    // +0x90
-    int mAgi;             // +0x94, menu variable "oldAgi"
-    int mMaxLife;         // +0x98
-    unsigned int mFlags;  // +0x9C, bit flags
+    float mHPRecovery;    // +0x8C, column 「HP自然回復量」 of chara_param.csv
+    float mMPRecovery;    // +0x90, column 「MP自然回復量」 of chara_param.csv
+    int mAgi;             // +0x94, column 「すばやさ」, menu variable "oldAgi"
+    int mMaxLife;         // +0x98, column 「ライフ」 of chara_param.csv
+    unsigned int mFlags;  // +0x9C, column 「特殊フラグ」, bit flags
     int mUnkA0[8];        // +0xA0, copied but never written by the constructor; never used
 };
 

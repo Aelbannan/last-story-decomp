@@ -33,7 +33,7 @@ struct NpcSetPoint : public BaseLocation {
     };
     int mNumber;                     // +0x10, number in the file
     float mRotationY;                // +0x14
-    int mUnk18;                      // +0x18, never read
+    int mFlag;                       // +0x18, column 「Flag」, never read
     int mAiNo;                       // +0x1C, number for the AI of an enemy without event pages
     int mCharaId;                    // +0x20, last constructor argument of the character
     int mPageAiNo;                   // +0x24, number for the AI while an event page is active

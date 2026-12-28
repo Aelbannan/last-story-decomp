@@ -513,7 +513,7 @@ void ItemSlot::GiveItem() {
         if (BattleTask::instance_ != 0) {
             if (db::IsWeaponItemId(mItem->mId) && !mShowName) {
                 BattleTask::instance_->AddLogEvent(2, 0, mItem->mId, mNum);
-            } else if (mItem->mItemType != 6) {
+            } else if (mItem->mMenuCategory != db::Item::CATEGORY_GROWTH) {
                 BattleTask::instance_->AddLogEvent(1, 0, mItem->mId, mNum);
             }
         }

@@ -397,12 +397,12 @@ void Bullet::HitEntry(const atn::ColliResult& entry) {
     } else if (entry.mOwner != 0 &&
                (entry.mOwner->GetFlags() & atn::ColliBase::FLAG_GIMMICK) == atn::ColliBase::FLAG_GIMMICK) {
         if ((mFlags & FLAG_NO_DAMAGE) != FLAG_NO_DAMAGE &&
-            (mParam.mExplodeEfp == 0 || (mParam.mExplodeEfp != 0 && mParam.mSkill->mEffect.mExplodeDelay == 0))) {
+            (mParam.mExplodeEfp == 0 || (mParam.mExplodeEfp != 0 && mParam.mSkill->mEffect.mEffectDelay == 0))) {
             int damage = mParam.mSkill->mEffect.mMagicDamage;
             if (mOwner != 0) {
                 damage += (int)(mParam.mSkill->mEffect.mAtkRate * mOwner->mStatus.mBaseParam.mAtk);
             }
-            int power = mParam.mSkill->mEffect.mPower;
+            int power = mParam.mSkill->mEffect.mKnockBackPower;
             GimmickDamageParam param;
             memset(&param, 0, sizeof(param));
             param.mDamage = damage;
@@ -493,14 +493,14 @@ void Bullet::HitEntry(const atn::ColliResult& entry) {
         atn::EffectManager::GetInstance()->SetKind(0);
     }
     if (mParam.mExplodeEfp != 0 && (mFlags & FLAG_NO_DAMAGE) != FLAG_NO_DAMAGE) {
-        if (mParam.mSkill->mEffect.mExplodeDelay == 0) {
+        if (mParam.mSkill->mEffect.mEffectDelay == 0) {
             Explode(position, entry.mNormal);
         } else {
             mFlags |= FLAG_STAY | FLAG_STICK | FLAG_EXPLODE;
             atn::SE::Play(SE_NAMES[3], position, 1.0f, 0, -1);
             if (mHitChara != 0 && (mFlags & FLAG_NO_DAMAGE) != FLAG_NO_DAMAGE &&
-                mParam.mSkill->mEffect.mNextSkillId > 0) {
-                const db::Skill* skill = db::GetSkill(mParam.mSkill->mEffect.mNextSkillId);
+                mParam.mSkill->mEffect.mLinkSkillId > 0) {
+                const db::Skill* skill = db::GetSkill(mParam.mSkill->mEffect.mLinkSkillId);
                 int hitId = BattleTask::Order()->GetHitId();
                 int no = BattleTask::Order()->FindBulletHitSphere(mOwner, mHitChara, skill, hitId, position, 0,
                                                                   mOwnerType);
@@ -555,7 +555,7 @@ void Bullet::HitEntry(const atn::ColliResult& entry) {
     if ((mParam.mSkill->mFlags & db::Skill::FLAG_SLIP) != db::Skill::FLAG_SLIP && mParam.mSkill->mLaunchKind != 9) {
         if ((mFlags & FLAG_STAY) == FLAG_STAY) {
             if ((mFlags & FLAG_STICK) == FLAG_STICK) {
-                mEndTime = (float)mParam.mSkill->mEffect.mExplodeDelay;
+                mEndTime = (float)mParam.mSkill->mEffect.mEffectDelay;
             } else {
                 mEndTime = 30.0f;
             }

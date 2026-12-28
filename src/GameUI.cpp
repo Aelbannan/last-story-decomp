@@ -2703,7 +2703,7 @@ void GameUI::UpdateBattleLayouts() {
                      player = player->GetNext()) {
                     if (player->IsLiving()) {
                         CharaTask* other = player->mAIData.mTarget;
-                        if (other != 0 && player->mAIData.mUnk114 != 4) {
+                        if (other != 0 && player->mAIData.mJob != db::AITable::JOB_CURE_MAGIC) {
                             if (target != 0) {
                                 other = target;
                             }
@@ -2718,7 +2718,7 @@ void GameUI::UpdateBattleLayouts() {
                 for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
                     if (enemy->IsLiving()) {
                         CharaTask* other = enemy->mAIData.mTarget;
-                        if (other != 0 && enemy->mAIData.mUnk114 != 4) {
+                        if (other != 0 && enemy->mAIData.mJob != db::AITable::JOB_CURE_MAGIC) {
                             if (other != 0 && other->IsNpc()) {
                                 DrawTacViewLine(enemy, other, index, 0);
                                 index++;
@@ -5519,7 +5519,8 @@ void GameUI::StartItemGet(int itemId, int num, int showName) {
     mItemPop->GetVars().SetVariableString("arrowName02", text);
     mItemPop->GetVars().SetVariableString("string0006(1)", text);
     mItemPop->GetVars().SetVariableString("string0003(1)", text);
-    if (item->mRare > 0 && (item->mItemType == 2 || item->mItemType == 3)) {
+    if (item->mRare > 0 &&
+        (item->mMenuCategory == db::Item::CATEGORY_WEAPON || item->mMenuCategory == db::Item::CATEGORY_ARMOR)) {
         mItemAtari->SetTimer(0.0f);
     }
 }

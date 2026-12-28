@@ -638,8 +638,8 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
         StartCommandMotion(owner, kind);
     }
     owner->mStatus.SetPlayerSkills();
-    if (skill->mEffect.mNextSkillId > 0) {
-        if (db::GetSkill(skill->mEffect.mNextSkillId)->mLaunchKind == 7) {
+    if (skill->mEffect.mLinkSkillId > 0) {
+        if (db::GetSkill(skill->mEffect.mLinkSkillId)->mLaunchKind == 7) {
             Area area;
             area.mKind = TacView::Area::KIND_AREA;
             area.mPosition = chara->mPosition;

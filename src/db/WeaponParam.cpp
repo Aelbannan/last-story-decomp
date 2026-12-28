@@ -95,7 +95,7 @@ void LoadArmsParam() {
         csv.GetNextCell();
         csv.GetNextCell();
         weapon.mFileName = csv.GetNextCell();
-        weapon.mMotionKind = atoi(csv.GetNextCell());
+        weapon.mSubType = atoi(csv.GetNextCell());
         weapon.mAtk = atn::atof(csv.GetNextCell());
         weapon.mMAtk = atn::atof(csv.GetNextCell());
         weapon.mDef = atn::atof(csv.GetNextCell());
@@ -107,15 +107,15 @@ void LoadArmsParam() {
         weapon.mShotMax = atoi(csv.GetNextCell());
         weapon.mReloadTime = atoi(csv.GetNextCell());
         weapon.mCriticalRate = atn::atof(csv.GetNextCell());
-        weapon.mGuardPower = atn::atof(csv.GetNextCell());
-        weapon.mPower = atoi(csv.GetNextCell());
-        weapon.mPowerResist = atoi(csv.GetNextCell());
+        weapon.mPhysicalAvoidRate = atn::atof(csv.GetNextCell());
+        weapon.mKnockBackPower = atoi(csv.GetNextCell());
+        weapon.mKnockBackResist = atoi(csv.GetNextCell());
 
         std::string text(csv.GetNextCell());
         Tokenizer tokens(text, boost::char_separator<char>(":"));
         int count = 0;
         for (Tokenizer::iterator it = tokens.begin(); it != tokens.end() && count < 7; it++) {
-            weapon.mUnk38[count] = atn::atof(it->c_str());
+            weapon.mAttributes[count] = atn::atof(it->c_str());
             count++;
         }
 
@@ -156,7 +156,7 @@ void LoadArmsParam() {
             }
         }
 
-        weapon.mUnkC0 = atoi(csv.GetNextCell());
+        weapon.mAttackSpeed = atoi(csv.GetNextCell());
         for (int i = 0; i < 2; i++) {
             weapon.mSPs[i].mType = atoi(csv.GetNextCell());
             weapon.mSPs[i].mValue = atoi(csv.GetNextCell());
@@ -164,8 +164,8 @@ void LoadArmsParam() {
             weapon.mSPs[i].mArgument = atoi(csv.GetNextCell());
             weapon.mSPs[i].mRate = atoi(csv.GetNextCell());
         }
-        weapon.mSortPriority = atoi(csv.GetNextCell());
-        weapon.mIsCrossbow = atoi(csv.GetNextCell());
+        weapon.mListPrice = atoi(csv.GetNextCell());
+        weapon.mIsCursed = atoi(csv.GetNextCell());
         weapon.mDropMapFirst = csv.GetNextCell();
         weapon.mDropMapLast = csv.GetNextCell();
         weapon.mRare = atoi(csv.GetNextCell());
@@ -173,13 +173,13 @@ void LoadArmsParam() {
 
         const char* name = csv.GetNextCell();
         if (*name != 0) {
-            weapon.mUnk120 = atoi(name + 2);
+            weapon.mUncursedNumber = atoi(name + 2);
             if (strncmp(name, "ws", 2) == 0) {
-                weapon.mUnk11C = 0;
+                weapon.mUncursedCategory = 0;
             } else if (strncmp(name, "wg", 2) == 0) {
-                weapon.mUnk11C = 1;
+                weapon.mUncursedCategory = 1;
             } else {
-                weapon.mUnk11C = 2;
+                weapon.mUncursedCategory = 2;
             }
         }
 
@@ -190,8 +190,8 @@ void LoadArmsParam() {
         }
         csv.GetNextCell();
         csv.GetNextCell();
-        weapon.mPrice = atoi(csv.GetNextCell());
-        weapon.mUnk128 = atoi(csv.GetNextCell());
+        weapon.mIdentifyPrice = atoi(csv.GetNextCell());
+        weapon.mUpgradeLevel = atoi(csv.GetNextCell());
         csv.GetNextCell();
         weapon.mFlags = atn::atoi(csv.GetNextCell());
         index++;

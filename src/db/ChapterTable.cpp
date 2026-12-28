@@ -58,7 +58,7 @@ void LoadChapterTable() {
     sChapterNum++;
     sChapters = new (MEMORY_TAG_1, "", "", 0) db::ChapterTable[sChapterNum];
     db::ChapterTable& debug = sChapters[0];
-    debug.mUnk00 = 0;
+    debug.mAct = 0;
     debug.mChapter = 0;
     debug.mMapType = 0;
     debug.mMapNo = 0;
@@ -76,7 +76,7 @@ void LoadChapterTable() {
         const char* cell = csv.GetNextCell();
         if (cell[0] != ';' && cell[0] != '#' && strcmp(cell, "") == 0 && strcmp(csv.GetNextCell(), "") != 0) {
             db::ChapterTable table;
-            table.mUnk00 = atoi(csv.GetCurrentCell());
+            table.mAct = atoi(csv.GetCurrentCell());
             table.mChapter = atoi(csv.GetNextCell());
             ParseMapName(csv.GetNextCell(), &table.mMapType, &table.mMapNo, &table.mSubNo);
             strncpy(table.mName, csv.GetNextCell(), sizeof(table.mName));

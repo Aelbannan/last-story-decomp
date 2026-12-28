@@ -75,25 +75,25 @@ void LoadAITable() {
             strncpy(table.mName, csv.GetNextCell(), sizeof(table.mName));
             csv.GetNextCell();
             table.mNoticeBattleRange = atn::atof(csv.GetNextCell());
-            table.mNoticePlayerRange = atn::atof(csv.GetNextCell());
+            table.mBattleModeRange = atn::atof(csv.GetNextCell());
             table.mBattleMoveRange = atn::atof(csv.GetNextCell());
             table.mBattleMoveRange1 = atn::atof(csv.GetNextCell());
             table.mBattleMoveRange2 = atn::atof(csv.GetNextCell());
-            table.mAttackTimeMean = atoi(csv.GetNextCell());
-            table.mAttackTimeWidth = atoi(csv.GetNextCell());
-            table.mWaitTimeMean = atoi(csv.GetNextCell());
-            table.mWaitTimeWidth = atoi(csv.GetNextCell());
+            table.mBattleMoveWaitMean = atoi(csv.GetNextCell());
+            table.mBattleMoveWaitWidth = atoi(csv.GetNextCell());
+            table.mHideFrameMean = atoi(csv.GetNextCell());
+            table.mHideFrameWidth = atoi(csv.GetNextCell());
             table.mSightRange = atn::atof(csv.GetNextCell());
             table.mSightAngle = atn::atof(csv.GetNextCell());
-            table.mActWaitFrame = atn::atof(csv.GetNextCell());
-            table.mAttackRange = atn::atof(csv.GetNextCell());
-            table.mUnk5C = atn::atof(csv.GetNextCell());
-            table.mUnk60 = atn::atof(csv.GetNextCell());
+            table.mAimTime = atn::atof(csv.GetNextCell());
+            table.mNearRange = atn::atof(csv.GetNextCell());
+            table.mMiddleRange = atn::atof(csv.GetNextCell());
+            table.mFarRange = atn::atof(csv.GetNextCell());
             for (int i = 0; i < 9; i++) {
                 table.mParams[i] = atn::atof(csv.GetNextCell());
             }
-            table.mUnk88 = atoi(csv.GetNextCell());
-            table.mUnk8C = atoi(csv.GetNextCell());
+            table.mJob = atoi(csv.GetNextCell());
+            table.mTargetType = atoi(csv.GetNextCell());
         } else {
             strncpy(table.mName, name, sizeof(table.mName));
         }

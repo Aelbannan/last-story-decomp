@@ -49,15 +49,15 @@ int ControlAttractHateCharge::Execute() {
             const HateParam* param = GetHateParam(config->mAttractHate.mParamIndex);
             atn::SE::Play(sChargeSe[1], mOwner->GetPosition(), 1.0f, 0, -1);
             mOwner->mUnk12A4_08 = 0;
-            if (param->mCanAttractHate > 0) {
+            if (param->mBaseHateNear > 0) {
                 CharaTask::AttractHateParam hateParam;
                 hateParam.mUnk00 = 1.0f;
-                hateParam.mWaitTime = (float)param->mAttractWaitTime;
-                hateParam.mRestTime = (float)param->mAttractTime;
+                hateParam.mKeepTime = (float)param->mKeepFrame;
+                hateParam.mDecayTime = (float)param->mDecayFrame;
                 hateParam.mAttackedDelay = (float)config->mPlayer.mHateAttackedDelayFrame;
                 mOwner->StartAttractHate(hateParam);
             }
-            BattleTask::instance_->AddAttractHate(0, mOwner, param->mHate, param->mMinHate);
+            BattleTask::instance_->AddAttractHate(0, mOwner, param->mHateNear, param->mHateFar);
             for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
                  gimmick = gimmick->GetNext()) {
                 switch (gimmick->GetKind()) {

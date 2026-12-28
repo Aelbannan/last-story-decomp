@@ -314,10 +314,10 @@ void MiniMapTask::ParseTable() {
             float b = atn::atof(csv.GetNextCell());
             float a = atn::atof(csv.GetNextCell());
             mParam.mColor = atn::Color(r, g, b, a);
-            mParam.mUnk10 = atn::atof(csv.GetNextCell());
-            mParam.mUnk14 = atn::atof(csv.GetNextCell());
+            mParam.mOffsetX = atn::atof(csv.GetNextCell());
+            mParam.mOffsetY = atn::atof(csv.GetNextCell());
             mParam.mRadius = atn::atof(csv.GetNextCell());
-            mParam.mUnk1C = atn::atof(csv.GetNextCell());
+            mParam.mInnerRadius = atn::atof(csv.GetNextCell());
         } else if (strcmp(cell, "POINT") == 0) {
             mParam.mPointSize = atn::atof(csv.GetNextCell());
             mParam.mPointShineSize = atn::atof(csv.GetNextCell());

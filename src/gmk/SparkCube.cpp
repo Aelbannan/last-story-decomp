@@ -298,7 +298,7 @@ int SparkCube::Damaged(GimmickDamageParam* param) {
             if ((param->mSkill->mFlags & db::Skill::FLAG_DIFFUSION) == db::Skill::FLAG_DIFFUSION) {
                 return 0;
             }
-            if (param->mSkill->mEffect.mPower < 2) {
+            if (param->mSkill->mEffect.mKnockBackPower < 2) {
                 return 0;
             }
         }

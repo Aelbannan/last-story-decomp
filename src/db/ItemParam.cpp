@@ -91,8 +91,8 @@ void LoadItemParam() {
         db::Item& item = db::sItems[index];
         item.mKind = 1;
         item.ReadParam(csv, version, db::sItemBuffer, db::sItemText, bufferSize, textSize);
-        item.mConditionRate = 100;
-        item.mItemType = atoi(csv.GetNextCell());
+        item.mSuccessRate = 100;
+        item.mMenuCategory = atoi(csv.GetNextCell());
         csv.GetNextCell();
         csv.GetNextCell();
         item.mSkillId = atoi(csv.GetNextCell());
@@ -115,7 +115,7 @@ void LoadItemParam() {
         item.mUseType = FindItemMenu(csv.GetNextCell());
         item.mUser = FindItemUser(csv.GetNextCell());
         item.mRare = atoi(csv.GetNextCell());
-        item.mDropNum = atoi(csv.GetNextCell());
+        item.mSetNum = atoi(csv.GetNextCell());
         item.mDropMapFirst = csv.GetNextCell();
         if (item.mDropMapFirst == "0" || item.mDropMapFirst == "-1") {
             item.mDropMapFirst.clear();
@@ -133,7 +133,7 @@ void LoadItemParam() {
         }
         item.mDoping.mKind = atoi(csv.GetNextCell());
         item.mDoping.mValue = atn::atof(csv.GetNextCell());
-        item.mIconName = csv.GetNextCell();
+        item.mDyeType = csv.GetNextCell();
         item.mUpgradePrice = atoi(csv.GetNextCell());
         for (int i = 0; i < 4; i++) {
             item.mMaterialIds[i] = atoi(csv.GetNextCell());
@@ -147,7 +147,7 @@ void LoadItemParam() {
         db::Item& item = db::sItems[index];
         item.mKind = 1;
         item.mId = -1;
-        item.mItemType = 10;
+        item.mMenuCategory = 10;
         item.mDropMapFirst.clear();
         item.mDropMapLast.clear();
     }
@@ -224,7 +224,7 @@ int GetItemIndex(int id) {
 namespace db {
 
 Item::Item()
-    : mItemType(1), mIconNo(0), mUseType(0), mUser(0), mRare(0), mDropNum(1), mSkillId(0), mPrice(0) {
+    : mMenuCategory(1), mIconNo(0), mUseType(0), mUser(0), mRare(0), mSetNum(1), mSkillId(0), mPrice(0) {
     mUpgradePrice = 0;
     mUpgradeId = 0;
     mKind = 1;
@@ -237,7 +237,7 @@ Item::Item()
 }  // namespace db
 
 int CanSell(const db::Item* item) {
-    if (item->mItemType == 0 || item->mItemType == 8) {
+    if (item->mMenuCategory == db::Item::CATEGORY_PRECIOUS || item->mMenuCategory == db::Item::CATEGORY_COLOR) {
         return 0;
     }
     if (item->mId == 101) {
@@ -261,7 +261,7 @@ int CanSell(const db::Item* item) {
 }
 
 int IsUnlimitedItem(const db::Item* item) {
-    if (item->mItemType == 0) {
+    if (item->mMenuCategory == db::Item::CATEGORY_PRECIOUS) {
         return 1;
     }
     return item->mId == 101;

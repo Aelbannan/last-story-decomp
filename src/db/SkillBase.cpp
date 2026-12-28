@@ -28,8 +28,8 @@ void SkillBase::ReadParam(atn::Csv& csv, int version, char* buffer, wchar_t* tex
     csv.GetNextCell();
     csv.GetNextCell();
     mType = atoi(csv.GetNextCell());
-    mUnk10 = atoi(csv.GetNextCell());
-    mConditionRate = atoi(csv.GetNextCell());
+    mUsePlace = atoi(csv.GetNextCell());
+    mSuccessRate = atoi(csv.GetNextCell());
     mLaunchKind = atoi(csv.GetNextCell());
     mEffect.mDamage = atoi(csv.GetNextCell());
     mEffect.mDamageRand = atoi(csv.GetNextCell());
@@ -40,7 +40,7 @@ void SkillBase::ReadParam(atn::Csv& csv, int version, char* buffer, wchar_t* tex
     mEffect.mDefRate = atn::atof(csv.GetNextCell());
     mEffect.mMDefRate = atn::atof(csv.GetNextCell());
     mEffect.mDamageRate = atn::atof(csv.GetNextCell());
-    mEffect.mPower = atoi(csv.GetNextCell());
+    mEffect.mKnockBackPower = atoi(csv.GetNextCell());
     mEffect.mRange = atn::atof(csv.GetNextCell());
     mEffect.mDistance = atn::atof(csv.GetNextCell());
     mEffect.mBulletNum = atoi(csv.GetNextCell());
@@ -98,9 +98,9 @@ SkillBase::SkillBase() {
     mKind = 2;
     mType = 12;
     mLaunchKind = 10;
-    mConditionRate = 100;
+    mSuccessRate = 100;
     mId = 0;
-    mUnk10 = 0;
+    mUsePlace = 0;
     mHate = 0;
     mFlags = 0;
     mEffectId = 0;
@@ -116,7 +116,7 @@ SkillBase::SkillBase() {
     mEffect.mDefRate = 1.0f;
     mEffect.mMDefRate = 1.0f;
     mEffect.mDamageRate = 1.0f;
-    mEffect.mPower = 0;
+    mEffect.mKnockBackPower = 0;
     mEffect.mRange = 1.0f;
     mEffect.mDistance = 0.0f;
     mEffect.mBulletNum = 0;
@@ -125,11 +125,11 @@ SkillBase::SkillBase() {
     mEffect.mWidth = 0.0f;
     mEffect.mRadius = 30.0f;
     mEffect.mDuration = 100;
-    mEffect.mExplodeDelay = 0;
+    mEffect.mEffectDelay = 0;
     mEffect.mTargetType = 6;
     mEffect.mInterval = 0;
     mEffect.mSubSkillId = 0;
-    mEffect.mNextSkillId = 0;
+    mEffect.mLinkSkillId = 0;
     memset(mAttributes, 0, sizeof(mAttributes));
     mCondition.mFlags = 0;
     mCondition.mTime = 0;

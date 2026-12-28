@@ -473,7 +473,9 @@ void ShopBuySell::DrawBuyList() {
 
 void ShopBuySell::DrawPartyStatus(int itemId) {
     const db::Item* item = db::GetItem(itemId);
-    if (item != 0 && (item->mItemType == 2 || item->mItemType == 3 || item->mItemType == 6)) {
+    if (item != 0 &&
+        (item->mMenuCategory == db::Item::CATEGORY_WEAPON || item->mMenuCategory == db::Item::CATEGORY_ARMOR ||
+         item->mMenuCategory == db::Item::CATEGORY_GROWTH)) {
         mStatusBase->MeltTask();
         int row = 0;
         DrawMemberStatus(itemId, 0, row++);

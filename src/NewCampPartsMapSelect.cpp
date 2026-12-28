@@ -366,7 +366,7 @@ void NewCampPartsMapSelect::Execute() {
                 } else {
                     const db::MapIDTable* table = db::GetMapIdTableFromId(place->mMapType, place->mMapNo, 1);
                     if (table != 0) {
-                        level = table->mShownLevel;
+                        level = table->mRevisitShownLevel;
                     }
                 }
             }

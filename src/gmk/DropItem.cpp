@@ -558,7 +558,7 @@ int DropItem::GetEffectNo(int itemId) {
         }
     } else if (itemId == ITEM_MONEY || itemId == ITEM_MONEY_2) {
         kind = 5;
-    } else if (item != 0 && item->mItemType == 5) {
+    } else if (item != 0 && item->mMenuCategory == db::Item::CATEGORY_ARROW) {
         kind = 4;
     }
     if (item != 0 && item->mId == 411) {

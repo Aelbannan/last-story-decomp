@@ -26,7 +26,7 @@ public:
     typedef atn::D2A_TaskInstance Layout;
 
     // Tabs of the list.
-    enum Category { CATEGORY_WEAPON = 0, CATEGORY_ARMOR = 1, CATEGORY_CROSSBOW = 2, CATEGORY_MAX = 3 };
+    enum Category { CATEGORY_WEAPON = 0, CATEGORY_ARMOR = 1, CATEGORY_CURSED_WEAPON = 2, CATEGORY_MAX = 3 };
     enum { ROW_MAX = 10, SKILL_MAX = 2, MATERIAL_MAX = 3, PARAM_MAX = 3 };
 
     // One line of the list, sizeof 0x58.

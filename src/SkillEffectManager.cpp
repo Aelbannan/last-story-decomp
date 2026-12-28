@@ -252,10 +252,10 @@ void SkillEffectManager::DiffuseCircles(const db::SkillBase* skill, CharaTask* o
                 if (effect->mOwner->IsSameSide(owner, 1)) {
                     flag = 0;
                     const db::Skill* nextSkill =
-                        effectSkill->mEffect.mNextSkillId > 0 ? db::GetSkill(effectSkill->mEffect.mNextSkillId) : 0;
+                        effectSkill->mEffect.mLinkSkillId > 0 ? db::GetSkill(effectSkill->mEffect.mLinkSkillId) : 0;
                     if (nextSkill != 0) {
-                        if ((skill->mFlags & 0x20) != 0x20 && nextSkill->mBaseSkillId > 0) {
-                            nextSkill = db::GetSkill(nextSkill->mBaseSkillId);
+                        if ((skill->mFlags & 0x20) != 0x20 && nextSkill->mWeakSkillId > 0) {
+                            nextSkill = db::GetSkill(nextSkill->mWeakSkillId);
                         }
                         if (IsHealMagic(nextSkill) || IsSupportMagic(nextSkill)) {
                             list2.push_back(std::make_pair(nextSkill, gManager2 == 0 ? effect->mOwner : owner));
@@ -271,7 +271,7 @@ void SkillEffectManager::DiffuseCircles(const db::SkillBase* skill, CharaTask* o
                     const db::Skill* clearSkill = db::GetSkill(effectSkill->mEffect.mSubSkillId);
                     ClearSkill(clearSkill, effect->mOwner);
                     const db::Skill* nextSkill =
-                        effectSkill->mEffect.mNextSkillId > 0 ? db::GetSkill(effectSkill->mEffect.mNextSkillId) : 0;
+                        effectSkill->mEffect.mLinkSkillId > 0 ? db::GetSkill(effectSkill->mEffect.mLinkSkillId) : 0;
                     if (nextSkill != 0) {
                         list3.push_back(std::make_pair(effect, nextSkill));
                     }

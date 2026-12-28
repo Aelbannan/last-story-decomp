@@ -298,14 +298,14 @@ void Em204MulueMp::Execute() {
     Update();
     UpdatePartsColli();
     for (int i = 0; i < 7; i++) {
-        mStatus.mBaseParam.mAttributeRates[i] = 0.0f;
+        mStatus.mBaseParam.mAttributeResists[i] = 0.0f;
     }
     if (mColorType == 1) {
-        mStatus.mBaseParam.mAttributeRates[0] = 4.0f;
-        mStatus.mBaseParam.mAttributeRates[1] = -4.0f;
+        mStatus.mBaseParam.mAttributeResists[0] = 4.0f;
+        mStatus.mBaseParam.mAttributeResists[1] = -4.0f;
     } else if (mColorType == 2) {
-        mStatus.mBaseParam.mAttributeRates[0] = -4.0f;
-        mStatus.mBaseParam.mAttributeRates[1] = 4.0f;
+        mStatus.mBaseParam.mAttributeResists[0] = -4.0f;
+        mStatus.mBaseParam.mAttributeResists[1] = 4.0f;
     }
     if (mModel.GetMotionNo(0) == 320) {
         if (!mSpinSound.IsAttachedSound()) {

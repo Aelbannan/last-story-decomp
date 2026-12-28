@@ -185,8 +185,8 @@ void BattleCharaTask::ExecuteChara() {
                     const HateParam* hate = GetHateParam(config->mAttractHate.mParamIndex);
                     AttractHateParam param;
                     param.mUnk00 = 1.0f;
-                    param.mWaitTime = hate->mAttractWaitTime;
-                    param.mRestTime = hate->mAttractTime;
+                    param.mKeepTime = hate->mKeepFrame;
+                    param.mDecayTime = hate->mDecayFrame;
                     param.mAttackedDelay = config->mPlayer.mHateAttackedDelayFrame;
                     StartAttractHate(param);
                     mUnk14A8_08 = 1;
@@ -1128,14 +1128,14 @@ void BattleCharaTask::ControlSwordButtons(GameTask* task, int helpAction, int he
         }
     }
     charge = canCharge && GetStickLength() < 0.3f;
-    switch (mParam->mArmsType) {
-    case 0:
-    case 1:
-    case 2:
+    switch (mParam->mJobType) {
+    case CharaParam::JOB_TYPE_SWORD:
+    case CharaParam::JOB_TYPE_ARCHER:
+    case CharaParam::JOB_TYPE_DOUBLE_SWORD:
         charge = charge && !mCrouch;
         break;
-    case 3:
-    case 4:
+    case CharaParam::JOB_TYPE_ATTACK_MAGIC:
+    case CharaParam::JOB_TYPE_HEAL_MAGIC:
         charge = charge && !mStatus.CheckCondition(CharaStatus::COND_SILENCE);
         break;
     }
@@ -1174,10 +1174,10 @@ void BattleCharaTask::ControlSwordButtons(GameTask* task, int helpAction, int he
                     break;
                 default:
                     if (mStatus.GetSkillPacks()[mSkillPackNo].mSkillIds[0] > 0) {
-                        switch (mParam->mArmsType) {
-                        case 0:
-                        case 1:
-                        case 2:
+                        switch (mParam->mJobType) {
+                        case CharaParam::JOB_TYPE_SWORD:
+                        case CharaParam::JOB_TYPE_ARCHER:
+                        case CharaParam::JOB_TYPE_DOUBLE_SWORD:
                             if (mCharaId == 700018) {
                                 if (!mStatus.CheckCondition(CharaStatus::COND_SILENCE)) {
                                     ChantSelectedSkill();
@@ -1788,10 +1788,10 @@ void BattleCharaTask::ShootCrossbow() {
         skillId = buff->mSP->mValue;
     }
     if (gManager2 != 0 && gCrossbowMenuTask->mItemIds[gCrossbowMenuTask->mCursor] == 101) {
-        if (mParam->mArmsType == 3 || mCharaId == 700018) {
+        if (mParam->mJobType == CharaParam::JOB_TYPE_ATTACK_MAGIC || mCharaId == 700018) {
             const db::Skill* skill = db::GetSkill(mStatus.GetSkillPacks()[mSkillPackNo].mSkillIds[0]);
-            if (skill != 0 && skill->mBaseSkillId > 0) {
-                skillId = skill->mBaseSkillId;
+            if (skill != 0 && skill->mWeakSkillId > 0) {
+                skillId = skill->mWeakSkillId;
             }
         } else if (mCharaId == 700022 || mCharaId == 700023) {
             skillId = mStatus.mSkillPacks[1].mSkillIds[0];
@@ -2353,12 +2353,12 @@ void BattleCharaTask::AddDefeatExp() {
         (mLastAttacker == 0 || mLastAttacker->mType != TYPE_ENEMY ||
          (mLastAttacker->mStatus.mCondition & CharaStatus::COND_CHARM) == CharaStatus::COND_CHARM)) {
         int level = mStatus.CalcLevel(0);
-        int exp = mStatus.mBaseParam.mUnk80;
+        int starNum = mStatus.mBaseParam.mStarNum;
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         int first = 0;
         int second = 0;
         int num = 4;
-        Inventory::CalcReward(first, second, level, exp, 0, 1.0f);
+        Inventory::CalcReward(first, second, level, starNum, 0, 1.0f);
         if (GameTask::instance_ != 0) {
             num = GameTask::instance_->GetAdditionalLevel();
         }
@@ -2387,7 +2387,7 @@ void BattleCharaTask::AddDefeatExp() {
             swprintf(text, 32, L"%d", first);
             gPopupTask->AddPopup(2, text, position, color, 0, 1, false, 0, 0, 1, -1, -1);
         }
-        Inventory::instance_->AddExp(mLastAttacker, level, exp, 0, rate);
+        Inventory::instance_->AddExp(mLastAttacker, level, starNum, 0, rate);
     }
 }
 

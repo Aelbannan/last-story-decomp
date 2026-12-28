@@ -130,7 +130,7 @@ void LoadMapIdTable() {
         db::GetMapIdFromName(map.mFileName, map.mMapType, map.mMapNo, map.mSubNo);
         wcsncpy(map.mName, csv.GetNextCell(), 0x20);
         csv.GetNextCell();
-        map.mUnk50 = atn::atoi(csv.GetNextCell());
+        map.mChapter = atn::atoi(csv.GetNextCell());
         map.mMemberMax = atn::atoi(csv.GetNextCell());
         map.mReflectScale = atn::atoi(csv.GetNextCell());
         position = ReadSjisCell(&map.mCameraFile, csv.GetNextCell(), sMapIdText, position);
@@ -161,9 +161,9 @@ void LoadMapIdTable() {
             db::MapIDTable* map = FindMapId(name);
             if (map != 0) {
                 map->mLevelAdd = atn::atoi(subCsv.GetNextCell());
-                map->mLevelRate = atn::atof(subCsv.GetNextCell());
-                map->mLevelBase = atn::atoi(subCsv.GetNextCell());
-                map->mShownLevel = atn::atoi(subCsv.GetNextCell());
+                map->mRevisitLevelRate = atn::atof(subCsv.GetNextCell());
+                map->mRevisitLevelAdd = atn::atoi(subCsv.GetNextCell());
+                map->mRevisitShownLevel = atn::atoi(subCsv.GetNextCell());
             }
         }
         atn::Loader::sInstance->FreeFile(data);
@@ -186,7 +186,7 @@ void LoadMapIdTable() {
                 motionCsv.GetNextCell();
                 for (int i = 0; i < 32; i++) {
                     if (motionCsv.GetNextCell()[0] == '1') {
-                        map->mCharaFlags |= 1 << i;
+                        map->mMotionFlags |= 1 << i;
                     }
                 }
             }

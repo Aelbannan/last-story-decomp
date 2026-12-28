@@ -63,8 +63,8 @@ void LoadCharaParam() {
         sCharaParams[index].mLv = atoi(csv.GetNextCell());
         sCharaParams[index].mLevelAdd = atoi(csv.GetNextCell());
         sCharaParams[index].mGrowthCurveId = atoi(csv.GetNextCell());
-        sCharaParams[index].mUnkCC = atoi(csv.GetNextCell());
-        sCharaParams[index].mUnk80 = atoi(csv.GetNextCell());
+        sCharaParams[index].mExp = atoi(csv.GetNextCell());
+        sCharaParams[index].mStarNum = atoi(csv.GetNextCell());
         sCharaParams[index].mMaxLife = atoi(csv.GetNextCell());
         sCharaParams[index].mMaxHP = atoi(csv.GetNextCell());
         sCharaParams[index].mMaxMP = atoi(csv.GetNextCell());
@@ -83,9 +83,9 @@ void LoadCharaParam() {
         sCharaParams[index].mShotMax = atoi(csv.GetNextCell());
         sCharaParams[index].mReloadTime = atoi(csv.GetNextCell());
         sCharaParams[index].mCriticalRate = atn::atof(csv.GetNextCell());
-        sCharaParams[index].mGuardPower = atn::atof(csv.GetNextCell());
-        sCharaParams[index].mPower = atoi(csv.GetNextCell());
-        sCharaParams[index].mPowerResist = atoi(csv.GetNextCell());
+        sCharaParams[index].mPhysicalAvoidRate = atn::atof(csv.GetNextCell());
+        sCharaParams[index].mKnockBackPower = atoi(csv.GetNextCell());
+        sCharaParams[index].mKnockBackResist = atoi(csv.GetNextCell());
         sCharaParams[index].mMoveSpeed = atn::atof(csv.GetNextCell());
         sCharaParams[index].mHPRecovery = atn::atof(csv.GetNextCell());
         sCharaParams[index].mMPRecovery = atn::atof(csv.GetNextCell());
@@ -97,23 +97,23 @@ void LoadCharaParam() {
         Tokenizer tokens(cell, boost::char_separator<char>(":"));
         int count = 0;
         for (Tokenizer::iterator it = tokens.begin(); it != tokens.end() && count < 7; it++) {
-            sCharaParams[index].mUnk38[count] = atn::atof(it->c_str());
+            sCharaParams[index].mAttributes[count] = atn::atof(it->c_str());
             count++;
         }
         cell = csv.GetNextCell();
         tokens.assign(cell, boost::char_separator<char>(":"));
         count = 0;
         for (Tokenizer::iterator it = tokens.begin(); it != tokens.end() && count < 7; it++) {
-            sCharaParams[index].mAttributeRates[count] = atn::atof(it->c_str());
+            sCharaParams[index].mAttributeResists[count] = atn::atof(it->c_str());
             count++;
         }
 
-        sCharaParams[index].mUnk124 = atn::atof(csv.GetNextCell());
-        sCharaParams[index].mUnk128 = atoi(csv.GetNextCell());
-        sCharaParams[index].mUnk12C = atoi(csv.GetNextCell());
-        sCharaParams[index].mUnk130 = atoi(csv.GetNextCell());
+        sCharaParams[index].mHateDistance = atn::atof(csv.GetNextCell());
+        sCharaParams[index].mDistanceHateMax = atoi(csv.GetNextCell());
+        sCharaParams[index].mDistanceHateMin = atoi(csv.GetNextCell());
+        sCharaParams[index].mPatience = atoi(csv.GetNextCell());
         sCharaParams[index].mTreasureId = atoi(csv.GetNextCell());
-        sCharaParams[index].mArmsType = atoi(csv.GetNextCell());
+        sCharaParams[index].mJobType = atoi(csv.GetNextCell());
         for (int i = 0; i < 4; i++) {
             if (strcmp(csv.GetNextCell(), "") == 0) {
                 sCharaParams[index].mArmsCategories[i] = 3;
@@ -144,7 +144,7 @@ void LoadCharaParam() {
             sCharaParams[index].mProtectorNumbers[i] = atoi(csv.GetNextCell() + 2);
         }
         sCharaParams[index].mFlags = atoi(csv.GetNextCell());
-        sCharaParams[index].mUnk138 = atn::atof(csv.GetNextCell());
+        sCharaParams[index].mChantSpeedRate = atn::atof(csv.GetNextCell());
         sCharaParams[index].mAttribute = GetWordIndex(csv.GetNextCell(), sAttributeWords, 8);
         sCharaParams[index].mRace = GetWordIndex(csv.GetNextCell(), sRaceWords, 10);
         sCharaParams[index].mJob = GetWordIndex(csv.GetNextCell(), sJobWords, 5);

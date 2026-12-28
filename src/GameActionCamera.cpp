@@ -497,7 +497,7 @@ void GameActionCamera::Update() {
             if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
                 if (gManager2) {
                     mMotionChara->mModel.SetMotion(0, mMotionChara->mBaseMotions[0], 0.0f, 1, 0, 0.1f, 1);
-                } else if (mMotionChara->mParam->mArmsType == 2) {
+                } else if (mMotionChara->mParam->mJobType == CharaParam::JOB_TYPE_DOUBLE_SWORD) {
                     mMotionChara->mModel.SetMotion(0, 4, 1.0f, 1, 0, 0.1f, 1);
                 } else if (mMotionChara->mCharaId == 1) {
                     mMotionChara->mModel.SetMotion(0, 5, 1.0f, 1, 0, 0.1f, 1);

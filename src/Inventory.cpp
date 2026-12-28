@@ -193,7 +193,7 @@ int Inventory::AddItem(int id, int num, int force, int upgrade, int* success, in
                 num = 10 - GetTotalItemNum(id);
             }
         }
-    } else if (item->mItemType == 6) {
+    } else if (item->mMenuCategory == db::Item::CATEGORY_GROWTH) {
         if (item->mEffect.mTargetType == 2) {
             for (int i = 0; i < PARTY_MAX; i++) {
                 UseDoping(item, i);
@@ -232,16 +232,16 @@ int Inventory::AddItem(int id, int num, int force, int upgrade, int* success, in
         if ((db::IsWeaponItemId(id) || db::IsArmorItemId(id)) && GameTask::instance_->mSceneNo >= 108000) {
             GameTask::instance_->SetGlobalFlagOnce(328);
         }
-        if (item->mItemType == 6 && item->mDoping.mKind == 5) {
+        if (item->mMenuCategory == db::Item::CATEGORY_GROWTH && item->mDoping.mKind == 5) {
             GameTask::instance_->SetGlobalFlagOnce(326);
         }
-        if (db::IsWeaponItemId(id) && db::GetWeaponByItemId(id)->mIsCrossbow != 0 &&
+        if (db::IsWeaponItemId(id) && db::GetWeaponByItemId(id)->mIsCursed != 0 &&
             GameTask::instance_->mSceneNo >= 108000) {
             GameTask::instance_->SetGlobalFlagOnce(337);
         }
         if (db::IsArmorItemId(id)) {
-            if ((db::GetArmorByItemId(id)->mCategory == 0 && db::GetArmorByItemId(id)->mUnkE0 >= 6) ||
-                (db::GetArmorByItemId(id)->mCategory == 1 && db::GetArmorByItemId(id)->mUnkE0 >= 7)) {
+            if ((db::GetArmorByItemId(id)->mCategory == 0 && db::GetArmorByItemId(id)->mUpgradeLevel >= 6) ||
+                (db::GetArmorByItemId(id)->mCategory == 1 && db::GetArmorByItemId(id)->mUpgradeLevel >= 7)) {
                 GameTask::instance_->SetGlobalFlagOnce(431);
             }
         }
@@ -311,7 +311,7 @@ int Inventory::AddTreasureBoxItem(int treasureId, int showMessage, int index, co
                         if (showMessage) {
                             if (db::IsWeaponItemId(id) && !added) {
                                 BattleTask::instance_->AddLogEvent(2, 0, id, itemNum);
-                            } else if (item->mItemType != 6) {
+                            } else if (item->mMenuCategory != db::Item::CATEGORY_GROWTH) {
                                 BattleTask::instance_->AddLogEvent(1, 0, id, itemNum);
                             }
                         }
@@ -418,7 +418,7 @@ int Inventory::GetTotalItemNum(int id) const {
 int Inventory::FindItemIdBySkill(int kind, int value) const {
     for (int i = 0; i < db::GetItemNum(); i++) {
         const db::Item* item = db::GetItemByIndex(i);
-        if (item != 0 && item->mItemType == kind && item->mSkillId == value) {
+        if (item != 0 && item->mMenuCategory == kind && item->mSkillId == value) {
             return item->mId;
         }
     }
@@ -449,7 +449,7 @@ Inventory::ItemStruct* Inventory::GetItemStructForIndex(int index) {
 static int FindItemId(const atn::static_string<8, char>& name) {
     for (int i = 0; i < db::GetItemNum(); i++) {
         const db::Item* item = db::GetItemByIndex(i);
-        if (item != 0 && item->mIconName == name) {
+        if (item != 0 && item->mDyeType == name) {
             return item->mId;
         }
     }
@@ -690,7 +690,7 @@ int Inventory::CheckRandomDropItem(int& id, int& num, int fromTreasureBox) {
                 if (IsRareItemOfMap(item->mId)) {
                     unkNum++;
                 }
-                kindNum[item->mItemType]++;
+                kindNum[item->mMenuCategory]++;
             }
             int kindRate[10];
             if (id == 10003) {
@@ -707,7 +707,7 @@ int Inventory::CheckRandomDropItem(int& id, int& num, int fromTreasureBox) {
             }
             for (unsigned int i = 0; i < list.size(); i++) {
                 IdWait& candidate = list[i];
-                candidate.mRate = kindRate[db::GetItem(candidate.mId)->mItemType];
+                candidate.mRate = kindRate[db::GetItem(candidate.mId)->mMenuCategory];
                 sum += candidate.mRate;
             }
             break;
@@ -764,8 +764,8 @@ static inline void AddItemCandidate(Inventory::CandidateList& list, int id, shor
 static inline void AddItemCandidate(Inventory::CandidateList& list, const db::Item* item) {
     short num = 1;
     int id = item->mId;
-    if (item->mDropNum > 0) {
-        num = item->mDropNum;
+    if (item->mSetNum > 0) {
+        num = item->mSetNum;
     }
     AddCandidate(list, id, num, item);
 }
@@ -786,8 +786,8 @@ struct CompareWeapon {
     bool operator()(const Inventory::IdWait& a, const Inventory::IdWait& b) const {
         const ArmsParam* weaponA = static_cast<const ArmsParam*>(a.mParam);
         const ArmsParam* weaponB = static_cast<const ArmsParam*>(b.mParam);
-        if (weaponA->mSortPriority != weaponB->mSortPriority) {
-            return weaponA->mSortPriority > weaponB->mSortPriority;
+        if (weaponA->mListPrice != weaponB->mListPrice) {
+            return weaponA->mListPrice > weaponB->mListPrice;
         }
         if (weaponA->mNumber != weaponB->mNumber) {
             return weaponA->mNumber < weaponB->mNumber;
@@ -800,8 +800,8 @@ struct CompareArmor {
     bool operator()(const Inventory::IdWait& a, const Inventory::IdWait& b) const {
         const EquipParam* armorA = static_cast<const EquipParam*>(a.mParam);
         const EquipParam* armorB = static_cast<const EquipParam*>(b.mParam);
-        if (armorA->mSortPriority != armorB->mSortPriority) {
-            return armorA->mSortPriority > armorB->mSortPriority;
+        if (armorA->mListPrice != armorB->mListPrice) {
+            return armorA->mListPrice > armorB->mListPrice;
         }
         if (armorA->mNumber != armorB->mNumber) {
             return armorA->mNumber < armorB->mNumber;
@@ -841,13 +841,13 @@ int Inventory::GetRandomDropItemList(CandidateList& list, int id, int num, int f
             if (id == 10008) {
                 int upgradeNum = 0;
                 for (unsigned int i = 0; i < list.size(); i++) {
-                    if (static_cast<const ArmsParam*>(list[i].mParam)->mUnk128 > 0) {
+                    if (static_cast<const ArmsParam*>(list[i].mParam)->mUpgradeLevel > 0) {
                         upgradeNum++;
                     }
                 }
                 if (upgradeNum > 0) {
                     for (IdWait* it = list.begin(); it != list.end();) {
-                        if (static_cast<const ArmsParam*>(it->mParam)->mUnk128 <= 0) {
+                        if (static_cast<const ArmsParam*>(it->mParam)->mUpgradeLevel <= 0) {
                             list.erase(it);
                         } else {
                             ++it;
@@ -904,10 +904,12 @@ int Inventory::GetRandomDropItemList(CandidateList& list, int id, int num, int f
             for (int i = 0; i < itemNum; i++) {
                 const db::Item* item = db::GetItemByIndex(i);
                 if (id == 10003) {
-                    if (item->mItemType == 6 || item->mItemType == 9) {
+                    if (item->mMenuCategory == db::Item::CATEGORY_GROWTH ||
+                        item->mMenuCategory == db::Item::CATEGORY_TRADE) {
                         continue;
                     }
-                } else if (mDropDoping == 0 || item->mItemType != 6 || item->mDoping.mKind > 7) {
+                } else if (mDropDoping == 0 || item->mMenuCategory != db::Item::CATEGORY_GROWTH ||
+                           item->mDoping.mKind > 7) {
                     continue;
                 }
                 if (IsMapBetween(item->mDropMapFirst.c_str(), item->mDropMapLast.c_str())) {
@@ -1112,7 +1114,7 @@ void Inventory::UseDoping(const db::Item* item, int no) {
     }
 }
 
-void Inventory::CalcReward(int& first, int& second, int level, int num, int base, float rate) {
+void Inventory::CalcReward(int& first, int& second, int level, int starNum, int base, float rate) {
     if (GameTask::instance_ != 0 && !GameTask::instance_->IsRevisitedDungeon()) {
         level -= GameTask::instance_->GetDungeonLevel(false);
         level = MAX(1, level);
@@ -1125,7 +1127,7 @@ void Inventory::CalcReward(int& first, int& second, int level, int num, int base
     }
     first = 60.0f * (float)pow((float)MIN(69, MAX(1, level - 1)), 1.8f) / 10.0f;
     first += base;
-    second = 0.25f * (first * num);
+    second = 0.25f * (first * starNum);
     first *= rate;
     second *= rate;
     first = MIN(first, REWARD_MAX);
@@ -1155,11 +1157,11 @@ void Inventory::AdjustReward(int& first, int& second, int playerLevel, int level
     second = MAX(0, MIN(second, REWARD_MAX - first));
 }
 
-void Inventory::AddExp(CharaTask* attacker, int level, int num, int base, float rate) {
+void Inventory::AddExp(CharaTask* attacker, int level, int starNum, int base, float rate) {
     if (gManager2 == 0) {
         int first = 0;
         int second = 0;
-        CalcReward(first, second, level, num, base, rate);
+        CalcReward(first, second, level, starNum, base, rate);
         mBaseExp += first;
         mBonusExp += second;
         if (Config::instance_->mPlayer.mAddExpImmediately != 0) {
@@ -1343,7 +1345,7 @@ int Inventory::GetEquipWeapon(int slot, int charaId) const {
 
 void Inventory::AddLostWeapon(const int& id) {
     const db::Item* item = db::GetItem(id);
-    if (item != 0 && item->mItemType == 2 && !mOverflowItems.full()) {
+    if (item != 0 && item->mMenuCategory == db::Item::CATEGORY_WEAPON && !mOverflowItems.full()) {
         mOverflowItems.push_back(id);
     }
 }

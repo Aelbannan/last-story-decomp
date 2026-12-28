@@ -54,7 +54,7 @@ ControlCharge::ControlCharge(CharaTask* owner, int startsCharged, const atn::Vec
     mSkill = mOwner->mSkill;
     const db::Skill* skill;
     if (mOwner->mType == CharaTask::TYPE_PLAYER) {
-        skill = mSkill->mBaseSkillId > 0 ? db::GetSkill(mSkill->mBaseSkillId) : mSkill;
+        skill = mSkill->mWeakSkillId > 0 ? db::GetSkill(mSkill->mWeakSkillId) : mSkill;
     } else {
         skill = mSkill;
     }
@@ -117,7 +117,7 @@ int ControlCharge::Execute() {
         if (!IsTacViewWind()) {
             MoveCursor(0, 0.0f, 250.0f, 2.0f * (float)M_PI);
         }
-        const db::Skill* skill = mSkill->mBaseSkillId > 0 ? db::GetSkill(mSkill->mBaseSkillId) : mSkill;
+        const db::Skill* skill = mSkill->mWeakSkillId > 0 ? db::GetSkill(mSkill->mWeakSkillId) : mSkill;
         const db::Skill* fullSkill = mSkill;
         mOwner->SetSkill(mChargeFrame >= fullSkill->mCastTime ? fullSkill : skill);
         mRadius = mOwner->mSkill->mEffect.mRadius;

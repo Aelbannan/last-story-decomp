@@ -27,7 +27,6 @@
 enum {
     MENU_TEXT_WEAPON = 235,  // names of the kinds of weapons
     MENU_TEXT_SHOP = 465,    // titles and names of the shops
-    ITEM_TYPE_MARKET = 9,
     MONEY_MAX = 999999,
     ROW_MAX = 10
 };
@@ -693,7 +692,7 @@ static int GetBuyPrice(const db::Item* item, int num, float rate) {
     if (item == 0) {
         return 0;
     }
-    if (item->mItemType == ITEM_TYPE_MARKET && gMarketTask != 0) {
+    if (item->mMenuCategory == db::Item::CATEGORY_TRADE && gMarketTask != 0) {
         return rate * (num * gMarketTask->GetPrice(item->mId));
     }
     return rate * (item->mPrice * num);
@@ -792,10 +791,11 @@ struct SellItemLess {
         if (categoryA != categoryB) {
             return categoryA < categoryB;
         }
-        if (itemA->mItemType != itemB->mItemType) {
-            return itemA->mItemType < itemB->mItemType;
+        if (itemA->mMenuCategory != itemB->mMenuCategory) {
+            return itemA->mMenuCategory < itemB->mMenuCategory;
         }
-        if (itemA->mItemType != 2 && itemB->mItemType != 2 && itemA->mItemType != 3 && itemB->mItemType != 3) {
+        if (itemA->mMenuCategory != db::Item::CATEGORY_WEAPON && itemB->mMenuCategory != db::Item::CATEGORY_WEAPON &&
+            itemA->mMenuCategory != db::Item::CATEGORY_ARMOR && itemB->mMenuCategory != db::Item::CATEGORY_ARMOR) {
             return a.mItemIndex < b.mItemIndex;
         }
         if (a.mIsOwned != 0 && b.mIsOwned == 0) {
@@ -1005,7 +1005,7 @@ int ShopBase::GetSellPrice(const db::Item* item, int isOwned, float rate, float 
     if (item == 0) {
         return 0;
     }
-    if (item->mItemType == ITEM_TYPE_MARKET) {
+    if (item->mMenuCategory == db::Item::CATEGORY_TRADE) {
         if (gMarketTask != 0) {
             return marketRate * (rate * gMarketTask->GetPrice(item->mId));
         }
@@ -1014,7 +1014,7 @@ int ShopBase::GetSellPrice(const db::Item* item, int isOwned, float rate, float 
     if (isOwned == 0) {
         const ArmsParam* weapon = db::GetWeaponByItemId(item->mId);
         if (weapon != 0) {
-            return weapon->mPrice * rate;
+            return weapon->mIdentifyPrice * rate;
         }
         return 10;
     }
@@ -1027,7 +1027,7 @@ int ShopBase::GetLostWeaponPrice(const db::Item* item, float rate) {
     }
     const ArmsParam* weapon = db::GetWeaponByItemId(item->mId);
     if (weapon != 0) {
-        return weapon->mPrice * rate;
+        return weapon->mIdentifyPrice * rate;
     }
     return 0;
 }

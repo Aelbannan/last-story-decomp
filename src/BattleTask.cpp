@@ -1537,7 +1537,7 @@ int BattleTask::Throw(CharaTask* owner, const db::Skill* skill, const atn::Vecto
         velocity.Transform(atn::RotMatrix('z', 2.0f * (float)M_PI * (rand() % 1001 / 1000.0f)));
         velocity.Transform(matrix);
         BulletParam param;
-        param.mForce = CalcForce(skill->mEffect.mPower, 0);
+        param.mForce = CalcForce(skill->mEffect.mKnockBackPower, 0);
         param.mEff = BattleEffSe::GetBulletEff(skill->mEffectId);
         param.mExplodeEfp = BattleEffSe::GetExplodeEfp(skill->mEffectId);
         param.mSkill = skill;
@@ -1682,7 +1682,7 @@ int BattleTask::Attack(AttackResult* results, int resultMax, CharaTask* attacker
         damage += (int)(skill->mEffect.mAtkRate * attacker->mStatus.mBaseParam.mAtk);
     }
     float range = skill->mEffect.mRange + attacker->mStatus.mBaseParam.mRange;
-    int power = skill->mEffect.mPower + attacker->mStatus.mBaseParam.mPower;
+    int power = skill->mEffect.mKnockBackPower + attacker->mStatus.mBaseParam.mKnockBackPower;
     if (damage > 0) {
         for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->GetNext()) {
             atn::Vector3 center = gimmick->GetCenterPosition();
@@ -1784,7 +1784,7 @@ int BattleTask::Explode(CharaTask* attacker, const db::Skill* skill, int hitId, 
         if (attacker != 0) {
             damage += (int)(skill->mEffect.mMAtkRate * attacker->mStatus.mBaseParam.mMAtk);
         }
-        int power = skill->mEffect.mPower;
+        int power = skill->mEffect.mKnockBackPower;
         for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->GetNext()) {
             if (!gimmick->IsQueriedTask() || gimmick->IsDeleteRequestedTask()) {
                 continue;
@@ -2171,7 +2171,8 @@ int BattleTask::ApplyAttackHit(CharaTask* attacker, CharaTask* target, int no, c
         mAttackInfo.mArmsCategory = attacker->mMainArms->mCategory;
     }
     mAttackInfo.mKind = AttackInfo::KIND_ATTACK;
-    int power = attacker->mStatus.mBaseParam.mPower + skill->mEffect.mPower - target->mStatus.mBaseParam.mPowerResist;
+    int power = attacker->mStatus.mBaseParam.mKnockBackPower + skill->mEffect.mKnockBackPower -
+                target->mStatus.mBaseParam.mKnockBackResist;
     mAttackInfo.mDamageMotion = attacker->GetDamageMotionNo(0);
     mAttackInfo.mKnockdownMotion = attacker->GetDamageMotionNo(1);
     bool weak = false;
@@ -2212,7 +2213,7 @@ int BattleTask::ApplyAttackHit(CharaTask* attacker, CharaTask* target, int no, c
     }
     power = GetReducedPower(attacker, target, power);
     if (skill != 0 && (skill->mFlags & db::Skill::FLAG_REFLECT_SHOTS) == db::Skill::FLAG_REFLECT_SHOTS) {
-        power = skill->mEffect.mPower;
+        power = skill->mEffect.mKnockBackPower;
     }
     mAttackInfo.mAttackPowerRate = attacker->mAttackPowerRate;
     float force = CalcForce(power, &mAttackInfo);
@@ -2269,7 +2270,7 @@ void BattleTask::ApplyExplodeHit(CharaTask* attacker, CharaTask* target, int no,
     }
     mAttackInfo.mKind = AttackInfo::KIND_EXPLOSION;
     mAttackInfo.mIsGuarded = 0;
-    int power = skill->mEffect.mPower - target->mStatus.mBaseParam.mPowerResist;
+    int power = skill->mEffect.mKnockBackPower - target->mStatus.mBaseParam.mKnockBackResist;
     power = GetReducedPower(attacker, target, power);
     float force = CalcForce(power, &mAttackInfo);
     mAttackInfo.mForce = target->mPosition - position;
@@ -2352,7 +2353,7 @@ int BattleTask::ApplyBulletHit(CharaTask* attacker, CharaTask* target, int no, c
     mAttackInfo.mArmsCategory = 1;
     mAttackInfo.mKind = AttackInfo::KIND_BULLET;
     mAttackInfo.mIsGuarded = 0;
-    int power = skill->mEffect.mPower - target->mStatus.mBaseParam.mPowerResist;
+    int power = skill->mEffect.mKnockBackPower - target->mStatus.mBaseParam.mKnockBackResist;
     power = GetReducedPower(attacker, target, power);
     if (attacker != 0 && attacker->mStatus.CalcBuffSPTotal(67, -1) > 15) {
         power /= (attacker->mStatus.CalcBuffSPTotal(67, -1) + 10) / 10;
@@ -2433,8 +2434,8 @@ int BattleTask::ApplyHit(AttackInfo& info) {
             if (treasureId > 0) {
                 HateStruct* hate = GetHateStruct(target);
                 if (hate != 0 && !hate->mIsStolen) {
-                    unsigned int flags = db::TreasureBoxParam::FLAG_ALWAYS | db::TreasureBoxParam::FLAG_NO_ITEM_TYPE_0 |
-                                         db::TreasureBoxParam::FLAG_NO_ITEM_TYPE_6;
+                    unsigned int flags = db::TreasureBoxParam::FLAG_ALWAYS | db::TreasureBoxParam::FLAG_NO_PRECIOUS |
+                                         db::TreasureBoxParam::FLAG_NO_GROWTH;
                     if (target->IsBoss() == 1) {
                         flags |= db::TreasureBoxParam::FLAG_NO_WEAPON;
                     }
@@ -3774,7 +3775,7 @@ void BattleTask::UpdateTarget(BattleCharaTask* chara) {
     chara->mAIData.mTarget = 0;
     bool hasLeader = false;
     const CharaTask* leader = chara->mAIData.GetLeader();
-    if (chara->mAIData.mUnk114 == 6 && leader != 0 && leader->IsLiving()) {
+    if (chara->mAIData.mJob == db::AITable::JOB_LEADER_GUARD && leader != 0 && leader->IsLiving()) {
         hasLeader = true;
     }
     int index = GetCharaIndex(chara);
@@ -3881,7 +3882,7 @@ bool BattleTask::IsEnableTarget(const CharaTask* chara, const CharaTask* target,
         return false;
     }
     if (chara->mAIData.mAreaID > 0 && target->mAIData.mAreaID > 0 && chara->mAIData.mAreaID != target->mAIData.mAreaID) {
-        if (chara->mAIData.mUnk114 == 1 || chara->mAIData.mUnk114 == 6) {
+        if (chara->mAIData.mJob == db::AITable::JOB_SWORD || chara->mAIData.mJob == db::AITable::JOB_LEADER_GUARD) {
             return false;
         }
         const gs::AiArea* area = GameTask::instance_->GetCurrentScene()->FindAiArea(chara->mAIData.mAreaID);
@@ -4047,7 +4048,8 @@ void BattleTask::UpdateHate() {
                 }
                 const CharaTask* leader = hate.mChara->mAIData.GetLeader();
                 if (leader != 0 && leader->IsLiving() && leader->mAttractHate &&
-                    (hate.mChara->mAIData.mUnk114 == 3 || hate.mChara->mAIData.mUnk114 == 1)) {
+                    (hate.mChara->mAIData.mJob == db::AITable::JOB_ATTACK_MAGIC ||
+                     hate.mChara->mAIData.mJob == db::AITable::JOB_SWORD)) {
                     atn::Vector3 position;
                     atn::Vector3 direction(0.0f, 0.0f, 25.0f);
                     position = leader->mPosition;
@@ -4803,13 +4805,13 @@ int BattleTask::HateStruct::CalcHate(int index) const {
         config = &Config::Order()->mHate;
         const CharaTask* target = BattleTask::instance_ != 0 ? BattleTask::instance_->GetChara(index) : 0;
         const CharaTask* center;
-        if (mChara->mAIData.mUnk114 == 6) {
+        if (mChara->mAIData.mJob == db::AITable::JOB_LEADER_GUARD) {
             center = mChara->mAIData.GetLeader();
         } else {
             center = mChara;
         }
         if (mChara != 0 && (mChara->mStatus.mCondition & CharaStatus::COND_HATE) != CharaStatus::COND_HATE &&
-            mChara->mAIData.mUnk118 == 1 && center != 0 &&
+            mChara->mAIData.mTargetType == 1 && center != 0 &&
             center->IsLiving()) {
             float limit = 120.0f;
             float distance = (center->mPosition - target->mPosition).GetLength();
@@ -4835,7 +4837,7 @@ int BattleTask::HateStruct::CalcHate(int index) const {
         if ((mChara->mStatus.mCondition & CharaStatus::COND_DARKNESS) == CharaStatus::COND_DARKNESS) {
             range *= 0.1f;
         }
-        if (mChara->mAIData.mUnk118 == 1) {
+        if (mChara->mAIData.mTargetType == 1) {
             range = 50.0f;
         }
         float distance = mDistance[index];
@@ -5384,7 +5386,8 @@ void BattleTask::UpdateEnemyNotice() {
                 break;
         }
         int found = 0;
-        if ((player->mPosition - chara->mPosition).GetSquareLength() < param->mNoticePlayerRange * param->mNoticePlayerRange) {
+        if ((player->mPosition - chara->mPosition).GetSquareLength() <
+            param->mBattleModeRange * param->mBattleModeRange) {
             found = 1;
         }
         if (chara->mStatus.mBaseParam.mMaxHP - chara->mStatus.mHP > 0.01f) {
@@ -5936,14 +5939,16 @@ void BattleTask::UpdateHelpData() {
             float distance = (other->mPosition - chara->mPosition).GetLength();
             value += (int)(100.0f * MIN(MAX((200.0f - distance) / 200.0f, 0.0f), 1.0f));
             if (chara->mParam != 0 && other->mParam != 0) {
-                int type = chara->mParam->mArmsType;
-                int otherType = other->mParam->mArmsType;
-                if (type == 0 || type == 2) {
-                    if (otherType != 0 && otherType != 2 && other->mType != CharaTask::TYPE_PLAYER) {
+                int type = chara->mParam->mJobType;
+                int otherType = other->mParam->mJobType;
+                if (type == CharaParam::JOB_TYPE_SWORD || type == CharaParam::JOB_TYPE_DOUBLE_SWORD) {
+                    if (otherType != CharaParam::JOB_TYPE_SWORD && otherType != CharaParam::JOB_TYPE_DOUBLE_SWORD &&
+                        other->mType != CharaTask::TYPE_PLAYER) {
                         value += 200;
                     }
                     value += (int)(100.0f * MIN(MAX(other->mTargetedNum / 3.0f, 0.0f), 1.0f));
-                } else if (otherType == 0 || otherType == 2 || other->mType == CharaTask::TYPE_PLAYER) {
+                } else if (otherType == CharaParam::JOB_TYPE_SWORD || otherType == CharaParam::JOB_TYPE_DOUBLE_SWORD ||
+                           other->mType == CharaTask::TYPE_PLAYER) {
                     value += 200;
                 }
             }
@@ -6091,7 +6096,9 @@ bool BattleTask::CheckAutoSkill(int condition, const CharaTask* chara, const Cha
     case 8:
         if (chara != 0 &&
             (chara->mCtrlMode == CharaTask::CONTROL_MODE_PLAYER || chara->mCtrlMode == CharaTask::CONTROL_MODE_AI) &&
-            (chara->mParam->mArmsType == 0 || chara->mParam->mArmsType == 1 || chara->mParam->mArmsType == 2) &&
+            (chara->mParam->mJobType == CharaParam::JOB_TYPE_SWORD ||
+             chara->mParam->mJobType == CharaParam::JOB_TYPE_ARCHER ||
+             chara->mParam->mJobType == CharaParam::JOB_TYPE_DOUBLE_SWORD) &&
             (chara->mProvoking || rand() % 100 < 15)) {
             return true;
         }

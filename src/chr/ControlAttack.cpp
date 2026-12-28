@@ -143,7 +143,7 @@ int ControlAttackBase::GetHitEffectNo() {
 int ControlAttackBase::GetDamageMotionNo(int isKnockdown) {
     if (isKnockdown != 0) {
         if (GetHitTimes() != 0) {
-            return mHitTimes->mDamageMotionNos2[GetHitIndex()];
+            return mHitTimes->mKnockdownMotionNos[GetHitIndex()];
         }
         return -1;
     }

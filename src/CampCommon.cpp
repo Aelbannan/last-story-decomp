@@ -60,16 +60,16 @@ struct ItemCategory {
     int mText;      // +0x00, for list 0 of GetMenuText
     int mIsAll;     // +0x04
     int mOrder;     // +0x08
-    int mKinds[4];  // +0x0C, db::Item::mItemType, -1 for none
+    int mKinds[4];  // +0x0C, db::Item::mMenuCategory, -1 for none
 };
 
 static const ItemCategory sItemCategories[] = {
-    {800, 0, 0, {5, -1, -1, -1}},
-    {801, 0, 1, {2, -1, -1, -1}},
-    {802, 0, 2, {3, -1, -1, -1}},
-    {803, 0, 3, {9, -1, -1, -1}},
-    {804, 0, 4, {8, 7, 1, -1}},
-    {805, 0, 5, {0, -1, -1, -1}},
+    {800, 0, 0, {db::Item::CATEGORY_ARROW, -1, -1, -1}},
+    {801, 0, 1, {db::Item::CATEGORY_WEAPON, -1, -1, -1}},
+    {802, 0, 2, {db::Item::CATEGORY_ARMOR, -1, -1, -1}},
+    {803, 0, 3, {db::Item::CATEGORY_TRADE, -1, -1, -1}},
+    {804, 0, 4, {db::Item::CATEGORY_COLOR, db::Item::CATEGORY_ABILITY, db::Item::CATEGORY_HEAL, -1}},
+    {805, 0, 5, {db::Item::CATEGORY_PRECIOUS, -1, -1, -1}},
     {806, 1, 6, {-1, -1, -1, -1}},
 };
 
@@ -138,7 +138,7 @@ int IsItemInCategory(int category, const db::Item* item) {
             return 1;
         }
     } else if (category == 98) {
-        return item->mItemType != 9;
+        return item->mMenuCategory != db::Item::CATEGORY_TRADE;
     } else {
         if (category < 0 || 7 <= category) {
             return 0;
@@ -147,7 +147,8 @@ int IsItemInCategory(int category, const db::Item* item) {
             return 1;
         }
         for (int i = 0; i < 4; i++) {
-            if (sItemCategories[category].mKinds[i] >= 0 && item->mItemType == sItemCategories[category].mKinds[i]) {
+            if (sItemCategories[category].mKinds[i] >= 0 &&
+                item->mMenuCategory == sItemCategories[category].mKinds[i]) {
                 return 1;
             }
         }
@@ -162,7 +163,7 @@ int GetItemCategoryOrder(const db::Item* item) {
     for (int i = 0; i < 6; i++) {
         const ItemCategory* category = &sItemCategories[i];
         for (int j = 0; j < 4; j++) {
-            if (category->mKinds[j] >= 0 && item->mItemType == category->mKinds[j]) {
+            if (category->mKinds[j] >= 0 && item->mMenuCategory == category->mKinds[j]) {
                 return category->mOrder;
             }
         }

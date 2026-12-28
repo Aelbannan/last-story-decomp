@@ -62,10 +62,11 @@ struct ItemTypeLess {
         if (categoryA != categoryB) {
             return categoryA < categoryB;
         }
-        if (itemA->mItemType != itemB->mItemType) {
-            return itemA->mItemType < itemB->mItemType;
+        if (itemA->mMenuCategory != itemB->mMenuCategory) {
+            return itemA->mMenuCategory < itemB->mMenuCategory;
         }
-        if (itemA->mItemType != 2 && itemB->mItemType != 2 && itemA->mItemType != 3 && itemB->mItemType != 3) {
+        if (itemA->mMenuCategory != db::Item::CATEGORY_WEAPON && itemB->mMenuCategory != db::Item::CATEGORY_WEAPON &&
+            itemA->mMenuCategory != db::Item::CATEGORY_ARMOR && itemB->mMenuCategory != db::Item::CATEGORY_ARMOR) {
             return a.mItemIndex < b.mItemIndex;
         }
         if (a.mIsOwned != 0 && b.mIsOwned == 0) {

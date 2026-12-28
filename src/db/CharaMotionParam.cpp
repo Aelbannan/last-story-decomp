@@ -88,9 +88,9 @@ void LoadCharaMotionParam() {
             for (unsigned int i = 0; i < 4; i++) {
                 const char* name = csv.GetNextCell();
                 if (strcmp(name, "") == 0) {
-                    attack.mDamageMotionNos2[i] = -1;
+                    attack.mKnockdownMotionNos[i] = -1;
                 } else {
-                    attack.mDamageMotionNos2[i] = db::GetMotionIdFromMotionName(name);
+                    attack.mKnockdownMotionNos[i] = db::GetMotionIdFromMotionName(name);
                 }
             }
             attackIndex++;

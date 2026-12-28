@@ -36,17 +36,17 @@ void BattleEffSeFiles::LoadRequest() {
     if (strcmp(explodeEfp, "") != 0) {
         mExplodeEfp.LoadRequest(explodeEfp);
     }
-    const char* camera0 = mData->mCamera0;
-    if (strcmp(camera0, "") != 0) {
+    const char* applyCamera = mData->mApplyCamera;
+    if (strcmp(applyCamera, "") != 0) {
         char path[256];
-        sprintf(path, "/camera/battle/%s.xsca", camera0);
-        mCamera0.LoadRequest(path);
+        sprintf(path, "/camera/battle/%s.xsca", applyCamera);
+        mApplyCamera.LoadRequest(path);
     }
-    const char* camera1 = mData->mCamera1;
-    if (strcmp(camera1, "") != 0) {
+    const char* hitCamera = mData->mHitCamera;
+    if (strcmp(hitCamera, "") != 0) {
         char path[256];
-        sprintf(path, "/camera/battle/%s.xsca", camera1);
-        mCamera1.LoadRequest(path);
+        sprintf(path, "/camera/battle/%s.xsca", hitCamera);
+        mHitCamera.LoadRequest(path);
     }
 }
 

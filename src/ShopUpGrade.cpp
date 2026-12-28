@@ -528,7 +528,7 @@ void ShopUpGrade::UpdateTopMenu() {
             if (mMenuLine == 0) {
                 mTab = CATEGORY_WEAPON;
             } else if (mMenuLine == 2) {
-                mTab = CATEGORY_CROSSBOW;
+                mTab = CATEGORY_CURSED_WEAPON;
             } else {
                 mTab = CATEGORY_ARMOR;
             }
@@ -595,7 +595,7 @@ void ShopUpGrade::UpdateItemList() {
         int message = CheckUpGrade(&mEntries[mListCursors[mTab]]);
         if (message == 0) {
             PlaySystemSe(1);
-            if (mTab == CATEGORY_CROSSBOW) {
+            if (mTab == CATEGORY_CURSED_WEAPON) {
                 ShowQuestion(1, 1, 0);
             } else {
                 ShowQuestion(1, 0, 0);
@@ -673,7 +673,7 @@ void ShopUpGrade::UpdateLoading() {
         }
     } else if (mUpgradeEffectIndex < 0) {
         ChangeState(STATE_ITEM_LIST);
-        if (mTab == CATEGORY_CROSSBOW) {
+        if (mTab == CATEGORY_CURSED_WEAPON) {
             const db::Item* item = db::GetItem(mOldItemId);
             if (item != 0) {
                 ShowMessage(1, 15, item->mName);
@@ -1041,8 +1041,8 @@ void ShopUpGrade::MakeList() {
         }
     }
 
-    if (mTab == CATEGORY_WEAPON || mTab == CATEGORY_CROSSBOW) {
-        int isCrossbow = mTab == CATEGORY_CROSSBOW;
+    if (mTab == CATEGORY_WEAPON || mTab == CATEGORY_CURSED_WEAPON) {
+        int isCursed = mTab == CATEGORY_CURSED_WEAPON;
         for (unsigned int i = 0; i < members.size(); i++) {
             const PlayerEquipInfo* equipment = &Inventory::instance_->mEquipInfos[members[i]];
             for (int j = 0; j < 2; j++) {
@@ -1050,7 +1050,7 @@ void ShopUpGrade::MakeList() {
                 if (members[i] == 0 && j == 1) {
                     weapon = GetArmsParam(1, equipment->mWeapon[j].mNumber);
                 }
-                if (weapon != 0 && weapon->mIsCrossbow == isCrossbow) {
+                if (weapon != 0 && weapon->mIsCursed == isCursed) {
                     AddEntry(GetItemIdByWeapon(weapon), members[i], j, 1);
                 }
             }
@@ -1061,7 +1061,7 @@ void ShopUpGrade::MakeList() {
                 int id = item->mId;
                 if (db::IsWeaponItemId(id) && inventory->GetItemNumByIndex(i) > 0) {
                     const ArmsParam* weapon = db::GetWeaponByItemId(id);
-                    if (weapon != 0 && weapon->mIsCrossbow == isCrossbow) {
+                    if (weapon != 0 && weapon->mIsCursed == isCursed) {
                         AddEntry(id, -1, -1, 1);
                     }
                 }
@@ -1087,7 +1087,7 @@ void ShopUpGrade::MakeList() {
         }
     }
 
-    if (mTab == CATEGORY_WEAPON || mTab == CATEGORY_CROSSBOW) {
+    if (mTab == CATEGORY_WEAPON || mTab == CATEGORY_CURSED_WEAPON) {
         if (mSortType == 0) {
             std::sort(mEntries.begin(), mEntries.end(), WeaponValueLess());
         } else {

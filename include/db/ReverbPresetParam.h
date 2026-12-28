@@ -10,10 +10,10 @@ struct ReverbPresetParam {
     int mId;              // +0x00, column 1
     int mFusedMode;       // +0x04, index of one of six words ("normal", "metal", ...), or -1
     float mFusedTime;     // +0x08
-    float mFilter;        // +0x0C, 5 to 40; a fifth of it is the filter type
-    float mDamping;       // +0x10
-    float mPreDelayTime;  // +0x14, up to 0.05
-    float mColoration;    // +0x18
+    float mInitialDelay;  // +0x0C, column 「Initial Delay」, 5 to 40; a fifth of it is the filter type
+    float mDamping;       // +0x10, column 「LPF Cutoff」 of reverb_preset_param.csv
+    float mPreDelayTime;  // +0x14, column 「Reverb Delay」, up to 0.05
+    float mColoration;    // +0x18, column 「Density」 of reverb_preset_param.csv
     float mEarlyGain;     // +0x1C
     float mFusedGain;     // +0x20
 };

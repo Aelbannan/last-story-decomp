@@ -34,19 +34,19 @@ struct GrowthCurve {
     ~GrowthCurve();
 
     int mId;              // +0x00
-    GrowthParse mAtk;     // +0x04, column 3
-    GrowthParse mMAtk;    // +0x10, column 4
-    GrowthParse mDef;     // +0x1C, column 5
-    GrowthParse mMDef;    // +0x28, column 6
-    GrowthParse mAgi;     // +0x34, column 7
-    GrowthParse mMaxHP;   // +0x40, column 2
+    GrowthParse mAtk;     // +0x04, column 「物理攻撃力」, column 3
+    GrowthParse mMAtk;    // +0x10, column 「魔法攻撃力」, column 4
+    GrowthParse mDef;     // +0x1C, column 「物理防御力」, column 5
+    GrowthParse mMDef;    // +0x28, column 「魔法防御力」, column 6
+    GrowthParse mAgi;     // +0x34, column 「すばやさ」, column 7
+    GrowthParse mMaxHP;   // +0x40, column 「HP」, column 2
 };
 
 // Record of skill_growth.csv and its texts, sizeof 0x18. Constructor 0x8021AEF0, parser
 // 0x8021AAB8. The type name is in LastWorld_tools.rso.
 struct SkillGrowth {
     int mId;                              // +0x00
-    int mSkillId;                         // +0x04, for db::GetSkill (0x8021AFF4)
+    int mSkillId;                         // +0x04, column 「対応するスキルID」, for db::GetSkill (0x8021AFF4)
     atn::ptr_string_base<wchar_t, 0> mName;  // +0x08, first column of the text file
     atn::ptr_string_base<wchar_t, 0> mHelp;  // +0x10, second column of the text file
 };

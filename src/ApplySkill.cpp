@@ -448,7 +448,7 @@ float GetStrongestResistance(const float* values, const CharaStatus* target, int
     float best = 0.0f;
     int index = -1;
     for (int i = 0; i < 7; i++) {
-        float value = values[i] * target->mBaseParam.mAttributeRates[i];
+        float value = values[i] * target->mBaseParam.mAttributeResists[i];
         if (fabsf(value) < FLT_EPSILON) {
             continue;
         }
@@ -478,25 +478,25 @@ int FindWeakAttribute(const db::SkillBase* skill, CharaStatus* attacker, const C
     int index = -1;
     if ((flags & AttackInfo::FLAG_ATTRIBUTE_0) == AttackInfo::FLAG_ATTRIBUTE_0) {
         index = 0;
-        if (target->mBaseParam.mAttributeRates[0] < 0.0f) {
+        if (target->mBaseParam.mAttributeResists[0] < 0.0f) {
             return 0;
         }
     }
     if ((flags & AttackInfo::FLAG_ATTRIBUTE_1) == AttackInfo::FLAG_ATTRIBUTE_1) {
         index = 1;
-        if (target->mBaseParam.mAttributeRates[1] < 0.0f) {
+        if (target->mBaseParam.mAttributeResists[1] < 0.0f) {
             return 1;
         }
     }
     if ((flags & AttackInfo::FLAG_ATTRIBUTE_4) == AttackInfo::FLAG_ATTRIBUTE_4) {
         index = 4;
-        if (target->mBaseParam.mAttributeRates[4] < 0.0f) {
+        if (target->mBaseParam.mAttributeResists[4] < 0.0f) {
             return 4;
         }
     }
     if ((flags & AttackInfo::FLAG_ATTRIBUTE_3) == AttackInfo::FLAG_ATTRIBUTE_3) {
         index = 3;
-        if (target->mBaseParam.mAttributeRates[3] < 0.0f) {
+        if (target->mBaseParam.mAttributeResists[3] < 0.0f) {
             return 3;
         }
     }
@@ -505,7 +505,7 @@ int FindWeakAttribute(const db::SkillBase* skill, CharaStatus* attacker, const C
     AddWeaponAttributes(values, attacker, flags);
     float best = 0.0f;
     for (int i = 0; i < 7; i++) {
-        float value = values[i] * target->mBaseParam.mAttributeRates[i];
+        float value = values[i] * target->mBaseParam.mAttributeResists[i];
         if (fabsf(value) < FLT_EPSILON) {
             continue;
         }
@@ -525,19 +525,19 @@ int FindAbsorbAttribute(const db::SkillBase* skill, CharaStatus* attacker, const
         return -1;
     }
     if ((flags & AttackInfo::FLAG_ATTRIBUTE_0) == AttackInfo::FLAG_ATTRIBUTE_0 &&
-        target->mBaseParam.mAttributeRates[0] < 0.0f) {
+        target->mBaseParam.mAttributeResists[0] < 0.0f) {
         index = 0;
     }
     if ((flags & AttackInfo::FLAG_ATTRIBUTE_1) == AttackInfo::FLAG_ATTRIBUTE_1 &&
-        target->mBaseParam.mAttributeRates[1] < 0.0f) {
+        target->mBaseParam.mAttributeResists[1] < 0.0f) {
         index = 1;
     }
     if ((flags & AttackInfo::FLAG_ATTRIBUTE_4) == AttackInfo::FLAG_ATTRIBUTE_4 &&
-        target->mBaseParam.mAttributeRates[4] < 0.0f) {
+        target->mBaseParam.mAttributeResists[4] < 0.0f) {
         index = 4;
     }
     if ((flags & AttackInfo::FLAG_ATTRIBUTE_3) == AttackInfo::FLAG_ATTRIBUTE_3 &&
-        target->mBaseParam.mAttributeRates[3] < 0.0f) {
+        target->mBaseParam.mAttributeResists[3] < 0.0f) {
         index = 3;
     }
     if (index >= 0) {
@@ -548,7 +548,7 @@ int FindAbsorbAttribute(const db::SkillBase* skill, CharaStatus* attacker, const
     AddWeaponAttributes(values, attacker, flags);
     float best = 0.0f;
     for (int i = 0; i < 7; i++) {
-        float value = values[i] * target->mBaseParam.mAttributeRates[i];
+        float value = values[i] * target->mBaseParam.mAttributeResists[i];
         if (fabsf(value) < FLT_EPSILON) {
             continue;
         }
@@ -568,7 +568,7 @@ bool IsAbsorbed(const db::SkillBase* skill, CharaStatus* attacker, const CharaSt
     bool absorbed = false;
     bool other = false;
     if ((flags & AttackInfo::FLAG_ATTRIBUTE_0) == AttackInfo::FLAG_ATTRIBUTE_0) {
-        bool absorb = target->mBaseParam.mAttributeRates[0] > 0.0f;
+        bool absorb = target->mBaseParam.mAttributeResists[0] > 0.0f;
         if (absorb) {
             absorbed = true;
         }
@@ -577,7 +577,7 @@ bool IsAbsorbed(const db::SkillBase* skill, CharaStatus* attacker, const CharaSt
         }
     }
     if ((flags & AttackInfo::FLAG_ATTRIBUTE_1) == AttackInfo::FLAG_ATTRIBUTE_1) {
-        bool absorb = target->mBaseParam.mAttributeRates[1] > 0.0f;
+        bool absorb = target->mBaseParam.mAttributeResists[1] > 0.0f;
         if (absorb) {
             absorbed = true;
         }
@@ -586,7 +586,7 @@ bool IsAbsorbed(const db::SkillBase* skill, CharaStatus* attacker, const CharaSt
         }
     }
     if ((flags & AttackInfo::FLAG_ATTRIBUTE_4) == AttackInfo::FLAG_ATTRIBUTE_4) {
-        bool absorb = target->mBaseParam.mAttributeRates[4] > 0.0f;
+        bool absorb = target->mBaseParam.mAttributeResists[4] > 0.0f;
         if (absorb) {
             absorbed = true;
         }
@@ -595,7 +595,7 @@ bool IsAbsorbed(const db::SkillBase* skill, CharaStatus* attacker, const CharaSt
         }
     }
     if ((flags & AttackInfo::FLAG_ATTRIBUTE_3) == AttackInfo::FLAG_ATTRIBUTE_3) {
-        bool absorb = target->mBaseParam.mAttributeRates[3] > 0.0f;
+        bool absorb = target->mBaseParam.mAttributeResists[3] > 0.0f;
         if (absorb) {
             absorbed = true;
         }
@@ -632,7 +632,7 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
     result->mDefeated = 0;
     int down = target->IsDead();
 
-    bool hit = rand() % 100 < skill->mConditionRate;
+    bool hit = rand() % 100 < skill->mSuccessRate;
     if ((flags & AttackInfo::FLAG_AVOIDED) == AttackInfo::FLAG_AVOIDED) {
         hit = false;
     }
@@ -802,7 +802,7 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
 // 0x800413EC
 int GetPlayerAttackBonus(int kind, const CharaTask* attacker, const CharaTask* target) {
     int result = 0;
-    unsigned int type = attacker->mParam->mArmsType;
+    unsigned int type = attacker->mParam->mJobType;
     float levelRate = 0.1f * (attacker->mStatus.mBaseParam.mLv - target->mStatus.CalcLevel(0));
     float rate = MIN(0.5f, MAX(0.0f, levelRate));
     if (kind == 0 && (attacker->mStatus.mSkillFlags & db::Skill::FLAG_HASTE) == db::Skill::FLAG_HASTE) {
@@ -880,10 +880,10 @@ int GetEnemyAttackBonus(int kind, const CharaTask* attacker, const CharaTask* ta
     }
     int result = 0;
     float rate = 0.0f;
-    unsigned int type = attacker->mParam->mArmsType;
+    unsigned int type = attacker->mParam->mJobType;
     if (kind == 0) {
-        if (attacker->mParam->mUnk80 > 0) {
-            rate = MIN(attacker->mParam->mUnk80, 2) * 0.3f;
+        if (attacker->mParam->mStarNum > 0) {
+            rate = MIN(attacker->mParam->mStarNum, 2) * 0.3f;
         }
         if (attacker->mType == CharaTask::TYPE_FRIEND &&
             (attacker->mStatus.mSkillFlags & db::Skill::FLAG_HASTE) == db::Skill::FLAG_HASTE) {

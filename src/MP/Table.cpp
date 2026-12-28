@@ -320,8 +320,8 @@ void RankMarkTable::Parse(const char* data, unsigned int size) {
                 Rank& rank = mRanks[no];
                 rank.mNo = no;
                 rank.mPoint = atoi(csv.GetNextCell());
-                rank.mUnk0C = atoi(csv.GetNextCell());
-                rank.mUnk10 = atoi(csv.GetNextCell());
+                rank.mItemId = atoi(csv.GetNextCell());
+                rank.mItemNum = atoi(csv.GetNextCell());
             }
             for (unsigned int i = 0; i < mRanks.size(); i++) {
                 Rank& rank = mRanks[i];

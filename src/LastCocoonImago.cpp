@@ -498,7 +498,7 @@ void LastCocoonImago::DamagedSub(AttackInfo& info) {
             StartStun(direction);
         }
     } else if (info.mDamageSphereNo == 1) {
-        if (info.mSkill->mEffect.mPower >= 3 && mActionMode != ACTION_MODE_STUN) {
+        if (info.mSkill->mEffect.mKnockBackPower >= 3 && mActionMode != ACTION_MODE_STUN) {
             atn::Vector3 direction = info.mDirection * 5.0f;
             direction.y = 0.0f;
             if (mIsSecondPhase != 0) {

@@ -8,9 +8,9 @@ namespace db {
 // LastWorld_tools.rso, the member names are descriptive.
 struct TreasureTable {
     int mId;             // +0x00, number that GetTreasureTable looks for
-    int mGimmickNo;      // +0x04, added to 21000 (0x803A9FE4, 0x803CA604)
-    int mTreasureBoxId;  // +0x08, number for GetTreasureBoxParam (0x8040E854)
-    int mFlagNo;         // +0x0C, global flag that is set when the box has been opened (0x803AA4E8)
+    int mGimmickNo;      // +0x04, column 「モデルNo (gm021_XXX)」, added to 21000 (0x803A9FE4, 0x803CA604)
+    int mTreasureBoxId;  // +0x08, column 「宝箱アイテムID」, number for GetTreasureBoxParam (0x8040E854)
+    int mFlagNo;         // +0x0C, column 「管理Gフラグ」, global flag that is set when the box has been opened (0x803AA4E8)
 };
 
 // Record with the number, or 0. Named in LastWorld_tools.rso.

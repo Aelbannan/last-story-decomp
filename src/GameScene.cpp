@@ -697,8 +697,8 @@ void GameScene::UpdateCameraBox() {
     }
     const gs::CameraBox* box = FindCameraBox(mCameraBoxList, player);
     if (box != 0) {
-        if (box->mCameraLevel != mMap->mCameraLevel) {
-            mMap->SetCameraLevel(box->mCameraLevel, box->mCameraFadeFrame, box->mCameraKind, box);
+        if (box->mCameraId != mMap->mCameraLevel) {
+            mMap->SetCameraLevel(box->mCameraId, box->mCameraFadeFrame, box->mCameraKind, box);
         }
     } else if (mMap->IsCameraLevelChanged()) {
         mMap->SetCameraLevel(mMap->mDefaultCameraLevel, -1, -1, 0);
@@ -1105,7 +1105,7 @@ void GameScene::LoadPointGroup(atn::SimpleArray<gs::PointGroup<T> >& groups, atn
                 }
             }
         }
-        groups[index].mUnk90 = FindById(points, atoi(csv.GetNextCell()));
+        groups[index].mLeader = FindById(points, atoi(csv.GetNextCell()));
         index++;
     }
 }
@@ -1173,7 +1173,7 @@ void GameScene::LoadCharaPoint(atn::SimpleArray<T>& list, atn::Csv& csv, int no)
         list[index].mNumber = base + atoi(word.c_str());
         ReadLocation(list[index], csv);
         list[index].mRotationY = atn::atof(csv.GetNextCell());
-        list[index].mUnk18 = atoi(csv.GetNextCell());
+        list[index].mFlag = atoi(csv.GetNextCell());
         list[index].mAiNo = atoi(csv.GetNextCell());
         list[index].mCharaId = atoi(csv.GetNextCell());
         std::string text(csv.GetNextCell());
@@ -1325,8 +1325,8 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
                     mMovePointList[index].mNumber = atoi(word.c_str());
                     ReadLocation(mMovePointList[index], csv);
                     mMovePointList[index].mRadius = atn::atof(csv.GetNextCell());
-                    mMovePointList[index].mUnk18 = atoi(csv.GetNextCell());
-                    mMovePointList[index].mWeight = atoi(csv.GetNextCell());
+                    mMovePointList[index].mFlag = atoi(csv.GetNextCell());
+                    mMovePointList[index].mPopular = atoi(csv.GetNextCell());
                     mMovePointList[index].mAreaID = atoi(csv.GetNextCell());
                     gs::PointCondition condition;  // not used
                     ReadPointCondition(condition, csv);
@@ -1350,8 +1350,8 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
                     }
                     mHidePointList[index].mNumber = atoi(word.c_str());
                     ReadLocation(mHidePointList[index], csv);
-                    mHidePointList[index].mKind = atoi(csv.GetNextCell());
-                    mHidePointList[index].mIsEdge = atoi(csv.GetNextCell());
+                    mHidePointList[index].mCrouch = atoi(csv.GetNextCell());
+                    mHidePointList[index].mPeekAt = atoi(csv.GetNextCell());
                     mHidePointList[index].mAreaID = atoi(csv.GetNextCell());
                     ReadPointCondition(mHidePointList[index].mCondition, csv);
                     mHidePointList[index].mEnable = 1;
@@ -1399,7 +1399,7 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
                     mAttentionPointList[index].mNumber = base + atoi(word.c_str());
                     ReadLocation(mAttentionPointList[index], csv);
                     mAttentionPointList[index].mRadius = atn::atof(csv.GetNextCell());
-                    mAttentionPointList[index].mPriority = atoi(csv.GetNextCell());
+                    mAttentionPointList[index].mPopular = atoi(csv.GetNextCell());
                     ReadPointCondition(mAttentionPointList[index].mCondition, csv);
                     mAttentionPointList[index].mLinkId = atoi(csv.GetNextCell());
                     ReadPointCondition(mAttentionPointList[index].mConditionSub, csv);
@@ -1590,7 +1590,7 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
                     mCameraBoxList[index].mSize.y = atn::atof(csv.GetNextCell());
                     mCameraBoxList[index].mSize.z = atn::atof(csv.GetNextCell());
                     ReadPointCondition(mCameraBoxList[index].mCondition, csv);
-                    mCameraBoxList[index].mCameraLevel = atoi(csv.GetNextCell());
+                    mCameraBoxList[index].mCameraId = atoi(csv.GetNextCell());
                     mCameraBoxList[index].mCameraFadeFrame = atoi(csv.GetNextCell());
                     mCameraBoxList[index].mCameraKind = atoi(csv.GetNextCell());
                     mCameraBoxList[index].mViewDistance = atoi(csv.GetNextCell());
@@ -2018,10 +2018,10 @@ void GameScene::SetHideWall(HideWall* wall, const gs::HidePointConnectCenter& co
     wall->mNormal = wall->mDirection.Cross(atn::Vector3(0.0f, 1.0f, 0.0f));
     wall->mStart = from.mPosition;
     wall->mEnd = to.mPosition;
-    wall->mKind = from.mKind;
+    wall->mKind = from.mCrouch;
     wall->mFlags = 0;
-    wall->mFlags |= from.mIsEdge != 0 ? HideWall::FLAG_START_EDGE : 0;
-    wall->mFlags |= to.mIsEdge != 0 ? HideWall::FLAG_END_EDGE : 0;
+    wall->mFlags |= from.mPeekAt != 0 ? HideWall::FLAG_START_EDGE : 0;
+    wall->mFlags |= to.mPeekAt != 0 ? HideWall::FLAG_END_EDGE : 0;
     if (wall->mKind == 1 || wall->mKind == 2) {
         wall->mFlags |= HideWall::FLAG_LOOK_OVER;
     }
@@ -2136,10 +2136,10 @@ int GameScene::FindHideWay(HideWall* wall, CharaTask* chara) {
             wall->mNormal = side.Cross(atn::Vector3(0.0f, 1.0f, 0.0f));
             wall->mStart = mHidePointList[to].mPosition;
             wall->mEnd = mHidePointList[to].mPosition;
-            wall->mKind = mHidePointList[to].mKind;
+            wall->mKind = mHidePointList[to].mCrouch;
             wall->mFlags = 0;
-            wall->mFlags |= mHidePointList[to].mIsEdge != 0 ? 1 : 0;
-            wall->mFlags |= mHidePointList[to].mIsEdge != 0 ? 2 : 0;
+            wall->mFlags |= mHidePointList[to].mPeekAt != 0 ? 1 : 0;
+            wall->mFlags |= mHidePointList[to].mPeekAt != 0 ? 2 : 0;
             wall->mStartNo = to + 1;
             return 1;
         }
@@ -2328,7 +2328,7 @@ int GameScene::IsNearLowWall(const atn::Vector3& position, const atn::Vector3& d
                              float dot) const {
     for (unsigned int i = 0; i < mHideWallList.size(); i++) {
         const gs::HidePointConnectCenter& connect = mHideWallList[i];
-        if (connect.mEnable == 0 || mHidePointList[connect.mFrom].mKind != 1 ||
+        if (connect.mEnable == 0 || mHidePointList[connect.mFrom].mCrouch != 1 ||
             (connect.mCenter - position).GetSquareLength() > 10000.0f) {
             continue;
         }
@@ -2355,7 +2355,7 @@ int GameScene::IsNearHighWall(const atn::Vector3& position, const atn::Vector3& 
     float radius = chara->mColliSphere.mRadius;
     for (unsigned int i = 0; i < mHideWallList.size(); i++) {
         const gs::HidePointConnectCenter& connect = mHideWallList[i];
-        if (connect.mEnable == 0 || mHidePointList[connect.mFrom].mKind != 0 ||
+        if (connect.mEnable == 0 || mHidePointList[connect.mFrom].mCrouch != 0 ||
             (connect.mCenter - position).GetSquareLength() > 10000.0f) {
             continue;
         }

@@ -75,15 +75,15 @@ void LoadEquipParam() {
         armor.mRange = atn::atof(csv.GetNextCell());
         armor.mSpread = atn::atof(csv.GetNextCell());
         armor.mCriticalRate = atn::atof(csv.GetNextCell());
-        armor.mGuardPower = atn::atof(csv.GetNextCell());
-        armor.mPower = atoi(csv.GetNextCell());
-        armor.mPowerResist = atoi(csv.GetNextCell());
+        armor.mPhysicalAvoidRate = atn::atof(csv.GetNextCell());
+        armor.mKnockBackPower = atoi(csv.GetNextCell());
+        armor.mKnockBackResist = atoi(csv.GetNextCell());
 
         std::string text(csv.GetNextCell());
         Tokenizer tokens(text, boost::char_separator<char>(":"));
         int count = 0;
         for (Tokenizer::iterator it = tokens.begin(); it != tokens.end() && count < 7; it++) {
-            armor.mUnk38[count] = atn::atof(it->c_str());
+            armor.mAttributes[count] = atn::atof(it->c_str());
             count++;
         }
 
@@ -92,12 +92,12 @@ void LoadEquipParam() {
         csv.GetNextCell();
         csv.GetNextCell();
         for (int i = 0; i < 4; i++) {
-            armor.mUnkAC[i] = atoi(csv.GetNextCell());
+            armor.mSkillIds[i] = atoi(csv.GetNextCell());
         }
-        armor.mSortPriority = atoi(csv.GetNextCell());
+        armor.mListPrice = atoi(csv.GetNextCell());
         armor.mDropMapFirst = csv.GetNextCell();
         armor.mDropMapLast = csv.GetNextCell();
-        armor.mUnkE0 = atoi(csv.GetNextCell());
+        armor.mUpgradeLevel = atoi(csv.GetNextCell());
         for (int i = 0; i < 2; i++) {
             armor.mSPs[i].mType = atoi(csv.GetNextCell());
             armor.mSPs[i].mValue = atoi(csv.GetNextCell());

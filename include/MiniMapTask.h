@@ -74,8 +74,8 @@ private:
     // Values of the table that belongs to the map (0x804AA490). sizeof 0x64
     struct Param {
         Param()
-            : mX(0.0f), mY(0.0f), mWidth(0.0f), mHeight(0.0f), mUnk10(0.0f), mUnk14(0.0f), mRadius(0.0f),
-              mUnk1C(0.0f), mRange(500.0f), mColor(1.0f, 1.0f, 1.0f, 0.0f), mArrowColor(1.0f, 1.0f, 1.0f, 1.0f),
+            : mX(0.0f), mY(0.0f), mWidth(0.0f), mHeight(0.0f), mOffsetX(0.0f), mOffsetY(0.0f), mRadius(0.0f),
+              mInnerRadius(0.0f), mRange(500.0f), mColor(1.0f, 1.0f, 1.0f, 0.0f), mArrowColor(1.0f, 1.0f, 1.0f, 1.0f),
               mPointColor(1.0f, 1.0f, 1.0f, 1.0f), mArrowSize(16.0f), mArrowShineSize(20.0f), mPointSize(8.0f),
               mPointShineSize(12.0f) {}
 
@@ -83,11 +83,11 @@ private:
         float mY;                // +0x04
         float mWidth;            // +0x08
         float mHeight;           // +0x0C
-        float mUnk10;            // +0x10, never read
-        float mUnk14;            // +0x14, never read
+        float mOffsetX;          // +0x10, column 「offX」, never read
+        float mOffsetY;          // +0x14, column 「offY」, never read
         float mRadius;           // +0x18, radius of the radar for a width of 128
-        float mUnk1C;            // +0x1C, never read
-        float mRange;            // +0x20
+        float mInnerRadius;      // +0x1C, column 「innerRadius」, never read
+        float mRange;            // +0x20, column 「scale」 of the line
         atn::Color mColor;       // +0x24
         atn::Color mArrowColor;  // +0x34, of the shine around the arrow at the edge
         atn::Color mPointColor;  // +0x44, of the shine around the point

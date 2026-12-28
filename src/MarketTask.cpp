@@ -35,7 +35,7 @@ MarketTask::MarketTask(atn::Task* parent)
             break;
         }
         const db::Item* item = db::GetItemByIndex(i);
-        if (item->mItemType == 9 && item->mPrice > 0) {
+        if (item->mMenuCategory == db::Item::CATEGORY_TRADE && item->mPrice > 0) {
             mEntries.push_back(MarketEntry(item->mId, priceFlag, paidFlag, numFlag));
             priceFlag++;
             paidFlag++;

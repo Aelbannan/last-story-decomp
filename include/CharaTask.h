@@ -195,11 +195,11 @@ public:
     // sizeof 0x14, argument of 0x80164B00. The type name is in the RSO; that it is
     // this argument is inferred.
     struct AttractHateParam {
-        AttractHateParam() : mUnk00(0.0f), mWaitTime(0.0f), mRestTime(0.0f), mAttackedDelay(0.0f), mStartTime(0) {}
+        AttractHateParam() : mUnk00(0.0f), mKeepTime(0.0f), mDecayTime(0.0f), mAttackedDelay(0.0f), mStartTime(0) {}
 
         float mUnk00;     // +0x00
-        float mWaitTime;  // +0x04, time before mRestTime runs
-        float mRestTime;  // +0x08
+        float mKeepTime;  // +0x04, from HateParam::mKeepFrame, runs before mDecayTime
+        float mDecayTime;  // +0x08, from HateParam::mDecayFrame
         float mAttackedDelay;  // +0x0C, Config mHateAttackedDelayFrame
         int mStartTime;  // +0x10, GameTask::mPlayTime at the start
     };

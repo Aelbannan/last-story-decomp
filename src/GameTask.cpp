@@ -604,16 +604,17 @@ bool GameTask::Query() {
                     const CharaParam* param = GetPlayerParam(i);
                     if (param != 0) {
                         int kind = 0;
-                        int armsType = param->mArmsType;
-                        if (armsType == 3 || armsType == 4) {
+                        int jobType = param->mJobType;
+                        if (jobType == CharaParam::JOB_TYPE_ATTACK_MAGIC ||
+                            jobType == CharaParam::JOB_TYPE_HEAL_MAGIC) {
                             kind = 1;
                         }
                         int arms = db::GetLevelWeaponIdByLevel(level + param->mLv - 4, kind);
                         Inventory::instance_->EquipWeaponByPlayerType(0, arms, 0, i);
-                        if (armsType == 2) {
+                        if (jobType == CharaParam::JOB_TYPE_DOUBLE_SWORD) {
                             Inventory::instance_->EquipWeaponByPlayerType(1, arms, 0, i);
                         }
-                        if (armsType == 1) {
+                        if (jobType == CharaParam::JOB_TYPE_ARCHER) {
                             Inventory::instance_->EquipWeaponByPlayerType(
                                 1, db::GetLevelCrossbowIdByLevel(level + param->mLv - 4, kind), 0, i);
                         }
@@ -747,7 +748,8 @@ bool GameTask::Query() {
                     int level = player->mStatus.mBaseParam.mLv;
                     const db::ChapterTable* chapter = db::GetChapterTable(mOption.mMapType, mOption.mMapId);
                     if (chapter != 0 && table != 0) {
-                        mGlobalFlag[281] = table->mLevelBase + (int)(level * table->mLevelRate) - chapter->mLevel;
+                        mGlobalFlag[281] =
+                            table->mRevisitLevelAdd + (int)(level * table->mRevisitLevelRate) - chapter->mLevel;
                     }
                 }
                 for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
@@ -1154,7 +1156,8 @@ void GameTask::Execute() {
                             const db::ChapterTable* chapter =
                                 db::GetChapterTable(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId);
                             if (chapter != 0 && table != 0) {
-                                mGlobalFlag[281] = table->mLevelBase + (int)(level * table->mLevelRate) - chapter->mLevel;
+                                mGlobalFlag[281] =
+                                    table->mRevisitLevelAdd + (int)(level * table->mRevisitLevelRate) - chapter->mLevel;
                             }
                         }
                     }
@@ -1259,7 +1262,8 @@ void GameTask::Execute() {
                     int level = player->mStatus.mBaseParam.mLv;
                     const db::ChapterTable* chapter = db::GetChapterTable(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId);
                     if (chapter != 0 && table != 0) {
-                        mGlobalFlag[281] = table->mLevelBase + (int)(level * table->mLevelRate) - chapter->mLevel;
+                        mGlobalFlag[281] =
+                            table->mRevisitLevelAdd + (int)(level * table->mRevisitLevelRate) - chapter->mLevel;
                     }
                 }
             }
@@ -2139,9 +2143,9 @@ inline void GameTask::StartActionCamera(CharaTask* chara) {
     if (chara->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM && chara->mCtrlModeSub == CharaTask::CTRL_SUB_OVERDRIVE &&
         mActionCamera.mIsRunning == 0 && chara->mSkill != 0) {
         BattleEffSeFiles* data = FindBattleEffSe(chara->mSkill->mEffectId);
-        if (data != 0 && data->mCamera0.GetXsca() != 0) {
+        if (data != 0 && data->mApplyCamera.GetXsca() != 0) {
             mActionCamera.SetTarget(2, chara, chara->mPosition);
-            mActionCamera.SetAnimations(data->mCamera0.GetXsca(), data->mCamera1.GetXsca());
+            mActionCamera.SetAnimations(data->mApplyCamera.GetXsca(), data->mHitCamera.GetXsca());
             mActionCamera.Start(0);
             mActionCamera.mFrame = (int)chara->mModel.GetMotionFrame(0);
             if (chara->mAIData.mTarget != 0) {
@@ -2163,9 +2167,9 @@ inline void GameTask::StartKagenuiCamera(CharaTask* chara) {
         mActionCamera.mIsRunning == 0 &&
         chara->mModel.GetMotionFrame(0) < 3.0f && chara->mSkill != 0) {
         BattleEffSeFiles* data = FindBattleEffSe(chara->mSkill->mEffectId);
-        if (data != 0 && data->mCamera0.GetXsca() != 0) {
+        if (data != 0 && data->mApplyCamera.GetXsca() != 0) {
             mActionCamera.SetTarget(3, chara, chara->mPosition);
-            mActionCamera.SetAnimations(data->mCamera0.GetXsca(), data->mCamera1.GetXsca());
+            mActionCamera.SetAnimations(data->mApplyCamera.GetXsca(), data->mHitCamera.GetXsca());
             mActionCamera.Start(0);
             mActionCamera.mFrame = (int)chara->mModel.GetMotionFrame(0);
             if (chara->mControl.get() != 0) {
@@ -2266,21 +2270,21 @@ void GameTask::UpdateSpecialAttackCamera() {
                 chara->mModel.GetMotionFrame(0) < 3.0f + Config::instance_->mPlayer.mMagicCutFrame &&
                 chara->mSkill != 0) {
                 BattleEffSeFiles* data = FindBattleEffSe(chara->mSkill->mEffectId);
-                if (data != 0 && data->mCamera0.GetXsca() != 0) {
+                if (data != 0 && data->mApplyCamera.GetXsca() != 0) {
                     mActionCamera.SetTarget(2, chara, chara->mPosition);
-                    mActionCamera.SetAnimations(data->mCamera0.GetXsca(), data->mCamera1.GetXsca());
+                    mActionCamera.SetAnimations(data->mApplyCamera.GetXsca(), data->mHitCamera.GetXsca());
                     mActionCamera.Start(0);
                     mActionCamera.mFrame = (int)chara->mModel.GetMotionFrame(0);
                     if (chara->mAIData.mTarget != 0 && chara->mType != CharaTask::TYPE_PLAYER) {
                         mActionCamera.SetTargetPosition(chara->mAIData.mTarget->GetMeteorCameraTargetOffset(chara->mRotation.y));
-                        if (data->mCamera1.GetXsca() != 0) {
+                        if (data->mHitCamera.GetXsca() != 0) {
                             mActionCamera.mDistanceOffset = chara->mAIData.mTarget->GetMeteorCameraAddScale();
                             mActionCamera.mMinFrame =
                                 0.4f * (chara->mPosition - chara->mAIData.mTarget->mPosition).GetLength();
                         }
                     } else {
                         mActionCamera.SetTargetPosition(chara->mSkillPlace.mTarget);
-                        if (data->mCamera1.GetXsca() != 0) {
+                        if (data->mHitCamera.GetXsca() != 0) {
                             mActionCamera.mMinFrame = 0.4f * (chara->mPosition - chara->mSkillPlace.mTarget).GetLength();
                         }
                     }
@@ -3720,7 +3724,7 @@ void GameTask::StartLevelUpView() {
                     chara->ChangeArms(0, 1, 0);
                     if (learned) {
                         chara->mModel.SetMotion(0, 375, 1.0f, 0, 1, 0.1f, 1);
-                    } else if (chara->mParam->mArmsType == 2) {
+                    } else if (chara->mParam->mJobType == CharaParam::JOB_TYPE_DOUBLE_SWORD) {
                         chara->mModel.SetMotion(0, 4, 1.0f, 1, 0, 0.1f, 1);
                     } else if (chara->mCharaId == 1) {
                         chara->mModel.SetMotion(0, 5, 1.0f, 1, 0, 0.1f, 1);

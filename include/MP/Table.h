@@ -139,8 +139,8 @@ public:
         int mNo;     // +0x00, number for MP::Text (0x804FA890)
         int mPoint;  // +0x04, points at which the rank starts
         int mRange;  // +0x08, points to the next one, 0 for the last
-        int mUnk0C;  // +0x0C
-        int mUnk10;  // +0x10
+        int mItemId;  // +0x0C, column 「もらえるアイテム」 of setting.csv
+        int mItemNum;  // +0x10, column 「もらえる個数」 of setting.csv
     };
 
     void Parse(const char* data, unsigned int size);            // 0x80507314, name descriptive: reads the file

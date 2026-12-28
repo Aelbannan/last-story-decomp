@@ -871,7 +871,9 @@ void Em201ZanGurgFinal::UpdateShot() {
             // The second one follows a magician.
             CharaTask* target = 0;
             for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-                if (player->IsLiving() && (player->mParam->mArmsType == 3 || player->mParam->mArmsType == 4)) {
+                if (player->IsLiving() &&
+                    (player->mParam->mJobType == CharaParam::JOB_TYPE_ATTACK_MAGIC ||
+                     player->mParam->mJobType == CharaParam::JOB_TYPE_HEAL_MAGIC)) {
                     target = player;
                     break;
                 }
@@ -1594,7 +1596,7 @@ void Em201ZanGurgFinal::UpdateSword() {
                     guard = 2;
                 }
                 if (guard != 0) {
-                    int power = skill->mEffect.mPower - chara->mStatus.mBaseParam.mPowerResist;
+                    int power = skill->mEffect.mKnockBackPower - chara->mStatus.mBaseParam.mKnockBackResist;
                     float force = BattleTask::Order()->CalcForce(power, 0);
                     atn::Vector3 move = direction * force * 4.0f;
                     chara->StartControlGuard(move, this, 0.1f);
@@ -1624,7 +1626,7 @@ void Em201ZanGurgFinal::UpdateSword() {
                     mSwordEnd.y = mPosition.y;
                     mSwordEnd.y += 11.0f;
                 } else {
-                    float damage = BattleTask::Order()->CalcForce(skill->mEffect.mPower, 0);
+                    float damage = BattleTask::Order()->CalcForce(skill->mEffect.mKnockBackPower, 0);
                     BattleTask::Order()->ApplyBulletHit(this, chara, 0, skill, mSwordHitId, hitPosition, difference.GetNormalize(), damage, 0);
                     BattleTask::Order()->PlayHitEfp(hitPosition, rotation, 0, 0);
                     atn::SE::Play("SE_BTCOM_006", hitPosition, 1.0f, 0, -1);

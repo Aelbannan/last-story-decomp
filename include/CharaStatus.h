@@ -274,9 +274,9 @@ public:
     const db::wp::BuffSP* FindBuffSP(int id) const;  // 0x80134134, name descriptive: element of mBuffSPs with this id or null
     int CalcBuffSPTotal(int id, int condition) const;  // 0x80134168, name descriptive: sum of SP::mValue in mBuffSPs
     int CalcBuffSPRateTotal(int id, int condition) const;  // 0x801341B8, name descriptive: sum of SP::mRate in mBuffSPs
-    // Tests of CharaParam::mJob and mArmsType of the owner.
+    // Tests of CharaParam::mJob and mJobType of the owner.
     bool IsJobFighter() const;  // 0x80134208, name descriptive: 0 or 1
-    bool fn_80134234() const;  // mArmsType is 2
+    bool fn_80134234() const;  // mJobType is JOB_TYPE_DOUBLE_SWORD
     bool IsJobArcher() const;  // 0x80134250, name descriptive: 4
     bool IsJobMagic() const;   // 0x80134270, name descriptive: 2
     bool IsJobHeal() const;  // 0x80134290, name descriptive: 3
@@ -302,7 +302,7 @@ public:
     CharaParamBase CalcEquipParam(int playerType, int kind0, int slot0, int number0, int kind1, int slot1, int number1);  // 0x80134800, name descriptive
 
 private:
-    void UpdateWeaponCondition();             // the condition of ArmsParam::mIsCrossbow; inlined, the name is descriptive
+    void UpdateWeaponCondition();             // the condition of ArmsParam::mIsCursed; inlined, the name is descriptive
     void AddSkillParam(const db::SkillBase* skill);  // inlined in 0x8012E244, the name is descriptive
     int GetBuffNum(int id);                   // entries of mBuffSPs with this id; inlined, the name is descriptive
 

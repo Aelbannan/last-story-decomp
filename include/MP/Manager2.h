@@ -368,8 +368,8 @@ struct MatchResult {
         mTotalExp = 0;
         mRankData = 0;
         mIsRankUp = 0;
-        mUnk968C = 0;
-        mUnk9690 = 0;
+        mRankItemId = 0;
+        mRankItemNum = 0;
         memset(mPlayerItemIds, -1, sizeof(mPlayerItemIds));
     }
 
@@ -384,8 +384,8 @@ struct MatchResult {
     int mTotalExp;                                        // +0x6B00
     const RankMarkTable::Rank* mRankData;                   // +0x6B04
     int mIsRankUp;                                        // +0x6B08
-    int mUnk968C;                                         // +0x6B0C
-    int mUnk9690;                                         // +0x6B10
+    int mRankItemId;                                      // +0x6B0C, RankMarkTable::Rank::mItemId of the new rank
+    int mRankItemNum;                                     // +0x6B10, RankMarkTable::Rank::mItemNum of the new rank
     int mPlayerItemIds[8];                                // +0x6B14
 };
 

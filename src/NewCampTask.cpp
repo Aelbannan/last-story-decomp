@@ -57,7 +57,7 @@ struct CampFontConf {
         int mB;  // +0x0C
     };
 
-    int mUnk00;       // +0x00, never read
+    int mTypeId;      // +0x00, column 「タイプID」, never read
     char mName[0x20];  // +0x04
     Color mBase;      // +0x24
     Color mBaseSdw;   // +0x34
@@ -706,7 +706,7 @@ void NewCampTask::ParseCampFontConf() {
         const char* cell = csv.GetNextCell();
         if (*cell != '\0' && *cell != ';') {
             strcpy(conf.mName, cell);
-            conf.mUnk00 = atn::atoi(csv.GetNextCell());
+            conf.mTypeId = atn::atoi(csv.GetNextCell());
             conf.mBase.mA = atn::atoi(csv.GetNextCell());
             conf.mBase.mR = atn::atoi(csv.GetNextCell());
             conf.mBase.mG = atn::atoi(csv.GetNextCell());

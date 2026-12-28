@@ -170,7 +170,7 @@ static int HasUsableArrow() {
         const db::Skill* skills = db::GetSkillList();
         int num = db::GetSkillNum();
         for (int i = 0; i < num; i++) {
-            int itemId = Inventory::instance_->FindItemIdBySkill(5, skills[i].mId);
+            int itemId = Inventory::instance_->FindItemIdBySkill(db::Item::CATEGORY_ARROW, skills[i].mId);
             if (itemId != 0 && Inventory::instance_->GetItemNum(itemId) > 0) {
                 return 1;
             }
@@ -1230,7 +1230,7 @@ int CharaTask::CalcAIMovement(float* length, atn::Vector3* rotation, float* spee
                 if (mAIData.mActModeSub == 0) {
                     mAIData.mActModeSub = 1;
                 } else if (mAIData.mActModeSub == 1) {
-                    if (mAIData.mActFrame < (int)(mAITable != 0 ? mAITable->mActWaitFrame : 0.0f)) {
+                    if (mAIData.mActFrame < (int)(mAITable != 0 ? mAITable->mAimTime : 0.0f)) {
                         mAIData.mActFrame++;
                     } else if (IsShootWaitEnd()) {
                         mAIData.mActModeSub = 2;
@@ -2997,7 +2997,8 @@ static inline bool IsFriendSteered(const CharaTask* chara) {
 }
 
 static inline bool IsSwordType(const CharaTask* chara) {
-    return chara->mParam->mArmsType == 0 || chara->mParam->mArmsType == 1;
+    return chara->mParam->mJobType == CharaParam::JOB_TYPE_SWORD ||
+           chara->mParam->mJobType == CharaParam::JOB_TYPE_ARCHER;
 }
 static inline bool IsPlayerType(int type) { return 0 <= type && type < 7; }
 // Leaves the zero vector alone.
@@ -4666,7 +4667,7 @@ void CharaTask::SetWeaponWaitMotion() {
     }
     switch (mMainArms->mCategory) {
         case ArmsParam::CATEGORY_SWORD:
-            if (mParam->mArmsType == 2) {
+            if (mParam->mJobType == CharaParam::JOB_TYPE_DOUBLE_SWORD) {
                 SetBaseMotion(0, 4);
             } else if (db::GetPlayerTypeFromCharaId(mCharaId) == db::PLAYER_TYPE_ELZA) {
                 SetBaseMotion(0, 5);
@@ -4833,8 +4834,8 @@ void CharaTask::UpdateStatus() {
             atn::Sphere sphere;
             sphere.mCenter = mPosition;
             sphere.mRadius = skill->mEffect.mRadius;
-            int id = skill->mEffect.mNextSkillId + 100000;
-            const db::Skill* attack = db::GetSkill(skill->mEffect.mNextSkillId);
+            int id = skill->mEffect.mLinkSkillId + 100000;
+            const db::Skill* attack = db::GetSkill(skill->mEffect.mLinkSkillId);
             for (PlayerTask* chara = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0; chara != 0;
                  chara = chara->GetNext()) {
                 if (chara->IsLiving() && chara->IsControlEnd() && !chara->IsReviving() &&
@@ -4871,7 +4872,7 @@ void CharaTask::ChangeArms(int index, int swapOnly, int keepMotion) {
     if (index >= (int)mArms.size()) {
         return;
     }
-    if (gManager2 != 0 && mParam->mArmsType == 2 && mArms.size() > 2) {
+    if (gManager2 != 0 && mParam->mJobType == CharaParam::JOB_TYPE_DOUBLE_SWORD && mArms.size() > 2) {
         if ((index == 1 && mArms[1]->mCategory == ArmsParam::CATEGORY_SWORD) ||
             (index == 0 && mArms[2]->mCategory == ArmsParam::CATEGORY_SWORD)) {
             Arms* arms = mArms[1];
@@ -4911,7 +4912,7 @@ void CharaTask::ChangeArms(int index, int swapOnly, int keepMotion) {
     if (keepMotion == 0) {
         switch (mMainArms->mCategory) {
             case ArmsParam::CATEGORY_SWORD:
-                if (mParam->mArmsType == 2) {
+                if (mParam->mJobType == CharaParam::JOB_TYPE_DOUBLE_SWORD) {
                     SetBaseMotion(0, 4);
                     SetBaseMotion(1, 22);
                     SetBaseMotion(2, 28);
@@ -4961,7 +4962,7 @@ void CharaTask::ChangeArms(int index, int swapOnly, int keepMotion) {
                     SetBaseMotion(16, 438);
                     SetBaseMotion(17, 411);
                     SetBaseMotion(18, 412);
-                    if (mMainArms->mParam->mMotionKind == 1) {
+                    if (mMainArms->mParam->mSubType == 1) {
                         SetBaseMotion(19, 357);
                         SetBaseMotion(20, 357);
                         SetBaseMotion(22, 358);
@@ -5043,7 +5044,7 @@ void CharaTask::ChangeArms(int index, int swapOnly, int keepMotion) {
                 SetBaseMotion(24, 351);
                 break;
         }
-        if (mParam->mArmsType == 2) {
+        if (mParam->mJobType == CharaParam::JOB_TYPE_DOUBLE_SWORD) {
             SetBaseMotion(25, 452);
             SetBaseMotion(26, 453);
             SetBaseMotion(27, 462);
@@ -5057,7 +5058,7 @@ void CharaTask::ChangeArms(int index, int swapOnly, int keepMotion) {
             SetBaseMotion(28, 459);
             SetBaseMotion(29, 460);
             SetBaseMotion(30, 461);
-        } else if (mMainArms->mParam->mMotionKind == 1) {
+        } else if (mMainArms->mParam->mSubType == 1) {
             SetBaseMotion(25, 452);
             SetBaseMotion(26, 453);
             SetBaseMotion(27, 462);
@@ -5086,7 +5087,7 @@ void CharaTask::ChangeArms(int index, int swapOnly, int keepMotion) {
 
 // 0x8014EE48
 void CharaTask::SetSecondArms() {
-    if (mParam->mArmsType == 2 && mArms.size() >= 2) {
+    if (mParam->mJobType == CharaParam::JOB_TYPE_DOUBLE_SWORD && mArms.size() >= 2) {
         mSubArms = mArms[1];
         if (mTempSubArms != 0 && mTempSubArms->IsLoading() == 0) {
             mSubArms = mTempSubArms;
@@ -5184,7 +5185,7 @@ void CharaTask::EquipSpecialArms(int kind, int id, int notify) {
     mTempArms = arms;
     arms->mUseNum = 5;
     arms->mIsUseLimited = 1;
-    if (mParam->mArmsType == 2) {
+    if (mParam->mJobType == CharaParam::JOB_TYPE_DOUBLE_SWORD) {
         arms = CreateArms(kind, id, 0, this, 0);
         mTempSubArms = arms;
         arms->mUseNum = 5;
@@ -5750,7 +5751,8 @@ void CharaTask::Damaged(AttackInfo& info, int unused) {
 }
 
 bool CharaTask::ChangesArmsInHide() const {
-    if (mType == TYPE_PLAYER && Config::instance_->mPlayer.mUnk34 != 0 && mParam->mArmsType == 1) {
+    if (mType == TYPE_PLAYER && Config::instance_->mPlayer.mUnk34 != 0 &&
+        mParam->mJobType == CharaParam::JOB_TYPE_ARCHER) {
         return true;
     }
     if (mType == TYPE_PLAYER && mHasCrossbow) {
@@ -5822,7 +5824,7 @@ void CharaTask::ApplyDamage(AttackInfo& info) {
         if ((ignore & AttackInfo::FLAG_GUARDED) != AttackInfo::FLAG_GUARDED && mGuard &&
             (dot > (float)cos(0.5f * Config::Order()->mGuard.mTheta) || mProvoking ||
              (gManager2 != 0 && mType == TYPE_PLAYER)) &&
-            !mStatus.IsDefenseDown() && !IsZero(mStatus.mBaseParam.mGuardPower)) {
+            !mStatus.IsDefenseDown() && !IsZero(mStatus.mBaseParam.mPhysicalAvoidRate)) {
             flags |= AttackInfo::FLAG_GUARDED;
         }
         if (BattleTask::instance_ != 0 && BattleTask::instance_->CheckAutoSkill(5, this, this)) {
@@ -5919,7 +5921,7 @@ void CharaTask::ApplyDamage(AttackInfo& info) {
                 direction.Transform(atn::RotMatrixY(mRotation.y));
                 float dot = direction.Dot(info.mDirection);
                 if ((dot > (float)cos(0.5f * config->mGuard.mTheta) || (gManager2 != 0 && mType == TYPE_PLAYER)) &&
-                    !mStatus.IsDefenseDown() && !IsZero(mStatus.mBaseParam.mGuardPower)) {
+                    !mStatus.IsDefenseDown() && !IsZero(mStatus.mBaseParam.mPhysicalAvoidRate)) {
                     flags |= AttackInfo::FLAG_GUARDED;
                 }
             }
@@ -5975,10 +5977,10 @@ void CharaTask::ApplyDamage(AttackInfo& info) {
                 if ((mType == TYPE_PLAYER || gManager2 != 0) && GetHide() && !IsHidingAtSide()) {
                     flags |= AttackInfo::FLAG_HIDDEN | AttackInfo::FLAG_GUARDED | AttackInfo::FLAG_MAGIC_GUARD;
                 } else if (mGuard && !mStatus.IsDefenseDown() &&
-                           !(atn::Abs(mStatus.mBaseParam.mGuardPower) < FLT_EPSILON)) {
+                           !(atn::Abs(mStatus.mBaseParam.mPhysicalAvoidRate) < FLT_EPSILON)) {
                     flags |= AttackInfo::FLAG_GUARDED | AttackInfo::FLAG_MAGIC_GUARD;
                 }
-            } else if (mGuard && !mStatus.IsDefenseDown() && !IsZero(mStatus.mBaseParam.mGuardPower)) {
+            } else if (mGuard && !mStatus.IsDefenseDown() && !IsZero(mStatus.mBaseParam.mPhysicalAvoidRate)) {
                 flags |= AttackInfo::FLAG_GUARDED;
             }
         }
@@ -6562,11 +6564,11 @@ void CharaTask::UpdateAITable() {
             mAIData.mTarget->RemoveAttacker(this);
         }
         if (mAITable != 0) {
-            mAIData.mUnk114 = mAITable->mUnk88;
-            mAIData.mUnk118 = mAITable->mUnk8C;
+            mAIData.mJob = mAITable->mJob;
+            mAIData.mTargetType = mAITable->mTargetType;
         } else {
-            mAIData.mUnk114 = 1;
-            mAIData.mUnk118 = 0;
+            mAIData.mJob = db::AITable::JOB_SWORD;
+            mAIData.mTargetType = 0;
         }
         mStatus.SetPlayerSkills();
     }
@@ -7426,14 +7428,14 @@ void CharaTask::UpdateAttractHate() {
             mAttackedMax = Config::instance_->mPlayer.mHateAttackedNum;
         }
     }
-    if (mAttractHateParam.mWaitTime > 0.0f) {
-        mAttractHateParam.mWaitTime -= step;
+    if (mAttractHateParam.mKeepTime > 0.0f) {
+        mAttractHateParam.mKeepTime -= step;
         return;
     }
-    if (mAttractHateParam.mRestTime > 0.0f) {
-        mAttractHateParam.mRestTime -= step;
+    if (mAttractHateParam.mDecayTime > 0.0f) {
+        mAttractHateParam.mDecayTime -= step;
     }
-    if (mAttractHateParam.mRestTime <= 0.0f && Config::instance_->mAttractHate.mTimeReset != 0) {
+    if (mAttractHateParam.mDecayTime <= 0.0f && Config::instance_->mAttractHate.mTimeReset != 0) {
         mStatus.mUnk20 = 0.0f;
         EndAttractHate(1);
     }
@@ -7453,8 +7455,8 @@ void CharaTask::EndAttractHate(int playEffect) {
     mStatus.mUnk24 = 0.0f;
     mStatus.mExplosion = 0.0f;
     mAttractHateParam.mUnk00 = 0.0f;
-    mAttractHateParam.mWaitTime = 0.0f;
-    mAttractHateParam.mRestTime = 0.0f;
+    mAttractHateParam.mKeepTime = 0.0f;
+    mAttractHateParam.mDecayTime = 0.0f;
     mAttractHateParam.mAttackedDelay = 0.0f;
     mAttackedMax = 1;
     BattleTask::instance_->StopAttractHateEfp(this);
@@ -7470,7 +7472,7 @@ void CharaTask::EndAttractHate(int playEffect) {
 int CharaTask::GetAttractHateTime() const {
     if (mAttractHate) {
         const HateParam* param = GetHateParam(Config::instance_->mAttractHate.mParamIndex);
-        return param->mAttractTime - (int)mAttractHateParam.mRestTime;
+        return param->mDecayFrame - (int)mAttractHateParam.mDecayTime;
     }
     return 0;
 }
@@ -8936,13 +8938,13 @@ void CharaTask::UpdateLookTarget(float distance) {
     for (unsigned int i = 0; i < scene->mAttentionPointList.size(); i++) {
         const gs::AttentionPoint& point = scene->mAttentionPointList[i];
         int enable = point.mEnable;
-        int pointPriority = point.mPriority;
+        int pointPriority = point.mPopular;
         atn::Vector3 position = point.mPosition;
         if (point.mLinkId > 0) {
             const gs::AttentionPoint* link = scene->FindAttentionPoint(point.mLinkId);
             if (link != 0) {
                 enable = enable && link->mEnable;
-                pointPriority = link->mPriority;
+                pointPriority = link->mPopular;
                 position = link->mPosition;
             }
         }
@@ -10100,7 +10102,8 @@ bool CharaTask::HasWeakPoint(wchar_t* name) const {
 
 // 0x8017B16C
 bool CharaTask::ChangesArmsInHideSecond() const {
-    if (mType == TYPE_PLAYER && Config::instance_->mPlayer.mUnk34 != 0 && mParam->mArmsType == 1) {
+    if (mType == TYPE_PLAYER && Config::instance_->mPlayer.mUnk34 != 0 &&
+        mParam->mJobType == CharaParam::JOB_TYPE_ARCHER) {
         return true;
     }
     if (mType == TYPE_PLAYER && mHasCrossbow) {

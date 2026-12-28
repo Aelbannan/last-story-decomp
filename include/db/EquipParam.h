@@ -31,8 +31,8 @@ struct ArmsParam : public ParamCommon {
         CATEGORY_OTHER = 2
     };
     ArmsParam()  // 0x80205A78
-        : mCategory(3), mNumber(0), mUserFlags(0), mUnkC0(0), mSortPriority(0), mIsCrossbow(0), mRare(0), mRank(0), mUnk11C(0),
-          mUnk120(0), mPrice(0), mUnk128(0), mFlags(0) {
+        : mCategory(3), mNumber(0), mUserFlags(0), mAttackSpeed(0), mListPrice(0), mIsCursed(0), mRare(0),
+          mRank(0), mUncursedCategory(0), mUncursedNumber(0), mIdentifyPrice(0), mUpgradeLevel(0), mFlags(0) {
         mShotMax = 1;
         memset(mSkillIds, 0, sizeof(mSkillIds));
         mName = 0;
@@ -42,27 +42,27 @@ struct ArmsParam : public ParamCommon {
     int GetNumber() const { return mNumber; }  // inlined in 0x80213E60, name descriptive
 
     int mCategory;            // +0x78, first two letters of column 1: 0, 1 or 2; 3 if there is none
-    int mMotionKind;          // +0x7C, 1: some other motions; the constructor leaves it out
+    int mSubType;             // +0x7C, column 「サブタイプ」, 1: some other motions; the constructor leaves it out
     int mNumber;              // +0x80, digits of column 1; -1: free entry (0x80212714)
     const wchar_t* mName;     // +0x84, first column of the text file
     const wchar_t* mHelp;     // +0x88, second column of the text file
     atn::static_string<32, char> mFileName;  // +0x8C, file name
-    int mSkillIds[3];         // +0xAC
-    int mKind;                // +0xB8, 1 "DAGGER", 2 "SWORD", 3 "S.SWORD", 4 "G.SWORD", 5 "AXE", 6 "HAMMER", 7 "X-BOLT"
-    unsigned int mUserFlags;  // +0xBC, bit flags of the characters that can use it (0x80206D18)
-    int mUnkC0;               // +0xC0, never read
+    int mSkillIds[3];         // +0xAC, column 「スキル：弱攻撃」 then 「スキル：中攻撃」 and 「スキル：強攻撃」 of the table
+    int mKind;  // +0xB8, column 「不確定名」, 1 "DAGGER", 2 "SWORD", 3 "S.SWORD", 4 "G.SWORD", 5 "AXE", 6 "HAMMER", 7 X-BOLT
+    unsigned int mUserFlags;  // +0xBC, column 「クラス」, bit flags of the characters that can use it (0x80206D18)
+    int mAttackSpeed;         // +0xC0, column 「攻撃速度」, never read
     db::wp::SP mSPs[2];       // +0xC4
-    int mSortPriority;        // +0xEC
-    int mIsCrossbow;          // +0xF0
-    atn::static_string<16, char> mDropMapFirst;  // +0xF4
-    atn::static_string<16, char> mDropMapLast;  // +0x104
-    int mRare;                // +0x114
-    int mRank;                // +0x118, index of one of five words
-    int mUnk11C;              // +0x11C, category of another weapon, never read
-    int mUnk120;              // +0x120, number of that weapon, never read
-    int mPrice;               // +0x124
-    int mUnk128;              // +0x128
-    unsigned int mFlags;      // +0x12C, bit flags; 0x2: refused by 0x80211648
+    int mListPrice;           // +0xEC, column 「定価」 of weapon_param.csv
+    int mIsCursed;            // +0xF0, column 「呪い」 of weapon_param.csv
+    atn::static_string<16, char> mDropMapFirst;  // +0xF4, column 「登場1」 of weapon_param.csv
+    atn::static_string<16, char> mDropMapLast;  // +0x104, column 「登場2」 of weapon_param.csv
+    int mRare;                // +0x114, column 「レア」 of weapon_param.csv
+    int mRank;                // +0x118, column 「グレード」, index of one of five words
+    int mUncursedCategory;    // +0x11C, column 「解呪後の武器」, category of another weapon, never read
+    int mUncursedNumber;      // +0x120, column 「解呪後の武器」, number of that weapon, never read
+    int mIdentifyPrice;       // +0x124, column 「鑑定額」 of weapon_param.csv
+    int mUpgradeLevel;        // +0x128, column 「強化LV」 of weapon_param.csv
+    unsigned int mFlags;      // +0x12C, column 「フラグ」, bit flags; 0x2: refused by 0x80211648
 };
 
 namespace db {
@@ -84,8 +84,8 @@ struct WeaponEffect {
 // Record of equip_param.csv, sizeof 0x10C. Parser 0x8020DF88, constructor 0x8020E990. The names of the members are
 // descriptive.
 struct EquipParam : public ParamCommon {
-    EquipParam() : mCategory(5), mNumber(0), mSortPriority(0), mUnkE0(0) {  // 0x8020E990
-        memset(mUnkAC, 0, sizeof(mUnkAC));
+    EquipParam() : mCategory(5), mNumber(0), mListPrice(0), mUpgradeLevel(0) {  // 0x8020E990
+        memset(mSkillIds, 0, sizeof(mSkillIds));
         mName = 0;
         mHelp = 0;
     }
@@ -98,11 +98,11 @@ struct EquipParam : public ParamCommon {
     const wchar_t* mHelp;     // +0x84, second column of the text file
     atn::static_string<32, char> mFileName;  // +0x88, file name; its tenth letter gives mType
     int mType;                                   // +0xA8, 0..10; 8..10: db::IsArmorDress
-    int mUnkAC[4];                               // +0xAC, never read
-    int mSortPriority;                           // +0xBC
-    atn::static_string<16, char> mDropMapFirst;  // +0xC0
-    atn::static_string<16, char> mDropMapLast;   // +0xD0
-    int mUnkE0;                                  // +0xE0
+    int mSkillIds[4];                            // +0xAC, column 「スキル１」 to 「スキル４」, never read
+    int mListPrice;                              // +0xBC, column 「定価」 of equip_param.csv
+    atn::static_string<16, char> mDropMapFirst;  // +0xC0, column 「登場1」 of equip_param.csv
+    atn::static_string<16, char> mDropMapLast;   // +0xD0, column 「登場2」 of equip_param.csv
+    int mUpgradeLevel;                           // +0xE0, column 「LV」 of equip_param.csv
     db::wp::SP mSPs[2];                          // +0xE4
 };
 

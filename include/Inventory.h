@@ -132,7 +132,7 @@ public:
     // return the item, its number and if it could be added.
     int AddTreasureBoxItem(int treasureId, int showMessage, int index, const PlayerTask* player, int force, int* itemId,
                            int* num, int* success);
-    int FindItemIdBySkill(int kind, int value) const;  // 0x804446BC, name descriptive: id of the item with these mItemType and mSkillId, or 0
+    int FindItemIdBySkill(int kind, int value) const;  // 0x804446BC, name descriptive: id of the item with these mMenuCategory and mSkillId, or 0
     int GetColorItemId(int no) const;              // 0x80444828, name descriptive: id of the item with the name db 0x8020BD3C gives
     int GetEffectColorItemId(int no) const;        // 0x8044493C, name descriptive: the same with 0x8020BD78
     int GetInvisibleItemId(int no) const;          // 0x80444A50, name descriptive: the same with 0x8020BDAC
@@ -153,7 +153,7 @@ public:
     // Inlined in 0x804439FC. AddLostWeapon (0x8044D404) does the same, but takes the id by reference and gives other code there.
     void AddLostItem(int id) {
         const db::Item* item = db::GetItem(id);
-        if (item != 0 && item->mItemType == 2 && !mOverflowItems.full()) {
+        if (item != 0 && item->mMenuCategory == db::Item::CATEGORY_WEAPON && !mOverflowItems.full()) {
             mOverflowItems.push_back(id);
         }
     }
@@ -164,11 +164,11 @@ public:
     void UseDoping(const db::Item* item, int no);  // 0x804490E0, name descriptive: uses a doping item on member no
     // 0x804491F4: calculates two rewards from a level. rate multiplies both, base is added to the first. The names
     // are descriptive.
-    static void CalcReward(int& first, int& second, int level, int num, int base, float rate);
+    static void CalcReward(int& first, int& second, int level, int starNum, int base, float rate);
     // 0x80449448, name descriptive: changes them by the difference between the level of a member and another level.
     static void AdjustReward(int& first, int& second, int playerLevel, int level);
     // 0x80449A18: adds the rewards to mBaseExp and mBonusExp
-    void AddExp(CharaTask* attacker, int level, int num, int base, float rate);
+    void AddExp(CharaTask* attacker, int level, int starNum, int base, float rate);
     void GiveExp(const CharaTask* attacker, int level);  // 0x80449ABC, name descriptive: gives them to the players
 
     void ClearMemberExps();  // 0x8044D028, name descriptive: clears mMemberExps

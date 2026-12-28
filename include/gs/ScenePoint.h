@@ -34,8 +34,8 @@ struct MovePoint : public BaseLocation {
 
     int mNumber;    // +0x10, number in the file
     float mRadius;  // +0x14, 0x801285E4
-    int mUnk18;     // +0x18
-    int mWeight;    // +0x1C, weight for the random choice
+    int mFlag;      // +0x18, column 「Flag」 of the file
+    int mPopular;   // +0x1C, column 「Popular」, weight for the random choice
     int mAreaID;    // +0x20, selects the points in 0x803C1560
     int mBaseAreaID;  // +0x24, compared by AIManager::FindMovePointInDirection
     int mType;      // +0x28, selects the points in 0x803C1560
@@ -69,8 +69,8 @@ public:
 // Point to hide at, section "HidePoint". sizeof 0x40.
 struct HidePoint : public BaseLocation {
     int mNumber;                // +0x10, number in the file
-    int mKind;                  // +0x14, kind of the wall: 0 high, 1 low
-    int mIsEdge;                // +0x18, the wall ends here
+    int mCrouch;                // +0x14, column 「Crouch」, kind of the wall: 0 high, 1 low
+    int mPeekAt;                // +0x18, column 「PeekAt」, the wall ends here
     int mAreaID;                // +0x1C
     int mBaseAreaID;            // +0x20
     int mIsPlayerOnly;          // +0x24, only for the player side
@@ -164,7 +164,7 @@ struct AiArea : public BaseLocation {
 struct AttentionPoint : public BaseLocation {
     int mNumber;                      // +0x10, number in the file
     float mRadius;                    // +0x14
-    int mPriority;                    // +0x18, the highest one near the character wins (0x80175B18)
+    int mPopular;                     // +0x18, column 「Popular」, the highest one near the character wins (0x80175B18)
     PointCondition mCondition;        // +0x1C
     PointConditionSub mConditionSub;  // +0x2C
     int mEnable;                      // +0x38, 0 if the point cannot be used
@@ -180,7 +180,7 @@ struct CameraBox : public BaseLocation {
     int mNumber;                      // +0x10, number in the file
     float mRotationY;                 // +0x14
     atn::Vector3 mSize;               // +0x18, half of the size
-    int mCameraLevel;                 // +0x24, first argument of MapTask 0x804A04AC, with the next two
+    int mCameraId;  // +0x24, column 「CameraID」, first argument of MapTask 0x804A04AC, with the next two
     int mCameraFadeFrame;             // +0x28, length of the change of the camera, or -1
     int mCameraKind;                  // +0x2C, 1: fixed camera, 2: fixed camera that turns around y
     int mViewDistance;                // +0x30, distance from which the angle of view gets smaller
@@ -207,16 +207,16 @@ struct BgmBox : public BaseLocation {
 template <typename T>
 struct PointGroup : public BaseLocation {
     T* mPoints[32];  // +0x10, the points that exist, then 0
-    T* mUnk90;       // +0x90, never read
+    T* mLeader;      // +0x90, column 「LeaderID」, never read
 };
 
 // Characters that belong together, sections "EnemyGroup" and "FriendGroup". sizeof 0xA0.
 template <typename T>
 struct CharaPointGroup : public BaseLocation {
     T* mPoints[32];  // +0x10, the points that exist, then 0
-    int mLeaderId;   // +0x90
+    int mLeaderId;   // +0x90, column 「LeaderID」 of the file
     T* mLeader;      // +0x94
-    int mAIType;     // +0x98, type of the TeamAI
+    int mAIType;     // +0x98, column 「AIType」, type of the TeamAI
     int mPageMode;   // +0x9C, condition bits as in NpcSetPoint +0x13C
 };
 

@@ -1882,7 +1882,7 @@ void Manager2::Execute() {
                             MatchResult* result = GetResult();
                             if (result->mIsRankUp != 0) {
                                 SetPlayStep(6);
-                                fn_804D9BF8(result->mTotalExp, result->mUnk968C, result->mUnk9690);
+                                fn_804D9BF8(result->mTotalExp, result->mRankItemId, result->mRankItemNum);
                                 D2AMpMenuResult::GetInstance()->SetState(D2AMpMenuResult::STATE_RANKUP);
                                 D2AMpMenuResult::GetInstance()->SetNewTitle(result->mTotalExp, -1, 0);
                             } else {
@@ -3547,8 +3547,8 @@ void Manager2::MakeResult() {
     mResult.mIsRankUp = mRankMarkTable.IsRankChanged(list->mSetting.mExp, mResult.mTotalExp);
     if (mResult.mIsRankUp != 0) {
         const RankMarkTable::Rank* level = mRankMarkTable.FindRankByPoint(mResult.mTotalExp);
-        mResult.mUnk968C = level->mUnk0C;
-        mResult.mUnk9690 = level->mUnk10;
+        mResult.mRankItemId = level->mItemId;
+        mResult.mRankItemNum = level->mItemNum;
     }
     mResult.mRankData = mRankMarkTable.FindRankByPoint(mResult.mTotalExp);
     int max = mRankMarkTable.LimitPoint(mResult.mTotalExp);
@@ -5413,7 +5413,7 @@ void Manager2::OnEvent(int type, void* target, void* param) {
         if (skill != 0) {
             // A skill that heals or helps has to arrive.
             if ((skill->mType != db::Skill::TYPE_MAGIC && skill->mType != db::Skill::TYPE_ATTACK) ||
-                skill->mEffect.mSubSkillId > 0 || skill->mEffect.mNextSkillId > 0) {
+                skill->mEffect.mSubSkillId > 0 || skill->mEffect.mLinkSkillId > 0) {
                 reliable = 1;
             }
         }
@@ -8105,7 +8105,7 @@ bool Manager2::IsCheating(PlayerTask* player) const {
         cheat = cheat || status.mNakedParam.mDef > 2000.0f;
         cheat = cheat || status.mNakedParam.mMDef > 800.0f;
         cheat = cheat || status.mNakedParam.mAgi > 200;
-        cheat = cheat || status.mNakedParam.mPowerResist > 1;
+        cheat = cheat || status.mNakedParam.mKnockBackResist > 1;
         cheat = cheat || status.mNakedParam.mMaxLife > 5;
         cheat = cheat || status.mGrowth.mLv > 80.0f;
     } else {
@@ -8119,7 +8119,7 @@ bool Manager2::IsCheating(PlayerTask* player) const {
         cheat = cheat || status.mNakedParam.mDef > 1500.0f;
         cheat = cheat || status.mNakedParam.mMDef > 800.0f;
         cheat = cheat || status.mNakedParam.mAgi > 250;
-        cheat = cheat || status.mNakedParam.mPowerResist > 3;
+        cheat = cheat || status.mNakedParam.mKnockBackResist > 3;
         cheat = cheat || status.mGrowth.mLv > 60.0f;
     }
     cheat = cheat || status.mBaseParam.mRange > 50.0f;
