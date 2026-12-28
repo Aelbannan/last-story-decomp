@@ -281,7 +281,7 @@ public:
                 unsigned int mIsHost : 1;
                 unsigned int mIsMe : 1;
                 unsigned int mIsOpen : 1;
-                unsigned int mUnk0C_4 : 1;
+                unsigned int mUnk0C_4 : 1;  // "G" of the debug text, copy of Manager::mUnk01F8_11
                 unsigned int mUnk0C_5 : 27;  // never used
             };
         };
@@ -334,7 +334,7 @@ public:
         typedef int (*StateFunc)();
 
         int mWithoutFriends;    // +0x00, without the service for the friends
-        int mUnk04;             // +0x04
+        int mUnk04;             // +0x04: 0, copied and never read
         ReceiveFunc mReceive;   // +0x08, 0x804EE044: data has arrived
         SettingFunc mSetting;   // +0x0C, 0x804ED76C: checks or writes the data of the game
         EvaluateFunc mEvaluate;  // +0x10, 0x804EDB10
@@ -602,7 +602,7 @@ protected:
         struct {
             unsigned int mFriendsMatchStarted : 1;  // logged in
             unsigned int mLoginDone : 1;
-            unsigned int mUnk01F8_2 : 1;
+            unsigned int mUnk01F8_2 : 1;  // set after the login, cleared by Disconnect, no effect
             unsigned int mUnk01F8_3 : 1;  // never read
             unsigned int mUpdateServersStarted : 1;
             unsigned int mUpdateServersDone : 1;
@@ -611,7 +611,7 @@ protected:
             unsigned int mSuspendMatch : 1;  // it is closed for others
             unsigned int mSuspendMatchReady : 1;  // that can be changed now
             unsigned int mMatchSuspended : 1;  // the change is done
-            unsigned int mUnk01F8_11 : 1;
+            unsigned int mUnk01F8_11 : 1;  // copied to Player::mUnk0C_4; nothing sets it
             unsigned int mOffline : 1;     // all numbers of consoles are 0; the name is descriptive
             unsigned int mTimeoutDisabled : 1;
             unsigned int mLanStarted : 1;
@@ -654,14 +654,15 @@ protected:
 class Ranking : public SingletonNoStatic<Ranking> {
 public:
     static Ranking* instance_;                           // 0x8087F5A4
+    // A copy of DWCRnkData.
     struct Entry {
         // The better one comes first, inlined in std::sort (0x804F62DC).
         bool operator<(const Entry& other) const {
             if (mScore != other.mScore) {
                 return mScore > other.mScore;
             }
-            if (mUnk10 != other.mUnk10) {
-                return mUnk10 < other.mUnk10;
+            if (mLastUpdate != other.mLastUpdate) {
+                return mLastUpdate < other.mLastUpdate;
             }
             if (mPlayerId != other.mPlayerId) {
                 return mPlayerId < other.mPlayerId;
@@ -675,9 +676,9 @@ public:
         unsigned int mPlace;  // +0x00
         int mPlayerId;        // +0x04
         int mScore;           // +0x08
-        int mUnk0C;           // +0x0C, never used
-        unsigned int mUnk10;  // +0x10
-        int mUnk14;           // +0x14, never used
+        int mRegion;          // +0x0C, never used
+        unsigned int mLastUpdate;  // +0x10: the older one comes first
+        int mSize;            // +0x14: never used, of the user data
         const wchar_t* mName;  // +0x18, copied to the line of the menu at 0x804B0778
     };
     typedef void (*Callback)(int error, Entry* entries);

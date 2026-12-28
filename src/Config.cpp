@@ -212,7 +212,7 @@ Config::Config()
       mDrawCharaColli(0),
       mDrawDamageSphere(0),
       mDebugSceneFlag(0),
-      mUnk040(1),
+      mFloatInChant(1),
       mUnk044(0.8f),
       mHealCircleSpeedRate(1.4f),
       mDrawErrorMessage(1),
@@ -290,8 +290,8 @@ Config::Config()
     mPlayer.mLockOnTheta = 6.2831855f;
     mPlayer.mAttackHitNum = 1;
     mPlayer.mAttackNextHitNum = 1;
-    mPlayer.mUnk34 = 1;
-    mPlayer.mUnk38 = 1;
+    mPlayer.mArcherChangesArmsInHide = 1;
+    mPlayer.mCannonballByButton = 1;
     mPlayer.mAddExpImmediately = 1;
     mPlayer.mLevelCorrection = 1;
     mPlayer.mLevelCap = 10;

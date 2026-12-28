@@ -18,8 +18,8 @@ struct ScriptParam {
         : mState(state), mUnk04(0), mUnk08(0), mIsRemote(0), mChara(0), mPosition(0.0f, 0.0f, 0.0f) {}
 
     int mState;              // +0x00, requested state
-    int mUnk04;              // +0x04
-    int mUnk08;              // +0x08
+    int mUnk04;              // +0x04, by gimmick: time of a Cannonball, item of a DropItem
+    int mUnk08;              // +0x08, by gimmick: -1 for a request of a Cannonball, number of the items of a DropItem
     int mIsRemote;           // +0x0C
     CharaTask* mChara;       // +0x10, 0x80151448 stores the character itself
     atn::Vector3 mPosition;  // +0x14

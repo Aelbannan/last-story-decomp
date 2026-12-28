@@ -123,7 +123,7 @@ private:
 
     int mEnable;                                               // +0x004C
     atn::LH_Binary mTable;                                     // +0x0050
-    atn::Texture mUnk58;                                       // +0x0058
+    atn::Texture mUnk58;                                       // +0x0058, never loaded
     atn::Texture mArrowTexture;                                // +0x0088, mmap_triangle01
     atn::Texture mPointTexture;                                // +0x00B8, mmap_circle01
     atn::Texture mBaseMask;                                    // +0x00E8, mmap_base_mask

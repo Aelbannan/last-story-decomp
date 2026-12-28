@@ -189,7 +189,7 @@ struct Com004 : gs::Command {  // マップチェンジ
     int mMapId;  // +0x0C
     int mMapSubId;  // +0x10
     int mPointId;  // +0x14
-    int mUnk18;  // +0x18
+    int mUnk18;  // +0x18, goes to GameTask::NextSceneInfo::mUnk24, which is never read
 };
 struct Com007 : gs::Command {  // メッセージ
     // Bits of mFlags. Names descriptive, from what the command does.
@@ -764,7 +764,7 @@ struct Com109 : gs::Command {  // セーブ画面開く
     int mUnk08;  // +0x08, never used
     int mFlagType;  // +0x0C
     int mFlagIndex;  // +0x10
-    int mUnk14;  // +0x14
+    int mUnk14;  // +0x14, value of the global flag 0x391: > 0 a black screen behind the menu
 };
 }  // namespace
 

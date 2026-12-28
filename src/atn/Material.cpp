@@ -804,7 +804,7 @@ void Material::InitFromChunk(const MaterialChunk* chunk) {
     mState.mDepthWrite = chunk->mDepthWrite;
     int src = ToGXBlendFactor(chunk->mBlendSrc);
     int dst = ToGXBlendFactor(chunk->mBlendDst);
-    if (chunk->mUnk074 != 0 || chunk->mBlendMode == 1) {
+    if (chunk->mBlendEnabled != 0 || chunk->mBlendMode == 1) {
         SetBlend(src, dst);
     } else {
         mState.mBlend = 0;

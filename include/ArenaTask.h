@@ -70,7 +70,7 @@ public:
     int mUnk50;                // +0x050, only set by the constructor
     int mUnk54;                // +0x054, only set by the constructor
     int mRule;                 // +0x058: compared with 0 and 1 by 0x80043B34; characters start again with 0
-    int mUnk5C;                // +0x05C
+    int mUnk5C;                // +0x05C: value 2 of the script commands that get and set the arena values
     atn::static_vector<Member, 16> mMembers;                             // +0x060
     atn::static_vector<const gs::WarpPoint*, 64> mStartPoints;  // +0x1A4: ids from 50000 on
     int mEnemyDeathNum;                                                  // +0x2A8: deaths of the team with number 2

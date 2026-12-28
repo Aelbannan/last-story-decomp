@@ -33,7 +33,7 @@ struct ColliMeshTriangle : Triangle {
 
 // The triangles of a node with the sphere around them.
 struct ColliMesh {
-    unsigned int mUnk00;            // +0x00
+    unsigned int mUnk00;            // +0x00, 1 in all files, never read
     unsigned int mTriangleNum;      // +0x04
     ColliMeshTriangle* mTriangles;  // +0x08, null: only the sphere is tested
     float mCenter[3];               // +0x0C
@@ -48,7 +48,8 @@ struct ColliNode {
         FLAG_SCALE = 8
     };
 
-    unsigned int mUnk00[2];  // +0x00
+    unsigned int mId;        // +0x00, below HC_COLLI_OBJECT::mNodeIdNum, never read
+    unsigned int mUnk04;     // +0x04, 0 in all files, never read
     unsigned int mFlags;     // +0x08
     ColliMesh* mMesh;        // +0x0C, may be null
     float mTranslation[3];   // +0x10
@@ -56,7 +57,7 @@ struct ColliNode {
     float mScale[3];         // +0x2C
     ColliNode* mChild;       // +0x38
     ColliNode* mNext;        // +0x3C
-    int mUnk40[4];           // +0x40, never used
+    char mName[16];          // +0x40, text like "pCube1", never read
     float mBoxMin[3];        // +0x50
     float mBoxMax[3];        // +0x5C
 };
@@ -70,7 +71,7 @@ struct ColliTreeItem {
 // ColliTreeItem as it is in the files, sizeof 0x48.
 struct ColliTreeItemData {
     unsigned int mAttribute;      // +0x00, offset, 1: none
-    unsigned int mUnk04;          // +0x04
+    unsigned int mUnk04;          // +0x04, 0 in all files, never read
     ColliTriangleData mTriangle;  // +0x08
 };
 
@@ -90,17 +91,19 @@ struct ColliTreeNode {
 
 // Contents of the files of ColliObject and ColliTree. The two names are in LastWorld_tools.rso, assigned by their use.
 struct HC_COLLI_OBJECT {
-    unsigned int mUnk00[3];  // +0x00
-    atn::ColliNode* mNodes;  // +0x0C
+    unsigned int mUnk00;      // +0x00, 0x00100000 in all files, never read
+    unsigned int mUnk04;      // +0x04, 0 in all files, never read
+    unsigned int mNodeIdNum;  // +0x08, highest ColliNode::mId + 1 in all files, never read
+    atn::ColliNode* mNodes;   // +0x0C
 };
 
 struct HC_COLLI_OCT_TREE_IMAGE {
     // Inlined in 0x80058EE4, the name is descriptive.
-    atn::Vector3 GetPosition() const { return atn::Vector3(&mUnk08.x); }
+    atn::Vector3 GetCenter() const { return atn::Vector3(&mCenter.x); }
 
-    unsigned int mUnk00;        // +0x00
-    unsigned int mUnk04;        // +0x04
-    atn::Vector3 mUnk08;        // +0x08, three floats (0x8043FEE8)
+    unsigned int mUnk00;        // +0x00, 0x00100000 in all files, never read
+    unsigned int mUnk04;        // +0x04, 0 in all files, never read
+    atn::Vector3 mCenter;       // +0x08, middle of the box of mRoot in all files
     atn::ColliTreeNode* mRoot;  // +0x14
 };
 

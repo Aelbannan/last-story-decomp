@@ -41,9 +41,9 @@ inline void HcColliObjectReader::SwapMesh(atn::ColliMesh* mesh) {
 }
 
 inline void HcColliObjectReader::SwapObjectData(HC_COLLI_OBJECT* data) {
-    WriteSwapped(data->mUnk00[0], &data->mUnk00[0]);
-    WriteSwapped(data->mUnk00[1], &data->mUnk00[1]);
-    WriteSwapped(data->mUnk00[2], &data->mUnk00[2]);
+    WriteSwapped(data->mUnk00, &data->mUnk00);
+    WriteSwapped(data->mUnk04, &data->mUnk04);
+    WriteSwapped(data->mNodeIdNum, &data->mNodeIdNum);
 }
 
 inline void HcColliObjectReader::SwapAttributes(atn::ColliAttribute* attributes, unsigned int num) {
@@ -85,8 +85,8 @@ void HcColliObjectReader::SwapChunks() {
 
 // 0x8043F908
 void HcColliObjectReader::SwapNode(atn::ColliNode* node) {
-    WriteSwapped(node->mUnk00[0], &node->mUnk00[0]);
-    WriteSwapped(node->mUnk00[1], &node->mUnk00[1]);
+    WriteSwapped(node->mId, &node->mId);
+    WriteSwapped(node->mUnk04, &node->mUnk04);
     WriteSwapped(node->mFlags, &node->mFlags);
     for (int i = 0; i < 3; i++) {
         WriteSwapped(node->mTranslation[i], &node->mTranslation[i]);

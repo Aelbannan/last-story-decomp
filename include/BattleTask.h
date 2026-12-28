@@ -584,11 +584,13 @@ public:
     atn::Vector3 mArrowGoalDirection;                    // +0x0CB70, 0, 0, 1
     atn::Texture mIconDamage;                    // +0x0CB7C, icon_damage.texture
     // std::pair is inferred: LastWorld_tools.rso has static_vector<std::pair<float, int>, 8> and nothing else fits it.
-    atn::static_vector<std::pair<float, int>, 8> mUnkCBAC;  // +0x0CBAC
+    atn::static_vector<std::pair<float, int>, 8> mUnkCBAC;  // +0x0CBAC, UpdateUnkCBAC counts the second value down;
+                                                            // nothing fills it
     HateStruct mHate[CHARA_MAX];                         // +0x0CBF0
-    int mUnk36290[CHARA_MAX];                            // +0x36290
+    int mNewAttackerNum[CHARA_MAX];                      // +0x36290, characters that took this one of mHate as their
+                                                         // new target in this frame; only counted
     int mCharaNum;                                       // +0x363B0, used elements of mHate
-    int mUnk363B4;                                       // +0x363B4
+    int mUnk363B4;                                       // +0x363B4, counted down in each frame; nothing starts it
     int mUnk363B8;                                       // +0x363B8, only set by the constructor
     int mHateAttRange;                                   // +0x363BC, 40; 20 to 300 or 9999
     atn::EfpFile mChargeEfp;                             // +0x363C0, ef_sp004a2
@@ -613,7 +615,8 @@ public:
     HateLineEff mHateLineEff;                            // +0x38978, 01a and 01b
     HateLineEff mHateLineAttackEff;                      // +0x38990, 03a and 03b
     HateLineEff mAttractHateLineEff;                     // +0x389A8, 07a and 07b
-    int mUnk389C0;                                       // +0x389C0, 1
+    int mUnk389C0;                                       // +0x389C0, argument of UpdateHateLines, always 0; else the
+                                                         // lines are drawn thicker and do not grow
     atn::Texture mHateMove;                      // +0x389C4, hatemove.texture
     atn::EffFile mAimEff;                                // +0x389F4, ef_ui001; also the key of its effect (0x8010743C)
     int mDrawAllFriendHateLines;                         // +0x38A00, also the lines to

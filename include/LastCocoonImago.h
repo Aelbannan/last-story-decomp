@@ -135,7 +135,7 @@ public:
     int mMarkAimed;                        // +0x18D0: 0, has the player aimed at the mark
     SphereState mSphereStates[3];          // +0x18D4
     int mIsSecondPhase;                    // +0x18EC: 0, 1 when the local flag 206 is 2
-    int mUnk18F0;                          // +0x18F0: 0
+    int mUseJumpAttack;                    // +0x18F0: 0, may it start the jump attack; nothing sets it
     const gs::WarpPoint* mPoint2;       // +0x18F4: point 2 of the scene
     GimmickCommon* mGimmick28060;          // +0x18F8: 0, gimmick 28060, 100
     atn::ColliSphere mGimmickSphere;       // +0x18FC: the only collision that EnableCharaInfo refuses

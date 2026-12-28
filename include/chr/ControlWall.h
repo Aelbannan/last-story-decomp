@@ -30,7 +30,7 @@ private:
     float mTimer;                // +0x44
     float mStartHeight;          // +0x48
     bool mSlashNext;             // +0x4C
-    bool mUnk4D;                 // +0x4D
+    bool mUnk4D;                 // +0x4D, cleared by the charge button; nothing sets it
     bool mCanceled;              // +0x4E
     CharaTask* mSlashTarget;     // +0x50, the enemy that the wall slash hits
 };

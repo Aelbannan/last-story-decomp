@@ -466,9 +466,9 @@ void Em209SmallGolem::ControlDead() {
             if (mDeadTime == 30) {
                 AddDefeatExp();
             } else if (mDeadTime == 15) {
-                atn::EffectManager::instance_->mDirector.mUnk78 = 1;
+                atn::EffectManager::instance_->mDirector.mFadeNear = 1;
                 atn::EffectManager::instance_->PlayEfp(mUc058Efp, &mModel, 1.0f);
-                atn::EffectManager::instance_->mDirector.mUnk78 = 0;
+                atn::EffectManager::instance_->mDirector.mFadeNear = 0;
                 StopModelEfp(1);
             }
             mDeadTime--;

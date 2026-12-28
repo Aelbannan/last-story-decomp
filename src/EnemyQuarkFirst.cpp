@@ -114,7 +114,7 @@ EnemyQuarkFirst::EnemyQuarkFirst(atn::Task* parent, const gs::NpcSetPoint* point
     mDbFile.LoadRequest(path);
     mBs007aEfp.LoadRequest("ef_bs007a.efp");
     mBu047aEfp.LoadRequest("ef_bu047a.efp");
-    mUnk12AA_08 = 1;
+    mIsHomingTarget = 1;
     mSightEnabled = 0;
 }
 
@@ -218,7 +218,7 @@ void EnemyQuarkFirst::Execute() {
                 mHitCount = 0;
                 mIsMultiAttack = 0;
                 mIsAttackNext = 0;
-                mUnk59F = 1;
+                mIsGuardCounter = 1;
                 mHitId = BattleTask::instance_->GetHitId();
                 const db::Skill* skill = db::GetSkill(229);
                 mPrevSkill = mSkill;
@@ -305,7 +305,7 @@ void EnemyQuarkFirst::DamagedSub(AttackInfo& info) {
             mRestHitNum = 8;
             mIsAttackNext = 0;
             mIsMultiAttack = 0;
-            mUnk59F = 1;
+            mIsGuardCounter = 1;
             mIsStrongAttack = 0;
             mAttackPowerRate = 1.0f;
             mTarget = mAIData.mTarget;
@@ -386,7 +386,7 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
         mHitCount = 0;
         mIsAttackNext = 0;
         mIsMultiAttack = 0;
-        mUnk59F = 0;
+        mIsGuardCounter = 0;
         mAttackPowerRate = 1.0f;
         mIsStrongAttack = 0;
         mTarget = mAIData.mTarget;
@@ -448,7 +448,7 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
         mHitCount = 0;
         mIsAttackNext = 0;
         mIsMultiAttack = 0;
-        mUnk59F = 0;
+        mIsGuardCounter = 0;
         mIsStrongAttack = 0;
         mAttackPowerRate = 1.0f;
         mGuard = 0;

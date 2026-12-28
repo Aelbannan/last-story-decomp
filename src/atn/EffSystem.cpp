@@ -882,10 +882,10 @@ int NB_EFF_DIRECTOR::Play(const EffectSub* sub, int index, unsigned int type, co
             firstEmitter = emitter;
         }
         emitter->mFlags = 1;
-        if (mUnk78 != 0) {
+        if (mFadeNear != 0) {
             emitter->mFlags |= Emitter::FLAG_FADE_NEAR;
         }
-        if (mUnk7C != 0) {
+        if (mFadeFar != 0) {
             emitter->mFlags |= Emitter::FLAG_FADE_FAR;
         }
         emitter->mTime = 0.0f;

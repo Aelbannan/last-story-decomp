@@ -15,9 +15,9 @@ namespace atn {
 // Value that the user gave to a node. The name is in LastWorld_tools.rso, assigned by elimination.
 struct UserDataEntry {
     int mUnk00;     // +0x00, never used
-    char* mUnk04;   // +0x04
+    char* mUnk04;   // +0x04, only made a pointer
     int mUnk08[2];  // +0x08, never used
-    char* mUnk10;   // +0x10
+    char* mUnk10;   // +0x10, only made a pointer
 };
 
 // All values of a node. The class name is in LastWorld_tools.rso, the names of the members are descriptive.

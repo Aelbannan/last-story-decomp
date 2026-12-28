@@ -149,8 +149,8 @@ public:
         float mLockOnTheta;           // +0x28
         int mAttackHitNum;            // +0x2C, hits of a normal attack
         int mAttackNextHitNum;        // +0x30, hits of the attack after it
-        int mUnk34;                   // +0x34
-        int mUnk38;                   // +0x38
+        int mArcherChangesArmsInHide;  // +0x34, CharaTask::ChangesArmsInHide for a player that is an archer
+        int mCannonballByButton;      // +0x38, 1: aim and throw with the buttons, 0: with the analog shoulders
         int mAddExpImmediately;       // +0x3C
         int mLevelCorrection;         // +0x40
         int mLevelCap;                // +0x44
@@ -432,7 +432,7 @@ public:
     int mDrawCharaColli;              // +0x034
     int mDrawDamageSphere;            // +0x038
     int mDebugSceneFlag;              // +0x03C
-    int mUnk040;                      // +0x040
+    int mFloatInChant;                // +0x040, 1: a character rises in the air while it chants
     float mUnk044;                    // +0x044, only set by the constructor
     float mHealCircleSpeedRate;       // +0x048, speed of the action 14, StartMoveToHealCircle
     int mDrawErrorMessage;            // +0x04C
@@ -490,7 +490,7 @@ public:
     int mIsDemo;                      // +0x194
     int mNoSave;                      // +0x198
     DebugCameraParam mDebugCamera;    // +0x19C
-    int mUnk1B0;                      // +0x1B0
+    int mUnk1B0;                      // +0x1B0, 2: Sequence adds the BootTask only; always 0
     atn::static_string<32, char> mStartSequence;  // +0x1B4, sequence unit name
     atn::static_string<32, char> mUnk1D4;  // +0x1D4, "--/--/-- --:--" at first, only set by the constructor
     atn::static_string<32, char> mTitleText;  // +0x1F4

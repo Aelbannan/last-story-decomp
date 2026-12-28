@@ -110,7 +110,7 @@ bool Em202MothersSpider::Query() {
         mStatus.mImmuneCondition |= CharaStatus::COND_POISON | CharaStatus::COND_SLOW | CharaStatus::COND_SLEEP |
                                     CharaStatus::COND_WEAK_SLOW | CharaStatus::COND_DIZZY | CharaStatus::COND_BETOBETO;
         mStatus.mImmuneCondition |= CharaStatus::COND_GATHERING_SLOW | CharaStatus::COND_STOP | CharaStatus::COND_SLIP;
-        mUnk12AA_08 = 1;
+        mIsHomingTarget = 1;
         CreateMindows();
         if (mGimmick != 0) {
             mGimmick->SetTaskPause(0);

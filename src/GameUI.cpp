@@ -244,7 +244,7 @@ GameUI::GameUI(atn::Task* parent)
     mNewFlashInfinity = 0;
     mRotateRing = 0;
     mIsRotateRingShown = 0;
-    mUnk1100 = 64.0f;
+    mRotateRingSize = 64.0f;
     mReplay[REPLAY_OPEN] = 0;
     mReplay[REPLAY_WAIT] = 0;
     mReplay[REPLAY_SHAKE_OPEN] = 0;
@@ -2761,7 +2761,7 @@ void GameUI::UpdateBattleLayouts() {
         }
 
         // Lines from the own side to the area of a skill.
-        AiTarget* area = &gAIManager->mUnk458;
+        AiTarget* area = &gAIManager->mMagicCircleTarget;
         SkillEffect* effect = 0;
         if (area->mType != 4) {
             effect = area->mSkillEffect;

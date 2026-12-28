@@ -36,7 +36,7 @@ struct ChunkDirectory {
 // List of the pointers in a chunk file. The names are descriptive.
 struct ChunkRelocation {
     unsigned int mNum;         // +0x00
-    unsigned int mUnk04;       // +0x04, offset of the word that HcChunkFile::mUnk18 points to
+    unsigned int mDataOffset;  // +0x04, offset of the word that HcChunkFile::mDataOffset points to
     unsigned int mOffsets[1];  // +0x08, mNum offsets of words that hold an offset
 };
 
@@ -44,12 +44,13 @@ struct ChunkRelocation {
 // The names of the members are descriptive, unless a comment says something else.
 struct ChunkFileHeader {
     unsigned int mMagic;     // +0x00
-    unsigned int mUnk04[2];  // +0x04
+    unsigned int mUnk04;     // +0x04, 0x00010000 in all files, never read
+    unsigned int mFileSize;  // +0x08, size of the whole file in all files, never read
     unsigned int mFlags;     // +0x0C, bit flags (0x8043FA08)
-    unsigned int mUnk10;     // +0x10
+    unsigned int mUnk10;     // +0x10, 0 in all files, never read
     int mDirectory;          // +0x14, offset of the directory
-    int mUnk18;              // +0x18
-    unsigned int mUnk1C;     // +0x1C
+    int mUnk18;              // +0x18, 0 in all files, never read
+    unsigned int mUnk1C;     // +0x1C, 0 in all files, never read
 };
 
 // Chunk file in memory, a member of the readers (0x8043F5C4, 0x8043FA08), sizeof 0x20. The names of the
@@ -72,8 +73,8 @@ public:
     ChunkFileHeader* mHeader;    // +0x0C
     ChunkDirectory* mDirectory;  // +0x10
     ChunkRelocation* mRelocation;  // +0x14
-    unsigned int* mUnk18;        // +0x18
-    char* mUnk1C;                // +0x1C, never read
+    unsigned int* mDataOffset;   // +0x18, the word behind the relocations: offset of the data
+    char* mData;                 // +0x1C, start of the data of the first chunk, never read
 };
 
 // Write a number with the other byte order; inlined in the readers of all chunk files. The names are descriptive.

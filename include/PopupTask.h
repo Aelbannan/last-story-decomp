@@ -37,7 +37,7 @@ public:
     // sizeof 0xB4, constructor 0x8054A858, destructor 0x8054A8E4. The type name is descriptive.
     struct PopupText {
         PopupText()
-            : mFrame(0), mEndFrame(0.0f), mDelayFrame(0.0f), mIsShortened(0), mType(0), mFlags(0), mUnk18(0),
+            : mFrame(0), mEndFrame(0.0f), mDelayFrame(0.0f), mIsShortened(0), mType(0), mFlags(0), mLevelChange(0),
               mSizeType(1), mPosition(0.0f, 0.0f, 0.0f), mScreenOfs(0.0f, 0.0f, 0.0f), mValue(0), mElement(-1),
               mElementColor(-1), mComboNum(0), mAttacker(0), mTarget(0), mCritical(0), mCombo(0), mSkill(0), mDamage(0),
               mExp(0), mBoost(0), mElementHit(0), mHeadshot(0), mNode(0) {}
@@ -48,7 +48,7 @@ public:
         int mIsShortened;     // +0x0C, 0x8054B1F0: another text came at the same place: ends early
         int mType;            // +0x10, 0x8054B1F8: the type of AddPopup
         unsigned int mFlags;  // +0x14, 0x8054B200: flags, see AddPopup
-        int mUnk18;           // +0x18, 0x8054B208
+        int mLevelChange;     // +0x18, change of the level: > 0 green, < 0 red; nothing sets it
         int mSizeType;        // +0x1C, 0x8054B210: 0 large, 1 normal, 2 small
         atn::static_string<32, wchar_t> mText;   // +0x20, text
         atn::Vector3 mPosition;  // +0x60, 0x8054B23C: position in the scene

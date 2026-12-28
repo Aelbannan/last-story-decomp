@@ -103,7 +103,7 @@ Em101LittleZesyaSecond::Em101LittleZesyaSecond(atn::Task* parent, const gs::NpcS
     mBs007aEfp.LoadRequest("ef_bs007a.efp");
     mSc019aEfp.LoadRequest("ef_sc019a.efp");
     mSk030b2Efp.LoadRequest("ef_sk030b2.efp");
-    mUnk12AA_08 = 1;
+    mIsHomingTarget = 1;
     mNoSubArmsTurn = 1;
 }
 
@@ -407,7 +407,7 @@ void Em101LittleZesyaSecond::UpdateNormalAttack() {
                 mHitCount = 0;
                 mIsMultiAttack = 0;
                 mIsAttackNext = 0;
-                mUnk59F = 1;
+                mIsGuardCounter = 1;
                 mHitId = BattleTask::instance_->GetHitId();
                 const db::Skill* skill = db::GetSkill(229);
                 mPrevSkill = mSkill;

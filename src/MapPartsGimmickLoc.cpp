@@ -144,7 +144,7 @@ void MapPartsGimmickLoc::Execute() {
                 mBeInfos[i].UpdateMatrix();
                 effects->SetKind(1);
                 if (mBeInfos[i].mName == "be002_014") {
-                    effects->fn_8031564C(1);
+                    effects->SetFadeNear(1);
                 }
                 atn::eff::nbEffGroup(&mBeInfos[i], 0);
                 effects->PlayEx(&mBeInfos[i].mFile, -1, 5, &mBeInfos[i].mMatrix, 0, 0,
@@ -163,7 +163,7 @@ void MapPartsGimmickLoc::Execute() {
                 }
                 effects->SetKind(0);
                 if (mBeInfos[i].mName == "be002_014") {
-                    effects->fn_8031564C(0);
+                    effects->SetFadeNear(0);
                 }
             }
         }

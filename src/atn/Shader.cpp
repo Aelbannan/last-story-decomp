@@ -51,7 +51,7 @@ Material* Shader::CreateMaterial() {
     material->mShaderCrc = crc32(mChunk->mName);
     material->mMatColor = mChunk->mMatColor;
     material->mSpecColor = mChunk->mSpecColor;
-    material->mAmbColor = mChunk->mUnk018;
+    material->mAmbColor = mChunk->mAmbColor;
     for (int i = 0; i < 3; i++) {
         material->mRegColor[i].r = mChunk->mRegColors[i].r;
         material->mRegColor[i].g = mChunk->mRegColors[i].g;

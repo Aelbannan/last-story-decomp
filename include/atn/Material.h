@@ -129,7 +129,8 @@ enum TexMatrixMappingType {
 struct MaterialTextureMatrix {
     int mUnk00[4];                      // +0x00, never used
     TexMatrixMappingType mMappingType;  // +0x10
-    int mUnk14[2];                      // +0x14
+    int mCameraNo;                      // +0x14: for TEX_MATRIX_MAPPING_CAMERA: > 0 one of the other cameras
+    int mUnk18;                         // +0x18: passed to RenderManager::GetTextureMatrix, which does not use it
     float mScaleX;                      // +0x1C
     float mScaleY;                      // +0x20
     float mRotate;                      // +0x24
@@ -176,9 +177,9 @@ public:
     unsigned char mUnk000[0x10];             // +0x000, never used
     const char* mName;                       // +0x010
     GXColor mMatColor;                       // +0x014: Material::mMatColor (0x800C4B24)
-    GXColor mUnk018;                         // +0x018: Material::mAmbColor
+    GXColor mAmbColor;                       // +0x018: Material::mAmbColor
     GXColor mSpecColor;                      // +0x01C: Material::mSpecColor
-    GXColor mAmbColor;                       // +0x020: of the second channel (0x8009BF3C)
+    GXColor mSpecAmbColor;                   // +0x020: ambient color of the second channel (0x8009BF3C)
     RegColor mRegColors[3];                  // +0x024 (0x800C4B94)
     GXColor mKonstColor0;                    // +0x054: first constant color, r and g come from the material
                                              // (0x8009BF3C)
@@ -186,7 +187,7 @@ public:
     GXColor mKonstColor;                     // +0x060
     int mCullMode;                           // +0x064: 2 if the back is not drawn (0x800C4C44)
     unsigned char mUnk068[0xC];              // +0x068, never used
-    int mUnk074;                             // +0x074
+    int mBlendEnabled;                       // +0x074: blending like mBlendMode 1
     int mUnk078;                             // +0x078, never used
     int mFogNo;                              // +0x07C: -1 without fog (0x800C4C28)
     int mChannelNum;                         // +0x080: twice the number that GX gets
@@ -570,7 +571,7 @@ public:
     int mBrightness;                 // +0x34: 0 to 3
     ColorSwapParams mColorSwap;      // +0x38
     int mReflectivity;               // +0x3C
-    int mUnk40;                      // +0x40
+    int mUnk40;                      // +0x40: always 0, green of the first constant color
     int mSortPriority;               // +0x44, highest bits of the sort key (0x800BC438)
     unsigned char mFlags;            // +0x48: 1 for a projected shadow, 2 for a depth pass before the drawing
     unsigned char mPass;             // +0x49: 1 opaque, 2 transparent, 4 needs the frame buffer, 8 reflection

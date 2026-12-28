@@ -405,9 +405,9 @@ void Em201ZanGurg::UpdateCounter() {
     } else if (mModel.GetMotionFrame(0) >= 19.0f && mModel.GetMotionFrame(0) <= 21.0f) {
         const db::Skill* skill = db::GetSkill(mAttackSkillId);
         CalcBaseMatrix();
-        mUnk59F = 1;
+        mIsGuardCounter = 1;
         BattleTask::instance_->Attack(0, 0, this, skill, mHitId, 0.0f, 30, -1);
-        mUnk59F = 0;
+        mIsGuardCounter = 0;
     } else if (fabsf(mModel.GetMotionFrame(0) - 10.0f) < FLT_EPSILON) {
         mCounterCount++;
         if (mCounterCount > 2) {

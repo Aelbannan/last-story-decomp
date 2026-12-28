@@ -191,7 +191,7 @@ public:
     int mIsCompressorOn;                          // +0x8CC
     SoundInfoMap mSoundInfos;                     // +0x8D0
     int mHasSoundInfos;                           // +0x8E0
-    char* mUnk8E4;                                // +0x8E4
+    char* mUnk8E4;                                // +0x8E4: only deleted, never set
     NameMap mSoundNames;                          // +0x8E8: name of a sound
     NameMap mUnk8F4;                              // +0x8F4, never read
     Sound3dEngine mEngine;                        // +0x900

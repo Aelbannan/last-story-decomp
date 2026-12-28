@@ -105,7 +105,7 @@ void NB_EFF_DIRECTOR::UpdateEfps(float step) {
 // 0x80238148
 EfpInstance::EfpInstance()
     : mSub(0), mEmitterSub(0), mId(0), mIndex(0), mTime(0.0f), mIsStopping(0), mFadeType(0), mFadeSpeed(0.0f),
-      mFade(0.0f), mKey(0), mGroup(0), mInfoId(0), mFlags(0), mDirector(0), mUnk8C(0) {
+      mFade(0.0f), mKey(0), mGroup(0), mInfoId(0), mFlags(0), mDirector(0), mIsPaused(0) {
     mMatrix.SetIdentity();
 }
 
@@ -114,7 +114,7 @@ EfpInstance::~EfpInstance() {}
 
 // 0x80238218
 void EfpInstance::Update(float step) {
-    if (mSub == 0 || (mFlags & Emitter::FLAG_STOPPED) == Emitter::FLAG_STOPPED || mUnk8C != 0) {
+    if (mSub == 0 || (mFlags & Emitter::FLAG_STOPPED) == Emitter::FLAG_STOPPED || mIsPaused != 0) {
         return;
     }
     mTime += step;
@@ -170,7 +170,7 @@ int EfpInstance::Start(NB_EFF_DIRECTOR* director, const Emitter* emitter, int in
     mTime = 0.0f;
     mIsStopping = 0;
     mFlags = 0;
-    mUnk8C = 0;
+    mIsPaused = 0;
     Vector3 position;
     Color color;
     float scale;

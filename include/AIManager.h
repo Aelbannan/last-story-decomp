@@ -36,12 +36,12 @@ public:
     int mType;          // +0x08, 4 at first, 0 while mChara is the target
     union {
         CharaTask* mChara;          // +0x0C
-        SkillEffect* mSkillEffect;  // the target of mUnk458 (0x80018A30)
+        SkillEffect* mSkillEffect;  // the target of mMagicCircleTarget (0x80018A30)
     };
     atn::Vector3 mPosition;    // +0x10, not cleared
     atn::Vector3 mOffset;      // +0x1C
     const db::Skill* mSkill;   // +0x28, compared in 0x800185B4
-    int mUnk2C;                // +0x2C, a number (0x80103FD4)
+    int mUnk2C;                // +0x2C, BattleTask adds (this + 1) * 200 to the hate; only cleared
     int mTime;                 // +0x30, frames until it is dropped, or -1 (0x80018900)
 };
 
@@ -151,8 +151,9 @@ public:
     float mGlobalVar[16];                   // +0x9C, numbers of the scripts, "G01" to "G16", label "G%02d"
     int mUnkDC;                             // +0xDC, never read
     atn::static_vector<AiTarget, 16> mTargets;  // +0xE0
-    AiTarget mUnk424;                       // +0x424
-    AiTarget mUnk458;                       // +0x458
+    AiTarget mUnk424;                       // +0x424, counted down and cleared by Update; nothing sets it
+    AiTarget mMagicCircleTarget;            // +0x458, all players go to this magic circle and GameUI draws lines to it;
+                                            // nothing sets it
     atn::static_vector<AiTarget, 16> mCharaTargets;  // +0x48C, targets that FindTarget has chosen, by owner
     int mAttackTargetFrame;                 // +0x7D0, debug menu number from -1 to 9999
     int mSupportTargetFrame;                // +0x7D4, debug menu number from -1 to 9999

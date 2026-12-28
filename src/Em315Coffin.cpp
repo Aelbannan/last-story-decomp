@@ -518,10 +518,10 @@ void Em315Coffin::UpdateAction() {
         case ACTION_MODE_DEAD: {
             float frame = mModel.GetMotionFrame(0);
             if (frame >= mModel.GetMotionEndFrame(0)) {
-                atn::EffectManager::GetInstance()->fn_8031564C(1);
+                atn::EffectManager::GetInstance()->SetFadeNear(1);
                 atn::EffectManager::GetInstance()->SetGroup(0, 0);
                 atn::EffectManager::GetInstance()->PlayEfp(mCm007Efp, 0, mPosition, mRotation, 3.0f);
-                atn::EffectManager::GetInstance()->fn_8031564C(0);
+                atn::EffectManager::GetInstance()->SetFadeNear(0);
                 atn::SE::Play("SE_BTCOM_023", mPosition, 1.0f, 0, -1);
                 mAction.mIsEnd = 1;
             }

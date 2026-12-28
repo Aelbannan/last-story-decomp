@@ -108,7 +108,7 @@ inline void Em005DoppelGanger::ControlMove() {
 Em005DoppelGanger::Em005DoppelGanger(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mUnk14B0(0), mUnk14B4(0), mUnk14B8(0), mMirrorState(0), mNextActionTimer(240),
       mActionChosen(0), mDstCopyRobotId(0), mCopyRobot(0), mSrcCopyCharaId(0), mCopySource(0), mUnk1510(0), mUnk1514(0),
-      mUnk1518(0), mIsFirstFrame(1), mSwapHitCount(0), mSwapHitMax(4), mJumpPoint(0), mWarpPoint(0),
+      mAfterCounterRequest(0), mIsFirstFrame(1), mSwapHitCount(0), mSwapHitMax(4), mJumpPoint(0), mWarpPoint(0),
       mMirrorAreaTimer(0), mCopyRobotInAreaTimer(0), mIsRobotInMirror(0), mCopyRobotInArea(0), mDebugDisp(0) {
     mBoss = 1;
     mAllowMagicCircle = 1;
@@ -663,9 +663,9 @@ void Em005DoppelGanger::SelectNextAction() {
         if (mIsRobotInMirror == 0 && mNextActionTimer < 0) {
             mNextActionTimer = 240;
             mActionChosen = 1;
-            if (mUnk1518 != 0) {
+            if (mAfterCounterRequest != 0) {
                 mUnk1514 = 0;
-                mUnk1518 = 0;
+                mAfterCounterRequest = 0;
                 ChangeAction(ACTION_MODE_AFTER_COUNTER);
                 mModel.SetActiveSetNum(1);
                 mModel.SetMotionWeight(0, 1.0f);

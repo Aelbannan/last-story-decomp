@@ -50,7 +50,7 @@ struct ApplyResult {
 
     int mKind;                    // +0x00, 1, 3 or 4 where it is set
     int mAmount;                  // +0x04, negative for a recovery
-    int mUnk08;                   // +0x08
+    int mUnk08;                   // +0x08, always 0; another value would show the popup of the hit
     int mLevelChange;             // +0x0C
     int mComboCount;              // +0x10, a copy of CharaTask::mComboCount in one place
     int mElement;                 // +0x14, initially -1
@@ -84,6 +84,7 @@ struct AttackInfo {
         FLAG_NO_DEFENSE = 0x800,            // the defense does not count
         FLAG_UNAWARE = 0x1000,              // the target has not noticed the attacker
         FLAG_GUARD_COUNTER = 0x2000,        // guarded at the right moment: no damage and a counter
+        FLAG_COUNTER_HIT = 0x4000,          // CharaTask::mIsGuardCounter of the attacker; never tested
         FLAG_NO_DAMAGE = 0x8000,
         FLAG_FORCE = 0x10000,               // CharaParamBase::FLAG_NO_..._DAMAGE do not count
         FLAG_DAMAGE_UP = 0x20000,           // 1.5 times the damage, CharaTask::mCircleDamageUp
@@ -143,7 +144,7 @@ struct AttackInfo {
     int mDamageMotion;          // +0x54, initially -1
     int mKnockdownMotion;       // +0x58, initially -1
     float mAttackPowerRate;     // +0x5C
-    float mUnk60;               // +0x60
+    float mUnk60;               // +0x60, always 1, copied to ApplyFactor::mUnk08, which is never read
     Battle::ApplyResult mResult;     // +0x64
     int mEffectKind;            // +0x84, initially 3
     int mHitEffectType;         // +0x88, initially 2; often a copy of db::Skill +0xC4

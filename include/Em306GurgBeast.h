@@ -80,7 +80,7 @@ public:
     atn::Matrix3x4* mSeatMatrix;    // +0x1530, 0x802EE688, matrix of the node "seatpoint"
     int mUnk1534;                   // +0x1534, 0x802EE68C, only set by the constructor
     int mUnk1538;                   // +0x1538, 0x802EE690, only set by the constructor
-    int mUnk153C;                   // +0x153C, 0x802EE694
+    int mUnk153C;                   // +0x153C, cleared when the inertia is below 0.4; nothing sets it
     int mAttackHitId;               // +0x1540, 0x802EE698
     int mAttackHitIdTimer;          // +0x1544, 0x802EE69C
     int mHitsRider;                 // +0x1548, 0x802EE6A0: the rider is hit instead of the beast

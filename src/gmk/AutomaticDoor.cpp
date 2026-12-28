@@ -232,7 +232,7 @@ void AutomaticDoor::UpdateProjectEffect() {
         float diff = atn::Abs(p1.y - p0.y);
         float scale = 0.00001f;
         if (diff > 0.0f) {
-            scale = GameUI::Order()->GetUnk1100() / diff;
+            scale = GameUI::Order()->GetRotateRingSize() / diff;
         }
         left *= scale;
         right *= scale;

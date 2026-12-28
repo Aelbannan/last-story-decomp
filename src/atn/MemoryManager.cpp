@@ -98,10 +98,10 @@ void MemoryManager::Init() {
     mMem1Allocator.heap = 0;
     mMem1Allocator.heapParam1 = 0;
     mMem1Allocator.heapParam2 = 0;
-    mUnk18.funcs = &sMem1Funcs;
-    mUnk18.heap = 0;
-    mUnk18.heapParam1 = 0;
-    mUnk18.heapParam2 = 0;
+    mMem1Allocator2.funcs = &sMem1Funcs;
+    mMem1Allocator2.heap = 0;
+    mMem1Allocator2.heapParam1 = 0;
+    mMem1Allocator2.heapParam2 = 0;
     mMem2Allocator.funcs = &sMem2Funcs;
     mMem2Allocator.heap = 0;
     mMem2Allocator.heapParam1 = 0;

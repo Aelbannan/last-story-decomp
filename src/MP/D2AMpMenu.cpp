@@ -1230,14 +1230,14 @@ void D2AMpMenu::SetModeRule(int mode) {
         gManager2->mGameMode = GAME_MODE_PLAYER;
         gManager2->SetStage(9, 1);
         gManager2->SetPlayerMax(8);
-        gManager2->fn_804EA6B4(8, 1);
+        gManager2->SetPlayerNumber(8, 1);
         gManager2->SetLifeRule(0, 1);
         gManager2->SetTimeLimit(300, 1);
     } else if (mode == 2) {
         gManager2->mGameMode = GAME_MODE_RAID;
         gManager2->SetStage(5, 1);
         gManager2->SetPlayerMax(8);
-        gManager2->fn_804EA6B4(8, 1);
+        gManager2->SetPlayerNumber(8, 1);
         gManager2->SetLifeRule(1, 1);
         gManager2->SetTimeLimit(-1, 1);
     }

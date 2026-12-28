@@ -33,7 +33,7 @@ Em204BigMulue::Em204BigMulue(atn::Task* parent, const gs::NpcSetPoint* point)
       mExtraWaitFrame(0), mExecuted(false), mAttackDistance(40.0f), mWalkDirection(0), mWaitFrame(30),
       mAttackChanceFrame(80), mTumbleFrame(180), mStaggerFrame(80), mStingTime(60), mBaseMotionSpeed(0.4f),
       mBaseMotionBlendSpeed(0.01f), mAttackCount(0), mTumbleDamageRate(0.1f), mStaggerGauge(0.0f), mDownAfterTackle(0),
-      mUnk1A40(true), mCollisionOnOff(1), mBodyPressOffset(45.0f), mDebugFolder(0), mDebugDisp(0), mDebugLog(0) {
+      mBreakGimmicks(true), mCollisionOnOff(1), mBodyPressOffset(45.0f), mDebugFolder(0), mDebugDisp(0), mDebugLog(0) {
     mBoss = 1;
     // Both texts end with two zeros in the pool, like in the other special enemies.
     char name[0x100];
@@ -179,7 +179,7 @@ void Em204BigMulue::Execute() {
     } else {
         mIsHPLow = 0;
     }
-    if (!GetRemote() && mUnk1A40 && mAIData.mBattleMode > 0) {
+    if (!GetRemote() && mBreakGimmicks && mAIData.mBattleMode > 0) {
         BreakTouchedGimmicks();
         UpdateDamageColliPosition();
     }

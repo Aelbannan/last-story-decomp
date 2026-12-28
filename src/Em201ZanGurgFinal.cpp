@@ -113,7 +113,7 @@ Em201ZanGurgFinal::Em201ZanGurgFinal(atn::Task* parent, const gs::NpcSetPoint* p
     mBu040g01Eff.LoadRequest("/effect/ef_bu040g_01.eff");
     mWe006Efp.LoadRequest("ef_we006.efp");
     mBs073fEfp.LoadRequest("ef_bs073f.efp");
-    mUnk12AA_08 = 1;
+    mIsHomingTarget = 1;
     const ArmsParam* param = db::GetWeaponByItemId(0x18875);
     mOwnSword = mSword = CreateArms(param->mCategory, param->mNumber, 0, this, 0);
 }

@@ -201,7 +201,7 @@ public:
     struct AttractHateParam {
         AttractHateParam() : mUnk00(0.0f), mKeepTime(0.0f), mDecayTime(0.0f), mAttackedDelay(0.0f), mStartTime(0) {}
 
-        float mUnk00;     // +0x00
+        float mUnk00;     // +0x00, 1 for a player, goes to CharaStatus::mUnk20 and mUnk24, which are never read
         float mKeepTime;  // +0x04, from HateParam::mKeepFrame, runs before mDecayTime
         float mDecayTime;  // +0x08, from HateParam::mDecayFrame
         float mAttackedDelay;  // +0x0C, Config mHateAttackedDelayFrame
@@ -1051,7 +1051,7 @@ public:
     bool IsChanting() const;                                        // 0x80160324, name descriptive
 
     int GetBaseMotions(int index) const { return mBaseMotions[index]; }          // 0x801370B8
-    int GetUnk12A4_08() const { return mUnk12A4_08; }                  // 0x80139E90
+    int GetAttractHateCharging() const { return mAttractHateCharging; }  // 0x80139E90, name descriptive
     bool HasCannonball() const { return mCannonball != 0; }                  // 0x80139E9C
     gmk::Cannonball* GetCannonball() const { return mCannonball; }           // inlined in 0x801A10CC
     int GetCarried() const { return mCarried; }
@@ -1307,7 +1307,7 @@ public:
     int mLoadState;                         // +0xAC, 0, 1, 3; 2 while the motions of the scene are loaded
     // atn::Model, sizeof 0x3D0, constructor 0x80096E94 and destructor 0x800971D4.
     atn::Model mModel;                      // +0xB0
-    atn::ModelMaterialSet* mUnk480;         // +0x480, owned
+    atn::ModelMaterialSet* mMaterialSet;    // +0x480, owned, never created
     int mBaseMotions[31];                        // +0x484, motion ids
     atn::Vector3 mMotionSpeeds;                   // +0x500, scaled as a vector at 0x8026FF60
     float mGuardMotionSpeed;                          // +0x50C
@@ -1339,7 +1339,8 @@ public:
     unsigned char mIsAttackNext;            // +0x59C
     unsigned char mIsMultiAttack;           // +0x59D
     unsigned char mIsStrongAttack;          // +0x59E, the attack hits with one more step of power
-    unsigned char mUnk59F;                  // +0x59F
+    unsigned char mIsGuardCounter;          // +0x59F, the attack is a guard counter: the skills 208 and 229
+                                            // "ガードカウンター"
     float mAttackPowerRate;                 // +0x5A0
     atn::Vector3 mColliOffset;              // +0x5A4, collision centre relative to mPosition
     float mCollisionRadius;                 // +0x5B0, first value of the word "COLLISION"
@@ -1433,7 +1434,8 @@ public:
     unsigned int mHideLow : 1;     // cleared by 0x8015495C and 0x80170A20
     unsigned int mHideForward : 1;
     unsigned int mAttractHate : 1;  // getter 0x800F5300
-    unsigned int mUnk12A4_08 : 1;
+    unsigned int mAttractHateCharging : 1;  // cleared when the charge of the attracted hate ends; stops walking and
+                                            // looking; never set
     unsigned int mShowStatus : 1;  // GameUI shows its status
     unsigned int mInactive : 1;  // not in the game: dead and gone, or before it appears
     unsigned int mSightEnabled : 1;
@@ -1482,7 +1484,7 @@ public:
     unsigned int mPathEnabled : 1;
     unsigned int mDrawCountDown : 1;
     unsigned int mUseMotionCallback : 1;
-    unsigned int mUnk12AA_08 : 1;
+    unsigned int mIsHomingTarget : 1;  // the magic of ControlMagic follows this character
     unsigned int mIsFirstMagic : 1;  // no magic was used yet
     unsigned int mSwallowed : 1;  // inside of the spider (Em202MothersSpider)
     unsigned int mHasChanted : 1;  // copy of ControlMagic::mChanted, goes over the network
@@ -1502,7 +1504,7 @@ public:
     int mUpperRandomMotionInterval;                           // +0x12B8
     int mUpperRandomMotion;                           // +0x12BC
     int mWaitOffset;                        // +0x12C0
-    int mUnk12C4;                           // +0x12C4, timer
+    int mUnk12C4;                           // +0x12C4, counted down in each frame; nothing starts it
     int mNoticeMarkTime;                    // +0x12C8, frames that the mark over the head is larger
     float mSpreadReduction;                 // +0x12CC, part of the spread that is left out, goes down in 90 frames
     atn::static_vector<BufferedSkill, 8> mBufferedSkills;  // +0x12D0

@@ -780,7 +780,7 @@ void BattleTask::Execute() {
     mTargets.clear();
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     for (int i = 0; i < CHARA_MAX; i++) {
-        mUnk36290[i] = 0;
+        mNewAttackerNum[i] = 0;
     }
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
         if (!enemy->IsLiving() || enemy->IsUntargetable()) {
@@ -1864,10 +1864,10 @@ void BattleTask::PlayExplosion(CharaTask* attacker, const db::Skill* skill, cons
         sphere.mCenter = position;
         sphere.mRadius = 10.0f;
         atn::Color color = MapManager::instance_->GetMagicColor(sphere);
-        atn::EffectManager::instance_->mDirector.mUnk78 = 1;
+        atn::EffectManager::instance_->mDirector.mFadeNear = 1;
         atn::eff::nbEffGroup(0, 0);
         atn::EffectManager::instance_->PlayEfp(*efp, position, atn::constant::VEC3_ZERO, scale, color);
-        atn::EffectManager::instance_->mDirector.mUnk78 = 0;
+        atn::EffectManager::instance_->mDirector.mFadeNear = 0;
     }
     const char* se = GetApplySe(skill->mEffectId);
     if (se != 0) {
@@ -2210,8 +2210,8 @@ int BattleTask::ApplyAttackHit(CharaTask* attacker, CharaTask* target, int no, c
             power++;
         }
     }
-    if (attacker->mUnk59F != 0) {
-        mAttackInfo.mFlags |= 0x4000;
+    if (attacker->mIsGuardCounter != 0) {
+        mAttackInfo.mFlags |= AttackInfo::FLAG_COUNTER_HIT;
     }
     if (power <= 4 && target != 0 && target->mProvoking) {
         power = MAX(power - 1, 1);
@@ -3261,11 +3261,11 @@ void BattleTask::PlayHitEfp(const atn::Vector3& position, const atn::Vector3& ro
     bool isSmall = size == 0 || size == 1 || size == 2;
     atn::eff::nbEffGroup(this, 0);
     if (isSmall) {
-        atn::EffectManager::instance_->mDirector.mUnk78 = 1;
+        atn::EffectManager::instance_->mDirector.mFadeNear = 1;
     }
     atn::EffectManager::instance_->PlayEx(&mHitEff[type - 1][size], -1, 0, 0, &position, &rotation, 1.0f, 0, 0, -1, 1);
     if (isSmall) {
-        atn::EffectManager::instance_->mDirector.mUnk78 = 0;
+        atn::EffectManager::instance_->mDirector.mFadeNear = 0;
     }
 }
 
@@ -3859,11 +3859,11 @@ void BattleTask::UpdateTarget(BattleCharaTask* chara) {
                 int targetHate = hate->CalcHate(targetIndex) + 30;
                 if (hate->CalcHate(maxIndex) > targetHate) {
                     chara->mAIData.mTarget = mHate[maxIndex].mChara;
-                    mUnk36290[maxIndex]++;
+                    mNewAttackerNum[maxIndex]++;
                 }
             } else {
                 chara->mAIData.mTarget = mHate[maxIndex].mChara;
-                mUnk36290[maxIndex]++;
+                mNewAttackerNum[maxIndex]++;
             }
             UpdateAttackerNum(chara->mAIData.mPrevTarget);
             UpdateAttackerNum(chara->mAIData.mTarget);
@@ -4349,10 +4349,10 @@ void BattleTask::PlayChantLoopEfp(const CharaTask* chara, const atn::ModelBase* 
 
 // 0x80105BD8
 void BattleTask::PlayVanishEfp(const atn::ModelBase* model) {
-    atn::EffectManager::instance_->mDirector.mUnk78 = 1;
+    atn::EffectManager::instance_->mDirector.mFadeNear = 1;
     atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->PlayEfp(mVanishEfp, model, 1.0f);
-    atn::EffectManager::instance_->mDirector.mUnk78 = 0;
+    atn::EffectManager::instance_->mDirector.mFadeNear = 0;
 }
 
 // 0x80105C9C
@@ -4410,7 +4410,7 @@ void BattleTask::PlayAttractHateEndEfp(const CharaTask* chara, const atn::ModelB
 // 0x801061BC
 void BattleTask::PlayExplosionLevelEfp(const CharaTask* chara, const atn::ModelBase* model, int level) {
     atn::eff::nbEffGroup(chara, 30);
-    atn::EffectManager::instance_->mDirector.mUnk78 = 1;
+    atn::EffectManager::instance_->mDirector.mFadeNear = 1;
     if (db::GetPlayerTypeFromCharaId(chara->mCharaId) == db::PLAYER_TYPE_QUARK) {
         atn::EffectManager::instance_->PlayEfp(mExplosionLevelEfp2[level], model, 0, atn::constant::VEC3_ZERO,
                                                atn::constant::VEC3_ZERO, 1.0f, atn::Color(1.0f, 0.0f, 0.0f, 1.0f), -1,
@@ -4418,7 +4418,7 @@ void BattleTask::PlayExplosionLevelEfp(const CharaTask* chara, const atn::ModelB
     } else {
         atn::EffectManager::instance_->PlayEfp(mExplosionLevelEfp[level], model, 1.0f);
     }
-    atn::EffectManager::instance_->mDirector.mUnk78 = 0;
+    atn::EffectManager::instance_->mDirector.mFadeNear = 0;
     if (level >= 1) {
         atn::SE::Play(SE_NAME[24], 1.0f, 0, -1);
         atn::SoundHandle sound = atn::SE::Play(SE_NAME[25], 0.75f, 0, -1);

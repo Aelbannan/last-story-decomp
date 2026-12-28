@@ -539,7 +539,7 @@ struct LobbyData : atn::net::FuncMessagePayload {
     int mPrevCharas[8];             // +0x42
     short mUnk62;                   // +0x62, never used
     short mLobbyTimer;              // +0x64
-    unsigned char mUnk66;           // +0x66
+    unsigned char mPlayerNumber;    // +0x66, MatchRule::mPlayerNumber
     unsigned char mLifeRule;        // +0x67
     unsigned char mSequence;        // +0x68
     unsigned char mCharaRule;       // +0x69
@@ -604,7 +604,7 @@ Manager2::Manager2(atn::Task* parent) : atn::Task(parent) {
     mButtonUsed = 0;
     mStickUsed = 0;
     mStickMoved = 0;
-    mUnk9978[0] = 0;
+    mStatusTextSent = 0;
     mCheatDetected = 0;
     mRetryWithoutFriends = 0;
     mRaidHelpPending = 1;
@@ -790,8 +790,8 @@ struct StatusData : atn::net::FuncMessagePayload {
     unsigned char mDefeatNum;      // +0x06
     unsigned char mDeathNum;       // +0x07
     unsigned char mAlive : 1;      // +0x08
-    unsigned char mUnk08_40 : 1;
-    unsigned char mUnk08_20 : 1;
+    unsigned char mUnk08_40 : 1;  // PlayerInfo::mUnk0D0_00002000
+    unsigned char mIsEndPhase : 1;  // PlayerInfo::mIsEndPhase
     unsigned char mIsEntry : 1;  // the character enters the match
     unsigned char mUnk08_0F : 4;  // never used
     unsigned char mId;             // +0x09, player or index of the enemy
@@ -896,13 +896,13 @@ void Manager2::Execute() {
     ManagerMP::Instance()->Update();
     Ranking::GetInstance()->Update();
     if (ManagerMP::Instance()->IsConnected() == 1) {
-        if (mUnk9978[0] == 0 && MP::Manager2::Instance()->fn_804DC688() == 1) {
-            mUnk9978[0] = 1;
+        if (mStatusTextSent == 0 && MP::Manager2::Instance()->fn_804DC688() == 1) {
+            mStatusTextSent = 1;
         }
         ManagerMP::Instance()->GetPacketPack()->Update();
         fn_804F5A98();
     } else {
-        mUnk9978[0] = 0;
+        mStatusTextSent = 0;
     }
     if ((ManagerMP::Instance()->GetConnectionState() == 3 || Ranking::GetInstance()->GetState() == 2) &&
         mState.GetState() != -1 && mState.GetState() != STATE_ERROR && mState.GetState() != -2 &&
@@ -1212,7 +1212,7 @@ void Manager2::Execute() {
                 mPlayers[id].mIsOwn = 1;
                 mPlayers[id].mAnsweredMask = 0;
                 mState = STATE_LOBBY;
-                MP::Manager2::Instance()->mUnk9978[1] = PLAYER_ID_NONE;
+                MP::Manager2::Instance()->mLobbyHostId = PLAYER_ID_NONE;
                 mPlayedMode = 0;
                 if (ManagerMP::Instance()->GetConnectType() == 1) {
                     SendRoomStatus();
@@ -1263,13 +1263,14 @@ void Manager2::Execute() {
             }
             if (ManagerMP::Instance()->GetConnectType() == 1) {
                 unsigned char hostId = ManagerMP::Instance()->GetHostId();
-                if (MP::Manager2::Instance()->mUnk9978[1] != PLAYER_ID_NONE && !ManagerMP::Instance()->IsGameServer()) {
-                    if (hostId != mUnk9978[1] || ManagerMP::Instance()->IsHost(player->mId) == 1) {
+                if (MP::Manager2::Instance()->mLobbyHostId != PLAYER_ID_NONE &&
+                    !ManagerMP::Instance()->IsGameServer()) {
+                    if (hostId != mLobbyHostId || ManagerMP::Instance()->IsHost(player->mId) == 1) {
                         SetError(160, 9);
                         break;
                     }
                 }
-                mUnk9978[1] = hostId;
+                mLobbyHostId = hostId;
             }
             if (mFrame % mLobbyUpdateTimer == 1 || ManagerMP::Instance()->GetConnectionState() == 13) {
                 if (player != 0) {
@@ -2130,7 +2131,7 @@ void Manager2::SendLobbyData(PlayerInfo* player, int type) {
     }
     data->mStage = mRule.mStage;
     data->mTimeLimit = mRule.mTimeLimit;
-    data->mUnk66 = mRule.mUnk5A0;
+    data->mPlayerNumber = mRule.mPlayerNumber;
     data->mLifeRule = mRule.mLifeRule;
     data->mCharaRule = mRule.mCharaRule;
     data->mType = type;
@@ -3335,7 +3336,7 @@ int Manager2::CreateGameTask() {
             player->mLoaded = 0;
             player->mPlayEnd = 0;
             player->mUnk0D0_00002000 = 0;
-            player->mUnk0D0_00001000 = 0;
+            player->mIsEndPhase = 0;
             if (player != own && player->mChara == 0) {
                 mSetupPlayer = player;
                 player->mChara = Chara<EnemyTask>::SetTask(gManager2, 700000 + player->mSetting.mChara);
@@ -4028,7 +4029,7 @@ void Manager2::UpdatePlay() {
 void Manager2::UpdateSync() {
     PlayerInfo* player = GetMyPlayerInfo();
     int phase = GameTask::instance_ != 0 ? GameTask::instance_->GetLocalFlag(251) : 0;
-    player->mUnk0D0_00001000 = phase == 3;
+    player->mIsEndPhase = phase == 3;
     int schedule = sSendSchedule[mFrame % (sizeof(sSendSchedule) / sizeof(sSendSchedule[0]))];
     if ((schedule & 2) == 2) {
         SendMoveData();
@@ -4174,7 +4175,7 @@ void Manager2::SendStatusData() {
         data->mDeathNum = own->mDeathNum;
         data->mAlive = !chara->mStatus.CheckCondition(CharaStatus::COND_DEAD);
         data->mUnk08_40 = own->mUnk0D0_00002000;
-        data->mUnk08_20 = own->mUnk0D0_00001000;
+        data->mIsEndPhase = own->mIsEndPhase;
         ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, MESSAGE_PLAYER_SYNC, data, 0);
     }
     for (int i = 0; i < (int)mPlayers.size(); i++) {
@@ -4696,13 +4697,13 @@ void Manager2::SetTimeLimit(int seconds, int send) {
     mRule.mTimeLimit = seconds;
 }
 
-void Manager2::fn_804EA6B4(signed char value, int send) {
+void Manager2::SetPlayerNumber(signed char value, int send) {
     if (send) {
         atn::net::Packet<ByteData> packet(MESSAGE_RULE_PLAYER_NUMBER);
         packet.GetData()->mValue = value;
         ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, MESSAGE_RULE_PLAYER_NUMBER, packet.GetData(), 0);
     }
-    mRule.mUnk5A0 = value;
+    mRule.mPlayerNumber = value;
 }
 
 void Manager2::SetScoreLimit(int score, int send) {
@@ -5208,8 +5209,8 @@ struct HitData : atn::net::FuncMessagePayload {
 // Message 0x1027: a gimmick changes its state.
 struct GimmickData : atn::net::FuncMessagePayload {
     unsigned int mGimmick;             // +0x00
-    int mUnk04;               // +0x04
-    int mUnk08;               // +0x08
+    int mUnk04;               // +0x04, ScriptParam::mUnk04
+    int mUnk08;               // +0x08, ScriptParam::mUnk08
     unsigned short mNo;       // +0x0C
     unsigned short mState;    // +0x0E
     atn::Vector3 mPosition;   // +0x10
@@ -5641,7 +5642,7 @@ void OnNetJoined(unsigned int id);
 void OnNetKick(unsigned int id);
 void OnNetClose(unsigned int id);
 void OnNetOpen(unsigned int id);
-void fn_804F30B4();
+void OnPlayerNumber();
 void OnSlots();
 void OnAnswer();
 void OnTeamRequest(PlayerInfo* player, unsigned int id);
@@ -5831,7 +5832,7 @@ int OnReceive(unsigned int id, const unsigned char* data, unsigned int size) {
             OnNetOpen(id);
             break;
         case FUNC_RULE_PLAYER_NUMBER:
-            fn_804F30B4();
+            OnPlayerNumber();
             break;
         case FUNC_BOT_ON_TEAM:
             OnSlots();
@@ -6005,7 +6006,7 @@ void OnStatusData(PlayerInfo* player) {
     player->mDefeatNum = data->mDefeatNum;
     player->mDeathNum = data->mDeathNum;
     player->mUnk0D0_00002000 = data->mUnk08_40;
-    player->mUnk0D0_00001000 = data->mUnk08_20;
+    player->mIsEndPhase = data->mIsEndPhase;
 }
 
 // A character fires a bullet.
@@ -6691,7 +6692,7 @@ void OnEnemySync() {
         player->mDefeatNum = data->mDefeatNum;
         player->mDeathNum = data->mDeathNum;
         player->mUnk0D0_00002000 = data->mUnk08_40;
-        player->mUnk0D0_00001000 = data->mUnk08_20;
+        player->mIsEndPhase = data->mIsEndPhase;
     } else {
         ListEntry* entry = &gManager2->mEntries[data->mId];
         CharaTask* chara = entry->mChara;
@@ -6874,14 +6875,15 @@ void OnNetOpen(unsigned int id) {
     atn::net::Manager::OnOpen(id, 0);
 }
 
-// Message 0x1033.
-void fn_804F30B4() {
+// Message 0x1033, MESSAGE_RULE_PLAYER_NUMBER.
+// 0x804F30B4, name descriptive.
+void OnPlayerNumber() {
     if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 ||
         ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
         return;
     }
     const signed char* data = (const signed char*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
-    gManager2->mRule.mUnk5A0 = *data;
+    gManager2->mRule.mPlayerNumber = *data;
 }
 
 // Message 0x1034.
@@ -7124,7 +7126,7 @@ void OnLobbyData(PlayerInfo* player, unsigned int id) {
         gManager2->mRule.mStage = data->mStage;
     }
     gManager2->mRule.mTimeLimit = data->mTimeLimit;
-    gManager2->mRule.mUnk5A0 = (signed char)data->mUnk66;
+    gManager2->mRule.mPlayerNumber = (signed char)data->mPlayerNumber;
     gManager2->mRule.mLifeRule = data->mLifeRule;
     gManager2->mGameMode = data->mMode;
     gManager2->SetComPlayerMax(data->mComPlayerMax);

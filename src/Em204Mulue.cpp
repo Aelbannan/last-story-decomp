@@ -1245,12 +1245,12 @@ void Em204Mulue::StartSpin() {
     mCtrlModeSub = CTRL_SUB_ATTACK;
     StartMotion(320, 1, 1.0f);
     if (mStaggerHitCount > 0) {
-        atn::EffectManager::instance_->mDirector.mUnk78 = 1;
-        atn::EffectManager::instance_->mDirector.mUnk7C = 1;
+        atn::EffectManager::instance_->mDirector.mFadeNear = 1;
+        atn::EffectManager::instance_->mDirector.mFadeFar = 1;
         atn::eff::nbEffGroup(this, 102);
         atn::EffectManager::instance_->PlayEfp(mSk008dEfp, &mModel, 1.0f);
-        atn::EffectManager::instance_->mDirector.mUnk78 = 0;
-        atn::EffectManager::instance_->mDirector.mUnk7C = 0;
+        atn::EffectManager::instance_->mDirector.mFadeNear = 0;
+        atn::EffectManager::instance_->mDirector.mFadeFar = 0;
         SetCapsuleEnable(0);
         wchar_t text[256];
         memset(text, 0, sizeof(text));
@@ -1266,12 +1266,12 @@ void Em204Mulue::StartSpinBack(int unused) {
     mCtrlModeSub = CTRL_SUB_ATTACK;
     StartMotion(320, 1, 1.0f);
     if (mStaggerHitCount > 0) {
-        atn::EffectManager::instance_->mDirector.mUnk78 = 1;
-        atn::EffectManager::instance_->mDirector.mUnk7C = 1;
+        atn::EffectManager::instance_->mDirector.mFadeNear = 1;
+        atn::EffectManager::instance_->mDirector.mFadeFar = 1;
         atn::eff::nbEffGroup(this, 102);
         atn::EffectManager::instance_->PlayEfp(mSk008dEfp, &mModel, 1.0f);
-        atn::EffectManager::instance_->mDirector.mUnk78 = 0;
-        atn::EffectManager::instance_->mDirector.mUnk7C = 0;
+        atn::EffectManager::instance_->mDirector.mFadeNear = 0;
+        atn::EffectManager::instance_->mDirector.mFadeFar = 0;
         SetCapsuleEnable(0);
         wchar_t text[256];
         memset(text, 0, sizeof(text));

@@ -106,7 +106,7 @@ Em101ElderZesya::Em101ElderZesya(atn::Task* parent, const gs::NpcSetPoint* point
       mHighJumpAttack(0), mBarrierTimer(0), mBarrierAppearing(0), mBarrierBreaking(0), mCameraActive(0),
       mCameraRequest(0), mCameraTarget(0.0f, 0.0f, 0.0f), mUnk1660(0), mRiseStartPosition(0.0f, 0.0f, 0.0f),
       mThunderPosition(0.0f, 0.0f, 0.0f), mChantPointIndex(0), mWarpPosition(0.0f, 0.0f, 0.0f), mWarpRotationY(0.0f),
-      mHighJumpAttackGoal(0.0f, 0.0f, 0.0f), mUnk16A4(0), mStopTimer(0), mUnk16AC(1), mWaitFrame(120),
+      mHighJumpAttackGoal(0.0f, 0.0f, 0.0f), mUnk16A4(0), mStopTimer(0), mAtFirstChantPoint(1), mWaitFrame(120),
       mAttackChanceFrame(9.0f), mDebugDisp(0) {
     mBarrierColor[0] = atn::Color(0.980392158f, 0.313725501f, 0.235294119f, 1.0f);
     mBarrierColor[1] = atn::Color(0.0784313753f, 0.117647059f, 0.941176474f, 1.0f);
@@ -114,7 +114,7 @@ Em101ElderZesya::Em101ElderZesya(atn::Task* parent, const gs::NpcSetPoint* point
     mBarrierColor[3] = atn::Color(0.235294119f, 0.392156869f, 0.274509817f, 1.0f);
     mBarrierColor[4] = atn::Color(0.90196079f, 0.823529422f, 0.196078435f, 1.0f);
     mBoss = 1;
-    mUnk12AA_08 = 1;
+    mIsHomingTarget = 1;
 
     Event::String path("database/chara/special/");
     Event::String name("db_em101_00_00.csv");
@@ -604,7 +604,7 @@ void Em101ElderZesya::SelectAction() {
         }
         mBossActPhase = 0;
         mGoNextChantPoint = 0;
-        mUnk16AC = 0;
+        mAtFirstChantPoint = 0;
     }
     atn::Vector3 target(mAIData.mTarget->GetPosition());
     float length = (target - mPosition).GetLength();

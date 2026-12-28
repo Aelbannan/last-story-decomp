@@ -464,15 +464,15 @@ int ColliTree::Collide3(ColliResult* entry, int count, Capsule* query, unsigned 
 void ColliTree::InitGrid(ColliVec* grid) {
     if (grid->mIsEnabled == 0) {
         grid->mIsEnabled = this;
-        grid->mOrigin = GetData()->mRoot->GetMin() + GetData()->GetPosition();
-        grid->mMax = GetData()->mRoot->GetMax() + GetData()->GetPosition();
+        grid->mOrigin = GetData()->mRoot->GetMin() + GetData()->GetCenter();
+        grid->mMax = GetData()->mRoot->GetMax() + GetData()->GetCenter();
         grid->mW = 20.0f;
         grid->mNum = (int)((grid->mMax.x - grid->mOrigin.x) / grid->mW) + 1;
     } else {
         Vector3 gridMin = grid->mOrigin;
         Vector3 gridMax = grid->mMax;
-        Vector3 min = GetData()->mRoot->GetMin() + GetData()->GetPosition();
-        Vector3 max = GetData()->mRoot->GetMax() + GetData()->GetPosition();
+        Vector3 min = GetData()->mRoot->GetMin() + GetData()->GetCenter();
+        Vector3 max = GetData()->mRoot->GetMax() + GetData()->GetCenter();
         MinVector(&grid->mOrigin, &gridMin, &min);
         MaxVector(&grid->mMax, &gridMax, &max);
         grid->mW = 20.0f;

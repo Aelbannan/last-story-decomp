@@ -198,7 +198,7 @@ int CharaPadData::GetKey(int id) const {
             }
             break;
         case 10:
-            return player.mUnk34 ? 33 : 14;
+            return player.mArcherChangesArmsInHide ? 33 : 14;
         case ACTION_REPLAY:
             return 15;
         case 12:
@@ -247,9 +247,9 @@ int CharaPadData::GetKey(int id) const {
         case ACTION_CHANGE_TARGET:
             return SetConfig::GetInstance()->GetController().mGatheringType == 0 ? 9 : 6;
         case ACTION_CANNONBALL_AIM:
-            return player.mUnk38 ? 4 : 33;
+            return player.mCannonballByButton ? 4 : 33;
         case ACTION_CANNONBALL_RELEASE:
-            return player.mUnk38 ? 5 : 4;
+            return player.mCannonballByButton ? 5 : 4;
         case 35:
             return 4;
         case ACTION_LOOK:
@@ -346,7 +346,7 @@ int CharaPadData::Press(int id) const {
             }
             break;
         case ACTION_CANNONBALL_AIM:
-            if (player.mUnk38) {
+            if (player.mCannonballByButton) {
                 if (!SetConfig::GetInstance()->IsAutoAttack() && !mLocked[0x16] && OnKey(GetAttackKey(), 1)) {
                     return 1;
                 }
@@ -358,7 +358,7 @@ int CharaPadData::Press(int id) const {
                 return value > 0.6f;
             }
         case ACTION_CANNONBALL_THROW:
-            if (player.mUnk38) {
+            if (player.mCannonballByButton) {
                 if (SetConfig::GetInstance()->IsAutoAttack()) {
                     return !OnKey(atn::Pad::KEY_4, 1);
                 }

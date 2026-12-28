@@ -183,7 +183,7 @@ public:
     void WriteEffCounts(std::basic_ostream<char, std::char_traits<char> >& stream) const;
 
     static EffectManager* GetInstance() { return instance_; }                // 0x800F7FA0
-    void fn_8031564C(int a) { mDirector.mUnk78 = a; }  // 0x8031564C, weak function, name unknown
+    void SetFadeNear(int a) { mDirector.mFadeNear = a; }  // 0x8031564C, weak function, name descriptive
     void SetStopInfoUpdate(int stop) { mStopInfoUpdate = stop; }  // 0x80373084, name descriptive, weak function
     void SetGroup(const void* key, int group) { eff::nbEffGroup(key, group); }  // 0x800F7FA8, name descriptive
     // Weak functions in the game, the names are descriptive.

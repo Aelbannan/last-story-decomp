@@ -457,10 +457,11 @@ public:
     const gs::Command* mAnswerCommand;                 // +0xAC, command after an answer
     int mFrame;                                        // +0xB0, frame counter
     int mWaitFrames;                                   // +0xB4, frames that the command has waited
-    int mUnkB8;                                        // +0xB8
+    int mUnkB8;                                        // +0xB8, work value of the command, mostly its step
     int mComFrame;                                     // +0xBC, frames of the current command
-    int mUnkC0;                                        // +0xC0
-    int mUnkC4;                                        // +0xC4
+    int mUnkC0;                                        // +0xC0, work value of the command: a duration, a kind of jump
+                                                       // or a saved flag
+    int mUnkC4;                                        // +0xC4, work value of the command: a label or a saved flag
     int mUnkC8;                                        // +0xC8, never used
     int mUnkCC;                                        // +0xCC, never used
     int mIsAIChanged;                                  // +0xD0

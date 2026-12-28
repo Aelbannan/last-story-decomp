@@ -293,7 +293,7 @@ public:
     // Inlined in 0x803EAC3C, the names are descriptive.
     CharaTask* GetSpeaker() const { return mSpeaker; }
     void SetSpeaker(CharaTask* speaker) { mSpeaker = speaker; }
-    float GetUnk1100() const { return mUnk1100; }  // inlined in 0x803F53E0, name descriptive
+    float GetRotateRingSize() const { return mRotateRingSize; }  // inlined in 0x803F53E0, name descriptive
     bool IsTownClosed() const { return mTownState == TOWN_CLOSED; }    // 0x803D6DE4, weak
     bool IsNewMap() const { return mNewMapType == NEW_MAP_SHOW; }      // 0x803D71A8, name descriptive, weak
     // Weak functions in the game, emitted in GameTask.cpp. The names are descriptive.
@@ -566,7 +566,8 @@ public:
     atn::D2A_Task* mCursor;                                   // +0x10F4
     atn::D2A_Task* mRotateRing;                               // +0x10F8
     int mIsRotateRingShown;                                   // +0x10FC, mRotateRing is shown in this frame
-    float mUnk1100;                                           // +0x1100
+    // Half height on the screen of the picture that AutomaticDoor draws in mRotateRing.
+    float mRotateRingSize;                                    // +0x1100
     atn::D2A_Task* mResultLvUp;                               // +0x1104
     atn::D2A_Task* mResultNewSkill;                           // +0x1108
     CharaTask* mResultChara;                                  // +0x110C, character of mResultParamOpen

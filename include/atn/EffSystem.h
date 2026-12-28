@@ -325,7 +325,7 @@ struct EfpInstance {
     Vector3 mSpeed;           // +0x78
     float mScale;             // +0x84
     NB_EFF_DIRECTOR* mDirector;  // +0x88
-    unsigned char mUnk8C;     // +0x8C
+    unsigned char mIsPaused;  // +0x8C: Update stops before the time goes on; only cleared
     int mKind;                // +0x90: like Emitter::mKind
 };
 
@@ -337,7 +337,7 @@ public:
         : mEmitterNum(0), mEmitters(0), mFreeEmitters(0), mUsedEmitters(0), mParticleNum(0), mParticles(0),
           mFreeParticles(0), mUsedParticles(0), mEfpNum(0), mEfps(0), mUnk28(0), mTime(0.0f), mUsedEmitterNum(0),
           mUsedParticleNum(0), mUnk54(0), mTrailNum(0), mVertexNum(0), mModelNum(0), mUsedLayers(0), mStepCount(0),
-          mKind(0), mDrawGroup(0), mBusy(0), mUnk78(0), mUnk7C(0) {}
+          mKind(0), mDrawGroup(0), mBusy(0), mFadeNear(0), mFadeFar(0) {}
 
     void Create(int emitterNum, int particleNum, int efpNum);       // 0x8022B850, name descriptive: creates the lists
     void CreateTrails(unsigned int num);                            // 0x8022BEAC, name descriptive: number of trails
@@ -413,8 +413,8 @@ public:
     int mKind;                 // +0x6C: for Emitter::mKind, set by EffectManager::SetKind
     int mDrawGroup;            // +0x70: for Emitter::mDrawGroup, 1 for the effects of the menus
     volatile int mBusy;        // +0x74: 1 while a function works on the lists of the effects
-    int mUnk78;                // +0x78: new emitters get flag 0x20
-    int mUnk7C;                // +0x7C: new emitters get flag 0x100
+    int mFadeNear;             // +0x78: new emitters get Emitter::FLAG_FADE_NEAR
+    int mFadeFar;              // +0x7C: new emitters get Emitter::FLAG_FADE_FAR
 };
 
 // 0x8022C3F0, name descriptive: removes what has ended and counts what is left

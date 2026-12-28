@@ -56,7 +56,7 @@ public:
     int mMem2First;  // +0x00: 0 normal heaps first, 1 MEM2 first
     int mDefaultAlign;  // +0x04, 0x20 if nothing else is set
     MEMAllocator mMem1Allocator;     // +0x008: for the SDK, allocates from MEM1. The names are descriptive.
-    MEMAllocator mUnk18;             // +0x018: the same again
+    MEMAllocator mMem1Allocator2;    // +0x018, the same again
     MEMAllocator mMem2Allocator;     // +0x028: allocates from MEM2
     SmallAllocator<8> mSma1;         // +0x038, "SMA1", in MEM1
     SmallAllocator<6> mSma2;         // +0x0C8, "SMA2", in MEM2

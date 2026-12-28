@@ -128,7 +128,7 @@ public:
     std::vector<PartsColli> mPartsColli;  // +0x1558
     atn::ColliCapsule mPartsCapsules[14];  // +0x1564, one for each element of mPartsColli
     std::vector<DamageColli> mDamageColli;  // +0x1A34
-    bool mUnk1A40;                     // +0x1A40, 0x802AC444
+    bool mBreakGimmicks;               // +0x1A40, breaks the gimmicks that it touches, always true
     int mCollisionOnOff;               // +0x1A44, debug label "CollisionOnOff"
     atn::Vector3 mWallSlashPosition;   // +0x1A48, 0x802ADDA8: place of the player at the start of the wall slash
     atn::EfpFile mAction12Efp;         // +0x1A54, constructed at 0x802AC44C

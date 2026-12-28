@@ -1056,7 +1056,7 @@ void BattleCharaTask::ControlSwordButtons(GameTask* task, int helpAction, int he
             mNextAttackTime--;
         }
         camera = &task->mCamera;
-        if (GetUnk12A4_08()) {
+        if (GetAttractHateCharging()) {
             mLookTarget = 0;
             mGuard = 0;
             canCharge = false;
@@ -1330,7 +1330,7 @@ void BattleCharaTask::ControlNormalButtons(GameTask* task, int, int) {
         mLookTarget = 0;
         return;
     }
-    if (mUnk12A4_08) {
+    if (mAttractHateCharging) {
         mLookTarget = 0;
         mGuardStance = 0;
     } else if (mCannonball != 0 || mInWater || mDragTarget != 0 || mCarriedChara != 0) {
@@ -1557,8 +1557,8 @@ void BattleCharaTask::CheckAttractHateButton() {
             mAttractChara = 0;
             mUnk14A8_08 = 1;
         }
-    } else if ((mAttractChara == 0 || !mAttractChara->mUnk12A4_08) && IsNormalMode(1) && mAttractHateWait <= 0 &&
-               mStatus.IsLearnedSkill(10, 0) && gManager2 == 0) {
+    } else if ((mAttractChara == 0 || !mAttractChara->mAttractHateCharging) && IsNormalMode(1) &&
+               mAttractHateWait <= 0 && mStatus.IsLearnedSkill(10, 0) && gManager2 == 0) {
         bool start = false;
         if (Config::instance_->mKeyInput.Press(CharaPadData::ACTION_ATTRACT_HATE) != 0) {
             start = true;
@@ -1631,7 +1631,7 @@ void BattleCharaTask::StartSkill(int skillId, int byButton, CharaTask* target, c
                     mIsAttackNext = 0;
                     mIsMultiAttack = 0;
                     mIsStrongAttack = 1;
-                    mUnk59F = 0;
+                    mIsGuardCounter = 0;
                     mAttackPowerRate = 1.0f;
                     SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlAttackLastOne(
                         this, direction, target, 9, db::GetSkill(226)));
@@ -1652,7 +1652,7 @@ void BattleCharaTask::StartSkill(int skillId, int byButton, CharaTask* target, c
                     mIsAttackNext = 0;
                     mIsMultiAttack = 0;
                     mIsStrongAttack = 1;
-                    mUnk59F = 0;
+                    mIsGuardCounter = 0;
                     mAttackPowerRate = 1.0f;
                     SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlAttackLastOne(
                         this, direction, target, type, db::GetSkill(226)));
@@ -1743,7 +1743,7 @@ void BattleCharaTask::StartSkill(int skillId, int byButton, CharaTask* target, c
         mRestHitNum = -1;
         mIsMultiAttack = 0;
         mIsAttackNext = 0;
-        mUnk59F = 1;
+        mIsGuardCounter = 1;
         if (mMainArms != 0) {
             mMainArms->VFunc04(atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 0, 200);
         }
@@ -2298,7 +2298,7 @@ void BattleCharaTask::AttackAITarget(int skillId) {
         mRestHitNum = -1;
         mIsMultiAttack = 0;
         mIsAttackNext = 0;
-        mUnk59F = 1;
+        mIsGuardCounter = 1;
         if (mMainArms != 0) {
             mMainArms->VFunc04(atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 0, 200);
         }

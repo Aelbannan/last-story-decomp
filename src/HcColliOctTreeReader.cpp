@@ -14,7 +14,7 @@ inline void HcColliOctTreeReader::SwapTree(HC_COLLI_OCT_TREE_IMAGE* tree) {
     WriteSwapped(tree->mUnk00, &tree->mUnk00);
     WriteSwapped(tree->mUnk04, &tree->mUnk04);
     for (int i = 0; i < 3; i++) {
-        WriteSwapped(tree->mUnk08[i], &tree->mUnk08[i]);
+        WriteSwapped(tree->mCenter[i], &tree->mCenter[i]);
     }
     if (mIsOffsetSwapped != 0) {
         WriteSwapped(tree->mRoot, &tree->mRoot);

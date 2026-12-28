@@ -389,7 +389,7 @@ public:
     int mUnk55B0;                           // +0x55B0, only cleared
     const db::SkillBase* mReplaySkill;      // +0x55B4, skill whose sound is played (0x80373E30)
     int mBattleViewButtonTime;              // +0x55B8
-    int mUnk55BC;                           // +0x55BC
+    int mUnk55BC;                           // +0x55BC, counted down in each frame; nothing starts it
     float mSavedFrameStep;                  // +0x55C0, not set by the constructor
     atn::RenderConfig::ColorMatrix mSavedColorMatrix;  // +0x55C4, saved value of atn::RenderConfig (0x803731E8)
     int mReplayHitFrame;                      // +0x5614, not set by the constructor
@@ -415,7 +415,7 @@ public:
     int mUpdateCamera;                      // +0x5664, 1
     int mIsArenaReturn;                     // +0x5668, the friend of type 1 is placed at the point 9020
     int mGameOverRequest;                   // +0x566C
-    int mUnk5670;                           // +0x5670
+    int mUnk5670;                           // +0x5670, value of the global flag 12 after a change of the map, always 0
     int mChargeEnabled;                     // +0x5674, 1
     unsigned char mUnk5678[4];              // +0x5678, never used
     NewCampTask* mCampTask;                 // +0x567C, created by 0x8052A88C

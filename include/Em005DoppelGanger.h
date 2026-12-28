@@ -78,7 +78,7 @@ public:
     atn::LH_Binary mParamFile;      // +0x1508, constructed at 0x80250AA8
     int mUnk1510;                   // +0x1510, 0x80250AF0, only set by the constructor
     int mUnk1514;                   // +0x1514, 0x80250AF4, only cleared
-    int mUnk1518;                   // +0x1518, 0x80250AF8
+    int mAfterCounterRequest;       // +0x1518, the next action is ACTION_MODE_AFTER_COUNTER; nothing sets it
     int mIsFirstFrame;              // +0x151C, 0x80250ADC
     int mSwapHitCount;              // +0x1520, 0x80250AFC: falls since the last swap of the places
     int mSwapHitMax;                // +0x1524, 0x80250AE4

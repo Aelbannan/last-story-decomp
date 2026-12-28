@@ -21,8 +21,8 @@ public:
     struct Blade {
         Blade() : mUnk00(0), mUnk04(0) {}
 
-        atn::ModelInstance* mUnk00;  // +0x00
-        atn::ModelInstance* mUnk04;  // +0x04
+        atn::ModelInstance* mUnk00;  // +0x00, the building; its position is used
+        atn::ModelInstance* mUnk04;  // +0x04, the same building; its matrix is used
     };
 
     PassBoard(atn::Task* parent, int id, int no);  // inlined in SetTask

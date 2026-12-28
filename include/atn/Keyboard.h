@@ -39,11 +39,11 @@ public:
         }
         return result;
     }
-    // The same for mUnk09C, inlined in 0x80014A5C; the name is descriptive.
+    // The same for mRepeat, inlined in 0x80014A5C; the name is descriptive.
     bool Repeat(Port port, unsigned short key) const {
         bool result = false;
         if (mActive != 0) {
-            if (CheckKeyState(mUnk09C[port], key) != 0) {
+            if (CheckKeyState(mRepeat[port], key) != 0) {
                 result = true;
             }
         }
@@ -56,7 +56,7 @@ public:
     KeyState mOn[2];                // +0x000, held; only the first is used (0x804D00DC), the number follows from the
                                     // offset of mPress
     KeyState mPress[PORT_MAX];      // +0x034
-    KeyState mUnk09C[PORT_MAX];     // +0x09C, used by the debug menu (0x80088E58)
+    KeyState mRepeat[PORT_MAX];     // +0x09C, name descriptive, used by the debug menu (0x80088E58)
     // +0x104, never used. The load of mActive in Press, which is const, shows that the class has a mutable member; that
     // it is in this part is a guess.
     mutable unsigned char mUnk104[0xC8C];  // never used

@@ -457,8 +457,8 @@ void PopupTask::Draw() {
         }
 
         wchar_t buffer[32];
-        if (text->mUnk18 != 0) {
-            color = text->mUnk18 > 0 ? 0x7FFF7F : 0xFF0000;
+        if (text->mLevelChange != 0) {
+            color = text->mLevelChange > 0 ? 0x7FFF7F : 0xFF0000;
             color |= alpha;
             atn::swprintf(buffer, gGameTextList->GetText(ID_POPUP_LV_RECOVER));
             float width = atn::Font::instance_->GetFontSizeUnicode(size, buffer, true, 1, 0.0f);

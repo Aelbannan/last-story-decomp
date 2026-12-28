@@ -48,7 +48,7 @@ int ControlAttractHateCharge::Execute() {
             Config* config = Config::instance_;
             const HateParam* param = GetHateParam(config->mAttractHate.mParamIndex);
             atn::SE::Play(sChargeSe[1], mOwner->GetPosition(), 1.0f, 0, -1);
-            mOwner->mUnk12A4_08 = 0;
+            mOwner->mAttractHateCharging = 0;
             if (param->mBaseHateNear > 0) {
                 CharaTask::AttractHateParam hateParam;
                 hateParam.mUnk00 = 1.0f;

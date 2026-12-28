@@ -166,7 +166,7 @@ Em101LittleZesya::Em101LittleZesya(atn::Task* parent, const gs::NpcSetPoint* poi
       mAfterWarpAction(0), mWarpPosition(0.0f, 0.0f, 0.0f), mWarpRotationY(0.0f), mUnk155C(0.0f), mUnk1560(0.0f),
       mUnk1564(0.0f), mRecoverRate(0.05f), mWaitFrame(90), mAttackChanceFrame(9.0f), mDebugDisp(0) {
     mBoss = 1;
-    mUnk12AA_08 = 1;
+    mIsHomingTarget = 1;
     Event::String path("database/chara/special/");
     Event::String name("db_em101_01_00.csv");
     atn::Csv csv(point->mUserData, strlen(point->mUserData));
@@ -350,7 +350,7 @@ void Em101LittleZesya::SelectAction() {
     float range = mNormalAttack->mEffect.mRange + mStatus.mBaseParam.mRange;
     mAttackWaitTime = mStatus.IsSlow() ? 150 : 50;
     mLightSwordWaitTime = mStatus.IsSlow() ? 240 : 80;
-    if (mElder->IsUnk16AC() == false) {
+    if (mElder->HasLeftFirstChantPoint() == false) {
         if (mActionTimer > mLightSwordWaitTime) {
             StartShot();
         }

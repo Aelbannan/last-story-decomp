@@ -1833,7 +1833,7 @@ void GameCamera::UpdateChant(const CharaTask* player) {
     atn::Vector3 target = mCamera.GetTarget();
     atn::Vector3 up = mCamera.GetUpVector();
     atn::Vector3 aim = player->GetSkillTargetPosition();
-    if (!Config::Order()->mUnk040) {
+    if (!Config::Order()->mFloatInChant) {
         aim = (player->GetSkillTargetPosition() + player->mPosition) * 0.5f;
     }
     if (player->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
@@ -2620,7 +2620,7 @@ void GameCamera::StartChant(const CharaTask* player) {
 
     const atn::Vector3& up = mCamera.GetUpVector();
     atn::Vector3 center = player->GetSkillTargetPosition();
-    if (!Config::Order()->mUnk040) {
+    if (!Config::Order()->mFloatInChant) {
         center = (player->GetSkillTargetPosition() + player->mPosition) * 0.5f;
     }
     atn::Vector3 target = center;

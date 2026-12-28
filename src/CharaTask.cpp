@@ -221,13 +221,14 @@ CharaTask::CharaTask(atn::Task* parent, int type, int charaId)
     : atn::Task(parent), mType(type), mUnk4C(type), mCharaId(charaId), mScriptID(0), mParam(0), mIdTable(0),
       mAITable(0), mVoiceTable(0), mUnique(0), mMotionSet(db::GetMotionIdFromMotionName),
       mMotionSetEx(db::GetMotionIdFromMotionName), mLoadState(0), mModel(0x800504, GetMotionNum(parent, charaId)),
-      mUnk480(0), mWaitMotionNo(2), mPresetMotionSpeedRatio(1.0f), mPrevMotion(0), mPrevMotionFrame(-1.0f),
+      mMaterialSet(0), mWaitMotionNo(2), mPresetMotionSpeedRatio(1.0f), mPrevMotion(0), mPrevMotionFrame(-1.0f),
       mNeckNodeNo(-1), mPosition(0.0f, 0.0f, 0.0f), mRotation(0.0f, 0.0f, 0.0f), mScale(1.0f, 1.0f, 1.0f),
       mCharaFlags(0), mSavedPosition(0.0f, 0.0f, 0.0f), mCtrlMode(CONTROL_MODE_NONE), mCtrlModeSub(CTRL_SUB_SWAT_TURN),
       mPrevCtrlMode(CONTROL_MODE_NONE), mMoveSpeed(1.0f), mTurnRate(1.0f / 6.0f), mInertia(0.0f),
       mVelocity(0.0f, 0.0f, 0.0f), mTurnTwist(0.0f), mLeanTwist(0.0f), mWallPushBack(0.0f),
       mActionMode(ACTION_MODE_NORMAL), mHitId(0), mRestHitNum(0), mHitCount(0), mIsAttackNext(0), mIsMultiAttack(0),
-      mIsStrongAttack(0), mUnk59F(0), mAttackPowerRate(1.0f), mNoCollisionCount(0), mFallCount(0), mFloorAttribute(-1),
+      mIsStrongAttack(0), mIsGuardCounter(0), mAttackPowerRate(1.0f), mNoCollisionCount(0), mFallCount(0),
+      mFloorAttribute(-1),
       mSkill(0), mPrevSkill(0), mShootWait(0), mShootWaitMax(1), mMainArms(0), mSubArms(0), mArmsNo(-1), mTempArms(0),
       mTempSubArms(0), mVisibleParts(-1), mPushVelocity(0.0f, 0.0f, 0.0f), mMissingMotionFlags(0),
       mHideDirection(0.0f, 0.0f, 0.0f), mHideStartNo(0), mHideEndNo(0), mHideEdgeKind(4), mHideSide(0), mHideFrame(0),
@@ -237,14 +238,16 @@ CharaTask::CharaTask(atn::Task* parent, int type, int charaId)
       mReloadTime(0), mShootCount(0), mChantFrame(0.0f), mChantTime(0.0f), mLookTarget(0), mLockOnTarget(0),
       mComboAttacker(0), mComboTime(0), mComboCount(0), mAttackedMax(1), mTargetedNum(0), mCannonball(0),
       mMotionMoveFlags(0), mSkillEffectScale(1.0f), mSurroundWait(0), mHide(0), mHideLow(0), mHideForward(1),
-      mAttractHate(0), mUnk12A4_08(0), mInactive(0), mSightEnabled(1), mEventStone(0), mBoss(0), mNoMagicCircle(0),
+      mAttractHate(0), mAttractHateCharging(0), mInactive(0), mSightEnabled(1), mEventStone(0), mBoss(0),
+      mNoMagicCircle(0),
       mScreenColored(0), mSavedColorMatrixEnabled(0), mModelEfpPlaying(0), mPlayerEfpPlaying(1), mIsRevivable(1),
       mDeadDone(0), mMovedAfterHideSide(1), mVaryCollisionRadius(1), mNoCollision(0), mCarried(0), mSurrounded(0),
       mUnk12A6_02(0), mTimedDissolve(0), mSkipBlend(0), mCrouch(0), mGuard(0), mGuardStance(0), mInWater(0), mRemote(0),
       mNetMoved(0), mAutoClimb(0), mCircleCombo(0), mCircleDamageUp(0), mHasBodyDamageSphere(0), mWaterEffectPlaying(0),
       mHairBackControl(0), mNoBackHairControl(0), mUseMapBrightness(0), mAiming(0), mUnk12A9_80(0), mReleaseTextures(0),
       mTempArmsLoading(0), mTexturesLoaded(1), mCurseEffectPlaying(0), mHasCrossbow(0), mProvoking(0),
-      mAllowMagicCircle(0), mPathEnabled(1), mDrawCountDown(0), mUseMotionCallback(0), mUnk12AA_08(0), mIsFirstMagic(1),
+      mAllowMagicCircle(0), mPathEnabled(1), mDrawCountDown(0), mUseMotionCallback(0), mIsHomingTarget(0),
+      mIsFirstMagic(1),
       mSwallowed(0), mHasChanted(0), mMapEfpEnabled(1), mNoDirectionTarget(0), mNoSubArmsTurn(0), mNoDetect(0),
       mNoCull(0), mForceCrouch(0), mTransparent(0), mIgnoreCharaColli(0), mRandomMotionType(2), mRandomMotionCount(0),
       mRandomMotionInterval(100), mUpperRandomMotionInterval(100), mUpperRandomMotion(-1), mWaitOffset(0), mUnk12C4(0),
@@ -341,7 +344,7 @@ CharaTask::~CharaTask() {
         delete mProtectors[i];
     }
     mProtectors.clear();
-    delete mUnk480;
+    delete mMaterialSet;
     delete mUnk1394;
 }
 
@@ -851,7 +854,7 @@ void CharaTask::ControlAction() {
         mRemote) {
         rotation = mRotation;
     } else if (mCtrlMode == CONTROL_MODE_PLAYER) {
-        if (IsControlLocked() || mCrouch || GetUnk12A4_08()) {
+        if (IsControlLocked() || mCrouch || GetAttractHateCharging()) {
             rotation = mRotation;
         } else {
             length = GetStickLength();
@@ -2817,7 +2820,7 @@ void CharaTask::ControlMotion() {
     if (IsCaughtByThread()) {
         return;
     }
-    if (GetUnk12A4_08()) {
+    if (GetAttractHateCharging()) {
         return;
     }
     if ((mCharaFlags & CHARA_FLAG_STEEP) == CHARA_FLAG_STEEP) {
@@ -5781,7 +5784,7 @@ void CharaTask::Damaged(AttackInfo& info, int unused) {
 }
 
 bool CharaTask::ChangesArmsInHide() const {
-    if (mType == TYPE_PLAYER && Config::instance_->mPlayer.mUnk34 != 0 &&
+    if (mType == TYPE_PLAYER && Config::instance_->mPlayer.mArcherChangesArmsInHide != 0 &&
         mParam->mJobType == CharaParam::JOB_TYPE_ARCHER) {
         return true;
     }
@@ -6728,7 +6731,7 @@ void CharaTask::StartAttackTo(const db::Skill* skill, const atn::Vector3& target
                               int forceJump, int byButton, const CharaTask* chara) {
     mIsMultiAttack = 0;
     mIsAttackNext = 0;
-    mUnk59F = 0;
+    mIsGuardCounter = 0;
     if (skill != 0) {
         SetSkill(skill);
     } else {
@@ -6797,7 +6800,7 @@ void CharaTask::StartAttackTo(const db::Skill* skill, const atn::Vector3& target
 void CharaTask::StartAttackNext(const db::Skill* skill, const atn::Vector3& target, float distance) {
     mIsMultiAttack = 0;
     mIsAttackNext = 1;
-    mUnk59F = 0;
+    mIsGuardCounter = 0;
     if (skill != 0) {
         SetSkill(skill);
     } else {
@@ -6820,7 +6823,7 @@ void CharaTask::StartAttackNext(const db::Skill* skill, const atn::Vector3& targ
 void CharaTask::StartMultiAttack(const db::Skill* skill, const atn::Vector3& target, float distance) {
     mIsMultiAttack = 1;
     mIsAttackNext = 0;
-    mUnk59F = 0;
+    mIsGuardCounter = 0;
     if (skill != 0) {
         SetSkill(skill);
     } else {
@@ -6843,7 +6846,7 @@ void CharaTask::StartMultiAttack(const db::Skill* skill, const atn::Vector3& tar
 void CharaTask::StartSideWallAttack(const db::Skill* skill, const atn::Vector3& target, float distance) {
     mIsMultiAttack = 1;
     mIsAttackNext = 0;
-    mUnk59F = 0;
+    mIsGuardCounter = 0;
     if (skill != 0) {
         SetSkill(skill);
     } else {
@@ -6866,7 +6869,7 @@ void CharaTask::StartSideWallAttack(const db::Skill* skill, const atn::Vector3& 
 void CharaTask::StartSwapAttack(const db::Skill* skill, CharaTask* target) {
     mIsMultiAttack = 0;
     mIsAttackNext = 0;
-    mUnk59F = 0;
+    mIsGuardCounter = 0;
     if (skill != 0) {
         SetSkill(skill);
     } else {
@@ -7427,7 +7430,7 @@ void CharaTask::StartAttractHate(const AttractHateParam& param) {
     mAttractHateParam = param;
     mAttractHateParam.mStartTime = GameTask::instance_ != 0 ? GameTask::instance_->mPlayTime : 0;
     mAttractHate = 1;
-    mUnk12A4_08 = 0;
+    mAttractHateCharging = 0;
     BattleTask::instance_->PlayAttractHateEfp(this, &mModel);
     mStatus.mUnk20 = mAttractHateParam.mUnk00;
     mStatus.mUnk24 = mAttractHateParam.mUnk00;
@@ -7485,7 +7488,7 @@ void CharaTask::EndAttractHate(int playEffect) {
         ResetControl(0, 0, 0);
     }
     mAttractHate = 0;
-    mUnk12A4_08 = 0;
+    mAttractHateCharging = 0;
     mStatus.mUnk20 = 0.0f;
     mStatus.mUnk24 = 0.0f;
     mStatus.mExplosion = 0.0f;
@@ -10149,7 +10152,7 @@ bool CharaTask::HasWeakPoint(wchar_t* name) const {
 
 // 0x8017B16C
 bool CharaTask::ChangesArmsInHideSecond() const {
-    if (mType == TYPE_PLAYER && Config::instance_->mPlayer.mUnk34 != 0 &&
+    if (mType == TYPE_PLAYER && Config::instance_->mPlayer.mArcherChangesArmsInHide != 0 &&
         mParam->mJobType == CharaParam::JOB_TYPE_ARCHER) {
         return true;
     }

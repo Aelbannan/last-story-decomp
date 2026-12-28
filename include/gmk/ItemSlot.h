@@ -98,7 +98,7 @@ public:
     atn::static_string<32, wchar_t> mText[3];  // +0x2C, texts of the slot, the second one is that of the item
     unsigned int mHasSlot : 1;                 // +0xEC, 1: with the slot
     unsigned int mShowName : 1;                // 1: show the name of the item
-    unsigned int mUnkEC_20 : 1;                // 1
+    unsigned int mUnkEC_20 : 1;                // 1, 0 for DropItem: the rare layout only in the first 30 frames
     unsigned int mAutoShowItem : 1;            // 1
     unsigned int mEnableRare : 1;              // 1
     unsigned int mShowRareWaiting : 1;         // 0

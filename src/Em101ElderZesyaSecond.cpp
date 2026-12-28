@@ -79,7 +79,7 @@ Em101ElderZesyaSecond::Em101ElderZesyaSecond(atn::Task* parent, const gs::NpcSet
     mEfp->LoadRequest("ef_bu013.efp");
     mSkillIds[0] = 1510;
     mSkillIds[1] = 1514;
-    mUnk12AA_08 = 1;
+    mIsHomingTarget = 1;
     mNoSubArmsTurn = 1;
 }
 

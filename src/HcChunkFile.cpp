@@ -51,9 +51,9 @@ inline void HcChunkFile::RelocateSwapped() {
                                                    offsetof(ChunkFileHeader, mDirectory));
     mRelocation = (ChunkRelocation*)GetSwappedTarget((char*)mDirectory, mDirectory->mRelocation,
                                                      offsetof(ChunkDirectory, mRelocation));
-    mUnk18 = (unsigned int*)GetSwappedTarget((char*)mRelocation, mRelocation->mUnk04,
-                                             offsetof(ChunkRelocation, mUnk04));
-    mUnk1C = GetSwappedTarget((char*)mUnk18, *mUnk18);
+    mDataOffset = (unsigned int*)GetSwappedTarget((char*)mRelocation, mRelocation->mDataOffset,
+                                                  offsetof(ChunkRelocation, mDataOffset));
+    mData = GetSwappedTarget((char*)mDataOffset, *mDataOffset);
     RelocateSwappedPointers(mRelocation);
 }
 
@@ -65,8 +65,8 @@ HcChunkFile::HcChunkFile(char* buffer, unsigned int magic)
       mHeader((ChunkFileHeader*)buffer),
       mDirectory(0),
       mRelocation(0),
-      mUnk18(0),
-      mUnk1C(0) {
+      mDataOffset(0),
+      mData(0) {
     ByteOrder order = GetByteOrder(mHeader->mMagic, mMagic);
     if ((IsLittleEndian() && order == ORDER_LITTLE) || (IsBigEndian() && order == ORDER_BIG)) {
         mDirectory = (ChunkDirectory*)GetTarget((char*)mHeader, mHeader->mDirectory,
@@ -74,8 +74,9 @@ HcChunkFile::HcChunkFile(char* buffer, unsigned int magic)
         mRelocation =
             (ChunkRelocation*)GetTarget((char*)mDirectory, mDirectory->mRelocation,
                                         offsetof(ChunkDirectory, mRelocation));
-        mUnk18 = (unsigned int*)GetTarget((char*)mRelocation, mRelocation->mUnk04, offsetof(ChunkRelocation, mUnk04));
-        mUnk1C = GetTarget((char*)mUnk18, *mUnk18);
+        mDataOffset = (unsigned int*)GetTarget((char*)mRelocation, mRelocation->mDataOffset,
+                                               offsetof(ChunkRelocation, mDataOffset));
+        mData = GetTarget((char*)mDataOffset, *mDataOffset);
         unsigned int* offset = mRelocation->mOffsets;
         unsigned int num = mRelocation->mNum;
         for (unsigned int i = 0; i < num; i++, offset++) {
@@ -89,8 +90,8 @@ HcChunkFile::HcChunkFile(char* buffer, unsigned int magic)
         mIsSwapped = 1;
         RelocateSwapped();
         WriteSwapped(mHeader->mMagic, &mHeader->mMagic);
-        WriteSwapped(mHeader->mUnk04[0], &mHeader->mUnk04[0]);
-        WriteSwapped(mHeader->mUnk04[1], &mHeader->mUnk04[1]);
+        WriteSwapped(mHeader->mUnk04, &mHeader->mUnk04);
+        WriteSwapped(mHeader->mFileSize, &mHeader->mFileSize);
         WriteSwapped(mHeader->mFlags, &mHeader->mFlags);
         WriteSwapped(mHeader->mUnk10, &mHeader->mUnk10);
         WriteSwapped(mHeader->mDirectory, &mHeader->mDirectory);
@@ -103,7 +104,7 @@ HcChunkFile::HcChunkFile(char* buffer, unsigned int magic)
             WriteSwapped(entry->mId, &entry->mId);
             WriteSwapped(entry->mSize, &entry->mSize);
         }
-        WriteSwapped(*mUnk18, mUnk18);
+        WriteSwapped(*mDataOffset, mDataOffset);
         mIsValid = 1;
     }
 }

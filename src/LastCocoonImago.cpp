@@ -262,7 +262,7 @@ inline void LastCocoonImago::ControlLockOn() {
 
 LastCocoonImago::LastCocoonImago(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mTarget(0), mActionState(0), mActionTimer(0), mUnk14C4(0), mAttackCount(5),
-      mTargetSphereIndex(1), mMarkType(1), mMarkAimed(0), mIsSecondPhase(0), mUnk18F0(0), mGimmick28120(0),
+      mTargetSphereIndex(1), mMarkType(1), mMarkAimed(0), mIsSecondPhase(0), mUseJumpAttack(0), mGimmick28120(0),
       mGlowTimer(0), mFallenIntoHole(false), mDebugDisp(0), mUnk1988(40.0f) {
     mBoss = 1;
     Event::String path("database/chara/special/");
@@ -763,7 +763,7 @@ void LastCocoonImago::SelectAction() {
         if (mFallenIntoHole) {
             StartThrow();
         } else if (mIsSecondPhase != 0) {
-            if (mUnk18F0 != 0) {
+            if (mUseJumpAttack != 0) {
                 StartJumpAttack(atn::GetFront(mRotation));
                 SetFlagOnce(210);
             } else {

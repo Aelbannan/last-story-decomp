@@ -111,7 +111,7 @@ struct PendingMessage {
 // Member names without a source in their comment are descriptive.
 struct MatchRule {
     MatchRule()
-        : mStage(10), mPlayStage(0), mTimeLimit(300), mScoreLimit(50), mRandom(0), mHostId(-1), mUnk5A0(6),
+        : mStage(10), mPlayStage(0), mTimeLimit(300), mScoreLimit(50), mRandom(0), mHostId(-1), mPlayerNumber(6),
           mLifeRule(0), mIsDecided(0), mUseHealer(1), mCharaRule(0) {
         memset(mStartPoints, 0, sizeof(mStartPoints));
         memset(mItemIndices, 0, sizeof(mItemIndices));
@@ -127,7 +127,7 @@ struct MatchRule {
     int mItemIndices[3];       // +0x30
     int mRandom;               // +0x3C
     int mHostId;               // +0x40
-    int mUnk5A0;               // +0x44
+    int mPlayerNumber;         // +0x44, number of players, set by MESSAGE_RULE_PLAYER_NUMBER
     int mComPlayerMax;         // +0x48
     int mLifeRule;             // +0x4C, 1 to 5: 5 to 1 lives, 0: no limit; its last byte shows the levels on the screen
                                // (0x803D022C)
@@ -304,14 +304,14 @@ struct PlayerInfo : CharaSlot {
         struct {
             unsigned int mValid : 1;
             unsigned int mIsOwn : 1;  // the player of this console
-            unsigned int mUnk0D0_20000000 : 1;
+            unsigned int mUnk0D0_20000000 : 1;  // "C" of the debug text; only cleared
             unsigned int mReady : 1;
             unsigned int mLoaded : 1;
             unsigned int mPlayEnd : 1;
             unsigned int mTeam : 4;
             unsigned int mLevel : 8;  // the debug text calls it "Level"
-            unsigned int mUnk0D0_00002000 : 1;
-            unsigned int mUnk0D0_00001000 : 1;
+            unsigned int mUnk0D0_00002000 : 1;  // always 0, only sent
+            unsigned int mIsEndPhase : 1;  // the local flag 251 is 3: the own match has ended; only sent
             unsigned int mLobbyState : 2;  // 2: none, 1: chooses a character, 0: has left the lobby for the match
             unsigned int mMapVote : 4;    // map wanted by the player (0x804BED2C)
             unsigned int mMapNumber : 4;  // map chosen by the host (0x804C2610)
@@ -498,7 +498,7 @@ public:
     void SetStage(int stage, int send);  // 0x804EA538, name descriptive
     int GetStageNum(int mode);  // 0x804EA5E0, name descriptive
     void SetTimeLimit(int seconds, int send);  // 0x804EA60C, name descriptive
-    void fn_804EA6B4(signed char value, int send);
+    void SetPlayerNumber(signed char value, int send);  // 0x804EA6B4, name descriptive, after the message
     void SetScoreLimit(int score, int send);  // 0x804EA760, name descriptive
     void SetLifeRule(int lifeRule, int send);  // 0x804EA814, name descriptive: sets mLifeRule and sends it
     void EndOwnPlay(int pause);  // 0x804EA8BC, name descriptive: ends the match for the own player
@@ -794,7 +794,7 @@ public:
     int mStartWait;                           // +0x0558
     MatchRule mRule;                          // +0x055C
     s64 mStartTime;                           // +0x05B8, OSGetTime at the start of the match
-    int mUnk5C0;                              // +0x05C0
+    int mUnk5C0;                              // +0x05C0, always 1, only in a debug text
     int mRespawnTime;                         // +0x05C4, "Respawn time"
     float GetCharaSpeedInterpK() const { return mCharaSpeedInterpK; }  // the name is descriptive
     float mCharaSpeedInterpK;                 // +0x05C8, "CharaSpeedInterpK"
@@ -841,8 +841,10 @@ public:
     atn::Task* mBackgroundMap;                                         // +0x9770
     atn::Camera mCamera;                      // +0x9774
     atn::EfpFile mMenuEfp;                    // +0x9968
-    atn::Task* mUnk9974;                                               // +0x9974
-    unsigned char mUnk9978[2];                // +0x9978
+    atn::Task* mUnk9974;                                               // +0x9974, deleted with the menus; never created
+    unsigned char mStatusTextSent;            // +0x9978, the status text was sent after the connection was made
+    unsigned char mLobbyHostId;               // +0x9979, the host that was seen last in the lobby; error 160 if it
+                                              // changes
     unsigned char mHostId;                    // +0x997A
     int mMustMakeResult;                      // +0x997C
     int mResultPrepared;                      // +0x9980

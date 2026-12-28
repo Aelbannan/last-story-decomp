@@ -337,11 +337,11 @@ int EffectManager::PlayEfp(const EfpFile& efp, const ModelBase* model, const Mod
     info.mKey = eff::GetKey();
     info.mGroup = eff::GetGroup();
     info.mFlags = mInfoFlags;
-    if (mDirector.mUnk78 != 0) {
-        info.mFlags |= 0x20;
+    if (mDirector.mFadeNear != 0) {
+        info.mFlags |= eff::Emitter::FLAG_FADE_NEAR;
     }
-    if (mDirector.mUnk7C != 0) {
-        info.mFlags |= 0x100;
+    if (mDirector.mFadeFar != 0) {
+        info.mFlags |= eff::Emitter::FLAG_FADE_FAR;
     }
     if (instance != 0) {
         info.mInstance = instance;

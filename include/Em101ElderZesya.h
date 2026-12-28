@@ -94,8 +94,8 @@ public:
     void FindHighJumpPosition();  // 0x802598DC, name descriptive: looks for the destination of the high jump attack
     void SetBarrierState(int index, int state);  // 0x80259AB4, name descriptive: changes the state of a barrier
 
-    // Inlined at 0x8025DA0C; the name is unknown.
-    bool IsUnk16AC() const { return mUnk16AC == 0; }
+    // Inlined at 0x8025DA0C, the name is descriptive.
+    bool HasLeftFirstChantPoint() const { return mAtFirstChantPoint == 0; }
 
     int mQueryStep;                                        // +0x14B0, step of Query
     atn::LH_Binary mParamFile;                             // +0x14B4, constructed at 0x802558F0
@@ -143,7 +143,7 @@ public:
     Em101LittleZesya* mLittle;                             // +0x16A0, "LittleID"
     int mUnk16A4;                                          // +0x16A4, frames since the start, never read
     int mStopTimer;                                        // +0x16A8, frames until the actions are stopped
-    int mUnk16AC;                                          // +0x16AC, 0x80255A38
+    int mAtFirstChantPoint;                                // +0x16AC, 1 until it goes to another point for the chant
     int mWaitFrame;                                        // +0x16B0, debug label "WaitFrame"
     float mAttackChanceFrame;                              // +0x16B4, debug label "AttackChanceFrame"
     atn::MindowsScopePtr mMindows;                         // +0x16B8, destroyed at 0x8025605C

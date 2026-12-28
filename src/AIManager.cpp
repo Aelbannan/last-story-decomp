@@ -642,7 +642,7 @@ int AIManager::GetRandomMovePoint(int area, boost::function<bool(const gs::MoveP
 
 void AIManager::ClearTargets() {
     mTargets.clear();
-    mUnk458.Clear();
+    mMagicCircleTarget.Clear();
     mCharaTargets.clear();
     if (PlayerManager::instance_ != 0) {
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
@@ -1043,12 +1043,12 @@ void AIManager::UpdateTargets() {
     if (mUnk424.mType != 4 && mUnk424.mTime >= 0 && --mUnk424.mTime < 0) {
         mUnk424.Clear();
     }
-    if (mUnk458.mType != 4) {
-        SkillEffect* effect = mUnk458.mSkillEffect;
+    if (mMagicCircleTarget.mType != 4) {
+        SkillEffect* effect = mMagicCircleTarget.mSkillEffect;
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             player->MoveToMagicCircle(effect);
         }
-        mUnk458.Clear();
+        mMagicCircleTarget.Clear();
     }
 
     target = mCharaTargets.begin();

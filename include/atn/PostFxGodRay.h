@@ -25,7 +25,7 @@ public:
     Color mColor;                           // +0x28: approaches the color of the settings, cleared for each map
                                             // (0x8049ED90)
     Texture mDofDepthRamp;                  // +0x38: name from its string
-    float mUnk68;                           // +0x68
+    float mUnk68;                           // +0x68: 0, passed to ClearTexture, which does not use it
     Vector2 mPosition;                      // +0x6C: of the light, 0 to 1 on the screen, or its direction
     float mStrength;                        // +0x74: 0 if the light is behind the camera
 };

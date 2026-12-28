@@ -250,7 +250,7 @@ int ControlChant::Execute() {
     if (skill != 0 && (skill->mFlags & 0x20) != 0) {
         height *= 1.5f;
     }
-    if (Config::instance_->mUnk040 != 0 && mOwner->mPosition.y - mBasePosition.y < height && IsOverheadClear()) {
+    if (Config::instance_->mFloatInChant != 0 && mOwner->mPosition.y - mBasePosition.y < height && IsOverheadClear()) {
         atn::Vector3 position(mOwner->GetPosition());
         position.y += 0.08f * rate;
         mOwner->SetPosition(position);
@@ -420,7 +420,7 @@ int ControlMagic::Execute() {
             atn::DirectionToRotation(way);
             mOwner->SetRotation(way);
         }
-        if (mOwner->mType == CharaTask::TYPE_ENEMY || mTarget->mUnk12AA_08) {
+        if (mOwner->mType == CharaTask::TYPE_ENEMY || mTarget->mIsHomingTarget) {
             isHoming = 1;
         }
     }

@@ -94,7 +94,7 @@ EnemyQuarkSecond::EnemyQuarkSecond(atn::Task* parent, const gs::NpcSetPoint* poi
     GameTask::Order()->SetGlobalFlag(104, 1, 0);
     mColliCapsule.SetUpright(false);
     mCenterPosition.Set(0.0f, 0.0f, 0.0f);
-    mUnk12AA_08 = 1;
+    mIsHomingTarget = 1;
     mSightEnabled = 0;
 }
 

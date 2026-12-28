@@ -89,7 +89,7 @@ struct EffectParam {
     int mNum;                     // +0x05C: particles at a time
     float mCameraOffset;          // +0x060: moved towards the camera when it is drawn (0x8022DF6C)
     float mScale;                 // +0x064
-    float mUnk68;                 // +0x068: passed on when it is drawn (0x8022F868)
+    float mUnk68;                 // +0x068: goes to DrawStrip::mUnk38, which is never read
     unsigned int mPositionMul;    // +0x06C: bit 0: the random value is a factor
     unsigned int mPositionLock;   // +0x070: y and z keep their ratio to x
     unsigned int mRotationMul;    // +0x074

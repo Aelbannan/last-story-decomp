@@ -321,7 +321,7 @@ void EnemyTrista::UpdateWait() {
                 mIsMultiAttack = 0;
                 mIsAttackNext = 0;
                 mRestHitNum = 1;
-                mUnk59F = 1;
+                mIsGuardCounter = 1;
                 SetSkill(mGuardCounter);
                 static_cast<chr::ControlGuardCounter*>(mControl.get())->SetGuarded(1);
             } else if (mCtrlModeSub == CTRL_SUB_ONE_MOTION) {
