@@ -56,10 +56,6 @@ static const EnemyGroup sEnemyGroups[3] = {
 static atn::Vector3 sWebScale(1.2f, 1.2f, 1.2f);
 
 // The next functions are inlined; their names are descriptive.
-static inline float GetRate(float value, float max) {
-    return value / max;
-}
-
 static inline void RotateY(atn::Matrix3x4& matrix, float angle) {
     matrix = matrix * atn::RotMatrix('y', angle);
 }
@@ -409,7 +405,7 @@ void Em206EggMonster::Damaged(AttackInfo& info, int a) {
         if (GameTask::instance_->GetLocalFlag(0xFC) == 0 && mUnk15F4 == 0) {
             info.mUnk0C |= 0x200000;
             mUnk15F8++;
-            if ((GetRate(mStatus.mHP, mStatus.mUnkE8.mUnk84) < 0.85f || mUnk15F8 >= 3) &&
+            if (((float)mStatus.mHP / mStatus.mUnkE8.mUnk84 < 0.85f || mUnk15F8 >= 3) &&
                 GameTask::instance_->mUnk5694 == 0) {
                 mUnk1590 = 0;
                 mUnk590 = BattleTask::instance_->GetHitId();
@@ -459,7 +455,7 @@ void Em206EggMonster::DamagedSub(AttackInfo& info) {
         return;
     }
     if (GameTask::instance_->GetLocalFlag(0xFC) == 0) {
-        float rate = GetRate(mStatus.mHP, mStatus.mUnkE8.mUnk84);
+        float rate = (float)mStatus.mHP / mStatus.mUnkE8.mUnk84;
         if (rate < 0.5f && GameTask::instance_->mUnk5694 == 0) {
             mUnk1590 = 0;
             mUnk590 = BattleTask::instance_->GetHitId();

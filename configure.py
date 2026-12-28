@@ -1003,7 +1003,7 @@ config.libs.append({
         Object(Matching, "Em006DarkMaster.cpp"),
         Object(Matching, "Em101ElderZesya.cpp"),
         Object(Matching, "Em101ElderZesyaSecond.cpp"),
-        Object(NonMatching, "Em101LittleZesya.cpp"),
+        Object(Matching, "Em101LittleZesya.cpp"),
         Object(Matching, "Em101LittleZesyaSecond.cpp"),
         Object(Matching, "Em201ZanGurg.cpp"),
         Object(Matching, "Em201ZanGurgFinal.cpp"),

@@ -430,7 +430,7 @@ void Em101LittleZesya::fn_8025E834() {
 
 void Em101LittleZesya::fn_8025E930() {
     mStatus.mUnkE8.mUnk8C += mRecoverRate;
-    if (mStatus.mHP / mStatus.mUnkE8.mUnk84 >= 0.99f) {
+    if ((float)mStatus.mHP / mStatus.mUnkE8.mUnk84 >= 0.99f) {
         EndAction();
     }
 }

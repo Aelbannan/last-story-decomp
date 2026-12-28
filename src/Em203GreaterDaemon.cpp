@@ -703,15 +703,13 @@ void Em203GreaterDaemon::fn_8028B47C() {
             case 2:
                 fn_8028FA60();
                 break;
-            case 3: {
-                float hp = mStatus.mHP;
-                if (hp / mStatus.mUnkE8.mUnk84 < 0.5f) {
+            case 3:
+                if ((float)mStatus.mHP / mStatus.mUnkE8.mUnk84 < 0.5f) {
                     fn_8028F998();
                 } else if (fn_80291390(mFlareID)) {
                     fn_8028F8E4();
                 }
                 break;
-            }
             }
             mUnk1628++;
             if (mUnk1628 >= (int)mStepSkill[mUnk14BC].size()) {

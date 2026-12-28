@@ -35,10 +35,6 @@ static const int sBarrierElement[4] = {3, 0, 1, 4};
 
 static atn::Vector3 sBarrierSize(35.0f, 80.0f, 1.0f);
 
-static inline float GetRate(float value, float max) {
-    return value / max;
-}
-
 inline void Em101ElderZesya::ResetAction() {
     mUnk14C8 = 0;
     mUnk590 = BattleTask::instance_->GetHitId();
@@ -808,7 +804,7 @@ void Em101ElderZesya::Damaged(AttackInfo& info, int a) {
         mUnk14F8 = 1;
         mUnk14F0 = 0;
     }
-    if (GetRate(mStatus.mHP, mStatus.mUnkE8.mUnk84) < 0.1f) {
+    if ((float)mStatus.mHP / mStatus.mUnkE8.mUnk84 < 0.1f) {
         GameTask::instance_->SetLocalFlag(210, 1);
         for (unsigned int i = 0; i < 4; i++) {
             fn_80259AB4(i, 2);

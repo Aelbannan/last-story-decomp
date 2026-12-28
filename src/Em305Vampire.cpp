@@ -579,8 +579,7 @@ void Em305Vampire::fn_802EB61C() {
     }
     float frame = mModel.GetMotionFrame(0);
     if (2.0f <= frame && frame <= 2.5f) {
-        float hp = mStatus.mHP;
-        float hpRate = hp / mStatus.mUnkE8.mUnk84;
+        float hpRate = (float)mStatus.mHP / mStatus.mUnkE8.mUnk84;
         if (hpRate < mUnk15F4) {
             mWeakenType = 3;
         } else if (hpRate < mUnk15F0) {

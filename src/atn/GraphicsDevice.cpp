@@ -1422,9 +1422,11 @@ void GraphicsDevice::fn_80075F58(int x, int y, int width, int height) {
     mViewportY = y;
     mViewportWidth = width;
     mViewportHeight = height;
-    GXSetViewport(mOffset.x + mViewportX, mOffset.y + mViewportY, mViewportWidth + mOffset.x, mViewportHeight + mOffset.y,
-                  0.0f, 1.0f);
-    GXSetScissor(GetOffset().x + mViewportX, GetOffset().y + mViewportY, mViewportWidth + GetOffset().x, mViewportHeight + GetOffset().y);
+    // The casts of the offset change no value; they are inferred from the registers, which need them for x and y.
+    GXSetViewport((float)mOffset.x + mViewportX, (float)mOffset.y + mViewportY, mViewportWidth + (float)mOffset.x,
+                  mViewportHeight + (float)mOffset.y, 0.0f, 1.0f);
+    GXSetScissor((float)mOffset.x + mViewportX, (float)mOffset.y + mViewportY, mViewportWidth + (float)mOffset.x,
+                 mViewportHeight + (float)mOffset.y);
 }
 
 void GraphicsDevice::fn_800760BC(int x, int y, int width, int height) {

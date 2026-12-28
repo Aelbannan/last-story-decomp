@@ -120,6 +120,8 @@ public:
         return fn_80316F74() || (mUnk0C & 0x800000) == 0x800000 || (mUnk0C & 0x1000000) == 0x1000000;
     }
 
+    // Some enemies divide (float)mHP by the maximum, others plain mHP. The cast changes no value; it is inferred from the
+    // registers of those functions (0x8025E930).
     float mHP;                 // +0x04, debug label "HP"
     float mUnk08;              // +0x08
     unsigned int mUnk0C;       // +0x0C, condition flags
