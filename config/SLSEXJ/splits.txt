@@ -230,10 +230,10 @@ atn/Keyboard.cpp:
 
 atn/LensFlare.cpp:
 	.text       start:0x80077160 end:0x80079044
-	.rodata     start:0x80731838 end:0x807318A0
+	.rodata     start:0x80731838 end:0x8073189C
 	.data       start:0x80777D08 end:0x80777D40
 	.sdata      start:0x8087D740 end:0x8087D760
-	.sdata2     start:0x80880AD0 end:0x80880B00
+	.sdata2     start:0x80880AD0 end:0x80880AFC
 
 atn/Light.cpp:
 	.text       start:0x80079044 end:0x80079ECC
@@ -2175,10 +2175,10 @@ GameMessage.cpp:
 
 atn/GameMessageWindow.cpp:
 	.text       start:0x803B42E8 end:0x803B7944
-	.rodata     start:0x8074FC88 end:0x8074FF48
+	.rodata     start:0x8074FC88 end:0x8074FF43
 	.data       start:0x8078B460 end:0x8078B508
-	.sdata      start:0x8087DD88 end:0x8087DD98
-	.sbss       start:0x8087F468 end:0x8087F470
+	.sdata      start:0x8087DD88 end:0x8087DD94
+	.sbss       start:0x8087F468 end:0x8087F46A
 	.sdata2     start:0x80885C18 end:0x80885C58
 
 GameSaveTask.cpp:

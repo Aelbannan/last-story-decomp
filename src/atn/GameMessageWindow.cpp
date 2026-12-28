@@ -180,6 +180,10 @@ bool GameChoiceWindow::IsAnswered() const {
     return mState == STATE_ANSWERED;
 }
 
+// Size of the text of a choice. Set from an integer, as in chr/ControlCdn.cpp: the compiler then keeps it as a variable in
+// front of the constants of the next function, as the game does (0x80885C38). The name is descriptive.
+static const float CHOICE_TEXT_SIZE = 13;
+
 // Divides the text into the four choices. A choice without a text is left out; the first one stays if all are empty.
 void GameChoiceWindow::fn_803B4C38() {
     mAnswer = -1;
@@ -188,7 +192,7 @@ void GameChoiceWindow::fn_803B4C38() {
     std::wstring text(mMessage->mText);
     fn_803B3D2C(text);
     std::vector<std::wstring> lines;
-    fn_800E0000(lines, text.c_str(), 100000.0f, 13.0f, true, 1, 0.0f, 0);
+    fn_800E0000(lines, text.c_str(), 100000.0f, CHOICE_TEXT_SIZE, true, 1, 0.0f, 0);
     mUnk80 = lines.size();
     while (lines.size() < CHOICE_MAX) {
         lines.push_back(L"\0");

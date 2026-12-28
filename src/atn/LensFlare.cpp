@@ -91,6 +91,10 @@ void LensFlare::Render(RenderManager* render) {
     fn_80078938(Clamp((1.0f - occluded) - (1.0f - clipped), 0.0f, 1.0f));
 }
 
+// Half the size of the quad around the light in 0x80078938. Set from an integer, as in chr/ControlCdn.cpp: the compiler then
+// keeps it as a variable at this place, as the game does (0x80880AF0). The name is descriptive.
+static const float LIGHT_QUAD_SIZE = 50;
+
 void LensFlare::fn_8007786C(const Vector3& center, const Vector3& axisU, const Vector3& axisV, const Color& color) {
     DrawHelper::Vertex vertices[10];
     vertices[0].Set(center, color.ToArgb(), Vector2(0.0f, 1.0f));
@@ -121,7 +125,7 @@ void LensFlare::fn_80078938(float rate) {
     Vector3 up = render->mCamera.GetViewMtx().GetRow1();
 
     // The game sets these four corners up and does not draw them.
-    float size = 50.0f;
+    float size = LIGHT_QUAD_SIZE;
     DrawHelper::Vertex vertices[4];
     unsigned int color = 0xFFFFFFFF;
     vertices[0].Set(lightPos + up * size - right * size, color, Vector2(0.0f, 0.0f));
