@@ -19,6 +19,10 @@ public:
     // base class is descriptive.
     template <typename Derived, typename U>
     class iterator_base : public boost::iterator_facade<Derived, U> {
+    public:
+        // Hides the operator of the facade. Inferred from the registers of BattleTask::Draw (0x800F5314) only.
+        U* operator->() const { return &static_cast<const Derived*>(this)->dereference(); }
+
     protected:
         iterator_base(static_deque* deque, unsigned int index) : mDeque(deque), mIndex(index) {}
 

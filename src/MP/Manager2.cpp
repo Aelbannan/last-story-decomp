@@ -704,8 +704,8 @@ Manager2::~Manager2() {
     Ranking::Delete();
     ManagerMP::Instance()->VFunc01();
     ManagerMP::Delete();
-    lbl_8087F628 = 0;
     lbl_8087F62C = 0;
+    lbl_8087F628 = 0;
     EventHookList::GetInstance()->Clear();
     lbl_8087F610 = 0;
     if (mUnk9974 != 0) {

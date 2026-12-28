@@ -27,6 +27,9 @@ double log(double x) _MSL_CANT_THROW;
 inline float acosf(float x) _MSL_CANT_THROW {
     return acos(x);
 }
+inline float asinf(float x) _MSL_CANT_THROW {
+    return asin(x);
+}
 inline float ceilf(float x) _MSL_CANT_THROW {
     return ceil(x);
 }

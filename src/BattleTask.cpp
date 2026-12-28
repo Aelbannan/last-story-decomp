@@ -1074,12 +1074,11 @@ void BattleTask::Draw() {
                                               true, 1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
     }
 
-    int hateInfo = Config::instance_->mDrawHateInfo;
-    if (hateInfo > 0) {
+    if (Config::instance_->mDrawHateInfo > 0) {
+        int hateInfo = Config::instance_->mDrawHateInfo;
         if (hateInfo == 1 || hateInfo == 2) {
             wchar_t text[256];
             char buffer[256];
-            float size = 12.0f;
             for (int i = 0; i < mCharaNum; i++) {
                 HateStruct& hate = mHate[i];
                 if (hate.mChara == 0 || !hate.mChara->IsUnkA()) {
@@ -1100,6 +1099,7 @@ void BattleTask::Draw() {
                         num++;
                     }
                 }
+                float size = 12.0f;
                 float x = position.x + 50.0f;
                 float y = position.y - 50.0f - size * num;
                 if (hateInfo == 1) {
@@ -1118,7 +1118,7 @@ void BattleTask::Draw() {
                             swprintf(text, sizeof(text) / sizeof(text[0]), L"%d", fn_80103484(hate.mChara, other.mChara));
                             atn::DrawHelper::GetInstance()->DrawFontU(x, y, 0.0f, size, size, text, color, true, 1, 0.0f,
                                                                   false, 0, 0.0f, 0.0f, 0xFF000000);
-                            sprintf(buffer, "[%d: %s]", other.mChara->mUnk58, other.mChara->mUnk60->mUnk0C);
+                            sprintf(buffer, "[%d: %s]", other.mChara->mUnk58, other.mChara->GetIdTable()->mUnk0C);
                             atn::Font::instance_->ConvertUnicode(text, buffer, 256);
                             atn::DrawHelper::GetInstance()->DrawFontU(x + 30.0f, y, 0.0f, size, size, text, color, true, 1,
                                                                   0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
@@ -1136,7 +1136,7 @@ void BattleTask::Draw() {
                             swprintf(text, sizeof(text) / sizeof(text[0]), L"%d", fn_80103484(other.mChara, hate.mChara));
                             atn::DrawHelper::GetInstance()->DrawFontU(x, y, 0.0f, size, size, text, color, true, 1, 0.0f,
                                                                   false, 0, 0.0f, 0.0f, 0xFF000000);
-                            sprintf(buffer, "[%d: %s]", other.mChara->mUnk58, other.mChara->mUnk60->mUnk0C);
+                            sprintf(buffer, "[%d: %s]", other.mChara->mUnk58, other.mChara->GetIdTable()->mUnk0C);
                             atn::Font::instance_->ConvertUnicode(text, buffer, 256);
                             atn::DrawHelper::GetInstance()->DrawFontU(x + 30.0f, y, 0.0f, size, size, text, color, true, 1,
                                                                   0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
@@ -1148,10 +1148,15 @@ void BattleTask::Draw() {
         } else if (hateInfo == 3) {
             wchar_t text[256];
             char buffer[256];
-            float size = 12.0f;
             for (int i = 0; i < mCharaNum; i++) {
                 const Unk391E0& hates = mUnk391E0[i];
-                BattleCharaTask* enemy = GetChara(i);
+                // Follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
+                BattleCharaTask* enemy;
+                if (i < 0 || mCharaNum <= i) {
+                    enemy = 0;
+                } else {
+                    enemy = mHate[i].mChara;
+                }
                 if (enemy == 0 || enemy->IsFreezeTask() || !enemy->IsUnkL()) {
                     continue;
                 }
@@ -1164,29 +1169,32 @@ void BattleTask::Draw() {
                     continue;
                 }
                 int num = 0;
+                int j = 0;
                 if (mCharaNum > 0) {
-                    for (int j = 0; j < mCharaNum; j++) {
+                    for (; j < mCharaNum; j++) {
                         BattleCharaTask* other = GetChara(j);
                         if (other != 0 && !other->IsFreezeTask() && !other->IsUnkJ() && other->fn_8016F3D0(enemy, 1)) {
                             num++;
                         }
                     }
                 }
+                float size = 12.0f;
                 float x = position.x + 50.0f;
                 float y = position.y - 50.0f - size * num;
                 CharaTask* highest = fn_8010C948(enemy);
+                int k = 0;
                 if (mCharaNum > 0) {
-                    for (int j = 0; j < mCharaNum; j++) {
-                        BattleCharaTask* other = GetChara(j);
+                    for (; k < mCharaNum; k++) {
+                        BattleCharaTask* other = GetChara(k);
                         if (other != 0 && !other->IsFreezeTask() && !other->IsUnkJ() && other->fn_8016F3D0(enemy, 1)) {
                             unsigned int color = 0xAFFFFFFF;
                             if (highest == other) {
                                 color = 0xAFFFAFAF;
                             }
-                            swprintf(text, sizeof(text) / sizeof(text[0]), L"%d", hates.mUnk00[j]);
+                            swprintf(text, sizeof(text) / sizeof(text[0]), L"%d", hates.mUnk00[k]);
                             atn::DrawHelper::GetInstance()->DrawFontU(x, y, 0.0f, size, size, text, color, true, 1, 0.0f, false,
                                                                   0, 0.0f, 0.0f, 0xFF000000);
-                            sprintf(buffer, "[%d: %s]", other->mUnk58, other->mUnk60->mUnk0C);
+                            sprintf(buffer, "[%d: %s]", other->mUnk58, other->GetIdTable()->mUnk0C);
                             atn::Font::instance_->ConvertUnicode(text, buffer, 256);
                             atn::DrawHelper::GetInstance()->DrawFontU(x + 60.0f, y, 0.0f, size, size, text, color, true, 1, 0.0f,
                                                                   false, 0, 0.0f, 0.0f, 0xFF000000);
@@ -1256,7 +1264,7 @@ void BattleTask::Draw() {
                 if (it->mSkill->mEffect.mUnk40 > 0.0f && it->mSkill->mEffect.mUnk3C > 0.0f &&
                     it->mUnk20 * sinf(it->mSkill->mEffect.mUnk3C * 0.5f) > it->mSkill->mEffect.mUnk40) {
                     float length = it->mSkill->mEffect.mUnk40 / sinf(it->mSkill->mEffect.mUnk3C * 0.5f);
-                    float sideAngle = asin(it->mSkill->mEffect.mUnk40 / it->mUnk20);
+                    float sideAngle = asinf(it->mSkill->mEffect.mUnk40 / it->mUnk20);
                     side.Set(0.0f, 0.0f, length);
                     side.fn_80011410(atn::RotMatrix('y', it->mRotation.y - it->mSkill->mEffect.mUnk3C * 0.5f));
                     atn::Vector3 nearSide = side;
@@ -1292,7 +1300,7 @@ void BattleTask::Draw() {
             mBetoModel[i].mModel.DrawRegister();
         }
     }
-    if (!mUnk3E2F4->IsFreezeTask() && GameTask::instance_ != 0 && GameTask::instance_->mUnk54E4 == 8) {
+    if (!mUnk3E2F4->IsFreezeTask() && GameTask::instance_ != 0 && GameTask::instance_->GetUnk54E4() == 8) {
         mUnk3E2F4->SetFlag4();
         mUnk3E2F4->SetTimer(0.0f);
     }
