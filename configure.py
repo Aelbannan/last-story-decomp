@@ -528,7 +528,7 @@ config.libs.append({
         Object(Matching, "TutorialTask.cpp"),
         Object(Matching, "atn/XSCAObject.cpp"),
         Object(Matching, "atn/AudioDevice.cpp"),
-        Object(NonMatching, "atn/XSFFile.cpp"),
+        Object(Matching, "atn/XSFFile.cpp"),
         Object(Matching, "atn/XSCameraAnimation.cpp"),
         Object(Matching, "ArenaTask.cpp"),
         Object(Matching, "SkillEffect.cpp"),

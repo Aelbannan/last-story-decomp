@@ -1,7 +1,26 @@
 #ifndef UNK80442B50_H
 #define UNK80442B50_H
 
-#include "atn/XSFFile.h"
+namespace atn {
+
+// Turns the byte order of a number. The names are descriptive.
+inline unsigned int SwapEndian(unsigned int value) {
+    unsigned int result = value << 24;
+    result = __rlwimi(result, value, 8, 24, 31);
+    result = __rlwimi(result, value, 24, 16, 23);
+    result = __rlwimi(result, value, 8, 8, 15);
+    return result;
+}
+
+// The other form: the readers of the chunk files use it for all types but unsigned numbers (0x8043F5C4). The compiler
+// makes stwbrx out of it when the result is stored.
+inline unsigned int ReverseBytes(unsigned int value) {
+    value = __rlwinm(value, 8, 24, 31) | __rlwinm(value, 24, 0, 7) | __rlwinm(value, 24, 16, 23) |
+            __rlwinm(value, 8, 8, 15);
+    return value;
+}
+
+}  // namespace atn
 
 // Entry in the directory of a chunk file, sizeof 0x10. The names are descriptive.
 struct ChunkEntry {

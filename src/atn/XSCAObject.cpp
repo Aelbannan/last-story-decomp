@@ -36,8 +36,10 @@ static inline void ReadStringSwapped(const XSFBlock* block, std::string& result)
 }
 
 // Write a float with the other byte order. The name is descriptive.
-static inline void SwapEndian(float value, float* result) {
-    *(unsigned int*)result = ReverseBytes(*(unsigned int*)&value);
+static inline void SwapEndian(float number, float* result) {
+    unsigned int value = *(unsigned int*)&number;
+    value = (value >> 24) | (value << 24) | ((value >> 8) & 0xFF00) | ((value << 8) & 0xFF0000);
+    *(unsigned int*)result = value;
 }
 
 // Round a size down to whole words. The name is descriptive.
@@ -207,12 +209,11 @@ XSCameraAnimation* XSCAObject::fn_805BE380(Instance& instance, const std::string
 
 // 0x805BE900
 void XSCAObject::fn_805BE900(const char* data, XSCameraAnimation* animation, int element) {
-    unsigned int num;
-    unsigned int size;
-    const char* position;
-    num = SwapEndian(((const unsigned int*)data)[0]);
-    size = SwapEndian(((const unsigned int*)data)[1]);
-    position = data + 8;
+    unsigned int num = ((const unsigned int*)data)[0];
+    unsigned int size = ((const unsigned int*)data)[1];
+    const char* position = data + 8;
+    num = SwapEndian(num);
+    size = SwapEndian(size);
     for (unsigned int i = 0; i < num; i++) {
         const float* key = (const float*)position;
         float data0 = key[0];

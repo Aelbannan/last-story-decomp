@@ -57,21 +57,17 @@ private:
     void fn_805BEB58();  // 0x805BEB58: checks the magic number and corrects the byte order
 };
 
-// Turns the byte order of a number. The names are descriptive.
-inline unsigned int SwapEndian(unsigned int value) {
-    unsigned int result = value << 24;
-    result = __rlwimi(result, value, 8, 24, 31);
-    result = __rlwimi(result, value, 24, 16, 23);
-    result = __rlwimi(result, value, 8, 8, 15);
-    return result;
+// Turns the byte order of a number. The compiler makes stwbrx and sthbrx out of it when the result is stored. The name is
+// descriptive.
+template <class T>
+inline T SwapEndian(T number) {
+    unsigned int value = *(unsigned int*)&number;
+    value = (value >> 24) | (value << 24) | ((value >> 8) & 0xFF00) | ((value << 8) & 0xFF0000);
+    return *(T*)&value;
 }
 
-// The other form: the readers of the xsf and chunk files use it for all types but unsigned numbers (0x8043F5C4,
-// 0x805BE900). The compiler makes stwbrx out of it when the result is stored.
-inline unsigned int ReverseBytes(unsigned int value) {
-    value = __rlwinm(value, 8, 24, 31) | __rlwinm(value, 24, 0, 7) | __rlwinm(value, 24, 16, 23) |
-            __rlwinm(value, 8, 8, 15);
-    return value;
+inline unsigned short SwapEndian(unsigned short value) {
+    return ((value >> 8) & 0xFF) | ((value << 8) & 0xFF00);
 }
 
 }  // namespace atn

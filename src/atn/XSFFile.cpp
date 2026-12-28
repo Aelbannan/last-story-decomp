@@ -3,19 +3,14 @@
 
 namespace atn {
 
-// Turn the byte order of a number in memory. The compiler makes stwbrx and sthbrx out of it. The names are descriptive.
-static inline void SwapInPlace(unsigned int* value) {
-    *value = SwapEndian(*value);
-}
-static inline void SwapInPlace(unsigned short* value) {
-    *value = ((*value >> 8) & 0xFF) | ((*value << 8) & 0xFF00);
-}
-
 // Turn the byte order of the start of a block; the name is descriptive.
 static inline void SwapBlock(XSFBlock* block) {
-    SwapInPlace(&block->mSize);
-    SwapInPlace(&block->mDepth);
-    SwapInPlace(&block->mFlags);
+    unsigned int* size = &block->mSize;
+    unsigned short* depth = &block->mDepth;
+    unsigned short* flags = &block->mFlags;
+    *size = SwapEndian(*size);
+    *depth = SwapEndian(*depth);
+    *flags = SwapEndian(*flags);
 }
 
 static const char sMagic[] = "XSF@";
@@ -31,9 +26,12 @@ XSFFile::~XSFFile() {}
 
 // 0x805BEB58
 void XSFFile::fn_805BEB58() {
-    unsigned int magic = *(const unsigned int*)sMagic;
-    unsigned int magicSwapped = *(const unsigned int*)sMagicSwapped;
-    unsigned int fileMagic = *(const unsigned int*)mBuffer;
+    unsigned int magic;
+    unsigned int magicSwapped;
+    unsigned int fileMagic;
+    fileMagic = *(const unsigned int*)mBuffer;
+    magic = *(const unsigned int*)sMagic;
+    magicSwapped = *(const unsigned int*)sMagicSwapped;
     if (fn_8006969C()) {
         magic = SwapEndian(magic);
         magicSwapped = SwapEndian(magicSwapped);
