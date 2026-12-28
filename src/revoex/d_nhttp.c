@@ -1,3 +1,4 @@
+// Follows the public decompilation yannicksuter/mscharged-decomp (CC0).
 #include "revoex/NHTTPPrivate.h"
 
 // The interface of the NHTTP library, the name of the file is in an error message. The handles of requests and answers
@@ -5,27 +6,27 @@
 
 #define VERIFY_USER_LENGTH 32
 
-static const char* sVersion = "<< RVL_SDK - NHTTP \trelease build: May 12 2009 11:01:00 (0x4199_60831) >>";
+static const char* __NHTTPVersion = "<< RVL_SDK - NHTTP \trelease build: May 12 2009 11:01:00 (0x4199_60831) >>";
 // In the game (0x807BC674), but nothing uses it.
-static char sUnofficialVersion[] =
+static char __NHTTPUnofficialVersion[] =
     "<< RVL_SDK - NHTTP \trelease build: May 12 2009 11:01:00 (0x4199_60831) UNOFFICIAL >>";
-static const char* sCreateVersion = "<< RVL_SDK - NHTTPCREATE \trelease build: May 12 2009 11:01:00 (0x4199_60831) >>";
-static BOOL sIsCreateRegistered;
-static BOOL sIsRegistered;
+static const char* __NHTTPCREATEVersion =
+    "<< RVL_SDK - NHTTPCREATE \trelease build: May 12 2009 11:01:00 (0x4199_60831) >>";
 
 // 0x8069FFF8: starts the library
-int NHTTPStartup(NHTTPAllocFunc alloc, NHTTPFreeFunc free, int priority) {
-    NHTTPContext* context = NHTTPi_GetSystemInfoP();
+int NHTTPStartup(NHTTPAlloc alloc, NHTTPFree free, int priority) {
+    static BOOL registered = FALSE;
+    NHTTPSysInfo* context = NHTTPi_GetSystemInfoP();
 
-    if (!sIsRegistered) {
-        OSRegisterVersion(sVersion);
-        sIsRegistered = TRUE;
+    if (!registered) {
+        OSRegisterVersion(__NHTTPVersion);
+        registered = TRUE;
     }
     return NHTTPi_Startup(context, alloc, free, priority) ? 0 : -1;
 }
 
 // 0x806A0084: ends the library
-void NHTTPCleanupAsync(NHTTPCallback callback) {
+void NHTTPCleanupAsync(NHTTPCleanupCallback callback) {
     NHTTPi_CleanupAsync(NHTTPi_GetSystemInfoP(), callback);
 }
 
@@ -35,15 +36,17 @@ int NHTTPSSLGetError(void) {
 }
 
 // Asks the user for data of a POST.
-static inline int CallSend(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection, NHTTPEventArg* arg) {
+static int NHTTPi_PostSendCallbackWrap(NHTTPMutexInfo* mutexInfo, NHTTPConnectionInfo* connection, void* arg) {
     if (connection != NULL) {
         NHTTPRequest* request = NHTTPi_Connection2Request(mutexInfo, connection);
 
         if (request != NULL) {
-            NHTTPSendCallback callback = request->sendCallback;
+            NHTTPPostSend callback = request->sendCallback;
 
             if (callback != NULL) {
-                return callback(arg->send.name, &arg->send.data, &arg->send.size, arg->send.offset,
+                NHTTPPostSendArg* postSendArg = arg;
+
+                return callback(postSendArg->label, &postSendArg->buf, &postSendArg->size, postSendArg->offset,
                                 NHTTPGetUserParam(connection));
             }
         }
@@ -52,21 +55,22 @@ static inline int CallSend(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connectio
 }
 
 // Asks the user for a new buffer.
-static inline int CallBufferFull(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection, NHTTPEventArg* arg) {
+static int NHTTPi_BufFullCallbackWrap(NHTTPMutexInfo* mutexInfo, NHTTPConnectionInfo* connection, void* arg) {
     if (connection != NULL) {
         NHTTPResponse* response = NHTTPi_Connection2Response(mutexInfo, connection);
 
         if (response != NULL) {
-            NHTTPBufferFullCallback callback = response->bufferFullCallback;
+            NHTTPResponseCallback callback = response->bufFull;
 
             if (callback != NULL) {
-                char* buffer = arg->receive.buffer;
-                int length = NHTTPi_GetVirtualContentLength(connection);
+                NHTTPBodyBufArg* bodyBufArg = arg;
+                char* oldBuf = bodyBufArg->buf;
+                int contentLength = NHTTPi_GetVirtualContentLength(connection);
 
-                arg->receive.buffer = callback(&buffer, &arg->receive.bufferSize, length, NHTTPi_alloc, NHTTPi_free,
-                                               NHTTPGetUserParam(connection));
-                if (arg->receive.buffer != NULL && buffer != NULL) {
-                    arg->receive.receivedLength = 0;
+                bodyBufArg->buf = callback(&oldBuf, &bodyBufArg->size, contentLength, NHTTPi_alloc, NHTTPi_free,
+                                           NHTTPGetUserParam(connection));
+                if (bodyBufArg->buf != NULL && oldBuf != NULL) {
+                    bodyBufArg->offset = 0;
                 }
             }
         }
@@ -75,15 +79,15 @@ static inline int CallBufferFull(NHTTPMutexInfo* mutexInfo, NHTTPConnection* con
 }
 
 // Tells the user that the request has ended.
-static inline int CallDone(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection) {
+static int NHTTPi_CompleteCallbackWrap(NHTTPMutexInfo* mutexInfo, NHTTPConnectionInfo* connection) {
     if (connection != NULL) {
-        NHTTPDoneCallback callback = connection->doneCallback;
+        NHTTPReqCallback callback = connection->requestCallback;
 
         if (callback != NULL) {
             NHTTPResponse* response = NHTTPi_Connection2Response(mutexInfo, connection);
 
             if (response != NULL) {
-                int error = NHTTPGetConnectionError(connection);
+                NHTTPErr error = NHTTPGetConnectionError(connection);
 
                 callback(error, response, NHTTPGetUserParam(connection));
             }
@@ -93,45 +97,47 @@ static inline int CallDone(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connectio
 }
 
 // 0x806A00DC: calls the functions of the user
-int NHTTPi_TemplateConnectionCallback(NHTTPConnection* handle, int event, NHTTPEventArg* arg) {
+int NHTTPi_TemplateConnectionCallback(NHTTPConnectionInfo* handle, NHTTPConnectionEvent event, void* arg) {
     NHTTPMutexInfo* mutexInfo = NHTTPi_GetMutexInfoP(NHTTPi_GetSystemInfoP());
-    NHTTPConnection* connection = NHTTPi_GetConnection(mutexInfo, handle);
+    NHTTPConnectionInfo* connection = NHTTPi_GetConnection(mutexInfo, handle);
     int result = 0;
 
     switch (event) {
-        case NHTTP_EVENT_SEND:
-            result = CallSend(mutexInfo, connection, arg);
+        case NHTTP_EVENT_POST_SEND:
+            result = NHTTPi_PostSendCallbackWrap(mutexInfo, connection, arg);
             break;
-        case NHTTP_EVENT_BUFFER_FULL:
-            result = CallBufferFull(mutexInfo, connection, arg);
+        case NHTTP_EVENT_BODY_RECV_FULL:
+            result = NHTTPi_BufFullCallbackWrap(mutexInfo, connection, arg);
             break;
-        case NHTTP_EVENT_RECEIVED:
+        case NHTTP_EVENT_BODY_RECV_DONE:
             break;
-        case NHTTP_EVENT_DONE:
-            result = CallDone(mutexInfo, connection);
+        case NHTTP_EVENT_COMPLETE:
+            result = NHTTPi_CompleteCallbackWrap(mutexInfo, connection);
             break;
     }
     return result;
 }
 
 // 0x806A02C0: makes a request
-NHTTPRequest* fn_806A02C0(const char* url, int method, char* buffer, u32 bufferSize, NHTTPDoneCallback doneCallback,
-                          void* userParam, NHTTPBufferFullCallback bufferFullCallback,
-                          NHTTPFreeBufferCallback freeBufferCallback) {
-    NHTTPConnection* connection = fn_8069FCC8(url, method, buffer, bufferSize, NHTTPi_TemplateConnectionCallback, userParam);
+NHTTPRequest* NHTTPCreateRequestEx(const char* url, NHTTPReqMethod method, char* buffer, u32 bufferSize,
+                                   NHTTPReqCallback callback,
+                          void* userParam, NHTTPResponseCallback bufferFullCallback,
+                          NHTTPResponseCleanup freeBufferCallback) {
+    NHTTPConnectionInfo* connection = NHTTPCreateConnection(url, method, buffer, bufferSize,
+                                                            NHTTPi_TemplateConnectionCallback, userParam);
     NHTTPRequest* request = NULL;
 
     if (connection != NULL) {
-        NHTTPContext* context = NHTTPi_GetSystemInfoP();
+        NHTTPSysInfo* context = NHTTPi_GetSystemInfoP();
         NHTTPMutexInfo* mutexInfo = NHTTPi_GetMutexInfoP(context);
 
         connection = NHTTPi_GetConnection(mutexInfo, connection);
         request = NHTTPi_Connection2Request(mutexInfo, connection);
         if (request != NULL) {
             if (request->response != NULL) {
-                connection->doneCallback = doneCallback;
-                request->response->bufferFullCallback = bufferFullCallback;
-                request->response->freeBufferCallback = freeBufferCallback;
+                connection->requestCallback = callback;
+                request->response->bufFull = bufferFullCallback;
+                request->response->freeBuf = freeBufferCallback;
                 return request;
             }
             NHTTP_DestroyRequest(context, request);
@@ -144,18 +150,21 @@ NHTTPRequest* fn_806A02C0(const char* url, int method, char* buffer, u32 bufferS
 }
 
 // 0x806A0390: makes a request with a buffer that does not grow
-NHTTPRequest* NHTTPCreateRequest(const char* url, int method, char* buffer, u32 bufferSize, NHTTPDoneCallback doneCallback,
+NHTTPRequest* NHTTPCreateRequest(const char* url, NHTTPReqMethod method, char* buffer, u32 bufferSize,
+                                 NHTTPReqCallback callback,
                           void* userParam) {
-    if (!sIsCreateRegistered) {
-        OSRegisterVersion(sCreateVersion);
-        sIsCreateRegistered = TRUE;
+    static BOOL registered = FALSE;
+
+    if (!registered) {
+        OSRegisterVersion(__NHTTPCREATEVersion);
+        registered = TRUE;
     }
-    return fn_806A02C0(url, method, buffer, bufferSize, doneCallback, userParam, NULL, NULL);
+    return NHTTPCreateRequestEx(url, method, buffer, bufferSize, callback, userParam, NULL, NULL);
 }
 
 // 0x806A0414
 int NHTTPAddHeaderField(NHTTPRequest* handle, const char* name, const char* value) {
-    NHTTPContext* context = NHTTPi_GetSystemInfoP();
+    NHTTPSysInfo* context = NHTTPi_GetSystemInfoP();
     NHTTPRequest* request = NHTTPi_GetRequest(NHTTPi_GetMutexInfoP(context), handle);
     NHTTPBgnEndInfo* info = NHTTPi_GetBgnEndInfoP(context);
 
@@ -174,7 +183,7 @@ int NHTTPAddHeaderField(NHTTPRequest* handle, const char* name, const char* valu
 
 // 0x806A04D8
 int NHTTPAddPostDataAscii(NHTTPRequest* handle, const char* name, const char* value) {
-    NHTTPContext* context = NHTTPi_GetSystemInfoP();
+    NHTTPSysInfo* context = NHTTPi_GetSystemInfoP();
     NHTTPRequest* request = NHTTPi_GetRequest(NHTTPi_GetMutexInfoP(context), handle);
     NHTTPBgnEndInfo* info = NHTTPi_GetBgnEndInfoP(context);
 
@@ -193,7 +202,7 @@ int NHTTPAddPostDataAscii(NHTTPRequest* handle, const char* name, const char* va
 
 // Removed by the linker. Reconstructed from the name at 0x807BC780; the body is not proven.
 int NHTTPAddPostDataBinary(NHTTPRequest* handle, const char* name, const char* value, int length) {
-    NHTTPContext* context = NHTTPi_GetSystemInfoP();
+    NHTTPSysInfo* context = NHTTPi_GetSystemInfoP();
     NHTTPRequest* request = NHTTPi_GetRequest(NHTTPi_GetMutexInfoP(context), handle);
     NHTTPBgnEndInfo* info = NHTTPi_GetBgnEndInfoP(context);
 
@@ -226,9 +235,9 @@ int NHTTPAddPostDataRaw(NHTTPRequest* handle, const char* data, int size) {
         printf("already called NHTTPAddPostDataAscii or NHTTPAddPostDataBinary (exclusive fucntion)\n");
         return -1;
     }
-    request->isRawPost = TRUE;
-    request->rawData = data;
-    request->rawDataSize = size;
+    request->isRawData = TRUE;
+    request->postBuffer = data;
+    request->postBufferSize = size;
     return 0;
 }
 
@@ -244,23 +253,23 @@ int NHTTPSetPostDataEncoding(NHTTPRequest* handle, int encoding) {
         printf("%s can be called before NHTTPStartConnection()\n", __FUNCTION__);
         return -1;
     }
-    request->postEncoding = encoding;
+    request->encodingType = encoding;
     return 0;
 }
 
 // 0x806A059C: starts a request, returns its id
-int NHTTPSendRequestAsync(NHTTPRequest* handle) {
-    NHTTPConnection* connection = NHTTPi_Request2Connection(NHTTPi_GetMutexInfoP(NHTTPi_GetSystemInfoP()), handle);
+NHTTPConnection NHTTPSendRequestAsync(NHTTPRequest* handle) {
+    NHTTPConnectionInfo* connection = NHTTPi_Request2Connection(NHTTPi_GetMutexInfoP(NHTTPi_GetSystemInfoP()), handle);
 
     if (connection != NULL && NHTTPStartConnection(connection) == 0) {
-        return connection->id;
+        return connection->requestId;
     }
     return -1;
 }
 
 // 0x806A05F8: cancels the request with the id
-int NHTTPCancelRequestAsync(int id) {
-    if (!NHTTP_CancelRequestAsync(NHTTPi_GetSystemInfoP(), id)) {
+int NHTTPCancelRequestAsync(NHTTPConnection connection) {
+    if (!NHTTP_CancelRequestAsync(NHTTPi_GetSystemInfoP(), connection)) {
         return -1;
     }
     return 0;
@@ -269,7 +278,7 @@ int NHTTPCancelRequestAsync(int id) {
 // 0x806A0638: deletes an answer with its connection
 void NHTTPDestroyResponse(NHTTPResponse* handle) {
     NHTTPMutexInfo* mutexInfo = NHTTPi_GetMutexInfoP(NHTTPi_GetSystemInfoP());
-    NHTTPConnection* connection = NHTTPi_Response2Connection(mutexInfo, handle);
+    NHTTPConnectionInfo* connection = NHTTPi_Response2Connection(mutexInfo, handle);
 
     if (connection != NULL) {
         if (NHTTPi_Connection2Response(mutexInfo, connection) != NULL) {
@@ -282,7 +291,7 @@ void NHTTPDestroyResponse(NHTTPResponse* handle) {
 
 // 0x806A06BC: gives the received data, returns its length
 int NHTTPGetBodyAll(NHTTPResponse* handle, char** buffer) {
-    NHTTPConnection* connection = NHTTPi_Response2Connection(NHTTPi_GetMutexInfoP(NHTTPi_GetSystemInfoP()), handle);
+    NHTTPConnectionInfo* connection = NHTTPi_Response2Connection(NHTTPi_GetMutexInfoP(NHTTPi_GetSystemInfoP()), handle);
 
     if (connection != NULL) {
         int bufferSize = 0;
@@ -299,8 +308,8 @@ int NHTTPGetResultCode(NHTTPResponse* handle) {
     if (response == NULL) {
         return -1;
     }
-    if (response->hasHeader) {
-        return response->status;
+    if (response->isHeaderParse) {
+        return response->httpStatus;
     }
     return -1;
 }
@@ -326,11 +335,11 @@ int NHTTPSetProxy(NHTTPRequest* handle, const char* host, int port, const char* 
         return -1;
     }
     length = NHTTPi_strlen(host);
-    if (length > (int)sizeof(request->proxyHost)) {
+    if (length > (int)sizeof(request->proxyServer)) {
         printf("proxy-address exceeded 256 characters\n");
         return -1;
     }
-    NHTTPi_memcpy(request->proxyHost, host, length);
+    NHTTPi_memcpy(request->proxyServer, host, length);
     request->proxyPort = port;
     if (user != NULL && password != NULL) {
         int userLength = NHTTPi_strlen(user);
@@ -350,29 +359,29 @@ int NHTTPSetProxy(NHTTPRequest* handle, const char* host, int port, const char* 
         NHTTPi_memcpy(&authorization[userLength + 1], password, passwordLength);
         request->proxyAuthorizationLength = NHTTPi_Base64Encode(request->proxyAuthorization, authorization);
     }
-    request->useProxy = TRUE;
+    request->proxyEnabled = TRUE;
     return 0;
 }
 
 // 0x806A0950: uses the proxy of the settings of the console
 int NHTTPSetProxyDefault(NHTTPRequest* handle) {
-    NHTTPContext* context = NHTTPi_GetSystemInfoP();
+    NHTTPSysInfo* context = NHTTPi_GetSystemInfoP();
     NHTTPRequest* request = NHTTPi_GetRequest(NHTTPi_GetMutexInfoP(context), handle);
     NHTTPBgnEndInfo* info = NHTTPi_GetBgnEndInfoP(context);
-    NCDProxyConfig* proxy = request->isHttps ? &info->ipConfig.mProxy.mHttps : &info->ipConfig.mProxy.mHttp;
+    NCDProxyServerProfile* proxy = request->secure ? &info->ipConfig.proxy.ssl : &info->ipConfig.proxy.http;
 
-    if (proxy->mIsUsed == 1) {
+    if (proxy->mode == 1) {
         const char* user = NULL;
         const char* password = NULL;
         int result;
 
-        if (proxy->mHasUser == 1) {
-            user = proxy->mUser;
-            password = proxy->mPassword;
+        if (proxy->authType == 1) {
+            user = proxy->username;
+            password = proxy->password;
         }
-        OSReport("Using proxy server %s:%d (%s/%s).\n", proxy->mHost, proxy->mPort, user != NULL ? user : "[no-auth]",
+        OSReport("Using proxy server %s:%d (%s/%s).\n", proxy->server, proxy->port, user != NULL ? user : "[no-auth]",
                  password != NULL ? password : "[no-auth]");
-        result = NHTTPSetProxy(request, proxy->mHost, proxy->mPort, user, password);
+        result = NHTTPSetProxy(request, proxy->server, proxy->port, user, password);
         if (result < 0) {
             OSReport("NHTTPSetProxy failed.(%d)\n", result);
             OSPanic("d_nhttp.c", 988, "NHTTPSetProxy");
@@ -406,9 +415,9 @@ int NHTTPSetRootCADefault(NHTTPRequest* handle) {
     if (request == NULL) {
         result = -1;
     } else {
-        request->builtinRootCa = 0;
-        request->rootCa = NULL;
-        request->rootCaSize = 0;
+        request->builtinRootCA = 0;
+        request->rootCAData = NULL;
+        request->rootCASize = 0;
         result = 0;
     }
     return result;
@@ -423,11 +432,11 @@ int NHTTPSetClientCertDefault(NHTTPRequest* handle) {
         result = -1;
     } else {
         request->builtinClientCert = 0;
-        request->useBuiltinClientCert = 1;
-        request->clientCert = NULL;
+        request->clientCertDefault = TRUE;
+        request->clientCertData = NULL;
         request->clientCertSize = 0;
-        request->clientKey = NULL;
-        request->clientKeySize = 0;
+        request->privateKeyData = NULL;
+        request->privateKeySize = 0;
         result = 0;
     }
     return result;

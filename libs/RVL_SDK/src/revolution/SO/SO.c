@@ -27,7 +27,7 @@ enum {
     LINK_STATUS_NONE = 2,
 };
 
-int fn_80697F84(void); // state of the network connection, or an error
+int NCDGetLinkStatus(void); // state of the network connection, or an error
 
 RVL_LIB_VERSION(SO, "Jun  9 2009", "12:00:00", "0x4199_60831");
 
@@ -154,7 +154,7 @@ static inline int OpenRm(s64 limit) {
     NWC24Err error;
 
     while (TRUE) {
-        linkStatus = fn_80697F84();
+        linkStatus = NCDGetLinkStatus();
         if (linkStatus != LINK_STATUS_BUSY && linkStatus != LINK_STATUS_WORKING) {
             break;
         }
@@ -466,7 +466,7 @@ int SOiPrepareTempRm(const char* funcName, s32* rmFd, int* isTempRm) {
 
             error = NWC24iLockSocket();
             if (error == NWC24_OK) {
-                switch (fn_80697F84()) {
+                switch (NCDGetLinkStatus()) {
                     case 3:
                     case 4:
                     case 5:

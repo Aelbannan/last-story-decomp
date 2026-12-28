@@ -140,7 +140,7 @@ u32 SOHtoNl(u32 hostlong);
 u16 SOHtoNs(u16 hostshort);
 
 int SOSocket(int pf, int type, int protocol);
-int fn_806A37F4(int pf, int type, int protocol);  // SOSocket without the registration of the library
+int SOSocket2(int pf, int type, int protocol);  // SOSocket without the registration of the library
 int SOClose(int s);
 int SOListen(int s, int backlog);
 int SOAccept(int s, void* sockAddr);

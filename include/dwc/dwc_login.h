@@ -1,3 +1,4 @@
+// Follows the public decompilation yannicksuter/mscharged-decomp (CC0).
 // Login of the DWC library: authentication and connection to the GameSpy profile server.
 #ifndef DWC_LOGIN_H
 #define DWC_LOGIN_H
@@ -12,32 +13,35 @@
 extern "C" {
 #endif
 
-enum DWCLoginState {
+#define DWC_LOGIN_GPCONNECT_TIMEOUT 60000 // ms
+
+typedef enum DWCLoginState {
     DWC_LOGIN_STATE_INIT = 0,
-    DWC_LOGIN_STATE_AUTH = 1,      // remote authentication
-    DWC_LOGIN_STATE_CONNECT = 2,   // connects to the profile server
-    DWC_LOGIN_STATE_CREATE = 3,    // connects with a new login id
-    DWC_LOGIN_STATE_SET_INFO = 4,  // waits for the name of the new login id
-    DWC_LOGIN_STATE_CONNECTED = 5
-};
+    DWC_LOGIN_STATE_REMOTE_AUTH = 1,      // remote authentication
+    DWC_LOGIN_STATE_CONNECTING = 2,   // connects to the profile server
+    DWC_LOGIN_STATE_GPGETINFO = 3,    // connects with a new login id
+    DWC_LOGIN_STATE_GPSETINFO = 4,  // waits for the name of the new login id
+    DWC_LOGIN_STATE_CONNECTED = 5,
+    DWC_LOGIN_STATE_NUM = 6
+} DWCLoginState;
 
 // 0x268 bytes
 typedef struct DWCLoginControl {
-    /* 0x000 */ GPConnection* mGpConnection;
-    /* 0x004 */ int mState;
-    /* 0x008 */ int mProductId; // for gpInitialize
-    /* 0x00C */ u32 mGameCode;
-    /* 0x010 */ const wchar_t* mPlayerName;
-    /* 0x014 */ DWCLoginCallback mCallback;
-    /* 0x018 */ void* mParam;
-    /* 0x01C */ DWCUserData* mUserData;
+    /* 0x000 */ GPConnection* pGpObj;
+    /* 0x004 */ DWCLoginState state;
+    /* 0x008 */ int productID; // for gpInitialize
+    /* 0x00C */ u32 gamecode;
+    /* 0x010 */ const wchar_t* playerName;
+    /* 0x014 */ DWCLoginCallback callback;
+    /* 0x018 */ void* param;
+    /* 0x01C */ DWCUserData* userdata;
     /* 0x020 */ u32 mUnk20[4];
-    /* 0x030 */ BOOL mConnecting;
-    /* 0x038 */ s64 mConnectStart;
-    /* 0x040 */ DWCAccount mTempLoginId;
-    /* 0x04C */ char mAuthToken[256];
-    /* 0x14C */ char mPartnerChallenge[256];
-    /* 0x24C */ char mLoginName[24];
+    /* 0x030 */ BOOL connectFlag;
+    /* 0x038 */ s64 connectTick;
+    /* 0x040 */ DWCAccount tempLoginId;
+    /* 0x04C */ char authToken[256];
+    /* 0x14C */ char partnerChallenge[256];
+    /* 0x24C */ char username[24];
 } DWCLoginControl;
 
 void DWCi_LoginInit(DWCLoginControl* control, DWCUserData* userData, GPConnection* connection, int productId,

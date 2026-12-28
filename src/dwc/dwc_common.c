@@ -1,6 +1,8 @@
+// Follows the public decompilation yannicksuter/mscharged-decomp (CC0).
 #include "dwc/dwc_common.h"
 
-#include "dwc/dwc_random.h"
+#include "dwc/dwci_np_math.h"
+
 #include "revoex/net_startup.h"
 
 #include <revolution/OS.h>
@@ -9,7 +11,7 @@
 
 #define KEY_VALUE_MAX 0x1000
 
-static DWCRandContext sRandContext;
+static MATHRandContext32 stRandContext32;
 
 int DWC_SetCommonKeyValueString(const char* key, const char* value, char* buffer, char separator) {
     snprintf(buffer, KEY_VALUE_MAX, "%c%s%c%s", separator, key, separator, value);
@@ -17,10 +19,7 @@ int DWC_SetCommonKeyValueString(const char* key, const char* value, char* buffer
 }
 
 int DWC_AddCommonKeyValueString(const char* key, const char* value, char* buffer, char separator) {
-    char* end = strchr(buffer, '\0');
-
-    snprintf(end, KEY_VALUE_MAX, "%c%s%c%s", separator, key, separator, value);
-    strlen(end);
+    DWC_SetCommonKeyValueString(key, value, strchr(buffer, '\0'), separator);
     return strlen(buffer);
 }
 
@@ -72,17 +71,17 @@ int DWC_GetCommonValueString(const char* key, char* value, const char* buffer, c
 }
 
 u32 DWCi_GetMathRand32(u32 max) {
-    if (sRandContext.mValue == 0 && sRandContext.mMul == 0 && sRandContext.mAdd == 0) {
+    if (stRandContext32.x == 0 && stRandContext32.mul == 0 && stRandContext32.add == 0) {
         u64 seed;
         s64 time;
 
         NETGetWirelessMacAddress((u8*)&seed);
         time = OSGetTime();
         seed = ((seed >> 24) & 0xFFFFFF) | (time << 24);
-        DWCi_InitRand(&sRandContext, seed);
+        MATH_InitRand32(&stRandContext32, seed);
     }
 
-    return DWCi_Rand(&sRandContext, max);
+    return MATH_Rand32(&stRandContext32, max);
 }
 
 u32 _StrLenW(const u16* text) {

@@ -1,3 +1,4 @@
+// Follows the public decompilation yannicksuter/mscharged-decomp (CC0).
 #include "THPSimple.h"
 
 #include "THPDraw.h"
@@ -67,7 +68,7 @@ static void THPAudioMixCallback(void);
 
 static THPSimpleControl SimpleControl;
 static u8 WorkBuffer[64] ALIGN(32);
-static u8 SoundBuffer[2][SOUND_BUFFER_SIZE] ALIGN(32);
+static s16 SoundBuffer[2][SOUND_BUFFER_SIZE / 2] ALIGN(32);
 
 static BOOL Initialized;
 static s32 SoundBufferIndex;
@@ -425,7 +426,6 @@ static BOOL VideoDecode(u8* videoFrame) {
     return FALSE;
 }
 
-// Follows checkPrefetch of the public decompilation yannicksuter/mscharged-decomp (CC0).
 static inline void CheckPrefetch(void) {
     BOOL enabled = OSDisableInterrupts();
     if (!SimpleControl.readBuffer[SimpleControl.readIndex].isValid && !SimpleControl.readProgress &&
@@ -444,7 +444,8 @@ s32 THPSimpleDecode(s32 audioTrack) {
 
     if (SimpleControl.readBuffer[SimpleControl.nextDecodeIndex].isValid) {
         compSizePtr = (u32*)(SimpleControl.readBuffer[SimpleControl.nextDecodeIndex].ptr + 8);
-        compDataPtr = SimpleControl.readBuffer[SimpleControl.nextDecodeIndex].ptr + SimpleControl.compInfo.numComponents * 4 + 8;
+        compDataPtr =
+            SimpleControl.readBuffer[SimpleControl.nextDecodeIndex].ptr + SimpleControl.compInfo.numComponents * 4 + 8;
 
         if (SimpleControl.audioExist) {
             if (audioTrack < 0 || audioTrack >= SimpleControl.audioInfo.sndNumTracks) {
@@ -494,7 +495,8 @@ s32 THPSimpleDecode(s32 audioTrack) {
         }
 
         SimpleControl.readBuffer[SimpleControl.nextDecodeIndex].isValid = FALSE;
-        SimpleControl.nextDecodeIndex = SimpleControl.nextDecodeIndex + 1 >= READ_BUFFER_NUM ? 0 : SimpleControl.nextDecodeIndex + 1;
+        SimpleControl.nextDecodeIndex = SimpleControl.nextDecodeIndex + 1 >= READ_BUFFER_NUM ? 0
+            : SimpleControl.nextDecodeIndex + 1;
 
         CheckPrefetch();
         return 0;
@@ -711,7 +713,7 @@ static void THPAudioMixCallback(void) {
         AIInitDMA(SoundBuffer[SoundBufferIndex], SOUND_BUFFER_SIZE);
 
         enabled = OSEnableInterrupts();
-        MixAudio((s16*)SoundBuffer[SoundBufferIndex], NULL, SOUND_BUFFER_SIZE / 4);
+        MixAudio(SoundBuffer[SoundBufferIndex], NULL, SOUND_BUFFER_SIZE / 4);
         DCFlushRange(SoundBuffer[SoundBufferIndex], SOUND_BUFFER_SIZE);
         OSRestoreInterrupts(enabled);
     } else {
@@ -733,7 +735,7 @@ static void THPAudioMixCallback(void) {
         if (CurAudioBuffer != NULL) {
             DCInvalidateRange(CurAudioBuffer, SOUND_BUFFER_SIZE);
         }
-        MixAudio((s16*)SoundBuffer[SoundBufferIndex], CurAudioBuffer, SOUND_BUFFER_SIZE / 4);
+        MixAudio(SoundBuffer[SoundBufferIndex], CurAudioBuffer, SOUND_BUFFER_SIZE / 4);
         DCFlushRange(SoundBuffer[SoundBufferIndex], SOUND_BUFFER_SIZE);
         OSRestoreInterrupts(enabled);
     }

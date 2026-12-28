@@ -1,9 +1,10 @@
 #include "dwc/dwc_account.h"
 
 #include "dwc/dwc_auth_interface.h"
-#include "dwc/dwc_common.h"
-#include "dwc/dwc_hash.h"
-#include "dwc/dwc_random.h"
+#include "dwc/dwc_init.h"
+#include "dwc/dwc_nonport.h"
+#include "dwc/dwc_report.h"
+#include "dwc/dwci_np_math.h"
 
 #include <revolution/OS.h>
 #include <stdio.h>
@@ -58,20 +59,11 @@ static inline void DWCi_ChangeFlag(DWCAccount* account, u32 flag, BOOL set) {
     DWCi_SetFlags(account, flags);
 }
 
-// This function and DWCi_CalcCheckValue follow the published source of dwc_account.c
-// (github.com/ACreTeam/cf-decomp, DWCi_Np_ToLE and DWC_Acc_CreateFriendKey).
-static void DWCi_SwapEndianArray(void* dst, const void* src, u32 size) {
-    u32 i;
-
-    for (i = 0; i < size / sizeof(u32); i++) {
-        ((u32*)dst)[i] = DWCi_SwapEndian(((const u32*)src)[i]);
-    }
-}
-
 // The checksum covers the words of the user data in little endian order, except the checksum itself.
 #define USER_DATA_WORDS (sizeof(DWCUserData) / sizeof(u32))
 #define CRC_SIZE (sizeof(DWCUserData) - sizeof(u32))
 
+// This function follows the published source of dwc_account.c (github.com/ACreTeam/cf-decomp, DWC_Acc_CreateFriendKey).
 // The high word of a friend key is a check value of the profile id and the game code.
 static int DWCi_CalcCheckValue(int profileId, u32 gameCode, int version) {
     u32 code[2];
@@ -82,7 +74,7 @@ static int DWCi_CalcCheckValue(int profileId, u32 gameCode, int version) {
 
     code[0] = profileId;
     code[1] = gameCode;
-    DWCi_SwapEndianArray(data, code, sizeof(code));
+    DWCi_Np_ToLE(code, data, sizeof(code));
 
     switch (version) {
         case 0:
@@ -141,17 +133,17 @@ void DWCi_Acc_SetPlayerId(DWCAccount* account, u32 playerId) {
 BOOL DWC_IsBuddyFriendData(const DWCAccount* account) {
     u32 flags = DWCi_GetFlags(account);
 
-    if (fn_806CF130(account) && (flags & DWC_ACCOUNT_FLAG_08) == DWC_ACCOUNT_FLAG_08) {
+    if (DWCi_IsBuddyFlagSet(account) && (flags & DWC_ACCOUNT_FLAG_08) == DWC_ACCOUNT_FLAG_08) {
         return TRUE;
     }
 
     return FALSE;
 }
 
-BOOL fn_806CF130(const DWCAccount* account) {
+BOOL DWCi_IsBuddyFlagSet(const DWCAccount* account) {
     u32 flags = DWCi_GetFlags(account);
 
-    if ((flags & DWC_ACCOUNT_TYPE_MASK) == DWC_ACCOUNT_GS_PROFILE) {
+    if ((flags & DWC_ACCOUNT_TYPE_MASK) == DWC_FRIENDDATA_GS_PROFILE_ID) {
         return (flags & DWC_ACCOUNT_ESTABLISHED) == DWC_ACCOUNT_ESTABLISHED;
     }
 
@@ -168,11 +160,11 @@ BOOL fn_806CF160(const DWCAccount* account) {
     return FALSE;
 }
 
-BOOL fn_806CF190(const DWCAccount* account) {
+BOOL DWCi_IsFriendAuthorized(const DWCAccount* account) {
     return (DWCi_GetFlags(account) & DWC_ACCOUNT_FLAG_08) == DWC_ACCOUNT_FLAG_08;
 }
 
-BOOL fn_806CF1A0(const DWCAccount* account) {
+BOOL DWCi_IsFriendRequestSent(const DWCAccount* account) {
     return (DWCi_GetFlags(account) & DWC_ACCOUNT_FLAG_20) == DWC_ACCOUNT_FLAG_20;
 }
 
@@ -183,20 +175,20 @@ int DWC_GetFriendDataType(const DWCAccount* account) {
 void DWCi_SetBuddyFriendData(DWCAccount* account) {
     u32 flags = DWCi_GetFlags(account);
 
-    if ((flags & DWC_ACCOUNT_TYPE_MASK) == DWC_ACCOUNT_GS_PROFILE) {
+    if ((flags & DWC_ACCOUNT_TYPE_MASK) == DWC_FRIENDDATA_GS_PROFILE_ID) {
         DWCi_SetFlags(account, (flags & ~DWC_ACCOUNT_ESTABLISHED) | DWC_ACCOUNT_ESTABLISHED);
     }
 }
 
-void fn_806CF200(DWCAccount* account, BOOL set) {
+void DWCi_SetFriendAuthorized(DWCAccount* account, BOOL set) {
     DWCi_ChangeFlag(account, DWC_ACCOUNT_FLAG_08, set);
 }
 
-void fn_806CF250(DWCAccount* account, BOOL set) {
+void DWCi_SetMutualBuddyFlag(DWCAccount* account, BOOL set) {
     DWCi_ChangeFlag(account, DWC_ACCOUNT_FLAG_10, set);
 }
 
-void fn_806CF2A0(DWCAccount* account, BOOL set) {
+void DWCi_SetFriendRequestSent(DWCAccount* account, BOOL set) {
     DWCi_ChangeFlag(account, DWC_ACCOUNT_FLAG_20, set);
 }
 
@@ -237,20 +229,20 @@ void DWCi_Acc_CreateUserData(DWCUserData* userData, u32 gameCode) {
     userData->mProfileId = 0;
     userData->mGameCode = gameCode;
     DWCi_Acc_CreateTempLoginId(&userData->mPseudo);
-    DWCi_SetType(&userData->mAuthentic, DWC_ACCOUNT_NONE);
+    DWCi_SetType(&userData->mAuthentic, DWC_FRIENDDATA_NODATA);
     MATHi_CRC32InitTableRev(table, CRC32_POLYNOMIAL);
-    DWCi_SwapEndianArray(data, userData, sizeof(DWCUserData));
+    DWCi_Np_ToLE(userData, data, sizeof(DWCUserData));
     userData->mCrc = MATH_CalcCRC32(table, data, CRC_SIZE);
     userData->mFlags |= 1;
 }
 
 void DWCi_Acc_CreateTempLoginId(DWCAccount* account) {
-    DWCRandContext context;
+    MATHRandContext32 context;
 
-    DWCi_InitRand(&context, (u32)OSGetTime());
+    MATH_InitRand32(&context, (u32)DWCi_Np_GetTick());
     DWCi_Acc_SetUserId(account, DWCi_Auth_GetConsoleUserId());
-    DWCi_Acc_SetPlayerId(account, DWCi_Rand(&context, 0));
-    DWCi_SetType(account, DWC_ACCOUNT_LOGIN_ID);
+    DWCi_Acc_SetPlayerId(account, MATH_Rand32(&context, 0));
+    DWCi_SetType(account, DWC_FRIENDDATA_LOGIN_ID);
 }
 
 BOOL DWCi_Acc_CheckConsoleUserId(const DWCAccount* account) {
@@ -258,7 +250,7 @@ BOOL DWCi_Acc_CheckConsoleUserId(const DWCAccount* account) {
 }
 
 BOOL DWCi_Acc_IsValidLoginId(const DWCAccount* account) {
-    return DWCi_GetType(account) == DWC_ACCOUNT_LOGIN_ID;
+    return DWCi_GetType(account) == DWC_FRIENDDATA_LOGIN_ID;
 }
 
 BOOL DWCi_Acc_IsAuthentic(const DWCUserData* userData) {
@@ -266,11 +258,11 @@ BOOL DWCi_Acc_IsAuthentic(const DWCUserData* userData) {
 }
 
 BOOL DWC_IsValidFriendData(const DWCAccount* account) {
-    return DWCi_GetType(account) != DWC_ACCOUNT_NONE;
+    return DWCi_GetType(account) != DWC_FRIENDDATA_NODATA;
 }
 
 BOOL DWCi_Acc_IsValidFriendData(const DWCAccount* account) {
-    return DWCi_GetType(account) != DWC_ACCOUNT_NONE;
+    return DWCi_GetType(account) != DWC_FRIENDDATA_NODATA;
 }
 
 void DWC_CreateUserData(DWCUserData* userData) {
@@ -283,7 +275,7 @@ BOOL DWC_CheckUserData(const DWCUserData* userData) {
     u32 crc;
 
     MATHi_CRC32InitTableRev(table, CRC32_POLYNOMIAL);
-    DWCi_SwapEndianArray(data, userData, sizeof(DWCUserData));
+    DWCi_Np_ToLE(userData, data, sizeof(DWCUserData));
     crc = MATH_CalcCRC32(table, data, CRC_SIZE);
     return crc == userData->mCrc;
 }
@@ -295,13 +287,13 @@ void DWCi_DumpUserData(const DWCUserData* userData) {
     int i;
 
     for (i = 0; i < USER_DATA_WORDS; i++) {
-        DWC_Printf(DWC_ALL, "%08x: %08x\n", i * sizeof(u32), data[i]);
+        DWC_Printf(DWC_REPORTFLAG_ALL, "%08x: %08x\n", i * sizeof(u32), data[i]);
     }
 
     if (DWC_CheckUserData(userData)) {
-        DWC_Printf(DWC_ALL, "valid\n");
+        DWC_Printf(DWC_REPORTFLAG_ALL, "valid\n");
     } else {
-        DWC_Printf(DWC_ALL, "invalid\n");
+        DWC_Printf(DWC_REPORTFLAG_ALL, "invalid\n");
     }
 }
 
@@ -316,7 +308,7 @@ void DWCi_Acc_SetLoginIdToUserData(DWCUserData* userData, const DWCAccount* acco
     userData->mAuthentic = *account;
     userData->mProfileId = profileId;
     MATHi_CRC32InitTableRev(table, CRC32_POLYNOMIAL);
-    DWCi_SwapEndianArray(data, userData, sizeof(DWCUserData));
+    DWCi_Np_ToLE(userData, data, sizeof(DWCUserData));
     userData->mCrc = MATH_CalcCRC32(table, data, CRC_SIZE);
     userData->mFlags |= 1;
 }
@@ -335,12 +327,12 @@ void DWCi_Acc_ClearDirty(DWCUserData* userData) {
 
     userData->mFlags &= ~1;
     MATHi_CRC32InitTableRev(table, CRC32_POLYNOMIAL);
-    DWCi_SwapEndianArray(data, userData, sizeof(DWCUserData));
+    DWCi_Np_ToLE(userData, data, sizeof(DWCUserData));
     userData->mCrc = MATH_CalcCRC32(table, data, CRC_SIZE);
 }
 
 u64 DWC_GetFriendKey(const DWCAccount* account) {
-    if (DWCi_GetType(account) == DWC_ACCOUNT_FRIEND_KEY) {
+    if (DWCi_GetType(account) == DWC_FRIENDDATA_FRIEND_KEY) {
         return DWCi_GetFriendKey(account);
     }
 
@@ -362,11 +354,11 @@ static int DWCi_GetProfileId(u64 friendKey, u32 gameCode) {
 // Profile id of an entry: 0 if it is not valid, -1 if it is not known yet.
 int DWC_GetGsProfileId(const DWCUserData* userData, const DWCAccount* account) {
     switch (DWCi_GetType(account)) {
-        case DWC_ACCOUNT_FRIEND_KEY:
+        case DWC_FRIENDDATA_FRIEND_KEY:
             return DWCi_GetProfileId(DWC_GetFriendKey(account), userData->mGameCode);
-        case DWC_ACCOUNT_GS_PROFILE:
+        case DWC_FRIENDDATA_GS_PROFILE_ID:
             return account->mProfile.mProfileId;
-        case DWC_ACCOUNT_LOGIN_ID:
+        case DWC_FRIENDDATA_LOGIN_ID:
             return -1;
         default:
             return 0;
@@ -387,13 +379,13 @@ void DWC_CreateFriendKeyToken(DWCAccount* account, u64 friendKey) {
     memset(account, 0, sizeof(DWCAccount));
     account->mFriendKey.mLow = (u32)friendKey;
     account->mFriendKey.mHigh = (u32)(friendKey >> 32);
-    DWCi_SetType(account, DWC_ACCOUNT_FRIEND_KEY);
+    DWCi_SetType(account, DWC_FRIENDDATA_FRIEND_KEY);
 }
 
 void DWC_SetGsProfileId(DWCAccount* account, int profileId) {
     memset(account, 0, sizeof(DWCAccount));
     account->mProfile.mProfileId = profileId;
-    DWCi_SetType(account, DWC_ACCOUNT_GS_PROFILE);
+    DWCi_SetType(account, DWC_FRIENDDATA_GS_PROFILE_ID);
 }
 
 void DWC_LoginIdToUserName(const DWCUserData* userData, const DWCAccount* account, char* text) {
@@ -407,13 +399,13 @@ BOOL DWC_IsEqualFriendData(const DWCAccount* a, const DWCAccount* b) {
         return FALSE;
     }
 
-    if (type == DWC_ACCOUNT_GS_PROFILE) {
+    if (type == DWC_FRIENDDATA_GS_PROFILE_ID) {
         return a->mProfile.mProfileId == b->mProfile.mProfileId;
     }
-    if (type == DWC_ACCOUNT_LOGIN_ID) {
+    if (type == DWC_FRIENDDATA_LOGIN_ID) {
         return DWCi_Acc_GetUserId(a) == DWCi_Acc_GetUserId(b) && DWCi_Acc_GetPlayerId(a) == DWCi_Acc_GetPlayerId(b);
     }
-    if (type == DWC_ACCOUNT_FRIEND_KEY) {
+    if (type == DWC_FRIENDDATA_FRIEND_KEY) {
         return DWCi_GetFriendKey(a) == DWCi_GetFriendKey(b);
     }
 
@@ -422,7 +414,7 @@ BOOL DWC_IsEqualFriendData(const DWCAccount* a, const DWCAccount* b) {
 
 // TRUE if the entry is a GameSpy profile id with both of its flags.
 static inline BOOL DWCi_HasProfileFlags(const DWCAccount* account) {
-    if (DWCi_GetType(account) == DWC_ACCOUNT_GS_PROFILE &&
+    if (DWCi_GetType(account) == DWC_FRIENDDATA_GS_PROFILE_ID &&
         (DWCi_GetFlags(account) & DWC_ACCOUNT_ESTABLISHED) == DWC_ACCOUNT_ESTABLISHED &&
         (DWCi_GetFlags(account) & DWC_ACCOUNT_FLAG_08) == DWC_ACCOUNT_FLAG_08) {
         return TRUE;
@@ -436,31 +428,31 @@ void DWC_ReportFriendData(const DWCUserData* userData, const DWCAccount* account
     char friendKey[FRIEND_KEY_LENGTH];
     u32 type = DWCi_GetType(account);
 
-    if (type == DWC_ACCOUNT_GS_PROFILE) {
+    if (type == DWC_FRIENDDATA_GS_PROFILE_ID) {
         if (DWCi_HasProfileFlags(account)) {
-            DWC_Printf(DWC_DEBUG, " GS_ID : %d (ok)\n", account->mProfile.mProfileId);
+            DWC_Printf(DWC_REPORTFLAG_DEBUG, " GS_ID : %d (ok)\n", account->mProfile.mProfileId);
         } else {
-            DWC_Printf(DWC_DEBUG, " GS_ID : %d\n", account->mProfile.mProfileId);
+            DWC_Printf(DWC_REPORTFLAG_DEBUG, " GS_ID : %d\n", account->mProfile.mProfileId);
         }
-    } else if (type == DWC_ACCOUNT_FRIEND_KEY) {
+    } else if (type == DWC_FRIENDDATA_FRIEND_KEY) {
         DWCi_FriendKeyToText(DWCi_GetFriendKey(account), friendKey);
-        DWC_Printf(DWC_DEBUG, " F_KEY : %s\n", friendKey);
-    } else if (type == DWC_ACCOUNT_LOGIN_ID) {
+        DWC_Printf(DWC_REPORTFLAG_DEBUG, " F_KEY : %s\n", friendKey);
+    } else if (type == DWC_FRIENDDATA_LOGIN_ID) {
         DWCi_Acc_LoginIdToUserName(account, userData->mGameCode, loginId);
-        DWC_Printf(DWC_DEBUG, " LN_ID : %s\n", loginId);
+        DWC_Printf(DWC_REPORTFLAG_DEBUG, " LN_ID : %s\n", loginId);
     } else {
-        DWC_Printf(DWC_DEBUG, " NO_DATA \n");
+        DWC_Printf(DWC_REPORTFLAG_DEBUG, " NO_DATA \n");
     }
 }
 
 void DWC_ReportUserData(const DWCUserData* userData) {
-    DWC_Printf(DWC_ALL, "*******************************\n");
-    DWC_Printf(DWC_ALL, " [pseudo login id]\n");
+    DWC_Printf(DWC_REPORTFLAG_ALL, "*******************************\n");
+    DWC_Printf(DWC_REPORTFLAG_ALL, " [pseudo login id]\n");
     DWC_ReportFriendData(userData, &userData->mPseudo);
-    DWC_Printf(DWC_ALL, "+++++++++++++++++++++++++++++++\n");
-    DWC_Printf(DWC_ALL, " [authentic login id]\n");
+    DWC_Printf(DWC_REPORTFLAG_ALL, "+++++++++++++++++++++++++++++++\n");
+    DWC_Printf(DWC_REPORTFLAG_ALL, " [authentic login id]\n");
     DWC_ReportFriendData(userData, &userData->mAuthentic);
-    DWC_Printf(DWC_ALL, "+++++++++++++++++++++++++++++++\n");
-    DWC_Printf(DWC_ALL, " GS_ID : %d\n", userData->mProfileId);
-    DWC_Printf(DWC_ALL, "*******************************\n");
+    DWC_Printf(DWC_REPORTFLAG_ALL, "+++++++++++++++++++++++++++++++\n");
+    DWC_Printf(DWC_REPORTFLAG_ALL, " GS_ID : %d\n", userData->mProfileId);
+    DWC_Printf(DWC_REPORTFLAG_ALL, "*******************************\n");
 }

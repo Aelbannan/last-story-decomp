@@ -127,11 +127,11 @@ BOOL OSTryLockMutex(OSMutex* mutex) {
     return lock;
 }
 
-void OSInitMutexQueue(OSMutexQueue* queue) {
-    OSInitThreadQueue((OSThreadQueue*)queue);
+void OSInitCond(OSCond* cond) {
+    OSInitThreadQueue(&cond->queue);
 }
 
-void OSWakeupMutexQueue(OSMutexQueue* queue) {
-    OSWakeupThread((OSThreadQueue*)queue);
+void OSSignalCond(OSCond* cond) {
+    OSWakeupThread(&cond->queue);
 }
 

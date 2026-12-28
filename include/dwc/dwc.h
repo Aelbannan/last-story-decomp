@@ -1,3 +1,4 @@
+// Follows the public decompilation yannicksuter/mscharged-decomp (CC0).
 // Interface of the DWC library (Nintendo Wi-Fi Connection) for a game: everything that needs no type of the GameSpy SDK.
 // The other headers in this folder hold the rest, which only the library uses.
 #ifndef DWC_DWC_H
@@ -13,7 +14,7 @@ extern "C" {
 // Friends
 typedef void (*DWCUpdateServersCallback)(int error, BOOL changed, void* param);
 typedef void (*DWCFriendStatusCallback)(int index, u8 status, const char* statusString, void* param);
-typedef void (*DWCDeleteFriendCallback)(int deletedIndex, int sourceIndex, void* param);
+typedef void (*DWCDeleteFriendListCallback)(int deletedIndex, int sourceIndex, void* param);
 typedef void (*DWCBuddyFriendCallback)(int index, void* param);
 
 u8 DWC_GetFriendStatus(const DWCAccount* account, char* statusString);
@@ -26,11 +27,11 @@ BOOL DWC_SavePublicDataAsync(char* data, void* param);
 
 // Login, matching and connections
 typedef void (*DWCLoginCallback)(int error, int profileId, void* param);
-typedef void (*DWCConnectCallback)(int error, BOOL cancel, BOOL self, BOOL isServer, int index, void* param);
+typedef void (*DWCMatchedSCCallback)(int error, BOOL cancel, BOOL self, BOOL isServer, int index, void* param);
 typedef void (*DWCSuspendCallback)(int error, int suspend, void* param);
 typedef void (*DWCNewClientCallback)(int index, void* param);
-typedef int (*DWCEvalCallback)(int index, void* param);
-typedef BOOL (*DWCAttemptCallback)(u8* userData, void* param);
+typedef int (*DWCEvalPlayerCallback)(int index, void* param);
+typedef BOOL (*DWCReservationCallback)(u8* userData, void* param);
 typedef void (*DWCConnectionClosedCallback)(int error, BOOL isLocal, BOOL isServer, u8 aid, int index, void* param);
 
 void DWC_InitFriendsMatch(DWCUserData* userData, int productId, const char* secretKey, int sendSize, int recvSize,
@@ -39,18 +40,18 @@ void DWC_ShutdownFriendsMatch(void);
 void DWC_ProcessFriendsMatch(void); // process
 BOOL DWC_LoginAsync(const wchar_t* playerName, const char* reserved, DWCLoginCallback callback, void* param);
 BOOL DWC_UpdateServersAsync(const wchar_t* reserved, DWCUpdateServersCallback updateCallback, void* updateParam,
-                 DWCFriendStatusCallback statusCallback, void* statusParam, DWCDeleteFriendCallback deleteCallback,
+                 DWCFriendStatusCallback statusCallback, void* statusParam, DWCDeleteFriendListCallback deleteCallback,
                  void* deleteParam);
-BOOL DWC_ConnectToAnybodyAsync(int type, u8 playerNum, const char* filter, DWCConnectCallback callback, void* param,
+BOOL DWC_ConnectToAnybodyAsync(int type, u8 playerNum, const char* filter, DWCMatchedSCCallback callback, void* param,
                  DWCNewClientCallback newClientCallback, void* newClientParam,
-                 DWCEvalCallback evalCallback, void* evalParam,
-                 DWCAttemptCallback attemptCallback, const u8* userData, void* attemptParam);
-BOOL DWC_SetupGameServer(int type, u8 playerNum, DWCConnectCallback callback, void* param,
+                 DWCEvalPlayerCallback evalCallback, void* evalParam,
+                 DWCReservationCallback attemptCallback, const u8* userData, void* attemptParam);
+BOOL DWC_SetupGameServer(int type, u8 playerNum, DWCMatchedSCCallback callback, void* param,
                  DWCNewClientCallback newClientCallback, void* newClientParam,
-                 DWCAttemptCallback attemptCallback, const u8* userData, void* attemptParam);
-BOOL DWC_ConnectToGameServerAsync(int type, int serverIndex, DWCConnectCallback callback, void* param,
+                 DWCReservationCallback attemptCallback, const u8* userData, void* attemptParam);
+BOOL DWC_ConnectToGameServerAsync(int type, int serverIndex, DWCMatchedSCCallback callback, void* param,
                  DWCNewClientCallback newClientCallback, void* newClientParam,
-                 DWCAttemptCallback attemptCallback, const u8* userData, void* attemptParam);
+                 DWCReservationCallback attemptCallback, const u8* userData, void* attemptParam);
 BOOL DWC_SetConnectionClosedCallback(DWCConnectionClosedCallback callback, void* param);
 int DWC_CloseAllConnectionsHard(void);
 int DWC_CloseConnectionHard(u8 aid);

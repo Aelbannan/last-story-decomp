@@ -1,17 +1,18 @@
+// Follows the public decompilation yannicksuter/mscharged-decomp (CC0).
 #include "revoex/NHTTPPrivate.h"
 
 // Mutex and thread of the NHTTP library. The file name stands in its assertion.
 
 // 0x8069A9B8
 void NHTTPi_InitMutexInfo(NHTTPMutexInfo* info) {
-    info->isInitialized = FALSE;
+    info->initialized = FALSE;
 }
 
 // 0x8069A9C4
 void NHTTPi_initLockReqList(NHTTPMutexInfo* info) {
-    if (!info->isInitialized) {
+    if (!info->initialized) {
         OSInitMutex(&info->mutex);
-        info->isInitialized = TRUE;
+        info->initialized = TRUE;
     }
 }
 
@@ -31,7 +32,7 @@ void NHTTPi_unlockReqList(NHTTPMutexInfo* info) {
 // 0x8069AA10
 BOOL NHTTPi_createCommThread(NHTTPThreadInfo* info, int priority, u8* stack) {
     if (!NHTTPi_IsCreateCommThreadMessageQueue(info)) {
-        OSInitMessageQueue(&info->queue, info->messages, 3);
+        OSInitMessageQueue(&info->messageQueue, info->messages, 3);
         NHTTPi_IsCreateCommThreadMessageQueueOn(info);
     }
     OSCreateThread(&info->thread, NHTTPi_CommThreadProc, NULL, stack + 0x2000, 0x2000, priority, 0);
@@ -42,7 +43,7 @@ BOOL NHTTPi_createCommThread(NHTTPThreadInfo* info, int priority, u8* stack) {
 // 0x8069AAA4
 void NHTTPi_destroyCommThread(NHTTPThreadInfo* info, NHTTPBgnEndInfo* bgnEndInfo) {
     bgnEndInfo->isQuitting = TRUE;
-    OSSendMessage(&info->queue, NULL, 0);
+    OSSendMessage(&info->messageQueue, NULL, 0);
     OSJoinThread(&info->thread, NULL);
 }
 
@@ -50,12 +51,12 @@ void NHTTPi_destroyCommThread(NHTTPThreadInfo* info, NHTTPBgnEndInfo* bgnEndInfo
 void NHTTPi_idleCommThread(NHTTPThreadInfo* info) {
     OSMessage message;
 
-    OSReceiveMessage(&info->queue, &message, OS_MSG_BLOCKING);
+    OSReceiveMessage(&info->messageQueue, &message, OS_MSG_BLOCKING);
 }
 
 // 0x8069AB14
 void NHTTPi_kickCommThread(NHTTPThreadInfo* info) {
-    OSSendMessage(&info->queue, NULL, 0);
+    OSSendMessage(&info->messageQueue, NULL, 0);
 }
 
 // 0x8069AB20

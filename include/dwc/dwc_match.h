@@ -1,3 +1,4 @@
+// Follows the public decompilation yannicksuter/mscharged-decomp (CC0).
 #ifndef DWC_MATCH_H
 #define DWC_MATCH_H
 
@@ -8,6 +9,7 @@
 #include "gt2.h"
 #include "natneg.h"
 #include "qr2.h"
+#include "qr2regkeys.h"
 #include "sb_serverbrowsing.h"
 #include <types.h>
 
@@ -15,36 +17,126 @@
 extern "C" {
 #endif
 
-#define DWC_NODE_MAX 32
+#define DWC_MATCHING_VERSION 90u
+#define DWC_MAX_CONNECTIONS 32
+#define DWC_MAX_MATCH_IDX_LIST 64
+#define DWC_SB_COMMAND_STRING "\xBBI\xCCM"
+
+// Commands between the consoles
+#define DWC_MATCH_COMMAND_RESERVATION 0x01
+#define DWC_MATCH_COMMAND_RESV_OK 0x02
+#define DWC_MATCH_COMMAND_RESV_DENY 0x03
+#define DWC_MATCH_COMMAND_RESV_WAIT 0x04
+#define DWC_MATCH_COMMAND_RESV_CANCEL 0x05
+#define DWC_MATCH_COMMAND_TELL_ADDR 0x06
+#define DWC_MATCH_COMMAND_NEW_PID_AID 0x07
+#define DWC_MATCH_COMMAND_LINK_CLS_REQ 0x08
+#define DWC_MATCH_COMMAND_LINK_CLS_SUC 0x09
+#define DWC_MATCH_COMMAND_LINK_CLS_REP 0x0A
+#define DWC_MATCH_COMMAND_CANCEL 0x0C
+#define DWC_MATCH_COMMAND_CANCEL_SYN 0x0D
+#define DWC_MATCH_COMMAND_CANCEL_SYN_ACK 0x0E
+#define DWC_MATCH_COMMAND_CANCEL_ACK 0x0F
+#define DWC_MATCH_COMMAND_SC_CLOSE_CL 0x10
+#define DWC_MATCH_COMMAND_CL_WAIT_POLL 0x40
+#define DWC_MATCH_COMMAND_SV_KA_TO_CL 0x41
+#define DWC_MATCH_COMMAND_SVDOWN_QUERY 0x52
+#define DWC_MATCH_COMMAND_SVDOWN_ACK 0x53
+#define DWC_MATCH_COMMAND_SVDOWN_NAK 0x54
+#define DWC_MATCH_COMMAND_SVDOWN_KEEP 0x55
+#define DWC_MATCH_COMMAND_RETRY_SB_SEARCH 0x70
+#define DWC_MATCH_COMMAND_SUSPEND_MATCH 0x82
+#define DWC_MATCH_COMMAND_SERVER_POLL 0x83
+#define DWC_MATCH_COMMAND_DUMMY 0xFF
+
+#define DWC_MATCH_RESV_DENY_REASON_SV_FULL 0x10
+
+// Retries, and times in ms
+#define DWC_MATCH_CMD_RESEND_INTERVAL_MSEC 3000
+#define DWC_MATCH_CMD_RTT_TIMEOUT 6000
+#define DWC_MATCH_SB_UPDATE_TIMEOUT 13000
+#define DWC_MATCH_CMD_RETRY_MAX 5
+#define DWC_MATCH_SYN_ACK_WAIT_TIME DWC_MATCH_CMD_RTT_TIMEOUT
+#define DWC_MATCH_CANCEL_SYN_ACK_WAIT_TIME DWC_MATCH_CMD_RTT_TIMEOUT
+#define DWC_MATCH_RESV_KEEP_TIME_ANYBODY DWC_MATCH_CMD_RTT_TIMEOUT
+#define DWC_MATCH_RESV_KEEP_TIME_FRIEND (DWC_MATCH_CMD_RTT_TIMEOUT + DWC_MATCH_SB_UPDATE_TIMEOUT)
+#define DWC_WAIT_NN_RETRY_TIMEOUT 10000
+#define DWC_GT2_CONNECT_TIMEOUT 5000
+#define DWC_WAIT_GT2_CONNECT_TIMEOUT (DWC_GT2_CONNECT_TIMEOUT * DWC_MATCH_CMD_RETRY_MAX)
+#define DWC_MATCH_LINK_CLS_TIMEOUT 30000
+#define DWC_MATCH_CL_WAIT_TIMEOUT 30000
+#define DWC_MAX_MATCH_NN_RETRY 1
+#define DWC_MATCH_NN_FAILURE_MAX 5
+
+// Keys that all consoles report to the master server
+#define DWC_QR2_PID_KEY NUM_RESERVED_KEYS
+#define DWC_QR2_MATCH_TYPE_KEY (NUM_RESERVED_KEYS + 1)
+#define DWC_QR2_MATCH_VER_KEY (NUM_RESERVED_KEYS + 2)
+#define DWC_QR2_MATCH_EVAL_KEY (NUM_RESERVED_KEYS + 3)
+#define DWC_QR2_GROUP_ID_KEY (NUM_RESERVED_KEYS + 4)
+#define DWC_QR2_HOST_STATE_KEY (NUM_RESERVED_KEYS + 5)
+#define DWC_QR2_SUSPEND_KEY (NUM_RESERVED_KEYS + 6)
+
+#define DWC_QR2_RESERVED_KEYS (100 - NUM_RESERVED_KEYS)
+#define DWC_QR2_GAME_RESERVED_KEYS (MAX_REGISTERED_KEYS - NUM_RESERVED_KEYS - DWC_QR2_RESERVED_KEYS)
+#define DWC_QR2_GAME_KEY_START 100 // first key of the application
+
+#define DWC_QR2_PID_KEY_STR "dwc_pid"
+#define DWC_QR2_MATCH_TYPE_KEY_STR "dwc_mtype"
+#define DWC_QR2_GROUP_ID_KEY_STR "dwc_groupid"
+#define DWC_QR2_HOST_STATE_KEY_STR "dwc_hoststate"
+#define DWC_QR2_SUSPEND_KEY_STR "dwc_suspend"
+#define DWC_QR2_MATCH_VER_KEY_STR "dwc_mver"
+#define DWC_QR2_MATCH_EVAL_KEY_STR "dwc_eval"
+
+#define DWC_SB_UPDATE_MAX_SERVERS 6
+
+// Header of a command to another console, in little endian order.
+typedef struct DWCSBMessageHeader {
+    /* 0x00 */ char identifier[4];
+    /* 0x04 */ u32 version;
+    /* 0x08 */ u8 command;
+    /* 0x09 */ u8 size; // of the data
+    /* 0x0A */ u16 qr2Port;
+    /* 0x0C */ u32 qr2IP;
+    /* 0x10 */ int profileID;
+} DWCSBMessageHeader;
+
+// 0x94 bytes
+typedef struct DWCSBMessage {
+    /* 0x00 */ DWCSBMessageHeader header;
+    /* 0x14 */ u32 data[DWC_MAX_CONNECTIONS];
+} DWCSBMessage;
 
 // Console of a match, 0x30 bytes
 typedef struct DWCNodeInfo {
-    /* 0x00 */ int mProfileId;
-    /* 0x04 */ u32 mPublicIp;
-    /* 0x08 */ u32 mPrivateIp;
-    /* 0x0C */ u16 mPublicPort;
-    /* 0x0E */ u16 mPrivatePort;
-    /* 0x10 */ u32 mConnectIp; // address that reaches the console
-    /* 0x14 */ u16 mConnectPort;
-    /* 0x16 */ u8 mAid;
-    /* 0x17 */ u8 mHasPrivateAddress;
-    /* 0x18 */ int mNNFailNum; // failed negotiations between two clients
-    /* 0x20 */ s64 mUnk20;
-    /* 0x28 */ u8 mUserData[4]; // of the application
-    /* 0x2C */ u32 mUnk2C;
+    /* 0x00 */ int profileID;
+    /* 0x04 */ u32 publicIP;
+    /* 0x08 */ u32 privateIP;
+    /* 0x0C */ u16 publicPort;
+    /* 0x0E */ u16 privatePort;
+    /* 0x10 */ u32 connectionIP; // address that reaches the console
+    /* 0x14 */ u16 connectionPort;
+    /* 0x16 */ u8 aid;
+    /* 0x17 */ u8 hasPrivateAddress;
+    /* 0x18 */ int meshRetries; // failed negotiations between two clients
+    /* 0x20 */ s64 connectionDeadline;
+    /* 0x28 */ u8 reservationData[4]; // of the application
+    /* 0x2C */ u32 _2C;
 } DWCNodeInfo;
 
 typedef struct DWCNodeInfoList {
-    /* 0x000 */ int mNodeNum;
-    /* 0x008 */ DWCNodeInfo mNodes[DWC_NODE_MAX];
+    /* 0x000 */ int count;
+    /* 0x008 */ DWCNodeInfo nodes[DWC_MAX_CONNECTIONS];
 } DWCNodeInfoList;
 
 // How this console takes part in a match
 enum DWCMatchType {
     DWC_MATCH_TYPE_ANYBODY = 0,
-    DWC_MATCH_TYPE_FRIENDS = 1,
-    DWC_MATCH_TYPE_SERVER = 2,
-    DWC_MATCH_TYPE_CLIENT = 3
+    DWC_MATCH_TYPE_FRIEND = 1,
+    DWC_MATCH_TYPE_SC_SV = 2,
+    DWC_MATCH_TYPE_SC_CL = 3,
+    DWC_MATCH_TYPE_NUM = 4
 };
 
 // Role of this console while the consoles connect
@@ -83,137 +175,151 @@ typedef enum DWCMatchState {
     DWC_MATCH_STATE_NUM = 24
 } DWCMatchState;
 
+// What is cleared before the search starts again
+typedef enum DWCMatchResetLevel {
+    DWC_MATCH_RESET_ALL = 0,
+    DWC_MATCH_RESET_RESTART = 1,
+    DWC_MATCH_RESET_CONTINUE = 2, // keeps the match
+    DWC_MATCH_RESET_NUM = 3
+} DWCMatchResetLevel;
+
+// Step after which DWCi_PostProcessConnection continues
+typedef enum DWCPostProcessConnection {
+    DWC_PP_CONNECTION_SV_CONNECT = 0,
+    DWC_PP_CONNECTION_CL_GT2_CONNECT = 1,
+    DWC_PP_CONNECTION_CL_GT2_ACCEPT = 2,
+    DWC_PP_CONNECTION_SYN_FINISH = 3,
+    DWC_PP_CONNECTION_NUM = 4
+} DWCPostProcessConnection;
+
 // NAT negotiation in progress, 0xC bytes
 typedef struct DWCNNInfo {
-    /* 0x0 */ u8 mIsChild;
-    /* 0x1 */ u8 mUnk1;
-    /* 0x2 */ u16 mPort;
-    /* 0x4 */ u32 mIp;
-    /* 0x8 */ int mCookie; // 0: no negotiation
+    /* 0x0 */ u8 isQR2;
+    /* 0x1 */ u8 retryCount;
+    /* 0x2 */ u16 port;
+    /* 0x4 */ u32 ip;
+    /* 0x8 */ int cookie; // 0: no negotiation
 } DWCNNInfo;
 
-#define DWC_COMMAND_DATA_MAX 32 // words
-#define DWC_MATCH_INDEX_MAX 64
-
 // Last command that may have to be sent again, 0x98 bytes
-typedef struct DWCLastCommand {
-    /* 0x00 */ u8 mCommand;
-    /* 0x01 */ u8 mCount;
-    /* 0x02 */ u16 mPort;
-    /* 0x04 */ u32 mIp;
-    /* 0x08 */ u32 mData[DWC_COMMAND_DATA_MAX];
-    /* 0x88 */ int mProfileId;
-    /* 0x8C */ int mDataNum;
-    /* 0x90 */ s64 mTime;
-} DWCLastCommand;
+typedef struct DWCMatchCommandControl {
+    /* 0x00 */ u8 command;
+    /* 0x01 */ u8 count;
+    /* 0x02 */ u16 port;
+    /* 0x04 */ u32 ip;
+    /* 0x08 */ u32 data[DWC_MAX_CONNECTIONS];
+    /* 0x88 */ int profileID;
+    /* 0x8C */ int len;
+    /* 0x90 */ s64 sendTime;
+} DWCMatchCommandControl;
 
 // 0x910 bytes
 typedef struct DWCMatchControl {
-    /* 0x000 */ GPConnection* mGpConnection;
-    /* 0x004 */ GT2Socket* mGt2Socket;
-    /* 0x008 */ GT2ConnectionCallbacks* mGt2Callbacks;
-    /* 0x00C */ u8 mConnectCount;
-    /* 0x00D */ u8 mIsConnected;
-    /* 0x010 */ qr2_t mQr2;
-    /* 0x014 */ volatile u8 mUnk014;    // 2: server, 3: client, 0: neither
-    /* 0x015 */ volatile u8 mMatchType; // DWCMatchType
-    /* 0x016 */ volatile u8 mRole;      // DWCMatchRole
-    /* 0x017 */ u8 mMaxNodeNum;         // without this console
-    /* 0x018 */ u8 mIsReserved;
-    /* 0x019 */ u8 mUnk019;
-    /* 0x01C */ u32 mSuspendBitmap; // consoles that wait
-    /* 0x020 */ s64 mSuspendSendTime;
-    /* 0x028 */ BOOL mIsSuspended;
-    /* 0x02C */ int mSuspendRequest; // 0xFF: none
-    /* 0x030 */ u8 mIsSuspendSent;
-    /* 0x034 */ DWCSuspendCallback mSuspendCallback;
-    /* 0x038 */ void* mSuspendParam;
-    /* 0x040 */ s64 mSuspendTime;
-    /* 0x048 */ BOOL mMustRestartSuspend;
-    /* 0x04C */ BOOL mIsSuspending;
-    /* 0x050 */ u8 mMustCloseQr2;
-    /* 0x058 */ DWCNodeInfoList mNodeList;
-    /* 0x660 */ DWCNodeInfo mNewNode;
-    /* 0x690 */ DWCNodeInfo mNextNode;
-    /* 0x6C0 */ BOOL mIsMeshMaking;
-    /* 0x6C4 */ DWCMatchState mMeshState;
-    /* 0x6C8 */ DWCNodeInfo mMeshNode;
-    /* 0x6F8 */ u16 mQr2Port;
-    /* 0x6FC */ u32 mQr2Ip;
-    /* 0x700 */ volatile int mReservedProfileId;
-    /* 0x704 */ ServerBrowser mServerBrowser;
-    /* 0x708 */ int mUnk708; // 0: no search is due, 1: soon, 2: after a failed search
-    /* 0x710 */ s64 mUnk710;
-    /* 0x718 */ s64 mSearchTimeout;
-    /* 0x720 */ u8 mUnk720;
-    /* 0x721 */ u8 mUnk721;
-    /* 0x722 */ u16 mCookieBase;
-    /* 0x724 */ int mUnk724;
-    /* 0x728 */ s64 mUnk728;
-    /* 0x730 */ s64 mConnectTime;
-    /* 0x738 */ DWCNNInfo mNNInfo;
-    /* 0x744 */ DWCMatchState mState;
-    /* 0x748 */ u8 mUnk748;
-    /* 0x749 */ u8 mFriendIndex;
-    /* 0x74A */ u8 mUnk74A[6];
-    /* 0x750 */ u8 mUnk750;
-    /* 0x751 */ u8 mIsClosing; // no reaction to closed connections
-    /* 0x752 */ u8 mIsCanceling;
-    /* 0x753 */ u8 mResvRetryNum;
-    /* 0x754 */ u8 mUnk754;
-    /* 0x755 */ u8 mUnk755;
-    /* 0x756 */ u8 mUnk756;
-    /* 0x757 */ u8 mUnk757;
-    /* 0x758 */ u16 mLatency;
-    /* 0x75A */ u16 mUnk75A;
-    /* 0x75C */ int mResvCheckValue;
-    /* 0x760 */ BOOL mIsResvDelayed;
-    /* 0x768 */ s64 mResvDelayTime;
-    /* 0x770 */ u32 mResvTimeout; // ms
-    /* 0x778 */ s64 mResvTime;
-    /* 0x780 */ int mUnk780;
-    /* 0x784 */ int mUnk784;
-    /* 0x788 */ s64 mUnk788;
-    /* 0x790 */ s64 mCancelSynTime;
-    /* 0x798 */ s64 mWaitCloseTime;
-    /* 0x7A0 */ s64 mPollingTime;
-    /* 0x7A8 */ volatile int mProfileId; // of this console
-    /* 0x7AC */ int mResvProfileId;   // server that got the reservation
-    /* 0x7B0 */ int mClientProfileId; // console that joined last, 0: this one
-    /* 0x7B4 */ const char* mGameName;
-    /* 0x7B8 */ const char* mSecretKey;
-    /* 0x7BC */ DWCAccount* mFriendList;
-    /* 0x7C0 */ int mFriendListLength;
-    /* 0x7C4 */ u8 mFriendIndices[0x40];
-    /* 0x804 */ int mFriendNum;
-    /* 0x808 */ DWCLastCommand mLastCommand;
-    /* 0x8A0 */ DWCConnectCallback mConnectCallback;
-    /* 0x8A4 */ void* mConnectParam;
-    /* 0x8A8 */ DWCNewClientCallback mNewClientCallback;
-    /* 0x8AC */ void* mNewClientParam;
-    /* 0x8B0 */ DWCEvalCallback mEvalCallback;
-    /* 0x8B4 */ void* mEvalParam;
-    /* 0x8B8 */ u32 mUnk8B8; // one bit for each console
-    /* 0x8BC */ u32 mServerDownBitmap;
-    /* 0x8C0 */ u32 mGroupId;
-    /* 0x8C4 */ u8 mUnk8C4;
-    /* 0x8C8 */ BOOL mUnk8C8;
-    /* 0x8CC */ u8 mUnk8CC;
-    /* 0x8CD */ u8 mUnk8CD;
-    /* 0x8D0 */ s64 mServerPollingTime;
-    /* 0x8D8 */ u8 mUnk8D8;
-    /* 0x8DC */ u32 mSearchCount;
-    /* 0x8E0 */ int mConnectionType;
-    /* 0x8E4 */ u8 mDenyReason; // of the last reservation
-    /* 0x8E5 */ u8 mIsClosingAll;
-    /* 0x8E6 */ u8 mResvRetryMax;
-    /* 0x8E8 */ DWCAttemptCallback mAttemptCallback;
-    /* 0x8EC */ u8 mUserData[4];
-    /* 0x8F0 */ void* mAttemptParam;
-    /* 0x8F4 */ BOOL mIsLocked;
-    /* 0x8F8 */ u32 mServerPollingId;
-    /* 0x900 */ s64 mSuspendRetryTime; // ms
-    /* 0x908 */ BOOL mUnk908;
+    /* 0x000 */ GPConnection* pGpObj;
+    /* 0x004 */ GT2Socket* pGt2Socket;
+    /* 0x008 */ GT2ConnectionCallbacks* gt2Callbacks;
+    /* 0x00C */ u8 gt2ConnectCount;
+    /* 0x00D */ u8 matchingComplete;
+    /* 0x010 */ qr2_t qr2Obj;
+    /* 0x014 */ volatile u8 matchType;    // 2: server, 3: client, 0: neither
+    /* 0x015 */ volatile u8 qr2MatchType; // DWCMatchType
+    /* 0x016 */ volatile u8 hostState;      // DWCMatchRole
+    /* 0x017 */ u8 qr2NumEntry;         // without this console
+    /* 0x018 */ u8 qr2IsReserved;
+    /* 0x019 */ u8 _019;
+    /* 0x01C */ u32 suspendAIDBitmap; // consoles that wait
+    /* 0x020 */ s64 lastSuspendRequestTick;
+    /* 0x028 */ BOOL matchingSuspended;
+    /* 0x02C */ int requestedSuspendState; // 0xFF: none
+    /* 0x030 */ u8 suspendRequestAcknowledged;
+    /* 0x034 */ DWCSuspendCallback suspendCallback;
+    /* 0x038 */ void* suspendParam;
+    /* 0x040 */ s64 suspendStartTick;
+    /* 0x048 */ BOOL restartSuspendRequest;
+    /* 0x04C */ BOOL suspendRequestPending;
+    /* 0x050 */ u8 qr2ShutdownFlag;
+    /* 0x058 */ DWCNodeInfoList nodeList;
+    /* 0x660 */ DWCNodeInfo serverNode;
+    /* 0x690 */ DWCNodeInfo newClientNode;
+    /* 0x6C0 */ BOOL meshConnecting;
+    /* 0x6C4 */ DWCMatchState meshState;
+    /* 0x6C8 */ DWCNodeInfo meshNode;
+    /* 0x6F8 */ u16 qr2Port;
+    /* 0x6FC */ u32 qr2IP;
+    /* 0x700 */ volatile int qr2Reservation;
+    /* 0x704 */ ServerBrowser sbObj;
+    /* 0x708 */ int sbUpdateFlag; // 0: no search is due, 1: soon, 2: after a failed search
+    /* 0x710 */ s64 sbUpdateTick;
+    /* 0x718 */ s64 sbUpdateRequestTick;
+    /* 0x720 */ u8 nnRecvCount;
+    /* 0x721 */ u8 nnFailureCount;
+    /* 0x722 */ u16 nnCookieRand;
+    /* 0x724 */ int nnLastCookie;
+    /* 0x728 */ s64 nnFailedTime;
+    /* 0x730 */ s64 nnFinishTime;
+    /* 0x738 */ DWCNNInfo nnInfo;
+    /* 0x744 */ DWCMatchState state;
+    /* 0x748 */ u8 clLinkProgress;
+    /* 0x749 */ u8 friendCount;
+    /* 0x74A */ u8 _74A[6];
+    /* 0x750 */ u8 resvWaitCount;
+    /* 0x751 */ u8 closeState; // no reaction to closed connections
+    /* 0x752 */ u8 cancelState;
+    /* 0x753 */ u8 scResvRetryCount;
+    /* 0x754 */ u8 synResendCount;
+    /* 0x755 */ u8 cancelSynResendCount;
+    /* 0x756 */ u8 clWaitTimeoutCount;
+    /* 0x757 */ u8 clientLinkPending;
+    /* 0x758 */ u16 baseLatency;
+    /* 0x75A */ u16 cancelBaseLatency;
+    /* 0x75C */ int reservationRequestID;
+    /* 0x760 */ BOOL cmdResendFlag;
+    /* 0x768 */ s64 cmdResendTick;
+    /* 0x770 */ u32 cmdTimeoutTime; // ms
+    /* 0x778 */ s64 cmdTimeoutStartTick;
+    /* 0x780 */ int synAckBit;
+    /* 0x784 */ int cancelSynAckBit;
+    /* 0x788 */ s64 lastSynSent;
+    /* 0x790 */ s64 lastCancelSynSent;
+    /* 0x798 */ s64 closedTime;
+    /* 0x7A0 */ s64 clWaitTime;
+    /* 0x7A8 */ volatile int profileID; // of this console
+    /* 0x7AC */ int reqProfileID;   // server that got the reservation
+    /* 0x7B0 */ int cbEventPid; // console that joined last, 0: this one
+    /* 0x7B4 */ const char* gameName;
+    /* 0x7B8 */ const char* secretKey;
+    /* 0x7BC */ DWCAccount* friendList;
+    /* 0x7C0 */ int friendListLen;
+    /* 0x7C4 */ u8 friendIdxList[DWC_MAX_MATCH_IDX_LIST];
+    /* 0x804 */ int friendIdxListLen;
+    /* 0x808 */ DWCMatchCommandControl cmdCnt;
+    /* 0x8A0 */ DWCMatchedSCCallback matchedCallback;
+    /* 0x8A4 */ void* matchedParam;
+    /* 0x8A8 */ DWCNewClientCallback newClientCallback;
+    /* 0x8AC */ void* newClientParam;
+    /* 0x8B0 */ DWCEvalPlayerCallback evalCallback;
+    /* 0x8B4 */ void* evalParam;
+    /* 0x8B8 */ u32 serverDownAckBitmap; // one bit for each console
+    /* 0x8BC */ u32 serverDownBaseBitmap;
+    /* 0x8C0 */ u32 groupID;
+    /* 0x8C4 */ u8 groupSearchRetryCount;
+    /* 0x8C8 */ BOOL groupReconnect;
+    /* 0x8CC */ u8 backupRetryCount;
+    /* 0x8CD */ u8 serverDownNakCount;
+    /* 0x8D0 */ s64 lastServerPollTick;
+    /* 0x8D8 */ u8 searchServerNext;
+    /* 0x8DC */ u32 serverSearchCount;
+    /* 0x8E0 */ int topology;
+    /* 0x8E4 */ u8 reservationDenyReason; // of the last reservation
+    /* 0x8E5 */ u8 closeAllRequested;
+    /* 0x8E6 */ u8 serverReservationRetryLimit;
+    /* 0x8E8 */ DWCReservationCallback reservationCallback;
+    /* 0x8EC */ u8 reservationData[4];
+    /* 0x8F0 */ void* reservationParam;
+    /* 0x8F4 */ BOOL acceptNewClients;
+    /* 0x8F8 */ u32 serverPollingUID;
+    /* 0x900 */ s64 suspendRetryInterval; // ms
+    /* 0x908 */ BOOL matchLockEnabled;
 } DWCMatchControl;
 
 BOOL DWC_CancelMatching(void); // cancels the matching
@@ -223,21 +329,21 @@ void DWCi_MatchInit(DWCMatchControl* control, GPConnection* connection, GT2Socke
                  int listLength);
 
 // Start a match with anybody, as a server, and as a client of a server
-void DWCi_ConnectToAnybodyAsync(int type, u8 maxNodeNum, const char* filter, DWCConnectCallback callback, void* param,
-                 DWCNewClientCallback newClientCallback, void* newClientParam, DWCEvalCallback evalCallback,
-                 void* evalParam, DWCAttemptCallback attemptCallback, const u8* userData, void* attemptParam);
+void DWCi_ConnectToAnybodyAsync(int type, u8 maxNodeNum, const char* filter, DWCMatchedSCCallback callback, void* param,
+                 DWCNewClientCallback newClientCallback, void* newClientParam, DWCEvalPlayerCallback evalCallback,
+                 void* evalParam, DWCReservationCallback attemptCallback, const u8* userData, void* attemptParam);
 void DWCi_ConnectToFriendsAsync(int type, const u8* friendIndices, int friendNum, u8 maxNodeNum,
-                                DWCConnectCallback callback, void* param, DWCNewClientCallback newClientCallback,
-                                void* newClientParam, DWCEvalCallback evalCallback, void* evalParam,
-                                DWCAttemptCallback attemptCallback, const u8* userData, void* attemptParam);
-void DWCi_ConnectToGameServerByGroupID(int type, u32 groupId, DWCConnectCallback callback, void* param,
+                                DWCMatchedSCCallback callback, void* param, DWCNewClientCallback newClientCallback,
+                                void* newClientParam, DWCEvalPlayerCallback evalCallback, void* evalParam,
+                                DWCReservationCallback attemptCallback, const u8* userData, void* attemptParam);
+void DWCi_ConnectToGameServerByGroupID(int type, u32 groupId, DWCMatchedSCCallback callback, void* param,
                                        DWCNewClientCallback newClientCallback, void* newClientParam,
-                                       DWCAttemptCallback attemptCallback, const u8* userData, void* attemptParam);
-void DWCi_SetupGameServer(int type, u8 maxNodeNum, DWCConnectCallback callback, void* param,
-                 DWCNewClientCallback newClientCallback, void* newClientParam, DWCAttemptCallback attemptCallback,
+                                       DWCReservationCallback attemptCallback, const u8* userData, void* attemptParam);
+void DWCi_SetupGameServer(int type, u8 maxNodeNum, DWCMatchedSCCallback callback, void* param,
+                 DWCNewClientCallback newClientCallback, void* newClientParam, DWCReservationCallback attemptCallback,
                  const u8* userData, void* attemptParam);
-void DWCi_ConnectToGameServerAsync(int type, int serverProfileId, DWCConnectCallback callback, void* param,
-                 DWCNewClientCallback newClientCallback, void* newClientParam, DWCAttemptCallback attemptCallback,
+void DWCi_ConnectToGameServerAsync(int type, int serverProfileId, DWCMatchedSCCallback callback, void* param,
+                 DWCNewClientCallback newClientCallback, void* newClientParam, DWCReservationCallback attemptCallback,
                  const u8* userData, void* attemptParam);
 void DWCi_MatchProcess(BOOL isMatching); // process
 
@@ -282,12 +388,12 @@ DWCNodeInfo* DWCi_NodeInfoList_GetNodeInfoForProfileID(int profileId);
 DWCNodeInfo* DWCi_NodeInfoList_GetNodeInfoForAID(u8 aid);
 int DWCi_StopMeshMaking(void);
 BOOL DWCi_IsFullMesh(void);
-void fn_806CD4E0(void);
+void DWCi_FreeNegotiateList(void);
 
 int DWCi_QR2Startup(int profileId); // starts the reporting library
 void DWCi_ProcessMatchPollingPacket(const u32* data);
-void DWCi_ResetMatchParam(int level);
-void DWCi_SetMatchCommonParam(u8 connectMode, u8 maxNodeNum, DWCConnectCallback callback, void* param);
+void DWCi_ResetMatchParam(DWCMatchResetLevel level);
+void DWCi_SetMatchCommonParam(u8 matchType, u8 maxNodeNum, DWCMatchedSCCallback callback, void* param);
 SBError DWCi_SBUpdateAsync(int profileId);
 NegotiateError DWCi_NNStartupAsync(BOOL isChild, int cookie, DWCNodeInfo* node);
 
@@ -306,12 +412,12 @@ int DWCi_SendResvCommandToFriend(BOOL isDelayed, BOOL keepIndex, int lastProfile
 BOOL DWCi_RetryReserving(int lastProfileId);
 BOOL DWCi_CancelPreConnectedServerProcessWithResetLevel(int profileId, int level);
 BOOL DWCi_CancelPreConnectedClientProcess(int profileId);
-void DWCi_PostProcessConnection(int step);
-void fn_806C2880(void);
+void DWCi_PostProcessConnection(DWCPostProcessConnection type);
+void DWCi_CommitConnectedNode(void);
 BOOL DWCi_PostProcessSVConnectionHybrid(void);
 BOOL DWCi_PostProcessSVConnectionFullmesh(void);
 void DWCi_DoCancelMatch(void);
-void DWCi_RestartFromCancel(int level);
+void DWCi_RestartFromCancel(DWCMatchResetLevel level);
 BOOL DWCi_CloseShutdownClientSC(u32 bitmap);
 void DWCi_SendMatchSynPacket(u8 aid, u16 type);
 BOOL DWCi_ProcessMatchSynTimeout(void);
@@ -319,10 +425,8 @@ BOOL DWCi_ProcessCancelMatchSynCommand(int profileId, int command, int clientPro
 BOOL DWCi_ProcessCancelMatchSynTimeout(void);
 
 // Errors of the GameSpy SDK; they return the error, or 0 if the matching can go on.
-int fn_806C5C10(int result); // GP
 int DWCi_HandleSBError(int result); // server browsing
 int DWCi_HandleQR2Error(int result); // query and reporting
-int fn_806C6470(int result); // GT2
 
 void DWCi_SBCallback(ServerBrowser browser, SBCallbackReason reason, SBServer server, void* param);
 void DWCi_SBPrintServerData(SBServer server); // logs the server
@@ -354,8 +458,8 @@ BOOL DWCi_RequestSuspendMatch(BOOL suspend);
 BOOL DWCi_NodeInfoList_RemoveProfileID(int profileId); // forgets a console
 s64 DWCi_GetNextMeshMakeTryTick(void);
 
-void fn_806CD450(int profileId);
-void fn_806CD460(void);
+void DWCi_SetMatchProfileID(int profileId);
+void DWCi_RegisterMatchQR2Keys(void);
 
 #ifdef __cplusplus
 }

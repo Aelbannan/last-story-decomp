@@ -8,10 +8,11 @@ extern "C" {
 #endif
 
 // Network configuration of the console ("NCD" library). NCDGetCurrentIfConfig, NCDGetCurrentIpConfig and
-// NCDiGetEnabledConfigList are named by their strings in the game; the names of the constants and members are
-// descriptive.
+// NCDiGetEnabledConfigList are named by their strings in the game. Other names of functions, types and members follow
+// the
+// public decompilation yannicksuter/mscharged-decomp (CC0); the names of the constants are descriptive.
 
-#define NCD_PROFILE_NUM 3
+#define NCD_MAX_PROFILE 3
 
 enum {
     NCD_RESULT_SUCCESS = 0,
@@ -28,67 +29,66 @@ enum {
     NCD_MEDIA_WIRED = 2
 };
 
-typedef struct NCDWiredConfig {
-    u8 mUnk0[4];
-} NCDWiredConfig;
+typedef struct NCDWiredProfile {
+    u8 reserved[4];
+} NCDWiredProfile;
 
-typedef struct NCDWirelessConfig {
+typedef struct NCDWirelessProfile {
     u8 mUnk000[2];
-    u8 mConfigMethod;  // +0x002
+    u8 configMethod;  // +0x002
     u8 mUnk003[0x159];
-} NCDWirelessConfig;
+} NCDWirelessProfile;
 
 typedef union NCDNetifConfig {
-    NCDWiredConfig mWired;
-    NCDWirelessConfig mWireless;
+    NCDWiredProfile wired;
+    NCDWirelessProfile wireless;
 } NCDNetifConfig;
 
 // 0x15E bytes
 typedef struct NCDIfConfig {
-    u8 mMedia;  // +0x000, NCD_MEDIA_
-    u8 mUnk001;
-    NCDNetifConfig mNetif;  // +0x002
+    u8 selectedMedia;      // +0x000, NCD_MEDIA_
+    u8 linkTimeout;
+    NCDNetifConfig netif;  // +0x002
 } NCDIfConfig;
 
 typedef struct NCDIpProfile {
     u8 mUnk00[0x14];
 } NCDIpProfile;
 
-typedef struct NCDAdjustProfile {
+typedef struct NCDIpAdjustProfile {
     u8 mUnk00[0xC];
-} NCDAdjustProfile;
+} NCDIpAdjustProfile;
 
 // One proxy, 0x148 bytes
-typedef struct NCDProxyConfig {
-    u8 mIsUsed;           // +0x000
-    u8 mHasUser;          // +0x001
-    u8 mUnk002[2];        // +0x002
-    char mHost[0x100];    // +0x004
-    u16 mPort;            // +0x104
-    char mUser[0x21];     // +0x106
-    char mPassword[0x21]; // +0x127
-} NCDProxyConfig;
+typedef struct NCDProxyServerProfile {
+    u8 mode;              // +0x000
+    u8 authType;          // +0x001
+    u8 reserved[2];       // +0x002
+    char server[0x100];   // +0x004
+    u16 port;             // +0x104
+    char username[0x21];  // +0x106
+    char password[0x21];  // +0x127
+} NCDProxyServerProfile;
 
 typedef struct NCDProxyProfile {
-    NCDProxyConfig mHttp;   // +0x000
-    NCDProxyConfig mHttps;  // +0x148
-    u8 mUnk290[0x50C];      // +0x290
+    NCDProxyServerProfile http;  // +0x000
+    NCDProxyServerProfile ssl;   // +0x148
+    u8 mUnk290[0x50C];           // +0x290
 } NCDProxyProfile;
 
 // 0x7C4 bytes
 typedef struct NCDIpConfig {
-    BOOL mUseDhcp;              // +0x000
-    BOOL mUseProxy;             // +0x004
-    NCDIpProfile mIp;           // +0x008
-    NCDAdjustProfile mAdjust;   // +0x01C
-    NCDProxyProfile mProxy;     // +0x028
+    BOOL useDhcp;               // +0x000
+    BOOL useProxy;              // +0x004
+    NCDIpProfile ip;            // +0x008
+    NCDIpAdjustProfile adjust;  // +0x01C
+    NCDProxyProfile proxy;      // +0x028
 } NCDIpConfig;
 
-void NCDInit(void);
 s32 NCDGetCurrentIfConfig(NCDIfConfig* config);  // 0x80697D34
 s32 NCDGetCurrentIpConfig(NCDIpConfig* config);  // 0x80697E2C
-s32 fn_80697F84(void);                           // state of the connection, or an error
-s32 fn_80698088(u8* address);                    // copies the 6 bytes of the MAC address
+s32 NCDGetLinkStatus(void);                           // state of the connection, or an error
+s32 NCDiGetWirelessMacAddress(u8* address);                    // copies the 6 bytes of the MAC address
 s32 NCDiGetEnabledConfigList(u32* wired, u32* wireless, u32* wirelessType1);  // 0x806981B0, one bit for each profile
 
 #ifdef __cplusplus

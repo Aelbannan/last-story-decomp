@@ -1,8 +1,13 @@
+// Follows the public decompilation yannicksuter/mscharged-decomp (CC0).
 #include "dwc/dwc_friend.h"
 
 #include "dwc/dwc_common.h"
+#include "dwc/dwc_error.h"
 #include "dwc/dwc_login.h"
 #include "dwc/dwc_match.h"
+#include "dwc/dwc_memfunc.h"
+#include "dwc/dwc_nonport.h"
+#include "dwc/dwc_report.h"
 
 #include "gpi.h"
 #include "gstats.h"
@@ -10,101 +15,104 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define PROCESS_INTERVAL 300 // ms
 
-static DWCFriendControl* sControl;
-static int sPersistState;
-static BOOL sInPersistThink;
-static BOOL sCloseStatsRequest;
-static BOOL sStatsClosing;
+static DWCFriendControl* stpFriendCnt;
+static int stPersState;
+static BOOL s_bInPersistThink;
+static BOOL s_bNeedCloseStatsConnection;
+static BOOL s_bInCloseStatsConnection;
 
 static void DWCi_UpdateFriendReq(DWCAccount* list, int listLength);
 static BOOL DWCi_RefreshFriendListForth(DWCAccount* list, int index, int profileId);
 static int DWCi_RefreshFriendListAll(DWCAccount* list, int listLength, int profileId);
 static GPResult DWCi_HandleGPError(GPResult result);
-static int DWCi_HandlePersistError(int result);
+static int DWCi_HandlePersError(int result);
 static void DWCi_GPProfileSearchCallback(GPConnection* connection, GPProfileSearchResponseArg* arg, void* param);
 static void DWCi_GPGetInfoCallback_RecvBuddyRequest(GPConnection* connection, GPGetInfoResponseArg* arg, void* param);
 static void DWCi_GPGetInfoCallback_RecvAuthMessage(GPConnection* connection, GPGetInfoResponseArg* arg, void* param);
-static void DWCi_PersistAuthCallback(int localId, int profileId, int authenticated, char* message, void* instance);
+static void DWCi_PersAuthCallback(int localId, int profileId, int authenticated, char* message, void* instance);
 static void DWCi_PersDataSaveCallback(int localId, int profileId, persisttype_t type, int index, int success, time_t modified,
                         void* instance);
-static void fn_806AE4C0(GPConnection* connection, GPGetReverseBuddiesListResponseArg* arg, void* param);
+static void DWCi_GPGetReverseBuddiesCallback(GPConnection* connection, GPGetReverseBuddiesListResponseArg* arg,
+                                             void* param);
 
 // Ends the update of the servers without a result.
-static void DWCi_ClearUpdateState(void) {
-    if (sControl == NULL) {
+static void DWCi_CloseFriendProcess(void) {
+    if (stpFriendCnt == NULL) {
         return;
     }
 
-    sControl->mState = 0;
-    sControl->mListState = 0;
-    sControl->mListCount = 0;
-}
-
-static void DWCi_FreeProfiles(void) {
-    if (sControl->mProfiles != NULL) {
-        DWC_Free(4, sControl->mProfiles, 0);
-        sControl->mProfiles = NULL;
-    }
-}
-
-static void DWCi_EndUpdateServers(int error) {
-    sControl->mUpdateCallback(error, sControl->mChanged, sControl->mUpdateParam);
+    stpFriendCnt->state = DWC_FRIEND_STATE_INIT;
+    stpFriendCnt->buddyUpdateState = DWC_BUDDY_UPDATE_STATE_WAIT;
+    stpFriendCnt->svUpdateComplete = 0;
 }
 
 // Lets the GP connection work, but not too often.
-static GPResult DWCi_ProcessGP(void) {
+static GPResult DWCi_GPProcess(void) {
     GPResult result = GP_NO_ERROR;
-    s64 now = OSGetTime();
 
-    if (DWC_TICKS_TO_MSEC(now - sControl->mLastProcess) >= PROCESS_INTERVAL) {
-        sControl->mProcessCount++;
-        result = gpProcess(sControl->mGpConnection);
-        now = OSGetTime();
-        sControl->mLastProcess = now;
+    if (DWCi_Np_TicksToMilliSeconds(DWCi_Np_GetTick() - stpFriendCnt->lastGpProcess) >= DWC_GP_PROCESS_INTERVAL) {
+        stpFriendCnt->gpProcessCount++;
+        result = gpProcess(stpFriendCnt->pGpObj);
+        stpFriendCnt->lastGpProcess = DWCi_Np_GetTick();
     }
 
     return result;
 }
 
-static void DWCi_SendBuddyRequest(int profileId) {
-    DWCi_HandleGPError(gpSendBuddyRequest(sControl->mGpConnection, profileId, ""));
-    DWC_Printf(DWC_UPDATE_SV, "Send buddy request to %u\n", profileId);
+static void DWCi_GPSendBuddyRequest(int profileId) {
+    DWCi_HandleGPError(gpSendBuddyRequest(stpFriendCnt->pGpObj, profileId, ""));
+    DWC_Printf(DWC_REPORTFLAG_UPDATE_SV, "Send buddy request to %u\n", profileId);
 }
 
 // Removes an entry of the list because it is the same friend as another one.
-static void DWCi_DeleteFriend(DWCAccount* list, int index, int sourceIndex) {
-    if (sControl == NULL) {
+static void DWCi_DeleteFriendFromList(DWCAccount* list, int index, int sourceIndex) {
+    if (stpFriendCnt == NULL) {
         return;
     }
 
     memset(&list[index], 0, sizeof(DWCAccount));
-    if (sControl->mDeleteCallback != NULL) {
-        sControl->mDeleteCallback(index, sourceIndex, sControl->mDeleteParam);
+    if (stpFriendCnt->deleteCallback != NULL) {
+        stpFriendCnt->deleteCallback(index, sourceIndex, stpFriendCnt->deleteParam);
     }
 }
 
-static void DWCi_SetBuddyFlags(int index) {
-    fn_806CF200(&sControl->mList[index], TRUE);
-    if (DWC_IsBuddyFriendData(&sControl->mList[index])) {
-        fn_806CF250(&sControl->mList[index], TRUE);
+static void DWCi_CallBuddyFriendCallback(int index) {
+    DWCi_SetFriendAuthorized(&stpFriendCnt->friendList[index], TRUE);
+    if (DWC_IsBuddyFriendData(&stpFriendCnt->friendList[index])) {
+        DWCi_SetMutualBuddyFlag(&stpFriendCnt->friendList[index], TRUE);
+    }
+
+    if (stpFriendCnt->buddyCallback != NULL && stpFriendCnt->state != DWC_FRIEND_STATE_PERS_LOGIN) {
+        stpFriendCnt->buddyCallback(index, stpFriendCnt->buddyParam);
+    }
+
+    if (stpFriendCnt->statusCallback != NULL) {
+        GPBuddyStatus status;
+        u8 state = DWC_GetFriendStatusSC(&stpFriendCnt->friendList[index], NULL, NULL, status.locationString);
+
+        stpFriendCnt->statusCallback(index, state, status.locationString, stpFriendCnt->statusParam);
     }
 }
 
-static void DWCi_CallBuddyCallback(int index) {
-    if (sControl->mBuddyCallback != NULL && sControl->mState != 1) {
-        sControl->mBuddyCallback(index, sControl->mBuddyParam);
+static void DWCi_EndUpdateServers(void) {
+    stpFriendCnt->updateCallback(DWC_ERROR_NONE, stpFriendCnt->friendListChanged, stpFriendCnt->updateParam);
+    stpFriendCnt->state = DWC_FRIEND_STATE_LOGON;
+}
+
+static void DWCi_AddPersCallbackLevel(void) {
+    if (stpFriendCnt->persCallbackLevel == -1) {
+        DWCi_StopFriendProcess(DWC_ERROR_FATAL, DWC_ECODE_SEQ_FRIEND + DWC_ECODE_TYPE_UNEXPECTED);
+    } else {
+        stpFriendCnt->persCallbackLevel++;
     }
 }
 
-static void DWCi_CallStatusCallback(int index) {
-    GPBuddyStatus buddyStatus;
-    u8 status;
-
-    if (sControl->mStatusCallback != NULL) {
-        status = DWC_GetFriendStatusSC(&sControl->mList[index], NULL, NULL, buddyStatus.locationString);
-        sControl->mStatusCallback(index, status, buddyStatus.locationString, sControl->mStatusParam);
+static void DWCi_SubPersCallbackLevel(void) {
+    if (stpFriendCnt->persCallbackLevel == 0) {
+        DWCi_StopFriendProcess(DWC_ERROR_FATAL, DWC_ECODE_SEQ_FRIEND + DWC_ECODE_TYPE_UNEXPECTED);
+    } else {
+        stpFriendCnt->persCallbackLevel--;
     }
 }
 
@@ -121,14 +129,14 @@ u8 DWC_GetFriendStatusSC(const DWCAccount* account, u8* maxEntry, u8* numEntry, 
 
         if (buddyStatus.status == 6) {
             if (maxEntry != NULL) {
-                if (DWC_GetCommonValueString("SCM", text, buddyStatus.statusString, '/') > 0) {
+                if (DWC_GetCommonValueString(DWC_GP_SSTR_KEY_MATCH_SC_MAX, text, buddyStatus.statusString, '/') > 0) {
                     *maxEntry = (u8)strtoul(text, NULL, 10);
                 } else {
                     *maxEntry = 0;
                 }
             }
             if (numEntry != NULL) {
-                if (DWC_GetCommonValueString("SCN", text, buddyStatus.statusString, '/') > 0) {
+                if (DWC_GetCommonValueString(DWC_GP_SSTR_KEY_MATCH_SC_NUM, text, buddyStatus.statusString, '/') > 0) {
                     *numEntry = (u8)strtoul(text, NULL, 10);
                 } else {
                     *numEntry = 0;
@@ -164,24 +172,26 @@ u8 DWC_GetFriendStatusSC(const DWCAccount* account, u8* maxEntry, u8* numEntry, 
 }
 
 BOOL DWC_SetOwnStatusString(const char* statusString) {
-    if (sControl == NULL || !DWCi_CheckLogin()) {
+    if (stpFriendCnt == NULL || !DWCi_CheckLogin()) {
         return FALSE;
     }
 
-    return DWCi_SetGPStatus(-1, NULL, statusString) == GP_NO_ERROR;
+    return DWCi_SetGPStatus(DWC_GP_STATUS_NO_CHANGE, NULL, statusString) == GP_NO_ERROR;
 }
 
 BOOL DWC_GetOwnStatusString(char* statusString) {
-    if (sControl == NULL || *sControl->mGpConnection == NULL || statusString == NULL) {
+    if (stpFriendCnt == NULL || *stpFriendCnt->pGpObj == NULL || statusString == NULL) {
         return FALSE;
     }
 
-    strcpy(statusString, ((GPIConnection*)*sControl->mGpConnection)->lastLocationString);
+    strcpy(statusString, ((GPIConnection*)*stpFriendCnt->pGpObj)->lastLocationString);
     return TRUE;
 }
 
 BOOL DWC_CanChangeFriendList(void) {
-    if (sControl != NULL && (sControl->mListState == 1 || sControl->mListState == 2)) {
+    if (stpFriendCnt != NULL &&
+        (stpFriendCnt->buddyUpdateState == DWC_BUDDY_UPDATE_STATE_CHECK ||
+         stpFriendCnt->buddyUpdateState == DWC_BUDDY_UPDATE_STATE_PSEARCH)) {
         return FALSE;
     }
 
@@ -191,63 +201,60 @@ BOOL DWC_CanChangeFriendList(void) {
 void DWC_DeleteBuddyFriendData(DWCAccount* account) {
     int profileId;
 
-    if (sControl != NULL && DWCi_CheckLogin() && DWCi_GetUserData() != NULL &&
+    if (stpFriendCnt != NULL && DWCi_CheckLogin() && DWCi_GetUserData() != NULL &&
         (profileId = DWC_GetGsProfileId(DWCi_GetUserData(), account)) != 0 && profileId != -1 &&
-        gpIsBuddy(sControl->mGpConnection, profileId)) {
-        gpDeleteBuddy(sControl->mGpConnection, profileId);
-        DWC_Printf(DWC_DEBUG, "DWC_DeleteBuddyFriendData : Deleted buddy.\n");
+        gpIsBuddy(stpFriendCnt->pGpObj, profileId)) {
+        gpDeleteBuddy(stpFriendCnt->pGpObj, profileId);
+        DWC_Printf(DWC_REPORTFLAG_DEBUG, "DWC_DeleteBuddyFriendData : Deleted buddy.\n");
     } else {
-        DWC_Printf(DWC_DEBUG, "DWC_DeleteBuddyFriendData : Only clear data.\n");
+        DWC_Printf(DWC_REPORTFLAG_DEBUG, "DWC_DeleteBuddyFriendData : Only clear data.\n");
     }
 
     memset(account, 0, sizeof(DWCAccount));
 }
 
 BOOL DWC_SetBuddyFriendCallback(DWCBuddyFriendCallback callback, void* param) {
-    if (sControl == NULL) {
+    if (stpFriendCnt == NULL) {
         return FALSE;
     }
 
-    sControl->mBuddyCallback = callback;
-    sControl->mBuddyParam = param;
+    stpFriendCnt->buddyCallback = callback;
+    stpFriendCnt->buddyParam = param;
     return TRUE;
 }
 
-// Removed by the linker. Reconstructed from its two helpers, DWCi_HandlePersistError and DWCi_PersistAuthCallback, which
+// Removed by the linker. Reconstructed from its two helpers, DWCi_HandlePersError and DWCi_PersAuthCallback, which
 // need a caller; the name and body are not proven. Logs in to the server for the data of the players.
 BOOL DWC_LoginToStorageServerAsync(const char* authToken, const char* partnerChallenge) {
     char response[33];
 
-    if (sControl == NULL || DWCi_IsError() || !DWCi_CheckLogin() || sPersistState != 0) {
+    if (stpFriendCnt == NULL || DWCi_IsError() || !DWCi_CheckLogin() || stPersState != DWC_PERS_STATE_INIT) {
         return FALSE;
     }
 
-    if (DWCi_HandlePersistError(InitStatsConnection(0)) != GE_NOERROR) {
+    if (DWCi_HandlePersError(InitStatsConnection(0)) != GE_NOERROR) {
         return FALSE;
     }
 
-    sPersistState = 1;
+    stPersState = DWC_PERS_STATE_LOGIN;
     GenerateAuth(GetChallenge(NULL), partnerChallenge, response);
-    PreAuthenticatePlayerPartner(0, authToken, response, DWCi_PersistAuthCallback, NULL);
+    PreAuthenticatePlayerPartner(0, authToken, response, DWCi_PersAuthCallback, NULL);
     return TRUE;
 }
 
-static inline void DWCi_SetPersistData(int profileId, persisttype_t type, int index, char* data, void* param) {
-    if (sControl->mSaveCount == -1) {
-        DWCi_StopFriendProcess(9, -70009);
-    } else {
-        sControl->mSaveCount++;
-    }
+static inline void DWCi_SetPersistDataValuesAsync(int profileId, persisttype_t type, int index, char* data,
+                                                  void* param) {
+    DWCi_AddPersCallbackLevel();
 
     SetPersistDataValues(0, profileId, type, index, data, DWCi_PersDataSaveCallback, param);
 }
 
 BOOL DWC_SavePublicDataAsync(char* data, void* param) {
-    if (sPersistState != 2 || DWCi_IsError() || sControl == NULL) {
+    if (stPersState != DWC_PERS_STATE_CONNECTED || DWCi_IsError() || stpFriendCnt == NULL) {
         return FALSE;
     }
 
-    DWCi_SetPersistData(sControl->mProfileId, pd_public_rw, 0, data, param);
+    DWCi_SetPersistDataValuesAsync(stpFriendCnt->profileID, pd_public_rw, 0, data, param);
     return TRUE;
 }
 
@@ -255,36 +262,36 @@ void DWCi_FriendInit(DWCFriendControl* control, GPConnection* connection, const 
                  int listLength) {
     int i;
 
-    sControl = control;
-    sControl->mState = 0;
-    sControl->mGpConnection = connection;
-    sControl->mProcessCount = 0;
-    sControl->mLastProcess = 0;
-    sControl->mListLength = listLength;
-    sControl->mList = list;
-    sControl->mIndex = 0;
-    sControl->mChanged = FALSE;
-    sControl->mListState = 0;
-    sControl->mListCount = 0;
-    sControl->mSaveCount = 0;
-    sControl->mProfileId = 0;
-    sControl->mPlayerName = playerName;
-    sControl->mUpdateCallback = NULL;
-    sControl->mUpdateParam = NULL;
-    sControl->mStatusCallback = NULL;
-    sControl->mStatusParam = NULL;
-    sControl->mDeleteCallback = NULL;
-    sControl->mDeleteParam = NULL;
-    sControl->mBuddyCallback = NULL;
-    sControl->mBuddyParam = NULL;
-    sControl->mUnk50 = NULL;
-    sControl->mUnk54 = NULL;
-    sControl->mSaveCallback = NULL;
-    sControl->mUnk5C = NULL;
-    sControl->mProfiles = NULL;
+    stpFriendCnt = control;
+    stpFriendCnt->state = DWC_FRIEND_STATE_INIT;
+    stpFriendCnt->pGpObj = connection;
+    stpFriendCnt->gpProcessCount = 0;
+    stpFriendCnt->lastGpProcess = 0;
+    stpFriendCnt->friendListLen = listLength;
+    stpFriendCnt->friendList = list;
+    stpFriendCnt->buddyUpdateIdx = 0;
+    stpFriendCnt->friendListChanged = FALSE;
+    stpFriendCnt->buddyUpdateState = DWC_BUDDY_UPDATE_STATE_WAIT;
+    stpFriendCnt->svUpdateComplete = 0;
+    stpFriendCnt->persCallbackLevel = 0;
+    stpFriendCnt->profileID = 0;
+    stpFriendCnt->playerName = playerName;
+    stpFriendCnt->updateCallback = NULL;
+    stpFriendCnt->updateParam = NULL;
+    stpFriendCnt->statusCallback = NULL;
+    stpFriendCnt->statusParam = NULL;
+    stpFriendCnt->deleteCallback = NULL;
+    stpFriendCnt->deleteParam = NULL;
+    stpFriendCnt->buddyCallback = NULL;
+    stpFriendCnt->buddyParam = NULL;
+    stpFriendCnt->persLoginCallback = NULL;
+    stpFriendCnt->persLoginParam = NULL;
+    stpFriendCnt->saveCallback = NULL;
+    stpFriendCnt->loadCallback = NULL;
+    stpFriendCnt->reverseBuddyTargets = NULL;
 
     for (i = 0; i < listLength; i++) {
-        fn_806CF2A0(&sControl->mList[i], FALSE);
+        DWCi_SetFriendRequestSent(&stpFriendCnt->friendList[i], FALSE);
     }
 }
 
@@ -293,138 +300,145 @@ void DWCi_FriendProcess(void) {
     int i;
     int j;
 
-    if (sControl == NULL || DWCi_IsError()) {
+    if (stpFriendCnt == NULL || DWCi_IsError()) {
         return;
     }
 
-    if (sControl->mList == NULL) {
-        if (sControl->mGpConnection != NULL && *sControl->mGpConnection != NULL) {
-            DWCi_ProcessGP();
+    if (stpFriendCnt->friendList == NULL) {
+        if (stpFriendCnt->pGpObj != NULL && *stpFriendCnt->pGpObj != NULL) {
+            DWCi_GPProcess();
         }
         return;
     }
 
-    if (sControl->mSaveCount != 0 || IsStatsConnected()) {
-        sInPersistThink = TRUE;
-        sCloseStatsRequest = FALSE;
+    if (stpFriendCnt->persCallbackLevel != 0 || IsStatsConnected()) {
+        s_bInPersistThink = TRUE;
+        s_bNeedCloseStatsConnection = FALSE;
         if (!PersistThink()) {
-            sInPersistThink = FALSE;
-            DWC_Printf(DWC_WARN, "Connection to the stats server was lost\n");
+            s_bInPersistThink = FALSE;
+            DWC_Printf(DWC_REPORTFLAG_WARNING, "Connection to the stats server was lost\n");
         }
-        sInPersistThink = FALSE;
-        if (sCloseStatsRequest == TRUE) {
-            sCloseStatsRequest = FALSE;
+        s_bInPersistThink = FALSE;
+        if (s_bNeedCloseStatsConnection == TRUE) {
+            s_bNeedCloseStatsConnection = FALSE;
             CloseStatsConnection();
         }
     }
 
-    if (sControl->mGpConnection != NULL && *sControl->mGpConnection != NULL) {
-        if (DWCi_ProcessGP() != GP_NO_ERROR) {
+    if (stpFriendCnt->pGpObj != NULL && *stpFriendCnt->pGpObj != NULL) {
+        if (DWCi_GPProcess() != GP_NO_ERROR) {
             return;
         }
-        if (sControl->mState == 0) {
+        if (stpFriendCnt->state == DWC_FRIEND_STATE_INIT) {
             return;
         }
 
-        if (sControl->mList != NULL && sControl->mListState != 3 && sControl->mProcessCount > 7u) {
-            if (sControl->mListState == 0 || sControl->mListState == 1) {
-                DWCi_UpdateFriendReq(sControl->mList, sControl->mListLength);
+        if (stpFriendCnt->friendList != NULL && stpFriendCnt->buddyUpdateState != DWC_BUDDY_UPDATE_STATE_COMPLETE &&
+            stpFriendCnt->gpProcessCount > DWC_FRIEND_UPDATE_WAIT_COUNT) {
+            if (stpFriendCnt->buddyUpdateState == DWC_BUDDY_UPDATE_STATE_WAIT ||
+                stpFriendCnt->buddyUpdateState == DWC_BUDDY_UPDATE_STATE_CHECK) {
+                DWCi_UpdateFriendReq(stpFriendCnt->friendList, stpFriendCnt->friendListLen);
             }
-            if (sControl->mIndex >= sControl->mListLength) {
-                sControl->mListState = 3;
-                sControl->mListCount++;
+            if (stpFriendCnt->buddyUpdateIdx >= stpFriendCnt->friendListLen) {
+                stpFriendCnt->buddyUpdateState = DWC_BUDDY_UPDATE_STATE_COMPLETE;
+                stpFriendCnt->svUpdateComplete++;
             }
         }
     }
 
-    if (sControl->mListCount >= 2) {
-        if (sControl->mGpConnection != NULL && *sControl->mGpConnection != NULL) {
+    if (stpFriendCnt->svUpdateComplete >= 2) {
+        if (stpFriendCnt->pGpObj != NULL && *stpFriendCnt->pGpObj != NULL) {
             count = 0;
-            for (i = 0; i < sControl->mListLength; i++) {
-                if (DWC_GetFriendDataType(&sControl->mList[i]) == DWC_ACCOUNT_GS_PROFILE) {
+            for (i = 0; i < stpFriendCnt->friendListLen; i++) {
+                if (DWC_GetFriendDataType(&stpFriendCnt->friendList[i]) == DWC_FRIENDDATA_GS_PROFILE_ID) {
                     count++;
                 }
             }
 
             if (count == 0) {
-                sControl->mListCount = 0;
-                DWCi_EndUpdateServers(0);
-                sControl->mState = 2;
+                stpFriendCnt->svUpdateComplete = 0;
+                DWCi_EndUpdateServers();
                 return;
             }
 
-            sControl->mProfiles = DWC_Alloc(4, count * sizeof(GPProfile));
-            if (sControl->mProfiles == NULL) {
-                DWC_Printf(DWC_DEBUG, "DWC_Alloc Error\n");
-                DWCi_StopFriendProcess(9, -70001);
+            stpFriendCnt->reverseBuddyTargets = DWC_Alloc(DWC_ALLOCTYPE_BASE, count * sizeof(GPProfile));
+            if (stpFriendCnt->reverseBuddyTargets == NULL) {
+                DWC_Printf(DWC_REPORTFLAG_DEBUG, "DWC_Alloc Error\n");
+                DWCi_StopFriendProcess(DWC_ERROR_FATAL, DWC_ECODE_SEQ_FRIEND + DWC_ECODE_TYPE_ALLOC);
                 return;
             }
 
             j = 0;
-            for (i = 0; i < sControl->mListLength; i++) {
-                if (DWC_GetFriendDataType(&sControl->mList[i]) == DWC_ACCOUNT_GS_PROFILE) {
-                    sControl->mProfiles[j] = DWC_GetGsProfileId(DWCi_GetUserData(), &sControl->mList[i]);
+            for (i = 0; i < stpFriendCnt->friendListLen; i++) {
+                if (DWC_GetFriendDataType(&stpFriendCnt->friendList[i]) == DWC_FRIENDDATA_GS_PROFILE_ID) {
+                    stpFriendCnt->reverseBuddyTargets[j] = DWC_GetGsProfileId(DWCi_GetUserData(),
+                                                                              &stpFriendCnt->friendList[i]);
                     j++;
                 }
             }
 
-            if (DWCi_HandleGPError(gpGetReversBuddiesList(sControl->mGpConnection, sControl->mProfiles, count,
-                                                   GP_NON_BLOCKING, (GPCallback)fn_806AE4C0, NULL)) != GP_NO_ERROR) {
+            if (DWCi_HandleGPError(gpGetReversBuddiesList(stpFriendCnt->pGpObj, stpFriendCnt->reverseBuddyTargets,
+                                                          count, GP_NON_BLOCKING,
+                                                          (GPCallback)DWCi_GPGetReverseBuddiesCallback, NULL)) !=
+                GP_NO_ERROR) {
                 return;
             }
         }
-        sControl->mListCount = 0;
+        stpFriendCnt->svUpdateComplete = 0;
     }
 }
 
-BOOL fn_806AC820(void) {
-    return sControl != NULL && sControl->mState == 1;
+BOOL DWCi_IsUpdatingServers(void) {
+    return stpFriendCnt != NULL && stpFriendCnt->state == DWC_FRIEND_STATE_PERS_LOGIN;
 }
 
 void DWCi_UpdateServersAsync(const char* authToken, const char* partnerChallenge, DWCUpdateServersCallback updateCallback, void* updateParam,
-                 DWCFriendStatusCallback statusCallback, void* statusParam, DWCDeleteFriendCallback deleteCallback,
+                 DWCFriendStatusCallback statusCallback, void* statusParam, DWCDeleteFriendListCallback deleteCallback,
                  void* deleteParam) {
-    sControl->mUpdateCallback = updateCallback;
-    sControl->mUpdateParam = updateParam;
-    sControl->mStatusCallback = statusCallback;
-    sControl->mStatusParam = statusParam;
-    sControl->mDeleteCallback = deleteCallback;
-    sControl->mDeleteParam = deleteParam;
-    sControl->mChanged = FALSE;
-    sControl->mListState = 0;
-    sControl->mListCount = 0;
-    sControl->mIndex = 0;
-    sControl->mState = 1;
-    if (sControl->mList == NULL) {
-        sControl->mListCount++;
+    stpFriendCnt->updateCallback = updateCallback;
+    stpFriendCnt->updateParam = updateParam;
+    stpFriendCnt->statusCallback = statusCallback;
+    stpFriendCnt->statusParam = statusParam;
+    stpFriendCnt->deleteCallback = deleteCallback;
+    stpFriendCnt->deleteParam = deleteParam;
+    stpFriendCnt->friendListChanged = FALSE;
+    stpFriendCnt->buddyUpdateState = DWC_BUDDY_UPDATE_STATE_WAIT;
+    stpFriendCnt->svUpdateComplete = 0;
+    stpFriendCnt->buddyUpdateIdx = 0;
+    stpFriendCnt->state = DWC_FRIEND_STATE_PERS_LOGIN;
+    if (stpFriendCnt->friendList == NULL) {
+        stpFriendCnt->svUpdateComplete++;
     }
-    sControl->mListCount++;
+    stpFriendCnt->svUpdateComplete++;
 }
 
 void DWCi_StopFriendProcess(int error, int code) {
-    if (sControl == NULL || error == 0) {
+    if (stpFriendCnt == NULL || error == DWC_ERROR_NONE) {
         return;
     }
 
     DWCi_SetError(error, code);
-    if (fn_806AC820()) {
-        DWCi_FreeProfiles();
-        DWCi_EndUpdateServers(error);
+    if (DWCi_IsUpdatingServers()) {
+        if (stpFriendCnt->reverseBuddyTargets != NULL) {
+            DWC_Free(DWC_ALLOCTYPE_BASE, stpFriendCnt->reverseBuddyTargets, 0);
+            stpFriendCnt->reverseBuddyTargets = NULL;
+        }
+        stpFriendCnt->updateCallback(error, stpFriendCnt->friendListChanged, stpFriendCnt->updateParam);
     }
-    DWCi_ClearUpdateState();
+    DWCi_CloseFriendProcess();
 }
 
 void DWCi_GPRecvBuddyRequestCallback(GPConnection* connection, GPRecvBuddyRequestArg* arg, void* param) {
-    DWC_Printf(DWC_UPDATE_SV, "Received buddy request from %u\n", arg->profile);
-    if (sControl->mList != NULL) {
-        DWC_Printf(DWC_UPDATE_SV, "Begin to search gpInfo.\n");
+    DWC_Printf(DWC_REPORTFLAG_UPDATE_SV, "Received buddy request from %u\n", arg->profile);
+    if (stpFriendCnt->friendList != NULL) {
+        DWC_Printf(DWC_REPORTFLAG_UPDATE_SV, "Begin to search gpInfo.\n");
         gpGetInfo(connection, arg->profile, GP_DONT_CHECK_CACHE, GP_NON_BLOCKING, (GPCallback)DWCi_GPGetInfoCallback_RecvBuddyRequest, NULL);
     }
 }
 
 BOOL DWCi_GPRecvBuddyAuthCallback(GPConnection* connection, GPRecvBuddyAuthArg* arg, void* param) {
-    DWC_Printf(DWC_UPDATE_SV, "Received buddy authenticated message from %u.\n", arg->profile);
-    DWC_Printf(DWC_UPDATE_SV, "Begin to search gpInfo.\n");
+    DWC_Printf(DWC_REPORTFLAG_UPDATE_SV, "Received buddy authenticated message from %u.\n", arg->profile);
+    DWC_Printf(DWC_REPORTFLAG_UPDATE_SV, "Begin to search gpInfo.\n");
     gpGetInfo(connection, arg->profile, GP_DONT_CHECK_CACHE, GP_NON_BLOCKING, (GPCallback)DWCi_GPGetInfoCallback_RecvAuthMessage, NULL);
     return TRUE;
 }
@@ -433,29 +447,29 @@ void DWCi_GPRecvBuddyStatusCallback(GPConnection* connection, GPRecvBuddyStatusA
     GPBuddyStatus status;
     int index;
 
-    DWC_Printf(DWC_UPDATE_SV, "RECV update friend status. p:%d\n", arg->profile);
+    DWC_Printf(DWC_REPORTFLAG_UPDATE_SV, "RECV update friend status. p:%d\n", arg->profile);
 
     index = DWCi_GetFriendListIndex(arg->profile);
     if (index == -1) {
-        DWC_Printf(DWC_UPDATE_SV, " But from already deleted friend.\n");
+        DWC_Printf(DWC_REPORTFLAG_UPDATE_SV, " But from already deleted friend.\n");
         if (gpIsBuddy(connection, arg->profile)) {
             gpDeleteBuddy(connection, arg->profile);
-            DWC_Printf(DWC_UPDATE_SV, " delete friend again.\n");
+            DWC_Printf(DWC_REPORTFLAG_UPDATE_SV, " delete friend again.\n");
         }
-    } else if (sControl->mStatusCallback != NULL) {
+    } else if (stpFriendCnt->statusCallback != NULL) {
         gpGetBuddyStatus(connection, arg->index, &status);
-        sControl->mStatusCallback(index, (u8)status.status, status.locationString, sControl->mStatusParam);
+        stpFriendCnt->statusCallback(index, (u8)status.status, status.locationString, stpFriendCnt->statusParam);
     }
 }
 
 int DWCi_GetProfileIDFromList(int index) {
     int profileId;
 
-    if (sControl->mList == NULL) {
+    if (stpFriendCnt->friendList == NULL) {
         return 0;
     }
 
-    profileId = DWC_GetGsProfileId(DWCi_GetUserData(), &sControl->mList[index]);
+    profileId = DWC_GetGsProfileId(DWCi_GetUserData(), &stpFriendCnt->friendList[index]);
     if (!profileId || profileId == -1) {
         return 0;
     } else {
@@ -466,11 +480,11 @@ int DWCi_GetProfileIDFromList(int index) {
 int DWCi_GetFriendListIndex(int profileId) {
     int i;
 
-    if (sControl == NULL || profileId == 0) {
+    if (stpFriendCnt == NULL || profileId == 0) {
         return -1;
     }
 
-    for (i = 0; i < sControl->mListLength; i++) {
+    for (i = 0; i < stpFriendCnt->friendListLen; i++) {
         if (profileId == DWCi_GetProfileIDFromList(i)) {
             return i;
         }
@@ -480,102 +494,102 @@ int DWCi_GetFriendListIndex(int profileId) {
 }
 
 void DWCi_InitGPProcessCount(void) {
-    if (sControl != NULL) {
-        sControl->mProcessCount = 0;
-        sControl->mLastProcess = OSGetTime();
+    if (stpFriendCnt != NULL) {
+        stpFriendCnt->gpProcessCount = 0;
+        stpFriendCnt->lastGpProcess = DWCi_Np_GetTick();
     }
 }
 
 GPResult DWCi_SetGPStatus(int status, const char* statusString, const char* locationString) {
-    if (sControl == NULL || !DWCi_CheckLogin()) {
+    if (stpFriendCnt == NULL || !DWCi_CheckLogin()) {
         return GP_NO_ERROR;
     }
 
     if (status == -1) {
-        status = ((GPIConnection*)*sControl->mGpConnection)->lastStatusState;
+        status = ((GPIConnection*)*stpFriendCnt->pGpObj)->lastStatusState;
     } else {
-        DWC_Printf(DWC_DEBUG, "Change GP status->status %d\n", status);
+        DWC_Printf(DWC_REPORTFLAG_DEBUG, "Change GP status->status %d\n", status);
     }
     if (statusString == NULL) {
-        statusString = ((GPIConnection*)*sControl->mGpConnection)->lastStatusString;
+        statusString = ((GPIConnection*)*stpFriendCnt->pGpObj)->lastStatusString;
     } else {
-        DWC_Printf(DWC_DEBUG, "Change GP status->statusString %s\n", statusString);
+        DWC_Printf(DWC_REPORTFLAG_DEBUG, "Change GP status->statusString %s\n", statusString);
     }
     if (locationString == NULL) {
-        locationString = ((GPIConnection*)*sControl->mGpConnection)->lastLocationString;
+        locationString = ((GPIConnection*)*stpFriendCnt->pGpObj)->lastLocationString;
     } else {
-        DWC_Printf(DWC_DEBUG, "Change GP status->locationString %s\n", locationString);
+        DWC_Printf(DWC_REPORTFLAG_DEBUG, "Change GP status->locationString %s\n", locationString);
     }
 
-    return gpSetStatus(sControl->mGpConnection, (GPEnum)status, statusString, locationString);
+    return gpSetStatus(stpFriendCnt->pGpObj, (GPEnum)status, statusString, locationString);
 }
 
 void DWCi_ShutdownFriend(void) {
-    sControl = NULL;
+    stpFriendCnt = NULL;
 }
 
 // Compares the friend list with the buddy list of the server and sends the requests that are missing.
 static void DWCi_UpdateFriendReq(DWCAccount* list, int listLength) {
     GPBuddyStatus status;
-    char lastName[24];
+    char userName[21];
     int numBuddies;
     int buddyIndex;
     int profileId;
     int j;
 
-    if (sControl->mListState == 0) {
-        DWCi_HandleGPError(gpGetNumBuddies(sControl->mGpConnection, &numBuddies));
-        DWC_Printf(DWC_UPDATE_SV, "gpGetNumBuddies -> %d\n", numBuddies);
+    if (stpFriendCnt->buddyUpdateState == DWC_BUDDY_UPDATE_STATE_WAIT) {
+        DWCi_HandleGPError(gpGetNumBuddies(stpFriendCnt->pGpObj, &numBuddies));
+        DWC_Printf(DWC_REPORTFLAG_UPDATE_SV, "gpGetNumBuddies -> %d\n", numBuddies);
 
         for (buddyIndex = 0; buddyIndex < numBuddies; buddyIndex++) {
-            DWCi_HandleGPError(gpGetBuddyStatus(sControl->mGpConnection, buddyIndex, &status));
+            DWCi_HandleGPError(gpGetBuddyStatus(stpFriendCnt->pGpObj, buddyIndex, &status));
 
             for (j = 0; j < listLength; j++) {
                 if (status.profile == DWCi_GetProfileIDFromList(j)) {
-                    if (!fn_806CF130(&list[j])) {
+                    if (!DWCi_IsBuddyFlagSet(&list[j])) {
                         DWC_SetGsProfileId(&list[j], status.profile);
                         DWCi_SetBuddyFriendData(&list[j]);
-                        if (DWC_IsBuddyFriendData(&sControl->mList[j])) {
-                            fn_806CF250(&sControl->mList[j], TRUE);
+                        if (DWC_IsBuddyFriendData(&stpFriendCnt->friendList[j])) {
+                            DWCi_SetMutualBuddyFlag(&stpFriendCnt->friendList[j], TRUE);
                         }
-                        sControl->mChanged = TRUE;
+                        stpFriendCnt->friendListChanged = TRUE;
                     }
                     break;
                 }
             }
 
             if (j == listLength) {
-                DWC_Printf(DWC_UPDATE_SV, "Deleted buddy %u\n", status.profile);
-                DWCi_HandleGPError(gpDeleteBuddy(sControl->mGpConnection, status.profile));
+                DWC_Printf(DWC_REPORTFLAG_UPDATE_SV, "Deleted buddy %u\n", status.profile);
+                DWCi_HandleGPError(gpDeleteBuddy(stpFriendCnt->pGpObj, status.profile));
                 numBuddies--;
                 buddyIndex--;
             }
         }
 
-        sControl->mListState = 1;
+        stpFriendCnt->buddyUpdateState = DWC_BUDDY_UPDATE_STATE_CHECK;
     }
 
-    while (sControl->mIndex < listLength) {
-        if (!fn_806CF1A0(&list[sControl->mIndex])) {
-            profileId = DWCi_GetProfileIDFromList(sControl->mIndex);
+    while (stpFriendCnt->buddyUpdateIdx < listLength) {
+        if (!DWCi_IsFriendRequestSent(&list[stpFriendCnt->buddyUpdateIdx])) {
+            profileId = DWCi_GetProfileIDFromList(stpFriendCnt->buddyUpdateIdx);
             if (profileId != 0) {
-                if (!DWCi_RefreshFriendListForth(list, sControl->mIndex, profileId)) {
-                    DWCi_HandleGPError(gpGetBuddyIndex(sControl->mGpConnection, profileId, &buddyIndex));
+                if (!DWCi_RefreshFriendListForth(list, stpFriendCnt->buddyUpdateIdx, profileId)) {
+                    DWCi_HandleGPError(gpGetBuddyIndex(stpFriendCnt->pGpObj, profileId, &buddyIndex));
                     if (buddyIndex == -1) {
-                        DWCi_SendBuddyRequest(profileId);
-                        fn_806CF2A0(&list[sControl->mIndex], TRUE);
+                        DWCi_GPSendBuddyRequest(profileId);
+                        DWCi_SetFriendRequestSent(&list[stpFriendCnt->buddyUpdateIdx], TRUE);
                     }
                 }
-            } else if (DWC_GetGsProfileId(DWCi_GetUserData(), &list[sControl->mIndex]) == -1) {
-                DWC_LoginIdToUserName(DWCi_GetUserData(), &list[sControl->mIndex], lastName);
-                gpProfileSearch(sControl->mGpConnection, NULL, NULL, NULL, NULL, lastName, 0, GP_NON_BLOCKING,
-                                (GPCallback)DWCi_GPProfileSearchCallback, (void*)sControl->mIndex);
-                DWC_Printf(DWC_UPDATE_SV, "Called gpProfileSearch().\n");
-                sControl->mListState = 2;
+            } else if (DWC_GetGsProfileId(DWCi_GetUserData(), &list[stpFriendCnt->buddyUpdateIdx]) == -1) {
+                DWC_LoginIdToUserName(DWCi_GetUserData(), &list[stpFriendCnt->buddyUpdateIdx], userName);
+                gpProfileSearch(stpFriendCnt->pGpObj, NULL, NULL, NULL, NULL, userName, 0, GP_NON_BLOCKING,
+                                (GPCallback)DWCi_GPProfileSearchCallback, (void*)stpFriendCnt->buddyUpdateIdx);
+                DWC_Printf(DWC_REPORTFLAG_UPDATE_SV, "Called gpProfileSearch().\n");
+                stpFriendCnt->buddyUpdateState = DWC_BUDDY_UPDATE_STATE_PSEARCH;
                 break;
             }
         }
-        sControl->mIndex++;
+        stpFriendCnt->buddyUpdateIdx++;
     }
 }
 
@@ -584,21 +598,21 @@ static BOOL DWCi_RefreshFriendListForth(DWCAccount* list, int index, int profile
     int i;
     int otherId;
 
-    if (DWC_GetFriendDataType(&list[index]) == DWC_ACCOUNT_LOGIN_ID) {
+    if (DWC_GetFriendDataType(&list[index]) == DWC_FRIENDDATA_LOGIN_ID) {
         return FALSE;
     }
 
     for (i = 0; i < index; i++) {
         otherId = DWCi_GetProfileIDFromList(i);
         if (otherId != 0 && otherId == profileId) {
-            DWC_Printf(DWC_UPDATE_SV, "Found same friend in the list [%d] & [%d], %d\n", i, index,
+            DWC_Printf(DWC_REPORTFLAG_UPDATE_SV, "Found same friend in the list [%d] & [%d], %d\n", i, index,
                         DWC_GetFriendDataType(&list[i]));
-            if (fn_806CF130(&list[index]) && !fn_806CF130(&list[i])) {
-                DWCi_DeleteFriend(list, i, index);
+            if (DWCi_IsBuddyFlagSet(&list[index]) && !DWCi_IsBuddyFlagSet(&list[i])) {
+                DWCi_DeleteFriendFromList(list, i, index);
             } else {
-                DWCi_DeleteFriend(list, index, i);
+                DWCi_DeleteFriendFromList(list, index, i);
             }
-            sControl->mChanged = TRUE;
+            stpFriendCnt->friendListChanged = TRUE;
             return TRUE;
         }
     }
@@ -625,20 +639,20 @@ static int DWCi_RefreshFriendListAll(DWCAccount* list, int listLength, int profi
 
         for (j = i + 1; j < listLength; j++) {
             if (id == DWCi_GetProfileIDFromList(j)) {
-                if (DWC_GetFriendDataType(&list[i]) == DWC_ACCOUNT_FRIEND_KEY &&
-                    DWC_GetFriendDataType(&list[j]) == DWC_ACCOUNT_GS_PROFILE) {
+                if (DWC_GetFriendDataType(&list[i]) == DWC_FRIENDDATA_FRIEND_KEY &&
+                    DWC_GetFriendDataType(&list[j]) == DWC_FRIENDDATA_GS_PROFILE_ID) {
                     DWC_SetGsProfileId(&list[i], id);
                 }
-                if (fn_806CF130(&list[j])) {
+                if (DWCi_IsBuddyFlagSet(&list[j])) {
                     DWCi_SetBuddyFriendData(&list[i]);
-                    if (DWC_IsBuddyFriendData(&sControl->mList[i])) {
-                        fn_806CF250(&sControl->mList[i], TRUE);
+                    if (DWC_IsBuddyFriendData(&stpFriendCnt->friendList[i])) {
+                        DWCi_SetMutualBuddyFlag(&stpFriendCnt->friendList[i], TRUE);
                     }
                 }
-                DWC_Printf(DWC_UPDATE_SV, "Found same friend in the list [%d] & [%d], %d\n", i, j,
+                DWC_Printf(DWC_REPORTFLAG_UPDATE_SV, "Found same friend in the list [%d] & [%d], %d\n", i, j,
                             DWC_GetFriendDataType(&list[i]));
-                DWCi_DeleteFriend(list, j, i);
-                sControl->mChanged = TRUE;
+                DWCi_DeleteFriendFromList(list, j, i);
+                stpFriendCnt->friendListChanged = TRUE;
             }
         }
     }
@@ -647,33 +661,25 @@ static int DWCi_RefreshFriendListAll(DWCAccount* list, int listLength, int profi
 }
 
 BOOL DWCi_GetFriendBuddyStatus(const DWCAccount* account, GPBuddyStatus* status) {
-    int index = 0;
+    u8 ret;
+    int buddyIdx = 0;
     int profileId;
-    GPResult result;
-    u8 isValid;
 
-    if (sControl == NULL || !DWCi_CheckLogin()) {
+    if (stpFriendCnt == NULL || !DWCi_CheckLogin()) {
         return FALSE;
     }
 
     profileId = DWC_GetGsProfileId(DWCi_GetUserData(), account);
-    if (profileId > 0) {
-        result = gpGetBuddyIndex(sControl->mGpConnection, profileId, &index);
-        if (result != GP_NO_ERROR) {
-            return FALSE;
-        }
-    }
-    if (profileId <= 0 || index == -1) {
-        return FALSE;
-    }
-
-    result = gpGetBuddyStatus(sControl->mGpConnection, index, status);
-    if (result == GP_NO_ERROR) {
-        isValid = TRUE;
+    if (profileId > 0 && gpGetBuddyIndex(stpFriendCnt->pGpObj, profileId, &buddyIdx) != GP_NO_ERROR) {
+        ret = FALSE;
+    } else if (profileId <= 0 || buddyIdx == -1) {
+        ret = FALSE;
+    } else if (gpGetBuddyStatus(stpFriendCnt->pGpObj, buddyIdx, status) != GP_NO_ERROR) {
+        ret = FALSE;
     } else {
-        isValid = FALSE;
+        ret = TRUE;
     }
-    return isValid;
+    return ret;
 }
 
 static GPResult DWCi_HandleGPError(GPResult result) {
@@ -684,32 +690,32 @@ static GPResult DWCi_HandleGPError(GPResult result) {
         return GP_NO_ERROR;
     }
 
-    DWC_Printf(DWC_ERROR, "Friend, GP error %d\n", result);
+    DWC_Printf(DWC_REPORTFLAG_ERROR, "Friend, GP error %d\n", result);
     switch (result) {
         case GP_MEMORY_ERROR:
-            error = 9;
-            code = -1;
+            error = DWC_ERROR_FATAL;
+            code = DWC_ECODE_TYPE_ALLOC;
             break;
         case GP_PARAMETER_ERROR:
-            error = 9;
-            code = -2;
+            error = DWC_ERROR_FATAL;
+            code = DWC_ECODE_TYPE_PARAM;
             break;
         case GP_NETWORK_ERROR:
-            error = 6;
-            code = -10;
+            error = DWC_ERROR_NETWORK;
+            code = DWC_ECODE_TYPE_NETWORK;
             break;
         case GP_SERVER_ERROR:
-            error = 6;
-            code = -20;
+            error = DWC_ERROR_NETWORK;
+            code = DWC_ECODE_TYPE_SERVER;
             break;
     }
 
-    DWCi_StopFriendProcess(error, code - 71000);
+    DWCi_StopFriendProcess(error, code + DWC_ECODE_SEQ_FRIEND + DWC_ECODE_GS_GP);
     return result;
 }
 
 // Removed by the linker. Reconstructed from the text at 0x807BD520; the name and body are not proven.
-static int DWCi_HandlePersistError(int result) {
+static int DWCi_HandlePersError(int result) {
     int error;
     int code;
 
@@ -717,28 +723,28 @@ static int DWCi_HandlePersistError(int result) {
         return GE_NOERROR;
     }
 
-    DWC_Printf(DWC_ERROR, "Friend, persistent error %d\n", result);
+    DWC_Printf(DWC_REPORTFLAG_ERROR, "Friend, persistent error %d\n", result);
     switch (result) {
         case GE_NOSOCKET:
-            error = 9;
-            code = -1;
+            error = DWC_ERROR_FATAL;
+            code = DWC_ECODE_TYPE_ALLOC;
             break;
         case GE_NODNS:
         case GE_NOCONNECT:
-            error = 6;
-            code = -10;
+            error = DWC_ERROR_NETWORK;
+            code = DWC_ECODE_TYPE_NETWORK;
             break;
         case GE_DATAERROR:
-            error = 6;
-            code = -20;
+            error = DWC_ERROR_NETWORK;
+            code = DWC_ECODE_TYPE_SERVER;
             break;
         case GE_TIMEDOUT:
-            error = 6;
-            code = -70;
+            error = DWC_ERROR_NETWORK;
+            code = DWC_ECODE_TYPE_TIMEOUT;
             break;
     }
 
-    DWCi_StopFriendProcess(error, code - 70000);
+    DWCi_StopFriendProcess(error, code + DWC_ECODE_SEQ_FRIEND);
     return result;
 }
 
@@ -747,22 +753,22 @@ static void DWCi_GPProfileSearchCallback(GPConnection* connection, GPProfileSear
     int buddyIndex;
     int i;
 
-    DWC_Printf(DWC_DEBUG, "ProfileSearch: num:%d m:%x\n", arg->numMatches, arg->more);
+    DWC_Printf(DWC_REPORTFLAG_DEBUG, "ProfileSearch: num:%d m:%x\n", arg->numMatches, arg->more);
 
     if (arg->result == GP_NO_ERROR && arg->numMatches != 0 &&
-        DWC_GetFriendDataType(&sControl->mList[listIndex]) != DWC_ACCOUNT_NONE) {
+        DWC_GetFriendDataType(&stpFriendCnt->friendList[listIndex]) != DWC_FRIENDDATA_NODATA) {
         if (arg->numMatches > 1) {
-            DWC_Printf(DWC_UPDATE_SV, "Happned to find %d profiles.\n", arg->numMatches);
+            DWC_Printf(DWC_REPORTFLAG_UPDATE_SV, "Happned to find %d profiles.\n", arg->numMatches);
         }
 
-        if (sControl->mState != 1) {
+        if (stpFriendCnt->state != DWC_FRIEND_STATE_PERS_LOGIN) {
             return;
         }
 
         for (i = 0; i < arg->numMatches; i++) {
-            if (DWCi_RefreshFriendListForth(sControl->mList, listIndex, arg->matches[i].profile)) {
-                sControl->mIndex++;
-                sControl->mListState = 1;
+            if (DWCi_RefreshFriendListForth(stpFriendCnt->friendList, listIndex, arg->matches[i].profile)) {
+                stpFriendCnt->buddyUpdateIdx++;
+                stpFriendCnt->buddyUpdateState = DWC_BUDDY_UPDATE_STATE_CHECK;
                 arg->more = GP_DONE;
                 return;
             }
@@ -771,179 +777,179 @@ static void DWCi_GPProfileSearchCallback(GPConnection* connection, GPProfileSear
         for (i = 0; i < arg->numMatches; i++) {
             DWCi_HandleGPError(gpGetBuddyIndex(connection, arg->matches[i].profile, &buddyIndex));
             if (buddyIndex == -1) {
-                DWCi_SendBuddyRequest(arg->matches[i].profile);
-                fn_806CF2A0(&sControl->mList[listIndex], TRUE);
+                DWCi_GPSendBuddyRequest(arg->matches[i].profile);
+                DWCi_SetFriendRequestSent(&stpFriendCnt->friendList[listIndex], TRUE);
             } else {
-                DWC_SetGsProfileId(&sControl->mList[listIndex], arg->matches[0].profile);
-                DWCi_SetBuddyFriendData(&sControl->mList[listIndex]);
-                DWCi_SetBuddyFlags(listIndex);
-                DWCi_CallBuddyCallback(listIndex);
-                DWCi_CallStatusCallback(listIndex);
-                sControl->mIndex++;
-                sControl->mListState = 1;
+                DWC_SetGsProfileId(&stpFriendCnt->friendList[listIndex], arg->matches[0].profile);
+                DWCi_SetBuddyFriendData(&stpFriendCnt->friendList[listIndex]);
+                DWCi_CallBuddyFriendCallback(listIndex);
+                stpFriendCnt->buddyUpdateIdx++;
+                stpFriendCnt->buddyUpdateState = DWC_BUDDY_UPDATE_STATE_CHECK;
                 arg->more = GP_DONE;
-                sControl->mChanged = TRUE;
+                stpFriendCnt->friendListChanged = TRUE;
                 return;
             }
         }
 
         if (arg->more != GP_MORE) {
-            sControl->mIndex++;
-            sControl->mListState = 1;
+            stpFriendCnt->buddyUpdateIdx++;
+            stpFriendCnt->buddyUpdateState = DWC_BUDDY_UPDATE_STATE_CHECK;
         } else {
-            DWC_Printf(DWC_DEBUG, "more profiles will come...\n");
+            DWC_Printf(DWC_REPORTFLAG_DEBUG, "more profiles will come...\n");
         }
     } else {
         if (arg->result != GP_NO_ERROR) {
             if (DWCi_HandleGPError(arg->result) != GP_NO_ERROR) {
                 return;
             }
-        } else if (sControl->mState == 1 || DWC_GetFriendDataType(&sControl->mList[listIndex]) == DWC_ACCOUNT_NONE) {
-            sControl->mIndex++;
-            sControl->mListState = 1;
+        } else if (stpFriendCnt->state == DWC_FRIEND_STATE_PERS_LOGIN ||
+                   DWC_GetFriendDataType(&stpFriendCnt->friendList[listIndex]) == DWC_FRIENDDATA_NODATA) {
+            stpFriendCnt->buddyUpdateIdx++;
+            stpFriendCnt->buddyUpdateState = DWC_BUDDY_UPDATE_STATE_CHECK;
         }
     }
 }
 
 static void DWCi_GPGetInfoCallback_RecvBuddyRequest(GPConnection* connection, GPGetInfoResponseArg* arg, void* param) {
-    char lastName[24];
+    char userName[21];
     char gameCode[5];
     int i;
     BOOL found = FALSE;
     BOOL established = FALSE;
 
     if (arg->result != GP_NO_ERROR) {
-        DWC_Printf(DWC_LOGIN, " ERROR: GetInfo Req. why??? : %d\n", arg->result);
+        DWC_Printf(DWC_REPORTFLAG_LOGIN, " ERROR: GetInfo Req. why??? : %d\n", arg->result);
         return;
     }
 
-    DWC_Printf(DWC_DEBUG, "GetInfo Req: profileID %u, lastname '%s'.\n", arg->profile, arg->lastname);
+    DWC_Printf(DWC_REPORTFLAG_DEBUG, "GetInfo Req: profileID %u, lastname '%s'.\n", arg->profile, arg->lastname);
 
-    for (i = 0; i < sControl->mListLength; i++) {
-        if (DWC_GetFriendDataType(&sControl->mList[i]) == DWC_ACCOUNT_LOGIN_ID) {
-            DWC_LoginIdToUserName(DWCi_GetUserData(), &sControl->mList[i], lastName);
-            if (strcmp(lastName, arg->lastname) == 0) {
-                if (DWC_IsBuddyFriendData(&sControl->mList[i])) {
+    for (i = 0; i < stpFriendCnt->friendListLen; i++) {
+        if (DWC_GetFriendDataType(&stpFriendCnt->friendList[i]) == DWC_FRIENDDATA_LOGIN_ID) {
+            DWC_LoginIdToUserName(DWCi_GetUserData(), &stpFriendCnt->friendList[i], userName);
+            if (strcmp(userName, arg->lastname) == 0) {
+                if (DWC_IsBuddyFriendData(&stpFriendCnt->friendList[i])) {
                     established = TRUE;
                 }
                 gpAuthBuddyRequest(connection, arg->profile);
-                DWC_SetGsProfileId(&sControl->mList[i], arg->profile);
+                DWC_SetGsProfileId(&stpFriendCnt->friendList[i], arg->profile);
                 found = TRUE;
-                DWC_Printf(DWC_UPDATE_SV, "Auth buddy request from %u, friend[%d]mp.\n", arg->profile, i);
+                DWC_Printf(DWC_REPORTFLAG_UPDATE_SV, "Auth buddy request from %u, friend[%d]mp.\n", arg->profile, i);
             }
-        } else if (DWC_GetFriendDataType(&sControl->mList[i]) == DWC_ACCOUNT_GS_PROFILE ||
-                   DWC_GetFriendDataType(&sControl->mList[i]) == DWC_ACCOUNT_FRIEND_KEY) {
+        } else if (DWC_GetFriendDataType(&stpFriendCnt->friendList[i]) == DWC_FRIENDDATA_GS_PROFILE_ID ||
+                   DWC_GetFriendDataType(&stpFriendCnt->friendList[i]) == DWC_FRIENDDATA_FRIEND_KEY) {
             u32 code = DWCi_GetUserData()->mGameCode;
 
             snprintf(gameCode, sizeof(gameCode), "%c%c%c%c", code >> 24, (code >> 16) & 0xFF, (code >> 8) & 0xFF,
                      code & 0xFF);
-            if (arg->profile == DWC_GetGsProfileId(DWCi_GetUserData(), &sControl->mList[i]) &&
+            if (arg->profile == DWC_GetGsProfileId(DWCi_GetUserData(), &stpFriendCnt->friendList[i]) &&
                 memcmp(gameCode, arg->lastname + 9, 4) == 0) {
-                if (DWC_IsBuddyFriendData(&sControl->mList[i])) {
+                if (DWC_IsBuddyFriendData(&stpFriendCnt->friendList[i])) {
                     established = TRUE;
                 }
                 gpAuthBuddyRequest(connection, arg->profile);
                 found = TRUE;
-                DWC_Printf(DWC_UPDATE_SV, "Auth buddy request from %u, friend[%d]gs.\n", arg->profile, i);
+                DWC_Printf(DWC_REPORTFLAG_UPDATE_SV, "Auth buddy request from %u, friend[%d]gs.\n", arg->profile, i);
             }
         }
     }
 
     if (found) {
-        DWCi_SendBuddyRequest(arg->profile);
-        i = DWCi_RefreshFriendListAll(sControl->mList, sControl->mListLength, arg->profile);
-        fn_806CF200(&sControl->mList[i], TRUE);
-        if (DWC_IsBuddyFriendData(&sControl->mList[i])) {
-            fn_806CF250(&sControl->mList[i], TRUE);
+        DWCi_GPSendBuddyRequest(arg->profile);
+        i = DWCi_RefreshFriendListAll(stpFriendCnt->friendList, stpFriendCnt->friendListLen, arg->profile);
+        DWCi_SetFriendAuthorized(&stpFriendCnt->friendList[i], TRUE);
+        if (DWC_IsBuddyFriendData(&stpFriendCnt->friendList[i])) {
+            DWCi_SetMutualBuddyFlag(&stpFriendCnt->friendList[i], TRUE);
             if (!established) {
-                DWCi_CallBuddyCallback(i);
-                DWCi_CallStatusCallback(i);
-                sControl->mChanged = TRUE;
+                if (stpFriendCnt->buddyCallback != NULL && stpFriendCnt->state != DWC_FRIEND_STATE_PERS_LOGIN) {
+                    stpFriendCnt->buddyCallback(i, stpFriendCnt->buddyParam);
+                }
+                if (stpFriendCnt->statusCallback != NULL) {
+                    GPBuddyStatus status;
+                    u8 state = DWC_GetFriendStatusSC(&stpFriendCnt->friendList[i], NULL, NULL, status.locationString);
+
+                    stpFriendCnt->statusCallback(i, state, status.locationString, stpFriendCnt->statusParam);
+                }
+                stpFriendCnt->friendListChanged = TRUE;
             }
         }
     } else {
         gpDenyBuddyRequest(connection, arg->profile);
-        DWC_Printf(DWC_UPDATE_SV, "Denied buddy request from %u.\n", arg->profile);
+        DWC_Printf(DWC_REPORTFLAG_UPDATE_SV, "Denied buddy request from %u.\n", arg->profile);
     }
 }
 
 static void DWCi_GPGetInfoCallback_RecvAuthMessage(GPConnection* connection, GPGetInfoResponseArg* arg, void* param) {
-    char lastName[24];
+    char userName[21];
     int i;
     BOOL found = FALSE;
     BOOL already = FALSE;
 
     if (arg->result != GP_NO_ERROR) {
-        DWC_Printf(DWC_LOGIN, " ERROR: GetInfo Auth. why??? : %d\n", arg->result);
+        DWC_Printf(DWC_REPORTFLAG_LOGIN, " ERROR: GetInfo Auth. why??? : %d\n", arg->result);
         return;
     }
 
-    DWC_Printf(DWC_DEBUG, "GetInfo Auth: profileID %u, lastname '%s'.\n", arg->profile, arg->lastname);
+    DWC_Printf(DWC_REPORTFLAG_DEBUG, "GetInfo Auth: profileID %u, lastname '%s'.\n", arg->profile, arg->lastname);
 
-    for (i = 0; i < sControl->mListLength; i++) {
-        if (DWC_GetFriendDataType(&sControl->mList[i]) == DWC_ACCOUNT_LOGIN_ID) {
-            DWC_LoginIdToUserName(DWCi_GetUserData(), &sControl->mList[i], lastName);
-            if (strcmp(lastName, arg->lastname) == 0) {
-                DWC_SetGsProfileId(&sControl->mList[i], arg->profile);
-                DWCi_SetBuddyFriendData(&sControl->mList[i]);
+    for (i = 0; i < stpFriendCnt->friendListLen; i++) {
+        if (DWC_GetFriendDataType(&stpFriendCnt->friendList[i]) == DWC_FRIENDDATA_LOGIN_ID) {
+            DWC_LoginIdToUserName(DWCi_GetUserData(), &stpFriendCnt->friendList[i], userName);
+            if (strcmp(userName, arg->lastname) == 0) {
+                DWC_SetGsProfileId(&stpFriendCnt->friendList[i], arg->profile);
+                DWCi_SetBuddyFriendData(&stpFriendCnt->friendList[i]);
                 found = TRUE;
-                DWC_Printf(DWC_UPDATE_SV, "Established buddy with %u, friend[%d]mp.\n", arg->profile, i);
+                DWC_Printf(DWC_REPORTFLAG_UPDATE_SV, "Established buddy with %u, friend[%d]mp.\n", arg->profile, i);
             }
-        } else if (DWC_GetFriendDataType(&sControl->mList[i]) == DWC_ACCOUNT_GS_PROFILE ||
-                   DWC_GetFriendDataType(&sControl->mList[i]) == DWC_ACCOUNT_FRIEND_KEY) {
-            if (arg->profile == DWC_GetGsProfileId(DWCi_GetUserData(), &sControl->mList[i])) {
-                if (fn_806CF130(&sControl->mList[i]) == TRUE) {
-                    DWC_Printf(DWC_UPDATE_SV, "This profile is already my friend[%d].\n", i);
+        } else if (DWC_GetFriendDataType(&stpFriendCnt->friendList[i]) == DWC_FRIENDDATA_GS_PROFILE_ID ||
+                   DWC_GetFriendDataType(&stpFriendCnt->friendList[i]) == DWC_FRIENDDATA_FRIEND_KEY) {
+            if (arg->profile == DWC_GetGsProfileId(DWCi_GetUserData(), &stpFriendCnt->friendList[i])) {
+                if (DWCi_IsBuddyFlagSet(&stpFriendCnt->friendList[i]) == TRUE) {
+                    DWC_Printf(DWC_REPORTFLAG_UPDATE_SV, "This profile is already my friend[%d].\n", i);
                     already = TRUE;
                 } else {
-                    DWC_SetGsProfileId(&sControl->mList[i], arg->profile);
-                    DWCi_SetBuddyFriendData(&sControl->mList[i]);
+                    DWC_SetGsProfileId(&stpFriendCnt->friendList[i], arg->profile);
+                    DWCi_SetBuddyFriendData(&stpFriendCnt->friendList[i]);
                     found = TRUE;
-                    DWC_Printf(DWC_UPDATE_SV, "Established buddy with %u, friend[%d]gs.\n", arg->profile, i);
+                    DWC_Printf(DWC_REPORTFLAG_UPDATE_SV, "Established buddy with %u, friend[%d]gs.\n", arg->profile, i);
                 }
             }
         }
     }
 
     if (found) {
-        i = DWCi_RefreshFriendListAll(sControl->mList, sControl->mListLength, arg->profile);
+        i = DWCi_RefreshFriendListAll(stpFriendCnt->friendList, stpFriendCnt->friendListLen, arg->profile);
         if (!already) {
-            DWCi_SetBuddyFlags(i);
-            DWCi_CallBuddyCallback(i);
-            DWCi_CallStatusCallback(i);
+            DWCi_CallBuddyFriendCallback(i);
         }
-        sControl->mChanged = TRUE;
+        stpFriendCnt->friendListChanged = TRUE;
     } else if (!already) {
-        DWC_Printf(DWC_UPDATE_SV, "Not Established buddy with %u.\n", arg->profile);
+        DWC_Printf(DWC_REPORTFLAG_UPDATE_SV, "Not Established buddy with %u.\n", arg->profile);
     }
 }
 
 // Removed by the linker. Reconstructed from the texts at 0x807BD760, 0x807BD788 and 0x807BD790; the name and body are not
 // proven. It is the only place for the state 2 and for the profile id that DWC_SavePublicDataAsync needs.
-static void DWCi_PersistAuthCallback(int localId, int profileId, int authenticated, char* message, void* instance) {
+static void DWCi_PersAuthCallback(int localId, int profileId, int authenticated, char* message, void* instance) {
     if (!authenticated) {
-        DWC_Printf(DWC_ERROR, "Stats server authentication failed.\n");
-        DWC_Printf(DWC_ERROR, "%s\n", message);
-        sPersistState = 0;
+        DWC_Printf(DWC_REPORTFLAG_ERROR, "Stats server authentication failed.\n");
+        DWC_Printf(DWC_REPORTFLAG_ERROR, "%s\n", message);
+        stPersState = DWC_PERS_STATE_INIT;
         return;
     }
 
-    DWC_Printf(DWC_DEBUG, "Stats server authentication succeeded.\n");
-    sControl->mProfileId = profileId;
-    sPersistState = 2;
+    DWC_Printf(DWC_REPORTFLAG_DEBUG, "Stats server authentication succeeded.\n");
+    stpFriendCnt->profileID = profileId;
+    stPersState = DWC_PERS_STATE_CONNECTED;
 }
 
 static void DWCi_PersDataSaveCallback(int localId, int profileId, persisttype_t type, int index, int success, time_t modified,
                         void* instance) {
     BOOL isPublic;
 
-    if (sControl->mSaveCount == 0) {
-        DWCi_StopFriendProcess(9, -70009);
-    } else {
-        sControl->mSaveCount--;
-    }
+    DWCi_SubPersCallbackLevel();
 
-    DWC_Printf(DWC_DEBUG, "Saved data to persistent server.\n");
+    DWC_Printf(DWC_REPORTFLAG_DEBUG, "Saved data to persistent server.\n");
 
     if (type == pd_public_ro || type == pd_public_rw) {
         isPublic = TRUE;
@@ -952,71 +958,76 @@ static void DWCi_PersDataSaveCallback(int localId, int profileId, persisttype_t 
     }
 
     if (success) {
-        if (sControl->mSaveCallback != NULL) {
-            sControl->mSaveCallback(TRUE, isPublic, instance);
+        if (stpFriendCnt->saveCallback != NULL) {
+            stpFriendCnt->saveCallback(TRUE, isPublic, instance);
         }
     } else {
-        DWC_Printf(DWC_ERROR, "Failed to save persistent data.\n");
-        if (sControl->mSaveCallback != NULL) {
-            sControl->mSaveCallback(FALSE, isPublic, instance);
+        DWC_Printf(DWC_REPORTFLAG_ERROR, "Failed to save persistent data.\n");
+        if (stpFriendCnt->saveCallback != NULL) {
+            stpFriendCnt->saveCallback(FALSE, isPublic, instance);
         }
     }
 }
 
 void DWCi_BeginCloseStatsConnection(void) {
-    sStatsClosing = TRUE;
+    s_bInCloseStatsConnection = TRUE;
 }
 
 void DWCi_EndCloseStatsConnection(void) {
-    sStatsClosing = FALSE;
+    s_bInCloseStatsConnection = FALSE;
 }
 
-static void fn_806AE4C0(GPConnection* connection, GPGetReverseBuddiesListResponseArg* arg, void* param) {
+static void DWCi_GPGetReverseBuddiesCallback(GPConnection* connection, GPGetReverseBuddiesListResponseArg* arg,
+                                             void* param) {
     int i;
     int j;
 
-    if (!fn_806AC820()) {
+    if (!DWCi_IsUpdatingServers()) {
         return;
     }
 
-    DWCi_FreeProfiles();
+    if (stpFriendCnt->reverseBuddyTargets != NULL) {
+        DWC_Free(DWC_ALLOCTYPE_BASE, stpFriendCnt->reverseBuddyTargets, 0);
+        stpFriendCnt->reverseBuddyTargets = NULL;
+    }
 
     if (arg->result != GP_NO_ERROR) {
-        DWC_Printf(DWC_DEBUG, " ERROR: GetReverseBuddies Req. why??? : %d\n", arg->result);
-        DWCi_EndUpdateServers(0);
-        sControl->mState = 2;
+        DWC_Printf(DWC_REPORTFLAG_DEBUG, " ERROR: GetReverseBuddies Req. why??? : %d\n", arg->result);
+        DWCi_EndUpdateServers();
         return;
     }
 
     for (i = 0; i < arg->numOfUniqueMatchs; i++) {
-        DWC_Printf(DWC_DEBUG, "GetReverseBuddies   profileID = %u \n", arg->matches[i].profile);
+        DWC_Printf(DWC_REPORTFLAG_DEBUG, "GetReverseBuddies   profileID = %u \n", arg->matches[i].profile);
     }
 
-    for (i = 0; i < sControl->mListLength; i++) {
-        if (DWC_GetFriendDataType(&sControl->mList[i]) != DWC_ACCOUNT_GS_PROFILE) {
+    for (i = 0; i < stpFriendCnt->friendListLen; i++) {
+        if (DWC_GetFriendDataType(&stpFriendCnt->friendList[i]) != DWC_FRIENDDATA_GS_PROFILE_ID) {
             continue;
         }
 
         for (j = 0; j < arg->numOfUniqueMatchs; j++) {
-            if (arg->matches[j].profile == DWC_GetGsProfileId(DWCi_GetUserData(), &sControl->mList[i])) {
-                if (!fn_806CF190(&sControl->mList[i])) {
-                    sControl->mChanged = TRUE;
-                    DWCi_SetBuddyFlags(i);
+            if (arg->matches[j].profile == DWC_GetGsProfileId(DWCi_GetUserData(), &stpFriendCnt->friendList[i])) {
+                if (!DWCi_IsFriendAuthorized(&stpFriendCnt->friendList[i])) {
+                    stpFriendCnt->friendListChanged = TRUE;
+                    DWCi_SetFriendAuthorized(&stpFriendCnt->friendList[i], TRUE);
+                    if (DWC_IsBuddyFriendData(&stpFriendCnt->friendList[i])) {
+                        DWCi_SetMutualBuddyFlag(&stpFriendCnt->friendList[i], TRUE);
+                    }
                 }
                 break;
             }
         }
 
-        if (j == arg->numOfUniqueMatchs && fn_806CF190(&sControl->mList[i]) == TRUE) {
-            sControl->mChanged = TRUE;
-            fn_806CF200(&sControl->mList[i], FALSE);
+        if (j == arg->numOfUniqueMatchs && DWCi_IsFriendAuthorized(&stpFriendCnt->friendList[i]) == TRUE) {
+            stpFriendCnt->friendListChanged = TRUE;
+            DWCi_SetFriendAuthorized(&stpFriendCnt->friendList[i], FALSE);
         }
 
-        if (DWC_IsBuddyFriendData(&sControl->mList[i])) {
-            fn_806CF250(&sControl->mList[i], TRUE);
+        if (DWC_IsBuddyFriendData(&stpFriendCnt->friendList[i])) {
+            DWCi_SetMutualBuddyFlag(&stpFriendCnt->friendList[i], TRUE);
         }
     }
 
-    DWCi_EndUpdateServers(0);
-    sControl->mState = 2;
+    DWCi_EndUpdateServers();
 }

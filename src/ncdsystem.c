@@ -1,10 +1,11 @@
+// Follows the public decompilation yannicksuter/mscharged-decomp (CC0).
 #include "ncdsystem.h"
 
 #include <revolution/IPC.h>
 #include <revolution/OS.h>
 #include <string.h>
 
-#define NCD_HEAP_SIZE 0x1B60
+#define NCD_IPC_HEAP_SIZE 0x1B60
 
 // Flags of a profile
 #define NCD_PROFILE_WIRED 0x01
@@ -24,33 +25,36 @@ enum {
 
 // 0x91C bytes
 typedef struct NCDProfile {
-    u8 mFlags;                 // +0x000, NCD_PROFILE_
-    u8 mUnk001[3];
-    NCDIpProfile mIp;          // +0x004
-    NCDAdjustProfile mAdjust;  // +0x018
-    NCDProxyProfile mProxy;    // +0x024
-    NCDNetifConfig mNetif;     // +0x7C0
+    u8 flags;                   // +0x000, NCD_PROFILE_
+    u8 reserved[3];
+    NCDIpProfile ip;            // +0x004
+    NCDIpAdjustProfile adjust;  // +0x018
+    NCDProxyProfile proxy;      // +0x024
+    NCDNetifConfig netif;       // +0x7C0
 } NCDProfile;
 
 // 0x1B5C bytes, the settings of the console
 typedef struct NCDConfig {
-    u8 mUnk0[6];
-    u8 mUnk6;  // +0x6, NCDIfConfig::mUnk001
-    u8 mUnk7;
-    NCDProfile mProfiles[NCD_PROFILE_NUM];  // +0x8
+    u32 version;                           // +0x0
+    u8 selectedMedia;                      // +0x4
+    u8 nwc24Permission;                    // +0x5
+    u8 linkTimeout;                        // +0x6
+    u8 reserved[1];
+    NCDProfile profiles[NCD_MAX_PROFILE];  // +0x8
 } NCDConfig;
 
-static s32 fn_8069832C(const char* name, NCDConfig* config, s32 request);
+static s32 ExecConfigCommand(const char* name, NCDConfig* config, s32 request);
+static void LockRight(void);
 
-static u32 s_ncdState = 0;
-static NCDConfig* s_ncdHeapLo = NULL;
+static u32 ncdInitialized = 0;
+static NCDConfig* ncdCommonBuffer = NULL;
 
 char __NCDVersion[] = "<< RVL_SDK - NCD \trelease build: Jun  9 2009 11:59:48 (0x4199_60831) >>";
 char* s_ncdVersion = __NCDVersion;
 
-static OSMutex s_ncdSystem ALIGN(32) = {0};
-static s32 lbl_80833100[8] ALIGN(32) = {0};       // result and number of the current profile
-static IPCIOVector lbl_80833120[4] ALIGN(32) = {0};
+static OSMutex ncdMutex ALIGN(32) = {0};
+static s32 ncdCommonResult[8] ALIGN(32) = {0};       // result and number of the current profile
+static IPCIOVector ncdCommonVector[4] ALIGN(32) = {0};
 
 s32 NCDGetCurrentIfConfig(NCDIfConfig* config) {
     s32 result = NCD_RESULT_SUCCESS;
@@ -60,26 +64,26 @@ s32 NCDGetCurrentIfConfig(NCDIfConfig* config) {
     if (config == (NCDIfConfig*)NULL) {
         return NCD_RESULT_INVALID_ARGUMENT;
     }
-    NCDInit();
-    result = fn_8069832C("NCDGetCurrentIfConfig", NULL, NCD_IOCTL_READ_CONFIG);
+    LockRight();
+    result = ExecConfigCommand("NCDGetCurrentIfConfig", NULL, NCD_IOCTL_READ_CONFIG);
     if (result == NCD_RESULT_SUCCESS) {
-        current = s_ncdHeapLo;
-        index = lbl_80833100[1];
-        if (index < 0 || index >= NCD_PROFILE_NUM) {
+        current = ncdCommonBuffer;
+        index = ncdCommonResult[1];
+        if (index < 0 || index >= NCD_MAX_PROFILE) {
             result = NCD_RESULT_NO_PROFILE;
         } else {
-            if (current->mProfiles[index].mFlags & NCD_PROFILE_WIRED) {
-                config->mMedia = NCD_MEDIA_WIRED;
-                memcpy(&config->mNetif.mWired, &current->mProfiles[index].mNetif.mWired, sizeof(NCDWiredConfig));
+            if (current->profiles[index].flags & NCD_PROFILE_WIRED) {
+                config->selectedMedia = NCD_MEDIA_WIRED;
+                memcpy(&config->netif.wired, &current->profiles[index].netif.wired, sizeof(NCDWiredProfile));
             } else {
-                config->mMedia = NCD_MEDIA_WIRELESS;
-                memcpy(&config->mNetif.mWireless, &current->mProfiles[index].mNetif.mWireless,
-                       sizeof(NCDWirelessConfig));
+                config->selectedMedia = NCD_MEDIA_WIRELESS;
+                memcpy(&config->netif.wireless, &current->profiles[index].netif.wireless,
+                       sizeof(NCDWirelessProfile));
             }
-            config->mUnk001 = current->mUnk6;
+            config->linkTimeout = current->linkTimeout;
         }
     }
-    OSUnlockMutex(&s_ncdSystem);
+    OSUnlockMutex(&ncdMutex);
     return result;
 }
 
@@ -91,43 +95,43 @@ s32 NCDGetCurrentIpConfig(NCDIpConfig* config) {
     if (config == (NCDIpConfig*)NULL) {
         return NCD_RESULT_INVALID_ARGUMENT;
     }
-    NCDInit();
-    result = fn_8069832C("NCDGetCurrentIpConfig", NULL, NCD_IOCTL_READ_CONFIG);
+    LockRight();
+    result = ExecConfigCommand("NCDGetCurrentIpConfig", NULL, NCD_IOCTL_READ_CONFIG);
     if (result == NCD_RESULT_SUCCESS) {
-        current = s_ncdHeapLo;
-        index = lbl_80833100[1];
-        if (index < 0 || index >= NCD_PROFILE_NUM) {
+        current = ncdCommonBuffer;
+        index = ncdCommonResult[1];
+        if (index < 0 || index >= NCD_MAX_PROFILE) {
             result = NCD_RESULT_NO_PROFILE;
         } else {
-            memcpy(&config->mAdjust, &current->mProfiles[index].mAdjust, sizeof(NCDAdjustProfile));
-            if (current->mProfiles[index].mFlags & NCD_PROFILE_DHCP) {
-                config->mUseDhcp = TRUE;
-                memcpy(&config->mIp, &current->mProfiles[index].mIp, sizeof(NCDIpProfile));
+            memcpy(&config->adjust, &current->profiles[index].adjust, sizeof(NCDIpAdjustProfile));
+            if (current->profiles[index].flags & NCD_PROFILE_DHCP) {
+                config->useDhcp = TRUE;
+                memcpy(&config->ip, &current->profiles[index].ip, sizeof(NCDIpProfile));
             } else {
-                config->mUseDhcp = FALSE;
-                memcpy(&config->mIp, &current->mProfiles[index].mIp, sizeof(NCDIpProfile));
+                config->useDhcp = FALSE;
+                memcpy(&config->ip, &current->profiles[index].ip, sizeof(NCDIpProfile));
             }
-            if (current->mProfiles[index].mFlags & NCD_PROFILE_PROXY) {
-                config->mUseProxy = TRUE;
-                memcpy(&config->mProxy, &current->mProfiles[index].mProxy, sizeof(NCDProxyProfile));
+            if (current->profiles[index].flags & NCD_PROFILE_PROXY) {
+                config->useProxy = TRUE;
+                memcpy(&config->proxy, &current->profiles[index].proxy, sizeof(NCDProxyProfile));
             } else {
-                config->mUseProxy = FALSE;
-                memset(&config->mProxy, 0, sizeof(NCDProxyProfile));
+                config->useProxy = FALSE;
+                memset(&config->proxy, 0, sizeof(NCDProxyProfile));
             }
         }
     }
-    OSUnlockMutex(&s_ncdSystem);
+    OSUnlockMutex(&ncdMutex);
     return result;
 }
 
-s32 fn_80697F84(void) {
+s32 NCDGetLinkStatus(void) {
     s32 result;
     s32 fd;
 
     if (OSGetCurrentThread() == NULL) {
         return NCD_RESULT_NO_THREAD;
     }
-    NCDInit();
+    LockRight();
     fd = IOS_Open("/dev/net/ncd/manage", IPC_OPEN_NONE);
     if (fd < 0) {
         if (fd == IPC_RESULT_NOEXISTS_INTERNAL) {
@@ -136,25 +140,25 @@ s32 fn_80697F84(void) {
             result = NCD_RESULT_IPC_ERROR;
         }
     } else {
-        lbl_80833120[0].base = lbl_80833100;
-        lbl_80833120[0].length = sizeof(lbl_80833100);
-        if (IOS_Ioctlv(fd, NCD_IOCTL_GET_LINK_STATUS, 0, 1, lbl_80833120) < 0) {
+        ncdCommonVector[0].base = ncdCommonResult;
+        ncdCommonVector[0].length = sizeof(ncdCommonResult);
+        if (IOS_Ioctlv(fd, NCD_IOCTL_GET_LINK_STATUS, 0, 1, ncdCommonVector) < 0) {
             result = NCD_RESULT_IPC_ERROR;
         } else {
-            result = lbl_80833100[0];
+            result = ncdCommonResult[0];
             if (result == NCD_RESULT_SUCCESS) {
-                result = lbl_80833100[1] >= 0 ? lbl_80833100[1] : NCD_RESULT_FAILURE;
+                result = ncdCommonResult[1] >= 0 ? ncdCommonResult[1] : NCD_RESULT_FAILURE;
             }
         }
         if (IOS_Close(fd) < 0) {
             result = NCD_RESULT_FAILURE;
         }
     }
-    OSUnlockMutex(&s_ncdSystem);
+    OSUnlockMutex(&ncdMutex);
     return result;
 }
 
-s32 fn_80698088(u8* address) {
+s32 NCDiGetWirelessMacAddress(u8* address) {
     s32 result = NCD_RESULT_SUCCESS;
     s32 fd;
 
@@ -164,7 +168,7 @@ s32 fn_80698088(u8* address) {
     if (OSGetCurrentThread() == NULL) {
         return NCD_RESULT_NO_THREAD;
     }
-    NCDInit();
+    LockRight();
     fd = IOS_Open("/dev/net/ncd/manage", IPC_OPEN_NONE);
     if (fd < 0) {
         if (fd == IPC_RESULT_NOEXISTS_INTERNAL) {
@@ -173,23 +177,23 @@ s32 fn_80698088(u8* address) {
             result = NCD_RESULT_IPC_ERROR;
         }
     } else {
-        lbl_80833120[0].base = lbl_80833100;
-        lbl_80833120[0].length = sizeof(lbl_80833100);
-        lbl_80833120[1].base = s_ncdHeapLo;
-        lbl_80833120[1].length = 6;
-        if (IOS_Ioctlv(fd, NCD_IOCTL_GET_MAC_ADDRESS, 0, 2, lbl_80833120) < 0) {
+        ncdCommonVector[0].base = ncdCommonResult;
+        ncdCommonVector[0].length = sizeof(ncdCommonResult);
+        ncdCommonVector[1].base = ncdCommonBuffer;
+        ncdCommonVector[1].length = 6;
+        if (IOS_Ioctlv(fd, NCD_IOCTL_GET_MAC_ADDRESS, 0, 2, ncdCommonVector) < 0) {
             result = NCD_RESULT_IPC_ERROR;
         } else {
-            result = lbl_80833100[0];
+            result = ncdCommonResult[0];
             if (result == NCD_RESULT_SUCCESS) {
-                memcpy(address, s_ncdHeapLo, 6);
+                memcpy(address, ncdCommonBuffer, 6);
             }
         }
         if (IOS_Close(fd) < 0) {
             result = NCD_RESULT_FAILURE;
         }
     }
-    OSUnlockMutex(&s_ncdSystem);
+    OSUnlockMutex(&ncdMutex);
     return result;
 }
 
@@ -202,29 +206,29 @@ s32 NCDiGetEnabledConfigList(u32* wired, u32* wireless, u32* wirelessType1) {
     u8 flags;
     int i;
 
-    NCDInit();
-    result = fn_8069832C("NCDiGetEnabledConfigList", NULL, NCD_IOCTL_READ_CONFIG);
+    LockRight();
+    result = ExecConfigCommand("NCDiGetEnabledConfigList", NULL, NCD_IOCTL_READ_CONFIG);
     if (result == NCD_RESULT_SUCCESS) {
-        current = s_ncdHeapLo;
-        for (i = 0; i < NCD_PROFILE_NUM; i++) {
-            NCDProfile* profile = &current->mProfiles[i];
+        current = ncdCommonBuffer;
+        for (i = 0; i < NCD_MAX_PROFILE; i++) {
+            NCDProfile* profile = &current->profiles[i];
 
-            flags = profile->mFlags;
+            flags = profile->flags;
             if (flags & NCD_PROFILE_ENABLED) {
                 if (flags & NCD_PROFILE_WIRED) {
                     wiredBits |= 1 << i;
                 } else {
-                    if (profile->mNetif.mWireless.mConfigMethod != 1) {
+                    if (profile->netif.wireless.configMethod != 1) {
                         wirelessBits |= 1 << i;
                     }
-                    if (profile->mNetif.mWireless.mConfigMethod == 1) {
+                    if (profile->netif.wireless.configMethod == 1) {
                         type1Bits |= 1 << i;
                     }
                 }
             }
         }
     }
-    OSUnlockMutex(&s_ncdSystem);
+    OSUnlockMutex(&ncdMutex);
     if (wired != NULL) {
         *wired = wiredBits;
     }
@@ -238,14 +242,14 @@ s32 NCDiGetEnabledConfigList(u32* wired, u32* wireless, u32* wirelessType1) {
 }
 
 // Reads the settings into the buffer of the library or writes them. The name of the caller is not used.
-static s32 fn_8069832C(const char* name, NCDConfig* config, s32 request) {
+static s32 ExecConfigCommand(const char* name, NCDConfig* config, s32 request) {
     s32 result = NCD_RESULT_SUCCESS;
     s32 fd;
 
     if (OSGetCurrentThread() == NULL) {
         return NCD_RESULT_NO_THREAD;
     }
-    NCDInit();
+    LockRight();
     fd = IOS_Open("/dev/net/ncd/manage", IPC_OPEN_NONE);
     if (fd < 0) {
         if (fd == IPC_RESULT_NOEXISTS_INTERNAL) {
@@ -254,31 +258,31 @@ static s32 fn_8069832C(const char* name, NCDConfig* config, s32 request) {
             result = NCD_RESULT_IPC_ERROR;
         }
     } else {
-        lbl_80833120[0].base = s_ncdHeapLo;
-        lbl_80833120[0].length = sizeof(NCDConfig);
-        lbl_80833120[1].base = lbl_80833100;
-        lbl_80833120[1].length = sizeof(lbl_80833100);
+        ncdCommonVector[0].base = ncdCommonBuffer;
+        ncdCommonVector[0].length = sizeof(NCDConfig);
+        ncdCommonVector[1].base = ncdCommonResult;
+        ncdCommonVector[1].length = sizeof(ncdCommonResult);
         switch (request) {
         case NCD_IOCTL_READ_CONFIG:
         case NCD_IOCTL_READ_CONFIG2:
-            if (IOS_Ioctlv(fd, request, 0, 2, lbl_80833120) < 0) {
+            if (IOS_Ioctlv(fd, request, 0, 2, ncdCommonVector) < 0) {
                 result = NCD_RESULT_IPC_ERROR;
             } else {
-                result = lbl_80833100[0];
+                result = ncdCommonResult[0];
                 if (result == NCD_RESULT_SUCCESS && config != (NCDConfig*)NULL) {
-                    memcpy(config, s_ncdHeapLo, sizeof(NCDConfig));
+                    memcpy(config, ncdCommonBuffer, sizeof(NCDConfig));
                 }
             }
             break;
         case NCD_IOCTL_WRITE_CONFIG:
         case NCD_IOCTL_WRITE_CONFIG2:
             if (config != (NCDConfig*)NULL) {
-                memcpy(s_ncdHeapLo, config, sizeof(NCDConfig));
+                memcpy(ncdCommonBuffer, config, sizeof(NCDConfig));
             }
-            if (IOS_Ioctlv(fd, request, 1, 1, lbl_80833120) < 0) {
+            if (IOS_Ioctlv(fd, request, 1, 1, ncdCommonVector) < 0) {
                 result = NCD_RESULT_IPC_ERROR;
             } else {
-                result = lbl_80833100[0];
+                result = ncdCommonResult[0];
             }
             break;
         }
@@ -286,31 +290,31 @@ static s32 fn_8069832C(const char* name, NCDConfig* config, s32 request) {
             result = NCD_RESULT_FAILURE;
         }
     }
-    OSUnlockMutex(&s_ncdSystem);
+    OSUnlockMutex(&ncdMutex);
     return result;
 }
 
-// Starts the library if needed and locks it; the caller unlocks s_ncdSystem.
-void NCDInit(void) {
+// Starts the library if needed and locks it; the caller unlocks ncdMutex.
+static void LockRight(void) {
     BOOL enabled = OSDisableInterrupts();
-    if ((s_ncdState & 1) == 0) {
+    if ((ncdInitialized & 1) == 0) {
         u8* lo;
         u8* hi;
 
         OSRegisterVersion(s_ncdVersion);
-        OSInitMutex(&s_ncdSystem);
+        OSInitMutex(&ncdMutex);
         lo = (u8*)ROUND_UP((u32)IPCGetBufferLo(), 32);
         hi = (u8*)IPCGetBufferHi();
-        if ((u32)(hi - lo) < NCD_HEAP_SIZE) {
+        if ((u32)(hi - lo) < NCD_IPC_HEAP_SIZE) {
             OSPanic("ncdsystem.c", 1500, "Could not reserve heap for NCD library from IPC arena");
         }
-        IPCSetBufferLo(lo + NCD_HEAP_SIZE);
-        s_ncdHeapLo = (NCDConfig*)lo;
-        memset(lo, 0, NCD_HEAP_SIZE);
-        memset(lbl_80833100, 0, sizeof(lbl_80833100));
-        memset(lbl_80833120, 0, sizeof(lbl_80833120));
-        s_ncdState |= 1;
+        IPCSetBufferLo(lo + NCD_IPC_HEAP_SIZE);
+        ncdCommonBuffer = (NCDConfig*)lo;
+        memset(lo, 0, NCD_IPC_HEAP_SIZE);
+        memset(ncdCommonResult, 0, sizeof(ncdCommonResult));
+        memset(ncdCommonVector, 0, sizeof(ncdCommonVector));
+        ncdInitialized |= 1;
     }
     OSRestoreInterrupts(enabled);
-    OSLockMutex(&s_ncdSystem);
+    OSLockMutex(&ncdMutex);
 }

@@ -2,10 +2,11 @@
 
 #include "dwc/dwc_common.h"
 #include "dwc/dwc_gamespy.h"
+#include "dwc/dwc_memfunc.h"
+#include "dwc/dwc_nonport.h"
+#include "dwc/dwc_report.h"
 
 #include <string.h>
-
-#define KIND_LAN_MATCH 5
 
 #define PORT 12345
 #define QUERY_PORT 0x2B67
@@ -181,7 +182,7 @@ static void CloseSocket(void) {
 
 // 0x806A8200: starts the match
 void fn_806A8200(int arg0) {
-    sControl = DWC_Alloc(KIND_LAN_MATCH, sizeof(LanMatchControl));
+    sControl = DWC_Alloc(DWC_ALLOCTYPE_LANMATCH, sizeof(LanMatchControl));
     memset(sControl, 0, sizeof(LanMatchControl));
     sControl->mState = LAN_MATCH_STATE_ERROR;
     sControl->mMyPlayer = -1;
@@ -238,7 +239,7 @@ void fn_806A8290(void) {
         case LAN_MATCH_STATE_ERROR:
             sControl->mMyIp = SOGetHostID();
             if (sControl->mMyIp != 0) {
-                DWC_Printf(DWC_INFO, "spCntl->mAddr = %s\n", gt2AddressToString(sControl->mMyIp, 0, NULL));
+                DWC_Printf(DWC_REPORTFLAG_INFO, "spCntl->mAddr = %s\n", gt2AddressToString(sControl->mMyIp, 0, NULL));
                 sControl->mState = LAN_MATCH_STATE_LISTEN;
                 fn_806A9000(sControl->mMyIp);
                 StartSearch();
@@ -307,7 +308,7 @@ void fn_806A8DB0(void) {
     EndSearch();
     CloseSocket();
     if (sControl != NULL) {
-        DWC_Free(KIND_LAN_MATCH, sControl, 0);
+        DWC_Free(DWC_ALLOCTYPE_LANMATCH, sControl, 0);
         sControl = NULL;
     }
 }
@@ -337,7 +338,7 @@ void cn_sockerror(GT2Socket socket) {
 }
 
 void fn_806A8F40(ServerBrowser browser, SBCallbackReason reason, SBServer server, void* userData) {
-    DWC_Printf(DWC_INFO, "CBServerBrowsing:(%d)\n", reason);
+    DWC_Printf(DWC_REPORTFLAG_INFO, "CBServerBrowsing:(%d)\n", reason);
     if (reason == sbc_updatecomplete) {
         sControl->mBrowser.mIsSearchDone = TRUE;
     }
@@ -397,7 +398,8 @@ static void fn_806A9170(GT2Connection connection, GT2Result result, GT2Byte* mes
         CloseConnection(GetPlayer(connection));
     }
 
-    DWC_Printf(DWC_INFO, "connect to %s (%d)\n", gt2AddressToString(gt2GetRemoteIP(connection), 0, NULL), result);
+    DWC_Printf(DWC_REPORTFLAG_INFO, "connect to %s (%d)\n", gt2AddressToString(gt2GetRemoteIP(connection), 0, NULL),
+               result);
 }
 
 static void fn_806A9290(GT2Connection connection, GT2Byte* message, int size, GT2Bool reliable) {
@@ -425,7 +427,7 @@ static void fn_806A9290(GT2Connection connection, GT2Byte* message, int size, GT
             int player = GetPlayer(connection);
 
             sControl->mPeers[player].mIsComplete = TRUE;
-            DWC_Printf(DWC_INFO, "%d complete\n", player);
+            DWC_Printf(DWC_REPORTFLAG_INFO, "%d complete\n", player);
             break;
         }
         case LAN_MATCH_STATE_START:
@@ -436,7 +438,7 @@ static void fn_806A9290(GT2Connection connection, GT2Byte* message, int size, GT
 }
 
 static void fn_806A9400(GT2Connection connection, GT2CloseReason reason) {
-    DWC_Printf(DWC_INFO, "cn_closed (%d)\n", reason);
+    DWC_Printf(DWC_REPORTFLAG_INFO, "cn_closed (%d)\n", reason);
 }
 
 static void fn_806A9420(GT2Socket socket, GT2Connection connection, unsigned int ip, unsigned short port, int latency,
@@ -494,7 +496,8 @@ static void fn_806A9420(GT2Socket socket, GT2Connection connection, unsigned int
             break;
     }
 
-    DWC_Printf(DWC_INFO, "%s %s (%d)\n", isAccepted ? "accept" : "reject", gt2AddressToString(ip, port, NULL),
+    DWC_Printf(DWC_REPORTFLAG_INFO, "%s %s (%d)\n", isAccepted ? "accept" : "reject",
+               gt2AddressToString(ip, port, NULL),
                 sControl->mState);
 }
 

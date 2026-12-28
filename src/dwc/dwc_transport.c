@@ -1,212 +1,218 @@
+// Follows the public decompilation yannicksuter/mscharged-decomp (CC0).
 #include "dwc/dwc_transport.h"
 
 #include "dwc/dwc_common.h"
+#include "dwc/dwc_error.h"
 #include "dwc/dwc_main.h"
 #include "dwc/dwc_match.h"
 #include "dwc/dwc_memfunc.h"
-#include "dwc/dwc_queue.h"
+#include "dwc/dwc_nonport.h"
+#include "dwc/dwc_report.h"
 
 #include <string.h>
 
-#define SEND_SPLIT_MAX 1465
-#define UNRELIABLE_SIZE_MAX 1462
-#define ALIVE_TIMEOUT 20000 // ms
-#define BUFFER_RESERVE 0x207 // GT2 needs this for its own messages
 
-// Types of a message; 2 to 4 are messages of the library.
-enum MessageType {
-    MESSAGE_NONE = 0,
-    MESSAGE_USER = 1,
-    MESSAGE_SYSTEM_2 = 2,
-    MESSAGE_SYSTEM_3 = 3,
-    MESSAGE_SYSTEM_4 = 4
+enum {
+    DWC_TRANSPORT_KEEPALIVE_DEFAULT = 20000, // ms
+    DWC_TRANSPORT_ERROR_QUEUE = -630,
+    DWC_TRANSPORT_ERROR_CONNECTION = -640,
+    DWC_TRANSPORT_UNRELIABLE_MAX = 1462,
+    DWC_TRANSPORT_SYN_BODY_SIZE = 28,
+    DWC_TRANSPORT_SYN_ACK_BODY_SIZE = 4,
+    DWC_TRANSPORT_ACK_HEADER_SIZE = 8,
+    DWC_TRANSPORT_NODE_WIRE_SIZE = 24
 };
 
 // Header of a reliable message, in little endian order.
-typedef struct ReliableHeader {
-    /* 0x00 */ int mSize;
-    /* 0x04 */ u16 mType;
-    /* 0x06 */ char mMagic[2];
-} ReliableHeader;
+typedef struct DWCTransportHeader {
+    /* 0x00 */ int size;
+    /* 0x04 */ u16 type;
+    /* 0x06 */ char magicStrings[2];
+} DWCTransportHeader;
 
 // Header of an unreliable message that the server passes on, in little endian order.
-typedef struct RelayHeader {
-    /* 0x00 */ char mMagic[3];
-    /* 0x03 */ u8 mFromAid;
-    /* 0x04 */ u32 mToAids; // one bit for each console
-} RelayHeader;
+typedef struct DWCTransportForwardHeader {
+    /* 0x00 */ char magic[3];
+    /* 0x03 */ u8 srcAid;
+    /* 0x04 */ u32 aidBitmap; // one bit for each console
+} DWCTransportForwardHeader;
 
-#define RELIABLE_MAGIC "DT"
-#define RELAY_MAGIC "F\xFCW"
-#define MATCH_MAGIC "\xBBI\xCCM"
-#define MATCH_COMMAND_SIZE 0x14
-#define RELAY_HEADER_SIZE 8 // sizeof(RelayHeader)
+#define DWC_FORWARD_MAGIC "F\xFCW"
 
-static DWCTransportInfo* sTransport;
-
-// The same as in dwc_match.c
-static inline s64 DWCi_GetTick(void) {
-    return OSGetTime();
-}
+static DWCTransportInfo* sTransInfo;
 
 static DWCTransportConnection* DWCs_GetTransConnection(u8 aid) {
-    return &sTransport->mConnections[aid];
+    return &sTransInfo->connections[aid];
 }
 
 static void DWCs_HandleReliableMessage(GT2Connection connection, GT2Byte* message, int size);
 static void DWCs_HandleUnreliableMessage(GT2Connection connection, GT2Byte* message, int size);
-static void DWCs_RecvDataHeader(u8 aid, GT2Byte* message, int size);
-static void DWCs_RecvDataBody(u8 aid, GT2Byte* message, int size);
+static void DWCs_RecvDataHeader(u8 aid, DWCTransportHeader* message, int size);
+static void DWCs_RecvDataBody(u8 aid, void* message, int size);
+static void DWCs_RecvSystemDataBody(u8 aid, void* message, int size);
 
-static inline u16 DWCi_SwapEndian16(u16 value) {
-    return (value >> 8) | (value << 8);
+static int DWCs_GetSendState(u8 aid) {
+    return sTransInfo->connections[aid].sendState;
 }
 
-static int DWCi_GetSendState(u8 aid) {
-    return sTransport->mConnections[aid].mSendState;
+static int DWCs_GetRecvState(u8 aid) {
+    return sTransInfo->connections[aid].recvState;
 }
 
-static int DWCi_GetRecvState(u8 aid) {
-    return sTransport->mConnections[aid].mRecvState;
+static void DWCs_EncodeHeader(DWCTransportHeader* header, u16 type, int size) {
+    strncpy(header->magicStrings, DWC_MAGIC_STRINGS, DWC_MAGIC_STRINGS_LEN);
+    header->type = DWCi_HtoLEs(type);
+    header->size = DWCi_HtoLEl(size);
 }
 
-static int DWCi_GetFreeSpace(u8 aid) {
-    int size = gt2GetOutgoingBufferFreeSpace(DWCi_GetGT2Connection(aid)) - BUFFER_RESERVE;
+static u16 DWCs_DecodeHeader(const DWCTransportHeader* message) {
+    DWCTransportHeader header;
+
+    DWCi_Np_CPUCopyFast(&header, message, sizeof(header));
+    if (memcmp(header.magicStrings, DWC_MAGIC_STRINGS, DWC_MAGIC_STRINGS_LEN) == 0) {
+        return DWCi_LEtoHs(header.type);
+    }
+
+    return DWC_SEND_TYPE_INVALID;
+}
+
+// Size of a message of the library with its header
+static int DWCs_GetRequiredHeaderSize(u16 type) {
+    int size;
+    int count;
+
+    switch (type) {
+        case DWC_SEND_TYPE_MATCH_SYN:
+            size = sizeof(DWCTransportHeader) + DWC_TRANSPORT_SYN_BODY_SIZE;
+            break;
+        case DWC_SEND_TYPE_MATCH_SYN_ACK:
+            size = sizeof(DWCTransportHeader) + DWC_TRANSPORT_SYN_ACK_BODY_SIZE;
+            break;
+        case DWC_SEND_TYPE_MATCH_ACK:
+            count = DWCi_NodeInfoList_GetCount() - 1;
+            if (count == 0) {
+                size = sizeof(DWCTransportHeader) + DWC_TRANSPORT_ACK_HEADER_SIZE;
+            } else {
+                size =
+                    sizeof(DWCTransportHeader) + DWC_TRANSPORT_ACK_HEADER_SIZE + count * DWC_TRANSPORT_NODE_WIRE_SIZE;
+            }
+            break;
+        default:
+            size = sizeof(DWCTransportHeader);
+            break;
+    }
+    return size;
+}
+
+static int DWCs_GetOutgoingBufferFreeSize(u8 aid) {
+    static const int gamespyUseSize = 512; // GT2 needs this for its own messages
+    GT2Connection connection = DWCi_GetGT2Connection(aid);
+    int size = gt2GetOutgoingBufferFreeSpace(connection) - DWC_TRANSPORT_GT2HEADER_SIZE - gamespyUseSize;
 
     return size > 0 ? size : 0;
 }
 
-// Size of a message of the library with its header
-static int DWCi_GetMessageSize(u16 type) {
-    int count;
-
-    switch (type) {
-        case MESSAGE_SYSTEM_2:
-            return 0x24;
-        case MESSAGE_SYSTEM_3:
-            return 0x0C;
-        case MESSAGE_SYSTEM_4:
-            count = DWCi_NodeInfoList_GetCount() - 1;
-            if (count == 0) {
-                return 0x10;
-            }
-            return count * 0x18 + 0x10;
-        default:
-            return sizeof(ReliableHeader);
-    }
-}
-
-static void DWCi_MakeHeader(ReliableHeader* header, u16 type, int size) {
-    strncpy(header->mMagic, RELIABLE_MAGIC, sizeof(header->mMagic));
-    header->mType = DWCi_SwapEndian16(type);
-    header->mSize = DWCi_SwapEndian(size);
-}
-
-static u16 DWCi_GetHeaderType(const GT2Byte* message) {
-    ReliableHeader header;
-
-    DWCi_Np_CPUCopyFast(&header, message, sizeof(header));
-    if (memcmp(header.mMagic, RELIABLE_MAGIC, sizeof(header.mMagic)) == 0) {
-        return DWCi_SwapEndian16(header.mType);
-    }
-
-    return MESSAGE_NONE;
-}
-
-// Sends a reliable message, or queues it if older ones are still waiting.
-static void DWCs_Send(u8 aid, const void* data, int size) {
-    GT2Connection connection = DWCi_GetGT2Connection(aid);
-
-    if (DWCi_ProcessReliableQueue()) {
-        GT2Result result = gt2Send(connection, data, size, GT2True);
-
-        if (result == GT2Success) {
-            return;
-        }
-        DWC_Printf(DWC_SEND, "gt2Send() Failed code:%d\n", result);
-    }
-
-    if (!DWCi_InsertReliableQueue(connection, data, size)) {
-        DWCi_SetError(6, -97630);
-    }
-}
-
-static void DWCi_EndSend(DWCTransportConnection* connection, u8 aid, u16 type) {
-    int size = connection->mSendSize;
-
-    connection->mSendState = DWC_SEND_STATE_IDLE;
-    connection->mSendBuffer = NULL;
-    connection->mSendOffset = 0;
-    connection->mSendSize = 0;
-    if (sTransport->mSendCallback != NULL && type == MESSAGE_USER) {
-        sTransport->mSendCallback(size, aid, sTransport->mSendParam);
-    }
-}
-
 BOOL DWC_IsSendableReliable(u8 aid) {
-    return DWCi_IsSendableReliable(aid, MESSAGE_USER);
+    return DWCi_IsSendableReliable(aid, DWC_SEND_TYPE_USERDATA);
 }
 
 BOOL DWCi_IsSendableReliable(u8 aid, u16 type) {
     int freeSpace;
 
-    if (DWCi_IsError() || (type == MESSAGE_USER && !DWC_IsValidAID(aid))) {
-        DWC_Printf(DWC_WARN, "aid %d is unavailable.\n", aid);
+    if (DWCi_IsError() || (type == DWC_SEND_TYPE_USERDATA && !DWC_IsValidAID(aid))) {
+        DWC_Printf(DWC_REPORTFLAG_WARNING, "aid %d is unavailable.\n", aid);
         return FALSE;
     }
 
     if (!DWCi_IsValidAID(aid)) {
-        DWC_Printf(DWC_WARN, "aid %d doesn't have GT2 connection.\n", aid);
+        DWC_Printf(DWC_REPORTFLAG_WARNING, "aid %d doesn't have GT2 connection.\n", aid);
         return FALSE;
     }
 
-    if (DWCi_GetSendState(aid) == DWC_SEND_STATE_BUSY) {
-        DWC_Printf(DWC_SEND, "+++ Cannot send to %d from %d (busy)\n", aid, DWC_GetMyAID());
+    if (DWCs_GetSendState(aid) == DWC_TRANSPORT_SEND_BUSY) {
+        DWC_Printf(DWC_REPORTFLAG_SEND_INFO, "+++ Cannot send to %d from %d (busy)\n", aid, DWC_GetMyAID());
         return FALSE;
     }
 
-    freeSpace = DWCi_GetFreeSpace(aid);
-    if (freeSpace < DWCi_GetMessageSize(type)) {
-        DWC_Printf(DWC_SEND, "+++ Cannot send to %d from %d (outgoing buffer is not enough) %d < %d\n", aid,
-                    DWC_GetMyAID(), freeSpace, DWCi_GetMessageSize(type));
+    freeSpace = DWCs_GetOutgoingBufferFreeSize(aid);
+    if (freeSpace < DWCs_GetRequiredHeaderSize(type)) {
+        DWC_Printf(DWC_REPORTFLAG_SEND_INFO, "+++ Cannot send to %d from %d (outgoing buffer is not enough) %d < %d\n",
+                   aid,
+                    DWC_GetMyAID(), freeSpace, DWCs_GetRequiredHeaderSize(type));
         return FALSE;
     }
 
     return DWCi_IsReliableQueueFree() ? TRUE : FALSE;
 }
 
+// Sends a message. A reliable one is queued if older ones are still waiting.
+static void DWCs_Send(u8 aid, const u8* buffer, int size, BOOL reliable) {
+    GT2Connection connection = DWCi_GetGT2Connection(aid);
+    GT2Result result;
+
+    if (reliable) {
+        if (DWCi_ProcessReliableQueue()) {
+            result = gt2Send(connection, buffer, size, GT2True);
+            if (result == GT2Success) {
+                return;
+            }
+            DWC_Printf(DWC_REPORTFLAG_SEND_INFO, "gt2Send() Failed code:%d\n", result);
+        }
+
+        if (!DWCi_InsertReliableQueue(connection, buffer, size)) {
+            DWCi_SetError(DWC_ERROR_NETWORK, DWC_ECODE_SEQ_ETC + DWC_ECODE_GS_GT2 + DWC_TRANSPORT_ERROR_QUEUE);
+        }
+    } else {
+        gt2Send(connection, buffer, size, GT2False);
+    }
+}
+
 BOOL DWC_SendReliable(u8 aid, const void* buffer, int size) {
-    return DWCi_SendReliable(MESSAGE_USER, aid, buffer, size);
+    return DWCi_SendReliable(DWC_SEND_TYPE_USERDATA, aid, buffer, size);
 }
 
 BOOL DWCi_SendReliable(u16 type, u8 aid, const void* buffer, int size) {
-    DWCTransportConnection* connection = &sTransport->mConnections[aid];
-    ReliableHeader header;
+    DWCTransportConnection* connection = DWCs_GetTransConnection(aid);
+    DWCTransportHeader header;
+    int sendSize;
+    int freeSpace;
 
     if (!DWCi_IsSendableReliable(aid, type)) {
         return FALSE;
     }
 
-    connection->mSendState = DWC_SEND_STATE_BUSY;
-    connection->mSendBuffer = buffer;
-    connection->mSendOffset = 0;
-    connection->mSendSize = size;
+    connection->sendState = DWC_TRANSPORT_SEND_BUSY;
+    connection->sendBuffer = buffer;
+    connection->sendingSize = 0;
+    connection->requestSendSize = size;
 
-    DWCi_MakeHeader(&header, type, size);
-    DWCs_Send(aid, &header, sizeof(header));
+    DWCs_EncodeHeader(&header, type, size);
+    DWCs_Send(aid, (const u8*)&header, sizeof(DWCTransportHeader), TRUE);
 
-    if (size > sTransport->mSendSplitMax) {
-        size = sTransport->mSendSplitMax;
+    if (size > sTransInfo->sendSplitMax) {
+        sendSize = sTransInfo->sendSplitMax;
+    } else {
+        sendSize = size;
     }
-    if (size > DWCi_GetFreeSpace(aid)) {
+
+    freeSpace = DWCs_GetOutgoingBufferFreeSize(aid);
+    if (sendSize > freeSpace) {
         return TRUE;
     }
 
-    DWCs_Send(aid, buffer, size);
+    DWCs_Send(aid, buffer, sendSize, TRUE);
 
-    connection->mSendOffset += size;
-    if (connection->mSendOffset == connection->mSendSize) {
-        DWCi_EndSend(connection, aid, type);
+    connection->sendingSize += sendSize;
+    if (connection->sendingSize == connection->requestSendSize) {
+        int requestSendSize = connection->requestSendSize;
+
+        connection->sendState = DWC_TRANSPORT_SEND_READY;
+        connection->sendBuffer = NULL;
+        connection->sendingSize = 0;
+        connection->requestSendSize = 0;
+        if (sTransInfo->sendCallback != NULL && type == DWC_SEND_TYPE_USERDATA) {
+            sTransInfo->sendCallback(requestSendSize, aid, sTransInfo->sendParam);
+        }
     }
 
     return TRUE;
@@ -218,35 +224,36 @@ BOOL DWC_SendUnreliable(u8 aid, const void* buffer, int size) {
     }
 
     if (!DWC_IsValidAID(aid)) {
-        DWC_Printf(DWC_WARN, "aid %d is now unavailable.\n", aid);
+        DWC_Printf(DWC_REPORTFLAG_WARNING, "aid %d is now unavailable.\n", aid);
         return FALSE;
     }
 
-    if (size > UNRELIABLE_SIZE_MAX) {
-        DWC_Printf(DWC_SEND, "+++ SendUnreliable size is too large ( %d > %d )\n", size, UNRELIABLE_SIZE_MAX);
+    if (size > DWC_TRANSPORT_UNRELIABLE_MAX) {
+        DWC_Printf(DWC_REPORTFLAG_SEND_INFO, "+++ SendUnreliable size is too large ( %d > %d )\n", size,
+                   DWC_TRANSPORT_UNRELIABLE_MAX);
         return FALSE;
     }
 
     DWCi_SendUnreliable(DWC_GetMyAID(), aid, buffer, size, TRUE);
-    if (sTransport->mSendCallback != NULL) {
-        sTransport->mSendCallback(size, aid, sTransport->mSendParam);
+    if (sTransInfo->sendCallback != NULL) {
+        sTransInfo->sendCallback(size, aid, sTransInfo->sendParam);
     }
     return TRUE;
 }
 
 BOOL DWC_SetRecvBuffer(u8 aid, void* buffer, int size) {
-    DWCTransportConnection* connection = &sTransport->mConnections[aid];
+    DWCTransportConnection* connection = &sTransInfo->connections[aid];
 
-    if (DWCi_GetRecvState(aid) == DWC_RECV_STATE_BODY) {
-        DWC_Printf(DWC_RECV, "+++ Cannot set recv buffer\n");
+    if (DWCs_GetRecvState(aid) == DWC_TRANSPORT_RECV_BODY) {
+        DWC_Printf(DWC_REPORTFLAG_RECV_INFO, "+++ Cannot set recv buffer\n");
         return FALSE;
     }
 
-    connection->mRecvBuffer = buffer;
-    connection->mRecvBufferSize = size;
-    connection->mRecvState = DWC_RECV_STATE_HEADER;
-    connection->mRecvOffset = 0;
-    connection->mRecvSize = 0;
+    connection->recvBuffer = buffer;
+    connection->recvBufferSize = size;
+    connection->recvState = DWC_TRANSPORT_RECV_HEADER;
+    connection->recvingSize = 0;
+    connection->requestRecvSize = 0;
     return TRUE;
 }
 
@@ -259,7 +266,7 @@ BOOL DWC_Ping(u8 aid) {
 
     connection = DWCi_GetGT2Connection(aid);
     if (aid == DWC_GetMyAID() || connection == NULL || gt2GetConnectionState(connection) != GT2Connected) {
-        DWC_Printf(DWC_SEND, "DWC_Ping:not connected yet:%d\n", aid);
+        DWC_Printf(DWC_REPORTFLAG_SEND_INFO, "DWC_Ping:not connected yet:%d\n", aid);
         return FALSE;
     }
 
@@ -268,97 +275,97 @@ BOOL DWC_Ping(u8 aid) {
 }
 
 BOOL DWC_SetUserSendCallback(DWCUserSendCallback callback, void* param) {
-    if (sTransport == NULL) {
+    if (sTransInfo == NULL) {
         return FALSE;
     }
 
-    sTransport->mSendCallback = callback;
-    sTransport->mSendParam = param;
+    sTransInfo->sendCallback = callback;
+    sTransInfo->sendParam = param;
     return TRUE;
 }
 
 BOOL DWC_SetUserRecvCallback(DWCUserRecvCallback callback, void* param) {
-    if (sTransport == NULL) {
+    if (sTransInfo == NULL) {
         return FALSE;
     }
 
-    sTransport->mRecvCallback = callback;
-    sTransport->mRecvParam = param;
+    sTransInfo->recvCallback = callback;
+    sTransInfo->recvParam = param;
     return TRUE;
 }
 
 BOOL DWC_SetUserRecvTimeoutCallback(DWCUserRecvTimeoutCallback callback, void* param) {
-    if (sTransport == NULL) {
+    if (sTransInfo == NULL) {
         return FALSE;
     }
 
-    sTransport->mRecvTimeoutCallback = callback;
-    sTransport->mRecvTimeoutParam = param;
+    sTransInfo->recvTimeoutCallback = callback;
+    sTransInfo->recvTimeoutParam = param;
     return TRUE;
 }
 
 BOOL DWC_SetUserPingCallback(DWCUserPingCallback callback, void* param) {
-    if (sTransport == NULL) {
+    if (sTransInfo == NULL) {
         return FALSE;
     }
 
-    sTransport->mPingCallback = callback;
-    sTransport->mPingParam = param;
+    sTransInfo->pingCallback = callback;
+    sTransInfo->pingParam = param;
     return TRUE;
 }
 
 BOOL DWC_SetSendSplitMax(u8 aid, u32 time) {
     s64 now;
 
-    if (sTransport == NULL) {
+    if (sTransInfo == NULL) {
         return FALSE;
     }
 
-    sTransport->mConnections[aid].mRecvTimeout = time;
-    now = OSGetTime();
-    sTransport->mConnections[aid].mRecvTime = now;
+    sTransInfo->connections[aid].recvTimeoutTime = time;
+    now = DWCi_Np_GetTick();
+    sTransInfo->connections[aid].previousRecvTick = now;
     return TRUE;
 }
 
 BOOL DWC_SetConnectionKeepAliveTime(u32 time) {
-    if (sTransport == NULL || time == 0) {
+    if (sTransInfo == NULL || time == 0) {
         return FALSE;
     }
 
-    sTransport->mAliveTimeout = time;
+    sTransInfo->packetRecvTimeout = time;
     return TRUE;
 }
 
-static u32 DWCi_GetAliveTimeout(void) {
-    if (sTransport != NULL) {
-        return sTransport->mAliveTimeout;
+static u32 DWC_GetConnectionKeepAliveTime(void) {
+    if (sTransInfo != NULL) {
+        return sTransInfo->packetRecvTimeout;
     }
 
     return 0;
 }
 
 void DWCi_InitTransport(DWCTransportInfo* info) {
-    sTransport = info;
-    memset(info, 0, sizeof(DWCTransportInfo));
-    sTransport->mSendSplitMax = SEND_SPLIT_MAX;
-    DWC_SetConnectionKeepAliveTime(ALIVE_TIMEOUT);
+    sTransInfo = info;
+    memset(sTransInfo, 0, sizeof(DWCTransportInfo));
+    sTransInfo->sendSplitMax = DWC_TRANSPORT_SEND_MAX;
+    DWC_SetConnectionKeepAliveTime(DWC_TRANSPORT_KEEPALIVE_DEFAULT);
     DWCi_InitReliableQueue();
 }
 
 void DWCi_RecvCallback(GT2Connection connection, GT2Byte* message, int size, GT2Bool reliable) {
     u8 aid;
 
-    if (sTransport == NULL) {
+    if (sTransInfo == NULL) {
         return;
     }
 
     if (message == NULL || size == 0) {
-        DWC_Printf(DWC_WARN, "Recv NULL message %x, size = %d\n", message, size);
+        DWC_Printf(DWC_REPORTFLAG_WARNING, "Recv NULL message %x, size = %d\n", message, size);
         return;
     }
 
     aid = DWCi_GetConnectionAID(connection);
-    if (aid < DWC_CONNECTION_MAX && aid != DWC_GetMyAID()) {
+    if (aid < DWC_MAX_CONNECTIONS && aid != DWC_GetMyAID()) {
         DWCi_ResetLastSomeDataRecvTimeByAid(aid);
     }
 
@@ -370,14 +377,13 @@ void DWCi_RecvCallback(GT2Connection connection, GT2Byte* message, int size, GT2
 }
 
 void DWCi_PingCallback(GT2Connection connection, int latency) {
-    if (sTransport->mPingCallback != NULL) {
+    if (sTransInfo->pingCallback != NULL) {
         u8 aid = DWCi_GetConnectionAID(connection);
 
-        sTransport->mPingCallback(latency, aid, sTransport->mPingParam);
+        sTransInfo->pingCallback(latency, aid, sTransInfo->pingParam);
     }
 }
 
-// Follows the public decompilation yannicksuter/mscharged-decomp (CC0).
 void DWCi_TransportProcess(void) {
     u8* aids;
     int count;
@@ -385,13 +391,13 @@ void DWCi_TransportProcess(void) {
     s64 now;
     u32 timeout;
 
-    if (sTransport == NULL) {
+    if (sTransInfo == NULL) {
         return;
     }
 
     count = DWC_GetAIDList(&aids);
-    now = DWCi_GetTick();
-    timeout = DWCi_GetAliveTimeout();
+    now = DWCi_Np_GetTick();
+    timeout = DWC_GetConnectionKeepAliveTime();
 
     // close the connections that are silent for too long
     if (DWC_IsServerMyself() || (DWCi_IsServerChanging() && DWCi_IsBackupMine())) {
@@ -404,10 +410,10 @@ void DWCi_TransportProcess(void) {
                 continue;
             }
 
-            lastAlive = sTransport->mConnections[aid].mLastAlive;
-            elapsed = DWC_TICKS_TO_MSEC(now - lastAlive);
+            lastAlive = sTransInfo->connections[aid].lastPacketRecvTick;
+            elapsed = DWCi_Np_TicksToMilliSeconds(now - lastAlive);
             if (elapsed > timeout) {
-                DWC_Printf(DWC_RECV,
+                DWC_Printf(DWC_REPORTFLAG_RECV_INFO,
                             "shutdown client: DWCi_TransportProcess:timeout aid=%d,time=%d[ms],timeout time=%d[ms]\n",
                             aid, elapsed, lastAlive);
                 DWCi_CloseConnectionHard(aid);
@@ -418,10 +424,10 @@ void DWCi_TransportProcess(void) {
         u8 aid = DWCi_GetServerOrSubServerAID();
 
         if (aid != 0xFF && aid != DWC_GetMyAID()) {
-            s64 lastAlive = sTransport->mConnections[aid].mLastAlive;
-            u32 elapsed = DWC_TICKS_TO_MSEC(now - lastAlive);
+            s64 lastAlive = sTransInfo->connections[aid].lastPacketRecvTick;
+            u32 elapsed = DWCi_Np_TicksToMilliSeconds(now - lastAlive);
             if (elapsed > timeout) {
-                DWC_Printf(DWC_RECV,
+                DWC_Printf(DWC_REPORTFLAG_RECV_INFO,
                             "shutdown server: DWCi_TransportProcess:timeout aid=%d,time=%d[ms],timeout time=%d[ms]\n",
                             aid, elapsed, lastAlive);
                 DWCi_CloseConnectionHard(aid);
@@ -435,75 +441,83 @@ void DWCi_TransportProcess(void) {
         DWCi_ProcessReliableQueue();
 
         if (DWC_IsValidAID(aid)) {
-            s64 recvTime = DWCi_GetTick();
+            s64 recvTime = DWCi_Np_GetTick();
             DWCTransportConnection* connection = DWCs_GetTransConnection(aid);
 
-            if (sTransport->mRecvTimeoutCallback != NULL && connection->mRecvTimeout > 0) {
-                u32 elapsed = DWC_TICKS_TO_MSEC(recvTime - connection->mRecvTime);
+            if (sTransInfo->recvTimeoutCallback != NULL && connection->recvTimeoutTime > 0) {
+                u32 elapsed = DWCi_Np_TicksToMilliSeconds(recvTime - connection->previousRecvTick);
 
-                if (elapsed > connection->mRecvTimeout) {
-                    DWC_Printf(DWC_RECV, "DWCi_TransportProcess:timeout aid=%d,time=%d[ms],timeout time=%d[ms]\n",
-                               aid, elapsed, connection->mRecvTimeout);
-                    sTransport->mRecvTimeoutCallback(aid, sTransport->mRecvTimeoutParam);
-                    connection->mRecvTime = recvTime;
+                if (elapsed > connection->recvTimeoutTime) {
+                    DWC_Printf(DWC_REPORTFLAG_RECV_INFO,
+                               "DWCi_TransportProcess:timeout aid=%d,time=%d[ms],timeout time=%d[ms]\n",
+                               aid, elapsed, connection->recvTimeoutTime);
+                    sTransInfo->recvTimeoutCallback(aid, sTransInfo->recvTimeoutParam);
+                    connection->previousRecvTick = recvTime;
                 }
             }
         }
 
-        if (aid != DWC_GetMyAID() && DWCi_GetSendState(aid) == DWC_SEND_STATE_BUSY) {
+        if (aid != DWC_GetMyAID() && DWCs_GetSendState(aid) == DWC_TRANSPORT_SEND_BUSY) {
             int rest;
             int size;
             int freeSpace;
             DWCTransportConnection* connection = DWCs_GetTransConnection(aid);
 
-            rest = connection->mSendSize - connection->mSendOffset;
-            if (rest > sTransport->mSendSplitMax) {
-                size = sTransport->mSendSplitMax;
+            rest = connection->requestSendSize - connection->sendingSize;
+            if (rest > sTransInfo->sendSplitMax) {
+                size = sTransInfo->sendSplitMax;
             } else {
                 size = rest;
             }
 
-            freeSpace = DWCi_GetFreeSpace(aid);
+            freeSpace = DWCs_GetOutgoingBufferFreeSize(aid);
             if (freeSpace < size) {
-                DWC_Printf(DWC_SEND, "DWCi_TransportProcess:freeSpace < sendSize:aid:%d, %d < %d\n", aid, freeSpace,
+                DWC_Printf(DWC_REPORTFLAG_SEND_INFO, "DWCi_TransportProcess:freeSpace < sendSize:aid:%d, %d < %d\n",
+                           aid, freeSpace,
                            size);
                 continue;
             }
 
-            DWCs_Send(aid, connection->mSendBuffer + connection->mSendOffset, size);
-            connection->mSendOffset += size;
-            if (connection->mSendOffset == connection->mSendSize) {
-                DWCi_EndSend(connection, aid, MESSAGE_USER);
+            DWCs_Send(aid, connection->sendBuffer + connection->sendingSize, size, TRUE);
+            connection->sendingSize += size;
+            if (connection->sendingSize == connection->requestSendSize) {
+                int requestSendSize = connection->requestSendSize;
+
+                connection->sendState = DWC_TRANSPORT_SEND_READY;
+                connection->sendBuffer = NULL;
+                connection->sendingSize = 0;
+                connection->requestSendSize = 0;
+                if (sTransInfo->sendCallback != NULL) {
+                    sTransInfo->sendCallback(requestSendSize, aid, sTransInfo->sendParam);
+                }
             }
         }
     }
 }
 
 void DWCi_ClearTransConnection(u8 aid) {
-    if (sTransport == NULL) {
+    if (sTransInfo == NULL) {
         return;
     }
 
-    sTransport->mConnections[aid].mSendOffset = 0;
-    sTransport->mConnections[aid].mRecvOffset = 0;
-    sTransport->mConnections[aid].mSendSize = 0;
-    sTransport->mConnections[aid].mRecvSize = 0;
-    sTransport->mConnections[aid].mSendState = DWC_SEND_STATE_IDLE;
-    sTransport->mConnections[aid].mRecvBuffer = NULL;
-    sTransport->mConnections[aid].mRecvBufferSize = 0;
-    sTransport->mConnections[aid].mRecvState = DWC_RECV_STATE_NO_BUFFER;
-    sTransport->mConnections[aid].mRecvType = MESSAGE_NONE;
+    sTransInfo->connections[aid].sendingSize = 0;
+    sTransInfo->connections[aid].recvingSize = 0;
+    sTransInfo->connections[aid].requestSendSize = 0;
+    sTransInfo->connections[aid].requestRecvSize = 0;
+    sTransInfo->connections[aid].sendState = DWC_TRANSPORT_SEND_READY;
+    sTransInfo->connections[aid].recvBuffer = NULL;
+    sTransInfo->connections[aid].recvBufferSize = 0;
+    sTransInfo->connections[aid].recvState = DWC_TRANSPORT_RECV_NOBUF;
+    sTransInfo->connections[aid].lastRecvType = DWC_SEND_TYPE_INVALID;
 }
 
 void DWCi_ShutdownTransport(void) {
-    sTransport = NULL;
+    sTransInfo = NULL;
     DWCi_CleanupReliableQueue();
 }
 
 void DWCi_ResetLastSomeDataRecvTimeByAid(u8 aid) {
-    s64 now = OSGetTime();
-
-    sTransport->mConnections[aid].mLastAlive = now;
+    sTransInfo->connections[aid].lastPacketRecvTick = DWCi_Np_GetTick();
 }
 
 // Sends an unreliable message. Without a connection to the console the server passes it on.
@@ -515,35 +529,35 @@ void DWCi_SendUnreliable(u8 fromAid, u8 toAid, const void* buffer, int size, BOO
         if (!DWC_IsServerMyself()) {
             DWCNodeInfo* server = DWCi_NodeInfoList_GetNodeInfoForIndex(0);
 
-            connection = DWCi_GetGT2Connection(server->mAid);
+            connection = DWCi_GetGT2Connection(server->aid);
             if (connection == NULL) {
-                DWC_Printf(DWC_SEND, "+++ drop relay unreliable data. (aid %d->%d)\n", fromAid, toAid);
-                DWC_Printf(DWC_SEND, "+++ sv gt2Connection is NULL.(sv aid:%d myaid:%d)\n", server->mAid,
+                DWC_Printf(DWC_REPORTFLAG_SEND_INFO, "+++ drop relay unreliable data. (aid %d->%d)\n", fromAid, toAid);
+                DWC_Printf(DWC_REPORTFLAG_SEND_INFO, "+++ sv gt2Connection is NULL.(sv aid:%d myaid:%d)\n", server->aid,
                             DWC_GetMyAID());
                 return;
             }
-            DWC_Printf(DWC_SEND, "+++ forward unreliable. sent(aid %d->%d)\n", fromAid, toAid);
+            DWC_Printf(DWC_REPORTFLAG_SEND_INFO, "+++ forward unreliable. sent(aid %d->%d)\n", fromAid, toAid);
             needsRelay = TRUE;
         } else {
-            DWC_Printf(DWC_SEND, "+++ drop relay unreliable data. (aid %d->%d)\n", fromAid, toAid);
+            DWC_Printf(DWC_REPORTFLAG_SEND_INFO, "+++ drop relay unreliable data. (aid %d->%d)\n", fromAid, toAid);
             return;
         }
     }
 
     if (relay == TRUE && needsRelay == TRUE) {
-        RelayHeader* header = DWC_Alloc(4, size + RELAY_HEADER_SIZE);
+        DWCTransportForwardHeader* header = DWC_Alloc(DWC_ALLOCTYPE_BASE, size + sizeof(DWCTransportForwardHeader));
 
         if (header == NULL) {
             return;
         }
 
-        strncpy(header->mMagic, RELAY_MAGIC, sizeof(header->mMagic));
-        header->mFromAid = fromAid;
-        header->mToAids = DWCi_SwapEndian(1 << toAid);
+        strncpy(header->magic, DWC_FORWARD_MAGIC, sizeof(header->magic));
+        header->srcAid = fromAid;
+        header->aidBitmap = DWCi_HtoLEl(1 << toAid);
         DWCi_Np_CPUCopyFast(header + 1, buffer, size);
-        gt2Send(connection, (const GT2Byte*)header, size + RELAY_HEADER_SIZE, GT2False);
+        gt2Send(connection, (const GT2Byte*)header, size + (int)sizeof(DWCTransportForwardHeader), GT2False);
         if (header != NULL) {
-            DWC_Free(4, header, 0);
+            DWC_Free(DWC_ALLOCTYPE_BASE, header, 0);
         }
     } else {
         gt2Send(connection, buffer, size, GT2False);
@@ -552,9 +566,9 @@ void DWCi_SendUnreliable(u8 fromAid, u8 toAid, const void* buffer, int size, BOO
 
 // Removed by the linker. Reconstructed from the text at 0x807C1AD0; the name and body are not proven.
 // Sends an unreliable message to the server, which passes it on to the consoles of the bitmap.
-BOOL DWCi_SendUnreliableToServer(u32 toAids, const void* buffer, int size) {
+BOOL DWCs_SendUnreliableBitmapForwardToServer(u32 toAids, const void* buffer, int size) {
     u8 serverAid;
-    RelayHeader* header;
+    DWCTransportForwardHeader* header;
 
     if (DWCi_IsError()) {
         return FALSE;
@@ -562,73 +576,63 @@ BOOL DWCi_SendUnreliableToServer(u32 toAids, const void* buffer, int size) {
 
     serverAid = DWC_GetServerAID();
     if (!DWC_IsValidAID(serverAid)) {
-        DWC_Printf(DWC_WARN, "server is now unavailable.\n");
+        DWC_Printf(DWC_REPORTFLAG_WARNING, "server is now unavailable.\n");
         return FALSE;
     }
 
-    header = DWC_Alloc(4, size + RELAY_HEADER_SIZE);
+    header = DWC_Alloc(DWC_ALLOCTYPE_BASE, size + sizeof(DWCTransportForwardHeader));
     if (header == NULL) {
         return FALSE;
     }
 
-    strncpy(header->mMagic, RELAY_MAGIC, sizeof(header->mMagic));
-    header->mFromAid = DWC_GetMyAID();
-    header->mToAids = DWCi_SwapEndian(toAids);
+    strncpy(header->magic, DWC_FORWARD_MAGIC, sizeof(header->magic));
+    header->srcAid = DWC_GetMyAID();
+    header->aidBitmap = DWCi_HtoLEl(toAids);
     DWCi_Np_CPUCopyFast(header + 1, buffer, size);
-    gt2Send(DWCi_GetGT2Connection(serverAid), (const GT2Byte*)header, size + RELAY_HEADER_SIZE, GT2False);
-    DWC_Free(4, header, 0);
+    gt2Send(DWCi_GetGT2Connection(serverAid), (const GT2Byte*)header, size + (int)sizeof(DWCTransportForwardHeader),
+            GT2False);
+    DWC_Free(DWC_ALLOCTYPE_BASE, header, 0);
     return TRUE;
 }
 
 static void DWCs_HandleReliableMessage(GT2Connection connection, GT2Byte* message, int size) {
     u8 aid = DWCi_GetConnectionAID(connection);
+    u16 type;
 
     if (aid == 0xFF) {
-        DWC_Printf(DWC_RECV, "+++ Invalid connection. has no DWCConnectionInfo\n");
-        DWCi_SetError(6, -97640);
+        DWC_Printf(DWC_REPORTFLAG_RECV_INFO, "+++ Invalid connection. has no DWCConnectionInfo\n");
+        DWCi_SetError(DWC_ERROR_NETWORK, DWC_ECODE_SEQ_ETC + DWC_ECODE_GS_GT2 + DWC_TRANSPORT_ERROR_CONNECTION);
         return;
     }
 
-    switch (DWCi_GetRecvState(aid)) {
-        case DWC_RECV_STATE_NO_BUFFER: {
-            u16 type = DWCi_GetHeaderType(message);
-
-            if (type >= MESSAGE_SYSTEM_2 && type <= MESSAGE_SYSTEM_4) {
-                DWCs_RecvDataHeader(aid, message, size);
+    switch (DWCs_GetRecvState(aid)) {
+        case DWC_TRANSPORT_RECV_NOBUF:
+            type = DWCs_DecodeHeader((DWCTransportHeader*)message);
+            if (type >= DWC_SEND_TYPE_MATCH_SYN && type <= DWC_SEND_TYPE_MATCH_ACK) {
+                DWCs_RecvDataHeader(aid, (DWCTransportHeader*)message, size);
             } else {
-                DWC_Printf(DWC_RECV, "+++ Recv buffer is not set\n");
+                DWC_Printf(DWC_REPORTFLAG_RECV_INFO, "+++ Recv buffer is not set\n");
             }
             break;
-        }
-        case DWC_RECV_STATE_HEADER:
-            DWCs_RecvDataHeader(aid, message, size);
+        case DWC_TRANSPORT_RECV_HEADER:
+            DWCs_RecvDataHeader(aid, (DWCTransportHeader*)message, size);
             break;
-        case DWC_RECV_STATE_BODY:
+        case DWC_TRANSPORT_RECV_BODY:
             DWCs_RecvDataBody(aid, message, size);
             break;
-        case DWC_RECV_STATE_SYSTEM_DATA: {
-            DWCTransportConnection* info = &sTransport->mConnections[aid];
-
-            info->mRecvState = info->mLastRecvState;
-            switch (info->mRecvType) {
-                case MESSAGE_SYSTEM_2:
-                case MESSAGE_SYSTEM_3:
-                case MESSAGE_SYSTEM_4:
-                    DWCi_ProcessMatchSynPacket(aid, info->mRecvType, (u32*)message);
-                    break;
-            }
+        case DWC_TRANSPORT_RECV_SYSTEM_DATA:
+            DWCs_RecvSystemDataBody(aid, message, size);
             break;
-        }
-        case DWC_RECV_STATE_ERROR:
-            DWC_Printf(DWC_RECV, "+++ Recv size is too large ( buffer size = %d < %d )\n",
-                        sTransport->mConnections[aid].mRecvBufferSize, size);
-            sTransport->mConnections[aid].mRecvState = DWC_RECV_STATE_HEADER;
-            sTransport->mConnections[aid].mRecvOffset = 0;
-            sTransport->mConnections[aid].mRecvSize = 0;
+        case DWC_TRANSPORT_RECV_ERROR:
+            DWC_Printf(DWC_REPORTFLAG_RECV_INFO, "+++ Recv size is too large ( buffer size = %d < %d )\n",
+                        sTransInfo->connections[aid].recvBufferSize, size);
+            sTransInfo->connections[aid].recvState = DWC_TRANSPORT_RECV_HEADER;
+            sTransInfo->connections[aid].recvingSize = 0;
+            sTransInfo->connections[aid].requestRecvSize = 0;
             break;
         default:
-            DWC_Printf(DWC_ERROR, "Recv error (state is %d).\n", DWCi_GetRecvState(aid));
-            DWCi_SetError(6, -97610);
+            DWC_Printf(DWC_REPORTFLAG_ERROR, "Recv error (state is %d).\n", DWCs_GetRecvState(aid));
+            DWCi_SetError(DWC_ERROR_NETWORK, DWC_ECODE_SEQ_ETC + DWC_ECODE_GS_GT2 + DWC_ECODE_TYPE_TRANS_HEADER);
             break;
     }
 }
@@ -642,26 +646,26 @@ static void DWCs_HandleUnreliableMessage(GT2Connection connection, GT2Byte* mess
     u8 i;
 
     if (aid == 0xFF) {
-        DWC_Printf(DWC_RECV, "+++ Invalid connection. has no DWCConnectionInfo\n");
-        DWCi_SetError(6, -97640);
+        DWC_Printf(DWC_REPORTFLAG_RECV_INFO, "+++ Invalid connection. has no DWCConnectionInfo\n");
+        DWCi_SetError(DWC_ERROR_NETWORK, DWC_ECODE_SEQ_ETC + DWC_ECODE_GS_GT2 + DWC_TRANSPORT_ERROR_CONNECTION);
         return;
     }
 
     fromAid = aid;
-    if ((u32)size >= MATCH_COMMAND_SIZE && strncmp((const char*)message, MATCH_MAGIC, 4) == 0) {
+    if (size >= sizeof(DWCSBMessageHeader) && strncmp((const char*)message, DWC_SB_COMMAND_STRING, 4) == 0) {
         DWCi_HandleGT2UnreliableMatchCommandMessage(message, size);
         return;
     }
 
-    if (size >= RELAY_HEADER_SIZE && memcmp(message, RELAY_MAGIC, 3) == 0) {
+    if (size >= (int)sizeof(DWCTransportForwardHeader) && memcmp(message, DWC_FORWARD_MAGIC, 3) == 0) {
         isRelay = TRUE;
     }
 
     if (isRelay == TRUE) {
-        const RelayHeader* header = (const RelayHeader*)message;
-        u32 toAids = DWCi_SwapEndian(header->mToAids);
+        const DWCTransportForwardHeader* header = (const DWCTransportForwardHeader*)message;
+        u32 toAids = DWCi_LEtoHl(header->aidBitmap);
 
-        fromAid = header->mFromAid;
+        fromAid = header->srcAid;
         if (!DWC_IsServerMyself()) {
             if (toAids & (1 << DWC_GetMyAID())) {
                 isForMe = TRUE;
@@ -669,8 +673,8 @@ static void DWCs_HandleUnreliableMessage(GT2Connection connection, GT2Byte* mess
                 return;
             }
         } else {
-            DWC_Printf(DWC_RECV, "+++ fwd received unreliable. sent(aid %d->%08x)\n", fromAid, toAids);
-            for (i = 0; i < DWC_CONNECTION_MAX; i++) {
+            DWC_Printf(DWC_REPORTFLAG_RECV_INFO, "+++ fwd received unreliable. sent(aid %d->%08x)\n", fromAid, toAids);
+            for (i = 0; i < DWC_MAX_CONNECTIONS; i++) {
                 if (toAids & (1 << i)) {
                     if (i == DWC_GetMyAID()) {
                         isForMe = TRUE;
@@ -686,101 +690,112 @@ static void DWCs_HandleUnreliableMessage(GT2Connection connection, GT2Byte* mess
         }
     }
 
-    info = &sTransport->mConnections[fromAid];
+    info = &sTransInfo->connections[fromAid];
     if (isRelay == TRUE) {
-        message += RELAY_HEADER_SIZE;
-        size -= RELAY_HEADER_SIZE;
+        message += sizeof(DWCTransportForwardHeader);
+        size -= sizeof(DWCTransportForwardHeader);
     }
 
-    if (info->mRecvBuffer != NULL && info->mRecvBufferSize >= size) {
-        if (sTransport->mRecvCallback != NULL) {
-            sTransport->mRecvCallback(fromAid, message, size, sTransport->mRecvParam);
+    if (info->recvBuffer != NULL && info->recvBufferSize >= size) {
+        if (sTransInfo->recvCallback != NULL) {
+            sTransInfo->recvCallback(fromAid, message, size, sTransInfo->recvParam);
         }
-        if (sTransport->mRecvTimeoutCallback != NULL && info->mRecvTimeout != 0) {
-            s64 now = OSGetTime();
-
-            info->mRecvTime = now;
+        if (sTransInfo->recvTimeoutCallback != NULL && info->recvTimeoutTime != 0) {
+            info->previousRecvTick = DWCi_Np_GetTick();
         }
     } else {
-        DWC_Printf(DWC_RECV, "Recv data size is too large (%d > %d)\n", size, info->mRecvBufferSize);
+        DWC_Printf(DWC_REPORTFLAG_RECV_INFO, "Recv data size is too large (%d > %d)\n", size, info->recvBufferSize);
     }
 }
 
 // Reads the header of a reliable message.
-static void DWCs_RecvDataHeader(u8 aid, GT2Byte* message, int size) {
-    DWCTransportConnection* connection = &sTransport->mConnections[aid];
+static void DWCs_RecvDataHeader(u8 aid, DWCTransportHeader* message, int size) {
+    DWCTransportConnection* connection = &sTransInfo->connections[aid];
     u16 type;
 
-    connection->mLastRecvState = connection->mRecvState;
-    type = DWCi_GetHeaderType(message);
+    connection->lastRecvState = connection->recvState;
+    type = DWCs_DecodeHeader(message);
 
     switch (type) {
-        case MESSAGE_USER: {
-            ReliableHeader header;
+        case DWC_SEND_TYPE_USERDATA: {
+            DWCTransportHeader header;
 
-            if (size != sizeof(ReliableHeader)) {
-                DWC_Printf(DWC_RECV, "+++ Invalid header from aid %d\n", aid);
+            if (size != sizeof(DWCTransportHeader)) {
+                DWC_Printf(DWC_REPORTFLAG_RECV_INFO, "+++ Invalid header from aid %d\n", aid);
                 return;
             }
 
             DWCi_Np_CPUCopyFast(&header, message, sizeof(header));
-            header.mSize = DWCi_SwapEndian(header.mSize);
-            header.mType = DWCi_SwapEndian16(header.mType);
-            connection->mRecvSize = header.mSize;
-            connection->mRecvOffset = 0;
-            if (connection->mRecvBuffer != NULL && connection->mRecvBufferSize >= connection->mRecvSize) {
-                connection->mRecvState = DWC_RECV_STATE_BODY;
+            header.size = DWCi_HtoLEl(header.size);
+            header.type = DWCi_HtoLEs(header.type);
+            connection->requestRecvSize = header.size;
+            connection->recvingSize = 0;
+            if (connection->recvBuffer != NULL && connection->recvBufferSize >= connection->requestRecvSize) {
+                connection->recvState = DWC_TRANSPORT_RECV_BODY;
             } else {
-                connection->mRecvState = DWC_RECV_STATE_ERROR;
+                connection->recvState = DWC_TRANSPORT_RECV_ERROR;
             }
             break;
         }
-        case MESSAGE_SYSTEM_2:
-        case MESSAGE_SYSTEM_3:
-        case MESSAGE_SYSTEM_4:
-            DWC_Printf(DWC_RECV, "Received system header(%d).\n", type);
-            connection->mRecvState = DWC_RECV_STATE_SYSTEM_DATA;
+        case DWC_SEND_TYPE_MATCH_SYN:
+        case DWC_SEND_TYPE_MATCH_SYN_ACK:
+        case DWC_SEND_TYPE_MATCH_ACK:
+            DWC_Printf(DWC_REPORTFLAG_RECV_INFO, "Received system header(%d).\n", type);
+            connection->recvState = DWC_TRANSPORT_RECV_SYSTEM_DATA;
             break;
         default:
-            DWC_Printf(DWC_RECV, "+++ Invalid header from aid %d (type:%d)\n", aid, type);
+            DWC_Printf(DWC_REPORTFLAG_RECV_INFO, "+++ Invalid header from aid %d (type:%d)\n", aid, type);
             break;
     }
 
-    connection->mRecvType = type;
+    connection->lastRecvType = type;
 }
 
 // Reads the data of a reliable message.
-static void DWCs_RecvDataBody(u8 aid, GT2Byte* message, int size) {
-    DWCTransportConnection* connection = &sTransport->mConnections[aid];
+static void DWCs_RecvDataBody(u8 aid, void* message, int size) {
+    DWCTransportConnection* connection = &sTransInfo->connections[aid];
 
-    if (DWCi_GetRecvState(aid) == DWC_RECV_STATE_BODY) {
-        if (connection->mRecvOffset + size > connection->mRecvBufferSize) {
-            DWC_Printf(DWC_ERROR, "Recv buffer over flow.\n");
-            DWCi_SetError(6, -97620);
+    if (DWCs_GetRecvState(aid) == DWC_TRANSPORT_RECV_BODY) {
+        if (connection->recvingSize + size > connection->recvBufferSize) {
+            DWC_Printf(DWC_REPORTFLAG_ERROR, "Recv buffer over flow.\n");
+            DWCi_SetError(DWC_ERROR_NETWORK, DWC_ECODE_SEQ_ETC + DWC_ECODE_GS_GT2 + DWC_ECODE_TYPE_TRANS_BODY);
             return;
         }
-        DWCi_Np_CPUCopyFast(connection->mRecvBuffer + connection->mRecvOffset, message, size);
+        DWCi_Np_CPUCopyFast(connection->recvBuffer + connection->recvingSize, message, size);
     }
 
-    connection->mRecvOffset += size;
-    DWC_Printf(DWC_RECV, "aid = %d size = %d/%d state = %d incoming buffer = %d\n", aid, connection->mRecvOffset,
-                connection->mRecvSize, DWCi_GetRecvState(aid),
+    connection->recvingSize += size;
+    DWC_Printf(DWC_REPORTFLAG_RECV_INFO, "aid = %d size = %d/%d state = %d incoming buffer = %d\n", aid,
+               connection->recvingSize,
+                connection->requestRecvSize, DWCs_GetRecvState(aid),
                 gt2GetIncomingBufferFreeSpace(DWCi_GetGT2Connection(aid)));
 
-    if (connection->mRecvOffset == connection->mRecvSize) {
-        int recvSize = connection->mRecvSize;
+    if (connection->recvingSize == connection->requestRecvSize) {
+        int recvSize = connection->requestRecvSize;
 
-        connection->mRecvState = DWC_RECV_STATE_HEADER;
-        connection->mRecvOffset = 0;
-        connection->mRecvSize = 0;
-        if (sTransport->mRecvCallback != NULL) {
-            sTransport->mRecvCallback(aid, connection->mRecvBuffer, recvSize, sTransport->mRecvParam);
+        connection->recvState = DWC_TRANSPORT_RECV_HEADER;
+        connection->recvingSize = 0;
+        connection->requestRecvSize = 0;
+        if (sTransInfo->recvCallback != NULL) {
+            sTransInfo->recvCallback(aid, connection->recvBuffer, recvSize, sTransInfo->recvParam);
         }
     }
 
-    if (sTransport->mRecvTimeoutCallback != NULL && connection->mRecvTimeout != 0) {
-        s64 now = OSGetTime();
+    if (sTransInfo->recvTimeoutCallback != NULL && connection->recvTimeoutTime != 0) {
+        connection->previousRecvTick = DWCi_Np_GetTick();
+    }
+}
 
-        connection->mRecvTime = now;
+// Reads the data of a message of the library.
+static void DWCs_RecvSystemDataBody(u8 aid, void* message, int size) {
+    DWCTransportConnection* connection = DWCs_GetTransConnection(aid);
+
+    connection->recvState = connection->lastRecvState;
+    switch (connection->lastRecvType) {
+        case DWC_SEND_TYPE_MATCH_SYN:
+        case DWC_SEND_TYPE_MATCH_SYN_ACK:
+        case DWC_SEND_TYPE_MATCH_ACK:
+            DWCi_ProcessMatchSynPacket(aid, connection->lastRecvType, message);
+            break;
     }
 }

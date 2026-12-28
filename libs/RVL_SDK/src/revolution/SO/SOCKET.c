@@ -163,7 +163,7 @@ static inline BOOL IsDirect(const void* buffer, int size) {
 }
 
 // 0x806A37F4: SOSocket without the registration of the library
-int fn_806A37F4(int af, int type, int protocol) {
+int SOSocket2(int af, int type, int protocol) {
     s32 rmFd;
     int result = SOiPrepare(NULL, &rmFd);
 
@@ -195,7 +195,7 @@ int SOSocket(int af, int type, int protocol) {
         sRegistered = TRUE;
     }
 
-    return fn_806A37F4(af, type, protocol);
+    return SOSocket2(af, type, protocol);
 }
 
 int SOClose(int s) {

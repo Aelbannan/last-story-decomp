@@ -1,4 +1,4 @@
-#include "dwc/dwc_hash.h"
+#include "dwc/dwci_np_math.h"
 
 #include "revoex/net_md5.h"
 
@@ -133,7 +133,7 @@ void MATH_CalcSHA1(u32* digest, const u8* data, int length) {
 }
 
 void MATH_CalcMD5(u8* digest, const void* data, u32 length) {
-    MD5Context context;
+    NETMD5Context context;
 
     NETMD5Init(&context);
     NETMD5Update(&context, data, length);

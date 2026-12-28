@@ -1,21 +1,21 @@
+// Follows the public decompilation yannicksuter/mscharged-decomp (CC0).
 #include "revoex/NHTTPPrivate.h"
 
 // Start and end of the NHTTP library. The file name stands in its assertion.
 
 // 0x8069A0D0
 void NHTTPi_InitBgnEndInfo(NHTTPBgnEndInfo* info) {
-    info->mUnk7D4 = 0;
+    info->sslError = 0;
     info->error = NHTTP_ERROR_NONE;
     info->alloc = NULL;
     info->free = NULL;
-    info->isStarted = FALSE;
+    info->started = FALSE;
     info->socket = -1;
     info->isQuitting = FALSE;
     info->threadStack = NULL;
     info->sslCallback = NULL;
 }
 
-// The two functions follow the public decompilation yannicksuter/mscharged-decomp (CC0).
 // 0x8069A100
 void* NHTTPi_alloc(u32 size, int align) {
     NHTTPBgnEndInfo* info = &NHTTPi_GetSystemInfoP()->bgnEndInfo;
@@ -42,20 +42,20 @@ void NHTTPi_SetError(NHTTPBgnEndInfo* info, int error) {
 
 // 0x8069A1A8
 void NHTTPi_SetSSLError(NHTTPBgnEndInfo* info, int value) {
-    info->mUnk7D4 = value;
+    info->sslError = value;
 }
 
 // 0x8069A1B0
 int NHTTPi_GetSSLError(NHTTPBgnEndInfo* info) {
-    return info->mUnk7D4;
+    return info->sslError;
 }
 
 // 0x8069A1B8
-BOOL NHTTPi_Startup(NHTTPContext* context, NHTTPAllocFunc alloc, NHTTPFreeFunc free, int priority) {
+BOOL NHTTPi_Startup(NHTTPSysInfo* context, NHTTPAlloc alloc, NHTTPFree free, int priority) {
     u8* stack;
     NHTTPBgnEndInfo* info = NHTTPi_GetBgnEndInfoP(context);
     NHTTPListInfo* listInfo = NHTTPi_GetListInfoP(context);
-    NHTTPCurrentInfo* currentInfo = NHTTPi_GetReqInfoP(context);
+    NHTTPReqInfo* currentInfo = NHTTPi_GetReqInfoP(context);
     NHTTPMutexInfo* mutexInfo = NHTTPi_GetMutexInfoP(context);
     NHTTPThreadInfo* threadInfo = NHTTPi_GetThreadInfoP(context);
     int result;
@@ -63,7 +63,7 @@ BOOL NHTTPi_Startup(NHTTPContext* context, NHTTPAllocFunc alloc, NHTTPFreeFunc f
     info->alloc = alloc;
     info->free = free;
     info->error = NHTTP_ERROR_NONE;
-    info->mUnk7D4 = 0;
+    info->sslError = 0;
     info->isQuitting = FALSE;
     NHTTPi_InitListInfo(listInfo);
     NHTTPi_InitRequestInfo(currentInfo);
@@ -78,7 +78,7 @@ BOOL NHTTPi_Startup(NHTTPContext* context, NHTTPAllocFunc alloc, NHTTPFreeFunc f
         return FALSE;
     }
     if (!NHTTPi_createCommThread(threadInfo, priority, stack)) {
-        info->error = NHTTP_ERROR_SYSTEM;
+        info->error = NHTTP_ERROR_REVOLUTIONSDK;
         NHTTPi_free(info->threadStack);
         info->threadStack = NULL;
         NHTTPi_exitLockReqList();
@@ -89,12 +89,12 @@ BOOL NHTTPi_Startup(NHTTPContext* context, NHTTPAllocFunc alloc, NHTTPFreeFunc f
         OSReport("NCDGetCurrentIpConfig err = %d\n", result);
         OSPanic("NHTTP_bgnend.c", 230, "NCDGetCurrentIpConfig");
     }
-    info->isStarted = TRUE;
+    info->started = TRUE;
     return TRUE;
 }
 
 // 0x8069A348
-void NHTTPi_CleanupAsync(NHTTPContext* context, NHTTPCallback callback) {
+void NHTTPi_CleanupAsync(NHTTPSysInfo* context, NHTTPCleanupCallback callback) {
     NHTTPBgnEndInfo* info = NHTTPi_GetBgnEndInfoP(context);
     NHTTPThreadInfo* threadInfo = NHTTPi_GetThreadInfoP(context);
     int count;
@@ -105,7 +105,7 @@ void NHTTPi_CleanupAsync(NHTTPContext* context, NHTTPCallback callback) {
     NHTTPi_free(info->threadStack);
     info->threadStack = NULL;
     NHTTPi_exitLockReqList();
-    info->isStarted = FALSE;
+    info->started = FALSE;
     if (callback) {
         callback();
     }

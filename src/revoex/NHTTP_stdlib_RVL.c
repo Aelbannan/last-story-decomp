@@ -1,7 +1,7 @@
 #include "revoex/NHTTPPrivate.h"
 #include <string.h>
 
-// Text and memory helpers of the NHTTP library. The name of the file is descriptive.
+// Text and memory helpers of the NHTTP library.
 
 // 0x8069C7B0
 void NHTTPi_memcpy(char* dst, const char* src, u32 size) {

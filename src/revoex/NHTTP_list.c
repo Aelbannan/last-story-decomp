@@ -1,80 +1,75 @@
+// Follows the public decompilation yannicksuter/mscharged-decomp (CC0).
 #include "revoex/NHTTPPrivate.h"
 
-// Queue of the waiting requests. The name of the file is descriptive.
+// Queue of the waiting requests.
 
 // 0x8069A768
 void NHTTPi_InitListInfo(NHTTPListInfo* info) {
-    info->queue = NULL;
-    info->nextId = 0;
+    info->reqQueue = NULL;
+    info->nextRequestId = 0;
 }
 
 // 0x8069A778
-int NHTTPi_setReqQueue(NHTTPListInfo* info, NHTTPRequest* request) {
+int NHTTPi_setReqQueue(NHTTPListInfo* info, NHTTPRequestInfo* request) {
     int id = -1;
-    NHTTPQueueItem* item = (NHTTPQueueItem*)NHTTPi_alloc(sizeof(NHTTPQueueItem), 4);
+    NHTTPReqQueue* item = (NHTTPReqQueue*)NHTTPi_alloc(sizeof(NHTTPReqQueue), 4);
 
     if (item != NULL) {
-        if (info->queue != NULL) {
-            item->prev = info->queue->prev;
-            item->next = info->queue;
-            info->queue->prev->next = item;
-            info->queue->prev = item;
+        if (info->reqQueue != NULL) {
+            item->prev = info->reqQueue->prev;
+            item->next = info->reqQueue;
+            info->reqQueue->prev->next = item;
+            info->reqQueue->prev = item;
         } else {
             item->prev = item;
             item->next = item;
-            info->queue = item;
+            info->reqQueue = item;
         }
-        item->id = info->nextId++;
+        item->requestId = info->nextRequestId++;
         item->request = request;
         item->socket = -1;
-        id = item->id;
-        if (info->nextId < 0) {
-            info->nextId = 0;
+        id = item->requestId;
+        if (info->nextRequestId < 0) {
+            info->nextRequestId = 0;
         }
     }
     return id;
 }
 
-static NHTTPQueueItem* FindItem(NHTTPListInfo* info, int id) {
-    NHTTPQueueItem* first = info->queue;
-    NHTTPQueueItem* item;
-    NHTTPQueueItem* result = NULL;
+// 0x8069A844
+BOOL NHTTPi_freeReqQueue(NHTTPListInfo* info, NHTTPMutexInfo* mutexInfo, int id) {
+    NHTTPReqQueue* current;
+    NHTTPReqQueue* queue = info->reqQueue;
+    NHTTPReqQueue* found = NULL;
+    BOOL result = FALSE;
 
-    if (first != NULL) {
-        if (first->id == id) {
-            result = first;
+    if (queue != NULL) {
+        if (queue->requestId == id) {
+            found = queue;
         } else {
-            for (item = first->next; item != first; item = item->next) {
-                if (item->id == id) {
-                    result = item;
+            for (current = queue->next; current != queue; current = current->next) {
+                if (current->requestId == id) {
+                    found = current;
                     break;
                 }
             }
         }
     }
-    return result;
-}
+    if (found != NULL) {
+        NHTTPConnectionInfo* connection;
 
-// 0x8069A844
-BOOL NHTTPi_freeReqQueue(NHTTPListInfo* info, NHTTPMutexInfo* mutexInfo, int id) {
-    BOOL result = FALSE;
-    NHTTPQueueItem* item = FindItem(info, id);
-
-    if (item != NULL) {
-        NHTTPConnection* connection;
-
-        if (info->queue != info->queue->prev) {
-            item->prev->next = item->next;
-            item->next->prev = item->prev;
-            if (info->queue == item) {
-                info->queue = item->next;
+        if (queue != queue->prev) {
+            found->prev->next = found->next;
+            found->next->prev = found->prev;
+            if (info->reqQueue == found) {
+                info->reqQueue = found->next;
             }
         } else {
-            info->queue = NULL;
+            info->reqQueue = NULL;
         }
-        connection = NHTTPi_Request2Connection(mutexInfo, item->request);
-        NHTTPi_destroyRequestObject(mutexInfo, item->request);
-        NHTTPi_free(item);
+        connection = NHTTPi_Request2Connection(mutexInfo, found->request);
+        NHTTPi_destroyRequestObject(mutexInfo, found->request);
+        NHTTPi_free(found);
         if (connection != NULL) {
             connection->error = NHTTP_ERROR_CANCELED;
             NHTTPi_CompleteCallback(mutexInfo, connection);
@@ -86,12 +81,12 @@ BOOL NHTTPi_freeReqQueue(NHTTPListInfo* info, NHTTPMutexInfo* mutexInfo, int id)
 
 // 0x8069A960
 void NHTTPi_allFreeReqQueue(NHTTPListInfo* info, NHTTPMutexInfo* mutexInfo) {
-    while (info->queue != NULL) {
-        NHTTPi_freeReqQueue(info, mutexInfo, info->queue->id);
+    while (info->reqQueue != NULL) {
+        NHTTPi_freeReqQueue(info, mutexInfo, info->reqQueue->requestId);
     }
 }
 
 // 0x8069A9B4
-NHTTPQueueItem* NHTTPi_getReqFromReqQueue(NHTTPListInfo* info) {
-    return (NHTTPQueueItem*)NHTTPi_getHdrFromList((NHTTPField**)&info->queue);
+NHTTPReqQueue* NHTTPi_getReqFromReqQueue(NHTTPListInfo* info) {
+    return (NHTTPReqQueue*)NHTTPi_getHdrFromList((NHTTPHeader**)&info->reqQueue);
 }

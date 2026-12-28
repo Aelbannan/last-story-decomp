@@ -1,81 +1,74 @@
+// Follows the public decompilation yannicksuter/mscharged-decomp (CC0).
 #include "revoex/NWC24UserId.h"
 
-#include <revolution/NWC24.h>
-#include <revolution/OS.h>
-#include <revolution/OS/OSHardware.h>
+// Check of the friend code of the console.
 
-// The friend code of the console. The name of the file is descriptive.
+#define USER_ID_MASK 0x001FFFFFFFFFFFFFULL
+#define USER_ID_XOR 0x00005E5E5E5E5E5EULL
+#define MIXED_ID_XOR 0x0000B3B3B3B3B3B3ULL
 
-#define USER_ID_NONE 9999999999999999ULL
+#define CHECK_POLYNOMIAL 0x635ULL
 
-typedef struct NWC24WorkHeader {
-    u8 mUnk00[8];  // +0x00
-    u64 userId;    // +0x08
-} NWC24WorkHeader;
+// The inverse of the nibble table of the mixing
+static const u8 TtableInv[16] = {13, 5, 9, 7, 0, 15, 10, 2, 12, 3, 14, 1, 8, 6, 11, 4};
+// Where each byte comes from
+static const u8 ExcTable[8] = {1, 5, 0, 4, 2, 3, 6, 7};
 
-NWC24WorkHeader* lbl_808803F8;  // nothing that is left in the game sets it
+static u64 getUnScrambleId(u64 v);
 
-static inline NWC24Err CheckUserId(u64* userId) {
-    *userId = OS_NWC24_USER_ID;
-    if (*userId == 0) {
-        return NWC24_ERR_NULL;
+// The remainder is not 0 if the friend code is wrong
+static int checkCRC(u64 v) {
+    int i;
+
+    for (i = 0; i < 43; i++) {
+        if ((v >> (53 - (i + 1))) & 1) {
+            v ^= CHECK_POLYNOMIAL << (42 - i);
+        }
     }
-    return NWC24iCheckUserIdCRC(*userId);
+
+    return v != 0;
 }
 
-static inline NWC24Err RequestUserId(u64* userId) {
-    u32 count = 0;
-    NWC24Err result;
+// 0x806A1C40
+NWC24Err NWC24iCheckUserIdCRC(u64 userId) {
+    u64 id = getUnScrambleId(userId);
 
-    if (userId == NULL) {
-        return NWC24_ERR_INVALID_VALUE;
+    if (!checkCRC(id)) {
+        return NWC24_OK;
     }
-    *userId = USER_ID_NONE;
-    result = NWC24iRequestGenerateUserId(userId, &count);
-    OS_NWC24_USER_ID = *userId;
-    DCStoreRange(OS_NWC24_USER_ID_BUFFER, sizeof(OS_NWC24_USER_ID_BUFFER));
-    return result;
+
+    return NWC24_ERR_ID_CRC;
 }
 
-static inline NWC24Err GenerateUserId(u64* userId) {
-    NWC24Err result;
-    NWC24Err blockResult = NWC24BlockOpenMsgLib(TRUE);
-
-    if (blockResult < 0) {
-        return blockResult;
-    }
-    result = RequestUserId(userId);
-    blockResult = NWC24BlockOpenMsgLib(FALSE);
-    if (result >= 0) {
-        result = blockResult;
-    }
-    return result;
+static u8 getbyte(u64 value, u8 index) {
+    return (value >> (index * 8)) & 0xFF;
 }
 
-// 0x806A12E8: gives the friend code, makes one if there is none
-NWC24Err NWC24GetMyUserId(u64* userId) {
-    NWC24Err result = NWC24_OK;
-    NWC24Err error;
+static u64 setbyte(u64 value, u8 index, u8 set) {
+    return (value & ~(0xFFULL << ((u64)8 * index))) | ((u64)set << ((u64)8 * index));
+}
 
-    if (NWC24IsMsgLibOpened() || NWC24IsMsgLibOpenedByTool()) {
-        *userId = lbl_808803F8->userId;
-    } else {
-        error = CheckUserId(userId);
-        if (error == NWC24_OK) {
-            return error;
-        }
-        error = NWC24SuspendScheduler();
-        if (error < 0) {
-            return error;
-        }
-        result = GenerateUserId(userId);
-        if (result == NWC24_ERR_ID_REGISTERED || result == NWC24_ERR_ID_GENERATED) {
-            result = NWC24_OK;
-        }
-        error = NWC24ResumeScheduler();
-        if (error < 0) {
-            result = result != NWC24_OK ? result : error;
-        }
+// 0x806A1CD8: undoes the mixing of the bits of a friend code
+static u64 getUnScrambleId(u64 v) {
+    u64 mixed;
+    u8 i;
+
+    v &= USER_ID_MASK;
+    v ^= USER_ID_XOR;
+    v &= USER_ID_MASK;
+    v |= (((v & 0xFF) << 5) & 0x20) << 48;
+    v >>= 1;
+
+    mixed = v;
+    for (i = 0; i < 6; ++i) {
+        v = setbyte(v, i, getbyte(mixed, ExcTable[i]));
     }
-    return result;
+
+    for (i = 0; i < 6; ++i) {
+        v = setbyte(v, i, (TtableInv[(getbyte(v, i) >> 4) & 0xF] << 4) | TtableInv[getbyte(v, i) & 0xF]);
+    }
+
+    v = ((v & 0x7FFFFFFFFFFULL) << 10) | ((v >> 43) & 0x3FF);
+    v ^= MIXED_ID_XOR;
+    return v;
 }

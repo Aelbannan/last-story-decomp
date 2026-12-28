@@ -1,3 +1,4 @@
+// Follows the public decompilation yannicksuter/mscharged-decomp (CC0).
 // Rankings of a game: scores on the server that keeps the statistics.
 #ifndef DWC_RANKING_H
 #define DWC_RANKING_H
@@ -10,102 +11,112 @@
 extern "C" {
 #endif
 
-enum DWCRankingResult {
-    DWC_RANKING_OK = 0,
-    DWC_RANKING_ERROR = 1,
-    DWC_RANKING_INVALID_PARAMETER = 2,
-    DWC_RANKING_ALREADY_INITIALIZED = 3,
-    DWC_RANKING_INVALID_USER = 6,
-    DWC_RANKING_PUT_NOT_READY = 7,
-    DWC_RANKING_PUT_NO_KEY = 8,
-    DWC_RANKING_PUT_NO_MEMORY = 9,
-    DWC_RANKING_GET_NOT_READY = 10,
-    DWC_RANKING_GET_NO_KEY = 11,
-    DWC_RANKING_GET_NO_MEMORY = 12,
-    DWC_RANKING_CANCEL_NOT_BUSY = 13,
-    DWC_RANKING_PROCESS_NOT_BUSY = 14,
-    DWC_RANKING_TIMEOUT = 15,
-    DWC_RANKING_NOT_A_LIST = 16,
-    DWC_RANKING_NOT_COMPLETED = 17,
-    DWC_RANKING_NO_ANSWER = 18
-};
+#define DWC_RNK_DATA_MAX 764
+#define DWC_RNK_CATEGORY_MAX 1000
+#define DWC_RNK_GET_MAX 30
+#define DWC_RNK_ORDER_ASC 0
+#define DWC_RNK_ORDER_DES 1
+#define DWC_RNK_FRIENDS_MAX 64
 
-enum DWCRankingState {
-    DWC_RANKING_STATE_NOT_INITIALIZED = 0,
-    DWC_RANKING_STATE_READY = 1,
-    DWC_RANKING_STATE_PUT = 2,
-    DWC_RANKING_STATE_GET = 3,
-    DWC_RANKING_STATE_COMPLETED = 4,
-    DWC_RANKING_STATE_TIMEOUT = 5,
-    DWC_RANKING_STATE_ERROR = 6
-};
+typedef enum DWCRnkError {
+    DWC_RNK_SUCCESS = 0,
+    DWC_RNK_IN_ERROR = 1,
+    DWC_RNK_ERROR_INVALID_PARAMETER = 2,
+    DWC_RNK_ERROR_INIT_ALREADYINITIALIZED = 3,
+    DWC_RNK_ERROR_INIT_INVALID_INITDATASIZE = 4,
+    DWC_RNK_ERROR_INIT_INVALID_INITDATA = 5,
+    DWC_RNK_ERROR_INIT_INVALID_USERDATA = 6,
+    DWC_RNK_ERROR_PUT_NOTREADY = 7,
+    DWC_RNK_ERROR_PUT_INVALID_KEY = 8,
+    DWC_RNK_ERROR_PUT_NOMEMORY = 9,
+    DWC_RNK_ERROR_GET_NOTREADY = 10,
+    DWC_RNK_ERROR_GET_INVALID_KEY = 11,
+    DWC_RNK_ERROR_GET_NOMEMORY = 12,
+    DWC_RNK_ERROR_CANCEL_NOTASK = 13,
+    DWC_RNK_PROCESS_NOTASK = 14,
+    DWC_RNK_PROCESS_TIMEOUT = 15,
+    DWC_RNK_ERROR_INVALID_MODE = 16,
+    DWC_RNK_ERROR_NOTCOMPLETED = 17,
+    DWC_RNK_ERROR_EMPTY_RESPONSE = 18
+} DWCRnkError;
+
+typedef enum DWCRnkState {
+    DWC_RNK_STATE_NOTREADY = 0,
+    DWC_RNK_STATE_INITIALIZED = 1,
+    DWC_RNK_STATE_PUT_ASYNC = 2,
+    DWC_RNK_STATE_GET_ASYNC = 3,
+    DWC_RNK_STATE_COMPLETED = 4,
+    DWC_RNK_STATE_TIMEOUT = 5,
+    DWC_RNK_STATE_ERROR = 6
+} DWCRnkState;
+
+// The game uses the one of its own region, 2.
+typedef enum DWCRnkRegion {
+    DWC_RNK_REGION_JP = 0x01,
+    DWC_RNK_REGION_US = 0x02,
+    DWC_RNK_REGION_EU = 0x04,
+    DWC_RNK_REGION_KR = 0x08,
+    DWC_RNK_REGION_ALL = 0xFF
+} DWCRnkRegion;
 
 // Which part of a ranking to get.
-enum DWCRankingMode {
-    DWC_RANKING_MODE_ORDER = 0, // only the position of the player
-    DWC_RANKING_MODE_TOP = 1,
-    DWC_RANKING_MODE_NEAR = 2,
-    DWC_RANKING_MODE_FRIENDS = 3,
-    DWC_RANKING_MODE_4 = 4,
-    DWC_RANKING_MODE_5 = 5
-};
+typedef enum DWCRnkGetMode {
+    DWC_RNK_GET_MODE_ORDER = 0, // only the position of the player
+    DWC_RNK_GET_MODE_TOPLIST = 1,
+    DWC_RNK_GET_MODE_NEAR = 2,
+    DWC_RNK_GET_MODE_FRIENDS = 3,
+    DWC_RNK_GET_MODE_NEAR_HI = 4,
+    DWC_RNK_GET_MODE_NEAR_LOW = 5
+} DWCRnkGetMode;
 
-#define DWC_RANKING_LIST_MAX 30
-#define DWC_RANKING_FRIEND_MAX 64
+// Entry of a ranking
+typedef struct DWCRnkData {
+    /* 0x00 */ u32 order;
+    /* 0x04 */ s32 pid;
+    /* 0x08 */ s32 score;
+    /* 0x0C */ DWCRnkRegion region;
+    /* 0x10 */ u32 lastupdate;
+    /* 0x14 */ u32 size; // of the user data
+    /* 0x18 */ void* userdata;
+} DWCRnkData;
 
 // 0x110 bytes
-typedef struct DWCRankingParam {
-    /* 0x00 */ u32 mSize; // of the part of the union that the mode uses
-    union {
+typedef struct DWCRnkGetParam {
+    /* 0x00 */ u32 size; // of the part of the union that the mode uses
+    /* 0x04 */ union {
         struct {
-            /* 0x04 */ u32 mSort;
-            /* 0x08 */ u32 mUnk08;
-        } mOrder;
+            u32 sort;
+            u32 since;
+        } order;
         struct {
-            /* 0x04 */ u32 mSort;
-            /* 0x08 */ u32 mMax;
-            /* 0x0C */ u32 mUnk0C;
-        } mList;
+            u32 sort;
+            u32 limit;
+            u32 since;
+        } toplist;
         struct {
-            /* 0x04 */ u32 mSort;
-            /* 0x08 */ u32 mMax;
-            /* 0x0C */ u32 mUnk0C;
-            /* 0x10 */ u32 mFriends[DWC_RANKING_FRIEND_MAX];
-        } mFriends;
-        u32 mWords[67];
-    } u;
-} DWCRankingParam;
+            u32 sort;
+            u32 limit;
+            u32 since;
+        } near;
+        struct {
+            u32 sort;
+            u32 limit;
+            u32 since;
+            s32 friends[DWC_RNK_FRIENDS_MAX];
+        } friends;
+        u32 data;
+    };
+} DWCRnkGetParam;
 
-// Fixed part of an entry in an answer
-typedef struct DWCRankingEntry {
-    /* 0x00 */ u32 mUnk00[5];
-    /* 0x14 */ u32 mUserDataSize;
-} DWCRankingEntry;
-
-typedef struct DWCRankingData {
-    /* 0x00 */ DWCRankingEntry mEntry;
-    /* 0x18 */ const void* mUserData;
-} DWCRankingData;
-
-int DWC_RnkInitialize(const char* key, const DWCUserData* userData);
-int DWC_RnkShutdown(void);
-int DWC_RnkPutScoreAsync(u32 category, u32 region, int score, const void* data, u32 size);
-int DWC_RnkGetScoreAsync(int mode, u32 category, u32 region, const DWCRankingParam* param);
-int fn_806D4E00(void);
-int DWC_RnkProcess(void);
-int fn_806D4FD0(void);
-int DWC_RnkResGetRow(DWCRankingData* data, u32 index);
-int DWC_RnkResGetRowCount(u32* total);
-
-// Requests to the server
-void DWCi_RankingSessionInitialize(BOOL isDevelopment, const char* key);
-int DWCi_RankingSessionProcess(void);
-void DWCi_RankingSessionCancel(void);
-void DWCi_RankingSessionShutdown(void);
-char* DWCi_RankingSessionGetResponse(int* size);
-int DWCi_RankingSessionPutAsync(u32 category, int profileId, u32 region, int score, const void* data, u32 size);
-int DWCi_RankingSessionGetAsync(int mode, u32 category, int profileId, u32 region, const DWCRankingParam* param);
-BOOL DWCi_RankingSessionVaridateResponse(char* response, int size);
+DWCRnkError DWC_RnkInitialize(const char* initdata, const DWCUserData* userdata);
+DWCRnkError DWC_RnkShutdown(void);
+DWCRnkError DWC_RnkPutScoreAsync(u32 category, DWCRnkRegion region, s32 score, const void* data, u32 size);
+DWCRnkError DWC_RnkGetScoreAsync(DWCRnkGetMode mode, u32 category, DWCRnkRegion region, const DWCRnkGetParam* param);
+DWCRnkError fn_806D4E00(void); // cancels the request
+DWCRnkError DWC_RnkProcess(void);
+DWCRnkState fn_806D4FD0(void);
+DWCRnkError DWC_RnkResGetRow(DWCRnkData* out, u32 index);
+DWCRnkError DWC_RnkResGetRowCount(u32* count);
 
 #ifdef __cplusplus
 }

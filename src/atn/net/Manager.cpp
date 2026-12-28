@@ -9,11 +9,12 @@
 #include "MP/PacketPackMP.h"
 #include "Unk8050D3EC.h"
 #include "atn/net/Packet.h"
-#include "dwc/dwc_common.h"
-#include "dwc/dwc_gamestats.h"
+#include "dwc/dwc_error.h"
 #include "dwc/dwc_init.h"
+#include "dwc/dwc_nastime.h"
 #include "dwc/dwc_prof.h"
 #include "dwc/dwc_ranking.h"
+#include "dwc/dwc_report.h"
 
 namespace atn {
 namespace net {
@@ -56,7 +57,7 @@ int Manager::fn_80508DA0(const Callbacks* callbacks) {
     }
     mState = STATE_UNK_1;
     OSInitMutex(&mMutex);
-    DWC_Init(1, "laststorywii", 'SLSE', fn_8050D504, fn_8050D5BC);
+    DWC_Init(DWC_SVR_RELEASE, "laststorywii", 'SLSE', fn_8050D504, fn_8050D5BC);
     if (mUnkC215 == 1 && mUnkC218 != 1) {
         fn_806A8200(0);
     }
@@ -623,7 +624,7 @@ void Manager::fn_8050AB5C(int error, int profile) {
         return;
     }
     if (error == 0) {
-        if (fn_806D42E0() == 2) {
+        if (DWC_GetIngamesnCheckResult() == DWC_INGAMESN_INVALID) {
             lbl_8087F628->AddError(7, 0);
             lbl_8087F628->mState = STATE_ERROR;
             return;
@@ -1052,7 +1053,8 @@ int Ranking::fn_8050C2F8() {
                         Abort();
                         return 0;
                     }
-                    if (!CheckRankingResult(DWC_RnkPutScoreAsync(mCategory, 2, mScore, mName, mNameSize))) {
+                    if (!CheckRankingResult(DWC_RnkPutScoreAsync(mCategory, DWC_RNK_REGION_US, mScore, mName,
+                                                                 mNameSize))) {
                         Abort();
                         return 0;
                     }
@@ -1067,7 +1069,7 @@ int Ranking::fn_8050C2F8() {
         }
         case 4:
             if (DWC_RnkProcess()) {
-                if (fn_806D4FD0() == 6) {
+                if (fn_806D4FD0() == DWC_RNK_STATE_ERROR) {
                     Abort();
                     return 0;
                 }
@@ -1076,7 +1078,7 @@ int Ranking::fn_8050C2F8() {
             return 1;
         case 6:
             if (DWC_RnkProcess()) {
-                if (fn_806D4FD0() == 6) {
+                if (fn_806D4FD0() == DWC_RNK_STATE_ERROR) {
                     Abort();
                     return 0;
                 }
@@ -1087,7 +1089,7 @@ int Ranking::fn_8050C2F8() {
                 }
                 for (unsigned int i = 0; i < num; i++) {
                     Entry entry;
-                    if (!CheckRankingResult(DWC_RnkResGetRow((DWCRankingData*)&entry, i))) {
+                    if (!CheckRankingResult(DWC_RnkResGetRow((DWCRnkData*)&entry, i))) {
                         Abort();
                         return 0;
                     }
@@ -1131,12 +1133,13 @@ int Ranking::fn_8050C844(unsigned int kind) {
 int Ranking::fn_8050C89C(int category, int arg2, int arg3, Callback callback) {
     mKind = 1;
     mCallback = callback;
-    DWCRankingParam request;
-    request.mSize = sizeof(request.u.mList);
-    request.u.mList.mSort = 1;
-    request.u.mList.mMax = arg2;
-    request.u.mList.mUnk0C = arg3;
-    bool result = CheckRankingResult(DWC_RnkGetScoreAsync(1, category, 2, &request));
+    DWCRnkGetParam request;
+    request.size = sizeof(request.toplist);
+    request.toplist.sort = DWC_RNK_ORDER_DES;
+    request.toplist.limit = arg2;
+    request.toplist.since = arg3;
+    bool result = CheckRankingResult(DWC_RnkGetScoreAsync(DWC_RNK_GET_MODE_TOPLIST, category, DWC_RNK_REGION_US,
+                                                          &request));
     if (result) {
         mState = 6;
         mTimes[1] = lbl_8087F628->GetFrame();
@@ -1149,12 +1152,13 @@ int Ranking::fn_8050C89C(int category, int arg2, int arg3, Callback callback) {
 int Ranking::fn_8050C9D8(int category, int num, int arg3, Callback callback) {
     mKind = 0;
     mCallback = callback;
-    DWCRankingParam request;
-    request.mSize = sizeof(request.u.mList);
-    request.u.mList.mSort = 1;
-    request.u.mList.mMax = num > 2 ? num : 2;
-    request.u.mList.mUnk0C = arg3;
-    bool result = CheckRankingResult(DWC_RnkGetScoreAsync(2, category, 2, &request));
+    DWCRnkGetParam request;
+    request.size = sizeof(request.near);
+    request.near.sort = DWC_RNK_ORDER_DES;
+    request.near.limit = num > 2 ? num : 2;
+    request.near.since = arg3;
+    bool result = CheckRankingResult(DWC_RnkGetScoreAsync(DWC_RNK_GET_MODE_NEAR, category, DWC_RNK_REGION_US,
+                                                          &request));
     if (result) {
         mState = 6;
         mTimes[0] = lbl_8087F628->GetFrame();
@@ -1167,18 +1171,19 @@ int Ranking::fn_8050C9D8(int category, int num, int arg3, Callback callback) {
 int Ranking::fn_8050CB28(int category, int num, int arg3, Callback callback) {
     mKind = 2;
     mCallback = callback;
-    DWCRankingParam request;
+    DWCRnkGetParam request;
     memset(&request, 0, sizeof(request));
-    request.mSize = sizeof(request.u.mFriends);
-    request.u.mFriends.mSort = 1;
-    request.u.mFriends.mMax = num > 2 ? num : 2;
-    request.u.mFriends.mUnk0C = arg3;
+    request.size = sizeof(request.friends);
+    request.friends.sort = DWC_RNK_ORDER_DES;
+    request.friends.limit = num > 2 ? num : 2;
+    request.friends.since = arg3;
     int i = lbl_8087F628->GetUserData()->fn_8050F5AC(1);
     for (int friendNum = 0; i != -1; friendNum++) {
-        request.u.mFriends.mFriends[friendNum] = lbl_8087F628->GetUserData()->fn_8050F758(i);
+        request.friends.friends[friendNum] = lbl_8087F628->GetUserData()->fn_8050F758(i);
         i = lbl_8087F628->GetUserData()->fn_8050F668(1);
     }
-    bool result = CheckRankingResult(DWC_RnkGetScoreAsync(3, category, 2, &request));
+    bool result = CheckRankingResult(DWC_RnkGetScoreAsync(DWC_RNK_GET_MODE_FRIENDS, category, DWC_RNK_REGION_US,
+                                                          &request));
     if (result) {
         mState = 6;
         mTimes[2] = lbl_8087F628->GetFrame();

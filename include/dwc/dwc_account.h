@@ -10,10 +10,10 @@ extern "C" {
 
 // Kinds of an account entry (the lowest two flags).
 enum DWCAccountType {
-    DWC_ACCOUNT_NONE = 0,
-    DWC_ACCOUNT_LOGIN_ID = 1,   // user id and player id
-    DWC_ACCOUNT_FRIEND_KEY = 2, // friend key
-    DWC_ACCOUNT_GS_PROFILE = 3  // GameSpy profile id
+    DWC_FRIENDDATA_NODATA = 0,
+    DWC_FRIENDDATA_LOGIN_ID = 1,   // user id and player id
+    DWC_FRIENDDATA_FRIEND_KEY = 2, // friend key
+    DWC_FRIENDDATA_GS_PROFILE_ID = 3  // GameSpy profile id
 };
 
 // Further flags of an account entry.
@@ -66,15 +66,15 @@ void DWCi_Acc_SetPlayerId(DWCAccount* account, u32 playerId);
 
 // Friend list entries
 BOOL DWC_IsBuddyFriendData(const DWCAccount* account);
-BOOL fn_806CF130(const DWCAccount* account);
+BOOL DWCi_IsBuddyFlagSet(const DWCAccount* account);
 BOOL fn_806CF160(const DWCAccount* account);
-BOOL fn_806CF190(const DWCAccount* account);
-BOOL fn_806CF1A0(const DWCAccount* account);
+BOOL DWCi_IsFriendAuthorized(const DWCAccount* account);
+BOOL DWCi_IsFriendRequestSent(const DWCAccount* account);
 int DWC_GetFriendDataType(const DWCAccount* account);
 void DWCi_SetBuddyFriendData(DWCAccount* account);
-void fn_806CF200(DWCAccount* account, BOOL set);
-void fn_806CF250(DWCAccount* account, BOOL set);
-void fn_806CF2A0(DWCAccount* account, BOOL set);
+void DWCi_SetFriendAuthorized(DWCAccount* account, BOOL set);
+void DWCi_SetMutualBuddyFlag(DWCAccount* account, BOOL set);
+void DWCi_SetFriendRequestSent(DWCAccount* account, BOOL set);
 
 BOOL DWC_CheckFriendKey(const DWCUserData* userData, u64 friendKey);
 void DWCi_Acc_U64ToString32(u64 value, int bits, char* text);

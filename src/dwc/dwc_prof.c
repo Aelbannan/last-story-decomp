@@ -2,6 +2,10 @@
 
 #include "dwc/dwc_auth_interface.h"
 #include "dwc/dwc_common.h"
+#include "dwc/dwc_error.h"
+#include "dwc/dwc_memfunc.h"
+#include "dwc/dwc_nonport.h"
+#include "dwc/dwc_report.h"
 
 #include <revolution/OS.h>
 #include <string.h>
@@ -67,14 +71,14 @@ BOOL fn_806D42F0(const wchar_t** words, int wordNum, const void* unused, int tim
     }
 
     if (length > CHARACTER_MAX) {
-        DWC_Printf(DWC_AUTH, "too many characters %d(> 500)\n", length);
+        DWC_Printf(DWC_REPORTFLAG_AUTH, "too many characters %d(> 500)\n", length);
         return FALSE;
     }
     if (sControl.mWordMask == 0) {
         return TRUE;
     }
 
-    text = sControl.mText = DWC_Alloc(0, (length + 1) * sizeof(wchar_t));
+    text = sControl.mText = DWC_Alloc(DWC_ALLOCTYPE_AUTH, (length + 1) * sizeof(wchar_t));
     if (text == NULL) {
         return FALSE;
     }
@@ -94,12 +98,12 @@ BOOL fn_806D42F0(const wchar_t** words, int wordNum, const void* unused, int tim
     result = DWCi_Auth_Prof_StartAuthentication(sControl.mText, length * sizeof(wchar_t), region, DWC_Alloc, DWC_Free);
     if (result == TRUE) {
         if (timeout <= 0) {
-            sControl.mEndTime = OSGetTime() + MSEC_TO_TICKS(DEFAULT_TIMEOUT);
+            sControl.mEndTime = DWCi_Np_GetTick() + MSEC_TO_TICKS(DEFAULT_TIMEOUT);
         } else {
-            sControl.mEndTime = OSGetTime() + MSEC_TO_TICKS(timeout);
+            sControl.mEndTime = DWCi_Np_GetTick() + MSEC_TO_TICKS(timeout);
         }
     } else {
-        DWC_Free(0, sControl.mText, 0);
+        DWC_Free(DWC_ALLOCTYPE_AUTH, sControl.mText, 0);
         sControl.mText = NULL;
     }
 
@@ -116,7 +120,7 @@ int DWC_CheckProfanityProcess(void) {
     if (sControl.mWordMask == 0) {
         int i;
 
-        DWC_Printf(DWC_AUTH, " all words are empty. profcheck successed unconditionally\n");
+        DWC_Printf(DWC_REPORTFLAG_AUTH, " all words are empty. profcheck successed unconditionally\n");
         memset(sControl.mResults, 0, sControl.mWordNum);
         *sControl.mBadWordNum = 0;
         for (i = 0; i < sControl.mWordNum; i++) {
@@ -126,13 +130,13 @@ int DWC_CheckProfanityProcess(void) {
     } else if (DWCi_Auth_IsFinished()) {
         DWCProfResult* answer;
 
-        DWC_Printf(DWC_AUTH, " Auth completed\n");
+        DWC_Printf(DWC_REPORTFLAG_AUTH, " Auth completed\n");
         answer = fn_806D16B0();
         if (DWCi_Auth_IsSucceeded()) {
-            DWC_Printf(DWC_AUTH, " profcheck successed\n");
+            DWC_Printf(DWC_REPORTFLAG_AUTH, " profcheck successed\n");
             memset(sControl.mResults, 0, sControl.mWordNum);
             *sControl.mBadWordNum = 0;
-            if (sControl.mWordNum - sControl.mEmptyWordNum != strlen(answer->mWords)) {
+            if (sControl.mWordNum - sControl.mEmptyWordNum != strlen(answer->words)) {
                 DWCi_SetError(17, ERROR_SERVER);
                 state = DWC_PROF_STATE_ERROR;
             } else {
@@ -143,7 +147,7 @@ int DWC_CheckProfanityProcess(void) {
                     if (!(sControl.mWordMask & (1ULL << i))) {
                         sControl.mResults[i] = 0;
                         emptyNum++;
-                    } else if (answer->mWords[i - emptyNum] == '0') {
+                    } else if (answer->words[i - emptyNum] == '0') {
                         sControl.mResults[i] = 0;
                     } else {
                         sControl.mResults[i] = 1;
@@ -155,8 +159,8 @@ int DWC_CheckProfanityProcess(void) {
         } else {
             int code = DWCi_Auth_GetErrorCode();
 
-            DWC_Printf(DWC_AUTH, " profcheck failed (%d)\n", code);
-            if (answer->mError == TRUE) {
+            DWC_Printf(DWC_REPORTFLAG_AUTH, " profcheck failed (%d)\n", code);
+            if (answer->failed == TRUE) {
                 DWCi_SetError(18, ERROR_TIMEOUT);
             } else if ((code >= -23999 && code <= -23000) || code == RESULT_NO_RETURN_CODE) {
                 DWCi_SetError(18, ERROR_SERVER);
@@ -167,8 +171,8 @@ int DWC_CheckProfanityProcess(void) {
             }
             state = DWC_PROF_STATE_ERROR;
         }
-    } else if (sControl.mEndTime > 0 && OSGetTime() > sControl.mEndTime && !sControl.mIsAborted) {
-        DWC_Printf(DWC_AUTH, "timeout hit\n");
+    } else if (sControl.mEndTime > 0 && DWCi_Np_GetTick() > sControl.mEndTime && !sControl.mIsAborted) {
+        DWC_Printf(DWC_REPORTFLAG_AUTH, "timeout hit\n");
         sControl.mIsAborted = TRUE;
         DWCi_Auth_AbortAuthentication();
         DWCi_SetError(18, ERROR_TIMEOUT);
@@ -179,7 +183,7 @@ int DWC_CheckProfanityProcess(void) {
     }
 
     if (sControl.mText != NULL) {
-        DWC_Free(0, sControl.mText, 0);
+        DWC_Free(DWC_ALLOCTYPE_AUTH, sControl.mText, 0);
     }
     sControl.mText = NULL;
     return state;

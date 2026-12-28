@@ -1,6 +1,8 @@
-#include "dwc/dwc_common.h"
+// Follows the public decompilation yannicksuter/mscharged-decomp (CC0).
+#include "dwc/dwc_base64.h"
 
-#include "dwc/dwc_memfunc.h"
+#include "dwc/dwc_common.h"
+#include "dwc/dwc_nonport.h"
 
 #include <string.h>
 
@@ -8,7 +10,7 @@
 
 #define PADDING '*'
 
-static const char* sCharacters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.-";
+static const char* sBase64EncodeAlphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.-";
 
 int DWC_Base64Encode(const void* src, u32 srcSize, char* dst, u32 dstSize) {
     u32 size = srcSize / 3 * 4 + (srcSize % 3 != 0 ? 4 : 0);
@@ -37,19 +39,19 @@ int DWC_Base64Encode(const void* src, u32 srcSize, char* dst, u32 dstSize) {
         memset(block, 0, sizeof(block));
         DWCi_Np_CPUCopyFast(block, in, blockSize);
 
-        out[0] = sCharacters[block[0] >> 2];
+        out[0] = sBase64EncodeAlphabet[block[0] >> 2];
         if (characters >= 2) {
-            out[1] = sCharacters[(block[0] & 0x03) << 4 | block[1] >> 4];
+            out[1] = sBase64EncodeAlphabet[(block[0] & 0x03) << 4 | block[1] >> 4];
         } else {
             out[1] = PADDING;
         }
         if (characters >= 3) {
-            out[2] = sCharacters[(block[1] & 0x0F) << 2 | block[2] >> 6];
+            out[2] = sBase64EncodeAlphabet[(block[1] & 0x0F) << 2 | block[2] >> 6];
         } else {
             out[2] = PADDING;
         }
         if (characters >= 4) {
-            out[3] = sCharacters[block[2] & 0x3F];
+            out[3] = sBase64EncodeAlphabet[block[2] & 0x3F];
         } else {
             out[3] = PADDING;
         }

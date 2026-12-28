@@ -1,78 +1,79 @@
-#include "dwc/dwc_common.h"
+// Follows the public decompilation yannicksuter/mscharged-decomp (CC0).
+#include "dwc/dwc_report.h"
 
 #include <revolution/OS.h>
 #include <stdarg.h>
 
-static u32 sReportFlags;
+static u32 sReportLevel;
 
 // 0x806A76A0: sets the classes of messages that are printed
 void DWC_SetReportLevel(u32 flags) {
-    sReportFlags = flags;
+    sReportLevel = flags;
 }
 
 void DWC_Printf(int flag, const char* format, ...) {
     va_list args;
 
-    if ((flag & sReportFlags) == 0) {
+    if ((flag & sReportLevel) == 0) {
         return;
     }
 
     switch (flag) {
-        case DWC_INFO:
+        case DWC_REPORTFLAG_INFO:
             OSReport("DWC_INFO     :");
             break;
-        case DWC_ERROR:
+        case DWC_REPORTFLAG_ERROR:
             OSReport("++DWC_ERROR  :");
             break;
-        case DWC_DEBUG:
+        case DWC_REPORTFLAG_DEBUG:
             OSReport("DWC_DEBUG    :");
             break;
-        case DWC_WARN:
+        case DWC_REPORTFLAG_WARNING:
             OSReport("DWC_WARN     :");
             break;
-        case DWC_ACHECK:
+        case DWC_REPORTFLAG_ACHECK:
             OSReport("DWC_ACHECK   :");
             break;
-        case DWC_LOGIN:
+        case DWC_REPORTFLAG_LOGIN:
             OSReport("DWC_LOGIN    :");
             break;
-        case DWC_MATCH_NN:
+        case DWC_REPORTFLAG_MATCH_NN:
             OSReport("DWC_MATCH_NN :");
             break;
-        case DWC_MATCH_GT2:
+        case DWC_REPORTFLAG_MATCH_GT2:
             OSReport("DWC_MATCH_GT2:");
             break;
-        case DWC_TRANSPORT:
+        case DWC_REPORTFLAG_TRANSPORT:
             OSReport("DWC_TRANSPORT:");
             break;
-        case DWC_QR2_REQ:
+        case DWC_REPORTFLAG_QR2_REQ:
             OSReport("DWC_QR2_REQ  :");
             break;
-        case DWC_SB_UPDATE:
+        case DWC_REPORTFLAG_SB_UPDATE:
             OSReport("DWC_SB_UPDATE:");
             break;
-        case DWC_SEND:
+        case DWC_REPORTFLAG_SEND_INFO:
             OSReport("DWC_SEND     :");
             break;
-        case DWC_RECV:
+        case DWC_REPORTFLAG_RECV_INFO:
             OSReport("DWC_RECV     :");
             break;
-        case DWC_UPDATE_SV:
+        case DWC_REPORTFLAG_UPDATE_SV:
             OSReport("DWC_UPDATE_SV:");
             break;
-        case DWC_CONNECTINET:
+        case DWC_REPORTFLAG_CONNECTINET:
             OSReport("DWC_CONNECTINET:");
             break;
-        case DWC_AUTH:
+        case DWC_REPORTFLAG_AUTH:
             OSReport("DWC_AUTH     :");
             break;
-        case DWC_AC:
+        case DWC_REPORTFLAG_AC:
             OSReport("DWC_AC       :");
             break;
-        case DWC_BM:
+        case DWC_REPORTFLAG_BM:
             OSReport("DWC_BM       :");
             break;
-        case DWC_UTIL:
+        case DWC_REPORTFLAG_UTIL:
             OSReport("DWC_UTIL     :");
             break;
         case DWC_OPTION_CF:
@@ -81,7 +82,7 @@ void DWC_Printf(int flag, const char* format, ...) {
         case DWC_OPTION_CONNTEST:
             OSReport("DWC_OPTION_CONNTEST:");
             break;
-        case DWC_GAMESPY:
+        case DWC_REPORTFLAG_GAMESPY:
             OSReport("DWC_GAMESPY  :");
             break;
         default:

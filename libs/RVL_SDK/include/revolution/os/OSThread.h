@@ -62,7 +62,6 @@ OSSwitchThreadCallback
 OSSetSwitchThreadCallback(OSSwitchThreadCallback callback);
 void __OSThreadInit(void);
 void OSSetCurrentThread(OSThread* thread);
-void OSInitMutexQueue(OSMutexQueue* queue);
 void OSInitThreadQueue(OSThreadQueue* queue);
 OSThread* OSGetCurrentThread(void);
 BOOL OSIsThreadTerminated(OSThread* thread);
@@ -83,7 +82,6 @@ s32 OSResumeThread(OSThread* thread);
 s32 OSSuspendThread(OSThread* thread);
 void OSSleepThread(OSThreadQueue* queue);
 void OSWakeupThread(OSThreadQueue* queue);
-void OSWakeupMutexQueue(OSMutexQueue* queue);
 BOOL OSSetThreadPriority(OSThread* thread, s32 prio);
 s32 OSGetThreadPriority(OSThread* thread);
 void OSClearStack(u8 val);

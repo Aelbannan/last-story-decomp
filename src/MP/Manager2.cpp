@@ -3330,7 +3330,7 @@ int Manager2::fn_804DE888() {
                     return 0;
                 }
                 if (fn_804EB3D0(i) == 1) {
-                    ((BattleCharaTask*)player->mChara)->mUnk14A8_02 = 1;
+                    ((BattleCharaTask*)player->mChara)->SetUnk14A8_02(1);
                     if ((player->mId & 0xF) == lbl_8087F628->GetMyId()) {
                         player->mChara->SetControlMode(2);
                         player->mChara->mActionMode = 0;
@@ -4457,7 +4457,7 @@ void Manager2::fn_804E9364() {
     for (int i = 0; i < (int)mPlayers.size(); i++) {
         PlayerInfo* player = &mPlayers[i];
         unsigned char id = fn_804EB3D0(i) == 1 ? player->mId & 0xF : player->mId;
-        const atn::net::Manager::Player* console = lbl_8087F628->GetPlayer(id);
+        const atn::net::Manager::Player* console = ManagerMP::Instance()->GetPlayer(id);
         if (console == 0 || console->mConnected == 0) {
             if (player->mValid == 1) {
                 player->fn_804D1F70();
@@ -4468,7 +4468,7 @@ void Manager2::fn_804E9364() {
                 if (!player->mChara->IsFreezeTask()) {
                     player->mChara->fn_801765D8();
                 }
-                if (fn_804EB1B0() == 1) {
+                if (fn_804EB1B0()) {
                     for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
                          gimmick = gimmick->GetNext()) {
                         if (gimmick->mKind == 7) {
@@ -4989,8 +4989,10 @@ int Manager2::fn_804EB404(const CharaTask* chara) {
 
 // Whether a player is moved by the computer.
 int Manager2::fn_804EB484(const PlayerInfo* player) {
-    if (player != 0 && player->mId != PLAYER_ID_NONE && (player->mId & 0xF0) != 0) {
-        return 1;
+    if (player != 0 && player->mId != PLAYER_ID_NONE) {
+        if ((player->mId & 0xF0) != 0) {
+            return 1;
+        }
     }
     return 0;
 }

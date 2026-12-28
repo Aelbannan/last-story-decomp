@@ -243,9 +243,12 @@ _APPROVED_LINES = {
     ),
     # Copy and fill of the network library: the counted loops load the counter (mtctr, bdnz) without a test for zero, e.g.
     # 0x80698B4C and 0x80698E68. No loop in C gave that with this compiler; with asm loops both functions match.
-    "src/revoex/net_mem.c": re.compile(
+    "src/revoex/netmemcpy.c": re.compile(
+        r"^(?:\s+asm \{|\s+register (?:u32|u8\*|const u8\*) \w+(?: = [^;]+)?;)\s*$"
+    ),
+    "src/revoex/netmemset.c": re.compile(
         r"^(?:\s+asm \{"
-        r"|\s+register (?:u32|u8\*|const u8\*) \w+(?: = [^;]+)?;"
+        r"|\s+register (?:u32|u8\*) \w+(?: = [^;]+)?;"
         r"|static inline void FillSmall\(u8\* dst, register u32 value, u32 size\) \{"
         r"|void\* NETMemSet\(void\* dst, register u32 value, u32 size\) \{)\s*$"
     ),
@@ -340,8 +343,8 @@ _RECORD_VOID_POINTERS = {
         r"^(?:void|int) Manager::fn_8050(?:AA70|AA9C|AAE0|AAE4|ADA8|ADF4|AE40|B01C|B1A8|B1AC|B1E0|B228|B674|B760|B780)"
         r"\([^()]*, void\* param\) \{\}?\s*$"
     ),
-    # The same. EvaluateFunc and AcceptFunc get the last argument of DWCEvalCallback and DWCAttemptCallback unchanged
-    # (0x8050B760, 0x8050B780).
+    # The same. EvaluateFunc and AcceptFunc get the last argument of DWCEvalPlayerCallback and DWCReservationCallback
+    # unchanged (0x8050B760, 0x8050B780).
     "include/atn/net/Manager.h": re.compile(
         r"^\s*(?:static (?:void|int) fn_8050(?:AA70|AA9C|AAE0|AAE4|ADA8|ADF4|AE40|B01C|B1A8|B1AC|B1E0|B228|B674|B760|B780)"
         r"|typedef int \(\*(?:EvaluateFunc|AcceptFunc)\))\([^()]*, void\* param\);\s*$"
@@ -350,7 +353,7 @@ _RECORD_VOID_POINTERS = {
     "src/MP/Manager2.cpp": re.compile(
         r"^int fn_804ED(?:B10\(int server|CD0\(const unsigned char\* data), void\* param\)(?:;| \{)\s*$"
     ),
-    # Allocators for the libraries, which give the types: DWCAllocFunc and DWCFreeFunc of dwc/dwc_alloc.h (0x80508DA0)
+    # Allocators for the libraries, which give the types: DWCAllocEx and DWCFreeEx of dwc/dwc_memfunc.h (0x80508DA0)
     # and the alloc and free of SOLibraryConfig in revolution/SO.h (0x80508FB0).
     "include/Unk8050D3EC.h": re.compile(
         r"^(?:void\* fn_8050D(?:504\(int name, u32 size, int align|680\(u32 name, s32 size)"
@@ -498,7 +501,7 @@ _LIBRARY_OVERRIDE_LINES = {
 # 0x807BCDA0). Their allocators, thread function, send buffers and the user parameters of their callbacks are void*, and
 # GameSpy's own headers (gp.h, gt2.h, qr2.h, sb_serverbrowsing.h) fix the types of the callbacks that DWC passes to them.
 _WIFI_LIBRARY_FILES = re.compile(
-    r"(?:^|/)(?:src|include)/(?:dwc/\w+|dwc_lanmatch|revoex/(?:NHTTP\w*|d_nhttp|net_\w+))\.[ch]$"
+    r"(?:^|/)(?:src|include)/(?:dwc/\w+|dwc_lanmatch|revoex/(?:NHTTP\w*|d_nhttp\w*|net_?\w+|md5))\.[ch]$"
 )
 _RE_VOID_POINTER = re.compile(r"\bvoid\s*\*")
 # Doug Lea's malloc 2.8.3, public domain code (0x80229DF0-0x8022B850). void* is the type of malloc's own interface, and the
@@ -513,11 +516,12 @@ _SOUND_LIBRARY_FILES = re.compile(
 # Single lines of them.
 _WIFI_LIBRARY_LINES = {
     # The bus clock among the OS globals (OS_BUS_CLOCK of the SDK, whose header conflicts with the types of GameSpy).
-    "include/dwc/dwc_common.h": re.compile(r"^#define DWC_BUS_CLOCK \(\*\(const u32\*\)0x800000F8\)\s*$"),
-    # No arithmetic: an index passed as the user parameter, and the results of allocators.
-    "src/dwc/dwc_friend.c": re.compile(r"^\s*\(GPCallback\)DWCi_GPProfileSearchCallback, \(void\*\)sControl->mIndex\);\s*$"),
-    "src/revoex/NHTTP_bgnend.c": re.compile(r"^\s*stack = \(u8\*\)libContext->bgnEndInfo\.alloc\(0x2000, 8\);\s*$"),
-    "src/revoex/NHTTP_request.c": re.compile(r"^\s*NHTTPi_memclr\(\(char\*\)request->response, sizeof\(NHTTPResponse\)\);\s*$"),
+    "include/dwc/dwc_nonport.h": re.compile(r"^#define DWC_BUS_CLOCK \(\*\(const u32\*\)0x800000F8\)\s*$"),
+    # The length of an answer is in bytes, its values are words: the test for its end.
+    "src/dwc/dwc_ranksession.c": re.compile(r"^\s*if \(\(u8\*\)&ptr\[offset \+ 5\] > \(u8\*\)buf \+ len\) \{\s*$"),
+    # No arithmetic: an index passed as the user parameter, and the result of an allocator.
+    "src/dwc/dwc_friend.c": re.compile(r"^\s*\(GPCallback\)DWCi_GPProfileSearchCallback, \(void\*\)stpFriendCnt->buddyUpdateIdx\);\s*$"),
+    "src/revoex/NHTTP_request.c": re.compile(r"^\s*NHTTPi_memclr\(\(char\*\)request->response, sizeof\(NHTTPResponseInfo\)\);\s*$"),
 }
 
 

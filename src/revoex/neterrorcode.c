@@ -1,40 +1,30 @@
+// Follows the public decompilation yannicksuter/mscharged-decomp (CC0).
 #include "revoex/net_startup.h"
 
 #include "ncdsystem.h"
 
 #include <revolution/OS.h>
 
-// Error codes of the network start of the RevoEX net library. The name of the file is descriptive.
+// Error codes of the network start of the RevoEX net library.
 
 s32 GetStartupErrorCode(s32 error, s32 code);
 
-static inline s32 GetFirstBit(u32 value) {
-    s32 i;
-    u32 bit;
-
-    for (i = 0, bit = 1; i < 32; i++) {
-        if (value & bit) {
-            return i;
-        }
-        bit <<= 1;
-    }
-    return -1;
-}
+static inline s32 CountTrailingZeros(u32 value);
 
 // 0x806985B0: two digits for the first flag that is set
-s32 NETiGetConnectionTypeFromConfigList(u32 a, u32 b, u32 c) {
+s32 NETiGetConnectionTypeFromConfigList(u32 wired, u32 wireless, u32 usbap) {
     s32 code = 99;
 
-    if (a != 0) {
-        if (b == 0 && c == 0) {
-            code = GetFirstBit(a) + 20;
+    if (wired != 0) {
+        if (wireless == 0 && usbap == 0) {
+            code = CountTrailingZeros(wired) + 20;
         }
-    } else if (b != 0) {
-        if (c == 0) {
-            code = GetFirstBit(b) + 30;
+    } else if (wireless != 0) {
+        if (usbap == 0) {
+            code = CountTrailingZeros(wireless) + 30;
         }
-    } else if (c != 0) {
-        code = GetFirstBit(c) + 40;
+    } else if (usbap != 0) {
+        code = CountTrailingZeros(usbap) + 40;
     }
     return code;
 }
@@ -95,14 +85,14 @@ s32 GetStartupErrorCode(s32 error, s32 code) {
     }
 }
 
-static const char* sRexVersion = "<< REX-PPC 2.4.255.0 (RevoEX-2.4) REL 090609111526 >>";
+static inline s32 CountTrailingZeros(u32 value) {
+    s32 i;
+    u32 bit;
 
-// 0x80698A20
-const char* NETGetRexPPCVersionPrintable(void) {
-    return sRexVersion;
-}
-
-// 0x80698A28
-s32 NETGetWirelessMacAddress(u8* address) {
-    return fn_80698088(address);
+    for (i = 0, bit = 1; i < 32; i++, bit <<= 1) {
+        if (value & bit) {
+            return i;
+        }
+    }
+    return -1;
 }

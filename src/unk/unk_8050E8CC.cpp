@@ -229,7 +229,7 @@ std::wstring UserData::fn_8050F474(u64 key) {
 }
 
 inline bool UserData::IsAccepted(const DWCAccount* account) {
-    if (DWC_GetFriendDataType(account) == DWC_ACCOUNT_GS_PROFILE && DWC_IsBuddyFriendData(account)) {
+    if (DWC_GetFriendDataType(account) == DWC_FRIENDDATA_GS_PROFILE_ID && DWC_IsBuddyFriendData(account)) {
         return true;
     }
     return false;
@@ -296,7 +296,7 @@ const wchar_t* UserData::fn_8050F85C(int no, char* status, int* state) const {
 }
 
 bool UserData::fn_8050F86C(int no) const {
-    return DWC_GetFriendDataType(&mFriends[no]) == DWC_ACCOUNT_GS_PROFILE;
+    return DWC_GetFriendDataType(&mFriends[no]) == DWC_FRIENDDATA_GS_PROFILE_ID;
 }
 
 int UserData::fn_8050F8A4(int no) const {
