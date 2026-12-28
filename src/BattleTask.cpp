@@ -993,7 +993,7 @@ void BattleTask::LoopExecute() {
             mBetoModel[i].mUsed = 0;
         }
         if (mBetoModel[i].mUsed != 0 && mBetoModel[i].mChara != 0) {
-            mBetoModel[i].mModel.SetMatrix(mBetoModel[i].mChara->mModel.GetMatrix());
+            mBetoModel[i].mModel.CopyMatrix(*mBetoModel[i].mChara->GetModel());
             mBetoModel[i].mModel.CalcMatrixStack(0, atn::ModelBase::NodeCallback());
         }
     }

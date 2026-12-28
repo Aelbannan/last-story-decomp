@@ -87,7 +87,7 @@ void CopyRobotTask::LoopExecute() {
                 ChangeArms(mCopyChara->mArmsNo, 0, 0);
             }
             mCharaFlags |= CHARA_FLAG_UNTARGETABLE;
-            mModel.SetMatrix(mCopyChara->mModel.GetMatrix());
+            mModel.CopyMatrix(*mCopyChara->GetModel());
             mPosition = mCopyChara->mPosition;
             mRotation = mCopyChara->mRotation;
             mModel.SetMotion(0, mCopyChara->mModel.GetMotionNo(0), 0.0f, 1, 0, 0.1f, 1);

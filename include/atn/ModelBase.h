@@ -387,6 +387,15 @@ public:
         SetScale(MAX(scale.x, MAX(scale.y, scale.z)));
     }
 
+    // Takes the matrix of another model, like CopyNodeMatrices() takes those of the nodes. Name and body are inferred:
+    // inlined in 0x80565B9C, which keeps the address of the matrix only if the model is read twice; 0x801CC4F4 and
+    // 0x800F3EF4 are exact with it too.
+    void CopyMatrix(const ModelBase& model) {
+        mPose.mMtx = model.GetMatrix();
+        Vector3 scale = GetScale(model.GetMatrix());
+        SetScale(MAX(scale.x, MAX(scale.y, scale.z)));
+    }
+
     bool IsUnk004_10() const { return (mAttributes & 0x10) == 0x10; }  // 0x804ABF08
     const ModelMaterialSet& GetMaterialSet() const { return mMaterialSet; }  // 0x804AC3C8
 

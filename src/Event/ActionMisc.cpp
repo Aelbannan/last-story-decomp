@@ -191,6 +191,8 @@ int ActionAnimationPlay::Notify(Action* action, int mode) {
     return 0;
 }
 
+// The pointer to the first parameter is inferred from the registers. The lead comes from the public decompilation of the
+// European version (TheSoraHD/TheLastStoryDecomp, CC0), which has a reference to the value instead.
 int ActionCheck::Notify(Action* action, int mode) {
     switch (mode) {
     case MODE_START:
@@ -198,33 +200,35 @@ int ActionCheck::Notify(Action* action, int mode) {
         break;
     case MODE_SKIP: {
         Sequence* sequence = action->GetSequence();
-        if (action->GetParamInt(0) == TYPE_JUMP) {
-            sequence->Jump(action->GetParamInt(1));
+        if (action->GetParam(0)->mInt == TYPE_JUMP) {
+            sequence->Jump(action->GetParam(1)->mInt);
             return 1;
         }
     }
     case MODE_END:
     case MODE_STOP: {
-        int type = action->GetParamInt(0);
-        if (type == TYPE_KEY_PRESS || type == TYPE_PAD_MOTION) {
-            Action::CheckState state = action->mWork.mCheck;
-            if (action->GetParamInt(6) != 0 && !state.mDone) {
-                int cut = action->GetParamInt(5);
+        Action::Param* param = action->GetParam(0);
+        if (param->mInt == TYPE_KEY_PRESS || param->mInt == TYPE_PAD_MOTION) {
+            // Bit 1 is CheckState::mDone. The test by hand is inferred: the registers exclude a copy of the struct here,
+            // the word is a plain int.
+            int work = action->GetWork();
+            if (action->GetParam(6)->mInt != 0 && ((work >> 1) & 1) == 0) {
+                int cut = action->GetParam(5)->mInt;
                 Sequence* sequence = action->GetSequence();
                 sequence->Jump(cut);
                 return 1;
             }
         }
-        if (type == TYPE_TARGET) {
+        if (param->mInt == TYPE_TARGET) {
             Manager::s_Instance->EndFlash();
             Manager::s_Instance->mSeekEndFrames = 1;
         }
         break;
     }
     case MODE_IMPORT:
-        if (action->GetParamInt(0) == TYPE_TARGET) {
+        if (action->GetParam(0)->mInt == TYPE_TARGET) {
             Sequence* sequence = action->GetSequence();
-            Actor* actor = sequence->GetActors().Find(action->GetParamInt(2));
+            Actor* actor = sequence->GetActors().Find(action->GetParam(2)->mInt);
             if (actor->GetState() == Actor::STATE_WORLD) {
                 action->ParamToWorld(4);
             }
@@ -290,10 +294,9 @@ int ActionCheck::Update(Action* action) {
             isStill = false;
             break;
         }
-        int last = action->mWork.mInt;
-        unsigned int frames;
+        unsigned int frames = action->GetWork();
         if (isStill) {
-            frames = last + 1;
+            frames++;
             if (frames > 3) {
                 sequence->Jump(action->GetParamInt(1));
                 Manager::s_Instance->EndFlash();

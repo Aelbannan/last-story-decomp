@@ -411,8 +411,8 @@ void Protector::UpdateModel() {
         case 1:
         case 2:
         case 3:
-            mModel.SetMatrix(mOwner->mModel.GetMatrix());
-            mModel.CopyNodeMatrices(mOwner->mModel, mNodeNo.GetData(), 0);
+            mModel.CopyMatrix(*mOwner->GetModel());
+            mModel.CopyNodeMatrices(*mOwner->GetModel(), mNodeNo.GetData(), 0);
             if (Event::Manager::s_Instance == 0 || !Event::Manager::s_Instance->IsBlackMaskClosing()) {
                 StartEffect();
             }

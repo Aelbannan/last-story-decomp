@@ -3422,18 +3422,18 @@ Event/ActionCamera.cpp:
 Event/ActionMisc.cpp:
 	.text       start:0x8055DBF8 end:0x805634D4
 	.ctors      start:0x8072D3DC end:0x8072D3E0
-	.rodata     start:0x8075F060 end:0x8075FB48
+	.rodata     start:0x8075F060 end:0x8075FB42
 	.data       start:0x80794F50 end:0x80795660
 	.bss        start:0x807C9248 end:0x807C9558
-	.sdata      start:0x8087E678 end:0x8087E680
-	.sbss       start:0x8087F988 end:0x8087F990
-	.sdata2     start:0x80887EB0 end:0x80887F30
+	.sdata      start:0x8087E678 end:0x8087E67C
+	.sbss       start:0x8087F988 end:0x8087F98A
+	.sdata2     start:0x80887EB0 end:0x80887F2C
 
 Protector.cpp:
 	.text       start:0x805634D4 end:0x80566424
 	.rodata     start:0x8075FB48 end:0x8075FCA0
-	.data       start:0x80795660 end:0x807956B8
-	.sdata2     start:0x80887F30 end:0x80887F40
+	.data       start:0x80795660 end:0x807956B4
+	.sdata2     start:0x80887F30 end:0x80887F3C
 
 QuadrupedTask.cpp:
 	.text       start:0x80566424 end:0x8056A850

@@ -533,7 +533,7 @@ config.libs.append({
         Object(Matching, "Event/ActionActorBehavior.cpp"),
         Object(Matching, "Event/ActionCamera.cpp"),
         Object(Matching, "Event/DebugInfo.cpp"),
-        Object(NonMatching, "Event/ActionMisc.cpp"),
+        Object(Matching, "Event/ActionMisc.cpp"),
 
         Object(Matching, "Event/Actor.cpp"),
         Object(Matching, "Event/CommonData.cpp"),
@@ -600,7 +600,7 @@ config.libs.append({
         Object(Matching, "PlayerManager.cpp"),
         Object(Matching, "PlayerTask.cpp"),
         Object(Matching, "PopupTask.cpp"),
-        Object(NonMatching, "Protector.cpp"),
+        Object(Matching, "Protector.cpp"),
         Object(Matching, "QuadrupedTask.cpp"),
         Object(Matching, "ReplayBuffer.cpp"),
         Object(Matching, "atn/D2A_TaskInstance.cpp"),
