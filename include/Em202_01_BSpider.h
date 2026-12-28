@@ -35,7 +35,6 @@ public:
     void fn_80272660();                            // starts mode 2, dead
 
     // Always inlined; the names are descriptive.
-    bool IsGuardDisabled() const;
     float GetDistance(const CharaTask* target) const;
     void ResetAction();
     void StopEffects();

@@ -49,7 +49,6 @@ public:
     int GetNeedleWaitFrame() const;
     int GetTackleWaitFrame() const;
     float GetTackleDistance() const;
-    bool IsGuardDisabled() const;
     void ResetAction();
     void StartWait();
     void StartApproach();

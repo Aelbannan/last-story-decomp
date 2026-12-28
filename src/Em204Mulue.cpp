@@ -28,25 +28,6 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-static inline atn::Color ToColor(GXColor color) {
-    atn::Color result;
-    result.r = color.r / 255.0f;
-    result.g = color.g / 255.0f;
-    result.b = color.b / 255.0f;
-    result.a = color.a / 255.0f;
-    return result;
-}
-
-static inline void Rotate(atn::Vector3& v, char axis, float angle) {
-    atn::Matrix3x4 matrix;
-    PSMTXRotRad(matrix.m, axis, angle);
-    v.fn_80011410(matrix);
-}
-
-static inline bool IsHelpless(const CharaStatus& status) {
-    return status.fn_80267B30();
-}
-
 // 0 to max in 1000 steps.
 static inline float Random(float max) {
     return max * ((rand() % 1001) / 1000.0f);
@@ -54,14 +35,6 @@ static inline float Random(float max) {
 
 static inline void Attack(CharaTask* attacker, const db::Skill* skill, int hitId) {
     BattleTask::instance_->Attack(0, 0, attacker, skill, hitId, 0.0f, 30, -1);
-}
-
-static inline void SetEnable(atn::ColliBase& colli, int enable) {
-    if (enable) {
-        colli.SetFlags(1);
-    } else {
-        colli.ClearFlags(1);
-    }
 }
 
 static inline void StartAttention(GameCamera& camera, CharaTask* chara, const atn::Vector3& position,
@@ -76,11 +49,11 @@ static inline void StartAttention(GameCamera& camera, CharaTask* chara, const at
 }
 
 inline void Em204Mulue::SetCapsuleEnable(int enable) {
-    SetEnable(mUnk168C, enable);
-    SetEnable(mUnk16E4, enable);
-    SetEnable(mUnk173C, enable);
-    SetEnable(mUnk1794, enable);
-    SetEnable(mUnk17EC, enable);
+    mUnk168C.SetFlag(1, enable);
+    mUnk16E4.SetFlag(1, enable);
+    mUnk173C.SetFlag(1, enable);
+    mUnk1794.SetFlag(1, enable);
+    mUnk17EC.SetFlag(1, enable);
 }
 
 inline void Em204Mulue::StartMotion(int motionNo, int loop, float speed) {
@@ -342,7 +315,7 @@ bool Em204Mulue::Query() {
         if (mSpinPoint.size() != 0) {
             mUnk15C4 = mSpinPoint[0]->mPosition;
         }
-        mUnk15F4 = ToColor(mModel.fn_80092954("em204_koura")->mUnk18);
+        mUnk15F4 = atn::Color(mModel.fn_80092954("em204_koura")->GetUnk18());
         atn::MindowsFolder* folder = mUnk184C.CreateFolder("em204");
         folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
         folder->AddBool("Commentary", &mCommentary, 0, 0);
@@ -577,7 +550,7 @@ void Em204Mulue::Damaged(AttackInfo& info, int a) {
     }
     info.mUnk10 = lbl_807C7030;
     info.mUnk50 |= 0x10;
-    if (mActionMode != 21 && mActionMode != 24 && mActionMode != 23 && !IsHelpless(mStatus)) {
+    if (mActionMode != 21 && mActionMode != 24 && mActionMode != 23 && !mStatus.fn_80267B30()) {
         info.mUnk48 = 1;
     }
     if (info.mSkill != 0 && info.mSkill->mId == 204) {
@@ -945,7 +918,7 @@ void Em204Mulue::fn_802A94C8() {
         position += atn::Vector3(0.0f, 15.0f, 0.0f);
         BattleTask::instance_->fn_80108C10(result, position, this, mUnk1644, 0, 0);
         atn::Vector3 direction(0.0f, 0.0f, 10.0f);
-        Rotate(direction, 'y', mRotation.y);
+        direction.fn_80011410(atn::RotMatrix('y', mRotation.y));
         atn::Vector3 start = mPosition;
         start.y += 3.0f;
         atn::Vector3 end = mUnk1644->mPosition;
@@ -1150,7 +1123,7 @@ void Em204Mulue::vfunc57() {
         if (mModel.GetMotionNo(0) == 46) {
             if (mModel.GetMotionFrame(0) < 70.0f) {
                 atn::Vector3 move(0.0f, 0.0f, -35.0f / mModel.GetMotionEndFrame(0));
-                Rotate(move, 'y', mRotation.y);
+                move.fn_80011410(atn::RotMatrix('y', mRotation.y));
                 mPosition += move;
             }
             GameTask* game = GameTask::instance_;

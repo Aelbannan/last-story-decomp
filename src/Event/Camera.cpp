@@ -31,15 +31,6 @@
 
 namespace Event {
 
-// These two keep the first value if both are equal, unlike the macros. The names are descriptive.
-static inline float Min(float a, float b) {
-    return a <= b ? a : b;
-}
-
-static inline float Max(float a, float b) {
-    return a >= b ? a : b;
-}
-
 // One of the steps from a value to another one that are left. The names are descriptive.
 template <typename T>
 static inline T Step(const T& from, const T& to, float count) {
@@ -343,10 +334,10 @@ void Camera::fn_801144A8() {
         f = atn::Lerp(f, mFocus.mUnk18, rate);
         float nearClip = mNearClip;
         float farClip = mFarClip;
-        d = Max(nearClip, Min(farClip, d));
-        c = Max(nearClip, Min(farClip, c));
-        a = Max(nearClip, Min(farClip, a));
-        b = Max(nearClip, Min(farClip, b));
+        d = atn::Max(nearClip, atn::Min(farClip, d));
+        c = atn::Max(nearClip, atn::Min(farClip, c));
+        a = atn::Max(nearClip, atn::Min(farClip, a));
+        b = atn::Max(nearClip, atn::Min(farClip, b));
         dof.mEnabled = 1;
         dof.mUnk10 = a;
         dof.mUnk14 = b;
@@ -387,10 +378,10 @@ void Camera::fn_801146A4() {
     for (int i = 0; i < 3; i++) {
         float range = mShakeWidthRandom * (0.5f * mShakeWidth[i]);
         mCurrentShakeWidth[i] += GetRandomFloat(-range, range);
-        mCurrentShakeWidth[i] = Max(0.0f, Min(mShakeWidth[i], mCurrentShakeWidth[i]));
+        mCurrentShakeWidth[i] = atn::Max(0.0f, atn::Min(mShakeWidth[i], mCurrentShakeWidth[i]));
         range = mShakeSpeedRandom * (0.5f * mShakeSpeed[i]);
         mCurrentShakeSpeed[i] += GetRandomFloat(-range, range);
-        mCurrentShakeSpeed[i] = Max(0.0f, Min(mShakeSpeed[i], mCurrentShakeSpeed[i]));
+        mCurrentShakeSpeed[i] = atn::Max(0.0f, atn::Min(mShakeSpeed[i], mCurrentShakeSpeed[i]));
         float width = mCurrentShakeWidth[i];
         float speed = mCurrentShakeSpeed[i];
         offset[i] = width * sinf(mShakeTime * speed * Manager::GetInstance()->GetFrameStep());
@@ -536,7 +527,7 @@ void Camera::fn_80115704() {
         amount *= mPathSpeed * (amount * sign);
         mPathRate += amount;
     }
-    mPathRate = Max(0.0f, Min(1.0f, mPathRate));
+    mPathRate = atn::Max(0.0f, atn::Min(1.0f, mPathRate));
 }
 
 // 0x801157DC

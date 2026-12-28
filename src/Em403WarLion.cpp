@@ -44,26 +44,6 @@ static const JumpPoint sJumpPoints[10] = {
     {608, 0, 1}, {603, 1, 0}, {607, 0, 1}, {604, 1, 0}, {606, 0, 1},
 };
 
-static inline float GetMotionLength(const atn::Model& model, int motionNo) {
-    atn::Motion* motion = model.GetMotion(motionNo);
-    return motion != 0 ? motion->fn_800A08D4() : 30.0f;
-}
-
-static inline atn::Quaternion RotQuaternionX(float angle) {
-    atn::Quaternion result;
-    atn::Vector3 axis(1.0f, 0.0f, 0.0f);
-    C_QUATRotAxisRad((Quaternion*)&result, (const Vec*)&axis, angle);
-    return result;
-}
-
-static inline void Rotate(atn::Quaternion& rotation, const atn::Quaternion& q) {
-    PSQUATMultiply((const Quaternion*)&q, (const Quaternion*)&rotation, (Quaternion*)&rotation);
-}
-
-static inline void Rotate(atn::Matrix3x4& matrix, const atn::Matrix3x4& rotation) {
-    PSMTXConcat(rotation.m, matrix.m, matrix.m);
-}
-
 inline void Em403WarLion::ResetAction(int action) {
     mUnk14C4 = 0;
     mUnk14C8 = 0;
@@ -588,11 +568,11 @@ void Em403WarLion::ControlMotion() {
         return;
     }
     float step = atn::RenderConfig::instance_->GetFrameStep();
-    float walkLength = GetMotionLength(mModel, mUnk484[1]);
+    float walkLength = mModel.GetMotionLength(mUnk484[1]);
     if (0.0f == walkLength) {
         walkLength = 1.0f;
     }
-    float runLength = GetMotionLength(mModel, mUnk484[3]);
+    float runLength = mModel.GetMotionLength(mUnk484[3]);
     if (0.0f == runLength) {
         runLength = 1.0f;
     }
@@ -668,14 +648,14 @@ void Em403WarLion::fn_803256F8(atn::MotionBuffer* buffers, int count) {
             if (mUnk648 == 0) {
                 atn::Quaternion rotation;
                 rotation = buffers[i].mRotation;
-                Rotate(rotation, RotQuaternionX(mUnk580 - 0.7f * mUnk584));
+                rotation *= atn::RotQuaternionX(mUnk580 - 0.7f * mUnk584);
                 buffers[i].mRotation = rotation;
             }
         } else if (strcmp(name, "spine") == 0) {
             if (mUnk648 == 0 && !mUnk12A4_80 && !mUnk12A7_40) {
                 atn::Quaternion rotation;
                 rotation = buffers[i].mRotation;
-                Rotate(rotation, RotQuaternionX(0.9f * mUnk580 + mUnk584));
+                rotation *= atn::RotQuaternionX(0.9f * mUnk580 + mUnk584);
                 buffers[i].mRotation = rotation;
             }
         }
@@ -692,14 +672,14 @@ void Em403WarLion::fn_803258D4(atn::Matrix3x4* matrix, const atn::NodeChunk& nod
         if (mUnk648 == 0) {
             atn::Vector3 translation = matrix->GetTranslation();
             matrix->fn_8010F668();
-            Rotate(*matrix, atn::RotMatrix('y', mUnk580 - 0.7f * mUnk584));
+            matrix->fn_801495E8(atn::RotMatrix('y', mUnk580 - 0.7f * mUnk584));
             matrix->SetTranslation(translation);
         }
     } else if (strcmp(name, "waist") == 0) {
         if (mCtrlMode != 8) {
             atn::Vector3 translation = matrix->GetTranslation();
             matrix->fn_8010F668();
-            Rotate(*matrix, atn::EulerMatrix(0.0f, mUnk14B0.y, 0.1f * mUnk14B0.y));
+            matrix->fn_801495E8(atn::EulerMatrix(0.0f, mUnk14B0.y, 0.1f * mUnk14B0.y));
             matrix->SetTranslation(translation);
         }
     }

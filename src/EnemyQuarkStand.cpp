@@ -23,6 +23,7 @@
 #include "GimmickCommon.h"
 #include "Inventory.h"
 #include "MemoryTag.h"
+#include "Random.h"
 #include "Unk800EFB78.h"
 #include "atn/Csv.h"
 #include "atn/ColliCapsule.h"
@@ -48,10 +49,6 @@
 #include "db/Skill.h"
 #include "gmk/SparkCube.h"
 #include "gs/NpcSetPoint.h"
-
-static inline float RandF(float min, float max) {
-    return min + (max - min) * (rand() / 32767.0f);
-}
 
 // Has the motion reached a frame.
 inline bool EnemyQuarkStand::IsMotionFrame(float frame) const {
@@ -979,11 +976,11 @@ void EnemyQuarkStand::fn_8034C714() {
                  player = player->GetNext()) {
                 for (int i = 0; i < 4; i++) {
                     atn::Vector3 target = player->mPosition;
-                    target += atn::Vector3(RandF(-20.0f, 20.0f), RandF(-20.0f, 20.0f), RandF(-20.0f, 20.0f));
+                    target += atn::Vector3(GetRandomFloat(-20.0f, 20.0f), GetRandomFloat(-20.0f, 20.0f), GetRandomFloat(-20.0f, 20.0f));
                     atn::Vector3 direction = target - position;
                     direction.fn_800F7FF0();
                     BattleTask::GetInstance()->Throw(this, mRainSkill[rand() % 2],
-                                                       position + direction * RandF(-10.0f, 20.0f), direction, 0,
+                                                       position + direction * GetRandomFloat(-10.0f, 20.0f), direction, 0,
                                                        0x1000000, 0, 0.0f, 1.0f);
                 }
             }
@@ -1031,8 +1028,8 @@ void EnemyQuarkStand::fn_8034CF48() {
 void EnemyQuarkStand::fn_8034D450() {
     Unk1A2C thunder;
     for (int i = 0; i < 4; i++) {
-        atn::Vector3 offset(0.0f, 0.0f, RandF(50.0f, 100.0f));
-        offset.fn_80011410(atn::RotMatrix('y', RandF(-(float)M_PI, (float)M_PI)));
+        atn::Vector3 offset(0.0f, 0.0f, GetRandomFloat(50.0f, 100.0f));
+        offset.fn_80011410(atn::RotMatrix('y', GetRandomFloat(-(float)M_PI, (float)M_PI)));
         thunder.mUnk00 = mPosition + offset;
         thunder.mUnk0C = 20.0f + 30.0f * ((rand() % 1001) / 1000.0f);
         thunder.mUnk10 = 0;
@@ -1053,7 +1050,7 @@ void EnemyQuarkStand::fn_8034D450() {
             }
         }
         for (int i = 0; i < 2; i++) {
-            atn::Vector3 offset(RandF(-90.0f, 90.0f), 0.0f, RandF(-90.0f, 90.0f));
+            atn::Vector3 offset(GetRandomFloat(-90.0f, 90.0f), 0.0f, GetRandomFloat(-90.0f, 90.0f));
             thunder.mUnk00 = position + offset;
             thunder.mUnk0C = 20.0f + 30.0f * ((rand() % 1001) / 1000.0f);
             thunder.mUnk10 = 0;

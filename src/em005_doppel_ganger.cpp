@@ -38,13 +38,6 @@ static inline float GetMirrorZ(const float& z) {
     return 2.0f * lbl_807C830C.z - z;
 }
 
-// Direction that a rotation looks to. The name is descriptive.
-static inline atn::Vector3 GetFront(const atn::Vector3& rotation) {
-    atn::Vector3 front(0.0f, 0.0f, 1.0f);
-    front.fn_80011410(atn::RotMatrix('y', rotation.y));
-    return front;
-}
-
 namespace {
 
 // Calls the other enemies into the magic area of its owner.
@@ -628,7 +621,7 @@ void Em005DoppelGanger::ControlThrow() {
             position = mUnk14FC->GetModel()->GetNodeMatrix("rightwepoint")->GetTranslation();
             position.z = GetMirrorZ(position.z);
         }
-        atn::Vector3 direction = GetFront(mRotation);
+        atn::Vector3 direction = atn::GetFront(mRotation);
         BattleTask::GetInstance()->Throw(this, skill, position, direction, 0, 0, 0, 0.0f, 1.0f);
     }
 }
@@ -721,7 +714,7 @@ void Em005DoppelGanger::fn_802531F4() {
         if (mUnk1504 != 0) {
             mPosition = mUnk1504->mPosition;
             mPosition.z = GetMirrorZ(mPosition.z);
-            atn::Vector3 direction = GetFront(mUnk1504->mRotation);
+            atn::Vector3 direction = atn::GetFront(mUnk1504->mRotation);
             float angle = acos(-1.0f * direction.fn_801A03E8(lbl_807C8300));
             if (direction.x < 0.0f) {
                 angle *= -1.0f;

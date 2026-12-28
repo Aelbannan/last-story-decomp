@@ -81,6 +81,17 @@ public:
     void SetMotion(int set, int motionNo, float frame, int loop, int force, float blendSpeed, int arg6);  // 0x80097C08
     void ClearMotion(int set, float blendSpeed);      // 0x80097CCC
     Motion* GetMotion(int motionNo) const;            // 0x80097D40, 0 if the motion is not loaded
+    // These two are inlined, the names are descriptive.
+    float GetMotionLength(int motionNo) const {
+        Motion* motion = GetMotion(motionNo);
+        return motion != 0 ? motion->fn_800A08D4() : 30.0f;
+    }
+    void PlayMotion(int motionNo, int loop, float speed) {
+        SetUnk34C(1);
+        SetUnk20(0, 1.0f);
+        SetMotion(0, motionNo, 0.0f, loop, 0, 0.1f, 1);
+        SetMotionSpeed(0, speed);
+    }
     float GetMotionEndFrame(int set) const;           // 0x80097D7C
 
     void fn_8031F2A4(MotionCallback callback) { mUnk35C = callback; }  // weak at 0x8031F2A4, name unknown

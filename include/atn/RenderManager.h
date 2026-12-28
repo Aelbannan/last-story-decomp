@@ -234,11 +234,10 @@ public:
     Texture mFrameBuffer;          // +0x74C: name from its string, "FrameBuffer"
     GXTexObj mDepthTexture;        // +0x77C
     unsigned char* mDepthBuffer;   // +0x79C
-    Matrix3x4 mUnk7A0;             // +0x7A0: texture matrices, kinds 2, 3, 1, 4 and others of 0x800C0900
-    Matrix3x4 mUnk7D0;             // +0x7D0
-    Matrix3x4 mUnk800;             // +0x800
-    Matrix3x4 mUnk830;             // +0x830
-    Matrix3x4 mUnk860;             // +0x860
+    // +0x7A0: texture matrices, kinds 2, 3, 1, 4 and others of 0x800C0900. An array: its loop of empty constructors makes
+    // the optimiser go over the next loop of the constructor (0x800BC874) once more.
+    // Follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
+    Matrix3x4 mTextureMatrices[5];
     int mIsFogSet;                 // +0x890
     RenderConfig::Fog mFog;        // +0x894: fog that is set
     FrameCallback mUnk8B0;         // +0x8B0: called when a frame begins

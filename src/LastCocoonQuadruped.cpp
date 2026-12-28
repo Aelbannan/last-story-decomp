@@ -71,12 +71,6 @@ static const JumpPoint sJumpPoints[10] = {
 
 static float sTurnMax = atn::math::DegreeToRadian(50.0f);
 
-static inline atn::Vector3 GetFront(const atn::Vector3& rotation) {
-    atn::Vector3 front(0.0f, 0.0f, 1.0f);
-    front.fn_80011410(atn::RotMatrixY(rotation.y));
-    return front;
-}
-
 inline void LastCocoonQuadruped::ResetAction(int action) {
     mUnk14BC = 0;
     mUnk14C0 = 0;
@@ -1103,7 +1097,7 @@ void LastCocoonQuadruped::fn_80465B88() {
         }
         if (mModel.GetMotionFrame(3) >= 18.0f) {
             mUnk14BC = 2;
-            atn::Vector3 position = mPosition + GetFront(mRotation) * 20.0f;
+            atn::Vector3 position = mPosition + atn::GetFront(mRotation) * 20.0f;
             atn::Vector3 target = mUnk14B8->GetPosition();
             target.y += 5.0f;
             atn::Vector3 direction = target - position;

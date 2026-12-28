@@ -1,5 +1,6 @@
 #include "atn/EffSystem.h"
 
+#include "Random.h"
 #include "atn/EffDraw.h"
 #include "atn/EffectManager.h"
 #include "atn/Frustum.h"
@@ -62,14 +63,10 @@ enum CurveFlag {
     CURVE_FLAG_100 = 0x100
 };
 
-// Random value between two others.
-inline float Random(float min, float max) {
-    return (max - min) * (rand() % 1001 / 1000.0f) + min;
-}
 // Random value with the given largest absolute value.
 inline float Random(const float& range) {
     if (0.0f != range) {
-        return Random(-range, range);
+        return GetRandom(-range, range);
     }
     return 0.0f;
 }

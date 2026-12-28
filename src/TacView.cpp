@@ -465,7 +465,7 @@ void TacView::LoopExecute() {
         if (GameUI::instance_ != 0) {
             GameUI::instance_->mUnk764 = help;
         }
-        if (atn::Pad::instance_ != 0 ? atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4) : 0) {
+        if (atn::Pad::IsPress(atn::Pad::KEY_4)) {
             mUnkA7C = 20;
             fn_805A70D8(3, 1.0f);
             mUnk1594++;
@@ -498,7 +498,7 @@ void TacView::LoopExecute() {
             if (hasCommand) {
                 PlayerManager::instance_->GetHead()->mStatus.mUnk08 = 0.0f;
             }
-        } else if (atn::Pad::instance_ != 0 ? atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_5) : 0) {
+        } else if (atn::Pad::IsPress(atn::Pad::KEY_5)) {
             SetMode(0);
             if (mUnk158C < 0) {
                 mUnk158C++;

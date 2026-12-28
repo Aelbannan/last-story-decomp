@@ -39,15 +39,6 @@ int lbl_8087D990 = -1;
 MenuSaveTask* MenuSaveTask::instance_;
 MenuLoadTask* MenuLoadTask::instance_;
 
-// Keys of the menu, 0 without a pad. Inlined everywhere; the names are descriptive.
-static inline int IsPress(atn::Pad::Key key) {
-    return atn::Pad::instance_ != 0 ? atn::Pad::instance_->Press(atn::Pad::PORT_0, key) : 0;
-}
-
-static inline bool IsRepeat(atn::Pad::Key key) {
-    return atn::Pad::instance_ != 0 ? atn::Pad::instance_->Repeat(atn::Pad::PORT_0, key) : 0;
-}
-
 static inline bool IsOn(atn::Pad::Key key) {
     return atn::Pad::instance_ != 0 ? atn::Pad::instance_->On(atn::Pad::PORT_0, key) : 0;
 }
@@ -57,37 +48,37 @@ static inline int IsPressDelete() {
     if (atn::Pad::instance_ == 0) {
         return 0;
     }
-    return atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0) ? IsPress(atn::Pad::KEY_14) : IsPress(atn::Pad::KEY_15);
+    return atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0) ? atn::Pad::IsPress(atn::Pad::KEY_14) : atn::Pad::IsPress(atn::Pad::KEY_15);
 }
 
 static inline bool IsRepeatUp() {
-    bool result = IsRepeat(atn::Pad::KEY_0);
+    bool result = atn::Pad::IsRepeat(atn::Pad::KEY_0);
     if (!result) {
-        result = IsRepeat(atn::Pad::KEY_26);
+        result = atn::Pad::IsRepeat(atn::Pad::KEY_26);
     }
     return result;
 }
 
 static inline bool IsRepeatDown() {
-    bool result = IsRepeat(atn::Pad::KEY_1);
+    bool result = atn::Pad::IsRepeat(atn::Pad::KEY_1);
     if (!result) {
-        result = IsRepeat(atn::Pad::KEY_25);
+        result = atn::Pad::IsRepeat(atn::Pad::KEY_25);
     }
     return result;
 }
 
 static inline bool IsRepeatRight() {
-    bool result = IsRepeat(atn::Pad::KEY_3);
+    bool result = atn::Pad::IsRepeat(atn::Pad::KEY_3);
     if (!result) {
-        result = IsRepeat(atn::Pad::KEY_24);
+        result = atn::Pad::IsRepeat(atn::Pad::KEY_24);
     }
     return result;
 }
 
 static inline bool IsRepeatLeft() {
-    bool result = IsRepeat(atn::Pad::KEY_2);
+    bool result = atn::Pad::IsRepeat(atn::Pad::KEY_2);
     if (!result) {
-        result = IsRepeat(atn::Pad::KEY_23);
+        result = atn::Pad::IsRepeat(atn::Pad::KEY_23);
     }
     return result;
 }
@@ -355,12 +346,12 @@ void CampSaveLoad::LoopExecute() {
         fn_8011999C();
         break;
     case STATE_SAVED:
-        if (IsPress(atn::Pad::KEY_4) || IsPress(atn::Pad::KEY_5)) {
+        if (atn::Pad::IsPress(atn::Pad::KEY_4) || atn::Pad::IsPress(atn::Pad::KEY_5)) {
             fn_80119030(STATE_CLOSE, 0);
         }
         break;
     case STATE_DELETED:
-        if (IsPress(atn::Pad::KEY_4) || IsPress(atn::Pad::KEY_5)) {
+        if (atn::Pad::IsPress(atn::Pad::KEY_4) || atn::Pad::IsPress(atn::Pad::KEY_5)) {
             fn_80117228(1);
             fn_80119030(STATE_SELECT, 0);
         }
@@ -500,7 +491,7 @@ void CampSaveLoad::VFunc06() {}
 
 // 0x801191A8
 void CampSaveLoad::fn_801191A8() {
-    if (IsPress(atn::Pad::KEY_4)) {
+    if (atn::Pad::IsPress(atn::Pad::KEY_4)) {
         if (mUnk48 == 1) {
             if (!mUnk50->mUnk4C[mUnk128].IsEnable()) {
                 fn_80117228(11);
@@ -514,7 +505,7 @@ void CampSaveLoad::fn_801191A8() {
             fn_80117228(1);
             fn_80119030(STATE_CONFIRM, 0);
         }
-    } else if (IsPress(atn::Pad::KEY_5)) {
+    } else if (atn::Pad::IsPress(atn::Pad::KEY_5)) {
         if (GameTask::instance_ != 0) {
             if (GameTask::instance_->GetGlobalFlag(0x391) > 0) {
                 mUnk16C = 2;
@@ -578,7 +569,7 @@ void CampSaveLoad::fn_801191A8() {
 
 // 0x8011968C
 void CampSaveLoad::fn_8011968C() {
-    if (IsPress(atn::Pad::KEY_4) || IsPress(atn::Pad::KEY_5)) {
+    if (atn::Pad::IsPress(atn::Pad::KEY_4) || atn::Pad::IsPress(atn::Pad::KEY_5)) {
         if (mUnk128 == 0 || mUnk48 != 1 || mUnk16C != 0 || mUnk170 != 2) {
             fn_80119030(STATE_SELECT, 0);
             fn_80117228(2);
@@ -593,7 +584,7 @@ void CampSaveLoad::fn_8011968C() {
 
 // 0x8011979C
 void CampSaveLoad::fn_8011979C() {
-    if (IsPress(atn::Pad::KEY_4)) {
+    if (atn::Pad::IsPress(atn::Pad::KEY_4)) {
         if (mUnk148 == 0) {
             if (mUnk16C == 0) {
                 if (Config::instance_ != 0) {
@@ -622,7 +613,7 @@ void CampSaveLoad::fn_8011979C() {
             fn_80119030(STATE_SELECT, 0);
             fn_80117228(2);
         }
-    } else if (IsPress(atn::Pad::KEY_5)) {
+    } else if (atn::Pad::IsPress(atn::Pad::KEY_5)) {
         fn_80119030(STATE_SELECT, 0);
         fn_80117228(2);
     } else {

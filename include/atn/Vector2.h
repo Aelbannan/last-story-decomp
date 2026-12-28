@@ -63,6 +63,8 @@ public:
 
     // The next three are inlined in 0x8037F9AC; the names are descriptive.
     float Dot(const Vector2& other) const { return x * other.x + y * other.y; }
+    // Inlined in Em206EggMonster and Em309Ghoul, the name is descriptive.
+    float Cross(const Vector2& other) const { return x * other.y - y * other.x; }
     float GetLength() const { return sqrt(x * x + y * y); }
     void Normalize() {
         if (0.0f != GetLength()) {

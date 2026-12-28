@@ -17,16 +17,6 @@
 #include <string.h>
 #include <wchar.h>
 
-static inline GXColor MakeGXColor(unsigned char r, unsigned char g, unsigned char b,
-                                  unsigned char a) {
-    GXColor color;
-    color.r = r;
-    color.g = g;
-    color.b = b;
-    color.a = a;
-    return color;
-}
-
 namespace atn {
 
 // Matrix that turns a color into its brightness. The name is descriptive. It stands here because its
@@ -151,11 +141,6 @@ void DrawHelper::fn_8005E40C(float x, float y, float z, float w, float h, float 
 void DrawHelper::fn_8005E7F4(float x, float y, float z, float w, float h, float left, float top, float right,
                              float bottom, unsigned int color, Texture* texture, Texture* mask) {
     fn_8005E838(x, y, z, w, h, left, top, right, bottom, 0.0f, 0.0f, 1.0f, 1.0f, color, texture, mask, 0);
-}
-
-// The name is descriptive.
-static inline float Min(float a, float b) {
-    return a < b ? a : b;
 }
 
 void DrawHelper::fn_8005E838(float x, float y, float z, float w, float h, float left, float top, float right,
@@ -683,8 +668,8 @@ void DrawHelper::fn_80061E2C(float x, float y, float z, float w, float h, float 
     float textureWidth = (int)GXGetTexObjWidth(&corner->mTexObj);
     float textureHeight = (int)GXGetTexObjHeight(&corner->mTexObj);
     // The corners are never larger than half of the window.
-    float cornerWidth = w / fabsf(w) * Min(fabsf(w / 2.0f), textureWidth * scaleX);
-    float cornerHeight = h / fabsf(h) * Min(fabsf(h / 2.0f), textureHeight * scaleY);
+    float cornerWidth = w / fabsf(w) * MIN(fabsf(w / 2.0f), textureWidth * scaleX);
+    float cornerHeight = h / fabsf(h) * MIN(fabsf(h / 2.0f), textureHeight * scaleY);
     float sideWidth = w - 2.0f * cornerWidth;
     float sideHeight = h - 2.0f * cornerHeight;
 

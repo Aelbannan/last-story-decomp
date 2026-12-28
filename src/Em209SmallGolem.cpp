@@ -33,19 +33,6 @@ static atn::Color sDeadColor(0.03f, 0.08f, 0.04f, 1.0f);
 static atn::Color sFriendColor(0.14f, 0.56f, 0.7f, 1.0f);
 static atn::Color sEnemyColor(0.8f, 0.28f, 0.085f, 1.0f);
 
-static inline atn::Color ToColor(GXColor color) {
-    atn::Color result;
-    result.r = color.r / 255.0f;
-    result.g = color.g / 255.0f;
-    result.b = color.b / 255.0f;
-    result.a = color.a / 255.0f;
-    return result;
-}
-
-static inline bool IsZero(const atn::Vector3& v) {
-    return 0.0f == v.x && 0.0f == v.y && 0.0f == v.z;
-}
-
 Em209SmallGolem::Em209SmallGolem(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId),
       mUnk14B8(0), mUnk14BC(0), mUnk14C0(0), mUnk14C4(0), mUnk14C8(0),
@@ -234,11 +221,11 @@ void Em209SmallGolem::LoopExecute() {
     Update();
     const atn::Material* core = mModel.fn_80092954("em209_core");
     if (core != 0) {
-        mModel.fn_80094958("em209_core", mStoneColor, ToColor(core->mUnk20), ToColor(core->mUnk1C));
+        mModel.fn_80094958("em209_core", mStoneColor, atn::Color(core->GetUnk20()), atn::Color(core->GetUnk1C()));
     }
     const atn::Material* light = mModel.fn_80092954("em209_core_light");
     if (light != 0) {
-        mModel.fn_80094958("em209_core_light", mStoneColor, ToColor(light->mUnk20), ToColor(light->mUnk1C));
+        mModel.fn_80094958("em209_core_light", mStoneColor, atn::Color(light->GetUnk20()), atn::Color(light->GetUnk1C()));
     }
     if (IsUnkD() && !IsUnkJ() && mAIData.mUnkC0 != 0) {
         const PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
@@ -399,7 +386,7 @@ void Em209SmallGolem::StartAttack() {
     StartMotion(319, 0);
     atn::Vector3 direction = mUnk14B8->mPosition - mPosition;
     direction.y = 0.0f;
-    if (!IsZero(direction)) {
+    if (!direction.IsZero()) {
         direction.fn_800F7FF0();
     }
     mRotation = atn::fn_80011034(direction);
@@ -503,7 +490,7 @@ void Em209SmallGolem::fn_802CFB24() {
     mModel.SetMotion(0, 325, 0.0f, 0, 0, 0.1f, 1);
     atn::Vector3 direction = mUnk14B8->mPosition - mPosition;
     direction.y = 0.0f;
-    if (!IsZero(direction)) {
+    if (!direction.IsZero()) {
         direction.fn_800F7FF0();
     }
     mRotation = atn::fn_80011034(direction);

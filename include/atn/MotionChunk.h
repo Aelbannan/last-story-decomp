@@ -44,6 +44,12 @@ public:
 // 0x8047202C: the value at a frame. lastKey keeps the key that was found for the next search.
 float fn_8047202C(const MotionCurve* curve, short* lastKey, float frame);
 
+// The same without a key to start from. The name is descriptive.
+inline float GetCurveValue(const MotionCurve& curve, float frame) {
+    short lastKey = 0;
+    return fn_8047202C(&curve, &lastKey, frame);
+}
+
 }  // namespace atn
 
 #endif  // ATN_MOTIONCHUNK_H

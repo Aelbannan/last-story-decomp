@@ -770,7 +770,7 @@ public:
     const atn::Matrix3x4* GetUnkF1C() const { return mUnkF1C; }
 
     // Weak, called by 0x803D2A6C.
-    // Inlined in 0x80109950 (register use), the name is descriptive.
+    // Inlined in 0x80109950 (register use) and used in Em315Coffin, the name is descriptive.
     atn::static_vector<SurroundChara, 8>& GetSurroundCharas() { return mSurroundCharas; }
     const atn::SimpleVector<DamageSphere>& GetDamageSpheres() const { return mDamageSpheres; }  // 0x803D6EB8
     bool HasUnk648() const { return mUnk648 != 0; }                                          // 0x803D7028
@@ -783,6 +783,12 @@ public:
 
     // Inlined checks, names unknown. The same code is at 0x801AE6D4 and 0x80441F50.
     int IsVisible() const { return !((mUnk54C & 8) == 8); }  // inlined at 0x80251A30, see fn_8016E4C4
+    bool HasUnkC48() const { return mUnk12A4_80 && mUnkC48 != 0; }  // descriptive
+    // The change of mUnk6B8 in one frame. Inlined in the functions that move a character, the name is descriptive.
+    static atn::Vector3 GetBrake(const atn::Vector3& push, float step) {
+        return atn::Vector3(push.x * MIN(1.0f, (1.0f - 0.8f) * step), push.y * MIN(1.0f, (1.0f - 0.8f) * step),
+                            push.z * MIN(1.0f, (1.0f - 0.8f) * step));
+    }
     bool IsUnkA() const { return !IsFreezeTask() && !IsDeletedTask(); }
     bool IsUnkI() const { return (mStatus.mUnk0C & 0x20) == 0x20; }  // condition 5
     bool IsUnkB() const { return IsUnkA() && !IsUnkI(); }

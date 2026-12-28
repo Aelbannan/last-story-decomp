@@ -29,27 +29,11 @@
 #include "db/RandomItemTable.h"
 #include "db/TreasureTable.h"
 #include "gmk/Leaf.h"
+#include "gmk/Visibility.h"
 
 namespace gmk {
 
 static const char* const SE_NAMES[] = {"SE_UICOM_011", "SE_UICOM_008", "SE_TWGIM_022", 0};
-
-static inline float GetDistance(const atn::Vector3& a, const atn::Vector3& b) { return (a - b).fn_8000D3A4(); }
-
-// Is there nothing between the point and the sphere?
-static inline bool IsVisible(const atn::Vector3& start, const atn::Vector3& end, float radius) {
-    atn::ColliSegment line;
-    line.mStart = start;
-    line.mEnd = end;
-    float length = GetDistance(line.mEnd, line.mStart);
-    if (!(atn::fn_80011220(length) < FLT_EPSILON)) {
-        line.mEnd -= line.mStart;
-        line.mEnd.fn_800F7FF0();
-        line.mEnd *= length - radius;
-        line.mEnd += line.mStart;
-    }
-    return lbl_8087EE98->fn_8004ECC0(0, line.mStart, line.mEnd, 0x80000010, 0, 0) == 0;
-}
 
 // Does the camera show what the player looks at?
 static inline bool CanCatch(int mode) {
@@ -67,17 +51,6 @@ static inline atn::Sphere GetPlayerSphere() {
         sphere.mRadius = 5.0f;
     }
     return sphere;
-}
-
-static inline atn::Vector3 GetNearestPoint(const atn::Vector3& start, const atn::Vector3& end, const atn::Vector3& point) {
-    atn::Vector3 direction = end - start;
-    float squareLength = direction.GetSquareLength();
-    if (atn::fn_80011220(squareLength) < FLT_EPSILON) {
-        return start;
-    }
-    float rate = -direction.fn_801A03E8(start - point) / squareLength;
-    rate = MIN(MAX(rate, 0.0f), 1.0f);
-    return start + direction * rate;
 }
 
 WindyItem* WindyItem::SetTask(atn::Task* parent, int id, int no) {
@@ -233,7 +206,7 @@ void WindyItem::LoopExecute() {
             target.mCenter = unit.mPath.GetPosition(unit.mUnk84);
             target.mRadius = mUnkEF4;
             atn::Sphere sphere = target;
-            float distance = GetDistance(sphere.mCenter, game->mCamera.mCamera.GetPosition());
+            float distance = sphere.mCenter.GetDistance(game->mCamera.mCamera.GetPosition());
             atn::Vector3 corner0(-target.mRadius, -target.mRadius, 0.0f);
             atn::Vector3 corner1(target.mRadius, target.mRadius, 0.0f);
             atn::Matrix3x4 matrix = atn::GetRotationMatrix(game->mCamera.mCamera.mInverseViewMtx);
@@ -474,7 +447,7 @@ void WindyItem::fn_80439574(Unk288* unit) {
     atn::ColliSegment line;
     line.mStart = mUnkEF8->mPosition;
     line.mEnd = line.mStart + mUnkEF8->mDirection * depth;
-    atn::Vector3 nearest = GetNearestPoint(line.mStart, line.mEnd, playerPosition);
+    atn::Vector3 nearest = atn::GetNearestPoint(line.mStart, line.mEnd, playerPosition);
     atn::Vector3 start = nearest - mUnkEF8->mDirection * 500.0f;
     int count = rand() % 6 + 6;
     atn::Vector3 points[12];

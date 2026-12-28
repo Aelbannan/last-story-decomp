@@ -95,7 +95,6 @@ public:
 
 private:
     // Inlined; the names are descriptive.
-    inline bool IsGuardDisabled() const;
     inline void ResetAction();
     inline void StopEffects();
     inline void StartWait();

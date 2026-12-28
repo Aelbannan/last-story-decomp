@@ -13,25 +13,7 @@
 #include <math.h>
 #include <revolution/GX.h>
 
-static inline float Min(float a, float b) {
-    return a <= b ? a : b;
-}
-
-static inline float Max(float a, float b) {
-    return a >= b ? a : b;
-}
-
 namespace atn {
-
-// Color of the form 0xAARRGGBB. The name is descriptive.
-static inline GXColor ArgbToGXColor(unsigned int argb) {
-    GXColor result;
-    result.r = argb >> 16;
-    result.g = argb >> 8;
-    result.b = argb;
-    result.a = argb >> 24;
-    return result;
-}
 
 PostFxRain::PostFxRain() : mRainSettings(0), mHazeSettings(0), mScroll(0.0f, 0.0f) {
     mDrops.Create(256);

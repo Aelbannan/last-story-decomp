@@ -23,15 +23,6 @@
 
 // Function without a declaration in the shared headers; the name is unknown.
 
-static inline atn::Color ToColor(GXColor color) {
-    atn::Color result;
-    result.r = color.r / 255.0f;
-    result.g = color.g / 255.0f;
-    result.b = color.b / 255.0f;
-    result.a = color.a / 255.0f;
-    return result;
-}
-
 Em315Coffin::Em315Coffin(atn::Task* parent, const gs::NpcSetPoint* point)
     : SpecialEnemyBase(parent, point), mFrame(90), mStableStart(0), mAlpha(0.0f) {
     char name[0x100];
@@ -116,7 +107,7 @@ void Em315Coffin::fn_80313AAC(const char* data, unsigned int size) {
             if (mStableStart != 0) {
                 mUnk1658 = mModel.fn_80092954("em315_02");
                 if (mUnk1658 != 0) {
-                    atn::Color color = ToColor(mUnk1658->mUnk18);
+                    atn::Color color = atn::Color(mUnk1658->GetUnk18());
                     color.a = 0.0f;
                     mUnk1658->SetUnk18(ToGXColor(color));
                 }
@@ -255,7 +246,7 @@ void Em315Coffin::vfunc63() {
     if (mAlpha.IsActive()) {
         mAlpha.Update();
         if (mUnk1658 != 0) {
-            atn::Color color = ToColor(mUnk1658->mUnk18);
+            atn::Color color = atn::Color(mUnk1658->GetUnk18());
             color.a = mAlpha.mValue;
             mUnk1658->SetUnk18(ToGXColor(color));
         }
@@ -297,7 +288,7 @@ void Em315Coffin::vfunc63() {
             mAIData.mTarget->fn_8016F530(this);
             SetActionMode(10);
         } else if (mDrainAttack.mTimer <= 0 &&
-                   (mAIData.mTarget->mSurroundCharas.size() < 2 || mAIData.mTarget->mStatus.mUnk0C != 0)) {
+                   (mAIData.mTarget->GetSurroundCharas().size() < 2 || mAIData.mTarget->mStatus.mUnk0C != 0)) {
             if (mAIData.mTarget->fn_8016F4D8(this) ? true : mAIData.mTarget->fn_8016F530(0) != 0) {
                 mAIData.mTarget->fn_8016F530(this);
                 SetActionMode(9);

@@ -42,11 +42,6 @@ inline float Em202SpiderBase::GetTackleDistance() const {
     return distance;
 }
 
-// Is condition 19 or 24 set.
-inline bool Em202SpiderBase::IsGuardDisabled() const {
-    return mStatus.fn_80267B30();
-}
-
 inline void Em202SpiderBase::ResetAction() {
     mUnk14B0 = 0;
     mUnk158C = 0;
@@ -326,7 +321,7 @@ void Em202SpiderBase::LoopExecute() {
 
 void Em202SpiderBase::Draw() {
     atn::Color color(1.0f, 1.0f, 1.0f, 1.0f);
-    if (IsGuardDisabled()) {
+    if (mStatus.fn_80267B30()) {
         color = lbl_807C8398;
     }
     mUnk15C4 = Lerp(mUnk15C4, color, 0.15f);
@@ -336,7 +331,7 @@ void Em202SpiderBase::Draw() {
 }
 
 void Em202SpiderBase::Damaged(AttackInfo& info, int a) {
-    if (!IsGuardDisabled() && mActionMode != 14) {
+    if (!mStatus.fn_80267B30() && mActionMode != 14) {
         if (mActionMode == 8) {
             info.mUnk10 = lbl_807C7030;
         }

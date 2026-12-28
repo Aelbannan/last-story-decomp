@@ -354,15 +354,13 @@ void Em305Vampire::UpdateCollision() {
     mUnk614.mCenter.y += mUnk614.mRadius;
     atn::Matrix3x4 center(*mModel.GetNodeMatrix("center_chara"));
     atn::Matrix3x4* matrix = &center;
-    if (matrix != 0) {
+    if (matrix != 0) {  // the game tests the address of the copy
         mUnk5B0 = 10.0f;
         atn::Vector3 startOffset(0.0f, -5.0f, 0.0f);
         atn::Vector3 start(matrix->GetTranslation());
         atn::Vector3 endOffset(0.0f, 5.0f, 0.0f);
         atn::Vector3 end(matrix->GetTranslation());
-        matrix->m[0][3] = 0.0f;
-        matrix->m[1][3] = 0.0f;
-        matrix->m[2][3] = 0.0f;
+        matrix->fn_8010F668();
         startOffset.fn_80011410(*matrix);
         endOffset.fn_80011410(*matrix);
         start += startOffset;

@@ -224,19 +224,6 @@ bool EnvSeLine::Query() {
     return IsChildTaskAllQueried();
 }
 
-// Inlined in 0x80361D54, the name is descriptive.
-static inline atn::Vector3 GetNearestPoint(const atn::Vector3& start, const atn::Vector3& end,
-                                           const atn::Vector3& target) {
-    atn::Vector3 diff = end - start;
-    float lenSq = diff.GetSquareLength();
-    if (fabsf(lenSq) < FLT_EPSILON) {
-        return start;
-    }
-    float t = -diff.fn_801A03E8(start - target) / lenSq;
-    t = (t > 0.0f ? t : 0.0f) < 1.0f ? (t > 0.0f ? t : 0.0f) : 1.0f;
-    return start + diff * t;
-}
-
 void EnvSeLine::LoopExecute() {
     if (atn::SoundManager::instance_ == 0) {
         return;
@@ -254,7 +241,7 @@ void EnvSeLine::LoopExecute() {
             atn::Vector3 pos[2];
             pos[0] = startPoint->GetParam()->mPosition;
             pos[1] = endPoint->GetParam()->mPosition;
-            atn::Vector3 point = GetNearestPoint(pos[0], pos[1], listener);
+            atn::Vector3 point = atn::GetNearestPoint(pos[0], pos[1], listener);
             float distSq = (point - listener).GetSquareLength();
             if (minDistSq > distSq) {
                 minDistSq = distSq;

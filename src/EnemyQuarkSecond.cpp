@@ -22,6 +22,7 @@
 #include "MapTask.h"
 #include "PlayerManager.h"
 #include "EquipItemData.h"
+#include "Random.h"
 #include "atn/ColliBase.h"
 #include "atn/ColliCapsule.h"
 #include "atn/ColliSphere.h"
@@ -36,10 +37,6 @@
 #include "db/Skill.h"
 #include "gmk/SparkCube.h"
 #include "gs/NpcSetPoint.h"
-
-static inline float RandF(float min, float max) {
-    return min + (max - min) * (rand() / 32767.0f);
-}
 
 // Has the motion reached a frame.
 inline bool EnemyQuarkSecond::IsMotionFrame(float frame) const {
@@ -1029,11 +1026,11 @@ void EnemyQuarkSecond::fn_8033F7FC() {
                  player = player->GetNext()) {
                 for (int i = 0; i < 3; i++) {
                     atn::Vector3 target = player->mPosition;
-                    target += atn::Vector3(RandF(-20.0f, 20.0f), RandF(-20.0f, 20.0f), RandF(-20.0f, 20.0f));
+                    target += atn::Vector3(GetRandomFloat(-20.0f, 20.0f), GetRandomFloat(-20.0f, 20.0f), GetRandomFloat(-20.0f, 20.0f));
                     atn::Vector3 direction = target - position;
                     direction.fn_800F7FF0();
                     BattleTask::GetInstance()->Throw(this, mRainSkill[rand() % 2],
-                                                     position + direction * RandF(-10.0f, 20.0f), direction, 0,
+                                                     position + direction * GetRandomFloat(-10.0f, 20.0f), direction, 0,
                                                      0x1000000, 0, 0.0f, 1.0f);
                 }
             }
@@ -1139,7 +1136,7 @@ void EnemyQuarkSecond::fn_803405C0() {
             for (unsigned int i = 0; i < mUnk16D4.size(); i++) {
                 const db::Skill* skill = mUnk16D4[i];
                 atn::Vector3 direction = targets[rand() % targets.size()]->mPosition - position;
-                direction += atn::Vector3(RandF(-5.0f, 5.0f), RandF(-5.0f, 5.0f), RandF(-5.0f, 5.0f));
+                direction += atn::Vector3(GetRandomFloat(-5.0f, 5.0f), GetRandomFloat(-5.0f, 5.0f), GetRandomFloat(-5.0f, 5.0f));
                 direction.fn_800F7FF0();
                 BattleTask::GetInstance()->Throw(this, skill, position, direction, 0, 0, 0, 0.0f, 1.0f);
             }

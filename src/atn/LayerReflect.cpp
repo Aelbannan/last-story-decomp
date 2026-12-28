@@ -8,16 +8,6 @@
 
 namespace atn {
 
-// From 0xAARRGGBB; the name is descriptive.
-static inline GXColor ArgbToGXColor(unsigned int argb) {
-    GXColor color;
-    color.r = argb >> 16;
-    color.g = argb >> 8;
-    color.b = argb;
-    color.a = argb >> 24;
-    return color;
-}
-
 LayerReflect::LayerReflect() : Layer3D("Reflect", 3, -0x1B, 1) {
     mTexture.fn_800D5B58(GraphicsDevice::instance_->mWidth / 2, GraphicsDevice::instance_->mHeight / 2, GX_TF_RGB565, 0,
                          "ReflectionTexture");

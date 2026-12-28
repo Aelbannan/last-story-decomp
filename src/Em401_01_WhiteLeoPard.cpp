@@ -29,43 +29,10 @@
 static const int sLocalFlags[] = {31, 32, 33};
 static const int sPointIds[] = {200, 201, 202};
 
-static inline atn::Color ToColor(GXColor color) {
-    atn::Color result;
-    result.r = color.r / 255.0f;
-    result.g = color.g / 255.0f;
-    result.b = color.b / 255.0f;
-    result.a = color.a / 255.0f;
-    return result;
-}
-
 // Rotation around y of a character that looks from one position to another.
 static inline float GetRotationY(const atn::Vector3& from, const atn::Vector3& to) {
     atn::Vector3 direction = to - from;
     return atn::fn_80011034(direction).y;
-}
-
-static inline float GetMotionLength(const atn::Model& model, int motionNo) {
-    atn::Motion* motion = model.GetMotion(motionNo);
-    return motion != 0 ? motion->fn_800A08D4() : 30.0f;
-}
-
-static inline atn::Quaternion RotQuaternionX(float angle) {
-    atn::Quaternion result;
-    atn::Vector3 axis(1.0f, 0.0f, 0.0f);
-    C_QUATRotAxisRad((Quaternion*)&result, (const Vec*)&axis, angle);
-    return result;
-}
-
-static inline void Rotate(atn::Quaternion& rotation, const atn::Quaternion& q) {
-    PSQUATMultiply((const Quaternion*)&q, (const Quaternion*)&rotation, (Quaternion*)&rotation);
-}
-
-static inline void Rotate(atn::Matrix3x4& matrix, const atn::Matrix3x4& rotation) {
-    PSMTXConcat(rotation.m, matrix.m, matrix.m);
-}
-
-static inline atn::Matrix3x4 EulerMatrix(float x, float y, float z) {
-    return atn::EulerMatrix(atn::Vector3(x, y, z));
 }
 
 static inline void SetTranslation(atn::Matrix3x4& matrix, float x, float y, float z) {
@@ -195,9 +162,9 @@ void Em401_01_WhiteLeoPard::Draw() {
     mUnk155C = (mUnk155C + 1) % 120;
     float rate = mUnk155C / 120.0f;
     atn::Material* material = mModel.GetMaterialVariation("em405_efc");
-    atn::Color a = ToColor(material->mUnk18);
+    atn::Color a = atn::Color(material->GetUnk18());
     a.a = 0.5f * (1.0f + sinf(2 * (float)M_PI * rate));
-    mModel.fn_80094958("em405_efc", a, ToColor(material->mUnk20), ToColor(material->mUnk1C));
+    mModel.fn_80094958("em405_efc", a, atn::Color(material->GetUnk20()), atn::Color(material->GetUnk1C()));
     if (Config::instance_->mDrawCharaColli) {
         atn::DrawHelper::instance_->fn_80063484(mPosition.x, 3.0f + mPosition.y, mPosition.z, mRotation.y, 0.0f, 12.0f, (float)M_PI / 2, 20, 0xFFFF0000);
     }
@@ -567,11 +534,11 @@ void Em401_01_WhiteLeoPard::ControlMotion() {
         return;
     }
     float step = atn::RenderConfig::instance_->GetFrameStep();
-    float walkLength = GetMotionLength(mModel, mUnk484[1]);
+    float walkLength = mModel.GetMotionLength(mUnk484[1]);
     if (0.0f == walkLength) {
         walkLength = 1.0f;
     }
-    float runLength = GetMotionLength(mModel, mUnk484[3]);
+    float runLength = mModel.GetMotionLength(mUnk484[3]);
     if (0.0f == runLength) {
         runLength = 1.0f;
     }
@@ -647,14 +614,14 @@ void Em401_01_WhiteLeoPard::fn_80321724(atn::MotionBuffer* buffers, int count) {
             if (mUnk648 == 0) {
                 atn::Quaternion rotation;
                 rotation = buffers[i].mRotation;
-                Rotate(rotation, RotQuaternionX(mUnk580 - 0.7f * mUnk584));
+                rotation *= atn::RotQuaternionX(mUnk580 - 0.7f * mUnk584);
                 buffers[i].mRotation = rotation;
             }
         } else if (strcmp(name, "spine") == 0) {
             if (mUnk648 == 0 && !mUnk12A4_80 && !mUnk12A7_40) {
                 atn::Quaternion rotation;
                 rotation = buffers[i].mRotation;
-                Rotate(rotation, RotQuaternionX(0.9f * mUnk580 + mUnk584));
+                rotation *= atn::RotQuaternionX(0.9f * mUnk580 + mUnk584);
                 buffers[i].mRotation = rotation;
             }
         }
@@ -671,14 +638,14 @@ void Em401_01_WhiteLeoPard::fn_80321900(atn::Matrix3x4* matrix, const atn::NodeC
         if (mUnk648 == 0) {
             atn::Vector3 translation = atn::GetTranslation(*matrix);
             SetTranslation(*matrix, 0.0f, 0.0f, 0.0f);
-            Rotate(*matrix, atn::RotMatrix('y', mUnk580 - 0.7f * mUnk584));
+            matrix->fn_801495E8(atn::RotMatrix('y', mUnk580 - 0.7f * mUnk584));
             SetTranslation(*matrix, translation);
         }
     } else if (strcmp(name, "waist") == 0) {
         if (mCtrlMode != 8) {
             atn::Vector3 translation = atn::GetTranslation(*matrix);
             SetTranslation(*matrix, 0.0f, 0.0f, 0.0f);
-            Rotate(*matrix, EulerMatrix(0.0f, mUnk14C4, 0.1f * mUnk14C4));
+            matrix->fn_801495E8(atn::EulerMatrix(0.0f, mUnk14C4, 0.1f * mUnk14C4));
             SetTranslation(*matrix, translation);
         }
     }

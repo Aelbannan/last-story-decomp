@@ -30,15 +30,6 @@ static inline float DegToRad(float degree) {
     return (float)M_PI / 180.0f * degree;
 }
 
-static inline atn::Color ToColor(GXColor color) {
-    atn::Color result;
-    result.r = color.r / 255.0f;
-    result.g = color.g / 255.0f;
-    result.b = color.b / 255.0f;
-    result.a = color.a / 255.0f;
-    return result;
-}
-
 inline void Em003LesserDaemon::SetAction(int mode) {
     mActionMode = mode;
     SetControlMode(3);
@@ -523,7 +514,7 @@ void Em003LesserDaemon::fn_8024BE94() {
     for (unsigned int i = 0; i < 6; i++) {
         const atn::Material* material = mModel.GetMaterialVariation(skinNames[i]);
         atn::Color color(mUnk1648, mUnk1648, mUnk1648, 1.0f);
-        mModel.fn_80094958(skinNames[i], color, ToColor(material->mUnk20), ToColor(material->mUnk1C));
+        mModel.fn_80094958(skinNames[i], color, atn::Color(material->GetUnk20()), atn::Color(material->GetUnk1C()));
     }
 
     float light;
@@ -545,7 +536,7 @@ void Em003LesserDaemon::fn_8024BE94() {
     }
     const atn::Material* material = mModel.GetMaterialVariation(lightName);
     atn::Color color(light, light, light, 1.0f);
-    mModel.fn_80094958(lightName, color, ToColor(material->mUnk20), ToColor(material->mUnk1C));
+    mModel.fn_80094958(lightName, color, atn::Color(material->GetUnk20()), atn::Color(material->GetUnk1C()));
 
     if (mActionMode == 1 || mActionMode == 12) {
         mUnk16C8 += 0.02f;
@@ -555,7 +546,7 @@ void Em003LesserDaemon::fn_8024BE94() {
     mUnk16C8 = MAX(0.0f, MIN(1.0f, mUnk16C8));
     material = mModel.GetMaterialVariation(weaponLightName);
     atn::Color weaponColor(mUnk16C8, mUnk16C8, mUnk16C8, 1.0f);
-    mModel.fn_80094958(weaponLightName, weaponColor, ToColor(material->mUnk20), ToColor(material->mUnk1C));
+    mModel.fn_80094958(weaponLightName, weaponColor, atn::Color(material->GetUnk20()), atn::Color(material->GetUnk1C()));
 }
 
 void Em003LesserDaemon::Draw() {

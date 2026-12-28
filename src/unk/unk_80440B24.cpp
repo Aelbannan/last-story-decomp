@@ -25,12 +25,6 @@ static inline float Clamp(float value) {
     return value > 1.0f ? 1.0f : value < -1.0f ? -1.0f : value;
 }
 
-static inline atn::Matrix4x4 MakeOrthoMatrix(float left, float right, float top, float bottom, float near, float far) {
-    atn::Matrix4x4 matrix;
-    C_MTXOrtho(matrix.m, top, bottom, left, right, near, far);
-    return matrix;
-}
-
 // 0x80440B24: the library asks before it plays a sound
 static int fn_80440B24(int event, int arg) {
     return 0;
@@ -276,7 +270,7 @@ void fn_804413D4() {
     HBMDraw();
 
     device->SetDefaultState();
-    projection = MakeOrthoMatrix(0.0f, device->GetWidth(), 0.0f, device->GetHeight(), 0.0f, -100.0f);
+    projection = atn::OrthoMatrix(0.0f, device->GetWidth(), 0.0f, device->GetHeight(), 0.0f, -100.0f);
     device->SetProjectionMatrixOrtho(projection);
     device->SetRenderState(atn::STATE_TYPE_6, 0);
     device->SetZMode(0, 7, false);

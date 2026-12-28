@@ -13,14 +13,6 @@
 
 static int sUnk8087D878 = 1;
 
-static inline float Min(float a, float b) {
-    return a <= b ? a : b;
-}
-
-static inline float Max(float a, float b) {
-    return a >= b ? a : b;
-}
-
 namespace atn {
 
 Rain::Rain()

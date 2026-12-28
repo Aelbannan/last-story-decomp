@@ -23,6 +23,7 @@ struct ColliTransform {
     }
 
     unsigned int GetAttributeId() const { return mField00; }  // inlined in 0x80140588
+    unsigned int GetFlags() const { return mField04; }        // inlined in 0x8004D388
 
     unsigned int mField00;      // +0x00, attribute id, compared without a sign at 0x80320F58
     unsigned int mField04;      // +0x04, bit flags, compared without a sign (0x8004F288)

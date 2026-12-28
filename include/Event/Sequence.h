@@ -626,6 +626,13 @@ public:
     DataManager<Actor>& fn_80551D24() { return mActors; }  // weak at 0x80551D24
 };
 
+// The actor whose section runs the action. Inlined in three behaviors, the name is descriptive.
+inline Actor* FindActor(Action* action) {
+    Section* section = action->fn_805381A4();
+    Sequence* sequence = action->fn_805381CC();
+    return sequence->fn_80551D24().Find(section->fn_80224618());
+}
+
 }  // namespace Event
 
 #endif  // EVENT_SEQUENCE_H

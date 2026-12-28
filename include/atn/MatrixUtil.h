@@ -511,6 +511,20 @@ inline void Matrix4x4::SetOrtho(float top, float bottom, float left, float right
     *this = result;
 }
 
+// Orthographic projection. The order of the limits is not the one of Matrix4x4::SetOrtho. The name is descriptive.
+inline Matrix4x4 OrthoMatrix(float left, float right, float top, float bottom, float nearClip, float farClip) {
+    Matrix4x4 result;
+    C_MTXOrtho(result.m, top, bottom, left, right, nearClip, farClip);
+    return result;
+}
+
+// The direction in which something with this rotation looks. The name is descriptive.
+inline Vector3 GetFront(const Vector3& rotation) {
+    Vector3 front(0.0f, 0.0f, 1.0f);
+    front.fn_80011410(RotMatrixY(rotation.y));
+    return front;
+}
+
 // Brings an angle into -180..180.
 inline float NormalizeDegree(float angle) {
     float result = fmod(angle, 360.0);
@@ -560,6 +574,18 @@ inline float NormalizeAngle(float angle) {
         angle += 2 * (float)M_PI;
     }
     return angle;
+}
+
+// The point of a segment that is the nearest one to another point. The name is descriptive.
+inline Vector3 GetNearestPoint(const Vector3& start, const Vector3& end, const Vector3& point) {
+    Vector3 direction = end - start;
+    float squareLength = direction.GetSquareLength();
+    if (fn_80011220(squareLength) < FLT_EPSILON) {
+        return start;
+    }
+    float rate = -direction.fn_801A03E8(start - point) / squareLength;
+    rate = (rate > 0.0f ? rate : 0.0f) < 1.0f ? (rate > 0.0f ? rate : 0.0f) : 1.0f;
+    return start + direction * rate;
 }
 
 // Point of the Catmull-Rom curve through the four points, between b and c. Weak at 0x8028AC70, name unknown.

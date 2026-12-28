@@ -11,13 +11,6 @@ using atn::Vector3;
 
 namespace Event {
 
-// The actor whose section runs the action.
-inline Actor* FindActor(Action* action) {
-    Section* section = action->fn_805381A4();
-    Sequence* sequence = action->fn_805381CC();
-    return sequence->fn_80551D24().Find(section->fn_80224618());
-}
-
 int BehaviorMoveTo::vfunc1(Action* action, int mode) {
     switch (mode) {
     case 0: {

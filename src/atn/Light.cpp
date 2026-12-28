@@ -49,12 +49,6 @@ void Light::fn_80079210(const Vector3& position, const Vector3& direction, float
     mUnk20 = GX_DA_MEDIUM;
 }
 
-// Value of a curve at a frame, without a key to start from.
-static inline float GetCurveValue(const MotionCurve& curve, float frame) {
-    short lastKey = 0;
-    return fn_8047202C(&curve, &lastKey, frame);
-}
-
 // Larger root of a * x * x + b * x + c = 0. The name is descriptive.
 static inline float SolveQuadratic(float a, float b, float c) {
     float b2 = b * b;

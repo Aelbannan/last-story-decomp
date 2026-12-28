@@ -27,6 +27,12 @@ public:
     SkillEffect* fn_8059B670(const db::SkillBase* skill, CharaTask* owner, CharaTask* target,
                              const atn::Vector3& position, const atn::Vector3& rotation, float scale,
                              const boost::function<void(SkillEffect*)>& callback);
+    // Without a callback. The place of the empty callback on the stack at 0x802F2864 and 0x802F8330 shows an inline
+    // function. The name is descriptive.
+    SkillEffect* Play(const db::SkillBase* skill, CharaTask* owner, CharaTask* target, const atn::Vector3& position,
+                      const atn::Vector3& rotation, float scale) {
+        return fn_8059B670(skill, owner, target, position, rotation, scale, 0);
+    }
     void fn_8059B8AC(const db::SkillBase* skill, CharaTask* owner, const atn::Vector3& position,
                      const atn::Vector3& rotation);
 

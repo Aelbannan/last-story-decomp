@@ -3315,6 +3315,115 @@ void BattleTask::fn_801018E4(const AttackInfo& info) {
     }
 }
 
+// Hit sound of a weapon without its own; some weapons keep the pitch. Inlined, the name is descriptive.
+inline void SetHitSe(int weapon, int& no, float& pitch) {
+    switch (weapon % 1000) {
+    case 595:
+        no = 5;
+        break;
+    case 597:
+        no = 10;
+        break;
+    case 599:
+        no = 6;
+        break;
+    case 600:
+        no = 9;
+        break;
+    case 601:
+        no = 13;
+        break;
+    case 602:
+        no = 12;
+        break;
+    case 603:
+        no = 11;
+        break;
+    case 606:
+    case 765:
+    case 766:
+    case 767:
+    case 768:
+    case 769:
+    case 770:
+    case 771:
+        no = 6;
+        break;
+    case 607:
+    case 772:
+    case 773:
+    case 774:
+    case 775:
+    case 776:
+    case 777:
+    case 778:
+        no = 13;
+        break;
+    case 608:
+    case 779:
+    case 780:
+    case 781:
+    case 782:
+    case 783:
+    case 784:
+    case 785:
+        no = 13;
+        break;
+    case 609:
+    case 786:
+    case 787:
+    case 788:
+    case 789:
+    case 790:
+    case 791:
+    case 792:
+        no = 14;
+        break;
+    case 611:
+    case 612:
+    case 613:
+    case 800:
+    case 801:
+    case 802:
+    case 803:
+    case 804:
+    case 805:
+    case 806:
+    case 807:
+    case 808:
+    case 809:
+    case 810:
+    case 811:
+    case 812:
+    case 813:
+    case 814:
+    case 815:
+    case 816:
+    case 817:
+    case 818:
+    case 819:
+    case 820:
+        no = 15;
+        break;
+    case 596:
+    case 598:
+    case 604:
+    case 605:
+    case 610:
+    case 793:
+    case 794:
+    case 795:
+    case 796:
+    case 797:
+    case 798:
+    case 799:
+        break;
+    default:
+        return;
+    }
+    pitch = 1.0f + (0.15f * (rand() % 1001 / 1000.0f) - 0.075f);
+}
+
 // 0x80101CDC
 void BattleTask::fn_80101CDC(const AttackInfo& info) {
     CharaTask* attacker = info.mAttacker;
@@ -3326,112 +3435,7 @@ void BattleTask::fn_80101CDC(const AttackInfo& info) {
             float pitch = 1.0f;
             const Arms* arms = GetAttackArms(attacker);
             if (arms != 0 && arms->mParam != 0) {
-                switch (arms->mParam->mNumber % 1000) {
-                case 595:
-                    no = 5;
-                    break;
-                case 597:
-                    no = 10;
-                    break;
-                case 599:
-                    no = 6;
-                    break;
-                case 600:
-                    no = 9;
-                    break;
-                case 601:
-                    no = 13;
-                    break;
-                case 602:
-                    no = 12;
-                    break;
-                case 603:
-                    no = 11;
-                    break;
-                case 606:
-                case 765:
-                case 766:
-                case 767:
-                case 768:
-                case 769:
-                case 770:
-                case 771:
-                    no = 6;
-                    break;
-                case 607:
-                case 772:
-                case 773:
-                case 774:
-                case 775:
-                case 776:
-                case 777:
-                case 778:
-                    no = 13;
-                    break;
-                case 608:
-                case 779:
-                case 780:
-                case 781:
-                case 782:
-                case 783:
-                case 784:
-                case 785:
-                    no = 13;
-                    break;
-                case 609:
-                case 786:
-                case 787:
-                case 788:
-                case 789:
-                case 790:
-                case 791:
-                case 792:
-                    no = 14;
-                    break;
-                case 611:
-                case 612:
-                case 613:
-                case 800:
-                case 801:
-                case 802:
-                case 803:
-                case 804:
-                case 805:
-                case 806:
-                case 807:
-                case 808:
-                case 809:
-                case 810:
-                case 811:
-                case 812:
-                case 813:
-                case 814:
-                case 815:
-                case 816:
-                case 817:
-                case 818:
-                case 819:
-                case 820:
-                    no = 15;
-                    break;
-                case 596:
-                case 598:
-                case 604:
-                case 605:
-                case 610:
-                case 793:
-                case 794:
-                case 795:
-                case 796:
-                case 797:
-                case 798:
-                case 799:
-                    break;
-                default:
-                    goto skipPitch;
-                }
-                pitch = 1.0f + (0.15f * (rand() % 1001 / 1000.0f) - 0.075f);
-            skipPitch:
+                SetHitSe(arms->mParam->mNumber, no, pitch);
                 if (attacker->mCharaId == 303706) {
                     no = 16;
                 }

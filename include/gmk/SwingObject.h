@@ -53,8 +53,6 @@ public:
               mAxis2(1),
               mUnk30(0.0f) {}
 
-        void UpdateAngles(const Swing& swing);
-        void UpdateWind(const Swing& swing);
         void Update(const Swing& swing);  // inlined in 0x803FEC54, 0x803FFF40 and 0x804003E0
 
         unsigned int mNodes[3];  // +0x00, CRCs of the names

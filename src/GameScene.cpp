@@ -2028,13 +2028,6 @@ void GameScene::fn_803CAED0(HideWall* wall, const gs::HidePointConnectCenter& co
     wall->mEndNo = connect.mTo + 1;
 }
 
-// Direction in which a character looks. Inlined in 0x803CB474, the name is descriptive.
-inline atn::Vector3 GetFront(const CharaTask* chara) {
-    atn::Vector3 front(0.0f, 0.0f, 1.0f);
-    front.fn_80011410(atn::RotMatrix('y', chara->mRotation.y));
-    return front;
-}
-
 int GameScene::fn_803CB044(HideWall* wall, const CharaTask* chara, int c, int d) const {
     atn::ColliEntry unused;  // not used in the game either, only its constructor is there
     atn::Vector3 front(0.0f, 0.0f, 1.0f);
@@ -2115,7 +2108,7 @@ int GameScene::fn_803CB474(HideWall* wall, const CharaTask* chara, int a, int b)
         atn::Vector3 direction = to.mPosition - from.mPosition;
         direction.fn_800F7FF0();
         atn::Vector3 normal = direction.CrossProduct(atn::Vector3(0.0f, 1.0f, 0.0f));
-        if (normal.fn_801A03E8(GetFront(chara)) < 0.70710677f) {
+        if (normal.fn_801A03E8(atn::GetFront(chara->mRotation)) < 0.70710677f) {
             continue;
         }
         fn_803CAED0(wall, connect);

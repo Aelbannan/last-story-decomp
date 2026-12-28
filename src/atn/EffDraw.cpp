@@ -43,15 +43,6 @@ static Vertex* sVertices;               // 0x8087F3A8
 static int sNextVertex;                 // 0x8087F3AC
 static int sVertexNum;                  // 0x8087F3B0, vertices of this frame
 
-static inline GXColor MakeGXColor(unsigned char r, unsigned char g, unsigned char b, unsigned char a) {
-    GXColor color;
-    color.r = r;
-    color.g = g;
-    color.b = b;
-    color.a = a;
-    return color;
-}
-
 extern "C" void fn_80234A8C(int stripNum, int modelNum, int screenNum, int vertexNum) {
     sStripMax = stripNum;
     sModelMax = modelNum;

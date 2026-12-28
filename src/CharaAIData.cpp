@@ -115,9 +115,6 @@ void CharaAIData::fn_8011C044(int action) {
     mPointMove.fn_8012539C();
 }
 
-// Is the character at its hide point?
-static inline bool HasUnkC48(const CharaTask* chara) { return chara->mUnk12A4_80 && chara->mUnkC48 != 0; }
-
 // 0x8011C074
 void CharaAIData::fn_8011C074(CharaTask* chara, int action) {
     fn_8011C044(action);
@@ -136,9 +133,9 @@ void CharaAIData::fn_8011C074(CharaTask* chara, int action) {
             }
             chara->fn_801539E0();
         }
-        if (!HasUnkC48(chara) && mUnkE2 == 6) {
+        if (!chara->HasUnkC48() && mUnkE2 == 6) {
             chara->fn_80153FA0();
-        } else if (HasUnkC48(chara) && mUnkE4 == 6 && mUnkE2 != 6) {
+        } else if (chara->HasUnkC48() && mUnkE4 == 6 && mUnkE2 != 6) {
             chara->fn_80154344();
         }
     } else if (!chara->mUnk12A7_40 && mUnkE2 == 6) {

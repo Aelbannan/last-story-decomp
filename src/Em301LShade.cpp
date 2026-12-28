@@ -30,15 +30,6 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-static inline atn::Color ToColor(GXColor color) {
-    atn::Color result;
-    result.r = color.r / 255.0f;
-    result.g = color.g / 255.0f;
-    result.b = color.b / 255.0f;
-    result.a = color.a / 255.0f;
-    return result;
-}
-
 inline void Em301LShade::SetAction(int mode) {
     mUnk14E8 = 0;
     mUnk590 = BattleTask::instance_->GetHitId();
@@ -370,39 +361,39 @@ void Em301LShade::LoopExecute() {
             mUnk1508 = 1;
         }
         // The color of the body moves to that of the magic: type 0 is red, type 1 green.
-        atn::Color color = ToColor(mModel.fn_80092954("em301_inner")->mUnk18);
+        atn::Color color = atn::Color(mModel.fn_80092954("em301_inner")->GetUnk18());
         int type = mUnk15E4;
         color.r = type == 0 ? MIN(1.0f, 0.02f + color.r) : MIN(0.05f, 0.005f + color.r);
         color.g = type == 0 ? MIN(0.5f, 0.01f + color.g) : MIN(0.2f, 0.01f + color.g);
         mModel.fn_80092954("em301_inner")->mUnk18 = atn::ToGXColor(color);
         mModel.fn_80092954("em301_inner")->mUnk1C = atn::ToGXColor(color * 0.5f);
-        color = ToColor(mModel.fn_80092954("em301_outer")->mUnk18);
+        color = atn::Color(mModel.fn_80092954("em301_outer")->GetUnk18());
         type = mUnk15E4;
         color.r = type == 0 ? MIN(1.0f, 0.02f + color.r) : MIN(0.05f, 0.005f + color.r);
         color.g = type == 0 ? MIN(0.5f, 0.01f + color.g) : MIN(0.2f, 0.01f + color.g);
         mModel.fn_80092954("em301_outer")->mUnk18 = atn::ToGXColor(color);
         mModel.fn_80092954("em301_outer")->mUnk1C = atn::ToGXColor(color * 0.5f);
     } else if (mActionMode == 2) {
-        atn::Color color = ToColor(mModel.fn_80092954("em301_inner")->mUnk18);
+        atn::Color color = atn::Color(mModel.fn_80092954("em301_inner")->GetUnk18());
         int type = mDeadType;
         color.r = type == 0 ? MIN(1.0f, 0.02f + color.r) : MIN(0.05f, 0.005f + color.r);
         color.g = type == 0 ? MIN(0.5f, 0.01f + color.g) : MIN(0.2f, 0.01f + color.g);
         mModel.fn_80092954("em301_inner")->mUnk18 = atn::ToGXColor(color);
         mModel.fn_80092954("em301_inner")->mUnk1C = atn::ToGXColor(color * 0.5f);
-        color = ToColor(mModel.fn_80092954("em301_outer")->mUnk18);
+        color = atn::Color(mModel.fn_80092954("em301_outer")->GetUnk18());
         type = mDeadType;
         color.r = type == 0 ? MIN(1.0f, 0.02f + color.r) : MIN(0.05f, 0.005f + color.r);
         color.g = type == 0 ? MIN(0.5f, 0.01f + color.g) : MIN(0.2f, 0.01f + color.g);
         mModel.fn_80092954("em301_outer")->mUnk18 = atn::ToGXColor(color);
         mModel.fn_80092954("em301_outer")->mUnk1C = atn::ToGXColor(color * 0.5f);
     } else {
-        atn::Color color = ToColor(mModel.fn_80092954("em301_inner")->mUnk18);
+        atn::Color color = atn::Color(mModel.fn_80092954("em301_inner")->GetUnk18());
         int type = mUnk15E4;
         color.r = type == 0 ? MAX(0.0f, color.r - 0.02f) : MAX(0.0f, color.r - 0.005f);
         color.g = type == 0 ? MAX(0.0f, color.g - 0.01f) : MAX(0.0f, color.g - 0.01f);
         mModel.fn_80092954("em301_inner")->mUnk18 = atn::ToGXColor(color);
         mModel.fn_80092954("em301_inner")->mUnk1C = atn::ToGXColor(color * 0.5f);
-        color = ToColor(mModel.fn_80092954("em301_outer")->mUnk18);
+        color = atn::Color(mModel.fn_80092954("em301_outer")->GetUnk18());
         type = mUnk15E4;
         color.r = type == 0 ? MAX(0.0f, color.r - 0.02f) : MAX(0.0f, color.r - 0.005f);
         color.g = type == 0 ? MAX(0.0f, color.g - 0.01f) : MAX(0.0f, color.g - 0.01f);

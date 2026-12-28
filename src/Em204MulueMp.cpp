@@ -11,6 +11,7 @@
 #include "GimmickCommon.h"
 #include "MP/Manager2.h"
 #include "PlayerManager.h"
+#include "Random.h"
 #include "Event/CommonData.h"
 #include "atn/ColliBase.h"
 #include "atn/Csv.h"
@@ -45,24 +46,6 @@ static MaterialColor sMaterialColors[6] = {
      atn::Color(0.39f, 0.59f, 1.0f, 1.0f)},
 };
 
-static inline void Rotate(atn::Vector3& v, char axis, float angle) {
-    atn::Matrix3x4 matrix;
-    PSMTXRotRad(matrix.m, axis, angle);
-    v.fn_80011410(matrix);
-}
-
-static inline float Random(float min, float max) {
-    return (max - min) * (rand() / 32767.0f) + min;
-}
-
-static inline void SetEnable(atn::ColliBase& colli, int enable) {
-    if (enable) {
-        colli.SetFlags(1);
-    } else {
-        colli.ClearFlags(1);
-    }
-}
-
 static inline void ChangeBattleBgm() {
     if (GameBgm::instance_ != 0) {
         GameBgm::instance_->ChangeBgm(2232, 1.0f, 15, 1, 0);
@@ -70,11 +53,11 @@ static inline void ChangeBattleBgm() {
 }
 
 inline void Em204MulueMp::SetCapsuleEnable(int enable) {
-    SetEnable(mUnk1698, enable);
-    SetEnable(mUnk16F0, enable);
-    SetEnable(mUnk1748, enable);
-    SetEnable(mUnk17A0, enable);
-    SetEnable(mUnk17F8, enable);
+    mUnk1698.SetFlag(1, enable);
+    mUnk16F0.SetFlag(1, enable);
+    mUnk1748.SetFlag(1, enable);
+    mUnk17A0.SetFlag(1, enable);
+    mUnk17F8.SetFlag(1, enable);
 }
 
 inline void Em204MulueMp::StartMotion(int motionNo, int loop, float speed) {
@@ -738,8 +721,8 @@ void Em204MulueMp::fn_802B596C() {
                 BattleTask::instance_->Throw(this, mSpinIceID, position, direction, 0, 0, 0, 0.0f, 1.0f);
             } else {
                 atn::Vector3 direction(0.0f, -1.0f, 2.0f);
-                Rotate(direction, 'y', 2.0f * (float)M_PI / 10.0f * mUnk14E0);
-                Rotate(direction, 'x', Random(-1.5f * (float)M_PI / 100.0f, 1.5f * (float)M_PI / 100.0f));
+                direction.fn_80011410(atn::RotMatrix('y', 2.0f * (float)M_PI / 10.0f * mUnk14E0));
+                direction.fn_80011410(atn::RotMatrix('x', GetRandomFloat(-1.5f * (float)M_PI / 100.0f, 1.5f * (float)M_PI / 100.0f)));
                 direction.fn_800F7FF0();
                 BattleTask::instance_->Throw(this, mSpinIceWeakID, position, direction, 0, 0, 0, 0.0f, 1.0f);
             }
@@ -846,8 +829,8 @@ void Em204MulueMp::fn_802B6104() {
                                                  0, 0, 0.0f, 1.0f);
                 } else {
                     atn::Vector3 direction(0.0f, -1.0f, 2.0f);
-                    Rotate(direction, 'y', 2.0f * (float)M_PI / 10.0f * mUnk14E0);
-                    Rotate(direction, 'x', Random(-1.5f * (float)M_PI / 100.0f, 1.5f * (float)M_PI / 100.0f));
+                    direction.fn_80011410(atn::RotMatrix('y', 2.0f * (float)M_PI / 10.0f * mUnk14E0));
+                    direction.fn_80011410(atn::RotMatrix('x', GetRandomFloat(-1.5f * (float)M_PI / 100.0f, 1.5f * (float)M_PI / 100.0f)));
                     direction.fn_800F7FF0();
                     BattleTask::instance_->Throw(this, mUnk1518 == 1 ? mSpinFrareWeakID : mSpinIceWeakID, position,
                                                  direction, 0, 0, 0, 0.0f, 1.0f);
@@ -883,7 +866,7 @@ void Em204MulueMp::vfunc57() {
         mUnk1434 = 55;
         if (mModel.GetMotionNo(0) == 46 && mModel.GetMotionFrame(0) < 70.0f) {
             atn::Vector3 move(0.0f, 0.0f, -35.0f / mModel.GetMotionEndFrame(0));
-            Rotate(move, 'y', mRotation.y);
+            move.fn_80011410(atn::RotMatrix('y', mRotation.y));
             mPosition += move;
         }
     }

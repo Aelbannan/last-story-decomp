@@ -81,6 +81,26 @@ public:
     float a;  // +0x0C
 };
 
+// The names of these two are descriptive.
+inline GXColor MakeGXColor(unsigned char r, unsigned char g, unsigned char b, unsigned char a) {
+    GXColor color;
+    color.r = r;
+    color.g = g;
+    color.b = b;
+    color.a = a;
+    return color;
+}
+
+// From 0xAARRGGBB.
+inline GXColor ArgbToGXColor(unsigned int argb) {
+    GXColor color;
+    color.r = argb >> 16;
+    color.g = argb >> 8;
+    color.b = argb;
+    color.a = argb >> 24;
+    return color;
+}
+
 }  // namespace atn
 
 #endif  // ATN_COLOR_H

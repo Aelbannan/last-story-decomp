@@ -59,19 +59,12 @@ void Layer2D::vfunc3(RenderNode* list) {
     }
 }
 
-// Orthographic projection; the name is descriptive.
-static inline Matrix4x4 MakeOrthoMatrix(float left, float right, float top, float bottom, float near, float far) {
-    Matrix4x4 matrix;
-    C_MTXOrtho(matrix.m, top, bottom, left, right, near, far);
-    return matrix;
-}
-
 void Layer2D::vfunc5() {
     GraphicsDevice* device = GraphicsDevice::instance_;
     device->SetDefaultState();
     Matrix4x4 projection;
     float farClip = -100.0f;
-    projection = MakeOrthoMatrix(0.0f, device->GetWidth(), 0.0f, device->GetHeight(), 0.0f, farClip);
+    projection = OrthoMatrix(0.0f, device->GetWidth(), 0.0f, device->GetHeight(), 0.0f, farClip);
     device->SetProjectionMatrixOrtho(projection);
     device->SetRenderState(STATE_TYPE_6, 0);
     device->SetRenderState(STATE_TYPE_8, 0);

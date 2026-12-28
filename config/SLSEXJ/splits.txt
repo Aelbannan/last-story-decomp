@@ -123,8 +123,8 @@ atn/Camera.cpp:
 
 atn/ColliList.cpp:
 	.text       start:0x8004C9B4 end:0x8004F45C
-	.rodata     start:0x80731038 end:0x80731048
-	.sbss       start:0x8087EE98 end:0x8087EEA0
+	.rodata     start:0x80731038 end:0x80731041
+	.sbss       start:0x8087EE98 end:0x8087EE9C
 	.sdata2     start:0x808808D0 end:0x80880930
 
 atn/Frustum.cpp:
@@ -497,11 +497,11 @@ atn/RenderConfig.cpp:
 
 atn/RenderManager.cpp:
 	.text       start:0x800BC438 end:0x800C16C0
-	.rodata     start:0x807336A8 end:0x807337A8
+	.rodata     start:0x807336A8 end:0x807337A4
 	.data       start:0x807791E0 end:0x807792C0
 	.sdata      start:0x8087D8F8 end:0x8087D918
-	.sbss       start:0x8087EFB0 end:0x8087EFC0
-	.sdata2     start:0x80881088 end:0x808810D0
+	.sbss       start:0x8087EFB0 end:0x8087EFBC
+	.sdata2     start:0x80881088 end:0x808810CC
 
 atn/Scene.cpp:
 	.text       start:0x800C16C0 end:0x800C3094
@@ -2155,8 +2155,8 @@ GameEventScript.cpp:
 	.rodata     start:0x8074E440 end:0x8074FB78
 	.data       start:0x8078A780 end:0x8078B3A0
 	.sdata      start:0x8087DD38 end:0x8087DD60
-	.sbss       start:0x8087F450 end:0x8087F458
-	.sdata2     start:0x80885AD0 end:0x80885C00
+	.sbss       start:0x8087F450 end:0x8087F451
+	.sdata2     start:0x80885AD0 end:0x80885BFC
 
 GameLoadTask.cpp:
 	.text       start:0x803B27F8 end:0x803B33F8

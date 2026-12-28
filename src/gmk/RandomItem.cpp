@@ -28,28 +28,12 @@
 #include "db/MapTable.h"
 #include "db/RandomItemTable.h"
 #include "db/TreasureTable.h"
+#include "gmk/Visibility.h"
 
 // Functions that are not decompiled yet, called through their current symbols.
 namespace gmk {
 
 static const char* const SE_NAMES[] = {"SE_UICOM_011", "SE_UICOM_008"};
-
-static inline float GetDistance(const atn::Vector3& a, const atn::Vector3& b) { return (a - b).fn_8000D3A4(); }
-
-// Is there nothing between the point and the sphere?
-static inline bool IsVisible(const atn::Vector3& start, const atn::Vector3& end, float radius) {
-    atn::ColliSegment line;
-    line.mStart = start;
-    line.mEnd = end;
-    float length = GetDistance(line.mEnd, line.mStart);
-    if (!(atn::fn_80011220(length) < FLT_EPSILON)) {
-        line.mEnd -= line.mStart;
-        line.mEnd.fn_800F7FF0();
-        line.mEnd *= length - radius;
-        line.mEnd += line.mStart;
-    }
-    return lbl_8087EE98->fn_8004ECC0(0, line.mStart, line.mEnd, 0x80000010, 0, 0) == 0;
-}
 
 // Does the camera show what the player looks at?
 static inline bool CanCatch(const GameCamera& camera) {
@@ -303,7 +287,7 @@ void RandomItem::fn_804348C4() {
             target.mCenter = mUnk154;
             target.mRadius = mUnk120;
             atn::Sphere sphere = target;
-            float distance = GetDistance(sphere.mCenter, camera.mCamera.GetPosition());
+            float distance = sphere.mCenter.GetDistance(camera.mCamera.GetPosition());
             atn::Vector3 corner0(-target.mRadius, -target.mRadius, 0.0f);
             atn::Vector3 corner1(target.mRadius, target.mRadius, 0.0f);
             atn::Matrix3x4 matrix = atn::GetRotationMatrix(camera.mCamera.mInverseViewMtx);

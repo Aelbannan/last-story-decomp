@@ -31,44 +31,17 @@ inline float fn_805523E0(const atn::Vector3& a, const atn::Vector3& b) {
     return (b - a).fn_8000D3A4();
 }
 
-// Inlined in Clamp; the names are descriptive.
-template <typename T>
-inline T Min(T a, T b) {
-    return a <= b ? a : b;
-}
-template <typename T>
-inline T Max(T a, T b) {
-    return a >= b ? a : b;
-}
 // Limits a value. The instance for float is weak at 0x80552434, behind the other weak functions of 0x80551198: a template.
 // The names are descriptive.
 template <typename T>
 inline T Clamp(T value, T min, T max) {
-    return Max(min, Min(max, value));
+    return atn::Max(min, atn::Min(max, value));
 }
 
 // The names of these are descriptive.
 static inline float RandomRange(float range) {
     float value = 2.0f * range * (rand() / 32767.0f);
     return value - range;
-}
-
-// 0xAARRGGBB
-static inline unsigned int ToArgb(const atn::Color& color) {
-    unsigned int red = atn::Color::ToByte(color.r);
-    unsigned int green = atn::Color::ToByte(color.g);
-    unsigned int blue = atn::Color::ToByte(color.b);
-    unsigned int alpha = atn::Color::ToByte(color.a);
-    return (alpha << 24) | (red << 16) | (green << 8) | blue;
-}
-
-static inline atn::Color ToColor(GXColor color) {
-    atn::Color result;
-    result.r = color.r / 255.0f;
-    result.g = color.g / 255.0f;
-    result.b = color.b / 255.0f;
-    result.a = color.a / 255.0f;
-    return result;
 }
 
 // Frames until the fade in of an action is over.
@@ -1405,9 +1378,9 @@ int ActionActorMaterial::vfunc0(Action* action) {
             goal.b = action->GetParamFloat(5);
             atn::Color from = actor->GetLastColor(materialNo);
             float frame = action->fn_805381CC()->GetUnk198();
-            atn::Color color = ToColor(model->GetMaterialVariation(chunk->mMaterialNames[materialNo])->mUnk18);
-            atn::Color color1C = ToColor(model->GetMaterialVariation(chunk->mMaterialNames[materialNo])->mUnk1C);
-            atn::Color color20 = ToColor(model->GetMaterialVariation(chunk->mMaterialNames[materialNo])->mUnk20);
+            atn::Color color = atn::Color(model->GetMaterialVariation(chunk->mMaterialNames[materialNo])->GetUnk18());
+            atn::Color color1C = atn::Color(model->GetMaterialVariation(chunk->mMaterialNames[materialNo])->GetUnk1C());
+            atn::Color color20 = atn::Color(model->GetMaterialVariation(chunk->mMaterialNames[materialNo])->GetUnk20());
             float rate = 1.0f;
             if (frame <= start + fadeIn && fadeIn >= 1) {
                 float rest = GetFadeInRest(action);
@@ -1480,8 +1453,8 @@ int ActionActorMaterial::vfunc1(Action* action, int mode) {
                 color.r = action->GetParamFloat(3);
                 color.g = action->GetParamFloat(4);
                 color.b = action->GetParamFloat(5);
-                model->fn_80094958(chunk->mMaterialNames[materialNo], color, ToColor(material->mUnk20),
-                            ToColor(material->mUnk1C));
+                model->fn_80094958(chunk->mMaterialNames[materialNo], color, atn::Color(material->GetUnk20()),
+                            atn::Color(material->GetUnk1C()));
             }
         }
         break;
@@ -1499,22 +1472,22 @@ int ActionActorMaterial::vfunc1(Action* action, int mode) {
             int isReset = 0;
             if (action->GetParamInt(6) != 0) {
                 atn::Color color = actor->GetLastColor(materialNo);
-                model->fn_80094958(chunk->mMaterialNames[materialNo], color, ToColor(material->mUnk20),
-                            ToColor(material->mUnk1C));
+                model->fn_80094958(chunk->mMaterialNames[materialNo], color, atn::Color(material->GetUnk20()),
+                            atn::Color(material->GetUnk1C()));
                 model->SetMaterialVisible(chunk->mMaterialNames[materialNo], actor->mUnk17C[materialNo]);
                 isReset = 1;
             }
             if (action->GetParamInt(7) != 0) {
                 atn::Color color = actor->GetFirstColor(materialNo);
-                model->fn_80094958(chunk->mMaterialNames[materialNo], color, ToColor(material->mUnk20),
-                            ToColor(material->mUnk1C));
+                model->fn_80094958(chunk->mMaterialNames[materialNo], color, atn::Color(material->GetUnk20()),
+                            atn::Color(material->GetUnk1C()));
                 model->SetMaterialVisible(chunk->mMaterialNames[materialNo], actor->mUnk164[materialNo]);
                 actor->mUnk170[materialNo] = atn::Color(color);
-                actor->mUnk17C[materialNo] = ToArgb(color);
+                actor->mUnk17C[materialNo] = color.ToArgb();
                 isReset = 1;
             }
             if (!isReset) {
-                atn::Color color = ToColor(model->GetMaterialVariation(chunk->mMaterialNames[materialNo])->mUnk18);
+                atn::Color color = atn::Color(model->GetMaterialVariation(chunk->mMaterialNames[materialNo])->GetUnk18());
                 int visible = model->IsMaterialVisible(atn::crc32(chunk->mMaterialNames[materialNo]));
                 actor->mUnk170[materialNo] = atn::Color(color);
                 actor->mUnk17C[materialNo] = visible;

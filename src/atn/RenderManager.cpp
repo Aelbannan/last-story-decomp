@@ -245,18 +245,18 @@ void DrawSafeArea(float sizeX, float sizeY, unsigned int color) {
 }
 
 inline void RenderManager::CalcTextureMatrices() {
-    mUnk800 = fn_800D5F68(1, -1, -1, 0);
+    mTextureMatrices[2] = fn_800D5F68(1, -1, -1, 0);
     if (mUnk554 != 0) {
         Matrix3x4 inverse = mCamera.mInverseViewMtx;
         inverse.fn_8010F668();
         Matrix3x4 view = mUnk558.mViewMtx;
         view.fn_8010F668();
-        mUnk800 = mUnk800 * (view * inverse);
+        mTextureMatrices[2] = mTextureMatrices[2] * (view * inverse);
     }
-    mUnk7A0 = fn_800D5F68(2, -1, -1, 0);
-    mUnk7D0 = fn_800D5F68(3, -1, -1, 0);
-    mUnk830 = fn_800D5F68(4, -1, -1, 0);
-    mUnk860.SetIdentity();
+    mTextureMatrices[0] = fn_800D5F68(2, -1, -1, 0);
+    mTextureMatrices[1] = fn_800D5F68(3, -1, -1, 0);
+    mTextureMatrices[3] = fn_800D5F68(4, -1, -1, 0);
+    mTextureMatrices[4].SetIdentity();
 }
 
 // 0x800BECF0 and 0x800BEDA8: sort the keys of a layer, one byte after the other. Templates: the game has them between
@@ -438,16 +438,6 @@ void RenderManager::fn_800BFC18(float x, float y, Color color) {
     fn_800BFCB4(x, y, color, width, height);
 }
 
-static inline GXColor ArgbToGXColor(const Color& color) {
-    unsigned int argb = color.ToArgb();
-    GXColor result;
-    result.r = argb >> 16;
-    result.g = argb >> 8;
-    result.b = argb;
-    result.a = argb >> 24;
-    return result;
-}
-
 void RenderManager::fn_800BFCB4(float x, float y, Color topLeft, Color topRight, Color bottomLeft, Color bottomRight,
                                 int width, int height) {
     static float farClip = -16777215.0f;
@@ -463,10 +453,10 @@ void RenderManager::fn_800BFCB4(float x, float y, Color topLeft, Color topRight,
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
     GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-    GXColor color0 = ArgbToGXColor(topLeft);
-    GXColor color1 = ArgbToGXColor(topRight);
-    GXColor color2 = ArgbToGXColor(bottomLeft);
-    GXColor color3 = ArgbToGXColor(bottomRight);
+    GXColor color0 = ArgbToGXColor(topLeft.ToArgb());
+    GXColor color1 = ArgbToGXColor(topRight.ToArgb());
+    GXColor color2 = ArgbToGXColor(bottomLeft.ToArgb());
+    GXColor color3 = ArgbToGXColor(bottomRight.ToArgb());
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
@@ -567,18 +557,18 @@ void RenderManager::fn_800C08B0() {
 Matrix3x4 RenderManager::fn_800C0900(int kind, int cameraNo, int arg2, const Sphere* sphere) const {
     switch (kind) {
     case 1:
-        return mUnk800;
+        return mTextureMatrices[2];
     case 2:
-        return mUnk7A0;
+        return mTextureMatrices[0];
     case 3:
-        return mUnk7D0;
+        return mTextureMatrices[1];
     case 4:
         if (cameraNo <= 0) {
-            return mUnk830;
+            return mTextureMatrices[3];
         }
         return fn_800D5F68(4, cameraNo, arg2, sphere);
     }
-    return mUnk860;
+    return mTextureMatrices[4];
 }
 
 int RenderManager::fn_800C0A50(const AABB& box) const {

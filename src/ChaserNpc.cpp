@@ -19,14 +19,6 @@
 #include "atn/StringUtil.h"
 #include "gs/NpcSetPoint.h"
 
-// Functions without a declaration in the shared headers; the names are unknown.
-static inline void PlayMotion(atn::Model& model, int motionNo, int loop, float speed) {
-    model.SetUnk34C(1);
-    model.SetUnk20(0, 1.0f);
-    model.SetMotion(0, motionNo, 0.0f, loop, 0, 0.1f, 1);
-    model.SetMotionSpeed(0, speed);
-}
-
 ChaserNpc* ChaserNpc::sInstance;
 
 ChaserNpc* ChaserNpc::GetInstance() {
@@ -230,7 +222,7 @@ void ChaserNpc::SetState(int state) {
         }
         break;
     case 1:
-        PlayMotion(mModel, 0x8B, 1, 1.0f);
+        mModel.PlayMotion(0x8B, 1, 1.0f);
         break;
     case 4: {
         PlayerManager::instance_->GetHead()->fn_8014C228();

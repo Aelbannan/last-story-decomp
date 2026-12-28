@@ -24,11 +24,6 @@
 
 static const float PI = 3.1415927f;
 
-// Is condition 19 or 24 set.
-inline bool Em202MothersSpider::IsGuardDisabled() const {
-    return mStatus.fn_80267B30();
-}
-
 Em202MothersSpider::Em202MothersSpider(atn::Task* parent, const gs::NpcSetPoint* point)
     : Em202ForestSpider(parent, point), mUnk1968(0), mUnk19A8(0.05f), mUnk19AC(5), mUnk19B0(300) {
     mUnk199C = 0;
@@ -281,7 +276,7 @@ void Em202MothersSpider::Damaged(AttackInfo& info, int a) {
         info.mUnk90 = 0;
         return;
     }
-    if (!IsGuardDisabled() && mActionMode != 17) {
+    if (!mStatus.fn_80267B30() && mActionMode != 17) {
         if (mActionMode != 6) {
             info.mUnk10 = lbl_807C7030;
         }

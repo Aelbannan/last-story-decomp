@@ -28,11 +28,6 @@ static atn::Vector3 sPointPositions[6];
 // Sounds of the needle attack: charge and shot. The third one is not used here. The name is descriptive.
 static const char* const NEEDLE_SE[3] = {"SE_EM202_008", "SE_EM202_002", "SE_DG001_014"};
 
-// Is condition 19 or 24 set.
-inline bool Em202_01_BSpider::IsGuardDisabled() const {
-    return mStatus.fn_80267B30();
-}
-
 inline void Em202_01_BSpider::ResetAction() {
     mUnk14B4 = 0;
     mUnk590 = BattleTask::instance_->GetHitId();
@@ -226,7 +221,7 @@ void Em202_01_BSpider::LoopExecute() {
 
 void Em202_01_BSpider::Draw() {
     atn::Color color(1.0f, 1.0f, 1.0f, 1.0f);
-    if (IsGuardDisabled()) {
+    if (mStatus.fn_80267B30()) {
         color = lbl_807C8398;
     }
     mUnk14F0 = Lerp(mUnk14F0, color, 0.15f);
@@ -239,7 +234,7 @@ void Em202_01_BSpider::Damaged(AttackInfo& info, int a) {
     if (mActionMode >= 9 && mActionMode <= 10) {
         info.mUnk10 = lbl_807C7030;
     }
-    if (!IsGuardDisabled() && mActionMode != 13 && info.mSkill->mType != 1) {
+    if (!mStatus.fn_80267B30() && mActionMode != 13 && info.mSkill->mType != 1) {
         bool guard = false;
         float dot = (info.mUnk1C - mPosition).fn_801A03E8(fn_8014052C());
         // The angle is in degrees here, but cos takes radians.
@@ -368,7 +363,7 @@ void Em202_01_BSpider::GetPartyCenter(atn::Vector3& position) {
     position = lbl_807C7030;
     position = PlayerManager::instance_->GetHead()->mPosition;
     for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
-        if ((chara->mStatus.mUnk0C & 0x20) != 0x20) {
+        if (!chara->IsUnkI()) {
             count++;
             position += chara->mPosition;
         }

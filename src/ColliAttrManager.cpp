@@ -21,10 +21,6 @@ static const char* const sideNames[] = {"", "_L", "_R"};
 
 ColliAttrManager* ColliAttrManager::instance_;
 
-static inline const atn::Scene* GetModelScene(const atn::ModelBase& model) {
-    return model.mScene == 0 ? atn::RenderManager::instance_->mScene : model.mScene;
-}
-
 static inline void PlayEffFile(const atn::Task* owner, const atn::EffFile& eff, const atn::Vector3& position,
                                const atn::Vector3& rotation, float scale, const atn::Color& color) {
     atn::eff::nbEffGroup(owner, 0);
@@ -155,7 +151,7 @@ void ColliAttrManager::PlayEff(int effNo, const CharaTask* chara, int useNode, u
     }
     position = result.mPosition + offset;
     if (attrId == 20 || attrId == 21) {
-        position.y = -GetModelScene(chara->mModel)->mUnk154.mDistance * GetModelScene(chara->mModel)->mUnk154.mNormal.y + 0.01f;
+        position.y = -chara->mModel.GetScene()->mUnk154.mDistance * chara->mModel.GetScene()->mUnk154.mNormal.y + 0.01f;
     }
     if (attrId == 31) {
         position.y += 1.0f;

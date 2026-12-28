@@ -18,12 +18,6 @@ void LoadScene::VFunc01() {
     }
 }
 
-// Value of a curve at a frame, without a key to start from.
-static inline float GetCurveValue(const MotionCurve& curve, float frame) {
-    short lastKey = 0;
-    return fn_8047202C(&curve, &lastKey, frame);
-}
-
 void LoadScene::fn_804778DC(const SceneChunk* chunk) {
     mCameras.Create(chunk->mCameraNum);
     for (int i = 0; i < chunk->mCameraNum; i++) {

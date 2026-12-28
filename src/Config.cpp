@@ -16,22 +16,6 @@ static const char* const sAreaNames[10] = {"SP", "HM", "GG", "LZ", "UD", "GI", "
 // Damage factor by level difference (0x80738258).
 static const float sLvBonusDamage[11] = {0.8f, 0.8f, 0.8f, 0.8f, 0.8f, 1.0f, 1.2f, 1.25f, 1.25f, 1.3f, 2.0f};
 
-static inline unsigned int ToByte(float value) {
-    if (value >= 1.0f) {
-        return 255;
-    }
-    return value <= 0.0f ? 0 : (unsigned int)(255.0f * value + 0.5f);
-}
-
-// 0xAARRGGBB
-static inline unsigned int ToArgb(const atn::Color& color) {
-    unsigned int r = ToByte(color.r);
-    unsigned int g = ToByte(color.g);
-    unsigned int b = ToByte(color.b);
-    unsigned int a = ToByte(color.a);
-    return (a << 24) | (r << 16) | (g << 8) | b;
-}
-
 Config::SteeringConfig::SteeringConfig()
     : mUnk00(1),
       mUnk04(0),
@@ -373,9 +357,9 @@ Config::Config()
     mHate.mHateRatioDown = 1;
     mHate.mHateLineFadeout = 0;
     mHate.mLineColorNormal = 0xFFFFFFFF;
-    mHate.mLineColorSword = ToArgb(atn::Color(1.0f, 0.85f, 0.2f, 1.0f));
-    mHate.mLineColorArcher = ToArgb(atn::Color(0.77f, 0.31f, 0.98f, 1.0f));
-    mHate.mLineColorMagic = ToArgb(atn::Color(0.9f, 0.18f, 0.18f, 1.0f));
+    mHate.mLineColorSword = atn::Color(1.0f, 0.85f, 0.2f, 1.0f).ToArgb();
+    mHate.mLineColorArcher = atn::Color(0.77f, 0.31f, 0.98f, 1.0f).ToArgb();
+    mHate.mLineColorMagic = atn::Color(0.9f, 0.18f, 0.18f, 1.0f).ToArgb();
     mHate.mPlayerMinusHate = 40;
     mHate.mIgnoreLongHateEnabled = 1;
     memset(mHate.mIgnoreLongHateValue, 0, sizeof(mHate.mIgnoreLongHateValue));

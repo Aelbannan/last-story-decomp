@@ -1749,12 +1749,6 @@ static bool IsFallingPerson(const CharaTask* chara) {
     return false;
 }
 
-// The change of mUnk6B8 in one frame. Inlined in the functions that move the character, the name is descriptive.
-static atn::Vector3 GetBrake(const atn::Vector3& push, float step) {
-    return atn::Vector3(push.x * MIN(1.0f, (1.0f - 0.8f) * step), push.y * MIN(1.0f, (1.0f - 0.8f) * step),
-                        push.z * MIN(1.0f, (1.0f - 0.8f) * step));
-}
-
 void CharaTask::fn_8013CB68(float a, const atn::Vector3& direction, float moveSpeed, int b) {
     if (mCtrlMode == 6 && mUnk560 == 2) {
         mUnk54C &= ~0x180;
@@ -4626,11 +4620,6 @@ void CharaTask::fn_8014C468() {
     }
 }
 
-// 0x8014C540
-static const atn::Scene* GetModelScene(const atn::ModelBase& model) {
-    return model.mScene == 0 ? atn::RenderManager::instance_->mScene : model.mScene;
-}
-
 void CharaTask::fn_8014C540() {
     if (GameTask::instance_ != 0 && GameTask::instance_->mUnk56D4 == 0 && GameTask::instance_->mUnk54E4 != 8) {
         mStatus.fn_8012E540();
@@ -4711,7 +4700,7 @@ void CharaTask::fn_8014C540() {
     }
     if (mUnk12A8_10) {
         atn::Vector3 position = mPosition;
-        position.y = -GetModelScene(mModel)->mUnk154.mDistance * GetModelScene(mModel)->mUnk154.mNormal.y + 0.01f;
+        position.y = -mModel.GetScene()->mUnk154.mDistance * mModel.GetScene()->mUnk154.mNormal.y + 0.01f;
         mUnkF20 = atn::TransMatrix(position);
         mUnkF20.RotateYXZ(mRotation);
         if (!water) {
@@ -4720,7 +4709,7 @@ void CharaTask::fn_8014C540() {
         }
     } else if (water) {
         atn::Vector3 position = mPosition;
-        position.y = -GetModelScene(mModel)->mUnk154.mDistance * GetModelScene(mModel)->mUnk154.mNormal.y + 0.01f;
+        position.y = -mModel.GetScene()->mUnk154.mDistance * mModel.GetScene()->mUnk154.mNormal.y + 0.01f;
         mUnkF20 = atn::TransMatrix(position);
         mUnkF20.RotateYXZ(mRotation);
         atn::RenderManager* render = atn::RenderManager::instance_;

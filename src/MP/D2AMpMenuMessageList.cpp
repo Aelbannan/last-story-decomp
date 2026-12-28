@@ -147,15 +147,6 @@ void D2AMpMenuMessageList::LoopExecute() {
     }
 }
 
-// Keys of the menu, 0 without a pad; the names are descriptive.
-static inline int IsPress(atn::Pad::Key key) {
-    return atn::Pad::instance_ != 0 ? atn::Pad::instance_->Press(atn::Pad::PORT_0, key) : 0;
-}
-
-static inline bool IsRepeat(atn::Pad::Key key) {
-    return atn::Pad::instance_ != 0 ? atn::Pad::instance_->Repeat(atn::Pad::PORT_0, key) : 0;
-}
-
 // The stick moves the player during a match, so it counts only in the lobby.
 static inline bool IsStickEnabled() {
     return GameTask::instance_ == 0;
@@ -164,13 +155,13 @@ static inline bool IsStickEnabled() {
 static inline bool IsRepeatStick(atn::Pad::Key key) {
     bool result = IsStickEnabled();
     if (result) {
-        result = IsRepeat(key);
+        result = atn::Pad::IsRepeat(key);
     }
     return result;
 }
 
 static inline bool IsRepeatUp() {
-    bool result = IsRepeat(atn::Pad::KEY_0);
+    bool result = atn::Pad::IsRepeat(atn::Pad::KEY_0);
     if (!result) {
         result = IsRepeatStick(atn::Pad::KEY_26);
     }
@@ -178,7 +169,7 @@ static inline bool IsRepeatUp() {
 }
 
 static inline bool IsRepeatDown() {
-    bool result = IsRepeat(atn::Pad::KEY_1);
+    bool result = atn::Pad::IsRepeat(atn::Pad::KEY_1);
     if (!result) {
         result = IsRepeatStick(atn::Pad::KEY_25);
     }
@@ -186,7 +177,7 @@ static inline bool IsRepeatDown() {
 }
 
 static inline bool IsRepeatLeft() {
-    bool result = IsRepeat(atn::Pad::KEY_2);
+    bool result = atn::Pad::IsRepeat(atn::Pad::KEY_2);
     if (!result) {
         result = IsRepeatStick(atn::Pad::KEY_23);
     }
@@ -194,7 +185,7 @@ static inline bool IsRepeatLeft() {
 }
 
 static inline bool IsRepeatRight() {
-    bool result = IsRepeat(atn::Pad::KEY_3);
+    bool result = atn::Pad::IsRepeat(atn::Pad::KEY_3);
     if (!result) {
         result = IsRepeatStick(atn::Pad::KEY_24);
     }
@@ -233,11 +224,11 @@ int D2AMpMenuMessageList::fn_804C4150(int count) {
         fn_80117228(3);
         mScrollTimer = 0.0f;
     }
-    if (IsPress(atn::Pad::KEY_4)) {
+    if (atn::Pad::IsPress(atn::Pad::KEY_4)) {
         fn_80117228(1);
         Config::instance_->GetKeyInput().fn_80124BFC(atn::Pad::KEY_4, 1);
         result = 1;
-    } else if (IsPress(atn::Pad::KEY_5)) {
+    } else if (atn::Pad::IsPress(atn::Pad::KEY_5)) {
         fn_80117228(2);
         Config::instance_->GetKeyInput().fn_80124BFC(atn::Pad::KEY_5, 1);
         result = 2;

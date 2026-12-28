@@ -32,10 +32,6 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-static inline float Cross(const atn::Vector2& a, const atn::Vector2& b) {
-    return a.x * b.y - a.y * b.x;
-}
-
 // Rotation around y, then x, then z; atn::SetEuler has the other order.
 static inline void SetEulerYXZ(atn::Matrix3x4& result, const atn::Vector3& rotation) {
     result.SetIdentity();
@@ -1465,10 +1461,10 @@ bool Em309Ghoul::fn_80304B40() {
     }
     target.Set(player->mPosition.x, player->mPosition.z);
     for (int i = 0; i < 2; i++) {
-        if (Cross(mUnk1638[i][1] - mUnk1638[i][0], target - mUnk1638[i][0]) *
-                    Cross(mUnk1638[i][1] - mUnk1638[i][0], own - mUnk1638[i][0]) <
+        if ((mUnk1638[i][1] - mUnk1638[i][0]).Cross(target - mUnk1638[i][0]) *
+                    (mUnk1638[i][1] - mUnk1638[i][0]).Cross(own - mUnk1638[i][0]) <
                 0.0f &&
-            Cross(target - own, mUnk1638[i][0] - own) * Cross(target - own, mUnk1638[i][1] - own) < 0.0f) {
+            (target - own).Cross(mUnk1638[i][0] - own) * (target - own).Cross(mUnk1638[i][1] - own) < 0.0f) {
             mUnk1658 = player;
             return true;
         }

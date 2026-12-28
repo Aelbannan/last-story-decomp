@@ -4,6 +4,17 @@
 
 namespace atn {
 
+// They keep the first value if both are equal, unlike the macros MIN and MAX. The names are descriptive.
+template <typename T>
+inline T Min(T a, T b) {
+    return a <= b ? a : b;
+}
+
+template <typename T>
+inline T Max(T a, T b) {
+    return a >= b ? a : b;
+}
+
 // Limits a value to a range. Inlined in 0x8049DEE4 and 0x8049CDBC; the name is descriptive. The parameters are
 // references: the game keeps the literals 0 and 0x1000 of a call as objects in .sdata (0x8087E0D8 and 0x8087E0D0).
 template <typename T>

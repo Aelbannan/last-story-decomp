@@ -28,9 +28,8 @@ const char* GetFileName(int id) {
     return buffer;
 }
 
-// Constants of these helpers come before those of the constructor, so they are normal functions in front of it. Update
-// is only inlined by the compiler if it is made of two parts.
-// Both are inlined in 0x803FEF78, the names are descriptive.
+// Constants of these helpers and of Work::Update come before those of the constructor, so they are normal functions in
+// front of it. The next two are inlined in 0x803FEF78, the names are descriptive.
 void RotateAxis(atn::Matrix3x4& matrix, int axis, float angle) {
     switch (axis) {
     case 0:
@@ -72,12 +71,11 @@ atn::Matrix3x4 MakeAxisRotation(int axis, float angle) {
     return atn::Matrix3x4::fn_80551E54();
 }
 
-// The two parts of Update, the names are descriptive.
-void SwingObject::Work::UpdateAngles(const Swing& swing) {
-    float range = swing.mDegreeMax - swing.mDegreeMin;
-    float degree = range / mUnk0C * (swing.mWindPower + mUnk10);
+// The compiler inlines it by itself: it has no more than 14 statements.
+void SwingObject::Work::Update(const Swing& swing) {
+    float degree = (swing.mDegreeMax - swing.mDegreeMin) / mUnk0C * (swing.mWindPower + mUnk10);
     if (swing.mWindPower + mUnk10 > mUnk0C) {
-        degree = range;
+        degree = swing.mDegreeMax - swing.mDegreeMin;
     }
     mUnk18 = atn::math::DegreeToRadian((swing.mDegreeMin + degree) / (100.0f / swing.mMiddleBottom)) *
              sinf(mTime + swing.mNodeTimeLag);
@@ -87,20 +85,12 @@ void SwingObject::Work::UpdateAngles(const Swing& swing) {
     if (mUnk30 >= atn::math::DegreeToRadian(90.0f)) {
         mUnk30 = mUnk0C * atn::math::DegreeToRadian(2.0f);
     }
-}
-
-void SwingObject::Work::UpdateWind(const Swing& swing) {
     if (swing.mWindPower > 0.0f) {
         mUnk10 = 0.5f * swing.mWindPower + swing.mWindPowerRand * (1.0f - cosf(mTime / (6.0f - 0.03f * swing.mWindPower)));
     } else {
         mUnk10 = 0.0f;
     }
     mTime += swing.mTimeSpeed + (swing.mWindPower + mUnk10) / (300.0f - 2.0f * swing.mWindPower);
-}
-
-void SwingObject::Work::Update(const Swing& swing) {
-    UpdateAngles(swing);
-    UpdateWind(swing);
 }
 
 // Number of an axis like "X" or "-Z", see SwingObject::Work::mAxis1. Inlined in 0x803FDFC0, the name is descriptive.

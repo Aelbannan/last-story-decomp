@@ -23,9 +23,6 @@ namespace chr {
 static const float PIYO_TIME = 150;
 static const float PIYO_TIME_LONG = 450;
 
-// Inlined, name unknown: the same test as in ChaseManager.cpp.
-static inline bool HasUnkC48(const CharaTask* chara) { return chara->mUnk12A4_80 && chara->mUnkC48 != 0; }
-
 ControlCdnStone::ControlCdnStone(CharaTask* owner, int a)
     : ControlBase(owner), mUnk08(0.0f, 0.0f, 0.0f), mUnk24(a) {
     mOwner->mActionMode = 3;
@@ -37,7 +34,7 @@ ControlCdnStone::ControlCdnStone(CharaTask* owner, int a)
     if (mOwner->mUnk12A4_80) {
         mOwner->fn_801539E0();
     }
-    if (HasUnkC48(mOwner)) {
+    if (mOwner->HasUnkC48()) {
         mOwner->fn_80154344();
     }
     if (mOwner->mUnk12A7_40) {
@@ -135,7 +132,7 @@ ControlCdnParalyzed::ControlCdnParalyzed(CharaTask* owner) : ControlBase(owner) 
     if (mOwner->mUnk12A4_80) {
         mOwner->fn_801539E0();
     }
-    if (HasUnkC48(mOwner)) {
+    if (mOwner->HasUnkC48()) {
         mOwner->fn_80154344();
     }
     if (mOwner->mUnk12A7_40) {
@@ -258,7 +255,7 @@ ControlCdnSleep::ControlCdnSleep(CharaTask* owner) : ControlBase(owner), mUnk08(
     if (mOwner->mUnk12A4_80) {
         mOwner->fn_801539E0();
     }
-    if (HasUnkC48(mOwner)) {
+    if (mOwner->HasUnkC48()) {
         mOwner->fn_80154344();
     }
     if (mOwner->mUnk12A7_40) {

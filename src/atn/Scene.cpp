@@ -72,12 +72,6 @@ int Scene::fn_800C2108() {
     return isLoading;
 }
 
-// Value of a curve at a frame, without a key to start from.
-static inline float GetCurveValue(const MotionCurve& curve, float frame) {
-    short lastKey = 0;
-    return fn_8047202C(&curve, &lastKey, frame);
-}
-
 void Scene::fn_800C2274() {
     mUnk008 = 1;
     if (mHandle.GetState() == 3) {

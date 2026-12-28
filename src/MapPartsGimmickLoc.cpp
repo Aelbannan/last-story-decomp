@@ -6,6 +6,7 @@
 #include "MapManager.h"
 #include "MapPartsArea.h"
 #include "MemoryTag.h"
+#include "Random.h"
 #include "TownTask.h"
 #include "atn/ChunkFile.h"
 #include "atn/Crc.h"
@@ -131,11 +132,6 @@ bool MapPartsGimmickLoc::Query() {
     return false;
 }
 
-// Random value between two others. The name is descriptive.
-inline float Random(float min, float max) {
-    return (max - min) * (rand() % 1001 / 1000.0f) + min;
-}
-
 // The early return follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
 void MapPartsGimmickLoc::LoopExecute() {
     if (!mVisible) {
@@ -152,7 +148,7 @@ void MapPartsGimmickLoc::LoopExecute() {
                 }
                 atn::eff::nbEffGroup(&mBeInfos[i], 0);
                 effects->PlayEx(&mBeInfos[i].mFile, -1, 5, &mBeInfos[i].mMatrix, 0, 0,
-                                mBeInfos[i].mScale + Random(-mBeInfos[i].mScaleRange, mBeInfos[i].mScaleRange),
+                                mBeInfos[i].mScale + GetRandom(-mBeInfos[i].mScaleRange, mBeInfos[i].mScaleRange),
                                 &mBeInfos[i].mColor, 0, -1, 1);
                 if ((mBeInfos[i].mFlags & 1) == 1) {
                     effects->GroupSetFlag(&mBeInfos[i], 0, 8);
@@ -180,7 +176,7 @@ void MapPartsGimmickLoc::LoopExecute() {
                     effects->SetUnkB8(1);
                     atn::eff::nbEffGroup(&mBeInfos[i], 0);
                     effects->PlayEx(&mBeInfos[i].mFile, -1, 5, &mBeInfos[i].mMatrix, 0, 0,
-                                    mBeInfos[i].mScale + Random(-mBeInfos[i].mScaleRange, mBeInfos[i].mScaleRange),
+                                    mBeInfos[i].mScale + GetRandom(-mBeInfos[i].mScaleRange, mBeInfos[i].mScaleRange),
                                     &mBeInfos[i].mColor, 0, -1, 1);
                     effects->SetUnkB8(0);
                     if ((mBeInfos[i].mFlags & 1) == 1) {

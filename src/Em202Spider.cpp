@@ -36,18 +36,13 @@ static inline void GetPartyCenter(atn::Vector3& position) {
     position = lbl_807C7030;
     position = PlayerManager::instance_->GetHead()->mPosition;
     for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
-        if ((chara->mStatus.mUnk0C & 0x20) != 0x20) {
+        if (!chara->IsUnkI()) {
             count++;
             position += chara->mPosition;
         }
     }
     float scale = 1.0f / count;
     position *= scale;
-}
-
-// Is condition 19 or 24 set.
-inline bool Em202Spider::IsGuardDisabled() const {
-    return mStatus.fn_80267B30();
 }
 
 inline void Em202Spider::ResetAction() {
@@ -397,7 +392,7 @@ void Em202Spider::LoopExecute() {
 
 void Em202Spider::Draw() {
     atn::Color color(1.0f, 1.0f, 1.0f, 1.0f);
-    if (IsGuardDisabled()) {
+    if (mStatus.fn_80267B30()) {
         color = lbl_807C8398;
     }
     mUnk1598 = Lerp(mUnk1598, color, 0.15f);
@@ -407,7 +402,7 @@ void Em202Spider::Draw() {
 }
 
 void Em202Spider::Damaged(AttackInfo& info, int a) {
-    if (!IsGuardDisabled() && mActionMode != 11) {
+    if (!mStatus.fn_80267B30() && mActionMode != 11) {
         if (mActionMode >= 4 && mActionMode <= 5) {
             info.mUnk10 = lbl_807C7030;
         }

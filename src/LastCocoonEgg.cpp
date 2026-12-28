@@ -36,26 +36,11 @@ typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 
 static atn::Color sLightColor(0.8f, 0.8f, 0.8f, 1.0f);
 
-// The next functions are inlined; their names are descriptive.
-static inline atn::Color ToColor(GXColor color) {
-    atn::Color result;
-    result.r = color.r / 255.0f;
-    result.g = color.g / 255.0f;
-    result.b = color.b / 255.0f;
-    result.a = color.a / 255.0f;
-    return result;
-}
-
+// Inlined; the name is descriptive.
 static inline void RotateYXZ(atn::Matrix3x4& matrix, const atn::Vector3& rotation) {
     atn::Matrix3x4 result;
     PSMTXConcat(matrix.m, atn::EulerMatrixYXZ(rotation).m, result.m);
     matrix = result;
-}
-
-static inline atn::Vector3 GetFront(const atn::Vector3& rotation) {
-    atn::Vector3 front(0.0f, 0.0f, 1.0f);
-    front.fn_80011410(atn::RotMatrixY(rotation.y));
-    return front;
 }
 
 inline void LastCocoonEgg::ResetAction(int action) {
@@ -471,7 +456,7 @@ void LastCocoonEgg::fn_8045531C() {
         atn::Color color(0.0f, 0.0f, 0.0f, 1.0f);
         if (mUnk14E0 != 0) {
             if (mActionMode == 8) {
-                atn::Color current = ToColor(material->mUnk18);
+                atn::Color current = atn::Color(material->GetUnk18());
                 color = Lerp(current, atn::Color(1.0f, 1.0f, 1.0f, 1.0f), 0.1f);
             } else {
                 mUnk14D8 += mUnk14DC;
@@ -483,7 +468,7 @@ void LastCocoonEgg::fn_8045531C() {
             }
             color.a = 1.0f;
         }
-        mModel.fn_80094958("light", color, ToColor(material->mUnk20), ToColor(material->mUnk1C));
+        mModel.fn_80094958("light", color, atn::Color(material->GetUnk20()), atn::Color(material->GetUnk1C()));
     }
 }
 
@@ -671,7 +656,7 @@ void LastCocoonEgg::fn_804562E4() {
         }
         for (int i = 0; i < 6; i++) {
             float angle = 2.0f * (float)M_PI * i / 6.0f;
-            atn::Vector3 front = GetFront(mRotation);
+            atn::Vector3 front = atn::GetFront(mRotation);
             front.fn_80011410(atn::RotMatrixY(angle));
             atn::Matrix3x4 matrix = atn::EulerMatrix(atn::fn_80011034(front));
             const db::Skill* skill = db::GetSkill(0x5AC);
@@ -786,7 +771,7 @@ void LastCocoonEgg::fn_80457E98() {
             mUnk14E4 = 0;
         }
         if (atn::fn_80011220(mUnk14EC.GetMotionFrame(0) - 24.0f) < FLT_EPSILON && mUnk1908 != 0) {
-            atn::Vector3 direction = GetFront(mRotation) * mThrowPower;
+            atn::Vector3 direction = atn::GetFront(mRotation) * mThrowPower;
             mUnk1908->fn_8015AC48(-1);
             mUnk1908->fn_8015E7A0(direction, 0x39, 0);
             mUnk1908 = 0;

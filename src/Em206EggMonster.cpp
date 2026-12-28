@@ -55,20 +55,11 @@ static const EnemyGroup sEnemyGroups[3] = {
 
 static atn::Vector3 sWebScale(1.2f, 1.2f, 1.2f);
 
-// The next functions are inlined; their names are descriptive.
-static inline void RotateY(atn::Matrix3x4& matrix, float angle) {
-    matrix = matrix * atn::RotMatrix('y', angle);
-}
-
-static inline float Cross(const atn::Vector2& a, const atn::Vector2& b) {
-    return a.x * b.y - a.y * b.x;
-}
-
-// Which side of the line from a to b is a point on.
+// Which side of the line from a to b is a point on. Inlined; the name is descriptive.
 static inline float GetSide(const atn::Vector2& a, const atn::Vector2& b, const atn::Vector2& point) {
     atn::Vector2 offset(point.x - a.x, point.y - a.y);
     atn::Vector2 line(b.x - a.x, b.y - a.y);
-    return Cross(line, offset);
+    return line.Cross(offset);
 }
 
 void Em206EggMonster::EndAction() {
@@ -1134,7 +1125,7 @@ void Em206EggMonster::fn_802C6DF4() {
     } else if (mUnk14D4 != 0) {
         if (mUnk1524 != 0) {
             mUnk14F4.SetIdentity();
-            RotateY(mUnk14F4, M_PI);
+            mUnk14F4.fn_80149624(M_PI);
             mUnk14F4.fn_80372754(sWebScale);
             mUnk14F4.SetTranslation(atn::Vector3(3.0f, 0.0f, 0.0f));
             atn::Matrix3x4 matrix = *mUnk1524->GetModel()->GetNodeMatrix("spine");

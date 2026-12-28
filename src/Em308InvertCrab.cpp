@@ -27,12 +27,6 @@
 #include "Event/CommonData.h"
 #include "gs/NpcSetPoint.h"
 
-// The place of the empty callback on the stack at 0x802F2864 shows an inline function. The name is descriptive.
-static inline void PlaySkill(SkillEffectManager* manager, const db::Skill* skill, CharaTask* owner, CharaTask* target,
-                             const atn::Vector3& position, const atn::Vector3& rotation, float scale) {
-    manager->fn_8059B670(skill, owner, target, position, rotation, scale, 0);
-}
-
 inline int Em308InvertCrab::GetWaitTime() const {
     return mNeedleSkill != 0 ? mNeedleSkill->mEffect.mUnk54 : 90;
 }
@@ -325,7 +319,7 @@ void Em308InvertCrab::LoopExecute() {
     if ((mUnk157C & 8) == 8 && !IsUnkI() && fn_802F2C50() &&
         !SkillEffectManager::instance_->fn_8059C6E0(mBuildUpSkill, this)) {
         if (mBuildUpSkill->mType >= 4 && mBuildUpSkill->mType <= 6) {
-            PlaySkill(SkillEffectManager::instance_, mBuildUpSkill, this, this, mPosition, mRotation, 1.0f);
+            SkillEffectManager::instance_->Play(mBuildUpSkill, this, this, mPosition, mRotation, 1.0f);
         } else {
             DamageResult result;
             fn_80040B40(&result, mBuildUpSkill, &mStatus, &mStatus, 0, &lbl_807C6B90);

@@ -241,17 +241,13 @@ static inline float GetSquareDistance(const Vector3& a, const Vector3& b) {
     return (a - b).GetSquareLength();
 }
 
-static inline float GetDistance(const Vector3& a, const Vector3& b) {
-    return (a - b).fn_8000D3A4();
-}
-
 // Flags of a result that come from the attributes of the surface. Some of them also keep the point of the hit.
 // Inlined in 0x8004D388 and 0x8004ED34, the name is descriptive.
 static inline unsigned int GetSurfaceFlags(const ColliEntry& entry, int isUnk9034, const Vector3& direction,
                                            Vector3* point) {
     unsigned int flags = 0;
     if (entry.mTransform != 0) {
-        if ((entry.mTransform->mField04 & 0x100) == 0x100) {
+        if ((entry.mTransform->GetFlags() & 0x100) == 0x100) {
             flags |= 4;
             if (isUnk9034) {
                 flags |= 1;
@@ -260,25 +256,25 @@ static inline unsigned int GetSurfaceFlags(const ColliEntry& entry, int isUnk903
                 flags |= 8;
             }
         }
-        if ((entry.mTransform->mField04 & 0x200) == 0x200) {
+        if ((entry.mTransform->GetFlags() & 0x200) == 0x200) {
             flags |= 0x10;
         }
-        if ((entry.mTransform->mField04 & 0x1000) == 0x1000) {
+        if ((entry.mTransform->GetFlags() & 0x1000) == 0x1000) {
             flags |= 0x40;
             *point = entry.mUnk04;
         }
-        if ((entry.mTransform->mField04 & 0x2000) == 0x2000) {
+        if ((entry.mTransform->GetFlags() & 0x2000) == 0x2000) {
             flags |= 0x80;
             *point = entry.mUnk04;
         }
-        if ((entry.mTransform->mField04 & 0x4000) == 0x4000) {
+        if ((entry.mTransform->GetFlags() & 0x4000) == 0x4000) {
             flags |= 0x200;
             *point = entry.mUnk04;
         }
-        if ((entry.mTransform->mField04 & 0x8000) == 0x8000) {
+        if ((entry.mTransform->GetFlags() & 0x8000) == 0x8000) {
             flags |= 0x400;
         }
-        if ((entry.mTransform->mField04 & 0x40000) == 0x40000) {
+        if ((entry.mTransform->GetFlags() & 0x40000) == 0x40000) {
             flags |= 0x800;
         }
     }
@@ -365,7 +361,7 @@ int ColliList::fn_8004D388(ColliEntry* result, const Vector3& start, const Vecto
             int index = -1;
             unsigned int nearestType = 4;
             for (int i = 0; i < count; i++) {
-                if ((entries[i].mTransform->mField04 & 0x400) == 0x400) {
+                if ((entries[i].mTransform->GetFlags() & 0x400) == 0x400) {
                     state |= 4;
                     continue;
                 }
@@ -393,7 +389,7 @@ int ColliList::fn_8004D388(ColliEntry* result, const Vector3& start, const Vecto
             int isOldWall = 0;
             int second = -1;
             for (int i = 0; i < count; i++) {
-                if ((entries[i].mTransform->mField04 & 0x400) == 0x400 || i == index || entries[i].mUnk00 != 1) {
+                if ((entries[i].mTransform->GetFlags() & 0x400) == 0x400 || i == index || entries[i].mUnk00 != 1) {
                     continue;
                 }
                 float distance = GetSquareDistance(last, entries[i].mUnk04);
@@ -637,7 +633,7 @@ int ColliList::fn_8004ED34(ColliEntry* result, const Vector3& start, const Vecto
                 if (mUnk9030 != 0 && entries[i].mPosition.y > mUnk902C) {
                     continue;
                 }
-                float distance = GetDistance(segment.mStart, entries[i].mUnk04);
+                float distance = segment.mStart.GetDistance(entries[i].mUnk04);
                 if (nearest > distance) {
                     nearest = distance;
                     index = i;

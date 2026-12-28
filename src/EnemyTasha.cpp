@@ -32,13 +32,6 @@ static inline float LerpAngle(float to, float from, float rate) {
     return rate * difference + from;
 }
 
-// Direction of a character with this rotation.
-static inline atn::Vector3 GetFront(const atn::Vector3& rotation) {
-    atn::Vector3 front(0.0f, 0.0f, 1.0f);
-    front.fn_80011410(atn::RotMatrix('y', rotation.y));
-    return front;
-}
-
 EnemyTasha::EnemyTasha(atn::Task* parent, const gs::NpcSetPoint* point)
     : SpecialEnemyBase(parent, point),
       mPhase(0),
@@ -243,7 +236,7 @@ void EnemyTasha::LoopExecute() {
             } else {
                 mStatus.mHP += 0.05f * mStatus.mUnkE8.mUnk84;
                 if (mUnk1584 != 0) {
-                    atn::Vector3 position = mAIData.mTarget->mPosition + GetFront(mAIData.mTarget->mRotation);
+                    atn::Vector3 position = mAIData.mTarget->mPosition + atn::GetFront(mAIData.mTarget->mRotation);
                     BattleTask* battle = BattleTask::instance_;
                     battle->Explode(this, mUnk1584, battle->GetHitId(), position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
                 }
@@ -444,7 +437,7 @@ void EnemyTasha::fn_803576F8(float radius) {
     int count = 0;
     for (;;) {
         if (count++ == 10) {
-            mUnk1534 = mPosition + GetFront(mRotation);
+            mUnk1534 = mPosition + atn::GetFront(mRotation);
             return;
         }
         float sign = rand() % 2 == 0 ? 1.0f : -1.0f;

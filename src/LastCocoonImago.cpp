@@ -77,13 +77,7 @@ static const CapsuleNode sCapsuleNodes[11] = {
     {"tail1", "tail3", 15.0f},
 };
 
-// The next functions are inlined; their names are descriptive.
-static inline atn::Vector3 GetFront(const atn::Vector3& rotation) {
-    atn::Vector3 front(0.0f, 0.0f, 1.0f);
-    front.fn_80011410(atn::RotMatrix('y', rotation.y));
-    return front;
-}
-
+// Inlined; the name is descriptive.
 static inline void SetFlagOnce(int flag) {
     if (GameTask::instance_->GetLocalFlag(flag) == 0) {
         GameTask::instance_->SetLocalFlag(flag, 1);
@@ -573,7 +567,7 @@ void LastCocoonImago::UpdateDamageSphere() {
     }
     for (int i = 0; i < 3; i++) {
         if (i == 0) {
-            mDamageSpheres[i].mPosition = mPosition - GetFront(mRotation) * 3.0f;
+            mDamageSpheres[i].mPosition = mPosition - atn::GetFront(mRotation) * 3.0f;
             mDamageSpheres[i].mPosition.y += 0.5f * sDamageSphereNodes[i].mRadius;
         } else {
             const atn::Matrix3x4* start = mModel.GetNodeMatrix(sDamageSphereNodes[i].mStart);
@@ -588,12 +582,6 @@ void LastCocoonImago::UpdateDamageSphere() {
         }
     }
     mDamageSpheres[3].mPosition = mUnk1948;
-}
-
-// The change of mUnk6B8 in one frame, see CharaTask.cpp. The name is descriptive.
-static atn::Vector3 GetBrake(const atn::Vector3& push, float step) {
-    return atn::Vector3(push.x * MIN(1.0f, (1.0f - 0.8f) * step), push.y * MIN(1.0f, (1.0f - 0.8f) * step),
-                        push.z * MIN(1.0f, (1.0f - 0.8f) * step));
 }
 
 void LastCocoonImago::fn_8045ABB4(const atn::Vector3& rotation, float power, float speed) {
@@ -758,7 +746,7 @@ void LastCocoonImago::fn_8045BFFC() {
         atn::Vector3 difference = mUnk18F4->mPosition - mPosition;
         difference.y = 0.0f;
         if (difference.GetSquareLength() < 18.0f * 18.0f) {
-            StartAction10(GetFront(mRotation));
+            StartAction10(atn::GetFront(mRotation));
             return;
         }
     }
@@ -774,7 +762,7 @@ void LastCocoonImago::fn_8045BFFC() {
             StartThrow();
         } else if (mUnk18EC != 0) {
             if (mUnk18F0 != 0) {
-                StartAction10(GetFront(mRotation));
+                StartAction10(atn::GetFront(mRotation));
                 SetFlagOnce(210);
             } else {
                 StartThrow();
@@ -788,7 +776,7 @@ void LastCocoonImago::fn_8045BFFC() {
         atn::Vector3 direction = target - mPosition;
         float distance = direction.fn_8000D3A4();
         direction.fn_800F7FF0();
-        atn::Vector3 front = GetFront(mRotation);
+        atn::Vector3 front = atn::GetFront(mRotation);
         // The angle is not converted to radians.
         if (front.fn_801A03E8(direction) >= (float)cos(60.0)) {
             if (distance < 60.0f) {
@@ -1016,7 +1004,7 @@ void LastCocoonImago::fn_8045DF34() {
             if (mModel.GetMotionFrame(0) >= 85.0f) {
                 mUnk14BC++;
                 const db::Skill* skill = db::GetSkill(0x5BD);
-                atn::Vector3 hitPosition = mPosition + GetFront(mRotation);
+                atn::Vector3 hitPosition = mPosition + atn::GetFront(mRotation);
                 BattleTask* battle = BattleTask::GetInstance();
                 battle->Explode(PlayerManager::instance_->GetHead(), skill, battle->GetHitId(), hitPosition, mRotation,
                                 0.0f, 0, 30, -1, -1, 1.0f);
@@ -1046,7 +1034,7 @@ void LastCocoonImago::fn_8045DF34() {
                 enable = 1;
             }
             difference.fn_800F7FF0();
-            if (difference.fn_801A03E8(GetFront(mRotation)) < 0.0f) {
+            if (difference.fn_801A03E8(atn::GetFront(mRotation)) < 0.0f) {
                 enable = 0;
             }
             if (enable != 0) {
@@ -1083,7 +1071,7 @@ void LastCocoonImago::fn_8045E548() {
         }
     } else if (mUnk14BC == 2) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            atn::Vector3 direction = GetFront(mRotation);
+            atn::Vector3 direction = atn::GetFront(mRotation);
             direction *= 15.0f;
             StartAction10(direction);
             return;
@@ -1099,7 +1087,7 @@ void LastCocoonImago::fn_8045E780() {
     }
     if (mModel.GetMotionFrame(0) >= 28.0f && mModel.GetMotionFrame(0) <= 58.0f) {
         float time = mModel.mMotionSets[0].mSpeed * atn::RenderConfig::instance_->mFrameStep;
-        atn::Vector3 front = GetFront(mRotation);
+        atn::Vector3 front = atn::GetFront(mRotation);
         mPosition += front * 3.75f * time;
         float turn = time * (0.15f * (atn::fn_80011034(mUnk14D4).y - mRotation.y));
         mRotation.y = atn::NormalizeAngle(mRotation.y + turn);

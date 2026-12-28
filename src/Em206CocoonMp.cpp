@@ -71,13 +71,6 @@ static const CapsuleNode sCapsuleNodes[11] = {
     {"tail1", "tail3", 10.5f},
 };
 
-// The next functions are inlined; their names are descriptive.
-static inline atn::Vector3 GetFront(const atn::Vector3& rotation) {
-    atn::Vector3 front(0.0f, 0.0f, 1.0f);
-    front.fn_80011410(atn::RotMatrix('y', rotation.y));
-    return front;
-}
-
 inline void Em206CocoonMp::ResetAction(int action) {
     mUnk14DC = 0;
     mUnk14E0 = 0;
@@ -526,7 +519,7 @@ void Em206CocoonMp::UpdateDamageSphere() {
     if (!mDamageSpheres.empty()) {
         for (int i = 0; i < 3; i++) {
             if (i == 0) {
-                mDamageSpheres[i].mPosition = mPosition - GetFront(mRotation) * 3.0f;
+                mDamageSpheres[i].mPosition = mPosition - atn::GetFront(mRotation) * 3.0f;
                 mDamageSpheres[i].mPosition.y += 0.5f * sDamageSphereNodes[i].mRadius;
             } else {
                 const atn::Matrix3x4* start = mModel.GetNodeMatrix(sDamageSphereNodes[i].mStart);
@@ -541,12 +534,6 @@ void Em206CocoonMp::UpdateDamageSphere() {
             }
         }
     }
-}
-
-// The change of mUnk6B8 in one frame, see CharaTask.cpp. The name is descriptive.
-static atn::Vector3 GetBrake(const atn::Vector3& push, float step) {
-    return atn::Vector3(push.x * MIN(1.0f, (1.0f - 0.8f) * step), push.y * MIN(1.0f, (1.0f - 0.8f) * step),
-                        push.z * MIN(1.0f, (1.0f - 0.8f) * step));
 }
 
 void Em206CocoonMp::fn_802BC4EC(float power, const atn::Vector3& rotation, float speed) {
@@ -708,7 +695,7 @@ void Em206CocoonMp::fn_802BD480() {
         float distance = direction.fn_8000D3A4();
         direction.fn_800F7FF0();
         // The angle is not converted to radians.
-        if (GetFront(mRotation).fn_801A03E8(direction) >= (float)cos(60.0)) {
+        if (atn::GetFront(mRotation).fn_801A03E8(direction) >= (float)cos(60.0)) {
             if (distance < 50.0f) {
                 StartAction8(direction);
                 mUnk1528++;
@@ -962,7 +949,7 @@ void Em206CocoonMp::fn_802BEE44() {
     mRotation = rotation;
     mUnk574 = move;
     atn::Vector3 oldPosition = mPosition;
-    mPosition -= GetFront(mRotation) * 5.0f;
+    mPosition -= atn::GetFront(mRotation) * 5.0f;
     int hitId = mUnk590;
     BattleTask::instance_->Attack(0, 0, this, db::GetSkill(0x5C0), hitId, 0.0f, 60, -1);
     mPosition = oldPosition;
@@ -975,7 +962,7 @@ void Em206CocoonMp::fn_802BEE44() {
         } else {
             direction.fn_800F7FF0();
         }
-        if (direction.fn_801A03E8(GetFront(mRotation)) < 0.70710677f || mUnk1504 > 180) {
+        if (direction.fn_801A03E8(atn::GetFront(mRotation)) < 0.70710677f || mUnk1504 > 180) {
             StartTurn();
         }
     }
@@ -1059,7 +1046,7 @@ void Em206CocoonMp::fn_802BF5C0() {
     mRotation = rotation;
     mUnk574 = move;
     mUnk1504++;
-    if (mUnk1504 > 30 && (direction.fn_801A03E8(GetFront(mRotation)) > 0.9659258f || mUnk1504 > 90)) {
+    if (mUnk1504 > 30 && (direction.fn_801A03E8(atn::GetFront(mRotation)) > 0.9659258f || mUnk1504 > 90)) {
         if (mUnk14F4 > 1200) {
             StartJump();
         } else {

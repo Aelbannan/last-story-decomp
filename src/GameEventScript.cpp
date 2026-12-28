@@ -890,10 +890,6 @@ static const GameEventScript::ExecFunc sExecFuncs[] = {
 atn::SoundHandle fn_803935AC(const char* name, float volume);
 atn::SoundHandle fn_803935FC(int sound, float volume);
 
-static inline float GetDistance(const atn::Vector3& a, const atn::Vector3& b) {
-    return (a - b).fn_8000D3A4();
-}
-
 // Both return the square of the old length.
 static inline float NormalizeSafe(atn::Vector3& v) {
     float length = v.GetSquareLength();
@@ -914,13 +910,17 @@ static inline float NormalizeIfNotZero(atn::Vector3& v) {
 static inline atn::Sphere GetEventSphere(const PlayerTask* player) {
     atn::Sphere sphere;
     sphere = player->mUnk614;
-    if (player->mCtrlMode == 6 && player->mUnk560 == 0xB) {
-        atn::ColliEntry entry;
-        if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, sphere.mCenter,
-                                                       sphere.mCenter + atn::Vector3(0.0f, -100.0f, 0.0f), 0x80000000,
-                                                       0, 0)) {
-            sphere.mCenter = entry.mPosition + atn::Vector3(0.0f, sphere.mRadius, 0.0f);
+    switch (player->GetCtrlMode()) {
+    case 6:
+        if (player->GetUnk560() == 0xB) {
+            atn::ColliEntry entry;
+            if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, sphere.mCenter,
+                                                           sphere.mCenter + atn::Vector3(0.0f, -100.0f, 0.0f),
+                                                           0x80000000, 0, 0)) {
+                sphere.mCenter = entry.mPosition + atn::Vector3(0.0f, sphere.mRadius, 0.0f);
+            }
         }
+        break;
     }
     return sphere;
 }
@@ -1928,7 +1928,7 @@ void GameEventScript::fn_80399734() {
                         line.mEnd *= 1200.0f;
                         line.mEnd += line.mStart;
                         atn::Sphere sphere = target;
-                        float distance = GetDistance(sphere.mCenter, camera->mCamera.GetPosition());
+                        float distance = sphere.mCenter.GetDistance(camera->mCamera.GetPosition());
                         atn::Vector3 corner0(-target.mRadius, -target.mRadius, 0.0f);
                         atn::Vector3 corner1(target.mRadius, target.mRadius, 0.0f);
                         atn::Matrix3x4 matrix = atn::GetRotationMatrix(camera->mCamera.mInverseViewMtx);
@@ -2077,7 +2077,7 @@ void GameEventScript::fn_8039B2BC() {
                 mark.mPosition = box.mPosition + atn::Vector3(0.0f, 15.0f, 0.0f);
                 mark.mUnk14 = mUnkF4 == &info;
                 mark.mUnk18 = !atn::fn_80051CD8(nearSphere, bound);
-                mark.mUnk1C = (GetDistance(player->mPosition, mark.mPosition) - 30.0f) / 120.0f;
+                mark.mUnk1C = (player->mPosition.GetDistance(mark.mPosition) - 30.0f) / 120.0f;
                 mark.mUnk1C = 1.0f - CLAMP_RATE(mark.mUnk1C);
                 mark.mChara = 0;
                 GameUI::instance_->fn_803E3C78(mark);
@@ -2123,7 +2123,7 @@ void GameEventScript::fn_8039B7B0() {
                 mark.mPosition = place.mPosition + atn::Vector3(0.0f, 15.0f, 0.0f);
                 mark.mUnk14 = mUnkF4 == &info;
                 mark.mUnk18 = !atn::fn_80051A88(nearSphere, sphere);
-                mark.mUnk1C = (GetDistance(player->mPosition, mark.mPosition) - 30.0f) / 120.0f;
+                mark.mUnk1C = (player->mPosition.GetDistance(mark.mPosition) - 30.0f) / 120.0f;
                 mark.mUnk1C = 1.0f - CLAMP_RATE(mark.mUnk1C);
                 mark.mChara = 0;
                 GameUI::instance_->fn_803E3C78(mark);
@@ -2159,20 +2159,18 @@ void GameEventScript::Draw() {
     }
 }
 
-// 0x8039BDB4. Reads the head of the file number by number. The two numbers that are not used are an inference: Query, which
-// has this function inlined, is exact only if there are five statements more here than the generated code shows, and one read
-// and one step for each of the three numbers of ScriptFile give that count. The names of these two are descriptive.
+// 0x8039BDB4. Reads the head of the file step by step. That is an inference: Query keeps the call of this function, so it
+// has more than the 14 statements up to which the compiler inlines, and a read through the members of ScriptFile has less.
 void GameEventScript::fn_8039BDB4(int index, const ScriptFile* file, unsigned int size) {
     const char* data = (const char*)file;
-    int version = *(const int*)data;
-    data += sizeof(int);
+    data += sizeof(int);  // mUnk00
     int count = *(const int*)data;
     data += sizeof(int);
-    int reserved = *(const int*)data;
-    data += sizeof(int);
+    data += sizeof(int);  // mUnk08
+    const IdAddress* addresses = (const IdAddress*)data;
     mUnk64[index] = file;
     mPageCount += count;
-    mUnk70[index] = (const IdAddress*)data;
+    mUnk70[index] = addresses;
     for (int i = 0; i < count; i++) {
         int id = mUnk70[index][i].mId + index * PAGE_ID_FILE;
         mAddresses[id] = mUnk70[index][i].mAddress;
@@ -4151,7 +4149,7 @@ void GameEventScript::fn_803A3D20(ExecResult& result, const gs::ScriptCommand* c
             value = chara->mUnk12A4_80;
             break;
         case 1:
-            value = chara->mUnk12A4_80 && chara->mUnkC48 != 0;
+            value = chara->HasUnkC48();
             break;
         case 2:
             value = mode == 6 && subMode == 0x17;
@@ -6220,7 +6218,7 @@ bool fn_803ABE54(const atn::Vector3& start, const atn::Vector3& end, float radiu
     atn::ColliSegment line;
     line.mStart = start;
     line.mEnd = end;
-    float length = GetDistance(line.mEnd, line.mStart);
+    float length = line.mEnd.GetDistance(line.mStart);
     if (!(atn::fn_80011220(length) < FLT_EPSILON)) {
         line.mEnd -= line.mStart;
         line.mEnd.fn_800F7FF0();
@@ -6511,7 +6509,7 @@ void GameEventScript::ShowMarks(Manager* manager, const atn::SimpleArray<gs::Npc
                             mark.mUnk14 = mUnkF4 == &infos[i];
                         }
                         mark.mUnk18 = !(distance < 150.0f * 150.0f);
-                        mark.mUnk1C = (GetDistance(player->mPosition, mark.mPosition) - 30.0f) / 120.0f;
+                        mark.mUnk1C = (player->mPosition.GetDistance(mark.mPosition) - 30.0f) / 120.0f;
                         mark.mUnk1C = 1.0f - CLAMP_RATE(mark.mUnk1C);
                         mark.mChara = chara;
                         GameUI::instance_->fn_803E3C78(mark);
@@ -6807,7 +6805,7 @@ void GameEventScript::StartPages(Manager* manager, const atn::SimpleArray<gs::Np
                             atn::ColliSegment line;
                             bool isLockOn = fn_803AC3D8(chara, &line, 1, 1200.0f);
                             atn::ColliCapsuleShape shape = chara->mColliCapsule.mShape;
-                            float distance = GetDistance(shape.mEnd, camera->mCamera.GetPosition());
+                            float distance = shape.mEnd.GetDistance(camera->mCamera.GetPosition());
                             atn::Vector3 corner0(-shape.mRadius, -shape.mRadius, 0.0f);
                             atn::Vector3 corner1(shape.mRadius, shape.mRadius, 0.0f);
                             atn::Matrix3x4 matrix = atn::GetRotationMatrix(camera->mCamera.mInverseViewMtx);
