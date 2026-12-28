@@ -579,7 +579,7 @@ void AIManager::StartScene() {
 inline void WarpToPoint(CharaTask* chara, const atn::Vector3& point) {
     atn::Vector3 position = point;
     atn::Vector3 rotation = chara->GetRotation();
-    rotation.y = 2.0f * 3.14159265f * RANDOM_RATE() - 3.14159265f;
+    rotation.y = 2.0f * (float)M_PI * RANDOM_RATE() - (float)M_PI;
     chara->SetPosition(position);
     chara->SetRotation(rotation);
 }

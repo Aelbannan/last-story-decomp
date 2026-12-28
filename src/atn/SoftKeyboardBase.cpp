@@ -23,12 +23,6 @@ Vector2 GetPointerPosition() {  // 0x800C6190, name descriptive
     return Vector2(-1.0f, -1.0f);
 }
 
-// Like Pad::IsPress, for a key that was let go. The name is descriptive.
-inline bool IsPadRelease(Pad::Key key) {
-    Pad* pad = Pad::GetInstance();
-    return (pad != 0 ? pad->Release(Pad::PORT_0, key) : 0) != 0;
-}
-
 // Removed by the linker. Reconstructed from the weak test and destructor of boost::function<void()> (0x800C61C0 and
 // 0x800C622C) before the constructor, as the keyboard calls its functions; the name and body are not proven.
 void CallCallback(const boost::function<void()>& function) {
@@ -299,7 +293,7 @@ bool SoftKeyboardBase<T, N>::IsDecideReleased() const {
         result = mUsePointer != 0;
     }
     if (result) {
-        result = IsPadRelease(Pad::KEY_A);
+        result = Pad::IsRelease(Pad::KEY_A);
     }
     return result;
 }
@@ -311,7 +305,7 @@ bool SoftKeyboardBase<T, N>::IsFinish() const {
         result = mUsePointer != 0;
     }
     if (result) {
-        result = IsPadRelease(Pad::KEY_PLUS_2);
+        result = Pad::IsRelease(Pad::KEY_PLUS_2);
     }
     return result;
 }

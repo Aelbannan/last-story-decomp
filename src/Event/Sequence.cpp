@@ -94,7 +94,10 @@ static GameScene* GetGameScene() {
     if (GameTask::instance_ != 0) {
         return GameTask::instance_->GetCurrentScene();
     }
-    return Manager::s_Instance->mScene != 0 ? Manager::s_Instance->mScene : 0;
+    if (Manager::s_Instance->mScene != 0) {
+        return Manager::s_Instance->mScene;
+    }
+    return 0;
 }
 
 static int GetFreeMemory() {

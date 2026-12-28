@@ -146,12 +146,8 @@ void D2AMpMenuMessageList::Execute() {
 }
 
 // The stick moves the player during a match, so it counts only in the lobby.
-static inline bool IsStickEnabled() {
-    return GameTask::instance_ == 0;
-}
-
 static inline bool IsRepeatStick(atn::Pad::Key key) {
-    bool result = IsStickEnabled();
+    bool result = GameTask::instance_ == 0;
     if (result) {
         result = atn::Pad::IsRepeat(key);
     }

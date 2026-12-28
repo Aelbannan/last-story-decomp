@@ -33,10 +33,6 @@ int gSavedSlot = -1;
 MenuSaveTask* MenuSaveTask::instance_;
 MenuLoadTask* MenuLoadTask::instance_;
 
-static inline bool IsOn(atn::Pad::Key key) {
-    return atn::Pad::instance_ != 0 ? atn::Pad::instance_->On(atn::Pad::PORT_0, key) : 0;
-}
-
 // The key depends on the controller.
 static inline int IsPressDelete() {
     if (atn::Pad::instance_ == 0) {
@@ -410,7 +406,7 @@ void CampSaveLoad::Draw() {
             mCampInfo->SetTimerStep(-2.0f);
         }
     }
-    mLogScroll += IsOn(atn::Pad::KEY_Z) ? 3.0f : 1.5f;
+    mLogScroll += atn::Pad::IsOn(atn::Pad::KEY_Z) ? 3.0f : 1.5f;
     float scroll = mLogScroll < 50.0f ? 0.0f : mLogScroll - 50.0f;
     const wchar_t* text = GetStoryLog(GetHeader(mSlot));
     if (text != 0) {

@@ -24,6 +24,8 @@ static inline MiniMapTask* GetMiniMap() {
     return TownTask::instance_ != 0 ? TownTask::instance_->mMiniMap : 0;
 }
 
+// Inferred: this one and the next are inlined in ChaseManager::Execute, whose registers ask for functions. The names
+// are descriptive.
 static inline atn::Vector3 GetViewDirection(const atn::RenderManager* render) {
     return (render->GetCamera().GetTarget() - render->GetCamera().GetPosition()).GetNormalize();
 }

@@ -76,18 +76,6 @@ static inline bool HasTurned(const atn::Vector2& stick, const atn::Vector2* hist
     return turned;
 }
 
-// Inlined in GameCamera::UpdateDefault, the name is descriptive.
-static inline int Clamp(int value, int min, int max) {
-    int result = value;
-    if (value < min) {
-        result = min;
-    }
-    if (value > max) {
-        result = max;
-    }
-    return result;
-}
-
 // Weight of point i of a uniform cubic B-spline at t. Inlined in GameCamera::UpdateDefault, the name is descriptive.
 static inline float GetSplineWeight(float t, int i) {
     t = t - i;
@@ -104,15 +92,6 @@ static inline float GetSplineWeight(float t, int i) {
         weight = 0.0f;
     }
     return weight;
-}
-
-// Both are inlined in GameCamera::ControlBirdView, the names are descriptive.
-static inline bool HasTacViewAreaChara() {
-    return TacView::GetInstance() && TacView::GetInstance()->GetAreaChara();
-}
-
-static inline bool HasAreaChara() {
-    return HasTacViewAreaChara() && !TacView::GetInstance()->GetAreaChara()->IsPlayer();
 }
 
 // Attribute of the floor below a position, inlined in GameCamera::UpdateAlwaysBirdView. The name is descriptive.
@@ -1074,7 +1053,13 @@ void GameCamera::UpdateDefault(const CharaTask* player) {
             float smoothY = 0.0f;
             float smoothZ = 0.0f;
             for (int i = -2; i <= last + 2; i++) {
-                int index = Clamp(i, 0, last);
+                int index = i;
+                if (i < 0) {
+                    index = 0;
+                }
+                if (i > last) {
+                    index = last;
+                }
                 float weight = GetSplineWeight(1.0f, i);
                 smoothX += weight * mPositionHistory[index].x;
                 smoothY += weight * mPositionHistory[index].y;
@@ -3603,7 +3588,10 @@ void GameCamera::ControlBirdView() {
             atn::ColliResult entry;
             if (HasCeiling()) {
                 int count = 0;
-                int baseY = HasAreaChara() ? TacView::GetInstance()->GetArea().mPosition.y : mBirdViewStart.y;
+                int baseY = TacView::GetInstance() && TacView::GetInstance()->GetAreaChara() &&
+                                    !TacView::GetInstance()->GetAreaChara()->IsPlayer()
+                                ? TacView::GetInstance()->GetArea().mPosition.y
+                                : mBirdViewStart.y;
                 do {
                     if (gColliList->FindSphereHit(&entry, position, move, radius, mask, 0, -1)) {
                         atn::Vector3 hitMove = entry.mPosition - position;

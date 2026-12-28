@@ -710,7 +710,7 @@ int Manager::IsCEvent(int id) {
 
 int Manager::EndStoppedSequence() {
     if (mStoppedId > 0) {
-        const int& id = mStoppedId;
+        const int& id = mStoppedId;  // inferred: a reference, the game reads the member a second time
         Sequence* sequence = GetSequence(id);
         if (sequence != 0) {
             if (mHasMultiAudio != 0 || mPausedSounds != 0) {

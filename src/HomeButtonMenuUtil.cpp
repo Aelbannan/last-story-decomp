@@ -21,6 +21,7 @@
 static const char* const sDirectory = "/hbm/HomeButton2";
 static const u32 sSoundBufferSize = 0x18700;
 
+// Limits a coordinate to the screen. Inferred: MIN, MAX and atn::Clamp give other code. The name is descriptive.
 static inline float Clamp(float value) {
     return value > 1.0f ? 1.0f : value < -1.0f ? -1.0f : value;
 }

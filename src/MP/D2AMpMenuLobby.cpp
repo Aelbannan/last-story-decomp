@@ -675,7 +675,7 @@ void D2AMpMenuLobby::UpdateSelect() {
         return;
     }
 
-    int& chara = mChara;
+    int& chara = mChara;  // inferred: only the registers show it
     int lastChara = chara;
     if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_STICK_UP) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_UP)) {
         gManager2->GetPrevChara(0, &chara);

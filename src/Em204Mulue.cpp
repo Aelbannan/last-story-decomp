@@ -30,19 +30,9 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
+// Inferred: inlined twice in Em204Mulue::Execute, whose registers ask for a function. The name is descriptive.
 static inline void Attack(CharaTask* attacker, const db::Skill* skill, int hitId) {
     BattleTask::instance_->Attack(0, 0, attacker, skill, hitId, 0.0f, 30, -1);
-}
-
-static inline void StartAttention(GameCamera& camera, CharaTask* chara, const atn::Vector3& position,
-                                  bool immediate = false) {
-    camera.SetTargetChara(chara);
-    GameCamera::Attention& attention = camera.GetAttention();
-    attention.mPrevEnable = attention.mEnable;
-    attention.mEnable = true;
-    attention.mPosition = position;
-    attention.mAngleOfView = 0.0f;
-    attention.mTime = immediate ? attention.mDuration : 0;
 }
 
 inline void Em204Mulue::SetCapsuleEnable(int enable) {
@@ -1139,7 +1129,7 @@ void Em204Mulue::ControlDead() {
             if (mModel.GetMotionFrame(0) < 60.0f) {
                 atn::Vector3 position = mModel.GetNodeMatrix("hips")->GetTranslation();
                 if (mCameraActive == 0) {
-                    StartAttention(game->GetCamera(), this, position);
+                    game->GetCamera().StartAttention(this, position);
                     mCameraActive = 1;
                 } else {
                     game->GetCamera().SetTargetChara(this);

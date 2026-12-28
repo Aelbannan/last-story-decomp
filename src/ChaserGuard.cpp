@@ -30,12 +30,13 @@
 
 static const char* sStateNames[] = {"START", "CHASE", "DETECT", "CAUGHT", "LOST", "SEARCH", "CLEAR"};
 
+// Inferred: inlined in ChaserGuard::UpdateCaught, whose registers ask for a function. The name is descriptive.
 static inline bool IsCaught(const CharaTask* chara) {
     return chara->GetCtrlModeSub() == CharaTask::CTRL_SUB_CHASE_CAUGHT ||
            chara->GetCtrlModeSub() == CharaTask::CTRL_SUB_CHASE_HELD;
 }
 
-// Vector from a position to the player of the chase.
+// Vector from a position to the player of the chase. Always inlined, the name is descriptive.
 static inline atn::Vector3 GetTargetDirection(const atn::Vector3& position) {
     return ChaseManager::sInstance->GetTargetPlayer(position)->GetPosition() - position;
 }

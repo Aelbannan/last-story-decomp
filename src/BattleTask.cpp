@@ -245,11 +245,6 @@ inline bool BattleTask::SurroundInfo::IsEnemy() const {
     return result;
 }
 
-// Has it a third weapon that is not replaced? Inlined in BattleTask::CalcWeaponPassiveSp; descriptive name.
-static inline bool HasThirdArms(const CharaTask* chara) {
-    return chara->mTempArms == 0 && chara->mArms.size() >= 3;
-}
-
 // Force of a hit on a character with the effect FLAG_REFLECT_SHOTS. Inlined in BattleTask::ApplyAttackHit,
 // ApplyExplodeHit and ApplyBulletHit; descriptive name.
 static inline int GetReducedPower(const CharaTask* attacker, const CharaTask* target, int power) {
@@ -5949,7 +5944,8 @@ void BattleTask::CalcWeaponPassiveSp(CharaTask* chara) {
                     }
                 }
                 if (gManager2 != 0) {
-                    const Arms* third = HasThirdArms(chara) ? chara->GetArmsList()[2] : 0;
+                    const Arms* third =
+                        chara->mTempArms == 0 && chara->mArms.size() >= 3 ? chara->GetArmsList()[2] : 0;
                     if (third != 0 && third->GetParam() != 0 &&
                         third->GetParam()->mCategory == ArmsParam::CATEGORY_SWORD) {
                         for (int j = 0; j < 2; j++) {

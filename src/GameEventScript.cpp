@@ -1059,7 +1059,7 @@ static const GameEventScript::ExecFunc sExecFuncs[] = {
 atn::SoundHandle PlayEventSe(const char* name, float volume);  // 0x803935AC, name descriptive
 atn::SoundHandle PlayEventSe(int sound, float volume);  // 0x803935FC, name descriptive
 
-// Both return the square of the old length.
+// Both return the square of the old length. Always inlined, the names are descriptive; the game has the two tests.
 static inline float NormalizeSafe(atn::Vector3& v) {
     float length = v.GetSquareLength();
     if (!(atn::Abs(length) < FLT_EPSILON)) {
@@ -1160,6 +1160,7 @@ struct CharaOf<FriendManager> {
     typedef PlayerTask Type;
 };
 
+// Always inlined, the name is descriptive. Inferred: the locals of the first two, only the registers show them.
 static inline NpcTask* FindCharaById(NpcManager* manager, int id) {
     NpcTask* chara = manager->FindByScriptId(id);
     return chara;

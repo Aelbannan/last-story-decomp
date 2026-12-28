@@ -228,13 +228,8 @@ float Action::GetRate(int frame) const {
     return (float)elapsed / (float)length;
 }
 
-// These three are inlined in Event::Action::AddForcePoint, the stack slots show that the search and the sort are
+// Both are inlined in Event::Action::AddForcePoint, the stack slots show that the search and the sort are
 // functions of their own. The names are descriptive.
-static inline float ClampForceValue(float value) {
-    float t = 1.0f <= value ? 1.0f : value;
-    return 0.0f >= t ? 0.0f : t;
-}
-
 static inline int FindForcePoint(const std::vector<Action::ForcePoint>& points, float rate) {
     for (int i = 0; i < (int)points.size(); i++) {
         if (rate == points[i].mRate) {
@@ -251,8 +246,8 @@ static inline void SortForcePoints(std::vector<Action::ForcePoint>& points) {
 // Adds a key to the curve or replaces the one at the same position, returns its index.
 int Action::AddForcePoint(const ForcePoint& point) {
     ForcePoint clamped = point;
-    clamped.mRate = ClampForceValue(clamped.mRate);
-    clamped.mForce = ClampForceValue(clamped.mForce);
+    clamped.mRate = atn::Max(0.0f, atn::Min(1.0f, clamped.mRate));
+    clamped.mForce = atn::Max(0.0f, atn::Min(1.0f, clamped.mForce));
 
     int index = FindForcePoint(mForcePoints, clamped.mRate);
     if (index == -1) {

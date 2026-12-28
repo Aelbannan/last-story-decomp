@@ -49,12 +49,9 @@ static inline bool PressKey(atn::Pad::Key a, atn::Pad::Key b) {
     return isPressed;
 }
 
-static inline bool IsMagicFull(const CharaTask* chara) {
-    return !chara->IsPlayer() || fabsf(chara->mStatus.GetMPRate() - 1.0f) < FLT_EPSILON;
-}
-
 static inline bool CanUseMagic(const CharaTask* chara) {
-    return !chara->mStatus.CheckCondition(CharaStatus::COND_SILENCE) && IsMagicFull(chara);
+    return !chara->mStatus.CheckCondition(CharaStatus::COND_SILENCE) &&
+           (!chara->IsPlayer() || fabsf(chara->mStatus.GetMPRate() - 1.0f) < FLT_EPSILON);
 }
 
 // Sector of 45 degrees that a direction points into, 0 to 7.

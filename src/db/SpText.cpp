@@ -567,6 +567,7 @@ void LoadSpText() {
     atn::Loader::sInstance->FreeFile(data);
 }
 
+// Inferred: inlined in GetCombinedText, whose code asks for a function. The name is descriptive.
 static inline int GetConditionText(wchar_t* text, const db::wp::SP* sp) {
     if (sp != 0) {
         return MakeSpCondText(text, sp->mCondition, sp->mArgument);

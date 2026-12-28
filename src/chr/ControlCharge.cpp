@@ -28,12 +28,9 @@
 
 namespace chr {
 
-static inline bool IsTacViewWindMode() {
-    return MP::Manager2::Instance() == 0 && Config::instance_->GetPlayerConfig().mTacViewWind != 0;
-}
-
 inline bool ControlCharge::IsTacViewWind() const {
-    return IsTacViewWindMode() && mOwner->GetCharaId() == db::CHARA_ID_ELZA;
+    return MP::Manager2::Instance() == 0 && Config::instance_->GetPlayerConfig().mTacViewWind != 0 &&
+           mOwner->GetCharaId() == db::CHARA_ID_ELZA;
 }
 
 ControlCharge::ControlCharge(CharaTask* owner, int startsCharged, const atn::Vector3* position, int useKey0)

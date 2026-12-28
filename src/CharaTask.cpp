@@ -194,6 +194,7 @@ static bool IsMpTeamMode() {
     return MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->GetMode() == MP::GAME_MODE_TEAM;
 }
 
+// Inferred: inlined in CharaTask::UpdateStatus, whose registers ask for a function. The name is descriptive.
 static bool HasEventManager() {
     return GameTask::IsEvent() && Event::Manager::GetInstance() != 0;
 }
@@ -3017,21 +3018,12 @@ void CharaTask::ControlMotion() {
 }
 
 // Does the player steer this partner with the AI commands? Inlined in CharaTask::StartChantControl and
-// ChangeChantSkill, names descriptive.
-static inline bool IsHoldBackFriend(const CharaTask* chara) {
-    return chara->GetType() == CharaTask::TYPE_FRIEND && Config::instance_->GetEnableHoldBack();
-}
-static inline bool IsHoldBackFriendInGame(const CharaTask* chara) {
-    return IsHoldBackFriend(chara) && GameTask::Order() != 0;
-}
+// ChangeChantSkill, the name is descriptive.
 static inline bool IsFriendSteered(const CharaTask* chara) {
-    return IsHoldBackFriendInGame(chara) && GameTask::instance_->IsGatheringEnabled();
+    return chara->GetType() == CharaTask::TYPE_FRIEND && Config::instance_->GetEnableHoldBack() &&
+           GameTask::Order() != 0 && GameTask::instance_->IsGatheringEnabled();
 }
 
-static inline bool IsSwordOrArcher(const CharaTask* chara) {
-    return chara->GetParam()->mJobType == CharaParam::JOB_TYPE_SWORD ||
-           chara->GetParam()->mJobType == CharaParam::JOB_TYPE_ARCHER;
-}
 static inline bool IsPlayerType(int type) { return 0 <= type && type < 7; }
 
 // 0x801446F0
@@ -3082,7 +3074,8 @@ void CharaTask::CalcBaseMatrix() {
     mModel.SetMatrix(matrix);
 }
 
-// How much of a timer has run.
+// How much of a timer has run. Inlined in CharaTask::GetDissolveHeight and UpdateDissolve, the name is descriptive.
+// Inferred: the references, with values the registers are others.
 static float GetTimerRate(const int& time, const int& max) {
     return 1.0f - (float)time / (float)max;
 }
@@ -9942,7 +9935,8 @@ bool CharaTask::CanSlash() const {
     if (gManager2 == 0 && !mStatus.IsLearnedSkill(db::SKILL_GROWTH_SLASH, 0)) {
         return false;
     }
-    return HasSwordArms() && IsSwordOrArcher(this);
+    return HasSwordArms() && (GetParam()->mJobType == CharaParam::JOB_TYPE_SWORD ||
+                              GetParam()->mJobType == CharaParam::JOB_TYPE_ARCHER);
 }
 
 // 0x8017A160

@@ -44,11 +44,11 @@ void AABBTree::Node::UpdateVisible(const Frustum& frustum, int* visible) const {
         isVisible = RenderManager::instance_->IsBoxVisible(mAabb);
     }
     for (int i = 0; i < 4; i++) {
-        // Two ifs, inferred: with && the registers of Prerender, which inlines this, are others.
-        if (mChildren[i] != 0) {
-            if (isVisible) {
-                mChildren[i]->UpdateVisible(frustum, visible);
-            }
+        if (mChildren[i] == 0) {
+            continue;
+        }
+        if (isVisible) {
+            mChildren[i]->UpdateVisible(frustum, visible);
         }
     }
 }

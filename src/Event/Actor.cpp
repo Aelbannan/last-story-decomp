@@ -616,7 +616,7 @@ void Actor::SaveState() {
 static inline void SetCameraHeight(float height) {
     GameCamera::ProgramOffset offset;
     offset.mPosition.y = height;
-    GameTask::instance_->mCamera.mProgramOffset = offset;
+    GameTask::instance_->GetCamera().SetProgramOffset(offset);
 }
 
 void Actor::RestoreState() {

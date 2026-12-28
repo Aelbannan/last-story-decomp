@@ -82,7 +82,8 @@ public:
     bool operator==(const Vector3& other) const { return x == other.x && y == other.y && z == other.z; }
     bool operator!=(const Vector3& other) const { return !(*this == other); }  // inlined in eff::UpdateParticle
     Vector3 operator*(float scale) const { return Vector3(x * scale, y * scale, z * scale); }
-    // Inlined in DrawHelper::DrawCone: multiplies every component.
+    // Inlined in eff::NB_EFF::Emit: multiplies every component, as the next one in DrawHelper::DrawCone.
+    Vector3 operator*(const Vector3& other) const { return Vector3(x * other.x, y * other.y, z * other.z); }
     Vector3& operator*=(const Vector3& other) {
         x *= other.x;
         y *= other.y;

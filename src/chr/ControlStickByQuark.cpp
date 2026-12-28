@@ -35,12 +35,6 @@
 
 namespace chr {
 
-// Point between a (rate 0) and b (rate 1). atn::Lerp in MatrixUtil.h takes the rate by value, which gives other
-// registers in ControlThrustForQuarkStand::Execute and ControlThrustForCocoon::Execute.
-static inline atn::Vector3 LerpVector(const atn::Vector3& a, const atn::Vector3& b, const float& rate) {
-    return (b - a) * rate + a;
-}
-
 ControlStickByQuark::ControlStickByQuark(CharaTask* owner, EnemyQuarkStand* quark)
     : ControlBase(owner), mQuark(quark), mEscaped(false), mStruck(false), mThrownOff(false), mRestSwingCount(30) {
     mOwner->StoreActionMode(CharaTask::ACTION_MODE_NORMAL);
@@ -380,7 +374,7 @@ int ControlThrustForQuarkStand::Execute() {
     float frame = model.GetMotionFrame(0);
     if (frame <= 20.0001f) {
         if (mKind != 2) {
-            atn::Vector3 position(LerpVector(mStartPosition, mGoalPosition, frame / 20.0f));
+            atn::Vector3 position(atn::Lerp(mStartPosition, mGoalPosition, model.GetMotionFrame(0) / 20.0f));
             mOwner->SetPosition(position);
         } else {
             atn::Vector3 position(mGoalPosition);
@@ -558,12 +552,11 @@ int ControlThrustForCocoon::Execute() {
     atn::Vector3 position(mOwner->GetPosition());
     atn::Vector3 rotation(mOwner->GetRotation());
     if (frame < 25.0f) {
-        position = LerpVector(mStartPosition, mGoalPosition, frame / 30.0f);
+        position = atn::Lerp(mStartPosition, mGoalPosition, model.GetMotionFrame(0) / 30.0f);
         rotation.y += 0.1f * atn::NormalizeAngle(mGoalAngle - rotation.y);
     } else if (frame > 175.0f) {
-        float rate = (frame - 175.0f) / 50.0f;
-        rate = 1.0f < rate ? 1.0f : rate;
-        position = LerpVector(mGoalPosition, mStartPosition, rate);
+        float rate = MIN(1.0f, (model.GetMotionFrame(0) - 175.0f) / 50.0f);
+        position = atn::Lerp(mGoalPosition, mStartPosition, rate);
     } else {
         position = mGoalPosition;
         rotation.y = mGoalAngle;

@@ -1017,6 +1017,7 @@ static bool IsShopArmor(int kind, const EquipParam* armor) {
 }
 
 // Adds an equipped armor to the list if this shop upgrades it. Inlined, the name is descriptive.
+// Inferred: playerType is a reference, with a value the registers are others.
 inline void ShopUpGrade::AddArmor(const int& playerType, const PlayerEquipInfo* equipment, unsigned int slot) {
     const EquipParam* armor = db::GetEquipParam(slot, equipment->mArmor[slot].mNumber);
     if (armor != 0 && IsShopArmor(mKind, armor)) {

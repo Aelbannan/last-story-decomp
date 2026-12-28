@@ -12,8 +12,7 @@ namespace atn {
 
 // Inlined twice in PostFxColorMatrix::Update, the name is descriptive.
 static inline float SmoothStep(float rate) {
-    float square = rate * rate;
-    return 3.0f * square - 2.0f * (rate * square);
+    return 3.0f * (rate * rate) - 2.0f * (rate * rate * rate);
 }
 
 PostFxColorMatrix::PostFxColorMatrix() : mScene(0), mRate(0.0f) {}

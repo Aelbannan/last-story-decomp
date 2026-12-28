@@ -29,7 +29,8 @@
 static const int sLocalFlags[] = {31, 32, 33};
 static const int sPointIds[] = {200, 201, 202};
 
-// Rotation around y of a character that looks from one position to another.
+// Rotation around y of a character that looks from one position to another. Inferred: inlined in
+// Em401_01_WhiteLeoPard::UpdateAction, where the shared functions give other registers. The name is descriptive.
 static inline float GetRotationY(const atn::Vector3& from, const atn::Vector3& to) {
     atn::Vector3 direction = to - from;
     return atn::GetRotationFromDirection(direction).y;

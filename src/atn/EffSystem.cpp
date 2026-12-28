@@ -56,10 +56,6 @@ inline float Random(const float& range) {
     return 0.0f;
 }
 
-inline Vector3 Multiply(const Vector3& a, const Vector3& b) {
-    return Vector3(a.x * b.x, a.y * b.y, a.z * b.z);
-}
-
 inline void SetMatrix(Matrix3x4& matrix, const Vector3& position, const Vector3& rotation) {
     matrix = EulerMatrixYXZ(rotation).GetPreMultiplied(TransMatrix(position));
 }
@@ -1022,7 +1018,7 @@ void NB_EFF_DIRECTOR::Emit(NB_EMIT* emitter, const EffectParam* param, const Mat
         move += GetTranslation(emitter->mMatrix);
         emitter->mMatrix.SetTranslation(move.x, move.y, move.z);
         if (sFullStep != 0) {
-            move = Multiply(GetTranslation(emitter->mMatrix), param->mPositionScale);
+            move = GetTranslation(emitter->mMatrix) * param->mPositionScale;
             emitter->mMatrix.SetTranslation(move.x, move.y, move.z);
         }
     }

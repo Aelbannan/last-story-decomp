@@ -90,11 +90,6 @@ inline void LastCocoonQuadruped::SetMotion(int motionNo, float blend, int loop) 
     mModel.SetMotion(0, motionNo, blend, loop, 0, 0.1f, 1);
 }
 
-inline void LastCocoonQuadruped::StartEscapeEnd() {
-    ResetAction(ACTION_MODE_ESCAPE_END);
-    SetMotion(MOTION_ID::CH_SK01B, 1.0f, 0);
-}
-
 inline void LastCocoonQuadruped::StartHold() {
     ResetAction(ACTION_MODE_HOLD);
     SetMotion(MOTION_ID::CH_SK03B, 0.0f, 1);
@@ -952,7 +947,8 @@ void LastCocoonQuadruped::UpdateNormalAttack() {
 
 void LastCocoonQuadruped::UpdateEscape() {
     if (mModel.GetMotionFrame(0) >= 5.0f) {
-        StartEscapeEnd();
+        ResetAction(ACTION_MODE_ESCAPE_END);
+        SetMotion(MOTION_ID::CH_SK01B, 1.0f, 0);
         atn::ColliResult entry;
         mPosition = mEscapePosition;
         atn::Vector3 down(0.0f, -1000.0f, 0.0f);

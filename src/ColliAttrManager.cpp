@@ -20,6 +20,7 @@ static const char* const sideNames[] = {"", "_L", "_R"};
 
 ColliAttrManager* ColliAttrManager::instance_;
 
+// Inferred: inlined in ColliAttrManager::PlayEff, whose stack places ask for a function. The name is descriptive.
 static inline void PlayEffFile(const atn::Task* owner, const atn::EffFile& eff, const atn::Vector3& position,
                                const atn::Vector3& rotation, float scale, const atn::Color& color) {
     atn::eff::nbEffGroup(owner, 0);

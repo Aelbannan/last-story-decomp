@@ -9,16 +9,11 @@
 
 namespace chr {
 
-// Inlined, name descriptive.
-static inline int HasPushBack(const db::Skill* skill) {
-    return skill != 0 ? (skill->mFlags & db::Skill::FLAG_POWERFUL) != 0 : 0;
-}
-
 ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& position, const atn::Vector3& direction)
     : ControlBase(owner), mSkill(db::GetSkill(skillId)), mPosition(position), mDirection(direction), mUnk28(1) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_SHOOT);
     atn::Model* model = mOwner->GetModel();
-    int pushBack = HasPushBack(mSkill);
+    int pushBack = mSkill != 0 ? (mSkill->mFlags & db::Skill::FLAG_POWERFUL) != 0 : 0;
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
     model->SetMotionSpeed(0, 1.0f);

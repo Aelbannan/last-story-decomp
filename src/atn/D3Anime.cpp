@@ -83,8 +83,8 @@ static inline bool IsOutside(const Frustum& frustum, const Vector3& position) {
     Vector3 center = position + offset;
     Sphere sphere;
     sphere.mCenter = center;
-    sphere.mRadius = (float)sqrt(180000.0);
-    return frustum.IsInside(sphere) == 0;
+    sphere.mRadius = sqrt(300.0f * 300.0f + 300.0f * 300.0f);
+    return !frustum.IsInside(sphere);
 }
 
 void D3Anime::Draw() {

@@ -84,7 +84,9 @@ public:
     static Pad* GetInstance() { return instance_; }  // 0x801156BC
     // A key of the first controller, 0 without a pad. Inlined, the names are descriptive.
     static int IsPress(Key key) { return instance_ != 0 ? instance_->Press(PORT_0, key) : 0; }
-    static bool IsRepeat(Key key) { return instance_ != 0 ? instance_->Repeat(PORT_0, key) : 0; }
+    static int IsRelease(Key key) { return instance_ != 0 ? instance_->Release(PORT_0, key) : 0; }
+    static int IsRepeat(Key key) { return instance_ != 0 ? instance_->Repeat(PORT_0, key) : 0; }
+    static int IsOn(Key key) { return instance_ != 0 ? instance_->On(PORT_0, key) : 0; }
 
     static Pad* instance_;  // 0x8087EF70
 };
