@@ -50,12 +50,12 @@ static inline void SetTranslation(atn::Matrix3x4& matrix, const atn::Vector3& tr
 Em401_01_WhiteLeoPard::Em401_01_WhiteLeoPard(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId),
       mUnk14C0(0.0f),
-      mUnk14C4(0.0f),
+      mBodyTurn(0.0f),
       mUnk14C8(0.0f),
       mUnk155C(0),
-      mUnk1560(0),
-      mUnk1564(0),
-      mUnk1568(9999),
+      mAttackWaitTimer(0),
+      mAttackTimer(0),
+      mMovePointId(9999),
       mUnk156C(0),
       mDebugDisp(0),
       mDamageIgnore(1),
@@ -122,7 +122,7 @@ bool Em401_01_WhiteLeoPard::Query() {
 }
 
 void Em401_01_WhiteLeoPard::LoopExecute() {
-    mUnk1560++;
+    mAttackWaitTimer++;
     if (!IsUnkI()) {
         fn_8031FAA4();
     } else {
@@ -139,12 +139,12 @@ void Em401_01_WhiteLeoPard::LoopExecute() {
         SetDead();
     }
     fn_8031FE4C();
-    mUnk14C4 *= 0.8f;
-    float difference = rotation.y + mUnk14C4 - mRotation.y;
+    mBodyTurn *= 0.8f;
+    float difference = rotation.y + mBodyTurn - mRotation.y;
     if (fabsf(difference) > (float)M_PI / 4) {
         difference = (float)M_PI / 4 * (difference / fabsf(difference));
     }
-    mUnk14C4 = difference;
+    mBodyTurn = difference;
     if (mAIData.mTarget != 0) {
         mUnk12A4_01 = 0;
         mSightControl.SetTargetNode(&mAIData.mTarget->mModel, "neck", atn::constant::VEC3_ZERO, 0.3f);
@@ -229,7 +229,7 @@ void Em401_01_WhiteLeoPard::Damaged(AttackInfo& info, int a) {
 }
 
 void Em401_01_WhiteLeoPard::fn_8031FD34(AttackInfo& info) {
-    mUnk1560 += mInterval / 8;
+    mAttackWaitTimer += mInterval / 8;
     if (mActionMode == 6 && mCtrlMode == 6 && mUnk560 >= 0x16 && mUnk560 <= 0x17) {
         mActionMode = 0;
     }
@@ -253,8 +253,8 @@ void Em401_01_WhiteLeoPard::fn_8031FE4C() {
         if (--mUnk1570 < 0) {
             fn_803227A0();
         }
-        if (mUnk1574 != 0) {
-            mRotation.y = GetRotationY(mPosition, mUnk1574->mPosition);
+        if (mDashTarget != 0) {
+            mRotation.y = GetRotationY(mPosition, mDashTarget->mPosition);
         }
         break;
     case 7:
@@ -332,12 +332,12 @@ void Em401_01_WhiteLeoPard::fn_803202E0() {
         distance = difference.GetLengthXZ();
     }
     if (mCtrlMode == 4) {
-        if (scene->FindPoint(mUnk1568) == 0) {
+        if (scene->FindPoint(mMovePointId) == 0) {
             mPointMove.Reset();
             MoveToChara(mAIData.mTarget, -1.0f, 0);
         } else if (GameTask::instance_->GetLocalFlag(61)) {
             mPointMove.Reset();
-            MoveToWarpPoint(mUnk1568, 0);
+            MoveToWarpPoint(mMovePointId, 0);
         }
     } else if (mCtrlMode == 7) {
         if (IsUnkI()) {
@@ -355,40 +355,40 @@ void Em401_01_WhiteLeoPard::fn_803202E0() {
         }
         if (GameTask::instance_->GetLocalFlag(61) == 0) {
             rate *= 0.7f;
-            if (distance < mUnk1524 && mUnk1560 > mInterval) {
+            if (distance < mUnk1524 && mAttackWaitTimer > mInterval) {
                 fn_800EB270(200);
-                mUnk1560 = 0;
-                mUnk1564++;
+                mAttackWaitTimer = 0;
+                mAttackTimer++;
                 return;
             }
-        } else if (mUnk1564 >= mAttackTime) {
-            const gs::WarpPoint* point = scene->FindPoint(mUnk1568);
+        } else if (mAttackTimer >= mAttackTime) {
+            const gs::WarpPoint* point = scene->FindPoint(mMovePointId);
             if (point == 0) {
-                mUnk1568 = sPointIds[rand() % 3];
+                mMovePointId = sPointIds[rand() % 3];
                 mPointMove.Reset();
-                MoveToWarpPoint(mUnk1568, 0);
+                MoveToWarpPoint(mMovePointId, 0);
                 return;
             }
             if ((point->mPosition - mPosition).GetLengthXZ() < mUnk14FC) {
                 mPointMove.Reset();
                 MoveToChara(mAIData.mTarget, -1.0f, 0);
-                mUnk1568 = 9999;
-                mUnk1564 = 0;
-                mUnk1560 = 0;
+                mMovePointId = 9999;
+                mAttackTimer = 0;
+                mAttackWaitTimer = 0;
             }
-        } else if (mUnk1560 > mInterval) {
+        } else if (mAttackWaitTimer > mInterval) {
             if (distance < mUnk1524) {
                 fn_800EB270(200);
-                mUnk1560 = 0;
-                mUnk1564++;
+                mAttackWaitTimer = 0;
+                mAttackTimer++;
                 return;
             }
-            if (distance > mUnk1528 && mUnk1560 > mInterval * 2) {
+            if (distance > mUnk1528 && mAttackWaitTimer > mInterval * 2) {
                 CharaTask* target = mAIData.mTarget;
                 if (target != 0) {
                     StartRush(target);
-                    mUnk1560 = 0;
-                    mUnk1564++;
+                    mAttackWaitTimer = 0;
+                    mAttackTimer++;
                     return;
                 }
             }
@@ -645,7 +645,7 @@ void Em401_01_WhiteLeoPard::fn_80321900(atn::Matrix3x4* matrix, const atn::NodeC
         if (mCtrlMode != 8) {
             atn::Vector3 translation = atn::GetTranslation(*matrix);
             SetTranslation(*matrix, 0.0f, 0.0f, 0.0f);
-            matrix->PreMultiply(atn::EulerMatrix(0.0f, mUnk14C4, 0.1f * mUnk14C4));
+            matrix->PreMultiply(atn::EulerMatrix(0.0f, mBodyTurn, 0.1f * mBodyTurn));
             SetTranslation(*matrix, translation);
         }
     }
@@ -712,16 +712,16 @@ void Em401_01_WhiteLeoPard::fn_803227A0() {
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 2.0f);
     mModel.SetMotion(0, 33, 0.0f, 1, 0, 0.1f, 1);
-    if (mUnk1574 != 0) {
-        mUnk157C = mUnk1574->mPosition - mPosition;
+    if (mDashTarget != 0) {
+        mDashDirection = mDashTarget->mPosition - mPosition;
     } else {
-        mUnk157C = GetFront();
+        mDashDirection = GetFront();
     }
-    mUnk157C.y = 0.0f;
-    mUnk1578 = mUnk157C.GetLength();
-    mUnk157C.Normalize();
-    mUnk1588 = 1.5f;
-    mRotation.y = atn::GetRotationFromDirection(mUnk157C).y;
+    mDashDirection.y = 0.0f;
+    mDashDistance = mDashDirection.GetLength();
+    mDashDirection.Normalize();
+    mDashSpeed = 1.5f;
+    mRotation.y = atn::GetRotationFromDirection(mDashDirection).y;
     mUnk1570 = 20;
 }
 
@@ -731,28 +731,28 @@ void Em401_01_WhiteLeoPard::fn_80322AD4() {
         if (mCtrlMode == 6 && mUnk560 == 4) {
             SetControlMode(4);
         }
-        mUnk1560 = 0;
+        mAttackWaitTimer = 0;
         return;
     }
-    mUnk1588 += 0.3f;
-    mUnk1588 = MAX(mUnk1588, 6.0f);
-    atn::Vector3 move = mUnk157C * mUnk1588;
+    mDashSpeed += 0.3f;
+    mDashSpeed = MAX(mDashSpeed, 6.0f);
+    atn::Vector3 move = mDashDirection * mDashSpeed;
     atn::ColliEntry entry;
     atn::Sphere shape = fn_80176548(mPosition);
     lbl_8087EE98->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, 0x80000080, &mColliCapsule, 0);
     mPosition = entry.mPosition;
     mPosition -= mUnk5A4;
     mPosition.y -= shape.mRadius;
-    if (mUnk1588 >= 3.0f) {
+    if (mDashSpeed >= 3.0f) {
         BattleTask::instance_->Attack(0, 0, this, db::GetSkill(0x686), mUnk590, 0.0f, 30, -1);
     }
 }
 
 // Removed by the linker. Reconstructed from the texts from "em401_01_WhiteLeoPard" at 0x80749A99 to "AttackTime", behind
-// those of all other functions, from the six members after mUnk158C and from Em204BigMulue::SetMindows; the name and body
+// those of all other functions, from the six members after mMindows and from Em204BigMulue::SetMindows; the name and body
 // are not proven.
 void Em401_01_WhiteLeoPard::InitMindows() {
-    atn::MindowsFolder* folder = mUnk158C.CreateFolder("em401_01_WhiteLeoPard");
+    atn::MindowsFolder* folder = mMindows.CreateFolder("em401_01_WhiteLeoPard");
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
     folder->AddBool("DamageIgnore", &mDamageIgnore, 0, 0);
     folder->AddFloat("ReturnEndLength", &mReturnEndLength, 0.0f, 1000.0f, 1.0f, 0, 0);

@@ -46,12 +46,12 @@ static inline void GetPartyCenter(atn::Vector3& position) {
 }
 
 inline void Em202Spider::ResetAction() {
-    mUnk14D8 = 0;
+    mActionTimer = 0;
     mUnk590 = BattleTask::instance_->GetHitId();
 }
 
 inline void Em202Spider::StopEffects() {
-    mUnk15A8.Stop(15, 0);
+    mNeedleChargeSound.Stop(15, 0);
     atn::EffectManager::instance_->GroupClear(this, 200, 0);
 }
 
@@ -71,7 +71,7 @@ inline void Em202Spider::StartStun() {
     mModel.SetMotionSpeed(0, 0.0f);
     mModel.SetMotion(0, 2, 0.0f, 1, 1, 0.1f, 1);
     atn::eff::nbEffGroup(this, 200);
-    atn::EffectManager::instance_->PlayEfp(mUnk158C, &mModel, 1.0f);
+    atn::EffectManager::instance_->PlayEfp(mSc00301bEfp, &mModel, 1.0f);
     BattleTask::Order()->PopupCondition(GetCapsuleCenter(), 0x80);
 }
 
@@ -81,7 +81,7 @@ inline void Em202Spider::StartRun(int pointId) {
         mActionMode = 6;
         SetControlMode(6);
         mUnk560 = 4;
-        mUnk1504 = pointId;
+        mRunPointId = pointId;
         MoveToWarpPoint(pointId, 2);
         mUnk151C = 1;
         mModel.mUnk34C = 1;
@@ -97,7 +97,7 @@ inline void Em202Spider::StartRun(CharaTask* target) {
         mActionMode = 6;
         SetControlMode(6);
         mUnk560 = 4;
-        mUnk1504 = 0;
+        mRunPointId = 0;
         MoveToChara(target, 0.0f, 2);
         mUnk151C = 1;
         mModel.mUnk34C = 1;
@@ -125,12 +125,12 @@ inline PlayerTask* Em202Spider::GetNearestPlayer() const {
 
 // Action 7: runs to the first needle point.
 inline void Em202Spider::RunToNeedlePoint() {
-    const gs::WarpPoint* point = GameTask::Order()->GetScene()->FindPoint(mUnk1504);
+    const gs::WarpPoint* point = GameTask::Order()->GetScene()->FindPoint(mRunPointId);
     atn::Vector3 difference = mPosition - point->mPosition;
     difference.y = 0.0f;
     if (difference.GetSquareLength() < 100.0f) {
         mUnk151C = 0;
-        fn_80281924(mUnk14EC);
+        fn_80281924(mTarget);
     } else {
         fn_8027EB14();
     }
@@ -138,17 +138,17 @@ inline void Em202Spider::RunToNeedlePoint() {
 
 // Action 8: runs to an outer point and from there to two needle points.
 inline void Em202Spider::RunAway() {
-    const gs::WarpPoint* point = GameTask::Order()->GetScene()->FindPoint(mUnk1504);
+    const gs::WarpPoint* point = GameTask::Order()->GetScene()->FindPoint(mRunPointId);
     atn::Vector3 difference = mPosition - point->mPosition;
     difference.y = 0.0f;
     if (difference.GetSquareLength() < 100.0f) {
-        if (mUnk14F0 < 2) {
-            mUnk1504 = mUnk14F4[mUnk14F0];
-            MoveToWarpPoint(mUnk1504, 2);
-            mUnk14F0++;
+        if (mRunPointIndex < 2) {
+            mRunPointId = mRunPoints[mRunPointIndex];
+            MoveToWarpPoint(mRunPointId, 2);
+            mRunPointIndex++;
         } else {
             mUnk151C = 0;
-            fn_80281924(mUnk14EC);
+            fn_80281924(mTarget);
         }
     } else {
         fn_8027EB14();
@@ -156,19 +156,19 @@ inline void Em202Spider::RunAway() {
 }
 
 Em202Spider::Em202Spider(atn::Task* parent, const gs::NpcSetPoint* point)
-    : EnemyTask(parent, point->mCharaId), mUnk14D8(0), mUnk14DC(55.0f), mStartState(0), mUnk14E8(0), mUnk14EC(0),
-      mUnk14F0(0), mUnk14FC(0), mUnk1500(0), mUnk1504(0), mCrowSkill(0), mJumpAttackSkill(0), mTackleSkill(0),
+    : EnemyTask(parent, point->mCharaId), mActionTimer(0), mUnk14DC(55.0f), mStartState(0), mUnk14E8(0), mTarget(0),
+      mRunPointIndex(0), mDamageSum(0), mUnk1500(0), mRunPointId(0), mCrowSkill(0), mJumpAttackSkill(0), mTackleSkill(0),
       mDashSkill(0),
       mNeedleSkill(0), mUnk151C(0), mUnk1520(0), mUnk1524(0), mUnk1528(0), mUnk152C(0), mNeedleChargeTime(60),
-      mUnk1538(0),
-      mUnk153C(0.0f), mUnk1544(0), mUnk1548(0), mUnk154C(1), mUnk1598(1.0f, 1.0f, 1.0f, 1.0f) {
+      mAfterTurnAction(0),
+      mTurnAngle(0.0f), mUnk1544(0), mUnk1548(0), mUnk154C(1), mBodyColor(1.0f, 1.0f, 1.0f, 1.0f) {
     mUnk12A5_40 = 1;
     mStatus.mBaseParam.mFlags |= 0x10;
     mCtrlMode = 3;
     mNeedlePoint.clear();
     mOuterPoint.clear();
-    mUnk14F4[0] = 0;
-    mUnk14F4[1] = 0;
+    mRunPoints[0] = 0;
+    mRunPoints[1] = 0;
     mUnk151C = 0;
     m1stNeedlePoint = 0;
     mTacklePoint = 0;
@@ -185,23 +185,23 @@ Em202Spider::Em202Spider(atn::Task* parent, const gs::NpcSetPoint* point)
         }
     } while (csv.NextLine());
     Event::String fileName(path + name);
-    mUnk14B0.VFunc01(fileName.c_str());
-    mUnk1550.LoadRequest("/effect/ef_uc019.efp");
-    mUnk155C.LoadRequest("/effect/ef_sk002b.eff");
-    mUnk1568.LoadRequest("/effect/ef_uc001.efp");
-    mUnk1574.LoadRequest("/effect/ef_sk002d.efp");
-    mUnk1580.LoadRequest("/effect/ef_uc007.efp");
-    mUnk158C.LoadRequest("/effect/ef_sc003_01b.efp");
+    mParamFile.VFunc01(fileName.c_str());
+    mUc019Efp.LoadRequest("/effect/ef_uc019.efp");
+    mSk002bEff.LoadRequest("/effect/ef_sk002b.eff");
+    mUc001Efp.LoadRequest("/effect/ef_uc001.efp");
+    mSk002dEfp.LoadRequest("/effect/ef_sk002d.efp");
+    mUc007Efp.LoadRequest("/effect/ef_uc007.efp");
+    mSc00301bEfp.LoadRequest("/effect/ef_sc003_01b.efp");
 }
 
 Em202Spider::~Em202Spider() {}
 
 bool Em202Spider::Query() {
-    if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk1550.IsLoading() &&
-        !mUnk155C.IsLoading() && !mUnk1568.IsLoading() && !mUnk1574.IsLoading() && !mUnk1580.IsLoading() &&
-        !mUnk158C.IsLoading() && !mUnk14B0.IsLoading()) {
-        if (mUnk14B0.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
-            atn::Csv csv(mUnk14B0.GetBuffer(), mUnk14B0.GetSize());
+    if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUc019Efp.IsLoading() &&
+        !mSk002bEff.IsLoading() && !mUc001Efp.IsLoading() && !mSk002dEfp.IsLoading() && !mUc007Efp.IsLoading() &&
+        !mSc00301bEfp.IsLoading() && !mParamFile.IsLoading()) {
+        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
+            atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
             do {
                 const char* cell = csv.GetNextCell();
                 if (strcmp(cell, "start_state") == 0) {
@@ -269,20 +269,20 @@ void Em202Spider::LoopExecute() {
         mUnk1454 = 0;
     } else if (mStartState == 0) {
         mUnk1454 = 0;
-        mUnk14EC = GetNearestPlayer();
+        mTarget = GetNearestPlayer();
     } else {
         mUnk1454 = 1;
-        mUnk14EC = mAIData.mTarget;
+        mTarget = mAIData.mTarget;
     }
-    mAIData.mTarget = mUnk14EC;
-    mUnk14D8++;
-    if (mAIData.mUnkC0 == 0 || mUnk14EC == 0) {
+    mAIData.mTarget = mTarget;
+    mActionTimer++;
+    if (mAIData.mUnkC0 == 0 || mTarget == 0) {
         SetControlMode(3);
     } else {
         if (mUnk154C != 0) {
             mUnk154C = 0;
             atn::eff::nbEffGroup(this, 1000);
-            atn::EffectManager::instance_->PlayEfp(mUnk1550, &mModel, 1.0f);
+            atn::EffectManager::instance_->PlayEfp(mUc019Efp, &mModel, 1.0f);
         }
         if (mCtrlMode == 2) {
             SetControlMode(3);
@@ -336,7 +336,7 @@ void Em202Spider::LoopExecute() {
                 }
                 break;
             case 12:
-                if (mUnk14D8 >= 450) {
+                if (mActionTimer >= 450) {
                     StartWait();
                 }
                 break;
@@ -347,18 +347,18 @@ void Em202Spider::LoopExecute() {
                 if (mActionMode == 0) {
                     if (mCtrlMode != 6) {
                         if (mCtrlMode == 7) {
-                            if (mUnk14EC != mPointMove.mTarget) {
-                                if (fn_802826A0(mUnk14EC, 0)) {
+                            if (mTarget != mPointMove.mTarget) {
+                                if (fn_802826A0(mTarget, 0)) {
                                     break;
                                 }
                                 SetControlMode(3);
                             }
                         } else {
-                            if (fn_802826A0(mUnk14EC, 0)) {
+                            if (fn_802826A0(mTarget, 0)) {
                                 break;
                             }
                             mCtrlMode = 3;
-                            MoveToChara(mUnk14EC, -1.0f, 0);
+                            MoveToChara(mTarget, -1.0f, 0);
                         }
                     }
                     fn_8027EB14();
@@ -397,9 +397,9 @@ void Em202Spider::Draw() {
     if (mStatus.fn_80267B30()) {
         color = lbl_807C8398;
     }
-    mUnk1598 = Lerp(mUnk1598, color, 0.15f);
-    mModel.FindMaterial("em202_body")->SetUnk18(atn::ToGXColor(mUnk1598));
-    mModel.FindMaterial("em202_tail")->SetUnk18(atn::ToGXColor(mUnk1598));
+    mBodyColor = Lerp(mBodyColor, color, 0.15f);
+    mModel.FindMaterial("em202_body")->SetUnk18(atn::ToGXColor(mBodyColor));
+    mModel.FindMaterial("em202_tail")->SetUnk18(atn::ToGXColor(mBodyColor));
     DrawRegister();
 }
 
@@ -438,7 +438,7 @@ void Em202Spider::Damaged(AttackInfo& info, int a) {
 }
 
 void Em202Spider::DamagedSub(AttackInfo& info) {
-    mUnk14FC += info.mUnk64.mAmount;
+    mDamageSum += info.mUnk64.mAmount;
     if (mCtrlMode == 6 && (mUnk560 == 0x16 || mUnk560 == 0x17)) {
         mActionMode = 0;
         ResetAction();
@@ -453,7 +453,7 @@ void Em202Spider::DamagedSub(AttackInfo& info) {
     }
     switch (mStartState) {
         case 0:
-            if (info.mSkill->mType == 1 || mUnk14FC >= 60.0f) {
+            if (info.mSkill->mType == 1 || mDamageSum >= 60.0f) {
                 mUnk14E8 = 1;
             }
             break;
@@ -462,9 +462,9 @@ void Em202Spider::DamagedSub(AttackInfo& info) {
                 if (info.mSkill->mType == 1) {
                     mUnk1500 = 1;
                 }
-                mUnk14FC = 0;
+                mDamageSum = 0;
             }
-            if (mUnk14FC >= 120) {
+            if (mDamageSum >= 120) {
                 mUnk1500 = 1;
             }
             break;
@@ -509,7 +509,7 @@ void Em202Spider::fn_8027EB14() {
         if (distance > 0.0001f) {
             rotation = atn::GetRotationFromDirection(move.GetNormalize());
         }
-        move = mUnk14EC->GetPosition() - mPosition;
+        move = mTarget->GetPosition() - mPosition;
         move.y = 0.0f;
         float targetDistance = move.GetLength();
         if (mActionMode == 7) {
@@ -548,17 +548,17 @@ void Em202Spider::fn_8027EB14() {
 }
 
 void Em202Spider::fn_8027F504() {
-    if (mUnk14EC == 0) {
+    if (mTarget == 0) {
         return;
     }
-    atn::Vector3 position(mUnk14EC->GetPosition());
+    atn::Vector3 position(mTarget->GetPosition());
     float distance = (position - mPosition).GetLength();
     switch (mStartState) {
         case 0:
             if (mUnk14E8 == 0) {
                 if (mUnk1524 < 2) {
                     if (distance < 50.0f) {
-                        fn_80281054(mUnk14EC);
+                        fn_80281054(mTarget);
                         mUnk1524++;
                     }
                 } else {
@@ -566,22 +566,22 @@ void Em202Spider::fn_8027F504() {
                     mUnk1524 = 0;
                 }
             } else {
-                fn_80281634(mUnk14EC, 6);
+                fn_80281634(mTarget, 6);
                 mStartState = 1;
                 mUnk14E8 = 0;
-                mUnk14FC = 0;
+                mDamageSum = 0;
             }
             break;
         case 1:
             if (mUnk1500 == 0 && mUnk1544 < 3) {
-                if (mUnk14D8 > 60) {
+                if (mActionTimer > 60) {
                     if (mUnk1524 < 2) {
                         if (distance < 50.0f) {
-                            fn_80281054(mUnk14EC);
+                            fn_80281054(mTarget);
                             mUnk1524++;
                         }
                     } else if (distance < 50.0f) {
-                        fn_80281344(mUnk14EC);
+                        fn_80281344(mTarget);
                         mUnk1524 = 0;
                         mUnk1544++;
                     }
@@ -591,7 +591,7 @@ void Em202Spider::fn_8027F504() {
                 mUnk1524 = 0;
                 mUnk1544 = 0;
                 mUnk1500 = 0;
-                mUnk14FC = 0;
+                mDamageSum = 0;
             }
             break;
     }
@@ -617,7 +617,7 @@ void Em202Spider::fn_8027F69C() {
                 played = true;
             }
             atn::eff::nbEffGroup(0, 0);
-            atn::EffectManager::instance_->PlayEfp(mUnk1580, entry.mPosition, atn::constant::VEC3_ZERO, 1.0f);
+            atn::EffectManager::instance_->PlayEfp(mUc007Efp, entry.mPosition, atn::constant::VEC3_ZERO, 1.0f);
         }
     }
 }
@@ -636,7 +636,7 @@ void Em202Spider::fn_8027F8A8() {
     } else {
         switch (mUnk1528) {
             case 5:
-                fn_80281924(mUnk14EC);
+                fn_80281924(mTarget);
                 break;
             case 6:
                 StartRun(mTacklePoint);
@@ -651,13 +651,13 @@ void Em202Spider::fn_8027F8A8() {
 }
 
 void Em202Spider::fn_8027FA7C() {
-    switch (mUnk1530) {
+    switch (mNeedleState) {
         case 0:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                mUnk1530 = 1;
+                mNeedleState = 1;
                 atn::eff::nbEffGroup(this, 100);
-                atn::EffectManager::instance_->PlayEfp(mUnk1574, &mModel, 1.0f);
-                mUnk15A8 = atn::SE::Play(SPIDER_SE[0], mPosition, 1.0f, 0, -1);
+                atn::EffectManager::instance_->PlayEfp(mSk002dEfp, &mModel, 1.0f);
+                mNeedleChargeSound = atn::SE::Play(SPIDER_SE[0], mPosition, 1.0f, 0, -1);
                 mModel.mUnk34C = 1;
                 mModel.mMotionSets[0].mUnk20 = 1.0f;
                 mModel.SetMotionSpeed(0, 1.0f);
@@ -667,10 +667,10 @@ void Em202Spider::fn_8027FA7C() {
         case 1:
             mUnk1520++;
             if (mUnk1520 >= mNeedleChargeTime) {
-                mUnk1530 = 2;
+                mNeedleState = 2;
                 mUnk1520 = 0;
                 atn::EffectManager::instance_->GroupClear(this, 100, 1);
-                mUnk15A8.Stop(0, 0);
+                mNeedleChargeSound.Stop(0, 0);
                 atn::SE::Play(SPIDER_SE[1], mPosition, 1.0f, 0, -1);
                 mModel.mUnk34C = 1;
                 mModel.mMotionSets[0].mUnk20 = 1.0f;
@@ -691,10 +691,10 @@ void Em202Spider::fn_8027FA7C() {
             } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 mUnk152C++;
                 if (mStartState == 0 && mUnk152C >= 2) {
-                    fn_80281634(mUnk14EC, 6);
+                    fn_80281634(mTarget, 6);
                     mStartState = 1;
                 } else if (mStartState == 1) {
-                    StartRun(mUnk14EC);
+                    StartRun(mTarget);
                 } else {
                     StartWait();
                 }
@@ -705,14 +705,14 @@ void Em202Spider::fn_8027FA7C() {
 
 void Em202Spider::fn_80280184() {
     mUnk1520++;
-    if (mUnk1504 <= 0) {
-        if ((mUnk14EC->mPosition - mPosition).GetSquareLength() < 2500.0f) {
-            fn_80281344(mUnk14EC);
+    if (mRunPointId <= 0) {
+        if ((mTarget->mPosition - mPosition).GetSquareLength() < 2500.0f) {
+            fn_80281344(mTarget);
             mUnk151C = 0;
             return;
         }
     } else {
-        const gs::WarpPoint* point = GameTask::Order()->GetScene()->FindPoint(mUnk1504);
+        const gs::WarpPoint* point = GameTask::Order()->GetScene()->FindPoint(mRunPointId);
         atn::Vector3 difference = mPosition - point->mPosition;
         difference.y = 0.0f;
         float squareLength = difference.GetSquareLength();
@@ -727,25 +727,25 @@ void Em202Spider::fn_80280184() {
 
 void Em202Spider::fn_802805C8() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        switch (mUnk1538) {
+        switch (mAfterTurnAction) {
             case 0:
                 StartWait();
                 break;
             case 1:
-                fn_80281054(mUnk1540);
+                fn_80281054(mTurnTarget);
                 break;
             case 2:
-                fn_80281344(mUnk1540);
+                fn_80281344(mTurnTarget);
                 break;
             case 3:
-                fn_80281344(mUnk1540);
+                fn_80281344(mTurnTarget);
                 break;
             case 5:
-                fn_80281924(mUnk1540);
+                fn_80281924(mTurnTarget);
                 break;
         }
     } else if (5.0f <= mModel.GetMotionFrame(0) && mModel.GetMotionFrame(0) <= 16.0f) {
-        mRotation.y += mUnk153C * mModel.GetMotionSpeed(0) / 12.0f;
+        mRotation.y += mTurnAngle * mModel.GetMotionSpeed(0) / 12.0f;
     }
 }
 
@@ -761,7 +761,7 @@ void Em202Spider::vfunc57() {
             if (mUnk1434 == 29) {
                 atn::EffectManager::instance_->GroupClear(this, 1000, 1);
                 atn::eff::nbEffGroup(0, 0);
-                atn::EffectManager::instance_->PlayEfp(mUnk1568, &mModel, 1.0f);
+                atn::EffectManager::instance_->PlayEfp(mUc001Efp, &mModel, 1.0f);
                 StopModelEfp(1);
             }
         } else {
@@ -837,7 +837,7 @@ void Em202Spider::fn_80281924(CharaTask* target) {
             mRotation = atn::GetRotationFromDirection((position - mPosition).GetNormalize());
         }
         mUnk1520 = 0;
-        mUnk1530 = 0;
+        mNeedleState = 0;
         mModel.mUnk34C = 1;
         mModel.mMotionSets[0].mUnk20 = 1.0f;
         mModel.SetMotionSpeed(0, 1.0f);
@@ -849,8 +849,8 @@ void Em202Spider::fn_80281ED8() {
     if (m1stNeedlePoint > 0) {
         ResetAction();
         mActionMode = 7;
-        mUnk1504 = m1stNeedlePoint;
-        MoveToWarpPoint(mUnk1504, 2);
+        mRunPointId = m1stNeedlePoint;
+        MoveToWarpPoint(mRunPointId, 2);
         mUnk1520 = 0;
         mUnk151C = 1;
         mModel.mUnk34C = 1;
@@ -931,7 +931,7 @@ void Em202Spider::fn_80281F88() {
     } else {
         needle = outer / 2;
     }
-    mUnk14F4[0] = mNeedlePoint[needle]->mId;
+    mRunPoints[0] = mNeedlePoint[needle]->mId;
     int prev = needle - 1;
     if (prev < 0) {
         prev = count - 1;
@@ -949,13 +949,13 @@ void Em202Spider::fn_80281F88() {
     float prevLength = (center - mNeedlePoint[prev]->mPosition).GetSquareLength();
     float nextLength = (center - mNeedlePoint[next]->mPosition).GetSquareLength();
     if (prevLength > nextLength) {
-        mUnk14F4[1] = mNeedlePoint[prev]->mId;
+        mRunPoints[1] = mNeedlePoint[prev]->mId;
     } else {
-        mUnk14F4[1] = mNeedlePoint[next]->mId;
+        mRunPoints[1] = mNeedlePoint[next]->mId;
     }
-    mUnk14F0 = 0;
-    mUnk1504 = mOuterPoint[outer]->mId;
-    MoveToWarpPoint(mUnk1504, 2);
+    mRunPointIndex = 0;
+    mRunPointId = mOuterPoint[outer]->mId;
+    MoveToWarpPoint(mRunPointId, 2);
     ResetAction();
     mActionMode = 8;
     mUnk1520 = 0;
@@ -972,12 +972,12 @@ int Em202Spider::fn_802826A0(CharaTask* target, int next) {
     }
     float angle = mRotation.y;
     float targetAngle = atn::GetRotationFromDirection(target->mPosition - mPosition).y;
-    mUnk153C = atn::NormalizeAngle(targetAngle - angle);
-    if (-PI / 8.0f < mUnk153C && mUnk153C < PI / 8.0f) {
+    mTurnAngle = atn::NormalizeAngle(targetAngle - angle);
+    if (-PI / 8.0f < mTurnAngle && mTurnAngle < PI / 8.0f) {
         return 0;
     }
-    mUnk1538 = next;
-    mUnk1540 = target;
+    mAfterTurnAction = next;
+    mTurnTarget = target;
     ResetAction();
     mActionMode = 9;
     mModel.mUnk34C = 1;
@@ -988,7 +988,7 @@ int Em202Spider::fn_802826A0(CharaTask* target, int next) {
 }
 
 void Em202Spider::fn_802829DC() {
-    if (mActionMode == 5 && mUnk1530 == 1) {
+    if (mActionMode == 5 && mNeedleState == 1) {
         atn::EffectManager::instance_->GroupClear(this, 0, 0);
     }
     StopEffects();

@@ -53,12 +53,12 @@ bool LastCocoonChrysalis::Query() {
                 } while (csv.NextLine());
             }
         }
-        mUnk14D0 = 2;
-        mUnk14D8 = 5;
-        mUnk14C8 = 6;
-        mUnk14D4 = PlayerManager::Order()->FindByField58(mUnk14D0);
-        mUnk14DC = EnemyManager::Order()->FindByField58(mUnk14D8);
-        mUnk14CC = static_cast<CopyRobotTask*>(EnemyManager::Order()->FindByField58(mUnk14C8));
+        mPlayerId = 2;
+        mEnemyId = 5;
+        mCopyRobotId = 6;
+        mPlayerChara = PlayerManager::Order()->FindByField58(mPlayerId);
+        mEnemy = EnemyManager::Order()->FindByField58(mEnemyId);
+        mCopyRobot = static_cast<CopyRobotTask*>(EnemyManager::Order()->FindByField58(mCopyRobotId));
         SetUnk14A8_04(0);
         return true;
     }
@@ -71,8 +71,8 @@ void LastCocoonChrysalis::LoopExecute() {
         SetControlMode(3);
     }
     if (GameTask::Order()->GetLocalFlag(200) == 1) {
-        if (mUnk14CC != 0) {
-            mUnk14CC->mUnk14B4 = mUnk14D4;
+        if (mCopyRobot != 0) {
+            mCopyRobot->mUnk14B4 = mPlayerChara;
         }
         GameTask::Order()->SetLocalFlag(200, 2);
     }
@@ -92,14 +92,14 @@ void LastCocoonChrysalis::LoopExecute() {
         GameTask::Order()->SetLocalFlag(230, 0);
     }
     if (GameTask::Order()->GetLocalFlag(231) == 1) {
-        mUnk14CC->SetVisible(1);
-        mUnk14CC->mUnk14B8 = mUnk14DC;
-        mUnk14CC->fn_801CCD00(2);
-        mUnk14DC->mUnk54C |= 8;
+        mCopyRobot->SetVisible(1);
+        mCopyRobot->mUnk14B8 = mEnemy;
+        mCopyRobot->fn_801CCD00(2);
+        mEnemy->mUnk54C |= 8;
         GameTask::Order()->SetLocalFlag(231, 2);
     } else if (GameTask::Order()->GetLocalFlag(231) == 2) {
-        mUnk14DC->AddBufferedSkill(db::GetSkill(5013), 0, 2, mUnk14DC, 0);
-        atn::Vector3 pos = mUnk14DC->fn_80178164();
+        mEnemy->AddBufferedSkill(db::GetSkill(5013), 0, 2, mEnemy, 0);
+        atn::Vector3 pos = mEnemy->fn_80178164();
         const wchar_t* text = lbl_8087F1E4->GetText(63);
         float fontSize = 12.0f;
         float width = atn::Font::Order()->GetFontSizeUnicode(fontSize, text, true, 1, 0.0f);
@@ -113,11 +113,11 @@ void LastCocoonChrysalis::LoopExecute() {
         if (player->mCtrlMode == 6 && player->mUnk560 == 10) {
             GameTask::Order()->SetLocalFlag(231, 3);
         }
-        if (mUnk14DC->mCtrlMode == 6 && mUnk14DC->mUnk560 == 10 && GameTask::Order()->GetLocalFlag(75) == 0) {
+        if (mEnemy->mCtrlMode == 6 && mEnemy->mUnk560 == 10 && GameTask::Order()->GetLocalFlag(75) == 0) {
             GameTask::Order()->SetLocalFlag(75, 1);
         }
     } else if (GameTask::Order()->GetLocalFlag(231) == 3) {
-        mUnk14DC->AddBufferedSkill(db::GetSkill(5013), 0, 2, mUnk14DC, 0);
+        mEnemy->AddBufferedSkill(db::GetSkill(5013), 0, 2, mEnemy, 0);
         if (PlayerManager::Order()->GetCharaTop()->fn_80158BB4()) {
             GameTask::Order()->SetLocalFlag(91, 1);
         }

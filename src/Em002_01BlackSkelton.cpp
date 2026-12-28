@@ -26,7 +26,7 @@ static const CharaFlag lbl_807433F0[3][6] = {
 };
 
 inline void Em002_01BlackSkelton::ChangeAction(int action) {
-    mUnk14B0 = 0;
+    mActionState = 0;
     mUnk14B4 = 0;
     mUnk590 = BattleTask::instance_->GetHitId();
     mActionMode = action;
@@ -36,22 +36,22 @@ inline void Em002_01BlackSkelton::StartWait() {
     ChangeAction(0);
     mUnk12A6_80 = 1;
     mUnk12A4_02 = 1;
-    mUnk14CC = 60;
+    mSearchTimer = 60;
 }
 
 Em002_01BlackSkelton::Em002_01BlackSkelton(atn::Task* parent, int charaId)
-    : EnemyTask(parent, charaId), mUnk14B8(0), mUnk14CC(0) {
-    mUnk14BC.clear();
-    mUnk14D0.LoadRequest("/effect/ef_uc023.efp");
+    : EnemyTask(parent, charaId), mDragTargetPlayer(0), mSearchTimer(0) {
+    mDraggedPlayers.clear();
+    mUc023Efp.LoadRequest("/effect/ef_uc023.efp");
 }
 
 Em002_01BlackSkelton::~Em002_01BlackSkelton() {}
 
 bool Em002_01BlackSkelton::Query() {
-    if (!IsLoading() && !mUnk14D0.IsLoading()) {
+    if (!IsLoading() && !mUc023Efp.IsLoading()) {
         StartWait();
         mUnk14A8_04 = 0;
-        mUnk14BC.clear();
+        mDraggedPlayers.clear();
         mStatus.mImmuneCondition |= 0x40;
         mStatus.mImmuneCondition |= 0x80;
         mStatus.mImmuneCondition |= 0x100;
@@ -75,17 +75,17 @@ void Em002_01BlackSkelton::LoopExecute() {
         CalcBaseMatrix();
         mActionMode = 0;
         SetControlMode(0);
-        mUnk14BC.clear();
+        mDraggedPlayers.clear();
     } else if (mAIData.mUnkC0 == 1) {
         switch (mActionMode) {
         case 0:
             fn_80247DA4();
             break;
         case 1:
-            if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) && mUnk14B8 != 0) {
+            if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) && mDragTargetPlayer != 0) {
                 ChangeAction(2);
-                fn_8017547C(mUnk14B8);
-                switch (db::GetPlayerTypeFromCharaId(mUnk14B8->mCharaId)) {
+                fn_8017547C(mDragTargetPlayer);
+                switch (db::GetPlayerTypeFromCharaId(mDragTargetPlayer->mCharaId)) {
                 case 2:
                     GameTask::instance_->SetLocalFlag(240, 1);
                     break;
@@ -134,10 +134,10 @@ void Em002_01BlackSkelton::LoopExecute() {
     } else {
         mUnk54C |= 0x2000;
     }
-    std::vector<PlayerTask*>::iterator it = mUnk14BC.begin();
-    while (it != mUnk14BC.end()) {
+    std::vector<PlayerTask*>::iterator it = mDraggedPlayers.begin();
+    while (it != mDraggedPlayers.end()) {
         if (((*it)->mStatus.mCondition & 0x20) != 0x20) {
-            it = mUnk14BC.erase(it);
+            it = mDraggedPlayers.erase(it);
         } else {
             ++it;
         }
@@ -202,15 +202,15 @@ void Em002_01BlackSkelton::fn_80247C68(CharaTask* chara) {
 void Em002_01BlackSkelton::fn_80247DA4() {
     mPosition = atn::Vector3(0.0f, 1000.0f, 0.0f);
     CalcBaseMatrix();
-    if (mUnk14CC > 0) {
-        mUnk14CC--;
+    if (mSearchTimer > 0) {
+        mSearchTimer--;
         return;
     }
     PlayerTask* target = 0;
     for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
         bool dragged = false;
-        for (unsigned int i = 0; i < mUnk14BC.size(); i++) {
-            if (mUnk14BC[i] == chara) {
+        for (unsigned int i = 0; i < mDraggedPlayers.size(); i++) {
+            if (mDraggedPlayers[i] == chara) {
                 dragged = true;
             }
         }
@@ -239,22 +239,22 @@ void Em002_01BlackSkelton::fn_80247DA4() {
 }
 
 void Em002_01BlackSkelton::fn_80247FB0() {
-    if (mUnk14B0 == 0) {
+    if (mActionState == 0) {
         if (mControl && mControl->VFunc01()) {
             mControl.reset();
         }
         if (mControl.get() == 0) {
-            if (mUnk14C8 != 0 && mUnkF54 != 0) {
-                mUnk14B0 = 1;
+            if (mCoffin != 0 && mUnkF54 != 0) {
+                mActionState = 1;
                 atn::Vector3 position(0.0f, 0.0f, 5.0f);
-                position.Transform(atn::RotMatrix('y', mUnk14C8->mRotation.y));
-                position += mUnk14C8->mPosition;
-                MoveToPosition(position, 0, -1.0f * mUnk14C8->mRotation.y, -1.0f);
+                position.Transform(atn::RotMatrix('y', mCoffin->mRotation.y));
+                position += mCoffin->mPosition;
+                MoveToPosition(position, 0, -1.0f * mCoffin->mRotation.y, -1.0f);
             } else {
                 fn_80248A4C(0);
             }
         }
-    } else if (mUnk14B0 == 1) {
+    } else if (mActionState == 1) {
         atn::Vector3 rotation = mRotation;
         mPointMove.Update();
         atn::Vector3 velocity = mPointMove.mUnk58;
@@ -266,15 +266,15 @@ void Em002_01BlackSkelton::fn_80247FB0() {
             mColliCapsule.ClearFlags(1);
             ChangeAction(3);
             gmk::ScriptParam param(4);
-            mUnk14C8->ScriptTrigger(&param);
+            mCoffin->ScriptTrigger(&param);
         }
     }
 }
 
 void Em002_01BlackSkelton::fn_8024845C() {
     atn::Vector3 position(0.0f, 0.0f, -50.0f);
-    position.Transform(atn::RotMatrix('y', mUnk14C8->mRotation.y));
-    position += mUnk14C8->mPosition;
+    position.Transform(atn::RotMatrix('y', mCoffin->mRotation.y));
+    position += mCoffin->mPosition;
     atn::Vector3 move(position.x - mPosition.x, 0.0f, position.z - mPosition.z);
     float length = move.GetLength();
     if (length > 0.0001f) {
@@ -311,8 +311,8 @@ void Em002_01BlackSkelton::fn_80248854(PlayerTask* chara, GimmickCommon* gimmick
         return;
     }
     ChangeAction(1);
-    mUnk14B8 = chara;
-    mUnk14C8 = gimmick;
+    mDragTargetPlayer = chara;
+    mCoffin = gimmick;
     mColliCapsule.SetFlags(1);
     mUnk12A6_80 = 0;
     mUnk12A4_02 = 0;
@@ -324,12 +324,12 @@ void Em002_01BlackSkelton::fn_80248854(PlayerTask* chara, GimmickCommon* gimmick
     mPosition = chara->mPosition + offset;
     Update();
     gmk::ScriptParam param(3);
-    mUnk14C8->ScriptTrigger(&param);
+    mCoffin->ScriptTrigger(&param);
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotion(0, 43, 1.0f, 0, 0, 0.1f, 1);
     mModel.SetMotionSpeed(0, 1.0f);
-    atn::EffectManager::instance_->PlayEfp(mUnk14D0, &mModel, 1.0f);
+    atn::EffectManager::instance_->PlayEfp(mUc023Efp, &mModel, 1.0f);
 }
 
 void Em002_01BlackSkelton::fn_80248A4C(int damaged) {
@@ -345,8 +345,8 @@ void Em002_01BlackSkelton::fn_80248A4C(int damaged) {
     }
     if (mUnkF54 != 0) {
         fn_80175A38();
-        if (mUnk14B8 != 0) {
-            mUnk14BC.push_back(mUnk14B8);
+        if (mDragTargetPlayer != 0) {
+            mDraggedPlayers.push_back(mDragTargetPlayer);
         }
     }
     mModel.mUnk34C = 1;
@@ -354,7 +354,7 @@ void Em002_01BlackSkelton::fn_80248A4C(int damaged) {
     mModel.SetMotion(0, 46, 0.0f, 0, 0, 0.1f, 1);
     mModel.SetMotionSpeed(0, 1.0f);
     gmk::ScriptParam param(2);
-    mUnk14C8->ScriptTrigger(&param);
-    mUnk14B8 = 0;
-    mUnk14C8 = 0;
+    mCoffin->ScriptTrigger(&param);
+    mDragTargetPlayer = 0;
+    mCoffin = 0;
 }

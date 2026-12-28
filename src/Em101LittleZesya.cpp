@@ -44,8 +44,8 @@ inline void Em101LittleZesya::GetWarpPosition(const CharaTask* target, atn::Vect
 }
 
 inline void Em101LittleZesya::ResetAction(int mode) {
-    mUnk14D0 = 0;
-    mUnk14F4 = 0;
+    mActionTimer = 0;
+    mActionState = 0;
     mActionMode = mode;
     SetControlMode(3);
 }
@@ -57,12 +57,12 @@ inline void Em101LittleZesya::EndAction() {
 }
 
 inline void Em101LittleZesya::StartAttack() {
-    mUnk14D0 = 0;
-    mUnk14F4 = 0;
+    mActionTimer = 0;
+    mActionState = 0;
     mActionMode = 1;
     fn_801561E4(db::GetSkill(200));
     mUnk598 = 0;
-    atn::Vector3 direction = mUnk14B8->mPosition - mPosition;
+    atn::Vector3 direction = mTarget->mPosition - mPosition;
     direction.Normalize();
     mRotation.y = atn::GetRotationFromDirection(direction).y;
 }
@@ -74,10 +74,10 @@ inline void Em101LittleZesya::StartSlash() {
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x142, 1.0f, 0, 0, 0.1f, 1);
     mModel.SetMotionFrame(0, 0.0f);
-    GetWarpPosition(mUnk14B8, mUnk154C, mUnk1558);
-    mPosition = mUnk154C;
-    mRotation.y = mUnk1558;
-    mUnk1540 = 0.0f;
+    GetWarpPosition(mTarget, mWarpPosition, mWarpRotationY);
+    mPosition = mWarpPosition;
+    mRotation.y = mWarpRotationY;
+    mActionMotionFrame = 0.0f;
 }
 
 inline void Em101LittleZesya::StartWarp() {
@@ -87,12 +87,12 @@ inline void Em101LittleZesya::StartWarp() {
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x1C4, 0.0f, 1, 0, 0.1f, 1);
     atn::eff::nbEffGroup(this, 0x65);
-    atn::EffectManager::instance_->PlayEfp(mUnk156C, &mModel, 1.0f);
+    atn::EffectManager::instance_->PlayEfp(mBs007aEfp, &mModel, 1.0f);
 }
 
 inline void Em101LittleZesya::StartWarpSlash() {
     StartWarp();
-    mUnk1548 = 1;
+    mAfterWarpAction = 1;
 }
 
 inline void Em101LittleZesya::StartAppear() {
@@ -106,7 +106,7 @@ inline void Em101LittleZesya::StartAppear() {
         mRotation.y = mWaitPoint->mRotationY;
     }
     atn::eff::nbEffGroup(this, 0x65);
-    atn::EffectManager::instance_->PlayEfp(mUnk156C, &mModel, 1.0f);
+    atn::EffectManager::instance_->PlayEfp(mBs007aEfp, &mModel, 1.0f);
 }
 
 inline void Em101LittleZesya::StartRecover() {
@@ -116,7 +116,7 @@ inline void Em101LittleZesya::StartRecover() {
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x1C4, 0.0f, 1, 0, 0.1f, 1);
     atn::eff::nbEffGroup(this, 500);
-    atn::EffectManager::instance_->PlayEfp(mUnk1578, &mModel, 1.0f);
+    atn::EffectManager::instance_->PlayEfp(mCm00200Efp, &mModel, 1.0f);
 }
 
 inline void Em101LittleZesya::StartShot() {
@@ -129,7 +129,7 @@ inline void Em101LittleZesya::StartShot() {
         mPosition = mShootPoint->mPosition;
     }
     atn::eff::nbEffGroup(this, 0x66);
-    atn::EffectManager::instance_->PlayEfp(mUnk1584, &mModel, 1.0f);
+    atn::EffectManager::instance_->PlayEfp(mSc019aEfp, &mModel, 1.0f);
 }
 
 // Index of the point of the high jump attack that is nearest to a position.
@@ -147,8 +147,8 @@ inline int Em101LittleZesya::GetNearestPoint(const atn::Vector3& position) {
 }
 
 inline void Em101LittleZesya::SetJumpPoint() {
-    if (mUnk15BC != 0) {
-        mUnk1590 = mHighJumpAttackPoint[GetNearestPoint(mReservation.mPosition)];
+    if (mIsReserved != 0) {
+        mHighJumpAttackGoal = mHighJumpAttackPoint[GetNearestPoint(mReservation.mPosition)];
     } else {
         atn::Vector3 center;
         center = atn::constant::VEC3_ZERO;
@@ -156,16 +156,16 @@ inline void Em101LittleZesya::SetJumpPoint() {
             center += player->mPosition;
         }
         center *= 1.0f / PlayerManager::instance_->GetCount();
-        mUnk1590 = mHighJumpAttackPoint[GetNearestPoint(center)];
+        mHighJumpAttackGoal = mHighJumpAttackPoint[GetNearestPoint(center)];
     }
 }
 
 Em101LittleZesya::Em101LittleZesya(atn::Task* parent, const gs::NpcSetPoint* point)
-    : EnemyTask(parent, point->mCharaId), mUnk14B8(0), mWaitPoint(0), mUnk14D0(0), mUnk14EC(0), mUnk14F0(0),
-      mUnk14F4(0), mUnk14F8(0), mUnk1514(0), mNormalAttack(0), mHighJumpAttack(0), mWarpSlash(0), mUnk152C(0),
-      mUnk1530(0), mUnk1534(120), mUnk1538(50), mUnk1540(0.0f), mUnk1548(0), mUnk154C(0.0f, 0.0f, 0.0f),
-      mUnk1558(0.0f), mUnk155C(0.0f), mUnk1560(0.0f), mUnk1564(0.0f), mRecoverRate(0.05f), mWaitFrame(90),
-      mAttackChanceFrame(9.0f), mDebugDisp(0) {
+    : EnemyTask(parent, point->mCharaId), mTarget(0), mWaitPoint(0), mActionTimer(0), mBossActPhase(0),
+      mPrevBossActPhase(0), mActionState(0), mActionStopped(0), mUnk1514(0), mNormalAttack(0), mHighJumpAttack(0),
+      mWarpSlash(0), mUnk152C(0), mElder(0), mWarpWaitTime(120), mAttackWaitTime(50), mActionMotionFrame(0.0f),
+      mAfterWarpAction(0), mWarpPosition(0.0f, 0.0f, 0.0f), mWarpRotationY(0.0f), mUnk155C(0.0f), mUnk1560(0.0f),
+      mUnk1564(0.0f), mRecoverRate(0.05f), mWaitFrame(90), mAttackChanceFrame(9.0f), mDebugDisp(0) {
     mUnk12A5_40 = 1;
     mUnk12AA_08 = 1;
     Event::String path("database/chara/special/");
@@ -181,23 +181,23 @@ Em101LittleZesya::Em101LittleZesya(atn::Task* parent, const gs::NpcSetPoint* poi
         }
     } while (csv.NextLine());
     Event::String fileName(path + name);
-    mUnk14B0.VFunc01(fileName.c_str());
+    mParamFile.VFunc01(fileName.c_str());
     mParam->mFlags |= 0x1000;
-    atn::MindowsFolder* folder = mUnk15C8.CreateFolder("Em101LittleZesya");
+    atn::MindowsFolder* folder = mMindows.CreateFolder("Em101LittleZesya");
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
     folder->AddInt("WaitFrame", &mWaitFrame, 0, 1000000, 1, 0, 0);
     folder->AddFloat("AttackChanceFrame", &mAttackChanceFrame, 0.0f, 100000.0f, 1.0f, 0, 0);
-    mUnk156C.LoadRequest("/effect/ef_bs007a.efp");
-    mUnk1578.LoadRequest("cm002_00.efp");
-    mUnk1584.LoadRequest("/effect/ef_sc019a.efp");
+    mBs007aEfp.LoadRequest("/effect/ef_bs007a.efp");
+    mCm00200Efp.LoadRequest("cm002_00.efp");
+    mSc019aEfp.LoadRequest("/effect/ef_sc019a.efp");
     mUnk12AB_20 = 1;
 }
 
 Em101LittleZesya::~Em101LittleZesya() {}
 
 bool Em101LittleZesya::Query() {
-    if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk156C.IsLoading() &&
-        !mUnk1578.IsLoading() && !mUnk1584.IsLoading() && !mUnk14B0.IsLoading()) {
+    if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mBs007aEfp.IsLoading() &&
+        !mCm00200Efp.IsLoading() && !mSc019aEfp.IsLoading() && !mParamFile.IsLoading()) {
         mStatus.mImmuneCondition |= 0x1C0;
         mStatus.mImmuneCondition |= 0x10000;
         mStatus.mImmuneCondition |= 0xC21D;
@@ -205,7 +205,7 @@ bool Em101LittleZesya::Query() {
         mActionMode = 0;
         SetControlMode(3);
         fn_8025CFF4();
-        mUnk1518 = mMoveSpeed;
+        mInitialMoveSpeed = mMoveSpeed;
         if (mUnk1438 != 0) {
             mUnk1438->SetTaskPause(0);
             mUnk1438->FreezeTask();
@@ -217,7 +217,7 @@ bool Em101LittleZesya::Query() {
 
 void Em101LittleZesya::fn_8025CFF4() {
     GameScene* scene = GameTask::instance_->mUnk10D8;
-    atn::Csv csv(mUnk14B0.GetBuffer(), mUnk14B0.GetSize());
+    atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
     do {
         const char* cell = csv.GetNextCell();
         if (cell[0] != ';' && cell[0] != '\0') {
@@ -256,23 +256,23 @@ void Em101LittleZesya::fn_8025CFF4() {
 }
 
 void Em101LittleZesya::LoopExecute() {
-    mUnk14B8 = mAIData.mTarget;
-    if (mUnk14B8 == 0) {
-        mUnk14B8 = PlayerManager::instance_->GetCharaTop();
+    mTarget = mAIData.mTarget;
+    if (mTarget == 0) {
+        mTarget = PlayerManager::instance_->GetCharaTop();
     }
-    if (mAIData.mUnkC0 != 0 && mUnk14B8 != 0) {
-        mUnk14D0++;
+    if (mAIData.mUnkC0 != 0 && mTarget != 0) {
+        mActionTimer++;
         fn_8025D7B0();
     }
-    mUnk14F0 = mUnk14EC;
+    mPrevBossActPhase = mBossActPhase;
     fn_8014C540();
     Update();
 }
 
 void Em101LittleZesya::fn_8025D6D0() {
-    mUnk14F8 = 1;
-    mUnk14FC = mPosition;
-    mUnk1508 = mRotation;
+    mActionStopped = 1;
+    mStopPosition = mPosition;
+    mStopRotation = mRotation;
 }
 
 void Em101LittleZesya::fn_8025D704() {
@@ -281,17 +281,17 @@ void Em101LittleZesya::fn_8025D704() {
     EndAction();
     SetControlMode(3);
     fn_8015495C(0, 1, 1, 1);
-    mUnk14F8 = 0;
+    mActionStopped = 0;
 }
 
 void Em101LittleZesya::fn_8025D7B0() {
-    if (mUnk14F8 > 0) {
+    if (mActionStopped > 0) {
         return;
     }
     if (mCtrlMode == 2) {
         SetControlMode(3);
     }
-    if (mUnk15BC != 0 && --mReservation.mFrame <= 0 && mCtrlMode == 3) {
+    if (mIsReserved != 0 && --mReservation.mFrame <= 0 && mCtrlMode == 3) {
         switch (mReservation.mAction) {
             case 0:
                 fn_8025F07C();
@@ -303,7 +303,7 @@ void Em101LittleZesya::fn_8025D7B0() {
                 fn_8025E008();
                 break;
         }
-        mUnk15BC = 0;
+        mIsReserved = 0;
         return;
     }
     switch (mActionMode) {
@@ -341,23 +341,23 @@ void Em101LittleZesya::fn_8025D7B0() {
 }
 
 void Em101LittleZesya::fn_8025D90C() {
-    atn::Vector3 target(mUnk14B8->GetPosition());
+    atn::Vector3 target(mTarget->GetPosition());
     float length = (target - mPosition).GetLength();
     if (mNormalAttack == 0) {
         return;
     }
     float range = mNormalAttack->mEffect.mRange + mStatus.mBaseParam.mRange;
-    mUnk1538 = mStatus.fn_80316F74() ? 150 : 50;
-    mUnk153C = mStatus.fn_80316F74() ? 240 : 80;
-    if (mUnk1530->IsUnk16AC() == false) {
-        if (mUnk14D0 > mUnk153C) {
+    mAttackWaitTime = mStatus.fn_80316F74() ? 150 : 50;
+    mLightSwordWaitTime = mStatus.fn_80316F74() ? 240 : 80;
+    if (mElder->IsUnk16AC() == false) {
+        if (mActionTimer > mLightSwordWaitTime) {
             StartShot();
         }
     } else if (length <= range) {
-        if (mUnk14D0 > mUnk1538) {
+        if (mActionTimer > mAttackWaitTime) {
             StartAttack();
         }
-    } else if (mUnk14D0 > mUnk1534) {
+    } else if (mActionTimer > mWarpWaitTime) {
         StartWarpSlash();
     }
 }
@@ -369,7 +369,7 @@ void Em101LittleZesya::fn_8025DE54() {
             break;
         default:
             mUnk12A7_20 = 1;
-            mUnkFC0 = mUnk14B8;
+            mUnkFC0 = mTarget;
             break;
     }
     ControlAction();
@@ -394,14 +394,14 @@ void Em101LittleZesya::fn_8025DE7C() {
 
 void Em101LittleZesya::fn_8025E008() {
     StartWarp();
-    mUnk1548 = 2;
+    mAfterWarpAction = 2;
 }
 
 void Em101LittleZesya::fn_8025E100() {
-    if (mUnk14D0 > 10) {
-        if (mUnk1548 == 1) {
+    if (mActionTimer > 10) {
+        if (mAfterWarpAction == 1) {
             StartSlash();
-        } else if (mUnk1548 == 3) {
+        } else if (mAfterWarpAction == 3) {
             StartShot();
         } else {
             StartAppear();
@@ -415,11 +415,11 @@ void Em101LittleZesya::fn_8025E748() {
     } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         EndAction();
     }
-    mUnk1540 = mModel.GetMotionFrame(0);
+    mActionMotionFrame = mModel.GetMotionFrame(0);
 }
 
 void Em101LittleZesya::fn_8025E834() {
-    if (mUnk14D0 > 10) {
+    if (mActionTimer > 10) {
         StartRecover();
     }
 }
@@ -432,12 +432,12 @@ void Em101LittleZesya::fn_8025E930() {
 }
 
 void Em101LittleZesya::fn_8025E9E4() {
-    if (mUnk14F4 == 0) {
+    if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) > 60.0f) {
             mUnk12CC = 1.0f;
             atn::Vector3 position = mModel.GetNodeMatrix("hips")->GetTranslation();
             fn_8025EAE4();
-            mUnk14F4 = 1;
+            mActionState = 1;
         }
     } else if (mModel.GetMotionFrame(0) >= 100.0f) {
         EndAction();
@@ -482,15 +482,15 @@ void Em101LittleZesya::fn_8025EAE4() {
 
 void Em101LittleZesya::fn_8025F07C() {
     mActionMode = 8;
-    mUnk14D0 = 0;
-    mUnk14F4 = 0;
+    mActionTimer = 0;
+    mActionState = 0;
     wchar_t text[256];
     memset(text, 0, sizeof(text));
     const wchar_t* format = lbl_8087F1E4->GetText(84);
     atn::swprintf(text, format, mUnk60->mName);
     BattleTask::instance_->AddLogMessage(text);
-    atn::Vector3 rotation(0.0f, atn::GetRotationFromDirection(mPosition - mUnk1590).y, 0.0f);
-    SetProgramControl(new (MEMORY_TAG_1, "", "", 0) chr::ControlWarp(this, mUnk1590, rotation));
+    atn::Vector3 rotation(0.0f, atn::GetRotationFromDirection(mPosition - mHighJumpAttackGoal).y, 0.0f);
+    SetProgramControl(new (MEMORY_TAG_1, "", "", 0) chr::ControlWarp(this, mHighJumpAttackGoal, rotation));
 }
 
 void Em101LittleZesya::fn_8025F35C() {
@@ -498,14 +498,14 @@ void Em101LittleZesya::fn_8025F35C() {
         case 6:
             if (mUnk560 != 2) {
                 EndAction();
-                mUnk14D0 = mWaitFrame / 2;
+                mActionTimer = mWaitFrame / 2;
             }
             break;
         case 7:
             break;
         default:
             EndAction();
-            mUnk14D0 = mWaitFrame / 2;
+            mActionTimer = mWaitFrame / 2;
             break;
     }
     ControlAction();
@@ -513,15 +513,15 @@ void Em101LittleZesya::fn_8025F35C() {
 
 void Em101LittleZesya::fn_8025F45C() {
     mActionMode = 10;
-    mUnk14D0 = 0;
-    mUnk14F4 = 0;
+    mActionTimer = 0;
+    mActionState = 0;
     wchar_t text[256];
     memset(text, 0, sizeof(text));
     const wchar_t* format = lbl_8087F1E4->GetText(85);
     atn::swprintf(text, format, mUnk60->mName);
     BattleTask::instance_->AddLogMessage(text);
     SetJumpPoint();
-    StartCharge(mHighJumpAttack, 0, &mUnk1590);
+    StartCharge(mHighJumpAttack, 0, &mHighJumpAttackGoal);
 }
 
 void Em101LittleZesya::fn_8025F754() {
@@ -549,7 +549,7 @@ void Em101LittleZesya::Damaged(AttackInfo& info, int a) {
     }
     fn_80151448(info);
     DamagedSub(info);
-    mUnk14D0 += 30;
+    mActionTimer += 30;
 }
 
 void Em101LittleZesya::DamagedSub(AttackInfo& info) {
@@ -559,8 +559,8 @@ void Em101LittleZesya::DamagedSub(AttackInfo& info) {
                 StartDamageReaction(mUnk6B8, -1);
             }
             mActionMode = 0;
-            mUnk14D0 = 0;
-            mUnk14F4 = 0;
+            mActionTimer = 0;
+            mActionState = 0;
         }
     }
     float hpRate = mStatus.mHP / mStatus.mBaseParam.mMaxHP;
@@ -568,11 +568,11 @@ void Em101LittleZesya::DamagedSub(AttackInfo& info) {
         if (info.mAttacker != 0 && info.mAttacker->mType == 0 && GameTask::instance_->GetLocalFlag(107) == 0) {
             GameTask::instance_->SetLocalFlag(107, 1);
         }
-        if (mUnk15BC == 0) {
+        if (mIsReserved == 0) {
             Reservation reservation;
             reservation.mAction = 2;
             float angle;
-            GetWarpPosition(mUnk1530, reservation.mPosition, angle);
+            GetWarpPosition(mElder, reservation.mPosition, angle);
             reservation.mFrame = 20;
             fn_8025FE30(reservation);
         }
@@ -587,6 +587,6 @@ void Em101LittleZesya::DamagedSub(AttackInfo& info) {
 }
 
 void Em101LittleZesya::fn_8025FE30(const Reservation& reservation) {
-    mUnk15BC = 1;
+    mIsReserved = 1;
     mReservation = reservation;
 }

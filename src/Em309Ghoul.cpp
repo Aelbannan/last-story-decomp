@@ -47,28 +47,28 @@ static inline void SetEulerYXZ(atn::Matrix3x4& result, const atn::Vector3& rotat
 }
 
 Em309Ghoul::Em309Ghoul(atn::Task* parent, const gs::NpcSetPoint* point)
-    : EnemyTask(parent, point->mCharaId), mUnk14EC(0), mUnk14F0(0), mUnk14F4(0), mUnk14F8(0), mUnk14FC(0.0f),
-      mUnk151C(0), mUnk1520(0), mUnk15B0(0), mUnk15B4(1000), mUnk15B8(false), mUnk15BC(0), mUnk15C4(false),
-      mUnk15E4(0), mUnk15EC(0), mUnk15F0(1), mUnk1624(0), mUnk1628(1), mUnk1668(false), mUnk1669(false),
+    : EnemyTask(parent, point->mCharaId), mTarget(0), mActionState(0), mActionTimer(0), mUnk14F8(0), mDamageSum(0.0f),
+      mUnk151C(0), mStayTimer(0), mUnk15B0(0), mEffectGroup(1000), mUnk15B8(false), mUnk15BC(0), mUnk15C4(false),
+      mUnk15E4(0), mUnk15EC(0), mAttackTimer(1), mUnk1624(0), mBaseIndex(1), mUnk1668(false), mUnk1669(false),
       mUnk166A(false), mDebugDisp(0), mBaseRadius(80.0f), mWaitTime(15), mStayTime(30), mChargeTime(60),
       mShakeRot(30.0f), mShakeLength(300.0f), mAllDirCharaNum(3), mUnk16B4(30.0f), mAttackLenge(40.0f),
       mDamageRollingSpeed(10.0f), mDamageRollingRot(20.0f), mAttackRollingSpeed(7.0f), mAttackRollingRot(18.0f),
       mAttackKey(0), mRollTime(1800), mAttackTime(3), mRollWait(50), mFitTime(10), mColliRadius(18.0f),
       mNoHitFrame(30), mHitLag(10), mHeadSpeareRadius(25.0f), mHeadSpeareOfs(15.0f), mJumpTgtOfsetY(12.0f),
       mUnk16F8(15) {
-    mUnk1528.LoadRequest("/effect/ef_uc027a.efp");
-    mUnk1534.LoadRequest("/effect/ef_uc027c.efp");
-    mUnk1588.LoadRequest("/effect/ef_mb001c.eff");
-    mUnk1540.LoadRequest("/effect/ef_sk030a.efp");
-    mUnk154C.LoadRequest("/effect/ef_sk030b.eff");
-    mUnk1558.LoadRequest("/effect/ef_sk030b.efp");
-    mUnk1564.LoadRequest("/effect/ef_bu002.efp");
-    mUnk1570.LoadRequest("/effect/ef_bu004.efp");
-    mUnk157C.LoadRequest("/effect/ef_bu003.efp");
-    mUnk1594.LoadRequest("/effect/ef_bd001.efp");
-    mUnk15A0.LoadRequest("ef_bs068.efp");
-    mUnk1674[0].VFunc01("camera/battle/cm000_em309_00.xsca");
-    mUnk1674[1].VFunc01("camera/battle/cm000_em309_01.xsca");
+    mUc027aEfp.LoadRequest("/effect/ef_uc027a.efp");
+    mUc027cEfp.LoadRequest("/effect/ef_uc027c.efp");
+    mMb001cEff.LoadRequest("/effect/ef_mb001c.eff");
+    mSk030aEfp.LoadRequest("/effect/ef_sk030a.efp");
+    mSk030bEff.LoadRequest("/effect/ef_sk030b.eff");
+    mSk030bEfp.LoadRequest("/effect/ef_sk030b.efp");
+    mBu002Efp.LoadRequest("/effect/ef_bu002.efp");
+    mBu004Efp.LoadRequest("/effect/ef_bu004.efp");
+    mBu003Efp.LoadRequest("/effect/ef_bu003.efp");
+    mBd001Efp.LoadRequest("/effect/ef_bd001.efp");
+    mBs068Efp.LoadRequest("ef_bs068.efp");
+    mCameraFiles[0].VFunc01("camera/battle/cm000_em309_00.xsca");
+    mCameraFiles[1].VFunc01("camera/battle/cm000_em309_01.xsca");
     if (point->mCharaId == 301001) {
         mUnk12A5_40 = 1;
         mStatus.mBaseParam.mFlags |= 0x10;
@@ -92,29 +92,29 @@ Em309Ghoul::Em309Ghoul(atn::Task* parent, const gs::NpcSetPoint* point)
     for (int i = 0; i < 3; i++) {
         const gs::WarpPoint* base = GameTask::instance_->FindPoint(mBase[i]);
         if (base != 0) {
-            mUnk150C[i] = base;
+            mBasePoints[i] = base;
         } else {
-            mUnk150C[i] = 0;
+            mBasePoints[i] = 0;
             mUnk1668 = true;
         }
     }
     GameScene* scene = GameTask::instance_->GetScene();
     const gs::WarpPoint* center = scene->FindPoint(901);
     if (center != 0) {
-        mUnk1600 = center;
-        mUnk1608 = scene->FindPoint(901)->mPosition;
+        mCenterPoint = center;
+        mCenterPosition = scene->FindPoint(901)->mPosition;
     } else {
         mUnk166A = true;
     }
     int id = 801;
     for (int i = 0; i < 2; i++) {
         for (int j = 0; j < 2; j++) {
-            mUnk14C4[i][j] = id++;
-            const gs::WarpPoint* wall = scene->FindPoint(mUnk14C4[i][j]);
+            mWallPointIds[i][j] = id++;
+            const gs::WarpPoint* wall = scene->FindPoint(mWallPointIds[i][j]);
             if (wall != 0) {
                 atn::Vector3 position(wall->mPosition);
-                mUnk1638[i][j].x = position.x;
-                mUnk1638[i][j].y = position.z;
+                mWallEnds[i][j].x = position.x;
+                mWallEnds[i][j].y = position.z;
             } else {
                 mUnk1669 = true;
             }
@@ -124,11 +124,11 @@ Em309Ghoul::Em309Ghoul(atn::Task* parent, const gs::NpcSetPoint* point)
     for (int i = 0; i < 6; i++) {
         mUnk14D4[i] = id++;
     }
-    mUnk1604 = scene->FindPoint(1104);
+    mPoint1104 = scene->FindPoint(1104);
     mUnk12A5_20 = 1;
-    mUnk166C = db::GetCharaParam("em_dg010Boss");
-    mUnk1670 = db::GetCharaParam("em_dg010Boss_B");
-    mUnk1618.Set(0.0f, 0.0f, 0.0f);
+    mNormalParam = db::GetCharaParam("em_dg010Boss");
+    mWeakParam = db::GetCharaParam("em_dg010Boss_B");
+    mHitPosition.Set(0.0f, 0.0f, 0.0f);
     mUnk15F4.Set(0.0f, 0.0f, 0.0f);
 }
 
@@ -139,12 +139,12 @@ bool Em309Ghoul::Query() {
     if (IsLoading()) {
         result = false;
     }
-    if (mUnk1528.IsLoading() || mUnk1534.IsLoading() || mUnk1588.IsLoading() || mUnk1540.IsLoading() ||
-        mUnk1564.IsLoading() || mUnk157C.IsLoading() || mUnk1570.IsLoading() || mUnk1558.IsLoading() ||
-        mUnk1594.IsLoading() || mUnk15A0.IsLoading()) {
+    if (mUc027aEfp.IsLoading() || mUc027cEfp.IsLoading() || mMb001cEff.IsLoading() || mSk030aEfp.IsLoading() ||
+        mBu002Efp.IsLoading() || mBu003Efp.IsLoading() || mBu004Efp.IsLoading() || mSk030bEfp.IsLoading() ||
+        mBd001Efp.IsLoading() || mBs068Efp.IsLoading()) {
         result = false;
     }
-    if (mUnk1674[0].IsLoading() || mUnk1674[1].IsLoading()) {
+    if (mCameraFiles[0].IsLoading() || mCameraFiles[1].IsLoading()) {
         result = false;
     }
     if (mUnk1438 != 0 && !mUnk1438->IsQueriedTask()) {
@@ -157,13 +157,13 @@ bool Em309Ghoul::Query() {
             mUnk1438->FreezeTask();
         }
         if (GameTask::instance_ != 0 && GameTask::instance_->GetScene() != 0) {
-            mUnk1518 = mUnk150C[0];
+            mCurrentBasePoint = mBasePoints[0];
         }
         mPointMove.mMovePointType = 1;
         mActionMode = 0;
         SetControlMode(3);
-        for (mUnk1614 = GimmickManager::instance_->GetHead(); mUnk1614 != 0; mUnk1614 = mUnk1614->mNext) {
-            if (mUnk1614->mId == 2058) {
+        for (mGimmick2058 = GimmickManager::instance_->GetHead(); mGimmick2058 != 0; mGimmick2058 = mGimmick2058->mNext) {
+            if (mGimmick2058->mId == 2058) {
                 break;
             }
         }
@@ -185,23 +185,23 @@ bool Em309Ghoul::Query() {
 
 void Em309Ghoul::LoopExecute() {
     fn_802FF6C4();
-    mUnk14F4++;
+    mActionTimer++;
     mUnk15EC++;
     if (mAIData.mUnkC0 != 0) {
-        mUnk1520++;
+        mStayTimer++;
     }
     GameTask::instance_->SetUnk8A0(0);
     if (mAIData.mUnkC0 != 0 && mAIData.mTarget != 0) {
         switch (mActionMode) {
             case 1:
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                    mUnk14F0 = 0;
-                    mUnk14F4 = 0;
+                    mActionState = 0;
+                    mActionTimer = 0;
                     mUnk590 = BattleTask::instance_->GetHitId();
                     mModel.ClearMotion(2, 0.0f);
                     mActionMode = 0;
                     SetControlMode(3);
-                    mUnk15F0++;
+                    mAttackTimer++;
                 }
                 if (mModel.GetMotionFrame(0) >= 35.0f && mModel.GetMotionFrame(0) <= 38.0f) {
                     CalcBaseMatrix();
@@ -216,13 +216,13 @@ void Em309Ghoul::LoopExecute() {
                 break;
             case 7:
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                    mUnk14F0 = 0;
-                    mUnk14F4 = 0;
+                    mActionState = 0;
+                    mActionTimer = 0;
                     mUnk590 = BattleTask::instance_->GetHitId();
                     mModel.ClearMotion(2, 0.0f);
                     mActionMode = 0;
                     SetControlMode(3);
-                    mUnk15F0++;
+                    mAttackTimer++;
                 }
                 if (mModel.GetMotionFrame(0) >= 35.0f && mModel.GetMotionFrame(0) <= 38.0f) {
                     CalcBaseMatrix();
@@ -257,15 +257,15 @@ void Em309Ghoul::LoopExecute() {
                 fn_80304718();
                 break;
             case 13:
-                if (mUnk14F4 > mRollWait) {
+                if (mActionTimer > mRollWait) {
                     mUnk15EC = 0;
-                    mUnk14F0 = 0;
-                    mUnk14F4 = 0;
+                    mActionState = 0;
+                    mActionTimer = 0;
                     mUnk590 = BattleTask::instance_->GetHitId();
                     mModel.ClearMotion(2, 0.0f);
                     mActionMode = 0;
                     SetControlMode(3);
-                    mUnk15F0++;
+                    mAttackTimer++;
                 }
                 break;
             default:
@@ -288,8 +288,8 @@ void Em309Ghoul::LoopExecute() {
             fn_8030073C();
         }
         if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'L')) {
-            mUnk14F0 = 0;
-            mUnk14F4 = 0;
+            mActionState = 0;
+            mActionTimer = 0;
             mUnk590 = BattleTask::instance_->GetHitId();
             mModel.ClearMotion(2, 0.0f);
             mActionMode = 7;
@@ -305,8 +305,8 @@ void Em309Ghoul::LoopExecute() {
             BattleTask::instance_->AddLogMessage(text);
         }
         if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'J')) {
-            mUnk14F0 = 0;
-            mUnk14F4 = 0;
+            mActionState = 0;
+            mActionTimer = 0;
             mUnk590 = BattleTask::instance_->GetHitId();
             mModel.ClearMotion(2, 0.0f);
             mActionMode = 9;
@@ -322,21 +322,22 @@ void Em309Ghoul::LoopExecute() {
             BattleTask::instance_->AddLogMessage(text);
         }
         if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'H')) {
-            const gs::WarpPoint* point = mUnk150C[0];
+            const gs::WarpPoint* point = mBasePoints[0];
             mPosition = point->mPosition;
             mRotation.y = point->mRotationY;
             mRotation.z = 0.0f;
             mRotation.x = 0.0f;
-            mUnk14F0 = 0;
-            mUnk14F4 = 0;
+            mActionState = 0;
+            mActionTimer = 0;
             mUnk590 = BattleTask::instance_->GetHitId();
             mModel.ClearMotion(2, 0.0f);
             mActionMode = 0;
             SetControlMode(3);
-            mUnk15F0++;
+            mAttackTimer++;
         }
         if (!mUnk166A) {
-            atn::DrawHelper::instance_->fn_80063200(mUnk1608.x, mUnk1608.y, mUnk1608.z, 1000.0f, 10.0f, 1, 0xFF0000FF);
+            atn::DrawHelper::instance_->fn_80063200(mCenterPosition.x, mCenterPosition.y, mCenterPosition.z, 1000.0f, 10.0f,
+                                                    1, 0xFF0000FF);
         }
         char text[0x20];
         sprintf(text, "%3f %3f %3f", mRotation.x, mRotation.y, mRotation.z);
@@ -348,11 +349,11 @@ void Em309Ghoul::LoopExecute() {
             atn::DrawHelper::instance_->DrawFont(300.0f, 100.0f, 1000.0f, 10.0f, 10.0f, mark, 0xFFFF0000, true, 1, 0.0f,
                                                  false);
         }
-        atn::DrawHelper::instance_->DrawLineSphere(mUnk1618, 10.0f, 1000.0f, 0xFFFFFFFF);
-        atn::Vector3 end = mUnk1618 + mUnk15F4;
-        atn::DrawHelper::instance_->DrawArrow(mUnk1618, end, 1000.0f, -1.0f, 0xFFFFFFFF);
+        atn::DrawHelper::instance_->DrawLineSphere(mHitPosition, 10.0f, 1000.0f, 0xFFFFFFFF);
+        atn::Vector3 end = mHitPosition + mUnk15F4;
+        atn::DrawHelper::instance_->DrawArrow(mHitPosition, end, 1000.0f, -1.0f, 0xFFFFFFFF);
         if (mUnk1668) {
-            atn::DrawHelper::instance_->DrawLineSphere(mUnk1518->mPosition, mBaseRadius, 10000.0f, 0xFF000000);
+            atn::DrawHelper::instance_->DrawLineSphere(mCurrentBasePoint->mPosition, mBaseRadius, 10000.0f, 0xFF000000);
         }
     }
 }
@@ -366,7 +367,7 @@ void Em309Ghoul::Damaged(AttackInfo& info, int a) {
         if (info.mSkill->mId == 308) {
             GameTask::instance_->SetLocalFlag(6, 1);
         }
-        if (mActionMode == 1 || (mActionMode == 6 && mUnk14F0 == 1) || mActionMode == 7 || mActionMode == 8 ||
+        if (mActionMode == 1 || (mActionMode == 6 && mActionState == 1) || mActionMode == 7 || mActionMode == 8 ||
             mActionMode == 10 || mActionMode == 12) {
             info.mUnk10 *= 0.0f;
         }
@@ -379,9 +380,9 @@ void Em309Ghoul::Damaged(AttackInfo& info, int a) {
             atn::Vector3 direction = mPosition - info.mAttacker->mPosition;
             direction.y = 0.0f;
             direction.Normalize();
-            if (mUnk1518 != 0) {
+            if (mCurrentBasePoint != 0) {
                 // Turns the direction towards the line between the current point and the centre.
-                atn::Vector3 line = mUnk1608 - mUnk1518->mPosition;
+                atn::Vector3 line = mCenterPosition - mCurrentBasePoint->mPosition;
                 line.y = 0.0f;
                 line.Normalize();
                 float dot = line.Dot(direction);
@@ -390,16 +391,16 @@ void Em309Ghoul::Damaged(AttackInfo& info, int a) {
                     direction.Normalize();
                 }
             }
-            mUnk15CC = atn::GetRotationFromDirection(direction);
-            mUnk15CC.x = 0.0f;
-            mUnk15CC.z = 0.0f;
-            mUnk15CC.y = atn::NormalizeAngle(mUnk15CC.y);
+            mRollRotation = atn::GetRotationFromDirection(direction);
+            mRollRotation.x = 0.0f;
+            mRollRotation.z = 0.0f;
+            mRollRotation.y = atn::NormalizeAngle(mRollRotation.y);
             fn_80300AD8();
         }
-        atn::EffectManager::instance_->PlayEfp(mUnk1594, &mModel, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(mBd001Efp, &mModel, 1.0f);
         mUnk14F8 = 1;
     } else {
-        if (mActionMode == 12 && (mUnk14F0 == 0 || (mUnk14F0 == 1 && mModel.GetMotionFrame(0) < 40.0f))) {
+        if (mActionMode == 12 && (mActionState == 0 || (mActionState == 1 && mModel.GetMotionFrame(0) < 40.0f))) {
             info.mUnk0C |= 0x80;
             info.mUnk10 *= 0.0f;
             mModel.SetUnk34C(2);
@@ -415,17 +416,17 @@ void Em309Ghoul::Damaged(AttackInfo& info, int a) {
 }
 
 void Em309Ghoul::DamagedSub(AttackInfo& info) {
-    mUnk14FC += info.mUnk64.mAmount;
+    mDamageSum += info.mUnk64.mAmount;
     if (mCtrlMode == 6 && mUnk560 == 22 && (mActionMode == 1 || mActionMode == 6 || mActionMode == 8)) {
         mActionMode = 0;
-        mUnk14F0 = 0;
-        mUnk14F4 = 0;
+        mActionState = 0;
+        mActionTimer = 0;
     }
     if ((mStatus.mCondition & 0x20) == 0x20) {
         if (mActionMode == 12) {
             SetDead();
-            mUnk14F0 = 0;
-            mUnk14F4 = 0;
+            mActionState = 0;
+            mActionTimer = 0;
             mUnk590 = BattleTask::instance_->GetHitId();
             mModel.ClearMotion(2, 0.0f);
             mActionMode = 2;
@@ -435,15 +436,15 @@ void Em309Ghoul::DamagedSub(AttackInfo& info) {
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 55, 0.0f, 0, 0, 0.1f, 1);
             mUnk1684 = true;
-            mUnk1688 = 0.0f;
+            mCameraFrame = 0.0f;
             GameTask::instance_->SetGlobalFlag(0xD0, 1, 0);
             atn::EffectManager::instance_->GroupClear(this, 0x131, 1);
             AddDefeatExp();
         } else {
             atn::EffectManager::instance_->GroupClear(this, 0x190, 1);
             SetDead();
-            mUnk14F0 = 0;
-            mUnk14F4 = 0;
+            mActionState = 0;
+            mActionTimer = 0;
             mUnk590 = BattleTask::instance_->GetHitId();
             mModel.ClearMotion(2, 0.0f);
             mActionMode = 2;
@@ -453,7 +454,7 @@ void Em309Ghoul::DamagedSub(AttackInfo& info) {
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 46, 0.0f, 0, 0, 0.1f, 1);
             mUnk1684 = false;
-            mUnk1688 = 0.0f;
+            mCameraFrame = 0.0f;
             GameTask::instance_->SetGlobalFlag(0xD0, 1, 0);
             AddDefeatExp();
         }
@@ -547,10 +548,10 @@ void Em309Ghoul::fn_802FF6C4() {
     PlayerTask* leader = PlayerManager::instance_->GetCharaTop();
     if (mUnk1524 >= mUnk16F8) {
         mUnk1454 = 0;
-        mUnk14EC = leader;
+        mTarget = leader;
     } else {
         mUnk1454 = 1;
-        mUnk14EC = mAIData.mTarget;
+        mTarget = mAIData.mTarget;
     }
     BattleTask::HateStruct* hate = BattleTask::instance_->GetHateStruct(this);
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
@@ -563,7 +564,7 @@ void Em309Ghoul::fn_802FF6C4() {
             }
         }
     }
-    mAIData.mTarget = mUnk14EC;
+    mAIData.mTarget = mTarget;
 }
 
 void Em309Ghoul::fn_802FF800() {
@@ -573,7 +574,7 @@ void Em309Ghoul::fn_802FF800() {
     atn::Vector3 rotation(mRotation);
     atn::Vector3 position(mPosition);
     atn::Vector3 target;
-    target = mUnk14EC->mPosition;
+    target = mTarget->mPosition;
     atn::Vector3 difference = target - mPosition;
     float distance = difference.GetLength();
     if (mCtrlMode == 7) {
@@ -629,16 +630,16 @@ void Em309Ghoul::fn_802FFFF8() {
     float targetAngle = 1e16f;
     float leaderDistance = 1e16f;
     float leaderAngle = 1e16f;
-    if (mUnk150C != 0 && mUnk14EC != 0) {
-        if (mUnk1518 != 0) {
-            atn::Vector3 difference = mUnk14EC->GetPosition() - mUnk1518->mPosition;
+    if (mBasePoints != 0 && mTarget != 0) {
+        if (mCurrentBasePoint != 0) {
+            atn::Vector3 difference = mTarget->GetPosition() - mCurrentBasePoint->mPosition;
             difference.y = 0.0f;
             targetPointDistance = difference.GetLength();
-            atn::Vector3 offset = mPosition - mUnk1518->mPosition;
+            atn::Vector3 offset = mPosition - mCurrentBasePoint->mPosition;
             pointDistance = offset.GetLengthXZ();
         }
-        if (mUnk14EC != 0) {
-            atn::Vector3 difference = mUnk14EC->GetPosition() - mPosition;
+        if (mTarget != 0) {
+            atn::Vector3 difference = mTarget->GetPosition() - mPosition;
             targetDistance = difference.GetLengthXZ();
             targetAngle = atn::NormalizeAngle(atn::GetRotationFromDirection(difference).y - mRotation.y);
         }
@@ -649,13 +650,13 @@ void Em309Ghoul::fn_802FFFF8() {
         }
     }
     if (mUnk14F8 == 0) {
-        if (mUnk1520 > mStayTime) {
+        if (mStayTimer > mStayTime) {
             mUnk14F8 = 1;
             return;
         }
     } else if (pointDistance < 10.0f) {
         mUnk14F8 = 2;
-    } else if (mUnk15F0 > mAttackTime) {
+    } else if (mAttackTimer > mAttackTime) {
         mUnk14F8 = 1;
     }
 
@@ -670,25 +671,25 @@ void Em309Ghoul::fn_802FFFF8() {
         }
     } else if (mUnk14F8 == 1) {
         int isSame = 0;
-        float distance1 = (mUnk150C[1]->mPosition - mUnk14EC->GetPosition()).GetLength();
-        float distance2 = (mUnk150C[2]->mPosition - mUnk14EC->GetPosition()).GetLength();
+        float distance1 = (mBasePoints[1]->mPosition - mTarget->GetPosition()).GetLength();
+        float distance2 = (mBasePoints[2]->mPosition - mTarget->GetPosition()).GetLength();
         if (distance1 < distance2) {
-            if (mUnk1518->mId == mUnk150C[1]->mId && pointDistance < 70.0f) {
+            if (mCurrentBasePoint->mId == mBasePoints[1]->mId && pointDistance < 70.0f) {
                 isSame = 1;
                 mUnk151C++;
-                mUnk1518 = mUnk150C[1];
+                mCurrentBasePoint = mBasePoints[1];
             } else {
                 mUnk151C = 0;
-                mUnk1518 = mUnk150C[1];
+                mCurrentBasePoint = mBasePoints[1];
             }
         } else {
-            if (mUnk1518->mId == mUnk150C[2]->mId && pointDistance < 70.0f) {
+            if (mCurrentBasePoint->mId == mBasePoints[2]->mId && pointDistance < 70.0f) {
                 isSame = 1;
                 mUnk151C++;
-                mUnk1518 = mUnk150C[2];
+                mCurrentBasePoint = mBasePoints[2];
             } else {
                 mUnk151C = 0;
-                mUnk1518 = mUnk150C[2];
+                mCurrentBasePoint = mBasePoints[2];
             }
         }
         if (isSame) {
@@ -702,7 +703,7 @@ void Em309Ghoul::fn_802FFFF8() {
 
     int attack = 0;
     if (mUnk14F8 == 0) {
-        if (mUnk14F4 > mWaitTime && pointDistance < 20.0f) {
+        if (mActionTimer > mWaitTime && pointDistance < 20.0f) {
             if (targetDistance < 0.7f * db::GetSkill(1610)->mEffect.mRadius) {
                 attack = 1;
             } else if (atn::Fabs(targetAngle)) {
@@ -710,7 +711,7 @@ void Em309Ghoul::fn_802FFFF8() {
             }
         }
     } else if (fn_80304B40()) {
-        if (mUnk14EC == leader) {
+        if (mTarget == leader) {
             if (leaderDistance < 40.0f && atn::Fabs(leaderAngle) < atn::math::DegreeToRadian(60.0f)) {
                 attack = 2;
             }
@@ -724,7 +725,7 @@ void Em309Ghoul::fn_802FFFF8() {
         } else if (atn::Fabs(targetAngle) < atn::math::DegreeToRadian(30.0f)) {
             attack = 3;
         }
-    } else if (mUnk14F4 > mWaitTime) {
+    } else if (mActionTimer > mWaitTime) {
         if (targetPointDistance < mBaseRadius) {
             if (targetDistance < 0.7f * db::GetSkill(1610)->mEffect.mRadius &&
                 atn::Fabs(targetAngle) < db::GetSkill(1610)->mEffect.mAngle) {
@@ -739,11 +740,11 @@ void Em309Ghoul::fn_802FFFF8() {
         if (move == 0) {
             mPointMove.Stop(0, 0, 0);
         } else if (move == 1) {
-            MoveToChara(mUnk14EC, -1.0f, 0);
+            MoveToChara(mTarget, -1.0f, 0);
         } else if (move == 2) {
-            MoveToWarpPoint(mUnk1518->mId, 0);
+            MoveToWarpPoint(mCurrentBasePoint->mId, 0);
         } else if (move == 3) {
-            MoveToWarpPoint(mUnk1518->mId, 0);
+            MoveToWarpPoint(mCurrentBasePoint->mId, 0);
         }
     }
     if (attack > 0) {
@@ -759,8 +760,8 @@ void Em309Ghoul::fn_802FFFF8() {
 }
 
 void Em309Ghoul::fn_80300654() {
-    mUnk14F0 = 0;
-    mUnk14F4 = 0;
+    mActionState = 0;
+    mActionTimer = 0;
     mUnk590 = BattleTask::instance_->GetHitId();
     mModel.ClearMotion(2, 0.0f);
     mActionMode = 1;
@@ -776,8 +777,8 @@ void Em309Ghoul::fn_80300654() {
 }
 
 void Em309Ghoul::fn_8030073C() {
-    mUnk14F0 = 0;
-    mUnk14F4 = 0;
+    mActionState = 0;
+    mActionTimer = 0;
     mUnk590 = BattleTask::instance_->GetHitId();
     mModel.ClearMotion(2, 0.0f);
     mActionMode = 6;
@@ -786,14 +787,14 @@ void Em309Ghoul::fn_8030073C() {
     mModel.SetUnk20(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 325, 0.0f, 0, 0, 0.1f, 1);
-    if (mUnk14EC != 0) {
-        mRotation = atn::GetRotationFromDirection(mUnk14EC->mPosition - mPosition);
+    if (mTarget != 0) {
+        mRotation = atn::GetRotationFromDirection(mTarget->mPosition - mPosition);
     }
 }
 
 void Em309Ghoul::fn_803009F4() {
-    mUnk14F0 = 0;
-    mUnk14F4 = 0;
+    mActionState = 0;
+    mActionTimer = 0;
     mUnk590 = BattleTask::instance_->GetHitId();
     mModel.ClearMotion(2, 0.0f);
     mActionMode = 9;
@@ -809,8 +810,8 @@ void Em309Ghoul::fn_803009F4() {
 }
 
 void Em309Ghoul::fn_80300AD8() {
-    mUnk14F0 = 0;
-    mUnk14F4 = 0;
+    mActionState = 0;
+    mActionTimer = 0;
     mUnk590 = BattleTask::instance_->GetHitId();
     mModel.ClearMotion(2, 0.0f);
     mActionMode = 10;
@@ -819,10 +820,10 @@ void Em309Ghoul::fn_80300AD8() {
     mModel.SetUnk20(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 330, 0.0f, 0, 0, 0.1f, 1);
-    mUnk15D8.Set(0.0f, 0.0f, mDamageRollingSpeed);
-    atn::Matrix3x4 matrix = atn::EulerMatrix(mUnk15CC);
-    mUnk15D8.Transform(matrix);
-    mRotation = mUnk15CC;
+    mRollMove.Set(0.0f, 0.0f, mDamageRollingSpeed);
+    atn::Matrix3x4 matrix = atn::EulerMatrix(mRollRotation);
+    mRollMove.Transform(matrix);
+    mRotation = mRollRotation;
     mUnk15C8 = 1;
     GameTask::instance_->SetLocalFlag(0xA4, 1);
     wchar_t text[0x100];
@@ -833,12 +834,12 @@ void Em309Ghoul::fn_80300AD8() {
         GameTask::instance_->SetLocalFlag(0xA7, 1);
     }
     atn::eff::nbEffGroup(this, 0x190);
-    atn::EffectManager::instance_->PlayEfp(mUnk15A0, &mModel, 1.0f);
+    atn::EffectManager::instance_->PlayEfp(mBs068Efp, &mModel, 1.0f);
 }
 
 void Em309Ghoul::fn_80300DF4() {
-    mUnk14F0 = 0;
-    mUnk14F4 = 0;
+    mActionState = 0;
+    mActionTimer = 0;
     mUnk590 = BattleTask::instance_->GetHitId();
     mModel.ClearMotion(2, 0.0f);
     mActionMode = 11;
@@ -847,21 +848,21 @@ void Em309Ghoul::fn_80300DF4() {
     mModel.SetUnk20(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 330, 0.0f, 0, 0, 0.1f, 1);
-    mUnk15D8.Set(0.0f, 0.0f, 0.0f);
+    mRollMove.Set(0.0f, 0.0f, 0.0f);
     atn::Matrix3x4 matrix = atn::EulerMatrix(mRotation);
-    mUnk15D8.Transform(matrix);
-    mUnk15CC = mRotation;
+    mRollMove.Transform(matrix);
+    mRollRotation = mRotation;
     mUnk15C8 = 0;
     mUnk15C4 = false;
     GameTask::instance_->SetLocalFlag(0xA4, 1);
     GameTask::instance_->SetLocalFlag(0xA5, 1);
     atn::eff::nbEffGroup(this, 0x190);
-    atn::EffectManager::instance_->PlayEfp(mUnk15A0, &mModel, 1.0f);
+    atn::EffectManager::instance_->PlayEfp(mBs068Efp, &mModel, 1.0f);
 }
 
 void Em309Ghoul::fn_803010BC() {
-    mUnk14F0 = 0;
-    mUnk14F4 = 0;
+    mActionState = 0;
+    mActionTimer = 0;
     mUnk590 = BattleTask::instance_->GetHitId();
     mModel.ClearMotion(2, 0.0f);
     mActionMode = 12;
@@ -870,7 +871,7 @@ void Em309Ghoul::fn_803010BC() {
     mModel.SetUnk20(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 333, 0.0f, 0, 0, 0.1f, 1);
-    fn_8017A300(mUnk1670);
+    fn_8017A300(mWeakParam);
     wchar_t text[0x100];
     memset(text, 0, sizeof(text));
     atn::swprintf(text, lbl_8087F1E4->GetText(164), mUnk60->mName);
@@ -883,8 +884,8 @@ void Em309Ghoul::fn_803010BC() {
 }
 
 void Em309Ghoul::fn_80301200() {
-    mUnk14F0 = 0;
-    mUnk14F4 = 0;
+    mActionState = 0;
+    mActionTimer = 0;
     mUnk590 = BattleTask::instance_->GetHitId();
     mModel.ClearMotion(2, 0.0f);
     mActionMode = 13;
@@ -906,7 +907,7 @@ void Em309Ghoul::vfunc57() {
                 atn::EffectManager::instance_->GroupClear(this, 0x12C, 1);
                 if (db::GetSkill(4002) != 0) {
                     atn::eff::nbEffGroup(0, 0);
-                    atn::EffectManager::instance_->PlayEfp(mUnk1534, &mModel, 1.0f);
+                    atn::EffectManager::instance_->PlayEfp(mUc027cEfp, &mModel, 1.0f);
                     atn::SE::Play("SE_EM309_001", mPosition, 1.0f, 0, -1);
                     BattleTask::instance_->GetHitId();
                 }
@@ -926,13 +927,13 @@ void Em309Ghoul::vfunc57() {
             mUnk15B0--;
             if (mUnk15B0 == 0) {
                 atn::eff::nbEffGroup(this, 0x12C);
-                atn::EffectManager::instance_->PlayEfp(mUnk1528, &mModel, 1.0f);
+                atn::EffectManager::instance_->PlayEfp(mUc027aEfp, &mModel, 1.0f);
             }
         }
         if (mUnk1684) {
             if (mModel.GetMotionFrame(0) >= 16.0f && mModel.GetMotionFrame(0) < 17.0f) {
                 atn::eff::nbEffGroup(this, 0x12D);
-                atn::EffectManager::instance_->PlayEfp(mUnk157C, mPosition, atn::constant::VEC3_ZERO, 1.0f);
+                atn::EffectManager::instance_->PlayEfp(mBu003Efp, mPosition, atn::constant::VEC3_ZERO, 1.0f);
             }
         } else {
             mPosition.z = -30.0f;
@@ -954,15 +955,15 @@ void Em309Ghoul::vfunc57() {
     }
 
     // Camera of the scene, relative to the model.
-    const atn::XSCameraAnimation* anim = mUnk1674[mUnk1684].GetXsca()->GetInstance(0);
+    const atn::XSCameraAnimation* anim = mCameraFiles[mUnk1684].GetXsca()->GetInstance(0);
     atn::Camera camera(GameTask::Order()->mCamera.mUnk1F4);
     atn::Matrix3x4 matrix;
     atn::Vector3 position;
     atn::Vector3 target;
     anim->GetKeyAnimVectorValue(position, atn::XSCameraAnimation::ANIM_ELEMENT_POSITION_X, atn::XSCameraAnimation::ANIM_ELEMENT_POSITION_Y,
-                                atn::XSCameraAnimation::ANIM_ELEMENT_POSITION_Z, mUnk1688);
+                                atn::XSCameraAnimation::ANIM_ELEMENT_POSITION_Z, mCameraFrame);
     anim->GetKeyAnimVectorValue(target, atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_X, atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_Y,
-                                atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_Z, mUnk1688);
+                                atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_Z, mCameraFrame);
     matrix = mModel.mUnk008.mMtx;
     if (mUnk1684) {
         matrix.RotateY((float)M_PI);
@@ -974,20 +975,20 @@ void Em309Ghoul::vfunc57() {
         position = entry.mUnk04;
     } else if (mModel.GetMotionFrame(0) > mModel.GetMotionFrame(0)) {
         float step = atn::RenderConfig::instance_->mFrameSpeed;
-        mUnk1688 += 0.5f * step;
+        mCameraFrame += 0.5f * step;
     } else {
         float step = atn::RenderConfig::instance_->mFrameSpeed;
-        mUnk1688 += step;
+        mCameraFrame += step;
     }
     camera.SetPosition(position);
     camera.SetTarget(target);
-    float angle = atn::math::DegreeToRadian(anim->GetKeyAnim(atn::XSCameraAnimation::ANIM_ELEMENT_ANGLE_OF_VIEW, mUnk1688));
+    float angle = atn::math::DegreeToRadian(anim->GetKeyAnim(atn::XSCameraAnimation::ANIM_ELEMENT_ANGLE_OF_VIEW, mCameraFrame));
     float aspectRate = camera.mAspectRate;
     camera.SetAngleOfView(2.0f * (float)atan((float)tan(0.5f * angle) / aspectRate));
     atn::Vector3 up(0.0f, 1.0f, 0.0f);
     atn::Vector3 rotation;
     anim->GetKeyAnimVectorValue(rotation, atn::XSCameraAnimation::ANIM_ELEMENT_ROTATION_X, atn::XSCameraAnimation::ANIM_ELEMENT_ROTATION_Y,
-                                atn::XSCameraAnimation::ANIM_ELEMENT_ROTATION_Z, mUnk1688);
+                                atn::XSCameraAnimation::ANIM_ELEMENT_ROTATION_Z, mCameraFrame);
     up.Transform(atn::RotMatrix('z', atn::math::DegreeToRadian(rotation.z)));
     camera.SetUpVector(up);
     camera.CalcMatrix();
@@ -995,18 +996,18 @@ void Em309Ghoul::vfunc57() {
 }
 
 void Em309Ghoul::fn_80301DDC() {
-    if (mUnk14F0 == 0) {
-        if (mUnk14F4 > mChargeTime) {
-            mUnk14F4 = 0;
-            mUnk14F0 = 1;
+    if (mActionState == 0) {
+        if (mActionTimer > mChargeTime) {
+            mActionTimer = 0;
+            mActionState = 1;
             mModel.SetUnk34C(1);
             mModel.SetUnk20(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 327, 0.0f, 0, 0, 0.1f, 1);
             atn::eff::nbEffGroup(this, 0x12E);
-            atn::EffectManager::instance_->PlayEfp(mUnk1540, &mModel, 1.0f);
+            atn::EffectManager::instance_->PlayEfp(mSk030aEfp, &mModel, 1.0f);
             atn::eff::nbEffGroup(this, 0x140);
-            atn::EffectManager::instance_->PlayEfp(mUnk1558, &mModel, 1.0f);
+            atn::EffectManager::instance_->PlayEfp(mSk030bEfp, &mModel, 1.0f);
             wchar_t text[0x100];
             memset(text, 0, sizeof(text));
             atn::swprintf(text, lbl_8087F1E4->GetText(166), mUnk60->mName);
@@ -1018,17 +1019,17 @@ void Em309Ghoul::fn_80301DDC() {
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 326, 0.0f, 1, 0, 0.1f, 1);
         }
-    } else if (mUnk14F0 == 1) {
+    } else if (mActionState == 1) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            mUnk14F0 = 0;
-            mUnk14F4 = 0;
+            mActionState = 0;
+            mActionTimer = 0;
             mUnk590 = BattleTask::instance_->GetHitId();
             mModel.ClearMotion(2, 0.0f);
             mActionMode = 0;
             SetControlMode(3);
-            mUnk15F0++;
+            mAttackTimer++;
         }
-        if (mUnk14F4 == 40) {
+        if (mActionTimer == 40) {
             mUnk15B8 = true;
         }
         if (mDebugDisp != 0) {
@@ -1047,10 +1048,10 @@ void Em309Ghoul::fn_80301DDC() {
 }
 
 void Em309Ghoul::fn_803026F0() {
-    if (mUnk14F0 == 0) {
-        if (mUnk14F4 > mChargeTime) {
-            mUnk14F4 = 0;
-            mUnk14F0 = 1;
+    if (mActionState == 0) {
+        if (mActionTimer > mChargeTime) {
+            mActionTimer = 0;
+            mActionState = 1;
             mModel.SetUnk34C(1);
             mModel.SetUnk20(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
@@ -1062,41 +1063,41 @@ void Em309Ghoul::fn_803026F0() {
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 326, 0.0f, 1, 0, 0.1f, 1);
         }
-    } else if (mUnk14F0 == 1) {
+    } else if (mActionState == 1) {
         atn::Vector3 direction(0.0f, 0.0f, 5.0f);
         atn::Matrix3x4 matrix = atn::EulerMatrix(mRotation);
         direction.Transform(matrix);
-        if ((float)mUnk14F4 > 30.0f) {
-            mUnk14F4 = 0;
-            atn::EffectManager::instance_->GroupClear(this, mUnk15B4, 0);
-            mUnk15B4 = 1000;
-            mUnk14F0 = 0;
-            mUnk14F4 = 0;
+        if ((float)mActionTimer > 30.0f) {
+            mActionTimer = 0;
+            atn::EffectManager::instance_->GroupClear(this, mEffectGroup, 0);
+            mEffectGroup = 1000;
+            mActionState = 0;
+            mActionTimer = 0;
             mUnk590 = BattleTask::instance_->GetHitId();
             mModel.ClearMotion(2, 0.0f);
             mActionMode = 0;
             SetControlMode(3);
-            mUnk15F0++;
+            mAttackTimer++;
         } else {
             BattleTask* battle = BattleTask::instance_;
-            battle->Explode(this, db::GetSkill(1612), battle->GetHitId(), mPosition + direction * mUnk14F4, mRotation,
+            battle->Explode(this, db::GetSkill(1612), battle->GetHitId(), mPosition + direction * mActionTimer, mRotation,
                             0.0f, 0, 30, -1, -1, 1.0f);
-            atn::EffectManager::instance_->GroupClear(this, mUnk15B4, 0);
-            atn::eff::nbEffGroup(this, ++mUnk15B4);
-            atn::EffectManager::instance_->PlayEfp(mUnk1558, mPosition + direction * mUnk14F4, mRotation, 1.0f);
+            atn::EffectManager::instance_->GroupClear(this, mEffectGroup, 0);
+            atn::eff::nbEffGroup(this, ++mEffectGroup);
+            atn::EffectManager::instance_->PlayEfp(mSk030bEfp, mPosition + direction * mActionTimer, mRotation, 1.0f);
         }
     }
 }
 
 void Em309Ghoul::fn_80302B84() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        mUnk14F0 = 0;
-        mUnk14F4 = 0;
+        mActionState = 0;
+        mActionTimer = 0;
         mUnk590 = BattleTask::instance_->GetHitId();
         mModel.ClearMotion(2, 0.0f);
         mActionMode = 0;
         SetControlMode(3);
-        mUnk15F0++;
+        mAttackTimer++;
     }
     if (mModel.GetMotionFrame(0) >= 32.0f && mModel.GetMotionFrame(0) <= 45.0f) {
         atn::Vector3 hand = mModel.GetNodeMatrix("righthand")->GetTranslation();
@@ -1134,25 +1135,25 @@ void Em309Ghoul::fn_80302F94() {
     if (mUnk15C8 != 0) {
         rollingRot = mDamageRollingRot;
     }
-    if (mUnk14F0 == 0) {
+    if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            mRotation = mUnk15CC;
-            mUnk15D8.x = 0.0f;
-            mUnk15D8.y = 0.0f;
-            mUnk15D8.z = speed;
+            mRotation = mRollRotation;
+            mRollMove.x = 0.0f;
+            mRollMove.y = 0.0f;
+            mRollMove.z = speed;
             atn::Matrix3x4 matrix = atn::EulerMatrix(mRotation);
-            mUnk15D8.Transform(matrix);
-            mUnk14F0 = 0;
+            mRollMove.Transform(matrix);
+            mActionState = 0;
             mModel.SetUnk34C(1);
             mModel.SetUnk20(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 331, 0.0f, 1, 0, 0.1f, 1);
-            mUnk14F4 = 0;
+            mActionTimer = 0;
         }
         float rate = 1.0f;
         if (mModel.mMotionSets[0].mMotionNo == 330) {
             // The start of the roll: turns, rises and gets faster.
-            float angle = atn::NormalizeAngle(mUnk15CC.y - mRotation.y);
+            float angle = atn::NormalizeAngle(mRollRotation.y - mRotation.y);
             if (angle > 0.0f) {
                 mRotation.y -= angle / mModel.GetMotionEndFrame(0);
             } else {
@@ -1160,7 +1161,7 @@ void Em309Ghoul::fn_80302F94() {
             }
             if (mRotation.y < angle / mModel.GetMotionEndFrame(0) &&
                 mRotation.y > -1.0f * (angle / mModel.GetMotionEndFrame(0))) {
-                mRotation.y = mUnk15CC.y;
+                mRotation.y = mRollRotation.y;
             }
             if (mModel.GetMotionFrame(0) >= 7.99999f) {
                 rate = (mModel.GetMotionFrame(0) - 8.0f) / (mModel.GetMotionEndFrame(0) - 8.0f);
@@ -1175,15 +1176,15 @@ void Em309Ghoul::fn_80302F94() {
         } else {
             speed = 10.0f;
         }
-        mUnk15D8.x = 0.0f;
-        mUnk15D8.y = 0.0f;
-        mUnk15D8.z = speed;
+        mRollMove.x = 0.0f;
+        mRollMove.y = 0.0f;
+        mRollMove.z = speed;
         atn::Vector3 rotation;
         rotation.x = 0.0f;
         rotation.y = mRotation.y;
         rotation.z = 0.0f;
         atn::Matrix3x4 matrix = atn::EulerMatrix(rotation);
-        mUnk15D8.Transform(matrix);
+        mRollMove.Transform(matrix);
 
         int isHit = 0;
         atn::ColliEntry entry;
@@ -1191,21 +1192,21 @@ void Em309Ghoul::fn_80302F94() {
         sphere.mCenter = mPosition;
         sphere.mCenter.y += 16.0f * (1.0f - rate);
         sphere.mRadius = mColliRadius;
-        if (lbl_8087EE98->FindSphereHit(&entry, sphere.mCenter, mUnk15D8, sphere.mRadius, 0x80000000, &mColliCapsule, 0) &&
+        if (lbl_8087EE98->FindSphereHit(&entry, sphere.mCenter, mRollMove, sphere.mRadius, 0x80000000, &mColliCapsule, 0) &&
             (entry.mUnk3C & 0x20) == 0x20) {
             // Bounces off a wall, more and more towards the centre.
             atn::SE::Play("SE_EM309_016", entry.mPosition, 1.0f, 0, -1);
             atn::Vector3 direction;
-            atn::Vector3 end = sphere.mCenter + mUnk15D8.GetNormalize() * 50.0f;
+            atn::Vector3 end = sphere.mCenter + mRollMove.GetNormalize() * 50.0f;
             atn::ColliEntry wall;
             if (lbl_8087EE98->FindSegmentHit(&wall, sphere.mCenter, end, 0x80000000, 0, 0)) {
-                direction = mUnk15D8;
+                direction = mRollMove;
                 direction.y = 0.0f;
                 direction.Transform(atn::RotMatrix(wall.mUnk28, (float)M_PI));
                 direction = -direction;
                 direction.Normalize();
             } else {
-                atn::Vector3 next = sphere.mCenter + mUnk15D8;
+                atn::Vector3 next = sphere.mCenter + mRollMove;
                 direction = entry.mPosition - next;
                 direction.y = 0.0f;
                 direction.Normalize();
@@ -1213,7 +1214,7 @@ void Em309Ghoul::fn_80302F94() {
             mPosition = entry.mPosition;
             mPosition.y -= 16.0f * (1.0f - rate);
             isHit = 1;
-            atn::Vector3 homing = mUnk1608 - mPosition;
+            atn::Vector3 homing = mCenterPosition - mPosition;
             homing.y = 0.0f;
             homing.Normalize();
             if (mUnk15E4 >= 5) {
@@ -1226,53 +1227,53 @@ void Em309Ghoul::fn_80302F94() {
                     direction = atn::Lerp(direction, homing, (mUnk15E4 - 5) / 5.0f);
                 }
             }
-            mUnk15CC.y = atn::GetRotationFromDirection(direction).y;
-            mRotation = mUnk15CC;
-            mUnk15CC.y = mRotation.y;
+            mRollRotation.y = atn::GetRotationFromDirection(direction).y;
+            mRotation = mRollRotation;
+            mRollRotation.y = mRotation.y;
             atn::Vector3 rotation;
             rotation.x = 0.0f;
             rotation.y = mRotation.y;
             rotation.z = 0.0f;
             atn::Matrix3x4 matrix = atn::EulerMatrix(rotation);
-            mUnk15D8.x = 0.0f;
-            mUnk15D8.y = 0.0f;
-            mUnk15D8.z = 25.0f + speed;
-            mUnk15D8.Transform(matrix);
-            mUnk1618 = entry.mPosition;
-            mUnk15F4 = mUnk15D8;
+            mRollMove.x = 0.0f;
+            mRollMove.y = 0.0f;
+            mRollMove.z = 25.0f + speed;
+            mRollMove.Transform(matrix);
+            mHitPosition = entry.mPosition;
+            mUnk15F4 = mRollMove;
             GameTask::Order()->GetCamera().SetShake(1, 0.5f, 0.5f);
             mUnk15E4++;
         }
         if (mUnk15E4 > 5 && isHoming) {
-            atn::Vector3 difference = mUnk1608 - mPosition;
+            atn::Vector3 difference = mCenterPosition - mPosition;
             float distance = difference.GetLengthXZ();
             if (distance < 30.0f) {
-                mUnk14F4 = 0;
+                mActionTimer = 0;
                 atn::Vector3 target;
-                target = mUnk1608;
+                target = mCenterPosition;
                 atn::Vector3 targetRotation(0.0f, 0.0f, 0.0f);
-                if (mUnk1600 != 0) {
+                if (mCenterPoint != 0) {
                     targetRotation.x = 0.0f;
                     targetRotation.y = (float)M_PI + targetRotation.y;
                     targetRotation.z = 0.0f;
                 }
-                mUnk15CC = targetRotation - mRotation;
-                mUnk15CC.y = atn::NormalizeAngle(mUnk15CC.y);
-                mUnk15D8 = (target - mPosition) / 21.0f;
-                mUnk15D8.y = 0.0f;
-                mUnk14F0 = 1;
+                mRollRotation = targetRotation - mRotation;
+                mRollRotation.y = atn::NormalizeAngle(mRollRotation.y);
+                mRollMove = (target - mPosition) / 21.0f;
+                mRollMove.y = 0.0f;
+                mActionState = 1;
                 GameTask::Order()->GetCamera().SetShake(30, 1.0f, 0.8f);
-                mUnk14F4 = 0;
+                mActionTimer = 0;
                 mUnk15E4 = 0;
             } else {
                 if (!isHit) {
-                    mPosition += mUnk15D8;
+                    mPosition += mRollMove;
                 }
                 mRotation.x += atn::math::DegreeToRadian(rollingRot);
             }
         } else {
             if (!isHit) {
-                mPosition += mUnk15D8;
+                mPosition += mRollMove;
             }
             mRotation.x += atn::math::DegreeToRadian(rollingRot);
         }
@@ -1280,21 +1281,21 @@ void Em309Ghoul::fn_80302F94() {
         if (mModel.mMotionSets[0].mMotionNo == 330) {
             mRotation.x = 0.0f;
         }
-        if (mUnk14F4 > mNoHitFrame) {
+        if (mActionTimer > mNoHitFrame) {
             atn::Vector3 hips = mModel.GetNodeMatrix("hips")->GetTranslation();
             BattleTask* battle = BattleTask::instance_;
             battle->Explode(this, db::GetSkill(1613), 1000, hips, mRotation, 0.0f, 0, mHitLag, -1, -1, 1.0f);
         }
-    } else if (mUnk14F0 == 1) {
-        mRotation.y = (float)M_PI + mUnk1600->mRotationY;
+    } else if (mActionState == 1) {
+        mRotation.y = (float)M_PI + mCenterPoint->mRotationY;
         mRotation.x = 0.0f;
         mRotation.z = 0.0f;
-        mPosition = mUnk1608;
+        mPosition = mCenterPosition;
         mPosition.y += 16.0f;
         fn_803010BC();
         atn::EffectManager::instance_->GroupClear(this, 0x190, 1);
         atn::eff::nbEffGroup(this, 0x130);
-        atn::EffectManager::instance_->PlayEfp(mUnk1564, mUnk1614->GetCurrentModel(), 1.0f);
+        atn::EffectManager::instance_->PlayEfp(mBu002Efp, mGimmick2058->GetCurrentModel(), 1.0f);
         GameTask::instance_->SetLocalFlag(0xA4, 0);
     }
 }
@@ -1302,13 +1303,13 @@ void Em309Ghoul::fn_80302F94() {
 void Em309Ghoul::fn_803041C8() {
     float rollingRot = mAttackRollingRot;
     atn::Vector3 target(0.0f, 0.0f, 0.0f);
-    if (mUnk1604 != 0) {
-        target = mUnk1604->mPosition;
+    if (mPoint1104 != 0) {
+        target = mPoint1104->mPosition;
     }
-    atn::Vector3 toTarget = atn::GetRotationFromDirection((target - mUnk1608).GetNormalize());
-    atn::Vector3 toCenter = atn::GetRotationFromDirection((mUnk1608 - target).GetNormalize());
-    if (mUnk14F0 == 0) {
-        mRotation.y = mUnk1600->mRotationY;
+    atn::Vector3 toTarget = atn::GetRotationFromDirection((target - mCenterPosition).GetNormalize());
+    atn::Vector3 toCenter = atn::GetRotationFromDirection((mCenterPosition - target).GetNormalize());
+    if (mActionState == 0) {
+        mRotation.y = mCenterPoint->mRotationY;
         float rate;
         if (mModel.GetMotionFrame(0) >= 7.99999f) {
             rate = (mModel.GetMotionFrame(0) - 8.0f) / (mModel.GetMotionEndFrame(0) - 8.0f);
@@ -1322,43 +1323,43 @@ void Em309Ghoul::fn_803041C8() {
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 331, 0.0f, 1, 0, 0.1f, 1);
             atn::Vector3 rotation1 = atn::GetRotationFromDirection((target - mPosition).GetNormalize());
-            atn::Vector3 rotation2 = atn::GetRotationFromDirection((mUnk1608 - mPosition).GetNormalize());
+            atn::Vector3 rotation2 = atn::GetRotationFromDirection((mCenterPosition - mPosition).GetNormalize());
             mUnk1624 = 2;
             mRotation.y = rotation1.y;
             atn::Vector3 rotation(mRotation);
             rotation.x = 0.0f;
-            mUnk15D8.Set(0.0f, 0.0f, mAttackRollingSpeed);
+            mRollMove.Set(0.0f, 0.0f, mAttackRollingSpeed);
             atn::Matrix3x4 matrix = atn::EulerMatrix(rotation);
-            mUnk15D8.Transform(matrix);
-            mUnk1518 = mUnk150C[mUnk1628];
-            if (mUnk1628 == 1) {
-                mUnk1628 = 2;
+            mRollMove.Transform(matrix);
+            mCurrentBasePoint = mBasePoints[mBaseIndex];
+            if (mBaseIndex == 1) {
+                mBaseIndex = 2;
             } else {
-                mUnk1628 = 1;
+                mBaseIndex = 1;
             }
             mPosition.y = 16.0f;
-            mUnk14F0 = 1;
+            mActionState = 1;
             GameTask::Order()->GetCamera().SetShake(1, 0.5f, 0.5f);
         }
-    } else if (mUnk14F0 == 1) {
+    } else if (mActionState == 1) {
         int isHit = 0;
-        mPosition += mUnk15D8;
+        mPosition += mRollMove;
         mPosition.y = 16.0f;
         mRotation.x += atn::math::DegreeToRadian(rollingRot);
         if (mUnk1624 == 0) {
-            atn::Vector3 difference = mUnk1518->mPosition - mPosition;
+            atn::Vector3 difference = mCurrentBasePoint->mPosition - mPosition;
             if (difference.GetLengthXZ() < 20.0f) {
-                mPosition = mUnk1518->mPosition;
+                mPosition = mCurrentBasePoint->mPosition;
                 mRotation.x = 0.0f;
                 fn_80301200();
                 atn::EffectManager::GetInstance()->GroupClear(this, 0x190, 1);
                 GameTask::Order()->SetLocalFlag(0xA4, 0);
             }
         } else if (mUnk1624 == 1) {
-            atn::Vector3 difference = mUnk1608 - mPosition;
+            atn::Vector3 difference = mCenterPosition - mPosition;
             if (difference.GetLengthXZ() < 20.0f) {
                 mRotation.y = toTarget.y;
-                mPosition = mUnk1608;
+                mPosition = mCenterPosition;
                 mUnk1624 = 2;
                 isHit = 1;
                 mUnk15E4++;
@@ -1374,7 +1375,7 @@ void Em309Ghoul::fn_803041C8() {
             }
         }
         if (mUnk15E4 > 2) {
-            atn::Vector3 difference = mUnk1518->mPosition - mPosition;
+            atn::Vector3 difference = mCurrentBasePoint->mPosition - mPosition;
             mRotation.y = atn::GetRotationFromDirection(difference.GetNormalize()).y;
             isHit = 1;
             mUnk1624 = 0;
@@ -1384,10 +1385,10 @@ void Em309Ghoul::fn_803041C8() {
             atn::SE::Play("SE_EM309_016", mPosition, 1.0f, 0, -1);
             atn::Vector3 rotation(mRotation);
             rotation.x = 0.0f;
-            mUnk15D8.Set(0.0f, 0.0f, mAttackRollingSpeed);
+            mRollMove.Set(0.0f, 0.0f, mAttackRollingSpeed);
             atn::Matrix3x4 matrix = atn::EulerMatrix(rotation);
-            mUnk15D8.Transform(matrix);
-            mUnk15D8.y = 0.0f;
+            mRollMove.Transform(matrix);
+            mRollMove.y = 0.0f;
             GameTask::Order()->GetCamera().SetShake(1, 0.5f, 0.5f);
         }
         atn::Vector3 hips = mModel.GetNodeMatrix("hips")->GetTranslation();
@@ -1397,7 +1398,7 @@ void Em309Ghoul::fn_803041C8() {
 }
 
 void Em309Ghoul::fn_80304718() {
-    if (mUnk14F0 == 0) {
+    if (mActionState == 0) {
         if (mModel.mMotionSets[0].mMotionNo == 333) {
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 mModel.SetUnk34C(1);
@@ -1405,21 +1406,21 @@ void Em309Ghoul::fn_80304718() {
                 mModel.SetMotionSpeed(0, 1.0f);
                 mModel.SetMotion(0, 334, 0.0f, 1, 0, 0.1f, 1);
                 atn::eff::nbEffGroup(this, 0x131);
-                atn::EffectManager::instance_->PlayEfp(mUnk1570, mUnk1614->GetCurrentModel(), 1.0f);
+                atn::EffectManager::instance_->PlayEfp(mBu004Efp, mGimmick2058->GetCurrentModel(), 1.0f);
                 return;
             }
             if (mModel.GetMotionFrame(0) <= 10.0f) {
                 mPosition.y -= 18.0f / 11.0f;
             }
         }
-        if (mUnk14F4 > mFitTime * 30) {
-            fn_8017A300(mUnk166C);
+        if (mActionTimer > mFitTime * 30) {
+            fn_8017A300(mNormalParam);
             fn_80300DF4();
             atn::EffectManager::instance_->GroupClear(this, 0x131, 1);
             GameTask::instance_->SetLocalFlag(0xA2, 1);
-            mUnk14F4 = 0;
+            mActionTimer = 0;
         }
-    } else if (mUnk14F0 == 1) {
+    } else if (mActionState == 1) {
         if (mModel.GetMotionFrame(0) > mModel.GetMotionEndFrame(0)) {
             mPosition.y = 0.0f;
             if (mUnk15C8 == 1) {
@@ -1429,12 +1430,12 @@ void Em309Ghoul::fn_80304718() {
             } else {
                 fn_80300DF4();
             }
-            mUnk15F0 = 1;
+            mAttackTimer = 1;
         }
         if (mModel.GetMotionFrame(0) >= 19.0f && mModel.GetMotionFrame(0) < 20.0f) {
             atn::EffectManager::instance_->GroupClear(this, 0x131, 1);
             atn::eff::nbEffGroup(this, 0x132);
-            atn::EffectManager::instance_->PlayEfp(mUnk157C, mUnk1614->GetCurrentModel(), 1.0f);
+            atn::EffectManager::instance_->PlayEfp(mBu003Efp, mGimmick2058->GetCurrentModel(), 1.0f);
             fn_8017A300(db::GetCharaParam("em_dg010Boss"));
             fn_8014C540();
         }
@@ -1461,18 +1462,18 @@ bool Em309Ghoul::fn_80304B40() {
     }
     target.Set(player->mPosition.x, player->mPosition.z);
     for (int i = 0; i < 2; i++) {
-        if ((mUnk1638[i][1] - mUnk1638[i][0]).Cross(target - mUnk1638[i][0]) *
-                    (mUnk1638[i][1] - mUnk1638[i][0]).Cross(own - mUnk1638[i][0]) <
+        if ((mWallEnds[i][1] - mWallEnds[i][0]).Cross(target - mWallEnds[i][0]) *
+                    (mWallEnds[i][1] - mWallEnds[i][0]).Cross(own - mWallEnds[i][0]) <
                 0.0f &&
-            (target - own).Cross(mUnk1638[i][0] - own) * (target - own).Cross(mUnk1638[i][1] - own) < 0.0f) {
+            (target - own).Cross(mWallEnds[i][0] - own) * (target - own).Cross(mWallEnds[i][1] - own) < 0.0f) {
             mUnk1658 = player;
             return true;
         }
         if (mDebugDisp != 0) {
             atn::Vector3 lines[2][2];
             for (int j = 0; j < 2; j++) {
-                lines[j][0].Set(mUnk1638[j][0].x, 30.0f, mUnk1638[j][0].y);
-                lines[j][1].Set(mUnk1638[j][1].x, 30.0f, mUnk1638[j][1].y);
+                lines[j][0].Set(mWallEnds[j][0].x, 30.0f, mWallEnds[j][0].y);
+                lines[j][1].Set(mWallEnds[j][1].x, 30.0f, mWallEnds[j][1].y);
                 atn::DrawHelper::instance_->DrawLine(lines[j][0], lines[j][1], 5000.0f,
                                                      atn::Color(255.0f, 0.0f, 0.0f, 255.0f).ToArgb());
                 atn::DrawHelper::instance_->DrawLine(player->mPosition, mPosition, 1000.0f,
@@ -1487,11 +1488,11 @@ void Em309Ghoul::fn_80304FC0() {
     if (mUnk15BC > 90) {
         mUnk15BC = 0;
         mUnk15B8 = false;
-        for (int i = 1000; i < mUnk15B4; i++) {
+        for (int i = 1000; i < mEffectGroup; i++) {
             atn::EffectManager::instance_->GroupClear(this, i, 0);
         }
         atn::EffectManager::instance_->GroupClear(this, 0x66, 0);
-        mUnk15B4 = 1000;
+        mEffectGroup = 1000;
     } else {
         atn::Vector3 center(0.0f, 0.0f, 10.0f);
         atn::Vector3 left(0.0f, 0.0f, 10.0f);
@@ -1519,14 +1520,14 @@ void Em309Ghoul::fn_80304FC0() {
         BattleTask::Order()->Explode(this, db::GetSkill(1612), 2000, mPosition + right, rightRotation, 0.0f, 0, 30,
                                        -1, -1, 1.0f);
         if (mUnk15BC % 2 == 0) {
-            atn::EffectManager::instance_->GroupClear(this, mUnk15B4 - 3, 1);
+            atn::EffectManager::instance_->GroupClear(this, mEffectGroup - 3, 1);
         }
         mUnk15BC++;
     }
 }
 
 void Em309Ghoul::fn_803057A8() {
-    atn::MindowsFolder* folder = mUnk168C.CreateFolder("em309_ghoul");
+    atn::MindowsFolder* folder = mMindows.CreateFolder("em309_ghoul");
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
     folder->AddInt("WaitTime", &mWaitTime, 0, 3000, 30, 0, 0);
     folder->AddInt("StayTime", &mStayTime, 0, 299970, 30, 0, 0);
@@ -1558,8 +1559,8 @@ void Em309Ghoul::fn_803057A8() {
 void Em309Ghoul::Draw() {
     BattleCharaTask::Draw();
     if (mDebugDisp != 0) {
-        atn::Vector3 end = mUnk15D8 * 100.0f + mPosition;
+        atn::Vector3 end = mRollMove * 100.0f + mPosition;
         atn::DrawHelper::instance_->DrawArrow(mPosition, end, 1000.0f, -1.0f, 0xFF0000FF);
-        atn::DrawHelper::instance_->DrawLineSphere(mUnk1608, mColliRadius, 1000.0f, 0xFFFFFFFF);
+        atn::DrawHelper::instance_->DrawLineSphere(mCenterPosition, mColliRadius, 1000.0f, 0xFFFFFFFF);
     }
 }

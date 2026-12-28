@@ -16,6 +16,8 @@ struct WarpPoint;
 
 // Magician with a field around him that stops attacks. sizeof 0x1668 (operator new before 0x805A60D0).
 // Constructor 0x8032C52C, destructor 0x8032DDD0, vtable 0x80788D20.
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class EnemyFieldMagician : public EnemyTask {
 public:
     EnemyFieldMagician(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -39,17 +41,17 @@ private:
     void StopFieldSound();
     void StartLocalFlag(int flag);
 
-    atn::ColliObject mUnk14B0[2];     // +0x14B0, shapes of the whole and of the weak field; flag 1: in use
-    atn::EfpFile mUnk15C0[4];         // +0x15C0, the field: start, weak, break, whole again; also the key of the effects
-    atn::EfpFile mUnk15F0;            // +0x15F0, effect of a warp
-    atn::EffFile mUnk15FC;            // +0x15FC, effect of an attack that hits the field
-    int mUnk1608;                     // +0x1608, 1 while there is a field
-    int mUnk160C;                     // +0x160C, frames until the weak field is whole again
-    int mUnk1610;                     // +0x1610, frames in action mode 7
-    int mUnk1614;                     // +0x1614, index of the next point in mWarpPoints
-    int mUnk1618;                     // +0x1618, 1 after a damage: warps before the next field
-    atn::LH_Binary mUnk161C;          // +0x161C, settings file
-    const gs::NpcSetPoint* mUnk1624;  // +0x1624, the point of the constructor
+    atn::ColliObject mFieldColli[2];   // +0x14B0, shapes of the whole and of the weak field; flag 1: in use
+    atn::EfpFile mFieldEfps[4];        // +0x15C0, the field: start, weak, break, whole again; also the key of the effects
+    atn::EfpFile mBs007aEfp;           // +0x15F0, effect of a warp
+    atn::EffFile mBu040g01Eff;         // +0x15FC, effect of an attack that hits the field
+    int mFieldActive;                  // +0x1608, 1 while there is a field
+    int mWeakFieldTimer;               // +0x160C, frames until the weak field is whole again
+    int mUnk1610;                      // +0x1610, frames in action mode 7
+    int mWarpPointIndex;               // +0x1614, index of the next point in mWarpPoints
+    int mWarpAfterDamage;              // +0x1618, 1 after a damage: warps before the next field
+    atn::LH_Binary mParamFile;         // +0x161C, settings file
+    const gs::NpcSetPoint* mSetPoint;  // +0x1624, the point of the constructor
 
     // Named after the entries of the settings file, see 0x8032C964.
     int mFieldWeakTime;                                       // +0x1628

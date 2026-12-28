@@ -11,7 +11,7 @@ EnemyManager* EnemyManager::SetTask(atn::Task* parent) {
     return instance_;
 }
 
-EnemyManager::EnemyManager(atn::Task* parent) : CharaManager<EnemyTask>(parent), mUnk58(0) {}
+EnemyManager::EnemyManager(atn::Task* parent) : CharaManager<EnemyTask>(parent), mDebugFolder(0) {}
 
 EnemyManager::~EnemyManager() {
     instance_ = 0;
@@ -19,7 +19,7 @@ EnemyManager::~EnemyManager() {
 
 bool EnemyManager::Query() {
     if (IsChildTaskAllQueried()) {
-        mUnk58 = mFolder.CreateFolder("EnemyManager");
+        mDebugFolder = mFolder.CreateFolder("EnemyManager");
         return true;
     }
     return false;

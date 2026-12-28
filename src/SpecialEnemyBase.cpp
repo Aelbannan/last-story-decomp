@@ -198,17 +198,17 @@ int SpecialEnemyBase::fn_805A45FC(float distance, float angle, float rotation) {
 }
 
 void SpecialEnemyBase::ReadEventFlag(EventFlag& flag, atn::CsvBase<char, ',', '\r', '"'>& csv) {
-    flag.mUnk00 = csv.GetNextCell()[0] == 'G';
-    flag.mUnk04 = atoi(csv.GetNextCell());
+    flag.mType = csv.GetNextCell()[0] == 'G';
+    flag.mFlagNo = atoi(csv.GetNextCell());
 }
 
 int SpecialEnemyBase::GetEventFlag(const EventFlag& flag) const {
     if (GameTask::instance_ != 0) {
-        if (flag.mUnk00 == 0) {
-            return GameTask::instance_->GetLocalFlag(flag.mUnk04);
+        if (flag.mType == 0) {
+            return GameTask::instance_->GetLocalFlag(flag.mFlagNo);
         }
-        if (flag.mUnk00 == 1) {
-            return GameTask::instance_->GetGlobalFlag(flag.mUnk04);
+        if (flag.mType == 1) {
+            return GameTask::instance_->GetGlobalFlag(flag.mFlagNo);
         }
     }
     return -1;
@@ -216,10 +216,10 @@ int SpecialEnemyBase::GetEventFlag(const EventFlag& flag) const {
 
 void SpecialEnemyBase::SetEventFlag(const EventFlag& flag, int value) {
     if (GameTask::instance_ != 0) {
-        if (flag.mUnk00 == 0) {
-            GameTask::instance_->SetLocalFlag(flag.mUnk04, value);
-        } else if (flag.mUnk00 == 1) {
-            GameTask::instance_->SetGlobalFlag(flag.mUnk04, value, 0);
+        if (flag.mType == 0) {
+            GameTask::instance_->SetLocalFlag(flag.mFlagNo, value);
+        } else if (flag.mType == 1) {
+            GameTask::instance_->SetGlobalFlag(flag.mFlagNo, value, 0);
         }
     }
 }

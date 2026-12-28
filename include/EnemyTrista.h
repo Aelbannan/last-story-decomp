@@ -15,13 +15,15 @@ struct NpcSetPoint;
 
 // sizeof 0x15B8 (operator new before 0x805A5C8C). Constructor 0x8035BEA4, destructor 0x8035DE10, vtable 0x80789B88.
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class EnemyTrista : public EnemyTask {
 public:
-    // sizeof 0x0C, filled from a text file at 0x8035C424.
-    struct Unk1544 {
-        int mUnk00;    // +0x00, local flag, set when the event starts
-        int mUnk04;    // +0x04, local flag, set when the player missed the event (0x8035C540)
-        float mUnk08;  // +0x08, rate of the HP at which the event starts
+    // An event during the battle (the name is descriptive), sizeof 0x0C, filled from a text file at 0x8035C424.
+    struct EventParam {
+        int mStartFlag;  // +0x00, local flag, set when the event starts
+        int mMissFlag;   // +0x04, local flag, set when the player missed the event (0x8035C540)
+        float mHpRate;   // +0x08, rate of the HP at which the event starts
     };
 
     EnemyTrista(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -33,14 +35,14 @@ public:
     virtual void SetDead();                               // slot 15 0x8035DA0C
     virtual int GetOverrideAttackBonus(int a, const CharaTask* b) const;  // slot 40 0x8035D6B8
 
-    void fn_8035C1B4();                       // reads mUnk14B0
+    void fn_8035C1B4();                       // reads mParamFile
     void fn_8035C8CC();                       // waits and chooses the next action
     void fn_8035CE58();                       // starts the normal attack
     void fn_8035CF78();                       // action 7, attack
     void fn_8035D294();                       // action 8, high jump attack
-    bool fn_8035D4E0(const AttackInfo& info);  // calculates mUnk14C4, the position after a knock back
+    bool fn_8035D4E0(const AttackInfo& info);  // calculates mBackStepPosition, the position after a knock back
     bool fn_8035DA94();                       // does the attack of the target start an event
-    void fn_8035DC58(int enable, float time);  // changes mUnk14E0 with its effects
+    void fn_8035DC58(int enable, float time);  // changes mShinganActive with its effects
 
     // Inlined; the names are descriptive.
     void SetAction(int mode, int timer);
@@ -52,31 +54,31 @@ public:
     bool IsInvalidSkill(const db::Skill* skill);
     void KeepEventHp();
 
-    atn::LH_Binary mUnk14B0;                  // +0x14B0, constructed at 0x8035BEE0
-    int mUnk14B8;                             // +0x14B8, frames in the action
+    atn::LH_Binary mParamFile;                // +0x14B0, constructed at 0x8035BEE0
+    int mActionTimer;                         // +0x14B8, frames in the action
     int mUnk14BC;                             // +0x14BC, step to the side or forwards; never set in this file
-    int mUnk14C0;                             // +0x14C0, use ControlShingan next
-    atn::Vector3 mUnk14C4;                    // +0x14C4, 0x8035D5F0
-    int mUnk14D0;                             // +0x14D0, index of the running event, or -1
-    int mUnk14D4;                             // +0x14D4, index of the last finished event, or -1
-    int mUnk14D8;                             // +0x14D8, the camera follows the high jump attack
+    int mUseShingan;                          // +0x14C0, use ControlShingan next
+    atn::Vector3 mBackStepPosition;           // +0x14C4, 0x8035D5F0
+    int mCurrentEventIndex;                   // +0x14D0, index of the running event, or -1
+    int mLastEventIndex;                      // +0x14D4, index of the last finished event, or -1
+    int mCameraActive;                        // +0x14D8, the camera follows the high jump attack
     int mUnk14DC;                             // +0x14DC, 0x8035BF18
-    int mUnk14E0;                             // +0x14E0, attacks are avoided while it is set (ControlShingan)
-    float mUnk14E4;                           // +0x14E4, frames left of mUnk14E0
+    int mShinganActive;                       // +0x14E0, attacks are avoided while it is set (ControlShingan)
+    float mShinganTimer;                      // +0x14E4, frames left of mShinganActive
     const db::Skill* mNormalAttack;           // +0x14E8, "NormalAttackID"
     const db::Skill* mGuardCounter;           // +0x14EC, "GuardCounterID"
     const db::Skill* mHighJumpAttack;         // +0x14F0, "HighJumpAttackID"
     const db::Skill* mEventDamageSkill;       // +0x14F4, "EventDamageSkillID"
-    atn::EfpFile mUnk14F8;                    // +0x14F8, constructed at 0x8035BF34
-    atn::EfpFile mUnk1504;                    // +0x1504, constructed at 0x8035BF3C
-    atn::EfpFile mUnk1510;                    // +0x1510, constructed at 0x8035BF44
-    atn::static_vector<const db::Skill*, 8> mUnk151C;  // +0x151C, skills that cannot hit while mUnk14E0 is set
-    atn::static_vector<Unk1544, 8> mEvent;    // +0x1540, count and items, 0x8035BF6C
-    int mWaitFrame;                           // +0x15A4, debug label "WaitFrame"
-    int mDamageSubtractWait;                  // +0x15A8, debug label "DamageSubtractWait"
-    float mAttackChanceFrame;                 // +0x15AC, debug label "AttackChanceFrame"
-    int mChaseCancelFrame;                    // +0x15B0, debug label "ChaseCancelFrame"
-    atn::MindowsScopePtr mUnk15B4;            // +0x15B4, destroyed at 0x8035DE58
+    atn::EfpFile mShinganEfp;                 // +0x14F8, constructed at 0x8035BF34
+    atn::EfpFile mShinganLoopEfp;             // +0x1504, constructed at 0x8035BF3C
+    atn::EfpFile mShinganEndEfp;              // +0x1510, constructed at 0x8035BF44
+    atn::static_vector<const db::Skill*, 8> mAvoidSkills;  // +0x151C, skills that cannot hit while mShinganActive is set
+    atn::static_vector<EventParam, 8> mEvent;  // +0x1540, count and items, 0x8035BF6C
+    int mWaitFrame;                            // +0x15A4, debug label "WaitFrame"
+    int mDamageSubtractWait;                   // +0x15A8, debug label "DamageSubtractWait"
+    float mAttackChanceFrame;                  // +0x15AC, debug label "AttackChanceFrame"
+    int mChaseCancelFrame;                     // +0x15B0, debug label "ChaseCancelFrame"
+    atn::MindowsScopePtr mMindows;             // +0x15B4, destroyed at 0x8035DE58
 };
 
 #endif  // ENEMYTRISTA_H

@@ -12,6 +12,8 @@ struct NpcSetPoint;
 
 // sizeof 0x14F8 (operator new before 0x805A6138). Constructor 0x803545E0, destructor 0x8035598C, vtable 0x807896B8.
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class EnemySeaLizerd : public EnemyTask {
 public:
     EnemySeaLizerd(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -27,7 +29,7 @@ public:
     virtual bool vfunc55();                         // slot 55 0x80355954
 
     // Names unknown.
-    void fn_80354910();  // 0x80354910, reads mUnk14B0
+    void fn_80354910();  // 0x80354910, reads mParamFile
     void fn_80354DA4();  // 0x80354DA4, starts to throw at the target
     void fn_80354EE4();  // 0x80354EE4, the throw
     void fn_80355390();  // 0x80355390, starts to jump behind the target
@@ -35,18 +37,18 @@ public:
     // Inlined where an action ends; the name is descriptive.
     void FinishAction();
 
-    atn::LH_Binary mUnk14B0;  // +0x14B0, constructed at 0x80354618, "database/chara/special" CSV file
-    int mUnk14B8;             // +0x14B8, frames since the last throw (0x80354CEC)
-    int mThrowWaitTime;       // +0x14BC, CSV name
-    CharaTask* mUnk14C0;      // +0x14C0, target of the throw (0x80354EC4)
-    int mUnk14C4;             // +0x14C4, damage counter (0x803558FC)
-    int mSwimDamageCount;     // +0x14C8, CSV name
-    int mUnk14CC;             // +0x14CC, frames until the next action (0x80354CDC)
-    int mUnk14D0;             // +0x14D0, has the object been thrown (0x8035517C)
-    int mThrowSkillId;        // +0x14D4, CSV name
-    atn::Vector3 mUnk14D8;    // +0x14D8, end of the jump (0x803554B0)
-    atn::Vector3 mUnk14E4;    // +0x14E4, start of the jump (0x80355428)
-    int mAppearSkillId;       // +0x14F0, CSV name
+    atn::LH_Binary mParamFile;  // +0x14B0, constructed at 0x80354618, "database/chara/special" CSV file
+    int mThrowTimer;            // +0x14B8, frames since the last throw (0x80354CEC)
+    int mThrowWaitTime;         // +0x14BC, CSV name
+    CharaTask* mThrowTarget;    // +0x14C0, target of the throw (0x80354EC4)
+    int mDamageCount;           // +0x14C4, damage counter (0x803558FC)
+    int mSwimDamageCount;       // +0x14C8, CSV name
+    int mActionWaitTimer;       // +0x14CC, frames until the next action (0x80354CDC)
+    int mThrown;                // +0x14D0, has the object been thrown (0x8035517C)
+    int mThrowSkillId;          // +0x14D4, CSV name
+    atn::Vector3 mJumpEnd;      // +0x14D8, end of the jump (0x803554B0)
+    atn::Vector3 mJumpStart;    // +0x14E4, start of the jump (0x80355428)
+    int mAppearSkillId;         // +0x14F0, CSV name
     // +0x14F4: tail padding or an unused member
 };
 

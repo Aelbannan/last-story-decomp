@@ -21,7 +21,7 @@
 #include "gs/NpcSetPoint.h"
 
 Em305VampireMp::Em305VampireMp(atn::Task* parent, const gs::NpcSetPoint* point)
-    : Em305Vampire(parent, point), mUnk162C(0) {
+    : Em305Vampire(parent, point), mSlowTimer(0) {
     mUnk12A5_40 = 1;
     mUnk12A5_20 = 1;
     mStatus.mBaseParam.mFlags |= 0x10;
@@ -40,21 +40,21 @@ Em305VampireMp::Em305VampireMp(atn::Task* parent, const gs::NpcSetPoint* point)
         }
     } while (csv.NextLine());
     Event::String fileName(path + name);
-    mUnk14D4.VFunc01(fileName.c_str());
-    mUnk1564.LoadRequest("/effect/ef_uc031.efp");
-    mUnk1570.LoadRequest("/effect/ef_uc007.efp");
-    mUnk157C.LoadRequest("/effect/ef_sk021a.efp");
-    mUnk1588.LoadRequest("/effect/ef_sk025.efp");
+    mParamFile.VFunc01(fileName.c_str());
+    mUc031Efp.LoadRequest("/effect/ef_uc031.efp");
+    mUc007Efp.LoadRequest("/effect/ef_uc007.efp");
+    mSk021aEfp.LoadRequest("/effect/ef_sk021a.efp");
+    mSk025Efp.LoadRequest("/effect/ef_sk025.efp");
 }
 
 Em305VampireMp::~Em305VampireMp() {}
 
 bool Em305VampireMp::Query() {
-    if (!mUnk1564.IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk1570.IsLoading() &&
-        !mUnk157C.IsLoading() && !mUnk1588.IsLoading() && !mUnk14D4.IsLoading() && !IsLoading()) {
+    if (!mUc031Efp.IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUc007Efp.IsLoading() &&
+        !mSk021aEfp.IsLoading() && !mSk025Efp.IsLoading() && !mParamFile.IsLoading() && !IsLoading()) {
         fn_802EC38C();
-        if (mUnk14D4.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
-            atn::Csv csv(mUnk14D4.GetBuffer(), mUnk14D4.GetSize());
+        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
+            atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
             do {
                 const char* cell = csv.GetNextCell();
                 if (strcmp(cell, "weaken_route") == 0) {
@@ -122,63 +122,63 @@ bool Em305VampireMp::Query() {
             mUnk1438->SetTaskPause(0);
             mUnk1438->FreezeTask();
         }
-        mUnk15D4 = 2.0f;
+        mNormalSpeedRate = 2.0f;
         return true;
     }
     return false;
 }
 
 void Em305VampireMp::LoopExecute() {
-    mUnk14F4 = mAIData.mTarget;
+    mTarget = mAIData.mTarget;
     if (!mUnk12A7_04 || !IsUnkD()) {
         if (IsUnkD() && mActionMode != 0 && !vfunc60()) {
             SetActionMode(0);
         }
-        if (mUnk162C > 0) {
-            mUnk162C--;
+        if (mSlowTimer > 0) {
+            mSlowTimer--;
         }
         float hpRate = mStatus.mHP / mStatus.mBaseParam.mMaxHP;
         if (hpRate < 0.5f) {
             mTackleSkill = mTackleSkills[2];
             mRollingSkill = mRollingSkills[2];
             mShineSkill = mShineSkills[2];
-            mUnk1538 = 0.7f;
+            mWeakenSpeedRate = 0.7f;
         } else if (hpRate < 0.8f) {
             mTackleSkill = mTackleSkills[1];
             mRollingSkill = mRollingSkills[1];
             mShineSkill = mShineSkills[1];
-            mUnk1538 = 0.8f;
+            mWeakenSpeedRate = 0.8f;
         } else {
             mTackleSkill = mTackleSkills[0];
             mRollingSkill = mRollingSkills[0];
             mShineSkill = mShineSkills[0];
-            mUnk1538 = 1.0f;
+            mWeakenSpeedRate = 1.0f;
         }
-        if (mUnk162C > 0) {
-            mUnk1538 *= 0.3f;
+        if (mSlowTimer > 0) {
+            mWeakenSpeedRate *= 0.3f;
         }
         vfunc63();
     }
     if (mWeakenType == 0) {
-        GameUI::instance_->fn_803E6850(this, mSilverArrowCount - mUnk1540, mSilverArrowCount, 0);
+        GameUI::instance_->fn_803E6850(this, mSilverArrowCount - mSilverArrowHitCount, mSilverArrowCount, 0);
     }
     if (!IsUnkD()) {
-        mUnk15A0.Stop(5, 0);
-        mUnk15A4.Stop(5, 0);
+        mSoundEm305001.Stop(5, 0);
+        mSoundEm305002.Stop(5, 0);
     } else {
-        if (mActionMode == 7 && mUnk14F8 == 1) {
-            mUnk15A0.Stop(5, 0);
-            if (!mUnk15A4.IsAttachedSound()) {
-                mUnk15A4 = atn::SE::Play("SE_EM305_002", mPosition, 1.0f, 0, -1);
+        if (mActionMode == 7 && mActionState == 1) {
+            mSoundEm305001.Stop(5, 0);
+            if (!mSoundEm305002.IsAttachedSound()) {
+                mSoundEm305002 = atn::SE::Play("SE_EM305_002", mPosition, 1.0f, 0, -1);
             }
         } else {
-            mUnk15A4.Stop(5, 0);
-            if (!mUnk15A0.IsAttachedSound()) {
-                mUnk15A0 = atn::SE::Play("SE_EM305_001", mPosition, 1.0f, 0, -1);
+            mSoundEm305002.Stop(5, 0);
+            if (!mSoundEm305001.IsAttachedSound()) {
+                mSoundEm305001 = atn::SE::Play("SE_EM305_001", mPosition, 1.0f, 0, -1);
             }
         }
-        mUnk15A0.SetPosition(mPosition);
-        mUnk15A4.SetPosition(mPosition);
+        mSoundEm305001.SetPosition(mPosition);
+        mSoundEm305002.SetPosition(mPosition);
     }
     fn_8014C540();
     Update();
@@ -189,8 +189,8 @@ void Em305VampireMp::vfunc61() {
 }
 
 void Em305VampireMp::vfunc63() {
-    if (mUnk1524 > 0 && mActionMode != 15) {
-        mUnk1524--;
+    if (mWeakenTimer > 0 && mActionMode != 15) {
+        mWeakenTimer--;
     }
     if (mWeakenType != 0) {
         if (mXxxState == 1) {
@@ -213,7 +213,7 @@ void Em305VampireMp::vfunc63() {
     }
     if (!mAIData.HasTarget()) {
         SetControlMode(3);
-    } else if (mUnk14F4 != 0) {
+    } else if (mTarget != 0) {
         switch (mActionMode) {
             case 6:
                 fn_802EAC70();
@@ -242,7 +242,7 @@ void Em305VampireMp::vfunc63() {
                 break;
         }
     }
-    mUnk14FC++;
+    mActionTimer++;
 }
 
 void Em305VampireMp::SetActionMode(int mode) {
@@ -299,7 +299,7 @@ void Em305VampireMp::Draw() {
 }
 
 void Em305VampireMp::Damaged(AttackInfo& info, int a) {
-    if (mUnk1524 <= 0 && info.mSkill->mId != 308) {
+    if (mWeakenTimer <= 0 && info.mSkill->mId != 308) {
         info.mUnk64.mAmount = 0;
         info.mUnk88 = info.mSkill->mHitEffectType;
         info.mUnk84 = 1;
@@ -327,13 +327,13 @@ void Em305VampireMp::DamagedSub(AttackInfo& info) {
     if ((mStatus.mCondition & 0x20) == 0x20) {
         fn_802EC280();
     } else if (info.mSkill->mId == 308) {
-        if (mUnk1524 > 0) {
+        if (mWeakenTimer > 0) {
             fn_802EC160();
         } else {
-            mUnk1540++;
-            if (mUnk1540 >= mSilverArrowCount) {
+            mSilverArrowHitCount++;
+            if (mSilverArrowHitCount >= mSilverArrowCount) {
                 fn_802EBF40();
-                mUnk1540 = 0;
+                mSilverArrowHitCount = 0;
             }
         }
     } else if (mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.85f && mXxxState == 0) {
@@ -347,16 +347,16 @@ void Em305VampireMp::GetSyncState(SyncState* state) {
     vampireState->mActionMode = mActionMode;
     vampireState->mActionState = mAction.mState;
     vampireState->mWeakenType = mWeakenType;
-    vampireState->mUnk0C = mUnk1524;
-    vampireState->mUnk0A = mUnk1540;
-    vampireState->mUnk0B = mUnk14F8;
+    vampireState->mWeakenTimer = mWeakenTimer;
+    vampireState->mSilverArrowHitCount = mSilverArrowHitCount;
+    vampireState->mVampireActionState = mActionState;
 }
 
 void Em305VampireMp::SetSyncState(const SyncState* state) {
     const VampireSyncState* vampireState = static_cast<const VampireSyncState*>(state);
     if (vampireState->mActionMode == 13 && mActionMode != 13) {
         atn::eff::nbEffGroup(0, 0);
-        atn::EffectManager::instance_->PlayEfp(mUnk1588, &mModel, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(mSk025Efp, &mModel, 1.0f);
         if (lbl_8087F610 != 0) {
             lbl_8087F610->fn_804DA490(4);
             lbl_8087F610->fn_804DA4A4(0);
@@ -368,7 +368,7 @@ void Em305VampireMp::SetSyncState(const SyncState* state) {
     }
     if (vampireState->mActionMode == 15 && mActionMode != 15) {
         atn::eff::nbEffGroup(this, 100);
-        atn::EffectManager::instance_->PlayEfp(mUnk1594, &mModel, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(mSc00301cEfp, &mModel, 1.0f);
         BattleTask::Order()->PopupCondition(GetCapsuleCenter(), 0x80);
     }
     if (vampireState->mActionMode != 15 && mActionMode == 15) {
@@ -377,24 +377,24 @@ void Em305VampireMp::SetSyncState(const SyncState* state) {
     mActionMode = vampireState->mActionMode;
     mAction.mState = vampireState->mActionState;
     mWeakenType = vampireState->mWeakenType;
-    mUnk1524 = vampireState->mUnk0C;
-    mUnk1540 = vampireState->mUnk0A;
-    mUnk14F8 = vampireState->mUnk0B;
+    mWeakenTimer = vampireState->mWeakenTimer;
+    mSilverArrowHitCount = vampireState->mSilverArrowHitCount;
+    mActionState = vampireState->mVampireActionState;
 }
 
 void Em305VampireMp::vfunc69() {
-    if (mUnk1500 == 0 && mUnk14F4 != 0) {
-        if (mUnk14FC < mNormalWaitTime) {
+    if (mWeakened == 0 && mTarget != 0) {
+        if (mActionTimer < mNormalWaitTime) {
             return;
         }
-        atn::Vector3 target = mUnk14F4->mPosition;
+        atn::Vector3 target = mTarget->mPosition;
         atn::Vector3 distance = target - mPosition;
         distance.y = 0.0f;
         if (distance.GetLength() < 40.0f) {
             fn_802EBB14();
         } else {
             atn::Vector3 start = mPosition;
-            atn::Vector3 end = mUnk14F4->mPosition;
+            atn::Vector3 end = mTarget->mPosition;
             start.y += 3.0f;
             end.y += 3.0f;
             atn::ColliEntry entry;
@@ -406,18 +406,18 @@ void Em305VampireMp::vfunc69() {
             }
         }
     }
-    if (mUnk1500 == 1) {
-        if (mUnk1524 <= 0) {
+    if (mWeakened == 1) {
+        if (mWeakenTimer <= 0) {
             fn_802EC098();
         } else {
-            atn::Vector3 distance = mPosition - mWeakenRoute[mUnk1560]->mPosition;
+            atn::Vector3 distance = mPosition - mWeakenRoute[mWeakenRouteIndex]->mPosition;
             distance.y = 0.0f;
             if (distance.GetSquareLength() < 100.0f) {
-                mUnk1560++;
-                if (mUnk1560 >= (int)mWeakenRoute.size()) {
-                    mUnk1560 = 0;
+                mWeakenRouteIndex++;
+                if (mWeakenRouteIndex >= (int)mWeakenRoute.size()) {
+                    mWeakenRouteIndex = 0;
                 }
-                MoveToWarpPoint(mWeakenRoute[mUnk1560]->mId, 0);
+                MoveToWarpPoint(mWeakenRoute[mWeakenRouteIndex]->mId, 0);
             }
         }
     }

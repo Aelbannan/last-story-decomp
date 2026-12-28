@@ -19,6 +19,8 @@ struct NpcSetPoint;
 
 // Egg form of the last cocoon. sizeof 0x2A50 (operator new in 0x805A5378), constructor 0x80452F14, primary vtable
 // 0x8078F630. Numbers behind the offsets are the values set by the constructor.
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class LastCocoonEgg : public EnemyTask {
 public:
     LastCocoonEgg(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -94,57 +96,57 @@ private:
     void fn_8045817C();                         // debug menu
 
     atn::LH_Binary mParamFile;      // +0x14B0: a file of database/chara/special/
-    CharaTask* mUnk14B8;            // +0x14B8: 0, target
-    int mUnk14BC;                   // +0x14BC: 0, state of the current action
-    int mUnk14C0;                   // +0x14C0: 0, counter of the current action
+    CharaTask* mTarget;             // +0x14B8: 0, target
+    int mActionState;               // +0x14BC: 0, state of the current action
+    int mActionTimer;               // +0x14C0: 0, counter of the current action
     int mUnk14C4;                   // +0x14C4: 0
-    int mUnk14C8;                   // +0x14C8: 0, counter of the movement up and down
-    int mUnk14CC;                   // +0x14CC: 1, does it move up and down
-    float mUnk14D0;                 // +0x14D0: 1, scale
-    float mUnk14D4;                 // +0x14D4: 0.05, speed of the scaling
-    float mUnk14D8;                 // +0x14D8: 0, phase of the light
-    float mUnk14DC;                 // +0x14DC: 1, speed of the light
-    int mUnk14E0;                   // +0x14E0: 0, is the light on
-    int mUnk14E4;                   // +0x14E4: 0, step of the catching
-    int mUnk14E8;                   // +0x14E8: counter of the catching
-    atn::Model mUnk14EC;            // +0x14EC: em314_00_bs00.model
-    atn::Matrix3x4 mUnk18BC;        // +0x18BC: matrix of that model
-    atn::Vector3 mUnk18EC;          // +0x18EC: 0, position of that model
-    atn::Vector3 mUnk18F8;          // +0x18F8: 0, rotation of that model
-    atn::Matrix3x4* mUnk1904;        // +0x1904: 0, node "catch_point"
-    CharaTask* mUnk1908;            // +0x1908: 0, character that is caught
-    CharaTask* mUnk190C;            // +0x190C: 0, character that was caught last
-    int mUnk1910;                   // +0x1910: 0, frames until mUnk190C is cleared
-    atn::Vector3 mUnk1914;          // +0x1914: 0, the model moves to this position
-    int mUnk1920;                   // +0x1920: 0, is the effect of the shield started
-    int mUnk1924;                   // +0x1924: 30, hits until the shield breaks
-    atn::EfpFile mUnk1928;          // +0x1928: ef_bs039a.efp
-    atn::EfpFile mUnk1934;          // +0x1934: ef_bs039d.efp
-    atn::EfpFile mUnk1940;          // +0x1940: ef_bs039e.efp
+    int mFloatTimer;                // +0x14C8: 0, counter of the movement up and down
+    int mIsFloating;                // +0x14CC: 1, does it move up and down
+    float mModelScale;              // +0x14D0: 1, scale
+    float mScaleSpeed;              // +0x14D4: 0.05, speed of the scaling
+    float mLightPhase;              // +0x14D8: 0, phase of the light
+    float mLightSpeed;              // +0x14DC: 1, speed of the light
+    int mLightOn;                   // +0x14E0: 0, is the light on
+    int mCatchState;                // +0x14E4: 0, step of the catching
+    int mCatchTimer;                // +0x14E8: counter of the catching
+    atn::Model mIvyModel;           // +0x14EC: em314_00_bs00.model
+    atn::Matrix3x4 mIvyMatrix;      // +0x18BC: matrix of that model
+    atn::Vector3 mIvyPosition;      // +0x18EC: 0, position of that model
+    atn::Vector3 mIvyRotation;      // +0x18F8: 0, rotation of that model
+    atn::Matrix3x4* mCatchPointMatrix;  // +0x1904: 0, node "catch_point"
+    CharaTask* mCaughtChara;        // +0x1908: 0, character that is caught
+    CharaTask* mLastCaughtChara;    // +0x190C: 0, character that was caught last
+    int mLastCaughtTimer;           // +0x1910: 0, frames until mLastCaughtChara is cleared
+    atn::Vector3 mIvyGoalPosition;  // +0x1914: 0, the model moves to this position
+    int mShieldEffectOn;            // +0x1920: 0, is the effect of the shield started
+    int mShieldHitsLeft;            // +0x1924: 30, hits until the shield breaks
+    atn::EfpFile mBs039aEfp;        // +0x1928: ef_bs039a.efp
+    atn::EfpFile mBs039dEfp;        // +0x1934: ef_bs039d.efp
+    atn::EfpFile mBs039eEfp;        // +0x1940: ef_bs039e.efp
     int mUnk194C;                   // +0x194C: 2, number of times that action 6 was started
-    atn::EfpFile mUnk1950;          // +0x1950: ef_bs040a.efp
-    atn::EfpFile mUnk195C;          // +0x195C: ef_bs040c.efp
-    atn::Vector3 mUnk1968;          // +0x1968: position of the explosion
-    atn::Vector3 mUnk1974;          // +0x1974: rotation of the explosion
-    int mUnk1980;                   // +0x1980: 0, is the shield broken
+    atn::EfpFile mBs040aEfp;        // +0x1950: ef_bs040a.efp
+    atn::EfpFile mBs040cEfp;        // +0x195C: ef_bs040c.efp
+    atn::Vector3 mExplodePosition;  // +0x1968: position of the explosion
+    atn::Vector3 mExplodeRotation;  // +0x1974: rotation of the explosion
+    int mShieldBroken;              // +0x1980: 0, is the shield broken
     int mUnk1984;                   // +0x1984: 0
-    atn::EfpFile mUnk1988;          // +0x1988: ef_bs034c.efp
-    atn::EffFile mUnk1994;          // +0x1994: ef_bs034b_01.eff
+    atn::EfpFile mBs034cEfp;        // +0x1988: ef_bs034c.efp
+    atn::EffFile mBs034b01Eff;      // +0x1994: ef_bs034b_01.eff
     std::vector<PlayerState> mPlayerStates;  // +0x19A0
-    DrainEffect mDrainEffects[32];  // +0x19AC
-    atn::EfpFile mUnk252C;          // +0x252C: ef_bs045a.efp
-    atn::EfpFile mUnk2538;          // +0x2538: ef_bs045e.efp
-    int mUnk2544;                   // +0x2544
-    GameCamera::Shake mShake;       // +0x2548
-    int mUnk2558;                   // +0x2558: 0, index in mUnk2700
-    float mUnk255C;                 // +0x255C: 0.1
-    ScreenEffect mUnk2560;          // +0x2560: settings of the game
-    ScreenEffect mUnk2630;          // +0x2630: current settings
-    ScreenEffect mUnk2700[4];       // +0x2700: targets of the current settings
-    atn::MindowsScopePtr mMindows;  // +0x2A40
-    int mDebugDisp;                 // +0x2A44: 0
-    float mThrowPower;              // +0x2A48: 40
-    int mGrowScaling;               // +0x2A4C: 1
+    DrainEffect mDrainEffects[32];      // +0x19AC
+    atn::EfpFile mBs045aEfp;            // +0x252C: ef_bs045a.efp
+    atn::EfpFile mBs045eEfp;            // +0x2538: ef_bs045e.efp
+    int mUnk2544;                       // +0x2544
+    GameCamera::Shake mShake;           // +0x2548
+    int mScreenEffectIndex;             // +0x2558: 0, index in mScreenEffects
+    float mScreenEffectRate;            // +0x255C: 0.1
+    ScreenEffect mDefaultScreenEffect;  // +0x2560: settings of the game
+    ScreenEffect mCurrentScreenEffect;  // +0x2630: current settings
+    ScreenEffect mScreenEffects[4];     // +0x2700: targets of the current settings
+    atn::MindowsScopePtr mMindows;      // +0x2A40
+    int mDebugDisp;                     // +0x2A44: 0
+    float mThrowPower;                  // +0x2A48: 40
+    int mGrowScaling;                   // +0x2A4C: 1
 };
 
 #endif  // LASTCOCOONEGG_H

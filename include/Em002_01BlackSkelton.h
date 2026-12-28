@@ -11,6 +11,8 @@ class PlayerTask;
 
 // sizeof 0x14E0 (operator new before 0x805A56DC). Constructor 0x802476D0, destructor 0x80247748, vtable 0x80783E48.
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class Em002_01BlackSkelton : public EnemyTask {
 public:
     Em002_01BlackSkelton(atn::Task* parent, int charaId);
@@ -34,13 +36,13 @@ public:
     void ChangeAction(int action);
     void StartWait();
 
-    int mUnk14B0;                        // +0x14B0, step of the action (0x80247FCC)
-    int mUnk14B4;                        // +0x14B4, 0x80247838
-    PlayerTask* mUnk14B8;                // +0x14B8, the character to drag away (0x802488B4)
-    std::vector<PlayerTask*> mUnk14BC;   // +0x14BC, characters that were dragged before (0x80247E20)
-    GimmickCommon* mUnk14C8;             // +0x14C8, the coffin to drag to (0x802488B8)
-    int mUnk14CC;                        // +0x14CC, frames until the next search (0x80247DF8)
-    atn::EfpFile mUnk14D0;      // +0x14D0, constructed at 0x80247710
+    int mActionState;                          // +0x14B0, step of the action (0x80247FCC)
+    int mUnk14B4;                              // +0x14B4, 0x80247838
+    PlayerTask* mDragTargetPlayer;             // +0x14B8, the character to drag away (0x802488B4)
+    std::vector<PlayerTask*> mDraggedPlayers;  // +0x14BC, characters that were dragged before (0x80247E20)
+    GimmickCommon* mCoffin;                    // +0x14C8, the coffin to drag to (0x802488B8)
+    int mSearchTimer;                          // +0x14CC, frames until the next search (0x80247DF8)
+    atn::EfpFile mUc023Efp;     // +0x14D0, constructed at 0x80247710
     // +0x14DC: tail padding or an unused member
 };
 

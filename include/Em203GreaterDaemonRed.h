@@ -16,17 +16,19 @@ struct NpcSetPoint;
 }
 
 // sizeof 0x16D0 (operator new before 0x805A59E8). Constructor 0x80293738, destructor 0x80293BC8, vtable 0x80785978.
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class Em203GreaterDaemonRed : public EnemyTask {
 public:
     // One thunderbolt, sizeof 0x10.
     struct ThunderBolt {
         atn::Vector3 mPosition;  // +0x00
-        int mTime;               // +0x0C, value of mUnk15E0 at the start
+        int mTime;               // +0x0C, value of mThunderBoltTimer at the start
     };
 
     // One hit of the breath on the ground, sizeof 0x10.
     struct BreathHit {
-        int mTime;               // +0x00, value of mUnk1580 that shakes the camera
+        int mTime;               // +0x00, value of mBreathTimer that shakes the camera
         atn::Vector3 mPosition;  // +0x04
     };
 
@@ -63,8 +65,8 @@ public:
     void fn_80296268();                    // chooses the next action in the air
     void fn_80296B8C(int force);           // chooses the next action on the ground
     void MoveToPoint();  // inlined in 0x80296DB8, the name is descriptive
-    void fn_80296DB8();                    // mode 6 and 7: flies to mUnk1540
-    void SetUnk1530(const atn::Vector3& a) { mUnk1530 = a; }  // inlined in 0x802956D8
+    void fn_80296DB8();                    // mode 6 and 7: flies to mNextHoverPoint
+    void SetMoveDistance(const atn::Vector3& a) { mMoveDistance = a; }  // inlined in 0x802956D8
     void fn_80297114();                    // mode 8: flare
     void fn_80297474();                    // mode 9: laser
     void fn_8029795C();                    // mode 10: thunderbolts
@@ -101,13 +103,13 @@ public:
     int SelectFarPoint();
     void MoveHeight();
 
-    CharaTask* mUnk14B0;             // +0x14B0, target
-    int mUnk14B4;                    // +0x14B4, step of the action
-    int mUnk14B8;                    // +0x14B8, frames of the step
+    CharaTask* mTarget;              // +0x14B0, target
+    int mActionState;                // +0x14B4, step of the action
+    int mActionTimer;                // +0x14B8, frames of the step
     int mUnk14BC;                    // +0x14BC, 0x80293798
-    int mUnk14C0;                    // +0x14C0, 0 or 1, argument of 0x8029A674
-    int mUnk14C4;                    // +0x14C4, next action in the air, 0 to 6
-    int mUnk14C8;                    // +0x14C8, 1 after the level went down, index of the skills
+    int mSkillListNo;                // +0x14C0, 0 or 1, argument of 0x8029A674
+    int mNextAirAction;              // +0x14C4, next action in the air, 0 to 6
+    int mLvDown;                     // +0x14C8, 1 after the level went down, index of the skills
     int mLevelOfsBefore;             // +0x14CC, names in this block are the labels of the file read by Query
     int mLevelOfsAfter;              // +0x14D0
     const db::Skill* mLaserID[2];         // +0x14D4
@@ -117,73 +119,73 @@ public:
     const db::Skill* mFlareID[2];         // +0x14F4
     const db::Skill* mThunderBoltID[2];   // +0x14FC
     std::vector<int> mSkillList[2];  // +0x1504, "FlySkill" and "GroundSkill"
-    int mUnk151C;                    // +0x151C, index in mSkillList
+    int mSkillListIndex;             // +0x151C, index in mSkillList
     int mUnk1520;                    // +0x1520, counted down every frame
-    int mUnk1524;                    // +0x1524, the camera looks at the enemy
-    int mUnk1528;                    // +0x1528, id of the hover point reached last
-    float mUnk152C;                  // +0x152C, 0 to 1 on the way to the hover point
-    atn::Vector3 mUnk1530;           // +0x1530, distance to move
-    const gs::MovePoint* mUnk153C;  // +0x153C, hover point nearest to the enemy
-    const gs::MovePoint* mUnk1540;  // +0x1540, hover point to fly to
-    float mUnk1544;                  // +0x1544, rotation at the start of a turn
-    float mUnk1548;                  // +0x1548, rotation at the end of a turn
-    atn::Vector3 mUnk154C;           // +0x154C, position at the start of a flight
-    atn::Vector3 mCenterPoint;       // +0x1558
+    int mCameraActive;               // +0x1524, the camera looks at the enemy
+    int mLastHoverPointId;           // +0x1528, id of the hover point reached last
+    float mHoverRate;                // +0x152C, 0 to 1 on the way to the hover point
+    atn::Vector3 mMoveDistance;      // +0x1530, distance to move
+    const gs::MovePoint* mNearestHoverPoint;  // +0x153C, hover point nearest to the enemy
+    const gs::MovePoint* mNextHoverPoint;     // +0x1540, hover point to fly to
+    float mTurnStartRotation;           // +0x1544, rotation at the start of a turn
+    float mTurnEndRotation;             // +0x1548, rotation at the end of a turn
+    atn::Vector3 mFlightStartPosition;  // +0x154C, position at the start of a flight
+    atn::Vector3 mCenterPoint;          // +0x1558
     std::vector<const gs::WarpPoint*> mHighInsideHoverPoint;  // +0x1564
     std::vector<int> mHoverDirection;  // +0x1570
     int mUnk157C;                    // +0x157C, 0x802937F8
-    int mUnk1580;                    // +0x1580, frames of the breath
-    int mUnk1584;                    // +0x1584, the breath is active
-    int mUnk1588;                    // +0x1588, hit id of the breath
-    atn::Vector3 mUnk158C;           // +0x158C, start of the breath
-    atn::Vector3 mUnk1598;           // +0x1598, direction of the breath
+    int mBreathTimer;                // +0x1580, frames of the breath
+    int mBreathActive;               // +0x1584, the breath is active
+    int mBreathHitId;                // +0x1588, hit id of the breath
+    atn::Vector3 mBreathStart;       // +0x158C, start of the breath
+    atn::Vector3 mBreathRotation;    // +0x1598, direction of the breath
     int mUnk15A4;                    // +0x15A4, no access seen
-    std::vector<BreathHit> mUnk15A8;  // +0x15A8
-    const db::Skill* mUnk15B4;       // +0x15B4, skill that is charged
-    int mUnk15B8;                    // +0x15B8, frames of the charge
+    std::vector<BreathHit> mBreathHits;  // +0x15A8
+    const db::Skill* mChargeSkill;   // +0x15B4, skill that is charged
+    int mChargeTimer;                // +0x15B8, frames of the charge
     atn::EfpFile mUnk15BC;           // +0x15BC
     atn::EfpFile mUnk15C8;           // +0x15C8
-    std::vector<ThunderBolt> mUnk15D4;  // +0x15D4
-    int mUnk15E0;                    // +0x15E0, frames of the thunderbolts
-    atn::EfpFile mUnk15E4;           // +0x15E4, ef_bs049e
+    std::vector<ThunderBolt> mThunderBolts;  // +0x15D4
+    int mThunderBoltTimer;           // +0x15E0, frames of the thunderbolts
+    atn::EfpFile mBs049eEfp;         // +0x15E4, ef_bs049e
     atn::EfpFile mUnk15F0;           // +0x15F0
-    int mUnk15FC;                    // +0x15FC, frames on the ground
+    int mGroundTimer;                // +0x15FC, frames on the ground
     int mUnk1600;                    // +0x1600, 0x80293848
     int mUnk1604;                    // +0x1604, 0x8029384C
     int mUnk1608;                    // +0x1608, 0x80293850
     int mUnk160C;                    // +0x160C, 0x80293854
     std::vector<float> mStunHPRate;     // +0x1610
     std::vector<float> mRecoverHPRate;  // +0x161C
-    int mUnk1628;                    // +0x1628, no access seen
-    atn::EfpFile mUnk162C;           // +0x162C, ef_mb005c
-    CharaTask* mUnk1638;             // +0x1638, attacker of the special attack
-    atn::Vector3 mUnk163C;           // +0x163C, position at the start of the death
-    atn::Vector3 mUnk1648;           // +0x1648, ground below it
-    atn::Vector3 mUnk1654;           // +0x1654, position of point 600, or 0
-    atn::LH_Binary mUnk1660;         // +0x1660, database/chara/special/db_em203_00_00.csv or another
-    atn::MindowsScopePtr mUnk1668;   // +0x1668
-    int mDebugDisp;                  // +0x166C, only cleared; the member after the menu folder, as in the sister classes
-    float mHoverSpeed;               // +0x1670
-    float mBulletSpeed;              // +0x1674
-    float mLimitAngle;               // +0x1678, degrees
-    int mStunTime;                   // +0x167C, seconds
-    int mGrandTime;                  // +0x1680
-    int mGrandAttackTime;            // +0x1684
-    int mGrandBreathTime;            // +0x1688
-    float mThunderBoltAreaRadius;    // +0x168C
-    int mThunderBoltMax;             // +0x1690
-    int mThunderBoltNum;             // +0x1694
-    int mThunderBrankTime;           // +0x1698
-    int mThunderChargeTime;          // +0x169C
-    int mThunderTimeLag;             // +0x16A0
-    int mPlayerHateValueSky;         // +0x16A4
-    int mPlayerHateValueGrand;       // +0x16A8
-    int mPlayerHateValueAttHate;     // +0x16AC
-    float mPlayerHateRatioSky;       // +0x16B0
-    float mPlayerHateRatioGrand;     // +0x16B4
-    float mPlayerHateRatioAttHate;   // +0x16B8
-    float mRecoverHPRateForStun;     // +0x16BC
-    atn::Color mUnk16C0;             // +0x16C0, color of the materials while mUnk14C8 is 1
+    int mUnk1628;                      // +0x1628, no access seen
+    atn::EfpFile mMb005cEfp;           // +0x162C, ef_mb005c
+    CharaTask* mSpecialAttacker;       // +0x1638, attacker of the special attack
+    atn::Vector3 mDeathStartPosition;  // +0x163C, position at the start of the death
+    atn::Vector3 mDeathEndPosition;    // +0x1648, ground below it
+    atn::Vector3 mUnk1654;             // +0x1654, position of point 600, or 0
+    atn::LH_Binary mParamFile;         // +0x1660, database/chara/special/db_em203_00_00.csv or another
+    atn::MindowsScopePtr mMindows;     // +0x1668
+    int mDebugDisp;                    // +0x166C, only cleared; the member after the menu folder, as in the sister classes
+    float mHoverSpeed;                 // +0x1670
+    float mBulletSpeed;                // +0x1674
+    float mLimitAngle;                 // +0x1678, degrees
+    int mStunTime;                     // +0x167C, seconds
+    int mGrandTime;                    // +0x1680
+    int mGrandAttackTime;              // +0x1684
+    int mGrandBreathTime;              // +0x1688
+    float mThunderBoltAreaRadius;      // +0x168C
+    int mThunderBoltMax;               // +0x1690
+    int mThunderBoltNum;               // +0x1694
+    int mThunderBrankTime;             // +0x1698
+    int mThunderChargeTime;            // +0x169C
+    int mThunderTimeLag;               // +0x16A0
+    int mPlayerHateValueSky;           // +0x16A4
+    int mPlayerHateValueGrand;         // +0x16A8
+    int mPlayerHateValueAttHate;       // +0x16AC
+    float mPlayerHateRatioSky;         // +0x16B0
+    float mPlayerHateRatioGrand;       // +0x16B4
+    float mPlayerHateRatioAttHate;     // +0x16B8
+    float mRecoverHPRateForStun;       // +0x16BC
+    atn::Color mLvDownColor;           // +0x16C0, color of the materials while mLvDown is 1
 };
 
 #endif  // EM203GREATERDAEMONRED_H

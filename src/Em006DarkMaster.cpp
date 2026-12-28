@@ -18,7 +18,7 @@
 #include "gs/NpcSetPoint.h"
 
 Em006DarkMaster::Em006DarkMaster(atn::Task* parent, const gs::NpcSetPoint* point)
-    : SpecialEnemyBase(parent, point), mUnk14D4(0) {
+    : SpecialEnemyBase(parent, point), mActiveServantCount(0) {
     mUnk54C |= 0x2000000;
     char name[0x100];
     char path[0x100];
@@ -28,7 +28,7 @@ Em006DarkMaster::Em006DarkMaster(atn::Task* parent, const gs::NpcSetPoint* point
     } else {
         sprintf(path, "/database/chara/special/db_em006_00_00.csv\0");
     }
-    mUnk14B4.VFunc01(path);
+    mDbFile.VFunc01(path);
 }
 
 Em006DarkMaster::~Em006DarkMaster() {}
@@ -40,21 +40,21 @@ bool Em006DarkMaster::Query() {
     if (mUnk1438 != 0 && !mUnk1438->IsQueriedTask()) {
         return false;
     }
-    if (mUnk14B4.IsLoading()) {
+    if (mDbFile.IsLoading()) {
         return false;
     }
-    unsigned int size = mUnk14B4.GetSize();
-    fn_80254808(mUnk14B4.GetBuffer(), size);
+    unsigned int size = mDbFile.GetSize();
+    fn_80254808(mDbFile.GetBuffer(), size);
     if (mUnk1438 != 0) {
         mUnk1438->SetTaskPause(0);
         mUnk1438->FreezeTask();
     }
     mUnk14A8_04 = 0;
-    mUnk14D8.clear();
+    mServants.clear();
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
         if (enemy->mUnk146C == 42) {
             Em312DarkServant* servant = static_cast<Em312DarkServant*>(enemy);
-            mUnk14D8.push_back(servant);
+            mServants.push_back(servant);
         }
     }
     vfunc61();
@@ -81,15 +81,15 @@ void Em006DarkMaster::LoopExecute() {
 
 void Em006DarkMaster::fn_802549C8() {
     if (IsUnkD()) {
-        mUnk14D4 = 0;
+        mActiveServantCount = 0;
         if (EnemyManager::instance_ != 0) {
-            for (unsigned int i = 0; i < mUnk14D8.size(); i++) {
-                Em312DarkServant* servant = mUnk14D8[i];
-                if (servant->mUnk14D4 == this && servant->IsUnkD() && !servant->fn_8030E490()) {
-                    mUnk14D4++;
+            for (unsigned int i = 0; i < mServants.size(); i++) {
+                Em312DarkServant* servant = mServants[i];
+                if (servant->mMaster == this && servant->IsUnkD() && !servant->fn_8030E490()) {
+                    mActiveServantCount++;
                 }
             }
-            if (mActionMode != 9 && mUnk14D4 <= 0) {
+            if (mActionMode != 9 && mActiveServantCount <= 0) {
                 SetActionMode(9);
             }
         }
@@ -126,18 +126,18 @@ void Em006DarkMaster::DamagedSub(AttackInfo& info) {
     } else if (mActionMode != 9 ||
                (info.mAttacker != 0 && db::GetPlayerTypeFromCharaId(info.mAttacker->mCharaId) == 0)) {
         if (mActionMode == 9) {
-            for (unsigned int i = 0; i < mUnk14D8.size(); i++) {
-                Em312DarkServant* servant = mUnk14D8[i];
-                if (servant->mUnk14D4 == this && servant->IsUnkD() && servant->fn_8030E490()) {
+            for (unsigned int i = 0; i < mServants.size(); i++) {
+                Em312DarkServant* servant = mServants[i];
+                if (servant->mMaster == this && servant->IsUnkD() && servant->fn_8030E490()) {
                     servant->fn_8030E530();
                 }
             }
             mStatus.SetConditionChange(4, 0, 1, 0, 0, 0, 1);
         }
         if ((mStatus.mCondition & 4) == 4) {
-            for (unsigned int i = 0; i < mUnk14D8.size(); i++) {
-                Em312DarkServant* servant = mUnk14D8[i];
-                if (servant->mUnk14D4 == this && servant->IsUnkD()) {
+            for (unsigned int i = 0; i < mServants.size(); i++) {
+                Em312DarkServant* servant = mServants[i];
+                if (servant->mMaster == this && servant->IsUnkD()) {
                     servant->fn_8030E4AC();
                 }
             }
@@ -162,11 +162,11 @@ void Em006DarkMaster::SetActionMode(int mode) {
     mActionMode = mode;
     switch (mode) {
     case 6:
-        mAction.mUnk10_40 = 1;
+        mAction.mEnableControlMotion = 1;
         break;
     case 7:
         PlayMotion(102, 1.0f, 0.0f, 1, 1);
-        mAction.mUnk10_40 = 0;
+        mAction.mEnableControlMotion = 0;
         break;
     case 8: {
         PlayMotion(490, 1.0f, 0.0f, 0, 1);
@@ -185,22 +185,22 @@ void Em006DarkMaster::SetActionMode(int mode) {
                                                     100.0f, 0, -1, 0, GetColliMask(), 1);
         }
         if (no > 0) {
-            mUnk14FC = scene->fn_803C11A4(no);
+            mWarpPosition = scene->fn_803C11A4(no);
         } else {
-            mUnk14FC = mPosition;
+            mWarpPosition = mPosition;
         }
-        mAction.mUnk10_40 = 0;
+        mAction.mEnableControlMotion = 0;
         break;
     }
     case 9:
         PlayMotion(481, 1.0f, 0.0f, 0, 1);
-        mAction.mUnk10_40 = 0;
+        mAction.mEnableControlMotion = 0;
         break;
     case 2:
         if ((mStatus.mCondition & 0x20) == 0x20 && prevMode != 2) {
             SetDead();
         }
-        mAction.mUnk10_40 = 0;
+        mAction.mEnableControlMotion = 0;
         break;
     }
 }
@@ -258,7 +258,7 @@ void Em006DarkMaster::vfunc64() {
             if (mAction.mState == 0) {
                 if (frame > mModel.GetMotionEndFrame(0)) {
                     atn::SE::Play("SE_SP014_001", mPosition, 1.0f, 0, -1);
-                    mPosition = mUnk14FC;
+                    mPosition = mWarpPosition;
                     if (mAIData.mTarget != 0) {
                         atn::Vector3 toTarget = mAIData.mTarget->mPosition - mPosition;
                         if (!(fabsf(toTarget.GetSquareLength()) < FLT_EPSILON)) {

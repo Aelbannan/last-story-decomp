@@ -16,6 +16,8 @@ struct NpcSetPoint;
 }
 
 // sizeof 0x15E8 (operator new before 0x805A6000). Constructor 0x8025A060, destructor 0x8025A4A4, vtable 0x807847E0.
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class Em101ElderZesyaSecond : public EnemyTask {
 public:
     Em101ElderZesyaSecond(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -43,39 +45,39 @@ public:
     void fn_8025C624();           // the barrier breaks
     int fn_8025C7A8(atn::Vector3& position, float& angle);  // one of the three points farthest away
 
-    atn::LH_Binary mUnk14B0;                         // +0x14B0, constructed at 0x8025A098
+    atn::LH_Binary mParamFile;                       // +0x14B0, constructed at 0x8025A098
     int mWarpCount;                                  // +0x14B8, "warp_count"
     float mWarpCountDist;                            // +0x14BC, "warp_count_dist"
     std::vector<const gs::WarpPoint*> mWarpPoint;  // +0x14C0, "warp_point"
     const gs::WarpPoint* mCenterWarpPoint;        // +0x14CC, "center_warp_point"
-    CharaTask* mUnk14D0;                             // +0x14D0, target
+    CharaTask* mTarget;                              // +0x14D0, target
     int mUnk14D4;                                    // +0x14D4, step of the action
-    int mUnk14D8;                                    // +0x14D8, frames since the start of the action
-    int mUnk14DC;                                    // +0x14DC, 1 when the barrier may start
-    int mUnk14E0;                                    // +0x14E0, index in mSkillIds
-    atn::Vector3 mUnk14E4;                           // +0x14E4, position of the explosion
-    atn::Vector3 mUnk14F0;                           // +0x14F0, position at the start of action mode 7
+    int mActionTimer;                                // +0x14D8, frames since the start of the action
+    int mBarrierReady;                               // +0x14DC, 1 when the barrier may start
+    int mSkillIndex;                                 // +0x14E0, index in mSkillIds
+    atn::Vector3 mExplodePosition;                   // +0x14E4, position of the explosion
+    atn::Vector3 mRiseStartPosition;                 // +0x14F0, position at the start of action mode 7
     int mSkillIds[2];                                // +0x14FC, 1510 and 1514; the name is descriptive
-    int mUnk1504;                                    // +0x1504, warps at mWarpCount
-    atn::Vector3 mUnk1508;                           // +0x1508, position to appear at
-    float mUnk1514;                                  // +0x1514, rotation to appear with
-    atn::EfpFile mUnk1518;                           // +0x1518, cm002_00
-    atn::EfpFile mUnk1524;                           // +0x1524, ef_sk026a
-    atn::EfpFile mUnk1530;                           // +0x1530, ef_bs007a
-    atn::EfpFile mUnk153C;                           // +0x153C, ef_bs066e
+    int mNearPlayerCount;                            // +0x1504, warps at mWarpCount
+    atn::Vector3 mWarpPosition;                      // +0x1508, position to appear at
+    float mWarpRotationY;                            // +0x1514, rotation to appear with
+    atn::EfpFile mCm00200Efp;                        // +0x1518, cm002_00
+    atn::EfpFile mSk026aEfp;                         // +0x1524, ef_sk026a
+    atn::EfpFile mBs007aEfp;                         // +0x1530, ef_bs007a
+    atn::EfpFile mBs066eEfp;                         // +0x153C, ef_bs066e
     atn::EfpFile mUnk1548;                           // +0x1548, never loaded
-    int mUnk1554;                                    // +0x1554, 1 while the barrier is active
+    int mBarrierActive;                              // +0x1554, 1 while the barrier is active
     int mUnk1558;                                    // +0x1558, 0x8025AFF0
-    atn::EfpFile mUnk155C;                           // +0x155C, ef_bs067a
-    atn::EfpFile mUnk1568;                           // +0x1568, ef_bs067b
-    atn::EfpFile mUnk1574;                           // +0x1574, ef_ui002b
-    atn::ColliSphere mUnk1580;                       // +0x1580, around the barrier
+    atn::EfpFile mBs067aEfp;                         // +0x155C, ef_bs067a
+    atn::EfpFile mBs067bEfp;                         // +0x1568, ef_bs067b
+    atn::EfpFile mUi002bEfp;                         // +0x1574, ef_ui002b
+    atn::ColliSphere mBarrierSphere;                 // +0x1580, around the barrier
     int mUnk15CC;                                    // +0x15CC, 1 until the barrier stops an attack
     int mUnk15D0;                                    // +0x15D0, 1 until the barrier breaks
-    int mUnk15D4;                                    // +0x15D4, color of the barrier
-    int mUnk15D8;                                    // +0x15D8, hits taken
-    int mUnk15DC;                                    // +0x15DC, how often the barrier broke
-    atn::MindowsScopePtr mUnk15E0;                   // +0x15E0, destroyed at 0x8025A4EC
+    int mBarrierType;                                // +0x15D4, color of the barrier
+    int mDamagedCount;                               // +0x15D8, hits taken
+    int mBarrierBreakCount;                          // +0x15DC, how often the barrier broke
+    atn::MindowsScopePtr mMindows;                   // +0x15E0, destroyed at 0x8025A4EC
     int mUnk15E4;                                    // +0x15E4, 0x8025A180
 
 private:

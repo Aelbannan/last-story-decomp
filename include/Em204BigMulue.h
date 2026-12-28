@@ -17,6 +17,8 @@ struct NpcSetPoint;
 
 // sizeof 0x1AD0 (operator new before 0x805A5570). Constructor 0x802AC364, destructor 0x802B21FC, vtable 0x80785F0C.
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class Em204BigMulue : public SpecialEnemyBase {
 public:
     // One capsule between two nodes, sizeof 0x1C, "Collision" in the text file. The name is the debug folder.
@@ -59,7 +61,7 @@ public:
     void fn_802AC8E8(const char* text, unsigned int size);  // reads the text file
     void fn_802AE954();                                   // triggers the gimmicks of kind 1 that the enemy touches
     int fn_802B0430(int mode, float* distance);           // 1: too far for the attack, -1: a wall is too near, 0: right
-    bool fn_802B07F0(int radius);                         // walks to mUnk1500; is it reached
+    bool fn_802B07F0(int radius);                         // walks to mWalkGoal; is it reached
     int fn_802B0D90(atn::Vector3* offset);                // way to the centre between the walls; 0 if a wall is missing
     // Turns to a position, or to the target if there is none; is the angle left above the limit (degrees).
     bool fn_802B12D8(const atn::Vector3* target, float rate, float limit, float maxStep);
@@ -73,15 +75,15 @@ public:
     bool ShootSting(const atn::Vector3& target);  // inlined, the name is descriptive
     int mUnk14D4;                    // +0x14D4, 0x802AC3D0
     int mUnk14D8;                    // +0x14D8, 0x802AEB74, last argument of SetActionMode
-    int mUnk14DC;                    // +0x14DC, 0x802AC3DC, state in which the next action starts
-    int mUnk14E0;                    // +0x14E0, 0x802AC3E0, action that follows the walk
-    int mUnk14E4;                    // +0x14E4, 0x802AC3E4, added to mWaitFrame
-    bool mUnk14E8;                   // +0x14E8, 0x802AC3E8, LoopExecute ran once
+    int mNextActionState;            // +0x14DC, 0x802AC3DC, state in which the next action starts
+    int mAfterWalkAction;            // +0x14E0, 0x802AC3E0, action that follows the walk
+    int mExtraWaitFrame;             // +0x14E4, 0x802AC3E4, added to mWaitFrame
+    bool mLoopExecuted;              // +0x14E8, 0x802AC3E8, LoopExecute ran once
     CharaTask* mUnk14EC;             // +0x14EC, 0x802AEC8C, target at the start of mode 8
     unsigned char mUnk14F0[0xC];     // +0x14F0, unknown
     float mAttackDistance;           // +0x14FC, debug label "AttackDistance"
-    atn::Vector3 mUnk1500;           // +0x1500, 0x802AEB84, position to walk to
-    int mUnk150C;                    // +0x150C, 0x802AC3F0, 1: walks forward, -1: back, 0: turns
+    atn::Vector3 mWalkGoal;          // +0x1500, 0x802AEB84, position to walk to
+    int mWalkDirection;              // +0x150C, 0x802AC3F0, 1: walks forward, -1: back, 0: turns
     int mWaitFrame;                  // +0x1510, debug label "WaitFrame"
     int mAttackChanceFrame;          // +0x1514, debug label "AttackChanceFrame"
     int mTumbleFrame;                // +0x1518, debug label "TumbleFrame"
@@ -101,26 +103,26 @@ public:
     float mUnk1550;                  // +0x1550, 0x802AC418
     int mUnk1554;                    // +0x1554, 0x802AC41C
     std::vector<PartsColli> mPartsColli;  // +0x1558
-    atn::ColliCapsule mUnk1564[14];  // +0x1564, one for each element of mPartsColli
+    atn::ColliCapsule mPartsCapsules[14];  // +0x1564, one for each element of mPartsColli
     std::vector<DamageColli> mDamageColli;  // +0x1A34
-    bool mUnk1A40;                   // +0x1A40, 0x802AC444
-    int mCollisionOnOff;             // +0x1A44, debug label "CollisionOnOff"
-    atn::Vector3 mUnk1A48;           // +0x1A48, 0x802ADDA8
-    atn::EfpFile mUnk1A54;           // +0x1A54, constructed at 0x802AC44C
-    atn::EfpFile mUnk1A60;           // +0x1A60, constructed at 0x802AC454
-    atn::EffFile mUnk1A6C;           // +0x1A6C, constructed at 0x802AC45C
-    atn::EfpFile mUnk1A78;           // +0x1A78, constructed at 0x802AC464
-    EventFlag mStaggerNotifyFlag;    // +0x1A84, label of the text file
-    EventFlag mTumbleNotifyFlag;     // +0x1A8C, label of the text file
-    float mBodyPressOffset;          // +0x1A94, debug label "BodyPressOffset"
-    atn::MindowsScopePtr mUnk1A98;   // +0x1A98, destroyed at 0x802B223C
-    atn::MindowsFolder* mUnk1A9C;    // +0x1A9C, 0x802AC49C, debug folder
-    int mDebugDisp;                  // +0x1AA0, debug label "DebugDisp"
-    int mDebugLog;                   // +0x1AA4, debug label "DebugLog"
-    atn::Vector3 mUnk1AA8;           // +0x1AA8, 0x802B07CC
-    atn::Vector3 mWallSlashPos;      // +0x1AB4, debug label "WallSlashPos"
-    unsigned char mUnk1AC0[0x4];     // +0x1AC0, unknown
-    atn::Vector3 mCenterPos;         // +0x1AC4, debug label "CenterPos"
+    bool mUnk1A40;                     // +0x1A40, 0x802AC444
+    int mCollisionOnOff;               // +0x1A44, debug label "CollisionOnOff"
+    atn::Vector3 mUnk1A48;             // +0x1A48, 0x802ADDA8
+    atn::EfpFile mUnk1A54;             // +0x1A54, constructed at 0x802AC44C
+    atn::EfpFile mSk008dEfp;           // +0x1A60, constructed at 0x802AC454
+    atn::EffFile mSk002bEff;           // +0x1A6C, constructed at 0x802AC45C
+    atn::EfpFile mUc011Efp;            // +0x1A78, constructed at 0x802AC464
+    EventFlag mStaggerNotifyFlag;      // +0x1A84, label of the text file
+    EventFlag mTumbleNotifyFlag;       // +0x1A8C, label of the text file
+    float mBodyPressOffset;            // +0x1A94, debug label "BodyPressOffset"
+    atn::MindowsScopePtr mMindows;     // +0x1A98, destroyed at 0x802B223C
+    atn::MindowsFolder* mDebugFolder;  // +0x1A9C, 0x802AC49C, debug folder
+    int mDebugDisp;                    // +0x1AA0, debug label "DebugDisp"
+    int mDebugLog;                     // +0x1AA4, debug label "DebugLog"
+    atn::Vector3 mUnk1AA8;             // +0x1AA8, 0x802B07CC
+    atn::Vector3 mWallSlashPos;        // +0x1AB4, debug label "WallSlashPos"
+    unsigned char mUnk1AC0[0x4];       // +0x1AC0, unknown
+    atn::Vector3 mCenterPos;           // +0x1AC4, debug label "CenterPos"
 };
 
 #endif  // EM204BIGMULUE_H

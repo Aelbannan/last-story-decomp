@@ -24,6 +24,8 @@ class D2A_Task;
 
 // sizeof 0x1CF0 (operator new before 0x805A5F30). Constructor 0x80345384, destructor 0x80354398, vtable 0x80789550.
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class EnemyQuarkStand : public EnemyTask {
 public:
     // sizeof 0x60, constructor 0x8034585C.
@@ -46,8 +48,8 @@ public:
         int mUnk48[6];              // +0x48
     };
 
-    // Way of an attack that moves, sizeof 0x30, constructor 0x803458CC. The names of the members are descriptive.
-    struct Unk15DC {
+    // Way of an attack that moves, sizeof 0x30, constructor 0x803458CC. All names are descriptive.
+    struct AttackWay {
         atn::Vector3 mTarget;     // +0x00
         atn::Vector3 mRotation;   // +0x0C, rotation towards mTarget
         atn::Vector3 mDirection;  // +0x18, unit vector towards mTarget
@@ -62,22 +64,22 @@ public:
         bool mUnk14;    // +0x14
     };
 
-    // sizeof 0x10.
-    struct Unk1820 {
-        Unk1820() {}  // 0x803458DC
+    // An explosion of the laser, sizeof 0x10. The name is descriptive.
+    struct LaserExplosion {
+        LaserExplosion() {}  // 0x803458DC
 
-        float mUnk00;               // +0x00
-        atn::Vector3 mUnk04;        // +0x04, passed to BattleTask::Explode at 0x80352588
+        float mTimer;               // +0x00
+        atn::Vector3 mPosition;     // +0x04, passed to BattleTask::Explode at 0x80352588
     };
 
-    // sizeof 0x14.
-    struct Unk1A2C {
-        Unk1A2C() {}
+    // A thunder that falls down, sizeof 0x14. The name is descriptive.
+    struct Thunder {
+        Thunder() {}
 
-        atn::Vector3 mUnk00;  // +0x00
-        float mUnk0C;         // +0x0C
-        unsigned char mUnk10;  // +0x10
-        unsigned char mUnk11;  // +0x11
+        atn::Vector3 mPosition;  // +0x00
+        float mTimer;            // +0x0C
+        unsigned char mEffectStarted;  // +0x10
+        unsigned char mEffectGroup;    // +0x11
     };
 
     EnemyQuarkStand(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -159,91 +161,91 @@ public:
     void Fall();
     void SetWay(atn::Vector3 target);
 
-    CharaTask* mUnk14B0;                       // +0x14B0, 0x803453BC
-    int mUnk14B4;                              // +0x14B4, 0x803453C0
-    int mUnk14B8;                              // +0x14B8, 0x803453C4
-    int mUnk14BC;                              // +0x14BC, 0x803453C8
-    int mUnk14C0;                              // +0x14C0, 0x803453CC
+    CharaTask* mTarget;                        // +0x14B0, 0x803453BC
+    int mActionState;                          // +0x14B4, 0x803453C0
+    int mActionTimer;                          // +0x14B8, 0x803453C4
+    int mBarrierState;                         // +0x14BC, 0x803453C8
+    int mAttackWaitTimer;                      // +0x14C0, 0x803453CC
     CharaTask* mManamia;                       // +0x14C4, 0x803453D0
     Unk14C8 mUnk14C8;                          // +0x14C8, constructed at 0x803453D4
-    // The skills and the tables come from the file of mUnk180C; the names are the keys there (0x80345BA8).
-    const db::Skill* mBurstSkill;              // +0x1528, 0x803462B4
-    const db::Skill* mLaserSkill;              // +0x152C, 0x8034612C
-    const db::Skill* mLaserExplodeSkill;       // +0x1530, 0x80346158
-    const db::Skill* mTackleSkill[2];          // +0x1534, 0x80346184 and 0x80346198
-    const db::Skill* mSonicSkill;              // +0x153C, 0x803453E0
-    const db::Skill* mHomingSkill;             // +0x1540, 0x803461F0
-    const db::Skill* mAttackSkill[2];          // +0x1544, 0x8034621C and 0x80346230
-    const db::Skill* mStickSkill;              // +0x154C, 0x8034625C
-    const db::Skill* mHoneSlashSkill;          // +0x1550, 0x803453F0
-    const db::Skill* mRainSkill[2];            // +0x1554, indexed at 0x80346318; length up to the next known member
-    const db::Skill* mThunderSkill;            // +0x155C, 0x803462E0
-    std::vector<int> mRangeTable[3][3];        // +0x1560, numbers of the next actions by mode and range (0x80346EC0)
-    int mMode;                                 // +0x15CC, 0 to 2, by the HP left (0x803465A4)
-    int mUnk15D0;                              // +0x15D0, 0x80345408
-    int mUnk15D4;                              // +0x15D4, 0x8034540C
-    int mUnk15D8;                              // +0x15D8, 0x80345410
-    Unk15DC mUnk15DC;                          // +0x15DC, constructed at 0x80345414
-    atn::Vector3 mUnk160C;                     // +0x160C, constructed at 0x8034541C
-    atn::EfpFile mUnk1618;                     // +0x1618, constructed at 0x80345424
-    atn::EfpFile mUnk1624;                     // +0x1624, constructed at 0x8034542C
-    atn::EfpFile mUnk1630;                     // +0x1630, constructed at 0x80345434
-    atn::EfpFile mUnk163C;                     // +0x163C, constructed at 0x8034543C
-    atn::EffFile mUnk1648;                     // +0x1648, constructed at 0x80345444
-    atn::Vector3 mUnk1654;                     // +0x1654, constructed at 0x8034544C
-    atn::Matrix3x4 mUnk1660;                   // +0x1660, constructed at 0x80345454
-    atn::EfpFile mUnk1690;                     // +0x1690, constructed at 0x8034545C
-    atn::EfpFile mUnk169C;                     // +0x169C, constructed at 0x80345464
-    atn::EfpFile mUnk16A8;                     // +0x16A8, constructed at 0x8034546C
-    atn::EfpFile mUnk16B4;                     // +0x16B4, constructed at 0x80345474
-    atn::EfpFile mUnk16C0;                     // +0x16C0, constructed at 0x8034547C
-    atn::EfpFile mUnk16CC;                     // +0x16CC, constructed at 0x80345484
-    bool mUnk16D8;                             // +0x16D8, 0x80345490
-    float mUnk16DC;                            // +0x16DC, 0x80345494
-    atn::Vector3 mUnk16E0;                     // +0x16E0, constructed at 0x80345498
-    int mUnk16EC;                              // +0x16EC, 0x80349974
-    CharaTask* mUnk16F0;                       // +0x16F0, 0x80351AF8
-    int mUnk16F4;                              // +0x16F4, 0x80351AFC
-    atn::Vector3 mUnk16F8;                     // +0x16F8, constructed at 0x803454A0
-    atn::LH_Xsca mUnk1704;                     // +0x1704, constructed at 0x803454A8
-    atn::LH_Xsca mUnk170C;                     // +0x170C, constructed at 0x803454B0
-    bool mUnk1714;                             // +0x1714, 0x8034E6F0
-    Unk1718 mUnk1718[8];                       // +0x1718, constructed at 0x803454C0
-    atn::EffFile mUnk17D8;                     // +0x17D8, constructed at 0x803454D4
-    CharaTask* mUnk17E4;                       // +0x17E4, 0x803454E4
-    int mUnk17E8;                              // +0x17E8, 0x803454EC
-    bool mUnk17EC;                             // +0x17EC, 0x80350CE8
-    int mUnk17F0;                              // +0x17F0, 0x803454F0
-    atn::D2A_Task* mUnk17F4;                   // +0x17F4, 0x8034577C
-    atn::D2A_Task* mUnk17F8;                   // +0x17F8, 0x80345798
-    int mDownCount;                            // +0x17FC, debug label "DownCount"
-    int mStundUpDamageCount;                   // +0x1800, debug label "StundUpDamageCount"
-    int mUnk1804;                              // +0x1804, 0x803454FC
-    bool mUnk1808;                             // +0x1808, 0x80345500
-    bool mUnk1809;                             // +0x1809, 0x80345504
-    bool mUnk180A;                             // +0x180A, 0x80345508
-    bool mUnk180B;                             // +0x180B, 0x8034550C
-    atn::LH_Binary mUnk180C;                   // +0x180C, constructed at 0x80345510
-    int mUnk1814;                              // +0x1814, 0x80345518
-    int mGatheringBurstCount;                  // +0x1818, debug label "GatheringBurstCount"
-    atn::static_vector<Unk1820, 32> mUnk181C;  // +0x181C, count and items, constructed at 0x80345514
-    int mUnk1A20;                              // +0x1A20, 0x80349190
-    int mUnk1A24;                              // +0x1A24, 0x80349180
-    atn::static_vector<Unk1A2C, 32> mUnk1A28;  // +0x1A28, count and items, 0x8034D634
-    atn::EfpFile mUnk1CAC;                     // +0x1CAC, constructed at 0x80345534
-    int mUnk1CB8;                              // +0x1CB8, 0x80345538
-    int mUnk1CBC;                              // +0x1CBC, 0x80345540
-    atn::MindowsScopePtr mUnk1CC0;             // +0x1CC0, constructed at 0x80345544
-    int mDebugDisp;                            // +0x1CC4, debug label "DebugDisp"
-    float mShockExpandSonicWave;               // +0x1CC8, debug label "ShockExpandSonicWave"
-    float mUnk1CCC;                            // +0x1CCC, 0x80345574
-    int mAttackWaitTime;                       // +0x1CD0, debug label "AttackWaitTime"
-    int mAttakedInStick;                       // +0x1CD4, debug label "AttakedInStick"
-    float mSwordDirectionLine;                 // +0x1CD8, debug label "SwordDirectionLine"
-    int mSwordThrowTime;                       // +0x1CDC, debug label "SwordThrowTime"
-    float mShortRange;                         // +0x1CE0, debug label "ShortRange"
-    float mMiddleRange;                        // +0x1CE4, debug label "MiddleRange"
-    float mLongRange;                          // +0x1CE8, debug label "LongRange"
+    // The skills and the tables come from the file of mParamFile; the names are the keys there (0x80345BA8).
+    const db::Skill* mBurstSkill;                             // +0x1528, 0x803462B4
+    const db::Skill* mLaserSkill;                             // +0x152C, 0x8034612C
+    const db::Skill* mLaserExplodeSkill;                      // +0x1530, 0x80346158
+    const db::Skill* mTackleSkill[2];                         // +0x1534, 0x80346184 and 0x80346198
+    const db::Skill* mSonicSkill;                             // +0x153C, 0x803453E0
+    const db::Skill* mHomingSkill;                            // +0x1540, 0x803461F0
+    const db::Skill* mAttackSkill[2];                         // +0x1544, 0x8034621C and 0x80346230
+    const db::Skill* mStickSkill;                             // +0x154C, 0x8034625C
+    const db::Skill* mHoneSlashSkill;                         // +0x1550, 0x803453F0
+    const db::Skill* mRainSkill[2];                           // +0x1554, indexed at 0x80346318; length up to the next known member
+    const db::Skill* mThunderSkill;                           // +0x155C, 0x803462E0
+    std::vector<int> mRangeTable[3][3];                       // +0x1560, numbers of the next actions by mode and range (0x80346EC0)
+    int mMode;                                                // +0x15CC, 0 to 2, by the HP left (0x803465A4)
+    int mRangeIndex0;                                         // +0x15D0, 0x80345408
+    int mRangeIndex1;                                         // +0x15D4, 0x8034540C
+    int mRangeIndex2;                                         // +0x15D8, 0x80345410
+    AttackWay mAttackWay;                                     // +0x15DC, constructed at 0x80345414
+    atn::Vector3 mCenterPosition;                             // +0x160C, constructed at 0x8034541C
+    atn::EfpFile mBd008bEfp;                                  // +0x1618, constructed at 0x80345424
+    atn::EfpFile mBs072fEfp;                                  // +0x1624, constructed at 0x8034542C
+    atn::EfpFile mBs070dEfp;                                  // +0x1630, constructed at 0x80345434
+    atn::EfpFile mBs070aEfp;                                  // +0x163C, constructed at 0x8034543C
+    atn::EffFile mBs070e01Eff;                                // +0x1648, constructed at 0x80345444
+    atn::Vector3 mLaserDirection;                             // +0x1654, constructed at 0x8034544C
+    atn::Matrix3x4 mLaserMatrix;                              // +0x1660, constructed at 0x80345454
+    atn::EfpFile mBd009aEfp;                                  // +0x1690, constructed at 0x8034545C
+    atn::EfpFile mBd009bEfp;                                  // +0x169C, constructed at 0x80345464
+    atn::EfpFile mBs078cEfp;                                  // +0x16A8, constructed at 0x8034546C
+    atn::EfpFile mBs080aEfp;                                  // +0x16B4, constructed at 0x80345474
+    atn::EfpFile mBs058aEfp;                                  // +0x16C0, constructed at 0x8034547C
+    atn::EfpFile mBs058cEfp;                                  // +0x16CC, constructed at 0x80345484
+    bool mSonicActive;                                        // +0x16D8, 0x80345490
+    float mSonicRadius;                                       // +0x16DC, 0x80345494
+    atn::Vector3 mSonicPosition;                              // +0x16E0, constructed at 0x80345498
+    int mSonicHitId;                                          // +0x16EC, 0x80349974
+    CharaTask* mUnk16F0;                                      // +0x16F0, 0x80351AF8
+    int mUnk16F4;                                             // +0x16F4, 0x80351AFC
+    atn::Vector3 mUnk16F8;                                    // +0x16F8, constructed at 0x803454A0
+    atn::LH_Xsca mCameraFile0;                                // +0x1704, constructed at 0x803454A8
+    atn::LH_Xsca mCameraFile1;                                // +0x170C, constructed at 0x803454B0
+    bool mUnk1714;                                            // +0x1714, 0x8034E6F0
+    Unk1718 mUnk1718[8];                                      // +0x1718, constructed at 0x803454C0
+    atn::EffFile mBs051bEff;                                  // +0x17D8, constructed at 0x803454D4
+    CharaTask* mStickChara;                                   // +0x17E4, 0x803454E4
+    int mStickAttackedCount;                                  // +0x17E8, 0x803454EC
+    bool mUnk17EC;                                            // +0x17EC, 0x80350CE8
+    int mStickDirection;                                      // +0x17F0, 0x803454F0
+    atn::D2A_Task* mUiDirectionL;                             // +0x17F4, 0x8034577C
+    atn::D2A_Task* mUiDirectionR;                             // +0x17F8, 0x80345798
+    int mDownCount;                                           // +0x17FC, debug label "DownCount"
+    int mStundUpDamageCount;                                  // +0x1800, debug label "StundUpDamageCount"
+    int mDownHitCount;                                        // +0x1804, 0x803454FC
+    bool mUnk1808;                                            // +0x1808, 0x80345500
+    bool mUnk1809;                                            // +0x1809, 0x80345504
+    bool mUnk180A;                                            // +0x180A, 0x80345508
+    bool mUnk180B;                                            // +0x180B, 0x8034550C
+    atn::LH_Binary mParamFile;                                // +0x180C, constructed at 0x80345510
+    int mUnk1814;                                             // +0x1814, 0x80345518
+    int mGatheringBurstCount;                                 // +0x1818, debug label "GatheringBurstCount"
+    atn::static_vector<LaserExplosion, 32> mLaserExplosions;  // +0x181C, count and items, constructed at 0x80345514
+    int mLaserExplodeHitId;                                   // +0x1A20, 0x80349190
+    int mLaserExplodeCount;                                   // +0x1A24, 0x80349180
+    atn::static_vector<Thunder, 32> mThunders;                // +0x1A28, count and items, 0x8034D634
+    atn::EfpFile mBs049eEfp;                                  // +0x1CAC, constructed at 0x80345534
+    int mThunderExplodeCount;                                 // +0x1CB8, 0x80345538
+    int mThunderNo;                                           // +0x1CBC, 0x80345540
+    atn::MindowsScopePtr mMindows;                            // +0x1CC0, constructed at 0x80345544
+    int mDebugDisp;                                           // +0x1CC4, debug label "DebugDisp"
+    float mShockExpandSonicWave;                              // +0x1CC8, debug label "ShockExpandSonicWave"
+    float mSonicRadiusMax;                                    // +0x1CCC, 0x80345574
+    int mAttackWaitTime;                                      // +0x1CD0, debug label "AttackWaitTime"
+    int mAttakedInStick;                                      // +0x1CD4, debug label "AttakedInStick"
+    float mSwordDirectionLine;                                // +0x1CD8, debug label "SwordDirectionLine"
+    int mSwordThrowTime;                                      // +0x1CDC, debug label "SwordThrowTime"
+    float mShortRange;                                        // +0x1CE0, debug label "ShortRange"
+    float mMiddleRange;                                       // +0x1CE4, debug label "MiddleRange"
+    float mLongRange;                                         // +0x1CE8, debug label "LongRange"
     // +0x1CEC: tail padding or an unused member
 };
 

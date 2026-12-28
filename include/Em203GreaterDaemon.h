@@ -21,28 +21,30 @@ struct NpcSetPoint;
 
 // sizeof 0x19D0 (operator new before 0x805A59B4). Constructor 0x80287E7C, destructor 0x802883A4, vtable 0x807857E0.
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class Em203GreaterDaemon : public EnemyTask {
 public:
-    // Two effects that are loaded together.
-    struct Unk192C {
+    // Two effects that are loaded together, for the line and for the character. The name is descriptive.
+    struct LineEffect {
         // 0x80288DD8
-        bool IsLoading() { return mUnk00.IsLoading() || mUnk0C.IsLoading(); }
+        bool IsLoading() { return mLineEff.IsLoading() || mTargetEff.IsLoading(); }
 
-        atn::EffFile mUnk00;  // +0x00
-        atn::EffFile mUnk0C;  // +0x0C
+        atn::EffFile mLineEff;    // +0x00
+        atn::EffFile mTargetEff;  // +0x0C
     };
 
-    // Line from the head to a character, sizeof 0x74.
-    struct Unk1674 {
-        Unk1674() : mUnk6C(0), mUnk70(0) {}
+    // Line from the head to a character, sizeof 0x74. The name is descriptive.
+    struct TargetLine {
+        TargetLine() : mIsAttackLine(0), mChara(0) {}
 
         void Clear();  // inlined at every use, the name is descriptive
 
-        atn::Vector3 mUnk00;    // +0x00, direction
-        atn::Matrix3x4 mUnk0C;  // +0x0C, at the character
-        atn::Matrix3x4 mUnk3C;  // +0x3C, at the head, scaled to the length
-        int mUnk6C;             // +0x6C, vfunc55 was true in the last frame
-        CharaTask* mUnk70;      // +0x70, the character
+        atn::Vector3 mDirection;       // +0x00, direction
+        atn::Matrix3x4 mTargetMatrix;  // +0x0C, at the character
+        atn::Matrix3x4 mLineMatrix;    // +0x3C, at the head, scaled to the length
+        int mIsAttackLine;             // +0x6C, vfunc55 was true in the last frame
+        CharaTask* mChara;             // +0x70, the character
     };
 
     Em203GreaterDaemon(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -73,7 +75,7 @@ public:
     void fn_8028AA38(const atn::Vector3* points, float rate);  // moves along the curve through four points
     void fn_8028ADF4();                    // chooses the target and the lines to the characters
     void fn_8028AFD8(int curve);           // flies to the next point of the route
-    void SetUnk151C(const atn::Vector3& a) { mUnk151C = a; }  // inlined in 0x80289978
+    void SetMoveDistance(const atn::Vector3& a) { mMoveDistance = a; }  // inlined in 0x80289978
     void fn_8028B47C();                    // chooses the next action in the air
     void fn_8028B75C(int force);           // chooses the next action on the ground
     void fn_8028BFE0();                    // mode 7: flies around
@@ -104,9 +106,9 @@ public:
     void fn_8029101C(CharaTask* target, float angle);  // shoots one bullet of the special breath
     bool fn_80291390(const db::Skill* skill);  // sets the skill that is charged
     bool fn_802913B0();                    // moves the charge on, true at the end
-    void fn_802914F8();                    // clears mUnk1674
+    void fn_802914F8();                    // clears mTargetLines
     void fn_802915F4(CharaTask* chara, int no, bool attack);  // starts the line to one character
-    void fn_8029207C();                    // starts the lines for mUnk1640
+    void fn_8029207C();                    // starts the lines for mTargetLineType
     void fn_802921F8();                    // moves the lines
     bool fn_80292C9C();                    // finds the nearest point of mFlyPoint
     bool fn_80292DB4();                    // finds the farthest point of mHoverPoint
@@ -119,13 +121,13 @@ public:
     bool IsStunEnable(int mode) const;
     bool IsWaitEnd();
 
-    CharaTask* mUnk14B0;               // +0x14B0, target
-    int mUnk14B4;                      // +0x14B4, step of the action
-    int mUnk14B8;                      // +0x14B8, frames of the step
-    int mUnk14BC;                      // +0x14BC, index of mStepSkill
-    int mUnk14C0;                      // +0x14C0, next action in the air
-    int mUnk14C4;                      // +0x14C4, 1 after the first flight
-    int mUnk14C8;                      // +0x14C8, 1 after the HP went below 10 percent
+    CharaTask* mTarget;                // +0x14B0, target
+    int mActionState;                  // +0x14B4, step of the action
+    int mActionTimer;                  // +0x14B8, frames of the step
+    int mStepNo;                       // +0x14BC, index of mStepSkill
+    int mNextAirAction;                // +0x14C0, next action in the air
+    int mFirstFlightDone;              // +0x14C4, 1 after the first flight
+    int mLowHp;                        // +0x14C8, 1 after the HP went below 10 percent
     const db::Skill* mLaserID;         // +0x14CC
     const db::Skill* mBreathID;        // +0x14D0
     const db::Skill* mFlareID;         // +0x14D4
@@ -136,54 +138,54 @@ public:
     std::vector<const gs::WarpPoint*> mHoverPoint;  // +0x14E8
     std::vector<const gs::WarpPoint*> mFlyPoint;  // +0x14F4
     const gs::WarpPoint* mCenterPoint;  // +0x1500
-    int mUnk1504;                      // +0x1504, number of the point that is flown to
-    int mUnk1508;                      // +0x1508, number of the point before it
-    int mUnk150C;                      // +0x150C, number of the point after it
-    float mUnk1510;                    // +0x1510, 0 to 1 between two points
-    float mUnk1514;                    // +0x1514, distance flown
+    int mRoutePoint;                   // +0x1504, number of the point that is flown to
+    int mPrevRoutePoint;               // +0x1508, number of the point before it
+    int mNextRoutePoint;               // +0x150C, number of the point after it
+    float mRouteRate;                  // +0x1510, 0 to 1 between two points
+    float mFlownDistance;              // +0x1514, distance flown
     float mFlyingDist;                 // +0x1518, this and the other members without mUnk have the labels of Query
-    atn::Vector3 mUnk151C;             // +0x151C, distance to move
-    float mUnk1528;                    // +0x1528, angle to turn
-    const gs::WarpPoint* mUnk152C;  // +0x152C, start of the flight
-    const gs::WarpPoint* mUnk1530;  // +0x1530, end of the flight
-    float mUnk1534;                    // +0x1534, rotation at the start of a turn
-    float mUnk1538;                    // +0x1538, rotation at the end of a turn
-    int mUnk153C;                      // +0x153C, frames on the ground
-    int mUnk1540;                      // +0x1540, the camera looks at the enemy
+    atn::Vector3 mMoveDistance;        // +0x151C, distance to move
+    float mTurnAngle;                  // +0x1528, angle to turn
+    const gs::WarpPoint* mFlightStartPoint;  // +0x152C, start of the flight
+    const gs::WarpPoint* mFlightEndPoint;    // +0x1530, end of the flight
+    float mTurnStartRotation;          // +0x1534, rotation at the start of a turn
+    float mTurnEndRotation;            // +0x1538, rotation at the end of a turn
+    int mGroundTimer;                  // +0x153C, frames on the ground
+    int mCameraActive;                 // +0x1540, the camera looks at the enemy
     int mUnk1544;                      // +0x1544, 0x80287F04
-    int mUnk1548;                      // +0x1548, frames of the breath
-    int mUnk154C;                      // +0x154C, the breath is active
-    int mUnk1550;                      // +0x1550, hit id of the breath
+    int mBreathTimer;                  // +0x1548, frames of the breath
+    int mBreathActive;                 // +0x154C, the breath is active
+    int mBreathHitId;                  // +0x1550, hit id of the breath
     int mUnk1554;                      // +0x1554, another hit id
-    float mUnk1558;                    // +0x1558, distance to the target
-    atn::EfpFile mUnk155C;             // +0x155C, ef_bs012a
-    atn::EffFile mUnk1568;             // +0x1568, ef_bs012b_01
-    atn::EfpFile mUnk1574;             // +0x1574, ef_ev093
-    atn::Matrix3x4 mUnk1580;           // +0x1580, of the breath
-    PlayerTask* mUnk15B0;              // +0x15B0, next target of the special breath
-    float mUnk15B4;                    // +0x15B4, angle of the next bullet
-    atn::EfpFile mUnk15B8;             // +0x15B8, ef_bs014a
+    float mTargetDistance;             // +0x1558, distance to the target
+    atn::EfpFile mBs012aEfp;           // +0x155C, ef_bs012a
+    atn::EffFile mBs012b01Eff;         // +0x1568, ef_bs012b_01
+    atn::EfpFile mEv093Efp;            // +0x1574, ef_ev093
+    atn::Matrix3x4 mBreathMatrix;      // +0x1580, of the breath
+    PlayerTask* mBulletTarget;         // +0x15B0, next target of the special breath
+    float mBulletAngle;                // +0x15B4, angle of the next bullet
+    atn::EfpFile mBs014aEfp;           // +0x15B8, ef_bs014a
     atn::EfpFile mUnk15C4;             // +0x15C4, constructed at 0x80287F34
-    const db::Skill* mUnk15D0;         // +0x15D0, skill that is charged
-    int mUnk15D4;                      // +0x15D4, frames of the charge
-    atn::EfpFile mUnk15D8;             // +0x15D8, ef_mb005c
+    const db::Skill* mChargeSkill;     // +0x15D0, skill that is charged
+    int mChargeTimer;                  // +0x15D4, frames of the charge
+    atn::EfpFile mMb005cEfp;           // +0x15D8, ef_mb005c
     float mUnk15E4;                    // +0x15E4, 0x80287F50
     unsigned char mUnk15E8[0x4];       // +0x15E8, unknown
     std::vector<int> mStepSkill[5];    // +0x15EC, "1stStepSkill" to "5thStepSkill"
-    int mUnk1628;                      // +0x1628, index in one of them
-    int mUnk162C;                      // +0x162C, counts to mAbsorbNum
+    int mStepSkillIndex;               // +0x1628, index in one of them
+    int mAbsorbCount;                  // +0x162C, counts to mAbsorbNum
     CharaTask* mArganan;               // +0x1630
-    atn::EfpFile mUnk1634;             // +0x1634, ef_bs034c
-    int mUnk1640;                      // +0x1640, kind of the lines, 0 to 3
+    atn::EfpFile mBs034cEfp;           // +0x1634, ef_bs034c
+    int mTargetLineType;               // +0x1640, kind of the lines, 0 to 3
     atn::Texture mUnk1644;   // +0x1644, constructed at 0x80287F84
-    Unk1674 mUnk1674[6];               // +0x1674, lines to the characters
-    Unk192C mUnk192C;                  // +0x192C, lines without an attack
-    Unk192C mUnk1944;                  // +0x1944, lines before an attack
-    Unk192C mUnk195C;                  // +0x195C, lines during an attack
+    TargetLine mTargetLines[6];        // +0x1674, lines to the characters
+    LineEffect mIdleLineEffect;        // +0x192C, lines without an attack
+    LineEffect mReadyLineEffect;       // +0x1944, lines before an attack
+    LineEffect mAttackLineEffect;      // +0x195C, lines during an attack
     int mUnk1974;                      // +0x1974, 0x8028800C
-    atn::Vector3 mUnk1978;             // +0x1978, position of point 1001
-    atn::LH_Binary mUnk1984;           // +0x1984, database/chara/special/db_em203_00_00.csv or another
-    atn::MindowsScopePtr mUnk198C;     // +0x198C, destroyed at 0x802883EC
+    atn::Vector3 mCenterPosition;      // +0x1978, position of point 1001
+    atn::LH_Binary mParamFile;         // +0x1984, database/chara/special/db_em203_00_00.csv or another
+    atn::MindowsScopePtr mMindows;     // +0x198C, destroyed at 0x802883EC
     int mDebugDisp;                    // +0x1990, debug label "DebugDisp"; draws the nearest point
     float mFlySpeed;                   // +0x1994
     float mHoverSpeed;                 // +0x1998

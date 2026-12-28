@@ -11,6 +11,8 @@ struct NpcSetPoint;
 
 // sizeof 0x1508 (operator new before 0x805A6104). Constructor 0x80248E88, destructor 0x80249F98, vtable 0x80783F78.
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class Em002_02SkeltonKing : public EnemyTask {
 public:
     Em002_02SkeltonKing(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -23,13 +25,13 @@ public:
 
     // Names unknown.
     CharaTask* fn_80249224();  // looks for the nearest enemy that can be thrown
-    void fn_80249394();        // action mode 6, walks to mUnk14FC
-    void fn_80249588();        // action mode 7, throws mUnk14FC at the target
+    void fn_80249394();        // action mode 6, walks to mThrowEnemy
+    void fn_80249588();        // action mode 7, throws mThrowEnemy at the target
 
-    atn::ColliSphere mUnk14B0;  // +0x14B0, constructed at 0x80248EC0
-    CharaTask* mUnk14FC;        // +0x14FC, enemy to throw
-    CharaTask* mUnk1500;        // +0x1500, enemy that was not reached in time (0x80249500)
-    int mUnk1504;               // +0x1504, frames spent in action mode 6
+    atn::ColliSphere mKingColliSphere;  // +0x14B0, constructed at 0x80248EC0
+    CharaTask* mThrowEnemy;             // +0x14FC, enemy to throw
+    CharaTask* mUnreachedEnemy;         // +0x1500, enemy that was not reached in time (0x80249500)
+    int mApproachTimer;                 // +0x1504, frames spent in action mode 6
 };
 
 #endif  // EM002_02SKELTONKING_H

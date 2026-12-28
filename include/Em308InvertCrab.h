@@ -18,6 +18,8 @@ struct NpcSetPoint;
 
 // sizeof 0x15D8 (operator new before 0x805A5918). Constructor 0x802F1524, destructor 0x802F18E0, vtable 0x80787938.
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class Em308InvertCrab : public EnemyTask {
 public:
     Em308InvertCrab(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -65,49 +67,49 @@ public:
     void UpdateJump();
     void StartJump(const atn::Vector3& a, const atn::Vector3& b);
 
-    int mUnk14B0;                    // +0x14B0, 0x802F155C
-    char mMoveSE[0x20];              // +0x14B4, "MoveSE" in the csv file
-    atn::SoundHandle mUnk14D4;       // +0x14D4, constructed at 0x802F1560
-    atn::EfpFile mUnk14D8;           // +0x14D8, constructed at 0x802F1568
-    int mNeedleChargeTime;           // +0x14E4, "NeedleChargeTime"
-    float mNeedleDist;               // +0x14E8, "NeedleDist"
-    const db::Skill* mNeedleSkill;   // +0x14EC, "NeedleID"
-    float mNeedleTheta;              // +0x14F0, "NeedleTheta"
-    char mNeedleChargeSE[0x20];      // +0x14F4, "NeedleChargeSE"
-    atn::SoundHandle mUnk1514;       // +0x1514, constructed at 0x802F1588
-    atn::EfpFile mUnk1518;           // +0x1518, constructed at 0x802F1590
-    float mAttackDist;               // +0x1524, "AttackDist"
-    const db::Skill* mTackleSkill;   // +0x1528, "TackleID"
-    float mGuardTheta;               // +0x152C, "GuardTheta"
-    int mUnk1530;                    // +0x1530, 0x802F6548, action mode after the turn
-    int mUnk1534;                    // +0x1534, 0x802F15B0, frames of the turn
-    float mUnk1538;                  // +0x1538, 0x802F15B4, angle before the turn
-    float mUnk153C;                  // +0x153C, 0x802F15B8, angle after the turn
-    atn::Vector3 mUnk1540;           // +0x1540, 0x802F332C, speed of StartAppear
-    unsigned char mUnk154C[0x4];     // +0x154C, unknown
-    const db::Skill* mBuildUpSkill;  // +0x1550, "BuildUpSkillId"
-    int mUnk1554;                    // +0x1554, 0x802F15BC, damage taken since it last fled
-    int mEscapeCount;                // +0x1558, "EscapeCount"
-    float mEscapeSpeed;              // +0x155C, "EscapeSpeed"
-    const gs::WarpPoint* mUnk1560;  // +0x1560, 0x802F6A78, point that it flees to
-    atn::Vector3 mUnk1564;           // +0x1564, 0x802F6D48, position of that point
+    int mUnk14B0;                         // +0x14B0, 0x802F155C
+    char mMoveSE[0x20];                   // +0x14B4, "MoveSE" in the csv file
+    atn::SoundHandle mUnk14D4;            // +0x14D4, constructed at 0x802F1560
+    atn::EfpFile mUc007Efp;               // +0x14D8, constructed at 0x802F1568
+    int mNeedleChargeTime;                // +0x14E4, "NeedleChargeTime"
+    float mNeedleDist;                    // +0x14E8, "NeedleDist"
+    const db::Skill* mNeedleSkill;        // +0x14EC, "NeedleID"
+    float mNeedleTheta;                   // +0x14F0, "NeedleTheta"
+    char mNeedleChargeSE[0x20];           // +0x14F4, "NeedleChargeSE"
+    atn::SoundHandle mNeedleChargeSound;  // +0x1514, constructed at 0x802F1588
+    atn::EfpFile mSk002dEfp;              // +0x1518, constructed at 0x802F1590
+    float mAttackDist;                    // +0x1524, "AttackDist"
+    const db::Skill* mTackleSkill;        // +0x1528, "TackleID"
+    float mGuardTheta;                    // +0x152C, "GuardTheta"
+    int mAfterTurnAction;                 // +0x1530, 0x802F6548, action mode after the turn
+    int mTurnProgress;                    // +0x1534, 0x802F15B0, frames of the turn
+    float mTurnStartRotation;             // +0x1538, 0x802F15B4, angle before the turn
+    float mTurnEndRotation;               // +0x153C, 0x802F15B8, angle after the turn
+    atn::Vector3 mAppearSpeed;            // +0x1540, 0x802F332C, speed of StartAppear
+    unsigned char mUnk154C[0x4];          // +0x154C, unknown
+    const db::Skill* mBuildUpSkill;       // +0x1550, "BuildUpSkillId"
+    int mDamagedCount;                    // +0x1554, 0x802F15BC, damage taken since it last fled
+    int mEscapeCount;                     // +0x1558, "EscapeCount"
+    float mEscapeSpeed;                   // +0x155C, "EscapeSpeed"
+    const gs::WarpPoint* mEscapePoint;  // +0x1560, 0x802F6A78, point that it flees to
+    atn::Vector3 mEscapePosition;    // +0x1564, 0x802F6D48, position of that point
     std::vector<const gs::WarpPoint*> mBasePoints;  // +0x1570, "BasePoints"
-    int mUnk157C;                    // +0x157C, 0x802F15CC, bit flags: 2 "NormalAttack", 4 "Needle", 8 "Recover"
-    CharaTask* mUnk1580;             // +0x1580, 0x802F15D0
-    CharaTask* mUnk1584;             // +0x1584, 0x802F15D4
-    CharaTask* mUnk1588;             // +0x1588, 0x802F654C
+    int mEnableActions;              // +0x157C, 0x802F15CC, bit flags: 2 "NormalAttack", 4 "Needle", 8 "Recover"
+    CharaTask* mTarget;              // +0x1580, 0x802F15D0
+    CharaTask* mLastActionTarget;    // +0x1584, 0x802F15D4
+    CharaTask* mTurnTarget;          // +0x1588, 0x802F654C
     int mUnk158C;                    // +0x158C, 0x802F15D8
-    int mUnk1590;                    // +0x1590, 0x802F15DC, step of the action
+    int mActionState;                // +0x1590, 0x802F15DC, step of the action
     int mUnk1594;                    // +0x1594, 0x802F15E0
     int mUnk1598;                    // +0x1598, 0x802F15E4
-    int mUnk159C;                    // +0x159C, 0x802F15E8
-    int mUnk15A0;                    // +0x15A0, 0x802F15EC, frames until the next needles
-    int mUnk15A4;                    // +0x15A4, 0x802F3D58
+    int mTackleTimer;                // +0x159C, 0x802F15E8
+    int mNeedleTimer;                // +0x15A0, 0x802F15EC, frames until the next needles
+    int mNeedleChargeFrame;          // +0x15A4, 0x802F3D58
     int mUnk15A8;                    // +0x15A8, 0x802F1854
-    atn::EfpFile mUnk15AC;           // +0x15AC, constructed at 0x802F15F0
-    atn::EffFile mUnk15B8;           // +0x15B8, constructed at 0x802F15F8
-    atn::LH_Binary mUnk15C4;         // +0x15C4, constructed at 0x802F1604
-    atn::MindowsScopePtr mUnk15CC;   // +0x15CC, destroyed at 0x802F1928
+    atn::EfpFile mUc001Efp;          // +0x15AC, constructed at 0x802F15F0
+    atn::EffFile mSp00801Eff;        // +0x15B8, constructed at 0x802F15F8
+    atn::LH_Binary mParamFile;       // +0x15C4, constructed at 0x802F1604
+    atn::MindowsScopePtr mMindows;   // +0x15CC, destroyed at 0x802F1928
     int mDebugDisp;                  // +0x15D0, debug label "DebugDisp"
     // +0x15D4: tail padding or an unused member
 };

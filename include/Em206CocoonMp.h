@@ -15,6 +15,8 @@ struct NpcSetPoint;
 
 // sizeof 0x1938 (operator new before 0x805A609C). Constructor 0x802BA92C, destructor 0x802C0B68, vtable 0x80786568.
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class Em206CocoonMp : public SpecialEnemyBase {
 public:
     Em206CocoonMp(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -87,34 +89,34 @@ public:
     void StartDown();
     void StartRollEnd();
 
-    atn::LH_Binary mUnk14D4;         // +0x14D4, constructed at 0x802BA964
-    int mUnk14DC;                    // +0x14DC, 0x802BA96C
-    int mUnk14E0;                    // +0x14E0, 0x802BA974
-    int mUnk14E4;                    // +0x14E4, 0x802BA978
-    int mUnk14E8;                    // +0x14E8, 0x802BC56C
-    int mUnk14EC;                    // +0x14EC, 0x802BA97C
-    int mUnk14F0;                    // +0x14F0, 0x802BA980
-    int mUnk14F4;                    // +0x14F4, 0x802BA984
-    atn::Vector3 mUnk14F8;           // +0x14F8, constructed at 0x802BA988
-    int mUnk1504;                    // +0x1504, 0x802BEB78
-    atn::Vector3 mUnk1508;           // +0x1508, constructed at 0x802BA990
-    atn::Vector3 mUnk1514;           // +0x1514, constructed at 0x802BA998
-    int mUnk1520;                    // +0x1520, 0x802BA9A0
-    int mUnk1524;                    // +0x1524, 0x802BA9A8
-    int mUnk1528;                    // +0x1528, 0x802BA9AC
-    atn::Vector3 mUnk152C;           // +0x152C, constructed at 0x802BA9B0
-    atn::ColliCapsule mUnk1538[11];  // +0x1538, array built at 0x802BA9D0
-    int mUnk1900;                    // +0x1900, 0x802BA9E0
-    int mUnk1904;                    // +0x1904, 0x802BA9E8
-    int mUnk1908;                    // +0x1908, 0x802BA9EC
-    float mUnk190C;                  // +0x190C, 0x802BA9F0
-    int mUnk1910;                    // +0x1910, 0x802BA9F4
-    int mUnk1914;                    // +0x1914, 0x802BA9F8
-    int mUnk1918;                    // +0x1918, 0x802BA9FC
-    atn::EfpFile mUnk191C;           // +0x191C, constructed at 0x802BAA00
-    atn::MindowsScopePtr mUnk1928;   // +0x1928, constructed at 0x802BAA08
-    int mDebugDisp;                  // +0x192C, debug label "DebugDisp"
-    float mUnk1930;                  // +0x1930, 0x802BAA28
+    atn::LH_Binary mParamFile;        // +0x14D4, constructed at 0x802BA964
+    int mActionState;                 // +0x14DC, 0x802BA96C
+    int mActionTimer;                 // +0x14E0, 0x802BA974
+    int mUnk14E4;                     // +0x14E4, 0x802BA978
+    int mUnk14E8;                     // +0x14E8, 0x802BC56C
+    int mGlowTimer;                   // +0x14EC, 0x802BA97C
+    int mUnk14F0;                     // +0x14F0, 0x802BA980
+    int mUnk14F4;                     // +0x14F4, 0x802BA984
+    atn::Vector3 mUnk14F8;            // +0x14F8, constructed at 0x802BA988
+    int mUnk1504;                     // +0x1504, 0x802BEB78
+    atn::Vector3 mMoveStart;          // +0x1508, constructed at 0x802BA990
+    atn::Vector3 mMoveEnd;            // +0x1514, constructed at 0x802BA998
+    int mUnk1520;                     // +0x1520, 0x802BA9A0
+    int mUnk1524;                     // +0x1524, 0x802BA9A8
+    int mUnk1528;                     // +0x1528, 0x802BA9AC
+    atn::Vector3 mUnk152C;            // +0x152C, constructed at 0x802BA9B0
+    atn::ColliCapsule mCapsules[11];  // +0x1538, array built at 0x802BA9D0
+    int mUnk1900;                     // +0x1900, 0x802BA9E0
+    int mUnk1904;                     // +0x1904, 0x802BA9E8
+    int mUnk1908;                     // +0x1908, 0x802BA9EC
+    float mUnk190C;                   // +0x190C, 0x802BA9F0
+    int mUnk1910;                     // +0x1910, 0x802BA9F4
+    int mDeathStarted;                // +0x1914, 0x802BA9F8
+    int mUnk1918;                     // +0x1918, 0x802BA9FC
+    atn::EfpFile mUc015Efp;           // +0x191C, constructed at 0x802BAA00
+    atn::MindowsScopePtr mMindows;    // +0x1928, constructed at 0x802BAA08
+    int mDebugDisp;                   // +0x192C, debug label "DebugDisp"
+    float mUnk1930;                   // +0x1930, 0x802BAA28
     // +0x1934: tail padding or an unused member
 };
 

@@ -54,7 +54,7 @@ static int GetFootActionMode(const char* name) {
 
 inline void Em302KrakenMp::ResetAction() {
     mUnk14EC = 0;
-    mUnk14E8 = 0;
+    mActionTimer = 0;
     mUnk590 = BattleTask::instance_->GetHitId();
 }
 
@@ -65,7 +65,7 @@ inline void Em302KrakenMp::SetAction(int mode) {
 }
 
 inline void Em302KrakenMp::StopCharge() {
-    mUnk1560.Stop(0, 0);
+    mChargeSound.Stop(0, 0);
     atn::EffectManager::instance_->GroupClear(this, 100, 1);
     atn::EffectManager::instance_->GroupClear(this, 101, 1);
 }
@@ -76,35 +76,35 @@ inline void Em302KrakenMp::EndAction() {
 }
 
 inline void Em302KrakenMp::SetState(int state) {
-    mUnk14E0 = mUnk14DC;
-    mUnk14DC = state;
-    mUnk14E4 = 0;
+    mPrevBattleState = mBattleState;
+    mBattleState = state;
+    mBattleStateTimer = 0;
 }
 
 // Chooses the enemies to call.
 inline void Em302KrakenMp::SelectReinforce() {
-    mUnk1540 = mUnk1548;
+    mReinforceType = mNextReinforceType;
     if (mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.4f) {
-        mUnk1548 = 4;
+        mNextReinforceType = 4;
     } else {
         int next = 1;
-        if (mUnk1548 == 1) {
+        if (mNextReinforceType == 1) {
             next = 2;
         }
-        mUnk1548 = next;
+        mNextReinforceType = next;
     }
 }
 
 inline void Em302KrakenMp::UpdatePosition() {
-    if (mUnk15E0 != 0) {
-        mPosition = mUnk15E0->mPosition;
-        mRotation.y = (float)M_PI + mUnk15E0->mRotationY;
+    if (mCurrentAppearPoint != 0) {
+        mPosition = mCurrentAppearPoint->mPosition;
+        mRotation.y = (float)M_PI + mCurrentAppearPoint->mRotationY;
     } else {
         mPosition = atn::Vector3(0.0f, -1000.0f, 0.0f);
     }
-    mPosition += mUnk15A0;
+    mPosition += mPositionOffset;
     mPosition.y += mPosYOffset;
-    if (mUnk14DC == 3 && mActionMode != 7) {
+    if (mBattleState == 3 && mActionMode != 7) {
         mPosition.y -= 1000.0f;
     }
 }
@@ -129,7 +129,7 @@ inline void Em302KrakenMp::UpdateWait() {
 inline void Em302KrakenMp::UpdateDisappear() {
     if (mModel.GetMotionFrame(0) <= 0.0f) {
         StopModelEfp(1);
-        mUnk151C = 1;
+        mHidden = 1;
         EndAction();
     }
 }
@@ -175,40 +175,40 @@ inline void Em302KrakenMp::RepairPillars(int no) {
 
 Em302KrakenMp::Em302KrakenMp(atn::Task* parent, const gs::NpcSetPoint* point)
     : SpecialEnemyBase(parent, point),
-      mUnk14D4(0),
-      mUnk14DC(2),
-      mUnk14E0(2),
-      mUnk14E4(0),
-      mUnk14E8(0),
+      mQueryStep(0),
+      mBattleState(2),
+      mPrevBattleState(2),
+      mBattleStateTimer(0),
+      mActionTimer(0),
       mUnk14EC(0),
       mPosYOffset(-70.0f),
-      mUnk14F4(0),
-      mUnk14F8(0),
-      mUnk14FC(0),
+      mAttackCount(0),
+      mSinceAttackTimer(0),
+      mBattleTimer(0),
       mShadesSkillId(1104),
-      mUnk151C(0),
-      mUnk1538(0),
-      mUnk153C(0),
-      mUnk1540(0),
-      mUnk1544(0),
-      mUnk1548(1),
-      mUnk154C(0),
-      mUnk1550(0),
-      mUnk1554(0),
-      mUnk1558(0),
+      mHidden(0),
+      mAppearType(0),
+      mEndBattleState(0),
+      mReinforceType(0),
+      mPrevReinforceType(0),
+      mNextReinforceType(1),
+      mGimmickOffToggle(0),
+      mPrevGimmickOffToggle(0),
+      mPillarCommand(0),
+      mPrevPillarCommand(0),
       mLaserSkillId(1810),
-      mUnk15A0(0.0f, 0.0f, 0.0f),
+      mPositionOffset(0.0f, 0.0f, 0.0f),
       mChargePoint(0),
-      mUnk15B0(-1),
+      mGimmickOffTimer(-1),
       mExplodeCenter(1420.0f, 20.0f, -1720.0f),
       mUnk15D8(0),
       mUnk15DC(0),
-      mUnk15E0(0),
-      mUnk15E4(0),
+      mCurrentAppearPoint(0),
+      mAppearPointIndex(0),
       mUnk1608(0),
-      mUnk1648(0),
-      mUnk164C(0),
-      mUnk1650(false),
+      mReinforceCount(0),
+      mSkill625Used(0),
+      mDeathStarted(false),
       mDebugDisp(0) {
     mUnk12A5_40 = 1;
     mStatus.mBaseParam.mFlags |= 0x210;
@@ -225,14 +225,14 @@ Em302KrakenMp::Em302KrakenMp(atn::Task* parent, const gs::NpcSetPoint* point)
         }
     } while (csv.NextLine());
     Event::String fileName(path + name);
-    mUnk1630.VFunc01(fileName.c_str());
-    mUnk1510.LoadRequest("/effect/ef_bs030c.efp");
-    mUnk1520.LoadRequest("/effect/ef_bu022.efp");
-    mUnk152C.LoadRequest("/effect/ef_bu023.efp");
-    mUnk1564.LoadRequest("/effect/ef_bs028.efp");
-    mUnk1570.LoadRequest("/effect/ef_bs029a.efp");
-    mUnk157C.LoadRequest("/effect/ef_bs029c.efp");
-    mUnk15CC.LoadRequest("/effect/ef_bd005.efp");
+    mParamFile.VFunc01(fileName.c_str());
+    mBs030cEfp.LoadRequest("/effect/ef_bs030c.efp");
+    mBu022Efp.LoadRequest("/effect/ef_bu022.efp");
+    mBu023Efp.LoadRequest("/effect/ef_bu023.efp");
+    mBs028Efp.LoadRequest("/effect/ef_bs028.efp");
+    mBs029aEfp.LoadRequest("/effect/ef_bs029a.efp");
+    mBs029cEfp.LoadRequest("/effect/ef_bs029c.efp");
+    mBd005Efp.LoadRequest("/effect/ef_bd005.efp");
     mAppearPoint.clear();
     mPillarId.clear();
     mFootChara.clear();
@@ -243,13 +243,13 @@ Em302KrakenMp::Em302KrakenMp(atn::Task* parent, const gs::NpcSetPoint* point)
 }
 
 bool Em302KrakenMp::Query() {
-    if (mUnk14D4 == 0) {
-        if (!(IsLoading() || mUnk1510.IsLoading() || mUnk1520.IsLoading() || mUnk152C.IsLoading() ||
-              mUnk15CC.IsLoading() || mUnk1564.IsLoading() || mUnk1570.IsLoading() || mUnk157C.IsLoading() ||
-              mUnk1630.IsLoading())) {
-            if (mUnk1630.GetBuffer() != 0 && GameTask::Order() != 0 &&
+    if (mQueryStep == 0) {
+        if (!(IsLoading() || mBs030cEfp.IsLoading() || mBu022Efp.IsLoading() || mBu023Efp.IsLoading() ||
+              mBd005Efp.IsLoading() || mBs028Efp.IsLoading() || mBs029aEfp.IsLoading() || mBs029cEfp.IsLoading() ||
+              mParamFile.IsLoading())) {
+            if (mParamFile.GetBuffer() != 0 && GameTask::Order() != 0 &&
                 GameTask::Order()->GetScene() != 0) {
-                atn::Csv csv(mUnk1630.GetBuffer(), mUnk1630.GetSize());
+                atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
                 do {
                     const char* cell = csv.GetNextCell();
                     if (strcmp(cell, "appear_point") == 0) {
@@ -262,7 +262,7 @@ bool Em302KrakenMp::Query() {
                             }
                         } while (id != 0);
                         if (!mAppearPoint.empty()) {
-                            mUnk15E0 = mAppearPoint[mUnk15E4];
+                            mCurrentAppearPoint = mAppearPoint[mAppearPointIndex];
                         }
                     } else if (strcmp(cell, "pillar_id") == 0) {
                         int id = 0;
@@ -345,63 +345,63 @@ bool Em302KrakenMp::Query() {
                 mFootChara[i]->fn_802E5B30(this);
             }
             fn_802E1A0C();
-            mUnk14D4 = 1;
+            mQueryStep = 1;
             mModel.RemoveAttribute(4);
         }
-    } else if (mUnk14D4 == 1) {
+    } else if (mQueryStep == 1) {
         if (!mAngerEfp.IsLoading()) {
-            mUnk14D4 = 2;
+            mQueryStep = 2;
             return true;
         }
-    } else if (mUnk14D4 == 2) {
+    } else if (mQueryStep == 2) {
         return true;
     }
     return false;
 }
 
 void Em302KrakenMp::LoopExecute() {
-    if (mUnk1540 != mUnk1544) {
-        if (mUnk1540 == 1) {
+    if (mReinforceType != mPrevReinforceType) {
+        if (mReinforceType == 1) {
             GameTask::instance_->SetLocalFlag(11, 1);
-            mUnk1648++;
-        } else if (mUnk1540 == 2) {
+            mReinforceCount++;
+        } else if (mReinforceType == 2) {
             GameTask::instance_->SetLocalFlag(10, 1);
-            mUnk1648++;
-        } else if (mUnk1540 == 3) {
+            mReinforceCount++;
+        } else if (mReinforceType == 3) {
             GameTask::instance_->SetLocalFlag(11, 1);
-            mUnk1648++;
-        } else if (mUnk1540 == 4) {
+            mReinforceCount++;
+        } else if (mReinforceType == 4) {
             GameTask::instance_->SetLocalFlag(10, 1);
-            mUnk1648++;
+            mReinforceCount++;
         }
-        mUnk1544 = mUnk1540;
+        mPrevReinforceType = mReinforceType;
     }
-    if (mUnk154C != mUnk1550) {
+    if (mGimmickOffToggle != mPrevGimmickOffToggle) {
         for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
             if (gimmick->mId == 1092) {
                 gmk::ScriptParam param;
                 gimmick->ScriptTrigger(&param);
             }
         }
-        mUnk1550 = mUnk154C;
+        mPrevGimmickOffToggle = mGimmickOffToggle;
     }
-    if (mUnk1554 != mUnk1558) {
-        if (mUnk1554 == 1) {
-            BreakPillar(mUnk15E4);
-        } else if (mUnk1554 == 2) {
-            RepairPillars(mUnk15E4);
+    if (mPillarCommand != mPrevPillarCommand) {
+        if (mPillarCommand == 1) {
+            BreakPillar(mAppearPointIndex);
+        } else if (mPillarCommand == 2) {
+            RepairPillars(mAppearPointIndex);
         }
-        mUnk1558 = mUnk1554;
+        mPrevPillarCommand = mPillarCommand;
     }
     if (!mUnk12A7_04) {
         if (mAIData.mTarget == 0) {
             mAIData.mTarget = PlayerManager::instance_->GetCharaTop();
         }
-        if (IsUnkD() && mActionMode != 0 && mUnk14DC != 3 && !vfunc60()) {
+        if (IsUnkD() && mActionMode != 0 && mBattleState != 3 && !vfunc60()) {
             SetActionMode(0);
         }
-        if (mUnk164C == 0 && mUnk1648 > 3) {
-            mUnk164C = 1;
+        if (mSkill625Used == 0 && mReinforceCount > 3) {
+            mSkill625Used = 1;
             Battle::ApplyResult result;
             Battle::ApplySkillChara(&result, db::GetSkill(625), this, this, 0, Battle::gNullFactor, 0, 0);
         }
@@ -410,19 +410,19 @@ void Em302KrakenMp::LoopExecute() {
     } else if (mActionMode == 2) {
         vfunc57();
     }
-    mAIData.mUnkC0 = mUnk14DC != 3;
-    if (mUnk14DC == 3) {
+    mAIData.mUnkC0 = mBattleState != 3;
+    if (mBattleState == 3) {
         mUnk54C |= 0x2000;
     } else {
         mUnk54C &= ~0x2000;
     }
-    mUnk14FC++;
+    mBattleTimer++;
     fn_8014C540();
     Update();
 }
 
 void Em302KrakenMp::Draw() {
-    if (mUnk151C == 0) {
+    if (mHidden == 0) {
         DrawRegister();
     }
 }
@@ -465,7 +465,7 @@ void Em302KrakenMp::SetActionMode(int mode) {
 void Em302KrakenMp::vfunc63() {
     if (mAIData.mUnkC0 == 0 || mAIData.mTarget == 0) {
         SetControlMode(3);
-        if (!IsUnkI() && mUnk14DC != 1) {
+        if (!IsUnkI() && mBattleState != 1) {
             fn_802E03F0();
         }
         if (mActionMode == 7) {
@@ -474,13 +474,13 @@ void Em302KrakenMp::vfunc63() {
             vfunc57();
         }
     } else {
-        if (mUnk15B0 > 0) {
-            mUnk15B0--;
-            if (mUnk15B0 == 0) {
-                mUnk154C = !mUnk154C;
+        if (mGimmickOffTimer > 0) {
+            mGimmickOffTimer--;
+            if (mGimmickOffTimer == 0) {
+                mGimmickOffToggle = !mGimmickOffToggle;
             }
         }
-        mUnk14E8++;
+        mActionTimer++;
         switch (mActionMode) {
         case 6:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -499,10 +499,10 @@ void Em302KrakenMp::vfunc63() {
                 mModel.mMotionSets[0].mUnk20 = 1.0f;
                 mModel.SetMotionSpeed(0, 1.0f);
                 mModel.SetMotion(0, 0x146, 0.0f, 1, 0, 0.1f, 1);
-            } else if (mUnk14E8 < 20) {
+            } else if (mActionTimer < 20) {
                 // The game computes a value here and does not use it. Its 15.0f is known only from the constant order.
-                float height = mUnk14E8 / 20.0f * 15.0f;
-            } else if (mUnk14E8 >= 45) {
+                float height = mActionTimer / 20.0f * 15.0f;
+            } else if (mActionTimer >= 45) {
                 fn_802E1624();
             }
             break;
@@ -520,13 +520,13 @@ void Em302KrakenMp::vfunc63() {
             break;
         }
     }
-    mUnk14F8++;
+    mSinceAttackTimer++;
 }
 
 void Em302KrakenMp::vfunc64() {}
 
 void Em302KrakenMp::Damaged(AttackInfo& info, int a) {
-    if (mUnk14DC == 3) {
+    if (mBattleState == 3) {
         info.mUnk64.mAmount = 0;
         info.mUnk88 = info.mSkill->mHitEffectType;
         info.mUnk84 = 1;
@@ -549,7 +549,7 @@ void Em302KrakenMp::Damaged(AttackInfo& info, int a) {
 }
 
 void Em302KrakenMp::DamagedSub(AttackInfo& info) {
-    if (IsUnkI() && !mUnk1650) {
+    if (IsUnkI() && !mDeathStarted) {
         fn_802E177C();
     }
 }
@@ -578,7 +578,7 @@ void Em302KrakenMp::UpdateCollision() {
 }
 
 bool Em302KrakenMp::GetWallSlashTarget(atn::Vector3& target) const {
-    if (mUnk14DC != 1) {
+    if (mBattleState != 1) {
         return false;
     }
     target = mDamageSpheres[0].mPosition + atn::Vector3(0.0f, 1.0f, 0.0f) * mColliCapsule.mShape.mRadius * 0.6f;
@@ -594,40 +594,40 @@ boost::function<void()> Em302KrakenMp::GetSpecialWallSlashFunc(CharaTask* chara)
 
 // Chooses the next attack; 0 when the state ends.
 int Em302KrakenMp::UpdateFight() {
-    if (mUnk14E4 > 300) {
+    if (mBattleStateTimer > 300) {
         SetState(3);
         return 0;
     }
-    if (mUnk14F8 > 0) {
+    if (mSinceAttackTimer > 0) {
         StartShades();
-        mUnk14F8 = 0;
-        mUnk14F4++;
+        mSinceAttackTimer = 0;
+        mAttackCount++;
     }
     return 1;
 }
 
 void Em302KrakenMp::fn_802E03F0() {
-    switch (mUnk14DC) {
+    switch (mBattleState) {
     case 0:
-        if (mUnk14E4 == 0) {
+        if (mBattleStateTimer == 0) {
             if (!mAppearPoint.empty()) {
-                mUnk15E4++;
-                if ((int)mAppearPoint.size() <= mUnk15E4) {
-                    mUnk15E4 = 0;
+                mAppearPointIndex++;
+                if ((int)mAppearPoint.size() <= mAppearPointIndex) {
+                    mAppearPointIndex = 0;
                 }
-                mUnk15E0 = mAppearPoint[mUnk15E4];
+                mCurrentAppearPoint = mAppearPoint[mAppearPointIndex];
                 UpdatePosition();
             }
             fn_802E10D8(0);
         }
-        if (mUnk14E4 == 1) {
+        if (mBattleStateTimer == 1) {
             SetState(4);
-            mUnk14F8 = 0;
+            mSinceAttackTimer = 0;
             return;
         }
         break;
     case 1:
-        if (mUnk153C != 0 || mUnk14F4 >= 5) {
+        if (mEndBattleState != 0 || mAttackCount >= 5) {
             SetState(3);
             SelectReinforce();
             return;
@@ -637,10 +637,10 @@ void Em302KrakenMp::fn_802E03F0() {
         }
         break;
     case 2:
-        if (mUnk14E4 == 0) {
+        if (mBattleStateTimer == 0) {
             fn_802E1290();
         }
-        if (mUnk14E4 == 1) {
+        if (mBattleStateTimer == 1) {
             SelectReinforce();
             SetState(3);
             return;
@@ -648,7 +648,7 @@ void Em302KrakenMp::fn_802E03F0() {
         break;
     case 3:
         if (GetFootCount() <= 0) {
-            mUnk15E0 = 0;
+            mCurrentAppearPoint = 0;
             SetState(0);
             return;
         }
@@ -657,31 +657,31 @@ void Em302KrakenMp::fn_802E03F0() {
         }
         break;
     case 4:
-        if (mUnk14E4 == 0 && mUnk14E0 == 3) {
+        if (mBattleStateTimer == 0 && mPrevBattleState == 3) {
             fn_802E10D8(1);
         }
-        if (mUnk14E4 == 1) {
+        if (mBattleStateTimer == 1) {
             GameTask::instance_->SetLocalFlag(204, 1);
             fn_802E1414();
         }
-        if (mUnk14E4 == 2) {
+        if (mBattleStateTimer == 2) {
             if (mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.4f) {
-                mUnk1540 = mUnk1548;
-                mUnk1548 = 3;
+                mReinforceType = mNextReinforceType;
+                mNextReinforceType = 3;
             }
             SetState(1);
-            mUnk14F8 = 0;
-            mUnk14F4 = 0;
-            mUnk153C = 0;
+            mSinceAttackTimer = 0;
+            mAttackCount = 0;
+            mEndBattleState = 0;
             return;
         }
         break;
     }
-    mUnk14E4++;
+    mBattleStateTimer++;
 }
 
 int Em302KrakenMp::fn_802E0890() {
-    if (mUnk14E4 == 0) {
+    if (mBattleStateTimer == 0) {
         fn_802E1290();
         return 1;
     }
@@ -692,10 +692,10 @@ int Em302KrakenMp::fn_802E0890() {
         }
     }
     if (count <= 0) {
-        mUnk14E4 += 4;
+        mBattleStateTimer += 4;
     }
-    if (mUnk14E4 > 900) {
-        mUnk15E0 = 0;
+    if (mBattleStateTimer > 900) {
+        mCurrentAppearPoint = 0;
         SetState(0);
         return 0;
     }
@@ -704,74 +704,74 @@ int Em302KrakenMp::fn_802E0890() {
 
 void Em302KrakenMp::fn_802E094C() {
     const db::Skill* skill = db::GetSkill(mShadesSkillId);
-    if (mUnk14E8 > 120) {
+    if (mActionTimer > 120) {
         EndAction();
     }
-    if (mUnk14E8 == 15) {
-        mUnk1504 = mAIData.mTarget->mPosition;
-        mUnk1504.y += 0.1f;
-        atn::Vector3 end = mUnk1504;
+    if (mActionTimer == 15) {
+        mAttackPosition = mAIData.mTarget->mPosition;
+        mAttackPosition.y += 0.1f;
+        atn::Vector3 end = mAttackPosition;
         end.y -= 100.0f;
         atn::ColliEntry entry;
-        if (lbl_8087EE98->FindSegmentHit(&entry, mUnk1504, end, 0, &mAIData.mTarget->mColliCapsule, 0)) {
-            mUnk1504 = entry.mPosition;
+        if (lbl_8087EE98->FindSegmentHit(&entry, mAttackPosition, end, 0, &mAIData.mTarget->mColliCapsule, 0)) {
+            mAttackPosition = entry.mPosition;
         }
-        mUnk1504.x += 0.3f;
-        mUnk1504.z += 0.3f;
+        mAttackPosition.x += 0.3f;
+        mAttackPosition.z += 0.3f;
         for (int i = 0; i < EFFECT_OFFSET_COUNT; i++) {
-            BattleTask::Order()->Explode(this, db::GetSkill(1814), 0, mUnk1504 + sEffectOffsets[i], mRotation, 0.0f, 0,
+            BattleTask::Order()->Explode(this, db::GetSkill(1814), 0, mAttackPosition + sEffectOffsets[i], mRotation, 0.0f, 0,
                                            30, -1, -1, 1.0f);
             atn::eff::nbEffGroup(this, 500);
-            atn::EffectManager::instance_->PlayEfp(mUnk152C, mUnk1504, atn::constant::VEC3_ZERO, 1.0f);
+            atn::EffectManager::instance_->PlayEfp(mBu023Efp, mAttackPosition, atn::constant::VEC3_ZERO, 1.0f);
         }
     }
-    if (mUnk14E8 == 30) {
+    if (mActionTimer == 30) {
         atn::EffectManager::instance_->GroupClear(this, 500, 1);
     }
-    if (mUnk14E8 == 65) {
+    if (mActionTimer == 65) {
         for (int i = 0; i < EFFECT_OFFSET_COUNT; i++) {
-            BattleTask::instance_->Explode(this, skill, mUnk590, mUnk1504 + sEffectOffsets[i], mRotation, 0.0f, 0, 30, -1,
+            BattleTask::instance_->Explode(this, skill, mUnk590, mAttackPosition + sEffectOffsets[i], mRotation, 0.0f, 0, 30, -1,
                                            -1, 1.0f);
         }
-        atn::SE::Play("SE_EM301_002", mUnk1504, 1.0f, 0, -1);
+        atn::SE::Play("SE_EM301_002", mAttackPosition, 1.0f, 0, -1);
     }
 }
 
 void Em302KrakenMp::fn_802E0C60() {
-    if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) && mUnk14E8 > 180) {
+    if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) && mActionTimer > 180) {
         EndAction();
     }
-    if (mUnk14E8 == 20) {
+    if (mActionTimer == 20) {
         GameTask::instance_->SetShake(120, 1.0f, 1.0f);
         for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
             if (gimmick->mId == 1092) {
                 gmk::ScriptParam param(2);
                 gimmick->ScriptTrigger(&param);
-                mUnk15B0 = 300;
+                mGimmickOffTimer = 300;
             }
         }
     }
-    if (mUnk14E8 >= 100 && mUnk14E8 < 115) {
+    if (mActionTimer >= 100 && mActionTimer < 115) {
         const db::Skill* skill = db::GetSkill(mLaserSkillId);
         BattleTask::instance_->Explode(this, skill, mUnk590, mExplodeCenter, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
         atn::Vector3 position(1530.0f, 20.0f, -1760.0f);
         BattleTask::instance_->Explode(this, skill, mUnk590, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
         position.Set(1400.0f, 20.0f, -1810.0f);
         BattleTask::instance_->Explode(this, skill, mUnk590, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
-        mUnk1554 = 2;
+        mPillarCommand = 2;
     }
 }
 
 void Em302KrakenMp::fn_802E0EC8() {
-    if (mUnk14E8 == 50) {
+    if (mActionTimer == 50) {
         atn::SE::Play("SE_EM302_019", mUnk614.mCenter, 1.0f, 0, -1);
     }
     if (mModel.GetMotionNo(0) == 0x14D) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            mUnk153C = 1;
+            mEndBattleState = 1;
             EndAction();
         }
-    } else if (mUnk14E8 > 45) {
+    } else if (mActionTimer > 45) {
         StopCharge();
         mModel.mUnk34C = 1;
         mModel.mMotionSets[0].mUnk20 = 1.0f;
@@ -781,8 +781,8 @@ void Em302KrakenMp::fn_802E0EC8() {
 }
 
 void Em302KrakenMp::vfunc57() {
-    mUnk1654--;
-    if (mModel.GetMotionFrame(0) <= 0.0f || mUnk1654 < 0) {
+    mDeathTimer--;
+    if (mModel.GetMotionFrame(0) <= 0.0f || mDeathTimer < 0) {
         mUnk12A4_02 = 1;
         mColliCapsule.ClearFlags(1);
         fn_800EE360();
@@ -795,13 +795,13 @@ void Em302KrakenMp::fn_802E10D8(int type) {
     ResetAction();
     mActionMode = 6;
     SetControlMode(3);
-    mUnk1538 = type;
+    mAppearType = type;
     PlayModelEfp();
-    mUnk151C = 0;
+    mHidden = 0;
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
-    switch (mUnk1538) {
+    switch (mAppearType) {
     case 0:
         mModel.SetMotion(0, 0x2B, 0.0f, 0, 0, 0.1f, 1);
         break;
@@ -809,10 +809,10 @@ void Em302KrakenMp::fn_802E10D8(int type) {
         mModel.SetMotion(0, 0x2D, 0.0f, 0, 0, 0.1f, 1);
         break;
     }
-    mUnk15A0 = atn::constant::VEC3_ZERO;
+    mPositionOffset = atn::constant::VEC3_ZERO;
     atn::Vector3 position = mPosition + atn::Vector3(0.0f, 70.0f, 0.0f);
     atn::eff::nbEffGroup(0, 0);
-    atn::EffectManager::instance_->PlayEfp(mUnk1520, position, atn::constant::VEC3_ZERO, 1.0f);
+    atn::EffectManager::instance_->PlayEfp(mBu022Efp, position, atn::constant::VEC3_ZERO, 1.0f);
     if (lbl_8087F610 != 0) {
         lbl_8087F610->fn_804DA490(0);
     }
@@ -830,8 +830,8 @@ void Em302KrakenMp::fn_802E1290() {
     atn::SE::Play("SE_EM302_014", mUnk614.mCenter, 1.0f, 0, -1);
     atn::Vector3 position = mPosition + atn::Vector3(0.0f, 70.0f, 0.0f);
     atn::eff::nbEffGroup(0, 0);
-    atn::EffectManager::instance_->PlayEfp(mUnk152C, position, atn::constant::VEC3_ZERO, 1.0f);
-    if (mUnk14FC >= 150 && lbl_8087F610 != 0) {
+    atn::EffectManager::instance_->PlayEfp(mBu023Efp, position, atn::constant::VEC3_ZERO, 1.0f);
+    if (mBattleTimer >= 150 && lbl_8087F610 != 0) {
         lbl_8087F610->fn_804DA490(1);
     }
 }
@@ -844,12 +844,12 @@ void Em302KrakenMp::fn_802E1414() {
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x145, 0.0f, 0, 0, 0.1f, 1);
-    mUnk1560 = atn::SE::Play("SE_EM302_011", mUnk614.mCenter, 1.0f, 0, -1);
+    mChargeSound = atn::SE::Play("SE_EM302_011", mUnk614.mCenter, 1.0f, 0, -1);
     atn::eff::nbEffGroup(this, 100);
-    atn::EffectManager::instance_->PlayEfp(mUnk1564, &mModel, 1.0f);
+    atn::EffectManager::instance_->PlayEfp(mBs028Efp, &mModel, 1.0f);
     atn::eff::nbEffGroup(this, 101);
     atn::EffectManager::instance_->PlayEfp(mAngerEfp, &mModel, 1.0f);
-    mUnk15A0 = atn::constant::VEC3_ZERO;
+    mPositionOffset = atn::constant::VEC3_ZERO;
     wchar_t text[256];
     memset(text, 0, sizeof(text));
     const wchar_t* format = lbl_8087F1E4->GetText(155);
@@ -866,15 +866,15 @@ void Em302KrakenMp::fn_802E1624() {
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x147, 0.0f, 0, 0, 0.1f, 1);
     atn::SE::Play("SE_EM302_012", mUnk614.mCenter, 1.0f, 0, -1);
-    mUnk1560.Stop(0, 0);
+    mChargeSound.Stop(0, 0);
     atn::EffectManager::instance_->GroupClear(this, 100, 1);
     atn::eff::nbEffGroup(0, 0);
-    atn::EffectManager::instance_->PlayEfp(mUnk1570, &mModel, 1.0f);
-    mUnk1554 = 1;
+    atn::EffectManager::instance_->PlayEfp(mBs029aEfp, &mModel, 1.0f);
+    mPillarCommand = 1;
 }
 
 void Em302KrakenMp::fn_802E177C() {
-    mUnk1650 = true;
+    mDeathStarted = true;
     ResetAction();
     ClearConditionEffect();
     fn_80178A6C();
@@ -889,14 +889,14 @@ void Em302KrakenMp::fn_802E177C() {
     mModel.SetMotionSpeed(0, -0.5f);
     mModel.SetMotion(0, 0x2E, 0.0f, 0, 0, 0.1f, 1);
     mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0));
-    mUnk1654 = (int)mModel.GetMotionEndFrame(0) + 30;
+    mDeathTimer = (int)mModel.GetMotionEndFrame(0) + 30;
     for (unsigned int i = 0; i < mFootChara.size(); i++) {
         Em303KrakenFootMp* foot = mFootChara[i];
         foot->SetDead();
         foot->fn_802E8084(3);
     }
     atn::eff::nbEffGroup(0, 0);
-    atn::EffectManager::instance_->PlayEfp(mUnk15CC, &mModel, 1.0f);
+    atn::EffectManager::instance_->PlayEfp(mBd005Efp, &mModel, 1.0f);
     StopCharge();
     if (GameTask::instance_ != 0 && GameTask::instance_->IsBattle() && mType == 2) {
         BattleTask::instance_->AddLogEvent(6, this, 0, 0);
@@ -906,7 +906,7 @@ void Em302KrakenMp::fn_802E177C() {
 }
 
 void Em302KrakenMp::fn_802E1A0C() {
-    atn::MindowsFolder* folder = mUnk1658.CreateFolder("Em302KrakenMp");
+    atn::MindowsFolder* folder = mMindows.CreateFolder("Em302KrakenMp");
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
 }
 
@@ -914,22 +914,22 @@ void Em302KrakenMp::GetSyncState(SyncState* state) {
     KrakenSyncState* kraken = static_cast<KrakenSyncState*>(state);
     kraken->mActionMode = mActionMode;
     kraken->mActionState = mAction.mState;
-    kraken->mUnk08 = mUnk151C;
-    kraken->mUnk0C = mUnk14DC;
-    kraken->mUnk0D = mUnk1540;
-    kraken->mUnk0E = mUnk154C;
-    kraken->mUnk0F = mUnk1554;
-    kraken->mUnk0A = mUnk15E4;
+    kraken->mHidden = mHidden;
+    kraken->mBattleState = mBattleState;
+    kraken->mReinforceType = mReinforceType;
+    kraken->mGimmickOffToggle = mGimmickOffToggle;
+    kraken->mPillarCommand = mPillarCommand;
+    kraken->mAppearPointIndex = mAppearPointIndex;
 }
 
 void Em302KrakenMp::SetSyncState(const SyncState* state) {
     const KrakenSyncState* kraken = static_cast<const KrakenSyncState*>(state);
     if (kraken->mActionMode == 10 && mActionMode != 10) {
         atn::eff::nbEffGroup(0, 0);
-        atn::EffectManager::instance_->PlayEfp(mUnk1570, &mModel, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(mBs029aEfp, &mModel, 1.0f);
         GameTask::instance_->SetShake(140, 1.0f, 1.0f);
     }
-    if (kraken->mActionMode == 2 && !mUnk1650) {
+    if (kraken->mActionMode == 2 && !mDeathStarted) {
         SetDead();
         fn_802E177C();
         return;
@@ -937,15 +937,15 @@ void Em302KrakenMp::SetSyncState(const SyncState* state) {
     if (kraken->mActionMode == 6 && mActionMode != 6 && lbl_8087F610 != 0) {
         lbl_8087F610->fn_804DA490(0);
     }
-    if (kraken->mActionMode == 7 && mActionMode != 7 && mUnk14FC >= 150 && lbl_8087F610 != 0) {
+    if (kraken->mActionMode == 7 && mActionMode != 7 && mBattleTimer >= 150 && lbl_8087F610 != 0) {
         lbl_8087F610->fn_804DA490(1);
     }
     mActionMode = kraken->mActionMode;
     mAction.mState = kraken->mActionState;
-    mUnk151C = kraken->mUnk08;
-    mUnk14DC = kraken->mUnk0C;
-    mUnk1540 = kraken->mUnk0D;
-    mUnk154C = kraken->mUnk0E;
-    mUnk1554 = kraken->mUnk0F;
-    mUnk15E4 = kraken->mUnk0A;
+    mHidden = kraken->mHidden;
+    mBattleState = kraken->mBattleState;
+    mReinforceType = kraken->mReinforceType;
+    mGimmickOffToggle = kraken->mGimmickOffToggle;
+    mPillarCommand = kraken->mPillarCommand;
+    mAppearPointIndex = kraken->mAppearPointIndex;
 }

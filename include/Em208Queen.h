@@ -15,6 +15,8 @@ class GimmickCommon;
 
 // sizeof 0x1558 (operator new before 0x805A5848). Constructor 0x802C7BE4, destructor 0x802C7CBC, vtable 0x80786860.
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class Em208Queen : public EnemyTask {
 public:
     Em208Queen(atn::Task* parent, int charaId);
@@ -49,30 +51,30 @@ public:
     void fn_802CC834(atn::Vector3 position, int damage, float distance, float angle);
     bool fn_802CCA0C() const;                                                     // 0x802CCA0C, is it eating
 
-    CharaTask* mUnk14B0;            // +0x14B0, target
-    CharaTask* mUnk14B4;            // +0x14B4, target of the frame before
-    int mUnk14B8;                   // +0x14B8, step of the action
-    int mUnk14BC;                   // +0x14BC, frames since the start of the action
-    int mUnk14C0;                   // +0x14C0, 1 while it is hungry
-    int mUnk14C4;                   // +0x14C4, times that the HP fell below a limit (0x802C89B4)
-    int mUnk14C8;                   // +0x14C8, 1 when the HP fell below a limit
+    CharaTask* mTarget;             // +0x14B0, target
+    CharaTask* mPrevTarget;         // +0x14B4, target of the frame before
+    int mActionState;               // +0x14B8, step of the action
+    int mActionTimer;               // +0x14BC, frames since the start of the action
+    int mHungry;                    // +0x14C0, 1 while it is hungry
+    int mHpLimitCount;              // +0x14C4, times that the HP fell below a limit (0x802C89B4)
+    int mHpLimitReached;            // +0x14C8, 1 when the HP fell below a limit
     float mNowHungryRate;           // +0x14CC, debug label "NowHungryRate"
-    CharaTask* mUnk14D0;            // +0x14D0, the character in its mouth
-    int mUnk14D4;                   // +0x14D4, 1 if that character carried a cannonball (0x802CAE4C)
-    GimmickCommon* mUnk14D8;        // +0x14D8, the gimmick in its mouth
-    atn::Matrix3x4 mUnk14DC;        // +0x14DC, place of the mouth
-    int mUnk150C;                   // +0x150C, tackles that are left
-    int mUnk1510;                   // +0x1510, id of the point that the tackle goes to, -1: none
+    CharaTask* mMouthChara;         // +0x14D0, the character in its mouth
+    int mHasCannonball;             // +0x14D4, 1 if that character carried a cannonball (0x802CAE4C)
+    GimmickCommon* mMouthGimmick;   // +0x14D8, the gimmick in its mouth
+    atn::Matrix3x4 mMouthMatrix;    // +0x14DC, place of the mouth
+    int mTackleCount;               // +0x150C, tackles that are left
+    int mTacklePointId;             // +0x1510, id of the point that the tackle goes to, -1: none
     int mUnk1514;                   // +0x1514, 0x802C7C64
-    int mUnk1518;                   // +0x1518, action after the tackle
-    atn::Vector3 mUnk151C;          // +0x151C, end of the tackle
-    int mUnk1528;                   // +0x1528, jumps since the last tackle
-    int mUnk152C;                   // +0x152C, the most jumps in a row
-    atn::Vector3 mUnk1530;          // +0x1530, move of the jump in one frame
-    int mUnk153C;                   // +0x153C, 0: the jump ignores the walls
-    atn::D2A_Task* mUnk1540;        // +0x1540, "ui_point_slash"
+    int mAfterTackleAction;         // +0x1518, action after the tackle
+    atn::Vector3 mTackleGoal;       // +0x151C, end of the tackle
+    int mJumpCount;                 // +0x1528, jumps since the last tackle
+    int mJumpCountMax;              // +0x152C, the most jumps in a row
+    atn::Vector3 mJumpMove;         // +0x1530, move of the jump in one frame
+    int mJumpCheckWall;             // +0x153C, 0: the jump ignores the walls
+    atn::D2A_Task* mUiPointSlash;   // +0x1540, "ui_point_slash"
     int mUnk1544;                   // +0x1544, 0x802C87F0
-    atn::MindowsScopePtr mUnk1548;  // +0x1548, destroyed at 0x802C7D00
+    atn::MindowsScopePtr mMindows;  // +0x1548, destroyed at 0x802C7D00
     int mDebugDisp;                 // +0x154C, debug label "DebugDisp"
     float mHungryJump;              // +0x1550, debug label "Hungry_Jump"
     float mHungryTackle;            // +0x1554, debug label "Hungry_Tackle"

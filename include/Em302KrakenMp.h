@@ -26,16 +26,18 @@ struct KrakenFootMpOrder {
 // Em302Kraken for the online battles. sizeof 0x1660 (operator new before 0x805A5AEC). Constructor 0x802DDDB8,
 // destructor 0x802E1DF0, vtable 0x80786F9C. Members with a real name have the name of the line in
 // db_em302_00_00.csv that sets them (0x802DE27C). The names of the methods without a slot are descriptive or neutral.
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class Em302KrakenMp : public SpecialEnemyBase {
 public:
     // Written by slot 66 and read by slot 67, sizeof 0x10. The name is descriptive.
     struct KrakenSyncState : public SyncState {
-        short mUnk08;        // +0x08, mUnk151C
-        short mUnk0A;        // +0x0A, mUnk15E4
-        signed char mUnk0C;  // +0x0C, mUnk14DC
-        signed char mUnk0D;  // +0x0D, mUnk1540
-        signed char mUnk0E;  // +0x0E, mUnk154C
-        signed char mUnk0F;  // +0x0F, mUnk1554
+        short mHidden;                  // +0x08, mHidden
+        short mAppearPointIndex;        // +0x0A, mAppearPointIndex
+        signed char mBattleState;       // +0x0C, mBattleState
+        signed char mReinforceType;     // +0x0D, mReinforceType
+        signed char mGimmickOffToggle;  // +0x0E, mGimmickOffToggle
+        signed char mPillarCommand;     // +0x0F, mPillarCommand
     };
 
     // Only cleared and destroyed; the real type is unknown.
@@ -77,7 +79,7 @@ public:
     virtual void GetSyncState(SyncState* state);          // slot 66 0x802E1A88
     virtual void SetSyncState(const SyncState* state);    // slot 67 0x802E1ACC
 
-    void fn_802E03F0();          // carries out mUnk14DC
+    void fn_802E03F0();          // carries out mBattleState
     int fn_802E0890();           // waits while it is hidden; 0 when the state ends
     void fn_802E094C();          // action 8: attacks the place of the target
     void fn_802E0C60();          // action 10: fires the laser
@@ -106,49 +108,49 @@ public:
     GimmickCommon* BreakPillar(int no);
     void RepairPillars(int no);
 
-    int mUnk14D4;                      // +0x14D4, step of Query
+    int mQueryStep;                    // +0x14D4, step of Query
     unsigned char mUnk14D8[0x4];       // +0x14D8, unknown
-    int mUnk14DC;                      // +0x14DC, state: 0 = appears, 1 = fights, 2 = disappears, 3 = hidden, 4 = laser
-    int mUnk14E0;                      // +0x14E0, previous state
-    int mUnk14E4;                      // +0x14E4, frames in this state
-    int mUnk14E8;                      // +0x14E8, frames in this action
+    int mBattleState;                  // +0x14DC, state: 0 = appears, 1 = fights, 2 = disappears, 3 = hidden, 4 = laser
+    int mPrevBattleState;              // +0x14E0, previous state
+    int mBattleStateTimer;             // +0x14E4, frames in this state
+    int mActionTimer;                  // +0x14E8, frames in this action
     int mUnk14EC;                      // +0x14EC, only cleared
     float mPosYOffset;                 // +0x14F0
-    int mUnk14F4;                      // +0x14F4, number of times action 8 was started
-    int mUnk14F8;                      // +0x14F8, frames since the last attack
-    int mUnk14FC;                      // +0x14FC, frames since the start
+    int mAttackCount;                  // +0x14F4, number of times action 8 was started
+    int mSinceAttackTimer;             // +0x14F8, frames since the last attack
+    int mBattleTimer;                  // +0x14FC, frames since the start
     int mShadesSkillId;                // +0x1500
-    atn::Vector3 mUnk1504;             // +0x1504, place of the attack of action 8
-    atn::EfpFile mUnk1510;             // +0x1510, ef_bs030c
-    int mUnk151C;                      // +0x151C, 1 = not drawn
-    atn::EfpFile mUnk1520;             // +0x1520, ef_bu022
-    atn::EfpFile mUnk152C;             // +0x152C, ef_bu023
-    int mUnk1538;                      // +0x1538, how it appears, 0 or 1 (0x802E10D8)
-    int mUnk153C;                      // +0x153C, 1 = the state ends
-    int mUnk1540;                      // +0x1540, enemies to call, 1 to 4 (0x802DEE28)
-    int mUnk1544;                      // +0x1544, mUnk1540 of the last frame
-    int mUnk1548;                      // +0x1548, next value of mUnk1540
-    int mUnk154C;                      // +0x154C, changes when the gimmicks 1092 are turned off
-    int mUnk1550;                      // +0x1550, mUnk154C of the last frame
-    int mUnk1554;                      // +0x1554, 1 = breaks a pillar, 2 = repairs the others
-    int mUnk1558;                      // +0x1558, mUnk1554 of the last frame
+    atn::Vector3 mAttackPosition;      // +0x1504, place of the attack of action 8
+    atn::EfpFile mBs030cEfp;           // +0x1510, ef_bs030c
+    int mHidden;                       // +0x151C, 1 = not drawn
+    atn::EfpFile mBu022Efp;            // +0x1520, ef_bu022
+    atn::EfpFile mBu023Efp;            // +0x152C, ef_bu023
+    int mAppearType;                   // +0x1538, how it appears, 0 or 1 (0x802E10D8)
+    int mEndBattleState;               // +0x153C, 1 = the state ends
+    int mReinforceType;                // +0x1540, enemies to call, 1 to 4 (0x802DEE28)
+    int mPrevReinforceType;            // +0x1544, mReinforceType of the last frame
+    int mNextReinforceType;            // +0x1548, next value of mReinforceType
+    int mGimmickOffToggle;             // +0x154C, changes when the gimmicks 1092 are turned off
+    int mPrevGimmickOffToggle;         // +0x1550, mGimmickOffToggle of the last frame
+    int mPillarCommand;                // +0x1554, 1 = breaks a pillar, 2 = repairs the others
+    int mPrevPillarCommand;            // +0x1558, mPillarCommand of the last frame
     int mLaserSkillId;                 // +0x155C
-    atn::SoundHandle mUnk1560;         // +0x1560, sound of the charge
-    atn::EfpFile mUnk1564;             // +0x1564, ef_bs028
-    atn::EfpFile mUnk1570;             // +0x1570, ef_bs029a
-    atn::EfpFile mUnk157C;             // +0x157C, ef_bs029c
+    atn::SoundHandle mChargeSound;     // +0x1560, sound of the charge
+    atn::EfpFile mBs028Efp;            // +0x1564, ef_bs028
+    atn::EfpFile mBs029aEfp;           // +0x1570, ef_bs029a
+    atn::EfpFile mBs029cEfp;           // +0x157C, ef_bs029c
     atn::EfpFile mAngerEfp;            // +0x1588
     std::vector<Unk1594> mUnk1594;     // +0x1594
-    atn::Vector3 mUnk15A0;             // +0x15A0, added to mPosition
+    atn::Vector3 mPositionOffset;      // +0x15A0, added to mPosition
     const gs::WarpPoint* mChargePoint;  // +0x15AC
-    int mUnk15B0;                      // +0x15B0, frames until the gimmicks 1092 are turned off
-    atn::Vector3 mExplodeCenter;       // +0x15B4
-    atn::EfpFile mUnk15C0;             // +0x15C0, never loaded
-    atn::EfpFile mUnk15CC;             // +0x15CC, ef_bd005
-    int mUnk15D8;                      // +0x15D8, 0x802DDEE8, only cleared
-    int mUnk15DC;                      // +0x15DC, 0x802DDEF0, only cleared
-    const gs::WarpPoint* mUnk15E0;     // +0x15E0, element of mAppearPoint where it is
-    int mUnk15E4;                      // +0x15E4, index in mAppearPoint and mPillarId
+    int mGimmickOffTimer;                      // +0x15B0, frames until the gimmicks 1092 are turned off
+    atn::Vector3 mExplodeCenter;               // +0x15B4
+    atn::EfpFile mUnk15C0;                     // +0x15C0, never loaded
+    atn::EfpFile mBd005Efp;                    // +0x15CC, ef_bd005
+    int mUnk15D8;                              // +0x15D8, 0x802DDEE8, only cleared
+    int mUnk15DC;                              // +0x15DC, 0x802DDEF0, only cleared
+    const gs::WarpPoint* mCurrentAppearPoint;  // +0x15E0, element of mAppearPoint where it is
+    int mAppearPointIndex;                     // +0x15E4, index in mAppearPoint and mPillarId
     std::vector<const gs::WarpPoint*> mAppearPoint;     // +0x15E8
     std::vector<int> mPillarId;        // +0x15F4
     unsigned char mUnk1600[0x8];       // +0x1600, unknown
@@ -156,14 +158,14 @@ public:
     std::vector<const gs::WarpPoint*> mReinforcePoint;  // +0x160C
     std::vector<CharaTask*> mReinforceChara;            // +0x1618
     std::vector<Em303KrakenFootMp*> mFootChara;         // +0x1624
-    atn::LH_Binary mUnk1630;           // +0x1630, text file with the values
+    atn::LH_Binary mParamFile;         // +0x1630, text file with the values
     std::vector<KrakenFootMpOrder> mActCommand;  // +0x1638
     int mUnk1644;                      // +0x1644, 0x802DE220, only cleared
-    int mUnk1648;                      // +0x1648, number of times it called enemies
-    int mUnk164C;                      // +0x164C, 1 = it has used the skill 625
-    bool mUnk1650;                     // +0x1650, the death was started
-    int mUnk1654;                      // +0x1654, frames until the end of the death
-    atn::MindowsScopePtr mUnk1658;     // +0x1658
+    int mReinforceCount;               // +0x1648, number of times it called enemies
+    int mSkill625Used;                 // +0x164C, 1 = it has used the skill 625
+    bool mDeathStarted;                // +0x1650, the death was started
+    int mDeathTimer;                   // +0x1654, frames until the end of the death
+    atn::MindowsScopePtr mMindows;     // +0x1658
     int mDebugDisp;                    // +0x165C, debug label "DebugDisp"
 };
 

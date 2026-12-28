@@ -17,6 +17,8 @@ struct NpcSetPoint;
 
 // One foot of the kraken. sizeof 0x1510 (operator new before 0x805A5AB8). Constructor 0x802E211C, destructor 0x802E2270, vtable 0x80787160.
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class Em303KrakenFoot : public EnemyTask {
 public:
     Em303KrakenFoot(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -34,7 +36,7 @@ public:
     // Names unknown.
     bool fn_802E2328() const;               // is it dead or not taking part in an attack of the kraken
     float fn_802E2360();                    // shake of the camera, by the distance to the player
-    void fn_802E2468(Em302Kraken* kraken);  // stores mUnk1504
+    void fn_802E2468(Em302Kraken* kraken);  // stores mKraken
     void fn_802E2640(const char* str, unsigned int len);  // reads the csv file
     void fn_802E3604();                     // selects the target
     void fn_802E37DC();                     // moves
@@ -60,26 +62,26 @@ public:
     PlayerTask* GetNearestPlayer();
     bool CanCatch(CharaTask* target);
 
-    atn::LH_Binary mUnk14B0;        // +0x14B0, constructed at 0x802E215C
-    int mUnk14B8;                   // +0x14B8, 0x802E2180
-    int mUnk14BC;                   // +0x14BC, 0x802E2184, frames in this mode
-    int mUnk14C0;                   // +0x14C0, 0x802E2188, step of an attack that the kraken orders (0x802E3B24)
-    int mUnk14C4;                   // +0x14C4, 0x802E3BA8, mode that the kraken orders
-    float mYOffset;                 // +0x14C8, "YOffset" in the csv file
-    CharaTask* mUnk14CC;            // +0x14CC, 0x802E2190
-    CharaTask* mUnk14D0;            // +0x14D0, 0x802E2194, caught character
-    atn::Matrix3x4* mUnk14D4;       // +0x14D4, 0x802E25EC, matrix of "catch_point"
-    const db::Skill* mSwingSkill;   // +0x14D8, "SwingSkillId"
-    const db::Skill* mPoundSkill;   // +0x14DC, "PoundSkillId"
-    int mHoldDamageInterval;        // +0x14E0, "HoldDamageInterval"
-    float mCatchDistance;           // +0x14E4, "CatchDistance"
+    atn::LH_Binary mParamFile;          // +0x14B0, constructed at 0x802E215C
+    int mUnk14B8;                       // +0x14B8, 0x802E2180
+    int mActionTimer;                   // +0x14BC, 0x802E2184, frames in this mode
+    int mActionState;                   // +0x14C0, 0x802E2188, step of an attack that the kraken orders (0x802E3B24)
+    int mOrderedActionMode;             // +0x14C4, 0x802E3BA8, mode that the kraken orders
+    float mYOffset;                     // +0x14C8, "YOffset" in the csv file
+    CharaTask* mTarget;                 // +0x14CC, 0x802E2190
+    CharaTask* mCaughtChara;            // +0x14D0, 0x802E2194, caught character
+    atn::Matrix3x4* mCatchPointMatrix;  // +0x14D4, 0x802E25EC, matrix of "catch_point"
+    const db::Skill* mSwingSkill;       // +0x14D8, "SwingSkillId"
+    const db::Skill* mPoundSkill;       // +0x14DC, "PoundSkillId"
+    int mHoldDamageInterval;            // +0x14E0, "HoldDamageInterval"
+    float mCatchDistance;               // +0x14E4, "CatchDistance"
     const gs::WarpPoint* mBasePoint;  // +0x14E8, "BasePoint"
     int mUnk14EC;                   // +0x14EC, 0x802E21AC, frames of mode 15
     int mCatchNotifyFlagKind;       // +0x14F0, "CatchNotifyFlag": 1 for a global flag, 0 for a local flag
     int mCatchNotifyFlag;           // +0x14F4, number of the flag
-    atn::EfpFile mUnk14F8;          // +0x14F8, constructed at 0x802E21B8
-    Em302Kraken* mUnk1504;          // +0x1504, stored by 0x802E2468
-    atn::MindowsScopePtr mUnk1508;  // +0x1508, destroyed at 0x802E22B8
+    atn::EfpFile mBd006Efp;         // +0x14F8, constructed at 0x802E21B8
+    Em302Kraken* mKraken;           // +0x1504, stored by 0x802E2468
+    atn::MindowsScopePtr mMindows;  // +0x1508, destroyed at 0x802E22B8
     int mDebugDisp;                 // +0x150C, debug label "DebugDisp"
 };
 

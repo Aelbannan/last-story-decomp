@@ -19,7 +19,7 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-static Em310Gargoyle::Unk1510 sBattles[3] = {
+static Em310Gargoyle::BattleParam sBattles[3] = {
     {901, 201, 204, 202, 209, 1001, 1002, 1003, 1004, 1005, {{1011, 1012}, {1021, 1022}, {1031, 1032}, {1041, 1042}}},
     {902, 202, 205, 203, 210, 1101, 1102, 1103, 1104, 1105, {{1111, 1112}, {1121, 1122}, {1131, 1132}, {1141, 1142}}},
     {903, 203, 206, 201, 211, 1201, 1202, 1203, 1204, 1205, {{1211, 1212}, {1221, 1222}, {1231, 1232}, {1241, 1242}}},
@@ -27,24 +27,24 @@ static Em310Gargoyle::Unk1510 sBattles[3] = {
 
 Em310Gargoyle::Em310Gargoyle(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId),
-      mUnk14B0(0),
+      mDiveState(0),
       mUnk14B4(0),
       mUnk14B8(0),
-      mUnk14C4(1.0f),
+      mFlySpeed(1.0f),
       mUnk14C8(0),
       mUnk14CC(0.0f),
-      mUnk14D0(0),
-      mUnk14D4(0),
+      mShootTimer(0),
+      mShotCount(0),
       mUnk14DC(0),
       mUnk14E0(0),
-      mUnk14E4(false),
+      mShooting(false),
       mUnk14EC(0),
       mUnk14F0(false),
       mUnk14F1(false),
       mUnk150D(true),
-      mUnk1588(0),
-      mUnk158C(0),
-      mUnk15D0(0.0f),
+      mRoutePoint(0),
+      mPrevRoutePoint(0),
+      mTilt(0.0f),
       mDamageCalcMode(2),
       mUnk15F0(false),
       mUnk15F1(false),
@@ -52,14 +52,14 @@ Em310Gargoyle::Em310Gargoyle(atn::Task* parent, const gs::NpcSetPoint* point)
       mBulletRotX(1.3f),
       mBulletRotY(0.5f) {
     const GameScene* scene = GameTask::instance_->mUnk10D8;
-    mUnk14C0 = point->mId - 901;
-    mUnk1510 = sBattles[mUnk14C0];
+    mBattleIndex = point->mId - 901;
+    mBattleParam = sBattles[mBattleIndex];
     for (int i = 0; i < 4; i++) {
-        mUnk1510.mUnk48[i] = scene->FindPoint(mUnk1510.mUnk28[i].mUnk04)->mPosition -
-                             scene->FindPoint(mUnk1510.mUnk28[i].mUnk00)->mPosition;
+        mBattleParam.mDiveDirections[i] = scene->FindPoint(mBattleParam.mDivePoints[i].mEnd)->mPosition -
+                             scene->FindPoint(mBattleParam.mDivePoints[i].mStart)->mPosition;
     }
     for (int i = 0; i < 3; i++) {
-        mUnk1500[i] = 0;
+        mRiders[i] = 0;
         mRide[i] = 0;
     }
     atn::Csv csv(point->mUserData, strlen(point->mUserData));
@@ -75,28 +75,28 @@ Em310Gargoyle::Em310Gargoyle(atn::Task* parent, const gs::NpcSetPoint* point)
         } else if (strncmp(cell, "ride3", 5) == 0) {
             mRide[2] = atn::atoi(cell + 6);
         } else if (strncmp(cell, "sp", 2) == 0) {
-            mUnk1510.mUnk14 = atn::atoi(cell + 3);
+            mBattleParam.mStartPointId = atn::atoi(cell + 3);
         } else if (strncmp(cell, "ep", 2) == 0) {
-            mUnk1510.mUnk18 = atn::atoi(cell + 3);
+            mBattleParam.mEndPointId = atn::atoi(cell + 3);
         }
     }
-    mUnk150C = false;
-    mUnk15D4.LoadRequest("ef_uc037.efp");
-    mUnk15F4.LoadRequest("ef_cm008.efp");
+    mRidersDropped = false;
+    mUc037Efp.LoadRequest("ef_uc037.efp");
+    mCm008Efp.LoadRequest("ef_cm008.efp");
 }
 
 Em310Gargoyle::~Em310Gargoyle() {}
 
 bool Em310Gargoyle::Query() {
-    if (!IsLoading() && !mUnk15D4.IsLoading() && !mUnk15F4.IsLoading()) {
+    if (!IsLoading() && !mUc037Efp.IsLoading() && !mCm008Efp.IsLoading()) {
         for (int i = 0; i < 3; i++) {
-            mUnk1500[i] = EnemyManager::instance_->FindByField58(mRide[i]);
+            mRiders[i] = EnemyManager::instance_->FindByField58(mRide[i]);
         }
         mStatus.mImmuneCondition |= 0x1C0;
         mStatus.mImmuneCondition |= 0x10000;
         mStatus.mImmuneCondition |= 0xC21D;
         mStatus.mImmuneCondition |= 0x3800000;
-        atn::MindowsFolder* folder = mUnk1600.CreateFolder("em310");
+        atn::MindowsFolder* folder = mMindows.CreateFolder("em310");
         folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
         folder->AddInt("DamageCalcMode", &mDamageCalcMode, 0, 2, 1, 0, 0);
         folder->AddFloat("BulletRotX", &mBulletRotX, -3.14f, 3.14f, 0.01f, 0, 0);
@@ -112,7 +112,7 @@ bool Em310Gargoyle::Query() {
 }
 
 void Em310Gargoyle::LoopExecute() {
-    if (!GameTask::instance_->GetLocalFlag(mUnk1510.mUnk04)) {
+    if (!GameTask::instance_->GetLocalFlag(mBattleParam.mAppearFlag)) {
         mAIData.mUnkC0 = 0;
         return;
     }
@@ -134,17 +134,17 @@ void Em310Gargoyle::LoopExecute() {
     mUnk14B4++;
     mStatus.ClearCondition(0x20);
     if (mUnk150D) {
-        if (mUnk1500[0] != 0) {
-            mUnk1500[0]->mAIData.mUnkC0 = 0;
-            mUnk1500[0]->Deactivate();
+        if (mRiders[0] != 0) {
+            mRiders[0]->mAIData.mUnkC0 = 0;
+            mRiders[0]->Deactivate();
         }
-        if (mUnk1500[1] != 0) {
-            mUnk1500[1]->mAIData.mUnkC0 = 0;
-            mUnk1500[1]->Deactivate();
+        if (mRiders[1] != 0) {
+            mRiders[1]->mAIData.mUnkC0 = 0;
+            mRiders[1]->Deactivate();
         }
-        if (mUnk1500[2] != 0) {
-            mUnk1500[2]->mAIData.mUnkC0 = 0;
-            mUnk1500[2]->Deactivate();
+        if (mRiders[2] != 0) {
+            mRiders[2]->mAIData.mUnkC0 = 0;
+            mRiders[2]->Deactivate();
         }
     }
     mAIData.mUnkC0 = 1;
@@ -165,34 +165,34 @@ void Em310Gargoyle::LoopExecute() {
     }
     Update();
 
-    int riders = GameTask::instance_->GetLocalFlag(mUnk1510.mUnk08);
+    int riders = GameTask::instance_->GetLocalFlag(mBattleParam.mRiderCountFlag);
     if (riders == 1) {
-        if (!mUnk150C && mUnk1500[1] != 0 && mUnk1500[2] != 0) {
-            mUnk1500[1]->mAIData.mUnkC0 = 0;
-            mUnk1500[1]->Deactivate();
-            mUnk1500[2]->mAIData.mUnkC0 = 0;
-            mUnk1500[2]->Deactivate();
-            mUnk1500[1]->mUnkF1C = mModel.GetNodeMatrix("seatpoint_LF");
-            mUnk1500[2]->mUnkF1C = mModel.GetNodeMatrix("seatpoint_RF");
+        if (!mRidersDropped && mRiders[1] != 0 && mRiders[2] != 0) {
+            mRiders[1]->mAIData.mUnkC0 = 0;
+            mRiders[1]->Deactivate();
+            mRiders[2]->mAIData.mUnkC0 = 0;
+            mRiders[2]->Deactivate();
+            mRiders[1]->mUnkF1C = mModel.GetNodeMatrix("seatpoint_LF");
+            mRiders[2]->mUnkF1C = mModel.GetNodeMatrix("seatpoint_RF");
             for (int i = 1; i <= 2; i++) {
-                mUnk1500[i]->mModel.SetMotion(0, 40, 0.0f, 1, 0, 0.1f, 1);
-                mUnk1500[i]->mModel.SetMotionSpeed(0, 0.0f);
-                mUnk1500[i]->mModel.mUnk34C = 1;
-                mUnk1500[i]->mModel.mMotionSets[0].mUnk20 = 1.0f;
-                mUnk1500[i]->mUnk12A7_08 = 1;
-                mUnk1500[i]->Update();
+                mRiders[i]->mModel.SetMotion(0, 40, 0.0f, 1, 0, 0.1f, 1);
+                mRiders[i]->mModel.SetMotionSpeed(0, 0.0f);
+                mRiders[i]->mModel.mUnk34C = 1;
+                mRiders[i]->mModel.mMotionSets[0].mUnk20 = 1.0f;
+                mRiders[i]->mUnk12A7_08 = 1;
+                mRiders[i]->Update();
             }
         }
     } else if (riders == 2) {
-        if (!mUnk150C && mUnk1500[0] != 0) {
-            mUnk1500[0]->mAIData.mUnkC0 = 0;
-            mUnk1500[0]->Deactivate();
-            mUnk1500[0]->mUnkF1C = mModel.GetNodeMatrix("seatpoint_RF");
-            mUnk1500[0]->mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
-            mUnk1500[0]->mModel.SetMotionSpeed(0, 0.0f);
-            mUnk1500[0]->mModel.mUnk34C = 1;
-            mUnk1500[0]->mModel.mMotionSets[0].mUnk20 = 1.0f;
-            mUnk1500[0]->Update();
+        if (!mRidersDropped && mRiders[0] != 0) {
+            mRiders[0]->mAIData.mUnkC0 = 0;
+            mRiders[0]->Deactivate();
+            mRiders[0]->mUnkF1C = mModel.GetNodeMatrix("seatpoint_RF");
+            mRiders[0]->mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
+            mRiders[0]->mModel.SetMotionSpeed(0, 0.0f);
+            mRiders[0]->mModel.mUnk34C = 1;
+            mRiders[0]->mModel.mMotionSets[0].mUnk20 = 1.0f;
+            mRiders[0]->Update();
         }
     }
 
@@ -210,19 +210,19 @@ void Em310Gargoyle::LoopExecute() {
 }
 
 void Em310Gargoyle::Draw() {
-    if (!GameTask::Order()->GetLocalFlag(mUnk1510.mUnk04)) {
+    if (!GameTask::Order()->GetLocalFlag(mBattleParam.mAppearFlag)) {
         return;
     }
     DrawRegister();
-    int riders = GameTask::Order()->GetLocalFlag(mUnk1510.mUnk08);
+    int riders = GameTask::Order()->GetLocalFlag(mBattleParam.mRiderCountFlag);
     if (riders == 1) {
-        if (!mUnk150C && mUnk1500[1] != 0 && mUnk1500[2] != 0) {
-            mUnk1500[1]->DrawRegister();
-            mUnk1500[2]->DrawRegister();
+        if (!mRidersDropped && mRiders[1] != 0 && mRiders[2] != 0) {
+            mRiders[1]->DrawRegister();
+            mRiders[2]->DrawRegister();
         }
     } else if (riders == 2) {
-        if (!mUnk150C && mUnk1500[0] != 0) {
-            mUnk1500[0]->DrawRegister();
+        if (!mRidersDropped && mRiders[0] != 0) {
+            mRiders[0]->DrawRegister();
         }
     }
     if (mDebugDisp) {
@@ -255,18 +255,18 @@ void Em310Gargoyle::Draw() {
             GameScene* scene = GameTask::Order()->GetScene();
             atn::Color color(0.0f, 0.0f, 0.0f, 0.0f);
             color.Set(0.25f * i, 0.25f * i, 0.25f * i, 1.0f);
-            atn::Vector3 rotation = atn::GetRotationFromDirection(mUnk1510.mUnk48[i]).GetNormalize();
+            atn::Vector3 rotation = atn::GetRotationFromDirection(mBattleParam.mDiveDirections[i]).GetNormalize();
             rotation.x = 0.0f;
             rotation.z = 0.0f;
             atn::Matrix3x4 matrix = atn::EulerMatrix(rotation);
             atn::Vector3 direction(0.0f, 0.0f, 1000.0f);
             direction.Transform(matrix);
             atn::DrawHelper::GetInstance()->DrawLine(
-                scene->FindPoint(mUnk1510.mUnk28[i].mUnk00)->mPosition,
-                scene->FindPoint(mUnk1510.mUnk28[i].mUnk00)->mPosition + direction, 1000.0f, color.ToArgb());
+                scene->FindPoint(mBattleParam.mDivePoints[i].mStart)->mPosition,
+                scene->FindPoint(mBattleParam.mDivePoints[i].mStart)->mPosition + direction, 1000.0f, color.ToArgb());
             char text[32];
             sprintf(text, "rot[%d]%f", i,
-                    atn::RadToDeg((atn::GetRotationFromDirection(mUnk1510.mUnk48[i]) - mRotation).GetNormalize().y));
+                    atn::RadToDeg((atn::GetRotationFromDirection(mBattleParam.mDiveDirections[i]) - mRotation).GetNormalize().y));
             atn::DrawHelper::GetInstance()->DrawFont(300.0f, 100 + i * 10, 1000.0f, 20.0f, 10.0f, text, color.ToArgb(),
                                                      1, 1, 0.0f, 0);
         }
@@ -311,7 +311,7 @@ void Em310Gargoyle::DamagedSub(AttackInfo& info) {
             mModel.SetMotion(0, 51, 0.0f, 0, 0, 0.1f, 1);
             if (GameTask::instance_->GetLocalFlag(102) <= 3) {
                 atn::eff::nbEffGroup(this, 100);
-                atn::EffectManager::instance_->PlayEfp(mUnk15D4, &mModel, 1.0f);
+                atn::EffectManager::instance_->PlayEfp(mUc037Efp, &mModel, 1.0f);
             }
         }
     } else if (info.mUnk64.mAmount > mStatus.mBaseParam.mMaxHP * 0.05f) {
@@ -346,20 +346,20 @@ void Em310Gargoyle::fn_8030B74C(const atn::Vector3* points, float rate) {
     float turnAfter = atn::NormalizeAngle(angleAfter - angleNow);
     float tilt = -atn::Lerp(turnBefore, turnAfter, rate);
     tilt *= 0.8f;
-    tilt += mUnk15D0;
-    mUnk15D0 *= 0.8f;
+    tilt += mTilt;
+    mTilt *= 0.8f;
     mRotation.x = rotation.x;
     mRotation.y = rotation.y;
     mRotation.z = 0.1f * (tilt - mRotation.z) + mRotation.z;
 }
 
 void Em310Gargoyle::fn_8030B92C() {
-    mUnk14C4 += (4.0f - mUnk14C4) * 0.2f;
-    int first = GameTask::instance_->mUnk10D8->fn_803C17FC(mUnk1510.mUnk14);
-    int last = GameTask::instance_->mUnk10D8->fn_803C17FC(mUnk1510.mUnk18);
+    mFlySpeed += (4.0f - mFlySpeed) * 0.2f;
+    int first = GameTask::instance_->mUnk10D8->fn_803C17FC(mBattleParam.mStartPointId);
+    int last = GameTask::instance_->mUnk10D8->fn_803C17FC(mBattleParam.mEndPointId);
     int route[4];
-    route[0] = mUnk158C;
-    route[1] = mUnk1588;
+    route[0] = mPrevRoutePoint;
+    route[1] = mRoutePoint;
     route[2] = GameTask::instance_->mUnk10D8->mUnkA0[route[1] - 1].fn_803CD958(last - 1);
     if (route[2] == 0) {
         route[2] = first;
@@ -372,12 +372,12 @@ void Em310Gargoyle::fn_8030B92C() {
     for (int i = 0; i < 4; i++) {
         points[i] = GameTask::instance_->mUnk10D8->GetMovePointByNo(route[i])->mPosition;
     }
-    mUnk1590 += mUnk14C4 / (points[2] - points[1]).GetLength();
-    fn_8030B74C(points, mUnk1590);
-    if (mUnk1590 >= 1.0f) {
-        mUnk158C = mUnk1588;
-        mUnk1588 = route[2];
-        mUnk1590 = 0.0f;
+    mRouteRate += mFlySpeed / (points[2] - points[1]).GetLength();
+    fn_8030B74C(points, mRouteRate);
+    if (mRouteRate >= 1.0f) {
+        mPrevRoutePoint = mRoutePoint;
+        mRoutePoint = route[2];
+        mRouteRate = 0.0f;
         if (mModel.GetMotionNo(0) == 20) {
             atn::Vector3 now = points[2] - points[1];
             atn::Vector3 after = points[3] - points[2];
@@ -421,7 +421,7 @@ void Em310Gargoyle::fn_8030C490() {
         for (int i = 0; i < 4; i++) {
             GameScene* scene = GameTask::Order()->GetScene();
             atn::Vector3 position = mPosition + GetFront() * 150.0f;
-            atn::Vector3 distance = scene->FindPoint(mUnk1510.mUnk28[i].mUnk00)->mPosition - position;
+            atn::Vector3 distance = scene->FindPoint(mBattleParam.mDivePoints[i].mStart)->mPosition - position;
             float length = distance.GetLength();
             float angle = atn::NormalizeDegree(atn::RadToDeg(atn::GetRotationFromDirection(distance).y - mRotation.y));
             if (angle < 80.0f && angle > -80.0f && length < minLength) {
@@ -430,27 +430,27 @@ void Em310Gargoyle::fn_8030C490() {
             }
         }
         if (index != -1) {
-            mUnk14E8 = index;
+            mDivePointIndex = index;
             fn_8030D0D8();
         }
         return;
     }
 
-    atn::Vector3 shootPosition(scene->FindPoint(mUnk1510.mUnk24)->mPosition);
+    atn::Vector3 shootPosition(scene->FindPoint(mBattleParam.mShootPoint)->mPosition);
     atn::Vector3 shootDistance = shootPosition - mPosition;
     if (shootDistance.GetLengthXZ() < 20.0f && !mUnk15F0) {
         mUnk14B8 = 1;
-        mUnk14E4 = true;
+        mShooting = true;
         mUnk15F0 = true;
         GameTask::Order()->SetLocalFlag(208, 1);
     }
     if (mUnk14E0 > 60) {
-        mUnk14D4 = 0;
+        mShotCount = 0;
         mUnk14E0 = 0;
     }
-    if (mUnk14D0 > 20 && mUnk14E4 && mUnk14D4 < 4) {
+    if (mShootTimer > 20 && mShooting && mShotCount < 4) {
         const db::Skill* skill = db::GetSkill(311);
-        const atn::Matrix3x4* seat = mModel.GetNodeMatrix(mUnk14D4 % 2 == 0 ? "seatpoint_LF" : "seatpoint_RF");
+        const atn::Matrix3x4* seat = mModel.GetNodeMatrix(mShotCount % 2 == 0 ? "seatpoint_LF" : "seatpoint_RF");
         if (seat == 0) {
             seat = &mModel.GetMatrix();
         }
@@ -460,16 +460,16 @@ void Em310Gargoyle::fn_8030C490() {
         atn::Vector3 direction(0.0f, -1.0f, 1.0f);
         direction.Transform(matrix);
         BattleTask::Order()->Throw(this, skill, position, direction, 0, 0, 0, 0.0f, 1.0f);
-        mUnk14D0 = 0;
-        mUnk14D4++;
+        mShootTimer = 0;
+        mShotCount++;
     }
-    mUnk14D0++;
-    if (mUnk14D4 == 4) {
+    mShootTimer++;
+    if (mShotCount == 4) {
         mUnk14E0++;
     }
 
-    if (!mUnk150C) {
-        atn::Vector3 dropPosition(scene->FindPoint(mUnk1510.mUnk20)->mPosition);
+    if (!mRidersDropped) {
+        atn::Vector3 dropPosition(scene->FindPoint(mBattleParam.mDropPoint)->mPosition);
         atn::Vector3 dropDistance = dropPosition - mPosition;
         if (dropDistance.GetLengthXZ() < 20.0f) {
             atn::Vector3 rotation(mRotation.x, mRotation.y + 45.0f, mRotation.z);  // not used
@@ -482,8 +482,8 @@ void Em310Gargoyle::fn_8030C490() {
                 }
             }
             // The game converts 45 degrees with the function for radians.
-            if (GameTask::Order()->GetLocalFlag(mUnk1510.mUnk08) == 1) {
-                if (mUnk1500[1] != 0 && mUnk1500[2] != 0) {
+            if (GameTask::Order()->GetLocalFlag(mBattleParam.mRiderCountFlag) == 1) {
+                if (mRiders[1] != 0 && mRiders[2] != 0) {
                     atn::Matrix3x4 leftMatrix(matrix);
                     atn::Matrix3x4 rightMatrix(matrix);
                     atn::Vector3 left(0.0f, 0.0f, 1.0f);
@@ -493,29 +493,29 @@ void Em310Gargoyle::fn_8030C490() {
                     left.Transform(leftMatrix);
                     right.Transform(rightMatrix);
                     if (count < 4) {
-                        fn_8030C1A4(mUnk1500[1], left);
+                        fn_8030C1A4(mRiders[1], left);
                     }
                     if (count < 3) {
-                        fn_8030C1A4(mUnk1500[2], right);
+                        fn_8030C1A4(mRiders[2], right);
                     }
                 }
-            } else if (GameTask::Order()->GetLocalFlag(mUnk1510.mUnk08) == 2) {
-                if (mUnk1500[0] != 0) {
+            } else if (GameTask::Order()->GetLocalFlag(mBattleParam.mRiderCountFlag) == 2) {
+                if (mRiders[0] != 0) {
                     atn::Matrix3x4 leftMatrix(matrix);
                     atn::Vector3 direction(0.0f, 0.0f, 1.0f);
                     leftMatrix.RotateY(atn::RadToDeg(45.0f));
                     direction.Transform(matrix);
-                    fn_8030C1A4(mUnk1500[0], direction);
+                    fn_8030C1A4(mRiders[0], direction);
                 }
             }
-            mUnk150C = true;
-            GameTask::Order()->SetLocalFlag(mUnk1510.mUnk10, 1);
-            mUnk14E4 = false;
+            mRidersDropped = true;
+            GameTask::Order()->SetLocalFlag(mBattleParam.mRidersDownFlag, 1);
+            mShooting = false;
             mUnk14B8 = 0;
         }
     }
 
-    int last = GameTask::Order()->GetScene()->fn_803C17FC(mUnk1510.mUnk18);
+    int last = GameTask::Order()->GetScene()->fn_803C17FC(mBattleParam.mEndPointId);
     atn::Vector3 lastPosition(scene->GetMovePointByNo(last)->mPosition);
     atn::Vector3 lastDistance = lastPosition - mPosition;
     if (lastDistance.GetLengthXZ() < 20.0f) {
@@ -526,95 +526,95 @@ void Em310Gargoyle::fn_8030C490() {
 
 void Em310Gargoyle::fn_8030CBC0() {
     atn::Vector3 points[4];
-    switch (mUnk14B0) {
+    switch (mDiveState) {
     case 0:
-        mUnk1590 += mUnk14C4 / (mUnk1594[2] - mUnk1594[1]).GetLength();
-        points[0] = mUnk1594[0];
-        points[1] = mUnk1594[1];
-        points[2] = mUnk1594[2];
-        points[3] = mUnk1594[3];
+        mRouteRate += mFlySpeed / (mDiveCurvePoints[2] - mDiveCurvePoints[1]).GetLength();
+        points[0] = mDiveCurvePoints[0];
+        points[1] = mDiveCurvePoints[1];
+        points[2] = mDiveCurvePoints[2];
+        points[3] = mDiveCurvePoints[3];
         break;
     case 1:
-        mUnk1590 += mUnk14C4 / (mUnk1594[3] - mUnk1594[2]).GetLength();
-        points[0] = mUnk1594[1];
-        points[1] = mUnk1594[2];
-        points[2] = mUnk1594[3];
-        points[3] = mUnk1594[4];
+        mRouteRate += mFlySpeed / (mDiveCurvePoints[3] - mDiveCurvePoints[2]).GetLength();
+        points[0] = mDiveCurvePoints[1];
+        points[1] = mDiveCurvePoints[2];
+        points[2] = mDiveCurvePoints[3];
+        points[3] = mDiveCurvePoints[4];
         break;
     case 2:
-        mUnk1590 += mUnk14C4 / (mUnk1594[4] - mUnk1594[3]).GetLength();
-        points[0] = mUnk1594[2];
-        points[1] = mUnk1594[3];
-        points[2] = mUnk1594[4];
-        points[3] = mUnk1594[4];
+        mRouteRate += mFlySpeed / (mDiveCurvePoints[4] - mDiveCurvePoints[3]).GetLength();
+        points[0] = mDiveCurvePoints[2];
+        points[1] = mDiveCurvePoints[3];
+        points[2] = mDiveCurvePoints[4];
+        points[3] = mDiveCurvePoints[4];
         break;
     }
-    fn_8030B74C(points, mUnk1590);
+    fn_8030B74C(points, mRouteRate);
     if (mModel.GetMotionNo(0) == 51 && mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mModel.SetMotion(0, 46, 0.0f, 1, 0, 0.1f, 1);
     }
-    if (mUnk1590 >= 1.0f) {
-        mUnk14B0++;
-        mUnk1590 = 0.0f;
-        if (mUnk14B0 == 3) {
+    if (mRouteRate >= 1.0f) {
+        mDiveState++;
+        mRouteRate = 0.0f;
+        if (mDiveState == 3) {
             mActionMode = 6;
             SetControlMode(3);
             mUnk14F0 = false;
             mUnk14F1 = false;
             mUnk14EC = 0;
             mUnk15F0 = false;
-            mUnk14E8 = -1;
+            mDivePointIndex = -1;
             mStatus.ResetHpMp();
-            GameTask::instance_->SetLocalFlag(mUnk1510.mUnk04, 0);
+            GameTask::instance_->SetLocalFlag(mBattleParam.mAppearFlag, 0);
             atn::EffectManager::instance_->GroupClear(this, 100, 0);
             mColliCapsule.ClearFlags(1);
         }
     }
     atn::Vector3 position = mModel.GetNodeMatrix("neck")->GetTranslation();
-    BattleTask::instance_->fn_8010A308(mUnk15E4, position, mUnk5B0);
-    mUnk15E4 = position;
+    BattleTask::instance_->fn_8010A308(mPrevNeckPosition, position, mUnk5B0);
+    mPrevNeckPosition = position;
 }
 
 void Em310Gargoyle::fn_8030CF84(int start) {
     mActionMode = 7;
     if (start) {
-        int first = GameTask::instance_->mUnk10D8->fn_803C17FC(mUnk1510.mUnk14);
-        int last = GameTask::instance_->mUnk10D8->fn_803C17FC(mUnk1510.mUnk18);
-        mUnk158C = last;
-        mUnk1588 = first;
-        mUnk1590 = 0.0f;
+        int first = GameTask::instance_->mUnk10D8->fn_803C17FC(mBattleParam.mStartPointId);
+        int last = GameTask::instance_->mUnk10D8->fn_803C17FC(mBattleParam.mEndPointId);
+        mPrevRoutePoint = last;
+        mRoutePoint = first;
+        mRouteRate = 0.0f;
         mPosition = GameTask::instance_->mUnk10D8->GetMovePointByNo(first)->mPosition;
-        mUnk15D0 = 0.0f;
+        mTilt = 0.0f;
         mModel.mUnk34C = 1;
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.mMotionSets[0].mBlend = 1.0f;
         mModel.SetMotion(0, 20, 0.0f, 1, 0, 0.1f, 1);
     }
     int riders = 1;
-    if (mUnk1500[1] != 0 && mUnk1500[2] != 0 &&
-        !((mUnk1500[1]->IsFreezeTask() || mUnk1500[1]->IsUnkI()) &&
-          (mUnk1500[2]->IsFreezeTask() || mUnk1500[2]->IsUnkI()))) {
+    if (mRiders[1] != 0 && mRiders[2] != 0 &&
+        !((mRiders[1]->IsFreezeTask() || mRiders[1]->IsUnkI()) &&
+          (mRiders[2]->IsFreezeTask() || mRiders[2]->IsUnkI()))) {
         riders = 0;
     }
-    GameTask::instance_->SetLocalFlag(mUnk1510.mUnk08, riders);
+    GameTask::instance_->SetLocalFlag(mBattleParam.mRiderCountFlag, riders);
     mUnk150D = false;
     mUnk14EC = 0;
-    mUnk150C = false;
+    mRidersDropped = false;
 }
 
 void Em310Gargoyle::fn_8030D0D8() {
     mActionMode = 8;
     SetControlMode(3);
     const GameScene* scene = GameTask::instance_->mUnk10D8;
-    mUnk1594[0] = scene->GetMovePointByNo(mUnk158C)->mPosition;
-    mUnk1594[1] = mPosition;
-    mUnk1594[2] = mPosition + GetFront() * 150.0f;
-    mUnk1594[2].y += 20.0f;
-    mUnk1594[3] = scene->FindPoint(mUnk1510.mUnk28[mUnk14E8].mUnk00)->mPosition;
-    mUnk1594[4] = scene->FindPoint(mUnk1510.mUnk28[mUnk14E8].mUnk04)->mPosition;
-    mUnk1590 = 0.0f;
-    mUnk14B0 = 0;
-    mUnk15E4 = mModel.GetNodeMatrix("neck")->GetTranslation();
+    mDiveCurvePoints[0] = scene->GetMovePointByNo(mPrevRoutePoint)->mPosition;
+    mDiveCurvePoints[1] = mPosition;
+    mDiveCurvePoints[2] = mPosition + GetFront() * 150.0f;
+    mDiveCurvePoints[2].y += 20.0f;
+    mDiveCurvePoints[3] = scene->FindPoint(mBattleParam.mDivePoints[mDivePointIndex].mStart)->mPosition;
+    mDiveCurvePoints[4] = scene->FindPoint(mBattleParam.mDivePoints[mDivePointIndex].mEnd)->mPosition;
+    mRouteRate = 0.0f;
+    mDiveState = 0;
+    mPrevNeckPosition = mModel.GetNodeMatrix("neck")->GetTranslation();
     AddDefeatExp();
 }
 

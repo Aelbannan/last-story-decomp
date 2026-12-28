@@ -20,6 +20,8 @@ class Em101LittleZesya;
 
 // sizeof 0x1710 (operator new before 0x805A5DC4). Constructor 0x802558B0, destructor 0x80256014, vtable 0x807846A0.
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class Em101ElderZesya : public EnemyTask {
 public:
     // Three walls around one place, sizeof 0x30. Its address is the owner given to the EffectManager.
@@ -80,18 +82,18 @@ public:
     // Inlined at 0x8025DA0C; the name is unknown.
     bool IsUnk16AC() const { return mUnk16AC == 0; }
 
-    int mUnk14B0;                                          // +0x14B0, step of Query
-    atn::LH_Binary mUnk14B4;                               // +0x14B4, constructed at 0x802558F0
+    int mQueryStep;                                        // +0x14B0, step of Query
+    atn::LH_Binary mParamFile;                             // +0x14B4, constructed at 0x802558F0
     atn::SimpleVector<atn::Vector3> mHighJumpAttackPoint;  // +0x14BC, "HighJumpAttackPointID"
-    int mUnk14C8;                                          // +0x14C8, frames since the start of the action
+    int mActionTimer;                                      // +0x14C8, frames since the start of the action
     int mBossActPhase;                                     // +0x14CC, debug label "bossActPhase_"
     int mUnk14D0;                                          // +0x14D0, 0x80255934
-    int mUnk14D4;                                          // +0x14D4, 1 while the actions are stopped
-    atn::Vector3 mUnk14D8;                                 // +0x14D8, position when they were stopped
-    atn::Vector3 mUnk14E4;                                 // +0x14E4, rotation when they were stopped
-    int mUnk14F0;                                          // +0x14F0, damage since the last change of the phase
-    int mUnk14F4;                                          // +0x14F4, 1: go to the next chant point
-    int mUnk14F8;                                          // +0x14F8, 1: much damage, start phase 2
+    int mActionStopped;                                    // +0x14D4, 1 while the actions are stopped
+    atn::Vector3 mStopPosition;                            // +0x14D8, position when they were stopped
+    atn::Vector3 mStopRotation;                            // +0x14E4, rotation when they were stopped
+    int mPhaseDamage;                                      // +0x14F0, damage since the last change of the phase
+    int mGoNextChantPoint;                                 // +0x14F4, 1: go to the next chant point
+    int mStartPhase2;                                      // +0x14F8, 1: much damage, start phase 2
     int mComboWaitTime;                                    // +0x14FC, debug label "ComboWaitTime"
     const db::Skill* mNormalAttack;                        // +0x1500, "NormalAttackID"
     const db::Skill* mFlare;                               // +0x1504, "FlareID"
@@ -101,34 +103,34 @@ public:
     const db::Skill* mHeal;                                // +0x1514, "HealID"
     const db::Skill* mThunder;                             // +0x1518, "ThunderID"
     ChantPoint mChantPoint[4];                             // +0x151C, "ChantPoint"
-    int mUnk15EC;                                          // +0x15EC, frames since the start of mUnk15F0 or mUnk15F4
-    int mUnk15F0;                                          // +0x15F0, 1 while a barrier appears
-    int mUnk15F4;                                          // +0x15F4, 1 while a barrier breaks
-    atn::EfpFile mUnk15F8;                                 // +0x15F8, ef_bs007a
-    atn::EfpFile mUnk1604;                                 // +0x1604, ef_bs066e
-    atn::EfpFile mUnk1610;                                 // +0x1610, ef_bs066c
-    atn::EfpFile mUnk161C;                                 // +0x161C, ef_sk053a
-    atn::EfpFile mUnk1628;                                 // +0x1628, ef_sk053b
-    atn::EfpFile mUnk1634;                                 // +0x1634, ef_sk053c
-    atn::EfpFile mUnk1640;                                 // +0x1640, ef_sk054d
-    int mUnk164C;                                          // +0x164C, 1 while the camera looks at mUnk1654
-    int mUnk1650;                                          // +0x1650, 1: the camera shall look at mUnk1654
-    atn::Vector3 mUnk1654;                                 // +0x1654, 0x80256E58
+    int mBarrierTimer;                                     // +0x15EC, frames since the start of mBarrierAppearing or mBarrierBreaking
+    int mBarrierAppearing;                                 // +0x15F0, 1 while a barrier appears
+    int mBarrierBreaking;                                  // +0x15F4, 1 while a barrier breaks
+    atn::EfpFile mBs007aEfp;                               // +0x15F8, ef_bs007a
+    atn::EfpFile mBs066eEfp;                               // +0x1604, ef_bs066e
+    atn::EfpFile mBs066cEfp;                               // +0x1610, ef_bs066c
+    atn::EfpFile mSk053aEfp;                               // +0x161C, ef_sk053a
+    atn::EfpFile mSk053bEfp;                               // +0x1628, ef_sk053b
+    atn::EfpFile mSk053cEfp;                               // +0x1634, ef_sk053c
+    atn::EfpFile mSk054dEfp;                               // +0x1640, ef_sk054d
+    int mCameraActive;                                     // +0x164C, 1 while the camera looks at mCameraTarget
+    int mCameraRequest;                                    // +0x1650, 1: the camera shall look at mCameraTarget
+    atn::Vector3 mCameraTarget;                            // +0x1654, 0x80256E58
     int mUnk1660;                                          // +0x1660, 0x80255AA4
     unsigned char mUnk1664[0x4];                           // +0x1664, unknown
-    atn::Vector3 mUnk1668;                                 // +0x1668, position at the start of the chant
-    atn::Vector3 mUnk1674;                                 // +0x1674, position of the thunder
-    int mUnk1680;                                          // +0x1680, index in mChantPoint
-    atn::Vector3 mUnk1684;                                 // +0x1684, position after the warp
-    float mUnk1690;                                        // +0x1690, rotation after the warp
-    atn::Vector3 mUnk1694;                                 // +0x1694, destination of the high jump attack
+    atn::Vector3 mRiseStartPosition;                       // +0x1668, position at the start of the chant
+    atn::Vector3 mThunderPosition;                         // +0x1674, position of the thunder
+    int mChantPointIndex;                                  // +0x1680, index in mChantPoint
+    atn::Vector3 mWarpPosition;                            // +0x1684, position after the warp
+    float mWarpRotationY;                                  // +0x1690, rotation after the warp
+    atn::Vector3 mHighJumpAttackGoal;                      // +0x1694, destination of the high jump attack
     Em101LittleZesya* mLittle;                             // +0x16A0, "LittleID"
     int mUnk16A4;                                          // +0x16A4, frames since the start
-    int mUnk16A8;                                          // +0x16A8, frames until the actions are stopped
+    int mStopTimer;                                        // +0x16A8, frames until the actions are stopped
     int mUnk16AC;                                          // +0x16AC, 0x80255A38
     int mWaitFrame;                                        // +0x16B0, debug label "WaitFrame"
     float mAttackChanceFrame;                              // +0x16B4, debug label "AttackChanceFrame"
-    atn::MindowsScopePtr mUnk16B8;                         // +0x16B8, destroyed at 0x8025605C
+    atn::MindowsScopePtr mMindows;                         // +0x16B8, destroyed at 0x8025605C
     int mDebugDisp;                                        // +0x16BC, debug label "DebugDisp"
     atn::Color mBarrierColor[5];                           // +0x16C0, debug labels "FireBarrier", "IceBarrier", none,
                                                            //          "ForestBarrier" and "HolyBarrier"

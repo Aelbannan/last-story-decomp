@@ -18,13 +18,15 @@ struct NpcSetPoint;
 // sizeof 0x16B0 (operator new before 0x805A5508). Constructor 0x802D0038, destructor 0x802D710C, vtable 0x80786C44.
 // Members with a real name have the name of the line in db_em301_00_00.csv that sets them (0x802D0594). The names of
 // the methods without a slot are descriptive or neutral.
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class Em301LShade : public SpecialEnemyBase {
 public:
-    // A character that is absorbed (0x802D6004), sizeof 0x1C. The type name is unknown.
-    struct Unk15AC {
-        CharaTask* mUnk00;    // +0x00
-        atn::Vector3 mUnk04;  // +0x04, moves from mUnk10 to mUnk1570
-        atn::Vector3 mUnk10;  // +0x10, position of the hips at the start
+    // A character that is absorbed (0x802D6004), sizeof 0x1C. The type name is descriptive.
+    struct AbsorbChara {
+        CharaTask* mChara;            // +0x00
+        atn::Vector3 mPosition;       // +0x04, moves from mStartPosition to mAbsorbHeadPosition
+        atn::Vector3 mStartPosition;  // +0x10, position of the hips at the start
     };
 
     Em301LShade(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -50,8 +52,8 @@ public:
     int fn_802D404C();          // waits while it is hidden; 0 when the state ends
     void fn_802D4238();         // action 7: disappears
     void fn_802D4378();         // action 8: attacks the place of the target
-    void fn_802D4628();         // action 9: absorbs the characters of mUnk15AC
-    int GetUnk14E8() const { return mUnk14E8; }  // inlined in 0x802D4628
+    void fn_802D4628();         // action 9: absorbs the characters of mAbsorbCharas
+    int GetActionTimer() const { return mActionTimer; }  // inlined in 0x802D4628
     void fn_802D4E9C();         // action 11: roars
     void fn_802D5020();         // action 12: calls other enemies
     void fn_802D5674(int no);   // appears at an element of mAppearPoint
@@ -71,61 +73,61 @@ public:
     void UpdateSwing();
     void UpdateWait();
     void MoveWait();  // inlined in UpdateWait
-    bool IsWeak() const { return mUnk15E8 > 0; }  // inlined in 0x802D0B84, name descriptive
+    bool IsWeak() const { return mVulnerableTimer > 0; }  // inlined in 0x802D0B84, name descriptive
 
-    int mBigShade;                     // +0x14D4
-    int mUnk14D8;                      // +0x14D8, index in mAppearPoint, -1 while it is hidden
-    int mUnk14DC;                      // +0x14DC, 0 to 3, order of the states
-    int mUnk14E0;                      // +0x14E0, state: 0 = appears, 1 = fights, 2 = calls enemies, 3 = hidden
-    int mUnk14E4;                      // +0x14E4, frames in this state
-    int mUnk14E8;                      // +0x14E8, frames in this action
-    int mUnk14EC;                      // +0x14EC, number of hits, compared with mDamagedCountMax
-    int mDamagedCountMax;              // +0x14F0
-    int mUnk14F4;                      // +0x14F4, counted up to mUnk14F8
-    int mUnk14F8;                      // +0x14F8
-    int mUnk14FC;                      // +0x14FC, attacks since the last roar
-    int mUnk1500;                      // +0x1500, frames since the last attack
-    int mUnk1504;                      // +0x1504, only cleared
-    int mUnk1508;                      // +0x1508, 1 = the state ends
-    int mUnk150C;                      // +0x150C, counted down
-    int mUnk1510;                      // +0x1510, what action 12 does, 0, 1 or 3
-    atn::EfpFile mUnk1514;             // +0x1514, ef_sk006a
-    atn::EfpFile mUnk1520;             // +0x1520, ef_sk006c
-    int mUnk152C;                      // +0x152C, 1 until action 12 ends for the first time
-    int mSwingSkillId;                 // +0x1530
-    int mShadesSkillId;                // +0x1534
-    int mUnk1538;                      // +0x1538, set by the start of action 8
-    atn::Vector3 mUnk153C;             // +0x153C, place of the attack of action 8
-    atn::EfpFile mUnk1548;             // +0x1548, ef_sk012a
-    atn::EfpFile mUnk1554;             // +0x1554, ef_sk012c
-    int mUnk1560;                      // +0x1560, number of times that it absorbed characters
-    float mAbsorbRate;                 // +0x1564
-    float mAbsorbSubtractRate;         // +0x1568
-    float mAbsorbMinRate;              // +0x156C
-    atn::Vector3 mUnk1570;             // +0x1570, position of the head when it starts to absorb
-    atn::EffFile mUnk157C;             // +0x157C, ef_mb001b
-    atn::EfpFile mUnk1588;             // +0x1588, ef_sk013a
-    atn::EfpFile mUnk1594;             // +0x1594, ef_sk013d
-    atn::EfpFile mUnk15A0;             // +0x15A0, ef_sk013c
-    std::vector<Unk15AC> mUnk15AC;     // +0x15AC
-    int mDeadType;                     // +0x15B8
-    atn::Vector3 mDeadCamera;          // +0x15BC
-    int mUnk15C8;                      // +0x15C8, 1 = not drawn
-    atn::EfpFile mUnk15CC;             // +0x15CC, ef_uc020d
-    atn::EfpFile mUnk15D8;             // +0x15D8, ef_uc020a
-    int mUnk15E4;                      // +0x15E4, index in mUnk15F0
-    int mUnk15E8;                      // +0x15E8, frames in which it can be hurt after a hit of magic
-    int mUnk15EC;                      // +0x15EC, never above mUnk15E8
-    atn::EfpFile mUnk15F0[2];          // +0x15F0, ef_uc063 and ef_uc064
-    atn::EfpFile mUnk1608;             // +0x1608, ef_uc015
-    atn::EfpFile mUnk1614;             // +0x1614, ef_bd013
-    CharaTask* mUnk1620;               // +0x1620, target
-    int mUnk1624;                      // +0x1624, 1 until the first reinforcement
-    int mFirstAppearNumber;            // +0x1628
+    int mBigShade;                           // +0x14D4
+    int mAppearPointIndex;                   // +0x14D8, index in mAppearPoint, -1 while it is hidden
+    int mUnk14DC;                            // +0x14DC, 0 to 3, order of the states
+    int mBattleState;                        // +0x14E0, state: 0 = appears, 1 = fights, 2 = calls enemies, 3 = hidden
+    int mBattleStateTimer;                   // +0x14E4, frames in this state
+    int mActionTimer;                        // +0x14E8, frames in this action
+    int mDamagedCount;                       // +0x14EC, number of hits, compared with mDamagedCountMax
+    int mDamagedCountMax;                    // +0x14F0
+    int mUnk14F4;                            // +0x14F4, counted up to mUnk14F8
+    int mUnk14F8;                            // +0x14F8
+    int mAttackCount;                        // +0x14FC, attacks since the last roar
+    int mSinceAttackTimer;                   // +0x1500, frames since the last attack
+    int mUnk1504;                            // +0x1504, only cleared
+    int mEndBattleState;                     // +0x1508, 1 = the state ends
+    int mUnk150C;                            // +0x150C, counted down
+    int mUnk1510;                            // +0x1510, what action 12 does, 0, 1 or 3
+    atn::EfpFile mSk006aEfp;                 // +0x1514, ef_sk006a
+    atn::EfpFile mSk006cEfp;                 // +0x1520, ef_sk006c
+    int mUnk152C;                            // +0x152C, 1 until action 12 ends for the first time
+    int mSwingSkillId;                       // +0x1530
+    int mShadesSkillId;                      // +0x1534
+    int mUnk1538;                            // +0x1538, set by the start of action 8
+    atn::Vector3 mAttackPosition;            // +0x153C, place of the attack of action 8
+    atn::EfpFile mSk012aEfp;                 // +0x1548, ef_sk012a
+    atn::EfpFile mSk012cEfp;                 // +0x1554, ef_sk012c
+    int mAbsorbCount;                        // +0x1560, number of times that it absorbed characters
+    float mAbsorbRate;                       // +0x1564
+    float mAbsorbSubtractRate;               // +0x1568
+    float mAbsorbMinRate;                    // +0x156C
+    atn::Vector3 mAbsorbHeadPosition;        // +0x1570, position of the head when it starts to absorb
+    atn::EffFile mMb001bEff;                 // +0x157C, ef_mb001b
+    atn::EfpFile mSk013aEfp;                 // +0x1588, ef_sk013a
+    atn::EfpFile mSk013dEfp;                 // +0x1594, ef_sk013d
+    atn::EfpFile mSk013cEfp;                 // +0x15A0, ef_sk013c
+    std::vector<AbsorbChara> mAbsorbCharas;  // +0x15AC
+    int mDeadType;                           // +0x15B8
+    atn::Vector3 mDeadCamera;                // +0x15BC
+    int mHidden;                             // +0x15C8, 1 = not drawn
+    atn::EfpFile mUc020dEfp;                 // +0x15CC, ef_uc020d
+    atn::EfpFile mUc020aEfp;                 // +0x15D8, ef_uc020a
+    int mUnk15E4;                            // +0x15E4, index in mUnk15F0
+    int mVulnerableTimer;                    // +0x15E8, frames in which it can be hurt after a hit of magic
+    int mUnk15EC;                            // +0x15EC, never above mVulnerableTimer
+    atn::EfpFile mUnk15F0[2];                // +0x15F0, ef_uc063 and ef_uc064
+    atn::EfpFile mUc015Efp;                  // +0x1608, ef_uc015
+    atn::EfpFile mBd013Efp;                  // +0x1614, ef_bd013
+    CharaTask* mTarget;                      // +0x1620, target
+    int mFirstReinforce;                     // +0x1624, 1 until the first reinforcement
+    int mFirstAppearNumber;                  // +0x1628
     std::vector<const gs::WarpPoint*> mAppearPoint;     // +0x162C
     std::vector<const gs::WarpPoint*> mReinforcePoint;  // +0x1638
     std::vector<CharaTask*> mReinforceChara;               // +0x1644
-    atn::LH_Binary mUnk1650;           // +0x1650, text file with the values
+    atn::LH_Binary mParamFile;         // +0x1650, text file with the values
     TargetPoint mHeadPoint;            // +0x1658, its flag is "head_objectlock_notify_flag"
     EventFlag mDisappearNotifyFlag;    // +0x1678
     EventFlag mHitMagicNotifyFlag;     // +0x1680
@@ -133,7 +135,7 @@ public:
     EventFlag mFriendShadeNotifyFlag;  // +0x1690
     EventFlag mAbsorbNotifyFlag;       // +0x1698
     EventFlag mReinforceNotifyFlag;    // +0x16A0
-    atn::MindowsScopePtr mUnk16A8;     // +0x16A8
+    atn::MindowsScopePtr mMindows;     // +0x16A8
     int mUnk16AC;                      // +0x16AC, 0x802D0274, possibly the folder returned by CreateFolder
 };
 

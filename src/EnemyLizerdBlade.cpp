@@ -20,8 +20,8 @@ inline void EnemyLizerdBlade::FinishAction() {
 }
 
 EnemyLizerdBlade::EnemyLizerdBlade(atn::Task* parent, const gs::NpcSetPoint* point)
-    : EnemyTask(parent, point->mCharaId), mUnk14B8(0), mUnk14BC(0), mPressWaitTime(120), mPressSkillId(205),
-      mUnk14C8(0), mTackleWaitTime(120), mTackleSkillId(0), mUnk14D8(0) {
+    : EnemyTask(parent, point->mCharaId), mActionState(0), mPressTimer(0), mPressWaitTime(120), mPressSkillId(205),
+      mTackleTimer(0), mTackleWaitTime(120), mTackleSkillId(0), mTarget(0) {
     mUnk1420 = 45.0f;
     Event::String path("/database/chara/special/db_em_lizerd_blade.csv");
     const char* name = strstr(point->mUserData, "db_name=");
@@ -29,7 +29,7 @@ EnemyLizerdBlade::EnemyLizerdBlade(atn::Task* parent, const gs::NpcSetPoint* poi
         path = name + 8;
         path = "/database/chara/special/" + path;
     }
-    mUnk14B0.VFunc01(path.c_str());
+    mParamFile.VFunc01(path.c_str());
     mModel.LoadMotion(319, "na000_skd02_00.motion");
     mModel.LoadMotion(322, "na000_skd02a_01.motion");
     mModel.LoadMotion(323, "na000_skd02b_01.motion");
@@ -38,7 +38,7 @@ EnemyLizerdBlade::EnemyLizerdBlade(atn::Task* parent, const gs::NpcSetPoint* poi
 }
 
 bool EnemyLizerdBlade::Query() {
-    if (mUnk14B0.IsLoading()) {
+    if (mParamFile.IsLoading()) {
         return false;
     }
     if (EnemyTask::Query()) {
@@ -51,8 +51,8 @@ bool EnemyLizerdBlade::Query() {
 }
 
 void EnemyLizerdBlade::fn_803338D8() {
-    unsigned int size = mUnk14B0.GetSize();
-    atn::Csv csv(mUnk14B0.GetBuffer(), size);
+    unsigned int size = mParamFile.GetSize();
+    atn::Csv csv(mParamFile.GetBuffer(), size);
     do {
         const char* cell = csv.GetNextCell();
         if (cell[0] != '\0' && cell[0] != ';') {
@@ -89,11 +89,11 @@ void EnemyLizerdBlade::LoopExecute() {
                 active = true;
             }
             if (active) {
-                mUnk14BC++;
-                mUnk14C8++;
-                if (mPressSkillId > 0 && mUnk14BC >= mPressWaitTime) {
+                mPressTimer++;
+                mTackleTimer++;
+                if (mPressSkillId > 0 && mPressTimer >= mPressWaitTime) {
                     fn_803342EC();
-                } else if (mTackleSkillId > 0 && mUnk14C8 >= mTackleWaitTime) {
+                } else if (mTackleSkillId > 0 && mTackleTimer >= mTackleWaitTime) {
                     fn_80333C40();
                 }
             }
@@ -115,16 +115,16 @@ void EnemyLizerdBlade::fn_80333C40() {
     end.y += 8.0f;
     atn::ColliEntry entry;
     if (lbl_8087EE98->FindSegmentHit(&entry, start, end, GetColliMask() | 0x80000000, 0, 0)) {
-        mUnk14C8 -= 30;
+        mTackleTimer -= 30;
     } else {
         mActionMode = 7;
-        mUnk14B8 = 0;
+        mActionState = 0;
         mModel.SetMotion(0, 322, 0.0f, 0, 0, 0.1f, 1);
         mModel.mUnk34C = 1;
         mModel.mMotionSets[0].mUnk20 = 1.0f;
         mModel.SetMotionSpeed(0, 1.0f);
-        mUnk14D8 = mAIData.mTarget;
-        mUnk14C8 = 0;
+        mTarget = mAIData.mTarget;
+        mTackleTimer = 0;
     }
 }
 
@@ -134,8 +134,8 @@ void EnemyLizerdBlade::fn_80333D68() {
         return;
     }
     mUnk12A7_20 = 0;
-    if (mUnk14B8 == 0) {
-        atn::Vector3 direction = mUnk14D8->GetPosition() - mPosition;
+    if (mActionState == 0) {
+        atn::Vector3 direction = mTarget->GetPosition() - mPosition;
         direction.y = 0.0f;
         atn::DirectionToRotation(direction);
         float angle = atn::NormalizeAngle(direction.y - mRotation.y);
@@ -144,13 +144,13 @@ void EnemyLizerdBlade::fn_80333D68() {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mModel.SetMotion(0, 323, 0.0f, 1, 0, 0.1f, 1);
             mModel.SetMotionSpeed(0, 1.5f);
-            mUnk14D4 = 0.0f;
-            mUnk14B8++;
+            mTackleFrame = 0.0f;
+            mActionState++;
             mUnk590 = BattleTask::instance_->GetHitId();
             mAIData.mUnk2B0 = 0;
         }
-    } else if (mUnk14B8 == 1) {
-        mUnk14D4 += atn::RenderConfig::instance_->GetFrameStep();
+    } else if (mActionState == 1) {
+        mTackleFrame += atn::RenderConfig::instance_->GetFrameStep();
         atn::Vector3 moved = mPosition;
         fn_8013CB68(1.0f, mRotation, 1.8f, 1);
         atn::Vector3 position = mPosition + GetFront() * 14.0f;
@@ -163,11 +163,11 @@ void EnemyLizerdBlade::fn_80333D68() {
         } else {
             mAIData.mUnk2B0 = 0;
         }
-        if (mUnk14D4 > 60.0f || mAIData.mUnk2B0 > 2) {
+        if (mTackleFrame > 60.0f || mAIData.mUnk2B0 > 2) {
             mAIData.mUnk2B0 = 0;
             mModel.SetMotion(0, 324, 0.0f, 0, 0, 0.1f, 1);
             mModel.SetMotionSpeed(0, 1.0f);
-            mUnk14B8++;
+            mActionState++;
         }
     } else {
         fn_8013CB68(0.0f, mRotation, 1.0f, 1);
@@ -183,21 +183,21 @@ void EnemyLizerdBlade::fn_803342EC() {
     start.y += 10.0f;
     end.y += 10.0f;
     if ((start - end).GetSquareLength() > 900.0f) {
-        mUnk14BC -= 30;
+        mPressTimer -= 30;
         return;
     }
     atn::ColliEntry entry;
     if (lbl_8087EE98->FindSegmentHit(&entry, start, end, GetColliMask() | 0x80000000, 0, 0)) {
-        mUnk14BC -= 30;
+        mPressTimer -= 30;
     } else {
         mActionMode = 6;
-        mUnk14B8 = 0;
+        mActionState = 0;
         mModel.SetMotion(0, 319, 0.0f, 0, 0, 0.1f, 1);
         mModel.mUnk34C = 1;
         mModel.mMotionSets[0].mUnk20 = 1.0f;
         mModel.SetMotionSpeed(0, 1.0f);
-        mUnk14D8 = mAIData.mTarget;
-        mUnk14BC = 0;
+        mTarget = mAIData.mTarget;
+        mPressTimer = 0;
     }
 }
 
@@ -207,9 +207,9 @@ void EnemyLizerdBlade::fn_80334460() {
         return;
     }
     mUnk12A7_20 = 0;
-    if (mUnk14B8 == 0) {
+    if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) < 25.0f) {
-            atn::Vector3 direction = mUnk14D8->GetPosition() - mPosition;
+            atn::Vector3 direction = mTarget->GetPosition() - mPosition;
             direction.y = 0.0f;
             if (direction.GetSquareLength() > 0.0001f) {
                 direction.Normalize();
@@ -218,23 +218,23 @@ void EnemyLizerdBlade::fn_80334460() {
             float angle = atn::NormalizeAngle(y - mRotation.y);
             angle *= 0.3f;
             mRotation.y = atn::NormalizeAngle(mRotation.y + angle);
-            mUnk14DC = GetPosition();
-            mUnk14E8 = mUnk14D8->GetPosition() - direction * 3.0f;
-            atn::Vector3 start = mUnk14E8;
-            atn::Vector3 end = mUnk14E8;
+            mJumpStart = GetPosition();
+            mJumpEnd = mTarget->GetPosition() - direction * 3.0f;
+            atn::Vector3 start = mJumpEnd;
+            atn::Vector3 end = mJumpEnd;
             start.y += 5.0f;
             end.y -= 5.0f;
             unsigned int mask = GetColliMask() | 0x80000000;
             atn::ColliEntry entry;
             if (lbl_8087EE98->FindSegmentHit(&entry, start, end, mask, 0, 0)) {
-                mUnk14E8.y = entry.mUnk04.y;
+                mJumpEnd.y = entry.mUnk04.y;
             }
         } else {
             float rate = (mModel.GetMotionFrame(0) - 25.0f) / 25.0f;
             rate = 1.0f < rate ? 1.0f : rate;
-            mPosition = atn::Lerp(mUnk14DC, mUnk14E8, rate);
+            mPosition = atn::Lerp(mJumpStart, mJumpEnd, rate);
             if (mModel.GetMotionFrame(0) >= 51.0f) {
-                mUnk14B8++;
+                mActionState++;
                 BattleTask* battle = BattleTask::instance_;
                 int hitId = battle->GetHitId();
                 battle->Explode(this, db::GetSkill(mPressSkillId), hitId, mPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);

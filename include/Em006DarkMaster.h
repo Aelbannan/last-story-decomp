@@ -14,6 +14,8 @@ struct NpcSetPoint;
 }
 
 // sizeof 0x1518 (operator new before 0x805A5BBC). Constructor 0x8025457C, destructor 0x80254648, vtable 0x807844E8.
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class Em006DarkMaster : public SpecialEnemyBase {
 public:
     Em006DarkMaster(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -34,12 +36,12 @@ public:
     void fn_802549C8();                                   // counts the active servants; action mode 9 without any
 
     // Inlined in Em312DarkServant (0x8030E5C8); the name is descriptive.
-    atn::static_vector<Em312DarkServant*, 8>& GetServants() { return mUnk14D8; }
+    atn::static_vector<Em312DarkServant*, 8>& GetServants() { return mServants; }
 
-    int mUnk14D4;                                       // +0x14D4, active servants counted by 0x802549C8
-    atn::static_vector<Em312DarkServant*, 8> mUnk14D8;  // +0x14D8, filled by Query; capacity up to the next member
-    atn::Vector3 mUnk14FC;                              // +0x14FC, position to warp to in action mode 8
-    atn::EfpFile mUnk1508;                              // +0x1508, constructed at 0x802545B8
+    int mActiveServantCount;                             // +0x14D4, active servants counted by 0x802549C8
+    atn::static_vector<Em312DarkServant*, 8> mServants;  // +0x14D8, filled by Query; capacity up to the next member
+    atn::Vector3 mWarpPosition;                          // +0x14FC, position to warp to in action mode 8
+    atn::EfpFile mUnk1508;                               // +0x1508, constructed at 0x802545B8
     // +0x1514: tail padding or an unused member
 };
 

@@ -13,26 +13,28 @@ struct NpcSetPoint;
 
 // sizeof 0x1598 (operator new before 0x805A5BF0). Constructor 0x8030DA20, destructor 0x8030DC9C, vtable 0x80788220.
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class Em312DarkServant : public SpecialEnemyBase {
 public:
-    // sizeof 0x10.
-    struct Unk14EC {
-        Unk14EC() : mSkillId(0), mUnk04(0), mCoolTime(0), mUnk0C(0) {}
+    // An attack with its waiting time, sizeof 0x10. The name is descriptive.
+    struct AttackParam {
+        AttackParam() : mSkillId(0), mUnk04(0), mCoolTime(0), mCoolTimer(0) {}
 
-        int mSkillId;   // +0x00
-        int mUnk04;     // +0x04
-        int mCoolTime;  // +0x08
-        int mUnk0C;     // +0x0C, timer
+        int mSkillId;    // +0x00
+        int mUnk04;      // +0x04
+        int mCoolTime;   // +0x08
+        int mCoolTimer;  // +0x0C, timer
     };
 
-    // sizeof 0x10.
-    struct Unk152C {
-        Unk152C() : mUnk00(-1), mUnk04(-1.0f), mUnk08(-1), mUnk0C(0) {}
+    // The motion of an attack, sizeof 0x10. The name is descriptive.
+    struct AttackMotion {
+        AttackMotion() : mMotionNo(-1), mHitFrame(-1.0f), mHitId(-1), mTurnType(0) {}
 
-        int mUnk00;    // +0x00, motion number (0x8030DA4C)
-        float mUnk04;  // +0x04, frame of the hit
-        int mUnk08;    // +0x08, hit id, -1 for a new one
-        int mUnk0C;    // +0x0C, 0: always turns to the target, 1: until the hit, 2: for 15 frames
+        int mMotionNo;    // +0x00, motion number (0x8030DA4C)
+        float mHitFrame;  // +0x04, frame of the hit
+        int mHitId;       // +0x08, hit id, -1 for a new one
+        int mTurnType;    // +0x0C, 0: always turns to the target, 1: until the hit, 2: for 15 frames
     };
 
     Em312DarkServant(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -60,21 +62,21 @@ public:
     void fn_8030FFF0();                                     // starts the effect of the breath attack
     void fn_80310084();                                     // stops it
 
-    Em006DarkMaster* mUnk14D4;  // +0x14D4, master, found by Query
-    int mUnk14D8;             // +0x14D8, is it visible (0x8030F380)
-    int mUnk14DC;             // +0x14DC, number of attacks, up to mAttackCountMax
-    int mUnk14E0;             // +0x14E0, number of hits taken, up to mDamageCountMax
-    float mMoveRadius;        // +0x14E4, debug label "MoveRadius"
-    float mAttackLength;      // +0x14E8, debug label "AttackLength"
-    Unk14EC mUnk14EC[4];      // +0x14EC, by action mode from 9, debug labels "SkillId" (+0x00) and "CoolTime" (+0x08)
-    Unk152C mUnk152C[4];      // +0x152C, by action mode from 9
-    int mUnk156C;             // +0x156C, time until the next breath attack
-    int mBreathIntervalInit;  // +0x1570, debug label "BreathIntervalInit"
-    int mBreathInterval;      // +0x1574, debug label "BreathInterval"
-    int mAttackCountMax;      // +0x1578, debug label "AttackCountMax"
-    int mDamageCountMax;      // +0x157C, debug label "DamageCountMax"
-    atn::EfpFile mUnk1580;    // +0x1580, constructed at 0x8030DB40
-    atn::EfpFile mUnk158C;    // +0x158C, constructed at 0x8030DB48
+    Em006DarkMaster* mMaster;   // +0x14D4, master, found by Query
+    int mVisible;                    // +0x14D8, is it visible (0x8030F380)
+    int mAttackCount;                // +0x14DC, number of attacks, up to mAttackCountMax
+    int mDamageCount;                // +0x14E0, number of hits taken, up to mDamageCountMax
+    float mMoveRadius;               // +0x14E4, debug label "MoveRadius"
+    float mAttackLength;             // +0x14E8, debug label "AttackLength"
+    AttackParam mAttackParams[4];    // +0x14EC, by action mode from 9, debug labels "SkillId" (+0x00) and "CoolTime" (+0x08)
+    AttackMotion mAttackMotions[4];  // +0x152C, by action mode from 9
+    int mBreathIntervalTimer;        // +0x156C, time until the next breath attack
+    int mBreathIntervalInit;         // +0x1570, debug label "BreathIntervalInit"
+    int mBreathInterval;             // +0x1574, debug label "BreathInterval"
+    int mAttackCountMax;             // +0x1578, debug label "AttackCountMax"
+    int mDamageCountMax;             // +0x157C, debug label "DamageCountMax"
+    atn::EfpFile mBs007aEfp;         // +0x1580, constructed at 0x8030DB40
+    atn::EfpFile mBs027aEfp;         // +0x158C, constructed at 0x8030DB48
 };
 
 #endif  // EM312DARKSERVANT_H

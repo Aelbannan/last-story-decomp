@@ -36,11 +36,11 @@ static atn::Color sEnemyColor(0.8f, 0.28f, 0.085f, 1.0f);
 
 Em209SmallGolem::Em209SmallGolem(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId),
-      mUnk14B8(0), mUnk14BC(0), mUnk14C0(0), mUnk14C4(0), mUnk14C8(0),
+      mTarget(0), mUnk14BC(0), mActionTimer(0), mUnk14C4(0), mHeadTurned(0),
       mStoneColor(sDeadColor),
       mAIType(0), mAttackSkill(0x407), mNeedleSkill(0x406), mAttackDistance(10.0f), mNeedleDistance(30.0f),
       mAttackInterval(60), mNeedleInterval(150),
-      mUnk1540(0), mFriendsParam(0), mUnk1548(false), mEnemyReboot(false), mUnk154C(0),
+      mDefaultParam(0), mFriendsParam(0), mCanRevive(false), mEnemyReboot(false), mWakeUpPlayer(0),
       mDebugDisp(0) {
     GetStatus()->mBaseParam.SetParamFlag(0x10);
     GetStatus()->mBaseParam.SetParamFlag(2);
@@ -59,24 +59,24 @@ Em209SmallGolem::Em209SmallGolem(atn::Task* parent, const gs::NpcSetPoint* point
         }
     }
     Event::String fileName = path + name;
-    mUnk14B0.VFunc01(fileName.c_str());
-    mUnk1528.LoadRequest("/effect/ef_uc058.efp");
-    mUnk1534.LoadRequest("/effect/ef_uc051a.efp");
+    mParamFile.VFunc01(fileName.c_str());
+    mUc058Efp.LoadRequest("/effect/ef_uc058.efp");
+    mUc051aEfp.LoadRequest("/effect/ef_uc051a.efp");
 }
 
 Em209SmallGolem::~Em209SmallGolem() {}
 
 bool Em209SmallGolem::Query() {
-    if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk14B0.IsLoading() &&
-        !mUnk1528.IsLoading() && !mUnk1534.IsLoading()) {
-        atn::MindowsFolder* folder = mUnk1550.CreateFolder("Em209SmallGolem");
+    if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mParamFile.IsLoading() &&
+        !mUc058Efp.IsLoading() && !mUc051aEfp.IsLoading()) {
+        atn::MindowsFolder* folder = mMindows.CreateFolder("Em209SmallGolem");
         folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
         folder->AddColorRGB("StoneColor", &mStoneColor, 0.0f, 1.0f, 0.01f, 0, 0);
-        mUnk1540 = mParam;
+        mDefaultParam = mParam;
         mStatus.mImmuneCondition |= 0xC2D8;
         mStatus.mImmuneCondition |= 0x3800000;
-        if (mUnk14B0.GetBuffer() != 0) {
-            atn::Csv csv(mUnk14B0.GetBuffer(), mUnk14B0.GetSize());
+        if (mParamFile.GetBuffer() != 0) {
+            atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
             do {
                 const char* cell = csv.GetNextCell();
                 if (strcmp(cell, "AttackSkill") == 0) {
@@ -96,7 +96,7 @@ bool Em209SmallGolem::Query() {
                 } else if (strcmp(cell, "FriendsParam") == 0) {
                     mFriendsParam = db::GetCharaParam(csv.GetNextCell());
                 } else if (strcmp(cell, "NoneRevive") == 0) {
-                    mUnk1548 = atn::atoi(csv.GetNextCell()) == 0;
+                    mCanRevive = atn::atoi(csv.GetNextCell()) == 0;
                 }
             } while (csv.NextLine());
         }
@@ -123,21 +123,21 @@ void Em209SmallGolem::StartRevive(CharaTask* chara) {
     PlayModelEfp();
     mColliCapsule.SetFlags(1);
     SetEnableExtraColli(1);
-    mUnk154C = chara;
+    mWakeUpPlayer = chara;
 }
 
 inline void Em209SmallGolem::ControlAppear() {
-    if (mUnk14C0 >= 60) {
-        mPosition = mUnk14F0;
+    if (mActionTimer >= 60) {
+        mPosition = mAppearEnd;
         StartWait();
     } else {
-        mPosition = atn::Lerp(mUnk14E4, mUnk14F0, mUnk14C0 / 60.0f);
+        mPosition = atn::Lerp(mAppearStart, mAppearEnd, mActionTimer / 60.0f);
     }
 }
 
 void Em209SmallGolem::LoopExecute() {
-    mUnk14B8 = mAIData.mTarget;
-    if (IsUnkI() && mUnk1548 && mActionMode == 2 && GameTask::instance_->GetLocalFlag(201) == 1) {
+    mTarget = mAIData.mTarget;
+    if (IsUnkI() && mCanRevive && mActionMode == 2 && GameTask::instance_->GetLocalFlag(201) == 1) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         float distance = (mPosition - player->mPosition).GetLength();
         if (mEnemyReboot && GameTask::instance_->GetLocalFlag(200) == 1) {
@@ -155,8 +155,8 @@ void Em209SmallGolem::LoopExecute() {
             }
         }
     }
-    mUnk14C0++;
-    if (mAIData.mUnkC0 == 0 || mUnk14B8 == 0) {
+    mActionTimer++;
+    if (mAIData.mUnkC0 == 0 || mTarget == 0) {
         SetControlMode(3);
         if (mActionMode == 7) {
             fn_802CF728();
@@ -169,7 +169,7 @@ void Em209SmallGolem::LoopExecute() {
         } else {
             fn_802CF054();
         }
-    } else if (mUnk14B8 != 0) {
+    } else if (mTarget != 0) {
         switch (mActionMode) {
         case 6:
             ControlNeedle();
@@ -196,7 +196,7 @@ void Em209SmallGolem::LoopExecute() {
             ControlAppear();
             break;
         case 10:
-            if (mUnk14C0 > 1) {
+            if (mActionTimer > 1) {
                 StartWait();
             }
             break;
@@ -207,7 +207,7 @@ void Em209SmallGolem::LoopExecute() {
             if (mCtrlMode != 6) {
                 if (mAIType == 0) {
                     SetControlMode(3);
-                    MoveToChara(mUnk14B8, -1.0f, 0);
+                    MoveToChara(mTarget, -1.0f, 0);
                 } else if (mAIType == 1) {
                     SetControlMode(9);
                 }
@@ -288,9 +288,9 @@ void Em209SmallGolem::PlayModelEfp() {
             atn::EffectManager::instance_->mDirector.mUnk6C = 0;
         }
         if (mUnk648 != 0) {
-            atn::eff::nbEffGroup(&mUnk1534, 0);
+            atn::eff::nbEffGroup(&mUc051aEfp, 0);
             atn::EffectManager::instance_->mDirector.mUnk6C = 2;
-            atn::EffectManager::instance_->PlayEfp(mUnk1534, &mUnk648->mModel, 1.0f);
+            atn::EffectManager::instance_->PlayEfp(mUc051aEfp, &mUnk648->mModel, 1.0f);
             atn::EffectManager::instance_->mDirector.mUnk6C = 0;
         }
         mUnk12A5_04 = 1;
@@ -302,7 +302,7 @@ void Em209SmallGolem::StopModelEfp(unsigned int a) {
         if (mEfp) {
             atn::EffectManager::instance_->GroupClear(mEfp.get(), 0, a);
         }
-        atn::EffectManager::instance_->GroupClear(&mUnk1534, 0, a);
+        atn::EffectManager::instance_->GroupClear(&mUc051aEfp, 0, a);
         mUnk12A5_04 = 0;
     }
 }
@@ -330,8 +330,8 @@ inline void Em209SmallGolem::Appear(const atn::Vector3& a, const atn::Vector3& b
     mActionMode = 9;
     SetControlMode(3);
     StartMotion(20, 1);
-    mUnk14E4 = a;
-    mUnk14F0 = a + b;
+    mAppearStart = a;
+    mAppearEnd = a + b;
     mPosition = a;
 }
 
@@ -363,7 +363,7 @@ void Em209SmallGolem::fn_802CF054() {
     float rate = 1.0f;
     atn::Vector3 rotation = mRotation;
     if (mCtrlMode == 7) {
-        atn::Vector3 distance = mUnk14B8->mPosition - mPosition;
+        atn::Vector3 distance = mTarget->mPosition - mPosition;
         atn::Vector3 direction = distance.GetNormalize();
         distance.y = 0.0f;
         if (distance.GetLength() < 0.8f * mAttackDistance) {
@@ -386,7 +386,7 @@ void Em209SmallGolem::StartAttack() {
     mActionMode = 8;
     SetControlMode(3);
     StartMotion(319, 0);
-    atn::Vector3 direction = mUnk14B8->mPosition - mPosition;
+    atn::Vector3 direction = mTarget->mPosition - mPosition;
     direction.y = 0.0f;
     if (!direction.IsZero()) {
         direction.Normalize();
@@ -395,19 +395,19 @@ void Em209SmallGolem::StartAttack() {
 }
 
 void Em209SmallGolem::fn_802CF3AC() {
-    if (mUnk14B8 != 0) {
+    if (mTarget != 0) {
         if (mAIType == 0) {
-            if (mUnk14C0 > mAttackInterval) {
-                atn::Vector3 direction = mUnk14B8->mPosition - mPosition;
+            if (mActionTimer > mAttackInterval) {
+                atn::Vector3 direction = mTarget->mPosition - mPosition;
                 direction.y = 0.0f;
                 float distance = direction.GetLength();
                 if (distance < mAttackDistance) {
                     StartAttack();
-                } else if (distance > mNeedleDistance && mUnk14C0 > mNeedleInterval) {
+                } else if (distance > mNeedleDistance && mActionTimer > mNeedleInterval) {
                     fn_802CFB24();
                 }
             }
-        } else if (mAIType == 1 && mUnk14C0 > mNeedleInterval) {
+        } else if (mAIType == 1 && mActionTimer > mNeedleInterval) {
             fn_802CFB24();
         }
     }
@@ -419,15 +419,15 @@ void Em209SmallGolem::ControlNeedle() {
     }
     if (fabsf(mModel.GetMotionFrame(0) - 28.0f) < FLT_EPSILON) {
         atn::Vector3 position = mModel.GetNodeMatrix("rightwepoint")->GetTranslation();
-        mUnk14CC = (mUnk14D8 - position).GetNormalize();
+        mNeedleDirection = (mNeedleGoal - position).GetNormalize();
         BattleTask* battle = BattleTask::instance_;
-        battle->Throw(this, db::GetSkill(mNeedleSkill), position, mUnk14CC, 0, 0, 0, 0.0f, 1.0f);
+        battle->Throw(this, db::GetSkill(mNeedleSkill), position, mNeedleDirection, 0, 0, 0, 0.0f, 1.0f);
     }
 }
 
 void Em209SmallGolem::fn_802CF728() {
     bool enemy = true;
-    if (mUnk154C != 0 && mUnk154C->mType != 2) {
+    if (mWakeUpPlayer != 0 && mWakeUpPlayer->mType != 2) {
         enemy = false;
     }
     float rate = mModel.GetMotionFrame(0) / mModel.GetMotionEndFrame(0);
@@ -463,7 +463,7 @@ void Em209SmallGolem::vfunc57() {
                 AddDefeatExp();
             } else if (mUnk1434 == 15) {
                 atn::EffectManager::instance_->mDirector.mUnk78 = 1;
-                atn::EffectManager::instance_->PlayEfp(mUnk1528, &mModel, 1.0f);
+                atn::EffectManager::instance_->PlayEfp(mUc058Efp, &mModel, 1.0f);
                 atn::EffectManager::instance_->mDirector.mUnk78 = 0;
                 StopModelEfp(1);
             }
@@ -478,7 +478,7 @@ void Em209SmallGolem::vfunc57() {
 
 void Em209SmallGolem::fn_802CFAE4() {
     mUnk14BC = 0;
-    mUnk14C0 = 0;
+    mActionTimer = 0;
     mUnk590 = BattleTask::instance_->GetHitId();
 }
 
@@ -490,22 +490,22 @@ void Em209SmallGolem::fn_802CFB24() {
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 325, 0.0f, 0, 0, 0.1f, 1);
-    atn::Vector3 direction = mUnk14B8->mPosition - mPosition;
+    atn::Vector3 direction = mTarget->mPosition - mPosition;
     direction.y = 0.0f;
     if (!direction.IsZero()) {
         direction.Normalize();
     }
     mRotation = atn::GetRotationFromDirection(direction);
-    const atn::Matrix3x4* hips = mUnk14B8->mModel.GetNodeMatrix("hips");
-    mUnk14D8 = mUnk14B8->mPosition;
+    const atn::Matrix3x4* hips = mTarget->mModel.GetNodeMatrix("hips");
+    mNeedleGoal = mTarget->mPosition;
     if (hips != 0) {
-        mUnk14D8 = hips->GetTranslation();
+        mNeedleGoal = hips->GetTranslation();
     }
 }
 
 int Em209SmallGolem::CalcMatrixStackCallbackSub(atn::Matrix3x4* matrix, const atn::NodeChunk& node,
                                                 const atn::ModelNodeCallbackContext& context) {
-    if (mUnk14C8 == 1 && strcmp(node.mName, "head") == 0) {
+    if (mHeadTurned == 1 && strcmp(node.mName, "head") == 0) {
         atn::Matrix3x4 rotation;
         rotation = atn::RotMatrix('y', -0.87266463f);
         PSMTXConcat(atn::RotMatrix('z', 3.1415927f).m, rotation.m, rotation.m);

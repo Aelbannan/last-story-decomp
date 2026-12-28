@@ -23,6 +23,8 @@ struct NpcSetPoint;
 
 // sizeof 0x1700 (operator new before 0x805A5710). Constructor 0x802FC850, destructor 0x802FCF50, vtable 0x80787C10.
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class Em309Ghoul : public EnemyTask {
 public:
     Em309Ghoul(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -61,92 +63,92 @@ public:
     void fn_803057A8();  // debug menu
 
     unsigned char mUnk14B0[0x14];   // +0x14B0, unknown
-    int mUnk14C4[2][2];             // +0x14C4, 0x802FCD8C, numbers of the points of mUnk1638
+    int mWallPointIds[2][2];        // +0x14C4, 0x802FCD8C, numbers of the points of mWallEnds
     int mUnk14D4[6];                // +0x14D4, 0x802FCE3C, numbers 1101 to 1106
-    CharaTask* mUnk14EC;            // +0x14EC, 0x802FC880
-    int mUnk14F0;                   // +0x14F0, 0x802FC890
-    int mUnk14F4;                   // +0x14F4, 0x802FC894
+    CharaTask* mTarget;             // +0x14EC, 0x802FC880
+    int mActionState;               // +0x14F0, 0x802FC890
+    int mActionTimer;               // +0x14F4, 0x802FC894
     int mUnk14F8;                   // +0x14F8, 0x802FC898
-    float mUnk14FC;                 // +0x14FC, 0x802FC89C
+    float mDamageSum;               // +0x14FC, 0x802FC89C
     int mBase[3];                   // +0x1500, numbers of the points "base1=" to "base3=" (0x802FCBC4)
-    const gs::WarpPoint* mUnk150C[3];  // +0x150C, their points (0x802FCC84)
-    const gs::WarpPoint* mUnk1518;     // +0x1518, one of mUnk150C (0x802FD298)
-    int mUnk151C;                   // +0x151C, 0x802FC8A0
-    int mUnk1520;                   // +0x1520, 0x802FC8A4
-    int mUnk1524;                   // +0x1524, 0x802FF708
-    atn::EfpFile mUnk1528;          // +0x1528, constructed at 0x802FC8A8
-    atn::EfpFile mUnk1534;          // +0x1534, constructed at 0x802FC8B0
-    atn::EfpFile mUnk1540;          // +0x1540, constructed at 0x802FC8B8
-    atn::EffFile mUnk154C;          // +0x154C, constructed at 0x802FC8C0
-    atn::EfpFile mUnk1558;          // +0x1558, constructed at 0x802FC8C8
-    atn::EfpFile mUnk1564;          // +0x1564, constructed at 0x802FC8D0
-    atn::EfpFile mUnk1570;          // +0x1570, constructed at 0x802FC8D8
-    atn::EfpFile mUnk157C;          // +0x157C, constructed at 0x802FC8E0
-    atn::EffFile mUnk1588;          // +0x1588, constructed at 0x802FC8E8
-    atn::EfpFile mUnk1594;          // +0x1594, constructed at 0x802FC8F0
-    atn::EfpFile mUnk15A0;          // +0x15A0, constructed at 0x802FC8F8
-    atn::SoundHandle mUnk15AC;      // +0x15AC, constructed at 0x802FC900
-    int mUnk15B0;                   // +0x15B0, 0x802FC924
-    int mUnk15B4;                   // +0x15B4, 0x802FC914
-    bool mUnk15B8;                  // +0x15B8, 0x802FC930
-    int mUnk15BC;                   // +0x15BC, 0x802FC934
-    unsigned char mUnk15C0[0x4];    // +0x15C0, unknown
-    bool mUnk15C4;                  // +0x15C4, 0x802FC938
-    int mUnk15C8;                   // +0x15C8, 0x80300CFC
-    atn::Vector3 mUnk15CC;          // +0x15CC, 0x802FE200
-    atn::Vector3 mUnk15D8;          // +0x15D8, 0x80303594
-    int mUnk15E4;                   // +0x15E4, 0x802FC93C
-    unsigned char mUnk15E8[0x4];    // +0x15E8, unknown
-    int mUnk15EC;                   // +0x15EC, 0x802FC940
-    int mUnk15F0;                   // +0x15F0, 0x802FC944
-    atn::Vector3 mUnk15F4;          // +0x15F4, 0x80303CD8
-    const gs::WarpPoint* mUnk1600;  // +0x1600, point 901 (0x802FCCF8)
-    const gs::WarpPoint* mUnk1604;  // +0x1604, point 1104 (0x802FCEB8)
-    atn::Vector3 mUnk1608;          // +0x1608, 0x802FCD50
-    GimmickCommon* mUnk1614;        // +0x1614, gimmick 2058 (0x802FD2C0)
-    atn::Vector3 mUnk1618;          // +0x1618, 0x80303CC0
-    int mUnk1624;                   // +0x1624, 0x802FC948
-    int mUnk1628;                   // +0x1628, 0x802FC94C
-    unsigned char mUnk162C[0xC];    // +0x162C, unknown
-    atn::Vector2 mUnk1638[2][2];    // +0x1638, x and z of the ends of two walls (0x802FCDF8, 0x80304C10)
-    CharaTask* mUnk1658;            // +0x1658, 0x80304CC4
-    unsigned char mUnk165C[0xC];    // +0x165C, unknown
-    bool mUnk1668;                  // +0x1668, 0x802FC950
-    bool mUnk1669;                  // +0x1669, 0x802FC954
-    bool mUnk166A;                  // +0x166A, 0x802FC958
-    CharaParam* mUnk166C;           // +0x166C, "em_dg010Boss" (0x802FCECC)
-    CharaParam* mUnk1670;           // +0x1670, "em_dg010Boss_B" (0x802FCEE0)
-    atn::LH_Xsca mUnk1674[2];       // +0x1674, array built at 0x802FC95C
-    bool mUnk1684;                  // +0x1684, 0x802FE51C
-    float mUnk1688;                 // +0x1688, 0x802FE528
-    atn::MindowsScopePtr mUnk168C;  // +0x168C, destroyed at 0x802FCF98
-    int mDebugDisp;                 // +0x1690, debug label "DebugDisp"
-    float mBaseRadius;              // +0x1694, debug label "BaseRadius"
-    int mWaitTime;                  // +0x1698, debug label "WaitTime"
-    int mStayTime;                  // +0x169C, debug label "StayTime"
-    int mChargeTime;                // +0x16A0, debug label "ChargeTime"
-    float mShakeRot;                // +0x16A4, debug label "ShakeRot"
-    float mShakeGap;                // +0x16A8, debug label "ShakeGap"
-    float mShakeLength;             // +0x16AC, debug label "ShakeLength"
-    int mAllDirCharaNum;            // +0x16B0, debug label "AllDirCharaNum"
-    float mUnk16B4;                 // +0x16B4, 0x802FC9D8
-    float mAttackLenge;             // +0x16B8, debug label "AttackLenge"
-    float mDamageRollingSpeed;      // +0x16BC, debug label "DamageRollingSpeed"
-    float mDamageRollingRot;        // +0x16C0, debug label "DamageRollingRot"
-    float mAttackRollingSpeed;      // +0x16C4, debug label "AttackRollingSpeed"
-    float mAttackRollingRot;        // +0x16C8, debug label "AttackRollingRot"
-    int mAttackKey;                 // +0x16CC, debug label "AttackKey"
-    int mRollTime;                  // +0x16D0, debug label "RollTime"
-    int mAttackTime;                // +0x16D4, debug label "AttackTime"
-    int mRollWait;                  // +0x16D8, debug label "RollWait"
-    int mFitTime;                   // +0x16DC, debug label "FitTime"
-    float mColliRadius;             // +0x16E0, debug label "ColliRadius"
-    int mNoHitFrame;                // +0x16E4, debug label "NoHitFrame"
-    int mHitLag;                    // +0x16E8, debug label "HitLag"
-    float mHeadSpeareRadius;        // +0x16EC, debug label "headSpeareRadius"
-    float mHeadSpeareOfs;           // +0x16F0, debug label "headSpeareOfs"
-    float mJumpTgtOfsetY;           // +0x16F4, debug label "JumpTgtOfsetY"
-    int mUnk16F8;                   // +0x16F8, 0x802FCA1C
+    const gs::WarpPoint* mBasePoints[3];     // +0x150C, their points (0x802FCC84)
+    const gs::WarpPoint* mCurrentBasePoint;  // +0x1518, one of mBasePoints (0x802FD298)
+    int mUnk151C;                       // +0x151C, 0x802FC8A0
+    int mStayTimer;                     // +0x1520, 0x802FC8A4
+    int mUnk1524;                       // +0x1524, 0x802FF708
+    atn::EfpFile mUc027aEfp;            // +0x1528, constructed at 0x802FC8A8
+    atn::EfpFile mUc027cEfp;            // +0x1534, constructed at 0x802FC8B0
+    atn::EfpFile mSk030aEfp;            // +0x1540, constructed at 0x802FC8B8
+    atn::EffFile mSk030bEff;            // +0x154C, constructed at 0x802FC8C0
+    atn::EfpFile mSk030bEfp;            // +0x1558, constructed at 0x802FC8C8
+    atn::EfpFile mBu002Efp;             // +0x1564, constructed at 0x802FC8D0
+    atn::EfpFile mBu004Efp;             // +0x1570, constructed at 0x802FC8D8
+    atn::EfpFile mBu003Efp;             // +0x157C, constructed at 0x802FC8E0
+    atn::EffFile mMb001cEff;            // +0x1588, constructed at 0x802FC8E8
+    atn::EfpFile mBd001Efp;             // +0x1594, constructed at 0x802FC8F0
+    atn::EfpFile mBs068Efp;             // +0x15A0, constructed at 0x802FC8F8
+    atn::SoundHandle mUnk15AC;          // +0x15AC, constructed at 0x802FC900
+    int mUnk15B0;                       // +0x15B0, 0x802FC924
+    int mEffectGroup;                   // +0x15B4, 0x802FC914
+    bool mUnk15B8;                      // +0x15B8, 0x802FC930
+    int mUnk15BC;                       // +0x15BC, 0x802FC934
+    unsigned char mUnk15C0[0x4];        // +0x15C0, unknown
+    bool mUnk15C4;                      // +0x15C4, 0x802FC938
+    int mUnk15C8;                       // +0x15C8, 0x80300CFC
+    atn::Vector3 mRollRotation;         // +0x15CC, 0x802FE200
+    atn::Vector3 mRollMove;             // +0x15D8, 0x80303594
+    int mUnk15E4;                       // +0x15E4, 0x802FC93C
+    unsigned char mUnk15E8[0x4];        // +0x15E8, unknown
+    int mUnk15EC;                       // +0x15EC, 0x802FC940
+    int mAttackTimer;                   // +0x15F0, 0x802FC944
+    atn::Vector3 mUnk15F4;              // +0x15F4, 0x80303CD8
+    const gs::WarpPoint* mCenterPoint;  // +0x1600, point 901 (0x802FCCF8)
+    const gs::WarpPoint* mPoint1104;    // +0x1604, point 1104 (0x802FCEB8)
+    atn::Vector3 mCenterPosition;       // +0x1608, 0x802FCD50
+    GimmickCommon* mGimmick2058;        // +0x1614, gimmick 2058 (0x802FD2C0)
+    atn::Vector3 mHitPosition;          // +0x1618, 0x80303CC0
+    int mUnk1624;                       // +0x1624, 0x802FC948
+    int mBaseIndex;                     // +0x1628, 0x802FC94C
+    unsigned char mUnk162C[0xC];        // +0x162C, unknown
+    atn::Vector2 mWallEnds[2][2];       // +0x1638, x and z of the ends of two walls (0x802FCDF8, 0x80304C10)
+    CharaTask* mUnk1658;                // +0x1658, 0x80304CC4
+    unsigned char mUnk165C[0xC];        // +0x165C, unknown
+    bool mUnk1668;                      // +0x1668, 0x802FC950
+    bool mUnk1669;                      // +0x1669, 0x802FC954
+    bool mUnk166A;                      // +0x166A, 0x802FC958
+    CharaParam* mNormalParam;           // +0x166C, "em_dg010Boss" (0x802FCECC)
+    CharaParam* mWeakParam;             // +0x1670, "em_dg010Boss_B" (0x802FCEE0)
+    atn::LH_Xsca mCameraFiles[2];       // +0x1674, array built at 0x802FC95C
+    bool mUnk1684;                      // +0x1684, 0x802FE51C
+    float mCameraFrame;                 // +0x1688, 0x802FE528
+    atn::MindowsScopePtr mMindows;      // +0x168C, destroyed at 0x802FCF98
+    int mDebugDisp;                     // +0x1690, debug label "DebugDisp"
+    float mBaseRadius;                  // +0x1694, debug label "BaseRadius"
+    int mWaitTime;                      // +0x1698, debug label "WaitTime"
+    int mStayTime;                      // +0x169C, debug label "StayTime"
+    int mChargeTime;                    // +0x16A0, debug label "ChargeTime"
+    float mShakeRot;                    // +0x16A4, debug label "ShakeRot"
+    float mShakeGap;                    // +0x16A8, debug label "ShakeGap"
+    float mShakeLength;                 // +0x16AC, debug label "ShakeLength"
+    int mAllDirCharaNum;                // +0x16B0, debug label "AllDirCharaNum"
+    float mUnk16B4;                     // +0x16B4, 0x802FC9D8
+    float mAttackLenge;                 // +0x16B8, debug label "AttackLenge"
+    float mDamageRollingSpeed;          // +0x16BC, debug label "DamageRollingSpeed"
+    float mDamageRollingRot;            // +0x16C0, debug label "DamageRollingRot"
+    float mAttackRollingSpeed;          // +0x16C4, debug label "AttackRollingSpeed"
+    float mAttackRollingRot;            // +0x16C8, debug label "AttackRollingRot"
+    int mAttackKey;                     // +0x16CC, debug label "AttackKey"
+    int mRollTime;                      // +0x16D0, debug label "RollTime"
+    int mAttackTime;                    // +0x16D4, debug label "AttackTime"
+    int mRollWait;                      // +0x16D8, debug label "RollWait"
+    int mFitTime;                       // +0x16DC, debug label "FitTime"
+    float mColliRadius;                 // +0x16E0, debug label "ColliRadius"
+    int mNoHitFrame;                    // +0x16E4, debug label "NoHitFrame"
+    int mHitLag;                        // +0x16E8, debug label "HitLag"
+    float mHeadSpeareRadius;            // +0x16EC, debug label "headSpeareRadius"
+    float mHeadSpeareOfs;               // +0x16F0, debug label "headSpeareOfs"
+    float mJumpTgtOfsetY;               // +0x16F4, debug label "JumpTgtOfsetY"
+    int mUnk16F8;                       // +0x16F8, 0x802FCA1C
     // +0x16FC: tail padding or an unused member
 };
 

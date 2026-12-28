@@ -41,11 +41,12 @@ static const char* const sSoundName[4] = {
 };
 
 Em316LaserSphere::Em316LaserSphere(atn::Task* parent, const gs::NpcSetPoint* point)
-    : EnemyTask(parent, point->mCharaId), mUnk14B8(0), mUnk14BC(0), mUnk14C0(0), mUnk14C4(0), mUnk14C8(0), mUnk14CC(1),
-      mTarget(-1), mUnk14D4(0), mUnk14D8(0.0f, 0.0f, 0.0f), mUnk14E4(0.0f, 0.0f, 0.0f), mAppearMoveRate(0.25f),
-      mUnk14F4(0.0f, 0.0f, 0.0f), mUnk1500(25.0f), mUnk1520(0), mUnk1524(0), mUnk153C(0), mUnk1540(0.0f, 0.0f, 0.0f),
-      mUnk155C(0.0f, 0.0f, 0.0f), mUnk1568(0.0f, 0.0f, 0.0f), mUnk1574(60), mUnk1578(0), mUnk15B4(0), mLaserWait(60),
-      mMoveWait(15), mDebugDisp(0), mDebugLog(0), mUnk1C98(4), mUnk1C9C(8) {
+    : EnemyTask(parent, point->mCharaId), mTargetChara(0), mUnk14BC(0), mActionTimer(0), mUnk14C4(0), mUnk14C8(0),
+      mUnk14CC(1), mTarget(-1), mTargetPlayer(0), mUnk14D8(0.0f, 0.0f, 0.0f), mAppearPosition(0.0f, 0.0f, 0.0f),
+      mAppearMoveRate(0.25f), mUnk14F4(0.0f, 0.0f, 0.0f), mUnk1500(25.0f), mUnk1520(0), mTurnTarget(0), mUnk153C(0),
+      mFallMove(0.0f, 0.0f, 0.0f), mLaserDirection(0.0f, 0.0f, 0.0f), mUnk1568(0.0f, 0.0f, 0.0f), mAttackWaitTimer(60),
+      mUnk1578(0), mLaserTarget(0), mLaserWait(60), mMoveWait(15), mDebugDisp(0), mDebugLog(0), mUnk1C98(4),
+      mUnk1C9C(8) {
     Event::String path("database/chara/special/");
     Event::String name("db_em601_00_00.csv");
     typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
@@ -59,27 +60,27 @@ Em316LaserSphere::Em316LaserSphere(atn::Task* parent, const gs::NpcSetPoint* poi
         }
     }
     Event::String fileName(path + name);
-    mUnk14B0.VFunc01(fileName.c_str());
-    mUnk1550.LoadRequest("ef_uc066.efp");
-    mUnk1584.LoadRequest("ef_sk043c_01.eff");
-    mUnk1590.LoadRequest("ef_sk043a.efp");
-    mUnk159C.LoadRequest("ef_sk043g_01.eff");
-    mUnk15A8.LoadRequest("ef_sk043g_02.eff");
+    mParamFile.VFunc01(fileName.c_str());
+    mUc066Efp.LoadRequest("ef_uc066.efp");
+    mSk043c01Eff.LoadRequest("ef_sk043c_01.eff");
+    mSk043aEfp.LoadRequest("ef_sk043a.efp");
+    mSk043g01Eff.LoadRequest("ef_sk043g_01.eff");
+    mSk043g02Eff.LoadRequest("ef_sk043g_02.eff");
     for (int i = 0; i < 3; i++) {
-        mUnk1648[i].LoadRequest("em316_00_bs00.model", 0);
+        mAfterimageModels[i].LoadRequest("em316_00_bs00.model", 0);
     }
     mUnk12A5_20 = 1;
 }
 
 bool Em316LaserSphere::Query() {
     for (int i = 0; i < 3; i++) {
-        if (mUnk1648[i].IsLoading()) {
+        if (mAfterimageModels[i].IsLoading()) {
             return false;
         }
     }
-    if (!IsLoading() && !mUnk14B0.IsLoading() && !mUnk1550.IsLoading() && !mUnk1584.IsLoading() &&
-        !mUnk1590.IsLoading() && !mUnk159C.IsLoading() && !mUnk15A8.IsLoading()) {
-        atn::MindowsFolder* folder = mUnk1C8C.CreateFolder("Bit");
+    if (!IsLoading() && !mParamFile.IsLoading() && !mUc066Efp.IsLoading() && !mSk043c01Eff.IsLoading() &&
+        !mSk043aEfp.IsLoading() && !mSk043g01Eff.IsLoading() && !mSk043g02Eff.IsLoading()) {
+        atn::MindowsFolder* folder = mMindows.CreateFolder("Bit");
         folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
         folder->AddInt("LaserWait", &mLaserWait, 1, 10000, 1, 0, 0);
         folder->AddInt("MoveWait", &mMoveWait, 1, 10000, 1, 0, 0);
@@ -87,8 +88,8 @@ bool Em316LaserSphere::Query() {
         folder->AddFloat("AppearMoveRate", &mAppearMoveRate, 0.01f, 0.99f, 0.1f, 0, 0);
         folder->AddInt("ActionMode", &mActionMode, 1, 100, 1, 0, 0);
         folder->AddVector3("Pos", &mPosition, 1.0f, 100.0f, 1.0f, 0, 0);
-        if (mUnk14B0.GetBuffer() != 0) {
-            atn::Csv csv(mUnk14B0.GetBuffer(), mUnk14B0.GetSize());
+        if (mParamFile.GetBuffer() != 0) {
+            atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
             do {
                 const char* cell = csv.GetNextCell();
                 if (strcmp(cell, "LaserID") == 0) {
@@ -107,16 +108,16 @@ bool Em316LaserSphere::Query() {
         mStatus.mImmuneCondition |= 0xC21D;
         mStatus.mImmuneCondition |= 0x2880000;
         if (mTarget <= 0) {
-            mUnk14D4 = PlayerManager::instance_->GetCharaTop();
+            mTargetPlayer = PlayerManager::instance_->GetCharaTop();
         } else {
-            mUnk14D4 = PlayerManager::instance_->FindByField58(mTarget);
+            mTargetPlayer = PlayerManager::instance_->FindByField58(mTarget);
         }
         mUnk54C |= 0x200;
         for (int i = 0; i < 3; i++) {
-            mUnk1648[i].fn_80094D88(3, 0, 0, 0, 0);
-            atn::ModelBase& model = mUnk1648[i];
+            mAfterimageModels[i].fn_80094D88(3, 0, 0, 0, 0);
+            atn::ModelBase& model = mAfterimageModels[i];
             model.mUnk008.mColor = atn::Color(1.0f, 1.0f, 1.0f, atn::Lerp(1.0f, 0.0f, (i + 1) / 4.0f));
-            mUnk1648[i].mAttributes |= 0x10;
+            mAfterimageModels[i].mAttributes |= 0x10;
         }
         return true;
     }
@@ -125,17 +126,17 @@ bool Em316LaserSphere::Query() {
 
 void Em316LaserSphere::LoopExecute() {
     for (int i = 2; i >= 0; i--) {
-        mUnk1648[i].SetMatrix(i == 0 ? mModel.GetMatrix() : mUnk1648[i - 1].GetMatrix());
-        mUnk1648[i].CalcMatrixStack(0, 0);
+        mAfterimageModels[i].SetMatrix(i == 0 ? mModel.GetMatrix() : mAfterimageModels[i - 1].GetMatrix());
+        mAfterimageModels[i].CalcMatrixStack(0, 0);
     }
     fn_80317EA0();
-    mUnk14C0++;
-    mUnk1574--;
+    mActionTimer++;
+    mAttackWaitTimer--;
     mUnk1520++;
-    if (mAIData.mUnkC0 == 0 || mUnk14B8 == 0) {
+    if (mAIData.mUnkC0 == 0 || mTargetChara == 0) {
         SetControlMode(3);
     } else {
-        if (mUnk14B8 != 0) {
+        if (mTargetChara != 0) {
             switch (mActionMode) {
                 case 7:
                 case 12:
@@ -189,7 +190,7 @@ void Em316LaserSphere::LoopExecute() {
             material->SetUnk18(atn::fn_80316FC0(color));
         }
         for (int i = 2; i >= 0; i--) {
-            atn::Material* material = mUnk1648[i].FindMaterial("em316_light");
+            atn::Material* material = mAfterimageModels[i].FindMaterial("em316_light");
             material->SetUnk18(mModel.FindMaterial("em316_light")->GetUnk18());
         }
     }
@@ -203,9 +204,9 @@ void Em316LaserSphere::Draw() {
     mIsCountUpdated = 0;
     DrawRegister();
     for (int i = 0; i < 3; i++) {
-        if ((mModel.GetMatrix().GetTranslation() - mUnk1648[i].GetMatrix().GetTranslation()).GetSquareLength() >
+        if ((mModel.GetMatrix().GetTranslation() - mAfterimageModels[i].GetMatrix().GetTranslation()).GetSquareLength() >
             25.0f) {
-            mUnk1648[i].DrawRegister();
+            mAfterimageModels[i].DrawRegister();
         }
     }
 }
@@ -220,13 +221,13 @@ inline void Em316LaserSphere::StartStagger() {
     ClearCounter();
     mActionMode = 12;
     SetControlMode(3);
-    atn::Vector3 position = GetSpinePosition(mUnk14B8);
-    mUnk1504 = mPosition;
-    mUnk1510 = mPosition;
-    if (mUnk1510.y > position.y) {
-        mUnk1510.y = position.y;
+    atn::Vector3 position = GetSpinePosition(mTargetChara);
+    mMoveStart = mPosition;
+    mMoveEnd = mPosition;
+    if (mMoveEnd.y > position.y) {
+        mMoveEnd.y = position.y;
     }
-    mUnk151C = 0.0f;
+    mMoveRate = 0.0f;
 }
 
 void Em316LaserSphere::DamagedSub(AttackInfo& info) {
@@ -244,11 +245,11 @@ inline void Em316LaserSphere::Appear(const atn::Vector3& a, const atn::Vector3& 
     mActionMode = 6;
     SetControlMode(3);
     mUnk14D8 = a + b;
-    mPosition = mUnk14E4 = a + b;
+    mPosition = mAppearPosition = a + b;
     if (!b.IsZero()) {
         mRotation = atn::GetRotationFromDirection(b);
     }
-    atn::EffectManager::instance_->PlayEfp(mUnk1550, &mModel, 1.0f);
+    atn::EffectManager::instance_->PlayEfp(mUc066Efp, &mModel, 1.0f);
     atn::SE::Play(sSoundName[0], 1.0f, 0, -1);
 }
 
@@ -313,14 +314,14 @@ void Em316LaserSphere::fn_80317EA0() {
     if (player->mUnk12A4_10) {
         mAIData.mPrevTarget = mAIData.mTarget;
         mUnk1454 = 0;
-        mUnk14B8 = player;
-        mAIData.mTarget = mUnk14B8;
+        mTargetChara = player;
+        mAIData.mTarget = mTargetChara;
     } else {
         mUnk1454 = 1;
-        mUnk14B8 = mAIData.mTarget;
+        mTargetChara = mAIData.mTarget;
     }
-    if (mUnk14B8 == 0) {
-        mUnk14B8 = mUnk14D4;
+    if (mTargetChara == 0) {
+        mTargetChara = mTargetPlayer;
     }
 }
 
@@ -329,27 +330,27 @@ inline void Em316LaserSphere::StartCharge() {
     mActionMode = 8;
     SetControlMode(3);
     atn::eff::nbEffGroup(this, 1000);
-    atn::EffectManager::instance_->PlayEfp(mUnk1590, &mModel, 1.0f);
+    atn::EffectManager::instance_->PlayEfp(mSk043aEfp, &mModel, 1.0f);
 }
 
 inline void Em316LaserSphere::StartMove() {
     ClearCounter();
     mActionMode = 7;
     SetControlMode(3);
-    atn::Vector3 position = GetSpinePosition(mUnk14B8);
-    mUnk1504 = mPosition;
-    mUnk1510 = GetMovePosition(mUnk14B8);
-    mUnk151C = 0.0f;
+    atn::Vector3 position = GetSpinePosition(mTargetChara);
+    mMoveStart = mPosition;
+    mMoveEnd = GetMovePosition(mTargetChara);
+    mMoveRate = 0.0f;
     atn::SE::Play(sSoundName[2], mPosition, 1.0f, 0, -1);
 }
 
 void Em316LaserSphere::fn_80317EF8() {
-    if (mUnk14B8 == 0) {
+    if (mTargetChara == 0) {
         return;
     }
-    atn::Vector3 position = GetSpinePosition(mUnk14B8);
+    atn::Vector3 position = GetSpinePosition(mTargetChara);
     float distance = (mPosition - position).GetLength();
-    if (mUnk1574 < 0) {
+    if (mAttackWaitTimer < 0) {
         StartCharge();
     } else {
         int wait = mMoveWait;
@@ -374,7 +375,7 @@ void Em316LaserSphere::fn_80318594() {
     mColliCapsule.Set(start, end, mUnk5B0);
 }
 
-// Moves from mUnk1504 to mUnk1510. Returns true at the end.
+// Moves from mMoveStart to mMoveEnd. Returns true at the end.
 bool Em316LaserSphere::Move() {
     float speed = 0.34f;
     if (mStatus.fn_80316F74() || (mStatus.mCondition & 0x800000) == 0x800000) {
@@ -383,10 +384,10 @@ bool Em316LaserSphere::Move() {
     if ((mStatus.mCondition & 0x1000000) == 0x1000000) {
         speed *= 0.01f;
     }
-    mUnk151C += speed * atn::RenderConfig::instance_->GetFrameStep();
-    float rate = MIN(mUnk151C, 1.0f);
-    mPosition = atn::Lerp(mUnk1504, mUnk1510, rate);
-    return mUnk151C >= 1.0f;
+    mMoveRate += speed * atn::RenderConfig::instance_->GetFrameStep();
+    float rate = MIN(mMoveRate, 1.0f);
+    mPosition = atn::Lerp(mMoveStart, mMoveEnd, rate);
+    return mMoveRate >= 1.0f;
 }
 
 atn::Vector3 Em316LaserSphere::GetSpinePosition(CharaTask* chara) {
@@ -412,10 +413,10 @@ inline atn::Vector3 Em316LaserSphere::GetMovePosition(CharaTask* chara) {
 }
 
 void Em316LaserSphere::fn_80318720() {
-    if (mUnk14B8 != 0) {
+    if (mTargetChara != 0) {
         // Never read, but the game's code stores its three zeros.
         atn::Vector3 rotation(0.0f, 0.0f, 0.0f);
-        atn::Vector3 position = GetSpinePosition(mUnk14B8);
+        atn::Vector3 position = GetSpinePosition(mTargetChara);
         atn::Vector3 direction = position - mPosition;
         direction.Normalize();
         mRotation = atn::GetRotationFromDirection(direction);
@@ -478,21 +479,21 @@ void Em316LaserSphere::fn_80318F98() {}
 
 inline void Em316LaserSphere::SetLaserWait() {
     int wait = mLaserWait;
-    mUnk1574 = wait + rand() % wait;
+    mAttackWaitTimer = wait + rand() % wait;
     if (mStatus.fn_80316F74() || (mStatus.mCondition & 0x800000) == 0x800000) {
-        mUnk1574 *= 2;
+        mAttackWaitTimer *= 2;
     }
 }
 
 void Em316LaserSphere::fn_80318F9C() {
-    if (mUnk14C0 > 90) {
+    if (mActionTimer > 90) {
         fn_80319C10();
         SetLaserWait();
     }
 }
 
 void Em316LaserSphere::vfunc57() {
-    if (mUnk14C0 >= 30) {
+    if (mActionTimer >= 30) {
         atn::EffectManager::instance_->GroupClear(this, 1001, 0);
         mUnk12A4_02 = 1;
         mColliCapsule.ClearFlags(1);
@@ -503,30 +504,30 @@ void Em316LaserSphere::vfunc57() {
         atn::Sphere sphere = fn_80176548(mPosition);
         unsigned int mask = 0x80000000;
         mask |= 0x80;
-        int isHit = lbl_8087EE98->FindSphereHit(&entry, sphere.mCenter, mUnk1540, sphere.mRadius, mask,
+        int isHit = lbl_8087EE98->FindSphereHit(&entry, sphere.mCenter, mFallMove, sphere.mRadius, mask,
                                                 &mColliCapsule, 0);
-        mUnk1540.y += mUnk154C;
+        mFallMove.y += mFallAcceleration;
         if (isHit) {
-            mUnk1540 *= -0.3f;
+            mFallMove *= -0.3f;
             if (mPosition.y < entry.mPosition.y) {
                 mPosition.y = entry.mPosition.y;
-                if (atn::Abs(mUnk1540.y) < 0.5f) {
-                    mUnk1540 = atn::constant::VEC3_ZERO;
+                if (atn::Abs(mFallMove.y) < 0.5f) {
+                    mFallMove = atn::constant::VEC3_ZERO;
                 }
             }
         }
     }
-    mPosition += mUnk1540;
+    mPosition += mFallMove;
 }
 
 void Em316LaserSphere::fn_803191FC() {
-    if (mUnk14C0 >= 20) {
-        mPosition = mUnk14E4;
+    if (mActionTimer >= 20) {
+        mPosition = mAppearPosition;
         mUnk1578 = 0;
         SetLaserWait();
         fn_80319C10();
     } else {
-        mPosition = atn::Lerp(mPosition, mUnk14E4, mAppearMoveRate);
+        mPosition = atn::Lerp(mPosition, mAppearPosition, mAppearMoveRate);
     }
 }
 
@@ -545,66 +546,66 @@ void Em316LaserSphere::fn_80319384() {
 }
 
 void Em316LaserSphere::fn_80319578() {
-    if (mUnk14C0 > 5) {
+    if (mActionTimer > 5) {
         fn_80319C90();
     }
 }
 
 void Em316LaserSphere::fn_8031958C() {
-    if (mUnk14C0 > 90) {
+    if (mActionTimer > 90) {
         fn_80319C10();
-        if (mUnk15B4->GetCtrlMode() == 6 && mUnk15B4->GetUnk560() == 0x8C) {
-            ((chr::ControlReflectLaser*)mUnk15B4->fn_80318F90())->fn_80319998();
-            mUnk15B4 = 0;
+        if (mLaserTarget->GetCtrlMode() == 6 && mLaserTarget->GetUnk560() == 0x8C) {
+            ((chr::ControlReflectLaser*)mLaserTarget->fn_80318F90())->fn_80319998();
+            mLaserTarget = 0;
         }
         atn::EffectManager::GetInstance()->GroupClear(this, 1000, 1);
         atn::EffectManager::GetInstance()->GroupClear(this, 1001, 1);
         return;
     }
     atn::Vector3 end;
-    if (mUnk15B4->GetCtrlMode() == 6 && mUnk15B4->GetUnk560() == 0x8C) {
-        end = mUnk15B4->GetPosition();
+    if (mLaserTarget->GetCtrlMode() == 6 && mLaserTarget->GetUnk560() == 0x8C) {
+        end = mLaserTarget->GetPosition();
         end.y += 13.0f;
-        end += mUnk15B4->GetFront() * 4.0f;
-        mUnk155C = end - (mPosition + mUnk155C * mUnk5B0);
-        float length = mUnk155C.GetLength() / 50.0f;
-        mUnk155C.Normalize();
-        atn::Vector3 rotation = atn::GetRotationFromDirection(mUnk155C);
-        mUnk15B8 = atn::TransMatrix(mPosition + mUnk155C * mUnk5B0);
-        mUnk15B8.Rotate(rotation);
-        mUnk15E8 = mUnk15B8;
-        mUnk15B8.Scale(1.0f, 1.0f, length);
+        end += mLaserTarget->GetFront() * 4.0f;
+        mLaserDirection = end - (mPosition + mLaserDirection * mUnk5B0);
+        float length = mLaserDirection.GetLength() / 50.0f;
+        mLaserDirection.Normalize();
+        atn::Vector3 rotation = atn::GetRotationFromDirection(mLaserDirection);
+        mLaserMatrix = atn::TransMatrix(mPosition + mLaserDirection * mUnk5B0);
+        mLaserMatrix.Rotate(rotation);
+        mLaserBaseMatrix = mLaserMatrix;
+        mLaserMatrix.Scale(1.0f, 1.0f, length);
     } else {
-        mUnk14C0 = mUnk14C0 < 60 ? 60 : mUnk14C0;
-        if (mUnk14C0 % 10 == 0) {
-            BattleTask::Order()->Throw(this, mLaser, mPosition, mUnk155C, 0, 0, 0, 0.0f, 1.0f);
+        mActionTimer = mActionTimer < 60 ? 60 : mActionTimer;
+        if (mActionTimer % 10 == 0) {
+            BattleTask::Order()->Throw(this, mLaser, mPosition, mLaserDirection, 0, 0, 0, 0.0f, 1.0f);
         }
         atn::ColliEntry entry;
         atn::Vector3 start(mPosition);
-        atn::Vector3 target = start + mUnk155C * 1000.0f;
+        atn::Vector3 target = start + mLaserDirection * 1000.0f;
         if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, target, 0x80000004, 0, 0)) {
             end = entry.mUnk04;
         } else {
             end = target;
         }
     }
-    mUnk155C = end - (mPosition + mUnk155C * mUnk5B0);
-    float length = mUnk155C.GetLength() / 50.0f;
-    mUnk155C.Normalize();
-    atn::Vector3 rotation = atn::GetRotationFromDirection(mUnk155C);
-    mUnk15B8 = atn::TransMatrix(mPosition + mUnk155C * mUnk5B0);
-    mUnk15B8.Rotate(rotation);
-    mUnk15E8 = mUnk15B8;
-    mUnk15B8.Scale(1.0f, 1.0f, length);
-    mUnk1618 = atn::TransMatrix(end);
+    mLaserDirection = end - (mPosition + mLaserDirection * mUnk5B0);
+    float length = mLaserDirection.GetLength() / 50.0f;
+    mLaserDirection.Normalize();
+    atn::Vector3 rotation = atn::GetRotationFromDirection(mLaserDirection);
+    mLaserMatrix = atn::TransMatrix(mPosition + mLaserDirection * mUnk5B0);
+    mLaserMatrix.Rotate(rotation);
+    mLaserBaseMatrix = mLaserMatrix;
+    mLaserMatrix.Scale(1.0f, 1.0f, length);
+    mLaserHitMatrix = atn::TransMatrix(end);
     if (!atn::EffectManager::GetInstance()->GroupCheck(this, 1001)) {
         atn::EffectManager::GetInstance()->SetGroup(this, 1001);
-        atn::EffectManager::GetInstance()->PlayEx(&mUnk1584, -1, 5, &mUnk1618, 0, 0, 1.0f, 0, 0, -1, 1);
+        atn::EffectManager::GetInstance()->PlayEx(&mSk043c01Eff, -1, 5, &mLaserHitMatrix, 0, 0, 1.0f, 0, 0, -1, 1);
     }
 }
 
 void Em316LaserSphere::fn_803199A4() {
-    if (atn::Abs(mUnk1534 - mUnk1538) <= 0.01f) {
+    if (atn::Abs(mCurrentTurnAngle - mGoalTurnAngle) <= 0.01f) {
         fn_80319C10();
     } else {
         float rate = 0.35f;
@@ -614,16 +615,16 @@ void Em316LaserSphere::fn_803199A4() {
         if ((mStatus.mCondition & 0x1000000) == 0x1000000) {
             rate *= 0.01f;
         }
-        mUnk1534 = atn::Lerp(mUnk1534, mUnk1538, rate);
-        atn::Vector3 direction = mUnk1528;
-        direction.Transform(atn::RotMatrixY(mUnk1534));
-        mPosition = GetSpinePosition(mUnk14B8) + direction * 25.0f;
+        mCurrentTurnAngle = atn::Lerp(mCurrentTurnAngle, mGoalTurnAngle, rate);
+        atn::Vector3 direction = mTurnStartDirection;
+        direction.Transform(atn::RotMatrixY(mCurrentTurnAngle));
+        mPosition = GetSpinePosition(mTargetChara) + direction * 25.0f;
     }
 }
 
 inline void Em316LaserSphere::ClearCounter() {
     mUnk14BC = 0;
-    mUnk14C0 = 0;
+    mActionTimer = 0;
     mUnk590 = BattleTask::instance_->GetHitId();
 }
 
@@ -642,22 +643,22 @@ void Em316LaserSphere::fn_80319C90() {
     mActionMode = 9;
     SetControlMode(3);
     mUnk1568 = mPosition;
-    atn::Vector3 position = GetSpinePosition(mUnk14B8);
-    mUnk155C = position - mPosition;
-    mUnk155C.Normalize();
+    atn::Vector3 position = GetSpinePosition(mTargetChara);
+    mLaserDirection = position - mPosition;
+    mLaserDirection.Normalize();
     mUnk1578 = 0;
-    mUnk15B4 = mUnk14B8;
-    mUnk155C = position - (mPosition + mUnk155C * mUnk5B0);
-    float length = mUnk155C.GetLength() / 50.0f;
-    mUnk155C.Normalize();
-    atn::Vector3 rotation = atn::GetRotationFromDirection(mUnk155C);
-    mUnk15B8 = atn::TransMatrix(mPosition + mUnk155C * mUnk5B0);
-    mUnk15B8.Rotate(rotation);
-    mUnk15E8 = mUnk15B8;
-    mUnk15B8.Scale(1.0f, 1.0f, length);
+    mLaserTarget = mTargetChara;
+    mLaserDirection = position - (mPosition + mLaserDirection * mUnk5B0);
+    float length = mLaserDirection.GetLength() / 50.0f;
+    mLaserDirection.Normalize();
+    atn::Vector3 rotation = atn::GetRotationFromDirection(mLaserDirection);
+    mLaserMatrix = atn::TransMatrix(mPosition + mLaserDirection * mUnk5B0);
+    mLaserMatrix.Rotate(rotation);
+    mLaserBaseMatrix = mLaserMatrix;
+    mLaserMatrix.Scale(1.0f, 1.0f, length);
     atn::eff::nbEffGroup(this, 1000);
-    atn::EffectManager::instance_->PlayEx(&mUnk159C, -1, 5, &mUnk15B8, 0, 0, 1.0f, 0, 0, -1, 1);
-    atn::EffectManager::instance_->PlayEx(&mUnk15A8, -1, 5, &mUnk15E8, 0, 0, 1.0f, 0, 0, -1, 1);
+    atn::EffectManager::instance_->PlayEx(&mSk043g01Eff, -1, 5, &mLaserMatrix, 0, 0, 1.0f, 0, 0, -1, 1);
+    atn::EffectManager::instance_->PlayEx(&mSk043g02Eff, -1, 5, &mLaserBaseMatrix, 0, 0, 1.0f, 0, 0, -1, 1);
 }
 
 void Em316LaserSphere::fn_8031A484() {
@@ -668,31 +669,31 @@ void Em316LaserSphere::fn_8031A484() {
     atn::EffectManager::instance_->GroupClear(this, 1001, 1);
     atn::SE::Play(sSoundName[3], mPosition, 1.0f, 0, -1);
     if (!mUnk6B8.IsZero()) {
-        mUnk1540 = mUnk6B8.GetNormalize() * 2.0f;
-        mUnk1540.y *= 0.5f;
-        if (mUnk1540.y > 0.0f) {
-            mUnk1540.y = 0.0f;
+        mFallMove = mUnk6B8.GetNormalize() * 2.0f;
+        mFallMove.y *= 0.5f;
+        if (mFallMove.y > 0.0f) {
+            mFallMove.y = 0.0f;
         }
     }
-    mUnk154C = Config::instance_->GetGravity() * atn::RenderConfig::instance_->GetFrameStep() * 1.5f;
-    if (mUnk15B4 != 0 && mUnk15B4->mCtrlMode == 6 && mUnk15B4->mUnk560 == 0x8C) {
-        ((chr::ControlReflectLaser*)mUnk15B4->mControl.get())->fn_80319998();
-        mUnk15B4 = 0;
+    mFallAcceleration = Config::instance_->GetGravity() * atn::RenderConfig::instance_->GetFrameStep() * 1.5f;
+    if (mLaserTarget != 0 && mLaserTarget->mCtrlMode == 6 && mLaserTarget->mUnk560 == 0x8C) {
+        ((chr::ControlReflectLaser*)mLaserTarget->mControl.get())->fn_80319998();
+        mLaserTarget = 0;
     }
     AddDefeatExp();
 }
 
 // On which side of the line from the target to the sphere is this character, -1 or 1.
 inline int Em316LaserSphere::GetTurnSide(CharaTask* chara) {
-    atn::Vector3 position = GetSpinePosition(mUnk14B8);
+    atn::Vector3 position = GetSpinePosition(mTargetChara);
     atn::Vector3 direction = (mPosition - position).GetNormalize();
-    if (chara == mUnk14B8) {
+    if (chara == mTargetChara) {
         atn::Vector3 look = chara->fn_80158E1C();
         float lookAngle = atn::NormalizeAngle(atn::GetRotationFromDirection(look).y);
         float angle = atn::NormalizeAngle(atn::GetRotationFromDirection(direction).y);
         return atn::NormalizeAngle(lookAngle - angle) > 0.0f ? -1 : 1;
     }
-    atn::Vector3 toChara = (GetSpinePosition(mUnk1524) - mPosition).GetNormalize();
+    atn::Vector3 toChara = (GetSpinePosition(mTurnTarget) - mPosition).GetNormalize();
     float charaAngle = atn::NormalizeAngle(atn::GetRotationFromDirection(toChara).y);
     atn::Vector3 toTarget = (position - mPosition).GetNormalize();
     float targetAngle = atn::NormalizeAngle(atn::GetRotationFromDirection(toTarget).y);
@@ -705,15 +706,15 @@ void Em316LaserSphere::fn_8031A670(PlayerTask* player) {
     SetControlMode(3);
     atn::EffectManager::instance_->GroupClear(this, 1000, 1);
     atn::EffectManager::instance_->GroupClear(this, 1001, 1);
-    mUnk1524 = player;
-    mUnk1534 = 0.0f;
-    mUnk1528 = (mPosition - GetSpinePosition(mUnk14B8)).GetNormalize();
-    mUnk1538 = mTurnAngle * GetTurnSide(mUnk1524);
-    atn::Vector3 direction = mUnk1528;
-    direction.Transform(atn::RotMatrixY(mUnk1538));
-    mUnk1504 = mPosition;
-    mUnk1510 = GetSpinePosition(mUnk14B8) + direction * 25.0f;
-    mUnk151C = 0.0f;
+    mTurnTarget = player;
+    mCurrentTurnAngle = 0.0f;
+    mTurnStartDirection = (mPosition - GetSpinePosition(mTargetChara)).GetNormalize();
+    mGoalTurnAngle = mTurnAngle * GetTurnSide(mTurnTarget);
+    atn::Vector3 direction = mTurnStartDirection;
+    direction.Transform(atn::RotMatrixY(mGoalTurnAngle));
+    mMoveStart = mPosition;
+    mMoveEnd = GetSpinePosition(mTargetChara) + direction * 25.0f;
+    mMoveRate = 0.0f;
     mActionMode = 7;
 }
 

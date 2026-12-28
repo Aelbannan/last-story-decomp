@@ -28,37 +28,37 @@
 EnemyJill::EnemyJill(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId),
       mUnk14B8(0),
-      mUnk14BC(0),
-      mUnk14CC(0),
+      mActionTimer(0),
+      mCameraActive(0),
       mNormalAttack(0),
       mGuardCounter(0),
       mHighJumpAttack(0),
       mSonicBoom(0),
       mEventDamageSkill(0),
       mEventPlayIndex(-1),
-      mUnk1578(0),
+      mLastEventStarted(0),
       mWaitFrame(40),
       mAttackChanceFrame(9.0f),
       mAttackBonusRate(0.3f),
       mGuardBonusRate(0.0f),
-      mUnk1590(0),
-      mUnk1594(0),
+      mAttackHit(0),
+      mAttackHitTimer(0),
       mUnk1598(0),
       mUnk159C(0),
-      mUnk15A0(0),
+      mAttackWaitTimer(0),
       mUnk15A4(0),
-      mUnk15A8(6),
+      mLastAttackMode(6),
       mStopTalking(0),
       mDebugDisp(0),
       mDebugLog(0),
       mAttackTest(0),
-      mUnk17A0(0),
-      mUnk17BC(0),
+      mCurrentColMat(0),
+      mDamagedCount(0),
       mUnk17C0(0),
-      mUnk17C4(1) {
+      mStartWithHighJump(1) {
     mUnk12A5_40 = 1;
-    mUnk14B0.VFunc01("database/chara/special/db_enemy_jill.csv");
-    atn::MindowsFolder* folder = mUnk158C.CreateFolder("EnemyJill");
+    mParamFile.VFunc01("database/chara/special/db_enemy_jill.csv");
+    atn::MindowsFolder* folder = mMindows.CreateFolder("EnemyJill");
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
     folder->AddBool("DebugLog", &mDebugLog, 0, 0);
     folder->AddInt("WaitFrame", &mWaitFrame, 0, 1000000, 1, 0, 0);
@@ -71,18 +71,18 @@ EnemyJill::EnemyJill(atn::Task* parent, const gs::NpcSetPoint* point)
     folder->AddVector3("Pos", &mPosition, -1000.0f, 1000.0f, 1.0f, 0, 0);
     folder->AddInt("EventPlayIndex", &mEventPlayIndex, 0, 100, 1, 0, 0);
     folder->AddFloat("HP", &mStatus.mHP, 0.0f, 100000.0f, 1.0f, 0, 0);
-    mUnk15B4.clear();
-    mUnk15E4.clear();
+    mVoiceQueue.clear();
+    mRecentVoices.clear();
     mVoice.clear();
-    mUnk17A4.LoadRequest("ef_ev114.efp");
-    mUnk17B0.LoadRequest("/effect/ef_ev107a_01.eff");
+    mEv114Efp.LoadRequest("ef_ev114.efp");
+    mEv107a01Eff.LoadRequest("/effect/ef_ev107a_01.eff");
 }
 
 bool EnemyJill::Query() {
-    if (!IsLoading() && !mUnk14B0.IsLoading() && !mUnk17A4.IsLoading() && !mUnk17B0.IsLoading()) {
+    if (!IsLoading() && !mParamFile.IsLoading() && !mEv114Efp.IsLoading() && !mEv107a01Eff.IsLoading()) {
         mActionMode = 6;
         mColMat[0] = atn::RenderConfig::Order()->GetColorMatrix();
-        mUnk17A0 = &mColMat[0];
+        mCurrentColMat = &mColMat[0];
         fn_8032E3DC();
         mStatus.mImmuneCondition |= 0x140;
         mStatus.mImmuneCondition |= 0x10000;
@@ -95,7 +95,7 @@ bool EnemyJill::Query() {
 }
 
 void EnemyJill::fn_8032E3DC() {
-    atn::Csv csv(mUnk14B0.GetBuffer(), mUnk14B0.GetSize());
+    atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
     do {
         const char* cell = csv.GetNextCell();
         if (cell[0] == ';' || cell[0] == '\0') {
@@ -124,11 +124,11 @@ void EnemyJill::fn_8032E3DC() {
         } else if (strcmp(cell, "GuardBonusRate") == 0) {
             mGuardBonusRate = atn::atof(csv.GetNextCell());
         } else if (strcmp(cell, "Event") == 0) {
-            Unk14F0 event;
-            event.mUnk00 = atoi(csv.GetNextCell());
-            event.mUnk04 = atoi(csv.GetNextCell());
-            event.mUnk08 = atn::atof(csv.GetNextCell());
-            event.mUnk0C = atoi(csv.GetNextCell());
+            EventParam event;
+            event.mStartFlag = atoi(csv.GetNextCell());
+            event.mMissFlag = atoi(csv.GetNextCell());
+            event.mHpRate = atn::atof(csv.GetNextCell());
+            event.mColMatIndex = atoi(csv.GetNextCell());
             mEvent.push_back(event);
         } else if (strcmp(cell, "Voice") == 0) {
             if (mVoice.size() < 5) {
@@ -157,31 +157,31 @@ void EnemyJill::fn_8032E3DC() {
 }
 
 inline void EnemyJill::EndCamera(GameCamera* camera) {
-    if (mUnk14CC) {
+    if (mCameraActive) {
         camera->fn_8026616C(0);
         camera->fn_8032ECA0()->End();
         camera->fn_80266174(0);
-        mUnk14CC = 0;
+        mCameraActive = 0;
     }
 }
 
 void EnemyJill::LoopExecute() {
-    if (mUnk1578 == 0) {
+    if (mLastEventStarted == 0) {
         if (mCtrlMode == 2) {
             SetControlMode(3);
         }
-        if (mUnk1590) {
-            mUnk1594--;
-            if (mUnk1594 < 0) {
-                mUnk1590 = 0;
-                mUnk1594 = 0;
+        if (mAttackHit) {
+            mAttackHitTimer--;
+            if (mAttackHitTimer < 0) {
+                mAttackHit = 0;
+                mAttackHitTimer = 0;
             }
         } else {
-            mUnk1594 = 0;
+            mAttackHitTimer = 0;
         }
         if (mAIData.mUnkC0 != 0) {
-            mUnk14BC++;
-            mUnk15A0++;
+            mActionTimer++;
+            mAttackWaitTimer++;
             fn_8032F6A8();
             if (mAIData.mTarget == 0) {
                 mAIData.mTarget = PlayerManager::Order()->GetLeader();
@@ -190,14 +190,14 @@ void EnemyJill::LoopExecute() {
                 fn_80332F78();
             }
             if (mEventPlayIndex >= 0) {
-                const Unk14F0& event = mEvent[mEventPlayIndex];
-                if (GameTask::Order()->GetLocalFlag(event.mUnk00) != 1) {
-                    if (GameTask::Order()->GetLocalFlag(event.mUnk04) == 1) {
-                        mUnk1574 = event.mUnk0C;
+                const EventParam& event = mEvent[mEventPlayIndex];
+                if (GameTask::Order()->GetLocalFlag(event.mStartFlag) != 1) {
+                    if (GameTask::Order()->GetLocalFlag(event.mMissFlag) == 1) {
+                        mColMatIndex = event.mColMatIndex;
                         fn_803333BC();
                         mUnk1598 = 1;
                     } else {
-                        mStatus.mHP = mStatus.mBaseParam.mMaxHP * (0.05f + event.mUnk08);
+                        mStatus.mHP = mStatus.mBaseParam.mMaxHP * (0.05f + event.mHpRate);
                         if (mEventDamageSkill != 0) {
                             BattleTask::Order()->Explode(
                                 this, mEventDamageSkill, BattleTask::Order()->GetHitId(),
@@ -210,11 +210,11 @@ void EnemyJill::LoopExecute() {
             }
             if (mActionMode != 9) {
                 GameCamera* camera = &GameTask::Order()->GetCamera();
-                if (mUnk14CC) {
+                if (mCameraActive) {
                     camera->fn_8026616C(0);
                     camera->fn_8032ECA0()->End();
                     camera->fn_80266174(0);
-                    mUnk14CC = 0;
+                    mCameraActive = 0;
                 }
             }
             switch (mActionMode) {
@@ -289,12 +289,12 @@ int EnemyJill::GetOverrideAttackBonus(int a, const CharaTask* b) const {
 
 inline void EnemyJill::SetAction(int mode) {
     mUnk14B8 = 0;
-    mUnk14BC = 0;
+    mActionTimer = 0;
     mUnk590 = BattleTask::instance_->GetHitId();
     mUnk594 = 1;
     mUnk598 = 0;
     if (mActionMode != 6 && mActionMode != 7 && mActionMode != 14) {
-        mUnk15A8 = mActionMode;
+        mLastAttackMode = mActionMode;
     }
     mActionMode = mode;
 }
@@ -313,8 +313,8 @@ void EnemyJill::Damaged(AttackInfo& info, int a) {
             break;
     }
     EnemyTask::Damaged(info, a);
-    mUnk1590 = 0;
-    mUnk17BC++;
+    mAttackHit = 0;
+    mDamagedCount++;
     if (mCtrlMode == 6 && (mUnk560 == 0x16 || mUnk560 == 0x17 || mUnk560 == 0x14)) {
         fn_80332628();
     }
@@ -327,10 +327,10 @@ void EnemyJill::SetDead() {
 void EnemyJill::fn_8032EF38() {
     if (mCtrlMode == 3) {
         if (mAIData.mTarget != 0) {
-            if (mUnk17C4) {
-                if (mUnk15A0 >= mWaitFrame) {
+            if (mStartWithHighJump) {
+                if (mAttackWaitTimer >= mWaitFrame) {
                     fn_80332B44();
-                    mUnk17C4 = 0;
+                    mStartWithHighJump = 0;
                 }
             } else if (!fn_8032F0EC()) {
                 SetAction(7);
@@ -345,7 +345,7 @@ void EnemyJill::fn_8032EF38() {
 bool EnemyJill::fn_8032F0EC() {
     float distance = (mAIData.mTarget->GetPosition() - mPosition).GetLength();
     if (distance < 30.0f) {
-        if (mUnk15A0 >= mWaitFrame) {
+        if (mAttackWaitTimer >= mWaitFrame) {
             if (mUnk1598) {
                 mUnk1598 = 0;
                 fn_80333024();
@@ -360,7 +360,7 @@ bool EnemyJill::fn_8032F0EC() {
             }
             return true;
         }
-    } else if (distance > 80.0f && fn_8032F204() && mUnk15A8 != 9) {
+    } else if (distance > 80.0f && fn_8032F204() && mLastAttackMode != 9) {
         fn_80332B44();
     }
     return mActionMode != 6;
@@ -410,8 +410,8 @@ bool EnemyJill::fn_8032F314() {
         start.y += 10.0f;
         end.y += 10.0f;
         if (!atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, GetColliMask() | 0x80000000, 0, 0)) {
-            mUnk14C0 = end;
-            mUnk14C0.y -= 10.0f;
+            mBackStepPosition = end;
+            mBackStepPosition.y -= 10.0f;
             result = true;
             break;
         }
@@ -458,7 +458,7 @@ bool EnemyJill::fn_8032F608() {
 }
 
 void EnemyJill::fn_8032F6A8() {
-    if (mUnk15B4.empty()) {
+    if (mVoiceQueue.empty()) {
         fn_8032F828();
     }
     bool play = true;
@@ -476,18 +476,18 @@ void EnemyJill::fn_8032F6A8() {
             play = false;
         }
     }
-    if (play && (mUnk15B0.GetCore() == 0 || !mUnk15B0.IsAttachedSound())) {
-        mUnk15B0 = GameVoice::instance_->fn_803EA09C(this, mVoice[mUnk15B4[0]].c_str(), 0, 1, 0, 1.0f);
-        mUnk15B4.pop_front();
+    if (play && (mVoiceHandle.GetCore() == 0 || !mVoiceHandle.IsAttachedSound())) {
+        mVoiceHandle = GameVoice::instance_->fn_803EA09C(this, mVoice[mVoiceQueue[0]].c_str(), 0, 1, 0, 1.0f);
+        mVoiceQueue.pop_front();
     }
 }
 
 inline void EnemyJill::AddVoice(int voice) {
-    mUnk15B4.push_back(voice);
-    if (mUnk15E4.full()) {
-        mUnk15E4.pop_front();
+    mVoiceQueue.push_back(voice);
+    if (mRecentVoices.full()) {
+        mRecentVoices.pop_front();
     }
-    mUnk15E4.push_back(voice);
+    mRecentVoices.push_back(voice);
 }
 
 void EnemyJill::fn_8032F828() {
@@ -495,17 +495,17 @@ void EnemyJill::fn_8032F828() {
     for (int i = 0; i < 5; i++) {
         rates[i] = 1.0f;
     }
-    if (mUnk15E4.empty()) {
+    if (mRecentVoices.empty()) {
         for (int i = 0; i < 5; i++) {
             rates[i] *= 0.2f;
         }
     } else {
         float scale = 0.7f;
-        for (int i = 0; i < mUnk15E4.size(); i++) {
-            rates[mUnk15E4[i]] *= scale;
+        for (int i = 0; i < mRecentVoices.size(); i++) {
+            rates[mRecentVoices[i]] *= scale;
             scale *= 0.8f;
         }
-        rates[mUnk15E4.back()] *= 0.001f;
+        rates[mRecentVoices.back()] *= 0.001f;
     }
     int i;
     for (i = 0; i < 5; i++) {
@@ -540,7 +540,7 @@ bool EnemyJill::fn_8032FBF4() {
     }
     float rate = mStatus.mHP / mStatus.mBaseParam.mMaxHP;
     for (int i = mEvent.size() - 1; i >= 0; i--) {
-        if (GameTask::instance_->GetLocalFlag(mEvent[i].mUnk00) == 0 && rate <= mEvent[i].mUnk08) {
+        if (GameTask::instance_->GetLocalFlag(mEvent[i].mStartFlag) == 0 && rate <= mEvent[i].mHpRate) {
             return true;
         }
     }
@@ -549,14 +549,14 @@ bool EnemyJill::fn_8032FBF4() {
 
 void EnemyJill::fn_8032FD30() {
     for (unsigned int i = 0; i < mEvent.size(); i++) {
-        const Unk14F0& event = mEvent[i];
-        if (GameTask::instance_->GetLocalFlag(event.mUnk00) == 0) {
-            GameTask::instance_->SetLocalFlag(event.mUnk00, 1);
+        const EventParam& event = mEvent[i];
+        if (GameTask::instance_->GetLocalFlag(event.mStartFlag) == 0) {
+            GameTask::instance_->SetLocalFlag(event.mStartFlag, 1);
             mEventPlayIndex = i;
-            mUnk15B0.Stop(20, 0);
-            mUnk15B4.clear();
+            mVoiceHandle.Stop(20, 0);
+            mVoiceQueue.clear();
             if (mEventPlayIndex + 1 == mEvent.size()) {
-                mUnk1578 = 1;
+                mLastEventStarted = 1;
             }
             break;
         }
@@ -574,29 +574,29 @@ void EnemyJill::fn_8032FDE8() {
                 SetSkill(mGuardCounter);
                 static_cast<chr::ControlGuardCounter*>(mControl.get())->SetUnk1C(1);
             } else if (mUnk560 == 0x27) {
-                mUnk14BC = 0;
+                mActionTimer = 0;
             }
             break;
         case 7:
             SetControlMode(3);
             break;
         default:
-            if (mUnk1590 == 0) {
+            if (mAttackHit == 0) {
                 mUnk12A7_20 = 1;
             }
             mUnkFC0 = mAIData.mTarget;
             SetControlMode(3);
-            if (mUnk17BC > 5 && (mStatus.mCondition & 0x1000000) != 0x1000000) {
+            if (mDamagedCount > 5 && (mStatus.mCondition & 0x1000000) != 0x1000000) {
                 if (rand() % 3 < 2 && fn_8032F314()) {
-                    mUnk15A0 = 0;
+                    mAttackWaitTimer = 0;
                     SetAction(11);
                     mUnk12A7_20 = 0;
-                    StartBackStep(mUnk14C0, 0);
+                    StartBackStep(mBackStepPosition, 0);
                 } else {
-                    mUnk15A0 = mUnk15A0 > mWaitFrame + 1 ? mUnk15A0 : mWaitFrame + 1;
+                    mAttackWaitTimer = mAttackWaitTimer > mWaitFrame + 1 ? mAttackWaitTimer : mWaitFrame + 1;
                     mUnk17C0 = 1;
                 }
-                mUnk17BC = 0;
+                mDamagedCount = 0;
             }
             break;
     }
@@ -611,7 +611,7 @@ void EnemyJill::fn_8032FFF8() {
             if (!fn_8032F0EC()) {
                 fn_80332628();
             }
-        } else if (mUnk14BC > 120) {
+        } else if (mActionTimer > 120) {
             fn_80332628();
         }
     } else {
@@ -623,10 +623,10 @@ void EnemyJill::fn_8032FFF8() {
 inline void EnemyJill::SetAttackHit() {
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     if (player != 0 && player->mUnk12A7_20) {
-        mUnk1590 = 1;
-        mUnk1594 = 30;
+        mAttackHit = 1;
+        mAttackHitTimer = 30;
     } else {
-        mUnk1590 = 0;
+        mAttackHit = 0;
     }
 }
 
@@ -688,7 +688,7 @@ void EnemyJill::fn_80330218() {
                 atn::Vector3 difference = mAIData.mTarget->mPosition - mPosition;
                 if (difference.GetLength() < 25.0f) {
                     StartNormalAttack();
-                } else if (mUnk14BC > 120) {
+                } else if (mActionTimer > 120) {
                     fn_80332628();
                 }
             }
@@ -710,7 +710,7 @@ void EnemyJill::fn_80330D74() {
             if (mUnk560 == 14) {
                 atn::Vector3 position = mPosition;
                 position.y += 15.0f;
-                if (!mUnk14CC) {
+                if (!mCameraActive) {
                     GameCamera::Param param = camera->mDefaultParam;
                     param.mPitch = -0.43633232f;
                     param.mAngleOfView = 0.7853982f;
@@ -721,7 +721,7 @@ void EnemyJill::fn_80330D74() {
                     atn::Vector3 attention = mPosition;
                     attention.y += 25.0f;
                     camera->StartAttention(attention);
-                    mUnk14CC = 1;
+                    mCameraActive = 1;
                 } else {
                     camera->mTarget = this;
                     camera->mAttention.mPosition = position;
@@ -744,7 +744,7 @@ void EnemyJill::fn_80331094() {
         case 6:
             if (mUnk560 != 2) {
                 fn_80332628();
-                mUnk14BC = mWaitFrame / 2;
+                mActionTimer = mWaitFrame / 2;
             }
             break;
         case 7:
@@ -754,7 +754,7 @@ void EnemyJill::fn_80331094() {
                 fn_80332B44();
             } else {
                 fn_80332628();
-                mUnk14BC = mWaitFrame / 2;
+                mActionTimer = mWaitFrame / 2;
             }
             break;
     }
@@ -796,10 +796,10 @@ void EnemyJill::fn_80331898() {
     if (mCtrlMode == 6) {
         if (mModel.GetMotionFrame(0) >= 10.0f) {
             atn::RenderConfig::ColorMatrix param = atn::RenderConfig::Order()->GetColorMatrix();
-            param.mRow[0] = atn::Lerp(param.mRow[0], mColMat[mUnk1574].mRow[0], 0.1f);
-            param.mRow[1] = atn::Lerp(param.mRow[1], mColMat[mUnk1574].mRow[1], 0.1f);
-            param.mRow[2] = atn::Lerp(param.mRow[2], mColMat[mUnk1574].mRow[2], 0.1f);
-            param.mRow[3] = atn::Lerp(param.mRow[3], mColMat[mUnk1574].mRow[3], 0.1f);
+            param.mRow[0] = atn::Lerp(param.mRow[0], mColMat[mColMatIndex].mRow[0], 0.1f);
+            param.mRow[1] = atn::Lerp(param.mRow[1], mColMat[mColMatIndex].mRow[1], 0.1f);
+            param.mRow[2] = atn::Lerp(param.mRow[2], mColMat[mColMatIndex].mRow[2], 0.1f);
+            param.mRow[3] = atn::Lerp(param.mRow[3], mColMat[mColMatIndex].mRow[3], 0.1f);
             atn::RenderConfig::Order()->SetColorMatrix(param);
         }
     } else {
@@ -813,7 +813,7 @@ inline void EnemyJill::StartAbsorb() {
     mUnk12A7_20 = 0;
     StartOneMotion(0x143, 1, 0, -1.0f, -1.0f);
     atn::eff::nbEffGroup(this, 1000);
-    atn::EffectManager::instance_->PlayEfp(mUnk17A4, &mModel, 1.0f);
+    atn::EffectManager::instance_->PlayEfp(mEv114Efp, &mModel, 1.0f);
 }
 
 inline void EnemyJill::EndAbsorb() {
@@ -869,7 +869,7 @@ void EnemyJill::fn_8033250C() {
 
 void EnemyJill::fn_80332628() {
     if (mActionMode != 6 && mActionMode != 7) {
-        mUnk15A0 = 0;
+        mAttackWaitTimer = 0;
     }
     SetAction(6);
 }
@@ -916,6 +916,6 @@ void EnemyJill::fn_803333BC() {
     mUnk12A7_20 = 0;
     StartOneMotion(0x140, 0, 0, -1.0f, -1.0f);
     atn::eff::nbEffGroup(this, 1000);
-    atn::EffectManager::instance_->PlayEfp(mUnk17A4, &mModel, 1.0f);
+    atn::EffectManager::instance_->PlayEfp(mEv114Efp, &mModel, 1.0f);
 }
 

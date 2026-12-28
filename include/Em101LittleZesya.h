@@ -17,6 +17,8 @@ struct NpcSetPoint;
 }
 
 // sizeof 0x15D0 (operator new before 0x805A5DF8). Constructor 0x8025C998, destructor 0x8025CDE0, vtable 0x80784958.
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class Em101LittleZesya : public EnemyTask {
 public:
     // Action that starts after a number of frames, sizeof 0x14 (copied as a whole at 0x8025FD54).
@@ -49,58 +51,58 @@ public:
     void fn_8025E930();  // action mode 13: recovers
     void fn_8025E9E4();  // action mode 14: light swords
     void fn_8025EAE4();  // throws a light sword for every player
-    void fn_8025F07C();  // starts action mode 8: warp to mUnk1590
+    void fn_8025F07C();  // starts action mode 8: warp to mHighJumpAttackGoal
     void fn_8025F35C();  // action mode 8
     void fn_8025F45C();  // starts action mode 10: high jump attack
     void fn_8025F754();  // action mode 10
     void fn_8025FE30(const Reservation& reservation);  // starts an action later
 
     // Inlined at 0x80256D04; the name is unknown.
-    bool IsUnk9() const { return mActionMode == 9 && mUnk14F4 == 1; }
+    bool IsUnk9() const { return mActionMode == 9 && mActionState == 1; }
 
-    atn::LH_Binary mUnk14B0;                               // +0x14B0, constructed at 0x8025C9D0
-    CharaTask* mUnk14B8;                                   // +0x14B8, target, or the leader of the players
+    atn::LH_Binary mParamFile;                             // +0x14B0, constructed at 0x8025C9D0
+    CharaTask* mTarget;                                    // +0x14B8, target, or the leader of the players
     const gs::WarpPoint* mWaitPoint;                    // +0x14BC, "WaitPointID"
     const gs::WarpPoint* mShootPoint;                    // +0x14C0, "ShootPointID"
     atn::SimpleVector<atn::Vector3> mHighJumpAttackPoint;  // +0x14C4, "HighJumpAttackPointID"
-    int mUnk14D0;                                          // +0x14D0, frames since the start of the action
+    int mActionTimer;                                      // +0x14D0, frames since the start of the action
     unsigned char mUnk14D4[0x18];                          // +0x14D4, unknown
-    int mUnk14EC;                                          // +0x14EC, 0x8025CA10
-    int mUnk14F0;                                          // +0x14F0, mUnk14EC of the last frame
-    int mUnk14F4;                                          // +0x14F4, step of the action
-    int mUnk14F8;                                          // +0x14F8, 1 while the actions are stopped
-    atn::Vector3 mUnk14FC;                                 // +0x14FC, position when they were stopped
-    atn::Vector3 mUnk1508;                                 // +0x1508, rotation when they were stopped
+    int mBossActPhase;                                     // +0x14EC, 0x8025CA10
+    int mPrevBossActPhase;                                 // +0x14F0, mBossActPhase of the last frame
+    int mActionState;                                      // +0x14F4, step of the action
+    int mActionStopped;                                    // +0x14F8, 1 while the actions are stopped
+    atn::Vector3 mStopPosition;                            // +0x14FC, position when they were stopped
+    atn::Vector3 mStopRotation;                            // +0x1508, rotation when they were stopped
     int mUnk1514;                                          // +0x1514, 0x8025CA20
-    float mUnk1518;                                        // +0x1518, copy of mMoveSpeed
+    float mInitialMoveSpeed;                               // +0x1518, copy of mMoveSpeed
     const db::Skill* mNormalAttack;                        // +0x151C, "NormalAttackID"
     const db::Skill* mHighJumpAttack;                      // +0x1520, "HighJumpAttackID"
     const db::Skill* mLightSword;                          // +0x1524, "LightSwordID"
     const db::Skill* mWarpSlash;                           // +0x1528, "WarpSlashID"
     int mUnk152C;                                          // +0x152C, 0x8025CA30
-    Em101ElderZesya* mUnk1530;                             // +0x1530, 0x8025CA34
-    int mUnk1534;                                          // +0x1534, frames to wait before a warp
-    int mUnk1538;                                          // +0x1538, frames to wait before an attack
-    int mUnk153C;                                          // +0x153C, frames to wait before the light swords
-    float mUnk1540;                                        // +0x1540, motion frame of action mode 9
+    Em101ElderZesya* mElder;                               // +0x1530, 0x8025CA34
+    int mWarpWaitTime;                                     // +0x1534, frames to wait before a warp
+    int mAttackWaitTime;                                   // +0x1538, frames to wait before an attack
+    int mLightSwordWaitTime;                               // +0x153C, frames to wait before the light swords
+    float mActionMotionFrame;                              // +0x1540, motion frame of action mode 9
     unsigned char mUnk1544[0x4];                           // +0x1544, unknown
-    int mUnk1548;                                          // +0x1548, after the warp: 1 slash, 2 recover, 3 shot
-    atn::Vector3 mUnk154C;                                 // +0x154C, position after the warp
-    float mUnk1558;                                        // +0x1558, rotation after the warp
+    int mAfterWarpAction;                                  // +0x1548, after the warp: 1 slash, 2 recover, 3 shot
+    atn::Vector3 mWarpPosition;                            // +0x154C, position after the warp
+    float mWarpRotationY;                                  // +0x1558, rotation after the warp
     float mUnk155C;                                        // +0x155C, 0x8025CA58
     float mUnk1560;                                        // +0x1560, 0x8025CA5C
     float mUnk1564;                                        // +0x1564, 0x8025CA60
     float mRecoverRate;                                    // +0x1568, "RecoverRate"
-    atn::EfpFile mUnk156C;                                 // +0x156C, ef_bs007a
-    atn::EfpFile mUnk1578;                                 // +0x1578, cm002_00
-    atn::EfpFile mUnk1584;                                 // +0x1584, ef_sc019a
-    atn::Vector3 mUnk1590;                                 // +0x1590, destination of action modes 8 and 10
+    atn::EfpFile mBs007aEfp;                               // +0x156C, ef_bs007a
+    atn::EfpFile mCm00200Efp;                              // +0x1578, cm002_00
+    atn::EfpFile mSc019aEfp;                               // +0x1584, ef_sc019a
+    atn::Vector3 mHighJumpAttackGoal;                      // +0x1590, destination of action modes 8 and 10
     unsigned char mUnk159C[0xC];                           // +0x159C, unknown
     Reservation mReservation;                              // +0x15A8, 0x8025FD58
-    int mUnk15BC;                                          // +0x15BC, 1 while mReservation is waiting
+    int mIsReserved;                                       // +0x15BC, 1 while mReservation is waiting
     int mWaitFrame;                                        // +0x15C0, debug label "WaitFrame"
     float mAttackChanceFrame;                              // +0x15C4, debug label "AttackChanceFrame"
-    atn::MindowsScopePtr mUnk15C8;                         // +0x15C8, destroyed at 0x8025CE28
+    atn::MindowsScopePtr mMindows;                         // +0x15C8, destroyed at 0x8025CE28
     int mDebugDisp;                                        // +0x15CC, debug label "DebugDisp"
 
 private:

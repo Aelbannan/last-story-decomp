@@ -16,6 +16,8 @@ struct NpcSetPoint;
 // sizeof 0x15C0 (operator new before 0x805A58B0). Constructor 0x80310330, destructor 0x80310458, vtable 0x807883D0.
 // A plant that hides in the ground, appears at one of the connected points of the scene and catches a character.
 // The members named after a text are filled from that entry of the parameter file by 0x80310C64.
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class Em314Ivy : public SpecialEnemyBase {
 public:
     Em314Ivy(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -42,10 +44,10 @@ public:
     int GetReleaseMode() const;                             // inlined in three functions, the name is descriptive
     void fn_803132D0();                                     // throws the caught character away
 
-    atn::Vector3 mUnk14D4;         // +0x14D4, rotation of the set point (0x80310378)
-    float mUnk14E0;                // +0x14E0, square of the distance to the target (0x80312734)
-    CharaTask* mUnk14E4;           // +0x14E4, caught character (0x803131AC)
-    atn::Matrix3x4* mUnk14E8;        // +0x14E8, node "catch_point" that holds it (0x803131F4)
+    atn::Vector3 mSetPointRotation;  // +0x14D4, rotation of the set point (0x80310378)
+    float mTargetSquareDistance;     // +0x14E0, square of the distance to the target (0x80312734)
+    CharaTask* mCaughtChara;         // +0x14E4, caught character (0x803131AC)
+    atn::Matrix3x4* mCatchPointMatrix;  // +0x14E8, node "catch_point" that holds it (0x803131F4)
     int mSkillId;                  // +0x14EC, "SkillId"
     int mHideWaitFrame;            // +0x14F0, "HideWaitFrame"
     int mReleaseWaitFrame;         // +0x14F4, "ReleaseWaitFrame"
@@ -54,11 +56,11 @@ public:
     float mAppearDistance;         // +0x1500, "AppearDistance"
     float mHideDistance;           // +0x1504, "HideDistance"
     float mCatchDistance;          // +0x1508, "CatchDistance"
-    int mUnk150C;                  // +0x150C, frames to wait before it appears or catches (0x80312558)
-    atn::SimpleVector<DamageSphere> mUnk1510;  // +0x1510, damage spheres put aside while it hides (0x80311570)
-    atn::static_vector<const gs::MovePoint*, 32> mUnk151C;  // +0x151C, points where it can appear (0x80310634)
+    int mActionWaitFrame;          // +0x150C, frames to wait before it appears or catches (0x80312558)
+    atn::SimpleVector<DamageSphere> mHiddenDamageSpheres;  // +0x1510, damage spheres put aside while it hides (0x80311570)
+    atn::static_vector<const gs::MovePoint*, 32> mAppearPoints;  // +0x151C, points where it can appear (0x80310634)
     int mRandomPosition;           // +0x15A0, "RandomPosition"
-    int mUnk15A4;                  // +0x15A4, it was hit (0x80311214)
+    int mIsHit;                    // +0x15A4, it was hit (0x80311214)
     int mUnk15A8;                  // +0x15A8 (0x80311C1C)
     int mStrong;                   // +0x15AC, "Strong"
     EventFlag mCatchNotifyFlag;    // +0x15B0, "CatchNotifyFlag"

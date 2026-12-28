@@ -7,6 +7,8 @@
 
 // sizeof 0x14D8 (operator new before 0x805A56A8). Constructor 0x8024A004, destructor 0x8024A090, vtable 0x807840A8.
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class Em002Skelton : public EnemyTask {
 public:
     Em002Skelton(atn::Task* parent, int charaId);
@@ -17,11 +19,11 @@ public:
     virtual void vfunc56(AttackInfo& info);  // slot 56 0x8024A1E0
     virtual void vfunc58();                  // slot 58 0x8024A4A0
 
-    int mUnk14B0;           // +0x14B0, 0x8024A038
-    int mUnk14B4;           // +0x14B4, 0x8024A03C
-    atn::EfpFile mUnk14B8;  // +0x14B8, constructed at 0x8024A040
-    atn::EfpFile mUnk14C4;  // +0x14C4, constructed at 0x8024A048
-    int mUnk14D0;           // +0x14D0, 0x8024A050
+    int mUnk14B0;            // +0x14B0, 0x8024A038
+    int mUnk14B4;            // +0x14B4, 0x8024A03C
+    atn::EfpFile mUc001Efp;  // +0x14B8, constructed at 0x8024A040
+    atn::EfpFile mCm009Efp;  // +0x14C4, constructed at 0x8024A048
+    int mUnk14D0;            // +0x14D0, 0x8024A050
     // +0x14D4: tail padding or an unused member
 };
 

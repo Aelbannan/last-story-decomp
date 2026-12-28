@@ -22,6 +22,8 @@ struct NpcSetPoint;
 
 // sizeof 0x1660 (operator new before 0x805A5B88). Constructor 0x80313544, destructor 0x80313848, vtable 0x807885D0.
 // Addresses name one access.
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class Em315Coffin : public SpecialEnemyBase {
 public:
     // sizeof 0x10. The names of the struct, of mTimer and of Update are descriptive.
@@ -137,26 +139,26 @@ public:
     void fn_80315964();                                     // starts the effects of the ray
     void fn_80315FE0();                                     // stops them
 
-    AiParam mUnk14D4;               // +0x14D4, copy of the parameters of its type (0x80313690)
-    atn::EfpFile mUnk1564;          // +0x1564, constructed at 0x80313578
-    atn::EffFile mUnk1570;          // +0x1570, constructed at 0x80313580
-    atn::EfpFile mUnk157C;          // +0x157C, constructed at 0x80313588
-    atn::Matrix3x4 mUnk1588;        // +0x1588, copied at 0x80315B80
+    AiParam mCoffinAiParam;         // +0x14D4, copy of the parameters of its type (0x80313690)
+    atn::EfpFile mBs023aEfp;        // +0x1564, constructed at 0x80313578
+    atn::EffFile mBs023bEff;        // +0x1570, constructed at 0x80313580
+    atn::EfpFile mBs023dEfp;        // +0x157C, constructed at 0x80313588
+    atn::Matrix3x4 mEffectMatrix;   // +0x1588, copied at 0x80315B80
     int mFrame;                     // +0x15B8, debug label "Frame", time that the target is held by the ray
     unsigned char mUnk15BC[0xC];    // +0x15BC, unknown
     Attack mDrainAttack;            // +0x15C8, debug label "DrainAttack"
     Attack mWideAttack;             // +0x15D8, debug label "WideAttack"
     Attack mRayAttack;              // +0x15E8, debug label "RayAttack"
-    atn::Vector3 mUnk15F8;          // +0x15F8, 0x8031425C, end of the jump
-    atn::Vector3 mUnk1604;          // +0x1604, 0x803150A0, rotation of the jump
-    atn::Vector3 mUnk1610;          // +0x1610, 0x80315120, start of the jump
-    CharaTask* mUnk161C;            // +0x161C, 0x8031424C, target of the jump
-    atn::EfpFile mUnk1620;          // +0x1620, constructed at 0x803135CC
+    atn::Vector3 mJumpEnd;          // +0x15F8, 0x8031425C, end of the jump
+    atn::Vector3 mJumpRotation;     // +0x1604, 0x803150A0, rotation of the jump
+    atn::Vector3 mJumpStart;        // +0x1610, 0x80315120, start of the jump
+    CharaTask* mJumpTarget;         // +0x161C, 0x8031424C, target of the jump
+    atn::EfpFile mCm007Efp;         // +0x1620, constructed at 0x803135CC
     EventFlag mCatchNotifyFlag;     // +0x162C, "CatchNotifyFlag"
     int mStableStart;               // +0x1634, "StableStart", it is invisible until it finds a target
     LinearValue mAlpha;             // +0x1638, 0x803135F4, the name is descriptive
-    atn::Material* mUnk1658;        // +0x1658, 0x80313D2C
-    atn::MindowsScopePtr mUnk165C;  // +0x165C, destroyed at 0x80313890
+    atn::Material* mMaterial;       // +0x1658, 0x80313D2C
+    atn::MindowsScopePtr mMindows;  // +0x165C, destroyed at 0x80313890
 };
 
 #endif  // EM315COFFIN_H

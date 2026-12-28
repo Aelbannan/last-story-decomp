@@ -10,8 +10,8 @@
 
 Em002Skelton::Em002Skelton(atn::Task* parent, int charaId)
     : EnemyTask(parent, charaId), mUnk14B0(0), mUnk14B4(0), mUnk14D0(0) {
-    mUnk14B8.LoadRequest("/effect/ef_uc001.efp");
-    mUnk14C4.LoadRequest("/effect/ef_cm009.efp");
+    mUc001Efp.LoadRequest("/effect/ef_uc001.efp");
+    mCm009Efp.LoadRequest("/effect/ef_cm009.efp");
 }
 
 Em002Skelton::~Em002Skelton() {}
@@ -38,7 +38,7 @@ bool Em002Skelton::Query() {
 void Em002Skelton::vfunc56(AttackInfo& info) {
     if (info.mAttacker != 0 && strcmp(info.mAttacker->GetCharaIdName(), "ch3004_01") == 0) {
         atn::eff::nbEffGroup(0, 0);
-        atn::EffectManager::instance_->PlayEfp(mUnk14C4, &mModel, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(mCm009Efp, &mModel, 1.0f);
         SetDead();
         mUnk12A4_02 = 1;
         mColliCapsule.ClearFlags(1);

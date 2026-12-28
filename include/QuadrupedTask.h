@@ -9,6 +9,8 @@
 // Enemy on four legs. sizeof 0x1568 (operator new(0x1568) at 0x805A5410). Constructor 0x80566424,
 // destructor 0x805664E0, vtable 0x807956F8 (60 slots, none added). Base list: EnemyTask. Nothing
 // derives from it: LastCocoonQuadruped is an EnemyTask of its own.
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class QuadrupedTask : public EnemyTask {
 public:
     QuadrupedTask(atn::Task* parent, int charaId);  // 0x80566424
@@ -40,18 +42,18 @@ private:
     void fn_8056A040(float* speed, atn::Vector3* rotation);
 
     float mUnk14B0;                  // +0x14B0
-    float mUnk14B4;                  // +0x14B4, turn of the waist about y, limited per frame (0x80566CF8, 0x805688D0)
+    float mBodyTurn;                 // +0x14B4, turn of the waist about y, limited per frame (0x80566CF8, 0x805688D0)
     float mUnk14B8;                  // +0x14B8
     int mUnk14BC[4];                 // +0x14BC, never written by the constructor and no access seen
-    float mUnk14CC;                  // +0x14CC, height of a hand node above node mUnk524 (0x80566560)
+    float mHandHeight;               // +0x14CC, height of a hand node above node mUnk524 (0x80566560)
     int mUnk14D0[10];                // +0x14D0, never written by the constructor and no access seen
     float mUnk14F8;                  // +0x14F8
     float mUnk14FC;                  // +0x14FC
-    float mUnk1500;                  // +0x1500, distance kept from the target (0x80569664)
+    float mTargetDistance;           // +0x1500, distance kept from the target (0x80569664)
     float mUnk1504;                  // +0x1504
     float mUnk1508;                  // +0x1508
-    int mUnk150C;                    // +0x150C, least frames of a wait (0x80567428)
-    int mUnk1510;                    // +0x1510, the wait is longer by rand() % this (0x80567428)
+    int mWaitFrameMin;               // +0x150C, least frames of a wait (0x80567428)
+    int mWaitFrameRand;              // +0x1510, the wait is longer by rand() % this (0x80567428)
     int mUnk1514;                    // +0x1514
     int mUnk1518;                    // +0x1518
     float mUnk151C;                  // +0x151C

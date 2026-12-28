@@ -15,24 +15,26 @@ struct NpcSetPoint;
 
 // sizeof 0x1658 (operator new before 0x805A5744). Constructor 0x80305C74, destructor 0x8030A07C, vtable 0x80787DF0.
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class Em309GhoulSimple : public SpecialEnemyBase {
 public:
-    // sizeof 0x08.
-    struct Unk1578 {
-        Unk1578() : mUnk00(0), mSummonWarpPoint(0) {}
+    // An enemy that is called, sizeof 0x08. The name is descriptive.
+    struct SummonEnemy {
+        SummonEnemy() : mEnemyId(0), mSummonWarpPoint(0) {}
 
-        int mUnk00;  // +0x00, argument of CharaManager<EnemyTask>::FindByField58
+        int mEnemyId;  // +0x00, argument of CharaManager<EnemyTask>::FindByField58
         int mSummonWarpPoint;  // +0x04, id of the point where the enemy appears
     };
 
-    // sizeof 0x10.
-    struct Unk14E8 {
-        Unk14E8() : mSkillId(0), mChargeTime(0), mCoolTime(0), mUnk0C(0) {}
+    // An attack with its waiting time, sizeof 0x10. The name is descriptive.
+    struct AttackParam {
+        AttackParam() : mSkillId(0), mChargeTime(0), mCoolTime(0), mCoolTimer(0) {}
 
         int mSkillId;     // +0x00
         int mChargeTime;  // +0x04
         int mCoolTime;    // +0x08
-        int mUnk0C;       // +0x0C, timer
+        int mCoolTimer;   // +0x0C, timer
     };
 
     Em309GhoulSimple(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -58,32 +60,32 @@ public:
 
     void fn_80306078(const char* text, unsigned int size);  // reads the csv file
 
-    CharaTask* mUnk14D4;                      // +0x14D4, 0x80306BD0
+    CharaTask* mTarget;                       // +0x14D4, 0x80306BD0
     void SetAttackDirection();   // inlined in 0x80306B40 (SetActionMode); the name is descriptive
-    atn::Vector3 mUnk14D8;                    // +0x14D8, 0x80306C88
+    atn::Vector3 mAttackDirection;            // +0x14D8, 0x80306C88
     float mAttackDistance;                    // +0x14E4, debug label "AttackDistance"
     // Names from the csv labels. The debug folders of all attacks write mAttackNormal (0x80309F70, 0x80309FDC).
-    Unk14E8 mAttackNormal;                    // +0x14E8
-    Unk14E8 mUnk14F8;                         // +0x14F8, attack of action mode 10
-    Unk14E8 mAttackLong;                      // +0x1508
-    Unk14E8 mAttackRolling;                   // +0x1518
+    AttackParam mAttackNormal;                // +0x14E8
+    AttackParam mUnk14F8;                     // +0x14F8, attack of action mode 10
+    AttackParam mAttackLong;                  // +0x1508
+    AttackParam mAttackRolling;               // +0x1518
     int mWaitFrame;                           // +0x1528, debug label "WaitFrame"
-    atn::EfpFile mUnk152C;                    // +0x152C, constructed at 0x80305D0C
+    atn::EfpFile mSk030bEfp;                  // +0x152C, constructed at 0x80305D0C
     int mSometimeAttackLong;                  // +0x1538, debug label "SometimeAttackLong"
     float mSpeed;                             // +0x153C, csv "Speed"
-    atn::Vector3 mUnk1540;                    // +0x1540, 0x80306DD4
-    atn::Vector3 mUnk154C;                    // +0x154C, a rotation (0x80309940)
+    atn::Vector3 mMoveDirection;              // +0x1540, 0x80306DD4
+    atn::Vector3 mMoveRotation;               // +0x154C, a rotation (0x80309940)
     EventFlag mHeadAttackStartFlag;           // +0x1558, csv "HeadAttackStartFlag"
     EventFlag mHeadAttackNotifyFlag;          // +0x1560, csv "HeadAttackNotifyFlag"
     EventFlag mSummonNotifyFlag;              // +0x1568, csv "SummonNotifyFlag"
     int mUnk1570;                             // +0x1570, 1 after skill 1624 hit in action mode 13 (0x80306AC4)
-    atn::static_vector<Unk1578, 8> mSummonEnemy;  // +0x1574, enemies that action mode 14 summons
+    atn::static_vector<SummonEnemy, 8> mSummonEnemy;  // +0x1574, enemies that action mode 14 summons
     float mSummonHp;                          // +0x15B8, csv "SummonHp" / 100, -1 = never
     atn::static_string<128, char> mSummonEfp;  // +0x15BC, csv "SummonEfp"
     atn::EfpFile mUnk163C;                    // +0x163C, constructed at 0x80305DB0
-    int mUnk1648;                             // +0x1648, 1 until the enemies are summoned
-    int mUnk164C;                             // +0x164C, load state of Query
-    atn::MindowsScopePtr mUnk1650;            // +0x1650, destroyed at 0x8030A0C4
+    int mCanSummon;                           // +0x1648, 1 until the enemies are summoned
+    int mQueryStep;                           // +0x164C, load state of Query
+    atn::MindowsScopePtr mMindows;            // +0x1650, destroyed at 0x8030A0C4
     int mUnk1654;                             // +0x1654, 0x80305DCC, possibly the folder returned by CreateFolder
 };
 

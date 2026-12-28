@@ -12,16 +12,18 @@
 //
 // Slots 62, 66 and 67 have descriptive names. The names of Action::mState and mTimer are the debug labels
 // that Em204BigMulue gives them.
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class SpecialEnemyBase : public EnemyTask {
 public:
     // sizeof 0x08, read from a text file by 0x805A4984. The name is descriptive.
     struct EventFlag {
-        EventFlag() : mUnk00(-1), mUnk04(0) {}
+        EventFlag() : mType(-1), mFlagNo(0) {}
 
-        bool fn_802D0B6C() const { return mUnk00 != -1; }  // weak at 0x802D0B6C, name unknown
+        bool fn_802D0B6C() const { return mType != -1; }   // weak at 0x802D0B6C, name unknown
 
-        int mUnk00;  // +0x00, 1 for a global flag, 0 for a local flag
-        int mUnk04;  // +0x04, flag number
+        int mType;    // +0x00, 1 for a global flag, 0 for a local flag
+        int mFlagNo;  // +0x04, flag number
     };
 
     // State of the current action, sizeof 0x18. The constructor of SpecialEnemyBase and every SetActionMode clear all of
@@ -33,26 +35,26 @@ public:
             mState = 0;
             mTimer = 0;
             mUnk08 = 0;
-            mUnk0C = 0;
+            mHitId = 0;
             mUnk10_80 = 0;
-            mUnk10_40 = 0;
+            mEnableControlMotion = 0;
             mUnk10_20 = 0;
             mUnk10_10 = 0;
-            mUnk10_08 = 1;
+            mNoKnockBack = 1;
             mUnk14 = 0;
         }
 
-        int mState;                   // +0x00
-        int mTimer;                   // +0x04
-        int mUnk08;                   // +0x08
-        int mUnk0C;                   // +0x0C, hit id returned by GetHitId
-        unsigned int mUnk10_80 : 1;   // +0x10, unknown
-        unsigned int mUnk10_40 : 1;   //        ControlMotion runs only while it is set
-        unsigned int mUnk10_20 : 1;   //        unknown
-        unsigned int mUnk10_10 : 1;   //        vfunc65 returns false
-        unsigned int mUnk10_08 : 1;   //        vfunc65 clears the knock back vector of the attack
-        unsigned int mUnk10_07 : 27;  //        unknown
-        int mUnk14;                   // +0x14
+        int mState;                             // +0x00
+        int mTimer;                             // +0x04
+        int mUnk08;                             // +0x08
+        int mHitId;                             // +0x0C, hit id returned by GetHitId
+        unsigned int mUnk10_80 : 1;             // +0x10, unknown
+        unsigned int mEnableControlMotion : 1;  //        ControlMotion runs only while it is set
+        unsigned int mUnk10_20 : 1;             //        unknown
+        unsigned int mUnk10_10 : 1;             //        vfunc65 returns false
+        unsigned int mNoKnockBack : 1;          //        vfunc65 clears the knock back vector of the attack
+        unsigned int mUnk10_07 : 27;            //        unknown
+        int mUnk14;                             // +0x14
     };
 
     // sizeof 0x08, written by slot 66 and read by slot 67. The name is descriptive.
@@ -69,7 +71,7 @@ public:
         const atn::Matrix3x4* mMatrix;  // +0x00, matrix of a node, 0 if there is none
         atn::Vector3 mOffset;           // +0x04, from the position of the matrix
         float mRadius;                  // +0x10
-        EventFlag mUnk14;               // +0x14, set when the player aims at it (0x802D2238)
+        EventFlag mAimFlag;             // +0x14, set when the player aims at it (0x802D2238)
         bool mEnable;                   // +0x1C
     };
 
@@ -154,7 +156,7 @@ public:
 
     virtual ~SpecialEnemyBase();                         // slot 0  0x805A3D00
     virtual void ControlMotion() {                       // slot 7  0x8025589C
-        if (mAction.mUnk10_40) {
+        if (mAction.mEnableControlMotion) {
             EnemyTask::ControlMotion();
         }
     }
@@ -196,7 +198,7 @@ public:
     void fn_805A5224(atn::MindowsFolder* folder);
 
     const gs::NpcSetPoint* mSetPoint;  // +0x14B0
-    atn::LH_Binary mUnk14B4;           // +0x14B4
+    atn::LH_Binary mDbFile;            // +0x14B4
     Action mAction;                    // +0x14BC
 };
 

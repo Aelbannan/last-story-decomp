@@ -29,12 +29,12 @@ static atn::Vector3 sPointPositions[6];
 static const char* const NEEDLE_SE[3] = {"SE_EM202_008", "SE_EM202_002", "SE_DG001_014"};
 
 inline void Em202_01_BSpider::ResetAction() {
-    mUnk14B4 = 0;
+    mActionTimer = 0;
     mUnk590 = BattleTask::instance_->GetHitId();
 }
 
 inline void Em202_01_BSpider::StopEffects() {
-    mUnk153C.Stop(15, 0);
+    mNeedleChargeSound.Stop(15, 0);
     atn::EffectManager::instance_->GroupClear(this, 200, 0);
 }
 
@@ -54,7 +54,7 @@ inline void Em202_01_BSpider::StartStun() {
     mModel.SetMotionSpeed(0, 0.0f);
     mModel.SetMotion(0, 2, 0.0f, 1, 1, 0.1f, 1);
     atn::eff::nbEffGroup(this, 200);
-    atn::EffectManager::instance_->PlayEfp(mUnk1530, &mModel, 1.0f);
+    atn::EffectManager::instance_->PlayEfp(mSc00301bEfp, &mModel, 1.0f);
     BattleTask::Order()->PopupCondition(GetCapsuleCenter(), 0x80);
 }
 
@@ -65,8 +65,9 @@ inline float Em202_01_BSpider::GetDistance(const CharaTask* target) const {
 
 
 Em202_01_BSpider::Em202_01_BSpider(atn::Task* parent, int charaId)
-    : EnemyTask(parent, charaId), mUnk14B0(0), mUnk14B4(0), mUnk14B8(0), mUnk14BC(0), mUnk14C0(0), mUnk14C8(0),
-      mUnk14D8(0), mUnk14DC(0), mUnk14E0(0.0f), mUnk14E4(0.0f), mUnk14EC(0), mUnk14F0(1.0f, 1.0f, 1.0f, 1.0f) {
+    : EnemyTask(parent, charaId), mTarget(0), mActionTimer(0), mUnk14B8(0), mPointIndex(0), mUnk14C0(0),
+      mAttackCount(0), mAfterTurnAction(0), mTurnProgress(0), mTurnStartRotation(0.0f), mTurnEndRotation(0.0f),
+      mUnk14EC(0), mBodyColor(1.0f, 1.0f, 1.0f, 1.0f) {
     for (int i = 0; i < 6; i++) {
         sPointPositions[i] = GameTask::instance_->GetScene()->FindMovePoint(POINT_IDS[i])->mPosition;
     }
@@ -75,18 +76,18 @@ Em202_01_BSpider::Em202_01_BSpider(atn::Task* parent, int charaId)
     for (int i = 0; i < 6; i++) {
         sPointUsed[i] = 0;
     }
-    mUnk1500.LoadRequest("/effect/ef_sk002b.eff");
-    mUnk150C.LoadRequest("/effect/ef_uc001.efp");
-    mUnk1518.LoadRequest("/effect/ef_sk002d.efp");
-    mUnk1524.LoadRequest("/effect/ef_uc007.efp");
-    mUnk1530.LoadRequest("/effect/ef_sc003_01b.efp");
+    mSk002bEff.LoadRequest("/effect/ef_sk002b.eff");
+    mUc001Efp.LoadRequest("/effect/ef_uc001.efp");
+    mSk002dEfp.LoadRequest("/effect/ef_sk002d.efp");
+    mUc007Efp.LoadRequest("/effect/ef_uc007.efp");
+    mSc00301bEfp.LoadRequest("/effect/ef_sc003_01b.efp");
 }
 
 Em202_01_BSpider::~Em202_01_BSpider() {}
 
 bool Em202_01_BSpider::Query() {
-    if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk1500.IsLoading() &&
-        !mUnk150C.IsLoading() && !mUnk1518.IsLoading() && !mUnk1524.IsLoading() && !mUnk1530.IsLoading()) {
+    if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mSk002bEff.IsLoading() &&
+        !mUc001Efp.IsLoading() && !mSk002dEfp.IsLoading() && !mUc007Efp.IsLoading() && !mSc00301bEfp.IsLoading()) {
         mStatus.mImmuneCondition |= 0x40;
         mStatus.mImmuneCondition |= 0x80;
         mStatus.mImmuneCondition |= 0x100;
@@ -100,7 +101,7 @@ bool Em202_01_BSpider::Query() {
         mStatus.mImmuneCondition |= 0x1000000;
         mStatus.mImmuneCondition |= 0x2000000;
         mUnk500 *= 4.0f;
-        mUnk14C8 = 2;
+        mAttackCount = 2;
         if (mUnk1438 != 0) {
             mUnk1438->SetTaskPause(0);
             mUnk1438->FreezeTask();
@@ -116,10 +117,10 @@ void Em202_01_BSpider::LoopExecute() {
         mUnk1454 = 0;
     } else {
         mUnk1454 = 1;
-        mUnk14B0 = mAIData.mTarget;
+        mTarget = mAIData.mTarget;
     }
-    mAIData.mTarget = mUnk14B0;
-    mUnk14B4++;
+    mAIData.mTarget = mTarget;
+    mActionTimer++;
     if (mAIData.mUnkC0 == 0 || mAIData.mTarget == 0) {
         SetControlMode(3);
         if (mActionMode == 2) {
@@ -154,7 +155,7 @@ void Em202_01_BSpider::LoopExecute() {
             case 12:
                 if (mPointMove.mUnk2C != 0) {
                     mMoveSpeed = 0.5f;
-                    fn_80271DAC(mUnk14B0);
+                    fn_80271DAC(mTarget);
                 } else {
                     fn_80270B8C();
                 }
@@ -171,24 +172,24 @@ void Em202_01_BSpider::LoopExecute() {
                 }
                 break;
             case 14:
-                if (mUnk14B4 >= 450) {
+                if (mActionTimer >= 450) {
                     StartWait();
                 }
                 break;
             default:
-                if (mCtrlMode != 6 && mUnk14B0 != 0) {
-                    float distance = GetDistance(mUnk14B0);
-                    if (mUnk14C8 >= 2) {
-                        mUnk14C8 = 0;
+                if (mCtrlMode != 6 && mTarget != 0) {
+                    float distance = GetDistance(mTarget);
+                    if (mAttackCount >= 2) {
+                        mAttackCount = 0;
                         fn_802721A0();
                     } else if (distance < 31.0f) {
                         switch (rand() % 8 + 1) {
                             case 6:
                             case 7:
-                                fn_8027179C(mUnk14B0);
+                                fn_8027179C(mTarget);
                                 break;
                             case 8:
-                                fn_80271AA4(mUnk14B0);
+                                fn_80271AA4(mTarget);
                                 break;
                         }
                     }
@@ -196,18 +197,18 @@ void Em202_01_BSpider::LoopExecute() {
                 if (mActionMode == 0) {
                     if (mCtrlMode != 6) {
                         if (mCtrlMode == 7) {
-                            if (mUnk14B0 != mPointMove.mTarget) {
-                                if (fn_8027232C(mUnk14B0, 0)) {
+                            if (mTarget != mPointMove.mTarget) {
+                                if (fn_8027232C(mTarget, 0)) {
                                     break;
                                 }
                                 SetControlMode(3);
                             }
                         } else {
-                            if (fn_8027232C(mUnk14B0, 0)) {
+                            if (fn_8027232C(mTarget, 0)) {
                                 break;
                             }
                             mCtrlMode = 3;
-                            MoveToChara(mUnk14B0, -1.0f, 0);
+                            MoveToChara(mTarget, -1.0f, 0);
                         }
                     }
                     fn_80270B8C();
@@ -224,9 +225,9 @@ void Em202_01_BSpider::Draw() {
     if (mStatus.fn_80267B30()) {
         color = lbl_807C8398;
     }
-    mUnk14F0 = Lerp(mUnk14F0, color, 0.15f);
-    mModel.FindMaterial("em202_body")->SetUnk18(atn::ToGXColor(mUnk14F0));
-    mModel.FindMaterial("em202_tail")->SetUnk18(atn::ToGXColor(mUnk14F0));
+    mBodyColor = Lerp(mBodyColor, color, 0.15f);
+    mModel.FindMaterial("em202_body")->SetUnk18(atn::ToGXColor(mBodyColor));
+    mModel.FindMaterial("em202_tail")->SetUnk18(atn::ToGXColor(mBodyColor));
     DrawRegister();
 }
 
@@ -286,7 +287,7 @@ void Em202_01_BSpider::fn_80270B8C() {
         if (distance > 0.0001f) {
             rotation = atn::GetRotationFromDirection(move.GetNormalize());
         }
-        move = mUnk14B0->GetPosition() - mPosition;
+        move = mTarget->GetPosition() - mPosition;
         move.y = 0.0f;
         move.Normalize();
         atn::DirectionToRotation(move);
@@ -311,13 +312,13 @@ void Em202_01_BSpider::StartGuarded(int a) {
 }
 
 void Em202_01_BSpider::fn_80271104() {
-    switch (mUnk14D0) {
+    switch (mNeedleState) {
         case 0:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                mUnk14D0 = 1;
+                mNeedleState = 1;
                 atn::eff::nbEffGroup(this, 0);
-                atn::EffectManager::instance_->PlayEfp(mUnk1518, &mModel, 1.0f);
-                mUnk153C = atn::SE::Play(NEEDLE_SE[0], mPosition, 1.0f, 0, -1);
+                atn::EffectManager::instance_->PlayEfp(mSk002dEfp, &mModel, 1.0f);
+                mNeedleChargeSound = atn::SE::Play(NEEDLE_SE[0], mPosition, 1.0f, 0, -1);
                 mModel.mUnk34C = 1;
                 mModel.mMotionSets[0].mUnk20 = 1.0f;
                 mModel.SetMotionSpeed(0, 1.0f);
@@ -325,12 +326,12 @@ void Em202_01_BSpider::fn_80271104() {
             }
             break;
         case 1:
-            mUnk14C4++;
-            if (mUnk14C4 >= 60) {
-                mUnk14D0 = 2;
-                mUnk14C4 = 0;
+            mNeedleChargeFrame++;
+            if (mNeedleChargeFrame >= 60) {
+                mNeedleState = 2;
+                mNeedleChargeFrame = 0;
                 atn::EffectManager::instance_->GroupClear(this, 0, 1);
-                mUnk153C.Stop(0, 0);
+                mNeedleChargeSound.Stop(0, 0);
                 atn::SE::Play(NEEDLE_SE[1], mPosition, 1.0f, 0, -1);
                 mModel.mUnk34C = 1;
                 mModel.mMotionSets[0].mUnk20 = 1.0f;
@@ -341,10 +342,10 @@ void Em202_01_BSpider::fn_80271104() {
         case 2:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 StartWait();
-                sPointUsed[mUnk14BC] = 0;
+                sPointUsed[mPointIndex] = 0;
             } else if (12.5f < mModel.GetMotionFrame(0) && mModel.GetMotionFrame(0) < 13.5f) {
-                mUnk14C4++;
-                if (mUnk14C4 < 15) {
+                mNeedleChargeFrame++;
+                if (mNeedleChargeFrame < 15) {
                     mModel.SetMotionFrame(0, 12.0f);
                 }
             } else if (mModel.GetMotionFrame(0) >= 7.0f && mModel.GetMotionFrame(0) <= 9.0f) {
@@ -374,25 +375,25 @@ void Em202_01_BSpider::GetPartyCenter(atn::Vector3& position) {
 
 void Em202_01_BSpider::fn_802714B0() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        switch (mUnk14D8) {
+        switch (mAfterTurnAction) {
             case 0:
                 mActionMode = 0;
                 break;
             case 6:
-                fn_8027179C(mUnk14E8);
+                fn_8027179C(mTurnTarget);
                 break;
             case 7:
             case 8:
-                fn_80271AA4(mUnk14E8);
+                fn_80271AA4(mTurnTarget);
                 break;
             case 10:
-                fn_80271DAC(mUnk14E8);
+                fn_80271DAC(mTurnTarget);
                 break;
         }
     } else if (5.0f <= mModel.GetMotionFrame(0) && mModel.GetMotionFrame(0) <= 16.0f) {
-        mUnk14DC += 2;
-        float angle = atn::NormalizeAngle(mUnk14E4 - mUnk14E0);
-        mRotation.y = atn::NormalizeAngle(mUnk14E0 + mUnk14DC * angle / 12.0f);
+        mTurnProgress += 2;
+        float angle = atn::NormalizeAngle(mTurnEndRotation - mTurnStartRotation);
+        mRotation.y = atn::NormalizeAngle(mTurnStartRotation + mTurnProgress * angle / 12.0f);
     }
 }
 
@@ -407,7 +408,7 @@ void Em202_01_BSpider::vfunc57() {
             mUnk1434--;
             if (mUnk1434 == 29) {
                 atn::eff::nbEffGroup(0, 0);
-                atn::EffectManager::instance_->PlayEfp(mUnk150C, &mModel, 1.0f);
+                atn::EffectManager::instance_->PlayEfp(mUc001Efp, &mModel, 1.0f);
                 StopModelEfp(1);
             }
         } else {
@@ -426,7 +427,7 @@ void Em202_01_BSpider::fn_8027179C(CharaTask* target) {
         mActionMode = 6;
         SetControlMode(6);
         mUnk560 = 4;
-        mUnk14C8++;
+        mAttackCount++;
         atn::Vector3 position(target->mPosition);
         mRotation = atn::GetRotationFromDirection((position - mPosition).GetNormalize());
         mRotation.x = 0.0f;
@@ -475,8 +476,8 @@ void Em202_01_BSpider::fn_80271DAC(CharaTask* target) {
         mRotation = atn::GetRotationFromDirection((position - mPosition).GetNormalize());
         mRotation.x = 0.0f;
         mRotation.z = 0.0f;
-        mUnk14C4 = 0;
-        mUnk14D0 = 0;
+        mNeedleChargeFrame = 0;
+        mNeedleState = 0;
         mModel.ClearMotion(0, 0.0f);
         mModel.mUnk34C = 1;
         mModel.mMotionSets[0].mUnk20 = 1.0f;
@@ -507,10 +508,10 @@ void Em202_01_BSpider::fn_802721A0() {
         }
     }
     sPointUsed[index] = 1;
-    mUnk14BC = index;
+    mPointIndex = index;
     fn_8016F824(POINT_IDS[index], 2);
     mActionMode = 12;
-    mUnk14C4 = 0;
+    mNeedleChargeFrame = 0;
     mMoveSpeed = 1.0f;
     mModel.ClearMotion(0, 0.0f);
     mModel.mUnk34C = 1;
@@ -523,15 +524,15 @@ int Em202_01_BSpider::fn_8027232C(CharaTask* target, int mode) {
     if (mActionMode == 11) {
         return 0;
     }
-    mUnk14E0 = mRotation.y;
-    mUnk14E4 = atn::GetRotationFromDirection(target->mPosition - mPosition).y;
-    float angle = atn::NormalizeAngle(mUnk14E4 - mUnk14E0);
+    mTurnStartRotation = mRotation.y;
+    mTurnEndRotation = atn::GetRotationFromDirection(target->mPosition - mPosition).y;
+    float angle = atn::NormalizeAngle(mTurnEndRotation - mTurnStartRotation);
     if (-PI / 8.0f < angle && angle < PI / 8.0f) {
         return 0;
     }
-    mUnk14DC = 0;
-    mUnk14D8 = mode;
-    mUnk14E8 = target;
+    mTurnProgress = 0;
+    mAfterTurnAction = mode;
+    mTurnTarget = target;
     mActionMode = 11;
     mModel.ClearMotion(0, 0.0f);
     mModel.mUnk34C = 1;
@@ -542,7 +543,7 @@ int Em202_01_BSpider::fn_8027232C(CharaTask* target, int mode) {
 }
 
 void Em202_01_BSpider::fn_80272660() {
-    if (mActionMode == 10 && mUnk14D0 == 1) {
+    if (mActionMode == 10 && mNeedleState == 1) {
         atn::EffectManager::instance_->GroupClear(this, 0, 0);
     }
     StopEffects();

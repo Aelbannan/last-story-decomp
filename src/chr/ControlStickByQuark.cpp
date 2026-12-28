@@ -110,7 +110,7 @@ boost::function<void()> ControlStickByQuark::VFunc02() const {
         atn::Vector3 direction(quark->mPosition - mOwner->mPosition);
         direction.y = 0.0f;
         direction.Normalize();
-        if (quark->mUnk17F0 == 0) {
+        if (quark->mStickDirection == 0) {
             direction = direction.Cross(atn::Vector3(0.0f, -1.0f, 0.0f));
         } else {
             direction = direction.Cross(atn::Vector3(0.0f, 1.0f, 0.0f));
@@ -278,7 +278,7 @@ ControlThrustForKraken::ControlThrustForKraken(CharaTask* owner, Em302Kraken* ta
     mOwner->mActionMode = 0;
     mOwner->SetUnk560(0x4D);
     if (target->mUnk60->mSpecialType == 30) {
-        atn::EffectManager::instance_->PlayEfp(target->mUnk15F4, &mOwner->mUnk648->mModel, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(target->mBd004Efp, &mOwner->mUnk648->mModel, 1.0f);
     }
     mUnk08 = position;
     mUnk08.y = 70.0f + target->mPosition.y;

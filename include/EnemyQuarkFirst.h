@@ -15,6 +15,8 @@ struct NpcSetPoint;
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
 class EnemyQuarkSecond;
 
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class EnemyQuarkFirst : public SpecialEnemyBase {
 public:
     EnemyQuarkFirst(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -49,13 +51,13 @@ private:
 public:
 
     int mPhase;                     // +0x14D4, debug label "Phase"
-    int mUnk14D8;                   // +0x14D8, index in mStanceSkill; 1 = full guard, 0 = power hit, 2 = none
-    int mUnk14DC;                   // +0x14DC, next value of mUnk14D8
-    float mUnk14E0;                 // +0x14E0, time until the stance changes
-    CharaTask* mUnk14E4;            // +0x14E4, 0x80335890
+    int mStance;                    // +0x14D8, index in mStanceSkill; 1 = full guard, 0 = power hit, 2 = none
+    int mNextStance;                // +0x14DC, next value of mStance
+    float mStanceTimer;             // +0x14E0, time until the stance changes
+    CharaTask* mTarget;             // +0x14E4, 0x80335890
     float mAttackDistance;          // +0x14E8, debug label "AttackDistance"
-    atn::Vector3 mUnk14EC;          // +0x14EC, end of the dash attack or of the warp
-    atn::Vector3 mUnk14F8;          // +0x14F8, start of the dash attack
+    atn::Vector3 mMoveEnd;          // +0x14EC, end of the dash attack or of the warp
+    atn::Vector3 mMoveStart;        // +0x14F8, start of the dash attack
     int mWaitFrame;                 // +0x1504, debug label "WaitFrame"
     int mChaseCancelFrame;          // +0x1508, debug label "ChaseCancelFrame"
     int mCounterWaitFrame;          // +0x150C, this and the next ones have the names of the CSV file (0x80334FDC)
@@ -64,19 +66,19 @@ public:
     const db::Skill* mPikeSkill;      // +0x1518
     const db::Skill* mJumpAttack;     // +0x151C
     const db::Skill* mStanceSkill[2];  // +0x1520
-    atn::EfpFile mUnk1528;          // +0x1528, ef_mc002a
-    atn::EfpFile mUnk1534;          // +0x1534
+    atn::EfpFile mBs007aEfp;        // +0x1528, ef_mc002a
+    atn::EfpFile mBu047aEfp;        // +0x1534
     EnemyQuarkSecond* mSecond;      // +0x1540, enemy with the script id "SecondScriptId"
     EventFlag mFullGuardActNotifyFlag;    // +0x1544
     EventFlag mFullGuardHitNotifyFlag;    // +0x154C
     EventFlag mFullGuardBreakNotifyFlag;  // +0x1554
     EventFlag mPowerHitActNotifyFlag;     // +0x155C
     EventFlag mPowerHitHitNotifyFlag;     // +0x1564
-    atn::MindowsScopePtr mUnk156C;  // +0x156C, destroyed at 0x80338824
+    atn::MindowsScopePtr mMindows;  // +0x156C, destroyed at 0x80338824
     int mDebugDisp;                 // +0x1570, debug label "DebugDisp"
     int mDebugLog;                  // +0x1574, debug label "DebugLog"
-    int mUnk1578;                   // +0x1578, action mode after the warp
-    int mUnk157C;                   // +0x157C, the camera looks at this enemy
+    int mAfterWarpAction;           // +0x1578, action mode after the warp
+    int mCameraActive;              // +0x157C, the camera looks at this enemy
     CharaTask* mManamia;            // +0x1580, player with the script id "Manamia"
     // +0x1584: tail padding or an unused member
 };

@@ -10,6 +10,8 @@
 
 // sizeof 0x1540 (operator new before 0x805A560C). Constructor 0x8026FC0C, destructor 0x8026FDD0, vtable 0x80784F48.
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class Em202_01_BSpider : public EnemyTask {
 public:
     Em202_01_BSpider(atn::Task* parent, int charaId);
@@ -41,29 +43,29 @@ public:
     void StartWait();
     void StartStun();
 
-    CharaTask* mUnk14B0;          // +0x14B0, 0x8026FC44
-    int mUnk14B4;                 // +0x14B4, frames in the current action
-    int mUnk14B8;                 // +0x14B8, 0x8026FC4C
-    int mUnk14BC;                 // +0x14BC, index of the point it moves to
-    int mUnk14C0;                 // +0x14C0, 0x8026FC54
-    int mUnk14C4;                 // +0x14C4, frames of the needle charge
-    int mUnk14C8;                 // +0x14C8, attacks since the last move to a point
-    unsigned char mUnk14CC[0x4];  // +0x14CC, unknown
-    int mUnk14D0;                 // +0x14D0, state of the needle attack
-    unsigned char mUnk14D4[0x4];  // +0x14D4, unknown
-    int mUnk14D8;                 // +0x14D8, action after the turn
-    int mUnk14DC;                 // +0x14DC, progress of the turn
-    float mUnk14E0;               // +0x14E0, rotation at the start of the turn
-    float mUnk14E4;               // +0x14E4, rotation at the end of the turn
-    CharaTask* mUnk14E8;          // +0x14E8, target of the turn
-    int mUnk14EC;                 // +0x14EC, 0x8026FC6C
-    atn::Color mUnk14F0;          // +0x14F0, color of the body
-    atn::EffFile mUnk1500;        // +0x1500, constructed at 0x8026FC80
-    atn::EfpFile mUnk150C;        // +0x150C, constructed at 0x8026FC88
-    atn::EfpFile mUnk1518;        // +0x1518, constructed at 0x8026FC90
-    atn::EfpFile mUnk1524;        // +0x1524, constructed at 0x8026FC98
-    atn::EfpFile mUnk1530;        // +0x1530, constructed at 0x8026FCA0
-    atn::SoundHandle mUnk153C;    // +0x153C, constructed at 0x8026FCA8
+    CharaTask* mTarget;                   // +0x14B0, 0x8026FC44
+    int mActionTimer;                     // +0x14B4, frames in the current action
+    int mUnk14B8;                         // +0x14B8, 0x8026FC4C
+    int mPointIndex;                      // +0x14BC, index of the point it moves to
+    int mUnk14C0;                         // +0x14C0, 0x8026FC54
+    int mNeedleChargeFrame;               // +0x14C4, frames of the needle charge
+    int mAttackCount;                     // +0x14C8, attacks since the last move to a point
+    unsigned char mUnk14CC[0x4];          // +0x14CC, unknown
+    int mNeedleState;                     // +0x14D0, state of the needle attack
+    unsigned char mUnk14D4[0x4];          // +0x14D4, unknown
+    int mAfterTurnAction;                 // +0x14D8, action after the turn
+    int mTurnProgress;                    // +0x14DC, progress of the turn
+    float mTurnStartRotation;             // +0x14E0, rotation at the start of the turn
+    float mTurnEndRotation;               // +0x14E4, rotation at the end of the turn
+    CharaTask* mTurnTarget;               // +0x14E8, target of the turn
+    int mUnk14EC;                         // +0x14EC, 0x8026FC6C
+    atn::Color mBodyColor;                // +0x14F0, color of the body
+    atn::EffFile mSk002bEff;              // +0x1500, constructed at 0x8026FC80
+    atn::EfpFile mUc001Efp;               // +0x150C, constructed at 0x8026FC88
+    atn::EfpFile mSk002dEfp;              // +0x1518, constructed at 0x8026FC90
+    atn::EfpFile mUc007Efp;               // +0x1524, constructed at 0x8026FC98
+    atn::EfpFile mSc00301bEfp;            // +0x1530, constructed at 0x8026FCA0
+    atn::SoundHandle mNeedleChargeSound;  // +0x153C, constructed at 0x8026FCA8
 };
 
 #endif  // EM202_01_BSPIDER_H

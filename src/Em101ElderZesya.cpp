@@ -36,7 +36,7 @@ static const int sBarrierElement[4] = {3, 0, 1, 4};
 static atn::Vector3 sBarrierSize(35.0f, 80.0f, 1.0f);
 
 inline void Em101ElderZesya::ResetAction() {
-    mUnk14C8 = 0;
+    mActionTimer = 0;
     mUnk590 = BattleTask::instance_->GetHitId();
     mUnk14D0 = 0;
     mUnk1660 = 0;
@@ -46,7 +46,7 @@ inline void Em101ElderZesya::EndCamera(GameCamera* camera) {
     camera->mTarget = 0;
     camera->mUnk46C.mState = 0;
     camera->mAttention.mEnable = false;
-    mUnk164C = 0;
+    mCameraActive = 0;
 }
 
 inline void Em101ElderZesya::StartWarp() {
@@ -58,7 +58,7 @@ inline void Em101ElderZesya::StartWarp() {
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x1EA, 0.0f, 0, 0, 0.1f, 1);
     atn::eff::nbEffGroup(this, 0x65);
-    atn::EffectManager::instance_->PlayEfp(mUnk15F8, &mModel, 1.0f);
+    atn::EffectManager::instance_->PlayEfp(mBs007aEfp, &mModel, 1.0f);
 }
 
 inline void Em101ElderZesya::StartBarrier() {
@@ -77,7 +77,7 @@ inline void Em101ElderZesya::StartChant() {
     SetControlMode(6);
     mUnk560 = 29;
     mSkill = mThunder;
-    mUnk1668 = mPosition;
+    mRiseStartPosition = mPosition;
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -87,8 +87,8 @@ inline void Em101ElderZesya::StartChant() {
 
 inline const gs::WarpPoint* Em101ElderZesya::GetChantPoint() const {
     const gs::WarpPoint* point = 0;
-    if (mUnk1680 < 4) {
-        point = mChantPoint[mUnk1680].mPoint;
+    if (mChantPointIndex < 4) {
+        point = mChantPoint[mChantPointIndex].mPoint;
     }
     return point;
 }
@@ -102,12 +102,13 @@ inline void Em101ElderZesya::GetWarpPosition(atn::Vector3& position, float& angl
 }
 
 Em101ElderZesya::Em101ElderZesya(atn::Task* parent, const gs::NpcSetPoint* point)
-    : EnemyTask(parent, point->mCharaId), mUnk14B0(0), mUnk14C8(0), mBossActPhase(0), mUnk14D0(0), mUnk14D4(0),
-      mUnk14F0(0), mUnk14F4(0), mUnk14F8(0), mComboWaitTime(1), mNormalAttack(0), mHighJumpAttack(0), mUnk15EC(0),
-      mUnk15F0(0), mUnk15F4(0), mUnk164C(0), mUnk1650(0), mUnk1654(0.0f, 0.0f, 0.0f), mUnk1660(0),
-      mUnk1668(0.0f, 0.0f, 0.0f), mUnk1674(0.0f, 0.0f, 0.0f), mUnk1680(0), mUnk1684(0.0f, 0.0f, 0.0f), mUnk1690(0.0f),
-      mUnk1694(0.0f, 0.0f, 0.0f), mUnk16A4(0), mUnk16A8(0), mUnk16AC(1), mWaitFrame(120), mAttackChanceFrame(9.0f),
-      mDebugDisp(0) {
+    : EnemyTask(parent, point->mCharaId), mQueryStep(0), mActionTimer(0), mBossActPhase(0), mUnk14D0(0),
+      mActionStopped(0), mPhaseDamage(0), mGoNextChantPoint(0), mStartPhase2(0), mComboWaitTime(1), mNormalAttack(0),
+      mHighJumpAttack(0), mBarrierTimer(0), mBarrierAppearing(0), mBarrierBreaking(0), mCameraActive(0),
+      mCameraRequest(0), mCameraTarget(0.0f, 0.0f, 0.0f), mUnk1660(0), mRiseStartPosition(0.0f, 0.0f, 0.0f),
+      mThunderPosition(0.0f, 0.0f, 0.0f), mChantPointIndex(0), mWarpPosition(0.0f, 0.0f, 0.0f), mWarpRotationY(0.0f),
+      mHighJumpAttackGoal(0.0f, 0.0f, 0.0f), mUnk16A4(0), mStopTimer(0), mUnk16AC(1), mWaitFrame(120),
+      mAttackChanceFrame(9.0f), mDebugDisp(0) {
     mBarrierColor[0] = atn::Color(0.980392158f, 0.313725501f, 0.235294119f, 1.0f);
     mBarrierColor[1] = atn::Color(0.0784313753f, 0.117647059f, 0.941176474f, 1.0f);
     mBarrierColor[2] = atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
@@ -129,8 +130,8 @@ Em101ElderZesya::Em101ElderZesya(atn::Task* parent, const gs::NpcSetPoint* point
         }
     } while (csv.NextLine());
     Event::String fileName(path + name);
-    mUnk14B4.VFunc01(fileName.c_str());
-    atn::MindowsFolder* folder = mUnk16B8.CreateFolder("Em101ElderZesya");
+    mParamFile.VFunc01(fileName.c_str());
+    atn::MindowsFolder* folder = mMindows.CreateFolder("Em101ElderZesya");
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
     folder->AddInt("WaitFrame", &mWaitFrame, 0, 1000000, 1, 0, 0);
     folder->AddFloat("AttackChanceFrame", &mAttackChanceFrame, 0.0f, 100000.0f, 1.0f, 0, 0);
@@ -140,23 +141,23 @@ Em101ElderZesya::Em101ElderZesya(atn::Task* parent, const gs::NpcSetPoint* point
     folder->AddColorRGB("IceBarrier", &mBarrierColor[1], 0.0f, 1.0f, 0.01f, 0, 0);
     folder->AddColorRGB("ForestBarrier", &mBarrierColor[3], 0.0f, 1.0f, 0.01f, 0, 0);
     folder->AddColorRGB("HolyBarrier", &mBarrierColor[4], 0.0f, 1.0f, 0.01f, 0, 0);
-    mUnk15F8.LoadRequest("ef_bs007a.efp");
-    mUnk1604.LoadRequest("ef_bs066e.efp");
-    mUnk1610.LoadRequest("ef_bs066c.efp");
-    mUnk161C.LoadRequest("ef_sk053a.efp");
-    mUnk1628.LoadRequest("ef_sk053b.efp");
-    mUnk1634.LoadRequest("ef_sk053c.efp");
-    mUnk1640.LoadRequest("ef_sk054d.efp");
+    mBs007aEfp.LoadRequest("ef_bs007a.efp");
+    mBs066eEfp.LoadRequest("ef_bs066e.efp");
+    mBs066cEfp.LoadRequest("ef_bs066c.efp");
+    mSk053aEfp.LoadRequest("ef_sk053a.efp");
+    mSk053bEfp.LoadRequest("ef_sk053b.efp");
+    mSk053cEfp.LoadRequest("ef_sk053c.efp");
+    mSk054dEfp.LoadRequest("ef_sk054d.efp");
     mUnk12AB_20 = 1;
 }
 
 Em101ElderZesya::~Em101ElderZesya() {}
 
 bool Em101ElderZesya::Query() {
-    if (mUnk14B0 == 0) {
-        if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk14B4.IsLoading() &&
-            !mUnk15F8.IsLoading() && !mUnk1604.IsLoading() && !mUnk1610.IsLoading() && !mUnk161C.IsLoading() &&
-            !mUnk1628.IsLoading() && !mUnk1634.IsLoading()) {
+    if (mQueryStep == 0) {
+        if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mParamFile.IsLoading() &&
+            !mBs007aEfp.IsLoading() && !mBs066eEfp.IsLoading() && !mBs066cEfp.IsLoading() && !mSk053aEfp.IsLoading() &&
+            !mSk053bEfp.IsLoading() && !mSk053cEfp.IsLoading()) {
             mStatus.mImmuneCondition |= 0x1C0;
             mStatus.mImmuneCondition |= 0x10000;
             mStatus.mImmuneCondition |= 0xC21D;
@@ -164,14 +165,14 @@ bool Em101ElderZesya::Query() {
             mActionMode = 0;
             SetControlMode(2);
             fn_80256384();
-            mUnk14C8 = 100000;
+            mActionTimer = 100000;
             if (mUnk1438 != 0) {
                 mUnk1438->SetTaskPause(0);
                 mUnk1438->FreezeTask();
             }
-            mUnk14B0 = 1;
+            mQueryStep = 1;
         }
-    } else if (mUnk14B0 == 1) {
+    } else if (mQueryStep == 1) {
         for (unsigned int i = 0; i < 4; i++) {
             for (int j = 0; j < 3; j++) {
                 for (int k = 0; k < 3; k++) {
@@ -182,7 +183,7 @@ bool Em101ElderZesya::Query() {
                 }
             }
         }
-        mUnk14B0 = 2;
+        mQueryStep = 2;
         return true;
     }
     return false;
@@ -191,7 +192,7 @@ bool Em101ElderZesya::Query() {
 void Em101ElderZesya::fn_80256384() {
     GameScene* scene = GameTask::instance_->GetScene();
     int count = 0;
-    atn::Csv csv(mUnk14B4.GetBuffer(), mUnk14B4.GetSize());
+    atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
     do {
         const char* cell = csv.GetNextCell();
         if (cell[0] != ';' && cell[0] != '\0') {
@@ -239,7 +240,7 @@ void Em101ElderZesya::fn_80256384() {
             } else if (strcmp(cell, "LittleID") == 0) {
                 EnemyManager* manager = EnemyManager::instance_;
                 mLittle = static_cast<Em101LittleZesya*>(manager->FindByField58(::atoi(csv.GetNextCell())));
-                mLittle->mUnk1530 = this;
+                mLittle->mElder = this;
             } else if (strcmp(cell, "NormalAttackID") == 0) {
                 mNormalAttack = db::GetSkill(::atoi(csv.GetNextCell()));
             } else if (strcmp(cell, "HighJumpAttackID") == 0) {
@@ -264,65 +265,65 @@ void Em101ElderZesya::LoopExecute() {
     if (GameTask::instance_->GetLocalFlag(101) == 1) {
         return;
     }
-    if (mUnk16A8 > 0) {
-        mUnk16A8--;
-        if (mUnk16A8 <= 0) {
+    if (mStopTimer > 0) {
+        mStopTimer--;
+        if (mStopTimer <= 0) {
             GameTask::instance_->SetLocalFlag(101, 1);
             mActionMode = 6;
-            mUnk14C8 = 0;
+            mActionTimer = 0;
             fn_8016DA4C();
             mColliCapsule.SetFlags(1);
-            mUnk14D4 = 1;
+            mActionStopped = 1;
             mLittle->fn_8025D6D0();
-            mUnk14D8 = mPosition;
-            mUnk14E4 = mRotation;
+            mStopPosition = mPosition;
+            mStopRotation = mRotation;
             return;
         }
-    } else if (mUnk16A8 == 0 && mUnk14D4 == 0 && mLittle->IsUnk9()) {
-        mUnk16A8 = 20;
+    } else if (mStopTimer == 0 && mActionStopped == 0 && mLittle->IsUnk9()) {
+        mStopTimer = 20;
     }
     if (mAIData.mTarget == 0) {
         mAIData.mTarget = PlayerManager::instance_->GetCharaTop();
     }
-    if (mUnk15F0 != 0) {
-        if (mUnk1680 < 4) {
-            ChantPoint& chantPoint = mChantPoint[mUnk1680];
-            if (mUnk15EC == 0) {
+    if (mBarrierAppearing != 0) {
+        if (mChantPointIndex < 4) {
+            ChantPoint& chantPoint = mChantPoint[mChantPointIndex];
+            if (mBarrierTimer == 0) {
                 chantPoint.mBarrier.mState = 0;
                 if (chantPoint.mBarrier.mPoint != 0) {
-                    fn_80259AB4(mUnk1680, 0);
+                    fn_80259AB4(mChantPointIndex, 0);
                 }
             }
-            if (mUnk15EC % 16 == 15) {
+            if (mBarrierTimer % 16 == 15) {
                 GameTask::instance_->SetShake(10, 0.15f, 0.15f);
                 atn::SE::Play("SE_DG036_014", 1.0f, 0, -1);
             }
-            mUnk1650 = 1;
-            mUnk15EC++;
+            mCameraRequest = 1;
+            mBarrierTimer++;
             if (chantPoint.mBarrier.mPoint != 0) {
-                mUnk1654 = chantPoint.mBarrier.mPoint->mPosition;
-                mUnk1654.y += 0.5f * sBarrierSize.y;
+                mCameraTarget = chantPoint.mBarrier.mPoint->mPosition;
+                mCameraTarget.y += 0.5f * sBarrierSize.y;
             }
         }
-        if (mUnk15EC >= 20) {
-            mUnk15F0 = 0;
+        if (mBarrierTimer >= 20) {
+            mBarrierAppearing = 0;
         }
     }
-    if (mUnk15F4 != 0) {
-        if (mUnk1680 < 4) {
-            ChantPoint& chantPoint = mChantPoint[mUnk1680];
-            mUnk1650 = 1;
+    if (mBarrierBreaking != 0) {
+        if (mChantPointIndex < 4) {
+            ChantPoint& chantPoint = mChantPoint[mChantPointIndex];
+            mCameraRequest = 1;
             if (chantPoint.mBarrier.mPoint != 0) {
-                mUnk1654 = chantPoint.mBarrier.mPoint->mPosition;
-                mUnk1654.y += 0.5f * sBarrierSize.y;
+                mCameraTarget = chantPoint.mBarrier.mPoint->mPosition;
+                mCameraTarget.y += 0.5f * sBarrierSize.y;
             }
         }
-        mUnk15EC++;
-        if (mUnk15EC >= 20) {
-            mUnk15F4 = 0;
+        mBarrierTimer++;
+        if (mBarrierTimer >= 20) {
+            mBarrierBreaking = 0;
         }
     }
-    Barrier& barrier = mChantPoint[mUnk1680].mBarrier;
+    Barrier& barrier = mChantPoint[mChantPointIndex].mBarrier;
     for (int i = 0; i < 3; i++) {
         atn::Vector3 position;
         atn::Vector3 rotation;
@@ -377,13 +378,13 @@ void Em101ElderZesya::LoopExecute() {
                 BattleTask::instance_->fn_801028E4(player, mLittle, 200000);
             }
         }
-        mUnk14C8++;
-        if (mUnk14D4 > 0) {
-            mUnk14D4 = 0;
+        mActionTimer++;
+        if (mActionStopped > 0) {
+            mActionStopped = 0;
             fn_8016DA4C();
             mActionMode = 6;
             mBossActPhase = 2;
-            mUnk14C8 = mWaitFrame;
+            mActionTimer = mWaitFrame;
             mLittle->fn_8025D704();
             PlayerTask* player = PlayerManager::instance_->GetCharaTop();
             player->fn_80166A54();
@@ -396,10 +397,10 @@ void Em101ElderZesya::LoopExecute() {
                 player->SetDead();
             }
         }
-        if (mUnk14F8 != 0) {
+        if (mStartPhase2 != 0) {
             mBossActPhase = 2;
-            mUnk14C8 = mWaitFrame;
-            mUnk14F8 = 0;
+            mActionTimer = mWaitFrame;
+            mStartPhase2 = 0;
         }
         if (mCtrlMode == 2) {
             SetControlMode(3);
@@ -415,7 +416,7 @@ void Em101ElderZesya::LoopExecute() {
                 mUnkFBC = mSkill->mCastTime;
                 mUnkFB8 += 1.0f;
                 float maxHeight = 12.0f;
-                if (mPosition.y - mUnk1668.y < maxHeight) {
+                if (mPosition.y - mRiseStartPosition.y < maxHeight) {
                     mPosition.y += 0.08f;
                 }
                 if (mUnkFB8 >= mSkill->mCastTime) {
@@ -444,7 +445,7 @@ void Em101ElderZesya::LoopExecute() {
             case 13:
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     mActionMode = 6;
-                    mUnk14C8 = 0;
+                    mActionTimer = 0;
                 }
                 break;
             case 9:
@@ -452,16 +453,16 @@ void Em101ElderZesya::LoopExecute() {
                 break;
             case 14:
                 if (mModel.GetMotionFrame(0) < 25.0f) {
-                    mUnk1650 = 1;
-                    mUnk1654 = mPosition;
-                    mUnk1654.y += 25.0f;
+                    mCameraRequest = 1;
+                    mCameraTarget = mPosition;
+                    mCameraTarget.y += 25.0f;
                 }
                 if (fabsf(mModel.GetMotionFrame(0) - 24.0f) < FLT_EPSILON) {
-                    mUnk15F0 = 1;
-                    mUnk15EC = 0;
+                    mBarrierAppearing = 1;
+                    mBarrierTimer = 0;
                 } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     mActionMode = 6;
-                    mUnk14C8 = 0;
+                    mActionTimer = 0;
                 }
                 break;
             case 16:
@@ -473,7 +474,7 @@ void Em101ElderZesya::LoopExecute() {
                 if (mCtrlMode != 6) {
                     if (mCtrlMode == 7) {
                         SetControlMode(3);
-                    } else if (mUnk14C8 > mWaitFrame) {
+                    } else if (mActionTimer > mWaitFrame) {
                         fn_80258574();
                     }
                 }
@@ -487,27 +488,27 @@ void Em101ElderZesya::LoopExecute() {
     Update();
     GameTask* game = GameTask::instance_;
     GameCamera* camera = &game->mCamera;
-    if (mUnk1650 != 0) {
-        if (mUnk164C == 0) {
+    if (mCameraRequest != 0) {
+        if (mCameraActive == 0) {
             camera->mTarget = this;
-            camera->StartAttention(mUnk1654);
-            mUnk164C = 1;
+            camera->StartAttention(mCameraTarget);
+            mCameraActive = 1;
         } else {
             camera->mTarget = this;
-            camera->mAttention.mPosition = mUnk1654;
+            camera->mAttention.mPosition = mCameraTarget;
         }
-    } else if (mUnk164C != 0) {
+    } else if (mCameraActive != 0) {
         camera->mTarget = 0;
         camera->mAttention.mEnable = false;
-        mUnk164C = 0;
+        mCameraActive = 0;
         camera->mUnk46C.mState = 0;
     }
-    mUnk1650 = 0;
+    mCameraRequest = 0;
 }
 
 atn::Vector3 Em101ElderZesya::GetTargetPosition(int a) const {
     atn::Vector3 position(mPosition);
-    const Barrier& barrier = mChantPoint[mUnk1680].mBarrier;
+    const Barrier& barrier = mChantPoint[mChantPointIndex].mBarrier;
     if (barrier.mState != 2 && barrier.mPoint != 0) {
         position = barrier.mPoint->mPosition;
         position.y += 0.8f * sBarrierSize.y;
@@ -519,7 +520,7 @@ atn::Vector3 Em101ElderZesya::GetTargetPosition(int a) const {
 
 int Em101ElderZesya::GetMagicGuardType(CharaTask* attacker, const db::Skill* skill, const atn::Vector3& a,
                                        const atn::Vector3& b) const {
-    const Barrier& barrier = mChantPoint[mUnk1680].mBarrier;
+    const Barrier& barrier = mChantPoint[mChantPointIndex].mBarrier;
     if (barrier.mState != 2 && barrier.mPoint != 0) {
         atn::Vector3 difference = a - barrier.mPoint->mPosition;
         difference.y = 0.0f;
@@ -546,7 +547,7 @@ void Em101ElderZesya::UpdateDamageSphere() {
     if (mDamageSpheres.empty()) {
         return;
     }
-    const Barrier& barrier = mChantPoint[mUnk1680].mBarrier;
+    const Barrier& barrier = mChantPoint[mChantPointIndex].mBarrier;
     mDamageSpheres[0].mRadius = mUnk5B0;
     mDamageSpheres[0].mPosition = mPosition + mUnk5A4;
     if ((mStatus.mBaseParam.mFlags & 0x40) == 0x40) {
@@ -585,22 +586,22 @@ inline void Em101ElderZesya::StartHighJump() {
     atn::swprintf(text, format, mUnk60->mName);
     BattleTask::instance_->AddLogMessage(text);
     fn_802598DC();
-    StartCharge(mHighJumpAttack, 0, &mUnk1694);
+    StartCharge(mHighJumpAttack, 0, &mHighJumpAttackGoal);
     Em101LittleZesya::Reservation reservation;
     reservation.mAction = 1;
-    reservation.mPosition = mUnk1694;
+    reservation.mPosition = mHighJumpAttackGoal;
     reservation.mFrame = 2;
     mLittle->fn_8025FE30(reservation);
 }
 
 void Em101ElderZesya::fn_80258574() {
-    if (mUnk14F4 != 0) {
-        mUnk1680++;
-        if (mUnk1680 >= 4) {
-            mUnk1680 = 0;
+    if (mGoNextChantPoint != 0) {
+        mChantPointIndex++;
+        if (mChantPointIndex >= 4) {
+            mChantPointIndex = 0;
         }
         mBossActPhase = 0;
-        mUnk14F4 = 0;
+        mGoNextChantPoint = 0;
         mUnk16AC = 0;
     }
     atn::Vector3 target(mAIData.mTarget->GetPosition());
@@ -629,7 +630,7 @@ void Em101ElderZesya::fn_80258574() {
             mBossActPhase = 3;
             break;
     }
-    mLittle->mUnk14EC = mBossActPhase;
+    mLittle->mBossActPhase = mBossActPhase;
 }
 
 void Em101ElderZesya::fn_80258A50() {
@@ -684,7 +685,7 @@ void Em101ElderZesya::fn_80258A50() {
         break;
     default:
         mActionMode = 6;
-        mUnk14C8 = 0;
+        mActionTimer = 0;
         break;
     }
     ControlAction();
@@ -696,24 +697,24 @@ void Em101ElderZesya::fn_80258F1C() {
         atn::EffectManager::instance_->GroupClear(this, 1000, 1);
         mUnkFB8 = 0.0f;
         mActionMode = 6;
-        mUnk14C8 = 0;
+        mActionTimer = 0;
         SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlMagicEnd(this));
     } else if (fabsf(mModel.GetMotionFrame(0) - 12.0f) < FLT_EPSILON) {
-        mUnk1674 = mAIData.mTarget->mPosition;
-        atn::Vector3 start = mUnk1674 + atn::Vector3(0.0f, 1.0f, 0.0f);
-        atn::Vector3 end = mUnk1674 + atn::Vector3(0.0f, -100.0f, 0.0f);
+        mThunderPosition = mAIData.mTarget->mPosition;
+        atn::Vector3 start = mThunderPosition + atn::Vector3(0.0f, 1.0f, 0.0f);
+        atn::Vector3 end = mThunderPosition + atn::Vector3(0.0f, -100.0f, 0.0f);
         atn::ColliEntry entry;
         if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
-            mUnk1674 = entry.mPosition;
+            mThunderPosition = entry.mPosition;
         }
-        mUnk1674 += atn::Vector3(0.0f, 0.0f, 1.0f);
+        mThunderPosition += atn::Vector3(0.0f, 0.0f, 1.0f);
         atn::eff::nbEffGroup(this, 1000);
-        atn::EffectManager::instance_->PlayEfp(mUnk1604, mUnk1674, mRotation, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(mBs066eEfp, mThunderPosition, mRotation, 1.0f);
         atn::SE::Play("SE_SP016_001_2", 1.0f, 0, -1);
     } else if (fabsf(mModel.GetMotionFrame(0) - 62.0f) < FLT_EPSILON) {
         atn::eff::nbEffGroup(this, 1000);
-        atn::EffectManager::instance_->PlayEfp(mUnk1610, mUnk1674, mRotation, 1.0f);
-        BattleTask::instance_->Explode(this, mSkill, mUnk590, mUnk1674, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(mBs066cEfp, mThunderPosition, mRotation, 1.0f);
+        BattleTask::instance_->Explode(this, mSkill, mUnk590, mThunderPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
     }
 }
 
@@ -724,7 +725,7 @@ void Em101ElderZesya::fn_8025922C() {
         if (mUnk560 == 14) {
             atn::Vector3 position(mPosition);
             position.y += 15.0f;
-            if (mUnk164C == 0) {
+            if (mCameraActive == 0) {
                 GameCamera::Param param = camera->mDefaultParam;
                 param.mPitch = -0.436332315f;
                 param.mAngleOfView = 0.785398185f;
@@ -733,17 +734,17 @@ void Em101ElderZesya::fn_8025922C() {
                 camera->mTarget = this;
                 camera->StartParamChange(param, 0.05f);
             }
-            mUnk1650 = 1;
-            mUnk1654 = mPosition;
-            mUnk1654.y += 25.0f;
+            mCameraRequest = 1;
+            mCameraTarget = mPosition;
+            mCameraTarget.y += 25.0f;
         }
     } else {
-        if (mUnk164C != 0) {
+        if (mCameraActive != 0) {
             EndCamera(camera);
         }
-        mUnk14F4 = 1;
+        mGoNextChantPoint = 1;
         mActionMode = 6;
-        mUnk14C8 = 0;
+        mActionTimer = 0;
     }
     ControlAction();
 }
@@ -756,16 +757,16 @@ void Em101ElderZesya::fn_8025941C() {
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x1EA, 0.0f, 0, 0, 0.1f, 1);
-    GetWarpPosition(mUnk1684, mUnk1690);
+    GetWarpPosition(mWarpPosition, mWarpRotationY);
     atn::ColliEntry entry;
-    mPosition = mUnk1684;
-    atn::Vector3 end = atn::Vector3(0.0f, -100.0f, 0.0f) + mUnk1684;
-    if (lbl_8087EE98->FindSegmentHit(&entry, mUnk1684, end, 0x80000000, &mColliCapsule, 0)) {
+    mPosition = mWarpPosition;
+    atn::Vector3 end = atn::Vector3(0.0f, -100.0f, 0.0f) + mWarpPosition;
+    if (lbl_8087EE98->FindSegmentHit(&entry, mWarpPosition, end, 0x80000000, &mColliCapsule, 0)) {
         mPosition = entry.mPosition;
     }
-    mRotation.y = mUnk1690;
+    mRotation.y = mWarpRotationY;
     atn::eff::nbEffGroup(this, 0x65);
-    atn::EffectManager::instance_->PlayEfp(mUnk15F8, &mModel, 1.0f);
+    atn::EffectManager::instance_->PlayEfp(mBs007aEfp, &mModel, 1.0f);
 }
 
 void Em101ElderZesya::Damaged(AttackInfo& info, int a) {
@@ -779,7 +780,7 @@ void Em101ElderZesya::Damaged(AttackInfo& info, int a) {
         return;
     }
     if (info.mUnk40 != 0) {
-        const Barrier& barrier = mChantPoint[mUnk1680].mBarrier;
+        const Barrier& barrier = mChantPoint[mChantPointIndex].mBarrier;
         if (barrier.mState == 0) {
             if (info.mUnk44 == 0) {
                 info.mAttacker->StartGuarded(1);
@@ -787,9 +788,9 @@ void Em101ElderZesya::Damaged(AttackInfo& info, int a) {
                 info.mUnk90 = 0;
                 info.mUnk64.mAmount = 0;
             } else if (info.mUnk44 == 2 && info.mSkill->mAttributes[barrier.mElement] > 0.5f) {
-                fn_80259AB4(mUnk1680, 2);
-                mUnk15F4 = 1;
-                mUnk15EC = 0;
+                fn_80259AB4(mChantPointIndex, 2);
+                mBarrierBreaking = 1;
+                mBarrierTimer = 0;
                 if (GameTask::instance_->GetLocalFlag(200) == 0) {
                     GameTask::instance_->SetLocalFlag(200, 1);
                 }
@@ -798,11 +799,11 @@ void Em101ElderZesya::Damaged(AttackInfo& info, int a) {
         return;
     }
     CharaTask::Damaged(info, a);
-    mUnk14C8 += 30;
-    mUnk14F0 += info.mUnk64.mAmount;
-    if ((float)mUnk14F0 / mStatus.mBaseParam.mMaxHP > 0.1f) {
-        mUnk14F8 = 1;
-        mUnk14F0 = 0;
+    mActionTimer += 30;
+    mPhaseDamage += info.mUnk64.mAmount;
+    if ((float)mPhaseDamage / mStatus.mBaseParam.mMaxHP > 0.1f) {
+        mStartPhase2 = 1;
+        mPhaseDamage = 0;
     }
     if ((float)mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.1f) {
         GameTask::instance_->SetLocalFlag(210, 1);
@@ -840,7 +841,7 @@ void Em101ElderZesya::fn_802598DC() {
             index = i;
         }
     }
-    mUnk1694 = mHighJumpAttackPoint[index];
+    mHighJumpAttackGoal = mHighJumpAttackPoint[index];
 }
 
 void Em101ElderZesya::fn_80259AB4(int index, int state) {
@@ -864,18 +865,18 @@ void Em101ElderZesya::fn_80259AB4(int index, int state) {
     switch (state) {
         case 0:
             if (oldState == 1) {
-                atn::EffectManager::instance_->PlayEfp(mUnk1640, 0, 0, position, rotation, 1.5f,
+                atn::EffectManager::instance_->PlayEfp(mSk054dEfp, 0, 0, position, rotation, 1.5f,
                                                        mBarrierColor[barrier.mElement], -1, -1, 1);
-                atn::EffectManager::instance_->PlayEfp(mUnk1640, 0, 0, leftPosition, leftRotation, 1.5f,
+                atn::EffectManager::instance_->PlayEfp(mSk054dEfp, 0, 0, leftPosition, leftRotation, 1.5f,
                                                        mBarrierColor[barrier.mElement], -1, -1, 1);
-                atn::EffectManager::instance_->PlayEfp(mUnk1640, 0, 0, rightPosition, rightRotation, 1.5f,
+                atn::EffectManager::instance_->PlayEfp(mSk054dEfp, 0, 0, rightPosition, rightRotation, 1.5f,
                                                        mBarrierColor[barrier.mElement], -1, -1, 1);
             } else {
-                atn::EffectManager::instance_->PlayEfp(mUnk161C, position, rotation, 1.5f,
+                atn::EffectManager::instance_->PlayEfp(mSk053aEfp, position, rotation, 1.5f,
                                                        mBarrierColor[barrier.mElement]);
-                atn::EffectManager::instance_->PlayEfp(mUnk161C, leftPosition, leftRotation, 1.5f,
+                atn::EffectManager::instance_->PlayEfp(mSk053aEfp, leftPosition, leftRotation, 1.5f,
                                                        mBarrierColor[barrier.mElement]);
-                atn::EffectManager::instance_->PlayEfp(mUnk161C, rightPosition, rightRotation, 1.5f,
+                atn::EffectManager::instance_->PlayEfp(mSk053aEfp, rightPosition, rightRotation, 1.5f,
                                                        mBarrierColor[barrier.mElement]);
                 GameTask* game = GameTask::instance_;
                 game->mCamera.mAttention.Start(position);
@@ -892,19 +893,19 @@ void Em101ElderZesya::fn_80259AB4(int index, int state) {
             }
             break;
         case 1:
-            atn::EffectManager::instance_->PlayEfp(mUnk1628, 0, 0, position, rotation, 1.5f,
+            atn::EffectManager::instance_->PlayEfp(mSk053bEfp, 0, 0, position, rotation, 1.5f,
                                                    mBarrierColor[barrier.mElement], -1, -1, 1);
-            atn::EffectManager::instance_->PlayEfp(mUnk1628, 0, 0, leftPosition, leftRotation, 1.5f,
+            atn::EffectManager::instance_->PlayEfp(mSk053bEfp, 0, 0, leftPosition, leftRotation, 1.5f,
                                                    mBarrierColor[barrier.mElement], -1, -1, 1);
-            atn::EffectManager::instance_->PlayEfp(mUnk1628, 0, 0, rightPosition, rightRotation, 1.5f,
+            atn::EffectManager::instance_->PlayEfp(mSk053bEfp, 0, 0, rightPosition, rightRotation, 1.5f,
                                                    mBarrierColor[barrier.mElement], -1, -1, 1);
             break;
         case 2:
-            atn::EffectManager::instance_->PlayEfp(mUnk1634, 0, 0, position, rotation, 1.5f,
+            atn::EffectManager::instance_->PlayEfp(mSk053cEfp, 0, 0, position, rotation, 1.5f,
                                                    mBarrierColor[barrier.mElement], -1, -1, 1);
-            atn::EffectManager::instance_->PlayEfp(mUnk1634, 0, 0, leftPosition, leftRotation, 1.5f,
+            atn::EffectManager::instance_->PlayEfp(mSk053cEfp, 0, 0, leftPosition, leftRotation, 1.5f,
                                                    mBarrierColor[barrier.mElement], -1, -1, 1);
-            atn::EffectManager::instance_->PlayEfp(mUnk1634, 0, 0, rightPosition, rightRotation, 1.5f,
+            atn::EffectManager::instance_->PlayEfp(mSk053cEfp, 0, 0, rightPosition, rightRotation, 1.5f,
                                                    mBarrierColor[barrier.mElement], -1, -1, 1);
             break;
     }

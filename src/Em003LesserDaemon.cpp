@@ -33,13 +33,13 @@ static inline float DegToRad(float degree) {
 inline void Em003LesserDaemon::SetAction(int mode) {
     mActionMode = mode;
     SetControlMode(3);
-    mUnk14B8 = 0;
+    mActionState = 0;
 }
 
 inline void Em003LesserDaemon::StartWait() {
     SetAction(0);
-    mUnk14BC = 0;
-    mUnk14DC = 0;
+    mActionTimer = 0;
+    mNextTarget = 0;
 }
 
 inline void Em003LesserDaemon::TurnTo(const atn::Vector3& position) {
@@ -58,8 +58,8 @@ inline void Em003LesserDaemon::StartAttack() {
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x156, 0.0f, 0, 0, 0.1f, 1);
     atn::eff::nbEffGroup(0, 0);
-    atn::EffectManager::instance_->PlayEfp(mUnk1564, &mModel, 1.0f);
-    mUnk14C4++;
+    atn::EffectManager::instance_->PlayEfp(mSk040Efp, &mModel, 1.0f);
+    mAttackNum++;
 }
 
 inline void Em003LesserDaemon::StartDash() {
@@ -76,7 +76,7 @@ inline void Em003LesserDaemon::StartHomingLaser() {
     CharaTask* target = mAIData.mTarget;
     fn_8015F568(target->mPosition, target, mHomingLaser);
     atn::eff::nbEffGroup(this, 0);
-    atn::EffectManager::instance_->PlayEfp(mUnk1558, &mModel, 1.0f);
+    atn::EffectManager::instance_->PlayEfp(mSk046aEfp, &mModel, 1.0f);
 }
 
 inline void Em003LesserDaemon::StartPenetrateLaser() {
@@ -86,9 +86,9 @@ inline void Em003LesserDaemon::StartPenetrateLaser() {
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x145, 0.0f, 0, 0, 0.1f, 1);
     atn::eff::nbEffGroup(0, 0);
-    atn::EffectManager::instance_->PlayEfp(mUnk154C, &mModel, 1.0f);
-    mUnk164C = IsAngry() ? 3 : 1;
-    mUnk1650 = -1;
+    atn::EffectManager::instance_->PlayEfp(mSk045aEfp, &mModel, 1.0f);
+    mLaserShotsLeft = IsAngry() ? 3 : 1;
+    mWarpPointIndex = -1;
 }
 
 inline int Em003LesserDaemon::GetFarthestPoint() {
@@ -128,48 +128,48 @@ inline void Em003LesserDaemon::StartDashToFarthestPoint() {
         }
     }
     if (index >= 0 && index < (int)mWarpPoint.size()) {
-        mUnk15F4 = mWarpPoint[index];
+        mMoveGoal = mWarpPoint[index];
         StartDash();
     }
 }
 
 Em003LesserDaemon::Em003LesserDaemon(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId),
-      mUnk14B0(0),
-      mUnk14B4(0),
-      mUnk14B8(0),
-      mUnk14BC(0),
+      mTarget(0),
+      mTargetChanged(0),
+      mActionState(0),
+      mActionTimer(0),
       mPhase(0),
-      mUnk14C4(0),
+      mAttackNum(0),
       mNormalAttack(0),
       mHomingLaser(0),
       mPenetrateLaser(0),
       mDeadExplodeSkill(0),
       mAttackCount(10000),
       mEnableBarrier(1),
-      mUnk1624(0),
-      mUnk1640(0),
-      mUnk1644(0.0f),
-      mUnk1648(1.0f),
-      mUnk164C(0),
-      mUnk1654(-1),
-      mUnk1658(-1),
+      mBarrierHitsLeft(0),
+      mBarrierBreakCount(0),
+      mGlowAngle(0.0f),
+      mSkinGlow(1.0f),
+      mLaserShotsLeft(0),
+      mNextActionMode(-1),
+      mAfterNextActionMode(-1),
       mAttackRange(35.0f),
       mApproachRange(50.0f),
       mArrowRange(80.0f),
       mDashRange(60.0f),
-      mUnk1670(0),
+      mNoBarrierTimer(0),
       mPiyoBarrierBreak(0),
       mPlayerHateRatio(1.0f),
-      mUnk16C4(0),
-      mUnk16C8(0.0f),
+      mEventEndSeen(0),
+      mWeaponGlow(0.0f),
       mEventEndGlobalFlag(-1),
       mBarrierLocalFlag(-1),
       mBarrierBreakFlag(-1),
       mIsChild(0),
       mDebugDisp(0) {
-    mUnk14DC = 0;
-    mUnk14E4 = 0;
+    mNextTarget = 0;
+    mLastAttackChara = 0;
     for (unsigned int i = 0; i < 6; i++) {
         mWaitCount[i] = 60;
         mAngryWaitCount[i] = 30;
@@ -189,29 +189,29 @@ Em003LesserDaemon::Em003LesserDaemon(atn::Task* parent, const gs::NpcSetPoint* p
         }
     } while (csv.NextLine());
     Event::String fileName(path + name);
-    mUnk1588.VFunc01(fileName.c_str());
-    mUnk14EC.LoadRequest("/effect/ef_cm007.efp");
-    mUnk14F8.LoadRequest("/data/effect/ef_sk047a.efp");
-    mUnk1504.LoadRequest("/data/effect/ef_sk047b.efp");
-    mUnk1510.LoadRequest("/data/effect/ef_sk047d.efp");
-    mUnk151C.LoadRequest("/data/effect/ef_sk047e.efp");
-    mUnk1540.LoadRequest("/data/effect/ef_sk047f.efp");
-    mUnk154C.LoadRequest("/data/effect/ef_sk045a.efp");
-    mUnk1558.LoadRequest("/data/effect/ef_sk046a.efp");
-    mUnk1564.LoadRequest("/data/effect/ef_sk040.efp");
-    mUnk1570.LoadRequest("/data/effect/ef_sk021a.efp");
-    mUnk1534.LoadRequest("/effect/ef_bu040g_01.eff");
-    mUnk1528.LoadRequest("/effect/ef_bu040h_01.eff");
-    mUnk157C.LoadRequest("/effect/ef_bs007a.efp");
+    mParamFile.VFunc01(fileName.c_str());
+    mCm007Efp.LoadRequest("/effect/ef_cm007.efp");
+    mSk047aEfp.LoadRequest("/data/effect/ef_sk047a.efp");
+    mSk047bEfp.LoadRequest("/data/effect/ef_sk047b.efp");
+    mSk047dEfp.LoadRequest("/data/effect/ef_sk047d.efp");
+    mSk047eEfp.LoadRequest("/data/effect/ef_sk047e.efp");
+    mSk047fEfp.LoadRequest("/data/effect/ef_sk047f.efp");
+    mSk045aEfp.LoadRequest("/data/effect/ef_sk045a.efp");
+    mSk046aEfp.LoadRequest("/data/effect/ef_sk046a.efp");
+    mSk040Efp.LoadRequest("/data/effect/ef_sk040.efp");
+    mSk021aEfp.LoadRequest("/data/effect/ef_sk021a.efp");
+    mBu040g01Eff.LoadRequest("/effect/ef_bu040g_01.eff");
+    mBu040h01Eff.LoadRequest("/effect/ef_bu040h_01.eff");
+    mBs007aEfp.LoadRequest("/effect/ef_bs007a.efp");
 }
 
 Em003LesserDaemon::~Em003LesserDaemon() {}
 
 bool Em003LesserDaemon::Query() {
-    if (!(IsLoading() || (mUnk1438 != 0 && !mUnk1438->IsQueriedTask()) || mUnk1588.IsLoading() || mUnk14EC.IsLoading() || mUnk14F8.IsLoading() || mUnk1504.IsLoading() ||
-        mUnk1510.IsLoading() || mUnk151C.IsLoading() || mUnk1540.IsLoading() || mUnk154C.IsLoading() ||
-        mUnk1558.IsLoading() || mUnk1564.IsLoading() || mUnk1570.IsLoading() || mUnk1534.IsLoading() ||
-        mUnk1528.IsLoading() || mUnk157C.IsLoading())) {
+    if (!(IsLoading() || (mUnk1438 != 0 && !mUnk1438->IsQueriedTask()) || mParamFile.IsLoading() || mCm007Efp.IsLoading() || mSk047aEfp.IsLoading() || mSk047bEfp.IsLoading() ||
+        mSk047dEfp.IsLoading() || mSk047eEfp.IsLoading() || mSk047fEfp.IsLoading() || mSk045aEfp.IsLoading() ||
+        mSk046aEfp.IsLoading() || mSk040Efp.IsLoading() || mSk021aEfp.IsLoading() || mBu040g01Eff.IsLoading() ||
+        mBu040h01Eff.IsLoading() || mBs007aEfp.IsLoading())) {
         mStatus.mImmuneCondition |= 0x40;
         mStatus.mImmuneCondition |= 0x80;
         mStatus.mImmuneCondition |= 0x100;
@@ -225,9 +225,9 @@ bool Em003LesserDaemon::Query() {
         mStatus.mImmuneCondition |= 0x1000000;
         mStatus.mImmuneCondition |= 0x2000000;
         const GameScene* scene = GameTask::instance_->mUnk10D8;
-        if (mUnk1588.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
-            unsigned int size = mUnk1588.GetSize();
-            atn::Csv csv(mUnk1588.GetBuffer(), size);
+        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
+            unsigned int size = mParamFile.GetSize();
+            atn::Csv csv(mParamFile.GetBuffer(), size);
             do {
                 const char* cell = csv.GetNextCell();
                 if (strcmp(cell, "NormalAttackID") == 0) {
@@ -243,9 +243,9 @@ bool Em003LesserDaemon::Query() {
                 } else if (strcmp(cell, "EnableBarrier") == 0) {
                     mEnableBarrier = atoi(csv.GetNextCell());
                     if (mEnableBarrier != 0) {
-                        mUnk1648 = 1.0f;
+                        mSkinGlow = 1.0f;
                     } else {
-                        mUnk1648 = 0.0f;
+                        mSkinGlow = 0.0f;
                     }
                 } else if (strcmp(cell, "BarrierHitCount") == 0) {
                     int phase = atoi(csv.GetNextCell()) * 2 - 1;
@@ -348,17 +348,17 @@ void Em003LesserDaemon::UpdateAttack() {
 
 void Em003LesserDaemon::UpdateBarrier() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        atn::eff::nbEffGroup(&mUnk1504, 0);
-        atn::EffectManager::instance_->PlayEfp(mUnk1504, &mModel, 1.0f);
+        atn::eff::nbEffGroup(&mSk047bEfp, 0);
+        atn::EffectManager::instance_->PlayEfp(mSk047bEfp, &mModel, 1.0f);
         StartWait();
-        if (mUnk12A5_40 == 1 && mUnk1640 >= 2 && mBarrierLocalFlag >= 0 &&
+        if (mUnk12A5_40 == 1 && mBarrierBreakCount >= 2 && mBarrierLocalFlag >= 0 &&
             GameTask::instance_->GetLocalFlag(mBarrierLocalFlag) == 0) {
             GameTask::instance_->SetLocalFlag(mBarrierLocalFlag, 1);
         }
         atn::SE::Play("SE_SP007_001", mPosition, 1.0f, 0, -1);
     }
-    mUnk160C = MIN(1.0f, MAX(0.0f, (mModel.GetMotionFrame(0) - 16.0f) / 12.0f));
-    mPosition = atn::Lerp(mUnk1600, mUnk15F4, mUnk160C);
+    mMoveRate = MIN(1.0f, MAX(0.0f, (mModel.GetMotionFrame(0) - 16.0f) / 12.0f));
+    mPosition = atn::Lerp(mMoveStart, mMoveGoal, mMoveRate);
 }
 
 inline void Em003LesserDaemon::UpdateApproach() {
@@ -366,7 +366,7 @@ inline void Em003LesserDaemon::UpdateApproach() {
     case 6:
         break;
     case 7:
-        if ((mUnk15F4 - mPosition).GetLength() < 20.0f || mUnk14BC > 600) {
+        if ((mMoveGoal - mPosition).GetLength() < 20.0f || mActionTimer > 600) {
             SetControlMode(3);
             StartWait();
         }
@@ -386,7 +386,7 @@ inline void Em003LesserDaemon::UpdateChildDamaged() {
         break;
     default:
         SetControlMode(3);
-        MoveToChara(mUnk14B0, -1.0f, 0);
+        MoveToChara(mTarget, -1.0f, 0);
         break;
     }
     mUnk12A7_10 = 1;
@@ -395,33 +395,33 @@ inline void Em003LesserDaemon::UpdateChildDamaged() {
 
 void Em003LesserDaemon::LoopExecute() {
     ClearEnemyHate();
-    mUnk14B4 = 0;
+    mTargetChanged = 0;
     mAIData.mPrevTarget = mAIData.mTarget;
-    if (mUnk14DC != 0) {
+    if (mNextTarget != 0) {
         mUnk1454 = 0;
-        mUnk14B0 = mUnk14DC;
+        mTarget = mNextTarget;
     } else {
         mUnk1454 = 1;
-        mUnk14B0 = mAIData.mTarget;
+        mTarget = mAIData.mTarget;
     }
-    if (mUnk14B0 == 0) {
-        mUnk14B0 = PlayerManager::instance_->GetCharaTop();
+    if (mTarget == 0) {
+        mTarget = PlayerManager::instance_->GetCharaTop();
     }
-    mAIData.mTarget = mUnk14B0;
+    mAIData.mTarget = mTarget;
     if (mAIData.mPrevTarget != mAIData.mTarget) {
-        mUnk14B4 = 1;
+        mTargetChanged = 1;
     }
 
-    if (mUnk16C4 == 0 && mEventEndGlobalFlag >= 0 && GameTask::instance_->GetGlobalFlag(mEventEndGlobalFlag) == 1) {
-        mUnk16C4 = 1;
+    if (mEventEndSeen == 0 && mEventEndGlobalFlag >= 0 && GameTask::instance_->GetGlobalFlag(mEventEndGlobalFlag) == 1) {
+        mEventEndSeen = 1;
         if (IsUnkI()) {
             fn_8024FCDC();
             SetControlMode(3);
         } else {
-            if (mUnk1624 != 0) {
-                atn::EffectManager::instance_->GroupClear(&mUnk1504, 0, 0);
-                atn::eff::nbEffGroup(&mUnk1504, 0);
-                atn::EffectManager::instance_->PlayEfp(mUnk1504, &mModel, 1.0f);
+            if (mBarrierHitsLeft != 0) {
+                atn::EffectManager::instance_->GroupClear(&mSk047bEfp, 0, 0);
+                atn::eff::nbEffGroup(&mSk047bEfp, 0);
+                atn::EffectManager::instance_->PlayEfp(mSk047bEfp, &mModel, 1.0f);
             }
             fn_8016DA4C();
             StartWait();
@@ -435,17 +435,17 @@ void Em003LesserDaemon::LoopExecute() {
         }
     } else {
         if (!IsAngry()) {
-            GameUI::instance_->fn_803E6850(this, mUnk1624, mBarrierHitCount[mPhase], 0);
+            GameUI::instance_->fn_803E6850(this, mBarrierHitsLeft, mBarrierHitCount[mPhase], 0);
         }
         if (mCtrlMode == 2) {
             SetControlMode(3);
         }
         bool isAngry = IsAngry();
-        mUnk14BC++;
+        mActionTimer++;
         if (isAngry) {
-            mUnk1670++;
+            mNoBarrierTimer++;
         } else {
-            mUnk1670 = 0;
+            mNoBarrierTimer = 0;
         }
         switch (mActionMode) {
         case 1:
@@ -478,8 +478,8 @@ void Em003LesserDaemon::LoopExecute() {
             case 7:
                 break;
             default:
-                if (mUnk14B0 != 0) {
-                    TurnTo(mUnk14B0->mPosition);
+                if (mTarget != 0) {
+                    TurnTo(mTarget->mPosition);
                 }
                 break;
             }
@@ -506,47 +506,47 @@ void Em003LesserDaemon::fn_8024BE94() {
     if (mAIData.mUnkC0 == 0) {
         return;
     }
-    if (mUnk1624 == 0 && mActionMode != 12) {
-        mUnk1648 = MAX(0.1f, mUnk1648 - 0.05f * atn::RenderConfig::instance_->GetFrameStep());
+    if (mBarrierHitsLeft == 0 && mActionMode != 12) {
+        mSkinGlow = MAX(0.1f, mSkinGlow - 0.05f * atn::RenderConfig::instance_->GetFrameStep());
     } else {
-        mUnk1648 = MIN(1.0f, mUnk1648 + 0.05f * atn::RenderConfig::instance_->GetFrameStep());
+        mSkinGlow = MIN(1.0f, mSkinGlow + 0.05f * atn::RenderConfig::instance_->GetFrameStep());
     }
     for (unsigned int i = 0; i < 6; i++) {
         const atn::Material* material = mModel.GetMaterialVariation(skinNames[i]);
-        atn::Color color(mUnk1648, mUnk1648, mUnk1648, 1.0f);
+        atn::Color color(mSkinGlow, mSkinGlow, mSkinGlow, 1.0f);
         mModel.SetMaterialColor(skinNames[i], color, atn::Color(material->GetUnk20()),
                                 atn::Color(material->GetUnk1C()));
     }
 
     float light;
     if (mActionMode == 2) {
-        light = 0.5f * (float)sin(DegToRad(mUnk1644)) + 0.5f;
+        light = 0.5f * (float)sin(DegToRad(mGlowAngle)) + 0.5f;
         light *= 1.0f - MIN(1.0f, mModel.GetMotionFrame(0) / 20.0f);
     } else if (mActionMode == 12) {
-        mUnk1644 += 20.0f * atn::RenderConfig::instance_->GetFrameStep();
-        if (mUnk1644 >= 360.0f) {
-            mUnk1644 -= 360.0f;
+        mGlowAngle += 20.0f * atn::RenderConfig::instance_->GetFrameStep();
+        if (mGlowAngle >= 360.0f) {
+            mGlowAngle -= 360.0f;
         }
-        light = 0.5f * (float)sin(DegToRad(mUnk1644)) + 0.5f;
+        light = 0.5f * (float)sin(DegToRad(mGlowAngle)) + 0.5f;
     } else {
-        mUnk1644 += 4.0f * atn::RenderConfig::instance_->GetFrameStep();
-        if (mUnk1644 >= 360.0f) {
-            mUnk1644 -= 360.0f;
+        mGlowAngle += 4.0f * atn::RenderConfig::instance_->GetFrameStep();
+        if (mGlowAngle >= 360.0f) {
+            mGlowAngle -= 360.0f;
         }
-        light = 0.5f * (float)sin(DegToRad(mUnk1644)) + 0.5f;
+        light = 0.5f * (float)sin(DegToRad(mGlowAngle)) + 0.5f;
     }
     const atn::Material* material = mModel.GetMaterialVariation(lightName);
     atn::Color color(light, light, light, 1.0f);
     mModel.SetMaterialColor(lightName, color, atn::Color(material->GetUnk20()), atn::Color(material->GetUnk1C()));
 
     if (mActionMode == 1 || mActionMode == 12) {
-        mUnk16C8 += 0.02f;
+        mWeaponGlow += 0.02f;
     } else {
-        mUnk16C8 -= 0.02f;
+        mWeaponGlow -= 0.02f;
     }
-    mUnk16C8 = MAX(0.0f, MIN(1.0f, mUnk16C8));
+    mWeaponGlow = MAX(0.0f, MIN(1.0f, mWeaponGlow));
     material = mModel.GetMaterialVariation(weaponLightName);
-    atn::Color weaponColor(mUnk16C8, mUnk16C8, mUnk16C8, 1.0f);
+    atn::Color weaponColor(mWeaponGlow, mWeaponGlow, mWeaponGlow, 1.0f);
     mModel.SetMaterialColor(weaponLightName, weaponColor, atn::Color(material->GetUnk20()), atn::Color(material->GetUnk1C()));
 }
 
@@ -558,16 +558,16 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int a) {
     if (mActionMode == 12) {
         return;
     }
-    if (mUnk1624 != 0) {
-        mUnk14E4 = info.mAttacker;
-        atn::Vector3 difference = mUnk14E4->mPosition - mPosition;
+    if (mBarrierHitsLeft != 0) {
+        mLastAttackChara = info.mAttacker;
+        atn::Vector3 difference = mLastAttackChara->mPosition - mPosition;
         if (difference.GetLength() < mAttackRange) {
             mUnk14E8 = 1;
         } else {
             mUnk14E8 = 6;
         }
         int damage = 0;
-        if (mUnk1624 > 0) {
+        if (mBarrierHitsLeft > 0) {
             if (info.mUnk44 == 2) {
                 damage = 10;
             } else if (info.mUnk44 == 1) {
@@ -590,21 +590,21 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int a) {
                     damage *= 2;
                 }
             }
-            mUnk1624 -= damage;
+            mBarrierHitsLeft -= damage;
         }
         atn::Vector3 position = info.mUnk1C;
         atn::Vector3 rotation = atn::GetRotationFromDirection(info.mUnk28);
-        if (mUnk1624 <= 0) {
-            mUnk1624 = 0;
+        if (mBarrierHitsLeft <= 0) {
+            mBarrierHitsLeft = 0;
             DamageInfo damageInfo;
             damageInfo.mUnk00 = info.mUnk34;
             damageInfo.mUnk04 = info.mUnk38;
             mDamageInfos.push_back(damageInfo);
-            atn::EffectManager::instance_->GroupClear(&mUnk1504, 0, 0);
+            atn::EffectManager::instance_->GroupClear(&mSk047bEfp, 0, 0);
             atn::eff::nbEffGroup(0, 0);
-            atn::EffectManager::instance_->PlayEfp(mUnk1540, &mModel, 1.0f);
+            atn::EffectManager::instance_->PlayEfp(mSk047fEfp, &mModel, 1.0f);
             atn::SE::Play("SE_SP007_003", mPosition, 1.0f, 0, -1);
-            mUnk1640++;
+            mBarrierBreakCount++;
             if (mBarrierBreakFlag > 0) {
                 GameTask::instance_->SetLocalFlag(mBarrierBreakFlag, 1);
             }
@@ -613,7 +613,7 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int a) {
                     mChildren[i]->fn_8024FE18(0);
                 }
             }
-            atn::EffectManager::instance_->PlayEx(&mUnk1528, -1, 0, 0, &position, &rotation, 1.0f, 0, 0, -1, 1);
+            atn::EffectManager::instance_->PlayEx(&mBu040h01Eff, -1, 0, 0, &position, &rotation, 1.0f, 0, 0, -1, 1);
             if (mPiyoBarrierBreak == 0 || info.mSkill == 0 || (info.mSkill->mCondition.mFlags & 0x4000u) != 0x4000) {
                 return;
             }
@@ -626,14 +626,14 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int a) {
             case 0:
             case 1:
                 atn::eff::nbEffGroup(0, 0);
-                atn::EffectManager::instance_->PlayEfp(mUnk1510, mPosition, mRotation, 1.0f);
+                atn::EffectManager::instance_->PlayEfp(mSk047dEfp, mPosition, mRotation, 1.0f);
                 break;
             case 2:
                 atn::eff::nbEffGroup(0, 0);
-                atn::EffectManager::instance_->PlayEfp(mUnk151C, mPosition, mRotation, 1.0f);
+                atn::EffectManager::instance_->PlayEfp(mSk047eEfp, mPosition, mRotation, 1.0f);
                 break;
             }
-            atn::EffectManager::instance_->PlayEx(&mUnk1534, -1, 0, 0, &position, &rotation, 1.0f, 0, 0, -1, 1);
+            atn::EffectManager::instance_->PlayEx(&mBu040g01Eff, -1, 0, 0, &position, &rotation, 1.0f, 0, 0, -1, 1);
             atn::SE::Play("SE_UI001_008", mPosition, 1.0f, 0, -1);
             info.mUnk10 *= 0.0f;
             info.mUnk64.mKind = 4;
@@ -654,8 +654,8 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int a) {
     }
     if (mIsChild != 0) {
         SetAction(12);
-        mUnk14BC = 0;
-        MoveToChara(mUnk14B0, -1.0f, 0);
+        mActionTimer = 0;
+        MoveToChara(mTarget, -1.0f, 0);
         mStatus.SetConditionWithTime(0x80000000, 100, 0);
         return;
     }
@@ -672,7 +672,7 @@ void Em003LesserDaemon::DamagedSub(AttackInfo& info) {
         if (mUnk560 == 0x17) {
             StartDamageReaction(mUnk6B8, -1);
         }
-        mUnk14BC += 30;
+        mActionTimer += 30;
         StartWait();
     }
 }
@@ -709,31 +709,31 @@ void Em003LesserDaemon::ControlMotion() {
 }
 
 void Em003LesserDaemon::fn_8024D120() {
-    if (mUnk14B0 == 0) {
+    if (mTarget == 0) {
         return;
     }
     if (mCtrlMode == 6) {
         return;
     }
-    if (mUnk14E4 != 0) {
-        mUnk14B0 = mUnk14E4;
+    if (mLastAttackChara != 0) {
+        mTarget = mLastAttackChara;
     }
-    atn::Vector3 targetPosition = mUnk14B0->GetPosition();
+    atn::Vector3 targetPosition = mTarget->GetPosition();
     float distance = (targetPosition - mPosition).GetLength();
-    if (mUnk1654 != 11 && mUnk14E4 != 0) {
-        mUnk14DC = mUnk14E4;
+    if (mNextActionMode != 11 && mLastAttackChara != 0) {
+        mNextTarget = mLastAttackChara;
         mUnk14E0 = mUnk14E8;
         if (distance < mAttackRange) {
-            mUnk1654 = 1;
+            mNextActionMode = 1;
         } else {
-            mUnk1654 = 6;
+            mNextActionMode = 6;
         }
-        mUnk14E4 = 0;
+        mLastAttackChara = 0;
     } else if (fn_80250884(45.0f) >= 3) {
-        mUnk1654 = 13;
+        mNextActionMode = 13;
     }
     int wait;
-    bool isAngry = mUnk1624 == 0;
+    bool isAngry = mBarrierHitsLeft == 0;
     if (isAngry) {
         wait = mAngryWaitCount[mPhase];
     } else {
@@ -746,32 +746,32 @@ void Em003LesserDaemon::fn_8024D120() {
         mPhase++;
         if (mEnableBarrier != 0) {
             if (mPhase == 2) {
-                mUnk1654 = 7;
+                mNextActionMode = 7;
             } else if (mPhase == 4) {
-                mUnk1654 = 6;
+                mNextActionMode = 6;
             }
             fn_8024FFE8();
-            mUnk14C4 = 0;
+            mAttackNum = 0;
         }
         break;
     case 1:
-        if (mUnk1654 >= 0) {
+        if (mNextActionMode >= 0) {
             fn_8024E1C0();
-        } else if (mUnk1670 > mAngryCount[mPhase]) {
+        } else if (mNoBarrierTimer > mAngryCount[mPhase]) {
             fn_802506AC();
             mPhase++;
         } else {
-            mUnk14DC = 0;
-            mUnk14E4 = 0;
-            if (mUnk14BC > wait) {
-                if (mUnk14C4 >= mAttackCount) {
+            mNextTarget = 0;
+            mLastAttackChara = 0;
+            if (mActionTimer > wait) {
+                if (mAttackNum >= mAttackCount) {
                     StartDashToFarthestPoint();
-                    mUnk14C4 = 0;
+                    mAttackNum = 0;
                 } else if (distance < mAttackRange) {
                     StartAttack();
                 } else if (distance < mApproachRange) {
-                    if (mCtrlMode != 7 || mUnk14B4 != 0) {
-                        MoveToChara(mUnk14B0, -1.0f, 0);
+                    if (mCtrlMode != 7 || mTargetChanged != 0) {
+                        MoveToChara(mTarget, -1.0f, 0);
                     }
                 } else {
                     int count = 1;
@@ -788,20 +788,20 @@ void Em003LesserDaemon::fn_8024D120() {
         }
         break;
     case 3:
-        if (mUnk1654 >= 0) {
+        if (mNextActionMode >= 0) {
             fn_8024E1C0();
-        } else if (mUnk1670 > mAngryCount[mPhase]) {
+        } else if (mNoBarrierTimer > mAngryCount[mPhase]) {
             fn_802506AC();
             mPhase++;
-        } else if (mUnk14BC > wait) {
-            if (mUnk14C4 >= mAttackCount) {
+        } else if (mActionTimer > wait) {
+            if (mAttackNum >= mAttackCount) {
                 StartDashToFarthestPoint();
-                mUnk14C4 = 0;
+                mAttackNum = 0;
             } else if (distance < mAttackRange) {
                 StartAttack();
             } else if (distance < mApproachRange) {
-                if (mCtrlMode != 7 || mUnk14B4 != 0) {
-                    MoveToChara(mUnk14B0, -1.0f, 0);
+                if (mCtrlMode != 7 || mTargetChanged != 0) {
+                    MoveToChara(mTarget, -1.0f, 0);
                 }
             } else if (distance < mArrowRange) {
                 int count = 2;
@@ -828,20 +828,20 @@ void Em003LesserDaemon::fn_8024D120() {
         }
         break;
     case 5:
-        if (mUnk1654 >= 0) {
+        if (mNextActionMode >= 0) {
             fn_8024E1C0();
-        } else if (mUnk1670 > mAngryCount[mPhase]) {
+        } else if (mNoBarrierTimer > mAngryCount[mPhase]) {
             fn_802506AC();
             mPhase = 4;
-        } else if (mUnk14BC > wait) {
-            if (mUnk14C4 >= mAttackCount) {
+        } else if (mActionTimer > wait) {
+            if (mAttackNum >= mAttackCount) {
                 StartDashToFarthestPoint();
-                mUnk14C4 = 0;
+                mAttackNum = 0;
             } else if (distance < mAttackRange) {
                 StartAttack();
             } else if (distance < mApproachRange) {
-                if (mCtrlMode != 7 || mUnk14B4 != 0) {
-                    MoveToChara(mUnk14B0, -1.0f, 0);
+                if (mCtrlMode != 7 || mTargetChanged != 0) {
+                    MoveToChara(mTarget, -1.0f, 0);
                 }
             } else {
                 int count = 2;
@@ -866,7 +866,7 @@ void Em003LesserDaemon::fn_8024D120() {
 }
 
 void Em003LesserDaemon::fn_8024E1C0() {
-    switch (mUnk1654) {
+    switch (mNextActionMode) {
     case 7:
         StartHomingLaser();
         break;
@@ -879,7 +879,7 @@ void Em003LesserDaemon::fn_8024E1C0() {
         }
         break;
     case 11:
-        mUnk15F4 = mUnk1610;
+        mMoveGoal = mFirstDashGoal;
         StartDash();
         break;
     case 13:
@@ -889,8 +889,8 @@ void Em003LesserDaemon::fn_8024E1C0() {
         StartAttack();
         break;
     }
-    mUnk1654 = mUnk1658;
-    mUnk1658 = -1;
+    mNextActionMode = mAfterNextActionMode;
+    mAfterNextActionMode = -1;
 }
 
 void Em003LesserDaemon::vfunc57() {
@@ -907,7 +907,7 @@ void Em003LesserDaemon::vfunc57() {
             mUnk1434--;
             if (mUnk1434 == 29) {
                 atn::eff::nbEffGroup(0, 0);
-                atn::EffectManager::instance_->PlayEfp(mUnk14EC, &mModel, 1.0f);
+                atn::EffectManager::instance_->PlayEfp(mCm007Efp, &mModel, 1.0f);
             }
         } else {
             mUnk12A6_80 = 1;
@@ -920,11 +920,11 @@ void Em003LesserDaemon::vfunc57() {
 }
 
 void Em003LesserDaemon::fn_8024E7E4() {
-    switch (mUnk14B8) {
+    switch (mActionState) {
     case 0:
-        if (mUnk14B0 != 0) {
+        if (mTarget != 0) {
             atn::Vector3 target;
-            target = mUnk15F4;
+            target = mMoveGoal;
             atn::Vector3 direction = target - mPosition;
             float angle = atn::GetRotationFromDirection(direction).y;
             float move = atn::NormalizeAngle(angle - mRotation.y);
@@ -933,19 +933,19 @@ void Em003LesserDaemon::fn_8024E7E4() {
         }
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mModel.SetMotion(0, 0x14B, 1.0f, 1, 0, 0.1f, 1);
-            mUnk14B8 = 1;
+            mActionState = 1;
             atn::eff::nbEffGroup(0, 0);
-            atn::EffectManager::instance_->PlayEfp(mUnk1570, &mModel, 1.0f);
+            atn::EffectManager::instance_->PlayEfp(mSk021aEfp, &mModel, 1.0f);
         }
         break;
     case 1: {
         atn::Vector3 target;
-        target = mUnk15F4;
+        target = mMoveGoal;
         atn::Vector3 move = target - mPosition;
         float distance = move.GetLength();
-        if (distance < 3.0f || mUnk14BC >= 90) {
+        if (distance < 3.0f || mActionTimer >= 90) {
             mModel.SetMotion(0, 0x14C, 1.0f, 0, 0, 0.1f, 1);
-            mUnk14B8 = 2;
+            mActionState = 2;
             return;
         }
         move.Normalize();
@@ -973,7 +973,7 @@ void Em003LesserDaemon::fn_8024E7E4() {
 
 void Em003LesserDaemon::fn_8024ED68() {
     bool isEnd = true;
-    if (mUnk14B8 == 0 && mCtrlMode == 6) {
+    if (mActionState == 0 && mCtrlMode == 6) {
         switch (mUnk560) {
         case 29:
             isEnd = false;
@@ -1030,11 +1030,11 @@ void Em003LesserDaemon::fn_8024ED68() {
 }
 
 void Em003LesserDaemon::fn_8024F1DC() {
-    switch (mUnk14B8) {
+    switch (mActionState) {
     case 0:
-        if (mUnk14B0 != 0) {
+        if (mTarget != 0) {
             atn::Vector3 position = mModel.GetNodeMatrix("lefthand")->GetTranslation();
-            atn::Vector3 target = (mUnk14B0->mColliCapsule.GetStart() + mUnk14B0->mColliCapsule.GetEnd()) * 0.5f;
+            atn::Vector3 target = (mTarget->mColliCapsule.GetStart() + mTarget->mColliCapsule.GetEnd()) * 0.5f;
             atn::Vector3 direction = target - position;
             atn::Vector3 rotation = atn::GetRotationFromDirection(direction);
             rotation.x = MAX(-0.1f * (float)M_PI, MIN(0.1f * (float)M_PI, rotation.x));
@@ -1046,35 +1046,35 @@ void Em003LesserDaemon::fn_8024F1DC() {
                     rotation.x = 0.0f;
                 }
             }
-            if (mUnk1650 >= 0 && 5.0f <= mModel.GetMotionFrame(0) && mModel.GetMotionFrame(0) <= 8.0f) {
-                atn::Vector3 point = mWarpPoint[mUnk1650];
+            if (mWarpPointIndex >= 0 && 5.0f <= mModel.GetMotionFrame(0) && mModel.GetMotionFrame(0) <= 8.0f) {
+                atn::Vector3 point = mWarpPoint[mWarpPointIndex];
                 mPosition = point;
             }
             mRotation = rotation;
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) - 8.0f) {
                 int count = mIsChild != 0 ? 3 : 5;
                 ThrowPenetrateLaser(position, target, count);
-                mUnk14B8 = 1;
+                mActionState = 1;
             }
         }
         break;
     case 1:
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            mUnk164C--;
-            if (mUnk164C > 0) {
+            mLaserShotsLeft--;
+            if (mLaserShotsLeft > 0) {
                 if (mWarpPoint.size() != 0) {
-                    if (mUnk1650 < 0) {
-                        mUnk1650 = GetFarthestPoint();
+                    if (mWarpPointIndex < 0) {
+                        mWarpPointIndex = GetFarthestPoint();
                     } else {
-                        mUnk1650 = (mUnk1650 + 1) % mWarpPoint.size();
+                        mWarpPointIndex = (mWarpPointIndex + 1) % mWarpPoint.size();
                     }
-                    atn::EffectManager::instance_->PlayEfp(mUnk157C, &mModel, 1.0f);
+                    atn::EffectManager::instance_->PlayEfp(mBs007aEfp, &mModel, 1.0f);
                 }
                 mModel.SetMotion(0, 0x146, 1.0f, 0, 1, 0.1f, 1);
-                mUnk14B8 = 0;
+                mActionState = 0;
             } else {
                 mModel.SetMotion(0, 0x147, 1.0f, 0, 0, 0.1f, 1);
-                mUnk14B8 = 3;
+                mActionState = 3;
             }
         }
         break;
@@ -1098,7 +1098,7 @@ void Em003LesserDaemon::fn_8024F1DC() {
 
 bool Em003LesserDaemon::fn_8024F9B8() {
     atn::Vector3 start = mPosition;
-    atn::Vector3 end = mUnk14B0->mPosition;
+    atn::Vector3 end = mTarget->mPosition;
     start.y += 10.0f;
     end.y = start.y;
     atn::Vector3 direction = end - start;
@@ -1120,7 +1120,7 @@ bool Em003LesserDaemon::fn_8024F9B8() {
             atn::Vector3 position = entry.mPosition;
             position.y -= 0.5f + mUnk614.mRadius;
             if (!isHit) {
-                mUnk15F4 = position;
+                mMoveGoal = position;
                 return true;
             }
             start = mPosition;
@@ -1128,7 +1128,7 @@ bool Em003LesserDaemon::fn_8024F9B8() {
             start.y += 10.0f;
             end.y += 10.0f;
             if (!atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, GetColliMask() | 0x80000000, 0, 0)) {
-                mUnk15F4 = position;
+                mMoveGoal = position;
                 return true;
             }
         }
@@ -1150,15 +1150,15 @@ void Em003LesserDaemon::fn_8024FCDC() {
     fn_80178A6C();
     fn_8015495C(0, 1, 1, 1);
     fn_8016DA4C();
-    atn::EffectManager::instance_->GroupClear(&mUnk1504, 0, 0);
+    atn::EffectManager::instance_->GroupClear(&mSk047bEfp, 0, 0);
     AddDefeatExp();
     for (unsigned int i = 0; i < mChildren.size(); i++) {
         if (mChildren[i]->mActionMode != 2) {
             mChildren[i]->fn_8024FE18(0);
         }
     }
-    mUnk14DC = 0;
-    mUnk14E4 = 0;
+    mNextTarget = 0;
+    mLastAttackChara = 0;
 }
 
 void Em003LesserDaemon::fn_8024FE18(int explode) {
@@ -1172,7 +1172,7 @@ void Em003LesserDaemon::fn_8024FE18(int explode) {
     fn_80178A6C();
     fn_8015495C(0, 1, 1, 1);
     fn_8016DA4C();
-    atn::EffectManager::instance_->GroupClear(&mUnk1504, 0, 0);
+    atn::EffectManager::instance_->GroupClear(&mSk047bEfp, 0, 0);
     if (explode) {
         mUnk590 = BattleTask::instance_->GetHitId();
         atn::Vector3 position = mPosition;
@@ -1180,17 +1180,17 @@ void Em003LesserDaemon::fn_8024FE18(int explode) {
         BattleTask::instance_->Explode(this, mDeadExplodeSkill, mUnk590, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
     } else {
         atn::eff::nbEffGroup(0, 0);
-        atn::EffectManager::instance_->PlayEfp(mUnk14EC, &mModel, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(mCm007Efp, &mModel, 1.0f);
     }
-    mUnk14DC = 0;
-    mUnk14E4 = 0;
+    mNextTarget = 0;
+    mLastAttackChara = 0;
 }
 
 inline int Em003LesserDaemon::GetNearestPoint() {
     int result = -1;
     float min = 1e16f;
     for (unsigned int i = 0; i < mWarpPoint.size(); i++) {
-        float distance = (mUnk1600 - mWarpPoint[i]).GetSquareLength();
+        float distance = (mMoveStart - mWarpPoint[i]).GetSquareLength();
         if (distance < min) {
             result = i;
             min = distance;
@@ -1205,27 +1205,27 @@ void Em003LesserDaemon::fn_8024FFE8() {
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x142, 0.0f, 0, 0, 0.1f, 1);
-    atn::eff::nbEffGroup(&mUnk1504, 0);
-    atn::EffectManager::instance_->PlayEfp(mUnk14F8, &mModel, 1.0f);
-    mUnk1624 = mBarrierHitCount[mPhase];
-    mUnk1600 = mPosition;
-    mUnk15F4 = mPosition;
-    mUnk160C = 0.0f;
+    atn::eff::nbEffGroup(&mSk047bEfp, 0);
+    atn::EffectManager::instance_->PlayEfp(mSk047aEfp, &mModel, 1.0f);
+    mBarrierHitsLeft = mBarrierHitCount[mPhase];
+    mMoveStart = mPosition;
+    mMoveGoal = mPosition;
+    mMoveRate = 0.0f;
     if (mChildren.size() == 0) {
         return;
     }
 
     // The three change places in a triangle. Everyone gets a goal and then a point to dash to.
     int no = rand() % 3;
-    int action = mUnk1654;
+    int action = mNextActionMode;
     atn::Vector3 forward = GetFront();
     atn::Vector3 side(20.0f, 0.0f, 0.0f);
     side.Transform(atn::RotMatrix('y', mRotation.y));
     atn::Vector3 position[3];
-    position[no] = mUnk1600;
-    position[(no + 1) % 3] = mUnk1600 + side + forward;
-    position[(no + 2) % 3] = mUnk1600 - side + forward;
-    mUnk15F4 = position[0];
+    position[no] = mMoveStart;
+    position[(no + 1) % 3] = mMoveStart + side + forward;
+    position[(no + 2) % 3] = mMoveStart - side + forward;
+    mMoveGoal = position[0];
 
     int nearest = GetNearestPoint();
     atn::Vector3 goal[3];
@@ -1239,9 +1239,9 @@ void Em003LesserDaemon::fn_8024FFE8() {
         goal[(no + 1) % 3] = mWarpPoint[(nearest + 1) % 3];
         goal[(no + 2) % 3] = mWarpPoint[(nearest + 2) % 3];
     }
-    mUnk1610 = goal[0];
-    mUnk1654 = 11;
-    mUnk1658 = rand() % 2 ? action : -1;
+    mFirstDashGoal = goal[0];
+    mNextActionMode = 11;
+    mAfterNextActionMode = rand() % 2 ? action : -1;
     for (unsigned int i = 0; i < mChildren.size(); i++) {
         mChildren[i]->Activate();
         mChildren[i]->mStatus.ResetHpMp();
@@ -1250,10 +1250,10 @@ void Em003LesserDaemon::fn_8024FFE8() {
         mChildren[i]->mRotation = mRotation;
         mChildren[i]->mPhase = mPhase;
         mChildren[i]->fn_8024FFE8();
-        mChildren[i]->mUnk15F4 = position[i + 1];
-        mChildren[i]->mUnk1610 = goal[i + 1];
-        mChildren[i]->mUnk1654 = 11;
-        mChildren[i]->mUnk1658 = rand() % 2 ? action : -1;
+        mChildren[i]->mMoveGoal = position[i + 1];
+        mChildren[i]->mFirstDashGoal = goal[i + 1];
+        mChildren[i]->mNextActionMode = 11;
+        mChildren[i]->mAfterNextActionMode = rand() % 2 ? action : -1;
     }
     if (GameTask::instance_->GetLocalFlag(250) == 0) {
         GameTask::instance_->SetLocalFlag(250, 1);
@@ -1267,13 +1267,13 @@ void Em003LesserDaemon::fn_802506AC() {
     }
     SetControlMode(3);
     mActionMode = 10;
-    mUnk14B8 = 0;
-    mUnk14BC = 0;
+    mActionState = 0;
+    mActionTimer = 0;
     float max = 0.0f;
     int farthest = 0;
-    if (mUnk14B0 != 0) {
+    if (mTarget != 0) {
         for (unsigned int i = 0; i < mWarpPoint.size(); i++) {
-            float distance = (mWarpPoint[i] - mUnk14B0->mPosition).GetLength();
+            float distance = (mWarpPoint[i] - mTarget->mPosition).GetLength();
             if (distance > max) {
                 farthest = i;
                 max = distance;
@@ -1287,7 +1287,7 @@ void Em003LesserDaemon::fn_802506AC() {
             mChildren[i]->fn_8024FE18(0);
         }
     }
-    mUnk15F4 = mWarpPoint[farthest];
+    mMoveGoal = mWarpPoint[farthest];
     StartDash();
 }
 
@@ -1313,7 +1313,7 @@ int Em003LesserDaemon::fn_80250884(float distance) {
 // behind those of all other functions, from the members with these names and from EnemyQuarkFirst::SetMindows; the name
 // and body are not proven.
 void Em003LesserDaemon::InitMindows() {
-    atn::MindowsFolder* folder = mUnk16E8.CreateFolder("Em003_LesserDaemon");
+    atn::MindowsFolder* folder = mMindows.CreateFolder("Em003_LesserDaemon");
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
     folder->AddInt("Phase", &mPhase, 0, 5, 1, 0, 0);
     folder->AddInt("AngryCount1", &mAngryCount[0], 0, 10000, 1, 0, 0);

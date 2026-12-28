@@ -21,15 +21,15 @@ inline void EnemySeaLizerd::FinishAction() {
 }
 
 EnemySeaLizerd::EnemySeaLizerd(atn::Task* parent, const gs::NpcSetPoint* point)
-    : EnemyTask(parent, point->mCharaId), mUnk14B8(0), mThrowWaitTime(120), mUnk14C0(0), mUnk14C4(0),
-      mSwimDamageCount(2), mUnk14CC(0), mUnk14D0(0), mThrowSkillId(0), mUnk14D8(0.0f, 0.0f, 0.0f), mAppearSkillId(0) {
+    : EnemyTask(parent, point->mCharaId), mThrowTimer(0), mThrowWaitTime(120), mThrowTarget(0), mDamageCount(0),
+      mSwimDamageCount(2), mActionWaitTimer(0), mThrown(0), mThrowSkillId(0), mJumpEnd(0.0f, 0.0f, 0.0f), mAppearSkillId(0) {
     Event::String path("/database/chara/special/db_em_sea_lizerd.csv");
     const char* name = strstr(point->mUserData, "db_name=");
     if (name != 0) {
         path = name + 8;
         path = "/database/chara/special/" + path;
     }
-    mUnk14B0.VFunc01(path.c_str());
+    mParamFile.VFunc01(path.c_str());
     mModel.LoadMotion(319, "em000_apa00a_00.motion");
     mModel.LoadMotion(320, "em000_apa00b_00.motion");
     mModel.LoadMotion(322, "em000_skd03_01.motion");
@@ -37,12 +37,12 @@ EnemySeaLizerd::EnemySeaLizerd(atn::Task* parent, const gs::NpcSetPoint* point)
 }
 
 bool EnemySeaLizerd::Query() {
-    if (mUnk14B0.IsLoading()) {
+    if (mParamFile.IsLoading()) {
         return false;
     }
     if (EnemyTask::Query()) {
         fn_80354910();
-        mUnk14B8 = mThrowWaitTime / 2;
+        mThrowTimer = mThrowWaitTime / 2;
         mUnk14A8_01 = 1;
         mUnk54C |= 0x400;
         mStatus.mImmuneCondition |= 0x4;
@@ -52,8 +52,8 @@ bool EnemySeaLizerd::Query() {
 }
 
 void EnemySeaLizerd::fn_80354910() {
-    unsigned int size = mUnk14B0.GetSize();
-    atn::Csv csv(mUnk14B0.GetBuffer(), size);
+    unsigned int size = mParamFile.GetSize();
+    atn::Csv csv(mParamFile.GetBuffer(), size);
     do {
         const char* cell = csv.GetNextCell();
         if (cell[0] != '\0' && cell[0] != ';') {
@@ -104,21 +104,21 @@ void EnemySeaLizerd::LoopExecute() {
         break;
     default:
         if (IsUnkD() && mCtrlMode == 2 && mAIData.mUnkC0 == 1 && mAIData.mTarget != 0) {
-            if (mUnk14CC > 0) {
-                mUnk14CC--;
+            if (mActionWaitTimer > 0) {
+                mActionWaitTimer--;
             } else {
-                mUnk14B8++;
-                if (mUnk14B8 >= mThrowWaitTime) {
+                mThrowTimer++;
+                if (mThrowTimer >= mThrowWaitTime) {
                     fn_80354DA4();
-                } else if (mUnk14C4 >= mSwimDamageCount && mUnk12A7_08) {
+                } else if (mDamageCount >= mSwimDamageCount && mUnk12A7_08) {
                     fn_80355390();
                 }
             }
         }
         if (mActionMode < 6) {
             if (mCtrlMode == 6 && mUnk560 == 59) {
-                mUnk14C4 = mSwimDamageCount;
-                mUnk14CC = 60;
+                mDamageCount = mSwimDamageCount;
+                mActionWaitTimer = 60;
             }
             fn_800E2FE0();
         } else {
@@ -135,34 +135,34 @@ void EnemySeaLizerd::fn_80354DA4() {
     end.y += 11.0f;
     atn::ColliEntry entry;
     if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000006, 0, 0)) {
-        mUnk14B8 -= 30;
+        mThrowTimer -= 30;
     } else {
         mActionMode = 7;
-        mUnk14D0 = 0;
+        mThrown = 0;
         mModel.SetMotion(0, 322, 0.0f, 0, 1, 0.2f, 1);
         mModel.mUnk34C = 1;
         mModel.mMotionSets[0].mUnk20 = 1.0f;
         mModel.SetMotionSpeed(0, 1.0f);
-        mUnk14C0 = mAIData.mTarget;
-        mUnk14B8 = 0;
+        mThrowTarget = mAIData.mTarget;
+        mThrowTimer = 0;
     }
 }
 
 void EnemySeaLizerd::fn_80354EE4() {
     mUnk12A7_20 = 0;
-    if (mUnk14D0 == 0) {
-        atn::Vector3 direction = mUnk14C0->mPosition - mPosition;
+    if (mThrown == 0) {
+        atn::Vector3 direction = mThrowTarget->mPosition - mPosition;
         direction.y = 0.0f;
         atn::DirectionToRotation(direction);
         float angle = atn::NormalizeAngle(direction.y - mRotation.y);
         angle *= 0.3f;
         mRotation.y = atn::NormalizeAngle(mRotation.y + angle);
         if (mModel.GetMotionFrame(0) >= 21.0f) {
-            mUnk14D0 = 1;
+            mThrown = 1;
             const db::Skill* skill = db::GetSkill(mThrowSkillId);
             const atn::Matrix3x4* head = mModel.GetNodeMatrix("head");
             atn::Vector3 position = head->GetTranslation();
-            direction = mUnk14C0->GetPosition() - position;
+            direction = mThrowTarget->GetPosition() - position;
             direction.y += 8.0f;
             // Speed upwards that makes the object fall onto the target.
             float squareLength = direction.x * direction.x + direction.z * direction.z;
@@ -187,25 +187,25 @@ void EnemySeaLizerd::fn_80354EE4() {
 
 void EnemySeaLizerd::fn_80355390() {
     mActionMode = 6;
-    mUnk14D0 = 0;
+    mThrown = 0;
     mModel.SetMotion(0, 319, 0.0f, 0, 1, 0.2f, 1);
     mModel.mUnk34C = 1;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionFrame(0, 6.0f);
-    mUnk14C4 = 0;
-    mUnk14E4 = mPosition;
-    mUnk14D8 = mAIData.mTarget->mPosition + mAIData.mTarget->GetFront();
-    atn::Vector3 start = mUnk14D8;
+    mDamageCount = 0;
+    mJumpStart = mPosition;
+    mJumpEnd = mAIData.mTarget->mPosition + mAIData.mTarget->GetFront();
+    atn::Vector3 start = mJumpEnd;
     start.y += 5.0f;
-    atn::Vector3 end = mUnk14D8;
+    atn::Vector3 end = mJumpEnd;
     end.y -= 20.0f;
     atn::ColliEntry entry;
     atn::ColliList* list = lbl_8087EE98;
     if (list->FindSegmentHit(&entry, start, end, GetColliMask() | 0x80000000, 0, 0)) {
-        mUnk14D8 = entry.mUnk04;
+        mJumpEnd = entry.mUnk04;
     }
-    atn::Vector3 direction = mUnk14D8 - mPosition;
+    atn::Vector3 direction = mJumpEnd - mPosition;
     direction.y = 0.0f;
     atn::DirectionToRotation(direction);
     mRotation = direction;
@@ -219,7 +219,7 @@ void EnemySeaLizerd::vfunc8() {
     if (mActionMode == 6) {
         float rate = mModel.GetMotionFrame(0) / mModel.GetMotionEndFrame(0);
         atn::Vector3& translation = mModel.GetMotionBuffers()[mUnk524].mTranslation;
-        mPosition = translation + atn::Lerp(mUnk14E4, mUnk14D8, rate);
+        mPosition = translation + atn::Lerp(mJumpStart, mJumpEnd, rate);
         translation.Set(0.0f, 0.0f, 0.0f);
     }
 }
@@ -237,7 +237,7 @@ void EnemySeaLizerd::DamagedSub(AttackInfo& info) {
         return;
     }
     if (mUnk12A7_08) {
-        mUnk14C4++;
+        mDamageCount++;
     }
     if (mActionMode >= 6 && mCtrlMode != 2) {
         mActionMode = 0;

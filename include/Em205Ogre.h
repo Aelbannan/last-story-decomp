@@ -16,6 +16,8 @@ struct NpcSetPoint;
 
 // sizeof 0x1518 (operator new before 0x805A5814). Constructor 0x802B77AC, destructor 0x802BA898, vtable 0x807863B4.
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class Em205Ogre : public SpecialEnemyBase {
 public:
     Em205Ogre(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -47,21 +49,21 @@ public:
     void fn_802B9C5C();
 
     // The members with a label are read from the parameter file under that name.
-    CharaTask* mUnk14D4;            // +0x14D4, target of the current action
-    atn::Vector3 mUnk14D8;          // +0x14D8, direction of the attack
+    CharaTask* mTarget;             // +0x14D4, target of the current action
+    atn::Vector3 mAttackDirection;  // +0x14D8, direction of the attack
     float mAttackDistance;          // +0x14E4, label "AttackDistance"
     int mSkillId;                   // +0x14E8, label "SkillId"
     int mSwingSkillId;              // +0x14EC, label "SwingSkillId"
     int mSpitSkillId;               // +0x14F0, label "SpitSkillId"
     int mWaitFrame;                 // +0x14F4, label "WaitFrame"
     SkillEffect* mHealCircle;       // +0x14F8, nearest healing circle, the name is descriptive
-    int mUnk14FC;                   // +0x14FC, 1 while the ogre goes to a healing circle
+    int mGoToHealCircle;            // +0x14FC, 1 while the ogre goes to a healing circle
     int mHealCircleMoveHpMin;       // +0x1500, label "HealCircleMoveHpMin", percent
     int mHealCircleMoveHpMax;       // +0x1504, label "HealCircleMoveHpMax", percent
-    atn::MindowsScopePtr mUnk1508;  // +0x1508, destroyed at 0x802BA8F0
+    atn::MindowsScopePtr mMindows;  // +0x1508, destroyed at 0x802BA8F0
     int mUnk150C;                   // +0x150C, 0x802B7840, possibly the folder returned by CreateFolder
     int mUnk1510;                   // +0x1510, 1 if AttackInfo::mUnk40 of the last hit was 1
-    boost::scoped_ptr<atn::EffFile> mUnk1514;  // +0x1514, only in map dg010_02
+    boost::scoped_ptr<atn::EffFile> mGm001000a02Eff;  // +0x1514, only in map dg010_02
 };
 
 #endif  // EM205OGRE_H

@@ -16,11 +16,13 @@ struct WarpPoint;
 
 // One foot of the kraken of the online battles. sizeof 0x1528 (operator new before 0x805A5B20). Constructor 0x802E59E0,
 // destructor 0x802E84C8, vtable 0x80787290. The sister class Em303KrakenFoot does the same in the story.
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class Em303KrakenFootMp : public SpecialEnemyBase {
 public:
     // Written by slot 66 and read by slot 67, sizeof 0x0C. The name is descriptive.
     struct KrakenFootSyncState : public SyncState {
-        int mUnk08;  // +0x08, mUnk150C
+        int mDeathType;  // +0x08, mDeathType
     };
 
     Em303KrakenFootMp(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -43,7 +45,7 @@ public:
     virtual void SetSyncState(const SyncState* state);    // slot 67 0x802E8454
 
     // Names unknown.
-    void fn_802E5B30(Em302KrakenMp* kraken);              // stores mUnk14F0
+    void fn_802E5B30(Em302KrakenMp* kraken);              // stores mKraken
     void fn_802E5CD0(const char* str, unsigned int len);  // reads the csv file
     void fn_802E7740();                                   // selects the next action
     void fn_802E8084(int type);                           // dies
@@ -61,22 +63,22 @@ public:
     void UpdateNormal();
     void MoveCollision();
 
-    atn::LH_Binary mUnk14D4;          // +0x14D4, constructed at 0x802E5A1C
+    atn::LH_Binary mParamFile;        // +0x14D4, constructed at 0x802E5A1C
     int mUnk14DC;                     // +0x14DC, only cleared
-    int mUnk14E0;                     // +0x14E0, frames in this mode
-    int mUnk14E4;                     // +0x14E4, step of an attack, 0 to 3 (0x802E7740)
-    int mUnk14E8;                     // +0x14E8, mode of the next attack, 8 or 9
+    int mActionTimer;                 // +0x14E0, frames in this mode
+    int mActionState;                 // +0x14E4, step of an attack, 0 to 3 (0x802E7740)
+    int mNextAttackMode;              // +0x14E8, mode of the next attack, 8 or 9
     float mYOffset;                   // +0x14EC, "YOffset" in the csv file
-    Em302KrakenMp* mUnk14F0;          // +0x14F0, stored by 0x802E5B30
-    CharaTask* mUnk14F4;              // +0x14F4, target
+    Em302KrakenMp* mKraken;           // +0x14F0, stored by 0x802E5B30
+    CharaTask* mTarget;               // +0x14F4, target
     const db::Skill* mSwingSkill;     // +0x14F8, "SwingSkillId"
     const db::Skill* mPoundSkill;     // +0x14FC, "PoundSkillId"
     int mUnk1500;                     // +0x1500, frames of mode 10
     const gs::WarpPoint* mBasePoint;  // +0x1504, "BasePoint"
-    bool mUnk1508;                    // +0x1508, the death was started
-    int mUnk150C;                     // +0x150C, how it dies, 1 to 3 (0x802E8084)
-    atn::EfpFile mUnk1510;            // +0x1510, ef_bd006
-    atn::MindowsScopePtr mUnk151C;    // +0x151C
+    bool mDeathStarted;               // +0x1508, the death was started
+    int mDeathType;                   // +0x150C, how it dies, 1 to 3 (0x802E8084)
+    atn::EfpFile mBd006Efp;           // +0x1510, ef_bd006
+    atn::MindowsScopePtr mMindows;    // +0x151C
     int mDebugDisp;                   // +0x1520, debug label "DebugDisp"
     // +0x1524: tail padding or an unused member
 };

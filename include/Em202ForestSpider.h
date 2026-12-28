@@ -20,29 +20,31 @@ struct NpcSetPoint;
 
 // sizeof 0x1968 (operator new before 0x805A594C). Constructor 0x8027278C, destructor 0x80272E0C, vtable 0x807850E0.
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class Em202ForestSpider : public EnemyTask {
 public:
-    // A thread of the spider, sizeof 0xEC, constructor 0x80272C6C, destructor 0x80272CF0 (both inline).
-    struct Unk1538 {
-        Unk1538() : mUnk00(0), mUnk04(0), mUnk08(0), mUnk0C(0), mUnk88(0) {}
+    // A thread of the spider (the name is descriptive), sizeof 0xEC, constructor 0x80272C6C, destructor 0x80272CF0 (both inline).
+    struct Thread {
+        Thread() : mActive(0), mHit(0), mFlightTimer(0), mIsTarget(0), mChara(0) {}
 
-        int mUnk00;                   // +0x00, in use; its address is the owner given to the EffectManager
-        int mUnk04;                   // +0x04, has it hit a character
-        int mUnk08;                   // +0x08, time left for the flight
-        int mUnk0C;                   // +0x0C, is the character the target
-        atn::Vector3 mUnk10;          // +0x10, movement of one frame
+        int mActive;                  // +0x00, in use; its address is the owner given to the EffectManager
+        int mHit;                     // +0x04, has it hit a character
+        int mFlightTimer;             // +0x08, time left for the flight
+        int mIsTarget;                // +0x0C, is the character the target
+        atn::Vector3 mMove;           // +0x10, movement of one frame
         unsigned char mUnk1C[0xC];    // +0x1C, unknown
-        atn::Matrix3x4 mUnk28;        // +0x28
-        atn::Matrix3x4 mUnk58;        // +0x58
-        CharaTask* mUnk88;            // +0x88, 0x8027A634
-        atn::EfpFile mUnk8C;          // +0x8C
-        atn::EffFile mUnk98;          // +0x98
-        atn::EfpFile mUnkA4;          // +0xA4
-        atn::EffFile mUnkB0;          // +0xB0
-        atn::EffFile mUnkBC;          // +0xBC
-        atn::EfpFile mUnkC8;          // +0xC8
-        atn::EfpFile mUnkD4;          // +0xD4
-        atn::EfpFile mUnkE0;          // +0xE0
+        atn::Matrix3x4 mHeadMatrix;   // +0x28
+        atn::Matrix3x4 mLineMatrix;   // +0x58
+        CharaTask* mChara;            // +0x88, 0x8027A634
+        atn::EfpFile mBs006aEfp;      // +0x8C
+        atn::EffFile mBs006b01Eff;    // +0x98
+        atn::EfpFile mBs006cEfp;      // +0xA4
+        atn::EffFile mBs00901Eff;     // +0xB0
+        atn::EffFile mBs01001Eff;     // +0xBC
+        atn::EfpFile mBs011Efp;       // +0xC8
+        atn::EfpFile mUc045Efp;       // +0xD4
+        atn::EfpFile mBs011dEfp;      // +0xE0
     };
 
     Em202ForestSpider(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -107,51 +109,51 @@ public:
     std::vector<CharaTask*> mReinforceChara;  // +0x14B0, destroyed at 0x80272F78
     int mReinforceCenter;              // +0x14BC, "ReinforceCenter" in the file (0x80279E50)
     std::vector<const gs::WarpPoint*> mThreadPoint;  // +0x14C0, "ThreadPoint" in the file (0x80279ED4)
-    const gs::WarpPoint* mUnk14CC;  // +0x14CC, 0x80277904
-    CharaTask* mUnk14D0;               // +0x14D0, 0x80277730
-    CharaTask* mUnk14D4;               // +0x14D4, 0x80272824
-    int mUnk14D8;                      // +0x14D8, 0x802754BC
-    int mUnk14DC;                      // +0x14DC, 0x80272828
-    int mUnk14E0;                      // +0x14E0, 0x8027282C
-    int mUnk14E4;                      // +0x14E4, 0x80272830
-    int mUnk14E8;                      // +0x14E8, 0x80272834
-    int mUnk14EC;                      // +0x14EC, 0x80272838
-    float mUnk14F0;                    // +0x14F0, 0x8027283C
-    float mUnk14F4;                    // +0x14F4, 0x80272840
-    int mUnk14F8;                      // +0x14F8, 0x80272844
-    int mUnk14FC;                      // +0x14FC, 0x80272848
-    int mUnk1500;                      // +0x1500, 0x8027284C
-    float mAttackDist;                 // +0x1504, "AttackDist"
-    int mAttackID;                     // +0x1508, "AttackID"
-    int mTackleID;                     // +0x150C, "TackleID"
-    float mStopDist;                   // +0x1510, "StopDist"
-    float mGuardTheta;                 // +0x1514, "GuardTheta"
-    int mAttackNum;                    // +0x1518, "AttackNum"
-    int mUnk151C;                      // +0x151C, 0x80272868
-    int mTackleNum;                    // +0x1520, "TackleNum"
-    int mWaitTime;                     // +0x1524, "WaitTime"
-    int mUnk1528;                      // +0x1528, 0x80272874
-    int mReinforceCount;               // +0x152C, "ReinforceCount"
-    int mUnk1530;                      // +0x1530, 0x8027287C
-    int mUnk1534;                      // +0x1534, 0x80272880
-    Unk1538 mUnk1538[4];               // +0x1538, constructed at 0x80272884
-    CharaTask* mUnk18E8;               // +0x18E8, 0x80272888
-    CharaTask* mUnk18EC;               // +0x18EC, 0x80272890
-    int mUnk18F0;                      // +0x18F0, 0x80272894
-    atn::SoundHandle mUnk18F4;         // +0x18F4, constructed at 0x80272898
-    float mUnk18F8;                    // +0x18F8, 0x802728A4
-    float mUnk18FC;                    // +0x18FC, 0x80272938
-    int mUnk1900;                      // +0x1900, 0x8027293C
-    int mUnk1904;                      // +0x1904, 0x802728A8
-    std::vector<CharaTask*> mUnk1908;  // +0x1908, destroyed at 0x80272EF4
-    atn::EfpFile mUnk1914;             // +0x1914, constructed at 0x802728B8
-    atn::EfpFile mUnk1920;             // +0x1920, constructed at 0x802728C0
-    atn::EfpFile mUnk192C;             // +0x192C, constructed at 0x802728C8
-    atn::LH_Binary mUnk1938;           // +0x1938, constructed at 0x802728D4
-    atn::Color mUnk1940;               // +0x1940, 0x8027290C
-    atn::Color mUnk1950;               // +0x1950, set as one at 0x802798EC
-    atn::MindowsScopePtr mUnk1960;     // +0x1960, destroyed at 0x80272E54
-    int mDebugDisp;                    // +0x1964, debug label "DebugDisp"
+    const gs::WarpPoint* mGoalPoint;  // +0x14CC, 0x80277904
+    CharaTask* mTurnTarget;                 // +0x14D0, 0x80277730
+    CharaTask* mTarget;                     // +0x14D4, 0x80272824
+    int mActionState;                       // +0x14D8, 0x802754BC
+    int mActionTimer;                       // +0x14DC, 0x80272828
+    int mUnk14E0;                           // +0x14E0, 0x8027282C
+    int mUnk14E4;                           // +0x14E4, 0x80272830
+    int mAfterTurnAction;                   // +0x14E8, 0x80272834
+    int mTurnProgress;                      // +0x14EC, 0x80272838
+    float mTurnStartRotation;               // +0x14F0, 0x8027283C
+    float mTurnEndRotation;                 // +0x14F4, 0x80272840
+    int mUnk14F8;                           // +0x14F8, 0x80272844
+    int mReinforceTimer;                    // +0x14FC, 0x80272848
+    int mUnk1500;                           // +0x1500, 0x8027284C
+    float mAttackDist;                      // +0x1504, "AttackDist"
+    int mAttackID;                          // +0x1508, "AttackID"
+    int mTackleID;                          // +0x150C, "TackleID"
+    float mStopDist;                        // +0x1510, "StopDist"
+    float mGuardTheta;                      // +0x1514, "GuardTheta"
+    int mAttackNum;                         // +0x1518, "AttackNum"
+    int mUnk151C;                           // +0x151C, 0x80272868
+    int mTackleNum;                         // +0x1520, "TackleNum"
+    int mWaitTime;                          // +0x1524, "WaitTime"
+    int mUnk1528;                           // +0x1528, 0x80272874
+    int mReinforceCount;                    // +0x152C, "ReinforceCount"
+    int mUnk1530;                           // +0x1530, 0x8027287C
+    int mUnk1534;                           // +0x1534, 0x80272880
+    Thread mThreads[4];                     // +0x1538, constructed at 0x80272884
+    CharaTask* mThreadTarget;               // +0x18E8, 0x80272888
+    CharaTask* mCaughtChara;                // +0x18EC, 0x80272890
+    int mUnk18F0;                           // +0x18F0, 0x80272894
+    atn::SoundHandle mUnk18F4;              // +0x18F4, constructed at 0x80272898
+    float mTurnStep;                        // +0x18F8, 0x802728A4
+    float mUnk18FC;                         // +0x18FC, 0x80272938
+    int mColliMask;                         // +0x1900, 0x8027293C
+    int mUnk1904;                           // +0x1904, 0x802728A8
+    std::vector<CharaTask*> mCaughtCharas;  // +0x1908, destroyed at 0x80272EF4
+    atn::EfpFile mBd003Efp;                 // +0x1914, constructed at 0x802728B8
+    atn::EfpFile mUc007Efp;                 // +0x1920, constructed at 0x802728C0
+    atn::EfpFile mSc00301bEfp;              // +0x192C, constructed at 0x802728C8
+    atn::LH_Binary mParamFile;              // +0x1938, constructed at 0x802728D4
+    atn::Color mBodyColor;                  // +0x1940, 0x8027290C
+    atn::Color mUnk1950;                    // +0x1950, set as one at 0x802798EC
+    atn::MindowsScopePtr mMindows;          // +0x1960, destroyed at 0x80272E54
+    int mDebugDisp;                         // +0x1964, debug label "DebugDisp"
 };
 
 #endif  // EM202FORESTSPIDER_H

@@ -19,6 +19,8 @@ struct NpcSetPoint;
 
 // sizeof 0x15B0 (operator new before 0x805A54A0). Constructor 0x8027C990, destructor 0x8027CD9C, vtable 0x80785500.
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class Em202Spider : public EnemyTask {
 public:
     Em202Spider(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -49,48 +51,48 @@ public:
     int fn_802826A0(CharaTask* target, int next);  // starts action 9 if the target is not in front
     void fn_802829DC();                    // starts action 10: dies
 
-    atn::LH_Binary mUnk14B0;         // +0x14B0, constructed at 0x8027C9C8
+    atn::LH_Binary mParamFile;       // +0x14B0, constructed at 0x8027C9C8
     int m1stNeedlePoint;             // +0x14B8, 0x8027CB08, id of the "1st_needle_point"
     int mTacklePoint;                // +0x14BC, 0x8027CB0C, id of the "tackle_point"
     std::vector<const gs::WarpPoint*> mNeedlePoint;  // +0x14C0, "needle_point" in the file (0x8027D26C)
     std::vector<const gs::WarpPoint*> mOuterPoint;  // +0x14CC, "outer_point" in the file (0x8027D514)
-    int mUnk14D8;                    // +0x14D8, 0x8027CA08
+    int mActionTimer;                // +0x14D8, 0x8027CA08
     float mUnk14DC;                  // +0x14DC, 0x8027CA0C
     float mUnk14E0;                  // +0x14E0, 0x8027D7F0
     int mStartState;                 // +0x14E4, 0x8027CA10, "start_state", 0: "1st", 1: "2nd"
     int mUnk14E8;                    // +0x14E8, 0x8027CA14
-    CharaTask* mUnk14EC;             // +0x14EC, 0x8027CA18
-    int mUnk14F0;                    // +0x14F0, 0x8027CA1C
-    int mUnk14F4[2];                 // +0x14F4, ids of the points to run to, indexed by mUnk14F0 (0x8027DE24)
-    int mUnk14FC;                    // +0x14FC, 0x8027CA20, sum of the damage
+    CharaTask* mTarget;              // +0x14EC, 0x8027CA18
+    int mRunPointIndex;              // +0x14F0, 0x8027CA1C
+    int mRunPoints[2];               // +0x14F4, ids of the points to run to, indexed by mRunPointIndex (0x8027DE24)
+    int mDamageSum;                  // +0x14FC, 0x8027CA20, sum of the damage
     int mUnk1500;                    // +0x1500, 0x8027CA24
-    int mUnk1504;                    // +0x1504, 0x8027CA28
+    int mRunPointId;                 // +0x1504, 0x8027CA28
     const db::Skill* mCrowSkill;     // +0x1508, 0x8027CA2C, "CrowSkillID"
     const db::Skill* mJumpAttackSkill;  // +0x150C, 0x8027CA30, "JumpAttackSkillID"
-    const db::Skill* mTackleSkill;   // +0x1510, 0x8027CA34, "TackleSkillID"
-    const db::Skill* mDashSkill;     // +0x1514, 0x8027CA38, "DashSkillID"
-    const db::Skill* mNeedleSkill;   // +0x1518, 0x8027CA3C, "NeedleSkillID"
-    int mUnk151C;                    // +0x151C, 0x8027CA40
-    int mUnk1520;                    // +0x1520, 0x8027CA44
-    int mUnk1524;                    // +0x1524, 0x8027CA48
-    int mUnk1528;                    // +0x1528, 0x8027CA4C
-    int mUnk152C;                    // +0x152C, 0x8027CA50
-    int mUnk1530;                    // +0x1530, 0x8027FAEC
-    int mNeedleChargeTime;           // +0x1534, 0x8027CA54, "NeedleChargeTime"
-    int mUnk1538;                    // +0x1538, 0x8027CA58
-    float mUnk153C;                  // +0x153C, 0x8027CA5C
-    CharaTask* mUnk1540;             // +0x1540, 0x80282948
-    int mUnk1544;                    // +0x1544, 0x8027CA60
-    int mUnk1548;                    // +0x1548, 0x8027CA64
-    int mUnk154C;                    // +0x154C, 0x8027CA68
-    atn::EfpFile mUnk1550;           // +0x1550, constructed at 0x8027CA6C
-    atn::EffFile mUnk155C;           // +0x155C, constructed at 0x8027CA74
-    atn::EfpFile mUnk1568;           // +0x1568, constructed at 0x8027CA7C
-    atn::EfpFile mUnk1574;           // +0x1574, constructed at 0x8027CA84
-    atn::EfpFile mUnk1580;           // +0x1580, constructed at 0x8027CA8C
-    atn::EfpFile mUnk158C;           // +0x158C, constructed at 0x8027CA94
-    atn::Color mUnk1598;             // +0x1598, 0x8027CAA0, color of the body
-    atn::SoundHandle mUnk15A8;       // +0x15A8, constructed at 0x8027CAB0
+    const db::Skill* mTackleSkill;        // +0x1510, 0x8027CA34, "TackleSkillID"
+    const db::Skill* mDashSkill;          // +0x1514, 0x8027CA38, "DashSkillID"
+    const db::Skill* mNeedleSkill;        // +0x1518, 0x8027CA3C, "NeedleSkillID"
+    int mUnk151C;                         // +0x151C, 0x8027CA40
+    int mUnk1520;                         // +0x1520, 0x8027CA44
+    int mUnk1524;                         // +0x1524, 0x8027CA48
+    int mUnk1528;                         // +0x1528, 0x8027CA4C
+    int mUnk152C;                         // +0x152C, 0x8027CA50
+    int mNeedleState;                     // +0x1530, 0x8027FAEC
+    int mNeedleChargeTime;                // +0x1534, 0x8027CA54, "NeedleChargeTime"
+    int mAfterTurnAction;                 // +0x1538, 0x8027CA58
+    float mTurnAngle;                     // +0x153C, 0x8027CA5C
+    CharaTask* mTurnTarget;               // +0x1540, 0x80282948
+    int mUnk1544;                         // +0x1544, 0x8027CA60
+    int mUnk1548;                         // +0x1548, 0x8027CA64
+    int mUnk154C;                         // +0x154C, 0x8027CA68
+    atn::EfpFile mUc019Efp;               // +0x1550, constructed at 0x8027CA6C
+    atn::EffFile mSk002bEff;              // +0x155C, constructed at 0x8027CA74
+    atn::EfpFile mUc001Efp;               // +0x1568, constructed at 0x8027CA7C
+    atn::EfpFile mSk002dEfp;              // +0x1574, constructed at 0x8027CA84
+    atn::EfpFile mUc007Efp;               // +0x1580, constructed at 0x8027CA8C
+    atn::EfpFile mSc00301bEfp;            // +0x158C, constructed at 0x8027CA94
+    atn::Color mBodyColor;                // +0x1598, 0x8027CAA0, color of the body
+    atn::SoundHandle mNeedleChargeSound;  // +0x15A8, constructed at 0x8027CAB0
     // +0x15AC: tail padding or an unused member
 
 private:

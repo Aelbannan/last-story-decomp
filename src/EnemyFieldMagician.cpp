@@ -23,8 +23,8 @@ static const char* const sFieldSounds[] = {"SE_SP007_001", "SE_SP007_002", "SE_S
 
 // The shapes of the whole and of the weak field.
 inline void EnemyFieldMagician::SetFieldColli(bool field, bool weak) {
-    mUnk14B0[0].SetFlag(1, field);
-    mUnk14B0[1].SetFlag(1, weak);
+    mFieldColli[0].SetFlag(1, field);
+    mFieldColli[1].SetFlag(1, weak);
 }
 
 // Plays an effect of the field in front of the magician.
@@ -32,8 +32,8 @@ inline void EnemyFieldMagician::PlayFieldEfp(int index) {
     atn::Vector3 position = mPosition;
     position += GetFront() * 10.0f;
     position.y += 15.0f;
-    atn::eff::nbEffGroup(mUnk15C0, 0);
-    atn::EffectManager::instance_->PlayEfp(mUnk15C0[index], position, mRotation, 1.0f);
+    atn::eff::nbEffGroup(mFieldEfps, 0);
+    atn::EffectManager::instance_->PlayEfp(mFieldEfps[index], position, mRotation, 1.0f);
 }
 
 inline void EnemyFieldMagician::StopFieldSound() {
@@ -50,12 +50,12 @@ inline void EnemyFieldMagician::StartLocalFlag(int flag) {
 
 EnemyFieldMagician::EnemyFieldMagician(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId),
-      mUnk1608(0),
-      mUnk160C(0),
+      mFieldActive(0),
+      mWeakFieldTimer(0),
       mUnk1610(0),
-      mUnk1614(0),
-      mUnk1618(0),
-      mUnk1624(point),
+      mWarpPointIndex(0),
+      mWarpAfterDamage(0),
+      mSetPoint(point),
       mFieldWeakTime(90),
       mWarpPointLoop(0),
       mFieldExecuteLocalFlag(-1),
@@ -63,18 +63,18 @@ EnemyFieldMagician::EnemyFieldMagician(atn::Task* parent, const gs::NpcSetPoint*
       mFieldBreakLocalFlag(-1),
       mFieldUnuseLocalFlag(-1) {
     mUnk54C |= 0x2000000;
-    mUnk15C0[0].LoadRequest("ef_sk051a.efp");
-    mUnk15C0[1].LoadRequest("ef_sk051b.efp");
-    mUnk15C0[2].LoadRequest("ef_sk051c.efp");
-    mUnk15C0[3].LoadRequest("ef_sk051d.efp");
-    mUnk15F0.LoadRequest("ef_bs007a.efp");
-    mUnk14B0[0].LoadRequest("ef_col00n.hcb");
-    mUnk14B0[0].ClearFlags(1);
-    mUnk14B0[1].LoadRequest("ef_col01n.hcb");
-    mUnk14B0[1].ClearFlags(1);
+    mFieldEfps[0].LoadRequest("ef_sk051a.efp");
+    mFieldEfps[1].LoadRequest("ef_sk051b.efp");
+    mFieldEfps[2].LoadRequest("ef_sk051c.efp");
+    mFieldEfps[3].LoadRequest("ef_sk051d.efp");
+    mBs007aEfp.LoadRequest("ef_bs007a.efp");
+    mFieldColli[0].LoadRequest("ef_col00n.hcb");
+    mFieldColli[0].ClearFlags(1);
+    mFieldColli[1].LoadRequest("ef_col01n.hcb");
+    mFieldColli[1].ClearFlags(1);
     mModel.LoadMotion(319, "na000_skn00a_04.motion");
     mModel.LoadMotion(320, "na000_skn00b_04.motion");
-    mUnk15FC.LoadRequest("ef_bu040g_01.eff");
+    mBu040g01Eff.LoadRequest("ef_bu040g_01.eff");
     std::string path;
     const char* name = strstr(point->mUserData, "db_name=");
     if (name != 0) {
@@ -82,25 +82,25 @@ EnemyFieldMagician::EnemyFieldMagician(atn::Task* parent, const gs::NpcSetPoint*
         path = "/database/chara/special/" + path;
     }
     if (!path.empty()) {
-        mUnk161C.VFunc01(path.c_str());
+        mParamFile.VFunc01(path.c_str());
     }
 }
 
 bool EnemyFieldMagician::Query() {
     for (int i = 0; i < 4; i++) {
-        if (mUnk15C0[i].IsLoading()) {
+        if (mFieldEfps[i].IsLoading()) {
             return false;
         }
     }
     for (int i = 0; i < 2; i++) {
-        if (mUnk14B0[i].IsLoading()) {
+        if (mFieldColli[i].IsLoading()) {
             return false;
         }
     }
-    if (mUnk161C.IsLoading()) {
+    if (mParamFile.IsLoading()) {
         return false;
     }
-    if (mUnk15F0.IsLoading() || mUnk15FC.IsLoading()) {
+    if (mBs007aEfp.IsLoading() || mBu040g01Eff.IsLoading()) {
         return false;
     }
     if (EnemyTask::Query()) {
@@ -115,8 +115,8 @@ bool EnemyFieldMagician::Query() {
 }
 
 void EnemyFieldMagician::fn_8032C964() {
-    unsigned int size = mUnk161C.GetSize();
-    atn::Csv csv(mUnk161C.GetBuffer(), size);
+    unsigned int size = mParamFile.GetSize();
+    atn::Csv csv(mParamFile.GetBuffer(), size);
     do {
         const char* cell = csv.GetNextCell();
         if (cell[0] != '\0' && cell[0] != ';') {
@@ -157,13 +157,13 @@ void EnemyFieldMagician::LoopExecute() {
         if (mActionMode >= 6) {
             mActionMode = 0;
         }
-        if (mUnk1608) {
-            atn::EffectManager::instance_->GroupClear(mUnk15C0, 0, 0);
+        if (mFieldActive) {
+            atn::EffectManager::instance_->GroupClear(mFieldEfps, 0, 0);
             StopFieldSound();
             SetFieldColli(false, false);
-            mUnk1608 = 0;
+            mFieldActive = 0;
         }
-        mUnk1618 = 0;
+        mWarpAfterDamage = 0;
     }
     switch (mActionMode) {
         case 6:
@@ -192,24 +192,24 @@ void EnemyFieldMagician::LoopExecute() {
             fn_8014C540();
             break;
         default:
-            if (!mUnk1608 && mCtrlMode == 2 && mAIData.mUnkC0 == 1 && !unuse) {
-                if (mUnk1618) {
+            if (!mFieldActive && mCtrlMode == 2 && mAIData.mUnkC0 == 1 && !unuse) {
+                if (mWarpAfterDamage) {
                     mActionMode = 8;
                     mModel.SetMotion(0, 490, 0.0f, 0, 0, 0.1f, 1);
                     mModel.mUnk34C = 1;
                     mModel.SetMotionSpeed(0, 1.0f);
                     mModel.SetUnk20(0, 1.0f);
-                    atn::eff::nbEffGroup(&mUnk15F0, 0);
-                    atn::EffectManager::instance_->PlayEfp(mUnk15F0, &mModel, atn::Vector3(0.0f, 0.0f, 0.0f),
+                    atn::eff::nbEffGroup(&mBs007aEfp, 0);
+                    atn::EffectManager::instance_->PlayEfp(mBs007aEfp, &mModel, atn::Vector3(0.0f, 0.0f, 0.0f),
                                                                   atn::Vector3(0.0f, 0.0f, 0.0f), 1.0f);
-                    mUnk1618 = 0;
+                    mWarpAfterDamage = 0;
                 } else {
                     mActionMode = 6;
                     mModel.SetMotion(0, 319, 0.0f, 0, 0, 0.2f, 1);
                     mModel.mUnk34C = 1;
                     mModel.SetUnk20(0, 1.0f);
                     mModel.SetMotionSpeed(0, 1.0f);
-                    mUnk1608 = 0;
+                    mFieldActive = 0;
                 }
                 Update();
                 fn_8014C540();
@@ -222,21 +222,21 @@ void EnemyFieldMagician::LoopExecute() {
 }
 
 void EnemyFieldMagician::fn_8032CF10() {
-    if (mUnk1608 && mUnk160C > 0) {
-        mUnk160C--;
-        if (mUnk160C == 0) {
+    if (mFieldActive && mWeakFieldTimer > 0) {
+        mWeakFieldTimer--;
+        if (mWeakFieldTimer == 0) {
             SetFieldColli(true, false);
-            atn::EffectManager::instance_->GroupClear(mUnk15C0, 0, 1);
+            atn::EffectManager::instance_->GroupClear(mFieldEfps, 0, 1);
             PlayFieldEfp(3);
             atn::SE::Play(sFieldSounds[0], mPosition, 1.0f, 0, -1);
             StopFieldSound();
         }
     }
     for (int i = 0; i < 2; i++) {
-        if ((mUnk14B0[i].GetFlags() & 1) == 1) {
+        if ((mFieldColli[i].GetFlags() & 1) == 1) {
             atn::Matrix3x4 matrix = mModel.mUnk008.mMtx;
             matrix.Translate(0.0f, 15.0f, 10.0f);
-            mUnk14B0[i].SetMatrix(matrix);
+            mFieldColli[i].SetMatrix(matrix);
         }
     }
 }
@@ -246,13 +246,13 @@ void EnemyFieldMagician::fn_8032D1F4() {
     if (mModel.GetMotionFrame(0) > 5.0f && mModel.GetMotionFrame(0) < 20.0f) {
         mPosition.y += 1.5f * atn::RenderConfig::instance_->GetFrameStep();
     }
-    if (!mUnk1608 && mModel.GetMotionFrame(0) >= 20.0f) {
+    if (!mFieldActive && mModel.GetMotionFrame(0) >= 20.0f) {
         SetFieldColli(true, false);
         PlayFieldEfp(0);
         atn::SE::Play(sFieldSounds[0], mPosition, 1.0f, 0, -1);
         StopFieldSound();
-        mUnk1608 = 1;
-        mUnk160C = 0;
+        mFieldActive = 1;
+        mWeakFieldTimer = 0;
         StartLocalFlag(mFieldExecuteLocalFlag);
     }
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -271,20 +271,20 @@ void EnemyFieldMagician::fn_8032D48C() {
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetUnk20(0, 1.0f);
     if (mWarpPoints.empty()) {
-        mPosition = mUnk1624->mPosition;
-        mRotation.y = mUnk1624->mRotationY;
+        mPosition = mSetPoint->mPosition;
+        mRotation.y = mSetPoint->mRotationY;
     } else {
-        const gs::WarpPoint* point = mWarpPoints[mUnk1614];
+        const gs::WarpPoint* point = mWarpPoints[mWarpPointIndex];
         mPosition = point->mPosition;
         mRotation.y = point->mRotationY;
         if (mWarpPointLoop) {
-            mUnk1614 = (mUnk1614 + 1) % mWarpPoints.size();
-        } else if (mUnk1614 + 1 < (int)mWarpPoints.size()) {
-            mUnk1614++;
+            mWarpPointIndex = (mWarpPointIndex + 1) % mWarpPoints.size();
+        } else if (mWarpPointIndex + 1 < (int)mWarpPoints.size()) {
+            mWarpPointIndex++;
         }
     }
-    atn::eff::nbEffGroup(&mUnk15F0, 0);
-    atn::EffectManager::instance_->PlayEfp(mUnk15F0, &mModel, 1.0f);
+    atn::eff::nbEffGroup(&mBs007aEfp, 0);
+    atn::EffectManager::instance_->PlayEfp(mBs007aEfp, &mModel, 1.0f);
 }
 
 void EnemyFieldMagician::Damaged(AttackInfo& info, int a) {
@@ -298,7 +298,7 @@ void EnemyFieldMagician::Damaged(AttackInfo& info, int a) {
     if (info.mSkill->mId >= 506 && info.mSkill->mId <= 508) {
         return;
     }
-    if (mUnk1608 && info.mAttacker != 0) {
+    if (mFieldActive && info.mAttacker != 0) {
         if (info.mUnk44 == 0) {
             atn::Vector3 start = info.mAttacker->mPosition;
             atn::Vector3 end = mPosition;
@@ -308,7 +308,7 @@ void EnemyFieldMagician::Damaged(AttackInfo& info, int a) {
             segment.mStart = start;
             segment.mEnd = end;
             atn::ColliEntry* entries = lbl_8087EE98->GetEntries();
-            if (mUnk14B0[0].Collide2(entries, 0x100, &segment, 0, 0)) {
+            if (mFieldColli[0].Collide2(entries, 0x100, &segment, 0, 0)) {
                 CharaTask* attacker = info.mAttacker;
                 if (attacker->mCtrlMode == 6) {
                     switch (attacker->mUnk560) {
@@ -324,7 +324,7 @@ void EnemyFieldMagician::Damaged(AttackInfo& info, int a) {
                 info.mUnk90 = 0;
                 info.mUnk84 = 2;
                 atn::eff::nbEffGroup(0, 0);
-                atn::EffectManager::instance_->PlayEx(&mUnk15FC, &entries[0].mUnk04, &mRotation, 1.0f);
+                atn::EffectManager::instance_->PlayEx(&mBu040g01Eff, &entries[0].mUnk04, &mRotation, 1.0f);
                 return;
             }
         } else if (info.mUnk44 == 2) {
@@ -332,13 +332,13 @@ void EnemyFieldMagician::Damaged(AttackInfo& info, int a) {
             direction.y = 0.0f;
             direction.Normalize();
             if (direction.Dot(-GetFront()) >= 0.0f) {
-                bool weak = mUnk160C > 0;
+                bool weak = mWeakFieldTimer > 0;
                 bool damage = false;
                 if (info.mSkill->mType == 1 && info.mSkill->mAttributes[2] < 0.1f) {
                     SetFieldColli(false, true);
-                    mUnk160C = mFieldWeakTime;
+                    mWeakFieldTimer = mFieldWeakTime;
                     info.mUnk90 = 0;
-                    atn::EffectManager::instance_->GroupClear(mUnk15C0, 0, 1);
+                    atn::EffectManager::instance_->GroupClear(mFieldEfps, 0, 1);
                     PlayFieldEfp(1);
                     if (atn::SoundManager::instance_ != 0) {
                         atn::SoundManager::instance_->mUnk34D8 = this;
@@ -362,7 +362,7 @@ void EnemyFieldMagician::Damaged(AttackInfo& info, int a) {
 
 void EnemyFieldMagician::DamagedSub(AttackInfo& info) {
     BattleCharaTask::DamagedSub(info);
-    if (mUnk1608 || mActionMode == 6) {
+    if (mFieldActive || mActionMode == 6) {
         if (mActionMode >= 6) {
             if (mActionMode == 7 && mCtrlMode == 6 && mUnk560 == 22) {
                 if (info.mUnk10.GetSquareLength() < 16.0f) {
@@ -377,17 +377,17 @@ void EnemyFieldMagician::DamagedSub(AttackInfo& info) {
             }
             mActionMode = 0;
         }
-        if (mUnk1608) {
-            atn::EffectManager::instance_->GroupClear(mUnk15C0, 0, 0);
+        if (mFieldActive) {
+            atn::EffectManager::instance_->GroupClear(mFieldEfps, 0, 0);
             PlayFieldEfp(2);
             atn::SE::Play(sFieldSounds[2], mPosition, 1.0f, 0, -1);
             StopFieldSound();
             SetFieldColli(false, false);
-            mUnk1608 = 0;
+            mFieldActive = 0;
             StartLocalFlag(mFieldBreakLocalFlag);
         }
     }
-    mUnk1618 = 1;
+    mWarpAfterDamage = 1;
 }
 
 bool EnemyFieldMagician::IsEnableKyoro() const {

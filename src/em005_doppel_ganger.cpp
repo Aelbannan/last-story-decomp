@@ -76,18 +76,18 @@ inline void Em005DoppelGanger::StartMotion(int motionNo, int a, float speed) {
 }
 
 inline void Em005DoppelGanger::PlayTargetEfp() {
-    if (mUnk14FC != 0) {
+    if (mCopyRobot != 0) {
         atn::eff::nbEffGroup(this, 100);
-        atn::EffectManager::instance_->PlayEfp(mUnk14E0, &mUnk14FC->mModel, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(mBs024aEfp, &mCopyRobot->mModel, 1.0f);
         atn::EffectManager::instance_->GroupSetFlag(this, 100, 0x10);
         atn::EffectManager::instance_->GroupSetFlag(this, 100, 8);
     }
 }
 
 inline void Em005DoppelGanger::ChangeState(int state) {
-    mUnk14BC = state;
+    mMirrorState = state;
     int visible = 1;
-    if (mUnk14BC == 0 || mUnk14BC == 2) {
+    if (mMirrorState == 0 || mMirrorState == 2) {
         visible = 0;
     }
     SetVisible(visible);
@@ -111,11 +111,10 @@ inline void Em005DoppelGanger::ControlMove() {
 }
 
 Em005DoppelGanger::Em005DoppelGanger(atn::Task* parent, const gs::NpcSetPoint* point)
-    : EnemyTask(parent, point->mCharaId), mUnk14B0(0), mUnk14B4(0), mUnk14B8(0), mUnk14BC(0), mUnk14C0(240),
-      mUnk14C4(0), mDstCopyRobotId(0), mUnk14FC(0), mSrcCopyCharaId(0), mUnk1504(0), mUnk1510(0), mUnk1514(0),
-      mUnk1518(0),
-      mUnk151C(1), mUnk1520(0), mUnk1524(4), mJumpPoint(0), mWarpPoint(0), mUnk1540(0), mUnk1544(0), mUnk1548(0),
-      mUnk154C(0), mDebugDisp(0) {
+    : EnemyTask(parent, point->mCharaId), mUnk14B0(0), mUnk14B4(0), mUnk14B8(0), mMirrorState(0), mNextActionTimer(240),
+      mUnk14C4(0), mDstCopyRobotId(0), mCopyRobot(0), mSrcCopyCharaId(0), mCopySource(0), mUnk1510(0), mUnk1514(0),
+      mUnk1518(0), mUnk151C(1), mUnk1520(0), mUnk1524(4), mJumpPoint(0), mWarpPoint(0), mMirrorAreaTimer(0),
+      mCopyRobotInAreaTimer(0), mUnk1548(0), mCopyRobotInArea(0), mDebugDisp(0) {
     mUnk12A5_40 = 1;
     mUnk12AA_80 = 1;
     Event::String path("database/chara/special/");
@@ -131,11 +130,11 @@ Em005DoppelGanger::Em005DoppelGanger(atn::Task* parent, const gs::NpcSetPoint* p
         }
     } while (csv.NextLine());
     Event::String fileName(path + name);
-    mUnk1508.VFunc01(fileName.c_str());
-    mUnk14E0.LoadRequest("/effect/ef_bs024a.efp");
-    mUnk14C8.LoadRequest("/effect/ef_cm007.efp");
-    mUnk14EC.LoadRequest("/effect/ef_bs038a.efp");
-    mUnk14D4.LoadRequest("/effect/ef_cm007.efp");
+    mParamFile.VFunc01(fileName.c_str());
+    mBs024aEfp.LoadRequest("/effect/ef_bs024a.efp");
+    mCm007Efp.LoadRequest("/effect/ef_cm007.efp");
+    mBs038aEfp.LoadRequest("/effect/ef_bs038a.efp");
+    mCm007Efp2.LoadRequest("/effect/ef_cm007.efp");
 }
 
 Em005DoppelGanger::~Em005DoppelGanger() {
@@ -145,8 +144,8 @@ Em005DoppelGanger::~Em005DoppelGanger() {
 }
 
 bool Em005DoppelGanger::Query() {
-    if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk1508.IsLoading() &&
-        !mUnk14C8.IsLoading() && !mUnk14E0.IsLoading() && !mUnk14EC.IsLoading() && !mUnk14D4.IsLoading()) {
+    if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mParamFile.IsLoading() &&
+        !mCm007Efp.IsLoading() && !mBs024aEfp.IsLoading() && !mBs038aEfp.IsLoading() && !mCm007Efp2.IsLoading()) {
         mStatus.mImmuneCondition |= 0x40;
         mStatus.mImmuneCondition |= 0x80;
         mStatus.mImmuneCondition |= 0x100;
@@ -156,8 +155,8 @@ bool Em005DoppelGanger::Query() {
         mStatus.mImmuneCondition |= 0x4000;
         mUnkC10 |= 2;
         const GameScene* scene = GameTask::instance_->GetScene();
-        if (mUnk1508.GetBuffer() != 0 && scene != 0) {
-            atn::Csv csv(mUnk1508.GetBuffer(), mUnk1508.GetSize());
+        if (mParamFile.GetBuffer() != 0 && scene != 0) {
+            atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
             do {
                 const char* cell = csv.GetNextCell();
                 if (strcmp(cell, "JumpPoint") == 0) {
@@ -173,22 +172,22 @@ bool Em005DoppelGanger::Query() {
                 } else if (strcmp(cell, "SrcCopyCharaId") == 0) {
                     mSrcCopyCharaId = ::atoi(csv.GetNextCell());
                     if (mSrcCopyCharaId < 0) {
-                        mUnk1504 = PlayerManager::instance_->GetCharaTop();
+                        mCopySource = PlayerManager::instance_->GetCharaTop();
                     } else {
-                        mUnk1504 = PlayerManager::instance_->FindByField58(mSrcCopyCharaId);
+                        mCopySource = PlayerManager::instance_->FindByField58(mSrcCopyCharaId);
                     }
                 } else if (strcmp(cell, "DstCopyRobotId") == 0) {
                     mDstCopyRobotId = ::atoi(csv.GetNextCell());
-                    mUnk14FC = static_cast<CopyRobotTask*>(EnemyManager::instance_->FindByField58(mDstCopyRobotId));
+                    mCopyRobot = static_cast<CopyRobotTask*>(EnemyManager::instance_->FindByField58(mDstCopyRobotId));
                 }
             } while (csv.NextLine());
         }
-        mUnk14FC->mUnk14B4 = mUnk1504;
+        mCopyRobot->mUnk14B4 = mCopySource;
         if (mUnk1438 != 0) {
             mUnk1438->SetTaskPause(0);
             mUnk1438->FreezeTask();
         }
-        switch (db::GetPlayerTypeFromCharaId(mUnk1504->mCharaId)) {
+        switch (db::GetPlayerTypeFromCharaId(mCopySource->mCharaId)) {
         case 1:
             mParam = db::GetCharaParam("ch2017_51");
             break;
@@ -223,7 +222,7 @@ void Em005DoppelGanger::LoopExecute() {
     if (mUnk151C != 0) {
         mUnk151C = 0;
         GameTask::Order()->SetGlobalFlag(217, 3, 0);
-        switch (db::GetPlayerTypeFromCharaId(mUnk1504->mCharaId)) {
+        switch (db::GetPlayerTypeFromCharaId(mCopySource->mCharaId)) {
         case 0:
         case 2:
         case 3:
@@ -245,59 +244,59 @@ void Em005DoppelGanger::LoopExecute() {
     if (GameTask::Order()->GetLocalFlag(201) == 1) {
         if (mJumpPoint != 0) {
             mPosition = mJumpPoint->mPosition;
-            mUnk1504->mPosition = mJumpPoint->mPosition;
+            mCopySource->mPosition = mJumpPoint->mPosition;
         }
         ChangeState(1);
         ResetAction(0);
-        fn_801644D4(mPosition, mUnk1504);
-        mUnk1504->StartOneMotion(473, 0, 0, -1.0f, -1.0f);
+        fn_801644D4(mPosition, mCopySource);
+        mCopySource->StartOneMotion(473, 0, 0, -1.0f, -1.0f);
     }
-    int wasInArea = mUnk154C;
+    int wasInArea = mCopyRobotInArea;
     mUnk1548 = 0;
-    mUnk154C = 0;
-    if (mUnk1540 > 0) {
-        mUnk1540--;
-        if (mUnk14FC != 0) {
-            if ((mUnk14FC->mPosition - mUnk1530).GetLength() < mUnk153C) {
-                mUnk1544++;
+    mCopyRobotInArea = 0;
+    if (mMirrorAreaTimer > 0) {
+        mMirrorAreaTimer--;
+        if (mCopyRobot != 0) {
+            if ((mCopyRobot->mPosition - mMirrorAreaCenter).GetLength() < mMirrorAreaRadius) {
+                mCopyRobotInAreaTimer++;
                 if (mStatus.GetHPRate() > 0.5f) {
                     mStatus.mHP -= 0.02f * mStatus.mBaseParam.mMaxHP / 30.0f;
                 }
-                if (mUnk154C == 0 && mUnk14FC != 0) {
-                    mUnk154C = 1;
+                if (mCopyRobotInArea == 0 && mCopyRobot != 0) {
+                    mCopyRobotInArea = 1;
                 }
                 mUnk1548 = 1;
             } else {
-                mUnk1544 = 0;
+                mCopyRobotInAreaTimer = 0;
                 mUnk1548 = 0;
             }
-            mUnk1544 = mUnk1544 < 0 ? 0 : mUnk1544;
+            mCopyRobotInAreaTimer = mCopyRobotInAreaTimer < 0 ? 0 : mCopyRobotInAreaTimer;
         }
-        if (mUnk1540 == 0) {
-            mUnk1544 = 0;
-            atn::EffectManager::GetInstance()->GroupClear(&mUnk1530, 0, 1);
+        if (mMirrorAreaTimer == 0) {
+            mCopyRobotInAreaTimer = 0;
+            atn::EffectManager::GetInstance()->GroupClear(&mMirrorAreaCenter, 0, 1);
         }
     }
-    if (mUnk154C != 0 && wasInArea == 0) {
-        SkillEffectManager::GetInstance()->fn_8059C8EC(mUnk14FC);
-        atn::EffectManager::GetInstance()->GroupSetFlag(mUnk14FC, 11, 0x10);
-        atn::EffectManager::GetInstance()->GroupSetFlag(mUnk14FC, 11, 8);
-    } else if (mUnk154C == 0 && wasInArea != 0) {
-        SkillEffectManager::GetInstance()->fn_8059C990(mUnk14FC);
+    if (mCopyRobotInArea != 0 && wasInArea == 0) {
+        SkillEffectManager::GetInstance()->fn_8059C8EC(mCopyRobot);
+        atn::EffectManager::GetInstance()->GroupSetFlag(mCopyRobot, 11, 0x10);
+        atn::EffectManager::GetInstance()->GroupSetFlag(mCopyRobot, 11, 8);
+    } else if (mCopyRobotInArea == 0 && wasInArea != 0) {
+        SkillEffectManager::GetInstance()->fn_8059C990(mCopyRobot);
     }
-    if (mUnk14BC == 0) {
+    if (mMirrorState == 0) {
         GameTask::Order()->SetGlobalFlag(905, 1, 0);
-        if (mUnk14FC != 0) {
-            mUnk14FC->fn_80179AD0(0x20, 1);
-            mUnk14FC->fn_80179AD0(0x10, 1);
-            mUnk14FC->fn_80179AD0(4, 1);
-            mUnk14FC->StopModelEfp(0);
-            mUnk14FC->mUnk14B8 = this;
+        if (mCopyRobot != 0) {
+            mCopyRobot->fn_80179AD0(0x20, 1);
+            mCopyRobot->fn_80179AD0(0x10, 1);
+            mCopyRobot->fn_80179AD0(4, 1);
+            mCopyRobot->StopModelEfp(0);
+            mCopyRobot->mUnk14B8 = this;
             if (mActionMode == 9 || mActionMode == 10 || mActionMode == 11 || mActionMode == 5 || mActionMode == 6 ||
                 mActionMode == 1) {
-                mUnk14FC->fn_801CCD00(1);
+                mCopyRobot->fn_801CCD00(1);
             } else {
-                mUnk14FC->fn_801CCD00(0);
+                mCopyRobot->fn_801CCD00(0);
             }
         }
         for (int i = 0; i < 32; i++) {
@@ -311,25 +310,26 @@ void Em005DoppelGanger::LoopExecute() {
             if (effect->mPosition.z > lbl_807C830C.z) {
                 const atn::EfpFile* efp = BattleEffSe::GetLoopEfp(effect->mSkill->mEffectId);
                 if (efp != 0) {
-                    atn::EffectManager::GetInstance()->GroupClear(&mUnk1530, 0, 1);
-                    mUnk1540 = 180;
-                    mUnk153C = 0.8f * effect->GetRadius();
-                    mUnk1530 = effect->mPosition;
-                    mUnk1530.z = GetMirrorZ(mUnk1530.z);
-                    if (mUnk1530.z + mUnk153C > lbl_807C830C.z) {
-                        mUnk1530.z = lbl_807C830C.z - mUnk153C;
+                    atn::EffectManager::GetInstance()->GroupClear(&mMirrorAreaCenter, 0, 1);
+                    mMirrorAreaTimer = 180;
+                    mMirrorAreaRadius = 0.8f * effect->GetRadius();
+                    mMirrorAreaCenter = effect->mPosition;
+                    mMirrorAreaCenter.z = GetMirrorZ(mMirrorAreaCenter.z);
+                    if (mMirrorAreaCenter.z + mMirrorAreaRadius > lbl_807C830C.z) {
+                        mMirrorAreaCenter.z = lbl_807C830C.z - mMirrorAreaRadius;
                     }
-                    if (mUnk14FC != 0 && (mUnk1530 - mUnk14FC->mPosition).GetLength() <= mUnk153C) {
+                    if (mCopyRobot != 0 && (mMirrorAreaCenter - mCopyRobot->mPosition).GetLength() <= mMirrorAreaRadius) {
                         if (lbl_807C8318.x > mPosition.x) {
-                            mUnk1530.x += mUnk153C;
+                            mMirrorAreaCenter.x += mMirrorAreaRadius;
                         } else {
-                            mUnk1530.x -= mUnk153C;
+                            mMirrorAreaCenter.x -= mMirrorAreaRadius;
                         }
                     }
-                    atn::eff::nbEffGroup(&mUnk1530, 0);
-                    atn::EffectManager::GetInstance()->PlayEfp(*efp, mUnk1530, atn::constant::VEC3_ZERO, mUnk153C / 15.0f);
-                    atn::EffectManager::GetInstance()->GroupSetFlag(&mUnk1530, 0, 0x10);
-                    atn::EffectManager::GetInstance()->GroupSetFlag(&mUnk1530, 0, 8);
+                    atn::eff::nbEffGroup(&mMirrorAreaCenter, 0);
+                    atn::EffectManager::GetInstance()->PlayEfp(*efp, mMirrorAreaCenter, atn::constant::VEC3_ZERO,
+                                                               mMirrorAreaRadius / 15.0f);
+                    atn::EffectManager::GetInstance()->GroupSetFlag(&mMirrorAreaCenter, 0, 0x10);
+                    atn::EffectManager::GetInstance()->GroupSetFlag(&mMirrorAreaCenter, 0, 8);
                     if (GameTask::Order()->GetLocalFlag(230) == 0) {
                         GameTask::Order()->SetLocalFlag(230, 1);
                     }
@@ -337,44 +337,44 @@ void Em005DoppelGanger::LoopExecute() {
             }
             effect->Finish();
         }
-    } else if (mUnk14BC == 1) {
-        atn::EffectManager::GetInstance()->GroupClear(&mUnk1530, 0, 0);
+    } else if (mMirrorState == 1) {
+        atn::EffectManager::GetInstance()->GroupClear(&mMirrorAreaCenter, 0, 0);
         GameTask::Order()->SetGlobalFlag(905, 0, 0);
-        mUnk1540 = 0;
-        if (mUnk14FC != 0 && mUnk14FC->IsVisible()) {
-            mUnk14FC->SetVisible(0);
+        mMirrorAreaTimer = 0;
+        if (mCopyRobot != 0 && mCopyRobot->IsVisible()) {
+            mCopyRobot->SetVisible(0);
         }
         if (mCtrlMode != 6 || (mUnk560 != 0x7C && mUnk560 != 0x7E && mUnk560 != 0x7B)) {
-            atn::EffectManager::GetInstance()->PlayEfp(mUnk14C8, &mModel, 1.0f);
+            atn::EffectManager::GetInstance()->PlayEfp(mCm007Efp, &mModel, 1.0f);
             atn::SE::Play("SE_EM005_010_1", mPosition, 1.0f, 0, -1);
             if (mWarpPoint != 0) {
                 mPosition = mWarpPoint->mPosition;
             }
             ChangeState(2);
         }
-    } else if (mUnk14BC == 2) {
+    } else if (mMirrorState == 2) {
         GameTask::Order()->SetGlobalFlag(906, 1, 0);
-        if (mUnk14FC != 0) {
+        if (mCopyRobot != 0) {
             if (mUnk1520 < mUnk1524) {
-                if (!mUnk14FC->IsVisible()) {
-                    mUnk14FC->SetVisible(1);
+                if (!mCopyRobot->IsVisible()) {
+                    mCopyRobot->SetVisible(1);
                 }
                 if (IsVisible()) {
                     SetVisible(0);
                 }
             } else {
-                if (mUnk14FC->IsVisible()) {
-                    mUnk14FC->SetVisible(0);
+                if (mCopyRobot->IsVisible()) {
+                    mCopyRobot->SetVisible(0);
                 }
                 if (!IsVisible()) {
                     SetVisible(1);
                 }
             }
-            mUnk14FC->mUnk14B8 = this;
-            mUnk14FC->fn_801CCD00(2);
-            mUnk14FC->fn_80179AD0(0x20, 0);
-            mUnk14FC->fn_80179AD0(0x10, 0);
-            mUnk14FC->fn_80179AD0(4, 0);
+            mCopyRobot->mUnk14B8 = this;
+            mCopyRobot->fn_801CCD00(2);
+            mCopyRobot->fn_80179AD0(0x20, 0);
+            mCopyRobot->fn_80179AD0(0x10, 0);
+            mCopyRobot->fn_80179AD0(4, 0);
             CharaStatus* status = PlayerManager::Order()->GetCharaTop()->GetStatus();
             if (!status->CheckCondition(2)) {
                 status->SetConditionWithTime(0x200000, 999999999, 1);
@@ -407,19 +407,19 @@ void Em005DoppelGanger::LoopExecute() {
                 mNextAction.mUnk00 = 0;
             }
         }
-    } else if (mUnk14BC == 3) {
-        if (mUnk14FC != 0) {
-            if (mUnk14FC->IsVisible()) {
-                mUnk14FC->SetVisible(0);
+    } else if (mMirrorState == 3) {
+        if (mCopyRobot != 0) {
+            if (mCopyRobot->IsVisible()) {
+                mCopyRobot->SetVisible(0);
             }
-            mUnk14FC->fn_801CCD00(3);
+            mCopyRobot->fn_801CCD00(3);
         }
     }
 
     mUnk14B8++;
     if (mAIData.mUnkC0 == 0) {
         SetControlMode(3);
-    } else if (GetUnk14BC() == 2 || GetUnk14BC() == 3) {
+    } else if (GetMirrorState() == 2 || GetMirrorState() == 3) {
         if (mActionMode == 8) {
             fn_80253C9C();
         } else {
@@ -474,8 +474,8 @@ void Em005DoppelGanger::LoopExecute() {
     }
     fn_8014C540();
     Update();
-    if ((GetUnk14BC() == 2 || GetUnk14BC() == 3) && mUnk14FC != 0) {
-        mColliCapsule.mShape = mUnk14FC->mColliCapsule.GetShape();
+    if ((GetMirrorState() == 2 || GetMirrorState() == 3) && mCopyRobot != 0) {
+        mColliCapsule.mShape = mCopyRobot->mColliCapsule.GetShape();
     }
 
     UpdateHate();
@@ -492,7 +492,7 @@ void Em005DoppelGanger::LoopExecute() {
         }
         lbl_8087F3D8 = 1;
     }
-    if (mUnk14BC != 0 && (mStatus.mCondition & 4) == 4 && GameTask::Order()->GetLocalFlag(235) == 0) {
+    if (mMirrorState != 0 && (mStatus.mCondition & 4) == 4 && GameTask::Order()->GetLocalFlag(235) == 0) {
         GameTask::Order()->SetLocalFlag(235, 1);
     }
 }
@@ -500,7 +500,7 @@ void Em005DoppelGanger::LoopExecute() {
 void Em005DoppelGanger::UpdateDamageSphere() {
     CharaTask::UpdateDamageSphere();
     if (mDamageSpheres.size() != 0) {
-        if (mUnk14BC == 0) {
+        if (mMirrorState == 0) {
             mDamageSpheres[0].mRadius = 5.0f;
             mDamageSpheres[0].mPosition += lbl_807C8300 * -3.0f;
         } else {
@@ -515,8 +515,8 @@ void Em005DoppelGanger::Draw() {
 }
 
 void Em005DoppelGanger::Damaged(AttackInfo& info, int a) {
-    if (mUnk14BC == 0) {
-        if (info.mAttacker == mUnk1504) {
+    if (mMirrorState == 0) {
+        if (info.mAttacker == mCopySource) {
             if (mActionMode == 11 || mActionMode == 10 || mActionMode == 6) {
                 if (info.mUnk10.GetSquareLength() > 0.0001f) {
                     info.mUnk10.Normalize();
@@ -542,7 +542,7 @@ void Em005DoppelGanger::Damaged(AttackInfo& info, int a) {
         } else {
             return;
         }
-    } else if (mUnk14BC == 2 && mActionMode == 8) {
+    } else if (mMirrorState == 2 && mActionMode == 8) {
         return;
     }
     fn_80151448(info);
@@ -550,14 +550,14 @@ void Em005DoppelGanger::Damaged(AttackInfo& info, int a) {
 }
 
 void Em005DoppelGanger::DamagedSub(AttackInfo& info) {
-    if (mUnk14BC == 0 && mCtrlMode == 6 && mUnk560 >= 0x14 && mUnk560 <= 0x17) {
+    if (mMirrorState == 0 && mCtrlMode == 6 && mUnk560 >= 0x14 && mUnk560 <= 0x17) {
         mActionMode = 10;
         mUnk14B4 = 0;
         mUnk14B8 = 0;
         mUnk590 = BattleTask::instance_->GetHitId();
     }
     if ((mStatus.mCondition & 0x20) == 0x20) {
-        if (mUnk14BC == 0) {
+        if (mMirrorState == 0) {
             mStatus.mHP = 1.0f;
             mStatus.ClearCondition(0x20);
         } else {
@@ -566,7 +566,7 @@ void Em005DoppelGanger::DamagedSub(AttackInfo& info) {
             StartMotion(330, 0, 1.0f);
             AddDefeatExp();
         }
-    } else if (mUnk14BC == 2 && mUnk560 >= 0x14 && mUnk560 <= 0x17) {
+    } else if (mMirrorState == 2 && mUnk560 >= 0x14 && mUnk560 <= 0x17) {
         mUnk1520++;
         if (mUnk1520 >= mUnk1524 && mNextAction.mUnk00 != 14) {
             NextActionCommand command(14);
@@ -582,7 +582,7 @@ void Em005DoppelGanger::DamagedSub(AttackInfo& info) {
 }
 
 void Em005DoppelGanger::SetDead() {
-    if (mUnk14BC == 0) {
+    if (mMirrorState == 0) {
         mStatus.mHP = 1.0f;
         mStatus.ClearCondition(0x20);
     } else {
@@ -618,8 +618,8 @@ void Em005DoppelGanger::ControlThrow() {
     } else if (fabsf(mModel.GetMotionFrame(0) - 58.0f) < FLT_EPSILON) {
         const db::Skill* skill = db::GetSkill(1750);
         atn::Vector3 position = mPosition;
-        if (mUnk14FC != 0) {
-            position = mUnk14FC->GetModel()->GetNodeMatrix("rightwepoint")->GetTranslation();
+        if (mCopyRobot != 0) {
+            position = mCopyRobot->GetModel()->GetNodeMatrix("rightwepoint")->GetTranslation();
             position.z = GetMirrorZ(position.z);
         }
         atn::Vector3 direction = atn::GetFront(mRotation);
@@ -628,9 +628,9 @@ void Em005DoppelGanger::ControlThrow() {
 }
 
 void Em005DoppelGanger::PlayTargetOutEfp() {
-    if (mUnk14FC != 0) {
+    if (mCopyRobot != 0) {
         atn::eff::nbEffGroup(0, 0);
-        atn::EffectManager::GetInstance()->PlayEfp(mUnk14EC, &mUnk14FC->mModel, 1.0f);
+        atn::EffectManager::GetInstance()->PlayEfp(mBs038aEfp, &mCopyRobot->mModel, 1.0f);
     }
 }
 
@@ -640,8 +640,8 @@ void Em005DoppelGanger::UpdateHate() {
         for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0; player = player->GetNext()) {
             int index = hate->GetCharaIndex(player);
             if (index >= 0) {
-                if (mUnk14BC == 0) {
-                    hate->mUnk128[index] = player == mUnk1504 ? 1.0f : 0.0f;
+                if (mMirrorState == 0) {
+                    hate->mUnk128[index] = player == mCopySource ? 1.0f : 0.0f;
                 } else {
                     hate->mUnk128[index] = 1.0f;
                 }
@@ -652,9 +652,9 @@ void Em005DoppelGanger::UpdateHate() {
 
 void Em005DoppelGanger::fn_80252E6C() {
     if (mUnk14C4 == 0) {
-        mUnk14C0--;
-        if (mUnk1548 == 0 && mUnk14C0 < 0) {
-            mUnk14C0 = 240;
+        mNextActionTimer--;
+        if (mUnk1548 == 0 && mNextActionTimer < 0) {
+            mNextActionTimer = 240;
             mUnk14C4 = 1;
             if (mUnk1518 != 0) {
                 mUnk1514 = 0;
@@ -680,11 +680,11 @@ void Em005DoppelGanger::fn_80252E6C() {
                     PlayTargetEfp();
                 }
             }
-        } else if (mUnk1540 > 0 && mUnk1544 > 30) {
+        } else if (mMirrorAreaTimer > 0 && mCopyRobotInAreaTimer > 30) {
             ChangeAction(11);
             StartMotion(331, 1, 1.0f);
-            mUnk1544 = 0;
-            mUnk1540 = mUnk1540 < 60 ? mUnk1540 : 60;
+            mCopyRobotInAreaTimer = 0;
+            mMirrorAreaTimer = mMirrorAreaTimer < 60 ? mMirrorAreaTimer : 60;
             if (GameTask::instance_->GetLocalFlag(231) == 0) {
                 GameTask::instance_->SetLocalFlag(231, 1);
             }
@@ -700,7 +700,7 @@ void Em005DoppelGanger::fn_802531F4() {
         ControlMove();
         if (mUnk560 == 0x7E) {
             if (fabsf(mModel.GetMotionFrame(0) - 43.0f) < FLT_EPSILON) {
-                atn::EffectManager::instance_->PlayEfp(mUnk14C8, &mModel, 1.0f);
+                atn::EffectManager::instance_->PlayEfp(mCm007Efp, &mModel, 1.0f);
                 atn::SE::Play("SE_EM005_010_1", mPosition, 1.0f, 0, -1);
             }
             if (fabsf(mModel.GetMotionFrame(0) - 55.0f) < FLT_EPSILON) {
@@ -712,10 +712,10 @@ void Em005DoppelGanger::fn_802531F4() {
         }
     } else {
         SetControlMode(3);
-        if (mUnk1504 != 0) {
-            mPosition = mUnk1504->mPosition;
+        if (mCopySource != 0) {
+            mPosition = mCopySource->mPosition;
             mPosition.z = GetMirrorZ(mPosition.z);
-            atn::Vector3 direction = atn::GetFront(mUnk1504->mRotation);
+            atn::Vector3 direction = atn::GetFront(mCopySource->mRotation);
             float angle = acos(-1.0f * direction.Dot(lbl_807C8300));
             if (direction.x < 0.0f) {
                 angle *= -1.0f;
@@ -733,7 +733,7 @@ void Em005DoppelGanger::vfunc58() {
             mUnk1434--;
             if (mUnk1434 == 29) {
                 atn::eff::nbEffGroup(0, 0);
-                atn::EffectManager::instance_->PlayEfp(mUnk14D4, &mModel, 1.0f);
+                atn::EffectManager::instance_->PlayEfp(mCm007Efp2, &mModel, 1.0f);
             }
         } else {
             mUnk12A6_80 = 1;
@@ -742,7 +742,7 @@ void Em005DoppelGanger::vfunc58() {
     } else {
         mUnk1434 = 30;
         if (fabsf(mModel.GetMotionFrame(0) - 40.0f) < FLT_EPSILON) {
-            atn::EffectManager::instance_->PlayEfp(mUnk14C8, &mModel, 1.0f);
+            atn::EffectManager::instance_->PlayEfp(mCm007Efp, &mModel, 1.0f);
             atn::SE::Play("SE_EM005_010_1", mPosition, 1.0f, 0, -1);
         }
         if (fabsf(mModel.GetMotionFrame(0) - 50.0f) < FLT_EPSILON) {
@@ -898,9 +898,9 @@ int ControlCall::VFunc01() {
 }
 
 // Removed by the linker. Reconstructed from the texts "em005_DoppelGanger" (0x80743BF4) and "DebugDisp" behind those of
-// LoopExecute, from the members mUnk1550 and mDebugDisp and from Em203GreaterDaemonRed::SetMindows; the name and body are not
+// LoopExecute, from the members mMindows and mDebugDisp and from Em203GreaterDaemonRed::SetMindows; the name and body are not
 // proven.
 void Em005DoppelGanger::SetMindows() {
-    atn::MindowsFolder* folder = mUnk1550.CreateFolder("em005_DoppelGanger");
+    atn::MindowsFolder* folder = mMindows.CreateFolder("em005_DoppelGanger");
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
 }

@@ -10,14 +10,16 @@ struct NpcSetPoint;
 
 // sizeof 0x1630 (operator new before 0x805A61A0). Constructor 0x802EC670, destructor 0x802EC950, vtable 0x80787568.
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class Em305VampireMp : public Em305Vampire {
 public:
     // What slot 66 sends and slot 67 receives. The type name is descriptive.
     struct VampireSyncState : SyncState {
-        short mWeakenType;   // +0x08
-        signed char mUnk0A;  // +0x0A, mUnk1540
-        signed char mUnk0B;  // +0x0B, mUnk14F8
-        int mUnk0C;          // +0x0C, mUnk1524
+        short mWeakenType;                 // +0x08
+        signed char mSilverArrowHitCount;  // +0x0A, mSilverArrowHitCount
+        signed char mVampireActionState;   // +0x0B, mActionState
+        int mWeakenTimer;                  // +0x0C, mWeakenTimer
     };
 
     Em305VampireMp(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -40,7 +42,7 @@ public:
     const db::Skill* mTackleSkills[3];   // +0x1608, "tackle_skill" line (0x802ED2E0)
     const db::Skill* mRollingSkills[3];  // +0x1614, "rolling_skill" line (0x802ED324)
     const db::Skill* mShineSkills[3];    // +0x1620, "shine_skill" line (0x802ED368)
-    int mUnk162C;                        // +0x162C, timer, the enemy is slower while it runs (0x802ED560)
+    int mSlowTimer;                      // +0x162C, timer, the enemy is slower while it runs (0x802ED560)
 };
 
 #endif  // EM305VAMPIREMP_H

@@ -31,7 +31,7 @@
 #include "gs/NpcSetPoint.h"
 
 inline void Em301LShade::SetAction(int mode) {
-    mUnk14E8 = 0;
+    mActionTimer = 0;
     mUnk590 = BattleTask::instance_->GetHitId();
     mActionMode = mode;
     SetControlMode(3);
@@ -64,7 +64,7 @@ inline float Em301LShade::GetNearPlayerRate() const {
 
 inline void Em301LShade::StartShades() {
     atn::eff::nbEffGroup(this, 11);
-    atn::EffectManager::instance_->PlayEfp(mUnk1548, &mModel, 1.0f);
+    atn::EffectManager::instance_->PlayEfp(mSk012aEfp, &mModel, 1.0f);
     SetAction(8);
     StartMotion(0x142, 0);
     GameTask::instance_->SetLocalFlag(50, 2);
@@ -73,21 +73,21 @@ inline void Em301LShade::StartShades() {
 
 inline void Em301LShade::StartDisappear() {
     atn::eff::nbEffGroup(this, 21);
-    atn::EffectManager::instance_->PlayEfp(mUnk15D8, &mModel, 1.0f);
+    atn::EffectManager::instance_->PlayEfp(mUc020aEfp, &mModel, 1.0f);
     SetAction(7);
 }
 
 inline void Em301LShade::StartAbsorb() {
     if (fn_802D6004()) {
         atn::eff::nbEffGroup(this, 13);
-        atn::EffectManager::instance_->PlayEfp(mUnk1588, &mModel, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(mSk013aEfp, &mModel, 1.0f);
         SetAction(9);
         StartMotion(0x33, 1);
         GameTask::instance_->SetLocalFlag(50, 3);
     }
-    mUnk14E0 = 1;
-    mUnk14E4 = 0;
-    mUnk1500 = 0;
+    mBattleState = 1;
+    mBattleStateTimer = 0;
+    mSinceAttackTimer = 0;
 }
 
 inline void Em301LShade::UpdateSwing() {
@@ -124,36 +124,36 @@ inline void Em301LShade::UpdateWait() {
 Em301LShade::Em301LShade(atn::Task* parent, const gs::NpcSetPoint* point)
     : SpecialEnemyBase(parent, point),
       mBigShade(0),
-      mUnk14D8(0),
+      mAppearPointIndex(0),
       mUnk14DC(0),
-      mUnk14E0(1),
-      mUnk14E4(0),
-      mUnk14E8(0),
-      mUnk14EC(0),
+      mBattleState(1),
+      mBattleStateTimer(0),
+      mActionTimer(0),
+      mDamagedCount(0),
       mDamagedCountMax(10),
       mUnk14F4(0),
       mUnk14F8(900),
-      mUnk14FC(0),
-      mUnk1500(0),
+      mAttackCount(0),
+      mSinceAttackTimer(0),
       mUnk1504(0),
-      mUnk1508(0),
+      mEndBattleState(0),
       mUnk150C(0),
       mUnk152C(1),
       mSwingSkillId(1105),
       mShadesSkillId(1104),
       mUnk1538(0),
-      mUnk1560(0),
+      mAbsorbCount(0),
       mAbsorbRate(0.5f),
       mAbsorbSubtractRate(0.1f),
       mAbsorbMinRate(0.05f),
-      mUnk1570(0.0f, 0.0f, 0.0f),
+      mAbsorbHeadPosition(0.0f, 0.0f, 0.0f),
       mDeadType(0),
       mDeadCamera(2.0f, 45.0f, 33.0f),
-      mUnk15C8(0),
-      mUnk15E8(0),
+      mHidden(0),
+      mVulnerableTimer(0),
       mUnk15EC(0),
-      mUnk1620(0),
-      mUnk1624(1),
+      mTarget(0),
+      mFirstReinforce(1),
       mFirstAppearNumber(0),
       mUnk16AC(0) {
     mUnk12A5_40 = 1;
@@ -171,35 +171,35 @@ Em301LShade::Em301LShade(atn::Task* parent, const gs::NpcSetPoint* point)
         }
     } while (csv.NextLine());
     Event::String fileName(path + name);
-    mUnk1650.VFunc01(fileName.c_str());
-    mUnk1514.LoadRequest("/effect/ef_sk006a.efp");
-    mUnk1520.LoadRequest("/effect/ef_sk006c.efp");
-    mUnk1548.LoadRequest("/effect/ef_sk012a.efp");
-    mUnk1554.LoadRequest("/effect/ef_sk012c.efp");
-    mUnk157C.LoadRequest("/effect/ef_mb001b.eff");
-    mUnk1588.LoadRequest("/effect/ef_sk013a.efp");
-    mUnk1594.LoadRequest("/effect/ef_sk013d.efp");
-    mUnk15A0.LoadRequest("/effect/ef_sk013c.efp");
-    mUnk15CC.LoadRequest("/effect/ef_uc020d.efp");
-    mUnk15D8.LoadRequest("/effect/ef_uc020a.efp");
-    mUnk1608.LoadRequest("/effect/ef_uc015.efp");
-    mUnk1614.LoadRequest("ef_bd013.efp");
+    mParamFile.VFunc01(fileName.c_str());
+    mSk006aEfp.LoadRequest("/effect/ef_sk006a.efp");
+    mSk006cEfp.LoadRequest("/effect/ef_sk006c.efp");
+    mSk012aEfp.LoadRequest("/effect/ef_sk012a.efp");
+    mSk012cEfp.LoadRequest("/effect/ef_sk012c.efp");
+    mMb001bEff.LoadRequest("/effect/ef_mb001b.eff");
+    mSk013aEfp.LoadRequest("/effect/ef_sk013a.efp");
+    mSk013dEfp.LoadRequest("/effect/ef_sk013d.efp");
+    mSk013cEfp.LoadRequest("/effect/ef_sk013c.efp");
+    mUc020dEfp.LoadRequest("/effect/ef_uc020d.efp");
+    mUc020aEfp.LoadRequest("/effect/ef_uc020a.efp");
+    mUc015Efp.LoadRequest("/effect/ef_uc015.efp");
+    mBd013Efp.LoadRequest("ef_bd013.efp");
     mUnk15F0[0].LoadRequest("ef_uc063.efp");
     mUnk15F0[1].LoadRequest("ef_uc064.efp");
-    mUnk15AC.clear();
+    mAbsorbCharas.clear();
     mAppearPoint.clear();
     mReinforcePoint.clear();
     mReinforceChara.clear();
 }
 
 bool Em301LShade::Query() {
-    if (!(IsLoading() || mUnk1514.IsLoading() || mUnk1520.IsLoading() || mUnk1548.IsLoading() ||
-          mUnk1554.IsLoading() || mUnk157C.IsLoading() || mUnk1588.IsLoading() || mUnk1594.IsLoading() ||
-          mUnk15A0.IsLoading() || mUnk15CC.IsLoading() || mUnk15D8.IsLoading() || mUnk1608.IsLoading() ||
-          mUnk1614.IsLoading() || mUnk15F0[0].IsLoading() || mUnk15F0[1].IsLoading() || mUnk1650.IsLoading())) {
-        if (mUnk1650.GetBuffer() != 0 && GameTask::Order() != 0 && GameTask::Order()->GetScene() != 0) {
-            unsigned int size = mUnk1650.GetSize();
-            atn::Csv csv(mUnk1650.GetBuffer(), size);
+    if (!(IsLoading() || mSk006aEfp.IsLoading() || mSk006cEfp.IsLoading() || mSk012aEfp.IsLoading() ||
+          mSk012cEfp.IsLoading() || mMb001bEff.IsLoading() || mSk013aEfp.IsLoading() || mSk013dEfp.IsLoading() ||
+          mSk013cEfp.IsLoading() || mUc020dEfp.IsLoading() || mUc020aEfp.IsLoading() || mUc015Efp.IsLoading() ||
+          mBd013Efp.IsLoading() || mUnk15F0[0].IsLoading() || mUnk15F0[1].IsLoading() || mParamFile.IsLoading())) {
+        if (mParamFile.GetBuffer() != 0 && GameTask::Order() != 0 && GameTask::Order()->GetScene() != 0) {
+            unsigned int size = mParamFile.GetSize();
+            atn::Csv csv(mParamFile.GetBuffer(), size);
             do {
                 const char* cell = csv.GetNextCell();
                 if (strcmp(cell, "appear_point") == 0) {
@@ -244,7 +244,7 @@ bool Em301LShade::Query() {
                 } else if (strcmp(cell, "damaged_count_max") == 0) {
                     mDamagedCountMax = atn::atoi(csv.GetNextCell());
                 } else if (strcmp(cell, "head_objectlock_notify_flag") == 0) {
-                    ReadEventFlag(mHeadPoint.mUnk14, csv);
+                    ReadEventFlag(mHeadPoint.mAimFlag, csv);
                 } else if (strcmp(cell, "disappear_notify_flag") == 0) {
                     ReadEventFlag(mDisappearNotifyFlag, csv);
                 } else if (strcmp(cell, "hit_magic_notify_flag") == 0) {
@@ -274,12 +274,12 @@ bool Em301LShade::Query() {
         mStatus.mImmuneCondition |= 0x3800000;
         mStatus.mImmuneCondition |= 0x4;
         mStatus.mImmuneCondition |= 0x80000;
-        if (mHeadPoint.mUnk14.fn_802D0B6C()) {
+        if (mHeadPoint.mAimFlag.fn_802D0B6C()) {
             mHeadPoint.mMatrix = mModel.GetNodeMatrix("head");
             mHeadPoint.mRadius = 5.0f;
             mHeadPoint.mEnable = true;
         }
-        mUnk14D8 = mFirstAppearNumber;
+        mAppearPointIndex = mFirstAppearNumber;
         return true;
     }
     return false;
@@ -287,28 +287,28 @@ bool Em301LShade::Query() {
 
 void Em301LShade::LoopExecute() {
     if (mActionMode != 8) {
-        mUnk1620 = mAIData.mTarget;
+        mTarget = mAIData.mTarget;
     }
     if (mAIData.mUnkC0 == 0 || mAIData.mTarget == 0) {
         SetControlMode(3);
-        mUnk14E8++;
+        mActionTimer++;
         if (mActionMode == 7) {
             fn_802D4238();
         }
-        if (mActionMode == 0 && mUnk14E0 == 3) {
+        if (mActionMode == 0 && mBattleState == 3) {
             fn_802D3370();
         }
     } else {
-        mUnk14E8++;
+        mActionTimer++;
         switch (mActionMode) {
         case 6:
-            if (mUnk14E8 == 60) {
+            if (mActionTimer == 60) {
                 PlayModelEfp();
-                mUnk15E8 = 0;
+                mVulnerableTimer = 0;
                 mUnk15EC = 0;
-                mUnk15C8 = 0;
+                mHidden = 0;
             }
-            if (mUnk14E8 > 90) {
+            if (mActionTimer > 90) {
                 SetAction(0);
             }
             break;
@@ -338,27 +338,27 @@ void Em301LShade::LoopExecute() {
             break;
         }
     }
-    if (mBigShade != 0 && mUnk1620 != 0) {
+    if (mBigShade != 0 && mTarget != 0) {
         MapTask* map = GameTask::instance_->GetCurrentMap();
         if (map != 0) {
-            int level = mUnk14E0 == 3 ? 0 : 1;
+            int level = mBattleState == 3 ? 0 : 1;
             if (level != map->GetUnk0E0()) {
                 map->SetCameraLevel(level, 20, -1, 0);
                 map->mUnk0E8 = level;
             }
         }
     }
-    mUnk1500++;
+    mSinceAttackTimer++;
     if (IsWeak()) {
-        mUnk15E8--;
+        mVulnerableTimer--;
         mUnk15EC--;
-        mUnk15EC = MIN(mUnk15EC, mUnk15E8);
-        if (mUnk15E8 <= 0) {
+        mUnk15EC = MIN(mUnk15EC, mVulnerableTimer);
+        if (mVulnerableTimer <= 0) {
             atn::EffectManager::instance_->GroupClear(&mUnk15F0[mUnk15E4], 0, 1);
             PlayModelEfp();
         }
         if (mUnk15EC <= 0) {
-            mUnk1508 = 1;
+            mEndBattleState = 1;
         }
         // The color of the body moves to that of the magic: type 0 is red, type 1 green.
         atn::Color color = atn::Color(mModel.FindMaterial("em301_inner")->GetUnk18());
@@ -402,19 +402,19 @@ void Em301LShade::LoopExecute() {
         if (mActionMode != 6 && mActionMode != 7 && mActionMode != 9) {
             mUnk14F4++;
             if (mUnk14F4 >= mUnk14F8) {
-                mUnk1508 = 1;
+                mEndBattleState = 1;
             }
         }
     }
-    if (mUnk14D8 == -1) {
+    if (mAppearPointIndex == -1) {
         mPosition = atn::constant::VEC3_ZERO;
         mPosition.y -= 10000.0f;
     } else {
-        mPosition = mAppearPoint[mUnk14D8]->mPosition;
+        mPosition = mAppearPoint[mAppearPointIndex]->mPosition;
     }
     mPosition.y -= 13.0f * mScale.x;
-    if (mUnk1620 != 0) {
-        atn::Vector3 direction = mUnk1620->mPosition - mPosition;
+    if (mTarget != 0) {
+        atn::Vector3 direction = mTarget->mPosition - mPosition;
         direction.y = 0.0f;
         direction.Normalize();
         atn::DirectionToRotation(direction);
@@ -442,14 +442,14 @@ void Em301LShade::LoopExecute() {
         }
     }
     if (fn_805A4A58(mHeadPoint)) {
-        SetEventFlag(mHeadPoint.mUnk14, 1);
+        SetEventFlag(mHeadPoint.mAimFlag, 1);
         mHeadPoint.mEnable = false;
     }
     mUnk150C--;
 }
 
 void Em301LShade::Draw() {
-    if (mUnk15C8 == 0) {
+    if (mHidden == 0) {
         DrawRegister();
     }
 }
@@ -460,7 +460,7 @@ void Em301LShade::Damaged(AttackInfo& info, int a) {
         DamagedSub(info);
         return;
     }
-    if (mUnk14E0 != 1 || mActionMode == 9 || mActionMode == 6 || mActionMode == 7 || mActionMode == 12) {
+    if (mBattleState != 1 || mActionMode == 9 || mActionMode == 6 || mActionMode == 7 || mActionMode == 12) {
         info.mUnk64.mAmount = 0;
         info.mUnk90 = 1;
         info.mUnk84 = 2;
@@ -468,34 +468,34 @@ void Em301LShade::Damaged(AttackInfo& info, int a) {
         return;
     }
     if (info.mSkill->mAttributes[0] > 0.0f) {
-        if (mUnk15E8 <= 0) {
+        if (mVulnerableTimer <= 0) {
             mUnk15E4 = 0;
             StopModelEfp(1);
             atn::EffectManager::instance_->GroupClear(mUnk15F0, 0, 1);
             atn::eff::nbEffGroup(mUnk15F0, 0);
             atn::EffectManager::instance_->PlayEfp(mUnk15F0[mUnk15E4], &mModel, 1.0f);
             mUnk15EC = 300;
-            if (mHitMagicNotifyFlag.mUnk00 >= 0 && GetEventFlag(mHitMagicNotifyFlag) == 0) {
+            if (mHitMagicNotifyFlag.mType >= 0 && GetEventFlag(mHitMagicNotifyFlag) == 0) {
                 SetEventFlag(mHitMagicNotifyFlag, 1);
             }
         }
-        mUnk15E8 = 450;
+        mVulnerableTimer = 450;
     } else if (info.mSkill->mAttributes[3] > 0.0f) {
-        if (mUnk15E8 <= 0) {
+        if (mVulnerableTimer <= 0) {
             mUnk15E4 = 1;
             StopModelEfp(1);
             atn::EffectManager::instance_->GroupClear(mUnk15F0, 0, 1);
             atn::eff::nbEffGroup(mUnk15F0, 0);
             atn::EffectManager::instance_->PlayEfp(mUnk15F0[mUnk15E4], &mModel, 1.0f);
             mUnk15EC = 300;
-            if (mHitMagicNotifyFlag.mUnk00 >= 0 && GetEventFlag(mHitMagicNotifyFlag) == 0) {
+            if (mHitMagicNotifyFlag.mType >= 0 && GetEventFlag(mHitMagicNotifyFlag) == 0) {
                 SetEventFlag(mHitMagicNotifyFlag, 1);
             }
         }
-        mUnk15E8 = 450;
+        mVulnerableTimer = 450;
     }
     int isHit = 0;
-    if (mUnk15E8 > 0) {
+    if (mVulnerableTimer > 0) {
         isHit = 1;
         if (GameTask::instance_->GetCurrentMap()->GetMapId() == 3 && info.mSkill->mType == 0 &&
             GameTask::instance_->GetLocalFlag(110) == 0) {
@@ -522,7 +522,7 @@ void Em301LShade::Damaged(AttackInfo& info, int a) {
         info.mUnk90 = 1;
         info.mUnk84 = 2;
         info.mUnk8C = 0;
-        if (mAttackMissNotifyFlag.mUnk00 >= 0 && GetEventFlag(mAttackMissNotifyFlag) == 0) {
+        if (mAttackMissNotifyFlag.mType >= 0 && GetEventFlag(mAttackMissNotifyFlag) == 0) {
             SetEventFlag(mAttackMissNotifyFlag, 1);
         }
     } else {
@@ -539,7 +539,7 @@ void Em301LShade::Damaged(AttackInfo& info, int a) {
 }
 
 void Em301LShade::DamagedSub(AttackInfo& info) {
-    mUnk14EC++;
+    mDamagedCount++;
     if (IsUnkI()) {
         fn_802D57B8();
     }
@@ -586,12 +586,12 @@ atn::Vector3 Em301LShade::GetTargetPosition(int a) const {
 
 void Em301LShade::fn_802D3370() {
     if (mUnk14DC == 0) {
-        switch (mUnk14E0) {
+        switch (mBattleState) {
         case 0:
-            if (mUnk14E4 == 0) {
+            if (mBattleStateTimer == 0) {
                 fn_802D5674(mFirstAppearNumber);
             }
-            if (mUnk14E4 == 1) {
+            if (mBattleStateTimer == 1) {
                 StartAbsorb();
                 return;
             }
@@ -602,17 +602,17 @@ void Em301LShade::fn_802D3370() {
             }
             break;
         case 2:
-            if (mUnk14E4 == 0) {
+            if (mBattleStateTimer == 0) {
                 mUnk1510 = 0;
                 SetAction(12);
                 mModel.ClearMotion(0, 0.0f);
                 StartMotion(0x14A, 0);
-                mUnk15E8 = 0;
+                mVulnerableTimer = 0;
                 mUnk15EC = 0;
             }
-            if (mUnk14E4 == 1) {
-                mUnk14E0 = 3;
-                mUnk14E4 = 0;
+            if (mBattleStateTimer == 1) {
+                mBattleState = 3;
+                mBattleStateTimer = 0;
                 return;
             }
             break;
@@ -624,12 +624,12 @@ void Em301LShade::fn_802D3370() {
             break;
         }
     } else if (mUnk14DC == 1) {
-        switch (mUnk14E0) {
+        switch (mBattleState) {
         case 0:
-            if (mUnk14E4 == 0) {
+            if (mBattleStateTimer == 0) {
                 fn_802D5674(rand() % mAppearPoint.size());
             }
-            if (mUnk14E4 == 1) {
+            if (mBattleStateTimer == 1) {
                 StartAbsorb();
                 return;
             }
@@ -640,17 +640,17 @@ void Em301LShade::fn_802D3370() {
             }
             break;
         case 2:
-            if (mUnk14E4 == 0) {
+            if (mBattleStateTimer == 0) {
                 mUnk1510 = 3;
                 SetAction(12);
                 mModel.ClearMotion(0, 0.0f);
                 StartMotion(0x14A, 0);
-                mUnk15E8 = 0;
+                mVulnerableTimer = 0;
                 mUnk15EC = 0;
             }
-            if (mUnk14E4 == 1) {
-                mUnk14E0 = 3;
-                mUnk14E4 = 0;
+            if (mBattleStateTimer == 1) {
+                mBattleState = 3;
+                mBattleStateTimer = 0;
                 return;
             }
             break;
@@ -662,12 +662,12 @@ void Em301LShade::fn_802D3370() {
             break;
         }
     } else if (mUnk14DC == 2) {
-        switch (mUnk14E0) {
+        switch (mBattleState) {
         case 0:
-            if (mUnk14E4 == 0) {
+            if (mBattleStateTimer == 0) {
                 fn_802D5674(mFirstAppearNumber);
             }
-            if (mUnk14E4 == 1) {
+            if (mBattleStateTimer == 1) {
                 StartAbsorb();
                 return;
             }
@@ -678,17 +678,17 @@ void Em301LShade::fn_802D3370() {
             }
             break;
         case 2:
-            if (mUnk14E4 == 0) {
+            if (mBattleStateTimer == 0) {
                 mUnk1510 = 1;
                 SetAction(12);
                 mModel.ClearMotion(0, 0.0f);
                 StartMotion(0x14A, 0);
-                mUnk15E8 = 0;
+                mVulnerableTimer = 0;
                 mUnk15EC = 0;
             }
-            if (mUnk14E4 == 1) {
-                mUnk14E0 = 3;
-                mUnk14E4 = 0;
+            if (mBattleStateTimer == 1) {
+                mBattleState = 3;
+                mBattleStateTimer = 0;
                 return;
             }
             break;
@@ -700,12 +700,12 @@ void Em301LShade::fn_802D3370() {
             break;
         }
     } else if (mUnk14DC == 3) {
-        switch (mUnk14E0) {
+        switch (mBattleState) {
         case 0:
-            if (mUnk14E4 == 0) {
+            if (mBattleStateTimer == 0) {
                 fn_802D5674(rand() % mAppearPoint.size());
             }
-            if (mUnk14E4 == 1) {
+            if (mBattleStateTimer == 1) {
                 StartAbsorb();
                 return;
             }
@@ -716,17 +716,17 @@ void Em301LShade::fn_802D3370() {
             }
             break;
         case 2:
-            if (mUnk14E4 == 0) {
+            if (mBattleStateTimer == 0) {
                 mUnk1510 = 1;
                 SetAction(12);
                 mModel.ClearMotion(0, 0.0f);
                 StartMotion(0x14A, 0);
-                mUnk15E8 = 0;
+                mVulnerableTimer = 0;
                 mUnk15EC = 0;
             }
-            if (mUnk14E4 == 1) {
-                mUnk14E0 = 3;
-                mUnk14E4 = 0;
+            if (mBattleStateTimer == 1) {
+                mBattleState = 3;
+                mBattleStateTimer = 0;
                 return;
             }
             break;
@@ -738,26 +738,26 @@ void Em301LShade::fn_802D3370() {
             break;
         }
     }
-    mUnk14E4++;
+    mBattleStateTimer++;
 }
 
 int Em301LShade::fn_802D3C74() {
-    if (mUnk14E4 == 0) {
-        mUnk14EC = 0;
+    if (mBattleStateTimer == 0) {
+        mDamagedCount = 0;
     }
-    if (mUnk14EC > mDamagedCountMax || mUnk1508 != 0) {
-        mUnk14EC = 0;
-        mUnk14E0 = 2;
-        mUnk14E4 = 0;
+    if (mDamagedCount > mDamagedCountMax || mEndBattleState != 0) {
+        mDamagedCount = 0;
+        mBattleState = 2;
+        mBattleStateTimer = 0;
         mUnk14F4 = 0;
         return 0;
     }
-    if (mUnk1500 > 0) {
-        if (mUnk14FC >= 2) {
+    if (mSinceAttackTimer > 0) {
+        if (mAttackCount >= 2) {
             SetAction(11);
             mModel.ClearMotion(0, 0.0f);
             StartMotion(0x153, 0);
-            mUnk14FC = 0;
+            mAttackCount = 0;
         } else {
             if (GetNearPlayerRate() >= 0.4f) {
                 SetAction(10);
@@ -771,9 +771,9 @@ int Em301LShade::fn_802D3C74() {
             } else {
                 StartShades();
             }
-            mUnk14FC++;
+            mAttackCount++;
         }
-        mUnk1500 = 0;
+        mSinceAttackTimer = 0;
     }
     return 1;
 }
@@ -791,7 +791,7 @@ int Em301LShade::fn_802D404C() {
     }
     mAIData.mUnkC0 = 0;
     mUnk54C |= 0x2000;
-    if (mUnk14E4 == 0) {
+    if (mBattleStateTimer == 0) {
         StartDisappear();
         wchar_t text[256];
         memset(text, 0, sizeof(text));
@@ -799,21 +799,21 @@ int Em301LShade::fn_802D404C() {
         atn::swprintf(text, format, mUnk60->mName);
         BattleTask::instance_->AddLogMessage(text);
     }
-    if (mUnk14E4 < 390 && fn_802D7058()) {
-        mUnk14E4 = 390;
+    if (mBattleStateTimer < 390 && fn_802D7058()) {
+        mBattleStateTimer = 390;
     }
-    if (mUnk14E4 > 450) {
+    if (mBattleStateTimer > 450) {
         mAIData.mUnkC0 = 1;
         mUnk54C &= ~0x2000;
-        mUnk14E0 = 0;
-        mUnk14E4 = 0;
+        mBattleState = 0;
+        mBattleStateTimer = 0;
         return 0;
     }
     return 1;
 }
 
 void Em301LShade::fn_802D4238() {
-    if (mUnk14E8 == 30) {
+    if (mActionTimer == 30) {
         StopModelEfp(1);
         atn::EffectManager::instance_->GroupClear(mUnk15F0, 0, 1);
         for (int i = 0; i < 32; i++) {
@@ -822,12 +822,12 @@ void Em301LShade::fn_802D4238() {
                 effect->Finish();
             }
         }
-        mUnk15C8 = 1;
+        mHidden = 1;
     }
-    if (mUnk14E8 > 60) {
-        mUnk14D8 = -1;
+    if (mActionTimer > 60) {
+        mAppearPointIndex = -1;
         SetAction(0);
-        if (mDisappearNotifyFlag.mUnk00 >= 0) {
+        if (mDisappearNotifyFlag.mType >= 0) {
             SetEventFlag(mDisappearNotifyFlag, 1);
         }
     }
@@ -840,58 +840,58 @@ void Em301LShade::fn_802D4378() {
     }
     wchar_t text[256];
     memset(text, 0, sizeof(text));
-    if (mUnk14E8 == 15) {
-        mUnk153C = mUnk1620->mPosition;
-        mUnk153C.y += 1.0f;
-        atn::Vector3 end = mUnk153C;
+    if (mActionTimer == 15) {
+        mAttackPosition = mTarget->mPosition;
+        mAttackPosition.y += 1.0f;
+        atn::Vector3 end = mAttackPosition;
         end.y -= 100.0f;
         atn::ColliEntry entry;
-        if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, mUnk153C, end, 0x80000000, 0, 0)) {
-            mUnk153C = entry.mPosition;
+        if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, mAttackPosition, end, 0x80000000, 0, 0)) {
+            mAttackPosition = entry.mPosition;
         }
-        mUnk153C += mUnk1620->GetFront();
+        mAttackPosition += mTarget->GetFront();
         atn::eff::nbEffGroup(this, 10);
-        atn::EffectManager::instance_->PlayEfp(mUnk1554, mUnk153C, atn::constant::VEC3_ZERO, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(mSk012cEfp, mAttackPosition, atn::constant::VEC3_ZERO, 1.0f);
     }
-    if (mUnk14E8 == 65) {
-        BattleTask::instance_->Explode(this, skill, mUnk590, mUnk153C, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+    if (mActionTimer == 65) {
+        BattleTask::instance_->Explode(this, skill, mUnk590, mAttackPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
         const wchar_t* format = lbl_8087F1E4->GetText(138);
         atn::swprintf(text, format, mUnk60->mName);
         BattleTask::instance_->AddLogMessage(text);
-        atn::SE::Play("SE_EM301_002", mUnk153C, 1.0f, 0, -1);
+        atn::SE::Play("SE_EM301_002", mAttackPosition, 1.0f, 0, -1);
     }
 }
 
 void Em301LShade::fn_802D4628() {
-    if (mUnk14E8 == 10) {
-        mUnk1570 = GetModel()->GetNodeMatrix("head")->GetTranslation();
+    if (mActionTimer == 10) {
+        mAbsorbHeadPosition = GetModel()->GetNodeMatrix("head")->GetTranslation();
         atn::eff::nbEffGroup(this, 12);
-        for (unsigned int i = 0; i < mUnk15AC.size(); i++) {
-            mUnk15AC[i].mUnk10 = mUnk15AC[i].mUnk00->GetModel()->GetNodeMatrix("hips")->GetTranslation();
-            mUnk15AC[i].mUnk04 = mUnk15AC[i].mUnk10;
-            atn::EffectManager::instance_->PlayEx(&mUnk157C, -1, 6, &mUnk15AC[i].mUnk04, 0, 0, 1.0f, 0, 0, -1, 1);
-            atn::EffectManager::instance_->PlayEfp(mUnk15A0, &mUnk15AC[i].mUnk00->mModel, 1.0f);
+        for (unsigned int i = 0; i < mAbsorbCharas.size(); i++) {
+            mAbsorbCharas[i].mStartPosition = mAbsorbCharas[i].mChara->GetModel()->GetNodeMatrix("hips")->GetTranslation();
+            mAbsorbCharas[i].mPosition = mAbsorbCharas[i].mStartPosition;
+            atn::EffectManager::instance_->PlayEx(&mMb001bEff, -1, 6, &mAbsorbCharas[i].mPosition, 0, 0, 1.0f, 0, 0, -1, 1);
+            atn::EffectManager::instance_->PlayEfp(mSk013cEfp, &mAbsorbCharas[i].mChara->mModel, 1.0f);
         }
     }
-    if (mUnk14E8 == 25) {
+    if (mActionTimer == 25) {
         atn::eff::nbEffGroup(this, 15);
-        atn::EffectManager::instance_->PlayEfp(mUnk1594, &mModel, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(mSk013dEfp, &mModel, 1.0f);
     }
-    if (GetUnk14E8() > 20 && GetUnk14E8() <= 90) {
-        float rate = (GetUnk14E8() - 20) / 70.0f;
-            for (unsigned int i = 0; i < mUnk15AC.size(); i++) {
-                mUnk15AC[i].mUnk04 = mUnk1570 * (rate * rate) + mUnk15AC[i].mUnk10 * (1.0f - rate * rate);
-                mUnk15AC[i].mUnk04.y = mUnk1570.y * rate + (1.0f - rate) * mUnk15AC[i].mUnk10.y;
+    if (GetActionTimer() > 20 && GetActionTimer() <= 90) {
+        float rate = (GetActionTimer() - 20) / 70.0f;
+            for (unsigned int i = 0; i < mAbsorbCharas.size(); i++) {
+                mAbsorbCharas[i].mPosition = mAbsorbHeadPosition * (rate * rate) + mAbsorbCharas[i].mStartPosition * (1.0f - rate * rate);
+                mAbsorbCharas[i].mPosition.y = mAbsorbHeadPosition.y * rate + (1.0f - rate) * mAbsorbCharas[i].mStartPosition.y;
             }
     }
-    if (mUnk14E8 > 100) {
+    if (mActionTimer > 100) {
         atn::EffectManager::instance_->GroupClear(this, 12, 0);
         int total = 0;
         Battle::ApplyResult result;
         result.mKind = 1;
-        for (unsigned int i = 0; i < mUnk15AC.size(); i++) {
-            CharaTask* chara = mUnk15AC[i].mUnk00;
-            float rate = MAX(mAbsorbMinRate, mAbsorbRate - mAbsorbSubtractRate * mUnk1560);
+        for (unsigned int i = 0; i < mAbsorbCharas.size(); i++) {
+            CharaTask* chara = mAbsorbCharas[i].mChara;
+            float rate = MAX(mAbsorbMinRate, mAbsorbRate - mAbsorbSubtractRate * mAbsorbCount);
             total -= (int)(chara->mStatus.mHP * rate) + 1;
             int damage = (int)chara->mStatus.mHP + 1;
             result.mAmount = damage;
@@ -912,10 +912,10 @@ void Em301LShade::fn_802D4628() {
             position += atn::Vector3(0.0f, 15.0f, 0.0f);
             mStatus.ApplyDamage(total, 0, 0);
             BattleTask::instance_->PopupDamage(result, position, 0, this, 0, 0);
-            mUnk1560++;
+            mAbsorbCount++;
         }
         SetAction(0);
-        if (mAbsorbNotifyFlag.mUnk00 >= 0) {
+        if (mAbsorbNotifyFlag.mType >= 0) {
             SetEventFlag(mAbsorbNotifyFlag, 1);
         }
         if (mUnk1538 != 0) {
@@ -930,10 +930,10 @@ void Em301LShade::fn_802D4E9C() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         SetAction(0);
     }
-    if (mUnk14E8 == 15) {
+    if (mActionTimer == 15) {
         GameTask::instance_->SetShake(25, 0.2f, 0.2f);
     }
-    if (mUnk14E8 == 70) {
+    if (mActionTimer == 70) {
         GameTask::instance_->SetShake(40, 1.0f, 1.0f);
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             if (!player->IsUnkI() && player->mAIData.mUnkC0 == 1) {
@@ -949,26 +949,26 @@ void Em301LShade::fn_802D4E9C() {
 }
 
 void Em301LShade::fn_802D5020() {
-    if (mUnk14E8 == 55) {
+    if (mActionTimer == 55) {
         atn::Vector3 offset(0.0f, 13.0f * mScale.x, 0.0f);
         atn::eff::nbEffGroup(this, 101);
-        atn::EffectManager::instance_->PlayEfp(mUnk1514, &mModel, offset, atn::constant::VEC3_ZERO, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(mSk006aEfp, &mModel, offset, atn::constant::VEC3_ZERO, 1.0f);
         wchar_t text[256];
         memset(text, 0, sizeof(text));
         const wchar_t* format = lbl_8087F1E4->GetText(142);
         atn::swprintf(text, format, mUnk60->mName);
         BattleTask::instance_->AddLogMessage(text);
     }
-    if (mUnk14E8 == 80) {
+    if (mActionTimer == 80) {
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             atn::eff::nbEffGroup(player, 1000);
-            atn::EffectManager::instance_->PlayEfp(mUnk1520, &player->mModel, 1.0f);
+            atn::EffectManager::instance_->PlayEfp(mSk006cEfp, &player->mModel, 1.0f);
         }
     }
-    if (mUnk14E8 > 120) {
+    if (mActionTimer > 120) {
         if (mUnk152C == 0) {
             fn_802D67F8(3.0f * (1.0f - mStatus.mHP / mStatus.mBaseParam.mMaxHP));
-            if (mUnk1510 == 3 && mReinforceNotifyFlag.mUnk00 >= 0) {
+            if (mUnk1510 == 3 && mReinforceNotifyFlag.mType >= 0) {
                 SetEventFlag(mReinforceNotifyFlag, 1);
             }
         }
@@ -1007,12 +1007,12 @@ void Em301LShade::vfunc57() {
 
 void Em301LShade::fn_802D5674(int no) {
     atn::eff::nbEffGroup(this, 20);
-    atn::EffectManager::instance_->PlayEfp(mUnk15CC, &mModel, 1.0f);
+    atn::EffectManager::instance_->PlayEfp(mUc020dEfp, &mModel, 1.0f);
     SetAction(6);
     if (no >= (int)mAppearPoint.size()) {
-        mUnk14D8 = mFirstAppearNumber;
+        mAppearPointIndex = mFirstAppearNumber;
     } else {
-        mUnk14D8 = no;
+        mAppearPointIndex = no;
     }
     wchar_t text[256];
     memset(text, 0, sizeof(text));
@@ -1020,14 +1020,14 @@ void Em301LShade::fn_802D5674(int no) {
     atn::swprintf(text, format, mUnk60->mName);
     BattleTask::instance_->AddLogMessage(text);
     mUnk1504 = 0;
-    mUnk1508 = 0;
-    mUnk15E8 = 0;
+    mEndBattleState = 0;
+    mVulnerableTimer = 0;
     mUnk15EC = 0;
     mUnk14F4 = 0;
 }
 
 void Em301LShade::fn_802D57B8() {
-    mUnk14E8 = 0;
+    mActionTimer = 0;
     mUnk590 = BattleTask::instance_->GetHitId();
     ClearConditionEffect();
     fn_80178A6C();
@@ -1039,16 +1039,16 @@ void Em301LShade::fn_802D57B8() {
     StartMotion(0x2E, 0);
     atn::eff::nbEffGroup(this, 1000);
     if (mBigShade != 0) {
-        atn::EffectManager::instance_->PlayEfp(mUnk1614, &mModel, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(mBd013Efp, &mModel, 1.0f);
     } else {
         atn::Vector3 offset(0.0f, 13.0f * mScale.x, 0.0f);
-        atn::EffectManager::instance_->PlayEfp(mUnk1608, &mModel, offset, atn::constant::VEC3_ZERO, mScale.x);
+        atn::EffectManager::instance_->PlayEfp(mUc015Efp, &mModel, offset, atn::constant::VEC3_ZERO, mScale.x);
     }
     if (GameTask::instance_ != 0 && GameTask::instance_->IsBattle() && mType == 2) {
         BattleTask::instance_->AddLogEvent(6, this, 0, 0);
     }
     AddDefeatExp();
-    mUnk15E8 = 0;
+    mVulnerableTimer = 0;
     mUnk15EC = 0;
     GameCamera::FixProgramParam param;
     param.mPosition = mDeadCamera;
@@ -1108,34 +1108,34 @@ void Em301LShade::fn_802D5D18(int a) {
         break;
     }
     }
-    if (result != 0 && mFriendShadeNotifyFlag.mUnk00 >= 0) {
+    if (result != 0 && mFriendShadeNotifyFlag.mType >= 0) {
         SetEventFlag(mFriendShadeNotifyFlag, 1);
     }
 }
 
 int Em301LShade::fn_802D6004() {
-    mUnk15AC.clear();
-    Unk15AC element;
+    mAbsorbCharas.clear();
+    AbsorbChara element;
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         if ((player->mStatus.mCondition & 0x100) == 0x100) {
-            element.mUnk00 = player;
-            element.mUnk10 = player->GetModel()->GetNodeMatrix("hips")->GetTranslation();
-            element.mUnk04 = element.mUnk10;
-            mUnk15AC.push_back(element);
+            element.mChara = player;
+            element.mStartPosition = player->GetModel()->GetNodeMatrix("hips")->GetTranslation();
+            element.mPosition = element.mStartPosition;
+            mAbsorbCharas.push_back(element);
             player->fn_8016CAD0();
         }
     }
     for (unsigned int i = 0; i < mReinforceChara.size(); i++) {
         CharaTask* chara = mReinforceChara[i];
         if (!chara->IsUnkI() && chara->mAIData.mUnkC0 != 0) {
-            element.mUnk00 = chara;
-            element.mUnk10 = chara->GetModel()->GetNodeMatrix("hips")->GetTranslation();
-            element.mUnk04 = element.mUnk10;
-            mUnk15AC.push_back(element);
+            element.mChara = chara;
+            element.mStartPosition = chara->GetModel()->GetNodeMatrix("hips")->GetTranslation();
+            element.mPosition = element.mStartPosition;
+            mAbsorbCharas.push_back(element);
             chara->fn_8016CAD0();
         }
     }
-    return mUnk15AC.size();
+    return mAbsorbCharas.size();
 }
 
 void Em301LShade::fn_802D67F8(int phase) {
@@ -1143,8 +1143,8 @@ void Em301LShade::fn_802D67F8(int phase) {
         return;
     }
     int max = 2;
-    if (mUnk1624 != 0) {
-        mUnk1624 = 0;
+    if (mFirstReinforce != 0) {
+        mFirstReinforce = 0;
         max = 4;
     }
     std::vector<CharaTask*> charas;
@@ -1172,7 +1172,7 @@ void Em301LShade::fn_802D67F8(int phase) {
         BattleTask::instance_->fn_80107850(&chara->mModel);
         BattleTask::instance_->fn_801077A8(&chara->mModel, &chara->mModel);
         atn::eff::nbEffGroup(chara, 1000);
-        atn::EffectManager::instance_->PlayEfp(mUnk1520, &chara->mModel, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(mSk006cEfp, &chara->mModel, 1.0f);
         chara->mUnk12A6_80 = 0;
         chara->Activate();
         chara->ResumeTask();

@@ -16,6 +16,8 @@ struct NpcSetPoint;
 // The string pool of the file ends with the labels "em305", "DebugDisp", "WaitTime" and "AttackFrequicy" of a debug
 // folder, see InitMindows.
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class Em201ZanGurg : public EnemyTask {
 public:
     Em201ZanGurg(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -46,25 +48,25 @@ public:
     void StartDamage(const atn::Vector3& direction);  // action 11
     void StartGuard(const CharaTask* attacker);  // action 12
 
-    atn::LH_Binary mUnk14B0;        // +0x14B0, constructed at 0x8026296C
-    CharaTask* mUnk14B8;            // +0x14B8, 0x8026298C
-    int mUnk14BC;                   // +0x14BC, 0x80262990
-    int mUnk14C0;                   // +0x14C0, 0x80262994
-    int mUnk14C4;                   // +0x14C4, 0x80262998
-    int mUnk14C8;                   // +0x14C8, 0x8026299C
-    unsigned char mUnk14CC[0x200];  // +0x14CC, unknown
-    int mAIType;                    // +0x16CC, "AIType" of the parameter file
-    int mUnk16D0;                   // +0x16D0, number of counters (0x80264D70)
-    int mAttackSkillId;             // +0x16D4, "AttackSkillId" of the parameter file
-    int mMagicSkillId;              // +0x16D8, "MagicSkillId" of the parameter file
-    int mUnk16DC;                   // +0x16DC, frames until the next attack, starts at mWaitTime
-    int mWaitTime;                  // +0x16E0, 0x80262E14
-    int mAttackFrequicy;            // +0x16E4, 0x80262BE4
-    int mUnk16E8;                   // +0x16E8, 1 when the wait is over (0x802640D0)
-    atn::Vector3 mUnk16EC;          // +0x16EC, position of the target when the chant ends (0x80264880)
-    atn::EfpFile mUnk16F8;          // +0x16F8, constructed at 0x802629B0
-    atn::MindowsScopePtr mUnk1704;  // +0x1704, destroyed at 0x80262C88
-    int mDebugDisp;                 // +0x1708, 0x802629C4; the member after the menu folder, as in the sister classes
+    atn::LH_Binary mParamFile;          // +0x14B0, constructed at 0x8026296C
+    CharaTask* mTarget;                 // +0x14B8, 0x8026298C
+    int mUnk14BC;                       // +0x14BC, 0x80262990
+    int mUnk14C0;                       // +0x14C0, 0x80262994
+    int mUnk14C4;                       // +0x14C4, 0x80262998
+    int mUnk14C8;                       // +0x14C8, 0x8026299C
+    unsigned char mUnk14CC[0x200];      // +0x14CC, unknown
+    int mAIType;                        // +0x16CC, "AIType" of the parameter file
+    int mCounterCount;                  // +0x16D0, number of counters (0x80264D70)
+    int mAttackSkillId;                 // +0x16D4, "AttackSkillId" of the parameter file
+    int mMagicSkillId;                  // +0x16D8, "MagicSkillId" of the parameter file
+    int mAttackTimer;                   // +0x16DC, frames until the next attack, starts at mWaitTime
+    int mWaitTime;                      // +0x16E0, 0x80262E14
+    int mAttackFrequicy;                // +0x16E4, 0x80262BE4
+    int mWaitEnd;                       // +0x16E8, 1 when the wait is over (0x802640D0)
+    atn::Vector3 mMagicTargetPosition;  // +0x16EC, position of the target when the chant ends (0x80264880)
+    atn::EfpFile mSk026aEfp;            // +0x16F8, constructed at 0x802629B0
+    atn::MindowsScopePtr mMindows;      // +0x1704, destroyed at 0x80262C88
+    int mDebugDisp;                     // +0x1708, 0x802629C4; the member after the menu folder, as in the sister classes
     // +0x170C: tail padding or an unused member
 };
 

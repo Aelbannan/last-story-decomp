@@ -20,6 +20,8 @@ struct NpcSetPoint;
 //
 // mActionMode: 0 waits, 1 attack, 2 dead, 6 dash, 7 homing laser, 8 penetrate laser, 9 sets up the barrier,
 // 10 warps, 12 a child that was hit and runs to its target.
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class Em003LesserDaemon : public EnemyTask {
 public:
     Em003LesserDaemon(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -36,7 +38,7 @@ public:
 
     void fn_8024BE94();              // colors of the materials that glow
     void fn_8024D120();              // decides what to do next
-    void fn_8024E1C0();              // carries out mUnk1654
+    void fn_8024E1C0();              // carries out mNextActionMode
     void fn_8024E7E4();              // dash
     void fn_8024ED68();              // homing laser
     void fn_8024F1DC();              // penetrate laser
@@ -50,7 +52,7 @@ public:
     void InitMindows();  // removed by the linker, see the source
 
     // Inlined, the names are descriptive.
-    bool IsAngry() const { return mUnk1624 == 0; }
+    bool IsAngry() const { return mBarrierHitsLeft == 0; }
     void SetAction(int mode);
     void StartWait();
     void TurnTo(const atn::Vector3& position);
@@ -68,70 +70,70 @@ public:
     int GetNearestPoint();
     void ThrowPenetrateLaser(const atn::Vector3& position, const atn::Vector3& target, int count);
 
-    CharaTask* mUnk14B0;                           // +0x14B0, target
-    int mUnk14B4;                                  // +0x14B4, 1 in the frame in which the target changes
-    int mUnk14B8;                                  // +0x14B8, step of the action
-    int mUnk14BC;                                  // +0x14BC, frames since the action started
+    CharaTask* mTarget;                            // +0x14B0, target
+    int mTargetChanged;                            // +0x14B4, 1 in the frame in which the target changes
+    int mActionState;                              // +0x14B8, step of the action
+    int mActionTimer;                              // +0x14BC, frames since the action started
     int mPhase;                                    // +0x14C0, 0 to 5; the even ones set up the barrier
-    int mUnk14C4;                                  // +0x14C4, attacks since the last dash
+    int mAttackNum;                                // +0x14C4, attacks since the last dash
     const db::Skill* mNormalAttack;                // +0x14C8
     const db::Skill* mDashAttack;                  // +0x14CC
     const db::Skill* mHomingLaser;                 // +0x14D0
     const db::Skill* mPenetrateLaser;              // +0x14D4
     const db::Skill* mDeadExplodeSkill;            // +0x14D8
-    CharaTask* mUnk14DC;                           // +0x14DC, attacker that becomes the target
+    CharaTask* mNextTarget;                        // +0x14DC, attacker that becomes the target
     int mUnk14E0;                                  // +0x14E0, 0x8024D1E8
-    CharaTask* mUnk14E4;                           // +0x14E4, last attacker
-    int mUnk14E8;                                  // +0x14E8, value for mUnk1654 against it
-    atn::EfpFile mUnk14EC;                         // +0x14EC, constructed at 0x8024A6B0
-    atn::EfpFile mUnk14F8;                         // +0x14F8, constructed at 0x8024A6B8
-    atn::EfpFile mUnk1504;                         // +0x1504, constructed at 0x8024A6C0
-    atn::EfpFile mUnk1510;                         // +0x1510, constructed at 0x8024A6C8
-    atn::EfpFile mUnk151C;                         // +0x151C, constructed at 0x8024A6D0
-    atn::EffFile mUnk1528;                         // +0x1528, constructed at 0x8024A6D8
-    atn::EffFile mUnk1534;                         // +0x1534, constructed at 0x8024A6E0
-    atn::EfpFile mUnk1540;                         // +0x1540, constructed at 0x8024A6E8
-    atn::EfpFile mUnk154C;                         // +0x154C, constructed at 0x8024A6F0
-    atn::EfpFile mUnk1558;                         // +0x1558, constructed at 0x8024A6F8
-    atn::EfpFile mUnk1564;                         // +0x1564, constructed at 0x8024A700
-    atn::EfpFile mUnk1570;                         // +0x1570, constructed at 0x8024A708
-    atn::EfpFile mUnk157C;                         // +0x157C, constructed at 0x8024A710
-    atn::LH_Binary mUnk1588;                       // +0x1588, constructed at 0x8024A71C
+    CharaTask* mLastAttackChara;                   // +0x14E4, last attacker
+    int mUnk14E8;                                  // +0x14E8, value for mNextActionMode against it
+    atn::EfpFile mCm007Efp;                        // +0x14EC, constructed at 0x8024A6B0
+    atn::EfpFile mSk047aEfp;                       // +0x14F8, constructed at 0x8024A6B8
+    atn::EfpFile mSk047bEfp;                       // +0x1504, constructed at 0x8024A6C0
+    atn::EfpFile mSk047dEfp;                       // +0x1510, constructed at 0x8024A6C8
+    atn::EfpFile mSk047eEfp;                       // +0x151C, constructed at 0x8024A6D0
+    atn::EffFile mBu040h01Eff;                     // +0x1528, constructed at 0x8024A6D8
+    atn::EffFile mBu040g01Eff;                     // +0x1534, constructed at 0x8024A6E0
+    atn::EfpFile mSk047fEfp;                       // +0x1540, constructed at 0x8024A6E8
+    atn::EfpFile mSk045aEfp;                       // +0x154C, constructed at 0x8024A6F0
+    atn::EfpFile mSk046aEfp;                       // +0x1558, constructed at 0x8024A6F8
+    atn::EfpFile mSk040Efp;                        // +0x1564, constructed at 0x8024A700
+    atn::EfpFile mSk021aEfp;                       // +0x1570, constructed at 0x8024A708
+    atn::EfpFile mBs007aEfp;                       // +0x157C, constructed at 0x8024A710
+    atn::LH_Binary mParamFile;                     // +0x1588, constructed at 0x8024A71C
     atn::static_vector<atn::Vector3, 8> mWarpPoint;         // +0x1590, 0x8024A80C; capacity up to the next known member
-    atn::Vector3 mUnk15F4;                                  // +0x15F4, goal of the dash and of the appearance
-    atn::Vector3 mUnk1600;                                  // +0x1600, position when the barrier was set up
-    float mUnk160C;                                         // +0x160C, part of the way from mUnk1600 to mUnk15F4
-    atn::Vector3 mUnk1610;                                  // +0x1610, goal of the first dash after the appearance
+    atn::Vector3 mMoveGoal;                                 // +0x15F4, goal of the dash and of the appearance
+    atn::Vector3 mMoveStart;                                // +0x1600, position when the barrier was set up
+    float mMoveRate;                                        // +0x160C, part of the way from mMoveStart to mMoveGoal
+    atn::Vector3 mFirstDashGoal;                            // +0x1610, goal of the first dash after the appearance
     int mAttackCount;                                       // +0x161C, 0x8024B0F8
     int mEnableBarrier;                                     // +0x1620, 0x8024B04C
-    int mUnk1624;                                           // +0x1624, hits that the barrier still takes, 0 without a barrier
+    int mBarrierHitsLeft;                                   // +0x1624, hits that the barrier still takes, 0 without a barrier
     int mBarrierHitCount[6];                                // +0x1628, for each phase; the file has one value for two phases
-    int mUnk1640;                                           // +0x1640, barriers that were broken
-    float mUnk1644;                                         // +0x1644, angle of the pulsing glow in degrees
-    float mUnk1648;                                         // +0x1648, glow of the skin, 0.1 to 1
-    int mUnk164C;                                           // +0x164C, shots of the penetrate laser that are left
-    int mUnk1650;                                           // +0x1650, index in mWarpPoint or -1
-    int mUnk1654;                                           // +0x1654, next action or -1: 1, 6, 7 and 8 as in mActionMode, 11 and 13 dash to a point
-    int mUnk1658;                                           // +0x1658, action after mUnk1654
+    int mBarrierBreakCount;                                 // +0x1640, barriers that were broken
+    float mGlowAngle;                                       // +0x1644, angle of the pulsing glow in degrees
+    float mSkinGlow;                                        // +0x1648, glow of the skin, 0.1 to 1
+    int mLaserShotsLeft;                                    // +0x164C, shots of the penetrate laser that are left
+    int mWarpPointIndex;                                    // +0x1650, index in mWarpPoint or -1
+    int mNextActionMode;                                    // +0x1654, next action or -1: 1, 6, 7 and 8 as in mActionMode, 11 and 13 dash to a point
+    int mAfterNextActionMode;                               // +0x1658, action after mNextActionMode
     unsigned char mUnk165C[0x4];                            // +0x165C, unknown
     float mAttackRange;                                     // +0x1660, 0x8024B0D0
     float mApproachRange;                                   // +0x1664, 0x8024B120
     float mArrowRange;                                      // +0x1668, 0x8024B148
     float mDashRange;                                       // +0x166C, 0x8024B170
-    int mUnk1670;                                           // +0x1670, frames without a barrier
+    int mNoBarrierTimer;                                    // +0x1670, frames without a barrier
     int mAngryCount[6];                                     // +0x1674, for each phase
     int mWaitCount[6];                                      // +0x168C, for each phase
     int mAngryWaitCount[6];                                 // +0x16A4, for each phase
     int mPiyoBarrierBreak;                                  // +0x16BC, 0x8024B2C8
     float mPlayerHateRatio;                                 // +0x16C0, 0x8024B2F0
-    int mUnk16C4;                                           // +0x16C4, 1 after the flag mEventEndGlobalFlag was seen
-    float mUnk16C8;                                         // +0x16C8, glow of the weapon, 0 to 1
+    int mEventEndSeen;                                      // +0x16C4, 1 after the flag mEventEndGlobalFlag was seen
+    float mWeaponGlow;                                      // +0x16C8, glow of the weapon, 0 to 1
     int mEventEndGlobalFlag;                                // +0x16CC, 0x8024B3C4
     int mBarrierLocalFlag;                                  // +0x16D0, 0x8024B3EC
     int mBarrierBreakFlag;                                  // +0x16D4, 0x8024B414
     atn::static_vector<Em003LesserDaemon*, 2> mChildren;    // +0x16D8, 0x8024B460
     int mIsChild;                                           // +0x16E4, 1 for a child
-    atn::MindowsScopePtr mUnk16E8;                          // +0x16E8, destroyed at 0x8024AB68
+    atn::MindowsScopePtr mMindows;                          // +0x16E8, destroyed at 0x8024AB68
     int mDebugDisp;                                         // +0x16EC, 0x8024A834, only cleared
 };
 

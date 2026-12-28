@@ -21,6 +21,8 @@ struct NpcSetPoint;
 
 // sizeof 0x1860 (operator new before 0x805A553C). Constructor 0x802A4BBC, destructor 0x802A5054, vtable 0x80785D28.
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class Em204Mulue : public EnemyTask {
 public:
     Em204Mulue(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -49,7 +51,7 @@ public:
     void fn_802A97C8();                    // action mode 14, press
     void fn_802A9ADC(int aimed, int arg);  // stings, aimed at the players or in all directions
     void fn_802AA1B8();                    // action mode 18, spin tackle
-    void fn_802AA534();                    // action mode 16, spins back to mUnk15C4
+    void fn_802AA534();                    // action mode 16, spins back to mHomePosition
     void fn_802AABD8();                    // starts action mode 7
     void fn_802AAF2C();                    // starts action mode 8
     void fn_802AB280();                    // starts action mode 9, bite
@@ -61,7 +63,7 @@ public:
     void fn_802AB97C();                    // starts action mode 21, stagger
     void fn_802ABC50(int arg);             // starts action mode 26, turn
     void fn_802ABF6C();                    // starts action mode 27, dead
-    void fn_802AC0E0();                    // starts the attack of mUnk14F4
+    void fn_802AC0E0();                    // starts the attack of mAttackType
 
     // Inlined, names descriptive.
     void SetCapsuleEnable(int enable);
@@ -81,51 +83,51 @@ public:
     void SelectTacklePoint();
     void NextTacklePoint();
     float GetTargetAngle(const atn::Vector3& target) const;
-    const atn::Vector3& GetHomePosition() const { return mUnk15C4; }
+    const atn::Vector3& GetHomePosition() const { return mHomePosition; }
 
-    CharaTask* mUnk14B0;                     // +0x14B0, the target
+    CharaTask* mTarget;                      // +0x14B0, the target
     CharaTask* mUnk14B4;                     // +0x14B4, the player of action mode 24
-    int mUnk14B8;                            // +0x14B8, step of the action
+    int mActionState;                        // +0x14B8, step of the action
     int mMoveTime;                           // +0x14BC, "MoveTime"
-    int mUnk14C0;                            // +0x14C0, frames since the start of the action
+    int mActionTimer;                        // +0x14C0, frames since the start of the action
     int mUnk14C4;                            // +0x14C4, 1, 3 after half of the maximum HP
-    int mUnk14C8;                            // +0x14C8, damage while a player is caught
-    int mUnk14CC;                            // +0x14CC, number of bites, catches and presses
-    int mUnk14D0;                            // +0x14D0, sum of the damage
-    int mUnk14D4;                            // +0x14D4, first index in mTacklePoint
-    int mUnk14D8;                            // +0x14D8, index in mTacklePoint, -1 for mUnk15C4
+    int mCatchDamage;                        // +0x14C8, damage while a player is caught
+    int mAttackCount;                        // +0x14CC, number of bites, catches and presses
+    int mDamageSum;                          // +0x14D0, sum of the damage
+    int mFirstTacklePointIndex;              // +0x14D4, first index in mTacklePoint
+    int mTacklePointIndex;                   // +0x14D8, index in mTacklePoint, -1 for mHomePosition
     float mSpinTackleHpRate;                 // +0x14DC, "SpinTackleHpRate"
-    int mUnk14E0;                            // +0x14E0, number of spin tackles
+    int mSpinTackleCount;                    // +0x14E0, number of spin tackles
     int mSpinTackleMax;                      // +0x14E4, "SpinTackleMax"
-    int mUnk14E8;                            // +0x14E8, number of other spins since the last spin tackle
+    int mSpinCountSinceTackle;               // +0x14E8, number of other spins since the last spin tackle
     int mSpinTackleInterval;                 // +0x14EC, "SpinTackleInterval"
-    int mUnk14F0;                            // +0x14F0, rounds of the spin tackle
-    int mUnk14F4;                            // +0x14F4, kind of attack, 1 to 7
-    int mUnk14F8;                            // +0x14F8, what follows action mode 15
-    atn::EfpFile mUnk14FC;                   // +0x14FC, ef_sk015a
-    atn::EffFile mUnk1508;                   // +0x1508, ef_sk002b
-    atn::EfpFile mUnk1514;                   // +0x1514, ef_sk008d
-    atn::EfpFile mUnk1520;                   // +0x1520, ef_uc011
-    atn::EfpFile mUnk152C;                   // +0x152C, ef_cm009
-    atn::SoundHandle mUnk1538;               // +0x1538, sound of the spin
+    int mSpinTackleRound;                    // +0x14F0, rounds of the spin tackle
+    int mAttackType;                         // +0x14F4, kind of attack, 1 to 7
+    int mAfterSpinAction;                    // +0x14F8, what follows action mode 15
+    atn::EfpFile mSk015aEfp;                 // +0x14FC, ef_sk015a
+    atn::EffFile mSk002bEff;                 // +0x1508, ef_sk002b
+    atn::EfpFile mSk008dEfp;                 // +0x1514, ef_sk008d
+    atn::EfpFile mUc011Efp;                  // +0x1520, ef_uc011
+    atn::EfpFile mCm009Efp;                  // +0x152C, ef_cm009
+    atn::SoundHandle mSpinSound;             // +0x1538, sound of the spin
     atn::static_vector<const gs::WarpPoint*, 16> mTacklePoint;  // +0x153C, "TacklePoint"
     atn::static_vector<const gs::WarpPoint*, 16> mSpinPoint;    // +0x1580, "SpinPoint"
-    atn::Vector3 mUnk15C4;                   // +0x15C4, position of the first spin point
+    atn::Vector3 mHomePosition;              // +0x15C4, position of the first spin point
     float mMoveDistMax;                      // +0x15D0, "MoveDistMax"
-    atn::Vector3 mUnk15D4;                   // +0x15D4, destination
+    atn::Vector3 mGoalPosition;              // +0x15D4, destination
     int mUnk15E0;                            // +0x15E0, 0x802AB95C
-    int mUnk15E4;                            // +0x15E4, frames since the last spin
-    float mUnk15E8;                          // +0x15E8, frames left to turn, 2 degrees each
-    int mUnk15EC;                            // +0x15EC, sign of the turn
-    int mUnk15F0;                            // +0x15F0, does the camera watch the death
-    atn::Color mUnk15F4;                     // +0x15F4, first color of the material em204_koura
-    atn::Color mUnk1604;                     // +0x1604, color of the material em204_koura
-    atn::Matrix3x4 mUnk1614;                 // +0x1614, node "catchpoint" without the scale
-    CharaTask* mUnk1644;                     // +0x1644, the caught player
-    int mUnk1648;                            // +0x1648, starts at 1, raised when a player hits the staggered enemy
+    int mAfterSpinTimer;                     // +0x15E4, frames since the last spin
+    float mTurnFrame;                        // +0x15E8, frames left to turn, 2 degrees each
+    int mTurnPositive;                       // +0x15EC, sign of the turn
+    int mCameraActive;                       // +0x15F0, does the camera watch the death
+    atn::Color mDefaultShellColor;           // +0x15F4, first color of the material em204_koura
+    atn::Color mShellColor;                  // +0x1604, color of the material em204_koura
+    atn::Matrix3x4 mCatchMatrix;             // +0x1614, node "catchpoint" without the scale
+    CharaTask* mCaughtPlayer;                // +0x1644, the caught player
+    int mStaggerHitCount;                    // +0x1648, starts at 1, raised when a player hits the staggered enemy
     int mStaggTime;                          // +0x164C, "StaggTime"
     int mReleaseDamage;                      // +0x1650, "ReleaseDamage"
-    atn::EfpFile mUnk1654;                   // +0x1654, ef_sc012
+    atn::EfpFile mSc012Efp;                  // +0x1654, ef_sc012
     int mDownTime;                           // +0x1660, "DownTime"
     const db::Skill* mTackleID;              // +0x1664, "TackleID"
     const db::Skill* mBackID;                // +0x1668, "BackID"
@@ -137,13 +139,13 @@ public:
     int mStunFlag;                           // +0x1680, "StunFlag", local flag
     int mThrustFlag;                         // +0x1684, "ThrustFlag", local flag
     int mHintFlag;                           // +0x1688, "HintFlag", local flag
-    atn::ColliCapsule mUnk168C;              // +0x168C, left arm
-    atn::ColliCapsule mUnk16E4;              // +0x16E4, right arm
-    atn::ColliCapsule mUnk173C;              // +0x173C, left leg
-    atn::ColliCapsule mUnk1794;              // +0x1794, right leg
-    atn::ColliCapsule mUnk17EC;              // +0x17EC, tail
-    atn::LH_Binary mUnk1844;                 // +0x1844, the text file
-    atn::MindowsScopePtr mUnk184C;           // +0x184C, folder "em204"
+    atn::ColliCapsule mLeftArmCapsule;       // +0x168C, left arm
+    atn::ColliCapsule mRightArmCapsule;      // +0x16E4, right arm
+    atn::ColliCapsule mLeftLegCapsule;       // +0x173C, left leg
+    atn::ColliCapsule mRightLegCapsule;      // +0x1794, right leg
+    atn::ColliCapsule mTailCapsule;          // +0x17EC, tail
+    atn::LH_Binary mParamFile;               // +0x1844, the text file
+    atn::MindowsScopePtr mMindows;           // +0x184C, folder "em204"
     int mDebugDisp;                          // +0x1850, debug label "DebugDisp"
     int mCommentary;                         // +0x1854, "Commentary"; allows mStunFlag and mThrustFlag
     int mToStaggTime;                        // +0x1858, debug label "ToStaggTime"

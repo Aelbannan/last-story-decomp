@@ -17,7 +17,7 @@ static inline void ReleaseSkelton(CharaTask*& skelton) {
 }
 
 Em002_02SkeltonKing::Em002_02SkeltonKing(atn::Task* parent, const gs::NpcSetPoint* point)
-    : EnemyTask(parent, point->mCharaId), mUnk14FC(0), mUnk1500(0), mUnk1504(0) {
+    : EnemyTask(parent, point->mCharaId), mThrowEnemy(0), mUnreachedEnemy(0), mApproachTimer(0) {
     mUnk54C |= 0x2000000;
 }
 
@@ -29,10 +29,10 @@ bool Em002_02SkeltonKing::Query() {
         mStatus.mImmuneCondition |= 0x40;
         const atn::Matrix3x4* node = mModel.GetNodeMatrix("neck");
         atn::Vector3 position = node != 0 ? node->GetTranslation() : atn::constant::VEC3_ZERO;
-        mUnk14B0.Set(position, 5.0f);
-        mUnk14B0.ClearFlags(1);
-        mUnk14B0.SetFlags(2);
-        mUnk14B0.SetOwner(this);
+        mKingColliSphere.Set(position, 5.0f);
+        mKingColliSphere.ClearFlags(1);
+        mKingColliSphere.SetFlags(2);
+        mKingColliSphere.SetOwner(this);
         mUnk54C |= 0x1000000;
         return true;
     }
@@ -40,9 +40,9 @@ bool Em002_02SkeltonKing::Query() {
 }
 
 void Em002_02SkeltonKing::LoopExecute() {
-    mUnk14B0.ClearFlags(1);
+    mKingColliSphere.ClearFlags(1);
     if ((mStatus.mCondition & 0x20) != 0x20) {
-        mUnk14B0.SetFlags(1);
+        mKingColliSphere.SetFlags(1);
     }
     switch (mActionMode) {
     case 6:
@@ -60,15 +60,15 @@ void Em002_02SkeltonKing::LoopExecute() {
         if (mAIData.mUnkC0 == 1 && mCtrlMode == 2 && mAIData.mTarget != 0) {
             atn::Vector3 toTarget = mAIData.mTarget->mPosition - mPosition;
             if (toTarget.GetSquareLength() > 400.0f) {
-                mUnk14FC = fn_80249224();
-                if (mUnk14FC != 0) {
-                    atn::Vector3 toSkelton = mUnk14FC->mPosition - mPosition;
+                mThrowEnemy = fn_80249224();
+                if (mThrowEnemy != 0) {
+                    atn::Vector3 toSkelton = mThrowEnemy->mPosition - mPosition;
                     float length = toSkelton.GetSquareLength();
                     if (length < toTarget.GetSquareLength()) {
                         mActionMode = 6;
-                        MoveToChara(mUnk14FC, -1.0f, 0);
-                        mUnk1504 = 0;
-                        mUnk1500 = 0;
+                        MoveToChara(mThrowEnemy, -1.0f, 0);
+                        mApproachTimer = 0;
+                        mUnreachedEnemy = 0;
                         Update();
                         fn_8014C540();
                         update = false;
@@ -77,7 +77,7 @@ void Em002_02SkeltonKing::LoopExecute() {
             }
         }
         if (update) {
-            ReleaseSkelton(mUnk14FC);
+            ReleaseSkelton(mThrowEnemy);
             fn_800E2FE0();
         }
         break;
@@ -89,7 +89,7 @@ CharaTask* Em002_02SkeltonKing::fn_80249224() {
     float nearestLength = 1.0e16f;
     CharaTask* nearest = 0;
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-        if (enemy->IsUnkD() && enemy != this && (enemy->mStatus.mCondition & 0x40) != 0x40 && mUnk1500 != enemy &&
+        if (enemy->IsUnkD() && enemy != this && (enemy->mStatus.mCondition & 0x40) != 0x40 && mUnreachedEnemy != enemy &&
             enemy->mCtrlMode == 2) {
             atn::Vector3 diff = enemy->mPosition - mPosition;
             float length = diff.GetSquareLength();
@@ -103,8 +103,8 @@ CharaTask* Em002_02SkeltonKing::fn_80249224() {
 }
 
 void Em002_02SkeltonKing::fn_80249394() {
-    if (mCtrlMode == 7 && mUnk14FC != 0 && mUnk14FC->IsUnkD() && mUnk1504 < 300) {
-        atn::Vector3 diff = mUnk14FC->mPosition - mPosition;
+    if (mCtrlMode == 7 && mThrowEnemy != 0 && mThrowEnemy->IsUnkD() && mApproachTimer < 300) {
+        atn::Vector3 diff = mThrowEnemy->mPosition - mPosition;
         if (diff.GetSquareLength() < 1225.0f) {
             mActionMode = 7;
             mModel.SetMotion(0, 108, 0.0f, 0, 0, 0.1f, 1);
@@ -112,31 +112,31 @@ void Em002_02SkeltonKing::fn_80249394() {
             mModel.mMotionSets[0].mUnk20 = 1.0f;
             mModel.SetMotionSpeed(0, 1.0f);
         } else {
-            mUnk1504++;
+            mApproachTimer++;
             ControlAction();
         }
     } else {
-        if (mUnk1504 >= 300) {
-            mUnk1500 = mUnk14FC;
+        if (mApproachTimer >= 300) {
+            mUnreachedEnemy = mThrowEnemy;
         }
         mActionMode = 0;
         fn_8016EB48(0, 0, 0);
-        ReleaseSkelton(mUnk14FC);
+        ReleaseSkelton(mThrowEnemy);
     }
 }
 
 void Em002_02SkeltonKing::fn_80249588() {
     if (mModel.mMotionSets[0].mMotionNo == 108) {
-        if (mUnk14FC == 0) {
+        if (mThrowEnemy == 0) {
             mActionMode = 0;
             fn_8016EB48(0, 0, 0);
-            ReleaseSkelton(mUnk14FC);
-        } else if (mUnk14FC->mCtrlMode != 6 || mUnk14FC->mUnk560 != 0x71) {
+            ReleaseSkelton(mThrowEnemy);
+        } else if (mThrowEnemy->mCtrlMode != 6 || mThrowEnemy->mUnk560 != 0x71) {
             if (mModel.GetMotionFrame(0) >= 15.0f) {
-                if (mUnk14FC->IsUnkD()) {
-                    mUnk14FC->SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlCaughtSkelton(mUnk14FC, this));
+                if (mThrowEnemy->IsUnkD()) {
+                    mThrowEnemy->SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlCaughtSkelton(mThrowEnemy, this));
                 } else {
-                    mUnk14FC = 0;
+                    mThrowEnemy = 0;
                     mActionMode = 0;
                     fn_8016EB48(0, 0, 0);
                 }
@@ -155,14 +155,14 @@ void Em002_02SkeltonKing::fn_80249588() {
             mModel.SetMotion(0, 112, 0.0f, 0, 0, 0.1f, 1);
         }
     } else if (mModel.mMotionSets[0].mMotionNo == 112) {
-        if (mModel.GetMotionFrame(0) >= 10.0f && mUnk14FC != 0) {
+        if (mModel.GetMotionFrame(0) >= 10.0f && mThrowEnemy != 0) {
             atn::Vector3 target =
                 mAIData.mTarget != 0 ? mAIData.mTarget->mPosition : mPosition + GetFront() * 10.0f;
             target.y += 4.0f;
-            if (mUnk14FC != 0) {
-                mUnk14FC->SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlThrownSkelton(
-                    mUnk14FC, target, db::GetSkill(1695)));
-                mUnk14FC = 0;
+            if (mThrowEnemy != 0) {
+                mThrowEnemy->SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlThrownSkelton(
+                    mThrowEnemy, target, db::GetSkill(1695)));
+                mThrowEnemy = 0;
                 if (GameTask::instance_->GetLocalFlag(230) == 0) {
                     GameTask::instance_->SetLocalFlag(230, 1);
                 }
@@ -175,7 +175,7 @@ void Em002_02SkeltonKing::fn_80249588() {
     } else {
         mActionMode = 0;
         fn_8016EB48(0, 0, 0);
-        ReleaseSkelton(mUnk14FC);
+        ReleaseSkelton(mThrowEnemy);
     }
 }
 
@@ -189,7 +189,7 @@ void Em002_02SkeltonKing::Damaged(AttackInfo& info, int a) {
             StartKnockdown(knockBack, -1, 0);
         }
         SetDead();
-        ReleaseSkelton(mUnk14FC);
+        ReleaseSkelton(mThrowEnemy);
     }
 }
 
@@ -208,7 +208,7 @@ void Em002_02SkeltonKing::UpdateCollision() {
     mColliCapsule.Set(start, end, mUnk614.mRadius);
     mColliCapsule.ClearFlags(0x80000000);
     atn::Vector3 position = neck != 0 ? neck->GetTranslation() : end;
-    mUnk14B0.Set(position, 4.8f);
+    mKingColliSphere.Set(position, 4.8f);
 }
 
 Em002_02SkeltonKing::~Em002_02SkeltonKing() {}

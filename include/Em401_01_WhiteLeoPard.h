@@ -13,6 +13,8 @@ struct NpcSetPoint;
 
 // sizeof 0x15A8 (operator new before 0x805A57AC). Constructor 0x8031EB3C, destructor 0x8031EC5C, vtable 0x80788A10.
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class Em401_01_WhiteLeoPard : public EnemyTask {
 public:
     Em401_01_WhiteLeoPard(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -52,12 +54,12 @@ public:
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotion(0, 0x13F, 0.0f, 1, 0, 0.1f, 1);
         mUnk1570 = 30;
-        mUnk1574 = target;
+        mDashTarget = target;
     }
 
     unsigned char mUnk14B0[0x10];   // +0x14B0, unknown
     float mUnk14C0;                 // +0x14C0, 0x8031EBC0
-    float mUnk14C4;                 // +0x14C4, 0x8031EBC4
+    float mBodyTurn;                // +0x14C4, 0x8031EBC4
     float mUnk14C8;                 // +0x14C8, 0x8031EBC8
     unsigned char mUnk14CC[0x28];   // +0x14CC, unknown
     float mUnk14F4;                 // +0x14F4, 0x8031EC04
@@ -77,16 +79,16 @@ public:
     float mUnk152C;                 // +0x152C, 0x8031EC3C
     unsigned char mUnk1530[0x2C];   // +0x1530, unknown
     int mUnk155C;                   // +0x155C, 0x8031EBCC
-    int mUnk1560;                   // +0x1560, 0x8031EBD0
-    int mUnk1564;                   // +0x1564, 0x8031EBD4
-    int mUnk1568;                   // +0x1568, 0x8031EBD8
+    int mAttackWaitTimer;           // +0x1560, 0x8031EBD0
+    int mAttackTimer;               // +0x1564, 0x8031EBD4
+    int mMovePointId;               // +0x1568, 0x8031EBD8
     unsigned int mUnk156C;          // +0x156C, 0x8031EBDC, bit flags
     int mUnk1570;                   // +0x1570, 0x8031FED4
-    CharaTask* mUnk1574;            // +0x1574, 0x80320940
-    float mUnk1578;                 // +0x1578, 0x803228DC
-    atn::Vector3 mUnk157C;          // +0x157C, 0x80322870
-    float mUnk1588;                 // +0x1588, 0x803228FC
-    atn::MindowsScopePtr mUnk158C;  // +0x158C, destroyed at 0x8031ECA0
+    CharaTask* mDashTarget;         // +0x1574, 0x80320940
+    float mDashDistance;            // +0x1578, 0x803228DC
+    atn::Vector3 mDashDirection;    // +0x157C, 0x80322870
+    float mDashSpeed;               // +0x1588, 0x803228FC
+    atn::MindowsScopePtr mMindows;  // +0x158C, destroyed at 0x8031ECA0
     // The names are the labels of the debug folder, see InitMindows.
     int mDebugDisp;                 // +0x1590, 0x8031EBE4
     int mDamageIgnore;              // +0x1594, 0x8031EBE8

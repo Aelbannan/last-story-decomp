@@ -72,8 +72,8 @@ static const CapsuleNode sCapsuleNodes[11] = {
 };
 
 inline void Em206CocoonMp::ResetAction(int action) {
-    mUnk14DC = 0;
-    mUnk14E0 = 0;
+    mActionState = 0;
+    mActionTimer = 0;
     mUnk590 = BattleTask::instance_->GetHitId();
     mActionMode = action;
 }
@@ -92,13 +92,13 @@ inline void Em206CocoonMp::StartDead() {
     mModel.SetMotionSpeed(0, 0.5f);
     mModel.SetMotion(0, 0x2E, 0.0f, 0, 0, 0.025f, 1);
     atn::eff::nbEffGroup(0, 0);
-    atn::EffectManager::instance_->PlayEfp(mUnk191C, &mModel, 1.0f);
+    atn::EffectManager::instance_->PlayEfp(mUc015Efp, &mModel, 1.0f);
     mUnk574 = atn::constant::VEC3_ZERO;
     GameTask::instance_->SetLocalFlag(0x65, 1);
     BattleTask* battle = BattleTask::Order();
     battle->Explode(PlayerManager::instance_->GetCharaTop(), db::GetSkill(0x5C3), battle->GetHitId(), mPosition, mRotation,
                     0.0f, 0, 30, -1, -1, 1.0f);
-    mUnk1914 = 1;
+    mDeathStarted = 1;
 }
 
 inline void Em206CocoonMp::StartAction6() {
@@ -224,8 +224,8 @@ inline void Em206CocoonMp::StartJump() {
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotion(0, 0x168, 0.0f, 0, 0, 0.025f, 1);
     mModel.SetMotionSpeed(0, 1.0f);
-    mUnk1508 = mPosition;
-    mUnk1514 = GameTask::instance_->GetScene()->FindPoint(500)->mPosition;
+    mMoveStart = mPosition;
+    mMoveEnd = GameTask::instance_->GetScene()->FindPoint(500)->mPosition;
 }
 
 inline void Em206CocoonMp::StartRollEnd() {
@@ -242,9 +242,9 @@ inline void Em206CocoonMp::StartRollEnd() {
 }
 
 Em206CocoonMp::Em206CocoonMp(atn::Task* parent, const gs::NpcSetPoint* point)
-    : SpecialEnemyBase(parent, point), mUnk14DC(0), mUnk14E0(0), mUnk14E4(0), mUnk14EC(0), mUnk14F0(0), mUnk14F4(0),
+    : SpecialEnemyBase(parent, point), mActionState(0), mActionTimer(0), mUnk14E4(0), mGlowTimer(0), mUnk14F0(0), mUnk14F4(0),
       mUnk1520(0), mUnk1524(0), mUnk1528(5), mUnk1900(0), mUnk1904(900), mUnk1908(0), mUnk190C(1.0f), mUnk1910(18000),
-      mUnk1914(0), mUnk1918(0), mDebugDisp(0), mUnk1930(40.0f) {
+      mDeathStarted(0), mUnk1918(0), mDebugDisp(0), mUnk1930(40.0f) {
     mUnk12A5_40 = 1;
     Event::String path("database/chara/special/");
     Event::String name("db_last_cocoon.csv");
@@ -256,27 +256,27 @@ Em206CocoonMp::Em206CocoonMp(atn::Task* parent, const gs::NpcSetPoint* point)
         }
     }
     Event::String fileName(path + name);
-    mUnk191C.LoadRequest("/effect/ef_uc015.efp");
-    mUnk14D4.VFunc01(fileName.c_str());
+    mUc015Efp.LoadRequest("/effect/ef_uc015.efp");
+    mParamFile.VFunc01(fileName.c_str());
     mUnk14A8_80 = 1;
 }
 
 bool Em206CocoonMp::Query() {
-    if (!IsLoading() && !mUnk14D4.IsLoading() && !mUnk191C.IsLoading()) {
+    if (!IsLoading() && !mParamFile.IsLoading() && !mUc015Efp.IsLoading()) {
         mStatus.mImmuneCondition |= 0xC1D1;
         mStatus.mImmuneCondition |= 0x1010000;
         mStatus.mImmuneCondition |= 0x208;
         mStatus.mImmuneCondition |= 0x2800000;
         mStatus.mImmuneCondition |= 0x4;
-        atn::MindowsFolder* folder = mUnk1928.CreateFolder("Em206CocoonMp");
+        atn::MindowsFolder* folder = mMindows.CreateFolder("Em206CocoonMp");
         folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
         mUnk56C = 0.05f;
         mUnk5B0 = 17.5f;
         mUnk5B4 = 84.0f;
         for (int i = 0; i < 11; i++) {
-            mUnk1538[i].SetFlags(3);
-            mUnk1538[i].SetOwner(this);
-            mUnk1538[i].ClearFlags(0x80000000);
+            mCapsules[i].SetFlags(3);
+            mCapsules[i].SetOwner(this);
+            mCapsules[i].ClearFlags(0x80000000);
         }
         UpdateCollision();
         return true;
@@ -331,7 +331,7 @@ void Em206CocoonMp::Damaged(AttackInfo& info, int a) {
 
 void Em206CocoonMp::DamagedSub(AttackInfo& info) {
     if ((mStatus.mCondition & 0x20) == 0x20) {
-        if (mUnk1914 == 0) {
+        if (mDeathStarted == 0) {
             StartDead();
         }
     } else if (mUnk14F0 != 0 && (mActionMode == 13 || mActionMode == 14) && (info.mSkill->mCondition.mFlags & 0x4000u) == 0x4000) {
@@ -392,7 +392,7 @@ void Em206CocoonMp::SetActionMode(int mode) {
 }
 
 void Em206CocoonMp::vfunc63() {
-    mUnk14E0++;
+    mActionTimer++;
     if (mAIData.mTarget == 0) {
         mAIData.mTarget = PlayerManager::Order()->GetLeader();
     }
@@ -640,8 +640,8 @@ void Em206CocoonMp::UpdateCollision() {
         float capsuleRadius = sCapsuleNodes[i].mRadius;
         start = mModel.GetNodeMatrix(sCapsuleNodes[i].mStart)->GetTranslation();
         end = mModel.GetNodeMatrix(sCapsuleNodes[i].mEnd)->GetTranslation();
-        mUnk1538[i].Set(start, end, capsuleRadius);
-        mUnk1538[i].SetAttribute(attribute);
+        mCapsules[i].Set(start, end, capsuleRadius);
+        mCapsules[i].SetAttribute(attribute);
     }
     mUnk148C = mModel.GetNodeMatrix("head")->GetTranslation();
     mUnk1498 = 13.0f;
@@ -679,14 +679,14 @@ void Em206CocoonMp::fn_802BD480() {
         return;
     }
     int time = !mStatus.fn_80316F74() ? 60 : 120;
-    if (mUnk14E0 <= time) {
+    if (mActionTimer <= time) {
         return;
     }
     if (mUnk1908 == 0 && (mStatus.GetHPRate() < 0.4f || mUnk1910 <= 0)) {
         StartRage();
     } else if (mUnk14F4 > 1800) {
         StartRoll();
-    } else if (mUnk1528 >= 5 || mUnk14E0 > time * 2) {
+    } else if (mUnk1528 >= 5 || mActionTimer > time * 2) {
         StartThrow();
         mUnk1528 = 0;
     } else {
@@ -711,7 +711,7 @@ void Em206CocoonMp::fn_802BDA04() {
     float body;
     float rightArm;
     float leftArm;
-    leftArm = rightArm = body = 0.6f * MIN(1.0f, 0.5f * sinf(atn::math::DegreeToRadian(4.0f * mUnk14EC)) + 0.5f) + 0.2f;
+    leftArm = rightArm = body = 0.6f * MIN(1.0f, 0.5f * sinf(atn::math::DegreeToRadian(4.0f * mGlowTimer)) + 0.5f) + 0.2f;
     switch (mActionMode) {
     case 8:
         if (mModel.GetMotionFrame(0) < 20.0f) {
@@ -727,13 +727,13 @@ void Em206CocoonMp::fn_802BDA04() {
             }
             body = rightArm;
             leftArm = 0.0f;
-            mUnk14EC = 67;
+            mGlowTimer = 67;
         } else {
             float rate = MIN(1.0f, (mModel.GetMotionFrame(0) - 76.0f) / 30.0f);
             body *= rate;
             rightArm *= rate;
             leftArm *= rate;
-            mUnk14EC = 67;
+            mGlowTimer = 67;
         }
         break;
     case 9:
@@ -750,19 +750,19 @@ void Em206CocoonMp::fn_802BDA04() {
             }
             body = rightArm;
             leftArm = rightArm;
-            mUnk14EC = 67;
+            mGlowTimer = 67;
         } else {
             float rate = MIN(1.0f, (mModel.GetMotionFrame(0) - 65.0f) / 15.0f);
             body *= rate;
             rightArm *= rate;
             leftArm *= rate;
-            mUnk14EC = 67;
+            mGlowTimer = 67;
         }
         break;
     case 6:
     case 7:
         leftArm = rightArm = body =
-            0.6f * MIN(1.0f, 0.5f * sinf(atn::math::DegreeToRadian(16.0f * mUnk14EC)) + 0.5f) + 0.2f;
+            0.6f * MIN(1.0f, 0.5f * sinf(atn::math::DegreeToRadian(16.0f * mGlowTimer)) + 0.5f) + 0.2f;
         break;
     }
     atn::Color bodyColor(body, body, body, 1.0f);
@@ -779,15 +779,15 @@ void Em206CocoonMp::fn_802BDA04() {
     mModel.SetMaterialColor("em206_tail_l", bodyColor, white, white);
     mModel.SetMaterialColor("em206_rarm_l", rightArmColor, white, white);
     mModel.SetMaterialColor("em206_larm_l", leftArmColor, white, white);
-    mUnk14EC++;
+    mGlowTimer++;
 }
 
 void Em206CocoonMp::SetEnableExtraColli(int enable) {
     for (int i = 0; i < 11; i++) {
         if (enable != 0) {
-            mUnk1538[i].SetFlags(1);
+            mCapsules[i].SetFlags(1);
         } else {
-            mUnk1538[i].ClearFlags(1);
+            mCapsules[i].ClearFlags(1);
         }
     }
 }
@@ -804,7 +804,7 @@ void Em206CocoonMp::vfunc57() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mUnk12A4_02 = 1;
         for (int i = 0; i < 11; i++) {
-            mUnk1538[i].ClearFlags(1);
+            mCapsules[i].ClearFlags(1);
         }
         mUnk12A6_80 = 1;
         Deactivate();
@@ -854,9 +854,9 @@ void Em206CocoonMp::fn_802BE2A0() {
 }
 
 void Em206CocoonMp::fn_802BE7EC() {
-    if (mUnk14DC == 0) {
+    if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) >= 104.0f) {
-            mUnk14DC = 1;
+            mActionState = 1;
             mUnk12CC = 0.4f;
             atn::Vector3 position = mModel.GetNodeMatrix("righthand")->GetTranslation();
             atn::Vector3 target = mAIData.mTarget->mModel.GetNodeMatrix("hips")->GetTranslation();
@@ -1070,16 +1070,16 @@ void Em206CocoonMp::fn_802C0058() {
 void Em206CocoonMp::fn_802C0458() {
     if (mModel.mMotionSets[0].mMotionNo == 0x168) {
         float rate = MIN(1.0f, mModel.GetMotionFrame(0) / 22.0f);
-        mPosition = atn::Lerp(mUnk1508, mUnk1514, rate);
+        mPosition = atn::Lerp(mMoveStart, mMoveEnd, rate);
         mPosition.y += -160.0f * ((rate - 0.5f) * (rate - 0.5f)) + 40.0f;
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mModel.SetMotion(0, 0x169, 0.0f, 0, 0, 0.1f, 1);
         }
-        if (mUnk14DC == 0 && mModel.GetMotionFrame(0) >= 21.0f) {
+        if (mActionState == 0 && mModel.GetMotionFrame(0) >= 21.0f) {
             BattleTask* battle = BattleTask::Order();
-            battle->Explode(this, db::GetSkill(0x5C1), battle->GetHitId(), mUnk1514, mRotation, 0.0f, 0, 30, -1, -1,
+            battle->Explode(this, db::GetSkill(0x5C1), battle->GetHitId(), mMoveEnd, mRotation, 0.0f, 0, 30, -1, -1,
                             1.0f);
-            mUnk14DC++;
+            mActionState++;
         }
     } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         StartRollEnd();
@@ -1120,7 +1120,7 @@ void Em206CocoonMp::GetSyncState(SyncState* state) {
 
 void Em206CocoonMp::SetSyncState(const SyncState* state) {
     const CocoonSyncState* cocoonState = static_cast<const CocoonSyncState*>(state);
-    if (cocoonState->mActionMode == 2 && mUnk1914 == 0) {
+    if (cocoonState->mActionMode == 2 && mDeathStarted == 0) {
         SetDead();
         StartDead();
         return;

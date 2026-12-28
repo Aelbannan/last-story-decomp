@@ -32,7 +32,7 @@
 
 inline void Em001Necromancer::ChangeAction(int action) {
     mUnk1514 = 0;
-    mUnk1518 = 0;
+    mActionTimer = 0;
     mUnk590 = BattleTask::instance_->GetHitId();
     mActionMode = action;
     SetControlMode(3);
@@ -93,8 +93,8 @@ inline bool Em001Necromancer::IsEnableReinforce() {
 }
 
 Em001Necromancer::Em001Necromancer(atn::Task* parent, const gs::NpcSetPoint* point)
-    : EnemyTask(parent, point->mCharaId), mNecroType(0), mUnk150C(0), mUnk1510(0), mUnk1514(0), mUnk1518(0), mUnk151C(0),
-      mUnk152C(1), mUnk1530(0), mUnk154C(0), mUnk1550(0), mUnk1554(0), mUnk1570(0), mUnk15A8(0), mUnk15AC(0),
+    : EnemyTask(parent, point->mCharaId), mNecroType(0), mSummoner(0), mTarget(0), mUnk1514(0), mActionTimer(0), mUnk151C(0),
+      mMagicSkillIndex(1), mUnk1530(0), mUnk154C(0), mUnk1550(0), mNearPlayerCount(0), mUnk1570(0), mQueryStep(0), mUnk15AC(0),
       mUnk15C4(0) {
     mStatus.mImmuneCondition |= 0x40;
     mStatus.mImmuneCondition |= 0x100;
@@ -123,14 +123,14 @@ Em001Necromancer::Em001Necromancer(atn::Task* parent, const gs::NpcSetPoint* poi
         }
     } while (csv.NextLine());
     Event::String fileName(path + name);
-    mUnk14B0.VFunc01(fileName.c_str());
-    mUnk1578.LoadRequest("/effect/cm002/cm002_00.efp");
-    mUnk1584.LoadRequest("/effect/ef_sk026a.efp");
-    mUnk1590.LoadRequest("/effect/ef_bs007a.efp");
+    mParamFile.VFunc01(fileName.c_str());
+    mCm00200Efp.LoadRequest("/effect/cm002/cm002_00.efp");
+    mSk026aEfp.LoadRequest("/effect/ef_sk026a.efp");
+    mBs007aEfp.LoadRequest("/effect/ef_bs007a.efp");
     mEfp.reset(new (MEMORY_TAG_1, "", "", 0) atn::EfpFile);
     mEfp->LoadRequest("/effect/ef_bu013.efp");
-    mUnk15BC = atn::D2A_Task::SetTask(this, "ui_point_slash.d2a", 0);
-    mUnk15BC->SetTaskPause(1);
+    mUiPointSlash = atn::D2A_Task::SetTask(this, "ui_point_slash.d2a", 0);
+    mUiPointSlash->SetTaskPause(1);
     mMagicSkill[0] = db::GetSkill(101);
     mMagicSkill[1] = db::GetSkill(101);
     mMagicSkill[2] = db::GetSkill(101);
@@ -139,11 +139,11 @@ Em001Necromancer::Em001Necromancer(atn::Task* parent, const gs::NpcSetPoint* poi
 Em001Necromancer::~Em001Necromancer() {}
 
 bool Em001Necromancer::Query() {
-    if (mUnk15A8 == 0) {
-        if (!mUnk14B0.IsLoading()) {
+    if (mQueryStep == 0) {
+        if (!mParamFile.IsLoading()) {
             atn::static_string<256, char> effectName("/effect/ef_sk036e.efp");
-            if (mUnk14B0.GetBuffer() != 0 && GameTask::Order() != 0 && GameTask::Order()->GetScene() != 0) {
-                atn::Csv csv(mUnk14B0.GetBuffer(), mUnk14B0.GetSize());
+            if (mParamFile.GetBuffer() != 0 && GameTask::Order() != 0 && GameTask::Order()->GetScene() != 0) {
+                atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
                 do {
                     const char* cell = csv.GetNextCell();
                     if (strcmp(cell, "warp_count") == 0) {
@@ -201,15 +201,15 @@ bool Em001Necromancer::Query() {
                     }
                 } while (csv.NextLine());
             }
-            mUnk15A8 = 1;
+            mQueryStep = 1;
             mUnk159C.LoadRequest(effectName.c_str());
         }
-    } else if (mUnk15A8 == 1) {
-        if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk1578.IsLoading() &&
-            !mUnk1590.IsLoading() && !mUnk159C.IsLoading() && mUnk15BC->IsQueriedTask()) {
-            mUnk15BC->SetTaskPause(0);
-            mUnk15BC->FreezeTask();
-            mUnk15BC->SetLoop(0);
+    } else if (mQueryStep == 1) {
+        if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mCm00200Efp.IsLoading() &&
+            !mBs007aEfp.IsLoading() && !mUnk159C.IsLoading() && mUiPointSlash->IsQueriedTask()) {
+            mUiPointSlash->SetTaskPause(0);
+            mUiPointSlash->FreezeTask();
+            mUiPointSlash->SetLoop(0);
             if (mUnk1438 != 0) {
                 mUnk1438->SetTaskPause(0);
                 mUnk1438->FreezeTask();
@@ -221,19 +221,19 @@ bool Em001Necromancer::Query() {
 }
 
 void Em001Necromancer::LoopExecute() {
-    mUnk1510 = mAIData.mTarget;
-    mUnk1518++;
+    mTarget = mAIData.mTarget;
+    mActionTimer++;
     if (mUnk1550 >= 0) {
         mUnk1550--;
     }
     if (mActionMode != 10 && mActionMode != 11) {
-        mUnk1554 += CountNearPlayers(mWarpCountDist);
+        mNearPlayerCount += CountNearPlayers(mWarpCountDist);
     }
     if (mAIData.mUnkC0 == 0) {
         if (mActionMode != 0 && mActionMode != 2) {
             return;
         }
-    } else if (mUnk1510 != 0) {
+    } else if (mTarget != 0) {
         switch (mActionMode) {
         case 2:
             vfunc57();
@@ -261,11 +261,11 @@ void Em001Necromancer::LoopExecute() {
             fn_80246594();
             break;
         case 8:
-            mSkill = mMagicSkill[mUnk152C];
+            mSkill = mMagicSkill[mMagicSkillIndex];
             if (fabsf(mModel.GetMotionFrame(0) - 30.0f) < FLT_EPSILON) {
                 SkillEffectManager::instance_->Play(mSkill, this, 0, mUnk1534, mRotation, 1.0f,
                                                     0);
-                if (mUnk152C == 1) {
+                if (mMagicSkillIndex == 1) {
                     mUnk1550 = 900;
                 }
             } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -275,9 +275,9 @@ void Em001Necromancer::LoopExecute() {
             }
             break;
         case 9:
-            if (mUnk1574 == 0 && mModel.GetMotionFrame(0) >= 0.0f) {
+            if (mReinforceCalled == 0 && mModel.GetMotionFrame(0) >= 0.0f) {
                 fn_80247258();
-                mUnk1574 = 1;
+                mReinforceCalled = 1;
             } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 ChangeAction(0);
             }
@@ -321,23 +321,23 @@ void Em001Necromancer::LoopExecute() {
 
 void Em001Necromancer::Draw() {
     DrawRegister();
-    if (mUnk15BC->IsFreezeTask()) {
-        mUnk15BC->SetTimer(0.0f);
+    if (mUiPointSlash->IsFreezeTask()) {
+        mUiPointSlash->SetTimer(0.0f);
     }
-    mUnk15BC->FreezeTask();
+    mUiPointSlash->FreezeTask();
     if ((mStatus.mCondition & 0x20) != 0x20 && mUnk15AC != 0 && mActionMode != 14) {
         atn::Vector3 position = mModel.GetNodeMatrix("head")->GetTranslation();
         position.y += 2.0f;
         atn::Vector3 screenPosition = atn::RenderManager::instance_->GetScreenPosition(position);
         if (0.0f <= screenPosition.z && screenPosition.z <= 1.0f) {
-            mUnk15BC->MeltTask();
-            mUnk15BC->mData.mVars.SetVariablePos("base_point", screenPosition.x, 0);
-            mUnk15BC->mData.mVars.SetVariablePos("base_point", screenPosition.y, 1);
+            mUiPointSlash->MeltTask();
+            mUiPointSlash->mData.mVars.SetVariablePos("base_point", screenPosition.x, 0);
+            mUiPointSlash->mData.mVars.SetVariablePos("base_point", screenPosition.y, 1);
             const wchar_t* text = lbl_8087F1E4->GetText(364);
             if (text != 0) {
-                mUnk15BC->GetVars().SetVariableString("string0001(1)", text);
-                mUnk15BC->GetVars().SetVariableString("string0005(1)", text);
-                mUnk15BC->GetVars().SetVariableString("string0006(1)", text);
+                mUiPointSlash->GetVars().SetVariableString("string0001(1)", text);
+                mUiPointSlash->GetVars().SetVariableString("string0005(1)", text);
+                mUiPointSlash->GetVars().SetVariableString("string0006(1)", text);
             }
         }
     }
@@ -362,7 +362,7 @@ void Em001Necromancer::DamagedSub(AttackInfo& info) {
     if (mActionMode != 14 && mCtrlMode == 6 && (mUnk560 == 0x16 || mUnk560 == 0x17)) {
         mActionMode = 0;
         mUnk1514 = 0;
-        mUnk1518 = 0;
+        mActionTimer = 0;
     }
     mUnk1570 = 1;
     if (mNecroType == 2) {
@@ -393,7 +393,7 @@ void Em001Necromancer::fn_80245F14() {
     float speed = 0.0f;
     float rate = 1.0f;
     atn::Vector3 rotation = mRotation;
-    atn::Vector3 target = mUnk1510->mPosition;
+    atn::Vector3 target = mTarget->mPosition;
     atn::Vector3 diff = target - mPosition;
     float distance = diff.GetLength();
     if (mCtrlMode == 7) {
@@ -414,15 +414,15 @@ void Em001Necromancer::fn_80246244() {
     if (mUnk15AC != 0) {
         ChangeAction(13);
         StartMotion(40, 1, 0.05f);
-    } else if (mUnk1554 >= mWarpCount && mNecroType != 2) {
-        mUnk1554 = 0;
+    } else if (mNearPlayerCount >= mWarpCount && mNecroType != 2) {
+        mNearPlayerCount = 0;
         mUnk1570 = 0;
         fn_80246C30(1);
     } else if (IsEnableReinforce()) {
         ChangeAction(9);
         StartMotion(107, 0, 0.1f);
-        mUnk1574 = 0;
-    } else if (mUnk1510 != 0) {
+        mReinforceCalled = 0;
+    } else if (mTarget != 0) {
         if (mUnk1530 >= 2) {
             fn_8024675C(2);
             mUnk1530 = 0;
@@ -463,7 +463,7 @@ void Em001Necromancer::vfunc57() {
 
 void Em001Necromancer::fn_80246594() {
     int finished = 0;
-    mSkill = mMagicSkill[mUnk152C];
+    mSkill = mMagicSkill[mMagicSkillIndex];
     mUnkFBC = mSkill->mCastTime;
     if (mUnkFB8 < (float)mSkill->mCastTime) {
         float rate = BattleTask::instance_->fn_8010CB2C(this, 1.0f);
@@ -475,17 +475,17 @@ void Em001Necromancer::fn_80246594() {
         finished = 1;
     }
     float maxHeight = 12.0f;
-    if (mPosition.y - mUnk1540.y < maxHeight) {
+    if (mPosition.y - mRiseStartPosition.y < maxHeight) {
         mPosition.y += 0.08f;
     }
     if (finished) {
         ChangeAction(0);
         mUnkFB8 = 0.0f;
-        mSkill = mMagicSkill[mUnk152C];
-        mUnkF7C = mUnk1510;
-        mUnkF60.mUnk0C = mUnk1510->mPosition;
+        mSkill = mMagicSkill[mMagicSkillIndex];
+        mUnkF7C = mTarget;
+        mUnkF60.mUnk0C = mTarget->mPosition;
         StartMagic(0, 1.0f);
-        if (mUnk152C == 1) {
+        if (mMagicSkillIndex == 1) {
             mUnk1550 = 900;
         }
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
@@ -494,25 +494,25 @@ void Em001Necromancer::fn_80246594() {
 
 void Em001Necromancer::fn_8024675C(int skillNo) {
     mUnk1514 = 0;
-    mUnk1518 = 0;
+    mActionTimer = 0;
     mUnk590 = BattleTask::instance_->GetHitId();
     mActionMode = 7;
     SetControlMode(6);
     mUnk560 = 0x1D;
     mUnk590 = BattleTask::instance_->GetHitId();
-    mUnk152C = skillNo;
-    mSkill = mMagicSkill[mUnk152C];
-    mUnk1540 = mPosition;
+    mMagicSkillIndex = skillNo;
+    mSkill = mMagicSkill[mMagicSkillIndex];
+    mRiseStartPosition = mPosition;
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 102, 0.0f, 1, 0, 0.1f, 1);
     mUnkFB8 = 0.0f;
     atn::eff::nbEffGroup(this, 0);
-    if (mUnk152C == 2) {
-        atn::EffectManager::instance_->PlayEfp(mUnk1584, &mModel, 1.0f);
+    if (mMagicSkillIndex == 2) {
+        atn::EffectManager::instance_->PlayEfp(mSk026aEfp, &mModel, 1.0f);
     } else {
-        atn::EffectManager::instance_->PlayEfp(mUnk1578, &mModel, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(mCm00200Efp, &mModel, 1.0f);
     }
 }
 
@@ -538,7 +538,7 @@ void Em001Necromancer::fn_80246C30(int a) {
     ChangeAction(10);
     StartMotion(490, 0, 0.1f);
     atn::eff::nbEffGroup(this, 101);
-    atn::EffectManager::instance_->PlayEfp(mUnk1590, &mModel, 1.0f);
+    atn::EffectManager::instance_->PlayEfp(mBs007aEfp, &mModel, 1.0f);
     if (mStatus.GetHPRate() < 0.5f) {
         for (unsigned int i = 0; i < mAlter.size(); i++) {
             Em001Necromancer* chara = mAlter[i];
@@ -555,38 +555,38 @@ void Em001Necromancer::fn_80246C30(int a) {
             chara->mRotation = mRotation;
             chara->Update();
             chara->mAIData.mUnkC0 = 1;
-            chara->mUnk150C = this;
+            chara->mSummoner = this;
             chara->fn_80246C30(0);
-            chara->mUnk1558 = -1;
+            chara->mWarpPointIndex = -1;
         }
     }
 }
 
 void Em001Necromancer::fn_80246E48() {
-    if (mUnk150C != 0 && mUnk1558 == -1) {
+    if (mSummoner != 0 && mWarpPointIndex == -1) {
         return;
     }
     ChangeAction(11);
     StartMotion(490, 0, 0.1f);
-    if (mUnk150C == 0) {
-        fn_802470CC(&mUnk1558, &mUnk155C, &mUnk1568);
+    if (mSummoner == 0) {
+        fn_802470CC(&mWarpPointIndex, &mWarpPosition, &mWarpRotationY);
         for (unsigned int i = 0; i < mAlter.size(); i++) {
             Em001Necromancer* chara = mAlter[i];
-            chara->mUnk1558 = (chara->mUnk1558 + 1) % mWarpPoint.size();
-            chara->mUnk155C = mWarpPoint[chara->mUnk1558]->mPosition;
-            chara->mUnk1568 = mWarpPoint[chara->mUnk1558]->mRotationY;
+            chara->mWarpPointIndex = (chara->mWarpPointIndex + 1) % mWarpPoint.size();
+            chara->mWarpPosition = mWarpPoint[chara->mWarpPointIndex]->mPosition;
+            chara->mWarpRotationY = mWarpPoint[chara->mWarpPointIndex]->mRotationY;
         }
     }
     atn::SE::Play("SE_SP014_001", mPosition, 1.0f, 0, -1);
     atn::ColliEntry entry;
-    mPosition = mUnk155C;
-    atn::Vector3 end = atn::Vector3(0.0f, -100.0f, 0.0f) + mUnk155C;
-    if (lbl_8087EE98->FindSegmentHit(&entry, mUnk155C, end, 0x80000000, &mColliCapsule, 0)) {
+    mPosition = mWarpPosition;
+    atn::Vector3 end = atn::Vector3(0.0f, -100.0f, 0.0f) + mWarpPosition;
+    if (lbl_8087EE98->FindSegmentHit(&entry, mWarpPosition, end, 0x80000000, &mColliCapsule, 0)) {
         mPosition = entry.mPosition;
     }
-    mRotation.y = mUnk1568;
+    mRotation.y = mWarpRotationY;
     atn::eff::nbEffGroup(this, 101);
-    atn::EffectManager::instance_->PlayEfp(mUnk1590, &mModel, 1.0f);
+    atn::EffectManager::instance_->PlayEfp(mBs007aEfp, &mModel, 1.0f);
 }
 
 bool Em001Necromancer::fn_802470CC(int* pointNo, atn::Vector3* position, float* rotationY) {

@@ -15,6 +15,8 @@ struct NpcSetPoint;
 
 // Resting form of the last cocoon. sizeof 0x14E8 (operator new in 0x805A5378), constructor 0x80452710, primary vtable
 // 0x8078F500. Numbers behind the offsets are the values set by the constructor.
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class LastCocoonChrysalis : public EnemyTask {
 public:
     LastCocoonChrysalis(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -32,12 +34,12 @@ private:
     int mUnk14BC;                   // +0x14BC: 0
     int mUnk14C0;                   // +0x14C0: 0
     int mUnk14C4;                   // +0x14C4: 0
-    int mUnk14C8;                   // +0x14C8: 6, number of the character in mUnk14CC (set by Query)
-    CopyRobotTask* mUnk14CC;        // +0x14CC: found by EnemyManager in Query
-    int mUnk14D0;                   // +0x14D0: 2, number of the character in mUnk14D4 (set by Query)
-    PlayerTask* mUnk14D4;           // +0x14D4: found by PlayerManager in Query
-    int mUnk14D8;                   // +0x14D8: 5, number of the character in mUnk14DC (set by Query)
-    EnemyTask* mUnk14DC;            // +0x14DC: found by EnemyManager in Query
+    int mCopyRobotId;               // +0x14C8: 6, number of the character in mCopyRobot (set by Query)
+    CopyRobotTask* mCopyRobot;      // +0x14CC: found by EnemyManager in Query
+    int mPlayerId;                  // +0x14D0: 2, number of the character in mPlayerChara (set by Query)
+    PlayerTask* mPlayerChara;       // +0x14D4: found by PlayerManager in Query
+    int mEnemyId;                   // +0x14D8: 5, number of the character in mEnemy (set by Query)
+    EnemyTask* mEnemy;              // +0x14DC: found by EnemyManager in Query
     atn::MindowsScopePtr mMindows;  // +0x14E0: "LastCocoonChrysalis"
     int mDebugDisp;                 // +0x14E4: 0, "DebugDisp"
 };

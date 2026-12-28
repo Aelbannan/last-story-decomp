@@ -28,11 +28,11 @@ Em202MothersSpider::Em202MothersSpider(atn::Task* parent, const gs::NpcSetPoint*
     : Em202ForestSpider(parent, point), mSpitOutPoint(0), mDamageRate(0.05f), mSpitOutNum(5), mSpitOutTime(300) {
     mUnk199C = 0;
     mUnk18FC = 3.0f;
-    mUnk1900 = 0;
+    mColliMask = 0;
     mUnk19A4 = 0;
     mUnk1950 = atn::Color(0.945098f, 0.7137255f, 0.3176471f, 1.0f);
     mUnk14E0 = 450;
-    mUnk19B4.LoadRequest("/effect/ef_sk002d.efp");
+    mSk002dEfp.LoadRequest("/effect/ef_sk002d.efp");
 }
 
 Em202MothersSpider::~Em202MothersSpider() {}
@@ -40,17 +40,17 @@ Em202MothersSpider::~Em202MothersSpider() {}
 bool Em202MothersSpider::Query() {
     bool loading = false;
     for (int i = 0; i < 4; i++) {
-        if (mUnk1538[i].mUnk8C.IsLoading() || mUnk1538[i].mUnk98.IsLoading() || mUnk1538[i].mUnkA4.IsLoading() ||
-            mUnk1538[i].mUnkB0.IsLoading() || mUnk1538[i].mUnkBC.IsLoading() || mUnk1538[i].mUnkC8.IsLoading() ||
-            mUnk1538[i].mUnkD4.IsLoading() || mUnk1538[i].mUnkE0.IsLoading()) {
+        if (mThreads[i].mBs006aEfp.IsLoading() || mThreads[i].mBs006b01Eff.IsLoading() || mThreads[i].mBs006cEfp.IsLoading() ||
+            mThreads[i].mBs00901Eff.IsLoading() || mThreads[i].mBs01001Eff.IsLoading() || mThreads[i].mBs011Efp.IsLoading() ||
+            mThreads[i].mUc045Efp.IsLoading() || mThreads[i].mBs011dEfp.IsLoading()) {
             loading = true;
             break;
         }
     }
-    if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk1914.IsLoading() &&
-        !mUnk1920.IsLoading() && !mUnk19B4.IsLoading() && !mUnk1938.IsLoading() && !loading) {
-        if (mUnk1938.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
-            atn::Csv csv(mUnk1938.GetBuffer(), mUnk1938.GetSize());
+    if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mBd003Efp.IsLoading() &&
+        !mUc007Efp.IsLoading() && !mSk002dEfp.IsLoading() && !mParamFile.IsLoading() && !loading) {
+        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
+            atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
             do {
                 const char* cell = csv.GetNextCell();
                 if (strcmp(cell, "AttackDist") == 0) {
@@ -137,10 +137,10 @@ void Em202MothersSpider::LoopExecute() {
                     mUnk1904 = 0;
                     bool hit = false;
                     for (int i = 0; i < 4; i++) {
-                        if (mUnk1538[i].mUnk00 != 0) {
+                        if (mThreads[i].mActive != 0) {
                             float radius = 0.7f * player->mSkill->mEffect.mRadius;
                             atn::ColliSegment segment;
-                            atn::Vector3 start = mUnk1538[i].mUnk88->GetModel()->GetNodeMatrix("spine")->GetTranslation();
+                            atn::Vector3 start = mThreads[i].mChara->GetModel()->GetNodeMatrix("spine")->GetTranslation();
                             atn::Vector3 end = mModel.GetNodeMatrix("head")->GetTranslation();
                             atn::Vector3 position(player->mPosition);
                             start.y = 0.0f;
@@ -158,10 +158,10 @@ void Em202MothersSpider::LoopExecute() {
                     }
                     if (hit) {
                         mUnk18F0 = 0;
-                        if (mUnk18EC != 0) {
-                            mUnk18EC->fn_8015C6A0();
+                        if (mCaughtChara != 0) {
+                            mCaughtChara->fn_8015C6A0();
                         }
-                        mUnk18EC = 0;
+                        mCaughtChara = 0;
                         mUnk14E0 = 450;
                         fn_80279054();
                         vfunc82();
@@ -174,7 +174,7 @@ void Em202MothersSpider::LoopExecute() {
     } else {
         mUnk1904 = 1;
     }
-    if (mAIData.mUnkC0 == 0 || mUnk14D4 == 0) {
+    if (mAIData.mUnkC0 == 0 || mTarget == 0) {
         SetControlMode(3);
         mActionMode = 6;
         vfunc61();
@@ -236,15 +236,15 @@ void Em202MothersSpider::LoopExecute() {
                 break;
         }
     }
-    for (unsigned int i = 0; i < mUnk1908.size(); i++) {
-        if (!mUnk1908[i]->HasBufferedSkill(156, 0) && !mUnk1908[i]->HasBufferedSkill(160, 0)) {
-            mUnk1908[i]->mStatus.mBaseParam.mHPRecovery -= mDamageRate;
+    for (unsigned int i = 0; i < mCaughtCharas.size(); i++) {
+        if (!mCaughtCharas[i]->HasBufferedSkill(156, 0) && !mCaughtCharas[i]->HasBufferedSkill(160, 0)) {
+            mCaughtCharas[i]->mStatus.mBaseParam.mHPRecovery -= mDamageRate;
         }
     }
     fn_8014C540();
     Update();
     fn_80279280();
-    mUnk14DC++;
+    mActionTimer++;
     if (mUnk14E0 > 0) {
         mUnk14E0--;
     }
@@ -318,7 +318,7 @@ void Em202MothersSpider::Damaged(AttackInfo& info, int a) {
 }
 
 void Em202MothersSpider::DamagedSub(AttackInfo& info) {
-    if (!mUnk1908.empty()) {
+    if (!mCaughtCharas.empty()) {
         if (info.mAttacker != 0 && info.mAttacker->mUnk12AA_02) {
             mUnk19A4++;
             if (mUnk199C == 0 && mUnk19A4 > mSpitOutNum) {
@@ -340,7 +340,7 @@ void Em202MothersSpider::DamagedSub(AttackInfo& info) {
     }
     if ((mStatus.mCondition & 0x20) == 0x20) {
         vfunc87();
-        mUnk19C0.Stop(0, 0);
+        mSoundHandle.Stop(0, 0);
     }
 }
 
@@ -356,19 +356,19 @@ void Em202MothersSpider::vfunc60() {
     mAIData.mPrevTarget = mAIData.mTarget;
     if (mActionMode >= 9 && mActionMode <= 11) {
         mUnk1454 = 0;
-        mUnk14D4 = mUnk18E8;
+        mTarget = mThreadTarget;
     } else {
         mUnk1454 = 1;
-        mUnk14D4 = mAIData.mTarget;
+        mTarget = mAIData.mTarget;
     }
-    if (mUnk14D4 == 0) {
+    if (mTarget == 0) {
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             if (!player->mUnk12AA_02) {
-                mUnk14D4 = player;
+                mTarget = player;
             }
         }
     }
-    mAIData.mTarget = mUnk14D4;
+    mAIData.mTarget = mTarget;
 }
 
 void Em202MothersSpider::vfunc61() {
@@ -382,7 +382,7 @@ void Em202MothersSpider::vfunc61() {
         if (distance > 0.0001f) {
             rotation = atn::GetRotationFromDirection(move.GetNormalize());
         }
-        move = mUnk14D4->GetPosition() - mPosition;
+        move = mTarget->GetPosition() - mPosition;
         move.y = 0.0f;
         // The initial value is not used, but its constant stands at this place in .sdata2 (0x8088391C).
         float targetDistance = 1.0e16f;
@@ -404,8 +404,8 @@ void Em202MothersSpider::vfunc61() {
 }
 
 void Em202MothersSpider::vfunc62() {
-    if (!mUnk1908.empty()) {
-        if ((mUnk1908[0]->mStatus.mCondition & 0x20) == 0x20) {
+    if (!mCaughtCharas.empty()) {
+        if ((mCaughtCharas[0]->mStatus.mCondition & 0x20) == 0x20) {
             mUnk199C = 1;
         }
         if (mUnk199C != 0) {
@@ -414,10 +414,10 @@ void Em202MothersSpider::vfunc62() {
             return;
         }
     }
-    if (mUnk14D4 != 0 && mUnk14DC >= mWaitTime) {
-        if (mUnk14E0 <= 0 && (mStatus.mCondition & 4) != 4 && mUnk1908.empty()) {
+    if (mTarget != 0 && mActionTimer >= mWaitTime) {
+        if (mUnk14E0 <= 0 && (mStatus.mCondition & 4) != 4 && mCaughtCharas.empty()) {
             vfunc86();
-        } else if ((mUnk14D4->mPosition - mPosition).GetLengthXZ() <= mAttackDist) {
+        } else if ((mTarget->mPosition - mPosition).GetLengthXZ() <= mAttackDist) {
             if (mUnk14E4 % 5 == 0) {
                 vfunc77();
             } else {
@@ -434,16 +434,16 @@ void Em202MothersSpider::vfunc81() {
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 328, 0.0f, 0, 0, 0.1f, 1);
-    atn::Vector3 direction = mUnk18EC->mPosition - mPosition;
+    atn::Vector3 direction = mCaughtChara->mPosition - mPosition;
     direction.Normalize();
     mRotation = atn::GetRotationFromDirection(direction);
     mUnk18F0 = 0;
-    atn::EffectManager::instance_->GroupClear(&mUnk1538[0], 103, 1);
-    mUnk18EC->SetPosition(mPosition + direction * 45.0f);
-    mUnk18EC->mRotation = atn::GetRotationFromDirection(direction);
-    mUnk18EC->fn_8015C3A8(this);
+    atn::EffectManager::instance_->GroupClear(&mThreads[0], 103, 1);
+    mCaughtChara->SetPosition(mPosition + direction * 45.0f);
+    mCaughtChara->mRotation = atn::GetRotationFromDirection(direction);
+    mCaughtChara->fn_8015C3A8(this);
     int id;
-    if (mUnk18EC->mType == 0) {
+    if (mCaughtChara->mType == 0) {
         id = -1;
         if (!GameTask::instance_->GetLocalFlag(230)) {
             GameTask::instance_->SetLocalFlag(230, 1);
@@ -451,7 +451,7 @@ void Em202MothersSpider::vfunc81() {
             GameTask::instance_->SetLocalFlag(234, 1);
         }
     } else {
-        id = mUnk18EC->mScriptID;
+        id = mCaughtChara->mScriptID;
         if (!GameTask::instance_->GetLocalFlag(231)) {
             GameTask::instance_->SetLocalFlag(231, 1);
         } else {
@@ -464,12 +464,12 @@ void Em202MothersSpider::vfunc81() {
 void Em202MothersSpider::vfunc68() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mUnk14E0 = 450;
-        mUnk1908.push_back(mUnk18EC);
-        mUnk18EC->fn_8016EB48(0, 0, 0);
-        mUnk18EC->mUnk12AA_02 = 1;
-        mUnk18EC->SetUnkF1C(&mUnk196C);
-        mUnk18EC->fn_8015495C(0, 1, 1, 1);
-        mUnk18EC = 0;
+        mCaughtCharas.push_back(mCaughtChara);
+        mCaughtChara->fn_8016EB48(0, 0, 0);
+        mCaughtChara->mUnk12AA_02 = 1;
+        mCaughtChara->SetUnkF1C(&mUnk196C);
+        mCaughtChara->fn_8015495C(0, 1, 1, 1);
+        mCaughtChara = 0;
         fn_80279054();
         vfunc76();
         mUnk199C = 0;
@@ -534,13 +534,13 @@ void Em202MothersSpider::vfunc95() {
     while (player != 0) {
         player = player->GetNext();
     }
-    switch (mUnk14D8) {
+    switch (mActionState) {
         case 0:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                mUnk14D8++;
+                mActionState++;
                 atn::eff::nbEffGroup(this, 100);
-                atn::EffectManager::instance_->PlayEfp(mUnk19B4, &mModel, 1.0f);
-                mUnk19C0 = atn::SE::Play("SE_EM202_008", mPosition, 1.0f, 0, -1);
+                atn::EffectManager::instance_->PlayEfp(mSk002dEfp, &mModel, 1.0f);
+                mSoundHandle = atn::SE::Play("SE_EM202_008", mPosition, 1.0f, 0, -1);
                 mModel.mUnk34C = 1;
                 mModel.mMotionSets[0].mUnk20 = 1.0f;
                 mModel.SetMotionSpeed(0, 1.0f);
@@ -550,10 +550,10 @@ void Em202MothersSpider::vfunc95() {
         case 1:
             mUnk19A0++;
             if (mUnk19A0 >= 5) {
-                mUnk14D8++;
+                mActionState++;
                 mUnk19A0 = 0;
                 atn::EffectManager::instance_->GroupClear(this, 100, 1);
-                mUnk19C0.Stop(0, 0);
+                mSoundHandle.Stop(0, 0);
                 mModel.mUnk34C = 1;
                 mModel.mMotionSets[0].mUnk20 = 1.0f;
                 mModel.SetMotionSpeed(0, 1.0f);
@@ -565,17 +565,17 @@ void Em202MothersSpider::vfunc95() {
                 atn::Vector3 direction = GetFront();
                 atn::Vector3 position = GetModel()->GetNodeMatrix("hips")->GetTranslation();
                 position += direction * 10.0f;
-                if (!mUnk1908.empty()) {
-                    for (unsigned int i = 0; i < mUnk1908.size(); i++) {
-                        mUnk1908[i]->mUnk12AA_02 = 0;
-                        mUnk1908[i]->SetUnkF1C(0);
-                        mUnk1908[i]->SetPosition(position);
-                        mUnk1908[i]->mStatus.SetConditionChange(0x8000, 300, 0, 0, 0, 0, 1);
-                        mUnk1908[i]->fn_8016EB48(0, 0, 0);
-                        mUnk1908[i]->StartKnockdown(direction * 25.0f, -1, 0);
-                        SetSpitOutFlag(mUnk1908[i]);
+                if (!mCaughtCharas.empty()) {
+                    for (unsigned int i = 0; i < mCaughtCharas.size(); i++) {
+                        mCaughtCharas[i]->mUnk12AA_02 = 0;
+                        mCaughtCharas[i]->SetUnkF1C(0);
+                        mCaughtCharas[i]->SetPosition(position);
+                        mCaughtCharas[i]->mStatus.SetConditionChange(0x8000, 300, 0, 0, 0, 0, 1);
+                        mCaughtCharas[i]->fn_8016EB48(0, 0, 0);
+                        mCaughtCharas[i]->StartKnockdown(direction * 25.0f, -1, 0);
+                        SetSpitOutFlag(mCaughtCharas[i]);
                     }
-                    mUnk1908.clear();
+                    mCaughtCharas.clear();
                 }
                 mUnk14E0 = 450;
             } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -602,7 +602,7 @@ const gs::WarpPoint* Em202MothersSpider::vfunc90() {
 }
 
 CharaTask* Em202MothersSpider::vfunc91() {
-    CharaTask* target = mUnk14D4;
+    CharaTask* target = mTarget;
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         if (fn_8027851C(player)) {
             if (target == 0 || rand() % 100 < 70) {

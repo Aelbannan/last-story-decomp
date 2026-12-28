@@ -30,13 +30,13 @@ Em315Coffin::Em315Coffin(atn::Task* parent, const gs::NpcSetPoint* point)
     } else {
         sprintf(path, "/database/chara/special/db_em315_00_00.csv\0");
     }
-    mUnk14B4.VFunc01(path);
+    mDbFile.VFunc01(path);
     mStatus.mBaseParam.mFlags |= 0x10;
-    mUnk14D4 = *fn_80204E04(mType, 1);
-    mUnk1564.LoadRequest("/effect/ef_bs023a.efp");
-    mUnk1570.LoadRequest("/effect/ef_bs023b.eff");
-    mUnk157C.LoadRequest("/effect/ef_bs023d.efp");
-    mUnk1620.LoadRequest("/effect/ef_cm007.efp");
+    mCoffinAiParam = *fn_80204E04(mType, 1);
+    mBs023aEfp.LoadRequest("/effect/ef_bs023a.efp");
+    mBs023bEff.LoadRequest("/effect/ef_bs023b.eff");
+    mBs023dEfp.LoadRequest("/effect/ef_bs023d.efp");
+    mCm007Efp.LoadRequest("/effect/ef_cm007.efp");
     mDrainAttack.mSkillId = 1350;
     mDrainAttack.mCoolTime = 180;
     mWideAttack.mSkillId = 1351;
@@ -55,18 +55,18 @@ bool Em315Coffin::Query() {
     if (mUnk1438 != 0 && !mUnk1438->IsQueriedTask()) {
         return false;
     }
-    if (mUnk14B4.IsLoading()) {
+    if (mDbFile.IsLoading()) {
         return false;
     }
-    if (mUnk1564.IsLoading() || mUnk1570.IsLoading() || mUnk157C.IsLoading()) {
+    if (mBs023aEfp.IsLoading() || mBs023bEff.IsLoading() || mBs023dEfp.IsLoading()) {
         return false;
     }
-    if (mUnk1620.IsLoading()) {
+    if (mCm007Efp.IsLoading()) {
         return false;
     }
-    mUnk14D4.mBattleMoveRange = 5.0f * mUnk5B0;
+    mCoffinAiParam.mBattleMoveRange = 5.0f * mUnk5B0;
     mModel.SetHipsOffset("hips", 0.5f, "em305");
-    fn_80313AAC(mUnk14B4.GetBuffer(), mUnk14B4.GetSize());
+    fn_80313AAC(mDbFile.GetBuffer(), mDbFile.GetSize());
     mStatus.mImmuneCondition |= 0xC010;
     mStatus.mImmuneCondition |= 0x2000000;
     mStatus.mImmuneCondition |= 4;
@@ -97,17 +97,17 @@ void Em315Coffin::fn_80313AAC(const char* data, unsigned int size) {
         } else if (strcmp(cell, "ShadeRayFrame") == 0) {
             mFrame = atoi(csv.GetNextCell());
         } else if (strcmp(cell, "BattleMoveRange") == 0) {
-            mUnk14D4.mBattleMoveRange = atn::atof(csv.GetNextCell());
+            mCoffinAiParam.mBattleMoveRange = atn::atof(csv.GetNextCell());
         } else if (strcmp(cell, "CatchNotifyFlag") == 0) {
             ReadEventFlag(mCatchNotifyFlag, csv);
         } else if (strcmp(cell, "StableStart") == 0) {
             mStableStart = atoi(csv.GetNextCell());
             if (mStableStart != 0) {
-                mUnk1658 = mModel.FindMaterial("em315_02");
-                if (mUnk1658 != 0) {
-                    atn::Color color = atn::Color(mUnk1658->GetUnk18());
+                mMaterial = mModel.FindMaterial("em315_02");
+                if (mMaterial != 0) {
+                    atn::Color color = atn::Color(mMaterial->GetUnk18());
                     color.a = 0.0f;
-                    mUnk1658->SetUnk18(ToGXColor(color));
+                    mMaterial->SetUnk18(ToGXColor(color));
                 }
             }
         }
@@ -115,7 +115,7 @@ void Em315Coffin::fn_80313AAC(const char* data, unsigned int size) {
 }
 
 void Em315Coffin::LoopExecute() {
-    mUnk64 = &mUnk14D4;
+    mUnk64 = &mCoffinAiParam;
     if (!(mUnk12A7_04 && IsUnkD())) {
         vfunc63();
         mDrainAttack.Update();
@@ -178,50 +178,50 @@ void Em315Coffin::SetActionMode(int mode) {
     mAIData.mActMode = 23;
     switch (mode) {
     case 6:
-        mAction.mUnk10_40 = 1;
+        mAction.mEnableControlMotion = 1;
         break;
     case 7:
         mAIData.mPointMove.SetTarget(mAIData.mTarget, mPosition, 0);
         mAIData.mPointMove.mUnk28 = mUnk64->mBattleMoveRange;
         mAIData.mPointMove.Start();
-        mAction.mUnk10_40 = 1;
+        mAction.mEnableControlMotion = 1;
         break;
     case 8:
         mAIData.mActMode = 4;
-        mAction.mUnk10_40 = 1;
+        mAction.mEnableControlMotion = 1;
         break;
     case 9:
         PlayMotion(322, 1.0f, 0.0f, 0, 1);
-        mAction.mUnk10_40 = 0;
-        mAction.mUnk0C = BattleTask::instance_->GetHitId();
+        mAction.mEnableControlMotion = 0;
+        mAction.mHitId = BattleTask::instance_->GetHitId();
         mWideAttack.fn_803140B4();
         mDrainAttack.fn_803140B4();
-        mUnk161C = mAIData.mTarget;
-        mUnk15F8 = mUnk161C->mPosition;
-        mUnk1604.Set(0.0f, 0.0f, 0.0f);
+        mJumpTarget = mAIData.mTarget;
+        mJumpEnd = mJumpTarget->mPosition;
+        mJumpRotation.Set(0.0f, 0.0f, 0.0f);
         break;
     case 10:
         PlayMotion(325, 1.0f, 0.0f, 0, 1);
-        mAction.mUnk10_40 = 0;
+        mAction.mEnableControlMotion = 0;
         mRayAttack.fn_803140B4();
         break;
     case 11:
-        mAction.mUnk10_40 = 1;
+        mAction.mEnableControlMotion = 1;
         break;
     case 12:
         PlayMotion(43, 0.0f, 0.0f, 0, 1);
-        mAction.mUnk10_40 = 0;
+        mAction.mEnableControlMotion = 0;
         break;
     case 13:
         PlayMotion(43, 1.0f, 0.0f, 0, 1);
-        mAction.mUnk10_40 = 0;
+        mAction.mEnableControlMotion = 0;
         break;
     case 2:
         if (IsUnkI() && previousMode != 2) {
             SetDead();
         }
         PlayMotion(46, 1.0f, 0.0f, 0, 1);
-        mAction.mUnk10_40 = 0;
+        mAction.mEnableControlMotion = 0;
         break;
     }
     if (mActionMode == 7 || mActionMode == 8) {
@@ -243,10 +243,10 @@ void Em315Coffin::vfunc63() {
     }
     if (mAlpha.IsActive()) {
         mAlpha.Update();
-        if (mUnk1658 != 0) {
-            atn::Color color = atn::Color(mUnk1658->GetUnk18());
+        if (mMaterial != 0) {
+            atn::Color color = atn::Color(mMaterial->GetUnk18());
             color.a = mAlpha.mValue;
-            mUnk1658->SetUnk18(ToGXColor(color));
+            mMaterial->SetUnk18(ToGXColor(color));
         }
     }
     if (IsUnkD() && mActionMode != 6 && mActionMode != 2 && mActionMode != 9 && mActionMode != 13) {
@@ -406,36 +406,36 @@ void Em315Coffin::vfunc64() {
             float frame = mModel.GetMotionFrame(0);
             if (mAction.mState == 0) {
                 atn::Vector3 hips = mModel.GetNodeMatrix("hips")->GetTranslation();
-                mUnk15F8 = mUnk161C->GetPosition() - GetFront() * 10.0f;
+                mJumpEnd = mJumpTarget->GetPosition() - GetFront() * 10.0f;
                 atn::ColliEntry entry;
-                atn::Vector3 start = mUnk15F8;
+                atn::Vector3 start = mJumpEnd;
                 start.y += 1.0f;
                 atn::Vector3 end = start;
                 end.y -= 20.0f;
                 if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
-                    mUnk15F8.y = entry.mUnk04.y;
+                    mJumpEnd.y = entry.mUnk04.y;
                 }
-                if (mUnk15F8.y - mPosition.y >= 35.0f) {
+                if (mJumpEnd.y - mPosition.y >= 35.0f) {
                     mAction.mUnk10_80 = 1;
                 } else {
-                    atn::Vector3 direction = mUnk15F8 - hips;
-                    mUnk1604 = atn::GetRotationFromDirection(direction);
-                    mUnk1604.x -= (float)M_PI / 2;
+                    atn::Vector3 direction = mJumpEnd - hips;
+                    mJumpRotation = atn::GetRotationFromDirection(direction);
+                    mJumpRotation.x -= (float)M_PI / 2;
                     float step = atn::RenderConfig::Order()->GetFrameStep() * GetStatus()->GetMotionSpeedRate();
                     mPosition.y += step;
-                    mRotation.y = mUnk1604.y;
-                    mRotation.x += step * (0.15f * atn::NormalizeAngle(mUnk1604.x - mRotation.x));
+                    mRotation.y = mJumpRotation.y;
+                    mRotation.x += step * (0.15f * atn::NormalizeAngle(mJumpRotation.x - mRotation.x));
                     if (frame >= 25.0f) {
-                        mUnk1610 = mPosition;
+                        mJumpStart = mPosition;
                         mAction.mState++;
                     }
                 }
             } else if (mAction.mState == 1) {
                 if (frame >= 36.0f) {
-                    mPosition = atn::Lerp(mUnk1610, mUnk15F8, MIN(1.0f, (frame - 35.0f) / 4.0f));
+                    mPosition = atn::Lerp(mJumpStart, mJumpEnd, MIN(1.0f, (frame - 35.0f) / 4.0f));
                 }
                 if (frame >= 39.0f) {
-                    BattleTask::Order()->Explode(this, db::GetSkill(mWideAttack.mSkillId), mAction.mUnk0C,
+                    BattleTask::Order()->Explode(this, db::GetSkill(mWideAttack.mSkillId), mAction.mHitId,
                                                        mColliCapsule.GetShape().mStart, atn::constant::VEC3_ZERO, 0.0f, 0, 30, -1, -1, 1.0f);
                     mAction.mState++;
                 }
@@ -513,7 +513,7 @@ void Em315Coffin::vfunc64() {
             if (frame >= mModel.GetMotionEndFrame(0)) {
                 atn::EffectManager::GetInstance()->fn_8031564C(1);
                 atn::EffectManager::GetInstance()->SetGroup(0, 0);
-                atn::EffectManager::GetInstance()->PlayEfp(mUnk1620, 0, mPosition, mRotation, 3.0f);
+                atn::EffectManager::GetInstance()->PlayEfp(mCm007Efp, 0, mPosition, mRotation, 3.0f);
                 atn::EffectManager::GetInstance()->fn_8031564C(0);
                 atn::SE::Play("SE_BTCOM_023", mPosition, 1.0f, 0, -1);
                 mAction.mUnk10_80 = 1;
@@ -561,12 +561,12 @@ void Em315Coffin::fn_80315964() {
         direction.Normalize();
     }
     atn::eff::nbEffGroup(this, 0);
-    atn::EffectManager::instance_->PlayEfp(mUnk1564, &mModel, 1.0f);
-    atn::EffectManager::instance_->PlayEfp(mUnk157C, &mAIData.mTarget->mModel, 1.0f);
-    mUnk1588 = atn::TransMatrix(start);
-    mUnk1588.Rotate(atn::GetRotationFromDirection(direction));
-    mUnk1588.Scale(1.0f, 1.0f, length / 20.0f);
-    atn::EffectManager::instance_->PlayEx(&mUnk1570, -1, 5, &mUnk1588, 0, 0, 1.0f, 0, 0, -1, 1);
+    atn::EffectManager::instance_->PlayEfp(mBs023aEfp, &mModel, 1.0f);
+    atn::EffectManager::instance_->PlayEfp(mBs023dEfp, &mAIData.mTarget->mModel, 1.0f);
+    mEffectMatrix = atn::TransMatrix(start);
+    mEffectMatrix.Rotate(atn::GetRotationFromDirection(direction));
+    mEffectMatrix.Scale(1.0f, 1.0f, length / 20.0f);
+    atn::EffectManager::instance_->PlayEx(&mBs023bEff, -1, 5, &mEffectMatrix, 0, 0, 1.0f, 0, 0, -1, 1);
 }
 
 void Em315Coffin::fn_80315FE0() {
@@ -578,7 +578,7 @@ void Em315Coffin::fn_80315FE0() {
 void Em315Coffin::SetMindows(atn::MindowsFolder* folder) {
     char name[0x100];
     sprintf(name, "Em315 Coffin[%d]\0", mScriptID);
-    folder = mUnk165C.CreateFolder(folder, name);
+    folder = mMindows.CreateFolder(folder, name);
     fn_805A5224(folder);
     atn::MindowsFolder* drainFolder = folder->AddFolder("DrainAttack");
     drainFolder->AddInt("SkillId", &mDrainAttack.mSkillId, 0, 99999, 1, 0, 0);

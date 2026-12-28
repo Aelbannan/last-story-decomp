@@ -18,6 +18,8 @@ struct NpcSetPoint;
 
 // sizeof 0x1620 (operator new before 0x805A58E4). Constructor 0x802F6E64, destructor 0x802F726C, vtable 0x80787AA8.
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
+// Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
+// effect has the name of its file.
 class Em308ParmCrab : public EnemyTask {
 public:
     Em308ParmCrab(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -59,28 +61,28 @@ public:
     void StartFreeze();
     void StartJump(const atn::Vector3& a, const atn::Vector3& b);
 
-    int mUnk14B0;                    // +0x14B0, 0x802F6E9C
-    int mUnk14B4;                    // +0x14B4, 0x802F6EA0
-    char mMoveSE[0x20];              // +0x14B8, "MoveSE" in the csv file
-    atn::SoundHandle mUnk14D8;       // +0x14D8, constructed at 0x802F6EA4
-    atn::EfpFile mUnk14DC;           // +0x14DC, constructed at 0x802F6EAC
-    int mNeedleChargeTime;           // +0x14E8, "NeedleChargeTime"
-    int mNeedleChargeTime2;          // +0x14EC, "NeedleChargeTime2"
-    float mNeedleDist;               // +0x14F0, "NeedleDist"
-    const db::Skill* mNeedleSkill;   // +0x14F4, "NeedleID"
-    float mNeedleTheta;              // +0x14F8, "NeedleTheta"
-    char mNeedleChargeSE[0x20];      // +0x14FC, "NeedleChargeSE"
-    atn::SoundHandle mUnk151C;       // +0x151C, constructed at 0x802F6ED4
-    atn::EfpFile mUnk1520;           // +0x1520, constructed at 0x802F6EDC
-    float mAttackDist;               // +0x152C, "AttackDist"
-    const db::Skill* mTackleSkill;   // +0x1530, "TackleID"
-    float mGuardTheta;               // +0x1534, "GuardTheta"
-    int mUnk1538;                    // +0x1538, 0x802F6F18
-    int mUnk153C;                    // +0x153C, 0x802FC0AC, action mode after the turn
-    int mUnk1540;                    // +0x1540, 0x802F6F1C, frames of the turn
-    float mUnk1544;                  // +0x1544, 0x802F6F20, angle before the turn
-    float mUnk1548;                  // +0x1548, 0x802F6F24, angle after the turn
-    atn::Vector3 mUnk154C;           // +0x154C, 0x802F8E54, speed of StartAppear
+    int mActionTimer;                     // +0x14B0, 0x802F6E9C
+    int mUnk14B4;                         // +0x14B4, 0x802F6EA0
+    char mMoveSE[0x20];                   // +0x14B8, "MoveSE" in the csv file
+    atn::SoundHandle mUnk14D8;            // +0x14D8, constructed at 0x802F6EA4
+    atn::EfpFile mUc007Efp;               // +0x14DC, constructed at 0x802F6EAC
+    int mNeedleChargeTime;                // +0x14E8, "NeedleChargeTime"
+    int mNeedleChargeTime2;               // +0x14EC, "NeedleChargeTime2"
+    float mNeedleDist;                    // +0x14F0, "NeedleDist"
+    const db::Skill* mNeedleSkill;        // +0x14F4, "NeedleID"
+    float mNeedleTheta;                   // +0x14F8, "NeedleTheta"
+    char mNeedleChargeSE[0x20];           // +0x14FC, "NeedleChargeSE"
+    atn::SoundHandle mNeedleChargeSound;  // +0x151C, constructed at 0x802F6ED4
+    atn::EfpFile mSk002dEfp;              // +0x1520, constructed at 0x802F6EDC
+    float mAttackDist;                    // +0x152C, "AttackDist"
+    const db::Skill* mTackleSkill;        // +0x1530, "TackleID"
+    float mGuardTheta;                    // +0x1534, "GuardTheta"
+    int mUnk1538;                         // +0x1538, 0x802F6F18
+    int mAfterTurnAction;                 // +0x153C, 0x802FC0AC, action mode after the turn
+    int mTurnProgress;                    // +0x1540, 0x802F6F1C, frames of the turn
+    float mTurnStartRotation;             // +0x1544, 0x802F6F20, angle before the turn
+    float mTurnEndRotation;               // +0x1548, 0x802F6F24, angle after the turn
+    atn::Vector3 mAppearSpeed;            // +0x154C, 0x802F8E54, speed of StartAppear
     std::vector<const gs::WarpPoint*> mUnk1558;// +0x1558, destroyed at 0x802F7364, element type unknown
     const gs::WarpPoint* mUnk1564;// +0x1564, 0x802F81D0, point that it flees to
     unsigned char mUnk1568[0xC];     // +0x1568, unknown
@@ -94,25 +96,25 @@ public:
     int mUnk1590;                    // +0x1590, 0x802F6F4C
     float mEscapeHpRate;             // +0x1594, "EscapeHpRate"
     float mEscapeSpeed;              // +0x1598, "EscapeSpeed"
-    const gs::WarpPoint* mUnk159C;// +0x159C, 0x802FC428, point that it flees to
-    atn::Vector3 mUnk15A0;           // +0x15A0, 0x802FC70C, position of that point
+    const gs::WarpPoint* mEscapePoint;// +0x159C, 0x802FC428, point that it flees to
+    atn::Vector3 mEscapePosition;    // +0x15A0, 0x802FC70C, position of that point
     std::vector<const gs::WarpPoint*> mBasePoints;// +0x15AC, "BasePoints"
-    int mUnk15B8;                    // +0x15B8, 0x802F6F60, bit flags: 1 "Move", 2 "NormalAttack", 4 "Needle", 8 "Recover", 0x10 "RecoverMove"
-    CharaTask* mUnk15BC;             // +0x15BC, 0x802F6F64
+    int mEnableActions;              // +0x15B8, 0x802F6F60, bit flags: 1 "Move", 2 "NormalAttack", 4 "Needle", 8 "Recover", 0x10 "RecoverMove"
+    CharaTask* mTarget;              // +0x15BC, 0x802F6F64
     unsigned char mUnk15C0[0x4];     // +0x15C0, unknown
-    CharaTask* mUnk15C4;             // +0x15C4, 0x802FC0B0
+    CharaTask* mTurnTarget;          // +0x15C4, 0x802FC0B0
     int mUnk15C8;                    // +0x15C8, 0x802F6F68
-    int mUnk15CC;                    // +0x15CC, 0x802F6F6C, step of the action
-    int mUnk15D0;                    // +0x15D0, 0x802F6F70
-    int mUnk15D4;                    // +0x15D4, 0x802F6F74, frames until the next needles
-    int mUnk15D8;                    // +0x15D8, 0x802F9948
-    int mUnk15DC;                    // +0x15DC, 0x802F6F78
+    int mActionState;                // +0x15CC, 0x802F6F6C, step of the action
+    int mTimer;                      // +0x15D0, 0x802F6F70
+    int mNeedleTimer;                // +0x15D4, 0x802F6F74, frames until the next needles
+    int mNeedleChargeFrame;          // +0x15D8, 0x802F9948
+    int mAppearJumpTime;             // +0x15DC, 0x802F6F78
     float mEffectCharaScale;         // +0x15E0, "EffectCharaScale"
-    atn::Color mUnk15E4;             // +0x15E4, 0x802F6F80, color of the materials set by Draw
-    atn::EfpFile mUnk15F4;           // +0x15F4, constructed at 0x802F6F90
-    atn::EfpFile mUnk1600;           // +0x1600, constructed at 0x802F6F98
-    atn::LH_Binary mUnk160C;         // +0x160C, constructed at 0x802F6FA4
-    atn::MindowsScopePtr mUnk1614;   // +0x1614, destroyed at 0x802F72B4
+    atn::Color mBodyColor;           // +0x15E4, 0x802F6F80, color of the materials set by Draw
+    atn::EfpFile mUc001Efp;          // +0x15F4, constructed at 0x802F6F90
+    atn::EfpFile mSc00301bEfp;       // +0x1600, constructed at 0x802F6F98
+    atn::LH_Binary mParamFile;       // +0x160C, constructed at 0x802F6FA4
+    atn::MindowsScopePtr mMindows;   // +0x1614, destroyed at 0x802F72B4
     int mDebugDisp;                  // +0x1618, debug label "DebugDisp"
     // +0x161C: tail padding or an unused member
 };

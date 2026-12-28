@@ -7,7 +7,7 @@ Em209BigGolem::Em209BigGolem(atn::Task* parent, const gs::NpcSetPoint* point) : 
     mAttackSkill = 1033;
     mNeedleSkill = 1032;
     mAttackDistance = 40.0f;
-    mUnk1548 = true;
+    mCanRevive = true;
 }
 
 Em209BigGolem::~Em209BigGolem() {}
@@ -41,12 +41,12 @@ void Em209BigGolem::UpdateCollision() {
 
 void Em209BigGolem::vfunc57() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        if (!mUnk1548) {
+        if (!mCanRevive) {
             if (mUnk1434 > 0) {
                 if (mUnk1434 == 30) {
                     AddDefeatExp();
                 } else if (mUnk1434 == 15) {
-                    atn::EffectManager::instance_->PlayEfp(mUnk1528, &mModel, 1.0f);
+                    atn::EffectManager::instance_->PlayEfp(mUc058Efp, &mModel, 1.0f);
                     StopModelEfp(1);
                 }
                 mUnk1434--;
