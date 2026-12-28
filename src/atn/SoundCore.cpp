@@ -41,7 +41,8 @@ inline const char* GetResultName(int result) {
 inline void AddSoundError(int result, const char* name) {
     if (ErrorMessage::Order() != 0) {
         char text[0x100];
-        sprintf(text, "SoundError: %s [%s]", GetResultName(result), name);
+        // A second 0 ends the text (0x80734180), as in the "SoundError" texts of AudioDevice.
+        sprintf(text, "SoundError: %s [%s]\0", GetResultName(result), name);
         ErrorMessage::Order()->AddError(text);
     }
 }
