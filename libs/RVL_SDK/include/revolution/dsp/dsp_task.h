@@ -35,7 +35,7 @@ typedef struct DSPTask {
     volatile u32 state;              // at 0x0
     volatile u32 prio;               // at 0x4
     volatile u32 flags;              // at 0x8
-    u8* iramMmemAddr;              // at 0xC
+    u16* iramMmemAddr;             // at 0xC
     u32 iramMmemLen;                 // at 0x10
     uintptr_t iramDspAddr;           // at 0x14
     u8* dramMmemAddr;              // at 0x18

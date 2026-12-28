@@ -118,8 +118,13 @@
 #include <revolution/os/OSTime.h>
 #include <revolution/vi/vi.h>
 
+// Results of the last save, see GameSaveLoadCommon.
+int lbl_8087DCC8 = 1;  // 1 after a save to another slot
+int lbl_8087DCCC = 1;  // 1 after a save to slot 0
+
 GameTask::StageSelectData GameTask::stageSelectData_;
 GameTask* GameTask::instance_;
+int lbl_8087F434;  // 1 after a game over, 0 after a save
 
 // Sounds of the debug menu.
 static const char* const s_soundNames[] = {

@@ -98,6 +98,12 @@ static const char* sUnk80779498[] = {
 
 static Material* sUnk807C75A0[4];
 
+}  // namespace atn
+
+atn::Unk8087EFE0* lbl_8087EFE0;
+
+namespace atn {
+
 void Unk8087EFE0::fn_800C5644() {
     lbl_8087EFE0 = new (MEMORY_TAG_6, "", "", 0) Unk8087EFE0;
 }

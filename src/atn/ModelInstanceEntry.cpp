@@ -18,7 +18,7 @@ namespace {
 typedef std::vector<ModelInstanceEntry*> EntryList;
 
 // The name is descriptive.
-inline EntryList& GetEntryList() {
+EntryList& GetEntryList() {
     static EntryList list;
     return list;
 }

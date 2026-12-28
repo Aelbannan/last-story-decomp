@@ -30,7 +30,8 @@ public:
     // Replaces the numbers of the variables by addresses. The formulas are one after the other.
     static void Link(SimpleArray<unsigned char>* formulas, const std::vector<float*>& variables);  // 0x800A6E8C
     // Removed by the linker, the name is descriptive. The numbers of the variables start at 1.
-    static void Unlink(SimpleArray<unsigned char>* formulas, std::map<float*, unsigned int>& numbers);
+    static void Unlink(SimpleArray<unsigned char>* formulas, const SimpleArray<unsigned char>& linked,
+                       std::map<float*, unsigned int>& numbers);
 
 private:
     static void Write(unsigned char* code, const BaseNode* node, int* position);  // 0x800A693C

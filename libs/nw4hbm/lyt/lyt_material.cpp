@@ -214,8 +214,8 @@ namespace lyt {
  * Material
  *
  ******************************************************************************/
-Material::Material(const res::Material* pRes, const ResBlockSet& rBlockSet) {
-    // Init() (inlined; retail nw4hbm has no Material::Init symbol)
+// Removed by the linker, inlined in the constructors; the name is not proven.
+inline void Material::Init() {
     mTevCols[TEVCOLOR_REG0] = DefaultBlackColor;
     mTevCols[TEVCOLOR_REG1] = DefaultWhiteColor;
     mTevCols[TEVCOLOR_REG2] = DefaultWhiteColor;
@@ -246,7 +246,16 @@ Material::Material(const res::Material* pRes, const ResBlockSet& rBlockSet) {
 
     mbUserAllocated = false;
     mpGXMem = NULL;
+}
 
+// Removed by the linker. Reconstructed from its declaration in the header and from the constructor of ut::Color
+// (0x805CFC10), which stands before the constructor below: this one mentions it first. The body is not proven.
+Material::Material() {
+    Init();
+}
+
+Material::Material(const res::Material* pRes, const ResBlockSet& rBlockSet) {
+    Init();
     SetName(pRes->name);
 
     for (int i = 0; i < TEVCOLOR_MAX; i++) {

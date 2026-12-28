@@ -28,6 +28,8 @@
 #include "db/Item.h"
 #include "std/vector.h"
 
+MenuCommonTask* lbl_8087F580;
+
 MenuCommonTask* MenuCommonTask::fn_804A29C4(atn::Task* parent) {
     if (parent != 0 && lbl_8087F580 == 0) {
         lbl_8087F580 = new (MEMORY_TAG_1, "", "", 0) MenuCommonTask(parent);

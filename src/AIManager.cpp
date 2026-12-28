@@ -451,7 +451,8 @@ void AIManager::Draw() {
             }
 
             atn::Vector3 head = chara->mPosition;
-            head.y = head.y + 17.0f;
+            float offsetY = 17.0f;
+            head.y += offsetY;
             helper->fn_800638B0(head + atn::Vector3(0.0f, 15.0f, 0.0f), head, 0.0f, 7.0f, 0xFF00FFFF);
 
             if (param != 0 && aiParam != 0) {

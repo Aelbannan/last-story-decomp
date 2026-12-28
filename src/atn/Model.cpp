@@ -1645,16 +1645,17 @@ void ModelBase::AddAttributesToMindows(MindowsFolder* parent) {
 }
 
 // Removed by the linker. Reconstructed from the texts "vector length error" at 0x807325AC and "tree::insert length error" at
-// 0x807325DA: a function here filled a vector and a map. The map from textures to bool is in LastWorld_tools.rso, the model
-// is 0x80096218; the name and body are not proven.
-void ModelBase::GetTextures(std::vector<Texture*>& textures) const {
+// 0x807325DA and from the text of the allocator of std::string at 0x80778910: a function here filled a vector of strings and
+// a map. The map from textures to bool is in LastWorld_tools.rso, the model is 0x80096218, which collects the numbers of the
+// names; the name and body are not proven.
+void ModelBase::GetTextureNames(std::vector<std::string>& names) const {
     std::map<Texture*, bool> found;
     for (unsigned int i = 0; i < mMaterialSet.mMaterials.size(); i++) {
         for (int j = 0; j < mMaterialSet.mMaterials[i]->mTextureNum; j++) {
             Texture* texture = mMaterialSet.mMaterials[i]->mTextures[j].mTexture;
             if (texture != 0 && !found[texture]) {
                 found[texture] = true;
-                textures.push_back(texture);
+                names.push_back(texture->mHandle.GetName());
             }
         }
     }

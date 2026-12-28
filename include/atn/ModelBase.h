@@ -241,7 +241,7 @@ public:
     ModelMaterialSet* CreateOutlineMaterialSet(const char* shaderName) const;
     void SetOutline(const Color& color);
     void AddAttributesToMindows(MindowsFolder* parent);  // name from LastWorld_tools.rso
-    void GetTextures(std::vector<Texture*>& textures) const;
+    void GetTextureNames(std::vector<std::string>& names) const;
     Sphere fn_80094F98() const;                                // 0x80094F98: bounding sphere
     const Unk008& fn_800952F8() const { return mUnk008; }      // 0x800952F8
     Unk008& fn_8008D784() { return mUnk008; }                  // 0x8008D784

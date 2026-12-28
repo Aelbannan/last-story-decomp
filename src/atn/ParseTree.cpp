@@ -540,8 +540,11 @@ void ParseFormula::Link(SimpleArray<unsigned char>* formulas, const std::vector<
     }
 }
 
-// Removed by the linker. Reconstructed from the text "tree::insert length error" at 0x80732A05, the reverse of Link; the name and body are not proven.
-void ParseFormula::Unlink(SimpleArray<unsigned char>* formulas, std::map<float*, unsigned int>& numbers) {
+// Removed by the linker. Reconstructed from the text "tree::insert length error" at 0x80732A05 and the strings of
+// SimpleArray<unsigned char>::Create at 0x8087D820, the reverse of Link in a new array; the name and body are not proven.
+void ParseFormula::Unlink(SimpleArray<unsigned char>* formulas, const SimpleArray<unsigned char>& linked,
+                          std::map<float*, unsigned int>& numbers) {
+    *formulas = linked;
     if (formulas->size() == 0) {
         return;
     }

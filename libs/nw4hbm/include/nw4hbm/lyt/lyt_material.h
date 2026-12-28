@@ -376,6 +376,8 @@ protected:
     static const int MAX_IND_SRT = (GX_ITM_2 - GX_ITM_0) + 1;
 
 protected:
+    void Init();
+
     char mName[NW4R_LYT_MATERIAL_NAME_LEN]; // at 0x04
 
     AnimationLinkList mAnimList; // at 0x18

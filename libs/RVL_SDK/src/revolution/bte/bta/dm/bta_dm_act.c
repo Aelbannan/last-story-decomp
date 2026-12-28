@@ -299,15 +299,6 @@ union bta_dm_sec_t {
     unsigned char _pad[0x110];
 };
 
-/* tBTA_DM_CFG (retail field order: policy settings, page timeout, link
-   supervision timeout) */
-struct bta_dm_cfg_t {
-    unsigned char dev_class[3];     /* 0x00 */
-    unsigned short policy_settings; /* 0x04 */
-    unsigned short page_timeout;    /* 0x06 */
-    unsigned short link_timeout;    /* 0x08 */
-};
-
 /* Wii-era BTM application registration block: six callback pointers (0x18).
    The AOSP-flavoured btm_api.h describes eight, so keep the retail type here.
    // name-guess: local spelling of btm_sec.c's BtmApplInfo; retail .rodata
@@ -324,30 +315,10 @@ struct bta_dm_appl_info_t {
     void *p_abort_callback;
 };
 
-extern struct bta_dm_cfg_t bta_dm_cfg;
 extern struct bta_dm_connected_srvcs_t bta_dm_conn_srvcs;
 extern struct bta_dm_compress_srvc_t bta_dm_compress_srvcs[5];
 extern const struct bta_dm_appl_info_t bta_security;
 extern const unsigned int bta_service_id_to_btm_srv_id_lkup_tbl[];
-/* Role manager configuration; entry 0 holds the number of entries in app_id */
-typedef struct {
-    unsigned char id;
-    unsigned char app_id;
-    unsigned char cfg;
-} tBTA_DM_RM;
-
-#define BTA_ALL_APP_ID 0xFF
-
-extern tBTA_DM_RM *p_bta_dm_rm_cfg;
-
-/* Compression configuration; entry 0 holds the number of entries in app_id */
-typedef struct {
-    unsigned char id;
-    unsigned char app_id;
-    unsigned char mask;
-} tBTA_DM_COMPRESS;
-
-extern tBTA_DM_COMPRESS *p_bta_dm_compress_cfg;
 extern unsigned char appl_trace_level;
 extern unsigned char bta_sys_cb[];
 extern int bdcmp(const unsigned char *, const unsigned char *);

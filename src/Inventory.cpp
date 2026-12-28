@@ -47,6 +47,8 @@ static const int sStartEquipmentDebug[Inventory::PARTY_MAX][4] = {
 // Money by chapter.
 static const float sMoneyRate[7] = {1.0f, 1.0f, 1.1f, 1.5f, 2.0f, 3.0f, 3.0f};
 
+Inventory* Inventory::instance_;
+
 void Inventory::fn_80442F10() {
     if (instance_ == 0) {
         instance_ = new (MEMORY_TAG_3, "", "", 0) Inventory;

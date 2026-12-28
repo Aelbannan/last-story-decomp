@@ -13,6 +13,8 @@
 #include "std/basic_string.h"
 #include "std/vector.h"
 
+MP::D2ACommonDialog* lbl_8087F588;
+
 namespace MP {
 
 D2ACommonDialog* D2ACommonDialog::fn_804AC430(atn::Task* parent) {

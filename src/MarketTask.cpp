@@ -11,6 +11,8 @@
 #include "db/Item.h"
 #include "db/MarketPrice.h"
 
+MarketTask* lbl_8087F578;
+
 MarketTask* MarketTask::fn_804A1DDC(atn::Task* parent) {
     if (lbl_8087F578 == 0) {
         lbl_8087F578 = new (MEMORY_TAG_3, "", "", 0) MarketTask(parent);

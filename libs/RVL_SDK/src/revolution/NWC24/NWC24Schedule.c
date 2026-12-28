@@ -16,6 +16,7 @@ enum {
     NWC24_IOCTL_LOCK_SOCKET = 8,
     NWC24_IOCTL_UNLOCK_SOCKET = 9,
     NWC24_IOCTL_GENERATE_USER_ID = 15,
+    NWC24_IOCTL_GET_SCHEDULER_STAT = 0x1E,
     NWC24_IOCTL_SET_SCRIPT_MODE = 0x22,
 };
 
@@ -355,6 +356,45 @@ NWC24Err NWC24iLockSocket(void) {
 
 NWC24Err NWC24iUnlockSocket(void) {
     return ExecNoParamCommand(NULL, NWC24_IOCTL_UNLOCK_SOCKET, NULL);
+}
+
+// Removed by the linker. Reconstructed from a buffer of 0x100 bytes behind nwc24ScdCommonResult (0x80833EA0), which is
+// the size of the answer to the ioctl 0x1E of the scheduler; the name and body are not proven. The file is the only one
+// near it that addresses its .bss from one base in front of the buffer.
+NWC24Err NWC24iGetSchedulerStat(void* pStat, u32 size) {
+    static u32 schedulerStat[64] ALIGN(32);
+    s32 fd;
+    NWC24Err result;
+    NWC24Err close;
+
+    result = CHECK_CALLING_STATUS(FALSE);
+    if (result < 0) {
+        return result;
+    }
+
+    LockRight();
+    {
+        result = NWC24_OPEN_DEVICE(NWC24i_SCHEDULER_DEVICE, &fd, IPC_OPEN_NONE);
+
+        if (result >= 0) {
+            result = NWC24_IOCTL_DEVICE(            //
+                fd, NWC24_IOCTL_GET_SCHEDULER_STAT, //
+                NULL, 0,                            //
+                schedulerStat, sizeof(schedulerStat));
+
+            if (result >= 0) {
+                memcpy(pStat, schedulerStat, MIN(size, sizeof(schedulerStat)));
+            }
+
+            close = NWC24_CLOSE_DEVICE(fd);
+            if (result >= 0) {
+                result = close;
+            }
+        }
+    }
+    UnlockRight();
+
+    return result;
 }
 
 static NWC24Err ExecSuspendScheduler(void) {

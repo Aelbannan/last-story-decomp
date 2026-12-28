@@ -188,6 +188,55 @@ struct bta_dm_msg {
     };
 };
 
+/* --- Configuration (bta_dm_cfg.c) --- */
+
+typedef struct {
+    unsigned char dev_class[3];     /* 0x00 */
+    unsigned short policy_settings; /* 0x04 */
+    unsigned short page_timeout;    /* 0x06 */
+    unsigned short link_timeout;    /* 0x08 */
+    unsigned char avoid_scatter;    /* 0x0A */
+} tBTA_DM_CFG;
+
+/* Role manager configuration; entry 0 holds the number of entries in app_id */
+typedef struct {
+    unsigned char id;
+    unsigned char app_id;
+    unsigned char cfg;
+} tBTA_DM_RM;
+
+/* Compression configuration; entry 0 holds the number of entries in app_id */
+typedef struct {
+    unsigned char id;
+    unsigned char app_id;
+    unsigned char mask;
+} tBTA_DM_COMPRESS;
+
+/* Power manager configuration; entry 0 holds the number of entries in app_id */
+typedef struct {
+    unsigned char id;
+    unsigned char app_id;
+    unsigned char spec_idx;
+} tBTA_DM_PM_CFG;
+
+typedef struct {
+    unsigned char power_mode;
+    unsigned short timeout;
+} tBTA_DM_PM_ACTN;
+
+typedef struct {
+    unsigned char allow_mask;
+    tBTA_DM_PM_ACTN actn_tbl[9][2]; /* by BTA_SYS_CONN_OPEN etc. */
+} tBTA_DM_PM_SPEC;
+
+#define BTA_ALL_APP_ID 0xFF
+
+extern const tBTA_DM_CFG bta_dm_cfg;
+extern tBTA_DM_RM *p_bta_dm_rm_cfg;
+extern tBTA_DM_COMPRESS *p_bta_dm_compress_cfg;
+extern tBTA_DM_PM_CFG *p_bta_dm_pm_cfg;
+extern tBTA_DM_PM_SPEC *p_bta_dm_pm_spec;
+
 /* Retail-name alias (Broadcom bta_dm_int.h) */
 typedef struct bta_dm_msg tBTA_DM_MSG;
 

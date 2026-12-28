@@ -26,6 +26,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+EnvSeManager* EnvSeManager::instance_;
+
 EnvSeManager* EnvSeManager::SetTask(atn::Task* parent) {
     if (parent != 0 && instance_ == 0) {
         instance_ = new (MEMORY_TAG_12, "", "", 0) EnvSeManager(parent);

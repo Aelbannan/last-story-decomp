@@ -38,6 +38,8 @@
 #include <revolution/VI.h>
 #include <string.h>
 
+unsigned char lbl_8087EFB0;  // set while the shadow or the depth only pass is drawn
+
 namespace atn {
 
 RenderManager* RenderManager::instance_;

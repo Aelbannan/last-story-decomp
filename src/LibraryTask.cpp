@@ -31,6 +31,8 @@ static const char* const sSoundNames[] = {
     "SE_EV1605_002"   // turn the page
 };
 
+LibraryTask* lbl_8087F508;
+
 LibraryTask* LibraryTask::SetTask(atn::Task* parent) {
     if (lbl_8087F508 == 0) {
         lbl_8087F508 = new (MEMORY_TAG_1, "", "", 0) LibraryTask(parent);

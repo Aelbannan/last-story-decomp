@@ -33,6 +33,8 @@ block_relocations:
 - source: .text:0x805EB7E4
 # The number 0x8000A000 in the gamma table (vi3in1.c), not an address in Event/ActionType.cpp.
 - source: .data:0x807AC0D8
+# Bytes of the patch for the Bluetooth chip (patch_binary in WUD.c), not an address in Event/ActionType.cpp.
+- source: .data:0x807BA9FC
 add_relocations:
 # The compiler keeps the address of two vtables on the stack here, so that the pairs of lis and addi are far apart.
 - source: .text:0x8009A618

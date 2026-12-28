@@ -1,5 +1,6 @@
 #include <revolution/ESP.h>
 #include <revolution/IPC.h>
+#include <revolution/NAND.h>
 #include <revolution/OS.h>
 #include <revolution/os/OSArena.h>
 
@@ -9,51 +10,64 @@
 #define MENU_TITLE_ID 0x0000000100000002
 #define TICKET_VIEW_SIZE 0xD8
 
-/* retail .sbss object is 8 bytes; only the low word is accessed */
-volatile struct { int value; int _pad; } lbl_8087FC08;
-s32 lbl_8087FBFC;
+/* Set by Callback when the drive is ready for the restart. */
+volatile BOOL lbl_8087FC08;
 BOOL __OSInReboot;
+volatile u32 DVDLowIntType;
+/* The apploader position; its place in .sbss says that it is not a static of GetApploaderPosition. */
+static s32 lbl_8087FBFC;
+void* lbl_8087FBF8;
+DVDDiskID id ALIGN(32);
 
-#ifdef __MWERKS__
-/* RVL SDK original: hand-written asm (PLAN §17.6 original-asm row). */
-asm void Run(register void* entryPoint) {
-    // clang-format off
-    fralloc
-    bl ICFlashInvalidate
-    sync
-    isync
-    mtctr entryPoint
-    bctr
-    frfree
-    blr
-    // clang-format on
-}
-#else
-void Run(void* entryPoint) {
-    ICFlashInvalidate();
-    __sync();
-    __isync();
-    ((void (*)(void))entryPoint)();
-}
-#endif
+void __OSReturnToMenuForError(void);
+void __OSBootDolSimple(u32 doloffset, u32 restartCode, void* regionStart, void* regionEnd, BOOL argsUseDefault,
+                       s32 argc, char** argv);
 
-void __OSGetExecParams(OSExecParams* out) {
-    if ((void*)OS_DOL_EXEC_PARAMS >= (void*)0x80000000) {
-        memcpy(out, OS_DOL_EXEC_PARAMS, sizeof(OSExecParams));
-    } else {
-        out->valid = FALSE;
-    }
-}
-
-void __OSSetExecParams(const OSExecParams* params, OSExecParams* addr) {
-    memcpy(addr, params, sizeof(OSExecParams));
-    OS_DOL_EXEC_PARAMS = addr;
-}
 
 /**
- * Hex-encodes a UTF-16LE string (up to the first zero byte) into dst.
- * Returns 1 on success, 0 when src is NULL or contains an invalid digit.
+ * Packs argc/argv into the 0x2000-byte boot-args area at dst:
+ * strings are copied back-to-front from the top of the area, and the
+ * argv pointer table is written just below them.  *(dst+8) receives
+ * the offset of the pointer-table count word.
  */
+int PackArgs(void* addr, s32 argc, char* argv[]) {
+    s32 numArgs;
+    char* bootInfo2;
+    char* ptr;
+    char** list;
+    u32 i;
+
+    bootInfo2 = (char*)addr;
+    memset(bootInfo2, 0, 0x2000);
+
+    if (argc == 0) {
+        *(u32*)&bootInfo2[8] = 0;
+    } else {
+        numArgs = argc;
+        ptr = bootInfo2 + 0x2000;
+        while (--argc >= 0) {
+            ptr -= (strlen(argv[argc]) + 1);
+            strcpy(ptr, argv[argc]);
+            argv[argc] = (char*)(ptr - bootInfo2);
+        }
+
+        ptr = bootInfo2 + ((ptr - bootInfo2) & ~3);
+        ptr -= 4 * (numArgs + 1);
+        list = (char**)ptr;
+
+        for (i = 0; i < numArgs + 1; i++) {
+            list[i] = argv[i];
+        }
+
+        ptr -= 4;
+        *(s32*)ptr = numArgs;
+        *(u32*)&bootInfo2[8] = (u32)(ptr - bootInfo2);
+    }
+
+    return TRUE;
+}
+
+
 /**
  * Hex-encodes a UTF-16LE string (up to the first zero byte) into dst.
  * Returns TRUE on success, FALSE when srcName is NULL or contains an
@@ -99,84 +113,6 @@ BOOL Utf16ToArg(char* dstArg, u16* srcName) {
 
     return FALSE;
 }
-
-void __OSLaunchMenu(void) {
-    s32 result;
-    u32 count = 1;
-    void* pviews;
-
-    OSSetArenaLo((void*)0x81280000);
-    OSSetArenaHi((void*)0x812f0000);
-
-    result = ESP_InitLib();
-    if (result != 0) {
-        return;
-    }
-
-    result = ESP_GetTicketViews(MENU_TITLE_ID, NULL, &count);
-    if (count != 1 || result != 0) {
-        return;
-    }
-
-    pviews = OSAllocFromMEM1ArenaLo((count * TICKET_VIEW_SIZE + 0x1F) & ~0x1Fu,
-                                    0x20);
-    result = ESP_GetTicketViews(MENU_TITLE_ID, pviews, &count);
-    if (result != 0) {
-        return;
-    }
-
-    result = ESP_LaunchTitle(MENU_TITLE_ID, pviews);
-    if (result != 0) {
-        return;
-    }
-
-    while (1)
-        ;
-}
-
-/**
- * Packs argc/argv into the 0x2000-byte boot-args area at dst:
- * strings are copied back-to-front from the top of the area, and the
- * argv pointer table is written just below them.  *(dst+8) receives
- * the offset of the pointer-table count word.
- */
-int PackArgs(void* addr, s32 argc, char* argv[]) {
-    s32 numArgs;
-    char* bootInfo2;
-    char* ptr;
-    char** list;
-    u32 i;
-
-    bootInfo2 = (char*)addr;
-    memset(bootInfo2, 0, 0x2000);
-
-    if (argc == 0) {
-        *(u32*)&bootInfo2[8] = 0;
-    } else {
-        numArgs = argc;
-        ptr = bootInfo2 + 0x2000;
-        while (--argc >= 0) {
-            ptr -= (strlen(argv[argc]) + 1);
-            strcpy(ptr, argv[argc]);
-            argv[argc] = (char*)(ptr - bootInfo2);
-        }
-
-        ptr = bootInfo2 + ((ptr - bootInfo2) & ~3);
-        ptr -= 4 * (numArgs + 1);
-        list = (char**)ptr;
-
-        for (i = 0; i < numArgs + 1; i++) {
-            list[i] = argv[i];
-        }
-
-        ptr -= 4;
-        *(s32*)ptr = numArgs;
-        *(u32*)&bootInfo2[8] = (u32)(ptr - bootInfo2);
-    }
-
-    return TRUE;
-}
-
 
 /**
  * PackInstallerArgs: like PackArgs, but the odd/even index selects
@@ -230,7 +166,45 @@ int PackInstallerArgs(void* addr, s32 argc, char* argv[]) {
     return TRUE;
 }
 
+#ifdef __MWERKS__
+/* RVL SDK original: hand-written asm (PLAN §17.6 original-asm row). */
+asm void Run(register void* entryPoint) {
+    // clang-format off
+    fralloc
+    bl ICFlashInvalidate
+    sync
+    isync
+    mtctr entryPoint
+    bctr
+    frfree
+    blr
+    // clang-format on
+}
+#else
+void Run(void* entryPoint) {
+    ICFlashInvalidate();
+    __sync();
+    __isync();
+    ((void (*)(void))entryPoint)();
+}
+#endif
 
+void Callback(void) {
+    lbl_8087FC08 = TRUE;
+}
+
+void __OSGetExecParams(OSExecParams* out) {
+    if ((void*)OS_DOL_EXEC_PARAMS >= (void*)0x80000000) {
+        memcpy(out, OS_DOL_EXEC_PARAMS, sizeof(OSExecParams));
+    } else {
+        out->valid = FALSE;
+    }
+}
+
+void __OSSetExecParams(const OSExecParams* params, OSExecParams* addr) {
+    memcpy(addr, params, sizeof(OSExecParams));
+    OS_DOL_EXEC_PARAMS = addr;
+}
 
 /* Externs for the firmware-launch / disc-boot path (dvd_broadway.h / OS.h). */
 typedef void (*DVDLowCallback)(u32 intType);
@@ -250,21 +224,19 @@ extern BOOL DVDLowOpenPartitionWithTmdAndTicketView(const u32 offset,
 extern BOOL DVDLowOpenPartition(const u32 offset, const ESTicket *ticket,
                                 const u32 certsSize, const u8 *certs,
                                 ESTitleMeta *tmd, DVDLowCallback callback);
-/* Retail defines these in OSExec.o (.sbss/.bss). */
-volatile u32 DVDLowIntType;
-extern void callback(u32 type);
-void* lbl_8087FBF8;
-DVDDiskID id ALIGN(32);
 
 extern void __OSGetPlayTime(ESTicketView *ticket, u32 *pLimit, u32 *pUsed);
 extern void __OSWriteExpiredFlag(void);
 extern BOOL OSPlayTimeIsLimited(void);
-extern void __OSReturnToMenuForError(void);
 extern void __OSHotResetForError(void);
 extern void __OSInitMemoryProtection(void);
 extern void __OSInitIPCBuffer(void);
 extern void IPCReInit(void);
 extern s32 IPCCltReInit(void);
+
+void callback(u32 type) {
+    DVDLowIntType = type;
+}
 
 void __OSLaunchNextFirmware(void) {
     u8 i;
@@ -576,11 +548,85 @@ void __OSLaunchNextFirmware(void) {
     }
 }
 
+void __OSLaunchMenu(void) {
+    s32 result;
+    u32 count = 1;
+    void* pviews;
+
+    OSSetArenaLo((void*)0x81280000);
+    OSSetArenaHi((void*)0x812f0000);
+
+    result = ESP_InitLib();
+    if (result != 0) {
+        return;
+    }
+
+    result = ESP_GetTicketViews(MENU_TITLE_ID, NULL, &count);
+    if (count != 1 || result != 0) {
+        return;
+    }
+
+    pviews = OSAllocFromMEM1ArenaLo((count * TICKET_VIEW_SIZE + 0x1F) & ~0x1Fu,
+                                    0x20);
+    result = ESP_GetTicketViews(MENU_TITLE_ID, pviews, &count);
+    if (result != 0) {
+        return;
+    }
+
+    result = ESP_LaunchTitle(MENU_TITLE_ID, pviews);
+    if (result != 0) {
+        return;
+    }
+
+    while (1)
+        ;
+}
+
 /* Missing from revolution/dvd.h. */
 extern void DVDSetAutoInvalidation(BOOL invalidate);
 
-/* Defined at the end of this TU (retail .fn Callback, local). */
-extern void Callback(void);
+// Removed by the linker. Reconstructed from its messages (0x8079CA00-0x8079CAFF), which stand between those of
+// __OSLaunchNextFirmware and __OSBootDolSimple. The sixteen zeros are the place where __OSBootDolSimple writes the
+// title id for restart code 0xA0000000; __OSLaunchNextFirmware needs the partition that the DVD library left at
+// 0x80003194. The parameters and the body are not proven.
+void OSLaunchDisk(const DVDDiskID* diskId, char* const argv[]) {
+    s32 argc;
+    char** argvToPass;
+    s32 i;
+    void* saveStart;
+    void* saveEnd;
+
+    if (OSGetAppType() == OS_APP_TYPE_DVD) {
+        OSReport("OSLaunchDisk(): You can't call this API from DVD application.  \n");
+        return;
+    }
+    if (OS_BOOT_PARTITION_OFFSET == 0) {
+        OSPanic("OSExec.c", __LINE__,
+                "OSLaunchDisk(): You must call DVDPrepareDisk before launching disc.\n");
+    }
+    if (!DVDCompareDiskID(diskId, &OS_BOOT_INFO.diskID)) {
+        OSPanic("OSExec.c", __LINE__,
+                "OSLaunchDisk(): Specified id is different from one specified to DVDPrepareDisk.\n");
+    }
+
+    lbl_8087FBF8 = (void*)OS_BOOT_PARTITION_TYPE;
+    OSGetSaveRegion(&saveStart, &saveEnd);
+
+    argc = 0;
+    if (argv) {
+        while (argv[argc]) {
+            argc++;
+        }
+    }
+
+    argvToPass = OSAllocFromMEM1ArenaLo((argc + 2) * sizeof(char*), 1);
+    argvToPass[0] = argvToPass[1] = "0000000000000000";
+    for (i = 0; i < argc; i++) {
+        argvToPass[i + 2] = argv[i];
+    }
+
+    __OSBootDolSimple(0xffffffff, 0xA0000000, saveStart, saveEnd, FALSE, argc + 2, argvToPass);
+}
 
 /*
  * Synchronous absolute disc read: issues the read and spins until it
@@ -604,8 +650,7 @@ static void ReadDisc(void* addr, s32 length, s32 offset) {
  * Reads the apploader start sector from the disc and caches it.
  * 0x800030F4 holds the TGC header offset; the 0x40-byte header carries the
  * apploader offset at +0x38. The cached value is 0x2440 >> 2 when the disc
- * has no TGC header. Inlined into __OSBootDolSimple (the cache lives in
- * .sbss as "@LOCAL@GetApploaderPosition__Fv@lbl_8087FBFC").
+ * has no TGC header. Inlined into __OSBootDolSimple.
  */
 static s32 GetApploaderPosition(void) {
     void* tgcHeader;
@@ -624,8 +669,6 @@ static s32 GetApploaderPosition(void) {
     }
     return lbl_8087FBFC;
 }
-
-static char lbl_8087E778[8] = "%016llx";
 
 /* Apploader image header read from the start of the apploader region. */
 typedef struct AppLoaderStruct {
@@ -700,12 +743,12 @@ void __OSBootDolSimple(u32 doloffset, u32 restartCode, void* regionStart,
     DVDInit();
     DVDSetAutoInvalidation(TRUE);
     DVDResume();
-    lbl_8087FC08.value = FALSE;
+    lbl_8087FC08 = FALSE;
     __DVDPrepareResetAsync((DVDCommandCallback)Callback);
     __OSMaskInterrupts(-0x10);
     __OSUnmaskInterrupts(0x10);
     OSEnableInterrupts();
-    while (lbl_8087FC08.value != TRUE) {
+    while (lbl_8087FC08 != TRUE) {
         ;
     }
     __OSLaunchNextFirmware();
@@ -720,8 +763,7 @@ void __OSBootDolSimple(u32 doloffset, u32 restartCode, void* regionStart,
         if (ESP_CloseLib() != 0) {
             return;
         }
-        snprintf((char*)params->argsAddr + (u32)argv[1], 0x11, lbl_8087E778,
-                 titleId);
+        snprintf((char*)params->argsAddr + (u32)argv[1], 0x11, "%016llx", titleId);
     }
 
     header = (AppLoaderStruct*)OSAllocFromMEM1ArenaLo(sizeof(AppLoaderStruct),
@@ -770,11 +812,6 @@ void __OSBootDolSimple(u32 doloffset, u32 restartCode, void* regionStart,
     }
 }
 
-/* .sdata:0x80663248 "%d" - retail sprintf format string, referenced via
- * sda21 from __OSBootDol (MWCC_CASES §1h: fixed-size extern keeps the
- * retail pool label instead of a TU-local @N pool symbol). */
-static char lbl_80665B78[3] = "%d";
-
 void __OSBootDol(u32 doloffset, u32 restartCode, u32* argv) {
     char doloffInString[20];
     s32 argvlen;
@@ -784,7 +821,7 @@ void __OSBootDol(u32 doloffset, u32 restartCode, u32* argv) {
     void* saveEnd;
 
     OSGetSaveRegion(&saveStart, &saveEnd);
-    sprintf(doloffInString, lbl_80665B78, doloffset);
+    sprintf(doloffInString, "%d", doloffset);
 
     argvlen = 0;
     if (argv) {
@@ -805,11 +842,56 @@ void __OSBootDol(u32 doloffset, u32 restartCode, u32* argv) {
                       FALSE, argvlen, argvToPass);
 }
 
+// Removed by the linker. Reconstructed from its message (0x8079CB0C), which stands behind the text of
+// __OSBootDolSimple, and from the function of that name in the published SDK; the body is not proven.
+void OSExecv(const char* dolfile, char* const argv[]) {
+    DVDFileInfo info;
 
-void Callback() {
-    lbl_8087FC08.value = 1;
+    if (!DVDOpen(dolfile, &info)) {
+        OSReport("Warning: OSExec(): The specified file doesn't exist. \n");
+        return;
+    }
+    __OSBootDol(info.offset, 0x80000000, (u32*)argv);
 }
-extern volatile unsigned long DVDLowIntType;
-void callback(unsigned long type) {
-    DVDLowIntType = type;
+
+// Removed by the linker. Reconstructed from its messages (0x8079CB44-0x8079CCA2): the application has to be one
+// from the disc, and a title that has no directory in the NAND yet needs free i-nodes for it. How many it asks
+// for is not known: NAND_HOME_INODES is what NANDCheck allows for one directory. The body is not proven.
+#define NAND_HOME_INODES 0x21
+#define ES_TITLE_TYPE_DISC 0x00010000
+
+void OSLaunchPartition(ESTitleId titleId, char* const argv[]) {
+    char path[FS_MAX_PATH];
+    NANDStatus status;
+    u32 answer;
+    s32 result;
+
+    if (OSGetAppType() != OS_APP_TYPE_DVD) {
+        OSReport("OSLaunchPartition(): You can't call this API from NAND application.  \n");
+        return;
+    }
+    if ((u32)(titleId >> 32) != ES_TITLE_TYPE_DISC) {
+        OSReport("OSLaunchPartition(): Specified title ID is not DISC application.  \n");
+        return;
+    }
+
+    NANDInit();
+    sprintf(path, "/title/%08x/%08x", (u32)(titleId >> 32), (u32)titleId);
+    result = NANDPrivateGetStatus(path, &status);
+    if (result == NAND_RESULT_NOEXISTS) {
+        if (NANDCheck(0, NAND_HOME_INODES, &answer) != NAND_RESULT_OK) {
+            OSReport("\nOSLaunchPartition(): Failed to get free i-nodes number\n");
+            __OSReturnToMenuForError();
+        }
+        if (answer != 0) {
+            OSReport("\nOSLaunchPartition(): There are not enough i-nodes to launch next partition\n");
+            __OSReturnToMenuForError();
+        }
+    } else if (result != NAND_RESULT_OK) {
+        OSReport("\nOSLaunchPartition(): Failed to get nand status\n");
+        __OSReturnToMenuForError();
+    }
+
+    lbl_8087FBF8 = (void*)(u32)titleId;
+    __OSBootDol(0xffffffff, 0x80000000, (u32*)argv);
 }

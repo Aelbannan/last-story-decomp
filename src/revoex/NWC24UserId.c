@@ -11,7 +11,7 @@ typedef struct NWC24WorkHeader {
     u64 userId;    // +0x08
 } NWC24WorkHeader;
 
-extern NWC24WorkHeader* lbl_808803F8;
+NWC24WorkHeader* lbl_808803F8;  // nothing that is left in the game sets it
 
 NWC24Err fn_806A1C40(u64 userId);
 

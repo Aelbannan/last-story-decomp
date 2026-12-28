@@ -740,6 +740,8 @@ typedef UINT16 tBTA_DM_LP_MASK;
 // Were these values previously reversed?
 #define BTA_DM_PM_SNIFF_RVL 0x02
 #define BTA_DM_PM_RETRY_RVL 0x08
+#define BTA_DM_PM_PARK_RVL 0x01
+#define BTA_DM_PM_NO_PREF_RVL 0x10
 
 typedef UINT8 tBTA_DM_PM_ACTTION;
 

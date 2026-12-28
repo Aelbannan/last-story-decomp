@@ -1,6 +1,8 @@
 #include <revolution/exi/EXIBios.h>
 #include <revolution/exi/EXICommon.h>
 
+const u32 __EXIFreq = EXI_FREQ_16MHZ;
+
 BOOL EXIWriteReg(EXIChannel chan, u32 dev, u32 cmd, const void* buf, s32 len) {
     BOOL error = FALSE;
     u32 write_val;

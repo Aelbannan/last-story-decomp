@@ -5,7 +5,9 @@
 extern "C" {
 #endif
 
-extern u16 __AXCompressorDefaultTable[];
+#define AX_COMPRESSOR_TABLE_LENGTH 2016
+
+extern u16 __AXCompressorDefaultTable[AX_COMPRESSOR_TABLE_LENGTH];
 
 #ifdef __cplusplus
 }

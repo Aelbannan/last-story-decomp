@@ -4,6 +4,7 @@
 #include <revolution/wpad/WPADInternal.h>
 
 #include <math.h>
+#include <string.h>
 
 #define HISTORY_SIZE 256
 #define HISTORY_NONE 0x80000000
@@ -107,17 +108,6 @@ static inline void restart_zero_drift(s32 chan) {
     p->zero_drift_effect = 0.0f;
 }
 
-static inline void start_calibration(s32 chan) {
-    KMPLSChannel* p = &lbl_808801E8->channels[chan];
-
-    if (lbl_808801E8 == NULL) {
-        return;
-    }
-    p->calibrating = TRUE;
-    p->calib_radius = 0.03f;
-    restart_zero_drift(chan);
-}
-
 // The answer to the command of fn_80658DF0
 void fn_80658DB0(s32 chan, s32 result) {
     KMPLSChannel* p = &lbl_808801E8->channels[chan];
@@ -177,10 +167,43 @@ void set_mode(s32 chan, s32 mode) {
         1.0 / (360.0 / lbl_807B8A28[p->mode][2] * lbl_807B8A4C[p->mode][2]);
 }
 
+// Removed by the linker. Reconstructed from the constant 0.5 (0x80888968), which stands between those of set_mode
+// and start_calibration: nothing that is left in the game sets the work area or its damping factor. The
+// name and body are not proven.
+void set_workarea(void* workarea) {
+    KMPLSChannel* p;
+    s32 chan;
+
+    lbl_808801E8 = workarea;
+    if (lbl_808801E8 == NULL) {
+        return;
+    }
+    memset(lbl_808801E8, 0, sizeof(KMPLSWork));
+    lbl_808801E8->damping = 0.5f;
+    for (chan = 0; chan < WPAD_MAX_CONTROLLERS; chan++) {
+        p = &lbl_808801E8->channels[chan];
+        p->status.dir = p->old_dir = p->base_dir = lbl_807B8A70;
+    }
+}
+
 BOOL fn_80658F30(void) {
     return lbl_808801E8 != NULL;
 }
 
+// Removed by the linker, inlined in fn_8065A8B0. Its place and that it is not static follow from its constant
+// (0.03, at 0x8088896C) between those of set_mode and fn_80658F50; the name is not proven.
+void start_calibration(s32 chan) {
+    KMPLSChannel* p = &lbl_808801E8->channels[chan];
+
+    if (lbl_808801E8 == NULL) {
+        return;
+    }
+    p->calibrating = TRUE;
+    p->calib_radius = 0.03f;
+    restart_zero_drift(chan);
+}
+
+// A removed function here used -1.0 (0x80888970); nothing shows what it did.
 // The calc_dpd_scale of KPAD.c
 void fn_80658F50(s32 chan) {
     f32 center_x = 0.0f;

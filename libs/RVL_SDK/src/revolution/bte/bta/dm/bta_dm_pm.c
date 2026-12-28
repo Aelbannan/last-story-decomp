@@ -29,7 +29,6 @@
 #define BTA_DM_PM_SNIFF_IDX 0 /* index into bta_dm_pm_md[] for SNIFF */
 #define BTA_DM_PM_PARK_IDX  1 /* index into bta_dm_pm_md[] for PARK */
 
-#define BTA_ALL_APP_ID      0xFF
 #define BTA_DM_NUM_PM_TIMER 3
 
 /* bta_dm_pm_cback compares actn_tbl values against the bta_api.h action
@@ -112,44 +111,6 @@ typedef struct
 tBTA_DM_CONNECTED_SRVCS bta_dm_conn_srvcs;
 
 
-/* PM config / spec retail views (bta_dm_cfg.c). */
-typedef struct
-{
-    UINT8 id;
-    UINT8 app_id;
-    UINT8 spec_idx;
-} tBTA_DM_PM_CFG;
-
-typedef struct
-{
-    UINT8 power_mode;
-    UINT8 pad;
-    UINT16 timeout;
-} tBTA_DM_PM_ACTN;
-
-typedef struct
-{
-    UINT8 allow_mask;
-    UINT8 pad;
-    tBTA_DM_PM_ACTN actn_tbl[9][2];
-} tBTA_DM_PM_SPEC;
-
-/* bta_dm_cfg (bta_dm_cfg.c): link_policy at +0x04, retail symbol bta_dm_cfg */
-struct bta_dm_cfg_pm_t
-{
-    UINT8 dev_class[3];   /* 0x00 */
-    UINT8 pad;            /* 0x03 */
-    UINT16 link_policy;   /* 0x04 */
-    UINT16 page_timeout;  /* 0x06 */
-    UINT16 link_timeout;  /* 0x08 */
-    UINT8 avoid_scatter;  /* 0x0A */
-    UINT8 pad2;           /* 0x0B */
-};
-
-extern struct bta_dm_cfg_pm_t bta_dm_cfg;
-
-extern tBTA_DM_PM_CFG *p_bta_dm_pm_cfg;
-extern tBTA_DM_PM_SPEC *p_bta_dm_pm_spec;
 extern tBTM_PM_PWR_MD *p_bta_dm_pm_md;
 
 extern UINT8 appl_trace_level;
@@ -421,10 +382,10 @@ void bta_dm_pm_cback(tBTA_SYS_CONN_STATUS status, UINT8 id, UINT8 app_id,
         version.manufacturer == 0x000F && version.hci_version < 0x03) {
         UINT16 link_policy;
         if (status == BTA_SYS_SCO_OPEN) {
-            link_policy = bta_dm_cfg.link_policy & 0x000B;
+            link_policy = bta_dm_cfg.policy_settings & 0x000B;
             BTM_SetLinkPolicy(bd_addr, &link_policy);
         } else if (status == BTA_SYS_SCO_CLOSE) {
-            link_policy = bta_dm_cfg.link_policy;
+            link_policy = bta_dm_cfg.policy_settings;
             BTM_SetLinkPolicy(bd_addr, &link_policy);
         }
     }
