@@ -69,21 +69,21 @@ void Motion::fn_800A0610(MotionBuffer* buffer, const MotionNode* node, short* la
     int curveNo = 0;
     int frameNo = 0;
     if (node->mFlags & MotionNode::HAS_SCALE) {
-        buffer->mScale.x = fn_8047202C(&node->mCurves[curveNo++], &lastFrame[frameNo++], frame);
-        buffer->mScale.y = fn_8047202C(&node->mCurves[curveNo++], &lastFrame[frameNo++], frame);
-        buffer->mScale.z = fn_8047202C(&node->mCurves[curveNo++], &lastFrame[frameNo++], frame);
+        buffer->mScale.x = fn_8047202C(node->GetCurve(curveNo++), &lastFrame[frameNo++], frame);
+        buffer->mScale.y = fn_8047202C(node->GetCurve(curveNo++), &lastFrame[frameNo++], frame);
+        buffer->mScale.z = fn_8047202C(node->GetCurve(curveNo++), &lastFrame[frameNo++], frame);
     }
     if (node->mFlags & MotionNode::HAS_ROTATION) {
         Vector3 rotation;
-        rotation.x = fn_8047202C(&node->mCurves[curveNo++], &lastFrame[frameNo++], frame);
-        rotation.y = fn_8047202C(&node->mCurves[curveNo++], &lastFrame[frameNo++], frame);
-        rotation.z = fn_8047202C(&node->mCurves[curveNo++], &lastFrame[frameNo++], frame);
+        rotation.x = fn_8047202C(node->GetCurve(curveNo++), &lastFrame[frameNo++], frame);
+        rotation.y = fn_8047202C(node->GetCurve(curveNo++), &lastFrame[frameNo++], frame);
+        rotation.z = fn_8047202C(node->GetCurve(curveNo++), &lastFrame[frameNo++], frame);
         buffer->mRotation = EulerQuaternion(rotation);
     }
     if (node->mFlags & MotionNode::HAS_TRANSLATION) {
-        buffer->mTranslation.x = fn_8047202C(&node->mCurves[curveNo++], &lastFrame[frameNo++], frame);
-        buffer->mTranslation.y = fn_8047202C(&node->mCurves[curveNo++], &lastFrame[frameNo++], frame);
-        buffer->mTranslation.z = fn_8047202C(&node->mCurves[curveNo++], &lastFrame[frameNo++], frame);
+        buffer->mTranslation.x = fn_8047202C(node->GetCurve(curveNo++), &lastFrame[frameNo++], frame);
+        buffer->mTranslation.y = fn_8047202C(node->GetCurve(curveNo++), &lastFrame[frameNo++], frame);
+        buffer->mTranslation.z = fn_8047202C(node->GetCurve(curveNo++), &lastFrame[frameNo++], frame);
     }
     buffer->mUnk00 |= node->mFlags;
 }

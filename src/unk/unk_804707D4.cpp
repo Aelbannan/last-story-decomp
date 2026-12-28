@@ -27,7 +27,7 @@ struct UserDataChunk {
 };
 
 void ChunkFile::fn_804707D4(const ChunkHeader* header, MotionNode* node) {
-    FixPointer(node->mName);
+    node->mName = FixPointer(node->mName);
     node->mCurves = (MotionCurve*)(node + 1);
     int count = 0;
     for (int i = 0; i < 3; i++) {
@@ -36,37 +36,37 @@ void ChunkFile::fn_804707D4(const ChunkHeader* header, MotionNode* node) {
         }
     }
     for (int i = 0; i < count; i++) {
-        FixPointer(node->mCurves[i].mValues);
+        node->GetCurve(i)->mValues = FixPointer(node->GetCurve(i)->mValues);
     }
 }
 
 void ChunkFile::fn_804708AC(const ChunkHeader* header, SceneChunk* scene) {
-    FixPointer(scene->mCameras);
+    scene->mCameras = FixPointer(scene->mCameras);
     for (int i = 0; i < scene->mCameraNum; i++) {
-        FixPointer(scene->mCameras[i]);
+        scene->mCameras[i] = FixPointer(scene->mCameras[i]);
     }
-    FixPointer(scene->mAmbientLights);
+    scene->mAmbientLights = FixPointer(scene->mAmbientLights);
     for (int i = 0; i < scene->mAmbientLightNum; i++) {
-        FixPointer(scene->mAmbientLights[i]);
+        scene->mAmbientLights[i] = FixPointer(scene->mAmbientLights[i]);
     }
-    FixPointer(scene->mLights);
+    scene->mLights = FixPointer(scene->mLights);
     for (int i = 0; i < scene->mLightNum; i++) {
-        FixPointer(scene->mLights[i]);
+        scene->mLights[i] = FixPointer(scene->mLights[i]);
     }
 }
 
 inline void ChunkFile::FixLocator(Locator* locator) const {
-    FixUnaligned(locator->mName);
-    FixUnaligned(locator->mParam);
+    locator->mName = FixUnaligned(locator->mName);
+    locator->mParam = FixUnaligned(locator->mParam);
     for (int j = 0; j < locator->mParamNum; j++) {
-        FixUnaligned(locator->mParam[j].mText);
+        locator->mParam[j].mText = FixUnaligned(locator->mParam[j].mText);
     }
 }
 
 void ChunkFile::fn_80470A54(const ChunkHeader* header, LocatorFile* file) {
     bool isLocs = header->mType == LocatorFile::KIND_LOCS;
     file->mLocators = (Locator*)(file + 1);
-    FixUnaligned(file->mTextureName);
+    file->mTextureName = FixUnaligned(file->mTextureName);
     if (isLocs) {
         for (int i = 0; i < file->mCount; i++) {
             FixLocator(file->GetLocator(i, true));
@@ -79,81 +79,81 @@ void ChunkFile::fn_80470A54(const ChunkHeader* header, LocatorFile* file) {
 }
 
 void ChunkFile::fn_80470C20(const ChunkHeader* header, OccluderTree* tree) {
-    FixPointer(tree->mNodes);
-    FixPointer(tree->mIndices);
-    FixPointer(tree->mPositions);
+    tree->mNodes = FixPointer(tree->mNodes);
+    tree->mIndices = FixPointer(tree->mIndices);
+    tree->mPositions = FixPointer(tree->mPositions);
 }
 
 void ChunkFile::fn_80470CC0(const ChunkHeader* header, ModelChunk* model) {
-    FixPointer(model->mVertices);
+    model->mVertices = FixPointer(model->mVertices);
     for (int i = 0; i < model->mVertexCount; i++) {
-        FixPointer(model->mVertices[i]);
+        model->mVertices[i] = FixPointer(model->mVertices[i]);
     }
-    FixPointer(model->mMaterials);
+    model->mMaterials = FixPointer(model->mMaterials);
     if (model->mMaterials != 0) {
         for (int i = 0; i < model->mMaterialCount; i++) {
-            FixPointer(model->mMaterials[i]);
+            model->mMaterials[i] = FixPointer(model->mMaterials[i]);
         }
     }
     for (int i = 0; i < model->mMaterialCount; i++) {
-        FixUnaligned(model->mMaterialNames[i]);
+        model->mMaterialNames[i] = FixUnaligned(model->mMaterialNames[i]);
     }
-    FixPointer(model->mPalette);
-    FixPointer(model->mMeshes);
+    model->mPalette = FixPointer(model->mPalette);
+    model->mMeshes = FixPointer(model->mMeshes);
     for (int i = 0; i < model->mMeshNum; i++) {
-        FixPointer(model->mMeshes[i]);
+        model->mMeshes[i] = FixPointer(model->mMeshes[i]);
     }
-    FixPointer(model->mNodes);
-    FixPointer(model->mNodeNames);
+    model->mNodes = FixPointer(model->mNodes);
+    model->mNodeNames = FixPointer(model->mNodeNames);
     for (int i = 0; i < model->mNodeCount; i++) {
-        FixPointer(model->mNodes[i]);
+        model->mNodes[i] = FixPointer(model->mNodes[i]);
     }
 }
 
 void ChunkFile::fn_80470FA4(const ChunkHeader* header, MatrixPalette* palette) {
-    FixPointer(palette->mRigids);
-    FixPointer(palette->mBlend2s);
-    FixPointer(palette->mBlend3s);
-    FixPointer(palette->mBlend4s);
+    palette->mRigids = FixPointer(palette->mRigids);
+    palette->mBlend2s = FixPointer(palette->mBlend2s);
+    palette->mBlend3s = FixPointer(palette->mBlend3s);
+    palette->mBlend4s = FixPointer(palette->mBlend4s);
 }
 
 void ChunkFile::fn_80471078(const ChunkHeader* header, MeshChunk* mesh) {
-    FixPointer(mesh->mName);
-    FixPointer(mesh->mUnk18);
-    FixPointer(mesh->mSubMeshes);
+    mesh->mName = FixPointer(mesh->mName);
+    mesh->mUnk18 = FixPointer(mesh->mUnk18);
+    mesh->mSubMeshes = FixPointer(mesh->mSubMeshes);
     for (int i = 0; i < mesh->mSubMeshNum; i++) {
-        FixPointer(mesh->mSubMeshes[i]);
+        mesh->mSubMeshes[i] = FixPointer(mesh->mSubMeshes[i]);
     }
     if (mesh->mType >= 2) {
-        FixPointer(mesh->mArrays);
+        mesh->mArrays = FixPointer(mesh->mArrays);
     }
 }
 
 void ChunkFile::fn_804711B0(const ChunkHeader* header, UserDataChunk* data) {
     UserDataChunk::Entry* entries = data->mEntries;
     for (int i = 0; i < data->mCount; i++) {
-        FixPointer(entries[i].mUnk04);
-        FixPointer(entries[i].mUnk10);
+        entries[i].mUnk04 = FixPointer(entries[i].mUnk04);
+        entries[i].mUnk10 = FixPointer(entries[i].mUnk10);
     }
 }
 
 void ChunkFile::fn_8047123C(const ChunkHeader* header, MaterialChunk* material) {
-    FixPointer(material->mName);
-    FixPointer(material->mSamplers);
+    material->mName = FixPointer(material->mName);
+    material->mSamplers = FixPointer(material->mSamplers);
     for (int i = 0; i < material->mTexMapNum; i++) {
-        FixPointer(material->mSamplers[i]);
+        material->mSamplers[i] = FixPointer(material->mSamplers[i]);
     }
-    FixPointer(material->mTexCoordGens);
+    material->mTexCoordGens = FixPointer(material->mTexCoordGens);
     for (int i = 0; i < material->mTexCoordNum; i++) {
-        FixPointer(material->mTexCoordGens[i]);
+        material->mTexCoordGens[i] = FixPointer(material->mTexCoordGens[i]);
     }
-    FixPointer(material->mTexMatrices);
+    material->mTexMatrices = FixPointer(material->mTexMatrices);
     for (int i = 0; i < material->mTexMatrixNum; i++) {
-        FixPointer(material->mTexMatrices[i]);
+        material->mTexMatrices[i] = FixPointer(material->mTexMatrices[i]);
     }
-    FixPointer(material->mTextureNames);
+    material->mTextureNames = FixPointer(material->mTextureNames);
     for (int i = 0; i < material->mTextureNameNum; i++) {
-        FixPointer(material->mTextureNames[i]);
+        material->mTextureNames[i] = FixPointer(material->mTextureNames[i]);
     }
 }
 

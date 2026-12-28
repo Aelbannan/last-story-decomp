@@ -112,15 +112,6 @@ inline void ReadString(LoadReader& reader, std::string& text) {
     text = buffer;
 }
 
-inline void ReadString(LoadReader& reader, std::wstring& text) {
-    wchar_t buffer[256];
-    int size;
-    reader.Read(size);
-    reader.Read(buffer, size);
-    buffer[size] = L'\0';
-    text = buffer;
-}
-
 // 0x80200ED0
 template <typename Reader>
 void Read(Reader& reader, const char* name, D2A_Common& part) {
@@ -181,26 +172,23 @@ void Read(Reader& reader, const char* name, D2A_Texture& texture) {
     }
 }
 
-template <typename Reader>
-void Read(Reader& reader, const char* name, D2A_Message& message) {
+// These five are inlined in 0x801FFA04, which has only the names of the two functions above.
+inline void ReadPart(LoadReader& reader, D2A_Message& message) {
     reader.Read("Common", (D2A_Common&)message);
     reader.Read(message.mField12C);
     reader.Read(message.mField12E);
     ReadVar(reader, message.mText);
 }
 
-template <typename Reader>
-void Read(Reader& reader, const char* name, D2A_Frame& frame) {
+inline void ReadPart(LoadReader& reader, D2A_Frame& frame) {
     reader.Read("Common", (D2A_Common&)frame);
 }
 
-template <typename Reader>
-void Read(Reader& reader, const char* name, D2A_Line& line) {
+inline void ReadPart(LoadReader& reader, D2A_Line& line) {
     reader.Read("Common", (D2A_Common&)line);
 }
 
-template <typename Reader>
-void Read(Reader& reader, const char* name, D2A_Window& window) {
+inline void ReadPart(LoadReader& reader, D2A_Window& window) {
     reader.Read("Common", (D2A_Common&)window);
     reader.Read(window.mResource);
     reader.Read(window.mScale.x);
@@ -209,8 +197,7 @@ void Read(Reader& reader, const char* name, D2A_Window& window) {
     reader.Read(window.mBorder.y);
 }
 
-template <typename Reader>
-void Read(Reader& reader, const char* name, D2A_Reference& reference) {
+inline void ReadPart(LoadReader& reader, D2A_Reference& reference) {
     reader.Read("Common", (D2A_Common&)reference);
     int partNum = 0;
     reader.Read(partNum);
@@ -234,7 +221,12 @@ inline void ReadItem(LoadReader& reader, d2a::KeyFloat& key) {
 
 inline void ReadItem(LoadReader& reader, d2a::KeyWstr& key) {
     reader.Read(key.mFrame);
-    ReadString(reader, key.mValue);
+    wchar_t buffer[256];
+    int size;
+    reader.Read(size);
+    reader.Read(buffer, size);
+    buffer[size] = L'\0';
+    key.mValue = buffer;
 }
 
 inline void ReadItem(LoadReader& reader, d2a::VarFloat& variable) { ReadVar(reader, variable); }
@@ -344,19 +336,19 @@ int fn_801FFA04(const char* file, unsigned int size, D2A_Data* data, D2A_Manager
             reader.Read("Texture", *(D2A_Texture*)data->fn_801EF36C(type, index));
             break;
         case PART_MESSAGE:
-            reader.Read("Message", *(D2A_Message*)data->fn_801EF36C(type, index));
+            ReadPart(reader, *(D2A_Message*)data->fn_801EF36C(type, index));
             break;
         case PART_FRAME:
-            reader.Read("Frame", *(D2A_Frame*)data->fn_801EF36C(type, index));
+            ReadPart(reader, *(D2A_Frame*)data->fn_801EF36C(type, index));
             break;
         case PART_LINE:
-            reader.Read("Line", *(D2A_Line*)data->fn_801EF36C(type, index));
+            ReadPart(reader, *(D2A_Line*)data->fn_801EF36C(type, index));
             break;
         case PART_WINDOW:
-            reader.Read("Window", *(D2A_Window*)data->fn_801EF36C(type, index));
+            ReadPart(reader, *(D2A_Window*)data->fn_801EF36C(type, index));
             break;
         case PART_REFERENCE:
-            reader.Read("Reference", *(D2A_Reference*)data->fn_801EF36C(type, index));
+            ReadPart(reader, *(D2A_Reference*)data->fn_801EF36C(type, index));
             break;
         }
     }
@@ -366,9 +358,8 @@ int fn_801FFA04(const char* file, unsigned int size, D2A_Data* data, D2A_Manager
     }
 
     for (unsigned int i = 0; i < data->mChildren.size(); i++) {
-        D2A_Common* part = data->mChildren[i];
-        if ((PartType)part->mField08 == PART_REFERENCE) {
-            D2A_Reference* reference = (D2A_Reference*)part;
+        if ((PartType)data->mChildren[i]->mField08 == PART_REFERENCE) {
+            D2A_Reference* reference = (D2A_Reference*)data->mChildren[i];
             for (unsigned int j = 0; j < reference->mParts.size(); j++) {
                 D2A_Common* child = data->fn_801EFA38((unsigned int)reference->mParts[j]);
                 reference->mParts[j] = child;
@@ -380,9 +371,8 @@ int fn_801FFA04(const char* file, unsigned int size, D2A_Data* data, D2A_Manager
     if (texts != 0) {
         // A text of 0xFFFF and a number is replaced by one of the table.
         for (unsigned int i = 0; i < data->mChildren.size(); i++) {
-            D2A_Common* part = data->mChildren[i];
-            if ((PartType)part->mField08 == PART_MESSAGE) {
-                D2A_Message* message = (D2A_Message*)part;
+            if ((PartType)data->mChildren[i]->mField08 == PART_MESSAGE) {
+                D2A_Message* message = (D2A_Message*)data->mChildren[i];
                 for (int j = 0; j < message->mText.mKeys[0].GetSize(); j++) {
                     if (message->mText.mKeys[0].GetKey(j).mValue.size() == 0) {
                         continue;

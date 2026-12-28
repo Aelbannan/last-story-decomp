@@ -67,11 +67,18 @@ static inline const wchar_t* GetArgumentText(const atn::SimpleArray<ArgumentText
     return 0;
 }
 
-static inline const SkillText* GetSkillText(int type, int condition, int argument) {
+// Record of a table by its number. The unsigned index is proven by the loops of 0x8021B060 and 0x8021C3F4; every other
+// user of the two tables fits it as well.
+static inline Text& GetTypeText(unsigned int index) { return sTypeTexts[index]; }
+static inline SkillText& GetSkillRecord(unsigned int index) { return sSkillTexts[index]; }
+
+// Not static: the start of 0x8021B060 is that of a function with another one in front of it in the file. Which of the
+// helpers that was is not proven.
+const SkillText* GetSkillText(int type, int condition, int argument) {
     for (unsigned int i = 0; i < sSkillTextNum; i++) {
-        if (type == sSkillTexts[i].mType && condition == sSkillTexts[i].mCondition &&
-            (argument == 0 || argument == sSkillTexts[i].mArgument)) {
-            return &sSkillTexts[i];
+        if (type == GetSkillRecord(i).mType && condition == GetSkillRecord(i).mCondition &&
+            (argument == 0 || argument == GetSkillRecord(i).mArgument)) {
+            return &GetSkillRecord(i);
         }
     }
     return 0;
@@ -137,6 +144,8 @@ static inline ArgumentFormat GetArgumentFormat(int type) {
 extern "C" {
 
 void fn_8021B060() {
+    const wchar_t* text;
+    int position;
     atn::CsvU csv;
     sTypeTexts = new (MEMORY_TAG_3, "", "", 0) Text[NUM_TYPES];
     sConditionTexts = new (MEMORY_TAG_3, "", "", 0) Text[NUM_CONDITIONS];
@@ -156,15 +165,15 @@ void fn_8021B060() {
     sTypeBuffer = new (MEMORY_TAG_12, "", "", 0) wchar_t[length];
 
     int index = 0;
-    int position = 0;
+    position = 0;
     csv.SetData((wchar_t*)data, size / 2);
     while (csv.NextLine()) {
         if (csv.GetNextCell()[0] == L'\0') {
             csv.GetNextCell();
-            const wchar_t* text = csv.GetNextCell();
+            text = csv.GetNextCell();
             atn::swprintf(&sTypeBuffer[position], L"%s\0", text);
             if (index < NUM_TYPES) {
-                sTypeTexts[index].mText = &sTypeBuffer[position];
+                GetTypeText(index).mText = &sTypeBuffer[position];
             }
             position += wcslen(text) + 1;
             index++;
@@ -401,7 +410,7 @@ int fn_8021BE98(wchar_t* text, const db::wp::SP* sp) {
     if (sp != 0) {
         int type = sp->mUnk00;
         int value = sp->mUnk04;
-        const wchar_t* format = sTypeTexts[type].c_str();
+        const wchar_t* format = GetTypeText(type).c_str();
         switch (type) {
             case 3:
             case 67:
@@ -514,6 +523,8 @@ int fn_8021BFA0(wchar_t* text, int condition, int argument) {
 }
 
 void fn_8021C3F4() {
+    const wchar_t* text;
+    int position;
     atn::CsvU csv;
     int size;
     char* data = atn::Loader::sInstance->ReadFile(sFileName, &size, 0x20);
@@ -533,21 +544,22 @@ void fn_8021C3F4() {
     sSkillTexts = new (MEMORY_TAG_3, "", "", 0) SkillText[sSkillTextNum];
 
     int index = 0;
-    int position = 0;
+    position = 0;
     csv.SetData((wchar_t*)data, size / 2);
     while (csv.NextLine()) {
         if (csv.GetNextCell()[0] == L'\0') {
             int type = atn::atoi(csv.GetNextCell());
             int condition = atn::atoi(csv.GetNextCell());
             int argument = atn::atoi(csv.GetNextCell());
-            const wchar_t* text = csv.GetNextCell();
+            text = csv.GetNextCell();
             atn::swprintf(&sSkillBuffer[position], L"%s\0", text);
-            sSkillTexts[index].mType = type;
-            sSkillTexts[index].mCondition = condition;
-            sSkillTexts[index].mArgument = argument;
-            sSkillTexts[index].mText = &sSkillBuffer[position];
+            GetSkillRecord(index).mType = type;
+            GetSkillRecord(index).mCondition = condition;
+            GetSkillRecord(index).mArgument = argument;
+            GetSkillRecord(index).mText = &sSkillBuffer[position];
             position += wcslen(text) + 1;
-            sSkillTexts[index].mShowsRate = atn::atoi(csv.GetNextCell());
+            int showsRate = atn::atoi(csv.GetNextCell());
+            GetSkillRecord(index).mShowsRate = showsRate;
             index++;
         }
     }
@@ -595,7 +607,7 @@ extern "C" int fn_8021C6A4(wchar_t* text, const db::wp::SP* sp) {
                     atn::swprintf(text, skill->mText, sArguments1[sp->mUnk04].mText.c_str());
                     break;
                 case ARGUMENT_TYPE_NAME:
-                    atn::swprintf(text, skill->mText, sTypeTexts[sp->mUnk00].c_str());
+                    atn::swprintf(text, skill->mText, GetTypeText(sp->mUnk00).c_str());
                     break;
                 case ARGUMENT_NUMBER:
                     atn::swprintf(text, skill->mText, sp->mUnk04);

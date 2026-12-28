@@ -27,83 +27,83 @@ struct TextureMapChunk {
 };
 
 inline void ChunkFile::FixVertices(VertexChunk* vertices) {
-    FixPointer(vertices->mName);
-    FixPointer(vertices->mLayout);
-    FixPointer(vertices->mPositions);
+    vertices->mName = FixPointer(vertices->mName);
+    vertices->mLayout = FixPointer(vertices->mLayout);
+    vertices->mPositions = FixPointer(vertices->mPositions);
 }
 
 inline void ChunkFile::FixVertexLayout(VertexLayout* layout) {
-    FixPointer(layout->mPosition);
+    layout->mPosition = FixPointer(layout->mPosition);
 }
 
 inline void ChunkFile::FixSubMesh(SubMeshChunk* mesh) {
-    FixPointer(mesh->mDisplayList);
+    mesh->mDisplayList = FixPointer(mesh->mDisplayList);
 }
 
 inline void ChunkFile::FixPrimitive(PrimitiveChunk* primitive) {
-    FixPointer(primitive->mUnk18);
+    primitive->mUnk18 = FixPointer(primitive->mUnk18);
 }
 
 inline void ChunkFile::FixNode(NodeChunk* node) {
-    FixPointer(node->mName);
-    FixPointer(node->mMeshes);
-    FixPointer(node->mUserData);
+    node->mName = FixPointer(node->mName);
+    node->mMeshes = FixPointer(node->mMeshes);
+    node->mUserData = FixPointer(node->mUserData);
 }
 
 inline void ChunkFile::FixTextureMap(TextureMapChunk* map) {
-    FixPointer(map->mUnk14);
+    map->mUnk14 = FixPointer(map->mUnk14);
 }
 
 inline void ChunkFile::FixDisplayList(DisplayList* list) {
-    FixPointer(list->mData);
+    list->mData = FixPointer(list->mData);
 }
 
 inline void ChunkFile::FixMotion(MotionChunk* motion) {
-    FixPointer(motion->mNodes);
+    motion->mNodes = FixPointer(motion->mNodes);
     for (int i = 0; i < motion->mNodeCount; i++) {
-        FixPointer(motion->mNodes[i]);
+        motion->mNodes[i] = FixPointer(motion->mNodes[i]);
     }
 }
 
 inline void ChunkFile::FixCamera(CameraChunk* camera) {
-    FixPointer(camera->mName);
+    camera->mName = FixPointer(camera->mName);
     MotionCurve* curves = camera->mCurves;
     for (int i = 0; i < 15; i++) {
-        FixPointer(curves[i].mValues);
+        curves[i].mValues = FixPointer(curves[i].mValues);
     }
 }
 
 inline void ChunkFile::FixAmbientLight(AmbientLightChunk* light) {
-    FixPointer(light->mName);
+    light->mName = FixPointer(light->mName);
     MotionCurve* curves = light->mCurves;
     for (int i = 0; i < 4; i++) {
-        FixPointer(curves[i].mValues);
+        curves[i].mValues = FixPointer(curves[i].mValues);
     }
 }
 
 inline void ChunkFile::FixLight(LightChunk* light) {
-    FixPointer(light->mName);
+    light->mName = FixPointer(light->mName);
     MotionCurve* curves = light->mCurves;
     for (int i = 0; i < 17; i++) {
-        FixPointer(curves[i].mValues);
+        curves[i].mValues = FixPointer(curves[i].mValues);
     }
 }
 
 inline void ChunkFile::FixTexture(TextureChunk* texture) {
-    FixPointer(texture->mUnk20);
-    FixPointer(texture->mImage);
+    texture->mUnk20 = FixPointer(texture->mUnk20);
+    texture->mImage = FixPointer(texture->mImage);
 }
 
 inline void ChunkFile::FixOccluder(OccluderChunk* occluder) {
-    FixPointer(occluder->mParts);
+    occluder->mParts = FixPointer(occluder->mParts);
     for (int i = 0; i < occluder->mPartCount; i++) {
-        FixPointer(occluder->mParts[i]);
+        occluder->mParts[i] = FixPointer(occluder->mParts[i]);
     }
 }
 
 inline void ChunkFile::FixOccluderPart(OccluderChunk::Part* part) {
-    FixPointer(part->mName);
-    FixPointer(part->mIndices);
+    part->mName = FixPointer(part->mName);
+    part->mIndices = FixPointer(part->mIndices);
 }
 
 ChunkFile::ChunkFile() : mBuffer(0) {}

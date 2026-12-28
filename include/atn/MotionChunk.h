@@ -22,6 +22,9 @@ struct MotionNode {
         HAS_SCALE = 0x4,
     };
 
+    // Inlined in 0x804707D4 and 0x800A0610. The name is descriptive, the unsigned index is proven by 0x804707D4.
+    MotionCurve* GetCurve(unsigned int index) const { return &mCurves[index]; }
+
     unsigned char mUnk00[0x10];  // +0x00
     const char* mName;           // +0x10
     unsigned int mNameCrc;       // +0x14

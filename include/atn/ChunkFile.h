@@ -58,12 +58,12 @@ private:
     }
     // For a text and for the elements of a Locator, which are not aligned.
     template <class T>
-    void FixUnaligned(T*& pointer) const {
-        pointer = (T*)GetText((int)pointer);
+    T* FixUnaligned(T* pointer) const {
+        return (T*)GetText((int)pointer);
     }
     template <class T>
-    void FixPointer(T*& pointer) const {
-        pointer = (T*)GetData((int)pointer);
+    T* FixPointer(T* pointer) const {
+        return (T*)GetData((int)pointer);
     }
 
     // One for each kind of section that has more than a few pointers.
