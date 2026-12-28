@@ -331,7 +331,7 @@ void CharaAIData::StartReturnToSetPoint(CharaTask* chara, float distance) {
     }
     const gs::NpcSetPoint* point = 0;
     for (unsigned int i = 0; i < points->size(); i++) {
-        if ((*points)[i].mId == chara->GetScriptID()) {
+        if ((*points)[i].mId == chara->GetScriptId()) {
             point = &(*points)[i];
             break;
         }

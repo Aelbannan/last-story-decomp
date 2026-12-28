@@ -39,11 +39,6 @@ typedef struct PF_VOLUME_SET {
 
 static PF_VOLUME_SET VFipf_vol_set;
 
-// 0x806A5EF0: pf_fatfs.c in the published source
-int VFiPFFATFS_initializeFATFS(u32 config, void* param) {
-    return VFiPFVOL_InitModule(config, param);
-}
-
 // 0x806A5F00
 int VFiPFVOL_InitModule(u32 config, void* param) {
     PF_VOLUME* volume;

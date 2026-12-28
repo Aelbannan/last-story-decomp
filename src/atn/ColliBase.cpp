@@ -162,23 +162,23 @@ void ColliBox::SetBox(const Vector3& position, const Vector3& rotation, const Ve
     Matrix3x4 matrix;
     PSMTXTrans(matrix.m, position.x, position.y, position.z);
     matrix.Rotate(rotation);
-    mBox.mMatrix = matrix;
-    mBox.mHalfSize = halfSize;
+    mShape.mMatrix = matrix;
+    mShape.mHalfSize = halfSize;
     CreateTriangles();
 }
 
 void ColliBox::CreateTriangles() {
     Vector3 vertices[8];
-    vertices[0].Set(-mBox.mHalfSize.x, -mBox.mHalfSize.y, -mBox.mHalfSize.z);
-    vertices[1].Set(-mBox.mHalfSize.x, mBox.mHalfSize.y, -mBox.mHalfSize.z);
-    vertices[2].Set(mBox.mHalfSize.x, -mBox.mHalfSize.y, -mBox.mHalfSize.z);
-    vertices[3].Set(mBox.mHalfSize.x, mBox.mHalfSize.y, -mBox.mHalfSize.z);
-    vertices[4].Set(-mBox.mHalfSize.x, -mBox.mHalfSize.y, mBox.mHalfSize.z);
-    vertices[5].Set(-mBox.mHalfSize.x, mBox.mHalfSize.y, mBox.mHalfSize.z);
-    vertices[6].Set(mBox.mHalfSize.x, -mBox.mHalfSize.y, mBox.mHalfSize.z);
-    vertices[7].Set(mBox.mHalfSize.x, mBox.mHalfSize.y, mBox.mHalfSize.z);
+    vertices[0].Set(-mShape.mHalfSize.x, -mShape.mHalfSize.y, -mShape.mHalfSize.z);
+    vertices[1].Set(-mShape.mHalfSize.x, mShape.mHalfSize.y, -mShape.mHalfSize.z);
+    vertices[2].Set(mShape.mHalfSize.x, -mShape.mHalfSize.y, -mShape.mHalfSize.z);
+    vertices[3].Set(mShape.mHalfSize.x, mShape.mHalfSize.y, -mShape.mHalfSize.z);
+    vertices[4].Set(-mShape.mHalfSize.x, -mShape.mHalfSize.y, mShape.mHalfSize.z);
+    vertices[5].Set(-mShape.mHalfSize.x, mShape.mHalfSize.y, mShape.mHalfSize.z);
+    vertices[6].Set(mShape.mHalfSize.x, -mShape.mHalfSize.y, mShape.mHalfSize.z);
+    vertices[7].Set(mShape.mHalfSize.x, mShape.mHalfSize.y, mShape.mHalfSize.z);
     for (int i = 0; i < 8; i++) {
-        vertices[i].Transform(mBox.mMatrix);
+        vertices[i].Transform(mShape.mMatrix);
     }
     SetTriangle(&mParts[0], vertices[0], vertices[1], vertices[2]);
     SetTriangle(&mParts[1], vertices[3], vertices[2], vertices[1]);
@@ -211,7 +211,7 @@ void ColliBox::SetTriangle(Triangle* triangle, const Vector3& vertex0, const Vec
 
 int ColliBox::Collide1(ColliResult* entry, int count, Sphere* query, unsigned int mask,
                        unsigned int attribute) {
-    if (count > 0 && IsOverlap(*query, mBox)) {
+    if (count > 0 && IsOverlap(*query, mShape)) {
         int hits = 0;
         for (int i = 0; i < 12; i++) {
             if (HitSphereTriangle(entry, *query, mParts[i])) {
@@ -231,7 +231,7 @@ int ColliBox::Collide1(ColliResult* entry, int count, Sphere* query, unsigned in
 
 int ColliBox::Collide2(ColliResult* entry, int count, Segment* query, unsigned int mask,
                        unsigned int attribute) {
-    if (count > 0 && IsOverlap(*query, mBox)) {
+    if (count > 0 && IsOverlap(*query, mShape)) {
         int hits = 0;
         for (int i = 0; i < 12; i++) {
             if (HitSegmentTriangle(entry, *query, mParts[i])) {
@@ -251,7 +251,7 @@ int ColliBox::Collide2(ColliResult* entry, int count, Segment* query, unsigned i
 
 int ColliBox::Collide3(ColliResult* entry, int count, Capsule* query, unsigned int mask,
                        unsigned int attribute) {
-    if (count > 0 && IsOverlap(*query, mBox)) {
+    if (count > 0 && IsOverlap(*query, mShape)) {
         int hits = 0;
         for (int i = 0; i < 12; i++) {
             if (HitCapsuleTriangle(entry, *query, mParts[i])) {
@@ -270,13 +270,13 @@ int ColliBox::Collide3(ColliResult* entry, int count, Capsule* query, unsigned i
 }
 
 void ColliBox::Update(int unused1, int color, int attrColor, int unused2) {
-    DrawHelper::instance_->DrawBox(Vector3(0.0f, 0.0f, 0.0f), mBox.mHalfSize, 0.0f, 0xFF00FF00, &mBox.mMatrix);
+    DrawHelper::instance_->DrawBox(Vector3(0.0f, 0.0f, 0.0f), mShape.mHalfSize, 0.0f, 0xFF00FF00, &mShape.mMatrix);
 }
 
 void ColliBox::GetGridPos(const ColliVec* vec) {
     Sphere bound;
-    bound.mCenter = mBox.mMatrix.GetTranslation();
-    bound.mRadius = mBox.mHalfSize.GetLength();
+    bound.mCenter = mShape.mMatrix.GetTranslation();
+    bound.mRadius = mShape.mHalfSize.GetLength();
     Vector3 grid = bound.mCenter - vec->mOrigin;
     grid /= vec->mW;
     mGridX = (int)grid.x;

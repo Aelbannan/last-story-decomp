@@ -4,6 +4,8 @@
 
 #include "atn/IPostFx.h"
 
+#include <revolution/GX.h>
+
 namespace atn {
 
 // Mixes the last frames into the picture, sizeof 0xB0.

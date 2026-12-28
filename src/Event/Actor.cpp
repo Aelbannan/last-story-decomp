@@ -216,7 +216,7 @@ void Actor::SetMapChara(Sequence* owner, int type, int no) {
         } else {
             chara = Manager::GetInstance()->CreateChara(type, charaId, atn::constant::VEC3_ZERO, 0.0f);
             if (chara != 0) {
-                chara->SetScriptID(no);
+                chara->SetScriptId(no);
             }
         }
     }

@@ -56,11 +56,11 @@ typedef struct IUSBRequest {
     }; // at 0x40
 } IUSBRequest;
 
-s32 hId = -1;            // heap handle; named as in the public decompilations
-u8 s_usb_err = TRUE;  // error output on
-u8 s_usb_log;         // log output on
-void* hi;      // end of the IPC arena
-void* lo;      // start of the heap in the IPC arena
+static s32 hId = -1;           // heap handle; named as in the public decompilations
+void* lo = NULL;               // start of the heap in the IPC arena
+void* hi = NULL;               // end of the IPC arena
+static u8 s_usb_log = FALSE;   // log output on
+static u8 s_usb_err = TRUE;    // error output on
 
 void USB_LOG(const char* msg, ...) {
     va_list list;

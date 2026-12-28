@@ -18,8 +18,6 @@ typedef struct VFSys_handle {
 
 #define DEVICE_TABLE_ENTRY_SIZE 0xA0
 
-static int VF_nand_sleep_msec;
-static int VF_nand_retry_max;
 static u32 l_timeStampCallback;
 static VFSys_handle* l_sys_handle_table_p;
 static BOOL l_vfsys_dev_table_init;

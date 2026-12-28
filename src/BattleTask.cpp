@@ -3773,73 +3773,73 @@ void BattleTask::UpdateTarget(BattleCharaTask* chara) {
     int index = GetCharaIndex(chara);
     HateStruct* hate = &mHate[index];
     if (index >= 0 && chara->mAIData.mBattleMode > 0 && hate->mKyoroTime <= 0) {
-    GetHateParam(Config::instance_->mAttractHate.mParamIndex);  // the result is not used
-    int maxHate = -1;
-    int maxIndex = -1;
-    int maxHateAll = -1;
-    int maxIndexAll = -1;
-    bool isTarget = false;
-    for (int i = 0; i < mCharaNum; i++) {
-        if (IsEnableTarget(chara, mHate[i].mChara, 1)) {
-            isTarget = true;
-            break;
-        }
-    }
-    if (chara->mType == CharaTask::TYPE_FRIEND &&
-        (chara->mStatus.mCondition & CharaStatus::COND_SHADE) == CharaStatus::COND_SHADE &&
-        PlayerManager::instance_->GetCharaTop() != 0 &&
-        PlayerManager::instance_->GetCharaTop() != chara) {
-        chara->mAIData.mTarget = PlayerManager::instance_->GetCharaTop();
-    } else {
+        GetHateParam(Config::instance_->mAttractHate.mParamIndex);  // the result is not used
+        int maxHate = -1;
+        int maxIndex = -1;
+        int maxHateAll = -1;
+        int maxIndexAll = -1;
+        bool isTarget = false;
         for (int i = 0; i < mCharaNum; i++) {
-            if (!IsEnableTarget(chara, mHate[i].mChara, isTarget)) {
-                continue;
-            }
-            int value = hate->CalcHate(i);
-            if (maxHateAll < value) {
-                maxHateAll = value;
-                maxIndexAll = i;
-            }
-            if (chara->mAIData.mTeamAI != 0) {
-                BattleCharaTask* other = mHate[i].mChara;
-                int num = other->mTargetedNum;
-                int max = chara->mAIData.mTeamAI->mAttackerMax;
-                if (hasLeader) {
-                    max = 1;
-                }
-                if (other->IsLimitAttackers()) {
-                    if (other == chara->mAIData.mTarget) {
-                        num--;
-                    }
-                    if (num >= max) {
-                        continue;
-                    }
-                }
-            }
-            if (maxHate < value) {
-                maxHate = value;
-                maxIndex = i;
+            if (IsEnableTarget(chara, mHate[i].mChara, 1)) {
+                isTarget = true;
+                break;
             }
         }
-    }
-    maxIndex = maxIndex >= 0 ? maxIndex : (maxIndexAll >= 0 ? maxIndexAll : -1);
-    if (maxIndex >= 0) {
-        int targetIndex = GetCharaIndex(target);
-        if (targetIndex >= 0 && target->IsLiving() && !target->IsUntargetable() && !target->IsSameSide(chara, 1) &&
-            !target->IsSwallowed()) {
-            chara->mAIData.mTarget = target;
-            int targetHate = hate->CalcHate(targetIndex) + 30;
-            if (hate->CalcHate(maxIndex) > targetHate) {
+        if (chara->mType == CharaTask::TYPE_FRIEND &&
+            (chara->mStatus.mCondition & CharaStatus::COND_SHADE) == CharaStatus::COND_SHADE &&
+            PlayerManager::instance_->GetCharaTop() != 0 &&
+            PlayerManager::instance_->GetCharaTop() != chara) {
+            chara->mAIData.mTarget = PlayerManager::instance_->GetCharaTop();
+        } else {
+            for (int i = 0; i < mCharaNum; i++) {
+                if (!IsEnableTarget(chara, mHate[i].mChara, isTarget)) {
+                    continue;
+                }
+                int value = hate->CalcHate(i);
+                if (maxHateAll < value) {
+                    maxHateAll = value;
+                    maxIndexAll = i;
+                }
+                if (chara->mAIData.mTeamAI != 0) {
+                    BattleCharaTask* other = mHate[i].mChara;
+                    int num = other->mTargetedNum;
+                    int max = chara->mAIData.mTeamAI->mAttackerMax;
+                    if (hasLeader) {
+                        max = 1;
+                    }
+                    if (other->IsLimitAttackers()) {
+                        if (other == chara->mAIData.mTarget) {
+                            num--;
+                        }
+                        if (num >= max) {
+                            continue;
+                        }
+                    }
+                }
+                if (maxHate < value) {
+                    maxHate = value;
+                    maxIndex = i;
+                }
+            }
+        }
+        maxIndex = maxIndex >= 0 ? maxIndex : (maxIndexAll >= 0 ? maxIndexAll : -1);
+        if (maxIndex >= 0) {
+            int targetIndex = GetCharaIndex(target);
+            if (targetIndex >= 0 && target->IsLiving() && !target->IsUntargetable() && !target->IsSameSide(chara, 1) &&
+                !target->IsSwallowed()) {
+                chara->mAIData.mTarget = target;
+                int targetHate = hate->CalcHate(targetIndex) + 30;
+                if (hate->CalcHate(maxIndex) > targetHate) {
+                    chara->mAIData.mTarget = mHate[maxIndex].mChara;
+                    mUnk36290[maxIndex]++;
+                }
+            } else {
                 chara->mAIData.mTarget = mHate[maxIndex].mChara;
                 mUnk36290[maxIndex]++;
             }
-        } else {
-            chara->mAIData.mTarget = mHate[maxIndex].mChara;
-            mUnk36290[maxIndex]++;
+            UpdateAttackerNum(chara->mAIData.mPrevTarget);
+            UpdateAttackerNum(chara->mAIData.mTarget);
         }
-        UpdateAttackerNum(chara->mAIData.mPrevTarget);
-        UpdateAttackerNum(chara->mAIData.mTarget);
-    }
     }
 }
 

@@ -774,8 +774,8 @@ public:
     float GetInertia() const { return mInertia; }  // inlined in 0x803CB044; the name is descriptive
     void SetInertia(float inertia) { mInertia = inertia; }  // inlined in 0x801A90E4; the name is descriptive
     float GetMoveSpeed() const { return mMoveSpeed; }  // inlined in 0x8039F9A4; the name is descriptive
-    int GetScriptID() const { return mScriptID; }                        // inlined in 0x8054A0A0 and 0x803EE45C; the name is descriptive
-    void SetScriptID(int no) { mScriptID = no; }  // 0x8000DCFC, name descriptive
+    int GetScriptId() const { return mScriptID; }                        // inlined in 0x8054A0A0 and 0x803EE45C; name in LastWorld_tools.rso
+    void SetScriptId(int no) { mScriptID = no; }  // 0x8000DCFC, name descriptive
     int GetCharaId() const { return mCharaId; }                     // 0x8000D9F8
     const atn::Vector3& GetColliOffset() const { return mColliOffset; }
     const atn::Vector3& GetPosition() const { return mPosition; }   // 0x8013C38C

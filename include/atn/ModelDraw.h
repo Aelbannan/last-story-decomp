@@ -26,7 +26,7 @@ public:
     ModelDraw(const LH_Model* model, const Matrix3x4* matrix, const Matrix3x4* drawMtx, const Matrix3x4* nodeMtx,
               const Color* color, const ModelMaterialSet* materialSet, const SimpleArray<int>* materialNo, Sphere sphere,
               const int* remap, unsigned int attributes, Scene* scene, const TextureProjectEffect* projection,
-              SwapParamPack swapParamPack);  // 0x8009E1E4
+              ModelBase::SwapParamPack swapParamPack);  // 0x8009E1E4
     void Draw();  // 0x8009B93C, name descriptive: draws it
     // 0x8009D58C, name descriptive: draws one mesh or puts it into the queue of the RenderManager
     void DrawMesh(const NodeChunk* node, const NodeDisplayList* displayList, int hasShadow);
@@ -66,7 +66,7 @@ public:
     CoverageMap* mLightCoverage;           // +0x5C: texture of a light that replaces the one of the scene
     NearLights mLights;                    // +0x60
     Scene* mScene;                         // +0x84
-    SwapParamPack mSwapParamPack;          // +0x88
+    ModelBase::SwapParamPack mSwapParamPack;  // +0x88
     const TextureProjectEffect* mProjection;  // +0x98
 };
 

@@ -188,7 +188,7 @@ void OnOff::UpdateCollision() {
         atn::Box colliBox;
         colliBox.mMatrix = mtx;
         colliBox.mHalfSize = mColliBoxHalfSize;
-        mColliBox.SetBox(colliBox);
+        mColliBox.SetShape(colliBox);
     }
     if (mHasColliSphere != 0) {
         mColliSphere.Set(mMatrix.GetTranslation(), mColliSphereRadius);

@@ -16,7 +16,7 @@ namespace atn {
 ModelDraw::ModelDraw(const LH_Model* model, const Matrix3x4* matrix, const Matrix3x4* drawMtx,
                      const Matrix3x4* nodeMtx, const Color* color, const ModelMaterialSet* materialSet,
                      const SimpleArray<int>* materialNo, Sphere sphere, const int* remap, unsigned int attributes,
-                     Scene* scene, const TextureProjectEffect* projection, SwapParamPack swapParamPack)
+                     Scene* scene, const TextureProjectEffect* projection, ModelBase::SwapParamPack swapParamPack)
     : mMode(-1), mAttributes(attributes), mModel(model), mMtx(matrix), mDrawMtx(drawMtx), mNodeMtx(nodeMtx),
       mColor(color), mMaterialSet(materialSet), mMaterialNo(materialNo), mUnk28(0), mSphere(sphere), mRemap(remap),
       mNodeVisible(0), mOnlyOpNodes(0), mMaterialVisible(0), mMeshNodes(0), mMeshNodeNum(0), mIsShadowLod(0), mLightCoverage(0), mScene(scene),

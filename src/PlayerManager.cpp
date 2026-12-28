@@ -83,9 +83,9 @@ void PlayerManager::SetLeader(PlayerTask* player, int swapScriptId) {
         GameTask::instance_->SetGamePausePlayer(player);
     }
     if (swapScriptId != 0) {
-        int temp = mHead->GetScriptID();
-        mHead->SetScriptID(player->GetScriptID());
-        player->SetScriptID(temp);
+        int temp = mHead->GetScriptId();
+        mHead->SetScriptId(player->GetScriptId());
+        player->SetScriptId(temp);
 
         GameScene* scene = GameTask::instance_->GetScene();
         for (unsigned int i = 0; i < scene->mFriendTeamList.size(); i++) {

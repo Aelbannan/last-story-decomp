@@ -2,12 +2,13 @@
 #ifndef ATN_IRENDER_H
 #define ATN_IRENDER_H
 
-#include "atn/RenderManager.h"
-
 namespace atn {
 
 class AABB;
 class Frustum;
+class Matrix3x4;
+class RenderManager;
+class Vector3;
 
 class IRender {
 public:

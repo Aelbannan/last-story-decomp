@@ -3,13 +3,15 @@
 #define ATN_MODELBASE_H
 
 #include "MemoryTag.h"
-#include "atn/CompositeIntensityTintMulti.h"
+#include "atn/IRender.h"
+#include "std/basic_string.h"
+#include "boost/function.h"
 #include "atn/AABB.h"
 #include "atn/AABBTree.h"
 #include "atn/Camera.h"
 #include "atn/Color.h"
 #include "atn/CompositedTextureHandle.h"
-#include "atn/IRender.h"
+#include "atn/CompositeIntensityTintMulti.h"
 #include "atn/LH_Material.h"
 #include "atn/LH_Model.h"
 #include "atn/Matrix3x4.h"
@@ -21,14 +23,11 @@
 #include "atn/Shader.h"
 #include "atn/SimpleArray.h"
 #include "atn/SimpleVector.h"
-#include "atn/RenderManager.h"
 #include "atn/Scene.h"
 #include "atn/Sphere.h"
 #include "atn/Texture.h"
 #include "atn/Vector3.h"
-#include "boost/function.h"
 #include <boost/scoped_ptr.hpp>
-#include "std/basic_string.h"
 
 namespace atn {
 
@@ -36,6 +35,7 @@ class CoverageMap;
 class CompositeIntensityTintMulti;
 class ModelInstance;
 class MotionBuffer;
+class RenderManager;
 class Scene;
 class Vector2;
 struct ModelNodeCallbackContext;
@@ -122,7 +122,23 @@ public:
         CompositedTextureHandle mHandle;           // +0x14
     };
 
-    typedef atn::SwapParamPack SwapParamPack;
+    // Two functions that are called before and after a command is drawn (0x8009DE60). ModelInstance uses them to change the
+    // matrices. sizeof 0x10. The name is in LastWorld_tools.rso. The list there has a second type of this name,
+    // ModelInstance::SwapParamPack. It is a type of its own (the compiler writes such an entry for a definition, not for a
+    // typedef and not for a derived class); nothing in the game shows what it holds, so it is not declared.
+    class SwapParamPack {
+    public:
+        typedef void (*Func)(ModelInstance* pInstance, ModelBase* pModel);
+
+        SwapParamPack() : mBeginFunc(0), mEndFunc(0), mInstance(0), mModel(0) {}
+        SwapParamPack(Func beginFunc, Func endFunc, ModelInstance* pInstance, ModelBase* pModel)
+            : mBeginFunc(beginFunc), mEndFunc(endFunc), mInstance(pInstance), mModel(pModel) {}
+
+        Func mBeginFunc;           // +0x00
+        Func mEndFunc;             // +0x04
+        ModelInstance* mInstance;  // +0x08
+        ModelBase* mModel;         // +0x0C
+    };
 
     // What the model is drawn with: its matrix, those of the nodes, the color and the level of detail. Built by its own
     // inline constructor, which sets the matrix to identity. 0x80091684 reads the number of the level of detail through
@@ -210,7 +226,7 @@ public:
         mScene = scene;
     }
     // The scene it is drawn in. Inlined in 0x80565F38 and 0x80147240, for example; the name is descriptive.
-    Scene* GetScene() const { return mScene == 0 ? RenderManager::Order()->GetScene() : mScene; }
+    Scene* GetScene() const;  // the body is in atn/RenderManager.h
     void SetPixelMode(int pixelMode);  // 0x80094BD8, name descriptive: changes the materials, 4 or 1
 
     // One node, a part of the tree or all nodes with the same parent: 0x8009385C, 0x80093A1C. Names
@@ -427,5 +443,7 @@ public:
 };
 
 }  // namespace atn
+
+#include "atn/RenderManager.h"  // needs the class above
 
 #endif  // ATN_MODELBASE_H

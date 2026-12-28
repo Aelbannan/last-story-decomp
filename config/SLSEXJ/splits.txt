@@ -5455,7 +5455,7 @@ revolution/SSL/SSL.c:
 revolution/SSL/unk_806A5C88.c:
 	.text       start:0x806A5C88 end:0x806A5CA0
 
-revolution/VF/pf_memset.c:
+revolution/VF/pf_clib.c:
 	.text       start:0x806A5CA0 end:0x806A5DA0 align:16
 
 revolution/VF/pf_code.c:
@@ -5465,8 +5465,11 @@ revolution/VF/pdm_dskmng.c:
 	.text       start:0x806A5DC0 end:0x806A5EF0 align:16
 	.bss        start:0x80837140 end:0x80837D0C
 
+revolution/VF/pf_fatfs.c:
+	.text       start:0x806A5EF0 end:0x806A5F00 align:16
+
 revolution/VF/pf_volume.c:
-	.text       start:0x806A5EF0 end:0x806A6090 align:16
+	.text       start:0x806A5F00 end:0x806A6090 align:16
 	.bss        start:0x80837D10 end:0x8085FA60
 
 revolution/VF/pf_cp932.c:
@@ -5480,24 +5483,30 @@ revolution/VF/pf_init_prfile2.c:
 	.text       start:0x806A65A0 end:0x806A65E0 align:16
 
 revolution/VF/pf_filelock.c:
-	.text       start:0x806A65E0 end:0x806A6600 align:16
+	.text       start:0x806A65E0 end:0x806A65F0 align:16
 	.sbss       start:0x80880458 end:0x8088045C
+
+revolution/VF/pf_system.c:
+	.text       start:0x806A65F0 end:0x806A6600 align:16
 
 revolution/VF/d_vf.c:
 	.text       start:0x806A6600 end:0x806A6760 align:16
 	.bss        start:0x8085FA60 end:0x8085FA78
 	.sbss       start:0x80880460 end:0x80880468
 
-revolution/VF/VFSys.c:
+revolution/VF/d_vf_sys.c:
 	.text       start:0x806A6760 end:0x806A6A90 align:16
 	.bss        start:0x8085FA78 end:0x8085FAE0
-	.sbss       start:0x80880468 end:0x80880488
+	.sbss       start:0x80880468 end:0x80880480
 
-revolution/VF/dHash.c:
+revolution/VF/nand_drv.c:
+	.sbss       start:0x80880480 end:0x80880488
+
+revolution/VF/d_hash.c:
 	.text       start:0x806A6A90 end:0x806A6BA0 align:16
 	.bss        start:0x8085FAE0 end:0x8085FD10
 
-revolution/VF/dCommon.c:
+revolution/VF/d_common.c:
 	.text       start:0x806A6BA0 end:0x806A6C90 align:16
 	.bss        start:0x8085FD10 end:0x8085FF18
 

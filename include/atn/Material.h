@@ -272,11 +272,11 @@ public:
 
     // 0x8007E9EC, for the arrays.
     MaterialTexture()
-        : mTexture(0), mMatrix(0), mIndMatrix(0), mType(-1), mOwnsTexture(0), mWrapS(0), mWrapT(0), mMinFilter(1),
+        : mTexture(0), mTransform(0), mIndTransform(0), mType(-1), mOwnsTexture(0), mWrapS(0), mWrapT(0), mMinFilter(1),
           mMagFilter(1) {}
     explicit MaterialTexture(int type);  // 0x8007AA30
     MaterialTexture(const MaterialTexture& other)
-        : mTexture(0), mMatrix(0), mIndMatrix(0), mOwnsTexture(0), mWrapS(0), mWrapT(0) {
+        : mTexture(0), mTransform(0), mIndTransform(0), mOwnsTexture(0), mWrapS(0), mWrapT(0) {
         *this = other;
     }
     ~MaterialTexture();  // 0x8007AA64
@@ -294,77 +294,77 @@ public:
 
     void AddMindows(MindowsFolder* parent);  // inlined in 0x800816B4, the name is descriptive
 
-    float GetScaleX() const { return mMatrix != 0 ? mMatrix->mScaleX : SCALE_X; }
-    float GetScaleY() const { return mMatrix != 0 ? mMatrix->mScaleY : SCALE_Y; }
-    float GetRotate() const { return mMatrix != 0 ? mMatrix->mRotate : ROTATE; }
-    float GetTransX() const { return mMatrix != 0 ? mMatrix->mTransX : TRANS_X; }
-    float GetTransY() const { return mMatrix != 0 ? mMatrix->mTransY : TRANS_Y; }
-    float GetIndScaleX() const { return mIndMatrix != 0 ? mIndMatrix->mScaleX : SCALE_X; }
-    float GetIndScaleY() const { return mIndMatrix != 0 ? mIndMatrix->mScaleY : SCALE_Y; }
-    float GetIndRotate() const { return mIndMatrix != 0 ? mIndMatrix->mRotate : ROTATE; }
-    float GetIndTransX() const { return mIndMatrix != 0 ? mIndMatrix->mTransX : TRANS_X; }
-    float GetIndTransY() const { return mIndMatrix != 0 ? mIndMatrix->mTransY : TRANS_Y; }
+    float GetScaleX() const { return mTransform != 0 ? mTransform->mScaleX : SCALE_X; }
+    float GetScaleY() const { return mTransform != 0 ? mTransform->mScaleY : SCALE_Y; }
+    float GetRotate() const { return mTransform != 0 ? mTransform->mRotate : ROTATE; }
+    float GetTransX() const { return mTransform != 0 ? mTransform->mTransX : TRANS_X; }
+    float GetTransY() const { return mTransform != 0 ? mTransform->mTransY : TRANS_Y; }
+    float GetIndScaleX() const { return mIndTransform != 0 ? mIndTransform->mScaleX : SCALE_X; }
+    float GetIndScaleY() const { return mIndTransform != 0 ? mIndTransform->mScaleY : SCALE_Y; }
+    float GetIndRotate() const { return mIndTransform != 0 ? mIndTransform->mRotate : ROTATE; }
+    float GetIndTransX() const { return mIndTransform != 0 ? mIndTransform->mTransX : TRANS_X; }
+    float GetIndTransY() const { return mIndTransform != 0 ? mIndTransform->mTransY : TRANS_Y; }
 
-    // The matrices exist only if something sets them.
-    void CreateMatrix() {
-        if (mMatrix == 0) {
-            mMatrix = new (MEMORY_TAG_6, "", "", 0) TextureParam;
+    // They exist only if something sets them. The names are descriptive.
+    void CreateTransform() {
+        if (mTransform == 0) {
+            mTransform = new (MEMORY_TAG_6, "", "", 0) TextureParam;
         }
     }
-    void CreateIndMatrix() {
-        if (mIndMatrix == 0) {
-            mIndMatrix = new (MEMORY_TAG_6, "", "", 0) TextureParam;
+    void CreateIndTransform() {
+        if (mIndTransform == 0) {
+            mIndTransform = new (MEMORY_TAG_6, "", "", 0) TextureParam;
         }
     }
     void SetScaleX(float value) {
-        CreateMatrix();
-        mMatrix->mScaleX = value;
+        CreateTransform();
+        mTransform->mScaleX = value;
     }
     void SetScaleY(float value) {
-        CreateMatrix();
-        mMatrix->mScaleY = value;
+        CreateTransform();
+        mTransform->mScaleY = value;
     }
     void SetRotate(float value) {
-        CreateMatrix();
-        mMatrix->mRotate = value;
+        CreateTransform();
+        mTransform->mRotate = value;
     }
     void SetTransX(float value) {
-        CreateMatrix();
-        mMatrix->mTransX = value;
+        CreateTransform();
+        mTransform->mTransX = value;
     }
     void SetTransY(float value) {
-        CreateMatrix();
-        mMatrix->mTransY = value;
+        CreateTransform();
+        mTransform->mTransY = value;
     }
     void SetIndScaleX(float value) {
-        CreateIndMatrix();
-        mIndMatrix->mScaleX = value;
+        CreateIndTransform();
+        mIndTransform->mScaleX = value;
     }
     void SetIndScaleY(float value) {
-        CreateIndMatrix();
-        mIndMatrix->mScaleY = value;
+        CreateIndTransform();
+        mIndTransform->mScaleY = value;
     }
     void SetIndRotate(float value) {
-        CreateIndMatrix();
-        mIndMatrix->mRotate = value;
+        CreateIndTransform();
+        mIndTransform->mRotate = value;
     }
     void SetIndTransX(float value) {
-        CreateIndMatrix();
-        mIndMatrix->mTransX = value;
+        CreateIndTransform();
+        mIndTransform->mTransX = value;
     }
     void SetIndTransY(float value) {
-        CreateIndMatrix();
-        mIndMatrix->mTransY = value;
+        CreateIndTransform();
+        mIndTransform->mTransY = value;
     }
 
-    void DeleteMatrices() {
-        if (mMatrix != 0) {
-            delete mMatrix;
-            mMatrix = 0;
+    void DeleteTransforms() {
+        if (mTransform != 0) {
+            delete mTransform;
+            mTransform = 0;
         }
-        if (mIndMatrix != 0) {
-            delete mIndMatrix;
-            mIndMatrix = 0;
+        if (mIndTransform != 0) {
+            delete mIndTransform;
+            mIndTransform = 0;
         }
     }
     Texture* GetTexture() const { return mTexture; }  // inlined in 0x8009D1A4, name in LastWorld_tools.rso
@@ -383,19 +383,19 @@ public:
     void CopyData(const MaterialTexture& other) {
         mName = other.mName;
         mType = other.mType;
-        CopyMatrices(other);
+        CopyTransforms(other);
         mWrapS = other.mWrapS;
         mWrapT = other.mWrapT;
         mMinFilter = other.mMinFilter;
         mMagFilter = other.mMagFilter;
     }
-    // Deletes the matrices and copies those of the other one.
-    void CopyMatrices(const MaterialTexture& other);
+    // Deletes both transforms and copies those of the other one.
+    void CopyTransforms(const MaterialTexture& other);
 
     SimpleStringBase<char, 0> mName;  // +0x00
     Texture* mTexture;                // +0x04
-    TextureParam* mMatrix;            // +0x08
-    TextureParam* mIndMatrix;         // +0x0C
+    TextureParam* mTransform;         // +0x08
+    TextureParam* mIndTransform;      // +0x0C
     signed char mType;                // +0x10: index of a texture type name
     unsigned char mOwnsTexture;       // +0x11
     signed char mWrapS;               // +0x12

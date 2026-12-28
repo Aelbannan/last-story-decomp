@@ -53,6 +53,9 @@ void dHash_InitHashTable(void);
 void dCommon_initDriveInfo(void);
 void VFi_InitSDWrok(void);
 
+extern s32 VF_nand_sleep_msec;
+extern s32 VF_nand_retry_max;
+
 #ifdef __cplusplus
 }
 #endif

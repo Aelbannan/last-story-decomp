@@ -11,12 +11,12 @@
 #define TICKET_VIEW_SIZE 0xD8
 
 /* Set by Callback when the drive is ready for the restart. */
-volatile BOOL Prepared;
+static volatile BOOL Prepared;
 BOOL __OSInReboot;
-volatile u32 DVDLowIntType;
-/* In .sbss it is not a static of GetApploaderPosition. This name and Prepared: github.com/ACreTeam/cf-decomp */
-static s32 apploaderPosition;
-void* __OSNextPartitionType;
+static volatile u32 DVDLowIntType;
+/* The value puts it and apploaderPosition (in GetApploaderPosition) before the others in .sbss. The names of */
+/* apploaderPosition and Prepared: github.com/ACreTeam/cf-decomp */
+u32 __OSNextPartitionType = 0;
 DVDDiskID id ALIGN(32);
 
 void __OSReturnToMenuForError(void);
@@ -267,7 +267,7 @@ void __OSLaunchNextFirmware(void) {
 
     /* When the running title came from the disc, grab its ticket/TMD via ESP
      * and enforce play-time limits before relaunching firmware. */
-    if ((u32)__OSNextPartitionType == *(u32 *)0x80003194 &&
+    if (__OSNextPartitionType == *(u32 *)0x80003194 &&
         *(u32 *)0x80003198 != 0) {
         err = ESP_InitLib();
         if (err == 0) {
@@ -369,7 +369,7 @@ void __OSLaunchNextFirmware(void) {
         entry = NULL;
         p2 = gameTmd;
         for (i = 0; i < *(u32 *)bootInfo; i++, p2 += 8) {
-            if (*(u32 *)(p2 + 4) == (u32)__OSNextPartitionType) {
+            if (*(u32 *)(p2 + 4) == __OSNextPartitionType) {
                 entry = p2;
             }
         }
@@ -377,7 +377,7 @@ void __OSLaunchNextFirmware(void) {
         if (entry == NULL) {
             p2 = gameTmd + 0x20;
             for (i = 0; i < *(u32 *)(bootInfo + 8); i++, p2 += 8) {
-                if (*(u32 *)(p2 + 4) == (u32)__OSNextPartitionType) {
+                if (*(u32 *)(p2 + 4) == __OSNextPartitionType) {
                     entry = p2;
                 }
             }
@@ -609,7 +609,7 @@ void OSLaunchDisk(const DVDDiskID* diskId, char* const argv[]) {
                 "OSLaunchDisk(): Specified id is different from one specified to DVDPrepareDisk.\n");
     }
 
-    __OSNextPartitionType = (void*)OS_BOOT_PARTITION_TYPE;
+    __OSNextPartitionType = OS_BOOT_PARTITION_TYPE;
     OSGetSaveRegion(&saveStart, &saveEnd);
 
     argc = 0;
@@ -653,6 +653,7 @@ static void ReadDisc(void* addr, s32 length, s32 offset) {
  * has no TGC header. Inlined into __OSBootDolSimple.
  */
 static s32 GetApploaderPosition(void) {
+    static s32 apploaderPosition = 0;
     void* tgcHeader;
     s32 apploaderOffsetInTGC;
 
@@ -721,7 +722,7 @@ void __OSBootDolSimple(u32 doloffset, u32 restartCode, void* regionStart,
 
     OSDisableInterrupts();
     if (__OSInReboot) {
-        __OSNextPartitionType = (void*)*(u32*)0x80003194;
+        __OSNextPartitionType = *(u32*)0x80003194;
     }
     __OSRestoreCodeExecOnMEM1(0xBA2CF);
 
@@ -734,7 +735,7 @@ void __OSBootDolSimple(u32 doloffset, u32 restartCode, void* regionStart,
 
     if (!argsUseDefault) {
         params->argsAddr = OSAllocFromMEM1ArenaLo(0x2000, 1);
-        if ((u32)__OSNextPartitionType == 2 && !__OSInReboot) {
+        if (__OSNextPartitionType == 2 && !__OSInReboot) {
             PackInstallerArgs(params->argsAddr, argc, argv);
         } else {
             PackArgs(params->argsAddr, argc, argv);
@@ -896,6 +897,6 @@ void OSLaunchPartition(ESTitleId titleId, char* const argv[]) {
         __OSReturnToMenuForError();
     }
 
-    __OSNextPartitionType = (void*)(u32)titleId;
+    __OSNextPartitionType = (u32)titleId;
     __OSBootDol(0xffffffff, 0x80000000, (u32*)argv);
 }

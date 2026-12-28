@@ -105,21 +105,21 @@ static inline int GetChannelNo(char letter) {
 }
 
 MaterialTexture::MaterialTexture(int type)
-    : mTexture(0), mMatrix(0), mIndMatrix(0), mType(type), mOwnsTexture(0), mWrapS(0), mWrapT(0), mMinFilter(1),
+    : mTexture(0), mTransform(0), mIndTransform(0), mType(type), mOwnsTexture(0), mWrapS(0), mWrapT(0), mMinFilter(1),
       mMagFilter(1) {}
 
 MaterialTexture::~MaterialTexture() {
-    DeleteMatrices();
+    DeleteTransforms();
     DeleteTexture();
 }
 
-void MaterialTexture::CopyMatrices(const MaterialTexture& other) {
-    DeleteMatrices();
-    if (other.mMatrix != 0) {
-        mMatrix = new (MEMORY_TAG_6, "", "", 0) TextureParam(*other.mMatrix);
+void MaterialTexture::CopyTransforms(const MaterialTexture& other) {
+    DeleteTransforms();
+    if (other.mTransform != 0) {
+        mTransform = new (MEMORY_TAG_6, "", "", 0) TextureParam(*other.mTransform);
     }
-    if (other.mIndMatrix != 0) {
-        mIndMatrix = new (MEMORY_TAG_6, "", "", 0) TextureParam(*other.mIndMatrix);
+    if (other.mIndTransform != 0) {
+        mIndTransform = new (MEMORY_TAG_6, "", "", 0) TextureParam(*other.mIndTransform);
     }
 }
 
@@ -132,7 +132,7 @@ MaterialTexture& MaterialTexture::operator=(const MaterialTexture& other) {
     mType = other.mType;
     mWrapS = other.mWrapS;
     mWrapT = other.mWrapT;
-    CopyMatrices(other);
+    CopyTransforms(other);
     return *this;
 }
 
@@ -357,16 +357,16 @@ void MaterialTexture::AddMindows(MindowsFolder* parent) {
     char name[256];
     sprintf(name, "%s", TEXTURE_NAMES[mType]);
     MindowsFolder* folder = parent->AddFolder(name);
-    folder->AddFloat("ScaleX", &mMatrix->mScaleX, -1000.0f, 1000.0f, 0.01f, OnChange, this);
-    folder->AddFloat("ScaleY", &mMatrix->mScaleY, -1000.0f, 1000.0f, 0.01f, OnChange, this);
-    folder->AddFloat("Rot", &mMatrix->mRotate, -1000.0f, 1000.0f, 0.01f, OnChange, this);
-    folder->AddFloat("TranxX", &mMatrix->mTransX, -1000.0f, 1000.0f, 0.01f, OnChange, this);
-    folder->AddFloat("TransY", &mMatrix->mTransY, -1000.0f, 1000.0f, 0.01f, OnChange, this);
-    folder->AddFloat("IndScaleX", &mIndMatrix->mScaleX, -1000.0f, 1000.0f, 0.01f, OnChange, this);
-    folder->AddFloat("IndScaleY", &mIndMatrix->mScaleY, -1000.0f, 1000.0f, 0.01f, OnChange, this);
-    folder->AddFloat("IndRot", &mIndMatrix->mRotate, -1000.0f, 1000.0f, 0.01f, OnChange, this);
-    folder->AddFloat("IndTranxX", &mIndMatrix->mTransX, -1000.0f, 1000.0f, 0.01f, OnChange, this);
-    folder->AddFloat("IndTransY", &mIndMatrix->mTransY, -1000.0f, 1000.0f, 0.01f, OnChange, this);
+    folder->AddFloat("ScaleX", &mTransform->mScaleX, -1000.0f, 1000.0f, 0.01f, OnChange, this);
+    folder->AddFloat("ScaleY", &mTransform->mScaleY, -1000.0f, 1000.0f, 0.01f, OnChange, this);
+    folder->AddFloat("Rot", &mTransform->mRotate, -1000.0f, 1000.0f, 0.01f, OnChange, this);
+    folder->AddFloat("TranxX", &mTransform->mTransX, -1000.0f, 1000.0f, 0.01f, OnChange, this);
+    folder->AddFloat("TransY", &mTransform->mTransY, -1000.0f, 1000.0f, 0.01f, OnChange, this);
+    folder->AddFloat("IndScaleX", &mIndTransform->mScaleX, -1000.0f, 1000.0f, 0.01f, OnChange, this);
+    folder->AddFloat("IndScaleY", &mIndTransform->mScaleY, -1000.0f, 1000.0f, 0.01f, OnChange, this);
+    folder->AddFloat("IndRot", &mIndTransform->mRotate, -1000.0f, 1000.0f, 0.01f, OnChange, this);
+    folder->AddFloat("IndTranxX", &mIndTransform->mTransX, -1000.0f, 1000.0f, 0.01f, OnChange, this);
+    folder->AddFloat("IndTransY", &mIndTransform->mTransY, -1000.0f, 1000.0f, 0.01f, OnChange, this);
     // The game gives the address of a byte to these two, too.
     folder->AddInt("WrapU", (int*)&mWrapS, 0, 2, 1, OnChange, this);
     folder->AddInt("WrapV", (int*)&mWrapT, 0, 2, 1, OnChange, this);

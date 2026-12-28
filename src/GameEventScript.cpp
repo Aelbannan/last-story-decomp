@@ -6819,7 +6819,7 @@ void GameEventScript::StartPages(Manager* manager, const atn::SimpleArray<gs::Np
             if (infos[i].mPage >= 0) {
                 typename CharaOf<Manager>::Type* chara;
                 for (chara = GetTop(manager); chara != 0; chara = chara->GetNext()) {
-                    int id = chara->GetScriptID();
+                    int id = chara->GetScriptId();
                     if (point.mId == id) {
                         break;
                     }

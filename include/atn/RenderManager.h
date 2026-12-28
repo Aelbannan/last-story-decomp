@@ -19,6 +19,8 @@
 
 #include <boost/function.hpp>
 
+#include "atn/ModelBase.h"
+
 namespace atn {
 
 class CoverageMap;
@@ -26,30 +28,12 @@ class IRender;
 class IRenderLayer;
 class Light;
 class Material;
-class ModelBase;
-class ModelInstance;
 class TextureProjectEffect;
 class Scene;
 class VertexDescriptor;
 struct MeshChunk;
 struct RenderCommand;
 struct StreamArrayDesc;
-
-// Two functions that are called before and after a command is drawn (0x8009DE60). ModelInstance uses them to change the
-// matrices. sizeof 0x10. LastWorld_tools.rso has the name inside ModelBase and ModelInstance.
-class SwapParamPack {
-public:
-    typedef void (*Func)(ModelInstance* pInstance, ModelBase* pModel);
-
-    SwapParamPack() : mBeginFunc(0), mEndFunc(0), mInstance(0), mModel(0) {}
-    SwapParamPack(Func beginFunc, Func endFunc, ModelInstance* pInstance, ModelBase* pModel)
-        : mBeginFunc(beginFunc), mEndFunc(endFunc), mInstance(pInstance), mModel(pModel) {}
-
-    Func mBeginFunc;           // +0x00
-    Func mEndFunc;             // +0x04
-    ModelInstance* mInstance;  // +0x08
-    ModelBase* mModel;         // +0x0C
-};
 
 // One piece of a model that waits to be drawn, sizeof 0x4C. The LayerZPrePass and Layer3D passes collect them in the
 // RenderManager (0x8009D648) and 0x8009DE60 draws them. The class name is in LastWorld_tools.rso
@@ -59,7 +43,7 @@ struct DeferredMeshCommand {
                   Scene* scene = 0, const VertexDescriptor* descriptor = 0,
                   const StreamArrayDesc* arrays = 0, CoverageMap* light = 0,
                   Color color = Color(1.0f, 1.0f, 1.0f, 1.0f), const TextureProjectEffect* projection = 0,
-                  SwapParamPack swapParamPack = SwapParamPack())
+                  ModelBase::SwapParamPack swapParamPack = ModelBase::SwapParamPack())
         : mFlags(flags), mMaterial(material), mMesh(mesh), mScene(scene), mMatrices(matrices),
           mDescriptor(descriptor), mArrays(arrays), mLight(light), mColor(color), mProjection(projection), mName(""), mSwapParamPack(swapParamPack) {
         CalcKey();
@@ -79,7 +63,7 @@ struct DeferredMeshCommand {
     Color mColor;                        // +0x24
     const TextureProjectEffect* mProjection;  // +0x34: for the flag 0x20
     const char* mName;                   // +0x38
-    SwapParamPack mSwapParamPack;        // +0x3C
+    ModelBase::SwapParamPack mSwapParamPack;  // +0x3C
 };
 
 // Entry of the list that is sorted instead of the commands. The name is in LastWorld_tools.rso (static_vector<, 4096>).
@@ -258,6 +242,11 @@ public:
 // from blocks to lines. Both return 1.
 int EncodeTexture(unsigned char* data, int format, unsigned int width, unsigned int height);  // 0x800C0D4C, name descriptive
 int DecodeTexture(unsigned char* data, int format, unsigned int width, unsigned int height);  // 0x800C0FBC, name descriptive
+
+// Declared in ModelBase, whose header comes first: DeferredMeshCommand needs the complete ModelBase::SwapParamPack.
+inline Scene* ModelBase::GetScene() const {
+    return mScene == 0 ? RenderManager::Order()->GetScene() : mScene;
+}
 
 }  // namespace atn
 
