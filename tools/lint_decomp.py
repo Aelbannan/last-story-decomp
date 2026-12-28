@@ -435,6 +435,9 @@ _RECORD_VOID_POINTERS = {
     "src/ErrorManager.cpp": re.compile(
         r"^(?:void ErrorManager::LoadFontTexture\(void\* texture\) \{|\s*void\* texture;)\s*$"
     ),
+    # Object and parameters of an event, which depend on its number. The game has one copy of this function (0x8014F860),
+    # called for event 9 with an int (0x8014F960) and for event 14 with a DamageEvent; others pass a GimmickCommon.
+    "include/EventHookList.h": re.compile(r"^\s*void Call\(int type, void\* target, void\* param\) const \{"),
     "src/Inventory.cpp": re.compile(r"^static inline void AddCandidate\([^()]*, const void\* param\) \{"),
     # Copies of the arguments of PlayEx (0x8023A680) and GroupClear (0x80239DAC), see _EFFECT_POINTER_LINE.
     "include/atn/EffectManager.h": re.compile(r"^\s*const void\* (?:mUnk10|mKey);"),

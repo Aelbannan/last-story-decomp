@@ -437,7 +437,7 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     }
     if (!fn_8036555C(option.mMapType, option.mMapId, option.mMapSubId)) {
         BattleTask::instance_->fn_800F2C9C();
-        lbl_8087F8A8->fn_8054A9AC();
+        PopupTask::GetInstance()->fn_8054A9AC();
     }
     lbl_8087EF8C->GetMotionBlur()->fn_800AFEBC(IsTown(option.mMapType, option.mMapId, option.mMapSubId) ? 4 : 2);
     fn_800EF588(option.mMapType, option.mMapId);
@@ -880,13 +880,28 @@ static bool IsFadeEnd(const atn::FadeCommon* fade) {
     return fade->mTime >= fade->mStart + fade->mDuration;
 }
 
-// 0x80368280
 inline void GameTask::StopMotionBlur() {
     atn::RenderConfig::MotionBlur param = atn::RenderConfig::instance_->GetMotionBlur();
     param.mUnk00 = 0;
     atn::RenderConfig::instance_->SetMotionBlur(param);
 }
 
+// Advances the game without drawing it; the tasks see bit 4 of mFlags in this time.
+inline void GameTask::UpdateTasks(int num) {
+    mFlags |= 0x10;
+    int pause = mFlags & 1;
+    SetTaskPause(0);
+    while (num > 0) {
+        fn_800D2494();
+        atn::EffectManager::instance_->UpdateEfpInfo(0, 0, -1);
+        atn::EffectManager::instance_->UpdateEff();
+        num--;
+    }
+    mFlags &= ~0x10;
+    SetTaskPause(pause);
+}
+
+// 0x80368280
 void GameTask::LoopExecute() {
     mUnk5744++;
     mUnk5744 = mUnk5744 < 107999970 ? mUnk5744 : 107999970;  // 999:59:59
@@ -895,8 +910,8 @@ void GameTask::LoopExecute() {
     }
     mGlobalFlag[3280] = mUnk5744 / 30 / 60;
 
-    if (mNextSceneInfo.mUnk2C != 0) {
-        switch (mNextSceneInfo.mUnk2C) {
+    if (mNextSceneInfo.GetUnk2C() != 0) {
+        switch (mNextSceneInfo.GetUnk2C()) {
         case 1: {
             if (mFadeCapture->mActive == 0) {
                 mFadeCapture->mActive = 1;
@@ -1394,7 +1409,7 @@ void GameTask::LoopExecute() {
         break;
     case 5:
         if (mSelectMember->mUnkBC == 1) {
-            int member = mSelectMember->mUnkB0;
+            int member = mSelectMember->GetUnkB0();
             fn_8036EE0C();
             if (mUnk5754 == 1) {
                 SetGlobalFlag(mUnk5758, member, 0);
@@ -1503,8 +1518,8 @@ void GameTask::LoopExecute() {
             if (end) {
                 fn_803737C0();
             }
+            mUnk55A4--;
         }
-        mUnk55A4--;
         break;
     case 14:
         if (!mCamera.IsModeChanged()) {
@@ -1528,7 +1543,8 @@ void GameTask::LoopExecute() {
         }
         if ((mUnk5650 > 90 || config->mUnk78.mUnk08 == 2) && Event::Manager::s_Instance->mSequence != 0 &&
             (Config::instance_->mUnk194 == 0 || Event::Manager::s_Instance->mSequence->mUnk190 != 413)) {
-            switch (Event::Manager::s_Instance->mSequence->fn_80541214()->mUnk10) {
+            const Event::Cut* cut = Event::Manager::s_Instance->mSequence->fn_80541214();
+            switch (cut->mUnk10) {
             case 1:
             case 2:
                 if (mUnk5654 > 0) {
@@ -1563,7 +1579,7 @@ void GameTask::LoopExecute() {
             mUnk565C = 0;
         }
         if (Event::Manager::s_Instance != 0) {
-            if (Event::Manager::s_Instance->mFixEventDelay != 0 && atn::RenderConfig::instance_->mUnk414 == 0 &&
+            if (Event::Manager::s_Instance->mFixEventDelay != 0 && atn::RenderConfig::GetInstance()->mUnk414 == 0 &&
                 Event::Manager::s_Instance->mSequence != 0 &&
                 Event::Manager::s_Instance->mSequence->mUnk194 == 10) {
                 if (mUnk5768 == 0) {
@@ -1579,16 +1595,7 @@ void GameTask::LoopExecute() {
                 }
                 if (mUnk5658 >= 1.0f / 30.0f) {
                     int num = (float)floor(30.0f * mUnk5658);
-                    mFlags |= 0x10;
-                    int pause = mFlags & 1;
-                    SetTaskPause(0);
-                    for (int i = num; i > 0; i--) {
-                        fn_800D2494();
-                        atn::EffectManager::instance_->UpdateEfpInfo(0, 0, -1);
-                        atn::EffectManager::instance_->UpdateEff();
-                    }
-                    mFlags &= ~0x10;
-                    SetTaskPause(pause);
+                    UpdateTasks(num);
                     mUnk5658 -= 1.0f / 30.0f * num;
                     if (Event::Manager::s_Instance->mUnk1E78 != 0) {
                         for (int i = 0; i < num; i++) {
@@ -2445,7 +2452,7 @@ bool GameTask::fn_8036E170() {
     if (mGlobalFlag[108] != 0 || lbl_8087F610 != 0) {
         return false;
     }
-    if (GameUI::instance_->mUnk263C != 0 && GameUI::instance_->mUnk263C->GetState() != 0) {
+    if (GameUI::instance_->fn_8036E428() != 0 && GameUI::instance_->fn_8036E428()->GetState() != 0) {
         return false;
     }
     if (mUnk56D4 != 0 || mUnk56D8 != 0) {
@@ -2718,8 +2725,8 @@ void GameTask::fn_8036EA6C(int state) {
     }
     lbl_8087F580->fn_804A2F98();
     lbl_8087F580->fn_804A313C();
-    GameUI::instance_->mUnk263C->FreezeTask();
-    GameUI::instance_->mUnk2640->FreezeTask();
+    GameUI::instance_->fn_8036E428()->FreezeTask();
+    GameUI::instance_->fn_8036EE04()->FreezeTask();
     lbl_8087F578->FreezeTask();
     GameTimer::instance_->FreezeTask();
     atn::SoundManager::instance_->fn_800D0518(1, 0.2f, 30);
@@ -3331,16 +3338,17 @@ void GameTask::fn_80370B78(int color, int duration, int start, float depth) {
 
 // 0x80370BD0
 void GameTask::fn_80370BD0(int duration, int start, float depth) {
-    unsigned int color = mFadeColor->mColorEnd;
+    unsigned int colorStart = GetFadeColor()->mColorEnd;
+    unsigned int colorEnd = colorStart & 0xFFFFFF;
     mFadeState = 2;
-    mFadeColor->mTime = 1;
-    mFadeColor->mColorStart = color;
-    mFadeColor->mColorEnd = color & 0xFFFFFF;
-    mFadeColor->mStart = start;
-    mFadeColor->mHold = 0;
-    mFadeColor->mDuration = duration;
-    mFadeColor->mDepth = depth;
-    mFadeColor->mActive = 1;
+    GetFadeColor()->mTime = 1;
+    GetFadeColor()->mColorStart = colorStart;
+    GetFadeColor()->mColorEnd = colorEnd;
+    GetFadeColor()->mStart = start;
+    GetFadeColor()->mHold = 0;
+    GetFadeColor()->mDuration = duration;
+    GetFadeColor()->mDepth = depth;
+    GetFadeColor()->mActive = 1;
 }
 
 // 0x80370C2C
@@ -3685,7 +3693,7 @@ void GameTask::fn_80371790() {
 
                     atn::Matrix3x4 matrix = atn::TransMatrix(position);
                     matrix.RotateYXZ(rotation);
-                    matrix.fn_80372754(chara->mScale);
+                    matrix.fn_80372754(chara->fn_803727D4());
                     chara->mModel.fn_80316E38(matrix);
                     chara->mModel.UpdateMotion(1);
                     chara->mModel.fn_8000D430(0);
@@ -4788,6 +4796,3 @@ void GamePauseTask::LoopExecute() {
         }
     }
 }
-
-// 0x80376A0C
-GamePauseTask::~GamePauseTask() {}

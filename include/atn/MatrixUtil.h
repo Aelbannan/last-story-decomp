@@ -419,7 +419,7 @@ inline void DirectionToRotation(Vector3& v) {
     } else {
         rotation.y = atan2f(v.x, v.z);
     }
-    Matrix4x4 matrix = ToMatrix4x4(RotMatrix('y', -rotation.y));
+    Matrix4x4 matrix = ToMatrix4x4(RotMatrixY(-rotation.y));
     Vector3 direction = matrix * v;
     if (fn_80011220(direction.z) < FLT_EPSILON) {
         rotation.x = -(direction.y > 0.0f ? M_PI / 2 : -M_PI / 2);

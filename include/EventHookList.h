@@ -31,14 +31,13 @@ public:
 
     EventHookList() : mEnabled(1) {}
 
-    template <typename Target, typename Param>
-    void Call(int type, Target* target, Param* param) const {
-        typedef void (*TypedFunc)(int type, Target* target, Param* param);
+    // The game has one copy of this function, for the events 9 and 14 alike (0x8014F860), so it is no template.
+    void Call(int type, void* target, void* param) const {
         if (mEnabled != 0) {
             for (int i = 0; i < (int)mHooks.size(); i++) {
                 const Hook& hook = mHooks[i];
                 if (hook.mType == -1 || type == hook.mType) {
-                    ((TypedFunc)hook.mFunc)(type, target, param);
+                    hook.mFunc(type, (GimmickCommon*)target, (gmk::ScriptParam*)param);
                 }
             }
         }

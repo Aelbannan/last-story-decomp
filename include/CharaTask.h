@@ -254,8 +254,10 @@ public:
     void fn_80148B38(float a);  // a is not used
     DamageSphere* fn_80148B0C(int index);                // one of mDamageSpheres, 0 out of range
     bool IsShieldShown();                                // inlined in DrawRegister, the name is descriptive
-    void UpdateDamageInfos();                            // this and the next are inlined in Update, names descriptive
+    void UpdateDamageInfos();                            // this and the next three are inlined in Update, names descriptive
     void UpdateDissolve();
+    void EndDissolve();
+    float GetDissolveHeight();
     void DrawRegister();                                 // 0x80149A30, the common part of every Draw, 59 calls
     void fn_8014C0B4(int index, int motionNo);           // sets an entry of mUnk484 and its speed
     void fn_8014FD30();                                  // called after the common motions are set

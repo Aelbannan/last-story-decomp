@@ -119,6 +119,7 @@ public:
     // The next scene while it is loading, sizeof 0x50. Named in LastWorld_tools.rso; the member names are descriptive.
     struct NextSceneInfo {
         NextSceneInfo() : mPointId(0), mUnk28(0), mUnk2C(0), mSaveData(0), mUnk34(0) {}
+        int GetUnk2C() const { return mUnk2C; }        // inlined in 0x80368280, the name is descriptive
         bool HasUnk2C() const { return mUnk2C != 0; }  // 0x803D7044, weak
         atn::LH_Binary mFile;            // +0x00, flist/%s.flist
         int mMapType;                    // +0x08
@@ -231,6 +232,7 @@ public:
     bool fn_803752F4(const char* name);   // is the dungeon finished; true for other maps
     bool fn_803754F0();                   // is the current map a dungeon that was entered again
     bool IsFinishedDungeon(int mapType, int mapNo, int subNo);  // inlined; the name is descriptive
+    void UpdateTasks(int num);  // inlined in 0x80368280, the name is descriptive
     void UpdateDungeonFinished() {
         mUnk5698 = mUnk5694 = IsFinishedDungeon(mOption.mMapType, mOption.mMapId, mOption.mMapSubId);
     }

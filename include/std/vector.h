@@ -416,6 +416,24 @@ public:
     T* insert(T* position, const T& value) { return insert(position, value, __vec_bool<__vec_trivial<T>::copy>()); }
     T* insert(T* position, const T& value, __vec_bool<true>);
 
+    // Removes one element. A member of this class like insert; both forms have the same locals (registers of 0x8031D6DC).
+    T* erase(T* position, __vec_bool<true>) {
+        T* last = this->end_ptr();
+        size_type count = last - position - 1;
+        memmove(position, position + 1, count * sizeof(T));
+        --this->mSize;
+        return position;
+    }
+    T* erase(T* position, __vec_bool<false>) {
+        T* last = this->end_ptr();
+        size_type count = last - position - 1;
+        if (count != 0) {
+            std::copy(position + 1, last, position);
+        }
+        this->erase_at_end(1);
+        return position;
+    }
+
     // 0x8032B314, 0x8032BE88, 0x8048A584, 0x804D668C.
     void resize(size_type n) {
         if (n > this->mSize) {
@@ -675,25 +693,10 @@ public:
     void resize(size_type n) { base::resize(n); }
     // Inlined in 0x802478C4 for plain data, in 0x8007A154 for a class with an assignment operator.
     iterator erase(iterator position) {
-        return iterator(erase(position.base(), __vec_bool<__vec_trivial<T>::assignment>()));
+        typedef typename base::value_type storage;
+        return iterator((T*)base::erase((storage*)position.base(), __vec_bool<__vec_trivial<T>::assignment>()));
     }
     void clear() { base::clear(); }
-
-private:
-    T* erase(T* position, __vec_bool<true>) {
-        memmove(position, position + 1, ((T*)this->end_ptr() - position - 1) * sizeof(T));
-        --this->mSize;
-        return position;
-    }
-    T* erase(T* position, __vec_bool<false>) {
-        T* last = this->end_ptr();
-        size_type count = last - position - 1;
-        if (count != 0) {
-            std::copy(position + 1, last, position);
-        }
-        this->erase_at_end(1);
-        return position;
-    }
 };
 
 }  // namespace std

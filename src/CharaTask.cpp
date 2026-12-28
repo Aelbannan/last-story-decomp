@@ -1,3 +1,4 @@
+#include "boost/function.h"  // before atn/Task.h and atn/Csv.h: order of the class names at 0x80737848
 #include "CharaTask.h"
 
 #include <algorithm>
@@ -116,10 +117,8 @@
 #include "gmk/ScriptParam.h"
 #include "gmk/WaitObject.h"
 
-// Argument of the event 14, sizeof 0x24. The name is descriptive.
+// Argument of the event 14, sizeof 0x24. The name is descriptive. The constructor (0x80151218) is not declared.
 struct DamageEvent {
-    DamageEvent() {}  // 0x80151218
-
     int mUnk00;               // +0x00
     atn::Vector3 mDirection;  // +0x04
     atn::Vector3 mUnk10;      // +0x10
@@ -467,7 +466,7 @@ int CharaTask::IsLoading() {
             for (unsigned int i = 0; i < mProtectors.size(); i++) {
                 mProtectors[i]->fn_80363960(&mModel);
             }
-            mModel.SetMotion(0, mUnk484[0], 1.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0, GetUnk484(0), 1.0f, 1, 0, 0.1f, 1);
             if (mUnk12C0 > 0) {
                 mModel.SetMotionFrame(0, mUnk12C0 * (rand() % 1001 / 1000.0f));
             }
@@ -485,7 +484,7 @@ int CharaTask::IsLoading() {
             if (mModel.GetMotion(476) == 0) {
                 mStatus.mUnk18 |= 0x80;
             }
-            if (mParam->fn_801404E0(0x10000)) {
+            if ((mParam->mUnk9C & 0x10000) == 0x10000) {
                 mStatus.mUnk18 |= 4;
             }
             if (mModel.GetMotion(69) == 0) {
@@ -541,6 +540,16 @@ static void ReadModelLod(atn::Model& model, atn::CsvTab& csv, const char* materi
     }
 }
 
+// Some models have been replaced by others. Inlined in 0x801371AC, the name is descriptive.
+static inline void ReplaceModelName(char* name) {
+    for (unsigned int i = 0; i < sizeof(sModelNames) / sizeof(sModelNames[0]); i++) {
+        if (strstr(name, sModelNames[i][0]) != 0) {
+            strcpy(name, sModelNames[i][1]);
+            break;
+        }
+    }
+}
+
 // 0x801371AC
 void CharaTask::fn_801371AC() {
     atn::CsvTab csv(mUnk84.GetBuffer(), mUnk84.GetSize());
@@ -554,12 +563,7 @@ void CharaTask::fn_801371AC() {
             char name[256];
             strcpy(name, csv.GetNextCell());
             strcpy(material, csv.GetNextCell());
-            for (unsigned int i = 0; i < sizeof(sModelNames) / sizeof(sModelNames[0]); i++) {
-                if (strstr(name, sModelNames[i][0]) != 0) {
-                    strcpy(name, sModelNames[i][1]);
-                    break;
-                }
-            }
+            ReplaceModelName(name);
             if (strcmp(material, "") == 0) {
                 mModel.LoadRequest(name, 0);
             } else {
@@ -1654,21 +1658,6 @@ int CharaTask::fn_8013A4E8(float* length, atn::Vector3* rotation, float* speed) 
     return 1;
 }
 
-// The registers of the two points in ControlActionSub show an inline function; its name is descriptive.
-inline void CharaTask::CheckFloor() {
-    atn::ColliEntry entry;
-    atn::Vector3 start = mPosition;
-    start.y += 5.0f;
-    atn::Vector3 end = mPosition;
-    end.y -= 5.0f;
-    if (fn_801404F8()->fn_8004ED34(&entry, start, end, fn_80179D44() | 0x80000000, 0, 0)) {
-        mUnk12A7_08 = entry.IsAttribute(0x1A) && !fn_8013C404(0x4000000);
-        if (mUnk12A7_08) {
-            fn_801539E0();
-        }
-    }
-}
-
 // 0x8013C564
 void CharaTask::ControlActionSub(float a, const atn::Vector3& b, float c, int d) {
     atn::Vector3 position = mPosition;
@@ -1989,13 +1978,13 @@ void CharaTask::fn_8013CB68(float a, const atn::Vector3& direction, float moveSp
                     push = false;
                 }
                 if (ChaseManager::sInstance != 0 && ChaseManager::sInstance->GetState() != ChaseManager::STATE_0) {
-                    if (other->GetType() == 0 || other->GetType() == 3) {
+                    if (other->GetType() == 0 || other->IsUnkL()) {
                         push = false;
                     }
                     if (other->fn_8016F3D0(this, 1)) {
                         push = false;
                     }
-                    if (GetType() == 0 && other->GetType() == 3) {
+                    if (GetType() == 0 && other->IsUnkL()) {
                         if (push) {
                             other->AddPush((other->mPosition - start).GetNormalize(), this);
                         }
@@ -2135,6 +2124,22 @@ void CharaTask::fn_8013CB68(float a, const atn::Vector3& direction, float moveSp
         }
     }
     mUnk574 = velocity;
+}
+
+// Inlined in 0x8013C564 and removed by the linker; the name is descriptive. The registers of the two points show the
+// function, the order of the weak functions shows that it stands behind 0x8013CB68.
+void CharaTask::CheckFloor() {
+    atn::ColliEntry entry;
+    atn::Vector3 start = mPosition;
+    start.y += 5.0f;
+    atn::Vector3 end = mPosition;
+    end.y -= 5.0f;
+    if (fn_801404F8()->fn_8004ED34(&entry, start, end, fn_80179D44() | 0x80000000, 0, 0)) {
+        mUnk12A7_08 = entry.IsAttribute(0x1A) && !fn_8013C404(0x4000000);
+        if (mUnk12A7_08) {
+            fn_801539E0();
+        }
+    }
 }
 
 // 0x80140588
@@ -3011,6 +3016,49 @@ void CharaTask::fn_80144710() {
     mModel.fn_80316E38(matrix);
 }
 
+// How much of a timer has run.
+static float GetTimerRate(const int& time, const int& max) {
+    return 1.0f - (float)time / (float)max;
+}
+
+// The height at which a character that comes or goes is cut off.
+float CharaTask::GetDissolveHeight() {
+    float height = mUnk1420;
+    if (mUnkF94 > 0) {
+        height *= MIN(0.75f, MAX(GetTimerRate(mUnkF94, mUnkF98), 0.01f));
+    }
+    return height;
+}
+
+// This and the two helpers next to it are inlined in 0x80145334, the names are descriptive. 50.0f and 60.0f stand in front
+// of the constants of 0x80144F4C, so it was a normal function above it, short enough to be inlined.
+// Draws only the part of the models above or below a height that moves with a timer.
+void CharaTask::UpdateDissolve() {
+    if (mStatus.fn_8013A16C(0x40) || mUnk12A5_80) {
+        fn_80144F4C(mPosition.y + GetDissolveHeight(), mPosition.y, 0, 0);
+    } else if (mUnk12A6_01) {
+        float height = 50.0f;
+        height *= MAX(GetTimerRate(mUnkF9C, mUnkFA0), 0.01f);
+        fn_80144F4C(mPosition.y, mPosition.y + height, 3, 0);
+    } else if (mUnk12AB_02) {
+        float height = 60.0f;
+        fn_80144F4C(20.0f + mPosition.y, 20.0f + mPosition.y + height, 1, &atn::DrawHelper::instance_->mUnk70);
+    } else {
+        EndDissolve();
+    }
+}
+
+// Shows the whole models again.
+void CharaTask::EndDissolve() {
+    mModel.mAttributes &= ~0x80000;
+    for (unsigned int i = 0; i < 8; i++) {
+        Protector* part = mUnk680[i];
+        if (part != 0) {
+            part->mModel.mAttributes &= ~0x80000;
+        }
+    }
+}
+
 // 0x80144F4C
 void CharaTask::fn_80144F4C(float top, float bottom, int a, const atn::Texture* b) {
     atn::Camera camera(atn::Camera::CAM_TYPE_0, atn::Camera::CAM_PROJECTION_1);
@@ -3035,11 +3083,6 @@ void CharaTask::fn_80144F4C(float top, float bottom, int a, const atn::Texture* 
     }
 }
 
-// How much of a timer has run.
-static float GetTimerRate(const int& time, const int& max) {
-    return 1.0f - (float)time / (float)max;
-}
-
 // Is the map one in which the models always stay loaded? Descriptive name.
 static bool IsUnkMap() {
     if (TownTask::instance_ != 0) {
@@ -3061,33 +3104,6 @@ inline void CharaTask::UpdateDamageInfos() {
             mDamageInfos.erase(info);
         } else {
             info++;
-        }
-    }
-}
-
-// Draws only the part of the models above or below a height that moves with a timer.
-inline void CharaTask::UpdateDissolve() {
-    if (mStatus.fn_8013A16C(0x40) || mUnk12A5_80) {
-        float height = mUnk1420;
-        if (mUnkF94 > 0) {
-            height *= MIN(0.75f, MAX(GetTimerRate(mUnkF94, mUnkF98), 0.01f));
-        }
-        fn_80144F4C(mPosition.y + height, mPosition.y, 0, 0);
-    } else if (mUnk12A6_01) {
-        float height = 50.0f;
-        height *= MAX(GetTimerRate(mUnkF9C, mUnkFA0), 0.01f);
-        fn_80144F4C(mPosition.y, mPosition.y + height, 3, 0);
-    } else if (mUnk12AB_02) {
-        float height = 60.0f;
-        float top = 20.0f + mPosition.y;
-        fn_80144F4C(top, top + height, 1, &atn::DrawHelper::instance_->mUnk70);
-    } else {
-        mModel.mAttributes &= ~0x80000;
-        for (unsigned int i = 0; i < 8; i++) {
-            Protector* part = mUnk680[i];
-            if (part != 0) {
-                part->mModel.mAttributes &= ~0x80000;
-            }
         }
     }
 }
@@ -5305,10 +5321,11 @@ void CharaTask::EquipProtector(int kind, int number, int a) {
 
 // 0x80150178
 void CharaTask::SetProtector(int kind, Protector* a) {
-    if (mUnk680[kind] != 0) {
-        delete mUnk680[kind];
+    Protector*& part = mUnk680[kind];
+    if (part != 0) {
+        delete part;
     }
-    mUnk680[kind] = a;
+    part = a;
     if (kind == 0) {
         fn_8014FD30();
     }

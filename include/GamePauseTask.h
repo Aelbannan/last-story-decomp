@@ -24,7 +24,7 @@ public:
         }
         return 0;
     }
-    virtual ~GamePauseTask();    // slot 0, 0x80376A0C
+    // The destructor (slot 0, 0x80376A0C) is not declared; the game emits it behind the last function of GameTask.cpp.
     virtual void LoopExecute();  // slot 2, 0x80376804
 
     GameTask* mUnk48;             // +0x48, 0x80365E68

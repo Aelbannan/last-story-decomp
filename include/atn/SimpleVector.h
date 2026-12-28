@@ -108,16 +108,19 @@ public:
     T* end() { return mData + mSize; }
     const T* begin() const { return mData; }
     const T* end() const { return mData + mSize; }
-    void erase(unsigned int index, unsigned int count) {
-        for (; index < mSize - count; index++) {
-            mData[index] = mData[index + count];
+    // Returns the element behind the erased ones, as the function below. The result is not used in 0x80368280, but the index
+    // has a register of its own there, next to that of the loop.
+    T* erase(T* first, T* last) {
+        if (first == last) {
+            return last;
+        }
+        unsigned int index = first - begin();
+        unsigned int count = last - first;
+        for (unsigned int i = index; i < mSize - count; i++) {
+            mData[i] = mData[i + count];
         }
         mSize -= count;
-    }
-    void erase(T* first, T* last) {
-        if (first != last) {
-            erase(first - begin(), last - first);
-        }
+        return &mData[index];
     }
     // Inlined in atn::d2a::VarManager (0x801FE89C); the name follows the standard library.
     // Returns the element behind the erased one (0x80239DAC).

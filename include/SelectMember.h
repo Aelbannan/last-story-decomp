@@ -32,6 +32,7 @@ public:
     virtual void LoopExecute();  // slot 2, 0x80571980
     virtual void Draw();         // slot 3, 0x80571A2C
 
+    int GetUnkB0() const { return mUnkB0; }  // the chosen member; inlined in 0x80368280, the name is descriptive
     void fn_80571C68(int state);  // 0x80571C68
     void fn_80571DBC();           // 0x80571DBC
     void fn_80571FDC();           // 0x80571FDC
