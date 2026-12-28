@@ -65,15 +65,15 @@ inline void Em403WarLion::PlayDiveEffect() {
                                            1.0f);
 }
 
-inline void Em403WarLion::StartAction17() {
-    ResetAction(17);
+inline void Em403WarLion::StartHold() {
+    ResetAction(ACTION_MODE_HOLD);
     SetMotion(0x146, 0.0f, 1, 0);
     mHoldChara->StartMatHold(&mHoldMatrix);
     mHoldHitCount = 0;
 }
 
-inline void Em403WarLion::StartAction18(float speed) {
-    ResetAction(18);
+inline void Em403WarLion::StartHoldEnd(float speed) {
+    ResetAction(ACTION_MODE_HOLD_END);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotion(0, 0x148, 0.0f, 0, 0, 0.1f, 1);
@@ -83,8 +83,8 @@ inline void Em403WarLion::StartAction18(float speed) {
 Em403WarLion::Em403WarLion(atn::Task* parent, int charaId)
     : EnemyTask(parent, charaId), mBodyTurn(0.0f, 0.0f, 0.0f), mTarget(0), mUnk14C0(0), mActionState(0),
       mActionTimer(0), mMoveState(0), mEscapeCount(0), mUnk14D4(0), mEscapePosition(0.0f, 0.0f, 0.0f),
-      mEscapeRotation(0.0f, 0.0f, 0.0f), mUnk14F4(0), mHoldChara(0), mHoldHitCount(0), mUnk15D0(0), mStartAction9(0), mStartAction10(0),
-      mStartAction21(0), mAction11Notified(0), mJumpNotified(0), mHoldNotified(0), mAngryTimer(0), mAngryHitCount(0), mDizzyHitCount(0), mDebugDisp(0) {
+      mEscapeRotation(0.0f, 0.0f, 0.0f), mUnk14F4(0), mHoldChara(0), mHoldHitCount(0), mUnk15D0(0), mStartAngerEnd(0), mStartRoomLight(0),
+      mStartExplosion(0), mEscapeNotified(0), mJumpNotified(0), mHoldNotified(0), mAngryTimer(0), mAngryHitCount(0), mDizzyHitCount(0), mDebugDisp(0) {
     mBoss = 1;
     mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_GUARD_MOTION;
     mJumpCurve.Clear();
@@ -149,10 +149,11 @@ void Em403WarLion::LoopExecute() {
     }
     if (!hasTarget) {
         SetControlMode(CONTROL_MODE_ACTION);
-        StoreActionMode(6);
+        StoreActionMode(ACTION_MODE_WAIT);
     } else {
-        if (mMoveState == 0 && mActionMode != 9 && mActionMode != 10 && mActionMode != 11 && mActionMode != 20 &&
-            mActionMode != 21 && !IsAngry()) {
+        if (mMoveState == 0 && mActionMode != ACTION_MODE_ANGER_END && mActionMode != ACTION_MODE_ROOM_LIGHT &&
+            mActionMode != ACTION_MODE_ESCAPE && mActionMode != ACTION_MODE_DIZZY &&
+            mActionMode != ACTION_MODE_EXPLOSION && !IsAngry()) {
             int count = 0;
             atn::Vector3 escapePosition;
             float escapeRotation;
@@ -171,48 +172,48 @@ void Em403WarLion::LoopExecute() {
                     mEscapePosition = escapePosition;
                     mEscapeRotation.Set(0.0f, escapeRotation, 0.0f);
                 }
-                if (mStartAction9 != 0) {
-                    StartAction9();
-                    mStartAction9 = 0;
-                } else if (mStartAction10 != 0) {
-                    StartAction10();
-                    mStartAction10 = 0;
-                } else if (mStartAction21 != 0) {
-                    StartAction21();
-                    mStartAction21 = 0;
+                if (mStartAngerEnd != 0) {
+                    StartAngerEnd();
+                    mStartAngerEnd = 0;
+                } else if (mStartRoomLight != 0) {
+                    StartRoomLight();
+                    mStartRoomLight = 0;
+                } else if (mStartExplosion != 0) {
+                    StartExplosion();
+                    mStartExplosion = 0;
                 } else {
-                    StartAction11();
+                    StartEscape();
                 }
             }
         }
         if (mTarget != 0) {
             switch (mActionMode) {
-                case 7:
-                    UpdateAction7();
+                case ACTION_MODE_STOP:
+                    UpdateStop();
                     break;
-                case 8:
-                    UpdateAction8();
+                case ACTION_MODE_NORMAL_ATTACK:
+                    UpdateNormalAttack();
                     break;
-                case 9:
-                    UpdateAction9();
+                case ACTION_MODE_ANGER_END:
+                    UpdateAngerEnd();
                     break;
-                case 10:
-                    UpdateAction10();
+                case ACTION_MODE_ROOM_LIGHT:
+                    UpdateRoomLight();
                     break;
-                case 21:
-                    UpdateAction21();
+                case ACTION_MODE_EXPLOSION:
+                    UpdateExplosion();
                     break;
-                case 11:
-                    UpdateAction11();
+                case ACTION_MODE_ESCAPE:
+                    UpdateEscape();
                     break;
-                case 12:
-                    UpdateAction12();
+                case ACTION_MODE_ESCAPE_END:
+                    UpdateEscapeEnd();
                     break;
-                case 13:
-                    UpdateAction13();
+                case ACTION_MODE_JUMP:
+                    UpdateJump();
                     break;
-                case 14:
-                    UpdateAction14();
+                case ACTION_MODE_JUMP_END:
+                    UpdateJumpEnd();
                     break;
                 case 15:
                     UpdateRush();
@@ -220,17 +221,17 @@ void Em403WarLion::LoopExecute() {
                 case 16:
                     UpdateLeap();
                     break;
-                case 17:
-                    UpdateAction17();
+                case ACTION_MODE_HOLD:
+                    UpdateHold();
                     break;
-                case 18:
-                    UpdateAction18();
+                case ACTION_MODE_HOLD_END:
+                    UpdateHoldEnd();
                     break;
-                case 19:
-                    UpdateAction19();
+                case ACTION_MODE_HOLD_DAMAGE:
+                    UpdateHoldDamage();
                     break;
-                case 20:
-                    UpdateAction20();
+                case ACTION_MODE_DIZZY:
+                    UpdateDizzy();
                     break;
                 case ACTION_MODE_DEAD:
                     ControlDead();
@@ -239,19 +240,20 @@ void Em403WarLion::LoopExecute() {
                     if (mCtrlMode != CONTROL_MODE_PROGRAM) {
                         SelectAction();
                     }
-                    if (mActionMode == 6) {
-                        UpdateAction6();
+                    if (mActionMode == ACTION_MODE_WAIT) {
+                        UpdateWait();
                     }
                     break;
             }
             mSightEnabled = 0;
-            if ((mActionMode >= 8 && mActionMode <= 15) || (mActionMode >= 20 && mActionMode <= 21) ||
+            if ((mActionMode >= ACTION_MODE_NORMAL_ATTACK && mActionMode <= 15) ||
+                (mActionMode >= ACTION_MODE_DIZZY && mActionMode <= ACTION_MODE_EXPLOSION) ||
                 mActionMode == ACTION_MODE_DEAD) {
                 mSightControl.ClearTarget(0.3f);
             } else {
                 mSightControl.SetTargetNode(mTarget->GetModel(), "neck", atn::constant::VEC3_ZERO, 0.3f);
             }
-            SetShowHateLine(mActionMode != 20);
+            SetShowHateLine(mActionMode != ACTION_MODE_DIZZY);
         }
     }
     for (PlayerTask* player = FriendManager::GetInstance()->GetFriendTop(); player != 0; player = player->GetNext()) {
@@ -278,7 +280,7 @@ void Em403WarLion::LoopExecute() {
     Update();
     mAngryTimer--;
     if (isAngry && !IsAngry()) {
-        mStartAction9 = 1;
+        mStartAngerEnd = 1;
     }
     mHoldMatrix = atn::TransMatrix(0.0f, 0.0f, 10.0f);
     mHoldMatrix.RotateY((float)M_PI);
@@ -298,8 +300,9 @@ void Em403WarLion::Damaged(AttackInfo& info, int unused) {
         DamagedSub(info);
         return;
     }
-    if (mActionMode == 9 || mActionMode == 10 || mActionMode == 19 || mActionMode == 17 || mActionMode == 16 ||
-        mActionMode == 20) {
+    if (mActionMode == ACTION_MODE_ANGER_END || mActionMode == ACTION_MODE_ROOM_LIGHT ||
+        mActionMode == ACTION_MODE_HOLD_DAMAGE || mActionMode == ACTION_MODE_HOLD || mActionMode == 16 ||
+        mActionMode == ACTION_MODE_DIZZY) {
         info.mForce *= 0.0f;
     }
     if (info.mSkill->mId == 208) {
@@ -308,7 +311,7 @@ void Em403WarLion::Damaged(AttackInfo& info, int unused) {
         return;
     }
     info.mForce *= 0.0f;
-    if (mActionMode == 11 && info.mSkill->mCondition.Check(CharaStatus::COND_DIZZY)) {
+    if (mActionMode == ACTION_MODE_ESCAPE && info.mSkill->mCondition.Check(CharaStatus::COND_DIZZY)) {
         info.mResult.mAmount = 0;
         info.mIsPopupShown = 1;
         return;
@@ -319,17 +322,17 @@ void Em403WarLion::Damaged(AttackInfo& info, int unused) {
 
 void Em403WarLion::DamagedSub(AttackInfo& info) {
     bool isReleased = false;
-    if (mActionMode == 17) {
+    if (mActionMode == ACTION_MODE_HOLD) {
         mHoldHitCount++;
         if (IsDead() || mHoldHitCount > 3) {
             isReleased = true;
         }
-    } else if (mActionMode == 20) {
+    } else if (mActionMode == ACTION_MODE_DIZZY) {
         mDizzyHitCount++;
     } else if (mAngryTimer > 0) {
         mAngryHitCount++;
         if (mAngryHitCount > 5) {
-            mStartAction21 = 1;
+            mStartExplosion = 1;
             mAngryHitCount = 0;
         }
     }
@@ -338,12 +341,13 @@ void Em403WarLion::DamagedSub(AttackInfo& info) {
             mHoldChara->StartMatHoldRelease();
             mHoldChara = 0;
         }
-        if (mActionMode != 9 && mActionMode != 10 && mActionMode != 19) {
-            mActionMode = 6;
+        if (mActionMode != ACTION_MODE_ANGER_END && mActionMode != ACTION_MODE_ROOM_LIGHT &&
+            mActionMode != ACTION_MODE_HOLD_DAMAGE) {
+            mActionMode = ACTION_MODE_WAIT;
         }
     }
-    if (mActionMode == 18 && mCtrlMode == CONTROL_MODE_PROGRAM) {
-        mActionMode = 6;
+    if (mActionMode == ACTION_MODE_HOLD_END && mCtrlMode == CONTROL_MODE_PROGRAM) {
+        mActionMode = ACTION_MODE_WAIT;
     }
     if (mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_KNOCKDOWN) {
         StartDamageReaction(mPushVelocity, -1);
@@ -356,7 +360,7 @@ void Em403WarLion::DamagedSub(AttackInfo& info) {
         (info.mSkill->mCondition.Check(CharaStatus::COND_DIZZY) ||
          info.mSkill->mCondition.Check(CharaStatus::COND_STOP) ||
          (info.mAttacker != 0 && info.mAttacker->mStatus.FindWeaponSP(24) != 0))) {
-        ResetAction(20);
+        ResetAction(ACTION_MODE_DIZZY);
         mStatus.ClearCondition(CharaStatus::COND_DIZZY);
         mModel.mActiveSetNum = 1;
         mModel.mMotionSets[0].mWeight = 1.0f;
@@ -538,7 +542,7 @@ void Em403WarLion::TurnAndMove(float speed, const atn::Vector3& targetRotation, 
     if (hit && prevPosition.y - position.y < 0.95f * -move.y) {
         move.y = 0.0f;
     }
-    mInWater = entry.mAttribute != 0 && entry.mAttribute->mField00 == 0x1A;
+    mInWater = entry.mAttribute != 0 && entry.mAttribute->mId == 0x1A;
     atn::Vector3 actual = move + (position - prevPosition);
     float angle = 0.0f;
     if (actual.GetSquareLength() > 0.001f && speed > 0.001f) {
@@ -736,15 +740,15 @@ void Em403WarLion::UpdateDamageSphere() {
 }
 
 void Em403WarLion::SelectAction() {
-    if (mStartAction9 != 0) {
-        StartAction9();
-        mStartAction9 = 0;
-    } else if (mStartAction10 != 0) {
-        StartAction10();
-        mStartAction10 = 0;
-    } else if (mStartAction21 != 0) {
-        StartAction21();
-        mStartAction21 = 0;
+    if (mStartAngerEnd != 0) {
+        StartAngerEnd();
+        mStartAngerEnd = 0;
+    } else if (mStartRoomLight != 0) {
+        StartRoomLight();
+        mStartRoomLight = 0;
+    } else if (mStartExplosion != 0) {
+        StartExplosion();
+        mStartExplosion = 0;
     } else if (mTarget != 0) {
         atn::Vector3 target = mTarget->GetPosition();
         atn::Vector3 difference = target - mPosition;
@@ -753,7 +757,7 @@ void Em403WarLion::SelectAction() {
             if (mActionTimer > (IsAngry() ? 30 : 180)) {
                 if (distance < 40.0f) {
                     if (IsAngry() && rand() % 50 < 30) {
-                        mStartAction21 = 1;
+                        mStartExplosion = 1;
                     }
                     bool isJump = false;
                     if (rand() % 50 < 10) {
@@ -773,7 +777,7 @@ void Em403WarLion::SelectAction() {
                         }
                     }
                     if (!isJump) {
-                        StartAction8(0);
+                        StartNormalAttack(0);
                     }
                 } else if (IsAngry()) {
                     if (rand() % 3 != 0) {
@@ -791,7 +795,7 @@ void Em403WarLion::SelectAction() {
                             }
                         }
                     } else {
-                        StartAction21();
+                        StartExplosion();
                     }
                 } else {
                     atn::Vector3 escapePosition;
@@ -799,7 +803,7 @@ void Em403WarLion::SelectAction() {
                     FindSidePosition(&escapePosition, &escapeRotation, target, mTarget->GetDirection().y, 20.0f);
                     mEscapePosition = escapePosition;
                     mEscapeRotation.Set(0.0f, escapeRotation, 0.0f);
-                    StartAction11();
+                    StartEscape();
                 }
             }
         } else if (mMoveState == 1) {
@@ -811,20 +815,20 @@ void Em403WarLion::SelectAction() {
                 mMoveState = 0;
                 mMoveGoal = GetNextPoint(mJumpPointId, &mJumpPointId);
                 mGoalRotation = atn::GetRotationFromDirection(mMoveGoal - mPosition);
-                StartAction14();
+                StartJumpEnd();
             } else {
                 mJumpCount--;
                 MakePath(&mJumpCurve, mJumpPointId, &mJumpPointId);
                 if (mJumpCount % 3 == 0) {
                     mAttackHitId = BattleTask::Order()->GetHitId();
                 }
-                StartAction13();
+                StartJump();
             }
         } else if (mMoveState == 2) {
             mMoveState = 3;
             mMoveGoal = GetNextPoint(mJumpPointId, &mJumpPointId);
             mGoalRotation = atn::GetRotationFromDirection(mMoveGoal - mPosition);
-            StartAction14();
+            StartJumpEnd();
         } else if (mMoveState == 3) {
             float angle =
                 atn::NormalizeDegree(atn::RadToDeg(atn::GetRotationFromDirection(difference.GetNormalize()).y - GetDirection().y));
@@ -852,34 +856,34 @@ int Em403WarLion::FindGround(atn::ColliResult* entry, const atn::Vector3& positi
     return gColliList->FindSegmentHit(entry, position, down + position, 0x80000000, &mColliCapsule, 0);
 }
 
-void Em403WarLion::StartAction8(int fast) {
-    ResetAction(8);
+void Em403WarLion::StartNormalAttack(int fast) {
+    ResetAction(ACTION_MODE_NORMAL_ATTACK);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotion(0, 0x156, 0.0f, 0, 0, 0.1f, 1);
     mModel.SetMotionSpeed(0, fast != 0 ? 2.0f : 1.0f);
 }
 
-void Em403WarLion::StartAction9() {
-    ResetAction(9);
+void Em403WarLion::StartAngerEnd() {
+    ResetAction(ACTION_MODE_ANGER_END);
     SetMotion(0x13F, 0.0f, 0, 0);
     PlayDiveEffect();
-    mStartAction21 = 0;
+    mStartExplosion = 0;
 }
 
-void Em403WarLion::StartAction10() {
-    ResetAction(10);
+void Em403WarLion::StartRoomLight() {
+    ResetAction(ACTION_MODE_ROOM_LIGHT);
     SetMotion(0x13F, 0.0f, 0, 0);
     PlayDiveEffect();
 }
 
-void Em403WarLion::StartAction21() {
-    ResetAction(21);
+void Em403WarLion::StartExplosion() {
+    ResetAction(ACTION_MODE_EXPLOSION);
     SetMotion(0x14D, 0.0f, 0, 0);
 }
 
-void Em403WarLion::StartAction11() {
-    ResetAction(11);
+void Em403WarLion::StartEscape() {
+    ResetAction(ACTION_MODE_ESCAPE);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.5f);
@@ -887,14 +891,14 @@ void Em403WarLion::StartAction11() {
     PlayDiveEffect();
 }
 
-void Em403WarLion::StartAction13() {
-    ResetAction(13);
+void Em403WarLion::StartJump() {
+    ResetAction(ACTION_MODE_JUMP);
     SetMotion(0x142, 0.0f, 0, 1);
     mRotation = atn::GetRotationFromDirection(mJumpCurve.GetPosition(1.0f / 27.0f) - mJumpCurve.GetPosition(0.0f));
 }
 
-void Em403WarLion::StartAction14() {
-    ResetAction(14);
+void Em403WarLion::StartJumpEnd() {
+    ResetAction(ACTION_MODE_JUMP_END);
     SetMotion(0x143, 0.0f, 0, 1);
     mRotation = mGoalRotation;
     mMoveVector = mMoveGoal - mPosition;
@@ -928,24 +932,24 @@ void Em403WarLion::StartLeap() {
     }
 }
 
-void Em403WarLion::UpdateAction6() {
+void Em403WarLion::UpdateWait() {
     if (mMoveState == 3 && (mCtrlMode < CONTROL_MODE_PROGRAM || mCtrlMode > CONTROL_MODE_POINT_MOVE)) {
         MoveToChara(mTarget, -1.0f, 0);
     }
     UpdateMove();
 }
 
-void Em403WarLion::UpdateAction7() {
+void Em403WarLion::UpdateStop() {
     if (mActionTimer > 60) {
-        ResetAction(6);
+        ResetAction(ACTION_MODE_WAIT);
         return;
     }
     TurnAndMove(0.0f, mRotation, 0.0f, 0);
 }
 
-void Em403WarLion::UpdateAction8() {
+void Em403WarLion::UpdateNormalAttack() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        ResetAction(6);
+        ResetAction(ACTION_MODE_WAIT);
         return;
     }
     if (mModel.GetMotionFrame(0) < 20.0f) {
@@ -965,7 +969,7 @@ void Em403WarLion::UpdateAction8() {
     }
 }
 
-void Em403WarLion::UpdateAction9() {
+void Em403WarLion::UpdateAngerEnd() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) >= 6.0f) {
             mActionState = 1;
@@ -993,12 +997,12 @@ void Em403WarLion::UpdateAction9() {
     } else {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             GameTask::instance_->SetLocalFlag(205, 1);
-            ResetAction(6);
+            ResetAction(ACTION_MODE_WAIT);
         }
     }
 }
 
-void Em403WarLion::UpdateAction10() {
+void Em403WarLion::UpdateRoomLight() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) >= 6.0f) {
             mActionState = 1;
@@ -1025,7 +1029,7 @@ void Em403WarLion::UpdateAction10() {
         }
     } else {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            ResetAction(6);
+            ResetAction(ACTION_MODE_WAIT);
         } else if (45.0f <= mModel.GetMotionFrame(0) && mModel.GetMotionFrame(0) <= 47.0f &&
                    GameTask::instance_->GetLocalFlag(92) < 1) {
             GameTask::instance_->SetLocalFlag(92, 1);
@@ -1042,7 +1046,7 @@ void Em403WarLion::UpdateAction10() {
     }
 }
 
-void Em403WarLion::UpdateAction21() {
+void Em403WarLion::UpdateExplosion() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) >= 40.0f) {
             mActionState = 1;
@@ -1052,18 +1056,18 @@ void Em403WarLion::UpdateAction21() {
         }
     } else if (mActionState == 1) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            ResetAction(6);
+            ResetAction(ACTION_MODE_WAIT);
         }
     }
 }
 
-void Em403WarLion::UpdateAction11() {
+void Em403WarLion::UpdateEscape() {
     if (mModel.GetMotionFrame(0) >= 6.0f) {
-        if (mAction11Notified == 0) {
-            mAction11Notified = 1;
+        if (mEscapeNotified == 0) {
+            mEscapeNotified = 1;
             GameTask::instance_->SetLocalFlag(90, 1);
         }
-        ResetAction(12);
+        ResetAction(ACTION_MODE_ESCAPE_END);
         mModel.mActiveSetNum = 1;
         mModel.mMotionSets[0].mWeight = 1.0f;
         mModel.SetMotion(0, 0x140, 1.0f, 0, 0, 0.1f, 1);
@@ -1079,19 +1083,19 @@ void Em403WarLion::UpdateAction11() {
     }
 }
 
-void Em403WarLion::UpdateAction12() {
+void Em403WarLion::UpdateEscapeEnd() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         if (mMoveState == 1) {
-            ResetAction(6);
+            ResetAction(ACTION_MODE_WAIT);
         } else {
-            StartAction8(1);
+            StartNormalAttack(1);
         }
     }
 }
 
-void Em403WarLion::UpdateAction13() {
+void Em403WarLion::UpdateJump() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        ResetAction(6);
+        ResetAction(ACTION_MODE_WAIT);
         return;
     }
     mPosition = mJumpCurve.GetPosition(1.0f / 27.0f * mActionTimer);
@@ -1103,9 +1107,9 @@ void Em403WarLion::UpdateAction13() {
     }
 }
 
-void Em403WarLion::UpdateAction14() {
+void Em403WarLion::UpdateJumpEnd() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        ResetAction(6);
+        ResetAction(ACTION_MODE_WAIT);
         return;
     }
     mPosition += mMoveVector;
@@ -1134,7 +1138,7 @@ void Em403WarLion::UpdateRush() {
         return;
     }
     if ((mPosition - mMoveGoal).GetLength() < 10.0f) {
-        ResetAction(6);
+        ResetAction(ACTION_MODE_WAIT);
         return;
     }
     mPosition += mMoveVector;
@@ -1155,9 +1159,9 @@ void Em403WarLion::UpdateLeap() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         if (mHoldChara != 0) {
             mHoldChara->StartMatHold(&mHoldMatrix);
-            StartAction17();
+            StartHold();
         } else {
-            ResetAction(6);
+            ResetAction(ACTION_MODE_WAIT);
         }
         return;
     }
@@ -1178,24 +1182,24 @@ void Em403WarLion::UpdateLeap() {
                 mModel.SetMotionSpeed(0, 0.02f);
             }
         } else if (mHoldChara->mCtrlModeSub == CTRL_SUB_GUARD_COUNTER) {
-            StartAction18(0.7f);
+            StartHoldEnd(0.7f);
             mHoldChara = 0;
         }
     }
 }
 
-void Em403WarLion::UpdateAction17() {
+void Em403WarLion::UpdateHold() {
     if (mHoldChara == 0 || mHoldChara->mCtrlMode != CONTROL_MODE_PROGRAM ||
         mHoldChara->mCtrlModeSub != CTRL_SUB_MAT_HOLD) {
         bool isDamaged = mHoldChara->mCtrlMode == CONTROL_MODE_PROGRAM &&
                          mHoldChara->mCtrlModeSub == CTRL_SUB_GUARD_COUNTER;
-        StartAction18(isDamaged ? 0.7f : 1.0f);
+        StartHoldEnd(isDamaged ? 0.7f : 1.0f);
         if (mHoldChara->IsLiving() && !isDamaged) {
             mHoldChara->StartMatHoldRelease();
         }
         mHoldChara = 0;
     } else if (mHoldChara->mModel.GetMotionNo(0) == 0x21D && mActionTimer > 90) {
-        ResetAction(19);
+        ResetAction(ACTION_MODE_HOLD_DAMAGE);
         SetMotion(0x147, 0.0f, 0, 0);
         mHoldChara->StartMatHoldDamage();
         mHoldChara = 0;
@@ -1207,26 +1211,26 @@ void Em403WarLion::UpdateAction17() {
     }
 }
 
-void Em403WarLion::UpdateAction19() {
+void Em403WarLion::UpdateHoldDamage() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        ResetAction(6);
+        ResetAction(ACTION_MODE_WAIT);
     }
 }
 
-void Em403WarLion::UpdateAction18() {
+void Em403WarLion::UpdateHoldEnd() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        ResetAction(6);
+        ResetAction(ACTION_MODE_WAIT);
     }
 }
 
-void Em403WarLion::UpdateAction20() {
+void Em403WarLion::UpdateDizzy() {
     if (mDizzyHitCount > 5 || mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mAngryTimer = 450;
         mMoveState = 0;
-        mStartAction21 = 1;
+        mStartExplosion = 1;
         mAngryHitCount = 0;
         BattleTask::instance_->StopPiyoEfp(&mModel);
-        ResetAction(6);
+        ResetAction(ACTION_MODE_WAIT);
     }
 }
 

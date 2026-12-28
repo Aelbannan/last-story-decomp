@@ -128,18 +128,18 @@ void D2ACommonDialog::Close() {
 void D2ACommonDialog::ShowLayouts() {
     if (mState == STATE_NOTICE || mState == STATE_NOTICE_END) {
         if (mType == 0) {
-            mLayouts[0]->ClearFlag4();
+            mLayouts[0]->Melt();
         } else if (mType == 1) {
-            mLayouts[1]->ClearFlag4();
+            mLayouts[1]->Melt();
         } else {
-            mLayouts[2]->ClearFlag4();
+            mLayouts[2]->Melt();
         }
-        mLayouts[5]->ClearFlag4();
+        mLayouts[5]->Melt();
     } else if (mState != STATE_CLOSED) {
         if (mType == 0) {
-            mLayouts[3]->ClearFlag4();
+            mLayouts[3]->Melt();
         } else {
-            mLayouts[4]->ClearFlag4();
+            mLayouts[4]->Melt();
         }
     }
 }
@@ -147,18 +147,18 @@ void D2ACommonDialog::ShowLayouts() {
 void D2ACommonDialog::HideLayouts() {
     if (mState == STATE_NOTICE || mState == STATE_NOTICE_END) {
         if (mType == 0) {
-            mLayouts[0]->SetFlag4();
+            mLayouts[0]->Freeze();
         } else if (mType == 1) {
-            mLayouts[1]->SetFlag4();
+            mLayouts[1]->Freeze();
         } else {
-            mLayouts[2]->SetFlag4();
+            mLayouts[2]->Freeze();
         }
-        mLayouts[5]->SetFlag4();
+        mLayouts[5]->Freeze();
     } else if (mState != STATE_CLOSED) {
         if (mType == 0) {
-            mLayouts[3]->SetFlag4();
+            mLayouts[3]->Freeze();
         } else {
-            mLayouts[4]->SetFlag4();
+            mLayouts[4]->Freeze();
         }
     }
 }

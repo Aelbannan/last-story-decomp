@@ -341,7 +341,7 @@ void Em204MulueMp::Damaged(AttackInfo& info, int unused) {
     if (!mRemote) {
         DamagedSub(info);
     } else {
-        vfunc68(info);
+        DamagedSubRemote(info);
     }
 }
 

@@ -154,13 +154,13 @@ void Em316LaserSphere::LoopExecute() {
                     UpdateTurnAround();
                     break;
                 case ACTION_MODE_CHARGE:
-                    UpdateMode8();
+                    UpdateCharge();
                     break;
                 case ACTION_MODE_LASER:
                     UpdateLaser();
                     break;
                 case ACTION_MODE_STAGGER_END:
-                    UpdateMode11();
+                    UpdateStaggerEnd();
                     break;
                 default:
                     fn_80318F98();
@@ -492,7 +492,7 @@ inline void Em316LaserSphere::SetLaserWait() {
     }
 }
 
-void Em316LaserSphere::UpdateMode11() {
+void Em316LaserSphere::UpdateStaggerEnd() {
     if (mActionTimer > 90) {
         StartDefaultMode();
         SetLaserWait();
@@ -552,7 +552,7 @@ void Em316LaserSphere::UpdateMoveBetween() {
     }
 }
 
-void Em316LaserSphere::UpdateMode8() {
+void Em316LaserSphere::UpdateCharge() {
     if (mActionTimer > 5) {
         StartLaser();
     }

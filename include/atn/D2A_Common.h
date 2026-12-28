@@ -9,16 +9,16 @@ namespace atn {
 
 struct D2AParam {
     // 0x801FF75C
-    D2AParam() : mField00(0.0f), mField04(0) {}
+    D2AParam() : mRotate(0.0f), mBlend(0) {}
 
-    float mField00; // +0x00
-    int mField04;   // +0x04
+    float mRotate; // +0x00: degrees
+    int mBlend;     // +0x04: blend mode
 };
 
 // The constructor at 0x801FF8EC is the one the compiler makes.
 struct D2AOutTransform {
-    float mField00; // +0x00
-    float mField04; // +0x04
+    float mShadowOffsetX; // +0x00: name descriptive, given to the text drawing as the offset of its shadow
+    float mShadowOffsetY; // +0x04
     Color mColor;   // +0x08
 };
 
@@ -40,7 +40,7 @@ public:
     virtual ~D2A_Common();
     virtual void AddVariables();  // name descriptive
     virtual void Slot2();
-    virtual void Slot3();
+    virtual void Update();  // name descriptive: called by D2A_Data::Update
     virtual void Draw();
     virtual int IsLoading();  // name descriptive
     virtual void Slot6();
@@ -54,16 +54,17 @@ public:
     // descriptive.
     void AddCommonVariables();  // 0x801EC784
 
-    unsigned int GetCrc() const { return mField04; }  // inlined in 0x804A660C, name descriptive
+    unsigned int GetCrc() const { return mCrc; }      // inlined in 0x804A660C, name descriptive
 
-    unsigned int mField04;       // +0x04, CRC-32 of the name (0x801EFA78)
-    unsigned short mField08;     // +0x08
-    unsigned short mField0A;     // +0x0A
-    unsigned short mField0C;     // +0x0C
-    unsigned short mMode0E;      // +0x0E
-    unsigned int mField10;       // +0x10
-    float mField14;              // +0x14
-    float mField18;              // +0x18
+    // The names of the next eight members are descriptive.
+    unsigned int mCrc;           // +0x04, CRC-32 of the name (0x801EFA78)
+    unsigned short mType;        // +0x08, as in D2A_Data::AddPart
+    unsigned short mIndex;       // +0x0A, number of the part in the file
+    unsigned short mParentIndex;  // +0x0C, mIndex of mParent
+    unsigned short mShadowKind;  // +0x0E, 0: no shadow
+    unsigned int mFlags;         // +0x10, of a texture: 8: has a mask
+    float mStartFrame;           // +0x14, drawn from here to mEndFrame
+    float mEndFrame;              // +0x18
     d2a::VarPos mPos;            // +0x1C
     d2a::VarColor mColor;        // +0x5C: 0.0 to 255.0
     d2a::VarFloat mRotate;       // +0x90: degrees

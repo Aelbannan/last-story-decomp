@@ -41,12 +41,12 @@ class SwapParamPack {
 public:
     typedef void (*Func)(ModelInstance* pInstance, ModelBase* pModel);
 
-    SwapParamPack() : mFunc0(0), mFunc1(0), mInstance(0), mModel(0) {}
-    SwapParamPack(Func func0, Func func1, ModelInstance* pInstance, ModelBase* pModel)
-        : mFunc0(func0), mFunc1(func1), mInstance(pInstance), mModel(pModel) {}
+    SwapParamPack() : mBeginFunc(0), mEndFunc(0), mInstance(0), mModel(0) {}
+    SwapParamPack(Func beginFunc, Func endFunc, ModelInstance* pInstance, ModelBase* pModel)
+        : mBeginFunc(beginFunc), mEndFunc(endFunc), mInstance(pInstance), mModel(pModel) {}
 
-    Func mFunc0;               // +0x00
-    Func mFunc1;               // +0x04
+    Func mBeginFunc;           // +0x00
+    Func mEndFunc;             // +0x04
     ModelInstance* mInstance;  // +0x08
     ModelBase* mModel;         // +0x0C
 };

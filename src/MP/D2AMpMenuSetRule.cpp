@@ -57,7 +57,7 @@ void D2AMpMenuSetRule::PlaceRuleLists() {
     for (int i = 0; i < ITEM_COUNT; i++) {
         sprintf(name, "message_list%02d", i + 1);
         rect = mRuleBase->GetRect(name);
-        rect.mField10 = -5.0f;
+        rect.mZ = -5.0f;
         mRuleList[i]->SetVRect("base_pos(1)", rect);
     }
 }
@@ -171,7 +171,7 @@ void D2AMpMenuSetRule::LoopExecute() {
 }
 
 inline int D2AMpMenuSetRule::GetPlayerCountMax() {
-    return gManager2->GetComPlayerLimit(gManager2->mMode540 == 2 ? 2 : mValues[1] != 0);
+    return gManager2->GetComPlayerLimit(gManager2->mGameMode == 2 ? 2 : mValues[1] != 0);
 }
 
 int D2AMpMenuSetRule::GetInput(int count) {
@@ -202,7 +202,7 @@ int D2AMpMenuSetRule::GetInput(int count) {
         SetRuleTexts(mCursor, value, mValues[mCursor], 1);
     }
 
-    if (gManager2->mMode540 != 2 && mCursor == 1) {
+    if (gManager2->mGameMode != 2 && mCursor == 1) {
         if (mValues[0] >= GetPlayerCountMax() + 1) {
             mValues[0] = GetPlayerCountMax();
             SetRuleTexts(0, value, mValues[0], 1);
@@ -276,22 +276,22 @@ void D2AMpMenuSetRule::SetRuleTexts(int item, int before, int after, int directi
 }
 
 void D2AMpMenuSetRule::Draw() {
-    mLayouts.SetFlag4();
+    mLayouts.Freeze();
     switch (mState) {
     case STATE_START:
     case STATE_SELECT:
     case STATE_RESET:
     case STATE_WAIT:
-        mRuleBase->ClearFlag4();
-        mInfoBack->ClearFlag4();
+        mRuleBase->Melt();
+        mInfoBack->Melt();
         for (int i = 0; i < ITEM_COUNT; i++) {
-            mRuleList[i]->ClearFlag4();
+            mRuleList[i]->Melt();
         }
         if (gMenuCommonTask != 0 && gD2ACommonDialog->mState == D2ACommonDialog::STATE_CLOSED &&
             mState == STATE_SELECT) {
             atn::D2ARect rect;
             rect = mRuleList[mCursor]->GetRect("cursor_point(1)");
-            rect.mField10 = -10.0f;
+            rect.mZ = -10.0f;
             gMenuCommonTask->SetCursor(0, 0, &rect, 0);
         }
         if (mMode == 2) {
@@ -302,7 +302,7 @@ void D2AMpMenuSetRule::Draw() {
         break;
     case STATE_CLOSE:
         OnClose();
-        mLayouts.ClearFlag4();
+        mLayouts.Melt();
         break;
     }
 }
@@ -312,7 +312,7 @@ void D2AMpMenuSetRule::ReadRule() {
     char name[64] = {0};
     atn::D2ARect rect;
 
-    mMode = gManager2->mMode540;
+    mMode = gManager2->mGameMode;
     mRuleList[0]->GetVars().SetVariableString("name(1)", gMpText->GetText(219));
     mValues[0] = gManager2->mRule.mComPlayerMax;
     if (mMode == 2) {
@@ -363,10 +363,10 @@ void D2AMpMenuSetRule::ApplyRule(int keepMode) {
         gManager2->mRule.mUseHealer = mValues[1] == 1;
     } else if (keepMode == 0) {
         if (mMode == 0 && mValues[1] == 1) {
-            gManager2->mMode540 = 1;
+            gManager2->mGameMode = 1;
             gD2AMpMenu->mMode = 1;
         } else if (mMode == 1 && mValues[1] == 0) {
-            gManager2->mMode540 = 0;
+            gManager2->mGameMode = 0;
             gD2AMpMenu->mMode = 3;
         }
     }

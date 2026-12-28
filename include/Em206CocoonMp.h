@@ -19,6 +19,21 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em206CocoonMp : public SpecialEnemyBase {
 public:
+    // Values of mActionMode, after those of CharaTask. Names descriptive, from the functions of the modes.
+    enum {
+        ACTION_MODE_DAMAGE = 6,       // motion 0x33
+        ACTION_MODE_DAMAGE_2 = 7,     // the same motion, nothing updates it
+        ACTION_MODE_SWING = 8,        // near target, skill 0x5BF
+        ACTION_MODE_JUMP_ATTACK = 9,  // skill 0x5BE
+        ACTION_MODE_THROW = 10,       // throws a character
+        ACTION_MODE_CALL = 11,        // calls enemies
+        ACTION_MODE_ROLL = 12,        // rolls at the target
+        ACTION_MODE_DOWN = 15,        // lies on the ground
+        ACTION_MODE_JUMP = 16,        // jumps to another place
+        ACTION_MODE_ROLL_END = 17,    // after ACTION_MODE_ROLL
+        ACTION_MODE_RAGE = 18         // before the attacks get stronger
+    };
+
     Em206CocoonMp(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~Em206CocoonMp() {}                           // slot 0  0x802C0B68
@@ -57,27 +72,27 @@ public:
     void UpdateMaterialColor();                                                // 0x802BDA04, name descriptive: colours of the materials
     void UpdateApproach();  // 0x802BDFA0, name descriptive
     // One function for each value of mActionMode.
-    void UpdateAction6();  // 0x802BE0FC, name descriptive: 6
-    void UpdateAction8();  // 0x802BE180, name descriptive: 8
-    void UpdateAction9();  // 0x802BE2A0, name descriptive: 9
-    void UpdateAction10();  // 0x802BE7EC, name descriptive: 10
-    void UpdateAction11();  // 0x802BE9C8, name descriptive: 11
-    void UpdateAction12();  // 0x802BEAEC, name descriptive: 12
+    void UpdateDamage();   // 0x802BE0FC, name descriptive: ACTION_MODE_DAMAGE
+    void UpdateSwing();    // 0x802BE180, name descriptive: ACTION_MODE_SWING
+    void UpdateJumpAttack();  // 0x802BE2A0, name descriptive: ACTION_MODE_JUMP_ATTACK
+    void UpdateThrow();     // 0x802BE7EC, name descriptive: ACTION_MODE_THROW
+    void UpdateCall();      // 0x802BE9C8, name descriptive: ACTION_MODE_CALL
+    void UpdateRoll();      // 0x802BEAEC, name descriptive: ACTION_MODE_ROLL
     void UpdateDash();  // 0x802BEE44, name descriptive: action 13, dash
     void UpdateTurn();  // 0x802BF5C0, name descriptive: action 14, turns to the target
-    void UpdateAction15();  // 0x802C0058, name descriptive: 15
-    void UpdateAction16();  // 0x802C0458, name descriptive: 16
-    void UpdateAction17();  // 0x802C06B4, name descriptive: 17
-    void UpdateAction18();  // 0x802C0738, name descriptive: 18
+    void UpdateDown();      // 0x802C0058, name descriptive: ACTION_MODE_DOWN
+    void UpdateJump();      // 0x802C0458, name descriptive: ACTION_MODE_JUMP
+    void UpdateRollEnd();   // 0x802C06B4, name descriptive: ACTION_MODE_ROLL_END
+    void UpdateRage();      // 0x802C0738, name descriptive: ACTION_MODE_RAGE
 
     // Inlined at every use; the names are descriptive.
     void ResetAction(int action);
     void EndAction();
     void StartDead();
-    void StartAction6();
-    void StartAction7();
-    void StartAction8(atn::Vector3 direction);
-    void StartAction9(atn::Vector3 direction);
+    void StartDamage();
+    void StartDamage2();
+    void StartSwing(atn::Vector3 direction);
+    void StartJumpAttack(atn::Vector3 direction);
     void StartThrow();
     void StartCall();
     void StartRage();

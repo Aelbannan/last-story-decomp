@@ -171,7 +171,7 @@ public:
     virtual int PreDamaged(AttackInfo& info);           // slot 65 0x805A3FCC, new
     virtual void GetSyncState(SyncState* state);         // slot 66 0x805A4F5C, new
     virtual void SetSyncState(const SyncState* state);   // slot 67 0x805A4F70, new
-    virtual void vfunc68(AttackInfo& info);              // slot 68 0x805A4F84, new
+    virtual void DamagedSubRemote(AttackInfo& info);     // slot 68 0x805A4F84, new, name descriptive
 
     // Creates the enemy class for the character id of the point; 0 if there is none.
     static EnemyTask* CreateEnemy(atn::Task* parent, const gs::NpcSetPoint* point);  // 0x805A5378, name descriptive

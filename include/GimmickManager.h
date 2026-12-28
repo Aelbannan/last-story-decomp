@@ -83,9 +83,9 @@ public:
 private:
     GimmickCommon* mHead;                        // +0x48
     unsigned int mCount;                                 // +0x4C
-    int mSeTableArg0;                                    // +0x50, arguments of the last LoadSeTable call
-    int mSeTableArg1;                                    // +0x54
-    int mSeTableArg2;                                    // +0x58
+    int mSeTableMapType;                                 // +0x50, arguments of the last LoadSeTable call
+    int mSeTableMapId;                                   // +0x54
+    int mSeTableMapSubId;                                // +0x58
     atn::SimpleVector<gmk::SeTable> mSeTable;            // +0x5C
     atn::Task* mLoadSeTableTask;                         // +0x68, a LoadSeTableTask (0x803EEB78)
     int mSeTableLoading;                                 // +0x6C

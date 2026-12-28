@@ -58,8 +58,9 @@ inline bool EnemyQuarkSecond::IsMotionFrame(float start, float end) const {
 EnemyQuarkSecond::EnemyQuarkSecond(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mTarget(0), mActionState(0), mActionTimer(0), mBarrierState(0),
       mAttackWaitTimer(0), mType4Player(0), mType4Chants(false), mSonicSkill(0), mMode(0), mRangeIndex0(0), mRangeIndex1(0),
-      mRangeIndex2(0), mAction11Done(false), mSonicActive(false), mSonicRadius(0.0f), mExtraActionNext(0), mExtraActionKind(0), mAttackCount(0),
-      mDownCount(150), mStundUpDamageCount(10), mDownHitCount(0), mUnk16B0(false), mAction8Next(false), mUnk16B2(false),
+      mRangeIndex2(0), mBarrierDone(false), mSonicActive(false), mSonicRadius(0.0f), mExtraActionNext(0), mExtraActionKind(0), mAttackCount(0),
+      mDownCount(150), mStundUpDamageCount(10), mDownHitCount(0), mUnk16B0(false), mGatheringBurstNext(false),
+      mUnk16B2(false),
       mUnk16B3(true), mIsAppearing(false), mBurstHitCount(0), mGatheringBurstCount(15), mGatheringTime(1200), mThird(0), mDebugDisp(0),
       mShockExpandSonicWave(8.0f), mSonicRadiusMax(300.0f), mAttakedInStick(10), mSwordDirectionLine(150.0f),
       mSwordThrowTime(30) {
@@ -497,10 +498,10 @@ void EnemyQuarkSecond::SelectAction() {
     if (mBarrierState != 2) {
         if (mStatus.mTension >= 1.0f) {
             action = 6;
-        } else if (!mAction11Done && mMode > 0) {
+        } else if (!mBarrierDone && mMode > 0) {
             action = 9;
-        } else if (mAction8Next) {
-            mAction8Next = false;
+        } else if (mGatheringBurstNext) {
+            mGatheringBurstNext = false;
             action = 8;
         } else if (mBurstHitCount >= mGatheringBurstCount) {
             action = 7;
@@ -1412,7 +1413,7 @@ void EnemyQuarkSecond::StartBarrier() {
     SetControlMode(CONTROL_MODE_ACTION);
     mActionMode = ACTION_MODE_BARRIER;
     StartMotion(333, 0, 1.0f);
-    mAction11Done = true;
+    mBarrierDone = true;
     if (GameVoice::instance_ != 0) {
         GameVoice::instance_->PlayBattleVoice(this, 2, 0, 1.0f, 10.0f);
     }

@@ -143,7 +143,7 @@ void PlayEffect::UpdateEffect(int mode) {
         atn::EffectManager::instance_->mDirector.mKind = 1;
     }
     atn::eff::nbEffGroup(this, 0);
-    if (elem->mEff.mField00 != 0) {
+    if (elem->mEff.mData != 0) {
         if (mModel != 0) {
             atn::EffectManager::instance_->PlayEx(&elem->mEff, -1, 4, mModel, 0, 0, 1.0f, 0, 0, -1, 1);
         } else {

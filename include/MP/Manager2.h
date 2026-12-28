@@ -593,7 +593,7 @@ public:
     void fn_804D605C() { mUnk99A4.clear(); }                  // 0x804D605C
     void SetUseHealer(int useHealer) { mRule.mUseHealer = useHealer; }  // 0x804D620C
     int GetTimeLimit() const { return mRule.mTimeLimit; }     // 0x804E5BC8
-    int GetMode() const { return mMode540; }                  // 0x804D63D4
+    int GetMode() const { return mGameMode; }                 // 0x804D63D4
     bool IsJoinWaiting() const { return mJoinWait > 0; }        // 0x804D6650, name descriptive
     int GetStartLife() const {                                 // 0x804D6424, name descriptive
         switch (GetLifeRule()) {
@@ -618,7 +618,7 @@ public:
         return player != 0 ? player->mTeam : 3;
     }
     unsigned int GetOtherTeam() {
-        if (mMode540 != GAME_MODE_TEAM) {
+        if (mGameMode != GAME_MODE_TEAM) {
             return GetMyTeam();
         }
         PlayerInfo* own = GetMyPlayerInfo();
@@ -653,7 +653,7 @@ public:
     }
 
     int GetRespawnTime() const {
-        if (mMode540 == GAME_MODE_RAID) {
+        if (mGameMode == GAME_MODE_RAID) {
             return mRespawnTime;
         }
         return mRespawnTime / 3;
@@ -699,14 +699,14 @@ public:
     // Is a player in another team than the own one.
     bool IsEnemy(const PlayerInfo* player) {
         bool enemy = false;
-        if (mMode540 != GAME_MODE_RAID) {
+        if (mGameMode != GAME_MODE_RAID) {
             enemy = GetMyPlayerInfo() != 0 && player != 0 && GetMyPlayerInfo()->mTeam != player->mTeam;
         }
         return enemy;
     }
     // Number of characters in the team of a character.
     int GetTeamNum(const CharaTask* chara) {
-        if (mMode540 == GAME_MODE_PLAYER) {
+        if (mGameMode == GAME_MODE_PLAYER) {
             return 1;
         }
         PlayerInfo* player = FindPlayerByChara(chara);
@@ -775,7 +775,7 @@ public:
     int mIsTimeUp;                                              // +0x0534
     int mUnk538;                                                // +0x0538, only cleared
     int mLobbyLocked;                                           // +0x053C
-    int mMode540;                                               // +0x0540, GameMode
+    int mGameMode;                                              // +0x0540, GameMode
     int mPlayedMode;                                            // +0x0544
     int mPrevMode;                                              // +0x0548
     int mMatchGroup;                                            // +0x054C, "MatchGroup"

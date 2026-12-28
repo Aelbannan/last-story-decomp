@@ -382,7 +382,7 @@ bool Em308InvertCrab::IsOverWater() {
     end.y -= 100.0f;
     atn::ColliResult entry;
     if (gColliList->FindSegmentHit(&entry, start, end, 0x20000000, 0, 0) && entry.mAttribute != 0) {
-        unsigned int attribute = entry.mAttribute->mField00;
+        unsigned int attribute = entry.mAttribute->mId;
         if (attribute == 20 || attribute == 21 || (attribute >= 26 && attribute <= 29)) {
             result = true;
         }

@@ -18,7 +18,7 @@ public:
     int GetEndFrame(int frame) const;    // 0x80237784, name descriptive: last frame if particles are made for the given time
     int GetEndFrame() const;             // 0x8023779C: 0 if it does not end
 
-    EffectSub* mField00;  // +0x00, set from the loaded data once loading is done
+    EffectSub* mData;     // +0x00, name descriptive, set from the loaded data once loading is done
     LH_Effect mHandle; // +0x04
 };
 

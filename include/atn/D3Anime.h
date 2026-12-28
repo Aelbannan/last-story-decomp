@@ -12,9 +12,9 @@ namespace atn {
 struct D3AnimeFlags {
     int mState : 8;
     int mVisible : 1;  // tested in Draw (0x80202460, 0x80203328), set by the camp menu (0x8051D868)
-    int mFlag9 : 1;
-    int mFlag10 : 1;
-    int mFlag11 : 1;
+    int mIsCentered : 1;  // draws the picture around the position and not from it on; never set
+    int mFlag10 : 1;  // never read
+    int mDrawEnabled : 1;  // name descriptive, always set
     unsigned int mRest : 20;
 };
 
@@ -30,8 +30,8 @@ public:
     int Start(int loop);
     D2A_Task* GetModel();
     // Inlined in 0x8051D868; the names are descriptive.
-    void SetVisible(int visible) { mWord104.bits.mVisible = visible; }
-    bool IsLoading() const { return mWord104.bits.mState == 1; }  // inlined in 0x80517660
+    void SetVisible(int visible) { mAnimeFlags.bits.mVisible = visible; }
+    bool IsLoading() const { return mAnimeFlags.bits.mState == 1; }  // inlined in 0x80517660
     const Matrix3x4& GetMatrix() const { return mMtx; }
     // Inlined in 0x80510724 and 0x80512478; the names are those of D3AnimeInstance.
     void SetPosition(const Vector3& position) { mTrans = position; }
@@ -50,7 +50,7 @@ private:
     union {
         int raw;
         D3AnimeFlags bits;
-    } mWord104;             // +0x104
+    } mAnimeFlags;          // +0x104
 };
 
 } // namespace atn

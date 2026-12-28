@@ -123,11 +123,11 @@ static inline int GetFloor(const atn::Vector3& position) {
     atn::ColliResult entry;
     if (gColliList->FindSegmentHit(&entry, start, end, 0x8000000, 0, 0)) {
         if (entry.mAttribute) {
-            floor = entry.mAttribute->mField00;
+            floor = entry.mAttribute->mId;
         }
     } else if (gColliList->FindSphereHit(&entry, position, atn::Vector3(0.0f, 0.0f, 0.0f), 20.0f, 0x8000000, 0, 0)) {
         if (entry.mAttribute) {
-            floor = entry.mAttribute->mField00;
+            floor = entry.mAttribute->mId;
         }
     }
     return floor;
@@ -554,17 +554,19 @@ void GameCamera::Update() {
         &GameCamera::StartDefault, &GameCamera::StartControl, &GameCamera::StartHide, &GameCamera::StartShoot,
         &GameCamera::StartCrouch, &GameCamera::StartChant, &GameCamera::StartBirdView, &GameCamera::StartWallUp,
         &GameCamera::StartChase, &GameCamera::StartChaseRear, &GameCamera::StartFix, &GameCamera::StartFixRotY,
-        &GameCamera::StartMode12, &GameCamera::StartMode13, &GameCamera::StartMode14, &GameCamera::StartMode15,
+        &GameCamera::StartMode12, &GameCamera::StartThrown, &GameCamera::StartThrustForCrab,
+        &GameCamera::StartThrustForKraken,
         &GameCamera::StartDefault, &GameCamera::StartDefault, &GameCamera::StartFixProgram, &GameCamera::StartFixProgram,
-        &GameCamera::StartMode20,
+        &GameCamera::StartThrustForGhoul,
     };
     static const Function update[MODE_MAX] = {
         &GameCamera::UpdateDefault, &GameCamera::UpdateControl, &GameCamera::UpdateHide, &GameCamera::UpdateShoot,
         &GameCamera::UpdateCrouch, &GameCamera::UpdateChant, &GameCamera::UpdateBirdView, &GameCamera::UpdateWallUp,
         &GameCamera::UpdateDefault, &GameCamera::UpdateChaseRear, &GameCamera::UpdateFix, &GameCamera::UpdateFixRotY,
-        &GameCamera::UpdateMode12, &GameCamera::UpdateMode13, &GameCamera::UpdateMode14, &GameCamera::UpdateMode15,
+        &GameCamera::UpdateMode12, &GameCamera::UpdateThrown, &GameCamera::UpdateThrustForCrab,
+        &GameCamera::UpdateThrustForKraken,
         &GameCamera::UpdateDefault, &GameCamera::UpdateDefault, &GameCamera::UpdateFixProgram, &GameCamera::UpdateFixProgram,
-        &GameCamera::UpdateMode20,
+        &GameCamera::UpdateThrustForGhoul,
     };
 
     const CharaTask* player = PlayerManager::instance_->GetCharaTop();
@@ -2071,7 +2073,7 @@ void GameCamera::UpdateMode12(const CharaTask* player) {
 }
 
 // 0x80389210
-void GameCamera::UpdateMode13(const CharaTask* player) {
+void GameCamera::UpdateThrown(const CharaTask* player) {
     atn::Vector3 target = player->mPosition;
     atn::Vector3 direction = target - (player->GetControlPosition() + atn::Vector3(0.0f, -5.0f, 0.0f));
     atn::Vector3 position = target + direction.GetNormalize() * 40.0f;
@@ -2082,7 +2084,7 @@ void GameCamera::UpdateMode13(const CharaTask* player) {
 }
 
 // 0x803893A0
-void GameCamera::UpdateMode14(const CharaTask* player) {
+void GameCamera::UpdateThrustForCrab(const CharaTask* player) {
     atn::Vector3 target = player->mPosition;
     target.y += 20.451f;
     atn::Vector3 offset = atn::RotMatrix('y', player->mRotation.y) * atn::Vector3(0.4f, 0.2f, 1.0f).GetNormalize();
@@ -2095,7 +2097,7 @@ void GameCamera::UpdateMode14(const CharaTask* player) {
 }
 
 // 0x8038952C
-void GameCamera::UpdateMode15(const CharaTask* player) {
+void GameCamera::UpdateThrustForKraken(const CharaTask* player) {
     atn::Vector3 target = player->GetModel()->GetNodeMatrix("hips")->GetTranslation();
     atn::Vector3 position = player->GetControlPosition() + atn::Vector3(0.0f, 50.0f, 0.0f);
     mCamera.SetPosition(position);
@@ -2123,7 +2125,7 @@ void GameCamera::UpdateFixProgram(const CharaTask* player) {
 }
 
 // 0x803897EC
-void GameCamera::UpdateMode20(const CharaTask* player) {
+void GameCamera::UpdateThrustForGhoul(const CharaTask* player) {
     mSkipCollision = player->mModel.GetMotionFrame(0) < 67.0f;
     UpdateDefault(player);
     mSkipCollision = 0;
@@ -2798,7 +2800,7 @@ void GameCamera::StartMode12(const CharaTask* player) {
 }
 
 // 0x8038D4D4
-void GameCamera::StartMode13(const CharaTask* player) {
+void GameCamera::StartThrown(const CharaTask* player) {
     if (mModeFrame == 0) {
         mBackupParam.mPosition = mCamera.GetPosition();
         mBackupParam.mTarget = mCamera.GetTarget();
@@ -2823,7 +2825,7 @@ void GameCamera::StartMode13(const CharaTask* player) {
 }
 
 // 0x8038D854
-void GameCamera::StartMode14(const CharaTask* player) {
+void GameCamera::StartThrustForCrab(const CharaTask* player) {
     if (mModeFrame == 0) {
         mBackupParam.mPosition = mCamera.GetPosition();
         mBackupParam.mTarget = mCamera.GetTarget();
@@ -2851,7 +2853,7 @@ void GameCamera::StartMode14(const CharaTask* player) {
 }
 
 // 0x8038DBE4
-void GameCamera::StartMode15(const CharaTask* player) {
+void GameCamera::StartThrustForKraken(const CharaTask* player) {
     if (mModeFrame == 0) {
         mBackupParam.mPosition = mCamera.GetPosition();
         mBackupParam.mTarget = mCamera.GetTarget();
@@ -2894,7 +2896,7 @@ void GameCamera::StartFixProgram(const CharaTask* player) {
 }
 
 // 0x8038DF5C
-void GameCamera::StartMode20(const CharaTask* player) {
+void GameCamera::StartThrustForGhoul(const CharaTask* player) {
     if (mModeFrame == 0) {
         mBackupParam.mPosition = mCamera.GetPosition();
         mBackupParam.mTarget = mCamera.GetTarget();

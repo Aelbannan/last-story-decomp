@@ -17,7 +17,7 @@ public:
     virtual bool Query();                    // slot 1  0x8024A134
     virtual void SetDead();                  // slot 15 0x8024A608
     virtual void DamageReaction(AttackInfo& info);  // slot 56 0x8024A1E0
-    virtual void vfunc58();                  // slot 58 0x8024A4A0
+    virtual void ControlDeadNpc();           // slot 58 0x8024A4A0
 
     int mRestLife;           // +0x14B0, 0x8024A038: how often it still gets up again
     int mReviveWait;         // +0x14B4, 0x8024A03C: frames until it gets up again

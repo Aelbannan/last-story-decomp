@@ -20,7 +20,7 @@ struct MotionSetEntry {
 // Member names without a source in their comment are descriptive.
 class LoadMotionSet : public LoadCore {
 public:
-    explicit LoadMotionSet(const char* name) : LoadCore(name), mLoadParam(0), mFlag68(0), mSkipPack(0) {}
+    explicit LoadMotionSet(const char* name) : LoadCore(name), mLoadParam(0), mIsParsed(0), mSkipPack(0) {}
     virtual ~LoadMotionSet();
     virtual void Setup();
 
@@ -38,7 +38,7 @@ public:
 
     SimpleArray<MotionSetEntry> mEntries; // +0x5C
     int (*mLoadParam)(const char* name);  // +0x64
-    unsigned int mFlag68;              // +0x68
+    unsigned int mIsParsed;            // +0x68, the text file is read and the motions are requested
     MotionSetRefHolder mRefHolder;     // +0x6C
     int mSkipPack;                     // +0x70: set by 0x80477694, which does not share the file
 };

@@ -70,7 +70,7 @@ void Em002Skelton::DamageReaction(AttackInfo& info) {
     }
 }
 
-void Em002Skelton::vfunc58() {
+void Em002Skelton::ControlDeadNpc() {
     if (!IsControlEnd()) {
         ControlAction();
         if (mCtrlModeSub == CTRL_SUB_FALL_DEAD) {

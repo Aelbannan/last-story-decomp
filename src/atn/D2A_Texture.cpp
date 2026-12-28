@@ -14,7 +14,7 @@ namespace atn {
 
 D2A_Texture::D2A_Texture(D2A_Data* data, int index) : D2A_Common(data, index) {
     char name[32];
-    mField08 = 0;
+    mType = 0;
 
     sprintf(name, "uv%04d\0", index);
     mUv.mCrc = crc32(name);
@@ -51,7 +51,7 @@ void D2A_Texture::AddVariables() {
     mData->mVars.AddVariable(&mMaskUv);
 }
 
-void D2A_Texture::Slot3() {}
+void D2A_Texture::Update() {}
 
 void D2A_Texture::GetRect(Vector4* uv, Vector4* maskUv) {
     uv->x = mUv.mValues[0];
@@ -79,7 +79,7 @@ void D2A_Texture::Draw() {
     if (mTexture.IsLoading() != 0) {
         return;
     }
-    if ((mField10 & 8) == 8 && mMask.IsLoading() != 0) {
+    if ((mFlags & 8) == 8 && mMask.IsLoading() != 0) {
         return;
     }
 
@@ -93,7 +93,7 @@ void D2A_Texture::Draw() {
     GetRect(&uv, &maskUv);
     Color shadowColor = transform.mColor;
     if (mData->mTextureCallback != 0) {
-        if (mMode0E == 0) {
+        if (mShadowKind == 0) {
             mData->mTextureCallback(this, &color, 0);
         } else {
             mData->mTextureCallback(this, &color, &shadowColor);
@@ -107,507 +107,507 @@ void D2A_Texture::Draw() {
     unsigned int shadowArgb = shadowColor.ToArgb();
     Texture* white = DrawHelper::instance_->GetWhiteTexture();
 
-    if ((mField10 & 1) != 1) {
-        if ((mField10 & 8) != 8) {
-            if (param.mField04 >= 0) {
-                DrawHelper::instance_->DrawD2UV(rect.mField00, rect.mField04, rect.mField10, rect.mField08,
-                                                rect.mField0C, uv.x, uv.y, uv.z, uv.w, argb, &mTexture, param.mField04,
+    if ((mFlags & 1) != 1) {
+        if ((mFlags & 8) != 8) {
+            if (param.mBlend >= 0) {
+                DrawHelper::instance_->DrawD2UV(rect.mX, rect.mY, rect.mZ, rect.mWidth,
+                                                rect.mHeight, uv.x, uv.y, uv.z, uv.w, argb, &mTexture, param.mBlend,
                                                 1);
-                if (mMode0E == 1) {
-                    DrawHelper::instance_->DrawD2UV(rect.mField00 + transform.mField00, rect.mField04 +
-                                                    transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                    rect.mField0C, uv.x, uv.y, uv.z, uv.w, shadowArgb, white,
-                                                    param.mField04, 1);
-                } else if (mMode0E == 2) {
-                    DrawHelper::instance_->DrawD2UV(rect.mField00 + transform.mField00, rect.mField04, 0.001f +
-                                                    rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
-                                                    shadowArgb, white, param.mField04, 1);
-                    DrawHelper::instance_->DrawD2UV(rect.mField00, rect.mField04 + transform.mField04, 0.001f +
-                                                    rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
-                                                    shadowArgb, white, param.mField04, 1);
-                    DrawHelper::instance_->DrawD2UV(rect.mField00 - transform.mField00, rect.mField04, 0.001f +
-                                                    rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
-                                                    shadowArgb, white, param.mField04, 1);
-                    DrawHelper::instance_->DrawD2UV(rect.mField00, rect.mField04 - transform.mField04, 0.001f +
-                                                    rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
-                                                    shadowArgb, white, param.mField04, 1);
-                } else if (mMode0E == 3) {
-                    DrawHelper::instance_->DrawD2UV(rect.mField00 + transform.mField00, rect.mField04, 0.001f +
-                                                    rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
-                                                    shadowArgb, white, param.mField04, 1);
-                    DrawHelper::instance_->DrawD2UV(rect.mField00, rect.mField04 + transform.mField04, 0.001f +
-                                                    rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
-                                                    shadowArgb, white, param.mField04, 1);
-                    DrawHelper::instance_->DrawD2UV(rect.mField00 - transform.mField00, rect.mField04, 0.001f +
-                                                    rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
-                                                    shadowArgb, white, param.mField04, 1);
-                    DrawHelper::instance_->DrawD2UV(rect.mField00, rect.mField04 - transform.mField04, 0.001f +
-                                                    rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
-                                                    shadowArgb, white, param.mField04, 1);
-                    DrawHelper::instance_->DrawD2UV(rect.mField00 + transform.mField00, rect.mField04 +
-                                                    transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                    rect.mField0C, uv.x, uv.y, uv.z, uv.w, shadowArgb, white,
-                                                    param.mField04, 1);
-                    DrawHelper::instance_->DrawD2UV(rect.mField00 + transform.mField00, rect.mField04 -
-                                                    transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                    rect.mField0C, uv.x, uv.y, uv.z, uv.w, shadowArgb, white,
-                                                    param.mField04, 1);
-                    DrawHelper::instance_->DrawD2UV(rect.mField00 - transform.mField00, rect.mField04 -
-                                                    transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                    rect.mField0C, uv.x, uv.y, uv.z, uv.w, shadowArgb, white,
-                                                    param.mField04, 1);
-                    DrawHelper::instance_->DrawD2UV(rect.mField00 - transform.mField00, rect.mField04 +
-                                                    transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                    rect.mField0C, uv.x, uv.y, uv.z, uv.w, shadowArgb, white,
-                                                    param.mField04, 1);
+                if (mShadowKind == 1) {
+                    DrawHelper::instance_->DrawD2UV(rect.mX + transform.mShadowOffsetX, rect.mY +
+                                                    transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                                                    rect.mHeight, uv.x, uv.y, uv.z, uv.w, shadowArgb, white,
+                                                    param.mBlend, 1);
+                } else if (mShadowKind == 2) {
+                    DrawHelper::instance_->DrawD2UV(rect.mX + transform.mShadowOffsetX, rect.mY, 0.001f +
+                                                    rect.mZ, rect.mWidth, rect.mHeight, uv.x, uv.y, uv.z, uv.w,
+                                                    shadowArgb, white, param.mBlend, 1);
+                    DrawHelper::instance_->DrawD2UV(rect.mX, rect.mY + transform.mShadowOffsetY, 0.001f +
+                                                    rect.mZ, rect.mWidth, rect.mHeight, uv.x, uv.y, uv.z, uv.w,
+                                                    shadowArgb, white, param.mBlend, 1);
+                    DrawHelper::instance_->DrawD2UV(rect.mX - transform.mShadowOffsetX, rect.mY, 0.001f +
+                                                    rect.mZ, rect.mWidth, rect.mHeight, uv.x, uv.y, uv.z, uv.w,
+                                                    shadowArgb, white, param.mBlend, 1);
+                    DrawHelper::instance_->DrawD2UV(rect.mX, rect.mY - transform.mShadowOffsetY, 0.001f +
+                                                    rect.mZ, rect.mWidth, rect.mHeight, uv.x, uv.y, uv.z, uv.w,
+                                                    shadowArgb, white, param.mBlend, 1);
+                } else if (mShadowKind == 3) {
+                    DrawHelper::instance_->DrawD2UV(rect.mX + transform.mShadowOffsetX, rect.mY, 0.001f +
+                                                    rect.mZ, rect.mWidth, rect.mHeight, uv.x, uv.y, uv.z, uv.w,
+                                                    shadowArgb, white, param.mBlend, 1);
+                    DrawHelper::instance_->DrawD2UV(rect.mX, rect.mY + transform.mShadowOffsetY, 0.001f +
+                                                    rect.mZ, rect.mWidth, rect.mHeight, uv.x, uv.y, uv.z, uv.w,
+                                                    shadowArgb, white, param.mBlend, 1);
+                    DrawHelper::instance_->DrawD2UV(rect.mX - transform.mShadowOffsetX, rect.mY, 0.001f +
+                                                    rect.mZ, rect.mWidth, rect.mHeight, uv.x, uv.y, uv.z, uv.w,
+                                                    shadowArgb, white, param.mBlend, 1);
+                    DrawHelper::instance_->DrawD2UV(rect.mX, rect.mY - transform.mShadowOffsetY, 0.001f +
+                                                    rect.mZ, rect.mWidth, rect.mHeight, uv.x, uv.y, uv.z, uv.w,
+                                                    shadowArgb, white, param.mBlend, 1);
+                    DrawHelper::instance_->DrawD2UV(rect.mX + transform.mShadowOffsetX, rect.mY +
+                                                    transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                                                    rect.mHeight, uv.x, uv.y, uv.z, uv.w, shadowArgb, white,
+                                                    param.mBlend, 1);
+                    DrawHelper::instance_->DrawD2UV(rect.mX + transform.mShadowOffsetX, rect.mY -
+                                                    transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                                                    rect.mHeight, uv.x, uv.y, uv.z, uv.w, shadowArgb, white,
+                                                    param.mBlend, 1);
+                    DrawHelper::instance_->DrawD2UV(rect.mX - transform.mShadowOffsetX, rect.mY -
+                                                    transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                                                    rect.mHeight, uv.x, uv.y, uv.z, uv.w, shadowArgb, white,
+                                                    param.mBlend, 1);
+                    DrawHelper::instance_->DrawD2UV(rect.mX - transform.mShadowOffsetX, rect.mY +
+                                                    transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                                                    rect.mHeight, uv.x, uv.y, uv.z, uv.w, shadowArgb, white,
+                                                    param.mBlend, 1);
                 }
             } else {
-                DrawHelper::instance_->DrawD2MonoUV(rect.mField00, rect.mField04, rect.mField10, rect.mField08,
-                                                    rect.mField0C, uv.x, uv.y, uv.z, uv.w, argb, &mTexture);
-                if (mMode0E == 1) {
-                    DrawHelper::instance_->DrawD2MonoUV(rect.mField00 + transform.mField00, rect.mField04 +
-                                                        transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                        rect.mField0C, uv.x, uv.y, uv.z, uv.w, shadowArgb, white);
-                } else if (mMode0E == 2) {
-                    DrawHelper::instance_->DrawD2MonoUV(rect.mField00 + transform.mField00, rect.mField04, 0.001f +
-                                                        rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                DrawHelper::instance_->DrawD2MonoUV(rect.mX, rect.mY, rect.mZ, rect.mWidth,
+                                                    rect.mHeight, uv.x, uv.y, uv.z, uv.w, argb, &mTexture);
+                if (mShadowKind == 1) {
+                    DrawHelper::instance_->DrawD2MonoUV(rect.mX + transform.mShadowOffsetX, rect.mY +
+                                                        transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                                                        rect.mHeight, uv.x, uv.y, uv.z, uv.w, shadowArgb, white);
+                } else if (mShadowKind == 2) {
+                    DrawHelper::instance_->DrawD2MonoUV(rect.mX + transform.mShadowOffsetX, rect.mY, 0.001f +
+                                                        rect.mZ, rect.mWidth, rect.mHeight, uv.x, uv.y, uv.z, uv.w,
                                                         shadowArgb, white);
-                    DrawHelper::instance_->DrawD2MonoUV(rect.mField00, rect.mField04 + transform.mField04, 0.001f +
-                                                        rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                    DrawHelper::instance_->DrawD2MonoUV(rect.mX, rect.mY + transform.mShadowOffsetY, 0.001f +
+                                                        rect.mZ, rect.mWidth, rect.mHeight, uv.x, uv.y, uv.z, uv.w,
                                                         shadowArgb, white);
-                    DrawHelper::instance_->DrawD2MonoUV(rect.mField00 - transform.mField00, rect.mField04, 0.001f +
-                                                        rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                    DrawHelper::instance_->DrawD2MonoUV(rect.mX - transform.mShadowOffsetX, rect.mY, 0.001f +
+                                                        rect.mZ, rect.mWidth, rect.mHeight, uv.x, uv.y, uv.z, uv.w,
                                                         shadowArgb, white);
-                    DrawHelper::instance_->DrawD2MonoUV(rect.mField00, rect.mField04 - transform.mField04, 0.001f +
-                                                        rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                    DrawHelper::instance_->DrawD2MonoUV(rect.mX, rect.mY - transform.mShadowOffsetY, 0.001f +
+                                                        rect.mZ, rect.mWidth, rect.mHeight, uv.x, uv.y, uv.z, uv.w,
                                                         shadowArgb, white);
-                } else if (mMode0E == 3) {
-                    DrawHelper::instance_->DrawD2MonoUV(rect.mField00 + transform.mField00, rect.mField04, 0.001f +
-                                                        rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                } else if (mShadowKind == 3) {
+                    DrawHelper::instance_->DrawD2MonoUV(rect.mX + transform.mShadowOffsetX, rect.mY, 0.001f +
+                                                        rect.mZ, rect.mWidth, rect.mHeight, uv.x, uv.y, uv.z, uv.w,
                                                         shadowArgb, white);
-                    DrawHelper::instance_->DrawD2MonoUV(rect.mField00, rect.mField04 + transform.mField04, 0.001f +
-                                                        rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                    DrawHelper::instance_->DrawD2MonoUV(rect.mX, rect.mY + transform.mShadowOffsetY, 0.001f +
+                                                        rect.mZ, rect.mWidth, rect.mHeight, uv.x, uv.y, uv.z, uv.w,
                                                         shadowArgb, white);
-                    DrawHelper::instance_->DrawD2MonoUV(rect.mField00 - transform.mField00, rect.mField04, 0.001f +
-                                                        rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                    DrawHelper::instance_->DrawD2MonoUV(rect.mX - transform.mShadowOffsetX, rect.mY, 0.001f +
+                                                        rect.mZ, rect.mWidth, rect.mHeight, uv.x, uv.y, uv.z, uv.w,
                                                         shadowArgb, white);
-                    DrawHelper::instance_->DrawD2MonoUV(rect.mField00, rect.mField04 - transform.mField04, 0.001f +
-                                                        rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                    DrawHelper::instance_->DrawD2MonoUV(rect.mX, rect.mY - transform.mShadowOffsetY, 0.001f +
+                                                        rect.mZ, rect.mWidth, rect.mHeight, uv.x, uv.y, uv.z, uv.w,
                                                         shadowArgb, white);
-                    DrawHelper::instance_->DrawD2MonoUV(rect.mField00 + transform.mField00, rect.mField04 +
-                                                        transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                        rect.mField0C, uv.x, uv.y, uv.z, uv.w, shadowArgb, white);
-                    DrawHelper::instance_->DrawD2MonoUV(rect.mField00 + transform.mField00, rect.mField04 -
-                                                        transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                        rect.mField0C, uv.x, uv.y, uv.z, uv.w, shadowArgb, white);
-                    DrawHelper::instance_->DrawD2MonoUV(rect.mField00 - transform.mField00, rect.mField04 -
-                                                        transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                        rect.mField0C, uv.x, uv.y, uv.z, uv.w, shadowArgb, white);
-                    DrawHelper::instance_->DrawD2MonoUV(rect.mField00 - transform.mField00, rect.mField04 +
-                                                        transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                        rect.mField0C, uv.x, uv.y, uv.z, uv.w, shadowArgb, white);
+                    DrawHelper::instance_->DrawD2MonoUV(rect.mX + transform.mShadowOffsetX, rect.mY +
+                                                        transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                                                        rect.mHeight, uv.x, uv.y, uv.z, uv.w, shadowArgb, white);
+                    DrawHelper::instance_->DrawD2MonoUV(rect.mX + transform.mShadowOffsetX, rect.mY -
+                                                        transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                                                        rect.mHeight, uv.x, uv.y, uv.z, uv.w, shadowArgb, white);
+                    DrawHelper::instance_->DrawD2MonoUV(rect.mX - transform.mShadowOffsetX, rect.mY -
+                                                        transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                                                        rect.mHeight, uv.x, uv.y, uv.z, uv.w, shadowArgb, white);
+                    DrawHelper::instance_->DrawD2MonoUV(rect.mX - transform.mShadowOffsetX, rect.mY +
+                                                        transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                                                        rect.mHeight, uv.x, uv.y, uv.z, uv.w, shadowArgb, white);
                 }
             }
         } else {
-            if (param.mField04 >= 0) {
-                DrawHelper::instance_->DrawD2UVMask(rect.mField00, rect.mField04, rect.mField10, rect.mField08,
-                                                    rect.mField0C, uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z,
-                                                    maskUv.w, argb, &mTexture, &mMask, param.mField04);
-                if (mMode0E == 1) {
-                    DrawHelper::instance_->DrawD2UVMask(rect.mField00 + transform.mField00, rect.mField04 +
-                                                        transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                        rect.mField0C, uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z,
-                                                        maskUv.w, shadowArgb, white, &mMask, param.mField04);
-                } else if (mMode0E == 2) {
-                    DrawHelper::instance_->DrawD2UVMask(rect.mField00 + transform.mField00, rect.mField04, 0.001f +
-                                                        rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+            if (param.mBlend >= 0) {
+                DrawHelper::instance_->DrawD2UVMask(rect.mX, rect.mY, rect.mZ, rect.mWidth,
+                                                    rect.mHeight, uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z,
+                                                    maskUv.w, argb, &mTexture, &mMask, param.mBlend);
+                if (mShadowKind == 1) {
+                    DrawHelper::instance_->DrawD2UVMask(rect.mX + transform.mShadowOffsetX, rect.mY +
+                                                        transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                                                        rect.mHeight, uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z,
+                                                        maskUv.w, shadowArgb, white, &mMask, param.mBlend);
+                } else if (mShadowKind == 2) {
+                    DrawHelper::instance_->DrawD2UVMask(rect.mX + transform.mShadowOffsetX, rect.mY, 0.001f +
+                                                        rect.mZ, rect.mWidth, rect.mHeight, uv.x, uv.y, uv.z, uv.w,
                                                         maskUv.x, maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
-                                                        param.mField04);
-                    DrawHelper::instance_->DrawD2UVMask(rect.mField00, rect.mField04 + transform.mField04, 0.001f +
-                                                        rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                                                        param.mBlend);
+                    DrawHelper::instance_->DrawD2UVMask(rect.mX, rect.mY + transform.mShadowOffsetY, 0.001f +
+                                                        rect.mZ, rect.mWidth, rect.mHeight, uv.x, uv.y, uv.z, uv.w,
                                                         maskUv.x, maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
-                                                        param.mField04);
-                    DrawHelper::instance_->DrawD2UVMask(rect.mField00 - transform.mField00, rect.mField04, 0.001f +
-                                                        rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                                                        param.mBlend);
+                    DrawHelper::instance_->DrawD2UVMask(rect.mX - transform.mShadowOffsetX, rect.mY, 0.001f +
+                                                        rect.mZ, rect.mWidth, rect.mHeight, uv.x, uv.y, uv.z, uv.w,
                                                         maskUv.x, maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
-                                                        param.mField04);
-                    DrawHelper::instance_->DrawD2UVMask(rect.mField00, rect.mField04 - transform.mField04, 0.001f +
-                                                        rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                                                        param.mBlend);
+                    DrawHelper::instance_->DrawD2UVMask(rect.mX, rect.mY - transform.mShadowOffsetY, 0.001f +
+                                                        rect.mZ, rect.mWidth, rect.mHeight, uv.x, uv.y, uv.z, uv.w,
                                                         maskUv.x, maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
-                                                        param.mField04);
-                } else if (mMode0E == 3) {
-                    DrawHelper::instance_->DrawD2UVMask(rect.mField00 + transform.mField00, rect.mField04, 0.001f +
-                                                        rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                                                        param.mBlend);
+                } else if (mShadowKind == 3) {
+                    DrawHelper::instance_->DrawD2UVMask(rect.mX + transform.mShadowOffsetX, rect.mY, 0.001f +
+                                                        rect.mZ, rect.mWidth, rect.mHeight, uv.x, uv.y, uv.z, uv.w,
                                                         maskUv.x, maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
-                                                        param.mField04);
-                    DrawHelper::instance_->DrawD2UVMask(rect.mField00, rect.mField04 + transform.mField04, 0.001f +
-                                                        rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                                                        param.mBlend);
+                    DrawHelper::instance_->DrawD2UVMask(rect.mX, rect.mY + transform.mShadowOffsetY, 0.001f +
+                                                        rect.mZ, rect.mWidth, rect.mHeight, uv.x, uv.y, uv.z, uv.w,
                                                         maskUv.x, maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
-                                                        param.mField04);
-                    DrawHelper::instance_->DrawD2UVMask(rect.mField00 - transform.mField00, rect.mField04, 0.001f +
-                                                        rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                                                        param.mBlend);
+                    DrawHelper::instance_->DrawD2UVMask(rect.mX - transform.mShadowOffsetX, rect.mY, 0.001f +
+                                                        rect.mZ, rect.mWidth, rect.mHeight, uv.x, uv.y, uv.z, uv.w,
                                                         maskUv.x, maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
-                                                        param.mField04);
-                    DrawHelper::instance_->DrawD2UVMask(rect.mField00, rect.mField04 - transform.mField04, 0.001f +
-                                                        rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                                                        param.mBlend);
+                    DrawHelper::instance_->DrawD2UVMask(rect.mX, rect.mY - transform.mShadowOffsetY, 0.001f +
+                                                        rect.mZ, rect.mWidth, rect.mHeight, uv.x, uv.y, uv.z, uv.w,
                                                         maskUv.x, maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
-                                                        param.mField04);
-                    DrawHelper::instance_->DrawD2UVMask(rect.mField00 + transform.mField00, rect.mField04 +
-                                                        transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                        rect.mField0C, uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z,
-                                                        maskUv.w, shadowArgb, white, &mMask, param.mField04);
-                    DrawHelper::instance_->DrawD2UVMask(rect.mField00 + transform.mField00, rect.mField04 -
-                                                        transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                        rect.mField0C, uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z,
-                                                        maskUv.w, shadowArgb, white, &mMask, param.mField04);
-                    DrawHelper::instance_->DrawD2UVMask(rect.mField00 - transform.mField00, rect.mField04 -
-                                                        transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                        rect.mField0C, uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z,
-                                                        maskUv.w, shadowArgb, white, &mMask, param.mField04);
-                    DrawHelper::instance_->DrawD2UVMask(rect.mField00 - transform.mField00, rect.mField04 +
-                                                        transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                        rect.mField0C, uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z,
-                                                        maskUv.w, shadowArgb, white, &mMask, param.mField04);
+                                                        param.mBlend);
+                    DrawHelper::instance_->DrawD2UVMask(rect.mX + transform.mShadowOffsetX, rect.mY +
+                                                        transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                                                        rect.mHeight, uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z,
+                                                        maskUv.w, shadowArgb, white, &mMask, param.mBlend);
+                    DrawHelper::instance_->DrawD2UVMask(rect.mX + transform.mShadowOffsetX, rect.mY -
+                                                        transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                                                        rect.mHeight, uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z,
+                                                        maskUv.w, shadowArgb, white, &mMask, param.mBlend);
+                    DrawHelper::instance_->DrawD2UVMask(rect.mX - transform.mShadowOffsetX, rect.mY -
+                                                        transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                                                        rect.mHeight, uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z,
+                                                        maskUv.w, shadowArgb, white, &mMask, param.mBlend);
+                    DrawHelper::instance_->DrawD2UVMask(rect.mX - transform.mShadowOffsetX, rect.mY +
+                                                        transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                                                        rect.mHeight, uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z,
+                                                        maskUv.w, shadowArgb, white, &mMask, param.mBlend);
                 }
             } else {
-                DrawHelper::instance_->DrawD2MonoUVMask(rect.mField00, rect.mField04, rect.mField10, rect.mField08,
-                                                        rect.mField0C, uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z,
+                DrawHelper::instance_->DrawD2MonoUVMask(rect.mX, rect.mY, rect.mZ, rect.mWidth,
+                                                        rect.mHeight, uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z,
                                                         maskUv.w, argb, &mTexture, &mMask);
-                if (mMode0E == 1) {
-                    DrawHelper::instance_->DrawD2MonoUVMask(rect.mField00 + transform.mField00, rect.mField04 +
-                                                            transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                            rect.mField0C, uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z,
+                if (mShadowKind == 1) {
+                    DrawHelper::instance_->DrawD2MonoUVMask(rect.mX + transform.mShadowOffsetX, rect.mY +
+                                                            transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                                                            rect.mHeight, uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z,
                                                             maskUv.w, shadowArgb, white, &mMask);
-                } else if (mMode0E == 2) {
-                    DrawHelper::instance_->DrawD2MonoUVMask(rect.mField00 + transform.mField00, rect.mField04, 0.001f +
-                                                            rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                } else if (mShadowKind == 2) {
+                    DrawHelper::instance_->DrawD2MonoUVMask(rect.mX + transform.mShadowOffsetX, rect.mY, 0.001f +
+                                                            rect.mZ, rect.mWidth, rect.mHeight, uv.x, uv.y, uv.z, uv.w,
                                                             maskUv.x, maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
-                    DrawHelper::instance_->DrawD2MonoUVMask(rect.mField00, rect.mField04 + transform.mField04, 0.001f +
-                                                            rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                    DrawHelper::instance_->DrawD2MonoUVMask(rect.mX, rect.mY + transform.mShadowOffsetY, 0.001f +
+                                                            rect.mZ, rect.mWidth, rect.mHeight, uv.x, uv.y, uv.z, uv.w,
                                                             maskUv.x, maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
-                    DrawHelper::instance_->DrawD2MonoUVMask(rect.mField00 - transform.mField00, rect.mField04, 0.001f +
-                                                            rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                    DrawHelper::instance_->DrawD2MonoUVMask(rect.mX - transform.mShadowOffsetX, rect.mY, 0.001f +
+                                                            rect.mZ, rect.mWidth, rect.mHeight, uv.x, uv.y, uv.z, uv.w,
                                                             maskUv.x, maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
-                    DrawHelper::instance_->DrawD2MonoUVMask(rect.mField00, rect.mField04 - transform.mField04, 0.001f +
-                                                            rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                    DrawHelper::instance_->DrawD2MonoUVMask(rect.mX, rect.mY - transform.mShadowOffsetY, 0.001f +
+                                                            rect.mZ, rect.mWidth, rect.mHeight, uv.x, uv.y, uv.z, uv.w,
                                                             maskUv.x, maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
-                } else if (mMode0E == 3) {
-                    DrawHelper::instance_->DrawD2MonoUVMask(rect.mField00 + transform.mField00, rect.mField04, 0.001f +
-                                                            rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                } else if (mShadowKind == 3) {
+                    DrawHelper::instance_->DrawD2MonoUVMask(rect.mX + transform.mShadowOffsetX, rect.mY, 0.001f +
+                                                            rect.mZ, rect.mWidth, rect.mHeight, uv.x, uv.y, uv.z, uv.w,
                                                             maskUv.x, maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
-                    DrawHelper::instance_->DrawD2MonoUVMask(rect.mField00, rect.mField04 + transform.mField04, 0.001f +
-                                                            rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                    DrawHelper::instance_->DrawD2MonoUVMask(rect.mX, rect.mY + transform.mShadowOffsetY, 0.001f +
+                                                            rect.mZ, rect.mWidth, rect.mHeight, uv.x, uv.y, uv.z, uv.w,
                                                             maskUv.x, maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
-                    DrawHelper::instance_->DrawD2MonoUVMask(rect.mField00 - transform.mField00, rect.mField04, 0.001f +
-                                                            rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                    DrawHelper::instance_->DrawD2MonoUVMask(rect.mX - transform.mShadowOffsetX, rect.mY, 0.001f +
+                                                            rect.mZ, rect.mWidth, rect.mHeight, uv.x, uv.y, uv.z, uv.w,
                                                             maskUv.x, maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
-                    DrawHelper::instance_->DrawD2MonoUVMask(rect.mField00, rect.mField04 - transform.mField04, 0.001f +
-                                                            rect.mField10, rect.mField08, rect.mField0C, uv.x, uv.y, uv.z, uv.w,
+                    DrawHelper::instance_->DrawD2MonoUVMask(rect.mX, rect.mY - transform.mShadowOffsetY, 0.001f +
+                                                            rect.mZ, rect.mWidth, rect.mHeight, uv.x, uv.y, uv.z, uv.w,
                                                             maskUv.x, maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
-                    DrawHelper::instance_->DrawD2MonoUVMask(rect.mField00 + transform.mField00, rect.mField04 +
-                                                            transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                            rect.mField0C, uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z,
+                    DrawHelper::instance_->DrawD2MonoUVMask(rect.mX + transform.mShadowOffsetX, rect.mY +
+                                                            transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                                                            rect.mHeight, uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z,
                                                             maskUv.w, shadowArgb, white, &mMask);
-                    DrawHelper::instance_->DrawD2MonoUVMask(rect.mField00 + transform.mField00, rect.mField04 -
-                                                            transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                            rect.mField0C, uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z,
+                    DrawHelper::instance_->DrawD2MonoUVMask(rect.mX + transform.mShadowOffsetX, rect.mY -
+                                                            transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                                                            rect.mHeight, uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z,
                                                             maskUv.w, shadowArgb, white, &mMask);
-                    DrawHelper::instance_->DrawD2MonoUVMask(rect.mField00 - transform.mField00, rect.mField04 -
-                                                            transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                            rect.mField0C, uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z,
+                    DrawHelper::instance_->DrawD2MonoUVMask(rect.mX - transform.mShadowOffsetX, rect.mY -
+                                                            transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                                                            rect.mHeight, uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z,
                                                             maskUv.w, shadowArgb, white, &mMask);
-                    DrawHelper::instance_->DrawD2MonoUVMask(rect.mField00 - transform.mField00, rect.mField04 +
-                                                            transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                            rect.mField0C, uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z,
+                    DrawHelper::instance_->DrawD2MonoUVMask(rect.mX - transform.mShadowOffsetX, rect.mY +
+                                                            transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                                                            rect.mHeight, uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z,
                                                             maskUv.w, shadowArgb, white, &mMask);
                 }
             }
         }
     } else {
-        if ((mField10 & 8) != 8) {
-            if (param.mField04 >= 0) {
-                DrawHelper::instance_->DrawD2UVRotate(rect.mField00, rect.mField04, rect.mField10, rect.mField08,
-                                                      rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00), uv.x,
-                                                      uv.y, uv.z, uv.w, argb, &mTexture, param.mField04, 1);
-                if (mMode0E == 1) {
-                    DrawHelper::instance_->DrawD2UVRotate(rect.mField00 + transform.mField00, rect.mField04 +
-                                                          transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                          rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00),
-                                                          uv.x, uv.y, uv.z, uv.w, shadowArgb, white, param.mField04, 1);
-                } else if (mMode0E == 2) {
-                    DrawHelper::instance_->DrawD2UVRotate(rect.mField00 + transform.mField00, rect.mField04, 0.001f +
-                                                          rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                          math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, shadowArgb,
-                                                          white, param.mField04, 1);
-                    DrawHelper::instance_->DrawD2UVRotate(rect.mField00, rect.mField04 + transform.mField04, 0.001f +
-                                                          rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                          math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, shadowArgb,
-                                                          white, param.mField04, 1);
-                    DrawHelper::instance_->DrawD2UVRotate(rect.mField00 - transform.mField00, rect.mField04, 0.001f +
-                                                          rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                          math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, shadowArgb,
-                                                          white, param.mField04, 1);
-                    DrawHelper::instance_->DrawD2UVRotate(rect.mField00, rect.mField04 - transform.mField04, 0.001f +
-                                                          rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                          math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, shadowArgb,
-                                                          white, param.mField04, 1);
-                } else if (mMode0E == 3) {
-                    DrawHelper::instance_->DrawD2UVRotate(rect.mField00 + transform.mField00, rect.mField04, 0.001f +
-                                                          rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                          math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, shadowArgb,
-                                                          white, param.mField04, 1);
-                    DrawHelper::instance_->DrawD2UVRotate(rect.mField00, rect.mField04 + transform.mField04, 0.001f +
-                                                          rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                          math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, shadowArgb,
-                                                          white, param.mField04, 1);
-                    DrawHelper::instance_->DrawD2UVRotate(rect.mField00 - transform.mField00, rect.mField04, 0.001f +
-                                                          rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                          math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, shadowArgb,
-                                                          white, param.mField04, 1);
-                    DrawHelper::instance_->DrawD2UVRotate(rect.mField00, rect.mField04 - transform.mField04, 0.001f +
-                                                          rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                          math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, shadowArgb,
-                                                          white, param.mField04, 1);
-                    DrawHelper::instance_->DrawD2UVRotate(rect.mField00 + transform.mField00, rect.mField04 +
-                                                          transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                          rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00),
-                                                          uv.x, uv.y, uv.z, uv.w, shadowArgb, white, param.mField04, 1);
-                    DrawHelper::instance_->DrawD2UVRotate(rect.mField00 + transform.mField00, rect.mField04 -
-                                                          transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                          rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00),
-                                                          uv.x, uv.y, uv.z, uv.w, shadowArgb, white, param.mField04, 1);
-                    DrawHelper::instance_->DrawD2UVRotate(rect.mField00 - transform.mField00, rect.mField04 -
-                                                          transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                          rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00),
-                                                          uv.x, uv.y, uv.z, uv.w, shadowArgb, white, param.mField04, 1);
-                    DrawHelper::instance_->DrawD2UVRotate(rect.mField00 - transform.mField00, rect.mField04 +
-                                                          transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                          rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00),
-                                                          uv.x, uv.y, uv.z, uv.w, shadowArgb, white, param.mField04, 1);
+        if ((mFlags & 8) != 8) {
+            if (param.mBlend >= 0) {
+                DrawHelper::instance_->DrawD2UVRotate(rect.mX, rect.mY, rect.mZ, rect.mWidth,
+                                                      rect.mHeight, mCenterX, mCenterY, math::DegreeToRadian(param.mRotate), uv.x,
+                                                      uv.y, uv.z, uv.w, argb, &mTexture, param.mBlend, 1);
+                if (mShadowKind == 1) {
+                    DrawHelper::instance_->DrawD2UVRotate(rect.mX + transform.mShadowOffsetX, rect.mY +
+                                                          transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                                                          rect.mHeight, mCenterX, mCenterY, math::DegreeToRadian(param.mRotate),
+                                                          uv.x, uv.y, uv.z, uv.w, shadowArgb, white, param.mBlend, 1);
+                } else if (mShadowKind == 2) {
+                    DrawHelper::instance_->DrawD2UVRotate(rect.mX + transform.mShadowOffsetX, rect.mY, 0.001f +
+                                                          rect.mZ, rect.mWidth, rect.mHeight, mCenterX, mCenterY,
+                                                          math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                          white, param.mBlend, 1);
+                    DrawHelper::instance_->DrawD2UVRotate(rect.mX, rect.mY + transform.mShadowOffsetY, 0.001f +
+                                                          rect.mZ, rect.mWidth, rect.mHeight, mCenterX, mCenterY,
+                                                          math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                          white, param.mBlend, 1);
+                    DrawHelper::instance_->DrawD2UVRotate(rect.mX - transform.mShadowOffsetX, rect.mY, 0.001f +
+                                                          rect.mZ, rect.mWidth, rect.mHeight, mCenterX, mCenterY,
+                                                          math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                          white, param.mBlend, 1);
+                    DrawHelper::instance_->DrawD2UVRotate(rect.mX, rect.mY - transform.mShadowOffsetY, 0.001f +
+                                                          rect.mZ, rect.mWidth, rect.mHeight, mCenterX, mCenterY,
+                                                          math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                          white, param.mBlend, 1);
+                } else if (mShadowKind == 3) {
+                    DrawHelper::instance_->DrawD2UVRotate(rect.mX + transform.mShadowOffsetX, rect.mY, 0.001f +
+                                                          rect.mZ, rect.mWidth, rect.mHeight, mCenterX, mCenterY,
+                                                          math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                          white, param.mBlend, 1);
+                    DrawHelper::instance_->DrawD2UVRotate(rect.mX, rect.mY + transform.mShadowOffsetY, 0.001f +
+                                                          rect.mZ, rect.mWidth, rect.mHeight, mCenterX, mCenterY,
+                                                          math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                          white, param.mBlend, 1);
+                    DrawHelper::instance_->DrawD2UVRotate(rect.mX - transform.mShadowOffsetX, rect.mY, 0.001f +
+                                                          rect.mZ, rect.mWidth, rect.mHeight, mCenterX, mCenterY,
+                                                          math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                          white, param.mBlend, 1);
+                    DrawHelper::instance_->DrawD2UVRotate(rect.mX, rect.mY - transform.mShadowOffsetY, 0.001f +
+                                                          rect.mZ, rect.mWidth, rect.mHeight, mCenterX, mCenterY,
+                                                          math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                          white, param.mBlend, 1);
+                    DrawHelper::instance_->DrawD2UVRotate(rect.mX + transform.mShadowOffsetX, rect.mY +
+                                                          transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                                                          rect.mHeight, mCenterX, mCenterY, math::DegreeToRadian(param.mRotate),
+                                                          uv.x, uv.y, uv.z, uv.w, shadowArgb, white, param.mBlend, 1);
+                    DrawHelper::instance_->DrawD2UVRotate(rect.mX + transform.mShadowOffsetX, rect.mY -
+                                                          transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                                                          rect.mHeight, mCenterX, mCenterY, math::DegreeToRadian(param.mRotate),
+                                                          uv.x, uv.y, uv.z, uv.w, shadowArgb, white, param.mBlend, 1);
+                    DrawHelper::instance_->DrawD2UVRotate(rect.mX - transform.mShadowOffsetX, rect.mY -
+                                                          transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                                                          rect.mHeight, mCenterX, mCenterY, math::DegreeToRadian(param.mRotate),
+                                                          uv.x, uv.y, uv.z, uv.w, shadowArgb, white, param.mBlend, 1);
+                    DrawHelper::instance_->DrawD2UVRotate(rect.mX - transform.mShadowOffsetX, rect.mY +
+                                                          transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                                                          rect.mHeight, mCenterX, mCenterY, math::DegreeToRadian(param.mRotate),
+                                                          uv.x, uv.y, uv.z, uv.w, shadowArgb, white, param.mBlend, 1);
                 }
             } else {
-                DrawHelper::instance_->DrawD2MonoUVRotate(rect.mField00, rect.mField04, rect.mField10, rect.mField08,
-                                                          rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00), uv.x,
+                DrawHelper::instance_->DrawD2MonoUVRotate(rect.mX, rect.mY, rect.mZ, rect.mWidth,
+                                                          rect.mHeight, mCenterX, mCenterY, math::DegreeToRadian(param.mRotate), uv.x,
                                                           uv.y, uv.z, uv.w, argb, &mTexture);
-                if (mMode0E == 1) {
-                    DrawHelper::instance_->DrawD2MonoUVRotate(rect.mField00 + transform.mField00, rect.mField04 +
-                                                              transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                              rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00),
+                if (mShadowKind == 1) {
+                    DrawHelper::instance_->DrawD2MonoUVRotate(rect.mX + transform.mShadowOffsetX, rect.mY +
+                                                              transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                                                              rect.mHeight, mCenterX, mCenterY, math::DegreeToRadian(param.mRotate),
                                                               uv.x, uv.y, uv.z, uv.w, shadowArgb, white);
-                } else if (mMode0E == 2) {
-                    DrawHelper::instance_->DrawD2MonoUVRotate(rect.mField00 + transform.mField00, rect.mField04,
+                } else if (mShadowKind == 2) {
+                    DrawHelper::instance_->DrawD2MonoUVRotate(rect.mX + transform.mShadowOffsetX, rect.mY,
                                                               0.001f +
-                                                              rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                              math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                              rect.mZ, rect.mWidth, rect.mHeight, mCenterX, mCenterY,
+                                                              math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, shadowArgb,
                                                               white);
-                    DrawHelper::instance_->DrawD2MonoUVRotate(rect.mField00, rect.mField04 + transform.mField04,
+                    DrawHelper::instance_->DrawD2MonoUVRotate(rect.mX, rect.mY + transform.mShadowOffsetY,
                                                               0.001f +
-                                                              rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                              math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                              rect.mZ, rect.mWidth, rect.mHeight, mCenterX, mCenterY,
+                                                              math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, shadowArgb,
                                                               white);
-                    DrawHelper::instance_->DrawD2MonoUVRotate(rect.mField00 - transform.mField00, rect.mField04,
+                    DrawHelper::instance_->DrawD2MonoUVRotate(rect.mX - transform.mShadowOffsetX, rect.mY,
                                                               0.001f +
-                                                              rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                              math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                              rect.mZ, rect.mWidth, rect.mHeight, mCenterX, mCenterY,
+                                                              math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, shadowArgb,
                                                               white);
-                    DrawHelper::instance_->DrawD2MonoUVRotate(rect.mField00, rect.mField04 - transform.mField04,
+                    DrawHelper::instance_->DrawD2MonoUVRotate(rect.mX, rect.mY - transform.mShadowOffsetY,
                                                               0.001f +
-                                                              rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                              math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                              rect.mZ, rect.mWidth, rect.mHeight, mCenterX, mCenterY,
+                                                              math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, shadowArgb,
                                                               white);
-                } else if (mMode0E == 3) {
-                    DrawHelper::instance_->DrawD2MonoUVRotate(rect.mField00 + transform.mField00, rect.mField04,
+                } else if (mShadowKind == 3) {
+                    DrawHelper::instance_->DrawD2MonoUVRotate(rect.mX + transform.mShadowOffsetX, rect.mY,
                                                               0.001f +
-                                                              rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                              math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                              rect.mZ, rect.mWidth, rect.mHeight, mCenterX, mCenterY,
+                                                              math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, shadowArgb,
                                                               white);
-                    DrawHelper::instance_->DrawD2MonoUVRotate(rect.mField00, rect.mField04 + transform.mField04,
+                    DrawHelper::instance_->DrawD2MonoUVRotate(rect.mX, rect.mY + transform.mShadowOffsetY,
                                                               0.001f +
-                                                              rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                              math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                              rect.mZ, rect.mWidth, rect.mHeight, mCenterX, mCenterY,
+                                                              math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, shadowArgb,
                                                               white);
-                    DrawHelper::instance_->DrawD2MonoUVRotate(rect.mField00 - transform.mField00, rect.mField04,
+                    DrawHelper::instance_->DrawD2MonoUVRotate(rect.mX - transform.mShadowOffsetX, rect.mY,
                                                               0.001f +
-                                                              rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                              math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                              rect.mZ, rect.mWidth, rect.mHeight, mCenterX, mCenterY,
+                                                              math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, shadowArgb,
                                                               white);
-                    DrawHelper::instance_->DrawD2MonoUVRotate(rect.mField00, rect.mField04 - transform.mField04,
+                    DrawHelper::instance_->DrawD2MonoUVRotate(rect.mX, rect.mY - transform.mShadowOffsetY,
                                                               0.001f +
-                                                              rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                              math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, shadowArgb,
+                                                              rect.mZ, rect.mWidth, rect.mHeight, mCenterX, mCenterY,
+                                                              math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, shadowArgb,
                                                               white);
-                    DrawHelper::instance_->DrawD2MonoUVRotate(rect.mField00 + transform.mField00, rect.mField04 +
-                                                              transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                              rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00),
+                    DrawHelper::instance_->DrawD2MonoUVRotate(rect.mX + transform.mShadowOffsetX, rect.mY +
+                                                              transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                                                              rect.mHeight, mCenterX, mCenterY, math::DegreeToRadian(param.mRotate),
                                                               uv.x, uv.y, uv.z, uv.w, shadowArgb, white);
-                    DrawHelper::instance_->DrawD2MonoUVRotate(rect.mField00 + transform.mField00, rect.mField04 -
-                                                              transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                              rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00),
+                    DrawHelper::instance_->DrawD2MonoUVRotate(rect.mX + transform.mShadowOffsetX, rect.mY -
+                                                              transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                                                              rect.mHeight, mCenterX, mCenterY, math::DegreeToRadian(param.mRotate),
                                                               uv.x, uv.y, uv.z, uv.w, shadowArgb, white);
-                    DrawHelper::instance_->DrawD2MonoUVRotate(rect.mField00 - transform.mField00, rect.mField04 -
-                                                              transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                              rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00),
+                    DrawHelper::instance_->DrawD2MonoUVRotate(rect.mX - transform.mShadowOffsetX, rect.mY -
+                                                              transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                                                              rect.mHeight, mCenterX, mCenterY, math::DegreeToRadian(param.mRotate),
                                                               uv.x, uv.y, uv.z, uv.w, shadowArgb, white);
-                    DrawHelper::instance_->DrawD2MonoUVRotate(rect.mField00 - transform.mField00, rect.mField04 +
-                                                              transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                              rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00),
+                    DrawHelper::instance_->DrawD2MonoUVRotate(rect.mX - transform.mShadowOffsetX, rect.mY +
+                                                              transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                                                              rect.mHeight, mCenterX, mCenterY, math::DegreeToRadian(param.mRotate),
                                                               uv.x, uv.y, uv.z, uv.w, shadowArgb, white);
                 }
             }
         } else {
-            if (param.mField04 >= 0) {
-                DrawHelper::instance_->DrawD2UVRotateMask(rect.mField00, rect.mField04, rect.mField10, rect.mField08,
-                                                          rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00), uv.x,
+            if (param.mBlend >= 0) {
+                DrawHelper::instance_->DrawD2UVRotateMask(rect.mX, rect.mY, rect.mZ, rect.mWidth,
+                                                          rect.mHeight, mCenterX, mCenterY, math::DegreeToRadian(param.mRotate), uv.x,
                                                           uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w, argb,
-                                                          &mTexture, &mMask, param.mField04);
-                if (mMode0E == 1) {
-                    DrawHelper::instance_->DrawD2UVRotateMask(rect.mField00 + transform.mField00, rect.mField04 +
-                                                              transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                              rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00),
+                                                          &mTexture, &mMask, param.mBlend);
+                if (mShadowKind == 1) {
+                    DrawHelper::instance_->DrawD2UVRotateMask(rect.mX + transform.mShadowOffsetX, rect.mY +
+                                                              transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                                                              rect.mHeight, mCenterX, mCenterY, math::DegreeToRadian(param.mRotate),
                                                               uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w,
-                                                              shadowArgb, white, &mMask, param.mField04);
-                } else if (mMode0E == 2) {
-                    DrawHelper::instance_->DrawD2UVRotateMask(rect.mField00 + transform.mField00, rect.mField04,
+                                                              shadowArgb, white, &mMask, param.mBlend);
+                } else if (mShadowKind == 2) {
+                    DrawHelper::instance_->DrawD2UVRotateMask(rect.mX + transform.mShadowOffsetX, rect.mY,
                                                               0.001f +
-                                                              rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                              math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                              rect.mZ, rect.mWidth, rect.mHeight, mCenterX, mCenterY,
+                                                              math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, maskUv.x,
                                                               maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
-                                                              param.mField04);
-                    DrawHelper::instance_->DrawD2UVRotateMask(rect.mField00, rect.mField04 + transform.mField04,
+                                                              param.mBlend);
+                    DrawHelper::instance_->DrawD2UVRotateMask(rect.mX, rect.mY + transform.mShadowOffsetY,
                                                               0.001f +
-                                                              rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                              math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                              rect.mZ, rect.mWidth, rect.mHeight, mCenterX, mCenterY,
+                                                              math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, maskUv.x,
                                                               maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
-                                                              param.mField04);
-                    DrawHelper::instance_->DrawD2UVRotateMask(rect.mField00 - transform.mField00, rect.mField04,
+                                                              param.mBlend);
+                    DrawHelper::instance_->DrawD2UVRotateMask(rect.mX - transform.mShadowOffsetX, rect.mY,
                                                               0.001f +
-                                                              rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                              math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                              rect.mZ, rect.mWidth, rect.mHeight, mCenterX, mCenterY,
+                                                              math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, maskUv.x,
                                                               maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
-                                                              param.mField04);
-                    DrawHelper::instance_->DrawD2UVRotateMask(rect.mField00, rect.mField04 - transform.mField04,
+                                                              param.mBlend);
+                    DrawHelper::instance_->DrawD2UVRotateMask(rect.mX, rect.mY - transform.mShadowOffsetY,
                                                               0.001f +
-                                                              rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                              math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                              rect.mZ, rect.mWidth, rect.mHeight, mCenterX, mCenterY,
+                                                              math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, maskUv.x,
                                                               maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
-                                                              param.mField04);
-                } else if (mMode0E == 3) {
-                    DrawHelper::instance_->DrawD2UVRotateMask(rect.mField00 + transform.mField00, rect.mField04,
+                                                              param.mBlend);
+                } else if (mShadowKind == 3) {
+                    DrawHelper::instance_->DrawD2UVRotateMask(rect.mX + transform.mShadowOffsetX, rect.mY,
                                                               0.001f +
-                                                              rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                              math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                              rect.mZ, rect.mWidth, rect.mHeight, mCenterX, mCenterY,
+                                                              math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, maskUv.x,
                                                               maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
-                                                              param.mField04);
-                    DrawHelper::instance_->DrawD2UVRotateMask(rect.mField00, rect.mField04 + transform.mField04,
+                                                              param.mBlend);
+                    DrawHelper::instance_->DrawD2UVRotateMask(rect.mX, rect.mY + transform.mShadowOffsetY,
                                                               0.001f +
-                                                              rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                              math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                              rect.mZ, rect.mWidth, rect.mHeight, mCenterX, mCenterY,
+                                                              math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, maskUv.x,
                                                               maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
-                                                              param.mField04);
-                    DrawHelper::instance_->DrawD2UVRotateMask(rect.mField00 - transform.mField00, rect.mField04,
+                                                              param.mBlend);
+                    DrawHelper::instance_->DrawD2UVRotateMask(rect.mX - transform.mShadowOffsetX, rect.mY,
                                                               0.001f +
-                                                              rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                              math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                              rect.mZ, rect.mWidth, rect.mHeight, mCenterX, mCenterY,
+                                                              math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, maskUv.x,
                                                               maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
-                                                              param.mField04);
-                    DrawHelper::instance_->DrawD2UVRotateMask(rect.mField00, rect.mField04 - transform.mField04,
+                                                              param.mBlend);
+                    DrawHelper::instance_->DrawD2UVRotateMask(rect.mX, rect.mY - transform.mShadowOffsetY,
                                                               0.001f +
-                                                              rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                              math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                              rect.mZ, rect.mWidth, rect.mHeight, mCenterX, mCenterY,
+                                                              math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, maskUv.x,
                                                               maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask,
-                                                              param.mField04);
-                    DrawHelper::instance_->DrawD2UVRotateMask(rect.mField00 + transform.mField00, rect.mField04 +
-                                                              transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                              rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00),
+                                                              param.mBlend);
+                    DrawHelper::instance_->DrawD2UVRotateMask(rect.mX + transform.mShadowOffsetX, rect.mY +
+                                                              transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                                                              rect.mHeight, mCenterX, mCenterY, math::DegreeToRadian(param.mRotate),
                                                               uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w,
-                                                              shadowArgb, white, &mMask, param.mField04);
-                    DrawHelper::instance_->DrawD2UVRotateMask(rect.mField00 + transform.mField00, rect.mField04 -
-                                                              transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                              rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00),
+                                                              shadowArgb, white, &mMask, param.mBlend);
+                    DrawHelper::instance_->DrawD2UVRotateMask(rect.mX + transform.mShadowOffsetX, rect.mY -
+                                                              transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                                                              rect.mHeight, mCenterX, mCenterY, math::DegreeToRadian(param.mRotate),
                                                               uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w,
-                                                              shadowArgb, white, &mMask, param.mField04);
-                    DrawHelper::instance_->DrawD2UVRotateMask(rect.mField00 - transform.mField00, rect.mField04 -
-                                                              transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                              rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00),
+                                                              shadowArgb, white, &mMask, param.mBlend);
+                    DrawHelper::instance_->DrawD2UVRotateMask(rect.mX - transform.mShadowOffsetX, rect.mY -
+                                                              transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                                                              rect.mHeight, mCenterX, mCenterY, math::DegreeToRadian(param.mRotate),
                                                               uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w,
-                                                              shadowArgb, white, &mMask, param.mField04);
-                    DrawHelper::instance_->DrawD2UVRotateMask(rect.mField00 - transform.mField00, rect.mField04 +
-                                                              transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                              rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00),
+                                                              shadowArgb, white, &mMask, param.mBlend);
+                    DrawHelper::instance_->DrawD2UVRotateMask(rect.mX - transform.mShadowOffsetX, rect.mY +
+                                                              transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                                                              rect.mHeight, mCenterX, mCenterY, math::DegreeToRadian(param.mRotate),
                                                               uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w,
-                                                              shadowArgb, white, &mMask, param.mField04);
+                                                              shadowArgb, white, &mMask, param.mBlend);
                 }
             } else {
-                DrawHelper::instance_->DrawD2MonoUVRotateMask(rect.mField00, rect.mField04, rect.mField10,
-                                                              rect.mField08, rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00), uv.x,
+                DrawHelper::instance_->DrawD2MonoUVRotateMask(rect.mX, rect.mY, rect.mZ,
+                                                              rect.mWidth, rect.mHeight, mCenterX, mCenterY, math::DegreeToRadian(param.mRotate), uv.x,
                                                               uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w, argb,
                                                               &mTexture, &mMask);
-                if (mMode0E == 1) {
-                    DrawHelper::instance_->DrawD2MonoUVRotateMask(rect.mField00 + transform.mField00, rect.mField04 +
-                                                                  transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                                  rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00),
+                if (mShadowKind == 1) {
+                    DrawHelper::instance_->DrawD2MonoUVRotateMask(rect.mX + transform.mShadowOffsetX, rect.mY +
+                                                                  transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                                                                  rect.mHeight, mCenterX, mCenterY, math::DegreeToRadian(param.mRotate),
                                                                   uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w,
                                                                   shadowArgb, white, &mMask);
-                } else if (mMode0E == 2) {
-                    DrawHelper::instance_->DrawD2MonoUVRotateMask(rect.mField00 + transform.mField00, rect.mField04,
+                } else if (mShadowKind == 2) {
+                    DrawHelper::instance_->DrawD2MonoUVRotateMask(rect.mX + transform.mShadowOffsetX, rect.mY,
                                                                   0.001f +
-                                                                  rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                                  math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                                  rect.mZ, rect.mWidth, rect.mHeight, mCenterX, mCenterY,
+                                                                  math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, maskUv.x,
                                                                   maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
-                    DrawHelper::instance_->DrawD2MonoUVRotateMask(rect.mField00, rect.mField04 + transform.mField04,
+                    DrawHelper::instance_->DrawD2MonoUVRotateMask(rect.mX, rect.mY + transform.mShadowOffsetY,
                                                                   0.001f +
-                                                                  rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                                  math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                                  rect.mZ, rect.mWidth, rect.mHeight, mCenterX, mCenterY,
+                                                                  math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, maskUv.x,
                                                                   maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
-                    DrawHelper::instance_->DrawD2MonoUVRotateMask(rect.mField00 - transform.mField00, rect.mField04,
+                    DrawHelper::instance_->DrawD2MonoUVRotateMask(rect.mX - transform.mShadowOffsetX, rect.mY,
                                                                   0.001f +
-                                                                  rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                                  math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                                  rect.mZ, rect.mWidth, rect.mHeight, mCenterX, mCenterY,
+                                                                  math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, maskUv.x,
                                                                   maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
-                    DrawHelper::instance_->DrawD2MonoUVRotateMask(rect.mField00, rect.mField04 - transform.mField04,
+                    DrawHelper::instance_->DrawD2MonoUVRotateMask(rect.mX, rect.mY - transform.mShadowOffsetY,
                                                                   0.001f +
-                                                                  rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                                  math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                                  rect.mZ, rect.mWidth, rect.mHeight, mCenterX, mCenterY,
+                                                                  math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, maskUv.x,
                                                                   maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
-                } else if (mMode0E == 3) {
-                    DrawHelper::instance_->DrawD2MonoUVRotateMask(rect.mField00 + transform.mField00, rect.mField04,
+                } else if (mShadowKind == 3) {
+                    DrawHelper::instance_->DrawD2MonoUVRotateMask(rect.mX + transform.mShadowOffsetX, rect.mY,
                                                                   0.001f +
-                                                                  rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                                  math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                                  rect.mZ, rect.mWidth, rect.mHeight, mCenterX, mCenterY,
+                                                                  math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, maskUv.x,
                                                                   maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
-                    DrawHelper::instance_->DrawD2MonoUVRotateMask(rect.mField00, rect.mField04 + transform.mField04,
+                    DrawHelper::instance_->DrawD2MonoUVRotateMask(rect.mX, rect.mY + transform.mShadowOffsetY,
                                                                   0.001f +
-                                                                  rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                                  math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                                  rect.mZ, rect.mWidth, rect.mHeight, mCenterX, mCenterY,
+                                                                  math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, maskUv.x,
                                                                   maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
-                    DrawHelper::instance_->DrawD2MonoUVRotateMask(rect.mField00 - transform.mField00, rect.mField04,
+                    DrawHelper::instance_->DrawD2MonoUVRotateMask(rect.mX - transform.mShadowOffsetX, rect.mY,
                                                                   0.001f +
-                                                                  rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                                  math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                                  rect.mZ, rect.mWidth, rect.mHeight, mCenterX, mCenterY,
+                                                                  math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, maskUv.x,
                                                                   maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
-                    DrawHelper::instance_->DrawD2MonoUVRotateMask(rect.mField00, rect.mField04 - transform.mField04,
+                    DrawHelper::instance_->DrawD2MonoUVRotateMask(rect.mX, rect.mY - transform.mShadowOffsetY,
                                                                   0.001f +
-                                                                  rect.mField10, rect.mField08, rect.mField0C, mCenterX, mCenterY,
-                                                                  math::DegreeToRadian(param.mField00), uv.x, uv.y, uv.z, uv.w, maskUv.x,
+                                                                  rect.mZ, rect.mWidth, rect.mHeight, mCenterX, mCenterY,
+                                                                  math::DegreeToRadian(param.mRotate), uv.x, uv.y, uv.z, uv.w, maskUv.x,
                                                                   maskUv.y, maskUv.z, maskUv.w, shadowArgb, white, &mMask);
-                    DrawHelper::instance_->DrawD2MonoUVRotateMask(rect.mField00 + transform.mField00, rect.mField04 +
-                                                                  transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                                  rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00),
+                    DrawHelper::instance_->DrawD2MonoUVRotateMask(rect.mX + transform.mShadowOffsetX, rect.mY +
+                                                                  transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                                                                  rect.mHeight, mCenterX, mCenterY, math::DegreeToRadian(param.mRotate),
                                                                   uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w,
                                                                   shadowArgb, white, &mMask);
-                    DrawHelper::instance_->DrawD2MonoUVRotateMask(rect.mField00 + transform.mField00, rect.mField04 -
-                                                                  transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                                  rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00),
+                    DrawHelper::instance_->DrawD2MonoUVRotateMask(rect.mX + transform.mShadowOffsetX, rect.mY -
+                                                                  transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                                                                  rect.mHeight, mCenterX, mCenterY, math::DegreeToRadian(param.mRotate),
                                                                   uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w,
                                                                   shadowArgb, white, &mMask);
-                    DrawHelper::instance_->DrawD2MonoUVRotateMask(rect.mField00 - transform.mField00, rect.mField04 -
-                                                                  transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                                  rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00),
+                    DrawHelper::instance_->DrawD2MonoUVRotateMask(rect.mX - transform.mShadowOffsetX, rect.mY -
+                                                                  transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                                                                  rect.mHeight, mCenterX, mCenterY, math::DegreeToRadian(param.mRotate),
                                                                   uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w,
                                                                   shadowArgb, white, &mMask);
-                    DrawHelper::instance_->DrawD2MonoUVRotateMask(rect.mField00 - transform.mField00, rect.mField04 +
-                                                                  transform.mField04, 0.001f + rect.mField10, rect.mField08,
-                                                                  rect.mField0C, mCenterX, mCenterY, math::DegreeToRadian(param.mField00),
+                    DrawHelper::instance_->DrawD2MonoUVRotateMask(rect.mX - transform.mShadowOffsetX, rect.mY +
+                                                                  transform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                                                                  rect.mHeight, mCenterX, mCenterY, math::DegreeToRadian(param.mRotate),
                                                                   uv.x, uv.y, uv.z, uv.w, maskUv.x, maskUv.y, maskUv.z, maskUv.w,
                                                                   shadowArgb, white, &mMask);
                 }
@@ -622,7 +622,7 @@ int D2A_Texture::IsLoading() {
     if (mTexture.IsLoading() != 0) {
         return 1;
     }
-    if ((mField10 & 8) == 8) {
+    if ((mFlags & 8) == 8) {
         if (mMask.IsLoading() != 0) {
             return 1;
         }

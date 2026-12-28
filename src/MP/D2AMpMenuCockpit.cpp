@@ -149,21 +149,21 @@ void D2AMpMenuCockpit::PlacePoints() {
 }
 
 void D2AMpMenuCockpit::Draw() {
-    mReadyGo->SetFlag4();
-    mPoint->SetFlag4();
+    mReadyGo->Freeze();
+    mPoint->Freeze();
     for (int i = 0; i < PLAYER_NUM; i++) {
-        mCrown[i]->SetFlag4();
-        mName[i]->SetFlag4();
+        mCrown[i]->Freeze();
+        mName[i]->Freeze();
     }
     switch (mState) {
     case STATE_START:
-        mReadyGo->ClearFlag4();
-        mPoint->ClearFlag4();
+        mReadyGo->Melt();
+        mPoint->Melt();
         PlacePoints();
         UpdateNames();
         break;
     case STATE_PLAY:
-        mPoint->ClearFlag4();
+        mPoint->Melt();
         PlacePoints();
         UpdateNames();
         break;
@@ -212,7 +212,7 @@ void D2AMpMenuCockpit::UpdateNames() {
                 screen.y < 50.0f + atn::GraphicsDevice::instance_->GetHeight()) {
                 mCrown[i]->SetVColor("col0002(1)", place == 1 ? 0xFFE59E36 : 0xFF969696);
                 mCrown[i]->SetVColor("col0003(1)", place == 1 ? 0xFFE59E36 : 0xFFCCCCCC);
-                mCrown[i]->ClearFlag4();
+                mCrown[i]->Melt();
                 mCrown[i]->GetVars().SetVariablePos("BasePos", screen.x - 12.0f, 0);
                 mCrown[i]->GetVars().SetVariablePos("BasePos", screen.y - 24.0f, 1);
             }
@@ -232,7 +232,7 @@ void D2AMpMenuCockpit::UpdateNames() {
                 if (0.0f <= screen.z && screen.z <= 1.0f && -50.0f <= screen.x &&
                     screen.x < 50.0f + atn::GraphicsDevice::instance_->GetWidth() && -50.0f <= screen.y &&
                     screen.y < 50.0f + atn::GraphicsDevice::instance_->GetHeight()) {
-                    mName[i]->ClearFlag4();
+                    mName[i]->Melt();
                     mName[i]->GetVars().SetVariablePos("basePoint", screen.x, 0);
                     mName[i]->GetVars().SetVariablePos("basePoint", screen.y, 1);
                     mName[i]->GetVars().SetVariableString(
@@ -313,7 +313,7 @@ void D2AMpMenuCockpit::ShowNotice(int no) {
     if (GameUI::instance_ != 0 && GameUI::instance_->mBattleNoticeType >= 0) {
         return;
     }
-    mPopup->ClearFlag4();
+    mPopup->Melt();
     mPopup->SetTimer(0.0f);
     if (0 <= no && no < 7) {
         mPopup->GetVars().SetVariableString("message", gMpText->GetText(sNoticeTexts[no]));
@@ -332,7 +332,7 @@ void D2AMpMenuCockpit::SkipNotices() {
 }
 
 void D2AMpMenuCockpit::End() {
-    mLayouts.SetFlag4();
+    mLayouts.Freeze();
     mState = STATE_END;
 }
 

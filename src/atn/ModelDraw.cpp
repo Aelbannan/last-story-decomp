@@ -720,8 +720,8 @@ void DrawMeshCommand(const DeferredMeshCommand* command, float distance) {
     const Matrix3x4* matrices = command->mMatrices;
     const Shader* shader = material->GetShader();
     RenderManager::instance_->SetScene(scene);
-    if (command->mSwapParamPack.mFunc0 != 0) {
-        command->mSwapParamPack.mFunc0(command->mSwapParamPack.mInstance, command->mSwapParamPack.mModel);
+    if (command->mSwapParamPack.mBeginFunc != 0) {
+        command->mSwapParamPack.mBeginFunc(command->mSwapParamPack.mInstance, command->mSwapParamPack.mModel);
     }
     if (gIsDepthOnly) {
         SetShadowMaterial(mesh, material, shader, (flags & 0x40) != 0, distance);
@@ -782,8 +782,8 @@ void DrawMeshCommand(const DeferredMeshCommand* command, float distance) {
             GXCallDisplayList(subMesh->mDisplayList->mData, subMesh->mDisplayList->mSize);
         }
     }
-    if (command->mSwapParamPack.mFunc1 != 0) {
-        command->mSwapParamPack.mFunc1(command->mSwapParamPack.mInstance, command->mSwapParamPack.mModel);
+    if (command->mSwapParamPack.mEndFunc != 0) {
+        command->mSwapParamPack.mEndFunc(command->mSwapParamPack.mInstance, command->mSwapParamPack.mModel);
     }
     sShadowAlphaTest = 0;
 }

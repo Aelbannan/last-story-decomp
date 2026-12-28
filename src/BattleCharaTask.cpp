@@ -306,12 +306,12 @@ void BattleCharaTask::LoopExecuteChara() {
         }
         if (mRemote) {
             if (mActionMode == ACTION_MODE_DEAD) {
-                vfunc58();
+                ControlDeadNpc();
             }
         } else if (mMainArms != 0) {
             ExecNextAction();
         } else if (mActionMode == ACTION_MODE_DEAD) {
-            vfunc58();
+            ControlDeadNpc();
         } else {
             ControlAction();
         }
@@ -2077,12 +2077,12 @@ void BattleCharaTask::ExecNextAction() {
         break;
     case ACTION_MODE_DEAD:
         if (gManager2 == 0) {
-            vfunc58();
+            ControlDeadNpc();
         } else if (mType == TYPE_FRIEND && PlayerManager::instance_ != 0 &&
                    PlayerManager::instance_->GetCharaTop() == this) {
             ControlDead();
         } else {
-            vfunc58();
+            ControlDeadNpc();
         }
         break;
     case ACTION_MODE_STONE:
@@ -2137,7 +2137,7 @@ void BattleCharaTask::ControlDead() {
 }
 
 // 0x800EACEC
-void BattleCharaTask::vfunc58() {
+void BattleCharaTask::ControlDeadNpc() {
     if (!IsControlEnd()) {
         ControlAction();
         mReviveTime = 0;

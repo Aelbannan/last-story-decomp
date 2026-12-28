@@ -131,12 +131,12 @@ int LandMine::ScriptTrigger(ScriptParam* param) {
     switch (mState) {
     case 1:
     case 3:
-        if (mHasModel != 0 && mWaitEfp.mField00 != 0 && atn::EffectManager::instance_ != 0) {
+        if (mHasModel != 0 && mWaitEfp.mData != 0 && atn::EffectManager::instance_ != 0) {
             atn::EffectManager::instance_->GroupClear(this, 0, 1);
         }
         break;
     case 2:
-        if (mHasModel != 0 && mWaitEfp.mField00 != 0 && atn::EffectManager::instance_ != 0) {
+        if (mHasModel != 0 && mWaitEfp.mData != 0 && atn::EffectManager::instance_ != 0) {
             atn::EffectManager::instance_->GroupClear(this, 0, 1);
             atn::EffectManager::instance_->mDirector.mKind = 1;
             atn::eff::nbEffGroup(this, 0);

@@ -45,8 +45,8 @@ static inline const LevelEntry* FindLevelEntry(int charaId) {
     return 0;
 }
 
-static inline bool IsMode0Or1() {
-    return gManager2 != 0 && (gManager2->mMode540 == 0 || gManager2->mMode540 == 1);
+static inline bool IsMpVersusMode() {
+    return gManager2 != 0 && (gManager2->mGameMode == 0 || gManager2->mGameMode == 1);
 }
 
 // 0x8012AE50
@@ -178,7 +178,7 @@ void CharaStatus::CalcBaseParam() {
     } else if (arms != 0) {
         AddParam(&mBaseParam, arms->mParam);
     }
-    if (!IsMode0Or1()) {
+    if (!IsMpVersusMode()) {
         for (int i = 0; i < 5; i++) {
             const Protector* equipment = mOwner->mProtectorParts[i];
             if (equipment != 0) {
@@ -186,31 +186,31 @@ void CharaStatus::CalcBaseParam() {
             }
         }
     }
-    float add8C = 0.0f;
-    float add08 = 0.0f;
-    float add00 = 0.0f;
-    float add04 = 0.0f;
-    float add0C = 0.0f;
-    add8C += 0.005f * GetBuffNum(2);
-    add08 += mBaseParam.mDef * CalcBuffSPTotal(28, -1) / 100.0f;
-    add08 += mBaseParam.mDef * CalcBuffSPTotal(29, -1) / 100.0f;
-    add08 += mBaseParam.mDef * CalcBuffSPTotal(36, -1) / 100.0f;
-    add0C += mBaseParam.mMDef * CalcBuffSPTotal(30, -1) / 100.0f;
-    add0C += mBaseParam.mMDef * CalcBuffSPTotal(31, -1) / 100.0f;
-    add0C += mBaseParam.mMDef * CalcBuffSPTotal(36, -1) / 100.0f;
-    add00 += mBaseParam.mAtk * CalcBuffSPTotal(32, -1) / 100.0f;
-    add00 += mBaseParam.mAtk * CalcBuffSPTotal(33, -1) / 100.0f;
-    add04 += mBaseParam.mMAtk * CalcBuffSPTotal(32, -1) / 100.0f;
-    add04 += mBaseParam.mMAtk * CalcBuffSPTotal(33, -1) / 100.0f;
+    float addHPRecovery = 0.0f;
+    float addDef = 0.0f;
+    float addAtk = 0.0f;
+    float addMAtk = 0.0f;
+    float addMDef = 0.0f;
+    addHPRecovery += 0.005f * GetBuffNum(2);
+    addDef += mBaseParam.mDef * CalcBuffSPTotal(28, -1) / 100.0f;
+    addDef += mBaseParam.mDef * CalcBuffSPTotal(29, -1) / 100.0f;
+    addDef += mBaseParam.mDef * CalcBuffSPTotal(36, -1) / 100.0f;
+    addMDef += mBaseParam.mMDef * CalcBuffSPTotal(30, -1) / 100.0f;
+    addMDef += mBaseParam.mMDef * CalcBuffSPTotal(31, -1) / 100.0f;
+    addMDef += mBaseParam.mMDef * CalcBuffSPTotal(36, -1) / 100.0f;
+    addAtk += mBaseParam.mAtk * CalcBuffSPTotal(32, -1) / 100.0f;
+    addAtk += mBaseParam.mAtk * CalcBuffSPTotal(33, -1) / 100.0f;
+    addMAtk += mBaseParam.mMAtk * CalcBuffSPTotal(32, -1) / 100.0f;
+    addMAtk += mBaseParam.mMAtk * CalcBuffSPTotal(33, -1) / 100.0f;
     float rate = 1.0f - GetHPRate();
     rate *= rate;
-    add00 += mBaseParam.mAtk * rate * GetBuffNum(39);
+    addAtk += mBaseParam.mAtk * rate * GetBuffNum(39);
     mBaseParam.mMaxHP += (int)(mBaseParam.mMaxHP * CalcBuffSPTotal(58, -1) / 100.0f);
-    mBaseParam.mHPRecovery += add8C;
-    mBaseParam.mDef = MAX(mBaseParam.mDef + add08, 1.0f);
-    mBaseParam.mAtk = MAX(mBaseParam.mAtk + add00, 1.0f);
-    mBaseParam.mMDef = MAX(mBaseParam.mMDef + add0C, 1.0f);
-    mBaseParam.mMAtk = MAX(mBaseParam.mMAtk + add04, 1.0f);
+    mBaseParam.mHPRecovery += addHPRecovery;
+    mBaseParam.mDef = MAX(mBaseParam.mDef + addDef, 1.0f);
+    mBaseParam.mAtk = MAX(mBaseParam.mAtk + addAtk, 1.0f);
+    mBaseParam.mMDef = MAX(mBaseParam.mMDef + addMDef, 1.0f);
+    mBaseParam.mMAtk = MAX(mBaseParam.mMAtk + addMAtk, 1.0f);
     if (mOwner->mType != CharaTask::TYPE_ENEMY) {
         mBaseParam.mMaxHP = MIN(mBaseParam.mMaxHP, 99999);
         mBaseParam.mDef = MIN(mBaseParam.mDef, 9999.0f);
@@ -1735,7 +1735,7 @@ CharaParamBase CharaStatus::CalcEquipParam(int playerType, int kind0, int slot0,
         }
         AddParam(&param, GetArmsParam(0, weapon));
     }
-    if (!IsMode0Or1()) {
+    if (!IsMpVersusMode()) {
         for (int i = 0; i < 4; i++) {
             int armor = equipment.mArmor[i].mNumber;
             if (kind0 == 2 && slot0 == i) {
@@ -1747,11 +1747,11 @@ CharaParamBase CharaStatus::CalcEquipParam(int playerType, int kind0, int slot0,
             AddParam(&param, db::GetEquipParam(i, armor));
         }
     }
-    float rate84 = 0.0f;
-    float rate08 = 0.0f;
-    float rate00 = 0.0f;
-    float rate0C = 0.0f;
-    float rate04 = 0.0f;
+    float maxHPRate = 0.0f;
+    float defRate = 0.0f;
+    float atkRate = 0.0f;
+    float mDefRate = 0.0f;
+    float mAtkRate = 0.0f;
     for (int i = 0; i < 2; i++) {
         if (i == 1 && playerType != 3) {
             break;
@@ -1768,8 +1768,8 @@ CharaParamBase CharaStatus::CalcEquipParam(int playerType, int kind0, int slot0,
             for (int j = 0; j < 2; j++) {
                 const db::wp::SP& sp = arms->mSPs[j];
                 if (sp.mType == 32 && sp.mCondition == 1) {
-                    rate00 += 0.01f * sp.mValue;
-                    rate04 += 0.01f * sp.mValue;
+                    atkRate += 0.01f * sp.mValue;
+                    mAtkRate += 0.01f * sp.mValue;
                 }
             }
         }
@@ -1787,25 +1787,25 @@ CharaParamBase CharaStatus::CalcEquipParam(int playerType, int kind0, int slot0,
             for (int j = 0; j < 2; j++) {
                 const db::wp::SP& sp = equip->mSPs[j];
                 if (sp.mType == 36 && sp.mCondition == 1) {
-                    rate08 += 0.01f * sp.mValue;
-                    rate0C += 0.01f * sp.mValue;
+                    defRate += 0.01f * sp.mValue;
+                    mDefRate += 0.01f * sp.mValue;
                 }
                 if (sp.mType == 58 && sp.mCondition == 1) {
-                    rate84 += 0.01f * sp.mValue;
+                    maxHPRate += 0.01f * sp.mValue;
                 }
             }
         }
     }
-    rate08 *= param.mDef;
-    rate0C *= param.mMDef;
-    rate00 *= param.mAtk;
-    rate04 *= param.mMAtk;
-    param.mMaxHP += (int)(param.mMaxHP * rate84);
+    defRate *= param.mDef;
+    mDefRate *= param.mMDef;
+    atkRate *= param.mAtk;
+    mAtkRate *= param.mMAtk;
+    param.mMaxHP += (int)(param.mMaxHP * maxHPRate);
     param.mMaxHP = MIN(MAX(param.mMaxHP, 1), 99999);
-    param.mDef = MIN(MAX(param.mDef + rate08, 1.0f), 9999.0f);
-    param.mAtk = MIN(MAX(param.mAtk + rate00, 1.0f), 9999.0f);
-    param.mMDef = MIN(MAX(param.mMDef + rate0C, 1.0f), 9999.0f);
-    param.mMAtk = MIN(MAX(param.mMAtk + rate04, 1.0f), 9999.0f);
+    param.mDef = MIN(MAX(param.mDef + defRate, 1.0f), 9999.0f);
+    param.mAtk = MIN(MAX(param.mAtk + atkRate, 1.0f), 9999.0f);
+    param.mMDef = MIN(MAX(param.mMDef + mDefRate, 1.0f), 9999.0f);
+    param.mMAtk = MIN(MAX(param.mMAtk + mAtkRate, 1.0f), 9999.0f);
     param.mAgi = MIN(MAX(param.mAgi, 1.0f), 9999.0f);
     // These six have been limited above already.
     param.mMaxHP = MIN(param.mMaxHP, 99999);

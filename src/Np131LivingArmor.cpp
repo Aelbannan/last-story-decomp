@@ -124,11 +124,11 @@ void Np131LivingArmor::LoopExecute() {
                 mExplodeState = 2;
             }
         } else if (mExplodeState == 2) {
-            vfunc58();
+            ControlDeadNpc();
             Update();
             UpdateStatus();
         } else if (!IsControlEnd()) {
-            vfunc58();
+            ControlDeadNpc();
             Update();
             UpdateStatus();
         } else {

@@ -18,19 +18,19 @@ class Task;
 // shapes below and of ColliResult; all are assigned by elimination.
 struct ColliAttribute {
     ColliAttribute() {
-        mField00 = 0;
-        mField04 = 0;
-        mField08 = 0;
+        mId = 0;
+        mFlags = 0;
+        mColor = 0;
         memset(mField0C, 0, sizeof(mField0C));
     }
 
-    unsigned int GetAttributeId() const { return mField00; }  // inlined in 0x80140588
-    unsigned int GetFlags() const { return mField04; }        // inlined in 0x8004D388
+    unsigned int GetAttributeId() const { return mId; }       // inlined in 0x80140588
+    unsigned int GetFlags() const { return mFlags; }          // inlined in 0x8004D388
 
-    unsigned int mField00;      // +0x00, attribute id, compared without a sign at 0x80320F58
-    unsigned int mField04;      // +0x04, bit flags, compared without a sign (0x8004F288)
-    unsigned int mField08;      // +0x08
-    unsigned int mField0C[5];   // +0x0C, words (0x8043F694)
+    unsigned int mId;           // +0x00, compared without a sign at 0x80320F58
+    unsigned int mFlags;        // +0x04, bit flags, compared without a sign (0x8004F288)
+    unsigned int mColor;        // +0x08, of the edges in the debug drawing (0x80059264)
+    unsigned int mField0C[5];   // +0x0C, words (0x8043F694), never read
 };
 
 struct ColliPoint {
@@ -114,13 +114,13 @@ public:
     void SetFlags(unsigned int flags) { mFlags |= flags; }
     Task* GetOwner() const { return mOwner; }              // 0x801A0400
     void SetOwner(Task* owner) { mOwner = owner; }
-    int GetAttribute() const { return mData.mField04; }    // inlined in 0x8004CD5C, name descriptive
+    int GetAttribute() const { return mData.mFlags; }      // inlined in 0x8004CD5C, name descriptive
     void ClearGridPos() {  // inlined in 0x8004D124, name descriptive
         mGridX = -1;
         mGridY = -1;
         mGridZ = -1;
     }
-    void SetAttribute(int attribute) { mData.mField04 = attribute; }
+    void SetAttribute(int attribute) { mData.mFlags = attribute; }
     void SetFlag(unsigned int flag, int on) {  // inlined at 0x80395C80, name descriptive
         if (on != 0) {
             mFlags |= flag;
@@ -128,7 +128,7 @@ public:
             mFlags &= ~flag;
         }
     }
-    void SetAttributeId(unsigned int id) { mData.mField00 = id; }  // inlined at 0x80395C70, name descriptive
+    void SetAttributeId(unsigned int id) { mData.mId = id; }       // inlined at 0x80395C70, name descriptive
     void ClearFlags(unsigned int flags) { mFlags &= ~flags; }
     void SetEnable(int enable) {  // 0x80338CDC, the name is descriptive
         if (enable) {

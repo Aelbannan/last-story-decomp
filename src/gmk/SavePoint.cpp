@@ -66,7 +66,7 @@ void SavePoint::LoopExecute() {
     if (Config::instance_->mNoSave != 0) {
         return;
     }
-    int prev33C = mIsEnabled;
+    int prevEnabled = mIsEnabled;
     mIsEnabled = 1;
     if (mPoint != 0 && mPoint->mEnable == 0) {
         mIsEnabled = 0;
@@ -88,11 +88,11 @@ void SavePoint::LoopExecute() {
         }
         return;
     }
-    if (prev33C == 0) {
-        int prev32C = mIsClosedByBattle;
+    if (prevEnabled == 0) {
+        int prevClosedByBattle = mIsClosedByBattle;
         ScriptParam param(mState);
         ScriptTrigger(&param);
-        mIsClosedByBattle = prev32C;
+        mIsClosedByBattle = prevClosedByBattle;
     }
     if (mState >= 0 && mState <= 2) {
         if (GameTask::instance_ != 0 && mIsClosedByBattle != 0) {

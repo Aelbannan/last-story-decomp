@@ -41,7 +41,7 @@ public:
     virtual ~HomingBullet() {}                       // slot 0 0x800F1EE0
     virtual void End(int record, int unused);        // slot 1 0x8044187C
     virtual void Execute();                          // slot 2 0x80441918
-    virtual void vfunc3(const atn::Matrix3x4* matrix);  // slot 3 0x80441E54, sets mMatrix
+    virtual void Move(const atn::Matrix3x4* matrix);    // slot 3 0x80441E54, sets mMatrix
     virtual void ClearUsed();                        // slot 4 0x80441E88
     virtual int HitChara(CharaTask* chara, const atn::Vector3& position);  // slot 5 0x80441F24
     virtual void Reflect(CharaTask* chara, const atn::Vector3& position, atn::Vector3 direction);  // slot 6 0x80442A9C

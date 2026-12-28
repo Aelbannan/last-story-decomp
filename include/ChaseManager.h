@@ -42,7 +42,7 @@ public:
     void SetTarget(int pointId);                            // 0x80183618
     void SetDirectionDraw(int enable);                      // 0x80183774
     PlayerTask* GetTargetPlayer(const atn::Vector3& position);  // 0x80183860
-    void SetState3();                                       // 0x80183930
+    void Pause();                                           // 0x80183930, name descriptive
     void Restart();                                         // 0x80183948
 
     // The names of these are descriptive, the values are read by ChaserGuard and ChaserNpc.

@@ -2437,7 +2437,7 @@ int GameScene::CountLookTargets() const {
     if (EnemyManager::instance_ != 0) {
         for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
             if (enemy->IsLiving() && !enemy->IsUntargetable()) {
-                result += enemy->vfunc59();
+                result += enemy->IsLookTarget();
             }
         }
     }
@@ -2465,7 +2465,7 @@ int GameScene::CountSeekTargets() const {
     if (EnemyManager::instance_ != 0) {
         for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
             if (enemy->IsLiving() && !enemy->IsUntargetable()) {
-                result += enemy->vfunc59();
+                result += enemy->IsLookTarget();
             }
         }
     }

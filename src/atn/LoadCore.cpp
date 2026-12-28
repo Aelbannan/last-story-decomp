@@ -9,7 +9,7 @@
 
 namespace atn {
 
-LoadCore::LoadCore(const char* name) : mState(1), mFlag05(0) {
+LoadCore::LoadCore(const char* name) : mState(1), mReadSkipped(0) {
     if (name != mName) {
         unsigned int len = strlen(name);
         len++;

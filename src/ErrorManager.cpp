@@ -790,11 +790,11 @@ void ErrorManager::UpdateCursor() {
     } else {
         rect = mChoiceLayout->GetRect("cursor_point1");
     }
-    mCursorLayout->mData.mVars.SetVariablePos("cursor_pos", rect.mField00, 0);
-    mCursorLayout->mData.mVars.SetVariablePos("cursor_pos", rect.mField04, 1);
-    mCursorLayout->mData.mVars.SetVariablePos("cursor_pos", rect.mField10, 4);
-    mCursorLayout->mData.mVars.SetVariableFloat("wRate", rect.mField08);
-    mCursorLayout->mData.mVars.SetVariableFloat("hRate", rect.mField0C);
+    mCursorLayout->mData.mVars.SetVariablePos("cursor_pos", rect.mX, 0);
+    mCursorLayout->mData.mVars.SetVariablePos("cursor_pos", rect.mY, 1);
+    mCursorLayout->mData.mVars.SetVariablePos("cursor_pos", rect.mZ, 4);
+    mCursorLayout->mData.mVars.SetVariableFloat("wRate", rect.mWidth);
+    mCursorLayout->mData.mVars.SetVariableFloat("hRate", rect.mHeight);
 
     atn::Pad* pad = atn::Pad::instance_;
     if (pad == 0) {

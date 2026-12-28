@@ -174,13 +174,13 @@ void SoftKeyboard::ShowText() {
 void SoftKeyboard::LoopExecute() {
     switch (mState) {
     case STATE_CLOSED:
-        mLogo->SetFlag4();
-        mBase->SetFlag4();
+        mLogo->Freeze();
+        mBase->Freeze();
         for (int i = 0; i < KEY_NUM; i++) {
-            mKey[i]->SetFlag4();
+            mKey[i]->Freeze();
         }
         for (int i = 0; i < FUNCTION_KEY_NUM; i++) {
-            mFunctionKey[i]->SetFlag4();
+            mFunctionKey[i]->Freeze();
         }
         break;
     case STATE_OPEN:
@@ -189,15 +189,15 @@ void SoftKeyboard::LoopExecute() {
         mKeyboard.Start();
         atn::D2A_Task::Play(mLogo, 1.0f, 0);
         atn::D2A_Task::Play(mBase, 1.0f, 0);
-        mLogo->ClearFlag4();
-        mBase->ClearFlag4();
+        mLogo->Melt();
+        mBase->Melt();
         for (int i = 0; i < KEY_NUM; i++) {
             atn::D2A_Task::Play(mKey[i], 1.0f, 0);
-            mKey[i]->ClearFlag4();
+            mKey[i]->Melt();
         }
         for (int i = 0; i < FUNCTION_KEY_NUM; i++) {
             atn::D2A_Task::Play(mFunctionKey[i], 1.0f, 0);
-            mFunctionKey[i]->ClearFlag4();
+            mFunctionKey[i]->Melt();
         }
         break;
     case STATE_INPUT:

@@ -67,7 +67,7 @@ private:
     int mSkipExecute;                               // +0x64, skips one LoopExecute
     int mCursor;                                    // +0x68
     int mValues[ITEM_COUNT];                        // +0x6C
-    int mMode;                                      // +0x78, copy of Manager2::mMode540
+    int mMode;                                      // +0x78, copy of Manager2::mGameMode
     atn::D2A_TaskGroup<atn::D2A_Task*, 8> mLayouts;  // +0x7C
 };
 

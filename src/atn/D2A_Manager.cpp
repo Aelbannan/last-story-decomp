@@ -213,7 +213,7 @@ bool D2A_Manager::Query() {
     if (ret) {
         for (int i = 0; i < 10; i++) {
             mLayouts[i]->SetTaskPause(0);
-            mLayouts[i]->SetFlag4();
+            mLayouts[i]->Freeze();
         }
     }
     return ret;
@@ -244,12 +244,12 @@ void D2A_Manager::DrawIcon(int iconId, const D2ARect* rect, float alpha) {
         layoutIdx = 9;
     }
     if (0 <= iconId && iconId < 96 && 0 <= layoutIdx && layoutIdx < 10 && mLayouts[layoutIdx] != 0) {
-        mLayouts[layoutIdx]->GetVars().SetVariablePos("BasePos", rect->mField00, 0);
+        mLayouts[layoutIdx]->GetVars().SetVariablePos("BasePos", rect->mX, 0);
         mLayouts[layoutIdx]->GetVars().SetVariablePos(
-            "BasePos", rect->mField04 - rect->mField0C * sInlineIcons[iconId].mOffsetY, 1);
-        mLayouts[layoutIdx]->GetVars().SetVariablePos("BasePos", rect->mField08 * sInlineIcons[iconId].mScaleX, 2);
-        mLayouts[layoutIdx]->GetVars().SetVariablePos("BasePos", rect->mField0C * sInlineIcons[iconId].mScaleY, 3);
-        mLayouts[layoutIdx]->GetVars().SetVariablePos("BasePos", rect->mField10, 4);
+            "BasePos", rect->mY - rect->mHeight * sInlineIcons[iconId].mOffsetY, 1);
+        mLayouts[layoutIdx]->GetVars().SetVariablePos("BasePos", rect->mWidth * sInlineIcons[iconId].mScaleX, 2);
+        mLayouts[layoutIdx]->GetVars().SetVariablePos("BasePos", rect->mHeight * sInlineIcons[iconId].mScaleY, 3);
+        mLayouts[layoutIdx]->GetVars().SetVariablePos("BasePos", rect->mZ, 4);
         mLayouts[layoutIdx]->GetVars().SetVariableColor("BaseCol", alpha, 0);
         mLayouts[layoutIdx]->GetVars().SetVariableFloat("BaseRot", sInlineIcons[iconId].mRot);
         if (!Pad::GetInstance()->IsClassicController(Pad::PORT_0)) {

@@ -74,7 +74,7 @@ public:
     virtual void VFunc24();                            // slot 24, 0x801CD644
     virtual void RefreshPage();                        // slot 25, 0x801CE144, name descriptive
     virtual void VFunc26() {}                          // slot 26, 0x801CFC48
-    virtual void VFunc27(int slot, int boardKind);      // slot 27, 0x801CE634
+    virtual void SetBoard(int slot, int boardKind);     // slot 27, 0x801CE634, name descriptive
 
     void UpdateCharas();               // 0x801CD648, name descriptive: moves and turns the characters
     void SetListPositions(ListLayout* anime);  // 0x801CDA00, name descriptive: places a list, its items and its scroll bar

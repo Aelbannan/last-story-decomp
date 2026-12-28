@@ -25,9 +25,9 @@ GimmickManager::GimmickManager(atn::Task* parent)
     : atn::Task(parent),
       mHead(0),
       mCount(0),
-      mSeTableArg0(2),
-      mSeTableArg1(0),
-      mSeTableArg2(0),
+      mSeTableMapType(2),
+      mSeTableMapId(0),
+      mSeTableMapSubId(0),
       mLoadSeTableTask(0),
       mSeTableLoading(0),
       mState(0) {
@@ -45,9 +45,9 @@ bool GimmickManager::Query() {
         mState = 1;
         mSavePoint = gmk::SavePoint::SetTask(this, 63000, -1);
         mSavePoint->SetTaskPause(1);
-        GimmickCommon* task80 = mSavePoint;
+        GimmickCommon* savePoint = mSavePoint;
         if (mHead != 0) {
-            if (mHead == task80) {
+            if (mHead == savePoint) {
                 GimmickCommon* next = mHead->mNext;
                 if (next != 0) {
                     mHead = next;
@@ -55,14 +55,14 @@ bool GimmickManager::Query() {
                     mHead = 0;
                 }
             } else {
-                mHead->RemoveFromList(task80);
+                mHead->RemoveFromList(savePoint);
             }
         }
         mDropItem = gmk::DropItem::SetTask(this, 18000, -1);
         mDropItem->SetTaskPause(1);
-        GimmickCommon* task84 = mDropItem;
+        GimmickCommon* dropItem = mDropItem;
         if (mHead != 0) {
-            if (mHead == task84) {
+            if (mHead == dropItem) {
                 GimmickCommon* next = mHead->mNext;
                 if (next != 0) {
                     mHead = next;
@@ -70,7 +70,7 @@ bool GimmickManager::Query() {
                     mHead = 0;
                 }
             } else {
-                mHead->RemoveFromList(task84);
+                mHead->RemoveFromList(dropItem);
             }
         }
     } else if (IsChildTaskAllQueried() != 0) {
@@ -164,7 +164,7 @@ static inline bool MakeSeTableFileName(char* fileName, int mapType, int mapId, i
 }
 
 void GimmickManager::LoadSeTable(int mapType, int mapId, int mapSubId) {
-    if (mSeTableArg0 == mapType && mSeTableArg1 == mapId && mSeTableArg2 == mapSubId) {
+    if (mSeTableMapType == mapType && mSeTableMapId == mapId && mSeTableMapSubId == mapSubId) {
         return;
     }
     char fileName[256];
@@ -174,9 +174,9 @@ void GimmickManager::LoadSeTable(int mapType, int mapId, int mapSubId) {
             mSeTableLoading = 0;
             mLoadSeTableTask = LoadSeTableTask::SetTask(
                 this, fileName, boost::bind(&GimmickManager::AddSeTable, this, _1));
-            mSeTableArg0 = mapType;
-            mSeTableArg1 = mapId;
-            mSeTableArg2 = mapSubId;
+            mSeTableMapType = mapType;
+            mSeTableMapId = mapId;
+            mSeTableMapSubId = mapSubId;
             mSeTableLoading = 1;
         }
     }

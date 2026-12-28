@@ -118,7 +118,7 @@ LastCocoonEgg::LastCocoonEgg(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mTarget(0), mActionState(0), mActionTimer(0), mUnk14C4(0), mFloatTimer(0),
       mIsFloating(1), mModelScale(1.0f), mScaleSpeed(0.05f), mLightPhase(0.0f), mLightSpeed(1.0f), mLightOn(0),
       mCatchState(0), mIvyModel(0, 0x23A), mLastCaughtChara(0), mLastCaughtTimer(0), mIvyGoalPosition(0.0f, 0.0f, 0.0f),
-      mAction6Count(2), mShieldBroken(0), mUnk1984(0), mScreenEffectIndex(0), mScreenEffectRate(0.1f), mDebugDisp(0),
+      mExplosionCount(2), mShieldBroken(0), mUnk1984(0), mScreenEffectIndex(0), mScreenEffectRate(0.1f), mDebugDisp(0),
       mThrowPower(40.0f), mGrowScaling(1) {
     mBoss = 1;
     GetStatus()->mBaseParam.SetParamFlag(CharaParamBase::FLAG_NO_GUARD_MOTION);
@@ -264,10 +264,10 @@ void LastCocoonEgg::LoopExecute() {
             CatchChara(mTarget);
         }
         if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'K')) {
-            StartAction6(mTarget);
+            StartExplosion(mTarget);
         }
         if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'N')) {
-            StartAction7();
+            StartShootAll();
         }
     }
     mActionTimer++;
@@ -285,19 +285,19 @@ void LastCocoonEgg::LoopExecute() {
             StartShieldEffect();
         }
         if (mShieldBroken == 0 && mStatus.GetHPRate() >= 1.0f) {
-            StartAction8();
+            StartShieldBreak();
         }
         mLightOn = 1;
         if (mTarget != 0) {
             switch (mActionMode) {
-                case 6:
-                    UpdateAction6();
+                case ACTION_MODE_EXPLOSION:
+                    UpdateExplosion();
                     break;
-                case 7:
-                    UpdateAction7();
+                case ACTION_MODE_SHOOT_ALL:
+                    UpdateShootAll();
                     break;
-                case 8:
-                    UpdateAction8();
+                case ACTION_MODE_SHIELD_BREAK:
+                    UpdateShieldBreak();
                     break;
                 default:
                     UpdateDefaultAction();
@@ -309,16 +309,16 @@ void LastCocoonEgg::LoopExecute() {
         }
         switch (mCatchState) {
             case 1:
-                UpdateCatch1();
+                UpdateCatchStart();
                 break;
             case 2:
-                UpdateCatch2();
+                UpdateCatchHold();
                 break;
             case 3:
-                UpdateCatch3();
+                UpdateCatchThrow();
                 break;
             default:
-                if (mActionMode != 8) {
+                if (mActionMode != ACTION_MODE_SHIELD_BREAK) {
                     if (mLastCaughtTimer > 0) {
                         mLastCaughtTimer--;
                         if (mLastCaughtTimer == 0) {
@@ -337,7 +337,7 @@ void LastCocoonEgg::LoopExecute() {
                 }
                 break;
         }
-        if (mActionMode != 8) {
+        if (mActionMode != ACTION_MODE_SHIELD_BREAK) {
             mModelScale = 1.0f + mStatus.GetHPRate();
             mModelScale = floorf(2.0f * mModelScale) / 2.0f;
         }
@@ -392,7 +392,7 @@ void LastCocoonEgg::DamagedSub(AttackInfo& info) {
     }
     mShieldHitsLeft--;
     if (mShieldHitsLeft < 0) {
-        StartAction8();
+        StartShieldBreak();
         atn::Vector3 position = GetDamageSphere(0)->mPosition;
         position += atn::Vector3(0.0f, 15.0f, 0.0f);
         gPopupTask->AddPopup(0, L"Shield Break!!", position, 0, 0, 1, 0, 0, 0, 1, -1, -1);
@@ -458,7 +458,7 @@ void LastCocoonEgg::UpdateLightColor() {
     if (material != 0) {
         atn::Color color(0.0f, 0.0f, 0.0f, 1.0f);
         if (mLightOn != 0) {
-            if (mActionMode == 8) {
+            if (mActionMode == ACTION_MODE_SHIELD_BREAK) {
                 atn::Color current = atn::Color(material->GetMatColor());
                 color = Lerp(current, atn::Color(1.0f, 1.0f, 1.0f, 1.0f), 0.1f);
             } else {
@@ -579,12 +579,12 @@ void LastCocoonEgg::SelectTarget() {
 
 void LastCocoonEgg::StartNextAction() {
     if (mActionTimer > 45) {
-        if (mAction6Count < 2) {
-            mAction6Count++;
-            StartAction6(mTarget);
+        if (mExplosionCount < 2) {
+            mExplosionCount++;
+            StartExplosion(mTarget);
         } else {
-            mAction6Count = 0;
-            StartAction7();
+            mExplosionCount = 0;
+            StartShootAll();
         }
     }
 }
@@ -605,7 +605,7 @@ void LastCocoonEgg::UpdateDefaultAction() {
     }
 }
 
-void LastCocoonEgg::UpdateAction6() {
+void LastCocoonEgg::UpdateExplosion() {
     if (mActionState == 0) {
         if (mActionTimer > 20) {
             mActionTimer = 0;
@@ -622,7 +622,7 @@ void LastCocoonEgg::UpdateAction6() {
     }
 }
 
-void LastCocoonEgg::UpdateAction7() {
+void LastCocoonEgg::UpdateShootAll() {
     if (mActionState == 0) {
         if (mActionTimer < 60) {
             mLightSpeed = 9.0f * (mActionTimer / 60.0f) + 1.0f;
@@ -686,7 +686,7 @@ void LastCocoonEgg::UpdateAction7() {
     }
 }
 
-void LastCocoonEgg::UpdateAction8() {
+void LastCocoonEgg::UpdateShieldBreak() {
     if (mActionState == 0) {
         if (mActionTimer > 90) {
             mActionTimer = 0;
@@ -701,20 +701,20 @@ void LastCocoonEgg::UpdateAction8() {
     }
 }
 
-void LastCocoonEgg::StartAction6(CharaTask* target) {
-    ResetAction(6);
+void LastCocoonEgg::StartExplosion(CharaTask* target) {
+    ResetAction(ACTION_MODE_EXPLOSION);
     atn::SE::Play("SE_EM206_027", mPosition, 1.0f, 0, -1);
     atn::EffectManager::instance_->PlayEfp(mBs040aEfp, &mModel, 1.0f);
 }
 
-void LastCocoonEgg::StartAction7() {
-    ResetAction(7);
+void LastCocoonEgg::StartShootAll() {
+    ResetAction(ACTION_MODE_SHOOT_ALL);
     mShake.Start(50, 1.5f * mModelScale, 1.5f * mModelScale);
     mScreenEffectIndex = 1;
 }
 
-void LastCocoonEgg::StartAction8() {
-    ResetAction(8);
+void LastCocoonEgg::StartShieldBreak() {
+    ResetAction(ACTION_MODE_SHIELD_BREAK);
     atn::EffectManager::instance_->GroupClear(this, 1000, 0);
     atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->PlayEfp(mBs039eEfp, &mModel, atn::Vector3(0.0f, 0.0f, 0.0f),
@@ -738,7 +738,7 @@ void LastCocoonEgg::CatchChara(CharaTask* chara) {
     }
 }
 
-void LastCocoonEgg::UpdateCatch1() {
+void LastCocoonEgg::UpdateCatchStart() {
     if (mCaughtChara == 0 || !mCaughtChara->IsLiving() || mCaughtChara->mCtrlMode != CONTROL_MODE_PROGRAM ||
         mCaughtChara->GetCtrlModeSub() != CTRL_SUB_CAUGHT) {
         ReleaseChara();
@@ -757,7 +757,7 @@ void LastCocoonEgg::UpdateCatch1() {
     }
 }
 
-void LastCocoonEgg::UpdateCatch2() {
+void LastCocoonEgg::UpdateCatchHold() {
     if (mCaughtChara == 0 || !mCaughtChara->IsLiving() || mCaughtChara->mCtrlMode != CONTROL_MODE_PROGRAM ||
         mCaughtChara->GetCtrlModeSub() != CTRL_SUB_CAUGHT) {
         ReleaseChara();
@@ -768,7 +768,7 @@ void LastCocoonEgg::UpdateCatch2() {
     }
 }
 
-void LastCocoonEgg::UpdateCatch3() {
+void LastCocoonEgg::UpdateCatchThrow() {
     if (mCaughtChara == 0 || !mCaughtChara->IsLiving() || mCaughtChara->mCtrlMode != CONTROL_MODE_PROGRAM ||
         mCaughtChara->GetCtrlModeSub() != CTRL_SUB_CAUGHT) {
         ReleaseChara();

@@ -26,6 +26,13 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class EnemyJill : public EnemyTask {
 public:
+    // Values of mActionMode, after those of CharaTask. Names descriptive, from the functions of the modes.
+    enum {
+        ACTION_MODE_TARGET_DEFEATED = 14,  // the target is defeated, motion 0x140
+        ACTION_MODE_ABSORB = 16,           // absorbs the caught character
+        ACTION_MODE_ABSORB_END = 17        // lets it go
+    };
+
     // An event during the battle (the name is descriptive), sizeof 0x10, filled from a text file at 0x8032E6E0.
     struct EventParam {
         int mStartFlag;    // +0x00, local flag number
@@ -60,16 +67,16 @@ public:
     void UpdateHighJumpAttack();       // 0x80330D74, name descriptive: action 9, high jump attack
     void UpdateMoveAway();             // 0x80331094, name descriptive: action 11, move away
     void UpdateSpecialAttack();        // 0x8033135C, name descriptive: action 12, special attack
-    void UpdateAction14();             // 0x803317F4, name descriptive: action 14
+    void UpdateTargetDefeated();       // 0x803317F4, name descriptive: ACTION_MODE_TARGET_DEFEATED
     void UpdateColorChange();          // 0x80331898, name descriptive: action 18, changes the colors
     void UpdateCatch();                // 0x80331DAC, name descriptive: action 15, catches the target
-    void UpdateAction16();             // 0x803323A0, name descriptive: action 16
-    void UpdateAction17();             // 0x8033250C, name descriptive: action 17
+    void UpdateAbsorb();               // 0x803323A0, name descriptive: ACTION_MODE_ABSORB
+    void UpdateAbsorbEnd();            // 0x8033250C, name descriptive: ACTION_MODE_ABSORB_END
     void StartDefaultAction();         // 0x80332628, name descriptive: starts action 6
     void StartAttackAction();          // 0x803326C0, name descriptive: starts action 8
     void StartHighJump();              // 0x80332B44, name descriptive: starts action 9
     void StartSpecialAttack();         // 0x80332BE0, name descriptive: starts action 12
-    void StartAction14();              // 0x80332F78, name descriptive: starts action 14
+    void StartTargetDefeated();        // 0x80332F78, name descriptive: starts ACTION_MODE_TARGET_DEFEATED
     void StartCatch();                 // 0x80333024, name descriptive: starts action 15
     void StartColorChange();           // 0x803333BC, name descriptive: starts action 18
 

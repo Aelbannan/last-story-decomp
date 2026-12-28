@@ -524,11 +524,11 @@ void NewCampPartsOption::Draw() {
             if (mBrightnessBar != 0) {
                 sprintf(name, "null_0053(1)");
                 atn::D2ARect point = mBrightnessBar->GetRect(name);
-                rect.mField00 = point.mField00 + 151.0f;
-                rect.mField04 = point.mField04 - 6.0f;
-                rect.mField08 = 2.1f;
-                rect.mField0C = 0.2f;
-                rect.mField10 = 0.0f;
+                rect.mX = point.mX + 151.0f;
+                rect.mY = point.mY - 6.0f;
+                rect.mWidth = 2.1f;
+                rect.mHeight = 0.2f;
+                rect.mZ = 0.0f;
                 gMenuCommonTask->SetCursor(mBrightnessBar, 0, &rect, 0);
             }
         } else if (mOptionState == STATE_COMMAND) {
@@ -575,11 +575,11 @@ void NewCampPartsOption::Draw() {
                     break;
                 case ITEM_BAR:
                 case ITEM_BAR2:
-                    rect.mField00 = point.mField00 + 154.0f;
-                    rect.mField04 = point.mField04 - 6.0f;
-                    rect.mField08 = 2.1f;
-                    rect.mField0C = 0.2f;
-                    rect.mField10 = 0.0f;
+                    rect.mX = point.mX + 154.0f;
+                    rect.mY = point.mY - 6.0f;
+                    rect.mWidth = 2.1f;
+                    rect.mHeight = 0.2f;
+                    rect.mZ = 0.0f;
                     if (!item->IsEnabled() || !item->IsShown()) {
                         SetPartCursor(item->mAnime->GetModel(), "dummy", &mParts[PART_PAGE], &rect, 0);
                     } else {

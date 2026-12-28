@@ -41,12 +41,12 @@ void ModelInstance::AddRender(int drawFlag) {
     mEntry->mModel.mAttributes &= 0x42030;
     mEntry->mModel.SetAttribute(mAttributes);
 
-    mFlag.mBit7 = 1;
+    mFlag.mInView = 1;
     if (!RenderManager::instance_->mCamera.mFrustum.IsInside(sphere)) {
-        mFlag.mBit7 = 0;
+        mFlag.mInView = 0;
     }
 
-    mFlag.mBit5 = 0;
+    mFlag.mReflectionInView = 0;
     Sphere reflected;
     {
         ModelInstanceEntry* entry = mEntry;
@@ -54,18 +54,18 @@ void ModelInstance::AddRender(int drawFlag) {
             reflected.mCenter = sphere.mCenter * entry->mModel.GetScene()->mReflectMatrix;
             reflected.mRadius = sphere.mRadius;
             if (RenderManager::instance_->mCamera.mFrustum.IsInside(reflected)) {
-                mFlag.mBit5 = 1;
+                mFlag.mReflectionInView = 1;
             }
         }
     }
 
-    mFlag.mBit6 = 0;
-    if (mFlag.mBit7 == 0 && mFlag.mBit5 == 0) {
+    mFlag.mIsOccluder = 0;
+    if (mFlag.mInView == 0 && mFlag.mReflectionInView == 0) {
         return;
     }
 
     RenderManager::instance_->AddRender(this, 2, 0.0f);
-    if (mEntry->mModel.TestAttribute(ModelBase::ATTRIBUTE_SHADOW_CASTER) && mFlag.mBit7 != 0) {
+    if (mEntry->mModel.TestAttribute(ModelBase::ATTRIBUTE_SHADOW_CASTER) && mFlag.mInView != 0) {
         RenderManager::instance_->AddRender(this, 3, mEntry->mModel.mPriority);
     }
 
@@ -73,19 +73,19 @@ void ModelInstance::AddRender(int drawFlag) {
         ModelBase& model = mEntry->mModel;
         if (model.IsReflected()) {
             if ((model.GetAttributes() & ModelBase::ATTRIBUTE_REFLECT) == ModelBase::ATTRIBUTE_REFLECT) {
-                if (mFlag.mBit5 != 0) {
+                if (mFlag.mReflectionInView != 0) {
                     const Plane2& plane = model.GetScene()->mReflectPlane;
                     if (plane.mNormal.Dot(reflected.mCenter) + plane.mDistance < reflected.mRadius) {
                         RenderManager::instance_->AddRender(this, 4, mEntry->mModel.mPriority);
                     }
                 }
-            } else if (mFlag.mBit7 != 0) {
+            } else if (mFlag.mInView != 0) {
                 RenderManager::instance_->AddRender(this, 4, model.mPriority);
             }
         }
     }
 
-    if (mFlag.mBit7 != 0) {
+    if (mFlag.mInView != 0) {
         if (mEntry->mModel.TestAttribute(ModelBase::ATTRIBUTE_10)) {
             RenderManager::instance_->AddRender(this, 8, mEntry->mModel.mPriority);
         }
@@ -102,7 +102,7 @@ void ModelInstance::AddRender(int drawFlag) {
         RenderManager::instance_->mReflectionEnabled = 1;
     }
 
-    if (mFlag.mBit6 != 0) {
+    if (mFlag.mIsOccluder != 0) {
         RenderManager::instance_->AddRender(this, 0, 0.0f);
     }
 }
@@ -159,18 +159,18 @@ void ModelInstance::Render(RenderManager* render) {
     ModelBase* pModel = &mEntry->mModel;
     switch (render->GetKind()) {
     case 0:
-        if (mFlag.mBit6 == 0) {
+        if (mFlag.mIsOccluder == 0) {
             return;
         }
         break;
     case 4:
-        if (mFlag.mBit5 == 0) {
+        if (mFlag.mReflectionInView == 0) {
             return;
         }
         break;
     case 6:
     case 8:
-        if (mFlag.mBit7 == 0) {
+        if (mFlag.mInView == 0) {
             return;
         }
         break;
@@ -243,9 +243,9 @@ void ModelInstance::VFunc05() {}
 
 void ModelInstance::Prerender(RenderManager* render) {
     if (mEntry->mModel.mLoadStep == 8) {
-        if (mFlag.mBit7 != 0) {
+        if (mFlag.mInView != 0) {
             if (atn::RenderConfig::instance_->mOcclusionEnabled != 0) {
-                mFlag.mBit7 = render->IsBoxVisible(mAABB) & 1;
+                mFlag.mInView = render->IsBoxVisible(mAABB) & 1;
             }
         }
     }

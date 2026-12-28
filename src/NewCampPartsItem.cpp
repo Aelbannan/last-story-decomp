@@ -259,9 +259,9 @@ void NewCampPartsItem::Draw() {
         mCampSort->FreezeTask();
         if (mState == STATE_LIST && gMenuCommonTask->GetInfoBarOffset() >= -5.0f) {
             mCampSort->MeltTask();
-            rect.mField00 = 515.0f;
-            rect.mField04 = 360.0f;
-            rect.mField08 = rect.mField0C = 1.0f;
+            rect.mX = 515.0f;
+            rect.mY = 360.0f;
+            rect.mWidth = rect.mHeight = 1.0f;
             mCampSort->SetVRect("basePos", rect);
             mCampSort->GetVars().SetVariableString("sortMainName", GetMenuText(0, 406));
             mCampSort->GetVars().SetVariableString("sortSubName", GetMenuText(0, 407));

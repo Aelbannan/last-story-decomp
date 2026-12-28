@@ -17,10 +17,10 @@ public:
     void LoadRequest(const char* name);  // 0x8023780C
     void Destroy();                      // 0x8023781C
     int IsLoading();                     // 0x80237874
-    const EfpData* GetData() const { return mField00; }  // the name is descriptive
+    const EfpData* GetData() const { return mData; }     // the name is descriptive
     int GetEndFrame() const;             // 0x802378C4: 0 if it does not end
 
-    EfpData* mField00;  // +0x00, set from the loaded core once loading is done
+    EfpData* mData;     // +0x00, name descriptive, set from the loaded core once loading is done
     LH_Efp mHandle; // +0x04
 };
 

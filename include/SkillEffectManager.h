@@ -70,7 +70,7 @@ public:
     void StartGroup18(CharaTask* chara);  // 0x8059D01C, name descriptive: group 18
     void StartGroup19(CharaTask* chara);  // 0x8059D070, name descriptive: group 19
     void StartGroup20(CharaTask* chara);  // 0x8059D0C4, name descriptive: group 20
-    int CountType4(const CharaTask* player);  // the same for the skill type 4, inlined
+    int CountMagicCircles(const CharaTask* player);  // the same for the magic circles, inlined, name descriptive
     void PlayHealCircleEff();  // 0x8059D17C, name descriptive
     void ClearAllEff(int atOnce);  // 0x8059D26C, name descriptive
     void TakeEnemyCircles(CharaTask* chara);  // 0x8059D3B4, name descriptive: area magic of the other side

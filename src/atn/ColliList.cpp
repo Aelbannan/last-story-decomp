@@ -242,13 +242,13 @@ static inline float GetSquareDistance(const Vector3& a, const Vector3& b) {
 
 // Flags of a result that come from the attributes of the surface. Some of them also keep the point of the hit.
 // Inlined in 0x8004D388 and 0x8004ED34, the name is descriptive.
-static inline unsigned int GetSurfaceFlags(const ColliResult& entry, int isUnk9034, const Vector3& direction,
+static inline unsigned int GetSurfaceFlags(const ColliResult& entry, int isOffline, const Vector3& direction,
                                            Vector3* point) {
     unsigned int flags = 0;
     if (entry.mAttribute != 0) {
         if ((entry.mAttribute->GetFlags() & 0x100) == 0x100) {
             flags |= 4;
-            if (isUnk9034) {
+            if (isOffline) {
                 flags |= 1;
             }
             if (entry.mNormal.Dot(direction) < -0.8660254f) {

@@ -74,7 +74,7 @@ public:
     virtual int IsLoading();                  // slot 17, 0x801D0B3C
     virtual void DrawContents();              // slot 23, 0x801D19F0
     virtual void RefreshPage();               // slot 25, 0x801D52F8
-    virtual void VFunc27(int slot, int boardKind);  // slot 27, 0x801D5410
+    virtual void SetBoard(int slot, int boardKind);  // slot 27, 0x801D5410
 
     int IsWaiting();  // 0x801D0BAC, name descriptive: is it waiting for data
     void DrawCursor();  // 0x801D3DF4, name descriptive: draws the cursor

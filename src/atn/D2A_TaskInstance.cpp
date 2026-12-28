@@ -218,18 +218,18 @@ void D2A_TaskInstanceBase<VAR_MAX, TEXT_MAX>::SetVariablePos(const char* name, f
 
 template <int VAR_MAX, int TEXT_MAX>
 void D2A_TaskInstanceBase<VAR_MAX, TEXT_MAX>::SetVariableRect(const char* name, D2ARect& rect) {
-    SetVariablePos(name, rect.mField00, 0);
-    SetVariablePos(name, rect.mField04, 1);
-    SetVariablePos(name, rect.mField08, 2);
-    SetVariablePos(name, rect.mField0C, 3);
-    SetVariablePos(name, rect.mField10, 4);
+    SetVariablePos(name, rect.mX, 0);
+    SetVariablePos(name, rect.mY, 1);
+    SetVariablePos(name, rect.mWidth, 2);
+    SetVariablePos(name, rect.mHeight, 3);
+    SetVariablePos(name, rect.mZ, 4);
 }
 
 template <int VAR_MAX, int TEXT_MAX>
 void D2A_TaskInstanceBase<VAR_MAX, TEXT_MAX>::SetVariablePosNoScale(const char* name, D2ARect& rect) {
-    SetVariablePos(name, rect.mField00, 0);
-    SetVariablePos(name, rect.mField04, 1);
-    SetVariablePos(name, rect.mField10, 4);
+    SetVariablePos(name, rect.mX, 0);
+    SetVariablePos(name, rect.mY, 1);
+    SetVariablePos(name, rect.mZ, 4);
 }
 
 template <int VAR_MAX, int TEXT_MAX>

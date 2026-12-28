@@ -55,7 +55,7 @@ bool D2AMpMenuMessageList::Query() {
         mLayouts.SetTaskPause(0);
         for (atn::D2A_Task** it = mLayouts.begin(); it != mLayouts.end(); ++it) {
             if (*it != 0) {
-                (*it)->SetFlag4();
+                (*it)->Freeze();
             }
         }
         for (atn::D2A_Task** it = mLayouts.begin(); it != mLayouts.end(); ++it) {
@@ -263,7 +263,7 @@ void D2AMpMenuMessageList::UpdateList() {
 void D2AMpMenuMessageList::Draw() {
     for (atn::D2A_Task** it = mLayouts.begin(); it != mLayouts.end(); ++it) {
         if (*it != 0) {
-            (*it)->SetFlag4();
+            (*it)->Freeze();
         }
     }
     switch (mState) {
@@ -281,33 +281,33 @@ void D2AMpMenuMessageList::DrawList() {
     float speed = 1.5f;
     float width = 220.0f;
 
-    mBase->ClearFlag4();
+    mBase->Melt();
     mBase->SetVInt("page", gMessagePage + 1, 0);
     if (mBase->GetTimer() < 2.0f) {
         return;
     }
     sprintf(name, "message_list%02d", mCursor + 1);
     atn::D2ARect rect = mBase->GetRect(name);
-    rect.mField08 = 2.56f;
-    rect.mField0C = 0.24f;
-    rect.mField10 = -19.0f;
+    rect.mWidth = 2.56f;
+    rect.mHeight = 0.24f;
+    rect.mZ = -19.0f;
     mCursorMark->SetVRect("cursor_pos", rect);
-    mCursorMark->ClearFlag4();
+    mCursorMark->Melt();
     mScrollTimer += 1.0f;
     scroll = mScrollTimer < 50.0f ? 0.0f : (mScrollTimer - 50.0f) * speed;
     atn::net::UserSetting& setting = gNetManager->GetUserData()->mSetting;
     for (int i = 0; i < atn::net::UserSetting::PAGE_SIZE; i++) {
         sprintf(name, "message_list%02d", i + 1);
         atn::D2ARect place = mBase->GetRect(name);
-        place.mField00 += 4.0f;
-        place.mField04 += 6.0f;
+        place.mX += 4.0f;
+        place.mY += 6.0f;
         const atn::net::MessageSlot& slot = setting.mMessages[i + gMessagePage * atn::net::UserSetting::PAGE_SIZE];
         const PlayMessage* message = gManager2->GetMessages().Get(slot.mCategory, slot.mIndex);
         if (message != 0 && message->GetText() != 0) {
             float offset = i == mCursor ? scroll : 0.0f;
-            atn::DrawHelper::instance_->DrawFontSideFade(place.mField00 - offset, place.mField04, -100.0f, 17.0f, 17.0f,
+            atn::DrawHelper::instance_->DrawFontSideFade(place.mX - offset, place.mY, -100.0f, 17.0f, 17.0f,
                                                          message->GetText(), 0xFFFFFFFF, true, 1, 0.0f, false, 1, 0.0f, 0.0f,
-                                                         0xFF000000, place.mField00 - width * fade, width, fade);
+                                                         0xFF000000, place.mX - width * fade, width, fade);
             if (i == mCursor &&
                 scroll > atn::Font::instance_->GetFontSizeUnicode(17.0f, message->GetText(), true, 1, 0.0f)) {
                 mScrollTimer = 0.0f;

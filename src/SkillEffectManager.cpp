@@ -149,9 +149,9 @@ int SkillEffectManager::IsLoading() {
     return loading;
 }
 
-// Number of effects of the skill type 4 on the side of the character, like CountHealCircles for type 5. Inlined in LoopExecute,
+// Number of the magic circles on the side of the character, like CountHealCircles for the other type. Inlined in LoopExecute,
 // the name is descriptive.
-inline int SkillEffectManager::CountType4(const CharaTask* player) {
+inline int SkillEffectManager::CountMagicCircles(const CharaTask* player) {
     int count = 0;
     for (int j = 0; j < 32; j++) {
         if (mEffects[j].mOwner != 0 && mEffects[j].mOwner->IsSameSide(player, 1)) {
@@ -183,7 +183,7 @@ void SkillEffectManager::LoopExecute() {
         ClearAllEff(0);
     }
     if (GameTask::instance_ != 0 && player != 0) {
-        GameTask::instance_->SetGlobalFlag(199, CountType4(player), 0);
+        GameTask::instance_->SetGlobalFlag(199, CountMagicCircles(player), 0);
     }
 }
 

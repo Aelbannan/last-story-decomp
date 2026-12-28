@@ -287,7 +287,7 @@ bool MapTask::Query() {
             if (part->GetType() == 5) {
                 static_cast<MapPartsGimmickLoc*>(part)->SetAreaEffConfig();
             }
-            if (part->Slot10()) {
+            if (part->HasCeiling()) {
                 mHasCeiling = 1;
             }
         }

@@ -1,6 +1,6 @@
 #include "MapPartsBase.h"
 
-int MapPartsBase::Slot10() {
+int MapPartsBase::HasCeiling() {
     return 0;
 }
 

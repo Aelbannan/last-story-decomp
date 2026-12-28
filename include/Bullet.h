@@ -51,11 +51,11 @@ class Bullet {
 public:
     Bullet();                                       // 0x8010ED4C
     virtual ~Bullet();                              // slot 0 0x8010EE38
-    // The names of the slots are descriptive, that of slot 3 is not known.
+    // The names of the slots are descriptive.
     virtual void End(int record, int unused);       // slot 1 0x8010F30C, ends the bullet
     virtual void Execute();                         // slot 2 0x8010F720, checks what the bullet hits
-    // Moves the bullet. Only the version of HomingBullet reads the matrix.
-    virtual void vfunc3(const atn::Matrix3x4* matrix);  // slot 3 0x8010FF74
+    // Moves the bullet by one frame. Only the version of HomingBullet reads the matrix.
+    virtual void Move(const atn::Matrix3x4* matrix);    // slot 3 0x8010FF74
     virtual void ClearUsed() { mFlags &= ~0x10000; }  // slot 4 0x80101330, clears the in-use flag
 
     // Called at 0x80110990 with the character that is hit. Does the bullet go on after it?

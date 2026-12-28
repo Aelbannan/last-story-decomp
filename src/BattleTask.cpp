@@ -404,15 +404,15 @@ bool BattleTask::Query() {
     if (result) {
         mReticleTask->SetTaskPause(0);
         mReticleTask->SetLoop(0);
-        mReticleTask->SetFlag4();
+        mReticleTask->Freeze();
         if (mReticleArrowTask != 0) {
             mReticleArrowTask->SetTaskPause(0);
             mReticleArrowTask->SetLoop(1);
-            mReticleArrowTask->SetFlag4();
+            mReticleArrowTask->Freeze();
         }
         mHpUpTask->SetTaskPause(0);
         mHpUpTask->SetLoop(0);
-        mHpUpTask->SetFlag4();
+        mHpUpTask->Freeze();
         for (unsigned int i = 0; i < sizeof(mBetoModel) / sizeof(mBetoModel[0]); i++) {
             atn::ModelBase& model = mBetoModel[i].mModel;
             if (model.mLoadStep == 8) {
@@ -1007,13 +1007,13 @@ void BattleTask::Draw() {
     atn::Vector3 direction;
     direction = mArrowGoalDirection;
     if (mReticleShown != 0) {
-        mReticleTask->ClearFlag4();
+        mReticleTask->Melt();
         if (mReticleChara != 0 || mReticleGimmick != 0 || mReticleOnGimmick != 0) {
             mReticleTask->SetTimerStep(1.0f);
         } else {
             mReticleTask->SetTimerStep(-1.0f);
         }
-        mReticleArrowTask->ClearFlag4();
+        mReticleArrowTask->Melt();
         int showArrow = mArrowShown;
         if (mReticleChara != 0 || mReticleGimmick != 0 || mReticleOnGimmick != 0) {
             showArrow = 0;
@@ -1027,13 +1027,13 @@ void BattleTask::Draw() {
         mReticleArrowTask->GetVars().SetVariableFloat("arrowA", mArrowAlpha);
     } else {
         mReticleTask->SetTimer(0.0f);
-        mReticleTask->SetFlag4();
+        mReticleTask->Freeze();
         mReticleStick.Set(0.0f, 0.0f);
         mReticlePrevStick.Set(0.0f, 0.0f);
         mReticleCenterGoal.Set(0.0f, 0.0f);
         mReticleCenter.Set(0.0f, 0.0f);
         mReticleArrowTask->SetTimer(0.0f);
-        mReticleArrowTask->SetFlag4();
+        mReticleArrowTask->Freeze();
         mArrowAlpha = 0.0f;
         direction = atn::Vector3(0.0f, 0.0f, 1.0f);
     }
@@ -1308,11 +1308,11 @@ void BattleTask::Draw() {
     }
     if (!mHpUpTask->IsFreezeTask() && GameTask::instance_ != 0 &&
         GameTask::instance_->GetState() == GameTask::STATE_EVENT) {
-        mHpUpTask->SetFlag4();
+        mHpUpTask->Freeze();
         mHpUpTask->SetTimer(0.0f);
     }
     if (mHpUpTask->GetTimer() >= mHpUpTask->GetLastFrame()) {
-        mHpUpTask->SetFlag4();
+        mHpUpTask->Freeze();
         mHpUpTask->SetTimer(0.0f);
     }
 }
@@ -2613,7 +2613,7 @@ int BattleTask::ApplyHit(AttackInfo& info) {
             mHpUpTask->GetVars().SetVariableString("hpUpSubNum", text);
             mHpUpTask->GetVars().SetVariableFloat("hpRate",
                                                     attacker->mStatus.mHP / attacker->mStatus.mBaseParam.mMaxHP);
-            mHpUpTask->ClearFlag4();
+            mHpUpTask->Melt();
         }
     }
     if (attacker != 0 && attacker->mStatus.FindWeaponSP(35) != 0 &&
@@ -3174,7 +3174,7 @@ HomingBullet* BattleTask::GetFreeHomingBullet() {
 void BattleTask::MoveBullets() {
     for (unsigned int i = 0; i < BULLET_MAX; i++) {
         if (mBullet[i].IsUsed()) {
-            mBullet[i].vfunc3(0);
+            mBullet[i].Move(0);
         }
     }
 }
@@ -5408,7 +5408,7 @@ void BattleTask::UpdateEnemyNotice() {
 void BattleTask::PlaySplash(const atn::Vector3& start, const atn::Vector3& end, float radius) {
     atn::ColliResult entry;
     if (gColliList->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0) && entry.mAttribute != 0 &&
-        entry.mAttribute->mField00 == 27) {
+        entry.mAttribute->mId == 27) {
         enum { SMALL, LARGE, WATER } type;
         if (radius < 6.0f) {
             type = SMALL;

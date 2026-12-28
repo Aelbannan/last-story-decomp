@@ -445,7 +445,7 @@ void QuadrupedTask::TurnAndMove(float speed, const atn::Vector3& targetRotation,
     if (hit && oldPosition.y - position.y < 0.95f * -velocity.y) {
         velocity.y = 0.0f;
     }
-    mInWater = entry.mAttribute != 0 && entry.mAttribute->mField00 == 0x1A;
+    mInWater = entry.mAttribute != 0 && entry.mAttribute->mId == 0x1A;
 
     atn::Vector3 move = velocity + (position - oldPosition);
     float turn = 0.0f;

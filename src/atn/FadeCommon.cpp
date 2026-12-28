@@ -67,10 +67,10 @@ void FadeColor::Draw() {
 FadeCapture::FadeCapture(Task* parent, int duration, unsigned int colorStart, unsigned int colorEnd, int isOwnBuffer)
     : FadeCommon(parent, duration, colorStart, colorEnd), mLayer(14), mIsCaptured(0) {
     if (isOwnBuffer) {
-        mMember7C.Create(GraphicsDevice::instance_->GetWidth(), GraphicsDevice::instance_->GetHeight(), 6, 0,
+        mTexture.Create(GraphicsDevice::instance_->GetWidth(), GraphicsDevice::instance_->GetHeight(), 6, 0,
                          "ResolveTexture");
     } else {
-        mMember7C.CreateResolveTexture();
+        mTexture.CreateResolveTexture();
     }
 }
 
@@ -87,12 +87,12 @@ bool FadeCapture::Query() {
 
 void FadeCapture::Draw() {
     if (mActive != 0) {
-        DrawHelper::instance_->DrawFullScreen(mDepth, GetColor(), &mMember7C.mTexObj);
+        DrawHelper::instance_->DrawFullScreen(mDepth, GetColor(), &mTexture.mTexObj);
     }
 }
 
 void FadeCapture::Capture() {
-    RenderManager::instance_->AddResolveTexture(&mMember7C, mLayer);
+    RenderManager::instance_->AddResolveTexture(&mTexture, mLayer);
     mIsCaptured = 1;
 }
 

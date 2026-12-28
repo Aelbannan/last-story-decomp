@@ -252,11 +252,11 @@ void MenuCommonTask::Draw() {
             mQuestionCursorLayout->MeltTask();
             sprintf(name, "cursor_point%d", mQuestionCursor + 1);
             atn::D2ARect rect = mCampInfo2->GetRect(name);
-            mQuestionCursorLayout->GetVars().SetVariablePos("cursor_pos", rect.mField00, 0);
-            mQuestionCursorLayout->GetVars().SetVariablePos("cursor_pos", rect.mField04, 1);
-            mQuestionCursorLayout->GetVars().SetVariablePos("cursor_pos", rect.mField10, 4);
-            mQuestionCursorLayout->GetVars().SetVariableFloat("wRate", rect.mField08);
-            mQuestionCursorLayout->GetVars().SetVariableFloat("hRate", rect.mField0C);
+            mQuestionCursorLayout->GetVars().SetVariablePos("cursor_pos", rect.mX, 0);
+            mQuestionCursorLayout->GetVars().SetVariablePos("cursor_pos", rect.mY, 1);
+            mQuestionCursorLayout->GetVars().SetVariablePos("cursor_pos", rect.mZ, 4);
+            mQuestionCursorLayout->GetVars().SetVariableFloat("wRate", rect.mWidth);
+            mQuestionCursorLayout->GetVars().SetVariableFloat("hRate", rect.mHeight);
         }
     } else {
         mCampInfo2->SetTimerStep(-1.0f);
@@ -328,7 +328,7 @@ void StartTextLayout(atn::D2A_Task* task, float timer, int, float step, int loop
         task->SetLoop(loop);
         task->SetTimerStep(step);
         task->SetTimer(timer);
-        task->mData.mCallback9C = ColorMarkedText;
+        task->mData.mTextCallback = ColorMarkedText;
     }
 }
 
@@ -339,7 +339,7 @@ void PlayLayout(MenuCommonTask::Layout* task, float timer, int, float step, int 
         task->SetStep(step);
         task->SetTimer(timer);
         atn::D2A_Data* data = task->GetData();
-        data->mCallback9C = ColorMarkedText;
+        data->mTextCallback = ColorMarkedText;
     }
 }
 
@@ -636,11 +636,11 @@ void MenuCommonTask::SetCursor(atn::D2A_Task* task, const char* name, const atn:
     if (mCursorIndex + 1 < CURSOR_MAX) {
         mCursorIndex++;
         if (mCursors[mCursorIndex] != 0) {
-            mCursors[mCursorIndex]->SetVariablePos("cursor_pos", rect->mField00, 0);
-            mCursors[mCursorIndex]->SetVariablePos("cursor_pos", rect->mField04, 1);
-            mCursors[mCursorIndex]->SetVariablePos("cursor_pos", rect->mField10, 4);
-            mCursors[mCursorIndex]->SetVariableFloat("wRate", rect->mField08);
-            mCursors[mCursorIndex]->SetVariableFloat("hRate", rect->mField0C);
+            mCursors[mCursorIndex]->SetVariablePos("cursor_pos", rect->mX, 0);
+            mCursors[mCursorIndex]->SetVariablePos("cursor_pos", rect->mY, 1);
+            mCursors[mCursorIndex]->SetVariablePos("cursor_pos", rect->mZ, 4);
+            mCursors[mCursorIndex]->SetVariableFloat("wRate", rect->mWidth);
+            mCursors[mCursorIndex]->SetVariableFloat("hRate", rect->mHeight);
             if (isDecided) {
                 mCursors[mCursorIndex]->SetTimer(mCursors[mCursorIndex]->GetLastFrame() - 2.0f);
             }
@@ -653,11 +653,11 @@ void MenuCommonTask::SetLayoutCursor(Layout* task, const char* name, const atn::
     if (mCursorIndex + 1 < CURSOR_MAX) {
         mCursorIndex++;
         if (mCursors[mCursorIndex] != 0) {
-            mCursors[mCursorIndex]->SetVariablePos("cursor_pos", rect->mField00, 0);
-            mCursors[mCursorIndex]->SetVariablePos("cursor_pos", rect->mField04, 1);
-            mCursors[mCursorIndex]->SetVariablePos("cursor_pos", rect->mField10, 4);
-            mCursors[mCursorIndex]->SetVariableFloat("wRate", rect->mField08);
-            mCursors[mCursorIndex]->SetVariableFloat("hRate", rect->mField0C);
+            mCursors[mCursorIndex]->SetVariablePos("cursor_pos", rect->mX, 0);
+            mCursors[mCursorIndex]->SetVariablePos("cursor_pos", rect->mY, 1);
+            mCursors[mCursorIndex]->SetVariablePos("cursor_pos", rect->mZ, 4);
+            mCursors[mCursorIndex]->SetVariableFloat("wRate", rect->mWidth);
+            mCursors[mCursorIndex]->SetVariableFloat("hRate", rect->mHeight);
             if (isDecided) {
                 mCursors[mCursorIndex]->SetTimer(mCursors[mCursorIndex]->GetLastFrame() - 2.0f);
             }
@@ -671,23 +671,23 @@ void MenuCommonTask::SetTextCursor(atn::D2A_Task* task, const char* name, int is
         return;
     }
     atn::D2A_Common* part = task->mData.GetPart(atn::crc32(name));
-    if (part == 0 || part->mField08 != 1) {
+    if (part == 0 || part->mType != 1) {
         return;
     }
     atn::D2A_Message* message = static_cast<atn::D2A_Message*>(part);
     atn::D2ARect rect = task->GetRect(name);
-    float width = atn::Font::instance_->GetFontSizeUnicode(rect.mField08, message->mText.GetValue(0, 0).c_str(),
-                                                           true, message->mField12C, 0.0f);
-    if (message->mField12E == 1) {
-        rect.mField00 -= width * 0.5f + 1.0f;
-    } else if (message->mField12E == 2) {
-        rect.mField00 -= width + 1.0f;
+    float width = atn::Font::instance_->GetFontSizeUnicode(rect.mWidth, message->mText.GetValue(0, 0).c_str(),
+                                                           true, message->mLang, 0.0f);
+    if (message->mAlign == 1) {
+        rect.mX -= width * 0.5f + 1.0f;
+    } else if (message->mAlign == 2) {
+        rect.mX -= width + 1.0f;
     } else {
-        rect.mField00 -= 1.0f;
+        rect.mX -= 1.0f;
     }
-    rect.mField08 = 0.01f * (width + 1.0f + 1.0f);
-    rect.mField0C = 0.01f * rect.mField0C;
-    rect.mField10 -= 10.0f;
+    rect.mWidth = 0.01f * (width + 1.0f + 1.0f);
+    rect.mHeight = 0.01f * rect.mHeight;
+    rect.mZ -= 10.0f;
     gMenuCommonTask->SetCursor(task, name, &rect, isDecided);
 }
 
@@ -860,7 +860,7 @@ void MenuCommonTask::ColorTaskText(atn::Task* task, atn::D2A_Common* part, atn::
         const Target& target = mTargets[i];
         if (target.mTask == task) {
             if (target.mName[0] == '\0') {
-                if ((part->mField10 & 2) == 2) {
+                if ((part->mFlags & 2) == 2) {
                     isMarked = true;
                 }
             } else if (part->GetCrc() == atn::crc32(target.mName)) {
@@ -883,7 +883,7 @@ void MenuCommonTask::ColorInstanceText(atn::Task* task, atn::D2A_Common* part, a
         const Target& target = mTargets[i];
         if (target.mInstance == task) {
             if (target.mName[0] == '\0') {
-                if ((part->mField10 & 2) == 2) {
+                if ((part->mFlags & 2) == 2) {
                     isMarked = true;
                 }
             } else if (part->GetCrc() == atn::crc32(target.mName)) {

@@ -4397,7 +4397,7 @@ void GameUI::DrawSkillCount(CharaTask* chara) {
         return;
     }
     if (MP::Manager2::Instance() != 0 && chara->GetType() != CharaTask::TYPE_PLAYER &&
-        MP::Manager2::Instance()->mMode540 != 2) {
+        MP::Manager2::Instance()->mGameMode != 2) {
         return;
     }
 
@@ -4726,7 +4726,7 @@ void GameUI::SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, ButtonHelp
         return;
     }
 
-    task->ClearFlag4();
+    task->Melt();
     int type = help->mAction;
     int action = help->mGimmickAction;
     float hasItem = sActionIcons[type].mHasItem == 1 ? 1.0f : 0.0f;
@@ -4744,8 +4744,8 @@ void GameUI::SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, ButtonHelp
     int button = help->mAction == 6 ? sGimmickActionIcons[action].mButton : sActionIcons[type].mButton;
 
     int controller = atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0);
-    bool isUnk30 = SetConfig::GetInstance()->mController.mInTacviewType == 0;
-    bool isUnk34 = SetConfig::GetInstance()->mController.mGatheringType == 0;
+    bool isInTacviewType0 = SetConfig::GetInstance()->mController.mInTacviewType == 0;
+    bool isGatheringType0 = SetConfig::GetInstance()->mController.mGatheringType == 0;
     if (controller == 0) {
         if (SetConfig::GetInstance()->IsAutoAttack()) {
             switch (button) {
@@ -4757,13 +4757,13 @@ void GameUI::SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, ButtonHelp
                 break;
             case 2:
                 icon = 3;
-                if (isUnk34) {
+                if (isGatheringType0) {
                     icon = 2;
                 }
                 break;
             case 3:
                 icon = 2;
-                if (isUnk34) {
+                if (isGatheringType0) {
                     icon = 3;
                 }
                 break;
@@ -4787,25 +4787,25 @@ void GameUI::SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, ButtonHelp
             switch (button) {
             case 0:
                 icon = 8;
-                if (isUnk30) {
+                if (isInTacviewType0) {
                     icon = 9;
                 }
                 break;
             case 1:
                 icon = 8;
-                if (isUnk30) {
+                if (isInTacviewType0) {
                     icon = 9;
                 }
                 break;
             case 2:
                 icon = 3;
-                if (isUnk34) {
+                if (isGatheringType0) {
                     icon = 2;
                 }
                 break;
             case 3:
                 icon = 2;
-                if (isUnk34) {
+                if (isGatheringType0) {
                     icon = 3;
                 }
                 break;
@@ -4814,7 +4814,7 @@ void GameUI::SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, ButtonHelp
                 break;
             case 5:
                 icon = 8;
-                if (isUnk30) {
+                if (isInTacviewType0) {
                     icon = 9;
                 }
                 break;
@@ -4826,7 +4826,7 @@ void GameUI::SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, ButtonHelp
                 break;
             case 8:
                 icon = 8;
-                if (isUnk30) {
+                if (isInTacviewType0) {
                     icon = 9;
                 }
                 break;
@@ -4843,13 +4843,13 @@ void GameUI::SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, ButtonHelp
                 break;
             case 2:
                 icon = 18;
-                if (isUnk34) {
+                if (isGatheringType0) {
                     icon = 16;
                 }
                 break;
             case 3:
                 icon = 16;
-                if (isUnk34) {
+                if (isGatheringType0) {
                     icon = 18;
                 }
                 break;
@@ -4879,13 +4879,13 @@ void GameUI::SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, ButtonHelp
                 break;
             case 2:
                 icon = 18;
-                if (isUnk34) {
+                if (isGatheringType0) {
                     icon = 16;
                 }
                 break;
             case 3:
                 icon = 16;
-                if (isUnk34) {
+                if (isGatheringType0) {
                     icon = 18;
                 }
                 break;
@@ -4914,7 +4914,7 @@ void GameUI::SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, ButtonHelp
     if (icon >= 8 && icon <= 11) {
         task->GetVars().SetVariableFloat("crossOn", 1.0f);
         if (arrow != 0) {
-            arrow->ClearFlag4();
+            arrow->Melt();
             arrow->GetVars().SetVariableFloat("arrowU", 0.0f);
             arrow->GetVars().SetVariableFloat("arrowD", 0.0f);
             arrow->GetVars().SetVariableFloat("arrowL", 0.0f);
@@ -5439,49 +5439,49 @@ void GameUI::StartItemGet(int itemId, int num, int showName) {
     }
 
     wchar_t text[256];
-    int isUnk64 = item->mEffect.mTargetType == 2;
+    int isTargetType2 = item->mEffect.mTargetType == 2;
     if (item->mDoping.mKind != 0) {
         int value = item->mDoping.mValue;
         switch (item->mDoping.mKind) {
         case 0:
             break;
         case 1:
-            if (isUnk64) {
+            if (isTargetType2) {
                 atn::swprintf(text, gGameTextList->GetText(250), value);
             } else {
                 atn::swprintf(text, gGameTextList->GetText(244), value);
             }
             break;
         case 2:
-            if (isUnk64) {
+            if (isTargetType2) {
                 atn::swprintf(text, gGameTextList->GetText(251), value);
             } else {
                 atn::swprintf(text, gGameTextList->GetText(245), value);
             }
             break;
         case 3:
-            if (isUnk64) {
+            if (isTargetType2) {
                 atn::swprintf(text, gGameTextList->GetText(252), value);
             } else {
                 atn::swprintf(text, gGameTextList->GetText(246), value);
             }
             break;
         case 4:
-            if (isUnk64) {
+            if (isTargetType2) {
                 atn::swprintf(text, gGameTextList->GetText(253), value);
             } else {
                 atn::swprintf(text, gGameTextList->GetText(247), value);
             }
             break;
         case 5:
-            if (isUnk64) {
+            if (isTargetType2) {
                 atn::swprintf(text, gGameTextList->GetText(254), value);
             } else {
                 atn::swprintf(text, gGameTextList->GetText(248), value);
             }
             break;
         case 6:
-            if (isUnk64) {
+            if (isTargetType2) {
                 atn::swprintf(text, gGameTextList->GetText(249), value);
             } else {
                 atn::swprintf(text, gGameTextList->GetText(243), value);

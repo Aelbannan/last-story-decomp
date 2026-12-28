@@ -556,7 +556,7 @@ void NewCampPartsMapSelect::Draw() {
                 if (param.mPart->mAnime != 0 && param.mPart->mAnime->GetModel() != 0) {
                     mBoardBattle->MeltTask();
                     atn::D2ARect rect = param.mPart->mAnime->GetModel()->GetRect("new_point");
-                    atn::Vector3 position(rect.mField00, rect.mField04, 0.0f);
+                    atn::Vector3 position(rect.mX, rect.mY, 0.0f);
                     position.Transform(param.mPart->mAnime->GetMatrix());
                     position = atn::RenderManager::instance_->GetScreenPosition(position);
                     mBoardBattle->GetVars().SetVariablePos("base_point", position.x, 0);

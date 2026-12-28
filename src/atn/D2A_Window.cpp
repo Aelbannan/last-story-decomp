@@ -8,7 +8,7 @@ namespace atn {
 
 D2A_Window::D2A_Window(D2A_Data* data, int index)
     : D2A_Common(data, index) {
-    mField08 = 3;
+    mType = 3;
     mResource = 0;
     mScale = Vector2(1.0f, 1.0f);
     mBorder = Vector2(0.0f, 0.0f);
@@ -32,7 +32,7 @@ void D2A_Window::Draw() {
     Color copyColor(outTransform.mColor);
 
     if (mData->GetWindowCallback() != 0) {
-        if (mMode0E == 0) {
+        if (mShadowKind == 0) {
             mData->GetWindowCallback()(this, &color, 0);
         } else {
             mData->GetWindowCallback()(this, &color, &copyColor);
@@ -45,51 +45,51 @@ void D2A_Window::Draw() {
 
     copyColor.a = copyColor.a * color.a;
 
-    DrawFrame(mResource, color.ToArgbSecond(), rect.mField00, rect.mField04,
-              rect.mField10, rect.mField08, rect.mField0C, param.mField04);
+    DrawFrame(mResource, color.ToArgbSecond(), rect.mX, rect.mY,
+              rect.mZ, rect.mWidth, rect.mHeight, param.mBlend);
 
-    if (mMode0E == 1) {
+    if (mShadowKind == 1) {
         DrawFrame(mResource, copyColor.ToArgb(),
-                  rect.mField00 + outTransform.mField00, rect.mField04 + outTransform.mField04,
-                  0.001f + rect.mField10, rect.mField08, rect.mField0C, param.mField04);
-    } else if (mMode0E == 2) {
+                  rect.mX + outTransform.mShadowOffsetX, rect.mY + outTransform.mShadowOffsetY,
+                  0.001f + rect.mZ, rect.mWidth, rect.mHeight, param.mBlend);
+    } else if (mShadowKind == 2) {
         DrawFrame(mResource, copyColor.ToArgb(),
-                  rect.mField00 + outTransform.mField00, rect.mField04,
-                  0.001f + rect.mField10, rect.mField08, rect.mField0C, param.mField04);
-        DrawFrame(mResource, copyColor.ToArgb(), rect.mField00,
-                  rect.mField04 + outTransform.mField04, 0.001f + rect.mField10, rect.mField08,
-                  rect.mField0C, param.mField04);
+                  rect.mX + outTransform.mShadowOffsetX, rect.mY,
+                  0.001f + rect.mZ, rect.mWidth, rect.mHeight, param.mBlend);
+        DrawFrame(mResource, copyColor.ToArgb(), rect.mX,
+                  rect.mY + outTransform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                  rect.mHeight, param.mBlend);
         DrawFrame(mResource, copyColor.ToArgb(),
-                  rect.mField00 - outTransform.mField00, rect.mField04,
-                  0.001f + rect.mField10, rect.mField08, rect.mField0C, param.mField04);
-        DrawFrame(mResource, copyColor.ToArgb(), rect.mField00,
-                  rect.mField04 - outTransform.mField04, 0.001f + rect.mField10, rect.mField08,
-                  rect.mField0C, param.mField04);
-    } else if (mMode0E == 3) {
+                  rect.mX - outTransform.mShadowOffsetX, rect.mY,
+                  0.001f + rect.mZ, rect.mWidth, rect.mHeight, param.mBlend);
+        DrawFrame(mResource, copyColor.ToArgb(), rect.mX,
+                  rect.mY - outTransform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                  rect.mHeight, param.mBlend);
+    } else if (mShadowKind == 3) {
         DrawFrame(mResource, copyColor.ToArgb(),
-                  rect.mField00 + outTransform.mField00, rect.mField04,
-                  0.001f + rect.mField10, rect.mField08, rect.mField0C, param.mField04);
-        DrawFrame(mResource, copyColor.ToArgb(), rect.mField00,
-                  rect.mField04 + outTransform.mField04, 0.001f + rect.mField10, rect.mField08,
-                  rect.mField0C, param.mField04);
+                  rect.mX + outTransform.mShadowOffsetX, rect.mY,
+                  0.001f + rect.mZ, rect.mWidth, rect.mHeight, param.mBlend);
+        DrawFrame(mResource, copyColor.ToArgb(), rect.mX,
+                  rect.mY + outTransform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                  rect.mHeight, param.mBlend);
         DrawFrame(mResource, copyColor.ToArgb(),
-                  rect.mField00 - outTransform.mField00, rect.mField04,
-                  0.001f + rect.mField10, rect.mField08, rect.mField0C, param.mField04);
-        DrawFrame(mResource, copyColor.ToArgb(), rect.mField00,
-                  rect.mField04 - outTransform.mField04, 0.001f + rect.mField10, rect.mField08,
-                  rect.mField0C, param.mField04);
+                  rect.mX - outTransform.mShadowOffsetX, rect.mY,
+                  0.001f + rect.mZ, rect.mWidth, rect.mHeight, param.mBlend);
+        DrawFrame(mResource, copyColor.ToArgb(), rect.mX,
+                  rect.mY - outTransform.mShadowOffsetY, 0.001f + rect.mZ, rect.mWidth,
+                  rect.mHeight, param.mBlend);
         DrawFrame(mResource, copyColor.ToArgb(),
-                  rect.mField00 + outTransform.mField00, rect.mField04 + outTransform.mField04,
-                  0.001f + rect.mField10, rect.mField08, rect.mField0C, param.mField04);
+                  rect.mX + outTransform.mShadowOffsetX, rect.mY + outTransform.mShadowOffsetY,
+                  0.001f + rect.mZ, rect.mWidth, rect.mHeight, param.mBlend);
         DrawFrame(mResource, copyColor.ToArgb(),
-                  rect.mField00 + outTransform.mField00, rect.mField04 - outTransform.mField04,
-                  0.001f + rect.mField10, rect.mField08, rect.mField0C, param.mField04);
+                  rect.mX + outTransform.mShadowOffsetX, rect.mY - outTransform.mShadowOffsetY,
+                  0.001f + rect.mZ, rect.mWidth, rect.mHeight, param.mBlend);
         DrawFrame(mResource, copyColor.ToArgb(),
-                  rect.mField00 - outTransform.mField00, rect.mField04 - outTransform.mField04,
-                  0.001f + rect.mField10, rect.mField08, rect.mField0C, param.mField04);
+                  rect.mX - outTransform.mShadowOffsetX, rect.mY - outTransform.mShadowOffsetY,
+                  0.001f + rect.mZ, rect.mWidth, rect.mHeight, param.mBlend);
         DrawFrame(mResource, copyColor.ToArgb(),
-                  rect.mField00 - outTransform.mField00, rect.mField04 + outTransform.mField04,
-                  0.001f + rect.mField10, rect.mField08, rect.mField0C, param.mField04);
+                  rect.mX - outTransform.mShadowOffsetX, rect.mY + outTransform.mShadowOffsetY,
+                  0.001f + rect.mZ, rect.mWidth, rect.mHeight, param.mBlend);
     }
 }
 

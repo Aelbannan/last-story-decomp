@@ -128,7 +128,7 @@ public:
     int mCameraLevel;                                // +0x0E0: second argument of 0x804A04AC
     int mCameraFadeFrame;                            // +0x0E4: third argument of 0x804A04AC
     int mDefaultCameraLevel;                         // +0x0E8, level outside of all camera boxes
-    int mHasCeiling;                                 // +0x0EC: set if Slot10 of a part returns non-zero
+    int mHasCeiling;                                 // +0x0EC: set if HasCeiling of a part returns non-zero
     float mNearEnd;                                  // +0x0F0: RenderConfig::mDof.mNearEnd
     int mIsRenderLocked;                             // +0x0F4: if set, the file does not change the render settings
     int mIsTown;                                     // +0x0F8

@@ -51,9 +51,9 @@ public:
     union Flag {
         unsigned char mAll;
         struct {
-            unsigned char mBit7 : 1;  // layers 6 and 8
-            unsigned char mBit6 : 1;  // layer 0
-            unsigned char mBit5 : 1;  // layer 4
+            unsigned char mInView : 1;  // layers 6 and 8. The names of the three are descriptive.
+            unsigned char mIsOccluder : 1;  // layer 0, only cleared
+            unsigned char mReflectionInView : 1;  // layer 4
             unsigned char mRest : 5;
         };
     };

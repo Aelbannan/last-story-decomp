@@ -1373,8 +1373,8 @@ int ActionActorMaterial::Update(Action* action) {
             atn::Color from = actor->GetLastColor(materialNo);
             float frame = action->GetSequence()->GetFrame();
             atn::Color color = atn::Color(model->GetMaterialVariation(chunk->mMaterialNames[materialNo])->GetMatColor());
-            atn::Color color1C = atn::Color(model->GetMaterialVariation(chunk->mMaterialNames[materialNo])->GetAmbColor());
-            atn::Color color20 = atn::Color(model->GetMaterialVariation(chunk->mMaterialNames[materialNo])->GetSpecColor());
+            atn::Color ambColor = atn::Color(model->GetMaterialVariation(chunk->mMaterialNames[materialNo])->GetAmbColor());
+            atn::Color specColor = atn::Color(model->GetMaterialVariation(chunk->mMaterialNames[materialNo])->GetSpecColor());
             float rate = 1.0f;
             if (frame <= start + fadeIn && fadeIn >= 1) {
                 float rest = GetFadeInRest(action);
@@ -1415,7 +1415,7 @@ int ActionActorMaterial::Update(Action* action) {
                     color.b += (last.b - color.b) / fadeOut;
                 }
             }
-            model->SetMaterialColor(chunk->mMaterialNames[materialNo], color, color20, color1C);
+            model->SetMaterialColor(chunk->mMaterialNames[materialNo], color, specColor, ambColor);
         }
     }
     return 0;

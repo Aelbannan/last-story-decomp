@@ -167,7 +167,7 @@ T* Loader::Request(const char* name, int share) {
         std::list<LoadCore*>::iterator it =
             std::find_if(mRequests.begin(), mRequests.end(), NameCrcEqual(nameCrc));
         std::list<LoadCore*>::iterator last = mRequests.end();
-        if (it != last && (*it)->mFlag05 == 0) {
+        if (it != last && (*it)->mReadSkipped == 0) {
             core = *it;
         } else {
             core = FindCore(mCores, nameCrc);

@@ -148,9 +148,9 @@ int ControlAvoid::Execute() {
 
 ControlKnockdown::ControlKnockdown(CharaTask* owner, const atn::Vector3& direction, int motionNo, int hitGimmick)
     : ControlBase(owner), mStepFrame(0), mStep(0), mPushEndFrame(999999.0f), mHitGimmick(hitGimmick), mCheckWall(1), mCheckWater(1) {
-    int fromUnk72 = 0;
+    int wasThrownAway = 0;
     if (owner->mCtrlModeSub == CharaTask::CTRL_SUB_THROWN_AWAY) {
-        fromUnk72 = 1;
+        wasThrownAway = 1;
     }
     owner->mCtrlModeSub = CharaTask::CTRL_SUB_KNOCKDOWN;
     atn::Model& model = *mOwner->GetModel();
@@ -171,7 +171,7 @@ ControlKnockdown::ControlKnockdown(CharaTask* owner, const atn::Vector3& directi
     }
     if (motionNo < 0) {
         int no = rand() % 3;
-        if (fromUnk72) {
+        if (wasThrownAway) {
             model.SetMotion(0, 0x30, 0.0f, 0, 0, 0.1f, 1);
         } else if ((mOwner->mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
             if (model.GetMotion(0x2E + no) != 0) {
@@ -332,8 +332,8 @@ int ControlKnockdown::Execute() {
             if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end,
                                                           mOwner->GetColliMask() | 0x80000000, 0, 0) &&
                 entry.mAttribute != 0) {
-                if ((entry.mAttribute->mField00 >= 20 && entry.mAttribute->mField00 <= 21) ||
-                    (entry.mAttribute->mField00 >= 28 && entry.mAttribute->mField00 <= 29)) {
+                if ((entry.mAttribute->mId >= 20 && entry.mAttribute->mId <= 21) ||
+                    (entry.mAttribute->mId >= 28 && entry.mAttribute->mId <= 29)) {
                     atn::Vector3 position(entry.mPosition);
                     if (mOwner->mModel.GetScene() != 0) {
                         position.y = -mOwner->mModel.GetScene()->mReflectPlane.mDistance *
@@ -399,7 +399,7 @@ int ControlGetUp::Execute() {
     int result = 0;
     if (mOwner->mModel.GetMotionFrame(0) >= mOwner->mModel.GetMotionEndFrame(0)) {
         result = 1;
-        if (mOwner->mType == CharaTask::TYPE_PLAYER && gManager2 != 0 && gManager2->mMode540 != 2) {
+        if (mOwner->mType == CharaTask::TYPE_PLAYER && gManager2 != 0 && gManager2->mGameMode != 2) {
             gManager2->GivePlaceItem();
         }
     }
@@ -498,7 +498,7 @@ int ControlFallDead::Execute() {
         atn::ColliResult entry;
         if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end,
                                                           mOwner->GetColliMask() | 0x80000000, 0, 0) &&
-            (mOwner->mCharaFlags & 0x400) == 0x400 && entry.mAttribute != 0 && entry.mAttribute->mField00 == 0x1A) {
+            (mOwner->mCharaFlags & 0x400) == 0x400 && entry.mAttribute != 0 && entry.mAttribute->mId == 0x1A) {
             mOwner->ClearAiAction(0, 1, 1, 1);
             return 1;
         }

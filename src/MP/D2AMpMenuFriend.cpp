@@ -75,7 +75,7 @@ D2AMpMenuFriend::~D2AMpMenuFriend() {
 bool D2AMpMenuFriend::Query() {
     if (IsChildTaskAllQueried()) {
         mLayouts.SetTaskPause(0);
-        mScrollBar->SetFlag4();
+        mScrollBar->Freeze();
         SetState(STATE_START);
         if (gNetManager->IsConnected()) {
             mBase->GetVars().SetVariableString("string0001(1)", L"");
@@ -362,7 +362,7 @@ void D2AMpMenuFriend::UpdateList() {
     }
     atn::D2ARect rect;
     rect = mBase->GetRect("sb_null_0001");
-    rect.mField0C = 1.0f;
+    rect.mHeight = 1.0f;
     mScrollBar->SetVRect("basePos", rect);
     mScrollBar->GetVars().SetVariableFloat("s_hightMax", 197.0f);
 }
@@ -516,7 +516,7 @@ void D2AMpMenuFriend::UpdateKey() {
 }
 
 void D2AMpMenuFriend::Draw() {
-    mLayouts.SetFlag4();
+    mLayouts.Freeze();
     switch (mState) {
     case STATE_START:
     case STATE_LIST:
@@ -527,13 +527,13 @@ void D2AMpMenuFriend::Draw() {
         gD2ACommonDialog->MeltTask();
         break;
     case STATE_INPUT:
-        mLogo->ClearFlag4();
-        mInputBase->ClearFlag4();
+        mLogo->Melt();
+        mInputBase->Melt();
         for (int i = 0; i < DIGIT_NUM; i++) {
-            mInputDigits[i]->ClearFlag4();
+            mInputDigits[i]->Melt();
         }
         if (gD2ACommonDialog->IsClosed()) {
-            mInputCursor->ClearFlag4();
+            mInputCursor->Melt();
         }
         break;
     case STATE_CLOSE:
@@ -552,24 +552,24 @@ void D2AMpMenuFriend::DrawList() {
             atn::D2ARect rect = mBase->GetRect(name);
             gMenuCommonTask->SetCursor(0, 0, &rect, 0);
         }
-        mLogo->ClearFlag4();
-        mBase->ClearFlag4();
-        mMyself->ClearFlag4();
+        mLogo->Melt();
+        mBase->Melt();
+        mMyself->Melt();
         for (int i = 0; i < ROW_NUM; i++) {
-            mList[i]->ClearFlag4();
+            mList[i]->Melt();
         }
-        mScrollBar->ClearFlag4();
+        mScrollBar->Melt();
         mBase->GetVars().SetVariableColor("col0005", 128.0f, 0);
         SetScrollBar(mScrollBar, mTop, mFriends.size(), ROW_NUM);
     }
 }
 
 void D2AMpMenuFriend::DrawListClosing() {
-    mLogo->ClearFlag4();
-    mBase->ClearFlag4();
-    mMyself->ClearFlag4();
+    mLogo->Melt();
+    mBase->Melt();
+    mMyself->Melt();
     for (int i = 0; i < ROW_NUM; i++) {
-        mList[i]->ClearFlag4();
+        mList[i]->Melt();
     }
     mBase->GetVars().SetVariableColor("col0005", 128.0f, 0);
     mCloseFrame--;

@@ -122,17 +122,17 @@ void Read(Reader& reader, const char* name, D2A_Common& part) {
     unsigned short number = 0;
     reader.Read(crc);
     reader.Read(number);
-    part.mField04 = crc;
-    reader.Read(part.mField10);
-    reader.Read(part.mField14);
-    reader.Read(part.mField18);
+    part.mCrc = crc;
+    reader.Read(part.mFlags);
+    reader.Read(part.mStartFrame);
+    reader.Read(part.mEndFrame);
     ReadVar(reader, part.mPos);
     ReadVar(reader, part.mColor);
     ReadVar(reader, part.mRotate);
     ReadVar(reader, part.mBlend);
     reader.Read(part.mCenterX);
     reader.Read(part.mCenterY);
-    reader.Read(part.mMode0E);
+    reader.Read(part.mShadowKind);
     ReadVar(reader, part.mShadowColor);
     ReadVar(reader, part.mShadowLength);
     int offset = 0;
@@ -169,7 +169,7 @@ void Read(Reader& reader, const char* name, D2A_Texture& texture) {
     ReadFormula(reader, data, offset, texture.mMaskUvFormulas[2]);
     ReadFormula(reader, data, offset, texture.mMaskUvFormulas[3]);
     texture.LoadTexture(file.c_str(), reader.GetContext()->mLoadTexture);
-    if ((texture.mField10 & 8) == 8) {
+    if ((texture.mFlags & 8) == 8) {
         texture.LoadMask(mask.c_str(), reader.GetContext()->mLoadTexture);
     }
 }
@@ -177,8 +177,8 @@ void Read(Reader& reader, const char* name, D2A_Texture& texture) {
 // These five are inlined in 0x801FFA04, which has only the names of the two functions above.
 inline void ReadPart(LoadReader& reader, D2A_Message& message) {
     reader.Read("Common", (D2A_Common&)message);
-    reader.Read(message.mField12C);
-    reader.Read(message.mField12E);
+    reader.Read(message.mLang);
+    reader.Read(message.mAlign);
     ReadVar(reader, message.mText);
 }
 
@@ -360,7 +360,7 @@ int ReadLayout(const char* file, unsigned int size, D2A_Data* data, D2A_Manager:
     }
 
     for (unsigned int i = 0; i < data->mChildren.size(); i++) {
-        if ((PartType)data->mChildren[i]->mField08 == PART_REFERENCE) {
+        if ((PartType)data->mChildren[i]->mType == PART_REFERENCE) {
             D2A_Reference* reference = (D2A_Reference*)data->mChildren[i];
             for (unsigned int j = 0; j < reference->mParts.size(); j++) {
                 D2A_Common* child = data->FindPartByIndex((unsigned int)reference->mParts[j]);
@@ -373,7 +373,7 @@ int ReadLayout(const char* file, unsigned int size, D2A_Data* data, D2A_Manager:
     if (texts != 0) {
         // A text of 0xFFFF and a number is replaced by one of the table.
         for (unsigned int i = 0; i < data->mChildren.size(); i++) {
-            if ((PartType)data->mChildren[i]->mField08 == PART_MESSAGE) {
+            if ((PartType)data->mChildren[i]->mType == PART_MESSAGE) {
                 D2A_Message* message = (D2A_Message*)data->mChildren[i];
                 for (int j = 0; j < message->mText.mKeys[0].GetSize(); j++) {
                     if (message->mText.mKeys[0].GetKey(j).mValue.size() == 0) {

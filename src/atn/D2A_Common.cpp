@@ -8,11 +8,11 @@
 namespace atn {
 
 D2A_Common::D2A_Common(D2A_Data* data, int index)
-    : mField04(0), mField0A(index), mField0C(0), mMode0E(0), mField10(0), mCenterX(0.0f), mCenterY(0.0f), mData(data),
+    : mCrc(0), mIndex(index), mParentIndex(0), mShadowKind(0), mFlags(0), mCenterX(0.0f), mCenterY(0.0f), mData(data),
       mParent(0) {
     char name[32];
-    mField14 = 0.0f;
-    mField18 = 60.0f;
+    mStartFrame = 0.0f;
+    mEndFrame = 60.0f;
 
     sprintf(name, "pos%04d\0", index);
     mPos.mCrc = crc32(name);
@@ -78,13 +78,13 @@ void D2A_Common::AddCommonVariables() {
     mData->mVars.AddVariable(&mShadowLength);
 }
 
-void D2A_Common::Slot3() {
+void D2A_Common::Update() {
 }
 
 void D2A_Common::SetParent(D2A_Common* parent) {
     mParent = parent;
     if (mParent != 0) {
-        mField0C = mParent->mField0A;
+        mParentIndex = mParent->mIndex;
     }
 }
 
@@ -94,50 +94,50 @@ void D2A_Common::CalcPlacement(D2ARect* rect, Color* color, D2AParam* param, D2A
     D2AParam parentParam;
     D2AOutTransform parentTransform;
 
-    rect->mField00 = mPos.mValues[0];
-    rect->mField04 = mPos.mValues[1];
-    rect->mField08 = mPos.mValues[2];
-    rect->mField0C = mPos.mValues[3];
-    rect->mField10 = mPos.mValues[4];
+    rect->mX = mPos.mValues[0];
+    rect->mY = mPos.mValues[1];
+    rect->mWidth = mPos.mValues[2];
+    rect->mHeight = mPos.mValues[3];
+    rect->mZ = mPos.mValues[4];
 
     color->a = mColor.mValues[0];
     color->r = mColor.mValues[1];
     color->g = mColor.mValues[2];
     color->b = mColor.mValues[3];
 
-    param->mField00 = mRotate.mValues[0];
-    param->mField04 = mBlend.mValues[0];
+    param->mRotate = mRotate.mValues[0];
+    param->mBlend = mBlend.mValues[0];
 
     outTransform->mColor.a = mShadowColor.mValues[0];
     outTransform->mColor.r = mShadowColor.mValues[1];
     outTransform->mColor.g = mShadowColor.mValues[2];
     outTransform->mColor.b = mShadowColor.mValues[3];
-    outTransform->mField00 = mShadowLength.mValues[0];
-    outTransform->mField04 = mShadowLength.mValues[0];
+    outTransform->mShadowOffsetX = mShadowLength.mValues[0];
+    outTransform->mShadowOffsetY = mShadowLength.mValues[0];
 
     if (mParent != 0) {
         mParent->CalcPlacement(&parentRect, &parentColor, &parentParam, &parentTransform);
 
-        rect->mField00 = rect->mField00 * parentRect.mField08;
-        rect->mField04 = rect->mField04 * parentRect.mField0C;
-        rect->mField08 = rect->mField08 * parentRect.mField08;
-        rect->mField0C = rect->mField0C * parentRect.mField0C;
+        rect->mX = rect->mX * parentRect.mWidth;
+        rect->mY = rect->mY * parentRect.mHeight;
+        rect->mWidth = rect->mWidth * parentRect.mWidth;
+        rect->mHeight = rect->mHeight * parentRect.mHeight;
         color->a = color->a * parentColor.a;
 
-        Vector3 pos(rect->mField00, rect->mField04, 0.0f);
-        Matrix3x4 matrix = RotMatrix('z', math::DegreeToRadian(parentParam.mField00));
+        Vector3 pos(rect->mX, rect->mY, 0.0f);
+        Matrix3x4 matrix = RotMatrix('z', math::DegreeToRadian(parentParam.mRotate));
         pos.Transform(matrix);
-        rect->mField00 = pos.x;
-        rect->mField04 = pos.y;
-        rect->mField00 = rect->mField00 + parentRect.mField00;
-        rect->mField04 = rect->mField04 + parentRect.mField04;
+        rect->mX = pos.x;
+        rect->mY = pos.y;
+        rect->mX = rect->mX + parentRect.mX;
+        rect->mY = rect->mY + parentRect.mY;
     }
 
-    if (mPosFormulas[0].mCode != 0) rect->mField00 = ParseFormula::Calculate(mPosFormulas[0].mCode, rect->mField00);
-    if (mPosFormulas[1].mCode != 0) rect->mField04 = ParseFormula::Calculate(mPosFormulas[1].mCode, rect->mField04);
-    if (mPosFormulas[2].mCode != 0) rect->mField08 = ParseFormula::Calculate(mPosFormulas[2].mCode, rect->mField08);
-    if (mPosFormulas[3].mCode != 0) rect->mField0C = ParseFormula::Calculate(mPosFormulas[3].mCode, rect->mField0C);
-    if (mPosFormulas[4].mCode != 0) rect->mField10 = ParseFormula::Calculate(mPosFormulas[4].mCode, rect->mField10);
+    if (mPosFormulas[0].mCode != 0) rect->mX = ParseFormula::Calculate(mPosFormulas[0].mCode, rect->mX);
+    if (mPosFormulas[1].mCode != 0) rect->mY = ParseFormula::Calculate(mPosFormulas[1].mCode, rect->mY);
+    if (mPosFormulas[2].mCode != 0) rect->mWidth = ParseFormula::Calculate(mPosFormulas[2].mCode, rect->mWidth);
+    if (mPosFormulas[3].mCode != 0) rect->mHeight = ParseFormula::Calculate(mPosFormulas[3].mCode, rect->mHeight);
+    if (mPosFormulas[4].mCode != 0) rect->mZ = ParseFormula::Calculate(mPosFormulas[4].mCode, rect->mZ);
     if (mColorFormulas[0].mCode != 0) {
         color->a = ParseFormula::Calculate(mColorFormulas[0].mCode, color->a) / 255.0f;
     } else {
@@ -158,8 +158,8 @@ void D2A_Common::CalcPlacement(D2ARect* rect, Color* color, D2AParam* param, D2A
     } else {
         color->b = color->b / 255.0f;
     }
-    if (mRotateFormula.mCode != 0) param->mField00 = ParseFormula::Calculate(mRotateFormula.mCode, param->mField00);
-    if (mParent != 0) rect->mField10 = rect->mField10 + parentRect.mField10;
+    if (mRotateFormula.mCode != 0) param->mRotate = ParseFormula::Calculate(mRotateFormula.mCode, param->mRotate);
+    if (mParent != 0) rect->mZ = rect->mZ + parentRect.mZ;
 }
 
 void D2A_Common::Draw() {
@@ -168,7 +168,7 @@ void D2A_Common::Draw() {
 int D2A_Common::CheckRange() const {
     if (mData != 0) {
         float value = mData->mFrame;
-        if (mField14 <= value && value <= mField18) {
+        if (mStartFrame <= value && value <= mEndFrame) {
             return 1;
         }
     }

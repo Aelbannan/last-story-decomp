@@ -33,7 +33,7 @@
 static const atn::Vector3 sColorPosition(0.0f, -600.0f, 0.0f);  // its initializer is 0x801E7FD8; not used in this file
 
 // Order of the lists. All names are descriptive.
-struct ArmorValueLess08 {
+struct ArmorDefLess {
     bool operator()(const CosEditProtector::ArmorItem& a, const CosEditProtector::ArmorItem& b) const {
         if (a.mNumber == b.mNumber) {
             if (a.mCharaId >= 0 && b.mCharaId >= 0) {
@@ -53,7 +53,7 @@ struct ArmorValueLess08 {
     }
 };
 
-struct ArmorValueLess0C {
+struct ArmorMDefLess {
     bool operator()(const CosEditProtector::ArmorItem& a, const CosEditProtector::ArmorItem& b) const {
         if (a.mNumber == b.mNumber) {
             if (a.mCharaId >= 0 && b.mCharaId >= 0) {
@@ -73,7 +73,7 @@ struct ArmorValueLess0C {
     }
 };
 
-struct WeaponValueLess00 {
+struct WeaponAtkLess {
     bool operator()(const CosEditBase::WeaponItem& a, const CosEditBase::WeaponItem& b) const {
         if (a.mItemId == b.mItemId) {
             if (a.mCharaId >= 0 && b.mCharaId >= 0) {
@@ -96,7 +96,7 @@ struct WeaponValueLess00 {
     }
 };
 
-struct WeaponValueLess04 {
+struct WeaponMAtkLess {
     bool operator()(const CosEditBase::WeaponItem& a, const CosEditBase::WeaponItem& b) const {
         if (a.mItemId == b.mItemId) {
             if (a.mCharaId >= 0 && b.mCharaId >= 0) {
@@ -675,7 +675,7 @@ void CosEditProtector::ExecBestEquipAll() {
                 }
                 ArmorItem* item = 0;
                 if (mWomenDresses.size() != 0) {
-                    std::sort(mWomenDresses.begin(), mWomenDresses.end(), ArmorValueLess08());
+                    std::sort(mWomenDresses.begin(), mWomenDresses.end(), ArmorDefLess());
                     item = &mWomenDresses[0];
                     for (int i = mRestMembers.size() - 1; i >= 0; i--) {
                         int playerType = mRestMembers[i]->mPlayerType;
@@ -701,7 +701,7 @@ void CosEditProtector::ExecBestEquipAll() {
                     }
                 }
                 if (found == 0 && mMenDresses.size() != 0) {
-                    std::sort(mMenDresses.begin(), mMenDresses.end(), ArmorValueLess08());
+                    std::sort(mMenDresses.begin(), mMenDresses.end(), ArmorDefLess());
                     item = &mMenDresses[0];
                     for (int i = mRestMembers.size() - 1; i >= 0; i--) {
                         int playerType = mRestMembers[i]->mPlayerType;
@@ -1234,11 +1234,11 @@ void CosEditProtector::ListArmors(int playerType) {
                 break;
             case 0:
                 if (playerType == 0 || playerType == 2 || playerType == 3 || playerType == 6) {
-                    std::sort(mArmorItems[0].begin(), mArmorItems[0].end(), ArmorValueLess08());
-                    std::sort(mArmorItems[1].begin(), mArmorItems[1].end(), ArmorValueLess08());
+                    std::sort(mArmorItems[0].begin(), mArmorItems[0].end(), ArmorDefLess());
+                    std::sort(mArmorItems[1].begin(), mArmorItems[1].end(), ArmorDefLess());
                 } else if (playerType == 1 || playerType == 4 || playerType == 5) {
-                    std::sort(mArmorItems[0].begin(), mArmorItems[0].end(), ArmorValueLess0C());
-                    std::sort(mArmorItems[1].begin(), mArmorItems[1].end(), ArmorValueLess0C());
+                    std::sort(mArmorItems[0].begin(), mArmorItems[0].end(), ArmorMDefLess());
+                    std::sort(mArmorItems[1].begin(), mArmorItems[1].end(), ArmorMDefLess());
                 }
                 break;
         }
@@ -1314,9 +1314,9 @@ void CosEditProtector::ListWeapons(int playerType, int slot) {
             break;
         case 0:
             if (playerType == 0 || playerType == 2 || playerType == 3 || playerType == 6) {
-                std::sort(mWeaponItems.begin(), mWeaponItems.end(), WeaponValueLess00());
+                std::sort(mWeaponItems.begin(), mWeaponItems.end(), WeaponAtkLess());
             } else if (playerType == 1 || playerType == 4 || playerType == 5) {
-                std::sort(mWeaponItems.begin(), mWeaponItems.end(), WeaponValueLess04());
+                std::sort(mWeaponItems.begin(), mWeaponItems.end(), WeaponMAtkLess());
             }
             break;
     }
@@ -1705,8 +1705,8 @@ void CosEditProtector::SetStatusParams(int playerType, CharaStatus* status, int,
         if (anime != 0 && (mState == 2 || mState == 3)) {
             PlaceAnime(part, anime, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
             anime->SetVisible(1);
-            anime->GetModel()->GetVars().SetVariablePos("basePos", rect.mField00, 0);
-            anime->GetModel()->GetVars().SetVariablePos("basePos", rect.mField04, 1);
+            anime->GetModel()->GetVars().SetVariablePos("basePos", rect.mX, 0);
+            anime->GetModel()->GetVars().SetVariablePos("basePos", rect.mY, 1);
         }
     }
 }

@@ -27,6 +27,20 @@ struct ArmsParam;
 // effect has the name of its file.
 class Em201ZanGurgFinal : public EnemyTask {
 public:
+    // Values of mActionMode, after those of CharaTask. Names descriptive, from the functions of the modes.
+    enum {
+        ACTION_MODE_GUARD = 7,           // for mGuardTime
+        ACTION_MODE_NORMAL_ATTACK = 8,   // skill 0x60E
+        ACTION_MODE_COMBO = 10,          // three hits, skills 0x610 to 0x612
+        ACTION_MODE_SHIELD_ATTACK = 11,  // with the left hand, skill 0x613
+        ACTION_MODE_HOMING_SHOTS = 12,   // explosion and shots at all, skill 0x61D
+        ACTION_MODE_ENCHANT_SWORD = 16,  // the sword makes explosions for mExplosionTime
+        ACTION_MODE_DEFEATED = 20,       // stands after the first sequence
+        ACTION_MODE_DROP_SWORD = 22,     // after a hit of skill 208
+        ACTION_MODE_PICK_UP_SWORD = 23,
+        ACTION_MODE_WARP_ATTACK = 25     // behind the target, skill 0x619
+    };
+
     Em201ZanGurgFinal(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~Em201ZanGurgFinal();                         // slot 0  0x802652F4
@@ -49,51 +63,51 @@ public:
     void UpdateMove();                      // 0x80267134, name descriptive: moves
     void SelectAttack();                    // 0x802676BC, name descriptive: chooses the next attack
     void UpdateDefaultAction();             // 0x80267F88, name descriptive: default action: walks to the target
-    void UpdateAction7();                   // 0x802682C4, name descriptive: action 7
-    void UpdateAction8();                   // 0x802684C0, name descriptive: action 8
+    void UpdateGuard();                     // 0x802682C4, name descriptive: ACTION_MODE_GUARD
+    void UpdateNormalAttack();              // 0x802684C0, name descriptive: ACTION_MODE_NORMAL_ATTACK
     void UpdateShot();                      // 0x8026860C, name descriptive: action 9: throws two shots
-    void UpdateAction10();                  // 0x80268CB4, name descriptive: action 10
-    void UpdateAction11();                  // 0x80269168, name descriptive: action 11
-    void UpdateAction12();                  // 0x802692B4, name descriptive: action 12
+    void UpdateCombo();                     // 0x80268CB4, name descriptive: ACTION_MODE_COMBO
+    void UpdateShieldAttack();              // 0x80269168, name descriptive: ACTION_MODE_SHIELD_ATTACK
+    void UpdateHomingShots();               // 0x802692B4, name descriptive: ACTION_MODE_HOMING_SHOTS
     void UpdateCatch();                     // 0x802696F8, name descriptive: action 13: catches a character
     void UpdateCatchLeader();               // 0x80269CBC, name descriptive: action 14: catches the leader
     void UpdateRush();                      // 0x8026A010, name descriptive: action 15: rush
-    void UpdateAction16();                  // 0x8026A34C, name descriptive: action 16
+    void UpdateEnchantSword();              // 0x8026A34C, name descriptive: ACTION_MODE_ENCHANT_SWORD
     void UpdateWarp();                      // 0x8026A4FC, name descriptive: action 17: warp
     void UpdateAfterWarp();                 // 0x8026A5BC, name descriptive: action 18: starts the action after the warp
     void UpdateCounter();                   // 0x8026A628, name descriptive: action 19: counter
-    void UpdateAction20();                  // 0x8026A774, name descriptive: action 20
+    void UpdateDefeated();                  // 0x8026A774, name descriptive: ACTION_MODE_DEFEATED
     void UpdateDeath();                     // 0x8026A7AC, name descriptive: action 21: dead
-    void UpdateAction22();                  // 0x8026A828, name descriptive: action 22
-    void UpdateAction23();                  // 0x8026A8E4, name descriptive: action 23
+    void UpdateDropSword();                 // 0x8026A828, name descriptive: ACTION_MODE_DROP_SWORD
+    void UpdatePickUpSword();               // 0x8026A8E4, name descriptive: ACTION_MODE_PICK_UP_SWORD
     void UpdateThrowSword();                // 0x8026A9A0, name descriptive: action 24: throws the sword
-    void UpdateAction25();                  // 0x8026AC8C, name descriptive: action 25
+    void UpdateWarpAttack();                // 0x8026AC8C, name descriptive: ACTION_MODE_WARP_ATTACK
     void ResetAction();                     // 0x8026AF24, name descriptive: resets the counters of an action
     void StartDefaultAction();              // 0x8026AF78, name descriptive: starts action 6, the default action
-    void StartAction8();                    // 0x8026B008, name descriptive: starts action 8
+    void StartNormalAttack();               // 0x8026B008, name descriptive: starts ACTION_MODE_NORMAL_ATTACK
     void StartShot();                       // 0x8026B118, name descriptive: starts action 9
-    void StartAction10();                   // 0x8026B430, name descriptive: starts action 10
-    void StartAction11();                   // 0x8026B748, name descriptive: starts action 11
-    void StartAction12();                   // 0x8026B9F0, name descriptive: starts action 12
+    void StartCombo();                      // 0x8026B430, name descriptive: starts ACTION_MODE_COMBO
+    void StartShieldAttack();               // 0x8026B748, name descriptive: starts ACTION_MODE_SHIELD_ATTACK
+    void StartHomingShots();                // 0x8026B9F0, name descriptive: starts ACTION_MODE_HOMING_SHOTS
     void StartCatch();                      // 0x8026BB08, name descriptive: starts action 13
     void StartCatchLeader();                // 0x8026BE2C, name descriptive: starts action 14
     void StartRush();                       // 0x8026C150, name descriptive: starts action 15
-    void StartAction16();                   // 0x8026C2C0, name descriptive: starts action 16
+    void StartEnchantSword();               // 0x8026C2C0, name descriptive: starts ACTION_MODE_ENCHANT_SWORD
     void StartWarpAction(int place, int nextAction);  // 0x8026C3E0, name descriptive: starts action 17
     void StartCounter(CharaTask* attacker);  // 0x8026C4E8, name descriptive: starts action 19
-    void StartAction20();                   // 0x8026C7A4, name descriptive: starts action 20
+    void StartDefeated();                   // 0x8026C7A4, name descriptive: starts ACTION_MODE_DEFEATED
     void StartDeath(atn::Vector3 direction);  // 0x8026C844, name descriptive: starts action 21
-    void StartAction22();                   // 0x8026CB50, name descriptive: starts action 22
-    void StartAction23();                   // 0x8026CC28, name descriptive: starts action 23
+    void StartDropSword();                  // 0x8026CB50, name descriptive: starts ACTION_MODE_DROP_SWORD
+    void StartPickUpSword();                // 0x8026CC28, name descriptive: starts ACTION_MODE_PICK_UP_SWORD
     void StartThrowSword();                 // 0x8026CDB4, name descriptive: starts action 24
-    void StartAction25();                   // 0x8026D058, name descriptive: starts action 25
+    void StartWarpAttack();                 // 0x8026D058, name descriptive: starts ACTION_MODE_WARP_ATTACK
     void ReleaseSword(int state);           // 0x8026D0F8, name descriptive: the sword leaves the hand
     void UpdateSword();                     // 0x8026DB8C, name descriptive: moves the sword
     void GetWarpPosition(int place, atn::Vector3& position, float& rotationY);  // 0x8026F38C, name descriptive: place where a warp ends
     void StartExplosion(const char* nodeName);  // 0x8026F9BC, name descriptive: explosion in front of him; the argument is not used
 
     void ExchangeSword(PlayerTask* player);  // inlined in 0x8026DB8C, the name is descriptive
-    // Inlined everywhere, the name is descriptive. UpdateAction7 is short enough to be inlined in LoopExecute with it.
+    // Inlined everywhere, the name is descriptive. UpdateGuard is short enough to be inlined in LoopExecute with it.
     void StartMotion(int motionNo, int loop, float speed = 1.0f, float frame = 0.0f) {
         mModel.mActiveSetNum = 1;
         mModel.mMotionSets[0].mWeight = 1.0f;
@@ -110,7 +124,7 @@ public:
     int mAttackCount;               // +0x14CC, 0x80264E28: attacks since the last special one
     int mUnk14D0;                   // +0x14D0, 0x80264E2C, only set by the constructor
     int mComboOK[6];                // +0x14D4, "ComboOK" of the parameter file (0x80265A54)
-    int mExplosionTime;             // +0x14EC, frames that the sword still makes explosions; set by action 16
+    int mExplosionTime;             // +0x14EC, frames that the sword still makes explosions; set by ACTION_MODE_ENCHANT_SWORD
     int mExplosionEfpTime;          // +0x14F0, 0x80264E34: frames until the effect of an explosion is cleared
     atn::Vector3 mCenterPoint;      // +0x14F4, "CenterPoint" of the parameter file (0x80265894)
     int mAtkInterval;               // +0x1500, "AtkInterval" of the parameter file (0x80264E44)
@@ -124,7 +138,7 @@ public:
     atn::Vector3 mMoveDirection;    // +0x1530, 0x8026C218
     float mUnk153C;                 // +0x153C, 0x80264E6C, only cleared
     float mMoveDistance;            // +0x1540, 0x80264E70
-    int mIsDefeated;                // +0x1544, 0x80264E74: defeated in the first sequence, the action 20 follows
+    int mIsDefeated;                // +0x1544, 0x80264E74: defeated in the first sequence, the ACTION_MODE_DEFEATED follows
     unsigned char mUnk1548[0x10];   // +0x1548, never used
     atn::Vector3 mUnk1558;          // +0x1558, 0x8026CB1C, never read
     atn::EfpFile mBs007aEfp;        // +0x1564, constructed at 0x80264E84
@@ -151,7 +165,7 @@ public:
     int mUnk1638;                   // +0x1638, 0x80264F1C, only set by the constructor
     int mIsFinalDefeated;           // +0x163C, 0x80264F20: defeated in the second sequence
     int mSwordAttention;            // +0x1640, 0x80264F24: the camera follows the sword
-    int mWatchSword;                // +0x1644, 0x80264F28: thrown by action 22; the camera may follow it
+    int mWatchSword;                // +0x1644, 0x80264F28: thrown by ACTION_MODE_DROP_SWORD; the camera may follow it
     int mThrowAtType3;              // +0x1648, 0x80264F2C: every second throw of the sword is for the character of type 3
     int mGuardTime;                 // +0x164C, 0x80264F30
     int mBu040aEfpPlayed;           // +0x1650, 0x80264F34
@@ -164,7 +178,7 @@ public:
     atn::Vector3 mSwordStart;       // +0x166C, where the sword starts (0x8026D2FC)
     atn::Vector3 mSwordEnd;         // +0x1678, where the sword ends (0x8026D3A8)
     int mSwordHitId;                // +0x1684, hit id of the sword (0x8026D438)
-    int mDamagedCount;              // +0x1688, 0x80264F3C: hits since the last action 12
+    int mDamagedCount;              // +0x1688, 0x80264F3C: hits since the last ACTION_MODE_HOMING_SHOTS
     atn::MindowsScopePtr mMindows;  // +0x168C, destroyed at 0x8026536C
     int mDebugDisp;                 // +0x1690, debug label "DebugDisp"
     // +0x1694: tail padding or an unused member

@@ -52,10 +52,10 @@ public:
     PlayerTask* FindAttackingPlayer();           // 0x80318A30, name descriptive: first player that attacks the sphere; it moves away from him
     bool IsAttackedByPlayer(PlayerTask* player);  // 0x80318AA4, name descriptive: does this player attack the sphere
     void fn_80318F98();
-    void UpdateMode11();  // 0x80318F9C, name descriptive: mode 11
+    void UpdateStaggerEnd();  // 0x80318F9C, name descriptive: ACTION_MODE_STAGGER_END
     void UpdateFirstMove();  // 0x803191FC, name descriptive: mode 6: moves to its first position
     void UpdateMoveBetween();  // 0x80319384, name descriptive: modes 7 and 12: moves from mMoveStart to mMoveEnd
-    void UpdateMode8();  // 0x80319578, name descriptive: mode 8
+    void UpdateCharge();  // 0x80319578, name descriptive: ACTION_MODE_CHARGE
     void UpdateLaser();  // 0x8031958C, name descriptive: mode 9: the laser
     void UpdateTurnAround();  // 0x803199A4, name descriptive: mode 10: turns around the target
     void StartDefaultMode();  // 0x80319C10, name descriptive: back to mode 0

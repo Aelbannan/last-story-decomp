@@ -62,7 +62,7 @@ EnemyQuarkStand::EnemyQuarkStand(atn::Task* parent, const gs::NpcSetPoint* point
       mAttackWaitTimer(0), mManamia(0), mSonicSkill(0), mHoneSlashSkill(0), mMode(0), mRangeIndex0(0), mRangeIndex1(0),
       mRangeIndex2(0), mSonicActive(false), mSonicRadius(0.0f), mStickChara(0), mStickAttackedCount(0),
       mStickDirection(0), mDownCount(150), mStundUpDamageCount(10), mDownHitCount(0), mLeaderWasHigh(false), mIsAppearing(false),
-      mWasAction19(false), mHasCamera(false), mUnk1814(0), mGatheringBurstCount(15), mThunderExplodeCount(0), mThunderNo(0),
+      mWasJump(false), mHasCamera(false), mUnk1814(0), mGatheringBurstCount(15), mThunderExplodeCount(0), mThunderNo(0),
       mDebugDisp(0), mShockExpandSonicWave(8.0f), mSonicRadiusMax(300.0f), mAttakedInStick(10),
       mSwordDirectionLine(150.0f), mSwordThrowTime(30) {
     mBoss = 1;
@@ -510,12 +510,12 @@ void EnemyQuarkStand::StartAction(int action) {
         StartBulletRain();
         break;
     case 7:
-        if (!mWasAction19) {
+        if (!mWasJump) {
             StartJumpToTarget(0);
         }
         break;
     case 8:
-        if (!mWasAction19) {
+        if (!mWasJump) {
             StartJumpToTarget(1);
         }
         break;
@@ -523,7 +523,7 @@ void EnemyQuarkStand::StartAction(int action) {
         StartThunderAttack();
         break;
     }
-    mWasAction19 = mActionMode == 19;
+    mWasJump = mActionMode == 19;
 }
 
 // Moves the collision capsule in front of the character.

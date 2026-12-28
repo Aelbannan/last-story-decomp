@@ -432,7 +432,7 @@ void D2AMpMenuLobby::EndPrevState() {
         }
         break;
     case 10:
-        mConnect->SetFlag4();
+        mConnect->Freeze();
         atn::D2A_Task::Stop(mConnect);
         atn::D2A_Task::Stop(mFaceSelect);
         break;
@@ -566,13 +566,13 @@ void D2AMpMenuLobby::UpdateModeQuestion() {
     if (gD2ACommonDialog->mState != D2ACommonDialog::STATE_CLOSED) {
         if (gD2ACommonDialog->IsYesAnswered()) {
             if (gManager2->GetMode() == 0) {
-                gManager2->mMode540 = 1;
+                gManager2->mGameMode = 1;
                 gD2AMpMenu->mMode = 1;
                 if (gNetManager->GetConnectType() == 1) {
                     gManager2->ShuffleTeams();
                 }
             } else if (gManager2->GetMode() == 1) {
-                gManager2->mMode540 = 0;
+                gManager2->mGameMode = 0;
                 gD2AMpMenu->mMode = 3;
                 mInfoStart->GetVars().SetVariableColor("col0005", 0.0f, 0);
             }
@@ -997,7 +997,7 @@ void D2AMpMenuLobby::UpdateTeamSelect() {
 void D2AMpMenuLobby::Draw() {
     for (atn::D2A_Task** it = mLayouts.begin(); it != mLayouts.end(); ++it) {
         if (*it != 0) {
-            (*it)->SetFlag4();
+            (*it)->Freeze();
         }
     }
     switch (mState) {
@@ -1012,27 +1012,27 @@ void D2AMpMenuLobby::Draw() {
     case 1:
         ShowLayouts();
         mRaidBase->GetVars().SetVariableColor("col0005", 128.0f, 0);
-        mInfoStart->ClearFlag4();
+        mInfoStart->Melt();
         break;
     case 4:
         DrawSelect();
         break;
     case 5:
         if (gD2AMpMenu->GetMode() == 1 || gD2AMpMenu->GetMode() == 3) {
-            mVersusLogo->ClearFlag4();
+            mVersusLogo->Melt();
         } else if (gD2AMpMenu->GetMode() == 2) {
-            mRaidLogo->ClearFlag4();
+            mRaidLogo->Melt();
         }
-        mRaidBase->ClearFlag4();
+        mRaidBase->Melt();
         if (gNetManager->GetMemberNum() >= 2) {
-            mRaidTime->ClearFlag4();
+            mRaidTime->Melt();
         }
         break;
     case 6:
         DrawReady();
         break;
     case 10:
-        mConnect->ClearFlag4();
+        mConnect->Melt();
         break;
     case 7:
         DrawMapSelect();
@@ -1067,14 +1067,14 @@ void D2AMpMenuLobby::Draw() {
 void D2AMpMenuLobby::ShowLayouts() {
     int mode = gD2AMpMenu->GetMode();
 
-    mRaidBase->ClearFlag4();
+    mRaidBase->Melt();
     if (gNetManager->GetMemberNum() >= 2) {
-        mRaidTime->ClearFlag4();
+        mRaidTime->Melt();
     }
     if (mode == 1 || mode == 3) {
-        mVersusLogo->ClearFlag4();
+        mVersusLogo->Melt();
     } else if (mode == 2) {
-        mRaidLogo->ClearFlag4();
+        mRaidLogo->Melt();
         mRaidBase->GetVars().SetVariableString("string0010(1)", L"");
         mRaidBase->GetVars().SetVariableString("string0011(1)", L"");
     }
@@ -1085,19 +1085,19 @@ void D2AMpMenuLobby::ShowLayouts() {
     }
     for (int i = 0; i < SLOT_COUNT; i++) {
         if (mSlots[i].mEmpty) {
-            mSlots[i].mWait->ClearFlag4();
+            mSlots[i].mWait->Melt();
         } else {
-            mSlots[i].mProfile->ClearFlag4();
+            mSlots[i].mProfile->Melt();
             if (mState != 9 && mState != 8) {
-                mSlots[i].mFace->ClearFlag4();
+                mSlots[i].mFace->Melt();
             }
             if (mState != 8 && mState != 9) {
-                mSlots[i].mBalloon->ClearFlag4();
-                mSlots[i].mBalloon2->ClearFlag4();
+                mSlots[i].mBalloon->Melt();
+                mSlots[i].mBalloon2->Melt();
             }
             const PlayerInfo* player = gManager2->FindMember(gNetManager->GetMemberId(i));
             if (player != 0 && player->mValid == 1 && player->mReady == 1) {
-                mSlots[i].mReady->ClearFlag4();
+                mSlots[i].mReady->Melt();
                 atn::Color color = mSlots[i].mFace->GetColor("face1");
                 mSlots[i].mReady->SetVColor("col0001", color.ToArgb());
             }
@@ -1108,8 +1108,8 @@ void D2AMpMenuLobby::ShowLayouts() {
 void D2AMpMenuLobby::DrawSelect() {
     ShowLayouts();
     DrawBalloons();
-    mInfoStart->ClearFlag4();
-    mFaceSelect->ClearFlag4();
+    mInfoStart->Melt();
+    mFaceSelect->Melt();
     // The texts leave out two characters.
     int chara = mChara;
     if (chara > 21) {
@@ -1150,7 +1150,7 @@ void D2AMpMenuLobby::DrawReady() {
                         gMenuCommonTask->SetHelpLines(0, gMpText->GetText(210), L"", L"");
                     } else {
                         gMenuCommonTask->SetHelpLines(0, gMpText->GetText(203), L"", L"");
-                        mInfoStart->ClearFlag4();
+                        mInfoStart->Melt();
                     }
                 } else if (gManager2->IsStartLocked()) {
                     gMenuCommonTask->SetHelpLines(0, gMpText->GetText(210), L"", L"");
@@ -1179,7 +1179,7 @@ void D2AMpMenuLobby::DrawReady() {
     }
     ShowLayouts();
     DrawBalloons();
-    mInfoStart->ClearFlag4();
+    mInfoStart->Melt();
 }
 
 // The choice of the map.
@@ -1188,10 +1188,10 @@ void D2AMpMenuLobby::DrawMapSelect() {
     char name[64] = {0};
     int count = 0;
 
-    mMapLogo->ClearFlag4();
-    mMapBase->ClearFlag4();
+    mMapLogo->Melt();
+    mMapBase->Melt();
     atn::D2A_Task* list = gManager2->GetMode() != 2 ? mMapList9 : mMapList5;
-    list->ClearFlag4();
+    list->Melt();
     mMapBase->GetVars().SetVariableColor("col0005", 128.0f, 0);
     if (gMenuCommonTask == 0) {
         return;
@@ -1201,19 +1201,19 @@ void D2AMpMenuLobby::DrawMapSelect() {
     }
     sprintf(name, "message_list%02d", mMapCursor + 1);
     rect = list->GetRect(name);
-    rect.mField08 = 2.56f;
-    rect.mField0C = 0.24f;
-    rect.mField10 = -10.0f;
+    rect.mWidth = 2.56f;
+    rect.mHeight = 0.24f;
+    rect.mZ = -10.0f;
     gMenuCommonTask->SetCursor(0, 0, &rect, mState == 7);
     for (int i = 0; i < MAP_COUNT; i++) {
         if (mMaps[i] != -1) {
             sprintf(name, "message_list%02d", i + 1);
             rect = list->GetRect(name);
-            rect.mField00 += 15.0f;
-            rect.mField04 += 6.0f;
+            rect.mX += 15.0f;
+            rect.mY += 6.0f;
             unsigned int color = mMapVoted[i] ? 0xFFFFFFFF : 0xFF888888;
             atn::DrawHelper::GetInstance()->DrawFontU(
-                rect.mField00, rect.mField04, -10.0f, 17.0f, 17.0f,
+                rect.mX, rect.mY, -10.0f, 17.0f, 17.0f,
                 gManager2->GetStageText(gManager2->GetMode(), mMaps[i]), color, true, 1, 0.0f, false, 0, 0.0f, 0.0f,
                 0xFF000000);
             count++;
@@ -1238,11 +1238,11 @@ void D2AMpMenuLobby::DrawBalloons() {
             } else {
                 rect = mSlots[i].mBalloon2->GetRect("message_0007");
             }
-            rect.mField00 += 2.0f;
-            atn::DrawHelper::GetInstance()->DrawFontSideFade(rect.mField00 - offset, rect.mField04, -10.0f, 14.0f,
+            rect.mX += 2.0f;
+            atn::DrawHelper::GetInstance()->DrawFontSideFade(rect.mX - offset, rect.mY, -10.0f, 14.0f,
                                                              12.0f,
                                                     mSlots[i].mText, 0xFFFFFFFF, true, 1, 0.0f, false, 1, 1.0f, 1.0f,
-                                                    0xFF000000, rect.mField00 - width * fade, width, fade);
+                                                    0xFF000000, rect.mX - width * fade, width, fade);
             if (offset > atn::Font::instance_->GetFontSizeUnicode(17.0f, mSlots[i].mText, true, 1, 0.0f)) {
                 mSlots[i].mScrollTime = 0;
             }

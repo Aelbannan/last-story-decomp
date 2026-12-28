@@ -15,6 +15,24 @@
 // effect has the name of its file.
 class Em403WarLion : public EnemyTask {
 public:
+    // Values of mActionMode, after those of CharaTask. Names descriptive, from the functions of the modes.
+    enum {
+        ACTION_MODE_WAIT = 6,           // moves and chooses the next attack
+        ACTION_MODE_STOP = 7,           // stands for 60 frames; never started
+        ACTION_MODE_NORMAL_ATTACK = 8,  // skill 0x672
+        ACTION_MODE_ANGER_END = 9,      // dives to point 610, skill 0x673
+        ACTION_MODE_ROOM_LIGHT = 10,    // the same way, then changes the gimmick RoomLight
+        ACTION_MODE_ESCAPE = 11,        // vanishes and goes to mEscapePosition
+        ACTION_MODE_ESCAPE_END = 12,    // appears there
+        ACTION_MODE_JUMP = 13,          // jumps along a path, skill 0x674
+        ACTION_MODE_JUMP_END = 14,      // on to the next point
+        ACTION_MODE_HOLD = 17,          // holds mHoldChara
+        ACTION_MODE_HOLD_END = 18,      // lets it go
+        ACTION_MODE_HOLD_DAMAGE = 19,   // hurts it
+        ACTION_MODE_DIZZY = 20,         // CharaStatus::COND_DIZZY
+        ACTION_MODE_EXPLOSION = 21      // skill 0x675
+    };
+
     Em403WarLion(atn::Task* parent, int charaId);
 
     virtual ~Em403WarLion();                             // slot 0  0x80322E10
@@ -37,8 +55,8 @@ private:
     void ResetAction(int action);
     void SetMotion(int motionNo, float frame, int loop, int force);
     void PlayDiveEffect();
-    void StartAction17();
-    void StartAction18(float speed);
+    void StartHold();
+    void StartHoldEnd(float speed);
 
     // The names are descriptive. Functions of an action are called while mActionMode has that number.
     bool IsAngry() const { return mAngryTimer > 0; }  // 0x80323C18, name descriptive: weak: is it angry
@@ -49,31 +67,31 @@ private:
     void NodeCallback(atn::Matrix3x4* matrix, const atn::NodeChunk& node);                // 0x803258D4, name descriptive: node callback
     void SelectAction();  // 0x803267E8, name descriptive: starts the next action
     int FindGround(atn::ColliResult* entry, const atn::Vector3& position);  // inlined in 0x80328270 and 0x8032853C
-    void StartAction8(int fast);  // 0x80326E60, name descriptive: starts action 8
-    void StartAction9();      // 0x80326F0C, name descriptive: starts action 9
-    void StartAction10();     // 0x80327018, name descriptive: starts action 10
-    void StartAction21();     // 0x80327118, name descriptive: starts action 21
-    void StartAction11();     // 0x803271A4, name descriptive: starts action 11
-    void StartAction13();     // 0x803272A8, name descriptive: starts action 13
-    void StartAction14();     // 0x803278B4, name descriptive: starts action 14
+    void StartNormalAttack(int fast);  // 0x80326E60, name descriptive: starts ACTION_MODE_NORMAL_ATTACK
+    void StartAngerEnd();     // 0x80326F0C, name descriptive: starts ACTION_MODE_ANGER_END
+    void StartRoomLight();    // 0x80327018, name descriptive: starts ACTION_MODE_ROOM_LIGHT
+    void StartExplosion();    // 0x80327118, name descriptive: starts ACTION_MODE_EXPLOSION
+    void StartEscape();       // 0x803271A4, name descriptive: starts ACTION_MODE_ESCAPE
+    void StartJump();         // 0x803272A8, name descriptive: starts ACTION_MODE_JUMP
+    void StartJumpEnd();      // 0x803278B4, name descriptive: starts ACTION_MODE_JUMP_END
     void StartRush();         // 0x803279D4, name descriptive: starts action 15
     void StartLeap();         // 0x80327A64, name descriptive: starts action 16
-    void UpdateAction6();     // 0x80327E1C, name descriptive: action 6
-    void UpdateAction7();     // 0x80327E78, name descriptive: action 7
-    void UpdateAction8();     // 0x80327EF0, name descriptive: action 8
-    void UpdateAction9();     // 0x80328270, name descriptive: action 9
-    void UpdateAction10();    // 0x8032853C, name descriptive: action 10
-    void UpdateAction21();    // 0x803288C4, name descriptive: action 21
-    void UpdateAction11();    // 0x803289EC, name descriptive: action 11
-    void UpdateAction12();    // 0x80328B74, name descriptive: action 12
-    void UpdateAction13();    // 0x80328C6C, name descriptive: action 13
-    void UpdateAction14();    // 0x8032932C, name descriptive: action 14
+    void UpdateWait();        // 0x80327E1C, name descriptive: ACTION_MODE_WAIT
+    void UpdateStop();        // 0x80327E78, name descriptive: ACTION_MODE_STOP
+    void UpdateNormalAttack();  // 0x80327EF0, name descriptive: ACTION_MODE_NORMAL_ATTACK
+    void UpdateAngerEnd();    // 0x80328270, name descriptive: ACTION_MODE_ANGER_END
+    void UpdateRoomLight();   // 0x8032853C, name descriptive: ACTION_MODE_ROOM_LIGHT
+    void UpdateExplosion();   // 0x803288C4, name descriptive: ACTION_MODE_EXPLOSION
+    void UpdateEscape();      // 0x803289EC, name descriptive: ACTION_MODE_ESCAPE
+    void UpdateEscapeEnd();   // 0x80328B74, name descriptive: ACTION_MODE_ESCAPE_END
+    void UpdateJump();        // 0x80328C6C, name descriptive: ACTION_MODE_JUMP
+    void UpdateJumpEnd();     // 0x8032932C, name descriptive: ACTION_MODE_JUMP_END
     void UpdateRush();        // 0x8032943C, name descriptive: action 15, rushes to mMoveGoal
     void UpdateLeap();        // 0x80329744, name descriptive: action 16, leaps at the target and holds it
-    void UpdateAction17();    // 0x80329A20, name descriptive: action 17
-    void UpdateAction19();    // 0x80329C7C, name descriptive: action 19
-    void UpdateAction18();    // 0x80329CFC, name descriptive: action 18
-    void UpdateAction20();    // 0x80329D7C, name descriptive: action 20
+    void UpdateHold();        // 0x80329A20, name descriptive: ACTION_MODE_HOLD
+    void UpdateHoldDamage();  // 0x80329C7C, name descriptive: ACTION_MODE_HOLD_DAMAGE
+    void UpdateHoldEnd();     // 0x80329CFC, name descriptive: ACTION_MODE_HOLD_END
+    void UpdateDizzy();       // 0x80329D7C, name descriptive: ACTION_MODE_DIZZY
     // Is it attacked; counts the calls. Writes a position and a rotation around y to escape to.
     bool FindEscapePosition(int* count, atn::Vector3* position, float* rotationY);  // 0x80329ED8, name descriptive
     void FindSidePosition(atn::Vector3* position, float* rotationY, const atn::Vector3& center, float angle, float length);  // 0x8032A3D4, name descriptive
@@ -107,10 +125,10 @@ private:
     atn::Matrix3x4 mHoldMatrix;         // +0x159C, 0x80323BC4: where it is held
     int mHoldHitCount;                  // +0x15CC, 0x80322D1C
     int mUnk15D0;                       // +0x15D0, 0x80322D20, only set by the constructor
-    int mStartAction9;                  // +0x15D4, 0x80322D24: the anger is over
-    int mStartAction10;                 // +0x15D8, 0x80322D28: never set
-    int mStartAction21;                 // +0x15DC, 0x80322D2C
-    int mAction11Notified;              // +0x15E0, 0x80322D30
+    int mStartAngerEnd;                 // +0x15D4, 0x80322D24: the anger is over
+    int mStartRoomLight;                // +0x15D8, 0x80322D28: never set
+    int mStartExplosion;                // +0x15DC, 0x80322D2C
+    int mEscapeNotified;                // +0x15E0, 0x80322D30
     int mJumpNotified;                  // +0x15E4, 0x80322D34
     int mHoldNotified;                  // +0x15E8, 0x80322D38
     int mAngryTimer;                    // +0x15EC, 0x80322D3C

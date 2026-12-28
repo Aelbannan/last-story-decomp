@@ -7,7 +7,7 @@
 namespace atn {
 
 // 0x802377B8
-EfpFile::EfpFile() : mField00(0) {}
+EfpFile::EfpFile() : mData(0) {}
 
 // 0x8023780C
 void EfpFile::LoadRequest(const char* name) {
@@ -16,19 +16,19 @@ void EfpFile::LoadRequest(const char* name) {
 
 // 0x8023781C
 void EfpFile::Destroy() {
-    if (mField00 != 0) {
+    if (mData != 0) {
         if (EffectManager::instance_ != 0) {
             EffectManager::instance_->StopFile(this);
         }
         mHandle.Release();
-        mField00 = 0;
+        mData = 0;
     }
 }
 
 // 0x80237874
 int EfpFile::IsLoading() {
     if (!mHandle.IsLoading()) {
-        mField00 = mHandle.GetData();
+        mData = mHandle.GetData();
         return 0;
     }
     return 1;
@@ -36,7 +36,7 @@ int EfpFile::IsLoading() {
 
 // 0x802378C4
 int EfpFile::GetEndFrame() const {
-    return mField00 != 0 ? mField00->mLength : 0;
+    return mData != 0 ? mData->mLength : 0;
 }
 
 }  // namespace atn

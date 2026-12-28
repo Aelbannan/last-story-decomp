@@ -19,32 +19,32 @@ void BattleEffSeFiles::LoadRequest() {
     }
     mLoaded = 1;
 
-    const char* name04 = mData->mApplyEfp;
-    if (strcmp(name04, "") != 0) {
-        mApplyEfp.LoadRequest(name04);
+    const char* applyEfp = mData->mApplyEfp;
+    if (strcmp(applyEfp, "") != 0) {
+        mApplyEfp.LoadRequest(applyEfp);
     }
-    const char* name10 = mData->mLoopEfp;
-    if (strcmp(name10, "") != 0) {
-        mLoopEfp.LoadRequest(name10);
+    const char* loopEfp = mData->mLoopEfp;
+    if (strcmp(loopEfp, "") != 0) {
+        mLoopEfp.LoadRequest(loopEfp);
     }
-    const char* name1C = mData->mBulletEff;
-    if (strcmp(name1C, "") != 0) {
-        mBulletEff.LoadRequest(name1C);
+    const char* bulletEff = mData->mBulletEff;
+    if (strcmp(bulletEff, "") != 0) {
+        mBulletEff.LoadRequest(bulletEff);
     }
-    const char* name28 = mData->mExplodeEfp;
-    if (strcmp(name28, "") != 0) {
-        mExplodeEfp.LoadRequest(name28);
+    const char* explodeEfp = mData->mExplodeEfp;
+    if (strcmp(explodeEfp, "") != 0) {
+        mExplodeEfp.LoadRequest(explodeEfp);
     }
-    const char* name34 = mData->mCamera0;
-    if (strcmp(name34, "") != 0) {
+    const char* camera0 = mData->mCamera0;
+    if (strcmp(camera0, "") != 0) {
         char path[256];
-        sprintf(path, "/camera/battle/%s.xsca", name34);
+        sprintf(path, "/camera/battle/%s.xsca", camera0);
         mCamera0.LoadRequest(path);
     }
-    const char* name3C = mData->mCamera1;
-    if (strcmp(name3C, "") != 0) {
+    const char* camera1 = mData->mCamera1;
+    if (strcmp(camera1, "") != 0) {
         char path[256];
-        sprintf(path, "/camera/battle/%s.xsca", name3C);
+        sprintf(path, "/camera/battle/%s.xsca", camera1);
         mCamera1.LoadRequest(path);
     }
 }
@@ -140,7 +140,7 @@ const atn::EfpFile* BattleEffSe::GetLoopEfp(int id) {
 
 const atn::EffFile* BattleEffSe::GetBulletEff(int id) {
     BattleEffSeFiles* file = FindBattleEffSe(id);
-    if (file != 0 && !file->mBulletEff.IsLoading() && file->mBulletEff.mField00 != 0) {
+    if (file != 0 && !file->mBulletEff.IsLoading() && file->mBulletEff.mData != 0) {
         return &file->mBulletEff;
     }
     return 0;
@@ -148,7 +148,7 @@ const atn::EffFile* BattleEffSe::GetBulletEff(int id) {
 
 const atn::EfpFile* BattleEffSe::GetExplodeEfp(int id) {
     BattleEffSeFiles* file = FindBattleEffSe(id);
-    if (file != 0 && !file->mExplodeEfp.IsLoading() && file->mExplodeEfp.mField00 != 0) {
+    if (file != 0 && !file->mExplodeEfp.IsLoading() && file->mExplodeEfp.mData != 0) {
         return &file->mExplodeEfp;
     }
     return 0;

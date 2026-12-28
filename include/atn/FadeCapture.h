@@ -23,7 +23,7 @@ public:
 
     // Public: GameTask sets it (0x8036E430).
     int mLayer;           // +0x78, 0xE
-    Texture mMember7C;    // +0x7C
+    Texture mTexture;     // +0x7C
     int mIsCaptured;      // +0xAC, 0
 };
 

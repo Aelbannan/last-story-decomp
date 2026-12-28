@@ -1151,8 +1151,8 @@ void TacView::ListTargets(int mode) {
     }
 }
 
-// Does an enemy carry out the action 34. Inlined in 0x805ABE78, the name is descriptive.
-static inline int HasEnemyAction34() {
+// Is an enemy of the type SpecialEnemyBase::TYPE_EM305 in the battle. Inlined in 0x805ABE78, the name is descriptive.
+static inline int HasVampire() {
     for (EnemyTask* enemy = EnemyManager::instance_ != 0 ? EnemyManager::instance_->GetCharaTop() : 0; enemy != 0;
          enemy = enemy->GetNext()) {
         if (enemy->IsLiving() && enemy->mAIData.mBattleMode > 0 && enemy->mSpecialType == 34) {
@@ -1291,7 +1291,7 @@ void TacView::FindCommands() {
             }
             break;
     }
-    if (HasEnemyAction34()) {
+    if (HasVampire()) {
         mCommand.mKinds[3] = 9;
         if (chara->mType == CharaTask::TYPE_PLAYER) {
             mCommand.mCanSelect[3] = false;
@@ -1432,7 +1432,7 @@ void TacView::UpdateLayouts() {
                 mLayout.mArrows[i]->MeltTask();
                 atn::D2ARect text = mLayout.mArrows[i]->GetRect("TextMain");
                 float length =
-                    atn::Font::instance_->GetFontSizeUnicode(text.mField08, mCommand.mSkills[i]->mName, true, 1, 0.0f);
+                    atn::Font::instance_->GetFontSizeUnicode(text.mWidth, mCommand.mSkills[i]->mName, true, 1, 0.0f);
                 mLayout.mArrows[i]->SetVariableFloat("msgLen", length);
                 mLayout.mArrows[i]->SetVariableString("text", mCommand.mSkills[i]->mName);
                 mLayout.mArrows[i]->SetVariableString("textSub", mCommand.mSkills[i]->mName);

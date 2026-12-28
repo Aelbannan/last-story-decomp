@@ -512,7 +512,7 @@ void CosEditBase::ChangeBoardKind(int kind, int isMove) {
     if (kind == mBoardKind) {
         return;
     }
-    VFunc27(mSlot, kind);
+    SetBoard(mSlot, kind);
     if (mCloseMotion != 0) {
         mCloseMotion->mFrame = 0.0f;
     }
@@ -523,7 +523,7 @@ void CosEditBase::ChangeBoardKind(int kind, int isMove) {
 }
 
 // 0x801CE634
-void CosEditBase::VFunc27(int slot, int boardKind) {
+void CosEditBase::SetBoard(int slot, int boardKind) {
     mLastBoardKind = mBoardKind;
     mSlot = slot;
     mBoardKind = boardKind;

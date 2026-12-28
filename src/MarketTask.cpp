@@ -27,19 +27,19 @@ MarketTask::MarketTask(atn::Task* parent)
       mPower(1.0f),
       mMessageId(17001),
       mSoundTimer(0) {
-    int flag04 = 251;
-    int flag08 = 350;
-    int flag0C = 470;
+    int priceFlag = 251;
+    int paidFlag = 350;
+    int numFlag = 470;
     for (int i = 0; i < db::GetItemNum(); i++) {
         if (mEntries.full()) {
             break;
         }
         const db::Item* item = db::GetItemByIndex(i);
         if (item->mItemType == 9 && item->mPrice > 0) {
-            mEntries.push_back(MarketEntry(item->mId, flag04, flag08, flag0C));
-            flag04++;
-            flag08++;
-            flag0C++;
+            mEntries.push_back(MarketEntry(item->mId, priceFlag, paidFlag, numFlag));
+            priceFlag++;
+            paidFlag++;
+            numFlag++;
         }
     }
 }
@@ -55,7 +55,7 @@ bool MarketTask::Query() {
         for (unsigned int i = 0; i < mEntries.size(); entry++, i++) {
             int count = GetMarketItemNum();
             int value = rand() % count * 58 + rand() % 58;
-            GameTask::instance_->SetGlobalFlag(entry->mField04, value, 1);
+            GameTask::instance_->SetGlobalFlag(entry->mPriceFlag, value, 1);
         }
     }
 
@@ -89,12 +89,12 @@ void MarketTask::UpdatePrices() {
     if (GameTask::instance_ != 0) {
         MarketEntry* entry = mEntries.begin();
         for (unsigned int i = 0; i < mEntries.size(); entry++, i++) {
-            int value = GameTask::instance_->GetGlobalFlag(entry->mField04) + 1;
+            int value = GameTask::instance_->GetGlobalFlag(entry->mPriceFlag) + 1;
             if (value % 58 == 0) {
                 int count = GetMarketItemNum();
                 value = (rand() % count) * 58;
             }
-            GameTask::instance_->SetGlobalFlag(entry->mField04, value, 0);
+            GameTask::instance_->SetGlobalFlag(entry->mPriceFlag, value, 0);
         }
     }
 
@@ -127,7 +127,7 @@ int MarketTask::GetPrice(int id) const {
     if (item != 0 && GameTask::instance_ != 0) {
         const MarketEntry* entry = FindEntry(id);
         if (entry != 0) {
-            int flag = GameTask::instance_->GetGlobalFlag(entry->mField04);
+            int flag = GameTask::instance_->GetGlobalFlag(entry->mPriceFlag);
             float rate = GetMarketRate(flag / 58, flag % 58);
             if (rate > 100.0f) {
                 rate = (rate - 100.0f) * mPower + 100.0f;
@@ -154,8 +154,8 @@ int MarketTask::GetAveragePrice(int id) const {
     if (item != 0 && GameTask::instance_ != 0) {
         const MarketEntry* entry = FindEntry(id);
         if (entry != 0) {
-            int paid = GameTask::instance_->GetGlobalFlag(entry->mField08);
-            int num = GameTask::instance_->GetGlobalFlag(entry->mField0C);
+            int paid = GameTask::instance_->GetGlobalFlag(entry->mPaidFlag);
+            int num = GameTask::instance_->GetGlobalFlag(entry->mNumFlag);
             if (num <= 0) {
                 return 0;
             }
@@ -170,13 +170,13 @@ void MarketTask::AddBoughtItem(int id, int num) {
     if (item != 0 && GameTask::instance_ != 0) {
         const MarketEntry* entry = FindEntry(id);
         if (entry != 0) {
-            int paid = GameTask::instance_->GetGlobalFlag(entry->mField08);
+            int paid = GameTask::instance_->GetGlobalFlag(entry->mPaidFlag);
             int price = GetPrice(id);
             paid += price * num;
-            GameTask::instance_->SetGlobalFlag(entry->mField08, paid, 0);
-            int count = GameTask::instance_->GetGlobalFlag(entry->mField0C);
+            GameTask::instance_->SetGlobalFlag(entry->mPaidFlag, paid, 0);
+            int count = GameTask::instance_->GetGlobalFlag(entry->mNumFlag);
             count += num;
-            GameTask::instance_->SetGlobalFlag(entry->mField0C, count, 0);
+            GameTask::instance_->SetGlobalFlag(entry->mNumFlag, count, 0);
         }
     }
 }
@@ -186,8 +186,8 @@ void MarketTask::ClearBoughtItem(int id) {
     if (item != 0 && GameTask::instance_ != 0) {
         const MarketEntry* entry = FindEntry(id);
         if (entry != 0) {
-            GameTask::instance_->SetGlobalFlag(entry->mField08, 0, 0);
-            GameTask::instance_->SetGlobalFlag(entry->mField0C, 0, 0);
+            GameTask::instance_->SetGlobalFlag(entry->mPaidFlag, 0, 0);
+            GameTask::instance_->SetGlobalFlag(entry->mNumFlag, 0, 0);
         }
     }
 }

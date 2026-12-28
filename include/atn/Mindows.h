@@ -22,17 +22,17 @@ public:
 
     Task* mTask;          // +0x00
     int mField04;         // +0x04
-    int mField08;         // +0x08
-    int mField0C;         // +0x0C
+    int mField08;         // +0x08, only set by the constructor
+    int mField0C;         // +0x0C, only set by the constructor
     MindowsFolder mRoot;  // +0x10
     MindowsFolder mTemp;  // +0x74, returned by AddFolder when there is no memory
-    float mFieldD8;       // +0xD8
-    float mFieldDC;       // +0xDC
-    float mFieldE0;       // +0xE0
-    float mFieldE4;       // +0xE4
-    int mFieldE8;         // +0xE8
-    int mFieldEC;         // +0xEC
-    int mFieldF0;         // +0xF0
+    float mFieldD8;       // +0xD8, only set by the constructor
+    float mFieldDC;       // +0xDC, only set by the constructor
+    float mFieldE0;       // +0xE0, only set by the constructor
+    float mFieldE4;       // +0xE4, only set by the constructor
+    int mFieldE8;         // +0xE8, only set by the constructor
+    int mFieldEC;         // +0xEC, only set by the constructor
+    int mFieldF0;         // +0xF0, only set by the constructor
 };
 
 }  // namespace atn

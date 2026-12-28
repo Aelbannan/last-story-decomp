@@ -20,14 +20,14 @@ public:
     // 0x801EF15C, name descriptive: reserves the memory of the parts
     void ReserveParts(int textureNum, int messageNum, int frameNum, int lineNum, int referenceNum, int windowNum);
     D2A_Common* AddPart(int type, int index);      // 0x801EF36C, name descriptive: constructs a part and adds it to mChildren
-    D2A_Common* FindPartByIndex(unsigned int index);  // 0x801EFA38, name descriptive: part with that mField0A, 0 if there is none
+    D2A_Common* FindPartByIndex(unsigned int index);  // 0x801EFA38, name descriptive: part with that mIndex, 0 if there is none
     int IsLoading();  // 0x801EF9B4, name descriptive
     void CreateAnims(unsigned int animNum);  // not in the game; the name is descriptive
     void CalcLastFrame();  // 0x801EFB00, name descriptive
     D2A_Common* GetPart(unsigned int crc);  // 0x801EFA78, 0 if there is no such part; the name is descriptive
     void ReleaseAnims();  // inlined in the destructor (0x801EEF74); the name is descriptive
     // Inlined in 0x805113EC and 0x805114D8; the names are descriptive.
-    void SetTextCallback(D2ADrawCallback callback) { mCallback9C = callback; }
+    void SetTextCallback(D2ADrawCallback callback) { mTextCallback = callback; }
     void SetWindowCallback(D2ADrawCallback callback) { mWindowCallback = callback; }
     D2ADrawCallback GetWindowCallback() const { return mWindowCallback; }  // weak at 0x801FF770, name descriptive
     void SetTextureCallback(D2ADrawCallback callback) { mTextureCallback = callback; }
@@ -36,8 +36,8 @@ public:
     d2a::VarManager mVars;        // +0x10
     float mLastFrame;             // +0x58, length of the animation
     float mFrame;                 // +0x5C
-    float mField60;               // +0x60
-    float mField64;               // +0x64
+    float mField60;               // +0x60, never read
+    float mField64;               // +0x64, never read
     // The elements follow from their constructors in 0x801FFA04.
     SimpleArray<d2a::KeyInt> mKeyInts;        // +0x68
     SimpleArray<d2a::KeyFloat> mKeyFloats;    // +0x70
@@ -45,8 +45,8 @@ public:
     SimpleArray<unsigned char> mFormulas;     // +0x80: the formulas one after the other
     SimpleArray<d2a::VarFloat> mAnims;        // +0x88
     SimpleArray<char> mPartMemory;            // +0x90: the parts are constructed in it
-    unsigned int mField98;        // +0x98
-    D2ADrawCallback mCallback9C;  // +0x9C, changes the color of a text before it is drawn (0x804A39EC)
+    unsigned int mUsedPartMemory;  // +0x98, bytes of mPartMemory in use, name descriptive
+    D2ADrawCallback mTextCallback;  // +0x9C, changes the color of a text before it is drawn (0x804A39EC)
     D2ADrawCallback mWindowCallback;   // +0xA0: called when a D2A_Window is drawn (0x801FF770)
     D2ADrawCallback mTextureCallback;  // +0xA4: called when a D2A_Texture is drawn (0x801FA060)
 };

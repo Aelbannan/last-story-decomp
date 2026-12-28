@@ -33,7 +33,7 @@ public:
     virtual void UpdateMotionCallback() {}          // slot 14, 0x80147A0C
     virtual int VFunc15() { return false; }        // slot 15, 0x80188088
     virtual int VFunc16() { return 0; }             // slot 16, 0x80188080
-    virtual atn::Vector3 VFunc17() const { return atn::constant::VEC3_ZERO; }  // slot 17, 0x80188064
+    virtual atn::Vector3 GetTargetPosition() const { return atn::constant::VEC3_ZERO; }  // slot 17, 0x80188064, name descriptive
     virtual bool IsAboutToAttack() const { return false; }  // slot 18, 0x800EE5A4
     virtual int IsHitDone() { return 0; }           // slot 19, 0x80151180
     virtual bool IsCameraCursor() { return false; }  // slot 20, 0x80147A10

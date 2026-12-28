@@ -330,11 +330,11 @@ public:
     void UpdateFix(const CharaTask* player);    // 0x80388A88, name descriptive: FIX
     void UpdateFixRotY(const CharaTask* player);  // 0x80388C44, name descriptive: FIX_ROT_Y
     void UpdateMode12(const CharaTask* player);  // 0x80389060, name descriptive: 12
-    void UpdateMode13(const CharaTask* player);  // 0x80389210, name descriptive: 13
-    void UpdateMode14(const CharaTask* player);  // 0x803893A0, name descriptive: 14
-    void UpdateMode15(const CharaTask* player);  // 0x8038952C, name descriptive: 15
+    void UpdateThrown(const CharaTask* player);  // 0x80389210, name descriptive: 13
+    void UpdateThrustForCrab(const CharaTask* player);  // 0x803893A0, name descriptive: 14
+    void UpdateThrustForKraken(const CharaTask* player);  // 0x8038952C, name descriptive: 15
     void UpdateFixProgram(const CharaTask* player);  // 0x80389678, name descriptive: 18, 19
-    void UpdateMode20(const CharaTask* player);  // 0x803897EC, name descriptive: 20
+    void UpdateThrustForGhoul(const CharaTask* player);  // 0x803897EC, name descriptive: 20
     // Change into a mode, called each frame until mPrevMode is mMode (table at 0x8074E018).
     void StartDefault(const CharaTask* player);  // 0x80389A00, name descriptive: DEFAULT, 16, 17
     void StartChaseRear(const CharaTask* player);  // 0x8038A1B8, name descriptive: CHASE_REAR
@@ -349,11 +349,11 @@ public:
     void StartFix(const CharaTask* player);     // 0x8038C928, name descriptive: FIX
     void StartFixRotY(const CharaTask* player);  // 0x8038CD94, name descriptive: FIX_ROT_Y
     void StartMode12(const CharaTask* player);  // 0x8038D1C0, name descriptive: 12
-    void StartMode13(const CharaTask* player);  // 0x8038D4D4, name descriptive: 13
-    void StartMode14(const CharaTask* player);  // 0x8038D854, name descriptive: 14
-    void StartMode15(const CharaTask* player);  // 0x8038DBE4, name descriptive: 15
+    void StartThrown(const CharaTask* player);  // 0x8038D4D4, name descriptive: 13
+    void StartThrustForCrab(const CharaTask* player);  // 0x8038D854, name descriptive: 14
+    void StartThrustForKraken(const CharaTask* player);  // 0x8038DBE4, name descriptive: 15
     void StartFixProgram(const CharaTask* player);  // 0x8038DDE0, name descriptive: 18, 19
-    void StartMode20(const CharaTask* player);  // 0x8038DF5C, name descriptive: 20
+    void StartThrustForGhoul(const CharaTask* player);  // 0x8038DF5C, name descriptive: 20
 
     // Moves the camera from the values at the start of the mode to the ones given.
     void MoveFromBackup(const atn::Vector3& position, const atn::Vector3& target, const CharaTask* player, int checkColli,

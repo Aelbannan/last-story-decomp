@@ -19,10 +19,10 @@ int HitSphereMesh(ColliResult* entry, int count, const Sphere& query, ColliMesh*
     for (unsigned int i = 0; i < mesh->mTriangleNum; i++) {
         const ColliMeshTriangle* triangle = &mesh->mTriangles[i];
         ColliAttribute* colliAttribute = triangle->mAttribute;
-        if (mask & colliAttribute->mField04) {
+        if (mask & colliAttribute->mFlags) {
             continue;
         }
-        if (attribute >= 0 && attribute != colliAttribute->mField00) {
+        if (attribute >= 0 && attribute != colliAttribute->mId) {
             continue;
         }
         if (HitSphereTriangle(entry, query, *triangle, matrix, scale)) {
@@ -65,10 +65,10 @@ int HitSegmentMesh(ColliResult* entry, int count, const Segment& query, ColliMes
     for (unsigned int i = 0; i < mesh->mTriangleNum; i++) {
         const Triangle& triangle = TransformTriangle(mesh->mTriangles[i], matrix, scale);
         ColliAttribute* colliAttribute = mesh->mTriangles[i].mAttribute;
-        if (mask & colliAttribute->mField04) {
+        if (mask & colliAttribute->mFlags) {
             continue;
         }
-        if (attribute >= 0 && attribute != colliAttribute->mField00) {
+        if (attribute >= 0 && attribute != colliAttribute->mId) {
             continue;
         }
         if (HitSegmentTriangle(entry, query, triangle)) {
@@ -95,10 +95,10 @@ int HitCapsuleMesh(ColliResult* entry, int count, const Capsule& query, ColliMes
     for (unsigned int i = 0; i < mesh->mTriangleNum; i++) {
         const ColliMeshTriangle* triangle = &mesh->mTriangles[i];
         ColliAttribute* colliAttribute = triangle->mAttribute;
-        if (mask & colliAttribute->mField04) {
+        if (mask & colliAttribute->mFlags) {
             continue;
         }
-        if (attribute >= 0 && attribute != colliAttribute->mField00) {
+        if (attribute >= 0 && attribute != colliAttribute->mId) {
             continue;
         }
         if (HitCapsuleTriangle(entry, query, *triangle, matrix, scale)) {
@@ -356,10 +356,10 @@ int HitSphereTreeNode(ColliResult* entry, int count, const Sphere& query, const 
                 return hits;
             }
             ColliAttribute* colliAttribute = item->mAttribute;
-            if (mask & colliAttribute->mField04) {
+            if (mask & colliAttribute->mFlags) {
                 continue;
             }
-            if (attribute >= 0 && attribute != colliAttribute->mField00) {
+            if (attribute >= 0 && attribute != colliAttribute->mId) {
                 continue;
             }
             if (HitSphereTriangle(entry, query, item->mTriangle)) {
@@ -444,10 +444,10 @@ int HitSegmentTreeNode(ColliResult* entry, int count, const Segment& query, cons
                 return hits;
             }
             ColliAttribute* colliAttribute = item->mAttribute;
-            if (mask & colliAttribute->mField04) {
+            if (mask & colliAttribute->mFlags) {
                 continue;
             }
-            if (attribute >= 0 && attribute != colliAttribute->mField00) {
+            if (attribute >= 0 && attribute != colliAttribute->mId) {
                 continue;
             }
             if (HitSegmentTriangle(entry, query, item->mTriangle)) {
@@ -530,10 +530,10 @@ int HitCapsuleTreeNode(ColliResult* entry, int count, const Capsule& query, cons
                 return hits;
             }
             ColliAttribute* colliAttribute = item->mAttribute;
-            if (mask & colliAttribute->mField04) {
+            if (mask & colliAttribute->mFlags) {
                 continue;
             }
-            if (attribute >= 0 && attribute != colliAttribute->mField00) {
+            if (attribute >= 0 && attribute != colliAttribute->mId) {
                 continue;
             }
             if (HitCapsuleTriangle(entry, query, item->mTriangle)) {

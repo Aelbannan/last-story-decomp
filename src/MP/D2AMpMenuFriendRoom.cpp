@@ -70,8 +70,8 @@ bool D2AMpMenuFriendRoom::Query() {
         mCanceled = 0;
         SetState(STATE_WAIT);
         mLayouts.SetTaskPause(0);
-        mScrollBar->SetFlag4();
-        mInfoBack->SetFlag4();
+        mScrollBar->Freeze();
+        mInfoBack->Freeze();
         mInfoBack->GetVars().SetVariablePos("pos0007", -110.0f, 4);
         mInfoBack->GetVars().SetVariablePos("pos0017", -110.0f, 4);
         atn::d2a::VarString* text = mInfoBack->GetVars().GetVariableString("string0007(1)");
@@ -167,7 +167,7 @@ void D2AMpMenuFriendRoom::UpdateStart() {
     }
     atn::D2ARect rect;
     rect = mBase->GetRect("sb_null_0001");
-    rect.mField0C = 1.0f;
+    rect.mHeight = 1.0f;
     mScrollBar->SetVRect("basePos", rect);
     mScrollBar->GetVars().SetVariableFloat("s_hightMax", 197.0f);
 }
@@ -283,7 +283,7 @@ void D2AMpMenuFriendRoom::UpdateList() {
         if (mCursor == 0) {
             gNetManager->SetGameServer(true);
             isStart = true;
-            if (gManager2->mMode540 != GAME_MODE_RAID) {
+            if (gManager2->mGameMode != GAME_MODE_RAID) {
                 gD2AMpMenu->mMode = 3;
             }
         } else if (mCursor <= mFriends.size()) {
@@ -296,7 +296,7 @@ void D2AMpMenuFriendRoom::UpdateList() {
                 gNetManager->SetGameServer(false);
                 isStart = true;
                 gNetManager->SetServerIndex(mFriends[mTop + mCursor - 1]);
-                if (gManager2->mMode540 != GAME_MODE_RAID) {
+                if (gManager2->mGameMode != GAME_MODE_RAID) {
                     gD2AMpMenu->mMode = 3;
                 }
             }
@@ -313,7 +313,7 @@ void D2AMpMenuFriendRoom::UpdateList() {
     }
     atn::D2ARect rect;
     rect = mBase->GetRect("sb_null_0001");
-    rect.mField0C = 1.0f;
+    rect.mHeight = 1.0f;
     mScrollBar->SetVRect("basePos", rect);
     mScrollBar->GetVars().SetVariableFloat("s_hightMax", 197.0f);
 }
@@ -321,7 +321,7 @@ void D2AMpMenuFriendRoom::UpdateList() {
 void D2AMpMenuFriendRoom::Draw() {
     for (atn::D2A_Task** it = mLayouts.begin(); it != mLayouts.end(); ++it) {
         if (*it != 0) {
-            (*it)->SetFlag4();
+            (*it)->Freeze();
         }
     }
     switch (mState) {
@@ -332,16 +332,16 @@ void D2AMpMenuFriendRoom::Draw() {
     case STATE_CLOSE:
     case STATE_END:
         OnClose();
-        mLogo->ClearFlag4();
-        mBase->ClearFlag4();
-        mScrollBar->ClearFlag4();
+        mLogo->Melt();
+        mBase->Melt();
+        mScrollBar->Melt();
         mBase->GetVars().SetVariableColor("col0005", 128.0f, 0);
         break;
     case STATE_CONNECT:
-        mConnect->ClearFlag4();
+        mConnect->Melt();
         if ((gNetManager->GetNetThread()->GetCommand() == 8 || gNetManager->GetNetThread()->GetIdle() == 1) &&
             !gManager2->IsJoinWaiting()) {
-            mInfoCancel->ClearFlag4();
+            mInfoCancel->Melt();
         }
         break;
     }
@@ -355,13 +355,13 @@ void D2AMpMenuFriendRoom::DrawList() {
             atn::D2ARect rect = mBase->GetRect(name);
             gMenuCommonTask->SetCursor(0, 0, &rect, 0);
         }
-        mLogo->ClearFlag4();
-        mBase->ClearFlag4();
+        mLogo->Melt();
+        mBase->Melt();
         for (int i = 0; i < ROW_NUM; i++) {
-            mList[i]->ClearFlag4();
+            mList[i]->Melt();
         }
-        mScrollBar->ClearFlag4();
-        mInfoBack->ClearFlag4();
+        mScrollBar->Melt();
+        mInfoBack->Melt();
         mBase->GetVars().SetVariableColor("col0005", 128.0f, 0);
         SetScrollBar(mScrollBar, mTop, mFriends.size(), ROW_NUM);
     }
@@ -462,7 +462,7 @@ void D2AMpMenuFriendRoom::SetRows(int isUpdate) {
 }
 
 void D2AMpMenuFriendRoom::End() {
-    mLayouts.SetFlag4();
+    mLayouts.Freeze();
     mState = STATE_QUIT;
 }
 

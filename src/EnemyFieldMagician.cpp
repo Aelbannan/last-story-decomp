@@ -52,7 +52,7 @@ EnemyFieldMagician::EnemyFieldMagician(atn::Task* parent, const gs::NpcSetPoint*
     : EnemyTask(parent, point->mCharaId),
       mFieldActive(0),
       mWeakFieldTimer(0),
-      mMode7Timer(0),
+      mFieldTimer(0),
       mWarpPointIndex(0),
       mWarpAfterDamage(0),
       mSetPoint(point),
@@ -172,8 +172,8 @@ void EnemyFieldMagician::LoopExecute() {
             UpdateStatus();
             break;
         case ACTION_MODE_FIELD:
-            mMode7Timer++;
-            if (mMode7Timer >= 600) {
+            mFieldTimer++;
+            if (mFieldTimer >= 600) {
                 GameTask::instance_->SetGlobalFlagOnce(247);
             }
             Update();
@@ -242,7 +242,7 @@ void EnemyFieldMagician::UpdateField() {
 }
 
 void EnemyFieldMagician::UpdateFieldStart() {
-    mMode7Timer = 0;
+    mFieldTimer = 0;
     if (mModel.GetMotionFrame(0) > 5.0f && mModel.GetMotionFrame(0) < 20.0f) {
         mPosition.y += 1.5f * atn::RenderConfig::instance_->GetFrameStep();
     }

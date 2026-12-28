@@ -48,9 +48,9 @@ inline void HcColliObjectReader::SwapObjectData(HC_COLLI_OBJECT* data) {
 
 inline void HcColliObjectReader::SwapAttributes(atn::ColliAttribute* attributes, unsigned int num) {
     for (unsigned int i = 0; i < num; i++, attributes++) {
-        WriteSwapped(attributes->mField00, &attributes->mField00);
-        WriteSwapped(attributes->mField04, &attributes->mField04);
-        WriteSwapped(attributes->mField08, &attributes->mField08);
+        WriteSwapped(attributes->mId, &attributes->mId);
+        WriteSwapped(attributes->mFlags, &attributes->mFlags);
+        WriteSwapped(attributes->mColor, &attributes->mColor);
         for (int j = 0; j < sizeof(attributes->mField0C) / sizeof(attributes->mField0C[0]); j++) {
             WriteSwapped(attributes->mField0C[j], &attributes->mField0C[j]);
         }

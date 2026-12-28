@@ -8,14 +8,14 @@
 
 // One item of the market. The three flags are numbers of global flags.
 struct MarketEntry {
-    MarketEntry() : mItemId(0), mField04(0), mField08(0), mField0C(0) {}
-    MarketEntry(int itemId, int field04, int field08, int field0C)
-        : mItemId(itemId), mField04(field04), mField08(field08), mField0C(field0C) {}
+    MarketEntry() : mItemId(0), mPriceFlag(0), mPaidFlag(0), mNumFlag(0) {}
+    MarketEntry(int itemId, int priceFlag, int paidFlag, int numFlag)
+        : mItemId(itemId), mPriceFlag(priceFlag), mPaidFlag(paidFlag), mNumFlag(numFlag) {}
 
     int mItemId;   // +0x00
-    int mField04;  // +0x04, flag with the place in the price table (0x804A251C)
-    int mField08;  // +0x08, flag with the money that was paid (0x804A2800)
-    int mField0C;  // +0x0C, flag with the number that was bought (0x804A2800)
+    int mPriceFlag;  // +0x04, flag with the place in the price table (0x804A251C)
+    int mPaidFlag;  // +0x08, flag with the money that was paid (0x804A2800)
+    int mNumFlag;  // +0x0C, flag with the number that was bought (0x804A2800)
 };
 
 class MarketTask : public atn::Task {
@@ -51,7 +51,7 @@ private:
         return 0;
     }
 
-    int mField48;                                  // +0x48
+    int mField48;                                  // +0x48, only set by the constructor
     int mInterval;                                 // +0x4C
     float mPower;                                  // +0x50
     int mMessageId;                                // +0x54

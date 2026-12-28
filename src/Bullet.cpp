@@ -259,7 +259,7 @@ void Bullet::Execute() {
     }
 }
 
-void Bullet::vfunc3(const atn::Matrix3x4* matrix) {
+void Bullet::Move(const atn::Matrix3x4* matrix) {
     float step = atn::RenderConfig::instance_->mFrameSpeed;
     if (mEndTime >= 0.0f) {
         mEndTime -= step;

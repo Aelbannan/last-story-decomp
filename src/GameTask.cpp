@@ -2156,7 +2156,7 @@ inline void GameTask::StartKagenuiCamera(CharaTask* chara) {
             mActionCamera.Start(0);
             mActionCamera.mFrame = (int)chara->mModel.GetMotionFrame(0);
             if (chara->mControl.get() != 0) {
-                mActionCamera.SetTargetPosition(chara->mControl->VFunc17());
+                mActionCamera.SetTargetPosition(chara->mControl->GetTargetPosition());
             }
             if (chara->mAIData.mTarget != 0) {
                 mActionCamera.mDistanceOffset = chara->mAIData.mTarget->GetKagenuiCameraAddScale();
@@ -2402,7 +2402,7 @@ PlayerTask* GameTask::FindFrontFriend() {
         }
         if (friendTask->mStatus.mCondition == 0 && !(friendTask->mStatus.mHP / friendTask->mStatus.mBaseParam.mMaxHP < 1.0f) &&
             friendTask->mStatus.mLevelOffset >= 0) {
-            if (friendTask->vfunc59() == 0) {
+            if (friendTask->IsLookTarget() == 0) {
                 continue;
             }
             if (!friendTask->IsLiving()) {

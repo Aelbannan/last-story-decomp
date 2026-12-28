@@ -36,7 +36,7 @@ private:
     int DrawNodeEdges(int unused1, int unused2, int count, ColliNode* node, int unusedColor, int attrColor, int unused3);  // 0x800584D8, name descriptive
 
     LH_ColliObject mHandle;   // +0x3C
-    HC_COLLI_OBJECT* mData44; // +0x44
+    HC_COLLI_OBJECT* mColliData; // +0x44
     Matrix3x4 mMatrix;  // +0x48
     Sphere mBound;    // +0x78
 };

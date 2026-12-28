@@ -130,8 +130,8 @@ inline void LastCocoonImago::InitSphereState() {
     }
 }
 
-inline void LastCocoonImago::StartAction7(atn::Vector3 direction) {
-    ResetAction(7);
+inline void LastCocoonImago::StartStun(atn::Vector3 direction) {
+    ResetAction(ACTION_MODE_STUN);
     SetControlMode(CONTROL_MODE_ACTION);
     SetMotion(0x14A, 0, 1, 0.025f);
     atn::Vector3 back = direction.GetNormalize();
@@ -141,8 +141,8 @@ inline void LastCocoonImago::StartAction7(atn::Vector3 direction) {
     mMoveRotation = atn::GetRotationFromDirection(-back);
 }
 
-inline void LastCocoonImago::StartAction8(atn::Vector3 direction) {
-    ResetAction(8);
+inline void LastCocoonImago::StartDamage(atn::Vector3 direction) {
+    ResetAction(ACTION_MODE_DAMAGE);
     SetControlMode(CONTROL_MODE_ACTION);
     SetMotion(0x33, 0, 1, 0.025f);
     atn::Vector3 back = direction.GetNormalize();
@@ -152,15 +152,15 @@ inline void LastCocoonImago::StartAction8(atn::Vector3 direction) {
     mMoveRotation = atn::GetRotationFromDirection(-back);
 }
 
-inline void LastCocoonImago::StartAction9(atn::Vector3 direction) {
-    ResetAction(9);
+inline void LastCocoonImago::StartSwing(atn::Vector3 direction) {
+    ResetAction(ACTION_MODE_SWING);
     SetControlMode(CONTROL_MODE_ACTION);
     SetMotion(0x156, 0, 1, 0.025f);
     mTurnDirection = direction;
 }
 
-inline void LastCocoonImago::StartAction10(atn::Vector3 direction) {
-    ResetAction(10);
+inline void LastCocoonImago::StartJumpAttack(atn::Vector3 direction) {
+    ResetAction(ACTION_MODE_JUMP_ATTACK);
     SetControlMode(CONTROL_MODE_ACTION);
     SetMotion(0x14D, 0, 1, 0.025f);
     mTurnDirection = direction;
@@ -176,15 +176,15 @@ inline void LastCocoonImago::StartThrow() {
     mThrowTarget = mTarget;
 }
 
-inline void LastCocoonImago::StartAction14() {
-    ResetAction(14);
+inline void LastCocoonImago::StartDown() {
+    ResetAction(ACTION_MODE_DOWN);
     SetControlMode(CONTROL_MODE_ACTION);
     SetMotion(0x2F, 0, 0, 0.1f);
     mVelocity = atn::constant::VEC3_ZERO;
 }
 
-inline void LastCocoonImago::StartAction15() {
-    ResetAction(15);
+inline void LastCocoonImago::StartFallIntoHole() {
+    ResetAction(ACTION_MODE_FALL_INTO_HOLE);
     SetControlMode(CONTROL_MODE_ACTION);
     SetMotion(0x38, 0, 1, 0.025f);
     mFallenIntoHole = true;
@@ -206,7 +206,7 @@ inline void LastCocoonImago::ControlAppear() {
     }
 }
 
-inline void LastCocoonImago::ControlAction9() {
+inline void LastCocoonImago::ControlSwing() {
     mModel.SetMotionSpeed(0, mStatus.GetMotionSpeedRate());
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         EndAction();
@@ -221,7 +221,7 @@ inline void LastCocoonImago::ControlAction9() {
     }
 }
 
-inline void LastCocoonImago::ControlAction15() {
+inline void LastCocoonImago::ControlFallIntoHole() {
     float y = mPosition.y;
     atn::Vector3 target = mGimmick28120->GetPosition();
     mPosition = atn::Lerp(mPosition, target, 0.1f);
@@ -237,7 +237,7 @@ inline void LastCocoonImago::ControlAction15() {
     }
 }
 
-inline void LastCocoonImago::ControlAction13() {
+inline void LastCocoonImago::ControlBeforeThrow() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         StartThrow();
     }
@@ -351,35 +351,35 @@ void LastCocoonImago::LoopExecute() {
                 case 6:
                     ControlAppear();
                     break;
-                case 7:
-                    UpdateAction7();
+                case ACTION_MODE_STUN:
+                    UpdateStun();
                     break;
-                case 8:
+                case ACTION_MODE_DAMAGE:
                     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                         EndAction();
                     }
                     TurnAndMove(mMoveRotation, 0.0f, mMoveSpeed);
                     break;
-                case 9:
-                    ControlAction9();
+                case ACTION_MODE_SWING:
+                    ControlSwing();
                     break;
-                case 10:
-                    UpdateAction10();
+                case ACTION_MODE_JUMP_ATTACK:
+                    UpdateJumpAttack();
                     break;
                 case 11:
                     ControlThrow();
                     break;
-                case 12:
-                    UpdateAction12();
+                case ACTION_MODE_THRUST_DAMAGE:
+                    UpdateThrustDamage();
                     break;
-                case 14:
-                    UpdateAction14();
+                case ACTION_MODE_DOWN:
+                    UpdateDown();
                     break;
-                case 13:
-                    ControlAction13();
+                case ACTION_MODE_BEFORE_THROW:
+                    ControlBeforeThrow();
                     break;
-                case 15:
-                    ControlAction15();
+                case ACTION_MODE_FALL_INTO_HOLE:
+                    ControlFallIntoHole();
                     break;
                 case ACTION_MODE_DEAD:
                     ControlDead();
@@ -409,7 +409,7 @@ void LastCocoonImago::LoopExecute() {
             }
         }
     }
-    if (mFallenIntoHole && mActionMode != 15) {
+    if (mFallenIntoHole && mActionMode != ACTION_MODE_FALL_INTO_HOLE) {
         mPosition.y = -20.0f;
     }
     UpdateStatus();
@@ -421,13 +421,13 @@ void LastCocoonImago::LoopExecute() {
         if (difference.GetSquareLength() < 15.0f * 15.0f && mGimmick28120->mState == 2) {
             gmk::ScriptParam param(3);
             mGimmick28120->ScriptTrigger(&param);
-            StartAction15();
+            StartFallIntoHole();
         }
     }
 }
 
 void LastCocoonImago::Damaged(AttackInfo& info, int unused) {
-    if (mActionMode == 12 && info.mSkill->mId != 0x5BC) {
+    if (mActionMode == ACTION_MODE_THRUST_DAMAGE && info.mSkill->mId != 0x5BC) {
         return;
     }
     if (info.mDamageSphereNo == 3) {
@@ -438,7 +438,7 @@ void LastCocoonImago::Damaged(AttackInfo& info, int unused) {
                 atn::Vector3 difference = mPosition - mGimmickPosition;
                 if (difference.GetLengthXZ() < 30.0f) {
                     param.mState = 3;
-                    StartAction14();
+                    StartDown();
                 } else {
                     param.mState = 4;
                     mGimmickFallTimer = 1;
@@ -455,7 +455,7 @@ void LastCocoonImago::Damaged(AttackInfo& info, int unused) {
         return;
     }
     info.mForce *= 0.0f;
-    if (mActionMode == 14 || mActionMode == 12) {
+    if (mActionMode == ACTION_MODE_DOWN || mActionMode == ACTION_MODE_THRUST_DAMAGE) {
         info.mFlags |= AttackInfo::FLAG_CRITICAL;
     } else if (!mStatus.IsDefenseDown() && !info.mSkill->mCondition.Check(CharaStatus::COND_GUARD_BREAK)) {
         info.mFlags |= AttackInfo::FLAG_GUARDED;
@@ -471,10 +471,10 @@ void LastCocoonImago::Damaged(AttackInfo& info, int unused) {
 }
 
 void LastCocoonImago::DamagedSub(AttackInfo& info) {
-    if (mActionMode == 12) {
+    if (mActionMode == ACTION_MODE_THRUST_DAMAGE) {
         return;
     }
-    if (mActionMode == 14) {
+    if (mActionMode == ACTION_MODE_DOWN) {
         if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
             StartEnd();
         }
@@ -494,17 +494,17 @@ void LastCocoonImago::DamagedSub(AttackInfo& info) {
             direction *= 0.5f;
         }
         if (!mFallenIntoHole) {
-            StartAction7(direction);
+            StartStun(direction);
         }
     } else if (info.mDamageSphereNo == 1) {
-        if (info.mSkill->mEffect.mPower >= 3 && mActionMode != 7) {
+        if (info.mSkill->mEffect.mPower >= 3 && mActionMode != ACTION_MODE_STUN) {
             atn::Vector3 direction = info.mDirection * 5.0f;
             direction.y = 0.0f;
             if (mIsSecondPhase != 0) {
                 direction *= 0.1f;
             }
             if (!mFallenIntoHole) {
-                StartAction8(direction);
+                StartDamage(direction);
             }
         }
         mSphereStates[1].mUnk04 = 15;
@@ -518,7 +518,7 @@ atn::Vector3 LastCocoonImago::GetTargetPosition(int kind) const {
     atn::Vector3 position = mPosition;
     if (kind == 0) {
         position = mPosition;
-    } else if (mMarkAimed != 0 && mActionMode != 12) {
+    } else if (mMarkAimed != 0 && mActionMode != ACTION_MODE_THRUST_DAMAGE) {
         position = mDamageSpheres[mTargetSphereIndex].mPosition;
     }
     return position;
@@ -612,7 +612,7 @@ void LastCocoonImago::TurnAndMove(const atn::Vector3& rotation, float power, flo
     } else {
         move *= 0.0f;
     }
-    if (mActionMode != 7 && mActionMode != 8) {
+    if (mActionMode != ACTION_MODE_STUN && mActionMode != ACTION_MODE_DAMAGE) {
         ControlMotion();
     }
     move.y += 2.0f * (time * (-98.1f / (Config::instance_->mFrameRate * Config::instance_->mFrameRate)));
@@ -637,7 +637,7 @@ void LastCocoonImago::TurnAndMove(const atn::Vector3& rotation, float power, flo
     position = entry.mPosition;
     position -= mColliOffset;
     position.y -= shape.mRadius;
-    mFloorAttribute = entry.mAttribute != 0 ? entry.mAttribute->mField00 : -1;
+    mFloorAttribute = entry.mAttribute != 0 ? entry.mAttribute->mId : -1;
     atn::Vector3 moved = move + (position - oldPosition);
     float angle = 0.0f;
     if (moved.GetSquareLength() > 0.001f && power > 0.001f) {
@@ -746,7 +746,7 @@ void LastCocoonImago::SelectAction() {
         atn::Vector3 difference = mPoint2->mPosition - mPosition;
         difference.y = 0.0f;
         if (difference.GetSquareLength() < 18.0f * 18.0f) {
-            StartAction10(atn::GetFront(mRotation));
+            StartJumpAttack(atn::GetFront(mRotation));
             return;
         }
     }
@@ -762,7 +762,7 @@ void LastCocoonImago::SelectAction() {
             StartThrow();
         } else if (mIsSecondPhase != 0) {
             if (mUnk18F0 != 0) {
-                StartAction10(atn::GetFront(mRotation));
+                StartJumpAttack(atn::GetFront(mRotation));
                 SetFlagOnce(210);
             } else {
                 StartThrow();
@@ -780,11 +780,11 @@ void LastCocoonImago::SelectAction() {
         // The angle is not converted to radians.
         if (front.Dot(direction) >= (float)cos(60.0)) {
             if (distance < 60.0f) {
-                StartAction9(direction);
+                StartSwing(direction);
                 mAttackCount++;
             } else if (distance < 120.0f) {
                 if (!mFallenIntoHole) {
-                    StartAction10(direction);
+                    StartJumpAttack(direction);
                 }
                 mAttackCount++;
             }
@@ -817,7 +817,7 @@ void LastCocoonImago::UpdateMaterialColor() {
     leftArm = rightArm = body =
                 0.6f * MIN(1.0f, 0.5f * sinf(atn::math::DegreeToRadian(4.0f * mGlowTimer)) + 0.5f) + 0.2f;
     switch (mActionMode) {
-        case 9:
+        case ACTION_MODE_SWING:
             if (mModel.GetMotionFrame(0) < 20.0f) {
                 float rate = 1.0f - mModel.GetMotionFrame(0) / 20.0f;
                 body *= rate;
@@ -840,7 +840,7 @@ void LastCocoonImago::UpdateMaterialColor() {
                 mGlowTimer = 67;
             }
             break;
-        case 10:
+        case ACTION_MODE_JUMP_ATTACK:
             if (mModel.GetMotionFrame(0) < 20.0f) {
                 float rate = 1.0f - mModel.GetMotionFrame(0) / 20.0f;
                 body *= rate;
@@ -863,7 +863,7 @@ void LastCocoonImago::UpdateMaterialColor() {
                 mGlowTimer = 67;
             }
             break;
-        case 12:
+        case ACTION_MODE_THRUST_DAMAGE:
             if (mModel.GetMotionFrame(0) > 140.0f) {
                 leftArm = rightArm = body =
                 0.6f * MIN(1.0f, 0.5f * sinf(atn::math::DegreeToRadian(64.0f * mGlowTimer)) + 0.5f) + 0.2f;
@@ -879,9 +879,9 @@ void LastCocoonImago::UpdateMaterialColor() {
                 0.6f * MIN(1.0f, 0.5f * sinf(atn::math::DegreeToRadian(16.0f * mGlowTimer)) + 0.5f) + 0.2f;
             }
             break;
-        case 7:
-        case 8:
-        case 14:
+        case ACTION_MODE_STUN:
+        case ACTION_MODE_DAMAGE:
+        case ACTION_MODE_DOWN:
             leftArm = rightArm = body =
                 0.6f * MIN(1.0f, 0.5f * sinf(atn::math::DegreeToRadian(16.0f * mGlowTimer)) + 0.5f) + 0.2f;
             break;
@@ -924,7 +924,7 @@ void LastCocoonImago::ControlDead() {
     }
 }
 
-void LastCocoonImago::UpdateAction12() {
+void LastCocoonImago::UpdateThrustDamage() {
     atn::XSCameraAnimation* anim = mCamera.GetXsca()->GetInstance(0);
     atn::Vector3 position;
     atn::Vector3 target;
@@ -971,7 +971,7 @@ void LastCocoonImago::UpdateAction12() {
     }
     if (mModel.GetMotionFrame(0) >= 200.0f && (mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD) {
         GameTask::instance_->mCamera.StartInterpolation(camera, 1.0f / 30.0f);
-        StartAction14();
+        StartDown();
         mModel.SetMotion(0, 0x30, 0.0f, 1, 0, 0.025f, 1);
         mActionState = 2;
         gmk::ScriptParam param(3);
@@ -980,7 +980,7 @@ void LastCocoonImago::UpdateAction12() {
     }
 }
 
-void LastCocoonImago::UpdateAction14() {
+void LastCocoonImago::UpdateDown() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) < 60.0f) {
             atn::Vector3 position = mGimmick28060->GetPosition();
@@ -1046,7 +1046,7 @@ void LastCocoonImago::UpdateAction14() {
                 }
                 if (Config::instance_->mKeyInput.Press(0) != 0) {
                     player->SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlThrustForCocoon(player, this, 0x5BC));
-                    StartAction12();
+                    StartThrustDamage();
                     if (GameUI::instance_ != 0) {
                         GameUI::instance_->ClearButtonHelp();
                     }
@@ -1056,16 +1056,16 @@ void LastCocoonImago::UpdateAction14() {
     }
 }
 
-void LastCocoonImago::UpdateAction7() {
+void LastCocoonImago::UpdateStun() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            mAction7Timer = 210;
+            mStunTimer = 210;
             mActionState = 1;
             mModel.SetMotion(0, 0x14B, 0.0f, 1, 1, 0.025f, 1);
         }
     } else if (mActionState == 1) {
-        mAction7Timer--;
-        if (mAction7Timer < 0) {
+        mStunTimer--;
+        if (mStunTimer < 0) {
             InitSphereState();
             mActionState = 2;
             mModel.SetMotion(0, 0x14C, 0.0f, 0, 1, 0.025f, 1);
@@ -1074,14 +1074,14 @@ void LastCocoonImago::UpdateAction7() {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             atn::Vector3 direction = atn::GetFront(mRotation);
             direction *= 15.0f;
-            StartAction10(direction);
+            StartJumpAttack(direction);
             return;
         }
     }
     TurnAndMove(mMoveRotation, 0.0f, mMoveSpeed);
 }
 
-void LastCocoonImago::UpdateAction10() {
+void LastCocoonImago::UpdateJumpAttack() {
     mModel.SetMotionSpeed(0, mStatus.GetMotionSpeedRate());
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         EndAction();
@@ -1117,7 +1117,7 @@ void LastCocoonImago::ControlThrow() {
 }
 
 void LastCocoonImago::StartEnd() {
-    bool isDown = mActionMode == 14;
+    bool isDown = mActionMode == ACTION_MODE_DOWN;
     mActionState = 0;
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
@@ -1141,7 +1141,7 @@ void LastCocoonImago::StartEnd() {
     mVelocity = atn::constant::VEC3_ZERO;
 }
 
-void LastCocoonImago::StartAction12() {
+void LastCocoonImago::StartThrustDamage() {
     mActionState = 0;
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
@@ -1149,7 +1149,7 @@ void LastCocoonImago::StartAction12() {
     ClearBufferedSkills();
     ClearAiAction(0, 1, 1, 1);
     ClearChant();
-    mActionMode = 12;
+    mActionMode = ACTION_MODE_THRUST_DAMAGE;
     SetControlMode(CONTROL_MODE_ACTION);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;

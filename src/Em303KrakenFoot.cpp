@@ -418,7 +418,7 @@ void Em303KrakenFoot::SelectAction() {
             atn::Vector3 diff = mTarget->GetPosition() - mPosition;
             diff.y = 0.0f;
             if (diff.GetLength() < 30.0f) {
-                StartMode12();
+                StartSwing();
             }
         }
         break;
@@ -429,19 +429,19 @@ void Em303KrakenFoot::SelectAction() {
             switch (mOrderedActionMode) {
             case 12:
                 if (distance < 60.0f) {
-                    StartMode12();
+                    StartSwing();
                     mActionState = 2;
                 }
                 break;
             case 13:
                 if (distance < 60.0f) {
-                    StartMode13();
+                    StartPound();
                     mActionState = 2;
                 }
                 break;
             case 14:
                 if (distance < 60.0f) {
-                    StartMode14();
+                    StartStick();
                     mActionState = 2;
                 }
                 break;
@@ -603,7 +603,7 @@ void Em303KrakenFoot::UpdateCarryTarget() {
     }
 }
 
-void Em303KrakenFoot::StartMode12() {
+void Em303KrakenFoot::StartSwing() {
     ChangeActionMode(ACTION_MODE_SWING);
     StartMotion(322, 0.0f, 0, 1);
     atn::Vector3 diff(mTarget->mPosition.x - mPosition.x, 0.0f, mTarget->mPosition.z - mPosition.z);
@@ -614,7 +614,7 @@ void Em303KrakenFoot::StartMode12() {
     mRotation.y = angle;
 }
 
-void Em303KrakenFoot::StartMode13() {
+void Em303KrakenFoot::StartPound() {
     ChangeActionMode(ACTION_MODE_POUND);
     StartMotion(333, 0.0f, 0, 1);
     atn::Vector3 diff(mTarget->mPosition.x - mPosition.x, 0.0f, mTarget->mPosition.z - mPosition.z);
@@ -625,7 +625,7 @@ void Em303KrakenFoot::StartMode13() {
     mRotation.y = angle;
 }
 
-void Em303KrakenFoot::StartMode14() {
+void Em303KrakenFoot::StartStick() {
     ChangeActionMode(ACTION_MODE_STICK);
     StartMotion(325, 0.0f, 0, 1);
     atn::Vector3 diff(mTarget->mPosition.x - mPosition.x, 0.0f, mTarget->mPosition.z - mPosition.z);

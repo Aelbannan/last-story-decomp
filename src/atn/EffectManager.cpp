@@ -238,7 +238,7 @@ inline void EffectManager::StopByNumber(unsigned int number, int stop) {
 void EffectManager::StopFile(const EfpFile* efp) {
     for (EfpInfo* info = mEfpInfos.begin(); info != mEfpInfos.end();) {
         if (info->mFile == efp) {
-            const EfpData* data = efp->mField00;
+            const EfpData* data = efp->mData;
             for (unsigned int i = 0; i < data->mEntries.size(); i++) {
                 if (info->mIndex >= 0 && info->mIndex != i) {
                     continue;
@@ -279,11 +279,11 @@ void EffectManager::CreateTrails(unsigned int trailNum) { mDirector.CreateTrails
 unsigned int EffectManager::PlayEx(const EffFile* eff, int index, int type, const void* source, const Vector3* position,
                                    const Vector3* rotation, float scale, const Color* color, unsigned int locatorFlags,
                                    unsigned int life, int unused) {
-    if (eff->mField00 == 0) {
+    if (eff->mData == 0) {
         return 0;
     }
     eff::SetFile(eff);
-    const EffectSub* sub = eff->mField00;
+    const EffectSub* sub = eff->mData;
     unsigned int number =
         mDirector.Play(sub, index, type, source, position, rotation, scale, color, locatorFlags, life);
     if (mInGame != 0) {
@@ -322,7 +322,7 @@ unsigned int EffectManager::PlayEx(const EffFile* eff, int index, int type, cons
 int EffectManager::PlayEfp(const EfpFile& efp, const ModelBase* model, const ModelInstance* instance,
                            const Vector3& position, const Vector3& rotation, float scale, const Color& color, int index,
                            int effIndex, int unused) {
-    if (efp.mField00 == 0) {
+    if (efp.mData == 0) {
         return 0;
     }
     if (mEfpInfos.size() >= mEfpInfoMax) {
@@ -394,7 +394,7 @@ void EffectManager::UpdateEfpInfo(const void* key, int group, int kind) {
         }
         info->mTime += info->mStep * RenderConfig::instance_->GetFrameStep();
         while (info->mTime >= 1.0f) {
-            data = info->mFile->mField00;
+            data = info->mFile->mData;
             for (unsigned int i = 0; i < data->mEntries.size(); i++) {
                 if (info->mIndex >= 0 && info->mIndex != i) {
                     continue;
@@ -461,7 +461,7 @@ void EffectManager::UpdateEfpInfo(const void* key, int group, int kind) {
             info->mFrame++;
             info->mTime -= 1.0f;
         }
-        data = info->mFile->mField00;
+        data = info->mFile->mData;
         if (info->mFrame >= data->mLastFrame && data->mLastFrame != 0 &&
             mDirector.HasEffect(info->mId) == 0) {
             info = mEfpInfos.erase(info);
@@ -516,7 +516,7 @@ void EffectManager::WriteEffCounts(std::basic_ostream<char, std::char_traits<cha
                 int division = param->mSize.z > 1.0f ? (int)param->mSize.z : 1;
                 count.mTrailNum++;
                 count.mVertexNum += division * particle->mTrail.mCount * 2;
-            } else if (emitter->mSub->mEntries[param->mEntry].mType104 == 1) {
+            } else if (emitter->mSub->mEntries[param->mEntry].mKind == 1) {
                 count.mModelNum++;
             } else {
                 count.mVertexNum += 4;

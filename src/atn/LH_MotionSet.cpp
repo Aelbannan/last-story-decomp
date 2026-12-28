@@ -23,7 +23,7 @@ LoadMotionSet::~LoadMotionSet() {}
 
 void LoadMotionSet::Setup() {
     if (mState == 2) {
-        if (mFlag68 != 0) {
+        if (mIsParsed != 0) {
             if (mRefCount == 0) {
                 SetState(5);
             } else {
@@ -40,7 +40,7 @@ void LoadMotionSet::Setup() {
             }
         } else {
             Parse();
-            mFlag68 = 1;
+            mIsParsed = 1;
         }
     }
 }

@@ -16,9 +16,9 @@ LoadEffect::~LoadEffect() {
     for (unsigned int i = 0; i < mSub.mCount; i++) {
         EffectEntry* entry = &mSub.mEntries[i];
         if (mSub.mResults[i].mModel != 0) {
-            if (entry->mType104 == 1) {
+            if (entry->mKind == 1) {
                 delete mSub.mResults[i].mModel;
-            } else if (entry->mType104 == 2) {
+            } else if (entry->mKind == 2) {
                 delete mSub.mResults[i].mTextures;
             } else {
                 delete mSub.mResults[i].mTexture;
@@ -39,11 +39,11 @@ void LoadEffect::Setup() {
                 for (unsigned int i = 0; i < mSub.mCount; i++) {
                     EffectEntry* entry = &mSub.mEntries[i];
                     if (mSub.mResults[i].mModel != 0) {
-                        if (entry->mType104 == 1) {
+                        if (entry->mKind == 1) {
                             if (mSub.mResults[i].mModel->IsLoading() != 0) {
                                 isLoading = 1;
                             }
-                        } else if (entry->mType104 == 2) {
+                        } else if (entry->mKind == 2) {
                             if (mSub.mResults[i].mTextures->IsLoading() != 0) {
                                 isLoading = 1;
                             }
@@ -69,22 +69,22 @@ void LoadEffect::Setup() {
                 EffectEntry* entry = &mSub.mEntries[i];
                 eff::InitTextureAnimation(entry);
                 std::string path = directory + "/" + entry->mName;
-                if (entry->mType104 == 1) {
+                if (entry->mKind == 1) {
                     ModelBase* model = new (MEMORY_TAG_7, "", "", 0) ModelBase(ModelBase::ATTRIBUTE_2000000 | ModelBase::ATTRIBUTE_1);
-                    if (strcmp(entry->mName80, "") != 0) {
-                        std::string materialPath = directory + "/" + entry->mName80;
+                    if (strcmp(entry->mSubName, "") != 0) {
+                        std::string materialPath = directory + "/" + entry->mSubName;
                         model->LoadRequest(path.c_str(), materialPath.c_str());
                     } else {
                         model->LoadRequest(path.c_str(), 0);
                     }
                     mSub.mResults[i].mModel = model;
-                } else if (entry->mType104 == 2) {
+                } else if (entry->mKind == 2) {
                     EffectTexturePair* textures = new (MEMORY_TAG_7, "", "", 0) EffectTexturePair;
                     if (strlen(entry->mName) != 0) {
                         textures->mTexture0.LoadRequest(path.c_str());
                     }
                     textures->mTexture0.SetWrap(1, 1);
-                    path = directory + "/" + entry->mName80;
+                    path = directory + "/" + entry->mSubName;
                     textures->mTexture1.LoadRequest(path.c_str());
                     textures->mTexture1.SetWrap(1, 1);
                     mSub.mResults[i].mTextures = textures;

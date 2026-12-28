@@ -199,7 +199,7 @@ void ColliAttrManager::PlaySe(int attrId, int seNo, const atn::Vector3& position
 }
 
 void ColliAttrManager::PlayMapEfp(const CharaTask* chara) {
-    if (mLoading == 0 && chara != 0 && mEfp.mField00 != 0) {
+    if (mLoading == 0 && chara != 0 && mEfp.mData != 0) {
         atn::Color color;
         atn::Vector3 rotation;
         atn::Vector3 position;
@@ -232,7 +232,7 @@ int ColliAttrManager::CheckAttr(atn::ColliResult* result, const CharaTask* chara
     atn::ColliList* colliList = gColliList;
     if (colliList->FindSegmentHit(result, start, end, chara->GetColliMask(), &chara->mColliCapsule, 0)) {
         if (result->mAttribute != 0) {
-            return result->mAttribute->mField00;
+            return result->mAttribute->mId;
         }
         return -1;
     }

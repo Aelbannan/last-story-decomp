@@ -213,7 +213,7 @@ int SparkCube::ScriptTrigger(ScriptParam* param) {
 
     switch (mState) {
     case 1:
-        if (mEfp[mState].mField00 != 0) {
+        if (mEfp[mState].mData != 0) {
             atn::EffectManager::instance_->SetKind(2);
             atn::eff::nbEffGroup(this, 0);
             atn::EffectManager::instance_->PlayEfp(mEfp[mState], &mModel, 1.0f);
@@ -223,7 +223,7 @@ int SparkCube::ScriptTrigger(ScriptParam* param) {
         mColli.SetFlags(1);
         break;
     case 2:
-        if (mEfp[mState].mField00 != 0) {
+        if (mEfp[mState].mData != 0) {
             atn::eff::nbEffGroup(this, 0);
             atn::EffectManager::instance_->PlayEfp(mEfp[mState], &mModel, 1.0f);
         }
@@ -232,7 +232,7 @@ int SparkCube::ScriptTrigger(ScriptParam* param) {
         mColli.SetFlags(1);
         break;
     case 3: {
-        if (mEfp[mState].mField00 != 0) {
+        if (mEfp[mState].mData != 0) {
             atn::eff::nbEffGroup(0, 0);
             atn::EffectManager::instance_->PlayEfp(mEfp[mState], &mModel, 1.0f);
         }
@@ -255,7 +255,7 @@ int SparkCube::ScriptTrigger(ScriptParam* param) {
         break;
     }
     case 4: {
-        if (mEfp[mState].mField00 != 0) {
+        if (mEfp[mState].mData != 0) {
             atn::eff::nbEffGroup(this, 0);
             atn::EffectManager::instance_->PlayEfp(mEfp[mState], &mModel, 1.0f);
         }

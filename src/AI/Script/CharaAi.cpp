@@ -93,7 +93,7 @@ inline int PointDistance(int point, CharaTask* chara) {
     return (int)GetPointDistance(point, chara);
 }
 
-inline int Select5DC() {
+inline int SelectHidePoint() {
     int skill;
     if (HasTarget() && (skill = FindHidePointForScript(gScriptInput.mSelf)) > 0) {
         gScriptInput.mSkillId = skill;
@@ -102,7 +102,7 @@ inline int Select5DC() {
     return 0;
 }
 
-inline int Select634() {
+inline int SelectHidePointToTarget() {
     int skill;
     if (HasTarget() && (skill = FindHidePointToTarget(gScriptInput.mSelf)) > 0) {
         gScriptInput.mSkillId = skill;
@@ -111,7 +111,7 @@ inline int Select634() {
     return 0;
 }
 
-inline int Select714() {
+inline int SelectHidePointBeside() {
     int skill;
     if (HasTarget() && (skill = FindHidePointBeside(gScriptInput.mSelf)) > 0) {
         gScriptInput.mSkillId = skill;
@@ -120,7 +120,7 @@ inline int Select714() {
     return 0;
 }
 
-inline int Select984() {
+inline int SelectHidePointAway() {
     int skill;
     if (HasTarget() && (skill = FindHidePointAway(gScriptInput.mSelf)) > 0) {
         gScriptInput.mSkillId = skill;
@@ -1216,7 +1216,7 @@ int AI_archer_attack01::State06() {
         if (gScriptInput.mStateTime < gScriptOutput.mVar[3]) {
             return -1;
         }
-        if (Select634()) {
+        if (SelectHidePointToTarget()) {
             Order(2, gScriptInput.mSkillId);
             return Change(4);
         }
@@ -1439,7 +1439,7 @@ int AI_archer_guard01::State06() {
         if (gScriptInput.mStateTime < gScriptOutput.mVar[3]) {
             return -1;
         }
-        if (Select634()) {
+        if (SelectHidePointToTarget()) {
             Order(2, gScriptInput.mSkillId);
             return Change(4);
         }
@@ -1652,7 +1652,7 @@ int AI_arganan01::State01() {
                     Order(0, 30);
                     return Change(1);
                 }
-                if (Select5DC()) {
+                if (SelectHidePoint()) {
                     Order(2, gScriptInput.mSkillId);
                     return Change(4);
                 }
@@ -1810,7 +1810,7 @@ int AI_buffer_guard01::State01() {
                     Order(0, 30);
                     return Change(1);
                 }
-                if (Select5DC()) {
+                if (SelectHidePoint()) {
                     Order(2, gScriptInput.mSkillId);
                     return Change(4);
                 }
@@ -1838,7 +1838,7 @@ int AI_buffer_guard01::State01() {
                 Order(0, 30);
                 return Change(1);
             }
-            if (Select5DC()) {
+            if (SelectHidePoint()) {
                 Order(2, gScriptInput.mSkillId);
                 return Change(4);
             }
@@ -1945,7 +1945,7 @@ int AI_buffer_guard02::State01() {
                     Order(0, 30);
                     return Change(1);
                 }
-                if (Select5DC()) {
+                if (SelectHidePoint()) {
                     Order(2, gScriptInput.mSkillId);
                     return Change(4);
                 }
@@ -1973,7 +1973,7 @@ int AI_buffer_guard02::State01() {
                 Order(0, 30);
                 return Change(1);
             }
-            if (Select5DC()) {
+            if (SelectHidePoint()) {
                 Order(2, gScriptInput.mSkillId);
                 return Change(4);
             }
@@ -2222,7 +2222,7 @@ int AI_em_archer_attack02::State06() {
         if (gScriptInput.mStateTime < gScriptOutput.mVar[3]) {
             return -1;
         }
-        if (Select634()) {
+        if (SelectHidePointToTarget()) {
             Order(2, gScriptInput.mSkillId);
             return Change(4);
         }
@@ -2423,7 +2423,7 @@ int AI_em_bridge_archer::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
-    if (Select5DC()) {
+    if (SelectHidePoint()) {
         State04();
         return Change(9);
     }
@@ -2580,7 +2580,7 @@ int AI_em_scout::State09() {
 }
 
 int AI_em_scout::State07() {
-    if (Select5DC()) {
+    if (SelectHidePoint()) {
         Order(2, gScriptInput.mSkillId);
         gScriptOutput.mChanged = 1;
         gScriptOutput.mVar[4] = 1;
@@ -2729,7 +2729,7 @@ int AI_em_sword_attack01::State06() {
             return -1;
         }
         if (gScriptInput.mTargetDistance > gScriptInput.mUnk34) {
-            if (Select634()) {
+            if (SelectHidePointToTarget()) {
                 Order(2, gScriptInput.mSkillId);
                 return Change(4);
             }
@@ -2859,7 +2859,7 @@ int AI_em_sword_attack02::State06() {
             return -1;
         }
         if (gScriptInput.mTargetDistance > gScriptInput.mUnk34) {
-            if (Select634()) {
+            if (SelectHidePointToTarget()) {
                 Order(2, gScriptInput.mSkillId);
                 return Change(4);
             }
@@ -3189,7 +3189,7 @@ int AI_em_type102::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
-    if (Select5DC()) {
+    if (SelectHidePoint()) {
         State04();
         return Change(9);
     }
@@ -3236,11 +3236,11 @@ int AI_em_type103::State01() {
     }
     if (HasTarget()) {
         if (gScriptOutput.mVar[1] == 0) {
-            if (Select714()) {
+            if (SelectHidePointBeside()) {
                 State04();
                 return Change(9);
             }
-            if (Select5DC()) {
+            if (SelectHidePoint()) {
                 State04();
                 return Change(9);
             }
@@ -3304,7 +3304,7 @@ int AI_em_type103::State06() {
         if (gScriptInput.mStateTime < gScriptOutput.mVar[3]) {
             return -1;
         }
-        if (Select634()) {
+        if (SelectHidePointToTarget()) {
             State04();
             return Change(4);
         }
@@ -3417,7 +3417,7 @@ int AI_em_type104::State01() {
     }
     if (HasTarget()) {
         if (gScriptOutput.mVar[1] == 0) {
-            if (Select5DC()) {
+            if (SelectHidePoint()) {
                 State04();
                 return Change(9);
             }
@@ -3481,7 +3481,7 @@ int AI_em_type104::State06() {
         if (gScriptInput.mStateTime < gScriptOutput.mVar[3]) {
             return -1;
         }
-        if (Select634()) {
+        if (SelectHidePointToTarget()) {
             State04();
             return Change(4);
         }
@@ -3760,7 +3760,7 @@ int AI_em_type106::State09() {
 }
 
 int AI_em_type106::State07() {
-    if (Select5DC()) {
+    if (SelectHidePoint()) {
         Order(2, gScriptInput.mSkillId);
         gScriptOutput.mChanged = 1;
         gScriptOutput.mVar[4] = 1;
@@ -3883,7 +3883,7 @@ int AI_fr_archer_pick01::State06() {
         if (gScriptInput.mStateTime < gScriptOutput.mVar[3]) {
             return -1;
         }
-        if (Select634()) {
+        if (SelectHidePointToTarget()) {
             Order(2, gScriptInput.mSkillId);
             return Change(4);
         }
@@ -4104,7 +4104,7 @@ int AI_fr_buffer_pick01::State01() {
                     Order(0, 30);
                     return Change(1);
                 }
-                if (Select5DC()) {
+                if (SelectHidePoint()) {
                     Order(2, gScriptInput.mSkillId);
                     return Change(4);
                 }
@@ -4115,7 +4115,7 @@ int AI_fr_buffer_pick01::State01() {
                 Order(0, 30);
                 return Change(1);
             }
-            if (Select5DC()) {
+            if (SelectHidePoint()) {
                 Order(2, gScriptInput.mSkillId);
                 return Change(4);
             }
@@ -4564,7 +4564,7 @@ int AI_fr_runaway::StateCommon() {
 }
 
 int AI_fr_runaway::State07() {
-    if (Select634()) {
+    if (SelectHidePointToTarget()) {
         Order(2, gScriptInput.mSkillId);
         return Change(4);
     }
@@ -4665,7 +4665,7 @@ int AI_fr_sword_attack01::State06() {
         return -1;
     }
     if (gScriptInput.mTargetDistance > gScriptInput.mUnk34) {
-        if (Select634()) {
+        if (SelectHidePointToTarget()) {
             Order(2, gScriptInput.mSkillId);
             return Change(4);
         }
@@ -4797,7 +4797,7 @@ int AI_fr_sword_pick01::State06() {
         return -1;
     }
     if (gScriptInput.mTargetDistance > gScriptInput.mUnk34) {
-        if (Select634()) {
+        if (SelectHidePointToTarget()) {
             Order(2, gScriptInput.mSkillId);
             return Change(4);
         }
@@ -5150,7 +5150,7 @@ int AI_fr_warppointescape::State06() {
 }
 
 int AI_fr_warppointescape::State07() {
-    if (Select5DC()) {
+    if (SelectHidePoint()) {
         Order(2, gScriptInput.mSkillId);
         gScriptOutput.mChanged = 1;
         ShowText("どこかに隠れる");
@@ -5266,7 +5266,7 @@ int AI_jackal01::State06() {
         if (gScriptInput.mStateTime < gScriptOutput.mVar[3]) {
             return -1;
         }
-        if (Select634()) {
+        if (SelectHidePointToTarget()) {
             Order(2, gScriptInput.mSkillId);
             return Change(4);
         }
@@ -5863,7 +5863,7 @@ int AI_magic_cure01::State01() {
                 Order(0, 30);
                 return Change(1);
             }
-            if (Select5DC()) {
+            if (SelectHidePoint()) {
                 Order(2, gScriptInput.mSkillId);
                 return Change(4);
             }
@@ -5874,7 +5874,7 @@ int AI_magic_cure01::State01() {
             Order(0, 30);
             return Change(1);
         }
-        if (Select5DC()) {
+        if (SelectHidePoint()) {
             Order(2, gScriptInput.mSkillId);
             return Change(4);
         }
@@ -6988,7 +6988,7 @@ int AI_quark01::State06() {
         return -1;
     }
     if (gScriptInput.mTargetDistance > gScriptInput.mUnk34) {
-        if (Select634()) {
+        if (SelectHidePointToTarget()) {
             Order(2, gScriptInput.mSkillId);
             return Change(4);
         }
@@ -7339,7 +7339,7 @@ int AI_sword_guard01::State06() {
         return -1;
     }
     if (gScriptInput.mTargetDistance > gScriptInput.mUnk34) {
-        if (Select634()) {
+        if (SelectHidePointToTarget()) {
             Order(2, gScriptInput.mSkillId);
             return Change(4);
         }
@@ -8077,18 +8077,18 @@ int fn_8003CDB0() {
             Order(6, 1);
             return Change(9);
         }
-        if (Select714()) {
+        if (SelectHidePointBeside()) {
             Order(2, gScriptInput.mSkillId);
             return Change(4);
         }
-        if (Select5DC()) {
+        if (SelectHidePoint()) {
             Order(2, gScriptInput.mSkillId);
             return Change(4);
         }
         Order(6, 1);
         return Change(9);
     }
-    if (Select634()) {
+    if (SelectHidePointToTarget()) {
         Order(2, gScriptInput.mSkillId);
         return Change(4);
     }
@@ -8099,9 +8099,9 @@ int fn_8003CDB0() {
 int fn_8003D084(CharaTask* chara) {
     int state;
     if (fn_8001BF44(gScriptInput.mSelf, gScriptInput.mSelf)) {
-        if (Select5DC()) {
+        if (SelectHidePoint()) {
             state = Change(4);
-        } else if (Select714()) {
+        } else if (SelectHidePointBeside()) {
             state = Change(4);
         } else {
             state = Change(1);
@@ -8109,9 +8109,9 @@ int fn_8003D084(CharaTask* chara) {
     } else if (fn_8001BF44(gScriptInput.mSelf, chara)) {
         if (IsCharaHiding(gScriptInput.mSelf)) {
             state = Change(1);
-        } else if (Select5DC()) {
+        } else if (SelectHidePoint()) {
             state = Change(4);
-        } else if (Select714()) {
+        } else if (SelectHidePointBeside()) {
             state = Change(4);
         } else {
             state = Change(1);
@@ -8151,18 +8151,18 @@ int fn_8003D3F8() {
             Order(7, 0);
             return Change(9);
         }
-        if (Select5DC()) {
+        if (SelectHidePoint()) {
             Order(2, gScriptInput.mSkillId);
             return Change(4);
         }
         Order(7, 0);
         return Change(9);
     }
-    if (Select634()) {
+    if (SelectHidePointToTarget()) {
         Order(2, gScriptInput.mSkillId);
         return Change(4);
     }
-    if (Select714()) {
+    if (SelectHidePointBeside()) {
         Order(2, gScriptInput.mSkillId);
         return Change(4);
     }
@@ -8176,18 +8176,18 @@ int fn_8003D6E8() {
             if (IsCharaHiding(gScriptInput.mSelf)) {
                 return -1;
             }
-            if (Select5DC()) {
+            if (SelectHidePoint()) {
                 Order(2, gScriptInput.mSkillId);
                 return Change(4);
             }
             return -1;
         }
         if (gScriptInput.mTargetDistance >= gScriptInput.mAttackRange) {
-            if (Select984()) {
+            if (SelectHidePointAway()) {
                 Order(2, gScriptInput.mSkillId);
                 return Change(4);
             }
-            if (Select714()) {
+            if (SelectHidePointBeside()) {
                 Order(2, gScriptInput.mSkillId);
                 return Change(4);
             }
@@ -8197,11 +8197,11 @@ int fn_8003D6E8() {
         Order(4, gScriptInput.mTarget, AttackTime() / 2);
         return Change(5);
     }
-    if (Select634()) {
+    if (SelectHidePointToTarget()) {
         Order(2, gScriptInput.mSkillId);
         return Change(4);
     }
-    if (Select714()) {
+    if (SelectHidePointBeside()) {
         Order(2, gScriptInput.mSkillId);
         return Change(4);
     }
@@ -8215,7 +8215,7 @@ int fn_8003DBA4() {
         gScriptOutput.mChanged = 1;
         state = 6;
     } else {
-        int found = Select634();
+        int found = SelectHidePointToTarget();
         if (found) {
             Order(2, gScriptInput.mSkillId);
             gScriptOutput.mChanged = 1;

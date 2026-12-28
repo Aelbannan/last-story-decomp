@@ -144,7 +144,7 @@ public:
     atn::Matrix3x4 mLaserMatrix;           // +0x15E0, constructed at 0x80338964
     atn::EfpFile mBu040aEfp;               // +0x1610, constructed at 0x8033896C
     atn::EfpFile mBu040hEfp;               // +0x161C, constructed at 0x80338974
-    bool mAction11Done;                    // +0x1628, 0x80338978
+    bool mBarrierDone;                     // +0x1628, 0x80338978
     atn::EfpFile mBs058aEfp;               // +0x162C, constructed at 0x80338980
     atn::EfpFile mBs058cEfp;               // +0x1638, constructed at 0x80338988
     bool mSonicActive;                     // +0x1644, 0x80338994
@@ -163,7 +163,7 @@ public:
     int mStundUpDamageCount;               // +0x16A8, debug label "StundUpDamageCount"
     int mDownHitCount;                     // +0x16AC, 0x803389EC
     bool mUnk16B0;                         // +0x16B0, 0x803389F0, only set by the constructor
-    bool mAction8Next;                     // +0x16B1, 0x803389F4
+    bool mGatheringBurstNext;              // +0x16B1, 0x803389F4
     bool mUnk16B2;                         // +0x16B2, 0x803389F8, never read
     bool mUnk16B3;                         // +0x16B3, 0x803389FC, never read
     bool mIsAppearing;                     // +0x16B4, 0x80338A00

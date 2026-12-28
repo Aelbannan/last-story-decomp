@@ -30,10 +30,10 @@ public:
     char* GetBuffer() const { return mBuffer; }
     unsigned int GetSize() const { return mBufferSize; }
 
-    // The volatile of mState shows in 0x80472FAC, 0x80473104, 0x80473F50 and others, that of mFlag05 only in the
+    // The volatile of mState shows in 0x80472FAC, 0x80473104, 0x80473F50 and others, that of mReadSkipped only in the
     // constructor (0x80472FAC).
     volatile unsigned char mState; // +0x04
-    volatile unsigned char mFlag05; // +0x05
+    volatile unsigned char mReadSkipped; // +0x05, nobody wanted the file any more when its turn came (0x8046BF88)
     char mName[0x42];          // +0x06..+0x47
     unsigned int mNameCrc;     // +0x48
     int mRefCount;             // +0x4C

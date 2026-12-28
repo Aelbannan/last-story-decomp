@@ -27,6 +27,14 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em309Ghoul : public EnemyTask {
 public:
+    // Values of mActionMode, after those of CharaTask. Names descriptive, from the functions of the modes.
+    enum {
+        ACTION_MODE_SHAKE = 6,        // charges, then three rows of explosions (mShakeRot, mShakeGap, mShakeLength)
+        ACTION_MODE_ATTACK_LONG = 8,  // a line of explosions, skill 1612; never started
+        ACTION_MODE_JUMP_ATTACK = 9,  // with the right hand at the first player, skill 1614
+        ACTION_MODE_ROLL_WAIT = 13    // waits for mRollWait after the rolling
+    };
+
     Em309Ghoul(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~Em309Ghoul();                                // slot 0  0x802FCF50
@@ -45,16 +53,16 @@ public:
     void UpdateTarget();  // 0x802FF6C4, name descriptive: chooses the target and the hate of the players
     void UpdateMove();   // 0x802FF800, name descriptive: moves in the control modes 3, 6 and 7
     void SelectAction();  // 0x802FFFF8, name descriptive: chooses the next move or attack
-    void StartMode1();   // 0x80300654, name descriptive: starts mActionMode 1
-    void StartMode6();   // 0x8030073C, name descriptive: starts mActionMode 6
-    void StartMode9();   // 0x803009F4, name descriptive: starts mActionMode 9
+    void StartNormalAttack();  // 0x80300654, name descriptive: starts ACTION_MODE_ATTACK, skill 1610
+    void StartShake();   // 0x8030073C, name descriptive: starts ACTION_MODE_SHAKE
+    void StartJumpAttack();  // 0x803009F4, name descriptive: starts ACTION_MODE_JUMP_ATTACK
     void StartDamageRolling();  // 0x80300AD8, name descriptive: starts mActionMode 10
     void StartAttackRolling();  // 0x80300DF4, name descriptive: starts mActionMode 11
     void StartFit();  // 0x803010BC, name descriptive: starts mActionMode 12
-    void StartMode13();  // 0x80301200, name descriptive: starts mActionMode 13
-    void UpdateMode6();  // 0x80301DDC, name descriptive: mActionMode 6
-    void UpdateMode8();  // 0x803026F0, name descriptive: mActionMode 8
-    void UpdateMode9();  // 0x80302B84, name descriptive: mActionMode 9
+    void StartRollWait();  // 0x80301200, name descriptive: starts ACTION_MODE_ROLL_WAIT
+    void UpdateShake();  // 0x80301DDC, name descriptive: ACTION_MODE_SHAKE
+    void UpdateAttackLong();  // 0x803026F0, name descriptive: ACTION_MODE_ATTACK_LONG
+    void UpdateJumpAttack();  // 0x80302B84, name descriptive: ACTION_MODE_JUMP_ATTACK
     void UpdateDamageRolling();  // 0x80302F94, name descriptive: mActionMode 10, rolls after damage
     void UpdateAttackRolling();  // 0x803041C8, name descriptive: mActionMode 11, rolls as an attack
     void UpdateFit();  // 0x80304718, name descriptive: mActionMode 12, waits for mFitTime, then rolls to attack
@@ -94,7 +102,7 @@ public:
     int mExplosionRowsTimer;            // +0x15BC, 0x802FC934
     unsigned char mUnk15C0[0x4];        // +0x15C0, never used
     bool mUnk15C4;                      // +0x15C4, 0x802FC938, never read
-    int mMode11Next;                    // +0x15C8, 0x80300CFC: mode 11 follows after the modes 10 and 12
+    int mAttackRollingNext;             // +0x15C8, 0x80300CFC: the attack rolling follows
     atn::Vector3 mRollRotation;         // +0x15CC, 0x802FE200
     atn::Vector3 mRollMove;             // +0x15D8, 0x80303594
     int mRollHitCount;                  // +0x15E4, 0x802FC93C: hits at the wall or turns while it rolls

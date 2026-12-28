@@ -188,13 +188,14 @@ static int HasUsableArrow() {
 }
 
 // 0x801354B4
-// Is the versus or the cooperation mode of the network game running?
-static bool IsMpMode01() {
+// Is one of the two modes of the network game running in which players fight each other?
+// The names of the three functions are descriptive.
+static bool IsMpVersusMode() {
     return MP::Manager2::Instance() != 0 &&
            (MP::Manager2::Instance()->GetMode() == 0 || MP::Manager2::Instance()->GetMode() == 1);
 }
 
-static bool IsMpMode1() {
+static bool IsMpTeamMode() {
     return MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->GetMode() == 1;
 }
 
@@ -3634,8 +3635,8 @@ static bool IsTownMap() {
     return false;
 }
 
-// Is this the multiplayer mode 2?
-static bool IsMpMode2() {
+// Is this MP::GAME_MODE_RAID?
+static bool IsMpRaidMode() {
     return MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->GetMode() == 2;
 }
 
@@ -3715,7 +3716,7 @@ void CharaTask::UpdateCollision() {
         start.x = hips.x;
         start.z = hips.z;
     }
-    if (mType == TYPE_ENEMY && IsMpMode2() && GetRemote() && GetBoss() != 1) {
+    if (mType == TYPE_ENEMY && IsMpRaidMode() && GetRemote() && GetBoss() != 1) {
         radius += 1.0f;
     }
     mColliCapsule.Set(start, end, radius);
@@ -4415,7 +4416,7 @@ void CharaTask::DrawRegister() {
             atn::Vector3 position = mColliCapsule.GetEnd() + atn::Vector3(0.0f, 1.5f * mCollisionRadius, 0.0f);
             const wchar_t* text;
             if (mType == TYPE_ENEMY && !mStatus.CheckCondition(CharaStatus::COND_SHADE) &&
-                !mStatus.CheckCondition(CharaStatus::COND_CHARM) && !IsMpMode01()) {
+                !mStatus.CheckCondition(CharaStatus::COND_CHARM) && !IsMpVersusMode()) {
                 text = gGameTextList->GetText(63);
             } else {
                 text = gGameTextList->GetText(64);
@@ -4750,8 +4751,8 @@ void CharaTask::UpdateStatus() {
         mHideFrame++;
         if (mHideFrame > 30) {
             mStatus.mBaseParam.mHPRecovery += mStatus.CalcBuffSPTotal(56, -1) / 100.0f;
-            if (IsMpMode01()) {
-                mStatus.mBaseParam.mHPRecovery += IsMpMode1() ? 0.1f : 0.15f;
+            if (IsMpVersusMode()) {
+                mStatus.mBaseParam.mHPRecovery += IsMpTeamMode() ? 0.1f : 0.15f;
             }
         }
     } else {
@@ -8182,7 +8183,7 @@ bool CharaTask::IsSameSideType(int type) const {
 // 0x8016F3D0
 int CharaTask::IsSameSide(const CharaTask* other, int checkTeam) const {
     if (checkTeam && this != other) {
-        if (gManager2 != 0 && gManager2->mMode540 == 0) {
+        if (gManager2 != 0 && gManager2->mGameMode == 0) {
             return 0;
         }
         if (mStatus.CheckCondition(CharaStatus::COND_CONFUSION) ||
@@ -9425,7 +9426,7 @@ void CharaTask::UpdateBufferedSkills() {
         if ((mSkillEffectFlags & 2) != 2 && (groups & 2) == 2) {
             SkillEffectManager::instance_->StartGroup11(this);
         }
-        if ((mSkillEffectFlags & 8) != 8 && (groups & 8) == 8 && (mType != TYPE_ENEMY || IsMpMode01())) {
+        if ((mSkillEffectFlags & 8) != 8 && (groups & 8) == 8 && (mType != TYPE_ENEMY || IsMpVersusMode())) {
             SkillEffectManager::instance_->StartGroup13(this);
         }
         if ((mSkillEffectFlags & 0x100) != 0x100 && (groups & 0x100) == 0x100) {
@@ -9681,7 +9682,7 @@ unsigned int CharaTask::GetColliMask() const {
         if (mIdTable->mSpecialType == 35) {
             mask |= 0x80000000;
         }
-        if (IsMpMode2() && mType == TYPE_ENEMY &&
+        if (IsMpRaidMode() && mType == TYPE_ENEMY &&
             GameTask::instance_->mOption.mMapId == 3 && GameTask::instance_->mOption.mMapSubId == 6) {
             mask |= 0x80000000;
         }

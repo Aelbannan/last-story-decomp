@@ -31,7 +31,7 @@ public:
     virtual void DamagedSub(AttackInfo& info);      // slot 14 0x80252C40
     virtual void SetDead();                         // slot 15 0x80252E48
     virtual void UpdateDamageSphere();              // slot 19 0x802529CC
-    virtual void vfunc58();                         // slot 58 0x80253684
+    virtual void ControlDeadNpc();                  // slot 58 0x80253684
 
     // These four are inlined in LoopExecute, the names are descriptive.
     void ControlAttackSetup();

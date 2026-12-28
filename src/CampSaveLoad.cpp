@@ -418,13 +418,13 @@ void CampSaveLoad::Draw() {
         mSaveInfoBar->GetPlacement("StoryLog", &rect, &color, &param, &transform);
         float fade = 0.05f;
         float width = atn::Font::instance_->GetFontSizeUnicode(
-            rect.mField08, mSaveInfoBar->GetVars().GetVariableString("logText")->GetValue(0, 0).c_str(), true, 1, 0.0f);
+            rect.mWidth, mSaveInfoBar->GetVars().GetVariableString("logText")->GetValue(0, 0).c_str(), true, 1, 0.0f);
         mSaveInfoBar->GetVars().SetVariableColor("logColor", 0.0f, 0);
         atn::DrawHelper::instance_->DrawFontSideFade(
-            rect.mField00 - scroll, rect.mField04, rect.mField10, rect.mField08, rect.mField0C, text, color.ToArgb(),
-            true, 1, 0.0f, false, 1, transform.mField00, transform.mField04, transform.mColor.ToArgb(),
-            rect.mField00 - width * fade, width, fade);
-        if (scroll > atn::Font::instance_->GetFontSizeUnicode(rect.mField08, text, true, 1, 0.0f)) {
+            rect.mX - scroll, rect.mY, rect.mZ, rect.mWidth, rect.mHeight, text, color.ToArgb(),
+            true, 1, 0.0f, false, 1, transform.mShadowOffsetX, transform.mShadowOffsetY, transform.mColor.ToArgb(),
+            rect.mX - width * fade, width, fade);
+        if (scroll > atn::Font::instance_->GetFontSizeUnicode(rect.mWidth, text, true, 1, 0.0f)) {
             mLogScroll = 0.0f;
         }
     } else {
@@ -829,11 +829,11 @@ void CampSaveLoad::DrawMessage() {
             char name[0x40];
             sprintf(name, "cursor_point%d", mAnswer + 1);
             atn::D2ARect rect = task->GetRect(name);
-            mCampCursor->GetVars().SetVariablePos("cursor_pos", rect.mField00, 0);
-            mCampCursor->GetVars().SetVariablePos("cursor_pos", rect.mField04, 1);
-            mCampCursor->GetVars().SetVariablePos("cursor_pos", rect.mField10, 4);
-            mCampCursor->GetVars().SetVariableFloat("wRate", rect.mField08);
-            mCampCursor->GetVars().SetVariableFloat("hRate", rect.mField0C);
+            mCampCursor->GetVars().SetVariablePos("cursor_pos", rect.mX, 0);
+            mCampCursor->GetVars().SetVariablePos("cursor_pos", rect.mY, 1);
+            mCampCursor->GetVars().SetVariablePos("cursor_pos", rect.mZ, 4);
+            mCampCursor->GetVars().SetVariableFloat("wRate", rect.mWidth);
+            mCampCursor->GetVars().SetVariableFloat("hRate", rect.mHeight);
         }
     } else if (mState == STATE_WARNING) {
         if (mWarning != 2) {
@@ -886,8 +886,8 @@ void CampSaveLoad::UpdateSlotPositions() {
         char name[0x40];
         sprintf(name, "save_data%02d", i);
         atn::D2ARect rect = base->GetRect(name);
-        rect.mField08 = 1.0f;
-        rect.mField0C = 1.0f;
+        rect.mWidth = 1.0f;
+        rect.mHeight = 1.0f;
         mSlotLayouts[i]->SetVRect("basePoint", rect);
         mSelectClear[i]->SetVariableRect("basePoint", rect);
         float last = mSlotLayouts[i]->GetLastFrame();

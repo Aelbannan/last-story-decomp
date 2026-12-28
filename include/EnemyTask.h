@@ -17,7 +17,7 @@ public:
     virtual ~EnemyTask();                                                  // slot 0  0x8035B78C
     virtual int GetAttackedSpecialType(CharaTask* attacker);               // slot 24 0x8035B8B0
     virtual void StartAttackedSpecialType(int type, CharaTask* attacker);  // slot 25 0x8035BBCC
-    virtual int vfunc59() { return 0; }                                    // slot 59 0x80180594, new
+    virtual int IsLookTarget() { return 0; }                               // slot 59 0x80180594, new, name descriptive
 
     // Creates the enemy class for the character id of the point, or a plain EnemyTask if there is none
     // or if isPlain is not 0.

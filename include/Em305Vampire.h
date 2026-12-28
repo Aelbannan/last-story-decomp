@@ -21,6 +21,13 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em305Vampire : public SpecialEnemyBase {
 public:
+    // Values of mActionMode, after those of CharaTask. Names descriptive, from the functions of the modes.
+    enum {
+        ACTION_MODE_SHINE = 6,     // mShineSkill
+        ACTION_MODE_ROLLING = 14,  // mRollingSkill, ends the weakening
+        ACTION_MODE_STUN = 15      // for mStunTime
+    };
+
     // Door between two points of the scene, from the "door_route" lines of the data file. The names are descriptive.
     struct DoorRoute {
         int mPointA;     // +0x00
@@ -48,20 +55,20 @@ public:
     // The names are descriptive. The mode is mActionMode.
     void UpdateMove();  // 0x802EA490, name descriptive: moves along the route or towards the target
     void UpdateNormal();  // 0x802EABE4, name descriptive: updates the movement without an attack
-    void UpdateMode6();  // 0x802EAC70, name descriptive: mode 6
+    void UpdateShine();  // 0x802EAC70, name descriptive: ACTION_MODE_SHINE
     void UpdateTackle();  // 0x802EAF68, name descriptive: mode 7, tackle
     void UpdateDoor();  // 0x802EB1F4, name descriptive: mode 8, goes through a door
     void UpdateWeaken();  // 0x802EB61C, name descriptive: mode 13, gets mWeakenType by the HP left
     unsigned int GetNearestWeakenRoute() const;  // inlined in 0x802EB61C
-    void UpdateMode14();  // 0x802EB814, name descriptive: mode 14
-    void UpdateMode15();  // 0x802EB97C, name descriptive: mode 15
-    void StartMode0();   // 0x802EBABC, name descriptive: starts mode 0
-    void StartMode6();   // 0x802EBB14, name descriptive: starts mode 6
+    void UpdateRolling();  // 0x802EB814, name descriptive: ACTION_MODE_ROLLING
+    void UpdateStun();    // 0x802EB97C, name descriptive: ACTION_MODE_STUN
+    void StartNormal();  // 0x802EBABC, name descriptive: starts mode 0
+    void StartShine();   // 0x802EBB14, name descriptive: starts ACTION_MODE_SHINE
     void StartTackle();  // 0x802EBBA8, name descriptive: starts mode 7
     void StartWeaken();  // 0x802EBF40, name descriptive: starts mode 13
-    void StartMode14();  // 0x802EC098, name descriptive: starts mode 14
-    void StartMode15();  // 0x802EC160, name descriptive: starts mode 15
-    void StartMode2();   // 0x802EC280, name descriptive: starts mode 2
+    void StartRolling();  // 0x802EC098, name descriptive: starts ACTION_MODE_ROLLING
+    void StartStun();    // 0x802EC160, name descriptive: starts ACTION_MODE_STUN
+    void StartDeath();   // 0x802EC280, name descriptive: starts mode 2
     void CreateMindows();  // 0x802EC38C, name descriptive: adds the debug folder
 
     // Inlined in 0x802EA490; the names are descriptive.

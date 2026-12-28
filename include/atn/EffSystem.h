@@ -168,7 +168,7 @@ struct NB_PTCL : NB_LINK {
         : mTexture(0), mTexture2(0), mDrawFlags(0), mLife(0.0f), mTime(0.0f), mEntry(0), mStartTexFrame(0), mTexFrame(0),
           mTexRect(0.0f, 0.0f, 0.0f, 0.0f), mFlags(0) {}
 
-    union {                     // +0x008: see EffectEntry::mType104
+    union {                     // +0x008: see EffectEntry::mKind
         ModelBase* mModel;
         Texture* mTexture;
     };
@@ -200,14 +200,14 @@ struct NB_PTCL : NB_LINK {
     Vector3 mRandomPosition;    // +0x114
     Vector3 mRandomRotation;    // +0x120
     float mRandomCC;            // +0x12C
-    Vector3 mRandomD0;          // +0x130
+    Vector3 mRandomOrbitRotation;  // +0x130
     float mPositionRatio[2];    // +0x13C: y / x and z / x of the first value
     float mRotationRatio[2];    // +0x144
     float mScaleRatio[2];       // +0x14C
     float mVelocityRatio[2];    // +0x154
     float mColorRatio[2];       // +0x15C
     unsigned char mUnk164[8];   // +0x164: never used
-    float mRatioD0[2];          // +0x16C
+    float mOrbitRotationRatio[2];  // +0x16C
     Vector3 mDirection;         // +0x174: normalized way of the last frame
     float mRollAngle;           // +0x180: turned while it rolls over the ground
     Vector3 mRollAxis;          // +0x184

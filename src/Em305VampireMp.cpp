@@ -185,11 +185,11 @@ void Em305VampireMp::LoopExecute() {
 }
 
 void Em305VampireMp::StartIdle() {
-    StartMode0();
+    StartNormal();
 }
 
 void Em305VampireMp::UpdateActionMode() {
-    if (mWeakenTimer > 0 && mActionMode != 15) {
+    if (mWeakenTimer > 0 && mActionMode != ACTION_MODE_STUN) {
         mWeakenTimer--;
     }
     if (mWeakenType != 0) {
@@ -215,8 +215,8 @@ void Em305VampireMp::UpdateActionMode() {
         SetControlMode(CONTROL_MODE_ACTION);
     } else if (mTarget != 0) {
         switch (mActionMode) {
-            case 6:
-                UpdateMode6();
+            case ACTION_MODE_SHINE:
+                UpdateShine();
                 break;
             case 7:
                 UpdateTackle();
@@ -227,11 +227,11 @@ void Em305VampireMp::UpdateActionMode() {
             case 13:
                 UpdateWeaken();
                 break;
-            case 14:
-                UpdateMode14();
+            case ACTION_MODE_ROLLING:
+                UpdateRolling();
                 break;
-            case 15:
-                UpdateMode15();
+            case ACTION_MODE_STUN:
+                UpdateStun();
                 break;
             case ACTION_MODE_DEAD:
                 ControlDead();
@@ -251,8 +251,8 @@ void Em305VampireMp::SetActionMode(int mode) {
         atn::Vector3 direction = target - mPosition;
         direction.Normalize();
         switch (mActionMode) {
-            case 6:
-                StartMode6();
+            case ACTION_MODE_SHINE:
+                StartShine();
                 break;
             case 7:
                 StartTackle();
@@ -262,14 +262,14 @@ void Em305VampireMp::SetActionMode(int mode) {
             case 13:
                 StartWeaken();
                 break;
-            case 14:
-                StartMode14();
+            case ACTION_MODE_ROLLING:
+                StartRolling();
                 break;
             case ACTION_MODE_DEAD:
-                StartMode2();
+                StartDeath();
                 break;
             default:
-                StartMode0();
+                StartNormal();
                 if (mCtrlMode != CONTROL_MODE_PROGRAM) {
                     SelectAction();
                 }
@@ -307,7 +307,7 @@ void Em305VampireMp::Damaged(AttackInfo& info, int unused) {
         if (!mRemote) {
             DamagedSub(info);
         } else {
-            vfunc68(info);
+            DamagedSubRemote(info);
         }
     } else {
         info.mForce *= 0.0f;
@@ -318,17 +318,17 @@ void Em305VampireMp::Damaged(AttackInfo& info, int unused) {
         if (!mRemote) {
             DamagedSub(info);
         } else {
-            vfunc68(info);
+            DamagedSubRemote(info);
         }
     }
 }
 
 void Em305VampireMp::DamagedSub(AttackInfo& info) {
     if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
-        StartMode2();
+        StartDeath();
     } else if (info.mSkill->mId == 308) {
         if (mWeakenTimer > 0) {
-            StartMode15();
+            StartStun();
         } else {
             mSilverArrowHitCount++;
             if (mSilverArrowHitCount >= mSilverArrowCount) {
@@ -362,16 +362,16 @@ void Em305VampireMp::SetSyncState(const SyncState* state) {
             gManager2->fn_804DA4A4(0);
         }
     }
-    if (vampireState->mActionMode == 14 && mActionMode != 14 && gManager2 != 0) {
+    if (vampireState->mActionMode == ACTION_MODE_ROLLING && mActionMode != ACTION_MODE_ROLLING && gManager2 != 0) {
         gManager2->ShowNotice(5);
         gManager2->fn_804DA4A4(1);
     }
-    if (vampireState->mActionMode == 15 && mActionMode != 15) {
+    if (vampireState->mActionMode == ACTION_MODE_STUN && mActionMode != ACTION_MODE_STUN) {
         atn::eff::nbEffGroup(this, 100);
         atn::EffectManager::instance_->PlayEfp(mSc00301cEfp, &mModel, 1.0f);
         BattleTask::Order()->PopupCondition(GetCapsuleCenter(), CharaStatus::COND_PARALYSIS);
     }
-    if (vampireState->mActionMode != 15 && mActionMode == 15) {
+    if (vampireState->mActionMode != ACTION_MODE_STUN && mActionMode == ACTION_MODE_STUN) {
         atn::EffectManager::instance_->GroupClear(this, 100, 0);
     }
     mActionMode = vampireState->mActionMode;
@@ -391,7 +391,7 @@ void Em305VampireMp::SelectAction() {
         atn::Vector3 distance = target - mPosition;
         distance.y = 0.0f;
         if (distance.GetLength() < 40.0f) {
-            StartMode6();
+            StartShine();
         } else {
             atn::Vector3 start = mPosition;
             atn::Vector3 end = mTarget->mPosition;
@@ -408,7 +408,7 @@ void Em305VampireMp::SelectAction() {
     }
     if (mWeakened == 1) {
         if (mWeakenTimer <= 0) {
-            StartMode14();
+            StartRolling();
         } else {
             atn::Vector3 distance = mPosition - mWeakenRoute[mWeakenRouteIndex]->mPosition;
             distance.y = 0.0f;

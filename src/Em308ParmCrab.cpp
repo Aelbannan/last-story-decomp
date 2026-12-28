@@ -312,7 +312,7 @@ void Em308ParmCrab::LoopExecute() {
         line.mEnd.y -= 5.0f;
         atn::ColliResult entry;
         if (gColliList->FindSegmentHit(&entry, line.mStart, line.mEnd, 0x80000000, 0, 0) && entry.mAttribute != 0) {
-            unsigned int attribute = entry.mAttribute->mField00;
+            unsigned int attribute = entry.mAttribute->mId;
             if (attribute == 20 || attribute == 21 || (attribute >= 26 && attribute <= 29)) {
                 isOverWater = true;
             }

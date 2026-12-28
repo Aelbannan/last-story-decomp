@@ -179,17 +179,17 @@ void D2A_Task::DrawLayout(int isInstance) {
 }
 
 void D2A_Task::SetVRect(const char* name, D2ARect& rect) {
-    mData.mVars.SetVariablePos(name, rect.mField00, 0);
-    mData.mVars.SetVariablePos(name, rect.mField04, 1);
-    mData.mVars.SetVariablePos(name, rect.mField08, 2);
-    mData.mVars.SetVariablePos(name, rect.mField0C, 3);
-    mData.mVars.SetVariablePos(name, rect.mField10, 4);
+    mData.mVars.SetVariablePos(name, rect.mX, 0);
+    mData.mVars.SetVariablePos(name, rect.mY, 1);
+    mData.mVars.SetVariablePos(name, rect.mWidth, 2);
+    mData.mVars.SetVariablePos(name, rect.mHeight, 3);
+    mData.mVars.SetVariablePos(name, rect.mZ, 4);
 }
 
 void D2A_Task::SetVariablePosRect(const char* name, D2ARect& rect) {
-    mData.mVars.SetVariablePos(name, rect.mField00, 0);
-    mData.mVars.SetVariablePos(name, rect.mField04, 1);
-    mData.mVars.SetVariablePos(name, rect.mField10, 4);
+    mData.mVars.SetVariablePos(name, rect.mX, 0);
+    mData.mVars.SetVariablePos(name, rect.mY, 1);
+    mData.mVars.SetVariablePos(name, rect.mZ, 4);
 }
 
 void D2A_Task::SetVariableUv(const char* name, Vector4 uv) {
@@ -255,7 +255,7 @@ void D2A_Task::SetTexture(const char* name, const char* texture) {
 void D2A_Task::SetLineSpace(const char* name, float value) {
     D2A_Message* part = static_cast<D2A_Message*>(mData.GetPart(crc32(name)));
     if (part != 0) {
-        part->mField130 = value;
+        part->mLineSpace = value;
     }
 }
 

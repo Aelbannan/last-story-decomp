@@ -22,10 +22,10 @@ D3AnimeInstance* D3AnimeInstance::SetTask(Task* parent, const char* name, int no
 
 D3AnimeInstance::D3AnimeInstance(Task* parent, const char* name, int flag)
     : Task(parent), mModel(0), mTrans(0.0f, -10000.0f, 0.0f), mScale(1.0f, 1.0f, 1.0f) {
-    mWord104.bits.mState = 0;
-    mWord104.bits.mVisible = 1;
-    mWord104.bits.mFlag9 = 0;
-    mWord104.bits.mFlag10 = 1;
+    mAnimeFlags.bits.mState = 0;
+    mAnimeFlags.bits.mVisible = 1;
+    mAnimeFlags.bits.mIsCentered = 0;
+    mAnimeFlags.bits.mFlag10 = 1;
     memset(mName, 0, sizeof(mName));
     mRotMtx.SetIdentity();
     mMtx.SetIdentity();
@@ -39,11 +39,11 @@ D3AnimeInstance::~D3AnimeInstance() {
 }
 
 int D3AnimeInstance::CheckState() {
-    if (mWord104.bits.mState == 1 && mModel != 0) {
+    if (mAnimeFlags.bits.mState == 1 && mModel != 0) {
         if (mModel->IsQueriedTask()) {
             mModel->SetTaskPause(0);
             mModel->FreezeTask();
-            mWord104.bits.mState = 2;
+            mAnimeFlags.bits.mState = 2;
             return 0;
         }
         return 1;
@@ -52,7 +52,7 @@ int D3AnimeInstance::CheckState() {
 }
 
 int D3AnimeInstance::Start(int) {
-    mWord104.bits.mState = 1;
+    mAnimeFlags.bits.mState = 1;
     mModel = D2A_TaskInstanceBase<32, 8>::SetTask(this, mName);
     mModel->mVisible = 0;
     mModel->SetTaskPause(1);
@@ -60,7 +60,7 @@ int D3AnimeInstance::Start(int) {
 }
 
 D2A_TaskInstanceBase<32, 8>* D3AnimeInstance::GetModel() {
-    if (mWord104.bits.mState == 1) {
+    if (mAnimeFlags.bits.mState == 1) {
         return 0;
     }
     return mModel;
@@ -89,7 +89,7 @@ void D3AnimeInstance::Draw() {
         mModel->AdvanceTimer();
     }
 
-    if (mWord104.bits.mVisible == 0) {
+    if (mAnimeFlags.bits.mVisible == 0) {
         return;
     }
 
@@ -136,7 +136,7 @@ void D3AnimeInstance::DrawLayout() {
     Matrix3x4 savedMatrix = DrawHelper::GetInstance()->mMatrix;
 
     Matrix3x4 mat;
-    if (mWord104.bits.mFlag9 != 0) {
+    if (mAnimeFlags.bits.mIsCentered != 0) {
         mat = ScaleMatrix(1.0f, -1.0f, 1.0f);
         mat.Translate(0.5f * -width, 0.5f * -height, -0.001f);
     } else {
@@ -144,7 +144,7 @@ void D3AnimeInstance::DrawLayout() {
     }
     mat.PreMultiply(mMtx);
 
-    if (mWord104.bits.mFlag9 != 0) {
+    if (mAnimeFlags.bits.mIsCentered != 0) {
         mat = ScaleMatrix(1.0f, -1.0f, 1.0f);
         mat.Translate(0.5f * -width, 0.5f * -height, 0.0f);
     } else {

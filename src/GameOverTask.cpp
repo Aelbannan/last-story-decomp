@@ -76,14 +76,14 @@ bool GameOverTask::Query() {
         StartTextLayout(mLayout, 0.0f, 1, 1.0f, 0);
 
         mCursorLayout->SetTaskPause(0);
-        mCursorLayout->SetFlag4();
+        mCursorLayout->Freeze();
         mFrame = 0;
 
         if (mDemoEndLayout != 0) {
             mDemoEndLayout->SetTaskPause(0);
             mDemoEndLayout->SetLoop(0);
             mDemoEndLayout->SetTimer(0.0f);
-            mDemoEndLayout->SetFlag4();
+            mDemoEndLayout->Freeze();
         }
 
         atn::RenderConfig::DamageEffect param = atn::RenderConfig::Order()->GetDamage();
@@ -199,17 +199,17 @@ void GameOverTask::LoopExecute() {
 
     Config* config = Config::instance_;
     mFrame++;
-    mLayout->SetFlag4();
-    mCursorLayout->SetFlag4();
+    mLayout->Freeze();
+    mCursorLayout->Freeze();
     if (mDemoEndLayout != 0) {
-        mDemoEndLayout->SetFlag4();
+        mDemoEndLayout->Freeze();
     }
 
     bool fadeOut = false;
     if (mState == 0) {
         if (mFrame > config->mGameOver.mLogoFadeStart) {
             if (mDemoEndLayout != 0) {
-                mDemoEndLayout->ClearFlag4();
+                mDemoEndLayout->Melt();
                 if (mDemoEndLayout->IsFinished()) {
                     if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4) ||
                         atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
@@ -217,7 +217,7 @@ void GameOverTask::LoopExecute() {
                     }
                 }
             } else {
-                mLayout->ClearFlag4();
+                mLayout->Melt();
                 if (mLayout->IsFinished()) {
                     if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4) ||
                         atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
@@ -229,8 +229,8 @@ void GameOverTask::LoopExecute() {
         mCursorLayout->GetVars().SetVariablePos("cursor_pos", -1000.0f, 0);
         mCursorLayout->GetVars().SetVariablePos("cursor_pos", -1000.0f, 1);
     } else if (mState == 1) {
-        mLayout->ClearFlag4();
-        mCursorLayout->ClearFlag4();
+        mLayout->Melt();
+        mCursorLayout->Melt();
         if (atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_26) ||
             atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_0)) {
             mCursor--;
@@ -378,11 +378,11 @@ void GameOverTask::LoopExecute() {
 
     sprintf(varName, "cursor_point%02d", cursorIndex);
     atn::D2ARect rect = mLayout->GetRect(varName);
-    mCursorLayout->GetVars().SetVariablePos("cursor_pos", rect.mField00, 0);
-    mCursorLayout->GetVars().SetVariablePos("cursor_pos", rect.mField04, 1);
-    mCursorLayout->GetVars().SetVariablePos("cursor_pos", rect.mField10, 4);
-    mCursorLayout->GetVars().SetVariableFloat("wRate", rect.mField08);
-    mCursorLayout->GetVars().SetVariableFloat("hRate", rect.mField0C);
+    mCursorLayout->GetVars().SetVariablePos("cursor_pos", rect.mX, 0);
+    mCursorLayout->GetVars().SetVariablePos("cursor_pos", rect.mY, 1);
+    mCursorLayout->GetVars().SetVariablePos("cursor_pos", rect.mZ, 4);
+    mCursorLayout->GetVars().SetVariableFloat("wRate", rect.mWidth);
+    mCursorLayout->GetVars().SetVariableFloat("hRate", rect.mHeight);
     if (gMenuCommonTask != 0) {
         sprintf(varName, "select_text%02d", cursorIndex);
         gMenuCommonTask->MarkText(mLayout, varName);

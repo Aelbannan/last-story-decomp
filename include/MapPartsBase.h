@@ -34,7 +34,7 @@ public:
     virtual void ParseOption(atn::CsvTab& csv);             // 0x80496398
     // Shows or hides the part if the crc32 is that of its name or of "<all>".
     virtual void SetVisibleByName(unsigned int nameCrc, int visible);  // 0x80496394
-    virtual int Slot10();                                   // 0x8049638C
+    virtual int HasCeiling();                               // 0x8049638C, name descriptive, from MapTask::mHasCeiling
 
     void LinkTail(MapPartsBase* tail);
     void SetNext(MapPartsBase* value);

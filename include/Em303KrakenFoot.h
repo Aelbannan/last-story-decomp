@@ -53,9 +53,9 @@ public:
     void StartCatch(CharaTask* target);     // 0x802E3E38, name descriptive: starts to catch the target
     void UpdateCatch();                     // 0x802E3EE8, name descriptive: catches the target
     void UpdateCarryTarget();               // 0x802E470C, name descriptive: brings the target to the kraken
-    void StartMode12();                     // 0x802E4D6C, name descriptive: starts mode 12
-    void StartMode13();                     // 0x802E500C, name descriptive: starts mode 13
-    void StartMode14();                     // 0x802E52AC, name descriptive: starts mode 14
+    void StartSwing();                      // 0x802E4D6C, name descriptive: starts ACTION_MODE_SWING
+    void StartPound();                      // 0x802E500C, name descriptive: starts ACTION_MODE_POUND
+    void StartStick();                      // 0x802E52AC, name descriptive: starts ACTION_MODE_STICK
     void StartWaitTime(int time);           // 0x802E554C, name descriptive: waits
     void StartDeath(int type);              // 0x802E55B0, name descriptive: dies
 

@@ -23,9 +23,9 @@ inline void HcColliOctTreeReader::SwapTree(HC_COLLI_OCT_TREE_IMAGE* tree) {
 
 inline void HcColliOctTreeReader::SwapAttributes(atn::ColliAttribute* attributes, unsigned int num) {
     for (unsigned int i = 0; i < num; i++, attributes++) {
-        WriteSwapped(attributes->mField00, &attributes->mField00);
-        WriteSwapped(attributes->mField08, &attributes->mField08);
-        WriteSwapped(attributes->mField04, &attributes->mField04);
+        WriteSwapped(attributes->mId, &attributes->mId);
+        WriteSwapped(attributes->mColor, &attributes->mColor);
+        WriteSwapped(attributes->mFlags, &attributes->mFlags);
     }
 }
 

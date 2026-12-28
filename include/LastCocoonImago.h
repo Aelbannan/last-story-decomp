@@ -23,6 +23,18 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class LastCocoonImago : public EnemyTask {
 public:
+    // Values of mActionMode, after those of CharaTask. Names descriptive, from the functions of the modes.
+    enum {
+        ACTION_MODE_STUN = 7,             // after skill 6033, for mStunTimer frames
+        ACTION_MODE_DAMAGE = 8,           // pushed back by a strong hit
+        ACTION_MODE_SWING = 9,            // near target, skill 0x5B8
+        ACTION_MODE_JUMP_ATTACK = 10,     // skill 0x5B6
+        ACTION_MODE_THRUST_DAMAGE = 12,   // a character thrusts its sword into it (skill 0x5BC)
+        ACTION_MODE_BEFORE_THROW = 13,    // never started
+        ACTION_MODE_DOWN = 14,            // lies under the gimmick 28060
+        ACTION_MODE_FALL_INTO_HOLE = 15
+    };
+
     LastCocoonImago(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~LastCocoonImago() {}                               // slot 0, 0x8045F9A0
@@ -61,12 +73,12 @@ public:
     void MoveToTarget();                                                       // 0x8045B82C, name descriptive: moves to the target
     void SelectAction();                                                       // 0x8045BFFC, name descriptive: starts the next action
     void UpdateMaterialColor();                                                // 0x8045CB24, name descriptive: colours of the materials
-    void UpdateAction12();                                                     // 0x8045D3A4, name descriptive: action 12
-    void UpdateAction14();                                                     // 0x8045DF34, name descriptive: action 14
-    void UpdateAction7();                                                      // 0x8045E548, name descriptive: action 7
-    void UpdateAction10();                                                     // 0x8045E780, name descriptive: action 10
+    void UpdateThrustDamage();                                                 // 0x8045D3A4, name descriptive: ACTION_MODE_THRUST_DAMAGE
+    void UpdateDown();                                                         // 0x8045DF34, name descriptive: ACTION_MODE_DOWN
+    void UpdateStun();                                                         // 0x8045E548, name descriptive: ACTION_MODE_STUN
+    void UpdateJumpAttack();                                                   // 0x8045E780, name descriptive: ACTION_MODE_JUMP_ATTACK
     void StartEnd();                                                           // 0x8045EB60, name descriptive: starts action 2, the end
-    void StartAction12();                                                      // 0x8045ECC4, name descriptive: starts action 12
+    void StartThrustDamage();                                                  // 0x8045ECC4, name descriptive: starts ACTION_MODE_THRUST_DAMAGE
     void ShowTargetMark(int index);  // 0x8045EDEC, name descriptive: shows the mark of a damage sphere while the player aims
     void BreakTouchedGimmicks();  // 0x8045F4CC, name descriptive: breaks the gimmicks that the body touches
 
@@ -76,19 +88,19 @@ public:
     void SetMotion(int motionNo, int loop, int force, float blendSpeed);
     void SetAttribute(int attribute);
     void InitSphereState();
-    void StartAction7(atn::Vector3 direction);
-    void StartAction8(atn::Vector3 direction);
-    void StartAction9(atn::Vector3 direction);
-    void StartAction10(atn::Vector3 direction);
+    void StartStun(atn::Vector3 direction);
+    void StartDamage(atn::Vector3 direction);
+    void StartSwing(atn::Vector3 direction);
+    void StartJumpAttack(atn::Vector3 direction);
     void StartThrow();
-    void StartAction14();
-    void StartAction15();
+    void StartDown();
+    void StartFallIntoHole();
     void Appear(const atn::Vector3& position, const atn::Vector3& offset);  // action 6
     void ControlAppear();
-    void ControlAction9();
+    void ControlSwing();
     void ControlThrow();
-    void ControlAction13();
-    void ControlAction15();
+    void ControlBeforeThrow();
+    void ControlFallIntoHole();
     void ControlLockOn();
 
     atn::LH_Binary mParamFile;             // +0x14B0: a file of database/chara/special/
@@ -99,9 +111,9 @@ public:
     int mIsWalking;                        // +0x14C8: is it walking (0x8045ABB4)
     int mUnk14CC;                          // +0x14CC, never used
     int mAttackCount;                      // +0x14D0: 5, number of attacks since the last throw
-    atn::Vector3 mTurnDirection;           // +0x14D4: direction of the actions 9 and 10
-    atn::Vector3 mMoveRotation;            // +0x14E0: rotation in the actions 7 and 8
-    int mAction7Timer;                     // +0x14EC: timer of action 7
+    atn::Vector3 mTurnDirection;           // +0x14D4: direction of ACTION_MODE_SWING and ACTION_MODE_JUMP_ATTACK
+    atn::Vector3 mMoveRotation;            // +0x14E0: rotation in ACTION_MODE_STUN and ACTION_MODE_DAMAGE
+    int mStunTimer;                        // +0x14EC: timer of ACTION_MODE_STUN
     atn::EfpFile mSk023aEfp;               // +0x14F0: ef_sk023a.efp
     CharaTask* mThrowTarget;               // +0x14FC: target of the throw
     atn::ColliCapsule mCapsules[11];       // +0x1500

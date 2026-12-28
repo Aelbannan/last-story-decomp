@@ -84,7 +84,7 @@ void SpecialEnemyBase::Damaged(AttackInfo& info, int unused) {
         if (!mRemote) {
             DamagedSub(info);
         } else {
-            vfunc68(info);
+            DamagedSubRemote(info);
         }
     }
 }
@@ -290,7 +290,7 @@ void SpecialEnemyBase::SetSyncState(const SyncState* state) {
     mAction.mState = state->mActionState;
 }
 
-void SpecialEnemyBase::vfunc68(AttackInfo& info) {
+void SpecialEnemyBase::DamagedSubRemote(AttackInfo& info) {
     EventHookList::GetInstance()->Call(8, this, &info);
     if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
         SetDead();

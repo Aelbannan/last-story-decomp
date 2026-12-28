@@ -15,8 +15,8 @@ D2A_Data::D2A_Data()
     : mLastFrame(1.0f),
       mField60(0.0f),
       mField64(-1.0f),
-      mField98(0),
-      mCallback9C(0),
+      mUsedPartMemory(0),
+      mTextCallback(0),
       mWindowCallback(0),
       mTextureCallback(0) {
 }
@@ -45,35 +45,35 @@ void D2A_Data::ReserveParts(int textureNum, int messageNum, int frameNum, int li
                       + referenceNum * sizeof(D2A_Reference)
                       + windowNum * sizeof(D2A_Window);
     mPartMemory.Create(size, MEMORY_TAG_8);
-    mField98 = 0;
+    mUsedPartMemory = 0;
 }
 
 D2A_Common* D2A_Data::AddPart(int type, int index) {
     D2A_Common* part = 0;
     switch (type) {
     case 0:
-        part = new (mPartMemory.GetData() + mField98) D2A_Texture(this, index);
-        mField98 += sizeof(D2A_Texture);
+        part = new (mPartMemory.GetData() + mUsedPartMemory) D2A_Texture(this, index);
+        mUsedPartMemory += sizeof(D2A_Texture);
         break;
     case 1:
-        part = new (mPartMemory.GetData() + mField98) D2A_Message(this, index);
-        mField98 += sizeof(D2A_Message);
+        part = new (mPartMemory.GetData() + mUsedPartMemory) D2A_Message(this, index);
+        mUsedPartMemory += sizeof(D2A_Message);
         break;
     case 2:
-        part = new (mPartMemory.GetData() + mField98) D2A_Frame(this, index);
-        mField98 += sizeof(D2A_Frame);
+        part = new (mPartMemory.GetData() + mUsedPartMemory) D2A_Frame(this, index);
+        mUsedPartMemory += sizeof(D2A_Frame);
         break;
     case 3:
-        part = new (mPartMemory.GetData() + mField98) D2A_Window(this, index);
-        mField98 += sizeof(D2A_Window);
+        part = new (mPartMemory.GetData() + mUsedPartMemory) D2A_Window(this, index);
+        mUsedPartMemory += sizeof(D2A_Window);
         break;
     case 4:
-        part = new (mPartMemory.GetData() + mField98) D2A_Line(this, index);
-        mField98 += sizeof(D2A_Line);
+        part = new (mPartMemory.GetData() + mUsedPartMemory) D2A_Line(this, index);
+        mUsedPartMemory += sizeof(D2A_Line);
         break;
     case 5:
-        part = new (mPartMemory.GetData() + mField98) D2A_Reference(this, index);
-        mField98 += sizeof(D2A_Reference);
+        part = new (mPartMemory.GetData() + mUsedPartMemory) D2A_Reference(this, index);
+        mUsedPartMemory += sizeof(D2A_Reference);
         break;
     }
 
@@ -91,7 +91,7 @@ void D2A_Data::Release() {
     }
     mChildren.clear();
     mPartMemory.Destroy();
-    mField98 = 0;
+    mUsedPartMemory = 0;
 }
 
 void D2A_Data::Update() {
@@ -99,7 +99,7 @@ void D2A_Data::Update() {
         mAnims[i].Update(0);
     }
     for (unsigned int i = 0; i < mChildren.size(); ++i) {
-        mChildren[i]->Slot3();
+        mChildren[i]->Update();
     }
 }
 
@@ -120,7 +120,7 @@ int D2A_Data::IsLoading() {
 
 D2A_Common* D2A_Data::FindPartByIndex(unsigned int index) {
     for (unsigned int i = 0; i < mChildren.size(); ++i) {
-        if (mChildren[i]->mField0A == index) {
+        if (mChildren[i]->mIndex == index) {
             return mChildren[i];
         }
     }
@@ -129,7 +129,7 @@ D2A_Common* D2A_Data::FindPartByIndex(unsigned int index) {
 
 D2A_Common* D2A_Data::GetPart(unsigned int crc) {
     for (unsigned int i = 0; i < mChildren.size(); ++i) {
-        if (mChildren[i]->mField04 == crc) {
+        if (mChildren[i]->mCrc == crc) {
             return mChildren[i];
         }
     }
@@ -145,8 +145,8 @@ void D2A_Data::CreateAnims(unsigned int animNum) {
 void D2A_Data::CalcLastFrame() {
     float maxFrame = 1.0f;
     for (unsigned int i = 0; i < mChildren.size(); ++i) {
-        if (mChildren[i]->mField08 != 5) {
-            float frame = mChildren[i]->mField18;
+        if (mChildren[i]->mType != 5) {
+            float frame = mChildren[i]->mEndFrame;
             if (maxFrame < frame) {
                 maxFrame = frame;
             }

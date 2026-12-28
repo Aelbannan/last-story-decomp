@@ -698,9 +698,9 @@ void ShopUpGrade::DrawItemPage() {
     }
     mCampSort->MeltTask();
     atn::D2ARect rect;
-    rect.mField00 = 515.0f;
-    rect.mField04 = 360.0f;
-    rect.mField08 = rect.mField0C = 1.0f;
+    rect.mX = 515.0f;
+    rect.mY = 360.0f;
+    rect.mWidth = rect.mHeight = 1.0f;
     mCampSort->SetVRect("basePos", rect);
     if (mTab == CATEGORY_ARMOR) {
         mCampSort->GetVars().SetVariableString("sortMainName", GetMenuText(0, 402));
@@ -736,11 +736,11 @@ void ShopUpGrade::DrawUpgradePage() {
             sprintf(name, "list_cursor%d", mListCursors[mTab] - mListTops[mTab] + 1);
             atn::D2ARect rect = mUpgradeListBase->GetRect(name);
             mCursorUpgrade->MeltTask();
-            mCursorUpgrade->GetVars().SetVariablePos("cursor_pos", rect.mField00, 0);
-            mCursorUpgrade->GetVars().SetVariablePos("cursor_pos", rect.mField04, 1);
-            mCursorUpgrade->GetVars().SetVariablePos("cursor_pos", rect.mField10, 4);
-            mCursorUpgrade->GetVars().SetVariableFloat("wRate", rect.mField08);
-            mCursorUpgrade->GetVars().SetVariableFloat("hRate", rect.mField0C);
+            mCursorUpgrade->GetVars().SetVariablePos("cursor_pos", rect.mX, 0);
+            mCursorUpgrade->GetVars().SetVariablePos("cursor_pos", rect.mY, 1);
+            mCursorUpgrade->GetVars().SetVariablePos("cursor_pos", rect.mZ, 4);
+            mCursorUpgrade->GetVars().SetVariableFloat("wRate", rect.mWidth);
+            mCursorUpgrade->GetVars().SetVariableFloat("hRate", rect.mHeight);
             if (mCursorUpgrade->IsFinished()) {
                 mUpgradeEffectIndex = -1;
             }

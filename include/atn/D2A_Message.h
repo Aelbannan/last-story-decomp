@@ -10,12 +10,12 @@ public:
     D2A_Message(D2A_Data* data, int index);
     virtual ~D2A_Message();
     virtual void AddVariables();
-    virtual void Slot3();
+    virtual void Update();
     virtual void Draw();
 
-    unsigned short mField12C;            // +0x12C, passed to Font::GetFontSizeUnicode (0x804A5824)
-    unsigned short mField12E;            // +0x12E, 1: the text is centered, 2: right-aligned
-    float mField130;                     // +0x130, set by D2A_Task::SetLineSpace
+    unsigned short mLang;                // +0x12C, passed to Font::GetFontSizeUnicode (0x804A5824)
+    unsigned short mAlign;               // +0x12E, 1: the text is centered, 2: right-aligned
+    float mLineSpace;                    // +0x130, set by D2A_Task::SetLineSpace
     d2a::VarString mText;                // +0x134
 };
 

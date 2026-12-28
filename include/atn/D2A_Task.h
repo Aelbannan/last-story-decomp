@@ -84,8 +84,10 @@ public:
         GetPlacement(atn::crc32(name), rect, color, param, transform);
     }
     Color GetColor(const char* name) { return GetColor(atn::crc32(name)); }
-    void SetFlag4() { mFlags |= 4; }
-    void ClearFlag4() { mFlags &= ~4; }
+    // The same flag as Task::FreezeTask and MeltTask. Not the same functions: the loop of D2A_TaskGroup over these two is
+    // not that of TaskGroup::FreezeTask. The names are descriptive.
+    void Freeze() { mFlags |= 4; }
+    void Melt() { mFlags &= ~4; }
     // Weak at 0x803D6EF8 and 0x803D6F78; the names are those of D2A_TaskInstance.
     void SetVariablePos(const char* name, float value, int index) {
         mData.mVars.SetVariablePos(name, value, index);
@@ -121,7 +123,7 @@ private:
     float mTimer;                // +0x100
     float mTimerStep;            // +0x104
     int mLayer;                  // +0x108
-    int mField10C;               // +0x10C, not set by the constructor
+    int mField10C;               // +0x10C, never used
 };
 
 }  // namespace atn

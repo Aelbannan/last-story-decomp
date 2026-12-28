@@ -243,7 +243,7 @@ void RemoveEndedAndCount(NB_EFF_DIRECTOR* director) {
                         director->mTrailNum++;
                         int division = MAX((int)emitter->mParam->mSize.z, 1);
                         director->mVertexNum += division * particle->mTrail.mCount * 2;
-                    } else if (emitter->mSub->mEntries[emitter->mParam->mEntry].mType104 == 1) {
+                    } else if (emitter->mSub->mEntries[emitter->mParam->mEntry].mKind == 1) {
                         director->mModelNum++;
                     } else {
                         director->mVertexNum += 4;
@@ -718,7 +718,7 @@ void DrawParticle(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, co
         centerX = 1.0f - centerX;
         billboard = 1;
     }
-    if (entry->mType104 == 1) {
+    if (entry->mKind == 1) {
         matrix.ClearTranslation();
         matrix.Scale(particle->mScale * entry->mRadius);
         matrix.SetTranslation(position.x, position.y, position.z);
@@ -1040,7 +1040,7 @@ void NB_EFF_DIRECTOR::Emit(Emitter* emitter, const EffectParam* param, const Mat
 
 // 0x80230780: gives a new particle its first values.
 int InitParticle(const EffectSub* sub, Emitter* emitter, const EffectParam* param, NB_PTCL* particle, float time) {
-    if (sub->mEntries[param->mEntry].mType104 == 1) {
+    if (sub->mEntries[param->mEntry].mKind == 1) {
         particle->mModel = sub->mResults[param->mEntry].mModel;
         particle->mLife = param->mLife;
         particle->mEntry = &sub->mEntries[param->mEntry];
@@ -1053,7 +1053,7 @@ int InitParticle(const EffectSub* sub, Emitter* emitter, const EffectParam* para
             particle->mStartTexFrame = 0;
         }
         particle->mTexFrame = particle->mStartTexFrame;
-        if (sub->mEntries[param->mEntry].mType104 == 2) {
+        if (sub->mEntries[param->mEntry].mKind == 2) {
             particle->mTexture = &sub->mResults[param->mEntry].mTextures->mTexture0;
             particle->mTexture2 = &sub->mResults[param->mEntry].mTextures->mTexture1;
             if ((param->mFlags & 0xC0000000) == 0x80000000) {
@@ -1111,8 +1111,8 @@ int InitParticle(const EffectSub* sub, Emitter* emitter, const EffectParam* para
     }
     CalcCurveOrbitRotation(&particle->mOrbitRotation, particle, index, emitter);
     if (param->mOrbitLock != 0) {
-        particle->mOrbitRotation.y = particle->mRatioD0[0] * particle->mOrbitRotation.x;
-        particle->mOrbitRotation.z = particle->mRatioD0[1] * particle->mOrbitRotation.x;
+        particle->mOrbitRotation.y = particle->mOrbitRotationRatio[0] * particle->mOrbitRotation.x;
+        particle->mOrbitRotation.z = particle->mOrbitRotationRatio[1] * particle->mOrbitRotation.x;
     }
     CalcCurveVelocity(&particle->mVelocity, particle, index, emitter);
     particle->mVelocity.x *= emitter->mScale;
@@ -1183,7 +1183,7 @@ int InitParticle(const EffectSub* sub, Emitter* emitter, const EffectParam* para
             particle->mDrawFlags |= 0x1000;
             break;
     }
-    if (sub->mEntries[param->mEntry].mType104 == 2) {
+    if (sub->mEntries[param->mEntry].mKind == 2) {
         particle->mDrawFlags |= 0x200000;
     }
     particle->mStartOffset += position;
@@ -1200,7 +1200,7 @@ void ExtendRadius(Emitter* emitter, const NB_PTCL* particle) {
     const EffectEntry* entry = particle->mEntry;
     const EffectParam* param = emitter->mParam;
     float radius;
-    if (entry->mType104 == 1) {
+    if (entry->mKind == 1) {
         const ModelBase* model = particle->mModel;
         float scale = EFF_MAX_ABS(particle->mScale);
         scale *= entry->mRadius;
@@ -1305,7 +1305,7 @@ int UpdateParticle(const Emitter* emitter, const EffectParam* param, NB_PTCL* pa
          particle->mColor.b < 1.0f / 255.0f)) {
         return 1;
     }
-    if (particle->mEntry->mType104 != 1) {
+    if (particle->mEntry->mKind != 1) {
         int time = (int)(particle->mTime * param->mAnimeSpeed);
         particle->mTexFrame = CalcTextureAnimation(&particle->mTexRect, particle->mEntry, time, (int)particle->mLife,
                                        &particle->mStartTexFrame, particle->mTexFrame);
@@ -1367,9 +1367,11 @@ int UpdateParticle(const Emitter* emitter, const EffectParam* param, NB_PTCL* pa
     if (sub->mFixedFlags == 0 || (sub->mFixedFlags[index] & 0x40) != 0x40) {
         if (HasCurve(sub, index, CURVE_FLAG_80)) {
             int multiply = param->mOrbitMul & 1;
-            particle->mOrbitRotation.x = CalcCurve(CURVE_19, index, sub, rate, particle->mRandomD0.x, multiply);
-            particle->mOrbitRotation.y = CalcCurve(CURVE_19 + 1, index, sub, rate, particle->mRandomD0.y, multiply);
-            particle->mOrbitRotation.z = CalcCurve(CURVE_19 + 2, index, sub, rate, particle->mRandomD0.z, multiply);
+            particle->mOrbitRotation.x = CalcCurve(CURVE_19, index, sub, rate, particle->mRandomOrbitRotation.x, multiply);
+            particle->mOrbitRotation.y = CalcCurve(CURVE_19 + 1, index, sub, rate, particle->mRandomOrbitRotation.y,
+            multiply);
+            particle->mOrbitRotation.z = CalcCurve(CURVE_19 + 2, index, sub, rate, particle->mRandomOrbitRotation.z,
+            multiply);
         } else {
             particle->mOrbitRotation.x += sStep * param->mOrbitRotationAdd.x;
             particle->mOrbitRotation.y += sStep * param->mOrbitRotationAdd.y;
@@ -1381,8 +1383,8 @@ int UpdateParticle(const Emitter* emitter, const EffectParam* param, NB_PTCL* pa
             }
         }
         if (param->mOrbitLock != 0) {
-            particle->mOrbitRotation.y = particle->mRatioD0[0] * particle->mOrbitRotation.x;
-            particle->mOrbitRotation.z = particle->mRatioD0[1] * particle->mOrbitRotation.x;
+            particle->mOrbitRotation.y = particle->mOrbitRotationRatio[0] * particle->mOrbitRotation.x;
+            particle->mOrbitRotation.z = particle->mOrbitRotationRatio[1] * particle->mOrbitRotation.x;
         }
     }
 
@@ -1938,24 +1940,24 @@ void CalcCurveOrbitRotation(Vector3* value, NB_PTCL* particle, int index, const 
     }
     if (param->mOrbitLock == 2) {
         if (value->x) {
-            particle->mRatioD0[0] = value->y / value->x;
-            particle->mRatioD0[1] = value->z / value->x;
+            particle->mOrbitRotationRatio[0] = value->y / value->x;
+            particle->mOrbitRotationRatio[1] = value->z / value->x;
         } else {
-            particle->mRatioD0[0] = 0.0f;
-            particle->mRatioD0[1] = 0.0f;
+            particle->mOrbitRotationRatio[0] = 0.0f;
+            particle->mOrbitRotationRatio[1] = 0.0f;
         }
     } else {
-        particle->mRatioD0[0] = 1.0f;
-        particle->mRatioD0[1] = 1.0f;
+        particle->mOrbitRotationRatio[0] = 1.0f;
+        particle->mOrbitRotationRatio[1] = 1.0f;
     }
     if ((param->mOrbitMul & 1) != 0) {
-        value->x *= particle->mRandomD0.x;
-        value->y *= particle->mRandomD0.y;
-        value->z *= particle->mRandomD0.z;
+        value->x *= particle->mRandomOrbitRotation.x;
+        value->y *= particle->mRandomOrbitRotation.y;
+        value->z *= particle->mRandomOrbitRotation.z;
     } else {
-        value->x += particle->mRandomD0.x;
-        value->y += particle->mRandomD0.y;
-        value->z += particle->mRandomD0.z;
+        value->x += particle->mRandomOrbitRotation.x;
+        value->y += particle->mRandomOrbitRotation.y;
+        value->z += particle->mRandomOrbitRotation.z;
     }
 }
 
@@ -2070,9 +2072,9 @@ void InitRandom(NB_PTCL* particle, const EffectParam* param) {
     base = 0.0f;
     particle->mRandomCC = base + Random(param->mOrbitRadiusRandom);
     base = (param->mOrbitMul & 1) != 0 ? 1.0f : 0.0f;
-    particle->mRandomD0.x = base + Random(param->mOrbitRotationRandom.x);
-    particle->mRandomD0.y = base + Random(param->mOrbitRotationRandom.y);
-    particle->mRandomD0.z = base + Random(param->mOrbitRotationRandom.z);
+    particle->mRandomOrbitRotation.x = base + Random(param->mOrbitRotationRandom.x);
+    particle->mRandomOrbitRotation.y = base + Random(param->mOrbitRotationRandom.y);
+    particle->mRandomOrbitRotation.z = base + Random(param->mOrbitRotationRandom.z);
 }
 
 // 0x802346AC

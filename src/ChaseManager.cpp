@@ -312,7 +312,7 @@ PlayerTask* ChaseManager::GetTargetPlayer(const atn::Vector3& position) {
     return nearest;
 }
 
-void ChaseManager::SetState3() {
+void ChaseManager::Pause() {
     if (mState != STATE_STOPPED) {
         mState = STATE_PAUSED;
     }

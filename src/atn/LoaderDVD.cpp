@@ -238,7 +238,7 @@ void LoaderDVD::ReadNext() {
         mQueues.erase(it);
         LoadCore* core = queue->mCore;
         if (core->mRefCount == 0 && strstr(core->GetName(), ".pk") == 0) {
-            core->mFlag05 = 1;
+            core->mReadSkipped = 1;
             queue->mBuffer[queue->mSize] = 0;
             queue->mCore->SetState(3);
             delete queue;

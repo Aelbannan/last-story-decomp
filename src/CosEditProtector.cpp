@@ -374,12 +374,12 @@ void CosEditProtector::SetMap(MapTask* map) {
     mCloseMotion = &mMotions[11];
     mOpenMotion = &mMotions[12];
     ChangeState(0);
-    VFunc27(0, 0);
+    SetBoard(0, 0);
 }
 
 void CosEditProtector::Open() {
     mState = 0;
-    VFunc27(0, 0);
+    SetBoard(0, 0);
     mLoadSetAsked = 0;
     mLoadSetDone = 0;
     mSelectCursor = 0;
@@ -946,10 +946,10 @@ void CosEditProtector::DrawContents() {
         mCampSort->FreezeTask();
         if (mState == 2 || mState == 3) {
             atn::D2ARect rect;
-            rect.mField00 = 515.0f;
-            rect.mField04 = 360.0f;
-            rect.mField0C = 1.0f;
-            rect.mField08 = 1.0f;
+            rect.mX = 515.0f;
+            rect.mY = 360.0f;
+            rect.mHeight = 1.0f;
+            rect.mWidth = 1.0f;
             mCampSort->SetVRect("basePos", rect);
             if (mState == 3) {
                 int num = mWeaponItems.size();
@@ -1459,7 +1459,7 @@ void CosEditProtector::RefreshPage() {
     }
 }
 
-void CosEditProtector::VFunc27(int slot, int boardKind) {
+void CosEditProtector::SetBoard(int slot, int boardKind) {
     mLastBoardKind = mBoardKind;
     mBoardKind = boardKind;
 }

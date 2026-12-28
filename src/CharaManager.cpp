@@ -5,7 +5,7 @@ template <>
 CharaManager<PlayerTask>::CharaManager(atn::Task* parent) : atn::Task(parent) {
     mHead = 0;
     mCount = 0;
-    mField50 = 0;
+    mLastId = 0;
 }
 
 template <>
@@ -143,7 +143,7 @@ template <>
 CharaManager<EnemyTask>::CharaManager(atn::Task* parent) : atn::Task(parent) {
     mHead = 0;
     mCount = 0;
-    mField50 = 0;
+    mLastId = 0;
 }
 
 template <>
@@ -242,7 +242,7 @@ template <>
 CharaManager<NpcTask>::CharaManager(atn::Task* parent) : atn::Task(parent) {
     mHead = 0;
     mCount = 0;
-    mField50 = 0;
+    mLastId = 0;
 }
 
 template <>

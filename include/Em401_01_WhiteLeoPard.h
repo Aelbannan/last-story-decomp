@@ -17,6 +17,11 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em401_01_WhiteLeoPard : public EnemyTask {
 public:
+    // Values of mActionMode, after those of CharaTask. Names descriptive, from the functions of the modes.
+    enum {
+        ACTION_MODE_DASH = 7   // at mDashSpeed
+    };
+
     Em401_01_WhiteLeoPard(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~Em401_01_WhiteLeoPard();                     // slot 0  0x8031EC5C
@@ -37,8 +42,8 @@ public:
     void TurnAndMove(float speed, const atn::Vector3& targetRotation, float moveSpeed, int ignoreChara);  // 0x803209E0, name descriptive
     void MotionCallback(atn::MotionBuffer* buffers, int count);                  // 0x80321724, name descriptive: motion callback
     void NodeCallback(atn::Matrix3x4* matrix, const atn::NodeChunk& node);       // 0x80321900, name descriptive: node callback
-    void StartMode7();                        // 0x803227A0, name descriptive: starts mActionMode 7
-    void UpdateMode7();                       // 0x80322AD4, name descriptive: mActionMode 7
+    void StartDash();                         // 0x803227A0, name descriptive: starts ACTION_MODE_DASH
+    void UpdateDash();                        // 0x80322AD4, name descriptive: ACTION_MODE_DASH
 
 
     void InitMindows();                       // removed by the linker, see the source

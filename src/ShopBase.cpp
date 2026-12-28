@@ -620,8 +620,8 @@ void ShopBase::DrawCount() {
         mMaterialCount->MeltTask();
         sprintf(name, "list_cursor%d", mCountRow + 1);
         atn::D2ARect rect = mMaterialListBase->GetRect(name);
-        mMaterialCount->GetVars().SetVariablePos("basePos", rect.mField00, 0);
-        mMaterialCount->GetVars().SetVariablePos("basePos", rect.mField04, 1);
+        mMaterialCount->GetVars().SetVariablePos("basePos", rect.mX, 0);
+        mMaterialCount->GetVars().SetVariablePos("basePos", rect.mY, 1);
         mMaterialCount->SetVInt("num", mCount, 0);
         if (mCountFrame > 0) {
             mCountFrame--;

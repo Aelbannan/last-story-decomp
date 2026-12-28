@@ -42,7 +42,7 @@ public:
     virtual bool HasWeakPoint(wchar_t* name) const;       // slot 44 0x802C2AE8
     virtual bool IsAboutToAttack();                       // slot 55 0x802C7A60
     virtual void ControlDead();                           // slot 57 0x802C46BC
-    virtual int vfunc59();                                // slot 59 0x802C64DC
+    virtual int IsLookTarget();                           // slot 59 0x802C64DC
 
     void UpdateMaterialColor();                                 // 0x802C1FEC, name descriptive: colours of the materials
     void UpdateMove();                                          // 0x802C2BCC, name descriptive: moves and turns

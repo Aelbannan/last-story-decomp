@@ -28,6 +28,6 @@ bool MapPartsColliTree::Query() {
     return true;
 }
 
-int MapPartsColliTree::Slot10() {
+int MapPartsColliTree::HasCeiling() {
     return (mTree.GetFlags() >> 5) & 1;
 }

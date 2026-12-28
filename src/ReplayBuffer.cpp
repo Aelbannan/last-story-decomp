@@ -583,7 +583,7 @@ void ReplayBuffer::PlayHomingBullets(int frame) {
             const ReplayBullet& entry = current.mBullets[i];
             atn::Matrix3x4 matrix = atn::TransMatrix(entry.mPosition);
             matrix.Rotate(entry.mRotation);
-            BattleTask::instance_->GetHomingBullet(i).vfunc3(&matrix);
+            BattleTask::instance_->GetHomingBullet(i).Move(&matrix);
         }
     } else {
         const ReplayFrame& current = mFrames[index];
@@ -597,7 +597,7 @@ void ReplayBuffer::PlayHomingBullets(int frame) {
             nextMatrix.Rotate(nextEntry.mRotation);
             atn::Matrix3x4 middle = matrix + nextMatrix;
             middle *= 0.5f;
-            BattleTask::instance_->GetHomingBullet(i).vfunc3(&middle);
+            BattleTask::instance_->GetHomingBullet(i).Move(&middle);
         }
     }
 }
@@ -683,7 +683,7 @@ void ReplayBuffer::RestoreCurrent(int charaOnly) {
             const ReplayBullet& entry = frame.mBullets[i];
             atn::Matrix3x4 matrix = atn::TransMatrix(entry.mPosition);
             matrix.Rotate(entry.mRotation);
-            BattleTask::instance_->GetHomingBullet(i).vfunc3(&matrix);
+            BattleTask::instance_->GetHomingBullet(i).Move(&matrix);
         }
     }
 }

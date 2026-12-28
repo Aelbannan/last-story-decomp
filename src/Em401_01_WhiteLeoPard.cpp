@@ -200,7 +200,7 @@ void Em401_01_WhiteLeoPard::Damaged(AttackInfo& info, int unused) {
         if (info.mKind == AttackInfo::KIND_BULLET) {
             info.mForce *= 2.0f;
         } else {
-            if (mActionMode == 7) {
+            if (mActionMode == ACTION_MODE_DASH) {
                 info.mResult.mAmount = 0;
                 info.mIsPopupShown = 1;
                 return;
@@ -243,14 +243,14 @@ void Em401_01_WhiteLeoPard::UpdateAction() {
     switch (mActionMode) {
     case 6:
         if (--mRushWait < 0) {
-            StartMode7();
+            StartDash();
         }
         if (mDashTarget != 0) {
             mRotation.y = GetRotationY(mPosition, mDashTarget->mPosition);
         }
         break;
-    case 7:
-        UpdateMode7();
+    case ACTION_MODE_DASH:
+        UpdateDash();
         break;
     case ACTION_MODE_NORMAL:
         UpdateMove();
@@ -491,7 +491,7 @@ void Em401_01_WhiteLeoPard::TurnAndMove(float speed, const atn::Vector3& targetR
     if (hit && prevPosition.y - position.y < 0.95f * -move.y) {
         move.y = 0.0f;
     }
-    mInWater = entry.mAttribute != 0 && entry.mAttribute->mField00 == 0x1A;
+    mInWater = entry.mAttribute != 0 && entry.mAttribute->mId == 0x1A;
     atn::Vector3 actual = move + (position - prevPosition);
     float angle = 0.0f;
     if (actual.GetSquareLength() > 0.001f && speed > 0.001f) {
@@ -696,8 +696,8 @@ void Em401_01_WhiteLeoPard::UpdateDamageSphere() {
     }
 }
 
-void Em401_01_WhiteLeoPard::StartMode7() {
-    mActionMode = 7;
+void Em401_01_WhiteLeoPard::StartDash() {
+    mActionMode = ACTION_MODE_DASH;
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_ATTACK;
     mHitId = BattleTask::instance_->GetHitId();
@@ -718,7 +718,7 @@ void Em401_01_WhiteLeoPard::StartMode7() {
     mRushWait = 20;
 }
 
-void Em401_01_WhiteLeoPard::UpdateMode7() {
+void Em401_01_WhiteLeoPard::UpdateDash() {
     if (--mRushWait < 0) {
         mActionMode = ACTION_MODE_NORMAL;
         if (mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_ATTACK) {

@@ -45,7 +45,7 @@ public:
     virtual bool IsAboutToAttack();                      // slot 55 0x800EE4D8, slot 18 of mControl, name descriptive
     virtual void DamageReaction(AttackInfo& info);       // slot 56 0x800EAFD4, called by DamagedSub, name descriptive
     virtual void ControlDead();                          // slot 57 0x800EA9D4, name descriptive
-    virtual void vfunc58();                              // slot 58 0x800EACEC
+    virtual void ControlDeadNpc();                       // slot 58 0x800EACEC, name descriptive: other characters
 
     // The names are descriptive. The parameters are the registers read before they are written.
     void LoopExecuteChara();  // 0x800E2FE0, name descriptive: per-frame update; EnemyTask classes call it, too

@@ -16,7 +16,7 @@ public:
     virtual ~PlayerTask();                                 // slot 0, 0x8054A5C8
     // Added after the slots of BattleCharaTask. EnemyTask adds a slot of its own at the same place
     // (0x80180594); 0x803CC77C adds up the results of one list, 0x8036DDD4 tests for zero.
-    virtual int vfunc59() { return 0; }                    // slot 59, 0x8036545C
+    virtual int IsLookTarget() { return 0; }               // slot 59, 0x8036545C, name descriptive
 
     // Creates a FriendArganan or a PlayerTask, depending on the table record of charaId.
     static PlayerTask* SetTask(atn::Task* parent, int type, int charaId);  // 0x8054A3E0

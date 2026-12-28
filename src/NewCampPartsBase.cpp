@@ -526,16 +526,16 @@ void NewCampPartsBase::PlaceCursor(atn::D2A_Task* task, const char* name, Layout
                                    int isDecided) {
     atn::Matrix3x4 matrix(*part->FindModel()->GetNodeMatrix("reference"));
     PSMTXConcat(part->GetInstance()->mMtx.m, matrix.m, matrix.m);
-    gMenuCommonTask->SetCursor3D(task, name, matrix, rect->mField00, rect->mField04, rect->mField08, rect->mField0C,
-                              rect->mField10, isDecided);
+    gMenuCommonTask->SetCursor3D(task, name, matrix, rect->mX, rect->mY, rect->mWidth, rect->mHeight,
+                              rect->mZ, isDecided);
 }
 
 void NewCampPartsBase::SetPartCursor(atn::D2A_TaskInstanceBase<32, 8>* task, const char* name, LayoutPart* part,
                                      const atn::D2ARect* rect, int isDecided) {
     atn::Matrix3x4 matrix(*part->FindModel()->GetNodeMatrix("reference"));
     PSMTXConcat(part->GetInstance()->mMtx.m, matrix.m, matrix.m);
-    gMenuCommonTask->SetCursor3D(task, name, matrix, rect->mField00, rect->mField04, rect->mField08, rect->mField0C,
-                              rect->mField10, isDecided);
+    gMenuCommonTask->SetCursor3D(task, name, matrix, rect->mX, rect->mY, rect->mWidth, rect->mHeight,
+                              rect->mZ, isDecided);
 }
 
 void SetStatusValues(atn::D2A_Task* task, CharaStatus* status, int playerType, int isFull) {

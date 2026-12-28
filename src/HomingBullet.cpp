@@ -136,7 +136,7 @@ void HomingBullet::Execute() {
     }
 }
 
-void HomingBullet::vfunc3(const atn::Matrix3x4* matrix) {
+void HomingBullet::Move(const atn::Matrix3x4* matrix) {
     mMatrix = *matrix;
 }
 

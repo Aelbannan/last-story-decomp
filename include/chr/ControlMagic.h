@@ -63,7 +63,7 @@ public:
     virtual int IsAttackingFrame() const;  // slot 8, 0x801C0144
     virtual int VFunc15() { return mMagicStarted && mMagicTime < 2.0f; }  // slot 15, 0x801C0360
     virtual int VFunc16() { return 0x41; }  // slot 16, 0x801C0358
-    virtual atn::Vector3 VFunc17() const { return mTargetPosition; }  // slot 17, 0x801C0344
+    virtual atn::Vector3 GetTargetPosition() const { return mTargetPosition; }  // slot 17, 0x801C0344
     virtual bool IsAboutToAttack() const;  // slot 18, 0x801C01E0
 
     bool IsMagicStarted() const { return mMagicStarted; }  // inlined at 0x8025B254

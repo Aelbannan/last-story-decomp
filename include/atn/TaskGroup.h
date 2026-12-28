@@ -55,14 +55,14 @@ public:
             (*this)[i]->SetTimerStep(step);
         }
     }
-    void SetFlag4() {
+    void Freeze() {
         for (int i = 0; i < this->size(); i++) {
-            (*this)[i]->SetFlag4();
+            (*this)[i]->Freeze();
         }
     }
-    void ClearFlag4() {
+    void Melt() {
         for (int i = 0; i < this->size(); i++) {
-            (*this)[i]->ClearFlag4();
+            (*this)[i]->Melt();
         }
     }
 };

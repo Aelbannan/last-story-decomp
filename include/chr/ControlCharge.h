@@ -40,7 +40,7 @@ public:
     virtual int IsAttackingFrame() const;  // slot 8, 0x801A4DC4
     virtual int VFunc15() { return IsHitFrame(); }  // slot 15, 0x801A766C
     virtual int VFunc16() { return 0x23; }  // slot 16, 0x801A7664
-    virtual atn::Vector3 VFunc17() const { return mGoalPosition; }  // slot 17, 0x801A7650
+    virtual atn::Vector3 GetTargetPosition() const { return mGoalPosition; }  // slot 17, 0x801A7650
     virtual int IsHitDone() { return mHitDone; }  // slot 19, 0x801A7648
 
 protected:

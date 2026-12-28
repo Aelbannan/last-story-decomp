@@ -89,7 +89,7 @@ public:
     int mAfterTurnAction;                 // +0x1538, 0x8027CA58
     float mTurnAngle;                     // +0x153C, 0x8027CA5C
     CharaTask* mTurnTarget;               // +0x1540, 0x80282948
-    int mAction3Count;                    // +0x1544, 0x8027CA60
+    int mTackleCount;                     // +0x1544, 0x8027CA60
     int mWallEffectTimer;                 // +0x1548, 0x8027CA64
     int mPlayUc019Efp;                    // +0x154C, 0x8027CA68: played in the first frame of the battle
     atn::EfpFile mUc019Efp;               // +0x1550, constructed at 0x8027CA6C

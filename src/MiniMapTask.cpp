@@ -98,7 +98,7 @@ void SetMaterialAlpha(atn::ModelBase& model, const char* name, float alpha) {
 }
 
 void MiniMapTask::Draw() {
-    mLayout->SetFlag4();
+    mLayout->Freeze();
     if (!mEnable) {
         return;
     }
@@ -244,13 +244,13 @@ void MiniMapTask::DrawWholeMap() {
     position *= scale;
     position.x = 0.5f * width + position.x;
     position.z = 0.5f * height + position.z;
-    mLayout->ClearFlag4();
+    mLayout->Melt();
     atn::D2ARect rect;
-    rect.mField00 = position.x;
-    rect.mField04 = position.z;
-    rect.mField08 = 1.0f;
-    rect.mField0C = 1.0f;
-    rect.mField10 = 10.0f;
+    rect.mX = position.x;
+    rect.mY = position.z;
+    rect.mWidth = 1.0f;
+    rect.mHeight = 1.0f;
+    rect.mZ = 10.0f;
     mLayout->SetVRect("basePos", rect);
     mLayout->GetVars().SetVariableFloat("rot01", atn::RadToDeg(-rotation));
     mLayout->GetVars().SetVariableFloat("rot02", atn::RadToDeg(-rotation));

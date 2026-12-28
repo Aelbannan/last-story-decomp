@@ -162,17 +162,17 @@ void TutorialTask::StartPage() {
         mPages[mPage].mVideo->Open();
         mPages[mPage].mLayout->UpdateParts();
         atn::D2ARect rect = mPages[mPage].mLayout->GetRect("tt_mv");
-        float depth = rect.mField10;
-        mPages[mPage].mVideo->mPosition = atn::Vector2(rect.mField00, rect.mField04);
+        float depth = rect.mZ;
+        mPages[mPage].mVideo->mPosition = atn::Vector2(rect.mX, rect.mY);
         mPages[mPage].mVideo->mDepth = depth;
         mPages[mPage].mVideo->mLayout = 1;
         mPages[mPage].mVideo->mLoop = 1;
-        rect.mField00 -= 256.0f;
-        rect.mField04 -= 112.0f;
-        rect.mField10 -= 0.0001f;
-        mPages[mPage].mMovieLayout->GetVars().SetVariablePos("basePoint", rect.mField00, 0);
-        mPages[mPage].mMovieLayout->GetVars().SetVariablePos("basePoint", rect.mField04, 1);
-        mPages[mPage].mMovieLayout->GetVars().SetVariablePos("basePoint", rect.mField10, 4);
+        rect.mX -= 256.0f;
+        rect.mY -= 112.0f;
+        rect.mZ -= 0.0001f;
+        mPages[mPage].mMovieLayout->GetVars().SetVariablePos("basePoint", rect.mX, 0);
+        mPages[mPage].mMovieLayout->GetVars().SetVariablePos("basePoint", rect.mY, 1);
+        mPages[mPage].mMovieLayout->GetVars().SetVariablePos("basePoint", rect.mZ, 4);
         if (atn::SoundManager::instance_ != 0 && atn::SoundManager::instance_->GetStreamSoundNum(1, 0) > 0 &&
             EnvSeManager::instance_ != 0) {
             EnvSeManager::instance_->SetSoundStopFlags(0, 8, 15);
@@ -356,7 +356,7 @@ void TutorialTask::LoopExecute() {
 void TutorialTask::Draw() {
     if (mState == STATE_PAGE && mPage < mPages.size() && mPages[mPage].mVideo != 0) {
         atn::D2ARect rect = mPages[mPage].mLayout->GetRect("tt_mv");
-        if (mPages[mPage].mLayout->GetTimer() >= rect.mField08) {
+        if (mPages[mPage].mLayout->GetTimer() >= rect.mWidth) {
             mPages[mPage].mVideo->DrawRegister();
         }
     }

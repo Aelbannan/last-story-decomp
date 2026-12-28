@@ -159,7 +159,7 @@ Em202Spider::Em202Spider(atn::Task* parent, const gs::NpcSetPoint* point)
       mDashSkill(0),
       mNeedleSkill(0), mIsRunning(0), mStepTimer(0), mAttackCount(0), mActionAfterJump(0), mNeedleCount(0), mNeedleChargeTime(60),
       mAfterTurnAction(0),
-      mTurnAngle(0.0f), mAction3Count(0), mWallEffectTimer(0), mPlayUc019Efp(1), mBodyColor(1.0f, 1.0f, 1.0f, 1.0f) {
+      mTurnAngle(0.0f), mTackleCount(0), mWallEffectTimer(0), mPlayUc019Efp(1), mBodyColor(1.0f, 1.0f, 1.0f, 1.0f) {
     mBoss = 1;
     mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_GUARD_MOTION;
     mCtrlMode = CONTROL_MODE_ACTION;
@@ -573,7 +573,7 @@ void Em202Spider::SelectAction() {
             }
             break;
         case 1:
-            if (mMustRunAway == 0 && mAction3Count < 3) {
+            if (mMustRunAway == 0 && mTackleCount < 3) {
                 if (mActionTimer > 60) {
                     if (mAttackCount < 2) {
                         if (distance < 50.0f) {
@@ -583,13 +583,13 @@ void Em202Spider::SelectAction() {
                     } else if (distance < 50.0f) {
                         StartTackle(mTarget);
                         mAttackCount = 0;
-                        mAction3Count++;
+                        mTackleCount++;
                     }
                 }
             } else {
                 StartRunAway();
                 mAttackCount = 0;
-                mAction3Count = 0;
+                mTackleCount = 0;
                 mMustRunAway = 0;
                 mDamageSum = 0;
             }

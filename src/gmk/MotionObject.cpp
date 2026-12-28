@@ -94,7 +94,7 @@ void MotionObject::LoopExecute() {
             colli.mObject->SetFlags(1);
         }
         atn::EffectManager::instance_->GroupClear(this, 0, (prevEfp.mFlags & EfpParam::FLAG_EFF_CLEAR_IMMEDIATE) == 0);
-        if (efp.mEfp.mField00 != 0) {
+        if (efp.mEfp.mData != 0) {
             if (efp.mEfp.GetEndFrame() <= 0) {
                 atn::EffectManager::instance_->mDirector.mKind = 1;
             }

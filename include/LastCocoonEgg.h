@@ -23,6 +23,13 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class LastCocoonEgg : public EnemyTask {
 public:
+    // Values of mActionMode, after those of CharaTask. Names descriptive, from the functions of the modes.
+    enum {
+        ACTION_MODE_EXPLOSION = 6,     // explosion at the place of the target, skill 0x5AA
+        ACTION_MODE_SHOOT_ALL = 7,     // shots at all players and around, skill 0x5AB
+        ACTION_MODE_SHIELD_BREAK = 8   // "Shield Break!!"
+    };
+
     LastCocoonEgg(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~LastCocoonEgg();                             // slot 0, 0x80453570
@@ -83,16 +90,16 @@ private:
     void UpdateFilter();                        // inlined in Draw, the name is descriptive
     void UpdateColliCapsule();                  // 0x804560A4, name descriptive: updates the collision
     void UpdateDefaultAction();                 // 0x8045617C, name descriptive: other actions
-    void UpdateAction6();                       // 0x80456194, name descriptive: action 6
-    void UpdateAction7();                       // 0x804562E4, name descriptive: action 7
-    void UpdateAction8();                       // 0x80456DB8, name descriptive: action 8
-    void StartAction6(CharaTask* target);       // 0x80456E1C, name descriptive: starts action 6
-    void StartAction7();                        // 0x80456F04, name descriptive: starts action 7
-    void StartAction8();                        // 0x80456F94, name descriptive: starts action 8
+    void UpdateExplosion();                     // 0x80456194, name descriptive: ACTION_MODE_EXPLOSION
+    void UpdateShootAll();                      // 0x804562E4, name descriptive: ACTION_MODE_SHOOT_ALL
+    void UpdateShieldBreak();                   // 0x80456DB8, name descriptive: ACTION_MODE_SHIELD_BREAK
+    void StartExplosion(CharaTask* target);     // 0x80456E1C, name descriptive: starts ACTION_MODE_EXPLOSION
+    void StartShootAll();                       // 0x80456F04, name descriptive: starts ACTION_MODE_SHOOT_ALL
+    void StartShieldBreak();                    // 0x80456F94, name descriptive: starts ACTION_MODE_SHIELD_BREAK
     void CatchChara(CharaTask* chara);          // 0x804570F4, name descriptive: catches a character
-    void UpdateCatch1();                        // 0x804576D4, name descriptive: step 1 of the catching
-    void UpdateCatch2();                        // 0x80457C48, name descriptive: step 2
-    void UpdateCatch3();                        // 0x80457E98, name descriptive: step 3
+    void UpdateCatchStart();                    // 0x804576D4, name descriptive: step 1 of the catching
+    void UpdateCatchHold();                     // 0x80457C48, name descriptive: step 2
+    void UpdateCatchThrow();                    // 0x80457E98, name descriptive: step 3
     void CreateMindows();                       // 0x8045817C, name descriptive: debug menu
 
     atn::LH_Binary mParamFile;      // +0x14B0: a file of database/chara/special/
@@ -123,7 +130,7 @@ private:
     atn::EfpFile mBs039aEfp;        // +0x1928: ef_bs039a.efp
     atn::EfpFile mBs039dEfp;        // +0x1934: ef_bs039d.efp
     atn::EfpFile mBs039eEfp;        // +0x1940: ef_bs039e.efp
-    int mAction6Count;              // +0x194C: 2, number of times that action 6 was started
+    int mExplosionCount;            // +0x194C: 2, number of times that ACTION_MODE_EXPLOSION was started
     atn::EfpFile mBs040aEfp;        // +0x1950: ef_bs040a.efp
     atn::EfpFile mBs040cEfp;        // +0x195C: ef_bs040c.efp
     atn::Vector3 mExplodePosition;  // +0x1968: position of the explosion

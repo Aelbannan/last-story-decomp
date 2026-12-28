@@ -731,7 +731,7 @@ void Em005DoppelGanger::UpdateMirror() {
     }
 }
 
-void Em005DoppelGanger::vfunc58() {
+void Em005DoppelGanger::ControlDeadNpc() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mInactive = 1;
         mColliCapsule.ClearFlags(1);

@@ -591,19 +591,19 @@ void D2AMpMenuSetMessage::SetMessagePositions() {
     rect = mSelectBase->GetRect("online_message_select1_01");
     mMessageWindow->SetVRect("pos0114(1)", rect);
     rect = mMessageWindow->GetRect("sb_null_0003(1)");
-    rect.mField0C = 1.0f;
+    rect.mHeight = 1.0f;
     mScrollBar->SetVRect("basePos", rect);
     mScrollBar->GetVars().SetVariableFloat("s_hightMax", 192.0f);
 }
 
 void D2AMpMenuSetMessage::Draw() {
-    mLayouts.SetFlag4();
+    mLayouts.Freeze();
     switch (mState) {
     case STATE_START:
     case STATE_SLOT:
     case STATE_RESET:
-        mBase->ClearFlag4();
-        mLogo->ClearFlag4();
+        mBase->Melt();
+        mLogo->Melt();
         if (mLogo->GetTimer() < 2.0f) {
             break;
         }
@@ -621,8 +621,8 @@ void D2AMpMenuSetMessage::Draw() {
         break;
     case STATE_CLOSE:
         OnClose();
-        mBase->ClearFlag4();
-        mLogo->ClearFlag4();
+        mBase->Melt();
+        mLogo->Melt();
         break;
     }
 }
@@ -635,22 +635,22 @@ void D2AMpMenuSetMessage::DrawCursor() {
         if (mState == STATE_SLOT) {
             sprintf(name, "message_list%02d", mCursor + 1);
             rect = mBase->GetRect(name);
-            rect.mField08 = 2.56f;
-            rect.mField0C = 0.24f;
-            rect.mField10 = -10.0f;
+            rect.mWidth = 2.56f;
+            rect.mHeight = 0.24f;
+            rect.mZ = -10.0f;
         } else if (mState == STATE_CATEGORY || mState == STATE_GROUP) {
             int column = mCursor / 8.0f;
             sprintf(name, "message_list%02d", mCursor % ROW_COUNT + 1);
             rect = mColumns[column]->GetRect(name);
-            rect.mField08 = 1.28f;
-            rect.mField0C = 0.24f;
-            rect.mField10 = -10.0f;
+            rect.mWidth = 1.28f;
+            rect.mHeight = 0.24f;
+            rect.mZ = -10.0f;
         } else if (mState == STATE_MESSAGE) {
             sprintf(name, "message_list%02d", mCursor + ROW_COUNT + 1);
             rect = mMessageWindow->GetRect(name);
-            rect.mField08 = 3.18f;
-            rect.mField0C = 0.24f;
-            rect.mField10 = -10.0f;
+            rect.mWidth = 3.18f;
+            rect.mHeight = 0.24f;
+            rect.mZ = -10.0f;
         }
         gMenuCommonTask->SetCursor(0, 0, &rect, 0);
     }
@@ -681,13 +681,13 @@ void D2AMpMenuSetMessage::DrawSlots() {
         const wchar_t* text = message == 0 ? 0 : message->GetText();
         sprintf(name, "message_list%02d", i + 1);
         rect = mBase->GetRect(name);
-        rect.mField00 += 4.0f;
-        rect.mField04 += 4.0f;
+        rect.mX += 4.0f;
+        rect.mY += 4.0f;
         if (text != 0) {
             float offset = i == mCursor ? scroll : 0.0f;
-            atn::DrawHelper::instance_->DrawFontSideFade(rect.mField00 - offset, rect.mField04, -5.0f, 17.0f, 17.0f,
+            atn::DrawHelper::instance_->DrawFontSideFade(rect.mX - offset, rect.mY, -5.0f, 17.0f, 17.0f,
                                                          text, 0xFFFFFFFF, true, 1, 0.0f, false, 1, 0.0f, 0.0f, 0xFF000000,
-                                                         rect.mField00 - width * fade, width, fade);
+                                                         rect.mX - width * fade, width, fade);
             if (i == mCursor && scroll > atn::Font::instance_->GetFontSizeUnicode(17.0f, text, true, 1, 0.0f)) {
                 mScrollTimer = 0.0f;
             }
@@ -700,17 +700,17 @@ void D2AMpMenuSetMessage::DrawCategories() {
     wchar_t text[256] = {0};
     atn::D2ARect rect;
 
-    mLogo->ClearFlag4();
-    mSelectBase->ClearFlag4();
+    mLogo->Melt();
+    mSelectBase->Melt();
     for (int i = 0; i < COLUMN_COUNT; i++) {
-        mColumns[i]->ClearFlag4();
+        mColumns[i]->Melt();
     }
     for (int i = 0; i < 2; i++) {
-        mSelected[i]->ClearFlag4();
-        mSelectedText[i]->ClearFlag4();
+        mSelected[i]->Melt();
+        mSelectedText[i]->Melt();
     }
     for (int i = 0; i < LIST_COUNT; i++) {
-        mList[i]->ClearFlag4();
+        mList[i]->Melt();
     }
     if (mSelectBase->GetTimer() < 10.0f) {
         return;
@@ -726,17 +726,17 @@ void D2AMpMenuSetMessage::DrawCategories() {
 }
 
 void D2AMpMenuSetMessage::DrawGroups() {
-    mLogo->ClearFlag4();
-    mSelectBase->ClearFlag4();
+    mLogo->Melt();
+    mSelectBase->Melt();
     for (int i = 0; i < COLUMN_COUNT; i++) {
-        mColumns[i]->ClearFlag4();
+        mColumns[i]->Melt();
     }
     for (int i = 0; i < 2; i++) {
-        mSelected[i]->ClearFlag4();
-        mSelectedText[i]->ClearFlag4();
+        mSelected[i]->Melt();
+        mSelectedText[i]->Melt();
     }
     for (int i = 0; i < LIST_COUNT; i++) {
-        mList[i]->ClearFlag4();
+        mList[i]->Melt();
     }
     if (mSelectBase->GetTimer() < 10.0f) {
         return;
@@ -754,13 +754,13 @@ void D2AMpMenuSetMessage::DrawMessages() {
     // Never read, but the original clears it.
     atn::D2ARect rect;
 
-    mLogo->ClearFlag4();
-    mSelectBase->ClearFlag4();
-    mMessageWindow->ClearFlag4();
-    mScrollBar->ClearFlag4();
+    mLogo->Melt();
+    mSelectBase->Melt();
+    mMessageWindow->Melt();
+    mScrollBar->Melt();
     for (int i = 0; i < 2; i++) {
-        mSelected[i]->ClearFlag4();
-        mSelectedText[i]->ClearFlag4();
+        mSelected[i]->Melt();
+        mSelectedText[i]->Melt();
     }
     if (mMessageWindow->GetTimer() < 2.0f) {
         return;
@@ -789,14 +789,14 @@ void D2AMpMenuSetMessage::DrawMessageTexts() {
         if (message != 0) {
             sprintf(name, "message_list%02d", i + ROW_COUNT + 1);
             rect = mMessageWindow->GetRect(name);
-            rect.mField00 += 15.0f;
-            rect.mField04 += 4.0f;
+            rect.mX += 15.0f;
+            rect.mY += 4.0f;
             const wchar_t* text = message->GetText();
             if (text != 0) {
                 float offset = i == mCursor ? scroll : 0.0f;
-                atn::DrawHelper::instance_->DrawFontSideFade(rect.mField00 - offset, rect.mField04, -10.0f, 17.0f,
+                atn::DrawHelper::instance_->DrawFontSideFade(rect.mX - offset, rect.mY, -10.0f, 17.0f,
                                                              17.0f, text, 0xFFFFFFFF, true, 1, 0.0f, false, 1, 0.0f, 0.0f,
-                                                             0xFF000000, rect.mField00 - textWidth * fade, textWidth, fade);
+                                                             0xFF000000, rect.mX - textWidth * fade, textWidth, fade);
                 if (i == mCursor && scroll > atn::Font::instance_->GetFontSizeUnicode(17.0f, text, true, 1, 0.0f)) {
                     mScrollTimer = 0.0f;
                 }
@@ -804,14 +804,14 @@ void D2AMpMenuSetMessage::DrawMessageTexts() {
 
             sprintf(name, "message_list%02d", i + 1);
             rect = mMessageWindow->GetRect(name);
-            rect.mField00 += 8.0f;
-            rect.mField04 += 4.0f;
+            rect.mX += 8.0f;
+            rect.mY += 4.0f;
             const wchar_t* speaker = GetCharaName(mCategory, index) == 0 ? GetSpeakerName(message->mInfo.mSpeaker)
                                                                          : GetCharaName(mCategory, index);
             if (speaker != 0) {
                 int size = atn::Font::instance_->GetFontSizeUnicode(17.0f, speaker, true, 1, 0.0f);
                 if (size < 119) {
-                    atn::DrawHelper::instance_->DrawFontU(rect.mField00, rect.mField04, -10.0f, 17.0f, 17.0f, speaker,
+                    atn::DrawHelper::instance_->DrawFontU(rect.mX, rect.mY, -10.0f, 17.0f, 17.0f, speaker,
                                                           0xFFFFFFFF, true, 1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
                 } else {
                     float offset = 0.0f;
@@ -819,8 +819,8 @@ void D2AMpMenuSetMessage::DrawMessageTexts() {
                         offset = scroll;
                     }
                     atn::DrawHelper::instance_->DrawFontSideFade(
-                        rect.mField00 - offset, rect.mField04, -10.0f, 17.0f, 17.0f, speaker, 0xFFFFFFFF, true, 1,
-                        0.0f, false, 1, 0.0f, 0.0f, 0xFF000000, rect.mField00 - nameWidth * fade, nameWidth, fade);
+                        rect.mX - offset, rect.mY, -10.0f, 17.0f, 17.0f, speaker, 0xFFFFFFFF, true, 1,
+                        0.0f, false, 1, 0.0f, 0.0f, 0xFF000000, rect.mX - nameWidth * fade, nameWidth, fade);
                 }
             }
         }

@@ -762,7 +762,7 @@ void D2AMpMenu::UpdateRankingWait() {
             gManager2->SetState(STATE_RANK_SHOW);
         }
         atn::D2ARect rect = mRankingBase->GetRect("sb_null_0003(1)");
-        rect.mField0C = 1.0f;
+        rect.mHeight = 1.0f;
         mScrollBar->SetVRect("basePos", rect);
         mScrollBar->GetVars().SetVariableFloat("s_hightMax", 170.0f);
     }
@@ -861,19 +861,19 @@ void D2AMpMenu::UpdateRanking() {
         }
     }
     rect = mRankingBase->GetRect("sb_null_0003(1)");
-    rect.mField0C = 1.0f;
+    rect.mHeight = 1.0f;
     mScrollBar->SetVRect("basePos", rect);
     mScrollBar->GetVars().SetVariableFloat("s_hightMax", 170.0f);
 }
 
 void D2AMpMenu::SetMode(int mode, int gameMode) {
     mMode = mode;
-    gManager2->mMode540 = gameMode;
+    gManager2->mGameMode = gameMode;
     if (gNetManager != 0) {
         unsigned char* session = gNetManager->GetSessionMode();
         if (session != 0) {
             session[0] = gManager2->GetConnectType();
-            session[1] = gManager2->mMode540;
+            session[1] = gManager2->mGameMode;
             gNetManager->SetSessionMode(session);
         }
     }
@@ -976,28 +976,28 @@ inline void D2AMpMenu::Fade::Draw() {
 void D2AMpMenu::Draw() {
     for (atn::D2A_Task** it = mLayouts.begin(); it != mLayouts.end(); ++it) {
         if (*it != 0) {
-            (*it)->SetFlag4();
+            (*it)->Freeze();
         }
     }
     switch (mState) {
     case STATE_TITLE:
-        mTitleBase->ClearFlag4();
-        mTitleLogo->ClearFlag4();
+        mTitleBase->Melt();
+        mTitleLogo->Melt();
         if (gD2ACommonDialog->IsClosed()) {
             DrawCursor(mTitleBase);
         }
         break;
     case STATE_QUIT:
         gD2ACommonDialog->MeltTask();
-        mTitleBase->ClearFlag4();
-        mTitleLogo->ClearFlag4();
+        mTitleBase->Melt();
+        mTitleLogo->Melt();
         if (gD2ACommonDialog->IsClosed()) {
             DrawCursor(mTitleBase);
         }
         break;
     case STATE_SET_MESSAGE:
         if (gD2AMpMenuSetMessage != 0) {
-            mInfoBack->ClearFlag4();
+            mInfoBack->Melt();
             if (gD2AMpMenuSetMessage->GetState() < D2AMpMenuSetMessage::STATE_START ||
                 gD2AMpMenuSetMessage->GetState() == D2AMpMenuSetMessage::STATE_END) {
                 DrawScreen(100.0f, 0x80000000);
@@ -1011,8 +1011,8 @@ void D2AMpMenu::Draw() {
                 DrawScreen(100.0f, 0x80000000);
             }
         } else {
-            mTitleBase->ClearFlag4();
-            mTitleLogo->ClearFlag4();
+            mTitleBase->Melt();
+            mTitleLogo->Melt();
             if (gD2ACommonDialog->IsClosed()) {
                 DrawCursor(mTitleBase);
             }
@@ -1023,7 +1023,7 @@ void D2AMpMenu::Draw() {
             DrawScreen(100.0f, 0x80000000);
         }
         if (gD2ACommonDialog->IsClosed()) {
-            mInfoBack->ClearFlag4();
+            mInfoBack->Melt();
         }
         break;
     case STATE_DISCONNECT:
@@ -1037,16 +1037,16 @@ void D2AMpMenu::Draw() {
         DrawRanking();
         break;
     case STATE_RANKING_LOAD:
-        mSideSelect->ClearFlag4();
-        mLoadRanking->ClearFlag4();
-        mRankingBase->ClearFlag4();
-        mRankingLogo->ClearFlag4();
-        mRankingSelect->ClearFlag4();
+        mSideSelect->Melt();
+        mLoadRanking->Melt();
+        mRankingBase->Melt();
+        mRankingLogo->Melt();
+        mRankingSelect->Melt();
         SetScrollBar(mScrollBar, 0, 0, RANKING_ROW_NUM);
         mRankingBase->GetVars().SetVariableColor("col0005", 125.0f, 0);
         break;
     case STATE_MATCHING:
-        mConnect->ClearFlag4();
+        mConnect->Melt();
         if (gNetManager->GetNetThread()->GetCommand() == 8 || gNetManager->GetNetThread()->GetIdle() == 1) {
             if (!gManager2->IsJoinWaiting()) {
                 if (gNetManager->GetIsProcessingByte() == 1) {
@@ -1055,7 +1055,7 @@ void D2AMpMenu::Draw() {
                     mCancelTime = 0;
                 }
                 if (mCancelTime < 30) {
-                    mInfoCancel->ClearFlag4();
+                    mInfoCancel->Melt();
                 }
             }
         }
@@ -1069,23 +1069,23 @@ void D2AMpMenu::Draw() {
         }
         break;
     case STATE_LOAD:
-        mConnect->ClearFlag4();
+        mConnect->Melt();
         break;
     case STATE_CONNECT:
         if (mCanShow != 0) {
-            mConnect->ClearFlag4();
+            mConnect->Melt();
         } else {
             DrawScreen(100.0f, 0x80000000);
         }
         break;
     case STATE_FADE_OUT:
-        mTitleBase->ClearFlag4();
-        mTitleLogo->ClearFlag4();
+        mTitleBase->Melt();
+        mTitleLogo->Melt();
         OnClose();
         break;
     case STATE_END:
-        mTitleBase->ClearFlag4();
-        mTitleLogo->ClearFlag4();
+        mTitleBase->Melt();
+        mTitleLogo->Melt();
         break;
     case STATE_CLOSE:
         DrawScreen(100.0f, 0x80000000);
@@ -1100,16 +1100,16 @@ void D2AMpMenu::DrawMatch() {
         return;
     }
     atn::net::UserData* user = gNetManager->GetUserData();
-    mMatchBase->ClearFlag4();
+    mMatchBase->Melt();
     DrawCursor(mMatchBase);
-    mMatchLogo->ClearFlag4();
-    mProfile->ClearFlag4();
+    mMatchLogo->Melt();
+    mProfile->Melt();
     gD2AMpMenuRankMark->ShowMark(0);
     if (gNetManager->IsConnected()) {
         for (int i = gNetManager->GetUserData()->GetFirstFriend(0); i != -1;
              i = gNetManager->GetUserData()->GetNextFriend(0)) {
             if (gManager2->fn_804DCA50(i, 1) || gManager2->fn_804DCA50(i, 0) || gManager2->fn_804DCA50(i, 2)) {
-                mFriendOn[0]->ClearFlag4();
+                mFriendOn[0]->Melt();
                 atn::D2ARect rect = mMatchBase->GetRect("friend_online");
                 mFriendOn[0]->SetVRect("pos0009(1)", rect);
                 break;
@@ -1126,15 +1126,15 @@ void D2AMpMenu::DrawMatch() {
 
 void D2AMpMenu::DrawRanking() {
     if (mCanShow != 0) {
-        mSideSelect->ClearFlag4();
-        mRankingBase->ClearFlag4();
-        mRankingLogo->ClearFlag4();
-        mRankingSelect->ClearFlag4();
-        mScrollBar->ClearFlag4();
-        mInfoBack->ClearFlag4();
+        mSideSelect->Melt();
+        mRankingBase->Melt();
+        mRankingLogo->Melt();
+        mRankingSelect->Melt();
+        mScrollBar->Melt();
+        mInfoBack->Melt();
         mRankingBase->GetVars().SetVariableColor("col0005", 125.0f, 0);
         for (int i = 0; i < RANKING_ROW_NUM; i++) {
-            mRankingList[i]->ClearFlag4();
+            mRankingList[i]->Melt();
         }
         gMenuCommonTask->SetHelp(gMpText->GetText(mTab + 173), 0);
         SetScrollBar(mScrollBar, mRankings[mTab]->mTop, mRankings[mTab]->mNum, RANKING_ROW_NUM);
@@ -1142,20 +1142,20 @@ void D2AMpMenu::DrawRanking() {
 }
 
 void D2AMpMenu::DrawGame() {
-    mGameBase->ClearFlag4();
-    mGameLogo->ClearFlag4();
+    mGameBase->Melt();
+    mGameLogo->Melt();
     DrawCursor(mGameBase);
     if (gManager2->GetConnectType() == 1) {
         if (gNetManager->IsConnected()) {
             for (int i = gNetManager->GetUserData()->GetFirstFriend(0); i != -1;
                  i = gNetManager->GetUserData()->GetNextFriend(0)) {
                 if (gManager2->fn_804DCA50(i, 2)) {
-                    mFriendOn[0]->ClearFlag4();
+                    mFriendOn[0]->Melt();
                     atn::D2ARect rect = mGameBase->GetRect("friend_online1");
                     mFriendOn[0]->SetVRect("pos0009(1)", rect);
                 }
                 if (gManager2->fn_804DCA50(i, 0)) {
-                    mFriendOn[1]->ClearFlag4();
+                    mFriendOn[1]->Melt();
                     atn::D2ARect rect = mGameBase->GetRect("friend_online2");
                     mFriendOn[1]->SetVRect("pos0009(1)", rect);
                 }
@@ -1225,14 +1225,14 @@ void D2AMpMenu::SetRankingRows(int tab, int top, int num) {
 void D2AMpMenu::SetModeRule(int mode) {
     gManager2->SetScoreLimit(-1, 1);
     if (mode == 3) {
-        gManager2->mMode540 = GAME_MODE_PLAYER;
+        gManager2->mGameMode = GAME_MODE_PLAYER;
         gManager2->SetStage(9, 1);
         gManager2->SetPlayerMax(8);
         gManager2->fn_804EA6B4(8, 1);
         gManager2->SetLifeRule(0, 1);
         gManager2->SetTimeLimit(300, 1);
     } else if (mode == 2) {
-        gManager2->mMode540 = GAME_MODE_RAID;
+        gManager2->mGameMode = GAME_MODE_RAID;
         gManager2->SetStage(5, 1);
         gManager2->SetPlayerMax(8);
         gManager2->fn_804EA6B4(8, 1);
@@ -1339,7 +1339,7 @@ void D2AMpMenuRankMark::PlayMark(int index, float step, int loop) {
 void D2AMpMenuRankMark::ShowMark(int index) {
     for (int i = 0; i < MARK_NUM; i++) {
         if (index == -1 || i == index) {
-            mMarks[i]->ClearFlag4();
+            mMarks[i]->Melt();
         }
     }
 }
@@ -1347,7 +1347,7 @@ void D2AMpMenuRankMark::ShowMark(int index) {
 void D2AMpMenuRankMark::HideMark(int index) {
     for (int i = 0; i < MARK_NUM; i++) {
         if (index == -1 || i == index) {
-            mMarks[i]->SetFlag4();
+            mMarks[i]->Freeze();
         }
     }
 }

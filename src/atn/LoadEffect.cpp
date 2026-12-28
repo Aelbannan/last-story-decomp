@@ -283,7 +283,7 @@ int ReadEffectFile(EffectFile* file, EffectSub* sub) {
     for (unsigned int i = 0; i < file->mEntryNum; i++) {
         SwapStruct((char*)&sub->mEntries[i], sEntryFormat);
         if (file->mVersion <= 34) {
-            sub->mEntries[i].mName80[0] = '\0';
+            sub->mEntries[i].mSubName[0] = '\0';
         }
     }
     sub->mCount = file->mEntryNum;

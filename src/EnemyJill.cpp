@@ -186,7 +186,7 @@ void EnemyJill::LoopExecute() {
                 mAIData.mTarget = PlayerManager::Order()->GetLeader();
             }
             if (IsTargetDefeated()) {
-                StartAction14();
+                StartTargetDefeated();
             }
             if (mEventPlayIndex >= 0) {
                 const EventParam& event = mEvent[mEventPlayIndex];
@@ -232,17 +232,17 @@ void EnemyJill::LoopExecute() {
                 case 12:
                     UpdateSpecialAttack();
                     break;
-                case 14:
-                    UpdateAction14();
+                case ACTION_MODE_TARGET_DEFEATED:
+                    UpdateTargetDefeated();
                     break;
                 case 15:
                     UpdateCatch();
                     break;
-                case 16:
-                    UpdateAction16();
+                case ACTION_MODE_ABSORB:
+                    UpdateAbsorb();
                     break;
-                case 17:
-                    UpdateAction17();
+                case ACTION_MODE_ABSORB_END:
+                    UpdateAbsorbEnd();
                     break;
                 case 18:
                     UpdateColorChange();
@@ -292,7 +292,7 @@ inline void EnemyJill::SetAction(int mode) {
     mHitId = BattleTask::instance_->GetHitId();
     mRestHitNum = 1;
     mHitCount = 0;
-    if (mActionMode != 6 && mActionMode != 7 && mActionMode != 14) {
+    if (mActionMode != 6 && mActionMode != 7 && mActionMode != ACTION_MODE_TARGET_DEFEATED) {
         mLastAttackMode = mActionMode;
     }
     mActionMode = mode;
@@ -787,7 +787,7 @@ void EnemyJill::UpdateSpecialAttack() {
     }
 }
 
-void EnemyJill::UpdateAction14() {
+void EnemyJill::UpdateTargetDefeated() {
     if (mCtrlMode != CONTROL_MODE_PROGRAM) {
         StartDefaultAction();
     }
@@ -810,7 +810,7 @@ void EnemyJill::UpdateColorChange() {
 }
 
 inline void EnemyJill::StartAbsorb() {
-    SetAction(16);
+    SetAction(ACTION_MODE_ABSORB);
     mGuard = 0;
     StartOneMotion(0x143, 1, 0, -1.0f, -1.0f);
     atn::eff::nbEffGroup(this, 1000);
@@ -818,7 +818,7 @@ inline void EnemyJill::StartAbsorb() {
 }
 
 inline void EnemyJill::EndAbsorb() {
-    SetAction(17);
+    SetAction(ACTION_MODE_ABSORB_END);
     mGuard = 0;
     StartOneMotion(0x144, 0, 0, -1.0f, -1.0f);
     atn::EffectManager::instance_->GroupClear(this, 1000, 1);
@@ -850,7 +850,7 @@ void EnemyJill::UpdateCatch() {
     }
 }
 
-void EnemyJill::UpdateAction16() {
+void EnemyJill::UpdateAbsorb() {
     if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         if (mAIData.mTarget->mCtrlMode != CONTROL_MODE_PROGRAM ||
             mAIData.mTarget->mCtrlModeSub != CTRL_SUB_ABSORBED_HP) {
@@ -861,7 +861,7 @@ void EnemyJill::UpdateAction16() {
     }
 }
 
-void EnemyJill::UpdateAction17() {
+void EnemyJill::UpdateAbsorbEnd() {
     if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         if (mCtrlModeSub != CTRL_SUB_ONE_MOTION) {
             StartDefaultAction();
@@ -901,8 +901,8 @@ void EnemyJill::StartSpecialAttack() {
     StartOneMotion(0x145, 0, 0, -1.0f, -1.0f);
 }
 
-void EnemyJill::StartAction14() {
-    SetAction(14);
+void EnemyJill::StartTargetDefeated() {
+    SetAction(ACTION_MODE_TARGET_DEFEATED);
     mGuard = 0;
     StartOneMotion(0x140, 0, 0, -1.0f, -1.0f);
     mModel.SetMotionSpeed(0, 0.9f);

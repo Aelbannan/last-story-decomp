@@ -3416,7 +3416,7 @@ bool StartEventAtPoint(int id, int notifyFlag, int pointId, const db::Event::Tab
             Event::Manager::s_Instance->Stop(Event::Manager::s_Instance->mSequence->mId, 0);
         }
         if (ChaseManager::sInstance != 0) {
-            ChaseManager::sInstance->SetState3();
+            ChaseManager::sInstance->Pause();
         }
         GameTask::Order()->StartEvent();
         if (id == 3781) {

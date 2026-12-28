@@ -27,7 +27,7 @@ public:
 private:
     unsigned char* mBegin;
     unsigned int mSize;
-    int mField0C;
+    int mField0C;  // only set by the constructor
     int mUsedSize;
     mspace mHeap;
 };

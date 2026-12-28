@@ -13,7 +13,7 @@ public:
     MapPartsColliTree(atn::Task* parent, int field48, atn::CsvTab& csv);
     virtual ~MapPartsColliTree() {}
     virtual bool Query();
-    virtual int Slot10();
+    virtual int HasCeiling();
 
 private:
     atn::ColliTree mTree; // +0x50

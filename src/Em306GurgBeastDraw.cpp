@@ -742,7 +742,7 @@ void Em306GurgBeast::MoveRidden(const atn::Vector3& targetRotation, float power)
     if (hit != 0 && (entry.mFlags & 1) == 1) {
         move.y = 0.0f;
     }
-    mFloorAttribute = entry.mAttribute != 0 ? entry.mAttribute->mField00 : -1;
+    mFloorAttribute = entry.mAttribute != 0 ? entry.mAttribute->mId : -1;
     if (mRidingPlayer != 0) {
         mRidingPlayer->mColliCapsule.SetFlags(1);
     }

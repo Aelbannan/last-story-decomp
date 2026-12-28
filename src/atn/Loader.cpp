@@ -385,7 +385,7 @@ void Loader::SetNowLoading(int showBattery) {
     d2a::VarString* message = mLoadingTask->GetVariableString("string0011");
     if (message != 0) {
         D2ARect rect = mLoadingTask->GetRect("message_0011");
-        float width = Font::instance_->GetFontSizeUnicode(rect.mField08, message->GetValue(0, 0).c_str(), true, 4, 0.0f);
+        float width = Font::instance_->GetFontSizeUnicode(rect.mWidth, message->GetValue(0, 0).c_str(), true, 4, 0.0f);
         mLoadingTask->GetVars().SetVariablePos("dotpos", 35.0f + width, 0);
     }
     if (showBattery) {

@@ -223,7 +223,7 @@ public:
     int mDownHitCount;                                        // +0x1804, 0x803454FC
     bool mLeaderWasHigh;                                      // +0x1808, 0x80345500: the leader was at a height of 25 or more
     bool mIsAppearing;                                        // +0x1809, 0x80345504
-    bool mWasAction19;                                        // +0x180A, 0x80345508: the last action was 19
+    bool mWasJump;                                            // +0x180A, 0x80345508: the last action was the jump to the target
     bool mHasCamera;                                          // +0x180B, 0x8034550C
     atn::LH_Binary mParamFile;                                // +0x180C, constructed at 0x80345510
     int mUnk1814;                                             // +0x1814, 0x80345518, never read

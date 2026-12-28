@@ -1028,7 +1028,7 @@ void Em206EggMonster::UpdateWeakPointLockOn() {
     }
 }
 
-int Em206EggMonster::vfunc59() {
+int Em206EggMonster::IsLookTarget() {
     if (GameTask::instance_ != 0 && GameTask::instance_->GetLocalFlag(0xFF) == 0 && mWeakPointBroken == 0) {
         return 1;
     }

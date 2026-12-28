@@ -192,7 +192,7 @@ void Em309Ghoul::LoopExecute() {
     GameTask::instance_->SetCameraTarget(0);
     if (mAIData.mBattleMode != 0 && mAIData.mTarget != 0) {
         switch (mActionMode) {
-            case 1:
+            case ACTION_MODE_ATTACK:
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     mActionState = 0;
                     mActionTimer = 0;
@@ -237,14 +237,14 @@ void Em309Ghoul::LoopExecute() {
             case ACTION_MODE_DEAD:
                 ControlDead();
                 break;
-            case 6:
-                UpdateMode6();
+            case ACTION_MODE_SHAKE:
+                UpdateShake();
                 break;
-            case 8:
-                UpdateMode8();
+            case ACTION_MODE_ATTACK_LONG:
+                UpdateAttackLong();
                 break;
-            case 9:
-                UpdateMode9();
+            case ACTION_MODE_JUMP_ATTACK:
+                UpdateJumpAttack();
                 break;
             case 10:
                 UpdateDamageRolling();
@@ -255,7 +255,7 @@ void Em309Ghoul::LoopExecute() {
             case 12:
                 UpdateFit();
                 break;
-            case 13:
+            case ACTION_MODE_ROLL_WAIT:
                 if (mActionTimer > mRollWait) {
                     mUnk15EC = 0;
                     mActionState = 0;
@@ -284,7 +284,7 @@ void Em309Ghoul::LoopExecute() {
             StartFit();
         }
         if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'M')) {
-            StartMode6();
+            StartShake();
         }
         if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'L')) {
             mActionState = 0;
@@ -308,7 +308,7 @@ void Em309Ghoul::LoopExecute() {
             mActionTimer = 0;
             mHitId = BattleTask::instance_->GetHitId();
             mModel.ClearMotion(2, 0.0f);
-            mActionMode = 9;
+            mActionMode = ACTION_MODE_JUMP_ATTACK;
             SetControlMode(CONTROL_MODE_ACTION);
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
@@ -366,7 +366,8 @@ void Em309Ghoul::Damaged(AttackInfo& info, int unused) {
         if (info.mSkill->mId == 308) {
             GameTask::instance_->SetLocalFlag(6, 1);
         }
-        if (mActionMode == 1 || (mActionMode == 6 && mActionState == 1) || mActionMode == 7 || mActionMode == 8 ||
+        if (mActionMode == ACTION_MODE_ATTACK || (mActionMode == ACTION_MODE_SHAKE && mActionState == 1) ||
+            mActionMode == 7 || mActionMode == ACTION_MODE_ATTACK_LONG ||
             mActionMode == 10 || mActionMode == 12) {
             info.mForce *= 0.0f;
         }
@@ -417,7 +418,7 @@ void Em309Ghoul::Damaged(AttackInfo& info, int unused) {
 void Em309Ghoul::DamagedSub(AttackInfo& info) {
     mDamageSum += info.mResult.mAmount;
     if (mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_DAMAGE &&
-        (mActionMode == 1 || mActionMode == 6 || mActionMode == 8)) {
+        (mActionMode == ACTION_MODE_ATTACK || mActionMode == ACTION_MODE_SHAKE || mActionMode == ACTION_MODE_ATTACK_LONG)) {
         mActionMode = ACTION_MODE_NORMAL;
         mActionState = 0;
         mActionTimer = 0;
@@ -751,20 +752,20 @@ void Em309Ghoul::SelectAction() {
         SetControlMode(CONTROL_MODE_ACTION);
     }
     if (attack == 1) {
-        StartMode1();
+        StartNormalAttack();
     } else if (attack == 2) {
-        StartMode9();
+        StartJumpAttack();
     } else if (attack == 3) {
-        StartMode6();
+        StartShake();
     }
 }
 
-void Em309Ghoul::StartMode1() {
+void Em309Ghoul::StartNormalAttack() {
     mActionState = 0;
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
     mModel.ClearMotion(2, 0.0f);
-    mActionMode = 1;
+    mActionMode = ACTION_MODE_ATTACK;
     SetControlMode(CONTROL_MODE_ACTION);
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
@@ -776,12 +777,12 @@ void Em309Ghoul::StartMode1() {
     BattleTask::instance_->AddLogMessage(text);
 }
 
-void Em309Ghoul::StartMode6() {
+void Em309Ghoul::StartShake() {
     mActionState = 0;
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
     mModel.ClearMotion(2, 0.0f);
-    mActionMode = 6;
+    mActionMode = ACTION_MODE_SHAKE;
     SetControlMode(CONTROL_MODE_ACTION);
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
@@ -792,12 +793,12 @@ void Em309Ghoul::StartMode6() {
     }
 }
 
-void Em309Ghoul::StartMode9() {
+void Em309Ghoul::StartJumpAttack() {
     mActionState = 0;
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
     mModel.ClearMotion(2, 0.0f);
-    mActionMode = 9;
+    mActionMode = ACTION_MODE_JUMP_ATTACK;
     SetControlMode(CONTROL_MODE_ACTION);
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
@@ -824,7 +825,7 @@ void Em309Ghoul::StartDamageRolling() {
     atn::Matrix3x4 matrix = atn::EulerMatrix(mRollRotation);
     mRollMove.Transform(matrix);
     mRotation = mRollRotation;
-    mMode11Next = 1;
+    mAttackRollingNext = 1;
     GameTask::instance_->SetLocalFlag(0xA4, 1);
     wchar_t text[0x100];
     memset(text, 0, sizeof(text));
@@ -852,7 +853,7 @@ void Em309Ghoul::StartAttackRolling() {
     atn::Matrix3x4 matrix = atn::EulerMatrix(mRotation);
     mRollMove.Transform(matrix);
     mRollRotation = mRotation;
-    mMode11Next = 0;
+    mAttackRollingNext = 0;
     mUnk15C4 = false;
     GameTask::instance_->SetLocalFlag(0xA4, 1);
     GameTask::instance_->SetLocalFlag(0xA5, 1);
@@ -883,12 +884,12 @@ void Em309Ghoul::StartFit() {
     }
 }
 
-void Em309Ghoul::StartMode13() {
+void Em309Ghoul::StartRollWait() {
     mActionState = 0;
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
     mModel.ClearMotion(2, 0.0f);
-    mActionMode = 13;
+    mActionMode = ACTION_MODE_ROLL_WAIT;
     SetControlMode(CONTROL_MODE_ACTION);
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
@@ -995,7 +996,7 @@ void Em309Ghoul::ControlDead() {
     atn::RenderManager::Order()->SetCamera(camera);
 }
 
-void Em309Ghoul::UpdateMode6() {
+void Em309Ghoul::UpdateShake() {
     if (mActionState == 0) {
         if (mActionTimer > mChargeTime) {
             mActionTimer = 0;
@@ -1047,7 +1048,7 @@ void Em309Ghoul::UpdateMode6() {
     }
 }
 
-void Em309Ghoul::UpdateMode8() {
+void Em309Ghoul::UpdateAttackLong() {
     if (mActionState == 0) {
         if (mActionTimer > mChargeTime) {
             mActionTimer = 0;
@@ -1089,7 +1090,7 @@ void Em309Ghoul::UpdateMode8() {
     }
 }
 
-void Em309Ghoul::UpdateMode9() {
+void Em309Ghoul::UpdateJumpAttack() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mActionState = 0;
         mActionTimer = 0;
@@ -1132,7 +1133,7 @@ void Em309Ghoul::UpdateDamageRolling() {
     GameTask::instance_->SetCameraTarget(this);
     float rollingRot = mDamageRollingRot;
     float speed = 0.0f;
-    if (mMode11Next != 0) {
+    if (mAttackRollingNext != 0) {
         rollingRot = mDamageRollingRot;
     }
     if (mActionState == 0) {
@@ -1351,7 +1352,7 @@ void Em309Ghoul::UpdateAttackRolling() {
             if (difference.GetLengthXZ() < 20.0f) {
                 mPosition = mCurrentBasePoint->mPosition;
                 mRotation.x = 0.0f;
-                StartMode13();
+                StartRollWait();
                 atn::EffectManager::GetInstance()->GroupClear(this, 0x190, 1);
                 GameTask::Order()->SetLocalFlag(0xA4, 0);
             }
@@ -1423,7 +1424,7 @@ void Em309Ghoul::UpdateFit() {
     } else if (mActionState == 1) {
         if (mModel.GetMotionFrame(0) > mModel.GetMotionEndFrame(0)) {
             mPosition.y = 0.0f;
-            if (mMode11Next == 1) {
+            if (mAttackRollingNext == 1) {
                 StartAttackRolling();
                 mMoveState = 2;
                 mUnk15EC = 0;

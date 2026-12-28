@@ -14,7 +14,7 @@ public:
     virtual ~D2A_Texture();
     virtual void AddVariables();
     virtual void Slot2();
-    virtual void Slot3();
+    virtual void Update();
     virtual void Draw();
     virtual int IsLoading();
     virtual void Slot6();
@@ -27,7 +27,7 @@ public:
     d2a::VarUv mUv;                // +0x12C
     d2a::VarUv mMaskUv;            // +0x160
     Texture mTexture;              // +0x194
-    Texture mMask;                 // +0x1C4: used if mField10 has the bit 8
+    Texture mMask;                 // +0x1C4: used if mFlags has the bit 8
     D2AFormula mUvFormulas[4];      // +0x1F4
     D2AFormula mMaskUvFormulas[4];  // +0x204
 };

@@ -9,7 +9,7 @@ namespace net {
 int Crypt::Process(unsigned int mode, char* buffer, int* size) {
     int result = 1;
     if (mode == 0) {
-        if (!addChecksum(buffer, mField04, buffer, *size)) {
+        if (!addChecksum(buffer, mBufferSize, buffer, *size)) {
             return 0;
         }
         *size += 2;
