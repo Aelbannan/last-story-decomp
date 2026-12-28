@@ -17,7 +17,7 @@ PlayerTask* PlayerTask::SetTask(atn::Task* parent, int type, int charaId) {
 }
 
 PlayerTask::PlayerTask(atn::Task* parent, int type, int charaId) : BattleCharaTask(parent, type, charaId), mNext(0) {
-    mUnk80 = PlayerManager::instance_->GetNewId();
+    mUnique = PlayerManager::instance_->GetNewId();
     PlayerManager::instance_->AddChara(this);
     mUnkF18 = mUnkF14;
     mUnkF14 = 0;

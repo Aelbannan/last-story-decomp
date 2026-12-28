@@ -25,7 +25,7 @@ public:
         // +0x10, flags: 1 and 2 invert the camera stick, 4 and 8 the same while the player aims (0x80384188), 0x10
         // lets the camera swing (0x803918EC)
         unsigned int mUnk10;
-        float mUnk14;  // +0x14, "RotDelay": frames until the camera follows the player, times 10 (0x8037F9AC)
+        float mRotDelay;  // +0x14, "RotDelay": frames until the camera follows the player, times 10 (0x8037F9AC)
     };
 
     // Settings of the controller, sizeof 0x1C (0x801231D0 reads them through 0x80122280). Probably the
@@ -67,11 +67,11 @@ public:
     Unk24& fn_80122280() { return mUnk24; }                      // 0x80122280
     bool fn_801231B8() const { return mUnk24.mUnk04 == 0; }      // 0x801231B8
 
-    int GetUnk04() const { return mUnk04; }              // 0x803D6FE4, weak
-    int fn_801237E0() const { return mUnk08; }           // 0x801237E0, weak
-    int fn_801231C8() const { return mUnk20; }           // 0x801231C8, weak
+    int GetUnk04() const { return mShakeType; }              // 0x803D6FE4, weak
+    int fn_801237E0() const { return mSwingReplay; }           // 0x801237E0, weak
+    int fn_801231C8() const { return mWindKey; }           // 0x801231C8, weak
     const Unk78& fn_801237E8() const { return mUnk78; }  // 0x801237E8, weak
-    int GetUnk0C() const { return mUnk0C; }              // 0x803D703C, weak
+    int GetUnk0C() const { return mPlayerHpBarShow; }              // 0x803D703C, weak
     const Unk58& GetUnk58() const { return mUnk58; }     // 0x803D7174, weak
     const Unk40& GetUnk40() const { return mUnk40; }  // 0x801156D8
 
@@ -111,14 +111,14 @@ public:
     int GetUnk() const { return 0; }  // 0x8052C0EC, always 0 in this version; NewCampTask reads its texts again after a change
 
     atn::MindowsScopePtr mFolder;  // +0x00
-    int mUnk04;  // +0x04, "shakeType", 0 or 1: the picture of the lever (0x803D2A6C)
-    int mUnk08;  // +0x08, "SwingReplay": selects the button shown for the view of the battlefield (0x8036C010)
-    int mUnk0C;  // +0x0C, "PlayerHpBarShow": shows the HP of the player (0x803D2A6C)
-    int mUnk10;  // +0x10, "autoSave": the script asks for a save (0x803A3CA8)
-    int mUnk14;  // +0x14, "TacviewHint": shows the help of the commands in the TacView (0x805AA99C, 0x805AD120)
-    int mUnk18;  // +0x18, "DrawHateLine": shows the lines of the hate (0x801055A8)
-    int mUnk1C;  // +0x1C, "CampVariation": set to 1 when the right stick is moved in the camp menu (0x8052BD90)
-    int mUnk20;  // +0x20, "WindKey", 0..2: button that ends a charge (0x801A37DC)
+    int mShakeType;  // +0x04, "shakeType", 0 or 1: the picture of the lever (0x803D2A6C)
+    int mSwingReplay;  // +0x08, "SwingReplay": selects the button shown for the view of the battlefield (0x8036C010)
+    int mPlayerHpBarShow;  // +0x0C, "PlayerHpBarShow": shows the HP of the player (0x803D2A6C)
+    int mAutoSave;  // +0x10, "autoSave": the script asks for a save (0x803A3CA8)
+    int mTacviewHint;  // +0x14, "TacviewHint": shows the help of the commands in the TacView (0x805AA99C, 0x805AD120)
+    int mDrawHateLine;  // +0x18, "DrawHateLine": shows the lines of the hate (0x801055A8)
+    int mCampVariation;  // +0x1C, "CampVariation": set to 1 when the right stick is moved in the camp menu (0x8052BD90)
+    int mWindKey;  // +0x20, "WindKey", 0..2: button that ends a charge (0x801A37DC)
     Unk24 mUnk24;                // +0x24
     Unk40 mUnk40;                // +0x40
     Unk58 mUnk58;                // +0x58

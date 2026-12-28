@@ -36,7 +36,7 @@ private:
     int mUnkF8;             // +0xF8
     UnkFC mUnkFC;           // +0xFC
     atn::Vector2 mMaxSize;  // +0x150, debug label "MaxSize"
-    atn::Vector2 mUnk158;   // +0x158
+    atn::Vector2 mDefSize;  // +0x158
 };
 
 }  // namespace gmk

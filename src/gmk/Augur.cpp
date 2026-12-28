@@ -206,10 +206,10 @@ CharaTask* Augur::fn_8041F434(CharaTask* exclude) {
         if (!found) {
             continue;
         }
-        if (npc->mAIData.mPointMove.mUnk00 <= 0) {
+        if (npc->mAIData.mPointMove.mNow <= 0) {
             continue;
         }
-        if (GameTask::instance_->mUnk10D8->GetNextPoint(npc->mAIData.mPointMove.mUnk00, mUnk100) <= 0) {
+        if (GameTask::instance_->mUnk10D8->GetNextPoint(npc->mAIData.mPointMove.mNow, mUnk100) <= 0) {
             continue;
         }
         atn::Vector3 diff = npc->mPosition - mPosition;

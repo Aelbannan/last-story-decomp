@@ -79,8 +79,9 @@ inline void Em101LittleZesyaSecond::UpdateDead() {
 }
 
 Em101LittleZesyaSecond::Em101LittleZesyaSecond(atn::Task* parent, const gs::NpcSetPoint* point)
-    : EnemyTask(parent, point->mCharaId), mUnk14BC(0), mUnk14C0(0), mUnk14C4(0), mUnk14C8(0), mUnk14CC(0), mUnk14D0(2),
-      mUnk14D4(20), mUnk14D8(90), mUnk14E8(0), mUnk14EC(0.0f, 0.0f, 0.0f), mUnk14F8(0.0f), mUnk14FC(0.0f, 0.0f, 0.0f),
+    : EnemyTask(parent, point->mCharaId), mUnk14BC(0), mUnk14C0(0), mUnk14C4(0), mNormalAttack(0), mUnk14CC(0), mUnk14D0(2),
+      mUnk14D4(20), mUnk14D8(90), mUnk14E8(0), mUnk14EC(0.0f, 0.0f, 0.0f), mUnk14F8(0.0f),
+      mWarpCenterPoint(0.0f, 0.0f, 0.0f),
       mUnk1508(0.0f, 0.0f, 0.0f), mUnk1514(0.0f, 0.0f, 0.0f), mUnk1548(0), mUnk154C(0), mDebugDisp(0) {
     mUnk12A5_40 = 1;
     Event::String path("database/chara/special/");
@@ -133,12 +134,12 @@ void Em101LittleZesyaSecond::fn_80260324() {
         const char* cell = csv.GetNextCell();
         if (cell[0] != ';' && cell[0] != '\0') {
             if (strcmp(cell, "NormalAttackID") == 0) {
-                mUnk14C8 = db::GetSkill(::atoi(csv.GetNextCell()));
+                mNormalAttack = db::GetSkill(::atoi(csv.GetNextCell()));
             } else if (strcmp(cell, "WarpCenterPoint") == 0) {
                 if (GameTask::instance_ != 0) {
                     const gs::WarpPoint* point = GameTask::instance_->FindPoint(::atoi(csv.GetNextCell()));
                     if (point != 0) {
-                        mUnk14FC = point->mPosition;
+                        mWarpCenterPoint = point->mPosition;
                     }
                 }
             }
@@ -325,7 +326,7 @@ void Em101LittleZesyaSecond::DamagedSub(AttackInfo& info) {
 void Em101LittleZesyaSecond::fn_80261078() {
     atn::Vector3 target(mUnk14B8->GetPosition());
     float length = (target - mPosition).GetLength();
-    float range = mUnk14C8->mEffect.mUnk2C + mStatus.mUnkE8.mUnk28 - 8.0f;
+    float range = mNormalAttack->mEffect.mUnk2C + mStatus.mUnkE8.mUnk28 - 8.0f;
     mUnk14D4 = mStatus.fn_80316F74() ? 40 : 20;
     mUnk14D8 = 90;
     float hpRate = mStatus.mUnkE8.mUnk84 > 0 ? mStatus.mHP / mStatus.mUnkE8.mUnk84 : 0.0f;
@@ -526,15 +527,15 @@ void Em101LittleZesyaSecond::fn_802621D4(atn::Vector3& position, float& angle) {
     if (mUnk14B8 == 0) {
         return;
     }
-    atn::Vector3 direction = mUnk14B8->mPosition - mUnk14FC;
+    atn::Vector3 direction = mUnk14B8->mPosition - mWarpCenterPoint;
     direction.Normalize();
     if (mUnk14E8 == 1) {
-        position = mUnk14B8->mPosition + -direction * (mUnk14C8->mEffect.mUnk2C + mStatus.mUnkE8.mUnk28) * 0.75f;
+        position = mUnk14B8->mPosition + -direction * (mNormalAttack->mEffect.mUnk2C + mStatus.mUnkE8.mUnk28) * 0.75f;
         position.y += 100.0f;
     } else {
-        direction = mPosition - mUnk14FC;
+        direction = mPosition - mWarpCenterPoint;
         direction.Normalize();
-        position = mUnk14FC + -direction * 60.0f;
+        position = mWarpCenterPoint + -direction * 60.0f;
         position.y += 100.0f;
     }
     atn::ColliEntry entry;

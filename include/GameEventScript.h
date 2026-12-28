@@ -417,7 +417,7 @@ public:
     void SetPageStarted(gs::EventScript* page);
 
     // Inlined in 0x803B6324; the name is descriptive.
-    const gs::ScriptCommand* GetCurrentCommand() const { return mUnk8C != 0 ? mUnk90 : 0; }
+    const gs::ScriptCommand* GetCurrentCommand() const { return mUnk8C != 0 ? mCommand : 0; }
 
     atn::LH_Binary mFiles[3];                          // +0x48, script of the map and additional ones
     int mPageCount;                                    // +0x60, of all files
@@ -426,12 +426,12 @@ public:
     std::map<int, int> mAddresses;                     // +0x7C, number of a page and its position in the file
     GameScene* mScene;                                 // +0x88
     int mUnk8C;                                        // +0x8C, a page runs
-    const gs::ScriptCommand* mUnk90;                   // +0x90, current command
+    const gs::ScriptCommand* mCommand;                 // +0x90, current command
     gs::EventScript* mUnk94;                           // +0x94, current page
     CharaTask* mUnk98;                                 // +0x98, the character whose page runs
     int mUnk9C;                                        // +0x9C, what started the page, index of the names at 0x8074EFC8
-    int mUnkA0;                                        // +0xA0, number of the area or the character
-    int mUnkA4;                                        // +0xA4, index of the page
+    int mId;                                           // +0xA0, number of the area or the character
+    int mPage;                                         // +0xA4, index of the page
     int mUnkA8;                                        // +0xA8, a message is shown
     const gs::ScriptCommand* mUnkAC;                   // +0xAC, command after an answer
     int mUnkB0;                                        // +0xB0, frame counter

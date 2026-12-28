@@ -46,7 +46,7 @@ Cannonball::Cannonball(atn::Task* parent, const gs::GimmickPoint* point)
       mUnk4F0(1),
       mUnk4F4(0),
       mUnk4F8(0),
-      mUnk4FC(0),
+      mResetParam(0),
       mDropItem(0),
       mUnk520(0xFF),
       mUnk524(-1) {
@@ -121,7 +121,7 @@ void Cannonball::Slot7() {
                     mUnk4F8 = 22000;
                 }
             } else if (strcmp(token, "RESET_PARAM") == 0) {
-                mUnk4FC = atoi(csv.GetNextCell());
+                mResetParam = atoi(csv.GetNextCell());
             }
         }
     } while (csv.NextLine());
@@ -410,7 +410,7 @@ int Cannonball::ScriptTrigger(ScriptParam* param) {
         break;
     case 8:
         mVisible = 0;
-        mUnk4D0 = mUnk4FC;
+        mUnk4D0 = mResetParam;
         atn::EffectManager::instance_->GroupClear(this, 0, 0);
         mUnk518.Stop(10, 0);
         break;

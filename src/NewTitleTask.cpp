@@ -84,7 +84,7 @@ NewTitleTask::NewTitleTask(atn::Task* parent, int arg1)
     mUnk2D0.clear();
     mUnk2DC = 0;
     mUnk2E0 = 0;
-    mUnk2E4.clear();
+    mMapArea.clear();
     mUnk2C8 = atn::FadeColor::fn_8006A250(parent, 30, 0xFF000000, 0);
     mUnk2C8->SetStart(0);
     mUnk2C8->SetDuration(1);
@@ -105,14 +105,14 @@ NewTitleTask::NewTitleTask(atn::Task* parent, int arg1)
 
     atn::RenderConfig::MotionBlur blur = atn::RenderConfig::Order()->GetMotionBlur();
     blur.mUnk00 = 0;
-    blur.mUnk18 = 1;
-    blur.mUnk20 = 0.02f;
+    blur.mEndBlend = 1;
+    blur.mEndBlendSpeed = 0.02f;
     atn::RenderConfig::Order()->SetMotionBlur(blur);
-    mUnk3EC = atn::RenderConfig::Order()->mUnk374;
+    mUnk3EC = atn::RenderConfig::Order()->mDamage;
     mUnk3EC.mZoom = -0.55f;
     mUnk3EC.mColor = atn::Color(0.0f, 0.0f, 0.0f, 1.0f);
     mUnk3EC.mEnabled = 1;
-    mUnk410 = mUnk3EC;
+    mDamageEff = mUnk3EC;
     mUnk434 = &mUnk3EC;
 
     if (Config::instance_->mUnk15C != 0) {
@@ -147,7 +147,7 @@ NewTitleTask::~NewTitleTask() {
     }
     atn::RenderConfig::MotionBlur blur = atn::RenderConfig::Order()->GetMotionBlur();
     blur.mUnk00 = 0;
-    blur.mUnk18 = 0;
+    blur.mEndBlend = 0;
     atn::RenderConfig::Order()->SetMotionBlur(blur);
     atn::RenderConfig::Unk374 effect = atn::RenderConfig::Order()->GetUnk374();
     effect.mEnabled = 0;
@@ -242,10 +242,10 @@ bool NewTitleTask::Query() {
             mUnk258->SetTaskPause(1);
             mUnk5C = atn::D2A_Task::SetTask(this, mUnk5A0, 0);
             mUnk5C->SetTaskPause(1);
-            mUnk368 = mUnk440;
-            mUnk388 = mUnk440;
-            mUnk3A8 = mUnk460;
-            mUnk3C8 = mUnk480;
+            mUnk368 = mStart;
+            mUnk388 = mStart;
+            mUnk3A8 = mEnd;
+            mUnk3C8 = mLoad;
             mUnk368.mLerpRate = 1.0f;
             mUnk3E8 = &mUnk368;
         }
@@ -314,7 +314,7 @@ bool NewTitleTask::Query() {
             folder->AddVector3("CameraTarget", &mCameraTarget, -1.0e16f, 1.0e16f, 1.0f, 0, 0);
             folder->AddRadian("CameraAngle", &mCameraAngle, 0.0f, 1.5707964f, 1.0f, 0, 0);
             folder->AddInt("StopTime", &mStopTime, 0, 10000, 1, 0, 0);
-            folder->AddFloat("Damage Zoom", &mUnk410.mZoom, -1000.0f, 1000.0f, 0.1f, 0, 0);
+            folder->AddFloat("Damage Zoom", &mDamageEff.mZoom, -1000.0f, 1000.0f, 0.1f, 0, 0);
             folder->AddFloat("AspectOfs", &mAspectOfs, 0.0f, 100.0f, 0.01f, 0, 0);
 
             for (unsigned int i = 0; i < mUnk2D0.size(); i++) {
@@ -399,7 +399,7 @@ void NewTitleTask::SetState(int state) {
             mUnk50->SetTimer(0.0f);
             break;
         case STATE_MAP:
-            mUnk434 = &mUnk410;
+            mUnk434 = &mDamageEff;
             mUnk2CC->SetTaskPause(0);
             mUnk2CC->SetDeleteAtEnd(1);
             mUnk2CC->SetHold(0);
@@ -420,7 +420,7 @@ void NewTitleTask::SetState(int state) {
             }
             break;
         case STATE_READY:
-            mUnk434 = &mUnk410;
+            mUnk434 = &mDamageEff;
             if (mUnk2B0 == STATE_MENU_OUT) {
                 mUnk3E8 = &mUnk388;
             } else {
@@ -595,9 +595,9 @@ void NewTitleTask::LoopExecute() {
                 }
                 if (isEnd) {
                     SetState(STATE_READY);
-                    if (mUnk2E4.size() != 0) {
-                        mUnk258->fn_804A0F58(mUnk2E4[0].mUnk00, 0.0f, mUnk2E4[0].mUnk04);
-                        if (mUnk2E4.size() > 1) {
+                    if (mMapArea.size() != 0) {
+                        mUnk258->fn_804A0F58(mMapArea[0].mUnk00, 0.0f, mMapArea[0].mUnk04);
+                        if (mMapArea.size() > 1) {
                             mUnk2DC = 1;
                         }
                     }
@@ -1174,7 +1174,7 @@ void NewTitleTask::Draw() {
         }
 
         if (mUnk434 != 0) {
-            atn::RenderConfig::Unk374 effect = atn::RenderConfig::instance_->mUnk374;
+            atn::RenderConfig::Unk374 effect = atn::RenderConfig::instance_->mDamage;
             effect.mZoom = atn::Lerp(effect.mZoom, mUnk434->mZoom, 0.15f);
             effect.mColor = mUnk434->mColor;
             effect.mEnabled = mUnk434->mEnabled;
@@ -1183,10 +1183,10 @@ void NewTitleTask::Draw() {
 
         if (mUnk2DC != 0 && mUnk258->IsAreaBlendEnd()) {
             mUnk2E0++;
-            if ((int)mUnk2E4.size() <= mUnk2E0) {
+            if ((int)mMapArea.size() <= mUnk2E0) {
                 mUnk2E0 = 0;
             }
-            mUnk258->fn_804A0F58(mUnk2E4[mUnk2E0].mUnk00, 0.0f, mUnk2E4[mUnk2E0].mUnk04);
+            mUnk258->fn_804A0F58(mMapArea[mUnk2E0].mUnk00, 0.0f, mMapArea[mUnk2E0].mUnk04);
         }
 
         int isWide = atn::GraphicsDevice::instance_->IsWide();
@@ -1256,41 +1256,41 @@ void NewTitleTask::fn_80536CAC() {
     do {
         const char* cell = csv.GetNextCell();
         if (strcmp(cell, "StartPos") == 0) {
-            mUnk440.mPos.x = atn::atof(csv.GetNextCell());
-            mUnk440.mPos.y = atn::atof(csv.GetNextCell());
-            mUnk440.mPos.z = atn::atof(csv.GetNextCell());
+            mStart.mPos.x = atn::atof(csv.GetNextCell());
+            mStart.mPos.y = atn::atof(csv.GetNextCell());
+            mStart.mPos.z = atn::atof(csv.GetNextCell());
         } else if (strcmp(cell, "StartTgt") == 0) {
-            mUnk440.mTgt.x = atn::atof(csv.GetNextCell());
-            mUnk440.mTgt.y = atn::atof(csv.GetNextCell());
-            mUnk440.mTgt.z = atn::atof(csv.GetNextCell());
+            mStart.mTgt.x = atn::atof(csv.GetNextCell());
+            mStart.mTgt.y = atn::atof(csv.GetNextCell());
+            mStart.mTgt.z = atn::atof(csv.GetNextCell());
         } else if (strcmp(cell, "StartAng") == 0) {
-            mUnk440.mAng = atn::math::DegreeToRadian(atn::atof(csv.GetNextCell()));
+            mStart.mAng = atn::math::DegreeToRadian(atn::atof(csv.GetNextCell()));
         } else if (strcmp(cell, "StartLerpRate") == 0) {
-            mUnk440.mLerpRate = atn::atof(csv.GetNextCell());
+            mStart.mLerpRate = atn::atof(csv.GetNextCell());
         } else if (strcmp(cell, "EndPos") == 0) {
-            mUnk460.mPos.x = atn::atof(csv.GetNextCell());
-            mUnk460.mPos.y = atn::atof(csv.GetNextCell());
-            mUnk460.mPos.z = atn::atof(csv.GetNextCell());
+            mEnd.mPos.x = atn::atof(csv.GetNextCell());
+            mEnd.mPos.y = atn::atof(csv.GetNextCell());
+            mEnd.mPos.z = atn::atof(csv.GetNextCell());
         } else if (strcmp(cell, "EndTgt") == 0) {
-            mUnk460.mTgt.x = atn::atof(csv.GetNextCell());
-            mUnk460.mTgt.y = atn::atof(csv.GetNextCell());
-            mUnk460.mTgt.z = atn::atof(csv.GetNextCell());
+            mEnd.mTgt.x = atn::atof(csv.GetNextCell());
+            mEnd.mTgt.y = atn::atof(csv.GetNextCell());
+            mEnd.mTgt.z = atn::atof(csv.GetNextCell());
         } else if (strcmp(cell, "EndAng") == 0) {
-            mUnk460.mAng = atn::math::DegreeToRadian(atn::atof(csv.GetNextCell()));
+            mEnd.mAng = atn::math::DegreeToRadian(atn::atof(csv.GetNextCell()));
         } else if (strcmp(cell, "EndLerpRate") == 0) {
-            mUnk460.mLerpRate = atn::atof(csv.GetNextCell());
+            mEnd.mLerpRate = atn::atof(csv.GetNextCell());
         } else if (strcmp(cell, "LoadPos") == 0) {
-            mUnk480.mPos.x = atn::atof(csv.GetNextCell());
-            mUnk480.mPos.y = atn::atof(csv.GetNextCell());
-            mUnk480.mPos.z = atn::atof(csv.GetNextCell());
+            mLoad.mPos.x = atn::atof(csv.GetNextCell());
+            mLoad.mPos.y = atn::atof(csv.GetNextCell());
+            mLoad.mPos.z = atn::atof(csv.GetNextCell());
         } else if (strcmp(cell, "LoadTgt") == 0) {
-            mUnk480.mTgt.x = atn::atof(csv.GetNextCell());
-            mUnk480.mTgt.y = atn::atof(csv.GetNextCell());
-            mUnk480.mTgt.z = atn::atof(csv.GetNextCell());
+            mLoad.mTgt.x = atn::atof(csv.GetNextCell());
+            mLoad.mTgt.y = atn::atof(csv.GetNextCell());
+            mLoad.mTgt.z = atn::atof(csv.GetNextCell());
         } else if (strcmp(cell, "LoadAng") == 0) {
-            mUnk480.mAng = atn::math::DegreeToRadian(atn::atof(csv.GetNextCell()));
+            mLoad.mAng = atn::math::DegreeToRadian(atn::atof(csv.GetNextCell()));
         } else if (strcmp(cell, "OptLerpRate") == 0) {
-            mUnk480.mLerpRate = atn::atof(csv.GetNextCell());
+            mLoad.mLerpRate = atn::atof(csv.GetNextCell());
         } else if (strcmp(cell, "Map") == 0) {
             const char* name = strtok(csv.GetNextCell(), "\n");
             sprintf(mUnk4A0, "data/map/%s", name);
@@ -1307,8 +1307,8 @@ void NewTitleTask::fn_80536CAC() {
             }
             sprintf(mUnk5A0, "/data/d2anime/%s", name);
         } else if (strcmp(cell, "DamageEff") == 0) {
-            mUnk410.mEnabled = strcmp(csv.GetNextCell(), "TRUE") == 0;
-            mUnk410.mZoom = atn::atof(csv.GetNextCell());
+            mDamageEff.mEnabled = strcmp(csv.GetNextCell(), "TRUE") == 0;
+            mDamageEff.mZoom = atn::atof(csv.GetNextCell());
         } else if (strcmp(cell, "Gimmick") == 0) {
             const char* name = csv.GetNextCell();
             if (strncmp(name, "gm", 2) == 0) {
@@ -1323,7 +1323,7 @@ void NewTitleTask::fn_80536CAC() {
             Unk2E4 area;
             area.mUnk00 = atn::atoi(csv.GetNextCell());
             area.mUnk04 = atn::atof(csv.GetNextCell());
-            mUnk2E4.push_back(area);
+            mMapArea.push_back(area);
         }
     } while (csv.NextLine());
     mUnk438.Release();

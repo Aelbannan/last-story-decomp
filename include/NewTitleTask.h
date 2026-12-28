@@ -145,9 +145,9 @@ public:
     atn::FadeColor* mUnk2C8;         // +0x2C8, 0x8053202C
     atn::FadeCapture* mUnk2CC;       // +0x2CC, 0x80532524
     std::vector<Unk2D0> mUnk2D0;     // +0x2D0
-    int mUnk2DC;                     // +0x2DC, changes between the areas of mUnk2E4
-    int mUnk2E0;                     // +0x2E0, area in mUnk2E4
-    std::vector<Unk2E4> mUnk2E4;     // +0x2E4
+    int mUnk2DC;                     // +0x2DC, changes between the areas of mMapArea
+    int mUnk2E0;                     // +0x2E0, area in mMapArea
+    std::vector<Unk2E4> mMapArea;    // +0x2E4
     float mUnk2F0;                   // +0x2F0, 0x805335A4
     float mUnk2F4;                   // +0x2F4, 0x805335C4
     float mUnk2F8;                   // +0x2F8, 0x805335E4
@@ -169,12 +169,12 @@ public:
     CameraParam mUnk3C8;             // +0x3C8, after the choice
     CameraParam* mUnk3E8;            // +0x3E8, one of the five
     atn::RenderConfig::Unk374 mUnk3EC;   // +0x3EC, effect for the logos
-    atn::RenderConfig::Unk374 mUnk410;   // +0x410, effect for the title; mZoom is "Damage Zoom" in the debug menu
+    atn::RenderConfig::Unk374 mDamageEff;  // +0x410, effect for the title; mZoom is "Damage Zoom" in the debug menu
     atn::RenderConfig::Unk374* mUnk434;  // +0x434, one of the two
     atn::LH_Binary mUnk438;          // +0x438, constructed at 0x8053216C
-    CameraParam mUnk440;             // +0x440, "Start" in title_param%02d.csv
-    CameraParam mUnk460;             // +0x460, "End"
-    CameraParam mUnk480;             // +0x480, "Load"
+    CameraParam mStart;              // +0x440, "Start" in title_param%02d.csv
+    CameraParam mEnd;                // +0x460, "End"
+    CameraParam mLoad;               // +0x480, "Load"
     char mUnk4A0[0x100];             // +0x4A0, file name of the map
     char mUnk5A0[0x100];             // +0x5A0, layout file name, 0x80532EB0
     atn::MotionSetRefHolder mUnk6A0; // +0x6A0, preload/title%02d.pk; the class is used for all .pk files

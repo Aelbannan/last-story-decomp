@@ -35,8 +35,8 @@ public:
     static Fireworks* SetTask(atn::Task* parent, int id, int no);  // 0x8041CD54
 
 private:
-    atn::EfpFile mUnkF4[6];                   // +0xF4
-    atn::static_string<32, char> mUnk13C[6];  // +0x13C
+    atn::EfpFile mEfp[6];                     // +0xF4
+    atn::static_string<32, char> mSe[6];      // +0x13C
     float mUnk1FC;                            // +0x1FC
     float mUnk200;                            // +0x200
     float mUnk204;                            // +0x204
@@ -50,7 +50,7 @@ private:
     int mUnk224;                              // +0x224, 300
     int mUnk228;                              // +0x228
     int mUnk22C;                              // +0x22C
-    Unk230 mUnk230[6];                        // +0x230
+    Unk230 mEfpLight[6];                      // +0x230
     atn::static_vector<Unk230, 8> mUnk278;    // +0x278
     atn::CoverageMap mLight;                  // +0x2DC
     unsigned char mUnk32C[4];                 // +0x32C, unknown

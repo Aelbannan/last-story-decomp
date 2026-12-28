@@ -209,7 +209,7 @@ bool Em308InvertCrab::Query() {
         mStatus.mUnk18 |= 0x4218;
         mStatus.mUnk18 |= 0x3800000;
         mUnk159C += rand() % 60;
-        mPointMove.mUnkA0 = 2;
+        mPointMove.mMovePointType = 2;
         atn::MindowsFolder* folder = mUnk15CC.CreateFolder("em308_ParmCrab");
         folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
         if (mUnk1438 != 0) {

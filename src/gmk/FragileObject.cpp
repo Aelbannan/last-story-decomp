@@ -43,12 +43,12 @@ FragileObject::FragileObject(atn::Task* parent, int id, int no)
       mUnk20C(0),
       mUnk210(0),
       mUnk288(0),
-      mUnk28C(8, 32),
-      mUnk65C(8, 32),
+      mModelAfter(8, 32),
+      mModelBefore(8, 32),
       mUnkA50(0),
       mUnkA54(0.01f),
       mUnkA58(0),
-      mUnkA5C(0),
+      mCrushParam(0),
       mUnkA60(0),
       mUnkA64(0.0f),
       mFlags(0) {
@@ -73,12 +73,12 @@ bool FragileObject::Query() {
         if (mTarget.mIsNoneActive != 0) {
             mUnk214.ClearFlags(1);
         }
-        ApplyLightMap(&mUnk65C);
-        ApplyLightMap(&mUnk28C);
-        if (mUnkAA4.size() != 0 && mUnk28C.mUnk0B0 < 0) {
-            mUnk28C.fn_80095D44(mUnk28C.GetNodeNoByName(mUnkAA4.c_str(), 0), -1);
+        ApplyLightMap(&mModelBefore);
+        ApplyLightMap(&mModelAfter);
+        if (mBoundCenterNode.size() != 0 && mModelAfter.mUnk0B0 < 0) {
+            mModelAfter.fn_80095D44(mModelAfter.GetNodeNoByName(mBoundCenterNode.c_str(), 0), -1);
             if (mId == 1010) {
-                mUnk28C.mUnk0AC = 10.0f;
+                mModelAfter.mUnk0AC = 10.0f;
             }
         }
         return true;
@@ -87,9 +87,9 @@ bool FragileObject::Query() {
 }
 
 inline void FragileObject::UpdateCollision() {
-    atn::Matrix3x4 matrix = mUnk65C.mUnk008.mMtx;
-    mUnkF4.SetMatrix(matrix);
-    mUnk17C.SetMatrix(matrix);
+    atn::Matrix3x4 matrix = mModelBefore.mUnk008.mMtx;
+    mCollisionBefore.SetMatrix(matrix);
+    mCollisionAfter.SetMatrix(matrix);
     atn::Sphere sphere;
     atn::Vector3 position = matrix.GetTranslation();
     sphere.mCenter = position + mTarget.mOffset.GetTransformed(atn::RotMatrixY(mRotation.y));
@@ -117,17 +117,17 @@ inline void FragileObject::LightMapBlend::Update() {
 }
 
 inline void FragileObject::UpdateGlow() {
-    for (unsigned int i = 0; i < mUnkA7C.size(); i++) {
-        mUnkA7C[i].fn_803F42C8(&mUnk65C);
+    for (unsigned int i = 0; i < mMatGlow.size(); i++) {
+        mMatGlow[i].fn_803F42C8(&mModelBefore);
     }
 }
 
 inline void FragileObject::UpdateAnime() {
-    for (unsigned int i = 0; i < mUnkA6C.size(); i++) {
-        mUnkA6C[i].fn_803EBE74(&mUnk28C);
+    for (unsigned int i = 0; i < mMatAlpha.size(); i++) {
+        mMatAlpha[i].fn_803EBE74(&mModelAfter);
     }
-    for (unsigned int i = 0; i < mUnkA74.size(); i++) {
-        mUnkA74[i].fn_803EC0F8(&mUnk28C);
+    for (unsigned int i = 0; i < mNodeVis.size(); i++) {
+        mNodeVis[i].fn_803EC0F8(&mModelAfter);
     }
 }
 
@@ -138,11 +138,11 @@ void FragileObject::Slot8() {
     }
     UpdateCollision();
     ScriptParam param(1);
-    if (mUnk58 == 1) {
+    if (mLocData == 1) {
         param.mState = 7;
-    } else if (mUnk58 == 2) {
+    } else if (mLocData == 2) {
         param.mState = 8;
-    } else if (mUnk58 == 3) {
+    } else if (mLocData == 3) {
         param.mState = 6;
     }
     ScriptTrigger(&param);
@@ -172,28 +172,28 @@ void FragileObject::LoopExecute() {
     mUnkA84.Update();
     mUnkA94.Update();
     if (mState == 1 || mState == 8) {
-        if (mUnk65C.GetMotion(2) != 0 && GetCurrentModel() != 0) {
+        if (mModelBefore.GetMotion(2) != 0 && GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }
         UpdateGlow();
     } else if (mState == 3) {
-        if (mUnk65C.GetMotion(1) != 0 && GetCurrentModel() != 0) {
+        if (mModelBefore.GetMotion(1) != 0 && GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }
         UpdateGlow();
         if ((mFlags & FLAG_NO_AUTO_CRUSH) != FLAG_NO_AUTO_CRUSH) {
             mUnkA60++;
-            if (mUnkA60 >= mUnkA5C) {
+            if (mUnkA60 >= mCrushParam) {
                 ScriptParam param(4);
                 ScriptTrigger(&param);
             }
         }
     } else if (4 <= mState && mState < 6) {
-        float frame = mUnk28C.GetMotionFrame(0);
-        if ((mUnkF4.GetFlags() & 1) == 1 && mUnk204 < frame) {
-            mUnkF4.ClearFlags(1);
+        float frame = mModelAfter.GetMotionFrame(0);
+        if ((mCollisionBefore.GetFlags() & 1) == 1 && mUnk204 < frame) {
+            mCollisionBefore.ClearFlags(1);
             mState = 5;
-            atn::Vector3 position = mUnk65C.mUnk008.mMtx.GetTranslation();
+            atn::Vector3 position = mModelBefore.mUnk008.mMtx.GetTranslation();
             position.y += 15.0f;
             if (BattleTask::instance_ != 0 && mUnkA50 > 0) {
                 CharaTask* attacker = 0;
@@ -207,10 +207,10 @@ void FragileObject::LoopExecute() {
                 BattleTask::instance_->fn_8013A19C(0);
             }
         }
-        if ((mUnk17C.GetFlags() & 1) != 1 && mUnk208 < frame) {
-            mUnk17C.SetFlag(1, mUnk210);
+        if ((mCollisionAfter.GetFlags() & 1) != 1 && mUnk208 < frame) {
+            mCollisionAfter.SetFlag(1, mUnk210);
         }
-        if (frame >= mUnk28C.GetMotionEndFrame(0)) {
+        if (frame >= mModelAfter.GetMotionEndFrame(0)) {
             mState = 6;
             if ((mFlags & FLAG_AUTO_DRAW_OFF) == FLAG_AUTO_DRAW_OFF) {
                 mUnkA64 = 150.0f;
@@ -225,7 +225,7 @@ void FragileObject::LoopExecute() {
         if ((mFlags & FLAG_AUTO_DRAW_OFF) == FLAG_AUTO_DRAW_OFF) {
             if (mUnkA64 > 0.0f) {
                 mUnkA64 -= 1.0f;
-            } else if (mUnk28C.mUnk20F_40 == 0 && mVisible != 0) {
+            } else if (mModelAfter.mUnk20F_40 == 0 && mVisible != 0) {
                 mVisible = 0;
             }
         }
@@ -233,7 +233,7 @@ void FragileObject::LoopExecute() {
 }
 
 void FragileObject::Draw() {
-    if (mState != 7 && Config::instance_->mUnk018 != 0) {
+    if (mState != 7 && Config::instance_->mDrawMap != 0) {
         if (GetCurrentModel() != 0) {
             DrawModel(GetCurrentModel());
         }
@@ -241,13 +241,13 @@ void FragileObject::Draw() {
 }
 
 bool FragileObject::Slot5() {
-    if (mUnk28C.IsLoading() || mUnk65C.IsLoading()) {
+    if (mModelAfter.IsLoading() || mModelBefore.IsLoading()) {
         return true;
     }
-    if (mUnkA44.IsLoading() || mUnkA2C.IsLoading() || mUnkA38.IsLoading()) {
+    if (mEfpWait.IsLoading() || mEfp.IsLoading() || mEfpBefore.IsLoading()) {
         return true;
     }
-    if (mUnkF4.IsLoading() || mUnk17C.IsLoading()) {
+    if (mCollisionBefore.IsLoading() || mCollisionAfter.IsLoading()) {
         return true;
     }
     return false;
@@ -265,40 +265,40 @@ void FragileObject::Slot6() {
         }
         char name[256];
         if (strcmp(token, "MODEL_BEFORE") == 0) {
-            mUnk65C.LoadRequest(csv.GetNextCell(), 0);
-            ReadModelAttributes(&mUnk65C, &csv);
+            mModelBefore.LoadRequest(csv.GetNextCell(), 0);
+            ReadModelAttributes(&mModelBefore, &csv);
         } else if (strcmp(token, "MODEL_LOD_BEFORE") == 0) {
             strcpy(name, csv.GetNextCell());
-            mUnk65C.AddLod(name, 0, atn::atof(csv.GetNextCell()));
+            mModelBefore.AddLod(name, 0, atn::atof(csv.GetNextCell()));
         } else if (strcmp(token, "MODEL_AFTER") == 0) {
-            mUnk28C.LoadRequest(csv.GetNextCell(), 0);
-            ReadModelAttributes(&mUnk28C, &csv);
+            mModelAfter.LoadRequest(csv.GetNextCell(), 0);
+            ReadModelAttributes(&mModelAfter, &csv);
         } else if (strcmp(token, "MODEL_LOD_AFTER") == 0) {
             strcpy(name, csv.GetNextCell());
-            mUnk28C.AddLod(name, 0, atn::atof(csv.GetNextCell()));
+            mModelAfter.AddLod(name, 0, atn::atof(csv.GetNextCell()));
         } else if (strcmp(token, "MOTION") == 0) {
             strcpy(name, csv.GetNextCell());
-            mUnk28C.LoadMotion(db::GetMotionIdFromMotionName(csv.GetNextCell()), name);
+            mModelAfter.LoadMotion(db::GetMotionIdFromMotionName(csv.GetNextCell()), name);
         } else if (strcmp(token, "MOTION_BEFORE") == 0) {
             strcpy(name, csv.GetNextCell());
-            mUnk65C.LoadMotion(db::GetMotionIdFromMotionName(csv.GetNextCell()), name);
+            mModelBefore.LoadMotion(db::GetMotionIdFromMotionName(csv.GetNextCell()), name);
         } else if (strcmp(token, "MOTION_WAIT") == 0) {
             strcpy(name, csv.GetNextCell());
-            mUnk65C.LoadMotion(db::GetMotionIdFromMotionName(csv.GetNextCell()), name);
+            mModelBefore.LoadMotion(db::GetMotionIdFromMotionName(csv.GetNextCell()), name);
         } else if (strcmp(token, "COLLISION_BEFORE") == 0) {
             mUnk204 = atn::atof(csv.GetNextCell());
-            mUnkF4.LoadRequest(csv.GetNextCell());
+            mCollisionBefore.LoadRequest(csv.GetNextCell());
             mUnk20C = 1;
         } else if (strcmp(token, "COLLISION_AFTER") == 0) {
             mUnk208 = atn::atof(csv.GetNextCell());
-            mUnk17C.LoadRequest(csv.GetNextCell());
+            mCollisionAfter.LoadRequest(csv.GetNextCell());
             mUnk210 = 1;
         } else if (strcmp(token, "EFP") == 0) {
-            mUnkA2C.LoadRequest(csv.GetNextCell());
+            mEfp.LoadRequest(csv.GetNextCell());
         } else if (strcmp(token, "EFP_BEFORE") == 0) {
-            mUnkA38.LoadRequest(csv.GetNextCell());
+            mEfpBefore.LoadRequest(csv.GetNextCell());
         } else if (strcmp(token, "EFP_WAIT") == 0) {
-            mUnkA44.LoadRequest(csv.GetNextCell());
+            mEfpWait.LoadRequest(csv.GetNextCell());
         } else if (strcmp(token, "TARGET_COLLISION") == 0) {
             mTarget.mOffset.x = atn::atof(csv.GetNextCell());
             mTarget.mOffset.y = atn::atof(csv.GetNextCell());
@@ -310,7 +310,7 @@ void FragileObject::Slot6() {
             mUnk214.Set(mTarget.mOffset, mTarget.mSize);
             mUnk288 = 1;
         } else if (strcmp(token, "BOUND_CENTER_NODE") == 0) {
-            mUnkAA4 = csv.GetNextCell();
+            mBoundCenterNode = csv.GetNextCell();
         } else if (strcmp(token, "MATALPHA") == 0) {
             alphaNum++;
         } else if (strcmp(token, "NODEVIS") == 0) {
@@ -319,9 +319,9 @@ void FragileObject::Slot6() {
             glowNum++;
         }
     } while (csv.NextLine());
-    mUnkA6C.Create(alphaNum, MEMORY_TAG_1, "");
-    mUnkA74.Create(visibleNum, MEMORY_TAG_1, "");
-    mUnkA7C.Create(glowNum, MEMORY_TAG_1, "");
+    mMatAlpha.Create(alphaNum, MEMORY_TAG_1, "");
+    mNodeVis.Create(visibleNum, MEMORY_TAG_1, "");
+    mMatGlow.Create(glowNum, MEMORY_TAG_1, "");
 }
 
 inline void MaterialGlowRow::Load(atn::CsvTab* csv, atn::Model* model) {
@@ -356,7 +356,7 @@ void FragileObject::Slot7() {
                 mUnkA58 = 1;
             }
         } else if (strcmp(token, "CRUSH_PARAM") == 0) {
-            mUnkA5C = atoi(csv.GetNextCell());
+            mCrushParam = atoi(csv.GetNextCell());
             csv.GetNextCell();
             csv.GetNextCell();
             while (strlen(csv.GetNextCell()) != 0) {
@@ -370,18 +370,18 @@ void FragileObject::Slot7() {
                 }
             }
         } else if (strcmp(token, "MATALPHA") == 0) {
-            mUnkA6C[alphaNo].fn_803EBC44(&csv, &mUnk28C);
+            mMatAlpha[alphaNo].fn_803EBC44(&csv, &mModelAfter);
             alphaNo++;
         } else if (strcmp(token, "NODEVIS") == 0) {
-            mUnkA74[visibleNo].fn_803EC0A4(&csv, &mUnk28C);
+            mNodeVis[visibleNo].fn_803EC0A4(&csv, &mModelAfter);
             visibleNo++;
         } else if (strcmp(token, "MATGLOW") == 0) {
-            mUnkA7C[glowNo].Load(&csv, &mUnk65C);
+            mMatGlow[glowNo].Load(&csv, &mModelBefore);
             glowNo++;
         } else if (strcmp(token, "LIGHTMAP_BLEND") == 0) {
             int duration = atoi(csv.GetNextCell());
-            mUnkA84.Set(&mUnk28C, duration);
-            mUnkA94.Set(&mUnk65C, duration);
+            mUnkA84.Set(&mModelAfter, duration);
+            mUnkA94.Set(&mModelBefore, duration);
         } else if (strcmp(token, "IF") == 0) {
             int mapType;
             int mapNo;
@@ -424,26 +424,26 @@ int FragileObject::ScriptTrigger(ScriptParam* param) {
     case 1:
     case 8:
         mState = param->mState;
-        if (mUnk65C.GetMotion(2) != 0) {
-            mUnk65C.SetMotion(0, 2, 1.0f, 1, 1, 0.1f, 1);
-            UpdateMotion(&mUnk65C);
-            Update(mUnk65C, 1);
-        } else if (mUnk65C.GetMotion(1) != 0) {
-            mUnk65C.SetMotion(0, 1, 1.0f, 1, 1, 0.1f, 1);
-            UpdateMotion(&mUnk65C);
-            Update(mUnk65C, 1);
+        if (mModelBefore.GetMotion(2) != 0) {
+            mModelBefore.SetMotion(0, 2, 1.0f, 1, 1, 0.1f, 1);
+            UpdateMotion(&mModelBefore);
+            Update(mModelBefore, 1);
+        } else if (mModelBefore.GetMotion(1) != 0) {
+            mModelBefore.SetMotion(0, 1, 1.0f, 1, 1, 0.1f, 1);
+            UpdateMotion(&mModelBefore);
+            Update(mModelBefore, 1);
         }
-        mUnk28C.SetMotion(0, 0, 1.0f, (mFlags & FLAG_LOOP_CRUSH) != 0, 1, 0.1f, 1);
-        UpdateMotion(&mUnk28C);
-        Update(mUnk28C, 1);
-        mUnk28C.SetMotionFrame(0, 0.0f);
-        mUnkF4.SetFlag(1, mUnk20C);
-        mUnk17C.ClearFlags(1);
+        mModelAfter.SetMotion(0, 0, 1.0f, (mFlags & FLAG_LOOP_CRUSH) != 0, 1, 0.1f, 1);
+        UpdateMotion(&mModelAfter);
+        Update(mModelAfter, 1);
+        mModelAfter.SetMotionFrame(0, 0.0f);
+        mCollisionBefore.SetFlag(1, mUnk20C);
+        mCollisionAfter.ClearFlags(1);
         mUnk214.SetFlag(1, mUnk288 != 0 && mTarget.mIsNoneActive == 0);
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
-        if (mUnkA44.mField00 != 0) {
+        if (mEfpWait.mField00 != 0) {
             atn::eff::nbEffGroup(this, 0);
-            atn::EffectManager::instance_->PlayEfp(mUnkA44, &mUnk65C, 1.0f);
+            atn::EffectManager::instance_->PlayEfp(mEfpWait, &mModelBefore, 1.0f);
         }
         if (mVisible == 0) {
             mVisible = 1;
@@ -457,11 +457,11 @@ int FragileObject::ScriptTrigger(ScriptParam* param) {
         if (GetCurrentModel() != 0) {
             Update(*GetCurrentModel(), 1);
         }
-        mUnk65C.SetMotion(0, 1, 0.0f, 1, 0, 0.1f, 1);
+        mModelBefore.SetMotion(0, 1, 0.0f, 1, 0, 0.1f, 1);
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
-        if (mUnkA38.mField00 != 0) {
+        if (mEfpBefore.mField00 != 0) {
             atn::eff::nbEffGroup(this, 0);
-            atn::EffectManager::instance_->PlayEfp(mUnkA38, &mUnk65C, 1.0f);
+            atn::EffectManager::instance_->PlayEfp(mEfpBefore, &mModelBefore, 1.0f);
         }
         break;
     case 4:
@@ -472,11 +472,11 @@ int FragileObject::ScriptTrigger(ScriptParam* param) {
         if (GetCurrentModel() != 0) {
             Update(*GetCurrentModel(), 1);
         }
-        mUnk28C.SetMotion(0, 0, 1.0f, (mFlags & FLAG_LOOP_CRUSH) != 0, 1, 0.1f, 1);
+        mModelAfter.SetMotion(0, 0, 1.0f, (mFlags & FLAG_LOOP_CRUSH) != 0, 1, 0.1f, 1);
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
-        if (mUnkA2C.mField00 != 0) {
+        if (mEfp.mField00 != 0) {
             atn::eff::nbEffGroup(this, 0);
-            atn::EffectManager::instance_->PlayEfp(mUnkA2C, &mUnk28C, 1.0f);
+            atn::EffectManager::instance_->PlayEfp(mEfp, &mModelAfter, 1.0f);
         }
         break;
     case 5:
@@ -484,10 +484,10 @@ int FragileObject::ScriptTrigger(ScriptParam* param) {
     case 7:
         mState = param->mState;
         mUnk214.ClearFlags(1);
-        mUnkF4.ClearFlags(1);
-        mUnk17C.SetFlag(1, mState != 7 ? mUnk210 : 0);
-        mUnk28C.SetMotion(0, 0, 1.0f, (mFlags & FLAG_LOOP_CRUSH) != 0, 0, 0.1f, 1);
-        mUnk28C.SetMotionFrame(0, mUnk28C.GetMotionEndFrame(0));
+        mCollisionBefore.ClearFlags(1);
+        mCollisionAfter.SetFlag(1, mState != 7 ? mUnk210 : 0);
+        mModelAfter.SetMotion(0, 0, 1.0f, (mFlags & FLAG_LOOP_CRUSH) != 0, 0, 0.1f, 1);
+        mModelAfter.SetMotionFrame(0, mModelAfter.GetMotionEndFrame(0));
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }
@@ -633,10 +633,10 @@ void MaterialGlowRow::fn_803F42C8(atn::Model* model) {
 }
 
 void FragileObject::Slot13(atn::Scene* scene) {
-    mUnk28C.SetAttribute(atn::ModelBase::ATTRIBUTE_10000);
-    mUnk28C.mScene = scene;
-    mUnk65C.SetAttribute(atn::ModelBase::ATTRIBUTE_10000);
-    mUnk65C.mScene = scene;
+    mModelAfter.SetAttribute(atn::ModelBase::ATTRIBUTE_10000);
+    mModelAfter.mScene = scene;
+    mModelBefore.SetAttribute(atn::ModelBase::ATTRIBUTE_10000);
+    mModelBefore.mScene = scene;
 }
 
 atn::Model* FragileObject::GetCurrentModel() {
@@ -644,9 +644,9 @@ atn::Model* FragileObject::GetCurrentModel() {
         return 0;
     }
     if (IsBroken(mState)) {
-        return &mUnk28C;
+        return &mModelAfter;
     }
-    return &mUnk65C;
+    return &mModelBefore;
 }
 
 int FragileObject::Slot21() const {

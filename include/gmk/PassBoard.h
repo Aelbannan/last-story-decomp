@@ -53,8 +53,8 @@ private:
     atn::Vector3 mUnk854;      // +0x854
     int mUnk860;               // +0x860
     Unk864 mUnk864[5];         // +0x864
-    char mUnk88C[2][64];       // +0x88C, material names
-    float mUnk90C[5];          // +0x90C
+    char mMaterialName[2][64];  // +0x88C, material names
+    float mDistance[5];        // +0x90C
     float mUnk920;             // +0x920
     unsigned char mUnk924[4];  // +0x924, unknown
 };

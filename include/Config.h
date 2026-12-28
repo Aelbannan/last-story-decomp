@@ -373,7 +373,7 @@ public:
     int mDrawColliWire;               // +0x00C
     int mDrawColliAttrColor;          // +0x010
     int mDrawBirdViewColli;           // +0x014
-    int mUnk018;                      // +0x018, "DrawMap": gimmicks draw their models while it is set
+    int mDrawMap;                     // +0x018, "DrawMap": gimmicks draw their models while it is set
     int mDrawMapBounds;               // +0x01C
     int mDrawChara;                   // +0x020
     int mUnk024;                      // +0x024
@@ -396,7 +396,7 @@ public:
     int mUnk068;                      // +0x068
     int mUnk06C;                      // +0x06C
     int mLogMessageLimitLevel;        // +0x070
-    int mUnk074;                      // +0x074, "DrawGimmickName": gimmicks print their debug name while it is set
+    int mDrawGimmickName;             // +0x074, "DrawGimmickName": gimmicks print their debug name while it is set
     int mPauseScriptExecute;          // +0x078
     int mUnk07C;                      // +0x07C
     int mUnk080;                      // +0x080
@@ -429,7 +429,7 @@ public:
     int mDrawHateAttInfo;             // +0x168
     int mAutoTensionSkillFriend;      // +0x16C
     int mDropItemType;                // +0x170
-    int mUnk174;                      // +0x174, "VoiceLimitLevel": 0x805602B0 changes a volume while it is 3 or more
+    int mVoiceLimitLevel;             // +0x174, "VoiceLimitLevel": 0x805602B0 changes a volume while it is 3 or more
     int mPreloadEventVoice;           // +0x178
     int mPreloadEventMA;              // +0x17C
     int mProcessSuccessiveEvent;      // +0x180

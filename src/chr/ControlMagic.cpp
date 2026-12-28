@@ -420,7 +420,7 @@ int ControlMagic::VFunc01() {
         if (skill->mId == 1730) {
             if (GameTask::instance_->GetGlobalFlag(909) > 0) {
                 GameTask::instance_->SetGlobalFlag(910, 1, 0);
-                mOwner->mStatus.mUnk228 = 0.0f;
+                mOwner->mStatus.mTension = 0.0f;
             }
             if (lbl_8087EE68 != 0 && lbl_8087EE68->FindTarget(mOwner, skill) != 0) {
                 lbl_8087EE68->RemoveTarget(mOwner, skill);
@@ -548,7 +548,7 @@ int ControlMagic::VFunc01() {
                                                           atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
                     BattleTask::instance_->PlayExplodeSe(skill->mUnkB0, mOwner->GetPosition(), 1.0f);
                 }
-                player->mStatus.mUnk08 = player->mStatus.mUnkE8.mUnk88;
+                player->mStatus.mMP = player->mStatus.mUnkE8.mUnk88;
             } else {
                 Battle::ApplyResult result;
                 if (!mUnk1E) {
@@ -615,7 +615,7 @@ int ControlMagic::VFunc01() {
             owner->mStatus.AddTension(BattleTask::instance_->fn_8010CCD8(owner));
         }
         if (IsSkillUnkAC_40000(skill)) {
-            mOwner->mStatus.mUnk228 = 0.0f;
+            mOwner->mStatus.mTension = 0.0f;
             if (lbl_8087EE68 != 0 && lbl_8087EE68->FindTarget(mOwner, skill) != 0) {
                 lbl_8087EE68->RemoveTarget(mOwner, skill);
             }
@@ -633,7 +633,7 @@ int ControlMagic::VFunc01() {
             mUnk1C = true;
             result = 1;
             if (mOwner->mSkill != 0 && mOwner->mSkill->mId == 6042) {
-                mOwner->mStatus.mUnk228 = 0.0f;
+                mOwner->mStatus.mTension = 0.0f;
             }
         }
     }

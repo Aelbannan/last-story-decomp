@@ -122,7 +122,7 @@ public:
     atn::Vector3 mUnk1684;                                 // +0x1684, position after the warp
     float mUnk1690;                                        // +0x1690, rotation after the warp
     atn::Vector3 mUnk1694;                                 // +0x1694, destination of the high jump attack
-    Em101LittleZesya* mUnk16A0;                            // +0x16A0, "LittleID"
+    Em101LittleZesya* mLittle;                             // +0x16A0, "LittleID"
     int mUnk16A4;                                          // +0x16A4, frames since the start
     int mUnk16A8;                                          // +0x16A8, frames until the actions are stopped
     int mUnk16AC;                                          // +0x16AC, 0x80255A38

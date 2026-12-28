@@ -36,10 +36,10 @@ private:
 
     atn::Model mModel;               // +0xF4
     atn::ColliObject mColli;         // +0x4C4
-    atn::ColliObject mUnk54C[2];     // +0x54C
+    atn::ColliObject mColliAfter[2];  // +0x54C
     const gs::GimmickPoint* mPoint;  // +0x65C
-    atn::EfpFile mUnk660;            // +0x660
-    atn::EfpFile mUnk66C[2];         // +0x66C
+    atn::EfpFile mEfp;               // +0x660
+    atn::EfpFile mOpenEfp[2];        // +0x66C
     atn::SoundHandle mUnk684;        // +0x684
     int mUnk688;                     // +0x688
     int mUnk68C;                     // +0x68C

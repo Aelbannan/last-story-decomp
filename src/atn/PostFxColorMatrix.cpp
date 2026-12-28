@@ -53,9 +53,9 @@ void PostFxColorMatrix::fn_800AA8DC() {
         mCurrent.mRow[i] = mStart.mRow[i] * (1.0f - rate) + mTarget.mRow[i] * rate;
     }
 
-    if (RenderConfig::instance_->mColorMatrix.mUnk48) {
-        float gray = SmoothStep(MAX(0.0f, MIN(1.0f, RenderConfig::instance_->mColorMatrix.mUnk4C)));
-        float scale = MAX(1.0f, RenderConfig::instance_->mColorMatrix.mUnk4C);
+    if (RenderConfig::instance_->mColorMatrix.mMonoEnable) {
+        float gray = SmoothStep(MAX(0.0f, MIN(1.0f, RenderConfig::instance_->mColorMatrix.mMonoRate)));
+        float scale = MAX(1.0f, RenderConfig::instance_->mColorMatrix.mMonoRate);
         float luminance[4] = {0.298912f * scale, 0.586611f * scale, 0.114478f * scale};
         for (int i = 0; i < 4; i++) {
             Vector4 row(luminance[i], luminance[i], luminance[i], luminance[i]);

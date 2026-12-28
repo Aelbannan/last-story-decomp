@@ -110,7 +110,7 @@ TeamAIManager::~TeamAIManager() {
 }
 
 TeamAIManager::TeamAIManager(atn::Task* parent)
-    : atn::Task(parent), mUnk60(0), mDebugMode(0), mUnk6C(0) {
+    : atn::Task(parent), mUnk60(0), mDebugMode(0), mIndex(0) {
     mUnk8087FA04 = 0;
     mMindows.CreateFolder("TeamAI")->AddBool("DebugMode", &mDebugMode, 0, 0);
 }
@@ -154,8 +154,9 @@ void TeamAIManager::fn_805B3658() {
 }
 
 TeamAI::TeamAI()
-    : mUnk218(0), mUnk23C(0), mSide(0xFF), mUnk23E(0), mUnk23F(0), mUnk240(0), mUnk241(0), mUnk243(0), mUnk244(0),
-      mUnk245(2), mUnk248(0), mUnk24C(0) {}
+    : mUnk218(0), mUnk23C(0), mSide(0xFF), mUnk23E(0), mAIType(0), mBattleMode(0), mAreaID(0), mTargetMode(0),
+      mTargetType(0),
+      mUnk245(2), mState(0), mMemberNum(0) {}
 
 void TeamAIManager::LoopExecute() {
     for (TeamNode* team = mRoot.mUnk04; team != 0; team = team->mNext) {
@@ -181,13 +182,13 @@ void TeamAIManager::fn_805B38B8(const gs::ScriptCommand* command) {
     cmd.mData.mMove.mSelect = com->mSelect;
     switch (com->mPointType) {
     case 0:
-        cmd.mData.mMove.mMovePoints = FindGroupById(GameTask::instance_->mUnk10D8->mUnk158, com->mGroupId);
+        cmd.mData.mMove.mMovePoints = FindGroupById(GameTask::instance_->mUnk10D8->mMovePointGroupList, com->mGroupId);
         break;
     case 1:
-        cmd.mData.mMove.mHidePoints = FindGroupById(GameTask::instance_->mUnk10D8->mUnk160, com->mGroupId);
+        cmd.mData.mMove.mHidePoints = FindGroupById(GameTask::instance_->mUnk10D8->mHidePointGroupList, com->mGroupId);
         break;
     case 2:
-        cmd.mData.mMove.mWarpPoints = FindGroupById(GameTask::instance_->mUnk10D8->mUnk168, com->mGroupId);
+        cmd.mData.mMove.mWarpPoints = FindGroupById(GameTask::instance_->mUnk10D8->mWarpPointGroupList, com->mGroupId);
         break;
     }
     team->fn_805AEA74(cmd);
@@ -207,13 +208,13 @@ void TeamAIManager::fn_805B3A6C(const gs::ScriptCommand* command) {
     cmd.mData.mMove.mSelect = com->mSelect;
     switch (com->mPointType) {
     case 0:
-        cmd.mData.mMove.mMovePoints = FindGroupById(GameTask::instance_->mUnk10D8->mUnk158, com->mGroupId);
+        cmd.mData.mMove.mMovePoints = FindGroupById(GameTask::instance_->mUnk10D8->mMovePointGroupList, com->mGroupId);
         break;
     case 1:
-        cmd.mData.mMove.mHidePoints = FindGroupById(GameTask::instance_->mUnk10D8->mUnk160, com->mGroupId);
+        cmd.mData.mMove.mHidePoints = FindGroupById(GameTask::instance_->mUnk10D8->mHidePointGroupList, com->mGroupId);
         break;
     case 2:
-        cmd.mData.mMove.mWarpPoints = FindGroupById(GameTask::instance_->mUnk10D8->mUnk168, com->mGroupId);
+        cmd.mData.mMove.mWarpPoints = FindGroupById(GameTask::instance_->mUnk10D8->mWarpPointGroupList, com->mGroupId);
         break;
     }
     team->fn_805AEA74(cmd);
@@ -267,7 +268,7 @@ void TeamAIManager::fn_805B3E68(const gs::ScriptCommand* command) {
         return;
     }
     team->fn_805AEAC4();
-    for (int i = 0; i < team->mUnk24C; i++) {
+    for (int i = 0; i < team->mMemberNum; i++) {
         team->mUnk250[i]->mAIData.mUnkD4 = team;
     }
 }
@@ -329,14 +330,14 @@ void TeamAIManager::fn_805B40F8(const gs::ScriptCommand* command) {
 void TeamAIManager::Draw() {
     if (mDebugMode != 0) {
         if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_2)) {
-            mUnk6C--;
-            if (mUnk6C < 0) {
-                mUnk6C = mTeams.size() - 1;
+            mIndex--;
+            if (mIndex < 0) {
+                mIndex = mTeams.size() - 1;
             }
         } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_3)) {
-            mUnk6C++;
-            if (mUnk6C >= (int)mTeams.size()) {
-                mUnk6C = 0;
+            mIndex++;
+            if (mIndex >= (int)mTeams.size()) {
+                mIndex = 0;
             }
         }
     }
@@ -362,14 +363,14 @@ void TeamAIManager::Draw() {
     float col2 = x + w * 0.5f + 5.0f;
     float val1 = x + 82.0f;
     float val2 = x + w * 0.5f + 82.0f;
-    TeamAI* team = &mTeams[mUnk6C];
+    TeamAI* team = &mTeams[mIndex];
     char buf[256];
 
     draw->DrawFont(col1, curY, z, fontSize, fontSize, "[Team]", 0xFFFFFFFF, true, 1, 0.0f, false);
 
     curY += lineH;
     draw->DrawFont(col1, curY, z, fontSize, fontSize, "Index", 0xD0FFFFAA, true, 1, 0.0f, false);
-    sprintf(buf, "%d", mUnk6C);
+    sprintf(buf, "%d", mIndex);
     draw->DrawFont(val1, curY, z, fontSize, fontSize, buf, 0xD0FFFFFF, true, 1, 0.0f, false);
 
     curY += lineH;
@@ -387,38 +388,38 @@ void TeamAIManager::Draw() {
 
     curY += lineH;
     draw->DrawFont(col1, curY, z, fontSize, fontSize, "State", 0xD0FFFFAA, true, 1, 0.0f, false);
-    sprintf(buf, "%s", sUnk80763CD8[team->mUnk248]);
+    sprintf(buf, "%s", sUnk80763CD8[team->mState]);
     draw->DrawFont(val1, curY, z, fontSize, fontSize, buf, 0xD0FFFFFF, true, 1, 0.0f, false);
 
     curY += lineH;
     draw->DrawFont(col1, curY, z, fontSize, fontSize, "AIType", 0xD0FFFFAA, true, 1, 0.0f, false);
-    sprintf(buf, "%d", team->mUnk23F);
+    sprintf(buf, "%d", team->mAIType);
     draw->DrawFont(val1, curY, z, fontSize, fontSize, buf, 0xD0FFFFFF, true, 1, 0.0f, false);
 
     curY += lineH;
     draw->DrawFont(col1, curY, z, fontSize, fontSize, "MemberNum", 0xD0FFFFAA, true, 1, 0.0f, false);
-    sprintf(buf, "%d", team->mUnk24C);
+    sprintf(buf, "%d", team->mMemberNum);
     draw->DrawFont(val1, curY, z, fontSize, fontSize, buf, 0xD0FFFFFF, true, 1, 0.0f, false);
 
     curY += lineH;
     draw->DrawFont(col1, curY, z, fontSize, fontSize, "BattleMode", 0xD0FFFFAA, true, 1, 0.0f, false);
-    sprintf(buf, "%d", team->mUnk240);
+    sprintf(buf, "%d", team->mBattleMode);
     draw->DrawFont(val1, curY, z, fontSize, fontSize, buf, 0xD0FFFFFF, true, 1, 0.0f, false);
     draw->DrawFont(col2, curY, z, fontSize, fontSize, "AreaID", 0xD0FFFFAA, true, 1, 0.0f, false);
-    sprintf(buf, "%d", team->mUnk241);
+    sprintf(buf, "%d", team->mAreaID);
     draw->DrawFont(val2, curY, z, fontSize, fontSize, buf, 0xD0FFFFFF, true, 1, 0.0f, false);
 
     curY += lineH;
     draw->DrawFont(col1, curY, z, fontSize, fontSize, "TgtCtrlMode", 0xD0FFFFAA, true, 1, 0.0f, false);
-    sprintf(buf, "%d", *team->mUnk350.GetLast());
+    sprintf(buf, "%d", *team->mTgtCtrlMode.GetLast());
     draw->DrawFont(val1, curY, z, fontSize, fontSize, buf, 0xD0FFFFFF, true, 1, 0.0f, false);
 
     curY += lineH;
     draw->DrawFont(col1, curY, z, fontSize, fontSize, "TargetMode", 0xD0FFFFAA, true, 1, 0.0f, false);
-    sprintf(buf, "%d", team->mUnk243);
+    sprintf(buf, "%d", team->mTargetMode);
     draw->DrawFont(val1, curY, z, fontSize, fontSize, buf, 0xD0FFFFFF, true, 1, 0.0f, false);
     draw->DrawFont(col2, curY, z, fontSize, fontSize, "TargetType", 0xD0FFFFAA, true, 1, 0.0f, false);
-    sprintf(buf, "%d", team->mUnk244);
+    sprintf(buf, "%d", team->mTargetType);
     draw->DrawFont(val2, curY, z, fontSize, fontSize, buf, 0xD0FFFFFF, true, 1, 0.0f, false);
 
     curY += lineH;
@@ -439,7 +440,7 @@ void TeamAIManager::Draw() {
 
     float offsetY = 17.0f;
     CharaTask* const* members = team->mUnk250;
-    for (int i = 0; i < team->mUnk24C; i++) {
+    for (int i = 0; i < team->mMemberNum; i++) {
         CharaTask* chara = members[i];
         atn::Vector3 pos = chara->mPosition;
         pos.y += offsetY;
@@ -455,7 +456,7 @@ void TeamAIManager::Draw() {
             TeamAI* other = &mTeams[i];
             if (team->GetSide() != other->GetSide() && other->fn_805AE7B8() > 0) {
                 CharaTask* const* otherMembers = other->mUnk250;
-                for (int j = 0; j < other->mUnk24C; j++) {
+                for (int j = 0; j < other->mMemberNum; j++) {
                     atn::Vector3 pos = otherMembers[j]->mPosition;
                     pos.y += offsetY;
                     draw->DrawArrow(pos + atn::Vector3(0.0f, 15.0f, 0.0f), pos, 0.0f, 7.0f, 0xFFFF00FF);

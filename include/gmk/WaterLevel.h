@@ -66,7 +66,7 @@ private:
     float mUnk858;         // +0x858
     float mUnk85C;         // +0x85C
     atn::Vector3 mUnk860;  // +0x860
-    atn::EfpFile mUnk86C;  // +0x86C
+    atn::EfpFile mEfp;     // +0x86C
     int mUnk878;           // +0x878
     int mUnk87C;           // +0x87C, node number, -1
     atn::Vector3 mUnk880;  // +0x880

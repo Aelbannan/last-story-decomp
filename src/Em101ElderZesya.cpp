@@ -238,8 +238,8 @@ void Em101ElderZesya::fn_80256384() {
                 }
             } else if (strcmp(cell, "LittleID") == 0) {
                 EnemyManager* manager = EnemyManager::instance_;
-                mUnk16A0 = static_cast<Em101LittleZesya*>(manager->FindByField58(::atoi(csv.GetNextCell())));
-                mUnk16A0->mUnk1530 = this;
+                mLittle = static_cast<Em101LittleZesya*>(manager->FindByField58(::atoi(csv.GetNextCell())));
+                mLittle->mUnk1530 = this;
             } else if (strcmp(cell, "NormalAttackID") == 0) {
                 mNormalAttack = db::GetSkill(::atoi(csv.GetNextCell()));
             } else if (strcmp(cell, "HighJumpAttackID") == 0) {
@@ -273,12 +273,12 @@ void Em101ElderZesya::LoopExecute() {
             fn_8016DA4C();
             mColliCapsule.SetFlags(1);
             mUnk14D4 = 1;
-            mUnk16A0->fn_8025D6D0();
+            mLittle->fn_8025D6D0();
             mUnk14D8 = mPosition;
             mUnk14E4 = mRotation;
             return;
         }
-    } else if (mUnk16A8 == 0 && mUnk14D4 == 0 && mUnk16A0->IsUnk9()) {
+    } else if (mUnk16A8 == 0 && mUnk14D4 == 0 && mLittle->IsUnk9()) {
         mUnk16A8 = 20;
     }
     if (mAIData.mTarget == 0) {
@@ -374,7 +374,7 @@ void Em101ElderZesya::LoopExecute() {
             if (target != 0 && target->mType == 0 && target->mChara == this) {
                 BattleTask::instance_->fn_801028E4(player, this, 200000);
             } else {
-                BattleTask::instance_->fn_801028E4(player, mUnk16A0, 200000);
+                BattleTask::instance_->fn_801028E4(player, mLittle, 200000);
             }
         }
         mUnk14C8++;
@@ -384,7 +384,7 @@ void Em101ElderZesya::LoopExecute() {
             mActionMode = 6;
             mBossActPhase = 2;
             mUnk14C8 = mWaitFrame;
-            mUnk16A0->fn_8025D704();
+            mLittle->fn_8025D704();
             PlayerTask* player = PlayerManager::instance_->GetCharaTop();
             player->fn_80166A54();
             Battle::ApplyResult damage;
@@ -590,7 +590,7 @@ inline void Em101ElderZesya::StartHighJump() {
     reservation.mAction = 1;
     reservation.mPosition = mUnk1694;
     reservation.mFrame = 2;
-    mUnk16A0->fn_8025FE30(reservation);
+    mLittle->fn_8025FE30(reservation);
 }
 
 void Em101ElderZesya::fn_80258574() {
@@ -629,7 +629,7 @@ void Em101ElderZesya::fn_80258574() {
             mBossActPhase = 3;
             break;
     }
-    mUnk16A0->mUnk14EC = mBossActPhase;
+    mLittle->mUnk14EC = mBossActPhase;
 }
 
 void Em101ElderZesya::fn_80258A50() {
@@ -811,7 +811,7 @@ void Em101ElderZesya::Damaged(AttackInfo& info, int a) {
         }
     }
     if (info.mUnk64.mAmount > 0) {
-        BattleTask::instance_->fn_80102EAC(mUnk16A0, info.mAttacker, 100, -1);
+        BattleTask::instance_->fn_80102EAC(mLittle, info.mAttacker, 100, -1);
     }
     if (mCtrlMode == 6) {
         if (mUnk560 == 22 || mUnk560 == 23 || mUnk560 == 20) {

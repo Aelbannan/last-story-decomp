@@ -27,16 +27,16 @@ public:
     ~Scene();                                        // 0x800C1FB4
     Light* GetLight(int index);                      // 0x800C2448: first the lights of the file, then mLights
     const Light* GetLight(int index) const;          // 0x800C24B4: the same
-    void fn_800C289C(const char* texture);           // 0x800C289C: loads the texture of mUnk078, null removes it
+    void fn_800C289C(const char* texture);           // 0x800C289C: loads the texture of mCloudMap, null removes it
     void fn_800C2C20(const Plane2& plane);           // 0x800C2C20: sets the plane of the reflection
     int fn_800C2108();                               // 0x800C2108: is a file of the scene loading
     void fn_800C2274();                              // 0x800C2274: takes the ambient light from the file
     int fn_800C23E8() const;                         // 0x800C23E8: number of lights, those of the file included
     int fn_800C2418() const;                         // 0x800C2418: the same for the cameras
     Camera* fn_800C2520(int index);                  // 0x800C2520: first the cameras of the file, then mCameras
-    CoverageMap* fn_800C258C(const Sphere& sphere);  // 0x800C258C: mUnk0D0 if the center is over it, else 0
-    void fn_800C2634(int count);                     // 0x800C2634: makes room for the textures of an animated mUnk078
-    // 0x800C2B24: loads the texture of mUnk0D0, which covers the size around the center.
+    CoverageMap* fn_800C258C(const Sphere& sphere);  // 0x800C258C: mCoverageMap if the center is over it, else 0
+    void fn_800C2634(int count);                     // 0x800C2634: makes room for the textures of an animated mCloudMap
+    // 0x800C2B24: loads the texture of mCoverageMap, which covers the size around the center.
     void fn_800C2B24(const Vector2& center, const Vector2& size, const char* texture);
     const Matrix3x4& GetReflectMatrix() const { return mUnk124; }  // inlined in 0x8008E304, the name is descriptive
     void fn_800C2D88();                      // 0x800C2D88: draws the lights for the debug menu
@@ -46,20 +46,20 @@ public:
     void fn_800C2E30(MindowsFolder* folder);  // 0x800C2E30: adds the "Reflection" debug folder
     static void fn_800C2EE0(void* listener, void* value);  // 0x800C2EE0: the plane has been changed
 
-    // Replaces mUnk078; null puts it back. Inlined in 0x8041CF94, 0x803665D4 and 0x8049ED90.
+    // Replaces mCloudMap; null puts it back. Inlined in 0x8041CF94, 0x803665D4 and 0x8049ED90.
     void SetUnk074(CoverageMap* data) {
         mUnk074 = data;
         mUnk070 = mUnk074 != 0 || mUnk070 != 0;
     }
     // Inlined in 0x8049ECE8 and 0x8049248C.
     CoverageMap* GetUnk074() {
-        return mUnk070 != 0 ? (mUnk074 != 0 ? mUnk074 : &mUnk078) : 0;
+        return mUnk070 != 0 ? (mUnk074 != 0 ? mUnk074 : &mCloudMap) : 0;
     }
 
     // Inlined in 0x80495788.
     CoverageMap* GetUnk0D0() {
         if (mUnk0CC != 0) {
-            return &mUnk0D0;
+            return &mCoverageMap;
         }
         return 0;
     }
@@ -74,7 +74,7 @@ public:
 
     // Weak functions of Event::Manager, called by large functions.
     Color& GetAmbientLight() { return mAmbient; }  // 0x801856A4
-    Color& fn_801856AC() { return mUnk01C; }       // 0x801856AC
+    Color& fn_801856AC() { return mLightSurround; }       // 0x801856AC
     Color& fn_8047C778() { return mUnk02C; }       // 0x8047C778
     RenderConfig::Fog& GetFog() { return mFog; }                 // 0x8047C770
     RenderConfig::GodRay& GetGodRay() { return mGodRay; }      // 0x8047C780
@@ -83,7 +83,7 @@ public:
     RenderConfig::ShadowParam& GetShadow() { return mShadow; }      // 0x8047C7D4
     // The same for a const scene, inlined in 0x804A0F80.
     const Color& GetAmbientLight() const { return mAmbient; }
-    const Color& fn_801856AC() const { return mUnk01C; }
+    const Color& fn_801856AC() const { return mLightSurround; }
     const RenderConfig::Fog& GetFog() const { return mFog; }
     const RenderConfig::GodRay& GetGodRay() const { return mGodRay; }
     const RenderConfig::Haze& GetHaze() const { return mUnk1F8; }
@@ -119,20 +119,20 @@ public:
     LH_Scene mHandle;              // +0x000: the scene file; the constructor (0x800C1A1C) only sets the vtable of LH_Scene
     int mUnk008;                   // +0x008: 0, set once the ambient light has been read from the file
     Color mAmbient;                // +0x00C: "Ambient" in the debug menu (0x801856A4)
-    Color mUnk01C;                 // +0x01C: "LS" in the debug menu
+    Color mLightSurround;          // +0x01C: "LS" in the debug menu
     Color mUnk02C;                 // +0x02C: colour given to effects (0x80184188)
     RenderConfig::Fog mFog;        // +0x03C
     std::vector<Light> mLights;    // +0x058
     std::vector<Camera> mCameras;  // +0x064: the destructor destroys elements of 0x1F4 bytes
-    int mUnk070;                   // +0x070: 0, set while mUnk074 or mUnk078 is used
-    CoverageMap* mUnk074;          // +0x074: 0, used instead of mUnk078 if set
-    CoverageMap mUnk078;           // +0x078: shadow of the clouds, word CLOUDMAP of the map file
+    int mUnk070;                   // +0x070: 0, set while mUnk074 or mCloudMap is used
+    CoverageMap* mUnk074;          // +0x074: 0, used instead of mCloudMap if set
+    CoverageMap mCloudMap;         // +0x078: shadow of the clouds, word CLOUDMAP of the map file
     int mUnk0C8;                   // +0x0C8: -1; what the clouds are drawn on: 1 characters, 2 the background, 3 both
-    int mUnk0CC;                   // +0x0CC: 0, set while mUnk0D0 is used (0x800C2B24)
-    CoverageMap mUnk0D0;           // +0x0D0: "Coverage" in the debug menu, word COVERAGEMAP of the map file
+    int mUnk0CC;                   // +0x0CC: 0, set while mCoverageMap is used (0x800C2B24)
+    CoverageMap mCoverageMap;      // +0x0D0: "Coverage" in the debug menu, word COVERAGEMAP of the map file
     int mReflect;                  // +0x120: word REFLECT of the map file
     Matrix3x4 mUnk124;             // +0x124: matrix of the reflection (0x8008E304); mirrors the effects at the plane of the reflection (0x8022D5D4), copied as a matrix in 0x80532ABC
-    Plane2 mUnk154;                // +0x154: plane of the reflection; -distance * y is the height of water effects (0x80184188)
+    Plane2 mReflectPlane;          // +0x154: plane of the reflection; -distance * y is the height of water effects (0x80184188)
     Texture mUnk164;               // +0x164
     int mUnk194;                          // +0x194: unknown
     RenderConfig::GodRay mGodRay;         // +0x198

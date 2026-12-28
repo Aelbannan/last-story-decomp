@@ -43,7 +43,7 @@ int SoundHandle::IsStreamSound() const {
 }
 
 bool SoundHandle::IsPaused() const {
-    return mCore != 0 ? mCore->mUnkA0 != 0 : false;
+    return mCore != 0 ? mCore->mPaused != 0 : false;
 }
 
 int SoundHandle::IsLoading() {

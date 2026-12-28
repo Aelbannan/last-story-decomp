@@ -48,12 +48,12 @@ inline int Em101ElderZesyaSecond::CountNearPlayers(const atn::Vector3& position,
 }
 
 Em101ElderZesyaSecond::Em101ElderZesyaSecond(atn::Task* parent, const gs::NpcSetPoint* point)
-    : EnemyTask(parent, point->mCharaId), mUnk14CC(0), mUnk14D0(0), mUnk14D4(0), mUnk14D8(0), mUnk14DC(0), mUnk14E0(0),
+    : EnemyTask(parent, point->mCharaId), mCenterWarpPoint(0), mUnk14D0(0), mUnk14D4(0), mUnk14D8(0), mUnk14DC(0), mUnk14E0(0),
       mUnk1504(0), mUnk1554(0), mUnk15CC(1), mUnk15D0(1), mUnk15D4(0), mUnk15D8(0), mUnk15DC(0), mUnk15E4(0) {
     mUnk12A5_40 = 1;
-    mUnk14B8 = 0;
-    mUnk14BC = 1e16f;
-    mUnk14C0.clear();
+    mWarpCount = 0;
+    mWarpCountDist = 1e16f;
+    mWarpPoint.clear();
     Event::String path("database/chara/special/");
     Event::String name("db_em101_03_00.csv");
     atn::Csv csv(point->mUserData, strlen(point->mUserData));
@@ -75,8 +75,8 @@ Em101ElderZesyaSecond::Em101ElderZesyaSecond(atn::Task* parent, const gs::NpcSet
     mUnk155C.LoadRequest("ef_bs067a.efp");
     mUnk1568.LoadRequest("ef_bs067b.efp");
     mUnk1574.LoadRequest("ef_ui002b.efp");
-    mUnk121C.reset(new (MEMORY_TAG_1, "", "", 0) atn::EfpFile);
-    mUnk121C->LoadRequest("ef_bu013.efp");
+    mEfp.reset(new (MEMORY_TAG_1, "", "", 0) atn::EfpFile);
+    mEfp->LoadRequest("ef_bu013.efp");
     mSkillIds[0] = 1510;
     mSkillIds[1] = 1514;
     mUnk12AA_08 = 1;
@@ -94,20 +94,20 @@ bool Em101ElderZesyaSecond::Query() {
             do {
                 const char* cell = csv.GetNextCell();
                 if (strcmp(cell, "warp_count") == 0) {
-                    mUnk14B8 = atn::atoi(csv.GetNextCell());
+                    mWarpCount = atn::atoi(csv.GetNextCell());
                 } else if (strcmp(cell, "warp_count_dist") == 0) {
-                    mUnk14BC = atn::atof(csv.GetNextCell());
+                    mWarpCountDist = atn::atof(csv.GetNextCell());
                 } else if (strcmp(cell, "warp_point") == 0) {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
                         const gs::WarpPoint* point = GameTask::instance_->mUnk10D8->FindPoint(id);
                         if (point != 0) {
-                            mUnk14C0.push_back(point);
+                            mWarpPoint.push_back(point);
                         }
                     } while (id != 0);
                 } else if (strcmp(cell, "center_warp_point") == 0) {
-                    mUnk14CC = GameTask::instance_->mUnk10D8->FindPoint(::atoi(csv.GetNextCell()));
+                    mCenterWarpPoint = GameTask::instance_->mUnk10D8->FindPoint(::atoi(csv.GetNextCell()));
                 }
             } while (csv.NextLine());
         }
@@ -182,7 +182,7 @@ void Em101ElderZesyaSecond::LoopExecute() {
     }
     mUnk14D8++;
     if (mActionMode != 10 && mActionMode != 11) {
-        mUnk1504 += CountNearPlayers(mPosition, mUnk14BC);
+        mUnk1504 += CountNearPlayers(mPosition, mWarpCountDist);
     }
     if (mUnk15D8 > 2 || GameTask::instance_->GetLocalFlag(232) == 1) {
         mUnk14DC = 1;
@@ -239,7 +239,7 @@ void Em101ElderZesyaSecond::LoopExecute() {
                 }
                 fn_8025B9EC();
                 if (mCtrlMode != 6) {
-                    if (mUnk1504 >= mUnk14B8) {
+                    if (mUnk1504 >= mWarpCount) {
                         mUnk1504 = 0;
                         ResetAction();
                         mActionMode = 10;
@@ -346,7 +346,7 @@ void Em101ElderZesyaSecond::DamagedSub(AttackInfo& info) {
             }
             mActionMode = 0;
             ResetAction();
-            mUnk1504 = mUnk14B8;
+            mUnk1504 = mWarpCount;
         }
         if (mUnk560 == 30 && info.mAttacker != 0 && info.mAttacker->mType == 0) {
             StartDamageReaction(info.mUnk28 * 2.0f, -1);
@@ -425,8 +425,8 @@ void Em101ElderZesyaSecond::fn_8025BD1C() {
             ResetAction();
             mActionMode = 0;
             SetControlMode(3);
-            if (mUnk14CC != 0) {
-                mUnkF60.mUnk0C = mUnk14CC->mPosition;
+            if (mCenterWarpPoint != 0) {
+                mUnkF60.mUnk0C = mCenterWarpPoint->mPosition;
                 StartMagic(1, 1.0f);
             } else {
                 StartMagic(0, 1.0f);
@@ -526,23 +526,23 @@ void Em101ElderZesyaSecond::fn_8025C624() {
 }
 
 int Em101ElderZesyaSecond::fn_8025C7A8(atn::Vector3& position, float& angle) {
-    if (mUnk14C0.size() == 0) {
+    if (mWarpPoint.size() == 0) {
         return 0;
     }
-    for (unsigned int i = 0; i < mUnk14C0.size() - 1; i++) {
-        for (unsigned int j = mUnk14C0.size() - 1; j > i; j--) {
-            float a = (mUnk14C0[j]->mPosition - mPosition).GetSquareLength();
+    for (unsigned int i = 0; i < mWarpPoint.size() - 1; i++) {
+        for (unsigned int j = mWarpPoint.size() - 1; j > i; j--) {
+            float a = (mWarpPoint[j]->mPosition - mPosition).GetSquareLength();
             unsigned int previous = j - 1;
-            float b = (mUnk14C0[previous]->mPosition - mPosition).GetSquareLength();
+            float b = (mWarpPoint[previous]->mPosition - mPosition).GetSquareLength();
             if (a > b) {
-                std::swap(mUnk14C0[j], mUnk14C0[previous]);
+                std::swap(mWarpPoint[j], mWarpPoint[previous]);
             }
         }
     }
-    int count = mUnk14C0.size() > 3 ? 3 : mUnk14C0.size();
+    int count = mWarpPoint.size() > 3 ? 3 : mWarpPoint.size();
     int index = rand() % count;
-    position = mUnk14C0[index]->mPosition;
-    angle = mUnk14C0[index]->mRotationY;
+    position = mWarpPoint[index]->mPosition;
+    angle = mWarpPoint[index]->mRotationY;
     return 1;
 }
 

@@ -39,7 +39,7 @@ static const int sWeaponParams[3] = {0, 4, 2};
 static const int sArmorParams[3] = {1, 3, 2};
 
 ShopBase::ShopBase(atn::Task* parent, int shopType, int arg2, int arg3)
-    : atn::Task(parent), mUnk48(parent), mUnk4C(shopType), mUnk50(arg2), mUnk54(arg3), mUnk60(0), mUnk64(0),
+    : atn::Task(parent), mUnk48(parent), mUnk4C(shopType), mUnk50(arg2), mUnk54(arg3), mShopTitle(0), mShopName(0),
       mUnk6C(0), mUnk78(0), mUnk7C(-1), mUnk84(0), mUnk8C(0), mUnkDC(0), mUnkE0(0), mUnkE4(0), mUnkEC(0), mUnkF0(0),
       mUnk25B04(0), mUnk25B08(0), mUnk25B0C(0), mUnk25B10(0), mUnk25B14(0), mUnk25B18(0), mUnk25B1C(0),
       mUnk25B20(0), mUnk25B24(0), mUnk25B28(0), mUnk25B3C(0), mUnk25B40(1), mGameChapter(0), mDisableAppraise(0),
@@ -317,8 +317,8 @@ void ShopBase::fn_80580370() {
         mUnk68->MeltTask();
         mUnk6C = 0;
     }
-    mUnk70->GetVars().SetVariableString("title", lbl_8087F1E4->GetText(mUnk60 + MENU_TEXT_SHOP));
-    mUnk70->GetVars().SetVariableString("shopName", lbl_8087F1E4->GetText(mUnk64 + MENU_TEXT_SHOP));
+    mUnk70->GetVars().SetVariableString("title", lbl_8087F1E4->GetText(mShopTitle + MENU_TEXT_SHOP));
+    mUnk70->GetVars().SetVariableString("shopName", lbl_8087F1E4->GetText(mShopName + MENU_TEXT_SHOP));
     switch (GetShopType()) {
     case 0:
         mUnk70->GetVars().SetVariableFloat("iconType", 0.0f);
@@ -721,11 +721,11 @@ void ShopBase::VFunc12(const char* text, unsigned int size) {
             continue;
         }
         if (strcmp(cell, "shopTitle") == 0) {
-            mUnk60 = ::atoi(csv.GetNextCell());
+            mShopTitle = ::atoi(csv.GetNextCell());
             continue;
         }
         if (strcmp(cell, "shopName") == 0) {
-            mUnk64 = ::atoi(csv.GetNextCell());
+            mShopName = ::atoi(csv.GetNextCell());
             continue;
         }
         if (cell[0] != 0) {

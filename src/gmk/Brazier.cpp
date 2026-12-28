@@ -58,7 +58,7 @@ Brazier* Brazier::SetTask(atn::Task* parent, const gs::GimmickPoint* point) {
 Brazier::Brazier(atn::Task* parent, int id, int no)
     : GimmickCommon(parent, id, no),
       mModel(8, 0x20),
-      mUnk4C4(8, 0x20),
+      mModelCrush(8, 0x20),
       mUnk944(0.0f, 0.0f, 0.0f),
       mUnk950(0.0f),
       mUnk954(3.0f),
@@ -123,7 +123,7 @@ void Brazier::LoopExecute() {
     }
     fn_80407D24();
     Update(mModel, 1);
-    Update(mUnk4C4, 1);
+    Update(mModelCrush, 1);
     switch (mState) {
     case 3:
     case 4: {
@@ -175,13 +175,13 @@ void Brazier::Draw() {
 
 bool Brazier::Slot5() {
     bool isLoading = false;
-    if (mModel.IsLoading() || mUnk4C4.IsLoading()) {
+    if (mModel.IsLoading() || mModelCrush.IsLoading()) {
         isLoading = true;
     }
     if (mColli.IsLoading()) {
         isLoading = true;
     }
-    if (mUnk91C.IsLoading() || mUnk928.IsLoading() || mUnk934.IsLoading()) {
+    if (mEfp.IsLoading() || mEfpRoll.IsLoading() || mEfpCrush.IsLoading()) {
         isLoading = true;
     }
     return isLoading;
@@ -198,23 +198,23 @@ void Brazier::Slot6() {
         if (strcmp(token, "MODEL") == 0) {
             mModel.LoadRequest(csv.GetNextCell(), 0);
         } else if (strcmp(token, "MODEL_CRUSH") == 0) {
-            mUnk4C4.LoadRequest(csv.GetNextCell(), 0);
+            mModelCrush.LoadRequest(csv.GetNextCell(), 0);
         } else if (strcmp(token, "MOTION") == 0) {
             strcpy(name, csv.GetNextCell());
             int motionId = db::GetMotionIdFromMotionName(csv.GetNextCell());
             if (motionId != 2) {
                 mModel.LoadMotion(motionId, name);
             } else {
-                mUnk4C4.LoadMotion(motionId, name);
+                mModelCrush.LoadMotion(motionId, name);
             }
         } else if (strcmp(token, "COLLI_OBJECT") == 0) {
             mColli.LoadRequest(csv.GetNextCell());
         } else if (strcmp(token, "EFP") == 0) {
-            mUnk91C.LoadRequest(csv.GetNextCell());
+            mEfp.LoadRequest(csv.GetNextCell());
         } else if (strcmp(token, "EFP_ROLL") == 0) {
-            mUnk928.LoadRequest(csv.GetNextCell());
+            mEfpRoll.LoadRequest(csv.GetNextCell());
         } else if (strcmp(token, "EFP_CRUSH") == 0) {
-            mUnk934.LoadRequest(csv.GetNextCell());
+            mEfpCrush.LoadRequest(csv.GetNextCell());
         } else if (strcmp(token, "PARAM") == 0) {
             mUnk950 = atn::atof(csv.GetNextCell());
             mUnk954 = atn::atof(csv.GetNextCell());
@@ -243,19 +243,19 @@ int Brazier::ScriptTrigger(ScriptParam* param) {
         mPosition = mPoint != 0 ? mPoint->mPosition : atn::constant::VEC3_ZERO;
         mRotation = atn::Vector3(0.0f, mPoint != 0 ? mPoint->mRotationY : 0.0f, 0.0f);
         mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
-        mUnk4C4.SetMotion(0, 2, 1.0f, 0, 1, 0.1f, 1);
+        mModelCrush.SetMotion(0, 2, 1.0f, 0, 1, 0.1f, 1);
         Update(mModel, 1);
-        Update(mUnk4C4, 1);
+        Update(mModelCrush, 1);
         UpdateMotion(&mModel);
-        UpdateMotion(&mUnk4C4);
+        UpdateMotion(&mModelCrush);
         mModel.SetMotionFrame(0, 0.0f);
-        mUnk4C4.SetMotionFrame(0, 0.0f);
+        mModelCrush.SetMotionFrame(0, 0.0f);
         mColli.SetMatrix(mModel.mUnk008.mMtx);
         mColli.SetFlags(1);
         atn::EffectManager::instance_->SetUnkB8(1);
         atn::EffectManager::instance_->GroupClear(this, 1, 0);
         atn::eff::nbEffGroup(this, 1);
-        atn::EffectManager::instance_->PlayEfp(mUnk91C, &mModel, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(mEfp, &mModel, 1.0f);
         atn::EffectManager::instance_->SetUnkB8(0);
         break;
     case 3:
@@ -275,16 +275,16 @@ int Brazier::ScriptTrigger(ScriptParam* param) {
         mColli.ClearFlags(1);
         atn::EffectManager::instance_->GroupClear(this, 1, 1);
         atn::eff::nbEffGroup(this, 1);
-        atn::EffectManager::instance_->PlayEfp(mUnk928, &mModel, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(mEfpRoll, &mModel, 1.0f);
         mUnk940 = atn::SE::Play(sUnk807528E0[0], mPosition, 1.0f, 0, -1);
         break;
     }
     case 5: {
-        mUnk4C4.SetMotion(0, 2, 0.0f, 0, 0, 0.1f, 1);
-        mUnk4C4.SetMotionSpeed(0, 1.0f);
+        mModelCrush.SetMotion(0, 2, 0.0f, 0, 0, 0.1f, 1);
+        mModelCrush.SetMotionSpeed(0, 1.0f);
         atn::EffectManager::instance_->GroupClear(this, 1, 1);
         atn::eff::nbEffGroup(this, 1);
-        atn::EffectManager::instance_->PlayEfp(mUnk934, &mUnk4C4, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(mEfpCrush, &mModelCrush, 1.0f);
         mUnk940.Stop(0, 0);
         atn::SE::Play(sUnk807528E0[1], mPosition, 1.0f, 0, -1);
         CharaTask* attacker = 0;
@@ -431,7 +431,7 @@ atn::Model* Brazier::GetCurrentModel() {
     if (mState != 5) {
         return &mModel;
     }
-    return &mUnk4C4;
+    return &mModelCrush;
 }
 
 }  // namespace gmk

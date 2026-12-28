@@ -23,13 +23,13 @@ PostFxRain::PostFxRain() : mRainSettings(0), mHazeSettings(0), mScroll(0.0f, 0.0
     mHeatWaves.SetWrap(GX_REPEAT, GX_REPEAT);
     mHeatWaves.fn_800D594C("heat_waves01.texture");
     mDropWarp.fn_800D594C("drop_warp.texture");
-    mRain.mUnk0C = 0.0f;
-    mRain.mUnk08 = 0.0f;
+    mRain.mRate = 0.0f;
+    mRain.mWarp = 0.0f;
     mHaze.mWarp = 0.0f;
 }
 
 bool PostFxRain::fn_800B0A48() const {
-    return mRain.mUnk00 != 0 || mHaze.mEnabled != 0;
+    return mRain.mEnabled != 0 || mHaze.mEnabled != 0;
 }
 
 void PostFxRain::fn_800B0A70() {
@@ -58,7 +58,7 @@ void PostFxRain::fn_800B0A70() {
             int width = drop.mSize.x;
             int height = drop.mSize.y;
             GraphicsDevice::instance_->SetViewport(x, y, width, height);
-            RenderManager::instance_->fn_800BFC18(0.0f, 0.0f, Color(1.0f, 1.0f, 1.0f, drop.mAlpha * mRain.mUnk08));
+            RenderManager::instance_->fn_800BFC18(0.0f, 0.0f, Color(1.0f, 1.0f, 1.0f, drop.mAlpha * mRain.mWarp));
         }
     }
     GraphicsDevice::instance_->ResetViewport();
@@ -189,15 +189,15 @@ void PostFxRain::Render(RenderManager* render) {
     RenderManager::instance_->DrawFullScreen();
     GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_COPY);
 
-    if (RenderConfig::instance_->mRain.mUnk04 != 0 || RenderConfig::instance_->mHaze.mDebug != 0) {
+    if (RenderConfig::instance_->mRain.mDebug != 0 || RenderConfig::instance_->mHaze.mDebug != 0) {
         DrawHelper::instance_->DrawD2(16.0f, 16.0f, 0.0f, screenWidth / 3.0f, screenHeight / 3.0f, 0xFFFFFFFF,
                                       &mWarpTexture, false);
     }
 }
 
 void PostFxRain::fn_800B1554() {
-    mRain.mUnk0C = 0.0f;
-    mRain.mUnk08 = 0.0f;
+    mRain.mRate = 0.0f;
+    mRain.mWarp = 0.0f;
     mHaze.mWarp = 0.0f;
     for (unsigned int i = 0; i < mDrops.size(); i++) {
         mDrops[i].mState = 0;
@@ -216,12 +216,12 @@ void PostFxRain::fn_800B1598() {
         mHazeSettings = &scene->mUnk1F8;
     }
 
-    float rainWarp = mRainSettings->mUnk00 != 0 ? mRainSettings->mUnk08 : 0.0f;
-    float rainRate = mRainSettings->mUnk00 != 0 ? mRainSettings->mUnk0C : 0.0f;
-    if (mRain.mUnk00 == 0) {
-        mRain.mUnk00 = mRainSettings->mUnk00;
-    } else if (mRainSettings->mUnk00 == 0) {
-        mRain.mUnk00 = mRain.mUnk08 > 0.0f;
+    float rainWarp = mRainSettings->mEnabled != 0 ? mRainSettings->mWarp : 0.0f;
+    float rainRate = mRainSettings->mEnabled != 0 ? mRainSettings->mRate : 0.0f;
+    if (mRain.mEnabled == 0) {
+        mRain.mEnabled = mRainSettings->mEnabled;
+    } else if (mRainSettings->mEnabled == 0) {
+        mRain.mEnabled = mRain.mWarp > 0.0f;
     }
     float hazeWarp = mHazeSettings->mEnabled != 0 ? mHazeSettings->mWarp : 0.0f;
     if (mHaze.mEnabled == 0) {
@@ -233,16 +233,16 @@ void PostFxRain::fn_800B1598() {
         return;
     }
 
-    float difference = rainWarp - mRain.mUnk08;
+    float difference = rainWarp - mRain.mWarp;
     if (fabsf(difference) < 0.01f) {
-        mRain.mUnk08 = rainWarp;
+        mRain.mWarp = rainWarp;
     } else {
-        mRain.mUnk08 = 0.97f * mRain.mUnk08 + 0.03f * difference;
+        mRain.mWarp = 0.97f * mRain.mWarp + 0.03f * difference;
     }
-    if (fabsf(rainRate - mRain.mUnk0C) < 0.01f) {
-        mRain.mUnk0C = rainRate;
+    if (fabsf(rainRate - mRain.mRate) < 0.01f) {
+        mRain.mRate = rainRate;
     } else {
-        mRain.mUnk0C = 0.97f * mRain.mUnk0C + 0.03f * rainRate;
+        mRain.mRate = 0.97f * mRain.mRate + 0.03f * rainRate;
     }
     if (fabsf(hazeWarp - mHaze.mWarp) < 0.01f) {
         mHaze.mWarp = hazeWarp;
@@ -251,7 +251,7 @@ void PostFxRain::fn_800B1598() {
     }
 
     // New drops. A rate above 1 gives more than one in a frame.
-    float rate = mRain.mUnk0C;
+    float rate = mRain.mRate;
     do {
         if (GetRandom(0.0f, 1.0f) < rate) {
             for (unsigned int i = 0; i < mDrops.size(); i++) {

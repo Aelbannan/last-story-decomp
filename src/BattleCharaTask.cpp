@@ -1385,7 +1385,7 @@ void BattleCharaTask::fn_800E7BB0() {
             skillId = 6043;
         } else if (mStatus.FindBuffSP(41) != 0) {
             skillId = 6011;
-        } else if (mStatus.mUnk228 >= 1.0f && GetCharaSkill(this, 5) != 0) {
+        } else if (mStatus.mTension >= 1.0f && GetCharaSkill(this, 5) != 0) {
             skillId = mStatus.mUnk2CC[3].mUnk00[0];
         }
     }
@@ -1939,7 +1939,7 @@ void BattleCharaTask::fn_800E9ED8() {
             } else {
                 mAIData.mUnk2B0 = 0;
             }
-        } else if (mAIData.mUnkE2 == 5 && mAIData.mUnkE6 == 2) {
+        } else if (mAIData.mActMode == 5 && mAIData.mActModeSub == 2) {
             if (mType == 2 && mModel.GetMotion(371) != 0 && Config::instance_->mUnk080 > 0 &&
                 !mStatus.mUnkE8.CheckParamFlag(0x1000)) {
                 mActionMode = 5;
@@ -1951,7 +1951,7 @@ void BattleCharaTask::fn_800E9ED8() {
                 }
                 fn_800EB270(skillId);
             }
-        } else if (mAIData.mUnkE2 == 6 && mAIData.mUnkE6 >= 1) {
+        } else if (mAIData.mActMode == 6 && mAIData.mActModeSub >= 1) {
             fn_800EB4AC();
         } else {
             atn::Vector3 move = mPosition;
@@ -1979,7 +1979,7 @@ void BattleCharaTask::fn_800E9ED8() {
                         StartMountle(direction);
                         mAIData.mUnk2B0 = 0;
                     } else if (!mUnk14A8_02 && fn_801725EC(mPosition, mUnk574, &guard)) {
-                        if (mAIData.mUnkE2 == 5 && mAIData.mUnkE6 == 1 && mAIData.mUnkD0 == 0 && mAIData.mTarget != 0) {
+                        if (mAIData.mActMode == 5 && mAIData.mActModeSub == 1 && mAIData.mUnkD0 == 0 && mAIData.mTarget != 0) {
                             mUnkC14 = GetFront().CrossProduct(atn::Vector3(0.0f, 1.0f, 0.0f));
                             mActionMode = 1;
                             if (BattleTask::instance_ != 0) {
@@ -2265,7 +2265,7 @@ void BattleCharaTask::fn_800EB4AC() {
             look = (target->mColliCapsule.GetStart() - mColliCapsule.GetStart()).GetNormalize();
         }
         SetUnkFA4(look);
-        if (mAIData.mUnkE6 == 2 && mUnk640 <= 0 && mUnkFB0 <= 0) {
+        if (mAIData.mActModeSub == 2 && mUnk640 <= 0 && mUnkFB0 <= 0) {
             const db::Skill* skill = mUnk648->fn_80044C30(0);
             int skillId = skill != 0 ? skill->mId : 0;
             const db::wp::BuffSP* buff = mStatus.FindBuffSP(61);
@@ -2388,13 +2388,13 @@ void BattleCharaTask::fn_800EBD00(int kind, int oldKind) {
             for (int i = 0; i < 570; i++) {
                 mModel.fn_80097A20(i);
             }
-            mUnk8C.VFunc01("/database/chara/motion/na000_00_town.mchr");
+            mMotionSet.VFunc01("/database/chara/motion/na000_00_town.mchr");
         } else {
             PlayerManager::instance_->GetCharaTop()->ChangeArms(0, 0, 0);
             for (int i = 0; i < 570; i++) {
                 mModel.fn_80097A20(i);
             }
-            mUnk8C.VFunc01("/database/chara/motion/na000_00.mchr");
+            mMotionSet.VFunc01("/database/chara/motion/na000_00.mchr");
         }
         fn_80137B78();
         mUnkAC = 2;
@@ -2405,7 +2405,7 @@ void BattleCharaTask::fn_800EBD00(int kind, int oldKind) {
                 mModel.fn_80097A20(i);
             }
         }
-        mUnk8C.fn_80477694("/database/chara/motion/na000_00.mchr");
+        mMotionSet.fn_80477694("/database/chara/motion/na000_00.mchr");
         mUnkAC = 2;
     }
 }
@@ -2416,12 +2416,12 @@ int BattleCharaTask::fn_800EBE84() {
         if (mModel.IsLoading()) {
             return 1;
         }
-        if (mUnk8C.IsLoading()) {
+        if (mMotionSet.IsLoading()) {
             return 1;
         }
-        mUnk8C.LoadMotion(mModel);
+        mMotionSet.LoadMotion(mModel);
         if ((mUnk54C & 0x4000) != 0x4000) {
-            mUnk98.LoadMotion(mModel);
+            mMotionSetEx.LoadMotion(mModel);
         }
         mUnkAC = 3;
     }
@@ -2473,7 +2473,7 @@ bool BattleCharaTask::fn_800EE180() {
     if (mAIData.mTarget == 0 || !mAIData.mTarget->IsUnkD()) {
         return false;
     }
-    if (mAIData.mUnk00 == 14) {
+    if (mAIData.mState == 14) {
         return false;
     }
     if ((mStatus.mUnk0C & 0x2000) == 0x2000) {

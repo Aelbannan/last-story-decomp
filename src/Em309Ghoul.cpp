@@ -81,16 +81,16 @@ Em309Ghoul::Em309Ghoul(atn::Task* parent, const gs::NpcSetPoint* point)
             break;
         }
         if (strncmp(cell, "base1=", 5) == 0) {
-            mUnk1500[0] = atn::atoi(cell + 6);
+            mBase[0] = atn::atoi(cell + 6);
         } else if (strncmp(cell, "base2=", 5) == 0) {
-            mUnk1500[1] = atn::atoi(cell + 6);
+            mBase[1] = atn::atoi(cell + 6);
         } else if (strncmp(cell, "base3=", 5) == 0) {
-            mUnk1500[2] = atn::atoi(cell + 6);
+            mBase[2] = atn::atoi(cell + 6);
         }
     }
 
     for (int i = 0; i < 3; i++) {
-        const gs::WarpPoint* base = GameTask::instance_->FindPoint(mUnk1500[i]);
+        const gs::WarpPoint* base = GameTask::instance_->FindPoint(mBase[i]);
         if (base != 0) {
             mUnk150C[i] = base;
         } else {
@@ -159,7 +159,7 @@ bool Em309Ghoul::Query() {
         if (GameTask::instance_ != 0 && GameTask::instance_->GetScene() != 0) {
             mUnk1518 = mUnk150C[0];
         }
-        mPointMove.mUnkA0 = 1;
+        mPointMove.mMovePointType = 1;
         mActionMode = 0;
         SetControlMode(3);
         for (mUnk1614 = GimmickManager::instance_->GetHead(); mUnk1614 != 0; mUnk1614 = mUnk1614->mNext) {

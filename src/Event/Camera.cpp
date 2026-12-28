@@ -320,12 +320,12 @@ void Camera::fn_801144A8() {
             rate = 1.0f;
         }
         atn::RenderConfig::Dof& dof = atn::RenderConfig::instance_->mDof;
-        float a = dof.mUnk10;
-        float b = dof.mUnk14;
-        float c = dof.mUnk18;
-        float d = dof.mUnk1C;
-        float e = dof.mUnk2C;
-        float f = dof.mUnk28;
+        float a = dof.mStart;
+        float b = dof.mEnd;
+        float c = dof.mNearStart;
+        float d = dof.mNearEnd;
+        float e = dof.mBlurHeight;
+        float f = dof.mBlurWidth;
         a = atn::Lerp(a, mFocus.mUnk04, rate);
         b = atn::Lerp(b, mFocus.mUnk08, rate);
         c = atn::Lerp(c, mFocus.mUnk0C, rate);
@@ -339,12 +339,12 @@ void Camera::fn_801144A8() {
         a = atn::Max(nearClip, atn::Min(farClip, a));
         b = atn::Max(nearClip, atn::Min(farClip, b));
         dof.mEnabled = 1;
-        dof.mUnk10 = a;
-        dof.mUnk14 = b;
-        dof.mUnk18 = c;
-        dof.mUnk1C = d;
-        dof.mUnk2C = e;
-        dof.mUnk28 = f;
+        dof.mStart = a;
+        dof.mEnd = b;
+        dof.mNearStart = c;
+        dof.mNearEnd = d;
+        dof.mBlurHeight = e;
+        dof.mBlurWidth = f;
         dof.mClearFar = mFocus.mUnk20;
     }
 }

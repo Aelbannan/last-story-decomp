@@ -407,7 +407,7 @@ inline bool GameTextMessageWindow::IsKeyActive() {
 inline void GameTextMessageWindow::PlayVoice() {
     mVoice.Stop(0, 0);
     float volume = 1.0f;
-    if (Config::instance_->mUnk174 >= 2) {
+    if (Config::instance_->mVoiceLimitLevel >= 2) {
         volume = 0.0f;
     }
     mVoice = GameVoice::instance_->fn_803E9608(mMessage->mUnk10.c_str(), volume, 0, 1);

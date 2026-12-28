@@ -33,8 +33,8 @@ bool RainDrops::Query() {
 }
 
 void RainDrops::Slot8() {
-    if (mUnk58 > 0) {
-        ScriptParam param(mUnk58);
+    if (mLocData > 0) {
+        ScriptParam param(mLocData);
         ScriptTrigger(&param);
     }
 }

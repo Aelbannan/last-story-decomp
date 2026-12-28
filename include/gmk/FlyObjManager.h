@@ -59,7 +59,7 @@ private:
     char mUnk3F4[2][256];            // +0x3F4
     atn::SimpleArray<Unit> mUnits;   // +0x5F4
     int mUnk5FC;                     // +0x5FC
-    float mUnk600;                   // +0x600
+    float mColliRadius;              // +0x600
     float mUnk604;                   // +0x604
     atn::Vector3 mUnk608;            // +0x608
     const gs::GimmickPoint* mPoint;  // +0x614

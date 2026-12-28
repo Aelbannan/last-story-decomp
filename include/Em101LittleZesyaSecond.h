@@ -40,7 +40,7 @@ public:
     int mUnk14BC;                   // +0x14BC, frames since the start of the action
     int mUnk14C0;                   // +0x14C0, 0x8025FEC4
     int mUnk14C4;                   // +0x14C4, step of the action
-    const db::Skill* mUnk14C8;      // +0x14C8, "NormalAttackID"
+    const db::Skill* mNormalAttack;  // +0x14C8, "NormalAttackID"
     int mUnk14CC;                   // +0x14CC, attacks since the last special action
     int mUnk14D0;                   // +0x14D0, special action after more than this number of attacks
     int mUnk14D4;                   // +0x14D4, frames to wait before an attack
@@ -49,7 +49,7 @@ public:
     int mUnk14E8;                   // +0x14E8, 1 = appear behind the target, 0 = far from it
     atn::Vector3 mUnk14EC;          // +0x14EC, position after the warp
     float mUnk14F8;                 // +0x14F8, rotation after the warp
-    atn::Vector3 mUnk14FC;          // +0x14FC, "WarpCenterPoint"
+    atn::Vector3 mWarpCenterPoint;  // +0x14FC, "WarpCenterPoint"
     atn::Vector3 mUnk1508;          // +0x1508, position at the start of action mode 11
     atn::Vector3 mUnk1514;          // +0x1514, position while it is defeated
     atn::EfpFile mUnk1520;          // +0x1520, ef_bs007a

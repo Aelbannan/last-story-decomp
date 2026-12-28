@@ -45,7 +45,7 @@ bool Bgm::fn_8004AFAC(const char* name, const Vector3& position, int startTime) 
     }
     core->mUnkA8 = SoundManager::instance_->GetPlayerParam(mUnk0C);
     core->SetStartOffset(startTime);
-    if (SoundManager::instance_->mUnk34A0 != 0) {
+    if (SoundManager::instance_->m3DSoundEnabled != 0) {
         core->fn_800C97F8(name, position);
     } else {
         core->PrepareSound(name);

@@ -28,9 +28,9 @@ public:
 
 private:
     atn::Model mModel;                     // +0xF4
-    atn::Model mUnk4C4;                    // +0x4C4
-    atn::EfpFile mUnk894;                  // +0x894
-    atn::EfpFile mUnk8A0;                  // +0x8A0
+    atn::Model mModelCrush;                // +0x4C4
+    atn::EfpFile mEfpShoot;                // +0x894
+    atn::EfpFile mEfpCrush;                // +0x8A0
     int mShootWait;                        // +0x8AC, debug label "shootWait"
     int mShootWaitRand;                    // +0x8B0, debug label "shootWaitRand"
     int mUnk8B4;                           // +0x8B4

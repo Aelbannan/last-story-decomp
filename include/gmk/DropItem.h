@@ -40,7 +40,7 @@ private:
     void fn_8040B200();                    // 0x8040B200: gives the item to the player
 
     atn::EfpFile mUnkF4[KIND_MAX];         // +0xF4, EFP, effects by the kind of the item
-    atn::EfpFile mUnk148;                  // +0x148, EFP_GET
+    atn::EfpFile mEfpGet;                  // +0x148, EFP_GET
     int mUnk154;                           // +0x154, treasure table that the item is drawn from
     int mUnk158;                           // +0x158, number of the item
     int mUnk15C;                           // +0x15C, how many

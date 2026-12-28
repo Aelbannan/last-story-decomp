@@ -48,24 +48,24 @@ private:
 
     atn::Model mModel;               // +0xF4
     int mUnk4C4;                     // +0x4C4
-    atn::ColliObject mUnk4C8;        // +0x4C8
+    atn::ColliObject mColliObject;   // +0x4C8
     int mUnk550;                     // +0x550
     atn::ColliBox mUnk554;           // +0x554
     int mUnk8CC;                     // +0x8CC
     atn::ColliSphere mUnk8D0;        // +0x8D0
     int mUnk91C;                     // +0x91C
-    atn::EffFile mUnk920;            // +0x920
-    atn::EfpFile mUnk92C;            // +0x92C
+    atn::EffFile mEff;               // +0x920
+    atn::EfpFile mEfp;               // +0x92C
     atn::Matrix3x4 mUnk938;          // +0x938
-    MapTask* mUnk968;                // +0x968, returned by MapTask::SetTask (0x8049D68C)
+    MapTask* mMap;                   // +0x968, returned by MapTask::SetTask (0x8049D68C)
     int mUnk96C;                     // +0x96C
-    int mUnk970;                     // +0x970, motion number
+    int mMotion;                     // +0x970, motion number
     atn::Vector3 mUnk974;            // +0x974
     atn::Vector3 mUnk980;            // +0x980
     atn::Vector3 mUnk98C;            // +0x98C
     atn::Vector3 mUnk998;            // +0x998
     float mUnk9A4;                   // +0x9A4
-    int mUnk9A8;                     // +0x9A8
+    int mInit;                       // +0x9A8
     unsigned int mUnk9AC;            // +0x9AC
     const gs::GimmickPoint* mPoint;  // +0x9B0, only set by the SetTask that takes a point
     unsigned char mUnk9B4[4];        // +0x9B4, unknown

@@ -366,7 +366,7 @@ bool DropItem::Slot5() {
             return true;
         }
     }
-    return mUnk148.IsLoading() != 0;
+    return mEfpGet.IsLoading() != 0;
 }
 
 void DropItem::Slot6() {
@@ -381,7 +381,7 @@ void DropItem::Slot6() {
             file->LoadRequest(csv.GetNextCell());
             file++;
         } else if (strcmp(token, "EFP_GET") == 0) {
-            mUnk148.LoadRequest(csv.GetNextCell());
+            mEfpGet.LoadRequest(csv.GetNextCell());
         }
     } while (csv.NextLine());
 }
@@ -487,7 +487,7 @@ int DropItem::ScriptTrigger(ScriptParam* param) {
         if (param->mUnk0C == 1) {
             mUnk19C.mUnkEC_04 = 0;
             atn::eff::nbEffGroup(this, 1);
-            atn::EffectManager::instance_->PlayEfp(mUnk148, mPosition, atn::constant::VEC3_ZERO, 1.0f, mColor);
+            atn::EffectManager::instance_->PlayEfp(mEfpGet, mPosition, atn::constant::VEC3_ZERO, 1.0f, mColor);
         }
         break;
     case 6:
@@ -518,7 +518,7 @@ void DropItem::fn_8040B200() {
     atn::EffectManager::instance_->GroupClear(this, 0, 0);
     atn::SE::Play(sSeName, 1.0f, 0, -1);
     atn::eff::nbEffGroup(this, 1);
-    atn::EffectManager::instance_->PlayEfp(mUnk148, mPosition, atn::constant::VEC3_ZERO, 1.0f, mColor);
+    atn::EffectManager::instance_->PlayEfp(mEfpGet, mPosition, atn::constant::VEC3_ZERO, 1.0f, mColor);
     mUnk19C.fn_80450778();
     if (mUnk190 != 0 && player != 0 && weapon != 0) {
         player->fn_8014F698(weapon->mCategory, weapon->mNumber, 1);

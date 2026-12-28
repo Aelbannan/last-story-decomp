@@ -337,7 +337,7 @@ void GraphicsDevice::fn_80071AFC() {
         sum += filter[i];
     }
     config->mVerticalFilterSum = sum;
-    GXSetCopyFilter(GX_FALSE, 0, RenderConfig::Order()->mUnk3AC, filter);
+    GXSetCopyFilter(GX_FALSE, 0, RenderConfig::Order()->mFilter, filter);
     GXCopyDisp(mDrawBuffer, GX_TRUE);
     GXFlush();
     sDrawToken++;
@@ -820,7 +820,7 @@ static inline void SetTexture(int map, const GXTexObj* texture) {
 
 // 0x80073194: adds the picture that a light throws on the ground, for example the shadow of the clouds.
 void fn_80073194(TevState& state, int flags, CoverageMap* light) {
-    if (light != 0 && 0.0f == light->mUnk0C.x && 0.0f == light->mUnk0C.y) {
+    if (light != 0 && 0.0f == light->mSize.x && 0.0f == light->mSize.y) {
         return;
     }
     GXTevStageID stage = (GXTevStageID)state.AddStage();
@@ -839,10 +839,10 @@ void fn_80073194(TevState& state, int flags, CoverageMap* light) {
     float cosine;
     float angle = 0.0f;
     if (light != 0 && light->mUnk3C[light->mUnk44].IsValid()) {
-        position = light->mUnk04;
-        size = light->mUnk0C;
+        position = light->mCenter;
+        size = light->mSize;
         texture = &light->mUnk3C[light->mUnk44];
-        direction = light->mUnk24;
+        direction = light->mDirection;
         angle = math::DegreeToRadian(light->mUnk1C);
         offset = light->mUnk30;
     }
@@ -903,7 +903,7 @@ void fn_80073194(TevState& state, int flags, CoverageMap* light) {
 
     GXSetTevSwapMode(stage, GX_TEV_SWAP0, GX_TEV_SWAP0);
     GXSetTevOrder(stage, coord, map, GX_COLOR_NULL);
-    switch (light->mUnk00) {
+    switch (light->mBlendMode) {
     case 0:
         GXSetTevColorIn(stage, GX_CC_ZERO, GX_CC_CPREV, GX_CC_TEXC, GX_CC_ZERO);
         GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
@@ -967,11 +967,11 @@ void fn_80073A6C(TevState& state, int flags) {
 
     Color color = RenderConfig::Order()->mShadow.mColor;
     GXColor shadowColor = color;
-    int mode = RenderConfig::Order()->mShadow.mUnk04;
+    int mode = RenderConfig::Order()->mShadow.mMode;
     Scene* scene = RenderManager::Order()->mScene;
     if (scene->mUnk234 != 0) {
         shadowColor = scene->mShadow.mColor;
-        mode = scene->mShadow.mUnk04;
+        mode = scene->mShadow.mMode;
     }
     if (RenderConfig::Order()->mShadowDebug != 0) {
         const GXColor red = {255, 0, 0, 255};
@@ -1069,11 +1069,11 @@ void fn_800742C8(TevState& state, int flags) {
 
     Color color = RenderConfig::Order()->mShadow.mColor;
     GXColor shadowColor = color;
-    int mode = RenderConfig::Order()->mShadow.mUnk04;
+    int mode = RenderConfig::Order()->mShadow.mMode;
     Scene* scene = RenderManager::Order()->mScene;
     if (scene->mUnk234 != 0) {
         shadowColor = scene->mShadow.mColor;
-        mode = scene->mShadow.mUnk04;
+        mode = scene->mShadow.mMode;
     }
     if (RenderConfig::Order()->mShadowDebug != 0) {
         const GXColor red = {255, 0, 0, 255};
@@ -1145,10 +1145,10 @@ void fn_800748D8(TevState& state, int flags) {
     Matrix3x4 matrix = projection * (manager->mUnk318.GetViewMtx() * manager->mCamera.GetInverseViewMtx());
     GXLoadTexMtxImm(matrix.m, matrixId, GX_MTX_3x4);
 
-    int mode = RenderConfig::Order()->mShadow.mUnk04;
+    int mode = RenderConfig::Order()->mShadow.mMode;
     Scene* scene = RenderManager::Order()->mScene;
     if (scene->mUnk234 != 0) {
-        mode = scene->mShadow.mUnk04;
+        mode = scene->mShadow.mMode;
     }
     GXSetTevOrder(stage, coord, map, GX_COLOR_NULL);
     if (mode == 1) {

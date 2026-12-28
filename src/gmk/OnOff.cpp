@@ -47,23 +47,23 @@ OnOff::OnOff(atn::Task* parent, int id, int no)
     : GimmickCommon(parent, id, no),
       mModel(8, 32),
       mUnk4C4(0),
-      mUnk4C8(),
+      mColliObject(),
       mUnk550(0),
       mUnk554(),
       mUnk8CC(0),
       mUnk8D0(),
       mUnk91C(0),
-      mUnk920(),
-      mUnk92C(),
-      mUnk968(0),
+      mEff(),
+      mEfp(),
+      mMap(0),
       mUnk96C(0),
-      mUnk970(0),
+      mMotion(0),
       mUnk974(0.0f, 0.0f, 0.0f),
       mUnk980(0.0f, 0.0f, 0.0f),
       mUnk98C(0.0f, 0.0f, 0.0f),
       mUnk998(0.0f, 0.0f, 0.0f),
       mUnk9A4(0.0f),
-      mUnk9A8(1),
+      mInit(1),
       mUnk9AC(0),
       mPoint(0) {
     mState = 0;
@@ -76,8 +76,8 @@ bool OnOff::Query() {
         if (mUnk4C4 != 0) {
             ApplyLightMap(&mModel);
         }
-        if (mUnk968 != 0) {
-            for (MapPartsBase* part = mUnk968->mParts; part != 0; part = part->GetNext()) {
+        if (mMap != 0) {
+            for (MapPartsBase* part = mMap->mParts; part != 0; part = part->GetNext()) {
                 switch (part->GetType()) {
                 case 0: {
                     MapPartsModel* modelPart = static_cast<MapPartsModel*>(part);
@@ -126,8 +126,8 @@ void OnOff::Slot8() {
     }
     fn_803F8324();
 
-    ScriptParam param(mUnk9A8);
-    if (mUnk58 != 0) {
+    ScriptParam param(mInit);
+    if (mLocData != 0) {
         param.mState = 2;
     }
     ScriptTrigger(&param);
@@ -141,14 +141,14 @@ void OnOff::LoopExecute() {
         if ((mUnk8D0.GetFlags() & 1) == 1) {
             mUnk8D0.ClearFlags(1);
         }
-        if ((mUnk4C8.GetFlags() & 1) == 1) {
-            mUnk4C8.ClearFlags(1);
+        if ((mColliObject.GetFlags() & 1) == 1) {
+            mColliObject.ClearFlags(1);
         }
         return;
     }
 
     if (mState == 0) {
-        ScriptParam param(mUnk9A8);
+        ScriptParam param(mInit);
         ScriptTrigger(&param);
     }
     if (mUnk96C != 0 || (mUnk9AC & 0x80) == 0x80) {
@@ -195,9 +195,9 @@ void OnOff::fn_803F8324() {
     }
     if (mUnk550 != 0) {
         if (mUnk4C4 != 0) {
-            mUnk4C8.SetMatrix(mModel.GetMatrix());
+            mColliObject.SetMatrix(mModel.GetMatrix());
         } else {
-            mUnk4C8.SetMatrix(mUnk938);
+            mColliObject.SetMatrix(mUnk938);
         }
     }
 }
@@ -206,7 +206,7 @@ void OnOff::Draw() {
     if (mPoint != 0 && mPoint->mUnk7C == 0) {
         return;
     }
-    if (Config::instance_->mUnk018 != 0) {
+    if (Config::instance_->mDrawMap != 0) {
         if (mUnk4C4 != 0) {
             if (mUnk96C != 0 || (mUnk9AC & 1) == 1) {
                 if (GetCurrentModel() != 0) {
@@ -226,16 +226,16 @@ bool OnOff::Slot5() {
     if (mModel.IsLoading()) {
         return true;
     }
-    if (mUnk4C8.IsLoading()) {
+    if (mColliObject.IsLoading()) {
         return true;
     }
-    if (mUnk920.IsLoading()) {
+    if (mEff.IsLoading()) {
         return true;
     }
-    if (mUnk92C.IsLoading()) {
+    if (mEfp.IsLoading()) {
         return true;
     }
-    if (mUnk968 != 0 && !mUnk968->IsQueriedTask()) {
+    if (mMap != 0 && !mMap->IsQueriedTask()) {
         return true;
     }
     return false;
@@ -258,11 +258,11 @@ void OnOff::Slot6() {
                 mModel.AddLod(name, 0, distance);
             } else if (strcmp(token, "MOTION") == 0) {
                 strcpy(name, csv.GetNextCell());
-                mUnk970 = db::GetMotionIdFromMotionName(csv.GetNextCell());
-                mModel.LoadMotion(mUnk970, name);
+                mMotion = db::GetMotionIdFromMotionName(csv.GetNextCell());
+                mModel.LoadMotion(mMotion, name);
             }
             if (strcmp(token, "COLLI_OBJECT") == 0) {
-                mUnk4C8.LoadRequest(csv.GetNextCell());
+                mColliObject.LoadRequest(csv.GetNextCell());
                 mUnk550 = 1;
             } else if (strcmp(token, "COLLI_BOX") == 0) {
                 mUnk974.x = atn::atof(csv.GetNextCell());
@@ -282,17 +282,17 @@ void OnOff::Slot6() {
                 mUnk9A4 = atn::atof(csv.GetNextCell());
                 mUnk91C = 1;
             } else if (strcmp(token, "EFF") == 0) {
-                mUnk920.LoadRequest(csv.GetNextCell());
+                mEff.LoadRequest(csv.GetNextCell());
             } else if (strcmp(token, "EFP") == 0) {
-                mUnk92C.LoadRequest(csv.GetNextCell());
+                mEfp.LoadRequest(csv.GetNextCell());
             } else if (strcmp(token, "MAP") == 0) {
-                mUnk968 = MapTask::SetTask(this, csv.GetNextCell());
-                if (mUnk968 != 0) {
-                    mUnk968->mUnk0F4 = 1;
+                mMap = MapTask::SetTask(this, csv.GetNextCell());
+                if (mMap != 0) {
+                    mMap->mUnk0F4 = 1;
                 }
             } else if (strcmp(token, "INIT") == 0) {
                 strcpy(name, csv.GetNextCell());
-                mUnk9A8 = strcmp(name, "ON") == 0 ? STATE_ON : STATE_OFF;
+                mInit = strcmp(name, "ON") == 0 ? STATE_ON : STATE_OFF;
             } else if (strcmp(token, "FLAG") == 0) {
                 fn_803F8C98(&csv);
             }
@@ -342,7 +342,7 @@ int OnOff::ScriptTrigger(ScriptParam* param) {
     case 3:
         fn_803F8F30(0);
         atn::eff::nbEffGroup(0, 0);
-        atn::EffectManager::instance_->PlayEx(&mUnk920, &mPosition, &mRotation, 1.0f);
+        atn::EffectManager::instance_->PlayEx(&mEff, &mPosition, &mRotation, 1.0f);
         break;
     }
     return mState;
@@ -357,7 +357,7 @@ void OnOff::fn_803F8F30(int on) {
                 int loop = (mUnk9AC & 2) != 2 ? 1 : 0;
                 int force = (loop == 0 || (mUnk9AC & 0x200) == 0x200) ? 1 : 0;
                 float frame = force != 0 ? 1.0f : 0.0f;
-                mModel.SetMotion(0, mUnk970, frame, loop, force, 0.1f, 1);
+                mModel.SetMotion(0, mMotion, frame, loop, force, 0.1f, 1);
             }
         }
     }
@@ -369,9 +369,9 @@ void OnOff::fn_803F8F30(int on) {
     }
     if (mUnk550 != 0) {
         if (colliOn != 0) {
-            mUnk4C8.SetFlags(1);
+            mColliObject.SetFlags(1);
         } else {
-            mUnk4C8.ClearFlags(1);
+            mColliObject.ClearFlags(1);
         }
     }
     if (mUnk8CC != 0) {
@@ -388,13 +388,13 @@ void OnOff::fn_803F8F30(int on) {
             mUnk8D0.ClearFlags(1);
         }
     }
-    if (mUnk968 != 0) {
+    if (mMap != 0) {
         if (mUnk96C != 0) {
-            mUnk968->MeltTask();
+            mMap->MeltTask();
         } else {
-            mUnk968->FreezeTask();
+            mMap->FreezeTask();
         }
-        for (MapPartsBase* part = mUnk968->mParts; part != 0; part = part->GetNext()) {
+        for (MapPartsBase* part = mMap->mParts; part != 0; part = part->GetNext()) {
             if (part->GetType() == 5) {
                 if (mUnk96C != 0) {
                     static_cast<MapPartsGimmickLoc*>(part)->Start();
@@ -411,13 +411,13 @@ void OnOff::fn_803F8F30(int on) {
         if (mId == 5049) {
             atn::EffectManager::instance_->SetUnkB8(7);
         }
-        atn::EffectManager::GetInstance()->PlayEx(&mUnk920, -1, 5, &mUnk938, 0, 0, 1.0f, 0, 0, -1, 1);
+        atn::EffectManager::GetInstance()->PlayEx(&mEff, -1, 5, &mUnk938, 0, 0, 1.0f, 0, 0, -1, 1);
 
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
         if ((mUnk9AC & 0x10) == 0x10 && player != 0) {
-            atn::EffectManager::instance_->PlayEfp(mUnk92C, player->GetModel(), 1.0f);
+            atn::EffectManager::instance_->PlayEfp(mEfp, player->GetModel(), 1.0f);
         } else if (GetCurrentModel() != 0) {
-            atn::EffectManager::instance_->PlayEfp(mUnk92C, GetCurrentModel(), 1.0f);
+            atn::EffectManager::instance_->PlayEfp(mEfp, GetCurrentModel(), 1.0f);
         } else {
             atn::Vector3 pos(0.0f, 0.0f, 0.0f);
             atn::Vector3 rot(0.0f, 0.0f, 0.0f);
@@ -425,7 +425,7 @@ void OnOff::fn_803F8F30(int on) {
                 pos = mPosition;
                 rot = mRotation;
             }
-            atn::EffectManager::instance_->PlayEfp(mUnk92C, pos, rot, mScale.x);
+            atn::EffectManager::instance_->PlayEfp(mEfp, pos, rot, mScale.x);
         }
         if ((mUnk9AC & 0x40) == 0x40) {
             atn::EffectManager::instance_->GroupSetFlag(this, 0, 8);

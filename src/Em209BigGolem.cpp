@@ -4,9 +4,9 @@
 #include "atn/MatrixUtil.h"
 
 Em209BigGolem::Em209BigGolem(atn::Task* parent, const gs::NpcSetPoint* point) : Em209SmallGolem(parent, point) {
-    mUnk1510 = 1033;
-    mUnk1514 = 1032;
-    mUnk1518 = 40.0f;
+    mAttackSkill = 1033;
+    mNeedleSkill = 1032;
+    mAttackDistance = 40.0f;
     mUnk1548 = true;
 }
 

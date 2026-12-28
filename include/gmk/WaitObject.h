@@ -110,7 +110,7 @@ private:
     boost::scoped_ptr<atn::ColliObject> mColli;    // +0x4C4
     atn::EfpFile mUnk4C8[7];                       // +0x4C8, one per state
     Unk51C mUnk51C[7];                             // +0x51C, one per state
-    atn::static_vector<Unk638, 16> mUnk634;        // +0x634
+    atn::static_vector<Unk638, 16> mTrigger;       // +0x634
     int mUnk7F8;                                   // +0x7F8, frames since the start of the state
     atn::Vector3 mUnk7FC;                          // +0x7FC, position at the start
     atn::Vector3 mUnk808;                          // +0x808, rotation at the start

@@ -70,7 +70,7 @@ private:
     int mUnk60;                       // +0x60
     atn::MindowsScopePtr mMindows;  // +0x64
     int mDebugMode;                 // +0x68: menu entry "DebugMode"
-    int mUnk6C;                     // +0x6C: used by Draw
+    int mIndex;                     // +0x6C: used by Draw
     atn::LH_Binary mUnk70;          // +0x70
     atn::LH_Binary mUnk78;          // +0x78
     atn::LH_Binary mUnk80[3];       // +0x80

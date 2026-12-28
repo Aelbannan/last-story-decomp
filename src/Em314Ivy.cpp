@@ -105,9 +105,9 @@ bool Em314Ivy::Query() {
     // Collects the points of the scene that are connected with the nearest one, then the neighbours of those.
     GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mUnk10D8 : 0;
     if (scene != 0) {
-        int no = scene->FindMovePoint(mPosition, 0, 0, mAIData.mPointMove.mUnkA0, -1.0f, 1);
+        int no = scene->FindMovePoint(mPosition, 0, 0, mAIData.mPointMove.mMovePointType, -1.0f, 1);
         if (no > 0) {
-            int count = scene->mUnk74;
+            int count = scene->mMovePointNum;
             mUnk151C.push_back(&scene->mUnk98[no - 1]);
             for (int i = 1; i <= count; i++) {
                 if (mUnk151C.full()) {
@@ -624,7 +624,7 @@ void Em314Ivy::fn_8031319C(CharaTask* chara) {
         }
     }
     if (GameTask::instance_ != 0 && mUnk14E4->mType != 2) {
-        SetEventFlag(mCatchNotifyFlag, mUnk14E4->mType == 0 ? -1 : mUnk14E4->mUnk58);
+        SetEventFlag(mCatchNotifyFlag, mUnk14E4->mType == 0 ? -1 : mUnk14E4->mScriptID);
     }
     fn_80310314(0, mUnk14E4->mPosition);
     if (GameVoice::instance_ != 0) {
@@ -658,7 +658,7 @@ void Em314Ivy::fn_803132D0() {
 
 void Em314Ivy::SetMindows(atn::MindowsFolder* folder) {
     char name[0x100];
-    sprintf(name, "Em314 Ivy[%d]\0", mUnk58);
+    sprintf(name, "Em314 Ivy[%d]\0", mScriptID);
     folder = mMindowsFolder.CreateFolder(folder, name);
     fn_805A5224(folder);
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);

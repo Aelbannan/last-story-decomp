@@ -70,7 +70,7 @@ void CharaObj::LoopExecute() {
 
 void CharaObj::Draw() {
     if (mVisible != 0) {
-        if (Config::instance_->mUnk074 != 0) {
+        if (Config::instance_->mDrawGimmickName != 0) {
             fn_803EDCF4();
         }
     }

@@ -47,7 +47,7 @@ void HealPoint::Slot8() {
     mColli.SetFlags(1);
     mUnk560 = 0;
     ScriptParam param(2);
-    if (mUnk58 == 1) {
+    if (mLocData == 1) {
         param.mState = 1;
     }
     ScriptTrigger(&param);
@@ -85,7 +85,7 @@ bool HealPoint::Slot5() {
     if (mColli.IsLoading()) {
         return true;
     }
-    return mUnk54C.IsLoading() != 0;
+    return mEfp.IsLoading() != 0;
 }
 
 void HealPoint::Slot6() {
@@ -105,7 +105,7 @@ void HealPoint::Slot6() {
             } else if (strcmp(token, "COLLI_OBJECT") == 0) {
                 mColli.LoadRequest(csv.GetNextCell());
             } else if (strcmp(token, "EFP") == 0) {
-                mUnk54C.LoadRequest(csv.GetNextCell());
+                mEfp.LoadRequest(csv.GetNextCell());
             } else if (strcmp(token, "PARAM") == 0) {
                 mSkill = db::GetSkill(atoi(csv.GetNextCell()));
             }
@@ -126,7 +126,7 @@ int HealPoint::ScriptTrigger(ScriptParam* param) {
         atn::EffectManager::instance_->SetUnkB8(1);
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
         atn::eff::nbEffGroup(this, 0);
-        atn::EffectManager::instance_->PlayEfp(mUnk54C, &mModel, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(mEfp, &mModel, 1.0f);
         atn::EffectManager::instance_->SetUnkB8(0);
         StartSkillEffect();
         break;

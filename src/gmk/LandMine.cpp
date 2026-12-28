@@ -115,7 +115,7 @@ void LandMine::LoopExecute() {
 }
 
 void LandMine::Draw() {
-    if (mState == 2 && Config::instance_->mUnk018 != 0 && mHasModel != 0) {
+    if (mState == 2 && Config::instance_->mDrawMap != 0 && mHasModel != 0) {
         if (GetCurrentModel() != 0) {
             DrawModel(GetCurrentModel());
         }

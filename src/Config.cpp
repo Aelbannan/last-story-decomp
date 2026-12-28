@@ -136,9 +136,9 @@ void Config::DialogConfig::fn_801856B8(atn::MindowsFolder* parent) {
         atn::Scene& scene = mScenes[i][0];
         atn::Scene& darkScene = mScenes[i][1];
         folder->AddColorRGB("Ambient", &scene.mAmbient, 0.0f, 1.0f, 0.01f, 0, 0);
-        folder->AddColorRGB("LS", &scene.mUnk01C, 0.0f, 1.0f, 0.01f, 0, 0);
+        folder->AddColorRGB("LS", &scene.mLightSurround, 0.0f, 1.0f, 0.01f, 0, 0);
         folder->AddColorRGB("AmbientDark", &darkScene.mAmbient, 0.0f, 1.0f, 0.01f, 0, 0);
-        folder->AddColorRGB("LSDark", &darkScene.mUnk01C, 0.0f, 1.0f, 0.01f, 0, 0);
+        folder->AddColorRGB("LSDark", &darkScene.mLightSurround, 0.0f, 1.0f, 0.01f, 0, 0);
 
         atn::MindowsFolder* fog = folder->AddFolder("Fog");
         fog->AddInt("Fog Mode", &scene.mFog.mMode, 0, 6, 1, 0, 0);
@@ -202,7 +202,7 @@ Config::Config()
       mDrawColliWire(1),
       mDrawColliAttrColor(1),
       mDrawBirdViewColli(0),
-      mUnk018(1),
+      mDrawMap(1),
       mDrawMapBounds(0),
       mDrawChara(1),
       mUnk024(0),
@@ -225,7 +225,7 @@ Config::Config()
       mUnk068(450),
       mUnk06C(1),
       mLogMessageLimitLevel(2),
-      mUnk074(0),
+      mDrawGimmickName(0),
       mPauseScriptExecute(0),
       mUnk07C(1),
       mUnk080(10),
@@ -257,7 +257,7 @@ Config::Config()
       mDrawHateAttInfo(0),
       mAutoTensionSkillFriend(0),
       mDropItemType(1),
-      mUnk174(0),
+      mVoiceLimitLevel(0),
       mPreloadEventVoice(1),
       mPreloadEventMA(1),
       mProcessSuccessiveEvent(1),
@@ -540,12 +540,12 @@ void Config::fn_80186520() {
     config->AddBool("DrawCharaColli", &mDrawCharaColli, 0, 0);
     config->AddBool("DrawCharaArea", &mDrawCharaArea, 0, 0);
     config->AddBool("DrawDamageSphere", &mDrawDamageSphere, 0, 0);
-    config->AddBool("DrawMap", &mUnk018, 0, 0);
+    config->AddBool("DrawMap", &mDrawMap, 0, 0);
     config->AddBool("DrawMapBounds", &mDrawMapBounds, 0, 0);
     config->AddBool("DrawChara", &mDrawChara, 0, 0);
     config->AddBool("DrawCharaStatus", &mDrawCharaStatus, 0, 0);
     config->AddInt("DrawHateInfo", &mDrawHateInfo, 0, 10, 1, 0, 0);
-    config->AddInt("VoiceLimitLevel", &mUnk174, 0, 3, 1, 0, 0);
+    config->AddInt("VoiceLimitLevel", &mVoiceLimitLevel, 0, 3, 1, 0, 0);
     config->AddInt("LogMessageLimitLevel", &mLogMessageLimitLevel, 0, 99, 1, 0, 0);
 
     atn::MindowsFolder* guard = config->AddFolder("Guard");
@@ -617,7 +617,7 @@ void Config::fn_80186520() {
     ui->AddBool("ShowReleadBar", &mUI.mUnk18, 0, 0);
 
     config->AddBool("DrawErrorMessage", &mDrawErrorMessage, 0, 0);
-    config->AddBool("DrawGimmickName", &mUnk074, 0, 0);
+    config->AddBool("DrawGimmickName", &mDrawGimmickName, 0, 0);
     config->AddBool("DrawHateAttInfo", &mDrawHateAttInfo, 0, 0);
     config->AddBool("AutoTensionSkillFriend", &mAutoTensionSkillFriend, 0, 0);
     config->AddInt("DropItemType", &mDropItemType, 0, 2, 1, 0, 0);

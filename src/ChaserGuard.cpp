@@ -177,7 +177,7 @@ void ChaserGuard::fn_8017D13C() {
                                              atn::Color(1.0f, 1.0f, 1.0f, 1.0f).ToArgb());
         atn::DrawHelper::instance_->DrawLine(
             mPosition + atn::Vector3(0.0f, 5.0f, 0.0f),
-            GameTask::instance_->mUnk10D8->GetMovePointByNo(mAIData.mPointMove.mUnk08)->mPosition +
+            GameTask::instance_->mUnk10D8->GetMovePointByNo(mAIData.mPointMove.mDest)->mPosition +
                 atn::Vector3(0.0f, 5.0f, 0.0f),
             0.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f).ToArgb());
         atn::DrawHelper::instance_->DrawCylinder(mPosition.x, mPosition.y, mPosition.z, 0.0f, Config::instance_->mChase.mHearWalk, 10.0f, 12, atn::Color(0.5f, 0.5f, 0.0f, 1.0f).ToArgb());

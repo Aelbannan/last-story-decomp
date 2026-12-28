@@ -162,12 +162,12 @@ void PostFxGodRay::fn_800AEF68() {
     float width = GraphicsDevice::Order()->GetWidth();
     float height = GraphicsDevice::Order()->GetHeight();
     const RenderConfig::GodRay* settings = mSettings;
-    switch (settings->mUnk18) {
+    switch (settings->mMode) {
     case 0: {
         Vector3 position;
-        position = settings->mUnk38;
-        if (settings->mUnk10 != 0) {
-            Vector3 direction = settings->mUnk38;
+        position = settings->mPosition;
+        if (settings->mDirectional != 0) {
+            Vector3 direction = settings->mPosition;
             if (direction.IsZero()) {
                 direction = Vector3(0.0f, 1.0f, 0.0f);
             }
@@ -175,7 +175,7 @@ void PostFxGodRay::fn_800AEF68() {
         }
         Sphere sphere;
         sphere.mCenter = position;
-        sphere.mRadius = settings->mUnk44;
+        sphere.mRadius = settings->mRadius;
         Vector3 screen = RenderManager::Order()->GetScreenPosition(position);
         Vector2 screenPosition;
         screenPosition.x = screen.x / width;
@@ -192,7 +192,7 @@ void PostFxGodRay::fn_800AEF68() {
             mStrength = 0.0f;
         } else {
             mStrength = dot;
-            if (settings->mUnk04 != 0) {
+            if (settings->mDebug != 0) {
                 float left = Clamp(screen.x - sphere.mRadius, 0.0f, width);
                 float top = Clamp(screen.y - sphere.mRadius, 0.0f, height);
                 float right = Clamp(screen.x + sphere.mRadius, 0.0f, width);
@@ -204,7 +204,7 @@ void PostFxGodRay::fn_800AEF68() {
     }
     case 1: {
         mStrength = 1.0f;
-        Vector3 direction = settings->mUnk38;
+        Vector3 direction = settings->mPosition;
         if (direction.IsZero()) {
             direction = Vector3(0.0f, 1.0f, 0.0f);
         }
@@ -218,7 +218,7 @@ void PostFxGodRay::fn_800AEF68() {
     }
     case 2: {
         mStrength = 1.0f;
-        Vector3 direction = settings->mUnk38;
+        Vector3 direction = settings->mPosition;
         if (direction.IsZero()) {
             direction = Vector3(0.5f, 0.5f, 0.0f);
         }
@@ -245,7 +245,7 @@ void PostFxGodRay::Render(RenderManager* render) {
     int height = screenHeight >> settings->mUnk08;
     int format = GX_TF_I8;
     int copyFormat = GX_CTF_R8;
-    if (settings->mUnk14 != 0) {
+    if (settings->mUseColor != 0) {
         format = GX_TF_RGB565;
         copyFormat = GX_TF_RGB565;
     }
@@ -259,7 +259,7 @@ void PostFxGodRay::Render(RenderManager* render) {
 
     // The parts of the picture that are far away.
     RenderManager::instance_->CopyFrameBuffer(1);
-    if (settings->mUnk14 != 0) {
+    if (settings->mUseColor != 0) {
         GXSetNumTevStages(2);
         GXSetNumTexGens(3);
         GXSetNumChans(1);
@@ -292,7 +292,7 @@ void PostFxGodRay::Render(RenderManager* render) {
     GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
     GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
-    if (settings->mUnk14 != 0) {
+    if (settings->mUseColor != 0) {
         GXSetTevColorIn(GX_TEVSTAGE1, GX_CC_ZERO, GX_CC_TEXC, GX_CC_CPREV, GX_CC_ZERO);
         GXSetTevColorOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
         GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD2, GX_TEXMAP2, GX_COLOR_NULL);
@@ -318,15 +318,15 @@ void PostFxGodRay::Render(RenderManager* render) {
 
     fn_800A981C(&mUnk08, buffer1, width, height, copyFormat, 1.0f, 0.0f);
     fn_800A981C(&texture1, buffer0, width, height, copyFormat, 0.0f, 1.0f);
-    if (settings->mUnk18 == 0 || settings->mUnk18 == 2) {
-        for (int i = 0; i < settings->mUnk0C; i++) {
-            fn_800AE568(&mUnk08, buffer0, width, height, copyFormat, mPosition.x, mPosition.y, settings->mUnk1C,
-                        settings->mUnk20, settings->mUnk24);
+    if (settings->mMode == 0 || settings->mMode == 2) {
+        for (int i = 0; i < settings->mIterations; i++) {
+            fn_800AE568(&mUnk08, buffer0, width, height, copyFormat, mPosition.x, mPosition.y, settings->mBlurWidth,
+                        settings->mBlurHeight, settings->mRadialScale);
         }
-    } else if (settings->mUnk18 == 1) {
-        for (int i = 0; i < settings->mUnk0C; i++) {
-            fn_800A981C(&mUnk08, buffer0, width, height, copyFormat, mPosition.x * settings->mUnk1C,
-                        mPosition.y * settings->mUnk20, 0, 1);
+    } else if (settings->mMode == 1) {
+        for (int i = 0; i < settings->mIterations; i++) {
+            fn_800A981C(&mUnk08, buffer0, width, height, copyFormat, mPosition.x * settings->mBlurWidth,
+                        mPosition.y * settings->mBlurHeight, 0, 1);
         }
     }
 
@@ -379,7 +379,7 @@ void PostFxGodRay::Render(RenderManager* render) {
     GraphicsDevice::instance_->SetViewport(0, 0, screenWidth, screenHeight);
     RenderManager::instance_->DrawFullScreen();
 
-    if (RenderConfig::instance_->mGodRay.mUnk04 != 0) {
+    if (RenderConfig::instance_->mGodRay.mDebug != 0) {
         DrawHelper::instance_->DrawD2(16.0f, 16.0f, 0.0f, screenWidth / 3.0f, screenHeight / 3.0f, 0xFFFFFFFF,
                                       &RenderManager::instance_->mDepthTexture, false);
         DrawHelper::instance_->DrawD2(16.0f, 32.0f + screenHeight / 3.0f, 0.0f, screenWidth / 3.0f,

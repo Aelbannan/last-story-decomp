@@ -53,7 +53,7 @@ void LottaSummon::Slot8() {
     Slot9();
 
     ScriptParam param(2);
-    if (mUnk58 == 1) {
+    if (mLocData == 1) {
         param.mState = 1;
     }
     ScriptTrigger(&param);
@@ -153,7 +153,7 @@ void LottaSummon::Draw() {}
 
 bool LottaSummon::Slot5() {
     for (int i = 0; i < 5; i++) {
-        if (mUnkF4[i].IsLoading()) {
+        if (mEfp[i].IsLoading()) {
             return true;
         }
     }
@@ -168,7 +168,7 @@ void LottaSummon::Slot6() {
         if (token[0] != ';') {
             if (strcmp(token, "EFP") == 0) {
                 if (index < 5) {
-                    mUnkF4[index++].LoadRequest(csv.GetNextCell());
+                    mEfp[index++].LoadRequest(csv.GetNextCell());
                 }
             }
         }
@@ -189,7 +189,7 @@ int LottaSummon::ScriptTrigger(ScriptParam* param) {
             atn::EffectManager::instance_->GroupClear(this, 0, 1);
         }
         {
-            atn::EfpFile& efp = mUnkF4[param->mState];
+            atn::EfpFile& efp = mEfp[param->mState];
             if (atn::EffectManager::instance_ != 0) {
                 atn::eff::nbEffGroup(this, 0);
                 atn::EffectManager::instance_->mDirector.mUnk6C = 1;
@@ -210,7 +210,7 @@ int LottaSummon::ScriptTrigger(ScriptParam* param) {
             atn::EffectManager::instance_->GroupClear(this, 0, 1);
         }
         {
-            atn::EfpFile& efp = mUnkF4[param->mState];
+            atn::EfpFile& efp = mEfp[param->mState];
             if (atn::EffectManager::GetInstance() != 0) {
                 atn::eff::nbEffGroup(this, 1);
                 atn::EffectManager::instance_->mDirector.mUnk6C = 1;
@@ -221,7 +221,7 @@ int LottaSummon::ScriptTrigger(ScriptParam* param) {
         if (atn::EffectManager::instance_ != 0) {
             atn::eff::nbEffGroup(this, 0);
             atn::EffectManager::instance_->mDirector.mUnk6C = 1;
-            atn::EffectManager::instance_->PlayEfp(mUnkF4[4], mPosition, mRotation, 1.0f);
+            atn::EffectManager::instance_->PlayEfp(mEfp[4], mPosition, mRotation, 1.0f);
             atn::EffectManager::instance_->mDirector.mUnk6C = 0;
         }
         if (mPoint != 0) {
@@ -244,7 +244,7 @@ int LottaSummon::ScriptTrigger(ScriptParam* param) {
             atn::EffectManager::instance_->GroupClear(this, 0, 1);
         }
         {
-            atn::EfpFile& efp = mUnkF4[param->mState];
+            atn::EfpFile& efp = mEfp[param->mState];
             if (atn::EffectManager::GetInstance() != 0) {
                 atn::eff::nbEffGroup(this, 1);
                 atn::EffectManager::instance_->mDirector.mUnk6C = 1;

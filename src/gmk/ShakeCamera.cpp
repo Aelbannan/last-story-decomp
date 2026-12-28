@@ -28,11 +28,11 @@ void ShakeCamera::Slot8() {
     mRotation.y = mPoint->mRotationY;
     mShakeX = mPoint->mFloatParams[0];
     mShakeY = mPoint->mFloatParams[1];
-    mField104 = mPoint->mIntParams[0];
-    mDivisor108 = mPoint->mIntParams[1];
-    mField10C = mPoint->mIntParams[2];
-    mFloat110 = 1.0f;
-    mFloat114 = 0.0f;
+    mShakeFrame = mPoint->mIntParams[0];
+    mWaitFrame = mPoint->mIntParams[1];
+    mWaitFrameMin = mPoint->mIntParams[2];
+    mRateMax = 1.0f;
+    mRateMin = 0.0f;
 
     ScriptParam param(1);
     ScriptTrigger(&param);
@@ -44,11 +44,11 @@ void ShakeCamera::LoopExecute() {
     }
     if (mState == 2) {
         if (--mTimer < 0) {
-            mTimer = mField10C + rand() % mDivisor108;
-            float rate = GetRandom(mFloat110, mFloat114);
+            mTimer = mWaitFrameMin + rand() % mWaitFrame;
+            float rate = GetRandom(mRateMax, mRateMin);
             float x = mShakeX * rate;
             float y = mShakeY * rate;
-            GameTask::instance_->mCamera.SetShake(mField104, x, y);
+            GameTask::instance_->mCamera.SetShake(mShakeFrame, x, y);
             if (GameTask::instance_->mUnk54E4 == 0) {
                 atn::SoundHandle sound =
                     atn::SE::Play("SE_DGCOM_008", MIN(sqrtf(rate) * sqrtf(x * x + y * y), 1.5f), 0, -1);
@@ -70,7 +70,7 @@ int ShakeCamera::ScriptTrigger(ScriptParam* param) {
     value = param->mState;
     if (value == 1 || value == 2) {
         mState = value;
-        mTimer = mField10C + rand() % mDivisor108;
+        mTimer = mWaitFrameMin + rand() % mWaitFrame;
     }
     return mState;
 }
@@ -92,11 +92,11 @@ void ShakeCamera::Slot25(atn::MindowsFolder* folder) {
     folder->AddInt("state", &mState, 0, 99, 1, 0, 0);
     folder->AddFloat("shake_x", &mShakeX, 0.0f, 1000.0f, 0.1f, 0, 0);
     folder->AddFloat("shake_y", &mShakeY, 0.0f, 1000.0f, 0.1f, 0, 0);
-    folder->AddInt("shake_frame", &mField104, 0, 100000, 1, 0, 0);
-    folder->AddInt("wait_frame", &mDivisor108, 0, 100000, 1, 0, 0);
-    folder->AddInt("wait_frame_min", &mField10C, 0, 100000, 1, 0, 0);
-    folder->AddFloat("rate_max", &mFloat110, 0.0f, 1000.0f, 0.01f, 0, 0);
-    folder->AddFloat("rate_min", &mFloat114, 0.0f, 1000.0f, 0.01f, 0, 0);
+    folder->AddInt("shake_frame", &mShakeFrame, 0, 100000, 1, 0, 0);
+    folder->AddInt("wait_frame", &mWaitFrame, 0, 100000, 1, 0, 0);
+    folder->AddInt("wait_frame_min", &mWaitFrameMin, 0, 100000, 1, 0, 0);
+    folder->AddFloat("rate_max", &mRateMax, 0.0f, 1000.0f, 0.01f, 0, 0);
+    folder->AddFloat("rate_min", &mRateMin, 0.0f, 1000.0f, 0.01f, 0, 0);
 }
 
 } // namespace gmk

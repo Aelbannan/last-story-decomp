@@ -215,18 +215,18 @@ public:
     unsigned char mUnk23C;              // +0x23C: sum of mUnk21C
     unsigned char mSide;                // +0x23D: 0xFF, 2 or 3 after 0x805AE270
     unsigned char mUnk23E;              // +0x23E: 0; bit 0: waits until a movement is over
-    unsigned char mUnk23F;              // +0x23F: 0, up to 2
-    unsigned char mUnk240;              // +0x240: 0, CharaAIData::mUnkC0 of the members
-    unsigned char mUnk241;              // +0x241: 0, CharaAIData::mUnkB4 of the members
+    unsigned char mAIType;              // +0x23F: 0, up to 2
+    unsigned char mBattleMode;          // +0x240: 0, CharaAIData::mUnkC0 of the members
+    unsigned char mAreaID;              // +0x241: 0, CharaAIData::mUnkB4 of the members
     unsigned char mUnk242;              // +0x242: CharaAIData::mUnkB8 of the members
-    unsigned char mUnk243;              // +0x243: 0, selects mUnk245
-    unsigned char mUnk244;              // +0x244: 0, characters that are attacked first (0x805B27A4)
+    unsigned char mTargetMode;          // +0x243: 0, selects mUnk245
+    unsigned char mTargetType;          // +0x244: 0, characters that are attacked first (0x805B27A4)
     unsigned char mUnk245;              // +0x245: 2
-    int mUnk248;                        // +0x248: 0
-    unsigned char mUnk24C;              // +0x24C: 0, number of the members
+    int mState;                         // +0x248: 0
+    unsigned char mMemberNum;           // +0x24C: 0, number of the members
     CharaTask* mUnk250[32];             // +0x250: members (0x803A48A8)
     CharaTask* mUnk2D0[32];             // +0x2D0
-    RingBuffer<unsigned char, 32> mUnk350;  // +0x350
+    RingBuffer<unsigned char, 32> mTgtCtrlMode;  // +0x350
     int mUnk378;                        // +0x378: something for 0x805B27A4 has changed
 
 private:

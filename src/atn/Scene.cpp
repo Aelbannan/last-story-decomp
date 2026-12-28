@@ -6,12 +6,12 @@
 #include "atn/SceneChunk.h"
 
 atn::CoverageMap::CoverageMap()
-    : mUnk00(1), mUnk04(0.0f, 0.0f), mUnk0C(0.0f, 0.0f), mUnk14(0.0f, 0.0f), mUnk1C(0.0f), mUnk20(0.0f),
-      mUnk24(0.0f, 0.0f, 0.0f), mUnk30(0.0f, 0.0f, 0.0f), mUnk44(0), mUnk48(0), mUnk4C(0) {}
+    : mBlendMode(1), mCenter(0.0f, 0.0f), mSize(0.0f, 0.0f), mSpeed(0.0f, 0.0f), mUnk1C(0.0f), mUnk20(0.0f),
+      mDirection(0.0f, 0.0f, 0.0f), mUnk30(0.0f, 0.0f, 0.0f), mUnk44(0), mFrameRate(0), mUnk4C(0) {}
 
 atn::CoverageMap::CoverageMap(const char* texture)
-    : mUnk00(1), mUnk04(0.0f, 0.0f), mUnk0C(0.0f, 0.0f), mUnk14(0.0f, 0.0f), mUnk1C(0.0f), mUnk20(0.0f),
-      mUnk24(0.0f, 0.0f, 0.0f), mUnk30(0.0f, 0.0f, 0.0f), mUnk44(0), mUnk48(0), mUnk4C(0) {
+    : mBlendMode(1), mCenter(0.0f, 0.0f), mSize(0.0f, 0.0f), mSpeed(0.0f, 0.0f), mUnk1C(0.0f), mUnk20(0.0f),
+      mDirection(0.0f, 0.0f, 0.0f), mUnk30(0.0f, 0.0f, 0.0f), mUnk44(0), mFrameRate(0), mUnk4C(0) {
     fn_800C1814(texture);
 }
 
@@ -21,10 +21,10 @@ void atn::CoverageMap::fn_800C1814(const char* texture) {
 }
 
 void atn::CoverageMap::fn_800C18BC() {
-    mUnk04 += mUnk14;
+    mCenter += mSpeed;
     mUnk1C = atn::NormalizeDegree(mUnk1C + mUnk20);
     mUnk4C++;
-    if (mUnk48 != 0 && mUnk4C > mUnk48) {
+    if (mFrameRate != 0 && mUnk4C > mFrameRate) {
         mUnk4C = 0;
         mUnk44 = (mUnk44 + 1) % (int)mUnk3C.size();
     }
@@ -45,7 +45,7 @@ Scene::Scene()
       mUnk234(0), mUnk260(0) {
     mAmbient = Color(0.0f, 0.0f, 0.0f, 1.0f);
     mUnk02C = Color(1.0f, 1.0f, 1.0f, 1.0f);
-    mUnk01C = Color(0.3f, 0.3f, 0.3f, 1.0f);
+    mLightSurround = Color(0.3f, 0.3f, 0.3f, 1.0f);
     Plane2 plane(Vector3(0.0f, 1.0f, 0.0f), 0.0f);
     fn_800C2C20(plane);
 }
@@ -63,10 +63,10 @@ int Scene::fn_800C2108() {
         mUnk164.LoadRequest("common/sys_white.texture");
     }
     int isLoading = mUnk164.IsLoading();
-    if (mUnk0CC != 0 && mUnk0D0.fn_800C1990()) {
+    if (mUnk0CC != 0 && mCoverageMap.fn_800C1990()) {
         isLoading = 1;
     }
-    if (mUnk070 != 0 && mUnk078.fn_800C1990()) {
+    if (mUnk070 != 0 && mCloudMap.fn_800C1990()) {
         isLoading = 1;
     }
     return isLoading;
@@ -122,10 +122,10 @@ Camera* Scene::fn_800C2520(int index) {
 CoverageMap* Scene::fn_800C258C(const Sphere& sphere) {
     if (mUnk0CC != 0) {
         Vector2 point(sphere.mCenter.x, sphere.mCenter.z);
-        Vector2 min = mUnk0D0.mUnk04 - mUnk0D0.mUnk0C / 2.0f;
-        if (point.x >= min.x && point.x <= min.x + mUnk0D0.mUnk0C.x && point.y >= min.y &&
-            point.y <= min.y + mUnk0D0.mUnk0C.y) {
-            return &mUnk0D0;
+        Vector2 min = mCoverageMap.mCenter - mCoverageMap.mSize / 2.0f;
+        if (point.x >= min.x && point.x <= min.x + mCoverageMap.mSize.x && point.y >= min.y &&
+            point.y <= min.y + mCoverageMap.mSize.y) {
+            return &mCoverageMap;
         }
     }
     return 0;
@@ -134,15 +134,15 @@ CoverageMap* Scene::fn_800C258C(const Sphere& sphere) {
 void Scene::fn_800C2634(int count) {
     if (mUnk070 == 0) {
         mUnk070 = 1;
-        mUnk078.mUnk00 = 1;
-        mUnk078.mUnk0C = Vector2(1.0f, 1.0f);
-        mUnk078.mUnk04 = Vector2(0.0f, 0.0f);
-        mUnk078.mUnk24 = Vector3(0.0f, 0.0f, 0.0f);
-        mUnk078.mUnk14 = Vector2(0.5f, 0.5f);
+        mCloudMap.mBlendMode = 1;
+        mCloudMap.mSize = Vector2(1.0f, 1.0f);
+        mCloudMap.mCenter = Vector2(0.0f, 0.0f);
+        mCloudMap.mDirection = Vector3(0.0f, 0.0f, 0.0f);
+        mCloudMap.mSpeed = Vector2(0.5f, 0.5f);
     }
-    mUnk078.mUnk3C.Create(count, MEMORY_TAG_6);
+    mCloudMap.mUnk3C.Create(count, MEMORY_TAG_6);
     for (int i = 0; i < count; i++) {
-        mUnk078.mUnk3C[i].SetWrap(1, 1);
+        mCloudMap.mUnk3C[i].SetWrap(1, 1);
     }
 }
 
@@ -152,22 +152,22 @@ void Scene::fn_800C289C(const char* texture) {
         return;
     }
     fn_800C2634(1);
-    mUnk078.mUnk3C[0].LoadRequest(texture);
+    mCloudMap.mUnk3C[0].LoadRequest(texture);
 }
 
 void Scene::fn_800C2B24(const Vector2& center, const Vector2& size, const char* texture) {
     mUnk0CC = 1;
-    mUnk0D0.mUnk24 = Vector3(0.0f, 0.0f, 0.0f);
-    mUnk0D0.mUnk04 = center;
-    mUnk0D0.mUnk0C = size;
-    mUnk0D0.mUnk00 = 1;
-    mUnk0D0.mUnk3C.Create(1, MEMORY_TAG_6);
-    mUnk0D0.mUnk3C[0].LoadRequest(texture);
-    mUnk0D0.mUnk14 = Vector2(0.0f, 0.0f);
+    mCoverageMap.mDirection = Vector3(0.0f, 0.0f, 0.0f);
+    mCoverageMap.mCenter = center;
+    mCoverageMap.mSize = size;
+    mCoverageMap.mBlendMode = 1;
+    mCoverageMap.mUnk3C.Create(1, MEMORY_TAG_6);
+    mCoverageMap.mUnk3C[0].LoadRequest(texture);
+    mCoverageMap.mSpeed = Vector2(0.0f, 0.0f);
 }
 
 void Scene::fn_800C2C20(const Plane2& plane) {
-    mUnk154 = plane;
+    mReflectPlane = plane;
     Matrix3x4 matrix;
     matrix.SetIdentity();
     SetRow(matrix, 0, Vector3(-2.0f * plane.mNormal.x * plane.mNormal.x + matrix.m[0][0],
@@ -193,15 +193,15 @@ void Scene::fn_800C2D88() {
 
 void Scene::fn_800C2E30(MindowsFolder* folder) {
     folder->AddBool("Reflect Chara", &mReflect, 0, 0);
-    folder->AddVector3("Reflect Plane", &mUnk154.mNormal, -1.0f, 1.0f, 0.1f, fn_800C2EE0, this);
-    folder->AddFloat("Reflect Y", &mUnk154.mDistance, -10000.0f, 100000.0f, 0.01f, fn_800C2EE0,
+    folder->AddVector3("Reflect Plane", &mReflectPlane.mNormal, -1.0f, 1.0f, 0.1f, fn_800C2EE0, this);
+    folder->AddFloat("Reflect Y", &mReflectPlane.mDistance, -10000.0f, 100000.0f, 0.01f, fn_800C2EE0,
                      this);
 }
 
 void Scene::fn_800C2EE0(void* listener, void* value) {
     Scene* scene = (Scene*)listener;
-    scene->mUnk154.mNormal.Normalize();
-    scene->fn_800C2C20(scene->mUnk154);
+    scene->mReflectPlane.mNormal.Normalize();
+    scene->fn_800C2C20(scene->mReflectPlane);
 }
 
 }  // namespace atn

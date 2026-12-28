@@ -79,7 +79,7 @@ public:
     int mUnk14C4;                   // +0x14C4, 0x80316260
     int mUnk14C8;                   // +0x14C8, 0x80316264
     int mUnk14CC;                   // +0x14CC, 0x80316268
-    int mUnk14D0;                   // +0x14D0, 0x8031626C
+    int mTarget;                    // +0x14D0, 0x8031626C
     PlayerTask* mUnk14D4;           // +0x14D4, 0x80316270
     atn::Vector3 mUnk14D8;          // +0x14D8, constructed at 0x80316274
     atn::Vector3 mUnk14E4;          // +0x14E4, constructed at 0x80316288
@@ -102,8 +102,8 @@ public:
     atn::Vector3 mUnk1568;          // +0x1568, constructed at 0x80316314
     int mUnk1574;                   // +0x1574, 0x8031631C
     int mUnk1578;                   // +0x1578, 0x80316324
-    const db::Skill* mUnk157C;      // +0x157C, 0x803168B0
-    const db::Skill* mUnk1580;      // +0x1580, 0x803168DC
+    const db::Skill* mLaser;        // +0x157C, 0x803168B0
+    const db::Skill* mTackle;       // +0x1580, 0x803168DC
     atn::EffFile mUnk1584;          // +0x1584, constructed at 0x80316328
     atn::EfpFile mUnk1590;          // +0x1590, constructed at 0x80316330
     atn::EffFile mUnk159C;          // +0x159C, constructed at 0x80316338

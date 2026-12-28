@@ -58,7 +58,7 @@ void PlayEffect::LoopExecute() {
 }
 
 void PlayEffect::Draw() {
-    if (Config::instance_->mUnk074 != 0) {
+    if (Config::instance_->mDrawGimmickName != 0) {
         fn_803EDCF4();
     }
 }
@@ -122,7 +122,7 @@ void PlayEffect::Slot6() {
 void PlayEffect::Slot8() {
     Slot9();
     ScriptParam param;
-    param.mState = (mUnk58 == 0) ? mField170 : 3;
+    param.mState = (mLocData == 0) ? mField170 : 3;
     ScriptTrigger(&param);
 }
 

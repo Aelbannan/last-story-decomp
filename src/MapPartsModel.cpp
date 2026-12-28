@@ -50,7 +50,7 @@ void MapPartsModel::Slot8(atn::CsvTab& csv) {
             mHideY = atn::atof(csv.GetNextCell());
         } else if (strcmp(option, "CENTER_CAMERA") == 0) {
             mCenterCamera = 1;
-            mModel.mUnk098 = -1000.0f;
+            mModel.mPriority = -1000.0f;
         } else if (strcmp(option, "REFLECT") == 0) {
             mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_400);
         } else if (strcmp(option, "REFRACT") == 0) {
@@ -76,7 +76,7 @@ void MapPartsModel::Slot8(atn::CsvTab& csv) {
             scale.y = atn::atof(csv.GetNextCell());
             scale.z = atn::atof(csv.GetNextCell());
         } else if (strcmp(option, "PRIORITY") == 0) {
-            mModel.mUnk098 = atn::atof(csv.GetNextCell());
+            mModel.mPriority = atn::atof(csv.GetNextCell());
         } else if (strcmp(option, "BOX") == 0) {
             atn::AABB box;
             box.mMin.x = atn::atof(csv.GetNextCell());
@@ -133,7 +133,7 @@ void MapPartsModel::Draw() {
         mModel.CalcMatrixStack(0);
     }
 
-    if (Config::instance_->mUnk018 != 0 && mVisible != 0) {
+    if (Config::instance_->mDrawMap != 0 && mVisible != 0) {
         mModel.DrawRegister();
     }
 }

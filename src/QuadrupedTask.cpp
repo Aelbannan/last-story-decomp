@@ -169,7 +169,7 @@ void QuadrupedTask::fn_80566FB8() {
             if (reset) {
                 mAIData.mUnk2B0 = 0;
             }
-        } else if (mAIData.mUnkE2 == 4 && mAIData.mUnkE6 == 2) {
+        } else if (mAIData.mActMode == 4 && mAIData.mActModeSub == 2) {
             fn_800EB270(200);
         } else {
             atn::Vector3 move = mPosition;
@@ -229,21 +229,21 @@ bool QuadrupedTask::fn_80567428(CharaTask* chara) {
     if (scene == 0) {
         return false;
     }
-    int action = data->mUnkE2;
+    int action = data->mActMode;
     if (data->mTarget != 0) {
         float distance = (chara->mPosition - data->mTarget->mPosition).GetLength();
     }
-    if (data->mUnk00 == 0) {
-        pointMove->mUnk00 =
+    if (data->mState == 0) {
+        pointMove->mNow =
             scene->FindMovePoint(chara->mPosition, chara->GetColliMask(), 0, 0, -1.0f, 1);
     }
     if (data->mUnkC0 >= 1) {
-        if (data->mUnkE0_4000) {
-            switch (data->mUnkE2) {
+        if (data->mActEndFlg) {
+            switch (data->mActMode) {
             case 0:
                 mAIData.SetAction(3);
-                if (mAIData.mUnkBC <= 0) {
-                    mAIData.mUnkBC = mUnk150C + rand() % mUnk1510;
+                if (mAIData.mTime <= 0) {
+                    mAIData.mTime = mUnk150C + rand() % mUnk1510;
                 }
                 break;
             case 1:
@@ -254,18 +254,18 @@ bool QuadrupedTask::fn_80567428(CharaTask* chara) {
                 break;
             case 4:
                 mAIData.SetAction(3);
-                if (mAIData.mUnkBC <= 0) {
-                    mAIData.mUnkBC = mUnk150C + rand() % mUnk1510;
+                if (mAIData.mTime <= 0) {
+                    mAIData.mTime = mUnk150C + rand() % mUnk1510;
                 }
                 break;
             }
         }
     } else {
         mAIData.SetAction(0);
-        mAIData.mUnkBC = 30;
+        mAIData.mTime = 30;
     }
-    if (action != data->mUnkE2) {
-        data->mUnkE0_4000 = 0;
+    if (action != data->mActMode) {
+        data->mActEndFlg = 0;
     }
     return true;
 }
@@ -281,11 +281,11 @@ void QuadrupedTask::fn_80567600() {
     } else if (mCtrlMode == 4) {
         speed = 0.0f;
         rotation = mRotation;
-        if (mAIData.mUnk00 == 0) {
+        if (mAIData.mState == 0) {
             fn_80567428(this);
         }
         fn_80567428(this);
-        switch (mAIData.mUnkE2) {
+        switch (mAIData.mActMode) {
         case 0:
             fn_80568EE4(&speed, &rotation);
             break;
@@ -303,12 +303,12 @@ void QuadrupedTask::fn_80567600() {
             break;
         }
         float angle = atn::NormalizeAngle(rotation.y - mRotation.y);
-        if (mAIData.mUnkE2 == 3 || mAIData.mUnkE2 == 4) {
+        if (mAIData.mActMode == 3 || mAIData.mActMode == 4) {
             if (atn::Abs(angle) >= atn::math::DegreeToRadian(75.0f)) {
                 fn_8016D454(angle);
                 return;
             }
-        } else if (mAIData.mUnkE2 == 1) {
+        } else if (mAIData.mActMode == 1) {
             if (atn::Abs(angle) >= atn::math::DegreeToRadian(45.0f)) {
                 fn_8016D454(MAX(atn::math::DegreeToRadian(-90.0f), MIN(atn::math::DegreeToRadian(90.0f), angle)));
                 return;
@@ -468,7 +468,7 @@ void QuadrupedTask::ControlMotion() {
     if (mCtrlMode == 9 || mUnk12A7_04) {
         return;
     }
-    if (mCtrlMode == 2 && mAIData.mUnkE2 >= 20 && mAIData.mUnkE2 <= 22 && !mAIData.mUnkE0_4000) {
+    if (mCtrlMode == 2 && mAIData.mActMode >= 20 && mAIData.mActMode <= 22 && !mAIData.mActEndFlg) {
         return;
     }
     float step = atn::RenderConfig::instance_->mFrameStep;
@@ -632,11 +632,11 @@ void QuadrupedTask::StartDropDown(const atn::Vector3& a) {
 }
 
 void QuadrupedTask::fn_80568EE4(float* speed, atn::Vector3* rotation) {
-    if (mAIData.mUnkBC > 0) {
-        mAIData.mUnkBC--;
+    if (mAIData.mTime > 0) {
+        mAIData.mTime--;
     }
-    if (mAIData.mUnkBC <= 0) {
-        mAIData.mUnkE0_4000 = 1;
+    if (mAIData.mTime <= 0) {
+        mAIData.mActEndFlg = 1;
     }
 }
 
@@ -650,11 +650,11 @@ void QuadrupedTask::fn_80568F14(float* speed, atn::Vector3* rotation) {
         *rotation = mRotation;
     }
     if (mAIData.mTarget != 0) {
-        if (mAIData.mUnkBC > 0) {
-            mAIData.mUnkBC--;
+        if (mAIData.mTime > 0) {
+            mAIData.mTime--;
         }
-        if (mAIData.mUnkBC <= 0) {
-            mAIData.mUnkE0_4000 = 1;
+        if (mAIData.mTime <= 0) {
+            mAIData.mActEndFlg = 1;
         }
     }
 }
@@ -663,7 +663,7 @@ void QuadrupedTask::fn_805693D0(float* speed, atn::Vector3* rotation) {
     CharaPointMove* pointMove = &mAIData.mPointMove;
     pointMove->Update();
     if (pointMove->GetUnk2C()) {
-        mAIData.mUnkE0_4000 = 1;
+        mAIData.mActEndFlg = 1;
     }
     atn::Vector3 direction = pointMove->GetUnk58();
     *speed = direction.GetLength();
@@ -677,12 +677,12 @@ void QuadrupedTask::fn_805693D0(float* speed, atn::Vector3* rotation) {
 
 void QuadrupedTask::fn_80569664(float* speed, atn::Vector3* rotation) {
     if (mAIData.mTarget != 0) {
-        if (mAIData.mUnkBC > 0) {
-            mAIData.mUnkBC--;
+        if (mAIData.mTime > 0) {
+            mAIData.mTime--;
         }
-        if (mAIData.mUnkBC <= 0) {
+        if (mAIData.mTime <= 0) {
             if (mAIData.mTarget->HasAttacker(this) ? true : mAIData.mTarget->AddAttacker(0) != 0) {
-                mAIData.mUnkE0_4000 = 1;
+                mAIData.mActEndFlg = 1;
                 mAIData.mTarget->AddAttacker(this);
             }
         }
@@ -691,7 +691,7 @@ void QuadrupedTask::fn_80569664(float* speed, atn::Vector3* rotation) {
         if (*speed < 0.00001f) {
             *speed = 0.0f;
             *rotation = mRotation;
-            mAIData.mUnkE0_4000 = 1;
+            mAIData.mActEndFlg = 1;
             return;
         }
         direction.Normalize();
@@ -714,16 +714,16 @@ void QuadrupedTask::fn_80569664(float* speed, atn::Vector3* rotation) {
             rotation->y += (float)M_PI / 2;
         }
     } else {
-        mAIData.mUnkE0_4000 = 1;
+        mAIData.mActEndFlg = 1;
     }
 }
 
 void QuadrupedTask::fn_8056A040(float* speed, atn::Vector3* rotation) {
     CharaPointMove* pointMove = &mAIData.mPointMove;
     if (mAIData.mTarget != 0) {
-        if (mAIData.mUnkE6 == 0) {
+        if (mAIData.mActModeSub == 0) {
             pointMove->Update();
-            if (pointMove->mUnk04 == pointMove->mUnk08) {
+            if (pointMove->mNext == pointMove->mDest) {
                 pointMove->Stop(0, 0, 0);
             } else {
                 atn::Vector3 direction = pointMove->GetUnk58();
@@ -735,9 +735,9 @@ void QuadrupedTask::fn_8056A040(float* speed, atn::Vector3* rotation) {
                 }
             }
             if (pointMove->GetUnk2C()) {
-                mAIData.mUnkE6 = 1;
+                mAIData.mActModeSub = 1;
             }
-        } else if (mAIData.mUnkE6 == 1) {
+        } else if (mAIData.mActModeSub == 1) {
             mAIData.mUnkE8++;
             atn::Vector3 direction = mAIData.GetTargetPosition(0) - mPosition;
             direction.y = 0.0f;
@@ -749,13 +749,13 @@ void QuadrupedTask::fn_8056A040(float* speed, atn::Vector3* rotation) {
             } else {
                 *speed = 0.0f;
                 *rotation = mRotation;
-                mAIData.mUnkE6 = 2;
+                mAIData.mActModeSub = 2;
             }
-        } else if (mAIData.mUnkE6 == 2) {
+        } else if (mAIData.mActModeSub == 2) {
             mAIData.mUnkE8 = 0;
-            mAIData.mUnkE6 = 3;
+            mAIData.mActModeSub = 3;
             mAIData.mTarget->RemoveAttacker(this);
-        } else if (mAIData.mUnkE6 == 3) {
+        } else if (mAIData.mActModeSub == 3) {
             *speed = 2.0f;
             *rotation = mRotation;
             atn::Vector3 direction = mAIData.GetTargetPosition(0) - mPosition;
@@ -766,10 +766,10 @@ void QuadrupedTask::fn_8056A040(float* speed, atn::Vector3* rotation) {
             }
             if (++mAIData.mUnkE8 > 30) {
                 mAIData.mUnkE8 = 0;
-                mAIData.mUnkE0_4000 = 1;
+                mAIData.mActEndFlg = 1;
             }
         }
     } else {
-        mAIData.mUnkE0_4000 = 1;
+        mAIData.mActEndFlg = 1;
     }
 }

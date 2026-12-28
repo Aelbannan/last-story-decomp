@@ -45,10 +45,10 @@ private:
     int mUnkF8;                      // +0xF8
     atn::Model mModel;               // +0xFC
     Arrow mArrows[8];                // +0x4CC
-    atn::EfpFile mUnk242C;           // +0x242C
-    atn::EfpFile mUnk2438;           // +0x2438
-    atn::EfpFile mUnk2444[3];        // +0x2444
-    atn::EfpFile mUnk2468[3];        // +0x2468
+    atn::EfpFile mEfpShoot;          // +0x242C
+    atn::EfpFile mEfpArrow;          // +0x2438
+    atn::EfpFile mEfpBurnout[3];     // +0x2444
+    atn::EfpFile mEffHit[3];         // +0x2468
     unsigned char mUnk248C[4];       // +0x248C, unknown
 };
 

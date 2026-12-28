@@ -377,16 +377,16 @@ GimmickCommon::GimmickCommon(atn::Task* parent, int id, int no)
       mNo(no),
       mKind(id / 1000),
       mState(0),
-      mUnk58(0),
+      mLocData(0),
       mNext(0),
       mLoadState(0),
       mPosition(0.0f, 0.0f, 0.0f),
       mRotation(0.0f, 0.0f, 0.0f),
-      mUnk84(0.0f, 0.0f, 0.0f),
+      mRotOffset(0.0f, 0.0f, 0.0f),
       mScale(1.0f, 1.0f, 1.0f),
       mVisible(1),
       mUnkA0(0),
-      mUnkA4(0),
+      mReflect(0),
       mLightMap(0),
       mLocator(0),
       mStateCommand(0),
@@ -415,7 +415,7 @@ void GimmickCommon::ReadModelAttributes(atn::ModelBase* model, atn::CsvTab* csv)
     const char* cell = csv->GetNextCell();
     while (cell != 0 && strcmp("", cell) != 0) {
         if (strcmp(cell, "REFLECT") == 0) {
-            mUnkA4 = 1;
+            mReflect = 1;
         } else if (strcmp(cell, "REFRACT") == 0) {
             model->AddAttribute(atn::ModelBase::ATTRIBUTE_800 | atn::ModelBase::ATTRIBUTE_1000);
         } else if (strcmp(cell, "SHADOW_CASTER") == 0) {
@@ -431,7 +431,7 @@ void GimmickCommon::ReadModelAttributes(atn::ModelBase* model, atn::CsvTab* csv)
         }
         cell = csv->GetNextCell();
     }
-    if (mUnkA4 != 0) {
+    if (mReflect != 0) {
         model->AddAttribute(atn::ModelBase::ATTRIBUTE_400 | atn::ModelBase::ATTRIBUTE_1000);
     }
 }
@@ -535,7 +535,7 @@ void GimmickCommon::fn_803ECBD4(atn::ModelBase& model, int calcMatrix) {
     atn::Matrix3x4 rotation = atn::EulerMatrix(mRotation);
     matrix.PreMultiply(atn::ScaleMatrix(mScale));
     matrix.PreMultiply(rotation);
-    matrix.PreMultiply(atn::EulerMatrix(mUnk84));
+    matrix.PreMultiply(atn::EulerMatrix(mRotOffset));
     matrix.SetTranslation(mPosition.x, mPosition.y, mPosition.z);
     model.SetMatrix(matrix);
     if (calcMatrix) {
@@ -550,7 +550,7 @@ void GimmickCommon::Update(atn::Model& model, int calcMatrix) {
     atn::Matrix3x4 rotation = atn::EulerMatrix(mRotation);
     matrix.PreMultiply(atn::ScaleMatrix(mScale));
     matrix.PreMultiply(rotation);
-    matrix.PreMultiply(atn::EulerMatrix(mUnk84));
+    matrix.PreMultiply(atn::EulerMatrix(mRotOffset));
     matrix.SetTranslation(mPosition.x, mPosition.y, mPosition.z);
     model.SetMatrix(matrix);
     if (calcMatrix) {
@@ -566,7 +566,7 @@ void GimmickCommon::UpdateMotion(atn::Model* model) {
 void GimmickCommon::fn_803ED610(atn::ModelBase* model) {
     if (mVisible != 0) {
         model->DrawRegister();
-        if (Config::instance_->mUnk074 != 0) {
+        if (Config::instance_->mDrawGimmickName != 0) {
             fn_803EDCF4();
         }
     }
@@ -602,10 +602,10 @@ void GimmickCommon::Slot25(atn::MindowsFolder* parent) {
     folder->AddInt("state", &mState, 0, 99, 1, 0, 0);
     folder->AddVector3("pos", &mPosition, -9999.0f, 9999.0f, 0.25f, 0, 0);
     folder->AddVector3Radian("rot", &mRotation, -(float)M_PI, (float)M_PI, (float)M_PI / 60.0f, 0, 0);
-    folder->AddVector3Radian("rotOffset", &mUnk84, -(float)M_PI, (float)M_PI, (float)M_PI / 60.0f, 0, 0);
+    folder->AddVector3Radian("rotOffset", &mRotOffset, -(float)M_PI, (float)M_PI, (float)M_PI / 60.0f, 0, 0);
     folder->AddVector3("scl", &mScale, -9999.0f, 9999.0f, 0.25f, 0, 0);
     folder->AddBool("isShow", &mVisible, 0, 0);
-    folder->AddInt("locData", &mUnk58, 0, 99, 1, 0, 0);
+    folder->AddInt("locData", &mLocData, 0, 99, 1, 0, 0);
     mMotionCommand.fn_803F11F8(folder);
 }
 

@@ -85,10 +85,10 @@ EnemyTrista::EnemyTrista(atn::Task* parent, const gs::NpcSetPoint* point)
       mUnk14DC(0),
       mUnk14E0(0),
       mUnk14E4(0.0f),
-      mUnk14E8(0),
-      mUnk14EC(0),
-      mUnk14F0(0),
-      mUnk14F4(0),
+      mNormalAttack(0),
+      mGuardCounter(0),
+      mHighJumpAttack(0),
+      mEventDamageSkill(0),
       mWaitFrame(120),
       mDamageSubtractWait(30),
       mAttackChanceFrame(9.0f),
@@ -143,13 +143,13 @@ void EnemyTrista::fn_8035C1B4() {
             continue;
         }
         if (strcmp(cell, "NormalAttackID") == 0) {
-            mUnk14E8 = db::GetSkill(atoi(csv.GetNextCell()));
+            mNormalAttack = db::GetSkill(atoi(csv.GetNextCell()));
         } else if (strcmp(cell, "GuardCounterID") == 0) {
-            mUnk14EC = db::GetSkill(atoi(csv.GetNextCell()));
+            mGuardCounter = db::GetSkill(atoi(csv.GetNextCell()));
         } else if (strcmp(cell, "HighJumpAttackID") == 0) {
-            mUnk14F0 = db::GetSkill(atoi(csv.GetNextCell()));
+            mHighJumpAttack = db::GetSkill(atoi(csv.GetNextCell()));
         } else if (strcmp(cell, "EventDamageSkillID") == 0) {
-            mUnk14F4 = db::GetSkill(atoi(csv.GetNextCell()));
+            mEventDamageSkill = db::GetSkill(atoi(csv.GetNextCell()));
         } else if (strcmp(cell, "WaitFrame") == 0) {
             mWaitFrame = atoi(csv.GetNextCell());
         } else if (strcmp(cell, "AttackChanceFrame") == 0) {
@@ -163,7 +163,7 @@ void EnemyTrista::fn_8035C1B4() {
             event.mUnk00 = atoi(csv.GetNextCell());
             event.mUnk04 = atoi(csv.GetNextCell());
             event.mUnk08 = atn::atof(csv.GetNextCell());
-            mUnk1540.push_back(event);
+            mEvent.push_back(event);
         }
     } while (csv.NextLine());
 }
@@ -183,8 +183,8 @@ inline void EnemyTrista::EndCamera(GameCamera* camera) {
 }
 
 inline void EnemyTrista::StartEvent() {
-    for (unsigned int i = 0; i < mUnk1540.size(); i++) {
-        const Unk1544& event = mUnk1540[i];
+    for (unsigned int i = 0; i < mEvent.size(); i++) {
+        const Unk1544& event = mEvent[i];
         if (GameTask::instance_->GetLocalFlag(event.mUnk00) == 0) {
             GameTask::instance_->SetLocalFlag(event.mUnk00, 1);
             mUnk14D0 = i;
@@ -203,7 +203,7 @@ void EnemyTrista::LoopExecute() {
             mAIData.mTarget = PlayerManager::instance_->GetCharaTop();
         }
         if (mUnk14D0 >= 0) {
-            const Unk1544& event = mUnk1540[mUnk14D0];
+            const Unk1544& event = mEvent[mUnk14D0];
           if (GameTask::instance_->GetLocalFlag(event.mUnk00) != 1) {
             if (GameTask::instance_->GetLocalFlag(event.mUnk04) == 0) {
                 mUnk14D4 = mUnk14D0;
@@ -214,7 +214,7 @@ void EnemyTrista::LoopExecute() {
             } else {
                 atn::Vector3 position = mAIData.mTarget->mPosition + mAIData.mTarget->GetFront();
                 BattleTask* battle = BattleTask::instance_;
-                battle->fn_800FB4B0(this, mUnk14F4, battle->GetHitId(), position, 0, 30, -1, 1);
+                battle->fn_800FB4B0(this, mEventDamageSkill, battle->GetHitId(), position, 0, 30, -1, 1);
             }
             mUnk14D0 = -1;
           }
@@ -317,7 +317,7 @@ void EnemyTrista::fn_8035C8CC() {
                 mUnk59C = 0;
                 mUnk594 = 1;
                 mUnk59F = 1;
-                SetSkill(mUnk14EC);
+                SetSkill(mGuardCounter);
                 static_cast<chr::ControlGuardCounter*>(mControl.get())->SetUnk1C(1);
             } else if (mUnk560 == 0x27) {
                 mUnk14B8 = 0;
@@ -368,7 +368,7 @@ void EnemyTrista::fn_8035C8CC() {
                         mUnk594 = 1;
                         mUnk598 = 0;
                         mUnk12A7_20 = 0;
-                        StartCharge(mUnk14F0, 0, 0);
+                        StartCharge(mHighJumpAttack, 0, 0);
                     } else {
                         fn_8035CE58();
                     }
@@ -391,9 +391,9 @@ void EnemyTrista::fn_8035CE58() {
         mUnk12A7_20 = 0;
         int side = fn_80041A28(0, this, mAIData.mTarget);
         if (side == 2) {
-            fn_8015783C(mUnk14E8, mAIData.mTarget->mPosition, 3.0f);
+            fn_8015783C(mNormalAttack, mAIData.mTarget->mPosition, 3.0f);
         } else {
-            fn_801562A0(mUnk14E8, mAIData.mTarget->mPosition, 0, 3.0f, 0, 0, 0);
+            fn_801562A0(mNormalAttack, mAIData.mTarget->mPosition, 0, 3.0f, 0, 0, 0);
         }
     } else {
         MoveToChara(mAIData.mTarget, 20.0f, 0);
@@ -431,14 +431,14 @@ void EnemyTrista::fn_8035CF78() {
             break;
         case 7:
             if (mPointMove.mUnk2C != 0) {
-                fn_801562A0(mUnk14E8, mAIData.mTarget->mPosition, 0, 3.0f, 0, 0, 0);
+                fn_801562A0(mNormalAttack, mAIData.mTarget->mPosition, 0, 3.0f, 0, 0, 0);
             } else {
                 atn::Vector3 difference = mAIData.mTarget->mPosition - mPosition;
                 if (difference.GetLength() < 25.0f) {
                     if (fn_80041A28(0, this, mAIData.mTarget) == 2) {
-                        fn_8015783C(mUnk14E8, mAIData.mTarget->mPosition, 3.0f);
+                        fn_8015783C(mNormalAttack, mAIData.mTarget->mPosition, 3.0f);
                     } else {
-                        fn_801562A0(mUnk14E8, mAIData.mTarget->mPosition, 0, 3.0f, 0, 0, 0);
+                        fn_801562A0(mNormalAttack, mAIData.mTarget->mPosition, 0, 3.0f, 0, 0, 0);
                     }
                 } else if (mUnk14B8 > mChaseCancelFrame) {
                     SetAction(6, 0);
@@ -554,8 +554,8 @@ inline bool EnemyTrista::IsInvalidSkill(const db::Skill* skill) {
 // The HP cannot fall below the value of the next event.
 inline void EnemyTrista::KeepEventHp() {
     int next = mUnk14D4 + 1;
-    if (next < (int)mUnk1540.size()) {
-        float hp = mStatus.mUnkE8.mUnk84 * (mUnk1540[next].mUnk08 - 0.01f);
+    if (next < (int)mEvent.size()) {
+        float hp = mStatus.mUnkE8.mUnk84 * (mEvent[next].mUnk08 - 0.01f);
         if (mStatus.mHP < hp) {
             mStatus.mHP = hp;
         }
@@ -622,8 +622,8 @@ bool EnemyTrista::fn_8035DA94() {
         return false;
     }
     float rate = mStatus.mHP / mStatus.mUnkE8.mUnk84;
-    for (unsigned int i = 0; i < mUnk1540.size(); i++) {
-        const Unk1544& event = mUnk1540[i];
+    for (unsigned int i = 0; i < mEvent.size(); i++) {
+        const Unk1544& event = mEvent[i];
         if (GameTask::instance_->GetLocalFlag(event.mUnk00) == 0 && rate <= event.mUnk08) {
             return true;
         }

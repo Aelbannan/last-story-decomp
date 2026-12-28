@@ -83,8 +83,8 @@ Coffin::Coffin(atn::Task* parent, const gs::GimmickPoint* point)
 Coffin::~Coffin() {}
 
 bool Coffin::Slot5() {
-    if (mModel.IsLoading() || mColli.IsLoading() || mUnk54C[0].IsLoading() || mUnk54C[1].IsLoading() ||
-        mUnk66C[0].IsLoading() || mUnk66C[1].IsLoading() || mUnk660.IsLoading()) {
+    if (mModel.IsLoading() || mColli.IsLoading() || mColliAfter[0].IsLoading() || mColliAfter[1].IsLoading() ||
+        mOpenEfp[0].IsLoading() || mOpenEfp[1].IsLoading() || mEfp.IsLoading()) {
         return true;
     }
     return false;
@@ -111,15 +111,15 @@ void Coffin::Slot6() {
             } else if (strcmp(token, "COLLI_BEFORE") == 0) {
                 mColli.LoadRequest(csv.GetNextCell());
             } else if (strcmp(token, "COLLI_AFTER_LEFT") == 0) {
-                mUnk54C[0].LoadRequest(csv.GetNextCell());
+                mColliAfter[0].LoadRequest(csv.GetNextCell());
             } else if (strcmp(token, "COLLI_AFTER_RIGHT") == 0) {
-                mUnk54C[1].LoadRequest(csv.GetNextCell());
+                mColliAfter[1].LoadRequest(csv.GetNextCell());
             } else if (strcmp(token, "EFP") == 0) {
-                mUnk660.LoadRequest(csv.GetNextCell());
+                mEfp.LoadRequest(csv.GetNextCell());
             } else if (strcmp(token, "OPEN_EFP_LEFT") == 0) {
-                mUnk66C[0].LoadRequest(csv.GetNextCell());
+                mOpenEfp[0].LoadRequest(csv.GetNextCell());
             } else if (strcmp(token, "OPEN_EFP_RIGHT") == 0) {
-                mUnk66C[1].LoadRequest(csv.GetNextCell());
+                mOpenEfp[1].LoadRequest(csv.GetNextCell());
             }
         }
     } while (csv.NextLine());
@@ -170,11 +170,11 @@ void Coffin::LoopExecute() {
     }
 
     mColli.ClearFlags(1);
-    mUnk54C[0].ClearFlags(1);
-    mUnk54C[1].ClearFlags(1);
+    mColliAfter[0].ClearFlags(1);
+    mColliAfter[1].ClearFlags(1);
     if (mState >= 3 && mState <= 6) {
-        mUnk54C[mUnk68C].SetFlags(1);
-        mUnk54C[mUnk68C].SetMatrix(mModel.mUnk008.mMtx);
+        mColliAfter[mUnk68C].SetFlags(1);
+        mColliAfter[mUnk68C].SetMatrix(mModel.mUnk008.mMtx);
     } else {
         mColli.SetFlags(1);
         mColli.SetMatrix(mModel.mUnk008.mMtx);
@@ -200,7 +200,7 @@ void Coffin::LoopExecute() {
         if (mUnk694 == 0 && mUnk688 > 0) {
             if (--mUnk688 == 0) {
                 atn::eff::nbEffGroup(0, 0);
-                atn::EffectManager::instance_->PlayEfp(mUnk660, &mModel, 1.0f);
+                atn::EffectManager::instance_->PlayEfp(mEfp, &mModel, 1.0f);
             }
         }
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -298,7 +298,7 @@ int Coffin::ScriptTrigger(ScriptParam* param) {
             mModel.SetMotion(0, 2, 0.0f, 0, 1, 0.1f, 1);
         }
         mModel.mMotionSets[0].mSpeed = 1.0f;
-        atn::EffectManager::instance_->PlayEfp(mUnk66C[mUnk68C], &mModel, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(mOpenEfp[mUnk68C], &mModel, 1.0f);
 
         switch (mUnk694) {
         case 1:

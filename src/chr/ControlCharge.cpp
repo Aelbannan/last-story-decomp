@@ -148,7 +148,7 @@ int ControlCharge::VFunc01() {
         if (mUnk3C != 0) {
             isReleased = !atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_0);
         } else {
-            switch (SetConfig::instance_->mUnk20) {
+            switch (SetConfig::instance_->mWindKey) {
                 case 0:
                     isReleased = !Config::instance_->GetKeyInput().On(9);
                     break;
@@ -445,7 +445,7 @@ int ControlChargeAttack::VFunc01() {
             }
         }
         CharaTask* owner = mOwner;
-        owner->mStatus.mUnk08 = MAX(0.0f, owner->mStatus.mUnk08 - 0.25f * owner->mStatus.mUnkE8.mUnk88);
+        owner->mStatus.mMP = MAX(0.0f, owner->mStatus.mMP - 0.25f * owner->mStatus.mUnkE8.mUnk88);
         mOwner->mStatus.SetConditionWithTime(0x4000000, 150, 0);
     }
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0) - 4.0f) {
@@ -520,14 +520,14 @@ int ControlHighJumpAttack::VFunc01() {
             const db::Skill* skill = mOwner->GetSkill();
             Hit(skill, mOwner->GetPosition() + mOwner->GetFront() * 10.0f, mOwner->GetDirection());
             if ((skill->mUnkAC & 0x40000) == 0x40000) {
-                mOwner->mStatus.mUnk228 = 0.0f;
+                mOwner->mStatus.mTension = 0.0f;
                 if (lbl_8087EE68 != 0 && lbl_8087EE68->FindTarget(mOwner, skill) != 0) {
                     lbl_8087EE68->RemoveTarget(mOwner, skill);
                 }
             }
             if (mOwner->mType == 0 && lbl_8087F610 != 0) {
                 CharaStatus& status = mOwner->mStatus;
-                status.mUnk08 = MAX(0.0f, status.mUnk08 - 0.25f * status.mUnkE8.mUnk88);
+                status.mMP = MAX(0.0f, status.mMP - 0.25f * status.mUnkE8.mUnk88);
                 mOwner->mStatus.SetConditionWithTime(0x4000000, 150, 0);
             }
         }
@@ -631,7 +631,7 @@ int ControlQuarkSeirenAttack::VFunc01() {
         const db::Skill* skill = mOwner->GetSkill();
         Hit(skill, mOwner->GetPosition() + mOwner->GetFront() * 10.0f, mOwner->GetDirection());
         if ((skill->mUnkAC & 0x40000) == 0x40000) {
-            mOwner->mStatus.mUnk228 = 0.0f;
+            mOwner->mStatus.mTension = 0.0f;
             if (lbl_8087EE68 != 0 && lbl_8087EE68->FindTarget(mOwner, skill) != 0) {
                 lbl_8087EE68->RemoveTarget(mOwner, skill);
             }

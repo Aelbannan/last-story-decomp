@@ -63,7 +63,7 @@ inline RotaryRoom::RotaryRoom(atn::Task* parent, int id, int no)
       mMap(0),
       mUnkF8(0.0f, 0.0f, 0.0f),
       mUnk104(0.0f, 0.0f, 0.0f),
-      mFrameNum(180),
+      mRotOffsetFrame(180),
       mFrame(0) {
     mState = 0;
 }
@@ -192,18 +192,18 @@ bool RotaryRoom::Query() {
 }
 
 void RotaryRoom::Slot8() {
-    ScriptParam param(mUnk58 + 1);
+    ScriptParam param(mLocData + 1);
     ScriptTrigger(&param);
 }
 
 void RotaryRoom::LoopExecute() {
-    fn_80424FB4(0.5f * (1.0f - cosf((float)M_PI * ((float)mFrame / (float)mFrameNum))));
+    fn_80424FB4(0.5f * (1.0f - cosf((float)M_PI * ((float)mFrame / (float)mRotOffsetFrame))));
     UpdateColli();
     fn_80425498();
-    if (mFrame < mFrameNum) {
+    if (mFrame < mRotOffsetFrame) {
         mFrame++;
-        if (mFrame >= mFrameNum) {
-            mFrame = mFrameNum;
+        if (mFrame >= mRotOffsetFrame) {
+            mFrame = mRotOffsetFrame;
             fn_80425878(1);
         }
     }
@@ -242,7 +242,7 @@ void RotaryRoom::fn_80424AD4() {
                     unit.mType = part->GetType();
                     unit.mGimmick = gimmick;
                     unit.mPosition = gimmick->mPosition;
-                    unit.mRotation = gimmick->mUnk84;
+                    unit.mRotation = gimmick->mRotOffset;
                     unit.mMatrix = atn::EulerMatrix(gimmick->mRotation);
                     unit.mMatrix.Rotate(unit.mRotation);
                     unit.mMatrix.SetTranslation(gimmick->mPosition);
@@ -271,7 +271,7 @@ void RotaryRoom::fn_80424FB4(float rate) {
             break;
         case 5:
             unit.mGimmick->mPosition = matrix.GetTranslation();
-            unit.mGimmick->mUnk84 = unit.mRotation + mUnk104 * rate;
+            unit.mGimmick->mRotOffset = unit.mRotation + mUnk104 * rate;
             break;
         }
     }
@@ -378,7 +378,7 @@ int RotaryRoom::ScriptTrigger(ScriptParam* param) {
     if (param == 0) {
         return 0;
     }
-    if (mFrame < mFrameNum) {
+    if (mFrame < mRotOffsetFrame) {
         fn_80424FB4(1.0f);
     }
     if (1 <= param->mState && param->mState <= STATE_NUM) {
@@ -387,7 +387,7 @@ int RotaryRoom::ScriptTrigger(ScriptParam* param) {
         mState = param->mState;
         mUnk104 = sRotations[mState - 1] - mUnkF8;
         mUnkF8 = sRotations[mState - 1];
-        mFrame = mFrameNum;
+        mFrame = mRotOffsetFrame;
         fn_80425878(1);
     } else if (1000 <= param->mState && param->mState <= 1003) {
         fn_80424AD4();
@@ -430,8 +430,8 @@ void RotaryRoom::Slot25(atn::MindowsFolder* folder) {
     child->AddVector3Radian("rot", &mRotation, -M_PI, M_PI, M_PI / 60.0f, 0, 0);
     child->AddVector3("scl", &mScale, -9999.0f, 9999.0f, 0.25f, 0, 0);
     child->AddBool("isShow", &mVisible, 0, 0);
-    child->AddInt("locData", &mUnk58, 0, 99, 1, 0, 0);
-    child->AddInt("rotOffsetFrame_", &mFrameNum, 0, 9999, 1, 0, 0);
+    child->AddInt("locData", &mLocData, 0, 99, 1, 0, 0);
+    child->AddInt("rotOffsetFrame_", &mRotOffsetFrame, 0, 9999, 1, 0, 0);
     mMotionCommand.fn_803F11F8(child);
 }
 

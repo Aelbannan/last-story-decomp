@@ -66,7 +66,7 @@ MemoryManager* MemoryManager::Instance() {
     return &instance;
 }
 
-MemoryManager::MemoryManager() : mUnk00(0), mUnk04(0x20), mUnk38(sBlockSizes1), mUnkC8(sBlockSizes2), mUseMutex(0) {
+MemoryManager::MemoryManager() : mUnk00(0), mUnk04(0x20), mSma1(sBlockSizes1), mSma2(sBlockSizes2), mUseMutex(0) {
     Init();
 }
 
@@ -76,8 +76,8 @@ void MemoryManager::Init() {
     unsigned char* end = (unsigned char*)OSGetMEM1ArenaHi();
     unsigned char* begin = (unsigned char*)OSGetMEM1ArenaLo();
     unsigned int size = end - begin;
-    mUnk198.Init(begin, 0x100000, "MatrixBuffers");
-    mUnk138.Init(begin + 0x100000, size - 0x100000, "MEM1");
+    mMatrixBuffers.Init(begin, 0x100000, "MatrixBuffers");
+    mMem1.Init(begin + 0x100000, size - 0x100000, "MEM1");
 
     end = (unsigned char*)OSGetMEM2ArenaHi();
     begin = (unsigned char*)OSGetMEM2ArenaLo();
@@ -85,12 +85,12 @@ void MemoryManager::Init() {
     // More than 64 MB: a console for development.
     if (size > 0x4000000) {
         unsigned int mem2Size = size - 0x4100000;
-        mUnk150.Init(begin, mem2Size, "MEM2");
+        mMem2.Init(begin, mem2Size, "MEM2");
         begin += mem2Size;
-        mUnk168.Init(begin + 0x200000, size - mem2Size - 0x200000, "Overflow");
-        mUnk180.Init(begin, 0x200000, "Mindows");
+        mOverflow.Init(begin + 0x200000, size - mem2Size - 0x200000, "Overflow");
+        mMindows.Init(begin, 0x200000, "Mindows");
     } else {
-        mUnk150.Init(begin, size, "MEM2");
+        mMem2.Init(begin, size, "MEM2");
     }
 
     mMem1Allocator.funcs = &sMem1Funcs;
@@ -106,53 +106,53 @@ void MemoryManager::Init() {
     mMem2Allocator.heapParam1 = 0;
     mMem2Allocator.heapParam2 = 0;
 
-    mUnk38.Init(mUnk138.Alloc(mUnk38.GetMemorySize(), 0x20, MEMORY_TAG_0, "SMA1"));
-    mUnkC8.Init(mUnk150.Alloc(mUnkC8.GetMemorySize(), 0x20, MEMORY_TAG_0, "SMA2"));
+    mSma1.Init(mMem1.Alloc(mSma1.GetMemorySize(), 0x20, MEMORY_TAG_0, "SMA1"));
+    mSma2.Init(mMem2.Alloc(mSma2.GetMemorySize(), 0x20, MEMORY_TAG_0, "SMA2"));
 }
 
 // Follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
 unsigned char* MemoryManager::fn_800832AC(unsigned long size, unsigned long align, MemoryTag tag) {
     MutexLock lock(GetMutex());
     if (tag == MEMORY_TAG_13) {
-        return mUnk168.Alloc(size, align, tag, "");
+        return mOverflow.Alloc(size, align, tag, "");
     }
     if (tag == MEMORY_TAG_14) {
-        unsigned char* mindowsBlock = mUnk180.Alloc(size, align, tag, "");
+        unsigned char* mindowsBlock = mMindows.Alloc(size, align, tag, "");
         return mindowsBlock;
     }
     unsigned char* block;
-    if (mUnk00 == 0 && size <= 0x60 && mUnk38.IsValid()) {
-        block = mUnk38.Alloc(size, align, tag, "");
+    if (mUnk00 == 0 && size <= 0x60 && mSma1.IsValid()) {
+        block = mSma1.Alloc(size, align, tag, "");
         if (block != 0) {
             return block;
         }
-        if (size <= 0x40 && mUnkC8.IsValid()) {
-            block = mUnkC8.Alloc(size, align, tag, "");
+        if (size <= 0x40 && mSma2.IsValid()) {
+            block = mSma2.Alloc(size, align, tag, "");
             if (block != 0) {
                 return block;
             }
         }
-    } else if (mUnk00 == 1 && size <= 0x40 && mUnkC8.IsValid()) {
-        block = mUnkC8.Alloc(size, align, tag, "");
+    } else if (mUnk00 == 1 && size <= 0x40 && mSma2.IsValid()) {
+        block = mSma2.Alloc(size, align, tag, "");
         if (block != 0) {
             return block;
         }
     }
 
     if (tag == MEMORY_TAG_9) {
-        block = mUnk198.Alloc(size, align, tag, "");
+        block = mMatrixBuffers.Alloc(size, align, tag, "");
     } else if (mUnk00 == 0) {
-        block = mUnk138.Alloc(size, align, tag, "");
+        block = mMem1.Alloc(size, align, tag, "");
         if (block == 0) {
-            block = mUnk150.Alloc(size, align, tag, "");
+            block = mMem2.Alloc(size, align, tag, "");
             if (block == 0) {
-                block = mUnk168.Alloc(size, align, tag, "");
+                block = mOverflow.Alloc(size, align, tag, "");
             }
         }
     } else {
-        block = mUnk150.Alloc(size, align, tag, "");
+        block = mMem2.Alloc(size, align, tag, "");
         if (block == 0) {
-            block = mUnk168.Alloc(size, align, tag, "");
+            block = mOverflow.Alloc(size, align, tag, "");
         }
     }
     return block;
@@ -168,15 +168,15 @@ unsigned char* MemoryManager::Alloc(unsigned long size, unsigned long align, Mem
     MutexLock lock(GetMutex());
     unsigned char* block;
     if (tag == MEMORY_TAG_9) {
-        block = mUnk198.Alloc(size, align, tag, file);
+        block = mMatrixBuffers.Alloc(size, align, tag, file);
     } else {
-        block = mUnk138.Alloc(size, align, tag, file);
+        block = mMem1.Alloc(size, align, tag, file);
     }
     if (block == 0) {
-        if (mUnk168.GetSize() != 0) {
-            block = mUnk168.Alloc(size, align, tag, file);
+        if (mOverflow.GetSize() != 0) {
+            block = mOverflow.Alloc(size, align, tag, file);
         } else {
-            block = mUnk150.Alloc(size, align, tag, file);
+            block = mMem2.Alloc(size, align, tag, file);
         }
     }
     return block;
@@ -187,9 +187,9 @@ unsigned char* MemoryManager::AllocFromMem2(unsigned long size, unsigned long al
     unsigned char* block;
     {
         MutexLock lock(GetMutex());
-        block = mUnk150.Alloc(size, align, tag, file);
+        block = mMem2.Alloc(size, align, tag, file);
         if (block == 0) {
-            block = mUnk168.Alloc(size, align, tag, file);
+            block = mOverflow.Alloc(size, align, tag, file);
         }
     }
     if (arg6 != 0 && block == 0) {
@@ -207,20 +207,20 @@ void MemoryManager::Free(void* memory) {
     if (memory != 0) {
         MutexLock lock(GetMutex());
         unsigned char* block = (unsigned char*)memory;
-        if (IsOwner(mUnk38, block)) {
-            mUnk38.Free(block);
-        } else if (IsOwner(mUnkC8, block)) {
-            mUnkC8.Free(block);
-        } else if (IsOwner(mUnk138, block)) {
-            mUnk138.Free(block);
-        } else if (IsOwner(mUnk198, block)) {
-            mUnk198.Free(block);
-        } else if (IsOwner(mUnk150, block)) {
-            mUnk150.Free(block);
-        } else if (IsOwner(mUnk168, block)) {
-            mUnk168.Free(block);
-        } else if (IsOwner(mUnk180, block)) {
-            mUnk180.Free(block);
+        if (IsOwner(mSma1, block)) {
+            mSma1.Free(block);
+        } else if (IsOwner(mSma2, block)) {
+            mSma2.Free(block);
+        } else if (IsOwner(mMem1, block)) {
+            mMem1.Free(block);
+        } else if (IsOwner(mMatrixBuffers, block)) {
+            mMatrixBuffers.Free(block);
+        } else if (IsOwner(mMem2, block)) {
+            mMem2.Free(block);
+        } else if (IsOwner(mOverflow, block)) {
+            mOverflow.Free(block);
+        } else if (IsOwner(mMindows, block)) {
+            mMindows.Free(block);
         }
     }
 }

@@ -48,15 +48,15 @@ Em201ZanGurgFinal::Em201ZanGurgFinal(atn::Task* parent, const gs::NpcSetPoint* p
     : EnemyTask(parent, point->mCharaId),
       mUnk14B8(0),
       mUnk14BC(0),
-      mUnk14C0(0),
+      mSequence(0),
       mUnk14C4(0),
       mUnk14C8(1.0f),
       mUnk14CC(0),
       mUnk14D0(0),
       mUnk14EC(0),
       mUnk14F0(0),
-      mUnk14F4(0.0f, 0.0f, 0.0f),
-      mUnk1500(45),
+      mCenterPoint(0.0f, 0.0f, 0.0f),
+      mAtkInterval(45),
       mUnk1504(0),
       mUnk1508(0),
       mUnk1510(0.0f, 0.0f, 0.0f),
@@ -79,7 +79,7 @@ Em201ZanGurgFinal::Em201ZanGurgFinal(atn::Task* parent, const gs::NpcSetPoint* p
       mUnk1654(0),
       mUnk1688(0),
       mDebugDisp(0) {
-    memset(mUnk14D4, 0, sizeof(mUnk14D4));
+    memset(mComboOK, 0, sizeof(mComboOK));
     mUnk12A5_40 = 1;
     Event::String path("database/chara/special/");
     Event::String name("db_zangurg_final.csv");
@@ -143,13 +143,13 @@ bool Em201ZanGurgFinal::Query() {
         }
         mUnk165C = 10000;
         mUnk1658 = 10000;
-        if (mUnk14C0 == 1) {
+        if (mSequence == 1) {
             mUnk14C8 = 2.0f;
-            mStatus.mUnk228 = 0.5f;
+            mStatus.mTension = 0.5f;
             SkillPack skill;
             skill.mUnk00[0] = 0x616;
             mStatus.mUnk2CC[3] = skill;
-        } else if (mUnk14C0 == 0) {
+        } else if (mSequence == 0) {
             mUnk1634 = 1;
         }
         mUnk54C &= ~0x1000000;
@@ -162,7 +162,7 @@ void Em201ZanGurgFinal::fn_8026580C() {
     if (GameTask::instance_ != 0) {
         const gs::WarpPoint* point = GameTask::Order()->FindPoint(0x262);
         if (point != 0) {
-            mUnk14F4 = point->mPosition;
+            mCenterPoint = point->mPosition;
         }
     }
     atn::Csv csv(mUnk14B0.GetBuffer(), mUnk14B0.GetSize());
@@ -173,20 +173,20 @@ void Em201ZanGurgFinal::fn_8026580C() {
                 if (GameTask::instance_ != 0) {
                     const gs::WarpPoint* point = GameTask::Order()->FindPoint(atoi(csv.GetNextCell()));
                     if (point != 0) {
-                        mUnk14F4 = point->mPosition;
+                        mCenterPoint = point->mPosition;
                     }
                 }
             } else if (strcmp(cell, "Sequence") == 0) {
-                mUnk14C0 = atoi(csv.GetNextCell());
+                mSequence = atoi(csv.GetNextCell());
             } else if (strcmp(cell, "AtkInterval") == 0) {
-                mUnk1500 = atoi(csv.GetNextCell());
+                mAtkInterval = atoi(csv.GetNextCell());
             } else if (strcmp(cell, "ComboOK") == 0) {
-                mUnk14D4[0] = atoi(csv.GetNextCell());
-                mUnk14D4[1] = atoi(csv.GetNextCell());
-                mUnk14D4[2] = atoi(csv.GetNextCell());
-                mUnk14D4[3] = atoi(csv.GetNextCell());
-                mUnk14D4[4] = atoi(csv.GetNextCell());
-                mUnk14D4[5] = atoi(csv.GetNextCell());
+                mComboOK[0] = atoi(csv.GetNextCell());
+                mComboOK[1] = atoi(csv.GetNextCell());
+                mComboOK[2] = atoi(csv.GetNextCell());
+                mComboOK[3] = atoi(csv.GetNextCell());
+                mComboOK[4] = atoi(csv.GetNextCell());
+                mComboOK[5] = atoi(csv.GetNextCell());
             } else if (strcmp(cell, "ShieldHP") == 0) {
                 mUnk1658 = mUnk165C = atoi(csv.GetNextCell());
             }
@@ -199,7 +199,7 @@ void Em201ZanGurgFinal::LoopExecute() {
     mUnk14BC++;
     if (mUnk14EC > 0) {
         mUnk14EC--;
-        mStatus.mUnk228 = 0.0f;
+        mStatus.mTension = 0.0f;
         if (mUnk14EC == 0) {
             atn::EffectManager::GetInstance()->GroupClear(&mUnk15AC, 0, 1);
             atn::EffectManager::GetInstance()->SetGroup(&mUnk15A0, 0);
@@ -218,7 +218,7 @@ void Em201ZanGurgFinal::LoopExecute() {
             }
         }
     }
-    if (mUnk14C0 == 1) {
+    if (mSequence == 1) {
         if (GameTask::Order()->GetLocalFlag(233) == 2) {
             mUnk1634 = 1;
             for (int i = 0; i < 3; i++) {
@@ -260,7 +260,7 @@ void Em201ZanGurgFinal::LoopExecute() {
             fn_802657FC(0);
         }
     } else {
-        if (mUnk1650 == 0 && mUnk14C0 == 1) {
+        if (mUnk1650 == 0 && mSequence == 1) {
             mUnk1654--;
             if (mUnk1654 < 0) {
                 atn::EffectManager::GetInstance()->GroupClear(this, 200, 1);
@@ -396,14 +396,14 @@ void Em201ZanGurgFinal::Damaged(AttackInfo& info, int a) {
             fn_8026AF78();
             fn_8016D0A0(0);
             mUnk14BC = 0;
-            if (mUnk14C0 == 1 && mUnk1630 == 0) {
+            if (mSequence == 1 && mUnk1630 == 0) {
                 fn_8026D0F8(1);
             }
         }
         info.mUnk90 = 0;
         return;
     }
-    if (mUnk14C0 == 1) {
+    if (mSequence == 1) {
         if (mUnk1634 != 0) {
             info.mUnk10 *= 0.01f;
             fn_80151448(info);
@@ -458,7 +458,7 @@ void Em201ZanGurgFinal::Damaged(AttackInfo& info, int a) {
 }
 
 void Em201ZanGurgFinal::DamagedSub(AttackInfo& info) {
-    if (mUnk14C0 == 1) {
+    if (mSequence == 1) {
         if (mUnk1634 == 0) {
             mUnk1658 -= info.mUnk64.mAmount;
             mStatus.mHP = mStatus.mUnkE8.mUnk84;
@@ -544,7 +544,7 @@ void Em201ZanGurgFinal::DamagedSub(AttackInfo& info) {
         atn::EffectManager::GetInstance()->SetGroup(this, 101);
         mStatus.ClearCondition(0x20);
         mStatus.mHP = 1.0f;
-        if (mUnk14C0 == 0) {
+        if (mSequence == 0) {
             mUnk1544 = 1;
             GameTask::Order()->SetGlobalFlag(917, 1, 0);
         } else {
@@ -565,7 +565,7 @@ void Em201ZanGurgFinal::DamagedSub(AttackInfo& info) {
 }
 
 void Em201ZanGurgFinal::fn_80266FC4() {
-    if (mUnk14C0 == 1) {
+    if (mSequence == 1) {
         mAIData.mPrevTarget = mAIData.mTarget;
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         PlayerTask* member = PlayerManager::instance_->GetPlayerByType(3);
@@ -591,7 +591,7 @@ void Em201ZanGurgFinal::fn_80267134() {
     atn::Vector3 rotation = mRotation;
     if (mCtrlMode == 7) {
         atn::Vector3 move = atn::constant::VEC3_ZERO;
-        if (mUnk14C0 == 1) {
+        if (mSequence == 1) {
             mPointMove.Update();
             move = mPointMove.mUnk58;
             speed = move.GetLength();
@@ -623,7 +623,7 @@ void Em201ZanGurgFinal::fn_802676BC() {
     atn::Vector3 target = mUnk14B8->GetPosition();
     atn::Vector3 direction = target - mPosition;
     float distance = direction.GetLength();
-    if (mUnk14C0 == 0) {
+    if (mSequence == 0) {
         if (mUnk14B8->GetCtrlMode() == 6 && mUnk14B8->GetUnk560() == 0x85) {
             fn_8026C3E0(5, 14);
             return;
@@ -637,14 +637,14 @@ void Em201ZanGurgFinal::fn_802676BC() {
             fn_8026C7A4();
             return;
         }
-        if (mStatus.mUnk228 >= 1.0f) {
-            mStatus.mUnk228 = 0.0f;
+        if (mStatus.mTension >= 1.0f) {
+            mStatus.mTension = 0.0f;
             fn_8026C3E0(2, 16);
             return;
         }
     }
-    if (mUnk14BC > mUnk1500) {
-        if (mUnk14C0 == 1) {
+    if (mUnk14BC > mAtkInterval) {
+        if (mSequence == 1) {
             int count = mUnk1630 != 0 ? 6 : 4;
             if (mUnk1630 != 0 && mUnk1660 == 2) {
                 fn_8026C3E0(6, 23);
@@ -687,7 +687,7 @@ void Em201ZanGurgFinal::fn_802676BC() {
                 fn_8026B748();
             }
             mUnk14CC++;
-        } else if (mUnk14C0 != 1 || mUnk14BC > mUnk1500 * 3) {
+        } else if (mSequence != 1 || mUnk14BC > mAtkInterval * 3) {
             switch (rand() % 5) {
             case 0:
             case 1:
@@ -712,7 +712,7 @@ void Em201ZanGurgFinal::fn_802676BC() {
                 }
                 break;
             default:
-                if (mUnk1630 == 0 && mUnk14C0 == 1) {
+                if (mUnk1630 == 0 && mSequence == 1) {
                     fn_8026CDB4();
                 } else if (!mUnk14B8->GetStatus()->fn_80267B30() && mUnk1688 >= 5) {
                     fn_8026C3E0(0, 12);
@@ -727,7 +727,7 @@ void Em201ZanGurgFinal::fn_802676BC() {
 }
 
 int Em201ZanGurgFinal::GetAttackedSpecialType(CharaTask* attacker) {
-    if (mUnk14C0 == 0 && mActionMode == 20) {
+    if (mSequence == 0 && mActionMode == 20) {
         return 8;
     }
     return 0;
@@ -761,11 +761,11 @@ void Em201ZanGurgFinal::SetComboParam(CharaTask* attacker) {
 }
 
 void Em201ZanGurgFinal::PlayModelEfp() {
-    bool play = mUnk121C && !mUnk12A5_04;
+    bool play = mEfp && !mUnk12A5_04;
     if (play) {
-        atn::EffectManager::GetInstance()->SetGroup(mUnk121C.get(), 0);
+        atn::EffectManager::GetInstance()->SetGroup(mEfp.get(), 0);
         atn::EffectManager::GetInstance()->SetUnkB8(2);
-        atn::EffectManager::GetInstance()->PlayEfp(*mUnk121C, &mModel, 1);
+        atn::EffectManager::GetInstance()->PlayEfp(*mEfp, &mModel, 1);
         atn::EffectManager::GetInstance()->SetUnkB8(0);
         atn::EffectManager::GetInstance()->SetGroup(&mUnk15A0, 0);
         atn::EffectManager::GetInstance()->SetUnkB8(2);
@@ -776,8 +776,8 @@ void Em201ZanGurgFinal::PlayModelEfp() {
 }
 
 void Em201ZanGurgFinal::StopModelEfp(unsigned int a) {
-    if (mUnk121C && mUnk12A5_04) {
-        atn::EffectManager::GetInstance()->GroupClear(mUnk121C.get(), 0, a);
+    if (mEfp && mUnk12A5_04) {
+        atn::EffectManager::GetInstance()->GroupClear(mEfp.get(), 0, a);
         atn::EffectManager::GetInstance()->GroupClear(&mUnk15A0, 0, a);
         atn::EffectManager::GetInstance()->GroupClear(&mUnk15AC, 0, a);
         mUnk12A5_04 = 0;
@@ -813,7 +813,7 @@ void Em201ZanGurgFinal::fn_802682C4() {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             StartMotion(mUnk484[25], 1);
         }
-    } else if (mUnk14C0 == 0) {
+    } else if (mSequence == 0) {
         if (mCtrlMode != 6) {
             atn::Vector3 target = mUnk14B8->GetPosition();
             if ((target - mPosition).GetLength() > 35.0f) {
@@ -854,7 +854,7 @@ void Em201ZanGurgFinal::fn_8026860C() {
         mUnk12CC = 1.0f;
         atn::Vector3 left = mModel.GetNodeMatrix("ef_locater01")->GetTranslation();
         atn::Vector3 right = mModel.GetNodeMatrix("ef_locater02")->GetTranslation();
-        if (mUnk14C0 == 1) {
+        if (mSequence == 1) {
             HomingParam homing;
             homing.mTarget = mUnk14B8;
             homing.mUnk10 = 0.3f * (float)M_PI;
@@ -1698,7 +1698,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
 
 void Em201ZanGurgFinal::fn_8026F38C(int place, atn::Vector3& position, float& rotationY) {
     if (mUnk14B8 != 0) {
-        atn::Vector3 direction = mUnk14B8->GetPosition() - mUnk14F4;
+        atn::Vector3 direction = mUnk14B8->GetPosition() - mCenterPoint;
         direction.y = 0.0f;
         if (direction.GetLength() > 0.0001f) {
             direction.Normalize();
@@ -1715,7 +1715,7 @@ void Em201ZanGurgFinal::fn_8026F38C(int place, atn::Vector3& position, float& ro
             position.y += 10.0f;
             break;
         case 2:
-            position = mUnk14F4;
+            position = mCenterPoint;
             position.y += 10.0f;
             break;
         case 4:

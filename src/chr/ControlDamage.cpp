@@ -336,8 +336,8 @@ int ControlKnockdown::VFunc01() {
                     (entry.mTransform->mField00 >= 28 && entry.mTransform->mField00 <= 29)) {
                     atn::Vector3 position(entry.mPosition);
                     if (mOwner->mModel.GetScene() != 0) {
-                        position.y = -mOwner->mModel.GetScene()->mUnk154.mDistance *
-                                         mOwner->mModel.GetScene()->mUnk154.mNormal.y + 0.01f;
+                        position.y = -mOwner->mModel.GetScene()->mReflectPlane.mDistance *
+                                         mOwner->mModel.GetScene()->mReflectPlane.mNormal.y + 0.01f;
                     }
                     BattleTask::instance_->PlayApplyEfp(0x7D7, 0, 0, 0, entry.mPosition, mOwner->mRotation, 1.0f,
                                                         atn::Color(1.0f, 1.0f, 1.0f, 1.0f));

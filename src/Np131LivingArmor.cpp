@@ -146,7 +146,7 @@ void Np131LivingArmor::LoopExecute() {
             mUnk14B4 = 0;
             mUnk14F0 = 0;
             if (GameTask::instance_->GetLocalFlag(250) == 0) {
-                GameTask::instance_->SetLocalFlag(250, mUnk58);
+                GameTask::instance_->SetLocalFlag(250, mScriptID);
             }
         }
         mUnk54C &= ~0x2000;

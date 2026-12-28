@@ -74,7 +74,7 @@ void SparkCube::Slot8() {
     const atn::Matrix3x4* mtx = mModel.GetNodeMatrix("model01");
     mColli.SetMatrix(mtx != 0 ? *mtx : mModel.mUnk008.mMtx);
     mColli.SetFlags(1);
-    ScriptParam param(mUnk58 + 1);
+    ScriptParam param(mLocData + 1);
     ScriptTrigger(&param);
 }
 
@@ -125,7 +125,7 @@ void SparkCube::LoopExecute() {
 }
 
 void SparkCube::Draw() {
-    if (Config::instance_->mUnk018 != 0) {
+    if (Config::instance_->mDrawMap != 0) {
         if (mHasSparkModel != 0 && mState == 3 &&
             mModelSpark.GetMotionFrame(0) >= mModelSpark.GetMotionEndFrame(0)) {
             return;
@@ -351,7 +351,7 @@ void SparkCube::Slot25(atn::MindowsFolder* folder) {
     child->AddVector3Radian("rot", &mRotation, -(float)M_PI, (float)M_PI, (float)M_PI / 60.0f, 0, 0);
     child->AddVector3("scl", &mScale, -9999.0f, 9999.0f, 0.25f, 0, 0);
     child->AddBool("isShow", &mVisible, 0, 0);
-    child->AddInt("locData", &mUnk58, 0, 99, 1, 0, 0);
+    child->AddInt("locData", &mLocData, 0, 99, 1, 0, 0);
     mMotionCommand.fn_803F11F8(child);
 }
 

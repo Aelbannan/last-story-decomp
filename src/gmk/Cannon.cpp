@@ -23,7 +23,7 @@ Cannon* Cannon::SetTask(atn::Task* parent, int id, int no) {
 Cannon::Cannon(atn::Task* parent, int id, int no)
     : GimmickCommon(parent, id, no),
       mModel(8, 0x20),
-      mUnk4C4(8, 0x20),
+      mModelCrush(8, 0x20),
       mShootWait(-1),
       mShootWaitRand(0),
       mUnk8B4(0),
@@ -39,7 +39,7 @@ Cannon::~Cannon() {}
 bool Cannon::Query() {
     if (CheckCommonState() == 0) {
         ApplyLightMap(&mModel);
-        ApplyLightMap(&mUnk4C4);
+        ApplyLightMap(&mModelCrush);
         return true;
     }
     return false;
@@ -47,7 +47,7 @@ bool Cannon::Query() {
 
 void Cannon::LoopExecute() {
     Update(mModel, 1);
-    Update(mUnk4C4, 1);
+    Update(mModelCrush, 1);
     if (mState == 0) {
         atn::EffectManager::instance_->GroupClear(this, 1, 1);
         Slot8();
@@ -59,7 +59,7 @@ void Cannon::LoopExecute() {
         }
         ScriptTrigger(&param);
         Update(mModel, 1);
-        Update(mUnk4C4, 1);
+        Update(mModelCrush, 1);
     }
     switch (mState) {
     case 3:
@@ -105,10 +105,10 @@ void Cannon::Draw() {
 
 bool Cannon::Slot5() {
     bool isLoading = false;
-    if (mModel.IsLoading() || mUnk4C4.IsLoading()) {
+    if (mModel.IsLoading() || mModelCrush.IsLoading()) {
         isLoading = true;
     }
-    if (mUnk894.IsLoading() || mUnk8A0.IsLoading()) {
+    if (mEfpShoot.IsLoading() || mEfpCrush.IsLoading()) {
         isLoading = true;
     }
     return isLoading;
@@ -123,22 +123,22 @@ void Cannon::Slot6() {
         }
         char name[256];
         if (strcmp(token, "MODEL") == 0) {
-            if (mUnk58 != 0) {
+            if (mLocData != 0) {
                 csv.GetNextCell();
             }
             mModel.LoadRequest(csv.GetNextCell(), 0);
         } else if (strcmp(token, "MODEL_CRUSH") == 0) {
-            mUnk4C4.LoadRequest(csv.GetNextCell(), 0);
+            mModelCrush.LoadRequest(csv.GetNextCell(), 0);
         } else if (strcmp(token, "MOTION") == 0) {
             strcpy(name, csv.GetNextCell());
             mModel.LoadMotion(db::GetMotionIdFromMotionName(csv.GetNextCell()), name);
         } else if (strcmp(token, "EFP_SHOOT") == 0) {
-            if (mUnk58 != 0) {
+            if (mLocData != 0) {
                 csv.GetNextCell();
             }
-            mUnk894.LoadRequest(csv.GetNextCell());
+            mEfpShoot.LoadRequest(csv.GetNextCell());
         } else if (strcmp(token, "EFP_CRUSH") == 0) {
-            mUnk8A0.LoadRequest(csv.GetNextCell());
+            mEfpCrush.LoadRequest(csv.GetNextCell());
         } else if (strcmp(token, "PARAM") == 0) {
             mShootWait = atoi(csv.GetNextCell());
             mShootWaitRand = atoi(csv.GetNextCell());
@@ -153,11 +153,11 @@ void Cannon::Slot6() {
 void Cannon::Slot8() {
     Slot9();
     Update(mModel, 1);
-    Update(mUnk4C4, 1);
+    Update(mModelCrush, 1);
     ScriptParam param(1);
-    if (mUnk58 == 1) {
+    if (mLocData == 1) {
         param.mState = 4;
-    } else if (mUnk58 == 2) {
+    } else if (mLocData == 2) {
         param.mState = 7;
     }
     ScriptTrigger(&param);
@@ -184,14 +184,14 @@ int Cannon::ScriptTrigger(ScriptParam* param) {
         }
         break;
     case 5:
-        if (mUnk58 != 0) {
+        if (mLocData != 0) {
             mModel.SetMotion(0, 2, 0.0f, 0, 1, 0.1f, 1);
         } else {
             mModel.SetMotion(0, 1, 0.0f, 0, 1, 0.1f, 1);
         }
         atn::EffectManager::instance_->GroupClear(this, 1, 1);
         atn::eff::nbEffGroup(this, 1);
-        atn::EffectManager::instance_->PlayEfp(mUnk894, &mModel, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(mEfpShoot, &mModel, 1.0f);
         atn::EffectManager::instance_->fn_8023A1F4(this, 1, &mWindDirection);
         atn::SE::Play(mUnk8D8.c_str(), mPosition, 1.0f, 0, -1);
         break;
@@ -199,7 +199,7 @@ int Cannon::ScriptTrigger(ScriptParam* param) {
         atn::EffectManager::instance_->SetUnkB8(1);
         atn::EffectManager::instance_->GroupClear(this, 1, 1);
         atn::eff::nbEffGroup(this, 1);
-        atn::EffectManager::instance_->PlayEfp(mUnk8A0, &mUnk4C4, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(mEfpCrush, &mModelCrush, 1.0f);
         atn::EffectManager::instance_->SetUnkB8(0);
         atn::SE::Play(mUnk8F8.c_str(), mPosition, 1.0f, 0, -1);
         break;
@@ -208,7 +208,7 @@ int Cannon::ScriptTrigger(ScriptParam* param) {
             atn::EffectManager::instance_->SetUnkB8(1);
             atn::EffectManager::instance_->GroupClear(this, 1, 1);
             atn::eff::nbEffGroup(this, 1);
-            atn::EffectManager::instance_->PlayEfp(mUnk8A0, &mUnk4C4, 1.0f);
+            atn::EffectManager::instance_->PlayEfp(mEfpCrush, &mModelCrush, 1.0f);
             atn::EffectManager::instance_->SetUnkB8(0);
         }
         break;
@@ -259,7 +259,7 @@ atn::Model* Cannon::GetCurrentModel() {
     if (mState < 6) {
         return &mModel;
     }
-    return &mUnk4C4;
+    return &mModelCrush;
 }
 
 }  // namespace gmk

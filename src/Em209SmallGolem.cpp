@@ -38,8 +38,9 @@ Em209SmallGolem::Em209SmallGolem(atn::Task* parent, const gs::NpcSetPoint* point
     : EnemyTask(parent, point->mCharaId),
       mUnk14B8(0), mUnk14BC(0), mUnk14C0(0), mUnk14C4(0), mUnk14C8(0),
       mStoneColor(sDeadColor),
-      mUnk150C(0), mUnk1510(0x407), mUnk1514(0x406), mUnk1518(10.0f), mUnk151C(30.0f), mUnk1520(60), mUnk1524(150),
-      mUnk1540(0), mUnk1544(0), mUnk1548(false), mUnk1549(false), mUnk154C(0),
+      mAIType(0), mAttackSkill(0x407), mNeedleSkill(0x406), mAttackDistance(10.0f), mNeedleDistance(30.0f),
+      mAttackInterval(60), mNeedleInterval(150),
+      mUnk1540(0), mFriendsParam(0), mUnk1548(false), mEnemyReboot(false), mUnk154C(0),
       mDebugDisp(0) {
     GetStatus()->mUnkE8.SetParamFlag(0x10);
     GetStatus()->mUnkE8.SetParamFlag(2);
@@ -54,7 +55,7 @@ Em209SmallGolem::Em209SmallGolem(atn::Task* parent, const gs::NpcSetPoint* point
         if (strncmp(it->c_str(), "db_name=", 8) == 0) {
             name = it->c_str() + 8;
         } else if (strcmp(it->c_str(), "enemy_reboot") == 0) {
-            mUnk1549 = true;
+            mEnemyReboot = true;
         }
     }
     Event::String fileName = path + name;
@@ -79,21 +80,21 @@ bool Em209SmallGolem::Query() {
             do {
                 const char* cell = csv.GetNextCell();
                 if (strcmp(cell, "AttackSkill") == 0) {
-                    mUnk1510 = atn::atoi(csv.GetNextCell());
+                    mAttackSkill = atn::atoi(csv.GetNextCell());
                 } else if (strcmp(cell, "NeedleSkill") == 0) {
-                    mUnk1514 = atn::atoi(csv.GetNextCell());
+                    mNeedleSkill = atn::atoi(csv.GetNextCell());
                 } else if (strcmp(cell, "AttackDistance") == 0) {
-                    mUnk1518 = atn::atof(csv.GetNextCell());
+                    mAttackDistance = atn::atof(csv.GetNextCell());
                 } else if (strcmp(cell, "NeedleDistance") == 0) {
-                    mUnk151C = atn::atof(csv.GetNextCell());
+                    mNeedleDistance = atn::atof(csv.GetNextCell());
                 } else if (strcmp(cell, "AttackInterval") == 0) {
-                    mUnk1520 = atn::atoi(csv.GetNextCell());
+                    mAttackInterval = atn::atoi(csv.GetNextCell());
                 } else if (strcmp(cell, "NeedleInterval") == 0) {
-                    mUnk1524 = atn::atoi(csv.GetNextCell());
+                    mNeedleInterval = atn::atoi(csv.GetNextCell());
                 } else if (strcmp(cell, "AIType") == 0) {
-                    mUnk150C = atn::atoi(csv.GetNextCell());
+                    mAIType = atn::atoi(csv.GetNextCell());
                 } else if (strcmp(cell, "FriendsParam") == 0) {
-                    mUnk1544 = db::GetCharaParam(csv.GetNextCell());
+                    mFriendsParam = db::GetCharaParam(csv.GetNextCell());
                 } else if (strcmp(cell, "NoneRevive") == 0) {
                     mUnk1548 = atn::atoi(csv.GetNextCell()) == 0;
                 }
@@ -139,7 +140,7 @@ void Em209SmallGolem::LoopExecute() {
     if (IsUnkI() && mUnk1548 && mActionMode == 2 && GameTask::instance_->GetLocalFlag(201) == 1) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         float distance = (mPosition - player->mPosition).GetLength();
-        if (mUnk1549 && GameTask::instance_->GetLocalFlag(200) == 1) {
+        if (mEnemyReboot && GameTask::instance_->GetLocalFlag(200) == 1) {
             StartRevive(0);
         } else if (distance < 50.0f && player->fn_8016DDB0(0) && player->mCtrlMode != 6) {
             if (GameUI::instance_ != 0) {
@@ -182,11 +183,11 @@ void Em209SmallGolem::LoopExecute() {
             }
             if (mModel.GetMotionFrame(0) >= 17.0f && mModel.GetMotionFrame(0) <= 19.0f) {
                 CalcBaseMatrix();
-                const db::Skill* skill = db::GetSkill(mUnk1510);
+                const db::Skill* skill = db::GetSkill(mAttackSkill);
                 BattleTask::instance_->Attack(this, skill, mUnk590, 0.0f, 30, -1);
             }
             if (mDebugDisp) {
-                const db::Skill* skill = db::GetSkill(mUnk1510);
+                const db::Skill* skill = db::GetSkill(mAttackSkill);
                 float radius = mStatus.mUnkE8.mUnk28 + skill->mEffect.mUnk2C;
                 atn::DrawHelper::instance_->DrawLineSphere(mPosition, radius, 0.0f, 0xFFFF0000);
             }
@@ -204,10 +205,10 @@ void Em209SmallGolem::LoopExecute() {
             break;
         default:
             if (mCtrlMode != 6) {
-                if (mUnk150C == 0) {
+                if (mAIType == 0) {
                     SetControlMode(3);
                     MoveToChara(mUnk14B8, -1.0f, 0);
-                } else if (mUnk150C == 1) {
+                } else if (mAIType == 1) {
                     SetControlMode(9);
                 }
             }
@@ -262,7 +263,7 @@ void Em209SmallGolem::Damaged(AttackInfo& info, int a) {
         info.mUnk90 = 0;
         return;
     }
-    if (mUnk150C == 1) {
+    if (mAIType == 1) {
         info.mUnk10 *= 0.0f;
     }
     fn_80151448(info);
@@ -280,10 +281,10 @@ void Em209SmallGolem::DamagedSub(AttackInfo& info) {
 
 void Em209SmallGolem::PlayModelEfp() {
     if (!mUnk12A5_04) {
-        if (mUnk121C) {
-            atn::eff::nbEffGroup(mUnk121C.get(), 0);
+        if (mEfp) {
+            atn::eff::nbEffGroup(mEfp.get(), 0);
             atn::EffectManager::instance_->mDirector.mUnk6C = 2;
-            atn::EffectManager::instance_->PlayEfp(*mUnk121C, &mModel, 1.0f);
+            atn::EffectManager::instance_->PlayEfp(*mEfp, &mModel, 1.0f);
             atn::EffectManager::instance_->mDirector.mUnk6C = 0;
         }
         if (mUnk648 != 0) {
@@ -298,8 +299,8 @@ void Em209SmallGolem::PlayModelEfp() {
 
 void Em209SmallGolem::StopModelEfp(unsigned int a) {
     if (mUnk12A5_04) {
-        if (mUnk121C) {
-            atn::EffectManager::instance_->GroupClear(mUnk121C.get(), 0, a);
+        if (mEfp) {
+            atn::EffectManager::instance_->GroupClear(mEfp.get(), 0, a);
         }
         atn::EffectManager::instance_->GroupClear(&mUnk1534, 0, a);
         mUnk12A5_04 = 0;
@@ -365,7 +366,7 @@ void Em209SmallGolem::fn_802CF054() {
         atn::Vector3 distance = mUnk14B8->mPosition - mPosition;
         atn::Vector3 direction = distance.GetNormalize();
         distance.y = 0.0f;
-        if (distance.GetLength() < 0.8f * mUnk1518) {
+        if (distance.GetLength() < 0.8f * mAttackDistance) {
             speed = 0.0f;
         } else {
             speed = direction.GetLength();
@@ -395,18 +396,18 @@ void Em209SmallGolem::StartAttack() {
 
 void Em209SmallGolem::fn_802CF3AC() {
     if (mUnk14B8 != 0) {
-        if (mUnk150C == 0) {
-            if (mUnk14C0 > mUnk1520) {
+        if (mAIType == 0) {
+            if (mUnk14C0 > mAttackInterval) {
                 atn::Vector3 direction = mUnk14B8->mPosition - mPosition;
                 direction.y = 0.0f;
                 float distance = direction.GetLength();
-                if (distance < mUnk1518) {
+                if (distance < mAttackDistance) {
                     StartAttack();
-                } else if (distance > mUnk151C && mUnk14C0 > mUnk1524) {
+                } else if (distance > mNeedleDistance && mUnk14C0 > mNeedleInterval) {
                     fn_802CFB24();
                 }
             }
-        } else if (mUnk150C == 1 && mUnk14C0 > mUnk1524) {
+        } else if (mAIType == 1 && mUnk14C0 > mNeedleInterval) {
             fn_802CFB24();
         }
     }
@@ -420,7 +421,7 @@ void Em209SmallGolem::ControlNeedle() {
         atn::Vector3 position = mModel.GetNodeMatrix("rightwepoint")->GetTranslation();
         mUnk14CC = (mUnk14D8 - position).GetNormalize();
         BattleTask* battle = BattleTask::instance_;
-        battle->Throw(this, db::GetSkill(mUnk1514), position, mUnk14CC, 0, 0, 0, 0.0f, 1.0f);
+        battle->Throw(this, db::GetSkill(mNeedleSkill), position, mUnk14CC, 0, 0, 0, 0.0f, 1.0f);
     }
 }
 
@@ -445,8 +446,8 @@ void Em209SmallGolem::fn_802CF728() {
         } else {
             mUnkF18 = mUnkF14;
             mUnkF14 = 0;
-            if (mUnk1544 != 0) {
-                fn_8017A300(mUnk1544);
+            if (mFriendsParam != 0) {
+                fn_8017A300(mFriendsParam);
             }
         }
         mStatus.ResetHpMp();

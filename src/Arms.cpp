@@ -394,7 +394,7 @@ int fn_80045510(const db::wp::SP& sp, const CharaTask* chara) {
         }
         break;
     case 10:
-        if (chara->mStatus.mUnk228 >= 1.0f || chara->mStatus.HasUnk2F4()) {
+        if (chara->mStatus.mTension >= 1.0f || chara->mStatus.HasUnk2F4()) {
             return 1;
         }
         break;

@@ -68,7 +68,7 @@ public:
     int mUnk14F4;                   // +0x14F4, 0x802FC894
     int mUnk14F8;                   // +0x14F8, 0x802FC898
     float mUnk14FC;                 // +0x14FC, 0x802FC89C
-    int mUnk1500[3];                // +0x1500, numbers of the points "base1=" to "base3=" (0x802FCBC4)
+    int mBase[3];                   // +0x1500, numbers of the points "base1=" to "base3=" (0x802FCBC4)
     const gs::WarpPoint* mUnk150C[3];  // +0x150C, their points (0x802FCC84)
     const gs::WarpPoint* mUnk1518;     // +0x1518, one of mUnk150C (0x802FD298)
     int mUnk151C;                   // +0x151C, 0x802FC8A0

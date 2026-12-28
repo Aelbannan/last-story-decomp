@@ -24,7 +24,7 @@ inline void SetConfig::Unk40::SetDefault() {
     mUnk04 = 1.0f;
     mUnk08 = 0.8f;
     mUnk0C = 1.0f;
-    mUnk14 = 31.0f;
+    mRotDelay = 31.0f;
     mUnk10 = FLAG_10;
 }
 
@@ -45,8 +45,9 @@ inline void SetConfig::Unk78::SetDefault() {
 }
 
 SetConfig::SetConfig()
-    : mUnk08(1), mUnk0C(0), mUnk10(1), mUnk14(1), mUnk18(1), mUnk1C(0), mUnk20(1), mBrightness(0) {
-    mUnk04 = Config::instance_->mPlayer.mUnk00;
+    : mSwingReplay(1), mPlayerHpBarShow(0), mAutoSave(1), mTacviewHint(1), mDrawHateLine(1), mCampVariation(0),
+      mWindKey(1), mBrightness(0) {
+    mShakeType = Config::instance_->mPlayer.mUnk00;
     fn_8057EF44();
 }
 
@@ -76,7 +77,7 @@ void SetConfig::fn_8057EAF4() {
     folder->AddFloat("CameraRotSpeed", &mUnk40.mUnk0C, 0.0f, 2.0f, 0.1f, 0, 0);
     folder->AddFloat("TurnSpeed", &mUnk40.mUnk04, 0.2f, 1.5f, 0.1f, 0, 0);
     folder->AddFloat("AttackTurnSpeed", &mUnk40.mUnk00, 0.2f, 1.5f, 0.1f, 0, 0);
-    folder->AddFloat("RotDelay", &mUnk40.mUnk14, 1.0f, 60.0f, 1.0f, 0, 0);
+    folder->AddFloat("RotDelay", &mUnk40.mRotDelay, 1.0f, 60.0f, 1.0f, 0, 0);
 
     folder = root->AddFolder("BattleUI");
     folder->AddInt("DrawHateLine", &mUnk58.mUnk00, 0, 4, 1, 0, 0);
@@ -96,14 +97,14 @@ void SetConfig::fn_8057EAF4() {
     folder->AddFloat("SE Volume", &mSound.mVolume1, 0.0f, 1.0f, 0.1f, 0, 0);
     folder->AddFloat("Voice Volume", &mSound.mVolume2, 0.0f, 1.0f, 0.1f, 0, 0);
 
-    root->AddInt("WindKey", &mUnk20, 0, 2, 1, 0, 0);
-    root->AddBool("PlayerHpBarShow", &mUnk0C, 0, 0);
-    root->AddBool("DrawHateLine", &mUnk18, 0, 0);
-    root->AddBool("autoSave", &mUnk10, 0, 0);
-    root->AddInt("CampVariation", &mUnk1C, 0, 1, 1, 0, 0);
-    root->AddBool("TacviewHint", &mUnk14, 0, 0);
-    root->AddInt("shakeType", &mUnk04, 0, 1, 1, 0, 0);
-    root->AddBool("SwingReplay", &mUnk08, 0, 0);
+    root->AddInt("WindKey", &mWindKey, 0, 2, 1, 0, 0);
+    root->AddBool("PlayerHpBarShow", &mPlayerHpBarShow, 0, 0);
+    root->AddBool("DrawHateLine", &mDrawHateLine, 0, 0);
+    root->AddBool("autoSave", &mAutoSave, 0, 0);
+    root->AddInt("CampVariation", &mCampVariation, 0, 1, 1, 0, 0);
+    root->AddBool("TacviewHint", &mTacviewHint, 0, 0);
+    root->AddInt("shakeType", &mShakeType, 0, 1, 1, 0, 0);
+    root->AddBool("SwingReplay", &mSwingReplay, 0, 0);
 }
 
 void SetConfig::fn_8057EF44() {
@@ -135,11 +136,11 @@ void SetConfig::fn_8057F0FC() {
 void SetConfig::SetSoundMode(int mode) {
     mSound.mMode = mode;
     if (mode == 2) {
-        atn::SoundManager::instance_->mUnk2A10 = 3;
+        atn::SoundManager::instance_->mOutputMode = 3;
     } else if (mode == 0) {
-        atn::SoundManager::instance_->mUnk2A10 = 2;
+        atn::SoundManager::instance_->mOutputMode = 2;
     } else {
-        atn::SoundManager::instance_->mUnk2A10 = 0;
+        atn::SoundManager::instance_->mOutputMode = 0;
     }
 }
 
@@ -158,13 +159,13 @@ void SetConfig::SetSound(const Sound& sound) {
         atn::SoundManager::instance_->SetPlayerVolume(2, mSound.mVolume2, 0);
         switch (mSound.mMode) {
         case 0:
-            atn::SoundManager::instance_->mUnk2A10 = 2;
+            atn::SoundManager::instance_->mOutputMode = 2;
             break;
         case 2:
-            atn::SoundManager::instance_->mUnk2A10 = 3;
+            atn::SoundManager::instance_->mOutputMode = 3;
             break;
         default:
-            atn::SoundManager::instance_->mUnk2A10 = 0;
+            atn::SoundManager::instance_->mOutputMode = 0;
             break;
         }
     }

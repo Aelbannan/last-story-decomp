@@ -47,7 +47,7 @@ private:
     void PlayEffect(const atn::EfpFile& efp);  // inlined in ScriptTrigger, descriptive name
 
     atn::ModelBase mModel;           // +0xF4
-    atn::EfpFile mUnk308[3];         // +0x308
+    atn::EfpFile mEfp[3];            // +0x308
     int mUnk32C;                     // +0x32C
     float mUnk330;                   // +0x330
     float mUnk334;                   // +0x334

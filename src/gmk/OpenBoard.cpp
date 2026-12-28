@@ -47,7 +47,7 @@ void OpenBoard::Slot8() {
     mModel.SetMotionFrame(0, 0.0f);
     mUnk55C.Reset(0.0f);
 
-    ScriptParam param(mUnk58 + 1);
+    ScriptParam param(mLocData + 1);
     ScriptTrigger(&param);
 }
 
@@ -70,7 +70,7 @@ void OpenBoard::LoopExecute() {
     float halfWidth = dx / 2.0f;
 
     atn::Matrix3x4 invMtx = atn::GetInverse(mModel.GetMatrix());
-    float minDist = mUnk558;
+    float minDist = mOpenDistance;
     if (PlayerManager::instance_ != 0) {
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             atn::Vector3 localPos = invMtx * player->mPosition;
@@ -92,13 +92,13 @@ void OpenBoard::LoopExecute() {
         }
     }
 
-    float targetFrame = (1.0f - minDist / mUnk558) * mModel.GetMotionEndFrame(0);
+    float targetFrame = (1.0f - minDist / mOpenDistance) * mModel.GetMotionEndFrame(0);
     if (fabsf(targetFrame - mModel.GetMotionFrame(0)) > 0.01f) {
         if (atn::EffectManager::instance_ != 0 &&
             !atn::EffectManager::instance_->GroupCheck(this, 0) &&
-            mUnk54C.mField00 != 0) {
+            mEfp.mField00 != 0) {
             atn::eff::nbEffGroup(this, 0);
-            atn::EffectManager::instance_->PlayEfp(mUnk54C, &mModel, 1.0f);
+            atn::EffectManager::instance_->PlayEfp(mEfp, &mModel, 1.0f);
         }
     }
 
@@ -119,7 +119,7 @@ void OpenBoard::LoopExecute() {
 }
 
 void OpenBoard::Draw() {
-    if (Config::instance_->mUnk018 != 0) {
+    if (Config::instance_->mDrawMap != 0) {
         if (GetCurrentModel() != 0) {
             DrawModel(GetCurrentModel());
         }
@@ -133,7 +133,7 @@ bool OpenBoard::Slot5() {
     if (mColli.IsLoading()) {
         return true;
     }
-    return mUnk54C.IsLoading() != 0;
+    return mEfp.IsLoading() != 0;
 }
 
 void OpenBoard::Slot6() {
@@ -155,9 +155,9 @@ void OpenBoard::Slot6() {
             } else if (strcmp(token, "COLLI_OBJECT") == 0) {
                 mColli.LoadRequest(csv.GetNextCell());
             } else if (strcmp(token, "EFP") == 0) {
-                mUnk54C.LoadRequest(csv.GetNextCell());
+                mEfp.LoadRequest(csv.GetNextCell());
             } else if (strcmp(token, "OPEN_DISTANCE") == 0) {
-                mUnk558 = atn::atof(csv.GetNextCell());
+                mOpenDistance = atn::atof(csv.GetNextCell());
             }
         }
     } while (csv.NextLine());

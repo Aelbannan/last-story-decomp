@@ -29,7 +29,7 @@ public:
         int mUnk00;    // +0x00, local flag number
         int mUnk04;    // +0x04, local flag number, set when the player missed the event
         float mUnk08;  // +0x08, rate of the HP at which the event starts
-        int mUnk0C;    // +0x0C, index for mUnk1660
+        int mUnk0C;    // +0x0C, index for mColMat
     };
 
     EnemyJill(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -87,16 +87,16 @@ public:
     int mUnk14BC;                             // +0x14BC, frames in the action
     atn::Vector3 mUnk14C0;                    // +0x14C0, place to move away to (0x8032F580)
     int mUnk14CC;                             // +0x14CC, the camera follows the high jump attack
-    const db::Skill* mUnk14D0;                // +0x14D0, "NormalAttack"
-    const db::Skill* mUnk14D4;                // +0x14D4, "GuardCounter"
-    const db::Skill* mUnk14D8;                // +0x14D8, "HighJumpAttack"
-    const db::Skill* mUnk14DC;                // +0x14DC, "SonicBoom"
-    const db::Skill* mUnk14E0;                // +0x14E0, "ChaosAttackSkill"
-    const db::Skill* mUnk14E4;                // +0x14E4, "AbsorbHPSkill"
-    const db::Skill* mUnk14E8;                // +0x14E8, "EventDamageSkillID"
-    atn::static_vector<Unk14F0, 8> mUnk14EC;  // +0x14EC, count and items, 0x8032DF28
+    const db::Skill* mNormalAttack;           // +0x14D0, "NormalAttack"
+    const db::Skill* mGuardCounter;           // +0x14D4, "GuardCounter"
+    const db::Skill* mHighJumpAttack;         // +0x14D8, "HighJumpAttack"
+    const db::Skill* mSonicBoom;              // +0x14DC, "SonicBoom"
+    const db::Skill* mChaosAttackSkill;       // +0x14E0, "ChaosAttackSkill"
+    const db::Skill* mAbsorbHPSkill;          // +0x14E4, "AbsorbHPSkill"
+    const db::Skill* mEventDamageSkill;       // +0x14E8, "EventDamageSkillID"
+    atn::static_vector<Unk14F0, 8> mEvent;    // +0x14EC, count and items, 0x8032DF28
     int mEventPlayIndex;                      // +0x1570, debug label "EventPlayIndex"
-    int mUnk1574;                             // +0x1574, index for mUnk1660, from the last event
+    int mUnk1574;                             // +0x1574, index for mColMat, from the last event
     int mUnk1578;                             // +0x1578, the last event was started
     int mWaitFrame;                           // +0x157C, debug label "WaitFrame"
     float mAttackChanceFrame;                 // +0x1580, debug label "AttackChanceFrame"
@@ -112,13 +112,13 @@ public:
     int mUnk15A8;                             // +0x15A8, last action that was an attack
     int mStopTalking;                         // +0x15AC, debug label "StopTalking"
     atn::SoundHandle mUnk15B0;                // +0x15B0, constructed at 0x8032DF68
-    atn::static_deque<int, 10> mUnk15B4;      // +0x15B4, voices to play (indexes for mUnk1614)
+    atn::static_deque<int, 10> mUnk15B4;      // +0x15B4, voices to play (indexes for mVoice)
     atn::static_deque<int, 10> mUnk15E4;      // +0x15E4, voices chosen lately
-    atn::static_vector<Event::String, 5> mUnk1614;  // +0x1614, "Voice"
+    atn::static_vector<Event::String, 5> mVoice;    // +0x1614, "Voice"
     int mDebugDisp;                           // +0x1654, debug label "DebugDisp"
     int mDebugLog;                            // +0x1658, debug label "DebugLog"
     int mAttackTest;                          // +0x165C, debug label "AttackTest"
-    atn::RenderConfig::ColorMatrix mUnk1660[4];        // +0x1660, "ColMat"
+    atn::RenderConfig::ColorMatrix mColMat[4];         // +0x1660, "ColMat"
     atn::RenderConfig::ColorMatrix* mUnk17A0;          // +0x17A0, 0x8032E380
     atn::EfpFile mUnk17A4;                    // +0x17A4, constructed at 0x8032E074
     atn::EffFile mUnk17B0;                    // +0x17B0, constructed at 0x8032E07C

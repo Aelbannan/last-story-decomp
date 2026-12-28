@@ -184,7 +184,7 @@ bool SwingObject::Query() {
             mModel.AddCallbackNodeByCrc(mWork.mNodes[1]);
             mModel.AddCallbackNodeByCrc(mWork.mNodes[2]);
         }
-        if ((mUnk58 & 2) != 2) {
+        if ((mLocData & 2) != 2) {
             atn::eff::nbEffGroup(this, 1);
             atn::EffectManager::instance_->SetUnkB8(1);
             atn::EffectManager::instance_->PlayEfp(mEffect, &mModel, 1.0f);
@@ -244,7 +244,7 @@ void SwingObject::fn_803FEF78(atn::Matrix3x4* matrix, const atn::NodeChunk& node
 }
 
 void SwingObject::Draw() {
-    if (Config::instance_->mUnk018 != 0) {
+    if (Config::instance_->mDrawMap != 0) {
         fn_803ED610(&mModel);
     }
 }
@@ -293,7 +293,7 @@ void SwingObject::Slot25(atn::MindowsFolder* folder) {
 }
 
 void SwingObject::fn_803FFC50() {
-    if ((mUnk58 & 1) == 1 && GameTask::instance_ != 0) {
+    if ((mLocData & 1) == 1 && GameTask::instance_ != 0) {
         if (!GameTask::instance_->fn_80376224()) {
             mState = 1;
         } else {
@@ -377,7 +377,7 @@ void SwingObjectInstance::fn_804003E0() {
 }
 
 void SwingObjectInstance::fn_804006E0() {
-    if (Config::instance_->mUnk018 != 0) {
+    if (Config::instance_->mDrawMap != 0) {
         mInstance.fn_8009E6EC(0);
     }
 }

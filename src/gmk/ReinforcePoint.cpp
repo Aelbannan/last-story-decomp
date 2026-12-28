@@ -204,7 +204,7 @@ int ReinforcePoint::Slot23(int arg) {
             return mUnk104;
         case 9:
             if (mUnkF8 != 0) {
-                return mUnkF8->mUnk58;
+                return mUnkF8->mScriptID;
             }
             return 0;
         default:

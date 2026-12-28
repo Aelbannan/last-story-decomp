@@ -36,7 +36,7 @@ void NpcManager::fn_80547984() {
             NpcTask* task = NpcTask::SetTask(this, 100001 + i * 100);
             task->SetTaskPause(1);
             task->mUnk1428 = 1;
-            task->mUnk58 = -i * 100;
+            task->mScriptID = -i * 100;
             task->mAIData.mUnkE0_8000 = 1;
             npc = task;
         }
@@ -82,7 +82,7 @@ int NpcManager::fn_80547B58() {
                 for (unsigned int j = 0; j < npc->GetModel()->GetMotionMax(); j++) {
                     npc->GetModel()->fn_80097A20(j);
                 }
-                npc->mUnk8C.Release();
+                npc->mMotionSet.Release();
             } else {
                 loading = 1;
             }

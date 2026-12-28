@@ -107,22 +107,22 @@ private:
     void fn_804137F4();  // 0x804137F4
     void fn_804139D8();  // 0x804139D8
 
-    int mUnkF4;                                      // +0xF4
-    int mUnkF8;                                      // +0xF8
-    atn::Model mModels[8];                           // +0xFC
-    int mUnk1F7C[8];                                 // +0x1F7C
-    Unk1F9C mUnk1F9C[8];                             // +0x1F9C
-    Unk203C mUnk203C[8];                             // +0x203C
-    Unk209C mUnk209C[8];                             // +0x209C
-    Unk211C mUnk211C[8];                             // +0x211C
-    int mUnk215C;                                    // +0x215C
-    Unk2160 mUnk2160[8];                             // +0x2160
-    int mUnk2280;                                    // +0x2280, -1
-    atn::static_string<32, char> mUnk2284;           // +0x2284
-    int mUnk22A4[8];                                 // +0x22A4
-    atn::SimpleArray<MaterialAlphaRow> mUnk22C4[8];  // +0x22C4
-    atn::SimpleArray<NodeVisibleRow> mUnk2304[8];    // +0x2304
-    unsigned char mUnk2344[4];                       // +0x2344, unknown
+    int mUnkF4;                                       // +0xF4
+    int mUnkF8;                                       // +0xF8
+    atn::Model mModels[8];                            // +0xFC
+    int mUnk1F7C[8];                                  // +0x1F7C
+    Unk1F9C mMotion[8];                               // +0x1F9C
+    Unk203C mUnk203C[8];                              // +0x203C
+    Unk209C mEfp[8];                                  // +0x209C
+    Unk211C mStateSetting[8];                         // +0x211C
+    int mUnk215C;                                     // +0x215C
+    Unk2160 mPlayerAction[8];                         // +0x2160
+    int mInitState;                                   // +0x2280, -1
+    atn::static_string<32, char> mBoundCenterNode;    // +0x2284
+    int mUnk22A4[8];                                  // +0x22A4
+    atn::SimpleArray<MaterialAlphaRow> mMatAlpha[8];  // +0x22C4
+    atn::SimpleArray<NodeVisibleRow> mNodeVis[8];     // +0x2304
+    unsigned char mUnk2344[4];                        // +0x2344, unknown
 };
 
 }  // namespace gmk

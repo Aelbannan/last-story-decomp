@@ -43,7 +43,7 @@ private:
     CharaTask* mUnk148;              // +0x148
     int mUnk14C;                     // +0x14C
     float mUnk150;                   // +0x150
-    Unk154 mUnk154[5];               // +0x154
+    Unk154 mStateParam[5];           // +0x154
     atn::Vector2 mUnk190;            // +0x190, previous size
     atn::Vector2 mSize;              // +0x198, debug labels "SizeX" and "SizeZ"
 };

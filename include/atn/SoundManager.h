@@ -72,7 +72,7 @@ public:
     void fn_800D19FC(SoundCore* core, float volume);           // 0x800D19FC: adds it to the log
 
     // Inlined in 0x80184548; the name is descriptive.
-    float GetRandomPitch() const { return 1.0f + (mUnk34CC * ((rand() % 1001) / 1000.0f) - 0.5f * mUnk34CC); }
+    float GetRandomPitch() const { return 1.0f + (mRandomPitch * ((rand() % 1001) / 1000.0f) - 0.5f * mRandomPitch); }
 
     const Sound3dListener& GetListener() const { return mListener; }  // inlined in 0x8036103C; the name is descriptive
     static SoundManager* Order() { return instance_; }  // weak at 0x80116E64, name in LastWorld_tools.rso, assigned by elimination
@@ -146,32 +146,32 @@ public:
     SoundCore mSounds[SOUND_MAX];                  // +0x0004
     Sound3dListener mListener;                     // +0x2984
     int mUnk2A0C;                                  // +0x2A0C: index of the core used last
-    int mUnk2A10;                                  // +0x2A10: "OutputMode", also set by BootTask
-    float mUnk2A14;                                // +0x2A14: "MasterVolume"
+    int mOutputMode;                               // +0x2A10: "OutputMode", also set by BootTask
+    float mMasterVolume;                           // +0x2A14: "MasterVolume"
     SoundParam mPlayerParam[PLAYER_MAX];           // +0x2A18
     SoundParam mPlayerParamSave[PLAYER_MAX];       // +0x2AD8
     SoundParam mCategoryParam[CATEGORY_MAX];       // +0x2B98
     SoundParam mCategoryParamSave[CATEGORY_MAX];   // +0x2E98
     SoundParam mScopeParam[SCOPE_MAX];             // +0x3198
     SoundParam mScopeParamSave[SCOPE_MAX];         // +0x3318
-    int mUnk3498;                                  // +0x3498: "Enabled"
-    int mUnk349C;                                  // +0x349C: "StreamEnabled"
-    int mUnk34A0;                                  // +0x34A0: "Enabled" of "3DSound", selects 0x800C97F8 in 0x8004AFAC
-    float mUnk34A4;                                // +0x34A4: "MaxVolumeDistance"
-    float mUnk34A8;                                // +0x34A8: "UnitDistance"
-    float mUnk34AC;                                // +0x34AC: "InteriorSize"
-    int mUnk34B0;                                  // +0x34B0: "Enabled" of "SoundFx"
-    int mUnk34B4;                                  // +0x34B4: "2D Enabled", 1 while the field menu is open (0x8036E494)
+    int mEnabled;                                  // +0x3498: "Enabled"
+    int mStreamEnabled;                            // +0x349C: "StreamEnabled"
+    int m3DSoundEnabled;                           // +0x34A0: "Enabled" of "3DSound", selects 0x800C97F8 in 0x8004AFAC
+    float mMaxVolumeDistance;                      // +0x34A4: "MaxVolumeDistance"
+    float mUnitDistance;                           // +0x34A8: "UnitDistance"
+    float mInteriorSize;                           // +0x34AC: "InteriorSize"
+    int mSoundFxEnabled;                           // +0x34B0: "Enabled" of "SoundFx"
+    int mSoundFx2DEnabled;                         // +0x34B4: "2D Enabled", 1 while the field menu is open (0x8036E494)
     int mUnk34B8;                                  // +0x34B8
-    int mUnk34BC;                                  // +0x34BC: "Compressor"
-    int mUnk34C0;                                  // +0x34C0: "DupLimitFrame"
-    float mUnk34C4;                                // +0x34C4: "MinimumVolume"
+    int mCompressor;                               // +0x34BC: "Compressor"
+    int mDupLimitFrame;                            // +0x34C0: "DupLimitFrame"
+    float mMinimumVolume;                          // +0x34C4: "MinimumVolume"
     int mUnk34C8;                                  // +0x34C8: refuse sounds that are too quiet
-    float mUnk34CC;                                // +0x34CC: "RandomPitch", width of the random spread (0x80184548)
+    float mRandomPitch;                            // +0x34CC: "RandomPitch", width of the random spread (0x80184548)
     int mUnk34D0;                                  // +0x34D0: category of the next sound
     int mUnk34D4;                                  // +0x34D4: scope of the next sound, 1 while GameBgm loads music (0x8037D274)
     const void* mUnk34D8;                          // +0x34D8: owner of the next sound (0x803A47A4)
-    int mUnk34DC;                                  // +0x34DC: "DebugLevel"
+    int mDebugLevel;                               // +0x34DC: "DebugLevel"
     static_vector<SoundLog, 32> mUnk34E0;          // +0x34E0
     MindowsScopePtr mMindows;                      // +0x46E4
 };

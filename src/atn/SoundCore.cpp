@@ -103,7 +103,7 @@ inline nw4r::snd::SoundStartable::StartResult Sound3dActor::PrepareSound(nw4r::s
 }
 
 SoundCore::SoundCore()
-    : mUnk90(-1), mSoundId(0), mFlags(0), mUnkA0(0), mRefCount(0), mUnkA8(0), mUnkAC(0), mUnkB0(0), mUnkB4(0),
+    : mUnk90(-1), mSoundId(0), mFlags(0), mPaused(0), mRefCount(0), mUnkA8(0), mUnkAC(0), mUnkB0(0), mUnkB4(0),
       mVolume(1.0f), mPitch(1.0f), mLpf(0.0f), mFilterType(0), mFilterValue(0.0f), mUnkE8(0), mPitchFader(1.0f),
       mLpfFader(0.0f), mFilterFader(0.0f) {}
 
@@ -121,7 +121,7 @@ void SoundCore::fn_800C82A0(bool release) {
     }
     mHandle.DetachSound();
     mFlags = 0;
-    mUnkA0 = 0;
+    mPaused = 0;
     mRefCount = 0;
 }
 
@@ -354,13 +354,13 @@ void SoundCore::fn_800CA144(int frame) {
 
 void SoundCore::fn_800CA1D4(int pause, unsigned int arg1, int arg2) {
     if (pause) {
-        mUnkA0 |= arg1;
+        mPaused |= arg1;
     } else {
-        mUnkA0 &= ~arg1;
+        mPaused &= ~arg1;
     }
-    if (pause && mUnkA0 != 0 && !mHandle.IsPause()) {
+    if (pause && mPaused != 0 && !mHandle.IsPause()) {
         mHandle.Pause(pause, arg2);
-    } else if (!pause && mUnkA0 == 0 && mHandle.IsPause()) {
+    } else if (!pause && mPaused == 0 && mHandle.IsPause()) {
         mHandle.Pause(pause, arg2);
     }
 }

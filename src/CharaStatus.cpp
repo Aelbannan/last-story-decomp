@@ -65,7 +65,7 @@ int CharaStatus::fn_8012B028() {
 // 0x8012B0B0
 CharaStatus::CharaStatus()
     : mUnk240(0), mUnk248(0), mOwner(0), mUnk2F4(0.0f), mUnk2F8(0.0f), mUnk2FC(1.0f), mUnk300(0), mUnk428(0.0f),
-      mUnk42C(0.0f), mUnk430(0), mUnk434(0.0f), mUnk438(0.0f) {
+      mExplosion(0.0f), mHateAttLv(0), mUnk434(0.0f), mUnk438(0.0f) {
     memset(mUnk24C, 0, sizeof(mUnk24C));
 }
 
@@ -474,9 +474,9 @@ void CharaStatus::fn_8012D714(ParamCommon* param, const ParamCommon* a, const Pa
 void CharaStatus::ResetHpMp() {
     mHP = mUnkE8.mUnk84;
     if (mOwner != 0 && mOwner->mType == 0) {
-        mUnk08 = 0.0f;
+        mMP = 0.0f;
     } else {
-        mUnk08 = mUnkE8.mUnk88;
+        mMP = mUnkE8.mUnk88;
     }
     ClearCondition(0xFFFFFFFF);
     if (mOwner != 0) {
@@ -489,7 +489,7 @@ void CharaStatus::ResetHpMp() {
 }
 
 inline int CharaStatus::GetSlowStage() const {
-    int stage = mUnk430;
+    int stage = mHateAttLv;
     if (CheckCondition(0x8)) {
         stage += 3;
     } else if (CheckCondition(0x200)) {
@@ -543,7 +543,7 @@ void CharaStatus::fn_8012DD70() {
         mUnk224--;
     }
     mUnk428 = 0.0f;
-    mUnk430 = 0;
+    mHateAttLv = 0;
     mUnk434 = 0.0f;
     mUnk438 = 0.0f;
 }
@@ -694,16 +694,16 @@ void CharaStatus::fn_8012E540() {
                 if (FindBuffSP(5) != 0) {
                     rate *= 1.0f + CalcBuffSPTotal(5, -1) / 100.0f;
                 }
-                mUnk08 += rate * (mUnkE8.mUnk88 * mUnkE8.mUnk90 / 30.0f);
+                mMP += rate * (mUnkE8.mUnk88 * mUnkE8.mUnk90 / 30.0f);
             }
         } else {
-            mUnk08 += mUnkE8.mUnk88 * mUnkE8.mUnk90 / 30.0f;
+            mMP += mUnkE8.mUnk88 * mUnkE8.mUnk90 / 30.0f;
         }
-        if (mUnk08 > mUnkE8.mUnk88) {
-            mUnk08 = mUnkE8.mUnk88;
+        if (mMP > mUnkE8.mUnk88) {
+            mMP = mUnkE8.mUnk88;
         }
-        if (mUnk08 < 0.0f) {
-            mUnk08 = 0.0f;
+        if (mMP < 0.0f) {
+            mMP = 0.0f;
         }
     }
     for (int i = 0; i < 32; i++) {
@@ -773,10 +773,10 @@ void CharaStatus::fn_8012E540() {
     }
     db::wp::BuffSP* buff = mUnk380.begin();
     while (buff != mUnk380.end()) {
-        if (buff->mUnk0C == 0) {
+        if (buff->mCount == 0) {
             mUnk380.erase(buff);
-        } else if (buff->mUnk0C > 0) {
-            buff->mUnk0C--;
+        } else if (buff->mCount > 0) {
+            buff->mCount--;
             buff++;
         } else {
             buff++;
@@ -784,10 +784,10 @@ void CharaStatus::fn_8012E540() {
     }
     if (CheckCondition(0x800)) {
         mUnk434 += atn::RenderConfig::instance_->GetFrameStep();
-    } else if (mUnk430 > 0) {
+    } else if (mHateAttLv > 0) {
         mUnk438 -= atn::RenderConfig::instance_->GetFrameStep();
         if (mUnk438 < 0.0f) {
-            mUnk430 = 0;
+            mHateAttLv = 0;
         }
     }
     mUnk244 += MIN(0.005f * mHP, mHP - mUnk244);
@@ -803,14 +803,14 @@ void CharaStatus::AddTension(float rate) {
     } else if (mUnk2CC[3].mUnk00[0] <= 0) {
         return;
     }
-    float before = mUnk228;
+    float before = mTension;
     rate *= mUnk2FC;
     rate *= 1.0f + CalcBuffSPTotal(0x35, -1) / 100.0f;
     if (mOwner != 0 && mOwner->mCharaId == 1) {
         rate *= sRates[MIN(4, mGrowth.mUnk54[0])];
     }
-    mUnk228 += rate;
-    if (before < 1.0f && mUnk228 >= 1.0f) {
+    mTension += rate;
+    if (before < 1.0f && mTension >= 1.0f) {
         mOwner->fn_8017AC2C();
     }
 }
@@ -838,7 +838,7 @@ void CharaStatus::fn_8012F188(float rate) {
     if (mOwner->HasBufferedSkill(0, 0x2000)) {
         scale *= 1.5f;
     }
-    mUnk42C = MIN(MAX(mUnk42C + rate * scale, 0.0f), max - 0.1f);
+    mExplosion = MIN(MAX(mExplosion + rate * scale, 0.0f), max - 0.1f);
     int after = fn_8012F3D8();
     if (before < after && after > 1 && BattleTask::Order() != 0) {
         BattleTask::instance_->fn_8010652C(mOwner);
@@ -851,13 +851,13 @@ int CharaStatus::fn_8012F3D8() const {
     if (mOwner == 0 || !mOwner->mUnk12A4_10) {
         return 0;
     }
-    if (mUnk42C < 0.0f) {
+    if (mExplosion < 0.0f) {
         return 0;
     }
-    if (mUnk42C < 3.0f) {
+    if (mExplosion < 3.0f) {
         return 1;
     }
-    if (mUnk42C < 5.0f) {
+    if (mExplosion < 5.0f) {
         return 2;
     }
     return 3;
@@ -1273,7 +1273,7 @@ int CharaStatus::fn_801333A4(unsigned int condition) const {
 // 0x801333E4
 void CharaStatus::fn_801333E4() {
     mHP = MIN(MAX(mHP, 0.0f), mUnkE8.mUnk84);
-    mUnk08 = MIN(MAX(mUnk08, 0.0f), mUnkE8.mUnk88);
+    mMP = MIN(MAX(mMP, 0.0f), mUnkE8.mUnk88);
 }
 
 // 0x801334CC
@@ -1434,7 +1434,7 @@ void CharaStatus::AddBuffSP(const db::wp::BuffSP& buff, int merge) {
     if (merge != 0) {
         db::wp::BuffSP* found = FindBuff(buff.mUnk00->mUnk00, buff.mUnk04);
         if (found != 0) {
-            found->mUnk0C = buff.mUnk0C;
+            found->mCount = buff.mCount;
             return;
         }
     }
@@ -1642,9 +1642,9 @@ bool CharaStatus::IsLearnedSkill(int no, int a) const {
 
 // 0x80134724
 void CharaStatus::fn_80134724(int add) {
-    mUnk430 = MIN(MAX(mUnk430 + add, 0), 4);
+    mHateAttLv = MIN(MAX(mHateAttLv + add, 0), 4);
     mUnk434 = 0.0f;
-    if (mUnk430 > 0) {
+    if (mHateAttLv > 0) {
         mUnk438 = 150.0f;
     }
 }

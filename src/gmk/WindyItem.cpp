@@ -122,8 +122,8 @@ void WindyItem::Slot8() {
     mState = 1;
     ResetTimer();
     mUnkEFC = mUnkF00 / 2 + rand() % (mUnkF00 / 2 + 1);
-    for (unsigned int i = 0; i < mUnkF4.size(); i++) {
-        mUnkF4[i].Update();
+    for (unsigned int i = 0; i < mLoc.size(); i++) {
+        mLoc[i].Update();
     }
 }
 
@@ -152,8 +152,8 @@ void WindyItem::LoopExecute() {
     }
     mUnkEF8 = 0;
     atn::Sphere playerSphere = GetPlayerSphere();
-    for (unsigned int i = 0; i < mUnkF4.size(); i++) {
-        WindBox& box = mUnkF4[i];
+    for (unsigned int i = 0; i < mLoc.size(); i++) {
+        WindBox& box = mLoc[i];
         if (atn::IsOverlap(playerSphere, box.mBound)) {
             mUnkEF8 = &box;
             break;
@@ -310,8 +310,8 @@ void WindyItem::Draw() {
     if (mUnkF08 == 0) {
         return;
     }
-    for (unsigned int i = 0; i < mUnkF4.size(); i++) {
-        mUnkF4[i].Update();
+    for (unsigned int i = 0; i < mLoc.size(); i++) {
+        mLoc[i].Update();
     }
     for (unsigned int i = 0; i < 8; i++) {
         Unk288& unit = mUnk288[i];
@@ -324,14 +324,14 @@ void WindyItem::Draw() {
             }
         }
     }
-    for (unsigned int i = 0; i < mUnkF4.size(); i++) {
-        atn::DrawHelper::instance_->DrawBox(atn::constant::VEC3_ZERO, mUnkF4[i].mBound.mHalfSize, 0.0f, 0xFFFFFF00,
-                                            &mUnkF4[i].mBound.mMatrix);
+    for (unsigned int i = 0; i < mLoc.size(); i++) {
+        atn::DrawHelper::instance_->DrawBox(atn::constant::VEC3_ZERO, mLoc[i].mBound.mHalfSize, 0.0f, 0xFFFFFF00,
+                                            &mLoc[i].mBound.mMatrix);
     }
 }
 
 bool WindyItem::Slot5() {
-    if (mUnkF0C.IsLoading() || mUnkF18.IsLoading()) {
+    if (mEfp.IsLoading() || mEff.IsLoading()) {
         return true;
     }
     for (int i = 0; i < 8; i++) {
@@ -359,7 +359,7 @@ void WindyItem::Slot6() {
             box.mWidth = atn::atof(csv.GetNextCell());
             box.mHeight = atn::atof(csv.GetNextCell());
             box.mDepth = atn::atof(csv.GetNextCell());
-            mUnkF4.push_back(box);
+            mLoc.push_back(box);
         } else if (strcmp(token, "PARAM") == 0) {
             mUnkECC = atoi(csv.GetNextCell());
             mUnkEF4 = atn::atof(csv.GetNextCell());
@@ -370,9 +370,9 @@ void WindyItem::Slot6() {
             mUnkEF0 = atoi(csv.GetNextCell());
             mUnkEE8 = atoi(csv.GetNextCell());
         } else if (strcmp(token, "EFP") == 0) {
-            mUnkF0C.LoadRequest(csv.GetNextCell());
+            mEfp.LoadRequest(csv.GetNextCell());
         } else if (strcmp(token, "EFF") == 0) {
-            mUnkF18.LoadRequest(csv.GetNextCell());
+            mEff.LoadRequest(csv.GetNextCell());
         }
     } while (csv.NextLine());
 }
@@ -402,7 +402,7 @@ void WindyItem::fn_804392C0() {
         atn::Vector3 rotation(0.0f, (float)M_PI + mUnkEF8->mRotation, 0.0f);
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
         atn::eff::nbEffGroup(this, 0);
-        atn::EffectManager::instance_->PlayEfp(mUnkF0C, position, rotation, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(mEfp, position, rotation, 1.0f);
     }
     for (int i = 1; i <= 16; i++) {
         Leaf* leaf = static_cast<Leaf*>(
@@ -480,7 +480,7 @@ void WindyItem::fn_8043A08C(Unk288* unit) {
             unit->mUnk8C = 0;
             if (atn::EffectManager::instance_ != 0) {
                 atn::eff::nbEffGroup(unit, 0);
-                atn::EffectManager::instance_->PlayEx(&mUnkF18, -1, 5, &unit->mUnk04, 0, 0, 1.0f, 0, 0, -1, 1);
+                atn::EffectManager::instance_->PlayEx(&mEff, -1, 5, &unit->mUnk04, 0, 0, 1.0f, 0, 0, -1, 1);
             }
         }
         break;

@@ -38,7 +38,7 @@ void PlayerManager::fn_80549F18(int mapType) {
         }
         PlayerTask* player = PlayerTask::SetTask(this, 0, charaId);
         player->SetTaskPause(1);
-        player->mUnk58 = -1;
+        player->mScriptID = -1;
         while (player != mHead) {
             PlayerTask* head = mHead;
             RemoveChara(head);
@@ -48,7 +48,7 @@ void PlayerManager::fn_80549F18(int mapType) {
     } else {
         PlayerTask* player = PlayerTask::SetTask(this, 0, 1);
         player->SetTaskPause(1);
-        player->mUnk58 = -1;
+        player->mScriptID = -1;
     }
     mUnk54 = mHead;
 }
@@ -115,7 +115,7 @@ void PlayerManager::SetLeader(PlayerTask* player, int arg1) {
         }
     }
     if (player->mCharaId == 1) {
-        player->mUnk58 = -1;
+        player->mScriptID = -1;
         if (arg1 == 0) {
             player->Activate();
         }

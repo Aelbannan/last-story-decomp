@@ -56,12 +56,12 @@ public:
               mFrames(0) {}
 
         int mEnabled;  // +0x00
-        float mUnk04;  // +0x04: the next four are distances, RenderConfig::Dof::mUnk10 to mUnk1C
+        float mUnk04;  // +0x04: the next four are distances, RenderConfig::Dof::mStart to mUnk1C
         float mUnk08;  // +0x08
         float mUnk0C;  // +0x0C
         float mUnk10;  // +0x10
-        float mUnk14;  // +0x14: RenderConfig::Dof::mUnk2C
-        float mUnk18;  // +0x18: RenderConfig::Dof::mUnk28
+        float mUnk14;  // +0x14: RenderConfig::Dof::mBlurHeight
+        float mUnk18;  // +0x18: RenderConfig::Dof::mBlurWidth
         int mFrames;   // +0x1C: frames until the values are reached
         int mUnk20;    // +0x20: RenderConfig::Dof::mClearFar
     };

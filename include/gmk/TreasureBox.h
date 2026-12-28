@@ -39,7 +39,7 @@ public:
 private:
     atn::Model mModel;                   // +0xF4
     atn::ColliObject mColli;             // +0x4C4
-    atn::EfpFile mUnk54C;                // +0x54C
+    atn::EfpFile mEfp;                   // +0x54C
     const db::TreasureTable* mTreasure;  // +0x558, returned by 0x8021ECD0
     int mUnk55C;                         // +0x55C
     ItemSlot mUnk560;                    // +0x560

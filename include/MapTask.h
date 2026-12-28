@@ -69,7 +69,7 @@ public:
     // unknown type. The name of the function is descriptive.
     static int GetMapGroupName(char* name, int type, int id, int subId);  // 0x8049D5DC, subId is not used
 
-    // True for the maps that set RenderConfig::mUnk134.
+    // True for the maps that set RenderConfig::mNoDepth.
     static int fn_8049D2E4(int type, int id, int subId);  // 0x8049D2E4
 
     // Reads the map file: one line for each part or setting. With a second argument that is not 0, a line replaces the

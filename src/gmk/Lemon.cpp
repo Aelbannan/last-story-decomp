@@ -70,7 +70,7 @@ void Lemon::LoopExecute() {
     atn::Matrix3x4 rotation = atn::EulerMatrix(mRotation);
     matrix.PreMultiply(atn::ScaleMatrix(mScale));
     matrix.PreMultiply(rotation);
-    matrix.PreMultiply(atn::EulerMatrix(mUnk84));
+    matrix.PreMultiply(atn::EulerMatrix(mRotOffset));
     matrix.SetTranslation(mPosition.x, mPosition.y, mPosition.z);
     mModel.SetMatrix(matrix);
     mPosition.y -= 0.5f;
@@ -118,7 +118,7 @@ void Lemon::Slot8() {
     atn::Matrix3x4 rotation = atn::EulerMatrix(mRotation);
     matrix.PreMultiply(atn::ScaleMatrix(mScale));
     matrix.PreMultiply(rotation);
-    matrix.PreMultiply(atn::EulerMatrix(mUnk84));
+    matrix.PreMultiply(atn::EulerMatrix(mRotOffset));
     matrix.SetTranslation(mPosition.x, mPosition.y, mPosition.z);
     mModel.SetMatrix(matrix);
 }

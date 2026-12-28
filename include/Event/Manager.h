@@ -189,8 +189,8 @@ public:
     Unk1AB0& GetUnk1AB0() { return mUnk1AB0; }      // inlined in 0x80482ED8, descriptive
     Camera* GetCamera(int index) { return &mCameras[index]; }  // inlined in 0x8055A4A0, descriptive
     float GetFrameStep() const { return mFrameStep; }  // inlined in 0x8047F730, descriptive
-    int GetUnk1A3C() const { return mUnk1A3C; }  // inlined at 0x80222D24, descriptive
-    float GetUnk1EB4() const { return mUnk1EB4; }  // inlined at 0x802228CC, descriptive
+    int GetUnk1A3C() const { return mPreCamIndex; }  // inlined at 0x80222D24, descriptive
+    float GetUnk1EB4() const { return mFps; }  // inlined at 0x802228CC, descriptive
     float GetUnk1E8C() const { return mUnk1E8C; }  // inlined at 0x802227F4, descriptive
     float GetUnk1E88() const { return mUnk1E88; }  // inlined at 0x802227F4, descriptive
     Camera* fn_80484074() { return &mCameras[mActiveCamera]; }  // 0x80484074
@@ -320,7 +320,7 @@ public:
     int mSkip;                           // +0x00C4: set while the event is skipped
     Camera mCameras[4];                  // +0x00C8
     int mActiveCamera;                   // +0x1A38
-    int mUnk1A3C;                        // +0x1A3C: 0
+    int mPreCamIndex;                    // +0x1A3C: 0
     int mDebugCamera;                    // +0x1A40
     int mDebugInfoDisplay;               // +0x1A44
     int mUnk1A48;                        // +0x1A48: 0
@@ -364,7 +364,7 @@ public:
     int mUnk1EA8;                        // +0x1EA8: 0
     int mUnk1EAC;                        // +0x1EAC: 0, frames that they are shown
     int mUnk1EB0;                        // +0x1EB0
-    float mUnk1EB4;                      // +0x1EB4: 30
+    float mFps;                          // +0x1EB4: 30
     atn::CoverageMap mUnk1EB8;           // +0x1EB8: with the picture gm044_000a
     float mUnk1F08;                      // +0x1F08
     int mUnk1F0C;                        // +0x1F0C
@@ -402,7 +402,7 @@ public:
     unsigned char mCrowdFrozen : 1;
     unsigned char mEffectFrozen : 1;
     unsigned char mGimmickFrozen : 1;
-    unsigned char mUnk2405Bit7 : 1;      // +0x2405: RenderConfig::mUnk3AC before the movie
+    unsigned char mUnk2405Bit7 : 1;      // +0x2405: RenderConfig::mFilter before the movie
     unsigned char mUnk2405Rest : 7;
     int mUnk2408;                        // +0x2408: RenderConfig::mUnk034 before the movie
     // Both inlined in 0x803A11D8, the names are descriptive.

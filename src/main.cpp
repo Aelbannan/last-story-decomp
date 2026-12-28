@@ -64,7 +64,7 @@ int main() {
         lbl_8087F534->fn_805A6BD8();
         lbl_8087F534->mUnk00.Start();
         if (Event::Manager::s_Instance != 0) {
-            Event::Manager::s_Instance->mUnk1EB4 = lbl_8087F534->fn_805A6D14();
+            Event::Manager::s_Instance->mFps = lbl_8087F534->fn_805A6D14();
         }
 
         atn::Pad::instance_->fn_800A5554();

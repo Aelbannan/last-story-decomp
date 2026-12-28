@@ -22,17 +22,17 @@ public:
     void fn_800C18BC();                     // adds the two speeds and goes to the next texture
     bool fn_800C1990();                     // is one of the textures loading
 
-    int mUnk00;                   // +0x00, 1
-    Vector2 mUnk04;               // +0x04, position, moved by mUnk14
-    Vector2 mUnk0C;               // +0x0C, size
-    Vector2 mUnk14;               // +0x14, added to mUnk04 every frame
+    int mBlendMode;               // +0x00, 1
+    Vector2 mCenter;              // +0x04, position, moved by mSpeed
+    Vector2 mSize;                // +0x0C, size
+    Vector2 mSpeed;               // +0x14, added to mCenter every frame
     float mUnk1C;                 // +0x1C, angle in degrees, kept from -180 to 180
     float mUnk20;                 // +0x20, added to mUnk1C every frame
-    Vector3 mUnk24;               // +0x24
+    Vector3 mDirection;           // +0x24
     Vector3 mUnk30;               // +0x30, copied as a vector by 0x8052F890
     SimpleArray<Texture> mUnk3C;  // +0x3C, textures
     int mUnk44;                   // +0x44, texture shown now
-    int mUnk48;                   // +0x48, frames for one texture, 0 to keep the first
+    int mFrameRate;               // +0x48, frames for one texture, 0 to keep the first
     int mUnk4C;                   // +0x4C, timer
 };
 

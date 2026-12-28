@@ -147,10 +147,10 @@ bool MapLift::Query() {
 
 void MapLift::Slot8() {
     ScriptParam param;
-    if (mUnk58 > 0) {
-        param.mState = mUnk58;
+    if (mLocData > 0) {
+        param.mState = mLocData;
     } else {
-        param.mState = mInitState >= 0 ? mInitState : mUnk58;
+        param.mState = mInitState >= 0 ? mInitState : mLocData;
     }
     ScriptTrigger(&param);
     Slot9();

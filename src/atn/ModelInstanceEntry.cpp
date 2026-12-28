@@ -29,7 +29,7 @@ inline ModelInstanceEntry::ModelInstanceEntry(const char* name) : mUnk008(0), mU
     std::string leaf = FileGetLeaf(name);
     mHandle.VFunc01(leaf.c_str());
     mNameCrc = crc32(leaf.c_str());
-    mModel.mUnk098 = 0.00001f * (float)(mNameCrc & 0xFFFF);
+    mModel.mPriority = 0.00001f * (float)(mNameCrc & 0xFFFF);
 }
 
 ModelInstanceEntry* ModelInstanceEntry::fn_8009F788(const char* name) {

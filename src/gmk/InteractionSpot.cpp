@@ -149,10 +149,10 @@ CharaTask* InteractionSpot::fn_8042917C(CharaTask* exclude) {
         if (!matched) {
             continue;
         }
-        if (npc->mAIData.mPointMove.mUnk00 <= 0) {
+        if (npc->mAIData.mPointMove.mNow <= 0) {
             continue;
         }
-        if (scene->GetNextPoint(npc->mAIData.mPointMove.mUnk00, mUnk10C) <= 0) {
+        if (scene->GetNextPoint(npc->mAIData.mPointMove.mNow, mUnk10C) <= 0) {
             continue;
         }
         int nearest = GetNearestPoint(npc);

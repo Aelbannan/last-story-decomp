@@ -30,8 +30,8 @@ public:
     static CostumeEditChara* SetTask(atn::Task* parent, CharaTask* chara, int playerType);      // 0x801E7FF8
 
     void End();                                                      // 0x801E9164: empty, before it is deleted
-    void SetMoveTarget(atn::Vector3 position);                       // 0x801E9168: sets mUnk47C
-    void fn_801E917C(atn::Vector3 position);                         // 0x801E917C: sets mUnk47C and mUnk488
+    void SetMoveTarget(atn::Vector3 position);                       // 0x801E9168: sets mMoveTarget
+    void fn_801E917C(atn::Vector3 position);                         // 0x801E917C: sets mMoveTarget and mUnk488
     void fn_801E91A0(atn::Vector3 rotation);                         // 0x801E91A0: sets mUnk8C
     bool fn_801E91B4();                                              // 0x801E91B4: is it at mUnk488
     void fn_801E9218(atn::Vector3 rotation, atn::Vector3 scale);     // 0x801E9218: shows it
@@ -52,7 +52,7 @@ public:
     atn::Model mUnkA4;                          // +0xA4, constructed at 0x801E80E8
     atn::D2A_TaskInstanceBase<32, 8>* mUnk474;  // +0x474, data/d2anime/equip_face.d2a
     int mUnk478;                                // +0x478, 0x801E8C5C
-    atn::Vector3 mUnk47C;                       // +0x47C, 0x801E8128
+    atn::Vector3 mMoveTarget;                   // +0x47C, 0x801E8128
     atn::Vector3 mUnk488;                       // +0x488, 0x801E813C
     atn::Vector3 mUnk494;                       // +0x494, 0x801E8144
     atn::Vector3 mUnk4A0;                       // +0x4A0, 0x801E8118

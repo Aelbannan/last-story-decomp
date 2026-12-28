@@ -33,7 +33,7 @@ public:
     void fn_80128090();                 // sets the same destination again
     // Each sets a destination. position is the present position, flags goes to mUnk48.
     void SetPoint(int no, const atn::Vector3& position, int flags);              // 0x80128508, name descriptive: point of GameScene::mUnk98, from 1
-    void fn_801286F0(int no, const atn::Vector3& position, int flags);           // point of GameScene::mUnkAC, from 1
+    void fn_801286F0(int no, const atn::Vector3& position, int flags);           // point of GameScene::mHidePointList, from 1
     void SetWarpPoint(int id, const atn::Vector3& position, int flags);          // 0x80128818, name descriptive: gs::WarpPoint by id
     void SetTarget(CharaTask* target, const atn::Vector3& position, int flags);  // 0x80128930, name descriptive
     void SetPosition(const atn::Vector3& target, const atn::Vector3& position, float a, int flags);  // 0x80128A30, name descriptive
@@ -54,13 +54,13 @@ public:
     int GetUnk94() const { return mUnk94; }                       // 0x8013C424
     const atn::Vector3& GetUnk58() const { return mUnk58; }       // 0x80139F58
     const Section& GetUnk70() const { return mUnk70; }            // 0x8013C3FC
-    int GetUnkA0() const { return mUnkA0; }  // inlined in 0x801B0ED0, name is descriptive
-    void SetUnkA0(int a) { mUnkA0 = a; }  // 0x800EC24C, value of "movePointType="
+    int GetUnkA0() const { return mMovePointType; }  // inlined in 0x801B0ED0, name is descriptive
+    void SetUnkA0(int a) { mMovePointType = a; }  // 0x800EC24C, value of "movePointType="
 
-    int mUnk00;               // +0x00
-    int mUnk04;               // +0x04
-    int mUnk08;               // +0x08
-    int mUnk0C;               // +0x0C
+    int mNow;                 // +0x00
+    int mNext;                // +0x04
+    int mDest;                // +0x08
+    int mHide;                // +0x0C
     atn::Vector3 mUnk10;      // +0x10
     int mUnk1C;               // +0x1C
     int mUnk20;               // +0x20
@@ -80,7 +80,7 @@ public:
     int mUnk94;               // +0x94
     int mUnk98;               // +0x98
     float mUnk9C;             // +0x9C
-    int mUnkA0;               // +0xA0
+    int mMovePointType;       // +0xA0
     CharaTask* mOwner;        // +0xA4
 };
 

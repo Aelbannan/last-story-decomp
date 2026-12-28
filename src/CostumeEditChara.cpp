@@ -26,7 +26,7 @@ CostumeEditChara::CostumeEditChara(atn::Task* parent, CharaTask* chara, int play
       mUnk474(0) {
     mUnk4C = playerType;
     mUnk4A0 = atn::constant::VEC3_ZERO;
-    mUnk47C = atn::constant::VEC3_ZERO;
+    mMoveTarget = atn::constant::VEC3_ZERO;
     mUnk488 = atn::constant::VEC3_ZERO;
     mUnk494 = mUnk4A0;
     mUnk48 = chara;
@@ -73,7 +73,7 @@ bool CostumeEditChara::Query() {
 
 void CostumeEditChara::LoopExecute() {
     mUnk494 = atn::Lerp(mUnk494, mUnk4A0, 0.3f);
-    mUnk488 = atn::Lerp(mUnk488, mUnk47C, 0.3f);
+    mUnk488 = atn::Lerp(mUnk488, mMoveTarget, 0.3f);
     mUnk80 = mUnk488 + mUnk494;
     if (mUnk48 != 0) {
         mUnk50 = atn::TransMatrix(mUnk80);
@@ -111,7 +111,7 @@ void CostumeEditChara::LoopExecute() {
         if (!mUnkA4.IsLoading()) {
             atn::Matrix3x4 mtx;
             mtx.SetIdentity();
-            mtx.SetTranslation(mUnk47C);
+            mtx.SetTranslation(mMoveTarget);
             mUnkA4.SetMatrix(mtx);
             mUnkA4.CalcMatrixStack(0);
         }
@@ -159,12 +159,12 @@ void CostumeEditChara::Draw() {
 void CostumeEditChara::End() {}
 
 void CostumeEditChara::SetMoveTarget(atn::Vector3 position) {
-    mUnk47C = position;
+    mMoveTarget = position;
 }
 
 void CostumeEditChara::fn_801E917C(atn::Vector3 position) {
     mUnk488 = position;
-    mUnk47C = position;
+    mMoveTarget = position;
 }
 
 void CostumeEditChara::fn_801E91A0(atn::Vector3 rotation) {
@@ -172,7 +172,7 @@ void CostumeEditChara::fn_801E91A0(atn::Vector3 rotation) {
 }
 
 bool CostumeEditChara::fn_801E91B4() {
-    return (mUnk488 - mUnk47C).GetSquareLength() < 900.0f;
+    return (mUnk488 - mMoveTarget).GetSquareLength() < 900.0f;
 }
 
 void CostumeEditChara::fn_801E9218(atn::Vector3 rotation, atn::Vector3 scale) {

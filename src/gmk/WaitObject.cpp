@@ -100,7 +100,7 @@ void WaitObject::Slot8() {
     if (mColli) {
         mColli->SetFlags(1);
     }
-    ScriptParam param(mUnk58 + 1);
+    ScriptParam param(mLocData + 1);
     ScriptTrigger(&param);
 }
 
@@ -140,7 +140,7 @@ void WaitObject::LoopExecute() {
     mUnk7F8++;
     int row = fn_8041AAC0();
     if (row >= 0) {
-        ScriptParam param(mUnk634[row].mNextState);
+        ScriptParam param(mTrigger[row].mNextState);
         ScriptTrigger(&param);
     }
 }
@@ -149,7 +149,7 @@ void WaitObject::Draw() {
     if ((mPoint != 0 && mPoint->mUnk7C == 0) || mState == 0) {
         return;
     }
-    if (Config::instance_->mUnk018 != 0 && (mUnk51C[mState].mFlags & Unk51C::FLAG_DRAWOFF) != Unk51C::FLAG_DRAWOFF) {
+    if (Config::instance_->mDrawMap != 0 && (mUnk51C[mState].mFlags & Unk51C::FLAG_DRAWOFF) != Unk51C::FLAG_DRAWOFF) {
         if (GetCurrentModel() != 0) {
             DrawModel(GetCurrentModel());
         }
@@ -256,7 +256,7 @@ void WaitObject::Slot6() {
             for (int i = 0; i < 5; i++) {
                 row.mValues[i] = atn::atof(csv.GetNextCell());
             }
-            mUnk634.push_back(row);
+            mTrigger.push_back(row);
         } else if (strcmp(token, "ROTATION") == 0) {
             atn::Vector3 rotation;
             rotation.x = atn::math::DegreeToRadian(atn::atof(csv.GetNextCell()));
@@ -307,8 +307,8 @@ int WaitObject::ScriptTrigger(ScriptParam* param) {
         if (Slot21() && state.mColli != 0) {
             state.mColli->SetFlags(1);
         }
-        for (unsigned int i = 0; i < mUnk634.size(); i++) {
-            Unk638& row = mUnk634[i];
+        for (unsigned int i = 0; i < mTrigger.size(); i++) {
+            Unk638& row = mTrigger[i];
             if (row.mState == mState && row.mType == Unk638::TYPE_TIME) {
                 row.mValues[2] = row.mValues[0];
                 if (row.mValues[1] > 0.0f) {
@@ -334,8 +334,8 @@ int WaitObject::Slot15(GimmickDamageParam* param) {
     if (!Slot21()) {
         return 0;
     }
-    for (unsigned int i = 0; i < mUnk634.size(); i++) {
-        const Unk638& row = mUnk634[i];
+    for (unsigned int i = 0; i < mTrigger.size(); i++) {
+        const Unk638& row = mTrigger[i];
         if (row.mState != mState || row.mType != Unk638::TYPE_DAMAGE) {
             continue;
         }
@@ -359,8 +359,8 @@ int WaitObject::Slot15(GimmickDamageParam* param) {
 
 int WaitObject::fn_8041AAC0() {
     int result = -1;
-    for (unsigned int i = 0; i < mUnk634.size(); i++) {
-        const Unk638& row = mUnk634[i];
+    for (unsigned int i = 0; i < mTrigger.size(); i++) {
+        const Unk638& row = mTrigger[i];
         if (row.mState != mState) {
             continue;
         }
@@ -438,8 +438,8 @@ bool WaitObject::Slot22() {
     if (GetState() == 0) {
         return false;
     }
-    for (unsigned int i = 0; i < mUnk634.size(); i++) {
-        const Unk638& row = mUnk634[i];
+    for (unsigned int i = 0; i < mTrigger.size(); i++) {
+        const Unk638& row = mTrigger[i];
         if (row.mState == mState && row.mType == Unk638::TYPE_TOUCH) {
             return true;
         }
@@ -454,8 +454,8 @@ bool WaitObject::Slot16(const atn::Vector3& position, const atn::Vector3& direct
         if (squareDistance > 0.0f) {
             difference.Normalize();
         }
-        for (unsigned int i = 0; i < mUnk634.size(); i++) {
-            const Unk638& row = mUnk634[i];
+        for (unsigned int i = 0; i < mTrigger.size(); i++) {
+            const Unk638& row = mTrigger[i];
             if (row.mState == mState && row.mType == Unk638::TYPE_TOUCH &&
                 squareDistance < row.mValues[0] * row.mValues[0]) {
                 return difference.Dot(direction) > 0.5f;
@@ -466,8 +466,8 @@ bool WaitObject::Slot16(const atn::Vector3& position, const atn::Vector3& direct
 }
 
 void WaitObject::Slot17(CharaTask* chara) {
-    for (unsigned int i = 0; i < mUnk634.size(); i++) {
-        const Unk638& row = mUnk634[i];
+    for (unsigned int i = 0; i < mTrigger.size(); i++) {
+        const Unk638& row = mTrigger[i];
         if (row.mState == mState && row.mType == Unk638::TYPE_TOUCH) {
             ScriptParam param(row.mNextState);
             ScriptTrigger(&param);
@@ -476,8 +476,8 @@ void WaitObject::Slot17(CharaTask* chara) {
 }
 
 const atn::ColliBase* WaitObject::Slot18() const {
-    for (unsigned int i = 0; i < mUnk634.size(); i++) {
-        const Unk638& row = mUnk634[i];
+    for (unsigned int i = 0; i < mTrigger.size(); i++) {
+        const Unk638& row = mTrigger[i];
         if (row.mState == mState && row.mType == Unk638::TYPE_DAMAGE) {
             const Unk51C& state = mUnk51C[mState];
             if (state.mColli != 0) {
@@ -517,7 +517,7 @@ void WaitObject::Slot25(atn::MindowsFolder* folder) {
     child->AddVector3Radian("rot", &mRotation, -M_PI, M_PI, M_PI / 60.0f, 0, 0);
     child->AddVector3("scl", &mScale, -9999.0f, 9999.0f, 0.25f, 0, 0);
     child->AddBool("isShow", &mVisible, 0, 0);
-    child->AddInt("locData", &mUnk58, 0, 99, 1, 0, 0);
+    child->AddInt("locData", &mLocData, 0, 99, 1, 0, 0);
     mMotionCommand.fn_803F11F8(child);
     for (int i = 0; i < 7; i++) {
         if (mUnk51C[i].mColli != 0) {

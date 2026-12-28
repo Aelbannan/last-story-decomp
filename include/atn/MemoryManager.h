@@ -31,9 +31,9 @@ public:
     void Free(void* block);            // 0x80083AD4
 
     // Inlined in 0x8036BC40, the names are descriptive.
-    unsigned int GetMem1Size() { return mUnk138.GetEnd() - mUnk138.GetBegin() + 4; }
-    unsigned int GetMem2Size() { return mUnk150.GetEnd() - mUnk150.GetBegin() + 4; }
-    unsigned int GetDebugSize() { return mUnk168.GetEnd() - mUnk168.GetBegin() + 4; }
+    unsigned int GetMem1Size() { return mMem1.GetEnd() - mMem1.GetBegin() + 4; }
+    unsigned int GetMem2Size() { return mMem2.GetEnd() - mMem2.GetBegin() + 4; }
+    unsigned int GetDebugSize() { return mOverflow.GetEnd() - mOverflow.GetBegin() + 4; }
 
     // Sets the two values that the array operator new gives to 0x800838B8 (0x800846FC), 0x803C5FC4; called around the
     // allocation of many small arrays. The names are not known.
@@ -55,13 +55,13 @@ public:
     MEMAllocator mMem1Allocator;     // +0x008: for the SDK, allocates from MEM1. The names are descriptive.
     MEMAllocator mUnk18;             // +0x018: the same again
     MEMAllocator mMem2Allocator;     // +0x028: allocates from MEM2
-    SmallAllocator<8> mUnk38;        // +0x038, "SMA1", in MEM1
-    SmallAllocator<6> mUnkC8;        // +0x0C8, "SMA2", in MEM2
-    DLAllocator mUnk138;             // +0x138, "MEM1"
-    DLAllocator mUnk150;             // +0x150, "MEM2"
-    DLAllocator mUnk168;             // +0x168, "Overflow", the spare heap ("MEMDBG" in 0x8036BC40)
-    DLAllocator mUnk180;             // +0x180, "Windows"
-    DLAllocator mUnk198;             // +0x198, "MatrixBuffers"
+    SmallAllocator<8> mSma1;         // +0x038, "SMA1", in MEM1
+    SmallAllocator<6> mSma2;         // +0x0C8, "SMA2", in MEM2
+    DLAllocator mMem1;               // +0x138, "MEM1"
+    DLAllocator mMem2;               // +0x150, "MEM2"
+    DLAllocator mOverflow;           // +0x168, "Overflow", the spare heap ("MEMDBG" in 0x8036BC40)
+    DLAllocator mMindows;            // +0x180, "Mindows"
+    DLAllocator mMatrixBuffers;      // +0x198, "MatrixBuffers"
     int mUseMutex;                   // +0x1B0
     OSMutex mMutex;                  // +0x1B4
 };

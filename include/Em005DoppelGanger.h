@@ -61,9 +61,9 @@ public:
     atn::EfpFile mUnk14D4;          // +0x14D4, constructed at 0x80250A7C
     atn::EfpFile mUnk14E0;          // +0x14E0, constructed at 0x80250A84
     atn::EfpFile mUnk14EC;          // +0x14EC, constructed at 0x80250A8C
-    int mUnk14F8;                   // +0x14F8, "DstCopyRobotId" (0x80251194)
+    int mDstCopyRobotId;            // +0x14F8, "DstCopyRobotId" (0x80251194)
     CopyRobotTask* mUnk14FC;        // +0x14FC, 0x802511A8
-    int mUnk1500;                   // +0x1500, "SrcCopyCharaId" (0x8025114C)
+    int mSrcCopyCharaId;            // +0x1500, "SrcCopyCharaId" (0x8025114C)
     CharaTask* mUnk1504;            // +0x1504, 0x80250AA4
     atn::LH_Binary mUnk1508;        // +0x1508, constructed at 0x80250AA8
     int mUnk1510;                   // +0x1510, 0x80250AF0
@@ -72,8 +72,8 @@ public:
     int mUnk151C;                   // +0x151C, 0x80250ADC
     int mUnk1520;                   // +0x1520, 0x80250AFC
     int mUnk1524;                   // +0x1524, 0x80250AE4
-    const gs::WarpPoint* mUnk1528;  // +0x1528, "JumpPoint" (0x802510AC)
-    const gs::WarpPoint* mUnk152C;  // +0x152C, "WarpPoint" (0x80251120)
+    const gs::WarpPoint* mJumpPoint;  // +0x1528, "JumpPoint" (0x802510AC)
+    const gs::WarpPoint* mWarpPoint;  // +0x152C, "WarpPoint" (0x80251120)
     atn::Vector3 mUnk1530;          // +0x1530, center of the area on the mirror, also the key of its effect
     float mUnk153C;                 // +0x153C, radius of that area
     int mUnk1540;                   // +0x1540, frames that the area stays (0x80251868)

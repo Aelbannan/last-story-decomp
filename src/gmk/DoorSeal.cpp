@@ -24,11 +24,11 @@ bool DoorSeal::Query() {
         mModel.mAttributes &= ~0x100;
         mModel.mAttributes &= ~0x8;
         mModel.mAttributes |= 0x100000;
-        mModel4C4.mAttributes &= ~0x100;
-        mModel4C4.mAttributes &= ~0x8;
-        mModel4C4.mAttributes |= 0x100000;
+        mModelAfter.mAttributes &= ~0x100;
+        mModelAfter.mAttributes &= ~0x8;
+        mModelAfter.mAttributes |= 0x100000;
         ApplyLightMap(&mModel);
-        ApplyLightMap(&mModel4C4);
+        ApplyLightMap(&mModelAfter);
         return true;
     }
     return false;
@@ -42,7 +42,7 @@ void DoorSeal::Slot8() {
     mColli.SetMatrix(mModel.mUnk008.mMtx);
 
     ScriptParam param(1);
-    if (mUnk58 == 1) {
+    if (mLocData == 1) {
         param.mState = 4;
     }
     ScriptTrigger(&param);
@@ -66,7 +66,7 @@ void DoorSeal::LoopExecute() {
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }
-        if (mModel4C4.GetMotionFrame(0) >= mModel4C4.GetMotionEndFrame(0)) {
+        if (mModelAfter.GetMotionFrame(0) >= mModelAfter.GetMotionEndFrame(0)) {
             ScriptParam param(4);
             ScriptTrigger(&param);
         }
@@ -75,7 +75,7 @@ void DoorSeal::LoopExecute() {
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }
-        if (mModel4C4.GetMotionFrame(0) <= 0.0f) {
+        if (mModelAfter.GetMotionFrame(0) <= 0.0f) {
             ScriptParam param(1);
             ScriptTrigger(&param);
         }
@@ -84,7 +84,7 @@ void DoorSeal::LoopExecute() {
 }
 
 void DoorSeal::Draw() {
-    if (Config::instance_->mUnk018 != 0) {
+    if (Config::instance_->mDrawMap != 0) {
         if (GetCurrentModel() != 0) {
             DrawModel(GetCurrentModel());
         }
@@ -92,7 +92,7 @@ void DoorSeal::Draw() {
 }
 
 bool DoorSeal::Slot5() {
-    if (mModel.IsLoading() || mModel4C4.IsLoading()) {
+    if (mModel.IsLoading() || mModelAfter.IsLoading()) {
         return true;
     }
     if (mColli.IsLoading()) {
@@ -112,13 +112,13 @@ void DoorSeal::Slot6() {
             mModel.LoadRequest(csv.GetNextCell(), 0);
             ReadModelAttributes(&mModel, &csv);
         } else if (strcmp(token, "MODEL_AFTER") == 0) {
-            mModel4C4.LoadRequest(csv.GetNextCell(), 0);
-            ReadModelAttributes(&mModel4C4, &csv);
+            mModelAfter.LoadRequest(csv.GetNextCell(), 0);
+            ReadModelAttributes(&mModelAfter, &csv);
         } else if (strcmp(token, "MOTION") == 0) {
             char name[256];
             strcpy(name, csv.GetNextCell());
             int motionNo = db::GetMotionIdFromMotionName(csv.GetNextCell());
-            mModel4C4.LoadMotion(motionNo, name);
+            mModelAfter.LoadMotion(motionNo, name);
         } else if (strcmp(token, "COLLI_OBJECT") == 0) {
             mColli.LoadRequest(csv.GetNextCell());
         } else if (strcmp(token, "EFP") == 0) {
@@ -134,9 +134,9 @@ int DoorSeal::ScriptTrigger(ScriptParam* param) {
     mState = param->mState;
     switch (mState) {
     case 1:
-        mModel4C4.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
+        mModelAfter.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
         Update(mModel, 1);
-        Update(mModel4C4, 1);
+        Update(mModelAfter, 1);
         mColli.SetFlags(1);
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
         atn::eff::nbEffGroup(this, 0);
@@ -144,14 +144,14 @@ int DoorSeal::ScriptTrigger(ScriptParam* param) {
         break;
     case 2:
     case 3:
-        mModel4C4.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
-        mModel4C4.SetMotionSpeed(0, 1.0f);
+        mModelAfter.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
+        mModelAfter.SetMotionSpeed(0, 1.0f);
         mColli.SetFlags(1);
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
         break;
     case 4:
-        mModel4C4.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
-        mModel4C4.SetMotionFrame(0, mModel4C4.GetMotionEndFrame(0));
+        mModelAfter.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
+        mModelAfter.SetMotionFrame(0, mModelAfter.GetMotionEndFrame(0));
         mColli.ClearFlags(1);
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
         if (GetCurrentModel() != 0) {
@@ -162,9 +162,9 @@ int DoorSeal::ScriptTrigger(ScriptParam* param) {
         }
         break;
     case 5:
-        mModel4C4.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
-        mModel4C4.SetMotionFrame(0, mModel4C4.GetMotionEndFrame(0));
-        mModel4C4.SetMotionSpeed(0, -1.0f);
+        mModelAfter.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
+        mModelAfter.SetMotionFrame(0, mModelAfter.GetMotionEndFrame(0));
+        mModelAfter.SetMotionSpeed(0, -1.0f);
         mColli.SetFlags(1);
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
         break;
@@ -196,7 +196,7 @@ atn::Model* DoorSeal::GetCurrentModel() {
     if (mState == 1) {
         return &mModel;
     }
-    return &mModel4C4;
+    return &mModelAfter;
 }
 
 } // namespace gmk

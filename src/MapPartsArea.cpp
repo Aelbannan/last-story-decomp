@@ -125,27 +125,27 @@ void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
                 } else if (strcmp(option, "CHARACTER") == 0) {
                     scene->mUnk0C8 = 1;
                 } else if (strcmp(option, "MUL") == 0) {
-                    scene->GetUnk074()->mUnk00 = 0;
+                    scene->GetUnk074()->mBlendMode = 0;
                 } else if (strcmp(option, "MUL2") == 0) {
-                    scene->GetUnk074()->mUnk00 = 1;
+                    scene->GetUnk074()->mBlendMode = 1;
                 } else if (strcmp(option, "MUL4") == 0) {
-                    scene->GetUnk074()->mUnk00 = 2;
+                    scene->GetUnk074()->mBlendMode = 2;
                 } else if (strcmp(option, "ADD") == 0) {
-                    scene->GetUnk074()->mUnk00 = 3;
+                    scene->GetUnk074()->mBlendMode = 3;
                 } else if (strcmp(option, "ADDBIAS") == 0) {
-                    scene->GetUnk074()->mUnk00 = 4;
+                    scene->GetUnk074()->mBlendMode = 4;
                 } else if (strcmp(option, "SUB") == 0) {
-                    scene->GetUnk074()->mUnk00 = 5;
+                    scene->GetUnk074()->mBlendMode = 5;
                 } else if (strcmp(option, "SUBBIAS") == 0) {
-                    scene->GetUnk074()->mUnk00 = 6;
+                    scene->GetUnk074()->mBlendMode = 6;
                 } else if (strcmp(option, "DIRECTION") == 0) {
                     float x = atn::atof(csv.GetNextCell());
                     float y = atn::atof(csv.GetNextCell());
                     float z = atn::atof(csv.GetNextCell());
                     if (atn::Vector3(x, y, z).GetSquareLength() > 0.0001f) {
-                        scene->GetUnk074()->mUnk24 = atn::Vector3(x, y, z).GetNormalize();
+                        scene->GetUnk074()->mDirection = atn::Vector3(x, y, z).GetNormalize();
                     } else {
-                        scene->GetUnk074()->mUnk24 = atn::Vector3(0.0f, 0.0f, 0.0f);
+                        scene->GetUnk074()->mDirection = atn::Vector3(0.0f, 0.0f, 0.0f);
                     }
                 } else if (strcmp(option, "SPEED") == 0) {
                     float x = atn::atof(csv.GetNextCell());
@@ -162,7 +162,7 @@ void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
                     int count = atn::atoi(csv.GetNextCell());
                     int time = atn::atoi(csv.GetNextCell());
                     scene->fn_800C2634(count);
-                    scene->GetUnk074()->mUnk48 = time;
+                    scene->GetUnk074()->mFrameRate = time;
                     for (int i = 0; i < count; i++) {
                         const char* name = csv.GetNextCell();
                         scene->GetUnk074()->mUnk3C[i].LoadRequest(name);
@@ -174,9 +174,9 @@ void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
                 if (scene->GetUnk074()->mUnk3C.size() == 0) {
                     scene->fn_800C289C(texture);
                 }
-                scene->GetUnk074()->mUnk04 = atn::Vector2(0.0f, 0.0f);
-                scene->GetUnk074()->mUnk0C = atn::Vector2(width, height);
-                scene->GetUnk074()->mUnk14 = speed;
+                scene->GetUnk074()->mCenter = atn::Vector2(0.0f, 0.0f);
+                scene->GetUnk074()->mSize = atn::Vector2(width, height);
+                scene->GetUnk074()->mSpeed = speed;
                 scene->GetUnk074()->mUnk30 = position;
             }
         }
@@ -240,10 +240,10 @@ void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
             scene->GetLight(0)->mColor = atn::Color(r, g, b, a);
         }
     } else if (strcmp(word, "LIGHTSURROUND") == 0) {
-        scene->mUnk01C.r = atn::atof(csv.GetNextCell());
-        scene->mUnk01C.g = atn::atof(csv.GetNextCell());
-        scene->mUnk01C.b = atn::atof(csv.GetNextCell());
-        scene->mUnk01C.a = atn::atof(csv.GetNextCell());
+        scene->mLightSurround.r = atn::atof(csv.GetNextCell());
+        scene->mLightSurround.g = atn::atof(csv.GetNextCell());
+        scene->mLightSurround.b = atn::atof(csv.GetNextCell());
+        scene->mLightSurround.a = atn::atof(csv.GetNextCell());
     } else if (strcmp(word, "REFLECT") == 0) {
         scene->mReflect = 1;
         atn::Plane2 plane;
@@ -259,7 +259,7 @@ void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
     } else if (strcmp(word, "GODRAY") == 0) {
         atn::RenderConfig::GodRay godRay;
         godRay.fn_800BB6C0(csv);
-        godRay.mUnk04 = scene->mGodRay.mUnk04;
+        godRay.mDebug = scene->mGodRay.mDebug;
         scene->SetGodRay(godRay);
     } else if (strcmp(word, "COLOR_MATRIX") == 0) {
         atn::RenderConfig::ColorMatrix matrix;
@@ -371,9 +371,9 @@ void MapPartsArea::Slot5(atn::MindowsFolder* folder) {
         areaFolder->AddFloat("Ambient R", &mAreas[i]->mScene.mAmbient.r, 0.0f, 1.0f, 0.01f, 0, 0);
         areaFolder->AddFloat("Ambient G", &mAreas[i]->mScene.mAmbient.g, 0.0f, 1.0f, 0.01f, 0, 0);
         areaFolder->AddFloat("Ambient B", &mAreas[i]->mScene.mAmbient.b, 0.0f, 1.0f, 0.01f, 0, 0);
-        areaFolder->AddFloat("LS R", &mAreas[i]->mScene.mUnk01C.r, 0.0f, 1.0f, 0.01f, 0, 0);
-        areaFolder->AddFloat("LS G", &mAreas[i]->mScene.mUnk01C.g, 0.0f, 1.0f, 0.01f, 0, 0);
-        areaFolder->AddFloat("LS B", &mAreas[i]->mScene.mUnk01C.b, 0.0f, 1.0f, 0.01f, 0, 0);
+        areaFolder->AddFloat("LS R", &mAreas[i]->mScene.mLightSurround.r, 0.0f, 1.0f, 0.01f, 0, 0);
+        areaFolder->AddFloat("LS G", &mAreas[i]->mScene.mLightSurround.g, 0.0f, 1.0f, 0.01f, 0, 0);
+        areaFolder->AddFloat("LS B", &mAreas[i]->mScene.mLightSurround.b, 0.0f, 1.0f, 0.01f, 0, 0);
 
         atn::MindowsFolder* fogFolder = areaFolder->AddFolder("Fog");
         fogFolder->AddInt("Fog Mode", &mAreas[i]->mScene.mFog.mMode, 0, 6, 1, 0, 0);
@@ -411,21 +411,21 @@ void MapPartsArea::Slot5(atn::MindowsFolder* folder) {
             char name[0x100];
             strcpy(name, "Coverage");
             atn::MindowsFolder* child = areaFolder->AddFolder(name);
-            child->AddFloat("Size X", &coverage->mUnk0C.x, 1.0f, 10000.0f, 1.0f, 0, 0);
-            child->AddFloat("Size Y", &coverage->mUnk0C.y, 1.0f, 10000.0f, 1.0f, 0, 0);
-            child->AddFloat("Center X", &coverage->mUnk04.x, -100000.0f, 100000.0f, 1.0f, 0, 0);
-            child->AddFloat("Center Y", &coverage->mUnk04.y, -100000.0f, 100000.0f, 1.0f, 0, 0);
+            child->AddFloat("Size X", &coverage->mSize.x, 1.0f, 10000.0f, 1.0f, 0, 0);
+            child->AddFloat("Size Y", &coverage->mSize.y, 1.0f, 10000.0f, 1.0f, 0, 0);
+            child->AddFloat("Center X", &coverage->mCenter.x, -100000.0f, 100000.0f, 1.0f, 0, 0);
+            child->AddFloat("Center Y", &coverage->mCenter.y, -100000.0f, 100000.0f, 1.0f, 0, 0);
         }
         if (mAreas[i]->mScene.GetUnk074() != 0 && mAreas[i]->mScene.mUnk074 == 0) {
             atn::MindowsFolder* child = areaFolder->AddFolder("Clouds");
             atn::CoverageMap* clouds = mAreas[i]->mScene.GetUnk074();
-            child->AddFloat("Size X", &clouds->mUnk0C.x, 1.0f, 10000.0f, 1.0f, 0, 0);
-            child->AddFloat("Size Y", &clouds->mUnk0C.y, 1.0f, 10000.0f, 1.0f, 0, 0);
-            child->AddFloat("Speed X", &clouds->mUnk14.x, -10000.0f, 10000.0f, 1.0f, 0, 0);
-            child->AddFloat("Speed  Y", &clouds->mUnk14.y, -10000.0f, 10000.0f, 1.0f, 0, 0);
-            child->AddVector3("Direction", &clouds->mUnk24, -10000.0f, 10000.0f, 0.01f, 0, 0);
-            child->AddInt("BlendMode", &clouds->mUnk00, 0, 6, 1, 0, 0);
-            child->AddInt("Frame Rate", &clouds->mUnk48, 0, 1000, 1, 0, 0);
+            child->AddFloat("Size X", &clouds->mSize.x, 1.0f, 10000.0f, 1.0f, 0, 0);
+            child->AddFloat("Size Y", &clouds->mSize.y, 1.0f, 10000.0f, 1.0f, 0, 0);
+            child->AddFloat("Speed X", &clouds->mSpeed.x, -10000.0f, 10000.0f, 1.0f, 0, 0);
+            child->AddFloat("Speed  Y", &clouds->mSpeed.y, -10000.0f, 10000.0f, 1.0f, 0, 0);
+            child->AddVector3("Direction", &clouds->mDirection, -10000.0f, 10000.0f, 0.01f, 0, 0);
+            child->AddInt("BlendMode", &clouds->mBlendMode, 0, 6, 1, 0, 0);
+            child->AddInt("Frame Rate", &clouds->mFrameRate, 0, 1000, 1, 0, 0);
         }
         for (unsigned int j = 0; j < mAreas[i]->mBoxes.size(); j++) {
             atn::AABB& box = mAreas[i]->mBoxes[j];

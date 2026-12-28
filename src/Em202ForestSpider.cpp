@@ -38,10 +38,12 @@ static const char* const LEG_SE = "SE_DG001_014";
 static const char* const LEG_SE_GROUP = "GROUP_DG001";
 
 Em202ForestSpider::Em202ForestSpider(atn::Task* parent, const gs::NpcSetPoint* point)
-    : EnemyTask(parent, point->mCharaId), mUnk14BC(0), mUnk14D4(0), mUnk14DC(0), mUnk14E0(0), mUnk14E4(0),
+    : EnemyTask(parent, point->mCharaId), mReinforceCenter(0), mUnk14D4(0), mUnk14DC(0), mUnk14E0(0), mUnk14E4(0),
       mUnk14E8(0), mUnk14EC(0), mUnk14F0(0.0f), mUnk14F4(0.0f), mUnk14F8(0), mUnk14FC(1), mUnk1500(0),
-      mUnk1504(30.0f), mUnk1508(1010), mUnk150C(1010), mUnk1510(40.0f), mUnk1514(180.0f), mUnk1518(2), mUnk151C(0),
-      mUnk1520(3), mUnk1524(60), mUnk1528(5), mUnk152C(150), mUnk1530(0), mUnk1534(0), mUnk18E8(0), mUnk18EC(0),
+      mAttackDist(30.0f), mAttackID(1010), mTackleID(1010), mStopDist(40.0f), mGuardTheta(180.0f), mAttackNum(2),
+      mUnk151C(0),
+      mTackleNum(3), mWaitTime(60), mUnk1528(5), mReinforceCount(150), mUnk1530(0), mUnk1534(0), mUnk18E8(0),
+      mUnk18EC(0),
       mUnk18F0(0), mUnk18F8(0.0f), mUnk1904(1), mUnk1940(1.0f, 1.0f, 1.0f, 1.0f), mUnk1950(1.0f, 1.0f, 1.0f, 1.0f),
       mDebugDisp(0) {
     mUnk12A5_40 = 1;
@@ -63,8 +65,8 @@ Em202ForestSpider::Em202ForestSpider(atn::Task* parent, const gs::NpcSetPoint* p
     Event::String fileName(path + name);
     mUnk1938.VFunc01(fileName.c_str());
     mUnk1908.clear();
-    mUnk14B0.clear();
-    mUnk14C0.clear();
+    mReinforceChara.clear();
+    mThreadPoint.clear();
     mUnk1914.LoadRequest("/effect/ef_bd003.efp");
     mUnk1920.LoadRequest("/effect/ef_uc007.efp");
     mUnk192C.LoadRequest("/effect/ef_sc003_01b.efp");
@@ -99,35 +101,35 @@ bool Em202ForestSpider::Query() {
             do {
                 const char* cell = csv.GetNextCell();
                 if (strcmp(cell, "AttackDist") == 0) {
-                    mUnk1504 = atn::atof(csv.GetNextCell());
+                    mAttackDist = atn::atof(csv.GetNextCell());
                 } else if (strcmp(cell, "StopDist") == 0) {
-                    mUnk1510 = atn::atof(csv.GetNextCell());
+                    mStopDist = atn::atof(csv.GetNextCell());
                 } else if (strcmp(cell, "GuardTheta") == 0) {
-                    mUnk1514 = atn::atof(csv.GetNextCell());
-                    if (fabsf(mUnk1514 - 180.0f) < FLT_EPSILON) {
-                        mUnk1514 = 179.0f;
+                    mGuardTheta = atn::atof(csv.GetNextCell());
+                    if (fabsf(mGuardTheta - 180.0f) < FLT_EPSILON) {
+                        mGuardTheta = 179.0f;
                     }
                 } else if (strcmp(cell, "TackleID") == 0) {
-                    mUnk150C = atoi(csv.GetNextCell());
+                    mTackleID = atoi(csv.GetNextCell());
                 } else if (strcmp(cell, "AttackID") == 0) {
-                    mUnk1508 = atoi(csv.GetNextCell());
+                    mAttackID = atoi(csv.GetNextCell());
                 } else if (strcmp(cell, "AttackNum") == 0) {
-                    mUnk1518 = atoi(csv.GetNextCell());
+                    mAttackNum = atoi(csv.GetNextCell());
                 } else if (strcmp(cell, "TackleNum") == 0) {
-                    mUnk1520 = atoi(csv.GetNextCell());
+                    mTackleNum = atoi(csv.GetNextCell());
                 } else if (strcmp(cell, "WaitTime") == 0) {
-                    mUnk1524 = atoi(csv.GetNextCell());
+                    mWaitTime = atoi(csv.GetNextCell());
                 } else if (strcmp(cell, "ReinforceCount") == 0) {
-                    mUnk152C = atoi(csv.GetNextCell());
+                    mReinforceCount = atoi(csv.GetNextCell());
                 } else if (strcmp(cell, "ReinforceCenter") == 0) {
-                    mUnk14BC = atn::atoi(csv.GetNextCell());
+                    mReinforceCenter = atn::atoi(csv.GetNextCell());
                 } else if (strcmp(cell, "ThreadPoint") == 0) {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
                         const gs::WarpPoint* threadPoint = GameTask::instance_->FindPoint(id);
                         if (threadPoint != 0) {
-                            mUnk14C0.push_back(threadPoint);
+                            mThreadPoint.push_back(threadPoint);
                         }
                     } while (id != 0);
                 } else if (strcmp(cell, "ReinforceChara") == 0) {
@@ -136,7 +138,7 @@ bool Em202ForestSpider::Query() {
                         id = atn::atoi(csv.GetNextCell());
                         CharaTask* chara = EnemyManager::instance_->FindByField58(id);
                         if (chara != 0) {
-                            mUnk14B0.push_back(chara);
+                            mReinforceChara.push_back(chara);
                         }
                     } while (id != 0);
                 }
@@ -304,7 +306,7 @@ void Em202ForestSpider::Damaged(AttackInfo& info, int a) {
         if (info.mSkill->mType != 1) {
             bool guard = false;
             float dot = (info.mUnk1C - mPosition).Dot(GetFront());
-            if (dot > (float)cos(mUnk1514 / 2.0f)) {
+            if (dot > (float)cos(mGuardTheta / 2.0f)) {
                 guard = true;
             }
             if (guard) {
@@ -416,7 +418,7 @@ void Em202ForestSpider::vfunc61() {
         mRotation.y = move.y;
         if (mUnk14F8 != 0) {
             rate *= 2.5f;
-        } else if (targetDistance < mUnk1510) {
+        } else if (targetDistance < mStopDist) {
             rate = 0.0f;
         }
         fn_801426A4(distance, rotation, mMoveSpeed * rate);
@@ -432,7 +434,7 @@ void Em202ForestSpider::vfunc62() {
         if (mUnk14FC > 0) {
             mUnk14FC--;
             if (mUnk14FC == 0) {
-                if (mUnk14BC != 0) {
+                if (mReinforceCenter != 0) {
                     vfunc85();
                 } else {
                     vfunc84();
@@ -440,13 +442,13 @@ void Em202ForestSpider::vfunc62() {
                 return;
             }
         } else if (fn_8027819C()) {
-            mUnk14FC = mUnk152C;
+            mUnk14FC = mReinforceCount;
         }
-        if (mUnk14DC >= mUnk1524) {
+        if (mUnk14DC >= mWaitTime) {
             float distance = (mUnk14D4->mPosition - mPosition).GetLengthXZ();
             if (mUnk14E0 <= 0 && (mStatus.mUnk0C & 4) != 4) {
                 vfunc86();
-            } else if (distance <= mUnk1504) {
+            } else if (distance <= mAttackDist) {
                 if (mUnk14E4 % 5 == 0) {
                     vfunc77();
                 } else {
@@ -509,7 +511,7 @@ void Em202ForestSpider::vfunc64() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         vfunc76();
     } else if (mModel.GetMotionFrame(0) >= 17.0f && mModel.GetMotionFrame(0) <= 22.0f) {
-        BattleTask::instance_->Attack(this, db::GetSkill(mUnk1508), mUnk590, 0.0f, 30, -1);
+        BattleTask::instance_->Attack(this, db::GetSkill(mAttackID), mUnk590, 0.0f, 30, -1);
     }
 }
 
@@ -518,7 +520,7 @@ void Em202ForestSpider::vfunc65() {
         vfunc76();
     }
     if (mModel.GetMotionFrame(0) >= 12.0f && mModel.GetMotionFrame(0) <= 17.0f) {
-        BattleTask::instance_->Attack(this, db::GetSkill(mUnk150C), mUnk590, 0.0f, 30, -1);
+        BattleTask::instance_->Attack(this, db::GetSkill(mTackleID), mUnk590, 0.0f, 30, -1);
     }
 }
 
@@ -544,7 +546,7 @@ void Em202ForestSpider::vfunc66() {
             const db::CharaIdTable* table = mUnk18EC->mUnk60;
             atn::swprintf(text, lbl_8087F1E4->GetText(90), table->mName);
             BattleTask::instance_->AddLogMessage(text);
-            GameTask::instance_->SetLocalFlag(110, mUnk18EC->mType == 0 ? 10 : mUnk18EC->mUnk58);
+            GameTask::instance_->SetLocalFlag(110, mUnk18EC->mType == 0 ? 10 : mUnk18EC->mScriptID);
             vfunc80();
         } else {
             mUnk14E0 = 600;
@@ -678,7 +680,7 @@ void Em202ForestSpider::vfunc71() {
 }
 
 void Em202ForestSpider::vfunc72() {
-    const gs::WarpPoint* point = GameTask::instance_->FindPoint(mUnk14BC);
+    const gs::WarpPoint* point = GameTask::instance_->FindPoint(mReinforceCenter);
     atn::Vector3 difference = mPosition - point->mPosition;
     difference.y = 0.0f;
     if (difference.GetSquareLength() < 100.0f) {
@@ -831,7 +833,7 @@ void Em202ForestSpider::vfunc81() {
     if (mUnk18EC->mType == 0) {
         id = 10;
     } else {
-        id = mUnk18EC->mUnk58;
+        id = mUnk18EC->mScriptID;
     }
     GameTask::instance_->SetLocalFlag(121, id);
     if (mUnk18EC->mType == 0) {
@@ -887,7 +889,7 @@ void Em202ForestSpider::vfunc85() {
     ResetAction();
     mActionMode = 14;
     mUnk14F8 = 1;
-    MoveToWarpPoint(mUnk14BC, 2);
+    MoveToWarpPoint(mReinforceCenter, 2);
 }
 
 void Em202ForestSpider::vfunc86() {
@@ -968,8 +970,8 @@ void Em202ForestSpider::fn_80277BC0() {
 void Em202ForestSpider::fn_80277DC4() {
     int count = 0;
     atn::Vector3 offset(0.0f, 0.0f, 40.0f);
-    for (unsigned int i = 0; i < mUnk14B0.size(); i++) {
-        CharaTask* chara = mUnk14B0[i];
+    for (unsigned int i = 0; i < mReinforceChara.size(); i++) {
+        CharaTask* chara = mReinforceChara[i];
         if (chara != 0 && (chara->IsUnkI() || chara->mAIData.mUnkC0 == 0)) {
             offset.Transform(atn::RotMatrix('y', PI / 2.0f));
             atn::Vector3 position = mPosition + offset;
@@ -999,12 +1001,12 @@ void Em202ForestSpider::fn_80277DC4() {
 
 bool Em202ForestSpider::fn_8027819C() const {
     unsigned int count = 0;
-    if (mUnk14B0.empty()) {
+    if (mReinforceChara.empty()) {
         return false;
     }
-    unsigned int num = mUnk14B0.size();
+    unsigned int num = mReinforceChara.size();
     for (unsigned int i = 0; i < num; i++) {
-        CharaTask* chara = mUnk14B0[i];
+        CharaTask* chara = mReinforceChara[i];
         if (chara != 0 && !chara->IsUnkI() && chara->mAIData.mUnkC0 != 0) {
             count++;
         }
@@ -1035,11 +1037,11 @@ const gs::WarpPoint* Em202ForestSpider::vfunc90() {
     fn_80278218(center);
     const gs::WarpPoint* farthest = 0;
     float maxLength = 0.0f;
-    for (unsigned int i = 0; i < mUnk14C0.size(); i++) {
-        float squareLength = (center - mUnk14C0[i]->mPosition).GetSquareLength();
+    for (unsigned int i = 0; i < mThreadPoint.size(); i++) {
+        float squareLength = (center - mThreadPoint[i]->mPosition).GetSquareLength();
         if (maxLength < squareLength) {
             maxLength = squareLength;
-            farthest = mUnk14C0[i];
+            farthest = mThreadPoint[i];
         }
     }
     return farthest;

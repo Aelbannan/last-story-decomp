@@ -102,16 +102,16 @@ public:
     atn::LH_Binary mUnk14B0;        // +0x14B0, constructed at 0x80264DEC
     CharaTask* mUnk14B8;            // +0x14B8, 0x80264E14
     int mUnk14BC;                   // +0x14BC, 0x80264E18
-    int mUnk14C0;                   // +0x14C0, "Sequence" of the parameter file: 0 or 1, the part of the battle
+    int mSequence;                  // +0x14C0, "Sequence" of the parameter file: 0 or 1, the part of the battle
     int mUnk14C4;                   // +0x14C4, 0x80264E20
     float mUnk14C8;                 // +0x14C8, 0x80264E24
     int mUnk14CC;                   // +0x14CC, 0x80264E28
     int mUnk14D0;                   // +0x14D0, 0x80264E2C
-    int mUnk14D4[6];                // +0x14D4, "ComboOK" of the parameter file (0x80265A54)
+    int mComboOK[6];                // +0x14D4, "ComboOK" of the parameter file (0x80265A54)
     int mUnk14EC;                   // +0x14EC, frames until the effect of action 16 ends (0x80264E30)
     int mUnk14F0;                   // +0x14F0, 0x80264E34
-    atn::Vector3 mUnk14F4;          // +0x14F4, "CenterPoint" of the parameter file (0x80265894)
-    int mUnk1500;                   // +0x1500, "AtkInterval" of the parameter file (0x80264E44)
+    atn::Vector3 mCenterPoint;      // +0x14F4, "CenterPoint" of the parameter file (0x80265894)
+    int mAtkInterval;               // +0x1500, "AtkInterval" of the parameter file (0x80264E44)
     int mUnk1504;                   // +0x1504, 0x80264E48
     int mUnk1508;                   // +0x1508, 0x80264E4C
     CharaTask* mUnk150C;            // +0x150C, 0x802697E0

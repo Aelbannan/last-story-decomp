@@ -123,8 +123,8 @@ public:
     int mUnk50;                                    // +0x50, 0x8057F2D4
     int mUnk54;                                    // +0x54, 0x8057F2D8
     atn::LH_Binary mUnk58;                         // +0x58, constructed at 0x8057F2DC
-    int mUnk60;                                    // +0x60, 0x8057F300
-    int mUnk64;                                    // +0x64, 0x8057F30C
+    int mShopTitle;                                // +0x60, 0x8057F300
+    int mShopName;                                 // +0x64, 0x8057F30C
     atn::D2A_TaskInstanceBase<32, 8>* mUnk68;      // +0x68, scroll_bar.d2a
     int mUnk6C;                                    // +0x6C, 0x8057F310
     atn::D2A_Task* mUnk70;                         // +0x70, /data/d2anime/shop_logo.d2a

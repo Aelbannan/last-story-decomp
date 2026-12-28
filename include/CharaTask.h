@@ -119,13 +119,13 @@ public:
 
     // sizeof 0x14.
     struct BufferedSkill {
-        BufferedSkill() : mSkill(0), mUnk04(0), mUnk08(0), mUnk0C(0), mUnk0E(0), mChara(0) {}
+        BufferedSkill() : mSkill(0), mUnk04(0), mCount(0), mUnk0C(0), mUnk0E(0), mChara(0) {}
         BufferedSkill(const db::Skill* skill, const db::SkillBase* a, int b, unsigned short c, bool d, CharaTask* chara)
-            : mSkill(skill), mUnk04(a), mUnk08(b), mUnk0C(c), mUnk0E(d), mChara(chara) {}
+            : mSkill(skill), mUnk04(a), mCount(b), mUnk0C(c), mUnk0E(d), mChara(chara) {}
 
         const db::Skill* mSkill;  // +0x00
         const db::SkillBase* mUnk04;  // +0x04, an item or a skill, used instead of mSkill if set (0x80045648)
-        int mUnk08;               // +0x08
+        int mCount;               // +0x08
         unsigned short mUnk0C;    // +0x0C
         bool mUnk0E;              // +0x0E
         CharaTask* mChara;        // +0x10, who used it
@@ -386,7 +386,7 @@ public:
     float fn_8016E864() const;                                      // speed of the motions
     bool fn_8016F67C();                                             // is there a low wall in front of it
     void fn_8016F824(int id, int flags);                            // goes to a point of GameScene::mUnk98
-    void fn_8016FDCC(int id, int flags);                            // goes to a point of GameScene::mUnkAC
+    void fn_8016FDCC(int id, int flags);                            // goes to a point of GameScene::mHidePointList
     void fn_80171420(CharaTask* target, int flags, float distance);  // goes to a character
     void fn_801718F8();                                             // starts to move with mPointMove
     int fn_80171F3C(const atn::Vector3& position, const atn::Vector3& direction);  // uses what is in front of it
@@ -587,8 +587,8 @@ public:
     void SetUnk6B8(const atn::Vector3& a) { mUnk6B8 = a; }  // inlined in the constructor of ControlJump; the name is descriptive
     void SetUnk570(float a) { mUnk570 = a; }     // inlined in 0x801A90E4; the name is descriptive
     float GetMoveSpeed() const { return mMoveSpeed; }  // inlined in 0x8039F9A4; the name is descriptive
-    int GetUnk58() const { return mUnk58; }                        // inlined in 0x8054A0A0 and 0x803EE45C; the name is descriptive
-    void fn_8000DCFC(int no) { mUnk58 = no; }                      // 0x8000DCFC
+    int GetUnk58() const { return mScriptID; }                        // inlined in 0x8054A0A0 and 0x803EE45C; the name is descriptive
+    void fn_8000DCFC(int no) { mScriptID = no; }                      // 0x8000DCFC
     int GetCharaId() const { return mCharaId; }                     // 0x8000D9F8
     const atn::Vector3& GetUnk5A4() const { return mUnk5A4; }
     const atn::Vector3& GetPosition() const { return mPosition; }   // 0x8013C38C
@@ -732,8 +732,8 @@ public:
     const CharaParam* GetParam() const { return mParam; }                        // 0x804D63DC
     const AiParam* GetUnk64() const { return mUnk64; }                 // inlined in 0x8001794C and 0x80014A5C
     // Counter for work that is not done in every frame, inlined in 0x8013CB68 and 0x80145334. The name is descriptive.
-    int GetUpdateCount() const { return mUnk1390 + mUnk80; }
-    int GetUnk80() const { return mUnk80; }                            // inlined in 0x8001794C
+    int GetUpdateCount() const { return mUnk1390 + mUnique; }
+    int GetUnk80() const { return mUnique; }                            // inlined in 0x8001794C
     Protector* GetUnk680(int index) const { return mUnk680[index]; }                // 0x804D63EC
     void SetIdTable(const db::CharaIdTable* table) { mUnk60 = table; }           // 0x804D6488
     const db::CharaIdTable* GetIdTable() const { return mUnk60; }                // 0x803D7100
@@ -827,16 +827,16 @@ public:
     int mUnk4C;                             // +0x4C, constructor argument 2 again
     int mCharaId;                           // +0x50, constructor argument 3; files are "ch%04d_%02d" of id / 100, id % 100
     atn::MindowsScopePtr mMindowsFolder;    // +0x54, debug folder, removed by the destructor (0x80136508)
-    int mUnk58;                             // +0x58, number shown after the name ("%s [%d]")
+    int mScriptID;                             // +0x58, number shown after the name ("%s [%d]")
     CharaParam* mParam;                     // +0x5C, looked up by name (0x8020A81C)
     const db::CharaIdTable* mUnk60;         // +0x60, record for mCharaId (0x8020924C)
     const AiParam* mUnk64;                  // +0x64, one of mUnk68 (0x80154C08)
     const AiParam* mUnk68[5];               // +0x68, results of 0x80204E04
     const db::VoiceTable* mUnk7C;           // +0x7C, result of 0x8021FC00, sizeof 0x17C
-    int mUnk80;                             // +0x80
+    int mUnique;                             // +0x80
     atn::LH_Binary mUnk84;                  // +0x84
-    atn::LH_MotionSet mUnk8C;               // +0x8C
-    atn::LH_MotionSet mUnk98;               // +0x98
+    atn::LH_MotionSet mMotionSet;           // +0x8C
+    atn::LH_MotionSet mMotionSetEx;         // +0x98
     atn::LH_Binary mUnkA4;                  // +0xA4
     int mUnkAC;                             // +0xAC, load state (0, 1, 3)
     // atn::Model, sizeof 0x3D0, constructor 0x80096E94 and destructor 0x800971D4.
@@ -846,7 +846,7 @@ public:
     atn::Vector3 mUnk500;                   // +0x500, scaled as a vector at 0x8026FF60
     float mUnk50C;                          // +0x50C
     int mUnk510;                            // +0x510
-    float mUnk514;                          // +0x514
+    float mPresetMotionSpeedRatio;          // +0x514
     const atn::Motion* mUnk518;             // +0x518, motion of the set 0 at the last update
     float mUnk51C;                          // +0x51C
     int mUnk520;                            // +0x520, node index found by name, initially -1
@@ -955,7 +955,7 @@ public:
     CharaFaceControl mFaceControl;          // +0x1188
     gmk::Cannonball* mUnk1208;              // +0x1208, the ball in its hands (chr::ControlCannonLift), not owned
     SkillEffect* mUnk120C[4];               // +0x120C, effects that apply to this character (0x805989A8)
-    boost::scoped_ptr<atn::EfpFile> mUnk121C;  // +0x121C, 0x80244574 stores an atn::EfpFile
+    boost::scoped_ptr<atn::EfpFile> mEfp;      // +0x121C, 0x80244574 stores an atn::EfpFile
     CharaMotionCommand mMotionCommand;      // +0x1220
     unsigned int mUnk1254;                  // +0x1254, bits: take translation, rotation, scale out of the motion
     float mUnk1258;                         // +0x1258
@@ -999,9 +999,9 @@ public:
     unsigned int mUnk12A8_40 : 1;
     unsigned int mUnk12A8_20 : 1;
     unsigned int mUnk12A8_10 : 1;
-    unsigned int mUnk12A8_08 : 1;
+    unsigned int mHairBackControl : 1;
     unsigned int mUnk12A8_04 : 1;
-    unsigned int mUnk12A8_02 : 1;
+    unsigned int mUseMapBrightness : 1;
     unsigned int mUnk12A8_01 : 1;
     unsigned int mUnk12A9_80 : 1;  // +0x12A9
     unsigned int mUnk12A9_40 : 1;  // cleared by CharaManager::Draw
@@ -1033,7 +1033,7 @@ public:
     int mUnk12B4;                           // +0x12B4
     int mUnk12B8;                           // +0x12B8
     int mUnk12BC;                           // +0x12BC
-    int mUnk12C0;                           // +0x12C0
+    int mWaitOffset;                        // +0x12C0
     int mUnk12C4;                           // +0x12C4, timer
     int mUnk12C8;                           // +0x12C8, timer
     float mUnk12CC;                         // +0x12CC

@@ -40,10 +40,10 @@ CharaLight::CharaLight(atn::Task* parent, const gs::GimmickPoint* point)
       mUnk190(0.0f, 0.0f),
       mSize(0.0f, 0.0f) {
     mState = 0;
-    mLight.mUnk04 = atn::Vector2(0.0f, 0.0f);
-    mLight.mUnk0C = atn::Vector2(0.0f, 0.0f);
-    mLight.mUnk24 = atn::Vector3(0.0f, -1.0f, 0.0f);
-    mLight.mUnk00 = 0;
+    mLight.mCenter = atn::Vector2(0.0f, 0.0f);
+    mLight.mSize = atn::Vector2(0.0f, 0.0f);
+    mLight.mDirection = atn::Vector3(0.0f, -1.0f, 0.0f);
+    mLight.mBlendMode = 0;
 }
 
 CharaLight::~CharaLight() {
@@ -83,8 +83,8 @@ void CharaLight::Slot8() {
     }
     mPosition = mPoint->mPosition;
     mRotation = atn::Vector3(0.0f, mPoint->mRotationY, 0.0f);
-    mLight.mUnk04.x = mPosition.x;
-    mLight.mUnk04.y = mPosition.z;
+    mLight.mCenter.x = mPosition.x;
+    mLight.mCenter.y = mPosition.z;
     ScriptParam param(1);
     ScriptTrigger(&param);
 }
@@ -97,32 +97,32 @@ void CharaLight::LoopExecute() {
     mUnk150 += atn::math::DegreeToRadian(5.0f);
     mUnk150 = atn::NormalizeAngle(mUnk150);
     if (mState == 1) {
-        mLight.mUnk0C = lbl_807C7028;
+        mLight.mSize = lbl_807C7028;
     } else if (mState >= 2) {
         int index = mState - 2;
         if (0 <= index && index < 5) {
-            if ((float)mUnk14C < mUnk154[index].mUnk00) {
+            if ((float)mUnk14C < mStateParam[index].mUnk00) {
                 mUnk14C++;
             }
             float rate;
-            if (mUnk154[index].mUnk00 > 0.0f) {
-                rate = (float)mUnk14C / mUnk154[index].mUnk00;
+            if (mStateParam[index].mUnk00 > 0.0f) {
+                rate = (float)mUnk14C / mStateParam[index].mUnk00;
             } else {
                 rate = 1.0f;
             }
-            mLight.mUnk0C = atn::Lerp(mUnk190, mSize, rate);
-            mLight.mUnk0C.x = MAX(1.0f, mLight.mUnk0C.x + 10.0f * atn::math::Sin(mUnk150));
-            mLight.mUnk0C.y = MAX(1.0f, mLight.mUnk0C.y + 10.0f * atn::math::Sin(mUnk150));
+            mLight.mSize = atn::Lerp(mUnk190, mSize, rate);
+            mLight.mSize.x = MAX(1.0f, mLight.mSize.x + 10.0f * atn::math::Sin(mUnk150));
+            mLight.mSize.y = MAX(1.0f, mLight.mSize.y + 10.0f * atn::math::Sin(mUnk150));
         }
     }
     if (mUnk148 != 0) {
-        mLight.mUnk04.x = mUnk148->mPosition.x;
-        mLight.mUnk04.y = mUnk148->mPosition.z;
-        mLight.mUnk24 = atn::Vector3(0.0f, 0.0f, 0.0f);
+        mLight.mCenter.x = mUnk148->mPosition.x;
+        mLight.mCenter.y = mUnk148->mPosition.z;
+        mLight.mDirection = atn::Vector3(0.0f, 0.0f, 0.0f);
     } else {
-        mLight.mUnk04.x = mPosition.x;
-        mLight.mUnk04.y = mPosition.z;
-        mLight.mUnk24 = atn::Vector3(0.0f, 0.0f, 0.0f);
+        mLight.mCenter.x = mPosition.x;
+        mLight.mCenter.y = mPosition.z;
+        mLight.mDirection = atn::Vector3(0.0f, 0.0f, 0.0f);
     }
 }
 
@@ -142,9 +142,9 @@ void CharaLight::Slot6() {
             } else if (strcmp(token, "PARAM") == 0) {
                 int index = atn::atoi(csv.GetNextCell()) - 2;
                 if (0 <= index && index < 5) {
-                    mUnk154[index].mUnk00 = atn::atof(csv.GetNextCell());
-                    mUnk154[index].mSize.x = atn::atof(csv.GetNextCell());
-                    mUnk154[index].mSize.y = atn::atof(csv.GetNextCell());
+                    mStateParam[index].mUnk00 = atn::atof(csv.GetNextCell());
+                    mStateParam[index].mSize.x = atn::atof(csv.GetNextCell());
+                    mStateParam[index].mSize.y = atn::atof(csv.GetNextCell());
                 }
             }
         }
@@ -164,9 +164,9 @@ int CharaLight::ScriptTrigger(ScriptParam* param) {
 
 void CharaLight::Slot26(int state) {
     mUnk14C = 0;
-    mUnk190 = mLight.mUnk0C;
+    mUnk190 = mLight.mSize;
     if (state >= 2) {
-        mSize = mUnk154[state - 2].mSize;
+        mSize = mStateParam[state - 2].mSize;
     }
     mState = state;
 }
@@ -186,8 +186,8 @@ void CharaLight::Slot25(atn::MindowsFolder* parent) {
     for (int i = 0; i < 5; i++) {
         sprintf(name, "StateParam:%d", i + 2);
         atn::MindowsFolder* stateFolder = folder->AddFolder(name);
-        stateFolder->AddFloat("SizeX", &mUnk154[i].mSize.x, 0.0f, 10000.0f, 1.0f, 0, 0);
-        stateFolder->AddFloat("SizeZ", &mUnk154[i].mSize.y, 0.0f, 10000.0f, 1.0f, 0, 0);
+        stateFolder->AddFloat("SizeX", &mStateParam[i].mSize.x, 0.0f, 10000.0f, 1.0f, 0, 0);
+        stateFolder->AddFloat("SizeZ", &mStateParam[i].mSize.y, 0.0f, 10000.0f, 1.0f, 0, 0);
     }
 }
 

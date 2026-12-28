@@ -53,13 +53,13 @@ public:
     int mUnk14C4;                   // +0x14C4, 0x80262998
     int mUnk14C8;                   // +0x14C8, 0x8026299C
     unsigned char mUnk14CC[0x200];  // +0x14CC, unknown
-    int mUnk16CC;                   // +0x16CC, "AIType" of the parameter file
+    int mAIType;                    // +0x16CC, "AIType" of the parameter file
     int mUnk16D0;                   // +0x16D0, number of counters (0x80264D70)
-    int mUnk16D4;                   // +0x16D4, "AttackSkillId" of the parameter file
-    int mUnk16D8;                   // +0x16D8, "MagicSkillId" of the parameter file
-    int mUnk16DC;                   // +0x16DC, frames until the next attack, starts at mUnk16E0
-    int mUnk16E0;                   // +0x16E0, 0x80262E14
-    int mUnk16E4;                   // +0x16E4, 0x80262BE4
+    int mAttackSkillId;             // +0x16D4, "AttackSkillId" of the parameter file
+    int mMagicSkillId;              // +0x16D8, "MagicSkillId" of the parameter file
+    int mUnk16DC;                   // +0x16DC, frames until the next attack, starts at mWaitTime
+    int mWaitTime;                  // +0x16E0, 0x80262E14
+    int mAttackFrequicy;            // +0x16E4, 0x80262BE4
     int mUnk16E8;                   // +0x16E8, 1 when the wait is over (0x802640D0)
     atn::Vector3 mUnk16EC;          // +0x16EC, position of the target when the chant ends (0x80264880)
     atn::EfpFile mUnk16F8;          // +0x16F8, constructed at 0x802629B0

@@ -43,7 +43,7 @@ void Sequence::fn_80575FD0() {
 void Sequence::Import(const char* name, unsigned long direct) {
     if (strstr(name, ".event") != 0) {
         CreateFromBinary(name, direct);
-        if (mUnk190 == -1) {
+        if (mId == -1) {
             char text[256] = {0};
             const char* start = name;
             if (*start == '/') {
@@ -55,7 +55,7 @@ void Sequence::Import(const char* name, unsigned long direct) {
             if (extension != 0) {
                 *extension = '\0';
             }
-            mUnk190 = db::Event::Table::Instance()->GetIdByFilename(text);
+            mId = db::Event::Table::Instance()->GetIdByFilename(text);
         }
     } else {
         mUnk194 = STATE_ERROR;

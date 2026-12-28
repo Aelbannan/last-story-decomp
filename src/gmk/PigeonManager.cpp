@@ -96,10 +96,10 @@ void PigeonManager::Unit::fn_804048CC() {
     float distance = (atn::RenderManager::instance_->mCamera.GetPosition() - mPosition).GetSquareLength();
     mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_40);
     const atn::RenderConfig* config = atn::RenderConfig::instance_;
-    if (distance > config->mUnk21C * config->mUnk21C) {
-        if (distance > config->mUnk218) {
+    if (distance > config->mHalfMotion * config->mHalfMotion) {
+        if (distance > config->mNoMotion) {
             calculate = 0;
-        } else if (mUnk42C % (config->mUnk220 * 2) != 0) {
+        } else if (mUnk42C % (config->mHalfRate * 2) != 0) {
             calculate = 0;
         }
     }
@@ -403,7 +403,7 @@ void PigeonManager::Draw() {
     if (mPoint->mUnk7C != 0 && mState2 == STATE_ACTIVE) {
         for (int i = 0; i < mUnitNum; i++) {
             Unit& unit = mUnits[i];
-            if (unit.GetState() != Unit::STATE_NONE && Config::instance_->mUnk018 != 0) {
+            if (unit.GetState() != Unit::STATE_NONE && Config::instance_->mDrawMap != 0) {
                 unit.mModel.DrawRegister();
             }
         }

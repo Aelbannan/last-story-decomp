@@ -164,7 +164,7 @@ void MapPartsLocatorSet::Draw() {
             visible = false;
         }
     }
-    if (visible && Config::instance_->mUnk018 != 0) {
+    if (visible && Config::instance_->mDrawMap != 0) {
         for (unsigned int i = 0; i < mBuildings.size(); i++) {
             mBuildings[i]->Draw(drawFlag);
         }

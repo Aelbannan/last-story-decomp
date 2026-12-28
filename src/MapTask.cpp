@@ -292,7 +292,7 @@ bool MapTask::Query() {
             }
         }
         fn_8049E480();
-        mUnk0F0 = atn::RenderConfig::instance_->mDof.mUnk1C;
+        mUnk0F0 = atn::RenderConfig::instance_->mDof.mNearEnd;
 
         // All rains of the areas that are mixed need the same number of drops.
         int count = 0;
@@ -429,8 +429,8 @@ void MapTask::fn_8049ED90() {
         atn::RenderConfig::instance_->mGamma.mEnabled = 0;
         atn::RenderConfig::instance_->ResetShadow();
         atn::RenderConfig::instance_->SetClearColor(atn::Color(0.0f, 0.0f, 0.0f, 1.0f));
-        atn::RenderConfig::instance_->mUnk134 = fn_8049D2E4(mType, mId, mSubId);
-        atn::RenderConfig::instance_->mUnk398 = GetRenderConfigUnk398(mType, mId, mSubId);
+        atn::RenderConfig::instance_->mNoDepth = fn_8049D2E4(mType, mId, mSubId);
+        atn::RenderConfig::instance_->mDeferred = GetRenderConfigUnk398(mType, mId, mSubId);
         lbl_8087EF8C->mGodRay.mColor.Set(0.0f, 0.0f, 0.0f, 0.0f);
         for (int i = 0; i < 20; i++) {
             if (atn::RenderManager::instance_->mLayers[i] != 0) {
@@ -494,8 +494,8 @@ void MapTask::CreateParts(atn::CsvTab& csv, int update) {
             float x = atn::atof(csv.GetNextCell());
             float y = atn::atof(csv.GetNextCell());
             scene->fn_800C289C(csv.GetNextCell());
-            scene->GetUnk074()->mUnk04 = atn::Vector2(0.0f, 0.0f);
-            scene->GetUnk074()->mUnk0C = atn::Vector2(x, y);
+            scene->GetUnk074()->mCenter = atn::Vector2(0.0f, 0.0f);
+            scene->GetUnk074()->mSize = atn::Vector2(x, y);
         } else if (strcmp(cell, "CAMERA_CLIP") == 0 && isLocked == 0) {
             float nearClip = atn::atof(csv.GetNextCell());
             float farClip = atn::atof(csv.GetNextCell());
@@ -507,14 +507,14 @@ void MapTask::CreateParts(atn::CsvTab& csv, int update) {
             if (enabled) {
                 atn::RenderConfig::Dof dof;
                 dof.mEnabled = enabled;
-                dof.mUnk10 = atn::atof(csv.GetNextCell());
-                dof.mUnk14 = atn::atof(csv.GetNextCell());
-                dof.mUnk18 = atn::atof(csv.GetNextCell());
-                dof.mUnk1C = atn::atof(csv.GetNextCell());
+                dof.mStart = atn::atof(csv.GetNextCell());
+                dof.mEnd = atn::atof(csv.GetNextCell());
+                dof.mNearStart = atn::atof(csv.GetNextCell());
+                dof.mNearEnd = atn::atof(csv.GetNextCell());
                 const char* option = csv.GetNextCell();
                 if (strcmp("", option) != 0) {
-                    dof.mUnk28 = atn::atof(option);
-                    dof.mUnk2C = atn::atof(csv.GetNextCell());
+                    dof.mBlurWidth = atn::atof(option);
+                    dof.mBlurHeight = atn::atof(csv.GetNextCell());
                 }
                 option = csv.GetNextCell();
                 if (strcmp("", option) != 0) {
@@ -804,10 +804,10 @@ void MapTask::fn_804A0F80() {
                 area->mScene.GetGodRay() = to->mScene.GetGodRay();
                 area->mScene.GetGodRay().mColor =
                     atn::Lerp(from->mScene.GetGodRay().mColor, to->mScene.GetGodRay().mColor, mAreaBlend);
-                area->mScene.GetGodRay().mUnk38 =
-                    atn::Lerp(from->mScene.GetGodRay().mUnk38, to->mScene.GetGodRay().mUnk38, mAreaBlend);
-                area->mScene.GetGodRay().mUnk44 =
-                    atn::Lerp(from->mScene.GetGodRay().mUnk44, to->mScene.GetGodRay().mUnk44, mAreaBlend);
+                area->mScene.GetGodRay().mPosition =
+                    atn::Lerp(from->mScene.GetGodRay().mPosition, to->mScene.GetGodRay().mPosition, mAreaBlend);
+                area->mScene.GetGodRay().mRadius =
+                    atn::Lerp(from->mScene.GetGodRay().mRadius, to->mScene.GetGodRay().mRadius, mAreaBlend);
 
                 area->mScene.GetFog() = to->mScene.GetFog();
                 area->mScene.GetFog().mStart =
@@ -823,11 +823,11 @@ void MapTask::fn_804A0F80() {
                                   to->mScene.GetColorMatrix().mRow[j], mAreaBlend);
                 }
 
-                area->mScene.GetRain().mUnk00 = to->mScene.GetRain().mUnk00 || from->mScene.GetRain().mUnk00;
-                area->mScene.GetRain().mUnk0C =
-                    atn::Lerp(from->mScene.GetRain().mUnk0C, to->mScene.GetRain().mUnk0C, mAreaBlend);
-                area->mScene.GetRain().mUnk08 =
-                    atn::Lerp(from->mScene.GetRain().mUnk08, to->mScene.GetRain().mUnk08, mAreaBlend);
+                area->mScene.GetRain().mEnabled = to->mScene.GetRain().mEnabled || from->mScene.GetRain().mEnabled;
+                area->mScene.GetRain().mRate =
+                    atn::Lerp(from->mScene.GetRain().mRate, to->mScene.GetRain().mRate, mAreaBlend);
+                area->mScene.GetRain().mWarp =
+                    atn::Lerp(from->mScene.GetRain().mWarp, to->mScene.GetRain().mWarp, mAreaBlend);
 
                 area->mScene.GetHaze().mEnabled =
                     to->mScene.GetHaze().mEnabled || from->mScene.GetHaze().mEnabled;

@@ -79,7 +79,7 @@ inline void Em201ZanGurg::SelectAction() {
             } else {
                 StartChant();
             }
-            mUnk16DC = mUnk16E0;
+            mUnk16DC = mWaitTime;
         }
     }
 }
@@ -91,10 +91,10 @@ Em201ZanGurg::Em201ZanGurg(atn::Task* parent, const gs::NpcSetPoint* point)
       mUnk14C0(0),
       mUnk14C4(0),
       mUnk14C8(0),
-      mUnk16CC(0),
+      mAIType(0),
       mUnk16D0(0),
-      mUnk16D4(1500),
-      mUnk16D8(1502),
+      mAttackSkillId(1500),
+      mMagicSkillId(1502),
       mDebugDisp(0) {
     Event::String path("database/chara/special/");
     Event::String name("db_ch3006_02_00.csv");
@@ -113,7 +113,7 @@ Em201ZanGurg::Em201ZanGurg(atn::Task* parent, const gs::NpcSetPoint* point)
     mUnk12A5_40 = 1;
     mStatus.mUnkE8.mUnk9C |= 0x10;
     mUnk16DC = 0;
-    mUnk16E4 = 10;
+    mAttackFrequicy = 10;
     mUnk16F8.LoadRequest("/effect/ef_sk026a.efp");
 }
 
@@ -131,10 +131,10 @@ bool Em201ZanGurg::Query() {
         mUnk12A4_01 = 0;
         mModel.SetMaterialColor("em201_arm_l", atn::Color(0.49803925f, 0.49803925f, 0.49803925f, 0.0f),
                     atn::Color(1.0f, 1.0f, 1.0f, 0.0f), atn::Color(1.0f, 1.0f, 1.0f, 0.0f));
-        if (mUnk16CC == 1) {
-            mUnk16E0 = 60;
+        if (mAIType == 1) {
+            mWaitTime = 60;
         } else {
-            mUnk16E0 = 150;
+            mWaitTime = 150;
         }
         if (mUnk1438 != 0) {
             mUnk1438->SetTaskPause(0);
@@ -150,11 +150,11 @@ void Em201ZanGurg::fn_80262E6C(const char* data, unsigned int size) {
     do {
         const char* cell = csv.GetNextCell();
         if (strcmp(cell, "AIType") == 0) {
-            mUnk16CC = atoi(csv.GetNextCell());
+            mAIType = atoi(csv.GetNextCell());
         } else if (strcmp(cell, "AttackSkillId") == 0) {
-            mUnk16D4 = atoi(csv.GetNextCell());
+            mAttackSkillId = atoi(csv.GetNextCell());
         } else if (strcmp(cell, "MagicSkillId") == 0) {
-            mUnk16D8 = atoi(csv.GetNextCell());
+            mMagicSkillId = atoi(csv.GetNextCell());
         }
     } while (csv.NextLine());
 }
@@ -166,7 +166,7 @@ void Em201ZanGurg::LoopExecute() {
     if (mAIData.mUnkC0 == 0 || mUnk14B8 == 0) {
         SetControlMode(3);
         mUnk16E8 = 0;
-        mUnk16DC = mUnk16E0;
+        mUnk16DC = mWaitTime;
     } else if (mUnk14B8 != 0) {
         switch (mActionMode) {
         case 7:
@@ -216,7 +216,7 @@ void Em201ZanGurg::Draw() {
 
 void Em201ZanGurg::Damaged(AttackInfo& info, int a) {
     info.mUnk10 *= 0.0f;
-    if (mUnk16CC == 1) {
+    if (mAIType == 1) {
         mStatus.mUnkE8.mUnk08 -= rand() % 50 + 300;
     } else {
         if (info.mAttacker != 0) {
@@ -242,13 +242,13 @@ void Em201ZanGurg::Damaged(AttackInfo& info, int a) {
     fn_80151448(info);
     DamagedSub(info);
     mUnk16DC -= 20;
-    if (mUnk16CC == 1) {
+    if (mAIType == 1) {
         mStatus.mUnkE8.mUnk08 = 5000.0f;
     }
 }
 
 void Em201ZanGurg::DamagedSub(AttackInfo& info) {
-    if (info.mUnk64.mAmount != 0 && mUnk16CC == 1) {
+    if (info.mUnk64.mAmount != 0 && mAIType == 1) {
         StartDamage(-info.mUnk28);
         fn_8016DA4C();
     }
@@ -294,7 +294,7 @@ void Em201ZanGurg::fn_80264024() {
             mModel.mUnk34C = 1;
             mModel.mMotionSets[0].mUnk20 = 1.0f;
             mModel.SetMotionSpeed(0, 1.0f);
-            if (mUnk16CC == 0) {
+            if (mAIType == 0) {
                 mModel.SetMotion(0, 335, 0.0f, 1, 0, 0.1f, 1);
             } else {
                 mModel.SetMotion(0, 3, 0.0f, 1, 0, 0.1f, 1);
@@ -317,12 +317,12 @@ void Em201ZanGurg::fn_802640FC() {
         float distance = direction.GetLength();
         atn::Vector3 rotation = atn::GetRotationFromDirection(direction.GetNormalize());
         float angle = atn::NormalizeDegree(atn::RadToDeg(rotation.y - mRotation.y));  // not used
-        if (rand() % (100 / mUnk16E4) == 0 || distance > 30.0f) {
+        if (rand() % (100 / mAttackFrequicy) == 0 || distance > 30.0f) {
             mActionMode = 0;
             SetControlMode(3);
             mUnk16E8 = 1;
         } else {
-            mUnk16DC = mUnk16E0;
+            mUnk16DC = mWaitTime;
         }
     } else {
         mUnk16DC--;
@@ -336,7 +336,7 @@ void Em201ZanGurg::fn_8026442C() {
         mUnk16E8 = 0;
     }
     if (mModel.GetMotionFrame(0) >= 15.0f && mModel.GetMotionFrame(0) <= 18.0f) {
-        const db::Skill* skill = db::GetSkill(mUnk16D4);
+        const db::Skill* skill = db::GetSkill(mAttackSkillId);
         CalcBaseMatrix();
         BattleTask::instance_->Attack(this, skill, mUnk590, 0.0f, 30, -1);
     }
@@ -349,7 +349,7 @@ void Em201ZanGurg::fn_8026442C() {
 }
 
 void Em201ZanGurg::fn_8026474C() {
-    mSkill = db::GetSkill(mUnk16D8);
+    mSkill = db::GetSkill(mMagicSkillId);
     mUnkFBC = mSkill->mUnkC0;
     if (mUnkFB8 < mSkill->mUnkC0) {
         mUnkFB8 += 1.0f;
@@ -373,7 +373,7 @@ void Em201ZanGurg::fn_8026474C() {
 }
 
 void Em201ZanGurg::fn_802648CC() {
-    mSkill = db::GetSkill(mUnk16D8);
+    mSkill = db::GetSkill(mMagicSkillId);
     if (mModel.GetMotionFrame(0) >= 30.0f && mModel.GetMotionFrame(0) <= 37.0f) {
         mModel.SetMotionSpeed(0, 1.0f);
         atn::Vector3 rotation = mUnk16EC - mPosition;
@@ -401,7 +401,7 @@ void Em201ZanGurg::fn_80264C88() {
         mActionMode = 0;
         SetControlMode(3);
     } else if (mModel.GetMotionFrame(0) >= 19.0f && mModel.GetMotionFrame(0) <= 21.0f) {
-        const db::Skill* skill = db::GetSkill(mUnk16D4);
+        const db::Skill* skill = db::GetSkill(mAttackSkillId);
         CalcBaseMatrix();
         mUnk59F = 1;
         BattleTask::instance_->Attack(0, 0, this, skill, mUnk590, 0.0f, 30, -1);
@@ -419,6 +419,6 @@ void Em201ZanGurg::fn_80264C88() {
 void Em201ZanGurg::InitMindows() {
     atn::MindowsFolder* folder = mUnk1704.CreateFolder("em305");
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
-    folder->AddInt("WaitTime", &mUnk16E0, 0, 1000, 1, 0, 0);
-    folder->AddInt("AttackFrequicy", &mUnk16E4, 1, 100, 1, 0, 0);
+    folder->AddInt("WaitTime", &mWaitTime, 0, 1000, 1, 0, 0);
+    folder->AddInt("AttackFrequicy", &mAttackFrequicy, 1, 100, 1, 0, 0);
 }

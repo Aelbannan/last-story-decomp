@@ -387,7 +387,7 @@ void TacView::LoopExecute() {
             }
         }
         int isDecided = 0;
-        switch (SetConfig::instance_->mUnk20) {
+        switch (SetConfig::instance_->mWindKey) {
             case 0:
                 isDecided = IsAreaReleased() || IsAreaPressed();
                 break;
@@ -488,7 +488,7 @@ void TacView::LoopExecute() {
                 }
             }
             if (hasCommand) {
-                PlayerManager::instance_->GetCharaTop()->mStatus.mUnk08 = 0.0f;
+                PlayerManager::instance_->GetCharaTop()->mStatus.mMP = 0.0f;
             }
         } else if (atn::Pad::IsPress(atn::Pad::KEY_5)) {
             SetMode(0);
@@ -916,7 +916,7 @@ void TacView::fn_805AA830(atn::Vector3& position) {
 
 void TacView::fn_805AA950(const atn::Vector3& position, const atn::Vector3& move, int isLimited, int isForced) {
     if (mMode == 0 || mMode == 4) {
-        if (SetConfig::instance_->mUnk14 != 0 && isLimited != 0 && GameUI::instance_->mInfo.mUnk00 == 0) {
+        if (SetConfig::instance_->mTacviewHint != 0 && isLimited != 0 && GameUI::instance_->mInfo.mUnk00 == 0) {
             Unk48 target;
             float nearest = 1e16f;
             PlayerTask* player = PlayerManager::instance_->GetCharaTop();
@@ -1175,7 +1175,7 @@ void TacView::fn_805ABE78() {
         mUnk54.mUnk64[0] = 5;
         mUnk54.mUnk74[0] = chara->mStatus.mUnk2CC.size() - 1;
     }
-    if (chara->mStatus.mUnk228 < 1.0f) {
+    if (chara->mStatus.mTension < 1.0f) {
         mUnk54.mUnk50[0] = false;
     }
     mUnk54.mUnk08 = fn_805AA394(chara);
@@ -1362,7 +1362,7 @@ void TacView::fn_805AC75C() {
             mUnk15B0.mArrows[0]->SetVariablePosNoScale("basePoint", rect);
             rect = mUnk15B0.mSelect->GetRect("select_down");
             mUnk15B0.mArrows[3]->SetVariablePosNoScale("basePoint", rect);
-            if (chara->mStatus.mUnk228 < 1.0f) {
+            if (chara->mStatus.mTension < 1.0f) {
                 mUnk15B0.mArrows[0]->SetVariableFloat("tensionOn", 0.3f);
             } else {
                 mUnk15B0.mArrows[0]->SetVariableFloat("tensionOn", 1.0f);
@@ -1456,7 +1456,7 @@ void TacView::fn_805AC75C() {
                 }
             }
 
-            if (SetConfig::instance_->mUnk14 != 0) {
+            if (SetConfig::instance_->mTacviewHint != 0) {
                 std::vector<std::wstring> lines;
                 for (int i = 0; i < 4; i++) {
                     if (mUnk54.mUnk54[i] != 0) {

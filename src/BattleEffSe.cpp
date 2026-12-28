@@ -21,19 +21,19 @@ void BattleEffSeFiles::fn_800EF3EC() {
 
     const char* name04 = mData->mUnk004;
     if (strcmp(name04, "") != 0) {
-        mUnk04.LoadRequest(name04);
+        mApplyEfp.LoadRequest(name04);
     }
     const char* name10 = mData->mUnk024;
     if (strcmp(name10, "") != 0) {
-        mUnk10.LoadRequest(name10);
+        mLoopEfp.LoadRequest(name10);
     }
     const char* name1C = mData->mUnk044;
     if (strcmp(name1C, "") != 0) {
-        mUnk1C.LoadRequest(name1C);
+        mBulletEff.LoadRequest(name1C);
     }
     const char* name28 = mData->mUnk064;
     if (strcmp(name28, "") != 0) {
-        mUnk28.LoadRequest(name28);
+        mExplodeEfp.LoadRequest(name28);
     }
     const char* name34 = mData->mUnk0E4;
     if (strcmp(name34, "") != 0) {
@@ -124,32 +124,32 @@ BattleEffSeFiles* fn_800EFB78(int id) {
 
 const atn::EfpFile* BattleEffSe::GetApplyEfp(int id) {
     BattleEffSeFiles* file = fn_800EFB78(id);
-    if (file != 0 && !file->mUnk04.IsLoading() && file->mUnk04.mHandle.GetName() != 0) {
-        return &file->mUnk04;
+    if (file != 0 && !file->mApplyEfp.IsLoading() && file->mApplyEfp.mHandle.GetName() != 0) {
+        return &file->mApplyEfp;
     }
     return 0;
 }
 
 const atn::EfpFile* BattleEffSe::GetLoopEfp(int id) {
     BattleEffSeFiles* file = fn_800EFB78(id);
-    if (file != 0 && !file->mUnk10.IsLoading() && file->mUnk10.mHandle.GetName() != 0) {
-        return &file->mUnk10;
+    if (file != 0 && !file->mLoopEfp.IsLoading() && file->mLoopEfp.mHandle.GetName() != 0) {
+        return &file->mLoopEfp;
     }
     return 0;
 }
 
 const atn::EffFile* BattleEffSe::GetBulletEff(int id) {
     BattleEffSeFiles* file = fn_800EFB78(id);
-    if (file != 0 && !file->mUnk1C.IsLoading() && file->mUnk1C.mField00 != 0) {
-        return &file->mUnk1C;
+    if (file != 0 && !file->mBulletEff.IsLoading() && file->mBulletEff.mField00 != 0) {
+        return &file->mBulletEff;
     }
     return 0;
 }
 
 const atn::EfpFile* BattleEffSe::GetExplodeEfp(int id) {
     BattleEffSeFiles* file = fn_800EFB78(id);
-    if (file != 0 && !file->mUnk28.IsLoading() && file->mUnk28.mField00 != 0) {
-        return &file->mUnk28;
+    if (file != 0 && !file->mExplodeEfp.IsLoading() && file->mExplodeEfp.mField00 != 0) {
+        return &file->mExplodeEfp;
     }
     return 0;
 }

@@ -530,7 +530,7 @@ void Em401_01_WhiteLeoPard::ControlMotion() {
     if (mCtrlMode == 9 || mUnk12A7_04) {
         return;
     }
-    if (mCtrlMode == 2 && mAIData.mUnkE2 >= 20 && mAIData.mUnkE2 <= 22 && !mAIData.mUnkE0_4000) {
+    if (mCtrlMode == 2 && mAIData.mActMode >= 20 && mAIData.mActMode <= 22 && !mAIData.mActEndFlg) {
         return;
     }
     float step = atn::RenderConfig::instance_->GetFrameStep();

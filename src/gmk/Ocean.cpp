@@ -183,7 +183,7 @@ void Ocean::Slot25(atn::MindowsFolder* parent) {
     folder->AddVector3Radian("rot", &mRotation, -(float)M_PI, (float)M_PI, (float)M_PI / 60.0f, 0, 0);
     folder->AddVector3("scl", &mScale, -9999.0f, 9999.0f, 0.25f, 0, 0);
     folder->AddBool("isShow", &mVisible, 0, 0);
-    folder->AddInt("locData", &mUnk58, 0, 99, 1, 0, 0);
+    folder->AddInt("locData", &mLocData, 0, 99, 1, 0, 0);
     mMotionCommand.fn_803F11F8(folder);
     for (int i = 0; i < 2; i++) {
         char stateName[256];

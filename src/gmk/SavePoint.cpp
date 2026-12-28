@@ -56,7 +56,7 @@ void SavePoint::Slot8() {
     Slot9();
     fn_803ECBD4(mModel, 1);
     ScriptParam param(1);
-    if (mUnk58 == 1) {
+    if (mLocData == 1) {
         param.mState = 0;
     }
     ScriptTrigger(&param);
@@ -154,7 +154,7 @@ bool SavePoint::Slot22() {
 }
 
 void SavePoint::Draw() {
-    if (Config::instance_->mUnk018 == 0) {
+    if (Config::instance_->mDrawMap == 0) {
         return;
     }
     if (Config::instance_->mUnk198 != 0) {
@@ -168,7 +168,7 @@ bool SavePoint::Slot5() {
         return true;
     }
     for (int i = 0; i < 3; i++) {
-        if (mUnk308[i].IsLoading()) {
+        if (mEfp[i].IsLoading()) {
             return true;
         }
     }
@@ -186,7 +186,7 @@ void SavePoint::Slot6() {
                 ReadModelAttributes(&mModel, &csv);
             } else if (strcmp(token, "EFP") == 0) {
                 if (efpIndex < 3) {
-                    mUnk308[efpIndex++].LoadRequest(csv.GetNextCell());
+                    mEfp[efpIndex++].LoadRequest(csv.GetNextCell());
                 }
             }
         }
@@ -216,7 +216,7 @@ int SavePoint::ScriptTrigger(ScriptParam* param) {
         if (atn::EffectManager::instance_ != 0) {
             atn::EffectManager::instance_->GroupClear(this, 0, 1);
         }
-        PlayEffect(mUnk308[param->mState]);
+        PlayEffect(mEfp[param->mState]);
         mUnk32C = 0;
         break;
     case 1:
@@ -229,7 +229,7 @@ int SavePoint::ScriptTrigger(ScriptParam* param) {
                 atn::EffectManager::instance_->GroupClear(this, 0, 1);
             }
         }
-        PlayEffect(mUnk308[param->mState]);
+        PlayEffect(mEfp[param->mState]);
         mUnk32C = 1;
         mUnk334 = 0.0f;
         break;
@@ -243,7 +243,7 @@ int SavePoint::ScriptTrigger(ScriptParam* param) {
                 atn::EffectManager::instance_->GroupClear(this, 0, 1);
             }
         }
-        PlayEffect(mUnk308[param->mState]);
+        PlayEffect(mEfp[param->mState]);
         mUnk334 = 1.0f;
         break;
     }

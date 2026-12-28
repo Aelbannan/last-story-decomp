@@ -76,7 +76,7 @@ private:
     void fn_80439574(Unk288* unit);   // 0x80439574: starts one item
     void fn_8043A08C(Unk288* unit);   // 0x8043A08C: one frame of an item
 
-    atn::static_vector<WindBox, 4> mUnkF4;  // +0xF4
+    atn::static_vector<WindBox, 4> mLoc;    // +0xF4
     Unk288 mUnk288[8];         // +0x288
     int mUnkEC8;               // +0xEC8, items in use
     int mUnkECC;               // +0xECC, 5
@@ -95,8 +95,8 @@ private:
     int mUnkF00;               // +0xF00, 300
     int mUnkF04;               // +0xF04, 10
     int mUnkF08;               // +0xF08, draws the boxes and the ways
-    atn::EfpFile mUnkF0C;      // +0xF0C
-    atn::EffFile mUnkF18;      // +0xF18
+    atn::EfpFile mEfp;         // +0xF0C
+    atn::EffFile mEff;         // +0xF18
     unsigned char mUnkF24[4];  // +0xF24, unknown
 };
 

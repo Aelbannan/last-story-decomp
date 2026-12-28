@@ -45,9 +45,9 @@ Fireworks::Fireworks(atn::Task* parent, int id, int no)
       mUnk22C(0),
       mLight("common/fireworks.texture") {
     mState = 0;
-    mLight.mUnk04 = atn::Vector2(0.0f, 0.0f);
-    mLight.mUnk0C = atn::Vector2(0.0f, 0.0f);
-    mLight.mUnk00 = 1;
+    mLight.mCenter = atn::Vector2(0.0f, 0.0f);
+    mLight.mSize = atn::Vector2(0.0f, 0.0f);
+    mLight.mBlendMode = 1;
 }
 
 Fireworks::~Fireworks() {
@@ -70,7 +70,7 @@ void Fireworks::Slot8() {
     atn::Scene* scene = atn::RenderManager::instance_->GetMainScene();
     scene->mUnk0C8 = -1;
     MapManager::instance_->ForEachArea(fn_8041CD24, &mLight);
-    ScriptParam param(mUnk58 + 1);
+    ScriptParam param(mLocData + 1);
     ScriptTrigger(&param);
 }
 
@@ -94,12 +94,12 @@ void Fireworks::LoopExecute() {
         }
     }
 
-    float size = mLight.mUnk0C.x;
+    float size = mLight.mSize.x;
     float diff = lightSize - size;
     if (lightSize != size) {
         size += diff * sUnk8087DF90;
     }
-    mLight.mUnk0C = atn::Vector2(size, size);
+    mLight.mSize = atn::Vector2(size, size);
 
     if (mUnk218 > 0) {
         mUnk218--;
@@ -117,11 +117,11 @@ void Fireworks::LoopExecute() {
                 pos.y += mUnk20C * ((float)(rand() % 1001) / 1000.0f) - mUnk20C / 2.0f;
                 pos.z += mUnk210 * ((float)(rand() % 1001) / 1000.0f) - mUnk210 / 2.0f;
                 atn::eff::nbEffGroup(this, 0);
-                atn::EffectManager::instance_->PlayEfp(mUnkF4[idx], pos, mRotation, mScale.x);
-                atn::SE::Play(mUnk13C[idx].c_str(), 1.0f, 0, -1);
-                mLight.mUnk04 = atn::Vector2(pos.x, pos.z);
+                atn::EffectManager::instance_->PlayEfp(mEfp[idx], pos, mRotation, mScale.x);
+                atn::SE::Play(mSe[idx].c_str(), 1.0f, 0, -1);
+                mLight.mCenter = atn::Vector2(pos.x, pos.z);
                 if (!mUnk278.full()) {
-                    mUnk278.push_back(mUnk230[idx]);
+                    mUnk278.push_back(mEfpLight[idx]);
                 }
             }
         }
@@ -150,14 +150,14 @@ void Fireworks::LoopExecute() {
 }
 
 void Fireworks::Draw() {
-    if (Config::instance_->mUnk074 != 0) {
+    if (Config::instance_->mDrawGimmickName != 0) {
         fn_803EDCF4();
     }
 }
 
 bool Fireworks::Slot5() {
     for (int i = 0; i < 6; i++) {
-        if (mUnkF4[i].IsLoading()) {
+        if (mEfp[i].IsLoading()) {
             return true;
         }
     }
@@ -173,19 +173,19 @@ void Fireworks::Slot6() {
             if (strcmp(token, "EFP") == 0) {
                 strcpy(buf, csv.GetNextCell());
                 int idx = atoi(csv.GetNextCell());
-                mUnkF4[idx].LoadRequest(buf);
+                mEfp[idx].LoadRequest(buf);
             } else if (strcmp(token, "EFPLIGHT") == 0) {
                 int idx = atoi(csv.GetNextCell());
                 int a = atoi(csv.GetNextCell());
                 float b = atn::atof(csv.GetNextCell());
                 int c = atoi(csv.GetNextCell());
-                mUnk230[idx].mUnk00 = a;
-                mUnk230[idx].mUnk08 = b;
-                mUnk230[idx].mUnk04 = c;
+                mEfpLight[idx].mUnk00 = a;
+                mEfpLight[idx].mUnk08 = b;
+                mEfpLight[idx].mUnk04 = c;
             } else if (strcmp(token, "SE") == 0) {
                 strcpy(buf, csv.GetNextCell());
                 int idx = atoi(csv.GetNextCell());
-                mUnk13C[idx] = buf;
+                mSe[idx] = buf;
             } else if (strcmp(token, "LAUNCH") == 0) {
                 mUnk21C = atoi(csv.GetNextCell());
                 mUnk224 = atoi(csv.GetNextCell());

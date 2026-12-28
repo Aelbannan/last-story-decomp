@@ -131,7 +131,7 @@ void CrowdManager::Draw() {
                 atn::DrawHelper::instance_->DrawCylinder(
                     person.mUnk0C.x, person.mUnk0C.y, person.mUnk0C.z, 0.0f, 5.0f, 10.0f, 16,
                     person.mUnk04 == person.mUnk08 ? 0x66FFFF00 : 0x6600FF00);
-                atn::DrawHelper::instance_->DrawLine(person.mUnk0C, person.mUnk18, 0.0f, 0xFFFFFFFF);
+                atn::DrawHelper::instance_->DrawLine(person.mUnk0C, person.mDPos, 0.0f, 0xFFFFFFFF);
                 atn::DrawHelper::instance_->DrawLine(person.mUnk0C, person.mUnk0C + person.mUnk24 * 10.0f, 0.0f,
                                                      0xFF0000FF);
             } else {
@@ -159,7 +159,7 @@ void CrowdManager::Draw() {
                                                           0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
 
                     y += 12.0f;
-                    sprintf(buf, "DPos: %3.3f, %3.3f, %3.3f", person.mUnk18.x, person.mUnk18.y, person.mUnk18.z);
+                    sprintf(buf, "DPos: %3.3f, %3.3f, %3.3f", person.mDPos.x, person.mDPos.y, person.mDPos.z);
                     atn::Font::instance_->ConvertUnicode(wbuf, buf, 256);
                     atn::DrawHelper::instance_->DrawFontU(screen.x, y, 0.0f, 12.0f, 12.0f, wbuf, 0xAFFFFFFF, true, 1,
                                                           0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
@@ -238,7 +238,7 @@ void CrowdManager::fn_801EB188() {
         npc->mPosition = pos;
 
         lbl_8087EE68->ExecuteScript(npc);
-        npc->mAIData.mUnk08 = npc->mAIData.mPointMove.mUnk00;
+        npc->mAIData.mUnk08 = npc->mAIData.mPointMove.mNow;
         npc->SetControlMode(2);
         npc->mUnk54C |= 0x20;
         npc->mUnk56C = 0.06f;

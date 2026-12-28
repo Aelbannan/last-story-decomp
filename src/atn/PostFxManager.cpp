@@ -54,13 +54,13 @@ void PostFxManager::fn_800A9558() {
     }
     RenderManager::instance_->AddRender(&mMotionBlur, 14, 0.0f);
     if (RenderConfig::instance_->mColorMatrix.mEnabled != 0) {
-        RenderManager::instance_->AddRender(&mColorMatrix, mUnk778, mColorMatrix.mCurrent.mUnk44);
+        RenderManager::instance_->AddRender(&mColorMatrix, mUnk778, mColorMatrix.mCurrent.mPriority);
     }
-    RenderManager::instance_->AddRender(&mGamma, 14, RenderConfig::instance_->mGamma.mUnk08);
+    RenderManager::instance_->AddRender(&mGamma, 14, RenderConfig::instance_->mGamma.mPriority);
     if (mRain.fn_800B0A48()) {
         RenderManager::instance_->AddRender(&mRain, 14, 0.0f);
     }
-    if (RenderConfig::instance_->mUnk374.mEnabled != 0) {
+    if (RenderConfig::instance_->mDamage.mEnabled != 0) {
         RenderManager::instance_->AddRender(&mDamage, 14, 0.0f);
     }
     mAllocator.Clear();

@@ -77,7 +77,7 @@ void fn_80204958() {
             csv.GetNextCell();
             param.mUnk28 = atn::atof(csv.GetNextCell());
             param.mUnk2C = atn::atof(csv.GetNextCell());
-            param.mUnk30 = atn::atof(csv.GetNextCell());
+            param.mBattleMoveRange = atn::atof(csv.GetNextCell());
             param.mUnk34 = atn::atof(csv.GetNextCell());
             param.mUnk38 = atn::atof(csv.GetNextCell());
             param.mUnk3C = atoi(csv.GetNextCell());

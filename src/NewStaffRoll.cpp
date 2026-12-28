@@ -123,7 +123,7 @@ void NewStaffRoll::LoopExecute() {
     }
     if (fn_80531E84()) {
         if (Event::Manager::s_Instance != 0 && Event::Manager::s_Instance->mSequence != 0 &&
-            Event::Manager::s_Instance->mSequence->mUnk190 == 5406) {
+            Event::Manager::s_Instance->mSequence->mId == 5406) {
             return;
         }
         mUnk60 += atn::RenderConfig::instance_->GetFrameStep();

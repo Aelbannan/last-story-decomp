@@ -35,11 +35,11 @@ private:
     bool fn_80407E8C();
 
     atn::Model mModel;               // +0xF4
-    atn::Model mUnk4C4;              // +0x4C4
+    atn::Model mModelCrush;          // +0x4C4
     atn::ColliObject mColli;         // +0x894
-    atn::EfpFile mUnk91C;            // +0x91C
-    atn::EfpFile mUnk928;            // +0x928
-    atn::EfpFile mUnk934;            // +0x934
+    atn::EfpFile mEfp;               // +0x91C
+    atn::EfpFile mEfpRoll;           // +0x928
+    atn::EfpFile mEfpCrush;          // +0x934
     atn::SoundHandle mUnk940;        // +0x940
     atn::Vector3 mUnk944;            // +0x944
     float mUnk950;                   // +0x950

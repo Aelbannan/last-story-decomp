@@ -34,7 +34,7 @@ bool Bat::Query() {
 
 void Bat::LoopExecute() {
     int i;
-    for (i = 0; i < mUnkF4; i++) {
+    for (i = 0; i < mNum; i++) {
         (this->*mUnits[i].mFunc)(i);
     }
     if (mUnkF8 == 1) {
@@ -45,7 +45,7 @@ void Bat::LoopExecute() {
         }
         atn::Vector3 playerPos = PlayerManager::instance_->GetCharaTop()->GetPosition();
         int nearest = -1;
-        for (i = 0; i < mUnkF4; i++) {
+        for (i = 0; i < mNum; i++) {
             if (mUnits[i].mUnk0C == 1) {
                 if (nearest == -1) {
                     nearest = i;
@@ -71,7 +71,7 @@ void Bat::LoopExecute() {
     if (GameTask::instance_->GetLocalFlag(0) == 1 && mUnkF8 == 0) {
         ScriptTrigger(0);
     }
-    for (int j = 0; j < mUnkF4; j++) {
+    for (int j = 0; j < mNum; j++) {
         mUnits[j].mModel.UpdateLod();
         if (mUnits[j].mUnk0C != 1) {
             atn::Matrix3x4 matrix;
@@ -86,9 +86,9 @@ void Bat::LoopExecute() {
 }
 
 void Bat::Draw() {
-    for (int i = 0; i < mUnkF4; i++) {
+    for (int i = 0; i < mNum; i++) {
         Unit& unit = mUnits[i];
-        if (unit.mUnk0C != 4 && Config::instance_->mUnk018 != 0) {
+        if (unit.mUnk0C != 4 && Config::instance_->mDrawMap != 0) {
             DrawModel(&unit.mModel);
         }
     }
@@ -107,7 +107,7 @@ inline void Bat::UpdateModel(int index) {
 void Bat::fn_80403308() {
     mUnkF8 = 0;
     mUnk100 = mUnkFC;
-    for (int i = 0; i < mUnkF4; i++) {
+    for (int i = 0; i < mNum; i++) {
         mUnits[i].mFunc = &Bat::fn_80403BF8;
         mUnits[i].mModel.SetUnk34C(1);
         mUnits[i].mModel.SetUnk20(0, 1.0f);
@@ -143,13 +143,13 @@ void Bat::Slot6() {
                 memcpy(motionName1, cell, strlen(cell) + 1);
             }
             if (strcmp(token, "NUM") == 0) {
-                mUnkF4 = atoi(csv.GetNextCell());
+                mNum = atoi(csv.GetNextCell());
             }
         }
     } while (csv.NextLine());
 
-    mUnits.Create(mUnkF4);
-    for (i = 0; i < mUnkF4; i++) {
+    mUnits.Create(mNum);
+    for (i = 0; i < mNum; i++) {
         mUnits[i].mModel.LoadRequest(modelName, 0);
         mUnits[i].mModel.LoadMotion(0, motionName0);
         mUnits[i].mModel.LoadMotion(1, motionName1);
@@ -159,7 +159,7 @@ void Bat::Slot6() {
 Bat::Unit::Unit() : mModel(8, 32) {}
 
 int Bat::ScriptTrigger(ScriptParam* param) {
-    for (int i = 0; i < mUnkF4; i++) {
+    for (int i = 0; i < mNum; i++) {
         fn_80404290(i);
     }
     mUnkF8 = 1;

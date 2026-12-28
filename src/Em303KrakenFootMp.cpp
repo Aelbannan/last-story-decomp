@@ -144,7 +144,7 @@ bool Em303KrakenFootMp::Query() {
     mStatus.mUnkE8.mUnk9C |= 2;
     mUnk54C |= 0x200;
     mStatus.mUnkE8.mUnk9C |= 0x28;
-    mPointMove.mUnkA0 = 1;
+    mPointMove.mMovePointType = 1;
     ChangeActionMode(0);
     return true;
 }

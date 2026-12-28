@@ -52,9 +52,9 @@ private:
     }
 
     int mField48;                                  // +0x48
-    int mField4C;                                  // +0x4C
-    float mField50;                                // +0x50
-    int mField54;                                  // +0x54
+    int mInterval;                                 // +0x4C
+    float mPower;                                  // +0x50
+    int mMessageId;                                // +0x54
     atn::static_vector<MarketEntry, 30> mEntries;  // +0x58
     atn::SoundHandle mSound;                       // +0x23C
     int mSoundTimer;                               // +0x240, frames left before the sound is stopped

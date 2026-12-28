@@ -143,7 +143,7 @@ int ControlOverdrive::VFunc01() {
         mOwner->mStatus.mUnk2F8 = (float)time;
         BattleTask::Order()->fn_800FB4B0(mOwner, skill, BattleTask::Order()->GetHitId(), mOwner->mPosition,
                                                0, 30, -1, 0);
-        mOwner->mStatus.mUnk228 = 0.0f;
+        mOwner->mStatus.mTension = 0.0f;
         if (AIManager::Instance() != 0 && AIManager::Instance()->FindTarget(mOwner, skill) != 0) {
             AIManager::Instance()->RemoveTarget(mOwner, skill);
         }

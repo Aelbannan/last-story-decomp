@@ -94,8 +94,8 @@ public:
     int fn_80277B84(const CharaTask* chara) const;
     void fn_80277BC0();
     void fn_80278218(atn::Vector3& result);           // middle of the player and the friends that are alive
-    void fn_80277DC4();                               // lets the characters of mUnk14B0 appear again
-    bool fn_8027819C() const;                         // is at most one character of mUnk14B0 alive
+    void fn_80277DC4();                               // lets the characters of mReinforceChara appear again
+    bool fn_8027819C() const;                         // is at most one character of mReinforceChara alive
     int fn_8027851C(CharaTask* chara);
     void HitThread(CharaTask* player, int index, int isTarget);  // inlined in vfunc66, the name is descriptive
     void fn_80278634(CharaTask* chara, int index, int isTarget);  // starts a thread
@@ -104,9 +104,9 @@ public:
     void fn_80279280();
     void fn_802797DC();
 
-    std::vector<CharaTask*> mUnk14B0;  // +0x14B0, destroyed at 0x80272F78
-    int mUnk14BC;                      // +0x14BC, "ReinforceCenter" in the file (0x80279E50)
-    std::vector<const gs::WarpPoint*> mUnk14C0;  // +0x14C0, "ThreadPoint" in the file (0x80279ED4)
+    std::vector<CharaTask*> mReinforceChara;  // +0x14B0, destroyed at 0x80272F78
+    int mReinforceCenter;              // +0x14BC, "ReinforceCenter" in the file (0x80279E50)
+    std::vector<const gs::WarpPoint*> mThreadPoint;  // +0x14C0, "ThreadPoint" in the file (0x80279ED4)
     const gs::WarpPoint* mUnk14CC;  // +0x14CC, 0x80277904
     CharaTask* mUnk14D0;               // +0x14D0, 0x80277730
     CharaTask* mUnk14D4;               // +0x14D4, 0x80272824
@@ -121,17 +121,17 @@ public:
     int mUnk14F8;                      // +0x14F8, 0x80272844
     int mUnk14FC;                      // +0x14FC, 0x80272848
     int mUnk1500;                      // +0x1500, 0x8027284C
-    float mUnk1504;                    // +0x1504, "AttackDist"
-    int mUnk1508;                      // +0x1508, "AttackID"
-    int mUnk150C;                      // +0x150C, "TackleID"
-    float mUnk1510;                    // +0x1510, "StopDist"
-    float mUnk1514;                    // +0x1514, "GuardTheta"
-    int mUnk1518;                      // +0x1518, "AttackNum"
+    float mAttackDist;                 // +0x1504, "AttackDist"
+    int mAttackID;                     // +0x1508, "AttackID"
+    int mTackleID;                     // +0x150C, "TackleID"
+    float mStopDist;                   // +0x1510, "StopDist"
+    float mGuardTheta;                 // +0x1514, "GuardTheta"
+    int mAttackNum;                    // +0x1518, "AttackNum"
     int mUnk151C;                      // +0x151C, 0x80272868
-    int mUnk1520;                      // +0x1520, "TackleNum"
-    int mUnk1524;                      // +0x1524, "WaitTime"
+    int mTackleNum;                    // +0x1520, "TackleNum"
+    int mWaitTime;                     // +0x1524, "WaitTime"
     int mUnk1528;                      // +0x1528, 0x80272874
-    int mUnk152C;                      // +0x152C, "ReinforceCount"
+    int mReinforceCount;               // +0x152C, "ReinforceCount"
     int mUnk1530;                      // +0x1530, 0x8027287C
     int mUnk1534;                      // +0x1534, 0x80272880
     Unk1538 mUnk1538[4];               // +0x1538, constructed at 0x80272884

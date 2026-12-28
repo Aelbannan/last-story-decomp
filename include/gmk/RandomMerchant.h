@@ -63,17 +63,17 @@ protected:
     int mUnk4EC;               // +0x04EC
     int mUnk4F0;               // +0x04F0
     int mUnk4F4;               // +0x04F4
-    Unk4F8 mUnk4F8[16];        // +0x04F8
-    int mUnk2EB8;              // +0x2EB8
+    Unk4F8 mCharaSet[16];      // +0x04F8
+    int mItem;                 // +0x2EB8
     int mUnk2EBC;              // +0x2EBC
     int mUnk2EC0;              // +0x2EC0
-    Unk2EC4 mUnk2EC4[16];      // +0x2EC4
+    Unk2EC4 mAppearPos[16];    // +0x2EC4
     int mUnk3044;              // +0x3044
     int mUnk3048;              // +0x3048
-    int mUnk304C;              // +0x304C
-    int mUnk3050;              // +0x3050
+    int mAppearBrank;          // +0x304C
+    int mFirstAppearTime;      // +0x3050
     int mUnk3054;              // +0x3054
-    int mUnk3058;              // +0x3058
+    int mTimeLimit;            // +0x3058
     float mUnk305C;            // +0x305C
     float mUnk3060;            // +0x3060
     int mUnk3064;              // +0x3064

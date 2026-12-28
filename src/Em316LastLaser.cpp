@@ -64,7 +64,7 @@ bool Em316LastLaser::Query() {
             atn::Csv csv(mUnk14B0.GetBuffer(), mUnk14B0.GetSize());
             do {
                 if (strcmp(csv.GetNextCell(), "LaserID") == 0) {
-                    mUnk1534 = db::GetSkill(atoi(csv.GetNextCell()));
+                    mLaser = db::GetSkill(atoi(csv.GetNextCell()));
                 }
             } while (csv.NextLine());
         }

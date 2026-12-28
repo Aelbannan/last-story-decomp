@@ -94,7 +94,7 @@ public:
     atn::Vector3 mUnk1518;          // +0x1518, constructed at 0x8031B170
     atn::Vector3 mUnk1524;          // +0x1524, constructed at 0x8031B178
     int mUnk1530;                   // +0x1530, 0x8031B180
-    const db::Skill* mUnk1534;      // +0x1534, 0x8031B920
+    const db::Skill* mLaser;        // +0x1534, 0x8031B920
     LaserTrace mLaserTrace;         // +0x1538, constructed at 0x8031B188
     atn::EffFile mUnk1574;          // +0x1574, constructed at 0x8031B190
     atn::EffFile mUnk1580;          // +0x1580, constructed at 0x8031B198

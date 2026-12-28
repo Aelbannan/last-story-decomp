@@ -16,7 +16,7 @@ static int sUnk8087D878 = 1;
 namespace atn {
 
 Rain::Rain()
-    : mDirection(0.25f, -1.0f, 0.0f), mColor(0.2f, 0.3f, 0.4f, 0.5f), mCount(-1), mSpeed(3.0f), mUnk50(5.0f),
+    : mDirection(0.25f, -1.0f, 0.0f), mColor(0.2f, 0.3f, 0.4f, 0.5f), mCount(-1), mMinSpd(3.0f), mMaxSpd(5.0f),
       mSize(2.5f), mLength(2.5f), mLengthV(1.0f) {}
 
 Rain::~Rain() {}
@@ -106,8 +106,8 @@ void Rain::fn_800B23C8(MindowsFolder* folder) {
     sub->AddInt("Count", &mCount, 0, mCount, 1, 0, 0);
     sub->AddColorRGBA("Color", &mColor, -255.0f, 255.0f, 0.1f, 0, 0);
     sub->AddVector3("Direction", &mDirection, -1.0f, 1.0f, 0.1f, 0, 0);
-    sub->AddFloat("Min Spd", &mSpeed, 0.0f, 1000.0f, 0.01f, 0, 0);
-    sub->AddFloat("Max Spd", &mUnk50, 0.0f, 1000.0f, 0.01f, 0, 0);
+    sub->AddFloat("Min Spd", &mMinSpd, 0.0f, 1000.0f, 0.01f, 0, 0);
+    sub->AddFloat("Max Spd", &mMaxSpd, 0.0f, 1000.0f, 0.01f, 0, 0);
     sub->AddFloat("Size", &mSize, 1.0f, 42.0f, 1.0f / 6.0f, 0, 0);
     sub->AddFloat("Length", &mLength, 0.0f, 42.0f, 1.0f / 6.0f, 0, 0);
     sub->AddFloat("Length Var", &mLengthV, 0.0f, 42.0f, 1.0f / 6.0f, 0, 0);
@@ -130,7 +130,7 @@ void Rain::fn_800B257C(Unk08* drop, bool init) {
     }
 
     drop->mPosition = Vector3(x, y, z);
-    drop->mSpeed = GetRandom(mSpeed, mUnk50);
+    drop->mSpeed = GetRandom(mMinSpd, mMaxSpd);
     drop->mLength = Max(0.0f, Min(42.0f, mLength + GetRandom(-0.5f * mLengthV, 0.5f * mLengthV)));
 
     if (init) {
@@ -146,8 +146,8 @@ void Rain::fn_800B28F8(const Rain* from, const Rain* to, float rate) {
     mBox.mMin = Lerp(from->mBox.mMin, to->mBox.mMin, rate);
     mBox.mMax = Lerp(from->mBox.mMax, to->mBox.mMax, rate);
     mColor = Lerp(from->mColor, to->mColor, rate);
-    mSpeed = Lerp(from->mSpeed, to->mSpeed, rate);
-    mUnk50 = Lerp(from->mUnk50, to->mUnk50, rate);
+    mMinSpd = Lerp(from->mMinSpd, to->mMinSpd, rate);
+    mMaxSpd = Lerp(from->mMaxSpd, to->mMaxSpd, rate);
     mSize = Lerp(from->mSize, to->mSize, rate);
     mLength = Lerp(from->mLength, to->mLength, rate);
     mLengthV = Lerp(from->mLengthV, to->mLengthV, rate);

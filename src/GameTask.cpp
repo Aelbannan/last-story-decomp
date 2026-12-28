@@ -529,7 +529,7 @@ GameTask::~GameTask() {
     }
     atn::SoundManager::instance_->fn_800CE368();
     atn::SoundManager::instance_->mUnk34D4 = 0;
-    atn::SoundManager::instance_->mUnk2A10 = 0;
+    atn::SoundManager::instance_->mOutputMode = 0;
     if (atn::EffectManager::instance_ != 0) {
         atn::EffectManager::instance_->DeleteTask();
     }
@@ -1260,7 +1260,7 @@ void GameTask::LoopExecute() {
             mCamera.SetMode(mCamera.mUnk804);
             mCamera.mUnk8E8 = 0;
             PlayerManager::instance_->GetCharaTop()->mUnk54C &= ~0x10;
-            BattleTask::instance_->mUnk367B0 = mUnk5618;
+            BattleTask::instance_->mDrawHateArrow = mUnk5618;
             mNextSceneInfo.mUnk28 = 0;
             mNextSceneInfo.mUnk2C = 0;
             mNextSceneInfo.mSaveData = 0;
@@ -1544,7 +1544,7 @@ void GameTask::LoopExecute() {
             mUnk5650++;
         }
         if ((mUnk5650 > 90 || config->mUnk78.mUnk08 == 2) && Event::Manager::s_Instance->mSequence != 0 &&
-            (Config::instance_->mUnk194 == 0 || Event::Manager::s_Instance->mSequence->mUnk190 != 413)) {
+            (Config::instance_->mUnk194 == 0 || Event::Manager::s_Instance->mSequence->mId != 413)) {
             const Event::Cut* cut = Event::Manager::s_Instance->mSequence->GetCurrentCut();
             switch (cut->mUnk10) {
             case 1:
@@ -1581,7 +1581,7 @@ void GameTask::LoopExecute() {
             mUnk565C = 0;
         }
         if (Event::Manager::s_Instance != 0) {
-            if (Event::Manager::s_Instance->mFixEventDelay != 0 && atn::RenderConfig::Order()->mUnk414 == 0 &&
+            if (Event::Manager::s_Instance->mFixEventDelay != 0 && atn::RenderConfig::Order()->mFps15 == 0 &&
                 Event::Manager::s_Instance->mSequence != 0 &&
                 Event::Manager::s_Instance->mSequence->mUnk194 == 10) {
                 if (mUnk5768 == 0) {
@@ -1824,9 +1824,9 @@ void GameTask::Draw() {
         float total1 = atn::MemoryManager::Instance()->GetMem1Size() / 1048576.0f;
         float total2 = atn::MemoryManager::Instance()->GetMem2Size() / 1048576.0f;
         float total3 = atn::MemoryManager::Instance()->GetDebugSize() / 1048576.0f;
-        float used1 = atn::MemoryManager::Instance()->mUnk138.GetField10() / 1048576.0f;
-        float used2 = atn::MemoryManager::Instance()->mUnk150.GetField10() / 1048576.0f;
-        float used3 = atn::MemoryManager::Instance()->mUnk168.GetField10() / 1048576.0f;
+        float used1 = atn::MemoryManager::Instance()->mMem1.GetField10() / 1048576.0f;
+        float used2 = atn::MemoryManager::Instance()->mMem2.GetField10() / 1048576.0f;
+        float used3 = atn::MemoryManager::Instance()->mOverflow.GetField10() / 1048576.0f;
         sprintf(line, "MEM1+2: %8.4f / %8.4f", used1 + used2, total1 + total2);
         atn::Font::instance_->ConvertUnicode(text, line, 0x100);
         float width = atn::Font::instance_->GetFontSizeUnicode(12.0f, text, true, 1, 0.0f);
@@ -1988,7 +1988,7 @@ void GameTask::fn_8036CA60(int pointId) {
     if (pointId > 0) {
         mUnk10D8->fn_803C0F48(pointId);
     } else {
-        mUnk10D8->fn_803C0F48(mUnk10D8->mDefaultPointId);
+        mUnk10D8->fn_803C0F48(mUnk10D8->mPlayerStartPoint);
     }
     mCamera.SetMode(mCamera.mUnk804);
     mCamera.StartRollBack(1, 1, -1.0f);
@@ -2042,14 +2042,14 @@ void GameTask::fn_8036CC90() {
 
     atn::RenderConfig::Dof render = atn::RenderConfig::instance_->GetDof();
     if (mCamera.mMode == 3 || mCamera.mMode == 4) {
-        render.mUnk1C = 4.0f;
+        render.mNearEnd = 4.0f;
         atn::RenderConfig::instance_->SetDof(render);
     } else if (GetCurrentMap() != 0) {
-        render.mUnk1C = GetCurrentMap()->mUnk0F0;
+        render.mNearEnd = GetCurrentMap()->mUnk0F0;
         float length = mCamera.mCamera.mUnk4C;
         if (length < 25.0f) {
             float rate = length / 25.0f;
-            render.mUnk1C = atn::Lerp(1.0f, GetCurrentMap()->mUnk0F0, rate);
+            render.mNearEnd = atn::Lerp(1.0f, GetCurrentMap()->mUnk0F0, rate);
         }
         atn::RenderConfig::instance_->SetDof(render);
     }
@@ -2347,7 +2347,7 @@ int GameTask::fn_8036DBC0(const atn::Vector3& position, const atn::Vector3& dire
     float length = direction.GetSquareLength();
     // Friends open doors only once in four frames.
     bool open = false;
-    if (chara->IsUnkF() && (mUnk5744 + chara->mUnk80) % 4 == 0) {
+    if (chara->IsUnkF() && (mUnk5744 + chara->mUnique) % 4 == 0) {
         open = true;
     }
     if (length > (open ? 0.1f : 0.7f) && !chara->mUnk12A7_08) {
@@ -2541,7 +2541,7 @@ void GameTask::fn_8036E494() {
         mCampTask->MeltTask();
         mCampTask->fn_8052C10C(option);
     }
-    atn::SoundManager::instance_->mUnk34B4 = 1;
+    atn::SoundManager::instance_->mSoundFx2DEnabled = 1;
     atn::AudioDevice::Order()->SetReverbPreset(8);
     EnvSeManager::instance_->SetUnk06C(4);
     atn::EffectManager::instance_->mUnkD0 = 1;
@@ -2558,7 +2558,7 @@ void GameTask::CloseFieldMenu() {
     if (mCampTask != 0) {
         mCampTask->FreezeTask();
     }
-    atn::SoundManager::instance_->mUnk34B4 = 0;
+    atn::SoundManager::instance_->mSoundFx2DEnabled = 0;
     atn::AudioDevice::Order()->SetReverbPreset(atn::AudioDevice::Order()->mLastReverbId);
     EnvSeManager::instance_->SetUnk06C(1);
     GameSoundControl::instance_->fn_803CE070();
@@ -2968,7 +2968,7 @@ void GameTask::fn_8036F268(int mapType, int mapId, int mapSubId, int pointId, in
         atn::RenderManager::instance_->mLayers[3]->SetEnabled(1);
     }
     atn::RenderConfig::instance_->mShadow.mEnabled = 1;
-    atn::RenderConfig::instance_->mDebugParam.mUnk02C = 0;
+    atn::RenderConfig::instance_->mDebugParam.mDisableFog = 0;
     mUnk56F4.clear();
     mTutorialPopupQueue.clear();
 
@@ -3543,7 +3543,7 @@ void GameTask::StartEvent() {
     param.mEnabled = 0;
     atn::RenderConfig::Order()->SetUnk374(param);
     atn::RenderConfig::Dof render = atn::RenderConfig::instance_->GetDof();
-    render.mUnk1C = GetCurrentMap()->mUnk0F0;
+    render.mNearEnd = GetCurrentMap()->mUnk0F0;
     atn::RenderConfig::instance_->SetDof(render);
 
     if (GameVoice::instance_ != 0) {
@@ -3875,7 +3875,7 @@ void GameTask::StartMpResultCamera(CharaTask* chara) {
     PopupTask::GetInstance()->fn_8054E520();
     atn::RenderConfig::Order()->fn_80366DF8(0);
     atn::RenderConfig::ColorMatrix color = atn::RenderConfig::Order()->GetColorMatrix();
-    color.mUnk48 = 0;
+    color.mMonoEnable = 0;
     atn::RenderConfig::Order()->SetColorMatrix(color);
     atn::RenderConfig::Order()->SetFrameStep(1.0f);
     atn::RenderConfig::Unk374 param = atn::RenderConfig::Order()->GetUnk374();
@@ -3982,8 +3982,8 @@ void GameTask::fn_803731E8() {
     atn::RenderConfig::ColorMatrix color = atn::RenderConfig::instance_->GetColorMatrix();
     mUnk55C4 = color;
     color.mEnabled = 1;
-    color.mUnk48 = 1;
-    color.mUnk4C = 1.0f;
+    color.mMonoEnable = 1;
+    color.mMonoRate = 1.0f;
     atn::RenderConfig::instance_->SetColorMatrix(color);
     mUnk55C0 = atn::RenderConfig::instance_->GetFrameStep();
     atn::RenderConfig::instance_->SetFrameStep(1.0f);
@@ -4064,11 +4064,11 @@ void GameTask::fn_80373AE8() {
             atn::RenderConfig::ColorMatrix color = atn::RenderConfig::instance_->GetColorMatrix();
             float rate = 1.0f / 8.0f;
             if (mUnk55A0 > 16) {
-                color.mUnk4C = rate * (24 - mUnk55A0) + 1.0f;
+                color.mMonoRate = rate * (24 - mUnk55A0) + 1.0f;
             } else if (mUnk55A0 > 8) {
-                color.mUnk4C = rate * (mUnk55A0 - 8) + 1.0f;
+                color.mMonoRate = rate * (mUnk55A0 - 8) + 1.0f;
             } else {
-                color.mUnk4C = mUnk55A0 * rate;
+                color.mMonoRate = mUnk55A0 * rate;
             }
             atn::RenderConfig::instance_->SetColorMatrix(color);
             mUnkD18.Update();
@@ -4247,7 +4247,7 @@ void GameTask::fn_80374710(int pointId) {
         mCamera.mUnk8E8 = 1;
     }
     player->mUnk54C |= 0x10;
-    BattleTask::instance_->mUnk367B0 = mUnk561C;
+    BattleTask::instance_->mDrawHateArrow = mUnk561C;
     if (GameSoundControl::instance_ != 0) {
         GameSoundControl::instance_->fn_803CDAE4();
     }
@@ -4259,7 +4259,7 @@ void GameTask::fn_803748E0(int arg1) {
     mCamera.SetMode(mCamera.mUnk804);
     mCamera.mUnk8E8 = 0;
     PlayerManager::instance_->GetCharaTop()->mUnk54C &= ~0x10;
-    BattleTask::instance_->mUnk367B0 = mUnk5618;
+    BattleTask::instance_->mDrawHateArrow = mUnk5618;
     if (arg1 != 0 && GameSoundControl::instance_ != 0) {
         GameSoundControl::instance_->fn_803CDB64();
     }

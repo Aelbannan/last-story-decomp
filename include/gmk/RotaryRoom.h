@@ -67,7 +67,7 @@ private:
     MapTask* mMap;                 // +0xF4
     atn::Vector3 mUnkF8;           // +0xF8, rotation of the state
     atn::Vector3 mUnk104;          // +0x104, rotation of the turn
-    int mFrameNum;                 // +0x110, debug label "rotOffsetFrame_", 180
+    int mRotOffsetFrame;           // +0x110, debug label "rotOffsetFrame_", 180
     int mFrame;                    // +0x114
     atn::SimpleArray<Unit> mUnits;  // +0x118
     Room mRooms[STATE_NUM + 1];    // +0x120, index: mState

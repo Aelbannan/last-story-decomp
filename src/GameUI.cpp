@@ -1816,7 +1816,7 @@ void GameUI::fn_803D2A6C() {
                 const CharaStatus* status = enemy->GetStatus();
                 float hp = status->mHP;
                 float rate = hp / (float)status->mUnkE8.mUnk84;
-                float mpRate = status->mUnkE8.mUnk88 > 0 ? status->mUnk08 / status->mUnkE8.mUnk88 : 0.0f;
+                float mpRate = status->mUnkE8.mUnk88 > 0 ? status->mMP / status->mUnkE8.mUnk88 : 0.0f;
                 if (enemy->GetUnk12A5_40()) {
                     int isVisible = 1;
                     if (enemy->IsFreezeTask() || enemy->GetStatus()->GetUnk0C_20() || enemy->IsUnkJ() ||
@@ -2636,7 +2636,7 @@ void GameUI::fn_803D83A8() {
                 CharaTask* chara = mCharaSortParams[i].mChara;
                 atn::Vector3 offset(0.0f, 1.5f, 0.0f);
                 int count = 0;
-                if (chara->mStatus.mUnk430 > 0 && (chara->mStatus.mUnk18 & 8) != 8) {
+                if (chara->mStatus.mHateAttLv > 0 && (chara->mStatus.mUnk18 & 8) != 8) {
                     fn_803E4E58(mHate[i][count++], mCharaSortParams[i].mChara, &offset, 0);
                     if (chara->mStatus.mUnk434 < 180.0f) {
                         fn_803E4E58(mHate[i][count++], mCharaSortParams[i].mChara, &offset, 0);
@@ -4129,7 +4129,7 @@ void GameUI::fn_803E0E10(CharaTask* chara, PlayerInfo* info, int index) {
     } else {
         skill = chara->mStatus.mUnk2CC[3].mUnk00[0] > 0 ? db::GetSkill(chara->mStatus.mUnk2CC[3].mUnk00[0]) : 0;
     }
-    float tension = MIN(1.0f, chara->mStatus.mUnk228);
+    float tension = MIN(1.0f, chara->mStatus.mTension);
     if (isShown && (tension >= 1.0f || chara->mStatus.HasUnk2F4())) {
         info->mTpShine->MeltTask();
     }
@@ -4213,7 +4213,7 @@ void GameUI::fn_803E0E10(CharaTask* chara, PlayerInfo* info, int index) {
             info->mHpmp->SetVariableFloat("tpBarOn", 0.0f);
         }
         if (hasMagic) {
-            float mpRate = chara->mStatus.mUnkE8.mUnk88 > 0 ? chara->mStatus.mUnk08 / chara->mStatus.mUnkE8.mUnk88 : 0.0f;
+            float mpRate = chara->mStatus.mUnkE8.mUnk88 > 0 ? chara->mStatus.mMP / chara->mStatus.mUnkE8.mUnk88 : 0.0f;
             info->mHpmp->SetVariableFloat("mpBarOn", 1.0f);
             info->mHpmp->SetVariableFloat("mpRate", mpRate);
             info->mHpmp->SetVariableFloat("mpMax01", mpRate < 0.25f ? 0.0f : 1.0f);
@@ -4315,7 +4315,7 @@ void GameUI::fn_803E0E10(CharaTask* chara, PlayerInfo* info, int index) {
 
     if (info->mWindShine != 0 && hasMagic) {
         info->mWindShine->SetVariableRect("base_pos", rect);
-        float mpRate = chara->mStatus.mUnkE8.mUnk88 > 0 ? chara->mStatus.mUnk08 / chara->mStatus.mUnkE8.mUnk88 : 0.0f;
+        float mpRate = chara->mStatus.mUnkE8.mUnk88 > 0 ? chara->mStatus.mMP / chara->mStatus.mUnkE8.mUnk88 : 0.0f;
         if (mpRate >= 1.0f) {
             info->mWindShine->MeltTask();
         }
@@ -5230,7 +5230,7 @@ bool GameUI::fn_803E4DD4(CharaTask* chara) {
     if (chara != 0 && chara->mStatus.fn_80316F74()) {
         return true;
     }
-    if (chara != 0 && chara->mStatus.mUnk430 > 0) {
+    if (chara != 0 && chara->mStatus.mHateAttLv > 0) {
         return true;
     }
     if (chara != 0 && chara->mStatus.CheckCondition(0x800000)) {

@@ -136,9 +136,9 @@ public:
 
     unsigned char mUnk000[0x10];   // +0x000
     const char* mName;             // +0x010
-    GXColor mUnk014;               // +0x014: Material::mUnk18 (0x800C4B24)
-    GXColor mUnk018;               // +0x018: Material::mUnk1C
-    GXColor mUnk01C;               // +0x01C: Material::mUnk20
+    GXColor mUnk014;               // +0x014: Material::mMatColor (0x800C4B24)
+    GXColor mUnk018;               // +0x018: Material::mAmbColor
+    GXColor mUnk01C;               // +0x01C: Material::mSpecColor
     GXColor mAmbColor;             // +0x020: of the second channel (0x8009BF3C)
     RegColor mRegColors[3];        // +0x024 (0x800C4B94)
     GXColor mUnk054;               // +0x054: first constant color, r and g come from the material (0x8009BF3C)
@@ -428,12 +428,12 @@ public:
     ~Material();                                // 0x8007C3F8
 
     unsigned int GetNameCrc() const { return mNameCrc; }     // 0x804AC3D0, name descriptive
-    GXColor GetUnk18() const { return mUnk18; }              // 0x8000DD98
-    void SetUnk18(const GXColor& color) { mUnk18 = color; }  // 0x80316F9C
-    GXColor GetUnk1C() const { return mUnk1C; }
-    GXColor GetUnk20() const { return mUnk20; }
-    void SetUnk1C(const GXColor& color) { mUnk1C = color; }
-    void SetUnk20(const GXColor& color) { mUnk20 = color; }
+    GXColor GetUnk18() const { return mMatColor; }              // 0x8000DD98
+    void SetUnk18(const GXColor& color) { mMatColor = color; }  // 0x80316F9C
+    GXColor GetUnk1C() const { return mAmbColor; }
+    GXColor GetUnk20() const { return mSpecColor; }
+    void SetUnk1C(const GXColor& color) { mAmbColor = color; }
+    void SetUnk20(const GXColor& color) { mSpecColor = color; }
     int IsAlphaTest() const { return mState.mAlphaTest; }  // name descriptive, like the next one
     int IsBlend() const { return mState.mBlend; }
     int IsCullBack() const { return mState.mCullBack; }  // inlined in 0x8009BF3C
@@ -500,9 +500,9 @@ public:
     MaterialTexture* mTextures;   // +0x0C: owned, sorted by type
     MaterialAnimation* mAnimations;  // +0x10: owned
     RenderState mState;             // +0x14
-    GXColor mUnk18;               // +0x18
-    GXColor mUnk1C;               // +0x1C, third color of 0x80094958
-    GXColor mUnk20;               // +0x20, second color of 0x80094958
+    GXColor mMatColor;            // +0x18
+    GXColor mAmbColor;            // +0x1C, third color of 0x80094958
+    GXColor mSpecColor;           // +0x20, second color of 0x80094958
     GXColor mRegColor[3];         // +0x24
     float mSpecPower;             // +0x30
     int mBrightness;              // +0x34: 0 to 3

@@ -113,12 +113,12 @@ public:
     int mWaitFrame;                           // +0x1518, debug label "WaitFrame"
     int mAttackChanceFrame;                   // +0x151C, debug label "AttackChanceFrame"
     int mChaseCancelFrame;                    // +0x1520, debug label "ChaseCancelFrame"
-    float mUnk1524;                           // +0x1524, 0x80355AA0
-    float mUnk1528;                           // +0x1528, 0x80355AA4
-    float mUnk152C;                           // +0x152C, 0x80355AA8
-    float mUnk1530;                           // +0x1530, 0x80355AAC
+    float mJumpAttackDistance;                // +0x1524, 0x80355AA0
+    float mWarpRadius;                        // +0x1528, 0x80355AA4
+    float mWarpAngleMin;                      // +0x152C, 0x80355AA8
+    float mWarpAngleMax;                      // +0x1530, 0x80355AAC
     atn::Vector3 mUnk1534;                    // +0x1534, 0x8035784C
-    int mUnk1540;                             // +0x1540, 0x80355AB0
+    int mCounterWaitFrame;                    // +0x1540, 0x80355AB0
     bool mUnk1544;                            // +0x1544, 0x80355AB4
     bool mUnk1545;                            // +0x1545, 0x80355AB8
     float mUnk1548;                           // +0x1548, 0x80355ABC
@@ -126,32 +126,32 @@ public:
     int mUnk1550;                             // +0x1550, 0x80355AC4
     int mUnk1554;                             // +0x1554, 0x80355AC8
     float mUnk1558;                           // +0x1558, 0x80355ACC
-    const db::Skill* mUnk155C;                // +0x155C, 0x80355AD0
-    const db::Skill* mUnk1560;                // +0x1560, 0x80355AD4
-    const db::Skill* mUnk1564;                // +0x1564, 0x80355AD8
-    const db::Skill* mUnk1568;                // +0x1568, 0x80355ADC
-    const db::Skill* mUnk156C;                // +0x156C, 0x80355AE0
-    const db::Skill* mUnk1570;                // +0x1570, 0x80355AE4
-    const db::Skill* mUnk1574;                // +0x1574, 0x80355AE8
-    const db::Skill* mUnk1578[3];             // +0x1578, skills of the stances, indexed by mUnk14E0 (0x80357C3C)
-    const db::Skill* mUnk1584;                // +0x1584, 0x80355AEC
-    atn::static_vector<Unk158C, 8> mUnk1588;  // +0x1588, count and items, 0x80355AF0
+    const db::Skill* mNormalAttack;           // +0x155C, 0x80355AD0
+    const db::Skill* mCrossAttack;            // +0x1560, 0x80355AD4
+    const db::Skill* mJumpAttack;             // +0x1564, 0x80355AD8
+    const db::Skill* mCounterAttack;          // +0x1568, 0x80355ADC
+    const db::Skill* mSwordDanceAttackBegin;  // +0x156C, 0x80355AE0
+    const db::Skill* mSwordDanceAttackMiddle;  // +0x1570, 0x80355AE4
+    const db::Skill* mSwordDanceAttackFinish;  // +0x1574, 0x80355AE8
+    const db::Skill* mStanceSkill[3];         // +0x1578, skills of the stances, indexed by mUnk14E0 (0x80357C3C)
+    const db::Skill* mEventDamageSkill;       // +0x1584, 0x80355AEC
+    atn::static_vector<Unk158C, 8> mEvent;    // +0x1588, count and items, 0x80355AF0
     int mUnk162C;                             // +0x162C, 0x80355B3C
     int mUnk1630;                             // +0x1630, 0x80355B44
     atn::EfpFile mUnk1634;                    // +0x1634, constructed at 0x80355B48
     atn::EfpFile mUnk1640;                    // +0x1640, constructed at 0x80355B50
     atn::EfpFile mUnk164C;                    // +0x164C, constructed at 0x80355B58
     atn::EfpFile mUnk1658;                    // +0x1658, constructed at 0x80355B60
-    EventFlag mUnk1664;                       // +0x1664, "ProvokeNotifyFlag" in the text file
-    EventFlag mUnk166C;                       // +0x166C, "FullGuardActNotifyFlag" in the text file
-    EventFlag mUnk1674;                       // +0x1674, "FullGuardHitNotifyFlag" in the text file
-    EventFlag mUnk167C;                       // +0x167C, "FullGuardBreakNotifyFlag" in the text file
-    EventFlag mUnk1684;                       // +0x1684, "HasteActNotifyFlag" in the text file
-    EventFlag mUnk168C;                       // +0x168C, "HasteHitNotifyFlag" in the text file
-    EventFlag mUnk1694;                       // +0x1694, "HasteBreakNotifyFlag" in the text file
-    EventFlag mUnk169C;                       // +0x169C, "HasteStateNotifyFlag" in the text file
-    EventFlag mUnk16A4;                       // +0x16A4, "PowerHitActNotifyFlag" in the text file
-    EventFlag mUnk16AC;                       // +0x16AC, "PowerHitHitNotifyFlag" in the text file
+    EventFlag mProvokeNotifyFlag;             // +0x1664, "ProvokeNotifyFlag" in the text file
+    EventFlag mFullGuardActNotifyFlag;        // +0x166C, "FullGuardActNotifyFlag" in the text file
+    EventFlag mFullGuardHitNotifyFlag;        // +0x1674, "FullGuardHitNotifyFlag" in the text file
+    EventFlag mFullGuardBreakNotifyFlag;      // +0x167C, "FullGuardBreakNotifyFlag" in the text file
+    EventFlag mHasteActNotifyFlag;            // +0x1684, "HasteActNotifyFlag" in the text file
+    EventFlag mHasteHitNotifyFlag;            // +0x168C, "HasteHitNotifyFlag" in the text file
+    EventFlag mHasteBreakNotifyFlag;          // +0x1694, "HasteBreakNotifyFlag" in the text file
+    EventFlag mHasteStateNotifyFlag;          // +0x169C, "HasteStateNotifyFlag" in the text file
+    EventFlag mPowerHitActNotifyFlag;         // +0x16A4, "PowerHitActNotifyFlag" in the text file
+    EventFlag mPowerHitHitNotifyFlag;         // +0x16AC, "PowerHitHitNotifyFlag" in the text file
     atn::MindowsScopePtr mUnk16B4;            // +0x16B4, destroyed at 0x8035B474
     int mDebugDisp;                           // +0x16B8, debug label "DebugDisp"
     int mDebugLog;                            // +0x16BC, debug label "DebugLog"

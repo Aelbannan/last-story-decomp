@@ -66,13 +66,13 @@ int fn_8001B714(const CharaTask* chara);
 int fn_8001B984(const CharaTask* chara);
 int fn_8001BA88(const CharaTask* chara, int point, float angle, float minLength, int c, float maxLength, int d);
 
-int fn_8001BAA4(const CharaTask* chara, int bit);  // bit of CharaAIData::mUnkD8
+int fn_8001BAA4(const CharaTask* chara, int bit);  // bit of CharaAIData::mActionFlag
 void fn_8001BADC(CharaTask* chara, int bit);
 int fn_8001BB04(const CharaTask* chara, int slot, const CharaTask* target);  // is the target too far for the skills of the slot
 int HasEnoughMp(const CharaTask* chara, int slot);  // 0x8001BC38, name descriptive: has it enough MP
 int fn_8001BC80(const CharaTask* chara, int slot);
 int fn_8001BCB4(const CharaTask* chara, int slot);  // is there a skill
-float fn_8001BD14(const CharaTask* chara);          // AiParam::mUnk30 to mUnk38 for its weapon
+float fn_8001BD14(const CharaTask* chara);          // AiParam::mBattleMoveRange to mUnk38 for its weapon
 int fn_8001BE00(const CharaTask* chara);            // can it act
 int fn_8001BE90(const CharaTask* chara);            // is it not frozen
 int fn_8001BEB0(const CharaTask* chara);

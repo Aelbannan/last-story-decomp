@@ -60,7 +60,7 @@ Em310Gargoyle::Em310Gargoyle(atn::Task* parent, const gs::NpcSetPoint* point)
     }
     for (int i = 0; i < 3; i++) {
         mUnk1500[i] = 0;
-        mUnk14F4[i] = 0;
+        mRide[i] = 0;
     }
     atn::Csv csv(point->mUserData, strlen(point->mUserData));
     while (true) {
@@ -69,11 +69,11 @@ Em310Gargoyle::Em310Gargoyle(atn::Task* parent, const gs::NpcSetPoint* point)
             break;
         }
         if (strncmp(cell, "ride1", 5) == 0) {
-            mUnk14F4[0] = atn::atoi(cell + 6);
+            mRide[0] = atn::atoi(cell + 6);
         } else if (strncmp(cell, "ride2", 5) == 0) {
-            mUnk14F4[1] = atn::atoi(cell + 6);
+            mRide[1] = atn::atoi(cell + 6);
         } else if (strncmp(cell, "ride3", 5) == 0) {
-            mUnk14F4[2] = atn::atoi(cell + 6);
+            mRide[2] = atn::atoi(cell + 6);
         } else if (strncmp(cell, "sp", 2) == 0) {
             mUnk1510.mUnk14 = atn::atoi(cell + 3);
         } else if (strncmp(cell, "ep", 2) == 0) {
@@ -90,7 +90,7 @@ Em310Gargoyle::~Em310Gargoyle() {}
 bool Em310Gargoyle::Query() {
     if (!IsLoading() && !mUnk15D4.IsLoading() && !mUnk15F4.IsLoading()) {
         for (int i = 0; i < 3; i++) {
-            mUnk1500[i] = EnemyManager::instance_->FindByField58(mUnk14F4[i]);
+            mUnk1500[i] = EnemyManager::instance_->FindByField58(mRide[i]);
         }
         mStatus.mUnk18 |= 0x1C0;
         mStatus.mUnk18 |= 0x10000;
@@ -101,7 +101,7 @@ bool Em310Gargoyle::Query() {
         folder->AddInt("DamageCalcMode", &mDamageCalcMode, 0, 2, 1, 0, 0);
         folder->AddFloat("BulletRotX", &mBulletRotX, -3.14f, 3.14f, 0.01f, 0, 0);
         folder->AddFloat("BulletRotY", &mBulletRotY, -3.14f, 3.14f, 0.01f, 0, 0);
-        mPointMove.mUnkA0 = 2;
+        mPointMove.mMovePointType = 2;
         mUnk56C = 1.0f;
         mUnk14A8_04 = 0;
         mActionMode = 6;

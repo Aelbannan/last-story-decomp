@@ -71,7 +71,7 @@ SoundHandle Play(unsigned int sound, float volume, int startOffset, int player) 
         core->SetStartOffset(startOffset);
         core->fn_800C9010(sound);
         core->SetVolume(volume, 0);
-        if (SoundManager::instance_->mUnk34B4 != 0) {
+        if (SoundManager::instance_->mSoundFx2DEnabled != 0) {
             core->SetFxSend(1.0f, 1.0f, 1.0f);
         } else {
             core->SetFxSend(0.0f, 0.0f, 0.0f);
@@ -99,7 +99,7 @@ SoundHandle Play(const char* name, const Vector3& position, float volume, int st
         }
         core->mUnkA8 = SoundManager::instance_->GetPlayerParam(player >= 0 ? player : 1);
         core->SetStartOffset(startOffset);
-        if (SoundManager::instance_->mUnk34A0 != 0) {
+        if (SoundManager::instance_->m3DSoundEnabled != 0) {
             core->fn_800C8BA4(name, position);
         } else {
             core->fn_800C8780(name);

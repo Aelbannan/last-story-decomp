@@ -29,13 +29,13 @@ EnemyTask* EnemyTask::SetTask(atn::Task* parent, const gs::NpcSetPoint* point, i
 }
 
 EnemyTask::EnemyTask(atn::Task* parent, int charaId) : BattleCharaTask(parent, 2, charaId), mNext(0) {
-    mUnk80 = EnemyManager::instance_->GetNewId();
+    mUnique = EnemyManager::instance_->GetNewId();
     EnemyManager::instance_->AddChara(this);
     mUnk12A5_01 = 0;
     mUnkF18 = mUnkF14;
     mUnkF14 = 1;
     if (mParam->mUnkD0 > 0) {
-        mUnk1438 = GimmickCommon::SetTask(GimmickManager::instance_, 0x4650, mUnk80);
+        mUnk1438 = GimmickCommon::SetTask(GimmickManager::instance_, 0x4650, mUnique);
         mUnk1438->Slot24(mParam->mUnkD0, 1);
         mUnk1438->SetTaskPause(1);
     }

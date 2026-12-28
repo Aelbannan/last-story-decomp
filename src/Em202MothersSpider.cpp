@@ -25,7 +25,7 @@
 static const float PI = 3.1415927f;
 
 Em202MothersSpider::Em202MothersSpider(atn::Task* parent, const gs::NpcSetPoint* point)
-    : Em202ForestSpider(parent, point), mUnk1968(0), mUnk19A8(0.05f), mUnk19AC(5), mUnk19B0(300) {
+    : Em202ForestSpider(parent, point), mSpitOutPoint(0), mDamageRate(0.05f), mSpitOutNum(5), mSpitOutTime(300) {
     mUnk199C = 0;
     mUnk18FC = 3.0f;
     mUnk1900 = 0;
@@ -54,43 +54,43 @@ bool Em202MothersSpider::Query() {
             do {
                 const char* cell = csv.GetNextCell();
                 if (strcmp(cell, "AttackDist") == 0) {
-                    mUnk1504 = atn::atof(csv.GetNextCell());
+                    mAttackDist = atn::atof(csv.GetNextCell());
                 } else if (strcmp(cell, "StopDist") == 0) {
-                    mUnk1510 = atn::atof(csv.GetNextCell());
+                    mStopDist = atn::atof(csv.GetNextCell());
                 } else if (strcmp(cell, "GuardTheta") == 0) {
-                    mUnk1514 = atn::atof(csv.GetNextCell());
-                    if (fabsf(mUnk1514 - 180.0f) < FLT_EPSILON) {
-                        mUnk1514 = 179.0f;
+                    mGuardTheta = atn::atof(csv.GetNextCell());
+                    if (fabsf(mGuardTheta - 180.0f) < FLT_EPSILON) {
+                        mGuardTheta = 179.0f;
                     }
                 } else if (strcmp(cell, "TackleID") == 0) {
-                    mUnk150C = atoi(csv.GetNextCell());
+                    mTackleID = atoi(csv.GetNextCell());
                 } else if (strcmp(cell, "AttackID") == 0) {
-                    mUnk1508 = atoi(csv.GetNextCell());
+                    mAttackID = atoi(csv.GetNextCell());
                 } else if (strcmp(cell, "AttackNum") == 0) {
-                    mUnk1518 = atoi(csv.GetNextCell());
+                    mAttackNum = atoi(csv.GetNextCell());
                 } else if (strcmp(cell, "TackleNum") == 0) {
-                    mUnk1520 = atoi(csv.GetNextCell());
+                    mTackleNum = atoi(csv.GetNextCell());
                 } else if (strcmp(cell, "WaitTime") == 0) {
-                    mUnk1524 = atoi(csv.GetNextCell());
+                    mWaitTime = atoi(csv.GetNextCell());
                 } else if (strcmp(cell, "DamageRate") == 0) {
-                    mUnk19A8 = atn::atof(csv.GetNextCell());
+                    mDamageRate = atn::atof(csv.GetNextCell());
                 } else if (strcmp(cell, "SpitOutNum") == 0) {
-                    mUnk19AC = atn::atoi(csv.GetNextCell());
+                    mSpitOutNum = atn::atoi(csv.GetNextCell());
                 } else if (strcmp(cell, "SpitOutTime") == 0) {
-                    mUnk19B0 = atn::atoi(csv.GetNextCell());
+                    mSpitOutTime = atn::atoi(csv.GetNextCell());
                 } else if (strcmp(cell, "ReinforceCount") == 0) {
-                    mUnk152C = atoi(csv.GetNextCell());
+                    mReinforceCount = atoi(csv.GetNextCell());
                 } else if (strcmp(cell, "ReinforceCenter") == 0) {
-                    mUnk14BC = atn::atoi(csv.GetNextCell());
+                    mReinforceCenter = atn::atoi(csv.GetNextCell());
                 } else if (strcmp(cell, "SpitOutPoint") == 0) {
-                    mUnk1968 = GameTask::instance_->FindPoint(atn::atoi(csv.GetNextCell()));
+                    mSpitOutPoint = GameTask::instance_->FindPoint(atn::atoi(csv.GetNextCell()));
                 } else if (strcmp(cell, "ThreadPoint") == 0) {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
                         const gs::WarpPoint* threadPoint = GameTask::instance_->FindPoint(id);
                         if (threadPoint != 0) {
-                            mUnk14C0.push_back(threadPoint);
+                            mThreadPoint.push_back(threadPoint);
                         }
                     } while (id != 0);
                 } else if (strcmp(cell, "ReinforceChara") == 0) {
@@ -99,7 +99,7 @@ bool Em202MothersSpider::Query() {
                         id = atn::atoi(csv.GetNextCell());
                         CharaTask* chara = EnemyManager::instance_->FindByField58(id);
                         if (chara != 0) {
-                            mUnk14B0.push_back(chara);
+                            mReinforceChara.push_back(chara);
                         }
                     } while (id != 0);
                 }
@@ -238,7 +238,7 @@ void Em202MothersSpider::LoopExecute() {
     }
     for (unsigned int i = 0; i < mUnk1908.size(); i++) {
         if (!mUnk1908[i]->HasBufferedSkill(156, 0) && !mUnk1908[i]->HasBufferedSkill(160, 0)) {
-            mUnk1908[i]->mStatus.mUnkE8.mUnk8C -= mUnk19A8;
+            mUnk1908[i]->mStatus.mUnkE8.mUnk8C -= mDamageRate;
         }
     }
     fn_8014C540();
@@ -283,7 +283,7 @@ void Em202MothersSpider::Damaged(AttackInfo& info, int a) {
         if (info.mSkill->mType != 1) {
             bool guard = false;
             float dot = (info.mUnk1C - mPosition).Dot(GetFront());
-            if (dot > (float)cos(mUnk1514 / 2.0f)) {
+            if (dot > (float)cos(mGuardTheta / 2.0f)) {
                 guard = true;
             }
             if (guard) {
@@ -321,7 +321,7 @@ void Em202MothersSpider::DamagedSub(AttackInfo& info) {
     if (!mUnk1908.empty()) {
         if (info.mAttacker != 0 && info.mAttacker->mUnk12AA_02) {
             mUnk19A4++;
-            if (mUnk199C == 0 && mUnk19A4 > mUnk19AC) {
+            if (mUnk199C == 0 && mUnk19A4 > mSpitOutNum) {
                 atn::Vector3 direction = GetFront();
                 direction.Transform(atn::RotMatrix('y', PI));
                 StartDamageReaction(direction, -1);
@@ -392,7 +392,7 @@ void Em202MothersSpider::vfunc61() {
         mRotation.y = move.y;
         if (mUnk14F8 != 0) {
             rate *= 2.5f;
-        } else if (targetDistance < mUnk1510) {
+        } else if (targetDistance < mStopDist) {
             rate = 0.0f;
         }
         fn_801426A4(distance, rotation, mMoveSpeed * rate);
@@ -414,10 +414,10 @@ void Em202MothersSpider::vfunc62() {
             return;
         }
     }
-    if (mUnk14D4 != 0 && mUnk14DC >= mUnk1524) {
+    if (mUnk14D4 != 0 && mUnk14DC >= mWaitTime) {
         if (mUnk14E0 <= 0 && (mStatus.mUnk0C & 4) != 4 && mUnk1908.empty()) {
             vfunc86();
-        } else if ((mUnk14D4->mPosition - mPosition).GetLengthXZ() <= mUnk1504) {
+        } else if ((mUnk14D4->mPosition - mPosition).GetLengthXZ() <= mAttackDist) {
             if (mUnk14E4 % 5 == 0) {
                 vfunc77();
             } else {
@@ -451,7 +451,7 @@ void Em202MothersSpider::vfunc81() {
             GameTask::instance_->SetLocalFlag(234, 1);
         }
     } else {
-        id = mUnk18EC->mUnk58;
+        id = mUnk18EC->mScriptID;
         if (!GameTask::instance_->GetLocalFlag(231)) {
             GameTask::instance_->SetLocalFlag(231, 1);
         } else {
@@ -481,15 +481,15 @@ void Em202MothersSpider::vfunc92() {
     ResetAction();
     mActionMode = 19;
     mUnk14F8 = 1;
-    if (mUnk1968 != 0) {
-        MoveToWarpPoint(mUnk1968->mId, 2);
+    if (mSpitOutPoint != 0) {
+        MoveToWarpPoint(mSpitOutPoint->mId, 2);
     } else {
         vfunc94();
     }
 }
 
 void Em202MothersSpider::vfunc93() {
-    atn::Vector3 difference = mPosition - mUnk1968->mPosition;
+    atn::Vector3 difference = mPosition - mSpitOutPoint->mPosition;
     difference.y = 0.0f;
     if (difference.GetSquareLength() < 100.0f) {
         mUnk14F8 = 0;
@@ -503,7 +503,7 @@ void Em202MothersSpider::vfunc94() {
     ResetAction();
     mActionMode = 20;
     SetControlMode(3);
-    mRotation = atn::Vector3(0.0f, mUnk1968->mRotationY, 0.0f);
+    mRotation = atn::Vector3(0.0f, mSpitOutPoint->mRotationY, 0.0f);
     mUnk19A0 = 0;
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
@@ -591,11 +591,11 @@ const gs::WarpPoint* Em202MothersSpider::vfunc90() {
     fn_80278218(center);
     const gs::WarpPoint* nearest = 0;
     float minLength = 1.0e16f;
-    for (unsigned int i = 0; i < mUnk14C0.size(); i++) {
-        float squareLength = (center - mUnk14C0[i]->mPosition).GetSquareLength();
+    for (unsigned int i = 0; i < mThreadPoint.size(); i++) {
+        float squareLength = (center - mThreadPoint[i]->mPosition).GetSquareLength();
         if (minLength > squareLength) {
             minLength = squareLength;
-            nearest = mUnk14C0[i];
+            nearest = mThreadPoint[i];
         }
     }
     return nearest;

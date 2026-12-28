@@ -49,9 +49,9 @@ Material* Shader::fn_800C4A90() {
     Material* material = new (MEMORY_TAG_6, "", "", 0) Material(this);
     material->mNameCrc = crc32(mChunk->mName);
     material->mShaderCrc = crc32(mChunk->mName);
-    material->mUnk18 = mChunk->mUnk014;
-    material->mUnk20 = mChunk->mUnk01C;
-    material->mUnk1C = mChunk->mUnk018;
+    material->mMatColor = mChunk->mUnk014;
+    material->mSpecColor = mChunk->mUnk01C;
+    material->mAmbColor = mChunk->mUnk018;
     for (int i = 0; i < 3; i++) {
         material->mRegColor[i].r = mChunk->mRegColors[i].r;
         material->mRegColor[i].g = mChunk->mRegColors[i].g;

@@ -34,7 +34,7 @@ AttractHatePoint::~AttractHatePoint() {
 }
 
 bool AttractHatePoint::Slot5() {
-    if (mUnkF8.IsLoading() || mUnk108.IsLoading() || mUnk114.IsLoading()) {
+    if (mEfpOn.IsLoading() || mEfpAttract.IsLoading() || mEfpWait.IsLoading()) {
         return true;
     }
     return false;
@@ -48,11 +48,11 @@ void AttractHatePoint::Slot6() {
             if (strcmp(token, "EFP") == 0) {
                 char* kind = csv.GetNextCell();
                 if (strcmp(kind, "ON") == 0) {
-                    mUnkF8.LoadRequest(csv.GetNextCell());
+                    mEfpOn.LoadRequest(csv.GetNextCell());
                 } else if (strcmp(kind, "ATTRACT") == 0) {
-                    mUnk108.LoadRequest(csv.GetNextCell());
+                    mEfpAttract.LoadRequest(csv.GetNextCell());
                 } else if (strcmp(kind, "WAIT") == 0) {
-                    mUnk114.LoadRequest(csv.GetNextCell());
+                    mEfpWait.LoadRequest(csv.GetNextCell());
                 }
             }
         }
@@ -131,7 +131,7 @@ int AttractHatePoint::ScriptTrigger(ScriptParam* param) {
         if (atn::EffectManager::instance_->GroupCheck(this, 2) == 0) {
             atn::EffectManager::instance_->SetUnkB8(1);
             atn::eff::nbEffGroup(this, 2);
-            atn::EffectManager::instance_->PlayEfp(mUnkF8, mPosition, mRotation, 1.0f);
+            atn::EffectManager::instance_->PlayEfp(mEfpOn, mPosition, mRotation, 1.0f);
             atn::EffectManager::instance_->SetUnkB8(0);
         }
         if (atn::EffectManager::instance_->GroupCheck(this, 4) != 0) {
@@ -148,13 +148,13 @@ int AttractHatePoint::ScriptTrigger(ScriptParam* param) {
         break;
     case 3:
         if (mUnk124 != 0) {
-            if (GameTask::instance_ != 0 && !GameTask::instance_->IsBattle() && SetConfig::instance_->mUnk10 != 0) {
+            if (GameTask::instance_ != 0 && !GameTask::instance_->IsBattle() && SetConfig::instance_->mAutoSave != 0) {
                 GameTask::instance_->fn_80376730();
             }
             mState = param->mState;
             atn::SE::Play(sUnk807533A8[1], mPosition, 1.0f, 0, -1);
             atn::eff::nbEffGroup(0, 0);
-            atn::EffectManager::instance_->PlayEfp(mUnk108, mPosition, mRotation, 1.0f);
+            atn::EffectManager::instance_->PlayEfp(mEfpAttract, mPosition, mRotation, 1.0f);
         }
         break;
     case 4:
@@ -165,7 +165,7 @@ int AttractHatePoint::ScriptTrigger(ScriptParam* param) {
         if (atn::EffectManager::instance_->GroupCheck(this, 4) == 0) {
             atn::EffectManager::instance_->SetUnkB8(1);
             atn::eff::nbEffGroup(this, 4);
-            atn::EffectManager::instance_->PlayEfp(mUnk114, mPosition, mRotation, 1.0f);
+            atn::EffectManager::instance_->PlayEfp(mEfpWait, mPosition, mRotation, 1.0f);
             atn::EffectManager::instance_->SetUnkB8(0);
         }
         mUnk104.Stop(15, 0);

@@ -43,7 +43,7 @@ int ControlDive::VFunc01() {
             // compared with +0x20 of a MovePoint in 0x803C1560; the name is descriptive
             int group = mOwner->mAIData.mUnkB4;
             GameScene* scene = GameTask::Order()->GetScene();
-            mOwner->mAIData.mPointMove.mUnk00 =
+            mOwner->mAIData.mPointMove.mNow =
                 scene->FindMovePoint(mOwner->GetPosition(), mOwner->GetColliMask(), group,
                                      mOwner->mAIData.mPointMove.GetUnkA0(), -1.0f, 1);
         }
@@ -118,9 +118,9 @@ int ControlCoverSlip::VFunc01() {
     }
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0) - 5.0f) {
         if (mOwner->mPrevCtrlMode == 2) {
-            mOwner->mAIData.mPointMove.mUnk00 = GameTask::Order()->GetScene()->FindMovePoint(
+            mOwner->mAIData.mPointMove.mNow = GameTask::Order()->GetScene()->FindMovePoint(
                 mOwner->GetPosition(), mOwner->GetColliMask(), mOwner->mAIData.mUnkB4,
-                mOwner->mAIData.mPointMove.mUnkA0, -1.0f, 1);
+                mOwner->mAIData.mPointMove.mMovePointType, -1.0f, 1);
         }
         result = 1;
     }
@@ -162,9 +162,9 @@ int ControlSwapPos::VFunc01() {
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0) - 5.0f) {
         CharaTask* owner = mOwner;
         if (owner->mPrevCtrlMode == 2) {
-            mOwner->mAIData.mPointMove.mUnk00 = GameTask::Order()->GetScene()->FindMovePoint(
+            mOwner->mAIData.mPointMove.mNow = GameTask::Order()->GetScene()->FindMovePoint(
                 owner->mPosition, owner->GetColliMask(), owner->mAIData.mUnkB4,
-                owner->mAIData.mPointMove.mUnkA0, -1.0f, 1);
+                owner->mAIData.mPointMove.mMovePointType, -1.0f, 1);
         }
     } else {
         atn::Vector3 pos;
@@ -239,9 +239,9 @@ int ControlBackStep::VFunc01() {
     }
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
         if (mOwner->mPrevCtrlMode == 2) {
-            mOwner->mAIData.mPointMove.mUnk00 = GameTask::Order()->GetScene()->FindMovePoint(
+            mOwner->mAIData.mPointMove.mNow = GameTask::Order()->GetScene()->FindMovePoint(
                 mOwner->GetPosition(), mOwner->GetColliMask(), mOwner->mAIData.mUnkB4,
-                mOwner->mAIData.mPointMove.mUnkA0, -1.0f, 1);
+                mOwner->mAIData.mPointMove.mMovePointType, -1.0f, 1);
         }
         result = 1;
     }
@@ -288,9 +288,9 @@ int ControlWarp::VFunc01() {
             CharaTask* owner = mOwner;
             if (owner->mPrevCtrlMode == 2) {
                 GameScene* scene = GameTask::instance_->mUnk10D8;
-                mOwner->mAIData.mPointMove.mUnk00 =
+                mOwner->mAIData.mPointMove.mNow =
                     scene->FindMovePoint(owner->mPosition, owner->GetColliMask(), owner->mAIData.mUnkB4,
-                                owner->mAIData.mPointMove.mUnkA0, -1.0f, 1);
+                                owner->mAIData.mPointMove.mMovePointType, -1.0f, 1);
             }
             if (BattleTask::instance_ != 0) {
                 BattleTask::instance_->fn_801065E4(mOwner);

@@ -76,16 +76,16 @@ void FlamingArrow::Slot6() {
                     mArrows[i].mModel.LoadMotion(0, name);
                 }
             } else if (strcmp(token, "EFP_SHOOT") == 0) {
-                mUnk242C.LoadRequest(csv.GetNextCell());
+                mEfpShoot.LoadRequest(csv.GetNextCell());
             } else if (strcmp(token, "EFP_ARROW") == 0) {
-                mUnk2438.LoadRequest(csv.GetNextCell());
+                mEfpArrow.LoadRequest(csv.GetNextCell());
             } else if (strcmp(token, "EFP_BURNOUT") == 0) {
                 for (unsigned int i = 0; i < 3; i++) {
-                    mUnk2444[i].LoadRequest(csv.GetNextCell());
+                    mEfpBurnout[i].LoadRequest(csv.GetNextCell());
                 }
             } else if (strcmp(token, "EFF_HIT") == 0) {
                 for (unsigned int i = 0; i < 3; i++) {
-                    mUnk2468[i].LoadRequest(csv.GetNextCell());
+                    mEffHit[i].LoadRequest(csv.GetNextCell());
                 }
             } else if (strcmp(token, "PARAM") == 0) {
             }
@@ -103,17 +103,17 @@ bool FlamingArrow::Slot5() {
             loading = true;
         }
     }
-    if (mUnk242C.IsLoading()) {
+    if (mEfpShoot.IsLoading()) {
         loading = true;
     }
-    if (mUnk2438.IsLoading()) {
+    if (mEfpArrow.IsLoading()) {
         loading = true;
     }
     for (unsigned int i = 0; i < 3; i++) {
-        if (mUnk2444[i].IsLoading()) {
+        if (mEfpBurnout[i].IsLoading()) {
             loading = true;
         }
-        if (mUnk2468[i].IsLoading()) {
+        if (mEffHit[i].IsLoading()) {
             loading = true;
         }
     }
@@ -156,9 +156,9 @@ void FlamingArrow::LoopExecute() {
                 }
                 atn::EffectManager::GetInstance()->GroupClear(&mArrows[i].mModel, 0, 1);
                 atn::EffectManager::GetInstance()->SetGroup(&mArrows[i].mModel, 1);
-                atn::EffectManager::GetInstance()->PlayEfp(mUnk2444[type], &mArrows[i].mModel, 1);
+                atn::EffectManager::GetInstance()->PlayEfp(mEfpBurnout[type], &mArrows[i].mModel, 1);
                 atn::EffectManager::GetInstance()->SetGroup(&mArrows[i].mModel, 2);
-                atn::EffectManager::GetInstance()->PlayEfp(mUnk2468[type], 0, hitPos, hitRot, 1.0f, -1, -1, 1);
+                atn::EffectManager::GetInstance()->PlayEfp(mEffHit[type], 0, hitPos, hitRot, 1.0f, -1, -1, 1);
                 static const char* const sUnk80752F18[3] = {
                     "SE_DG013_001_1",
                     "SE_DG013_001_2",
@@ -253,7 +253,7 @@ void FlamingArrow::LoopExecute() {
     arrow->mModel.CalcMatrixStack(0);
     arrow->mModel.fn_80417F1C(atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
     atn::EffectManager::GetInstance()->SetGroup(&arrow->mModel, 0);
-    atn::EffectManager::GetInstance()->PlayEfp(mUnk2438, &arrow->mModel, 1);
+    atn::EffectManager::GetInstance()->PlayEfp(mEfpArrow, &arrow->mModel, 1);
 }
 
 void FlamingArrow::Draw() {

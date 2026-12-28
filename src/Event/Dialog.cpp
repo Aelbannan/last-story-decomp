@@ -436,19 +436,19 @@ void Dialog::fn_802297AC() {
             float rate = MIN(1.0f, mFilterFrame / 30.0f);
             atn::RenderConfig::Dof dof = mDof;
             dof.mEnabled = 1;
-            dof.mUnk10 = atn::Lerp(mDof.mUnk10, 1.0f, rate);
-            dof.mUnk14 = atn::Lerp(mDof.mUnk14, 500.0f, rate);
-            dof.mUnk18 = atn::Lerp(mDof.mUnk18, 30.0f, rate);
-            dof.mUnk1C = atn::Lerp(mDof.mUnk1C, 10.0f, rate);
-            dof.mUnk28 = atn::Lerp(mDof.mUnk28, 0.8f, rate);
+            dof.mStart = atn::Lerp(mDof.mStart, 1.0f, rate);
+            dof.mEnd = atn::Lerp(mDof.mEnd, 500.0f, rate);
+            dof.mNearStart = atn::Lerp(mDof.mNearStart, 30.0f, rate);
+            dof.mNearEnd = atn::Lerp(mDof.mNearEnd, 10.0f, rate);
+            dof.mBlurWidth = atn::Lerp(mDof.mBlurWidth, 0.8f, rate);
             // The game reads mUnk28 here too (0x80229974).
-            dof.mUnk2C = atn::Lerp(mDof.mUnk28, 0.8f, rate);
+            dof.mBlurHeight = atn::Lerp(mDof.mBlurWidth, 0.8f, rate);
             atn::RenderConfig::instance_->SetDof(dof);
 
             atn::RenderConfig::ColorMatrix cm = atn::RenderConfig::Order()->GetColorMatrix();
             cm.mEnabled = 1;
-            cm.mUnk48 = 1;
-            cm.mUnk4C = atn::Lerp(0.0f, 0.3f, rate);
+            cm.mMonoEnable = 1;
+            cm.mMonoRate = atn::Lerp(0.0f, 0.3f, rate);
             atn::RenderConfig::instance_->SetColorMatrix(cm);
         }
     }

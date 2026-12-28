@@ -99,7 +99,7 @@ bool ArenaFloor::Query() {
 
 void ArenaFloor::Slot8() {
     ScriptParam param(1);
-    if (mUnk58 == 1) {
+    if (mLocData == 1) {
         param.mState = 4;
     }
     ScriptTrigger(&param);

@@ -206,8 +206,8 @@ int ControlCliffhang::fn_801AB9E4(int pointId) {
         return 0;
     }
 
-    const gs::InteractionPoint& from = scene->mUnkC4[connect->mFrom];
-    const gs::InteractionPoint& to = scene->mUnkC4[connect->mTo];
+    const gs::InteractionPoint& from = scene->mInteractionPointList[connect->mFrom];
+    const gs::InteractionPoint& to = scene->mInteractionPointList[connect->mTo];
     mUnk14 = from.mPosition;
     mUnk20 = to.mPosition;
     mUnk2C = pointId;

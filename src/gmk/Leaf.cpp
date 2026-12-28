@@ -93,7 +93,7 @@ void Leaf::LoopExecute() {
 
 void Leaf::Draw() {
     for (int i = 0; i < mNumLeaf; i++) {
-        if (Config::instance_->mUnk018) {
+        if (Config::instance_->mDrawMap) {
             atn::ModelInstance* inst = mPieces[i].mInstance;
             if (mVisible) {
                 inst->mScene = 0;

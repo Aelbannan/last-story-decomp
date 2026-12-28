@@ -369,7 +369,7 @@ public:
     Matrix3x4 mUnk060;                    // +0x060
     Matrix3x4* mUnk090;                   // +0x090: returned by 0x80476130(&mLod[0])
     int mUnk094;                          // +0x094: 6
-    float mUnk098;                        // +0x098: 0
+    float mPriority;                      // +0x098: 0
     Vector3 mBoundCenter;                 // +0x09C
     float mBoundRadius;                   // +0x0A8
     float mUnk0AC;                        // +0x0AC: 1

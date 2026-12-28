@@ -112,8 +112,9 @@ inline void Em005DoppelGanger::ControlMove() {
 
 Em005DoppelGanger::Em005DoppelGanger(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mUnk14B0(0), mUnk14B4(0), mUnk14B8(0), mUnk14BC(0), mUnk14C0(240),
-      mUnk14C4(0), mUnk14F8(0), mUnk14FC(0), mUnk1500(0), mUnk1504(0), mUnk1510(0), mUnk1514(0), mUnk1518(0),
-      mUnk151C(1), mUnk1520(0), mUnk1524(4), mUnk1528(0), mUnk152C(0), mUnk1540(0), mUnk1544(0), mUnk1548(0),
+      mUnk14C4(0), mDstCopyRobotId(0), mUnk14FC(0), mSrcCopyCharaId(0), mUnk1504(0), mUnk1510(0), mUnk1514(0),
+      mUnk1518(0),
+      mUnk151C(1), mUnk1520(0), mUnk1524(4), mJumpPoint(0), mWarpPoint(0), mUnk1540(0), mUnk1544(0), mUnk1548(0),
       mUnk154C(0), mDebugDisp(0) {
     mUnk12A5_40 = 1;
     mUnk12AA_80 = 1;
@@ -162,23 +163,23 @@ bool Em005DoppelGanger::Query() {
                 if (strcmp(cell, "JumpPoint") == 0) {
                     const gs::WarpPoint* point = scene->FindPoint(atn::atoi(csv.GetNextCell()));
                     if (point != 0) {
-                        mUnk1528 = point;
+                        mJumpPoint = point;
                     }
                 } else if (strcmp(cell, "WarpPoint") == 0) {
                     const gs::WarpPoint* point = scene->FindPoint(atn::atoi(csv.GetNextCell()));
                     if (point != 0) {
-                        mUnk152C = point;
+                        mWarpPoint = point;
                     }
                 } else if (strcmp(cell, "SrcCopyCharaId") == 0) {
-                    mUnk1500 = ::atoi(csv.GetNextCell());
-                    if (mUnk1500 < 0) {
+                    mSrcCopyCharaId = ::atoi(csv.GetNextCell());
+                    if (mSrcCopyCharaId < 0) {
                         mUnk1504 = PlayerManager::instance_->GetCharaTop();
                     } else {
-                        mUnk1504 = PlayerManager::instance_->FindByField58(mUnk1500);
+                        mUnk1504 = PlayerManager::instance_->FindByField58(mSrcCopyCharaId);
                     }
                 } else if (strcmp(cell, "DstCopyRobotId") == 0) {
-                    mUnk14F8 = ::atoi(csv.GetNextCell());
-                    mUnk14FC = static_cast<CopyRobotTask*>(EnemyManager::instance_->FindByField58(mUnk14F8));
+                    mDstCopyRobotId = ::atoi(csv.GetNextCell());
+                    mUnk14FC = static_cast<CopyRobotTask*>(EnemyManager::instance_->FindByField58(mDstCopyRobotId));
                 }
             } while (csv.NextLine());
         }
@@ -242,9 +243,9 @@ void Em005DoppelGanger::LoopExecute() {
         }
     }
     if (GameTask::Order()->GetLocalFlag(201) == 1) {
-        if (mUnk1528 != 0) {
-            mPosition = mUnk1528->mPosition;
-            mUnk1504->mPosition = mUnk1528->mPosition;
+        if (mJumpPoint != 0) {
+            mPosition = mJumpPoint->mPosition;
+            mUnk1504->mPosition = mJumpPoint->mPosition;
         }
         ChangeState(1);
         ResetAction(0);
@@ -346,8 +347,8 @@ void Em005DoppelGanger::LoopExecute() {
         if (mCtrlMode != 6 || (mUnk560 != 0x7C && mUnk560 != 0x7E && mUnk560 != 0x7B)) {
             atn::EffectManager::GetInstance()->PlayEfp(mUnk14C8, &mModel, 1.0f);
             atn::SE::Play("SE_EM005_010_1", mPosition, 1.0f, 0, -1);
-            if (mUnk152C != 0) {
-                mPosition = mUnk152C->mPosition;
+            if (mWarpPoint != 0) {
+                mPosition = mWarpPoint->mPosition;
             }
             ChangeState(2);
         }
@@ -703,8 +704,8 @@ void Em005DoppelGanger::fn_802531F4() {
                 atn::SE::Play("SE_EM005_010_1", mPosition, 1.0f, 0, -1);
             }
             if (fabsf(mModel.GetMotionFrame(0) - 55.0f) < FLT_EPSILON) {
-                if (mUnk152C != 0) {
-                    mPosition = mUnk152C->mPosition;
+                if (mWarpPoint != 0) {
+                    mPosition = mWarpPoint->mPosition;
                 }
                 ChangeState(2);
             }

@@ -35,7 +35,7 @@ public:
         int mUnk04;              // +0x04, point index (0x801EAEAC, 0x801EB844)
         int mUnk08;              // +0x08, point index (0x801EAEAC, 0x801EB848)
         atn::Vector3 mUnk0C;     // +0x0C, position
-        atn::Vector3 mUnk18;     // +0x18
+        atn::Vector3 mDPos;      // +0x18
         atn::Vector3 mUnk24;     // +0x24
         NpcTask* mUnk30;         // +0x30, spawned NPC (0x801EB77C, 0x801EB7EC)
     };

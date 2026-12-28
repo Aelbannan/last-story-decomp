@@ -104,7 +104,7 @@ template <>
 PlayerTask* CharaManager<PlayerTask>::FindByField58(int value) {
     PlayerTask* task = mHead;
     while (task != 0) {
-        if (value == task->mUnk58) {
+        if (value == task->mScriptID) {
             return task;
         }
         task = task->GetNext();
@@ -230,7 +230,7 @@ template <>
 EnemyTask* CharaManager<EnemyTask>::FindByField58(int value) {
     EnemyTask* task = mHead;
     while (task != 0) {
-        if (value == task->mUnk58) {
+        if (value == task->mScriptID) {
             return task;
         }
         task = task->GetNext();
@@ -320,7 +320,7 @@ template <>
 NpcTask* CharaManager<NpcTask>::FindByField58(int value) {
     NpcTask* task = mHead;
     while (task != 0) {
-        if (value == task->mUnk58) {
+        if (value == task->mScriptID) {
             return task;
         }
         task = task->GetNext();

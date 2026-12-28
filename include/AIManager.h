@@ -101,18 +101,18 @@ public:
     // Looks for a HidePoint for the character; returns its number, 0 without one. position and a as in 0x80019E88.
     int fn_800197A4(atn::Vector3* position, int* a, const CharaTask* chara, const atn::Vector3& direction, float angle,
                     int ignoreTarget);
-    // Position in front of the point no of GameScene::mUnkAC (0x80128744); b is the edge of the point,
+    // Position in front of the point no of GameScene::mHidePointList (0x80128744); b is the edge of the point,
     // or 0 to look for the first one. position and a may be 0.
     int fn_80019E88(atn::Vector3* position, int* a, int no, const gs::HidePointConnectCenter* connect);
 
     // Inlined in 0x800F3EF4; the names are descriptive.
-    int GetUnk7D8() const { return mUnk7D8; }
+    int GetUnk7D8() const { return mOffensiveWithTarget; }
     int GetTargetNum() const { return mUnkE0.size(); }
 
     int mUnk48;                             // +0x48
     int mUnk4C;                             // +0x4C
-    int mUnk50;                             // +0x50, on/off value of the debug menu
-    int mUnk54;                             // +0x54, on/off value of the debug menu
+    int mDebugMode;                         // +0x50, on/off value of the debug menu
+    int mDrawHate;                          // +0x54, on/off value of the debug menu
     int mUnk58;                             // +0x58, shows mUnk9C
     atn::LH_Binary mUnk5C;                  // +0x5C
     atn::LH_Binary mUnk64;                  // +0x64
@@ -133,9 +133,9 @@ public:
     AiTarget mUnk424;                       // +0x424
     AiTarget mUnk458;                       // +0x458
     atn::static_vector<AiTarget, 16> mUnk48C;  // +0x48C
-    int mUnk7D0;                            // +0x7D0, debug menu number from -1 to 9999
-    int mUnk7D4;                            // +0x7D4, debug menu number from -1 to 9999
-    int mUnk7D8;                            // +0x7D8, on/off value of the debug menu
+    int mAttackTargetFrame;                 // +0x7D0, debug menu number from -1 to 9999
+    int mSupportTargetFrame;                // +0x7D4, debug menu number from -1 to 9999
+    int mOffensiveWithTarget;               // +0x7D8, on/off value of the debug menu
     atn::MindowsScopePtr mFolder;           // +0x7DC
 };
 

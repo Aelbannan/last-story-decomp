@@ -25,7 +25,7 @@ bool BootTask::Query() {
         }
         atn::Loader::sInstance->fn_8046EC7C();
         atn::AudioDevice::Order()->fn_80046EE0("/sound/LastWorld_xx.brsar");
-        atn::SoundManager::instance_->mUnk2A10 = atn::AudioDevice::Order()->fn_800499D0();
+        atn::SoundManager::instance_->mOutputMode = atn::AudioDevice::Order()->fn_800499D0();
         if (SetConfig::instance_ != 0) {
             SetConfig::instance_->fn_8057F0FC();
         }

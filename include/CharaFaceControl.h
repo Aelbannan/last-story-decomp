@@ -58,11 +58,11 @@ public:
     void SetMotion(int motionNo, bool a, bool b, bool c, float d, float e);                              // 0x8011E81C
     void SetMotionParts(const atn::SimpleArray<MotionPart>& parts, bool a, bool b, float c, float d);    // 0x8011EB18
     void StartBlink(float a, float b, float c, float d, float e);                                        // 0x8011EE58
-    void SetNodeVariationList(const atn::SimpleVector<atn::ModelNodeVariation>& list) { mUnk44[mUnk5C] = list; }
+    void SetNodeVariationList(const atn::SimpleVector<atn::ModelNodeVariation>& list) { mNodeVariationList[mUnk5C] = list; }
 
     atn::Model* mModel;                                  // +0x00
     MotionSet mMotionSets[2];                            // +0x04
-    atn::SimpleVector<atn::ModelNodeVariation> mUnk44[2];  // +0x44
+    atn::SimpleVector<atn::ModelNodeVariation> mNodeVariationList[2];  // +0x44
     int mUnk5C;                                          // +0x5C, index of the active motion set (0 or 1)
     // The time of a blink, set by 0x8011EE58; the constructor sets only +0x60.
     float mUnk60;                                        // +0x60, runs down from mUnk6C, below 0 if there is none

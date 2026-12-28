@@ -42,24 +42,24 @@ private:
 
     atn::Model mModel;                     // +0xF4
     atn::ColliObject mColli;               // +0x4C4
-    atn::ColliObject mUnk54C;              // +0x54C
+    atn::ColliObject mCollisionAfter;      // +0x54C
     float mUnk5D4;                         // +0x5D4
     float mUnk5D8;                         // +0x5D8
     int mUnk5DC;                           // +0x5DC
     int mUnk5E0;                           // +0x5E0
     int mUnk5E4;                           // +0x5E4
     int mUnk5E8;                           // +0x5E8
-    int mUnk5EC;                           // +0x5EC
+    int mKnobOffset;                       // +0x5EC
     int mUnk5F0;                           // +0x5F0
     int mUnk5F4;                           // +0x5F4, -1
     atn::Vector3 mUnk5F8;                  // +0x5F8
     float mUnk604;                         // +0x604
-    int mUnk608;                           // +0x608
+    int mColliImediate;                    // +0x608
     int mUnk60C;                           // +0x60C
     Unk610 mUnk610[3];                     // +0x610
-    atn::Texture mUnk6A0;        // +0x6A0, a texture
+    atn::Texture mProjectEffect;  // +0x6A0, a texture
     int mUnk6D0;                           // +0x6D0
-    atn::static_string<32, char> mUnk6D4;  // +0x6D4
+    atn::static_string<32, char> mBoundCenterNode;  // +0x6D4
     unsigned char mUnk6F4[4];              // +0x6F4, unknown
 };
 

@@ -61,7 +61,7 @@ struct GameSaveData {
         CharaLoadInfo mCharas[CHARA_MAX];       // +0x4508
         unsigned short mCharaNum;               // +0x4D08
         MapNo mMapNo;                           // +0x4D0C
-        unsigned int mPlayerId;                 // +0x4D14, CharaTask::mUnk58 of the first player, -1 for none
+        unsigned int mPlayerId;                 // +0x4D14, CharaTask::mScriptID of the first player, -1 for none
         MapPartsState mMapParts[PARTS_NUM];     // +0x4D18
         unsigned char mUnk4F18[0x40];           // +0x4F18, unknown
     };
@@ -80,12 +80,12 @@ struct GameSaveData {
             Player() : mFlags(0) {}
 
             bool IsValid() const { return (mFlags & FLAG_VALID) == FLAG_VALID; }
-            bool IsChara(const CharaTask* chara) const { return mId == chara->mUnk58; }
+            bool IsChara(const CharaTask* chara) const { return mId == chara->mScriptID; }
 
             unsigned short mFlags;       // +0x00
             unsigned char mUnk02;        // +0x02, CharaAIData::mUnkC0
             signed char mArms;           // +0x03, index of the weapon, negative for none
-            int mId;                     // +0x04, CharaTask::mUnk58
+            int mId;                     // +0x04, CharaTask::mScriptID
             atn::Vector3 mPosition;      // +0x08
             atn::Vector3 mRotation;      // +0x14
             int mUnk20;                  // +0x20, CharaAIData::mUnkB4
@@ -144,7 +144,7 @@ struct GameSaveData {
                 mStatus[2].mGrowth.mUnk08 = mStatus[0].mGrowth.mUnk08;
                 mStatus[2].mUnk28.mUnk78 = mStatus[0].mUnk28.mUnk78;
                 mStatus[2].mUnkE8.mUnk78 = mStatus[0].mUnkE8.mUnk78;
-                mStatus[2].mUnk228 = 1.0f;
+                mStatus[2].mTension = 1.0f;
             }
         }
 
@@ -170,7 +170,7 @@ struct GameSaveData {
             unsigned short mFlags;       // +0x00
             unsigned char mUnk02;        // +0x02, CharaAIData::mUnkC0
             unsigned char mArms;         // +0x03, index of the weapon
-            int mId;                     // +0x04, CharaTask::mUnk58
+            int mId;                     // +0x04, CharaTask::mScriptID
             int mUnk08;                  // +0x08, CharaAIData::mUnkB4
             unsigned char mUnk0C[0x20];  // +0x0C, unknown
         };

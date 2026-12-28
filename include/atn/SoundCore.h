@@ -202,7 +202,7 @@ public:
     int mUnk94;                      // +0x94: unknown
     unsigned int mSoundId;           // +0x98
     unsigned int mFlags;             // +0x9C: bit 2 is returned by 0x800CB4A4
-    int mUnkA0;                      // +0xA0
+    int mPaused;                     // +0xA0
     int mRefCount;                   // +0xA4: number of handles
     const SoundParam* mUnkA8;        // +0xA8: of the player
     const SoundParam* mUnkAC;        // +0xAC: of the category

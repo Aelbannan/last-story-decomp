@@ -101,7 +101,7 @@ public:
     OpenBoard(atn::Task* parent, int id, int no)
         : GimmickCommon(parent, id, no),
           mModel(8, 0x20),
-          mUnk558(50.0f),
+          mOpenDistance(50.0f),
           mUnk55C(0.0f),
           mUnk57C(0.0f) {
         mState = 0;
@@ -124,8 +124,8 @@ public:
 private:
     atn::Model mModel;            // +0xF4
     atn::ColliObject mColli;      // +0x4C4
-    atn::EfpFile mUnk54C;         // +0x54C
-    float mUnk558;                // +0x558
+    atn::EfpFile mEfp;            // +0x54C
+    float mOpenDistance;          // +0x558
     Interpolator<float> mUnk55C;  // +0x55C
     float mUnk57C;                // +0x57C
 };

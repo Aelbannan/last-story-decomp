@@ -142,7 +142,7 @@ void Chain::LoopExecute() {
 }
 
 void Chain::Draw() {
-    if (mUnk30C != 0 && Config::instance_->mUnk018 != 0) {
+    if (mUnk30C != 0 && Config::instance_->mDrawMap != 0) {
         fn_803ED610(&mModel);
     }
 }

@@ -61,9 +61,9 @@ private:
     void SetState(int state);     // 0x80435684, name descriptive: sets mUnk11C
     int fn_80435908();            // 0x80435908: chooses the point of the item, 0 if there is none
 
-    atn::EfpFile mUnkF4;                // +0xF4, EFP
-    atn::EfpFile mUnk100;               // +0x100, EFP_ITEM
-    atn::EfpFile mUnk10C;               // +0x10C, EFP_GET
+    atn::EfpFile mEfp;                  // +0xF4, EFP
+    atn::EfpFile mEfpItem;              // +0x100, EFP_ITEM
+    atn::EfpFile mEfpGet;               // +0x10C, EFP_GET
     int mUnk118;                        // +0x118, mode of the camera in the last frame
     int mUnk11C;                        // +0x11C, 0: none, 1: waits, 2: not seen yet, 3: can be taken, 4: over
     float mUnk120;                      // +0x120, 10, radius of the item

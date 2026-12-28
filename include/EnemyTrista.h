@@ -63,15 +63,15 @@ public:
     int mUnk14DC;                             // +0x14DC, 0x8035BF18
     int mUnk14E0;                             // +0x14E0, attacks are avoided while it is set (ControlShingan)
     float mUnk14E4;                           // +0x14E4, frames left of mUnk14E0
-    const db::Skill* mUnk14E8;                // +0x14E8, "NormalAttackID"
-    const db::Skill* mUnk14EC;                // +0x14EC, "GuardCounterID"
-    const db::Skill* mUnk14F0;                // +0x14F0, "HighJumpAttackID"
-    const db::Skill* mUnk14F4;                // +0x14F4, "EventDamageSkillID"
+    const db::Skill* mNormalAttack;           // +0x14E8, "NormalAttackID"
+    const db::Skill* mGuardCounter;           // +0x14EC, "GuardCounterID"
+    const db::Skill* mHighJumpAttack;         // +0x14F0, "HighJumpAttackID"
+    const db::Skill* mEventDamageSkill;       // +0x14F4, "EventDamageSkillID"
     atn::EfpFile mUnk14F8;                    // +0x14F8, constructed at 0x8035BF34
     atn::EfpFile mUnk1504;                    // +0x1504, constructed at 0x8035BF3C
     atn::EfpFile mUnk1510;                    // +0x1510, constructed at 0x8035BF44
     atn::static_vector<const db::Skill*, 8> mUnk151C;  // +0x151C, skills that cannot hit while mUnk14E0 is set
-    atn::static_vector<Unk1544, 8> mUnk1540;  // +0x1540, count and items, 0x8035BF6C
+    atn::static_vector<Unk1544, 8> mEvent;    // +0x1540, count and items, 0x8035BF6C
     int mWaitFrame;                           // +0x15A4, debug label "WaitFrame"
     int mDamageSubtractWait;                  // +0x15A8, debug label "DamageSubtractWait"
     float mAttackChanceFrame;                 // +0x15AC, debug label "AttackChanceFrame"

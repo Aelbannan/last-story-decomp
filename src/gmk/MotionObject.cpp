@@ -29,7 +29,7 @@ MotionObject* MotionObject::SetTask(atn::Task* parent, int id, int no) {
 }
 
 MotionObject::MotionObject(atn::Task* parent, int id, int no)
-    : GimmickCommon(parent, id, no), mUnkF4(0), mUnkF8(0), mUnk215C(0), mUnk2280(-1) {
+    : GimmickCommon(parent, id, no), mUnkF4(0), mUnkF8(0), mUnk215C(0), mInitState(-1) {
     mState = 0;
     memset(mUnk1F7C, 0, sizeof(mUnk1F7C));
     memset(mUnk22A4, 0, sizeof(mUnk22A4));
@@ -42,8 +42,8 @@ bool MotionObject::Query() {
         for (int i = 0; i < 8; i++) {
             if (mUnk1F7C[i] != 0) {
                 ApplyLightMap(&mModels[i]);
-                if (mUnk2284.size() != 0 && mModels[i].mUnk0B0 < 0) {
-                    mModels[i].fn_80095D44(mModels[i].GetNodeNoByName(mUnk2284.c_str(), 0), -1);
+                if (mBoundCenterNode.size() != 0 && mModels[i].mUnk0B0 < 0) {
+                    mModels[i].fn_80095D44(mModels[i].GetNodeNoByName(mBoundCenterNode.c_str(), 0), -1);
                 }
             }
         }
@@ -54,10 +54,10 @@ bool MotionObject::Query() {
 
 void MotionObject::Slot8() {
     ScriptParam param;
-    if (mUnk58 > 0) {
-        param.mState = mUnk58;
+    if (mLocData > 0) {
+        param.mState = mLocData;
     } else {
-        param.mState = mUnk2280 >= 0 ? mUnk2280 : mUnk58;
+        param.mState = mInitState >= 0 ? mInitState : mLocData;
     }
     ScriptTrigger(&param);
     Slot9();
@@ -70,16 +70,16 @@ void MotionObject::Slot8() {
 void MotionObject::LoopExecute() {
     if (mUnk215C != 0) {
         mUnk215C = 0;
-        ScriptParam param(mUnk211C[mState].mUnk00);
+        ScriptParam param(mStateSetting[mState].mUnk00);
         ScriptTrigger(&param);
     }
     atn::Model* model = GetCurrentModel();
-    Unk1F9C& motion = mUnk1F9C[mState];
+    Unk1F9C& motion = mMotion[mState];
     Unk203C& colli = mUnk203C[mState];
-    Unk209C& efp = mUnk209C[mState];
-    Unk211C& setting = mUnk211C[mState];
+    Unk209C& efp = mEfp[mState];
+    Unk211C& setting = mStateSetting[mState];
     if (mState != mUnkF4) {
-        Unk209C& prevEfp = mUnk209C[mUnkF4];
+        Unk209C& prevEfp = mEfp[mUnkF4];
         Unk203C& prevColli = mUnk203C[mUnkF4];
         if (mUnk1F7C[mState] != 0) {
             mModels[mState].SetMotion(0, motion.mUnk00, motion.mUnk04, motion.mUnk08, motion.mUnk09, 0.1f, 1);
@@ -195,18 +195,18 @@ void MotionObject::fn_804139D8() {
     if (model == 0) {
         return;
     }
-    for (unsigned int i = 0; i < mUnk22C4[mState].size(); i++) {
-        MaterialAlphaRow& item = mUnk22C4[mState][i];
+    for (unsigned int i = 0; i < mMatAlpha[mState].size(); i++) {
+        MaterialAlphaRow& item = mMatAlpha[mState][i];
         item.fn_803EBE74(model);
     }
-    for (unsigned int i = 0; i < mUnk2304[mState].size(); i++) {
-        NodeVisibleRow& item = mUnk2304[mState][i];
+    for (unsigned int i = 0; i < mNodeVis[mState].size(); i++) {
+        NodeVisibleRow& item = mNodeVis[mState][i];
         item.fn_803EC0F8(model);
     }
 }
 
 void MotionObject::Draw() {
-    if (Config::instance_->mUnk018 != 0) {
+    if (Config::instance_->mDrawMap != 0) {
         if (GetCurrentModel() != 0) {
             DrawModel(GetCurrentModel());
         }
@@ -221,7 +221,7 @@ bool MotionObject::Slot5() {
         if (mUnk203C[i].mUnk00 != 0 && mUnk203C[i].mUnk00->IsLoading()) {
             return true;
         }
-        if (mUnk209C[i].mUnk00.IsLoading()) {
+        if (mEfp[i].mUnk00.IsLoading()) {
             return true;
         }
     }
@@ -241,11 +241,11 @@ void MotionObject::Slot6() {
         char name[256];
         if (strcmp(token, "MODEL") == 0) {
             if (alphaNum != 0) {
-                mUnk22C4[state].Create(alphaNum, MEMORY_TAG_1, "");
+                mMatAlpha[state].Create(alphaNum, MEMORY_TAG_1, "");
                 alphaNum = 0;
             }
             if (visibleNum != 0) {
-                mUnk2304[state].Create(visibleNum, MEMORY_TAG_1, "");
+                mNodeVis[state].Create(visibleNum, MEMORY_TAG_1, "");
                 visibleNum = 0;
             }
             state++;
@@ -257,12 +257,12 @@ void MotionObject::Slot6() {
             mModels[state].AddLod(name, 0, atn::atof(csv.GetNextCell()));
         } else if (strcmp(token, "MOTION") == 0) {
             strcpy(name, csv.GetNextCell());
-            mUnk1F9C[state].mUnk00 = db::GetMotionIdFromMotionName(csv.GetNextCell());
-            mModels[state].LoadMotion(mUnk1F9C[state].mUnk00, name);
-            mUnk1F9C[state].mUnk04 = atn::atof(csv.GetNextCell());
-            mUnk1F9C[state].mUnk08 = atoi(csv.GetNextCell()) == 1;
-            mUnk1F9C[state].mUnk09 = atoi(csv.GetNextCell()) == 1;
-            mUnk1F9C[state].mUnk0C = atn::atof(csv.GetNextCell());
+            mMotion[state].mUnk00 = db::GetMotionIdFromMotionName(csv.GetNextCell());
+            mModels[state].LoadMotion(mMotion[state].mUnk00, name);
+            mMotion[state].mUnk04 = atn::atof(csv.GetNextCell());
+            mMotion[state].mUnk08 = atoi(csv.GetNextCell()) == 1;
+            mMotion[state].mUnk09 = atoi(csv.GetNextCell()) == 1;
+            mMotion[state].mUnk0C = atn::atof(csv.GetNextCell());
         } else if (strcmp(token, "COLLI_OBJECT") == 0) {
             Unk203C& colli = mUnk203C[state];
             colli.mUnk00 = new (MEMORY_TAG_12, "", "", 0) atn::ColliObject;
@@ -284,7 +284,7 @@ void MotionObject::Slot6() {
             colli->mColli.SetFlags(8);
             colli->mColli.SetOwner(this);
         } else if (strcmp(token, "EFP") == 0) {
-            Unk209C& efp = mUnk209C[state];
+            Unk209C& efp = mEfp[state];
             efp.mUnk00.LoadRequest(csv.GetNextCell());
             for (const char* opt = csv.GetNextCell(); opt[0] != 0; opt = csv.GetNextCell()) {
                 if (strcmp(opt, "EFF_CLEAR_IMMEDIATE") == 0) {
@@ -295,15 +295,15 @@ void MotionObject::Slot6() {
                 }
             }
         } else if (strcmp(token, "PLAYER_ACTION") == 0) {
-            mUnk2160[state].mUnk00 = 1;
-            mUnk2160[state].mUnk04 = atn::atof(csv.GetNextCell());
-            mUnk2160[state].mUnk08 = atn::atof(csv.GetNextCell());
-            mUnk2160[state].mUnk0C = atn::atof(csv.GetNextCell());
-            mUnk2160[state].mUnk10 = atn::atof(csv.GetNextCell());
-            mUnk2160[state].mUnk14.x = atn::atof(csv.GetNextCell());
-            mUnk2160[state].mUnk14.y = atn::atof(csv.GetNextCell());
-            mUnk2160[state].mUnk14.z = atn::atof(csv.GetNextCell());
-            mUnk2160[state].mUnk20 = atn::math::DegreeToRadian(atn::atof(csv.GetNextCell()));
+            mPlayerAction[state].mUnk00 = 1;
+            mPlayerAction[state].mUnk04 = atn::atof(csv.GetNextCell());
+            mPlayerAction[state].mUnk08 = atn::atof(csv.GetNextCell());
+            mPlayerAction[state].mUnk0C = atn::atof(csv.GetNextCell());
+            mPlayerAction[state].mUnk10 = atn::atof(csv.GetNextCell());
+            mPlayerAction[state].mUnk14.x = atn::atof(csv.GetNextCell());
+            mPlayerAction[state].mUnk14.y = atn::atof(csv.GetNextCell());
+            mPlayerAction[state].mUnk14.z = atn::atof(csv.GetNextCell());
+            mPlayerAction[state].mUnk20 = atn::math::DegreeToRadian(atn::atof(csv.GetNextCell()));
             mUnkE8 = 6;
             mUnkEC = 0;
         } else if (strcmp(token, "MATALPHA") == 0) {
@@ -311,14 +311,14 @@ void MotionObject::Slot6() {
         } else if (strcmp(token, "NODEVIS") == 0) {
             visibleNum++;
         } else if (strcmp(token, "INIT_STATE") == 0) {
-            mUnk2280 = atoi(csv.GetNextCell());
+            mInitState = atoi(csv.GetNextCell());
         }
     } while (csv.NextLine());
     if (alphaNum != 0) {
-        mUnk22C4[state].Create(alphaNum, MEMORY_TAG_1, "");
+        mMatAlpha[state].Create(alphaNum, MEMORY_TAG_1, "");
     }
     if (visibleNum != 0) {
-        mUnk2304[state].Create(visibleNum, MEMORY_TAG_1, "");
+        mNodeVis[state].Create(visibleNum, MEMORY_TAG_1, "");
     }
 }
 
@@ -342,15 +342,15 @@ void MotionObject::Slot7() {
             mUnk22A4[state] = atoi(csv.GetNextCell());
         } else if (strcmp(token, "STATE_SETTING") == 0) {
             int s = atoi(csv.GetNextCell());
-            mUnk211C[s].mUnk00 = atoi(csv.GetNextCell());
-            mUnk211C[s].mUnk04 = atoi(csv.GetNextCell());
+            mStateSetting[s].mUnk00 = atoi(csv.GetNextCell());
+            mStateSetting[s].mUnk04 = atoi(csv.GetNextCell());
         } else if (strcmp(token, "BOUND_CENTER_NODE") == 0) {
-            mUnk2284 = csv.GetNextCell();
+            mBoundCenterNode = csv.GetNextCell();
         } else if (strcmp(token, "MATALPHA") == 0) {
-            mUnk22C4[state][alphaIdx].fn_803EBC44(&csv, &mModels[state]);
+            mMatAlpha[state][alphaIdx].fn_803EBC44(&csv, &mModels[state]);
             alphaIdx++;
         } else if (strcmp(token, "NODEVIS") == 0) {
-            mUnk2304[state][visibleIdx].fn_803EC0A4(&csv, &mModels[state]);
+            mNodeVis[state][visibleIdx].fn_803EC0A4(&csv, &mModels[state]);
             visibleIdx++;
         }
     } while (csv.NextLine());
@@ -386,8 +386,8 @@ int MotionObject::Slot15(GimmickDamageParam* param) {
             return 0;
         }
     }
-    if (mUnk211C[mState].mUnk00 >= 0) {
-        ScriptParam scriptParam(mUnk211C[mState].mUnk00);
+    if (mStateSetting[mState].mUnk00 >= 0) {
+        ScriptParam scriptParam(mStateSetting[mState].mUnk00);
         ScriptTrigger(&scriptParam);
     }
     return 0;
@@ -416,11 +416,11 @@ bool MotionObject::Slot16(const atn::Vector3& position, const atn::Vector3& dire
 }
 
 void MotionObject::Slot17(CharaTask* chara) {
-    if (mUnk2160[mState].mUnk00 != 0) {
-        atn::Vector3 pos = mUnk2160[mState].mUnk14;
+    if (mPlayerAction[mState].mUnk00 != 0) {
+        atn::Vector3 pos = mPlayerAction[mState].mUnk14;
         pos.Transform(mModels[mState].mUnk008.mMtx);
         atn::Vector3 rot = mRotation;
-        rot.y = atn::NormalizeAngle(rot.y + mUnk2160[mState].mUnk20);
+        rot.y = atn::NormalizeAngle(rot.y + mPlayerAction[mState].mUnk20);
         chara->mPosition = pos;
         chara->mRotation = rot;
         chara->SetProgramControl(new (MEMORY_TAG_1, "", "", 0) chr::ControlBreakOpen(chara, this));

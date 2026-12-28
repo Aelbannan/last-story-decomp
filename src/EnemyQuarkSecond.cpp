@@ -263,7 +263,7 @@ void EnemyQuarkSecond::LoopExecute() {
                                                        atn::Vector3(0.0f, 0.0f, 0.0f), 4.0f);
             GameTask::Order()->SetGlobalFlag(908, 1, 0);
             mUnk14C4->GetStatus()->fn_8012D180();
-            mUnk14C4->GetStatus()->mUnk228 = 1.0f;
+            mUnk14C4->GetStatus()->mTension = 1.0f;
             mUnk14C4->GetModel()->SetNodeVisible("op_eyepatch", 0);
         }
     }
@@ -281,7 +281,7 @@ void EnemyQuarkSecond::LoopExecute() {
     } else {
         mStatus.SetUnk2FC(0.0f);
     }
-    if (mUnk14BC == 1 && mUnk14C4->GetStatus()->mUnk228 >= 1.0f) {
+    if (mUnk14BC == 1 && mUnk14C4->GetStatus()->mTension >= 1.0f) {
         if (mUnk14C8) {
             if (mUnk14C4->GetUnk560() == 0x1E) {
                 fn_8034472C(119, 1);
@@ -490,7 +490,7 @@ void EnemyQuarkSecond::fn_8033A7A0() {
     float distance = (mPosition - position).GetLengthXZ();
     int action = 0;
     if (mUnk14BC != 2) {
-        if (mStatus.mUnk228 >= 1.0f) {
+        if (mStatus.mTension >= 1.0f) {
             action = 6;
         } else if (!mUnk1628 && mMode > 0) {
             action = 9;
@@ -756,7 +756,7 @@ void EnemyQuarkSecond::fn_8033D040() {
             mUnk1658 = BattleTask::Order()->GetHitId();
             mUnk164C = mPosition + offset;
             mUnk164C.y = 0.0f;
-            mStatus.mUnk228 = 0.0f;
+            mStatus.mTension = 0.0f;
             atn::SE::Play("SE_EM211_010", 1.0f, 0, -1);
         }
     } else {

@@ -175,7 +175,7 @@ bool fn_8003F440(const CharaTask* chara, const SkillPack* pack) {
     if (empty) {
         return false;
     }
-    return chara->mStatus.mUnk08 >= cost;
+    return chara->mStatus.mMP >= cost;
 }
 
 // Part of the damage for the attributes. Inlined, the name is descriptive.

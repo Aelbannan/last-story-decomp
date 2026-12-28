@@ -79,15 +79,15 @@ int ControlUseSkill::VFunc01() {
                 }
             }
             if ((skill->mUnkAC & 0x40000) == 0x40000) {
-                mOwner->mStatus.mUnk228 = 0.0f;
+                mOwner->mStatus.mTension = 0.0f;
             } else if (mOwner->mType == 0) {
-                mOwner->mStatus.mUnk08 = 0.0f;
+                mOwner->mStatus.mMP = 0.0f;
             }
         }
     } else if (frame >= model.GetMotionEndFrame(0)) {
         CharaTask* owner = mOwner;
         if (owner->mAIData.mUnkDC != 0 && (owner->IsUnkG() || owner->IsUnkL())) {
-            owner->mAIData.mUnkE0_4000 = 1;
+            owner->mAIData.mActEndFlg = 1;
         }
         result = 1;
     }

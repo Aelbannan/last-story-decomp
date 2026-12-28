@@ -484,7 +484,7 @@ void EnemyQuarkFirst::vfunc63() {
         if (vfunc60() && mCtrlMode == 2) {
             if (mUnk14D8 == 1) {
                 SetActionMode(6);
-            } else if (mStatus.mUnk228 >= 1.0f) {
+            } else if (mStatus.mTension >= 1.0f) {
                 mUnk14EC.Set(0.0f, 0.0f, 0.0f);
                 mUnk1578 = 8;
                 SetActionMode(10);

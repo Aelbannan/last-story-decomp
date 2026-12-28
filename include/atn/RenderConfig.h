@@ -63,27 +63,27 @@ public:
     // Depth of field, sizeof 0x30.
     struct Dof {
         Dof()
-            : mEnabled(1), mUnk04(0), mUnk08(0), mClearFar(1), mUnk10(200.0f), mUnk14(500.0f), mUnk18(30.0f),
-              mUnk1C(10.0f), mWidth(320), mHeight(224), mUnk28(1.5f), mUnk2C(1.5f) {}
+            : mEnabled(1), mDebug(0), mView(0), mClearFar(1), mStart(200.0f), mEnd(500.0f), mNearStart(30.0f),
+              mNearEnd(10.0f), mWidth(320), mHeight(224), mBlurWidth(1.5f), mBlurHeight(1.5f) {}
 
         int mEnabled;   // +0x00
-        int mUnk04;     // +0x04
-        int mUnk08;     // +0x08
+        int mDebug;     // +0x04
+        int mView;      // +0x08
         int mClearFar;  // +0x0C: word CLEARFAR
-        float mUnk10;   // +0x10
-        float mUnk14;   // +0x14
-        float mUnk18;   // +0x18
-        float mUnk1C;   // +0x1C
+        float mStart;   // +0x10
+        float mEnd;     // +0x14
+        float mNearStart;  // +0x18
+        float mNearEnd;  // +0x1C
         int mWidth;     // +0x20
         int mHeight;    // +0x24
-        float mUnk28;   // +0x28
-        float mUnk2C;   // +0x2C
+        float mBlurWidth;  // +0x28
+        float mBlurHeight;  // +0x2C
     };
 
     // sizeof 0x28.
     struct ShadowParam {
         ShadowParam()
-            : mEnabled(1), mUnk04(0), mUnk08(250.0f), mColor(0.5f, 0.5f, 0.5f, 1.0f) {
+            : mEnabled(1), mMode(0), mCullDistance(250.0f), mColor(0.5f, 0.5f, 0.5f, 1.0f) {
             SetDirection(Vector3(1.0f, -1.0f, 1.0f).GetNormalize());
         }
 
@@ -93,8 +93,8 @@ public:
         void AddParams(MindowsFolder* folder);  // 0x800BBEFC, the name is descriptive
 
         int mEnabled;        // +0x00
-        int mUnk04;          // +0x04
-        float mUnk08;        // +0x08
+        int mMode;           // +0x04
+        float mCullDistance;  // +0x08
         Color mColor;        // +0x0C
         Vector3 mDirection;  // +0x1C
     };
@@ -102,31 +102,33 @@ public:
     // sizeof 0x48.
     struct GodRay {
         GodRay()
-            : mEnabled(0), mUnk04(0), mUnk08(2), mUnk0C(3), mUnk10(1), mUnk14(0), mUnk18(0), mUnk1C(-3.0f),
-              mUnk20(-3.0f), mUnk24(1.0f), mColor(0.75f, 0.75f, 0.75f, 1.0f), mUnk38(0.0f, 1.0f, 0.0f), mUnk44(100.0f) {
+            : mEnabled(0), mDebug(0), mUnk08(2), mIterations(3), mDirectional(1), mUseColor(0), mMode(0),
+              mBlurWidth(-3.0f),
+              mBlurHeight(-3.0f), mRadialScale(1.0f), mColor(0.75f, 0.75f, 0.75f, 1.0f), mPosition(0.0f, 1.0f, 0.0f),
+              mRadius(100.0f) {
         }
 
         void AddParams(MindowsFolder* folder);  // 0x800BB4FC: adds the values to a debug folder, the name is descriptive
         void fn_800BB6C0(CsvTab& csv);  // 0x800BB6C0: reads the values from the map file
 
         int mEnabled;    // +0x00
-        int mUnk04;      // +0x04
+        int mDebug;      // +0x04
         int mUnk08;      // +0x08
-        int mUnk0C;      // +0x0C
-        int mUnk10;      // +0x10: 0 or 1, the meaning of mUnk38
-        int mUnk14;      // +0x14
-        int mUnk18;      // +0x18: 0 to 2
-        float mUnk1C;    // +0x1C
-        float mUnk20;    // +0x20
-        float mUnk24;    // +0x24
+        int mIterations;  // +0x0C
+        int mDirectional;  // +0x10: 0 or 1, the meaning of mPosition
+        int mUseColor;   // +0x14
+        int mMode;       // +0x18: 0 to 2
+        float mBlurWidth;  // +0x1C
+        float mBlurHeight;  // +0x20
+        float mRadialScale;  // +0x24
         Color mColor;    // +0x28
-        Vector3 mUnk38;  // +0x38
-        float mUnk44;    // +0x44
+        Vector3 mPosition;  // +0x38
+        float mRadius;   // +0x44
     };
 
     // sizeof 0x50.
     struct ColorMatrix {
-        ColorMatrix() : mEnabled(0), mUnk44(0), mUnk48(0), mUnk4C(1.0f) {
+        ColorMatrix() : mEnabled(0), mPriority(0), mMonoEnable(0), mMonoRate(1.0f) {
             mRow[0] = Vector4(1.0f, 0.0f, 0.0f, 0.0f);
             mRow[1] = Vector4(0.0f, 1.0f, 0.0f, 0.0f);
             mRow[2] = Vector4(0.0f, 0.0f, 1.0f, 0.0f);
@@ -138,9 +140,9 @@ public:
 
         int mEnabled;     // +0x00
         Vector4 mRow[4];  // +0x04
-        int mUnk44;       // +0x44
-        int mUnk48;       // +0x48
-        float mUnk4C;     // +0x4C
+        int mPriority;    // +0x44
+        int mMonoEnable;  // +0x48
+        float mMonoRate;  // +0x4C
     };
 
     // sizeof 0x34, from the members that the constructor sets.
@@ -151,21 +153,21 @@ public:
 
         void fn_800BC328(CsvTab& csv);  // 0x800BC328: reads the values from the map file
 
-        int mUnk00;        // +0x00
+        int mDebug;        // +0x00
         int mEnabled;      // +0x04
-        float mUnk08;      // +0x08
-        float mUnk0C[8];   // +0x0C
-        float mUnk2C;      // +0x2C
-        float mUnk30;      // +0x30
+        float mPriority;   // +0x08
+        float mGamma[8];   // +0x0C
+        float mLutScale;   // +0x2C
+        float mGammaScale;  // +0x30
     };
 
     // Effect that database/camp/camp_config.csv describes (0x805303D4), sizeof 0x24, copy constructor 0x80366E08. The last members have the names of
     // the words of that file.
     struct Unk374 {
-        Unk374() : mEnabled(0), mUnk04(0), mColor(1.0f, 1.0f, 1.0f, 1.0f), mAngle(0.0f), mScale(0.0f), mZoom(0.0f) {}  // 0x803D6E3C
+        Unk374() : mEnabled(0), mDebug(0), mColor(1.0f, 1.0f, 1.0f, 1.0f), mAngle(0.0f), mScale(0.0f), mZoom(0.0f) {}  // 0x803D6E3C
 
         int mEnabled;  // +0x00
-        int mUnk04;    // +0x04
+        int mDebug;    // +0x04
         Color mColor;  // +0x08
         float mAngle;  // +0x18
         float mScale;  // +0x1C
@@ -184,15 +186,15 @@ public:
 
     // Debug folder "Rain".
     struct Rain {
-        Rain() : mUnk00(0), mUnk04(0), mUnk08(1.0f), mUnk0C(0.05f) {}
+        Rain() : mEnabled(0), mDebug(0), mWarp(1.0f), mRate(0.05f) {}
 
         void AddParams(MindowsFolder* folder);  // 0x800BB8D8, the name is descriptive
         void fn_800BB994(CsvTab& csv);          // 0x800BB994: reads the values from the map file
 
-        int mUnk00;    // +0x00: Enabled
-        int mUnk04;    // +0x04: Debug
-        float mUnk08;  // +0x08: Warp
-        float mUnk0C;  // +0x0C: Rate
+        int mEnabled;  // +0x00: Enabled
+        int mDebug;    // +0x04: Debug
+        float mWarp;   // +0x08: Warp
+        float mRate;   // +0x0C: Rate
     };
 
     // Debug folder "Haze", sizeof 0x3C.
@@ -217,38 +219,41 @@ public:
     // Settings of the motion blur. The name is descriptive: RestoreMotionBlur() of Event::Manager copies them.
     struct MotionBlur {
         MotionBlur()
-            : mUnk00(0), mUnk04(0), mUnk08(0), mUnk0C(1.0f), mUnk10(0.0f), mUnk14(0), mUnk18(0), mUnk1C(0.02f),
-              mUnk20(0.02f) {}
+            : mUnk00(0), mDebug(0), mFrozen(0), mScale(1.0f), mShift(0.0f), mStartBlend(0), mEndBlend(0),
+              mStartBlendSpeed(0.02f),
+              mEndBlendSpeed(0.02f) {}
 
         int mUnk00;    // +0x00, enables the effect
-        int mUnk04;    // +0x04
-        int mUnk08;    // +0x08
-        float mUnk0C;  // +0x0C
-        float mUnk10;  // +0x10
-        int mUnk14;    // +0x14
-        int mUnk18;    // +0x18
-        float mUnk1C;  // +0x1C
-        float mUnk20;  // +0x20
+        int mDebug;    // +0x04
+        int mFrozen;   // +0x08
+        float mScale;  // +0x0C
+        float mShift;  // +0x10
+        int mStartBlend;  // +0x14
+        int mEndBlend;  // +0x18
+        float mStartBlendSpeed;  // +0x1C
+        float mEndBlendSpeed;  // +0x20
     };
 
     // Switches of the debug folder "Debug". The name of the type is in LastWorld_tools.rso; its extent follows from the folder
     // and from the constructor, whose instruction order needs a constructor of its own here.
     struct DebugParam {
         DebugParam()
-            : mUnk004(0), mUnuseModelFrustum(0), mUnk00C(0), mUnk010(0), mUnk014(0), mUnk018(0), mUnk01C(0),
-              mWireframe(0), mUnk024(0), mDisableLightMap(0), mUnk02C(0), mUnk030(0), mUnk034(10), mScreenShot(0) {}
+            : mDrawLight(0), mUnuseModelFrustum(0), mDrawModelBone(0), mDrawModelBounding(0), mModelDrawOff(0),
+              mDrawSafeArea(0), mDraw43Area(0),
+              mWireframe(0), mUnk024(0), mDisableLightMap(0), mDisableFog(0), mUnk030(0), mUnk034(10),
+              mScreenShot(0) {}
 
-        int mUnk004;                   // +0x004 "DrawLight", calls 0x8007A4CC every frame (0x800BE530)
+        int mDrawLight;                // +0x004 "DrawLight", calls 0x8007A4CC every frame (0x800BE530)
         int mUnuseModelFrustum;        // +0x008
-        int mUnk00C;                   // +0x00C "DrawModelBone", draws the nodes of the models (0x8008CD60)
-        int mUnk010;                   // +0x010 "DrawModelBounding", draws the bounding spheres of the models
-        int mUnk014;                   // +0x014 "ModelDrawOff", draws only occluders
-        int mUnk018;                   // +0x018 "DrawSafeArea", draws the safe areas of a television (0x800BE120)
-        int mUnk01C;                   // +0x01C "Draw4:3Area", draws the borders of a 4:3 picture on a wide screen (0x800BE090)
+        int mDrawModelBone;            // +0x00C "DrawModelBone", draws the nodes of the models (0x8008CD60)
+        int mDrawModelBounding;        // +0x010 "DrawModelBounding", draws the bounding spheres of the models
+        int mModelDrawOff;             // +0x014 "ModelDrawOff", draws only occluders
+        int mDrawSafeArea;             // +0x018 "DrawSafeArea", draws the safe areas of a television (0x800BE120)
+        int mDraw43Area;               // +0x01C "Draw4:3Area", draws the borders of a 4:3 picture on a wide screen (0x800BE090)
         int mWireframe;                // +0x020
         int mUnk024;                   // +0x024, unknown
         int mDisableLightMap;          // +0x028
-        int mUnk02C;                   // +0x02C "Disable Fog", turns all fog off (0x800C06B0)
+        int mDisableFog;               // +0x02C "Disable Fog", turns all fog off (0x800C06B0)
         int mUnk030;                   // +0x030 "Gamma"
         int mUnk034;                   // +0x034 "Gamma" (1 to 30), raised during some movies (0x8048E9E0)
         int mScreenShot;               // +0x038
@@ -297,8 +302,8 @@ public:
     void SetCameraFarClip(float clip) { mCameraFarClip = clip; }
 
     // Weak functions in the game, emitted in GameTask.cpp. The names are unknown.
-    const Unk374& GetUnk374() const { return mUnk374; }                  // 0x80366DA4
-    void SetUnk374(Unk374 param) { mUnk374 = param; }                    // 0x80366DAC
+    const Unk374& GetUnk374() const { return mDamage; }                  // 0x80366DA4
+    void SetUnk374(Unk374 param) { mDamage = param; }                    // 0x80366DAC
     void fn_80366DF8(int enable) { mMotionBlur.mUnk00 = enable; }                  // 0x80366DF8
     void SetFrameStep(float frameStep) { mFrameStep = frameStep; }  // 0x80366E00, name descriptive
     ColorMatrix& GetColorMatrix() { return mColorMatrix; }  // 0x80373100, the name is descriptive
@@ -323,22 +328,22 @@ public:
 
     Color mClearColor;             // +0x03C
     MindowsFolder* mFolder;        // +0x04C, the "Render" debug folder; RenderManager adds to it (0x800BD104)
-    int mUnk050;                   // +0x050 "Simple Shaders": the shaders "default" and "color" (0x80081080)
+    int mSimpleShaders;            // +0x050 "Simple Shaders": the shaders "default" and "color" (0x80081080)
     Bloom mBloom;                  // +0x054
     Dof mDof;                      // +0x0D4
     ShadowParam mShadow;           // +0x104
     // Debug folder "Shadow".
     int mShadowDebug;              // +0x12C
     int mUseDepthMap;              // +0x130
-    int mUnk134;                   // +0x134 "No Depth", set for some maps (0x8049D2E4)
+    int mNoDepth;                  // +0x134 "No Depth", set for some maps (0x8049D2E4)
     int mCasterAabb;               // +0x138
     int mSelfShadow;               // +0x13C
     int mGenerateFrustum;          // +0x140
-    int mUnk144;                   // +0x144 "Enable Coverage", the script switches it off in one scene (0x803A0D70)
+    int mEnableCoverage;           // +0x144 "Enable Coverage", the script switches it off in one scene (0x803A0D70)
     int mForceCoverage;            // +0x148
     int mDebugCoverage;            // +0x14C
     int mCullShadowShaders;        // +0x150
-    int mUnk154;                   // +0x154 "Bias", added to the depth ramp of the RenderManager (0x800BD9C0)
+    int mBias;                     // +0x154 "Bias", added to the depth ramp of the RenderManager (0x800BD9C0)
     int mMapWidth;                 // +0x158
     int mMapHeight;                // +0x15C
     float mMaxZ;                   // +0x160
@@ -347,7 +352,7 @@ public:
     float mMinY;                   // +0x16C
     float mMaxX;                   // +0x170
     float mMinX;                   // +0x174
-    int mUnk178;                   // +0x178 "Lod Bias", added to the level of detail in the shadow (0x8008E304)
+    int mLodBias;                  // +0x178 "Lod Bias", added to the level of detail in the shadow (0x8008E304)
     int mShadowClamp;              // +0x17C
     float mClamp;                  // +0x180
     int mForceDepth;               // +0x184
@@ -368,26 +373,26 @@ public:
     int mShowGpuInfo;              // +0x1C8
     int mGpuInfoDepth;             // +0x1CC
     // Debug folder "Occlusion".
-    int mUnk1D0;                   // +0x1D0 "Enabled", if set, atn::ModelInstance tests its bounding box
+    int mOcclusionEnabled;         // +0x1D0 "Enabled", if set, atn::ModelInstance tests its bounding box
     int mOcclusionAabb;            // +0x1D4
     float mOcclusionZBias;         // +0x1D8
     int mOcclusionDebug;           // +0x1DC
     int mOcclusionDebugModel;      // +0x1E0
     int mOcclusionDebug3D;         // +0x1E4
     int mUnk1E8;                   // +0x1E8, unknown
-    float mUnk1EC;                 // +0x1EC "Cull Dist": distance up to which occluders are used (0x8008D78C)
-    float mUnk1F0;                 // +0x1F0 "Cull Area": width and height of the smallest occluder on the screen
+    float mOcclusionCullDist;      // +0x1EC "Cull Dist": distance up to which occluders are used (0x8008D78C)
+    float mOcclusionCullArea;      // +0x1F0 "Cull Area": width and height of the smallest occluder on the screen
     float mOcclusionModelArea;     // +0x1F4
     Vector3 mOcclusionScale;       // +0x1F8
     int mDeltaShader;              // +0x204
     int mForceLightingOff;         // +0x208
     float mLodDistance[3];         // +0x20C: from this distance the levels of detail 1 to 3 are used (0x80092A4C)
-    float mUnk218;                 // +0x218 "No Motion", distance from which CharaTask::Update leaves the motion out
-    float mUnk21C;                 // +0x21C "Half Motion", distance from which CharaTask::ControlMotion plays only one motion
-    int mUnk220;                   // +0x220 "Half Rate", beyond mUnk21C only one of so many frames is calculated (0x80145334)
+    float mNoMotion;               // +0x218 "No Motion", distance from which CharaTask::Update leaves the motion out
+    float mHalfMotion;             // +0x21C "Half Motion", distance from which CharaTask::ControlMotion plays only one motion
+    int mHalfRate;                 // +0x220 "Half Rate", beyond mHalfMotion only one of so many frames is calculated (0x80145334)
     int mTexAnisotropy;            // +0x224, for textures with mipmaps (0x8007B100); the names are descriptive
-    int mTexEdgeLod;               // +0x228
-    float mTexLodBias;             // +0x22C
+    int mTexEdgeFilter;            // +0x228
+    float mTexMipBias;             // +0x22C
     int mForceNoMips;              // +0x230
     int mShowMips;                 // +0x234
     float mUnk238;                 // +0x238, unknown
@@ -409,21 +414,21 @@ public:
     int mViewMask;                 // +0x31C
     int mViewMaskFull;             // +0x320
     ColorMatrix mColorMatrix;      // +0x324
-    Unk374 mUnk374;                // +0x374, debug folder "Damage"
-    int mUnk398;                   // +0x398 "Deferred", set for all maps but the towns and dungeon 18-1 (0x8049ED90)
-    int mUnk39C;                   // +0x39C "DeferredSort", sorts the elements of a layer by material (0x800BE8B4)
+    Unk374 mDamage;                // +0x374, debug folder "Damage"
+    int mDeferred;                 // +0x398 "Deferred", set for all maps but the towns and dungeon 18-1 (0x8049ED90)
+    int mDeferredSort;             // +0x39C "DeferredSort", sorts the elements of a layer by material (0x800BE8B4)
     int mMaterialDelta;            // +0x3A0
     float mFrameStep;              // +0x3A4 "FrameSpeed", 1 at normal speed; the name is descriptive
     int mCacheMode;                // +0x3A8
-    int mUnk3AC;                   // +0x3AC "Filter", 0 for a progressive picture (0x800BC798), saved and restored around a movie (0x8048E9E0)
+    int mFilter;                   // +0x3AC "Filter", 0 for a progressive picture (0x800BC798), saved and restored around a movie (0x8048E9E0)
     int mVerticalFilter[7];        // +0x3B0, the name is descriptive
     int mVerticalFilterSum;        // +0x3CC
     int mUnk3D0;                   // +0x3D0, unknown
     int mUnk3D4;                   // +0x3D4, unknown
     float mUnk3D8;                 // +0x3D8, unknown
     GammaSettings mGamma;          // +0x3DC
-    int mUnk410;                   // +0x410 "Shadow LOD", enables mUnk20F_10 of the characters (0x80145334)
-    int mUnk414;                   // +0x414 "Fps15"
+    int mShadowLod;                // +0x410 "Shadow LOD", enables mUnk20F_10 of the characters (0x80145334)
+    int mFps15;                    // +0x414 "Fps15"
     // Debug folder "2DBlur".
     float m2DBlurWidth;            // +0x418
     float m2DBlurHeight;           // +0x41C

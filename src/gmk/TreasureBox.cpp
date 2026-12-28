@@ -41,7 +41,7 @@ void TreasureBox::LoopExecute() {
         Slot8();
     } else if (mState == 2) {
         ScriptParam param(3);
-        if (mUnk58 != 0) {
+        if (mLocData != 0) {
             param.mState = 5;
         }
         ScriptTrigger(&param);
@@ -112,7 +112,7 @@ void TreasureBox::Draw() {
 
 bool TreasureBox::Slot5() {
     bool isLoading = false;
-    if (mModel.IsLoading() || mColli.IsLoading() || mUnk54C.IsLoading()) {
+    if (mModel.IsLoading() || mColli.IsLoading() || mEfp.IsLoading()) {
         isLoading = true;
     }
     return isLoading;
@@ -135,7 +135,7 @@ void TreasureBox::Slot6() {
         } else if (strcmp(token, "COLLI_OBJECT") == 0) {
             mColli.LoadRequest(csv.GetNextCell());
         } else if (strcmp(token, "EFP") == 0) {
-            mUnk54C.LoadRequest(csv.GetNextCell());
+            mEfp.LoadRequest(csv.GetNextCell());
         }
     } while (csv.NextLine());
 }
@@ -169,7 +169,7 @@ int TreasureBox::ScriptTrigger(ScriptParam* param) {
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
         atn::EffectManager::instance_->SetUnkB8(1);
         atn::eff::nbEffGroup(this, 0);
-        atn::EffectManager::instance_->PlayEfp(mUnk54C, &mModel, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(mEfp, &mModel, 1.0f);
         atn::EffectManager::instance_->SetUnkB8(0);
         if (mModel.GetMotion(2) != 0) {
             mModel.SetMotion(0, 2, 1.0f, 1, 1, 0.1f, 1);

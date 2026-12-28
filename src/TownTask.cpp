@@ -110,7 +110,7 @@ void TownTask::LoopExecute() {
                 const MapArea* from = area->GetArea(j);
                 MapArea* to = blockArea->GetAreas()[j];
                 to->mScene.mAmbient = from->mScene.mAmbient;
-                to->mScene.mUnk01C = from->mScene.mUnk01C;
+                to->mScene.mLightSurround = from->mScene.mLightSurround;
                 *to->mScene.GetLight(0) = *from->mScene.GetLight(0);
                 to->mScene.mFog = from->mScene.mFog;
                 to->mScene.SetShadowParams(from->mScene.mShadow);

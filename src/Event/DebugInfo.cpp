@@ -97,10 +97,10 @@ bool DebugTable::Contains(unsigned int id) const {
 int fn_80221CF8(int id) {
     Sequence* sequence = Manager::GetInstance()->GetCurrentSequence();
     int count = 0;
-    if (id == sequence->mUnk94) {
+    if (id == sequence->mStartCut) {
         return 0;
     }
-    Cut* cut = sequence->FindCut(sequence->mUnk94);
+    Cut* cut = sequence->FindCut(sequence->mStartCut);
     if (cut == 0) {
         return -1;
     }
@@ -192,7 +192,7 @@ void DebugInfo::DrawFrame(DebugInfo* info) {
     if (cut == 0) {
         return;
     }
-    float frame = sequence->mUnk198;
+    float frame = sequence->mFrame;
     float x = 40.0f;
     float y = 246.0f;
     std::string text = atn::Format("Event       : %s\n", sequence->GetName());
@@ -254,7 +254,7 @@ void DebugInfo::DrawSequence(DebugInfo* info) {
         cameraName = "sub3";
         break;
     }
-    int memory = sequence->mUnk288 / 1024;
+    int memory = sequence->mMem / 1024;
     atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize * row++, -1000000.0f, info->mSize,
                                              info->mSize, "Event Info:", 0xFFFFFFFF, true);
     row++;
@@ -278,27 +278,27 @@ void DebugInfo::DrawSequence(DebugInfo* info) {
 
     atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize * row++, -1000000.0f, info->mSize,
                                              info->mSize, "Seqence:", 0xFFFFFFFF, true);
-    sprintf(text, " state=%s, id=%d ", sequence->GetStateName(), sequence->mUnk190);
+    sprintf(text, " state=%s, id=%d ", sequence->GetStateName(), sequence->mId);
     atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize * row++, -1000000.0f, info->mSize,
                                              info->mSize, text, 0xFFFFFFFF, true);
     std::string type = sequence->GetTypeName();
     char mapName[256];
     MapTask::GetMapNameFromId(mapName, sequence->GetMapNo().mType, sequence->GetMapNo().mId,
                               sequence->GetMapNo().mSub);
-    int waitMode = sequence->mUnk54;
+    int waitMode = sequence->mWaitMode;
     sprintf(text, " name=%s, type=%s, waitMode=%d, map=%s ", sequence->GetName(), type.c_str(), waitMode,
             mapName);
     atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize * row++, -1000000.0f, info->mSize,
                                              info->mSize, text, 0xFFFFFFFF, true);
-    sprintf(text, " messageFile=%s ", sequence->mUnk68.c_str());
+    sprintf(text, " messageFile=%s ", sequence->mMessageFile.c_str());
     atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize * row++, -1000000.0f, info->mSize,
                                              info->mSize, text, 0xFFFFFFFF, true);
-    const char* customFov = sequence->mUnk98Bit27 ? "1" : "0";
-    const char* emptyHands = sequence->mUnk98Bit28 ? "1" : "0";
-    sprintf(text, " startCut=%d, emptyHands=%s, customFov=%s, ", sequence->mUnk94, emptyHands, customFov);
+    const char* customFov = sequence->mCustomFov ? "1" : "0";
+    const char* emptyHands = sequence->mEmptyHands ? "1" : "0";
+    sprintf(text, " startCut=%d, emptyHands=%s, customFov=%s, ", sequence->mStartCut, emptyHands, customFov);
     atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize * row++, -1000000.0f, info->mSize,
                                              info->mSize, text, 0xFFFFFFFF, true);
-    sprintf(text, " orientation=%f, cutNumber=%d ", atn::RadToDeg(sequence->mUnkB4), sequence->mCuts.size());
+    sprintf(text, " orientation=%f, cutNumber=%d ", atn::RadToDeg(sequence->mOrientation), sequence->mCuts.size());
     atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize * row++, -1000000.0f, info->mSize,
                                              info->mSize, text, 0xFFFFFFFF, true);
     sprintf(text, " Origin: x=%f, y=%f, z=%f ", sequence->GetUnk9C().x, sequence->GetUnk9C().y, sequence->GetUnk9C().z);
@@ -307,7 +307,7 @@ void DebugInfo::DrawSequence(DebugInfo* info) {
     sprintf(text, " Pos   : x=%f, y=%f, z=%f ", sequence->GetUnkA8().x, sequence->GetUnkA8().y, sequence->GetUnkA8().z);
     atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize * row++, -1000000.0f, info->mSize,
                                              info->mSize, text, 0xFFFFFFFF, true);
-    sprintf(text, " Frame: cur=%.2f ", sequence->mUnk198);
+    sprintf(text, " Frame: cur=%.2f ", sequence->mFrame);
     atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mX + info->mSize * row++, -1000000.0f, info->mSize,
                                              info->mSize, text, 0xFFFFFFFF, true);
     int isPlaying0 = sequence->mEnvSounds[0].GetCore() != 0;
@@ -355,11 +355,11 @@ void DebugInfo::DrawCuts(DebugInfo* info) {
         }
         Cut* cut = sequence->GetCut(i);
         if (i < 9) {
-            const char* start = cut->mUnk0C == sequence->mUnk94 ? "StartCut" : "";
+            const char* start = cut->mUnk0C == sequence->mStartCut ? "StartCut" : "";
             sprintf(text, "[%02d]: id=%d, name=%s,  next=%d, len=%d, skip=%s, %s", i, cut->fn_80221E00(), cut->GetName(),
                     cut->GetNextCutId(), cut->GetUnk2C(), cut->GetSkipName(), start);
         } else {
-            const char* start = cut->mUnk0C == sequence->mUnk94 ? "StartCut" : "";
+            const char* start = cut->mUnk0C == sequence->mStartCut ? "StartCut" : "";
             sprintf(text, "[%02d]: id=%d, name=%s, next=%d, len=%d, skip=%s, %s", i, cut->fn_80221E00(), cut->GetName(),
                     cut->GetNextCutId(), cut->GetUnk2C(), cut->GetSkipName(), start);
         }
@@ -379,7 +379,7 @@ bool DebugInfo::IsNewAction(const Action* action, unsigned int id, int page) con
     if (start == 0 && length == 0) {
         end = 1;
     }
-    float frame = sequence->mUnk198;
+    float frame = sequence->mFrame;
     if (start <= frame && end >= frame) {
         switch (page) {
         case 0:

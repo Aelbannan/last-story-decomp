@@ -32,8 +32,8 @@ FallingTower::FallingTower(atn::Task* parent, int id, int no)
       mUnk5CC(0.0f),
       mUnk5D0(0.0f),
       mUnk5D4(0.0f),
-      mUnk5D8(mUnk594[0]),
-      mUnk5DC(mUnk594[0]) {
+      mUnk5D8(mWave[0]),
+      mUnk5DC(mWave[0]) {
     mState = 0;
 }
 
@@ -92,7 +92,7 @@ void FallingTower::Draw() {
 
 bool FallingTower::Slot5() {
     bool isLoading = false;
-    if (mModel.IsLoading() || mColli.IsLoading() || mUnk54C.IsLoading()) {
+    if (mModel.IsLoading() || mColli.IsLoading() || mEfp.IsLoading()) {
         isLoading = true;
     }
     return isLoading;
@@ -117,7 +117,7 @@ void FallingTower::Slot6() {
         } else if (strcmp(token, "COLLI_OBJECT") == 0) {
             mColli.LoadRequest(csv.GetNextCell());
         } else if (strcmp(token, "EFP") == 0) {
-            mUnk54C.LoadRequest(csv.GetNextCell());
+            mEfp.LoadRequest(csv.GetNextCell());
         } else if (strcmp(token, "SPLASH") == 0) {
             mUnk560 = atoi(csv.GetNextCell());
             mUnk564 = atoi(csv.GetNextCell());
@@ -128,13 +128,13 @@ void FallingTower::Slot6() {
             int idx0 = atn::atoi(csv.GetNextCell());
             int idx1 = atn::atoi(csv.GetNextCell());
             if (idx1 >= 0 && idx1 < 2) {
-                mUnk594[idx0][idx1].mUnk00 = atn::atof(csv.GetNextCell());
-                mUnk594[idx0][idx1].mUnk04 = atn::atof(csv.GetNextCell());
-                mUnk594[idx0][idx1].mUnk08 = atn::math::DegreeToRadian(atn::atof(csv.GetNextCell()));
+                mWave[idx0][idx1].mUnk00 = atn::atof(csv.GetNextCell());
+                mWave[idx0][idx1].mUnk04 = atn::atof(csv.GetNextCell());
+                mWave[idx0][idx1].mUnk08 = atn::math::DegreeToRadian(atn::atof(csv.GetNextCell()));
             }
         } else if (strcmp(token, "WAVEBLEND") == 0) {
             int idx = atn::atoi(csv.GetNextCell());
-            mUnk58C[idx] = atn::atof(csv.GetNextCell());
+            mWaveBlend[idx] = atn::atof(csv.GetNextCell());
         }
     } while (csv.NextLine());
 }
@@ -151,9 +151,9 @@ void FallingTower::Slot8() {
 
 // Blends from one wave to the other. The name is descriptive.
 void FallingTower::ChangeWave(int from, int to) {
-    mUnk5D4 = mUnk58C[from] / 30.0f;
-    mUnk5D8 = mUnk594[to];
-    mUnk5DC = mUnk594[from];
+    mUnk5D4 = mWaveBlend[from] / 30.0f;
+    mUnk5D8 = mWave[to];
+    mUnk5DC = mWave[from];
     mUnk5D0 = mUnk5CC;
 }
 
@@ -198,8 +198,8 @@ int FallingTower::ScriptTrigger(ScriptParam* param) {
         mUnk5CC = 0.0f;
         mUnk5D4 = 1.0f;
         mUnk5D0 = 0.0f;
-        mUnk5D8 = mUnk594[0];
-        mUnk5DC = mUnk594[0];
+        mUnk5D8 = mWave[0];
+        mUnk5DC = mWave[0];
         mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
         if (GetCurrentModel() != 0) {
             Update(*GetCurrentModel(), 1);
@@ -212,7 +212,7 @@ int FallingTower::ScriptTrigger(ScriptParam* param) {
         break;
     case 3:
         mModel.SetMotion(0, 0, 0.0f, 0, 1, 0.1f, 1);
-        atn::EffectManager::instance_->PlayEfp(mUnk54C, &mModel, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(mEfp, &mModel, 1.0f);
         mColli.ClearFlags(1);
         break;
     case 4:

@@ -64,9 +64,9 @@ Em305Vampire::Em305Vampire(atn::Task* parent, const gs::NpcSetPoint* point)
       mUnk1500(0),
       mUnk1504(0),
       mUnk1508(0),
-      mUnk150C(0),
-      mUnk1510(0),
-      mUnk1514(0),
+      mTackleSkill(0),
+      mShineSkill(0),
+      mRollingSkill(0),
       mUnk1524(0),
       mWeakenType(0),
       mXxxSpeed(0.0f),
@@ -79,7 +79,7 @@ Em305Vampire::Em305Vampire(atn::Task* parent, const gs::NpcSetPoint* point)
       mUnk1550(0.0f, 0.0f, 0.0f),
       mUnk155C(0),
       mUnk1560(0),
-      mUnk15B8(450),
+      mStunTime(450),
       mDebugDisp(0),
       mWeakenColor(0.1f, 0.1f, 0.1f, 1.0f),
       mUnk15D4(1.0f),
@@ -89,12 +89,12 @@ Em305Vampire::Em305Vampire(atn::Task* parent, const gs::NpcSetPoint* point)
       mTime1st(0),
       mTime2nd(0),
       mTime3rd(0),
-      mUnk15F0(0.0f),
-      mUnk15F4(0.0f),
+      mWeaken1to2(0.0f),
+      mWeaken2to3(0.0f),
       mSpdUpRate(0.0f),
       mSpdUpTime(0),
       mSpdUpWait(0),
-      mUnk1604(1) {
+      mSilverArrowCount(1) {
     mUnk12A5_40 = 1;
     mUnk12A5_20 = 1;
     mStatus.mUnkE8.mUnk9C |= 0x10;
@@ -168,23 +168,23 @@ bool Em305Vampire::Query() {
                 } else if (strcmp(cell, "speed_up_wait") == 0) {
                     mSpdUpWait = atoi(csv.GetNextCell());
                 } else if (strcmp(cell, "weaken_1to2") == 0) {
-                    mUnk15F0 = atof(csv.GetNextCell());
+                    mWeaken1to2 = atof(csv.GetNextCell());
                 } else if (strcmp(cell, "weaken_2to3") == 0) {
-                    mUnk15F4 = atof(csv.GetNextCell());
+                    mWeaken2to3 = atof(csv.GetNextCell());
                 } else if (strcmp(cell, "normal_wait_time") == 0) {
-                    mUnk15A8 = atoi(csv.GetNextCell());
+                    mNormalWaitTime = atoi(csv.GetNextCell());
                 } else if (strcmp(cell, "through_wait_time") == 0) {
-                    mUnk15AC = atoi(csv.GetNextCell());
+                    mThroughWaitTime = atoi(csv.GetNextCell());
                 } else if (strcmp(cell, "silver_arrow_count") == 0) {
-                    mUnk1604 = atoi(csv.GetNextCell());
+                    mSilverArrowCount = atoi(csv.GetNextCell());
                 } else if (strcmp(cell, "stun_time") == 0) {
-                    mUnk15B8 = atoi(csv.GetNextCell());
+                    mStunTime = atoi(csv.GetNextCell());
                 } else if (strcmp(cell, "tackle_skill") == 0) {
-                    mUnk150C = db::GetSkill(atoi(csv.GetNextCell()));
+                    mTackleSkill = db::GetSkill(atoi(csv.GetNextCell()));
                 } else if (strcmp(cell, "rolling_skill") == 0) {
-                    mUnk1514 = db::GetSkill(atoi(csv.GetNextCell()));
+                    mRollingSkill = db::GetSkill(atoi(csv.GetNextCell()));
                 } else if (strcmp(cell, "shine_skill") == 0) {
-                    mUnk1510 = db::GetSkill(atoi(csv.GetNextCell()));
+                    mShineSkill = db::GetSkill(atoi(csv.GetNextCell()));
                 }
             } while (csv.NextLine());
         }
@@ -332,7 +332,7 @@ void Em305Vampire::Damaged(AttackInfo& info, int a) {
 void Em305Vampire::DamagedSub(AttackInfo& info) {
     if (info.mSkill->mId == 308) {
         mUnk1540++;
-        if (mUnk1540 >= mUnk1604) {
+        if (mUnk1540 >= mSilverArrowCount) {
             fn_802EBF40();
         }
     } else if (info.mSkill->mId == 6033) {
@@ -378,14 +378,14 @@ void Em305Vampire::fn_802EA490() {
         mPointMove.Update();
         atn::Vector3 direction;
         direction = mPointMove.mUnk58;
-        if (GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0 && mPointMove.mUnk00 > 0 &&
-            mPointMove.mUnk04 > 0) {
+        if (GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0 && mPointMove.mNow > 0 &&
+            mPointMove.mNext > 0) {
             const GameScene* scene = GameTask::instance_->mUnk10D8;
-            int pointA = scene->GetMovePointByNo(mPointMove.mUnk00)->mId;
-            int pointB = scene->GetMovePointByNo(mPointMove.mUnk04)->mId;
+            int pointA = scene->GetMovePointByNo(mPointMove.mNow)->mId;
+            int pointB = scene->GetMovePointByNo(mPointMove.mNext)->mId;
             const DoorRoute* route = FindDoorRoute(pointA, pointB);
             if (route != 0) {
-                const gs::MovePoint& to = *scene->GetMovePointByNo(mPointMove.mUnk04);
+                const gs::MovePoint& to = *scene->GetMovePointByNo(mPointMove.mNext);
                 atn::Vector3 position(to.mPosition);
                 StartDoor(position, route);
                 return;
@@ -418,7 +418,7 @@ void Em305Vampire::fn_802EA490() {
 
 void Em305Vampire::vfunc69() {
     if (mUnk1500 == 0 && mUnk14F4 != 0) {
-        if (mUnk14FC < mUnk15A8) {
+        if (mUnk14FC < mNormalWaitTime) {
             return;
         }
         atn::Vector3 target = mUnk14F4->mPosition;
@@ -464,7 +464,7 @@ void Em305Vampire::fn_802EAC70() {
     }
     float frame = mModel.GetMotionFrame(0);
     if (31.0f <= frame && frame <= 33.0f) {
-        BattleTask::instance_->Attack(this, mUnk1510, mUnk590, 0.0f, 60, 5);
+        BattleTask::instance_->Attack(this, mShineSkill, mUnk590, 0.0f, 60, 5);
     }
     if (mUnk14F4 != 0) {
         atn::Vector3 direction = mUnk14F4->mPosition - mPosition;
@@ -491,7 +491,7 @@ void Em305Vampire::fn_802EAF68() {
             isHit = true;
         }
         CalcBaseMatrix();
-        if (BattleTask::instance_->Attack(0, 0, this, mUnk150C, mUnk590, 0.0f, 10, 5)) {
+        if (BattleTask::instance_->Attack(0, 0, this, mTackleSkill, mUnk590, 0.0f, 10, 5)) {
             isHit = true;
         }
         if (isHit) {
@@ -515,7 +515,7 @@ void Em305Vampire::fn_802EAF68() {
 void Em305Vampire::fn_802EB1F4() {
     atn::Vector3 distance = mUnk1550 - mUnk1544;
     if (mUnk14F8 == 0) {
-        if (mUnk14FC > mUnk15AC) {
+        if (mUnk14FC > mThroughWaitTime) {
             mUnk14FC = 0;
             mUnk14F8 = 1;
             for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
@@ -565,9 +565,9 @@ void Em305Vampire::fn_802EB61C() {
     float frame = mModel.GetMotionFrame(0);
     if (2.0f <= frame && frame <= 2.5f) {
         float hpRate = (float)mStatus.mHP / mStatus.mUnkE8.mUnk84;
-        if (hpRate < mUnk15F4) {
+        if (hpRate < mWeaken2to3) {
             mWeakenType = 3;
-        } else if (hpRate < mUnk15F0) {
+        } else if (hpRate < mWeaken1to2) {
             mWeakenType = 2;
         } else {
             mWeakenType = 1;
@@ -589,12 +589,12 @@ void Em305Vampire::fn_802EB814() {
         mUnk1500 = 0;
         fn_802EBABC();
     } else if (45.0f <= mModel.GetMotionFrame(0)) {
-        BattleTask::instance_->Explode(this, mUnk1514, mUnk590, mPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+        BattleTask::instance_->Explode(this, mRollingSkill, mUnk590, mPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
     }
     if (mWeakenType != 0) {
         float frame = mModel.GetMotionFrame(0);
         if (80.0f <= frame && frame <= 83.0f) {
-            BattleTask::Order()->Explode(this, mUnk1514, BattleTask::Order()->GetHitId(), mPosition, mRotation,
+            BattleTask::Order()->Explode(this, mRollingSkill, BattleTask::Order()->GetHitId(), mPosition, mRotation,
                                                0.0f, 0, 30, -1, -1, 1.0f);
             GameTask::instance_->SetLocalFlag(5, 1);
             mWeakenType = 0;
@@ -604,7 +604,7 @@ void Em305Vampire::fn_802EB814() {
 }
 
 void Em305Vampire::fn_802EB97C() {
-    if (mUnk14FC >= mUnk15B8) {
+    if (mUnk14FC >= mStunTime) {
         atn::EffectManager::instance_->GroupClear(this, 100, 0);
         fn_802EBABC();
     }
@@ -750,8 +750,8 @@ void Em305Vampire::fn_802EC38C() {
     folder->AddInt("Time2nd", &mTime2nd, 0, 100, 1, 0, 0);
     folder->AddFloat("Speed3rd", &mSpeed3rd, 0.1f, 10.0f, 0.1f, 0, 0);
     folder->AddInt("Time3rd", &mTime3rd, 0, 100, 1, 0, 0);
-    folder->AddFloat("1stTo2nd", &mUnk15F0, 0.0f, 1.0f, 0.01f, 0, 0);
-    folder->AddFloat("2ndTo3rd", &mUnk15F4, 0.0f, 1.0f, 0.01f, 0, 0);
+    folder->AddFloat("1stTo2nd", &mWeaken1to2, 0.0f, 1.0f, 0.01f, 0, 0);
+    folder->AddFloat("2ndTo3rd", &mWeaken2to3, 0.0f, 1.0f, 0.01f, 0, 0);
     folder->AddInt("WeakenType", &mWeakenType, 0, 10, 1, 0, 0);
     folder->AddFloat("SpdUpRate", &mSpdUpRate, 0.0f, 1.0f, 0.01f, 0, 0);
     folder->AddInt("SpdUpTime", &mSpdUpTime, 0, 100, 1, 0, 0);

@@ -6,7 +6,7 @@
 inline NpcTask::NpcTask(atn::Task* parent, int charaId)
     : CharaTask(parent, 1, charaId), mNext(0), mUnk1428(0), mUnk142C(-1) {
     if (NpcManager::instance_ != 0) {
-        mUnk80 = NpcManager::instance_->GetNewId();
+        mUnique = NpcManager::instance_->GetNewId();
         NpcManager::instance_->AddChara(this);
     }
 }

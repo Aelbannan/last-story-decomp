@@ -44,10 +44,10 @@ public:
     int fn_8025C7A8(atn::Vector3& position, float& angle);  // one of the three points farthest away
 
     atn::LH_Binary mUnk14B0;                         // +0x14B0, constructed at 0x8025A098
-    int mUnk14B8;                                    // +0x14B8, "warp_count"
-    float mUnk14BC;                                  // +0x14BC, "warp_count_dist"
-    std::vector<const gs::WarpPoint*> mUnk14C0;   // +0x14C0, "warp_point"
-    const gs::WarpPoint* mUnk14CC;                // +0x14CC, "center_warp_point"
+    int mWarpCount;                                  // +0x14B8, "warp_count"
+    float mWarpCountDist;                            // +0x14BC, "warp_count_dist"
+    std::vector<const gs::WarpPoint*> mWarpPoint;  // +0x14C0, "warp_point"
+    const gs::WarpPoint* mCenterWarpPoint;        // +0x14CC, "center_warp_point"
     CharaTask* mUnk14D0;                             // +0x14D0, target
     int mUnk14D4;                                    // +0x14D4, step of the action
     int mUnk14D8;                                    // +0x14D8, frames since the start of the action
@@ -56,7 +56,7 @@ public:
     atn::Vector3 mUnk14E4;                           // +0x14E4, position of the explosion
     atn::Vector3 mUnk14F0;                           // +0x14F0, position at the start of action mode 7
     int mSkillIds[2];                                // +0x14FC, 1510 and 1514; the name is descriptive
-    int mUnk1504;                                    // +0x1504, warps at mUnk14B8
+    int mUnk1504;                                    // +0x1504, warps at mWarpCount
     atn::Vector3 mUnk1508;                           // +0x1508, position to appear at
     float mUnk1514;                                  // +0x1514, rotation to appear with
     atn::EfpFile mUnk1518;                           // +0x1518, cm002_00

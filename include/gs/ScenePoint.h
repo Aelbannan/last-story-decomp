@@ -148,7 +148,7 @@ struct AiArea : public BaseLocation {
     float mRotationY;    // +0x14
     atn::Vector3 mSize;  // +0x18, half of the size
     int mUnk24;          // +0x24, number of the area (0x803C1884)
-    int mUnk28;          // +0x28
+    int mShootAreaID;    // +0x28
     int mUnk2C;          // +0x2C
 };
 

@@ -128,37 +128,37 @@ void GameSaveData::MapInfo::fn_803B9804() {
     }
 
     int num = 0;
-    for (unsigned int i = 0; i < scene->mUnk80.size(); i++) {
+    for (unsigned int i = 0; i < scene->mNpcSetPointList.size(); i++) {
         if (num >= CHARA_MAX) {
             break;
         }
-        NpcTask* npc = NpcManager::instance_->FindByField58(scene->mUnk80[i].mId);
+        NpcTask* npc = NpcManager::instance_->FindByField58(scene->mNpcSetPointList[i].mId);
         if (npc != 0) {
-            mCharas[num].mId = scene->mUnk80[i].mId;
+            mCharas[num].mId = scene->mNpcSetPointList[i].mId;
             mCharas[num].mType = 1;
             mCharas[num].mIsAlive = npc->mUnk12A9_10;
             num++;
         }
     }
-    for (unsigned int i = 0; i < scene->mUnk88.size(); i++) {
+    for (unsigned int i = 0; i < scene->mEnemySetPointList.size(); i++) {
         if (num >= CHARA_MAX) {
             break;
         }
-        EnemyTask* enemy = EnemyManager::instance_->FindByField58(scene->mUnk88[i].mId);
+        EnemyTask* enemy = EnemyManager::instance_->FindByField58(scene->mEnemySetPointList[i].mId);
         if (enemy != 0) {
-            mCharas[num].mId = scene->mUnk88[i].mId;
+            mCharas[num].mId = scene->mEnemySetPointList[i].mId;
             mCharas[num].mType = 2;
             mCharas[num].mIsAlive = enemy->mUnk12A9_10;
             num++;
         }
     }
-    for (unsigned int i = 0; i < scene->mUnk90.size(); i++) {
+    for (unsigned int i = 0; i < scene->mFriendSetPointList.size(); i++) {
         if (num >= CHARA_MAX) {
             break;
         }
-        PlayerTask* player = PlayerManager::instance_->FindByField58(scene->mUnk90[i].mId);
+        PlayerTask* player = PlayerManager::instance_->FindByField58(scene->mFriendSetPointList[i].mId);
         if (player != 0) {
-            mCharas[num].mId = scene->mUnk90[i].mId;
+            mCharas[num].mId = scene->mFriendSetPointList[i].mId;
             mCharas[num].mType = 3;
             mCharas[num].mIsAlive = player->mUnk12A9_10;
             num++;
@@ -166,7 +166,7 @@ void GameSaveData::MapInfo::fn_803B9804() {
     }
     mCharaNum = num;
 
-    mPlayerId = PlayerManager::instance_->GetCharaTop()->mUnk58;
+    mPlayerId = PlayerManager::instance_->GetCharaTop()->mScriptID;
     memcpy(mMapParts, script->mUnk154, sizeof(mMapParts));
 }
 
@@ -308,7 +308,7 @@ void GameSaveData::Unk4F5C::fn_803BA408() {
         if ((player->mUnk54C & 0x2000) == 0x2000) {
             mPlayers[i].mFlags |= FLAG_UNK8;
         }
-        mPlayers[i].mId = player->mUnk58;
+        mPlayers[i].mId = player->mScriptID;
         mPlayers[i].mPosition = player->mPosition;
         mPlayers[i].mRotation = player->mRotation;
         mPlayers[i].mUnk02 = player->mAIData.mUnkC0;
@@ -322,10 +322,10 @@ void GameSaveData::Unk4F5C::fn_803BA408() {
                 mPlayers[i].mMoveFlags = player->mPointMove.mUnk48;
                 switch (player->mPointMove.mUnk44) {
                 case 0:
-                    mPlayers[i].mMoveId = scene->mUnk98[player->mPointMove.mUnk08 - 1].mId;
+                    mPlayers[i].mMoveId = scene->mUnk98[player->mPointMove.mDest - 1].mId;
                     break;
                 case 1:
-                    mPlayers[i].mMoveId = scene->mUnkAC[player->mPointMove.mUnk0C - 1].mId;
+                    mPlayers[i].mMoveId = scene->mHidePointList[player->mPointMove.mHide - 1].mId;
                     break;
                 case 3:
                     mPlayers[i].mMoveId = player->mPointMove.mUnk20;
@@ -333,7 +333,7 @@ void GameSaveData::Unk4F5C::fn_803BA408() {
                 case 6: {
                     CharaTask* target = player->mPointMove.mTarget;
                     if (target != 0 && (target->mType == 0 || player->mType == 3)) {
-                        mPlayers[i].mMoveId = target->mUnk58;
+                        mPlayers[i].mMoveId = target->mScriptID;
                         mPlayers[i].mMoveDistance = player->mPointMove.mUnk28;
                     }
                     break;
@@ -360,7 +360,7 @@ void GameSaveData::Unk4F5C::fn_803BA620() {
         }
         if (index < 0) {
             for (int i = 0; i < PLAYER_MAX; i++) {
-                if (mPlayers[i].IsValid() && mPlayers[i].mId == 0 && player->mUnk58 == -1) {
+                if (mPlayers[i].IsValid() && mPlayers[i].mId == 0 && player->mScriptID == -1) {
                     index = i;
                     break;
                 }
@@ -496,7 +496,7 @@ void GameSaveData::Unk6360::fn_803BAEF8() {
         if (enemy->mUnk12A6_80) {
             data->mFlags |= FLAG_UNK40;
         }
-        data->mId = enemy->mUnk58;
+        data->mId = enemy->mScriptID;
         data->mUnk02 = enemy->mAIData.mUnkC0;
         data->mUnk08 = enemy->mAIData.mUnkB4;
         data->mArms = enemy->mUnk674;
@@ -869,12 +869,12 @@ void GameSaveData::Unk133A8::fn_803BD79C() {
         camera.mUnk04 = 1.0f;
         camera.mUnk08 = 0.8f;
         camera.mUnk0C = 1.0f;
-        camera.mUnk14 = 31.0f;
+        camera.mRotDelay = 31.0f;
         camera.mUnk10 = SetConfig::FLAG_10;
     }
     if (GameLoadTask::saveDataVersion_ < 14) {
         SetConfig::instance_->mUnk40.mUnk04 = 1.0f;
-        SetConfig::instance_->mUnk40.mUnk14 = 1.0f;
+        SetConfig::instance_->mUnk40.mRotDelay = 1.0f;
     }
     if (GameLoadTask::saveDataVersion_ < 15) {
         SetConfig::instance_->mUnk40.mUnk00 = 1.0f;

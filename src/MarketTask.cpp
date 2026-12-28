@@ -23,9 +23,9 @@ MarketTask* MarketTask::fn_804A1DDC(atn::Task* parent) {
 MarketTask::MarketTask(atn::Task* parent)
     : atn::Task(parent),
       mField48(0),
-      mField4C(5400),
-      mField50(1.0f),
-      mField54(17001),
+      mInterval(5400),
+      mPower(1.0f),
+      mMessageId(17001),
       mSoundTimer(0) {
     int flag04 = 251;
     int flag08 = 350;
@@ -60,9 +60,9 @@ bool MarketTask::Query() {
     }
 
     atn::MindowsFolder* folder = mFolder.CreateFolder("Market");
-    folder->AddInt("Interval", &mField4C, 1, 999999, 1, 0, 0);
-    folder->AddFloat("Power", &mField50, 0.0f, 10.0f, 0.1f, 0, 0);
-    folder->AddInt("MessageId", &mField54, 0, 999999, 1, 0, 0);
+    folder->AddInt("Interval", &mInterval, 1, 999999, 1, 0, 0);
+    folder->AddFloat("Power", &mPower, 0.0f, 10.0f, 0.1f, 0, 0);
+    folder->AddInt("MessageId", &mMessageId, 0, 999999, 1, 0, 0);
     return true;
 }
 
@@ -75,7 +75,7 @@ void MarketTask::LoopExecute() {
     }
     if (GameTask::instance_->GetGlobalFlag(250) != 1) {
         if (GameTask::instance_->mUnk5744 != 0) {
-            if (GameTask::instance_->mUnk5744 % mField4C == 0) {
+            if (GameTask::instance_->mUnk5744 % mInterval == 0) {
                 fn_804A233C();
             }
         }
@@ -130,7 +130,7 @@ int MarketTask::fn_804A251C(int id) const {
             int flag = GameTask::instance_->GetGlobalFlag(entry->mField04);
             float rate = fn_802179BC(flag / 58, flag % 58);
             if (rate > 100.0f) {
-                rate = (rate - 100.0f) * mField50 + 100.0f;
+                rate = (rate - 100.0f) * mPower + 100.0f;
             }
             int sceneNo = GameTask::instance_->mSceneNo;
             if (300000 <= sceneNo && sceneNo < 400000) {

@@ -75,9 +75,9 @@ public:
     int mUnk1500;                    // +0x1500, 0x802E85F4
     int mUnk1504;                    // +0x1504, 0x802E85F8
     int mUnk1508;                    // +0x1508, 0x802E85FC
-    const db::Skill* mUnk150C;       // +0x150C, 0x802E8600
-    const db::Skill* mUnk1510;       // +0x1510, 0x802E8604
-    const db::Skill* mUnk1514;       // +0x1514, 0x802E8608
+    const db::Skill* mTackleSkill;   // +0x150C, 0x802E8600
+    const db::Skill* mShineSkill;    // +0x1510, 0x802E8604
+    const db::Skill* mRollingSkill;  // +0x1514, 0x802E8608
     atn::Vector3 mUnk1518;           // +0x1518, 0x802EBC8C
     int mUnk1524;                    // +0x1524, 0x802E860C
     int mWeakenType;                 // +0x1528, debug label "WeakenType"
@@ -98,10 +98,10 @@ public:
     atn::EfpFile mUnk1594;           // +0x1594, constructed at 0x802E866C
     atn::SoundHandle mUnk15A0;       // +0x15A0, constructed at 0x802E8674
     atn::SoundHandle mUnk15A4;       // +0x15A4, constructed at 0x802E867C
-    int mUnk15A8;                    // +0x15A8, 0x802E9420
-    int mUnk15AC;                    // +0x15AC, 0x802E9448
+    int mNormalWaitTime;             // +0x15A8, 0x802E9420
+    int mThroughWaitTime;            // +0x15AC, 0x802E9448
     unsigned char mUnk15B0[0x8];     // +0x15B0, unknown
-    int mUnk15B8;                    // +0x15B8, 0x802E86BC
+    int mStunTime;                   // +0x15B8, 0x802E86BC
     atn::MindowsScopePtr mUnk15BC;   // +0x15BC, destroyed at 0x802E8A24
     int mDebugDisp;                  // +0x15C0, debug label "DebugDisp"
     atn::Color mWeakenColor;         // +0x15C4, debug label "WeakenColor"
@@ -112,12 +112,12 @@ public:
     int mTime1st;                    // +0x15E4, debug label "Time1st"
     int mTime2nd;                    // +0x15E8, debug label "Time2nd"
     int mTime3rd;                    // +0x15EC, debug label "Time3rd"
-    float mUnk15F0;                  // +0x15F0, debug label "1stTo2nd"
-    float mUnk15F4;                  // +0x15F4, debug label "2ndTo3rd"
+    float mWeaken1to2;               // +0x15F0, debug label "1stTo2nd"
+    float mWeaken2to3;               // +0x15F4, debug label "2ndTo3rd"
     float mSpdUpRate;                // +0x15F8, debug label "SpdUpRate"
     int mSpdUpTime;                  // +0x15FC, debug label "SpdUpTime"
     int mSpdUpWait;                  // +0x1600, debug label "SpdUpWait"
-    int mUnk1604;                    // +0x1604, 0x802E86F4
+    int mSilverArrowCount;           // +0x1604, 0x802E86F4
 };
 
 #endif  // EM305VAMPIRE_H

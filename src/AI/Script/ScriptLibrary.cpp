@@ -60,7 +60,7 @@ inline int GetRate(int kind, const CharaTask* chara) {
             rate = 100.0f * (chara->mStatus.mHP / chara->mStatus.mUnkE8.mUnk84);
             break;
         case 1:
-            rate = 100.0f * (chara->mStatus.mUnk08 / chara->mStatus.mUnkE8.mUnk88);
+            rate = 100.0f * (chara->mStatus.mMP / chara->mStatus.mUnkE8.mUnk88);
             break;
     }
     return rate;
@@ -75,7 +75,7 @@ int GetScriptGlobalFlag(int flag) {
 
 void fn_8001A464(CharaTask** list) {
     int i = 0;
-    for (; i < lbl_8087EE64->mUnk24C && i < LIST_MAX; i++) {
+    for (; i < lbl_8087EE64->mMemberNum && i < LIST_MAX; i++) {
         list[i] = lbl_8087EE64->GetMember(i);
     }
     for (; i < LIST_MAX; i++) {
@@ -399,14 +399,14 @@ int fn_8001BAA4(const CharaTask* chara, int bit) {
     int result = 0;
     if (chara != 0 && bit >= 0) {
         unsigned int mask = 1 << bit;
-        result = (chara->mAIData.mUnkD8 & mask) == mask;
+        result = (chara->mAIData.mActionFlag & mask) == mask;
     }
     return result;
 }
 
 void fn_8001BADC(CharaTask* chara, int bit) {
     if (chara != 0 && bit >= 0) {
-        chara->mAIData.mUnkD8 |= 1 << bit;
+        chara->mAIData.mActionFlag |= 1 << bit;
     }
 }
 
@@ -467,7 +467,7 @@ float fn_8001BD14(const CharaTask* chara) {
         if (aiParam != 0) {
             switch (chara->mUnk648->mParam->mCategory) {
                 case 0:
-                    result = aiParam->mUnk30;
+                    result = aiParam->mBattleMoveRange;
                     break;
                 case 1:
                     result = aiParam->mUnk34;
@@ -557,7 +557,7 @@ int fn_8001C038(const CharaTask* chara) {
 
 void fn_8001C068(CharaTask* chara, const char* text) {
     if (chara != 0 && text != 0) {
-        strncpy(chara->mAIData.mUnk1B0, text, sizeof(chara->mAIData.mUnk1B0));
+        strncpy(chara->mAIData.mComment, text, sizeof(chara->mAIData.mComment));
     }
 }
 

@@ -50,7 +50,7 @@ private:
         if (CheckCommonState() != 0) {
             return true;
         }
-        for (int i = 0; i < mUnkF4; i++) {
+        for (int i = 0; i < mNum; i++) {
             if (mUnits[i].mModel.IsLoading() != 0) {
                 return true;
             }
@@ -66,7 +66,7 @@ private:
     void fn_80404064(int index);
     void fn_80404290(int index);
 
-    int mUnkF4;                      // +0xF4
+    int mNum;                        // +0xF4
     unsigned char mUnkF8;            // +0xF8
     int mUnkFC;                      // +0xFC, 10
     int mUnk100;                     // +0x100

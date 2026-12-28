@@ -37,8 +37,8 @@ MapPartsRain::MapPartsRain(atn::Task* parent, int type, atn::CsvTab& csv) : MapP
         } else if (strcmp(option, "SPEED") == 0) {
             float speed = atn::atof(csv.GetNextCell());
             float speedV = atn::atof(csv.GetNextCell());
-            mRain.mSpeed = speed;
-            mRain.mUnk50 = speedV;
+            mRain.mMinSpd = speed;
+            mRain.mMaxSpd = speedV;
         } else if (strcmp(option, "LENGTH") == 0) {
             mRain.mLength = atn::atof(csv.GetNextCell());
         } else if (strcmp(option, "LENGTHV") == 0) {

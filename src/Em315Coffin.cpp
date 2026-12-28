@@ -64,7 +64,7 @@ bool Em315Coffin::Query() {
     if (mUnk1620.IsLoading()) {
         return false;
     }
-    mUnk14D4.mUnk30 = 5.0f * mUnk5B0;
+    mUnk14D4.mBattleMoveRange = 5.0f * mUnk5B0;
     mModel.SetHipsOffset("hips", 0.5f, "em305");
     fn_80313AAC(mUnk14B4.GetBuffer(), mUnk14B4.GetSize());
     mStatus.mUnk18 |= 0xC010;
@@ -97,7 +97,7 @@ void Em315Coffin::fn_80313AAC(const char* data, unsigned int size) {
         } else if (strcmp(cell, "ShadeRayFrame") == 0) {
             mFrame = atoi(csv.GetNextCell());
         } else if (strcmp(cell, "BattleMoveRange") == 0) {
-            mUnk14D4.mUnk30 = atn::atof(csv.GetNextCell());
+            mUnk14D4.mBattleMoveRange = atn::atof(csv.GetNextCell());
         } else if (strcmp(cell, "CatchNotifyFlag") == 0) {
             ReadEventFlag(mCatchNotifyFlag, csv);
         } else if (strcmp(cell, "StableStart") == 0) {
@@ -175,19 +175,19 @@ void Em315Coffin::SetActionMode(int mode) {
     int previousMode = mActionMode;
     mAction.Clear();
     mActionMode = mode;
-    mAIData.mUnkE2 = 23;
+    mAIData.mActMode = 23;
     switch (mode) {
     case 6:
         mAction.mUnk10_40 = 1;
         break;
     case 7:
         mAIData.mPointMove.SetTarget(mAIData.mTarget, mPosition, 0);
-        mAIData.mPointMove.mUnk28 = mUnk64->mUnk30;
+        mAIData.mPointMove.mUnk28 = mUnk64->mBattleMoveRange;
         mAIData.mPointMove.Start();
         mAction.mUnk10_40 = 1;
         break;
     case 8:
-        mAIData.mUnkE2 = 4;
+        mAIData.mActMode = 4;
         mAction.mUnk10_40 = 1;
         break;
     case 9:
@@ -265,7 +265,7 @@ void Em315Coffin::vfunc63() {
         break;
     case 7:
         if (mAction.mUnk10_80) {
-            if ((mAIData.mTarget->mPosition - mPosition).GetSquareLength() < 1.2f * (1.2f * (mUnk64->mUnk30 * mUnk64->mUnk30))) {
+            if ((mAIData.mTarget->mPosition - mPosition).GetSquareLength() < 1.2f * (1.2f * (mUnk64->mBattleMoveRange * mUnk64->mBattleMoveRange))) {
                 SetActionMode(8);
             } else {
                 SetActionMode(7);
@@ -274,14 +274,14 @@ void Em315Coffin::vfunc63() {
         vfunc64();
         break;
     case 8:
-        if ((mAIData.mTarget->mPosition - mPosition).GetSquareLength() > 2.0f * (2.0f * (mUnk64->mUnk30 * mUnk64->mUnk30))) {
+        if ((mAIData.mTarget->mPosition - mPosition).GetSquareLength() > 2.0f * (2.0f * (mUnk64->mBattleMoveRange * mUnk64->mBattleMoveRange))) {
             SetActionMode(7);
         } else if (mWideAttack.mTimer <= 0 && mSurroundCharas.size() >= 2) {
             SetActionMode(9);
         } else if (mRayAttack.mTimer <= 0 && mAIData.mTarget->mUnk12A6_04 && mAIData.mTarget->mStatus.mUnk0C == 0) {
             if (mAIData.mTarget->mCtrlMode != 6 || mAIData.mTarget->mUnk560 != 0x7A) {
                 mAIData.mTarget->fn_80164168(mFrame, mRayAttack.mSkillId);
-                SetEventFlag(mCatchNotifyFlag, mAIData.mTarget->mType == 0 ? -1 : mAIData.mTarget->mUnk58);
+                SetEventFlag(mCatchNotifyFlag, mAIData.mTarget->mType == 0 ? -1 : mAIData.mTarget->mScriptID);
             }
             mAIData.mTarget->AddAttacker(this);
             SetActionMode(10);
@@ -362,10 +362,10 @@ void Em315Coffin::vfunc64() {
                     rotation = mRotation;
                 } else {
                     difference.Normalize();
-                    if (speed < 0.8f * mUnk64->mUnk30) {
+                    if (speed < 0.8f * mUnk64->mBattleMoveRange) {
                         speed = speed < 20.0f ? 1.0f : 0.5f;
                         rotation = atn::GetRotationFromDirection(-difference);
-                    } else if (speed > 1.2f * mUnk64->mUnk30) {
+                    } else if (speed > 1.2f * mUnk64->mBattleMoveRange) {
                         speed = 1.0f;
                         rotation = atn::GetRotationFromDirection(difference);
                     } else if (Config::Order()->GetSurround().mEnabled) {
@@ -577,7 +577,7 @@ void Em315Coffin::fn_80315FE0() {
 
 void Em315Coffin::SetMindows(atn::MindowsFolder* folder) {
     char name[0x100];
-    sprintf(name, "Em315 Coffin[%d]\0", mUnk58);
+    sprintf(name, "Em315 Coffin[%d]\0", mScriptID);
     folder = mUnk165C.CreateFolder(folder, name);
     fn_805A5224(folder);
     atn::MindowsFolder* drainFolder = folder->AddFolder("DrainAttack");

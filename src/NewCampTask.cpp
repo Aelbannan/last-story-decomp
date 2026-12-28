@@ -239,7 +239,7 @@ void NewCampTask::LoopExecute() {
     }
 
     if (fabsf(atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_4, 0)) > 2.0f && mUnk1308 == 0) {
-        SetConfig::instance_->mUnk1C = 1;
+        SetConfig::instance_->mCampVariation = 1;
         mUnk1308 = 15;
     }
     if (mUnk1308 > 0) {
@@ -678,7 +678,7 @@ const NewCampTask::Member& NewCampTask::fn_80530388(int playerType) const {
 
 void NewCampTask::fn_805303D4() {
     atn::Csv csv;
-    mUnk1310 = atn::RenderConfig::instance_->mUnk374;
+    mUnk1310 = atn::RenderConfig::instance_->mDamage;
     csv.SetData(mUnk1334.GetBuffer(), mUnk1334.GetSize());
     do {
         const char* cell = csv.GetNextCell();

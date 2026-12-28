@@ -45,7 +45,7 @@ void Courtyard::Slot8() {
     SetColliMatrix();
 
     ScriptParam param(1);
-    if (mUnk58 == 1) {
+    if (mLocData == 1) {
         param.mState = 4;
     }
     ScriptTrigger(&param);
@@ -94,7 +94,7 @@ void Courtyard::LoopExecute() {
 }
 
 void Courtyard::Draw() {
-    if (Config::instance_->mUnk018 != 0) {
+    if (Config::instance_->mDrawMap != 0) {
         if (GetCurrentModel() != 0) {
             DrawModel(GetCurrentModel());
         }

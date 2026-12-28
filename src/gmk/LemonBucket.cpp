@@ -37,7 +37,7 @@ LemonBucket::LemonBucket(atn::Task* parent, const gs::GimmickPoint* point)
     : GimmickCommon(parent, point->mGimmickId, point->mNo),
       mPoint(point),
       mModel(8, 32),
-      mUnk4D4(8, 32),
+      mModelAfter(8, 32),
       mPositionRand(2.0f),
       mRotationRand((float)M_PI / 2.0f),
       mSpeedRand(1.2f),
@@ -75,11 +75,11 @@ void LemonBucket::Slot8() {
 }
 
 inline void LemonBucket::UpdateAnime() {
-    for (unsigned int i = 0; i < mUnk8A4.size(); i++) {
-        mUnk8A4[i].fn_803EBE74(&mUnk4D4);
+    for (unsigned int i = 0; i < mMatAlpha.size(); i++) {
+        mMatAlpha[i].fn_803EBE74(&mModelAfter);
     }
-    for (unsigned int i = 0; i < mUnk8AC.size(); i++) {
-        mUnk8AC[i].fn_803EC0F8(&mUnk4D4);
+    for (unsigned int i = 0; i < mNodeVis.size(); i++) {
+        mNodeVis[i].fn_803EC0F8(&mModelAfter);
     }
 }
 
@@ -116,9 +116,9 @@ void LemonBucket::LoopExecute() {
             UpdateMotion(GetCurrentModel());
         }
         UpdateAnime();
-        if (mUnk8CC == 0 && mUnk4D4.GetMotionFrame(0) >= mUnk8D0) {
+        if (mUnk8CC == 0 && mModelAfter.GetMotionFrame(0) >= mUnk8D0) {
             fn_8042FDBC();
-        } else if (mUnk4D4.GetMotionFrame(0) >= mUnk4D4.GetMotionEndFrame(0)) {
+        } else if (mModelAfter.GetMotionFrame(0) >= mModelAfter.GetMotionEndFrame(0)) {
             ScriptParam param(4);
             ScriptTrigger(&param);
         }
@@ -133,7 +133,7 @@ void LemonBucket::fn_8042FDBC() {
         return;
     }
     mUnk8CC = 1;
-    const atn::Matrix3x4* mtx = mUnk4D4.GetNodeMatrix("lemon");
+    const atn::Matrix3x4* mtx = mModelAfter.GetNodeMatrix("lemon");
     if (mtx == 0) {
         return;
     }
@@ -159,7 +159,7 @@ void LemonBucket::fn_8042FDBC() {
 }
 
 void LemonBucket::Draw() {
-    if (mPoint->mUnk7C != 0 && Config::instance_->mUnk018 != 0 && mState != 5) {
+    if (mPoint->mUnk7C != 0 && Config::instance_->mDrawMap != 0 && mState != 5) {
         atn::Vector3 diff = atn::RenderManager::instance_->mCamera.GetPosition() - mPosition;
         if (diff.GetSquareLength() > 62500.0f) {
             return;
@@ -171,7 +171,7 @@ void LemonBucket::Draw() {
 }
 
 bool LemonBucket::Slot5() {
-    if (mModel.IsLoading() || mUnk4D4.IsLoading()) {
+    if (mModel.IsLoading() || mModelAfter.IsLoading()) {
         return true;
     }
     return false;
@@ -190,13 +190,13 @@ void LemonBucket::Slot6() {
             mModel.LoadRequest(csv.GetNextCell(), 0);
             ReadModelAttributes(&mModel, &csv);
         } else if (strcmp(token, "MODEL_AFTER") == 0) {
-            mUnk4D4.LoadRequest(csv.GetNextCell(), 0);
-            ReadModelAttributes(&mUnk4D4, &csv);
+            mModelAfter.LoadRequest(csv.GetNextCell(), 0);
+            ReadModelAttributes(&mModelAfter, &csv);
         } else if (strcmp(token, "MOTION") == 0) {
             char name[256];
             strcpy(name, csv.GetNextCell());
             int motionId = db::GetMotionIdFromMotionName(csv.GetNextCell());
-            mUnk4D4.LoadMotion(motionId, name);
+            mModelAfter.LoadMotion(motionId, name);
         } else if (strcmp(token, "COLLI_OBJECT") == 0) {
         } else if (strcmp(token, "MATALPHA") == 0) {
             alphaNum++;
@@ -211,8 +211,8 @@ void LemonBucket::Slot6() {
             }
         }
     } while (csv.NextLine());
-    mUnk8A4.Create(alphaNum, MEMORY_TAG_0, "");
-    mUnk8AC.Create(visibleNum, MEMORY_TAG_0, "");
+    mMatAlpha.Create(alphaNum, MEMORY_TAG_0, "");
+    mNodeVis.Create(visibleNum, MEMORY_TAG_0, "");
 }
 
 void LemonBucket::Slot7() {
@@ -225,10 +225,10 @@ void LemonBucket::Slot7() {
             continue;
         }
         if (strcmp(token, "MATALPHA") == 0) {
-            mUnk8A4[alphaIdx].fn_803EBC44(&csv, &mUnk4D4);
+            mMatAlpha[alphaIdx].fn_803EBC44(&csv, &mModelAfter);
             alphaIdx++;
         } else if (strcmp(token, "NODEVIS") == 0) {
-            mUnk8AC[visibleIdx].fn_803EC0A4(&csv, &mUnk4D4);
+            mNodeVis[visibleIdx].fn_803EC0A4(&csv, &mModelAfter);
             visibleIdx++;
         }
     } while (csv.NextLine());
@@ -241,23 +241,23 @@ int LemonBucket::ScriptTrigger(ScriptParam* param) {
     mState = param->mState;
     switch (mState) {
     case 1:
-        mUnk4D4.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
-        UpdateMotion(&mUnk4D4);
-        mUnk4D4.SetMotionFrame(0, 0.0f);
+        mModelAfter.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
+        UpdateMotion(&mModelAfter);
+        mModelAfter.SetMotionFrame(0, 0.0f);
         Update(mModel, 1);
-        Update(mUnk4D4, 1);
+        Update(mModelAfter, 1);
         ResetLemons();
         break;
     case 2:
     case 3:
-        mUnk4D4.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
-        mUnk4D4.SetMotionSpeed(0, 1.0f);
+        mModelAfter.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
+        mModelAfter.SetMotionSpeed(0, 1.0f);
         atn::SE::Play(sSeNames[0], 1.0f, 0, -1);
         ResetLemons();
         break;
     case 4:
-        mUnk4D4.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
-        mUnk4D4.SetMotionFrame(0, mUnk4D4.GetMotionEndFrame(0));
+        mModelAfter.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
+        mModelAfter.SetMotionFrame(0, mModelAfter.GetMotionEndFrame(0));
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }
@@ -333,7 +333,7 @@ atn::Model* LemonBucket::GetCurrentModel() {
     if (mState == 1) {
         return &mModel;
     }
-    return &mUnk4D4;
+    return &mModelAfter;
 }
 
 LemonBucket::~LemonBucket() {}

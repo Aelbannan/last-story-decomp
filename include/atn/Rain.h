@@ -48,8 +48,8 @@ public:
     Color mColor;                // +0x20
     AABB mBox;                   // +0x30, tested against the frustum
     int mCount;                  // +0x48, -1
-    float mSpeed;                // +0x4C, 3
-    float mUnk50;                // +0x50, 5
+    float mMinSpd;               // +0x4C, 3
+    float mMaxSpd;               // +0x50, 5
     float mSize;                 // +0x54, 2.5
     float mLength;               // +0x58, 2.5
     float mLengthV;              // +0x5C, 1

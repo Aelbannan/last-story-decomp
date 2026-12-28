@@ -56,7 +56,7 @@ CrowdSimulation::CrowdSimulation(atn::Task* parent, atn::SimpleArray<CrowdType>*
             mPersons[index].mUnk30 = 0;
             mPersons[index].mUnk24 = atn::Vector3(0.0f, (float)(rand() % 1001) / 1000.0f * 2.0f - 1.0f, 0.0f);
             mPersons[index].mUnk0C = GameTask::instance_->GetScene()->fn_803C11A4(point);
-            mPersons[index].mUnk18 = atn::Vector3(0.0f, 0.0f, 0.0f);
+            mPersons[index].mDPos = atn::Vector3(0.0f, 0.0f, 0.0f);
             index++;
         }
     }
@@ -89,16 +89,16 @@ void CrowdSimulation::LoopExecute() {
                     100.0f, 10000.0f, 0, 1);
                 if (person.mUnk08 != 0 && person.mUnk04 != person.mUnk08) {
                     int next = scene->GetNextPoint(person.mUnk04, person.mUnk08);
-                    person.mUnk18 = scene->fn_803C11A4(next);
-                    person.mUnk24 = (person.mUnk18 - person.mUnk0C).GetNormalize();
+                    person.mDPos = scene->fn_803C11A4(next);
+                    person.mUnk24 = (person.mDPos - person.mUnk0C).GetNormalize();
                 }
             } else {
                 float radius = scene->GetMovePointByNo(person.mUnk08)->mRadius;
                 float radiusSq = radius * radius;
-                if ((person.mUnk18 - person.mUnk0C).GetSquareLength() < radiusSq) {
+                if ((person.mDPos - person.mUnk0C).GetSquareLength() < radiusSq) {
                     person.mUnk04 = scene->GetNextPoint(person.mUnk04, person.mUnk08);
-                    person.mUnk18 = scene->fn_803C11A4(person.mUnk04);
-                    person.mUnk24 = (person.mUnk18 - person.mUnk0C).GetNormalize();
+                    person.mDPos = scene->fn_803C11A4(person.mUnk04);
+                    person.mUnk24 = (person.mDPos - person.mUnk0C).GetNormalize();
                 } else {
                     person.mUnk0C += person.mUnk24 * (*mTypes)[person.mTypeNo].mUnk10;
                 }

@@ -96,12 +96,12 @@ static GameScene* GetGameScene() {
 }
 
 static int GetFreeMemory() {
-    return atn::MemoryManager::Instance()->mUnk138.GetField10() + atn::MemoryManager::Instance()->mUnk150.GetField10();
+    return atn::MemoryManager::Instance()->mMem1.GetField10() + atn::MemoryManager::Instance()->mMem2.GetField10();
 }
 
 Sequence::Sequence(atn::Task* parent)
-    : atn::Task(parent), mUnk50(0), mUnk54(0), mUnk94(0), mUnkB4(0.0f), mUnk190(-1), mUnk194(STATE_CREATED),
-      mUnk198(0.0f), mUnk19C(0.0f), mCurrentCutIndex(0), mUnk1A4(-1), mUnk1A8(0), mUnk1AC(0), mUnk1BC(0), mUnk1C0(0),
+    : atn::Task(parent), mUnk50(0), mWaitMode(0), mStartCut(0), mOrientation(0.0f), mId(-1), mUnk194(STATE_CREATED),
+      mFrame(0.0f), mUnk19C(0.0f), mCurrentCutIndex(0), mUnk1A4(-1), mUnk1A8(0), mUnk1AC(0), mUnk1BC(0), mUnk1C0(0),
       mFileSize(0), mFileBuffer(0), mMessageWindow(0), mDialog(0), mUnk28C(0), mUnk290(0) {
     mUnk98 = 0;
     SetUnk98Bit28(1);
@@ -109,8 +109,8 @@ Sequence::Sequence(atn::Task* parent)
     SetUnk98Bit24(0);
     SetUnk98Bit23(0);
     SetUnk98Bit22(0);
-    mUnk9C = atn::constant::VEC3_ZERO;
-    mUnkA8 = atn::constant::VEC3_ZERO;
+    mOrigin = atn::constant::VEC3_ZERO;
+    mPos = atn::constant::VEC3_ZERO;
     mTransition.mType = 0;
     mTransition.mCut = 0;
     mTransition.mFrame = 0;
@@ -118,7 +118,7 @@ Sequence::Sequence(atn::Task* parent)
         mTexts[i].Clear();
     }
     strcpy(mUnk74, "");
-    mUnk284 = mUnk288 = 0;
+    mUnk284 = mMem = 0;
     mMotions.SetSequence(this);
     mAnimations.SetSequence(this);
     mEffects.SetSequence(this);
@@ -155,7 +155,7 @@ void Sequence::fn_8053E8D4() {
         return;
     }
     if (mUnk50 == 1 || mUnk50 == 3) {
-        int id = mUnk190;
+        int id = mId;
         db::Event::Table::Entry* entry = db::Event::Table::Instance()->GetEntryById(id);
         if (entry != 0) {
             GameScene* scene = GetGameScene();
@@ -166,7 +166,7 @@ void Sequence::fn_8053E8D4() {
                 if (scene != 0) {
                     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
                         if (!enemy->IsFreezeTask()) {
-                            GameTask::instance_->GetScene()->fn_803CCC84(2, enemy->mUnk58);
+                            GameTask::instance_->GetScene()->fn_803CCC84(2, enemy->mScriptID);
                             enemy->SetVisible(0);
                         }
                     }
@@ -197,14 +197,14 @@ void Sequence::fn_8053E8D4() {
     for (int i = 0; i < mActors.GetCount(); i++) {
         mActors[i].fn_8000F1EC();
     }
-    if (mUnk98Bit28) {
+    if (mEmptyHands) {
         for (int i = 0; i < mActors.GetCount(); i++) {
             if (mActors[i].mUnk18Bit24 != 1) {
                 mActors[i].Equip(-1, 0);
             }
         }
     }
-    if (Manager::s_Instance->mUnk2400 != 0 && (mUnk190 == 9998 || mUnk190 == 5403)) {
+    if (Manager::s_Instance->mUnk2400 != 0 && (mId == 9998 || mId == 5403)) {
         Manager::s_Instance->mUnk2400->SetTaskPause(0);
         Manager::s_Instance->mUnk2400->mUnk48 = 0.0f;
     }
@@ -212,13 +212,13 @@ void Sequence::fn_8053E8D4() {
         Manager::s_Instance->fn_80482ED8();
         if (atn::RenderConfig::instance_ != 0) {
             atn::RenderConfig::ColorMatrix& matrix = atn::RenderConfig::instance_->GetColorMatrix();
-            matrix.mUnk48 = 0;
-            matrix.mUnk4C = 0.0f;
+            matrix.mMonoEnable = 0;
+            matrix.mMonoRate = 0.0f;
             atn::RenderConfig::instance_->SetColorMatrix(matrix);
         }
         for (int i = 0; i < 4; i++) {
             Manager::s_Instance->mCameras[i].fn_80112784();
-            if (mUnk98Bit27 == 1) {
+            if (mCustomFov == 1) {
                 Camera& camera = Manager::s_Instance->mCameras[i];
                 camera.mAngleOfView = camera.mUnk1FC = atn::math::DegreeToRadian(30.0f);
             } else {
@@ -243,12 +243,12 @@ void Sequence::fn_8053ED50() {
     if (Manager::s_Instance == 0) {
         return;
     }
-    if (Manager::s_Instance->mUnk2400 != 0 && mUnk190 != 5403 && mUnk190 != 5407 && mUnk190 != 5406) {
+    if (Manager::s_Instance->mUnk2400 != 0 && mId != 5403 && mId != 5407 && mId != 5406) {
         Manager::s_Instance->mUnk2400->SetTaskPause(1);
         Manager::s_Instance->mUnk2400->mUnk48 = 0.0f;
     }
     if (mUnk50 == 1 || mUnk50 == 3) {
-        if (Config::instance_->mUnk194 == 0 || mUnk190 != 413) {
+        if (Config::instance_->mUnk194 == 0 || mId != 413) {
             Manager::s_Instance->fn_80483714(mUnk98Bit24, GetUnk98Bit16());
         }
         for (int i = 0; i < 4; i++) {
@@ -284,7 +284,7 @@ void Sequence::fn_8053EF74() {
         mActors[i].fn_8000FAE8();
     }
     if (mUnk50 == 1 || mUnk50 == 3) {
-        db::Event::Table::Entry* entry = db::Event::Table::Instance()->GetEntryById(mUnk190);
+        db::Event::Table::Entry* entry = db::Event::Table::Instance()->GetEntryById(mId);
         if (entry != 0) {
             GameScene* scene = GetGameScene();
             if (scene != 0) {
@@ -303,7 +303,7 @@ void Sequence::fn_8053EF74() {
                 CrowdManager::sInstance->MeltTask();
             }
         }
-        if (Config::instance_->mUnk194 == 0 || mUnk190 != 413) {
+        if (Config::instance_->mUnk194 == 0 || mId != 413) {
             Manager::s_Instance->fn_80483E94(mUnk98Bit24);
         }
     }
@@ -367,7 +367,7 @@ void Sequence::fn_8053F1B8() {
         }
         fn_8053E8D4();
         mUnk194 = STATE_PLAYING;
-        if (mUnk190 >= 9101 && mUnk190 <= 9106) {
+        if (mId >= 9101 && mId <= 9106) {
             atn::D2A_Task* task = mAnimations[0].GetObject();
             float width = atn::Font::instance_->GetFontSizeUnicode(
                 20.0f, task->GetVars().GetVariableString("mapName")->GetValue(0, 0).c_str(), true, 1, 0.0f);
@@ -382,7 +382,7 @@ void Sequence::fn_8053F1B8() {
         mUnk2C4 = 0;
         // fall through
     case STATE_PAUSED:
-        if (Config::instance_->mUnk194 != 0 && mUnk190 == 413) {
+        if (Config::instance_->mUnk194 != 0 && mId == 413) {
             if (mUnk2C4 > 0) {
                 if (--mUnk2C4 == 0) {
                     mUnk194 = STATE_FINISH;
@@ -412,7 +412,7 @@ void Sequence::Draw() {
     if (mUnk194 == STATE_PLAYING) {
         for (int i = 0; i < 4; i++) {
             if (mTexts[i].mMessage != 0) {
-                float frame = mUnk198;
+                float frame = mFrame;
                 float start = mTexts[i].mStart;
                 float end = mTexts[i].mLength + mTexts[i].mStart;
                 if ((frame < start || end < frame) && !(mTexts[i].mFlags & 0x01000000)) {
@@ -459,7 +459,7 @@ void Sequence::fn_8053F6F0() {
             fn_8053F81C();
             mUnk98Bit19 = 0;
         }
-        sprintf(mUnk74, "GROUP_EV%04d\0", mUnk190);
+        sprintf(mUnk74, "GROUP_EV%04d\0", mId);
         atn::SE::LoadBank(mUnk74);
         mUnk98Bit30 = 1;
         mUnk194 = STATE_PREPARING;
@@ -478,16 +478,16 @@ void Sequence::fn_8053F81C() {
     mMovies.Load();
     mPaths.Load();
     mActors.Load();
-    if (!mUnk68.empty()) {
-        int position = mUnk68.find_last_of('_');
+    if (!mMessageFile.empty()) {
+        int position = mMessageFile.find_last_of('_');
         if (position == std::string::npos) {
-            mUnk68 = atn::FileGetNameWithoutExtension(mUnk68) + "_xx.u16";
-        } else if (mUnk68.substr(position).size() == 7) {
-            mUnk68 = mUnk68.substr(0, position) + "_xx.u16";
+            mMessageFile = atn::FileGetNameWithoutExtension(mMessageFile) + "_xx.u16";
+        } else if (mMessageFile.substr(position).size() == 7) {
+            mMessageFile = mMessageFile.substr(0, position) + "_xx.u16";
         } else {
-            mUnk68 = atn::FileGetNameWithoutExtension(mUnk68) + "_xx.u16";
+            mMessageFile = atn::FileGetNameWithoutExtension(mMessageFile) + "_xx.u16";
         }
-        mMessages.LoadRequest(mUnk68.c_str());
+        mMessages.LoadRequest(mMessageFile.c_str());
     }
     if (mMessageWindow == 0) {
         mMessageWindow = GameMessageWindow::SetTask(this);
@@ -516,17 +516,17 @@ void Sequence::fn_8053F81C() {
                     }
                 }
             }
-            if (mUnk190 == 9998) {
+            if (mId == 9998) {
                 Manager::s_Instance->fn_8048FE88();
                 Manager::s_Instance->mUnk2400->SetTaskPause(1);
             }
-            if (mUnk190 == 5403) {
+            if (mId == 5403) {
                 Manager::s_Instance->fn_8048FE88();
                 Manager::s_Instance->mUnk2400->SetTaskPause(1);
                 Manager::s_Instance->mUnk2400->mSpeed /= 1.31f;
                 Manager::s_Instance->mUnk2400->mUnk54 = 1763.0f;
             }
-            if (Config::instance_->mUnk194 != 0 && mUnk190 == 413) {
+            if (Config::instance_->mUnk194 != 0 && mId == 413) {
                 mUnk2C0 = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_demo_end.d2a", 0);
                 mUnk2C0->SetTaskPause(1);
                 mUnk2C0->SetLoop(0);
@@ -597,7 +597,7 @@ int Sequence::IsPrepareComplete() {
         return 0;
     }
     int memory = mUnk284 - GetFreeMemory();
-    mUnk288 = memory != 0 ? memory : mUnk288;
+    mMem = memory != 0 ? memory : mMem;
     for (int i = 0; i < mPoses.GetCount(); i++) {
         mPoses[i].fn_80204230();
     }
@@ -647,12 +647,12 @@ void Sequence::fn_805406C0(int deleteTasks) {
             mDialog->DeleteTask();
             mDialog = 0;
         }
-        if (Manager::s_Instance->mUnk2400 != 0 && mUnk190 != 5403 && mUnk190 != 5407) {
+        if (Manager::s_Instance->mUnk2400 != 0 && mId != 5403 && mId != 5407) {
             Manager::s_Instance->fn_8048FEF0();
         }
     }
     atn::SE::ReleaseBank(mUnk74);
-    mUnk198 = 0.0f;
+    mFrame = 0.0f;
     mUnk19C = 0.0f;
     if (!mUnk98Bit16) {
         mUnk98Bit30 = 0;
@@ -739,7 +739,7 @@ Cut* Sequence::GetCurrentCut() {
 void Sequence::SetCurrentCutIndex(int cut) {
     mCurrentCutIndex = cut;
     mUnk1A4 = -1;
-    mUnk198 = 0.0f;
+    mFrame = 0.0f;
     mUnk19C = 0.0f;
     if (mUnk194 == STATE_PLAYING) {
         for (int i = 0; i < mActors.GetCount(); i++) {
@@ -874,16 +874,16 @@ void Sequence::DrawText(const wchar_t* text, float x, float y, float alpha, int 
 
 atn::Vector3 Sequence::ToWorldPosition(const atn::Vector3& position) const {
     atn::Vector3 result = position;
-    float angle = mUnkB4;
-    result -= mUnk9C;
+    float angle = mOrientation;
+    result -= mOrigin;
     atn::Matrix3x4 matrix = atn::RotMatrix('y', angle);
     result.Transform(matrix);
-    result += mUnkA8;
+    result += mPos;
     return result;
 }
 
 atn::Vector3 Sequence::fn_80541C98(const atn::Vector3& direction) const {
-    float angle = mUnkB4;
+    float angle = mOrientation;
     atn::Vector3 result = direction;
     atn::Matrix3x4 matrix = atn::RotMatrix('y', angle);
     result.Transform(matrix);
@@ -891,7 +891,7 @@ atn::Vector3 Sequence::fn_80541C98(const atn::Vector3& direction) const {
 }
 
 float Sequence::fn_80541CF4(float angle) const {
-    return angle + mUnkB4;
+    return angle + mOrientation;
 }
 
 int Sequence::fn_80541D00(int kind, int id) {

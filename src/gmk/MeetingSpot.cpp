@@ -258,10 +258,10 @@ CharaTask* MeetingSpot::fn_803FD0A0(CharaTask* exclude) {
         if (!matched) {
             continue;
         }
-        if (npc->mAIData.mPointMove.mUnk00 <= 0) {
+        if (npc->mAIData.mPointMove.mNow <= 0) {
             continue;
         }
-        if (GameTask::instance_->mUnk10D8->GetNextPoint(npc->mAIData.mPointMove.mUnk00, mUnk10C) <= 0) {
+        if (GameTask::instance_->mUnk10D8->GetNextPoint(npc->mAIData.mPointMove.mNow, mUnk10C) <= 0) {
             continue;
         }
         float distSq = (npc->mPosition - mPosition).GetSquareLength();

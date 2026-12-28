@@ -84,7 +84,7 @@ void WaterLevel::LoopExecute() {
 }
 
 void WaterLevel::Draw() {
-    if (Config::instance_->mUnk018 != 0) {
+    if (Config::instance_->mDrawMap != 0) {
         if (GetCurrentModel() != 0) {
             DrawModel(GetCurrentModel());
         }
@@ -95,7 +95,7 @@ bool WaterLevel::Slot5() {
     if (mModel.IsLoading()) {
         return true;
     }
-    return mUnk86C.IsLoading() != 0;
+    return mEfp.IsLoading() != 0;
 }
 
 void WaterLevel::Slot6() {
@@ -112,7 +112,7 @@ void WaterLevel::Slot6() {
                 strcpy(name, csv.GetNextCell());
                 mModel.AddLod(name, 0, atn::atof(csv.GetNextCell()));
             } else if (strcmp(token, "EFP") == 0) {
-                mUnk86C.LoadRequest(csv.GetNextCell());
+                mEfp.LoadRequest(csv.GetNextCell());
             } else if (strcmp(token, "MOTION") == 0) {
                 strcpy(name, csv.GetNextCell());
                 mModel.LoadMotion(db::GetMotionIdFromMotionName(csv.GetNextCell()), name);
@@ -162,7 +162,7 @@ int WaterLevel::ScriptTrigger(ScriptParam* param) {
         mModel.SetUnk20(0, 1.0f);
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotion(0, 0, 0.0f, 0, 0, 0.1f, 1);
-        atn::EffectManager::instance_->PlayEfp(mUnk86C, &mModel, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(mEfp, &mModel, 1.0f);
     }
     return mState;
 }
@@ -181,7 +181,7 @@ void WaterLevel::Slot25(atn::MindowsFolder* parent) {
     folder->AddVector3Radian("rot", &mRotation, -(float)M_PI, (float)M_PI, (float)M_PI / 60.0f, 0, 0);
     folder->AddVector3("scl", &mScale, -9999.0f, 9999.0f, 0.25f, 0, 0);
     folder->AddBool("isShow", &mVisible, 0, 0);
-    folder->AddInt("locData", &mUnk58, 0, 99, 1, 0, 0);
+    folder->AddInt("locData", &mLocData, 0, 99, 1, 0, 0);
     mMotionCommand.fn_803F11F8(folder);
 }
 

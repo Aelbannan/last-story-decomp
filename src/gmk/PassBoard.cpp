@@ -113,7 +113,7 @@ void PassBoard::LoopExecute() {
     int prevState = mUnk860;
     mUnk860 = 4;
     for (int i = 0; i < 4; i++) {
-        if (minY < mUnk90C[i]) {
+        if (minY < mDistance[i]) {
             mUnk860 = i;
             if (prevState != i && i == 2) {
                 atn::Vector3 sePos(-60.0f, 0.0f, 0.0f);
@@ -126,20 +126,20 @@ void PassBoard::LoopExecute() {
 
     float alpha = 0.0f;
     if (mUnk860 == 1) {
-        float den = mUnk90C[1] - mUnk90C[0];
-        float num = minY - mUnk90C[0];
+        float den = mDistance[1] - mDistance[0];
+        float num = minY - mDistance[0];
         alpha = num / den;
     } else if (mUnk860 == 2) {
         alpha = 1.0f;
     } else if (mUnk860 == 3) {
-        float num = mUnk90C[3] - minY;
-        float den = mUnk90C[3] - mUnk90C[2];
+        float num = mDistance[3] - minY;
+        float den = mDistance[3] - mDistance[2];
         alpha = num / den;
     }
     alpha = MIN(MAX(alpha, 0.0f), 1.0f);
 
     for (int i = 0; i < 2; i++) {
-        atn::Material* mat = mModel.FindMaterial(mUnk88C[i]);
+        atn::Material* mat = mModel.FindMaterial(mMaterialName[i]);
         if (mat != 0) {
             atn::Color color(mat->GetUnk18());
             color.a = alpha;
@@ -194,11 +194,11 @@ void PassBoard::Slot6() {
             mUnk854.z = atn::atof(csv.GetNextCell());
         } else if (strcmp(token, "MATERIAL_NAME") == 0) {
             for (int i = 0; i < 2; i++) {
-                strcpy(mUnk88C[i], csv.GetNextCell());
+                strcpy(mMaterialName[i], csv.GetNextCell());
             }
         } else if (strcmp(token, "DISTANCE") == 0) {
             for (int i = 0; i < 5; i++) {
-                mUnk90C[i] = atn::atof(csv.GetNextCell());
+                mDistance[i] = atn::atof(csv.GetNextCell());
             }
         }
     } while (csv.NextLine());

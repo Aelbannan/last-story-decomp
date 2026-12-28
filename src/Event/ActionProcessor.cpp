@@ -250,7 +250,7 @@ void Sequence::Play() {
         mUnk98Bit20 = 1;
     } else if (GetState() == STATE_READY || GetState() == STATE_FINISHED) {
         if (IsPrepareComplete()) {
-            mUnk198 = 0.0f;
+            mFrame = 0.0f;
             mUnk19C = 0.0f;
             SetState(STATE_PLAY);
         } else {
@@ -274,12 +274,12 @@ void Sequence::Pause() {
 void Sequence::Stop(int keepActors) {
     if (GetState() == STATE_PLAYING || GetState() == STATE_PAUSED) {
         fn_80550A7C();
-        mUnk198 = 0.0f;
+        mFrame = 0.0f;
         mUnk19C = 0.0f;
         mUnk1A4 = -1;
         SetState(STATE_STOP);
     } else if (GetState() == STATE_FINISHED) {
-        mUnk198 = 0.0f;
+        mFrame = 0.0f;
         mUnk19C = 0.0f;
         mUnk1A4 = -1;
         SetState(STATE_FINISHED);
@@ -317,16 +317,16 @@ void Sequence::fn_8054FBE4(int stopActions) {
                 }
             }
             mUnk19C = mTransition.mFrame;
-            mUnk198 = mTransition.mFrame;
+            mFrame = mTransition.mFrame;
             for (int i = 0; i < mActors.GetCount(); i++) {
                 Actor* actor = &mActors[i];
                 if (actor != 0) {
                     actor->ClearMotions();
                 }
             }
-            if (mUnk190 == 1511 || mUnk190 == 2113 ||
-                (mUnk190 == 3604 && GetCurrentCut() != 0 && GetCurrentCut()->mUnk0C == 0) ||
-                (mUnk190 == 5406 && GetCurrentCut() != 0 && GetCurrentCut()->mUnk0C == 3)) {
+            if (mId == 1511 || mId == 2113 ||
+                (mId == 3604 && GetCurrentCut() != 0 && GetCurrentCut()->mUnk0C == 0) ||
+                (mId == 5406 && GetCurrentCut() != 0 && GetCurrentCut()->mUnk0C == 3)) {
                 mUnk98Bit18 = 0;
             }
         } else {
@@ -341,7 +341,7 @@ void Sequence::fn_8054FBE4(int stopActions) {
                 mCurrentCutIndex = mTransition.mCut;
                 mUnk19C = 0.0f;
             }
-            mUnk198 = mTransition.mFrame;
+            mFrame = mTransition.mFrame;
         }
         mTransition.mType = 0;
     }
@@ -368,7 +368,7 @@ void Sequence::fn_8054FFE4() {
             }
         }
         int fadeOut = cut->mUnk24;
-        if (mUnk198 >= (float)(cut->mUnk2C - fadeOut) && mUnk19C < (float)(cut->mUnk2C - fadeOut)) {
+        if (mFrame >= (float)(cut->mUnk2C - fadeOut) && mUnk19C < (float)(cut->mUnk2C - fadeOut)) {
             switch (cut->mUnk20) {
             case 1:
                 Manager::GetInstance()->fn_8047F850(fadeOut, 0, 0xFF000000);
@@ -378,7 +378,7 @@ void Sequence::fn_8054FFE4() {
                 break;
             }
         }
-        if (fadeOut != 0 && mUnk198 >= (float)(cut->mUnk2C - fadeOut / 2) &&
+        if (fadeOut != 0 && mFrame >= (float)(cut->mUnk2C - fadeOut / 2) &&
             mUnk19C < (float)(cut->mUnk2C - fadeOut / 2)) {
             if (cut->mUnk20 == 3) {
                 Manager::GetInstance()->fn_8047F88C(fadeOut);
@@ -423,8 +423,8 @@ void Sequence::fn_80550258() {
         return;
     }
     fn_8054FBE4(1);
-    mUnk198 += Manager::GetInstance()->GetFrameStep();
-    if (mUnk19C > mUnk198) {
+    mFrame += Manager::GetInstance()->GetFrameStep();
+    if (mUnk19C > mFrame) {
         mUnk19C = 0.0f;
     }
     fn_8054FFE4();
@@ -473,7 +473,7 @@ void Sequence::fn_80550258() {
                                     if (isFadeInEnd) {
                                         processor->vfunc1(action, 1);
                                     }
-                                    if (mUnk19C >= start && mUnk198 <= end) {
+                                    if (mUnk19C >= start && mFrame <= end) {
                                         result = processor->vfunc0(action);
                                     }
                                     if (isFadeOutStart) {
@@ -497,8 +497,8 @@ void Sequence::fn_80550258() {
             Manager::GetInstance()->fn_8048F9B0(cut);
         }
         Cut* current = GetCurrentCut();
-        if (current != 0 && mUnk198 > (float)current->mUnk2C) {
-            mUnk198 = current->mUnk2C;
+        if (current != 0 && mFrame > (float)current->mUnk2C) {
+            mFrame = current->mUnk2C;
             if (mUnk98Bit23 != 1 || (mDialog != 0 && !mDialog->fn_802291BC())) {
                 if (current->GetNextCutId() != -1) {
                     fn_80541524(GetCutIndex(FindCut(current->GetNextCutId())), 0);
@@ -516,7 +516,7 @@ void Sequence::fn_80550258() {
                     if (current->GetNextCutId() != current->fn_80221E00()) {
                         fn_80550258();
                     }
-                } else if (Config::Order()->mUnk194 != 0 && mUnk190 == 413) {
+                } else if (Config::Order()->mUnk194 != 0 && mId == 413) {
                     GameTask::Order()->StartFadeColor(-1, 0, 0, 0.0f);
                     SetState(STATE_PAUSE);
                 } else {
@@ -525,7 +525,7 @@ void Sequence::fn_80550258() {
             }
         }
     }
-    mUnk19C = mUnk198;
+    mUnk19C = mFrame;
 }
 
 void Sequence::fn_80550A7C() {
@@ -567,7 +567,7 @@ void Sequence::fn_80550CE4() {
     int finished = 0;
     while (!finished) {
         Cut* cut = GetCurrentCut();
-        mUnk198 = cut->mUnk2C;
+        mFrame = cut->mUnk2C;
         for (int i = 0; i < cut->GetSectionCount(); i++) {
             Section* section = cut->GetSection(i);
             if (section->mUnk14 == 0) {
@@ -589,8 +589,8 @@ void Sequence::fn_80550CE4() {
                     if (processor != 0) {
                         float start = action->mStartFrame;
                         float end = action->mEndFrame;
-                        if ((start <= mUnk19C && end >= mUnk198) || (start > mUnk19C && start <= mUnk198) ||
-                            (end > mUnk19C && end <= mUnk198)) {
+                        if ((start <= mUnk19C && end >= mFrame) || (start > mUnk19C && start <= mFrame) ||
+                            (end > mUnk19C && end <= mFrame)) {
                             processor->vfunc1(action, ActionProcessor::MODE_UNK5);
                         }
                     }
@@ -606,7 +606,7 @@ void Sequence::fn_80550CE4() {
                     mCurrentCutIndex = mTransition.mCut;
                 }
                 mUnk19C = mTransition.mFrame;
-                mUnk198 = mTransition.mFrame;
+                mFrame = mTransition.mFrame;
                 for (int i = 0; i < mActors.GetCount(); i++) {
                     Actor* actor = &mActors[i];
                     if (actor != 0) {
@@ -618,7 +618,7 @@ void Sequence::fn_80550CE4() {
                     mCurrentCutIndex = mTransition.mCut;
                     mUnk19C = 0.0f;
                 }
-                mUnk198 = mTransition.mFrame;
+                mFrame = mTransition.mFrame;
             }
             mTransition.mType = 0;
         } else {

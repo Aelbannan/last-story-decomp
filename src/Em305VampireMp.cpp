@@ -89,17 +89,17 @@ bool Em305VampireMp::Query() {
                 } else if (strcmp(cell, "speed_up_wait") == 0) {
                     mSpdUpWait = atoi(csv.GetNextCell());
                 } else if (strcmp(cell, "weaken_1to2") == 0) {
-                    mUnk15F0 = atof(csv.GetNextCell());
+                    mWeaken1to2 = atof(csv.GetNextCell());
                 } else if (strcmp(cell, "weaken_2to3") == 0) {
-                    mUnk15F4 = atof(csv.GetNextCell());
+                    mWeaken2to3 = atof(csv.GetNextCell());
                 } else if (strcmp(cell, "normal_wait_time") == 0) {
-                    mUnk15A8 = atoi(csv.GetNextCell());
+                    mNormalWaitTime = atoi(csv.GetNextCell());
                 } else if (strcmp(cell, "through_wait_time") == 0) {
-                    mUnk15AC = atoi(csv.GetNextCell());
+                    mThroughWaitTime = atoi(csv.GetNextCell());
                 } else if (strcmp(cell, "silver_arrow_count") == 0) {
-                    mUnk1604 = atoi(csv.GetNextCell());
+                    mSilverArrowCount = atoi(csv.GetNextCell());
                 } else if (strcmp(cell, "stun_time") == 0) {
-                    mUnk15B8 = atoi(csv.GetNextCell());
+                    mStunTime = atoi(csv.GetNextCell());
                 } else if (strcmp(cell, "tackle_skill") == 0) {
                     for (int i = 0; i < 3; i++) {
                         mTackleSkills[i] = db::GetSkill(atoi(csv.GetNextCell()));
@@ -139,19 +139,19 @@ void Em305VampireMp::LoopExecute() {
         }
         float hpRate = mStatus.mHP / mStatus.mUnkE8.mUnk84;
         if (hpRate < 0.5f) {
-            mUnk150C = mTackleSkills[2];
-            mUnk1514 = mRollingSkills[2];
-            mUnk1510 = mShineSkills[2];
+            mTackleSkill = mTackleSkills[2];
+            mRollingSkill = mRollingSkills[2];
+            mShineSkill = mShineSkills[2];
             mUnk1538 = 0.7f;
         } else if (hpRate < 0.8f) {
-            mUnk150C = mTackleSkills[1];
-            mUnk1514 = mRollingSkills[1];
-            mUnk1510 = mShineSkills[1];
+            mTackleSkill = mTackleSkills[1];
+            mRollingSkill = mRollingSkills[1];
+            mShineSkill = mShineSkills[1];
             mUnk1538 = 0.8f;
         } else {
-            mUnk150C = mTackleSkills[0];
-            mUnk1514 = mRollingSkills[0];
-            mUnk1510 = mShineSkills[0];
+            mTackleSkill = mTackleSkills[0];
+            mRollingSkill = mRollingSkills[0];
+            mShineSkill = mShineSkills[0];
             mUnk1538 = 1.0f;
         }
         if (mUnk162C > 0) {
@@ -160,7 +160,7 @@ void Em305VampireMp::LoopExecute() {
         vfunc63();
     }
     if (mWeakenType == 0) {
-        GameUI::instance_->fn_803E6850(this, mUnk1604 - mUnk1540, mUnk1604, 0);
+        GameUI::instance_->fn_803E6850(this, mSilverArrowCount - mUnk1540, mSilverArrowCount, 0);
     }
     if (!IsUnkD()) {
         mUnk15A0.Stop(5, 0);
@@ -331,7 +331,7 @@ void Em305VampireMp::DamagedSub(AttackInfo& info) {
             fn_802EC160();
         } else {
             mUnk1540++;
-            if (mUnk1540 >= mUnk1604) {
+            if (mUnk1540 >= mSilverArrowCount) {
                 fn_802EBF40();
                 mUnk1540 = 0;
             }
@@ -384,7 +384,7 @@ void Em305VampireMp::SetSyncState(const SyncState* state) {
 
 void Em305VampireMp::vfunc69() {
     if (mUnk1500 == 0 && mUnk14F4 != 0) {
-        if (mUnk14FC < mUnk15A8) {
+        if (mUnk14FC < mNormalWaitTime) {
             return;
         }
         atn::Vector3 target = mUnk14F4->mPosition;

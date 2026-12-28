@@ -24,11 +24,11 @@ RoomLight::RoomLight(atn::Task* parent, int id, int no)
       mUnkF4(0.0f),
       mUnkF8(0),
       mMaxSize(0.0f, 0.0f),
-      mUnk158(0.0f, 0.0f) {
+      mDefSize(0.0f, 0.0f) {
     mState = 0;
-    mUnkFC.mLight.mUnk04 = atn::Vector2(0.0f, 0.0f);
-    mUnkFC.mLight.mUnk0C = atn::Vector2(0.0f, 0.0f);
-    mUnkFC.mLight.mUnk00 = 0;
+    mUnkFC.mLight.mCenter = atn::Vector2(0.0f, 0.0f);
+    mUnkFC.mLight.mSize = atn::Vector2(0.0f, 0.0f);
+    mUnkFC.mLight.mBlendMode = 0;
     mUnkFC.mUnk50 = -1;
 }
 
@@ -55,12 +55,12 @@ void RoomLight::Slot8() {
     atn::RenderManager::instance_->GetMainScene()->SetUnk074(&mUnkFC.mLight);
     atn::RenderManager::instance_->GetMainScene()->mUnk0C8 = mUnkFC.mUnk50;
     MapManager::instance_->ForEachArea(fn_8041FED8, &mUnkFC);
-    if (mUnk58 == 0) {
+    if (mLocData == 0) {
         mUnkF8 = 0;
     } else {
         mUnkF8 = (int)mUnkF4;
     }
-    ScriptParam param(mUnk58 + 1);
+    ScriptParam param(mLocData + 1);
     ScriptTrigger(&param);
 }
 
@@ -79,7 +79,7 @@ void RoomLight::LoopExecute() {
         } else {
             rate = 0.0f;
         }
-        size = mUnk158;
+        size = mDefSize;
     } else if (mState == 2) {
         if ((float)mUnkF8 < mUnkF4) {
             mUnkF8++;
@@ -89,11 +89,11 @@ void RoomLight::LoopExecute() {
         } else {
             rate = 1.0f;
         }
-        size = mUnk158;
+        size = mDefSize;
     }
-    mUnkFC.mLight.mUnk04.x = mPosition.x;
-    mUnkFC.mLight.mUnk04.y = mPosition.z;
-    mUnkFC.mLight.mUnk0C = atn::Lerp(size, mMaxSize, rate);
+    mUnkFC.mLight.mCenter.x = mPosition.x;
+    mUnkFC.mLight.mCenter.y = mPosition.z;
+    mUnkFC.mLight.mSize = atn::Lerp(size, mMaxSize, rate);
     mUnkFC.mLight.fn_800C18BC();
 }
 
@@ -121,30 +121,30 @@ void RoomLight::Slot6() {
                 mMaxSize.x = atn::atof(csv.GetNextCell());
                 mMaxSize.y = atn::atof(csv.GetNextCell());
             } else if (strcmp(token, "DEF_SIZE") == 0) {
-                mUnk158.x = atn::atof(csv.GetNextCell());
-                mUnk158.y = atn::atof(csv.GetNextCell());
+                mDefSize.x = atn::atof(csv.GetNextCell());
+                mDefSize.y = atn::atof(csv.GetNextCell());
             } else if (strcmp(token, "MUL") == 0) {
-                mUnkFC.mLight.mUnk00 = 0;
+                mUnkFC.mLight.mBlendMode = 0;
             } else if (strcmp(token, "MUL2") == 0) {
-                mUnkFC.mLight.mUnk00 = 1;
+                mUnkFC.mLight.mBlendMode = 1;
             } else if (strcmp(token, "MUL4") == 0) {
-                mUnkFC.mLight.mUnk00 = 2;
+                mUnkFC.mLight.mBlendMode = 2;
             } else if (strcmp(token, "ADD") == 0) {
-                mUnkFC.mLight.mUnk00 = 3;
+                mUnkFC.mLight.mBlendMode = 3;
             } else if (strcmp(token, "ADDBIAS") == 0) {
-                mUnkFC.mLight.mUnk00 = 4;
+                mUnkFC.mLight.mBlendMode = 4;
             } else if (strcmp(token, "SUB") == 0) {
-                mUnkFC.mLight.mUnk00 = 5;
+                mUnkFC.mLight.mBlendMode = 5;
             } else if (strcmp(token, "SUBBIAS") == 0) {
-                mUnkFC.mLight.mUnk00 = 6;
+                mUnkFC.mLight.mBlendMode = 6;
             } else if (strcmp(token, "DIRECTION") == 0) {
                 float x = atn::atof(csv.GetNextCell());
                 float y = atn::atof(csv.GetNextCell());
                 float z = atn::atof(csv.GetNextCell());
                 if (atn::Vector3(x, y, z).GetSquareLength() > 0.0001f) {
-                    mUnkFC.mLight.mUnk24 = atn::Vector3(x, y, z).GetNormalize();
+                    mUnkFC.mLight.mDirection = atn::Vector3(x, y, z).GetNormalize();
                 } else {
-                    mUnkFC.mLight.mUnk24 = atn::constant::VEC3_ZERO;
+                    mUnkFC.mLight.mDirection = atn::constant::VEC3_ZERO;
                 }
             } else if (strcmp(token, "ROT") == 0) {
                 mUnkFC.mLight.mUnk1C = atn::atof(csv.GetNextCell());
@@ -152,7 +152,7 @@ void RoomLight::Slot6() {
             } else if (strcmp(token, "SPEED") == 0) {
                 float x = atn::atof(csv.GetNextCell());
                 float y = atn::atof(csv.GetNextCell());
-                mUnkFC.mLight.mUnk14 = atn::Vector2(x, y);
+                mUnkFC.mLight.mSpeed = atn::Vector2(x, y);
             } else if (strcmp(token, "BACKGROUND") == 0) {
                 mUnkFC.mUnk50 = 2;
             }
@@ -177,7 +177,7 @@ void RoomLight::Slot25(atn::MindowsFolder* parent) {
     folder->AddVector3Radian("rot", &mRotation, -(float)M_PI, (float)M_PI, (float)M_PI / 60.0f, 0, 0);
     folder->AddVector3("scl", &mScale, -9999.0f, 9999.0f, 0.25f, 0, 0);
     folder->AddBool("isShow", &mVisible, 0, 0);
-    folder->AddInt("locData", &mUnk58, 0, 99, 1, 0, 0);
+    folder->AddInt("locData", &mLocData, 0, 99, 1, 0, 0);
     mMotionCommand.fn_803F11F8(folder);
     // The original gives both entries the same member.
     folder->AddVector2("MinSize", &mMaxSize, -9999.0f, 9999.0f, 0.25f, 0, 0);

@@ -11,7 +11,7 @@
 namespace atn {
 
 Light::Light()
-    : mChunk(0), mType(4), mPosition(0.0f, 0.0f, 0.0f), mDirection(0.0f, 1.0f, 0.0f), mUnk20(GX_DA_OFF), mUnk24(0.0f),
+    : mChunk(0), mType(4), mPosition(0.0f, 0.0f, 0.0f), mDirection(0.0f, 1.0f, 0.0f), mUnk20(GX_DA_OFF), mRadius(0.0f),
       mColor(0.0f, 0.0f, 0.0f, 0.0f) {}
 
 Light::Light(LightChunk* chunk) : mChunk(chunk), mType(chunk->mType) {
@@ -29,9 +29,9 @@ void Light::fn_800790D0(const Vector3& direction, const Color& color) {
 void Light::fn_800791B4(const Vector3& position, float radius, const Color& color) {
     mType = 3;
     mPosition = position;
-    mUnk24 = radius;
+    mRadius = radius;
     mUnk2C = 0.02f;
-    mUnk28 = mUnk24;
+    mRadius2 = mRadius;
     mColor = color;
     mUnk20 = GX_DA_MEDIUM;
 }
@@ -41,10 +41,10 @@ void Light::fn_80079210(const Vector3& position, const Vector3& direction, float
     mType = 2;
     mPosition = position;
     mDirection = direction;
-    mUnk24 = length;
+    mRadius = length;
     mUnk2C = 0.02f;
-    mUnk28 = mUnk24;
-    mUnk30 = angle;
+    mRadius2 = mRadius;
+    mAngle = angle;
     mColor = color;
     mUnk20 = GX_DA_MEDIUM;
 }
@@ -78,20 +78,20 @@ void Light::fn_80079280(float frame) {
     float a = GetCurveValue(mChunk->mCurves[9], frame) / 255.0f;
     mColor = Color(r, g, b, a);
     if (mType == 2) {
-        mUnk30 = GetCurveValue(mChunk->mCurves[14], frame);
+        mAngle = GetCurveValue(mChunk->mCurves[14], frame);
     }
     if (mType != 2 && mType != 3) {
         return;
     }
     mUnk20 = GX_DA_MEDIUM;
-    mUnk28 = GetCurveValue(mChunk->mCurves[15], frame);
+    mRadius2 = GetCurveValue(mChunk->mCurves[15], frame);
     mUnk2C = GetCurveValue(mChunk->mCurves[16], frame);
     float a2, a1, a0;
     fn_800798D8(&a0, &a1, &a2);
     // Distance where the brightness is down to 0.02.
     float linear = 0.02f * a1;
     float square = 0.02f * a2;
-    mUnk24 = fabsf(SolveQuadratic(square, linear, 0.02f - 1.0f));
+    mRadius = fabsf(SolveQuadratic(square, linear, 0.02f - 1.0f));
 }
 
 void Light::fn_800795DC() {
@@ -100,13 +100,13 @@ void Light::fn_800795DC() {
             DrawHelper::instance_->DrawLineSphere(mPosition, GetUnk24(), 0.0f, mColor.ToArgb());
             break;
         case 2:
-            DrawHelper::instance_->fn_800641CC(mPosition, mDirection, 2.0f * GetUnk24(), mUnk30, 0.0f, mColor.ToArgb());
+            DrawHelper::instance_->fn_800641CC(mPosition, mDirection, 2.0f * GetUnk24(), mAngle, 0.0f, mColor.ToArgb());
             break;
     }
 }
 
 void Light::fn_800798D8(float* a0, float* a1, float* a2) const {
-    float distance = mUnk28;
+    float distance = mRadius2;
     float brightness = mUnk2C;
     switch (mUnk20) {
         case GX_DA_GENTLE:
@@ -143,12 +143,12 @@ void Light::fn_80079994(GXLightObj* object, const Matrix3x4& view) const {
     switch (mType) {
         case 3:
             GXInitLightAttn(object, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-            GXInitLightDistAttn(object, mUnk24, 0.07f, GX_DA_MEDIUM);
+            GXInitLightDistAttn(object, mRadius, 0.07f, GX_DA_MEDIUM);
             break;
         case 2: {
             Vector3 direction = mDirection;
             GXInitLightDir(object, direction.x, direction.y, direction.z);
-            GXInitLightSpot(object, mUnk30, GX_SP_COS);
+            GXInitLightSpot(object, mAngle, GX_SP_COS);
             GXInitLightDistAttn(object, 1.0f, 0.07f, GX_DA_OFF);
             break;
         }
@@ -163,8 +163,8 @@ void Light::fn_80079BC8(MindowsFolder* folder) {
     switch (mType) {
         case 3:
             folder->AddVector3("Position", &mPosition, -10000.0f, 10000.0f, 1.0f, 0, 0);
-            folder->AddFloat("Radius", &mUnk24, 0.0f, 10000.0f, 1.0f, 0, 0);
-            folder->AddFloat("Radius2", &mUnk28, 0.0f, 10000.0f, 1.0f, 0, 0);
+            folder->AddFloat("Radius", &mRadius, 0.0f, 10000.0f, 1.0f, 0, 0);
+            folder->AddFloat("Radius2", &mRadius2, 0.0f, 10000.0f, 1.0f, 0, 0);
             folder->AddFloat("Color R", &mColor.r, 0.0f, 1.0f, 0.01f, 0, 0);
             folder->AddFloat("Color G", &mColor.g, 0.0f, 1.0f, 0.01f, 0, 0);
             folder->AddFloat("Color B", &mColor.b, 0.0f, 1.0f, 0.01f, 0, 0);
@@ -172,9 +172,9 @@ void Light::fn_80079BC8(MindowsFolder* folder) {
         case 2:
             folder->AddVector3("Position", &mPosition, -10000.0f, 10000.0f, 1.0f, 0, 0);
             folder->AddVector3("Direction", &mDirection, -1.0f, 1.0f, 0.01f, 0, 0);
-            folder->AddFloat("Length", &mUnk24, 0.0f, 10000.0f, 1.0f, 0, 0);
-            folder->AddFloat("Length2", &mUnk28, 0.0f, 10000.0f, 1.0f, 0, 0);
-            folder->AddFloat("Angle", &mUnk30, 0.0f, 360.0f, 1.0f, 0, 0);
+            folder->AddFloat("Length", &mRadius, 0.0f, 10000.0f, 1.0f, 0, 0);
+            folder->AddFloat("Length2", &mRadius2, 0.0f, 10000.0f, 1.0f, 0, 0);
+            folder->AddFloat("Angle", &mAngle, 0.0f, 360.0f, 1.0f, 0, 0);
             folder->AddFloat("Color R", &mColor.r, 0.0f, 1.0f, 0.01f, 0, 0);
             folder->AddFloat("Color G", &mColor.g, 0.0f, 1.0f, 0.01f, 0, 0);
             folder->AddFloat("Color B", &mColor.b, 0.0f, 1.0f, 0.01f, 0, 0);

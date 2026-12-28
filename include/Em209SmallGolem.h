@@ -81,19 +81,19 @@ public:
     atn::Vector3 mUnk14E4;          // +0x14E4, start of the appearance
     atn::Vector3 mUnk14F0;          // +0x14F0, end of the appearance
     atn::Color mStoneColor;         // +0x14FC, debug label "StoneColor"
-    int mUnk150C;                   // +0x150C, "AIType" of the parameter file; 1 does not walk
-    int mUnk1510;                   // +0x1510, "AttackSkill" of the parameter file
-    int mUnk1514;                   // +0x1514, "NeedleSkill"
-    float mUnk1518;                 // +0x1518, "AttackDistance"
-    float mUnk151C;                 // +0x151C, "NeedleDistance"
-    int mUnk1520;                   // +0x1520, "AttackInterval"
-    int mUnk1524;                   // +0x1524, "NeedleInterval"
+    int mAIType;                    // +0x150C, "AIType" of the parameter file; 1 does not walk
+    int mAttackSkill;               // +0x1510, "AttackSkill" of the parameter file
+    int mNeedleSkill;               // +0x1514, "NeedleSkill"
+    float mAttackDistance;          // +0x1518, "AttackDistance"
+    float mNeedleDistance;          // +0x151C, "NeedleDistance"
+    int mAttackInterval;            // +0x1520, "AttackInterval"
+    int mNeedleInterval;            // +0x1524, "NeedleInterval"
     atn::EfpFile mUnk1528;          // +0x1528, constructed at 0x802CD098
     atn::EfpFile mUnk1534;          // +0x1534, constructed at 0x802CD0A0
     CharaParam* mUnk1540;           // +0x1540, mParam at the start (0x802CD4A8)
-    CharaParam* mUnk1544;           // +0x1544, "FriendsParam", used when a player wakes it up
+    CharaParam* mFriendsParam;           // +0x1544, "FriendsParam", used when a player wakes it up
     bool mUnk1548;                  // +0x1548, can be woken up; cleared by "NoneRevive"
-    bool mUnk1549;                  // +0x1549, "enemy_reboot" in the user data of the point
+    bool mEnemyReboot;              // +0x1549, "enemy_reboot" in the user data of the point
     CharaTask* mUnk154C;            // +0x154C, player that wakes it up, 0 if nobody does
     atn::MindowsScopePtr mUnk1550;  // +0x1550, constructed at 0x802CD0BC
     int mDebugDisp;                 // +0x1554, debug label "DebugDisp"

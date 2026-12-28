@@ -185,10 +185,10 @@ void MaterialTexture::fn_8007B100() {
         if (maxLod > 0) {
             anisotropy = RenderConfig::instance_->mTexAnisotropy;
             if (anisotropy != 0) {
-                edgeLod = RenderConfig::instance_->mTexEdgeLod;
+                edgeLod = RenderConfig::instance_->mTexEdgeFilter;
             }
         }
-        float lodBias = RenderConfig::instance_->mTexLodBias;
+        float lodBias = RenderConfig::instance_->mTexMipBias;
         GXInitTexObjLOD(object, (GXTexFilter)minFilter, (GXTexFilter)magFilter, 0.0f, maxLod,
                         lodBias, GX_FALSE, edgeLod, (GXAnisotropy)anisotropy);
     }
@@ -379,14 +379,14 @@ MaterialAnimation::MaterialAnimation()
 
 Material::Material(Shader* shader)
     : mNameCrc(0), mShaderCrc(0), mShader(shader), mTextures(0), mAnimations(0),
-      mUnk18(ToGXColor(Color(1.0f, 1.0f, 1.0f, 1.0f))), mUnk1C(ToGXColor(Color(1.0f, 1.0f, 1.0f, 1.0f))),
-      mUnk20(ToGXColor(Color(1.0f, 1.0f, 1.0f, 1.0f))), mSpecPower(0.0f), mBrightness(0),
+      mMatColor(ToGXColor(Color(1.0f, 1.0f, 1.0f, 1.0f))), mAmbColor(ToGXColor(Color(1.0f, 1.0f, 1.0f, 1.0f))),
+      mSpecColor(ToGXColor(Color(1.0f, 1.0f, 1.0f, 1.0f))), mSpecPower(0.0f), mBrightness(0),
       mReflectivity(0), mUnk40(0), mSortPriority(0), mUnk48(0), mPass(0), mTextureNum(0), mAnimationNum(0),
       mLighting(-1), mMode(0), mMatSrc(0), mSpecSrc(0), mAmbSrc(0), mUnk51(0) {
     for (int i = 0; i < 3; i++) {
-        mRegColor[i].r = mUnk18.r;
-        mRegColor[i].g = mUnk18.g;
-        mRegColor[i].b = mUnk18.b;
+        mRegColor[i].r = mMatColor.r;
+        mRegColor[i].g = mMatColor.g;
+        mRegColor[i].b = mMatColor.b;
         mRegColor[i].a = 0;
     }
     mState.mAlphaTest = 0;
@@ -495,38 +495,38 @@ const char* Material::fn_8007C46C(const char* file, const char* text, int size) 
                     case 2:
                         p += length;
                         p = FindToken(p, SEPARATORS, &length);
-                        mUnk18.r = 255.0f * atof(p);
+                        mMatColor.r = 255.0f * atof(p);
                         p += length;
                         p = FindToken(p, SEPARATORS, &length);
-                        mUnk18.g = 255.0f * atof(p);
+                        mMatColor.g = 255.0f * atof(p);
                         p += length;
                         p = FindToken(p, SEPARATORS, &length);
-                        mUnk18.b = 255.0f * atof(p);
+                        mMatColor.b = 255.0f * atof(p);
                         p += length;
                         p = FindToken(p, SEPARATORS, &length);
-                        mUnk18.a = 255.0f * atof(p);
+                        mMatColor.a = 255.0f * atof(p);
                         break;
                     case 3:
                         p += length;
                         p = FindToken(p, SEPARATORS, &length);
-                        mUnk1C.r = 255.0f * atof(p);
+                        mAmbColor.r = 255.0f * atof(p);
                         p += length;
                         p = FindToken(p, SEPARATORS, &length);
-                        mUnk1C.g = 255.0f * atof(p);
+                        mAmbColor.g = 255.0f * atof(p);
                         p += length;
                         p = FindToken(p, SEPARATORS, &length);
-                        mUnk1C.b = 255.0f * atof(p);
+                        mAmbColor.b = 255.0f * atof(p);
                         break;
                     case 7:
                         p += length;
                         p = FindToken(p, SEPARATORS, &length);
-                        mUnk20.r = 255.0f * atof(p);
+                        mSpecColor.r = 255.0f * atof(p);
                         p += length;
                         p = FindToken(p, SEPARATORS, &length);
-                        mUnk20.g = 255.0f * atof(p);
+                        mSpecColor.g = 255.0f * atof(p);
                         p += length;
                         p = FindToken(p, SEPARATORS, &length);
-                        mUnk20.b = 255.0f * atof(p);
+                        mSpecColor.b = 255.0f * atof(p);
                         break;
                     case 16:
                     case 17:
@@ -918,9 +918,9 @@ void Material::fn_80080584(const Material* other) {
     mSpecSrc = other->mSpecSrc;
     mAmbSrc = other->mAmbSrc;
     mUnk51 = other->mUnk51;
-    mUnk18 = other->mUnk18;
-    mUnk1C = other->mUnk1C;
-    mUnk20 = other->mUnk20;
+    mMatColor = other->mMatColor;
+    mAmbColor = other->mAmbColor;
+    mSpecColor = other->mSpecColor;
     mRegColor[0] = other->mRegColor[0];
     mRegColor[1] = other->mRegColor[1];
     mRegColor[2] = other->mRegColor[2];
@@ -1012,7 +1012,7 @@ void Material::fn_80081080(char* shader) {
         ErrorMessage::instance_->AddError(message);
     }
     mShaderCrc = crc32(shader);
-    if (RenderConfig::instance_->mUnk050 != 0) {
+    if (RenderConfig::instance_->mSimpleShaders != 0) {
         if (FindTexture(0) != 0) {
             mShaderCrc = crc32("default");
         } else {
@@ -1041,9 +1041,9 @@ void Material::fn_800816B4(MindowsFolder* parent, const char* name) {
     }
     title[31] = 0;
     MindowsFolder* folder = parent->AddFolder(title);
-    folder->AddUInt("Mat Color", (unsigned int*)&mUnk18, 0, 0xFFFFFFFF, 1, fn_80081BCC, this);
-    folder->AddUInt("Spec Color", (unsigned int*)&mUnk20, 0, 0xFFFFFFFF, 1, fn_80081BCC, this);
-    folder->AddUInt("Amb Color", (unsigned int*)&mUnk1C, 0, 0xFFFFFFFF, 1, fn_80081BCC, this);
+    folder->AddUInt("Mat Color", (unsigned int*)&mMatColor, 0, 0xFFFFFFFF, 1, fn_80081BCC, this);
+    folder->AddUInt("Spec Color", (unsigned int*)&mSpecColor, 0, 0xFFFFFFFF, 1, fn_80081BCC, this);
+    folder->AddUInt("Amb Color", (unsigned int*)&mAmbColor, 0, 0xFFFFFFFF, 1, fn_80081BCC, this);
     folder->AddUInt("Reg0 Color", (unsigned int*)&mRegColor[0], 0, 0xFFFFFFFF, 1, fn_80081BCC, this);
     folder->AddUInt("Reg1 Color", (unsigned int*)&mRegColor[1], 0, 0xFFFFFFFF, 1, fn_80081BCC, this);
     folder->AddUInt("Reg2 Color", (unsigned int*)&mRegColor[2], 0, 0xFFFFFFFF, 1, fn_80081BCC, this);

@@ -678,7 +678,7 @@ void Em312DarkServant::fn_80310084() { atn::EffectManager::instance_->GroupClear
 
 void Em312DarkServant::SetMindows(atn::MindowsFolder* folder) {
     char name[0x100];
-    sprintf(name, "Em312 DarkServant[%d]\0", mUnk58);
+    sprintf(name, "Em312 DarkServant[%d]\0", mScriptID);
     atn::MindowsFolder* root = mMindowsFolder.CreateFolder(folder, name);
     fn_805A5224(root);
     root->AddFloat("MoveRadius", &mMoveRadius, 0.0f, 9999.0f, 1.0f, 0, 0);

@@ -34,7 +34,7 @@ public:
     static LottaSummon* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x8043A850
 
 private:
-    atn::EfpFile mUnkF4[5];          // +0xF4
+    atn::EfpFile mEfp[5];            // +0xF4
     const gs::GimmickPoint* mPoint;  // +0x130, only set by the SetTask that takes a point
     CharaTask* mUnk134;              // +0x134
     int mUnk138;                     // +0x138

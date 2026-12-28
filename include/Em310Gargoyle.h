@@ -76,7 +76,7 @@ public:
     int mUnk14EC;                   // +0x14EC, 0x8030A1BC
     bool mUnk14F0;                  // +0x14F0, 0x8030A1C0
     bool mUnk14F1;                  // +0x14F1, 0x8030A1C4
-    int mUnk14F4[3];                // +0x14F4, "ride1" to "ride3" of the user data, 0x8030A40C
+    int mRide[3];                   // +0x14F4, "ride1" to "ride3" of the user data, 0x8030A40C
     CharaTask* mUnk1500[3];         // +0x1500, the riders with these numbers, 0x8030A404
     bool mUnk150C;                  // +0x150C, 0x8030A598
     bool mUnk150D;                  // +0x150D, 0x8030A1C8

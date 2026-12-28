@@ -156,7 +156,7 @@ void Model::CreateSharedBuffers() {
 
 ModelBase::ModelBase(unsigned int attributes)
     : mAttributes(attributes), mUnk054(1.0f), mDrawMtx(0), mUnk05C(0),
-      mUnk094(6), mUnk098(0.0f), mUnk134(0), mCurrentMaterialSet(0), mUnk14C(1.0f, 1.0f, 0.0f, 1.0f),
+      mUnk094(6), mPriority(0.0f), mUnk134(0), mCurrentMaterialSet(0), mUnk14C(1.0f, 1.0f, 0.0f, 1.0f),
        mUnk15C(0), mUnk160(0), mScene(0), mUnk1E0(0), mUnk200(0, 0), mLoadStep(0), mLodNum(1),
       mUnk20E(0), mUnk20F_80(0), mUnk20F_40(1), mUnk20F_20(0), mUnk20F_10(0), mUnk20F_08(0), mUnk20F_04(0),
       mUnk20F_02(0), mUnk20F_01(0) {
@@ -215,7 +215,7 @@ void ModelBase::LoadRequest(const char* name, const char* arg1) {
     }
     unsigned int low = crc32(FileGetLeaf(name).c_str());
     unsigned int high = crc32(FileGetLeaf(name).c_str());
-    mUnk098 = 0.00001f * ((low & 0xFF) | (high & 0xFF00));
+    mPriority = 0.00001f * ((low & 0xFF) | (high & 0xFF00));
 }
 
 const char* ModelBase::GetName() const {
@@ -607,7 +607,7 @@ Matrix3x4 ModelBase::GetSkinMatrix(int nodeNo) {
 
 void ModelBase::DrawRegister() {
     if (mLod[0].mHandle.fn_804761B0()) {
-        RenderManager::instance_->AddRender(this, 0, mUnk098);
+        RenderManager::instance_->AddRender(this, 0, mPriority);
         return;
     }
     if (mLod[0].mChunk == 0) {
@@ -618,46 +618,46 @@ void ModelBase::DrawRegister() {
         mScene = RenderManager::instance_->FindScene(GetBoundSphere());
     }
     if (TestAttribute(ATTRIBUTE_400000)) {
-        RenderManager::instance_->AddRender(this, 16, mUnk098);
+        RenderManager::instance_->AddRender(this, 16, mPriority);
         return;
     }
     if (IsOccluderOrInverted()) {
-        RenderManager::instance_->AddRender(this, 0, mUnk098);
-    } else if (RenderConfig::instance_->mDebugParam.mUnk014 == 0) {
+        RenderManager::instance_->AddRender(this, 0, mPriority);
+    } else if (RenderConfig::instance_->mDebugParam.mModelDrawOff == 0) {
         if (TestAttribute(ATTRIBUTE_4)) {
-            RenderManager::instance_->AddRender(this, 3, mUnk098);
+            RenderManager::instance_->AddRender(this, 3, mPriority);
         }
         if (IsReflected()) {
-            RenderManager::instance_->AddRender(this, 4, mUnk098);
+            RenderManager::instance_->AddRender(this, 4, mPriority);
         }
         if ((mAttributes & ATTRIBUTE_1000000) != ATTRIBUTE_1000000 && TestAttribute(ATTRIBUTE_10)) {
-            RenderManager::instance_->AddRender(this, 8, mUnk098);
+            RenderManager::instance_->AddRender(this, 8, mPriority);
         }
         if ((mAttributes & ATTRIBUTE_1000000) != ATTRIBUTE_1000000 && TestAttribute(ATTRIBUTE_20)) {
-            RenderManager::instance_->AddRender(this, 6, mUnk098);
+            RenderManager::instance_->AddRender(this, 6, mPriority);
         }
         if (TestAttribute(ATTRIBUTE_4000)) {
-            RenderManager::instance_->AddRender(this, 10, mUnk098);
-            RenderManager::instance_->AddRender(this, 5, mUnk098);
+            RenderManager::instance_->AddRender(this, 10, mPriority);
+            RenderManager::instance_->AddRender(this, 5, mPriority);
         }
         if (TestAttribute(ATTRIBUTE_2000)) {
-            RenderManager::instance_->AddRender(this, 9, mUnk098);
+            RenderManager::instance_->AddRender(this, 9, mPriority);
         }
     }
-    if (RenderConfig::instance_->mDebugParam.mUnk00C != 0) {
+    if (RenderConfig::instance_->mDebugParam.mDrawModelBone != 0) {
         for (int i = 0; i < mLod[0].mChunk->mNodeCount; i++) {
             const Matrix3x4* matrix = GetNodeMatrix(i);
             const NodeChunk* node = mLod[0].mChunk->mNodes[i];
-            DrawHelper::instance_->DrawLineSphere(GetTranslation(*matrix), 0.5f, mUnk098, -1);
+            DrawHelper::instance_->DrawLineSphere(GetTranslation(*matrix), 0.5f, mPriority, -1);
             if (node->mParentNo >= 0) {
                 const Matrix3x4* parent = GetNodeMatrix(node->mParentNo);
-                DrawHelper::instance_->DrawLine(GetTranslation(*parent), GetTranslation(*matrix), mUnk098, -1);
+                DrawHelper::instance_->DrawLine(GetTranslation(*parent), GetTranslation(*matrix), mPriority, -1);
             }
         }
     }
-    if (RenderConfig::instance_->mDebugParam.mUnk010 != 0) {
+    if (RenderConfig::instance_->mDebugParam.mDrawModelBounding != 0) {
         Sphere sphere = GetBoundSphere();
-        DrawHelper::instance_->DrawLineSphere(sphere.mCenter, sphere.mRadius, mUnk098, -1);
+        DrawHelper::instance_->DrawLineSphere(sphere.mCenter, sphere.mRadius, mPriority, -1);
     }
 }
 
@@ -686,7 +686,7 @@ void ModelBase::fn_8008D78C(RenderManager* pParam) {
         }
     }
     if (mUnk20F_40 && !IsOccluderOrInverted()) {
-        if (RenderConfig::instance_->mUnk1D0 != 0 && pParam->GetKind() != 0 &&
+        if (RenderConfig::instance_->mOcclusionEnabled != 0 && pParam->GetKind() != 0 &&
             (mAttributes & ATTRIBUTE_2000000) != ATTRIBUTE_2000000) {
             AABB box;
             if (IsNotUnk1()) {
@@ -698,11 +698,11 @@ void ModelBase::fn_8008D78C(RenderManager* pParam) {
             mUnk20F_40 = RenderManager::instance_->fn_800C0A50(box);
         }
     } else if (mUnk20F_40 && IsOccluderOrInverted()) {
-        if (pParam->mCamera.mPosition.GetDistance(sphere.mCenter) - sphere.mRadius > RenderConfig::instance_->mUnk1EC) {
+        if (pParam->mCamera.mPosition.GetDistance(sphere.mCenter) - sphere.mRadius > RenderConfig::instance_->mOcclusionCullDist) {
             mUnk20F_40 = 0;
         } else {
             AABB screen = GetBoundBox().fn_8006FEBC();
-            float minArea = RenderConfig::instance_->mUnk1F0 * RenderConfig::instance_->mUnk1F0;
+            float minArea = RenderConfig::instance_->mOcclusionCullArea * RenderConfig::instance_->mOcclusionCullArea;
             float width = screen.mMax.x - screen.mMin.x;
             float height = screen.mMax.y - screen.mMin.y;
             if (width * height < minArea) {
@@ -730,7 +730,7 @@ inline void ModelBase::RenderVisible(RenderManager* pParam) {
     int lodNo = mUnk008.mLodNo;
     Sphere sphere = GetBoundSphere();
     if (pParam->GetKind() == 3 || pParam->GetKind() == 4) {
-        int lodBias = RenderConfig::instance_->mUnk178;
+        int lodBias = RenderConfig::instance_->mLodBias;
         mUnk008.mLodNo += lodBias;
         if (mUnk008.mLodNo >= mLodNum) {
             mUnk008.mLodNo = mLodNum - 1;
@@ -862,7 +862,7 @@ int ModelBase::VFunc03(const Matrix3x4* matrix, const Vector3* position, const F
     if (!frustum->IsInside(sphere)) {
         return 0;
     }
-    if (position->GetDistance(sphere.mCenter) > RenderConfig::instance_->mShadow.mUnk08) {
+    if (position->GetDistance(sphere.mCenter) > RenderConfig::instance_->mShadow.mCullDistance) {
         return 0;
     }
     if (box != 0) {

@@ -30,11 +30,11 @@ private:
     int mTimer;               // +0xF8
     float mShakeX;            // +0xFC
     float mShakeY;            // +0x100
-    int mField104;            // +0x104
-    int mDivisor108;          // +0x108
-    int mField10C;            // +0x10C
-    float mFloat110;          // +0x110
-    float mFloat114;          // +0x114
+    int mShakeFrame;          // +0x104
+    int mWaitFrame;           // +0x108
+    int mWaitFrameMin;        // +0x10C
+    float mRateMax;           // +0x110
+    float mRateMin;           // +0x114
 };
 
 

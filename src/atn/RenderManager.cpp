@@ -108,9 +108,9 @@ void RenderManager::fn_800BC798() {
         RenderConfig::instance_->mVerticalFilter[4] = 10;
         RenderConfig::instance_->mVerticalFilter[5] = 8;
         RenderConfig::instance_->mVerticalFilter[6] = 6;
-        RenderConfig::instance_->mUnk3AC = 0;
+        RenderConfig::instance_->mFilter = 0;
     } else {
-        RenderConfig::instance_->mUnk3AC = 1;
+        RenderConfig::instance_->mFilter = 1;
     }
     if (instance_ == 0) {
         instance_ = new (MEMORY_TAG_6, "", "", 0) RenderManager;
@@ -146,9 +146,9 @@ RenderManager::RenderManager()
     folder->AddFloat("Ambient R", &mScene->mAmbient.r, 0.0f, 1.0f, 0.01f, 0, 0);
     folder->AddFloat("Ambient G", &mScene->mAmbient.g, 0.0f, 1.0f, 0.01f, 0, 0);
     folder->AddFloat("Ambient B", &mScene->mAmbient.b, 0.0f, 1.0f, 0.01f, 0, 0);
-    folder->AddFloat("LS R", &mScene->mUnk01C.r, 0.0f, 1.0f, 0.01f, 0, 0);
-    folder->AddFloat("LS G", &mScene->mUnk01C.g, 0.0f, 1.0f, 0.01f, 0, 0);
-    folder->AddFloat("LS B", &mScene->mUnk01C.b, 0.0f, 1.0f, 0.01f, 0, 0);
+    folder->AddFloat("LS R", &mScene->mLightSurround.r, 0.0f, 1.0f, 0.01f, 0, 0);
+    folder->AddFloat("LS G", &mScene->mLightSurround.g, 0.0f, 1.0f, 0.01f, 0, 0);
+    folder->AddFloat("LS B", &mScene->mLightSurround.b, 0.0f, 1.0f, 0.01f, 0, 0);
 
     mLayers[2] = new (MEMORY_TAG_6, "", "", 0) LayerPrerender;
     mLayers[3] = new (MEMORY_TAG_6, "", "", 0) LayerShadow;
@@ -192,7 +192,7 @@ void RenderManager::fn_800BD9C0(int nodeSize, const std::string&) {
     mFrameBuffer.Create(width, height, GX_TF_RGBA8, 1, "FrameBuffer");
     GXInitTexObjLOD(&mFrameBuffer.mTexObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
     fn_800BC468(&mUnk530);
-    fn_800BC618(&mDepthRamp, RenderConfig::instance_->mUnk154);
+    fn_800BC618(&mDepthRamp, RenderConfig::instance_->mBias);
     GXInitTexObj(&mDepthTexture, mDepthBuffer, width, height, GX_TF_IA8, GX_CLAMP, GX_CLAMP, GX_FALSE);
     GXInitTexObjLOD(&mDepthTexture, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
 }
@@ -322,7 +322,7 @@ void RenderManager::fn_800BDBC8() {
         }
     }
 
-    if (RenderConfig::instance_->mDebugParam.mUnk01C != 0 && device->mIsWide != 0) {
+    if (RenderConfig::instance_->mDebugParam.mDraw43Area != 0 && device->mIsWide != 0) {
         float wide = 514.2857f;
         float width = 640.0f;
         float height = 448.0f;
@@ -335,7 +335,7 @@ void RenderManager::fn_800BDBC8() {
         DrawHelper::instance_->fn_8006144C(left, bottom, left, top, 0.0f, 0xFFFF0000);
         DrawHelper::instance_->mUnkA0 = 18;
     }
-    if (RenderConfig::instance_->mDebugParam.mUnk018 != 0) {
+    if (RenderConfig::instance_->mDebugParam.mDrawSafeArea != 0) {
         DrawSafeArea(0.844f, 0.808f, 0xFFFFFF00);
         DrawSafeArea(0.87f, 0.87f, 0xFFFFFFFF);
     }
@@ -347,7 +347,7 @@ void RenderManager::fn_800BDBC8() {
     mUnk8B0();
     mUnk0FC = Vector2(0.0f, 0.0f);
     GraphicsDevice::instance_->ResetViewport();
-    if (RenderConfig::instance_->mDebugParam.mUnk004 != 0) {
+    if (RenderConfig::instance_->mDebugParam.mDrawLight != 0) {
         lbl_8087EEF8->fn_8007A4CC();
     }
 
@@ -381,7 +381,7 @@ void RenderManager::fn_800BDBC8() {
             mElements.clear();
             mLayers[i]->vfunc5();
             mLayers[i]->vfunc3(mLists[i]);
-            if (RenderConfig::instance_->mUnk39C != 0 && !mElements.empty()) {
+            if (RenderConfig::instance_->mDeferredSort != 0 && !mElements.empty()) {
                 RadixSort(mKeys.begin(), mKeys.size());
             }
             for (unsigned int j = 0; j < mElements.size(); j++) {
@@ -513,7 +513,7 @@ void RenderManager::fn_800C0590(int clear, int format) {
 }
 
 void RenderManager::fn_800C06B0(const RenderConfig::Fog& fog) {
-    if (RenderConfig::instance_->mDebugParam.mUnk02C != 0) {
+    if (RenderConfig::instance_->mDebugParam.mDisableFog != 0) {
         fn_800C08B0();
         return;
     }

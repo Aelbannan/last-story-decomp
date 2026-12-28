@@ -50,14 +50,14 @@ public:
     void fn_802829DC();                    // starts action 10: dies
 
     atn::LH_Binary mUnk14B0;         // +0x14B0, constructed at 0x8027C9C8
-    int mUnk14B8;                    // +0x14B8, 0x8027CB08, id of the "1st_needle_point"
-    int mUnk14BC;                    // +0x14BC, 0x8027CB0C, id of the "tackle_point"
-    std::vector<const gs::WarpPoint*> mUnk14C0;  // +0x14C0, "needle_point" in the file (0x8027D26C)
-    std::vector<const gs::WarpPoint*> mUnk14CC;  // +0x14CC, "outer_point" in the file (0x8027D514)
+    int m1stNeedlePoint;             // +0x14B8, 0x8027CB08, id of the "1st_needle_point"
+    int mTacklePoint;                // +0x14BC, 0x8027CB0C, id of the "tackle_point"
+    std::vector<const gs::WarpPoint*> mNeedlePoint;  // +0x14C0, "needle_point" in the file (0x8027D26C)
+    std::vector<const gs::WarpPoint*> mOuterPoint;  // +0x14CC, "outer_point" in the file (0x8027D514)
     int mUnk14D8;                    // +0x14D8, 0x8027CA08
     float mUnk14DC;                  // +0x14DC, 0x8027CA0C
     float mUnk14E0;                  // +0x14E0, 0x8027D7F0
-    int mUnk14E4;                    // +0x14E4, 0x8027CA10, "start_state", 0: "1st", 1: "2nd"
+    int mStartState;                 // +0x14E4, 0x8027CA10, "start_state", 0: "1st", 1: "2nd"
     int mUnk14E8;                    // +0x14E8, 0x8027CA14
     CharaTask* mUnk14EC;             // +0x14EC, 0x8027CA18
     int mUnk14F0;                    // +0x14F0, 0x8027CA1C
@@ -65,18 +65,18 @@ public:
     int mUnk14FC;                    // +0x14FC, 0x8027CA20, sum of the damage
     int mUnk1500;                    // +0x1500, 0x8027CA24
     int mUnk1504;                    // +0x1504, 0x8027CA28
-    const db::Skill* mUnk1508;       // +0x1508, 0x8027CA2C, "CrowSkillID"
-    const db::Skill* mUnk150C;       // +0x150C, 0x8027CA30, "JumpAttackSkillID"
-    const db::Skill* mUnk1510;       // +0x1510, 0x8027CA34, "TackleSkillID"
-    const db::Skill* mUnk1514;       // +0x1514, 0x8027CA38, "DashSkillID"
-    const db::Skill* mUnk1518;       // +0x1518, 0x8027CA3C, "NeedleSkillID"
+    const db::Skill* mCrowSkill;     // +0x1508, 0x8027CA2C, "CrowSkillID"
+    const db::Skill* mJumpAttackSkill;  // +0x150C, 0x8027CA30, "JumpAttackSkillID"
+    const db::Skill* mTackleSkill;   // +0x1510, 0x8027CA34, "TackleSkillID"
+    const db::Skill* mDashSkill;     // +0x1514, 0x8027CA38, "DashSkillID"
+    const db::Skill* mNeedleSkill;   // +0x1518, 0x8027CA3C, "NeedleSkillID"
     int mUnk151C;                    // +0x151C, 0x8027CA40
     int mUnk1520;                    // +0x1520, 0x8027CA44
     int mUnk1524;                    // +0x1524, 0x8027CA48
     int mUnk1528;                    // +0x1528, 0x8027CA4C
     int mUnk152C;                    // +0x152C, 0x8027CA50
     int mUnk1530;                    // +0x1530, 0x8027FAEC
-    int mUnk1534;                    // +0x1534, 0x8027CA54, "NeedleChargeTime"
+    int mNeedleChargeTime;           // +0x1534, 0x8027CA54, "NeedleChargeTime"
     int mUnk1538;                    // +0x1538, 0x8027CA58
     float mUnk153C;                  // +0x153C, 0x8027CA5C
     CharaTask* mUnk1540;             // +0x1540, 0x80282948

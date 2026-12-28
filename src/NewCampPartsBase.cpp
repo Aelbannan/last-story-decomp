@@ -196,7 +196,7 @@ void NewCampPartsBase::VFunc18(LayoutPart* part, atn::ModelBase* model, const ch
         atn::Vector3 position = part->FindInstance()->mMtx.GetTranslation();
         position.Transform(part->mUnk08->mInstance.mMtx);
         position.Transform(view);
-        model->mUnk098 = -position.z;
+        model->mPriority = -position.z;
         if (part->mAnime != 0) {
             atn::Matrix3x4 matrix;
             matrix.SetIdentity();
@@ -554,7 +554,7 @@ void fn_80511AE0(atn::D2A_Task* task, CharaStatus* status, int playerType, int i
         }
         task->SetVInt("nowLv", param.mUnk78, 0);
         task->SetVariableFloat("expRate", expRate);
-        task->SetVariableFloat("tpRate", MIN(1.0f, MAX(0.0f, status->mUnk228)));
+        task->SetVariableFloat("tpRate", MIN(1.0f, MAX(0.0f, status->mTension)));
         const db::Skill* skill = db::GetPlayerSkill(playerType, status->mUnk28.mUnk78, 5);
         task->SetVariableFloat("tpOn", skill != 0);
     }
@@ -576,7 +576,7 @@ void fn_80511DA0(atn::D2A_TaskInstanceBase<32, 8>* task, CharaStatus* status, in
         }
         task->SetVariableNumber("nowLv", param.mUnk78, 0);
         task->SetVariableFloat("expRate", expRate);
-        task->SetVariableFloat("tpRate", MIN(1.0f, MAX(0.0f, status->mUnk228)));
+        task->SetVariableFloat("tpRate", MIN(1.0f, MAX(0.0f, status->mTension)));
         const db::Skill* skill = db::GetPlayerSkill(playerType, status->mUnk28.mUnk78, 5);
         task->SetVariableFloat("tpOn", skill != 0);
     }

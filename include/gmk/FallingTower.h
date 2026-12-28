@@ -43,21 +43,21 @@ private:
 
     atn::Model mModel;                     // +0xF4
     atn::ColliObject mColli;               // +0x4C4
-    atn::EfpFile mUnk54C;                  // +0x54C
+    atn::EfpFile mEfp;                     // +0x54C
     int mUnk558;                           // +0x558
     int mUnk55C;                           // +0x55C
     int mUnk560;                           // +0x560
     int mUnk564;                           // +0x564
     atn::static_string<32, char> mUnk568;  // +0x568
     float mUnk588;                         // +0x588, 1
-    float mUnk58C[2];                      // +0x58C
-    Unk594 mUnk594[2][2];                  // +0x594
+    float mWaveBlend[2];                   // +0x58C
+    Unk594 mWave[2][2];                    // +0x594
     unsigned char mUnk5C4[8];              // +0x5C4, unknown
     float mUnk5CC;                         // +0x5CC
     float mUnk5D0;                         // +0x5D0
     float mUnk5D4;                         // +0x5D4
-    Unk594* mUnk5D8;                       // +0x5D8, points to an element of mUnk594
-    Unk594* mUnk5DC;                       // +0x5DC, points to an element of mUnk594
+    Unk594* mUnk5D8;                       // +0x5D8, points to an element of mWave
+    Unk594* mUnk5DC;                       // +0x5DC, points to an element of mWave
 };
 
 }  // namespace gmk

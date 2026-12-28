@@ -42,8 +42,8 @@ void PostFxDof::Render(RenderManager* render) {
     GXCopyTex(buffer0, GX_TRUE);
     GXPixModeSync();
 
-    fn_800A981C(&mTexture0, buffer1, blurWidth, blurHeight, GX_TF_RGBA8, RenderConfig::instance_->mDof.mUnk28, 0.0f);
-    fn_800A981C(&mTexture1, buffer0, blurWidth, blurHeight, GX_TF_RGBA8, 0.0f, RenderConfig::instance_->mDof.mUnk2C);
+    fn_800A981C(&mTexture0, buffer1, blurWidth, blurHeight, GX_TF_RGBA8, RenderConfig::instance_->mDof.mBlurWidth, 0.0f);
+    fn_800A981C(&mTexture1, buffer0, blurWidth, blurHeight, GX_TF_RGBA8, 0.0f, RenderConfig::instance_->mDof.mBlurHeight);
 
     GXSetNumTevStages(3);
     GXSetNumChans(0);
@@ -87,7 +87,7 @@ void PostFxDof::Render(RenderManager* render) {
     GXSetTevSwapMode(GX_TEVSTAGE2, GX_TEV_SWAP0, GX_TEV_SWAP0);
     GXSetTevAlphaIn(GX_TEVSTAGE2, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_RASA);
     GXSetTevAlphaOp(GX_TEVSTAGE2, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-    if (RenderConfig::instance_->mDof.mUnk08) {
+    if (RenderConfig::instance_->mDof.mView) {
         GXSetTevKColor(GX_KCOLOR1, (GXColor){0, 0, 255, 255});
         GXSetTevKColorSel(GX_TEVSTAGE2, GX_TEV_KCSEL_K1);
         GXSetTevColorIn(GX_TEVSTAGE2, GX_CC_CPREV, GX_CC_KONST, GX_CC_C0, GX_CC_ZERO);
@@ -95,7 +95,7 @@ void PostFxDof::Render(RenderManager* render) {
     GraphicsDevice::instance_->ResetViewport();
     RenderManager::instance_->DrawFullScreen();
 
-    if (RenderConfig::instance_->mDof.mUnk04) {
+    if (RenderConfig::instance_->mDof.mDebug) {
         DrawHelper::instance_->DrawD2(16.0f, 16.0f, 0.0f, width / 3.0f, height / 3.0f, 0xFFFFFFFF,
                                       &RenderManager::instance_->mDepthTexture, false);
         DrawHelper::instance_->DrawD2(16.0f, 32.0f + height / 3.0f, 0.0f, width / 3.0f, height / 3.0f, 0xFFFFFFFF,
@@ -113,10 +113,10 @@ static inline float GetDepth(float distance, float nearClip, float farClip) {
 void PostFxDof::fn_800ACCB8() {
     float nearClip = RenderManager::instance_->mCamera.mNearClip;
     float farClip = RenderManager::instance_->mCamera.mFarClip;
-    float depth0 = GetDepth(RenderConfig::instance_->mDof.mUnk10, nearClip, farClip);
-    float depth1 = GetDepth(RenderConfig::instance_->mDof.mUnk14, nearClip, farClip);
-    float depth2 = GetDepth(RenderConfig::instance_->mDof.mUnk18, nearClip, farClip);
-    float depth3 = GetDepth(RenderConfig::instance_->mDof.mUnk1C, nearClip, farClip);
+    float depth0 = GetDepth(RenderConfig::instance_->mDof.mStart, nearClip, farClip);
+    float depth1 = GetDepth(RenderConfig::instance_->mDof.mEnd, nearClip, farClip);
+    float depth2 = GetDepth(RenderConfig::instance_->mDof.mNearStart, nearClip, farClip);
+    float depth3 = GetDepth(RenderConfig::instance_->mDof.mNearEnd, nearClip, farClip);
     int value0 = 65535.0f * depth0;
     int value1 = 65535.0f * depth1;
     int value2 = 65535.0f * depth2;

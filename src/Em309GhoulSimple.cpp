@@ -28,8 +28,8 @@
 
 Em309GhoulSimple::Em309GhoulSimple(atn::Task* parent, const gs::NpcSetPoint* point)
     : SpecialEnemyBase(parent, point), mUnk14D8(0.0f, 0.0f, 0.0f), mAttackDistance(40.0f), mWaitFrame(90),
-      mSometimeAttackLong(10), mUnk153C(3.0f), mUnk1540(0.0f, 0.0f, 0.0f), mUnk154C(0.0f, 0.0f, 0.0f), mUnk1570(0),
-      mUnk15B8(-1.0f), mUnk1648(0), mUnk164C(0), mUnk1654(0) {
+      mSometimeAttackLong(10), mSpeed(3.0f), mUnk1540(0.0f, 0.0f, 0.0f), mUnk154C(0.0f, 0.0f, 0.0f), mUnk1570(0),
+      mSummonHp(-1.0f), mUnk1648(0), mUnk164C(0), mUnk1654(0) {
     // Both literals are followed by a second zero in the string pool (0x80748DDB, 0x80748E07).
     char name[0x100];
     char path[0x100];
@@ -40,7 +40,7 @@ Em309GhoulSimple::Em309GhoulSimple(atn::Task* parent, const gs::NpcSetPoint* poi
     }
     mUnk14B4.VFunc01(path);
     mUnk152C.LoadRequest("/effect/ef_sk030b.efp");
-    mUnk15BC = "/effect/ef_sk036e.efp";
+    mSummonEfp = "/effect/ef_sk036e.efp";
 
     mAttackNormal.mSkillId = 1610;
     mAttackNormal.mCoolTime = 90;
@@ -61,8 +61,8 @@ bool Em309GhoulSimple::Query() {
         }
         unsigned int size = mUnk14B4.GetSize();
         fn_80306078(mUnk14B4.GetBuffer(), size);
-        if (mUnk15B8 > 0.0f && mUnk1574.size() != 0) {
-            mUnk163C.LoadRequest(mUnk15BC.c_str());
+        if (mSummonHp > 0.0f && mSummonEnemy.size() != 0) {
+            mUnk163C.LoadRequest(mSummonEfp.c_str());
         }
         mUnk164C++;
     } else {
@@ -82,7 +82,7 @@ bool Em309GhoulSimple::Query() {
             mUnk1438->SetTaskPause(0);
             mUnk1438->FreezeTask();
         }
-        if (mUnk15B8 > 0.0f && mUnk1574.size() != 0) {
+        if (mSummonHp > 0.0f && mSummonEnemy.size() != 0) {
             mUnk1648 = 1;
         }
         mStatus.mUnk18 |= 0x40;
@@ -125,11 +125,11 @@ void Em309GhoulSimple::fn_80306078(const char* text, unsigned int size) {
         } else if (strcmp(cell, "SometimeAttackLong") == 0) {
             mSometimeAttackLong = atoi(csv.GetNextCell());
         } else if (strcmp(cell, "HeadAttackStartFlag") == 0) {
-            ReadEventFlag(mUnk1558, csv);
+            ReadEventFlag(mHeadAttackStartFlag, csv);
         } else if (strcmp(cell, "HeadAttackNotifyFlag") == 0) {
-            ReadEventFlag(mUnk1560, csv);
+            ReadEventFlag(mHeadAttackNotifyFlag, csv);
         } else if (strcmp(cell, "SummonHp") == 0) {
-            mUnk15B8 = atn::atof(csv.GetNextCell()) / 100.0f;
+            mSummonHp = atn::atof(csv.GetNextCell()) / 100.0f;
         } else if (strcmp(cell, "SummonEnemy") == 0) {
             for (;;) {
                 int id = atoi(csv.GetNextCell());
@@ -138,19 +138,19 @@ void Em309GhoulSimple::fn_80306078(const char* text, unsigned int size) {
                 }
                 Unk1578 enemy;
                 enemy.mUnk00 = id;
-                mUnk1574.push_back(enemy);
+                mSummonEnemy.push_back(enemy);
             }
         } else if (strcmp(cell, "SummonWarpPoint") == 0) {
-            for (unsigned int i = 0; i < mUnk1574.size(); i++) {
-                Unk1578& enemy = mUnk1574[i];
-                enemy.mUnk04 = atoi(csv.GetNextCell());
+            for (unsigned int i = 0; i < mSummonEnemy.size(); i++) {
+                Unk1578& enemy = mSummonEnemy[i];
+                enemy.mSummonWarpPoint = atoi(csv.GetNextCell());
             }
         } else if (strcmp(cell, "SummonNotifyFlag") == 0) {
-            ReadEventFlag(mUnk1568, csv);
+            ReadEventFlag(mSummonNotifyFlag, csv);
         } else if (strcmp(cell, "SummonEfp") == 0) {
-            mUnk15BC = csv.GetNextCell();
+            mSummonEfp = csv.GetNextCell();
         } else if (strcmp(cell, "Speed") == 0) {
-            mUnk153C = atn::atof(csv.GetNextCell());
+            mSpeed = atn::atof(csv.GetNextCell());
         }
     } while (csv.NextLine());
 }
@@ -239,7 +239,7 @@ void Em309GhoulSimple::DamagedSub(AttackInfo& info) {
         SetActionMode(12);
     }
     if (mActionMode == 13 && info.mSkill != 0 && info.mSkill->mId == 1624) {
-        SetEventFlag(mUnk1560, 1);
+        SetEventFlag(mHeadAttackNotifyFlag, 1);
         mUnk1570 = 1;
     }
 }
@@ -329,7 +329,7 @@ void Em309GhoulSimple::vfunc63() {
         if (!vfunc60()) {
             SetActionMode(6);
         } else if (mUnk1648 != 0 &&
-                   (mStatus.mUnkE8.mUnk84 > 0 ? mStatus.mHP / mStatus.mUnkE8.mUnk84 : 0.0f) <= mUnk15B8) {
+                   (mStatus.mUnkE8.mUnk84 > 0 ? mStatus.mHP / mStatus.mUnkE8.mUnk84 : 0.0f) <= mSummonHp) {
             SetActionMode(14);
         }
     }
@@ -409,7 +409,7 @@ void Em309GhoulSimple::vfunc63() {
 
 void Em309GhoulSimple::vfunc64() {
     float distance = 0.0f;
-    float moveRate = !mStatus.IsUnkA() ? mUnk153C : 0.8f;
+    float moveRate = !mStatus.IsUnkA() ? mSpeed : 0.8f;
     atn::Vector3 rotation(mRotation);
     int isLockMove = 0;
     if (mCtrlMode == 2) {
@@ -586,13 +586,13 @@ void Em309GhoulSimple::vfunc64() {
                 float frame = mModel.GetMotionFrame(0);
                 if (mAction.mState == 0) {
                     if (frame >= 40.0f) {
-                        for (unsigned int i = 0; i < mUnk1574.size(); i++) {
-                            const Unk1578& summon = mUnk1574[i];
+                        for (unsigned int i = 0; i < mSummonEnemy.size(); i++) {
+                            const Unk1578& summon = mSummonEnemy[i];
                             EnemyTask* enemy = EnemyManager::instance_ != 0
                                                    ? EnemyManager::instance_->FindByField58(summon.mUnk00)
                                                    : 0;
                             GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mUnk10D8 : 0;
-                            const gs::WarpPoint* point = scene != 0 ? scene->FindPoint(summon.mUnk04) : 0;
+                            const gs::WarpPoint* point = scene != 0 ? scene->FindPoint(summon.mSummonWarpPoint) : 0;
                             if (enemy != 0 && point != 0) {
                                 atn::Vector3 position(point->mPosition);
                                 atn::Vector3 direction = atn::Vector3(0.0f, 0.0f, 1.0f) * atn::RotMatrix('y', point->mRotationY);
@@ -608,7 +608,7 @@ void Em309GhoulSimple::vfunc64() {
                                 atn::EffectManager::instance_->PlayEfp(mUnk163C, &enemy->mModel, 1.0f);
                             }
                         }
-                        SetEventFlag(mUnk1568, 1);
+                        SetEventFlag(mSummonNotifyFlag, 1);
                         mAction.mState++;
                     }
                 } else if (frame >= mModel.GetMotionEndFrame(0)) {
@@ -671,7 +671,7 @@ atn::Vector3 Em309GhoulSimple::GetTargetPosition(int a) const {
     atn::Vector3 position(mPosition);
     if (a == 0) {
         position = mPosition;
-    } else if (GetEventFlag(mUnk1558) > 0 && mDamageSpheres.size() >= 2) {
+    } else if (GetEventFlag(mHeadAttackStartFlag) > 0 && mDamageSpheres.size() >= 2) {
         position = mDamageSpheres[1].mPosition;
     } else {
         position = mPosition;
@@ -705,7 +705,7 @@ boost::function<void()> Em309GhoulSimple::GetSpecialWallSlashFunc(CharaTask* cha
 
 void Em309GhoulSimple::SetMindows(atn::MindowsFolder* folder) {
     char name[0x100];
-    sprintf(name, "Em309 GhoulLight[%d]\0", mUnk58);
+    sprintf(name, "Em309 GhoulLight[%d]\0", mScriptID);
     atn::MindowsFolder* root = mUnk1650.CreateFolder(folder, name);
     fn_805A5224(root);
     atn::MindowsFolder* attack = root->AddFolder("AttackNormal");

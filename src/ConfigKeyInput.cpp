@@ -484,7 +484,7 @@ int CharaPadData::On(int id) const {
 // 0x8012476C
 int CharaPadData::fn_8012476C(int id) const {
     if (id == 0x22) {
-        if (SetConfig::instance_->mUnk04 == 0) {
+        if (SetConfig::instance_->mShakeType == 0) {
             return IsAnalog(atn::Pad::ANALOG_STICK_4, 2.0f, 1);
         }
         return IsAnalog(atn::Pad::ANALOG_STICK_0, 2.0f, 1);

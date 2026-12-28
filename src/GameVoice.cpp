@@ -434,7 +434,7 @@ void GameVoice::PlayBattleVoice(CharaTask* chara, int voice, int arg2, float arg
     if (name == 0) {
         return;
     }
-    if (Config::instance_->mUnk174 >= 1) {
+    if (Config::instance_->mVoiceLimitLevel >= 1) {
         arg3 = 0.0f;
     }
     int replace = voice == 36 || voice == 38 || voice == 40;

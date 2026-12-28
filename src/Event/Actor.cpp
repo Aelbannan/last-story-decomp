@@ -169,21 +169,21 @@ CharaTask* fn_8000D8C0(int type, int charaId) {
 CharaTask* fn_8000DA00(int type, int no) {
     if (NpcManager::instance_ != 0) {
         for (NpcTask* npc = NpcManager::instance_->GetCharaTop(); npc != 0; npc = npc->GetNext()) {
-            if (type == npc->GetType() && no == npc->mUnk58) {
+            if (type == npc->GetType() && no == npc->mScriptID) {
                 return npc;
             }
         }
     }
     if (FriendManager::instance_ != 0) {
         for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
-            if (type == chara->GetType() && no == chara->mUnk58) {
+            if (type == chara->GetType() && no == chara->mScriptID) {
                 return chara;
             }
         }
     }
     if (EnemyManager::instance_ != 0) {
         for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-            if (type == enemy->GetType() && no == enemy->mUnk58) {
+            if (type == enemy->GetType() && no == enemy->mScriptID) {
                 return enemy;
             }
         }
@@ -469,7 +469,7 @@ void Actor::fn_8000EE8C() {
     }
     CharaTask* chara = GetChara();
     if (chara != 0 && mOwner->GetState() == 10) {
-        int frame = mOwner->mUnk198;
+        int frame = mOwner->mFrame;
         float sum = 0.0f;
         int count = 0;
         for (int i = 0; i < 3; i++) {

@@ -124,7 +124,7 @@ struct AiParam {
     char mName[0x20];  // +0x08
     float mUnk28;      // +0x28
     float mUnk2C;      // +0x2C
-    float mUnk30;      // +0x30
+    float mBattleMoveRange;  // +0x30
     float mUnk34;      // +0x34
     float mUnk38;      // +0x38
     int mUnk3C;        // +0x3C

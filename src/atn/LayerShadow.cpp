@@ -266,7 +266,7 @@ static inline Matrix3x4 MakeDepthMatrix(float nearClip, float farClip) {
 }
 
 void LayerShadow::vfunc6() {
-    int keepsDepth = RenderConfig::instance_->mUnk134;
+    int keepsDepth = RenderConfig::instance_->mNoDepth;
     int width = RenderConfig::Order()->GetMapWidth();
     int height = RenderConfig::Order()->GetMapHeight();
     if (keepsDepth == 0) {

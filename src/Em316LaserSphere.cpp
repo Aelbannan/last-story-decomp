@@ -42,7 +42,7 @@ static const char* const sSoundName[4] = {
 
 Em316LaserSphere::Em316LaserSphere(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mUnk14B8(0), mUnk14BC(0), mUnk14C0(0), mUnk14C4(0), mUnk14C8(0), mUnk14CC(1),
-      mUnk14D0(-1), mUnk14D4(0), mUnk14D8(0.0f, 0.0f, 0.0f), mUnk14E4(0.0f, 0.0f, 0.0f), mAppearMoveRate(0.25f),
+      mTarget(-1), mUnk14D4(0), mUnk14D8(0.0f, 0.0f, 0.0f), mUnk14E4(0.0f, 0.0f, 0.0f), mAppearMoveRate(0.25f),
       mUnk14F4(0.0f, 0.0f, 0.0f), mUnk1500(25.0f), mUnk1520(0), mUnk1524(0), mUnk153C(0), mUnk1540(0.0f, 0.0f, 0.0f),
       mUnk155C(0.0f, 0.0f, 0.0f), mUnk1568(0.0f, 0.0f, 0.0f), mUnk1574(60), mUnk1578(0), mUnk15B4(0), mLaserWait(60),
       mMoveWait(15), mDebugDisp(0), mDebugLog(0), mUnk1C98(4), mUnk1C9C(8) {
@@ -55,7 +55,7 @@ Em316LaserSphere::Em316LaserSphere(atn::Task* parent, const gs::NpcSetPoint* poi
         if (strncmp(it->c_str(), "db_name=", 8) == 0) {
             name = it->c_str() + 8;
         } else if (strncmp(it->c_str(), "target=", 7) == 0) {
-            mUnk14D0 = atn::atoi(it->c_str() + 7);
+            mTarget = atn::atoi(it->c_str() + 7);
         }
     }
     Event::String fileName(path + name);
@@ -92,9 +92,9 @@ bool Em316LaserSphere::Query() {
             do {
                 const char* cell = csv.GetNextCell();
                 if (strcmp(cell, "LaserID") == 0) {
-                    mUnk157C = db::GetSkill(atoi(csv.GetNextCell()));
+                    mLaser = db::GetSkill(atoi(csv.GetNextCell()));
                 } else if (strcmp(cell, "TackleID") == 0) {
-                    mUnk1580 = db::GetSkill(atoi(csv.GetNextCell()));
+                    mTackle = db::GetSkill(atoi(csv.GetNextCell()));
                 } else if (strcmp(cell, "MoveWait") == 0) {
                     mMoveWait = atoi(csv.GetNextCell());
                 } else if (strcmp(cell, "LaserWait") == 0) {
@@ -106,10 +106,10 @@ bool Em316LaserSphere::Query() {
         mStatus.mUnk18 |= 0x10000;
         mStatus.mUnk18 |= 0xC21D;
         mStatus.mUnk18 |= 0x2880000;
-        if (mUnk14D0 <= 0) {
+        if (mTarget <= 0) {
             mUnk14D4 = PlayerManager::instance_->GetCharaTop();
         } else {
-            mUnk14D4 = PlayerManager::instance_->FindByField58(mUnk14D0);
+            mUnk14D4 = PlayerManager::instance_->FindByField58(mTarget);
         }
         mUnk54C |= 0x200;
         for (int i = 0; i < 3; i++) {
@@ -577,7 +577,7 @@ void Em316LaserSphere::fn_8031958C() {
     } else {
         mUnk14C0 = mUnk14C0 < 60 ? 60 : mUnk14C0;
         if (mUnk14C0 % 10 == 0) {
-            BattleTask::Order()->Throw(this, mUnk157C, mPosition, mUnk155C, 0, 0, 0, 0.0f, 1.0f);
+            BattleTask::Order()->Throw(this, mLaser, mPosition, mUnk155C, 0, 0, 0, 0.0f, 1.0f);
         }
         atn::ColliEntry entry;
         atn::Vector3 start(mPosition);

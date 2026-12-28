@@ -123,7 +123,7 @@ static int GetMessageFileName(char* path, int map, int sub, int point) {
 }
 
 GameScene::GameScene(atn::Task* parent, int map, int sub, int point)
-    : Task(parent), mUnk48(0), mUnk68(0), mUnk6C(0), mDefaultPointId(0), mUnk74(0), mUnkA8(0), mUnk138(-1),
+    : Task(parent), mUnk48(0), mNpcNum(0), mEnemyNum(0), mPlayerStartPoint(0), mMovePointNum(0), mHidePointNum(0), mUnk138(-1),
       mUnk13C(1.0f), mUnk140(0), mUnk144(0), mSaveData(0) {
     char mapName[0x20];
     if (MapTask::GetMapNameFromId(mapName, map, sub, point)) {
@@ -233,7 +233,7 @@ GameScene::GameScene(atn::Task* parent, int map, int sub, int point)
 GameScene::~GameScene() {
     mUnk98.Destroy();
     mUnkA0.Destroy();
-    mUnkAC.Destroy();
+    mHidePointList.Destroy();
     if (EnvSeManager::instance_ != 0) {
         EnvSeManager::instance_->fn_8035E858();
     }
@@ -258,10 +258,10 @@ GameScene::~GameScene() {
             SongManager::instance_->DeleteTask();
         }
     }
-    for (unsigned int i = 0; i < mUnkDC.size(); i++) {
-        if (mUnkDC[i].mModel != 0) {
-            delete mUnkDC[i].mModel;
-            mUnkDC[i].mModel = 0;
+    for (unsigned int i = 0; i < mConstrainModelList.size(); i++) {
+        if (mConstrainModelList[i].mModel != 0) {
+            delete mConstrainModelList[i].mModel;
+            mConstrainModelList[i].mModel = 0;
         }
     }
     if (mUnk140 != 0 && GameBgm::instance_ != 0 && mUnk140->mBgmNo == GameBgm::instance_->GetNumber()) {
@@ -280,9 +280,9 @@ inline void GameScene::LoadFiles(atn::LH_Binary* files) {
 }
 
 inline void GameScene::RequestEvents() {
-    for (unsigned int i = 0; i < mUnk180.size(); i++) {
-        if (mUnk180[i] >= 0) {
-            Event::Manager::s_Instance->Request(mUnk180[i]);
+    for (unsigned int i = 0; i < mEventIdList.size(); i++) {
+        if (mEventIdList[i] >= 0) {
+            Event::Manager::s_Instance->Request(mEventIdList[i]);
         }
     }
 }
@@ -318,16 +318,16 @@ bool GameScene::Query() {
             if (BattleTask::instance_ != 0) {
                 BattleTask::instance_->fn_801027A4(PlayerManager::instance_->GetCharaTop());
             }
-            CrowdManager::SetTask(this, &mUnkD4, mUnk68);
+            CrowdManager::SetTask(this, &mNpcAiList, mNpcNum);
             if (TownTask::instance_ == 0) {
-                for (unsigned int i = 0; i < mUnk80.size(); i++) {
+                for (unsigned int i = 0; i < mNpcSetPointList.size(); i++) {
                     fn_803C0634(i);
                 }
             }
-            for (unsigned int i = 0; i < mUnk88.size(); i++) {
+            for (unsigned int i = 0; i < mEnemySetPointList.size(); i++) {
                 fn_803C0C2C(i);
             }
-            for (unsigned int i = 0; i < mUnk90.size(); i++) {
+            for (unsigned int i = 0; i < mFriendSetPointList.size(); i++) {
                 fn_803C0938(i);
             }
             fn_803CA0F4();
@@ -353,14 +353,14 @@ bool GameScene::Query() {
         mUnk48++;
     } else if (mUnk48 == 2) {
         bool result = true;
-        for (unsigned int i = 0; i < mUnk180.size(); i++) {
-            if (mUnk180[i] >= 0 && !Event::Manager::s_Instance->IsPrepared(mUnk180[i])) {
+        for (unsigned int i = 0; i < mEventIdList.size(); i++) {
+            if (mEventIdList[i] >= 0 && !Event::Manager::s_Instance->IsPrepared(mEventIdList[i])) {
                 result = false;
                 break;
             }
         }
-        for (unsigned int i = 0; i < mUnkDC.size(); i++) {
-            if (mUnkDC[i].mModel->IsLoading()) {
+        for (unsigned int i = 0; i < mConstrainModelList.size(); i++) {
+            if (mConstrainModelList[i].mModel->IsLoading()) {
                 result = false;
                 break;
             }
@@ -402,30 +402,30 @@ inline int CheckPageMode(const gs::NpcSetPoint& point) {
 }
 
 CharaTask* GameScene::fn_803C0634(int index) {
-    int a = (mUnk80[index].mFlags & 0x800) == 0;
+    int a = (mNpcSetPointList[index].mFlags & 0x800) == 0;
     if ((TownTask::GetInstance() == 0 || Config::instance_->mUnk188 == 0 ||
-         IsNeededByScript(mEventScript, mUnk80[index], a)) &&
-        CheckPageMode(mUnk80[index])) {
-        NpcTask* chara = NpcTask::SetTask(NpcManager::instance_, mUnk80[index].mCharaId);
-        chara->AnalyzePointUserData(mUnk80[index].mUserData, this);
+         IsNeededByScript(mEventScript, mNpcSetPointList[index], a)) &&
+        CheckPageMode(mNpcSetPointList[index])) {
+        NpcTask* chara = NpcTask::SetTask(NpcManager::instance_, mNpcSetPointList[index].mCharaId);
+        chara->AnalyzePointUserData(mNpcSetPointList[index].mUserData, this);
         chara->SetTaskPause(1);
-        chara->mPosition = mUnk80[index].mPosition;
-        chara->mRotation = atn::Vector3(0.0f, mUnk80[index].mRotationY, 0.0f);
+        chara->mPosition = mNpcSetPointList[index].mPosition;
+        chara->mRotation = atn::Vector3(0.0f, mNpcSetPointList[index].mRotationY, 0.0f);
         chara->mUnk1428 = 1;
-        chara->mUnk58 = mUnk80[index].mId;
+        chara->mScriptID = mNpcSetPointList[index].mId;
         chara->mAIData.mUnkE0_8000 = 1;
         if (Config::instance_->mUnk07C != 0) {
             chara->SetMindows(NpcManager::instance_->GetFolder());
         }
-        if (mUnk80[index].mUnk28 > 0) {
-            chara->mUnk510 = mUnk80[index].mUnk28 + 213;
+        if (mNpcSetPointList[index].mUnk28 > 0) {
+            chara->mUnk510 = mNpcSetPointList[index].mUnk28 + 213;
         }
-        chara->mUnk137C |= mUnk80[index].mFlags;
+        chara->mUnk137C |= mNpcSetPointList[index].mFlags;
         if ((chara->mUnk137C & 0x100) == 0x100) {
             chara->fn_80176DFC(1, 1, 1);
         }
         if (mSaveData != 0) {
-            const GameSaveData::CharaLoadInfo* info = mSaveData->mMap.fn_803BA0CC(1, mUnk80[index].mId);
+            const GameSaveData::CharaLoadInfo* info = mSaveData->mMap.fn_803BA0CC(1, mNpcSetPointList[index].mId);
             if (info != 0 && !info->mIsAlive) {
                 chara->mUnk12A9_10 = 0;
                 chara->mModel.fn_8008B978(1);
@@ -440,30 +440,30 @@ CharaTask* GameScene::fn_803C0634(int index) {
 }
 
 CharaTask* GameScene::fn_803C0938(int index) {
-    int a = (mUnk90[index].mFlags & 0x800) == 0;
+    int a = (mFriendSetPointList[index].mFlags & 0x800) == 0;
     if ((TownTask::GetInstance() == 0 || Config::instance_->mUnk188 == 0 ||
-         IsNeededByScript(mEventScript, mUnk90[index], a)) &&
-        CheckPageMode(mUnk90[index])) {
-        int charaId = mUnk90[index].mCharaId;
+         IsNeededByScript(mEventScript, mFriendSetPointList[index], a)) &&
+        CheckPageMode(mFriendSetPointList[index])) {
+        int charaId = mFriendSetPointList[index].mCharaId;
         if (charaId >= 199900 && charaId < 200000) {
             charaId = db::GetCharaIdFromPlayerType(Inventory::instance_->mUnk64A0[charaId % 100]);
         }
         PlayerTask* chara = PlayerTask::SetTask(PlayerManager::instance_, 3, charaId);
         chara->SetTaskPause(1);
-        chara->mPosition = mUnk90[index].mPosition;
-        chara->mRotation = atn::Vector3(0.0f, mUnk90[index].mRotationY, 0.0f);
-        chara->mUnk58 = mUnk90[index].mId;
+        chara->mPosition = mFriendSetPointList[index].mPosition;
+        chara->mRotation = atn::Vector3(0.0f, mFriendSetPointList[index].mRotationY, 0.0f);
+        chara->mScriptID = mFriendSetPointList[index].mId;
         chara->mAIData.mUnkE0_8000 = 1;
         if (BattleTask::instance_ != 0) {
             BattleTask::instance_->fn_801027A4(chara);
         }
         chara->SetMindows(PlayerManager::instance_->GetFolder());
-        if (mUnk90[index].mUnk28 > 0) {
-            chara->mUnk510 = mUnk90[index].mUnk28 + 213;
+        if (mFriendSetPointList[index].mUnk28 > 0) {
+            chara->mUnk510 = mFriendSetPointList[index].mUnk28 + 213;
         }
-        chara->mUnk137C |= mUnk90[index].mFlags;
+        chara->mUnk137C |= mFriendSetPointList[index].mFlags;
         if (mSaveData != 0) {
-            const GameSaveData::CharaLoadInfo* info = mSaveData->mMap.fn_803BA0CC(3, mUnk90[index].mId);
+            const GameSaveData::CharaLoadInfo* info = mSaveData->mMap.fn_803BA0CC(3, mFriendSetPointList[index].mId);
             if (info != 0 && !info->mIsAlive) {
                 chara->mUnk12A9_10 = 0;
                 chara->mModel.fn_8008B978(1);
@@ -477,18 +477,18 @@ CharaTask* GameScene::fn_803C0938(int index) {
 }
 
 CharaTask* GameScene::fn_803C0C2C(int index) {
-    int a = (mUnk88[index].mFlags & 0x800) == 0;
+    int a = (mEnemySetPointList[index].mFlags & 0x800) == 0;
     if ((TownTask::GetInstance() == 0 || Config::instance_->mUnk188 == 0 ||
-         IsNeededByScript(mEventScript, mUnk88[index], a)) &&
-        CheckPageMode(mUnk88[index])) {
-        EnemyTask* chara = EnemyTask::SetTask(EnemyManager::instance_, &mUnk88[index], 0);
-        chara->AnalyzePointUserData(mUnk88[index].mUserData, this);
+         IsNeededByScript(mEventScript, mEnemySetPointList[index], a)) &&
+        CheckPageMode(mEnemySetPointList[index])) {
+        EnemyTask* chara = EnemyTask::SetTask(EnemyManager::instance_, &mEnemySetPointList[index], 0);
+        chara->AnalyzePointUserData(mEnemySetPointList[index].mUserData, this);
         chara->SetTaskPause(1);
-        chara->mPosition = mUnk88[index].mPosition;
-        chara->mRotation = atn::Vector3(0.0f, mUnk88[index].mRotationY, 0.0f);
-        chara->mUnk58 = mUnk88[index].mId;
-        if (mUnk88[index].mPages.size() == 0) {
-            chara->fn_80154654(chara->mUnkC50, mUnk88[index].mUnk1C);
+        chara->mPosition = mEnemySetPointList[index].mPosition;
+        chara->mRotation = atn::Vector3(0.0f, mEnemySetPointList[index].mRotationY, 0.0f);
+        chara->mScriptID = mEnemySetPointList[index].mId;
+        if (mEnemySetPointList[index].mPages.size() == 0) {
+            chara->fn_80154654(chara->mUnkC50, mEnemySetPointList[index].mUnk1C);
         }
         chara->mAIData.mUnkE0_8000 = 1;
         if (BattleTask::instance_ != 0) {
@@ -497,15 +497,15 @@ CharaTask* GameScene::fn_803C0C2C(int index) {
         if (Config::instance_->mUnk07C != 0) {
             chara->SetMindows(EnemyManager::instance_->GetFolder());
         }
-        if (mUnk88[index].mUnk28 > 0) {
-            chara->mUnk510 = mUnk88[index].mUnk28 + 213;
+        if (mEnemySetPointList[index].mUnk28 > 0) {
+            chara->mUnk510 = mEnemySetPointList[index].mUnk28 + 213;
         }
-        chara->mUnk137C |= mUnk88[index].mFlags;
+        chara->mUnk137C |= mEnemySetPointList[index].mFlags;
         if ((chara->mUnk137C & 0x20) == 0x20) {
             chara->mUnk12A5_01 = 1;
         }
         if (mSaveData != 0) {
-            const GameSaveData::CharaLoadInfo* info = mSaveData->mMap.fn_803BA0CC(2, mUnk88[index].mId);
+            const GameSaveData::CharaLoadInfo* info = mSaveData->mMap.fn_803BA0CC(2, mEnemySetPointList[index].mId);
             if (info != 0 && !info->mIsAlive) {
                 chara->mUnk12A9_10 = 0;
                 chara->mModel.fn_8008B978(1);
@@ -591,7 +591,7 @@ int GameScene::FindMovePoint(const atn::Vector3& position, int a, int b, int c, 
     };
     Candidate candidates[4];
     int farthest = 0;
-    for (int i = 0; i < mUnk74; i++) {
+    for (int i = 0; i < mMovePointNum; i++) {
         const gs::MovePoint& point = mUnk98[i];
         if (point.mUnk2C != 0 && (b <= 0 || point.mUnk20 == b) && point.mUnk28 == c && !(point.mRadius < d)) {
             float height = point.mPosition.y - position.y;
@@ -631,7 +631,7 @@ int GameScene::FindMovePoint(const atn::Vector3& position, int a, int b, int c, 
 }
 
 int GameScene::fn_803C17FC(int id) const {
-    for (int i = 0; i < mUnk74; i++) {
+    for (int i = 0; i < mMovePointNum; i++) {
         const gs::MovePoint& point = mUnk98[i];
         if (point.mId == id) {
             return i + 1;
@@ -641,8 +641,8 @@ int GameScene::fn_803C17FC(int id) const {
 }
 
 int GameScene::fn_803C1840(int id) const {
-    for (int i = 0; i < mUnkA8; i++) {
-        const gs::HidePoint& point = mUnkAC[i];
+    for (int i = 0; i < mHidePointNum; i++) {
+        const gs::HidePoint& point = mHidePointList[i];
         if (point.mId == id) {
             return i + 1;
         }
@@ -660,10 +660,10 @@ const gs::AiArea* GameScene::fn_803C1884(int id) const {
 }
 
 const gs::InteractionPointConnect* GameScene::fn_803C18DC(int kind, int id) const {
-    for (unsigned int i = 0; i < mUnkCC.size(); i++) {
-        const gs::InteractionPointConnect& connect = mUnkCC[i];
-        const gs::InteractionPoint& from = mUnkC4[connect.mFrom];
-        const gs::InteractionPoint& to = mUnkC4[connect.mTo];
+    for (unsigned int i = 0; i < mInteractionConnectionList.size(); i++) {
+        const gs::InteractionPointConnect& connect = mInteractionConnectionList[i];
+        const gs::InteractionPoint& from = mInteractionPointList[connect.mFrom];
+        const gs::InteractionPoint& to = mInteractionPointList[connect.mTo];
         if (from.mKind == kind && to.mKind == kind && from.mId == id) {
             return &connect;
         }
@@ -674,8 +674,8 @@ const gs::InteractionPointConnect* GameScene::fn_803C18DC(int kind, int id) cons
 void GameScene::LoopExecute() {
     fn_803C1CAC();
     fn_803C1E3C();
-    for (unsigned int i = 0; i < mUnkDC.size(); i++) {
-        gs::ConstrainModel& model = mUnkDC[i];
+    for (unsigned int i = 0; i < mConstrainModelList.size(); i++) {
+        gs::ConstrainModel& model = mConstrainModelList[i];
         if (model.mMatrix != 0 && model.mVisible != 0) {
             atn::Matrix3x4 matrix = atn::EulerMatrix(model.mRotation);
             PSMTXConcat(model.mMatrix->m, matrix.m, matrix.m);
@@ -690,11 +690,11 @@ void GameScene::fn_803C1CAC() {
     if (player == 0) {
         return;
     }
-    for (unsigned int i = 0; i < mUnk10C.size(); i++) {
-        gs::CameraBox& box = mUnk10C[i];
+    for (unsigned int i = 0; i < mCameraBoxList.size(); i++) {
+        gs::CameraBox& box = mCameraBoxList[i];
         box.mUnk54 = box.mCondition.Check() && box.mConditionSub.Check();
     }
-    const gs::CameraBox* box = fn_803C2090(mUnk10C, player);
+    const gs::CameraBox* box = fn_803C2090(mCameraBoxList, player);
     if (box != 0) {
         if (box->mUnk24 != mMap->mUnk0E0) {
             mMap->SetCameraLevel(box->mUnk24, box->mUnk28, box->mUnk2C, box);
@@ -712,14 +712,14 @@ void GameScene::fn_803C1E3C() {
     if (GameTask::instance_ != 0 && GameTask::instance_->mUnk54E4 == 8) {
         return;
     }
-    for (unsigned int i = 0; i < mUnk114.size(); i++) {
-        gs::BgmBox& box = mUnk114[i];
+    for (unsigned int i = 0; i < mBgmBoxList.size(); i++) {
+        gs::BgmBox& box = mBgmBoxList[i];
         box.mUnk4C = box.mCondition.Check() && box.mConditionSub.Check();
     }
     if (GameBgm::instance_ == 0) {
         return;
     }
-    const gs::BgmBox* box = fn_803CCDAC(mUnk114, player);
+    const gs::BgmBox* box = fn_803CCDAC(mBgmBoxList, player);
     if (box != 0) {
         if (box != mUnk140 && box->mBgmNo != GameBgm::instance_->GetNumber()) {
             GameBgm::instance_->ChangeBgm(box->mBgmNo, box->mVolume, box->mFrame, 1, 0);
@@ -731,7 +731,7 @@ void GameScene::fn_803C1E3C() {
 }
 
 const gs::CameraBox* GameScene::fn_803C2048(const CharaTask* chara) {
-    const gs::CameraBox* box = fn_803C2090(mUnk10C, chara);
+    const gs::CameraBox* box = fn_803C2090(mCameraBoxList, chara);
     if (box != 0 && (box->mUnk2C == 1 || box->mUnk2C == 2)) {
         return box;
     }
@@ -791,11 +791,11 @@ void GameScene::Draw() {
         const atn::Frustum& frustum = camera.mFrustum;
         float limit = 250000.0f;
         if (config.mAttentionPoint != 0) {
-            for (unsigned int i = 0; i < mUnkFC.size(); i++) {
-                if (mUnkFC[i].mEnable != 0 &&
-                    (mUnkFC[i].mPosition - camera.mPosition).GetSquareLength() < limit &&
-                    IsSphereVisible(frustum, mUnkFC[i].mPosition, mUnkFC[i].mRadius)) {
-                    atn::DrawHelper::instance_->DrawLineSphere(mUnkFC[i].mPosition, mUnkFC[i].mRadius, 0.0f, 0xFF00FF00);
+            for (unsigned int i = 0; i < mAttentionPointList.size(); i++) {
+                if (mAttentionPointList[i].mEnable != 0 &&
+                    (mAttentionPointList[i].mPosition - camera.mPosition).GetSquareLength() < limit &&
+                    IsSphereVisible(frustum, mAttentionPointList[i].mPosition, mAttentionPointList[i].mRadius)) {
+                    atn::DrawHelper::instance_->DrawLineSphere(mAttentionPointList[i].mPosition, mAttentionPointList[i].mRadius, 0.0f, 0xFF00FF00);
                 }
             }
         }
@@ -809,16 +809,16 @@ void GameScene::Draw() {
             }
         }
         if (config.mEventBox != 0) {
-            for (unsigned int i = 0; i < mUnkE4.size(); i++) {
-                atn::Matrix3x4 matrix = atn::RotMatrix('y', mUnkE4[i].mRotationY);
-                atn::Vector3 position = mUnkE4[i].mPosition;
-                atn::Vector3 size = mUnkE4[i].mSize;
+            for (unsigned int i = 0; i < mEventBoxList.size(); i++) {
+                atn::Matrix3x4 matrix = atn::RotMatrix('y', mEventBoxList[i].mRotationY);
+                atn::Vector3 position = mEventBoxList[i].mPosition;
+                atn::Vector3 size = mEventBoxList[i].mSize;
                 position.y += size.y;
-                int no = mUnkE4[i].mParent >= 0 ? mUnkE4[i].mParent : i;
+                int no = mEventBoxList[i].mParent >= 0 ? mEventBoxList[i].mParent : i;
                 if (IsSphereVisible(frustum, position, size.GetLength())) {
                     int enabled = mEventScript->mBoxes[no].mPage >= 0;
                     atn::DrawHelper::instance_->DrawBox(position, size, 0.0f, enabled ? 0xFF0080FF : 0xFF00407F, &matrix);
-                    if (mUnkE4[i].mUnk40 != 0) {
+                    if (mEventBoxList[i].mUnk40 != 0) {
                         atn::Vector3 start(0.0f, 0.0f, size.z);
                         atn::Vector3 end(0.0f, 0.0f, -size.z);
                         start.Transform(matrix);
@@ -832,11 +832,11 @@ void GameScene::Draw() {
             }
         }
         if (config.mEventSphere != 0) {
-            for (unsigned int i = 0; i < mUnkEC.size(); i++) {
-                int no = mUnkEC[i].mParent >= 0 ? mUnkEC[i].mParent : i;
-                if (IsSphereVisible(frustum, mUnkEC[i].mPosition, mUnkEC[i].mRadius)) {
+            for (unsigned int i = 0; i < mEventSphereList.size(); i++) {
+                int no = mEventSphereList[i].mParent >= 0 ? mEventSphereList[i].mParent : i;
+                if (IsSphereVisible(frustum, mEventSphereList[i].mPosition, mEventSphereList[i].mRadius)) {
                     unsigned int color = mEventScript->mSpheres[no].mPage >= 0 ? 0xFF0080FF : 0xFF00407F;
-                    atn::DrawHelper::instance_->DrawLineSphere(mUnkEC[i].mPosition, mUnkEC[i].mRadius, 0.0f, color);
+                    atn::DrawHelper::instance_->DrawLineSphere(mEventSphereList[i].mPosition, mEventSphereList[i].mRadius, 0.0f, color);
                 }
             }
         }
@@ -878,7 +878,7 @@ void GameScene::Draw() {
             }
         }
         if (config.mHidePoint != 0) {
-            for (unsigned int i = 0; i < mUnkAC.size(); i++) {
+            for (unsigned int i = 0; i < mHidePointList.size(); i++) {
                 if (GetHidePoint(i).mUnk38 != 0 &&
                     (GetHidePoint(i).mPosition - camera.mPosition).GetSquareLength() < limit &&
                     IsSphereVisible(frustum, GetHidePoint(i).mPosition, 3.0f)) {
@@ -916,20 +916,20 @@ void GameScene::Draw() {
             }
         }
         if (config.mInteractionPoint != 0) {
-            for (unsigned int i = 0; i < mUnkC4.size(); i++) {
-                if (mUnkC4[i].mUnk2C != 0 &&
-                    (mUnkC4[i].mPosition - camera.mPosition).GetSquareLength() < limit &&
-                    IsSphereVisible(frustum, mUnkC4[i].mPosition, 3.0f)) {
-                    atn::DrawHelper::instance_->fn_80063200(mUnkC4[i].mPosition.x, mUnkC4[i].mPosition.y + 1.0f,
-                                                            mUnkC4[i].mPosition.z, 0.0f, 3.0f, 8, 0xFF804000);
+            for (unsigned int i = 0; i < mInteractionPointList.size(); i++) {
+                if (mInteractionPointList[i].mUnk2C != 0 &&
+                    (mInteractionPointList[i].mPosition - camera.mPosition).GetSquareLength() < limit &&
+                    IsSphereVisible(frustum, mInteractionPointList[i].mPosition, 3.0f)) {
+                    atn::DrawHelper::instance_->fn_80063200(mInteractionPointList[i].mPosition.x, mInteractionPointList[i].mPosition.y + 1.0f,
+                                                            mInteractionPointList[i].mPosition.z, 0.0f, 3.0f, 8, 0xFF804000);
                 }
             }
-            for (unsigned int i = 0; i < mUnkCC.size(); i++) {
-                const gs::InteractionPointConnect& connect = mUnkCC[i];
-                if (mUnkC4[connect.mFrom].mUnk2C != 0 &&
-                    IsBoxVisible(frustum, mUnkC4[connect.mFrom].mPosition, mUnkC4[connect.mTo].mPosition)) {
-                    atn::Vector3 start = mUnkC4[connect.mFrom].mPosition;
-                    atn::Vector3 end = mUnkC4[connect.mTo].mPosition;
+            for (unsigned int i = 0; i < mInteractionConnectionList.size(); i++) {
+                const gs::InteractionPointConnect& connect = mInteractionConnectionList[i];
+                if (mInteractionPointList[connect.mFrom].mUnk2C != 0 &&
+                    IsBoxVisible(frustum, mInteractionPointList[connect.mFrom].mPosition, mInteractionPointList[connect.mTo].mPosition)) {
+                    atn::Vector3 start = mInteractionPointList[connect.mFrom].mPosition;
+                    atn::Vector3 end = mInteractionPointList[connect.mTo].mPosition;
                     start.y += 1.0f;
                     end.y += 1.0f;
                     if ((start - camera.mPosition).GetSquareLength() < limit &&
@@ -954,43 +954,43 @@ void GameScene::Draw() {
             }
         }
         if (config.mGimmick != 0) {
-            for (unsigned int i = 0; i < mUnk104.size(); i++) {
-                if (mUnk104[i].mUnk7C != 0 &&
-                    (mUnk104[i].mPosition - camera.mPosition).GetSquareLength() < limit &&
-                    IsSphereVisible(frustum, mUnk104[i].mPosition, 5.0f)) {
-                    atn::DrawHelper::instance_->fn_80062F7C(mUnk104[i].mPosition.x, mUnk104[i].mPosition.y,
-                                                            mUnk104[i].mPosition.z, 0.0f, 5.0f, 3.0f,
-                                                            mUnk104[i].mRotationY, 12, 0xFF8000FF);
+            for (unsigned int i = 0; i < mGimmickList.size(); i++) {
+                if (mGimmickList[i].mUnk7C != 0 &&
+                    (mGimmickList[i].mPosition - camera.mPosition).GetSquareLength() < limit &&
+                    IsSphereVisible(frustum, mGimmickList[i].mPosition, 5.0f)) {
+                    atn::DrawHelper::instance_->fn_80062F7C(mGimmickList[i].mPosition.x, mGimmickList[i].mPosition.y,
+                                                            mGimmickList[i].mPosition.z, 0.0f, 5.0f, 3.0f,
+                                                            mGimmickList[i].mRotationY, 12, 0xFF8000FF);
                 }
             }
         }
         if (config.mCameraBox != 0) {
-            for (unsigned int i = 0; i < mUnk10C.size(); i++) {
-                if (mUnk10C[i].mUnk54 != 0) {
-                    atn::Matrix3x4 matrix = atn::RotMatrix('y', mUnk10C[i].mRotationY);
-                    atn::Vector3 position = mUnk10C[i].mPosition;
-                    position.y += mUnk10C[i].mSize.y;
-                    if (IsSphereVisible(frustum, position, mUnk10C[i].mSize.GetLength())) {
-                        atn::DrawHelper::instance_->DrawBox(position, mUnk10C[i].mSize, 0.0f, 0xFFFF8000, &matrix);
+            for (unsigned int i = 0; i < mCameraBoxList.size(); i++) {
+                if (mCameraBoxList[i].mUnk54 != 0) {
+                    atn::Matrix3x4 matrix = atn::RotMatrix('y', mCameraBoxList[i].mRotationY);
+                    atn::Vector3 position = mCameraBoxList[i].mPosition;
+                    position.y += mCameraBoxList[i].mSize.y;
+                    if (IsSphereVisible(frustum, position, mCameraBoxList[i].mSize.GetLength())) {
+                        atn::DrawHelper::instance_->DrawBox(position, mCameraBoxList[i].mSize, 0.0f, 0xFFFF8000, &matrix);
                     }
                 }
             }
         }
         if (config.mBgmBox != 0) {
-            for (unsigned int i = 0; i < mUnk114.size(); i++) {
-                if (mUnk114[i].mUnk4C != 0) {
-                    atn::Matrix3x4 matrix = atn::RotMatrix('y', mUnk114[i].mRotationY);
-                    atn::Vector3 position = mUnk114[i].mPosition;
-                    position.y += mUnk114[i].mSize.y;
-                    if (IsSphereVisible(frustum, position, mUnk114[i].mSize.GetLength())) {
-                        atn::DrawHelper::instance_->DrawBox(position, mUnk114[i].mSize, 0.0f, 0xFF80FF00, &matrix);
+            for (unsigned int i = 0; i < mBgmBoxList.size(); i++) {
+                if (mBgmBoxList[i].mUnk4C != 0) {
+                    atn::Matrix3x4 matrix = atn::RotMatrix('y', mBgmBoxList[i].mRotationY);
+                    atn::Vector3 position = mBgmBoxList[i].mPosition;
+                    position.y += mBgmBoxList[i].mSize.y;
+                    if (IsSphereVisible(frustum, position, mBgmBoxList[i].mSize.GetLength())) {
+                        atn::DrawHelper::instance_->DrawBox(position, mBgmBoxList[i].mSize, 0.0f, 0xFF80FF00, &matrix);
                     }
                 }
             }
         }
     }
-    for (unsigned int i = 0; i < mUnkDC.size(); i++) {
-        const gs::ConstrainModel& model = mUnkDC[i];
+    for (unsigned int i = 0; i < mConstrainModelList.size(); i++) {
+        const gs::ConstrainModel& model = mConstrainModelList[i];
         if (model.mVisible != 0 && model.mTask != 0 && !model.mTask->IsFreezeTask() && model.mMatrix != 0) {
             model.mModel->DrawRegister();
         }
@@ -1229,14 +1229,14 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
                         break;
                     }
                     if (word == "NpcNum" && no <= 0) {
-                        mUnk68 = atoi(csv.GetNextCell());
+                        mNpcNum = atoi(csv.GetNextCell());
                     } else if (word == "EnemyNum" && no <= 0) {
-                        mUnk6C = atoi(csv.GetNextCell());
+                        mEnemyNum = atoi(csv.GetNextCell());
                     } else if (word == "PlayerStartPoint" && no <= 0) {
-                        mDefaultPointId = atoi(csv.GetNextCell());
+                        mPlayerStartPoint = atoi(csv.GetNextCell());
                     } else if (word == "NpcAiNum" && no <= 0) {
-                        mUnkD4.Create(atoi(csv.GetNextCell()), MEMORY_TAG_3, "NpcAi");
-                        for (unsigned int i = 0; i < mUnkD4.size(); i++) {
+                        mNpcAiList.Create(atoi(csv.GetNextCell()), MEMORY_TAG_3, "NpcAi");
+                        for (unsigned int i = 0; i < mNpcAiList.size(); i++) {
                             if (!csv.NextLine()) {
                                 break;
                             }
@@ -1245,23 +1245,23 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
                                 i--;
                                 continue;
                             }
-                            mUnkD4[i].mUnk04 = atoi(csv.GetNextCell());
-                            mUnkD4[i].mNum = atoi(csv.GetNextCell());
-                            mUnkD4[i].mUnk10 = atn::atof(csv.GetNextCell());
-                            mUnkD4[i].mId = atoi(csv.GetNextCell());
-                            mUnkD4[i].mCharaId = atoi(csv.GetNextCell());
-                            mUnkD4[i].mUnk18 = atoi(csv.GetNextCell());
-                            mUnkD4[i].mUnk1C = atoi(csv.GetNextCell());
+                            mNpcAiList[i].mUnk04 = atoi(csv.GetNextCell());
+                            mNpcAiList[i].mNum = atoi(csv.GetNextCell());
+                            mNpcAiList[i].mUnk10 = atn::atof(csv.GetNextCell());
+                            mNpcAiList[i].mId = atoi(csv.GetNextCell());
+                            mNpcAiList[i].mCharaId = atoi(csv.GetNextCell());
+                            mNpcAiList[i].mUnk18 = atoi(csv.GetNextCell());
+                            mNpcAiList[i].mUnk1C = atoi(csv.GetNextCell());
                         }
                     } else if (word == "ConstrainModelNum") {
                         unsigned int index = 0;
-                        if (mUnkDC.GetData() == 0) {
-                            mUnkDC.Create(atoi(csv.GetNextCell()), MEMORY_TAG_3, "SceneCosntrainModel");
+                        if (mConstrainModelList.GetData() == 0) {
+                            mConstrainModelList.Create(atoi(csv.GetNextCell()), MEMORY_TAG_3, "SceneCosntrainModel");
                         } else {
-                            index = mUnkDC.size();
-                            mUnkDC.Resize(index + atoi(csv.GetNextCell()), MEMORY_TAG_3, "SceneCosntrainModel");
+                            index = mConstrainModelList.size();
+                            mConstrainModelList.Resize(index + atoi(csv.GetNextCell()), MEMORY_TAG_3, "SceneCosntrainModel");
                         }
-                        for (; index < mUnkDC.size(); index++) {
+                        for (; index < mConstrainModelList.size(); index++) {
                             if (!csv.NextLine()) {
                                 break;
                             }
@@ -1270,9 +1270,9 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
                                 index--;
                                 continue;
                             }
-                            mUnkDC[index].mId = atoi(word.c_str());
-                            mUnkDC[index].mModel = new (MEMORY_TAG_12, "", "", 0) atn::Model(0x100, 0x20);
-                            mUnkDC[index].mModel->LoadRequest(csv.GetNextCell(), 0);
+                            mConstrainModelList[index].mId = atoi(word.c_str());
+                            mConstrainModelList[index].mModel = new (MEMORY_TAG_12, "", "", 0) atn::Model(0x100, 0x20);
+                            mConstrainModelList[index].mModel->LoadRequest(csv.GetNextCell(), 0);
                         }
                     }
                 }
@@ -1303,15 +1303,15 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
                     index++;
                 }
             } else if (word == "NpcSetPoint") {
-                LoadCharaPoint(mUnk80, csv, no);
+                LoadCharaPoint(mNpcSetPointList, csv, no);
             } else if (word == "EnemySetPoint") {
-                LoadCharaPoint(mUnk88, csv, no);
+                LoadCharaPoint(mEnemySetPointList, csv, no);
             } else if (word == "FriendSetPoint") {
-                LoadCharaPoint(mUnk90, csv, no);
+                LoadCharaPoint(mFriendSetPointList, csv, no);
             } else if (word == "MovePoint" && no <= 0) {
                 word = csv.GetNextCell();
-                mUnk74 = atoi(word.c_str());
-                mUnk98.Create(mUnk74, MEMORY_TAG_3, "SceneMovePoint");
+                mMovePointNum = atoi(word.c_str());
+                mUnk98.Create(mMovePointNum, MEMORY_TAG_3, "SceneMovePoint");
                 unsigned int index = 0;
                 while (csv.NextLine()) {
                     word = csv.GetNextCell();
@@ -1336,8 +1336,8 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
                 }
             } else if (word == "HidePoint" && no <= 0) {
                 word = csv.GetNextCell();
-                mUnkA8 = atoi(word.c_str());
-                mUnkAC.Create(mUnkA8, MEMORY_TAG_3, "SceneHidePoint");
+                mHidePointNum = atoi(word.c_str());
+                mHidePointList.Create(mHidePointNum, MEMORY_TAG_3, "SceneHidePoint");
                 unsigned int index = 0;
                 while (csv.NextLine()) {
                     word = csv.GetNextCell();
@@ -1347,20 +1347,20 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
                     if (word[0] == ';') {
                         continue;
                     }
-                    mUnkAC[index].mUnk10 = atoi(word.c_str());
-                    ReadLocation(mUnkAC[index], csv);
-                    mUnkAC[index].mUnk14 = atoi(csv.GetNextCell());
-                    mUnkAC[index].mUnk18 = atoi(csv.GetNextCell());
-                    mUnkAC[index].mUnk1C = atoi(csv.GetNextCell());
-                    fn_803C3798(mUnkAC[index].mCondition, csv);
-                    mUnkAC[index].mUnk38 = 1;
-                    mUnkAC[index].mUnk20 = atoi(csv.GetNextCell());
-                    mUnkAC[index].mUnk24 = atoi(csv.GetNextCell());
-                    mUnkAC[index].mUnk3C = 0;
+                    mHidePointList[index].mUnk10 = atoi(word.c_str());
+                    ReadLocation(mHidePointList[index], csv);
+                    mHidePointList[index].mUnk14 = atoi(csv.GetNextCell());
+                    mHidePointList[index].mUnk18 = atoi(csv.GetNextCell());
+                    mHidePointList[index].mUnk1C = atoi(csv.GetNextCell());
+                    fn_803C3798(mHidePointList[index].mCondition, csv);
+                    mHidePointList[index].mUnk38 = 1;
+                    mHidePointList[index].mUnk20 = atoi(csv.GetNextCell());
+                    mHidePointList[index].mUnk24 = atoi(csv.GetNextCell());
+                    mHidePointList[index].mUnk3C = 0;
                     index++;
                 }
             } else if (word == "InteractionPoint" && no <= 0) {
-                mUnkC4.Create(atoi(csv.GetNextCell()), MEMORY_TAG_3, "SceneInteractPoint");
+                mInteractionPointList.Create(atoi(csv.GetNextCell()), MEMORY_TAG_3, "SceneInteractPoint");
                 unsigned int index = 0;
                 while (csv.NextLine()) {
                     word = csv.GetNextCell();
@@ -1370,21 +1370,21 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
                     if (word[0] == ';') {
                         continue;
                     }
-                    mUnkC4[index].mUnk10 = atoi(word.c_str());
-                    ReadLocation(mUnkC4[index], csv);
-                    mUnkC4[index].mKind = atoi(csv.GetNextCell());
-                    fn_803C3798(mUnkC4[index].mCondition, csv);
-                    mUnkC4[index].mUnk18 = atoi(csv.GetNextCell());
-                    mUnkC4[index].mUnk2C = 1;
+                    mInteractionPointList[index].mUnk10 = atoi(word.c_str());
+                    ReadLocation(mInteractionPointList[index], csv);
+                    mInteractionPointList[index].mKind = atoi(csv.GetNextCell());
+                    fn_803C3798(mInteractionPointList[index].mCondition, csv);
+                    mInteractionPointList[index].mUnk18 = atoi(csv.GetNextCell());
+                    mInteractionPointList[index].mUnk2C = 1;
                     index++;
                 }
             } else if (word == "AttentionPoint") {
                 unsigned int base = 0;
-                if (mUnkFC.GetData() == 0) {
-                    mUnkFC.Create(atoi(csv.GetNextCell()), MEMORY_TAG_3, "SceneAttentionPoint");
+                if (mAttentionPointList.GetData() == 0) {
+                    mAttentionPointList.Create(atoi(csv.GetNextCell()), MEMORY_TAG_3, "SceneAttentionPoint");
                 } else {
-                    base = mUnkFC.size();
-                    mUnkFC.Resize(base + atoi(csv.GetNextCell()), MEMORY_TAG_3, "SceneAttentionPoint");
+                    base = mAttentionPointList.size();
+                    mAttentionPointList.Resize(base + atoi(csv.GetNextCell()), MEMORY_TAG_3, "SceneAttentionPoint");
                 }
                 unsigned int index = base;
                 while (csv.NextLine()) {
@@ -1395,23 +1395,23 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
                     if (word[0] == ';') {
                         continue;
                     }
-                    mUnkFC[index].mUnk10 = base + atoi(word.c_str());
-                    ReadLocation(mUnkFC[index], csv);
-                    mUnkFC[index].mRadius = atn::atof(csv.GetNextCell());
-                    mUnkFC[index].mPriority = atoi(csv.GetNextCell());
-                    fn_803C3798(mUnkFC[index].mCondition, csv);
-                    mUnkFC[index].mLinkId = atoi(csv.GetNextCell());
-                    fn_803C380C(mUnkFC[index].mConditionSub, csv);
-                    mUnkFC[index].mEnable = 1;
+                    mAttentionPointList[index].mUnk10 = base + atoi(word.c_str());
+                    ReadLocation(mAttentionPointList[index], csv);
+                    mAttentionPointList[index].mRadius = atn::atof(csv.GetNextCell());
+                    mAttentionPointList[index].mPriority = atoi(csv.GetNextCell());
+                    fn_803C3798(mAttentionPointList[index].mCondition, csv);
+                    mAttentionPointList[index].mLinkId = atoi(csv.GetNextCell());
+                    fn_803C380C(mAttentionPointList[index].mConditionSub, csv);
+                    mAttentionPointList[index].mEnable = 1;
                     index++;
                 }
             } else if (word == "EventBox") {
                 eventBox = 0;
-                if (mUnkE4.GetData() == 0) {
-                    mUnkE4.Create(atoi(csv.GetNextCell()), MEMORY_TAG_3, "SceneEventBox");
+                if (mEventBoxList.GetData() == 0) {
+                    mEventBoxList.Create(atoi(csv.GetNextCell()), MEMORY_TAG_3, "SceneEventBox");
                 } else {
-                    eventBox = mUnkE4.size();
-                    mUnkE4.Resize(eventBox + atoi(csv.GetNextCell()), MEMORY_TAG_3, "SceneEventBox");
+                    eventBox = mEventBoxList.size();
+                    mEventBoxList.Resize(eventBox + atoi(csv.GetNextCell()), MEMORY_TAG_3, "SceneEventBox");
                 }
                 unsigned int index = eventBox;
                 while (csv.NextLine()) {
@@ -1422,7 +1422,7 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
                     if (word[0] == ';') {
                         continue;
                     }
-                    gs::EventBox& box = mUnkE4[index];
+                    gs::EventBox& box = mEventBoxList[index];
                     box.mUnk10 = eventBox + atoi(word.c_str());
                     ReadLocation(box, csv);
                     box.mRotationY = atn::atof(csv.GetNextCell());
@@ -1454,11 +1454,11 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
                 }
             } else if (word == "EventSphere") {
                 eventSphere = 0;
-                if (mUnkEC.GetData() == 0) {
-                    mUnkEC.Create(atoi(csv.GetNextCell()), MEMORY_TAG_3, "SceneEventSphere");
+                if (mEventSphereList.GetData() == 0) {
+                    mEventSphereList.Create(atoi(csv.GetNextCell()), MEMORY_TAG_3, "SceneEventSphere");
                 } else {
-                    eventSphere = mUnkEC.size();
-                    mUnkEC.Resize(eventSphere + atoi(csv.GetNextCell()), MEMORY_TAG_3, "SceneEventSphere");
+                    eventSphere = mEventSphereList.size();
+                    mEventSphereList.Resize(eventSphere + atoi(csv.GetNextCell()), MEMORY_TAG_3, "SceneEventSphere");
                 }
                 unsigned int index = eventSphere;
                 while (csv.NextLine()) {
@@ -1469,7 +1469,7 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
                     if (word[0] == ';') {
                         continue;
                     }
-                    gs::EventSphere& sphere = mUnkEC[index];
+                    gs::EventSphere& sphere = mEventSphereList[index];
                     sphere.mUnk10 = eventSphere + atoi(word.c_str());
                     ReadLocation(sphere, csv);
                     sphere.mRadius = atn::atof(csv.GetNextCell());
@@ -1512,30 +1512,30 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
                     mUnkF4[index].mSize.y = atn::atof(csv.GetNextCell());
                     mUnkF4[index].mSize.z = atn::atof(csv.GetNextCell());
                     mUnkF4[index].mUnk24 = atoi(csv.GetNextCell());
-                    mUnkF4[index].mUnk28 = atoi(csv.GetNextCell());
+                    mUnkF4[index].mShootAreaID = atoi(csv.GetNextCell());
                     mUnkF4[index].mUnk2C = atoi(csv.GetNextCell()) == 1;
                     index++;
                 }
             } else if (word == "MovePointGroup") {
-                LoadPointGroup(mUnk158, mUnk98, csv);
+                LoadPointGroup(mMovePointGroupList, mUnk98, csv);
             } else if (word == "HidePointGroup") {
-                LoadPointGroup(mUnk160, mUnkAC, csv);
+                LoadPointGroup(mHidePointGroupList, mHidePointList, csv);
             } else if (word == "WarpPointGroup") {
-                LoadPointGroup(mUnk168, mPoints, csv);
+                LoadPointGroup(mWarpPointGroupList, mPoints, csv);
             } else if (word == "NpcGroup") {
                 // The groups of the npcs are not used.
             } else if (word == "EnemyGroup") {
-                LoadCharaPointGroup(mUnk178, mUnk88, csv);
+                LoadCharaPointGroup(mEnemyGroupList, mEnemySetPointList, csv);
             } else if (word == "FriendGroup") {
-                LoadCharaPointGroup(mUnk170, mUnk90, csv);
+                LoadCharaPointGroup(mFriendGroupList, mFriendSetPointList, csv);
             } else if (word == "Gimmick") {
                 word = csv.GetNextCell();
                 unsigned int base = 0;
-                if (mUnk104.GetData() == 0) {
-                    mUnk104.Create(atoi(word.c_str()), MEMORY_TAG_3, "SceneGimmick");
+                if (mGimmickList.GetData() == 0) {
+                    mGimmickList.Create(atoi(word.c_str()), MEMORY_TAG_3, "SceneGimmick");
                 } else {
-                    base = mUnk104.size();
-                    mUnk104.Resize(base + atoi(word.c_str()), MEMORY_TAG_3, "SceneGimmick");
+                    base = mGimmickList.size();
+                    mGimmickList.Resize(base + atoi(word.c_str()), MEMORY_TAG_3, "SceneGimmick");
                 }
                 unsigned int index = base;
                 while (csv.NextLine()) {
@@ -1546,31 +1546,31 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
                     if (word[0] == ';') {
                         continue;
                     }
-                    mUnk104[index].mUnk10 = base + atoi(word.c_str());
-                    ReadLocation(mUnk104[index], csv);
-                    mUnk104[index].mRotationY = atn::atof(csv.GetNextCell());
+                    mGimmickList[index].mUnk10 = base + atoi(word.c_str());
+                    ReadLocation(mGimmickList[index], csv);
+                    mGimmickList[index].mRotationY = atn::atof(csv.GetNextCell());
                     csv.GetNextCell();
-                    mUnk104[index].mGimmickId = atoi(csv.GetNextCell());
-                    mUnk104[index].mNo = atoi(csv.GetNextCell());
+                    mGimmickList[index].mGimmickId = atoi(csv.GetNextCell());
+                    mGimmickList[index].mNo = atoi(csv.GetNextCell());
                     for (int i = 0; i < 8; i++) {
-                        mUnk104[index].mIntParams[i] = atoi(csv.GetNextCell());
+                        mGimmickList[index].mIntParams[i] = atoi(csv.GetNextCell());
                     }
                     for (int i = 0; i < 8; i++) {
-                        mUnk104[index].mFloatParams[i] = atn::atof(csv.GetNextCell());
+                        mGimmickList[index].mFloatParams[i] = atn::atof(csv.GetNextCell());
                     }
-                    fn_803C3798(mUnk104[index].mCondition, csv);
-                    fn_803C380C(mUnk104[index].mConditionSub, csv);
-                    mUnk104[index].mUnk7C = 1;
+                    fn_803C3798(mGimmickList[index].mCondition, csv);
+                    fn_803C380C(mGimmickList[index].mConditionSub, csv);
+                    mGimmickList[index].mUnk7C = 1;
                     index++;
                 }
             } else if (word == "CameraBox") {
                 word = csv.GetNextCell();
                 unsigned int base = 0;
-                if (mUnk10C.GetData() == 0) {
-                    mUnk10C.Create(atoi(word.c_str()), MEMORY_TAG_3, "SceneCameraBox");
+                if (mCameraBoxList.GetData() == 0) {
+                    mCameraBoxList.Create(atoi(word.c_str()), MEMORY_TAG_3, "SceneCameraBox");
                 } else {
-                    base = mUnk10C.size();
-                    mUnk10C.Resize(base + atoi(word.c_str()), MEMORY_TAG_3, "SceneCameraBox");
+                    base = mCameraBoxList.size();
+                    mCameraBoxList.Resize(base + atoi(word.c_str()), MEMORY_TAG_3, "SceneCameraBox");
                 }
                 unsigned int index = base;
                 while (csv.NextLine()) {
@@ -1581,31 +1581,31 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
                     if (word[0] == ';') {
                         continue;
                     }
-                    mUnk10C[index].mUnk10 = base + atoi(word.c_str());
-                    ReadLocation(mUnk10C[index], csv);
-                    mUnk10C[index].mRotationY = atn::atof(csv.GetNextCell());
+                    mCameraBoxList[index].mUnk10 = base + atoi(word.c_str());
+                    ReadLocation(mCameraBoxList[index], csv);
+                    mCameraBoxList[index].mRotationY = atn::atof(csv.GetNextCell());
                     csv.GetNextCell();
-                    mUnk10C[index].mSize.x = atn::atof(csv.GetNextCell());
-                    mUnk10C[index].mSize.y = atn::atof(csv.GetNextCell());
-                    mUnk10C[index].mSize.z = atn::atof(csv.GetNextCell());
-                    fn_803C3798(mUnk10C[index].mCondition, csv);
-                    mUnk10C[index].mUnk24 = atoi(csv.GetNextCell());
-                    mUnk10C[index].mUnk28 = atoi(csv.GetNextCell());
-                    mUnk10C[index].mUnk2C = atoi(csv.GetNextCell());
-                    mUnk10C[index].mUnk30 = atoi(csv.GetNextCell());
-                    mUnk10C[index].mUnk34 = atoi(csv.GetNextCell());
-                    fn_803C380C(mUnk10C[index].mConditionSub, csv);
-                    mUnk10C[index].mUnk54 = 1;
+                    mCameraBoxList[index].mSize.x = atn::atof(csv.GetNextCell());
+                    mCameraBoxList[index].mSize.y = atn::atof(csv.GetNextCell());
+                    mCameraBoxList[index].mSize.z = atn::atof(csv.GetNextCell());
+                    fn_803C3798(mCameraBoxList[index].mCondition, csv);
+                    mCameraBoxList[index].mUnk24 = atoi(csv.GetNextCell());
+                    mCameraBoxList[index].mUnk28 = atoi(csv.GetNextCell());
+                    mCameraBoxList[index].mUnk2C = atoi(csv.GetNextCell());
+                    mCameraBoxList[index].mUnk30 = atoi(csv.GetNextCell());
+                    mCameraBoxList[index].mUnk34 = atoi(csv.GetNextCell());
+                    fn_803C380C(mCameraBoxList[index].mConditionSub, csv);
+                    mCameraBoxList[index].mUnk54 = 1;
                     index++;
                 }
             } else if (word == "BgmBox") {
                 word = csv.GetNextCell();
                 unsigned int base = 0;
-                if (mUnk114.GetData() == 0) {
-                    mUnk114.Create(atoi(word.c_str()), MEMORY_TAG_3, "SceneBgmBox");
+                if (mBgmBoxList.GetData() == 0) {
+                    mBgmBoxList.Create(atoi(word.c_str()), MEMORY_TAG_3, "SceneBgmBox");
                 } else {
-                    base = mUnk114.size();
-                    mUnk114.Resize(base + atoi(word.c_str()), MEMORY_TAG_3, "SceneBgmBox");
+                    base = mBgmBoxList.size();
+                    mBgmBoxList.Resize(base + atoi(word.c_str()), MEMORY_TAG_3, "SceneBgmBox");
                 }
                 unsigned int index = base;
                 while (csv.NextLine()) {
@@ -1616,24 +1616,24 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
                     if (word[0] == ';') {
                         continue;
                     }
-                    mUnk114[index].mUnk10 = base + atoi(word.c_str());
-                    ReadLocation(mUnk114[index], csv);
-                    mUnk114[index].mRotationY = atn::atof(csv.GetNextCell());
+                    mBgmBoxList[index].mUnk10 = base + atoi(word.c_str());
+                    ReadLocation(mBgmBoxList[index], csv);
+                    mBgmBoxList[index].mRotationY = atn::atof(csv.GetNextCell());
                     csv.GetNextCell();
-                    mUnk114[index].mSize.x = atn::atof(csv.GetNextCell());
-                    mUnk114[index].mSize.y = atn::atof(csv.GetNextCell());
-                    mUnk114[index].mSize.z = atn::atof(csv.GetNextCell());
-                    fn_803C3798(mUnk114[index].mCondition, csv);
-                    mUnk114[index].mBgmNo = atoi(csv.GetNextCell());
-                    mUnk114[index].mVolume = atn::atof(csv.GetNextCell());
-                    mUnk114[index].mFrame = atoi(csv.GetNextCell());
-                    fn_803C380C(mUnk114[index].mConditionSub, csv);
-                    mUnk114[index].mUnk4C = 1;
+                    mBgmBoxList[index].mSize.x = atn::atof(csv.GetNextCell());
+                    mBgmBoxList[index].mSize.y = atn::atof(csv.GetNextCell());
+                    mBgmBoxList[index].mSize.z = atn::atof(csv.GetNextCell());
+                    fn_803C3798(mBgmBoxList[index].mCondition, csv);
+                    mBgmBoxList[index].mBgmNo = atoi(csv.GetNextCell());
+                    mBgmBoxList[index].mVolume = atn::atof(csv.GetNextCell());
+                    mBgmBoxList[index].mFrame = atoi(csv.GetNextCell());
+                    fn_803C380C(mBgmBoxList[index].mConditionSub, csv);
+                    mBgmBoxList[index].mUnk4C = 1;
                     index++;
                 }
             } else if (word == "MovePointConnection" && no <= 0) {
                 ConnectMatrix<unsigned short> matrix;
-                matrix.Create(mUnk74, mUnk74);
+                matrix.Create(mMovePointNum, mMovePointNum);
                 int row = 0;
                 while (csv.NextLine()) {
                     word = csv.GetNextCell();
@@ -1643,19 +1643,19 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
                     if (word[0] == ';') {
                         continue;
                     }
-                    for (int i = 0; i < mUnk74; i++) {
+                    for (int i = 0; i < mMovePointNum; i++) {
                         matrix[row][i] = atoi(csv.GetNextCell());
                     }
                     row++;
                 }
                 atn::MemoryManager::Instance()->fn_803C5FC4(1, 0x20);
-                mUnkA0.Create(mUnk74, MEMORY_TAG_3, "ScenePointConnect");
+                mUnkA0.Create(mMovePointNum, MEMORY_TAG_3, "ScenePointConnect");
                 for (unsigned int i = 0; i < mUnkA0.size(); i++) {
                     mUnkA0[i].fn_803CCF64(matrix[i], mUnkA0.size());
                 }
                 atn::MemoryManager::Instance()->fn_803C5FD0();
             } else if (word == "MovePointConnectionPack" && no <= 0) {
-                mUnkA0.Create(mUnk74, MEMORY_TAG_3, "ScenePointConnect");
+                mUnkA0.Create(mMovePointNum, MEMORY_TAG_3, "ScenePointConnect");
                 unsigned int index = 0;
                 while (csv.NextLine()) {
                     word = csv.GetNextCell();
@@ -1665,7 +1665,7 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
                     if (word[0] == ';') {
                         continue;
                     }
-                    mUnkA0[index].fn_803CD598(csv, mUnk74);
+                    mUnkA0[index].fn_803CD598(csv, mMovePointNum);
                     index++;
                 }
             } else if (word == "HideVsHideConnection" && no <= 0) {
@@ -1689,7 +1689,7 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
                             wall.mFrom = from;
                             wall.mTo = to;
                             wall.mUnk08 = 1;
-                            wall.mCenter = (mUnkAC[from].mPosition + mUnkAC[to].mPosition) * 0.5f;
+                            wall.mCenter = (mHidePointList[from].mPosition + mHidePointList[to].mPosition) * 0.5f;
                             walls.push_back(wall);
                         }
                         if ((flags & 4) == 4) {
@@ -1711,7 +1711,7 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
                 } else {
                     word = csv.GetNextCell();
                     ConnectMatrix<unsigned char> matrix;
-                    matrix.Create(mUnkA8, mUnkA8);
+                    matrix.Create(mHidePointNum, mHidePointNum);
                     int row = 0;
                     while (csv.NextLine()) {
                         word = csv.GetNextCell();
@@ -1721,21 +1721,21 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
                         if (word[0] == ';') {
                             continue;
                         }
-                        for (int i = 0; i < mUnkA8; i++) {
+                        for (int i = 0; i < mHidePointNum; i++) {
                             matrix[row][i] = atoi(csv.GetNextCell());
                         }
                         row++;
                     }
                     std::vector<gs::HidePointConnectCenter> walls;
                     std::vector<gs::HidePointConnect> ways;
-                    for (unsigned int i = 0; i < mUnkAC.size(); i++) {
-                        for (unsigned int j = 0; j < mUnkAC.size(); j++) {
+                    for (unsigned int i = 0; i < mHidePointList.size(); i++) {
+                        for (unsigned int j = 0; j < mHidePointList.size(); j++) {
                             if ((matrix[i][j] & 1) == 1) {
                                 gs::HidePointConnectCenter wall;
                                 wall.mFrom = i;
                                 wall.mTo = j;
                                 wall.mUnk08 = 1;
-                                wall.mCenter = (mUnkAC[i].mPosition + mUnkAC[j].mPosition) * 0.5f;
+                                wall.mCenter = (mHidePointList[i].mPosition + mHidePointList[j].mPosition) * 0.5f;
                                 walls.push_back(wall);
                             }
                             if ((matrix[i][j] & 4) == 4) {
@@ -1757,7 +1757,7 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
                     }
                 }
             } else if (word == "InteractionConnection" && no <= 0) {
-                mUnkCC.Create(atoi(csv.GetNextCell()), MEMORY_TAG_3, "ScenePointConnect");
+                mInteractionConnectionList.Create(atoi(csv.GetNextCell()), MEMORY_TAG_3, "ScenePointConnect");
                 unsigned int index = 0;
                 while (csv.NextLine()) {
                     word = csv.GetNextCell();
@@ -1767,40 +1767,40 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
                     if (word[0] == ';') {
                         continue;
                     }
-                    mUnkCC[index].mFrom = atoi(word.c_str());
-                    mUnkCC[index].mTo = atoi(csv.GetNextCell());
+                    mInteractionConnectionList[index].mFrom = atoi(word.c_str());
+                    mInteractionConnectionList[index].mTo = atoi(csv.GetNextCell());
                     index++;
                 }
             } else if (word == "EventIdList") {
                 int num = atoi(csv.GetNextCell());
                 int index = 0;
-                if (mUnk180.GetData() == 0) {
-                    mUnk180.Create(num, MEMORY_TAG_3, "SceneEventIdList");
+                if (mEventIdList.GetData() == 0) {
+                    mEventIdList.Create(num, MEMORY_TAG_3, "SceneEventIdList");
                 } else {
-                    index = mUnk180.size();
-                    mUnk180.Resize(index + num, MEMORY_TAG_3, "SceneEventIdList");
+                    index = mEventIdList.size();
+                    mEventIdList.Resize(index + num, MEMORY_TAG_3, "SceneEventIdList");
                 }
                 if (csv.NextLine()) {
-                    for (; index < (int)mUnk180.size(); index++) {
-                        mUnk180[index] = abs(atoi(csv.GetNextCell()));
+                    for (; index < (int)mEventIdList.size(); index++) {
+                        mEventIdList[index] = abs(atoi(csv.GetNextCell()));
                     }
                 }
             }
         }
     } while (csv.NextLine());
 
-    for (unsigned int i = eventBox; i < mUnkE4.size(); i++) {
-        if (mUnkE4[i].mParent > 0) {
-            mUnkE4[i].mParent = FindIndex(mUnkE4, mUnkE4[i].mParent);
+    for (unsigned int i = eventBox; i < mEventBoxList.size(); i++) {
+        if (mEventBoxList[i].mParent > 0) {
+            mEventBoxList[i].mParent = FindIndex(mEventBoxList, mEventBoxList[i].mParent);
         } else {
-            mUnkE4[i].mParent = -1;
+            mEventBoxList[i].mParent = -1;
         }
     }
-    for (unsigned int i = eventSphere; i < mUnkEC.size(); i++) {
-        if (mUnkEC[i].mParent > 0) {
-            mUnkEC[i].mParent = FindIndex(mUnkEC, mUnkEC[i].mParent);
+    for (unsigned int i = eventSphere; i < mEventSphereList.size(); i++) {
+        if (mEventSphereList[i].mParent > 0) {
+            mEventSphereList[i].mParent = FindIndex(mEventSphereList, mEventSphereList[i].mParent);
         } else {
-            mUnkEC[i].mParent = -1;
+            mEventSphereList[i].mParent = -1;
         }
     }
 }
@@ -1809,17 +1809,17 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
 void GameScene::fn_803CA0F4() {
     int no = 0;
     int count = 0;
-    for (unsigned int i = 0; i < mUnk170.size(); i++) {
-        int mode = mUnk170[i].mUnk9C;
+    for (unsigned int i = 0; i < mFriendGroupList.size(); i++) {
+        int mode = mFriendGroupList[i].mUnk9C;
         if (CheckBits(mode)) {
             count++;
         }
     }
     mUnk148.Create(count, MEMORY_TAG_3, "");
-    for (unsigned int i = 0; i < mUnk170.size(); i++) {
-        int mode = mUnk170[i].mUnk9C;
+    for (unsigned int i = 0; i < mFriendGroupList.size(); i++) {
+        int mode = mFriendGroupList[i].mUnk9C;
         if (CheckBits(mode)) {
-            const gs::CharaPointGroup<gs::NpcSetPoint>& group = mUnk170[i];
+            const gs::CharaPointGroup<gs::NpcSetPoint>& group = mFriendGroupList[i];
             gs::CharaTeam& team = mUnk148[no];
             team.mType = 3;
             team.mId = group.mId;
@@ -1855,17 +1855,17 @@ void GameScene::fn_803CA0F4() {
 
     no = 0;
     count = 0;
-    for (unsigned int i = 0; i < mUnk178.size(); i++) {
-        int mode = mUnk178[i].mUnk9C;
+    for (unsigned int i = 0; i < mEnemyGroupList.size(); i++) {
+        int mode = mEnemyGroupList[i].mUnk9C;
         if (CheckBits(mode)) {
             count++;
         }
     }
     mUnk150.Create(count, MEMORY_TAG_3, "");
-    for (unsigned int i = 0; i < mUnk178.size(); i++) {
-        int mode = mUnk178[i].mUnk9C;
+    for (unsigned int i = 0; i < mEnemyGroupList.size(); i++) {
+        int mode = mEnemyGroupList[i].mUnk9C;
         if (CheckBits(mode)) {
-            const gs::CharaPointGroup<gs::NpcSetPoint>& group = mUnk178[i];
+            const gs::CharaPointGroup<gs::NpcSetPoint>& group = mEnemyGroupList[i];
             gs::CharaTeam& team = mUnk150[no];
             team.mType = 2;
             team.mId = group.mId;
@@ -1886,8 +1886,8 @@ void GameScene::fn_803CA0F4() {
 
 void GameScene::fn_803CA530() {
     if (mMap != 0) {
-        for (unsigned int i = 0; i < mUnk104.size(); i++) {
-            GimmickCommon::fn_803EC374(this, &mUnk104[i]);
+        for (unsigned int i = 0; i < mGimmickList.size(); i++) {
+            GimmickCommon::fn_803EC374(this, &mGimmickList[i]);
         }
         if (mMap->GetMapType() == 1 && GameTask::instance_ != 0) {
             if (mMap->GetMapId() != 3) {
@@ -1924,16 +1924,16 @@ void GameScene::fn_803CA604() {
     }
 
     int count = 0;
-    for (unsigned int i = 0; i < mUnkE4.size(); i++) {
-        const gs::EventBox& box = mUnkE4[i];
+    for (unsigned int i = 0; i < mEventBoxList.size(); i++) {
+        const gs::EventBox& box = mEventBoxList[i];
         if (box.mParent <= 0 && box.mHasTreasure != 0) {
             count++;
         }
     }
     mUnk188.Create(count, MEMORY_TAG_3, "");
     count = 0;
-    for (unsigned int i = 0; i < mUnkE4.size(); i++) {
-        gs::EventBox& box = mUnkE4[i];
+    for (unsigned int i = 0; i < mEventBoxList.size(); i++) {
+        gs::EventBox& box = mEventBoxList[i];
         if (box.mParent <= 0 && box.mHasTreasure != 0) {
             int boxId = box.mId;
             int gimmickId = 21000;
@@ -1972,13 +1972,13 @@ void GameScene::fn_803CAABC() {
     if (GameTask::instance_ == 0) {
         return;
     }
-    for (unsigned int i = 0; i < mUnkAC.size(); i++) {
-        gs::HidePoint& point = mUnkAC[i];
+    for (unsigned int i = 0; i < mHidePointList.size(); i++) {
+        gs::HidePoint& point = mHidePointList[i];
         point.mUnk38 = point.mCondition.Check();
     }
     for (unsigned int i = 0; i < mUnkB4.size(); i++) {
         gs::HidePointConnectCenter& connect = mUnkB4[i];
-        if (mUnkAC[connect.mFrom].mUnk38 != 0 && mUnkAC[connect.mTo].mUnk38 != 0) {
+        if (mHidePointList[connect.mFrom].mUnk38 != 0 && mHidePointList[connect.mTo].mUnk38 != 0) {
             connect.mUnk08 = 1;
         } else {
             connect.mUnk08 = 0;
@@ -1986,7 +1986,7 @@ void GameScene::fn_803CAABC() {
     }
     for (unsigned int i = 0; i < mUnkBC.size(); i++) {
         gs::HidePointConnect& connect = mUnkBC[i];
-        if (mUnkAC[connect.mFrom].mUnk38 != 0 && mUnkAC[connect.mTo].mUnk38 != 0) {
+        if (mHidePointList[connect.mFrom].mUnk38 != 0 && mHidePointList[connect.mTo].mUnk38 != 0) {
             connect.mUnk08 = 1;
         } else {
             connect.mUnk08 = 0;
@@ -1996,23 +1996,23 @@ void GameScene::fn_803CAABC() {
         gs::WarpPoint& point = mPoints[i];
         point.mUnk24 = point.mCondition.Check();
     }
-    for (unsigned int i = 0; i < mUnkC4.size(); i++) {
-        gs::InteractionPoint& point = mUnkC4[i];
+    for (unsigned int i = 0; i < mInteractionPointList.size(); i++) {
+        gs::InteractionPoint& point = mInteractionPointList[i];
         point.mUnk2C = point.mCondition.Check();
     }
-    for (unsigned int i = 0; i < mUnkFC.size(); i++) {
-        gs::AttentionPoint& point = mUnkFC[i];
+    for (unsigned int i = 0; i < mAttentionPointList.size(); i++) {
+        gs::AttentionPoint& point = mAttentionPointList[i];
         point.mEnable = CheckConditions(point.mCondition, point.mConditionSub);
     }
-    for (unsigned int i = 0; i < mUnk104.size(); i++) {
-        gs::GimmickPoint& point = mUnk104[i];
+    for (unsigned int i = 0; i < mGimmickList.size(); i++) {
+        gs::GimmickPoint& point = mGimmickList[i];
         point.mUnk7C = CheckConditions(point.mCondition, point.mConditionSub);
     }
 }
 
 void GameScene::fn_803CAED0(HideWall* wall, const gs::HidePointConnectCenter& connect) const {
-    const gs::HidePoint& from = mUnkAC[connect.mFrom];
-    const gs::HidePoint& to = mUnkAC[connect.mTo];
+    const gs::HidePoint& from = mHidePointList[connect.mFrom];
+    const gs::HidePoint& to = mHidePointList[connect.mTo];
     wall->mDirection = (to.mPosition - from.mPosition).GetNormalize();
     wall->mNormal = wall->mDirection.CrossProduct(atn::Vector3(0.0f, 1.0f, 0.0f));
     wall->mStart = from.mPosition;
@@ -2038,8 +2038,8 @@ int GameScene::fn_803CB044(HideWall* wall, const CharaTask* chara, int c, int d)
     d--;
     for (unsigned int i = 0; i < mUnkB4.size(); i++) {
         const gs::HidePointConnectCenter& connect = mUnkB4[i];
-        const gs::HidePoint& from = mUnkAC[connect.mFrom];
-        const gs::HidePoint& to = mUnkAC[connect.mTo];
+        const gs::HidePoint& from = mHidePointList[connect.mFrom];
+        const gs::HidePoint& to = mHidePointList[connect.mTo];
         if (connect.mUnk08 == 0) {
             continue;
         }
@@ -2103,8 +2103,8 @@ int GameScene::fn_803CB474(HideWall* wall, const CharaTask* chara, int a, int b)
         if (connect.mUnk08 == 0 || (connect.mFrom != a && connect.mTo != a) || connect.mFrom == b || connect.mTo == b) {
             continue;
         }
-        const gs::HidePoint& from = mUnkAC[connect.mFrom];
-        const gs::HidePoint& to = mUnkAC[connect.mTo];
+        const gs::HidePoint& from = mHidePointList[connect.mFrom];
+        const gs::HidePoint& to = mHidePointList[connect.mTo];
         atn::Vector3 direction = to.mPosition - from.mPosition;
         direction.Normalize();
         atn::Vector3 normal = direction.CrossProduct(atn::Vector3(0.0f, 1.0f, 0.0f));
@@ -2128,16 +2128,16 @@ int GameScene::fn_803CB618(HideWall* wall, CharaTask* chara) {
                 continue;
             }
             int to = mUnkBC[i].mTo;
-            atn::Vector3 direction = mUnkAC[to].mPosition - chara->mPosition;
-            atn::Vector3 side = mUnkAC[to].mPosition - mUnkAC[no].mPosition;
+            atn::Vector3 direction = mHidePointList[to].mPosition - chara->mPosition;
+            atn::Vector3 side = mHidePointList[to].mPosition - mHidePointList[no].mPosition;
             wall->mDirection = direction;
             wall->mNormal = side.CrossProduct(atn::Vector3(0.0f, 1.0f, 0.0f));
-            wall->mStart = mUnkAC[to].mPosition;
-            wall->mEnd = mUnkAC[to].mPosition;
-            wall->mUnk34 = mUnkAC[to].mUnk14;
+            wall->mStart = mHidePointList[to].mPosition;
+            wall->mEnd = mHidePointList[to].mPosition;
+            wall->mUnk34 = mHidePointList[to].mUnk14;
             wall->mFlags = 0;
-            wall->mFlags |= mUnkAC[to].mUnk18 != 0 ? 1 : 0;
-            wall->mFlags |= mUnkAC[to].mUnk18 != 0 ? 2 : 0;
+            wall->mFlags |= mHidePointList[to].mUnk18 != 0 ? 1 : 0;
+            wall->mFlags |= mHidePointList[to].mUnk18 != 0 ? 2 : 0;
             wall->mStartNo = to + 1;
             return 1;
         }
@@ -2150,9 +2150,9 @@ int GameScene::fn_803CB820(const atn::Vector3& position, const atn::Vector3& dir
     atn::ColliEntry entry;
     atn::Vector3 front = direction;
     front.Normalize();
-    for (unsigned int i = 0; i < mUnkCC.size(); i++) {
-        const gs::InteractionPoint& from = mUnkC4[mUnkCC[i].mFrom];
-        const gs::InteractionPoint& to = mUnkC4[mUnkCC[i].mTo];
+    for (unsigned int i = 0; i < mInteractionConnectionList.size(); i++) {
+        const gs::InteractionPoint& from = mInteractionPointList[mInteractionConnectionList[i].mFrom];
+        const gs::InteractionPoint& to = mInteractionPointList[mInteractionConnectionList[i].mTo];
         if (from.mUnk2C == 0) {
             continue;
         }
@@ -2322,13 +2322,13 @@ int GameScene::fn_803CC198(const atn::Vector3& position, const atn::Vector3& dir
 int GameScene::fn_803CC1A4(const atn::Vector3& position, const atn::Vector3& direction, float radius, float dot) const {
     for (unsigned int i = 0; i < mUnkB4.size(); i++) {
         const gs::HidePointConnectCenter& connect = mUnkB4[i];
-        if (connect.mUnk08 == 0 || mUnkAC[connect.mFrom].mUnk14 != 1 ||
+        if (connect.mUnk08 == 0 || mHidePointList[connect.mFrom].mUnk14 != 1 ||
             (connect.mCenter - position).GetSquareLength() > 10000.0f) {
             continue;
         }
         atn::ColliSegment segment;
-        segment.mStart = mUnkAC[connect.mFrom].mPosition;
-        segment.mEnd = mUnkAC[connect.mTo].mPosition;
+        segment.mStart = mHidePointList[connect.mFrom].mPosition;
+        segment.mEnd = mHidePointList[connect.mTo].mPosition;
         atn::Vector3 normal = segment.mEnd - segment.mStart;
         normal.Normalize();
         normal = normal.CrossProduct(atn::Vector3(0.0f, 1.0f, 0.0f));
@@ -2348,13 +2348,13 @@ int GameScene::fn_803CC3BC(const atn::Vector3& position, const atn::Vector3& dir
     float radius = chara->mUnk614.mRadius;
     for (unsigned int i = 0; i < mUnkB4.size(); i++) {
         const gs::HidePointConnectCenter& connect = mUnkB4[i];
-        if (connect.mUnk08 == 0 || mUnkAC[connect.mFrom].mUnk14 != 0 ||
+        if (connect.mUnk08 == 0 || mHidePointList[connect.mFrom].mUnk14 != 0 ||
             (connect.mCenter - position).GetSquareLength() > 10000.0f) {
             continue;
         }
         atn::ColliSegment segment;
-        segment.mStart = mUnkAC[connect.mFrom].mPosition;
-        segment.mEnd = mUnkAC[connect.mTo].mPosition;
+        segment.mStart = mHidePointList[connect.mFrom].mPosition;
+        segment.mEnd = mHidePointList[connect.mTo].mPosition;
         atn::Vector3 normal = segment.mEnd - segment.mStart;
         normal.Normalize();
         normal = normal.CrossProduct(atn::Vector3(0.0f, 1.0f, 0.0f));
@@ -2371,21 +2371,21 @@ int GameScene::fn_803CC3BC(const atn::Vector3& position, const atn::Vector3& dir
 
 int GameScene::fn_803CC5E4(int type, int id) const {
     if (type == 1) {
-        for (int i = 0; i < (int)mUnk80.size(); i++) {
-            if (id == mUnk80[i].mId) {
-                return mUnk80[i].mCharaId;
+        for (int i = 0; i < (int)mNpcSetPointList.size(); i++) {
+            if (id == mNpcSetPointList[i].mId) {
+                return mNpcSetPointList[i].mCharaId;
             }
         }
     } else if (type == 2) {
-        for (int i = 0; i < (int)mUnk88.size(); i++) {
-            if (id == mUnk88[i].mId) {
-                return mUnk88[i].mCharaId;
+        for (int i = 0; i < (int)mEnemySetPointList.size(); i++) {
+            if (id == mEnemySetPointList[i].mId) {
+                return mEnemySetPointList[i].mCharaId;
             }
         }
     } else if (type == 3) {
-        for (int i = 0; i < (int)mUnk90.size(); i++) {
-            if (id == mUnk90[i].mId) {
-                return mUnk90[i].mCharaId;
+        for (int i = 0; i < (int)mFriendSetPointList.size(); i++) {
+            if (id == mFriendSetPointList[i].mId) {
+                return mFriendSetPointList[i].mCharaId;
             }
         }
     }
@@ -2400,17 +2400,17 @@ const GameMessage* GameScene::GetMessage(int id) {
 }
 
 gs::ConstrainModel* GameScene::fn_803CC6D0(int id) {
-    for (unsigned int i = 0; i < mUnkDC.size(); i++) {
-        if (id == mUnkDC[i].mId) {
-            return &mUnkDC[i];
+    for (unsigned int i = 0; i < mConstrainModelList.size(); i++) {
+        if (id == mConstrainModelList[i].mId) {
+            return &mConstrainModelList[i];
         }
     }
     return 0;
 }
 
 void GameScene::fn_803CC718(const atn::Task* chara, int a) {
-    for (unsigned int i = 0; i < mUnkDC.size(); i++) {
-        gs::ConstrainModel& model = mUnkDC[i];
+    for (unsigned int i = 0; i < mConstrainModelList.size(); i++) {
+        gs::ConstrainModel& model = mConstrainModelList[i];
         if (model.mTask == chara) {
             model.mVisible = a;
         }
@@ -2418,7 +2418,7 @@ void GameScene::fn_803CC718(const atn::Task* chara, int a) {
 }
 
 atn::Vector3 GameScene::fn_803CC754(int index) const {
-    return mUnk80[index].mPosition;
+    return mNpcSetPointList[index].mPosition;
 }
 
 void GameScene::fn_803CC774(const CharaTask* chara) {
@@ -2498,9 +2498,9 @@ int GameScene::fn_803CCA84(const CharaTask* chara, atn::Vector3* position, atn::
     }
     switch (chara->mType) {
         case 1:
-            for (unsigned int i = 0; i < mUnk80.size(); i++) {
-                const gs::NpcSetPoint& point = mUnk80[i];
-                if (point.mId == chara->mUnk58) {
+            for (unsigned int i = 0; i < mNpcSetPointList.size(); i++) {
+                const gs::NpcSetPoint& point = mNpcSetPointList[i];
+                if (point.mId == chara->mScriptID) {
                     if (position != 0) {
                         *position = point.mPosition;
                     }
@@ -2512,9 +2512,9 @@ int GameScene::fn_803CCA84(const CharaTask* chara, atn::Vector3* position, atn::
             }
             break;
         case 2:
-            for (unsigned int i = 0; i < mUnk88.size(); i++) {
-                const gs::NpcSetPoint& point = mUnk88[i];
-                if (point.mId == chara->mUnk58) {
+            for (unsigned int i = 0; i < mEnemySetPointList.size(); i++) {
+                const gs::NpcSetPoint& point = mEnemySetPointList[i];
+                if (point.mId == chara->mScriptID) {
                     if (position != 0) {
                         *position = point.mPosition;
                     }
@@ -2526,9 +2526,9 @@ int GameScene::fn_803CCA84(const CharaTask* chara, atn::Vector3* position, atn::
             }
             break;
         case 3:
-            for (unsigned int i = 0; i < mUnk90.size(); i++) {
-                const gs::NpcSetPoint& point = mUnk90[i];
-                if (point.mId == chara->mUnk58) {
+            for (unsigned int i = 0; i < mFriendSetPointList.size(); i++) {
+                const gs::NpcSetPoint& point = mFriendSetPointList[i];
+                if (point.mId == chara->mScriptID) {
                     if (position != 0) {
                         *position = point.mPosition;
                     }

@@ -59,7 +59,7 @@ private:
     int mUnk4F0;                     // +0x4F0
     int mUnk4F4;                     // +0x4F4
     int mUnk4F8;                     // +0x4F8
-    int mUnk4FC;                     // +0x4FC
+    int mResetParam;                 // +0x4FC
     atn::EfpFile mUnk500;            // +0x500
     atn::EfpFile mUnk50C;            // +0x50C
     atn::SoundHandle mUnk518;        // +0x518

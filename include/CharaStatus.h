@@ -74,15 +74,15 @@ struct SP {
 };
 
 struct BuffSP {
-    BuffSP() : mUnk00(0), mUnk04(0), mUnk08(0), mUnk0C(-1), mUnk10(0) {}
+    BuffSP() : mUnk00(0), mUnk04(0), mUnk08(0), mCount(-1), mUnk10(0) {}
     // Inlined in 0x8010C00C.
     BuffSP(const SP* sp, unsigned int a, const CharaTask* owner, int b, int c)
-        : mUnk00(sp), mUnk04(a), mUnk08(owner), mUnk0C(b), mUnk10(c) {}
+        : mUnk00(sp), mUnk04(a), mUnk08(owner), mCount(b), mUnk10(c) {}
 
     const SP* mUnk00;          // +0x00
     unsigned int mUnk04;       // +0x04
     const CharaTask* mUnk08;   // +0x08, 0x8013407C removes the entries of the owner itself
-    int mUnk0C;                // +0x0C, initially -1
+    int mCount;                // +0x0C, initially -1
     int mUnk10;  // +0x10
 };
 
@@ -112,7 +112,7 @@ public:
     int GetUnk0C_800() const { return (mUnk0C >> 11) & 1; }  // 0x80151188
 
     // Inlined four times in 0x800E62AC. The name is descriptive.
-    float GetUnk08Rate() const { return mUnkE8.mUnk88 > 0 ? mUnk08 / mUnkE8.mUnk88 : 0.0f; }
+    float GetUnk08Rate() const { return mUnkE8.mUnk88 > 0 ? mMP / mUnkE8.mUnk88 : 0.0f; }
     // Weak functions in the game, names unknown: is one of two conditions set.
     bool fn_80267B30() const { return (mUnk0C & 0x80000) == 0x80000 || (mUnk0C & 0x1000000) == 0x1000000; }  // 0x80267B30
     bool fn_80316F74() const { return (mUnk0C & 8) == 8 || (mUnk0C & 0x200) == 0x200; }                      // 0x80316F74
@@ -124,7 +124,7 @@ public:
     // Some enemies divide (float)mHP by the maximum, others plain mHP. The cast changes no value; it is inferred from the
     // registers of those functions (0x8025E930).
     float mHP;                 // +0x04, debug label "HP"
-    float mUnk08;              // +0x08
+    float mMP;                 // +0x08
     unsigned int mUnk0C;       // +0x0C, condition flags
     unsigned int mUnk10;       // +0x10, bit flags
     unsigned int mUnk14;       // +0x14
@@ -136,7 +136,7 @@ public:
     CharaParamBase mUnkE8;     // +0xE8, starts as a copy of mUnk28, then has modifiers applied
     CharaGrowth mGrowth;       // +0x1A8
     int mUnk224;               // +0x224
-    float mUnk228;             // +0x228
+    float mTension;            // +0x228
     int mUnk22C;               // +0x22C, no typed access seen
     unsigned char mUnk230;     // +0x230, 4 bits, set by 0x80134774
     unsigned char mUnk231;     // +0x231, copied with the class at 0x8028D5C8, like the next one
@@ -185,7 +185,7 @@ public:
     }
     float GetUnk2F8() const { return mUnk2F8; }  // inlined in 0x803E0E10
     bool HasUnk2F4() const { return GetUnk2F4() > 0.0f; }  // inlined at 0x801A5D3C
-    void AddTension(float rate);     // 0x8012F034, adds to mUnk228
+    void AddTension(float rate);     // 0x8012F034, adds to mTension
     void CalcNakedParam();           // 0x8012B3E8, mUnk28 from the level
     void CalcBaseParam();            // 0x8012B988, mUnkE8 from mUnk28 and the equipment
     void ResetHpMp();                // 0x8012D8B8, also clears the conditions
@@ -210,9 +210,9 @@ public:
     void fn_8012E244(const db::SkillBase* skill);
     bool fn_8012E534() const;        // condition 0x1000
     void fn_8012E540();              // one frame: HP and MP, timers of the conditions and the buffs
-    void fn_8012F188(float rate);    // adds to mUnk42C
-    float GetUnk42C() const { return mUnk42C; }  // inlined in 0x80149A30
-    int fn_8012F3D8() const;         // stage of mUnk42C, 0 to 3
+    void fn_8012F188(float rate);    // adds to mExplosion
+    float GetUnk42C() const { return mExplosion; }  // inlined in 0x80149A30
+    int fn_8012F3D8() const;         // stage of mExplosion, 0 to 3
     void SetConditionWithTime(unsigned int condition, int time, int a);  // 0x80133130, name descriptive
     int fn_801333A4(unsigned int condition) const;  // mUnk24C of the condition, -1 if there is none
     void fn_801333E4();              // keeps HP and MP between 0 and the maximum
@@ -283,8 +283,8 @@ public:
     atn::static_vector<db::wp::BuffSP, 8> mUnk380;  // +0x380
     int mUnk424;                                 // +0x424
     float mUnk428;                               // +0x428
-    float mUnk42C;                               // +0x42C
-    int mUnk430;                                 // +0x430
+    float mExplosion;                            // +0x42C
+    int mHateAttLv;                              // +0x430
     float mUnk434;                               // +0x434
     float mUnk438;                               // +0x438
 };

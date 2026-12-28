@@ -194,7 +194,7 @@ int ActionCameraMode::vfunc1(Action* action, int mode) {
 int ActionCameraMode::vfunc0(Action* action) {
     Sequence* sequence = action->GetSequence();
     Section* section = action->GetSection();
-    float frame = sequence->mUnk198;
+    float frame = sequence->mFrame;
     int start = action->mStartFrame;
     int type = action->GetParamInt(0);
     int length;
@@ -257,7 +257,7 @@ int ActionCameraSetting::vfunc1(Action* action, int mode) {
 int ActionCameraSetting::vfunc0(Action* action) {
     Section* section = action->GetSection();
     Sequence* sequence = action->GetSequence();
-    float frame = sequence->mUnk198;
+    float frame = sequence->mFrame;
     float remaining = action->mStartFrame + action->mFadeIn - frame;
     float rate;
     if (remaining > 0.0f) {
@@ -364,9 +364,9 @@ int ActionCameraEffect::vfunc1(Action* action, int mode) {
         }
         case 5: {
             atn::RenderConfig::Rain param;
-            param.mUnk00 = action->GetParam(1)->GetInt();
-            param.mUnk0C = action->GetParamFloat(2);
-            param.mUnk08 = action->GetParamFloat(3);
+            param.mEnabled = action->GetParam(1)->GetInt();
+            param.mRate = action->GetParamFloat(2);
+            param.mWarp = action->GetParamFloat(3);
             atn::RenderConfig::instance_->mRain = param;
             break;
         }
@@ -408,7 +408,7 @@ int ActionCameraEffect::vfunc1(Action* action, int mode) {
             unsigned int color = action->GetParam(1)->GetInt();
             Manager::s_Instance->fn_8047F8A4(-1.0f);
             Manager::s_Instance->fn_8047F850(action->mFadeIn, color & 0x00FFFFFF, color | 0xFF000000);
-            if (action->GetSequence()->mUnk190 == 5406 && action->mFadeIn > 0 && atn::SoundManager::instance_ != 0) {
+            if (action->GetSequence()->mId == 5406 && action->mFadeIn > 0 && atn::SoundManager::instance_ != 0) {
                 atn::SoundManager::instance_->SetPauseAll(1, 4, action->mFadeIn - 30);
             }
             break;
@@ -435,12 +435,12 @@ int ActionCameraEffect::vfunc1(Action* action, int mode) {
         }
         case 7: {
             Sequence* sequence = action->GetSequence();
-            if (sequence == 0 || (sequence->mUnk190 != 3207 &&
-                                  (sequence->mUnk190 != 4021 || sequence->GetCurrentCut() == 0 ||
+            if (sequence == 0 || (sequence->mId != 3207 &&
+                                  (sequence->mId != 4021 || sequence->GetCurrentCut() == 0 ||
                                    sequence->GetCurrentCut()->mUnk0C != 14))) {
                 Manager::s_Instance->fn_8047F8A4(-100.0f);
             }
-            if (action->GetSequence()->mUnk190 == 5406 && action->mFadeIn > 0 && atn::SoundManager::instance_ != 0) {
+            if (action->GetSequence()->mId == 5406 && action->mFadeIn > 0 && atn::SoundManager::instance_ != 0) {
                 atn::SoundManager::instance_->StopAll(0, 0);
             }
             break;
@@ -453,7 +453,7 @@ int ActionCameraEffect::vfunc1(Action* action, int mode) {
 
 int ActionCameraEffect::vfunc0(Action* action) {
     Sequence* sequence = action->GetSequence();
-    float frame = sequence->mUnk198;
+    float frame = sequence->mFrame;
     int fadeIn = action->GetFadeIn();
     int fadeOut = action->GetFadeOut();
     int start = action->GetStartFrame();
@@ -465,10 +465,10 @@ int ActionCameraEffect::vfunc0(Action* action) {
         blur.mUnk00 = action->GetParamInt(1);
         float remaining = start + fadeIn - frame;
         float rate = remaining > 0.0f ? 1.0f - remaining / fadeIn : 1.0f;
-        blur.mUnk0C = action->GetParamFloat(2);
-        blur.mUnk10 = action->GetParamFloat(3);
-        blur.mUnk0C = rate * (blur.mUnk0C - last.mUnk0C) + last.mUnk0C;
-        blur.mUnk10 = rate * (blur.mUnk10 - last.mUnk10) + last.mUnk10;
+        blur.mScale = action->GetParamFloat(2);
+        blur.mShift = action->GetParamFloat(3);
+        blur.mScale = rate * (blur.mScale - last.mScale) + last.mScale;
+        blur.mShift = rate * (blur.mShift - last.mShift) + last.mShift;
         atn::RenderConfig::instance_->SetMotionBlur(blur);
         break;
     }
@@ -554,14 +554,14 @@ int ActionCameraMotion::vfunc1(Action* action, int mode) {
         int param4 = action->GetParamInt(4);
         atn::XSCAObject* motion = sequence->mCameras.Find(id)->GetXsca();
         Manager::s_Instance->mCameras[section->mUnk10].SetMotion(motion, param1, param2, param3, param4);
-        float frame = sequence->mUnk198;
+        float frame = sequence->mFrame;
         Manager::s_Instance->mCameras[section->mUnk10].SetMotionFade(action->mFadeIn + (action->mStartFrame - frame));
         break;
     }
     case MODE_FADE_OUT: {
         Section* section = action->GetSection();
         Sequence* sequence = action->GetSequence();
-        float frame = sequence->mUnk198;
+        float frame = sequence->mFrame;
         float frames = action->mFadeIn + (action->mEndFrame - action->mFadeOut - frame);
         Manager::s_Instance->mCameras[section->mUnk10].SetMotionFade(-frames);
         break;

@@ -145,7 +145,7 @@ bool Em206EggMonster::Query() {
         mUnk164C.SetFlags(3);
         mUnk164C.ClearFlags(0x80000000);
         UpdateParts();
-        mPointMove.mUnkA0 = 1;
+        mPointMove.mMovePointType = 1;
         mUnk56C = 0.03f;
         return true;
     }
@@ -716,7 +716,7 @@ void Em206EggMonster::fn_802C3EDC() {
         }
     } else if (mUnk1594 == 2) {
         SetControlMode(3);
-        mPointMove.mUnkA0 = 0;
+        mPointMove.mMovePointType = 0;
         fn_8016F824(172, 0);
     } else {
         SetControlMode(3);

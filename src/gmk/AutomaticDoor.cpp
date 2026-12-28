@@ -35,10 +35,10 @@ AutomaticDoor::AutomaticDoor(atn::Task* parent, int id, int no)
       mUnk5DC(0),
       mUnk5E0(0),
       mUnk5E4(0),
-      mUnk5EC(0),
+      mKnobOffset(0),
       mUnk5F0(0),
       mUnk5F4(-1),
-      mUnk608(0),
+      mColliImediate(0),
       mUnk60C(0),
       mUnk6D0(0) {
     for (int i = 0; i < 3; i++) {
@@ -57,11 +57,11 @@ AutomaticDoor::~AutomaticDoor() {
 bool AutomaticDoor::Query() {
     if (CheckCommonState() == 0) {
         ApplyLightMap(&mModel);
-        if (mUnk6A0.IsValid()) {
+        if (mProjectEffect.IsValid()) {
             mModel.fn_801368A8();
         }
-        if (mUnk6D4.size() != 0 && mModel.mUnk0B0 < 0) {
-            mModel.fn_80095D44(mModel.GetNodeNoByName(mUnk6D4.c_str(), 0), -1);
+        if (mBoundCenterNode.size() != 0 && mModel.mUnk0B0 < 0) {
+            mModel.fn_80095D44(mModel.GetNodeNoByName(mBoundCenterNode.c_str(), 0), -1);
         }
         return true;
     }
@@ -74,18 +74,18 @@ void AutomaticDoor::Slot8() {
         Update(*GetCurrentModel(), 1);
     }
     mColli.SetMatrix(mModel.GetMatrix());
-    mUnk54C.SetMatrix(mModel.GetMatrix());
+    mCollisionAfter.SetMatrix(mModel.GetMatrix());
     mColli.SetFlag(1, mUnk5DC);
-    mUnk54C.ClearFlags(1);
-    if (mUnk58 == 0) {
+    mCollisionAfter.ClearFlags(1);
+    if (mLocData == 0) {
         mState = 1;
         ScriptParam param(1);
         ScriptTrigger(&param);
-    } else if (mUnk58 == 1) {
+    } else if (mLocData == 1) {
         mState = 3;
         ScriptParam param(3);
         ScriptTrigger(&param);
-    } else if (mUnk58 == 2) {
+    } else if (mLocData == 2) {
         mState = 4;
         ScriptParam param(4);
         ScriptTrigger(&param);
@@ -115,7 +115,7 @@ void AutomaticDoor::LoopExecute() {
         Update(*GetCurrentModel(), 1);
     }
     mColli.SetMatrix(mModel.GetMatrix());
-    mUnk54C.SetMatrix(mModel.GetMatrix());
+    mCollisionAfter.SetMatrix(mModel.GetMatrix());
     if (mUnk5E4 != 0 && GetCurrentModel() != 0) {
         UpdateMotion(GetCurrentModel());
     }
@@ -123,11 +123,11 @@ void AutomaticDoor::LoopExecute() {
     if (mUnk60C != 0) {
         if (mState == 1) {
             mColli.SetFlags(1);
-            mUnk54C.ClearFlags(1);
+            mCollisionAfter.ClearFlags(1);
             mUnk5E8 = 0;
         } else {
             mColli.ClearFlags(1);
-            mUnk54C.SetFlags(1);
+            mCollisionAfter.SetFlags(1);
             mUnk5E8 = 1;
         }
     } else if (mState == 1) {
@@ -139,9 +139,9 @@ void AutomaticDoor::LoopExecute() {
                 mUnk5E8 = 0;
             }
             if (mModel.GetMotionFrame(0) < mModel.GetMotionEndFrame(0) - mUnk5D8) {
-                mUnk54C.SetFlag(1, mUnk5E0);
+                mCollisionAfter.SetFlag(1, mUnk5E0);
             } else {
-                mUnk54C.ClearFlags(1);
+                mCollisionAfter.ClearFlags(1);
             }
         } else {
             if (mModel.GetMotionFrame(0) < mUnk5D4) {
@@ -151,9 +151,9 @@ void AutomaticDoor::LoopExecute() {
                 mColli.ClearFlags(1);
             }
             if (mModel.GetMotionFrame(0) < mUnk5D8) {
-                mUnk54C.ClearFlags(1);
+                mCollisionAfter.ClearFlags(1);
             } else {
-                mUnk54C.SetFlag(1, mUnk5E0);
+                mCollisionAfter.SetFlag(1, mUnk5E0);
             }
         }
     } else if (mState == 3) {
@@ -164,9 +164,9 @@ void AutomaticDoor::LoopExecute() {
             mUnk5E8 = 1;
         }
         if (mModel.GetMotionFrame(0) < mUnk5D8) {
-            mUnk54C.ClearFlags(1);
+            mCollisionAfter.ClearFlags(1);
         } else {
-            mUnk54C.SetFlag(1, mUnk5E0);
+            mCollisionAfter.SetFlag(1, mUnk5E0);
         }
     }
     if (mUnk5F0 != 0 && mUnk5F4 != -1) {
@@ -248,7 +248,7 @@ void AutomaticDoor::fn_803F53E0() {
         camera.CalcMatrix();
         atn::ModelBase::Unk208 proj;
         proj.mCamera = camera;
-        proj.mUnk04 = &mUnk6A0;
+        proj.mUnk04 = &mProjectEffect;
         proj.mUnk00 = 3;
         mModel.fn_80095F10(proj);
     } else {
@@ -257,7 +257,7 @@ void AutomaticDoor::fn_803F53E0() {
 }
 
 void AutomaticDoor::Draw() {
-    if (Config::instance_->mUnk018 != 0) {
+    if (Config::instance_->mDrawMap != 0) {
         if (GetCurrentModel() != 0) {
             DrawModel(GetCurrentModel());
         }
@@ -268,10 +268,10 @@ bool AutomaticDoor::Slot5() {
     if (mModel.IsLoading() != 0) {
         return true;
     }
-    if (mColli.IsLoading() != 0 || mUnk54C.IsLoading() != 0) {
+    if (mColli.IsLoading() != 0 || mCollisionAfter.IsLoading() != 0) {
         return true;
     }
-    if (mUnk6A0.IsLoading() != 0) {
+    if (mProjectEffect.IsLoading() != 0) {
         return true;
     }
     for (int i = 0; i < 3; i++) {
@@ -305,7 +305,7 @@ void AutomaticDoor::Slot6() {
             mUnk5DC = 1;
         } else if (strcmp(cell, "COLLISION_AFTER") == 0) {
             mUnk5D8 = atn::atof(csv.GetNextCell());
-            mUnk54C.LoadRequest(csv.GetNextCell());
+            mCollisionAfter.LoadRequest(csv.GetNextCell());
             mUnk5E0 = 1;
         } else if (strncmp(cell, "PARAM_CLOSE", strlen("PARAM_CLOSE")) == 0) {
             cell += strlen("PARAM_CLOSE");
@@ -347,12 +347,12 @@ void AutomaticDoor::Slot6() {
                 }
             }
         } else if (strcmp(cell, "COLLI_IMEDIATE") == 0) {
-            mUnk608 = atn::atoi(csv.GetNextCell());
+            mColliImediate = atn::atoi(csv.GetNextCell());
         } else if (strcmp(cell, "PROJECT_EFFECT") == 0) {
-            mUnk6A0.LoadRequest(csv.GetNextCell());
+            mProjectEffect.LoadRequest(csv.GetNextCell());
             mUnk6D0 = 1;
         } else if (strcmp(cell, "BOUND_CENTER_NODE") == 0) {
-            mUnk6D4 = csv.GetNextCell();
+            mBoundCenterNode = csv.GetNextCell();
         }
     } while (csv.NextLine());
 }
@@ -372,7 +372,7 @@ void AutomaticDoor::Slot7() {
             mUnk604 = atn::atof(csv.GetNextCell());
             mUnk5F4 = mModel.GetNodeNoByName(csv.GetNextCell(), 0);
         } else if (strcmp(cell, "KNOB_OFFSET") == 0) {
-            mUnk5EC = atoi(csv.GetNextCell());
+            mKnobOffset = atoi(csv.GetNextCell());
         }
     } while (csv.NextLine());
 }
@@ -392,7 +392,7 @@ int AutomaticDoor::ScriptTrigger(ScriptParam* param) {
         }
         break;
     case 3:
-        mUnk60C = mUnk608 == param->mState;
+        mUnk60C = mColliImediate == param->mState;
         if (mState == 3) {
             fn_803F6448(1, 1, 1, 1.0f, 0.0f);
         } else if (mState == 4) {
@@ -402,7 +402,7 @@ int AutomaticDoor::ScriptTrigger(ScriptParam* param) {
         }
         break;
     case 4:
-        mUnk60C = mUnk608 == param->mState;
+        mUnk60C = mColliImediate == param->mState;
         if (mState == 3) {
             fn_803F6448(1, 2, 0, 1.0f, 0.0f);
         } else if (mState == 4) {
@@ -541,7 +541,7 @@ int AutomaticDoor::Slot23(int arg) {
     case 0:
         return mUnk5E8;
     case 9:
-        return mUnk5EC;
+        return mKnobOffset;
     }
     return 0;
 }

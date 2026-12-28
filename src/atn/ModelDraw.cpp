@@ -250,7 +250,7 @@ static inline void SetSceneColors(const Material* material, const Scene* scene, 
         GXColor white = {0xFF, 0xFF, 0xFF, 0xFF};
         GXSetTevKColor(GX_KCOLOR1, white);
     }
-    GXSetTevKColor(GX_KCOLOR2, scene->mUnk01C);
+    GXSetTevKColor(GX_KCOLOR2, scene->mLightSurround);
     GXSetChanAmbColor(GX_COLOR0A0, ambColor);
     if (material->mLighting != 0) {
         GraphicsDevice* device = GraphicsDevice::instance_;
@@ -448,12 +448,12 @@ void fn_8009CC28(const MeshChunk* mesh, const Material* material, const Shader* 
 
     RenderManager::instance_->fn_800C08B0();
     Color color = RenderConfig::instance_->mShadow.mColor;
-    int kind = RenderConfig::instance_->mShadow.mUnk04;
+    int kind = RenderConfig::instance_->mShadow.mMode;
     if (RenderManager::instance_->mScene->mUnk234) {
         color = RenderManager::instance_->mScene->mShadow.mColor;
-        kind = RenderManager::instance_->mScene->mShadow.mUnk04;
+        kind = RenderManager::instance_->mScene->mShadow.mMode;
     }
-    float end = RenderConfig::instance_->mShadow.mUnk08;
+    float end = RenderConfig::instance_->mShadow.mCullDistance;
     float start = end * sFadeStart;
     float rate = 0.0f;
     if (distance > start) {
@@ -575,9 +575,9 @@ void fn_8009D1A4(const Material* material) {
     int anisotropy = RenderConfig::instance_->mTexAnisotropy;
     int edgeLod = 0;
     if (anisotropy != 0) {
-        edgeLod = RenderConfig::instance_->mTexEdgeLod;
+        edgeLod = RenderConfig::instance_->mTexEdgeFilter;
     }
-    float lodBias = RenderConfig::instance_->mTexLodBias;
+    float lodBias = RenderConfig::instance_->mTexMipBias;
     int maxLod = texture->GetNumMipLevels() - 1;
     GXInitTexObjLOD(&texture->mTexObj, GX_LIN_MIP_LIN, GX_LINEAR, 0.0f, maxLod, lodBias, GX_FALSE, edgeLod,
                     (GXAnisotropy)anisotropy);
@@ -627,10 +627,10 @@ void ModelDraw::fn_8009D58C(const NodeChunk* node, const NodeChunk::Mesh* nodeMe
                 flags |= 2;
             }
         }
-        if (config->mUnk134) {
+        if (config->mNoDepth) {
             flags &= ~2;
         }
-    } else if (TestAttribute(ModelBase::ATTRIBUTE_100) && config->mUnk144) {
+    } else if (TestAttribute(ModelBase::ATTRIBUTE_100) && config->mEnableCoverage) {
         flags |= 4;
     }
     if (config->mCloudsEnabled) {
@@ -671,7 +671,7 @@ void ModelDraw::fn_8009D58C(const NodeChunk* node, const NodeChunk::Mesh* nodeMe
         element.mLight = mUnk5C != 0 ? mUnk5C : mScene->fn_800C258C(mSphere);
     }
     if (RenderManager::instance_->HasQueue() &&
-        (RenderConfig::instance_->mUnk398 || RenderManager::instance_->mKind == 8)) {
+        (RenderConfig::instance_->mDeferred || RenderManager::instance_->mKind == 8)) {
         RenderManager::instance_->AddElement(element);
     } else if (priority > 0) {
         RenderManager::instance_->AddElement(element);

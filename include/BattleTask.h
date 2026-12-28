@@ -108,7 +108,7 @@ public:
         short* mUnk6D0;                // +0x6D0, mUnk6D8 elements, 0
         short* mUnk6D4;                // +0x6D4, mUnk6D8 elements, -1
         int mUnk6D8;                   // +0x6D8, 5 in the story, 10 in multiplayer
-        int mUnk6DC;                   // +0x6DC
+        int mTimer;                    // +0x6DC
         int mUnk6E0;                   // +0x6E0
         float mUnk6E4[CHARA_MAX];      // +0x6E4
         int mUnk804;                   // +0x804
@@ -507,8 +507,8 @@ public:
     atn::EfpFile mUnk365DC;                                // +0x365DC, ef_cm008
     atn::EfpFile mUnk365E8[7];                             // +0x365E8
     atn::EfpFile mUnk3663C[31];                            // +0x3663C
-    int mUnk367B0;                                         // +0x367B0, 2; GameTask +0x5618 or +0x561C (0x803748E0)
-    int mUnk367B4;                                         // +0x367B4
+    int mDrawHateArrow;                                    // +0x367B0, 2; GameTask +0x5618 or +0x561C (0x803748E0)
+    int mDrawHateNumber;                                   // +0x367B4
     boost::array<HateLine, CHARA_MAX> mHateLine;          // +0x367B8
     HateLineEff mUnk38978;                                 // +0x38978, 01a and 01b
     HateLineEff mUnk38990;                                 // +0x38990, 03a and 03b
@@ -518,26 +518,26 @@ public:
     atn::EffFile mUnk389F4;                                // +0x389F4, ef_ui001; also the key of its effect (0x8010743C)
     int mUnk38A00;                                         // +0x38A00
     float mMorale;                                         // +0x38A04, 0 to mMoraleMax
-    int mUnk38A08;                                         // +0x38A08
+    int mMoraleDebugMode;                                  // +0x38A08
     float mMoraleMax;                                      // +0x38A0C, 120
-    float mUnk38A10;                                       // +0x38A10, 0.333
-    float mUnk38A14;                                       // +0x38A14, 80
-    float mUnk38A18;                                       // +0x38A18
-    float mUnk38A1C;                                       // +0x38A1C, 80
-    float mUnk38A20;                                       // +0x38A20, 20
-    float mUnk38A24;                                       // +0x38A24, 10
-    float mUnk38A28;                                       // +0x38A28, added to mMorale by 0x8010AB34
-    float mUnk38A2C;                                       // +0x38A2C, added to mMorale by 0x8010AB94
-    float mUnk38A30;                                       // +0x38A30, "WaitMin"
-    float mUnk38A34;                                       // +0x38A34, "WaitMax"
-    float mUnk38A38;                                       // +0x38A38, 1.5
-    float mUnk38A3C;                                       // +0x38A3C, 1
-    float mUnk38A40;                                       // +0x38A40, 1
-    float mUnk38A44;                                       // +0x38A44, 0.006
-    float mUnk38A48;                                       // +0x38A48, 0.01
-    float mUnk38A4C;                                       // +0x38A4C, 0.05
-    float mUnk38A50;                                       // +0x38A50, 0.012
-    float mUnk38A54;                                       // +0x38A54, 0.005
+    float mMoraleDownSpeed;                                // +0x38A10, 0.333
+    float mMoraleSwordAttack;                              // +0x38A14, 80
+    float mMoraleCrossbowAttack;                           // +0x38A18
+    float mMoraleMagicAttack;                              // +0x38A1C, 80
+    float mMoraleDefeat;                                   // +0x38A20, 20
+    float mMoraleDamage;                                   // +0x38A24, 10
+    float mMoraleReplay;                                   // +0x38A28, added to mMorale by 0x8010AB34
+    float mMoraleAttractHate;                              // +0x38A2C, added to mMorale by 0x8010AB94
+    float mMoraleWaitMin;                                  // +0x38A30, "WaitMin"
+    float mMoraleWaitMax;                                  // +0x38A34, "WaitMax"
+    float mMoraleHateUpBoost;                              // +0x38A38, 1.5
+    float mMoraleHateDownBoost;                            // +0x38A3C, 1
+    float mMoraleEnemyRatio;                               // +0x38A40, 1
+    float mTensionAttack;                                  // +0x38A44, 0.006
+    float mTensionMagicAttack;                             // +0x38A48, 0.01
+    float mTensionDefeat;                                  // +0x38A4C, 0.05
+    float mTensionDamage;                                  // +0x38A50, 0.012
+    float mTensionBoss;                                    // +0x38A54, 0.005
     atn::MindowsScopePtr mMindows;                         // +0x38A58, folder "Battle"
     AttackInfo mAttackInfo;                                // +0x38A5C
     atn::EfpFile mUnk38AF4;                                // +0x38AF4, ef_sp002a
@@ -579,7 +579,7 @@ public:
     SITUATION_TYPE mSituation;                             // +0x38CCC
     SITUATION_TYPE mPrevSituation;                         // +0x38CD0
     atn::static_deque<AttackLog, 32> mAttackLog;           // +0x38CD4
-    int mUnk391DC;                                         // +0x391DC
+    int mDrawAttackLog;                                    // +0x391DC
     Unk391E0 mUnk391E0[CHARA_MAX];                         // +0x391E0
     atn::Task* mUnk3E2E0;                                  // +0x3E2E0, owner of mUnk3E2E8, if it is a character
     atn::Task* mUnk3E2E4;                                  // +0x3E2E4, owner of mUnk3E2E8, if it is a gimmick
@@ -593,13 +593,13 @@ public:
     atn::Color mUnk3E304;                                  // +0x3E304, 1, 1, 1, 0
     atn::static_vector<Unk3E314, 4> mUnk3E314;             // +0x3E314
     atn::EfpFile mUnk3E348[2][3];                          // +0x3E348, ef_ui018a, b, c, ef_ui008a, b, c
-    int mUnk3E390;                                         // +0x3E390, "DrawPick"
+    int mDrawPick;                                         // +0x3E390, "DrawPick"
     int mUnk3E394;                                         // +0x3E394, the files of 0x800F2C9C are requested
     CharaTask* mUnk3E398;                                  // +0x3E398
     int mUnk3E39C;                                         // +0x3E39C
-    float mUnk3E3A0;                                       // +0x3E3A0, 4
-    float mUnk3E3A4;                                       // +0x3E3A4, 0.1
-    float mUnk3E3A8;                                       // +0x3E3A8, 6
+    float mReticleBlur;                                    // +0x3E3A0, 4
+    float mReticleCenterLerp;                              // +0x3E3A4, 0.1
+    float mReticleCenterOfs;                               // +0x3E3A8, 6
     unsigned char mUnk3E3AC[4];                            // +0x3E3AC, unknown
 };
 

@@ -21,24 +21,24 @@ CharaPathMove* CharaPathMove::SetTask(atn::Task* parent, int id, int no) {
 }
 
 CharaPathMove::CharaPathMove(atn::Task* parent, int id, int no)
-    : GimmickCommon(parent, id, no), mUnkF4(0), mUnkFC(0), mUnk100(0), mUnk104(0.2f), mUnk120(0), mShowPath(0) {
+    : GimmickCommon(parent, id, no), mUnkF4(0), mUnkFC(0), mUnk100(0), mMoveSpeed(0.2f), mUnk120(0), mShowPath(0) {
     mState = 0;
-    mUnk124.clear();
-    mUnk134.clear();
+    mChara.clear();
+    mPathPoint.clear();
 }
 
 CharaPathMove::~CharaPathMove() {
-    for (unsigned int i = 0; i < mUnk124.size(); i++) {
-        delete mUnk124[i];
+    for (unsigned int i = 0; i < mChara.size(); i++) {
+        delete mChara[i];
     }
-    mUnk124.clear();
-    mUnk134.clear();
+    mChara.clear();
+    mPathPoint.clear();
 }
 
 bool CharaPathMove::Query() {
     if (CheckCommonState() == 0) {
-        for (unsigned int i = 0; i < mUnk124.size(); i++) {
-            if (mUnk124[i]->IsLoading()) {
+        for (unsigned int i = 0; i < mChara.size(); i++) {
+            if (mChara[i]->IsLoading()) {
                 return false;
             }
         }
@@ -48,19 +48,19 @@ bool CharaPathMove::Query() {
 }
 
 inline void CharaPathMove::UpdateCharas(int arg) {
-    if (mUnk120 < (int)mUnk124.size() && mUnk124[mUnk120]->mUnk04 == 0) {
+    if (mUnk120 < (int)mChara.size() && mChara[mUnk120]->mUnk04 == 0) {
         mUnk100--;
         if (mUnk100 < 0) {
-            mUnk124[mUnk120]->fn_8043E770();
+            mChara[mUnk120]->fn_8043E770();
             mUnk100 = mUnkFC + rand() % 15;
             mUnk120++;
-            if ((int)mUnk124.size() <= mUnk120) {
+            if ((int)mChara.size() <= mUnk120) {
                 mUnk120 = 0;
             }
         }
     }
-    for (unsigned int i = 0; i < mUnk124.size(); i++) {
-        mUnk124[i]->fn_8043EA64(arg);
+    for (unsigned int i = 0; i < mChara.size(); i++) {
+        mChara[i]->fn_8043EA64(arg);
     }
 }
 
@@ -86,13 +86,13 @@ void CharaPathMove::LoopExecute() {
 
 void CharaPathMove::Draw() {
     if (mVisible != 0) {
-        if (Config::instance_->mUnk074 != 0) {
+        if (Config::instance_->mDrawGimmickName != 0) {
             fn_803EDCF4();
         }
         if (mShowPath != 0) {
-            for (unsigned int i = 0; i < mUnk134.size(); i++) {
+            for (unsigned int i = 0; i < mPathPoint.size(); i++) {
                 atn::DrawHelper::instance_->fn_80063200(
-                    mUnk134[i].x, mUnk134[i].y + 0.2f, mUnk134[i].z,
+                    mPathPoint[i].x, mPathPoint[i].y + 0.2f, mPathPoint[i].z,
                     0.0f, 10.0f, 12, 0xFF0000FF);
             }
         }
@@ -105,8 +105,8 @@ bool CharaPathMove::Slot5() {
 
 void CharaPathMove::Slot6() {
     mPath.Clear();
-    mUnk134.clear();
-    mUnk114.clear();
+    mPathPoint.clear();
+    mUpperMotion.clear();
     atn::Vector3 point;
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     do {
@@ -121,21 +121,21 @@ void CharaPathMove::Slot6() {
                 Unk124* entry = new (MEMORY_TAG_12, "", "", 0) Unk124(this);
                 entry->mChara = GmkChara::SetTask(this, name);
                 entry->mChara->SetTaskPause(1);
-                mUnk124.push_back(entry);
+                mChara.push_back(entry);
             }
         } else if (strcmp(token, "MOTION") == 0) {
-            mUnk108 = csv.GetNextCell();
+            mMotion = csv.GetNextCell();
         } else if (strcmp(token, "UPPER_MOTION") == 0) {
-            mUnk114.push_back(csv.GetNextCell());
+            mUpperMotion.push_back(csv.GetNextCell());
         } else if (strcmp(token, "UPPER_MOTION_INTERVAL") == 0) {
-            mUnk194 = atn::atoi(csv.GetNextCell());
+            mUpperMotionInterval = atn::atoi(csv.GetNextCell());
         } else if (strcmp(token, "PATH_POINT") == 0) {
             point.x = atn::atof(csv.GetNextCell());
             point.y = atn::atof(csv.GetNextCell());
             point.z = atn::atof(csv.GetNextCell());
-            mUnk134.push_back(point);
+            mPathPoint.push_back(point);
         } else if (strcmp(token, "MOVE_SPEED") == 0) {
-            mUnk104 = atn::atof(csv.GetNextCell());
+            mMoveSpeed = atn::atof(csv.GetNextCell());
         } else if (strcmp(token, "PARAM") == 0) {
             mUnkF4 = atn::atoi(csv.GetNextCell());
             mUnkFC = atn::atoi(csv.GetNextCell());
@@ -143,9 +143,9 @@ void CharaPathMove::Slot6() {
         }
     } while (csv.NextLine());
 
-    mPath.fn_8032AF90(mUnk134);
-    for (unsigned int i = 0; i < mUnk124.size(); i++) {
-        mUnk124[i]->fn_8043E6B0(mUnk108.c_str(), mUnk114, mUnk104);
+    mPath.fn_8032AF90(mPathPoint);
+    for (unsigned int i = 0; i < mChara.size(); i++) {
+        mChara[i]->fn_8043E6B0(mMotion.c_str(), mUpperMotion, mMoveSpeed);
     }
 }
 
@@ -200,13 +200,13 @@ void CharaPathMove::Unk124::fn_8043E770() {
     if (chara == 0) {
         return;
     }
-    if (owner->mUnk134.size() >= 2) {
-        chara->mPosition = owner->mUnk134[0];
+    if (owner->mPathPoint.size() >= 2) {
+        chara->mPosition = owner->mPathPoint[0];
         mUnk28++;
-        atn::Vector3 dir = owner->mUnk134[1] - owner->mUnk134[0];
+        atn::Vector3 dir = owner->mPathPoint[1] - owner->mPathPoint[0];
         mChara->mRotation = atn::GetRotationFromDirection(dir);
     }
-    int interval = mOwner->mUnk194;
+    int interval = mOwner->mUpperMotionInterval;
     mUnk2C = rand() % interval;
     mChara->mModel.SetUnk34C(1);
     mChara->mModel.SetUnk20(0, 1.0f);
@@ -222,8 +222,8 @@ void CharaPathMove::Unk124::fn_8043EA64(int arg) {
     }
     if (mUnk04 == 1) {
         if (mChara != 0) {
-            if (owner->mUnk134.size() >= 2) {
-                atn::Vector3 target = owner->mUnk134[mUnk28];
+            if (owner->mPathPoint.size() >= 2) {
+                atn::Vector3 target = owner->mPathPoint[mUnk28];
                 atn::Vector3 diff = target - mChara->mPosition;
                 atn::Vector3 rot = mChara->mRotation;
                 float dist = diff.GetLength();
@@ -240,7 +240,7 @@ void CharaPathMove::Unk124::fn_8043EA64(int arg) {
                 mChara->mPosition = pos;
                 if (dist < 10.0f) {
                     mUnk28++;
-                    if (mUnk28 >= (int)owner->mUnk134.size()) {
+                    if (mUnk28 >= (int)owner->mPathPoint.size()) {
                         mUnk28 = 0;
                         if (mOwner->mUnkF4 == 0) {
                             mUnk04 = 0;
@@ -252,13 +252,13 @@ void CharaPathMove::Unk124::fn_8043EA64(int arg) {
                 mChara->SetRotation(atn::constant::VEC3_ZERO);
             }
         }
-        if (arg == 0 && mOwner->mUnk114.size() != 0) {
+        if (arg == 0 && mOwner->mUpperMotion.size() != 0) {
             atn::Model& model = mChara->mModel;
             mUnk2C++;
-            int interval = mOwner->mUnk194;
+            int interval = mOwner->mUpperMotionInterval;
             if (mUnk2C >= interval + rand() % 100) {
                 mUnk2C = 0;
-                model.SetMotion(3, 0xEF + (rand() % mOwner->mUnk114.size()), 0.0f, 0, 0, 0.1f, 1);
+                model.SetMotion(3, 0xEF + (rand() % mOwner->mUpperMotion.size()), 0.0f, 0, 0, 0.1f, 1);
             }
             if (model.GetMotionFrame(3) >= model.GetMotionEndFrame(3)) {
                 model.ClearMotion(3, 0.0f);

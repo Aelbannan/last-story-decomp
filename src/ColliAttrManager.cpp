@@ -151,7 +151,7 @@ void ColliAttrManager::PlayEff(int effNo, const CharaTask* chara, int useNode, u
     }
     position = result.mPosition + offset;
     if (attrId == 20 || attrId == 21) {
-        position.y = -chara->mModel.GetScene()->mUnk154.mDistance * chara->mModel.GetScene()->mUnk154.mNormal.y + 0.01f;
+        position.y = -chara->mModel.GetScene()->mReflectPlane.mDistance * chara->mModel.GetScene()->mReflectPlane.mNormal.y + 0.01f;
     }
     if (attrId == 31) {
         position.y += 1.0f;

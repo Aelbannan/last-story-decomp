@@ -50,7 +50,7 @@ private:
 
     atn::Model mModel;         // +0xF4
     atn::ColliObject mColli;   // +0x4C4
-    atn::EfpFile mUnk54C;      // +0x54C
+    atn::EfpFile mEfp;         // +0x54C
     const db::Skill* mSkill;   // +0x558
     SkillEffect* mUnk55C;      // +0x55C
     int mUnk560;               // +0x560

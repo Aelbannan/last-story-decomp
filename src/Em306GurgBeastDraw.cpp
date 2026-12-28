@@ -858,6 +858,6 @@ void Em306GurgBeast::fn_802F1320(int release) {
 
 void Em306GurgBeast::SetMindows(atn::MindowsFolder* folder) {
     char name[0x100];
-    sprintf(name, "Em306 GurgBeast[%d]\0", mUnk58);
+    sprintf(name, "Em306 GurgBeast[%d]\0", mScriptID);
     fn_805A5224(mUnk151C.CreateFolder(folder, name));
 }

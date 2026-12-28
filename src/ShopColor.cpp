@@ -180,11 +180,11 @@ void ShopColor::VFunc12(const char* text, unsigned int size) {
             continue;
         }
         if (strcmp(cell, "shopTitle") == 0) {
-            mUnk60 = ::atoi(csv.GetNextCell());
+            mShopTitle = ::atoi(csv.GetNextCell());
             continue;
         }
         if (strcmp(cell, "shopName") == 0) {
-            mUnk64 = ::atoi(csv.GetNextCell());
+            mShopName = ::atoi(csv.GetNextCell());
             continue;
         }
         Unk25BBC entry;

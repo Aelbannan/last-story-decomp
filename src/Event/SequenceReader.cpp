@@ -280,33 +280,33 @@ static int fn_8057683C(unsigned int id, unsigned int size, const char* data, Seq
         SequenceChunk chunk;
         memcpy(&chunk, data, sizeof(chunk));
         sequence->mUnk50 = chunk.mFlags & 0xF;
-        sequence->mUnk54 = chunk.mFlags >> 4 & 0xF;
+        sequence->mWaitMode = chunk.mFlags >> 4 & 0xF;
         sequence->SetUnk98Bit28((chunk.mFlags & 0x20) != 0);
         sequence->SetUnk98Bit24((chunk.mFlags & 0x40) != 0);
         sequence->SetUnk98Bit27((chunk.mFlags & 0x80) != 0);
         sequence->SetUnk98Bit23((chunk.mFlags & 0x100) != 0);
         sequence->SetUnk98Bit22((chunk.mFlags & 0x200) != 0);
         sequence->mUnk58 = Event::Sequence::MapNo(chunk.mUnk04, chunk.mUnk06, chunk.mUnk07);
-        sequence->mUnk94 = chunk.mUnk08;
-        sequence->mUnk9C = atn::Vector3(chunk.mUnk0C[0], chunk.mUnk0C[1], chunk.mUnk0C[2]);
-        sequence->mUnkA8 = atn::Vector3(chunk.mUnk18[0], chunk.mUnk18[1], chunk.mUnk18[2]);
-        sequence->mUnkB4 = chunk.mUnk24;
+        sequence->mStartCut = chunk.mUnk08;
+        sequence->mOrigin = atn::Vector3(chunk.mUnk0C[0], chunk.mUnk0C[1], chunk.mUnk0C[2]);
+        sequence->mPos = atn::Vector3(chunk.mUnk18[0], chunk.mUnk18[1], chunk.mUnk18[2]);
+        sequence->mOrientation = chunk.mUnk24;
         return sizeof(chunk);
     } else {
         SequenceChunk chunk;
         memcpy(&chunk, data, sizeof(chunk));
         sequence->mUnk50 = chunk.mFlags & 0xF;
-        sequence->mUnk54 = chunk.mFlags >> 4 & 0xF;
+        sequence->mWaitMode = chunk.mFlags >> 4 & 0xF;
         sequence->SetUnk98Bit28((chunk.mFlags & 0x100) != 0);
         sequence->SetUnk98Bit24((chunk.mFlags & 0x200) != 0);
         sequence->SetUnk98Bit27((chunk.mFlags & 0x400) != 0);
         sequence->SetUnk98Bit23((chunk.mFlags & 0x800) != 0);
         sequence->SetUnk98Bit22((chunk.mFlags & 0x1000) != 0);
         sequence->mUnk58 = Event::Sequence::MapNo(chunk.mUnk04, chunk.mUnk06, chunk.mUnk07);
-        sequence->mUnk94 = chunk.mUnk08;
-        sequence->mUnk9C = atn::Vector3(chunk.mUnk0C[0], chunk.mUnk0C[1], chunk.mUnk0C[2]);
-        sequence->mUnkA8 = atn::Vector3(chunk.mUnk18[0], chunk.mUnk18[1], chunk.mUnk18[2]);
-        sequence->mUnkB4 = chunk.mUnk24;
+        sequence->mStartCut = chunk.mUnk08;
+        sequence->mOrigin = atn::Vector3(chunk.mUnk0C[0], chunk.mUnk0C[1], chunk.mUnk0C[2]);
+        sequence->mPos = atn::Vector3(chunk.mUnk18[0], chunk.mUnk18[1], chunk.mUnk18[2]);
+        sequence->mOrientation = chunk.mUnk24;
         return sizeof(chunk);
     }
 }

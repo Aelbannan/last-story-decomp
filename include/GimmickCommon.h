@@ -89,8 +89,8 @@ public:
     // Weak functions in the game, the names are descriptive.
     void SetRotation(const atn::Vector3& rotation) { mRotation = rotation; }  // 0x80498EC0
     void SetScale(const atn::Vector3& scale) { mScale = scale; }              // 0x80498ED4
-    void SetUnk58(int state) { mUnk58 = state; }                              // 0x80498EE8
-    void SetUnkA4(int value) { mUnkA4 = value; }                              // 0x80498EF0
+    void SetUnk58(int state) { mLocData = state; }                              // 0x80498EE8
+    void SetUnkA4(int value) { mReflect = value; }                              // 0x80498EF0
     // Weak functions in the game, the names are descriptive.
     int GetId() const { return mId; }                              // 0x804635A4
     int GetNo() const { return mNo; }                              // 0x804635AC
@@ -124,17 +124,17 @@ public:
     int mNo;                          // +0x4C
     int mKind;                        // +0x50, mId / 1000
     int mState;                       // +0x54, debug label "state"
-    int mUnk58;                       // +0x58, initial state chosen by the scene
+    int mLocData;                     // +0x58, initial state chosen by the scene
     GimmickCommon* mNext;             // +0x5C, list of GimmickManager
     atn::LH_Binary mFile;             // +0x60, "gm%03d_%03d" CSV file
     int mLoadState;                   // +0x68, 0 to 3 (0x803EC91C)
     atn::Vector3 mPosition;           // +0x6C
     atn::Vector3 mRotation;           // +0x78, radians
-    atn::Vector3 mUnk84;              // +0x84, second rotation, applied before mRotation (0x803ECE18)
+    atn::Vector3 mRotOffset;          // +0x84, second rotation, applied before mRotation (0x803ECE18)
     atn::Vector3 mScale;              // +0x90
     int mVisible;                     // +0x9C
     int mUnkA0;                       // +0xA0, was the task already frozen when Slot10 ran
-    int mUnkA4;                       // +0xA4, set by a column of the model line (0x803EC7EC)
+    int mReflect;                     // +0xA4, set by a column of the model line (0x803EC7EC)
     atn::Texture* mLightMap;          // +0xA8, set by 0x803EDB0C
     const atn::Locator* mLocator;     // +0xAC, set by 0x803EDB0C
     GimmickMotionCommand mMotionCommand;  // +0xB0

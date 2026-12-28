@@ -28,8 +28,8 @@ void CharaFaceControl::Initialize(atn::Model* model) {
 }
 
 void CharaFaceControl::fn_8011D844(atn::MotionBuffer* buffers, int count) {
-    fn_8011E200(mMotionSets[mUnk5C == 0], mUnk44[mUnk5C == 0], -1.0f);
-    fn_8011E200(mMotionSets[mUnk5C], mUnk44[mUnk5C], -1.0f);
+    fn_8011E200(mMotionSets[mUnk5C == 0], mNodeVariationList[mUnk5C == 0], -1.0f);
+    fn_8011E200(mMotionSets[mUnk5C], mNodeVariationList[mUnk5C], -1.0f);
     if (mMotionSets[mUnk5C == 0].IsPlaying() && fabsf(mMotionSets[mUnk5C].mUnk08 - 1.0f) < FLT_EPSILON) {
         mMotionSets[mUnk5C == 0].mUnk1C = false;
     }
@@ -44,28 +44,28 @@ void CharaFaceControl::fn_8011D844(atn::MotionBuffer* buffers, int count) {
             rate = mUnk70;
         }
         if (rate > 0.0001f) {
-            fn_8011E200(mMotionSets[mUnk5C], mUnk44[mUnk5C], rate);
+            fn_8011E200(mMotionSets[mUnk5C], mNodeVariationList[mUnk5C], rate);
         }
         mUnk60 -= atn::RenderConfig::instance_->GetFrameStep();
     }
 
-    if (mUnk44[mUnk5C == 0].size() == 0 && mUnk44[mUnk5C].size() == 0) {
+    if (mNodeVariationList[mUnk5C == 0].size() == 0 && mNodeVariationList[mUnk5C].size() == 0) {
         return;
     }
     const atn::ModelChunk* chunk = mModel->GetChunk();
     atn::static_vector<atn::ModelNodeVariation, 32> variations;
-    for (unsigned int i = 0; i < mUnk44[mUnk5C == 0].size(); i++) {
-        atn::ModelNodeVariation variation = mUnk44[mUnk5C == 0][i];
+    for (unsigned int i = 0; i < mNodeVariationList[mUnk5C == 0].size(); i++) {
+        atn::ModelNodeVariation variation = mNodeVariationList[mUnk5C == 0][i];
         variation.mUnk08 *= mMotionSets[mUnk5C == 0].mUnk08;
         variation.mUnk14 *= mMotionSets[mUnk5C == 0].mUnk08;
         variation.mUnk20 = Lerp(atn::Vector3(1.0f, 1.0f, 1.0f), variation.mUnk20, mMotionSets[mUnk5C == 0].mUnk08);
         variations.push_back(variation);
     }
-    for (unsigned int i = 0; i < mUnk44[mUnk5C].size(); i++) {
-        atn::ModelNodeVariation variation = mUnk44[mUnk5C][i];
+    for (unsigned int i = 0; i < mNodeVariationList[mUnk5C].size(); i++) {
+        atn::ModelNodeVariation variation = mNodeVariationList[mUnk5C][i];
         bool found = false;
         for (unsigned int j = 0; j < variations.size(); j++) {
-            if (variations[j].mNameCrc == mUnk44[mUnk5C][i].mNameCrc) {
+            if (variations[j].mNameCrc == mNodeVariationList[mUnk5C][i].mNameCrc) {
                 variation.mUnk08 = Lerp(variations[j].mUnk08, variation.mUnk08, mMotionSets[mUnk5C].mUnk08);
                 variation.mUnk14 = Lerp(variations[j].mUnk14, variation.mUnk14, mMotionSets[mUnk5C].mUnk08);
                 variation.mUnk20 = Lerp(variations[j].mUnk20, variation.mUnk20, mMotionSets[mUnk5C].mUnk08);
@@ -229,7 +229,7 @@ void CharaFaceControl::SetMotion(int motionNo, bool a, bool b, bool c, float d, 
     mMotionSets[mUnk5C].mUnk1D = a;
     mMotionSets[mUnk5C].mUnk1E = b;
     mMotionSets[mUnk5C].mUnk1F = c;
-    mUnk44[mUnk5C].clear();
+    mNodeVariationList[mUnk5C].clear();
 }
 
 void CharaFaceControl::SetMotionParts(const atn::SimpleArray<MotionPart>& parts, bool a, bool b, float c, float d) {
@@ -249,7 +249,7 @@ void CharaFaceControl::SetMotionParts(const atn::SimpleArray<MotionPart>& parts,
     mMotionSets[mUnk5C].mUnk1C = true;
     mMotionSets[mUnk5C].mUnk1D = a;
     mMotionSets[mUnk5C].mUnk1E = b;
-    mUnk44[mUnk5C].clear();
+    mNodeVariationList[mUnk5C].clear();
 }
 
 void CharaFaceControl::fn_8011EDE0(int a) {

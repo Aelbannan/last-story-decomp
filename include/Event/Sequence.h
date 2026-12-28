@@ -444,11 +444,11 @@ public:
     void fn_80550CE4();                     // 0x80550CE4: skips to the end
     int RunWaitingAction();
     // Is the frame one of those between the last update and this one. Inlined in 0x80550258, the name is descriptive.
-    bool IsPassed(float frame) const { return frame >= mUnk19C - 0.00001f && frame < mUnk198; }
+    bool IsPassed(float frame) const { return frame >= mUnk19C - 0.00001f && frame < mFrame; }
 
     MapNo GetMapNo() const { return mUnk58; }
     int GetState() const { return mUnk194; }  // inlined; the name is descriptive
-    int fn_8047E5D4() const { return mUnk190; }  // 0x8047E5D4
+    int fn_8047E5D4() const { return mId; }  // 0x8047E5D4
     bool fn_8047F400() const { return GetState() == 13 || GetState() == 14; }  // 0x8047F400: has it ended
 
     // Inlined in 0x80487C3C; the name is descriptive.
@@ -456,7 +456,7 @@ public:
 
     // The first cut of a sequence that may be missing. Inlined in 0x8047BFF4, 0x8048871C and 0x80488B5C; the name is
     // descriptive.
-    static Cut* GetFirstCut(Sequence* sequence) { return sequence != 0 ? sequence->FindCut(sequence->mUnk94) : 0; }
+    static Cut* GetFirstCut(Sequence* sequence) { return sequence != 0 ? sequence->FindCut(sequence->mStartCut) : 0; }
     // Inlined in 0x8047EA34; null outside of the list.
     Cut* GetCut(int index) const {
         return 0 <= index && index < (int)mCuts.size() ? mCuts[index].get() : 0;
@@ -470,12 +470,12 @@ public:
         return 0;
     }
     // The next six are inlined at 0x8057683C and 0x80576BD0.
-    void SetUnk68(const char* text) { mUnk68 = text; }
+    void SetUnk68(const char* text) { mMessageFile = text; }
     void SetUnk98Bit22(int on) { mUnk98Bit22 = on != 0; }
     void SetUnk98Bit23(int on) { mUnk98Bit23 = on != 0; }
     void SetUnk98Bit24(int on) { mUnk98Bit24 = on != 0; }
-    void SetUnk98Bit27(int on) { mUnk98Bit27 = on != 0; }
-    void SetUnk98Bit28(int on) { mUnk98Bit28 = on != 0; }
+    void SetUnk98Bit27(int on) { mCustomFov = on != 0; }
+    void SetUnk98Bit28(int on) { mEmptyHands = on != 0; }
     bool IsUnk98Bit20() const { return mUnk98Bit20 == 1; }
     int GetUnk98Bit16() const { return mUnk98Bit16; }
     int GetCutNum() const { return mCuts.size(); }
@@ -536,26 +536,26 @@ public:
         return 0;
     }
     int fn_80116B98() const { return mUnk98Bit18; }  // weak at 0x80116B98
-    float GetUnk198() const { return mUnk198; }
-    int GetUnk54() const { return mUnk54; }
-    atn::Vector3 GetUnk9C() const { return mUnk9C; }
-    atn::Vector3 GetUnkA8() const { return mUnkA8; }
+    float GetUnk198() const { return mFrame; }
+    int GetUnk54() const { return mWaitMode; }
+    atn::Vector3 GetUnk9C() const { return mOrigin; }
+    atn::Vector3 GetUnkA8() const { return mPos; }
     atn::SoundHandle* GetEnvSound(unsigned int index) { return index <= 3 ? &mEnvSounds[index] : 0; }
 
     int mUnk50;                                  // +0x050
-    int mUnk54;                                  // +0x054: 0
+    int mWaitMode;                               // +0x054: 0
     MapNo mUnk58;                                // +0x058: 0
     std::vector<int> mUnk5C;                     // +0x05C: pairs of numbers of town blocks (0x804805F0)
-    std::string mUnk68;                          // +0x068
+    std::string mMessageFile;                    // +0x068
     char mUnk74[0x20];                           // +0x074: a name, the constructor copies the string 0x8075E148
-    int mUnk94;                                  // +0x094: 0
+    int mStartCut;                               // +0x094: 0
     union {
         struct {
             unsigned int mUnk98Bit31 : 1;        // +0x098: the file is read at once into mFileBuffer
             unsigned int mUnk98Bit30 : 1;        // the resources are requested
             unsigned int mUnk98Bit29 : 1;        // 0x8054FAD8 has to be called (0x80487C3C)
-            unsigned int mUnk98Bit28 : 1;        // starts as 1
-            unsigned int mUnk98Bit27 : 1;        // starts as 1
+            unsigned int mEmptyHands : 1;        // starts as 1
+            unsigned int mCustomFov : 1;         // starts as 1
             unsigned int mUnk98Bit26 : 1;        // the resources delete their tasks
             unsigned int mUnk98Bit25 : 1;        // the resources are released in the next Draw
             unsigned int mUnk98Bit24 : 1;
@@ -572,9 +572,9 @@ public:
         };
         unsigned int mUnk98;                     // +0x098: all of them
     };
-    atn::Vector3 mUnk9C;                         // +0x09C: subtracted from positions of the event data
-    atn::Vector3 mUnkA8;                         // +0x0A8: added after the rotation
-    float mUnkB4;                                // +0x0B4: rotation about Y
+    atn::Vector3 mOrigin;                        // +0x09C: subtracted from positions of the event data
+    atn::Vector3 mPos;                           // +0x0A8: added after the rotation
+    float mOrientation;                          // +0x0B4: rotation about Y
     std::vector<boost::shared_ptr<Cut> > mCuts;  // +0x0B8
     DataManager<MotionData> mMotions;            // +0x0C4
     DataManager<AnimationData> mAnimations;        // +0x0D4
@@ -589,9 +589,9 @@ public:
     DataManager<Actor> mActors;                    // +0x164
     atn::SoundHandle mEnvSounds[4];              // +0x174
     std::vector<Unk184> mUnk184;                 // +0x184
-    int mUnk190;                                 // +0x190: number of the event
+    int mId;                                     // +0x190: number of the event
     int mUnk194;                                 // +0x194
-    float mUnk198;                               // +0x198: current frame
+    float mFrame;                                // +0x198: current frame
     float mUnk19C;                               // +0x19C
     int mCurrentCutIndex;                        // +0x1A0
     int mUnk1A4;                                 // +0x1A4: -1
@@ -608,7 +608,7 @@ public:
     Text mTexts[4];                              // +0x1F0
     Dialog* mDialog;                             // +0x280
     int mUnk284;                                 // +0x284: free memory before the resources are loaded
-    int mUnk288;                                 // +0x288: memory of the resources
+    int mMem;                                    // +0x288: memory of the resources
     int mUnk28C;                                 // +0x28C: 0
     int mUnk290;                                 // +0x290: 0
     atn::SimpleArray<ContinueEffectData> mContinueEffects;  // +0x294: 4

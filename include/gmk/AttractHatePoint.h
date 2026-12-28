@@ -32,10 +32,10 @@ public:
 
 private:
     const gs::GimmickPoint* mPoint;  // +0xF4
-    atn::EfpFile mUnkF8;             // +0xF8
+    atn::EfpFile mEfpOn;             // +0xF8
     atn::SoundHandle mUnk104;        // +0x104
-    atn::EfpFile mUnk108;            // +0x108
-    atn::EfpFile mUnk114;            // +0x114
+    atn::EfpFile mEfpAttract;        // +0x108
+    atn::EfpFile mEfpWait;           // +0x114
     float mCheckRadius;              // +0x120, debug label "check_radius"
     int mUnk124;                     // +0x124
 };

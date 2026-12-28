@@ -19,10 +19,10 @@ class Em309GhoulSimple : public SpecialEnemyBase {
 public:
     // sizeof 0x08.
     struct Unk1578 {
-        Unk1578() : mUnk00(0), mUnk04(0) {}
+        Unk1578() : mUnk00(0), mSummonWarpPoint(0) {}
 
         int mUnk00;  // +0x00, argument of CharaManager<EnemyTask>::FindByField58
-        int mUnk04;  // +0x04, id of the point where the enemy appears
+        int mSummonWarpPoint;  // +0x04, id of the point where the enemy appears
     };
 
     // sizeof 0x10.
@@ -70,16 +70,16 @@ public:
     int mWaitFrame;                           // +0x1528, debug label "WaitFrame"
     atn::EfpFile mUnk152C;                    // +0x152C, constructed at 0x80305D0C
     int mSometimeAttackLong;                  // +0x1538, debug label "SometimeAttackLong"
-    float mUnk153C;                           // +0x153C, csv "Speed"
+    float mSpeed;                             // +0x153C, csv "Speed"
     atn::Vector3 mUnk1540;                    // +0x1540, 0x80306DD4
     atn::Vector3 mUnk154C;                    // +0x154C, a rotation (0x80309940)
-    EventFlag mUnk1558;                       // +0x1558, csv "HeadAttackStartFlag"
-    EventFlag mUnk1560;                       // +0x1560, csv "HeadAttackNotifyFlag"
-    EventFlag mUnk1568;                       // +0x1568, csv "SummonNotifyFlag"
+    EventFlag mHeadAttackStartFlag;           // +0x1558, csv "HeadAttackStartFlag"
+    EventFlag mHeadAttackNotifyFlag;          // +0x1560, csv "HeadAttackNotifyFlag"
+    EventFlag mSummonNotifyFlag;              // +0x1568, csv "SummonNotifyFlag"
     int mUnk1570;                             // +0x1570, 1 after skill 1624 hit in action mode 13 (0x80306AC4)
-    atn::static_vector<Unk1578, 8> mUnk1574;  // +0x1574, enemies that action mode 14 summons
-    float mUnk15B8;                           // +0x15B8, csv "SummonHp" / 100, -1 = never
-    atn::static_string<128, char> mUnk15BC;   // +0x15BC, csv "SummonEfp"
+    atn::static_vector<Unk1578, 8> mSummonEnemy;  // +0x1574, enemies that action mode 14 summons
+    float mSummonHp;                          // +0x15B8, csv "SummonHp" / 100, -1 = never
+    atn::static_string<128, char> mSummonEfp;  // +0x15BC, csv "SummonEfp"
     atn::EfpFile mUnk163C;                    // +0x163C, constructed at 0x80305DB0
     int mUnk1648;                             // +0x1648, 1 until the enemies are summoned
     int mUnk164C;                             // +0x164C, load state of Query

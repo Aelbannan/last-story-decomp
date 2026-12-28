@@ -502,11 +502,11 @@ void Em302Kraken::LoopExecute() {
         }
         mUnk16A0 = MIN(mUnk16A0, 1.0f);
         atn::RenderConfig::Rain effect = atn::RenderConfig::instance_->mRain;
-        effect.mUnk00 = 1;
-        effect.mUnk0C = mUnk16A0;
-        effect.mUnk08 = 5.0f;
+        effect.mEnabled = 1;
+        effect.mRate = mUnk16A0;
+        effect.mWarp = 5.0f;
         if (player->GetUnk570() > 1.0f) {
-            effect.mUnk0C += 0.1f;
+            effect.mRate += 0.1f;
         }
         atn::RenderConfig::instance_->mRain = effect;
     }
@@ -1073,8 +1073,8 @@ void Em302Kraken::fn_802DC618() {
         BattleTask::instance_->AddLogEvent(6, this, 0, 0);
     }
     atn::RenderConfig::Rain effect = atn::RenderConfig::instance_->mRain;
-    effect.mUnk00 = 0;
-    effect.mUnk0C = mUnk16A0;
+    effect.mEnabled = 0;
+    effect.mRate = mUnk16A0;
     atn::RenderConfig::instance_->mRain = effect;
     atn::SE::Play("SE_EM302_020", 1.0f, 0, -1);
     AddDefeatExp();

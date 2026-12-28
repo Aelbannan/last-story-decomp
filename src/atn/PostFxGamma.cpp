@@ -75,7 +75,7 @@ PostFxGamma::PostFxGamma() : mLumFrameNum(0), mLumFrameNo(0) {
 void PostFxGamma::fn_800AD340() {
     bool isChanged = false;
     for (int i = 0; i < 8; i++) {
-        isChanged = isChanged || mSettings.mUnk0C[i] != RenderConfig::Order()->GetGamma().mUnk0C[i];
+        isChanged = isChanged || mSettings.mGamma[i] != RenderConfig::Order()->GetGamma().mGamma[i];
     }
     if (isChanged) {
         mSettings = RenderConfig::Order()->GetGamma();
@@ -88,7 +88,7 @@ void PostFxGamma::fn_800AD484() {
     for (int i = 0; i < mGammaRamp.GetHeight(); i++) {
         for (int j = 0; j < mGammaRamp.GetWidth(); j++) {
             float x = j / 63.0f;
-            float y = powf(x, mSettings.mUnk0C[i]) > 0.001f ? powf(x, mSettings.mUnk0C[i]) : 0.001f;
+            float y = powf(x, mSettings.mGamma[i]) > 0.001f ? powf(x, mSettings.mGamma[i]) : 0.001f;
             data[i * 64 + j] = 255.0f * Clamp(x / y / 4.0f, 0.0f, 1.0f);
         }
     }
@@ -146,7 +146,7 @@ void PostFxGamma::Render(RenderManager* render) {
     GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_COPY);
     int width = screenWidth / 2;
     int height = screenHeight / 2;
-    if (mSettings.mUnk08 > 0.0f) {
+    if (mSettings.mPriority > 0.0f) {
         GXSetNumTexGens(1);
         GXSetNumChans(0);
         GXSetNumTevStages(1);
@@ -232,7 +232,7 @@ void PostFxGamma::Render(RenderManager* render) {
     indMatrix[0][0] = 0.0f;
     indMatrix[0][1] = 0.0f;
     indMatrix[0][2] = 0.0f;
-    indMatrix[1][0] = mSettings.mUnk2C;
+    indMatrix[1][0] = mSettings.mLutScale;
     indMatrix[1][1] = 0.0f;
     indMatrix[1][2] = 0.0f;
     int scale = 0;
@@ -275,7 +275,7 @@ void PostFxGamma::Render(RenderManager* render) {
     GXSetTevIndirect(GX_TEVSTAGE1, GX_INDTEXSTAGE0, GX_ITF_8, GX_ITB_NONE, GX_ITM_0, GX_ITW_OFF, GX_ITW_OFF, GX_FALSE,
                      GX_FALSE, GX_ITBA_OFF);
     float lutIndMatrix[2][3];
-    lutIndMatrix[0][0] = mSettings.mUnk30;
+    lutIndMatrix[0][0] = mSettings.mGammaScale;
     lutIndMatrix[0][1] = 0.0f;
     lutIndMatrix[0][2] = 0.0f;
     lutIndMatrix[1][0] = 0.0f;
@@ -288,7 +288,7 @@ void PostFxGamma::Render(RenderManager* render) {
     GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_COPY);
     RenderManager::instance_->DrawFullScreen();
 
-    if (RenderConfig::instance_->mGamma.mUnk00 != 0) {
+    if (RenderConfig::instance_->mGamma.mDebug != 0) {
         float x = 8.0f;
         for (int i = 0; i < textureNum; i++) {
             DrawHelper::instance_->DrawD2(x, 16.0f, 0.0f, 64.0f, 64.0f, 0xFFFFFFFF, &mUnk38[i], false);

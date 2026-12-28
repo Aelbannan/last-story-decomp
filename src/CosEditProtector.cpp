@@ -908,7 +908,7 @@ void CosEditProtector::VFunc23() {
             mUnkB20->SetTimerStep(1.0f);
             if (mUnkF4 == 0) {
                 atn::Vector3 position =
-                    atn::RenderManager::instance_->GetScreenPosition(mUnkD4->mUnk47C + mUnkD4->mUnk4A0);
+                    atn::RenderManager::instance_->GetScreenPosition(mUnkD4->mMoveTarget + mUnkD4->mUnk4A0);
                 position.x -= 4.0f;
                 if (mUnk1E0 == 0) {
                     position.y = 220.0f;

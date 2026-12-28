@@ -153,10 +153,10 @@ GameCamera::GameCamera()
     fn_8037DD00();
     fn_8037E9E0();
 
-    mUnkC54.mUnk10 = 400.0f;
-    mUnkC54.mUnk14 = 500.0f;
-    mUnkC54.mUnk18 = 30.0f;
-    mUnkC54.mUnk1C = 10.0f;
+    mUnkC54.mStart = 400.0f;
+    mUnkC54.mEnd = 500.0f;
+    mUnkC54.mNearStart = 30.0f;
+    mUnkC54.mNearEnd = 10.0f;
     for (int i = 0; i < 3; i++) {
         mUnkC88[i].x = mUnkC88[i].y = 0.0f;
     }
@@ -711,7 +711,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* player) {
             if (mTarget) {
                 speed *= 1.5f;
             }
-            float frames = SetConfig::instance_->mUnk40.mUnk14 / 10.0f;
+            float frames = SetConfig::instance_->mUnk40.mRotDelay / 10.0f;
             mUnkCA4 += 1.0f / frames;
             if (mUnkCA4 > (float)M_PI) {
                 mUnkCA4 = (float)M_PI;
@@ -736,7 +736,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* player) {
         float turn = -atn::NormalizeAngle(newRotation.y - atn::NormalizeAngle((float)M_PI + mUnk7F8));
         atn::Vector3 newOffset = newPosition - target;
         newOffset.Transform(atn::RotMatrix('y', -newRotation.y));
-        float frames = SetConfig::instance_->mUnk40.mUnk14 / 10.0f;
+        float frames = SetConfig::instance_->mUnk40.mRotDelay / 10.0f;
         mUnkCA4 += 1.0f / frames;
         if (mUnkCA4 > (float)M_PI) {
             mUnkCA4 = (float)M_PI;
@@ -761,7 +761,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* player) {
         float turn = -atn::NormalizeAngle(newRotation.y - atn::NormalizeAngle((float)M_PI + playerRotation.y));
         atn::Vector3 newOffset = newPosition - target;
         newOffset.Transform(atn::RotMatrix('y', -newRotation.y));
-        float frames = SetConfig::instance_->mUnk40.mUnk14 / 10.0f;
+        float frames = SetConfig::instance_->mUnk40.mRotDelay / 10.0f;
         mUnkCA4 += 1.0f / frames;
         if (mUnkCA4 > (float)M_PI) {
             mUnkCA4 = (float)M_PI;
@@ -814,7 +814,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* player) {
         atn::Vector2 stick(x, y);
         stick.Normalize();
         if (!HasTurned(stick, mUnkC88)) {
-            mUnkCA0 += 1.0f / SetConfig::instance_->mUnk40.mUnk14;
+            mUnkCA0 += 1.0f / SetConfig::instance_->mUnk40.mRotDelay;
         } else {
             mUnkCA0 = 0.0f;
         }

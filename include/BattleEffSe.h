@@ -17,25 +17,25 @@ struct BattleEffSeFiles {
     void Release() {
         if (mLoaded != 0) {
             mLoaded = 0;
-            mUnk04.Destroy();
-            mUnk10.Destroy();
-            mUnk1C.Destroy();
-            mUnk28.Destroy();
+            mApplyEfp.Destroy();
+            mLoopEfp.Destroy();
+            mBulletEff.Destroy();
+            mExplodeEfp.Destroy();
             mUnk34.Release();
             mUnk3C.Release();
         }
     }
     bool IsLoading() {
-        if (mUnk04.IsLoading()) {
+        if (mApplyEfp.IsLoading()) {
             return true;
         }
-        if (mUnk10.IsLoading()) {
+        if (mLoopEfp.IsLoading()) {
             return true;
         }
-        if (mUnk1C.IsLoading()) {
+        if (mBulletEff.IsLoading()) {
             return true;
         }
-        if (mUnk28.IsLoading()) {
+        if (mExplodeEfp.IsLoading()) {
             return true;
         }
         if (mUnk34.IsLoading()) {
@@ -45,10 +45,10 @@ struct BattleEffSeFiles {
     }
 
     const db::BattleEffSe* mData;  // +0x00
-    atn::EfpFile mUnk04;       // +0x04, from db::BattleEffSe::mUnk004
-    atn::EfpFile mUnk10;       // +0x10, from db::BattleEffSe::mUnk024
-    atn::EffFile mUnk1C;       // +0x1C, from db::BattleEffSe::mUnk044, effect of a bullet
-    atn::EfpFile mUnk28;       // +0x28, from db::BattleEffSe::mUnk064
+    atn::EfpFile mApplyEfp;    // +0x04, from db::BattleEffSe::mUnk004
+    atn::EfpFile mLoopEfp;     // +0x10, from db::BattleEffSe::mUnk024
+    atn::EffFile mBulletEff;   // +0x1C, from db::BattleEffSe::mUnk044, effect of a bullet
+    atn::EfpFile mExplodeEfp;  // +0x28, from db::BattleEffSe::mUnk064
     atn::LH_Xsca mUnk34;       // +0x34, from db::BattleEffSe::mUnk0E4, camera of a special attack
     atn::LH_Xsca mUnk3C;       // +0x3C, from db::BattleEffSe::mUnk104, camera of a special attack
     int mLoaded;               // +0x44
@@ -68,10 +68,10 @@ const char* fn_800EFF04(int id);              // db::BattleEffSe::mUnk0C4, name 
 // The names are in LastWorld_tools.rso.
 class BattleEffSe {
 public:
-    static const atn::EfpFile* GetApplyEfp(int id);    // 0x800EFBC4: mUnk04
-    static const atn::EfpFile* GetLoopEfp(int id);     // 0x800EFC64: mUnk10
-    static const atn::EffFile* GetBulletEff(int id);   // 0x800EFD04: mUnk1C
-    static const atn::EfpFile* GetExplodeEfp(int id);  // 0x800EFDA0: mUnk28
+    static const atn::EfpFile* GetApplyEfp(int id);    // 0x800EFBC4: mApplyEfp
+    static const atn::EfpFile* GetLoopEfp(int id);     // 0x800EFC64: mLoopEfp
+    static const atn::EffFile* GetBulletEff(int id);   // 0x800EFD04: mBulletEff
+    static const atn::EfpFile* GetExplodeEfp(int id);  // 0x800EFDA0: mExplodeEfp
 };
 
 #endif  // BATTLEEFFSE_H

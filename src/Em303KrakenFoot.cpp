@@ -145,7 +145,7 @@ bool Em303KrakenFoot::Query() {
     mStatus.mUnkE8.mUnk9C |= 2;
     mUnk54C |= 0x200;
     mStatus.mUnkE8.mUnk9C |= 0x28;
-    mPointMove.mUnkA0 = 1;
+    mPointMove.mMovePointType = 1;
     ChangeActionMode(0);
     return true;
 }
@@ -518,7 +518,7 @@ void Em303KrakenFoot::fn_802E3EE8() {
                     mUnk14D0->fn_801595BC(mUnk14D4, 30, 472, -1);
                 }
                 if (GameTask::instance_ != 0 && !mUnk14D0->IsUnkG()) {
-                    int value = mUnk14D0->IsPlayer() ? -1 : mUnk14D0->mUnk58;
+                    int value = mUnk14D0->IsPlayer() ? -1 : mUnk14D0->mScriptID;
                     if (mCatchNotifyFlagKind == 0) {
                         GameTask::Order()->SetLocalFlag(mCatchNotifyFlag, value);
                     } else if (mCatchNotifyFlagKind == 1) {

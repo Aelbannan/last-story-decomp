@@ -81,7 +81,7 @@ void RandomItem::Slot8() {
     if (scene == 0) {
         return;
     }
-    int num = scene->mUnk74;
+    int num = scene->mMovePointNum;
     for (unsigned int i = 0; i < mUnk138.size(); i++) {
         Unk138& area = mUnk138[i];
         for (int no = 1; no <= num; no++) {
@@ -142,7 +142,7 @@ void RandomItem::Draw() {
 }
 
 bool RandomItem::Slot5() {
-    if (mUnkF4.IsLoading() || mUnk100.IsLoading() || mUnk10C.IsLoading()) {
+    if (mEfp.IsLoading() || mEfpItem.IsLoading() || mEfpGet.IsLoading()) {
         return true;
     }
     return mUnk16C.fn_8044E1BC() != 0;
@@ -156,11 +156,11 @@ void RandomItem::Slot6() {
             continue;
         }
         if (strcmp(token, "EFP") == 0) {
-            mUnkF4.LoadRequest(csv.GetNextCell());
+            mEfp.LoadRequest(csv.GetNextCell());
         } else if (strcmp(token, "EFP_ITEM") == 0) {
-            mUnk100.LoadRequest(csv.GetNextCell());
+            mEfpItem.LoadRequest(csv.GetNextCell());
         } else if (strcmp(token, "EFP_GET") == 0) {
-            mUnk10C.LoadRequest(csv.GetNextCell());
+            mEfpGet.LoadRequest(csv.GetNextCell());
         } else if (strcmp(token, "DROP") == 0) {
             mUnk120 = atn::atof(csv.GetNextCell());
             mUnk124 = atoi(csv.GetNextCell());
@@ -329,7 +329,7 @@ void RandomItem::fn_804348C4() {
                 mUnk160++;
                 atn::Vector3 position = mUnk154 + atn::Vector3(0.0f, 13.0f, 0.0f);
                 atn::eff::nbEffGroup(this, 1);
-                atn::EffectManager::instance_->PlayEfp(mUnk10C, mUnk154, atn::constant::VEC3_ZERO, 1.0f);
+                atn::EffectManager::instance_->PlayEfp(mEfpGet, mUnk154, atn::constant::VEC3_ZERO, 1.0f);
                 if (lbl_8087F8A8 != 0) {
                     PopupTask::Unk50 param;
                     param.mUnk10 = 9;
@@ -439,7 +439,7 @@ void RandomItem::SetState(int state) {
             if (atn::EffectManager::instance_ != 0) {
                 atn::EffectManager::instance_->SetUnkB8(1);
                 atn::eff::nbEffGroup(this, 0);
-                atn::EffectManager::instance_->PlayEfp(mUnkF4, mUnk154, atn::constant::VEC3_ZERO, 1.0f);
+                atn::EffectManager::instance_->PlayEfp(mEfp, mUnk154, atn::constant::VEC3_ZERO, 1.0f);
                 atn::EffectManager::instance_->SetUnkB8(0);
             }
         }
@@ -452,7 +452,7 @@ void RandomItem::SetState(int state) {
             atn::EffectManager::instance_->GroupClear(this, 0, 0);
             atn::EffectManager::instance_->SetUnkB8(1);
             atn::eff::nbEffGroup(this, 0);
-            atn::EffectManager::instance_->PlayEfp(mUnk100, mUnk154, atn::constant::VEC3_ZERO, 1.0f);
+            atn::EffectManager::instance_->PlayEfp(mEfpItem, mUnk154, atn::constant::VEC3_ZERO, 1.0f);
             atn::EffectManager::instance_->SetUnkB8(0);
         }
         break;

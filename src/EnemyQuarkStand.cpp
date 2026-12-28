@@ -702,7 +702,7 @@ void EnemyQuarkStand::fn_803494AC() {
             mUnk16EC = BattleTask::Order()->GetHitId();
             mUnk16E0 = mPosition + offset;
             mUnk16E0.y = 0.0f;
-            mStatus.mUnk228 = 0.0f;
+            mStatus.mTension = 0.0f;
             atn::SE::Play("SE_EM211_010", 1.0f, 0, -1);
         }
     } else {
@@ -1765,8 +1765,8 @@ void EnemyQuarkStand::PlayModelEfp() {
     mModel.SetNodeVisible("op_01_horn_l", 0);
     mModel.SetNodeVisible("op_01_hornlight_l", 0);
     atn::EffectManager::instance_->mDirector.mUnk6C = 2;
-    atn::eff::nbEffGroup(mUnk121C.get(), 0);
-    atn::EffectManager::instance_->PlayEfp(*mUnk121C, &mModel, 1.0f);
+    atn::eff::nbEffGroup(mEfp.get(), 0);
+    atn::EffectManager::instance_->PlayEfp(*mEfp, &mModel, 1.0f);
     atn::EffectManager::instance_->PlayEfp(mUnk1618, &mModel, 1.0f);
     atn::EffectManager::instance_->mDirector.mUnk6C = 0;
     mUnk12A5_04 = 1;
@@ -1774,7 +1774,7 @@ void EnemyQuarkStand::PlayModelEfp() {
 
 void EnemyQuarkStand::StopModelEfp(unsigned int a) {
     if (mUnk12A5_04) {
-        atn::EffectManager::instance_->GroupClear(mUnk121C.get(), 0, a);
+        atn::EffectManager::instance_->GroupClear(mEfp.get(), 0, a);
         mUnk12A5_04 = 0;
     }
 }

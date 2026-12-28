@@ -53,20 +53,20 @@ public:
     bool IsEnableReinforce();
 
     atn::LH_Binary mUnk14B0;                     // +0x14B0, constructed at 0x80244260
-    int mUnk14B8;                                // +0x14B8, "necro_type" (0x80244ADC)
-    int mUnk14BC;                                // +0x14BC, "warp_count" (0x80244960)
-    float mUnk14C0;                              // +0x14C0, "warp_count_dist" (0x80244988)
-    std::vector<const gs::WarpPoint*> mUnk14C4;  // +0x14C4, points from "warp_point" (0x802449A4)
-    std::vector<const gs::WarpPoint*> mUnk14D0;  // +0x14D0, points from "reinforce_point" (0x802449FC)
-    std::vector<CharaTask*> mUnk14DC;            // +0x14DC, from "reinforce_chara" (0x80244A54)
-    atn::static_vector<Em001Necromancer*, 8> mUnk14E8;  // +0x14E8, from "alter" (0x80244B10), used as this class at 0x80246E10
+    int mNecroType;                              // +0x14B8, "necro_type" (0x80244ADC)
+    int mWarpCount;                              // +0x14BC, "warp_count" (0x80244960)
+    float mWarpCountDist;                        // +0x14C0, "warp_count_dist" (0x80244988)
+    std::vector<const gs::WarpPoint*> mWarpPoint;  // +0x14C4, points from "warp_point" (0x802449A4)
+    std::vector<const gs::WarpPoint*> mReinforcePoint;  // +0x14D0, points from "reinforce_point" (0x802449FC)
+    std::vector<CharaTask*> mReinforceChara;     // +0x14DC, from "reinforce_chara" (0x80244A54)
+    atn::static_vector<Em001Necromancer*, 8> mAlter;    // +0x14E8, from "alter" (0x80244B10), used as this class at 0x80246E10
     Em001Necromancer* mUnk150C;                  // +0x150C, 0x80246E10
     CharaTask* mUnk1510;                         // +0x1510, 0x802442AC
     int mUnk1514;                                // +0x1514, 0x802442B0
     int mUnk1518;                                // +0x1518, 0x802442B4
     int mUnk151C;                                // +0x151C, 0x802442B8
-    const db::Skill* mUnk1520[3];                // +0x1520, "magic_skill" (0x80244B6C)
-    int mUnk152C;                                // +0x152C, index into mUnk1520 (0x802467C8)
+    const db::Skill* mMagicSkill[3];             // +0x1520, "magic_skill" (0x80244B6C)
+    int mUnk152C;                                // +0x152C, index into mMagicSkill (0x802467C8)
     int mUnk1530;                                // +0x1530, 0x802442C0
     atn::Vector3 mUnk1534;                       // +0x1534, position passed to 0x8059B670 at 0x802455E0; no store found
     atn::Vector3 mUnk1540;                       // +0x1540, 0x802467EC

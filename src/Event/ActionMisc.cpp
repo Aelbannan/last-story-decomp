@@ -358,7 +358,7 @@ int ActionCheck::vfunc0(Action* action) {
             }
         }
         if (state.mCount >= count) {
-            if (sequence->mUnk190 != 5406 ||
+            if (sequence->mId != 5406 ||
                 (Manager::s_Instance->mUnk2400 != 0 && Manager::s_Instance->mUnk2400->fn_80531E84())) {
                 state.mDone = 1;
             }
@@ -654,7 +654,7 @@ int ActionSoundPlay::vfunc0(Action* action) {
         atn::SoundHandle sound;
         sound.Set(action->mWork.mSound);
         sound.GetCore()->mRefCount--;
-        int frame = action->GetSequence()->mUnk198;
+        int frame = action->GetSequence()->mFrame;
         float volume = action->GetParamFloat(7);
         sound.SetVolume(volume * action->fn_8053A2EC(action->fn_805393A8(frame)), 0);
     }
@@ -723,7 +723,7 @@ int ActionMusicPlay::vfunc1(Action* action, int mode) {
         int frame = action->mFadeIn + action->mFadeOut;
         if (GameBgm::instance_ != 0) {
             if (Manager::s_Instance->mSkip != 0) {
-                if (sequence->mUnk190 == 0x5E6) {
+                if (sequence->mId == 0x5E6) {
                     frame = frame / 2;
                 } else {
                     frame = frame * 2 / 3;
@@ -769,7 +769,7 @@ int ActionVoicePlay::vfunc1(Action* action, int mode) {
         if (GameVoice::instance_->fn_803EB2A4(name->GetName().c_str()) == 0) {
             Manager::s_Instance->fn_80489A2C();
         }
-        if (Config::instance_->mUnk174 >= 3) {
+        if (Config::instance_->mVoiceLimitLevel >= 3) {
             volume = 0.0f;
         }
         atn::SoundHandle sound;
@@ -882,11 +882,11 @@ int ActionMoviePlay::vfunc1(Action* action, int mode) {
                     stopBgm = 0;
                 }
             }
-            if (sequence->mUnk190 == 0x151F) {
+            if (sequence->mId == 0x151F) {
                 stopBgm = 0;
             }
             Manager::s_Instance->fn_804881B8(sequence, "", 1.0f, 10, stopBgm, 1, 1, 1, 1, 0x400000);
-            if (sequence->mUnk190 == 0x5E6 && GameBgm::instance_ != 0) {
+            if (sequence->mId == 0x5E6 && GameBgm::instance_ != 0) {
                 if (GameBgm::instance_->mUnk74[0] != 0) {
                     GameBgm::instance_->mUnk74[0]->Stop(0);
                 }
@@ -923,7 +923,7 @@ int ActionMoviePlay::vfunc1(Action* action, int mode) {
             }
         }
         Manager::s_Instance->fn_8048EC7C();
-        if (Config::instance_->mUnk194 != 0 && sequence->mUnk190 == 0x19D) {
+        if (Config::instance_->mUnk194 != 0 && sequence->mId == 0x19D) {
             GameTask::instance_->StartFadeColor(-1, 0, 0, 0.0f);
             sequence->SetState(11);
         } else {
@@ -1255,7 +1255,7 @@ int ActionColorMatrix::vfunc0(Action* action) {
     if (sequence == 0) {
         return 0;
     }
-    float rate = action->GetFadeRate(sequence->mUnk198, action->GetStartFrame(), action->GetEndFrame());
+    float rate = action->GetFadeRate(sequence->mFrame, action->GetStartFrame(), action->GetEndFrame());
     atn::RenderConfig::ColorMatrix param;
     param.mEnabled = 1;
     atn::RenderConfig::ColorMatrix last;
@@ -1474,7 +1474,7 @@ int ActionCutAdjust::vfunc1(Action* action, int mode) {
             sequence->fn_80541524(sequence->GetCutIndex(sequence->FindCut(id)), 0);
             return 1;
         }
-        sequence->mUnk198 = (float)(start + length);
+        sequence->mFrame = (float)(start + length);
     }
     return 0;
 }

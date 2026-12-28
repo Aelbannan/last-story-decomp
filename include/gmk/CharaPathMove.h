@@ -60,22 +60,22 @@ public:
 private:
     void UpdateCharas(int arg);  // inlined in Slot8 and LoopExecute, name is descriptive
 
-    int mUnkF4;                          // +0xF4
-    int mUnkF8;                          // +0xF8
-    int mUnkFC;                          // +0xFC
-    int mUnk100;                         // +0x100
-    float mUnk104;                       // +0x104, 0.2
-    Event::String mUnk108;               // +0x108
-    std::vector<Event::String> mUnk114;  // +0x114
-    int mUnk120;                         // +0x120
-    std::vector<Unk124*> mUnk124;        // +0x124, the objects are deleted by the destructor
-    unsigned char mUnk130[4];            // +0x130, unknown
-    std::vector<atn::Vector3> mUnk134;   // +0x134
-    atn::NaturalCubicCurve mPath;        // +0x140
-    unsigned char mUnk190[4];            // +0x190, unknown
-    int mUnk194;                         // +0x194
-    int mShowPath;                       // +0x198, debug label "ShowPath"
-    unsigned char mUnk19C[4];            // +0x19C, unknown
+    int mUnkF4;                               // +0xF4
+    int mUnkF8;                               // +0xF8
+    int mUnkFC;                               // +0xFC
+    int mUnk100;                              // +0x100
+    float mMoveSpeed;                         // +0x104, 0.2
+    Event::String mMotion;                    // +0x108
+    std::vector<Event::String> mUpperMotion;  // +0x114
+    int mUnk120;                              // +0x120
+    std::vector<Unk124*> mChara;              // +0x124, the objects are deleted by the destructor
+    unsigned char mUnk130[4];                 // +0x130, unknown
+    std::vector<atn::Vector3> mPathPoint;     // +0x134
+    atn::NaturalCubicCurve mPath;             // +0x140
+    unsigned char mUnk190[4];                 // +0x190, unknown
+    int mUpperMotionInterval;                 // +0x194
+    int mShowPath;                            // +0x198, debug label "ShowPath"
+    unsigned char mUnk19C[4];                 // +0x19C, unknown
 };
 
 }  // namespace gmk

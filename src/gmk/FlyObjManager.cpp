@@ -80,7 +80,7 @@ FlyObjManager* FlyObjManager::SetTask(atn::Task* parent, const gs::GimmickPoint*
 
 FlyObjManager::FlyObjManager(atn::Task* parent, const gs::GimmickPoint* point)
     : GimmickCommon(parent, point->mGimmickId, point->mNo),
-      mUnk600(3.0f),
+      mColliRadius(3.0f),
       mPoint(point),
       mUnk618(0),
       mUnk61C(0) {
@@ -118,7 +118,7 @@ bool FlyObjManager::Query() {
         mUnk618 = 2;
     } else if (mUnk618 == 2) {
         for (unsigned int i = 0; i < mUnk5FC; i++) {
-            mUnits[i].mUnk50 = mUnk600;
+            mUnits[i].mUnk50 = mColliRadius;
         }
         mUnk61C = 1;
         return true;
@@ -144,7 +144,7 @@ void FlyObjManager::Draw() {
             if (unit.mUnk448 == 3 && unit.mUnk44C < 0) {
                 continue;
             }
-            if (Config::instance_->mUnk018 != 0) {
+            if (Config::instance_->mDrawMap != 0) {
                 unit.mModel.DrawRegister();
             }
         }
@@ -164,7 +164,7 @@ void FlyObjManager::Slot6() {
                 strcpy(mUnk3F4[motionCount], csv.GetNextCell());
                 motionCount++;
             } else if (strcmp(token, "COLLI_RADIUS") == 0) {
-                mUnk600 = atn::atof(csv.GetNextCell());
+                mColliRadius = atn::atof(csv.GetNextCell());
             }
         }
     } while (csv.NextLine());

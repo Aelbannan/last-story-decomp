@@ -35,7 +35,7 @@ public:
     // 0x800798D8: coefficients for the distance, the same as in GXInitLightDistAttn.
     void fn_800798D8(float* a0, float* a1, float* a2) const;
     void fn_80079994(GXLightObj* object, const Matrix3x4& view) const;  // 0x80079994: makes the light object of GX
-    float GetUnk24() const { return mUnk24; }  // inlined in 0x800795DC
+    float GetUnk24() const { return mRadius; }  // inlined in 0x800795DC
     void fn_80079BC8(MindowsFolder* folder);  // 0x80079BC8: adds the values to a debug folder
 
     LightChunk* mChunk;  // +0x00: 0 if the light is not from a scene file
@@ -43,11 +43,11 @@ public:
     Vector3 mPosition;   // +0x08
     Vector3 mDirection;  // +0x14
     int mUnk20;          // +0x20: GXDistAttnFn
-    float mUnk24;        // +0x24: "Radius" or "Length" in the debug menu
+    float mRadius;       // +0x24: "Radius" or "Length" in the debug menu
     // Copied one by one at 0x8052E984; the default constructor does not set these three.
-    float mUnk28;        // +0x28: "Radius2" or "Length2" in the debug menu, reference distance of GXInitLightDistAttn
+    float mRadius2;      // +0x28: "Radius2" or "Length2" in the debug menu, reference distance of GXInitLightDistAttn
     float mUnk2C;        // +0x2C: reference brightness of GXInitLightDistAttn
-    float mUnk30;        // +0x30: "Angle" in the debug menu
+    float mAngle;        // +0x30: "Angle" in the debug menu
     Color mColor;        // +0x34
 };
 

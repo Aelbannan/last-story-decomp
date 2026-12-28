@@ -66,7 +66,7 @@ void ModelInstance::fn_8009E6EC(int arg) {
 
     RenderManager::instance_->AddRender(this, 2, 0.0f);
     if (mEntry->mModel.TestAttribute(ModelBase::ATTRIBUTE_4) && mFlag.mBit7 != 0) {
-        RenderManager::instance_->AddRender(this, 3, mEntry->mModel.mUnk098);
+        RenderManager::instance_->AddRender(this, 3, mEntry->mModel.mPriority);
     }
 
     {
@@ -74,28 +74,28 @@ void ModelInstance::fn_8009E6EC(int arg) {
         if (model.IsReflected()) {
             if ((model.GetAttributes() & ModelBase::ATTRIBUTE_400) == ModelBase::ATTRIBUTE_400) {
                 if (mFlag.mBit5 != 0) {
-                    const Plane2& plane = model.GetScene()->mUnk154;
+                    const Plane2& plane = model.GetScene()->mReflectPlane;
                     if (plane.mNormal.Dot(reflected.mCenter) + plane.mDistance < reflected.mRadius) {
-                        RenderManager::instance_->AddRender(this, 4, mEntry->mModel.mUnk098);
+                        RenderManager::instance_->AddRender(this, 4, mEntry->mModel.mPriority);
                     }
                 }
             } else if (mFlag.mBit7 != 0) {
-                RenderManager::instance_->AddRender(this, 4, model.mUnk098);
+                RenderManager::instance_->AddRender(this, 4, model.mPriority);
             }
         }
     }
 
     if (mFlag.mBit7 != 0) {
         if (mEntry->mModel.TestAttribute(ModelBase::ATTRIBUTE_10)) {
-            RenderManager::instance_->AddRender(this, 8, mEntry->mModel.mUnk098);
+            RenderManager::instance_->AddRender(this, 8, mEntry->mModel.mPriority);
         }
         if (mEntry->mModel.TestAttribute(ModelBase::ATTRIBUTE_20)) {
-            RenderManager::instance_->AddRender(this, 6, mEntry->mModel.mUnk098);
+            RenderManager::instance_->AddRender(this, 6, mEntry->mModel.mPriority);
         }
     }
 
     if (mEntry->mModel.TestAttribute(ModelBase::ATTRIBUTE_2000)) {
-        RenderManager::instance_->AddRender(this, 9, mEntry->mModel.mUnk098);
+        RenderManager::instance_->AddRender(this, 9, mEntry->mModel.mPriority);
     }
 
     if (mEntry->mModel.TestAttribute(ModelBase::ATTRIBUTE_40000)) {
@@ -243,7 +243,7 @@ void ModelInstance::VFunc05() {}
 void ModelInstance::VFunc04(RenderManager* pParam) {
     if (mEntry->mModel.mLoadStep == 8) {
         if (mFlag.mBit7 != 0) {
-            if (atn::RenderConfig::instance_->mUnk1D0 != 0) {
+            if (atn::RenderConfig::instance_->mOcclusionEnabled != 0) {
                 mFlag.mBit7 = pParam->fn_800C0A50(mAABB) & 1;
             }
         }

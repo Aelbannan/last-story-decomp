@@ -11,7 +11,7 @@ namespace gmk {
 class DoorSeal : public GimmickCommon {
 public:
     DoorSeal(atn::Task* parent, int id, int no)
-        : GimmickCommon(parent, id, no), mModel(8, 0x20), mModel4C4(8, 0x20) {
+        : GimmickCommon(parent, id, no), mModel(8, 0x20), mModelAfter(8, 0x20) {
         mState = 0;
     }
     virtual ~DoorSeal();
@@ -29,7 +29,7 @@ public:
 
 private:
     atn::Model mModel;           // +0xF4, shown while the state is 1
-    atn::Model mModel4C4;        // +0x4C4
+    atn::Model mModelAfter;      // +0x4C4
     atn::ColliObject mColli;     // +0x894
     atn::EfpFile mEfp;           // +0x91C
 };

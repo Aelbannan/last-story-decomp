@@ -44,14 +44,14 @@ void PostFxMotionBlur::Render(RenderManager* render) {
     if (mIsEnabled != RenderConfig::Order()->GetMotionBlur().mUnk00) {
         mIsEnabled = RenderConfig::Order()->GetMotionBlur().mUnk00;
         if (RenderConfig::Order()->GetMotionBlur().mUnk00 != 0) {
-            mFade = RenderConfig::Order()->GetMotionBlur().mUnk14 != 0 ? 1.0f : 0.0f;
+            mFade = RenderConfig::Order()->GetMotionBlur().mStartBlend != 0 ? 1.0f : 0.0f;
         } else {
-            mFade = RenderConfig::Order()->GetMotionBlur().mUnk18 != 0 ? 1.0f : 0.0f;
+            mFade = RenderConfig::Order()->GetMotionBlur().mEndBlend != 0 ? 1.0f : 0.0f;
         }
     } else {
         if (mFade > 0.0f) {
-            mFade -= RenderConfig::Order()->GetMotionBlur().mUnk00 != 0 ? RenderConfig::Order()->GetMotionBlur().mUnk1C
-                                                                      : RenderConfig::Order()->GetMotionBlur().mUnk20;
+            mFade -= RenderConfig::Order()->GetMotionBlur().mUnk00 != 0 ? RenderConfig::Order()->GetMotionBlur().mStartBlendSpeed
+                                                                      : RenderConfig::Order()->GetMotionBlur().mEndBlendSpeed;
         }
         if (RenderConfig::Order()->GetMotionBlur().mUnk00 == 0 && mFade <= 0.0f) {
             mFrameNo = -1;
@@ -59,8 +59,8 @@ void PostFxMotionBlur::Render(RenderManager* render) {
             return;
         }
     }
-    mUnkA0 = RenderConfig::Order()->GetMotionBlur().mUnk0C;
-    mUnk9C = RenderConfig::Order()->GetMotionBlur().mUnk10;
+    mUnkA0 = RenderConfig::Order()->GetMotionBlur().mScale;
+    mUnk9C = RenderConfig::Order()->GetMotionBlur().mShift;
 
     // Weights of the current picture and of the frames before it; the sum is 1.
     float weights[5];
@@ -137,7 +137,7 @@ void PostFxMotionBlur::Render(RenderManager* render) {
         RenderManager::instance_->fn_800BFC18(0.0f, 0.0f, color);
     }
 
-    if (RenderConfig::Order()->GetMotionBlur().mUnk04 != 0) {
+    if (RenderConfig::Order()->GetMotionBlur().mDebug != 0) {
         float x = 16.0f;
         float y = screenHeight - screenHeight / 4.0f - 32.0f;
         float width = (screenWidth - 32.0f - 64.0f) / 4.0f;
@@ -148,7 +148,7 @@ void PostFxMotionBlur::Render(RenderManager* render) {
         }
         DrawHelper::instance_->DrawD2(x, y, 0.0f, width, 0.7f * width, 0xFFFFFFFF, &mFrames[frameNo], false);
     }
-    if (RenderConfig::Order()->GetMotionBlur().mUnk08 == 0) {
+    if (RenderConfig::Order()->GetMotionBlur().mFrozen == 0) {
         mFrameNo = (mFrameNo + 1) % 4;
         mFrameNum = mFrameNum + 1 > 3 ? 3 : mFrameNum + 1;
     }

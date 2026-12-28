@@ -40,7 +40,7 @@
 // ones that later tables use again. Entries with other texts would leave no trace, so the list may be incomplete.
 static const char* const sUnusedNames[] = {"ワープ", "ポイント移動", "隠れる"};
 
-// Texts of the debug window: CharaAIData::mUnk00, CharaAIData::mUnkE2 and AIManager::mUnk78.
+// Texts of the debug window: CharaAIData::mState, CharaAIData::mActMode and AIManager::mUnk78.
 static const char* const sStateName[] = {
     "初期状態", "待機", "ワープ", "ポイント移動", "隠れ移動", "バトル移動", "追跡", "隠れる",
     "近距離攻撃", "遠距離攻撃", "逃げる", "アイドリング", "回復", "防御体勢", 0,
@@ -69,8 +69,8 @@ AIManager::AIManager(atn::Task* parent)
     : atn::Task(parent),
       mUnk48(0),
       mUnk4C(0),
-      mUnk50(0),
-      mUnk54(0),
+      mDebugMode(0),
+      mDrawHate(0),
       mUnk58(0),
       mUnk78(0),
       mUnk7C(0),
@@ -82,17 +82,17 @@ AIManager::AIManager(atn::Task* parent)
       mUnk94(0.0f),
       mUnk98(1),
       mUnkDC(0),
-      mUnk7D0(-1),
-      mUnk7D4(450),
-      mUnk7D8(1) {
+      mAttackTargetFrame(-1),
+      mSupportTargetFrame(450),
+      mOffensiveWithTarget(1) {
     fn_8001C1B4();
     atn::MindowsFolder* folder = mFolder.CreateFolder("AIManager");
-    folder->AddBool("DebugMode", &mUnk50, 0, 0);
-    folder->AddBool("DrawHate", &mUnk54, 0, 0);
+    folder->AddBool("DebugMode", &mDebugMode, 0, 0);
+    folder->AddBool("DrawHate", &mDrawHate, 0, 0);
     atn::MindowsFolder* target = folder->AddFolder("Target");
-    target->AddInt("AttackTargetFrame", &mUnk7D0, -1, 9999, 1, 0, 0);
-    target->AddInt("SupportTargetFrame", &mUnk7D4, -1, 9999, 1, 0, 0);
-    target->AddBool("OffensiveWithTarget", &mUnk7D8, 0, 0);
+    target->AddInt("AttackTargetFrame", &mAttackTargetFrame, -1, 9999, 1, 0, 0);
+    target->AddInt("SupportTargetFrame", &mSupportTargetFrame, -1, 9999, 1, 0, 0);
+    target->AddBool("OffensiveWithTarget", &mOffensiveWithTarget, 0, 0);
     memset(mUnk9C, 0, sizeof(mUnk9C));
     TeamAIManager::SetTask(this);
 }
@@ -123,7 +123,7 @@ void AIManager::LoopExecute() {
 }
 
 void AIManager::Draw() {
-    if (mUnk50 != 0) {
+    if (mDebugMode != 0) {
         if (atn::Mindows::instance_ == 0 || atn::Mindows::instance_->mField04 == 0) {
             // Up and down change the kind, left and right the character.
             if (atn::Keyboard::instance_->Press(atn::Keyboard::PORT_0, 0xF1B8) ||
@@ -245,7 +245,7 @@ void AIManager::Draw() {
         }
     }
 
-    if (mUnk50 != 0) {
+    if (mDebugMode != 0) {
         atn::DrawHelper* helper = atn::DrawHelper::instance_;
         GameScene* scene = GameTask::instance_->GetScene();
         if (helper == 0 || scene == 0) {
@@ -304,10 +304,10 @@ void AIManager::Draw() {
             helper->DrawFont(valueX, textY, z - 1.0f, fontSize, fontSize, text, 0xD0FFFFFF, true, 1, 0.0f, false);
             textY += lineHeight;
             helper->DrawFont(nameX, textY, z - 1.0f, fontSize, fontSize, "ScriptID", nameColor, true, 1, 0.0f, false);
-            sprintf(text, "%d\0", chara->mUnk58);
+            sprintf(text, "%d\0", chara->mScriptID);
             helper->DrawFont(valueX, textY, z - 1.0f, fontSize, fontSize, text, 0xD0FFFFFF, true, 1, 0.0f, false);
             helper->DrawFont(nameX2, textY, z - 1.0f, fontSize, fontSize, "Unique", nameColor, true, 1, 0.0f, false);
-            sprintf(text, "%d\0", chara->mUnk80);
+            sprintf(text, "%d\0", chara->mUnique);
             helper->DrawFont(valueX2, textY, z - 1.0f, fontSize, fontSize, text, 0xD0FFFFFF, true, 1, 0.0f, false);
             textY += lineHeight;
             helper->DrawFont(nameX, textY, z - 1.0f, fontSize, fontSize, "AI", nameColor, true, 1, 0.0f, false);
@@ -319,64 +319,64 @@ void AIManager::Draw() {
             textY += 5.0f;
 
             helper->DrawFont(nameX, textY, z - 1.0f, fontSize, fontSize, "State", nameColor, true, 1, 0.0f, false);
-            if (0 <= data->mUnk00 && data->mUnk00 < 14) {
-                sprintf(text, "%s\0", sStateName[data->mUnk00]);
+            if (0 <= data->mState && data->mState < 14) {
+                sprintf(text, "%s\0", sStateName[data->mState]);
             } else {
-                sprintf(text, "%d\0", data->mUnk00);
+                sprintf(text, "%d\0", data->mState);
             }
             helper->DrawFont(valueX, textY, z - 1.0f, fontSize, fontSize, text, 0xD0FFFFFF, true, 1, 0.0f, false);
             textY += lineHeight;
             helper->DrawFont(nameX, textY, z - 1.0f, fontSize, fontSize, "ActMode", nameColor, true, 1, 0.0f, false);
-            if (0 <= data->mUnkE2 && data->mUnkE2 < 23 && 0 <= data->mUnkE4 && data->mUnkE4 < 23) {
-                sprintf(text, "Now:%s Old:%s Sub:%d\0", sActionName[data->mUnkE2], sActionName[data->mUnkE4], data->mUnkE6);
+            if (0 <= data->mActMode && data->mActMode < 23 && 0 <= data->mOldActMode && data->mOldActMode < 23) {
+                sprintf(text, "Now:%s Old:%s Sub:%d\0", sActionName[data->mActMode], sActionName[data->mOldActMode], data->mActModeSub);
             } else {
-                sprintf(text, "Now:%d Old:%d Sub:%d\0", data->mUnkE2, data->mUnkE4, data->mUnkE6);
+                sprintf(text, "Now:%d Old:%d Sub:%d\0", data->mActMode, data->mOldActMode, data->mActModeSub);
             }
             helper->DrawFont(valueX, textY, z - 1.0f, fontSize, fontSize, text, 0xD0FFFFFF, true, 1, 0.0f, false);
             textY += lineHeight;
             helper->DrawFont(nameX, textY, z - 1.0f, fontSize, fontSize, "ActCount", nameColor, true, 1, 0.0f, false);
-            sprintf(text, "%d\0", data->mUnkEC);
+            sprintf(text, "%d\0", data->mActCount);
             helper->DrawFont(valueX, textY, z - 1.0f, fontSize, fontSize, text, 0xD0FFFFFF, true, 1, 0.0f, false);
             helper->DrawFont(nameX2, textY, z - 1.0f, fontSize, fontSize, "ActEndFlg", nameColor, true, 1, 0.0f, false);
-            sprintf(text, "%d\0", data->mUnkE0_4000);
+            sprintf(text, "%d\0", data->mActEndFlg);
             helper->DrawFont(valueX2, textY, z - 1.0f, fontSize, fontSize, text, 0xD0FFFFFF, true, 1, 0.0f, false);
             textY += lineHeight;
             helper->DrawFont(nameX, textY, z - 1.0f, fontSize, fontSize, "Now", nameColor, true, 1, 0.0f, false);
-            if (data->mPointMove.mUnk00 > 0) {
-                sprintf(text, "%d\0", scene->mUnk98[data->mPointMove.mUnk00 - 1].mId);
+            if (data->mPointMove.mNow > 0) {
+                sprintf(text, "%d\0", scene->mUnk98[data->mPointMove.mNow - 1].mId);
             } else {
                 sprintf(text, "%d\0", 0);
             }
             helper->DrawFont(valueX, textY, z - 1.0f, fontSize, fontSize, text, 0xD0FFFFFF, true, 1, 0.0f, false);
             helper->DrawFont(nameX2, textY, z - 1.0f, fontSize, fontSize, "Next", nameColor, true, 1, 0.0f, false);
-            if (data->mPointMove.mUnk04 > 0) {
-                sprintf(text, "%d\0", scene->mUnk98[data->mPointMove.mUnk04 - 1].mId);
+            if (data->mPointMove.mNext > 0) {
+                sprintf(text, "%d\0", scene->mUnk98[data->mPointMove.mNext - 1].mId);
             } else {
                 sprintf(text, "%d\0", 0);
             }
             helper->DrawFont(valueX2, textY, z - 1.0f, fontSize, fontSize, text, 0xD0FFFFFF, true, 1, 0.0f, false);
             textY += lineHeight;
             helper->DrawFont(nameX, textY, z - 1.0f, fontSize, fontSize, "Dest", nameColor, true, 1, 0.0f, false);
-            if (data->mPointMove.mUnk08 > 0) {
-                sprintf(text, "%d\0", scene->mUnk98[data->mPointMove.mUnk08 - 1].mId);
+            if (data->mPointMove.mDest > 0) {
+                sprintf(text, "%d\0", scene->mUnk98[data->mPointMove.mDest - 1].mId);
             } else {
                 sprintf(text, "%d\0", 0);
             }
             helper->DrawFont(valueX, textY, z - 1.0f, fontSize, fontSize, text, 0xD0FFFFFF, true, 1, 0.0f, false);
             helper->DrawFont(nameX2, textY, z - 1.0f, fontSize, fontSize, "Hide", nameColor, true, 1, 0.0f, false);
-            if (data->mPointMove.mUnk0C > 0) {
-                sprintf(text, "%d\0", scene->mUnkAC[data->mPointMove.mUnk0C - 1].mId);
+            if (data->mPointMove.mHide > 0) {
+                sprintf(text, "%d\0", scene->mHidePointList[data->mPointMove.mHide - 1].mId);
             } else {
                 sprintf(text, "%d\0", 0);
             }
             helper->DrawFont(valueX2, textY, z - 1.0f, fontSize, fontSize, text, 0xD0FFFFFF, true, 1, 0.0f, false);
             textY += lineHeight;
             helper->DrawFont(nameX, textY, z - 1.0f, fontSize, fontSize, "Time", nameColor, true, 1, 0.0f, false);
-            sprintf(text, "%d\0", data->mUnkBC);
+            sprintf(text, "%d\0", data->mTime);
             helper->DrawFont(valueX, textY, z - 1.0f, fontSize, fontSize, text, 0xD0FFFFFF, true, 1, 0.0f, false);
             textY += lineHeight;
             helper->DrawFont(nameX, textY, z - 1.0f, fontSize, fontSize, "StateTimer", nameColor, true, 1, 0.0f, false);
-            sprintf(text, "%d\0", data->mUnk04);
+            sprintf(text, "%d\0", data->mStateTimer);
             helper->DrawFont(valueX, textY, z - 1.0f, fontSize, fontSize, text, 0xD0FFFFFF, true, 1, 0.0f, false);
             textY += lineHeight;
             helper->DrawFont(nameX, textY, z - 1.0f, fontSize, fontSize, "AreaID", nameColor, true, 1, 0.0f, false);
@@ -384,7 +384,7 @@ void AIManager::Draw() {
             helper->DrawFont(valueX, textY, z - 1.0f, fontSize, fontSize, text, 0xD0FFFFFF, true, 1, 0.0f, false);
             helper->DrawFont(nameX2, textY, z - 1.0f, fontSize, fontSize, "ShootAreaID", nameColor, true, 1, 0.0f, false);
             if (scene->fn_803C1884(data->mUnkB4) != 0) {
-                sprintf(text, "%d\0", scene->fn_803C1884(data->mUnkB4)->mUnk28);
+                sprintf(text, "%d\0", scene->fn_803C1884(data->mUnkB4)->mShootAreaID);
             } else {
                 sprintf(text, "0\0");
             }
@@ -403,7 +403,7 @@ void AIManager::Draw() {
             sprintf(text, "%d\0", data->mUnkC0);
             helper->DrawFont(valueX, textY, z - 1.0f, fontSize, fontSize, text, 0xD0FFFFFF, true, 1, 0.0f, false);
             helper->DrawFont(nameX2, textY, z - 1.0f, fontSize, fontSize, "ActionFlag", nameColor, true, 1, 0.0f, false);
-            sprintf(text, "%d\0", data->mUnkD8);
+            sprintf(text, "%d\0", data->mActionFlag);
             helper->DrawFont(valueX2, textY, z - 1.0f, fontSize, fontSize, text, 0xD0FFFFFF, true, 1, 0.0f, false);
             textY += lineHeight;
             textY += 5.0f;
@@ -433,26 +433,26 @@ void AIManager::Draw() {
             helper->DrawFont(valueX, textY, z - 1.0f, fontSize, fontSize, text, 0xD0FFFFFF, true, 1, 0.0f, false);
             textY += lineHeight;
             helper->DrawFont(nameX, textY, z - 1.0f, fontSize, fontSize, "Comment", nameColor, true, 1, 0.0f, false);
-            sprintf(text, "%s\0", data->mUnk1B0);
+            sprintf(text, "%s\0", data->mComment);
             helper->DrawFont(valueX, textY, z - 1.0f, fontSize, fontSize, text, 0xD0FFFFFF, true, 1, 0.0f, false);
 
-            if (data->mPointMove.mUnk00 > 0 && data->mPointMove.mUnk00 <= scene->mUnk74) {
-                const gs::MovePoint& point = scene->mUnk98[data->mPointMove.mUnk00 - 1];
+            if (data->mPointMove.mNow > 0 && data->mPointMove.mNow <= scene->mMovePointNum) {
+                const gs::MovePoint& point = scene->mUnk98[data->mPointMove.mNow - 1];
                 helper->DrawCylinder(point.mPosition.x, 4.0f + point.mPosition.y, point.mPosition.z, 0.0f,
                                      point.mRadius, 1.0f, 12, 0xFF99FF99);
             }
-            if (data->mPointMove.mUnk04 > 0 && data->mPointMove.mUnk04 <= scene->mUnk74) {
-                const gs::MovePoint& point = scene->mUnk98[data->mPointMove.mUnk04 - 1];
+            if (data->mPointMove.mNext > 0 && data->mPointMove.mNext <= scene->mMovePointNum) {
+                const gs::MovePoint& point = scene->mUnk98[data->mPointMove.mNext - 1];
                 helper->DrawCylinder(point.mPosition.x, 3.0f + point.mPosition.y, point.mPosition.z, 0.0f,
                                      point.mRadius, 1.0f, 12, 0xFF9999FF);
             }
-            if (data->mPointMove.mUnk08 > 0 && data->mPointMove.mUnk08 <= scene->mUnk74) {
-                const gs::MovePoint& point = scene->mUnk98[data->mPointMove.mUnk08 - 1];
+            if (data->mPointMove.mDest > 0 && data->mPointMove.mDest <= scene->mMovePointNum) {
+                const gs::MovePoint& point = scene->mUnk98[data->mPointMove.mDest - 1];
                 helper->DrawCylinder(point.mPosition.x, 2.0f + point.mPosition.y, point.mPosition.z, 0.0f,
                                      point.mRadius, 1.0f, 12, 0xFFFF9999);
             }
-            if (data->mPointMove.mUnk0C > 0 && data->mPointMove.mUnk0C <= scene->mUnkA8) {
-                const gs::HidePoint& point = scene->mUnkAC[data->mPointMove.mUnk0C - 1];
+            if (data->mPointMove.mHide > 0 && data->mPointMove.mHide <= scene->mHidePointNum) {
+                const gs::HidePoint& point = scene->mHidePointList[data->mPointMove.mHide - 1];
                 helper->DrawCylinder(point.mPosition.x, 2.0f + point.mPosition.y, point.mPosition.z, 0.0f, 3.0f, 1.0f, 12,
                                      0xFFFFFF99);
             }
@@ -469,12 +469,12 @@ void AIManager::Draw() {
                                 atn::math::DegreeToRadian(aiParam->mUnk50), 12, 0xFFFFFF00);
                 helper->fn_80063200(position.x, 3.0f + position.y, position.z, z, aiParam->mUnk58, 12, 0xFFFF9900);
             }
-            if (data->mPointMove.mUnk0C > 0) {
+            if (data->mPointMove.mHide > 0) {
                 const atn::Vector3& target = data->mPointMove.mUnk10;
                 helper->DrawCylinder(target.x, target.y, target.z, 0.0f, 1.0f, 10.0f, 12, 0xFF88FFFF);
             }
 
-            if (mUnk54 != 0) {
+            if (mDrawHate != 0) {
                 helper->DrawD2Rect(x + width, y, z, 180.0f, height, 0x90000000);
                 nameX += width;
                 helper->DrawFont(nameX, lineHeight, z, fontSize, fontSize, "Hate", nameColor, true, 1, 0.0f, false);
@@ -539,18 +539,18 @@ void AIManager::fn_80016888() {
             fn_80016A94(player, 0);
         }
         ExecuteScript(player);
-        player->mAIData.mUnk08 = player->mAIData.mPointMove.mUnk00;
+        player->mAIData.mUnk08 = player->mAIData.mPointMove.mNow;
     }
     for (NpcTask* npc = NpcManager::instance_->GetCharaTop(); npc != 0; npc = npc->GetNext()) {
         ExecuteScript(npc);
-        npc->mAIData.mUnk08 = npc->mAIData.mPointMove.mUnk00;
+        npc->mAIData.mUnk08 = npc->mAIData.mPointMove.mNow;
     }
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
         if (!enemy->mAIData.mUnkE0_8000) {
             fn_80016A94(enemy, 0);
         }
         ExecuteScript(enemy);
-        enemy->mAIData.mUnk08 = enemy->mAIData.mPointMove.mUnk00;
+        enemy->mAIData.mUnk08 = enemy->mAIData.mPointMove.mNow;
     }
     fn_8001C1BC();
     SetTaskPause(0);
@@ -583,7 +583,7 @@ int AIManager::fn_80016C10(int area, boost::function<bool(const gs::MovePoint&)>
     GameScene* scene = GameTask::instance_->GetScene();
     int total = 0;
     atn::SimpleArray<int> weights;
-    weights.Create(scene->mUnk74);
+    weights.Create(scene->mMovePointNum);
     memset(weights.GetData(), 0, sizeof(int) * weights.size());
     if (area > 0) {
         for (int no = 1; no <= scene->GetMovePointNum(); no++) {
@@ -680,7 +680,7 @@ int AIManager::fn_80017128(CharaTask* chara) {
         return 0;
     }
 
-    int oldState = data->mUnk00;
+    int oldState = data->mState;
     float targetDistance = 9999.0f;
     if (data->mTarget != 0) {
         targetDistance = (chara->mPosition - data->mTarget->mPosition).GetLength() - data->mTarget->mUnk5B0;
@@ -696,20 +696,20 @@ int AIManager::fn_80017128(CharaTask* chara) {
             hp = 100.0f * chara->mStatus.mHP / chara->mStatus.mUnkE8.mUnk84;
         }
         if (chara->mStatus.mUnkE8.mUnk88 > 0) {
-            mp = 100.0f * chara->mStatus.mUnk08 / chara->mStatus.mUnkE8.mUnk88;
+            mp = 100.0f * chara->mStatus.mMP / chara->mStatus.mUnkE8.mUnk88;
         }
     }
-    if (data->mUnk00 == 0) {
-        int region = data->mPointMove.mUnkA0;
-        data->mPointMove.mUnk00 = scene->FindMovePoint(chara->mPosition, chara->GetColliMask(), data->mUnkB4,
+    if (data->mState == 0) {
+        int region = data->mPointMove.mMovePointType;
+        data->mPointMove.mNow = scene->FindMovePoint(chara->mPosition, chara->GetColliMask(), data->mUnkB4,
                                                     region, -1.0f, 1);
     }
 
     ScriptInput* input = fn_8001C260();
     input->mSelf = chara;
-    input->mState = data->mUnk00;
-    input->mOrderDone = data->mUnkE0_4000;
-    input->mStateTime = data->mUnk04;
+    input->mState = data->mState;
+    input->mOrderDone = data->mActEndFlg;
+    input->mStateTime = data->mStateTimer;
     input->mPosition = chara->mPosition;
     input->mTargetDistance = targetDistance;
     input->mTarget = data->mTarget;
@@ -719,7 +719,7 @@ int AIManager::fn_80017128(CharaTask* chara) {
     input->mUnk30 = aiParam->mUnk58;
     input->mUnk34 = aiParam->mUnk5C;
     input->mUnk38 = aiParam->mUnk60;
-    input->mUnk3C = aiParam->mUnk30;
+    input->mUnk3C = aiParam->mBattleMoveRange;
     input->mUnk40 = aiParam->mUnk34;
     input->mUnk44 = aiParam->mUnk38;
     if (chara->mType == 3 && GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(10) > 0) {
@@ -736,7 +736,7 @@ int AIManager::fn_80017128(CharaTask* chara) {
     input->mHpPercent = hp;
     input->mUnk5C = mp;
     input->mUnk60 = data->mUnk08;
-    input->mSkillId = data->mPointMove.mUnk0C;
+    input->mSkillId = data->mPointMove.mHide;
     input->mUnk68 = chara->mUnk674;
     input->mUnk6C = data->mUnkC0;
     // Both arrays give a limit: 24 and 16 numbers here, 25 in the state of the scripts.
@@ -758,7 +758,7 @@ int AIManager::fn_80017128(CharaTask* chara) {
 
     ScriptOutput* output = fn_8001C26C();
     if (output->mChanged > 0) {
-        data->mUnk00 = output->mState;
+        data->mState = output->mState;
         if (output->mUnk0C != chara->mUnk674) {
             if (output->mUnk0C >= 0) {
                 if (output->mUnk0C < static_cast<int>(chara->mArms.size())) {
@@ -779,11 +779,11 @@ int AIManager::fn_80017128(CharaTask* chara) {
             data->mUnk1A0[i] = output->mChara[i + 1];
         }
     }
-    if (oldState != data->mUnk00) {
-        data->mUnk04 = 0;
-        data->mUnkE0_4000 = 0;
+    if (oldState != data->mState) {
+        data->mStateTimer = 0;
+        data->mActEndFlg = 0;
     } else {
-        data->mUnk04++;
+        data->mStateTimer++;
     }
     if (data->mUnkD0 != 0 && data->mUnkD0->Slot21() == 0) {
         data->mUnkD0 = 0;
@@ -793,7 +793,7 @@ int AIManager::fn_80017128(CharaTask* chara) {
 
 int AIManager::fn_8001794C(CharaTask* chara) {
     if (mUnk90 != chara->GetUnk80() % 4) {
-        chara->mAIData.mUnk04++;
+        chara->mAIData.mStateTimer++;
         return 0;
     }
 
@@ -803,18 +803,18 @@ int AIManager::fn_8001794C(CharaTask* chara) {
     if (scene == 0 || aiParam == 0) {
         return 0;
     }
-    int oldState = data->mUnk00;
-    if (data->mUnk00 == 0) {
-        int region = data->mPointMove.mUnkA0;
-        data->mPointMove.mUnk00 = scene->FindMovePoint(chara->mPosition, chara->GetColliMask(), data->mUnkB4,
+    int oldState = data->mState;
+    if (data->mState == 0) {
+        int region = data->mPointMove.mMovePointType;
+        data->mPointMove.mNow = scene->FindMovePoint(chara->mPosition, chara->GetColliMask(), data->mUnkB4,
                                                     region, -1.0f, 1);
     }
 
     ScriptInput* input = fn_8001C260();
     input->mSelf = chara;
-    input->mState = data->mUnk00;
-    input->mOrderDone = data->mUnkE0_4000;
-    input->mStateTime = data->mUnk04;
+    input->mState = data->mState;
+    input->mOrderDone = data->mActEndFlg;
+    input->mStateTime = data->mStateTimer;
     input->mPosition = chara->mPosition;
     input->mUnk30 = aiParam->mUnk58;
     input->mUnk34 = aiParam->mUnk5C;
@@ -838,7 +838,7 @@ int AIManager::fn_8001794C(CharaTask* chara) {
 
     ScriptOutput* output = fn_8001C26C();
     if (output->mChanged > 0) {
-        data->mUnk00 = output->mState;
+        data->mState = output->mState;
         for (int i = 0; i < 24 && i < 25; i++) {
             data->mUnk140[i] = output->mVar[i + 1];
         }
@@ -846,11 +846,11 @@ int AIManager::fn_8001794C(CharaTask* chara) {
             mUnk9C[i] = output->mUnk78[i + 1];
         }
     }
-    if (oldState != data->mUnk00) {
-        data->mUnk04 = 0;
-        data->mUnkE0_4000 = 0;
+    if (oldState != data->mState) {
+        data->mStateTimer = 0;
+        data->mActEndFlg = 0;
     } else {
-        data->mUnk04++;
+        data->mStateTimer++;
     }
     return 1;
 }
@@ -968,7 +968,7 @@ void AIManager::fn_800183E0(CharaTask* chara, CharaTask* target, const db::Skill
     aiTarget.mChara = target;
     aiTarget.mOwner = chara;
     aiTarget.mSkill = skill;
-    aiTarget.mTime = time > 0 ? time : mUnk7D0;
+    aiTarget.mTime = time > 0 ? time : mAttackTargetFrame;
     fn_800184F4(aiTarget);
 }
 
@@ -1077,7 +1077,7 @@ int AIManager::fn_80018BAC(const CharaTask* chara) {
 int AIManager::fn_80018C80(const CharaTask* chara, float angle, float minLength, float maxLength, int c, int d) {
     if (chara != 0) {
         int b = 0;
-        if ((chara->mAIData.mUnkD8 & 2) == 2) {
+        if ((chara->mAIData.mActionFlag & 2) == 2) {
             b = chara->mAIData.mUnkB8;
         }
         return fn_80018D5C(chara->mPosition, chara->mRotation.y, chara->mAIData.mUnkB4, angle, minLength, maxLength, b, c,
@@ -1323,8 +1323,8 @@ int AIManager::fn_800197A4(atn::Vector3* position, int* a, const CharaTask* char
             continue;
         }
         const gs::HidePoint* points[2];
-        points[0] = &scene->mUnkAC[connect.mFrom];
-        points[1] = &scene->mUnkAC[connect.mTo];
+        points[0] = &scene->mHidePointList[connect.mFrom];
+        points[1] = &scene->mHidePointList[connect.mTo];
         atn::Vector3 wall = points[1]->mPosition - points[0]->mPosition;
         float wallLength = wall.GetSquareLength();
         if (!(fabsf(wall.GetSquareLength()) < 1.1920929e-07f)) {
@@ -1377,7 +1377,7 @@ int AIManager::fn_800197A4(atn::Vector3* position, int* a, const CharaTask* char
             if (length > 0.0f) {
                 pointDirection.Normalize();
             }
-            if ((chara->mAIData.mUnkD8 & 4) != 4 && length < 100.0f) {
+            if ((chara->mAIData.mActionFlag & 4) != 4 && length < 100.0f) {
                 continue;
             }
             if (length > 400.0f && pointDirection.Dot(direction) < minDot) {
@@ -1434,8 +1434,8 @@ int AIManager::fn_80019E88(atn::Vector3* position, int* a, int no,
     if (connect == 0) {
         return 0;
     }
-    const gs::HidePoint& from = scene->mUnkAC[connect->mFrom];
-    const gs::HidePoint& to = scene->mUnkAC[connect->mTo];
+    const gs::HidePoint& from = scene->mHidePointList[connect->mFrom];
+    const gs::HidePoint& to = scene->mHidePointList[connect->mTo];
     if (from.mUnk3C != 0 || to.mUnk3C != 0) {
         return 0;
     }
@@ -1444,7 +1444,7 @@ int AIManager::fn_80019E88(atn::Vector3* position, int* a, int no,
     if (length > 0.0f) {
         direction.Normalize();
     }
-    const gs::HidePoint& point = scene->mUnkAC[no - 1];
+    const gs::HidePoint& point = scene->mHidePointList[no - 1];
     if (point.mUnk14 == 1 || point.mUnk14 == 2) {
         if (position != 0) {
             float distance = 0.2f * length;
