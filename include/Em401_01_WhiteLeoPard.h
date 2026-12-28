@@ -19,7 +19,8 @@ class Em401_01_WhiteLeoPard : public EnemyTask {
 public:
     // Values of mActionMode, after those of CharaTask. Names descriptive, from the functions of the modes.
     enum {
-        ACTION_MODE_DASH = 7   // at mDashSpeed
+        ACTION_MODE_DASH_READY = 6,  // looks at mDashTarget during mRushWait
+        ACTION_MODE_DASH = 7         // at mDashSpeed
     };
 
     Em401_01_WhiteLeoPard(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -50,7 +51,7 @@ public:
 
     // Inlined at 0x80320888; the name is descriptive.
     void StartRush(CharaTask* target) {
-        mActionMode = 6;
+        mActionMode = ACTION_MODE_DASH_READY;
         SetControlMode(CONTROL_MODE_PROGRAM);
         mCtrlModeSub = CTRL_SUB_ATTACK;
         mHitId = BattleTask::instance_->GetHitId();

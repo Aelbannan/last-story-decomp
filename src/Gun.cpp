@@ -35,7 +35,7 @@ void Gun::VFunc04(const atn::Vector3& a, const atn::Vector3& b, int c, int skill
 }
 
 void Gun::DrawRegister() {
-    if (mState != 3) {
+    if (mState != STATE_READY) {
         return;
     }
     int arrowVisible = 1;

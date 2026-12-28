@@ -69,7 +69,7 @@ void Popup::LoopExecute() {
     CharaTask* chara = gManager2->GetMyPlayerInfo()->mChara;
     GimmickCommon* gimmick = GimmickManager::instance_ != 0 ? GimmickManager::instance_->GetHead() : 0;
     while (gimmick != 0) {
-        if (gimmick->GetKind() == 18 && gimmick->IsActive()) {
+        if (gimmick->GetKind() == GimmickCommon::KIND_DROP_ITEM && gimmick->IsActive()) {
             gmk::DropItem* item = static_cast<gmk::DropItem*>(gimmick);
             if (db::GetWeaponByItemId(item->mItemSlot.GetItemId()) != 0) {
                 atn::Vector3 diff = gimmick->GetPosition() - chara->GetPosition();

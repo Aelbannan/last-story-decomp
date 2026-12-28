@@ -26,6 +26,8 @@ public:
         ACTION_MODE_ESCAPE_END = 12,    // appears there
         ACTION_MODE_JUMP = 13,          // jumps along a path, skill 0x674
         ACTION_MODE_JUMP_END = 14,      // on to the next point
+        ACTION_MODE_RUSH = 15,
+        ACTION_MODE_LEAP = 16,
         ACTION_MODE_HOLD = 17,          // holds mHoldChara
         ACTION_MODE_HOLD_END = 18,      // lets it go
         ACTION_MODE_HOLD_DAMAGE = 19,   // hurts it

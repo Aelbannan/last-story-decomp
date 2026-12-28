@@ -79,7 +79,7 @@ bool OnOff::Query() {
         if (mMap != 0) {
             for (MapPartsBase* part = mMap->mParts; part != 0; part = part->GetNext()) {
                 switch (part->GetType()) {
-                case 0: {
+                case MapPartsBase::TYPE_MODEL: {
                     MapPartsModel* modelPart = static_cast<MapPartsModel*>(part);
                     atn::Model& model = modelPart->GetModel();
                     atn::Matrix3x4 mtx = model.GetMatrix();
@@ -89,7 +89,7 @@ bool OnOff::Query() {
                     model.CalcMatrixStack(0);
                     break;
                 }
-                case 4: {
+                case MapPartsBase::TYPE_LOCATOR_SET: {
                     MapPartsLocatorSet* locSet = static_cast<MapPartsLocatorSet*>(part);
                     for (int i = 0; i < locSet->GetBuildingNum(); i++) {
                         MapLocatorInstance* building = locSet->GetBuildings()[i];
@@ -100,7 +100,7 @@ bool OnOff::Query() {
                     }
                     break;
                 }
-                case 5: {
+                case MapPartsBase::TYPE_GIMMICK_LOC: {
                     MapPartsGimmickLoc* gimmickLoc = static_cast<MapPartsGimmickLoc*>(part);
                     gimmickLoc->MoveEffects(mPosition, mRotation);
                     for (GimmickCommon* gmk = GimmickManager::instance_->GetHead(); gmk != 0; gmk = gmk->GetNext()) {
@@ -395,7 +395,7 @@ void OnOff::SetOn(int on) {
             mMap->FreezeTask();
         }
         for (MapPartsBase* part = mMap->mParts; part != 0; part = part->GetNext()) {
-            if (part->GetType() == 5) {
+            if (part->GetType() == MapPartsBase::TYPE_GIMMICK_LOC) {
                 if (mIsOn != 0) {
                     static_cast<MapPartsGimmickLoc*>(part)->Start();
                 } else {

@@ -340,10 +340,14 @@ void Bullet::CheckHits() {
     } else {
         hit = gColliList->FindSegmentHit(&entry, mLastPosition, mPosition, mask, ignore, 0);
     }
-    if (hit != 0 && (mFlags & 0x800) == 0x800 && (entry.mFlags & 1) != 1 && (entry.mFlags & 2) != 2) {
+    if (hit != 0 && (mFlags & 0x800) == 0x800 &&
+        (entry.mFlags & atn::ColliResult::HIT_GROUND) != atn::ColliResult::HIT_GROUND &&
+        (entry.mFlags & atn::ColliResult::HIT_CHARA) != atn::ColliResult::HIT_CHARA) {
         hit = 0;
     }
-    if (hit != 0 && (mFlags & 0x2000) == 0x2000 && (entry.mFlags & 2) == 2 && entry.mOwner->GetOwner() != GetTarget()) {
+    if (hit != 0 && (mFlags & 0x2000) == 0x2000 &&
+        (entry.mFlags & atn::ColliResult::HIT_CHARA) == atn::ColliResult::HIT_CHARA &&
+        entry.mOwner->GetOwner() != GetTarget()) {
         hit = 0;
     }
     if (hit != 0) {
@@ -405,7 +409,7 @@ void Bullet::HitEntry(const atn::ColliResult& entry) {
             param.mAttacker = mOwner;
             GimmickCommon* gimmick = (GimmickCommon*)entry.mOwner->GetOwner();
             switch (gimmick->GetKind()) {
-            case 1:
+            case GimmickCommon::KIND_FRAGILE_OBJECT:
                 if (power >= 2) {
                     int id = gimmick->mId % 1000;
                     if (id == 58 || id == 107 || id == 123) {
@@ -416,14 +420,14 @@ void Bullet::HitEntry(const atn::ColliResult& entry) {
                     type = 2;
                 }
                 break;
-            case 49:
+            case GimmickCommon::KIND_FLY_OBJ_MANAGER:
                 gimmick->Damaged(&param);
                 type = 6;
                 break;
-            case 16:
-            case 34:
-            case 41:
-            case 48:
+            case GimmickCommon::KIND_BRAZIER:
+            case GimmickCommon::KIND_WAIT_OBJECT:
+            case GimmickCommon::KIND_LAND_MINE:
+            case GimmickCommon::KIND_SPARK_CUBE:
                 gimmick->Damaged(&param);
                 type = 2;
                 break;

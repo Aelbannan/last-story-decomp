@@ -43,7 +43,7 @@ Np131LivingArmor::Np131LivingArmor(atn::Task* parent, const gs::NpcSetPoint* poi
       mCountDownFrame(0),
       mWasPlayerHide(0),
       mWasGimmickUsable(0) {
-    mCharaFlags |= 0x2000000;
+    mCharaFlags |= CHARA_FLAG_NO_ATTRACT_HATE;
     mStartEff.LoadRequest("ef_uc069.eff");
     mFlyEff.LoadRequest("gm005_009a_01.eff");
     mGimmickEfp.LoadRequest("ef_uc068.efp");
@@ -93,13 +93,13 @@ void Np131LivingArmor::LoopExecute() {
         UpdateFlyToGimmick();
         mShowHateLine = 0;
         mShowStatus = 0;
-        mCharaFlags |= 0x2000;
+        mCharaFlags |= CHARA_FLAG_UNTARGETABLE;
         break;
     case ACTION_MODE_GIMMICK_ACTION:
         ControlGimmickAction();
         mShowHateLine = 0;
         mShowStatus = 0;
-        mCharaFlags &= ~0x2000;
+        mCharaFlags &= ~CHARA_FLAG_UNTARGETABLE;
         break;
     case ACTION_MODE_DEAD:
         if (mExplodeState == 1) {
@@ -149,11 +149,11 @@ void Np131LivingArmor::LoopExecute() {
                 GameTask::instance_->SetLocalFlag(250, mScriptID);
             }
         }
-        mCharaFlags &= ~0x2000;
+        mCharaFlags &= ~CHARA_FLAG_UNTARGETABLE;
         break;
     default:
         LoopExecuteChara();
-        mCharaFlags &= ~0x2000;
+        mCharaFlags &= ~CHARA_FLAG_UNTARGETABLE;
         break;
     }
     if (sGimmickChecked == 0) {
@@ -244,7 +244,7 @@ void Np131LivingArmor::UpdateFlyToGimmick() {
 
 void Np131LivingArmor::Damaged(AttackInfo& info, int unused) {
     if (mActionMode == ACTION_MODE_FLY_TO_GIMMICK) {
-        info.mResult.mKind = 3;
+        info.mResult.mKind = Battle::ApplyResult::KIND_BLOCKED;
         info.mIsPopupShown = 0;
         info.mEffectKind = AttackInfo::EFFECT_KIND_AVOIDED;
         info.mHitEffectType = info.mSkill->mHitEffectType;

@@ -171,7 +171,7 @@ int ControlCharge::Execute() {
         } else if (IsTacViewWind() && mChargeFrame >= 20.0f) {
             if (mUseKey0 == 0 && mOwner->mCharaId == 1) {
                 TacView::Area wind;
-                wind.mKind = 1;
+                wind.mKind = TacView::Area::KIND_AREA;
                 wind.mPosition = mOwner->GetPosition() + mOwner->GetFront() * 5.0f;
                 wind.mRadius = 100.0f;
                 wind.mIsFixed = false;
@@ -695,8 +695,8 @@ int ControlZanTackle::Execute() {
         result = 1;
     }
     mOwner->ControlActionSub(move, rotation, 2.5f, 0);
-    mOwner->mCharaFlags &= ~0x80;
-    mOwner->mCharaFlags &= ~0x100;
+    mOwner->mCharaFlags &= ~CharaTask::CHARA_FLAG_STEEP;
+    mOwner->mCharaFlags &= ~CharaTask::CHARA_FLAG_EDGE;
     return result;
 }
 

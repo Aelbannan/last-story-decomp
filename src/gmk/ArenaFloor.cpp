@@ -28,18 +28,18 @@ ArenaFloor::~ArenaFloor() {}
 
 bool ArenaFloor::Query() {
     if (CheckCommonState() == 0) {
-        mState = 5;
+        mState = STATE_LEAVING;
         if (mMapTask != 0) {
             int count = 0;
             for (MapPartsBase* part = mMapTask->mParts; part != 0; part = part->GetNext()) {
                 switch (part->GetType()) {
-                case 0:
+                case MapPartsBase::TYPE_MODEL:
                     count++;
                     break;
-                case 4:
+                case MapPartsBase::TYPE_LOCATOR_SET:
                     count += ((MapPartsLocatorSet*)part)->GetBuildingNum();
                     break;
-                case 5:
+                case MapPartsBase::TYPE_GIMMICK_LOC:
                     for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
                          gimmick = gimmick->GetNext()) {
                         if (gimmick->GetParent() == part) {
@@ -53,7 +53,7 @@ bool ArenaFloor::Query() {
             int index = 0;
             for (MapPartsBase* part = mMapTask->mParts; part != 0; part = part->GetNext()) {
                 switch (part->GetType()) {
-                case 0: {
+                case MapPartsBase::TYPE_MODEL: {
                     atn::Model* model = &((MapPartsModel*)part)->GetModel();
                     Piece& piece = mPieces[index];
                     piece.mType = part->GetType();
@@ -62,7 +62,7 @@ bool ArenaFloor::Query() {
                     index++;
                     break;
                 }
-                case 4: {
+                case MapPartsBase::TYPE_LOCATOR_SET: {
                     MapPartsLocatorSet* locPart = (MapPartsLocatorSet*)part;
                     for (int i = 0; i < locPart->GetBuildingNum(); i++) {
                         MapLocatorInstance* building = locPart->GetBuilding(i);
@@ -74,7 +74,7 @@ bool ArenaFloor::Query() {
                     }
                     break;
                 }
-                case 5: {
+                case MapPartsBase::TYPE_GIMMICK_LOC: {
                     MapPartsGimmickLoc* gmkPart = (MapPartsGimmickLoc*)part;
                     gmkPart->MoveEffects(mPosition, mRotation);
                     for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
@@ -98,29 +98,29 @@ bool ArenaFloor::Query() {
 }
 
 void ArenaFloor::Start() {
-    ScriptParam param(1);
+    ScriptParam param(STATE_AWAY);
     if (mLocData == 1) {
-        param.mState = 4;
+        param.mState = STATE_IN_PLACE;
     }
     ScriptTrigger(&param);
 }
 
 void ArenaFloor::LoopExecute() {
-    if (mState == 0) {
+    if (mState == STATE_INIT) {
         Start();
     }
-    if (mState == 2) {
-        ScriptParam param(3);
+    if (mState == STATE_COME_REQUEST) {
+        ScriptParam param(STATE_COMING);
         ScriptTrigger(&param);
     }
-    if (mState == 3 || mState == 5) {
+    if (mState == STATE_COMING || mState == STATE_LEAVING) {
         float step = atn::RenderConfig::instance_->mFrameSpeed;
         MovePieces(1.0f - mMoveFrame / mMoveTime);
-        if (mState == 3) {
+        if (mState == STATE_COMING) {
             mMoveFrame += step;
             if (mMoveFrame >= mMoveTime) {
                 mMoveFrame = mMoveTime;
-                ScriptParam param(4);
+                ScriptParam param(STATE_IN_PLACE);
                 ScriptTrigger(&param);
                 SetMapEffects(1);
             }
@@ -128,7 +128,7 @@ void ArenaFloor::LoopExecute() {
             mMoveFrame -= step;
             if (mMoveFrame < 0.0f) {
                 mMoveFrame = 0.0f;
-                ScriptParam param(1);
+                ScriptParam param(STATE_AWAY);
                 ScriptTrigger(&param);
             }
         }
@@ -163,7 +163,7 @@ void ArenaFloor::SetMapEffects(int start) {
     if (start != 0) {
         MapPartsBase* part = mMapTask->mParts;
         while (part != 0) {
-            if (part->GetType() == 5) {
+            if (part->GetType() == MapPartsBase::TYPE_GIMMICK_LOC) {
                 MapPartsGimmickLoc* loc = (MapPartsGimmickLoc*)part;
                 loc->Start();
             }
@@ -172,7 +172,7 @@ void ArenaFloor::SetMapEffects(int start) {
     } else {
         MapPartsBase* part = mMapTask->mParts;
         while (part != 0) {
-            if (part->GetType() == 5) {
+            if (part->GetType() == MapPartsBase::TYPE_GIMMICK_LOC) {
                 MapPartsGimmickLoc* loc = (MapPartsGimmickLoc*)part;
                 loc->Stop();
             }
@@ -219,19 +219,19 @@ int ArenaFloor::ScriptTrigger(ScriptParam* param) {
     }
     mState = param->mState;
     switch (mState) {
-    case 1:
-    case 2:
-    case 3:
+    case STATE_AWAY:
+    case STATE_COME_REQUEST:
+    case STATE_COMING:
         mMoveFrame = 0.0f;
         MovePieces(1.0f);
         SetMapEffects(0);
         break;
-    case 4:
+    case STATE_IN_PLACE:
         mMoveFrame = mMoveTime;
         MovePieces(0.0f);
         SetMapEffects(1);
         break;
-    case 5:
+    case STATE_LEAVING:
         mMoveFrame = mMoveTime;
         MovePieces(0.0f);
         SetMapEffects(0);

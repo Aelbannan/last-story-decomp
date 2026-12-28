@@ -29,7 +29,7 @@ int BehaviorMoveTo::Notify(Action* action, int mode) {
     case 6: {
         Sequence* sequence = action->GetSequence();
         Actor* actor = sequence->GetActors().Find(action->GetParam(1)->GetActorId());
-        if (actor->GetState() == 6) {
+        if (actor->GetState() == Event::Actor::STATE_WORLD) {
             action->ParamToWorld(2);
         }
         break;

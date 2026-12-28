@@ -57,7 +57,7 @@ bool PassBoard::Query() {
             MapTask* map = GameTask::instance_->GetCurrentMap();
             if (map != 0) {
                 for (MapPartsBase* part = map->mParts; part != 0; part = part->GetNext()) {
-                    if (part->GetType() == 4) {
+                    if (part->GetType() == MapPartsBase::TYPE_LOCATOR_SET) {
                         MapPartsLocatorSet* locatorSet = static_cast<MapPartsLocatorSet*>(part);
                         for (int i = 0; i < entry.mCount; i++) {
                             for (int j = 0; j < locatorSet->GetBuildingNum(); j++) {

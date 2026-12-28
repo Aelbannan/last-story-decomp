@@ -34,7 +34,8 @@ static const ActionType::Param s_CutParams[] = {
 };
 
 Cut::Cut(Sequence* sequence, int id)
-    : mSequence(sequence), mSkip(0), mCinematic(1), mInEffect(0), mInDuration(0), mOutEffect(0), mOutDuration(0),
+    : mSequence(sequence), mSkip(SKIP_NONE), mCinematic(1), mInEffect(0), mInDuration(0), mOutEffect(0),
+      mOutDuration(0),
       mNextCut(-1), mLength(0), mLightCommandInfo(0, 0, 0, 0) {
     mId = id;
 }
@@ -61,13 +62,13 @@ Section* Cut::AddSection(int type) {
 
 const char* Cut::GetSkipTypeName(int type) const {
     switch (type) {
-    case 0:
+    case SKIP_NONE:
         return "none";
-    case 1:
+    case SKIP_NEXT:
         return "next";
-    case 2:
+    case SKIP_ALL:
         return "all";
-    case 3:
+    case SKIP_FAST:
         return "fast";
     case 4:
         return "unknow";

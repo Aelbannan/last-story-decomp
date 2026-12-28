@@ -42,7 +42,7 @@ bool EnemyLizerdBlade::Query() {
     if (EnemyTask::Query()) {
         ReadParameter();
         mUseAttackedSpecial = 1;
-        mCharaFlags |= 0x8000000;
+        mCharaFlags |= CHARA_FLAG_DUCK_PASS_WALLS;
         return true;
     }
     return false;

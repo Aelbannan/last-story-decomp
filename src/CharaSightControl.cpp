@@ -11,7 +11,7 @@
 // 0x8012980C
 CharaSightControl::CharaSightControl()
     : mOwner(0),
-      mType(0),
+      mType(TYPE_NONE),
       mTargetMtx(0),
       mOffset(0.0f, 0.0f, 0.0f),
       mRotation(0.0f, 0.0f, 0.0f),
@@ -46,14 +46,14 @@ void CharaSightControl::Init(CharaTask* owner) {
 // 0x80129930
 void CharaSightControl::SetTargetPosition(const atn::Vector3& offset, float speed) {
     mOffset = offset;
-    mType = 2;
+    mType = TYPE_POSITION;
     mSpeed = speed;
 }
 
 // 0x80129954
 void CharaSightControl::SetTargetRotation(const atn::Vector3& offset, float speed) {
     mOffset = offset;
-    mType = 3;
+    mType = TYPE_ROTATION;
     mSpeed = speed;
 }
 
@@ -63,12 +63,12 @@ void CharaSightControl::SetTargetNode(atn::ModelBase* model, const char* node, c
     if (node != 0) {
         mTargetMtx = model->GetNodeMatrix(node);
         mOffset = offset;
-        mType = 1;
+        mType = TYPE_NODE;
         mSpeed = speed;
     } else {
         mTargetMtx = &model->mPose.mMtx;
         mOffset = offset;
-        mType = 1;
+        mType = TYPE_NODE;
         mSpeed = speed;
     }
 }
@@ -77,7 +77,7 @@ void CharaSightControl::SetTargetNode(atn::ModelBase* model, const char* node, c
 void CharaSightControl::ClearTarget(float speed) {
     mTargetMtx = 0;
     mOffset.Set(0.0f, 0.0f, 0.0f);
-    mType = 0;
+    mType = TYPE_NONE;
     mSpeed = speed;
 }
 
@@ -113,7 +113,7 @@ void CharaSightControl::Update() {
             break;
     }
 
-    if (mType == 3) {
+    if (mType == TYPE_ROTATION) {
         targetRot = mOffset;
         if (atn::Fabs(targetRot.y) > mMaxAngle.y) {
             targetRot.y = targetRot.y > 0.0f ? mMaxAngle.y : -mMaxAngle.y;
@@ -121,9 +121,9 @@ void CharaSightControl::Update() {
         if (atn::Fabs(targetRot.x) > mMaxAngle.x) {
             targetRot.x = targetRot.x > 0.0f ? mMaxAngle.x : -mMaxAngle.x;
         }
-    } else if (mType != 0) {
+    } else if (mType != TYPE_NONE) {
         atn::Vector3 targetPos(mOffset);
-        if (mType == 1 && mTargetMtx != 0) {
+        if (mType == TYPE_NODE && mTargetMtx != 0) {
             targetPos += mTargetMtx->GetTranslation();
         }
         atn::Vector3 dir;
@@ -155,7 +155,7 @@ void CharaSightControl::Update() {
 
     mRotation = atn::Lerp(mRotation, targetRot, mSpeed);
     mIsHeadTurned = 0;
-    if (mType == 3) {
+    if (mType == TYPE_ROTATION) {
         mIsHeadTurned = 1;
     } else if (atn::Fabs(mRotation.x) > 0.001f || atn::Fabs(mRotation.y) > 0.001f) {
         mIsHeadTurned = 1;
@@ -221,7 +221,7 @@ int CharaSightControl::TurnNode(atn::Matrix3x4* matrix, const atn::NodeChunk& no
         if (strcmp(node.mName, "head") == 0) {
             atn::Matrix3x4 m(*matrix);
             m.RotateY(-mRotation.x * mHeadRate);
-            if (mType == 3) {
+            if (mType == TYPE_ROTATION) {
                 m.RotateZ(mRotation.z * mHeadRate);
             }
             *matrix = m;
@@ -233,7 +233,7 @@ int CharaSightControl::TurnNode(atn::Matrix3x4* matrix, const atn::NodeChunk& no
         } else if (mTurnNodeNum >= 1 && strcmp(node.mName, "neck") == 0) {
             atn::Matrix3x4 m(*matrix);
             m.RotateY(-mRotation.x * mNeckRate);
-            if (mType == 3) {
+            if (mType == TYPE_ROTATION) {
                 m.RotateZ(mRotation.z * mNeckRate);
             }
             *matrix = m;
@@ -266,7 +266,7 @@ int CharaSightControl::TurnNode(atn::Matrix3x4* matrix, const atn::NodeChunk& no
         if (strcmp(node.mName, "eye_L") == 0) {
             atn::Matrix3x4 m(*matrix);
             m.RotateX(mEyeRotations[0].x);
-            if (mType == 3) {
+            if (mType == TYPE_ROTATION) {
                 m.RotateZ(mEyeRotations[0].z);
             }
             m.RotateY(mEyeRotations[0].y);
@@ -275,7 +275,7 @@ int CharaSightControl::TurnNode(atn::Matrix3x4* matrix, const atn::NodeChunk& no
         } else if (strcmp(node.mName, "eye_R") == 0) {
             atn::Matrix3x4 m(*matrix);
             m.RotateX(mEyeRotations[1].x);
-            if (mType == 3) {
+            if (mType == TYPE_ROTATION) {
                 m.RotateZ(mEyeRotations[1].z);
             }
             m.RotateY(mEyeRotations[1].y);

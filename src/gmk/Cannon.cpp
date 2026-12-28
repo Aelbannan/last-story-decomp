@@ -31,7 +31,7 @@ Cannon::Cannon(atn::Task* parent, int id, int no)
       mUnk91C(0.5f),
       mUnk920(100.0f),
       mWindDirection(0.3f, 0.0f, 0.0f) {
-    mState = 0;
+    mState = STATE_INIT;
 }
 
 Cannon::~Cannon() {}
@@ -48,49 +48,49 @@ bool Cannon::Query() {
 void Cannon::LoopExecute() {
     Update(mModel, 1);
     Update(mModelCrush, 1);
-    if (mState == 0) {
+    if (mState == STATE_INIT) {
         atn::EffectManager::instance_->GroupClear(this, 1, 1);
         Start();
-    } else if (mState == 2) {
+    } else if (mState == STATE_START_REQUEST) {
         atn::EffectManager::instance_->GroupClear(this, 1, 1);
-        ScriptParam param(3);
+        ScriptParam param(STATE_START);
         if (mId % 1000 != 0) {
-            param.mState = 4;
+            param.mState = STATE_SHOOT_WAIT;
         }
         ScriptTrigger(&param);
         Update(mModel, 1);
         Update(mModelCrush, 1);
     }
     switch (mState) {
-    case 3:
+    case STATE_START:
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            ScriptParam param(4);
+            ScriptParam param(STATE_SHOOT_WAIT);
             ScriptTrigger(&param);
         }
         break;
-    case 4:
+    case STATE_SHOOT_WAIT:
         if (mShootTimer > 0) {
             mShootTimer--;
             if (mShootTimer <= 0) {
-                ScriptParam param(5);
+                ScriptParam param(STATE_SHOOT);
                 ScriptTrigger(&param);
             }
         }
         break;
-    case 5:
+    case STATE_SHOOT:
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            ScriptParam param(4);
+            ScriptParam param(STATE_SHOOT_WAIT);
             ScriptTrigger(&param);
         }
         break;
-    case 6: {
-        ScriptParam param(7);
+    case STATE_CRUSH: {
+        ScriptParam param(STATE_CRUSHED);
         ScriptTrigger(&param);
         break;
     }
@@ -154,11 +154,11 @@ void Cannon::Start() {
     ClearCommands();
     Update(mModel, 1);
     Update(mModelCrush, 1);
-    ScriptParam param(1);
+    ScriptParam param(STATE_CLOSED);
     if (mLocData == 1) {
-        param.mState = 4;
+        param.mState = STATE_SHOOT_WAIT;
     } else if (mLocData == 2) {
-        param.mState = 7;
+        param.mState = STATE_CRUSHED;
     }
     ScriptTrigger(&param);
 }
@@ -168,22 +168,22 @@ int Cannon::ScriptTrigger(ScriptParam* param) {
         return 0;
     }
     switch (param->mState) {
-    case 1:
+    case STATE_CLOSED:
         mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
         UpdateMotion(&mModel);
         mModel.SetMotionFrame(0, 0.0f);
         break;
-    case 3:
+    case STATE_START:
         mModel.SetMotion(0, 0, 0.0f, 0, 1, 0.1f, 1);
         atn::SE::Play(mSeStart.c_str(), mPosition, 1.0f, 0, -1);
         break;
-    case 4:
+    case STATE_SHOOT_WAIT:
         mShootTimer = mShootWait;
         if (mShootWaitRand > 0) {
             mShootTimer += rand() % mShootWaitRand - mShootWaitRand / 2;
         }
         break;
-    case 5:
+    case STATE_SHOOT:
         if (mLocData != 0) {
             mModel.SetMotion(0, 2, 0.0f, 0, 1, 0.1f, 1);
         } else {
@@ -195,7 +195,7 @@ int Cannon::ScriptTrigger(ScriptParam* param) {
         atn::EffectManager::instance_->GroupSetSpeed(this, 1, &mWindDirection);
         atn::SE::Play(mSeShoot.c_str(), mPosition, 1.0f, 0, -1);
         break;
-    case 6:
+    case STATE_CRUSH:
         atn::EffectManager::instance_->SetKind(1);
         atn::EffectManager::instance_->GroupClear(this, 1, 1);
         atn::eff::nbEffGroup(this, 1);
@@ -203,8 +203,8 @@ int Cannon::ScriptTrigger(ScriptParam* param) {
         atn::EffectManager::instance_->SetKind(0);
         atn::SE::Play(mSeCrush.c_str(), mPosition, 1.0f, 0, -1);
         break;
-    case 7:
-        if (mState != 6) {
+    case STATE_CRUSHED:
+        if (mState != STATE_CRUSH) {
             atn::EffectManager::instance_->SetKind(1);
             atn::EffectManager::instance_->GroupClear(this, 1, 1);
             atn::eff::nbEffGroup(this, 1);
@@ -218,21 +218,21 @@ int Cannon::ScriptTrigger(ScriptParam* param) {
 }
 
 void Cannon::SetGimmickState(int state) {
-    ScriptParam param(4);
+    ScriptParam param(STATE_SHOOT_WAIT);
     switch (state) {
     case 0:
     case 1:
     case 2:
-        param.mState = 1;
+        param.mState = STATE_CLOSED;
         break;
     case 3:
     case 4:
     case 5:
-        param.mState = 4;
+        param.mState = STATE_SHOOT_WAIT;
         break;
     case 6:
     case 7:
-        param.mState = 7;
+        param.mState = STATE_CRUSHED;
         break;
     }
     ScriptTrigger(&param);
@@ -256,7 +256,7 @@ void Cannon::SetMindows(atn::MindowsFolder* folder) {
 }
 
 atn::Model* Cannon::GetCurrentModel() {
-    if (mState < 6) {
+    if (mState < STATE_CRUSH) {
         return &mModel;
     }
     return &mModelCrush;

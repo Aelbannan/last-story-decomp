@@ -416,9 +416,9 @@ void Em302KrakenMp::LoopExecute() {
     }
     mAIData.mBattleMode = mBattleState != 3;
     if (mBattleState == 3) {
-        mCharaFlags |= 0x2000;
+        mCharaFlags |= CHARA_FLAG_UNTARGETABLE;
     } else {
-        mCharaFlags &= ~0x2000;
+        mCharaFlags &= ~CHARA_FLAG_UNTARGETABLE;
     }
     mBattleTimer++;
     UpdateStatus();

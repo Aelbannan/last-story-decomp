@@ -160,7 +160,7 @@ MapTask* MapTask::SetTask(atn::Task* parent, int type, int id, int subId) {
 }
 
 MapTask::MapTask(atn::Task* parent, const char* fileName)
-    : atn::Task(parent), mType(0), mId(0), mSubId(0), mMapIdTable(0), mParts(0), mIsLoaded(0),
+    : atn::Task(parent), mType(MAP_TYPE_WORLD), mId(0), mSubId(0), mMapIdTable(0), mParts(0), mIsLoaded(0),
       mClearColor(0.0f, 0.0f, 0.0f, 1.0f), mCurrentArea(0), mFolder(0), mCameraLevel(0), mCameraFadeFrame(0), mDefaultCameraLevel(0),
       mHasCeiling(0), mNearEnd(0.0f), mIsRenderLocked(0), mIsTown(0), mUnk100(0), mBrightness(0), mAreaIndex(0), mLastAreaIndex(0),
       mAreaBlend(0.0f), mAreaBlendSpeed(0.01f), mEnabled(1) {
@@ -268,8 +268,9 @@ bool MapTask::Query() {
         mMapFile.Release();
     }
     if (IsChildTaskAllQueried() && !mCameraFile.IsLoading() && !mAmbientCamera.IsLoading()) {
-        if (GameTask::instance_ != 0 && (TownTask::instance_ == 0 || TownTask::instance_ == this) && mType != 5 &&
-            mType != 6) {
+        if (GameTask::instance_ != 0 && (TownTask::instance_ == 0 || TownTask::instance_ == this) &&
+            mType != MAP_TYPE_5 &&
+            mType != MAP_TYPE_6) {
             GameTask::instance_->GetCamera().InitParams();
             SetCameraLevel(0, 0, -1, 0);
             float rate = mMapIdTable != 0 ? mMapIdTable->mAmbientCameraRate : 1.0f;
@@ -284,7 +285,7 @@ bool MapTask::Query() {
         for (MapPartsBase* part = mParts; part != 0; part = part->GetNext()) {
             mBox = mBox.GetUnion(part->MakeBox(0));
             part->SetMindows(mFolder);
-            if (part->GetType() == 5) {
+            if (part->GetType() == MapPartsBase::TYPE_GIMMICK_LOC) {
                 static_cast<MapPartsGimmickLoc*>(part)->SetAreaEffConfig();
             }
             if (part->HasCeiling()) {
@@ -336,9 +337,9 @@ void MapTask::SetPartsScenes() {
         return;
     }
     for (MapPartsBase* part = mParts; part != 0; part = part->GetNext()) {
-        if (part->GetType() == 4) {
+        if (part->GetType() == MapPartsBase::TYPE_LOCATOR_SET) {
             static_cast<MapPartsLocatorSet*>(part)->SetAreaScenes(areas);
-        } else if (part->GetType() == 5) {
+        } else if (part->GetType() == MapPartsBase::TYPE_GIMMICK_LOC) {
             static_cast<MapPartsGimmickLoc*>(part)->SetAreaScenes(areas);
         }
     }
@@ -348,20 +349,20 @@ void MapTask::SetPartsScenes() {
         for (unsigned int j = 0; j < areas->mAreas[i]->mNames.size(); j++) {
             const std::string& areaName = area->mNames[j];
             for (MapPartsBase* part = mParts; part != 0; part = part->GetNext()) {
-                if (part->GetType() == 0) {
+                if (part->GetType() == MapPartsBase::TYPE_MODEL) {
                     MapPartsModel* model = static_cast<MapPartsModel*>(part);
                     std::string name =
                         atn::FileGetNameWithoutExtension(atn::FileGetLeaf(model->GetModel().GetName()));
                     if (areaName == name) {
                         model->GetModel().SetScene(&area->mScene);
                     }
-                } else if (part->GetType() == 4) {
+                } else if (part->GetType() == MapPartsBase::TYPE_LOCATOR_SET) {
                     MapPartsLocatorSet* locators = static_cast<MapPartsLocatorSet*>(part);
                     std::string name = atn::FileGetNameWithoutExtension(atn::FileGetLeaf(locators->GetName()));
                     if (areaName == name) {
                         locators->SetScene(&area->mScene);
                     }
-                } else if (part->GetType() == 5) {
+                } else if (part->GetType() == MapPartsBase::TYPE_GIMMICK_LOC) {
                     MapPartsGimmickLoc* gimmicks = static_cast<MapPartsGimmickLoc*>(part);
                     std::string name = atn::FileGetNameWithoutExtension(atn::FileGetLeaf(gimmicks->GetFileName()));
                     if (areaName == name) {
@@ -616,7 +617,7 @@ void MapTask::CreateParts(atn::CsvTab& csv, int update) {
             MapPartsBase* part = CreatePart(this, cell, csv);
             if (part != 0) {
                 AddParts(part);
-                if (part->GetType() == 6) {
+                if (part->GetType() == MapPartsBase::TYPE_AREA) {
                     MapPartsArea* area = static_cast<MapPartsArea*>(part);
                     if (mAreas.size() != 0 && mCurrentArea == 0) {
                         mCurrentArea = MapPartsArea::SetTask(this, 6, area->mFile.GetName());
@@ -666,7 +667,7 @@ void MapTask::SetHidingPartsVisible(int show, const atn::Vector3& position) {
 MapLocatorInstance* MapTask::FindLocator(const std::string& name) {
     unsigned int crc = atn::crc32(name.c_str());
     for (MapPartsBase* part = mParts; part != 0; part = part->GetNext()) {
-        if (part->GetType() == 4) {
+        if (part->GetType() == MapPartsBase::TYPE_LOCATOR_SET) {
             atn::SimpleArray<MapLocatorInstance*>& buildings =
                 static_cast<MapPartsLocatorSet*>(part)->GetBuildings();
             for (int i = 0; i < (int)buildings.size(); i++) {
@@ -684,7 +685,7 @@ MapLocatorInstance* MapTask::FindLocator(const std::string& name) {
 // 0x804A0614; the name and body are not proven.
 void MapTask::GetBuildings(std::vector<MapLocatorInstance*>& result) {
     for (MapPartsBase* part = mParts; part != 0; part = part->GetNext()) {
-        if (part->GetType() == 4) {
+        if (part->GetType() == MapPartsBase::TYPE_LOCATOR_SET) {
             atn::SimpleArray<MapLocatorInstance*>& buildings =
                 static_cast<MapPartsLocatorSet*>(part)->GetBuildings();
             for (int i = 0; i < (int)buildings.size(); i++) {

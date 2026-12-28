@@ -21,6 +21,24 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class EnemyTasha : public SpecialEnemyBase {
 public:
+    // Values of mStance. Names descriptive, from what each value does.
+    enum { STANCE_POWER_HIT = 0, STANCE_FULL_GUARD = 1, STANCE_HASTE = 2, STANCE_NONE = 3 };
+    // Values of mActionMode from 6 on. Names descriptive, the attacks after the words of the csv file.
+    enum {
+        ACTION_MODE_IDLE = 6,
+        ACTION_MODE_WAIT = 7,                 // with the guard
+        ACTION_MODE_APPROACH = 8,
+        ACTION_MODE_NORMAL_ATTACK = 9,
+        ACTION_MODE_CROSS_ATTACK = 10,
+        ACTION_MODE_JUMP_ATTACK = 11,
+        ACTION_MODE_SWORD_DANCE = 12,         // SwordDanceAttackBegin and Middle
+        ACTION_MODE_SWORD_DANCE_FINISH = 13,
+        ACTION_MODE_CHANGE_STANCE = 14,
+        ACTION_MODE_COUNTER_ATTACK = 15,
+        ACTION_MODE_BACK_STEP = 16,           // mBackstepDistance
+        ACTION_MODE_WARP = 17,                // WarpRadius
+        ACTION_MODE_WARP_ATTACK = 18          // PrepareWarpAttack
+    };
     // An event during the battle, sizeof 0x14. The name is descriptive.
     struct EventParam {
         EventFlag mStartFlag;  // +0x00
@@ -69,13 +87,14 @@ public:
 
     // Inlined tests that leave a bool in a register (0x803568A0, 0x80356EF4); the names are descriptive.
     bool IsHaste() const {
-        if (mStance == 2 && mActionMode != 14) {
+        if (mStance == STANCE_HASTE && mActionMode != ACTION_MODE_CHANGE_STANCE) {
             return true;
         }
         return false;
     }
     bool IsSkillAction() const {
-        if ((mActionMode >= 11 && mActionMode <= 13) || mActionMode == 15) {
+        if ((mActionMode >= ACTION_MODE_JUMP_ATTACK && mActionMode <= ACTION_MODE_SWORD_DANCE_FINISH) ||
+            mActionMode == ACTION_MODE_COUNTER_ATTACK) {
             return true;
         }
         return false;

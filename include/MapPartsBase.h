@@ -15,6 +15,17 @@ class MindowsFolder;
 // Part of a map, created from one line of the map file (0x80496B3C) and owned by MapTask. sizeof 0x50.
 class MapPartsBase : public atn::Task {
 public:
+    // Values of GetType. Names from the classes that CreatePart makes.
+    enum {
+        TYPE_MODEL = 0,
+        TYPE_OCEAN = 1,        // only in CreatePart: the part itself has TYPE_MODEL
+        TYPE_COLLI_TREE = 2,
+        TYPE_EFP = 3,
+        TYPE_LOCATOR_SET = 4,
+        TYPE_GIMMICK_LOC = 5,
+        TYPE_AREA = 6,
+        TYPE_FLARE = 7
+    };
     MapPartsBase(atn::Task* parent, int type);
     virtual ~MapPartsBase() {}
 

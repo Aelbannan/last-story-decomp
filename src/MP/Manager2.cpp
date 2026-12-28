@@ -395,9 +395,9 @@ void ApplyCharaPacket(const CharaPacket* packet, CharaTask* chara) {
     }
     chara->SetTransparent(packet->mTransparent);
     if (packet->mTransparent == 1) {
-        chara->mCharaFlags |= 0x2000;
+        chara->mCharaFlags |= CharaTask::CHARA_FLAG_UNTARGETABLE;
     } else {
-        chara->mCharaFlags &= ~0x2000;
+        chara->mCharaFlags &= ~CharaTask::CHARA_FLAG_UNTARGETABLE;
     }
     chara->mAIData.mBattleMode = packet->mTransparent != 1;
     if (packet->mIsEntry && packet->mCondition20 && !chara->mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
@@ -580,7 +580,7 @@ Manager2::Manager2(atn::Task* parent) : atn::Task(parent) {
     mSyncUpdateTimer = 30;
     mStartWait = 0;
     mGameTask = 0;
-    mPrevMode = 0;
+    mPrevMode = GAME_MODE_PLAYER;
     mPlayedMode = 0;
     mGameMode = GAME_MODE_PLAYER;
     mMatchGroup = 2;
@@ -3825,7 +3825,7 @@ void Manager2::UpdateRespawns() {
                 Battle::ApplySkillChara(&result, skill, player->mChara, player->mChara, 0, Battle::gNullFactor, 0, 0);
                 EventHookList::GetInstance()->SetEnabled(1);
                 player->mChara->StartRevival(10);
-                player->mChara->AddCharaFlags(4);
+                player->mChara->AddCharaFlags(CharaTask::CHARA_FLAG_INVINCIBLE);
                 player->mChara->RemoveArms(0);
                 player->mChara->mAIData.mBattleMode = 0;
                 player->mChara->SetUntargetable(1);
@@ -4481,7 +4481,7 @@ void Manager2::RemoveLeftPlayers() {
                 if (IsHost()) {
                     for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
                          gimmick = gimmick->GetNext()) {
-                        if (gimmick->mKind == 7) {
+                        if (gimmick->mKind == GimmickCommon::KIND_CANNONBALL) {
                             gmk::Cannonball* ball = (gmk::Cannonball*)gimmick;
                             if (i == ball->GetUserPlayerId()) {
                                 gmk::ScriptParam param;
@@ -4497,7 +4497,7 @@ void Manager2::RemoveLeftPlayers() {
                                 ball->ScriptTrigger(&param);
                                 EventHookList::GetInstance()->SetEnabled(enabled);
                             }
-                        } else if (gimmick->mKind == 8) {
+                        } else if (gimmick->mKind == GimmickCommon::KIND_ITEM) {
                             gmk::Item* item = (gmk::Item*)gimmick;
                             if (item->GetDropItem() != 0 && i == item->GetDropItem()->mOwnerPlayerId) {
                                 int enabled = EventHookList::GetInstance()->GetEnabled();
@@ -4523,9 +4523,11 @@ void Manager2::RemoveLeftPlayers() {
         if (host != mHostId) {
             for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
                  gimmick = gimmick->GetNext()) {
-                if (gimmick->mKind == 7) {
+                if (gimmick->mKind == GimmickCommon::KIND_CANNONBALL) {
                     gmk::Cannonball* ball = (gmk::Cannonball*)gimmick;
-                    if (ball->GetUserPlayerId() != 0xFF && (ball->mState == 1 || ball->mState == 4)) {
+                    if (ball->GetUserPlayerId() != 0xFF &&
+                        (ball->mState == gmk::Cannonball::STATE_SET ||
+                         ball->mState == gmk::Cannonball::STATE_ON_GROUND)) {
                         gmk::ScriptParam param;
                         param.mState = 3;
                         param.mChara = 0;
@@ -4539,7 +4541,7 @@ void Manager2::RemoveLeftPlayers() {
                         ball->ScriptTrigger(&param);
                         EventHookList::GetInstance()->SetEnabled(enabled);
                     }
-                } else if (gimmick->mKind == 8) {
+                } else if (gimmick->mKind == GimmickCommon::KIND_ITEM) {
                     gmk::Item* item = (gmk::Item*)gimmick;
                     item->SetupDropItem();
                     if (item->GetDropItem() != 0 && item->GetDropItem()->mOwnerPlayerId != 0xFF && item->mState == 2 &&
@@ -4599,7 +4601,7 @@ void Manager2::AssignEnemies() {
         }
         if (mine && enemy->GetRemote()) {
             enemy->mRemote = 0;
-            enemy->mTargetMode = 1;
+            enemy->mTargetMode = BattleCharaTask::TARGET_MODE_AUTO;
             if (enemy->IsLiving()) {
                 enemy->SetControlMode(CharaTask::CONTROL_MODE_AI);
                 enemy->ClearAiAction(0, 1, 1, 1);
@@ -4633,7 +4635,7 @@ void Manager2::AssignEnemies() {
             }
         } else if (!mine) {
             enemy->mRemote = 1;
-            enemy->mTargetMode = 3;
+            enemy->mTargetMode = BattleCharaTask::TARGET_MODE_NETWORK;
         }
     }
 }
@@ -5431,7 +5433,7 @@ void Manager2::OnEvent(int type, void* target, void* param) {
         data->mUnk08 = scriptParam->mUnk08;
         data->mPosition = scriptParam->mPosition;
         data->mChara = gManager2->GetTargetId(scriptParam->mChara);
-        if (gimmick->mKind == 18 && scriptParam->mState == 5) {
+        if (gimmick->mKind == GimmickCommon::KIND_DROP_ITEM && scriptParam->mState == 5) {
             gmk::DropItem* item = (gmk::DropItem*)gimmick;
             if (gNetManager->IsHost(gNetManager->GetMyId()) == 1) {
                 item->mPendingMessage = -2;
@@ -5444,7 +5446,7 @@ void Manager2::OnEvent(int type, void* target, void* param) {
                     ManagerMP::Instance()->GetPacketPack()->Flush(gNetManager->GetHostId(), 1);
                 }
             }
-        } else if (gimmick->mKind == 7) {
+        } else if (gimmick->mKind == GimmickCommon::KIND_CANNONBALL) {
             gmk::Cannonball* ball = (gmk::Cannonball*)gimmick;
             if (gNetManager->IsHost(gNetManager->GetMyId()) == 1) {
                 ball->SetPendingMessage(-2);
@@ -6050,7 +6052,7 @@ void OnGimmick(unsigned int id) {
         param.mChara = MP::Manager2::Instance()->GetTarget(data->mChara);
         // The host decides who gets the ball.
         bool request = 0;
-        if (gimmick->mKind == 7) {
+        if (gimmick->mKind == GimmickCommon::KIND_CANNONBALL) {
             int start = 1;
             if (param.mUnk08 <= 0) {
                 gmk::Cannonball* ball = dynamic_cast<gmk::Cannonball*>(gimmick);
@@ -6123,7 +6125,7 @@ void OnGimmick(unsigned int id) {
                     MP::Manager2::Instance()->mFlushId = id;
                     MP::Manager2::Instance()->mFlushReliable = 1;
                 }
-            } else if (gimmick->mKind == 18 && data->mState == 5) {
+            } else if (gimmick->mKind == GimmickCommon::KIND_DROP_ITEM && data->mState == 5) {
                 gmk::DropItem* item = dynamic_cast<gmk::DropItem*>(gimmick);
                 if (item != 0) {
                     atn::net::Packet<AnswerData> packet(0x1035);
@@ -6280,7 +6282,7 @@ void OnHit(PlayerInfo* player, unsigned char type) {
                 }
             }
             if ((skill->mFlags & db::Skill::FLAG_SLIP) == db::Skill::FLAG_SLIP &&
-                (target->mCharaFlags & 0x1000000) != 0x1000000) {
+                (target->mCharaFlags & CharaTask::CHARA_FLAG_NO_SLIP) != CharaTask::CHARA_FLAG_NO_SLIP) {
                 if (target->mCannonball != 0) {
                     EventHookList::GetInstance()->SetEnabled(1);
                     target->ReleaseCannonball();
@@ -6310,7 +6312,7 @@ void OnHit(PlayerInfo* player, unsigned char type) {
                         attacker->mStatus.FindWeaponSP(35) != 0 &&
                         !target->mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
                         Battle::ApplyResult extra;
-                        extra.mKind = 1;
+                        extra.mKind = Battle::ApplyResult::KIND_HIT;
                         int percent = attacker->mStatus.CalcWeaponSPTotal(35, -1);
                         float rate = percent > 0 ? percent / 100.0f : 2.0f;
                         extra.mAmount -= (int)(result.mAmount * rate);
@@ -8126,7 +8128,7 @@ bool Manager2::IsCheating(PlayerTask* player) const {
     cheat = cheat || status.HasImmuneCondition(CharaStatus::COND_NO_SKILL_GAUGE);
     cheat = cheat || status.CheckCondition(CharaStatus::COND_INVINCIBLE);
     cheat = cheat || status.CheckCondition(CharaStatus::COND_FRIENDLY_FIRE);
-    cheat = cheat || player->CheckFlag(4);
+    cheat = cheat || player->CheckFlag(CharaTask::CHARA_FLAG_INVINCIBLE);
     cheat = cheat || player->mTransparent;
     cheat = cheat || status.mGrowth.mMaxHP > 0.1f;
     cheat = cheat || status.mGrowth.mAtk > 0.1f;

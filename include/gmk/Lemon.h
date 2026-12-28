@@ -17,6 +17,14 @@ namespace gmk {
 // The same is true for the functions, apart from those that the RSO names.
 class Lemon : public GimmickCommon {
 public:
+    // Values of mState. Names descriptive, from LoopExecute and ScriptTrigger.
+    enum {
+        STATE_INIT = 0,       // LoopExecute calls Start
+        STATE_HIDDEN = 1,
+        STATE_ON_GROUND = 2,
+        STATE_KICK = 3,       // order: rolls away from a character
+        STATE_STOPPED = 4     // drawn, but does not move
+    };
     Lemon(atn::Task* parent, int id, int no);  // inlined in SetTask
     virtual ~Lemon();
     virtual bool Query();

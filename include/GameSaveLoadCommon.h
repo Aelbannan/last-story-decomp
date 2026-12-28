@@ -52,6 +52,11 @@ public:
 // The names of the members are descriptive, unless a comment says something else.
 class GameSaveLoadCommon : public atn::Task {
 public:
+    // Values of mReadState. Names descriptive, from what each value does.
+    enum {
+        READ_NONE = 0, READ_OPEN = 1, READ_OPENING = 2, READ_START = 3, READ_READING = 4, READ_CLOSE = 5,
+        READ_CLOSING = 6, READ_ERROR = 7
+    };
     explicit GameSaveLoadCommon(atn::Task* parent);
     virtual ~GameSaveLoadCommon();
 

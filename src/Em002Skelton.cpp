@@ -57,14 +57,14 @@ void Em002Skelton::DamageReaction(AttackInfo& info) {
         Die();
     }
     if (IsLiving() && (mStatus.mCondition & CharaStatus::COND_STONE) != CharaStatus::COND_STONE &&
-        mAIData.mPick.mState >= 2) {
+        mAIData.mPick.mState >= PickData::STATE_WATCH) {
         if (info.mAttacker != 0 && info.mAttacker->mAttractHate) {
-            mAIData.mPick.SetState(this, 1);
-        } else if (mAIData.mPick.mWarpPointId >= 0 && mAIData.mPick.mState >= 2) {
+            mAIData.mPick.SetState(this, PickData::STATE_FOUND);
+        } else if (mAIData.mPick.mWarpPointId >= 0 && mAIData.mPick.mState >= PickData::STATE_WATCH) {
             if (info.mKind == AttackInfo::KIND_BULLET) {
-                mAIData.mPick.SetState(this, 4);
+                mAIData.mPick.SetState(this, PickData::STATE_APPROACH);
             } else {
-                mAIData.mPick.SetState(this, 1);
+                mAIData.mPick.SetState(this, PickData::STATE_FOUND);
             }
         }
     }
@@ -108,5 +108,5 @@ void Em002Skelton::SetDead() {
     if (mType == TYPE_ENEMY) {
         mDeadTime = 30;
     }
-    mNextAction.mCommand = 0;
+    mNextAction.mCommand = BattleCharaTask::NextActionCommand::COMMAND_NONE;
 }

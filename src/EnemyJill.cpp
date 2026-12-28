@@ -46,7 +46,7 @@ EnemyJill::EnemyJill(atn::Task* parent, const gs::NpcSetPoint* point)
       mUnk159C(0),
       mAttackWaitTimer(0),
       mUnk15A4(0),
-      mLastAttackMode(6),
+      mLastAttackMode(ACTION_MODE_DEFAULT),
       mStopTalking(0),
       mDebugDisp(0),
       mDebugLog(0),
@@ -79,7 +79,7 @@ EnemyJill::EnemyJill(atn::Task* parent, const gs::NpcSetPoint* point)
 
 bool EnemyJill::Query() {
     if (!IsLoading() && !mParamFile.IsLoading() && !mEv114Efp.IsLoading() && !mEv107a01Eff.IsLoading()) {
-        mActionMode = 6;
+        mActionMode = ACTION_MODE_DEFAULT;
         mColMat[0] = atn::RenderConfig::Order()->GetColorMatrix();
         mCurrentColMat = &mColMat[0];
         ReadParameter();
@@ -207,7 +207,7 @@ void EnemyJill::LoopExecute() {
                     mEventPlayIndex = -1;
                 }
             }
-            if (mActionMode != 9) {
+            if (mActionMode != ACTION_MODE_HIGH_JUMP_ATTACK) {
                 GameCamera* camera = &GameTask::Order()->GetCamera();
                 if (mCameraActive) {
                     camera->SetTargetChara(0);
@@ -217,25 +217,25 @@ void EnemyJill::LoopExecute() {
                 }
             }
             switch (mActionMode) {
-                case 7:
+                case ACTION_MODE_APPROACH:
                     UpdateApproach();
                     break;
-                case 8:
+                case ACTION_MODE_NORMAL_ATTACK:
                     UpdateAttack();
                     break;
-                case 9:
+                case ACTION_MODE_HIGH_JUMP_ATTACK:
                     UpdateHighJumpAttack();
                     break;
-                case 11:
+                case ACTION_MODE_MOVE_AWAY:
                     UpdateMoveAway();
                     break;
-                case 12:
+                case ACTION_MODE_SPECIAL_ATTACK:
                     UpdateSpecialAttack();
                     break;
                 case ACTION_MODE_TARGET_DEFEATED:
                     UpdateTargetDefeated();
                     break;
-                case 15:
+                case ACTION_MODE_CATCH:
                     UpdateCatch();
                     break;
                 case ACTION_MODE_ABSORB:
@@ -244,7 +244,7 @@ void EnemyJill::LoopExecute() {
                 case ACTION_MODE_ABSORB_END:
                     UpdateAbsorbEnd();
                     break;
-                case 18:
+                case ACTION_MODE_COLOR_CHANGE:
                     UpdateColorChange();
                     break;
                 default:
@@ -292,7 +292,8 @@ inline void EnemyJill::SetAction(int mode) {
     mHitId = BattleTask::instance_->GetHitId();
     mRestHitNum = 1;
     mHitCount = 0;
-    if (mActionMode != 6 && mActionMode != 7 && mActionMode != ACTION_MODE_TARGET_DEFEATED) {
+    if (mActionMode != ACTION_MODE_DEFAULT && mActionMode != ACTION_MODE_APPROACH &&
+        mActionMode != ACTION_MODE_TARGET_DEFEATED) {
         mLastAttackMode = mActionMode;
     }
     mActionMode = mode;
@@ -300,12 +301,12 @@ inline void EnemyJill::SetAction(int mode) {
 
 void EnemyJill::Damaged(AttackInfo& info, int unused) {
     switch (mActionMode) {
-        case 20:
-        case 15:
-        case 18:
+        case ACTION_MODE_NO_FORCE:
+        case ACTION_MODE_CATCH:
+        case ACTION_MODE_COLOR_CHANGE:
             info.mForce *= 0.0f;
             break;
-        case 12:
+        case ACTION_MODE_SPECIAL_ATTACK:
             if (mModel.GetMotionFrame(0) < 10.0f) {
                 info.mForce *= 0.0f;
             }
@@ -333,7 +334,7 @@ void EnemyJill::SelectAction() {
                     mStartWithHighJump = 0;
                 }
             } else if (!StartAttackByDistance()) {
-                SetAction(7);
+                SetAction(ACTION_MODE_APPROACH);
                 MoveToChara(mAIData.mTarget, 30.0f, 0);
             }
         } else {
@@ -355,15 +356,15 @@ bool EnemyJill::StartAttackByDistance() {
                 StartAttackAction();
             }
         } else {
-            if (mActionMode != 6) {
+            if (mActionMode != ACTION_MODE_DEFAULT) {
                 StartDefaultAction();
             }
             return true;
         }
-    } else if (distance > 80.0f && IsTargetFar() && mLastAttackMode != 9) {
+    } else if (distance > 80.0f && IsTargetFar() && mLastAttackMode != ACTION_MODE_HIGH_JUMP_ATTACK) {
         StartHighJump();
     }
-    return mActionMode != 6;
+    return mActionMode != ACTION_MODE_DEFAULT;
 }
 
 bool EnemyJill::IsTargetFar() {
@@ -567,7 +568,7 @@ void EnemyJill::UpdateWait() {
     switch (mCtrlMode) {
         case CONTROL_MODE_PROGRAM:
             if (mCtrlModeSub == CTRL_SUB_GUARD_COUNTER) {
-                SetAction(8);
+                SetAction(ACTION_MODE_NORMAL_ATTACK);
                 mIsMultiAttack = 0;
                 mIsAttackNext = 0;
                 mUnk59F = 1;
@@ -589,7 +590,7 @@ void EnemyJill::UpdateWait() {
             if (mDamagedCount > 5 && (mStatus.mCondition & CharaStatus::COND_STOP) != CharaStatus::COND_STOP) {
                 if (rand() % 3 < 2 && FindMovePosition()) {
                     mAttackWaitTimer = 0;
-                    SetAction(11);
+                    SetAction(ACTION_MODE_MOVE_AWAY);
                     mGuard = 0;
                     StartBackStep(mBackStepPosition, 0);
                 } else {
@@ -872,14 +873,14 @@ void EnemyJill::UpdateAbsorbEnd() {
 }
 
 void EnemyJill::StartDefaultAction() {
-    if (mActionMode != 6 && mActionMode != 7) {
+    if (mActionMode != ACTION_MODE_DEFAULT && mActionMode != ACTION_MODE_APPROACH) {
         mAttackWaitTimer = 0;
     }
-    SetAction(6);
+    SetAction(ACTION_MODE_DEFAULT);
 }
 
 void EnemyJill::StartAttackAction() {
-    SetAction(8);
+    SetAction(ACTION_MODE_NORMAL_ATTACK);
     if ((mAIData.mTarget->mPosition - mPosition).GetLength() < 25.0f) {
         mGuard = 0;
         StartNormalAttack();
@@ -889,14 +890,14 @@ void EnemyJill::StartAttackAction() {
 }
 
 void EnemyJill::StartHighJump() {
-    SetAction(9);
+    SetAction(ACTION_MODE_HIGH_JUMP_ATTACK);
     mGuard = 0;
     StartCharge(mHighJumpAttack, 0, 0);
 }
 
 void EnemyJill::StartSpecialAttack() {
     TurnToTarget(1.0f);
-    SetAction(12);
+    SetAction(ACTION_MODE_SPECIAL_ATTACK);
     mGuard = 0;
     StartOneMotion(0x145, 0, 0, -1.0f, -1.0f);
 }
@@ -910,13 +911,13 @@ void EnemyJill::StartTargetDefeated() {
 
 void EnemyJill::StartCatch() {
     TurnToTarget(1.0f);
-    SetAction(15);
+    SetAction(ACTION_MODE_CATCH);
     mGuard = 0;
     StartOneMotion(0x142, 0, 0, -1.0f, -1.0f);
 }
 
 void EnemyJill::StartColorChange() {
-    SetAction(18);
+    SetAction(ACTION_MODE_COLOR_CHANGE);
     mGuard = 0;
     StartOneMotion(0x140, 0, 0, -1.0f, -1.0f);
     atn::eff::nbEffGroup(this, 1000);

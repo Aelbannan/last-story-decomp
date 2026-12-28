@@ -316,7 +316,7 @@ bool Em204Mulue::Query() {
         mStatus.mImmuneCondition |= CharaStatus::COND_POISON | CharaStatus::COND_SLOW | CharaStatus::COND_SLEEP |
                                     CharaStatus::COND_WEAK_SLOW | CharaStatus::COND_DIZZY | CharaStatus::COND_BETOBETO;
         mStatus.mImmuneCondition |= CharaStatus::COND_GATHERING_SLOW | CharaStatus::COND_STOP | CharaStatus::COND_SLIP;
-        mCharaFlags |= 0x200;
+        mCharaFlags |= CHARA_FLAG_PASS_WALLS;
         if (mSpinPoint.size() != 0) {
             mHomePosition = mSpinPoint[0]->mPosition;
         }
@@ -906,7 +906,7 @@ void Em204Mulue::UpdateDrain() {
         atn::Vector3 position = mCaughtPlayer->GetDamageSphere(0)->mPosition;
         position += atn::Vector3(0.0f, 15.0f, 0.0f);
         Battle::ApplyResult result;
-        result.mKind = 1;
+        result.mKind = Battle::ApplyResult::KIND_HIT;
         result.mAmount = damage;
         BattleTask::instance_->PopupDamage(result, position, this, mCaughtPlayer, 0, 0);
     }
@@ -919,7 +919,7 @@ void Em204Mulue::UpdateThrow() {
     }
     if (mCaughtPlayer != 0 && mModel.GetMotionFrame(0) > 31.0f && mModel.GetMotionFrame(0) <= 32.0f) {
         Battle::ApplyResult result;
-        result.mKind = 1;
+        result.mKind = Battle::ApplyResult::KIND_HIT;
         const db::Skill* skill = db::GetSkill(1204);
         CalcBaseMatrix();
         Battle::ApplySkillChara(&result, skill, this, mTarget, 0, Battle::gNullFactor, 0, 0);

@@ -68,7 +68,7 @@ void GameSoundControl::LoopExecute() {
     int isSpecialMap = 0;
     if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0) {
         MapTask* map = GameTask::instance_->GetCurrentMap();
-        if (map->GetMapType() == 2 && map->GetMapId() == 54 && map->GetMapSubId() == 1) {
+        if (map->GetMapType() == MapTask::MAP_TYPE_DUNGEON && map->GetMapId() == 54 && map->GetMapSubId() == 1) {
             isSpecialMap = 1;
         }
     }
@@ -77,7 +77,8 @@ void GameSoundControl::LoopExecute() {
     GameTask* game = GameTask::instance_;
     if (game != 0) {
         if (game->mState == GameTask::STATE_EVENT && Event::Manager::s_Instance != 0 &&
-            Event::Manager::s_Instance->mSequence != 0 && Event::Manager::s_Instance->mSequence->GetState() != 10) {
+            Event::Manager::s_Instance->mSequence != 0 &&
+            Event::Manager::s_Instance->mSequence->GetState() != Event::Sequence::STATE_PLAYING) {
             atn::FadeColor* fadeColor = game->GetFadeColor();
             if (fadeColor->mActive != 0) {
                 if ((fadeColor->IsFadeIn() && fadeColor->mTime - fadeColor->mStart <= 0) ||
@@ -216,10 +217,10 @@ int IsTownLikeMap(int mapType, int mapId, int mapSubId) {
             }
         }
     }
-    if (mapType == 1) {
+    if (mapType == MapTask::MAP_TYPE_TOWN) {
         result = 1;
     }
-    if (mapType == 2) {
+    if (mapType == MapTask::MAP_TYPE_DUNGEON) {
         if (mapId == 16) {
             result = 1;
         } else if (mapId == 68 && mapSubId == 1) {
@@ -247,10 +248,10 @@ int fn_803CE278(int mapType, int mapId, int mapSubId) {
             }
         }
     }
-    if (mapType == 1) {
+    if (mapType == MapTask::MAP_TYPE_TOWN) {
         result = 0;
     }
-    if (mapType == 2) {
+    if (mapType == MapTask::MAP_TYPE_DUNGEON) {
         switch (mapId) {
         case 5:
         case 6:

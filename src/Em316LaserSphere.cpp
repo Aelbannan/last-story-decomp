@@ -12,6 +12,7 @@
 #include "PlayerManager.h"
 #include "PlayerTask.h"
 #include "Random.h"
+#include "SpecialEnemyBase.h"
 #include "atn/ColliBase.h"
 #include "atn/ColliUtil.h"
 #include "atn/Csv.h"
@@ -114,7 +115,7 @@ bool Em316LaserSphere::Query() {
         } else {
             mTargetPlayer = PlayerManager::instance_->FindByScriptId(mTarget);
         }
-        mCharaFlags |= 0x200;
+        mCharaFlags |= CHARA_FLAG_PASS_WALLS;
         for (int i = 0; i < 3; i++) {
             mAfterimageModels[i].SetMaterialState(3, 0, 0, 0, 0);
             atn::ModelBase& model = mAfterimageModels[i];
@@ -265,7 +266,9 @@ void Em316LaserSphere::CountPlayerSpheres() {
     std::vector<Em316LaserSphere*> spheres;
     spheres.clear();
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-        if (enemy->IsLiving() && (enemy->GetSpecialType() == 45 || enemy->GetSpecialType() == 49)) {
+        if (enemy->IsLiving() &&
+            (enemy->GetSpecialType() == SpecialEnemyBase::TYPE_EM316 ||
+             enemy->GetSpecialType() == SpecialEnemyBase::TYPE_EM601_BIT)) {
             Em316LaserSphere* sphere = (Em316LaserSphere*)enemy;
             bool isInserted = false;
             for (std::vector<Em316LaserSphere*>::iterator it = spheres.begin(); it != spheres.end(); ++it) {
@@ -317,11 +320,11 @@ void Em316LaserSphere::SelectTarget() {
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     if (player->mAttractHate) {
         mAIData.mPrevTarget = mAIData.mTarget;
-        mTargetMode = 0;
+        mTargetMode = TARGET_MODE_NONE;
         mTargetChara = player;
         mAIData.mTarget = mTargetChara;
     } else {
-        mTargetMode = 1;
+        mTargetMode = TARGET_MODE_AUTO;
         mTargetChara = mAIData.mTarget;
     }
     if (mTargetChara == 0) {

@@ -18,9 +18,19 @@ namespace gmk {
 // The same is true for the functions, apart from those that the RSO names.
 class TreasureBox : public GimmickCommon {
 public:
+    // Values of mState. Names descriptive, from LoopExecute and ScriptTrigger.
+    enum {
+        STATE_INIT = 0,          // LoopExecute calls Start
+        STATE_CLOSED = 1,
+        STATE_OPEN_REQUEST = 2,  // closes the box if mLocData is set
+        STATE_OPENING = 3,
+        STATE_OPENED = 4,
+        STATE_CLOSING = 5,
+        STATE_REMOVED = 6        // neither drawn nor hit
+    };
     TreasureBox(atn::Task* parent, int id, int no)
         : GimmickCommon(parent, id, no), mModel(8, 0x20), mTreasure(0), mItemIndex(-1), mUseSlot(1) {
-        mState = 0;
+        mState = STATE_INIT;
         mItemSlot.Create(this);
     }
     virtual ~TreasureBox();

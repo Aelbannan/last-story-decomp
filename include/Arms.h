@@ -21,6 +21,8 @@ struct Skill;
 // The names of the members are descriptive, unless a comment says something else.
 class Arms {
 public:
+    // Values of mState: what the next step of loading waits for. Names descriptive, from what each value does.
+    enum { STATE_FILE = 0, STATE_PARSE = 1, STATE_MODEL = 2, STATE_READY = 3 };
     // The last argument is not used.
     Arms(int category, int number, int c, CharaTask* owner, int unused);  // 0x80043EAC
 

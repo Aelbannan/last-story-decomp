@@ -78,34 +78,34 @@ void AutomaticDoor::Start() {
     mColli.SetFlag(1, mHasCollisionBefore);
     mCollisionAfter.ClearFlags(1);
     if (mLocData == 0) {
-        mState = 1;
-        ScriptParam param(1);
+        mState = STATE_CLOSED;
+        ScriptParam param(STATE_CLOSED);
         ScriptTrigger(&param);
     } else if (mLocData == 1) {
-        mState = 3;
-        ScriptParam param(3);
+        mState = STATE_OPEN;
+        ScriptParam param(STATE_OPEN);
         ScriptTrigger(&param);
     } else if (mLocData == 2) {
-        mState = 4;
-        ScriptParam param(4);
+        mState = STATE_HALF_OPEN;
+        ScriptParam param(STATE_HALF_OPEN);
         ScriptTrigger(&param);
     }
 }
 
 void AutomaticDoor::LoopExecute() {
-    if (mState == 0) {
+    if (mState == STATE_INIT) {
         Start();
-    } else if (mState == 2) {
+    } else if (mState == STATE_OPEN_REQUEST) {
         if (mStateParams[0].mMotionIds[1] >= 0) {
-            ScriptParam param(3);
-            mState = 1;
+            ScriptParam param(STATE_OPEN);
+            mState = STATE_CLOSED;
             ScriptTrigger(&param);
         } else if (mStateParams[2].mMotionIds[1] >= 0) {
-            ScriptParam param(3);
-            mState = 4;
+            ScriptParam param(STATE_OPEN);
+            mState = STATE_HALF_OPEN;
             ScriptTrigger(&param);
         }
-    } else if (mState == 3) {
+    } else if (mState == STATE_OPEN) {
         if (mModel.TestAttribute(atn::ModelBase::ATTRIBUTE_SHADOW_CASTER) &&
             mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_SHADOW_CASTER);
@@ -121,7 +121,7 @@ void AutomaticDoor::LoopExecute() {
     }
     UpdateProjectEffect();
     if (mIsColliImediate != 0) {
-        if (mState == 1) {
+        if (mState == STATE_CLOSED) {
             mColli.SetFlags(1);
             mCollisionAfter.ClearFlags(1);
             mIsOpen = 0;
@@ -130,7 +130,7 @@ void AutomaticDoor::LoopExecute() {
             mCollisionAfter.SetFlags(1);
             mIsOpen = 1;
         }
-    } else if (mState == 1) {
+    } else if (mState == STATE_CLOSED) {
         if (mModel.GetMotionSpeed(0) > 0.0f) {
             if (mModel.GetMotionFrame(0) < mModel.GetMotionEndFrame(0) - mCollisionBeforeFrame) {
                 mColli.ClearFlags(1);
@@ -156,7 +156,7 @@ void AutomaticDoor::LoopExecute() {
                 mCollisionAfter.SetFlag(1, mHasCollisionAfter);
             }
         }
-    } else if (mState == 3) {
+    } else if (mState == STATE_OPEN) {
         if (mModel.GetMotionFrame(0) < mCollisionBeforeFrame) {
             mColli.SetFlag(1, mHasCollisionBefore);
         } else {
@@ -382,30 +382,30 @@ int AutomaticDoor::ScriptTrigger(ScriptParam* param) {
         return 0;
     }
     switch (param->mState) {
-    case 1:
-        if (mState == 1) {
+    case STATE_CLOSED:
+        if (mState == STATE_CLOSED) {
             ChangeMotion(0, 0, 1, 1.0f, 0.0f);
-        } else if (mState == 4) {
+        } else if (mState == STATE_HALF_OPEN) {
             ChangeMotion(2, 0, 0, 1.0f, 0.0f);
         } else {
             ChangeMotion(1, 0, 0, 1.0f, 0.0f);
         }
         break;
-    case 3:
+    case STATE_OPEN:
         mIsColliImediate = mColliImediate == param->mState;
-        if (mState == 3) {
+        if (mState == STATE_OPEN) {
             ChangeMotion(1, 1, 1, 1.0f, 0.0f);
-        } else if (mState == 4) {
+        } else if (mState == STATE_HALF_OPEN) {
             ChangeMotion(2, 1, 0, 1.0f, 0.0f);
         } else {
             ChangeMotion(0, 1, 0, 1.0f, 0.0f);
         }
         break;
-    case 4:
+    case STATE_HALF_OPEN:
         mIsColliImediate = mColliImediate == param->mState;
-        if (mState == 3) {
+        if (mState == STATE_OPEN) {
             ChangeMotion(1, 2, 0, 1.0f, 0.0f);
-        } else if (mState == 4) {
+        } else if (mState == STATE_HALF_OPEN) {
             ChangeMotion(2, 2, 1, 1.0f, 0.0f);
         } else {
             ChangeMotion(0, 2, 0, 1.0f, 0.0f);
@@ -516,18 +516,18 @@ void AutomaticDoor::SetGimmickState(int state) {
     case 0:
     case 1:
     case 2:
-        mState = 1;
-        param.mState = 1;
+        mState = STATE_CLOSED;
+        param.mState = STATE_CLOSED;
         ScriptTrigger(&param);
         break;
     case 3:
-        mState = 3;
-        param.mState = 3;
+        mState = STATE_OPEN;
+        param.mState = STATE_OPEN;
         ScriptTrigger(&param);
         break;
     case 4:
-        mState = 4;
-        param.mState = 4;
+        mState = STATE_HALF_OPEN;
+        param.mState = STATE_HALF_OPEN;
         ScriptTrigger(&param);
         break;
     }

@@ -49,7 +49,7 @@ ShopBase::ShopBase(atn::Task* parent, int shopType, int shopNo, int town)
     mShopItems.clear();
     mSellItems.clear();
     mBoughtItems.clear();
-    if (mTown > 0 && GameUI::instance_ != 0 && GameUI::instance_->mTownState == 0) {
+    if (mTown > 0 && GameUI::instance_ != 0 && GameUI::instance_->mTownState == GameUI::TOWN_CLOSED) {
         GameUI::instance_->LoadTownPictures(town);
         mIsTownOpened = 1;
     }
@@ -166,7 +166,7 @@ void ShopBase::UpdateOpen() {
             GameUI::instance_->OpenTownPictures();
         }
     } else if (mOpenStep == 1) {
-        if (GameUI::instance_ == 0 || GameUI::instance_->mTownState == 2 || mIsTownOpened == 0) {
+        if (GameUI::instance_ == 0 || GameUI::instance_->mTownState == GameUI::TOWN_OPEN || mIsTownOpened == 0) {
             mOpenStep = 2;
             ChangeState(STATE_TOP_MENU);
             PlaySystemSe(30);
@@ -181,7 +181,7 @@ void ShopBase::UpdateClose() {
             GameUI::instance_->CloseTownPictures();
         }
     } else if (mCloseStep == 1) {
-        if (GameUI::instance_ == 0 || GameUI::instance_->mTownState == 0 || mIsTownOpened == 0) {
+        if (GameUI::instance_ == 0 || GameUI::instance_->mTownState == GameUI::TOWN_CLOSED || mIsTownOpened == 0) {
             mCloseStep = 2;
         }
     } else {

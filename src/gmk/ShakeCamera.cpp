@@ -34,15 +34,15 @@ void ShakeCamera::Start() {
     mRateMax = 1.0f;
     mRateMin = 0.0f;
 
-    ScriptParam param(1);
+    ScriptParam param(STATE_OFF);
     ScriptTrigger(&param);
 }
 
 void ShakeCamera::LoopExecute() {
-    if (mState == 1) {
+    if (mState == STATE_OFF) {
         return;
     }
-    if (mState == 2) {
+    if (mState == STATE_ON) {
         if (--mTimer < 0) {
             mTimer = mWaitFrameMin + rand() % mWaitFrame;
             float rate = GetRandom(mRateMax, mRateMin);
@@ -77,7 +77,7 @@ int ShakeCamera::ScriptTrigger(ScriptParam* param) {
 
 bool ShakeCamera::IsActive() {
     bool result = false;
-    if (mState >= 2 && mPoint->mEnable != 0) {
+    if (mState >= STATE_ON && mPoint->mEnable != 0) {
         result = true;
     }
     return result;

@@ -43,21 +43,21 @@ int GetPartType(const char* cell) {
 
 MapPartsBase* CreatePart(atn::Task* parent, const char* cell, atn::CsvTab& csv) {
     switch (GetPartType(cell)) {
-        case 0:
+        case MapPartsBase::TYPE_MODEL:
             return MapPartsModel::SetTask(parent, 0, csv);
-        case 2:
+        case MapPartsBase::TYPE_COLLI_TREE:
             return MapPartsColliTree::SetTask(parent, 2, csv);
-        case 3:
+        case MapPartsBase::TYPE_EFP:
             return MapPartsEfp::SetTask(parent, 3, csv);
-        case 4:
+        case MapPartsBase::TYPE_LOCATOR_SET:
             return MapPartsLocatorSet::SetTask(parent, 4, csv);
-        case 5:
+        case MapPartsBase::TYPE_GIMMICK_LOC:
             return MapPartsGimmickLoc::SetTask(parent, 5, csv);
-        case 6:
+        case MapPartsBase::TYPE_AREA:
             return MapPartsArea::SetTask(parent, 6, csv);
-        case 7:
+        case MapPartsBase::TYPE_FLARE:
             return MapPartsFlare::SetTask(parent, 7, csv);
-        case 1:
+        case MapPartsBase::TYPE_OCEAN:
             return MapPartsOcean::SetTask(parent, 0, csv);
     }
     return 0;

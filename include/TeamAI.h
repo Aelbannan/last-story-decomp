@@ -31,6 +31,11 @@ struct TeamNode {
 // 0x805B1C88; the names of the members and of the nested types are descriptive.
 class TeamAI : public TeamNode {
 public:
+    // Values of InfoCommand::mInfo and of mInfo of the script commands 35 and 36. Names descriptive, from the members.
+    enum {
+        INFO_HP_RATE = 0, INFO_MEMBER_RATE = 1, INFO_LEADER_HP_RATE = 2, INFO_AI_TYPE = 3, INFO_BATTLE_MODE = 4,
+        INFO_AREA_ID = 5, INFO_BASE_AREA_ID = 6
+    };
     // Queue in an array that is used in a circle: elements are added at one end or at the other one, the last one is
     // the next to be read.
     template <typename T, int SIZE>

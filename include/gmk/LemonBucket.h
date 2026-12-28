@@ -16,6 +16,15 @@ class Lemon;
 // The same is true for the functions, apart from those that the RSO names.
 class LemonBucket : public GimmickCommon {
 public:
+    // Values of mState. Names descriptive, from LoopExecute and ScriptTrigger.
+    enum {
+        STATE_INIT = 0,             // LoopExecute calls Start
+        STATE_FULL = 1,
+        STATE_SCATTER_REQUEST = 2,
+        STATE_SCATTER = 3,
+        STATE_EMPTY = 4,
+        STATE_REMOVED = 5           // not drawn
+    };
     LemonBucket(atn::Task* parent, const gs::GimmickPoint* point);  // 0x8042F860
     virtual ~LemonBucket();
     virtual bool Query();

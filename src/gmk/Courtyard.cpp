@@ -22,7 +22,7 @@ Courtyard::~Courtyard() {}
 
 bool Courtyard::Query() {
     if (CheckCommonState() == 0) {
-        mState = 1;
+        mState = STATE_BEFORE;
         ApplyLightMap(&mModel);
         return true;
     }
@@ -44,19 +44,19 @@ void Courtyard::Start() {
     }
     SetColliMatrix();
 
-    ScriptParam param(1);
+    ScriptParam param(STATE_BEFORE);
     if (mLocData == 1) {
-        param.mState = 4;
+        param.mState = STATE_AFTER;
     }
     ScriptTrigger(&param);
 }
 
 void Courtyard::LoopExecute() {
-    if (mState == 0) {
+    if (mState == STATE_INIT) {
         Start();
     }
-    if (mState == 2) {
-        ScriptParam param(3);
+    if (mState == STATE_MOVE_REQUEST) {
+        ScriptParam param(STATE_MOVE);
         ScriptTrigger(&param);
     }
     if (GetCurrentModel() != 0) {
@@ -65,28 +65,28 @@ void Courtyard::LoopExecute() {
     SetColliMatrix();
 
     switch (mState) {
-    case 1:
+    case STATE_BEFORE:
         if (mModel.GetMotion(1) != 0) {
             if (GetCurrentModel() != 0) {
                 UpdateMotion(GetCurrentModel());
             }
         }
         break;
-    case 3:
+    case STATE_MOVE:
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            ScriptParam param(4);
+            ScriptParam param(STATE_AFTER);
             ScriptTrigger(&param);
         }
         break;
-    case 5:
+    case STATE_MOVE_BACK:
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }
         if (mModel.GetMotionFrame(0) <= 0.0f) {
-            ScriptParam param(1);
+            ScriptParam param(STATE_BEFORE);
             ScriptTrigger(&param);
         }
         break;
@@ -148,7 +148,7 @@ int Courtyard::ScriptTrigger(ScriptParam* param) {
     }
     mState = param->mState;
     switch (mState) {
-    case 1:
+    case STATE_BEFORE:
         if (mModel.GetMotion(1) != 0) {
             mModel.SetMotion(0, 1, 1.0f, 1, 0, 0.1f, 1);
             mModel.mMotionSets[0].mSpeed = 1.0f;
@@ -165,14 +165,14 @@ int Courtyard::ScriptTrigger(ScriptParam* param) {
             UpdateMotion(GetCurrentModel());
         }
         break;
-    case 2:
-    case 3:
+    case STATE_MOVE_REQUEST:
+    case STATE_MOVE:
         mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
         mModel.mMotionSets[0].mSpeed = 1.0f;
         mColli.SetFlags(1);
         mColli2.ClearFlags(1);
         break;
-    case 4:
+    case STATE_AFTER:
         mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
         mModel.mMotionSets[0].mFrame = mModel.GetMotionEndFrame(0);
         mColli.ClearFlags(1);
@@ -184,7 +184,7 @@ int Courtyard::ScriptTrigger(ScriptParam* param) {
             UpdateMotion(GetCurrentModel());
         }
         break;
-    case 5:
+    case STATE_MOVE_BACK:
         mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
         mModel.mMotionSets[0].mFrame = mModel.GetMotionEndFrame(0);
         mModel.mMotionSets[0].mSpeed = -1.0f;

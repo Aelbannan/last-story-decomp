@@ -16,6 +16,15 @@ class D2A_TaskInstanceBase;
 // The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
 class SelectMember : public atn::Task {
 public:
+    // Values of mState. Names descriptive, from what each value does.
+    enum {
+        STATE_INIT = 0,
+        STATE_CLOSE = 1,
+        STATE_SELECT = 2,
+        STATE_CONFIRM = 3,
+        STATE_INFO = 4,
+        STATE_SAVE = 5      // until MenuSaveTask is closed
+    };
     // sizeof 0x8. The type name is descriptive.
     struct Member {
         Member() : mPlayerType(0), mIsSelected(0), mIsFixed(0) {}

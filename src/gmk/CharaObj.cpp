@@ -19,7 +19,7 @@ CharaObj* CharaObj::SetTask(atn::Task* parent, int id, int no) {
 
 CharaObj::CharaObj(atn::Task* parent, int id, int no)
     : GimmickCommon(parent, id, no), mChara(0), mHasFaceMotion(0), mUnkFC(0.0f) {
-    mState = 0;
+    mState = STATE_INIT;
 }
 
 CharaObj::~CharaObj() {}
@@ -41,7 +41,7 @@ bool CharaObj::Query() {
 void CharaObj::Start() {
     ClearCommands();
 
-    ScriptParam param(1);
+    ScriptParam param(STATE_ACTIVE);
     ScriptTrigger(&param);
 
     if (mChara != 0) {
@@ -58,7 +58,7 @@ void CharaObj::Start() {
 }
 
 void CharaObj::LoopExecute() {
-    if (mState == 0) {
+    if (mState == STATE_INIT) {
         Start();
     }
     // The code of 0x8042D0DC shows a last test that reads no member. Its condition is a guess: this is the test
@@ -114,8 +114,8 @@ int CharaObj::ScriptTrigger(ScriptParam* param) {
         return 0;
     }
     mState = param->mState;
-    if (mState < 0 || mState > 1) {
-        mState = 0;
+    if (mState < STATE_INIT || mState > STATE_ACTIVE) {
+        mState = STATE_INIT;
     }
     return mState;
 }
@@ -126,7 +126,7 @@ void CharaObj::SetGimmickState(int state) {
 }
 
 bool CharaObj::IsActive() {
-    return mState == 1;
+    return mState == STATE_ACTIVE;
 }
 
 void CharaObj::SetMindows(atn::MindowsFolder* parent) {

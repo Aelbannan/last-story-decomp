@@ -345,7 +345,7 @@ bool GameScene::Query() {
             }
         }
     } else if (mQueryState == 1 && IsChildTaskAllQueried() && !mMessages.IsLoading() &&
-               GameBgm::instance_->GetState() != 2) {
+               GameBgm::instance_->GetState() != GameBgm::STATE_LOADING) {
         RequestEvents();
         if (ArenaTask::instance_ != 0) {
             ArenaTask::instance_->InitMembers();
@@ -1890,7 +1890,7 @@ void GameScene::CreateGimmicks() {
         for (unsigned int i = 0; i < mGimmickList.size(); i++) {
             GimmickCommon::SetTask(this, &mGimmickList[i]);
         }
-        if (mMap->GetMapType() == 1 && GameTask::instance_ != 0) {
+        if (mMap->GetMapType() == MapTask::MAP_TYPE_TOWN && GameTask::instance_ != 0) {
             if (mMap->GetMapId() != 3) {
                 GimmickCommon::SetTask(this, 60000, 1);
             }
@@ -2159,15 +2159,15 @@ int GameScene::StartInteraction(const atn::Vector3& position, const atn::Vector3
         }
         if (chara->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM) {
             if (chara->mCtrlModeSub == CharaTask::CTRL_SUB_CHASE_FOLLOW) {
-                if (from.mKind != 4) {
+                if (from.mKind != gs::InteractionPoint::KIND_BUMP_HEAD) {
                     continue;
                 }
-            } else if (from.mKind != 6) {
+            } else if (from.mKind != gs::InteractionPoint::KIND_FALL_DEAD) {
                 continue;
             } else if (chara->mType != CharaTask::TYPE_ENEMY) {
                 continue;
             }
-        } else if (from.mKind == 6) {
+        } else if (from.mKind == gs::InteractionPoint::KIND_FALL_DEAD) {
             continue;
         }
         if ((from.mPosition - sphere.mCenter).GetSquareLength() > 10000.0f) {
@@ -2177,38 +2177,38 @@ int GameScene::StartInteraction(const atn::Vector3& position, const atn::Vector3
         side.Normalize();
         atn::Vector3 normal;
         switch (from.mKind) {
-            case 0:
-            case 1:
-            case 9:
-            case 11:
+            case gs::InteractionPoint::KIND_DUCK_UNDER_A:
+            case gs::InteractionPoint::KIND_DUCK_UNDER_B:
+            case gs::InteractionPoint::KIND_DUCK_JOIST:
+            case gs::InteractionPoint::KIND_CLIMB_DECK:
                 normal = side.Cross(atn::Vector3(0.0f, 1.0f, 0.0f));
                 if (front.Dot(normal) < 0.7f) {
                     continue;
                 }
                 break;
-            case 6:
+            case gs::InteractionPoint::KIND_FALL_DEAD:
                 normal = side.Cross(atn::Vector3(0.0f, 1.0f, 0.0f));
                 if (front.Dot(normal) < 0.6f) {
                     continue;
                 }
                 break;
-            case 2:
-            case 3:
-            case 4:
-            case 7:
-            case 8:
+            case gs::InteractionPoint::KIND_ALLEY_WAY:
+            case gs::InteractionPoint::KIND_CONSTRICT:
+            case gs::InteractionPoint::KIND_BUMP_HEAD:
+            case gs::InteractionPoint::KIND_STEP_ON:
+            case gs::InteractionPoint::KIND_THROUGH_ROPE:
                 normal = side;
                 if (fabsf(front.Dot(normal)) < 0.7f) {
                     continue;
                 }
                 break;
-            case 12:
+            case gs::InteractionPoint::KIND_CRAWLING:
                 normal = side;
                 if (front.Dot(normal) < 0.7f) {
                     continue;
                 }
                 break;
-            case 10:
+            case gs::InteractionPoint::KIND_LADDER:
                 if (from.mCliffhangKind == 1 && chara->mType == CharaTask::TYPE_PLAYER) {
                     continue;
                 }
@@ -2228,7 +2228,7 @@ int GameScene::StartInteraction(const atn::Vector3& position, const atn::Vector3
         atn::Sphere range;
         range.mCenter = sphere.mCenter;
         range.mRadius = sphere.mRadius;
-        if (from.mKind == 10) {
+        if (from.mKind == gs::InteractionPoint::KIND_LADDER) {
             range.mRadius += 2.0f;
         }
         if (!atn::HitSegmentSphere(&entry, segment, range)) {
@@ -2236,31 +2236,31 @@ int GameScene::StartInteraction(const atn::Vector3& position, const atn::Vector3
         }
         atn::Vector3 rotation = atn::GetRotationFromDirection(normal);
         switch (from.mKind) {
-            case 0:
+            case gs::InteractionPoint::KIND_DUCK_UNDER_A:
                 chara->mRotation = rotation;
                 chara->StartDuckUnderA();
                 break;
-            case 1:
+            case gs::InteractionPoint::KIND_DUCK_UNDER_B:
                 chara->mRotation = rotation;
                 chara->StartDuckUnderB(from.mPosition, to.mPosition);
                 break;
-            case 6:
+            case gs::InteractionPoint::KIND_FALL_DEAD:
                 if (gManager2 == 0) {
                     chara->StartFallDead(rotation);
                 }
                 break;
-            case 9:
+            case gs::InteractionPoint::KIND_DUCK_JOIST:
                 chara->StartDuckJoist(rotation);
                 break;
-            case 11:
+            case gs::InteractionPoint::KIND_CLIMB_DECK:
                 chara->StartClimbDeck(rotation);
                 break;
-            case 2:
-            case 3:
-            case 4:
-            case 7:
-            case 8:
-            case 10: {
+            case gs::InteractionPoint::KIND_ALLEY_WAY:
+            case gs::InteractionPoint::KIND_CONSTRICT:
+            case gs::InteractionPoint::KIND_BUMP_HEAD:
+            case gs::InteractionPoint::KIND_STEP_ON:
+            case gs::InteractionPoint::KIND_THROUGH_ROPE:
+            case gs::InteractionPoint::KIND_LADDER: {
                 atn::Vector3 start;
                 atn::Vector3 end;
                 float fromLength = (from.mPosition - chara->mPosition).GetSquareLength();
@@ -2278,11 +2278,12 @@ int GameScene::StartInteraction(const atn::Vector3& position, const atn::Vector3
                     found = 1;
                 }
                 if (found) {
-                    if (from.mKind == 2) {
+                    if (from.mKind == gs::InteractionPoint::KIND_ALLEY_WAY) {
                         chara->StartAlleyWay(start, end);
-                    } else if (from.mKind == 3) {
+                    } else if (from.mKind == gs::InteractionPoint::KIND_CONSTRICT) {
                         float width = 0.5f;
-                        if (mMap != 0 && mMap->GetMapType() == 2 && mMap->GetMapId() == 4 && mMap->GetMapSubId() == 1) {
+                        if (mMap != 0 && mMap->GetMapType() == MapTask::MAP_TYPE_DUNGEON && mMap->GetMapId() == 4 &&
+                            mMap->GetMapSubId() == 1) {
                             if ((start - atn::Vector3(1260.05f, 0.04f, 205.73f)).GetSquareLength() < 1.0f) {
                                 start.Set(1259.11f, 0.1f, 204.26f);
                                 width = 0.7f;
@@ -2290,22 +2291,23 @@ int GameScene::StartInteraction(const atn::Vector3& position, const atn::Vector3
                             }
                         }
                         chara->StartConstrict(start, end, width);
-                    } else if (from.mKind == 4) {
+                    } else if (from.mKind == gs::InteractionPoint::KIND_BUMP_HEAD) {
                         chara->StartBumpHead(start, end);
-                    } else if (from.mKind == 7) {
+                    } else if (from.mKind == gs::InteractionPoint::KIND_STEP_ON) {
                         chara->StartStepOn(start, end);
-                    } else if (from.mKind == 8) {
+                    } else if (from.mKind == gs::InteractionPoint::KIND_THROUGH_ROPE) {
                         chara->StartThroughRope(start, end);
-                    } else if (from.mKind == 10) {
+                    } else if (from.mKind == gs::InteractionPoint::KIND_LADDER) {
                         chara->StartLadder(start, end);
                     }
                 }
                 break;
             }
-            case 12: {
+            case gs::InteractionPoint::KIND_CRAWLING: {
                 float fromLength = (from.mPosition - chara->mPosition).GetSquareLength();
                 float toLength = (to.mPosition - chara->mPosition).GetSquareLength();
-                if (front.Dot(normal) > 0.0f && fromLength < toLength && from.mKind == 12) {
+                if (front.Dot(normal) > 0.0f && fromLength < toLength &&
+                    from.mKind == gs::InteractionPoint::KIND_CRAWLING) {
                     chara->StartCrawling(from.mPosition, to.mPosition);
                 }
                 break;

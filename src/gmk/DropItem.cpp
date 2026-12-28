@@ -102,7 +102,7 @@ void DropItem::LoopExecute() {
         float showRange = 70.0f;
         float nearRange = 40.0f;
         if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0 &&
-            GameTask::instance_->GetCurrentMap()->GetMapType() == 1) {
+            GameTask::instance_->GetCurrentMap()->GetMapType() == MapTask::MAP_TYPE_TOWN) {
             showRange *= 0.5f;
             nearRange /= 1.5f;
         }
@@ -445,7 +445,7 @@ int DropItem::ScriptTrigger(ScriptParam* param) {
         if (gManager2 != 0 && mItem != 0 && db::IsWeaponItemId(mItem->mId)) {
             mShowName = 1;
             const ArmsParam* weapon = db::GetWeaponByItemId(mItem->mId);
-            if (weapon != 0 && weapon->mCategory == 0) {
+            if (weapon != 0 && weapon->mCategory == ArmsParam::CATEGORY_SWORD) {
                 mIsMpWeapon = 1;
             }
         }
@@ -540,7 +540,7 @@ int DropItem::GetEffectNo(int itemId) {
     if (db::IsWeaponItemId(itemId)) {
         const ArmsParam* weapon = db::GetWeaponByItemId(itemId);
         if (weapon != 0) {
-            if (weapon->mCategory == 0) {
+            if (weapon->mCategory == ArmsParam::CATEGORY_SWORD) {
                 kind = 0;
             } else {
                 kind = 1;

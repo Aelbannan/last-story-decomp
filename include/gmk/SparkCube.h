@@ -14,6 +14,14 @@ namespace gmk {
 // The same is true for the functions, apart from those that the RSO names.
 class SparkCube : public GimmickCommon {
 public:
+    // Values of mState. Names descriptive, from LoopExecute and ScriptTrigger.
+    enum {
+        STATE_INIT = 0,      // LoopExecute calls Start
+        STATE_NORMAL = 1,
+        STATE_CHARGE = 2,    // waits for the explosion
+        STATE_EXPLODED = 3,  // without collision until the return
+        STATE_RETURN = 4
+    };
     static SparkCube* SetTask(atn::Task* parent, int id, int no);  // 0x80426108
     SparkCube(atn::Task* parent, int id, int no);                  // 0x8042618C
 

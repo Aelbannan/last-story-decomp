@@ -49,7 +49,7 @@ inline void LastCocoonEgg::ResetAction(int action) {
 }
 
 inline void LastCocoonEgg::EndAction() {
-    ResetAction(0);
+    ResetAction(ACTION_MODE_NORMAL);
     mScreenEffectIndex = 0;
     mIsFloating = 1;
 }
@@ -186,7 +186,7 @@ bool LastCocoonEgg::Query() {
         }
         mCatchPointMatrix = mIvyModel.GetNodeMatrix("catch_point");
         mStatus.mHP = 1.0f;
-        SetTargetMode(0);
+        SetTargetMode(TARGET_MODE_NONE);
         PlayerState state;
         state.mCount = 0.0f;
         state.mFrame = 0;
@@ -380,7 +380,7 @@ void LastCocoonEgg::Damaged(AttackInfo& info, int unused) {
 void LastCocoonEgg::DamagedSub(AttackInfo& info) {
     if (mShieldBroken != 0) {
         info.mResult.mAmount = 0;
-        info.mResult.mKind = 1;
+        info.mResult.mKind = Battle::ApplyResult::KIND_HIT;
         info.mIsPopupShown = 1;
         info.mResultFlags |= AttackInfo::FLAG_GUARDED;
         return;
@@ -399,7 +399,7 @@ void LastCocoonEgg::DamagedSub(AttackInfo& info) {
     } else {
         PlayGuardEffect();
         info.mResult.mAmount = 0;
-        info.mResult.mKind = 1;
+        info.mResult.mKind = Battle::ApplyResult::KIND_HIT;
         info.mIsPopupShown = 1;
         info.mResultFlags |= AttackInfo::FLAG_GUARDED;
     }
@@ -496,7 +496,7 @@ void LastCocoonEgg::UpdateDrain() {
                 DrainEffect* effect = FindUnusedDrain();
                 if (effect != 0) {
                     float amount = MIN(50.0f * state.mCount, state.mChara->mStatus.mHP - 1.0f);
-                    result.mKind = 1;
+                    result.mKind = Battle::ApplyResult::KIND_HIT;
                     result.mAmount = amount;
                     state.mChara->mStatus.ApplyDamage(result.mAmount, 0, 0);
                     BattleTask::instance_->PopupDamage(result,
@@ -538,7 +538,7 @@ void LastCocoonEgg::UpdateDrain() {
             if ((effect->mPosition - effect->mTarget).GetSquareLength() < 1.0f) {
                 atn::EffectManager::instance_->GroupClear(effect, 0, 0);
                 Battle::ApplyResult result;
-                result.mKind = 1;
+                result.mKind = Battle::ApplyResult::KIND_HIT;
                 result.mAmount = -effect->mAmount;
                 atn::Vector3 position = GetDamageSphere(0)->mPosition;
                 position += atn::Vector3(0.0f, 15.0f, 0.0f);
@@ -572,7 +572,7 @@ void LastCocoonEgg::SelectTarget() {
     if (target == 0) {
         target = PlayerManager::instance_->GetCharaTop();
     }
-    mTargetMode = 0;
+    mTargetMode = TARGET_MODE_NONE;
     mTarget = target;
     mAIData.mTarget = target;
 }

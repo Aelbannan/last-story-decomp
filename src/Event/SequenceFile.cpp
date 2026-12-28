@@ -89,13 +89,13 @@ void Sequence::SetLightCommandInfos() {
                     if (channel->mEnabled != 0) {
                         for (int l = 0; l < channel->GetActionCount(); l++) {
                             Action* action = channel->GetAction(l);
-                            if (action->mType == 0x10) {
+                            if (action->mType == ActionType::TYPE_LIGHT_SUN) {
                                 cut->mLightCommandInfo.mSun = 1;
-                            } else if (action->mType == 0x2F) {
+                            } else if (action->mType == ActionType::TYPE_LIGHT_POINT) {
                                 cut->mLightCommandInfo.mPoint = 1;
-                            } else if (action->mType == 0x11) {
+                            } else if (action->mType == ActionType::TYPE_LIGHT_SPOT) {
                                 cut->mLightCommandInfo.mSpot = 1;
-                            } else if (action->mType == 0x12) {
+                            } else if (action->mType == ActionType::TYPE_LIGHT_AMBIENT) {
                                 cut->mLightCommandInfo.mAmbient = 1;
                             }
                         }

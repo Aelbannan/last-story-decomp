@@ -52,7 +52,8 @@ static const char* GetMusicName(int number) {
             }
         }
         if (scene >= 600000) {
-            if (GameTask::instance_->GetCurrentMap() && GameTask::instance_->GetCurrentMap()->mType == 1) {
+            if (GameTask::instance_->GetCurrentMap() &&
+                GameTask::instance_->GetCurrentMap()->mType == MapTask::MAP_TYPE_TOWN) {
                 if (number == 401 || number == 501) {
                     name = GetBgmName(404);
                 }
@@ -89,7 +90,7 @@ GameBgm::~GameBgm() {
 
 bool GameBgm::Query() {
     if (IsChildTaskAllQueried()) {
-        mState = 7;
+        mState = STATE_SILENT;
         return true;
     }
     return false;
@@ -110,12 +111,12 @@ inline void GameBgm::StopPlayer(atn::Bgm* player, int frame) {
 }
 
 void GameBgm::LoopExecute() {
-    if (mHasNext != 0 && (mState == 6 || mState == 7)) {
+    if (mHasNext != 0 && (mState == STATE_PLAYING || mState == STATE_SILENT)) {
         mHasNext = 0;
         mSwapPlayers = 1;
-        mState = 1;
+        mState = STATE_START;
     }
-    if (mState == 1) {
+    if (mState == STATE_START) {
         if (mSwapPlayers != 0) {
             mSwapPlayers = 0;
             mActivePlayers[1] = &mPlayers[mPlayerIndex];
@@ -128,7 +129,7 @@ void GameBgm::LoopExecute() {
             if (CanPlaySound(mCurrent.mName, 1, 1) != 0) {
                 mActivePlayers[0]->mFlags |= mCurrent.mKeepsPosition != 0;
                 LoadBgm(mActivePlayers[0], mCurrent.mName);
-                mState = 2;
+                mState = STATE_LOADING;
             }
         } else {
             if (mCurrent.mNumber <= 0 && EnvSeManager::instance_ != 0 && EnvSeManager::instance_->mStreamStopFlags != 0) {
@@ -145,14 +146,14 @@ void GameBgm::LoopExecute() {
             if (mActivePlayers[1]->HasFlag(1)) {
                 mActivePlayers[1]->ClearFlag(1);
             }
-            mState = 3;
+            mState = STATE_FADE_OUT;
             if (mCurrent.mNumber <= 0 && IsTownLikeMap(0, 0, 0) == 0 &&
                 (fn_803CE278(0, 0, 0) != 0 || mPrevious.mNumber == 103) && gManager2 == 0 &&
                 EnvSeManager::instance_ != 0 && EnvSeManager::instance_->mIsVolumeReduced != 0) {
                 EnvSeManager::instance_->RestoreVolumeNow(mCurrent.mFrame);
             }
         }
-    } else if (mState == 2) {
+    } else if (mState == STATE_LOADING) {
         if (mActivePlayers[0]->IsPreparing() == 0 && mIsRequested != 0) {
             mActivePlayers[0]->Start(mCurrent.mVolume, mCurrent.mFrame);
             if (mCurrent.mCrossFade != 0) {
@@ -160,9 +161,9 @@ void GameBgm::LoopExecute() {
                 if (mActivePlayers[1]->HasFlag(1)) {
                     mActivePlayers[1]->ClearFlag(1);
                 }
-                mState = 5;
+                mState = STATE_CROSS_FADE;
             } else {
-                mState = 4;
+                mState = STATE_FADE_IN;
             }
             if (EnvSeManager::instance_ != 0 && mCurrent.mNumber > 0) {
                 if (IsTownLikeMap(0, 0, 0) != 0 || (fn_803CE278(0, 0, 0) == 0 && mCurrent.mNumber != 103) ||
@@ -176,7 +177,7 @@ void GameBgm::LoopExecute() {
                 }
             }
         }
-    } else if (mState == 3) {
+    } else if (mState == STATE_FADE_OUT) {
         if (mActivePlayers[1]->mHandle.IsFading() == 0) {
             mActivePlayers[1]->mHandle.Release();
             if (mCurrent.mNumber > 0) {
@@ -184,22 +185,22 @@ void GameBgm::LoopExecute() {
                 if (CanPlaySound(name, 1, 1) != 0) {
                     mActivePlayers[0]->mFlags |= mCurrent.mKeepsPosition != 0;
                     LoadBgm(mActivePlayers[0], name);
-                    mState = 2;
+                    mState = STATE_LOADING;
                 }
             } else {
-                mState = 7;
+                mState = STATE_SILENT;
             }
         }
-    } else if (mState == 4) {
+    } else if (mState == STATE_FADE_IN) {
         if (mActivePlayers[0]->mHandle.IsFading() == 0) {
-            mState = 6;
+            mState = STATE_PLAYING;
         }
-    } else if (mState == 5) {
+    } else if (mState == STATE_CROSS_FADE) {
         if (mActivePlayers[0]->mHandle.IsFading() == 0 && mActivePlayers[1]->mHandle.IsFading() == 0) {
             mActivePlayers[1]->mHandle.Release();
-            mState = 6;
+            mState = STATE_PLAYING;
         }
-    } else if (mState == 6) {
+    } else if (mState == STATE_PLAYING) {
         if (mActivePlayers[0]->mHandle.IsAttachedSound() == 0) {
             ChangeBgm(0, 1.0f, 0, 0, 0);
             mIsRequested = 0;

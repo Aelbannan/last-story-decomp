@@ -16,9 +16,19 @@ struct SkillPack;
 // assigned by elimination; the option "pick=" sets it (0x800EBF1C). The area and radius names are the debug labels the
 // menu code gives these fields. The names of the members are descriptive, unless a comment says something else.
 struct PickData {
+    // Values of mState and mFirstState. Names descriptive, from SetState.
+    enum {
+        STATE_NONE = 0,
+        STATE_FOUND = 1,        // it fights, or is hit
+        STATE_WATCH = 2,
+        STATE_NOTICE = 3,       // it has seen something and looks around
+        STATE_APPROACH = 4,     // it walks to the player
+        STATE_LOOK_AROUND = 5,
+        STATE_RETURN = 6        // back to its path or its place
+    };
     PickData()
-        : mState(0),
-          mFirstState(0),
+        : mState(STATE_NONE),
+          mFirstState(STATE_NONE),
           mSightFrame(0),
           mFoundFrame(0),
           mApproachCount(0),

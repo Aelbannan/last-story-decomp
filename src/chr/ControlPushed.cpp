@@ -105,8 +105,8 @@ ControlPushedDown::ControlPushedDown(CharaTask* owner, const atn::Vector3& direc
     atn::SoundHandle handle = PlayPushedSe(0, mOwner->mPosition, 0.5f);
     handle.SetPitch(0.2f * (rand() % 1001 / 1000.0f) + 1.0f - 0.1f, 0);
     if (mPlayVoice != 0 && GameVoice::instance_ != 0 && rand() % 3 > 0) {
-        if (ChaserNpc::GetInstance() == 0 || ChaserNpc::GetInstance()->GetState() == 0 ||
-            ChaserNpc::GetInstance()->GetState() == 5) {
+        if (ChaserNpc::GetInstance() == 0 || ChaserNpc::GetInstance()->GetState() == ChaserNpc::STATE_NONE ||
+            ChaserNpc::GetInstance()->GetState() == ChaserNpc::STATE_STOP) {
             CharaTask* speaker = GameVoice::instance_->GetSpeaker();
             if (speaker == 0 || (speaker != mOwner && speaker->mVoiceTable != mOwner->mVoiceTable)) {
                 int count = GameTask::instance_ != 0 ? GameTask::instance_->fn_803761DC() : 0;

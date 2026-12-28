@@ -17,6 +17,21 @@ namespace gmk {
 // The same is true for the functions, apart from those that the RSO names.
 class FragileObject : public GimmickCommon {
 public:
+    // Values of mState. Names descriptive, from LoopExecute and ScriptTrigger. The last two are only orders to
+    // ScriptTrigger.
+    enum {
+        STATE_INIT = 0,                      // LoopExecute calls Start
+        STATE_NORMAL = 1,
+        STATE_CRACK_REQUEST = 2,
+        STATE_CRACKED = 3,                   // the crush follows after mCrushParam frames
+        STATE_CRUSHING = 4,
+        STATE_CRUSHING_OPEN = 5,             // the collision before the crush is off
+        STATE_CRUSHED = 6,
+        STATE_REMOVED = 7,                   // neither drawn nor hit
+        STATE_NORMAL_2 = 8,                  // no difference to STATE_NORMAL found
+        COMMAND_BLEND_LIGHT_MAP = 1000,
+        COMMAND_STOP_BLEND_LIGHT_MAP = 1001
+    };
     // Fades the light map of a model in or out, "LIGHTMAP_BLEND" of the CSV file. sizeof 0x10. The names are
     // descriptive.
     struct LightMapBlend {

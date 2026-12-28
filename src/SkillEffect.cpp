@@ -19,7 +19,7 @@
 
 // 0x80598878
 SkillEffect::SkillEffect()
-    : mState(3),
+    : mState(STATE_FREE),
       mSkill(0),
       mOwner(0),
       mPosition(0.0f, 0.0f, 0.0f),
@@ -39,7 +39,7 @@ void SkillEffect::Start(const db::SkillBase* skill, CharaTask* owner, CharaTask*
     if (skill == 0) {
         return;
     }
-    mState = 0;
+    mState = STATE_START;
     mSkill = static_cast<const db::Skill*>(skill);
     mOwner = owner;
     if (owner != 0) {
@@ -132,7 +132,7 @@ void SkillEffect::Finish() {
     atn::EffectManager::instance_->GroupClear(this, mSkill->mId, 1);
     mSound.Stop(30, 0);
     ClearEff(0);
-    mState = 3;
+    mState = STATE_FREE;
     if (mOwner != 0) {
         mOwner->RemoveSkillEffect(this);
         if (mSkill->mId == 6004) {
@@ -148,8 +148,8 @@ void SkillEffect::Finish() {
 
 // 0x80599458
 void SkillEffect::Update(int isPaused) {
-    if (mState == 0) {
-        mState = 1;
+    if (mState == STATE_START) {
+        mState = STATE_ACTIVE;
         const atn::EfpFile* effect = BattleEffSe::GetLoopEfp(mSkill->mEffectId);
         float scale = GetEfpScale(1);
         switch (mSkill->mLaunchKind) {
@@ -198,7 +198,7 @@ void SkillEffect::Update(int isPaused) {
         const char* se2 = GetLoopSe(mSkill->mEffectId);
         atn::SE::Play(se1, mPosition, 1.0f, 0, -1);
         mSound = atn::SE::Play(se2, mPosition, 1.0f, 0, -1);
-    } else if (mState == 1) {
+    } else if (mState == STATE_ACTIVE) {
         if (isPaused == 0) {
             int duration = mSkill->mEffect.mDuration;
             if (mIsSkillChanged != 0) {
@@ -206,31 +206,31 @@ void SkillEffect::Update(int isPaused) {
             }
             if (duration >= 0) {
                 if (mFrame >= duration) {
-                    mState = 2;
+                    mState = STATE_END;
                 } else {
                     mFrame++;
                 }
             }
             if (mSkill->mId == 6004 || mSkill->mId == 6047) {
                 if (mOwner != 0 && mOwner->IsFreezeTask()) {
-                    mState = 2;
+                    mState = STATE_END;
                 }
                 if (mTarget != 0 && mTarget->IsFreezeTask()) {
-                    mState = 2;
+                    mState = STATE_END;
                 }
             } else {
                 if (mOwner != 0 && !mOwner->IsLiving()) {
-                    mState = 2;
+                    mState = STATE_END;
                 }
                 if (mTarget != 0 && !mTarget->IsLiving()) {
-                    mState = 2;
+                    mState = STATE_END;
                 }
             }
             if (mSkill->mLaunchKind == 5 || mSkill->mLaunchKind == 3) {
                 if (gColliList->FindSegmentHitPosition(0, mPosition + atn::Vector3(0.0f, 10.0f, 0.0f),
                                                          mPosition + atn::Vector3(0.0f, -12.0f,
                                                                                   0.0f), 0x80000000, 0, 0) == 0) {
-                    mState = 2;
+                    mState = STATE_END;
                 }
             }
             if (mTarget != 0 && mSkill->mLaunchKind == 0) {
@@ -244,7 +244,7 @@ void SkillEffect::Update(int isPaused) {
                 mSound.SetPosition(mPosition);
             }
         }
-    } else if (mState == 2) {
+    } else if (mState == STATE_END) {
         Finish();
         return;
     }
@@ -283,7 +283,7 @@ bool SkillEffect::IsTarget(const CharaTask* chara) const {
 
 // 0x80599D64
 bool SkillEffect::IsInside(const CharaTask* chara, int checkSide) const {
-    if (mState != 1) {
+    if (mState != STATE_ACTIVE) {
         return false;
     }
     if (checkSide != 0 && !IsTarget(chara)) {
@@ -442,7 +442,7 @@ bool FitToGround(atn::Vector3& position, atn::Vector3& rotation, int flag) {
             }
             if (isAttr20) {
                 MapTask* map = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentMap() : 0;
-                if (map != 0 && map->mType == 2 &&
+                if (map != 0 && map->mType == MapTask::MAP_TYPE_DUNGEON &&
                     ((map->mId == 5 && map->mSubId == 3) || (map->mId == 14 && map->mSubId == 3) ||
                      (map->mId == 24 && map->mSubId == 3) || (map->mId == 35 && map->mSubId == 3))) {
                     position.y += 2.0f;

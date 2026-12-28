@@ -62,7 +62,7 @@ void AttractHatePoint::ParseFile() {
 
 bool AttractHatePoint::Query() {
     if (CheckCommonState() == 0) {
-        mState = 0;
+        mState = STATE_INIT;
         return true;
     }
     return false;
@@ -72,7 +72,7 @@ void AttractHatePoint::Start() {
     mPosition = mPoint->mPosition;
     mRotation.y = mPoint->mRotationY;
     mCheckRadius = mPoint->mFloatParams[0];
-    ScriptParam param(1);
+    ScriptParam param(STATE_OFF);
     ScriptTrigger(&param);
 }
 
@@ -81,14 +81,14 @@ void AttractHatePoint::LoopExecute() {
         return;
     }
     mIsPlayerNear = 0;
-    if (mState == 0) {
+    if (mState == STATE_INIT) {
         Start();
     }
-    if (mState == 1) {
+    if (mState == STATE_OFF) {
         return;
     }
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-    if (mState == 2) {
+    if (mState == STATE_READY) {
         if ((player->mPosition - mPosition).GetSquareLength() < mCheckRadius * mCheckRadius) {
             if (!player->GetCrouch() && !player->IsHidingAtSide() && !player->GetHide()) {
                 GameUI* ui = GameUI::instance_;
@@ -113,11 +113,11 @@ int AttractHatePoint::ScriptTrigger(ScriptParam* param) {
     if (param == 0) {
         return 0;
     }
-    if (param->mState != 1 && GameTask::instance_ != 0 && GameTask::instance_->IsDungeonFinished() != 0) {
+    if (param->mState != STATE_OFF && GameTask::instance_ != 0 && GameTask::instance_->IsDungeonFinished() != 0) {
         return 0;
     }
     switch (param->mState) {
-    case 1:
+    case STATE_OFF:
         mState = param->mState;
         if (atn::EffectManager::instance_->GroupCheck(this, 2) != 0) {
             atn::EffectManager::instance_->GroupClear(this, 2, 1);
@@ -127,7 +127,7 @@ int AttractHatePoint::ScriptTrigger(ScriptParam* param) {
         }
         mSoundHandle.Stop(15, 0);
         break;
-    case 2:
+    case STATE_READY:
         mState = param->mState;
         if (atn::EffectManager::instance_->GroupCheck(this, 2) == 0) {
             atn::EffectManager::instance_->SetKind(1);
@@ -147,7 +147,7 @@ int AttractHatePoint::ScriptTrigger(ScriptParam* param) {
             atn::SoundManager::instance_->mRefuseSilent = 1;
         }
         break;
-    case 3:
+    case STATE_ATTRACT:
         if (mIsPlayerNear != 0) {
             if (GameTask::instance_ != 0 && !GameTask::instance_->IsBattle() && SetConfig::instance_->mAutoSave != 0) {
                 GameTask::instance_->StartAutoSave();
@@ -158,7 +158,7 @@ int AttractHatePoint::ScriptTrigger(ScriptParam* param) {
             atn::EffectManager::instance_->PlayEfp(mEfpAttract, mPosition, mRotation, 1.0f);
         }
         break;
-    case 4:
+    case STATE_WAIT:
         mState = param->mState;
         if (atn::EffectManager::instance_->GroupCheck(this, 2) != 0) {
             atn::EffectManager::instance_->GroupClear(this, 2, 1);
@@ -179,7 +179,7 @@ bool AttractHatePoint::IsActive() {
     if (Config::instance_->mIsDemo != 0) {
         return false;
     }
-    return mState >= 2 && mPoint->mEnable != 0;
+    return mState >= STATE_READY && mPoint->mEnable != 0;
 }
 
 void AttractHatePoint::SetGimmickState(int state) {

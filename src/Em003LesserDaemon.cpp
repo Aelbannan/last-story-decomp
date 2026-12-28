@@ -394,10 +394,10 @@ void Em003LesserDaemon::LoopExecute() {
     mTargetChanged = 0;
     mAIData.mPrevTarget = mAIData.mTarget;
     if (mNextTarget != 0) {
-        mTargetMode = 0;
+        mTargetMode = TARGET_MODE_NONE;
         mTarget = mNextTarget;
     } else {
-        mTargetMode = 1;
+        mTargetMode = TARGET_MODE_AUTO;
         mTarget = mAIData.mTarget;
     }
     if (mTarget == 0) {
@@ -632,7 +632,7 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int unused) {
             atn::EffectManager::instance_->PlayEx(&mBu040g01Eff, -1, 0, 0, &position, &rotation, 1.0f, 0, 0, -1, 1);
             atn::SE::Play("SE_UI001_008", mPosition, 1.0f, 0, -1);
             info.mForce *= 0.0f;
-            info.mResult.mKind = 4;
+            info.mResult.mKind = Battle::ApplyResult::KIND_RESISTED;
             info.mIsPopupShown = 1;
             info.mEffectKind = AttackInfo::EFFECT_KIND_GUARDED;
             info.mResult.mAmount = damage * 10;
@@ -717,17 +717,17 @@ void Em003LesserDaemon::SelectAction() {
     }
     atn::Vector3 targetPosition = mTarget->GetPosition();
     float distance = (targetPosition - mPosition).GetLength();
-    if (mNextActionMode != 11 && mLastAttackChara != 0) {
+    if (mNextActionMode != NEXT_ACTION_FIRST_DASH && mLastAttackChara != 0) {
         mNextTarget = mLastAttackChara;
         mUnk14E0 = mCounterActionMode;
         if (distance < mAttackRange) {
-            mNextActionMode = 1;
+            mNextActionMode = ACTION_MODE_ATTACK;
         } else {
-            mNextActionMode = 6;
+            mNextActionMode = ACTION_MODE_DASH;
         }
         mLastAttackChara = 0;
     } else if (CountEnemiesInRange(45.0f) >= 3) {
-        mNextActionMode = 13;
+        mNextActionMode = NEXT_ACTION_DASH_AWAY;
     }
     int wait;
     bool isAngry = mBarrierHitsLeft == 0;
@@ -743,9 +743,9 @@ void Em003LesserDaemon::SelectAction() {
         mPhase++;
         if (mEnableBarrier != 0) {
             if (mPhase == 2) {
-                mNextActionMode = 7;
+                mNextActionMode = ACTION_MODE_HOMING_LASER;
             } else if (mPhase == 4) {
-                mNextActionMode = 6;
+                mNextActionMode = ACTION_MODE_DASH;
             }
             StartBarrier();
             mAttackNum = 0;
@@ -864,25 +864,25 @@ void Em003LesserDaemon::SelectAction() {
 
 void Em003LesserDaemon::StartSelectedAction() {
     switch (mNextActionMode) {
-    case 7:
+    case ACTION_MODE_HOMING_LASER:
         StartHomingLaser();
         break;
-    case 8:
+    case ACTION_MODE_PENETRATE_LASER:
         StartPenetrateLaser();
         break;
-    case 6:
+    case ACTION_MODE_DASH:
         if (FindDashPosition()) {
             StartDash();
         }
         break;
-    case 11:
+    case NEXT_ACTION_FIRST_DASH:
         mMoveGoal = mFirstDashGoal;
         StartDash();
         break;
-    case 13:
+    case NEXT_ACTION_DASH_AWAY:
         StartDashToFarthestPoint();
         break;
-    case 1:
+    case ACTION_MODE_ATTACK:
         StartAttack();
         break;
     }
@@ -1237,7 +1237,7 @@ void Em003LesserDaemon::StartBarrier() {
         goal[(no + 2) % 3] = mWarpPoint[(nearest + 2) % 3];
     }
     mFirstDashGoal = goal[0];
-    mNextActionMode = 11;
+    mNextActionMode = NEXT_ACTION_FIRST_DASH;
     mAfterNextActionMode = rand() % 2 ? action : -1;
     for (unsigned int i = 0; i < mChildren.size(); i++) {
         mChildren[i]->Activate();
@@ -1249,7 +1249,7 @@ void Em003LesserDaemon::StartBarrier() {
         mChildren[i]->StartBarrier();
         mChildren[i]->mMoveGoal = position[i + 1];
         mChildren[i]->mFirstDashGoal = goal[i + 1];
-        mChildren[i]->mNextActionMode = 11;
+        mChildren[i]->mNextActionMode = NEXT_ACTION_FIRST_DASH;
         mChildren[i]->mAfterNextActionMode = rand() % 2 ? action : -1;
     }
     if (GameTask::instance_->GetLocalFlag(250) == 0) {

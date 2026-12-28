@@ -77,12 +77,12 @@ inline void Em206CocoonMp::ResetAction(int action) {
 }
 
 inline void Em206CocoonMp::EndAction() {
-    ResetAction(0);
+    ResetAction(ACTION_MODE_NORMAL);
     SetControlMode(CONTROL_MODE_ACTION);
 }
 
 inline void Em206CocoonMp::StartDead() {
-    ResetAction(2);
+    ResetAction(ACTION_MODE_DEAD);
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_KNOCKDOWN;
     mModel.mActiveSetNum = 1;
@@ -190,7 +190,7 @@ inline void Em206CocoonMp::StartRoll() {
 }
 
 inline void Em206CocoonMp::StartDash() {
-    ResetAction(13);
+    ResetAction(ACTION_MODE_DASH);
     mDashTimer = 0;
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -208,7 +208,7 @@ inline void Em206CocoonMp::StartDash() {
 }
 
 inline void Em206CocoonMp::StartTurn() {
-    ResetAction(14);
+    ResetAction(ACTION_MODE_TURN);
     mDashTimer = 0;
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -334,7 +334,7 @@ void Em206CocoonMp::DamagedSub(AttackInfo& info) {
         if (mDeathStarted == 0) {
             StartDead();
         }
-    } else if (mIsRolled != 0 && (mActionMode == 13 || mActionMode == 14) &&
+    } else if (mIsRolled != 0 && (mActionMode == ACTION_MODE_DASH || mActionMode == ACTION_MODE_TURN) &&
                info.mSkill->mCondition.Check(CharaStatus::COND_DIZZY)) {
         StartDown();
     }
@@ -425,10 +425,10 @@ void Em206CocoonMp::UpdateActionMode() {
         case ACTION_MODE_ROLL:
             UpdateRoll();
             break;
-        case 13:
+        case ACTION_MODE_DASH:
             UpdateDash();
             break;
-        case 14:
+        case ACTION_MODE_TURN:
             UpdateTurn();
             break;
         case ACTION_MODE_DOWN:
@@ -455,7 +455,7 @@ void Em206CocoonMp::UpdateActionMode() {
             break;
         }
     }
-    if (mActionMode == 13 || mActionMode == 14) {
+    if (mActionMode == ACTION_MODE_DASH || mActionMode == ACTION_MODE_TURN) {
         mHateTimer++;
         if (mHateTimer > 120) {
             mHateTimer = 0;
@@ -1121,7 +1121,7 @@ void Em206CocoonMp::GetSyncState(SyncState* state) {
 
 void Em206CocoonMp::SetSyncState(const SyncState* state) {
     const CocoonSyncState* cocoonState = static_cast<const CocoonSyncState*>(state);
-    if (cocoonState->mActionMode == 2 && mDeathStarted == 0) {
+    if (cocoonState->mActionMode == ACTION_MODE_DEAD && mDeathStarted == 0) {
         SetDead();
         StartDead();
         return;

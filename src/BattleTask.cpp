@@ -71,6 +71,7 @@
 #include "macros.h"
 #include "atn/MathConstant.h"
 #include "BattleEffSe.h"
+#include "SpecialEnemyBase.h"
 
 // The names of these constants are descriptive.
 static const char* const UI_SEEK = "/data/d2anime/ui_seek.d2a";
@@ -1357,7 +1358,8 @@ void BattleTask::DrawHateLine(BattleCharaTask* chara, int a) {
             atn::EffectManager::GetInstance()->SetGroup(&line, 0);
             atn::EffectManager::GetInstance()->PlayEx(&mHateLineAttackEff.mLineEff, -1, 5, &line.mLineMatrix, 0, 0, 1.0f, 0, 0, -1, 1);
             atn::EffectManager::GetInstance()->PlayEx(&mHateLineAttackEff.mTipEff, -1, 5, &line.mTipMatrix, 0, 0, 2.0f, 0, 0, -1, 1);
-            if (chara->GetSpecialType() == 0x12 || chara->GetSpecialType() == 0x11) {
+            if (chara->GetSpecialType() == SpecialEnemyBase::TYPE_EM203_RED ||
+                chara->GetSpecialType() == SpecialEnemyBase::TYPE_EM203) {
                 atn::EffectManager::GetInstance()->PlayEx(&mHateLineAttackEff.mLineEff, -1, 5, &line.mLineMatrix, 0, 0, 1.0f, 0, 0, -1,
                                                           1);
             }
@@ -1389,8 +1391,8 @@ void BattleTask::DrawHateLine(BattleCharaTask* chara, int a) {
                 color = atn::Color(Config::Order()->GetHateConfig().mLineColorSword);
             }
             switch (chara->GetSpecialType()) {
-                case 0x11:
-                case 0x12:
+                case SpecialEnemyBase::TYPE_EM203:
+                case SpecialEnemyBase::TYPE_EM203_RED:
                     color = atn::Color(Config::Order()->GetHateConfig().mLineColorMagic);
                     break;
             }
@@ -1406,11 +1408,11 @@ void BattleTask::DrawHateLine(BattleCharaTask* chara, int a) {
 
     float scale = 1.0f;
     switch (chara->GetSpecialType()) {
-        case 0x11:
+        case SpecialEnemyBase::TYPE_EM203:
             scale = 1.5f;
             break;
-        case 0x12:
-        case 0x3B:
+        case SpecialEnemyBase::TYPE_EM203_RED:
+        case SpecialEnemyBase::TYPE_LAST_COCOON_IMAGO:
             scale = 2.0f;
             break;
     }
@@ -1710,12 +1712,12 @@ int BattleTask::Attack(AttackResult* results, int resultMax, CharaTask* attacker
             param.mDirection = diff;
             param.mAttacker = attacker;
             switch (gimmick->GetKind()) {
-            case 1:
+            case GimmickCommon::KIND_FRAGILE_OBJECT:
                 if (power >= 2) {
                     gimmick->Damaged(&param);
                 }
                 break;
-            case 16:
+            case GimmickCommon::KIND_BRAZIER:
                 if (attacker->mType == CharaTask::TYPE_PLAYER) {
                     gimmick->Damaged(&param);
                 }
@@ -1794,7 +1796,7 @@ int BattleTask::Explode(CharaTask* attacker, const db::Skill* skill, int hitId, 
                 param.mSkill = skill;
                 param.mAttacker = attacker;
                 switch (gimmick->GetKind()) {
-                case 1:
+                case GimmickCommon::KIND_FRAGILE_OBJECT:
                     if (power >= 2) {
                         int id = gimmick->mId % 1000;
                         if (id == 58 || id == 107 || id == 123) {
@@ -1804,14 +1806,14 @@ int BattleTask::Explode(CharaTask* attacker, const db::Skill* skill, int hitId, 
                         }
                     }
                     break;
-                case 28:
+                case GimmickCommon::KIND_MOTION_OBJECT:
                     if (power >= 2) {
                         gimmick->Damaged(&param);
                     }
                     break;
-                case 16:
-                case 34:
-                case 48:
+                case GimmickCommon::KIND_BRAZIER:
+                case GimmickCommon::KIND_WAIT_OBJECT:
+                case GimmickCommon::KIND_SPARK_CUBE:
                     if (power > 0) {
                         gimmick->Damaged(&param);
                     }
@@ -2235,7 +2237,7 @@ void BattleTask::ApplyExplodeHit(CharaTask* attacker, CharaTask* target, int no,
         (skill->mId == 322 || skill->mId == 305)) {
         Battle::ApplyResult damage;
         damage.mAmount = 0;
-        damage.mKind = 1;
+        damage.mKind = Battle::ApplyResult::KIND_HIT;
         PopupDamage(damage, position, attacker, target, 0x108, 0);
         return;
     }
@@ -2325,12 +2327,12 @@ int BattleTask::ApplyBulletHit(CharaTask* attacker, CharaTask* target, int no, c
     if ((target->mStatus.mSkillFlags & db::Skill::FLAG_NO_DAMAGE) == db::Skill::FLAG_NO_DAMAGE && !IsHealMagic(skill) &&
         skill != 0 &&
         (skill->mFlags & db::Skill::FLAG_IGNORE_NO_DAMAGE) != db::Skill::FLAG_IGNORE_NO_DAMAGE) {
-        if (attacker != 0 && attacker->mIdTable->mSpecialType == 20) {
+        if (attacker != 0 && attacker->mIdTable->mSpecialType == SpecialEnemyBase::TYPE_EM204) {
             GameTask::instance_->SetGlobalFlagOnce(316);
         }
         Battle::ApplyResult damage;
         damage.mAmount = 0;
-        damage.mKind = 1;
+        damage.mKind = Battle::ApplyResult::KIND_HIT;
         PopupDamage(damage, position, attacker, target, 0x108, 0);
         return 4;
     }
@@ -2569,7 +2571,8 @@ int BattleTask::ApplyHit(AttackInfo& info) {
                 info.mResultFlags &= ~AttackInfo::FLAG_WEAPON_SP;
             }
         }
-        if (info.mResult.mKind != 1 || (info.mResultFlags & AttackInfo::FLAG_NO_DAMAGE) == AttackInfo::FLAG_NO_DAMAGE) {
+        if (info.mResult.mKind != Battle::ApplyResult::KIND_HIT ||
+            (info.mResultFlags & AttackInfo::FLAG_NO_DAMAGE) == AttackInfo::FLAG_NO_DAMAGE) {
             attacker->mStatus.mSPs.clear();
             info.mFlags &= ~AttackInfo::FLAG_WEAPON_SP;
             info.mResultFlags &= ~AttackInfo::FLAG_WEAPON_SP;
@@ -2577,7 +2580,7 @@ int BattleTask::ApplyHit(AttackInfo& info) {
     }
     if (attacker != 0 && (skill->mFlags & db::Skill::FLAG_DRAIN) != 0) {
         Battle::ApplyResult result;
-        result.mKind = 1;
+        result.mKind = Battle::ApplyResult::KIND_HIT;
         result.mAmount = -(int)(info.mResult.mAmount * 0.5f);
         attacker->mStatus.ApplyDamage(result.mAmount, 0, 0);
         if (info.mIsPopupShown != 0) {
@@ -2594,7 +2597,7 @@ int BattleTask::ApplyHit(AttackInfo& info) {
     if (attacker != 0 && attacker->mAttractHate && info.mResult.mAmount > 0 &&
         Config::instance_->mPlayer.mHateAbsorbHpRate > 0.0f) {
         Battle::ApplyResult result;
-        result.mKind = 1;
+        result.mKind = Battle::ApplyResult::KIND_HIT;
         result.mAmount = -(int)(info.mResult.mAmount * Config::instance_->mPlayer.mHateAbsorbHpRate);
         attacker->mStatus.ApplyDamage(result.mAmount, 0, 0);
         if (Config::instance_->mUI.mShowPlayerUI != 0 && info.mIsPopupShown != 0) {
@@ -2614,7 +2617,7 @@ int BattleTask::ApplyHit(AttackInfo& info) {
     if (attacker != 0 && attacker->mStatus.FindWeaponSP(35) != 0 &&
         (target->mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD) {
         Battle::ApplyResult result;
-        result.mKind = 1;
+        result.mKind = Battle::ApplyResult::KIND_HIT;
         int value = attacker->mStatus.CalcWeaponSPTotal(35, -1);
         float rate = value > 0 ? value / 100.0f : 2.0f;
         result.mAmount -= (int)(info.mResult.mAmount * rate);
@@ -2656,7 +2659,7 @@ int BattleTask::ApplyHit(AttackInfo& info) {
         if (charas.size() != 0) {
             if (amount > 0) {
                 Battle::ApplyResult result;
-                result.mKind = 1;
+                result.mKind = Battle::ApplyResult::KIND_HIT;
                 result.mAmount = -amount;
                 for (unsigned int i = 0; i < charas.size(); i++) {
                     CharaTask* chara = charas[i];
@@ -2701,7 +2704,7 @@ int BattleTask::ApplyHit(AttackInfo& info) {
         if (info.mKind == AttackInfo::KIND_ATTACK) {
             hate = 100;
             if (attacker != 0 && attacker->mType == CharaTask::TYPE_PLAYER && attacker->mMainArms != 0 &&
-                attacker->mMainArms->mCategory != 1) {
+                attacker->mMainArms->mCategory != ArmsParam::CATEGORY_CROSSBOW) {
                 hate = 200;
             }
             if ((mAttackInfo.mResultFlags & AttackInfo::FLAG_BACK) == AttackInfo::FLAG_BACK) {
@@ -2745,7 +2748,7 @@ int BattleTask::ApplyHit(AttackInfo& info) {
                 GameVoice::instance_->PlayBattleVoice(attacker, 28, 15, 1.0f, 10.0f);
             }
             for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->GetNext()) {
-                if (gimmick->GetKind() == 58) {
+                if (gimmick->GetKind() == GimmickCommon::KIND_TODOME_COUNT_UP) {
                     gmk::ScriptParam param(3);
                     param.mChara = attacker;
                     gimmick->ScriptTrigger(&param);
@@ -2910,7 +2913,8 @@ CharaTask* BattleTask::FindTargetInDirection(const CharaTask* chara, const atn::
                 atn::Abs(chara->mPosition.y - mTargets[i]->mPosition.y) > 25.0f) {
                 continue;
             }
-            if (type == 2 && id == 10 && subId == 2 && mTargets[i]->mIdTable->mSpecialType == 39 &&
+            if (type == 2 && id == 10 && subId == 2 &&
+                mTargets[i]->mIdTable->mSpecialType == SpecialEnemyBase::TYPE_EM309 &&
                 atn::Abs(chara->mPosition.y - mTargets[i]->mPosition.y) > 18.0f) {
                 continue;
             }
@@ -3757,7 +3761,7 @@ void BattleTask::UpdateTarget(BattleCharaTask* chara) {
     }
     CharaTask* target = chara->mAIData.mTarget;
     chara->mAIData.mPrevTarget = target;
-    if (chara->mTargetMode != 1) {
+    if (chara->mTargetMode != BattleCharaTask::TARGET_MODE_AUTO) {
         return;
     }
     chara->mAIData.mTarget = 0;
@@ -3892,7 +3896,8 @@ void BattleTask::UpdateAttackerNum(CharaTask* target) {
             continue;
         }
         const CharaTask* chara = hate->mChara;
-        if (chara->IsLiving() && (chara->mCharaFlags & 0x2000) != 0x2000 &&
+        if (chara->IsLiving() &&
+            (chara->mCharaFlags & CharaTask::CHARA_FLAG_UNTARGETABLE) != CharaTask::CHARA_FLAG_UNTARGETABLE &&
             (chara->mType == CharaTask::TYPE_PLAYER || chara->mAIData.mState != CharaAIData::STATE_INIT) &&
             chara->mAIData.mTarget == target) {
             num++;
@@ -4058,7 +4063,8 @@ void BattleTask::UpdateHate() {
                             } else {
                                 hate.mSkillHate[j] = 220;
                             }
-                            if (hate.mChara->mMainArms != 0 && hate.mChara->mMainArms->mCategory != 1) {
+                            if (hate.mChara->mMainArms != 0 &&
+                                hate.mChara->mMainArms->mCategory != ArmsParam::CATEGORY_CROSSBOW) {
                                 hate.mSkillHate[j] = 0.4f * hate.mSkillHate[j];
                             }
                             int type = db::GetPlayerTypeFromCharaId(target->mCharaId);
@@ -4125,7 +4131,7 @@ void BattleTask::UpdateHate() {
                 (hate.mChara->mPointFlags & 0x2000) == 0x2000 &&
                 GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0 && PlayerManager::instance_ != 0) {
                 MapTask* map = GameTask::instance_->GetCurrentMap();
-                if (map->GetMapType() == 2 && map->GetMapId() == 13) {
+                if (map->GetMapType() == MapTask::MAP_TYPE_DUNGEON && map->GetMapId() == 13) {
                     PlayerTask* player = PlayerManager::instance_->FindByKey(8);
                     if (player != 0 && player->IsLiving() && !player->IsUntargetable()) {
                         float distance = (hate.mChara->mPosition - attracted->mPosition).GetSquareLength();
@@ -4154,7 +4160,9 @@ void BattleTask::UpdateHate() {
                     }
                     hate.mAttractHateTime = 0;
                 }
-            } else if (attracted != 0 && (hate.mChara->mCharaFlags & 4) != 4) {
+            } else if (attracted != 0 &&
+                       (hate.mChara->mCharaFlags & CharaTask::CHARA_FLAG_INVINCIBLE) !=
+                       CharaTask::CHARA_FLAG_INVINCIBLE) {
                 if (hate.mChara->mType == CharaTask::TYPE_ENEMY) {
                     hate.mChara->ReactToAttractHate(attracted);
                 }
@@ -4947,7 +4955,7 @@ void BattleTask::PopupDamage(Battle::ApplyResult& result, const atn::Vector3& po
     } else {
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
         if (attacker != 0 && !attacker->mRemote) {
-            if (gManager2->GetMode() != 2) {
+            if (gManager2->GetMode() != MP::GAME_MODE_RAID) {
                 if (player != 0) {
                     if (target != 0 && target->IsSameSide(player, 1) && SetConfig::instance_->mBattleUI.mDrawFriendPopup == 0) {
                         return;
@@ -5354,13 +5362,13 @@ void BattleTask::UpdateEnemyNotice() {
         }
         // Only the ids 2, 23, 69, 72 and those that are not positive.
         switch (chara->GetSpecialType()) {
-            case 2:
-            case 23:
-            case 69:
-            case 72:
+            case SpecialEnemyBase::TYPE_EM002:
+            case SpecialEnemyBase::TYPE_EM205:
+            case SpecialEnemyBase::TYPE_EM_SEA_LIZERD:
+            case SpecialEnemyBase::TYPE_EM_LIZERD_BLADE:
                 break;
             default:
-                if (chara->GetSpecialType() > 0) {
+                if (chara->GetSpecialType() > SpecialEnemyBase::TYPE_NONE) {
                     continue;
                 }
                 break;
@@ -5381,7 +5389,8 @@ void BattleTask::UpdateEnemyNotice() {
                 if ((chara->mPosition - other->mPosition).GetSquareLength() < param->mNoticeBattleRange * param->mNoticeBattleRange) {
                     int action = other->mCtrlModeSub;
                     if (other->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
-                        (other->IsAttackAction() || action == 0x1D || action == 0x1E)) {
+                        (other->IsAttackAction() || action == CharaTask::CTRL_SUB_CHANT ||
+                         action == CharaTask::CTRL_SUB_MAGIC)) {
                         found = 1;
                         break;
                     }
@@ -5411,7 +5420,7 @@ void BattleTask::PlaySplash(const atn::Vector3& start, const atn::Vector3& end, 
             type = LARGE;
         }
         if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0 &&
-            GameTask::instance_->GetCurrentMap()->GetMapType() == 1) {
+            GameTask::instance_->GetCurrentMap()->GetMapType() == MapTask::MAP_TYPE_TOWN) {
             type = WATER;
         }
         float scale = 1.0f;
@@ -5548,7 +5557,9 @@ void BattleTask::UpdateBattlePower() {
         }
     }
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-        if ((enemy->IsLiving() || (enemy->mCharaFlags & 0x80000) == 0x80000) && !enemy->IsUntargetable() && enemy->mAiNo != 0) {
+        if ((enemy->IsLiving() ||
+             (enemy->mCharaFlags & CharaTask::CHARA_FLAG_REINFORCE) == CharaTask::CHARA_FLAG_REINFORCE) &&
+             !enemy->IsUntargetable() && enemy->mAiNo != 0) {
             mBattlePower.mEnemyHp += enemy->mStatus.mBaseParam.mLv;
             if (enemy->mBoss == 1) {
                 mBattlePower.mHasBoss = true;
@@ -5714,7 +5725,7 @@ bool BattleTask::AddHitSPs(AttackInfo& info) {
             }
         }
     }
-    if (arms->mParam->mCategory == 0) {
+    if (arms->mParam->mCategory == ArmsParam::CATEGORY_SWORD) {
         int number = arms->mParam->mNumber % 1000;
         if (399 <= number && number <= 405) {
             db::wp::SP sp;
@@ -5836,7 +5847,7 @@ void BattleTask::CalcWeaponPassiveSp(CharaTask* chara) {
                     }
                 }
             }
-            if (weapon->mParam->mCategory == 1 && chara->mArmsNo >= 1) {
+            if (weapon->mParam->mCategory == ArmsParam::CATEGORY_CROSSBOW && chara->mArmsNo >= 1) {
                 const Arms* sub = chara->mTempArms != 0 ? chara->mTempArms : chara->mArms[0];
                 if (sub != 0) {
                     for (int j = 0; j < 2; j++) {
@@ -5851,7 +5862,7 @@ void BattleTask::CalcWeaponPassiveSp(CharaTask* chara) {
                 }
                 if (gManager2 != 0) {
                     const Arms* third = HasThirdArms(chara) ? chara->mArms[2] : 0;
-                    if (third != 0 && third->mParam != 0 && third->mParam->mCategory == 0) {
+                    if (third != 0 && third->mParam != 0 && third->mParam->mCategory == ArmsParam::CATEGORY_SWORD) {
                         for (int j = 0; j < 2; j++) {
                             if (third->CheckSPChara(j, chara)) {
                                 const db::wp::SP& sp = third->mParam->mSPs[j];

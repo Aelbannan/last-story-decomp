@@ -24,6 +24,9 @@ public:
     // Values of mActionMode, after those of CharaTask. Names descriptive, from the functions of the modes.
     enum {
         ACTION_MODE_SHINE = 6,     // mShineSkill
+        ACTION_MODE_TACKLE = 7,
+        ACTION_MODE_DOOR = 8,
+        ACTION_MODE_WEAKEN = 13,
         ACTION_MODE_ROLLING = 14,  // mRollingSkill, ends the weakening
         ACTION_MODE_STUN = 15      // for mStunTime
     };

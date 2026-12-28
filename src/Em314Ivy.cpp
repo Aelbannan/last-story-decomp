@@ -146,7 +146,7 @@ bool Em314Ivy::Query() {
             }
         }
     }
-    mTargetMode = 0;
+    mTargetMode = TARGET_MODE_NONE;
     mStatus.mImmuneCondition |= CharaStatus::COND_STONE | CharaStatus::COND_PARALYSIS | CharaStatus::COND_SHADE;
     mStatus.mImmuneCondition |= CharaStatus::COND_SLEEP | CharaStatus::COND_DIZZY | CharaStatus::COND_BETOBETO |
                                 CharaStatus::COND_CHARM;
@@ -208,7 +208,7 @@ void Em314Ivy::Draw() {
 }
 
 int Em314Ivy::PreDamaged(AttackInfo& info) {
-    if (mActionMode == 7 || mActionMode == 8 || mActionMode == 10) {
+    if (mActionMode == ACTION_MODE_APPEAR || mActionMode == ACTION_MODE_HIDE || mActionMode == ACTION_MODE_HIDDEN) {
         return false;
     }
     if ((info.mSkill->mFlags & db::Skill::FLAG_IGNORE_GUARD) != db::Skill::FLAG_IGNORE_GUARD &&
@@ -222,7 +222,7 @@ int Em314Ivy::PreDamaged(AttackInfo& info) {
 void Em314Ivy::DamagedSub(AttackInfo& info) {
     if (mStrong == 0 || (mCaughtChara != 0 && mCaughtChara->mType != TYPE_PLAYER) || info.mResult.mDefeated ||
         (mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
-        if (mActionMode == 11 || mActionMode == 13) {
+        if (mActionMode == ACTION_MODE_CATCH || mActionMode == ACTION_MODE_RELEASE) {
             mIsHit = 1;
         } else {
             SetActionMode(GetReleaseMode());
@@ -231,7 +231,7 @@ void Em314Ivy::DamagedSub(AttackInfo& info) {
     }
     if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
         mStatus.ResetHpMp();
-        mCharaFlags |= 0x2000;
+        mCharaFlags |= CHARA_FLAG_UNTARGETABLE;
     }
 }
 
@@ -258,24 +258,24 @@ void Em314Ivy::RestoreDamageSpheres() {
 
 void Em314Ivy::StartIdle() {
     SetControlMode(CONTROL_MODE_AI);
-    SetActionMode(10);
+    SetActionMode(ACTION_MODE_HIDDEN);
 }
 
 void Em314Ivy::SetActionMode(int mode) {
     mAction.Clear();
     mActionMode = mode;
     switch (mode) {
-    case 6:
+    case ACTION_MODE_IDLE:
         mAction.mEnableControlMotion = 1;
         break;
-    case 7:
+    case ACTION_MODE_APPEAR:
         SetVisible(1);
         mColliCapsule.SetFlags(1);
         PlayModelEfp();
         PlayMotion(45, 1.0f, 1.0f, 0, 1);
         mAction.mEnableControlMotion = 0;
         break;
-    case 8:
+    case ACTION_MODE_HIDE:
         ClearConditionEffect();
         PlayMotion(45, -1.0f, 0.0f, 0, 0);
         mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0));
@@ -294,13 +294,13 @@ void Em314Ivy::SetActionMode(int mode) {
         mIsHit = 0;
         mAction.mEnableControlMotion = 0;
         break;
-    case 9:
+    case ACTION_MODE_WAIT:
         mAction.mEnableControlMotion = 1;
         mModel.SetMotion(0, mBaseMotions[0], 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0) * (rand() % 1001 / 1000.0f));
         mModel.UpdateMotion(1);
         break;
-    case 10: {
+    case ACTION_MODE_HIDDEN: {
         ClearBufferedSkills();
         if (mAppearPoints.size() != 0 && mRandomPosition) {
             const GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mScene : 0;
@@ -311,11 +311,11 @@ void Em314Ivy::SetActionMode(int mode) {
         mAction.mEnableControlMotion = 1;
         break;
     }
-    case 11:
+    case ACTION_MODE_CATCH:
         PlayMotion(319, 1.0f, 0.0f, 0, 1);
         mAction.mEnableControlMotion = 0;
         break;
-    case 12:
+    case ACTION_MODE_HOLD:
         PlayMotion(320, 1.0f, 0.0f, 1, 1);
         if (mCaughtChara != 0) {
             mCaughtChara->mModel.SetMotion(0, 472, 0.0f, 1, 0, 0.1f, 1);
@@ -327,7 +327,7 @@ void Em314Ivy::SetActionMode(int mode) {
         }
         mAction.mEnableControlMotion = 0;
         break;
-    case 13:
+    case ACTION_MODE_RELEASE:
         PlayMotion(321, 1.0f, 0.0f, 0, 1);
         mAction.mEnableControlMotion = 0;
         break;
@@ -336,13 +336,14 @@ void Em314Ivy::SetActionMode(int mode) {
 
 void Em314Ivy::UpdateActionMode() {
     mAction.mTimer++;
-    if (GameTask::instance_ != 0 && !GameTask::instance_->IsBattle() && (mActionMode == 8 || mActionMode == 10) &&
+    if (GameTask::instance_ != 0 && !GameTask::instance_->IsBattle() &&
+        (mActionMode == ACTION_MODE_HIDE || mActionMode == ACTION_MODE_HIDDEN) &&
         (mPointFlags & 0x400) == 0x400) {
         mResetInBattle = 1;
     }
     if ((mSkillEffectFlags & 2) == 2 && !IsUntargetable()) {
-        mCharaFlags |= 0x2000;
-        if (mActionMode == 11 || mActionMode == 13) {
+        mCharaFlags |= CHARA_FLAG_UNTARGETABLE;
+        if (mActionMode == ACTION_MODE_CATCH || mActionMode == ACTION_MODE_RELEASE) {
             mIsHit = 1;
         } else {
             SetActionMode(GetReleaseMode());
@@ -350,60 +351,60 @@ void Em314Ivy::UpdateActionMode() {
         }
     }
     switch (mActionMode) {
-    case 6:
+    case ACTION_MODE_IDLE:
         UpdateAction();
         break;
-    case 7:
+    case ACTION_MODE_APPEAR:
         if (mAction.mIsEnd) {
-            SetActionMode(9);
+            SetActionMode(ACTION_MODE_WAIT);
             RestoreDamageSpheres();
         }
         UpdateAction();
         break;
-    case 8:
+    case ACTION_MODE_HIDE:
         if (mAction.mIsEnd) {
-            SetActionMode(10);
+            SetActionMode(ACTION_MODE_HIDDEN);
             mActionWaitFrame = mHideWaitFrame;
         }
         UpdateAction();
         break;
-    case 9:
+    case ACTION_MODE_WAIT:
         if (mAction.mIsEnd) {
             SetActionMode(mAction.mNextMode);
         }
         UpdateAction();
         break;
-    case 10:
+    case ACTION_MODE_HIDDEN:
         if (mAction.mIsEnd) {
-            SetActionMode(7);
+            SetActionMode(ACTION_MODE_APPEAR);
             mActionWaitFrame = 0;
         }
         UpdateAction();
         break;
-    case 11:
+    case ACTION_MODE_CATCH:
         if (mAction.mIsEnd) {
             SetActionMode(mAction.mNextMode);
-            if (mAction.mNextMode == 9) {
+            if (mAction.mNextMode == ACTION_MODE_WAIT) {
                 mActionWaitFrame = 0;
             }
         }
         UpdateAction();
         break;
-    case 12:
+    case ACTION_MODE_HOLD:
         if (mAction.mIsEnd) {
             SetActionMode(mAction.mNextMode);
             mIsHit = 0;
         }
         UpdateAction();
         break;
-    case 13:
+    case ACTION_MODE_RELEASE:
         if (mAction.mIsEnd) {
             if (mStrong == 0) {
-                SetActionMode(9);
+                SetActionMode(ACTION_MODE_WAIT);
                 mActionWaitFrame = mReleaseWaitFrame;
             } else {
                 mStatus.SetDead();
-                SetActionMode(8);
+                SetActionMode(ACTION_MODE_HIDE);
             }
         }
         UpdateAction();
@@ -412,7 +413,7 @@ void Em314Ivy::UpdateActionMode() {
         UpdateDead();
         break;
     default:
-        SetActionMode(6);
+        SetActionMode(ACTION_MODE_IDLE);
         break;
     }
 }
@@ -425,30 +426,30 @@ void Em314Ivy::UpdateAction() {
     int enable = 0;
     if (mCtrlMode == CONTROL_MODE_AI) {
         switch (mActionMode) {
-        case 7:
+        case ACTION_MODE_APPEAR:
             mModel.SetMotionSpeed(0, motionSpeed);
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 mAction.mIsEnd = 1;
             }
             break;
-        case 8:
+        case ACTION_MODE_HIDE:
             mModel.SetMotionSpeed(0, -motionSpeed);
             if (mModel.GetMotionFrame(0) <= 0.0f) {
                 mAction.mIsEnd = 1;
             }
             break;
-        case 9:
+        case ACTION_MODE_WAIT:
             mModel.SetMotionSpeed(0, motionSpeed);
             if (!CanFight() || mIsHit || mTargetSquareDistance > mHideDistance * mHideDistance) {
                 mAction.mIsEnd = 1;
-                mAction.mNextMode = 8;
+                mAction.mNextMode = ACTION_MODE_HIDE;
             } else if (mAction.mTimer > mActionWaitFrame && mTargetSquareDistance < mCatchDistance * mCatchDistance) {
                 mAction.mIsEnd = 1;
-                mAction.mNextMode = 11;
+                mAction.mNextMode = ACTION_MODE_CATCH;
                 mActionWaitFrame = 0;
             }
             break;
-        case 10:
+        case ACTION_MODE_HIDDEN:
             SetVisible(0);
             mColliCapsule.ClearFlags(1);
             if (mModelEfpPlaying) {
@@ -461,12 +462,12 @@ void Em314Ivy::UpdateAction() {
             }
             if (mAIData.mBattleMode && IsUntargetable() && mResetInBattle && GameTask::instance_ != 0 &&
                 GameTask::instance_->IsBattle()) {
-                mCharaFlags &= ~0x2000;
+                mCharaFlags &= ~CHARA_FLAG_UNTARGETABLE;
                 mIsHit = 0;
                 mResetInBattle = 0;
             }
             return;
-        case 11: {
+        case ACTION_MODE_CATCH: {
             mModel.SetMotionSpeed(0, motionSpeed);
             if (mStrong && mCaughtChara != 0 && mCaughtChara->mType == TYPE_PLAYER && GameTask::instance_ != 0) {
                 GameTask::instance_->mBattleViewButtonTime = 2;
@@ -483,9 +484,9 @@ void Em314Ivy::UpdateAction() {
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 mAction.mIsEnd = 1;
                 if (mCaughtChara != 0) {
-                    mAction.mNextMode = 12;
+                    mAction.mNextMode = ACTION_MODE_HOLD;
                 } else {
-                    mAction.mNextMode = 9;
+                    mAction.mNextMode = ACTION_MODE_WAIT;
                 }
             }
             if (mCaughtChara == 0 && mAIData.mTarget != 0) {
@@ -499,7 +500,7 @@ void Em314Ivy::UpdateAction() {
             }
             break;
         }
-        case 12: {
+        case ACTION_MODE_HOLD: {
             mModel.SetMotionSpeed(0, motionSpeed);
             if (mStrong && mCaughtChara != 0 && mCaughtChara->mType == TYPE_PLAYER && GameTask::instance_ != 0) {
                 GameTask::instance_->mBattleViewButtonTime = 2;
@@ -538,7 +539,7 @@ void Em314Ivy::UpdateAction() {
             rotation = mSetPointRotation;
             break;
         }
-        case 13:
+        case ACTION_MODE_RELEASE:
             mModel.SetMotionSpeed(0, motionSpeed);
             if (mCaughtChara != 0 && mModel.GetMotionFrame(0) >= 23.0f) {
                 ThrowCaughtChara();
@@ -563,14 +564,14 @@ void Em314Ivy::UpdateAction() {
             mCaughtChara->mAttachMatrix = 0;
         }
         mCaughtChara = 0;
-        if (mActionMode == 11 && mModel.GetMotionFrame(0) <= 30.0f) {
+        if (mActionMode == ACTION_MODE_CATCH && mModel.GetMotionFrame(0) <= 30.0f) {
             mModel.SetMotionFrame(0, 31.0f);
         }
     }
 }
 
 void Em314Ivy::FindTargetWhileHidden() {
-    if (mActionMode != 9 && mActionMode != 10) {
+    if (mActionMode != ACTION_MODE_WAIT && mActionMode != ACTION_MODE_HIDDEN) {
         return;
     }
     mAIData.mTarget = 0;

@@ -47,6 +47,7 @@
 #include "SetConfig.h"
 #include "SkillEffect.h"
 #include "SkillEffectManager.h"
+#include "SpecialEnemyBase.h"
 #include "TacView.h"
 #include "TeamAIManager.h"
 #include "chr/ControlWall.h"
@@ -134,10 +135,13 @@ GameUI* GameUI::SetTask(atn::Task* parent) {
 }
 
 GameUI::GameUI(atn::Task* parent)
-    : Task(parent), mDamageEffFrame(0.0f), mDamageEffRate(-1.0f), mIsReactionShineShown(0), mIsNewMapShown(0), mShownNewMapType(0), mNewMapType(0), mInfoBarFrame(0),
+    : Task(parent), mDamageEffFrame(0.0f), mDamageEffRate(-1.0f), mIsReactionShineShown(0), mIsNewMapShown(0),
+      mShownNewMapType(NEW_MAP_NONE), mNewMapType(NEW_MAP_NONE), mInfoBarFrame(0),
       mIsBattleLoaded(0), mResultFrame(0), mWeakpointOpen(0), mWeakpointLoop(0), mWeakpointText(0), mWeakpointTarget(0), mIsWeakpointTextShown(0),
-      mWeakpointTextFrame(0), mAreaEffect(0), mTacViewTarget(0), mIsTacViewEffShown(0), mEventIconAction(0), mEventIconState(0), mMagic3(0), mBattleNoticeType(-1),
-      mBattleNoticeFrame(0.0f), mTownOpen(0), mTownOpen2(0), mTownLoop(0), mTownState(0), mSpeaker(0), mSeekSoundStep(0), mSoundFlags(0), mAccessIconSizeMin(1.0f),
+      mWeakpointTextFrame(0), mAreaEffect(0), mTacViewTarget(0), mIsTacViewEffShown(0), mEventIconAction(0),
+      mEventIconState(EVENT_ICON_CLOSED), mMagic3(0), mBattleNoticeType(-1),
+      mBattleNoticeFrame(0.0f), mTownOpen(0), mTownOpen2(0), mTownLoop(0), mTownState(TOWN_CLOSED), mSpeaker(0),
+      mSeekSoundStep(0), mSoundFlags(0), mAccessIconSizeMin(1.0f),
       mAccessIconSizeMax(0.07f), mAccessIconDistMin(5.0f), mAccessIconDistMax(3000.0f),
       mCommandF(128.0f / 255.0f, 128.0f / 255.0f, 128.0f / 255.0f, 1.0f),
       mCommandB(10.0f / 255.0f, 10.0f / 255.0f, 128.0f / 255.0f, 1.0f),
@@ -1581,7 +1585,7 @@ void GameUI::UpdateScreen() {
                 }
             }
             if (player->GetHide() && !player->GetHideSide() && !player->GetGuard() &&
-                player->GetMainArms() != 0 && player->GetMainArms()->GetCategory() == 0 &&
+                player->GetMainArms() != 0 && player->GetMainArms()->GetCategory() == ArmsParam::CATEGORY_SWORD &&
                 GameTask::Order()->fn_803761A4()) {
                 for (unsigned int i = 0; i < mSlashTargets.size(); i++) {
                     if (mSlashTargets[i] != mButtonRHelp.mTarget) {
@@ -1825,7 +1829,8 @@ void GameUI::UpdateScreen() {
                         enemy->GetAIData()->mBattleMode == 0) {
                         isVisible = 0;
                     }
-                    if (!isVisible && enemy->GetSpecialType() == 5 && GameTask::Order() != 0) {
+                    if (!isVisible && enemy->GetSpecialType() == SpecialEnemyBase::TYPE_EM005 &&
+                        GameTask::Order() != 0) {
                         if (enemy->GetCharaId() == 301701 && (GameTask::Order()->GetGlobalFlag(0x4BA) == 0x1E ||
                                                               GameTask::Order()->GetGlobalFlag(0x4C2) == 0xE)) {
                             isVisible = 1;
@@ -1910,11 +1915,11 @@ void GameUI::UpdateScreen() {
             wchar_t text[32];
             memset(text, 0, sizeof(text));
             switch (mShownNewMapType) {
-                case 1:
+                case NEW_MAP_SHOW:
                     wcscpy(text, GameTextList::GetInstance()->GetText(451));
                     uv = Config::Order()->GetKeyInput().GetButtonUv(0);
                     break;
-                case 2:
+                case NEW_MAP_FLASH:
                     wcscpy(text, GameTextList::GetInstance()->GetText(452));
                     uv = Config::Order()->GetKeyInput().GetButtonUv(8);
                     break;
@@ -1946,12 +1951,12 @@ void GameUI::UpdateScreen() {
                     mNewMapOpen->MeltTask();
                 } else {
                     mIsNewMapShown = 0;
-                    mShownNewMapType = 0;
+                    mShownNewMapType = NEW_MAP_NONE;
                     mNewFlashInfinity = 0;
                     mNewFlashCount = 0;
                     mNewMapLoop->ResetTimer();
                 }
-                mNewMapType = 0;
+                mNewMapType = NEW_MAP_NONE;
             }
         }
 
@@ -2239,7 +2244,7 @@ void GameUI::UpdateScreen() {
                     }
                     int isVisible = 0;
                     if (TacView::GetInstance() != 0 && TacView::GetInstance()->IsOpen()) {
-                        if (TacView::GetInstance()->GetArea().mKind == 1) {
+                        if (TacView::GetInstance()->GetArea().mKind == TacView::Area::KIND_AREA) {
                             isVisible = 1;
                         }
                     } else if (camera->GetMode() != GameCamera::MODE_BIRD_VIEW || MP::Manager2::Instance() != 0) {
@@ -2269,7 +2274,7 @@ void GameUI::UpdateScreen() {
                     playerDistance *= chara->GetInfoDistanceRate();
                     int isVisible = 0;
                     if (TacView::GetInstance() != 0 && TacView::GetInstance()->IsOpen()) {
-                        if (TacView::GetInstance()->GetArea().mKind == 1) {
+                        if (TacView::GetInstance()->GetArea().mKind == TacView::Area::KIND_AREA) {
                             isVisible = 1;
                         }
                     } else if (camera->GetMode() != GameCamera::MODE_BIRD_VIEW || MP::Manager2::Instance() != 0) {
@@ -3082,10 +3087,10 @@ void GameUI::UpdateTacViewCursor(int visible, int hideNames) {
         if (view != 0 && view->mIsOpen != 0) {
             atn::Vector3 center;
             center = GameTask::Order()->mCamera.mBirdViewTarget;
-            if (view->mTarget.mType != 2) {
+            if (view->mTarget.mType != TacView::Target::TYPE_NONE) {
                 mCursorAngle -= 2 * (float)M_PI / 50.0f;
                 mCursorAngle = atn::NormalizeAngle(mCursorAngle);
-            } else if (view->mArea.mKind != 0) {
+            } else if (view->mArea.mKind != TacView::Area::KIND_NONE) {
                 mCursorAngle -= 2 * (float)M_PI / 100.0f;
                 mCursorAngle = atn::NormalizeAngle(mCursorAngle);
             } else {
@@ -3097,7 +3102,8 @@ void GameUI::UpdateTacViewCursor(int visible, int hideNames) {
             atn::Vector3 rotation(-(float)M_PI / 2.0f, mCursorAngle, 0.0f);
             center.y += 1.0f;
             atn::Vector3 screenPosition = atn::RenderManager::instance_->GetScreenPosition(center);
-            if (TacView::GetInstance()->GetTarget().mType != 0 && TacView::GetInstance()->GetArea().mKind == 0) {
+            if (TacView::GetInstance()->GetTarget().mType != TacView::Target::TYPE_CHARA &&
+                TacView::GetInstance()->GetArea().mKind == TacView::Area::KIND_NONE) {
                 mCursor->MeltTask();
                 mCursor->GetVars().SetVariablePos("base_pos", screenPosition.x, 0);
                 mCursor->GetVars().SetVariablePos("base_pos", screenPosition.y, 1);
@@ -3105,12 +3111,12 @@ void GameUI::UpdateTacViewCursor(int visible, int hideNames) {
                     mCursor->SetTimer(5.0f);
                 }
             }
-            if (TacView::GetInstance()->GetArea().mKind != 0) {
+            if (TacView::GetInstance()->GetArea().mKind != TacView::Area::KIND_NONE) {
                 atn::Vector3 position;
                 position = GameTask::Order()->mCamera.mBirdViewTarget;
                 int isMarked = 1;
                 SkillEffect* effect = 0;
-                if (TacView::GetInstance()->GetArea().mKind == 1) {
+                if (TacView::GetInstance()->GetArea().mKind == TacView::Area::KIND_AREA) {
                     float nearest = 1.0e16f;
                     for (unsigned int i = 0; i < 32; i++) {
                         SkillEffect* other = SkillEffectManager::instance_->GetEffect(i);
@@ -3166,7 +3172,7 @@ void GameUI::UpdateTacViewCursor(int visible, int hideNames) {
                     TacView::GetInstance()->SetAreaTarget(0);
                 }
             }
-            if (mReplay[REPLAY_REMAIN] != 0 && view->mTarget.mType != 2) {
+            if (mReplay[REPLAY_REMAIN] != 0 && view->mTarget.mType != TacView::Target::TYPE_NONE) {
                 isVisible = 1;
                 mEventIconAction = TacView::GetInstance()->fn_805AA828();
                 if (mEventIconAction == 0) {
@@ -3179,35 +3185,35 @@ void GameUI::UpdateTacViewCursor(int visible, int hideNames) {
         }
 
         if (isVisible) {
-            if (mEventIconState == 0) {
-                mEventIconState = 1;
+            if (mEventIconState == EVENT_ICON_CLOSED) {
+                mEventIconState = EVENT_ICON_OPENING;
             }
-        } else if (mEventIconState == 2) {
-            mEventIconState = 3;
+        } else if (mEventIconState == EVENT_ICON_OPEN) {
+            mEventIconState = EVENT_ICON_CLOSING;
             mEventIconNewMapOpen->SetTimer(10.0f);
         }
         switch (mEventIconState) {
-        case 0:
+        case EVENT_ICON_CLOSED:
             mEventIconNewMapOpen->SetTimer(0.0f);
             mEventIconNewMapLoop->SetTimer(0.0f);
             break;
-        case 1:
+        case EVENT_ICON_OPENING:
             mEventIconNewMapOpen->MeltTask();
             if (mEventIconNewMapOpen->GetTimer() >= 5.0f) {
-                mEventIconState = 2;
+                mEventIconState = EVENT_ICON_OPEN;
             }
             break;
-        case 2:
+        case EVENT_ICON_OPEN:
             mEventIconNewMapLoop->MeltTask();
             break;
-        case 3:
+        case EVENT_ICON_CLOSING:
             mEventIconNewMapOpen->MeltTask();
             if (mEventIconNewMapOpen->GetTimer() >= mEventIconNewMapOpen->GetLastFrame()) {
-                mEventIconState = 0;
+                mEventIconState = EVENT_ICON_CLOSED;
             }
             break;
         }
-        if (mEventIconState != 3) {
+        if (mEventIconState != EVENT_ICON_CLOSING) {
             wchar_t text[32];
             wchar_t button[4];
             float x = 15.0f;
@@ -3274,7 +3280,8 @@ void GameUI::UpdateEnemyNames() {
     if (mOverlookWaitFrame < 1) {
         int isVisible = 1;
         if (TacView::GetInstance() != 0) {
-            if (TacView::GetInstance()->mArea.mKind == 1 && !TacView::GetInstance()->mArea.mIsFixed) {
+            if (TacView::GetInstance()->mArea.mKind == TacView::Area::KIND_AREA &&
+                !TacView::GetInstance()->mArea.mIsFixed) {
                 isVisible = 0;
             }
             if (TacView::GetInstance()->IsOpen() == 0) {
@@ -3353,7 +3360,8 @@ void GameUI::UpdateEnemyNames() {
         Event::Manager::s_Instance->IsBlackMaskActive()) {
         isEnabled = 0;
     }
-    if (TacView::GetInstance() != 0 && TacView::GetInstance()->IsOpen() != 0 && TacView::GetInstance()->GetArea().mKind == 1) {
+    if (TacView::GetInstance() != 0 && TacView::GetInstance()->IsOpen() != 0 &&
+        TacView::GetInstance()->GetArea().mKind == TacView::Area::KIND_AREA) {
         isEnabled = 0;
     }
     CharaTask* target = 0;
@@ -3473,8 +3481,9 @@ void GameUI::DrawEnemyRing(CharaTask* chara, float* scale) {
     int job = chara->mParam->mJob;
     int isCursor = 0;
     if (TacView::GetInstance() != 0 && TacView::GetInstance()->IsOpen() != 0 && TacView::GetInstance()->GetTarget().IsValid()) {
-        if (TacView::GetInstance()->GetTarget().mType == 0 && TacView::GetInstance()->GetTarget().mChara == chara &&
-            TacView::GetInstance()->GetArea().mKind == 0) {
+        if (TacView::GetInstance()->GetTarget().mType == TacView::Target::TYPE_CHARA &&
+            TacView::GetInstance()->GetTarget().mChara == chara &&
+            TacView::GetInstance()->GetArea().mKind == TacView::Area::KIND_NONE) {
             isCursor = 1;
         }
     }
@@ -3506,7 +3515,8 @@ void GameUI::DrawEnemyRing(CharaTask* chara, float* scale) {
         shineColor = teamColor | 0x80000000;
         color |= 0x20000000;
     }
-    if ((TacView::GetInstance() == 0 || TacView::GetInstance()->GetArea().mKind == 0) && MP::Manager2::Instance() == 0) {
+    if ((TacView::GetInstance() == 0 || TacView::GetInstance()->GetArea().mKind == TacView::Area::KIND_NONE) &&
+        MP::Manager2::Instance() == 0) {
         atn::Vector2 uvStart(0.0f, 0.0f);
         atn::Vector2 uvEnd(1.0f, 1.0f);
         atn::Vector3 rectScale(size, size, size);
@@ -3525,7 +3535,8 @@ void GameUI::SetEnemyName(CharaTask* chara, int index, int isTacView, int isTarg
     atn::D2A_TaskInstanceFBig* info = mOverlookInfo[mOverlookOrder[index]];
     info->SetVariableFloat("leader", 0.0f);
     info->MeltTask();
-    if ((TacView::GetInstance()->GetTarget().mType != 2 && TacView::GetInstance()->GetTarget().mType == 0 &&
+    if ((TacView::GetInstance()->GetTarget().mType != TacView::Target::TYPE_NONE &&
+         TacView::GetInstance()->GetTarget().mType == TacView::Target::TYPE_CHARA &&
          TacView::GetInstance()->GetTarget().mChara == chara) ||
         isTacView == 0) {
         info->SetStep(1.0f);
@@ -3796,7 +3807,7 @@ void GameUI::SetSkillAreaName(SkillEffect* effect, int index) {
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     atn::Vector3 cursor(0.0f, 0.0f, 0.0f);
     if (GameTask::Order() != 0) {
-        if (gTacView->mArea.mKind == 1) {
+        if (gTacView->mArea.mKind == TacView::Area::KIND_AREA) {
             cursor = GameTask::Order()->mCamera.mBirdViewTarget;
             hasCursor = 1;
         } else if (GameTask::Order()->mCamera.mMode == 7) {
@@ -5064,26 +5075,26 @@ bool GameUI::HasNewSkill() const {
 
 void GameUI::ShowNewMap(int show, int) {
     if (show != 0) {
-        mNewMapType = 1;
+        mNewMapType = NEW_MAP_SHOW;
         mIsNewMapShown = 0;
         mNewFlashCountMax = 8;
         atn::SE::Play(sSoundNames[3], 0.5f, 0, -1);
     } else {
-        mNewMapType = 0;
-        mShownNewMapType = 0;
+        mNewMapType = NEW_MAP_NONE;
+        mShownNewMapType = NEW_MAP_NONE;
         mIsNewMapShown = 0;
     }
 }
 
 void GameUI::ShowNewMapFlash(int show, int) {
     if (show != 0) {
-        mNewMapType = 2;
+        mNewMapType = NEW_MAP_FLASH;
         mIsNewMapShown = 0;
         mNewFlashInfinity = 1;
         mNewFlashCountMax = 5;
     } else {
-        mNewMapType = 0;
-        mShownNewMapType = 0;
+        mNewMapType = NEW_MAP_NONE;
+        mShownNewMapType = NEW_MAP_NONE;
         mNewFlashInfinity = 0;
         mIsNewMapShown = 0;
     }
@@ -5091,8 +5102,8 @@ void GameUI::ShowNewMapFlash(int show, int) {
 
 void GameUI::HideNewMap() {
     mNewFlashCount = 0;
-    mNewMapType = 0;
-    mShownNewMapType = 0;
+    mNewMapType = NEW_MAP_NONE;
+    mShownNewMapType = NEW_MAP_NONE;
     mIsNewMapShown = 0;
     mNewFlashInfinity = 0;
     if (mNewMapOpen != 0) {
@@ -5168,10 +5179,10 @@ void GameUI::ClearAll() {
     ClearAccessPoints();
     ClearCurrentAccessPoint();
     HidePlaceName();
-    if (mNewMapType == 1) {
+    if (mNewMapType == NEW_MAP_SHOW) {
         ShowNewMap(0, -1);
     }
-    if (mNewMapType == 2) {
+    if (mNewMapType == NEW_MAP_FLASH) {
         ShowNewMapFlash(0, -1);
     }
 }
@@ -5548,7 +5559,7 @@ void GameUI::ReleaseTownPictures() {
         mTownLoop->DeleteTask();
         mTownLoop = 0;
     }
-    mTownState = 0;
+    mTownState = TOWN_CLOSED;
 }
 
 int GameUI::IsLoadingTownPictures() {
@@ -5580,7 +5591,7 @@ void GameUI::OpenTownPictures() {
     if (mTownOpen == 0 || mTownOpen2 == 0 || mTownLoop == 0) {
         return;
     }
-    if (mTownState == 1 || mTownState == 2) {
+    if (mTownState == TOWN_OPENING || mTownState == TOWN_OPEN) {
         return;
     }
 
@@ -5589,7 +5600,7 @@ void GameUI::OpenTownPictures() {
     mTownOpen2->SetTimer(0.0f);
     mTownOpen2->SetTimerStep(1.0f);
     mTownLoop->SetTimer(0.0f);
-    mTownState = 1;
+    mTownState = TOWN_OPENING;
     if (GameTask::Order() != 0) {
         GameTask::Order()->StartFadeIn(30, 0, 0.00001f);
     }
@@ -5599,7 +5610,7 @@ void GameUI::CloseTownPictures() {
     if (mTownOpen == 0 || mTownOpen2 == 0 || mTownLoop == 0) {
         return;
     }
-    if (mTownState == 3 || mTownState == 0) {
+    if (mTownState == TOWN_CLOSING || mTownState == TOWN_CLOSED) {
         return;
     }
 
@@ -5607,7 +5618,7 @@ void GameUI::CloseTownPictures() {
     mTownOpen->SetTimerStep(-1.0f);
     mTownOpen2->SetTimerEnd();
     mTownOpen2->SetTimerStep(-1.0f);
-    mTownState = 3;
+    mTownState = TOWN_CLOSING;
     if (GameTask::Order() != 0) {
         GameTask::Order()->StartFadeColor(0xFF000000, 30, 0, 0.0001f);
     }
@@ -5624,19 +5635,19 @@ void GameUI::UpdateTownPictures() {
     mTownOpen->FreezeTask();
     mTownOpen2->FreezeTask();
     mTownLoop->FreezeTask();
-    if (mTownState == 1) {
+    if (mTownState == TOWN_OPENING) {
         mTownOpen->MeltTask();
         mTownOpen2->MeltTask();
         if (mTownOpen->IsFinished()) {
-            mTownState = 2;
+            mTownState = TOWN_OPEN;
         }
-    } else if (mTownState == 2) {
+    } else if (mTownState == TOWN_OPEN) {
         mTownLoop->MeltTask();
-    } else if (mTownState == 3) {
+    } else if (mTownState == TOWN_CLOSING) {
         mTownOpen->MeltTask();
         mTownOpen2->MeltTask();
         if (mTownOpen->GetTimer() <= 0.0f) {
-            mTownState = 0;
+            mTownState = TOWN_CLOSED;
         }
     }
     float rate = (mTownOpen->GetLastFrame() - mTownOpen->GetTimer()) / 7.0f;

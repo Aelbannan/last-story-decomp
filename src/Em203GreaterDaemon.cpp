@@ -967,7 +967,7 @@ void Em203GreaterDaemon::UpdateAbsorb() {
             mActionTimer = 0;
             Battle::ApplyResult result;
             result.mAmount = mAbsorbValue;
-            result.mKind = 1;
+            result.mKind = Battle::ApplyResult::KIND_HIT;
             CharaStatusBase status(mArganan->mStatus);
             status.mHP = status.mHP - mAbsorbValue;
             memcpy(&mArganan->mStatus, &status, sizeof(status));

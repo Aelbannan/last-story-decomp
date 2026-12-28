@@ -144,7 +144,7 @@ bool Em303KrakenFootMp::Query() {
     unsigned int size = mParamFile.GetSize();
     ReadParameter(mParamFile.GetBuffer(), size);
     mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_KYORO;
-    mCharaFlags |= 0x200;
+    mCharaFlags |= CHARA_FLAG_PASS_WALLS;
     mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_OTTOTTO | CharaParamBase::FLAG_NO_FALL;
     mPointMove.mMovePointType = 1;
     ChangeActionMode(ACTION_MODE_NORMAL);

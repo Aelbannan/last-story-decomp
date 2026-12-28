@@ -24,7 +24,7 @@ public:
           mIsDeadCounted(0),
           mReinforceCount(0) {
         mState = 0;
-        mLoadState = 1;
+        mLoadState = LOAD_STATE_FILE;
     }
     virtual ~ReinforcePoint();
     virtual bool Query();

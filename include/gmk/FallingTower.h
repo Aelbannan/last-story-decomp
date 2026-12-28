@@ -14,6 +14,10 @@ namespace gmk {
 // The same is true for the functions, apart from those that the RSO names.
 class FallingTower : public GimmickCommon {
 public:
+    // Values of mState. Names descriptive, from LoopExecute and ScriptTrigger.
+    enum {
+        STATE_INIT = 0, STATE_STAND = 1, STATE_FALL_REQUEST = 2, STATE_FALL = 3, STATE_SPLASH = 4, STATE_FALLEN = 5
+    };
     // A sine wave of the swaying. sizeof 0x0C. The name is descriptive.
     struct Wave {
         Wave() : mAmplitude(0.0f), mPeriod(1.0f), mPhase(0.0f) {}

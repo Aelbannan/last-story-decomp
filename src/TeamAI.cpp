@@ -68,7 +68,7 @@ static inline bool IsAbsent(const CharaTask* chara) {
 inline CharaTask* TeamAI::GetMagician() const {
     for (int i = 0; i < mMemberNum; i++) {
         CharaTask* chara = mMembers[i];
-        if (chara->mParam->mJob == 2) {
+        if (chara->mParam->mJob == CharaParam::JOB_MAGIC) {
             return chara;
         }
     }
@@ -670,16 +670,16 @@ void TeamAI::ExecSetInfoCommand(InfoCommand& command) {
             return;
     }
     switch (command.mInfo) {
-        case 0:
+        case INFO_HP_RATE:
             SetHpRate(value);
             break;
-        case 3:
+        case INFO_AI_TYPE:
             SetAIType(value);
             break;
-        case 4:
+        case INFO_BATTLE_MODE:
             SetBattleMode(value);
             break;
-        case 5:
+        case INFO_AREA_ID:
             SetAreaID(value);
             break;
     }
@@ -689,22 +689,22 @@ void TeamAI::ExecSetInfoCommand(InfoCommand& command) {
 void TeamAI::ExecGetInfoCommand(InfoCommand& command) {
     int value;
     switch (command.mInfo) {
-        case 0:
+        case INFO_HP_RATE:
             value = GetHpRate();
             break;
-        case 1:
+        case INFO_MEMBER_RATE:
             value = GetMemberRate();
             break;
-        case 2:
+        case INFO_LEADER_HP_RATE:
             value = GetLeaderHpRate();
             break;
-        case 3:
+        case INFO_AI_TYPE:
             value = mAIType;
             break;
-        case 4:
+        case INFO_BATTLE_MODE:
             value = mBattleMode;
             break;
-        case 5:
+        case INFO_AREA_ID:
             value = mAreaID;
             break;
         default:

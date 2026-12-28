@@ -518,9 +518,10 @@ void ShopBuySell::DrawMemberStatus(int itemId, int playerType, int row) {
 
     if (db::IsWeaponItemId(itemId)) {
         const ArmsParam* weapon = db::GetWeaponByItemId(itemId);
-        if (weapon != 0 && CanEquipWeapon(weapon, playerType, weapon->mCategory == 1)) {
+        if (weapon != 0 && CanEquipWeapon(weapon, playerType, weapon->mCategory == ArmsParam::CATEGORY_CROSSBOW)) {
             list->GetVars().SetVariableFloat("cantEquip", 0.0f);
-            current = GetArmsParam(weapon->mCategory, equip.mWeapon[weapon->mCategory == 1].mNumber);
+            current = GetArmsParam(weapon->mCategory,
+                                   equip.mWeapon[weapon->mCategory == ArmsParam::CATEGORY_CROSSBOW].mNumber);
             target = weapon;
             showDiff = 1;
         } else {

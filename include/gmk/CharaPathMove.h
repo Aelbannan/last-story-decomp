@@ -15,6 +15,8 @@ namespace gmk {
 // The same is true for the functions, apart from those that the RSO names.
 class CharaPathMove : public GimmickCommon {
 public:
+    // Values of mState. Names descriptive, from LoopExecute and ScriptTrigger.
+    enum { STATE_INIT = 0, STATE_ACTIVE = 1 };
     // Character on the path, a line CHARA of the file. sizeof 0x30 (allocation in 0x8043DE34). The name is descriptive.
     struct PathChara {
         PathChara(CharaPathMove* owner)

@@ -21,6 +21,14 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em005DoppelGanger : public EnemyTask {
 public:
+    // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
+    enum {
+        ACTION_MODE_AFTER_COUNTER = 6,  // motion 320
+        ACTION_MODE_SWAP_PLACE = 8,     // UpdateSwapPlace
+        ACTION_MODE_THROW = 9,          // ControlThrow
+        ACTION_MODE_DAMAGED = 10,
+        ACTION_MODE_COPY_IN_AREA = 11   // mCopyRobotInAreaTimer
+    };
     Em005DoppelGanger(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~Em005DoppelGanger();                   // slot 0  0x80250D90

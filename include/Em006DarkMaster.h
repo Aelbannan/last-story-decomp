@@ -18,6 +18,13 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em006DarkMaster : public SpecialEnemyBase {
 public:
+    // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
+    enum {
+        ACTION_MODE_IDLE = 6,
+        ACTION_MODE_BATTLE = 7,
+        ACTION_MODE_WARP = 8,
+        ACTION_MODE_DOWN = 9     // without servants
+    };
     Em006DarkMaster(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~Em006DarkMaster();                 // slot 0  0x80254648

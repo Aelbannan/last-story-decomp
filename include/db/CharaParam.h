@@ -15,9 +15,19 @@ struct Skill;
 // name is inferred from db::GetCharaParam, the names of the members are descriptive. The first 0xC0 bytes are the block that
 // 0x8012C6D4 copies into CharaStatusBase.
 struct CharaParam : public CharaParamBase {
+    // Values of mJob: "cX", "cF", "cM", "cH", "cA". Names from the tests IsJobFighter, IsJobMagic, IsJobHeal and
+    // IsJobArcher of CharaStatus.
+    enum {
+        JOB_NONE = 0,     // counts as a fighter
+        JOB_FIGHTER = 1,
+        JOB_MAGIC = 2,
+        JOB_HEAL = 3,
+        JOB_ARCHER = 4
+    };
     // 0x8020A3EC, inlined in 0x8013354C.
     CharaParam()
-        : mNameCrc(0), mWeakPointMessageId(0), mGrowthCurveId(6), mUnkCC(0), mTreasureId(0), mAttribute(0), mRace(0), mJob(0), mSex(0),
+        : mNameCrc(0), mWeakPointMessageId(0), mGrowthCurveId(6), mUnkCC(0), mTreasureId(0), mAttribute(0), mRace(0),
+          mJob(JOB_NONE), mSex(0),
           mUnk124(100.0f), mUnk128(100), mUnk12C(0), mUnk130(0), mMoveSpeed(1.0f), mUnk138(1.0f) {
         memset(mArmsCategories, 0, sizeof(mArmsCategories));
         memset(mArmsNumbers, 0, sizeof(mArmsNumbers));

@@ -22,7 +22,7 @@ TodomeCountUp* TodomeCountUp::SetTask(atn::Task* parent, const gs::GimmickPoint*
 
 TodomeCountUp::TodomeCountUp(atn::Task* parent, const gs::GimmickPoint* point)
     : GimmickCommon(parent, point->mGimmickId, point->mNo), mPoint(point) {
-    mState = 0;
+    mState = STATE_INIT;
     switch (mPoint->mIntParams[0]) {
     case 0:
         mScriptID = -1;
@@ -64,7 +64,7 @@ void TodomeCountUp::ParseFileAfterLoad() {
 
 bool TodomeCountUp::Query() {
     if (CheckCommonState() == 0) {
-        mState = 0;
+        mState = STATE_INIT;
         return true;
     }
     return false;
@@ -90,15 +90,15 @@ void TodomeCountUp::Start() {
     }
     mCountFlag = mPoint->mIntParams[2];
     mCount = 0;
-    ScriptParam param(1);
+    ScriptParam param(STATE_OFF);
     ScriptTrigger(&param);
 }
 
 void TodomeCountUp::LoopExecute() {
-    if (mState == 0) {
+    if (mState == STATE_INIT) {
         Start();
     }
-    if (mState == 1) {
+    if (mState == STATE_OFF) {
         return;
     }
 }
@@ -110,16 +110,16 @@ int TodomeCountUp::ScriptTrigger(ScriptParam* param) {
         return 0;
     }
     switch (param->mState) {
-    case 1:
+    case STATE_OFF:
         mCount = 0;
         mState = param->mState;
         break;
-    case 2:
+    case STATE_ON:
         mCount = 0;
         mState = param->mState;
         break;
-    case 3:
-        if (param->mChara == mChara && mState == 2) {
+    case STATE_COUNT:
+        if (param->mChara == mChara && mState == STATE_ON) {
             atn::SE::Play(mSeNames[mCount].mName, param->mChara->mPosition, 1.0f, 0, -1);
             mCount++;
             if (GameTask::instance_ != 0 && mCountFlag > 0) {
@@ -132,7 +132,7 @@ int TodomeCountUp::ScriptTrigger(ScriptParam* param) {
 }
 
 bool TodomeCountUp::IsActive() {
-    return mState >= 2 && mPoint->mEnable != 0;
+    return mState >= STATE_ON && mPoint->mEnable != 0;
 }
 
 void TodomeCountUp::SetMindows(atn::MindowsFolder* folder) {

@@ -72,6 +72,19 @@ struct GameSaveWriteBuffer {
 // Member names without a source in their comment are descriptive.
 class GameTask : public atn::Task {
 public:
+    // Values of mBattleState. Names descriptive, from what each value does.
+    enum {
+        BATTLE_RUNNING = 0,
+        BATTLE_END = 1,          // with the result
+        BATTLE_END_QUIET = 2,    // without the result
+        BATTLE_END_LEVEL_UP = 3  // with the result and the level up
+    };
+    // Values of mFadeState. Names descriptive, from what each value does.
+    enum {
+        FADE_NONE = 0,
+        FADE_COLOR = 1,  // to a color, which stays
+        FADE_IN = 2
+    };
 
     // Second argument of SetTask, copied to mOption. Named in LastWorld_tools.rso; the member names are descriptive.
     struct Option {

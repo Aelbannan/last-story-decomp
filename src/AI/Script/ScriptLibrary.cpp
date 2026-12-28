@@ -465,19 +465,20 @@ float GetWeaponRange(const CharaTask* chara) {
         const db::AITable* aiTable = chara->mAITable;
         if (aiTable != 0) {
             switch (chara->mMainArms->mParam->mCategory) {
-                case 0:
+                case ArmsParam::CATEGORY_SWORD:
                     result = aiTable->mBattleMoveRange;
                     break;
-                case 1:
+                case ArmsParam::CATEGORY_CROSSBOW:
                     result = aiTable->mBattleMoveRange1;
                     break;
-                case 2:
+                case ArmsParam::CATEGORY_OTHER:
                     result = aiTable->mBattleMoveRange2;
                     break;
             }
             if (chara->mType == CharaTask::TYPE_FRIEND && GameTask::instance_ != 0 &&
                 GameTask::instance_->GetGlobalFlag(10) > 0) {
-                if (chara->mParam != 0 && (chara->mParam->mJob == 4 || chara->mParam->mJob == 2)) {
+                if (chara->mParam != 0 &&
+                    (chara->mParam->mJob == CharaParam::JOB_ARCHER || chara->mParam->mJob == CharaParam::JOB_MAGIC)) {
                     result *= 3.0f;
                 }
             }

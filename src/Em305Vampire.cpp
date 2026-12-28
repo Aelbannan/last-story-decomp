@@ -44,7 +44,7 @@ inline void Em305Vampire::StartDoor(const atn::Vector3& position, const DoorRout
     mActionState = 0;
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
-    mActionMode = 8;
+    mActionMode = ACTION_MODE_DOOR;
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_ATTACK;
     mModel.mActiveSetNum = 1;
@@ -230,7 +230,7 @@ void Em305Vampire::LoopExecute() {
         mSoundEm305002.Stop(5, 0);
     } else {
         if ((mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD) {
-            if (mActionMode == 7 && mActionState == 1) {
+            if (mActionMode == ACTION_MODE_TACKLE && mActionState == 1) {
                 mSoundEm305001.Stop(5, 0);
                 if (!mSoundEm305002.IsAttachedSound()) {
                     mSoundEm305002 = atn::SE::Play("SE_EM305_002", mPosition, 1.0f, 0, -1);
@@ -249,13 +249,13 @@ void Em305Vampire::LoopExecute() {
                 case ACTION_MODE_SHINE:
                     UpdateShine();
                     break;
-                case 7:
+                case ACTION_MODE_TACKLE:
                     UpdateTackle();
                     break;
-                case 8:
+                case ACTION_MODE_DOOR:
                     UpdateDoor();
                     break;
-                case 13:
+                case ACTION_MODE_WEAKEN:
                     UpdateWeaken();
                     break;
                 case ACTION_MODE_ROLLING:
@@ -307,7 +307,7 @@ void Em305Vampire::Damaged(AttackInfo& info, int unused) {
             StartTackle();
         }
     } else {
-        if ((mActionMode >= ACTION_MODE_SHINE && mActionMode <= 8) ||
+        if ((mActionMode >= ACTION_MODE_SHINE && mActionMode <= ACTION_MODE_DOOR) ||
             (mActionMode >= ACTION_MODE_ROLLING && mActionMode <= ACTION_MODE_STUN)) {
             info.mForce *= 0.0f;
         } else {
@@ -654,7 +654,7 @@ void Em305Vampire::StartTackle() {
         mActionState = 0;
         mActionTimer = 0;
         mHitId = BattleTask::instance_->GetHitId();
-        mActionMode = 7;
+        mActionMode = ACTION_MODE_TACKLE;
         SetControlMode(CONTROL_MODE_PROGRAM);
         mCtrlModeSub = CTRL_SUB_ATTACK;
         mModel.mActiveSetNum = 1;
@@ -677,7 +677,7 @@ void Em305Vampire::StartWeaken() {
     mActionState = 0;
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
-    mActionMode = 13;
+    mActionMode = ACTION_MODE_WEAKEN;
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 0.2f);

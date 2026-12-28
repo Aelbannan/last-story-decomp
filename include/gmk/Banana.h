@@ -11,9 +11,17 @@ namespace gmk {
 // States: 1 off, 2 lies on the ground, 3 flies away, 4 waits to come back.
 class Banana : public GimmickCommon {
 public:
+    // Values of mState. Names descriptive, from LoopExecute and ScriptTrigger.
+    enum {
+        STATE_INIT = 0,
+        STATE_OFF = 1,
+        STATE_ON_GROUND = 2,
+        STATE_FLY = 3,        // a character slipped on it
+        STATE_WAIT = 4        // until it comes back
+    };
     Banana(atn::Task* parent, const gs::GimmickPoint* point)
         : GimmickCommon(parent, point->mGimmickId, point->mNo), mModel(1, 0x20), mPoint(point), mTimer(0) {
-        mState = 0;
+        mState = STATE_INIT;
     }
     virtual ~Banana();
     virtual bool Query();

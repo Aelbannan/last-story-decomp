@@ -19,6 +19,18 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em309GhoulSimple : public SpecialEnemyBase {
 public:
+    // Values of mActionMode from 6 on. Names descriptive, the attacks and SUMMON after the words of the csv file.
+    enum {
+        ACTION_MODE_IDLE = 6,
+        ACTION_MODE_WAIT = 7,
+        ACTION_MODE_APPROACH = 8,
+        ACTION_MODE_ATTACK_NORMAL = 9,
+        ACTION_MODE_ATTACK_NORMAL_2 = 10,  // mAttack10, skill 1611
+        ACTION_MODE_ATTACK_LONG = 11,
+        ACTION_MODE_ATTACK_ROLLING = 12,
+        ACTION_MODE_ROLLING_END = 13,
+        ACTION_MODE_SUMMON = 14            // SummonEnemy
+    };
     // An enemy that is called, sizeof 0x08. The name is descriptive.
     struct SummonEnemy {
         SummonEnemy() : mEnemyId(0), mSummonWarpPoint(0) {}

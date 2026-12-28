@@ -792,7 +792,7 @@ int Em301LShade::UpdateHiddenWait() {
         }
     }
     mAIData.mBattleMode = 0;
-    mCharaFlags |= 0x2000;
+    mCharaFlags |= CHARA_FLAG_UNTARGETABLE;
     if (mBattleStateTimer == 0) {
         StartDisappear();
         wchar_t text[256];
@@ -806,7 +806,7 @@ int Em301LShade::UpdateHiddenWait() {
     }
     if (mBattleStateTimer > 450) {
         mAIData.mBattleMode = 1;
-        mCharaFlags &= ~0x2000;
+        mCharaFlags &= ~CHARA_FLAG_UNTARGETABLE;
         mBattleState = 0;
         mBattleStateTimer = 0;
         return 0;
@@ -890,7 +890,7 @@ void Em301LShade::UpdateAbsorb() {
         atn::EffectManager::instance_->GroupClear(this, 12, 0);
         int total = 0;
         Battle::ApplyResult result;
-        result.mKind = 1;
+        result.mKind = Battle::ApplyResult::KIND_HIT;
         for (unsigned int i = 0; i < mAbsorbCharas.size(); i++) {
             CharaTask* chara = mAbsorbCharas[i].mChara;
             float rate = MAX(mAbsorbMinRate, mAbsorbRate - mAbsorbSubtractRate * mAbsorbCount);

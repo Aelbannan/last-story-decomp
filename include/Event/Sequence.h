@@ -44,6 +44,8 @@ class Section;
 // sizeof 0x4C.
 class Cut : public Node {
 public:
+    // Values of mSkip. Names from GetSkipTypeName.
+    enum { SKIP_NONE = 0, SKIP_NEXT = 1, SKIP_ALL = 2, SKIP_FAST = 3 };
     Cut(Sequence* sequence, int id);  // 0x8053AFBC
     int GetNextCutId() const;              // 0x8053B02C, name descriptive: number of the next cut, -1 if there is none
     Label* AddLabel(int id);               // adds a label, -1 takes the next free number
@@ -183,6 +185,8 @@ void DataManager<T>::SetSequence(Sequence* sequence) {
 // quoted word is one of the parameter tables or of the debug texts; the other names are descriptive.
 class Sequence : public atn::Task, public Node {
 public:
+    // Values of mType. Names from GetTypeName.
+    enum { TYPE_MAIN = 1, TYPE_BACKGROUND = 2, TYPE_IN_GAME = 3 };
     // Curve through points: cubic Bezier segments that share their end points, so 3 * n + 1 points. The class name is
     // in LastWorld_tools.rso; all functions are weak and their names are descriptive. sizeof 0x20.
     class BezierCurve {
@@ -341,6 +345,12 @@ public:
 
     // Jump that the next update makes. The class name is in LastWorld_tools.rso, the members are descriptive.
     struct Transition {
+        // Values of mType. Names descriptive, from what each value does.
+        enum {
+            TYPE_NONE = 0,
+            TYPE_JUMP = 1,  // goes to the frame at once
+            TYPE_SKIP = 2   // carries out what lies between
+        };
         int mType;   // +0x00: 0 none, 1 and 2
         int mCut;    // +0x04
         int mFrame;  // +0x08
@@ -497,46 +507,46 @@ public:
     // The texts of the state and the kind, names descriptive.
     const char* GetTypeName() const {
         switch (mType) {
-        case 1:
+        case TYPE_MAIN:
             return "main";
-        case 2:
+        case TYPE_BACKGROUND:
             return "background";
-        case 3:
+        case TYPE_IN_GAME:
             return "in_game";
         }
         return 0;
     }
     const char* GetStateName() const {
         switch (mState) {
-        case 0:
+        case STATE_ERROR:
             return "error";
-        case 1:
+        case STATE_CREATED:
             return "created";
-        case 2:
+        case STATE_LOADING_XML:
             return "loading xml";
-        case 3:
+        case STATE_LOADING_BIN:
             return "loading bin";
-        case 4:
+        case STATE_LOADED:
             return "loaded";
-        case 5:
+        case STATE_UNPREPARED:
             return "unprepared";
-        case 6:
+        case STATE_PREPARING:
             return "preparing";
-        case 7:
+        case STATE_STOP:
             return "stop";
-        case 8:
+        case STATE_READY:
             return "ready";
-        case 9:
+        case STATE_PLAY:
             return "play";
-        case 10:
+        case STATE_PLAYING:
             return "playing";
-        case 11:
+        case STATE_PAUSE:
             return "pause";
-        case 12:
+        case STATE_PAUSED:
             return "paused";
-        case 13:
+        case STATE_FINISH:
             return "finish";
-        case 14:
+        case STATE_FINISHED:
             return "finished";
         }
         return 0;

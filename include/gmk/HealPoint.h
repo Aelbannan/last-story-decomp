@@ -20,13 +20,15 @@ namespace gmk {
 // The same is true for the functions, apart from those that the RSO names.
 class HealPoint : public GimmickCommon {
 public:
+    // Values of mState. Names descriptive, from LoopExecute and ScriptTrigger.
+    enum { STATE_INIT = 0, STATE_OFF = 1, STATE_ON = 2 };
     HealPoint(atn::Task* parent, int id, int no)
         : GimmickCommon(parent, id, no), mModel(8, 0x20), mSkill(0), mSkillEffect(0) {
-        mState = 0;
+        mState = STATE_INIT;
     }
     HealPoint(atn::Task* parent, const gs::GimmickPoint* point)
         : GimmickCommon(parent, point->mGimmickId, point->mNo), mModel(8, 0x20), mSkill(0), mSkillEffect(0), mRestartTimer(0) {
-        mState = 0;
+        mState = STATE_INIT;
         mPosition = point->mPosition;
         mRotation = atn::Vector3(0.0f, point->mRotationY, 0.0f);
     }

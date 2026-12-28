@@ -13,6 +13,15 @@
 // The names of the members are descriptive, unless a comment says something else.
 class ChaserNpc : public EnemyTask {
 public:
+    // Values of mState. Names descriptive, from what each value does.
+    enum {
+        STATE_NONE = 0,    // moves like any other character
+        STATE_WAIT = 1,
+        STATE_WALK = 2,
+        STATE_RUN = 3,
+        STATE_CAUGHT = 4,  // it has caught the player
+        STATE_STOP = 5
+    };
     ChaserNpc(atn::Task* parent, const gs::NpcSetPoint* point);  // 0x801805A4
 
     virtual ~ChaserNpc();        // slot 0, 0x80180960
@@ -20,7 +29,10 @@ public:
     virtual void Draw();         // slot 3, 0x80180ADC
 
     static ChaserNpc* GetInstance();  // 0x8018059C
-    bool IsPushable() const { return mState != 1 && mState != 3; }  // inlined in 0x8013CB68, name descriptive
+    // inlined in 0x8013CB68, name descriptive
+    bool IsPushable() const {
+        return mState != STATE_WAIT && mState != STATE_RUN;
+    }
     int GetState() const { return mState; }  // inlined in 0x8013CB68, name descriptive
 
     void SetState(int state);    // 0x8018161C

@@ -166,7 +166,7 @@ void Em305VampireMp::LoopExecute() {
         mSoundEm305001.Stop(5, 0);
         mSoundEm305002.Stop(5, 0);
     } else {
-        if (mActionMode == 7 && mActionState == 1) {
+        if (mActionMode == ACTION_MODE_TACKLE && mActionState == 1) {
             mSoundEm305001.Stop(5, 0);
             if (!mSoundEm305002.IsAttachedSound()) {
                 mSoundEm305002 = atn::SE::Play("SE_EM305_002", mPosition, 1.0f, 0, -1);
@@ -218,13 +218,13 @@ void Em305VampireMp::UpdateActionMode() {
             case ACTION_MODE_SHINE:
                 UpdateShine();
                 break;
-            case 7:
+            case ACTION_MODE_TACKLE:
                 UpdateTackle();
                 break;
-            case 8:
+            case ACTION_MODE_DOOR:
                 UpdateDoor();
                 break;
-            case 13:
+            case ACTION_MODE_WEAKEN:
                 UpdateWeaken();
                 break;
             case ACTION_MODE_ROLLING:
@@ -254,12 +254,12 @@ void Em305VampireMp::SetActionMode(int mode) {
             case ACTION_MODE_SHINE:
                 StartShine();
                 break;
-            case 7:
+            case ACTION_MODE_TACKLE:
                 StartTackle();
                 break;
-            case 8:
+            case ACTION_MODE_DOOR:
                 break;
-            case 13:
+            case ACTION_MODE_WEAKEN:
                 StartWeaken();
                 break;
             case ACTION_MODE_ROLLING:
@@ -354,7 +354,7 @@ void Em305VampireMp::GetSyncState(SyncState* state) {
 
 void Em305VampireMp::SetSyncState(const SyncState* state) {
     const VampireSyncState* vampireState = static_cast<const VampireSyncState*>(state);
-    if (vampireState->mActionMode == 13 && mActionMode != 13) {
+    if (vampireState->mActionMode == ACTION_MODE_WEAKEN && mActionMode != ACTION_MODE_WEAKEN) {
         atn::eff::nbEffGroup(0, 0);
         atn::EffectManager::instance_->PlayEfp(mSk025Efp, &mModel, 1.0f);
         if (gManager2 != 0) {

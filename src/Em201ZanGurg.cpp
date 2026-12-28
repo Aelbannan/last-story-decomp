@@ -229,7 +229,7 @@ void Em201ZanGurg::Damaged(AttackInfo& info, int unused) {
         } else {
             info.mIsHateAdded = 1;
         }
-        info.mResult.mKind = 1;
+        info.mResult.mKind = Battle::ApplyResult::KIND_HIT;
         info.mIsPopupShown = 1;
         info.mEffectKind = AttackInfo::EFFECT_KIND_GUARDED;
         info.mHitEffectType = info.mSkill->mHitEffectType;

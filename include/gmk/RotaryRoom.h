@@ -17,6 +17,9 @@ namespace gmk {
 // The same is true for the functions, apart from those that the RSO names.
 class RotaryRoom : public GimmickCommon {
 public:
+    // Values of mState. 1 to STATE_NUM are the positions of the room, these orders to ScriptTrigger turn it. Names
+    // descriptive.
+    enum { COMMAND_TURN_X_90 = 1000, COMMAND_TURN_Z_90 = 1001, COMMAND_TURN_X_180 = 1002, COMMAND_TURN_Z_180 = 1003 };
     enum { STATE_NUM = 24 };
 
     // Object of the map that turns with it, sizeof 0x50, constructor 0x804248E0. The name is descriptive.

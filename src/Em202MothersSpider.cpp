@@ -354,10 +354,10 @@ int Em202MothersSpider::GetMagicGuardType(CharaTask* attacker, const db::Skill* 
 void Em202MothersSpider::UpdateTarget() {
     mAIData.mPrevTarget = mAIData.mTarget;
     if (mActionMode >= ACTION_MODE_THREAD && mActionMode <= ACTION_MODE_SWALLOW) {
-        mTargetMode = 0;
+        mTargetMode = TARGET_MODE_NONE;
         mTarget = mThreadTarget;
     } else {
-        mTargetMode = 1;
+        mTargetMode = TARGET_MODE_AUTO;
         mTarget = mAIData.mTarget;
     }
     if (mTarget == 0) {

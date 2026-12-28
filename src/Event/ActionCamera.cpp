@@ -35,7 +35,7 @@ int ActionCameraMode::Notify(Action* action, int mode) {
             position.x = action->GetParamFloat(5);
             position.y = action->GetParamFloat(6);
             position.z = action->GetParamFloat(7);
-            if (actor->mState == 6) {
+            if (actor->mState == Event::Actor::STATE_WORLD) {
                 position = sequence->ToWorldPosition(position);
             }
             Actor* targetActor = sequence->GetActors().Find(action->GetParamInt(8));
@@ -44,7 +44,7 @@ int ActionCameraMode::Notify(Action* action, int mode) {
             target.x = action->GetParamFloat(10);
             target.y = action->GetParamFloat(11);
             target.z = action->GetParamFloat(12);
-            if (targetActor->mState == 6) {
+            if (targetActor->mState == Event::Actor::STATE_WORLD) {
                 target = sequence->ToWorldPosition(target);
             }
             float angle = atn::math::DegreeToRadian(action->GetParamFloat(13));
@@ -60,7 +60,7 @@ int ActionCameraMode::Notify(Action* action, int mode) {
             position.x = action->GetParamFloat(5);
             position.y = action->GetParamFloat(6);
             position.z = action->GetParamFloat(7);
-            if (actor->mState == 6) {
+            if (actor->mState == Event::Actor::STATE_WORLD) {
                 position = sequence->ToWorldPosition(position);
             }
             float angleX = atn::math::DegreeToRadian(action->GetParamFloat(8));
@@ -88,7 +88,7 @@ int ActionCameraMode::Notify(Action* action, int mode) {
             position.x = action->GetParamFloat(5);
             position.y = action->GetParamFloat(6);
             position.z = action->GetParamFloat(7);
-            if (actor->mState == 6) {
+            if (actor->mState == Event::Actor::STATE_WORLD) {
                 position = sequence->ToWorldPosition(position);
             }
             float angle = atn::math::DegreeToRadian(action->GetParamFloat(8));
@@ -115,7 +115,7 @@ int ActionCameraMode::Notify(Action* action, int mode) {
             position.x = action->GetParamFloat(7);
             position.y = action->GetParamFloat(8);
             position.z = action->GetParamFloat(9);
-            if (actor->mState == 6) {
+            if (actor->mState == Event::Actor::STATE_WORLD) {
                 position = sequence->ToWorldPosition(position);
             }
             float angle = atn::math::DegreeToRadian(action->GetParamFloat(10));
@@ -138,7 +138,7 @@ int ActionCameraMode::Notify(Action* action, int mode) {
             position.x = action->GetParamFloat(7);
             position.y = action->GetParamFloat(8);
             position.z = action->GetParamFloat(9);
-            if (actor->mState == 6) {
+            if (actor->mState == Event::Actor::STATE_WORLD) {
                 position = sequence->ToWorldPosition(position);
             }
             float angle = atn::math::DegreeToRadian(action->GetParamFloat(10));

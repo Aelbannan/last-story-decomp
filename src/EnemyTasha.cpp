@@ -36,7 +36,7 @@ EnemyTasha::EnemyTasha(atn::Task* parent, const gs::NpcSetPoint* point)
     : SpecialEnemyBase(parent, point),
       mPhase(0),
       mLastCtrlMode(0),
-      mStance(3),
+      mStance(STANCE_NONE),
       mNextStance(1),
       mStanceTimer(300.0f),
       mUnk14F0(0.0f),
@@ -201,9 +201,9 @@ inline void EnemyTasha::StartEvent() {
 
 void EnemyTasha::LoopExecute() {
     if (mAIData.mBattleMode == 0) {
-        mCharaFlags |= 0x2000;
+        mCharaFlags |= CHARA_FLAG_UNTARGETABLE;
     } else {
-        mCharaFlags &= ~0x2000;
+        mCharaFlags &= ~CHARA_FLAG_UNTARGETABLE;
     }
     if (mAIData.mBattleMode == 0) {
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
@@ -219,12 +219,12 @@ void EnemyTasha::LoopExecute() {
             SetEventFlag(mPowerHitActNotifyFlag, 0);
             SetEventFlag(mPowerHitHitNotifyFlag, 0);
             mPhase = 0;
-            mStance = 3;
+            mStance = STANCE_NONE;
             mLastEventIndex = -1;
         }
     }
-    if (IsLiving() && mActionMode != 6 && mAIData.mBattleMode == 0) {
-        SetActionMode(6);
+    if (IsLiving() && mActionMode != ACTION_MODE_IDLE && mAIData.mBattleMode == 0) {
+        SetActionMode(ACTION_MODE_IDLE);
     }
     if (mCurrentEventIndex >= 0) {
         const EventParam& event = mEvent[mCurrentEventIndex];
@@ -242,8 +242,8 @@ void EnemyTasha::LoopExecute() {
                 }
             }
             mCurrentEventIndex = -1;
-            SetActionMode(6);
-            mStance = 3;
+            SetActionMode(ACTION_MODE_IDLE);
+            mStance = STANCE_NONE;
             mStanceTimer = 0.0f;
         }
     }
@@ -266,7 +266,7 @@ void EnemyTasha::LoopExecute() {
     TargetPlayer();
     if (IsHaste() && IsAttackedBy(mAIData.mTarget)) {
         ClearEffect(mActionMode);
-        SetActionMode(17);
+        SetActionMode(ACTION_MODE_WARP);
     }
     UpdateActionMode();
     UpdateStatus();
@@ -276,7 +276,7 @@ void EnemyTasha::LoopExecute() {
     if (IsNextEventHP()) {
         StartEvent();
     }
-    if (mStance == 2) {
+    if (mStance == STANCE_HASTE) {
         SetEventFlag(mHasteStateNotifyFlag, 1);
     } else {
         SetEventFlag(mHasteStateNotifyFlag, 0);
@@ -287,7 +287,7 @@ void EnemyTasha::LoopExecute() {
 }
 
 int EnemyTasha::PreDamaged(AttackInfo& info) {
-    if (mActionMode == 14) {
+    if (mActionMode == ACTION_MODE_CHANGE_STANCE) {
         return 0;
     }
     CharaTask* attacker = info.mAttacker;
@@ -299,9 +299,9 @@ int EnemyTasha::PreDamaged(AttackInfo& info) {
         mAIData.mTarget = info.mAttacker;
     }
     switch (mStance) {
-    case 1:
+    case STANCE_FULL_GUARD:
         if (info.mSkill->mCondition.Check(CharaStatus::COND_GUARD_BREAK)) {
-            mStance = 3;
+            mStance = STANCE_NONE;
             mStanceTimer = 300.0f;
             SkillEffectManager::GetInstance()->Stop(this, mStanceSkill[1]);
             if (GetEventFlag(mFullGuardBreakNotifyFlag) == 0) {
@@ -314,7 +314,7 @@ int EnemyTasha::PreDamaged(AttackInfo& info) {
             }
         }
         break;
-    case 2: {
+    case STANCE_HASTE: {
         const db::Skill* skill = info.mSkill;
         if (skill != 0 && skill->mId >= 503 && skill->mId <= 505) {
             return 0;
@@ -322,7 +322,7 @@ int EnemyTasha::PreDamaged(AttackInfo& info) {
         if (info.mSkill->mCondition.Check(CharaStatus::COND_SLOW) ||
             info.mSkill->mCondition.Check(CharaStatus::COND_WEAK_SLOW) ||
             info.mSkill->mCondition.Check(CharaStatus::COND_GATHERING_SLOW)) {
-            mStance = 3;
+            mStance = STANCE_NONE;
             mStanceTimer = 300.0f;
             SkillEffectManager::GetInstance()->Stop(this, mStanceSkill[2]);
             if (GetEventFlag(mHasteBreakNotifyFlag) == 0) {
@@ -330,18 +330,18 @@ int EnemyTasha::PreDamaged(AttackInfo& info) {
             }
         } else {
             ClearEffect(mActionMode);
-            SetActionMode(17);
+            SetActionMode(ACTION_MODE_WARP);
             return 0;
         }
         break;
     }
     }
-    if ((IsSkillAction() && !(mActionMode == 13 && mAction.mState == 1) &&
-         info.mAttacker->mCtrlModeSub != CTRL_SUB_GUARD_COUNTER && mActionMode != 14) ||
+    if ((IsSkillAction() && !(mActionMode == ACTION_MODE_SWORD_DANCE_FINISH && mAction.mState == 1) &&
+         info.mAttacker->mCtrlModeSub != CTRL_SUB_GUARD_COUNTER && mActionMode != ACTION_MODE_CHANGE_STANCE) ||
         mTurnsAtGetUp) {
         info.mForce *= 0.0f;
     }
-    if (mActionMode == 16) {
+    if (mActionMode == ACTION_MODE_BACK_STEP) {
         info.mForce *= 0.0f;
     }
     return 1;
@@ -365,18 +365,18 @@ void EnemyTasha::DamagedSub(AttackInfo& info) {
     } else if (!info.mForce.IsZero() || mIsCountering) {
         mDamagedTimer = 60;
         switch (mStance) {
-        case 3:
-        case 0:
+        case STANCE_NONE:
+        case STANCE_POWER_HIT:
             mStanceHitCount++;
             if (mStanceHitCount >= 3) {
                 mStanceHitCount = 0;
-                SetActionMode(16);
+                SetActionMode(ACTION_MODE_BACK_STEP);
                 SetControlMode(CONTROL_MODE_AI);
             } else {
-                SetActionMode(6);
+                SetActionMode(ACTION_MODE_IDLE);
             }
             break;
-        case 1:
+        case STANCE_FULL_GUARD:
             mStanceHitCount++;
             if (mStanceHitCount >= 1 && info.mKind == AttackInfo::KIND_ATTACK) {
                 info.mAttacker->StartGuarded(1);
@@ -388,7 +388,7 @@ void EnemyTasha::DamagedSub(AttackInfo& info) {
             break;
         default:
             mStanceHitCount = 0;
-            SetActionMode(6);
+            SetActionMode(ACTION_MODE_IDLE);
             break;
         }
         if (mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_KNOCKDOWN) {
@@ -411,7 +411,7 @@ void EnemyTasha::TargetPlayer() {
 
 void EnemyTasha::StartIdle() {
     SetControlMode(CONTROL_MODE_AI);
-    SetActionMode(6);
+    SetActionMode(ACTION_MODE_IDLE);
 }
 
 bool EnemyTasha::TurnToTarget(float rate, float limit) {
@@ -460,14 +460,14 @@ void EnemyTasha::SetActionMode(int mode) {
     mLastSetMode = mode;
     StoreActionMode(mode);
     switch (mActionMode) {
-    case 6:
+    case ACTION_MODE_IDLE:
         mAction.mEnableControlMotion = 1;
         break;
-    case 7:
+    case ACTION_MODE_WAIT:
         SetGuard(1);
         StartMotion(455, 1, 0.0f);
         break;
-    case 8:
+    case ACTION_MODE_APPROACH:
         SetGuard(0);
         TargetPlayer();
         mAIData.mPointMove.SetTarget(mTarget, mPosition, 0);
@@ -475,28 +475,28 @@ void EnemyTasha::SetActionMode(int mode) {
         mAIData.mPointMove.Start();
         mAction.mEnableControlMotion = 1;
         break;
-    case 9:
+    case ACTION_MODE_NORMAL_ATTACK:
         SetGuard(0);
         TurnToTarget(1.0f, 0.0f);
         StartMotion(342, 0, 1.0f);
         break;
-    case 10:
+    case ACTION_MODE_CROSS_ATTACK:
         SetGuard(0);
         TurnToTarget(1.0f, 0.0f);
         StartMotion(319, 0, 1.0f);
         break;
-    case 11:
+    case ACTION_MODE_JUMP_ATTACK:
         SetGuard(0);
         TurnToTarget(1.0f, 0.0f);
         StartMotion(320, 0, 0.8f);
         break;
-    case 12:
+    case ACTION_MODE_SWORD_DANCE:
         SetGuard(0);
         TurnToTarget(1.0f, 0.0f);
         mHitCount = 0;
         StartMotion(343, 0, 1.0f);
         break;
-    case 14: {
+    case ACTION_MODE_CHANGE_STANCE: {
         mStance = mNextStance;
         mStanceTimer = 600.0f;
         mNextStance = (mNextStance + 1) % 3;
@@ -505,15 +505,15 @@ void EnemyTasha::SetActionMode(int mode) {
         SkillEffectManager::GetInstance()->Stop(this, mStanceSkill[2]);
         Battle::ApplyResult result;
         Battle::ApplySkillChara(&result, mStanceSkill[mStance], this, this, 0, Battle::gNullFactor, 0, 0);
-        if (mStance == 0) {
+        if (mStance == STANCE_POWER_HIT) {
             if (GetEventFlag(mPowerHitActNotifyFlag) == 0) {
                 SetEventFlag(mPowerHitActNotifyFlag, 1);
             }
-        } else if (mStance == 1) {
+        } else if (mStance == STANCE_FULL_GUARD) {
             if (GetEventFlag(mFullGuardActNotifyFlag) == 0) {
                 SetEventFlag(mFullGuardActNotifyFlag, 1);
             }
-        } else if (mStance == 2) {
+        } else if (mStance == STANCE_HASTE) {
             if (GetEventFlag(mHasteActNotifyFlag) == 0) {
                 SetEventFlag(mHasteActNotifyFlag, 1);
             }
@@ -522,20 +522,20 @@ void EnemyTasha::SetActionMode(int mode) {
         StartMotion(371, 0, 1.0f);
         break;
     }
-    case 15:
+    case ACTION_MODE_COUNTER_ATTACK:
         SetControlMode(CONTROL_MODE_AI);
         SetGuard(0);
         TurnToTarget(1.0f, 0.0f);
         mHitId = BattleTask::Order()->GetHitId();
         StartMotion(466, 0, 1.0f);
         break;
-    case 13:
+    case ACTION_MODE_SWORD_DANCE_FINISH:
         SetGuard(0);
         TurnToTarget(0.3f, 0.0f);
         mHitCount = 0;
         StartMotion(348, 0, 1.0f);
         break;
-    case 16:
+    case ACTION_MODE_BACK_STEP:
         if (mDamagedTimer > 0) {
             mBackstepDistance = 20.0f * mBackstepDisRate;
         } else {
@@ -546,7 +546,7 @@ void EnemyTasha::SetActionMode(int mode) {
         SelectMovePosition(30.0f);
         mRotation.y = atn::GetRotationFromDirection(mWarpPosition - mPosition).y;
         break;
-    case 17:
+    case ACTION_MODE_WARP:
         if (GetEventFlag(mHasteHitNotifyFlag) == 0) {
             SetEventFlag(mHasteHitNotifyFlag, 1);
         }
@@ -555,7 +555,7 @@ void EnemyTasha::SetActionMode(int mode) {
         PlayActionEffect(mActionMode);
         SelectMovePosition(mWarpRadius);
         break;
-    case 18:
+    case ACTION_MODE_WARP_ATTACK:
         SetGuard(0);
         TurnToTarget(1.0f, 0.0f);
         StartMotion(330, 0, 1.0f);
@@ -581,16 +581,18 @@ inline int EnemyTasha::SelectAttack() const {
 
 void EnemyTasha::UpdateActionMode() {
     mAction.mTimer++;
-    if (mAIData.mTarget != 0 && mAIData.mTarget->IsDead() && mActionMode >= 6 && mActionMode <= 8 &&
+    if (mAIData.mTarget != 0 && mAIData.mTarget->IsDead() && mActionMode >= ACTION_MODE_IDLE &&
+        mActionMode <= ACTION_MODE_APPROACH &&
         mCtrlMode != CONTROL_MODE_PROGRAM) {
-        SetActionMode(6);
+        SetActionMode(ACTION_MODE_IDLE);
         StartOneMotionTarget(321, &mAIData.mTarget->mModel.mPose.mMtx, 0);
         mModel.SetMotionSpeed(0, 1.2f);
     }
     if (mAIData.mBattleMode != 0) {
         mStanceTimer -= atn::RenderConfig::instance_->GetFrameStep();
-        if (mStanceTimer <= 0.0f && mCtrlMode == CONTROL_MODE_AI && mActionMode >= 6 && mActionMode <= 8) {
-            SetActionMode(14);
+        if (mStanceTimer <= 0.0f && mCtrlMode == CONTROL_MODE_AI && mActionMode >= ACTION_MODE_IDLE &&
+            mActionMode <= ACTION_MODE_APPROACH) {
+            SetActionMode(ACTION_MODE_CHANGE_STANCE);
         }
     }
     atn::Vector3 difference;
@@ -598,33 +600,33 @@ void EnemyTasha::UpdateActionMode() {
         difference = mAIData.mTarget->mPosition - mPosition;
     }
     switch (mActionMode) {
-    case 6:
+    case ACTION_MODE_IDLE:
         if (CanFight() && mCtrlMode == CONTROL_MODE_AI) {
-            SetActionMode(8);
+            SetActionMode(ACTION_MODE_APPROACH);
         }
         UpdateAction();
         break;
-    case 7:
+    case ACTION_MODE_WAIT:
         if (mAction.mIsEnd) {
-            SetActionMode(8);
+            SetActionMode(ACTION_MODE_APPROACH);
         }
         UpdateAction();
         break;
-    case 8:
+    case ACTION_MODE_APPROACH:
         if (mAIData.mTarget != mTarget) {
-            SetActionMode(8);
+            SetActionMode(ACTION_MODE_APPROACH);
         } else if (mControl.get() == 0) {
             if (mAction.mIsEnd) {
                 if (difference.GetSquareLength() < mAttackDistance * mAttackDistance) {
                     switch (SelectAttack()) {
                     case 0:
-                        SetActionMode(9);
+                        SetActionMode(ACTION_MODE_NORMAL_ATTACK);
                         break;
                     case 1:
-                        SetActionMode(10);
+                        SetActionMode(ACTION_MODE_CROSS_ATTACK);
                         break;
                     default:
-                        SetActionMode(12);
+                        SetActionMode(ACTION_MODE_SWORD_DANCE);
                         break;
                     }
                 } else {
@@ -645,17 +647,17 @@ void EnemyTasha::UpdateActionMode() {
         }
         UpdateAction();
         break;
-    case 9:
-    case 10:
-    case 11:
-    case 13:
+    case ACTION_MODE_NORMAL_ATTACK:
+    case ACTION_MODE_CROSS_ATTACK:
+    case ACTION_MODE_JUMP_ATTACK:
+    case ACTION_MODE_SWORD_DANCE_FINISH:
         if (mAction.mIsEnd) {
             ClearEffect(mActionMode);
             SetActionMode(7);
         }
         UpdateAction();
         break;
-    case 12:
+    case ACTION_MODE_SWORD_DANCE:
         if (mAction.mIsEnd) {
             if (mHitCount != 0) {
                 SetActionMode(13);
@@ -665,7 +667,7 @@ void EnemyTasha::UpdateActionMode() {
         }
         UpdateAction();
         break;
-    case 14:
+    case ACTION_MODE_CHANGE_STANCE:
         TurnToTarget(0.2f, 0.0f);
         if (mAction.mIsEnd) {
             if (rand() % 3 == 0) {
@@ -676,13 +678,13 @@ void EnemyTasha::UpdateActionMode() {
         }
         UpdateAction();
         break;
-    case 15:
+    case ACTION_MODE_COUNTER_ATTACK:
         if (mAction.mIsEnd) {
             SetActionMode(7);
         }
         UpdateAction();
         break;
-    case 16:
+    case ACTION_MODE_BACK_STEP:
         if (mAction.mIsEnd) {
             if (difference.GetSquareLength() < mJumpAttackDistance * mJumpAttackDistance &&
                 !IsWall(mPosition, mAIData.mTarget->GetPosition())) {
@@ -693,10 +695,10 @@ void EnemyTasha::UpdateActionMode() {
         }
         UpdateAction();
         break;
-    case 17:
+    case ACTION_MODE_WARP:
         if (mAction.mIsEnd) {
             ClearEffect(mActionMode);
-            if (mStance == 2 && PrepareWarpAttack()) {
+            if (mStance == STANCE_HASTE && PrepareWarpAttack()) {
                 SetActionMode(18);
             } else {
                 SetActionMode(6);
@@ -704,7 +706,7 @@ void EnemyTasha::UpdateActionMode() {
         }
         UpdateAction();
         break;
-    case 18:
+    case ACTION_MODE_WARP_ATTACK:
         if (mAction.mIsEnd) {
             SetActionMode(7);
         }
@@ -717,7 +719,7 @@ void EnemyTasha::UpdateActionMode() {
         UpdateAction();
         break;
     default:
-        SetActionMode(6);
+        SetActionMode(ACTION_MODE_IDLE);
         break;
     }
 }
@@ -728,7 +730,7 @@ void EnemyTasha::UpdateAction() {
     atn::Vector3 rotation = mRotation;
     if (mCtrlMode == CONTROL_MODE_AI) {
         switch (mActionMode) {
-        case 7:
+        case ACTION_MODE_WAIT:
             if (mAction.mTimer % 15 >= 10) {
                 if (TurnToTarget(0.4f, 3.0f)) {
                     mModel.SetMotionSpeed(0, 2.0f);
@@ -740,8 +742,8 @@ void EnemyTasha::UpdateAction() {
                 mAction.mIsEnd = 1;
             }
             break;
-        case 8: {
-            if (mStance == 2) {
+        case ACTION_MODE_APPROACH: {
+            if (mStance == STANCE_HASTE) {
                 speedRate = 1.5f;
             }
             mAIData.mPointMove.Update();
@@ -757,19 +759,20 @@ void EnemyTasha::UpdateAction() {
             }
             break;
         }
-        case 9:
+        case ACTION_MODE_NORMAL_ATTACK:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 mAction.mIsEnd = 1;
             }
             if (mModel.GetMotionFrame(0) >= 9.0f && mModel.GetMotionFrame(0) <= 10.0f) {
                 CalcBaseMatrix();
-                if (BattleTask::instance_->Attack(0, 0, this, mNormalAttack, mHitId, 0.0f, 30, -1) > 0 && mStance == 0 &&
+                if (BattleTask::instance_->Attack(0, 0, this, mNormalAttack, mHitId, 0.0f, 30, -1) > 0 &&
+                    mStance == STANCE_POWER_HIT &&
                     GetEventFlag(mPowerHitHitNotifyFlag) == 0) {
                     SetEventFlag(mPowerHitHitNotifyFlag, 1);
                 }
             }
             break;
-        case 10: {
+        case ACTION_MODE_CROSS_ATTACK: {
             int count = 0;
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 mAction.mIsEnd = 1;
@@ -780,12 +783,12 @@ void EnemyTasha::UpdateAction() {
             if (mModel.GetMotionFrame(0) >= 14.0f && mModel.GetMotionFrame(0) <= 15.0f) {
                 count += BattleTask::instance_->Attack(0, 0, this, mNormalAttack, mHitId, 0.0f, 30, -1);
             }
-            if (count > 0 && mStance == 0 && GetEventFlag(mPowerHitHitNotifyFlag) == 0) {
+            if (count > 0 && mStance == STANCE_POWER_HIT && GetEventFlag(mPowerHitHitNotifyFlag) == 0) {
                 SetEventFlag(mPowerHitHitNotifyFlag, 1);
             }
             break;
         }
-        case 11:
+        case ACTION_MODE_JUMP_ATTACK:
             if (mModel.GetMotionFrame(0) < 30.0f) {
                 atn::Vector3 move(0.0f, 0.0f, 1.0f);
                 move.Transform(atn::EulerMatrix(mRotation));
@@ -802,7 +805,7 @@ void EnemyTasha::UpdateAction() {
                 BattleTask::instance_->Explode(this, mJumpAttack, mHitId, mPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
             }
             break;
-        case 12:
+        case ACTION_MODE_SWORD_DANCE:
             switch (mAction.mState) {
             case 0:
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) - 10.0f) {
@@ -836,7 +839,7 @@ void EnemyTasha::UpdateAction() {
                 break;
             }
             break;
-        case 13:
+        case ACTION_MODE_SWORD_DANCE_FINISH:
             if (mAction.mState == 0) {
                 if (mHitCount == 0 && mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) - 6.0f) {
                     float frame = mModel.GetMotionFrame(0);
@@ -878,7 +881,7 @@ void EnemyTasha::UpdateAction() {
                 }
             }
             break;
-        case 14:
+        case ACTION_MODE_CHANGE_STANCE:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 mModel.mActiveSetNum = 1;
                 mModel.mMotionSets[0].mWeight = 1.0f;
@@ -892,7 +895,7 @@ void EnemyTasha::UpdateAction() {
                 ClearEffect(mActionMode);
             }
             break;
-        case 15:
+        case ACTION_MODE_COUNTER_ATTACK:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 mAction.mIsEnd = 1;
             }
@@ -903,7 +906,7 @@ void EnemyTasha::UpdateAction() {
                 speed = 1.0f;
             }
             break;
-        case 16:
+        case ACTION_MODE_BACK_STEP:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 mAction.mIsEnd = 1;
             } else if (mModel.GetMotionFrame(0) < mModel.GetMotionEndFrame(0) - 5.0f) {
@@ -912,7 +915,7 @@ void EnemyTasha::UpdateAction() {
                 mPosition += move;
             }
             break;
-        case 17: {
+        case ACTION_MODE_WARP: {
             float frame = mModel.GetMotionFrame(0);
             TurnToTarget(1.0f, 0.0f);
             if (mAction.mState == 0) {
@@ -934,7 +937,7 @@ void EnemyTasha::UpdateAction() {
             }
             break;
         }
-        case 18:
+        case ACTION_MODE_WARP_ATTACK:
             if (mAction.mState == 0) {
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     mAction.mState++;
@@ -1074,7 +1077,7 @@ int EnemyTasha::GetAttackedSpecialType(CharaTask* attacker) {
             break;
         }
     }
-    if (mStance == 2) {
+    if (mStance == STANCE_HASTE) {
         enable = false;
     }
     if (enable) {
@@ -1096,7 +1099,7 @@ void EnemyTasha::StartAttackedSpecialType(int type, CharaTask* attacker) {
     case 11:
     case 12:
         SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlDamageLastOne(this, direction, type));
-        mActionMode = 6;
+        mActionMode = ACTION_MODE_IDLE;
         break;
     }
 }

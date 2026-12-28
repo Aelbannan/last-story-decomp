@@ -32,28 +32,34 @@ class TacView : public atn::Task {
 public:
     // Selected target, sizeof 0xC. The type name is descriptive.
     struct Target {
-        Target() : mType(2), mChara(0), mSkillEffect(0) {}
+        // Values of mType. Names descriptive, from the members that belong to them.
+        enum {
+            TYPE_CHARA = 0,
+            TYPE_SKILL_EFFECT = 1,  // the area of a skill
+            TYPE_NONE = 2
+        };
+        Target() : mType(TYPE_NONE), mChara(0), mSkillEffect(0) {}
 
         void Clear() {  // inlined at every use, descriptive
-            mType = 2;
+            mType = TYPE_NONE;
             mChara = 0;
             mSkillEffect = 0;
         }
         // Both are weak in the game, emitted behind their first user 0x805AA950.
         void SetChara(BattleCharaTask* chara) {  // 0x805AB1B4, name descriptive: targets a character
-            mType = 0;
+            mType = TYPE_CHARA;
             mChara = chara;
         }
         int GetType() const { return mType; }  // inlined in 0x805AC75C, descriptive
-        bool IsValid() const { return mType != 2; }  // 0x805AB1C4, name descriptive: is there a target
+        bool IsValid() const { return mType != TYPE_NONE; }  // 0x805AB1C4, name descriptive: is there a target
         SkillEffect* GetSkillEffect() const { return mSkillEffect; }  // inlined in 0x805AA950, descriptive
         atn::Vector3 GetPosition() const;  // 0x805AE13C, name descriptive: its position
         // Inlined in 0x805AA950.
         bool operator==(const Target& other) const {
-            if (mType == 0 && other.mType == 0) {
+            if (mType == TYPE_CHARA && other.mType == TYPE_CHARA) {
                 return mChara == other.mChara;
             }
-            if (mType == 1 && other.mType == 1) {
+            if (mType == TYPE_SKILL_EFFECT && other.mType == TYPE_SKILL_EFFECT) {
                 return true;
             }
             return false;
@@ -126,14 +132,16 @@ public:
 
     // Area that is selected, sizeof 0x24, written as a whole at 0x801A3A10. The type name is descriptive.
     struct Area {
+        // Values of mKind. Names descriptive, from SetCommand and LoopExecute.
+        enum { KIND_NONE = 0, KIND_AREA = 1, KIND_ENEMY = 2 };
         Area()
-            : mKind(0), mPosition(0.0f, 0.0f, 0.0f), mRadius(-1.0f), mIsFixed(false), mIsWide(false) {}
+            : mKind(KIND_NONE), mPosition(0.0f, 0.0f, 0.0f), mRadius(-1.0f), mIsFixed(false), mIsWide(false) {}
 
         // Inlined in 0x805AE038, which keeps the copy on the stack. Descriptive.
         Target GetTarget() const { return mTarget; }
 
         void Clear() {  // inlined in 0x805AA738, descriptive
-            mKind = 0;
+            mKind = KIND_NONE;
             mPosition.x = 0.0f;
             mPosition.y = 0.0f;
             mPosition.z = 0.0f;
@@ -195,7 +203,7 @@ public:
 
     // Both are inlined in 0x80390A88, the names are descriptive.
     BattleCharaTask* GetAreaChara() const { return mAreaChara; }
-    int IsAreaCameraMoving() const { return mArea.mKind == 1 && mCameraMoveRest > 0; }
+    int IsAreaCameraMoving() const { return mArea.mKind == TacView::Area::KIND_AREA && mCameraMoveRest > 0; }
 
 private:
     // The next functions are inlined at every use, their names are descriptive.
@@ -217,7 +225,7 @@ private:
         mTarget.Clear();
         for (unsigned int i = 0; i < mTargets.size(); i++) {
             const TargetNode& target = mTargets[i];
-            if (target.mType == 0 && target.mChara == chara) {
+            if (target.mType == TacView::Target::TYPE_CHARA && target.mChara == chara) {
                 mTarget = target;
                 break;
             }

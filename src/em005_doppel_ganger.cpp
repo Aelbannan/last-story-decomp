@@ -247,7 +247,7 @@ void Em005DoppelGanger::LoopExecute() {
             mCopySource->mPosition = mJumpPoint->mPosition;
         }
         ChangeState(1);
-        ResetAction(0);
+        ResetAction(ACTION_MODE_NORMAL);
         StartJumpAt(mPosition, mCopySource);
         mCopySource->StartOneMotion(473, 0, 0, -1.0f, -1.0f);
     }
@@ -292,8 +292,9 @@ void Em005DoppelGanger::LoopExecute() {
             mCopyRobot->SetModelAttributes(atn::ModelBase::ATTRIBUTE_SHADOW_CASTER, 1);
             mCopyRobot->StopModelEfp(0);
             mCopyRobot->mDoppelGanger = this;
-            if (mActionMode == 9 || mActionMode == 10 || mActionMode == 11 || mActionMode == ACTION_MODE_ATTACK_SETUP ||
-                mActionMode == 6 ||
+            if (mActionMode == ACTION_MODE_THROW || mActionMode == ACTION_MODE_DAMAGED ||
+                mActionMode == ACTION_MODE_COPY_IN_AREA || mActionMode == ACTION_MODE_ATTACK_SETUP ||
+                mActionMode == ACTION_MODE_AFTER_COUNTER ||
                 mActionMode == ACTION_MODE_ATTACK) {
                 mCopyRobot->SetCopyMode(1);
             } else {
@@ -383,31 +384,31 @@ void Em005DoppelGanger::LoopExecute() {
                 status->SetConditionWithTime(CharaStatus::COND_FRIENDLY_FIRE, 999999999, 1);
             }
         }
-        if (mNextAction.mCommand != 0 && --mNextAction.mDelay < 0) {
+        if (mNextAction.mCommand != BattleCharaTask::NextActionCommand::COMMAND_NONE && --mNextAction.mDelay < 0) {
             if (mCtrlMode == CONTROL_MODE_AI) {
                 switch (mNextAction.mCommand) {
-                case 13:
+                case BattleCharaTask::NextActionCommand::COMMAND_CALL:
                     SetProgramControl(new (MEMORY_TAG_3, "", "", 0) ControlCall(this));
-                    mNextAction.mCommand = 0;
+                    mNextAction.mCommand = BattleCharaTask::NextActionCommand::COMMAND_NONE;
                     break;
-                case 1:
+                case BattleCharaTask::NextActionCommand::COMMAND_BACK_STEP:
                     StartBackStep(mNextAction.mPosition, 0);
-                    mNextAction.mCommand = 2;
+                    mNextAction.mCommand = BattleCharaTask::NextActionCommand::COMMAND_MOTION;
                     mNextAction.mTime = 60;
                     break;
-                case 2:
+                case BattleCharaTask::NextActionCommand::COMMAND_MOTION:
                     StartOneMotion(320, 0, 0, -1.0f, -1.0f);
-                    mNextAction.mCommand = 0;
+                    mNextAction.mCommand = BattleCharaTask::NextActionCommand::COMMAND_NONE;
                     break;
-                case 14:
-                    ChangeAction(8);
+                case BattleCharaTask::NextActionCommand::COMMAND_SWAP_PLACE:
+                    ChangeAction(ACTION_MODE_SWAP_PLACE);
                     StartMotion(490, 1, 1.0f);
                     PlayTargetOutEfp();
-                    mNextAction.mCommand = 0;
+                    mNextAction.mCommand = BattleCharaTask::NextActionCommand::COMMAND_NONE;
                     break;
                 }
             } else if (--mNextAction.mTime < 0) {
-                mNextAction.mCommand = 0;
+                mNextAction.mCommand = BattleCharaTask::NextActionCommand::COMMAND_NONE;
             }
         }
     } else if (mMirrorState == 3) {
@@ -423,7 +424,7 @@ void Em005DoppelGanger::LoopExecute() {
     if (mAIData.mBattleMode == 0) {
         SetControlMode(CONTROL_MODE_ACTION);
     } else if (GetMirrorState() == 2 || GetMirrorState() == 3) {
-        if (mActionMode == 8) {
+        if (mActionMode == ACTION_MODE_SWAP_PLACE) {
             UpdateSwapPlace();
         } else {
             if (mCtrlMode == CONTROL_MODE_ACTION) {
@@ -447,23 +448,23 @@ void Em005DoppelGanger::LoopExecute() {
         case ACTION_MODE_ATTACK:
             UpdateAttack();
             break;
-        case 6:
+        case ACTION_MODE_AFTER_COUNTER:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                ChangeAction(0);
+                ChangeAction(ACTION_MODE_NORMAL);
             }
             break;
-        case 9:
+        case ACTION_MODE_THROW:
             ControlThrow();
             break;
-        case 10:
+        case ACTION_MODE_DAMAGED:
             UpdateMirror();
             if (mCtrlMode != CONTROL_MODE_PROGRAM) {
-                ChangeAction(0);
+                ChangeAction(ACTION_MODE_NORMAL);
             }
             break;
-        case 11:
+        case ACTION_MODE_COPY_IN_AREA:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                ChangeAction(0);
+                ChangeAction(ACTION_MODE_NORMAL);
             }
             break;
         default:
@@ -522,7 +523,8 @@ void Em005DoppelGanger::Draw() {
 void Em005DoppelGanger::Damaged(AttackInfo& info, int unused) {
     if (mMirrorState == 0) {
         if (info.mAttacker == mCopySource) {
-            if (mActionMode == 11 || mActionMode == 10 || mActionMode == 6) {
+            if (mActionMode == ACTION_MODE_COPY_IN_AREA || mActionMode == ACTION_MODE_DAMAGED ||
+                mActionMode == ACTION_MODE_AFTER_COUNTER) {
                 if (info.mForce.GetSquareLength() > 0.0001f) {
                     info.mForce.Normalize();
                 }
@@ -532,7 +534,7 @@ void Em005DoppelGanger::Damaged(AttackInfo& info, int unused) {
                 }
             } else if (info.mSkill != 0) {
                 if (info.mSkill->mId == 200) {
-                    ResetAction(1);
+                    ResetAction(ACTION_MODE_ATTACK);
                     StartGuardCounter(info.mForce);
                     static_cast<chr::ControlGuardCounter*>(mControl.get())->SetGuarded(1);
                     info.mAttacker->StartGuarded(1);
@@ -547,7 +549,7 @@ void Em005DoppelGanger::Damaged(AttackInfo& info, int unused) {
         } else {
             return;
         }
-    } else if (mMirrorState == 2 && mActionMode == 8) {
+    } else if (mMirrorState == 2 && mActionMode == ACTION_MODE_SWAP_PLACE) {
         return;
     }
     ApplyDamage(info);
@@ -557,7 +559,7 @@ void Em005DoppelGanger::Damaged(AttackInfo& info, int unused) {
 void Em005DoppelGanger::DamagedSub(AttackInfo& info) {
     if (mMirrorState == 0 && mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub >= CTRL_SUB_GUARD &&
         mCtrlModeSub <= CTRL_SUB_KNOCKDOWN) {
-        mActionMode = 10;
+        mActionMode = ACTION_MODE_DAMAGED;
         mUnk14B4 = 0;
         mUnk14B8 = 0;
         mHitId = BattleTask::instance_->GetHitId();
@@ -574,8 +576,9 @@ void Em005DoppelGanger::DamagedSub(AttackInfo& info) {
         }
     } else if (mMirrorState == 2 && mCtrlModeSub >= CTRL_SUB_GUARD && mCtrlModeSub <= CTRL_SUB_KNOCKDOWN) {
         mSwapHitCount++;
-        if (mSwapHitCount >= mSwapHitMax && mNextAction.mCommand != 14) {
-            NextActionCommand command(14);
+        if (mSwapHitCount >= mSwapHitMax &&
+            mNextAction.mCommand != BattleCharaTask::NextActionCommand::COMMAND_SWAP_PLACE) {
+            NextActionCommand command(BattleCharaTask::NextActionCommand::COMMAND_SWAP_PLACE);
             SetNextAction(command);
             if (mCtrlModeSub != CTRL_SUB_KNOCKDOWN && mPushVelocity.GetLength() > 0.01f) {
                 mPushVelocity.Normalize();
@@ -605,11 +608,11 @@ void Em005DoppelGanger::ControlAttackSetup() {
         ControlMove();
         if (mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_ATTACK_SETUP) {
             if (static_cast<chr::ControlAttackSetup*>(mControl.get())->IsEnd()) {
-                ResetAction(1);
+                ResetAction(ACTION_MODE_ATTACK);
                 StartAttackFront(db::GetSkill(200));
             }
         } else {
-            ChangeAction(0);
+            ChangeAction(ACTION_MODE_NORMAL);
         }
     }
 }
@@ -620,7 +623,7 @@ void Em005DoppelGanger::ControlThrow() {
         mRotation = atn::GetRotationFromDirection(direction);
     }
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        ChangeAction(0);
+        ChangeAction(ACTION_MODE_NORMAL);
     } else if (fabsf(mModel.GetMotionFrame(0) - 58.0f) < FLT_EPSILON) {
         const db::Skill* skill = db::GetSkill(1750);
         atn::Vector3 position = mPosition;
@@ -665,7 +668,7 @@ void Em005DoppelGanger::SelectNextAction() {
             if (mUnk1518 != 0) {
                 mUnk1514 = 0;
                 mUnk1518 = 0;
-                ChangeAction(6);
+                ChangeAction(ACTION_MODE_AFTER_COUNTER);
                 mModel.mActiveSetNum = 1;
                 mModel.mMotionSets[0].mWeight = 1.0f;
                 mModel.SetMotion(0, 320, 0.0f, 0, 1, 0.1f, 1);
@@ -678,16 +681,16 @@ void Em005DoppelGanger::SelectNextAction() {
                     distance = direction.GetLength();
                 }
                 if (distance < 40.0f) {
-                    ResetAction(5);
+                    ResetAction(ACTION_MODE_ATTACK_SETUP);
                     StartMotion(325, 0, 1.0f);
                 } else {
-                    ChangeAction(9);
+                    ChangeAction(ACTION_MODE_THROW);
                     StartMotion(322, 1, 1.0f);
                     PlayTargetEfp();
                 }
             }
         } else if (mMirrorAreaTimer > 0 && mCopyRobotInAreaTimer > 30) {
-            ChangeAction(11);
+            ChangeAction(ACTION_MODE_COPY_IN_AREA);
             StartMotion(331, 1, 1.0f);
             mCopyRobotInAreaTimer = 0;
             mMirrorAreaTimer = mMirrorAreaTimer < 60 ? mMirrorAreaTimer : 60;
@@ -697,7 +700,7 @@ void Em005DoppelGanger::SelectNextAction() {
         }
     } else {
         mActionChosen = 0;
-        ChangeAction(0);
+        ChangeAction(ACTION_MODE_NORMAL);
     }
 }
 
@@ -761,15 +764,15 @@ void Em005DoppelGanger::UpdateAttack() {
     atn::Vector3 rotation = mRotation;
     if (IsAttackEnd()) {
         if (mCtrlModeSub == CTRL_SUB_GUARD_COUNTER) {
-            ChangeAction(6);
+            ChangeAction(ACTION_MODE_AFTER_COUNTER);
             mModel.mActiveSetNum = 1;
             mModel.mMotionSets[0].mWeight = 1.0f;
             mModel.SetMotion(0, 320, 0.0f, 0, 1, 0.1f, 1);
             mModel.SetMotionSpeed(0, 1.3f);
         } else if (mCtrlModeSub == CTRL_SUB_GUARDED || mCtrlModeSub == CTRL_SUB_DAMAGE) {
-            mActionMode = 10;
+            mActionMode = ACTION_MODE_DAMAGED;
         } else {
-            ChangeAction(0);
+            ChangeAction(ACTION_MODE_NORMAL);
         }
     } else {
         ControlMove();
@@ -825,7 +828,7 @@ void Em005DoppelGanger::UpdateSwapPlace() {
             mRotation = rotation;
         }
         mSwapHitCount = 0;
-        ChangeAction(0);
+        ChangeAction(ACTION_MODE_NORMAL);
     }
 }
 
@@ -856,12 +859,13 @@ int ControlCall::Execute() {
     }
     if (effect != 0 && owner->mModel.GetMotionFrame(0) >= 110.0f) {
         for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-            if (enemy != mOwner && enemy->IsLiving() && (enemy->mCharaFlags & 0x2000) != 0x2000) {
+            if (enemy != mOwner && enemy->IsLiving() &&
+                (enemy->mCharaFlags & CharaTask::CHARA_FLAG_UNTARGETABLE) != CharaTask::CHARA_FLAG_UNTARGETABLE) {
                 atn::Vector3 direction = enemy->mPosition - effect->mPosition;
                 direction.y = 0.0f;
                 if (direction.GetLength() > effect->GetRadius()) {
                     direction.Normalize();
-                    BattleCharaTask::NextActionCommand command(1);
+                    BattleCharaTask::NextActionCommand command(BattleCharaTask::NextActionCommand::COMMAND_BACK_STEP);
                     command.mDelay = rand() % 10;
                     command.mPosition = effect->mPosition + direction * effect->GetRadius() * 0.7f;
                     atn::Vector3 start = effect->mPosition;
@@ -891,7 +895,7 @@ int ControlCall::Execute() {
                     }
                     enemy->SetNextAction(command);
                 } else {
-                    BattleCharaTask::NextActionCommand command(1);
+                    BattleCharaTask::NextActionCommand command(BattleCharaTask::NextActionCommand::COMMAND_BACK_STEP);
                     command.mDelay = rand() % 10;
                     command.mPosition = mOwner->mPosition;
                     enemy->SetNextAction(command);

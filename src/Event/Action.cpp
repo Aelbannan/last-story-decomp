@@ -84,7 +84,7 @@ atn::Vector3 Action::GetActorPosition(int index) const {
     offset.x = GetParamFloat(index + 1);
     offset.y = GetParamFloat(index + 2);
     offset.z = GetParamFloat(index + 3);
-    if (actor->GetState() == 6) {
+    if (actor->GetState() == Event::Actor::STATE_WORLD) {
         return sequence->ToWorldPosition(offset);
     }
     float rotation = actor->GetRotationY();
@@ -101,7 +101,7 @@ atn::Vector3 Action::GetNodePosition(int index) {
     offset.x = GetParamFloat(index + 2);
     offset.y = GetParamFloat(index + 3);
     offset.z = GetParamFloat(index + 4);
-    if (actor->GetState() == 6) {
+    if (actor->GetState() == Event::Actor::STATE_WORLD) {
         return sequence->ToWorldPosition(offset);
     }
     const atn::ModelBase* model = actor->GetModel();

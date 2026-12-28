@@ -31,7 +31,7 @@ Augur::Augur(atn::Task* parent, const gs::GimmickPoint* point)
       mLastCustomerCharaId(0),
       mUnk148(0) {
     mState = 0;
-    mLoadState = 1;
+    mLoadState = LOAD_STATE_FILE;
 }
 
 bool Augur::Query() {
@@ -70,7 +70,7 @@ void Augur::FindAugurChara() {
     if (mAugurChara != 0) {
         mAugurChara->SetControlMode(CharaTask::CONTROL_MODE_AUGUR);
         mAugurChara->mPointFlags |= 1;
-        mAugurChara->mCharaFlags |= 0x1000000;
+        mAugurChara->mCharaFlags |= CharaTask::CHARA_FLAG_NO_SLIP;
         mAugurChara->mPosition = mPosition;
         mAugurChara->mRotation = mRotation;
         SetState(STATE_WAIT);
@@ -91,7 +91,7 @@ void Augur::LoopExecute() {
             if (mCustomer->IsNpc()) {
                 mCustomer->mAIData.mIsAssigned = 0;
                 mCustomer->mPointFlags &= ~1;
-                mCustomer->mCharaFlags &= ~0x1000000;
+                mCustomer->mCharaFlags &= ~CharaTask::CHARA_FLAG_NO_SLIP;
             }
             mCustomer = 0;
             mLastCustomer = 0;
@@ -232,7 +232,7 @@ void Augur::SetState(int state) {
             if (mCustomer->IsNpc()) {
                 mCustomer->mAIData.mIsAssigned = 0;
                 mCustomer->mPointFlags &= ~1;
-                mCustomer->mCharaFlags &= ~0x1000000;
+                mCustomer->mCharaFlags &= ~CharaTask::CHARA_FLAG_NO_SLIP;
             }
             mCustomer = 0;
         }
@@ -265,7 +265,7 @@ void Augur::SetState(int state) {
         mCustomer->ClearTwist();
         if (mCustomer->IsNpc()) {
             mCustomer->mPointFlags |= 1;
-            mCustomer->mCharaFlags |= 0x1000000;
+            mCustomer->mCharaFlags |= CharaTask::CHARA_FLAG_NO_SLIP;
         }
         break;
     }
@@ -308,7 +308,7 @@ void Augur::SetState(int state) {
         if (mCustomer->IsNpc()) {
             mCustomer->mAIData.mIsAssigned = 0;
             mCustomer->mPointFlags &= ~1;
-            mCustomer->mCharaFlags &= ~0x1000000;
+            mCustomer->mCharaFlags &= ~CharaTask::CHARA_FLAG_NO_SLIP;
         }
         mCustomer = 0;
         SetState(STATE_WAIT);

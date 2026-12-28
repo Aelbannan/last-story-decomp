@@ -12,8 +12,17 @@ class GameSaveBackground;
 // The names of the members are descriptive, unless a comment says something else.
 class GameSaveTask : public GameSaveLoadCommon {
 public:
+    // Values of mState. Names descriptive, from what each value does.
+    enum {
+        STATE_INIT = 0,
+        STATE_SELECT = 1,
+        STATE_OVERWRITE = 2,  // asks whether the file is to be replaced
+        STATE_CLOSE = 3,
+        STATE_SAVING = 4,
+        STATE_DELETING = 5
+    };
     GameSaveTask(atn::Task* parent, GameSaveBackground* background)
-        : GameSaveLoadCommon(parent), mOverwrite(0), mState(0), mBackground(background) {
+        : GameSaveLoadCommon(parent), mOverwrite(0), mState(STATE_INIT), mBackground(background) {
         StartReadHeaders(-1);
     }
     virtual ~GameSaveTask();     // slot 0, 0x803B7A08

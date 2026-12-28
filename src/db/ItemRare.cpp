@@ -1,4 +1,5 @@
 #include "db/ItemRare.h"
+#include "MapTask.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -82,7 +83,7 @@ void LoadItemRare() {
 }
 
 const db::ItemRare* GetItemRare(int mapType, int mapNo, int subNo) {
-    if (mapType != 2) {
+    if (mapType != MapTask::MAP_TYPE_DUNGEON) {
         return 0;
     }
     const db::ItemRare* rare = sTable;

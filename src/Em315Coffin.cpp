@@ -126,7 +126,7 @@ void Em315Coffin::LoopExecute() {
     if (!IsDeletedTask() && !mInactive) {
         Update();
     }
-    if (mActionMode != 9) {
+    if (mActionMode != ACTION_MODE_WIDE_ATTACK) {
         mRotation.x *= 0.8f;
         if ((float)__fabs(mRotation.x) < (float)M_PI / 100) {
             mRotation.x = 0.0f;
@@ -147,24 +147,24 @@ int Em315Coffin::PreDamaged(AttackInfo& info) {
 }
 
 void Em315Coffin::DamagedSub(AttackInfo& info) {
-    if (mActionMode == 10) {
+    if (mActionMode == ACTION_MODE_SHADE_RAY) {
         mAIData.mTarget->ResetControl(0, 0, 0);
         mRayAttack.StartCoolTime();
         StopRayEffect();
     }
     if (IsDead()) {
         SetActionMode(ACTION_MODE_DEAD);
-    } else if (mActionMode != 9) {
-        SetActionMode(6);
+    } else if (mActionMode != ACTION_MODE_WIDE_ATTACK) {
+        SetActionMode(ACTION_MODE_IDLE);
     }
 }
 
 void Em315Coffin::StartIdle() {
     SetControlMode(CONTROL_MODE_AI);
     if (mStableStart != 0) {
-        SetActionMode(12);
+        SetActionMode(ACTION_MODE_STABLE);
     } else {
-        SetActionMode(6);
+        SetActionMode(ACTION_MODE_IDLE);
     }
 }
 
@@ -177,20 +177,20 @@ void Em315Coffin::SetActionMode(int mode) {
     mActionMode = mode;
     mAIData.mActMode = 23;
     switch (mode) {
-    case 6:
+    case ACTION_MODE_IDLE:
         mAction.mEnableControlMotion = 1;
         break;
-    case 7:
+    case ACTION_MODE_APPROACH:
         mAIData.mPointMove.SetTarget(mAIData.mTarget, mPosition, 0);
         mAIData.mPointMove.mGoalDistance = mAITable->mBattleMoveRange;
         mAIData.mPointMove.Start();
         mAction.mEnableControlMotion = 1;
         break;
-    case 8:
+    case ACTION_MODE_BATTLE_MOVE:
         mAIData.mActMode = CharaAIData::ACT_BATTLE_MOVE;
         mAction.mEnableControlMotion = 1;
         break;
-    case 9:
+    case ACTION_MODE_WIDE_ATTACK:
         PlayMotion(322, 1.0f, 0.0f, 0, 1);
         mAction.mEnableControlMotion = 0;
         mAction.mHitId = BattleTask::instance_->GetHitId();
@@ -200,31 +200,31 @@ void Em315Coffin::SetActionMode(int mode) {
         mJumpEnd = mJumpTarget->mPosition;
         mJumpRotation.Set(0.0f, 0.0f, 0.0f);
         break;
-    case 10:
+    case ACTION_MODE_SHADE_RAY:
         PlayMotion(325, 1.0f, 0.0f, 0, 1);
         mAction.mEnableControlMotion = 0;
         mRayAttack.StartCoolTime();
         break;
-    case 11:
+    case ACTION_MODE_CONTROL:
         mAction.mEnableControlMotion = 1;
         break;
-    case 12:
+    case ACTION_MODE_STABLE:
         PlayMotion(43, 0.0f, 0.0f, 0, 1);
         mAction.mEnableControlMotion = 0;
         break;
-    case 13:
+    case ACTION_MODE_STABLE_END:
         PlayMotion(43, 1.0f, 0.0f, 0, 1);
         mAction.mEnableControlMotion = 0;
         break;
-    case 2:
-        if (IsDead() && previousMode != 2) {
+    case ACTION_MODE_DEAD:
+        if (IsDead() && previousMode != ACTION_MODE_DEAD) {
             SetDead();
         }
         PlayMotion(46, 1.0f, 0.0f, 0, 1);
         mAction.mEnableControlMotion = 0;
         break;
     }
-    if (mActionMode == 7 || mActionMode == 8) {
+    if (mActionMode == ACTION_MODE_APPROACH || mActionMode == ACTION_MODE_BATTLE_MOVE) {
         mLookTarget = mAIData.mTarget;
     } else {
         mLookTarget = 0;
@@ -237,7 +237,7 @@ void Em315Coffin::UpdateActionMode() {
         if (mAIData.mBattleMode > 0) {
             mStableStart = 0;
             mAlpha.Start(1.0f, 30.0f, 1.0f);
-            SetActionMode(13);
+            SetActionMode(ACTION_MODE_STABLE_END);
         }
         return;
     }
@@ -249,35 +249,36 @@ void Em315Coffin::UpdateActionMode() {
             mMaterial->SetMatColor(ToGXColor(color));
         }
     }
-    if (IsLiving() && mActionMode != 6 && mActionMode != ACTION_MODE_DEAD && mActionMode != 9 && mActionMode != 13) {
+    if (IsLiving() && mActionMode != ACTION_MODE_IDLE && mActionMode != ACTION_MODE_DEAD &&
+        mActionMode != ACTION_MODE_WIDE_ATTACK && mActionMode != ACTION_MODE_STABLE_END) {
         if (mAIData.mBattleMode == 0 || mAIData.mTarget == 0 || mAIData.mTarget->mAIData.mBattleMode == 0) {
-            SetActionMode(6);
+            SetActionMode(ACTION_MODE_IDLE);
         } else if (mAIData.mTarget != mAIData.mPrevTarget) {
-            SetActionMode(6);
+            SetActionMode(ACTION_MODE_IDLE);
         }
     }
     switch (mActionMode) {
-    case 6:
+    case ACTION_MODE_IDLE:
         if (mAIData.mBattleMode != 0 && mAIData.mTarget != 0 && mAIData.mTarget->mAIData.mBattleMode != 0) {
-            SetActionMode(7);
+            SetActionMode(ACTION_MODE_APPROACH);
         }
         UpdateAction();
         break;
-    case 7:
+    case ACTION_MODE_APPROACH:
         if (mAction.mIsEnd) {
             if ((mAIData.mTarget->mPosition - mPosition).GetSquareLength() < 1.2f * (1.2f * (mAITable->mBattleMoveRange * mAITable->mBattleMoveRange))) {
-                SetActionMode(8);
+                SetActionMode(ACTION_MODE_BATTLE_MOVE);
             } else {
-                SetActionMode(7);
+                SetActionMode(ACTION_MODE_APPROACH);
             }
         }
         UpdateAction();
         break;
-    case 8:
+    case ACTION_MODE_BATTLE_MOVE:
         if ((mAIData.mTarget->mPosition - mPosition).GetSquareLength() > 2.0f * (2.0f * (mAITable->mBattleMoveRange * mAITable->mBattleMoveRange))) {
-            SetActionMode(7);
+            SetActionMode(ACTION_MODE_APPROACH);
         } else if (mWideAttack.mTimer <= 0 && mSurroundCharas.size() >= 2) {
-            SetActionMode(9);
+            SetActionMode(ACTION_MODE_WIDE_ATTACK);
         } else if (mRayAttack.mTimer <= 0 && mAIData.mTarget->mSurrounded && mAIData.mTarget->mStatus.mCondition == 0) {
             if (mAIData.mTarget->mCtrlMode != CONTROL_MODE_PROGRAM ||
                 mAIData.mTarget->mCtrlModeSub != CTRL_SUB_BOUND_SHADE) {
@@ -285,37 +286,37 @@ void Em315Coffin::UpdateActionMode() {
                 SetEventFlag(mCatchNotifyFlag, mAIData.mTarget->mType == TYPE_PLAYER ? -1 : mAIData.mTarget->mScriptID);
             }
             mAIData.mTarget->AddAttacker(this);
-            SetActionMode(10);
+            SetActionMode(ACTION_MODE_SHADE_RAY);
         } else if (mDrainAttack.mTimer <= 0 &&
                    (mAIData.mTarget->GetSurroundCharas().size() < 2 || mAIData.mTarget->mStatus.mCondition != 0)) {
             if (mAIData.mTarget->HasAttacker(this) ? true : mAIData.mTarget->AddAttacker(0) != 0) {
                 mAIData.mTarget->AddAttacker(this);
-                SetActionMode(9);
+                SetActionMode(ACTION_MODE_WIDE_ATTACK);
             }
         }
         UpdateAction();
         break;
-    case 9:
+    case ACTION_MODE_WIDE_ATTACK:
         if (mAction.mIsEnd) {
-            SetActionMode(8);
+            SetActionMode(ACTION_MODE_BATTLE_MOVE);
         }
         UpdateAction();
         break;
-    case 10:
+    case ACTION_MODE_SHADE_RAY:
         if (mAction.mIsEnd) {
-            SetActionMode(8);
+            SetActionMode(ACTION_MODE_BATTLE_MOVE);
         }
         UpdateAction();
         break;
-    case 11:
+    case ACTION_MODE_CONTROL:
         UpdateAction();
         break;
-    case 12:
+    case ACTION_MODE_STABLE:
         UpdateAction();
         break;
-    case 13:
+    case ACTION_MODE_STABLE_END:
         if (mAction.mIsEnd) {
-            SetActionMode(6);
+            SetActionMode(ACTION_MODE_IDLE);
         }
         UpdateAction();
         break;
@@ -326,7 +327,7 @@ void Em315Coffin::UpdateActionMode() {
         }
         break;
     default:
-        SetActionMode(6);
+        SetActionMode(ACTION_MODE_IDLE);
         break;
     }
 }
@@ -338,10 +339,10 @@ void Em315Coffin::UpdateAction() {
     bool isLookAtTarget = false;
     if (mCtrlMode == CONTROL_MODE_AI) {
         switch (mActionMode) {
-        case 6:
+        case ACTION_MODE_IDLE:
             mAction.mIsEnd = 1;
             break;
-        case 7: {
+        case ACTION_MODE_APPROACH: {
             mAIData.mPointMove.Update();
             atn::Vector3 direction = mAIData.mPointMove.GetMoveVector();
             speed = direction.GetLength();
@@ -353,7 +354,7 @@ void Em315Coffin::UpdateAction() {
             }
             break;
         }
-        case 8:
+        case ACTION_MODE_BATTLE_MOVE:
             if (mAIData.mTarget != 0) {
                 isLookAtTarget = true;
                 atn::Vector3 difference = mAIData.mTarget->GetPosition() - mPosition;
@@ -402,7 +403,7 @@ void Em315Coffin::UpdateAction() {
                 }
             }
             break;
-        case 9: {
+        case ACTION_MODE_WIDE_ATTACK: {
             mModel.SetMotionSpeed(0, GetStatus()->GetMotionSpeedRate());
             float frame = mModel.GetMotionFrame(0);
             if (mAction.mState == 0) {
@@ -455,7 +456,7 @@ void Em315Coffin::UpdateAction() {
             }
             return;
         }
-        case 10:
+        case ACTION_MODE_SHADE_RAY:
             if (mAIData.mTarget != 0) {
                 atn::Vector3 difference = mAIData.mTarget->GetPosition() - mPosition;
                 if (!(atn::Abs(difference.GetSquareLength()) < FLT_EPSILON)) {
@@ -473,7 +474,8 @@ void Em315Coffin::UpdateAction() {
                 } else if (mAction.mState == 1) {
                     int ctrlMode = mAIData.mTarget->GetCtrlMode();
                     int action = mAIData.mTarget->GetCtrlModeSub();
-                    if (mAction.mTimer >= mFrame || ctrlMode != 6 || action != 0x7A) {
+                    if (mAction.mTimer >= mFrame || ctrlMode != CONTROL_MODE_PROGRAM ||
+                        action != CTRL_SUB_BOUND_SHADE) {
                         mAction.mState++;
                         mAction.mTimer = 0;
                         mModel.SetMotion(0, 327, 0.0f, 0, 1, 0.1f, 1);
@@ -488,7 +490,7 @@ void Em315Coffin::UpdateAction() {
                 }
             }
             break;
-        case 11: {
+        case ACTION_MODE_CONTROL: {
             mAIData.mPointMove.Update();
             atn::Vector3 direction = mAIData.mPointMove.GetMoveVector();
             speed = direction.GetLength();
@@ -500,9 +502,9 @@ void Em315Coffin::UpdateAction() {
             }
             break;
         }
-        case 12:
+        case ACTION_MODE_STABLE:
             return;
-        case 13: {
+        case ACTION_MODE_STABLE_END: {
             float frame = mModel.GetMotionFrame(0);
             if (frame >= mModel.GetMotionEndFrame(0)) {
                 mAction.mIsEnd = 1;

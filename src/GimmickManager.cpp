@@ -133,7 +133,7 @@ bool GimmickManager::fn_803EE45C(const CharaTask* chara) {
         return false;
     }
     for (GimmickCommon* p = mHead; p != 0; p = p->mNext) {
-        if (p->mKind == 6 && p->mState != 1) {
+        if (p->mKind == GimmickCommon::KIND_REINFORCE_POINT && p->mState != 1) {
             if (chara->GetScriptID() == p->GetInfo(9)) {
                 return true;
             }

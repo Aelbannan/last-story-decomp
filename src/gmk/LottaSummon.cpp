@@ -52,9 +52,9 @@ bool LottaSummon::Query() {
 void LottaSummon::Start() {
     ClearCommands();
 
-    ScriptParam param(2);
+    ScriptParam param(STATE_READY);
     if (mLocData == 1) {
-        param.mState = 1;
+        param.mState = STATE_OFF;
     }
     ScriptTrigger(&param);
 }
@@ -78,12 +78,12 @@ void LottaSummon::LoopExecute() {
     }
 
     switch (mState) {
-    case 1:
-    case 2:
+    case STATE_OFF:
+    case STATE_READY:
         if (mChara != 0) {
             int ctrlMode = mChara->mCtrlMode;
             int subMode = mChara->mCtrlModeSub;
-            if (!(ctrlMode == 6 && subMode == 2)) {
+            if (!(ctrlMode == CharaTask::CONTROL_MODE_PROGRAM && subMode == CharaTask::CTRL_SUB_DIVE)) {
                 GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetScene() : 0;
                 if (scene != 0) {
                     atn::Vector3 pos;
@@ -96,7 +96,7 @@ void LottaSummon::LoopExecute() {
                 mChara = 0;
             }
         }
-        if (mState == 2) {
+        if (mState == STATE_READY) {
             mIsPlayerNear = 0;
             PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
             if (player != 0) {
@@ -116,12 +116,12 @@ void LottaSummon::LoopExecute() {
         }
         break;
 
-    case 3:
+    case STATE_SUMMON:
         if (mChara != 0) {
             int ctrlMode = mChara->mCtrlMode;
             int subMode = mChara->mCtrlModeSub;
-            if (!(ctrlMode == 6 && subMode == 2)) {
-                mState = 4;
+            if (!(ctrlMode == CharaTask::CONTROL_MODE_PROGRAM && subMode == CharaTask::CTRL_SUB_DIVE)) {
+                mState = STATE_SUMMONED;
             }
         }
         if (mBlowTimer > 0) {
@@ -183,8 +183,8 @@ int LottaSummon::ScriptTrigger(ScriptParam* param) {
     }
 
     switch (param->mState) {
-    case 1:
-    case 2:
+    case STATE_OFF:
+    case STATE_READY:
         if (atn::EffectManager::instance_ != 0) {
             atn::EffectManager::instance_->GroupClear(this, 0, 1);
         }
@@ -205,7 +205,7 @@ int LottaSummon::ScriptTrigger(ScriptParam* param) {
         }
         break;
 
-    case 3:
+    case STATE_SUMMON:
         if (atn::EffectManager::instance_ != 0) {
             atn::EffectManager::instance_->GroupClear(this, 0, 1);
         }
@@ -239,7 +239,7 @@ int LottaSummon::ScriptTrigger(ScriptParam* param) {
         }
         break;
 
-    case 4:
+    case STATE_SUMMONED:
         if (atn::EffectManager::instance_ != 0) {
             atn::EffectManager::instance_->GroupClear(this, 0, 1);
         }
@@ -280,7 +280,7 @@ void LottaSummon::SetMindows(atn::MindowsFolder* parent) {
 }
 
 bool LottaSummon::IsActive() {
-    return mState == 2 && mIsEnabled != 0 && mIsPlayerNear != 0;
+    return mState == STATE_READY && mIsEnabled != 0 && mIsPlayerNear != 0;
 }
 
 }  // namespace gmk

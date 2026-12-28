@@ -2,6 +2,7 @@
 
 #include "GameScene.h"
 #include "GameTask.h"
+#include "MapTask.h"
 #include "MP/Manager2.h"
 #include "MemoryTag.h"
 #include "TeamAIManager.h"
@@ -30,7 +31,7 @@ bool PlayerManager::Query() {
 }
 
 void PlayerManager::CreatePlayer(int mapType) {
-    if (mapType == 3 || mapType == 4) {
+    if (mapType == MapTask::MAP_TYPE_MP_COOP || mapType == MapTask::MAP_TYPE_MP_PVP) {
         int charaId = 700000;
         MP::PlayerInfo* info = gManager2->GetMyPlayerInfo();
         if (info != 0) {

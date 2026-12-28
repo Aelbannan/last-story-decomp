@@ -58,14 +58,14 @@ void Trap::Start() {
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
     }
-    mState = 1;
+    mState = STATE_WAIT;
 }
 
 void Trap::LoopExecute() {
-    if (mState == 0) {
+    if (mState == STATE_INIT) {
         Start();
     }
-    if (mState == 0 || mState == 1 || mState == 6) {
+    if (mState == STATE_INIT || mState == STATE_WAIT || mState == STATE_END) {
         return;
     }
     if (mPlayer != 0) {
@@ -78,16 +78,16 @@ void Trap::LoopExecute() {
         Update(*GetCurrentModel(), 1);
     }
     switch (mState) {
-    case 2:
+    case STATE_CATCH:
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            ScriptParam param(3);
+            ScriptParam param(STATE_CAUGHT);
             ScriptTrigger(&param);
         }
         break;
-    case 3:
+    case STATE_CAUGHT:
         GameUI::instance_->mIsLeverShown = 1;
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
@@ -96,20 +96,20 @@ void Trap::LoopExecute() {
             mTimer--;
         }
         if (mPlayer != 0 && (mPlayer->mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
-            ScriptParam param(5);
+            ScriptParam param(STATE_RELEASE);
             ScriptTrigger(&param);
         } else if (mTimer < 0) {
-            ScriptParam param(4);
+            ScriptParam param(STATE_RELEASE_REQUEST);
             ScriptTrigger(&param);
         }
         break;
-    case 4:
-    case 5:
+    case STATE_RELEASE_REQUEST:
+    case STATE_RELEASE:
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            ScriptParam param(6);
+            ScriptParam param(STATE_END);
             ScriptTrigger(&param);
         }
         break;
@@ -117,7 +117,7 @@ void Trap::LoopExecute() {
 }
 
 void Trap::Draw() {
-    if (mState == 0 || mState == 1 || mState == 6) {
+    if (mState == STATE_INIT || mState == STATE_WAIT || mState == STATE_END) {
         return;
     }
     if (GetCurrentModel() != 0) {
@@ -130,7 +130,7 @@ int Trap::ScriptTrigger(ScriptParam* param) {
         return 0;
     }
     switch (param->mState) {
-    case 2:
+    case STATE_CATCH:
         mPlayer = PlayerManager::instance_->GetCharaTop();
         if (mPlayer != 0) {
             mPlayer->StartTrapBat(mDamageRate);
@@ -138,23 +138,23 @@ int Trap::ScriptTrigger(ScriptParam* param) {
         mModel.SetMotion(0, 0, 0.0f, 0, 0, 0.1f, 1);
         mModel.mMotionSets[0].mSpeed = 1.0f;
         break;
-    case 3:
+    case STATE_CAUGHT:
         mTimer = 30;
         mModel.SetMotion(0, 1, 0.0f, 1, 0, 0.1f, 1);
         mModel.mMotionSets[0].mSpeed = 1.0f;
         break;
-    case 4:
+    case STATE_RELEASE_REQUEST:
         if (mPlayer != 0) {
             mPlayer->ResetControl(0, 0, 0);
         }
         mModel.SetMotion(0, 2, 0.0f, 0, 0, 0.1f, 1);
         mModel.mMotionSets[0].mSpeed = 1.0f;
         break;
-    case 5:
+    case STATE_RELEASE:
         mModel.SetMotion(0, 2, 0.0f, 0, 0, 0.1f, 1);
         mModel.mMotionSets[0].mSpeed = 1.0f;
         break;
-    case 6:
+    case STATE_END:
         mPlayer = 0;
         break;
     }

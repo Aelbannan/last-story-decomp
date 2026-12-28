@@ -55,9 +55,9 @@ void SavePoint::Start() {
     }
     ClearCommands();
     UpdateModelBase(mModel, 1);
-    ScriptParam param(1);
+    ScriptParam param(STATE_OPEN);
     if (mLocData == 1) {
-        param.mState = 0;
+        param.mState = STATE_CLOSED;
     }
     ScriptTrigger(&param);
 }
@@ -94,17 +94,17 @@ void SavePoint::LoopExecute() {
         ScriptTrigger(&param);
         mIsClosedByBattle = prevClosedByBattle;
     }
-    if (mState >= 0 && mState <= 2) {
+    if (mState >= STATE_CLOSED && mState <= STATE_NEAR) {
         if (GameTask::instance_ != 0 && mIsClosedByBattle != 0) {
             if (GameTask::instance_->IsBattle() || GameTask::instance_->mIsDungeonFinished != 0) {
                 if (IsActive()) {
-                    ScriptParam param(0);
+                    ScriptParam param(STATE_CLOSED);
                     ScriptTrigger(&param);
                     mIsClosedByBattle = 1;
                 }
             } else {
                 if (!IsActive()) {
-                    ScriptParam param(1);
+                    ScriptParam param(STATE_OPEN);
                     ScriptTrigger(&param);
                     mIsClosedByBattle = 1;
                 }
@@ -114,25 +114,25 @@ void SavePoint::LoopExecute() {
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     if (player != 0) {
         float sqDist = (player->mPosition - mPosition).GetSquareLength();
-        if (mState == 0) {
+        if (mState == STATE_CLOSED) {
             if (sqDist < 8.0f * 8.0f) {
                 if (GameTask::instance_ != 0 && GameTask::instance_->IsBattle()) {
                     GameTask::instance_->SetGlobalFlagOnce(0x145);
                 }
             }
-        } else if (mState >= 1) {
+        } else if (mState >= STATE_OPEN) {
             float sqDist2 = (player->mPosition - mPosition).GetSquareLength();
-            if (mState == 1) {
+            if (mState == STATE_OPEN) {
                 if (sqDist2 < mNearRadius * mNearRadius) {
-                    ScriptParam param(2);
+                    ScriptParam param(STATE_NEAR);
                     ScriptTrigger(&param);
                 }
-            } else if (mState == 2) {
+            } else if (mState == STATE_NEAR) {
                 if (sqDist2 >= mNearRadius * mNearRadius) {
                     mNearTimer -= 1.0f / 45.0f;
                 }
                 if (mNearTimer <= 0.0f) {
-                    ScriptParam param(1);
+                    ScriptParam param(STATE_OPEN);
                     ScriptTrigger(&param);
                 }
             }
@@ -151,7 +151,7 @@ void SavePoint::LoopExecute() {
 }
 
 bool SavePoint::IsActive() {
-    return mState >= 1 && mIsEnabled != 0;
+    return mState >= STATE_OPEN && mIsEnabled != 0;
 }
 
 void SavePoint::Draw() {
@@ -213,15 +213,15 @@ int SavePoint::ScriptTrigger(ScriptParam* param) {
         return 0;
     }
     switch (param->mState) {
-    case 0:
+    case STATE_CLOSED:
         if (atn::EffectManager::instance_ != 0) {
             atn::EffectManager::instance_->GroupClear(this, 0, 1);
         }
         PlayEffect(mEfp[param->mState]);
         mIsClosedByBattle = 0;
         break;
-    case 1:
-        if (mState == 0) {
+    case STATE_OPEN:
+        if (mState == STATE_CLOSED) {
             if (atn::EffectManager::instance_ != 0) {
                 atn::EffectManager::instance_->GroupClear(this, 0, 0);
             }
@@ -234,8 +234,8 @@ int SavePoint::ScriptTrigger(ScriptParam* param) {
         mIsClosedByBattle = 1;
         mNearTimer = 0.0f;
         break;
-    case 2:
-        if (mState == 0) {
+    case STATE_NEAR:
+        if (mState == STATE_CLOSED) {
             if (atn::EffectManager::instance_ != 0) {
                 atn::EffectManager::instance_->GroupClear(this, 0, 0);
             }

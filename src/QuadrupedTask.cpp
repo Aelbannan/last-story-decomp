@@ -455,7 +455,7 @@ void QuadrupedTask::TurnAndMove(float speed, const atn::Vector3& targetRotation,
     turn *= 2.0f;
     mLeanTwist = MAX(MIN(mLeanTwist - 0.5f * turn, (float)M_PI / 3), -(float)M_PI / 3);
     mLeanTwist *= 0.9f;
-    if ((mCharaFlags & 2) == 2 && position.y < 0.0f) {
+    if ((mCharaFlags & CHARA_FLAG_ABOVE_ZERO) == CHARA_FLAG_ABOVE_ZERO && position.y < 0.0f) {
         position.y = 0.0f;
     }
     mPosition = position;

@@ -21,6 +21,19 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em204BigMulue : public SpecialEnemyBase {
 public:
+    // Values of mActionMode from 6 on. Names descriptive, from the functions that update them and the words of the csv
+    // file in the comments.
+    enum {
+        ACTION_MODE_IDLE = 6,
+        ACTION_MODE_WAIT = 7,
+        ACTION_MODE_TURN = 8,
+        ACTION_MODE_WALK = 9,             // until the distance fits the attack
+        ACTION_MODE_WALK_TO_CENTER = 10,  // GetWallCenter
+        ACTION_MODE_BITE = 11,            // BiteID
+        ACTION_MODE_BODY_PRESS = 12,      // PressID
+        ACTION_MODE_STING = 13,           // ShootStings and TackleID
+        ACTION_MODE_STAGGER = 14          // StaggerFrame, with the tumble (states 3 to 7)
+    };
     // One capsule between two nodes, sizeof 0x1C, "Collision" in the text file. The name is the debug folder.
     struct PartsColli {
         Event::String mStartNode;  // +0x00

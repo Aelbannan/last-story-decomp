@@ -249,7 +249,7 @@ int Inventory::AddItem(int id, int num, int force, int upgrade, int* success, in
             const ArmsParam* weapon = db::GetWeaponByItemId(id);
             if ((weapon->mSPs[0].mType == 63 && weapon->mSPs[0].mValue == 7) ||
                 (weapon->mSPs[1].mType == 63 && weapon->mSPs[1].mValue == 7) ||
-                (weapon->mCategory == 0 && 399 <= weapon->mNumber && weapon->mNumber <= 405)) {
+                (weapon->mCategory == ArmsParam::CATEGORY_SWORD && 399 <= weapon->mNumber && weapon->mNumber <= 405)) {
                 GameTask::instance_->SetGlobalFlagOnce(436);
             }
         }
@@ -541,14 +541,14 @@ int Inventory::GetRandomGold(const CharaTask* player) {
         level = player->mStatus.mNakedParam.mLv;
     } else if (GameTask::instance_ != 0 && GameTask::instance_->mChapter != 0) {
         level = GameTask::instance_->mChapter->mAddLevel;
-    } else if (instance_ != 0 && instance_->mUseMap != 0 && instance_->mMapType == 2) {
+    } else if (instance_ != 0 && instance_->mUseMap != 0 && instance_->mMapType == MapTask::MAP_TYPE_DUNGEON) {
         const db::ChapterTable* table = db::GetChapterTable(2, instance_->mMapNo);
         level = table != 0 ? table->mAddLevel : 0;
     }
     float rate = 1.0f;
     if (GameTask::instance_ != 0) {
         chapter = MIN(MAX(GameTask::instance_->mSceneNo, 0), 600000);
-    } else if (instance_->mUseMap != 0 && instance_->mMapType == 2) {
+    } else if (instance_->mUseMap != 0 && instance_->mMapType == MapTask::MAP_TYPE_DUNGEON) {
         const db::ChapterTable* table = db::GetChapterTable(2, instance_->mMapNo);
         if (table != 0) {
             chapter = MIN(MAX(table->mChapter, 0), 600000);
@@ -823,10 +823,12 @@ int Inventory::GetRandomDropItemList(CandidateList& list, int id, int num, int f
                     continue;
                 }
                 if (IsRareItemOfMap(GetItemIdByWeapon(weapon)) &&
-                    !(weapon->mCategory == 0 && 617 <= weapon->mNumber && weapon->mNumber <= 620)) {
+                    !(weapon->mCategory == ArmsParam::CATEGORY_SWORD && 617 <= weapon->mNumber &&
+                      weapon->mNumber <= 620)) {
                     int ownedNum = GetTotalItemNum(GetItemIdByWeapon(weapon));
                     int limit = 2;
-                    if (weapon->mCategory == 0 && 434 <= weapon->mNumber && weapon->mNumber <= 461) {
+                    if (weapon->mCategory == ArmsParam::CATEGORY_SWORD && 434 <= weapon->mNumber &&
+                        weapon->mNumber <= 461) {
                         limit = 1;
                     }
                     if (ownedNum >= limit && GameTask::instance_ != 0 && GameTask::instance_->mIsDungeonFinished == 0 &&
@@ -959,7 +961,7 @@ int Inventory::IsMapBetween(const char* from, const char* to) {
     int mapType = map != 0 ? map->GetMapType() : -1;
     int mapNo = map != 0 ? map->GetMapId() : 0;
     int subNo = map != 0 ? map->GetMapSubId() : 0;
-    if (mapType == 2 && mapNo == 9) {
+    if (mapType == MapTask::MAP_TYPE_DUNGEON && mapNo == 9) {
         if (subNo == 12) {
             subNo = 2;
         }
@@ -970,7 +972,7 @@ int Inventory::IsMapBetween(const char* from, const char* to) {
             subNo = 6;
         }
     }
-    if (mapType != 2 || mapNo == 999) {
+    if (mapType != MapTask::MAP_TYPE_DUNGEON || mapNo == 999) {
         if (mUseMap == 0) {
             return 1;
         }
@@ -1001,7 +1003,7 @@ int Inventory::IsMapBetween(const char* from, const char* to) {
         if (strcmp(to, "any") == 0) {
             if (GameTask::instance_ != 0 && GameTask::instance_->IsFinishedDungeonByName(from)) {
                 result = 1;
-            } else if (mUseMap != 0 && strncmp(from, "dg", 2) == 0 && mMapType == 2) {
+            } else if (mUseMap != 0 && strncmp(from, "dg", 2) == 0 && mMapType == MapTask::MAP_TYPE_DUNGEON) {
                 const db::ChapterTable* fromTable = db::GetChapterTable(2, atoi(from + 2));
                 const db::ChapterTable* table = db::GetChapterTable(2, mMapNo);
                 result = fromTable <= table;

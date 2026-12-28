@@ -45,24 +45,24 @@ void HealPoint::Start() {
     mColli.SetMatrix(mModel.mPose.mMtx);
     mColli.SetFlags(1);
     mRestartTimer = 0;
-    ScriptParam param(2);
+    ScriptParam param(STATE_ON);
     if (mLocData == 1) {
-        param.mState = 1;
+        param.mState = STATE_OFF;
     }
     ScriptTrigger(&param);
 }
 
 void HealPoint::LoopExecute() {
-    if (mState == 0) {
+    if (mState == STATE_INIT) {
         Start();
     }
     if (mRestartTimer > 0) {
         mRestartTimer--;
     }
-    if (mState == 2 && mSkillEffect == 0 && mRestartTimer <= 0) {
+    if (mState == STATE_ON && mSkillEffect == 0 && mRestartTimer <= 0) {
         StartSkillEffect();
     }
-    if (mState == 1 && mSkillEffect != 0) {
+    if (mState == STATE_OFF && mSkillEffect != 0) {
         StopSkillEffect();
     }
     if (GetCurrentModel() != 0) {
@@ -117,11 +117,11 @@ int HealPoint::ScriptTrigger(ScriptParam* param) {
         return 0;
     }
     switch (param->mState) {
-    case 1:
+    case STATE_OFF:
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
         StopSkillEffect();
         break;
-    case 2:
+    case STATE_ON:
         atn::EffectManager::instance_->SetKind(1);
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
         atn::eff::nbEffGroup(this, 0);
@@ -135,7 +135,7 @@ int HealPoint::ScriptTrigger(ScriptParam* param) {
 }
 
 bool HealPoint::IsActive() {
-    return mState == 2 && !IsFreezeTask();
+    return mState == STATE_ON && !IsFreezeTask();
 }
 
 inline void HealPoint::StartSkillEffect() {

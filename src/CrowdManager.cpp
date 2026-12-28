@@ -240,7 +240,7 @@ void CrowdManager::AddNpc() {
         gAIManager->ExecuteScript(npc);
         npc->mAIData.mStartMovePoint = npc->mAIData.mPointMove.mNow;
         npc->SetControlMode(CharaTask::CONTROL_MODE_AI);
-        npc->mCharaFlags |= 0x20;
+        npc->mCharaFlags |= CharaTask::CHARA_FLAG_NEAR;
         npc->mTurnRate = 0.06f;
         npc->SetTaskPause(0);
         person->mNpc = npc;

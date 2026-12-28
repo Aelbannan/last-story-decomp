@@ -43,7 +43,7 @@ Lemon::Lemon(atn::Task* parent, int id, int no)
       mSlideRate(0.8f),
       mUnk194(0),
       mUnk198(-1) {
-    mState = 0;
+    mState = STATE_INIT;
     mModel.mEntry->mModel.mBoundScale = 2.0f;
 }
 
@@ -61,7 +61,7 @@ bool Lemon::Query() {
 }
 
 void Lemon::LoopExecute() {
-    if (mState == 0) {
+    if (mState == STATE_INIT) {
         Start();
     }
     mPosition.y += 0.5f;
@@ -74,13 +74,13 @@ void Lemon::LoopExecute() {
     matrix.SetTranslation(mPosition.x, mPosition.y, mPosition.z);
     mModel.SetMatrix(matrix);
     mPosition.y -= 0.5f;
-    if (mState == 2) {
+    if (mState == STATE_ON_GROUND) {
         Move();
     }
 }
 
 void Lemon::Draw() {
-    if (mState == 1) {
+    if (mState == STATE_HIDDEN) {
         return;
     }
     mModel.mScene = 0;
@@ -112,7 +112,7 @@ void Lemon::ParseFile() {
 }
 
 void Lemon::Start() {
-    mState = 2;
+    mState = STATE_ON_GROUND;
     atn::Matrix3x4 matrix;
     matrix = MTX34_IDENTITY;
     atn::Matrix3x4 rotation = atn::EulerMatrix(mRotation);
@@ -128,16 +128,16 @@ int Lemon::ScriptTrigger(ScriptParam* param) {
         return 0;
     }
     switch (param->mState) {
-    case 0:
+    case STATE_INIT:
         Start();
         break;
-    case 1:
-    case 2:
-    case 4:
+    case STATE_HIDDEN:
+    case STATE_ON_GROUND:
+    case STATE_STOPPED:
         mState = param->mState;
         break;
-    case 3:
-        mState = 2;
+    case STATE_KICK:
+        mState = STATE_ON_GROUND;
         mVelocity = param->mChara->GetVelocity();
         mVelocity.y = 2.0f;
         mVelocity *= 1.0f + 0.2f * RANDOM_RATE() - 0.1f;
@@ -147,7 +147,7 @@ int Lemon::ScriptTrigger(ScriptParam* param) {
 }
 
 void Lemon::Move() {
-    if (mState != 2) {
+    if (mState != STATE_ON_GROUND) {
         return;
     }
     int isHit = 0;
@@ -239,7 +239,7 @@ int Lemon::CheckHit(atn::ColliResult* result, const atn::Vector3& start, const a
 void Lemon::SetMindows(atn::MindowsFolder* folder) {}
 
 bool Lemon::IsActive() {
-    return mState == 2;
+    return mState == STATE_ON_GROUND;
 }
 
 }  // namespace gmk

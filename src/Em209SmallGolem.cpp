@@ -250,7 +250,7 @@ void Em209SmallGolem::Draw() {
 
 void Em209SmallGolem::Damaged(AttackInfo& info, int unused) {
     if (mActionMode == ACTION_MODE_REVIVE) {
-        info.mResult.mKind = 0;
+        info.mResult.mKind = Battle::ApplyResult::KIND_NONE;
         info.mResult.mAmount = 0;
         info.mResult.mUnk08 = 0;
         info.mResult.mLevelChange = 0;
@@ -261,7 +261,7 @@ void Em209SmallGolem::Damaged(AttackInfo& info, int unused) {
         info.mResult.mWeaponSPUsedUp = 0;
         info.mResult.mNoDamageCleared = 0;
         info.mResult.mAbsorbAttribute = -1;
-        info.mResult.mKind = 3;
+        info.mResult.mKind = Battle::ApplyResult::KIND_BLOCKED;
         info.mIsPopupShown = 0;
         return;
     }

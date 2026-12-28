@@ -24,6 +24,7 @@ class LastCocoonQuadruped : public EnemyTask {
 public:
     // Values of mActionMode, after those of CharaTask. Names descriptive, from the functions of the modes.
     enum {
+        ACTION_MODE_DEATH = 6,
         ACTION_MODE_NORMAL_ATTACK = 7,        // skill 0x5B4
         ACTION_MODE_ESCAPE = 8,               // vanishes and goes to mEscapePosition
         ACTION_MODE_ESCAPE_END = 9,           // appears there

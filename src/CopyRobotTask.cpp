@@ -47,7 +47,7 @@ CopyRobotTask::CopyRobotTask(atn::Task* parent, const gs::NpcSetPoint* point)
       mCopyChara(0),
       mDoppelGanger(0),
       mExtraMotionSet(db::GetMotionIdFromMotionName) {
-    mCharaFlags |= 0x2000;
+    mCharaFlags |= CHARA_FLAG_UNTARGETABLE;
     mBu016Efp.LoadRequest("/effect/ef_bu016.efp");
     mBu017Efp.LoadRequest("/effect/ef_bu017.efp");
     const db::CharaIdTable* table = db::GetCharaIdTableFromCharaId(point->mCharaId);
@@ -86,7 +86,7 @@ void CopyRobotTask::LoopExecute() {
             if (mCopyChara->mArmsNo != mArmsNo) {
                 ChangeArms(mCopyChara->mArmsNo, 0, 0);
             }
-            mCharaFlags |= 0x2000;
+            mCharaFlags |= CHARA_FLAG_UNTARGETABLE;
             mModel.SetMatrix(mCopyChara->mModel.GetMatrix());
             mPosition = mCopyChara->mPosition;
             mRotation = mCopyChara->mRotation;
@@ -105,7 +105,7 @@ void CopyRobotTask::LoopExecute() {
             if (mArmsNo == 1) {
                 ChangeArms(0, 0, 0);
             }
-            mCharaFlags |= 0x2000;
+            mCharaFlags |= CHARA_FLAG_UNTARGETABLE;
             atn::Model* model = mDoppelGanger->GetModel();
             int count = model->GetActiveSetNum();
             mModel.SetActiveSetNum(count);
@@ -136,7 +136,7 @@ void CopyRobotTask::LoopExecute() {
             if (mArmsNo == 1) {
                 ChangeArms(0, 0, 0);
             }
-            mCharaFlags |= 0x2000;
+            mCharaFlags |= CHARA_FLAG_UNTARGETABLE;
             atn::Model* model = mDoppelGanger->GetModel();
             int count = model->GetActiveSetNum();
             mModel.SetActiveSetNum(count);

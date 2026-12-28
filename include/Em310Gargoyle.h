@@ -17,6 +17,8 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em310Gargoyle : public EnemyTask {
 public:
+    // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
+    enum { ACTION_MODE_WAIT = 6, ACTION_MODE_FLY_ROUND = 7, ACTION_MODE_DIVE_ATTACK = 8 };
     // Values of one battle against it, sizeof 0x78; one entry of the table at 0x80787F68. The type name is descriptive.
     // The flags are local flags of GameTask, the points are those of GameScene::mMovePointList (route) and mWarpPointList.
     struct BattleParam {

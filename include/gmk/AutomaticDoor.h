@@ -15,6 +15,14 @@ namespace gmk {
 // The same is true for the functions, apart from those that the RSO names.
 class AutomaticDoor : public GimmickCommon {
 public:
+    // Values of mState. Names descriptive, from the columns PARAM_CLOSE, PARAM_OPEN and PARAM_OPENHALF of the csv file.
+    enum {
+        STATE_INIT = 0,          // LoopExecute calls Start
+        STATE_CLOSED = 1,
+        STATE_OPEN_REQUEST = 2,
+        STATE_OPEN = 3,
+        STATE_HALF_OPEN = 4
+    };
     // Motions and effects of one kind of movement, the lines PARAM_CLOSE, PARAM_OPEN and PARAM_OPENHALF of the file.
     // sizeof 0x30. Constructor 0x803F4894, destructor 0x803F48E0. The name is descriptive.
     struct Param {

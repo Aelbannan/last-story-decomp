@@ -15,6 +15,7 @@
 #include "GameUI.h"
 #include "MiniMapTask.h"
 #include "PlayerManager.h"
+#include "SpecialEnemyBase.h"
 #include "TownTask.h"
 #include "atn/ColliBase.h"
 #include "atn/Csv.h"
@@ -84,7 +85,7 @@ ChaserGuard::ChaserGuard(atn::Task* parent, const gs::NpcSetPoint* point)
     mStartPosition = point->mPosition;
     mStartRotation = point->mRotationY;
     mSightEnabled = 0;
-    mTargetMode = 0;
+    mTargetMode = TARGET_MODE_NONE;
 }
 
 ChaserGuard::~ChaserGuard() {
@@ -112,7 +113,7 @@ void ChaserGuard::Draw() {
 
 void ChaserGuard::UpdateState() {
     mAIData.mTarget = PlayerManager::instance_->GetCharaTop();
-    mAIData.mPick.mFirstState = 0;
+    mAIData.mPick.mFirstState = PickData::STATE_NONE;
     if (ChaseManager::sInstance->GetState() == ChaseManager::STATE_STOPPED && mState != STATE_CAUGHT && mState != STATE_SEARCH) {
         SetState(STATE_SEARCH);
         return;
@@ -129,7 +130,7 @@ void ChaserGuard::UpdateState() {
         UpdateSearch();
         break;
     case STATE_DETECT:
-        mAIData.mPick.mFirstState = 1;
+        mAIData.mPick.mFirstState = PickData::STATE_FOUND;
         CheckPlayer();
         mLoseFrame = 0;
         if (++mSeeFrame > Config::instance_->mChase.mChaseDelay) {
@@ -203,7 +204,7 @@ void ChaserGuard::UpdateState() {
 }
 
 void ChaserGuard::UpdateChase() {
-    mAIData.mPick.mFirstState = 1;
+    mAIData.mPick.mFirstState = PickData::STATE_FOUND;
     mChaseFrame++;
     if (CheckPlayer()) {
         mLoseFrame = 0;
@@ -240,7 +241,8 @@ void ChaserGuard::UpdateChase() {
             return;
         }
         for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-            if (enemy != this && enemy->IsActiveChara() && enemy->mIdTable->mSpecialType == 0x35) {
+            if (enemy != this && enemy->IsActiveChara() &&
+                enemy->mIdTable->mSpecialType == SpecialEnemyBase::TYPE_CHASER) {
                 ChaserGuard* guard = static_cast<ChaserGuard*>(enemy);
                 if (guard->mIsSeeing != 0 && (guard->mPosition - mPosition).GetSquareLength() < 1600.0f) {
                     mLoseFrame = 0;
@@ -316,7 +318,7 @@ void ChaserGuard::UpdateCaught() {
 }
 
 void ChaserGuard::UpdateLost() {
-    mAIData.mPick.mFirstState = 5;
+    mAIData.mPick.mFirstState = PickData::STATE_LOOK_AROUND;
     if (CheckPlayer()) {
         mLoseFrame = 0;
         mSeeFrame++;

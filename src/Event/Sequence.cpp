@@ -112,7 +112,7 @@ Sequence::Sequence(atn::Task* parent)
     SetBackupLoc(0);
     mOrigin = atn::constant::VEC3_ZERO;
     mPos = atn::constant::VEC3_ZERO;
-    mTransition.mType = 0;
+    mTransition.mType = Transition::TYPE_NONE;
     mTransition.mCut = 0;
     mTransition.mFrame = 0;
     for (int i = 0; i < 4; i++) {
@@ -155,7 +155,7 @@ void Sequence::StartEvent() {
     if (Manager::s_Instance == 0) {
         return;
     }
-    if (mType == 1 || mType == 3) {
+    if (mType == TYPE_MAIN || mType == TYPE_IN_GAME) {
         int id = mId;
         db::Event::Table::Entry* entry = db::Event::Table::Instance()->GetEntryById(id);
         if (entry != 0) {
@@ -209,7 +209,7 @@ void Sequence::StartEvent() {
         Manager::s_Instance->mStaffRoll->SetTaskPause(0);
         Manager::s_Instance->mStaffRoll->mScrollPos = 0.0f;
     }
-    if (mType == 1 || mType == 3) {
+    if (mType == TYPE_MAIN || mType == TYPE_IN_GAME) {
         Manager::s_Instance->SaveBackup();
         if (atn::RenderConfig::instance_ != 0) {
             atn::RenderConfig::ColorMatrix& matrix = atn::RenderConfig::instance_->GetColorMatrix();
@@ -248,7 +248,7 @@ void Sequence::EndEvent() {
         Manager::s_Instance->mStaffRoll->SetTaskPause(1);
         Manager::s_Instance->mStaffRoll->mScrollPos = 0.0f;
     }
-    if (mType == 1 || mType == 3) {
+    if (mType == TYPE_MAIN || mType == TYPE_IN_GAME) {
         if (Config::instance_->mIsDemo == 0 || mId != 413) {
             Manager::s_Instance->RestoreBackup(mBgm, GetKeepActors());
         }
@@ -259,7 +259,7 @@ void Sequence::EndEvent() {
         Manager::s_Instance->EndFlash();
         Manager::s_Instance->EndFadeColor();
         mMessageWindow->CloseChoice();
-        Manager::s_Instance->mFadeCaptureState = 0;
+        Manager::s_Instance->mFadeCaptureState = Event::Manager::FADE_CAPTURE_NONE;
         Manager::s_Instance->EndBlackMask(0);
         Manager::s_Instance->ClearCurves();
         Manager::s_Instance->RemoveLights();
@@ -284,7 +284,7 @@ void Sequence::RestoreActors() {
     for (int i = 0; i < mActors.GetCount(); i++) {
         mActors[i].RestoreState();
     }
-    if (mType == 1 || mType == 3) {
+    if (mType == TYPE_MAIN || mType == TYPE_IN_GAME) {
         db::Event::Table::Entry* entry = db::Event::Table::Instance()->GetEntryById(mId);
         if (entry != 0) {
             GameScene* scene = GetGameScene();
@@ -493,17 +493,17 @@ void Sequence::LoadResources() {
     if (mMessageWindow == 0) {
         mMessageWindow = GameMessageWindow::SetTask(this);
         if (mDialog == 0) {
-            if (mCEvent == 1 && (mType == 1 || mType == 3)) {
+            if (mCEvent == 1 && (mType == TYPE_MAIN || mType == TYPE_IN_GAME)) {
                 mDialog = Dialog::SetTask(this);
             }
             for (int i = 0; i < GetCutNum(); i++) {
                 Cut* cut = GetCut(i);
                 for (int j = 0; j < cut->GetSectionCount(); j++) {
                     Section* section = cut->GetSection(j);
-                    if (section->mType == 3) {
+                    if (section->mType == ActionType::CATEGORY_ACTOR) {
                         for (int k = 0; k < section->GetChannelCount(); k++) {
                             Channel* channel = section->GetChannel(k);
-                            if (channel->mType == 38) {
+                            if (channel->mType == ActionType::TYPE_ACTOR_SETTING) {
                                 for (int l = 0; l < channel->GetActionCount(); l++) {
                                     Action* action = channel->GetAction(l);
                                     if (action->GetParamInt(0) == 2) {
@@ -785,13 +785,13 @@ void Sequence::Jump(int id) {
 }
 
 void Sequence::JumpToCut(int cut, int frame) {
-    mTransition.mType = 1;
+    mTransition.mType = Transition::TYPE_JUMP;
     mTransition.mCut = cut;
     mTransition.mFrame = frame;
 }
 
 void Sequence::SkipToFrame(int cut, int frame) {
-    mTransition.mType = 2;
+    mTransition.mType = Transition::TYPE_SKIP;
     mTransition.mCut = cut;
     mTransition.mFrame = frame;
 }
@@ -940,7 +940,7 @@ void Sequence::MarkUnusedActors() {
         Cut* cut = GetCut(i);
         for (int j = 0; j < cut->GetSectionCount(); j++) {
             Section* section = cut->GetSection(j);
-            if (section->mType == 3) {
+            if (section->mType == ActionType::CATEGORY_ACTOR) {
                 Actor* actor = GetActors().Find(section->mId);
                 if (actor != 0) {
                     actor->mIsUnused = 0;

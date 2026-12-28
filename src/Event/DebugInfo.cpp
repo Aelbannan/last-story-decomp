@@ -389,7 +389,9 @@ bool DebugInfo::IsNewAction(const Action* action, unsigned int id, int page) con
             }
             return true;
         case 1:
-            if (action->GetType() == 0x21 || action->GetType() == 0x25 || action->GetType() == 0x20) {
+            if (action->GetType() == ActionType::TYPE_ACTOR_MOTION ||
+                action->GetType() == ActionType::TYPE_ACTOR_POSITION ||
+                action->GetType() == ActionType::TYPE_ACTOR_FACIAL) {
                 return true;
             }
             return false;
@@ -432,7 +434,8 @@ void DebugInfo::DrawActions(DebugInfo* info) {
             Channel* channel = section->GetChannel(j);
             for (int k = 0; k < channel->GetActionCount(); k++) {
                 const Action* action = channel->GetAction(k);
-                if (info->IsNewAction(action, (unsigned int)action, 0) && sequence->GetState() == 10) {
+                if (info->IsNewAction(action, (unsigned int)action, 0) &&
+                    sequence->GetState() == Event::Sequence::STATE_PLAYING) {
                     char text[256];
                     line.mCells.clear();
                     sprintf(text, "%d", action->GetStartFrame());
@@ -517,7 +520,7 @@ void DebugInfo::DrawMotions(DebugInfo* info) {
                     continue;
                 }
                 switch (action->GetType()) {
-                case 0x21: {
+                case ActionType::TYPE_ACTOR_MOTION: {
                     int motionNo = action->FindParam("motion")->GetMotionNo();
                     float speed = action->FindParam("speed")->GetFloat();
                     int start = action->FindParam("start")->GetFrame();
@@ -532,7 +535,7 @@ void DebugInfo::DrawMotions(DebugInfo* info) {
                     }
                     break;
                 }
-                case 0x25: {
+                case ActionType::TYPE_ACTOR_POSITION: {
                     const Action::Param* param = action->FindParam("sync_use");
                     if (param != 0 && param->GetFlag()) {
                         int actorId = section->GetId();
@@ -543,7 +546,7 @@ void DebugInfo::DrawMotions(DebugInfo* info) {
                     }
                     break;
                 }
-                case 0x20: {
+                case ActionType::TYPE_ACTOR_FACIAL: {
                     int motionNo = action->FindParam("motion")->GetMotionNo();
                     float speed = action->FindParam("speed")->GetFloat();
                     int start = action->FindParam("start")->GetFrame();
@@ -573,7 +576,7 @@ void DebugInfo::DrawCharaMotions(DebugInfo* info) {
     info->mCharaMotions.Clear();
     for (int i = 0; i < cut->GetSectionCount(); i++) {
         Section* section = cut->GetSection(i);
-        if (section->GetType() != 3) {
+        if (section->GetType() != ActionType::CATEGORY_ACTOR) {
             continue;
         }
         int actorId = section->GetId();

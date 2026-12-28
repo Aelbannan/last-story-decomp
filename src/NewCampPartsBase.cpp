@@ -106,7 +106,7 @@ void NewCampPartsBase::PlaceParts(MapTask* map, LayoutPart* parts, const PartNam
         return;
     }
     for (MapPartsBase* mapParts = map->mParts; mapParts != 0; mapParts = mapParts->GetNext()) {
-        if (mapParts->GetType() == 4) {
+        if (mapParts->GetType() == MapPartsBase::TYPE_LOCATOR_SET) {
             MapPartsLocatorSet* set = static_cast<MapPartsLocatorSet*>(mapParts);
             const char* name = set->GetName();
             for (int i = 0; i < num; i++) {

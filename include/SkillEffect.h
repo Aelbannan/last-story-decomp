@@ -19,11 +19,18 @@ class EffFile;
 // type is inferred.
 // The names of the members are descriptive, unless a comment says something else.
 struct SkillEffect {
+    // Values of mState. Names descriptive, from what each value does.
+    enum {
+        STATE_START = 0,
+        STATE_ACTIVE = 1,
+        STATE_END = 2,     // the next update ends it
+        STATE_FREE = 3
+    };
     SkillEffect();
     ~SkillEffect();
 
     // 0x8013C514, inlined in 0x8059B670 and 0x80599C70. The name is descriptive.
-    bool IsActive() const { return mSkill != 0 && mState != 3; }
+    bool IsActive() const { return mSkill != 0 && mState != STATE_FREE; }
     // Inlined in 0x8059D310, the name is from the offset.
     const db::SkillBase* GetChangedSkill() const { return &mChangedSkill; }
     float GetRadius() const { return mRadius * mScale; }  // 0x8013C544, inlined in Em205Ogre, name descriptive

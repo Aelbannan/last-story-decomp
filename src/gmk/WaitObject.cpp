@@ -110,7 +110,8 @@ void WaitObject::LoopExecute() {
     }
     float squareDistance = (atn::RenderManager::instance_->mCamera.GetPosition() - mPosition).GetSquareLength();
     if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0 &&
-        GameTask::instance_->GetCurrentMap()->GetMapType() == 1 && squareDistance > 600.0f * 600.0f) {
+        GameTask::instance_->GetCurrentMap()->GetMapType() == MapTask::MAP_TYPE_TOWN &&
+        squareDistance > 600.0f * 600.0f) {
         return;
     }
     if (mState == 0) {

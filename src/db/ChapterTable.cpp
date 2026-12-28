@@ -1,4 +1,5 @@
 #include "db/MapTable.h"
+#include "MapTask.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -23,11 +24,11 @@ void ParseMapName(const char* name, int* mapType, int* mapNo, int* subNo) {
     *mapNo = 0;
     *subNo = 0;
     if (strncmp(name, "dg", 2) == 0) {
-        *mapType = 2;
+        *mapType = MapTask::MAP_TYPE_DUNGEON;
         *mapNo = atoi(name + 2);
         *subNo = atoi(name + 6);
     } else if (strncmp(name, "tw", 2) == 0) {
-        *mapType = 1;
+        *mapType = MapTask::MAP_TYPE_TOWN;
         *mapNo = atoi(name + 2);
     }
 }

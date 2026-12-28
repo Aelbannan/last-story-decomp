@@ -21,6 +21,15 @@ namespace gmk {
 // The same is true for the functions, apart from those that the RSO names.
 class ArenaFloor : public GimmickCommon {
 public:
+    // Values of mState. Names descriptive: the pieces move from their places by mOffset and back.
+    enum {
+        STATE_INIT = 0,          // LoopExecute calls Start
+        STATE_AWAY = 1,
+        STATE_COME_REQUEST = 2,
+        STATE_COMING = 3,
+        STATE_IN_PLACE = 4,
+        STATE_LEAVING = 5
+    };
     // sizeof 0x14. Constructor 0x8041E23C.
     struct Piece {
         Piece() : mType(0), mPosition(0.0f, 0.0f, 0.0f) {}
@@ -41,7 +50,7 @@ public:
           mOffset(0.0f, 0.0f, 0.0f),
           mMoveTime(0.0f),
           mMoveFrame(0.0f) {
-        mState = 0;
+        mState = STATE_INIT;
     }
     virtual ~ArenaFloor();
     virtual bool Query();

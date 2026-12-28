@@ -236,9 +236,9 @@ bool Em308ParmCrab::Query() {
 void Em308ParmCrab::LoopExecute() {
     mAIData.mPrevTarget = mAIData.mTarget;
     if (mActionMode == ACTION_MODE_TURN) {
-        mTargetMode = 0;
+        mTargetMode = TARGET_MODE_NONE;
     } else {
-        mTargetMode = 1;
+        mTargetMode = TARGET_MODE_AUTO;
         mTarget = mAIData.mTarget;
     }
     if (mTarget == 0) {

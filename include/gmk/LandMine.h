@@ -13,11 +13,18 @@ namespace gmk {
 // States: 1 off, 2 waits for a player, 3 exploded and waiting to come back.
 class LandMine : public GimmickCommon {
 public:
+    // Values of mState. Names descriptive, from LoopExecute and ScriptTrigger.
+    enum {
+        STATE_INIT = 0,
+        STATE_OFF = 1,
+        STATE_READY = 2,
+        STATE_EXPLODED = 3  // comes back after the time of the scene point
+    };
     LandMine(atn::Task* parent, const gs::GimmickPoint* point)
         : GimmickCommon(parent, point->mGimmickId, point->mNo), mModel(8, 0x20), mPoint(point), mSkillId(0),
           mTriggerRadius(30.0f), mTimer(0), mHasModel(0), mColliRadius(0.001f) {
         mColli.SetAttribute(0x800F8);
-        mState = 0;
+        mState = STATE_INIT;
     }
     virtual ~LandMine();
     virtual bool Query();

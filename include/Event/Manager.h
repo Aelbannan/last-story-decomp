@@ -63,6 +63,14 @@ struct AutoLightFix {
 // tables of the actions, of a file name or of the debug texts; the other member names are descriptive.
 class Manager : public atn::Task {
 public:
+    // Values of mFadeCaptureState. Names descriptive, from what each value does.
+    enum {
+        FADE_CAPTURE_NONE = 0,
+        FADE_CAPTURE_REQUESTED = 1,
+        FADE_CAPTURE_READY = 2,      // the picture is taken
+        FADE_CAPTURE_START = 3,
+        FADE_CAPTURE_FADING = 4
+    };
     // Curve for the movement of an actor or a camera, sizeof 0x10. The name is in LastWorld_tools.rso.
     struct MoveCurve {
         MoveCurve(int id) : mId(id), mCurve(0), mCurve2(0), mPoints(0) {}

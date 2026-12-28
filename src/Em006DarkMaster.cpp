@@ -18,7 +18,7 @@
 
 Em006DarkMaster::Em006DarkMaster(atn::Task* parent, const gs::NpcSetPoint* point)
     : SpecialEnemyBase(parent, point), mActiveServantCount(0) {
-    mCharaFlags |= 0x2000000;
+    mCharaFlags |= CHARA_FLAG_NO_ATTRACT_HATE;
     char name[0x100];
     char path[0x100];
     // Both texts end with two zeros in the pool, here and in the same constructor of the other special enemies.
@@ -51,7 +51,7 @@ bool Em006DarkMaster::Query() {
     mShowHateLine = 0;
     mServants.clear();
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-        if (enemy->mSpecialType == 42) {
+        if (enemy->mSpecialType == TYPE_EM312) {
             Em312DarkServant* servant = static_cast<Em312DarkServant*>(enemy);
             mServants.push_back(servant);
         }
@@ -88,8 +88,8 @@ void Em006DarkMaster::CountServants() {
                     mActiveServantCount++;
                 }
             }
-            if (mActionMode != 9 && mActiveServantCount <= 0) {
-                SetActionMode(9);
+            if (mActionMode != ACTION_MODE_DOWN && mActiveServantCount <= 0) {
+                SetActionMode(ACTION_MODE_DOWN);
             }
         }
     }
@@ -100,7 +100,8 @@ void Em006DarkMaster::Draw() {
 }
 
 int Em006DarkMaster::PreDamaged(AttackInfo& info) {
-    if (mActionMode == 9 && info.mAttacker != 0 && db::GetPlayerTypeFromCharaId(info.mAttacker->mCharaId) == 0) {
+    if (mActionMode == ACTION_MODE_DOWN && info.mAttacker != 0 &&
+        db::GetPlayerTypeFromCharaId(info.mAttacker->mCharaId) == 0) {
         return true;
     }
     if (info.mSkill != 0) {
@@ -122,9 +123,9 @@ int Em006DarkMaster::PreDamaged(AttackInfo& info) {
 void Em006DarkMaster::DamagedSub(AttackInfo& info) {
     if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
         SetActionMode(ACTION_MODE_DEAD);
-    } else if (mActionMode != 9 ||
+    } else if (mActionMode != ACTION_MODE_DOWN ||
                (info.mAttacker != 0 && db::GetPlayerTypeFromCharaId(info.mAttacker->mCharaId) == 0)) {
-        if (mActionMode == 9) {
+        if (mActionMode == ACTION_MODE_DOWN) {
             for (unsigned int i = 0; i < mServants.size(); i++) {
                 Em312DarkServant* servant = mServants[i];
                 if (servant->mMaster == this && servant->IsLiving() && servant->IsDamageCountMax()) {
@@ -141,7 +142,7 @@ void Em006DarkMaster::DamagedSub(AttackInfo& info) {
                 }
             }
         }
-        SetActionMode(8);
+        SetActionMode(ACTION_MODE_WARP);
     } else if (BattleTask::instance_ != 0) {
         BattleTask::instance_->PlayWarpEfp(this, &mModel);
     }
@@ -149,7 +150,7 @@ void Em006DarkMaster::DamagedSub(AttackInfo& info) {
 
 void Em006DarkMaster::StartIdle() {
     SetControlMode(CONTROL_MODE_AI);
-    SetActionMode(6);
+    SetActionMode(ACTION_MODE_IDLE);
 }
 
 void Em006DarkMaster::SetActionMode(int mode) {
@@ -160,14 +161,14 @@ void Em006DarkMaster::SetActionMode(int mode) {
     mAction.Clear();
     mActionMode = mode;
     switch (mode) {
-    case 6:
+    case ACTION_MODE_IDLE:
         mAction.mEnableControlMotion = 1;
         break;
-    case 7:
+    case ACTION_MODE_BATTLE:
         PlayMotion(102, 1.0f, 0.0f, 1, 1);
         mAction.mEnableControlMotion = 0;
         break;
-    case 8: {
+    case ACTION_MODE_WARP: {
         PlayMotion(490, 1.0f, 0.0f, 0, 1);
         if (BattleTask::instance_ != 0) {
             BattleTask::instance_->PlayWarpEfp(this, &mModel);
@@ -191,12 +192,12 @@ void Em006DarkMaster::SetActionMode(int mode) {
         mAction.mEnableControlMotion = 0;
         break;
     }
-    case 9:
+    case ACTION_MODE_DOWN:
         PlayMotion(481, 1.0f, 0.0f, 0, 1);
         mAction.mEnableControlMotion = 0;
         break;
-    case 2:
-        if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD && prevMode != 2) {
+    case ACTION_MODE_DEAD:
+        if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD && prevMode != ACTION_MODE_DEAD) {
             SetDead();
         }
         mAction.mEnableControlMotion = 0;
@@ -206,28 +207,28 @@ void Em006DarkMaster::SetActionMode(int mode) {
 
 void Em006DarkMaster::UpdateActionMode() {
     mAction.mTimer++;
-    if (IsLiving() && mActionMode != 6 && !CanFight()) {
-        SetActionMode(6);
+    if (IsLiving() && mActionMode != ACTION_MODE_IDLE && !CanFight()) {
+        SetActionMode(ACTION_MODE_IDLE);
     }
     switch (mActionMode) {
-    case 6:
+    case ACTION_MODE_IDLE:
         if (mCtrlMode == CONTROL_MODE_AI && CanFight()) {
-            SetActionMode(7);
+            SetActionMode(ACTION_MODE_BATTLE);
         }
         UpdateAction();
         break;
-    case 7:
+    case ACTION_MODE_BATTLE:
         UpdateAction();
         break;
-    case 8:
+    case ACTION_MODE_WARP:
         if (mAction.mIsEnd) {
-            SetActionMode(6);
+            SetActionMode(ACTION_MODE_IDLE);
         }
         UpdateAction();
         break;
-    case 9:
+    case ACTION_MODE_DOWN:
         if (mAction.mIsEnd) {
-            SetActionMode(6);
+            SetActionMode(ACTION_MODE_IDLE);
         }
         UpdateAction();
         break;
@@ -235,7 +236,7 @@ void Em006DarkMaster::UpdateActionMode() {
         UpdateDead();
         break;
     default:
-        SetActionMode(6);
+        SetActionMode(ACTION_MODE_IDLE);
         break;
     }
 }
@@ -246,13 +247,13 @@ void Em006DarkMaster::UpdateAction() {
     atn::Vector3 direction = mRotation;
     if (mCtrlMode == CONTROL_MODE_AI) {
         switch (mActionMode) {
-        case 6:
+        case ACTION_MODE_IDLE:
             mAction.mIsEnd = 1;
             break;
-        case 7:
+        case ACTION_MODE_BATTLE:
             mAction.mIsEnd = 1;
             break;
-        case 8: {
+        case ACTION_MODE_WARP: {
             float frame = mModel.GetMotionFrame(0);
             if (mAction.mState == 0) {
                 if (frame > mModel.GetMotionEndFrame(0)) {
@@ -277,7 +278,7 @@ void Em006DarkMaster::UpdateAction() {
             }
             break;
         }
-        case 9: {
+        case ACTION_MODE_DOWN: {
             float frame = mModel.GetMotionFrame(0);
             if (mAction.mState == 0 && frame >= mModel.GetMotionEndFrame(0)) {
                 mAction.mState++;

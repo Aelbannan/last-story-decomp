@@ -27,6 +27,10 @@ class CharaTask;
 // belong to is inferred. The other member names are descriptive. The commands are described in GameEventScript.cpp.
 class GameEventScript : public atn::Task {
 public:
+    // Types of a flag. Names from sFlagTypeNames ("L", "G").
+    enum { FLAG_LOCAL = 0, FLAG_GLOBAL = 1 };
+    // Where a value of a command comes from. Names from sValueTypeNames ("", "L", "G", "Rand").
+    enum { VALUE_NUMBER = 0, VALUE_LOCAL_FLAG = 1, VALUE_GLOBAL_FLAG = 2, VALUE_RANDOM = 3 };
     // Head of a loaded script file.
     struct IdAddress {
         int mId;       // +0x00
@@ -343,17 +347,18 @@ public:
         if (GameTask::instance_ == 0) {
             return 0;
         }
-        return type == 1 ? GameTask::instance_->GetGlobalFlag(index) : GameTask::instance_->GetLocalFlag(index);
+        return type == FLAG_GLOBAL ? GameTask::instance_->GetGlobalFlag(index)
+                                   : GameTask::instance_->GetLocalFlag(index);
     }
     int GetValue(int type, int value) const {
         if (GameTask::instance_ == 0) {
             return 0;
         }
-        if (type == 2) {
+        if (type == VALUE_GLOBAL_FLAG) {
             return GameTask::instance_->GetGlobalFlag(value);
-        } else if (type == 1) {
+        } else if (type == VALUE_LOCAL_FLAG) {
             return GameTask::instance_->GetLocalFlag(value);
-        } else if (type == 3) {
+        } else if (type == VALUE_RANDOM) {
             return rand() % value + 1;
         }
         return value;
@@ -362,13 +367,13 @@ public:
     static void LockPlayer() {
         PlayerTask* player = PlayerManager::Order() != 0 ? PlayerManager::Order()->GetCharaTop() : 0;
         if (player != 0) {
-            player->mCharaFlags |= 0x10;
+            player->mCharaFlags |= CharaTask::CHARA_FLAG_CONTROL_LOCK;
         }
     }
     static void UnlockPlayer() {
         PlayerTask* player = PlayerManager::Order() != 0 ? PlayerManager::Order()->GetCharaTop() : 0;
         if (player != 0) {
-            player->mCharaFlags &= ~0x10;
+            player->mCharaFlags &= ~CharaTask::CHARA_FLAG_CONTROL_LOCK;
         }
     }
     bool SetFlag(int type, int index, int value) {
@@ -378,7 +383,7 @@ public:
         }
         int log = mWriteLog;
         mWriteLog = 0;
-        if (type == 1) {
+        if (type == FLAG_GLOBAL) {
             game->SetGlobalFlag(index, value, 0);
         } else {
             game->SetLocalFlag(index, value);
@@ -403,9 +408,9 @@ public:
         command = GetNextCommand(command);
         while (command != end) {
             if (!command->IsSkipped()) {
-                if (command->mId == 68) {
+                if (command->mId == gs::Command::COMMAND_START_IF) {
                     depth++;
-                } else if (command->mId == 69) {
+                } else if (command->mId == gs::Command::COMMAND_END_IF) {
                     if (depth <= 0) {
                         break;
                     }

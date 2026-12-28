@@ -3,12 +3,13 @@
 #include "FriendArganan.h"
 #include "MemoryTag.h"
 #include "PlayerManager.h"
+#include "SpecialEnemyBase.h"
 #include "db/CharaParam.h"
 
 PlayerTask* PlayerTask::SetTask(atn::Task* parent, int type, int charaId) {
     if (parent != 0) {
         const db::CharaIdTable* record = db::GetCharaIdTableFromCharaId(charaId);
-        if (record != 0 && record->mSpecialType == 0x42) {
+        if (record != 0 && record->mSpecialType == SpecialEnemyBase::TYPE_FR_ARGANAN) {
             return new (MEMORY_TAG_3, "", "", 0) FriendArganan(parent, type, charaId);
         }
         return new (MEMORY_TAG_3, "", "", 0) PlayerTask(parent, type, charaId);

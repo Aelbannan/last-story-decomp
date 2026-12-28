@@ -70,7 +70,7 @@ bool Em316LastLaser::Query() {
         }
         mStatus.mImmuneCondition |= CharaStatus::COND_STONE | CharaStatus::COND_PARALYSIS | CharaStatus::COND_SHADE;
         mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_KYORO;
-        mCharaFlags |= 0x200;
+        mCharaFlags |= CHARA_FLAG_PASS_WALLS;
         mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_OTTOTTO | CharaParamBase::FLAG_NO_FALL;
         mStatus.mImmuneCondition |= CharaStatus::COND_CHARM;
         mStatus.mImmuneCondition |= CharaStatus::COND_POISON | CharaStatus::COND_SILENCE | CharaStatus::COND_SLOW |
@@ -150,7 +150,7 @@ void Em316LastLaser::LoopExecute() {
     } else {
         mShowHateLine = 0;
     }
-    mTargetMode = 0;
+    mTargetMode = TARGET_MODE_NONE;
     mAIData.mTarget = mTarget;
     mActionTimer++;
     if (mAIData.mBattleMode == 0 || mTarget == 0) {

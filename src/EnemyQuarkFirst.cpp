@@ -50,14 +50,14 @@ inline bool EnemyQuarkFirst::FindWarpPosition() {
 }
 
 inline void EnemyQuarkFirst::StartWarpEffect() {
-    if (mActionMode == 10) {
+    if (mActionMode == ACTION_MODE_WARP) {
         atn::eff::nbEffGroup(this, 0);
         atn::EffectManager::instance_->PlayEfp(mBs007aEfp, &mModel, 1.0f);
     }
 }
 
 inline void EnemyQuarkFirst::EndWarpEffect() {
-    if (mActionMode == 10) {
+    if (mActionMode == ACTION_MODE_WARP) {
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
     }
 }
@@ -86,8 +86,8 @@ inline void EnemyQuarkFirst::NotifyEvent(const EventFlag& flag) {
 EnemyQuarkFirst::EnemyQuarkFirst(atn::Task* parent, const gs::NpcSetPoint* point)
     : SpecialEnemyBase(parent, point),
       mPhase(0),
-      mStance(2),
-      mNextStance(1),
+      mStance(STANCE_NONE),
+      mNextStance(STANCE_FULL_GUARD),
       mStanceTimer(300.0f),
       mAttackDistance(60.0f),
       mWaitFrame(40),
@@ -99,7 +99,7 @@ EnemyQuarkFirst::EnemyQuarkFirst(atn::Task* parent, const gs::NpcSetPoint* point
       mSecond(0),
       mDebugDisp(0),
       mDebugLog(0),
-      mAfterWarpAction(0),
+      mAfterWarpAction(ACTION_MODE_NORMAL),
       mCameraActive(0),
       mManamia(0) {
     mBoss = 1;
@@ -240,14 +240,15 @@ void EnemyQuarkFirst::LoopExecute() {
         }
     }
     UpdateActionMode();
-    if ((mActionMode >= 6 && mActionMode <= 7) || mActionMode == ACTION_MODE_NORMAL || mActionMode == 10) {
+    if ((mActionMode >= ACTION_MODE_WAIT && mActionMode <= ACTION_MODE_APPROACH) || mActionMode == ACTION_MODE_NORMAL ||
+        mActionMode == ACTION_MODE_WARP) {
         if (mAIData.mTarget != 0) {
             mSightControl.SetTargetNode(&mAIData.mTarget->mModel, "neck", atn::constant::VEC3_ZERO, 0.3f);
         }
     } else {
         mSightControl.ClearTarget(0.3f);
     }
-    if (mCameraActive && mActionMode != 8 && mActionMode != ACTION_MODE_DEAD) {
+    if (mCameraActive && mActionMode != ACTION_MODE_JUMP_ATTACK && mActionMode != ACTION_MODE_DEAD) {
         EndCamera(&GameTask::instance_->mCamera);
     }
     UpdateStatus();
@@ -257,20 +258,20 @@ void EnemyQuarkFirst::LoopExecute() {
 }
 
 int EnemyQuarkFirst::PreDamaged(AttackInfo& info) {
-    if (mActionMode == ACTION_MODE_DEAD || mActionMode == 10 ||
+    if (mActionMode == ACTION_MODE_DEAD || mActionMode == ACTION_MODE_WARP ||
         (mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
         return false;
     }
     int isGuard = 0;
-    if (mStance == 1) {
+    if (mStance == STANCE_FULL_GUARD) {
         if (info.mSkill->mCondition.Check(CharaStatus::COND_GUARD_BREAK)) {
-            mStance = 2;
+            mStance = STANCE_NONE;
             mStanceTimer = 300.0f;
             SkillEffectManager::instance_->Stop(this, mStanceSkill[1]);
             NotifyEvent(mFullGuardBreakNotifyFlag);
             isGuard = 1;
         } else {
-            if (mActionMode != 9) {
+            if (mActionMode != ACTION_MODE_CHANGE_STANCE) {
                 info.mIsGuarded = 1;
                 info.mForce *= 0.01f;
                 isGuard = 1;
@@ -358,17 +359,17 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
     mActionMode = mode;
     mTarget = 0;
     switch (mode) {
-    case 0:
+    case ACTION_MODE_NORMAL:
         mAction.mEnableControlMotion = 1;
         break;
-    case 6:
-        mGuard = mStance == 1;
+    case ACTION_MODE_WAIT:
+        mGuard = mStance == STANCE_FULL_GUARD;
         mModel.mActiveSetNum = 1;
         mModel.mMotionSets[0].mWeight = 1.0f;
         mModel.mMotionSets[0].mSpeed = 1.0f;
         mModel.SetMotion(0, 326, 0.0f, 1, 0, 0.1f, 1);
         break;
-    case 7:
+    case ACTION_MODE_APPROACH:
         mGuard = 0;
         mTarget = mAIData.mTarget;
         mAIData.mPointMove.SetTarget(mTarget, mPosition, 0);
@@ -376,7 +377,7 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
         mAIData.mPointMove.Start();
         mAction.mEnableControlMotion = 1;
         break;
-    case 1:
+    case ACTION_MODE_ATTACK:
         mGuard = 0;
         mHitId = BattleTask::instance_->GetHitId();
         mRestHitNum = 8;
@@ -398,7 +399,7 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
         }
         mHitCount = 0;
         break;
-    case 8: {
+    case ACTION_MODE_JUMP_ATTACK: {
         mGuard = 0;
         mTarget = mAIData.mTarget;
         TurnToTarget(1.0f, 0.0f);
@@ -406,20 +407,20 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
         StartCharge(mJumpAttack, 0, &position);
         break;
     }
-    case 9: {
+    case ACTION_MODE_CHANGE_STANCE: {
         mStance = mNextStance;
         mNextStance = (mNextStance + 1) % 2;
         mStanceTimer = 600.0f;
-        if (mStance == 1) {
+        if (mStance == STANCE_FULL_GUARD) {
             mStanceTimer = 300.0f;
         }
         SkillEffectManager::instance_->Stop(this, mStanceSkill[0]);
         SkillEffectManager::instance_->Stop(this, mStanceSkill[1]);
         Battle::ApplyResult damage;
         Battle::ApplySkillChara(&damage, mStanceSkill[mStance], this, this, 0, Battle::gNullFactor, 0, 0);
-        if (mStance == 0) {
+        if (mStance == STANCE_POWER_HIT) {
             NotifyEvent(mPowerHitActNotifyFlag);
-        } else if (mStance == 1) {
+        } else if (mStance == STANCE_FULL_GUARD) {
             mStatus.ClearCondition(CharaStatus::COND_GUARD_BREAK);
             EndGuardBreak();
             NotifyEvent(mFullGuardActNotifyFlag);
@@ -431,7 +432,7 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
         mModel.SetMotion(0, 371, 0.0f, 0, 0, 0.1f, 1);
         break;
     }
-    case 10:
+    case ACTION_MODE_WARP:
         mTarget = mAIData.mTarget;
         mAIData.mPointMove.SetTarget(mTarget, mPosition, 0);
         mAIData.mPointMove.mGoalDistance = 30.0f;
@@ -439,7 +440,7 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
         mAction.mEnableControlMotion = 1;
         StartWarpEffect();
         break;
-    case 11:
+    case ACTION_MODE_DASH:
         mHitId = BattleTask::instance_->GetHitId();
         mRestHitNum = 8;
         mHitCount = 0;
@@ -457,7 +458,7 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
         mModel.SetMotion(0, 330, 0.0f, 0, 0, 0.1f, 1);
         mModel.SetMotionFrame(0, 0.0f);
         break;
-    case 2:
+    case ACTION_MODE_DEAD:
         SetDead();
         SetControlMode(CONTROL_MODE_AI);
         mModel.mActiveSetNum = 1;
@@ -475,8 +476,9 @@ void EnemyQuarkFirst::UpdateActionMode() {
     mAction.mTimer++;
     mStanceTimer -= atn::RenderConfig::instance_->GetFrameStep();
     if (mStanceTimer <= 0.0f && mCtrlMode == CONTROL_MODE_AI &&
-        ((mActionMode >= 6 && mActionMode <= 7) || mActionMode == ACTION_MODE_NORMAL)) {
-        SetActionMode(9);
+        ((mActionMode >= ACTION_MODE_WAIT && mActionMode <= ACTION_MODE_APPROACH) ||
+         mActionMode == ACTION_MODE_NORMAL)) {
+        SetActionMode(ACTION_MODE_CHANGE_STANCE);
     }
     atn::Vector3 difference;
     if (mAIData.mTarget != 0) {
@@ -485,87 +487,87 @@ void EnemyQuarkFirst::UpdateActionMode() {
     switch (mActionMode) {
     case ACTION_MODE_NORMAL:
         if (CanFight() && mCtrlMode == CONTROL_MODE_AI) {
-            if (mStance == 1) {
-                SetActionMode(6);
+            if (mStance == STANCE_FULL_GUARD) {
+                SetActionMode(ACTION_MODE_WAIT);
             } else if (mStatus.mTension >= 1.0f) {
                 mMoveEnd.Set(0.0f, 0.0f, 0.0f);
-                mAfterWarpAction = 8;
-                SetActionMode(10);
+                mAfterWarpAction = ACTION_MODE_JUMP_ATTACK;
+                SetActionMode(ACTION_MODE_WARP);
             } else {
-                SetActionMode(7);
+                SetActionMode(ACTION_MODE_APPROACH);
             }
         }
         UpdateAction();
         break;
-    case 6:
+    case ACTION_MODE_WAIT:
         if (mAction.mIsEnd) {
-            if (mStance == 1) {
-                SetActionMode(6);
+            if (mStance == STANCE_FULL_GUARD) {
+                SetActionMode(ACTION_MODE_WAIT);
             } else {
-                SetActionMode(7);
+                SetActionMode(ACTION_MODE_APPROACH);
             }
         }
         UpdateAction();
         break;
-    case 7:
+    case ACTION_MODE_APPROACH:
         if (mAIData.mTarget != mTarget) {
-            SetActionMode(7);
+            SetActionMode(ACTION_MODE_APPROACH);
         } else if (mControl.get() == 0) {
             if (mAction.mIsEnd) {
                 if (difference.GetSquareLength() < mAttackDistance * mAttackDistance) {
                     SetActionMode(ACTION_MODE_ATTACK);
                 } else {
-                    SetActionMode(7);
+                    SetActionMode(ACTION_MODE_APPROACH);
                 }
             } else if (mAction.mTimer > mChaseCancelFrame) {
                 mAIData.mPointMove.Stop(0, 0, 0);
                 int random = rand() % 100;
                 if (SetDashPositions()) {
                     if (random < 60) {
-                        SetActionMode(11);
+                        SetActionMode(ACTION_MODE_DASH);
                     } else {
-                        mAfterWarpAction = 7;
-                        SetActionMode(10);
+                        mAfterWarpAction = ACTION_MODE_APPROACH;
+                        SetActionMode(ACTION_MODE_WARP);
                     }
                 } else if (FindWarpPosition()) {
-                    mAfterWarpAction = 7;
-                    SetActionMode(10);
+                    mAfterWarpAction = ACTION_MODE_APPROACH;
+                    SetActionMode(ACTION_MODE_WARP);
                 } else {
-                    SetActionMode(6);
+                    SetActionMode(ACTION_MODE_WAIT);
                 }
             }
         }
         UpdateAction();
         break;
     case ACTION_MODE_ATTACK:
-    case 8:
+    case ACTION_MODE_JUMP_ATTACK:
         if (mAction.mIsEnd) {
             EndWarpEffect();
-            SetActionMode(6);
+            SetActionMode(ACTION_MODE_WAIT);
             SetControlMode(CONTROL_MODE_AI);
         }
         UpdateAction();
         break;
-    case 9:
+    case ACTION_MODE_CHANGE_STANCE:
         if (mAction.mIsEnd) {
-            if (mStance == 1) {
-                SetActionMode(6);
+            if (mStance == STANCE_FULL_GUARD) {
+                SetActionMode(ACTION_MODE_WAIT);
             } else {
-                SetActionMode(7);
+                SetActionMode(ACTION_MODE_APPROACH);
             }
         }
         UpdateAction();
         break;
-    case 10:
+    case ACTION_MODE_WARP:
         if (mAction.mIsEnd) {
             EndWarpEffect();
             SetActionMode(mAfterWarpAction);
         }
         UpdateAction();
         break;
-    case 11:
+    case ACTION_MODE_DASH:
         if (mAction.mIsEnd) {
-            SetActionMode(6);
+            SetActionMode(ACTION_MODE_WAIT);
         }
         UpdateAction();
         break;
@@ -588,12 +590,12 @@ void EnemyQuarkFirst::UpdateAction() {
     float speed = 1.0f;
     if (mCtrlMode == CONTROL_MODE_AI) {
         switch (mActionMode) {
-        case 6:
+        case ACTION_MODE_WAIT:
             if (mAction.mTimer > mWaitFrame) {
                 mAction.mIsEnd = 1;
             }
             break;
-        case 7: {
+        case ACTION_MODE_APPROACH: {
             mAIData.mPointMove.Update();
             if (mAIData.mPointMove.mIsStopped != 0) {
                 mAction.mIsEnd = 1;
@@ -611,10 +613,10 @@ void EnemyQuarkFirst::UpdateAction() {
         case ACTION_MODE_ATTACK:
             mAction.mIsEnd = 1;
             break;
-        case 8:
+        case ACTION_MODE_JUMP_ATTACK:
             mAction.mIsEnd = 1;
             break;
-        case 9:
+        case ACTION_MODE_CHANGE_STANCE:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 mModel.mActiveSetNum = 1;
                 mModel.mMotionSets[0].mWeight = 1.0f;
@@ -628,7 +630,7 @@ void EnemyQuarkFirst::UpdateAction() {
                 EndWarpEffect();
             }
             break;
-        case 10: {
+        case ACTION_MODE_WARP: {
             mAIData.mPointMove.Update();
             if (mAIData.mPointMove.mIsStopped != 0) {
                 mAction.mIsEnd = 1;
@@ -652,7 +654,7 @@ void EnemyQuarkFirst::UpdateAction() {
             }
             break;
         }
-        case 11:
+        case ACTION_MODE_DASH:
             if (mAction.mState == 0) {
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     mAction.mState++;
@@ -772,13 +774,14 @@ void EnemyQuarkFirst::UpdateAction() {
                         mTarget->mModel.SetMotionFrame(0, mModel.GetMotionFrame(0));
                     }
                 }
-                if (BattleTask::instance_->Attack(this, mSkill, mHitId, 0.0f, 30, -1) > 0 && mStance == 0) {
+                if (BattleTask::instance_->Attack(this, mSkill, mHitId, 0.0f, 30, -1) > 0 &&
+                    mStance == STANCE_POWER_HIT) {
                     NotifyEvent(mPowerHitHitNotifyFlag);
                 }
             }
             UpdateProgramControl();
             break;
-        case 8: {
+        case ACTION_MODE_JUMP_ATTACK: {
             GameCamera* camera = &GameTask::Order()->mCamera;
             if (mCtrlMode == CONTROL_MODE_PROGRAM) {
                 if (mCtrlModeSub == CTRL_SUB_CHARGE) {
@@ -855,7 +858,7 @@ void EnemyQuarkFirst::SetMindows(atn::MindowsFolder* folder) {
 
 int EnemyQuarkFirst::GetMagicGuardType(CharaTask* attacker, const db::Skill* skill, const atn::Vector3& position,
                                        const atn::Vector3& direction) const {
-    if (mStance == 1 && !mStatus.IsDefenseDown()) {
+    if (mStance == STANCE_FULL_GUARD && !mStatus.IsDefenseDown()) {
         if (mCtrlMode != CONTROL_MODE_PROGRAM) {
             return 2;
         }
@@ -865,7 +868,8 @@ int EnemyQuarkFirst::GetMagicGuardType(CharaTask* attacker, const db::Skill* ski
 }
 
 int EnemyQuarkFirst::GetOverrideAttackBonus(int kind, const CharaTask* target) const {
-    if (kind == 1 && mStance == 1 && mActionMode != 9 && mActionMode != ACTION_MODE_ATTACK &&
+    if (kind == 1 && mStance == STANCE_FULL_GUARD && mActionMode != ACTION_MODE_CHANGE_STANCE &&
+        mActionMode != ACTION_MODE_ATTACK &&
         !mStatus.IsDefenseDown()) {
         return 3;
     }

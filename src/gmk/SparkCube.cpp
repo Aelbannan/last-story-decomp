@@ -38,7 +38,7 @@ SparkCube::SparkCube(atn::Task* parent, int id, int no)
       mSkillId(0),
       mMatAlpha(),
       mIsHidden(0) {
-    mState = 0;
+    mState = STATE_INIT;
     for (int i = 0; i < 5; i++) {
         mStateChangeFrame[i] = 0.0f;
         mStateChangeFrameRand[i] = 0.0f;
@@ -79,19 +79,19 @@ void SparkCube::Start() {
 }
 
 void SparkCube::LoopExecute() {
-    if (mState == 0) {
+    if (mState == STATE_INIT) {
         Start();
     }
     int nextState = -1;
     mStateFrame += atn::RenderConfig::instance_->GetFrameStep();
     switch (mState) {
-    case 2:
-    case 3:
+    case STATE_CHARGE:
+    case STATE_EXPLODED:
         if (mStateFrame > mStateTime) {
             nextState = mState + 1;
         }
         break;
-    case 4: {
+    case STATE_RETURN: {
         atn::Model* model = SparkCube::GetCurrentModel();
         if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
             nextState = 1;
@@ -110,11 +110,11 @@ void SparkCube::LoopExecute() {
     }
     const atn::Matrix3x4* mtx = mModel.GetNodeMatrix("model01");
     mColli.SetMatrix(mtx != 0 ? *mtx : mModel.mPose.mMtx);
-    if (mState >= 3) {
+    if (mState >= STATE_EXPLODED) {
         for (unsigned int i = 0; i < mMatAlpha.size(); i++) {
             mMatAlpha[i].Update(&mModelSpark);
         }
-        if (mState == 3) {
+        if (mState == STATE_EXPLODED) {
             mIsHidden = mModelSpark.GetMotionFrame(0) > 60.0f;
         } else {
             mIsHidden = mModelSpark.GetMotionFrame(0) < 30.0f;
@@ -126,7 +126,7 @@ void SparkCube::LoopExecute() {
 
 void SparkCube::Draw() {
     if (Config::instance_->mDrawMap != 0) {
-        if (mHasSparkModel != 0 && mState == 3 &&
+        if (mHasSparkModel != 0 && mState == STATE_EXPLODED &&
             mModelSpark.GetMotionFrame(0) >= mModelSpark.GetMotionEndFrame(0)) {
             return;
         }
@@ -203,8 +203,8 @@ int SparkCube::ScriptTrigger(ScriptParam* param) {
     }
     mStateFrame = 0.0f;
     mState = param->mState;
-    if (mState < 0 || mState > 4) {
-        mState = 0;
+    if (mState < STATE_INIT || mState > STATE_RETURN) {
+        mState = STATE_INIT;
     }
     atn::EffectManager::instance_->GroupClear(this, 0, 0);
     mVisible = 0;
@@ -212,7 +212,7 @@ int SparkCube::ScriptTrigger(ScriptParam* param) {
     mModelSpark.SetMotion(0, -1, 0.0f, 1, 0, 0.1f, 1);
 
     switch (mState) {
-    case 1:
+    case STATE_NORMAL:
         if (mEfp[mState].mData != 0) {
             atn::EffectManager::instance_->SetKind(2);
             atn::eff::nbEffGroup(this, 0);
@@ -222,7 +222,7 @@ int SparkCube::ScriptTrigger(ScriptParam* param) {
         mVisible = 1;
         mColli.SetFlags(1);
         break;
-    case 2:
+    case STATE_CHARGE:
         if (mEfp[mState].mData != 0) {
             atn::eff::nbEffGroup(this, 0);
             atn::EffectManager::instance_->PlayEfp(mEfp[mState], &mModel, 1.0f);
@@ -231,7 +231,7 @@ int SparkCube::ScriptTrigger(ScriptParam* param) {
         mVisible = 1;
         mColli.SetFlags(1);
         break;
-    case 3: {
+    case STATE_EXPLODED: {
         if (mEfp[mState].mData != 0) {
             atn::eff::nbEffGroup(0, 0);
             atn::EffectManager::instance_->PlayEfp(mEfp[mState], &mModel, 1.0f);
@@ -254,7 +254,7 @@ int SparkCube::ScriptTrigger(ScriptParam* param) {
         mColli.ClearFlags(1);
         break;
     }
-    case 4: {
+    case STATE_RETURN: {
         if (mEfp[mState].mData != 0) {
             atn::eff::nbEffGroup(this, 0);
             atn::EffectManager::instance_->PlayEfp(mEfp[mState], &mModel, 1.0f);
@@ -301,8 +301,8 @@ int SparkCube::Damaged(GimmickDamageParam* param) {
             }
         }
     }
-    if (mState == 1) {
-        SetGimmickState(2);
+    if (mState == STATE_NORMAL) {
+        SetGimmickState(STATE_CHARGE);
     }
     return mState;
 }
@@ -314,7 +314,7 @@ void SparkCube::SetGimmickState(int state) {
 
 atn::Model* SparkCube::GetCurrentModel() {
     if (mHasSparkModel != 0) {
-        if (mState < 3) {
+        if (mState < STATE_EXPLODED) {
             return &mModel;
         }
         return &mModelSpark;
@@ -323,7 +323,7 @@ atn::Model* SparkCube::GetCurrentModel() {
 }
 
 bool SparkCube::IsActive() {
-    return mState != 3;
+    return mState != STATE_EXPLODED;
 }
 
 const atn::ColliBase* SparkCube::GetDamageColli() const {
@@ -339,7 +339,7 @@ float SparkCube::GetRadius() const {
 }
 
 int SparkCube::IsDamageable() const {
-    return mState == 1;
+    return mState == STATE_NORMAL;
 }
 
 void SparkCube::SetMindows(atn::MindowsFolder* folder) {

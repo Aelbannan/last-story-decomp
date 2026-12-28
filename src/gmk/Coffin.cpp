@@ -78,7 +78,7 @@ Coffin::Coffin(atn::Task* parent, const gs::GimmickPoint* point)
       mOpenTimer(0),
       mCharaKind(0),
       mChara(0) {
-    mState = 0;
+    mState = STATE_INIT;
 }
 
 Coffin::~Coffin() {}
@@ -151,15 +151,15 @@ void Coffin::Start() {
         Update(*GetCurrentModel(), 1);
     }
 
-    ScriptParam param(1);
+    ScriptParam param(STATE_CLOSED);
     ScriptTrigger(&param);
 }
 
 void Coffin::LoopExecute() {
-    if (mState == 0) {
+    if (mState == STATE_INIT) {
         Start();
-    } else if (mState == 2) {
-        ScriptParam param(3);
+    } else if (mState == STATE_OPEN_REQUEST) {
+        ScriptParam param(STATE_OPEN_START);
         ScriptTrigger(&param);
         if (GetCurrentModel() != 0) {
             Update(*GetCurrentModel(), 1);
@@ -173,7 +173,7 @@ void Coffin::LoopExecute() {
     mColli.ClearFlags(1);
     mColliAfter[0].ClearFlags(1);
     mColliAfter[1].ClearFlags(1);
-    if (mState >= 3 && mState <= 6) {
+    if (mState >= STATE_OPEN_START && mState <= STATE_OPENED_RIGHT) {
         mColliAfter[mOpenSide].SetFlags(1);
         mColliAfter[mOpenSide].SetMatrix(mModel.mPose.mMtx);
     } else {
@@ -182,11 +182,11 @@ void Coffin::LoopExecute() {
     }
 
     switch (mState) {
-    case 3: {
+    case STATE_OPEN_START: {
         int flag = GameTask::instance_->GetLocalFlag(3);
         if (--mOpenTimer < 0) {
             GameTask::instance_->SetLocalFlag(3, flag + 1);
-            ScriptParam param(4);
+            ScriptParam param(STATE_OPENING);
             ScriptTrigger(&param);
         }
         if (GetCurrentModel() != 0) {
@@ -194,7 +194,7 @@ void Coffin::LoopExecute() {
         }
         break;
     }
-    case 4: {
+    case STATE_OPENING: {
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }
@@ -223,7 +223,7 @@ void Coffin::LoopExecute() {
             }
             if (done) {
                 ScriptParam param;
-                param.mState = (mOpenSide == 0) ? 5 : 6;
+                param.mState = (mOpenSide == 0) ? 5 : 6;  // STATE_OPENED_LEFT, STATE_OPENED_RIGHT
                 ScriptTrigger(&param);
                 mChara = 0;
             }
@@ -243,7 +243,7 @@ int Coffin::ScriptTrigger(ScriptParam* param) {
     }
 
     switch (param->mState) {
-    case 1:
+    case STATE_CLOSED:
         mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
         mModel.mMotionSets[0].mFrame = 0.0f;
         mModel.mMotionSets[0].mSpeed = 0.0f;
@@ -251,7 +251,7 @@ int Coffin::ScriptTrigger(ScriptParam* param) {
             UpdateMotion(GetCurrentModel());
         }
         break;
-    case 3: {
+    case STATE_OPEN_START: {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         if (player == 0) {
             return 0;
@@ -278,7 +278,7 @@ int Coffin::ScriptTrigger(ScriptParam* param) {
         FindChara();
         break;
     }
-    case 4: {
+    case STATE_OPENING: {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         if (player == 0) {
             return 0;
@@ -312,8 +312,8 @@ int Coffin::ScriptTrigger(ScriptParam* param) {
         mEfpTimer = 40;
         break;
     }
-    case 5:
-        if (mState != 4) {
+    case STATE_OPENED_LEFT:
+        if (mState != STATE_OPENING) {
             mOpenSide = 0;
             mModel.SetMotion(0, 1, 1.0f, 0, 1, 0.1f, 1);
             mModel.mMotionSets[0].mFrame = mModel.GetMotionEndFrame(0);
@@ -323,8 +323,8 @@ int Coffin::ScriptTrigger(ScriptParam* param) {
             }
         }
         break;
-    case 6:
-        if (mState != 4) {
+    case STATE_OPENED_RIGHT:
+        if (mState != STATE_OPENING) {
             mOpenSide = 1;
             mModel.SetMotion(0, 2, 1.0f, 0, 1, 0.1f, 1);
             mModel.mMotionSets[0].mFrame = mModel.GetMotionEndFrame(0);
@@ -346,17 +346,17 @@ void Coffin::SetGimmickState(int state) {
     case 0:
     case 1:
     case 2:
-        param.mState = 1;
+        param.mState = STATE_CLOSED;
         ScriptTrigger(&param);
         break;
     case 3:
     case 4:
     case 5:
-        param.mState = 5;
+        param.mState = STATE_OPENED_LEFT;
         ScriptTrigger(&param);
         break;
     case 6:
-        param.mState = 6;
+        param.mState = STATE_OPENED_RIGHT;
         ScriptTrigger(&param);
         break;
     }

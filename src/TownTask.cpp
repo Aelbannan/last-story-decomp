@@ -63,7 +63,7 @@ bool TownTask::Query() {
     }
     if (MapTask::Query()) {
         for (MapPartsBase* part = mParts; part != 0; part = part->GetNext()) {
-            if (part->GetType() == 4) {
+            if (part->GetType() == MapPartsBase::TYPE_LOCATOR_SET) {
                 static_cast<MapPartsLocatorSet*>(part)->SetScene(atn::RenderManager::instance_->GetMainScene());
             }
         }

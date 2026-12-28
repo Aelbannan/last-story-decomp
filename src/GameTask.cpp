@@ -217,10 +217,10 @@ inline int FindDungeonLevelFlag(const char* name) {
 
 // 0x8036555C, name descriptive. Areas without the user interface of the battles: the towns and some parts of the dungeons.
 static bool HasNoBattleUI(int mapType, int mapId, int mapSubId) {
-    if (mapType == 1) {
+    if (mapType == MapTask::MAP_TYPE_TOWN) {
         return true;
     }
-    if (mapType == 2) {
+    if (mapType == MapTask::MAP_TYPE_DUNGEON) {
         switch (mapId) {
         case 16:
             return mapSubId != 3;
@@ -264,10 +264,10 @@ static bool HasNoBattleUI(int mapType, int mapId, int mapSubId) {
 
 // 0x8036562C, name descriptive. Areas where the NpcManager loads its characters.
 static bool UsesNpcManager(int mapType, int mapId, int mapSubId, int sceneNo) {
-    if (mapType == 1) {
+    if (mapType == MapTask::MAP_TYPE_TOWN) {
         return true;
     }
-    if (mapType == 2) {
+    if (mapType == MapTask::MAP_TYPE_DUNGEON) {
         switch (mapId) {
         case 15:
         case 55:
@@ -313,10 +313,10 @@ static bool UsesNpcManager(int mapType, int mapId, int mapSubId, int sceneNo) {
 
 // Inlined in the constructor; the name is descriptive. The same test as 0x8036823C.
 static bool IsTown(int mapType, int mapId, int mapSubId) {
-    if (mapType == 1) {
+    if (mapType == MapTask::MAP_TYPE_TOWN) {
         return true;
     }
-    if (mapType == 2 && mapId == 68) {
+    if (mapType == MapTask::MAP_TYPE_DUNGEON && mapId == 68) {
         return mapSubId == 1;
     }
     return false;
@@ -346,11 +346,12 @@ atn::Task* GameTask::SetTask(atn::Task* parent, const Option& option) {
 // 0x803658B8
 GameTask::GameTask(atn::Task* parent, const Option& option)
     : atn::Task(parent), mOption(option), mSceneNo(0), mChapter(0), mScene(0), mQueryStep(0), mGamePauseTask(0),
-      mState(STATE_PLAY), mLastState(15), mStateFrame(0), mFadeState(0), mUnk555C(0), mUnk5560(0), mUnk5564(0),
+      mState(STATE_PLAY), mLastState(15), mStateFrame(0), mFadeState(FADE_NONE), mUnk555C(0), mUnk5560(0), mUnk5564(0),
       mUnk5568(0),
       mPlayersFrameBuffer(new (MEMORY_TAG_1, "", "", 0) PlayersFrameBuffer), mReplayBuffer(0), mReplayReady(0), mReplayFrame(0), mUnk55B0(0),
       mReplaySkill(0), mBattleViewButtonTime(0), mUnk55BC(0), mHateArrowMode(2), mBirdViewHateArrowMode(2), mFadeColor(0), mFadeCapture(0),
-      mPlayerStatusSave(new (MEMORY_TAG_1, "", "", 0) PlayerStatusSaveData), mBattleState(1), mFadeCaptureType(-1), mStrategyAiNo(0), mStrategyAiId(0),
+      mPlayerStatusSave(new (MEMORY_TAG_1, "", "", 0) PlayerStatusSaveData), mBattleState(BATTLE_END),
+      mFadeCaptureType(-1), mStrategyAiNo(0), mStrategyAiId(0),
       mUnk5648(0), mPlayerUnlockTime(0), mEventFrame(0), mEventSkipTime(0), mEventDelay(0.0f), mEventSkipRequest(0), mIsChased(0), mUpdateCamera(1),
       mIsArenaReturn(0), mGameOverRequest(0), mUnk5670(0), mChargeEnabled(1), mCampTask(0), mPrevState(STATE_PLAY),
       mOpenMenuRequest(0), mMenuPage(-1),
@@ -383,7 +384,7 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     }
     mGameSaveBackground = GameSaveBackground::SetTask(this);
     if (gManager2 == 0) {
-        if (mOption.mMapType == 2 && mOption.mMapId == 9) {
+        if (mOption.mMapType == MapTask::MAP_TYPE_DUNGEON && mOption.mMapId == 9) {
             mChapter = db::GetChapterTableInSubId(mOption.mMapType, mOption.mMapId, mOption.mMapSubId);
         } else {
             mChapter = db::GetChapterTable(mOption.mMapType, mOption.mMapId);
@@ -394,9 +395,9 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     }
     ReleaseUpgradeItemAll();
     atn::EffectManager::SetTask(parent, 0x240, 0x480, 8, 0x180);
-    atn::EffectManager::instance_->CreateTrails(option.mMapType == 1 ? 0x80 : 0x120);
+    atn::EffectManager::instance_->CreateTrails(option.mMapType == MapTask::MAP_TYPE_TOWN ? 0x80 : 0x120);
     atn::EffectManager::instance_->mInGame = 1;
-    if (option.mMapType != 3 && option.mMapType != 4) {
+    if (option.mMapType != MapTask::MAP_TYPE_MP_COOP && option.mMapType != MapTask::MAP_TYPE_MP_PVP) {
         mGamePauseTask = GamePauseTask::SetTask(parent, this, GetCamera());
     }
     MapManager::SetTask(this);
@@ -645,7 +646,7 @@ bool GameTask::Query() {
             if (UsesNpcManager(mOption.mMapType, mOption.mMapId, mOption.mMapSubId, mSceneNo)) {
                 NpcManager::instance_->CreateNpcs();
             }
-            atn::Font::instance_->LoadNormalFiles(mOption.mMapType == 1);
+            atn::Font::instance_->LoadNormalFiles(mOption.mMapType == MapTask::MAP_TYPE_TOWN);
             if (EnvSeManager::instance_ != 0) {
                 EnvSeManager::instance_->LoadLoadingSe(mOption.mMapType, mOption.mMapId, mOption.mMapSubId,
                             mOption.mPointId, mOption.mSaveData);
@@ -728,7 +729,7 @@ bool GameTask::Query() {
             mFadeColor->mColorEnd = 0;
             mFadeColor->mDepth = 0.0f;
             mFadeColor->mActive = 1;
-            mFadeState = 2;
+            mFadeState = FADE_IN;
             mControlLockTime = 4;
             gSystemProfiler->EndLoad();
             isStarted = 0;
@@ -847,10 +848,10 @@ void GameTask::SetMemberLevels(int correctLevels) {
 
 // 0x8036823C
 bool GameTask::IsTownMap() const {
-    if (mOption.mMapType == 1) {
+    if (mOption.mMapType == MapTask::MAP_TYPE_TOWN) {
         return true;
     }
-    if (mOption.mMapType == 2 && mOption.mMapId == 0x44 && mOption.mMapSubId == 1) {
+    if (mOption.mMapType == MapTask::MAP_TYPE_DUNGEON && mOption.mMapId == 0x44 && mOption.mMapSubId == 1) {
         return true;
     }
     return false;
@@ -1016,7 +1017,7 @@ void GameTask::LoopExecute() {
             PlayerManager::instance_->GetCharaTop()->ResetState();
             SelectMapMotions(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId, mNextSceneInfo.mMapSubId);
             if (mNextSceneInfo.mMapType != mNextSceneInfo.mPrevMapType) {
-                atn::Font::instance_->LoadNormalFiles(mNextSceneInfo.mMapType == 1);
+                atn::Font::instance_->LoadNormalFiles(mNextSceneInfo.mMapType == MapTask::MAP_TYPE_TOWN);
             }
             atn::EffectManager::instance_->StopAll(1);
             atn::EffectManager::instance_->SetTaskPause(1);
@@ -1078,7 +1079,7 @@ void GameTask::LoopExecute() {
             }
             atn::RenderConfig::Order()->SetFrameStep(1.0f);
             atn::RenderConfig::Order()->SetMotionBlurEnabled(0);
-            if (mNextSceneInfo.mMapType == 2 && mNextSceneInfo.mMapId == 9) {
+            if (mNextSceneInfo.mMapType == MapTask::MAP_TYPE_DUNGEON && mNextSceneInfo.mMapId == 9) {
                 mChapter = db::GetChapterTableInSubId(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId,
                                                       mNextSceneInfo.mMapSubId);
             } else {
@@ -1105,12 +1106,14 @@ void GameTask::LoopExecute() {
             if (mNextSceneInfo.mSaveData != 0) {
                 mNextSceneInfo.mSaveData->LoadCommon();
             }
-            atn::EffectManager::instance_->CreateTrails(mNextSceneInfo.mMapType == 1 ? 0x80 : 0x120);
+            atn::EffectManager::instance_->CreateTrails(mNextSceneInfo.mMapType == MapTask::MAP_TYPE_TOWN
+                                                        ? 0x80 : 0x120);
             if (UsesNpcManager(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId, mNextSceneInfo.mMapSubId, mSceneNo) &&
                 (mNextSceneInfo.mSaveData != 0 ||
                  !UsesNpcManager(mNextSceneInfo.mPrevMapType, mNextSceneInfo.mPrevMapId, mNextSceneInfo.mPrevMapSubId, mSceneNo))) {
                 mPreload.Load("preload/change_dg_cache.pk", 0, 0, 1);
-            } else if (mNextSceneInfo.mMapType != 1 && mNextSceneInfo.mPrevMapType == 1) {
+            } else if (mNextSceneInfo.mMapType != MapTask::MAP_TYPE_TOWN &&
+                       mNextSceneInfo.mPrevMapType == MapTask::MAP_TYPE_TOWN) {
                 mPreload.Load("preload/change_dg.pk", 0, 0, 1);
             } else if (!HasNoBattleUI(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId, mNextSceneInfo.mMapSubId) &&
                        HasNoBattleUI(mNextSceneInfo.mPrevMapType, mNextSceneInfo.mPrevMapId, mNextSceneInfo.mPrevMapSubId)) {
@@ -1120,7 +1123,7 @@ void GameTask::LoopExecute() {
             if (player != 0) {
                 int mapType = mNextSceneInfo.mMapType;
                 if (mNextSceneInfo.mMapId == 68 && mNextSceneInfo.mMapSubId == 1) {
-                    mapType = 1;
+                    mapType = MapTask::MAP_TYPE_TOWN;
                 }
                 player->LoadSceneMotions(mapType, mNextSceneInfo.mPrevMapType);
             } else {
@@ -1137,7 +1140,7 @@ void GameTask::LoopExecute() {
             break;
         }
         case 5:
-            if (IsFadeEnd(mFadeCapture) || (mFadeState == 1 && IsFadeEnd(mFadeColor))) {
+            if (IsFadeEnd(mFadeCapture) || (mFadeState == FADE_COLOR && IsFadeEnd(mFadeColor))) {
                 if ((EnvSeManager::instance_ == 0 || !EnvSeManager::instance_->StartLoadingSe()) &&
                     PlayerManager::instance_->GetCharaTop()->IsQueriedTask() &&
                     !PlayerManager::instance_->GetCharaTop()->IsLoadingSceneMotions() && !NpcManager::instance_->IsNpcsLoading()) {
@@ -1262,7 +1265,7 @@ void GameTask::LoopExecute() {
             }
             mCamera.SetMode(mCamera.mMapMode);
             mCamera.mBirdViewWideRange = 0;
-            PlayerManager::instance_->GetCharaTop()->mCharaFlags &= ~0x10;
+            PlayerManager::instance_->GetCharaTop()->mCharaFlags &= ~CharaTask::CHARA_FLAG_CONTROL_LOCK;
             BattleTask::instance_->mDrawHateArrow = mHateArrowMode;
             mNextSceneInfo.mScene = 0;
             mNextSceneInfo.mStep = 0;
@@ -1278,11 +1281,11 @@ void GameTask::LoopExecute() {
             mFadeCapture->mStart = 2;
             mFadeCapture->mColorStart = 0xFF000000;
             mFadeCapture->mColorEnd = 0;
-            if (mFadeState == 1) {
+            if (mFadeState == FADE_COLOR) {
                 StartFadeIn(30, 2, 0.00001f);
             }
             mControlLockTime = 4;
-            mBattleState = 1;
+            mBattleState = BATTLE_END;
             SetGlobalFlag(12, mUnk5670, 0);
             mIsUnsaved = 1;
             if (mIsArenaReturn != 0 && TownTask::instance_ != 0 && mScene != 0 && mSceneNo >= 600000) {
@@ -1366,7 +1369,8 @@ void GameTask::LoopExecute() {
                     }
                 }
             } else if (IsFadeOver(mTrialFade)) {
-                if (mScene->GetMap()->mType != 3 && mScene->GetMap()->mType != 4) {
+                if (mScene->GetMap()->mType != MapTask::MAP_TYPE_MP_COOP &&
+                    mScene->GetMap()->mType != MapTask::MAP_TYPE_MP_PVP) {
                     mFadeCapture->mLayer = 18;
                     mFadeCapture->Capture();
                     mGameOverRequest = 1;
@@ -1409,11 +1413,11 @@ void GameTask::LoopExecute() {
     switch (mState) {
     case STATE_CAMP_MENU:
         if (mFadeColor->mActive == 0) {
-            mFadeState = 0;
+            mFadeState = FADE_NONE;
         }
         break;
     case STATE_SELECT_MEMBER:
-        if (mSelectMember->mState == 1) {
+        if (mSelectMember->mState == SelectMember::STATE_CLOSE) {
             int isDecided = mSelectMember->IsDecided();
             ResumeGame();
             if (mSelectFlagType == 1) {
@@ -1428,7 +1432,7 @@ void GameTask::LoopExecute() {
         }
         break;
     case STATE_PLAY:
-        if (GameUI::instance_->mNewMapType == 1 && Config::instance_->mKeyInput.Press(0) != 0) {
+        if (GameUI::instance_->mNewMapType == GameUI::NEW_MAP_SHOW && Config::instance_->mKeyInput.Press(0) != 0) {
             if (!mTutorialTaskQueue.empty()) {
                 StartTutorial(mTutorialTaskQueue.front());
                 mTutorialTaskQueue.pop_front();
@@ -1436,7 +1440,7 @@ void GameTask::LoopExecute() {
             GameUI::instance_->HideNewMap();
             break;
         }
-        if (GameUI::instance_->mNewMapType != 1 && !mTutorialTaskQueue.empty()) {
+        if (GameUI::instance_->mNewMapType != GameUI::NEW_MAP_SHOW && !mTutorialTaskQueue.empty()) {
             mTutorialTaskQueue.clear();
         }
         PlayerManager::instance_->GetCharaTop()->UpdateAimTarget();
@@ -1466,7 +1470,7 @@ void GameTask::LoopExecute() {
             mReplayBuffer->RecordFrame();
         }
         if (mFadeColor->mActive == 0) {
-            mFadeState = 0;
+            mFadeState = FADE_NONE;
         }
         if (mCamera.mMode == GameCamera::MODE_CONTROL) {
             UpdateCeiling();
@@ -1544,15 +1548,16 @@ void GameTask::LoopExecute() {
             UpdateCeiling();
         }
         SetConfig* config = SetConfig::instance_;
-        if (Event::Manager::s_Instance->mSequence != 0 && Event::Manager::s_Instance->mSequence->mState == 10) {
+        if (Event::Manager::s_Instance->mSequence != 0 &&
+            Event::Manager::s_Instance->mSequence->mState == Event::Sequence::STATE_PLAYING) {
             mEventFrame++;
         }
         if ((mEventFrame > 90 || config->mEventUI.mEventSkipType == 2) && Event::Manager::s_Instance->mSequence != 0 &&
             (Config::instance_->mIsDemo == 0 || Event::Manager::s_Instance->mSequence->mId != 413)) {
             const Event::Cut* cut = Event::Manager::s_Instance->mSequence->GetCurrentCut();
             switch (cut->mSkip) {
-            case 1:
-            case 2:
+            case Event::Cut::SKIP_NEXT:
+            case Event::Cut::SKIP_ALL:
                 if (mEventSkipTime > 0) {
                     mEventSkipTime--;
                     gMenuCommonTask->AddButtonHint(7, atn::Vector3(atn::constant::VEC3_ZERO), 0);
@@ -1563,7 +1568,7 @@ void GameTask::LoopExecute() {
                     mEventSkipTime = 120;
                 }
                 break;
-            case 3: {
+            case Event::Cut::SKIP_FAST: {
                 atn::Keyboard* keyboard = atn::Keyboard::instance_;
                 if (mEventSkipRequest != 0 || Config::instance_->mKeyInput.Press(39) != 0) {
                     Event::Manager::s_Instance->AddCommand(0, 0);
@@ -1587,7 +1592,7 @@ void GameTask::LoopExecute() {
         if (Event::Manager::s_Instance != 0) {
             if (Event::Manager::s_Instance->mFixEventDelay != 0 && atn::RenderConfig::Order()->mFps15 == 0 &&
                 Event::Manager::s_Instance->mSequence != 0 &&
-                Event::Manager::s_Instance->mSequence->mState == 10) {
+                Event::Manager::s_Instance->mSequence->mState == Event::Sequence::STATE_PLAYING) {
                 if (mEventTimeStarted == 0) {
                     mEventTimeStarted = 1;
                     mEventTime = OS_TICKS_TO_MSEC(OSGetTime());
@@ -1635,7 +1640,7 @@ void GameTask::LoopExecute() {
     case STATE_WARP:
         mCamera.Update();
         if (mFadeColor->mActive == 0) {
-            mFadeState = 0;
+            mFadeState = FADE_NONE;
         }
         break;
     case STATE_TUTORIAL:
@@ -1669,12 +1674,14 @@ void GameTask::LoopExecute() {
     }
     if (mPlayerUnlockTime > 0 && --mPlayerUnlockTime <= 0 && PlayerManager::instance_ != 0 &&
         PlayerManager::instance_->GetCharaTop() != 0) {
-        PlayerManager::instance_->GetCharaTop()->mCharaFlags &= ~0x10;
+        PlayerManager::instance_->GetCharaTop()->mCharaFlags &= ~CharaTask::CHARA_FLAG_CONTROL_LOCK;
     }
     if (PlayerManager::instance_ != 0) {
         int num = 0;
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-            if (!player->IsFreezeTask() && (player->mCharaFlags & 0x2000) != 0x2000 && player->mParam->mJob == 2) {
+            if (!player->IsFreezeTask() &&
+                (player->mCharaFlags & CharaTask::CHARA_FLAG_UNTARGETABLE) != CharaTask::CHARA_FLAG_UNTARGETABLE &&
+                player->mParam->mJob == CharaParam::JOB_MAGIC) {
                 num++;
             }
         }
@@ -1865,7 +1872,7 @@ void GameTask::Draw() {
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     if (mState == STATE_PLAY && mCamera.mMode != GameCamera::MODE_BIRD_VIEW &&
         mCamera.mMode != GameCamera::MODE_CHANT) {
-        if ((player->mMainArms != 0 && player->mMainArms->mCategory == 1) ||
+        if ((player->mMainArms != 0 && player->mMainArms->mCategory == ArmsParam::CATEGORY_CROSSBOW) ||
             (player->mCrouch && (player->GetCharaId() == 700022 || player->GetCharaId() == 700023))) {
             gCrossbowMenuTask->MeltTask();
         }
@@ -2000,7 +2007,8 @@ void GameTask::StartScene(int pointId) {
     mCamera.StartRollBack(1, 1, -1.0f);
 
     MapTask* map = mScene->GetMap();
-    if (map->mType == 2 || map->mType == 3 || map->mType == 4) {
+    if (map->mType == MapTask::MAP_TYPE_DUNGEON || map->mType == MapTask::MAP_TYPE_MP_COOP ||
+        map->mType == MapTask::MAP_TYPE_MP_PVP) {
         for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
             if ((enemy->mPointFlags & 0x40) != 0x40) {
                 enemy->ChangeArms(0, 0, 0);
@@ -2011,7 +2019,7 @@ void GameTask::StartScene(int pointId) {
                 player->ChangeArms(0, 0, 0);
             }
         }
-        if (map->mType == 2 && mReplayBuffer == 0 && map->mId == 9) {
+        if (map->mType == MapTask::MAP_TYPE_DUNGEON && mReplayBuffer == 0 && map->mId == 9) {
             mReplayBuffer = new (MEMORY_TAG_1, "", "", 0) ReplayBuffer;
             atn::EffectManager::instance_->mCallback = mReplayBuffer;
         }
@@ -2022,9 +2030,10 @@ void GameTask::StartScene(int pointId) {
         mGamePauseTask->mPlayer = player;
     }
     if (EnvSeManager::instance_ != 0) {
-        if (EnvSeManager::instance_->mState != 5) {
+        if (EnvSeManager::instance_->mState != EnvSeManager::STATE_RUNNING) {
             MapTask* current = mScene->GetMap();
-            if (current != 0 && current->mType == 2 && current->mId == 0x29 && current->mSubId == 13 &&
+            if (current != 0 && current->mType == MapTask::MAP_TYPE_DUNGEON && current->mId == 0x29 &&
+                current->mSubId == 13 &&
                 pointId == 100) {
                 EnvSeManager::instance_->mMusicWaitFrame = 3;
             }
@@ -2032,7 +2041,7 @@ void GameTask::StartScene(int pointId) {
         }
         EnvSeManager::instance_->StopLoadingSe();
     }
-    if (map->mType == 2 && map->mId == 0x28 && map->mSubId == 4) {
+    if (map->mType == MapTask::MAP_TYPE_DUNGEON && map->mId == 0x28 && map->mSubId == 4) {
         mGlobalFlag[921] = 1;
     }
 }
@@ -2065,10 +2074,10 @@ void GameTask::UpdateCamera() {
     }
     UpdateSpecialAttackCamera();
 
-    if (Config::instance_->mKeyInput.Press(8) != 0 && GameUI::instance_->mNewMapType == 2) {
+    if (Config::instance_->mKeyInput.Press(8) != 0 && GameUI::instance_->mNewMapType == GameUI::NEW_MAP_FLASH) {
         GameUI::instance_->HideNewMap();
         SetGlobalFlag(172, 0, 0);
-        BattleCharaTask::NextActionCommand command(5);
+        BattleCharaTask::NextActionCommand command(BattleCharaTask::NextActionCommand::COMMAND_ATTRACT_HATE);
         command.mDelay = 3;
         if (PlayerManager::instance_ != 0) {
             PlayerTask* head = PlayerManager::instance_->GetCharaTop();
@@ -2370,7 +2379,8 @@ int GameTask::UseFrontObject(const atn::Vector3& position, const atn::Vector3& d
     }
     if (length > (open ? 0.1f : 0.7f) && !chara->mInWater) {
         for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
-            if ((gimmick->mKind == 30 || gimmick->mKind == 31) && !gimmick->IsFreezeTask() && gimmick->IsActive()) {
+            if ((gimmick->mKind == GimmickCommon::KIND_LEMON || gimmick->mKind == GimmickCommon::KIND_BANANA) &&
+                !gimmick->IsFreezeTask() && gimmick->IsActive()) {
                 atn::Vector3 difference = gimmick->mPosition - chara->mPosition;
                 float distance = difference.GetSquareLength();
                 difference.Normalize();
@@ -2737,7 +2747,7 @@ void GameTask::PauseGame(int state) {
             }
             break;
         case 2:
-            PlayerManager::instance_->GetCharaTop()->mCharaFlags |= 0x10;
+            PlayerManager::instance_->GetCharaTop()->mCharaFlags |= CharaTask::CHARA_FLAG_CONTROL_LOCK;
             break;
     }
     if (TownTask::instance_ != 0 && TownTask::instance_->mMiniMap != 0) {
@@ -2816,7 +2826,7 @@ void GameTask::ResumeGame() {
             }
             break;
         case 2:
-            PlayerManager::instance_->GetCharaTop()->mCharaFlags &= ~0x10;
+            PlayerManager::instance_->GetCharaTop()->mCharaFlags &= ~CharaTask::CHARA_FLAG_CONTROL_LOCK;
             break;
     }
 
@@ -2916,7 +2926,7 @@ void GameTask::ChangeMap(int mapType, int mapId, int mapSubId, int pointId, int 
     }
     mNextSceneInfo.mUnk24 = arg5;
     mNextSceneInfo.mStep = 1;
-    if (mFadeState == 1) {
+    if (mFadeState == FADE_COLOR) {
         mFadeColor->mDepth = -100.1f;
     }
     mFadeCapture->mTime = 0;
@@ -3002,7 +3012,7 @@ void GameTask::ChangeMap(int mapType, int mapId, int mapSubId, int pointId, int 
         GameVoice::instance_->StopAll(60, 0);
         GameVoice::instance_->CancelVoices(0, 0);
     }
-    if (GameUI::instance_ != 0 && GameUI::instance_->mTownState != 0) {
+    if (GameUI::instance_ != 0 && GameUI::instance_->mTownState != GameUI::TOWN_CLOSED) {
         GameUI::instance_->ReleaseTownPictures();
     }
     if (mTutorialPopup != 0 && mTutorialPopup->mId == 142) {
@@ -3024,17 +3034,18 @@ void GameTask::ChangeMap(int mapType, int mapId, int mapSubId, int pointId, int 
         switch (oldMapId) {
             case 0x21:
             case 0x3F:
-                if (mOption.mMapType == 2 && (mOption.mMapId == 0x21 || mOption.mMapId == 0x3F)) {
+                if (mOption.mMapType == MapTask::MAP_TYPE_DUNGEON &&
+                    (mOption.mMapId == 0x21 || mOption.mMapId == 0x3F)) {
                     stop = 0;
                 }
                 break;
             case 0x22:
-                if (mOption.mMapType == 2 && mOption.mMapId == 0x22) {
+                if (mOption.mMapType == MapTask::MAP_TYPE_DUNGEON && mOption.mMapId == 0x22) {
                     stop = 0;
                 }
                 break;
             case 0x28:
-                if (mOption.mMapType == 2 && mOption.mMapId == 0x28) {
+                if (mOption.mMapType == MapTask::MAP_TYPE_DUNGEON && mOption.mMapId == 0x28) {
                     stop = 0;
                 }
                 break;
@@ -3347,7 +3358,7 @@ void GameTask::SetLocalFlag(int index, int value) {
 
 // 0x80370B78
 void GameTask::StartFadeColor(int color, int duration, int start, float depth) {
-    mFadeState = 1;
+    mFadeState = FADE_COLOR;
     mFadeColor->mTime = 1;
     mFadeColor->mColorStart = color & 0xFFFFFF;
     mFadeColor->mColorEnd = color;
@@ -3362,7 +3373,7 @@ void GameTask::StartFadeColor(int color, int duration, int start, float depth) {
 void GameTask::StartFadeIn(int duration, int start, float depth) {
     unsigned int colorStart = GetFadeColor()->mColorEnd;
     unsigned int colorEnd = colorStart & 0xFFFFFF;
-    mFadeState = 2;
+    mFadeState = FADE_IN;
     GetFadeColor()->mTime = 1;
     GetFadeColor()->mColorStart = colorStart;
     GetFadeColor()->mColorEnd = colorEnd;
@@ -3383,7 +3394,7 @@ bool GameTask::IsFadeFinished() const {
 
 // 0x80370C6C
 void GameTask::RequestGameOver() {
-    if (mScene->GetMap()->mType == 3 || mScene->GetMap()->mType == 4) {
+    if (mScene->GetMap()->mType == MapTask::MAP_TYPE_MP_COOP || mScene->GetMap()->mType == MapTask::MAP_TYPE_MP_PVP) {
         return;
     }
     mFadeCapture->mLayer = 18;
@@ -3399,7 +3410,7 @@ void GameTask::StartGameOver() {
     if (TownTask::instance_ != 0 && TownTask::instance_->mMiniMap != 0) {
         TownTask::instance_->mMiniMap->FreezeTask();
     }
-    if (GameVoice::instance_ != 0 && mBattleState == 0 && PlayerManager::instance_ != 0) {
+    if (GameVoice::instance_ != 0 && mBattleState == BATTLE_RUNNING && PlayerManager::instance_ != 0) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         if (player != 0 && db::GetPlayerTypeFromCharaId(player->mCharaId) == 0 && player->IsDead()) {
             GameVoice::instance_->PlayBattleVoice(0, 38, 0, 1.0f, 10.0f);
@@ -3502,7 +3513,7 @@ void GameTask::ChangeMapAfterArena() {
     if (GetCurrentMap() != 0) {
         int mapType = GetCurrentMap()->mType;
         int mapId = GetCurrentMap()->mId;
-        if (mapType == 2 && (mapId == 22 || mapId == 20)) {
+        if (mapType == MapTask::MAP_TYPE_DUNGEON && (mapId == 22 || mapId == 20)) {
             id = 312;
             arena = true;
         }
@@ -3783,7 +3794,7 @@ void GameTask::EndLevelUpView() {
         Inventory::instance_->mLearnResult.mPlayer = 0;
         Inventory::instance_->mLearnedSkill = 0;
     }
-    if (GameUI::instance_->mNewMapType == 1 && mGlobalFlag[207] != 0) {
+    if (GameUI::instance_->mNewMapType == GameUI::NEW_MAP_SHOW && mGlobalFlag[207] != 0) {
         mCamera.Update();
         if (!mTutorialTaskQueue.empty()) {
             StartTutorial(mTutorialTaskQueue.front());
@@ -4263,11 +4274,11 @@ void GameTask::StartBirdView(int pointId) {
     }
     mCamera.SetBirdViewTarget(position, angle, 1);
     mCamera.mBirdViewWideRange = 0;
-    if (GetCurrentMap() != 0 && GetCurrentMap()->mType == 2 && GetCurrentMap()->mId == 11 &&
+    if (GetCurrentMap() != 0 && GetCurrentMap()->mType == MapTask::MAP_TYPE_DUNGEON && GetCurrentMap()->mId == 11 &&
         GetCurrentMap()->mSubId == 2 && pointId == 6003) {
         mCamera.mBirdViewWideRange = 1;
     }
-    player->mCharaFlags |= 0x10;
+    player->mCharaFlags |= CharaTask::CHARA_FLAG_CONTROL_LOCK;
     BattleTask::instance_->mDrawHateArrow = mBirdViewHateArrowMode;
     if (GameSoundControl::instance_ != 0) {
         GameSoundControl::instance_->StartBirdViewBgm();
@@ -4279,7 +4290,7 @@ void GameTask::StartBirdView(int pointId) {
 void GameTask::EndBirdView(int notifySound) {
     mCamera.SetMode(mCamera.mMapMode);
     mCamera.mBirdViewWideRange = 0;
-    PlayerManager::instance_->GetCharaTop()->mCharaFlags &= ~0x10;
+    PlayerManager::instance_->GetCharaTop()->mCharaFlags &= ~CharaTask::CHARA_FLAG_CONTROL_LOCK;
     BattleTask::instance_->mDrawHateArrow = mHateArrowMode;
     if (notifySound != 0 && GameSoundControl::instance_ != 0) {
         GameSoundControl::instance_->fn_803CDB64();
@@ -4287,7 +4298,7 @@ void GameTask::EndBirdView(int notifySound) {
 }
 // 0x80374964
 void GameTask::SetBattleState(int state) {
-    if ((mBattleState == 0 && state == 0) || (mBattleState != 0 && state != 0)) {
+    if ((mBattleState == BATTLE_RUNNING && state == 0) || (mBattleState != BATTLE_RUNNING && state != 0)) {
         return;
     }
     mBattleState = state;
@@ -4315,7 +4326,7 @@ void GameTask::SetBattleState(int state) {
     if (BattleTask::instance_ != 0) {
         BattleTask::instance_->EndBattlePower();
     }
-    if (mBattleState == 1 || mBattleState == 3) {
+    if (mBattleState == BATTLE_END || mBattleState == BATTLE_END_LEVEL_UP) {
         BattleResult::instance_->Open(0);
         if (GameSoundControl::instance_ != 0) {
             GameSoundControl::instance_->StartBattleEndBgm();
@@ -4324,7 +4335,7 @@ void GameTask::SetBattleState(int state) {
     if (gTacView != 0) {
         gTacView->EndBattle();
     }
-    if (mBattleState != 2) {
+    if (mBattleState != BATTLE_END_QUIET) {
         AddSkillTutorials();
     }
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
@@ -4333,7 +4344,7 @@ void GameTask::SetBattleState(int state) {
             player->mControl->StopSound();
         }
     }
-    if (mBattleState == 3) {
+    if (mBattleState == BATTLE_END_LEVEL_UP) {
         StartLevelUpView();
     } else {
         Inventory::instance_->ClearMemberExps();
@@ -4460,7 +4471,7 @@ void GameTask::SetGlobalFlagOnce(int index) {
 
 // 0x80375184
 bool GameTask::IsBattle() const {
-    return mBattleState == 0;
+    return mBattleState == BATTLE_RUNNING;
 }
 
 // 0x80375194
@@ -4531,7 +4542,7 @@ bool GameTask::IsRevisitedDungeon() {
         int mapNo = GetCurrentMap()->GetMapId();
         int subNo = GetCurrentMap()->GetMapSubId();
         if (CanRevisitDungeon(mapType, mapNo, subNo)) {
-            if (mapType == 2 && mapNo == 9) {
+            if (mapType == MapTask::MAP_TYPE_DUNGEON && mapNo == 9) {
                 return false;
             }
             return true;
@@ -4616,7 +4627,7 @@ bool GameTask::fn_80376150() const {
     if (mScene == 0 || mScene->GetMap() == 0) {
         return false;
     }
-    return mGlobalFlag[4] == 0 && mScene->GetMap()->mType != 1;
+    return mGlobalFlag[4] == 0 && mScene->GetMap()->mType != MapTask::MAP_TYPE_TOWN;
 }
 
 // 0x80376194

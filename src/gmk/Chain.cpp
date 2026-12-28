@@ -43,7 +43,7 @@ Chain::Chain(atn::Task* parent, const gs::GimmickPoint* point)
       mModelNodes(0),
       mGravity(0.97999996f) {  // not 0.98f, the expression is unknown
     mState = 0;
-    mLoadState = 1;
+    mLoadState = LOAD_STATE_FILE;
     mPosition = point->mPosition;
     mRotation = atn::Vector3(0.0f, point->mRotationY, 0.0f);
     mScale = atn::Vector3(1.0f, 1.0f, 1.0f);

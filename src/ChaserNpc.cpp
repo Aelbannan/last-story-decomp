@@ -31,7 +31,7 @@ inline float ChaserNpc::GetPlayerDistance() const {
 
 ChaserNpc::ChaserNpc(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId),
-      mState(0),
+      mState(STATE_NONE),
       mPointIndex(-1),
       mSpeed(1.0f),
       mRunFrame(0),
@@ -52,10 +52,10 @@ ChaserNpc::~ChaserNpc() {
 void ChaserNpc::LoopExecute() {
     mMoveSpeed = 1.0f;
     if (mCtrlMode == CONTROL_MODE_PROGRAM) {
-        if (mState != 0 && mState != 4 && mCatchRestFrame == 0 &&
+        if (mState != STATE_NONE && mState != STATE_CAUGHT && mCatchRestFrame == 0 &&
             PlayerManager::instance_->GetCharaTop()->mCtrlModeSub != CTRL_SUB_CHASE_HOLD &&
             GetPlayerDistance() < Config::instance_->mChaseNpc.mCatchDistance) {
-            SetState(4);
+            SetState(STATE_CAUGHT);
         } else {
             ControlAction();
             Update();
@@ -72,32 +72,32 @@ void ChaserNpc::Draw() {
 
 void ChaserNpc::UpdateState() {
     mAIData.mTarget = 0;
-    mAIData.mPick.mFirstState = 0;
+    mAIData.mPick.mFirstState = PickData::STATE_NONE;
     mCatchRestFrame = MAX(0, mCatchRestFrame - 1);
     switch (mState) {
-    case 0:
+    case STATE_NONE:
         ControlAction();
         break;
-    case 1:
+    case STATE_WAIT:
         if (GetPlayerDistance() < Config::instance_->mChaseNpc.mCatchDistance && mCatchRestFrame == 0 &&
             PlayerManager::instance_->GetCharaTop()->mCtrlModeSub != CTRL_SUB_CHASE_HOLD) {
-            SetState(4);
+            SetState(STATE_CAUGHT);
         } else {
             mSpeed = 1.0f;
             mRunFrame = MAX(0, mRunFrame - 1);
         }
         break;
-    case 3:
+    case STATE_RUN:
         UpdateRun();
         break;
-    case 2:
+    case STATE_WALK:
         UpdateWalk();
         break;
-    case 4:
+    case STATE_CAUGHT:
         mCatchRestFrame = Config::instance_->mChaseNpc.mCatchRest;
-        SetState(3);
+        SetState(STATE_RUN);
         break;
-    case 5:
+    case STATE_STOP:
         mRunFrame = 0;
         break;
     }
@@ -127,7 +127,7 @@ void ChaserNpc::UpdateState() {
 }
 
 void ChaserNpc::Start() {
-    SetState(1);
+    SetState(STATE_WAIT);
     PlayerManager::instance_->GetCharaTop()->SetBaseMotion(3, 31);
     PlayerManager::instance_->GetCharaTop()->SetBaseMotion(2, 25);
     SetBaseMotion(3, 31);
@@ -135,16 +135,16 @@ void ChaserNpc::Start() {
 }
 
 void ChaserNpc::Move() {
-    SetState(3);
+    SetState(STATE_RUN);
 }
 
 void ChaserNpc::UpdateRun() {
-    mAIData.mPick.mFirstState = 1;
+    mAIData.mPick.mFirstState = PickData::STATE_FOUND;
     float distance = GetPlayerDistance();
     const Config* config = Config::instance_;
     if (distance < config->mChaseNpc.mCatchDistance && mCatchRestFrame == 0 &&
         PlayerManager::instance_->GetCharaTop()->mCtrlModeSub != CTRL_SUB_CHASE_HOLD) {
-        SetState(4);
+        SetState(STATE_CAUGHT);
         return;
     }
     mRunFrame++;
@@ -152,7 +152,7 @@ void ChaserNpc::UpdateRun() {
         gColliList->FindSegmentHit(0, mPosition, PlayerManager::instance_->GetCharaTop()->mPosition, 0x80000000, 0,
                                      0)) {
         if (++mLostFrame > config->mChaseNpc.mRunToWalkFrames) {
-            SetState(2);
+            SetState(STATE_WALK);
             return;
         }
     } else {
@@ -171,7 +171,7 @@ void ChaserNpc::UpdateRun() {
     mSpeed *= 1.32f;
     if (mAIData.mPointMove.mIsStopped != 0) {
         if (distance > config->mChaseNpc.mRunStopDistance) {
-            SetState(1);
+            SetState(STATE_WAIT);
             return;
         }
         ChooseNextPoint();
@@ -185,15 +185,15 @@ void ChaserNpc::UpdateWalk() {
     float distance = GetPlayerDistance();
     if (distance < config->mChaseNpc.mCatchDistance && mCatchRestFrame == 0 &&
         PlayerManager::instance_->GetCharaTop()->mCtrlModeSub != CTRL_SUB_CHASE_HOLD) {
-        SetState(4);
+        SetState(STATE_CAUGHT);
         return;
     }
     if (mAIData.mPointMove.mIsStopped != 0) {
-        SetState(1);
+        SetState(STATE_WAIT);
         return;
     }
     if (distance < (CheckPlayer() ? config->mChaseNpc.mSeeRunDistance : config->mChaseNpc.mMinRunDistance)) {
-        SetState(3);
+        SetState(STATE_RUN);
         return;
     }
     MoveOnPath();
@@ -201,13 +201,13 @@ void ChaserNpc::UpdateWalk() {
 
 void ChaserNpc::SetState(int state) {
     switch (mState) {
-    case 1:
+    case STATE_WAIT:
         ChooseNextPoint();
         break;
-    case 3:
+    case STATE_RUN:
         mLostFrame = 0;
         break;
-    case 4:
+    case STATE_CAUGHT:
         ChooseNextPoint();
         break;
     }
@@ -218,7 +218,7 @@ void ChaserNpc::SetState(int state) {
         PlayerManager::instance_->GetCharaTop()->SetBaseMotion(2, 25);
         SetBaseMotion(3, 31);
         SetBaseMotion(2, 25);
-        if (mState == 2 || mState == 0) {
+        if (mState == STATE_WALK || mState == STATE_NONE) {
             ChooseNextPoint();
         }
         break;

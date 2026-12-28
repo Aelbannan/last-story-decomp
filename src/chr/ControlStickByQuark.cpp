@@ -19,6 +19,7 @@
 #include "MemoryTag.h"
 #include "PopupTask.h"
 #include "BattleEffSe.h"
+#include "SpecialEnemyBase.h"
 #include "atn/ColliBase.h"
 #include "atn/EffectManager.h"
 #include "atn/MatrixUtil.h"
@@ -78,7 +79,9 @@ int ControlStickByQuark::Execute() {
             }
         }
     }
-    if (quark->GetActionMode() == 14 || quark->GetActionMode() == 15 || quark->GetActionMode() == 16) {
+    if (quark->GetActionMode() == EnemyQuarkStand::ACTION_MODE_FALL ||
+        quark->GetActionMode() == EnemyQuarkStand::ACTION_MODE_DOWN ||
+        quark->GetActionMode() == EnemyQuarkStand::ACTION_MODE_BATTLE_END) {
         result = 1;
     }
     if (mOwner->GetAttachMatrix() != 0) {
@@ -278,7 +281,7 @@ ControlThrustForKraken::ControlThrustForKraken(CharaTask* owner, Em302Kraken* ta
     : ControlBase(owner) {
     mOwner->StoreActionMode(CharaTask::ACTION_MODE_NORMAL);
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_THRUST_FOR_KRAKEN);
-    if (target->mIdTable->mSpecialType == 30) {
+    if (target->mIdTable->mSpecialType == SpecialEnemyBase::TYPE_EM302) {
         atn::EffectManager::instance_->PlayEfp(target->mBd004Efp, &mOwner->mMainArms->mModel, 1.0f);
     }
     mStartPosition = position;
@@ -841,7 +844,7 @@ int ControlMatHoldDamage::Execute() {
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
         Battle::ApplyResult result;
         result.mAmount = 10000;
-        result.mKind = 1;
+        result.mKind = Battle::ApplyResult::KIND_HIT;
         atn::Vector3 position(mOwner->mPosition);
         position += atn::Vector3(0.0f, 15.0f, 0.0f);
         BattleTask::instance_->PopupDamage(result, position, 0, mOwner, 0, 0);
@@ -898,7 +901,7 @@ int ControlThrown::Execute() {
                     gmk::Cannonball* ball = mOwner->mCannonball;
                     mOwner->ReleaseCannonball();
                     gmk::ScriptParam param;
-                    param.mState = 6;
+                    param.mState = gmk::Cannonball::STATE_SHOT;
                     param.mPosition = mTargetPosition;
                     param.mChara = 0;
                     param.mUnk04 = 1;

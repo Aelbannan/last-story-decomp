@@ -50,7 +50,7 @@ Cannonball::Cannonball(atn::Task* parent, const gs::GimmickPoint* point)
       mDropItem(0),
       mUserPlayerId(0xFF),
       mPendingMessage(-1) {
-    mState = 0;
+    mState = STATE_INIT;
     mHelpAction = 6;
     if (point->mGimmickId % 1000 == 1) {
         mHelpGimmickAction = 19;
@@ -68,7 +68,7 @@ Cannonball::Cannonball(atn::Task* parent, const gs::GimmickPoint* point)
 
 bool Cannonball::Query() {
     if (CheckCommonState() == 0 && !mEfpExplode.IsLoading() && !mEfpCarry.IsLoading() && IsChildTaskAllQueried()) {
-        mState = 1;
+        mState = STATE_SET;
         if (mDropItem != 0) {
             mDropItem->SetTaskPause(0);
             mDropItem->FreezeTask();
@@ -128,7 +128,7 @@ void Cannonball::ParseFileAfterLoad() {
 }
 
 void Cannonball::Start() {
-    ScriptParam param(1);
+    ScriptParam param(STATE_SET);
     ScriptTrigger(&param);
 }
 
@@ -143,14 +143,14 @@ void Cannonball::LoopExecute() {
         case GameTask::STATE_MP_RESULT:
         case GameTask::STATE_MP_RESULT_LATE:
             if (GetVisible() != 0) {
-                ScriptParam param(8);
+                ScriptParam param(STATE_EXPLODED);
                 ScriptTrigger(&param);
                 mTimer = 0;
             }
             return;
         }
     }
-    if (mState == 8 && mVisible == 0 && mDropItem == 0) {
+    if (mState == STATE_EXPLODED && mVisible == 0 && mDropItem == 0) {
         mTimer--;
         if (MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->IsHost() == 0) {
             mTimer = mTimer > 2 ? mTimer : 2;
@@ -163,10 +163,10 @@ void Cannonball::LoopExecute() {
         }
     }
     switch (mState) {
-    case 5:
-    case 6:
-    case 2:
-        if (mExplodeTime > 0 || mState == 6) {
+    case STATE_THROWN:
+    case STATE_SHOT:
+    case STATE_CARRIED:
+        if (mExplodeTime > 0 || mState == STATE_SHOT) {
             mTimer--;
         } else {
             mTimer = 999;
@@ -178,16 +178,16 @@ void Cannonball::LoopExecute() {
         }
         if (GameTask::Order() != 0 && GameTask::Order()->GetCurrentMap() != 0 &&
             GameTask::Order()->GetCurrentMap()->GetMapId() == 11 &&
-            GameTask::Order()->GetCurrentMap()->GetMapSubId() == 3 && mState == 2 && mTimer <= 180) {
+            GameTask::Order()->GetCurrentMap()->GetMapSubId() == 3 && mState == STATE_CARRIED && mTimer <= 180) {
             mTimer = 180;
         }
         if (mCarrier != 0 && mCarrier->GetRemote() != 0) {
             mTimer = mTimer > 2 ? mTimer : 2;
         }
         if (mTimer <= 0) {
-            if (mState == 2) {
+            if (mState == STATE_CARRIED) {
                 Explode(mPosition, PlayerManager::Order()->GetLeader(), 1);
-            } else if (mState == 6) {
+            } else if (mState == STATE_SHOT) {
                 Explode(mPosition, PlayerManager::Order()->GetLeader(), 1);
             } else {
                 Explode(mPosition, PlayerManager::Order()->GetLeader(), 0);
@@ -203,18 +203,18 @@ void Cannonball::LoopExecute() {
         mModel.SetMatrix(mtx);
         mPosition = mModel.GetMatrix().GetTranslation();
     } else {
-        if (mState == 3) {
+        if (mState == STATE_DROPPED) {
             mFallSpeed += Config::Order()->GetGravity();
             mPosition.y += mFallSpeed;
             atn::Vector3 start(mPosition);
             start.y += 10.0f;
             atn::Vector3 hit;
             if (atn::ColliList::GetInstance()->FindSegmentHitPosition(&hit, start, mPosition, 0x80000020, 0, 0) != 0) {
-                mState = 4;
+                mState = STATE_ON_GROUND;
                 SetUserPlayerId(0xFF);
                 mPosition = hit;
             }
-        } else if (mState == 5) {
+        } else if (mState == STATE_THROWN) {
             atn::Vector3 prevPos(mPosition);
             mVelocity.y += Config::Order()->GetGravity();
             prevPos -= mVelocity;
@@ -248,13 +248,13 @@ void Cannonball::LoopExecute() {
             mIgnoreColli = 0;
             mRotation = atn::GetRotationFromDirection(mVelocity.GetNormalize());
             mRotation.x += 1.5707964f;
-        } else if (mState == 6) {
+        } else if (mState == STATE_SHOT) {
             atn::Vector3 prevPos(mPosition);
             mPosition += mVelocity;
             mVelocity.y += Config::Order()->GetGravity() * 1.5f;
             mRotation = atn::GetRotationFromDirection(mVelocity.GetNormalize());
             mRotation.x += 1.5707964f;
-        } else if (mState == 7) {
+        } else if (mState == STATE_MINE) {
             if (MP::Manager2::Instance() == 0 || MP::Manager2::IsHostInstance()) {
                 for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0;
                      player = player->GetNext()) {
@@ -304,16 +304,16 @@ int Cannonball::ScriptTrigger(ScriptParam* param) {
     if (param == 0) {
         return 0;
     }
-    if (param->mIsRemote == 1 && param->mState == 5 && param->mState == mState) {
+    if (param->mIsRemote == 1 && param->mState == STATE_THROWN && param->mState == mState) {
         return 0;
     }
-    if (MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->IsHost() == 0 && param->mState == 1) {
+    if (MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->IsHost() == 0 && param->mState == STATE_SET) {
         mVisible = 1;
     }
     mState = param->mState;
     mCarrier = param->mChara;
     switch (mState) {
-    case 1:
+    case STATE_SET:
         mVisible = 1;
         mCarrier = 0;
         mPosition = mPoint->mPosition;
@@ -329,7 +329,7 @@ int Cannonball::ScriptTrigger(ScriptParam* param) {
             EventHookList::GetInstance()->SetEnabled(1);
         }
         break;
-    case 2: {
+    case STATE_CARRIED: {
         bool isMap11_3 = false;
         if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0 &&
             GameTask::instance_->GetCurrentMap()->GetMapId() == 11 &&
@@ -355,7 +355,7 @@ int Cannonball::ScriptTrigger(ScriptParam* param) {
         mIgnoreColli = mCarrier != 0 ? &mCarrier->mColliCapsule : 0;
         break;
     }
-    case 3:
+    case STATE_DROPPED:
         mCarrier = 0;
         if (param->mIsRemote == 1) {
             if (param->mChara != 0) {
@@ -371,7 +371,7 @@ int Cannonball::ScriptTrigger(ScriptParam* param) {
         mRotation.z = 0.0f;
         mUserPlayerId = 0xFF;
         break;
-    case 5: {
+    case STATE_THROWN: {
         mCarrier = 0;
         mThrowTarget = param->mPosition;
         atn::Vector3 dir = mThrowTarget - mPosition;
@@ -393,7 +393,7 @@ int Cannonball::ScriptTrigger(ScriptParam* param) {
         }
         break;
     }
-    case 6: {
+    case STATE_SHOT: {
         mCarrier = 0;
         mTimer = param->mUnk04;
         mThrowTarget = param->mPosition;
@@ -403,13 +403,13 @@ int Cannonball::ScriptTrigger(ScriptParam* param) {
         atn::SE::Play(sSeNames[2], mPosition, 1.0f, 0, -1);
         break;
     }
-    case 7:
+    case STATE_MINE:
         mPosition = param->mPosition;
         mHitEnabled = 1;
         mUserPlayerId = 0xFF;
         mTimerSound.Stop(10, 0);
         break;
-    case 8:
+    case STATE_EXPLODED:
         mVisible = 0;
         mTimer = mResetParam;
         atn::EffectManager::instance_->GroupClear(this, 0, 0);
@@ -417,7 +417,7 @@ int Cannonball::ScriptTrigger(ScriptParam* param) {
         break;
     }
     mFallSpeed = 0.0f;
-    if (param->mIsRemote != 1 && mState == 3) {
+    if (param->mIsRemote != 1 && mState == STATE_DROPPED) {
         param->mPosition = mPosition;
     }
     EventHookList::GetInstance()->Call(11, this, param);
@@ -469,10 +469,10 @@ void Cannonball::Explode(const atn::Vector3& pos, CharaTask* attacker, int ignor
                 BattleTask::instance_->mDisableSP = 0;
             }
         }
-        ScriptParam param(8);
+        ScriptParam param(STATE_EXPLODED);
         ScriptTrigger(&param);
     } else {
-        ScriptParam param(3);
+        ScriptParam param(STATE_DROPPED);
         ScriptTrigger(&param);
     }
     mRotation.x = 0.0f;
@@ -494,7 +494,7 @@ void Cannonball::TriggerExplosion(const atn::Vector3& pos) {
     if (mExplodeSkill > 0) {
         ScriptParam param;
         param.mChara = mCarrier;
-        param.mState = 7;
+        param.mState = STATE_MINE;
         param.mPosition = pos - mVelocity.GetNormalize() * 1.5f;
         ScriptTrigger(&param);
     }
@@ -503,7 +503,7 @@ void Cannonball::TriggerExplosion(const atn::Vector3& pos) {
 
 bool Cannonball::CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int isDisabled) {
     if (IsActive() && isDisabled == 0) {
-        if (mState == 1 || mState == 7 || mState == 4) {
+        if (mState == STATE_SET || mState == STATE_MINE || mState == STATE_ON_GROUND) {
             atn::Vector3 diff = mPosition - position;
             if (diff.GetSquareLength() > 625.0f) {
                 return false;
@@ -517,7 +517,7 @@ bool Cannonball::CanOperate(const atn::Vector3& position, const atn::Vector3& di
 void Cannonball::SetGimmickState(int state) {
     ScriptParam param(state);
     if (state != 1 && state != 8) {
-        param.mState = 1;
+        param.mState = STATE_SET;
     }
     ScriptTrigger(&param);
 }

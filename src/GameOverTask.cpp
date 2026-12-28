@@ -48,7 +48,8 @@ GameOverTask* GameOverTask::SetTask(atn::Task* parent, int menuKind) {
 }
 
 GameOverTask::GameOverTask(atn::Task* parent, int menuKind)
-    : atn::Task(parent), mDemoEndLayout(0), mLoadTask(0), mIsReadingHeaders(0), mMenuKind(menuKind), mState(0), mCursor(0),
+    : atn::Task(parent), mDemoEndLayout(0), mLoadTask(0), mIsReadingHeaders(0), mMenuKind(menuKind), mState(STATE_LOGO),
+      mCursor(0),
       mCamera(atn::Camera::CAM_TYPE_0, atn::Camera::CAM_PROJECTION_0), mFrame(0), mFade(0) {
     mLayout = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_gameover.d2a", 0);
     mLayout->SetTaskPause(1);
@@ -149,11 +150,11 @@ void GameOverTask::SetState(int state) {
     mPreviousState = mState;
     mState = state;
     switch (mState) {
-    case 1:
+    case STATE_MENU:
         mLayout->SetTimerStep(0.0f);
         mLayout->SetTimer(30.0f);
         break;
-    case 2:
+    case STATE_LOAD_MENU:
         if (MenuLoadTask::instance_ == 0) {
             MenuLoadTask::SetTask(this, mLoadTask, 0);
         }
@@ -206,7 +207,7 @@ void GameOverTask::LoopExecute() {
     }
 
     bool fadeOut = false;
-    if (mState == 0) {
+    if (mState == STATE_LOGO) {
         if (mFrame > config->mGameOver.mLogoFadeStart) {
             if (mDemoEndLayout != 0) {
                 mDemoEndLayout->Melt();
@@ -221,14 +222,14 @@ void GameOverTask::LoopExecute() {
                 if (mLayout->IsFinished()) {
                     if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4) ||
                         atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-                        SetState(1);
+                        SetState(STATE_MENU);
                     }
                 }
             }
         }
         mCursorLayout->GetVars().SetVariablePos("cursor_pos", -1000.0f, 0);
         mCursorLayout->GetVars().SetVariablePos("cursor_pos", -1000.0f, 1);
-    } else if (mState == 1) {
+    } else if (mState == STATE_MENU) {
         mLayout->Melt();
         mCursorLayout->Melt();
         if (atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_26) ||
@@ -254,12 +255,12 @@ void GameOverTask::LoopExecute() {
                     } else {
                         mLoadTask->StartLoad(0);
                     }
-                    mState = 3;
+                    mState = STATE_LOADING;
                 }
                 PlaySystemSe(1);
                 return;
             } else if (mItems[mCursor] == 1) {
-                SetState(2);
+                SetState(STATE_LOAD_MENU);
                 PlaySystemSe(1);
                 return;
             } else {
@@ -267,20 +268,20 @@ void GameOverTask::LoopExecute() {
                 fadeOut = true;
             }
         }
-    } else if (mState == 2) {
+    } else if (mState == STATE_LOAD_MENU) {
         if (MenuLoadTask::instance_ != 0) {
             if (MenuLoadTask::instance_->mState == CampSaveLoad::STATE_CLOSE) {
                 MenuLoadTask::instance_->DeleteTask();
-                SetState(1);
+                SetState(STATE_MENU);
             } else if (MenuLoadTask::instance_->mState == CampSaveLoad::STATE_LOADED) {
                 fadeOut = true;
             }
         }
-    } else if (mState == 3) {
+    } else if (mState == STATE_LOADING) {
         bool loadFailed = false;
         if (mIsReadingHeaders != 0) {
             if (mLoadTask->UpdateReadHeaders() == 0) {
-                if (mLoadTask->mReadState == 7) {
+                if (mLoadTask->mReadState == GameSaveLoadCommon::READ_ERROR) {
                     loadFailed = true;
                 } else {
                     mIsReadingHeaders = 0;
@@ -309,19 +310,19 @@ void GameOverTask::LoopExecute() {
             GameLoadTask* load = mLoadTask;
             if (load != 0) {
                 load->mHasHeaders = 0;
-                load->mReadState = 0;
+                load->mReadState = GameSaveLoadCommon::READ_NONE;
             }
             MakeItems();
             gMenuCommonTask->Show();
             gMenuCommonTask->SetWarningMessage(gGameTextList->GetText(283));
-            SetState(4);
+            SetState(STATE_LOAD_ERROR);
             PlaySystemSe(11);
         }
-    } else if (mState == 4) {
+    } else if (mState == STATE_LOAD_ERROR) {
         if (gMenuCommonTask->mIsInfo6Open == 0) {
             gMenuCommonTask->HideWithoutCursor();
             gMenuCommonTask->Hide();
-            SetState(1);
+            SetState(STATE_MENU);
             PlaySystemSe(1);
         }
     }
@@ -397,7 +398,7 @@ void GameOverTask::LoopExecute() {
 }
 
 void GameOverTask::Draw() {
-    if (mState == 1) {
+    if (mState == STATE_MENU) {
         mLayout->GetVars().SetVariableFloat("selectOn", 1.0f);
     } else {
         mLayout->GetVars().SetVariableFloat("selectOn", 0.0f);

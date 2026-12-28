@@ -273,7 +273,7 @@ void NewCampPartsTop::ExecutePage() {
         if (table[mInfoCursor] == 0) {
             if (mIsReadingHeaders != 0) {
                 if (mLoadTask->UpdateReadHeaders() == 0) {
-                    if (mLoadTask->mReadState == 7) {
+                    if (mLoadTask->mReadState == GameSaveLoadCommon::READ_ERROR) {
                         mIsReadingHeaders = 0;
                         isError = 1;
                     } else {
@@ -327,7 +327,7 @@ void NewCampPartsTop::ExecutePage() {
             GameLoadTask* load = mLoadTask;
             if (load != 0) {
                 load->mHasHeaders = 0;
-                load->mReadState = 0;
+                load->mReadState = GameSaveLoadCommon::READ_NONE;
             }
             gMenuCommonTask->SetWarningMessage(gGameTextList->GetText(283));
             mState = 6;

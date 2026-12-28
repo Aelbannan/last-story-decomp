@@ -17,12 +17,38 @@ struct SkillEffect;
 // tail padding of CharaTask), sizeof 0x14B0; the first member of a derived class is at +0x14AC.
 class BattleCharaTask : public CharaTask {
 public:
+    // Values of mTargetMode. Names descriptive, from BattleTask and MP::Manager2. 2 is not used.
+    enum {
+        TARGET_MODE_NONE = 0,    // the character sets mTarget itself
+        TARGET_MODE_AUTO = 1,    // BattleTask chooses mTarget
+        TARGET_MODE_NETWORK = 3
+    };
     // Name from LastWorld_tools.rso (the undefined symbols of its battle_chara_task functions). sizeof 0x1C.
     struct NextActionCommand {
+        // Values of mCommand and mNextCommand. Names descriptive, from what LoopExecute does. 3 and 4 have no code.
+        enum {
+            COMMAND_NONE = 0,
+            COMMAND_BACK_STEP = 1,
+            COMMAND_MOTION = 2,
+            COMMAND_3 = 3,
+            COMMAND_4 = 4,
+            COMMAND_ATTRACT_HATE = 5,
+            COMMAND_CHARGE_ATTACK = 6,
+            COMMAND_SKILL_EFFECT = 7,
+            COMMAND_PROVOKE = 8,
+            COMMAND_FOLLOW_PLAYER = 9,
+            COMMAND_SEIREN_ATTACK = 10,
+            COMMAND_FINISH_MAGIC = 11,
+            COMMAND_PICK_STATE = 12,     // PickData::SetState with mUnk18
+            COMMAND_CALL = 13,           // only Em005DoppelGanger
+            COMMAND_SWAP_PLACE = 14      // only Em005DoppelGanger
+        };
         NextActionCommand(int command = 0)  // with a command at 0x80252D6C and 0x802541A4
-            : mCommand(command), mNextCommand(0), mDelay(0), mTime(150), mPosition(0.0f, 0.0f, 0.0f), mArgument(0) {}
+            : mCommand(command), mNextCommand(COMMAND_NONE), mDelay(0), mTime(150), mPosition(0.0f, 0.0f, 0.0f),
+              mArgument(0) {}
         NextActionCommand(int command, int state)  // inlined in 0x8011CD84
-            : mCommand(command), mNextCommand(0), mDelay(0), mTime(150), mPosition(0.0f, 0.0f, 0.0f), mArgument(state) {}
+            : mCommand(command), mNextCommand(COMMAND_NONE), mDelay(0), mTime(150), mPosition(0.0f, 0.0f, 0.0f),
+              mArgument(state) {}
 
         short mCommand;       // +0x00, command, 0 to 14
         short mNextCommand;   // +0x02, command that follows

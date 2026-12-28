@@ -13,6 +13,12 @@ namespace gmk {
 // The same is true for the functions, apart from those that the RSO names.
 class OpenBoard : public GimmickCommon {
 public:
+    // Values of mState. Names descriptive, from LoopExecute and ScriptTrigger.
+    enum {
+        STATE_INIT = 0,    // LoopExecute calls Start
+        STATE_ACTIVE = 1,
+        STATE_STOPPED = 2
+    };
     // Linear interpolator (0x8042B60C, 0x8042B898, 0x8042BBA4), same layout as SongManager::Interpolator.
     // The name is descriptive.
     template <typename T>
@@ -106,7 +112,7 @@ public:
           mOpenDistance(50.0f),
           mOpenFrame(0.0f),
           mUnk57C(0.0f) {
-        mState = 0;
+        mState = STATE_INIT;
     }
     virtual ~OpenBoard();
     virtual bool Query();

@@ -93,6 +93,13 @@ struct HidePointConnectCenter : public HidePointConnect {
 
 // Edge or door that a character can use, section "InteractionPoint". sizeof 0x30.
 struct InteractionPoint : public BaseLocation {
+    // Values of mKind. Names descriptive, from the control that GameScene::StartInteraction and the commands of the
+    // scripts start there.
+    enum {
+        KIND_DUCK_UNDER_A = 0, KIND_DUCK_UNDER_B = 1, KIND_ALLEY_WAY = 2, KIND_CONSTRICT = 3, KIND_BUMP_HEAD = 4,
+        KIND_CLIFFHANG = 5, KIND_FALL_DEAD = 6, KIND_STEP_ON = 7, KIND_THROUGH_ROPE = 8, KIND_DUCK_JOIST = 9,
+        KIND_LADDER = 10, KIND_CLIMB_DECK = 11, KIND_CRAWLING = 12, KIND_DIVE_INTO_WATER = 13
+    };
     int mNumber;                // +0x10, number in the file
     int mKind;                  // +0x14
     int mCliffhangKind;         // +0x18

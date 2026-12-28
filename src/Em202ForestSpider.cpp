@@ -355,7 +355,7 @@ void Em202ForestSpider::UpdateTarget() {
         case ACTION_MODE_THREAD:
         case ACTION_MODE_PULL:
         case ACTION_MODE_SWALLOW:
-            mTargetMode = 0;
+            mTargetMode = TARGET_MODE_NONE;
             mTarget = mThreadTarget;
             break;
         case ACTION_MODE_MOVE_THREAD:
@@ -1166,7 +1166,7 @@ void Em202ForestSpider::UpdateThreads() {
                 // Gimmicks of kind 1 that the thread touches change their state.
                 for (GimmickCommon* gimmick = GimmickManager::Order()->GetHead(); gimmick != 0;
                      gimmick = gimmick->GetNext()) {
-                    if (gimmick->GetKind() == 1) {
+                    if (gimmick->GetKind() == GimmickCommon::KIND_FRAGILE_OBJECT) {
                         atn::Vector3 a(start);
                         a.y = 0.0f;
                         atn::Vector3 b(end);

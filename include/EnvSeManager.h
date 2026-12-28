@@ -122,6 +122,16 @@ struct EnvSeMusic {
 // The names of the members are descriptive, unless a comment says something else.
 class EnvSeManager : public atn::Task {
 public:
+    // Values of mState. Names descriptive, from what each value does.
+    enum {
+        STATE_NONE = 0, STATE_FADED_OUT = 1, STATE_LOADING_FILE = 2, STATE_LOADING_TASKS = 3, STATE_READY = 4,
+        STATE_RUNNING = 5
+    };
+    // Values of mMusicState. Names descriptive, from what each value does.
+    enum {
+        MUSIC_NONE = 0, MUSIC_REQUESTED = 1, MUSIC_LOADING = 2, MUSIC_FADE_OUT = 3, MUSIC_FADE_IN = 4,
+        MUSIC_CROSS_FADE = 5, MUSIC_DONE = 6
+    };
     // Element of mSounds, sizeof 0x5C (0x8035FCB4). The name is in the RSO; that it names this type is inferred.
     struct EnvSe {
         EnvSe() : mTask(0), mParam(EnvSeParam::ENV_SE_TYPE_NONE) {}
@@ -183,10 +193,10 @@ public:
         ChangeVolume(mNormalVolume, frame);
     }
     int IsVolumeReduced() const { return mIsVolumeReduced; }  // inlined in 0x805A380C, the name is descriptive
-    bool IsMusicIdle() const { return mMusicState == 0; }  // inlined in 0x8035EA2C
+    bool IsMusicIdle() const { return mMusicState == MUSIC_NONE; }  // inlined in 0x8035EA2C
     bool IsMusicChanging() const {
         bool changing = false;
-        if (mMusicState == 1 || mMusicState == 2) {
+        if (mMusicState == MUSIC_REQUESTED || mMusicState == MUSIC_LOADING) {
             changing = true;
         }
         return changing;

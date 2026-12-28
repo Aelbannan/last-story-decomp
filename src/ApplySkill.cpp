@@ -623,7 +623,7 @@ int ApplySkill(Battle::ApplyResult* result, const db::SkillBase* skill, CharaSta
 // 0x80040B44
 int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* target,
                    unsigned int flags, const Battle::ApplyFactor* option) {
-    result->mKind = 0;
+    result->mKind = Battle::ApplyResult::KIND_NONE;
     result->mAmount = 0;
     result->mUnk08 = 0;
     result->mDefeated = 0;
@@ -704,10 +704,10 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
         }
         result->mAmount = -amount;
         result->mLevelChange = 0;
-        result->mKind = 1;
+        result->mKind = Battle::ApplyResult::KIND_HIT;
     } else if (skill->mType == db::Skill::TYPE_SUPPORT) {
         result->mAmount = 0;
-        result->mKind = 1;
+        result->mKind = Battle::ApplyResult::KIND_HIT;
     } else if (skill->mType == db::Skill::TYPE_ATTACK || skill->mType == db::Skill::TYPE_MAGIC) {
         int level = 0;
         if (skill->mEffect.mLifeOrLevelNum != 0) {
@@ -766,20 +766,20 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
             effect = 0;
         }
         if (effect <= -2) {
-            result->mKind = 5;
+            result->mKind = Battle::ApplyResult::KIND_STRONGLY_RESISTED;
             if (GameTask::instance_ != 0) {
                 GameTask::instance_->SetGlobalFlagOnce(0x15B);
             }
         } else if (effect <= -1) {
-            result->mKind = 4;
+            result->mKind = Battle::ApplyResult::KIND_RESISTED;
         } else if (effect >= 1) {
-            result->mKind = 1;
+            result->mKind = Battle::ApplyResult::KIND_HIT;
             if (attacker->mOwner != 0 && attacker->mOwner->mType == CharaTask::TYPE_PLAYER &&
                 GameTask::instance_ != 0) {
                 GameTask::instance_->SetGlobalFlagOnce(0x15A);
             }
         } else {
-            result->mKind = 1;
+            result->mKind = Battle::ApplyResult::KIND_HIT;
         }
         unsigned int resistance = target->mImmuneCondition | target->mSkillImmuneCondition;
         if ((condition & CharaStatus::COND_GUARD_BREAK) == CharaStatus::COND_GUARD_BREAK &&
@@ -788,7 +788,7 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
         }
     } else if (IsAreaMagic(skill)) {
         result->mAmount = 0;
-        result->mKind = 1;
+        result->mKind = Battle::ApplyResult::KIND_HIT;
     }
     if (!down && target->CheckCondition(CharaStatus::COND_DEAD)) {
         result->mDefeated = 1;

@@ -65,17 +65,17 @@ bool MapLift::Query() {
         int unitNum = 0;
         for (MapPartsBase* part = map->mParts; part != 0; part = part->GetNext()) {
             switch (part->GetType()) {
-            case 0:
+            case MapPartsBase::TYPE_MODEL:
                 if (IsTargetLocator(static_cast<MapPartsModel*>(part)->GetModel().GetName())) {
                     unitNum++;
                 }
                 break;
-            case 4:
+            case MapPartsBase::TYPE_LOCATOR_SET:
                 if (IsTargetLocator(static_cast<MapPartsLocatorSet*>(part)->GetName())) {
                     unitNum += static_cast<MapPartsLocatorSet*>(part)->GetBuildingNum();
                 }
                 break;
-            case 5:
+            case MapPartsBase::TYPE_GIMMICK_LOC:
                 if (IsTargetLocator(static_cast<MapPartsGimmickLoc*>(part)->GetFile().GetName())) {
                     unitNum++;
                     for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
@@ -93,7 +93,7 @@ bool MapLift::Query() {
         unitNum = 0;
         for (MapPartsBase* part = map->mParts; part != 0; part = part->GetNext()) {
             switch (part->GetType()) {
-            case 0: {
+            case MapPartsBase::TYPE_MODEL: {
                 MapPartsModel* modelPart = static_cast<MapPartsModel*>(part);
                 if (IsTargetLocator(modelPart->GetModel().GetName())) {
                     atn::Model* model = &modelPart->GetModel();
@@ -105,7 +105,7 @@ bool MapLift::Query() {
                 }
                 break;
             }
-            case 4: {
+            case MapPartsBase::TYPE_LOCATOR_SET: {
                 MapPartsLocatorSet* set = static_cast<MapPartsLocatorSet*>(part);
                 if (IsTargetLocator(set->GetName())) {
                     for (int i = 0; i < set->GetBuildingNum(); i++) {
@@ -119,7 +119,7 @@ bool MapLift::Query() {
                 }
                 break;
             }
-            case 5:
+            case MapPartsBase::TYPE_GIMMICK_LOC:
                 if (IsTargetLocator(static_cast<MapPartsGimmickLoc*>(part)->GetFile().GetName())) {
                     Unit& locUnit = mUnits[unitNum];
                     locUnit.mType = 3;

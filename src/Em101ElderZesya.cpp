@@ -50,7 +50,7 @@ inline void Em101ElderZesya::EndCamera(GameCamera* camera) {
 
 inline void Em101ElderZesya::StartWarp() {
     ResetAction();
-    mActionMode = 12;
+    mActionMode = ACTION_MODE_WARP;
     SetControlMode(CONTROL_MODE_ACTION);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -62,7 +62,7 @@ inline void Em101ElderZesya::StartWarp() {
 
 inline void Em101ElderZesya::StartBarrier() {
     ResetAction();
-    mActionMode = 14;
+    mActionMode = ACTION_MODE_BARRIER;
     SetControlMode(CONTROL_MODE_ACTION);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -72,7 +72,7 @@ inline void Em101ElderZesya::StartBarrier() {
 
 inline void Em101ElderZesya::StartChant() {
     ResetAction();
-    mActionMode = 10;
+    mActionMode = ACTION_MODE_CHANT;
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_CHANT;
     mSkill = mThunder;
@@ -271,7 +271,7 @@ void Em101ElderZesya::LoopExecute() {
         mStopTimer--;
         if (mStopTimer <= 0) {
             GameTask::instance_->SetLocalFlag(101, 1);
-            mActionMode = 6;
+            mActionMode = ACTION_MODE_WAIT;
             mActionTimer = 0;
             ClearChant();
             mColliCapsule.SetFlags(1);
@@ -384,7 +384,7 @@ void Em101ElderZesya::LoopExecute() {
         if (mActionStopped > 0) {
             mActionStopped = 0;
             ClearChant();
-            mActionMode = 6;
+            mActionMode = ACTION_MODE_WAIT;
             mBossActPhase = 2;
             mActionTimer = mWaitFrame;
             mLittle->RestartAction();
@@ -408,12 +408,12 @@ void Em101ElderZesya::LoopExecute() {
             SetControlMode(CONTROL_MODE_ACTION);
         }
         switch (mActionMode) {
-            case 7:
-            case 8:
-            case 15:
+            case ACTION_MODE_LIGHT_SWORD:
+            case ACTION_MODE_LIGHT_SWORD_8:
+            case ACTION_MODE_LIGHT_SWORD_15:
                 UpdateLightSword();
                 break;
-            case 10: {
+            case ACTION_MODE_CHANT: {
                 mSkill = mThunder;
                 mChantTime = mSkill->mCastTime;
                 mChantFrame += 1.0f;
@@ -426,7 +426,7 @@ void Em101ElderZesya::LoopExecute() {
                     mSkillTarget = mAIData.mTarget;
                     mSkillPlace.mTarget = mAIData.mTarget->mPosition;
                     ResetAction();
-                    mActionMode = 11;
+                    mActionMode = ACTION_MODE_THUNDER;
                     SetControlMode(CONTROL_MODE_ACTION);
                     mModel.mActiveSetNum = 1;
                     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -436,24 +436,24 @@ void Em101ElderZesya::LoopExecute() {
                 }
                 break;
             }
-            case 11:
+            case ACTION_MODE_THUNDER:
                 UpdateThunder();
                 break;
-            case 12:
+            case ACTION_MODE_WARP:
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     AppearAtNextPoint();
                 }
                 break;
-            case 13:
+            case ACTION_MODE_APPEAR:
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                    mActionMode = 6;
+                    mActionMode = ACTION_MODE_WAIT;
                     mActionTimer = 0;
                 }
                 break;
-            case 9:
+            case ACTION_MODE_HIGH_JUMP_ATTACK:
                 UpdateHighJumpAttack();
                 break;
-            case 14:
+            case ACTION_MODE_BARRIER:
                 if (mModel.GetMotionFrame(0) < 25.0f) {
                     mCameraRequest = 1;
                     mCameraTarget = mPosition;
@@ -463,11 +463,11 @@ void Em101ElderZesya::LoopExecute() {
                     mBarrierAppearing = 1;
                     mBarrierTimer = 0;
                 } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                    mActionMode = 6;
+                    mActionMode = ACTION_MODE_WAIT;
                     mActionTimer = 0;
                 }
                 break;
-            case 16:
+            case ACTION_MODE_CONTROL:
                 if (mAIData.mTarget != 0) {
                     ControlAction();
                 }
@@ -580,7 +580,7 @@ void Em101ElderZesya::UpdateDamageSphere() {
 }
 
 inline void Em101ElderZesya::StartHighJump() {
-    mActionMode = 9;
+    mActionMode = ACTION_MODE_HIGH_JUMP_ATTACK;
     ResetAction();
     wchar_t text[256];
     memset(text, 0, sizeof(text));
@@ -686,7 +686,7 @@ void Em101ElderZesya::UpdateLightSword() {
         }
         break;
     default:
-        mActionMode = 6;
+        mActionMode = ACTION_MODE_WAIT;
         mActionTimer = 0;
         break;
     }
@@ -698,7 +698,7 @@ void Em101ElderZesya::UpdateThunder() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         atn::EffectManager::instance_->GroupClear(this, 1000, 1);
         mChantFrame = 0.0f;
-        mActionMode = 6;
+        mActionMode = ACTION_MODE_WAIT;
         mActionTimer = 0;
         SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlMagicEnd(this));
     } else if (fabsf(mModel.GetMotionFrame(0) - 12.0f) < FLT_EPSILON) {
@@ -745,7 +745,7 @@ void Em101ElderZesya::UpdateHighJumpAttack() {
             EndCamera(camera);
         }
         mGoNextChantPoint = 1;
-        mActionMode = 6;
+        mActionMode = ACTION_MODE_WAIT;
         mActionTimer = 0;
     }
     ControlAction();
@@ -753,7 +753,7 @@ void Em101ElderZesya::UpdateHighJumpAttack() {
 
 void Em101ElderZesya::AppearAtNextPoint() {
     ResetAction();
-    mActionMode = 13;
+    mActionMode = ACTION_MODE_APPEAR;
     SetControlMode(CONTROL_MODE_ACTION);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -772,9 +772,10 @@ void Em101ElderZesya::AppearAtNextPoint() {
 }
 
 void Em101ElderZesya::Damaged(AttackInfo& info, int unused) {
-    if (mActionMode == 12 || mActionMode == 13 || mActionMode == 9) {
+    if (mActionMode == ACTION_MODE_WARP || mActionMode == ACTION_MODE_APPEAR ||
+        mActionMode == ACTION_MODE_HIGH_JUMP_ATTACK) {
         info.mForce *= 0.0f;
-        info.mResult.mKind = 3;
+        info.mResult.mKind = Battle::ApplyResult::KIND_BLOCKED;
         info.mIsPopupShown = 0;
         info.mEffectKind = AttackInfo::EFFECT_KIND_AVOIDED;
         info.mHitEffectType = info.mSkill->mHitEffectType;
@@ -786,7 +787,7 @@ void Em101ElderZesya::Damaged(AttackInfo& info, int unused) {
         if (barrier.mState == 0) {
             if (info.mKind == AttackInfo::KIND_ATTACK) {
                 info.mAttacker->StartGuarded(1);
-                info.mResult.mKind = 4;
+                info.mResult.mKind = Battle::ApplyResult::KIND_RESISTED;
                 info.mIsPopupShown = 0;
                 info.mResult.mAmount = 0;
             } else if (info.mKind == AttackInfo::KIND_EXPLOSION && info.mSkill->mAttributes[barrier.mElement] > 0.5f) {

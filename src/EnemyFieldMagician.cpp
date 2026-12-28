@@ -62,7 +62,7 @@ EnemyFieldMagician::EnemyFieldMagician(atn::Task* parent, const gs::NpcSetPoint*
       mFieldWeakLocalFlag(-1),
       mFieldBreakLocalFlag(-1),
       mFieldUnuseLocalFlag(-1) {
-    mCharaFlags |= 0x2000000;
+    mCharaFlags |= CHARA_FLAG_NO_ATTRACT_HATE;
     mFieldEfps[0].LoadRequest("ef_sk051a.efp");
     mFieldEfps[1].LoadRequest("ef_sk051b.efp");
     mFieldEfps[2].LoadRequest("ef_sk051c.efp");
@@ -290,7 +290,7 @@ void EnemyFieldMagician::AppearAtNextPoint() {
 void EnemyFieldMagician::Damaged(AttackInfo& info, int unused) {
     if (mActionMode == ACTION_MODE_WARP || mActionMode == ACTION_MODE_APPEAR) {
         info.mHitEffectType = -1;
-        info.mResult.mKind = 3;
+        info.mResult.mKind = Battle::ApplyResult::KIND_BLOCKED;
         info.mIsPopupShown = 0;
         info.mEffectKind = AttackInfo::EFFECT_KIND_AVOIDED;
         return;
@@ -320,7 +320,7 @@ void EnemyFieldMagician::Damaged(AttackInfo& info, int unused) {
                     }
                 }
                 info.mHitEffectType = -1;
-                info.mResult.mKind = 3;
+                info.mResult.mKind = Battle::ApplyResult::KIND_BLOCKED;
                 info.mIsPopupShown = 0;
                 info.mEffectKind = AttackInfo::EFFECT_KIND_AVOIDED;
                 atn::eff::nbEffGroup(0, 0);

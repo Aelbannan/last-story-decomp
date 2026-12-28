@@ -11,6 +11,8 @@ class GmkChara;
 // The same is true for the functions, apart from those that the RSO names.
 class CharaObj : public GimmickCommon {
 public:
+    // Values of mState. Names descriptive, from LoopExecute and ScriptTrigger.
+    enum { STATE_INIT = 0, STATE_ACTIVE = 1 };
     static CharaObj* SetTask(atn::Task* parent, int id, int no);
 
     CharaObj(atn::Task* parent, int id, int no);

@@ -2,6 +2,7 @@
 // (GetApplyEfp__11BattleEffSeFi), and the file stands between BattleCharaTask.cpp and BattleResult.cpp in the link
 // order, where that name belongs.
 #include "BattleEffSe.h"
+#include "MapTask.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -10,7 +11,7 @@
 
 static BattleEffSeFiles* sFiles;  // 0x8087F030, name descriptive: the files
 static unsigned int sFileNum;  // 0x8087F034, name descriptive: number of elements
-static int sMapType = 2;       // 0x8087D968, name descriptive: map type
+static int sMapType = MapTask::MAP_TYPE_DUNGEON;       // 0x8087D968, name descriptive: map type
 static int sMapId;           // 0x8087F038, name descriptive: map id
 
 void BattleEffSeFiles::LoadRequest() {
@@ -62,10 +63,10 @@ void CreateBattleEffSe(int mapType, int mapId) {
     for (unsigned int i = 0; i < sFileNum; i++) {
         BattleEffSeFiles& file = sFiles[i];
         file.mData = GetBattleEffSeByIndex(i);
-        if (sMapType == 1 && file.mData->mUsedInTown == 0) {
+        if (sMapType == MapTask::MAP_TYPE_TOWN && file.mData->mUsedInTown == 0) {
             continue;
         }
-        if (sMapType == 2 && sMapId < 255 && !IsEffSeOfMap(file.mData, sMapId)) {
+        if (sMapType == MapTask::MAP_TYPE_DUNGEON && sMapId < 255 && !IsEffSeOfMap(file.mData, sMapId)) {
             continue;
         }
         file.LoadRequest();
@@ -94,14 +95,14 @@ void ChangeBattleEffSeMap(int mapType, int mapId) {
     if (sMapType == mapType && sMapId == mapId) {
         return;
     }
-    if (sMapType == mapType && sMapType == 1) {
+    if (sMapType == mapType && sMapType == MapTask::MAP_TYPE_TOWN) {
         return;
     }
     sMapType = mapType;
     sMapId = mapId;
     for (unsigned int i = 0; i < sFileNum; i++) {
         BattleEffSeFiles& file = sFiles[i];
-        if (sMapType == 1) {
+        if (sMapType == MapTask::MAP_TYPE_TOWN) {
             if (file.mData->mUsedInTown == 0) {
                 file.Release();
             }

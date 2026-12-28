@@ -17,6 +17,17 @@ namespace gmk {
 // The same is true for the functions, apart from those that the RSO names.
 class Coffin : public GimmickCommon {
 public:
+    // Values of mState. Names descriptive, from LoopExecute and ScriptTrigger. Which side is the left one is not
+    // certain.
+    enum {
+        STATE_INIT = 0,          // LoopExecute calls Start
+        STATE_CLOSED = 1,
+        STATE_OPEN_REQUEST = 2,
+        STATE_OPEN_START = 3,    // the player begins to open it
+        STATE_OPENING = 4,
+        STATE_OPENED_LEFT = 5,   // mOpenSide is 0
+        STATE_OPENED_RIGHT = 6   // mOpenSide is 1
+    };
     Coffin(atn::Task* parent, const gs::GimmickPoint* point);  // 0x804114B4
     virtual ~Coffin();
     virtual bool Query();

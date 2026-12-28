@@ -172,7 +172,7 @@ int HomingBullet::HitChara(CharaTask* chara, const atn::Vector3& position) {
             textPosition += atn::Vector3(0.0f, 15.0f, 0.0f);
             unsigned int flags = 0x80008;
             Battle::ApplyResult result;
-            result.mKind = 1;
+            result.mKind = Battle::ApplyResult::KIND_HIT;
             BattleTask::instance_->PopupDamage(result, textPosition, mOwner, chara, flags, 0);
             if (type == 2) {
                 int condition = 0x2F;

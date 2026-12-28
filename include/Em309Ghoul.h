@@ -29,10 +29,14 @@ class Em309Ghoul : public EnemyTask {
 public:
     // Values of mActionMode, after those of CharaTask. Names descriptive, from the functions of the modes.
     enum {
-        ACTION_MODE_SHAKE = 6,        // charges, then three rows of explosions (mShakeRot, mShakeGap, mShakeLength)
-        ACTION_MODE_ATTACK_LONG = 8,  // a line of explosions, skill 1612; never started
-        ACTION_MODE_JUMP_ATTACK = 9,  // with the right hand at the first player, skill 1614
-        ACTION_MODE_ROLL_WAIT = 13    // waits for mRollWait after the rolling
+        ACTION_MODE_SHAKE = 6,            // charges, then three rows of explosions (mShakeRot, mShakeGap, mShakeLength)
+        ACTION_MODE_ATTACK_NORMAL_2 = 7,  // skill 1611, only from the keyboard
+        ACTION_MODE_ATTACK_LONG = 8,      // a line of explosions, skill 1612; never started
+        ACTION_MODE_JUMP_ATTACK = 9,      // with the right hand at the first player, skill 1614
+        ACTION_MODE_DAMAGE_ROLLING = 10,
+        ACTION_MODE_ATTACK_ROLLING = 11,
+        ACTION_MODE_FIT = 12,             // mFitTime
+        ACTION_MODE_ROLL_WAIT = 13        // waits for mRollWait after the rolling
     };
 
     Em309Ghoul(atn::Task* parent, const gs::NpcSetPoint* point);

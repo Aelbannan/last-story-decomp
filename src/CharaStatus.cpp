@@ -748,7 +748,7 @@ void CharaStatus::Update() {
             }
             if ((bit & COND_WEAK_POISON) == bit && mConditionTimes[i] % 90 == 0) {
                 Battle::ApplyResult result;
-                result.mKind = 1;
+                result.mKind = Battle::ApplyResult::KIND_HIT;
                 result.mAmount = MAX(mBaseParam.mMaxHP / 20, 1);
                 if (mHP <= result.mAmount) {
                     result.mAmount = mHP - 1.0f;
@@ -1504,7 +1504,7 @@ int CharaStatus::CalcBuffSPRateTotal(int id, int condition) const {
 
 // 0x80134208
 bool CharaStatus::IsJobFighter() const {
-    return mOwner->GetParam()->mJob == 1 || mOwner->GetParam()->mJob == 0;
+    return mOwner->GetParam()->mJob == CharaParam::JOB_FIGHTER || mOwner->GetParam()->mJob == CharaParam::JOB_NONE;
 }
 
 // 0x80134234
@@ -1514,22 +1514,22 @@ bool CharaStatus::fn_80134234() const {
 
 // 0x80134250
 bool CharaStatus::IsJobArcher() const {
-    return mOwner->GetParam()->mJob == 4;
+    return mOwner->GetParam()->mJob == CharaParam::JOB_ARCHER;
 }
 
 // 0x80134270
 bool CharaStatus::IsJobMagic() const {
-    return mOwner->GetParam()->mJob == 2;
+    return mOwner->GetParam()->mJob == CharaParam::JOB_MAGIC;
 }
 
 // 0x80134290
 bool CharaStatus::IsJobHeal() const {
-    return mOwner->GetParam()->mJob == 3;
+    return mOwner->GetParam()->mJob == CharaParam::JOB_HEAL;
 }
 
 // 0x801342B0
 bool CharaStatus::IsJobHealSecond() const {
-    return mOwner->GetParam()->mJob == 3;
+    return mOwner->GetParam()->mJob == CharaParam::JOB_HEAL;
 }
 
 // 0x801342D0

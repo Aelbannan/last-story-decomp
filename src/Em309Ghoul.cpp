@@ -213,7 +213,7 @@ void Em309Ghoul::LoopExecute() {
                                                                0xFFFF0000);
                 }
                 break;
-            case 7:
+            case ACTION_MODE_ATTACK_NORMAL_2:
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     mActionState = 0;
                     mActionTimer = 0;
@@ -246,13 +246,13 @@ void Em309Ghoul::LoopExecute() {
             case ACTION_MODE_JUMP_ATTACK:
                 UpdateJumpAttack();
                 break;
-            case 10:
+            case ACTION_MODE_DAMAGE_ROLLING:
                 UpdateDamageRolling();
                 break;
-            case 11:
+            case ACTION_MODE_ATTACK_ROLLING:
                 UpdateAttackRolling();
                 break;
-            case 12:
+            case ACTION_MODE_FIT:
                 UpdateFit();
                 break;
             case ACTION_MODE_ROLL_WAIT:
@@ -291,7 +291,7 @@ void Em309Ghoul::LoopExecute() {
             mActionTimer = 0;
             mHitId = BattleTask::instance_->GetHitId();
             mModel.ClearMotion(2, 0.0f);
-            mActionMode = 7;
+            mActionMode = ACTION_MODE_ATTACK_NORMAL_2;
             SetControlMode(CONTROL_MODE_ACTION);
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
@@ -358,7 +358,7 @@ void Em309Ghoul::LoopExecute() {
 }
 
 void Em309Ghoul::Damaged(AttackInfo& info, int unused) {
-    if ((info.mDamageSphereNo == 1 && mActionMode != 10) || info.mSkill->mId == 308) {
+    if ((info.mDamageSphereNo == 1 && mActionMode != ACTION_MODE_DAMAGE_ROLLING) || info.mSkill->mId == 308) {
         if (info.mDamageSphereNo == 1) {
             GameTask::instance_->StartMotionBlur(3, 5);
         }
@@ -367,8 +367,8 @@ void Em309Ghoul::Damaged(AttackInfo& info, int unused) {
             GameTask::instance_->SetLocalFlag(6, 1);
         }
         if (mActionMode == ACTION_MODE_ATTACK || (mActionMode == ACTION_MODE_SHAKE && mActionState == 1) ||
-            mActionMode == 7 || mActionMode == ACTION_MODE_ATTACK_LONG ||
-            mActionMode == 10 || mActionMode == 12) {
+            mActionMode == ACTION_MODE_ATTACK_NORMAL_2 || mActionMode == ACTION_MODE_ATTACK_LONG ||
+            mActionMode == ACTION_MODE_DAMAGE_ROLLING || mActionMode == ACTION_MODE_FIT) {
             info.mForce *= 0.0f;
         }
         ApplyDamage(info);
@@ -376,7 +376,8 @@ void Em309Ghoul::Damaged(AttackInfo& info, int unused) {
         if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
             return;
         }
-        if (mActionMode != 10 && mActionMode != 11 && mActionMode != 12) {
+        if (mActionMode != ACTION_MODE_DAMAGE_ROLLING && mActionMode != ACTION_MODE_ATTACK_ROLLING &&
+            mActionMode != ACTION_MODE_FIT) {
             atn::Vector3 direction = mPosition - info.mAttacker->mPosition;
             direction.y = 0.0f;
             direction.Normalize();
@@ -400,7 +401,8 @@ void Em309Ghoul::Damaged(AttackInfo& info, int unused) {
         atn::EffectManager::instance_->PlayEfp(mBd001Efp, &mModel, 1.0f);
         mMoveState = 1;
     } else {
-        if (mActionMode == 12 && (mActionState == 0 || (mActionState == 1 && mModel.GetMotionFrame(0) < 40.0f))) {
+        if (mActionMode == ACTION_MODE_FIT &&
+            (mActionState == 0 || (mActionState == 1 && mModel.GetMotionFrame(0) < 40.0f))) {
             info.mFlags |= AttackInfo::FLAG_CRITICAL;
             info.mForce *= 0.0f;
             mModel.SetActiveSetNum(2);
@@ -424,7 +426,7 @@ void Em309Ghoul::DamagedSub(AttackInfo& info) {
         mActionTimer = 0;
     }
     if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
-        if (mActionMode == 12) {
+        if (mActionMode == ACTION_MODE_FIT) {
             SetDead();
             mActionState = 0;
             mActionTimer = 0;
@@ -548,10 +550,10 @@ void Em309Ghoul::UpdateTarget() {
     }
     PlayerTask* leader = PlayerManager::instance_->GetCharaTop();
     if (mWallCount >= mWallCountMax) {
-        mTargetMode = 0;
+        mTargetMode = TARGET_MODE_NONE;
         mTarget = leader;
     } else {
-        mTargetMode = 1;
+        mTargetMode = TARGET_MODE_AUTO;
         mTarget = mAIData.mTarget;
     }
     BattleTask::HateStruct* hate = BattleTask::instance_->GetHateStruct(this);
@@ -815,7 +817,7 @@ void Em309Ghoul::StartDamageRolling() {
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
     mModel.ClearMotion(2, 0.0f);
-    mActionMode = 10;
+    mActionMode = ACTION_MODE_DAMAGE_ROLLING;
     SetControlMode(CONTROL_MODE_ACTION);
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
@@ -843,7 +845,7 @@ void Em309Ghoul::StartAttackRolling() {
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
     mModel.ClearMotion(2, 0.0f);
-    mActionMode = 11;
+    mActionMode = ACTION_MODE_ATTACK_ROLLING;
     SetControlMode(CONTROL_MODE_ACTION);
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
@@ -866,7 +868,7 @@ void Em309Ghoul::StartFit() {
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
     mModel.ClearMotion(2, 0.0f);
-    mActionMode = 12;
+    mActionMode = ACTION_MODE_FIT;
     SetControlMode(CONTROL_MODE_ACTION);
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
@@ -1194,7 +1196,7 @@ void Em309Ghoul::UpdateDamageRolling() {
         sphere.mCenter.y += 16.0f * (1.0f - rate);
         sphere.mRadius = mColliRadius;
         if (gColliList->FindSphereHit(&entry, sphere.mCenter, mRollMove, sphere.mRadius, 0x80000000, &mColliCapsule, 0) &&
-            (entry.mFlags & 0x20) == 0x20) {
+            (entry.mFlags & atn::ColliResult::HIT_WALL) == atn::ColliResult::HIT_WALL) {
             // Bounces off a wall, more and more towards the centre.
             atn::SE::Play("SE_EM309_016", entry.mPosition, 1.0f, 0, -1);
             atn::Vector3 direction;

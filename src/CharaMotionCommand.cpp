@@ -247,12 +247,12 @@ int CharaMotionCommand::ExecCommands(const atn::MotionCommandData* data, int* fo
     if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0) {
         MapTask* map = GameTask::instance_->GetCurrentMap();
         switch (map->GetMapType()) {
-        case 1:
+        case MapTask::MAP_TYPE_TOWN:
             place = atn::MotionCommandData::PLACE_TOWN;
             break;
-        case 2:
-        case 3:
-        case 4:
+        case MapTask::MAP_TYPE_DUNGEON:
+        case MapTask::MAP_TYPE_MP_COOP:
+        case MapTask::MAP_TYPE_MP_PVP:
             place = atn::MotionCommandData::PLACE_DUNGEON;
             if (map->GetMapId() == 18) {
                 isMap18 = 1;

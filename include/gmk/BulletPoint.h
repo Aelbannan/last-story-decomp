@@ -15,7 +15,7 @@ public:
     BulletPoint(atn::Task* parent, const gs::GimmickPoint* point)
         : GimmickCommon(parent, point->mGimmickId, point->mNo), mPoint(point), mShootTimer(0) {
         mState = 0;
-        mLoadState = 3;
+        mLoadState = LOAD_STATE_DONE;
     }
     virtual ~BulletPoint();
     virtual bool Query();

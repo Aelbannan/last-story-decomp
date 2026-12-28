@@ -12,6 +12,8 @@ class GameLoadBackground;
 // The names of the members are descriptive, unless a comment says something else.
 class GameLoadTask : public GameSaveLoadCommon {
 public:
+    // Values of mState. Names descriptive, from what each value does. 2 is not used.
+    enum { STATE_INIT = 0, STATE_SELECT = 1, STATE_LOADING = 3, STATE_CLOSE = 4, STATE_DELETING = 5 };
     // sizeof 0x44, copied word by word to +0xD6C. The name is from LastWorld_tools.rso.
     struct Option {
         Option(const char* sequence, int mode) : mSequence(sequence), mMode(mode) {}  // 0x80572E70

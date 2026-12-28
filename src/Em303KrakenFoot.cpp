@@ -147,7 +147,7 @@ bool Em303KrakenFoot::Query() {
     ReadParameter(mParamFile.GetBuffer(), size);
     mCatchPointMatrix = mModel.GetNodeMatrix("catch_point");
     mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_KYORO;
-    mCharaFlags |= 0x200;
+    mCharaFlags |= CHARA_FLAG_PASS_WALLS;
     mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_OTTOTTO | CharaParamBase::FLAG_NO_FALL;
     mPointMove.mMovePointType = 1;
     ChangeActionMode(ACTION_MODE_NORMAL);
@@ -337,7 +337,7 @@ PlayerTask* Em303KrakenFoot::GetNearestPlayer() {
     float minLength = 1e16f;
     PlayerTask* result = 0;
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-        if (player->IsLiving() && (player->mCharaFlags & 0x2000) != 0x2000) {
+        if (player->IsLiving() && (player->mCharaFlags & CHARA_FLAG_UNTARGETABLE) != CHARA_FLAG_UNTARGETABLE) {
             float length = (player->mPosition - mPosition).GetSquareLength();
             if (length < minLength) {
                 result = player;
@@ -352,18 +352,18 @@ void Em303KrakenFoot::SelectTarget() {
     mAIData.mPrevTarget = mAIData.mTarget;
     if (mActionMode == ACTION_MODE_CATCH || mActionMode == ACTION_MODE_CATCH_MISS ||
         mActionMode == ACTION_MODE_HOLD_END || mActionMode == ACTION_MODE_HOLD) {
-        mTargetMode = 0;
+        mTargetMode = TARGET_MODE_NONE;
     } else {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         if (player->mAttractHate &&
             !(player->mCtrlMode == CONTROL_MODE_PROGRAM && player->mCtrlModeSub == CTRL_SUB_CAUGHT)) {
-            mTargetMode = 0;
+            mTargetMode = TARGET_MODE_NONE;
             mTarget = player;
         } else if (mActionState == 0) {
-            mTargetMode = 0;
+            mTargetMode = TARGET_MODE_NONE;
             mTarget = GetNearestPlayer();
         } else {
-            mTargetMode = 1;
+            mTargetMode = TARGET_MODE_AUTO;
             mTarget = mAIData.mTarget;
         }
     }

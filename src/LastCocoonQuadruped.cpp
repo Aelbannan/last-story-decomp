@@ -20,6 +20,7 @@
 #include "MemoryTag.h"
 #include "PlayerManager.h"
 #include "PlayerTask.h"
+#include "SpecialEnemyBase.h"
 #include "atn/ColliBase.h"
 #include "atn/Csv.h"
 #include "atn/DrawHelper.h"
@@ -198,7 +199,7 @@ bool LastCocoonQuadruped::Query() {
             mCapsules[i].SetFlags(3);
             mCapsules[i].ClearFlags(0x80000000);
         }
-        mCharaFlags |= 0x200;
+        mCharaFlags |= CHARA_FLAG_PASS_WALLS;
         mDeathCapsule.SetAttribute(0x98);
         mDeathCapsule.ClearFlags(1);
         mDeathCapsule.SetFlags(2);
@@ -222,7 +223,7 @@ void LastCocoonQuadruped::LoopExecute() {
     if (mAIData.mBattleMode == 0 || mTarget == 0) {
         SetControlMode(CONTROL_MODE_ACTION);
     } else {
-        if (mMoveState == 0 && mActionMode != 6 && mActionMode != ACTION_MODE_ESCAPE) {
+        if (mMoveState == 0 && mActionMode != ACTION_MODE_DEATH && mActionMode != ACTION_MODE_ESCAPE) {
             int count = 0;
             atn::Vector3 escapePosition;
             float escapeRotation;
@@ -247,7 +248,7 @@ void LastCocoonQuadruped::LoopExecute() {
         if (mTarget != 0) {
             bool isSightOff = false;
             switch (mActionMode) {
-                case 6:
+                case ACTION_MODE_DEATH:
                     UpdateDeath();
                     isSightOff = true;
                     break;
@@ -309,7 +310,7 @@ void LastCocoonQuadruped::LoopExecute() {
             MapTask* map = GameTask::Order()->GetCurrentMap();
             GameCamera& camera = GameTask::Order()->GetCamera();
             switch (mActionMode) {
-                case 6:
+                case ACTION_MODE_DEATH:
                     if (mModel.GetMotionNo(0) == 0x14A) {
                         if (map->GetCameraLevel() != 0) {
                             map->SetCameraLevel(0, 15, -1, 0);
@@ -478,21 +479,21 @@ void LastCocoonQuadruped::UpdateCollision() {
 void LastCocoonQuadruped::SelectTarget() {
     if (mActionMode == ACTION_MODE_JUMP_BEFORE_CATCH || mActionMode == ACTION_MODE_CATCH) {
         mAIData.mPrevTarget = mAIData.mTarget;
-        mTargetMode = 0;
+        mTargetMode = TARGET_MODE_NONE;
         mTarget = mVictim;
         mAIData.mTarget = mTarget;
     } else if (mActionMode == ACTION_MODE_HOLD) {
         mAIData.mPrevTarget = mAIData.mTarget;
-        mTargetMode = 0;
+        mTargetMode = TARGET_MODE_NONE;
         mTarget = mHoldChara;
         mAIData.mTarget = mTarget;
     } else if (mActionMode == ACTION_MODE_DIVE_ATTACK) {
         mAIData.mPrevTarget = mAIData.mTarget;
-        mTargetMode = 0;
+        mTargetMode = TARGET_MODE_NONE;
         mTarget = mDiveTarget;
         mAIData.mTarget = mTarget;
     } else {
-        mTargetMode = 1;
+        mTargetMode = TARGET_MODE_AUTO;
         mTarget = mAIData.mTarget;
     }
 }
@@ -645,7 +646,7 @@ void LastCocoonQuadruped::TurnAndMove(float speed, const atn::Vector3& rotation,
     turn *= 2.0f;
     mLeanTwist = MAX(MIN(mLeanTwist - 0.5f * turn, (float)M_PI / 3), -(float)M_PI / 3);
     mLeanTwist *= 0.9f;
-    if ((mCharaFlags & 2) == 2 && position.y < 0.0f) {
+    if ((mCharaFlags & CHARA_FLAG_ABOVE_ZERO) == CHARA_FLAG_ABOVE_ZERO && position.y < 0.0f) {
         position.y = 0.0f;
     }
     mPosition = position;
@@ -897,7 +898,7 @@ void LastCocoonQuadruped::UpdateDeath() {
             mDeadDone = 1;
             Deactivate();
             for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->mNext) {
-                if (enemy->mIdTable->mSpecialType == 59) {
+                if (enemy->mIdTable->mSpecialType == SpecialEnemyBase::TYPE_LAST_COCOON_IMAGO) {
                     atn::Vector3 front(0.0f, 0.0f, 1.0f);
                     front.Transform(atn::RotMatrixY(mRotation.y));
                     enemy->StartAppear(mPosition, front);
@@ -1043,7 +1044,7 @@ void LastCocoonQuadruped::UpdateHold() {
         float amount = 50.0f;
         Battle::ApplyResult result;
         result.mAmount = amount;
-        result.mKind = 1;
+        result.mKind = Battle::ApplyResult::KIND_HIT;
         mHoldChara->mStatus.ApplyDamage(result.mAmount, 0, 0);
         BattleTask::instance_->PopupDamage(result, mHoldChara->mPosition + atn::Vector3(0.0f, 15.0f, 0.0f), this,
                                            mHoldChara, 0, 0);
@@ -1191,7 +1192,7 @@ void LastCocoonQuadruped::UpdateRoar() {
 }
 
 void LastCocoonQuadruped::StartNormal() {
-    ResetAction(0);
+    ResetAction(ACTION_MODE_NORMAL);
     if (mBattleEffectOn != 0) {
         BattleTask::instance_->StopPiyoEfp(&mModel);
         mBattleEffectOn = 0;
@@ -1199,7 +1200,7 @@ void LastCocoonQuadruped::StartNormal() {
 }
 
 void LastCocoonQuadruped::StartDeath() {
-    ResetAction(6);
+    ResetAction(ACTION_MODE_DEATH);
     SetMotion(0x14A, 0.0f, 0);
     mDeathCapsule.SetFlags(1);
     atn::SE::Play("SE_EM206_001", mPosition, 1.0f, 0, -1);

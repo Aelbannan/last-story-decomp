@@ -186,7 +186,7 @@ static int ReadGroup(unsigned int id, unsigned int size, const char* data, Seque
 
 // Changes the actions of old files to the form that the game expects. The names of the two are descriptive.
 static void ConvertOldAction(Event::Action* action) {
-    if (action->mType == 0xC) {
+    if (action->mType == ActionType::TYPE_MESSAGE_PRINT) {
         float x = action->FindParam(CalcCrc32("pos_x", 0))->mFloat;
         float y = action->FindParam(CalcCrc32("offset", 0))->mFloat;
         if (0.0f != x || 0.0f != y) {
@@ -211,7 +211,7 @@ static void ConvertOldAction(Event::Action* action) {
             param->mType = 1;
             param->mFloat = 0.0f;
         }
-    } else if (action->mType == 0x21) {
+    } else if (action->mType == ActionType::TYPE_ACTOR_MOTION) {
         if (action->mFadeIn != 0) {
             if (action->FindParam(CalcCrc32("transition", 0))->mInt == 0) {
                 int fadeIn = action->mFadeIn;
@@ -221,7 +221,7 @@ static void ConvertOldAction(Event::Action* action) {
             }
             action->mFadeIn = 0;
         }
-    } else if (action->mType == 0x1A) {
+    } else if (action->mType == ActionType::TYPE_CAMERA_EFFECT) {
         if (action->GetParamInt(0) == 3 && action->mFadeIn > 0) {
             action->mEndFrame = action->mStartFrame + action->mFadeIn;
             action->mFadeIn = 0;
@@ -833,15 +833,15 @@ void Sequence::CreateFromBinary(const char* name, unsigned long direct) {
     if (mReadAtOnce == 1) {
         mFileBuffer = atn::FileReadBuffer(name, mFileSize, false);
         if (CreateFromFileData()) {
-            mState = 4;
+            mState = STATE_LOADED;
         } else {
-            mState = 0;
+            mState = STATE_ERROR;
         }
         FreeFile();
         MarkUnusedActors();
     } else {
         mFile.LoadRequest(name);
-        mState = 3;
+        mState = STATE_LOADING_BIN;
     }
 }
 

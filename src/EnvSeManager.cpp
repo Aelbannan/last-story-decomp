@@ -37,7 +37,7 @@ EnvSeManager* EnvSeManager::SetTask(atn::Task* parent) {
 
 EnvSeManager::EnvSeManager(atn::Task* parent)
     : atn::Task(parent),
-      mState(0),
+      mState(STATE_NONE),
       mAreaState(0),
       mPrevAreaState(0),
       mMusicWaitFrame(0),
@@ -49,7 +49,7 @@ EnvSeManager::EnvSeManager(atn::Task* parent)
       mCurrentPlayer(0),
       mNextPlayer(0),
       mNextPlayerIndex(0),
-      mMusicState(0),
+      mMusicState(MUSIC_NONE),
       mVolume(1.0f),
       mNormalVolume(1.0f),
       mIsVolumeReduced(0),
@@ -117,20 +117,20 @@ void EnvSeManager::Draw() {
 }
 
 bool EnvSeManager::IsLoading() {
-    if (mState == 2) {
+    if (mState == STATE_LOADING_FILE) {
         if (mFile.IsLoading()) {
             return true;
         }
         ReadEnvSeFile();
         mFile.Release();
-        mState = 3;
+        mState = STATE_LOADING_TASKS;
         return true;
     }
-    if (mState == 3) {
+    if (mState == STATE_LOADING_TASKS) {
         if (!IsChildTaskAllQueried()) {
             return true;
         }
-        mState = 4;
+        mState = STATE_READY;
         return false;
     }
     return false;
@@ -138,7 +138,7 @@ bool EnvSeManager::IsLoading() {
 
 void EnvSeManager::Start() {
     if (mMusicWaitFrame <= 0) {
-        mState = 5;
+        mState = STATE_RUNNING;
         for (unsigned int i = 0; i < mSounds.size(); i++) {
             if (mSounds[i].mTask != 0) {
                 mSounds[i].mTask->SetTaskPause(0);
@@ -149,7 +149,7 @@ void EnvSeManager::Start() {
 }
 
 void EnvSeManager::FadeOutAll() {
-    mState = 1;
+    mState = STATE_FADED_OUT;
     for (unsigned int i = 0; i < mSounds.size(); i++) {
         Stop(i, 60);
     }
@@ -162,12 +162,12 @@ void EnvSeManager::FadeOutAll() {
         mCurrent = EnvSeMusic();
         mCurrent.mReverbParamId = reverbParamId;
     }
-    if (mMusicState == 1 || mMusicState == 2) {
+    if (mMusicState == MUSIC_REQUESTED || mMusicState == MUSIC_LOADING) {
         if (mNextPlayer != 0) {
             mNextPlayer->Stop(0);
             mNextPlayer->mHandle.Release();
         }
-        mMusicState = 0;
+        mMusicState = MUSIC_NONE;
     }
 }
 
@@ -176,7 +176,7 @@ void EnvSeManager::UpdateArea() {
         mMusicWaitFrame--;
         Start();
     }
-    if (mAreaState == 1 && (IsMusicIdle() || mMusicState == 2) && mMusicStopFlags == 0) {
+    if (mAreaState == 1 && (IsMusicIdle() || mMusicState == MUSIC_LOADING) && mMusicStopFlags == 0) {
         EnvSeArea* nearest = 0;
         float nearestDistance = 1.0e16f;
         for (unsigned int i = 0; i < mAreas.size(); i++) {
@@ -220,34 +220,34 @@ void EnvSeManager::UpdateArea() {
 }
 
 void EnvSeManager::UpdateBgm() {
-    if (mMusicState == 1) {
+    if (mMusicState == MUSIC_REQUESTED) {
         if (mCurrent.mSoundId != mNext.mSoundId) {
             if (mNext.mSoundId > 0 && mNext.mCrossFade != 0 && mMusicStopFlags == 0) {
                 if (CanPlaySound(mNext.mName, 2, 1) != 0) {
-                    mMusicState = 2;
+                    mMusicState = MUSIC_LOADING;
                     atn::SoundManager::instance_->mNextCategory = 2;
                     mNextPlayer->Load(mNext.mName, 0);
                     atn::SoundManager::instance_->mNextCategory = 0;
                 }
             } else {
-                mMusicState = 3;
+                mMusicState = MUSIC_FADE_OUT;
                 mCurrentPlayer->Stop(mNext.mFrame);
             }
         } else {
-            mMusicState = 6;
+            mMusicState = MUSIC_DONE;
             mCurrentPlayer->SetVolume(mNext.mVolume, mNext.mFrame);
             mCurrentPlayer->SetLpf(mNext.mLpf, mNext.mFrame);
             ChangeReverb(mNext.mReverbParamId, mNext.mReverbArg);
             mPrevious = mCurrent;
             mCurrent = mNext;
         }
-    } else if (mMusicState == 2) {
+    } else if (mMusicState == MUSIC_LOADING) {
         if (!mNextPlayer->IsPreparing()) {
             if (mNext.mCrossFade != 0) {
-                mMusicState = 5;
+                mMusicState = MUSIC_CROSS_FADE;
                 mCurrentPlayer->Stop(mNext.mFrame);
             } else {
-                mMusicState = 4;
+                mMusicState = MUSIC_FADE_IN;
             }
             mNextPlayer->Start(mNext.mVolume, mNext.mFrame);
             mNextPlayer->SetLpf(mNext.mLpf, 0);
@@ -256,35 +256,35 @@ void EnvSeManager::UpdateBgm() {
             mCurrent = mNext;
             SwapPlayers();
         }
-    } else if (mMusicState == 3) {
+    } else if (mMusicState == MUSIC_FADE_OUT) {
         if (mCurrentPlayer->mHandle.GetCore() == 0 || !mCurrentPlayer->mHandle.IsFading()) {
             mCurrentPlayer->mHandle.Release();
             if (mNext.mSoundId > 0 && mMusicStopFlags == 0) {
                 if (CanPlaySound(mNext.mName, 2, 0) != 0) {
-                    mMusicState = 2;
+                    mMusicState = MUSIC_LOADING;
                     atn::SoundManager::instance_->mNextCategory = 2;
                     mNextPlayer->Load(mNext.mName, 0);
                     atn::SoundManager::instance_->mNextCategory = 0;
                 }
             } else {
-                mMusicState = 6;
+                mMusicState = MUSIC_DONE;
                 ChangeReverb(mNext.mReverbParamId, mNext.mReverbArg);
                 mPrevious = mCurrent;
                 mCurrent = mNext;
                 SwapPlayers();
             }
         }
-    } else if (mMusicState == 4) {
+    } else if (mMusicState == MUSIC_FADE_IN) {
         if (!mCurrentPlayer->mHandle.IsFading()) {
-            mMusicState = 6;
+            mMusicState = MUSIC_DONE;
         }
-    } else if (mMusicState == 5) {
+    } else if (mMusicState == MUSIC_CROSS_FADE) {
         if (!mCurrentPlayer->mHandle.IsFading() && !mNextPlayer->mHandle.IsFading()) {
             mNextPlayer->mHandle.Release();
-            mMusicState = 6;
+            mMusicState = MUSIC_DONE;
         }
-    } else if (mMusicState == 6) {
-        mMusicState = 0;
+    } else if (mMusicState == MUSIC_DONE) {
+        mMusicState = MUSIC_NONE;
     }
 }
 
@@ -299,7 +299,7 @@ inline void EnvSeManager::DeleteSounds() {
 
 void EnvSeManager::LoadRequest(const char* name) {
     DeleteSounds();
-    mState = 2;
+    mState = STATE_LOADING_FILE;
     mFile.LoadRequest(name);
 }
 
@@ -501,14 +501,14 @@ void EnvSeManager::SetMusic(int areaId, int frame, int crossFade) {
     mNext.mCrossFade = crossFade;
     if (areaId != GetAreaId() || mCurrent.mSoundId != mNext.mSoundId) {
         SetAreaId(areaId);
-        if (mMusicState == 2 || mNextPlayer->IsPreparing()) {
+        if (mMusicState == MUSIC_LOADING || mNextPlayer->IsPreparing()) {
             mNextPlayer->Stop(0);
             mNextPlayer->mHandle.Release();
-        } else if (mMusicState == 5) {
+        } else if (mMusicState == MUSIC_CROSS_FADE) {
             mNextPlayer->Stop(frame);
             mNextPlayer->mHandle.Release();
         }
-        mMusicState = 1;
+        mMusicState = MUSIC_REQUESTED;
     }
 }
 
@@ -597,7 +597,7 @@ void EnvSeManager::ChangeVolume(float volume, int frame) {
     mNormalVolume = param != 0 ? param->mVolume : 0.0f;
     if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0) {
         MapTask* map = GameTask::instance_->GetCurrentMap();
-        if (map->mType == 2 && map->mId == 0x28 && 9 <= map->mSubId && map->mSubId <= 12) {
+        if (map->mType == MapTask::MAP_TYPE_DUNGEON && map->mId == 0x28 && 9 <= map->mSubId && map->mSubId <= 12) {
             volume = 1.0f;
         }
     }
@@ -680,8 +680,8 @@ void EnvSeManager::SaveToFlags() {
 
 void EnvSeManager::LoadLoadingSe(int mapType, int mapId, int mapSubId, int pointId, GameSaveData* data) {
     if (GameTask::instance_ != 0) {
-        if (mapType == 4) {
-            mapType = 3;
+        if (mapType == MapTask::MAP_TYPE_MP_PVP) {
+            mapType = MapTask::MAP_TYPE_MP_COOP;
         }
         mLoadingEnvSe = 0;
         if (data != 0) {

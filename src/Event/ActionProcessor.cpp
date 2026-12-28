@@ -297,13 +297,14 @@ void Sequence::RestoreKeptActors() {
 }
 
 void Sequence::ExecTransition(int stopActions) {
-    if (mTransition.mType != 0) {
-        if (mTransition.mType == 1) {
+    if (mTransition.mType != Transition::TYPE_NONE) {
+        if (mTransition.mType == Transition::TYPE_JUMP) {
             if (mTransition.mCut != mCurrentCutIndex) {
                 if (stopActions) {
                     StopActions();
                 }
-                if (GetCut(mCurrentCutIndex)->mSkip != 3 || GetCut(mTransition.mCut)->mSkip != 3) {
+                if (GetCut(mCurrentCutIndex)->mSkip != Event::Cut::SKIP_FAST ||
+                    GetCut(mTransition.mCut)->mSkip != Event::Cut::SKIP_FAST) {
                     Manager::GetInstance()->ClearCommands();
                     Manager::GetInstance()->AddCommand(1, 1);
                 }
@@ -334,7 +335,8 @@ void Sequence::ExecTransition(int stopActions) {
                 if (stopActions) {
                     StopActions();
                 }
-                if (GetCut(mCurrentCutIndex)->mSkip != 3 || GetCut(mTransition.mCut)->mSkip != 3) {
+                if (GetCut(mCurrentCutIndex)->mSkip != Event::Cut::SKIP_FAST ||
+                    GetCut(mTransition.mCut)->mSkip != Event::Cut::SKIP_FAST) {
                     Manager::GetInstance()->ClearCommands();
                     Manager::GetInstance()->AddCommand(1, 1);
                 }
@@ -343,13 +345,13 @@ void Sequence::ExecTransition(int stopActions) {
             }
             mFrame = mTransition.mFrame;
         }
-        mTransition.mType = 0;
+        mTransition.mType = Transition::TYPE_NONE;
     }
 }
 
 void Sequence::UpdateFade() {
     Cut* cut = GetCurrentCut();
-    if (cut != 0 && (mType == 1 || mType == 3)) {
+    if (cut != 0 && (mType == TYPE_MAIN || mType == TYPE_IN_GAME)) {
         int fadeIn = cut->mInDuration;
         if (mLastCutIndex != mCurrentCutIndex) {
             switch (cut->mInEffect) {
@@ -428,7 +430,7 @@ void Sequence::UpdateActions() {
         mLastFrame = 0.0f;
     }
     UpdateFade();
-    if (mType == 1 || mType == 3) {
+    if (mType == TYPE_MAIN || mType == TYPE_IN_GAME) {
         Manager::GetInstance()->UpdateFlashEnd();
         Manager::GetInstance()->PreloadNextVoice(0, 0);
         Manager::GetInstance()->UpdateMultiAudio();
@@ -438,7 +440,7 @@ void Sequence::UpdateActions() {
         for (int i = 0; i < cut->GetSectionCount(); i++) {
             Section* section = cut->GetSection(i);
             if (section->mEnabled != 0) {
-                if (section->mType == 3) {
+                if (section->mType == ActionType::CATEGORY_ACTOR) {
                     mCurrentActor = GetActors().Find(section->mId);
                 } else {
                     mCurrentActor = 0;
@@ -493,7 +495,7 @@ void Sequence::UpdateActions() {
             }
         }
         ExecTransition(0);
-        if (mType == 1 || mType == 3) {
+        if (mType == TYPE_MAIN || mType == TYPE_IN_GAME) {
             Manager::GetInstance()->ApplyAutoLightFix(cut);
         }
         Cut* current = GetCurrentCut();
@@ -502,7 +504,7 @@ void Sequence::UpdateActions() {
             if (mCEvent != 1 || (mDialog != 0 && !mDialog->WaitForButton())) {
                 if (current->GetNextCutId() != -1) {
                     JumpToCut(GetCutIndex(FindCut(current->GetNextCutId())), 0);
-                    if (mType == 1 || mType == 3) {
+                    if (mType == TYPE_MAIN || mType == TYPE_IN_GAME) {
                         Manager::GetInstance()->RemoveLights();
                         Manager::GetInstance()->RestoreBrightness();
                         Manager::GetInstance()->RestoreSurroundLight();
@@ -538,7 +540,7 @@ void Sequence::StopActions() {
         if (section->mEnabled == 0) {
             return;
         }
-        if (section->mType == 3) {
+        if (section->mType == ActionType::CATEGORY_ACTOR) {
             mCurrentActor = GetActors().Find(section->mId);
         } else {
             mCurrentActor = 0;
@@ -573,7 +575,7 @@ void Sequence::SkipToEnd() {
             if (section->mEnabled == 0) {
                 return;
             }
-            if (section->mType == 3) {
+            if (section->mType == ActionType::CATEGORY_ACTOR) {
                 mCurrentActor = GetActors().Find(section->mId);
             } else {
                 mCurrentActor = 0;
@@ -600,8 +602,8 @@ void Sequence::SkipToEnd() {
         if (cut->GetNextCutId() != -1) {
             JumpToCut(GetCutIndex(FindCut(cut->GetNextCutId())), 0);
         }
-        if (mTransition.mType != 0) {
-            if (mTransition.mType == 1) {
+        if (mTransition.mType != Transition::TYPE_NONE) {
+            if (mTransition.mType == Transition::TYPE_JUMP) {
                 if (mTransition.mCut != mCurrentCutIndex) {
                     mCurrentCutIndex = mTransition.mCut;
                 }
@@ -620,7 +622,7 @@ void Sequence::SkipToEnd() {
                 }
                 mFrame = mTransition.mFrame;
             }
-            mTransition.mType = 0;
+            mTransition.mType = Transition::TYPE_NONE;
         } else {
             finished = 1;
         }

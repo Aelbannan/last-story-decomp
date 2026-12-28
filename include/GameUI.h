@@ -38,6 +38,12 @@ struct SkillGrowth;
 // The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
 class GameUI : public atn::Task {
 public:
+    // Values of mNewMapType and mShownNewMapType. Names descriptive, from ShowNewMap and ShowNewMapFlash.
+    enum { NEW_MAP_NONE = 0, NEW_MAP_SHOW = 1, NEW_MAP_FLASH = 2 };
+    // Values of mEventIconState. Names descriptive, from what each value does.
+    enum { EVENT_ICON_CLOSED = 0, EVENT_ICON_OPENING = 1, EVENT_ICON_OPEN = 2, EVENT_ICON_CLOSING = 3 };
+    // Values of mTownState: the pictures of the town. Names descriptive, from what each value does.
+    enum { TOWN_CLOSED = 0, TOWN_OPENING = 1, TOWN_OPEN = 2, TOWN_CLOSING = 3 };
     // Button help of an action, sizeof 0x1C. Built and copied at 0x802ADCDC. The type name is descriptive.
     struct ButtonHelp {
         // Inlined at 0x8045EE20 and 0x802C5FD0.
@@ -275,8 +281,8 @@ public:
     CharaTask* GetSpeaker() const { return mSpeaker; }
     void SetSpeaker(CharaTask* speaker) { mSpeaker = speaker; }
     float GetUnk1100() const { return mUnk1100; }  // inlined in 0x803F53E0, name descriptive
-    bool IsTownClosed() const { return mTownState == 0; }    // 0x803D6DE4, weak
-    bool IsNewMap() const { return mNewMapType == 1; }      // 0x803D71A8, name descriptive, weak
+    bool IsTownClosed() const { return mTownState == TOWN_CLOSED; }    // 0x803D6DE4, weak
+    bool IsNewMap() const { return mNewMapType == NEW_MAP_SHOW; }      // 0x803D71A8, name descriptive, weak
     // Weak functions in the game, emitted in GameTask.cpp. The names are descriptive.
     GameMessageWindow* GetMessageWindow() const { return mMessageWindow; }  // 0x8036E428, name descriptive
     GameTextMessageWindow* GetTextMessageWindow() const { return mTextMessageWindow; }  // 0x8036EE04, name descriptive

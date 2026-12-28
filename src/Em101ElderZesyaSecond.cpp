@@ -322,7 +322,7 @@ void Em101ElderZesyaSecond::Damaged(AttackInfo& info, int unused) {
             GameTask::instance_->SetLocalFlag(231, 1);
             mFirstBarrierHit = 0;
         }
-        info.mResult.mKind = 1;
+        info.mResult.mKind = Battle::ApplyResult::KIND_HIT;
         info.mIsPopupShown = 1;
         info.mEffectKind = AttackInfo::EFFECT_KIND_GUARDED;
         info.mResult.mAmount = 0;

@@ -85,10 +85,10 @@ static Cut* GetNextCut(const Sequence* sequence, const Cut* cut) {
     int frame = 0;
     for (int i = 0; i < cut->GetSectionCount(); i++) {
         Section* section = cut->GetSection(i);
-        if (section->mEnabled != 0 && section->mType == 1) {
+        if (section->mEnabled != 0 && section->mType == ActionType::CATEGORY_GENERAL) {
             for (int j = 0; j < section->GetChannelCount(); j++) {
                 Channel* channel = section->GetChannel(j);
-                if (channel->mEnabled != 0 && channel->mType == 8) {
+                if (channel->mEnabled != 0 && channel->mType == ActionType::TYPE_CHECK) {
                     for (int k = 0; k < channel->GetActionCount(); k++) {
                         Action* action = channel->GetAction(k);
                         if (action->mStartFrame < frame) {
@@ -175,16 +175,17 @@ static int GetCutLength(const Sequence* sequence, const Cut* cut) {
     int isEnd = 0;
     for (int i = 0; i < cut->GetSectionCount(); i++) {
         Section* section = cut->GetSection(i);
-        if (section->mEnabled != 0 && section->mType == 1) {
+        if (section->mEnabled != 0 && section->mType == ActionType::CATEGORY_GENERAL) {
             for (int j = 0; j < section->GetChannelCount(); j++) {
                 Channel* channel = section->GetChannel(j);
-                if (channel->mEnabled != 0 && (channel->mType == 53 || channel->mType == 8)) {
+                if (channel->mEnabled != 0 &&
+                    (channel->mType == ActionType::TYPE_ADJUST || channel->mType == ActionType::TYPE_CHECK)) {
                     for (int k = 0; k < channel->GetActionCount(); k++) {
                         Action* action = channel->GetAction(k);
                         if (action->mStartFrame < frame) {
                             continue;
                         }
-                        if (action->mType == 8) {
+                        if (action->mType == ActionType::TYPE_CHECK) {
                             int type = action->GetParamInt(0);
                             if (type == 0) {
                                 int id = action->GetParamInt(1);
@@ -244,7 +245,7 @@ static int GetCutLength(const Sequence* sequence, const Cut* cut) {
                                     skipped += frame - action->mStartFrame;
                                 }
                             }
-                        } else if (action->mType == 53) {
+                        } else if (action->mType == ActionType::TYPE_ADJUST) {
                             if (action->mEndFrame - action->mStartFrame <= 0) {
                                 end = action->mStartFrame;
                                 isEnd = 1;
@@ -272,10 +273,10 @@ static Action* FindMultiAudioAction(Sequence* sequence) {
     for (Cut* cut = Sequence::GetFirstCut(sequence); cut != 0; cut = GetNextCut(sequence, cut)) {
         for (int i = 0; i < cut->GetSectionCount(); i++) {
             Section* section = cut->GetSection(i);
-            if (section->mType == 1) {
+            if (section->mType == ActionType::CATEGORY_GENERAL) {
                 for (int j = 0; j < section->GetChannelCount(); j++) {
                     Channel* channel = section->GetChannel(j);
-                    if (channel->mType == 43) {
+                    if (channel->mType == ActionType::TYPE_AUDIO_MULTI) {
                         for (int k = 0; k < channel->GetActionCount(); k++) {
                             Action* action = channel->GetAction(k);
                             if (action->GetParamInt(0) == 0) {
@@ -376,7 +377,7 @@ Manager::Manager(atn::Task* parent)
     mStartFlash->SetTaskPause(1);
     mFadeColor = atn::FadeColor::SetTask(this, 0, 0, 0);
     mFadeColor->SetTaskPause(1);
-    mFadeCaptureState = 0;
+    mFadeCaptureState = FADE_CAPTURE_NONE;
     mFadeCaptureFrames = 0;
     mCaptureScheduled = 0;
     SequenceRoot::Create(this);
@@ -538,7 +539,8 @@ int Manager::Prepare(int id, int wait) {
 
 void Manager::PrepareSound(int id) {
     Sequence* sequence = GetSequence(id);
-    if (sequence != 0 && sequence->mSoundPrepared != 1 && (sequence->mType == 1 || sequence->mType == 3)) {
+    if (sequence != 0 && sequence->mSoundPrepared != 1 &&
+        (sequence->mType == Event::Sequence::TYPE_MAIN || sequence->mType == Event::Sequence::TYPE_IN_GAME)) {
         if (Config::instance_->mPreloadEventMA != 0) {
             mMultiAudioName.clear();
             mMultiAudioResumeDelayed = 0;
@@ -555,7 +557,7 @@ int Manager::Play(int id, atn::Vector3 position, float rotation, int notifyFlag)
     if (sequence == 0) {
         return 0;
     }
-    if (sequence->mType == 1 || sequence->mType == 3) {
+    if (sequence->mType == Event::Sequence::TYPE_MAIN || sequence->mType == Event::Sequence::TYPE_IN_GAME) {
         if (mSequence != 0) {
             return 0;
         }
@@ -567,7 +569,7 @@ int Manager::Play(int id, atn::Vector3 position, float rotation, int notifyFlag)
         mShowSeek = 0;
         mSeekEndFrames = 0;
         mIsTargetSeen = 0;
-        if (sequence->mType == 1) {
+        if (sequence->mType == Event::Sequence::TYPE_MAIN) {
             if (BattleTask::instance_ != 0) {
                 BattleTask::instance_->ClearBullets();
             }
@@ -582,16 +584,16 @@ int Manager::Play(int id, atn::Vector3 position, float rotation, int notifyFlag)
         for (int i = 0; i < (int)sequence->mCuts.size(); i++) {
             Cut* cut = sequence->GetCut(i);
             if (sequence->mCEvent == 1) {
-                cut->mSkip = 0;
+                cut->mSkip = Event::Cut::SKIP_NONE;
             } else if (sequence->mMovies.GetCount() > 0) {
-                if (cut->mSkip != 0) {
-                    cut->mSkip = 2;
+                if (cut->mSkip != Event::Cut::SKIP_NONE) {
+                    cut->mSkip = Event::Cut::SKIP_ALL;
                 }
-            } else if (cut->mSkip == 1 || cut->mSkip == 2) {
-                cut->mSkip = 3;
+            } else if (cut->mSkip == Event::Cut::SKIP_NEXT || cut->mSkip == Event::Cut::SKIP_ALL) {
+                cut->mSkip = Event::Cut::SKIP_FAST;
             }
-            if ((id == 9105 || id == 9203) && cut->mSkip != 0) {
-                cut->mSkip = 0;
+            if ((id == 9105 || id == 9203) && cut->mSkip != Event::Cut::SKIP_NONE) {
+                cut->mSkip = Event::Cut::SKIP_NONE;
             }
         }
         if (mBlackMaskEnds != 0) {
@@ -618,7 +620,7 @@ int Manager::Stop(int id, int skip) {
     if (sequence == 0) {
         return 0;
     }
-    if (sequence->mType == 1 || sequence->mType == 3) {
+    if (sequence->mType == Event::Sequence::TYPE_MAIN || sequence->mType == Event::Sequence::TYPE_IN_GAME) {
         mSequence = 0;
         mCommands.clear();
         if (mSequence == 0) {
@@ -642,7 +644,8 @@ int Manager::Stop(int id, int skip) {
     if (skip) {
         int id = sequence->mId;
         Sequence* found = GetSequence(id);
-        if (found != 0 && (found->mType == 1 || found->mType == 3)) {
+        if (found != 0 &&
+            (found->mType == Event::Sequence::TYPE_MAIN || found->mType == Event::Sequence::TYPE_IN_GAME)) {
             mStoppedId = id;
         }
     }
@@ -657,7 +660,8 @@ int Manager::IsPrepared(int id) {
     if (sequence == 0) {
         return 1;
     }
-    return sequence->GetState() >= 5 || sequence->GetState() == 0;
+    return sequence->GetState() >= Event::Sequence::STATE_UNPREPARED ||
+           sequence->GetState() == Event::Sequence::STATE_ERROR;
 }
 
 int Manager::IsPlaying(int id) {
@@ -665,7 +669,7 @@ int Manager::IsPlaying(int id) {
     if (sequence == 0) {
         return 0;
     }
-    return sequence->GetState() == 10;
+    return sequence->GetState() == Event::Sequence::STATE_PLAYING;
 }
 
 int Manager::IsFinished(int id) {
@@ -673,7 +677,7 @@ int Manager::IsFinished(int id) {
     if (sequence == 0) {
         return 1;
     }
-    return sequence->IsFinished() || sequence->GetState() == 0;
+    return sequence->IsFinished() || sequence->GetState() == Event::Sequence::STATE_ERROR;
 }
 
 int Manager::IsMain(int id) {
@@ -681,7 +685,7 @@ int Manager::IsMain(int id) {
     if (sequence == 0) {
         return 1;
     }
-    return sequence->mType == 1;
+    return sequence->mType == Event::Sequence::TYPE_MAIN;
 }
 
 int Manager::IsInGame(int id) {
@@ -689,7 +693,7 @@ int Manager::IsInGame(int id) {
     if (sequence == 0) {
         return 1;
     }
-    return sequence->mType == 3;
+    return sequence->mType == Event::Sequence::TYPE_IN_GAME;
 }
 
 int Manager::IsCEvent(int id) {
@@ -728,22 +732,22 @@ int Manager::EndStoppedSequence() {
 
 int Manager::AdvanceFadeCapture(int frame) {
     mFadeCaptureFrames = frame;
-    if (mFadeCaptureState == 0) {
-        mFadeCaptureState = 1;
-    } else if (mFadeCaptureState == 2) {
-        mFadeCaptureState = 3;
+    if (mFadeCaptureState == FADE_CAPTURE_NONE) {
+        mFadeCaptureState = FADE_CAPTURE_REQUESTED;
+    } else if (mFadeCaptureState == FADE_CAPTURE_READY) {
+        mFadeCaptureState = FADE_CAPTURE_START;
     }
     return mFadeCaptureState;
 }
 
 void Manager::StartScheduledCapture() {
     if (mCaptureScheduled != 0) {
-        if (mFadeCaptureState == 0) {
-            mFadeCaptureState = 1;
-        } else if (mFadeCaptureState == 2) {
-            mFadeCaptureState = 3;
+        if (mFadeCaptureState == FADE_CAPTURE_NONE) {
+            mFadeCaptureState = FADE_CAPTURE_REQUESTED;
+        } else if (mFadeCaptureState == FADE_CAPTURE_READY) {
+            mFadeCaptureState = FADE_CAPTURE_START;
         }
-        if (mFadeCaptureState == 3) {
+        if (mFadeCaptureState == FADE_CAPTURE_START) {
             mCaptureScheduled = 0;
         }
     }
@@ -751,7 +755,7 @@ void Manager::StartScheduledCapture() {
 
 void Manager::UpdateFadeCapture() {
     atn::FadeCapture* fade = GameTask::instance_ != 0 ? GameTask::instance_->mFadeCapture : mFadeCapture;
-    if (mFadeCaptureState == 1) {
+    if (mFadeCaptureState == FADE_CAPTURE_REQUESTED) {
         fade->mHold = 0;
         fade->mStart = 0;
         fade->mColorStart = 0xFFFFFFFF;
@@ -760,19 +764,19 @@ void Manager::UpdateFadeCapture() {
         fade->mDuration = mFadeCaptureFrames;
         fade->mStep = 1;
         fade->Capture();
-        mFadeCaptureState = 2;
-    } else if (mFadeCaptureState == 3) {
+        mFadeCaptureState = FADE_CAPTURE_READY;
+    } else if (mFadeCaptureState == FADE_CAPTURE_START) {
         fade->MeltTask();
         fade->mTime = 0;
         fade->mDepth = -100.0f;
         fade->mActive = 1;
-        mFadeCaptureState = 4;
-    } else if (mFadeCaptureState == 4) {
+        mFadeCaptureState = FADE_CAPTURE_FADING;
+    } else if (mFadeCaptureState == FADE_CAPTURE_FADING) {
         fade->mStep = (int)(0.2f + GetFrameStep());
         if (fade->IsEnd()) {
             fade->mStep = 1;
             fade->mActive = 0;
-            mFadeCaptureState = 0;
+            mFadeCaptureState = FADE_CAPTURE_NONE;
         }
     }
 }
@@ -871,24 +875,25 @@ void Manager::ExecCommands() {
             SkipSequence();
         } else if (command == 0) {
             Sequence* sequence = GetCurrentSequence();
-            if (sequence != 0 && sequence->mType == 1 && sequence->GetState() == 10) {
+            if (sequence != 0 && sequence->mType == Event::Sequence::TYPE_MAIN &&
+                sequence->GetState() == Event::Sequence::STATE_PLAYING) {
                 switch (sequence->GetCurrentCut()->mSkip) {
-                case 1: {
+                case Event::Cut::SKIP_NEXT: {
                     Sequence* current = GetCurrentSequence();
                     if (current != 0) {
                         current->SkipCurrentCut();
                     }
                     break;
                 }
-                case 2:
+                case Event::Cut::SKIP_ALL:
                     SkipSequence();
                     break;
-                case 3:
+                case Event::Cut::SKIP_FAST:
                     StartSkip();
                     break;
                 }
                 Cut* cut = sequence->GetCurrentCut();
-                atn::SoundManager::instance_->StopCategory(3, 10, cut->mSkip == 3);
+                atn::SoundManager::instance_->StopCategory(3, 10, cut->mSkip == Event::Cut::SKIP_FAST);
             }
         } else if (command == 1) {
             if (mSkip != 0) {
@@ -1144,7 +1149,7 @@ void Manager::CreateMap(Sequence* sequence, unsigned int flags) {
 void Manager::UpdateBlackMask() {
     Sequence* sequence = GetCurrentSequence();
     Cut* cut = sequence != 0 ? sequence->GetCurrentCut() : 0;
-    if (cut != 0 && sequence->GetState() == 10) {
+    if (cut != 0 && sequence->GetState() == Event::Sequence::STATE_PLAYING) {
         if (cut->mCinematic != 0 && mBlackMask->IsFreezeTask()) {
             if (mBlackMask->IsFreezeTask() != 0) {
                 mBlackMask->SetTimer(1.0f);
@@ -1857,7 +1862,7 @@ void PostSequence::LoopExecute() {
         Manager::s_Instance->mCameras[Manager::s_Instance->mOverrideCameraIndex].Update(1);
     }
     Sequence* sequence = Manager::s_Instance->GetCurrentSequence();
-    if (sequence != 0 && (sequence->GetState() == 10 || sequence->IsState11Or12())) {
+    if (sequence != 0 && (sequence->GetState() == Event::Sequence::STATE_PLAYING || sequence->IsState11Or12())) {
         for (int i = 0; i < 4; i++) {
             Manager::s_Instance->mCameras[i].Update(i == Manager::s_Instance->mActiveCamera);
         }
@@ -1949,7 +1954,7 @@ void Manager::PauseSounds(Sequence* sequence, const char* name, float volume, in
     if ((flags & 8) == 0 && actors != 0) {
         bool ready = true;
         for (int i = 0; i < sequence->GetActors().GetCount(); i++) {
-            if (sequence->GetActors()[i].GetState() == 0) {
+            if (sequence->GetActors()[i].GetState() == Event::Actor::STATE_NONE) {
                 ready = false;
                 break;
             }
@@ -2061,7 +2066,7 @@ void Manager::PrepareMultiAudio(Sequence* sequence, const char* name, int frame,
         }
         int start = GetCutStart(sequence, action->GetCut());
         mMultiAudioFrame = action->mStartFrame + start + mMultiAudioStartDelay;
-        if (mMultiAudioFrame <= mMultiAudioStartDelay + 3 && sequence->GetState() != 10) {
+        if (mMultiAudioFrame <= mMultiAudioStartDelay + 3 && sequence->GetState() != Event::Sequence::STATE_PLAYING) {
             PauseSoundsForAction(sequence, action);
         }
         name = data->GetName().c_str();
@@ -2148,10 +2153,10 @@ void Manager::CreateVoiceList(const Sequence* sequence) {
     while (cut != 0) {
         for (int i = 0; i < cut->GetSectionCount(); i++) {
             Section* section = cut->GetSection(i);
-            if (section->mEnabled != 0 && section->mType == 1) {
+            if (section->mEnabled != 0 && section->mType == ActionType::CATEGORY_GENERAL) {
                 for (int j = 0; j < section->GetChannelCount(); j++) {
                     Channel* channel = section->GetChannel(j);
-                    if (channel->mEnabled != 0 && channel->mType == 5) {
+                    if (channel->mEnabled != 0 && channel->mType == ActionType::TYPE_AUDIO_VOICE) {
                         for (int k = 0; k < channel->GetActionCount(); k++) {
                             Action* action = channel->GetAction(k);
                             const StringData* name = sequence->GetSounds().Find(action->GetParamInt(0));

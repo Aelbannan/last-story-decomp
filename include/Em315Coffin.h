@@ -26,6 +26,18 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em315Coffin : public SpecialEnemyBase {
 public:
+    // Values of mActionMode from 6 on. Names descriptive, from the functions that update them and the words of the csv
+    // file in the comments.
+    enum {
+        ACTION_MODE_IDLE = 6,
+        ACTION_MODE_APPROACH = 7,
+        ACTION_MODE_BATTLE_MOVE = 8,  // ACT_BATTLE_MOVE
+        ACTION_MODE_WIDE_ATTACK = 9,  // WideSkillId, also DrainSkillId
+        ACTION_MODE_SHADE_RAY = 10,   // ShadeRaySkillId
+        ACTION_MODE_CONTROL = 11,     // only the common motion, never set
+        ACTION_MODE_STABLE = 12,      // StableStart
+        ACTION_MODE_STABLE_END = 13
+    };
     // sizeof 0x10. The names of the struct, of mTimer and of Update are descriptive.
     struct Attack {
         Attack() : mSkillId(0), mUnk04(0), mCoolTime(0), mTimer(0) {}

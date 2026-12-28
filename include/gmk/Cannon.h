@@ -13,6 +13,11 @@ namespace gmk {
 // The same is true for the functions, apart from those that the RSO names.
 class Cannon : public GimmickCommon {
 public:
+    // Values of mState. Names descriptive, from LoopExecute and ScriptTrigger.
+    enum {
+        STATE_INIT = 0, STATE_CLOSED = 1, STATE_START_REQUEST = 2, STATE_START = 3, STATE_SHOOT_WAIT = 4,
+        STATE_SHOOT = 5, STATE_CRUSH = 6, STATE_CRUSHED = 7
+    };
     Cannon(atn::Task* parent, int id, int no);  // 0x804083A8
     virtual ~Cannon();
     virtual bool Query();

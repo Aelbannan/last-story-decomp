@@ -20,7 +20,8 @@
 
 Arms::Arms(int category, int number, int c, CharaTask* owner, int unused)
     : mCategory(category), mNumber(number), mUnk00C(c), mModel(0x505), mParentMtx(0), mRotation(0.0f, 0.0f, 0.0f),
-      mScale(1.0f, 1.0f, 1.0f), mOwner(owner), mShotNodeNo(-1), mState(3), mUseNum(-1), mIsUseLimited(0), mEfpPlaying(0),
+      mScale(1.0f, 1.0f, 1.0f), mOwner(owner), mShotNodeNo(-1), mState(STATE_READY), mUseNum(-1), mIsUseLimited(0),
+      mEfpPlaying(0),
       mEffect(0) {
     mMtx.SetIdentity();
     mParam = GetArmsParam(mCategory, mNumber);
@@ -30,7 +31,7 @@ Arms::Arms(int category, int number, int c, CharaTask* owner, int unused)
         char path[256];
         sprintf(path, "/database/equipment/%s.chr", name.c_str());
         mFile.LoadRequest(path);
-        mState = 0;
+        mState = STATE_FILE;
     }
     for (int i = 0; i < 3; i++) {
         mSkills[i] = db::GetSkill(mParam->mSkillIds[i]);
@@ -43,18 +44,18 @@ Arms::~Arms() {
 
 int Arms::IsLoading() {
     switch (mState) {
-    case 0:
+    case STATE_FILE:
         if (mFile.IsLoading()) {
             return 1;
         }
-        mState = 1;
+        mState = STATE_PARSE;
         // fall through
-    case 1:
+    case STATE_PARSE:
         ReadChrFile();
         mFile.Release();
-        mState = 2;
+        mState = STATE_MODEL;
         // fall through
-    case 2:
+    case STATE_MODEL:
         if (mModel.IsLoading()) {
             return 1;
         }
@@ -62,7 +63,7 @@ int Arms::IsLoading() {
             return 1;
         }
         mShotNodeNo = mModel.GetNodeNoByName("shot", 0);
-        mState = 3;
+        mState = STATE_READY;
         break;
     }
     return 0;
@@ -119,7 +120,7 @@ void Arms::ReadChrFile() {
 }
 
 void Arms::UpdateMatrix() {
-    if (mState != 3) {
+    if (mState != STATE_READY) {
         IsLoading();
         return;
     }
@@ -134,7 +135,7 @@ void Arms::UpdateMatrix() {
 }
 
 void Arms::DrawRegister() {
-    if (mState == 3 && mModel.mLod[0].mChunk != 0) {
+    if (mState == STATE_READY && mModel.mLod[0].mChunk != 0) {
         mModel.DrawRegister();
     }
 }
@@ -227,7 +228,9 @@ int CheckSPHitCondition(const db::wp::SP& sp, int kind, const atn::Vector3& posi
         if ((attacker->HasSwordArms() && (kind == 0 || special)) || (attacker->HasCrossbow() && (kind == 1 || kind == 2))) {
             return 1;
         }
-        if (mode == 6 && (subMode == 11 || (subMode >= 75 && subMode <= 81))) {
+        if (mode == CharaTask::CONTROL_MODE_PROGRAM &&
+            (subMode == CharaTask::CTRL_SUB_WALL_SLASH ||
+             (subMode >= CharaTask::CTRL_SUB_THRUST && subMode <= CharaTask::CTRL_SUB_THRUST_FOR_GHOUL))) {
             return 1;
         }
         if (skill != 0 && skill->mId == 1216) {
@@ -236,7 +239,9 @@ int CheckSPHitCondition(const db::wp::SP& sp, int kind, const atn::Vector3& posi
         break;
     case 3:
         if (!attacker->HasCrossbow() && kind == 2 &&
-            !(mode == 6 && ((subMode >= 75 && subMode <= 81) || subMode == 11)) &&
+            !(mode == CharaTask::CONTROL_MODE_PROGRAM &&
+              ((subMode >= CharaTask::CTRL_SUB_THRUST && subMode <= CharaTask::CTRL_SUB_THRUST_FOR_GHOUL) ||
+               subMode == CharaTask::CTRL_SUB_WALL_SLASH)) &&
             !(skill != 0 && skill->mId == 1216)) {
             return 1;
         }
@@ -260,8 +265,8 @@ int CheckSPHitCondition(const db::wp::SP& sp, int kind, const atn::Vector3& posi
         if (sp.mArgument > 0 && sp.mArgument == target->GetParam()->mJob) {
             return 1;
         }
-        if ((sp.mArgument == 2 && target->GetParam()->mJob == 3) ||
-            (sp.mArgument == 3 && target->GetParam()->mJob == 2)) {
+        if ((sp.mArgument == 2 && target->GetParam()->mJob == CharaParam::JOB_HEAL) ||
+            (sp.mArgument == 3 && target->GetParam()->mJob == CharaParam::JOB_MAGIC)) {
             return 1;
         }
         break;
@@ -317,12 +322,13 @@ int CheckSPHitCondition(const db::wp::SP& sp, int kind, const atn::Vector3& posi
         }
         break;
     case 11:
-        if (mode == 6 && (subMode == 6 || subMode == 7)) {
+        if (mode == CharaTask::CONTROL_MODE_PROGRAM &&
+            (subMode == CharaTask::CTRL_SUB_DASH_ATTACK || subMode == CharaTask::CTRL_SUB_JUMP_ATTACK)) {
             return 1;
         }
         break;
     case 12:
-        if (mode == 6 && subMode == 10) {
+        if (mode == CharaTask::CONTROL_MODE_PROGRAM && subMode == CharaTask::CTRL_SUB_GUARD_COUNTER) {
             return 1;
         }
         break;
@@ -363,7 +369,7 @@ int CheckSPHitCondition(const db::wp::SP& sp, int kind, const atn::Vector3& posi
         }
         break;
     case 21:
-        if (mode == 6 && subMode == 11) {
+        if (mode == CharaTask::CONTROL_MODE_PROGRAM && subMode == CharaTask::CTRL_SUB_WALL_SLASH) {
             return 1;
         }
         break;
@@ -373,7 +379,8 @@ int CheckSPHitCondition(const db::wp::SP& sp, int kind, const atn::Vector3& posi
         }
         break;
     case 24:
-        if (mode == 6 && subMode == 14 && attacker->mModel.mMotionSets[0].mMotionNo == 349) {
+        if (mode == CharaTask::CONTROL_MODE_PROGRAM && subMode == CharaTask::CTRL_SUB_CHARGE_ATTACK &&
+            attacker->mModel.mMotionSets[0].mMotionNo == 349) {
             return 1;
         }
         break;

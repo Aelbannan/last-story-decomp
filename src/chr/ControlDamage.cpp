@@ -246,13 +246,13 @@ int ControlKnockdown::Execute() {
                                                           mOwner->GetColliMask() | 0x80000000, 0, 0)) {
                 if ((entry.mOwner->GetFlags() & 8) == 8 && mHitGimmick != 0) {
                     GimmickCommon* gimmick = static_cast<GimmickCommon*>(entry.mOwner->GetOwner());
-                    if (gimmick->mKind == 1 && gimmick->IsDamageable() != 0) {
+                    if (gimmick->mKind == GimmickCommon::KIND_FRAGILE_OBJECT && gimmick->IsDamageable() != 0) {
                         gmk::ScriptParam param;
                         param.mState = 4;
                         gimmick->ScriptTrigger(&param);
                     }
                 }
-                if ((entry.mFlags & 4) != 4) {
+                if ((entry.mFlags & atn::ColliResult::HIT_STEEP) != atn::ColliResult::HIT_STEEP) {
                     model.SetMotion(0, 0x3F, 0.0f, 0, 0, 0.1f, 1);
                     mStepFrame = 0;
                     mStep = 1;

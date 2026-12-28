@@ -19,6 +19,17 @@ class EnemyQuarkSecond;
 // effect has the name of its file.
 class EnemyQuarkFirst : public SpecialEnemyBase {
 public:
+    // Values of mStance and mNextStance. Names descriptive, from what each value does.
+    enum { STANCE_POWER_HIT = 0, STANCE_FULL_GUARD = 1, STANCE_NONE = 2 };
+    // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
+    enum {
+        ACTION_MODE_WAIT = 6,
+        ACTION_MODE_APPROACH = 7,
+        ACTION_MODE_JUMP_ATTACK = 8,    // mJumpAttack
+        ACTION_MODE_CHANGE_STANCE = 9,
+        ACTION_MODE_WARP = 10,
+        ACTION_MODE_DASH = 11           // SetDashPositions
+    };
     EnemyQuarkFirst(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~EnemyQuarkFirst();                           // slot 0  0x803387DC

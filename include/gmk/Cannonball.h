@@ -22,6 +22,18 @@ class DropItem;
 // The same is true for the functions, apart from those that the RSO names.
 class Cannonball : public GimmickCommon {
 public:
+    // Values of mState. Names descriptive, from LoopExecute and ScriptTrigger.
+    enum {
+        STATE_INIT = 0,
+        STATE_SET = 1,        // at the place of the scene
+        STATE_CARRIED = 2,
+        STATE_DROPPED = 3,
+        STATE_ON_GROUND = 4,
+        STATE_THROWN = 5,
+        STATE_SHOT = 6,       // reaches the target after a given time
+        STATE_MINE = 7,       // explodes when a character comes near
+        STATE_EXPLODED = 8
+    };
     Cannonball(atn::Task* parent, const gs::GimmickPoint* point);  // 0x803F9FA8
     virtual ~Cannonball();
     virtual bool Query();

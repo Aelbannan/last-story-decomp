@@ -28,9 +28,18 @@ class EnemyJill : public EnemyTask {
 public:
     // Values of mActionMode, after those of CharaTask. Names descriptive, from the functions of the modes.
     enum {
+        ACTION_MODE_DEFAULT = 6,
+        ACTION_MODE_APPROACH = 7,
+        ACTION_MODE_NORMAL_ATTACK = 8,
+        ACTION_MODE_HIGH_JUMP_ATTACK = 9,
+        ACTION_MODE_MOVE_AWAY = 11,
+        ACTION_MODE_SPECIAL_ATTACK = 12,
         ACTION_MODE_TARGET_DEFEATED = 14,  // the target is defeated, motion 0x140
+        ACTION_MODE_CATCH = 15,
         ACTION_MODE_ABSORB = 16,           // absorbs the caught character
-        ACTION_MODE_ABSORB_END = 17        // lets it go
+        ACTION_MODE_ABSORB_END = 17,       // lets it go
+        ACTION_MODE_COLOR_CHANGE = 18,
+        ACTION_MODE_NO_FORCE = 20          // only a case of Damaged, never set
     };
 
     // An event during the battle (the name is descriptive), sizeof 0x10, filled from a text file at 0x8032E6E0.

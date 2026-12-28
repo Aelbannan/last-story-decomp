@@ -35,11 +35,11 @@ void GameSaveTask::LoopExecute() {
     }
 
     switch (mState) {
-        case 0:
-            mState = 1;
+        case STATE_INIT:
+            mState = STATE_SELECT;
             break;
 
-        case 1:
+        case STATE_SELECT:
             if (atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_0) ||
                 atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_26)) {
                 mCursor = mCursor == 0 ? 16 : mCursor - 1;
@@ -56,24 +56,24 @@ void GameSaveTask::LoopExecute() {
                     if (mBackground != 0) {
                         mBackground->Start(mBuffer, mCursor, 1);
                     }
-                    mState = 4;
+                    mState = STATE_SAVING;
                 } else {
-                    mState = 2;
+                    mState = STATE_OVERWRITE;
                     mOverwrite = 0;
                 }
             } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-                mState = 3;
+                mState = STATE_CLOSE;
             }
             break;
 
-        case 2:
+        case STATE_OVERWRITE:
             if (atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_26) ||
                 atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_25)) {
                 mOverwrite = !mOverwrite;
             }
 
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-                mState = 1;
+                mState = STATE_SELECT;
                 if (mOverwrite != 0) {
                     mBuffer.GetData()->Save();
                     mHeaders[mCursor].Create(*mBuffer.GetData(), atn::GetCalenderTime());
@@ -81,30 +81,30 @@ void GameSaveTask::LoopExecute() {
                     if (mBackground != 0) {
                         mBackground->Start(mBuffer, mCursor, 1);
                     }
-                    mState = 4;
+                    mState = STATE_SAVING;
                 }
             } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-                mState = 1;
+                mState = STATE_SELECT;
             }
             break;
 
-        case 4:
+        case STATE_SAVING:
             if (mBackground != 0) {
                 if (!mBackground->mIsRunning) {
-                    mState = 1;
+                    mState = STATE_SELECT;
                 }
             } else {
-                mState = 1;
+                mState = STATE_SELECT;
             }
             break;
 
-        case 5:
+        case STATE_DELETING:
             if (mBackground != 0) {
                 if (!mBackground->mIsRunning) {
-                    mState = 1;
+                    mState = STATE_SELECT;
                 }
             } else {
-                mState = 1;
+                mState = STATE_SELECT;
             }
             break;
     }
@@ -118,7 +118,7 @@ void GameSaveTask::Draw() {
     DrawSlotList(mHeaders);
 
     switch (mState) {
-        case 2:
+        case STATE_OVERWRITE:
             atn::DrawHelper::instance_->DrawD2Rect(180.0f, 180.0f, 0.0f, 200.0f, 200.0f, 0xFF000000);
             atn::DrawHelper::instance_->DrawFont(200.0f, 200.0f, 0.0f, 16.0f, 16.0f, "上書きしますか？",
                                                  0xFFFFFFFF, true, 1, 0.0f, false);
@@ -128,7 +128,7 @@ void GameSaveTask::Draw() {
                                                  mOverwrite == 0 ? 0xFFFFFF00 : 0xFFFFFFFF, true, 1, 0.0f, false);
             break;
 
-        case 4:
+        case STATE_SAVING:
             atn::DrawHelper::instance_->DrawD2Rect(180.0f, 180.0f, 0.0f, 200.0f, 200.0f, 0xFF000000);
             atn::DrawHelper::instance_->DrawFont(200.0f, 200.0f, 0.0f, 16.0f, 16.0f, "セーブ中です",
                                                  0xFFFFFFFF, true, 1, 0.0f, false);
@@ -138,7 +138,7 @@ void GameSaveTask::Draw() {
 
 void GameSaveTask::StartSave(int slot) {
     if (mBackground == 0) {
-        mState = 1;
+        mState = STATE_SELECT;
         return;
     }
 
@@ -148,12 +148,12 @@ void GameSaveTask::StartSave(int slot) {
     if (mBackground != 0) {
         mBackground->Start(mBuffer, slot, 1);
     }
-    mState = 4;
+    mState = STATE_SAVING;
 }
 
 void GameSaveTask::StartDelete(int slot) {
     if (mBackground == 0) {
-        mState = 1;
+        mState = STATE_SELECT;
         return;
     }
 
@@ -161,5 +161,5 @@ void GameSaveTask::StartDelete(int slot) {
         mBackground->ClearSlot(slot);
         memset(&mHeaders[slot], 0, sizeof(GameSaveDataHeader));
     }
-    mState = 5;
+    mState = STATE_DELETING;
 }

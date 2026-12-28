@@ -17,6 +17,17 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em312DarkServant : public SpecialEnemyBase {
 public:
+    // Values of mActionMode from 6 on. Names descriptive, the attacks after the words of the csv file in the comments.
+    enum {
+        ACTION_MODE_IDLE = 6,
+        ACTION_MODE_MOVE_AROUND = 7,   // MoveRadius, around the master
+        ACTION_MODE_APPROACH = 8,
+        ACTION_MODE_ATTACK_VERT = 9,   // VertSkillId
+        ACTION_MODE_ATTACK_HORZ = 10,  // HorzSkillId
+        ACTION_MODE_ATTACK_ALL = 11,   // AttackAllSkillId
+        ACTION_MODE_BREATH = 12,       // BreathSkillId
+        ACTION_MODE_DOWN = 13          // DamageCountMax
+    };
     // An attack with its waiting time, sizeof 0x10. The name is descriptive.
     struct AttackParam {
         AttackParam() : mSkillId(0), mUnk04(0), mCoolTime(0), mCoolTimer(0) {}

@@ -55,6 +55,25 @@ struct GimmickDamageParam {
 // The names of the members are descriptive, unless a comment says something else.
 class GimmickCommon : public atn::Task {
 public:
+    // Values of mLoadState. Names descriptive, from CheckCommonState.
+    enum { LOAD_STATE_REQUEST = 0, LOAD_STATE_FILE = 1, LOAD_STATE_RESOURCES = 2, LOAD_STATE_DONE = 3 };
+    // Values of mKind, the thousands of the gimmick id. The names are those of the classes that SetTask creates.
+    enum {
+        KIND_FRAGILE_OBJECT = 1, KIND_AUTOMATIC_DOOR = 2, KIND_PLAY_EFFECT = 4, KIND_ON_OFF = 5,
+        KIND_REINFORCE_POINT = 6, KIND_CANNONBALL = 7, KIND_ITEM = 8, KIND_MEETING_SPOT = 9, KIND_SWING_OBJECT = 10,
+        KIND_LEAF = 11, KIND_BAT = 13, KIND_PIGEON_MANAGER = 14, KIND_PIGEON_MANAGER_2 = 15, KIND_BRAZIER = 16,
+        KIND_CANNON = 17, KIND_DROP_ITEM = 18, KIND_SWING_OBJECT_2 = 19, KIND_CHICKEN_MANAGER = 20,
+        KIND_TREASURE_BOX = 21, KIND_HEAL_POINT = 22, KIND_FALLING_TOWER = 24, KIND_TRAP = 26, KIND_COFFIN = 27,
+        KIND_MOTION_OBJECT = 28, KIND_SKELTONS_MIRROR = 29, KIND_LEMON = 30, KIND_BANANA = 31, KIND_FLAMING_ARROW = 32,
+        KIND_OCEAN = 33, KIND_WAIT_OBJECT = 34, KIND_BULLET_POINT = 35, KIND_COURTYARD = 36, KIND_FIREWORKS = 37,
+        KIND_ARENA_FLOOR = 38, KIND_AUGUR = 39, KIND_ROOM_LIGHT = 40, KIND_LAND_MINE = 41, KIND_SHAKE_CAMERA = 42,
+        KIND_ATTRACT_HATE_POINT = 43, KIND_CHARA_LIGHT = 44, KIND_DOOR_SEAL = 45, KIND_ROTARY_ROOM = 46,
+        KIND_SPARK_CUBE = 48, KIND_FLY_OBJ_MANAGER = 49, KIND_INTERACTION_SPOT = 50, KIND_MAP_LIFT = 51,
+        KIND_RAIN_DROPS = 52, KIND_OPEN_BOARD = 53, KIND_FLOATING_BOX = 54, KIND_CHARA_OBJ = 55, KIND_PASS_BOARD = 56,
+        KIND_WATER_LEVEL = 57, KIND_TODOME_COUNT_UP = 58, KIND_LEMON_BUCKET = 59, KIND_RANDOM_MERCHANT = 60,
+        KIND_RANDOM_ITEM = 61, KIND_SAVE_POINT = 63, KIND_WINDY_ITEM = 64, KIND_LOTTA_SUMMON = 65, KIND_CHAIN = 66,
+        KIND_CHARA_PATH_MOVE = 67
+    };
     GimmickCommon(atn::Task* parent, int id, int no);  // 0x803EC568
 
     virtual ~GimmickCommon();                                   // slot 0  0x803EC69C

@@ -46,15 +46,15 @@ void ReinforcePoint::Start() {
             break;
     }
     if (mChara != 0) {
-        mChara->mCharaFlags |= 0x80000;
+        mChara->mCharaFlags |= CharaTask::CHARA_FLAG_REINFORCE;
     }
     mReinforceRequest = (mPoint->mIntParams[2] >> 1) & 1;
 }
 
 void ReinforcePoint::LoopExecute() {
     if (mChara == 0 || mChara->mRemote || !IsActive()) {
-        if (mChara != 0 && mChara->CheckFlag(0x80000)) {
-            mChara->mCharaFlags &= ~0x80000;
+        if (mChara != 0 && mChara->CheckFlag(CharaTask::CHARA_FLAG_REINFORCE)) {
+            mChara->mCharaFlags &= ~CharaTask::CHARA_FLAG_REINFORCE;
         }
         return;
     }
@@ -93,29 +93,29 @@ void ReinforcePoint::LoopExecute() {
         mChara->mDeadDone = 0;
         mChara->GetModel()->SetColor(atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
         if (mState == 3) {
-            if (!mChara->CheckFlag(0x10000000)) {
-                mChara->AddCharaFlags(0x10000000);
+            if (!mChara->CheckFlag(CharaTask::CHARA_FLAG_REINFORCE_LEVEL)) {
+                mChara->AddCharaFlags(CharaTask::CHARA_FLAG_REINFORCE_LEVEL);
                 mChara->mStatus.mGrowth.mLv += 8.0f;
                 changed = true;
             }
         } else {
-            if (mChara->CheckFlag(0x10000000)) {
-                mChara->ClearCharaFlags(0x10000000);
+            if (mChara->CheckFlag(CharaTask::CHARA_FLAG_REINFORCE_LEVEL)) {
+                mChara->ClearCharaFlags(CharaTask::CHARA_FLAG_REINFORCE_LEVEL);
                 mChara->mStatus.mGrowth.mLv -= 8.0f;
                 changed = true;
             }
         }
         if (Config::instance_->mCurrentLevel == 3 && mChara->fn_8017CB2C()) {
-            if (!mChara->CheckFlag(0x800000)) {
-                mChara->mCharaFlags |= 0x800000;
+            if (!mChara->CheckFlag(CharaTask::CHARA_FLAG_BOSS_LEVEL)) {
+                mChara->mCharaFlags |= CharaTask::CHARA_FLAG_BOSS_LEVEL;
                 mChara->mStatus.mGrowth.mLv += Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelAddBoss;
                 mChara->mStatus.mGrowth.mAtk += 1000.0f;
                 mChara->mStatus.mGrowth.mMAtk += 1000.0f;
                 changed = true;
             }
         } else {
-            if (mChara->CheckFlag(0x800000)) {
-                mChara->mCharaFlags &= ~0x800000;
+            if (mChara->CheckFlag(CharaTask::CHARA_FLAG_BOSS_LEVEL)) {
+                mChara->mCharaFlags &= ~CharaTask::CHARA_FLAG_BOSS_LEVEL;
                 mChara->mStatus.mGrowth.mLv -= Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelAddBoss;
                 mChara->mStatus.mGrowth.mAtk -= 1000.0f;
                 mChara->mStatus.mGrowth.mMAtk -= 1000.0f;
@@ -185,9 +185,9 @@ int ReinforcePoint::ScriptTrigger(ScriptParam* param) {
         mState = state;
         if (mChara != 0) {
             if (state >= 2) {
-                mChara->mCharaFlags |= 0x80000;
+                mChara->mCharaFlags |= CharaTask::CHARA_FLAG_REINFORCE;
             } else {
-                mChara->mCharaFlags &= ~0x80000;
+                mChara->mCharaFlags &= ~CharaTask::CHARA_FLAG_REINFORCE;
             }
         }
     }

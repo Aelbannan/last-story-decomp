@@ -106,7 +106,7 @@ bool Em310Gargoyle::Query() {
         mPointMove.mMovePointType = 2;
         mTurnRate = 1.0f;
         mShowHateLine = 0;
-        mActionMode = 6;
+        mActionMode = ACTION_MODE_WAIT;
         SetControlMode(CONTROL_MODE_ACTION);
         return true;
     }
@@ -154,10 +154,10 @@ void Em310Gargoyle::LoopExecute() {
         SetControlMode(CONTROL_MODE_ACTION);  // never reached; the game has the call without its arguments (0x8030A97C)
     } else {
         switch (mActionMode) {
-        case 7:
+        case ACTION_MODE_FLY_ROUND:
             UpdateFlyRound();
             break;
-        case 8:
+        case ACTION_MODE_DIVE_ATTACK:
             UpdateDiveAttack();
             break;
         default:
@@ -559,7 +559,7 @@ void Em310Gargoyle::UpdateDiveAttack() {
         mDiveState++;
         mRouteRate = 0.0f;
         if (mDiveState == 3) {
-            mActionMode = 6;
+            mActionMode = ACTION_MODE_WAIT;
             SetControlMode(CONTROL_MODE_ACTION);
             mUnk14F0 = false;
             mIsShotDown = false;
@@ -578,7 +578,7 @@ void Em310Gargoyle::UpdateDiveAttack() {
 }
 
 void Em310Gargoyle::StartFlyRound(int start) {
-    mActionMode = 7;
+    mActionMode = ACTION_MODE_FLY_ROUND;
     if (start) {
         int first = GameTask::instance_->mScene->GetMovePointNo(mBattleParam.mStartPointId);
         int last = GameTask::instance_->mScene->GetMovePointNo(mBattleParam.mEndPointId);
@@ -605,7 +605,7 @@ void Em310Gargoyle::StartFlyRound(int start) {
 }
 
 void Em310Gargoyle::StartDiveAttack() {
-    mActionMode = 8;
+    mActionMode = ACTION_MODE_DIVE_ATTACK;
     SetControlMode(CONTROL_MODE_ACTION);
     const GameScene* scene = GameTask::instance_->mScene;
     mDiveCurvePoints[0] = scene->GetMovePointByNo(mPrevRoutePoint)->mPosition;

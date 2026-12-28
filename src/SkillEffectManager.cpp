@@ -37,7 +37,8 @@ namespace {
 
 // Inlined in 0x8059CCB0, the name is descriptive.
 inline bool IsSpecialWeapon(const CharaTask* chara) {
-    if (chara->mMainArms == 0 || chara->mMainArms->mParam == 0 || chara->mMainArms->mParam->mCategory != 0) {
+    if (chara->mMainArms == 0 || chara->mMainArms->mParam == 0 ||
+        chara->mMainArms->mParam->mCategory != ArmsParam::CATEGORY_SWORD) {
         return false;
     }
     int number = chara->mMainArms->mParam->mNumber % 1000;

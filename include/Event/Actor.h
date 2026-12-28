@@ -33,6 +33,16 @@ class Puppeteer;
 // word is one of the parameter tables of the actions; the other member names are descriptive.
 class Actor : public CommonData {
 public:
+    // Values of mState: what the actor stands for. Names descriptive, from what each value does. 5 is not used.
+    enum {
+        STATE_NONE = 0,
+        STATE_CHARA = 1,
+        STATE_GIMMICK = 2,
+        STATE_MODEL = 3,
+        STATE_DUMMY = 4,
+        STATE_WORLD = 6,    // "!world" or no name
+        STATE_PLAYER = 7    // "!player"
+    };
     // The RSO has a nested type of this name; 0x8008A00C fills a vector of them.
     typedef atn::ModelNodeVariation NodeVar;
 
@@ -166,11 +176,11 @@ public:
     unsigned int GetIsUnused() const { return mIsUnused; }
     unsigned int GetSavedMotionEffect() const { return mSavedMotionEffect; }
     // Its object is a CharaTask. Inlined in 0x804881B8 and 0x80488534; the name is descriptive.
-    bool IsChara() const { return mState == 1 || mState == 7; }
+    bool IsChara() const { return mState == STATE_CHARA || mState == STATE_PLAYER; }
 
     // Weak functions of ActionActor.cpp.
     // 0x80551D78, name descriptive: is it no real actor, but the origin of the event
-    int IsWorld() const { return mState == 6; }
+    int IsWorld() const { return mState == STATE_WORLD; }
     int GetPositionTransCurve() const { return mPositionTransCurve; }  // 0x80551DFC, name descriptive
     atn::Vector3 GetStartPosition() const { return mStartPosition; }  // 0x80551E04, name descriptive
     atn::Vector3 GetStartRotation() const { return mStartRotation; }  // 0x80551E18, name descriptive

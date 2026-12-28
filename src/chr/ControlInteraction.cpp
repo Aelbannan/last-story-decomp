@@ -59,12 +59,12 @@ int ControlDuckUnderA::Execute() {
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
         result = 1;
     }
-    if (mOwner->CheckFlag(0x08000000)) {
-        mOwner->mCharaFlags |= 0x200;
+    if (mOwner->CheckFlag(CharaTask::CHARA_FLAG_DUCK_PASS_WALLS)) {
+        mOwner->mCharaFlags |= CharaTask::CHARA_FLAG_PASS_WALLS;
     }
     mOwner->fn_8013CB68(1.0f, mOwner->mRotation, 1.0f, 1);
-    if (mOwner->CheckFlag(0x08000000)) {
-        mOwner->mCharaFlags &= ~0x200;
+    if (mOwner->CheckFlag(CharaTask::CHARA_FLAG_DUCK_PASS_WALLS)) {
+        mOwner->mCharaFlags &= ~CharaTask::CHARA_FLAG_PASS_WALLS;
     }
     return result;
 }

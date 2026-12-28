@@ -93,12 +93,12 @@ Dialog::Dialog(atn::Task* parent)
         Cut* cut = sequence->GetCut(i);
         for (int j = 0; j < cut->GetSectionCount(); j++) {
             Section* section = cut->GetSection(j);
-            if (section->mType != 4) {
+            if (section->mType != ActionType::CATEGORY_DIALOG) {
                 continue;
             }
             for (int k = 0; k < section->GetChannelCount(); k++) {
                 Channel* channel = section->GetChannel(k);
-                if (channel->mType != 0x29) {
+                if (channel->mType != ActionType::TYPE_DIALOG_SPEAKER) {
                     continue;
                 }
                 for (int l = 0; l < channel->GetActionCount(); l++) {
@@ -366,7 +366,8 @@ void Dialog::UpdateInput() {
         mTextWait = 2;
         mIsTextComplete = 1;
     }
-    if (mTextState == 0 && Manager::GetInstance()->GetCurrentSequence() != 0 && Manager::GetInstance()->GetCurrentSequence()->GetState() == 10) {
+    if (mTextState == 0 && Manager::GetInstance()->GetCurrentSequence() != 0 &&
+        Manager::GetInstance()->GetCurrentSequence()->GetState() == Event::Sequence::STATE_PLAYING) {
         mTextState = 1;
     }
     if (mTextState == 2) {

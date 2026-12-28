@@ -20,6 +20,16 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em205Ogre : public SpecialEnemyBase {
 public:
+    // Values of mActionMode from 6 on. Names descriptive, from the functions that update them and the words of the csv
+    // file in the comments.
+    enum {
+        ACTION_MODE_IDLE = 6,
+        ACTION_MODE_WAIT = 7,
+        ACTION_MODE_APPROACH = 8,
+        ACTION_MODE_SWING = 9,                // SkillId and SwingSkillId
+        ACTION_MODE_SPIT = 10,                // SpitSkillId
+        ACTION_MODE_MOVE_TO_HEAL_CIRCLE = 11  // HealCircleMoveHpMin
+    };
     Em205Ogre(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~Em205Ogre() {}                               // slot 0  0x802BA898

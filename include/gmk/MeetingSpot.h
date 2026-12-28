@@ -19,7 +19,7 @@ public:
           mPoint(point),
           mMovePoint(0) {
         mState = 0;
-        mLoadState = 1;
+        mLoadState = LOAD_STATE_FILE;
         for (int i = 0; i < 2; i++) {
             mChara[i] = 0;
             mLastChara[i] = 0;

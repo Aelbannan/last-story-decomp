@@ -57,7 +57,7 @@ void LandMine::ParseFile() {
 
 bool LandMine::Query() {
     if (CheckCommonState() == 0) {
-        mState = 1;
+        mState = STATE_OFF;
         return true;
     }
     return false;
@@ -77,12 +77,12 @@ void LandMine::Start() {
 }
 
 void LandMine::LoopExecute() {
-    if (mState == 1) {
+    if (mState == STATE_OFF) {
         mColli.ClearFlags(1);
         return;
     }
     switch (mState) {
-    case 2:
+    case STATE_READY:
         mColli.SetFlags(1);
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             if (player->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
@@ -99,12 +99,12 @@ void LandMine::LoopExecute() {
             }
         }
         break;
-    case 3:
+    case STATE_EXPLODED:
         mColli.ClearFlags(1);
         mTimer++;
         if (mTimer > mPoint->mIntParams[0]) {
             mTimer = 0;
-            mState = 2;
+            mState = STATE_READY;
         }
         break;
     }
@@ -116,7 +116,7 @@ void LandMine::LoopExecute() {
 }
 
 void LandMine::Draw() {
-    if (mState == 2 && Config::instance_->mDrawMap != 0 && mHasModel != 0) {
+    if (mState == STATE_READY && Config::instance_->mDrawMap != 0 && mHasModel != 0) {
         if (GetCurrentModel() != 0) {
             DrawModel(GetCurrentModel());
         }
@@ -129,13 +129,13 @@ int LandMine::ScriptTrigger(ScriptParam* param) {
     }
     mState = param->mState;
     switch (mState) {
-    case 1:
-    case 3:
+    case STATE_OFF:
+    case STATE_EXPLODED:
         if (mHasModel != 0 && mWaitEfp.mData != 0 && atn::EffectManager::instance_ != 0) {
             atn::EffectManager::instance_->GroupClear(this, 0, 1);
         }
         break;
-    case 2:
+    case STATE_READY:
         if (mHasModel != 0 && mWaitEfp.mData != 0 && atn::EffectManager::instance_ != 0) {
             atn::EffectManager::instance_->GroupClear(this, 0, 1);
             atn::EffectManager::instance_->mDirector.mKind = 1;
@@ -152,7 +152,7 @@ int LandMine::Damaged(GimmickDamageParam* param) {
     if (param == 0) {
         return 0;
     }
-    if (mState == 2) {
+    if (mState == STATE_READY) {
         const db::Skill* skill = db::GetSkill(mSkillId);
         if (skill != 0) {
             BattleTask::instance_->Explode(0, skill, BattleTask::instance_->GetHitId(), mPosition, mRotation, 6.0f, 0, 30, -1, 2,
@@ -162,7 +162,7 @@ int LandMine::Damaged(GimmickDamageParam* param) {
             if (atn::EffectManager::instance_ != 0) {
                 atn::EffectManager::instance_->GroupClear(this, 0, 1);
             }
-            mState = 3;
+            mState = STATE_EXPLODED;
         }
     }
     return 0;
@@ -170,7 +170,7 @@ int LandMine::Damaged(GimmickDamageParam* param) {
 
 bool LandMine::IsActive() {
     bool result = false;
-    if (mState == 2 && mPoint->mEnable != 0) {
+    if (mState == STATE_READY && mPoint->mEnable != 0) {
         result = true;
     }
     return result;

@@ -14,11 +14,21 @@ namespace gmk {
 // States: 1 hidden, 2 closes, 3 holds the player, 4 the player got free, 5 opens, 6 gone.
 class Trap : public GimmickCommon {
 public:
+    // Values of mState. Names descriptive, from LoopExecute and ScriptTrigger.
+    enum {
+        STATE_INIT = 0,             // LoopExecute calls Start
+        STATE_WAIT = 1,
+        STATE_CATCH = 2,
+        STATE_CAUGHT = 3,           // until the player has shaken the bat off
+        STATE_RELEASE_REQUEST = 4,
+        STATE_RELEASE = 5,
+        STATE_END = 6
+    };
     Trap(atn::Task* parent, const gs::GimmickPoint* point)
         : GimmickCommon(parent, point->mGimmickId, point->mNo), mModel(8, 0x20), mPoint(point), mTimer(0),
           mDamageRate(1.0f), mPlayer(0) {
         memset(mParentNode, 0, sizeof(mParentNode));
-        mState = 0;
+        mState = STATE_INIT;
     }
     virtual ~Trap();
     virtual bool Query();

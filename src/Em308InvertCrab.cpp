@@ -90,7 +90,7 @@ inline void Em308InvertCrab::StartRecover() {
     mStatus.ClearCondition(CharaStatus::COND_DEAD);
     mStatus.mHP = 1.0f;
     ChangeActionMode(ACTION_MODE_RECOVER);
-    mCharaFlags |= 0x2000;
+    mCharaFlags |= CHARA_FLAG_UNTARGETABLE;
     mModel.ClearMotion(0, 0.0f);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -101,7 +101,7 @@ inline void Em308InvertCrab::StartRecover() {
 // Lies on its back.
 inline void Em308InvertCrab::StartDown() {
     ChangeActionMode(ACTION_MODE_DOWN);
-    mCharaFlags &= ~0x2000;
+    mCharaFlags &= ~CHARA_FLAG_UNTARGETABLE;
     mModel.ClearMotion(0, 0.0f);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;

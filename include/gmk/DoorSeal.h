@@ -10,9 +10,13 @@ namespace gmk {
 
 class DoorSeal : public GimmickCommon {
 public:
+    // Values of mState. Names descriptive, from LoopExecute and ScriptTrigger.
+    enum {
+        STATE_INIT = 0, STATE_SEALED = 1, STATE_OPEN_REQUEST = 2, STATE_OPENING = 3, STATE_OPENED = 4, STATE_CLOSING = 5
+    };
     DoorSeal(atn::Task* parent, int id, int no)
         : GimmickCommon(parent, id, no), mModel(8, 0x20), mModelAfter(8, 0x20) {
-        mState = 0;
+        mState = STATE_INIT;
     }
     virtual ~DoorSeal();
     virtual bool Query();

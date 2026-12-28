@@ -106,7 +106,7 @@ inline void LastCocoonImago::ResetAction(int action) {
 }
 
 inline void LastCocoonImago::EndAction() {
-    ResetAction(0);
+    ResetAction(ACTION_MODE_NORMAL);
     SetControlMode(CONTROL_MODE_ACTION);
 }
 
@@ -167,7 +167,7 @@ inline void LastCocoonImago::StartJumpAttack(atn::Vector3 direction) {
 }
 
 inline void LastCocoonImago::StartThrow() {
-    ResetAction(11);
+    ResetAction(ACTION_MODE_THROW);
     SetControlMode(CONTROL_MODE_ACTION);
     SetMotion(0x13F, 0, 1, 0.025f);
     atn::eff::nbEffGroup(this, 1000);
@@ -342,13 +342,13 @@ void LastCocoonImago::LoopExecute() {
     mActionTimer++;
     if (mAIData.mBattleMode == 0 || mTarget == 0) {
         SetControlMode(CONTROL_MODE_ACTION);
-        if (mActionMode == 6) {
+        if (mActionMode == ACTION_MODE_APPEAR) {
             ControlAppear();
         }
     } else {
         if (mTarget != 0) {
             switch (mActionMode) {
-                case 6:
+                case ACTION_MODE_APPEAR:
                     ControlAppear();
                     break;
                 case ACTION_MODE_STUN:
@@ -366,7 +366,7 @@ void LastCocoonImago::LoopExecute() {
                 case ACTION_MODE_JUMP_ATTACK:
                     UpdateJumpAttack();
                     break;
-                case 11:
+                case ACTION_MODE_THROW:
                     ControlThrow();
                     break;
                 case ACTION_MODE_THRUST_DAMAGE:
@@ -793,7 +793,7 @@ void LastCocoonImago::SelectAction() {
 }
 
 inline void LastCocoonImago::Appear(const atn::Vector3& position, const atn::Vector3& offset) {
-    ResetAction(6);
+    ResetAction(ACTION_MODE_APPEAR);
     SetControlMode(CONTROL_MODE_ACTION);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -1213,7 +1213,7 @@ void LastCocoonImago::ShowTargetMark(int index) {
 
 void LastCocoonImago::BreakTouchedGimmicks() {
     for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
-        if (gimmick->mKind == 1 && gimmick->IsDamageable() != 0) {
+        if (gimmick->mKind == GimmickCommon::KIND_FRAGILE_OBJECT && gimmick->IsDamageable() != 0) {
             const atn::ColliSphere* colli = static_cast<const atn::ColliSphere*>(gimmick->GetDamageColli());
             if (colli != 0) {
                 bool isHit = false;
@@ -1241,7 +1241,7 @@ void LastCocoonImago::BreakTouchedGimmicks() {
 }
 
 bool LastCocoonImago::IsAboutToAttack() {
-    if (mActionMode == 11 && 80.0f <= mModel.GetMotionFrame(0) && mModel.GetMotionFrame(0) <= 105.0f) {
+    if (mActionMode == ACTION_MODE_THROW && 80.0f <= mModel.GetMotionFrame(0) && mModel.GetMotionFrame(0) <= 105.0f) {
         return true;
     }
     return false;

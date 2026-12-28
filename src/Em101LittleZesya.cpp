@@ -536,7 +536,7 @@ void Em101LittleZesya::Damaged(AttackInfo& info, int unused) {
     switch (mActionMode) {
         case ACTION_MODE_HIGH_JUMP_ATTACK:
             info.mForce *= 0.0f;
-            info.mResult.mKind = 3;
+            info.mResult.mKind = Battle::ApplyResult::KIND_BLOCKED;
             info.mIsPopupShown = 0;
             info.mEffectKind = AttackInfo::EFFECT_KIND_AVOIDED;
             info.mHitEffectType = info.mSkill->mHitEffectType;

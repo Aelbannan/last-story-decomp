@@ -9,10 +9,12 @@ namespace gmk {
 
 class ShakeCamera : public GimmickCommon {
 public:
+    // Values of mState. Names descriptive, from LoopExecute and ScriptTrigger.
+    enum { STATE_INIT = 0, STATE_OFF = 1, STATE_ON = 2 };
     ShakeCamera(atn::Task* parent, const gs::GimmickPoint* point)
         : GimmickCommon(parent, point->mGimmickId, point->mNo), mPoint(point) {
-        mState = 0;
-        mLoadState = 1;
+        mState = STATE_INIT;
+        mLoadState = LOAD_STATE_FILE;
     }
     virtual ~ShakeCamera();
     virtual bool Query();

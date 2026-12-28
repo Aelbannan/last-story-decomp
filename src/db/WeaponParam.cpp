@@ -294,7 +294,7 @@ int CanEquipWeapon(const ArmsParam* weapon, int player, int slot) {
     case 0:
         if (weapon->mUserFlags & 0x8001) {
             if (slot == 0) {
-                if (weapon->mCategory != 1) {
+                if (weapon->mCategory != ArmsParam::CATEGORY_CROSSBOW) {
                     result = 1;
                 }
                 GetArmsParam(0, Inventory::instance_->mEquipInfos[0].mWeapon[slot].mNumber);  // the result is not used
@@ -302,38 +302,38 @@ int CanEquipWeapon(const ArmsParam* weapon, int player, int slot) {
                     GameTask::instance_->GetGlobalFlag(918)) {
                     result = 0;
                 }
-            } else if (weapon->mCategory == 1) {
+            } else if (weapon->mCategory == ArmsParam::CATEGORY_CROSSBOW) {
                 result = 1;
             }
         }
         break;
     case 3:
-        if ((weapon->mUserFlags & 0x80010) && weapon->mCategory != 1) {
+        if ((weapon->mUserFlags & 0x80010) && weapon->mCategory != ArmsParam::CATEGORY_CROSSBOW) {
             result = 1;
         }
         break;
     case 2:
-        if ((weapon->mUserFlags & 0x40001) && slot == 0 && weapon->mCategory != 1) {
+        if ((weapon->mUserFlags & 0x40001) && slot == 0 && weapon->mCategory != ArmsParam::CATEGORY_CROSSBOW) {
             result = 1;
         }
         break;
     case 6:
-        if ((weapon->mUserFlags & 0x200008) && slot == 0 && weapon->mCategory != 1) {
+        if ((weapon->mUserFlags & 0x200008) && slot == 0 && weapon->mCategory != ArmsParam::CATEGORY_CROSSBOW) {
             result = 1;
         }
         break;
     case 1:
-        if ((weapon->mUserFlags & 0x20002) && slot == 0 && weapon->mCategory != 1) {
+        if ((weapon->mUserFlags & 0x20002) && slot == 0 && weapon->mCategory != ArmsParam::CATEGORY_CROSSBOW) {
             result = 1;
         }
         break;
     case 5:
-        if ((weapon->mUserFlags & 0x100004) && slot == 0 && weapon->mCategory != 1) {
+        if ((weapon->mUserFlags & 0x100004) && slot == 0 && weapon->mCategory != ArmsParam::CATEGORY_CROSSBOW) {
             result = 1;
         }
         break;
     case 4:
-        if ((weapon->mUserFlags & 0x10002) && slot == 0 && weapon->mCategory != 1) {
+        if ((weapon->mUserFlags & 0x10002) && slot == 0 && weapon->mCategory != ArmsParam::CATEGORY_CROSSBOW) {
             result = 1;
         }
         break;

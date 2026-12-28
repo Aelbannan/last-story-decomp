@@ -24,6 +24,12 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em003LesserDaemon : public EnemyTask {
 public:
+    // More values of mNextActionMode and mAfterNextActionMode, which else are those of mActionMode. Names descriptive,
+    // from what each value does.
+    enum {
+        NEXT_ACTION_FIRST_DASH = 11,  // after the barrier
+        NEXT_ACTION_DASH_AWAY = 13    // to the farthest point
+    };
     // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
     enum {
         ACTION_MODE_DASH = 6, ACTION_MODE_HOMING_LASER = 7, ACTION_MODE_PENETRATE_LASER = 8, ACTION_MODE_BARRIER = 9,

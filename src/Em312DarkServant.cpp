@@ -96,7 +96,7 @@ bool Em312DarkServant::Query() {
         EnemyManager* manager = EnemyManager::instance_;
         if (manager != 0) {
             EnemyTask* enemy = manager->FindByScriptId(atoi(master + 7));
-            if (enemy->mSpecialType == 6) {
+            if (enemy->mSpecialType == TYPE_EM006) {
                 mMaster = static_cast<Em006DarkMaster*>(enemy);
             }
         }
@@ -155,12 +155,12 @@ void Em312DarkServant::Draw() {
 
 int Em312DarkServant::PreDamaged(AttackInfo& info) {
     switch (mActionMode) {
-        case 9:
-        case 10:
-        case 11:
+        case ACTION_MODE_ATTACK_VERT:
+        case ACTION_MODE_ATTACK_HORZ:
+        case ACTION_MODE_ATTACK_ALL:
             info.mForce *= 0.0f;
             break;
-        case 12:
+        case ACTION_MODE_BREATH:
             if (mAction.mTimer >= 25) {
                 info.mForce *= 0.0f;
                 break;
@@ -189,8 +189,8 @@ void Em312DarkServant::DamagedSub(AttackInfo& info) {
     }
     if (IsDamageCountMax()) {
         StartDownMode();
-    } else if (mActionMode == 12 && mAction.mTimer < 25) {
-        SetActionMode(6);
+    } else if (mActionMode == ACTION_MODE_BREATH && mAction.mTimer < 25) {
+        SetActionMode(ACTION_MODE_IDLE);
     }
 }
 
@@ -198,8 +198,8 @@ bool Em312DarkServant::IsDamageCountMax() const { return mDamageCount >= mDamage
 
 void Em312DarkServant::StartDownMode() {
     mDamageCount = mDamageCountMax;
-    if (mActionMode != 13) {
-        SetActionMode(13);
+    if (mActionMode != ACTION_MODE_DOWN) {
+        SetActionMode(ACTION_MODE_DOWN);
         StopBreathEffect();
         if ((mStatus.mCondition & CharaStatus::COND_DIZZY) != CharaStatus::COND_DIZZY) {
             mStatus.SetCondition(CharaStatus::COND_DIZZY, 0);
@@ -214,7 +214,7 @@ void Em312DarkServant::RecoverFromDown() {
     }
     if (mVisible != 0 && IsUntargetable()) {
         mShowHateLine = 1;
-        mCharaFlags &= ~0x2000;
+        mCharaFlags &= ~CHARA_FLAG_UNTARGETABLE;
     }
 }
 
@@ -232,7 +232,7 @@ void Em312DarkServant::ClearAttackCounts() {
 
 void Em312DarkServant::StartIdle() {
     SetControlMode(CONTROL_MODE_AI);
-    SetActionMode(6);
+    SetActionMode(ACTION_MODE_IDLE);
     mBreathIntervalTimer = mBreathIntervalInit;
 }
 
@@ -244,27 +244,27 @@ void Em312DarkServant::SetActionMode(int mode) {
     mAction.Clear();
     mActionMode = mode;
     switch (mode) {
-        case 6:
+        case ACTION_MODE_IDLE:
             mAction.mEnableControlMotion = 1;
             break;
-        case 7:
+        case ACTION_MODE_MOVE_AROUND:
             mAction.mEnableControlMotion = 1;
             break;
-        case 8:
+        case ACTION_MODE_APPROACH:
             mAIData.mPointMove.SetTarget(mAIData.mTarget, mPosition, 0);
             mAIData.mPointMove.Start();
             mAction.mEnableControlMotion = 1;
             break;
-        case 9:
-        case 10:
-        case 11:
-        case 12:
+        case ACTION_MODE_ATTACK_VERT:
+        case ACTION_MODE_ATTACK_HORZ:
+        case ACTION_MODE_ATTACK_ALL:
+        case ACTION_MODE_BREATH:
             PlayMotion(mAttackMotions[mode - 9].mMotionNo, 1.0f, 0.0f, 0, 1);
             mAttackParams[mActionMode - 9].mCoolTimer = mAttackParams[mActionMode - 9].mCoolTime;
-            if (mActionMode == 11) {
+            if (mActionMode == ACTION_MODE_ATTACK_ALL) {
                 ClearAttackCounts();
             } else {
-                if (mActionMode == 12) {
+                if (mActionMode == ACTION_MODE_BREATH) {
                     mBreathIntervalTimer = mBreathInterval;
                 }
                 if (mVisible != 0) {
@@ -273,25 +273,26 @@ void Em312DarkServant::SetActionMode(int mode) {
             }
             mAction.mEnableControlMotion = 0;
             break;
-        case 13:
+        case ACTION_MODE_DOWN:
             PlayMotion(481, 1.0f, 0.0f, 0, 1);
             mAction.mEnableControlMotion = 0;
             if (mVisible != 0 && !IsUntargetable()) {
                 mShowHateLine = 0;
-                mCharaFlags |= 0x2000;
+                mCharaFlags |= CHARA_FLAG_UNTARGETABLE;
             }
             break;
-        case 2:
-            if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD && prevMode != 2) {
+        case ACTION_MODE_DEAD:
+            if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD &&
+                prevMode != ACTION_MODE_DEAD) {
                 SetDead();
             }
             mAction.mEnableControlMotion = 0;
             StopBreathEffect();
             break;
     }
-    if (prevMode != 7 && mActionMode == 7) {
+    if (prevMode != ACTION_MODE_MOVE_AROUND && mActionMode == ACTION_MODE_MOVE_AROUND) {
         mLookTarget = mAIData.mTarget;
-    } else if (prevMode == 7 && mActionMode != 7) {
+    } else if (prevMode == ACTION_MODE_MOVE_AROUND && mActionMode != ACTION_MODE_MOVE_AROUND) {
         mLookTarget = 0;
     }
 }
@@ -315,73 +316,73 @@ void Em312DarkServant::UpdateActionMode() {
                 mBs007aEfp, &mModel,
                 atn::Vector3(0.0f, -(0.5f * mCollisionHeight * ((float)(rand() % 1001) / 1000.0f)), 0.0f), atn::constant::VEC3_ZERO, scale);
         }
-        if (mActionMode != 9 && mVisible == 0 && mMaster != 0) {
+        if (mActionMode != ACTION_MODE_ATTACK_VERT && mVisible == 0 && mMaster != 0) {
             mAIData.mPrevTarget = mAIData.mTarget = mMaster->mAIData.mTarget;
         }
         if (mMaster != 0 && (mMaster->mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
             SetActionMode(ACTION_MODE_DEAD);
         }
     }
-    if (IsLiving() && mActionMode != 6 && mActionMode != 11) {
+    if (IsLiving() && mActionMode != ACTION_MODE_IDLE && mActionMode != ACTION_MODE_ATTACK_ALL) {
         if (!CanFight()) {
-            SetActionMode(6);
+            SetActionMode(ACTION_MODE_IDLE);
         } else if (mAIData.mTarget != mAIData.mPrevTarget) {
-            SetActionMode(6);
+            SetActionMode(ACTION_MODE_IDLE);
         }
     }
     switch (mActionMode) {
-        case 6:
+        case ACTION_MODE_IDLE:
             if (mCtrlMode == CONTROL_MODE_AI && CanFight()) {
                 if (mDamageCount >= mDamageCountMax) {
-                    SetActionMode(13);
+                    SetActionMode(ACTION_MODE_DOWN);
                 } else if (mMaster != 0 &&
                            (mMaster->mStatus.mBaseParam.mMaxHP > 0
                                 ? mMaster->mStatus.mHP / mMaster->mStatus.mBaseParam.mMaxHP
                                 : 0.0f) < 0.5f) {
-                    SetActionMode(7);
+                    SetActionMode(ACTION_MODE_MOVE_AROUND);
                 } else {
-                    SetActionMode(8);
+                    SetActionMode(ACTION_MODE_APPROACH);
                 }
             }
             UpdateAction();
             break;
-        case 7: {
+        case ACTION_MODE_MOVE_AROUND: {
             if (mDamageCount >= mDamageCountMax) {
-                SetActionMode(13);
+                SetActionMode(ACTION_MODE_DOWN);
                 break;
             }
             atn::Vector3 difference = mAIData.mTarget->mPosition - mPosition;
             if (mAction.mIsEnd || mAction.mState == 0 || difference.GetSquareLength() < mAttackLength * mAttackLength) {
                 if (mBreathIntervalTimer <= 0 &&
                     (mStatus.mCondition & CharaStatus::COND_SILENCE) != CharaStatus::COND_SILENCE) {
-                    SetActionMode(12);
+                    SetActionMode(ACTION_MODE_BREATH);
                 } else if (mAttackCount >= mAttackCountMax && mVisible != 0) {
-                    SetActionMode(11);
+                    SetActionMode(ACTION_MODE_ATTACK_ALL);
                 } else if (CountEnemiesInRange(mAttackLength) >= 2 && mAttackParams[1].mCoolTimer <= 0) {
-                    SetActionMode(10);
+                    SetActionMode(ACTION_MODE_ATTACK_HORZ);
                 } else if (mAttackParams[0].mCoolTimer <= 0) {
-                    SetActionMode(9);
+                    SetActionMode(ACTION_MODE_ATTACK_VERT);
                 }
             }
             UpdateAction();
             break;
         }
-        case 8: {
+        case ACTION_MODE_APPROACH: {
             if (mDamageCount >= mDamageCountMax) {
-                SetActionMode(13);
+                SetActionMode(ACTION_MODE_DOWN);
                 break;
             }
             atn::Vector3 difference = mAIData.mTarget->mPosition - mPosition;
             if (mAction.mIsEnd || difference.GetSquareLength() < mAttackLength * mAttackLength) {
                 if (mBreathIntervalTimer <= 0 &&
                     (mStatus.mCondition & CharaStatus::COND_SILENCE) != CharaStatus::COND_SILENCE) {
-                    SetActionMode(12);
+                    SetActionMode(ACTION_MODE_BREATH);
                 } else if (mAttackCount >= mAttackCountMax && mVisible != 0) {
-                    SetActionMode(11);
+                    SetActionMode(ACTION_MODE_ATTACK_ALL);
                 } else if (CountEnemiesInRange(mAttackLength) >= 2 && mAttackParams[1].mCoolTimer <= 0) {
-                    SetActionMode(10);
+                    SetActionMode(ACTION_MODE_ATTACK_HORZ);
                 } else if (mAttackParams[0].mCoolTimer <= 0) {
-                    SetActionMode(9);
+                    SetActionMode(ACTION_MODE_ATTACK_VERT);
                 }
             } else if (mMaster != 0 &&
                        (mMaster->mStatus.mBaseParam.mMaxHP > 0
@@ -389,24 +390,24 @@ void Em312DarkServant::UpdateActionMode() {
                             : 0.0f) < 0.5f) {
                 atn::Vector3 toMaster = mMaster->mPosition - mPosition;
                 if (toMaster.GetSquareLength() > mMoveRadius * mMoveRadius) {
-                    SetActionMode(7);
+                    SetActionMode(ACTION_MODE_MOVE_AROUND);
                 }
             }
             UpdateAction();
             break;
         }
-        case 9:
-        case 10:
-        case 11:
-        case 12:
+        case ACTION_MODE_ATTACK_VERT:
+        case ACTION_MODE_ATTACK_HORZ:
+        case ACTION_MODE_ATTACK_ALL:
+        case ACTION_MODE_BREATH:
             if (mAction.mIsEnd) {
-                SetActionMode(6);
+                SetActionMode(ACTION_MODE_IDLE);
             }
             UpdateAction();
             break;
-        case 13:
+        case ACTION_MODE_DOWN:
             if (mAction.mIsEnd) {
-                SetActionMode(6);
+                SetActionMode(ACTION_MODE_IDLE);
             }
             UpdateAction();
             break;
@@ -416,7 +417,7 @@ void Em312DarkServant::UpdateActionMode() {
             UpdateDeadTime();
             break;
         default:
-            SetActionMode(6);
+            SetActionMode(ACTION_MODE_IDLE);
             break;
     }
 }
@@ -433,9 +434,9 @@ void Em312DarkServant::UpdateVisible() {
     }
     if (visible && mVisible == 0) {
         mVisible = 1;
-        if (mActionMode != 13) {
+        if (mActionMode != ACTION_MODE_DOWN) {
             mShowHateLine = 1;
-            mCharaFlags &= ~0x2000;
+            mCharaFlags &= ~CHARA_FLAG_UNTARGETABLE;
         }
         atn::eff::nbEffGroup(this, 0);
         atn::EffectManager::instance_->PlayEfp(mBs007aEfp, &mModel, 1.0f);
@@ -443,9 +444,9 @@ void Em312DarkServant::UpdateVisible() {
     } else if (!visible && mVisible != 0) {
         mVisible = 0;
         mShowHateLine = 0;
-        mCharaFlags |= 0x2000;
-        if (mActionMode == 11 && mModel.GetMotionFrame(0) < 36.0f) {
-            SetActionMode(6);
+        mCharaFlags |= CHARA_FLAG_UNTARGETABLE;
+        if (mActionMode == ACTION_MODE_ATTACK_ALL && mModel.GetMotionFrame(0) < 36.0f) {
+            SetActionMode(ACTION_MODE_IDLE);
         }
         StopBreathEffect();
     }
@@ -458,10 +459,10 @@ void Em312DarkServant::UpdateAction() {
     int isLockMove = 0;
     if (mCtrlMode == CONTROL_MODE_AI) {
         switch (mActionMode) {
-            case 6:
+            case ACTION_MODE_IDLE:
                 mAction.mIsEnd = 1;
                 break;
-            case 7: {
+            case ACTION_MODE_MOVE_AROUND: {
                 // Stays between the master and the target.
                 isLockMove = 1;
                 float nearRadius = 0.8f * mMoveRadius;
@@ -524,7 +525,7 @@ void Em312DarkServant::UpdateAction() {
                 }
                 break;
             }
-            case 8: {
+            case ACTION_MODE_APPROACH: {
                 mAIData.mPointMove.Update();
                 atn::Vector3 move(mAIData.mPointMove.GetMoveVector());
                 distance = move.GetLength();
@@ -536,9 +537,9 @@ void Em312DarkServant::UpdateAction() {
                 }
                 break;
             }
-            case 9:
-            case 10:
-            case 12:
+            case ACTION_MODE_ATTACK_VERT:
+            case ACTION_MODE_ATTACK_HORZ:
+            case ACTION_MODE_BREATH:
                 if (mAIData.mTarget != 0) {
                     float frame = mModel.GetMotionFrame(0);
                     const AttackParam& attack = mAttackParams[mActionMode - 9];
@@ -568,7 +569,7 @@ void Em312DarkServant::UpdateAction() {
                     mAction.mIsEnd = 1;
                 }
                 break;
-            case 11: {
+            case ACTION_MODE_ATTACK_ALL: {
                 float frame = mModel.GetMotionFrame(0);
                 const AttackParam& attack = mAttackParams[mActionMode - 9];
                 const AttackMotion& motion = mAttackMotions[mActionMode - 9];
@@ -620,7 +621,7 @@ void Em312DarkServant::UpdateAction() {
                 }
                 break;
             }
-            case 13: {
+            case ACTION_MODE_DOWN: {
                 float frame = mModel.GetMotionFrame(0);
                 if (mAction.mState == 0) {
                     if (frame >= mModel.GetMotionEndFrame(0)) {

@@ -18,8 +18,22 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em306GurgBeast : public SpecialEnemyBase {
 public:
-    // The names are descriptive. 0x802EF5FC selects between the two with a branch; plain numbers would be folded.
-    enum ActionMode { ACTION_MODE_10 = 10, ACTION_MODE_11 = 11 };
+    // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them. The enum has a
+    // name: 0x802EF5FC selects between RUSH_TARGET and RUSH_HOME with a branch; plain numbers would be folded.
+    enum ActionMode {
+        ACTION_MODE_IDLE = 6,
+        ACTION_MODE_WAIT = 7,
+        ACTION_MODE_READY_TARGET = 8,  // turns to mRushTarget
+        ACTION_MODE_READY_HOME = 9,    // turns to mHomePoint
+        ACTION_MODE_RUSH_TARGET = 10,
+        ACTION_MODE_RUSH_HOME = 11,
+        ACTION_MODE_TURN_AROUND = 12,  // slides on and turns around after the rush
+        ACTION_MODE_STOP = 13,         // stands still after the rush
+        ACTION_MODE_NO_RIDER = 14,
+        ACTION_MODE_GET_ON = 15,       // the player gets on
+        ACTION_MODE_RIDDEN = 16,       // ControlByPad
+        ACTION_MODE_THROW_OFF = 17     // throws its rider off
+    };
 
     Em306GurgBeast(atn::Task* parent, const gs::NpcSetPoint* point);
 

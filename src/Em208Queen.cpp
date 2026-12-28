@@ -610,7 +610,7 @@ void Em208Queen::UpdateCatch() {
         }
         float gimmickDistance = 1e16f;
         for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
-            if (gimmick->mKind == 7 && gimmick->mState == 1) {
+            if (gimmick->mKind == GimmickCommon::KIND_CANNONBALL && gimmick->mState == 1) {
                 float distance = (gimmick->mPosition - center).GetSquareLengthXZ();
                 if (distance < 35.0f * 35.0f && distance < gimmickDistance) {
                     mMouthGimmick = gimmick;
@@ -657,7 +657,7 @@ void Em208Queen::UpdateEating() {
         if (mMouthChara->mType == TYPE_ENEMY) {
             Battle::ApplyResult result;
             result.mAmount = -mMouthChara->mStatus.mHP * 0.2f;
-            result.mKind = 1;
+            result.mKind = Battle::ApplyResult::KIND_HIT;
             atn::Vector3 position = GetDamageSphere(0)->mPosition;
             position += atn::Vector3(0.0f, 15.0f, 0.0f);
             mStatus.ApplyDamage(result.mAmount, 0, 0);
@@ -727,7 +727,7 @@ void Em208Queen::UpdateBite() {
             atn::Vector3 position = mMouthChara->GetDamageSphere(0)->mPosition;
             position += atn::Vector3(0.0f, 15.0f, 10.0f) * atn::RotMatrix('y', mMouthChara->mRotation.y);
             Battle::ApplyResult result;
-            result.mKind = 1;
+            result.mKind = Battle::ApplyResult::KIND_HIT;
             result.mAmount = damage;
             BattleTask::instance_->PopupDamage(result, position, this, mMouthChara, 0, 0);
         }
@@ -940,7 +940,7 @@ void Em208Queen::StartDeath() {
 
 void Em208Queen::DamageGimmicks(atn::Vector3 position, int damage, float distance, float angle) {
     for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
-        if (gimmick->mKind == 1) {
+        if (gimmick->mKind == GimmickCommon::KIND_FRAGILE_OBJECT) {
             atn::Vector3 target = gimmick->GetCenterPosition();
             atn::Vector3 diff(target.x - mPosition.x, 0.0f, target.z - mPosition.z);
             float length = diff.GetLength();

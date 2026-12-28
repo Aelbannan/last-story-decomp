@@ -967,7 +967,7 @@ void GameCamera::UpdateDefault(const CharaTask* player) {
     mStickPitch += mStickPitchSpeed;
     float pitch = param->mPitch + mStickPitch;
     pitch = MAX(-atn::math::DegreeToRadian(25.0f), MIN(atn::math::DegreeToRadian(45.0f), pitch));
-    if (player->mInWater || (player->mCharaFlags & 0x200000) == 0x200000) {
+    if (player->mInWater || (player->mCharaFlags & CharaTask::CHARA_FLAG_SWIM) == CharaTask::CHARA_FLAG_SWIM) {
         if (pitch < atn::math::DegreeToRadian(5.0f)) {
             pitch = MIN(atn::math::DegreeToRadian(5.0f), pitch + atn::math::DegreeToRadian(5.0f));
         }
@@ -1938,7 +1938,7 @@ void GameCamera::UpdateAlwaysBirdView(const CharaTask* player) {
         move.y = 0.5f * -radius;
         if (gColliList->FindSphereHit(&entry, position, move, radius, mask, 0, floor)) {
             atn::Vector3 hitMove = entry.mPosition - position;
-            if ((entry.mFlags & 1) != 1) {
+            if ((entry.mFlags & atn::ColliResult::HIT_GROUND) != atn::ColliResult::HIT_GROUND) {
                 hitMove.y = 0.0f;
             }
             mBirdViewTarget += hitMove;
@@ -3469,7 +3469,7 @@ void GameCamera::ControlBirdView() {
     // The test for 0 comes too late, IsOpen has been called above.
     if (TacView::GetInstance() && TacView::GetInstance()->IsOpen()) {
         TacView::Target target = TacView::GetInstance()->GetTarget();
-        if (TacView::GetInstance()->GetArea().mKind == 1) {
+        if (TacView::GetInstance()->GetArea().mKind == TacView::Area::KIND_AREA) {
             limited = 1;
         }
         TacView::GetInstance()->SelectTarget(mBirdViewTarget, move, limited, mForceBirdViewTarget);
@@ -3490,7 +3490,7 @@ void GameCamera::ControlBirdView() {
         int enable = 1;
         atn::Vector3 center = mBirdViewStart;
         const TacView::Area& area = TacView::GetInstance()->GetArea();
-        if (area.mKind == 1) {
+        if (area.mKind == TacView::Area::KIND_AREA) {
             if (!TacView::GetInstance()->IsAreaCameraMoving()) {
                 minimum = 0.001f;
                 maximum = area.mIsWide ? 600.0f : 200.0f;
@@ -3588,9 +3588,9 @@ void GameCamera::ControlBirdView() {
                 mBirdViewTarget += hitMove;
             }
         }
-    } else if (TacView::GetInstance()->GetTarget().mType == 0) {
+    } else if (TacView::GetInstance()->GetTarget().mType == TacView::Target::TYPE_CHARA) {
         mBirdViewTarget += (TacView::GetInstance()->GetTarget().mChara->GetTacViewPosition() - mBirdViewTarget) * 0.2f;
-    } else if (TacView::GetInstance()->GetTarget().mType == 1) {
+    } else if (TacView::GetInstance()->GetTarget().mType == TacView::Target::TYPE_SKILL_EFFECT) {
         mBirdViewTarget += (TacView::GetInstance()->GetTarget().mSkillEffect->mPosition - mBirdViewTarget) * 0.2f;
     }
 

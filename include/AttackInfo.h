@@ -16,18 +16,26 @@ namespace Battle {
 // before 0x800E2A24 clears the whole object (0x804F2B8C). The type name is in LastWorld_tools.rso
 // (ApplySkillChara__6BattleFPQ26Battle11ApplyResult...), the member names are descriptive.
 struct ApplyResult {
+    // Values of mKind. Names descriptive, from ApplySkillMain and the functions Damaged of the enemies. 2 is not used.
+    enum {
+        KIND_NONE = 0,
+        KIND_HIT = 1,
+        KIND_BLOCKED = 3,           // no effect at all
+        KIND_RESISTED = 4,          // the attribute of the skill does less
+        KIND_STRONGLY_RESISTED = 5
+    };
     ApplyResult()
-        : mKind(0), mAmount(0), mUnk08(0), mLevelChange(0), mComboCount(0), mElement(-1), mDefeated(0),
+        : mKind(KIND_NONE), mAmount(0), mUnk08(0), mLevelChange(0), mComboCount(0), mElement(-1), mDefeated(0),
           mGuardBroken(0), mWeaponSPUsedUp(0), mNoDamageCleared(0) {
         mAbsorbAttribute = -1;
     }
 
     // Does the kind change the HP?
-    bool IsDamage() const { return mKind == 1 || mKind == 4 || mKind == 5; }
+    bool IsDamage() const { return mKind == KIND_HIT || mKind == KIND_RESISTED || mKind == KIND_STRONGLY_RESISTED; }
 
     // Inlined in 0x800E2A24; the name is descriptive.
     void Clear() {
-        mKind = 0;
+        mKind = KIND_NONE;
         mAmount = 0;
         mUnk08 = 0;
         mLevelChange = 0;

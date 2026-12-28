@@ -26,7 +26,7 @@ static const char* const sSaveFilename = "savedata.dat";
 static const char* const sBannerFilename = "banner.bin";
 
 GameSaveLoadCommon::GameSaveLoadCommon(atn::Task* parent)
-    : atn::Task(parent), mCursor(0), mReadState(0), mReadSlot(0), mLastSlot(0), mHasHeaders(0), mShowList(1) {}
+    : atn::Task(parent), mCursor(0), mReadState(READ_NONE), mReadSlot(0), mLastSlot(0), mHasHeaders(0), mShowList(1) {}
 
 GameSaveLoadCommon::~GameSaveLoadCommon() {}
 
@@ -170,7 +170,7 @@ void GameSaveLoadCommon::StartReadHeaders(int slot) {
         return;
     }
 
-    mReadState = 1;
+    mReadState = READ_OPEN;
     if (slot >= 0) {
         mReadSlot = slot;
         mLastSlot = slot;
@@ -185,9 +185,9 @@ void GameSaveLoadCommon::StartReadHeaders(int slot) {
 
 int GameSaveLoadCommon::UpdateReadHeaders() {
     switch (mReadState) {
-    case 0:
+    case READ_NONE:
         return 0;
-    case 1: {
+    case READ_OPEN: {
         char name[0x100];
         int offset;
         int error;
@@ -196,21 +196,21 @@ int GameSaveLoadCommon::UpdateReadHeaders() {
         if (atn::NandManager::instance_ != 0) {
             atn::NandManager::instance_->OpenRequest(name, error);
         }
-        mReadState = 2;
+        mReadState = READ_OPENING;
         break;
     }
-    case 2: {
+    case READ_OPENING: {
         int error = 0;
         if (atn::NandManager::instance_ == 0 || !atn::NandManager::instance_->IsProcessing(error)) {
             if (error == 0) {
-                mReadState = 3;
+                mReadState = READ_START;
             } else {
-                mReadState = 7;
+                mReadState = READ_ERROR;
             }
         }
         break;
     }
-    case 3: {
+    case READ_START: {
         char name[0x100];
         int offset;
         int error;
@@ -218,10 +218,10 @@ int GameSaveLoadCommon::UpdateReadHeaders() {
         if (atn::NandManager::instance_ != 0) {
             atn::NandManager::instance_->ReadRequest(mHeaderBuffer, sizeof(mHeaderBuffer), offset, error);
         }
-        mReadState = 4;
+        mReadState = READ_READING;
         break;
     }
-    case 4: {
+    case READ_READING: {
         int error = 0;
         if (atn::NandManager::instance_ == 0 || !atn::NandManager::instance_->IsProcessing(error)) {
             if (error == 0) {
@@ -237,37 +237,37 @@ int GameSaveLoadCommon::UpdateReadHeaders() {
                 }
                 mReadSlot++;
                 if (mReadSlot <= mLastSlot) {
-                    mReadState = 3;
+                    mReadState = READ_START;
                 } else {
-                    mReadState = 5;
+                    mReadState = READ_CLOSE;
                 }
             } else {
-                mReadState = 7;
+                mReadState = READ_ERROR;
             }
         }
         break;
     }
-    case 5: {
+    case READ_CLOSE: {
         int error;
         if (atn::NandManager::instance_ != 0) {
             atn::NandManager::instance_->CloseRequest(error);
         }
-        mReadState = 6;
+        mReadState = READ_CLOSING;
         break;
     }
-    case 6: {
+    case READ_CLOSING: {
         int error = 0;
         if (atn::NandManager::instance_ == 0 || !atn::NandManager::instance_->IsProcessing(error)) {
             if (error == 0) {
-                mReadState = 0;
+                mReadState = READ_NONE;
                 mHasHeaders = 1;
             } else {
-                mReadState = 7;
+                mReadState = READ_ERROR;
             }
         }
         break;
     }
-    case 7:
+    case READ_ERROR:
         return 0;
     }
 

@@ -20,7 +20,7 @@ DoorSeal::~DoorSeal() {}
 
 bool DoorSeal::Query() {
     if (CheckCommonState() == 0) {
-        mState = 1;
+        mState = STATE_SEALED;
         mModel.mAttributes &= ~atn::ModelBase::ATTRIBUTE_COVERAGE_RECEIVER;
         mModel.mAttributes &= ~atn::ModelBase::ATTRIBUTE_SHADOW_RECEIVER;
         mModel.mAttributes |= 0x100000;
@@ -41,19 +41,19 @@ void DoorSeal::Start() {
     }
     mColli.SetMatrix(mModel.mPose.mMtx);
 
-    ScriptParam param(1);
+    ScriptParam param(STATE_SEALED);
     if (mLocData == 1) {
-        param.mState = 4;
+        param.mState = STATE_OPENED;
     }
     ScriptTrigger(&param);
 }
 
 void DoorSeal::LoopExecute() {
-    if (mState == 0) {
+    if (mState == STATE_INIT) {
         Start();
     }
-    if (mState == 2) {
-        ScriptParam param(3);
+    if (mState == STATE_OPEN_REQUEST) {
+        ScriptParam param(STATE_OPENING);
         ScriptTrigger(&param);
     }
     if (GetCurrentModel() != 0) {
@@ -62,21 +62,21 @@ void DoorSeal::LoopExecute() {
     mColli.SetMatrix(mModel.mPose.mMtx);
 
     switch (mState) {
-    case 3:
+    case STATE_OPENING:
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }
         if (mModelAfter.GetMotionFrame(0) >= mModelAfter.GetMotionEndFrame(0)) {
-            ScriptParam param(4);
+            ScriptParam param(STATE_OPENED);
             ScriptTrigger(&param);
         }
         break;
-    case 5:
+    case STATE_CLOSING:
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }
         if (mModelAfter.GetMotionFrame(0) <= 0.0f) {
-            ScriptParam param(1);
+            ScriptParam param(STATE_SEALED);
             ScriptTrigger(&param);
         }
         break;
@@ -133,7 +133,7 @@ int DoorSeal::ScriptTrigger(ScriptParam* param) {
     }
     mState = param->mState;
     switch (mState) {
-    case 1:
+    case STATE_SEALED:
         mModelAfter.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
         Update(mModel, 1);
         Update(mModelAfter, 1);
@@ -142,14 +142,14 @@ int DoorSeal::ScriptTrigger(ScriptParam* param) {
         atn::eff::nbEffGroup(this, 0);
         atn::EffectManager::instance_->PlayEfp(mEfp, &mModel, 1.0f);
         break;
-    case 2:
-    case 3:
+    case STATE_OPEN_REQUEST:
+    case STATE_OPENING:
         mModelAfter.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
         mModelAfter.SetMotionSpeed(0, 1.0f);
         mColli.SetFlags(1);
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
         break;
-    case 4:
+    case STATE_OPENED:
         mModelAfter.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
         mModelAfter.SetMotionFrame(0, mModelAfter.GetMotionEndFrame(0));
         mColli.ClearFlags(1);
@@ -161,7 +161,7 @@ int DoorSeal::ScriptTrigger(ScriptParam* param) {
             UpdateMotion(GetCurrentModel());
         }
         break;
-    case 5:
+    case STATE_CLOSING:
         mModelAfter.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
         mModelAfter.SetMotionFrame(0, mModelAfter.GetMotionEndFrame(0));
         mModelAfter.SetMotionSpeed(0, -1.0f);
@@ -193,7 +193,7 @@ void DoorSeal::SetGimmickState(int state) {
 }
 
 atn::Model* DoorSeal::GetCurrentModel() {
-    if (mState == 1) {
+    if (mState == STATE_SEALED) {
         return &mModel;
     }
     return &mModelAfter;

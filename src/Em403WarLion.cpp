@@ -215,10 +215,10 @@ void Em403WarLion::LoopExecute() {
                 case ACTION_MODE_JUMP_END:
                     UpdateJumpEnd();
                     break;
-                case 15:
+                case ACTION_MODE_RUSH:
                     UpdateRush();
                     break;
-                case 16:
+                case ACTION_MODE_LEAP:
                     UpdateLeap();
                     break;
                 case ACTION_MODE_HOLD:
@@ -246,7 +246,7 @@ void Em403WarLion::LoopExecute() {
                     break;
             }
             mSightEnabled = 0;
-            if ((mActionMode >= ACTION_MODE_NORMAL_ATTACK && mActionMode <= 15) ||
+            if ((mActionMode >= ACTION_MODE_NORMAL_ATTACK && mActionMode <= ACTION_MODE_RUSH) ||
                 (mActionMode >= ACTION_MODE_DIZZY && mActionMode <= ACTION_MODE_EXPLOSION) ||
                 mActionMode == ACTION_MODE_DEAD) {
                 mSightControl.ClearTarget(0.3f);
@@ -301,7 +301,7 @@ void Em403WarLion::Damaged(AttackInfo& info, int unused) {
         return;
     }
     if (mActionMode == ACTION_MODE_ANGER_END || mActionMode == ACTION_MODE_ROOM_LIGHT ||
-        mActionMode == ACTION_MODE_HOLD_DAMAGE || mActionMode == ACTION_MODE_HOLD || mActionMode == 16 ||
+        mActionMode == ACTION_MODE_HOLD_DAMAGE || mActionMode == ACTION_MODE_HOLD || mActionMode == ACTION_MODE_LEAP ||
         mActionMode == ACTION_MODE_DIZZY) {
         info.mForce *= 0.0f;
     }
@@ -551,7 +551,7 @@ void Em403WarLion::TurnAndMove(float speed, const atn::Vector3& targetRotation, 
     angle *= 2.0f;
     mLeanTwist = MAX(MIN(mLeanTwist - 0.5f * angle, (float)M_PI / 3), -(float)M_PI / 3);
     mLeanTwist *= 0.9f;
-    if ((mCharaFlags & 2) == 2 && position.y < 0.0f) {
+    if ((mCharaFlags & CHARA_FLAG_ABOVE_ZERO) == CHARA_FLAG_ABOVE_ZERO && position.y < 0.0f) {
         position.y = 0.0f;
     }
     mPosition = position;
@@ -906,7 +906,7 @@ void Em403WarLion::StartJumpEnd() {
 }
 
 void Em403WarLion::StartRush() {
-    ResetAction(15);
+    ResetAction(ACTION_MODE_RUSH);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotion(0, 0x145, 0.0f, 0, 0, 0.1f, 1);
@@ -914,7 +914,7 @@ void Em403WarLion::StartRush() {
 }
 
 void Em403WarLion::StartLeap() {
-    ResetAction(16);
+    ResetAction(ACTION_MODE_LEAP);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotion(0, 0x145, 0.0f, 0, 0, 0.1f, 1);
@@ -1036,7 +1036,7 @@ void Em403WarLion::UpdateRoomLight() {
             SkillEffectManager::instance_->FinishAll(0);
             for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
                  gimmick = gimmick->GetNext()) {
-                if (gimmick->GetKind() == 40 && gimmick->GetNo() == 1) {
+                if (gimmick->GetKind() == GimmickCommon::KIND_ROOM_LIGHT && gimmick->GetNo() == 1) {
                     gmk::ScriptParam param(2);
                     gimmick->ScriptTrigger(&param);
                     break;
@@ -1442,7 +1442,7 @@ bool Em403WarLion::AdjustJumpCount(int* count, int id) {
 }
 
 bool Em403WarLion::IsAboutToAttack() {
-    if (mActionMode == 16 && mModel.GetMotionFrame(0) < 42.0f) {
+    if (mActionMode == ACTION_MODE_LEAP && mModel.GetMotionFrame(0) < 42.0f) {
         return true;
     }
     return false;

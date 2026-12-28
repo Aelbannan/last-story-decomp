@@ -30,19 +30,19 @@ TreasureBox::~TreasureBox() {}
 
 bool TreasureBox::Query() {
     if (CheckCommonState() == 0 && IsChildTaskAllQueried() && !mItemSlot.IsLoading()) {
-        mState = 1;
+        mState = STATE_CLOSED;
         return true;
     }
     return false;
 }
 
 void TreasureBox::LoopExecute() {
-    if (mState == 0) {
+    if (mState == STATE_INIT) {
         Start();
-    } else if (mState == 2) {
-        ScriptParam param(3);
+    } else if (mState == STATE_OPEN_REQUEST) {
+        ScriptParam param(STATE_OPENING);
         if (mLocData != 0) {
-            param.mState = 5;
+            param.mState = STATE_CLOSING;
         }
         ScriptTrigger(&param);
         if (GetCurrentModel() != 0) {
@@ -50,11 +50,11 @@ void TreasureBox::LoopExecute() {
         }
     }
     switch (mState) {
-    case 1:
-    case 4:
+    case STATE_CLOSED:
+    case STATE_OPENED:
         mItemSlot.Update();
         break;
-    case 3:
+    case STATE_OPENING:
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }
@@ -66,23 +66,23 @@ void TreasureBox::LoopExecute() {
                     mItemSlot.ShowTakenItem();
                 }
             } else if (!mItemSlot.IsRollingOrPop()) {
-                ScriptParam param(4);
+                ScriptParam param(STATE_OPENED);
                 ScriptTrigger(&param);
             }
         }
         break;
-    case 5:
+    case STATE_CLOSING:
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }
         if (mModel.GetMotion(1) != 0) {
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                ScriptParam param(1);
+                ScriptParam param(STATE_CLOSED);
                 ScriptTrigger(&param);
             }
         } else {
             if (mModel.GetMotionFrame(0) <= 0.0f) {
-                ScriptParam param(1);
+                ScriptParam param(STATE_CLOSED);
                 ScriptTrigger(&param);
             }
         }
@@ -92,18 +92,18 @@ void TreasureBox::LoopExecute() {
         Update(*GetCurrentModel(), 1);
     }
     mColli.SetMatrix(mModel.mPose.mMtx);
-    if (mState != 6) {
+    if (mState != STATE_REMOVED) {
         mColli.SetFlags(1);
     } else {
         mColli.ClearFlags(1);
     }
-    if (mState == 3 || mState == 4) {
+    if (mState == STATE_OPENING || mState == STATE_OPENED) {
         mItemSlot.Update();
     }
 }
 
 void TreasureBox::Draw() {
-    if (mState != 6) {
+    if (mState != STATE_REMOVED) {
         if (GetCurrentModel() != 0) {
             DrawModel(GetCurrentModel());
         }
@@ -145,14 +145,14 @@ void TreasureBox::Start() {
         Update(*GetCurrentModel(), 1);
     }
     mColli.SetMatrix(mModel.mPose.mMtx);
-    if (mState != 6) {
+    if (mState != STATE_REMOVED) {
         mColli.SetFlags(1);
     } else {
         mColli.ClearFlags(1);
     }
-    ScriptParam param(1);
+    ScriptParam param(STATE_CLOSED);
     if (GameTask::instance_ != 0 && mTreasure != 0 && GameTask::instance_->GetGlobalFlag(mTreasure->mFlagNo) > 0) {
-        param.mState = 4;
+        param.mState = STATE_OPENED;
     }
     ScriptTrigger(&param);
 }
@@ -162,10 +162,10 @@ int TreasureBox::ScriptTrigger(ScriptParam* param) {
         return 0;
     }
     switch (param->mState) {
-    case 0:
+    case STATE_INIT:
         Start();
         break;
-    case 1:
+    case STATE_CLOSED:
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
         atn::EffectManager::instance_->SetKind(1);
         atn::eff::nbEffGroup(this, 0);
@@ -181,7 +181,7 @@ int TreasureBox::ScriptTrigger(ScriptParam* param) {
             UpdateMotion(GetCurrentModel());
         }
         break;
-    case 3: {
+    case STATE_OPENING: {
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
         mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
         mModel.SetMotionSpeed(0, 1.0f);
@@ -221,7 +221,7 @@ int TreasureBox::ScriptTrigger(ScriptParam* param) {
         }
         break;
     }
-    case 4:
+    case STATE_OPENED:
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
         mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
         mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0));
@@ -230,7 +230,7 @@ int TreasureBox::ScriptTrigger(ScriptParam* param) {
             UpdateMotion(GetCurrentModel());
         }
         break;
-    case 5:
+    case STATE_CLOSING:
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
         if (mModel.GetMotion(1) != 0) {
             mModel.SetMotion(0, 1, 1.0f, 0, 1, 0.1f, 1);
@@ -250,15 +250,15 @@ int TreasureBox::ScriptTrigger(ScriptParam* param) {
 }
 
 void TreasureBox::SetGimmickState(int state) {
-    ScriptParam param(1);
+    ScriptParam param(STATE_CLOSED);
     switch (state) {
     case 2:
     case 3:
     case 4:
-        param.mState = 4;
+        param.mState = STATE_OPENED;
         break;
     case 6:
-        param.mState = 6;
+        param.mState = STATE_REMOVED;
         break;
     }
     ScriptTrigger(&param);

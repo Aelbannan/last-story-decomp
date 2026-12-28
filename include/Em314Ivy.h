@@ -20,6 +20,18 @@ struct NpcSetPoint;
 // effect has the name of its file.
 class Em314Ivy : public SpecialEnemyBase {
 public:
+    // Values of mActionMode from 6 on. Names descriptive, from the functions that update them and the words of the csv
+    // file in the comments.
+    enum {
+        ACTION_MODE_IDLE = 6,
+        ACTION_MODE_APPEAR = 7,
+        ACTION_MODE_HIDE = 8,
+        ACTION_MODE_WAIT = 9,
+        ACTION_MODE_HIDDEN = 10,  // HideWaitFrame
+        ACTION_MODE_CATCH = 11,   // CatchDistance
+        ACTION_MODE_HOLD = 12,    // HoldDamageInterval
+        ACTION_MODE_RELEASE = 13  // ReleaseForce
+    };
     Em314Ivy(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~Em314Ivy();                                  // slot 0  0x80310458

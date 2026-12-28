@@ -112,9 +112,9 @@ bool Em202_01_BSpider::Query() {
 void Em202_01_BSpider::LoopExecute() {
     mAIData.mPrevTarget = mAIData.mTarget;
     if (mActionMode >= ACTION_MODE_NEEDLE && mActionMode <= ACTION_MODE_MOVE_TO_POINT) {
-        mTargetMode = 0;
+        mTargetMode = TARGET_MODE_NONE;
     } else {
-        mTargetMode = 1;
+        mTargetMode = TARGET_MODE_AUTO;
         mTarget = mAIData.mTarget;
     }
     mAIData.mTarget = mTarget;

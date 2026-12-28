@@ -101,7 +101,7 @@ void EnvSeBase::UpdatePlaying() {
         return;
     }
     mActive = 1;
-    if (EnvSeManager::instance_->mState != 5) {
+    if (EnvSeManager::instance_->mState != EnvSeManager::STATE_RUNNING) {
         mActive = 0;
     } else if (!IsHearable()) {
         mActive = 0;

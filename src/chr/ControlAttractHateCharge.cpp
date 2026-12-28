@@ -61,14 +61,14 @@ int ControlAttractHateCharge::Execute() {
             for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
                  gimmick = gimmick->GetNext()) {
                 switch (gimmick->GetKind()) {
-                case 0x2B: {
+                case GimmickCommon::KIND_ATTRACT_HATE_POINT: {
                     gmk::ScriptParam scriptParam(3);
                     scriptParam.mChara = mOwner;
                     scriptParam.mPosition = mOwner->mPosition;
                     gimmick->ScriptTrigger(&scriptParam);
                     break;
                 }
-                case 0x41: {
+                case GimmickCommon::KIND_LOTTA_SUMMON: {
                     if (gimmick->IsActive()) {
                         gmk::ScriptParam scriptParam(3);
                         scriptParam.mChara = mOwner;

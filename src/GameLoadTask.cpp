@@ -27,7 +27,7 @@ GameLoadTask* GameLoadTask::SetTask(atn::Task* parent, const Option& option) {
 }
 
 GameLoadTask::GameLoadTask(atn::Task* parent, const Option& option)
-    : GameSaveLoadCommon(parent), mState(0), mOption(option), mUseTestHeaders(false), mUnkDB1(false) {
+    : GameSaveLoadCommon(parent), mState(STATE_INIT), mOption(option), mUseTestHeaders(false), mUnkDB1(false) {
     mBackground = GameLoadBackground::SetTask(this);
     if (mOption.mSequence.size() != 0) {
         ReadSaveDataList();
@@ -55,11 +55,11 @@ void GameLoadTask::LoopExecute() {
     }
 
     switch (mState) {
-        case 0:
-            mState = 1;
+        case STATE_INIT:
+            mState = STATE_SELECT;
             break;
 
-        case 1:
+        case STATE_SELECT:
             if (mOption.mSequence == "Multiplayer") {
             }
 
@@ -77,7 +77,7 @@ void GameLoadTask::LoopExecute() {
 
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
                 if (mCursor < 0) {
-                    mState = 4;
+                    mState = STATE_CLOSE;
                 } else if (mUseTestHeaders) {
                     if (mTestHeaders[mCursor].IsEnable()) {
                         char filename[256];
@@ -94,7 +94,7 @@ void GameLoadTask::LoopExecute() {
                         memcpy(saveData_, buffer + offset + sizeof(GameSaveDataHeader), sizeof(GameSaveData));
                         atn::FileFreeBuffer(buffer, false);
                         saveData_->Swap();
-                        mState = 4;
+                        mState = STATE_CLOSE;
                     }
                 } else if (mHeaders[mCursor].IsEnable()) {
                     StartLoad(mCursor);
@@ -107,13 +107,13 @@ void GameLoadTask::LoopExecute() {
             }
             break;
 
-        case 3:
+        case STATE_LOADING:
             if (!mBackground->mIsRunning) {
-                mState = 4;
+                mState = STATE_CLOSE;
             }
             break;
 
-        case 4:
+        case STATE_CLOSE:
             if (!mUseTestHeaders && mCursor >= 0) {
                 if (saveData_ != 0) {
                     delete saveData_;
@@ -195,12 +195,12 @@ void GameLoadTask::StartLoad(int slot) {
     memset(mBuffer, 0, sizeof(mBuffer));
     mBackground->Start(filename, mBuffer, sizeof(mBuffer), offset);
     memcpy(&backupHeader_, &mHeaders[slot], sizeof(GameSaveDataHeader));
-    mState = 3;
+    mState = STATE_LOADING;
 }
 
 void GameLoadTask::DeleteSlot(int slot) {
     if (mBackground == 0) {
-        mState = 1;
+        mState = STATE_SELECT;
         return;
     }
 
@@ -208,5 +208,5 @@ void GameLoadTask::DeleteSlot(int slot) {
         mBackground->ClearSlot(slot);
         memset(&mHeaders[slot], 0, sizeof(GameSaveDataHeader));
     }
-    mState = 5;
+    mState = STATE_DELETING;
 }

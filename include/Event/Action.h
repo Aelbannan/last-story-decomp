@@ -205,6 +205,23 @@ public:
 
 // Description of one type of action, sizeof 0x28 (table 0x80775208). The name is descriptive.
 struct ActionType {
+    // Values of mCategory, also of Event::Section::mType. Names from the names of the actions.
+    enum { CATEGORY_GENERAL = 1, CATEGORY_CAMERA = 2, CATEGORY_ACTOR = 3, CATEGORY_DIALOG = 4 };
+    // Values of mType, also of Event::Action and Event::Channel. Names from the table s_ActionTypes.
+    enum {
+        TYPE_AUDIO_SOUND = 1, TYPE_AUDIO_ENV = 2, TYPE_AUDIO_EFFECT = 3, TYPE_AUDIO_MUSIC = 4, TYPE_AUDIO_VOICE = 5,
+        TYPE_MOVIE_PLAY = 6, TYPE_EFFECT_PLAY = 7, TYPE_CHECK = 8, TYPE_NOTIFY = 9, TYPE_MESSAGE_CHOICE = 10,
+        TYPE_MESSAGE_WINDOW = 11, TYPE_MESSAGE_PRINT = 12, TYPE_ANIM_PLAY = 15, TYPE_LIGHT_SUN = 16,
+        TYPE_LIGHT_SPOT = 17, TYPE_LIGHT_AMBIENT = 18, TYPE_COLOR_MATRIX = 19, TYPE_LOCATOR_HIDE = 20,
+        TYPE_SETTING = 21, TYPE_CAMERA_MODE = 22, TYPE_CAMERA_FOCUS = 24, TYPE_CAMERA_SHAKE = 25,
+        TYPE_CAMERA_EFFECT = 26, TYPE_CAMERA_SETTING = 27, TYPE_CAMERA_MOTION = 28, TYPE_CAMERA_CHANGE = 29,
+        TYPE_CAMERA_INERTIA = 30, TYPE_ACTOR_BEHAVIOR = 31, TYPE_ACTOR_FACIAL = 32, TYPE_ACTOR_MOTION = 33,
+        TYPE_ACTOR_POSE = 34, TYPE_ACTOR_HEADING = 35, TYPE_ACTOR_POSITION = 37, TYPE_ACTOR_SETTING = 38,
+        TYPE_ACTOR_WIND = 39, TYPE_DIALOG_SPEAKER = 41, TYPE_DIALOG_TEXT = 42, TYPE_AUDIO_MULTI = 43,
+        TYPE_ACTOR_EYES = 44, TYPE_ACTOR_NODE = 45, TYPE_MAP_REFLECT = 46, TYPE_LIGHT_POINT = 47, TYPE_GOD_RAY = 48,
+        TYPE_LIGHT_SPOT2 = 49, TYPE_LIGHT_SURROUND = 50, TYPE_BRIGHTNESS = 51, TYPE_COLOR_GRADATION = 52,
+        TYPE_ADJUST = 53, TYPE_ACTOR_MATERIAL = 54
+    };
     // One text of a parameter that is a selection.
     struct Selection {
         const char* mName;   // +0x00

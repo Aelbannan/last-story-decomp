@@ -265,12 +265,12 @@ bool Em202Spider::Query() {
 void Em202Spider::LoopExecute() {
     mAIData.mPrevTarget = mAIData.mTarget;
     if (mActionMode == ACTION_MODE_RUN || mActionMode == ACTION_MODE_TURN) {
-        mTargetMode = 0;
+        mTargetMode = TARGET_MODE_NONE;
     } else if (mStartState == 0) {
-        mTargetMode = 0;
+        mTargetMode = TARGET_MODE_NONE;
         mTarget = GetNearestPlayer();
     } else {
-        mTargetMode = 1;
+        mTargetMode = TARGET_MODE_AUTO;
         mTarget = mAIData.mTarget;
     }
     mAIData.mTarget = mTarget;

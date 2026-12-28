@@ -28,6 +28,13 @@ class D2A_Task;
 // effect has the name of its file.
 class EnemyQuarkStand : public EnemyTask {
 public:
+    // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
+    enum {
+        ACTION_MODE_LASER = 6, ACTION_MODE_SHOCK_WAVE = 7, ACTION_MODE_HOMING_SWORD = 8, ACTION_MODE_SINGLE_ATTACK = 9,
+        ACTION_MODE_DOUBLE_ATTACK = 10, ACTION_MODE_TACKLE = 11, ACTION_MODE_STICK_ATTACK = 12,
+        ACTION_MODE_PAIR_MOTION = 13, ACTION_MODE_FALL = 14, ACTION_MODE_DOWN = 15, ACTION_MODE_BATTLE_END = 16,
+        ACTION_MODE_BULLET_RAIN = 18, ACTION_MODE_JUMP = 19, ACTION_MODE_THUNDER_ATTACK = 20
+    };
     // sizeof 0x60, constructor 0x8034585C.
     struct Unk14C8 {
         Unk14C8()

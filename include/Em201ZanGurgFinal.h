@@ -29,15 +29,25 @@ class Em201ZanGurgFinal : public EnemyTask {
 public:
     // Values of mActionMode, after those of CharaTask. Names descriptive, from the functions of the modes.
     enum {
+        ACTION_MODE_DEFAULT = 6,
         ACTION_MODE_GUARD = 7,           // for mGuardTime
         ACTION_MODE_NORMAL_ATTACK = 8,   // skill 0x60E
+        ACTION_MODE_SHOT = 9,
         ACTION_MODE_COMBO = 10,          // three hits, skills 0x610 to 0x612
         ACTION_MODE_SHIELD_ATTACK = 11,  // with the left hand, skill 0x613
         ACTION_MODE_HOMING_SHOTS = 12,   // explosion and shots at all, skill 0x61D
+        ACTION_MODE_CATCH = 13,
+        ACTION_MODE_CATCH_LEADER = 14,
+        ACTION_MODE_RUSH = 15,
         ACTION_MODE_ENCHANT_SWORD = 16,  // the sword makes explosions for mExplosionTime
+        ACTION_MODE_WARP = 17,
+        ACTION_MODE_AFTER_WARP = 18,
+        ACTION_MODE_COUNTER = 19,
         ACTION_MODE_DEFEATED = 20,       // stands after the first sequence
+        ACTION_MODE_DEATH = 21,
         ACTION_MODE_DROP_SWORD = 22,     // after a hit of skill 208
         ACTION_MODE_PICK_UP_SWORD = 23,
+        ACTION_MODE_THROW_SWORD = 24,
         ACTION_MODE_WARP_ATTACK = 25     // behind the target, skill 0x619
     };
 

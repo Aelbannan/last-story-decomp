@@ -270,7 +270,7 @@ bool Em204MulueMp::Query() {
         mStatus.mImmuneCondition |= CharaStatus::COND_SILENCE | CharaStatus::COND_SLEEP | CharaStatus::COND_LEVEL_DOWN |
                                     CharaStatus::COND_BETOBETO | CharaStatus::COND_GUARD_BREAK |
                                     CharaStatus::COND_GATHERING_SLOW | CharaStatus::COND_SLIP;
-        mCharaFlags |= 0x200;
+        mCharaFlags |= CHARA_FLAG_PASS_WALLS;
         if (mSpinPoint.size() != 0) {
             mHomePosition = mSpinPoint[0]->mPosition;
         }

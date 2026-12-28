@@ -107,12 +107,12 @@ void SpecialEnemyBase::UpdateDead() {
 void SpecialEnemyBase::AlertByDamage(AttackInfo& info) {
     if ((mStatus.mCondition & CharaStatus::COND_STONE) != CharaStatus::COND_STONE && !mAIData.mPick.fn_8011D21C()) {
         if (info.mAttacker != 0 && info.mAttacker->mAttractHate) {
-            mAIData.mPick.SetState(this, 1);
-        } else if (mAIData.mPick.mWarpPointId >= 0 && mAIData.mPick.mState >= 2) {
+            mAIData.mPick.SetState(this, PickData::STATE_FOUND);
+        } else if (mAIData.mPick.mWarpPointId >= 0 && mAIData.mPick.mState >= PickData::STATE_WATCH) {
             if (info.mKind == AttackInfo::KIND_BULLET) {
-                mAIData.mPick.SetState(this, 4);
+                mAIData.mPick.SetState(this, PickData::STATE_APPROACH);
             } else {
-                mAIData.mPick.SetState(this, 1);
+                mAIData.mPick.SetState(this, PickData::STATE_FOUND);
             }
         }
     }
@@ -161,7 +161,8 @@ int SpecialEnemyBase::CountOpponentsInFront(float distance, float angle, float r
     float limit = cos(0.017453292f * angle);
     if (PlayerManager::instance_ != 0) {
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-            if (player->IsLiving() && (player->mCharaFlags & 0x2000) != 0x2000 && !player->IsSameSide(this, 1)) {
+            if (player->IsLiving() && (player->mCharaFlags & CHARA_FLAG_UNTARGETABLE) != CHARA_FLAG_UNTARGETABLE &&
+                !player->IsSameSide(this, 1)) {
                 atn::Vector3 diff = player->mPosition - mPosition;
                 float length = diff.GetSquareLength();
                 if (length > 0.0f) {
@@ -179,7 +180,8 @@ int SpecialEnemyBase::CountOpponentsInFront(float distance, float angle, float r
     }
     if (EnemyManager::instance_ != 0) {
         for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-            if (enemy->IsLiving() && (enemy->mCharaFlags & 0x2000) != 0x2000 && !enemy->IsSameSide(this, 1)) {
+            if (enemy->IsLiving() && (enemy->mCharaFlags & CHARA_FLAG_UNTARGETABLE) != CHARA_FLAG_UNTARGETABLE &&
+                !enemy->IsSameSide(this, 1)) {
                 atn::Vector3 diff = enemy->mPosition - mPosition;
                 float length = diff.GetSquareLength();
                 if (length > 0.0f) {
@@ -300,7 +302,7 @@ void SpecialEnemyBase::DamagedSubRemote(AttackInfo& info) {
 void SpecialEnemyBase::DamageGimmicks(atn::Vector3 position, atn::Vector3 direction, int damage, float distance,
                                       float angle) {
     for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
-        if (gimmick->mKind == 1) {
+        if (gimmick->mKind == GimmickCommon::KIND_FRAGILE_OBJECT) {
             atn::Vector3 target = gimmick->GetCenterPosition();
             atn::Vector3 diff(target.x - position.x, 0.0f, target.z - position.z);
             float length = diff.GetLength();

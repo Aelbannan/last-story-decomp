@@ -304,7 +304,7 @@ void PlayerSaveData::Save() {
         if (player->mHide) {
             mPlayers[i].mFlags |= FLAG_HIDE;
         }
-        if ((player->mCharaFlags & 0x2000) == 0x2000) {
+        if ((player->mCharaFlags & CharaTask::CHARA_FLAG_UNTARGETABLE) == CharaTask::CHARA_FLAG_UNTARGETABLE) {
             mPlayers[i].mFlags |= FLAG_UNK8;
         }
         mPlayers[i].mId = player->mScriptID;
@@ -322,16 +322,16 @@ void PlayerSaveData::Save() {
                 mPlayers[i].mMoveType = player->mPointMove.mDestKind;
                 mPlayers[i].mMoveFlags = player->mPointMove.mFlags;
                 switch (player->mPointMove.mDestKind) {
-                case 0:
+                case CharaPointMove::MOVE_POINT:
                     mPlayers[i].mMoveId = scene->mMovePointList[player->mPointMove.mDest - 1].mId;
                     break;
-                case 1:
+                case CharaPointMove::MOVE_HIDE_POINT:
                     mPlayers[i].mMoveId = scene->mHidePointList[player->mPointMove.mHide - 1].mId;
                     break;
-                case 3:
+                case CharaPointMove::MOVE_WARP_POINT:
                     mPlayers[i].mMoveId = player->mPointMove.mWarpPointId;
                     break;
-                case 6: {
+                case CharaPointMove::MOVE_TARGET_DISTANCE: {
                     CharaTask* target = player->mPointMove.mTarget;
                     if (target != 0 &&
                         (target->mType == CharaTask::TYPE_PLAYER || player->mType == CharaTask::TYPE_FRIEND)) {
@@ -394,7 +394,7 @@ void PlayerSaveData::Load() {
             }
         }
         if ((mPlayers[index].mFlags & FLAG_UNK8) == FLAG_UNK8) {
-            player->mCharaFlags |= 0x2000;
+            player->mCharaFlags |= CharaTask::CHARA_FLAG_UNTARGETABLE;
         }
         if ((mPlayers[index].mFlags & FLAG_POINT_MOVE) == FLAG_POINT_MOVE) {
             switch (mPlayers[index].mMoveType) {
@@ -486,7 +486,7 @@ void EnemySaveData::Save() {
         if (enemy->mHide) {
             data->mFlags |= FLAG_HIDE;
         }
-        if ((enemy->mCharaFlags & 0x2000) == 0x2000) {
+        if ((enemy->mCharaFlags & CharaTask::CHARA_FLAG_UNTARGETABLE) == CharaTask::CHARA_FLAG_UNTARGETABLE) {
             data->mFlags |= FLAG_UNK8;
         }
         if ((enemy->mPointFlags & 0x80) == 0x80 &&
@@ -528,7 +528,7 @@ void EnemySaveData::Load() {
                 }
             }
             if ((data->mFlags & FLAG_UNK8) == FLAG_UNK8) {
-                enemy->mCharaFlags |= 0x2000;
+                enemy->mCharaFlags |= CharaTask::CHARA_FLAG_UNTARGETABLE;
             }
             if ((data->mFlags & FLAG_UNK10) == FLAG_UNK10) {
                 enemy->mTexturesLoaded = 1;
@@ -553,31 +553,31 @@ void GimmickSaveData::Save() {
     for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0 && num < GIMMICK_MAX;
          gimmick = gimmick->GetNext()) {
         switch (gimmick->mKind) {
-        case 1:
-        case 2:
-        case 4:
-        case 5:
-        case 6:
-        case 8:
-        case 17:
-        case 21:
-        case 22:
-        case 24:
-        case 28:
-        case 34:
-        case 36:
-        case 38:
-        case 43:
-        case 45:
-        case 46:
-        case 51:
+        case GimmickCommon::KIND_FRAGILE_OBJECT:
+        case GimmickCommon::KIND_AUTOMATIC_DOOR:
+        case GimmickCommon::KIND_PLAY_EFFECT:
+        case GimmickCommon::KIND_ON_OFF:
+        case GimmickCommon::KIND_REINFORCE_POINT:
+        case GimmickCommon::KIND_ITEM:
+        case GimmickCommon::KIND_CANNON:
+        case GimmickCommon::KIND_TREASURE_BOX:
+        case GimmickCommon::KIND_HEAL_POINT:
+        case GimmickCommon::KIND_FALLING_TOWER:
+        case GimmickCommon::KIND_MOTION_OBJECT:
+        case GimmickCommon::KIND_WAIT_OBJECT:
+        case GimmickCommon::KIND_COURTYARD:
+        case GimmickCommon::KIND_ARENA_FLOOR:
+        case GimmickCommon::KIND_ATTRACT_HATE_POINT:
+        case GimmickCommon::KIND_DOOR_SEAL:
+        case GimmickCommon::KIND_ROTARY_ROOM:
+        case GimmickCommon::KIND_MAP_LIFT:
             mGimmicks[num].mFlags |= FLAG_VALID;
             mGimmicks[num].mState = gimmick->mState;
             mGimmicks[num].mId = gimmick->mId;
             mGimmicks[num].mNo = gimmick->mNo;
             num++;
             break;
-        case 7:
+        case GimmickCommon::KIND_CANNONBALL:
             if (gimmick->mId % 1000 == 1) {
                 mGimmicks[num].mFlags |= FLAG_VALID;
                 mGimmicks[num].mState = gimmick->mState;

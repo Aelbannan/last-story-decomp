@@ -23,7 +23,7 @@ CharaPathMove* CharaPathMove::SetTask(atn::Task* parent, int id, int no) {
 CharaPathMove::CharaPathMove(atn::Task* parent, int id, int no)
     : GimmickCommon(parent, id, no), mIsLoop(0), mStartInterval(0), mStartTimer(0), mMoveSpeed(0.2f), mNextChara(0),
       mShowPath(0) {
-    mState = 0;
+    mState = STATE_INIT;
     mChara.clear();
     mPathPoint.clear();
 }
@@ -67,7 +67,7 @@ inline void CharaPathMove::UpdateCharas(int isPreMove) {
 
 void CharaPathMove::Start() {
     ClearCommands();
-    ScriptParam param(1);
+    ScriptParam param(STATE_ACTIVE);
     ScriptTrigger(&param);
     mStartTimer = rand() % 60;
     mNextChara = 0;
@@ -79,7 +79,7 @@ void CharaPathMove::Start() {
 }
 
 void CharaPathMove::LoopExecute() {
-    if (mState == 0) {
+    if (mState == STATE_INIT) {
         Start();
     }
     UpdateCharas(0);
@@ -155,8 +155,8 @@ int CharaPathMove::ScriptTrigger(ScriptParam* param) {
         return 0;
     }
     mState = param->mState;
-    if (mState < 0 || mState > 1) {
-        mState = 0;
+    if (mState < STATE_INIT || mState > STATE_ACTIVE) {
+        mState = STATE_INIT;
     }
     return mState;
 }
@@ -167,7 +167,7 @@ void CharaPathMove::SetGimmickState(int state) {
 }
 
 bool CharaPathMove::IsActive() {
-    return mState == 1;
+    return mState == STATE_ACTIVE;
 }
 
 void CharaPathMove::SetMindows(atn::MindowsFolder* parent) {

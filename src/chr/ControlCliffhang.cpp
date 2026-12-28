@@ -202,7 +202,8 @@ int ControlCliffhang::LoadPoint(int pointId) {
     if (scene == 0) {
         return 0;
     }
-    const gs::InteractionPointConnect* connect = scene->FindInteractionConnect(5, pointId);
+    const gs::InteractionPointConnect* connect = scene->FindInteractionConnect(gs::InteractionPoint::KIND_CLIFFHANG,
+                                                                               pointId);
     if (connect == 0) {
         return 0;
     }

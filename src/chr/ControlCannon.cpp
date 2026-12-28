@@ -41,7 +41,7 @@ int ControlCannonLift::Execute() {
                 mRequested = true;
                 if (mBall->GetUserPlayerId() == 0xFF) {
                     gmk::ScriptParam param;
-                    param.mState = 2;
+                    param.mState = gmk::Cannonball::STATE_CARRIED;
                     param.mChara = mOwner;
                     param.mUnk08 = -1;
                     EventHookList::GetInstance()->Call(11, mBall, &param);
@@ -87,14 +87,14 @@ int ControlCannonLift::Execute() {
             if (ok == true) {
                 mOwner->mCannonball = mBall;
                 gmk::ScriptParam param;
-                param.mState = 2;
+                param.mState = gmk::Cannonball::STATE_CARRIED;
                 param.mChara = mOwner;
                 mBall->ScriptTrigger(&param);
             }
         } else if (model->GetMotionFrame(0) >= 15.0f && mOwner->mCannonball == 0) {
             mOwner->mCannonball = mBall;
             gmk::ScriptParam param;
-            param.mState = 2;
+            param.mState = gmk::Cannonball::STATE_CARRIED;
             param.mChara = mOwner;
             mBall->ScriptTrigger(&param);
         }
@@ -132,7 +132,7 @@ void ControlCannonLift::Cancel() {
             mPending = false;
         }
         gmk::ScriptParam param;
-        param.mState = 3;
+        param.mState = gmk::Cannonball::STATE_DROPPED;
         param.mChara = mOwner;
         param.mUnk08 = -1;
         param.mPosition = mBall->GetPosition();
@@ -167,7 +167,7 @@ int ControlCannonThrow::Execute() {
                     queen->GetPosition() + sCannonOffset.GetTransformed(atn::RotMatrixY(queen->GetDirection().y));
                 if ((pos - mTargetPosition).GetLength() < mRadius) {
                     gmk::ScriptParam param;
-                    param.mState = 6;
+                    param.mState = gmk::Cannonball::STATE_SHOT;
                     param.mPosition = pos;
                     param.mChara = mOwner;
                     param.mUnk04 = 50;
@@ -178,7 +178,7 @@ int ControlCannonThrow::Execute() {
             }
         }
         gmk::ScriptParam param;
-        param.mState = 5;
+        param.mState = gmk::Cannonball::STATE_THROWN;
         param.mChara = mOwner;
         param.mPosition = mTargetPosition;
         mOwner->GetCannonball()->SetUserPlayerId(0xFF);

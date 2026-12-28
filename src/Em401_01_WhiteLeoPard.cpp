@@ -163,10 +163,10 @@ void Em401_01_WhiteLeoPard::SelectTarget() {
     if (GameTask::instance_->GetLocalFlag(61) == 0) {
         if (PlayerManager::instance_->GetCharaTop()->mAttractHate) {
             mAIData.mPrevTarget = mAIData.mTarget;
-            mTargetMode = 0;
+            mTargetMode = TARGET_MODE_NONE;
             mAIData.mTarget = PlayerManager::instance_->GetCharaTop();
         } else {
-            mTargetMode = 1;
+            mTargetMode = TARGET_MODE_AUTO;
         }
     } else {
         CharaTask* target = 0;
@@ -179,14 +179,14 @@ void Em401_01_WhiteLeoPard::SelectTarget() {
         }
         if (PlayerManager::instance_->GetCharaTop()->mAttractHate) {
             mAIData.mPrevTarget = mAIData.mTarget;
-            mTargetMode = 0;
+            mTargetMode = TARGET_MODE_NONE;
             mAIData.mTarget = PlayerManager::instance_->GetCharaTop();
         } else if (target != 0) {
             mAIData.mPrevTarget = mAIData.mTarget;
-            mTargetMode = 0;
+            mTargetMode = TARGET_MODE_NONE;
             mAIData.mTarget = target;
         } else {
-            mTargetMode = 1;
+            mTargetMode = TARGET_MODE_AUTO;
         }
     }
     GameTask::instance_->SetCameraTarget(0);
@@ -220,7 +220,7 @@ void Em401_01_WhiteLeoPard::Damaged(AttackInfo& info, int unused) {
 
 void Em401_01_WhiteLeoPard::ReactToDamage(AttackInfo& info) {
     mAttackWaitTimer += mInterval / 8;
-    if (mActionMode == 6 && mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub >= CTRL_SUB_DAMAGE &&
+    if (mActionMode == ACTION_MODE_DASH_READY && mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub >= CTRL_SUB_DAMAGE &&
         mCtrlModeSub <= CTRL_SUB_KNOCKDOWN) {
         mActionMode = ACTION_MODE_NORMAL;
     }
@@ -241,7 +241,7 @@ void Em401_01_WhiteLeoPard::UpdateAction() {
         mCtrlMode = CONTROL_MODE_QUADRUPED;
     }
     switch (mActionMode) {
-    case 6:
+    case ACTION_MODE_DASH_READY:
         if (--mRushWait < 0) {
             StartDash();
         }
@@ -259,7 +259,8 @@ void Em401_01_WhiteLeoPard::UpdateAction() {
         if (IsAttackEnd()) {
             int mode = mCtrlModeSub;
             mActionMode = ACTION_MODE_NORMAL;
-            if (mode != 0x16 && mode != 0x17 && mode != 0x47 && mCtrlMode != CONTROL_MODE_POINT_MOVE) {
+            if (mode != CTRL_SUB_DAMAGE && mode != CTRL_SUB_KNOCKDOWN && mode != CTRL_SUB_STOOL &&
+                mCtrlMode != CONTROL_MODE_POINT_MOVE) {
                 ResetControl(1, 1, 1);
                 if (mCtrlMode == CONTROL_MODE_AI) {
                     mCtrlMode = CONTROL_MODE_QUADRUPED;
@@ -500,7 +501,7 @@ void Em401_01_WhiteLeoPard::TurnAndMove(float speed, const atn::Vector3& targetR
     angle *= 2.0f;
     mLeanTwist = MAX(MIN(mLeanTwist - 0.5f * angle, (float)M_PI / 3), -(float)M_PI / 3);
     mLeanTwist *= 0.9f;
-    if ((mCharaFlags & 2) == 2 && position.y < 0.0f) {
+    if ((mCharaFlags & CHARA_FLAG_ABOVE_ZERO) == CHARA_FLAG_ABOVE_ZERO && position.y < 0.0f) {
         position.y = 0.0f;
     }
     mPosition = position;

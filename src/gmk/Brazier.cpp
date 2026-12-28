@@ -67,7 +67,7 @@ Brazier::Brazier(atn::Task* parent, int id, int no)
       mResetTimer(-1),
       mPoint(0),
       mIsEnabled(1) {
-    mState = 0;
+    mState = STATE_INIT;
     mColli.SetFlags(8);
     mColli.SetOwner(this);
     mHelpAction = 6;
@@ -112,9 +112,9 @@ void Brazier::LoopExecute() {
             return;
         }
     }
-    if (mState == 0) {
+    if (mState == STATE_INIT) {
         Start();
-    } else if (mState == 2) {
+    } else if (mState == STATE_ROLL_REQUEST) {
         GimmickDamageParam param;
         memset(&param, 0, sizeof(param));
         param.mDamage = 0;
@@ -125,25 +125,25 @@ void Brazier::LoopExecute() {
     Update(mModel, 1);
     Update(mModelCrush, 1);
     switch (mState) {
-    case 3:
-    case 4: {
+    case STATE_ROLL_START:
+    case STATE_ROLL: {
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }
         if (mRollSound.GetCore() != 0) {
             mRollSound.SetPosition(mPosition);
         }
-        if (mState == 3 && mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            mState = 4;
+        if (mState == STATE_ROLL_START && mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
+            mState = STATE_ROLL;
             mModel.SetMotion(0, 1, 0.0f, 1, 0, 0.1f, 1);
         }
         if (CheckCrush()) {
-            ScriptParam param(5);
+            ScriptParam param(STATE_CRUSHED);
             ScriptTrigger(&param);
         }
         break;
     }
-    case 5:
+    case STATE_CRUSHED:
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }
@@ -226,9 +226,9 @@ void Brazier::ParseFile() {
 
 void Brazier::Start() {
     ClearCommands();
-    ScriptParam param(1);
+    ScriptParam param(STATE_SET);
     if (mPoint != 0 && mPoint->mIntParams[0] != 0) {
-        param.mState = 6;
+        param.mState = STATE_SET_SCENE;
     }
     ScriptTrigger(&param);
 }
@@ -238,8 +238,8 @@ int Brazier::ScriptTrigger(ScriptParam* param) {
         return 0;
     }
     switch (param->mState) {
-    case 1:
-    case 6:
+    case STATE_SET:
+    case STATE_SET_SCENE:
         mPosition = mPoint != 0 ? mPoint->mPosition : atn::constant::VEC3_ZERO;
         mRotation = atn::Vector3(0.0f, mPoint != 0 ? mPoint->mRotationY : 0.0f, 0.0f);
         mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
@@ -258,8 +258,8 @@ int Brazier::ScriptTrigger(ScriptParam* param) {
         atn::EffectManager::instance_->PlayEfp(mEfp, &mModel, 1.0f);
         atn::EffectManager::instance_->SetKind(0);
         break;
-    case 3:
-    case 4: {
+    case STATE_ROLL_START:
+    case STATE_ROLL: {
         mRollDirection = param->mPosition;
         if (!(atn::Abs(mRollDirection.GetSquareLength()) < FLT_EPSILON)) {
             mRollDirection.Normalize();
@@ -267,7 +267,7 @@ int Brazier::ScriptTrigger(ScriptParam* param) {
             mRollDirection.Set(0.0f, 0.0f, 1.0f);
         }
         mRotation.y = atn::GetRotationFromDirection(mRollDirection).y;
-        if (param->mState == 3) {
+        if (param->mState == STATE_ROLL_START) {
             mModel.SetMotion(0, 0, 0.0f, 0, 0, 0.1f, 1);
         } else {
             mModel.SetMotion(0, 1, 0.0f, 1, 0, 0.1f, 1);
@@ -279,7 +279,7 @@ int Brazier::ScriptTrigger(ScriptParam* param) {
         mRollSound = atn::SE::Play(sBrazierSe[0], mPosition, 1.0f, 0, -1);
         break;
     }
-    case 5: {
+    case STATE_CRUSHED: {
         mModelCrush.SetMotion(0, 2, 0.0f, 0, 0, 0.1f, 1);
         mModelCrush.SetMotionSpeed(0, 1.0f);
         atn::EffectManager::instance_->GroupClear(this, 1, 1);
@@ -314,13 +314,13 @@ int Brazier::Damaged(GimmickDamageParam* param) {
     if (mPoint != 0 && mPoint->mEnable == 0) {
         return 0;
     }
-    if (mState == 6) {
+    if (mState == STATE_SET_SCENE) {
         return 0;
     }
     atn::Vector3 dir(param->mDirection);
     dir.y = 0.0f;
-    if (!(atn::Abs(dir.GetSquareLength()) < FLT_EPSILON) && mState < 5) {
-        ScriptParam scriptParam(3);
+    if (!(atn::Abs(dir.GetSquareLength()) < FLT_EPSILON) && mState < STATE_CRUSHED) {
+        ScriptParam scriptParam(STATE_ROLL_START);
         scriptParam.mPosition = dir;
         ScriptTrigger(&scriptParam);
         return 1;
@@ -329,7 +329,7 @@ int Brazier::Damaged(GimmickDamageParam* param) {
 }
 
 void Brazier::UpdateRoll() {
-    if (mState != 3 && mState != 4) {
+    if (mState != STATE_ROLL_START && mState != STATE_ROLL) {
         return;
     }
     mPosition += mRollDirection * mRollSpeed;
@@ -424,11 +424,11 @@ bool Brazier::CanReset() {
 }
 
 bool Brazier::IsActive() {
-    return (mPoint == 0 || mPoint->mEnable != 0) && mState == 1;
+    return (mPoint == 0 || mPoint->mEnable != 0) && mState == STATE_SET;
 }
 
 atn::Model* Brazier::GetCurrentModel() {
-    if (mState != 5) {
+    if (mState != STATE_CRUSHED) {
         return &mModel;
     }
     return &mModelCrush;

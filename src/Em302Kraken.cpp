@@ -88,9 +88,9 @@ inline void Em302Kraken::SetState(int state) {
 inline void Em302Kraken::SetEnable(int enable) {
     mAIData.mBattleMode = enable;
     if (enable) {
-        mCharaFlags &= ~0x2000;
+        mCharaFlags &= ~CHARA_FLAG_UNTARGETABLE;
     } else {
-        mCharaFlags |= 0x2000;
+        mCharaFlags |= CHARA_FLAG_UNTARGETABLE;
     }
 }
 
@@ -383,10 +383,10 @@ void Em302Kraken::LoopExecute() {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         if (player->mAttractHate &&
             !(player->mCtrlMode == CONTROL_MODE_PROGRAM && player->mCtrlModeSub == CTRL_SUB_CAUGHT)) {
-            mTargetMode = 0;
+            mTargetMode = TARGET_MODE_NONE;
             mTarget = player;
         } else {
-            mTargetMode = 1;
+            mTargetMode = TARGET_MODE_AUTO;
             mTarget = mAIData.mTarget;
         }
         mAIData.mTarget = mTarget;
@@ -796,7 +796,7 @@ void Em302Kraken::UpdateAbsorb() {
         CharaTask* chara;
         int total = 0;
         Battle::ApplyResult result;
-        result.mKind = 1;
+        result.mKind = Battle::ApplyResult::KIND_HIT;
         for (unsigned int i = 0; i < mAbsorbCharas.size(); i++) {
             chara = mAbsorbCharas[i].mChara;
             total -= (int)(mAbsorbRate * chara->mStatus.mHP) + 1;

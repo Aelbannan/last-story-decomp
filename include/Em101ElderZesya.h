@@ -24,6 +24,20 @@ class Em101LittleZesya;
 // effect has the name of its file.
 class Em101ElderZesya : public EnemyTask {
 public:
+    // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
+    enum {
+        ACTION_MODE_WAIT = 6,
+        ACTION_MODE_LIGHT_SWORD = 7,       // UpdateLightSword, like 8 and 15; none of them is set here
+        ACTION_MODE_LIGHT_SWORD_8 = 8,
+        ACTION_MODE_HIGH_JUMP_ATTACK = 9,
+        ACTION_MODE_CHANT = 10,
+        ACTION_MODE_THUNDER = 11,
+        ACTION_MODE_WARP = 12,
+        ACTION_MODE_APPEAR = 13,           // AppearAtNextPoint
+        ACTION_MODE_BARRIER = 14,
+        ACTION_MODE_LIGHT_SWORD_15 = 15,
+        ACTION_MODE_CONTROL = 16           // only ControlAction, never set
+    };
     // Three walls around one place, sizeof 0x30. Its address is the owner given to the EffectManager.
     struct Barrier {
         Barrier() : mState(2), mElement(0) {

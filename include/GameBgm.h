@@ -9,6 +9,11 @@
 // The names of the members are descriptive, unless a comment says something else.
 class GameBgm : public atn::Task {
 public:
+    // Values of mState. Names descriptive, from what each value does.
+    enum {
+        STATE_START = 1, STATE_LOADING = 2, STATE_FADE_OUT = 3, STATE_FADE_IN = 4, STATE_CROSS_FADE = 5,
+        STATE_PLAYING = 6, STATE_SILENT = 7
+    };
     // One piece of music, sizeof 0x1C. The name is from LastWorld_tools.rso; that it is this type is an inference.
     struct BgmData {
         BgmData() : mNumber(0), mName(0), mVolume(1.0f), mFrame(0), mStartTime(0), mCrossFade(0), mKeepsPosition(0) {}
@@ -41,7 +46,7 @@ public:
     // Inlined in 0x80368864, name descriptive.
     bool IsChanging() const {
         bool changing = false;
-        if (3 <= mState && mState <= 5) {
+        if (STATE_FADE_OUT <= mState && mState <= STATE_CROSS_FADE) {
             changing = true;
         }
         return changing;

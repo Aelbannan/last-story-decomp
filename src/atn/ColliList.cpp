@@ -247,34 +247,34 @@ static inline unsigned int GetSurfaceFlags(const ColliResult& entry, int isOffli
     unsigned int flags = 0;
     if (entry.mAttribute != 0) {
         if ((entry.mAttribute->GetFlags() & 0x100) == 0x100) {
-            flags |= 4;
+            flags |= ColliResult::HIT_STEEP;
             if (isOffline) {
-                flags |= 1;
+                flags |= ColliResult::HIT_GROUND;
             }
             if (entry.mNormal.Dot(direction) < -0.8660254f) {
-                flags |= 8;
+                flags |= ColliResult::HIT_STEEP_FRONT;
             }
         }
         if ((entry.mAttribute->GetFlags() & 0x200) == 0x200) {
-            flags |= 0x10;
+            flags |= ColliResult::HIT_NO_SEAT;
         }
         if ((entry.mAttribute->GetFlags() & 0x1000) == 0x1000) {
-            flags |= 0x40;
+            flags |= ColliResult::HIT_EXPLOSION_A;
             *point = entry.mContact;
         }
         if ((entry.mAttribute->GetFlags() & 0x2000) == 0x2000) {
-            flags |= 0x80;
+            flags |= ColliResult::HIT_EXPLOSION_B;
             *point = entry.mContact;
         }
         if ((entry.mAttribute->GetFlags() & 0x4000) == 0x4000) {
-            flags |= 0x200;
+            flags |= ColliResult::HIT_EXPLOSION_C;
             *point = entry.mContact;
         }
         if ((entry.mAttribute->GetFlags() & 0x8000) == 0x8000) {
-            flags |= 0x400;
+            flags |= ColliResult::HIT_CLIMB;
         }
         if ((entry.mAttribute->GetFlags() & 0x40000) == 0x40000) {
-            flags |= 0x800;
+            flags |= ColliResult::HIT_SEAT;
         }
     }
     return flags;

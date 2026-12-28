@@ -6,6 +6,7 @@
 #include "MemoryTag.h"
 #include "MiniMapTask.h"
 #include "PlayerManager.h"
+#include "SpecialEnemyBase.h"
 #include "TownTask.h"
 #include "atn/EffectManager.h"
 #include "atn/IRender.h"
@@ -175,7 +176,7 @@ void ChaseManager::LoopExecute() {
         }
         mLostGuardNum = mChaseGuardNum = mCaughtGuardNum = 0;
         for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-            if (enemy->IsLiving() && enemy->mIdTable->mSpecialType == 0x35) {
+            if (enemy->IsLiving() && enemy->mIdTable->mSpecialType == SpecialEnemyBase::TYPE_CHASER) {
                 switch (((ChaserGuard*)enemy)->GetState()) {
                 case ChaserGuard::STATE_CAUGHT:
                     mCaughtGuardNum++;

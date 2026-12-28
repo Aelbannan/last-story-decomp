@@ -174,7 +174,7 @@ void Em309GhoulSimple::LoopExecute() {
     UpdateStatus();
     atn::Vector3 position(mPosition);
     atn::Vector3 rotation(mRotation);
-    if (mActionMode == 12) {
+    if (mActionMode == ACTION_MODE_ATTACK_ROLLING) {
         if (mAction.mState == 0) {
             mPosition.y += mCollisionRadius * (mModel.GetMotionFrame(0) / mModel.GetMotionEndFrame(0));
         } else {
@@ -186,7 +186,7 @@ void Em309GhoulSimple::LoopExecute() {
     if (!IsDeletedTask() && !mInactive) {
         Update();
     }
-    if (mActionMode == 12) {
+    if (mActionMode == ACTION_MODE_ATTACK_ROLLING) {
         mPosition = position;
         mRotation = rotation;
     }
@@ -207,7 +207,7 @@ int Em309GhoulSimple::PreDamaged(AttackInfo& info) {
     if (mAction.mIgnoreDamage) {
         return 0;
     }
-    if (mActionMode == 13) {
+    if (mActionMode == ACTION_MODE_ROLLING_END) {
         if (info.mSkill != 0 && info.mSkill->mId == 1624) {
             info.mForce *= 0.0f;
             info.mFlags |= AttackInfo::FLAG_CRITICAL;
@@ -236,9 +236,9 @@ void Em309GhoulSimple::DamagedSub(AttackInfo& info) {
             mRotation.y += (float)M_PI;
         }
         StartIdle();
-        SetActionMode(12);
+        SetActionMode(ACTION_MODE_ATTACK_ROLLING);
     }
-    if (mActionMode == 13 && info.mSkill != 0 && info.mSkill->mId == 1624) {
+    if (mActionMode == ACTION_MODE_ROLLING_END && info.mSkill != 0 && info.mSkill->mId == 1624) {
         SetEventFlag(mHeadAttackNotifyFlag, 1);
         mHeadAttackHit = 1;
     }
@@ -246,7 +246,7 @@ void Em309GhoulSimple::DamagedSub(AttackInfo& info) {
 
 void Em309GhoulSimple::StartIdle() {
     SetControlMode(CONTROL_MODE_AI);
-    SetActionMode(6);
+    SetActionMode(ACTION_MODE_IDLE);
 }
 
 // Direction to the target, or to the front if there is none.
@@ -271,27 +271,27 @@ void Em309GhoulSimple::SetActionMode(int mode) {
     mAction.Clear();
     mActionMode = mode;
     switch (mode) {
-        case 6:
+        case ACTION_MODE_IDLE:
             mAction.mEnableControlMotion = 1;
             break;
-        case 7:
+        case ACTION_MODE_WAIT:
             mAction.mEnableControlMotion = 1;
             break;
-        case 8:
+        case ACTION_MODE_APPROACH:
             mTarget = mAIData.mTarget;
             mAIData.mPointMove.SetTarget(mTarget, mPosition, 0);
             mAIData.mPointMove.mGoalDistance = 0.9f * mAttackDistance;
             mAIData.mPointMove.Start();
             mAction.mEnableControlMotion = 1;
             break;
-        case 9:
-        case 10:
-        case 11:
+        case ACTION_MODE_ATTACK_NORMAL:
+        case ACTION_MODE_ATTACK_NORMAL_2:
+        case ACTION_MODE_ATTACK_LONG:
             mTarget = mAIData.mTarget;
             SetAttackDirection();
-            if (mActionMode == 9) {
+            if (mActionMode == ACTION_MODE_ATTACK_NORMAL) {
                 PlayMotion(320, 1.0f, 0.0f, 0, 1);
-            } else if (mActionMode == 10) {
+            } else if (mActionMode == ACTION_MODE_ATTACK_NORMAL_2) {
                 PlayMotion(323, 1.0f, 0.0f, 0, 1);
             } else {
                 PlayMotion(325, 1.0f, 0.0f, 0, 1);
@@ -299,23 +299,24 @@ void Em309GhoulSimple::SetActionMode(int mode) {
             mAction.mHitId = BattleTask::instance_->GetHitId();
             mAction.mNoForce = 1;
             break;
-        case 12:
+        case ACTION_MODE_ATTACK_ROLLING:
             mMoveDirection = -GetFront();
             mMoveRotation.Set(0.0f, 0.0f, 0.0f);
             PlayMotion(330, 1.0f, 0.0f, 0, 1);
             mAction.mHitId = BattleTask::instance_->GetHitId();
             mAction.mNoForce = 1;
             break;
-        case 13:
+        case ACTION_MODE_ROLLING_END:
             PlayMotion(61, 1.0f, 0.0f, 0, 1);
             mAction.mNoForce = 1;
             break;
-        case 14:
+        case ACTION_MODE_SUMMON:
             PlayMotion(336, 1.0f, 0.0f, 0, 1);
             mAction.mNoForce = 1;
             break;
-        case 2:
-            if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD && prevMode != 2) {
+        case ACTION_MODE_DEAD:
+            if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD &&
+                prevMode != ACTION_MODE_DEAD) {
                 SetDead();
             }
             PlayMotion(46, 1.0f, 0.0f, 0, 1);
@@ -325,76 +326,76 @@ void Em309GhoulSimple::SetActionMode(int mode) {
 
 void Em309GhoulSimple::UpdateActionMode() {
     mAction.mTimer++;
-    if (IsLiving() && (mActionMode == 7 || mActionMode == 8)) {
+    if (IsLiving() && (mActionMode == ACTION_MODE_WAIT || mActionMode == ACTION_MODE_APPROACH)) {
         if (!CanFight()) {
-            SetActionMode(6);
+            SetActionMode(ACTION_MODE_IDLE);
         } else if (mCanSummon != 0 &&
                    (mStatus.mBaseParam.mMaxHP > 0 ? mStatus.mHP / mStatus.mBaseParam.mMaxHP : 0.0f) <= mSummonHp) {
-            SetActionMode(14);
+            SetActionMode(ACTION_MODE_SUMMON);
         }
     }
     switch (mActionMode) {
-        case 6:
+        case ACTION_MODE_IDLE:
             if (CanFight()) {
-                SetActionMode(8);
+                SetActionMode(ACTION_MODE_APPROACH);
             }
             UpdateAction();
             break;
-        case 7:
+        case ACTION_MODE_WAIT:
             if (mAction.mIsEnd) {
                 if (mSometimeAttackLong > rand() % 100 && mAttackLong.mCoolTimer <= 0) {
-                    SetActionMode(11);
+                    SetActionMode(ACTION_MODE_ATTACK_LONG);
                 } else {
-                    SetActionMode(8);
+                    SetActionMode(ACTION_MODE_APPROACH);
                 }
             }
             UpdateAction();
             break;
-        case 8:
+        case ACTION_MODE_APPROACH:
             if (mAIData.mTarget != mTarget) {
                 if (mSometimeAttackLong > rand() % 100 && mAttackLong.mCoolTimer <= 0) {
-                    SetActionMode(11);
+                    SetActionMode(ACTION_MODE_ATTACK_LONG);
                 } else {
-                    SetActionMode(8);
+                    SetActionMode(ACTION_MODE_APPROACH);
                 }
             } else {
                 int ctrlMode = mTarget->mCtrlMode;
                 int programMode = mTarget->mCtrlModeSub;
                 CountOpponentsInFront(50.0f, 360.0f, 0.0f);  // the result is not used
-                if (mAction.mTimer % 10 == 0 && mAttackLong.mCoolTimer <= 0 && ctrlMode == 6 &&
-                    (programMode == 29 || programMode == 13)) {
-                    SetActionMode(11);
+                if (mAction.mTimer % 10 == 0 && mAttackLong.mCoolTimer <= 0 && ctrlMode == CONTROL_MODE_PROGRAM &&
+                    (programMode == CTRL_SUB_CHANT || programMode == CTRL_SUB_CHARGE)) {
+                    SetActionMode(ACTION_MODE_ATTACK_LONG);
                 } else if (mAction.mIsEnd) {
                     atn::Vector3 difference = mTarget->mPosition - mPosition;
                     if (difference.GetSquareLength() < mAttackDistance * mAttackDistance) {
                         if (mAttackNormal.mCoolTimer <= 0) {
-                            SetActionMode(9);
+                            SetActionMode(ACTION_MODE_ATTACK_NORMAL);
                         }
                     } else {
-                        SetActionMode(8);
+                        SetActionMode(ACTION_MODE_APPROACH);
                     }
                 }
             }
             UpdateAction();
             break;
-        case 9:
-        case 10:
-        case 11:
-        case 13:
+        case ACTION_MODE_ATTACK_NORMAL:
+        case ACTION_MODE_ATTACK_NORMAL_2:
+        case ACTION_MODE_ATTACK_LONG:
+        case ACTION_MODE_ROLLING_END:
             if (mAction.mIsEnd) {
-                SetActionMode(7);
+                SetActionMode(ACTION_MODE_WAIT);
             }
             UpdateAction();
             break;
-        case 12:
+        case ACTION_MODE_ATTACK_ROLLING:
             if (mAction.mIsEnd) {
-                SetActionMode(7);
+                SetActionMode(ACTION_MODE_WAIT);
             }
             UpdateAction();
             break;
-        case 14:
+        case ACTION_MODE_SUMMON:
             if (mAction.mIsEnd) {
-                SetActionMode(7);
+                SetActionMode(ACTION_MODE_WAIT);
             }
             UpdateAction();
             break;
@@ -402,7 +403,7 @@ void Em309GhoulSimple::UpdateActionMode() {
             UpdateDead();
             break;
         default:
-            SetActionMode(6);
+            SetActionMode(ACTION_MODE_IDLE);
             break;
     }
 }
@@ -413,18 +414,19 @@ void Em309GhoulSimple::UpdateAction() {
     atn::Vector3 rotation(mRotation);
     int isLockMove = 0;
     if (mCtrlMode == CONTROL_MODE_AI) {
-        if (mActionMode != 11 && mActionMode != 12 && mActionMode != 13 && mActionMode != ACTION_MODE_DEAD) {
+        if (mActionMode != ACTION_MODE_ATTACK_LONG && mActionMode != ACTION_MODE_ATTACK_ROLLING &&
+            mActionMode != ACTION_MODE_ROLLING_END && mActionMode != ACTION_MODE_DEAD) {
             mModel.SetMotionSpeed(0, !mStatus.IsSlowOrStopped() ? 2.0f : 0.6f);
         } else {
             mModel.SetMotionSpeed(0, 1.0f);
         }
         switch (mActionMode) {
-            case 7:
+            case ACTION_MODE_WAIT:
                 if (mAction.mTimer > (!mStatus.IsSlowOrStopped() ? mWaitFrame / 8 : mWaitFrame)) {
                     mAction.mIsEnd = 1;
                 }
                 break;
-            case 8: {
+            case ACTION_MODE_APPROACH: {
                 mAIData.mPointMove.Update();
                 if (mAIData.mPointMove.IsStopped()) {
                     mAction.mIsEnd = 1;
@@ -438,15 +440,15 @@ void Em309GhoulSimple::UpdateAction() {
                 }
                 break;
             }
-            case 9:
-            case 10: {
+            case ACTION_MODE_ATTACK_NORMAL:
+            case ACTION_MODE_ATTACK_NORMAL_2: {
                 rotation = atn::GetRotationFromDirection(mAttackDirection);
                 float frame = mModel.GetMotionFrame(0);
                 if (mAction.mState == 0) {
-                    if (mActionMode == 9 && frame >= 36.0f) {
+                    if (mActionMode == ACTION_MODE_ATTACK_NORMAL && frame >= 36.0f) {
                         BattleTask::instance_->Attack(this, db::GetSkill(mAttackNormal.mSkillId), mAction.mHitId, 0.0f, 30, -1);
                         mAction.mState++;
-                    } else if (mActionMode == 10 && frame >= 40.0f) {
+                    } else if (mActionMode == ACTION_MODE_ATTACK_NORMAL_2 && frame >= 40.0f) {
                         BattleTask::instance_->Attack(this, db::GetSkill(mAttack10.mSkillId), mAction.mHitId, 0.0f, 30, -1);
                         mAction.mState++;
                     }
@@ -455,7 +457,7 @@ void Em309GhoulSimple::UpdateAction() {
                 }
                 break;
             }
-            case 11: {
+            case ACTION_MODE_ATTACK_LONG: {
                 rotation = atn::GetRotationFromDirection(mAttackDirection);
                 float frame = mModel.GetMotionFrame(0);
                 if (mAction.mState == 0) {
@@ -515,7 +517,7 @@ void Em309GhoulSimple::UpdateAction() {
                 }
                 break;
             }
-            case 12: {
+            case ACTION_MODE_ATTACK_ROLLING: {
                 // Rolls and bounces off the walls.
                 rotation = atn::GetRotationFromDirection(mMoveDirection);
                 float frame = mModel.GetMotionFrame(0);
@@ -533,7 +535,7 @@ void Em309GhoulSimple::UpdateAction() {
                     atn::Vector3 move(mMoveDirection.x * speed, -5.0f, mMoveDirection.z * speed);
                     if (gColliList->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, 0x80020000, 0, 0)) {
                         mPosition = entry.mPosition;
-                        if ((entry.mFlags & 0x20) == 0x20) {
+                        if ((entry.mFlags & atn::ColliResult::HIT_WALL) == atn::ColliResult::HIT_WALL) {
                             atn::SE::Play("SE_EM309_016", entry.mPosition, 1.0f, 0, -1);
                             atn::Vector3 direction;
                             atn::Vector3 end = sphere.mCenter + mMoveDirection * 50.0f;
@@ -567,7 +569,7 @@ void Em309GhoulSimple::UpdateAction() {
                 }
                 return;
             }
-            case 13: {
+            case ACTION_MODE_ROLLING_END: {
                 // Turns to the character of the wall slash.
                 float frame = mModel.GetMotionFrame(0);
                 if (frame <= 25.0f) {
@@ -582,7 +584,7 @@ void Em309GhoulSimple::UpdateAction() {
                 }
                 return;
             }
-            case 14: {
+            case ACTION_MODE_SUMMON: {
                 float frame = mModel.GetMotionFrame(0);
                 if (mAction.mState == 0) {
                     if (frame >= 40.0f) {
@@ -602,7 +604,7 @@ void Em309GhoulSimple::UpdateAction() {
                                 enemy->mStatus.ResetHpMp();
                                 enemy->ClearAiAction(0, 1, 1, 1);
                                 enemy->mAIData.mBattleMode = 1;
-                                enemy->mCharaFlags &= ~0x2000;
+                                enemy->mCharaFlags &= ~CHARA_FLAG_UNTARGETABLE;
                                 enemy->StartAppear(position, direction);
                                 atn::eff::nbEffGroup(&summon, i);
                                 atn::EffectManager::instance_->PlayEfp(mSummonEfpFile, &enemy->mModel, 1.0f);
@@ -680,7 +682,7 @@ atn::Vector3 Em309GhoulSimple::GetTargetPosition(int kind) const {
 }
 
 bool Em309GhoulSimple::GetWallSlashTarget(atn::Vector3& target) const {
-    if (mCtrlMode != CONTROL_MODE_AI || mActionMode == 12 || mDamageSpheres.size() < 2) {
+    if (mCtrlMode != CONTROL_MODE_AI || mActionMode == ACTION_MODE_ATTACK_ROLLING || mDamageSpheres.size() < 2) {
         return false;
     }
     float radius = mColliCapsule.GetRadius();
@@ -690,7 +692,7 @@ bool Em309GhoulSimple::GetWallSlashTarget(atn::Vector3& target) const {
 
 boost::function<void()> Em309GhoulSimple::GetSpecialWallSlashFunc(CharaTask* chara) {
     StartIdle();
-    SetActionMode(13);
+    SetActionMode(ACTION_MODE_ROLLING_END);
     mMoveRotation = chara->mPosition - mPosition;
     mMoveRotation.y = 0.0f;
     atn::DirectionToRotation(mMoveRotation);

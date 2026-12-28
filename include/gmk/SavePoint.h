@@ -14,6 +14,12 @@ namespace gmk {
 // The same is true for the functions, apart from those that the RSO names.
 class SavePoint : public GimmickCommon {
 public:
+    // Values of mState. Names descriptive, from LoopExecute and ScriptTrigger.
+    enum {
+        STATE_CLOSED = 0,  // not usable, as in battles
+        STATE_OPEN = 1,
+        STATE_NEAR = 2     // the player is near
+    };
     SavePoint(atn::Task* parent, int id, int no)
         : GimmickCommon(parent, id, no),
           mModel(9),
@@ -23,7 +29,7 @@ public:
           mPoint(0),
           mIsEnabled(1),
           mIsTargeted(0) {
-        mState = 0;
+        mState = STATE_CLOSED;
         mHelpAction = 6;
         mHelpGimmickAction = 15;
     }

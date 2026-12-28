@@ -14,9 +14,17 @@ namespace gmk {
 // The same is true for the functions, apart from those that the RSO names.
 class AttractHatePoint : public GimmickCommon {
 public:
+    // Values of mState. Names descriptive, from LoopExecute and ScriptTrigger.
+    enum {
+        STATE_INIT = 0,     // LoopExecute calls Start
+        STATE_OFF = 1,
+        STATE_READY = 2,
+        STATE_ATTRACT = 3,  // a player used it
+        STATE_WAIT = 4      // until it can be used again
+    };
     AttractHatePoint(atn::Task* parent, const gs::GimmickPoint* point)
         : GimmickCommon(parent, point->mGimmickId, point->mNo), mPoint(point), mIsPlayerNear(0) {
-        mState = 0;
+        mState = STATE_INIT;
     }
     virtual ~AttractHatePoint();
     virtual bool Query();

@@ -28,6 +28,8 @@ public:
         ACTION_MODE_THROW = 10,       // throws a character
         ACTION_MODE_CALL = 11,        // calls enemies
         ACTION_MODE_ROLL = 12,        // rolls at the target
+        ACTION_MODE_DASH = 13,
+        ACTION_MODE_TURN = 14,
         ACTION_MODE_DOWN = 15,        // lies on the ground
         ACTION_MODE_JUMP = 16,        // jumps to another place
         ACTION_MODE_ROLL_END = 17,    // after ACTION_MODE_ROLL

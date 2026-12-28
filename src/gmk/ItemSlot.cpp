@@ -195,7 +195,7 @@ void ItemSlot::StartSlot() {
         atn::SoundManager::instance_->mNextOwner = 0;
     }
     if (GameTask::instance_ != 0 && GameTask::instance_->mSceneNo >= 105000 && GameTask::instance_->GetCurrentMap() != 0 &&
-        GameTask::instance_->GetCurrentMap()->GetMapType() == 2) {
+        GameTask::instance_->GetCurrentMap()->GetMapType() == MapTask::MAP_TYPE_DUNGEON) {
         GameTask::instance_->SetGlobalFlagOnce(186);
     }
 }

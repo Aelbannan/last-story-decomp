@@ -86,6 +86,31 @@ class Cannonball;
 // BattleCharaTask.cpp).
 class CharaTask : public atn::Task {
 public:
+    // Bits of mCharaFlags. Names descriptive except for "invincible", a debug label. The other bits are not clear.
+    enum {
+        CHARA_FLAG_ABOVE_ZERO = 0x2,             // does not go below the height 0
+        CHARA_FLAG_INVINCIBLE = 0x4,
+        CHARA_FLAG_HIDDEN = 0x8,
+        CHARA_FLAG_CONTROL_LOCK = 0x10,          // see SetControlLock
+        CHARA_FLAG_NEAR = 0x20,                  // near enough for exact movement
+        CHARA_FLAG_STEEP = 0x80,                 // the ground is steep, the character is slower
+        CHARA_FLAG_EDGE = 0x100,                 // at an edge, StartOttotto or StartFallDead follows
+        CHARA_FLAG_PASS_WALLS = 0x200,           // moves without a test for walls
+        CHARA_FLAG_UNTARGETABLE = 0x2000,
+        CHARA_FLAG_ONE_MOTION_SET = 0x4000,      // mMotionSetEx is not loaded
+        CHARA_FLAG_EXPLOSION_A = 0x20000,        // has touched something that explodes: skill 2014
+        CHARA_FLAG_EXPLOSION_B = 0x40000,        // the same skill
+        CHARA_FLAG_REINFORCE = 0x80000,          // comes back at a ReinforcePoint
+        CHARA_FLAG_EXPLOSION_C = 0x100000,       // skill 2024
+        CHARA_FLAG_SWIM = 0x200000,
+        CHARA_FLAG_OTHER_SIDE = 0x400000,        // a shot treats it as one of the other side
+        CHARA_FLAG_BOSS_LEVEL = 0x800000,        // a ReinforcePoint has added the level of a boss
+        CHARA_FLAG_NO_SLIP = 0x1000000,
+        CHARA_FLAG_NO_ATTRACT_HATE = 0x2000000,
+        CHARA_FLAG_NO_WATER = 0x4000000,         // has no motion for water
+        CHARA_FLAG_DUCK_PASS_WALLS = 0x8000000,  // CHARA_FLAG_PASS_WALLS during ControlDuckUnderA
+        CHARA_FLAG_REINFORCE_LEVEL = 0x10000000  // a ReinforcePoint has added 8 levels
+    };
     // One sphere of mDamageSpheres. sizeof 0x14, constructor 0x80148990.
     // Place of the current skill, sizeof 0x1C. 0x803D2A6C reads it through a getter that returns the whole. The type name is descriptive.
     struct SkillPlace {
@@ -853,7 +878,7 @@ public:
     // Inlined in 0x8013CB68 (0x80140588 has it written out), the name is descriptive: how much of the angle it turns by in one frame.
     float GetTurn(float angle) const {
         float rate = mTurnRate;
-        if (mInWater && CheckFlag(0x200000)) {
+        if (mInWater && CheckFlag(CHARA_FLAG_SWIM)) {
             rate *= 0.1f;
         }
         float scale = atn::Abs(angle / (float)M_PI);
@@ -887,9 +912,9 @@ public:
     void SetDeadDone(int deadDone) { mDeadDone = deadDone; }                 // 0x804D5F5C
     void SetControlLock(int enable) {  // 0x804D63AC, name descriptive
         if (enable) {
-            mCharaFlags |= 0x10;
+            mCharaFlags |= CHARA_FLAG_CONTROL_LOCK;
         } else {
-            mCharaFlags &= ~0x10;
+            mCharaFlags &= ~CHARA_FLAG_CONTROL_LOCK;
         }
     }
     const CharaParam* GetParam() const { return mParam; }                        // 0x804D63DC
@@ -918,9 +943,9 @@ public:
     void AddCharaFlags(int flags) { mCharaFlags |= flags; }  // 0x803396EC
     void SetUntargetable(int enable) {                               // 0x80339F34, name descriptive, see IsUntargetable
         if (enable) {
-            mCharaFlags |= 0x2000;
+            mCharaFlags |= CHARA_FLAG_UNTARGETABLE;
         } else {
-            mCharaFlags &= ~0x2000;
+            mCharaFlags &= ~CHARA_FLAG_UNTARGETABLE;
         }
     }
     void SetTwist(float turnTwist, float leanTwist) {  // 0x8018B87C loads the owner once
@@ -943,7 +968,10 @@ public:
     int GetSkillEffectFlag80() const { return (mSkillEffectFlags >> 7) & 1; }                                // 0x803D719C
 
     // Inlined checks, names descriptive. The same code is at 0x801AE6D4 and 0x80441F50.
-    int IsVisible() const { return !((mCharaFlags & 8) == 8); }  // inlined at 0x80251A30, see SetVisible
+    // inlined at 0x80251A30, see SetVisible
+    int IsVisible() const {
+        return !((mCharaFlags & CHARA_FLAG_HIDDEN) == CHARA_FLAG_HIDDEN);
+    }
     // The change of mPushVelocity in one frame. Inlined in the functions that move a character, the name is descriptive.
     static atn::Vector3 GetBrake(const atn::Vector3& push, float step) {
         return atn::Vector3(push.x * MIN(1.0f, (1.0f - 0.8f) * step), push.y * MIN(1.0f, (1.0f - 0.8f) * step),
@@ -961,7 +989,10 @@ public:
     }
     bool IsRunningAlive() const { return IsRunning() && !IsDead(); }  // name descriptive: runs and is not dead
     int IsFrozenOrDeleted() const { return IsFreezeTask() || IsDeletedTask(); }  // inlined in 0x8056B3D8, name descriptive
-    bool IsUntargetable() const { return (mCharaFlags & 0x2000) == 0x2000; }  // name descriptive: set when the HP is used up (0x803112F8)
+    // name descriptive: set when the HP is used up (0x803112F8)
+    bool IsUntargetable() const {
+        return (mCharaFlags & CHARA_FLAG_UNTARGETABLE) == CHARA_FLAG_UNTARGETABLE;
+    }
     int IsReviving() const { return mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_REVIVAL; }  // name descriptive
     // Inlined in 0x803A4568, name in LastWorld_tools.rso. The version that is not const uses the operator[] at 0x80339F24:
     // it stands in front of SetUntargetable behind EnemyQuarkSecond::LoopExecute, so a header mentions it before.

@@ -15,6 +15,12 @@
 // Record of weapon_param.csv, sizeof 0x130. Parser 0x80204E54, constructor 0x80205A78. The names of the members are
 // descriptive.
 struct ArmsParam : public ParamCommon {
+    // Values of mCategory, also of Arms::mCategory. Names descriptive, from HasSwordArms and HasCrossbow.
+    enum {
+        CATEGORY_SWORD = 0,     // "ws"
+        CATEGORY_CROSSBOW = 1,  // "wg"
+        CATEGORY_OTHER = 2
+    };
     ArmsParam()  // 0x80205A78
         : mCategory(3), mNumber(0), mUserFlags(0), mUnkC0(0), mSortPriority(0), mIsCrossbow(0), mRare(0), mRank(0), mUnk11C(0),
           mUnk120(0), mPrice(0), mUnk128(0), mFlags(0) {

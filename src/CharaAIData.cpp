@@ -378,7 +378,8 @@ void CharaAIData::StartMotion(CharaTask* chara, int motion0, int motion1, int mo
 // 0x8011CD84
 void PickData::SetState(BattleCharaTask* chara, int state) {
     if (chara != 0 && (chara->mStatus.mCondition & CharaStatus::COND_PARALYSIS) == CharaStatus::COND_PARALYSIS) {
-        chara->SetNextAction(BattleCharaTask::NextActionCommand(12, state));
+        chara->SetNextAction(BattleCharaTask::NextActionCommand(BattleCharaTask::NextActionCommand::COMMAND_PICK_STATE,
+                                                                state));
         return;
     }
     int oldState = mState;
@@ -391,21 +392,21 @@ void PickData::SetState(BattleCharaTask* chara, int state) {
         chara->ClearPathIndex();
     }
     switch (mState) {
-        case 0:
+        case STATE_NONE:
             chara->mShowHateLine = 1;
             mFirstState = mState;
             break;
-        case 2:
+        case STATE_WATCH:
             if (oldState != 3) {
                 chara->StartLookAround(60);
             }
             mApproachCount = 0;
             break;
-        case 3:
+        case STATE_NOTICE:
             chara->StartLookAround(60);
             chara->mNoticeMarkTime = 10;
             break;
-        case 4: {
+        case STATE_APPROACH: {
             PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
             if (player != 0) {
                 if (mWarpPointId > 0) {
@@ -439,17 +440,17 @@ void PickData::SetState(BattleCharaTask* chara, int state) {
                 chara->mNoticeMarkTime = 10;
                 mApproachCount++;
             } else {
-                SetState(chara, 3);
+                SetState(chara, STATE_NOTICE);
             }
             break;
         }
-        case 5:
+        case STATE_LOOK_AROUND:
             chara->StartLookAround(90);
             break;
-        case 6: {
+        case STATE_RETURN: {
             if (chara->HasPath() && chara->CanMovePath()) {
                 chara->StartPathMove();
-                mState = 2;
+                mState = STATE_WATCH;
                 mApproachCount = 0;
                 break;
             }
@@ -466,7 +467,7 @@ void PickData::SetState(BattleCharaTask* chara, int state) {
             }
             break;
         }
-        case 1:
+        case STATE_FOUND:
             chara->StopPointMove();
             if ((chara->mStatus.mCondition & CharaStatus::COND_SLEEP) == CharaStatus::COND_SLEEP) {
                 chara->ResetControl(0, 0, 0);
@@ -488,7 +489,7 @@ void PickData::SetState(BattleCharaTask* chara, int state) {
 }
 
 // 0x8011D1FC
-bool PickData::HasState() const { return mState >= 1; }
+bool PickData::HasState() const { return mState >= STATE_FOUND; }
 
 // 0x8011D21C
-bool PickData::fn_8011D21C() const { return !HasState() || mState == 1; }
+bool PickData::fn_8011D21C() const { return !HasState() || mState == STATE_FOUND; }

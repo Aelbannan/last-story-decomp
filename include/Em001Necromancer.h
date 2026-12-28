@@ -25,6 +25,17 @@ class D2A_Task;
 // effect has the name of its file.
 class Em001Necromancer : public EnemyTask {
 public:
+    // Values of mActionMode from 7 on. Names descriptive, from the functions that start and update them.
+    enum {
+        ACTION_MODE_CHANT = 7,
+        ACTION_MODE_MAGIC = 8,
+        ACTION_MODE_REINFORCE = 9,
+        ACTION_MODE_WARP_OUT = 10,
+        ACTION_MODE_WARP_IN = 11,
+        ACTION_MODE_RISE = 12,        // rises and turns, then StartWarpOut; never set
+        ACTION_MODE_DEFEATED = 13,    // mIsDefeated
+        ACTION_MODE_PUSHED_DEAD = 14
+    };
     Em001Necromancer(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~Em001Necromancer();                          // slot 0  0x802446F0

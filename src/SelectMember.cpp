@@ -42,7 +42,7 @@ SelectMember::SelectMember(atn::Task* parent, int placeId, bool askSave)
     mSelectInfo = atn::D2A_Task::SetTask(this, "/data/d2anime/member_select_info.d2a", 0);
     mSelectInfo->SetTaskPause(1);
     mMemberMax = 0;
-    mState = 0;
+    mState = STATE_INIT;
 }
 
 SelectMember::~SelectMember() {}
@@ -64,7 +64,7 @@ bool SelectMember::Query() {
         mSelectInfo->SetLoop(0);
         mSelectInfo->FreezeTask();
 
-        SetState(0);
+        SetState(STATE_INIT);
         PlaySystemSe(30);
         return true;
     }
@@ -73,23 +73,23 @@ bool SelectMember::Query() {
 
 void SelectMember::LoopExecute() {
     switch (mState) {
-        case 0:
+        case STATE_INIT:
             MakeMemberList();
-            SetState(2);
+            SetState(STATE_SELECT);
             break;
-        case 2:
+        case STATE_SELECT:
             UpdateSelect();
             break;
-        case 3:
+        case STATE_CONFIRM:
             UpdateConfirm();
             break;
-        case 4:
+        case STATE_INFO:
             UpdateInfo();
             break;
-        case 5:
+        case STATE_SAVE:
             if (MenuSaveTask::instance_ != 0 && MenuSaveTask::instance_->mState == CampSaveLoad::STATE_CLOSE) {
                 MenuSaveTask::instance_->DeleteTask();
-                SetState(1);
+                SetState(STATE_CLOSE);
             }
             break;
     }
@@ -103,10 +103,10 @@ void SelectMember::Draw() {
     mSelectInfo->FreezeTask();
 
     switch (mState) {
-        case 0:
+        case STATE_INIT:
             SetLayouts();
             break;
-        case 2: {
+        case STATE_SELECT: {
             SetLayouts();
             char name[0x40];
             if (mCursor >= (int)mMembers.size()) {
@@ -118,7 +118,7 @@ void SelectMember::Draw() {
             gMenuCommonTask->SetCursor(0, 0, &rect, 0);
             break;
         }
-        case 3: {
+        case STATE_CONFIRM: {
             SetLayouts();
             mSelectInfo->MeltTask();
             char name[0x40];
@@ -127,7 +127,7 @@ void SelectMember::Draw() {
             gMenuCommonTask->SetCursor(0, 0, &rect, 0);
             break;
         }
-        case 4: {
+        case STATE_INFO: {
             SetLayouts();
             mSelectInfo->MeltTask();
             char name[0x40];
@@ -168,7 +168,7 @@ void SelectMember::UpdateSelect() {
     atn::Pad* pad = atn::Pad::instance_;
     MoveListCursor(&mCursor, mMembers.size() + 1, mMembers.size() + 1, 1, 3);
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-        SetState(1);
+        SetState(STATE_CLOSE);
         PlaySystemSe(2);
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         int count = 0;
@@ -179,7 +179,7 @@ void SelectMember::UpdateSelect() {
         }
         if (mCursor >= (int)mMembers.size()) {
             if (mMemberMax <= count || (int)mMembers.size() <= count) {
-                SetState(3);
+                SetState(STATE_CONFIRM);
                 PlaySystemSe(1);
                 mSelectInfo->SetTimerStep(1.0f);
             } else {
@@ -211,7 +211,7 @@ void SelectMember::UpdateConfirm() {
     atn::Pad* pad = atn::Pad::instance_;
     MoveListCursor(&mInfoCursor, 2, 2, 1, 3);
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-        SetState(2);
+        SetState(STATE_SELECT);
         PlaySystemSe(2);
         mSelectBase->SetTimerStep(1.0f);
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
@@ -237,13 +237,13 @@ void SelectMember::UpdateConfirm() {
             }
             mIsDecided = 1;
             if (mAskSave) {
-                SetState(4);
+                SetState(STATE_INFO);
             } else {
-                SetState(1);
+                SetState(STATE_CLOSE);
             }
             PlaySystemSe(1);
         } else {
-            SetState(2);
+            SetState(STATE_SELECT);
             PlaySystemSe(2);
             mSelectBase->SetTimerStep(1.0f);
         }
@@ -254,14 +254,14 @@ void SelectMember::UpdateInfo() {
     atn::Pad* pad = atn::Pad::instance_;
     MoveListCursor(&mInfoCursor, 2, 2, 1, 3);
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-        SetState(1);
+        SetState(STATE_CLOSE);
         PlaySystemSe(2);
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         if (mInfoCursor == 0) {
-            SetState(5);
+            SetState(STATE_SAVE);
             PlaySystemSe(1);
         } else {
-            SetState(1);
+            SetState(STATE_CLOSE);
             PlaySystemSe(2);
         }
     }

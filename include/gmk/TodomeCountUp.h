@@ -15,6 +15,13 @@ namespace gmk {
 // The same is true for the functions, apart from those that the RSO names.
 class TodomeCountUp : public GimmickCommon {
 public:
+    // Values of mState. Names descriptive, from LoopExecute and ScriptTrigger.
+    enum {
+        STATE_INIT = 0,  // LoopExecute calls Start
+        STATE_OFF = 1,
+        STATE_ON = 2,
+        STATE_COUNT = 3  // order: one more hit of mChara
+    };
     struct SeName {
         char mName[64];
     };

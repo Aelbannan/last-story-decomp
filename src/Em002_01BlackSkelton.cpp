@@ -12,6 +12,7 @@
 #include "atn/MatrixUtil.h"
 #include "chr/ControlBase.h"
 #include "db/CharaParam.h"
+#include "gmk/Coffin.h"
 
 // Local flag that is set to the id of the character. The names are descriptive.
 struct CharaFlag {
@@ -61,7 +62,7 @@ bool Em002_01BlackSkelton::Query() {
         mStatus.mImmuneCondition |= CharaStatus::COND_BETOBETO;
         mStatus.mImmuneCondition |= CharaStatus::COND_STOP;
         mStatus.mImmuneCondition |= CharaStatus::COND_SLIP;
-        mCharaFlags |= 0x1000000;
+        mCharaFlags |= CHARA_FLAG_NO_SLIP;
         return true;
     }
     return false;
@@ -130,9 +131,9 @@ void Em002_01BlackSkelton::LoopExecute() {
     mStatus.ClearCondition(CharaStatus::COND_DEAD);
     GameTask::instance_->SetLocalFlag(7, visible);
     if (visible) {
-        mCharaFlags &= ~0x2000;
+        mCharaFlags &= ~CHARA_FLAG_UNTARGETABLE;
     } else {
-        mCharaFlags |= 0x2000;
+        mCharaFlags |= CHARA_FLAG_UNTARGETABLE;
     }
     std::vector<PlayerTask*>::iterator it = mDraggedPlayers.begin();
     while (it != mDraggedPlayers.end()) {
@@ -214,7 +215,8 @@ void Em002_01BlackSkelton::UpdateSearch() {
                 dragged = true;
             }
         }
-        if (!dragged && chara->IsRunning() && (chara->mCharaFlags & 0x2000) != 0x2000 && chara->mAiNo != 0 &&
+        if (!dragged && chara->IsRunning() &&
+            (chara->mCharaFlags & CHARA_FLAG_UNTARGETABLE) != CHARA_FLAG_UNTARGETABLE && chara->mAiNo != 0 &&
             (chara->mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD && chara->IsControlEnd()) {
             target = chara;
             break;
@@ -224,7 +226,7 @@ void Em002_01BlackSkelton::UpdateSearch() {
         GimmickCommon* nearest = 0;
         float nearestLength = 1.0e16f;
         for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
-            if (gimmick->IsActive() && gimmick->mKind == 29) {
+            if (gimmick->IsActive() && gimmick->mKind == GimmickCommon::KIND_SKELTONS_MIRROR) {
                 float length = (gimmick->mPosition - target->mPosition).GetSquareLength();
                 if (length < nearestLength) {
                     nearest = gimmick;
@@ -265,7 +267,7 @@ void Em002_01BlackSkelton::UpdateDrag() {
         } else {
             mColliCapsule.ClearFlags(1);
             ChangeAction(3);
-            gmk::ScriptParam param(4);
+            gmk::ScriptParam param(gmk::Coffin::STATE_OPENING);
             mCoffin->ScriptTrigger(&param);
         }
     }
@@ -323,7 +325,7 @@ void Em002_01BlackSkelton::StartAppearBefore(PlayerTask* chara, GimmickCommon* g
     mRotation.y += M_PI;
     mPosition = chara->mPosition + offset;
     Update();
-    gmk::ScriptParam param(3);
+    gmk::ScriptParam param(gmk::Coffin::STATE_OPEN_START);
     mCoffin->ScriptTrigger(&param);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -353,7 +355,7 @@ void Em002_01BlackSkelton::StartVanish(int damaged) {
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotion(0, 46, 0.0f, 0, 0, 0.1f, 1);
     mModel.SetMotionSpeed(0, 1.0f);
-    gmk::ScriptParam param(2);
+    gmk::ScriptParam param(gmk::Coffin::STATE_OPEN_REQUEST);
     mCoffin->ScriptTrigger(&param);
     mDragTargetPlayer = 0;
     mCoffin = 0;

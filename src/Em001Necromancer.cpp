@@ -227,7 +227,7 @@ void Em001Necromancer::LoopExecute() {
     if (mSecondMagicTimer >= 0) {
         mSecondMagicTimer--;
     }
-    if (mActionMode != 10 && mActionMode != 11) {
+    if (mActionMode != ACTION_MODE_WARP_OUT && mActionMode != ACTION_MODE_WARP_IN) {
         mNearPlayerCount += CountNearPlayers(mWarpCountDist);
     }
     if (mAIData.mBattleMode == 0) {
@@ -239,7 +239,7 @@ void Em001Necromancer::LoopExecute() {
         case ACTION_MODE_DEAD:
             ControlDead();
             break;
-        case 14:
+        case ACTION_MODE_PUSHED_DEAD:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 mInactive = 1;
                 mColliCapsule.ClearFlags(1);
@@ -258,10 +258,10 @@ void Em001Necromancer::LoopExecute() {
                 }
             }
             break;
-        case 7:
+        case ACTION_MODE_CHANT:
             UpdateChant();
             break;
-        case 8:
+        case ACTION_MODE_MAGIC:
             mSkill = mMagicSkill[mMagicSkillIndex];
             if (fabsf(mModel.GetMotionFrame(0) - 30.0f) < FLT_EPSILON) {
                 SkillEffectManager::instance_->Play(mSkill, this, 0, mMagicPosition, mRotation, 1.0f,
@@ -271,29 +271,29 @@ void Em001Necromancer::LoopExecute() {
                 }
             } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 mChantFrame = 0.0f;
-                ChangeAction(0);
+                ChangeAction(ACTION_MODE_NORMAL);
                 SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlMagicEnd(this));
             }
             break;
-        case 9:
+        case ACTION_MODE_REINFORCE:
             if (mReinforceCalled == 0 && mModel.GetMotionFrame(0) >= 0.0f) {
                 CallReinforce();
                 mReinforceCalled = 1;
             } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                ChangeAction(0);
+                ChangeAction(ACTION_MODE_NORMAL);
             }
             break;
-        case 10:
+        case ACTION_MODE_WARP_OUT:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 StartWarpIn();
             }
             break;
-        case 11:
+        case ACTION_MODE_WARP_IN:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                ChangeAction(0);
+                ChangeAction(ACTION_MODE_NORMAL);
             }
             break;
-        case 12:
+        case ACTION_MODE_RISE:
             mWarpFrame += atn::RenderConfig::instance_->GetFrameStep();
             if (mWarpFrame > 0.0f) {
                 mPosition.y += 30.0f / mModel.GetMotionEndFrame(0);
@@ -303,7 +303,7 @@ void Em001Necromancer::LoopExecute() {
                 }
             }
             break;
-        case 13:
+        case ACTION_MODE_DEFEATED:
             break;
         default:
             if (mCtrlMode != CONTROL_MODE_PROGRAM) {
@@ -326,7 +326,8 @@ void Em001Necromancer::Draw() {
         mUiPointSlash->SetTimer(0.0f);
     }
     mUiPointSlash->FreezeTask();
-    if ((mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD && mIsDefeated != 0 && mActionMode != 14) {
+    if ((mStatus.mCondition & CharaStatus::COND_DEAD) != CharaStatus::COND_DEAD && mIsDefeated != 0 &&
+        mActionMode != ACTION_MODE_PUSHED_DEAD) {
         atn::Vector3 position = mModel.GetNodeMatrix("head")->GetTranslation();
         position.y += 2.0f;
         atn::Vector3 screenPosition = atn::RenderManager::instance_->GetScreenPosition(position);
@@ -345,7 +346,8 @@ void Em001Necromancer::Draw() {
 }
 
 void Em001Necromancer::Damaged(AttackInfo& info, int unused) {
-    if (mIsDefeated != 0 || mActionMode == 9 || mActionMode == 10 || mActionMode == 11 || mActionMode == 12) {
+    if (mIsDefeated != 0 || mActionMode == ACTION_MODE_REINFORCE || mActionMode == ACTION_MODE_WARP_OUT ||
+        mActionMode == ACTION_MODE_WARP_IN || mActionMode == ACTION_MODE_RISE) {
         info.mIsPopupShown = 0;
         info.mEffectKind = AttackInfo::EFFECT_KIND_HIT;
         info.mResult.mAmount = 0;
@@ -361,7 +363,7 @@ void Em001Necromancer::Damaged(AttackInfo& info, int unused) {
 }
 
 void Em001Necromancer::DamagedSub(AttackInfo& info) {
-    if (mActionMode != 14 && mCtrlMode == CONTROL_MODE_PROGRAM &&
+    if (mActionMode != ACTION_MODE_PUSHED_DEAD && mCtrlMode == CONTROL_MODE_PROGRAM &&
         (mCtrlModeSub == CTRL_SUB_DAMAGE || mCtrlModeSub == CTRL_SUB_KNOCKDOWN)) {
         mActionMode = ACTION_MODE_NORMAL;
         mUnk1514 = 0;
@@ -416,14 +418,14 @@ void Em001Necromancer::UpdateMove() {
 
 void Em001Necromancer::SelectAction() {
     if (mIsDefeated != 0) {
-        ChangeAction(13);
+        ChangeAction(ACTION_MODE_DEFEATED);
         StartMotion(40, 1, 0.05f);
     } else if (mNearPlayerCount >= mWarpCount && mNecroType != 2) {
         mNearPlayerCount = 0;
         mDamagedSinceWarp = 0;
         StartWarpOut(1);
     } else if (IsEnableReinforce()) {
-        ChangeAction(9);
+        ChangeAction(ACTION_MODE_REINFORCE);
         StartMotion(107, 0, 0.1f);
         mReinforceCalled = 0;
     } else if (mTarget != 0) {
@@ -438,7 +440,7 @@ void Em001Necromancer::SelectAction() {
 }
 
 int Em001Necromancer::GetAttackedSpecialType(CharaTask* attacker) {
-    if (mIsDefeated != 0 && mActionMode != 14) {
+    if (mIsDefeated != 0 && mActionMode != ACTION_MODE_PUSHED_DEAD) {
         return 9;
     }
     return 0;
@@ -483,7 +485,7 @@ void Em001Necromancer::UpdateChant() {
         mPosition.y += 0.08f;
     }
     if (finished) {
-        ChangeAction(0);
+        ChangeAction(ACTION_MODE_NORMAL);
         mChantFrame = 0.0f;
         mSkill = mMagicSkill[mMagicSkillIndex];
         mSkillTarget = mTarget;
@@ -500,7 +502,7 @@ void Em001Necromancer::StartSkillAction(int skillNo) {
     mUnk1514 = 0;
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
-    mActionMode = 7;
+    mActionMode = ACTION_MODE_CHANT;
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_CHANT;
     mHitId = BattleTask::instance_->GetHitId();
@@ -525,7 +527,7 @@ void Em001Necromancer::StartPushedDead(atn::Vector3 direction) {
     ClearBufferedSkills();
     ClearAiAction(0, 1, 1, 1);
     ClearChant();
-    mActionMode = 14;
+    mActionMode = ACTION_MODE_PUSHED_DEAD;
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_DAMAGE_LAST_ONE;
     mDeadTime = 65;
@@ -539,7 +541,7 @@ void Em001Necromancer::StartPushedDead(atn::Vector3 direction) {
 }
 
 void Em001Necromancer::StartWarpOut(int unused) {
-    ChangeAction(10);
+    ChangeAction(ACTION_MODE_WARP_OUT);
     StartMotion(490, 0, 0.1f);
     atn::eff::nbEffGroup(this, 101);
     atn::EffectManager::instance_->PlayEfp(mBs007aEfp, &mModel, 1.0f);
@@ -570,7 +572,7 @@ void Em001Necromancer::StartWarpIn() {
     if (mSummoner != 0 && mWarpPointIndex == -1) {
         return;
     }
-    ChangeAction(11);
+    ChangeAction(ACTION_MODE_WARP_IN);
     StartMotion(490, 0, 0.1f);
     if (mSummoner == 0) {
         SelectWarpPoint(&mWarpPointIndex, &mWarpPosition, &mWarpRotationY);

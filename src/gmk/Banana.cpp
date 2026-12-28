@@ -54,7 +54,7 @@ void Banana::ParseFileAfterLoad() {
 
 bool Banana::Query() {
     if (CheckCommonState() == 0) {
-        mState = 2;
+        mState = STATE_ON_GROUND;
         return true;
     }
     return false;
@@ -66,28 +66,28 @@ void Banana::Start() {
 }
 
 void Banana::LoopExecute() {
-    if (mState == 1 || mPoint->mEnable == 0) {
+    if (mState == STATE_OFF || mPoint->mEnable == 0) {
         return;
     }
     atn::Vector3 diff = atn::RenderManager::instance_->mCamera.GetPosition() - mPosition;
-    if (diff.GetSquareLength() > 250000.0f && mState == 2) {
+    if (diff.GetSquareLength() > 250000.0f && mState == STATE_ON_GROUND) {
         return;
     }
     switch (mState) {
-    case 3:
+    case STATE_FLY:
         mPosition += mVelocity;
         mRotation += mRotVelocity;
         mVelocity.y += -98.1f / (Config::instance_->mFrameRate * Config::instance_->mFrameRate);
         mTimer++;
         if (mTimer > 45) {
-            mState = 4;
+            mState = STATE_WAIT;
             mTimer = 0;
         }
         break;
-    case 4:
+    case STATE_WAIT:
         mTimer++;
         if (mTimer > mPoint->mIntParams[0]) {
-            mState = 2;
+            mState = STATE_ON_GROUND;
             mTimer = 0;
             Banana::Start();
         }
@@ -97,7 +97,7 @@ void Banana::LoopExecute() {
 }
 
 void Banana::Draw() {
-    if (mState == 1 || mState == 4 || mPoint->mEnable == 0) {
+    if (mState == STATE_OFF || mState == STATE_WAIT || mPoint->mEnable == 0) {
         return;
     }
     mModel.DrawRegister();
@@ -108,7 +108,7 @@ int Banana::ScriptTrigger(ScriptParam* param) {
         return 0;
     }
     mState = param->mState;
-    if (mState == 3) {
+    if (mState == STATE_FLY) {
         mVelocity.x = 2.0f * RANDOM_RATE() - 1.0f;
         mVelocity.z = 2.0f * RANDOM_RATE() - 1.0f;
         mVelocity.y = 1.0f;
@@ -122,7 +122,7 @@ int Banana::ScriptTrigger(ScriptParam* param) {
 
 bool Banana::IsActive() {
     bool result = false;
-    if (mState == 2 && mPoint->mEnable != 0) {
+    if (mState == STATE_ON_GROUND && mPoint->mEnable != 0) {
         result = true;
     }
     return result;

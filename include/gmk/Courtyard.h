@@ -11,7 +11,13 @@ namespace gmk {
 // States: 1 at rest, 2 and 3 motion 0 plays, 4 motion 0 is over, 5 motion 0 plays backwards.
 class Courtyard : public GimmickCommon {
 public:
-    Courtyard(atn::Task* parent, int id, int no) : GimmickCommon(parent, id, no), mModel(8, 0x20) { mState = 0; }
+    // Values of mState. Names descriptive, from LoopExecute and ScriptTrigger.
+    enum {
+        STATE_INIT = 0, STATE_BEFORE = 1, STATE_MOVE_REQUEST = 2, STATE_MOVE = 3, STATE_AFTER = 4, STATE_MOVE_BACK = 5
+    };
+    Courtyard(atn::Task* parent, int id, int no) : GimmickCommon(parent, id, no), mModel(8, 0x20) {
+        mState = STATE_INIT;
+    }
     virtual ~Courtyard();
     virtual bool Query();
     virtual void LoopExecute();

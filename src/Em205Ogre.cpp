@@ -43,7 +43,7 @@ Em205Ogre::Em205Ogre(atn::Task* parent, const gs::NpcSetPoint* point)
     mDbFile.LoadRequest(path);
     if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0) {
         MapTask* map = GameTask::instance_->GetCurrentMap();
-        if (map->GetMapType() == 2 && map->GetMapId() == 10 && map->GetMapSubId() == 2) {
+        if (map->GetMapType() == MapTask::MAP_TYPE_DUNGEON && map->GetMapId() == 10 && map->GetMapSubId() == 2) {
             mGm001000a02Eff.reset(new (MEMORY_TAG_3, "", "", 0) atn::EffFile);
             mGm001000a02Eff->LoadRequest("/data/eff/gm001_000a02.eff");
         }
@@ -122,7 +122,7 @@ int Em205Ogre::PreDamaged(AttackInfo& info) {
     if (info.mDamageSphereNo == 1) {
         info.mFlags |= AttackInfo::FLAG_CRITICAL;
         mIsSphere1Hit = 1;
-    } else if (mActionMode == 9 && mAction.mState <= 1) {
+    } else if (mActionMode == ACTION_MODE_SWING && mAction.mState <= 1) {
         info.mForce *= 0.0f;
     }
     return true;
@@ -133,20 +133,20 @@ void Em205Ogre::DamagedSub(AttackInfo& info) {
         SetActionMode(ACTION_MODE_DEAD);
         return;
     }
-    if (mIsSphere1Hit != 0 || mActionMode != 9 || mAction.mState > 1) {
-        SetActionMode(6);
+    if (mIsSphere1Hit != 0 || mActionMode != ACTION_MODE_SWING || mAction.mState > 1) {
+        SetActionMode(ACTION_MODE_IDLE);
     }
     AlertByDamage(info);
 }
 
 void Em205Ogre::StartGuarded(int noPush) {
-    SetActionMode(6);
+    SetActionMode(ACTION_MODE_IDLE);
     CharaTask::StartGuarded(1);
 }
 
 void Em205Ogre::StartIdle() {
     SetControlMode(CONTROL_MODE_AI);
-    SetActionMode(6);
+    SetActionMode(ACTION_MODE_IDLE);
 }
 
 // Turns the attack towards the current target, or straight ahead without one. Inlined, the name is descriptive.
@@ -173,14 +173,14 @@ void Em205Ogre::SetActionMode(int mode) {
     mAction.Clear();
     mActionMode = mode;
     switch (mode) {
-        case 6:
+        case ACTION_MODE_IDLE:
             mAction.mEnableControlMotion = 1;
             break;
-        case 7:
+        case ACTION_MODE_WAIT:
             mAction.mEnableControlMotion = 1;
             SetControlMode(CONTROL_MODE_AI);
             break;
-        case 8: {
+        case ACTION_MODE_APPROACH: {
             mTarget = mAIData.mTarget;
             mAIData.mPointMove.SetTarget(mTarget, mPosition, 0);
             float distance = MAX(3.0f * mCollisionRadius, mAttackDistance);
@@ -190,35 +190,36 @@ void Em205Ogre::SetActionMode(int mode) {
             SetControlMode(CONTROL_MODE_AI);
             break;
         }
-        case 9:
+        case ACTION_MODE_SWING:
             SetAttackDirection();
             PlayMotion(348, 1.0f, 0.0f, 0, 1);
             mAction.mEnableControlMotion = 0;
             SetControlMode(CONTROL_MODE_PROGRAM);
             mCtrlModeSub = CTRL_SUB_ATTACK;
             break;
-        case 10:
+        case ACTION_MODE_SPIT:
             SetAttackDirection();
             PlayMotion(319, 1.0f, 0.0f, 0, 1);
             mAction.mEnableControlMotion = 0;
             SetControlMode(CONTROL_MODE_PROGRAM);
             mCtrlModeSub = CTRL_SUB_ATTACK;
             break;
-        case 11:
+        case ACTION_MODE_MOVE_TO_HEAL_CIRCLE:
             if (mHealCircle != 0) {
                 mAIData.mPointMove.SetPosition(mHealCircle->mPosition, mPosition, 0.0f, 8);
                 mAIData.mPointMove.mGoalDistance = 0.75f * mHealCircle->GetRadius();
                 mAIData.mPointMove.Start();
                 mGoToHealCircle = 1;
             } else {
-                SetActionMode(6);
+                SetActionMode(ACTION_MODE_IDLE);
                 break;
             }
             mAction.mEnableControlMotion = 1;
             SetControlMode(CONTROL_MODE_AI);
             break;
-        case 2:
-            if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD && prevMode != 2) {
+        case ACTION_MODE_DEAD:
+            if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD &&
+                prevMode != ACTION_MODE_DEAD) {
                 SetDead();
             }
             PlayMotion(46, 1.0f, 0.0f, 0, 1);
@@ -257,8 +258,8 @@ inline bool Em205Ogre::IsHealCircleMove() const {
 
 void Em205Ogre::UpdateActionMode() {
     mAction.mTimer++;
-    if (IsLiving() && mActionMode != 6 && !CanFight()) {
-        SetActionMode(6);
+    if (IsLiving() && mActionMode != ACTION_MODE_IDLE && !CanFight()) {
+        SetActionMode(ACTION_MODE_IDLE);
         if (mControl.get() == 0 && mCtrlMode == CONTROL_MODE_PROGRAM) {
             SetControlMode(CONTROL_MODE_AI);
         }
@@ -266,62 +267,62 @@ void Em205Ogre::UpdateActionMode() {
     if (IsLiving() && mAIData.mBattleMode != 0) {
         if (mGoToHealCircle == 0) {
             if (IsHealCircleMove()) {
-                SetActionMode(11);
+                SetActionMode(ACTION_MODE_MOVE_TO_HEAL_CIRCLE);
             }
         } else if (!IsHealCircleMove()) {
-            SetActionMode(6);
+            SetActionMode(ACTION_MODE_IDLE);
             mGoToHealCircle = 0;
         }
     }
     switch (mActionMode) {
-        case 6:
+        case ACTION_MODE_IDLE:
             if (mCtrlMode == CONTROL_MODE_AI && CanFight()) {
-                SetActionMode(8);
+                SetActionMode(ACTION_MODE_APPROACH);
             }
             if (mControl.get() == 0 && mCtrlMode == CONTROL_MODE_PROGRAM) {
                 SetControlMode(CONTROL_MODE_AI);
             }
             UpdateAction();
             break;
-        case 7: {
+        case ACTION_MODE_WAIT: {
             atn::Vector3 difference = mAIData.mTarget->mPosition - mPosition;
             if (difference.GetSquareLength() < mAttackDistance * mAttackDistance) {
-                SetActionMode(9);
+                SetActionMode(ACTION_MODE_SWING);
             } else if (mGoToHealCircle == 0 && mAction.mIsEnd) {
-                SetActionMode(8);
+                SetActionMode(ACTION_MODE_APPROACH);
             }
             UpdateAction();
             break;
         }
-        case 8:
+        case ACTION_MODE_APPROACH:
             if (mAIData.mTarget != mTarget) {
-                SetActionMode(8);
+                SetActionMode(ACTION_MODE_APPROACH);
             } else {
                 atn::Vector3 difference = mTarget->mPosition - mPosition;
                 float distance = MAX(3.0f * mCollisionRadius, mAttackDistance);
                 if (difference.GetSquareLength() < distance * distance) {
-                    SetActionMode(9);
+                    SetActionMode(ACTION_MODE_SWING);
                 } else {
                     if (mModel.GetNodeVisible("op_02_mask") == 0 && mAction.mTimer % 30 == 0 && rand() % 4 == 0) {
-                        SetActionMode(10);
+                        SetActionMode(ACTION_MODE_SPIT);
                     }
                     if (mAction.mIsEnd) {
-                        SetActionMode(8);
+                        SetActionMode(ACTION_MODE_APPROACH);
                     }
                 }
             }
             UpdateAction();
             break;
-        case 9:
-        case 10:
+        case ACTION_MODE_SWING:
+        case ACTION_MODE_SPIT:
             if (mAction.mIsEnd) {
-                SetActionMode(7);
+                SetActionMode(ACTION_MODE_WAIT);
             }
             UpdateAction();
             break;
-        case 11:
+        case ACTION_MODE_MOVE_TO_HEAL_CIRCLE:
             if (mAction.mIsEnd) {
-                SetActionMode(7);
+                SetActionMode(ACTION_MODE_WAIT);
             }
             UpdateAction();
             break;
@@ -333,7 +334,7 @@ void Em205Ogre::UpdateActionMode() {
             UpdateAction();
             break;
         default:
-            SetActionMode(6);
+            SetActionMode(ACTION_MODE_IDLE);
             break;
     }
 }
@@ -345,16 +346,16 @@ void Em205Ogre::UpdateAction() {
     float speed = MAX(mStatus.GetMotionSpeedRate(), 0.5f);
     if (mCtrlMode == CONTROL_MODE_AI) {
         switch (mActionMode) {
-            case 6:
+            case ACTION_MODE_IDLE:
                 UpdateAutoMove();
                 break;
-            case 7:
+            case ACTION_MODE_WAIT:
                 if (mAction.mTimer > mWaitFrame) {
                     mAction.mIsEnd = 1;
                 }
                 break;
-            case 8:
-            case 11: {
+            case ACTION_MODE_APPROACH:
+            case ACTION_MODE_MOVE_TO_HEAL_CIRCLE: {
                 mAIData.mPointMove.Update();
                 if (mAIData.mPointMove.mIsStopped != 0) {
                     mAction.mIsEnd = 1;
@@ -366,7 +367,7 @@ void Em205Ogre::UpdateAction() {
                 } else {
                     rotation = mRotation;
                 }
-                if (mActionMode == 11) {
+                if (mActionMode == ACTION_MODE_MOVE_TO_HEAL_CIRCLE) {
                     moveRate = 1.25f;
                 }
                 moveRate *= mStatus.GetMotionSpeedRate();
@@ -375,7 +376,7 @@ void Em205Ogre::UpdateAction() {
         }
     } else if (mCtrlModeSub == CTRL_SUB_ATTACK) {
         switch (mActionMode) {
-            case 9: {
+            case ACTION_MODE_SWING: {
                 rotation = atn::GetRotationFromDirection(mAttackDirection);
                 if (mAction.mState >= 2) {
                     float moveSpeed = mMoveSpeed;
@@ -444,7 +445,7 @@ void Em205Ogre::UpdateAction() {
                 }
                 break;
             }
-            case 10: {
+            case ACTION_MODE_SPIT: {
                 rotation = atn::GetRotationFromDirection(mAttackDirection);
                 mModel.SetMotionSpeed(0, speed);
                 if (mAction.mState == 0) {
@@ -492,7 +493,7 @@ void Em205Ogre::UpdateColliShapes() {
     mColliSphere.mCenter = position + mColliOffset;
     mColliSphere.mCenter.y += mColliSphere.mRadius;
     atn::Vector3 start = mColliSphere.mCenter;
-    if (mActionMode == 9 && mAction.mState >= 2) {
+    if (mActionMode == ACTION_MODE_SWING && mAction.mState >= 2) {
         const atn::Matrix3x4* left = mModel.GetNodeMatrix("leftfoot");
         const atn::Matrix3x4* right = mModel.GetNodeMatrix("rightfoot");
         if (left != 0 && right != 0) {

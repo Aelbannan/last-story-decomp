@@ -32,6 +32,17 @@ struct MapIDTable;
 // The names of the members are descriptive, unless a comment says something else.
 class MapTask : public atn::Task {
 public:
+    // Values of mType, also of the map types in other classes. Names from s_MapTypeSelection of the event sequences;
+    // the letters are those of the file names.
+    enum {
+        MAP_TYPE_WORLD = 0,    // "wd"
+        MAP_TYPE_TOWN = 1,     // "tw"
+        MAP_TYPE_DUNGEON = 2,  // "dg"
+        MAP_TYPE_MP_COOP = 3,  // "mp"
+        MAP_TYPE_MP_PVP = 4,
+        MAP_TYPE_5 = 5,        // never made, only compared with
+        MAP_TYPE_6 = 6         // as 5
+    };
     // Allocate and construct; return 0 without a parent. The second one builds the file name from the ids.
     static MapTask* SetTask(atn::Task* parent, const char* fileName);         // 0x8049D68C
     static MapTask* SetTask(atn::Task* parent, int type, int id, int subId);  // 0x8049D704

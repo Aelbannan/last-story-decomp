@@ -14,6 +14,18 @@ class CharaTask;
 // The names of the members are descriptive, unless a comment says something else.
 class CharaPointMove {
 public:
+    // Values of mMoveKind and mDestKind: what the character walks to. Names descriptive, from what each value does.
+    enum {
+        MOVE_NONE = -1,
+        MOVE_POINT = 0,            // the next point on the way
+        MOVE_HIDE_POINT = 1,
+        MOVE_HIDE_SIDE = 2,        // along the wall to the side of the hide point
+        MOVE_WARP_POINT = 3,
+        MOVE_TARGET = 4,
+        MOVE_POSITION = 5,
+        MOVE_TARGET_DISTANCE = 6,  // keeps a distance to the target
+        MOVE_TARGET_ANGLE = 7      // a place at an angle of the target
+    };
     // Straight piece of the way, between two points of GameScene::mMovePointList (0x80129670). sizeof 0x20.
     struct Section {
         atn::Vector3 mPosition;   // +0x00, start

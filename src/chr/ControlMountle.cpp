@@ -321,7 +321,8 @@ bool ControlJump::FindWall(atn::Vector3& move, const atn::Vector3& direction) {
     end.y -= 3.0f;
     if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, mOwner->GetColliMask() | 0x80000000, 0,
                                                       0) != 0 &&
-        ((entry.mFlags & 0x400) == 0x400 || Config::instance_->mPlayer.mWallMountleTest != 0)) {
+        ((entry.mFlags & atn::ColliResult::HIT_CLIMB) == atn::ColliResult::HIT_CLIMB ||
+         Config::instance_->mPlayer.mWallMountleTest != 0)) {
         end = entry.mContact - entry.mNormal * 5.0f;
         float distance = (end - start).GetLength();
         move.y = atn::Lerp(1.0f, 2.0f, MIN(1.0f, MAX(0.0f, (distance - 20.0f) / 40.0f)));
@@ -342,7 +343,8 @@ bool ControlJump::FindWall(atn::Vector3& move, const atn::Vector3& direction) {
     end.y += 3.0f;
     if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, mOwner->GetColliMask() | 0x80000000, 0,
                                                       0) != 0 &&
-        ((entry.mFlags & 0x400) == 0x400 || Config::instance_->mPlayer.mWallMountleTest != 0)) {
+        ((entry.mFlags & atn::ColliResult::HIT_CLIMB) == atn::ColliResult::HIT_CLIMB ||
+         Config::instance_->mPlayer.mWallMountleTest != 0)) {
         float distance = (entry.mContact - start).GetLength();
         move.y = atn::Lerp(1.0f, 2.0f, MIN(1.0f, MAX(0.0f, (distance - 20.0f) / 40.0f)));
         mSpeed = atn::Lerp(1.5f, 2.0f, MIN(1.0f, MAX(0.0f, (distance - 20.0f) / 40.0f)));

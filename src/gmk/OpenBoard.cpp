@@ -52,10 +52,10 @@ void OpenBoard::Start() {
 }
 
 void OpenBoard::LoopExecute() {
-    if (mState == 0) {
+    if (mState == STATE_INIT) {
         Start();
     }
-    if (mState == 2) {
+    if (mState == STATE_STOPPED) {
         return;
     }
 
@@ -168,8 +168,8 @@ int OpenBoard::ScriptTrigger(ScriptParam* param) {
         return 0;
     }
     mState = param->mState;
-    if (mState < 0 || mState > 2) {
-        mState = 0;
+    if (mState < STATE_INIT || mState > STATE_STOPPED) {
+        mState = STATE_INIT;
     }
     return mState;
 }
@@ -180,7 +180,7 @@ void OpenBoard::SetGimmickState(int state) {
 }
 
 bool OpenBoard::IsActive() {
-    return mState == 1;
+    return mState == STATE_ACTIVE;
 }
 
 void OpenBoard::SetMindows(atn::MindowsFolder* folder) {}

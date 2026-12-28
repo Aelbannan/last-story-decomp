@@ -45,7 +45,7 @@ LemonBucket::LemonBucket(atn::Task* parent, const gs::GimmickPoint* point)
       mIsScattered(0),
       mScatterFrame(0.0f),
       mActiveDistance(300.0f) {
-    mState = 0;
+    mState = STATE_INIT;
     mHelpAction = 6;
     mHelpGimmickAction = 0;
     mPosition = mPoint->mPosition;
@@ -56,7 +56,7 @@ LemonBucket::LemonBucket(atn::Task* parent, const gs::GimmickPoint* point)
 
 bool LemonBucket::Query() {
     if (CheckCommonState() == 0 && IsChildTaskAllQueried()) {
-        mState = 1;
+        mState = STATE_FULL;
         for (unsigned int i = 0; i < mLemons.size(); i++) {
             mLemons[i]->FreezeTask();
         }
@@ -70,7 +70,7 @@ void LemonBucket::Start() {
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
     }
-    ScriptParam param(1);
+    ScriptParam param(STATE_FULL);
     ScriptTrigger(&param);
 }
 
@@ -99,19 +99,19 @@ void LemonBucket::LoopExecute() {
     }
     atn::Vector3 diff = atn::RenderManager::instance_->mCamera.GetPosition() - mPosition;
     if (diff.GetSquareLength() > mActiveDistance * mActiveDistance) {
-        if (mState == 4) {
+        if (mState == STATE_EMPTY) {
             Start();
         }
         return;
     }
-    if (mState == 0) {
+    if (mState == STATE_INIT) {
         Start();
     }
-    if (mState == 2) {
-        ScriptParam param(3);
+    if (mState == STATE_SCATTER_REQUEST) {
+        ScriptParam param(STATE_SCATTER);
         ScriptTrigger(&param);
     }
-    if (mState == 3) {
+    if (mState == STATE_SCATTER) {
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }
@@ -119,7 +119,7 @@ void LemonBucket::LoopExecute() {
         if (mIsScattered == 0 && mModelAfter.GetMotionFrame(0) >= mScatterFrame) {
             ScatterLemons();
         } else if (mModelAfter.GetMotionFrame(0) >= mModelAfter.GetMotionEndFrame(0)) {
-            ScriptParam param(4);
+            ScriptParam param(STATE_EMPTY);
             ScriptTrigger(&param);
         }
         if (GetCurrentModel() != 0) {
@@ -159,7 +159,7 @@ void LemonBucket::ScatterLemons() {
 }
 
 void LemonBucket::Draw() {
-    if (mPoint->mEnable != 0 && Config::instance_->mDrawMap != 0 && mState != 5) {
+    if (mPoint->mEnable != 0 && Config::instance_->mDrawMap != 0 && mState != STATE_REMOVED) {
         atn::Vector3 diff = atn::RenderManager::instance_->mCamera.GetPosition() - mPosition;
         if (diff.GetSquareLength() > 62500.0f) {
             return;
@@ -240,7 +240,7 @@ int LemonBucket::ScriptTrigger(ScriptParam* param) {
     }
     mState = param->mState;
     switch (mState) {
-    case 1:
+    case STATE_FULL:
         mModelAfter.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
         UpdateMotion(&mModelAfter);
         mModelAfter.SetMotionFrame(0, 0.0f);
@@ -248,14 +248,14 @@ int LemonBucket::ScriptTrigger(ScriptParam* param) {
         Update(mModelAfter, 1);
         ResetLemons();
         break;
-    case 2:
-    case 3:
+    case STATE_SCATTER_REQUEST:
+    case STATE_SCATTER:
         mModelAfter.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
         mModelAfter.SetMotionSpeed(0, 1.0f);
         atn::SE::Play(sSeNames[0], 1.0f, 0, -1);
         ResetLemons();
         break;
-    case 4:
+    case STATE_EMPTY:
         mModelAfter.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
         mModelAfter.SetMotionFrame(0, mModelAfter.GetMotionEndFrame(0));
         if (GetCurrentModel() != 0) {
@@ -276,7 +276,7 @@ void LemonBucket::SetGimmickState(int state) {
 }
 
 bool LemonBucket::IsActive() {
-    return mState == 1;
+    return mState == STATE_FULL;
 }
 
 bool LemonBucket::CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int isDisabled) {
@@ -308,8 +308,8 @@ bool LemonBucket::CanOperate(const atn::Vector3& position, const atn::Vector3& d
 }
 
 void LemonBucket::Operate(CharaTask* chara) {
-    if (mState == 1) {
-        ScriptParam param(3);
+    if (mState == STATE_FULL) {
+        ScriptParam param(STATE_SCATTER);
         ScriptTrigger(&param);
     }
 }
@@ -330,7 +330,7 @@ void LemonBucket::SetMindows(atn::MindowsFolder* folder) {
 }
 
 atn::Model* LemonBucket::GetCurrentModel() {
-    if (mState == 1) {
+    if (mState == STATE_FULL) {
         return &mModel;
     }
     return &mModelAfter;

@@ -152,109 +152,109 @@ GimmickCommon* GimmickCommon::SetTask(atn::Task* parent, int id, int no) {
         id *= 1000;
     }
     switch (kind) {
-    case 1:
+    case KIND_FRAGILE_OBJECT:
         gimmick = gmk::FragileObject::SetTask(parent, id, no);
         break;
-    case 2:
+    case KIND_AUTOMATIC_DOOR:
         gimmick = gmk::AutomaticDoor::SetTask(parent, id, no);
         break;
-    case 4:
+    case KIND_PLAY_EFFECT:
         gimmick = gmk::PlayEffect::SetTask(parent, id, no);
         break;
-    case 5:
+    case KIND_ON_OFF:
         gimmick = gmk::OnOff::SetTask(parent, id, no);
         break;
-    case 10:
+    case KIND_SWING_OBJECT:
         gimmick = gmk::SwingObject::SetTask(parent, id, no);
         break;
-    case 11:
+    case KIND_LEAF:
         gimmick = gmk::Leaf::SetTask(parent, id, no);
         break;
-    case 16:
+    case KIND_BRAZIER:
         gimmick = gmk::Brazier::SetTask(parent, id, no);
         break;
-    case 17:
+    case KIND_CANNON:
         gimmick = gmk::Cannon::SetTask(parent, id, no);
         break;
-    case 18:
+    case KIND_DROP_ITEM:
         gimmick = gmk::DropItem::SetTask(parent, id, no);
         break;
-    case 19:
+    case KIND_SWING_OBJECT_2:
         gimmick = gmk::SwingObject::SetTask(parent, id, no);
         break;
-    case 21:
+    case KIND_TREASURE_BOX:
         gimmick = gmk::TreasureBox::SetTask(parent, id, no);
         break;
-    case 22:
+    case KIND_HEAL_POINT:
         gimmick = gmk::HealPoint::SetTask(parent, id, no);
         break;
-    case 24:
+    case KIND_FALLING_TOWER:
         gimmick = gmk::FallingTower::SetTask(parent, id, no);
         break;
-    case 28:
+    case KIND_MOTION_OBJECT:
         gimmick = gmk::MotionObject::SetTask(parent, id, no);
         break;
-    case 33:
+    case KIND_OCEAN:
         gimmick = gmk::Ocean::SetTask(parent, id, no);
         break;
-    case 34:
+    case KIND_WAIT_OBJECT:
         gimmick = gmk::WaitObject::SetTask(parent, id, no);
         break;
-    case 36:
+    case KIND_COURTYARD:
         gimmick = gmk::Courtyard::SetTask(parent, id, no);
         break;
-    case 37:
+    case KIND_FIREWORKS:
         gimmick = gmk::Fireworks::SetTask(parent, id, no);
         break;
-    case 38:
+    case KIND_ARENA_FLOOR:
         gimmick = gmk::ArenaFloor::SetTask(parent, id, no);
         break;
-    case 40:
+    case KIND_ROOM_LIGHT:
         gimmick = gmk::RoomLight::SetTask(parent, id, no);
         break;
-    case 45:
+    case KIND_DOOR_SEAL:
         gimmick = gmk::DoorSeal::SetTask(parent, id, no);
         break;
-    case 46:
+    case KIND_ROTARY_ROOM:
         gimmick = gmk::RotaryRoom::SetTask(parent, id, no);
         break;
-    case 48:
+    case KIND_SPARK_CUBE:
         gimmick = gmk::SparkCube::SetTask(parent, id, no);
         break;
-    case 52:
+    case KIND_RAIN_DROPS:
         gimmick = gmk::RainDrops::SetTask(parent, id, no);
         break;
-    case 53:
+    case KIND_OPEN_BOARD:
         gimmick = gmk::OpenBoard::SetTask(parent, id, no);
         break;
-    case 54:
+    case KIND_FLOATING_BOX:
         gimmick = gmk::FloatingBox::SetTask(parent, id, no);
         break;
-    case 55:
+    case KIND_CHARA_OBJ:
         gimmick = gmk::CharaObj::SetTask(parent, id, no);
         break;
-    case 56:
+    case KIND_PASS_BOARD:
         gimmick = gmk::PassBoard::SetTask(parent, id, no);
         break;
-    case 57:
+    case KIND_WATER_LEVEL:
         gimmick = gmk::WaterLevel::SetTask(parent, id, no);
         break;
-    case 60:
+    case KIND_RANDOM_MERCHANT:
         gimmick = gmk::RandomMerchant::SetTask(parent, id, no);
         break;
-    case 61:
+    case KIND_RANDOM_ITEM:
         gimmick = gmk::RandomItem::SetTask(parent, id, no);
         break;
-    case 63:
+    case KIND_SAVE_POINT:
         gimmick = gmk::SavePoint::SetTask(parent, id, no);
         break;
-    case 64:
+    case KIND_WINDY_ITEM:
         gimmick = gmk::WindyItem::SetTask(parent, id, no);
         break;
-    case 65:
+    case KIND_LOTTA_SUMMON:
         gimmick = gmk::LottaSummon::SetTask(parent, id, no);
         break;
-    case 67:
+    case KIND_CHARA_PATH_MOVE:
         gimmick = gmk::CharaPathMove::SetTask(parent, id, no);
         break;
     }
@@ -268,103 +268,103 @@ GimmickCommon* GimmickCommon::SetTask(atn::Task* parent, const gs::GimmickPoint*
         kind = point->mGimmickId;
     }
     switch (kind) {
-    case 5:
+    case KIND_ON_OFF:
         gimmick = gmk::OnOff::SetTask(parent, point);
         break;
-    case 6:
+    case KIND_REINFORCE_POINT:
         gimmick = gmk::ReinforcePoint::SetTask(parent, point);
         break;
-    case 7:
+    case KIND_CANNONBALL:
         gimmick = gmk::Cannonball::SetTask(parent, point);
         break;
-    case 8:
+    case KIND_ITEM:
         gimmick = gmk::Item::SetTask(parent, point);
         break;
-    case 9:
+    case KIND_MEETING_SPOT:
         gimmick = gmk::MeetingSpot::SetTask(parent, point);
         break;
-    case 10:
+    case KIND_SWING_OBJECT:
         gimmick = gmk::SwingObject::SetTask(parent, point);
         break;
-    case 13:
+    case KIND_BAT:
         gimmick = gmk::Bat::SetTask(parent, point);
         break;
-    case 14:
+    case KIND_PIGEON_MANAGER:
         gimmick = gmk::PigeonManager::SetTask(parent, point);
         break;
-    case 15:
+    case KIND_PIGEON_MANAGER_2:
         gimmick = gmk::PigeonManager::SetTask(parent, point);
         break;
-    case 16:
+    case KIND_BRAZIER:
         gimmick = gmk::Brazier::SetTask(parent, point);
         break;
-    case 20:
+    case KIND_CHICKEN_MANAGER:
         gimmick = gmk::ChickenManager::SetTask(parent, point);
         break;
-    case 22:
+    case KIND_HEAL_POINT:
         gimmick = gmk::HealPoint::SetTask(parent, point);
         break;
-    case 26:
+    case KIND_TRAP:
         gimmick = gmk::Trap::SetTask(parent, point);
         break;
-    case 27:
+    case KIND_COFFIN:
         gimmick = gmk::Coffin::SetTask(parent, point);
         break;
-    case 29:
+    case KIND_SKELTONS_MIRROR:
         gimmick = gmk::SkeltonsMirror::SetTask(parent, point);
         break;
-    case 30:
+    case KIND_LEMON:
         gimmick = gmk::Lemon::SetTask(parent, point);
         break;
-    case 31:
+    case KIND_BANANA:
         gimmick = gmk::Banana::SetTask(parent, point);
         break;
-    case 32:
+    case KIND_FLAMING_ARROW:
         gimmick = gmk::FlamingArrow::SetTask(parent, point);
         break;
-    case 34:
+    case KIND_WAIT_OBJECT:
         gimmick = gmk::WaitObject::SetTask(parent, point);
         break;
-    case 35:
+    case KIND_BULLET_POINT:
         gimmick = gmk::BulletPoint::SetTask(parent, point);
         break;
-    case 39:
+    case KIND_AUGUR:
         gimmick = gmk::Augur::SetTask(parent, point);
         break;
-    case 41:
+    case KIND_LAND_MINE:
         gimmick = gmk::LandMine::SetTask(parent, point);
         break;
-    case 42:
+    case KIND_SHAKE_CAMERA:
         gimmick = gmk::ShakeCamera::SetTask(parent, point);
         break;
-    case 43:
+    case KIND_ATTRACT_HATE_POINT:
         gimmick = gmk::AttractHatePoint::SetTask(parent, point);
         break;
-    case 44:
+    case KIND_CHARA_LIGHT:
         gimmick = gmk::CharaLight::SetTask(parent, point);
         break;
-    case 49:
+    case KIND_FLY_OBJ_MANAGER:
         gimmick = gmk::FlyObjManager::SetTask(parent, point);
         break;
-    case 50:
+    case KIND_INTERACTION_SPOT:
         gimmick = gmk::InteractionSpot::SetTask(parent, point);
         break;
-    case 51:
+    case KIND_MAP_LIFT:
         gimmick = gmk::MapLift::SetTask(parent, point);
         break;
-    case 58:
+    case KIND_TODOME_COUNT_UP:
         gimmick = gmk::TodomeCountUp::SetTask(parent, point);
         break;
-    case 59:
+    case KIND_LEMON_BUCKET:
         gimmick = gmk::LemonBucket::SetTask(parent, point);
         break;
-    case 63:
+    case KIND_SAVE_POINT:
         gimmick = gmk::SavePoint::SetTask(parent, point);
         break;
-    case 65:
+    case KIND_LOTTA_SUMMON:
         gimmick = gmk::LottaSummon::SetTask(parent, point);
         break;
-    case 66:
+    case KIND_CHAIN:
         gimmick = gmk::Chain::SetTask(parent, point);
         break;
     }
@@ -379,7 +379,7 @@ GimmickCommon::GimmickCommon(atn::Task* parent, int id, int no)
       mState(0),
       mLocData(0),
       mNext(0),
-      mLoadState(0),
+      mLoadState(LOAD_STATE_REQUEST),
       mPosition(0.0f, 0.0f, 0.0f),
       mRotation(0.0f, 0.0f, 0.0f),
       mRotOffset(0.0f, 0.0f, 0.0f),
@@ -439,15 +439,15 @@ void GimmickCommon::ReadModelAttributes(atn::ModelBase* model, atn::CsvTab* csv)
 int GimmickCommon::CheckCommonState() {
     int isLoading = 0;
     switch (mLoadState) {
-    case 0: {
+    case LOAD_STATE_REQUEST: {
         char name[256];
         sprintf(name, "/database/gimmick/gm%03d_%03d.gmk\0", mId / 1000, mId % 1000);
-        mLoadState = 1;
+        mLoadState = LOAD_STATE_FILE;
         mFile.LoadRequest(name);
         isLoading = 1;
         break;
     }
-    case 1:
+    case LOAD_STATE_FILE:
         if (mFile.IsLoading()) {
             isLoading = 1;
         }
@@ -456,37 +456,37 @@ int GimmickCommon::CheckCommonState() {
                 ParseFile();
                 mMotionCommand.ParseFile(mFile.GetBuffer(), mFile.GetSize());
                 switch (mKind) {
-                case 1:
-                case 2:
-                case 4:
-                case 5:
-                case 16:
-                case 17:
-                case 21:
-                case 24:
-                case 27:
-                case 28:
-                case 34:
-                case 36:
-                case 38:
-                case 45:
-                case 46:
-                case 48:
-                case 51:
-                case 63:
+                case KIND_FRAGILE_OBJECT:
+                case KIND_AUTOMATIC_DOOR:
+                case KIND_PLAY_EFFECT:
+                case KIND_ON_OFF:
+                case KIND_BRAZIER:
+                case KIND_CANNON:
+                case KIND_TREASURE_BOX:
+                case KIND_FALLING_TOWER:
+                case KIND_COFFIN:
+                case KIND_MOTION_OBJECT:
+                case KIND_WAIT_OBJECT:
+                case KIND_COURTYARD:
+                case KIND_ARENA_FLOOR:
+                case KIND_DOOR_SEAL:
+                case KIND_ROTARY_ROOM:
+                case KIND_SPARK_CUBE:
+                case KIND_MAP_LIFT:
+                case KIND_SAVE_POINT:
                     mStateCommand = GimmickStateCommand::SetTask(this);
                     break;
                 }
                 if (mStateCommand != 0) {
                     mStateCommand->SetTaskPause(1);
                 }
-                mLoadState = 2;
+                mLoadState = LOAD_STATE_RESOURCES;
             } else {
-                mLoadState = 3;
+                mLoadState = LOAD_STATE_DONE;
             }
         }
         // no break
-    case 2:
+    case LOAD_STATE_RESOURCES:
         if (IsLoadingResource()) {
             isLoading = 1;
         }
@@ -498,7 +498,7 @@ int GimmickCommon::CheckCommonState() {
         }
         if (!isLoading) {
             ParseFileAfterLoad();
-            mLoadState = 3;
+            mLoadState = LOAD_STATE_DONE;
             if (GimmickManager::instance_ != 0 && Config::instance_->mEnableMindows != 0 && TownTask::instance_ == 0) {
                 SetMindows(GimmickManager::instance_->GetMindowsFolder(mKind));
             }

@@ -1,4 +1,5 @@
 #include "db/MapTable.h"
+#include "MapTask.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -43,31 +44,31 @@ int GetMapIdFromName(const char* name, int& mapType, int& mapNo, int& subNo) {
     char mapText[4] = {0};
     char subText[4] = {0};
     if (strncmp(name, "wd", 2) == 0) {
-        mapType = 0;
+        mapType = MapTask::MAP_TYPE_WORLD;
         strncpy(mapText, name + 2, 3);
         strncpy(subText, name + 6, 2);
         mapNo = atn::atoi(mapText);
         subNo = atn::atoi(subText);
     } else if (strncmp(name, "tw", 2) == 0) {
-        mapType = 1;
+        mapType = MapTask::MAP_TYPE_TOWN;
         strncpy(mapText, name + 2, 2);
         strncpy(subText, name + 5, 2);
         mapNo = atn::atoi(mapText);
         subNo = atn::atoi(subText);
     } else if (strncmp(name, "dg", 2) == 0) {
-        mapType = 2;
+        mapType = MapTask::MAP_TYPE_DUNGEON;
         strncpy(mapText, name + 2, 3);
         strncpy(subText, name + 6, 2);
         mapNo = atn::atoi(mapText);
         subNo = atn::atoi(subText);
     } else if (strncmp(name, "mp", 2) == 0) {
-        mapType = 3;
+        mapType = MapTask::MAP_TYPE_MP_COOP;
         strncpy(mapText, name + 2, 3);
         strncpy(subText, name + 6, 2);
         mapNo = atn::atoi(mapText);
         subNo = atn::atoi(subText);
     } else {
-        mapType = 2;
+        mapType = MapTask::MAP_TYPE_DUNGEON;
         mapNo = 0;
         subNo = 0;
     }
@@ -234,8 +235,8 @@ void LoadMapCharaList() {
 namespace db {
 
 MapIDTable* GetMapIdTableFromId(int mapType, int mapNo, int subNo) {
-    if (mapType == 4) {
-        mapType = 3;
+    if (mapType == MapTask::MAP_TYPE_MP_PVP) {
+        mapType = MapTask::MAP_TYPE_MP_COOP;
     }
     for (unsigned int i = 0; i < sMapIdNum; i++) {
         MapIDTable* map = &sMapIds[i];

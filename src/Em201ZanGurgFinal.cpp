@@ -60,7 +60,7 @@ Em201ZanGurgFinal::Em201ZanGurgFinal(atn::Task* parent, const gs::NpcSetPoint* p
       mGuardHitCount(0),
       mCatchHit(0),
       mShotDirection(0.0f, 0.0f, 0.0f),
-      mAfterWarpAction(6),
+      mAfterWarpAction(ACTION_MODE_DEFAULT),
       mMoveDirection(0.0f, 0.0f, 0.0f),
       mUnk153C(0.0f),
       mMoveDistance(0.0f),
@@ -154,7 +154,7 @@ bool Em201ZanGurgFinal::Query() {
         } else if (mSequence == 0) {
             mShieldBroken = 1;
         }
-        mCharaFlags &= ~0x1000000;
+        mCharaFlags &= ~CHARA_FLAG_NO_SLIP;
         return true;
     }
     return false;
@@ -213,7 +213,7 @@ void Em201ZanGurgFinal::LoopExecute() {
     if (mExplosionEfpTime > 0) {
         mExplosionEfpTime--;
         if (mExplosionEfpTime == 0) {
-            if (mActionMode == 6) {
+            if (mActionMode == ACTION_MODE_DEFAULT) {
                 atn::EffectManager::GetInstance()->GroupClear(this, 1000, 0);
             } else {
                 mExplosionEfpTime = 1;
@@ -252,7 +252,7 @@ void Em201ZanGurgFinal::LoopExecute() {
     mStatus.mBaseParam.ClearFlag(4);
     if (mAIData.mBattleMode == 0 || mTarget == 0) {
         if (mTarget == 0) {
-            if (mActionMode == 6) {
+            if (mActionMode == ACTION_MODE_DEFAULT) {
                 UpdateDefaultAction();
             } else {
                 StartDefaultAction();
@@ -278,7 +278,7 @@ void Em201ZanGurgFinal::LoopExecute() {
         case ACTION_MODE_NORMAL_ATTACK:
             UpdateNormalAttack();
             break;
-        case 9:
+        case ACTION_MODE_SHOT:
             UpdateShot();
             break;
         case ACTION_MODE_COMBO:
@@ -290,23 +290,23 @@ void Em201ZanGurgFinal::LoopExecute() {
         case ACTION_MODE_HOMING_SHOTS:
             UpdateHomingShots();
             break;
-        case 13:
+        case ACTION_MODE_CATCH:
             UpdateCatch();
             break;
-        case 14:
+        case ACTION_MODE_CATCH_LEADER:
             UpdateCatchLeader();
             break;
-        case 15:
+        case ACTION_MODE_RUSH:
             mStatus.mBaseParam.SetParamFlag(4);
             UpdateRush();
             break;
-        case 17:
+        case ACTION_MODE_WARP:
             UpdateWarp();
             break;
-        case 18:
+        case ACTION_MODE_AFTER_WARP:
             UpdateAfterWarp();
             break;
-        case 19:
+        case ACTION_MODE_COUNTER:
             UpdateCounter();
             break;
         case ACTION_MODE_ENCHANT_SWORD:
@@ -321,7 +321,7 @@ void Em201ZanGurgFinal::LoopExecute() {
         case ACTION_MODE_DEFEATED:
             UpdateDefeated();
             break;
-        case 21:
+        case ACTION_MODE_DEATH:
             UpdateDeath();
             break;
         case ACTION_MODE_DROP_SWORD:
@@ -330,7 +330,7 @@ void Em201ZanGurgFinal::LoopExecute() {
         case ACTION_MODE_PICK_UP_SWORD:
             UpdatePickUpSword();
             break;
-        case 24:
+        case ACTION_MODE_THROW_SWORD:
             UpdateThrowSword();
             break;
         case ACTION_MODE_WARP_ATTACK:
@@ -380,7 +380,7 @@ void Em201ZanGurgFinal::Damaged(AttackInfo& info, int unused) {
     mDamagedCount++;
     if (mActionMode == ACTION_MODE_ENCHANT_SWORD) {
         info.mForce *= 0.0f;
-        info.mResult.mKind = 3;
+        info.mResult.mKind = Battle::ApplyResult::KIND_BLOCKED;
         info.mIsPopupShown = 0;
         info.mEffectKind = AttackInfo::EFFECT_KIND_AVOIDED;
         info.mHitEffectType = info.mSkill->mHitEffectType;
@@ -394,7 +394,7 @@ void Em201ZanGurgFinal::Damaged(AttackInfo& info, int unused) {
         info.mForce *= 0.0f;
     }
     if ((info.mSkill->mFlags & db::Skill::FLAG_SLIP) == db::Skill::FLAG_SLIP) {
-        if ((mCharaFlags & 0x1000000) != 0x1000000) {
+        if ((mCharaFlags & CHARA_FLAG_NO_SLIP) != CHARA_FLAG_NO_SLIP) {
             StartDefaultAction();
             StartSlip(0);
             mActionTimer = 0;
@@ -421,7 +421,8 @@ void Em201ZanGurgFinal::Damaged(AttackInfo& info, int unused) {
             if (GameTask::Order()->GetLocalFlag(236) == 0) {
                 GameTask::Order()->SetLocalFlag(236, 1);
             }
-            if (!(mActionMode >= 17 && mActionMode <= 19) && mActionMode != ACTION_MODE_GUARD && mActionMode != 9) {
+            if (!(mActionMode >= ACTION_MODE_WARP && mActionMode <= ACTION_MODE_COUNTER) &&
+                mActionMode != ACTION_MODE_GUARD && mActionMode != ACTION_MODE_SHOT) {
                 info.mForce *= 0.0f;
             }
         } else {
@@ -433,8 +434,9 @@ void Em201ZanGurgFinal::Damaged(AttackInfo& info, int unused) {
             if (GameTask::Order()->GetLocalFlag(235) == 0) {
                 GameTask::Order()->SetLocalFlag(235, 1);
             }
-            if (!(mActionMode >= 17 && mActionMode <= 19) && mActionMode != ACTION_MODE_GUARD) {
-                info.mResult.mKind = 1;
+            if (!(mActionMode >= ACTION_MODE_WARP && mActionMode <= ACTION_MODE_COUNTER) &&
+                mActionMode != ACTION_MODE_GUARD) {
+                info.mResult.mKind = Battle::ApplyResult::KIND_HIT;
                 info.mIsPopupShown = 1;
                 info.mEffectKind = AttackInfo::EFFECT_KIND_GUARDED;
                 info.mHitEffectType = info.mSkill->mHitEffectType;
@@ -572,13 +574,14 @@ void Em201ZanGurgFinal::SelectTarget() {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         PlayerTask* member = PlayerManager::instance_->GetPlayerByType(3);
         if (player->GetAttractHate() || (mSwordOut != 0 && mSwordState == 3)) {
-            mTargetMode = 0;
+            mTargetMode = TARGET_MODE_NONE;
             mTarget = player;
-        } else if (mActionMode == 24 && mThrowAtType3 != 0 && member != 0 && member->IsLiving() && !member->IsUntargetable()) {
-            mTargetMode = 0;
+        } else if (mActionMode == ACTION_MODE_THROW_SWORD && mThrowAtType3 != 0 && member != 0 && member->IsLiving() &&
+                   !member->IsUntargetable()) {
+            mTargetMode = TARGET_MODE_NONE;
             mTarget = member;
         } else {
-            mTargetMode = 1;
+            mTargetMode = TARGET_MODE_AUTO;
             mTarget = mAIData.mTarget;
         }
         mAIData.mTarget = mTarget;
@@ -1110,7 +1113,7 @@ void Em201ZanGurgFinal::UpdateEnchantSword() {
 void Em201ZanGurgFinal::UpdateWarp() {
     if (mActionTimer > 10) {
         ResetAction();
-        StoreActionMode(18);
+        StoreActionMode(ACTION_MODE_AFTER_WARP);
         SetControlMode(CONTROL_MODE_ACTION);
         mPosition = mWarpPosition;
         mRotation.y = mWarpRotationY;
@@ -1124,7 +1127,7 @@ void Em201ZanGurgFinal::UpdateAfterWarp() {
         case ACTION_MODE_NORMAL_ATTACK:
             StartNormalAttack();
             break;
-        case 9:
+        case ACTION_MODE_SHOT:
             StartShot();
             break;
         case ACTION_MODE_COMBO:
@@ -1136,13 +1139,13 @@ void Em201ZanGurgFinal::UpdateAfterWarp() {
         case ACTION_MODE_HOMING_SHOTS:
             StartHomingShots();
             break;
-        case 13:
+        case ACTION_MODE_CATCH:
             StartCatch();
             break;
-        case 14:
+        case ACTION_MODE_CATCH_LEADER:
             StartCatchLeader();
             break;
-        case 15:
+        case ACTION_MODE_RUSH:
             StartRush();
             break;
         case ACTION_MODE_ENCHANT_SWORD:
@@ -1151,7 +1154,7 @@ void Em201ZanGurgFinal::UpdateAfterWarp() {
         case ACTION_MODE_PICK_UP_SWORD:
             StartPickUpSword();
             break;
-        case 24:
+        case ACTION_MODE_THROW_SWORD:
             StartThrowSword();
             break;
         case ACTION_MODE_WARP_ATTACK:
@@ -1248,7 +1251,7 @@ void Em201ZanGurgFinal::ResetAction() {
 
 void Em201ZanGurgFinal::StartDefaultAction() {
     ResetAction();
-    StoreActionMode(6);
+    StoreActionMode(ACTION_MODE_DEFAULT);
     SetControlMode(CONTROL_MODE_ACTION);
     atn::EffectManager::GetInstance()->GroupClear(this, 100, 0);
     atn::EffectManager::GetInstance()->GroupClear(this, 101, 1);
@@ -1265,7 +1268,7 @@ void Em201ZanGurgFinal::StartNormalAttack() {
 
 void Em201ZanGurgFinal::StartShot() {
     ResetAction();
-    StoreActionMode(9);
+    StoreActionMode(ACTION_MODE_SHOT);
     SetControlMode(CONTROL_MODE_ACTION);
     StartMotion(319, 0);
     mRotation.y = atn::GetRotationFromDirection(mTarget->GetPosition() - mPosition).y;
@@ -1303,7 +1306,7 @@ void Em201ZanGurgFinal::StartHomingShots() {
 
 void Em201ZanGurgFinal::StartCatch() {
     ResetAction();
-    StoreActionMode(13);
+    StoreActionMode(ACTION_MODE_CATCH);
     SetControlMode(CONTROL_MODE_ACTION);
     StartMotion(325, 0);
     mRotation.y = atn::GetRotationFromDirection(mTarget->GetPosition() - mPosition).y;
@@ -1314,7 +1317,7 @@ void Em201ZanGurgFinal::StartCatch() {
 
 void Em201ZanGurgFinal::StartCatchLeader() {
     ResetAction();
-    StoreActionMode(14);
+    StoreActionMode(ACTION_MODE_CATCH_LEADER);
     SetControlMode(CONTROL_MODE_ACTION);
     StartMotion(326, 0);
     mRotation.y = atn::GetRotationFromDirection(mTarget->GetPosition() - mPosition).y;
@@ -1325,7 +1328,7 @@ void Em201ZanGurgFinal::StartCatchLeader() {
 
 void Em201ZanGurgFinal::StartRush() {
     ResetAction();
-    StoreActionMode(15);
+    StoreActionMode(ACTION_MODE_RUSH);
     SetControlMode(CONTROL_MODE_ACTION);
     StartMotion(330, 0);
     mMoveDirection = mTarget->GetPosition() - mPosition;
@@ -1348,7 +1351,7 @@ void Em201ZanGurgFinal::StartEnchantSword() {
 
 void Em201ZanGurgFinal::StartWarpAction(int place, int nextAction) {
     ResetAction();
-    StoreActionMode(17);
+    StoreActionMode(ACTION_MODE_WARP);
     SetControlMode(CONTROL_MODE_ACTION);
     mAfterWarpAction = nextAction;
     GetWarpPosition(place, mWarpPosition, mWarpRotationY);
@@ -1358,7 +1361,7 @@ void Em201ZanGurgFinal::StartWarpAction(int place, int nextAction) {
 
 void Em201ZanGurgFinal::StartCounter(CharaTask* attacker) {
     ResetAction();
-    StoreActionMode(19);
+    StoreActionMode(ACTION_MODE_COUNTER);
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_GUARD_COUNTER;
     mRotation.y = atn::GetRotationFromDirection(attacker->mPosition - mPosition).y;
@@ -1377,7 +1380,7 @@ void Em201ZanGurgFinal::StartDeath(atn::Vector3 direction) {
     ClearBufferedSkills();
     ClearAiAction(0, 1, 1, 1);
     ClearChant();
-    StoreActionMode(21);
+    StoreActionMode(ACTION_MODE_DEATH);
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_DAMAGE_LAST_ONE;
     mModel.mActiveSetNum = 1;
@@ -1423,7 +1426,7 @@ void Em201ZanGurgFinal::StartPickUpSword() {
 
 void Em201ZanGurgFinal::StartThrowSword() {
     ResetAction();
-    StoreActionMode(24);
+    StoreActionMode(ACTION_MODE_THROW_SWORD);
     SetControlMode(CONTROL_MODE_ACTION);
     StartMotion(358, 0, 1.0f, 1.0f);
     mRotation.y = atn::GetRotationFromDirection(mTarget->GetPosition() - mPosition).y;
@@ -1769,7 +1772,8 @@ int Em201ZanGurgFinal::GetMagicGuardType(CharaTask* attacker, const db::Skill* s
 }
 
 bool Em201ZanGurgFinal::IsAboutToAttack() {
-    if (mActionMode == 24 && mModel.GetMotionFrame(0) > 45.0f && mModel.GetMotionFrame(0) < 67.0f) {
+    if (mActionMode == ACTION_MODE_THROW_SWORD && mModel.GetMotionFrame(0) > 45.0f &&
+        mModel.GetMotionFrame(0) < 67.0f) {
         return true;
     }
     return false;

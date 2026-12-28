@@ -108,13 +108,13 @@ bool RotaryRoom::Query() {
 
             for (MapPartsBase* part = mMap->mParts; part != 0; part = part->GetNext()) {
                 switch (part->GetType()) {
-                case 0:
+                case MapPartsBase::TYPE_MODEL:
                     unitNum++;
                     break;
-                case 4:
+                case MapPartsBase::TYPE_LOCATOR_SET:
                     unitNum += static_cast<MapPartsLocatorSet*>(part)->GetBuildingNum();
                     break;
-                case 5:
+                case MapPartsBase::TYPE_GIMMICK_LOC:
                     for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
                          gimmick = gimmick->GetNext()) {
                         if (gimmick->GetParent() == part) {
@@ -144,7 +144,7 @@ bool RotaryRoom::Query() {
                 }
             }
             for (MapPartsBase* part = mMap->mParts; part != 0; part = part->GetNext()) {
-                if (part->GetType() == 6) {
+                if (part->GetType() == MapPartsBase::TYPE_AREA) {
                     MapPartsArea* areas = static_cast<MapPartsArea*>(part);
                     for (unsigned int i = 0; i < areas->mAreas.size(); i++) {
                         MapArea* area = areas->mAreas[i];
@@ -160,7 +160,7 @@ bool RotaryRoom::Query() {
                 Room& room = mRooms[i];
                 if (room.mNameCrc != 0) {
                     for (MapPartsBase* part = mMap->mParts; part != 0; part = part->GetNext()) {
-                        if (part->GetType() == 6) {
+                        if (part->GetType() == MapPartsBase::TYPE_AREA) {
                             MapPartsArea* areas = static_cast<MapPartsArea*>(part);
                             for (unsigned int j = 0; j < areas->mAreas.size(); j++) {
                                 MapArea* area = areas->mAreas[j];
@@ -213,7 +213,7 @@ void RotaryRoom::ListUnits() {
     int unitNo = 0;
     for (MapPartsBase* part = mMap->mParts; part != 0; part = part->GetNext()) {
         switch (part->GetType()) {
-        case 0: {
+        case MapPartsBase::TYPE_MODEL: {
             Unit& unit = mUnits[unitNo];
             unit.mType = part->GetType();
             atn::Model* model = &static_cast<MapPartsModel*>(part)->GetModel();
@@ -222,7 +222,7 @@ void RotaryRoom::ListUnits() {
             unitNo++;
             break;
         }
-        case 4: {
+        case MapPartsBase::TYPE_LOCATOR_SET: {
             MapPartsLocatorSet* set = static_cast<MapPartsLocatorSet*>(part);
             for (int i = 0; i < set->GetBuildingNum(); i++) {
                 MapLocatorInstance* building = set->GetBuilding(i);
@@ -234,7 +234,7 @@ void RotaryRoom::ListUnits() {
             }
             break;
         }
-        case 5:
+        case MapPartsBase::TYPE_GIMMICK_LOC:
             for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
                  gimmick = gimmick->GetNext()) {
                 if (gimmick->GetParent() == part) {
@@ -324,14 +324,14 @@ void RotaryRoom::SelectRoomArea() {
 void RotaryRoom::SetMapEffects(int start) {
     if (start) {
         for (MapPartsBase* part = mMap->mParts; part != 0; part = part->GetNext()) {
-            if (part->GetType() == 5) {
+            if (part->GetType() == MapPartsBase::TYPE_GIMMICK_LOC) {
                 static_cast<MapPartsGimmickLoc*>(part)->MoveEffects(atn::constant::VEC3_ZERO, mTurnRotation);
                 static_cast<MapPartsGimmickLoc*>(part)->Start();
             }
         }
     } else {
         for (MapPartsBase* part = mMap->mParts; part != 0; part = part->GetNext()) {
-            if (part->GetType() == 5) {
+            if (part->GetType() == MapPartsBase::TYPE_GIMMICK_LOC) {
                 static_cast<MapPartsGimmickLoc*>(part)->Stop();
             }
         }
@@ -393,16 +393,16 @@ int RotaryRoom::ScriptTrigger(ScriptParam* param) {
         ListUnits();
         mState = sNextStates[mState - 1][param->mState - 1000];
         switch (param->mState) {
-        case 1000:
+        case COMMAND_TURN_X_90:
             mTurnRotation = atn::Vector3(ANGLE_90, 0.0f, 0.0f);
             break;
-        case 1001:
+        case COMMAND_TURN_Z_90:
             mTurnRotation = atn::Vector3(0.0f, 0.0f, ANGLE_90);
             break;
-        case 1002:
+        case COMMAND_TURN_X_180:
             mTurnRotation = atn::Vector3(ANGLE_180, 0.0f, 0.0f);
             break;
-        case 1003:
+        case COMMAND_TURN_Z_180:
             mTurnRotation = atn::Vector3(0.0f, 0.0f, ANGLE_180);
             break;
         }

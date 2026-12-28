@@ -34,7 +34,7 @@ FallingTower::FallingTower(atn::Task* parent, int id, int no)
       mBlendTime(0.0f),
       mWaveTo(mWave[0]),
       mWaveFrom(mWave[0]) {
-    mState = 0;
+    mState = STATE_INIT;
 }
 
 FallingTower::~FallingTower() {}
@@ -48,10 +48,10 @@ bool FallingTower::Query() {
 }
 
 void FallingTower::LoopExecute() {
-    if (mState == 0) {
+    if (mState == STATE_INIT) {
         Start();
-    } else if (mState == 2) {
-        ScriptParam param(3);
+    } else if (mState == STATE_FALL_REQUEST) {
+        ScriptParam param(STATE_FALL);
         ScriptTrigger(&param);
     }
     if (GetCurrentModel() != 0) {
@@ -59,22 +59,22 @@ void FallingTower::LoopExecute() {
     }
 
     switch (mState) {
-    case 3:
+    case STATE_FALL:
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }
         if (mFallFrame >= mFallTime) {
-            ScriptParam param(4);
+            ScriptParam param(STATE_SPLASH);
             ScriptTrigger(&param);
         }
         mFallFrame++;
         break;
-    case 4:
+    case STATE_SPLASH:
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }
         if (mSplashFrame >= mSplashTime) {
-            ScriptParam param(5);
+            ScriptParam param(STATE_FALLEN);
             ScriptTrigger(&param);
         }
         mSplashFrame++;
@@ -145,7 +145,7 @@ void FallingTower::Start() {
         Update(*GetCurrentModel(), 1);
     }
     mColli.SetMatrix(mModel.mPose.mMtx);
-    ScriptParam param(1);
+    ScriptParam param(STATE_STAND);
     ScriptTrigger(&param);
 }
 
@@ -192,7 +192,7 @@ int FallingTower::ScriptTrigger(ScriptParam* param) {
     }
 
     switch (param->mState) {
-    case 1:
+    case STATE_STAND:
         mFallFrame = 0;
         mSplashFrame = 0;
         mWaveTime = 0.0f;
@@ -210,16 +210,16 @@ int FallingTower::ScriptTrigger(ScriptParam* param) {
         }
         mColli.ClearFlags(1);
         break;
-    case 3:
+    case STATE_FALL:
         mModel.SetMotion(0, 0, 0.0f, 0, 1, 0.1f, 1);
         atn::EffectManager::instance_->PlayEfp(mEfp, &mModel, 1.0f);
         mColli.ClearFlags(1);
         break;
-    case 4:
+    case STATE_SPLASH:
         ChangeWave(0, 1);
         mColli.SetFlags(1);
         break;
-    case 5:
+    case STATE_FALLEN:
         ChangeWave(1, 0);
         mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0));
         if (GetCurrentModel() != 0) {
@@ -241,14 +241,14 @@ void FallingTower::SetGimmickState(int state) {
     switch (state) {
     case 0:
     case 1:
-        param.mState = 1;
+        param.mState = STATE_STAND;
         ScriptTrigger(&param);
         break;
     case 2:
     case 3:
     case 4:
     case 5:
-        param.mState = 5;
+        param.mState = STATE_FALLEN;
         ScriptTrigger(&param);
         break;
     }

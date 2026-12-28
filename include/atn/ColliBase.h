@@ -56,6 +56,21 @@ struct Line {
 // constructor is inlined in 0x80184188 and 0x80184548.
 // Member names without a source in their comment are descriptive.
 struct ColliResult {
+    // Bits of mFlags. Names descriptive, from ColliList::FindSegmentHit, the attributes of the surface and their uses.
+    enum {
+        HIT_GROUND = 0x1,
+        HIT_CHARA = 0x2,
+        HIT_STEEP = 0x4,
+        HIT_STEEP_FRONT = 0x8,    // with HIT_STEEP: the surface faces the movement
+        HIT_NO_SEAT = 0x10,       // CharaTask::SitDownAtEdge refuses it
+        HIT_WALL = 0x20,
+        HIT_EXPLOSION_A = 0x40,   // touching it causes an explosion, see CharaTask::CHARA_FLAG_EXPLOSION_A
+        HIT_EXPLOSION_B = 0x80,
+        HIT_CEILING = 0x100,
+        HIT_EXPLOSION_C = 0x200,
+        HIT_CLIMB = 0x400,        // a wall that can be climbed
+        HIT_SEAT = 0x800          // CharaTask::SitDownAtEdge needs it
+    };
     ColliResult() : mAttribute(0), mOwner(0), mFlags(0), mTriangle(0) {}
 
     // Inlined in 0x80140588 and 0x801426A4, the names are descriptive.
