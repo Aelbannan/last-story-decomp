@@ -16,7 +16,6 @@
 #define TOKEN_LENGTH 32
 #define DIGEST_SIZE 20
 #define DIGEST_TEXT_LENGTH (DIGEST_SIZE * 2)
-#define BASE64_LENGTH(size) (((size) / 3 + ((size) % 3 != 0 ? 1 : 0)) * 4)
 #define ERROR_GAMESTATS -90040
 
 typedef struct GamestatsControl {
@@ -44,7 +43,7 @@ typedef struct GamestatsControl {
 } GamestatsControl;
 
 static GamestatsControl sControl = { DWC_GAMESTATS_STATE_NOT_INITIALIZED };
-static const char* sServerUrl;
+static const char* sServerUrl = NULL;
 static u32 sRandom;
 
 static inline u32 DWCi_HToLE(u32 value) {
@@ -56,6 +55,19 @@ static void DWCi_Gamestats_SetError(void) {
         DWCi_SetError(6, ERROR_GAMESTATS);
     }
     sControl.mState = DWC_GAMESTATS_STATE_ERROR;
+}
+
+// Length of a text with the data in base 64, and the size of the buffer for it with the closing zero. Both follow the
+// public decompilation yannicksuter/mscharged-decomp (CC0).
+static u32 DWCi_EncB64Size(u32 len) {
+    u32 i;
+
+    i = (len % 3 != 0) ? 1 : 0;
+    return ((len / 3) + i) * 4;
+}
+
+static u32 DWCi_EncB64BufSize(u32 len) {
+    return DWCi_EncB64Size(len) + 1;
 }
 
 static u8 DWCi_Gamestats_Rand(void) {
@@ -118,7 +130,7 @@ BOOL DWCi_EncSessionValidateResponse(char* response, int size) {
     }
 
     bodySize = size - DIGEST_TEXT_LENGTH;
-    buffer = DWC_Alloc(8, BASE64_LENGTH(bodySize) + SECRET_LENGTH * 2 + 1);
+    buffer = DWC_Alloc(8, DWCi_EncB64Size(bodySize) + SECRET_LENGTH * 2 + 1);
     if (buffer == NULL) {
         DWC_Printf(DWC_WARN, "no enough memory\n");
         return FALSE;
@@ -126,8 +138,8 @@ BOOL DWCi_EncSessionValidateResponse(char* response, int size) {
 
     memcpy(buffer, sControl.mSecret, SECRET_LENGTH);
     B64Encode(response, buffer + SECRET_LENGTH, bodySize, 2);
-    memcpy(buffer + BASE64_LENGTH(bodySize) + SECRET_LENGTH, sControl.mSecret, SECRET_LENGTH);
-    MATH_CalcSHA1((u32*)digest, (const u8*)buffer, BASE64_LENGTH(bodySize) + SECRET_LENGTH * 2);
+    memcpy(buffer + DWCi_EncB64Size(bodySize) + SECRET_LENGTH, sControl.mSecret, SECRET_LENGTH);
+    MATH_CalcSHA1((u32*)digest, (const u8*)buffer, DWCi_EncB64Size(bodySize) + SECRET_LENGTH * 2);
     DWC_Free(8, buffer, 0);
 
     for (i = 0; i < DIGEST_SIZE; i++) {
@@ -247,7 +259,7 @@ static int DWCi_EncSessionEncrypt(char* text, const u8* header, int headerSize, 
     buffer[3] = sum;
     B64Encode((const char*)buffer, text, dataSize + headerSize + sizeof(u32), 2);
     DWC_Free(8, buffer, 0);
-    text[BASE64_LENGTH(dataSize + headerSize + sizeof(u32))] = '\0';
+    text[DWCi_EncB64BufSize(dataSize + headerSize + sizeof(u32)) - 1] = '\0';
     return DWC_GAMESTATS_OK;
 }
 
@@ -376,7 +388,7 @@ int DWCi_EncSessionGetAsyncEx(const char* path, int profileId, const void* data,
     // the data gets a checksum and a header of two words
     sControl.mUrl = DWC_Alloc(8, strlen(sServerUrl) + strlen(sControl.mGameName) + strlen(path) + strlen("?pid=") +
                                        snprintf(number, sizeof(number), "%d", profileId) + strlen("&hash=") +
-                                       DIGEST_TEXT_LENGTH + strlen("&data=") + BASE64_LENGTH((u32)(size + 12)) + 1);
+                                       DIGEST_TEXT_LENGTH + strlen("&data=") + DWCi_EncB64BufSize(size + 12));
     if (sControl.mUrl == NULL) {
         return DWC_GAMESTATS_NO_MEMORY;
     }

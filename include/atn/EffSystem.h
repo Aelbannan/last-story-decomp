@@ -108,12 +108,13 @@ struct Trail {
 class BitArray {
 public:
     void Resize(unsigned int num) { mBits.resize(num); }
-    bool Test(unsigned int i) const { return (mBits[i / 32] & GetMask(i)) != 0; }
-    void Set(unsigned int i) { mBits[i / 32] |= GetMask(i); }
-    void Reset(unsigned int i) { mBits[i / 32] &= ~GetMask(i); }
+    bool Test(size_t i) const { return (mBits[GetIndex(i)] & GetMask(i)) != 0; }
+    void Set(size_t i) { mBits[GetIndex(i)] |= GetMask(i); }
+    void Reset(size_t i) { mBits[GetIndex(i)] &= ~GetMask(i); }
 
 private:
-    static unsigned int GetMask(unsigned int i) { return 1 << i % 32; }
+    static size_t GetIndex(size_t i) { return i / 32; }
+    static unsigned long GetMask(size_t i) { return 1 << i % 32; }
 
     std::vector<unsigned long> mBits;
 };

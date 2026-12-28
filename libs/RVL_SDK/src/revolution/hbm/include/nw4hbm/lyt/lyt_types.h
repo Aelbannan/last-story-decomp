@@ -24,12 +24,12 @@ namespace detail {
  * Pointer operations
  *
  ******************************************************************************/
-template <typename T> T* ConvertOffsToPtr(void* pBase, u32 offset) {
-    return reinterpret_cast<T*>(reinterpret_cast<u8*>(pBase) + offset);
+// `unsigned int`, not u32, as in the public decompilation zeldaret/tp (CC0): the constructor of Material needs it.
+template <typename T> T* ConvertOffsToPtr(void* pBase, unsigned int offset) {
+    return reinterpret_cast<T*>(reinterpret_cast<unsigned int>(pBase) + offset);
 }
-template <typename T> const T* ConvertOffsToPtr(const void* pBase, u32 offset) {
-    return reinterpret_cast<const T*>(reinterpret_cast<const u8*>(pBase) +
-                                      offset);
+template <typename T> const T* ConvertOffsToPtr(const void* pBase, unsigned int offset) {
+    return reinterpret_cast<const T*>(reinterpret_cast<unsigned int>(pBase) + offset);
 }
 
 /******************************************************************************

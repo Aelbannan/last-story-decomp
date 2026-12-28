@@ -1608,7 +1608,7 @@ atn/EffSystem.cpp:
 	.rodata     start:0x80742F68 end:0x80742F98
 	.bss        start:0x807C8290 end:0x807C82D0
 	.sdata      start:0x8087DBE0 end:0x8087DBF8
-	.sbss       start:0x8087F360 end:0x8087F378
+	.sbss       start:0x8087F360 end:0x8087F374
 	.sdata2     start:0x808830D0 end:0x80883118
 
 atn/EffDraw.cpp:

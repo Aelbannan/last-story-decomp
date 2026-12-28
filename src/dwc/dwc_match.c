@@ -1545,16 +1545,16 @@ void DWCi_ProcessMatchSynPacket(u8 aid, u16 type, u32* message) {
 }
 
 // Reads the description of a console in the SYN and ACK messages.
-static void DWCi_ReadNode(u32* message, DWCNodeInfo* node) {
+static void DWCi_ReadNode(const u32* data, DWCNodeInfo* node) {
     memset(node, 0, sizeof(*node));
-    node->mAid = DWCi_SwapEndian(message[1]) & 0xFF;
-    node->mHasPrivateAddress = DWCi_SwapEndian(message[1]) >> 16;
-    node->mProfileId = DWCi_SwapEndian(message[2]);
-    node->mPublicIp = message[3];
-    node->mPrivateIp = message[4];
-    node->mPublicPort = DWCi_SwapEndian(message[5]) >> 16;
-    node->mPrivatePort = DWCi_SwapEndian(message[5]) & 0xFFFF;
-    memcpy(node->mUserData, &message[6], sizeof(node->mUserData));
+    node->mAid = DWCi_SwapEndian(data[0]);
+    node->mHasPrivateAddress = DWCi_SwapEndian(data[0]) >> 16;
+    node->mProfileId = DWCi_SwapEndian(data[1]);
+    node->mPublicIp = data[2];
+    node->mPrivateIp = data[3];
+    node->mPublicPort = DWCi_SwapEndian(data[4]) >> 16;
+    node->mPrivatePort = DWCi_SwapEndian(data[4]);
+    memcpy(node->mUserData, data + 5, sizeof(node->mUserData));
 }
 
 // Bitmap of the consoles that must answer the server
@@ -1607,7 +1607,7 @@ void DWCi_ProcessMatchSynPacketSub_Hybrid(u8 aid, u16 type, u32* message) {
                     DWCi_InsertNode(&DWCi_GetControl()->mNewNode);
                 }
             } else {
-                DWCi_ReadNode(message, &node);
+                DWCi_ReadNode(message + 1, &node);
                 DWCi_GetControl()->mNextNode = node;
                 DWCi_GetControl()->mServerPollingId = DWCi_SwapEndian(message[7]);
                 DWCi_GetControl()->mClientProfileId = node.mProfileId;
@@ -1644,7 +1644,6 @@ void DWCi_ProcessMatchSynPacketSub_Hybrid(u8 aid, u16 type, u32* message) {
         case ACK: {
             int i;
             int num;
-            u32* data;
 
             if (DWCi_GetControl()->mState != DWC_MATCH_STATE_CL_SYN) {
                 return;
@@ -1653,13 +1652,12 @@ void DWCi_ProcessMatchSynPacketSub_Hybrid(u8 aid, u16 type, u32* message) {
             if (num != 0) {
                 for (i = 0; i < num; i++) {
                     DWCNodeInfo node;
+                    const u32* data = message + 1 + (num - 1 - i) * 6;
 
-                    data = &message[(num - 1 - i) * 6];
                     DWCi_ReadNode(data, &node);
                     DWCi_InsertNode(&node);
                 }
-                data = &message[num * 6];
-                DWCi_GetControl()->mServerPollingId = DWCi_SwapEndian(data[1]);
+                DWCi_GetControl()->mServerPollingId = DWCi_SwapEndian(*(message + 1 + num * 6));
                 DWCi_InsertNode(&DWCi_GetControl()->mNewNode);
                 memset(&DWCi_GetControl()->mNewNode, 0, sizeof(DWCi_GetControl()->mNewNode));
             } else {
