@@ -460,7 +460,7 @@ void ErrorManager::fn_80363DBC() {
             mUnk24->SetTaskPause(0);
             mUnk24->FreezeTask();
             mUnk24->SetLoop(0);
-            mUnk24->GetVars().SetVariablePos("pos0001(1)", -15000.0f, 4);
+            mUnk24->mData.mVars.SetVariablePos("pos0001(1)", -15000.0f, 4);
             mUnk28->SetTaskPause(0);
             mUnk28->FreezeTask();
             mUnk28->SetLoop(0);
@@ -556,7 +556,7 @@ void ErrorManager::fn_80363DBC() {
             for (int i = 0; i < 4; i++) {
                 wchar_t text[0x100];
                 fn_80363C28(text, sUnk8074CCD0[atn::fn_8006BA30()][mUnk00][i], 0x100);
-                mUnk24->GetVars().SetVariableString(sUnk80789EB0[i], text);
+                mUnk24->mData.mVars.SetVariableString(sUnk80789EB0[i], text);
             }
             mUnk24->SetTimerStep(1.0f);
             mUnk24->MeltTask();
@@ -757,7 +757,7 @@ void ErrorManager::fn_80364E7C(int error) {
         for (int i = 0; i < 2; i++) {
             wchar_t text[0x100];
             fn_80363C28(text, sUnk8074CCD0[atn::fn_8006BA30()][error][i], 0x100);
-            mUnk2C->GetVars().SetVariableString(sUnk80789EC0[i], text);
+            mUnk2C->mData.mVars.SetVariableString(sUnk80789EC0[i], text);
         }
         mUnk2C->SetTimerStep(1.0f);
         mUnk2C->SetTimer(0.0f);
@@ -771,7 +771,7 @@ void ErrorManager::fn_80364E7C(int error) {
         for (int i = 0; i < 4; i++) {
             wchar_t text[0x100];
             fn_80363C28(text, sUnk8074CCD0[atn::fn_8006BA30()][error][i], 0x100);
-            mUnk28->GetVars().SetVariableString(sUnk80789EB0[i], text);
+            mUnk28->mData.mVars.SetVariableString(sUnk80789EB0[i], text);
         }
         mUnk28->SetTimerStep(1.0f);
         mUnk28->SetTimer(0.0f);
@@ -793,11 +793,11 @@ void ErrorManager::fn_8036503C() {
     } else {
         rect = mUnk2C->GetRect("cursor_point1");
     }
-    mUnk30->GetVars().SetVariablePos("cursor_pos", rect.mField00, 0);
-    mUnk30->GetVars().SetVariablePos("cursor_pos", rect.mField04, 1);
-    mUnk30->GetVars().SetVariablePos("cursor_pos", rect.mField10, 4);
-    mUnk30->GetVars().SetVariableFloat("wRate", rect.mField08);
-    mUnk30->GetVars().SetVariableFloat("hRate", rect.mField0C);
+    mUnk30->mData.mVars.SetVariablePos("cursor_pos", rect.mField00, 0);
+    mUnk30->mData.mVars.SetVariablePos("cursor_pos", rect.mField04, 1);
+    mUnk30->mData.mVars.SetVariablePos("cursor_pos", rect.mField10, 4);
+    mUnk30->mData.mVars.SetVariableFloat("wRate", rect.mField08);
+    mUnk30->mData.mVars.SetVariableFloat("hRate", rect.mField0C);
 
     atn::Pad* pad = atn::Pad::instance_;
     if (pad == 0) {

@@ -18,7 +18,7 @@ public:
 
         // Inlined in 0x8047961C; the name is descriptive.
         bool IsSameText(const wchar_t* text) const {
-            return atn::static_string<64, wchar_t>(text).IsSame(mUnk04.c_str());
+            return atn::ptr_string_base<wchar_t, 0>(atn::static_string<64, wchar_t>(text).c_str()) == mUnk04.c_str();
         }
 
         int mUnk00;                          // +0x00, 0x804788E8

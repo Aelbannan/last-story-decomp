@@ -385,6 +385,7 @@ void NewCampPartsItem::VFunc10() {
 }
 
 void NewCampPartsItem::fn_80517B40() {
+    Entry entry;
     int lastOrder = Inventory::ITEM_MAX;
     mUnkD4.clear();
     Inventory* inventory = Inventory::GetInstance();
@@ -393,7 +394,6 @@ void NewCampPartsItem::fn_80517B40() {
         if (itemStruct != 0 && itemStruct->mNum > 0) {
             const db::Item* item = db::GetItemByIndex(i);
             if (fn_8011728C(mUnkE0, item)) {
-                Entry entry;
                 entry.mItemId = item->mId;
                 entry.mOrder = itemStruct->mOrder;
                 entry.mNum = itemStruct->mNum;
@@ -411,7 +411,6 @@ void NewCampPartsItem::fn_80517B40() {
     if (mUnkE0 == 6 || mUnkE0 == 1) {
         int num = inventory->fn_8044D560();
         for (int i = 0; i < num; i++) {
-            Entry entry;
             entry.mItemId = inventory->fn_8044D500(i);
             entry.mOrder = lastOrder + num - i;
             entry.mNum = 1;

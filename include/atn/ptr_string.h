@@ -23,12 +23,14 @@ public:
         return *this;
     }
 
-    // Two static helpers inlined in 0x8047961C, where no object of this class is made; the names are descriptive.
+    // Two static helpers inlined in 0x8047961C; the names are descriptive.
     static const C* SafeText(const C* text) { return text != 0 ? text : &nullChar_; }
     static bool Equals(const C* a, const C* b) {
         typedef std::char_traits<C> Traits;
         return Traits::compare(SafeText(a), b, MAX(Traits::length(SafeText(a)), Traits::length(b))) == 0;
     }
+
+    bool operator==(const C* text) const { return Equals(mText, text); }  // inlined in 0x8047961C
 
     const C* c_str() const { return GetText() != 0 ? GetText() : &nullChar_; }  // inlined in 0x8021FD7C and 0x8021BE98
 
