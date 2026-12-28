@@ -1493,7 +1493,7 @@ db/PlayerPriority.cpp:
 db/PlayerParam.cpp:
 	.text       start:0x80218BD4 end:0x80219544
 	.rodata     start:0x807423D0 end:0x80742418
-	.sbss       start:0x8087F2B8 end:0x8087F2C0
+	.sbss       start:0x8087F2B8 end:0x8087F2BC
 	.sdata2     start:0x80882F50 end:0x80882F58
 
 db/PlayerType.cpp:

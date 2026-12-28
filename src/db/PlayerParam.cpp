@@ -19,37 +19,40 @@ enum { NUM_PLAYER_TYPES = 7, NUM_LEVELS = 32 };
 static PlayerSkillParam* sPlayerParams;
 
 void LoadPlayerParam() {
+    int playerType;
     int size;
     char* data = atn::Loader::sInstance->ReadFile(Config::instance_->mIsDemo != 0 ? sDemoFileName : sFileName, &size, 0x20);
     sPlayerParams = new (MEMORY_TAG_3, "", "", 0) PlayerSkillParam[NUM_PLAYER_TYPES * NUM_LEVELS];
     atn::Csv csv(data, size);
     while (csv.NextLine()) {
-        if (strcmp(csv.GetNextCell(), "begin") != 0 || strcmp(csv.GetNextCell(), "skill") != 0) {
+        const char* cell = csv.GetNextCell();
+        if (strcmp(cell, "begin") != 0 || strcmp(csv.GetNextCell(), "skill") != 0) {
             continue;
         }
-        int playerType = atoi(csv.GetNextCell());
+        playerType = atoi(csv.GetNextCell());
         int index = 0;
         while (csv.NextLine() && index < NUM_LEVELS) {
-            const char* cell = csv.GetNextCell();
+            cell = csv.GetNextCell();
             if (strcmp(cell, "end") == 0) {
                 break;
             }
             if (cell[0] != '\0') {
                 continue;
             }
+            // Inferred: the game computes type * NUM_LEVELS again in every row, so the value belongs to the row.
+            const int type = playerType;
             int level = atoi(csv.GetNextCell());
             int growth = atoi(csv.GetNextCell());
             int slot = atoi(csv.GetNextCell());
             if (growth <= 0) {
                 continue;
             }
-            int first = playerType * NUM_LEVELS;
-            if (sPlayerParams[first + index].mLevel < level) {
+            if (sPlayerParams[index + type * NUM_LEVELS].mLevel < level) {
                 index++;
             }
             for (int i = index; i < NUM_LEVELS; i++) {
-                PlayerSkillParam& param = sPlayerParams[first + i];
-                param.mPlayerType = playerType;
+                PlayerSkillParam& param = sPlayerParams[i + type * NUM_LEVELS];
+                param.mPlayerType = type;
                 param.mLevel = level;
                 param.mLearned[growth] = 1;
                 param.mSkills[slot] = growth;
