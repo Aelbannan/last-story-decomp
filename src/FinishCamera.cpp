@@ -168,7 +168,7 @@ static void fn_80378D34(atn::Vector3& position, const atn::Vector3& target, cons
     atn::Vector3 start = target;
     atn::Vector3 end = position;
     if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000008, 0, 0)) {
-        position = entry.mUnk04 + entry.mUnk28;
+        position = entry.mContact + entry.mNormal;
     }
     float step = (target - position).GetLength() / 4.0f;
     atn::Vector3 current = target;
@@ -257,7 +257,7 @@ void FinishCamera::Update() {
                 }
                 rotation -= 0.2f * (float)M_PI;
                 mUnk39C = rotation;
-                mUnk368->fn_803903E0(mUnk368->mUnk8A4, rotation, 1);
+                mUnk368->fn_803903E0(mUnk368->mBirdViewTarget, rotation, 1);
                 mUnk398 = 1;
             }
         }
@@ -266,7 +266,7 @@ void FinishCamera::Update() {
         float rate = 0.5f * sinf(0.5f * ((float)M_PI * (2.0f * ((float)(mUnk354 - mUnk350) / mUnk354) - 1.0f))) + 0.5f;
         position = atn::Lerp(mUnk320, mUnk32C, rate);
         target = atn::Lerp(mUnk338, target, rate);
-        mUnk368->fn_803903E0(mUnk368->mUnk8A4, mUnk39C + 0.2f * (float)M_PI * (1.0f - mUnk3A0), 1);
+        mUnk368->fn_803903E0(mUnk368->mBirdViewTarget, mUnk39C + 0.2f * (float)M_PI * (1.0f - mUnk3A0), 1);
         mUnk350--;
     } else {
         switch (mUnk004) {
@@ -522,13 +522,13 @@ void FinishCamera::Update() {
             } else {
                 mUnk358++;
                 if (mUnk358 >= 3 && mUnk358 < endFrame - 5 && mUnk214[mUnk2F8].mSkillNum <= 0 &&
-                    Config::instance_->mUnk48C.Press(0) && !lbl_8087F610) {
+                    Config::instance_->mKeyInput.Press(0) && !lbl_8087F610) {
                     mUnk358 = endFrame - 5;
                 }
                 if (GameUI::Order()->fn_803E43A4()) {
                     if (mUnk358 == endFrame - 5) {
                         if (GameUI::Order()->fn_803E43A4()) {
-                            if (Config::instance_->mUnk48C.Press(0) || lbl_8087F610) {
+                            if (Config::instance_->mKeyInput.Press(0) || lbl_8087F610) {
                                 mUnk358 = endFrame - 5;
                             } else {
                                 mUnk358 = endFrame - 6;
@@ -608,7 +608,7 @@ void FinishCamera::Update() {
     mCamera.SetUpVector(up);
     mCamera.CalcMatrix();
     if (mUnk394) {
-        mUnk368->fn_803903E0(target, mUnk368->mUnk8A0, 1);
+        mUnk368->fn_803903E0(target, mUnk368->mBirdViewRotationY, 1);
         mUnk368->Update();
         atn::RenderManager::Order()->SetCamera(mUnk368->GetCamera());
     } else {

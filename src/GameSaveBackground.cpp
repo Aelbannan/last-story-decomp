@@ -62,7 +62,7 @@ void GameSaveBackground::Start(const GameSaveWriteBuffer& buffer, int slot, int 
     char name[0x100];
     int offset;
 
-    if (Config::instance_->mUnk198 != 0) {
+    if (Config::instance_->mNoSave != 0) {
         return;
     }
 

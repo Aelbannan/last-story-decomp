@@ -9,8 +9,8 @@ ControlSitting::ControlSitting(CharaTask* owner, const atn::Vector3& position, c
     : ControlBase(owner) {
     mOwner->mCtrlModeSub = 0x3D;
     atn::Model& model = mOwner->mModel;
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotionSpeed(0, 1.0f);
     model.SetMotion(0, 0x78, 0.0f, 0, 0, 0.1f, 1);
 

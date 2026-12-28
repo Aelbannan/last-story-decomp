@@ -21,7 +21,7 @@ namespace gmk {
 
 static void fn_804225E0(MapArea* area, void* data) {
     area->mScene.SetUnk074(static_cast<atn::CoverageMap*>(data));
-    area->mScene.mUnk0C8 = -1;
+    area->mScene.mCloudTargets = -1;
 }
 
 CharaLight* CharaLight::SetTask(atn::Task* parent, const gs::GimmickPoint* point) {
@@ -64,7 +64,7 @@ bool CharaLight::Query() {
 void CharaLight::Slot8() {
     atn::RenderManager::instance_->GetMainScene()->SetUnk074(&mLight);
     atn::Scene* scene = atn::RenderManager::instance_->GetMainScene();
-    scene->mUnk0C8 = -1;
+    scene->mCloudTargets = -1;
     MapManager::instance_->ForEachArea(fn_804225E0, &mLight);
     switch (mPoint->mIntParams[0]) {
     case 0:

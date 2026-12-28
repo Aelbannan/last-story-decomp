@@ -249,7 +249,7 @@ void Sequence::EndEvent() {
         Manager::s_Instance->mStaffRoll->mUnk48 = 0.0f;
     }
     if (mType == 1 || mType == 3) {
-        if (Config::instance_->mUnk194 == 0 || mId != 413) {
+        if (Config::instance_->mIsDemo == 0 || mId != 413) {
             Manager::s_Instance->RestoreBackup(mBgm, GetKeepActors());
         }
         for (int i = 0; i < 4; i++) {
@@ -304,7 +304,7 @@ void Sequence::RestoreActors() {
                 CrowdManager::sInstance->MeltTask();
             }
         }
-        if (Config::instance_->mUnk194 == 0 || mId != 413) {
+        if (Config::instance_->mIsDemo == 0 || mId != 413) {
             Manager::s_Instance->RestoreSounds(mBgm);
         }
     }
@@ -383,14 +383,14 @@ void Sequence::UpdateState() {
         mDemoEndFrames = 0;
         // fall through
     case STATE_PAUSED:
-        if (Config::instance_->mUnk194 != 0 && mId == 413) {
+        if (Config::instance_->mIsDemo != 0 && mId == 413) {
             if (mDemoEndFrames > 0) {
                 if (--mDemoEndFrames == 0) {
                     mState = STATE_FINISH;
                 }
             } else {
                 mDemoEnd->SetTaskPause(0);
-                if (mDemoEnd->IsFinished() && Config::instance_->mUnk48C.Press(0)) {
+                if (mDemoEnd->IsFinished() && Config::instance_->mKeyInput.Press(0)) {
                     mDemoEnd->SetTimerStep(-1.5f);
                     mDemoEndFrames = 30;
                     atn::FadeColor* fade = atn::FadeColor::fn_8006A250(this, 30, 0xFFFFFFFF, 0xFF000000);
@@ -527,7 +527,7 @@ void Sequence::LoadResources() {
                 Manager::s_Instance->mStaffRoll->mSpeed /= 1.31f;
                 Manager::s_Instance->mStaffRoll->mUnk54 = 1763.0f;
             }
-            if (Config::instance_->mUnk194 != 0 && mId == 413) {
+            if (Config::instance_->mIsDemo != 0 && mId == 413) {
                 mDemoEnd = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_demo_end.d2a", 0);
                 mDemoEnd->SetTaskPause(1);
                 mDemoEnd->SetLoop(0);

@@ -75,10 +75,10 @@ bool FragileObject::Query() {
         }
         ApplyLightMap(&mModelBefore);
         ApplyLightMap(&mModelAfter);
-        if (mBoundCenterNode.size() != 0 && mModelAfter.mUnk0B0 < 0) {
+        if (mBoundCenterNode.size() != 0 && mModelAfter.mBoundNodeNo < 0) {
             mModelAfter.fn_80095D44(mModelAfter.GetNodeNoByName(mBoundCenterNode.c_str(), 0), -1);
             if (mId == 1010) {
-                mModelAfter.mUnk0AC = 10.0f;
+                mModelAfter.mBoundScale = 10.0f;
             }
         }
         return true;
@@ -87,7 +87,7 @@ bool FragileObject::Query() {
 }
 
 inline void FragileObject::UpdateCollision() {
-    atn::Matrix3x4 matrix = mModelBefore.mUnk008.mMtx;
+    atn::Matrix3x4 matrix = mModelBefore.mPose.mMtx;
     mCollisionBefore.SetMatrix(matrix);
     mCollisionAfter.SetMatrix(matrix);
     atn::Sphere sphere;
@@ -193,7 +193,7 @@ void FragileObject::LoopExecute() {
         if ((mCollisionBefore.GetFlags() & 1) == 1 && mUnk204 < frame) {
             mCollisionBefore.ClearFlags(1);
             mState = 5;
-            atn::Vector3 position = mModelBefore.mUnk008.mMtx.GetTranslation();
+            atn::Vector3 position = mModelBefore.mPose.mMtx.GetTranslation();
             position.y += 15.0f;
             if (BattleTask::instance_ != 0 && mUnkA50 > 0) {
                 CharaTask* attacker = 0;
@@ -225,7 +225,7 @@ void FragileObject::LoopExecute() {
         if ((mFlags & FLAG_AUTO_DRAW_OFF) == FLAG_AUTO_DRAW_OFF) {
             if (mUnkA64 > 0.0f) {
                 mUnkA64 -= 1.0f;
-            } else if (mModelAfter.mUnk20F_40 == 0 && mVisible != 0) {
+            } else if (mModelAfter.mIsVisible == 0 && mVisible != 0) {
                 mVisible = 0;
             }
         }
@@ -588,7 +588,7 @@ void MaterialGlowRow::fn_803F42C8(atn::Model* model) {
                 continue;
             }
             if (player->fn_80179AB4() == mUnk10 && player->fn_80179A34() / 10000 == mUnk14) {
-                float distance = (model->mUnk008.mMtx.GetTranslation() - player->mPosition).GetSquareLength();
+                float distance = (model->mPose.mMtx.GetTranslation() - player->mPosition).GetSquareLength();
                 if (distance < minDistance) {
                     minDistance = distance;
                     nearest = player;
@@ -602,7 +602,7 @@ void MaterialGlowRow::fn_803F42C8(atn::Model* model) {
                 continue;
             }
             if (enemy->fn_80179AB4() == mUnk10 && enemy->fn_80179A34() / 10000 == mUnk14) {
-                float distance = (model->mUnk008.mMtx.GetTranslation() - enemy->mPosition).GetSquareLength();
+                float distance = (model->mPose.mMtx.GetTranslation() - enemy->mPosition).GetSquareLength();
                 if (distance < minDistance) {
                     minDistance = distance;
                     nearest = enemy;

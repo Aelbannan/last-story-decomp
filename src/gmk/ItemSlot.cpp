@@ -308,7 +308,7 @@ static inline int IsFrozen() {
 }
 
 void ItemSlot::fn_8044F434() {
-    if (GameTask::instance_ != 0 && GameTask::instance_->mUnk54E4 == 8 &&
+    if (GameTask::instance_ != 0 && GameTask::instance_->mState == 8 &&
         (mUnk04 == 3 || mUnk04 == 4 || (mUnk04 == 5 && !fn_8044EEC0()))) {
         fn_8044EA34(1);
     }

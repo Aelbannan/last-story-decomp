@@ -47,7 +47,7 @@ inline void SetConfig::EventUIConfig::SetDefault() {
 SetConfig::SetConfig()
     : mSwingReplay(1), mPlayerHpBarShow(0), mAutoSave(1), mTacviewHint(1), mDrawHateLine(1), mCampVariation(0),
       mWindKey(1), mBrightness(0) {
-    mShakeType = Config::instance_->mPlayer.mUnk00;
+    mShakeType = Config::instance_->mPlayer.mShakeType;
     fn_8057EF44();
 }
 
@@ -147,7 +147,7 @@ void SetConfig::SetSoundMode(int mode) {
 void SetConfig::SetBrightness(int brightness) {
     mBrightness = brightness;
     if (atn::RenderConfig::instance_ != 0) {
-        atn::RenderConfig::instance_->mDebugParam.mUnk034 = mBrightness + 10;
+        atn::RenderConfig::instance_->mDebugParam.mGamma = mBrightness + 10;
     }
 }
 

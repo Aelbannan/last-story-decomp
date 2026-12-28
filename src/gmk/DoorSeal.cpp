@@ -39,7 +39,7 @@ void DoorSeal::Slot8() {
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
     }
-    mColli.SetMatrix(mModel.mUnk008.mMtx);
+    mColli.SetMatrix(mModel.mPose.mMtx);
 
     ScriptParam param(1);
     if (mLocData == 1) {
@@ -59,7 +59,7 @@ void DoorSeal::LoopExecute() {
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
     }
-    mColli.SetMatrix(mModel.mUnk008.mMtx);
+    mColli.SetMatrix(mModel.mPose.mMtx);
 
     switch (mState) {
     case 3:

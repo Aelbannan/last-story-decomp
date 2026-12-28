@@ -193,7 +193,7 @@ CharaTask* fn_8000DA00(int type, int no) {
 
 // Model of the character with this kind and number in the scene, -1 if there is none.
 int fn_8000DAF0(int type, int no) {
-    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mUnk10D8 : Manager::GetInstance()->mScene;
+    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mScene : Manager::GetInstance()->mScene;
     return scene->fn_803CC5E4(type, no);
 }
 

@@ -484,7 +484,7 @@ void AIManager::Draw() {
                 if (index >= 0) {
                     for (int i = 0; i < BattleTask::instance_->mCharaNum; i++) {
                         sprintf(text, "%s: %d, %.2f, %.2f\0", hates[i].mChara->GetCharaIdName(), hates[index].fn_801083D8(i),
-                                hates[index].mUnk128[i], hates[i].mUnk248);
+                                hates[index].mHateRate[i], hates[i].mHatedRate);
                         const CharaTask* other = hates[i].mChara;
                         if (other->IsUnkD() && (other->mType == 0 || other->mAIData.mUnkC0 != 0)) {
                             unsigned int color = 0xFFFFFFFF;
@@ -576,7 +576,7 @@ inline void WarpToPoint(CharaTask* chara, const atn::Vector3& point) {
 
 void AIManager::fn_80016A94(CharaTask* chara, boost::function<bool(const gs::MovePoint&)> function) {
     int no = fn_80016C10(chara->mAIData.mUnkB4, function);
-    WarpToPoint(chara, GameTask::instance_->mUnk10D8->fn_803C11A4(no));
+    WarpToPoint(chara, GameTask::instance_->mScene->fn_803C11A4(no));
 }
 
 int AIManager::fn_80016C10(int area, boost::function<bool(const gs::MovePoint&)> function) {
@@ -882,7 +882,7 @@ void AIManager::fn_80017EB0(CharaTask* chara, int gimmickId, int no) {
 }
 
 int AIManager::fn_80017F18(const CharaTask* chara, atn::Vector3* position) {
-    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mUnk10D8 : 0;
+    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mScene : 0;
     if (scene != 0) {
         float minDistance = 1.0e16f;
         int index = -1;
@@ -1418,7 +1418,7 @@ int AIManager::fn_800197A4(atn::Vector3* position, int* a, const CharaTask* char
 
 int AIManager::fn_80019E88(atn::Vector3* position, int* a, int no,
                            const gs::HidePointConnectCenter* connect) {
-    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mUnk10D8 : 0;
+    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mScene : 0;
     if (scene == 0) {
         return 0;
     }

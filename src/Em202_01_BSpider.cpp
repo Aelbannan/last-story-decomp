@@ -49,8 +49,8 @@ inline void Em202_01_BSpider::StartStun() {
     ResetAction();
     mActionMode = 14;
     SetControlMode(3);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 0.0f);
     mModel.SetMotion(0, 2, 0.0f, 1, 1, 0.1f, 1);
     atn::eff::nbEffGroup(this, 200);
@@ -305,8 +305,8 @@ void Em202_01_BSpider::StartGuarded(int a) {
     mActionMode = 13;
     SetControlMode(6);
     mCtrlModeSub = 0x16;
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 477, 0.0f, 0, 0, 0.05f, 1);
 }
@@ -319,8 +319,8 @@ void Em202_01_BSpider::fn_80271104() {
                 atn::eff::nbEffGroup(this, 0);
                 atn::EffectManager::instance_->PlayEfp(mSk002dEfp, &mModel, 1.0f);
                 mNeedleChargeSound = atn::SE::Play(NEEDLE_SE[0], mPosition, 1.0f, 0, -1);
-                mModel.mUnk34C = 1;
-                mModel.mMotionSets[0].mUnk20 = 1.0f;
+                mModel.mActiveSetNum = 1;
+                mModel.mMotionSets[0].mWeight = 1.0f;
                 mModel.SetMotionSpeed(0, 1.0f);
                 mModel.SetMotion(0, 323, 0.0f, 1, 0, 0.1f, 1);
             }
@@ -333,8 +333,8 @@ void Em202_01_BSpider::fn_80271104() {
                 atn::EffectManager::instance_->GroupClear(this, 0, 1);
                 mNeedleChargeSound.Stop(0, 0);
                 atn::SE::Play(NEEDLE_SE[1], mPosition, 1.0f, 0, -1);
-                mModel.mUnk34C = 1;
-                mModel.mMotionSets[0].mUnk20 = 1.0f;
+                mModel.mActiveSetNum = 1;
+                mModel.mMotionSets[0].mWeight = 1.0f;
                 mModel.SetMotionSpeed(0, 1.0f);
                 mModel.SetMotion(0, 324, 0.0f, 0, 0, 0.1f, 1);
             }
@@ -433,8 +433,8 @@ void Em202_01_BSpider::fn_8027179C(CharaTask* target) {
         mRotation.x = 0.0f;
         mRotation.z = 0.0f;
         mModel.ClearMotion(0, 0.0f);
-        mModel.mUnk34C = 1;
-        mModel.mMotionSets[0].mUnk20 = 1.0f;
+        mModel.mActiveSetNum = 1;
+        mModel.mMotionSets[0].mWeight = 1.0f;
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotion(0, 319, 0.0f, 0, 0, 0.1f, 1);
     }
@@ -452,8 +452,8 @@ void Em202_01_BSpider::fn_80271AA4(CharaTask* target) {
         mRotation.x = 0.0f;
         mRotation.z = 0.0f;
         mModel.ClearMotion(0, 0.0f);
-        mModel.mUnk34C = 1;
-        mModel.mMotionSets[0].mUnk20 = 1.0f;
+        mModel.mActiveSetNum = 1;
+        mModel.mMotionSets[0].mWeight = 1.0f;
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotion(0, 325, 0.0f, 0, 0, 0.1f, 1);
     }
@@ -479,8 +479,8 @@ void Em202_01_BSpider::fn_80271DAC(CharaTask* target) {
         mNeedleChargeFrame = 0;
         mNeedleState = 0;
         mModel.ClearMotion(0, 0.0f);
-        mModel.mUnk34C = 1;
-        mModel.mMotionSets[0].mUnk20 = 1.0f;
+        mModel.mActiveSetNum = 1;
+        mModel.mMotionSets[0].mWeight = 1.0f;
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotion(0, 322, 0.0f, 0, 0, 0.1f, 1);
     }
@@ -514,8 +514,8 @@ void Em202_01_BSpider::fn_802721A0() {
     mNeedleChargeFrame = 0;
     mMoveSpeed = 1.0f;
     mModel.ClearMotion(0, 0.0f);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 2.0f);
     mModel.SetMotion(0, 20, 0.0f, 0, 0, 0.1f, 1);
 }
@@ -535,8 +535,8 @@ int Em202_01_BSpider::fn_8027232C(CharaTask* target, int mode) {
     mTurnTarget = target;
     mActionMode = 11;
     mModel.ClearMotion(0, 0.0f);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 2.0f);
     mModel.SetMotion(0, 333, 0.0f, 0, 0, 0.1f, 1);
     return 1;
@@ -553,8 +553,8 @@ void Em202_01_BSpider::fn_80272660() {
     fn_8016DA4C();
     mActionMode = 2;
     mModel.ClearMotion(0, 0.0f);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 46, 0.0f, 0, 0, 0.1f, 1);
     AddDefeatExp();

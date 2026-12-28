@@ -65,7 +65,7 @@ void FadeColor::Draw() {
 }
 
 FadeCapture::FadeCapture(Task* parent, int duration, unsigned int colorStart, unsigned int colorEnd, int isOwnBuffer)
-    : FadeCommon(parent, duration, colorStart, colorEnd), mUnk78(14), mUnkAC(0) {
+    : FadeCommon(parent, duration, colorStart, colorEnd), mLayer(14), mUnkAC(0) {
     if (isOwnBuffer) {
         mMember7C.Create(GraphicsDevice::instance_->GetWidth(), GraphicsDevice::instance_->GetHeight(), 6, 0,
                          "ResolveTexture");
@@ -92,7 +92,7 @@ void FadeCapture::Draw() {
 }
 
 void FadeCapture::fn_8006A900() {
-    RenderManager::instance_->AddResolveTexture(&mMember7C, mUnk78);
+    RenderManager::instance_->AddResolveTexture(&mMember7C, mLayer);
     mUnkAC = 1;
 }
 

@@ -30,8 +30,8 @@ inline void Em303KrakenFootMp::ChangeActionMode(int mode) {
 }
 
 inline void Em303KrakenFootMp::StartMotion(int motionNo, float frame, int loop, int force) {
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, motionNo, frame, loop, force, 0.1f, 1);
 }
@@ -447,8 +447,8 @@ void Em303KrakenFootMp::fn_802E8084(int type) {
     mActionMode = 2;
     SetControlMode(6);
     mCtrlModeSub = 23;
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     switch (type) {
     case 1:
@@ -482,8 +482,8 @@ void Em303KrakenFootMp::vfunc57() {
 }
 
 void Em303KrakenFootMp::ControlMotion() {
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotion(0, 20, 0.0f, 1, 0, 0.1f, 1);
     mModel.SetMotionSpeed(0, 1.0f);
 }

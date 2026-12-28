@@ -56,8 +56,8 @@ inline void LastCocoonEgg::EndAction() {
 }
 
 inline void LastCocoonEgg::SetCatchMotion(int motionNo, float frame, int loop, float speed) {
-    mIvyModel.mUnk34C = 1;
-    mIvyModel.mMotionSets[0].mUnk20 = 1.0f;
+    mIvyModel.mActiveSetNum = 1;
+    mIvyModel.mMotionSets[0].mWeight = 1.0f;
     mIvyModel.SetMotionSpeed(0, speed);
     mIvyModel.SetMotion(0, motionNo, frame, loop, 1, 0.1f, 1);
 }
@@ -651,7 +651,7 @@ void LastCocoonEgg::fn_804562E4() {
                 segment.mStart = position + atn::Vector3(direction) * 30.0f;
                 segment.mEnd = position;
                 if (atn::fn_80053BD0(&entry, segment, mColliCapsule.mShape)) {
-                    position = entry.mUnk04;
+                    position = entry.mContact;
                 }
                 BattleTask::Order()->Throw(this, db::GetSkill(0x5AB), position, direction, 0, 0x24, 0, 0.0f, 1.0f);
             }
@@ -674,7 +674,7 @@ void LastCocoonEgg::fn_804562E4() {
                 segment.mStart = position + atn::Vector3(direction) * 50.0f;
                 segment.mEnd = position;
                 if (atn::fn_80053BD0(&entry, segment, mColliCapsule.mShape)) {
-                    position = entry.mUnk04;
+                    position = entry.mContact;
                 }
                 BattleTask::Order()->Throw(this, db::GetSkill(0x5AB), position, direction, 0, 0x24, 0, 0.0f, 1.0f);
             }

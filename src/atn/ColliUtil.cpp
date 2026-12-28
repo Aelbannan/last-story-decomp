@@ -388,7 +388,7 @@ bool IsOverlap(const ColliCapsuleShape& capsule, const ColliBoxBound& box) {
 
 bool fn_800523A0(ColliEntry* entry, const Sphere& sphere, const Sphere& other) {
     if (entry != 0) {
-        entry->mUnk00 = 0;
+        entry->mHitType = 0;
     }
     Vector3 diff = sphere.mCenter - other.mCenter;
     float distance = diff.GetSquareLength();
@@ -399,23 +399,23 @@ bool fn_800523A0(ColliEntry* entry, const Sphere& sphere, const Sphere& other) {
         return false;
     }
     if (entry != 0) {
-        entry->mUnk00 = 1;
+        entry->mHitType = 1;
         if (fabsf(distance) < FLT_EPSILON) {
             diff.y = 0.1f;
         }
         Vector3 normal = diff.GetNormalize();
         Vector3 contact = normal * otherRadius + other.mCenter;
         Vector3 position = normal * sphereRadius + contact;
-        entry->mUnk04 = contact;
+        entry->mContact = contact;
         entry->mPosition = position;
-        entry->mUnk1C = normal;
+        entry->mContactNormal = normal;
     }
     return true;
 }
 
 bool fn_8005256C(ColliEntry* entry, const Sphere& sphere, const ColliCapsuleShape& capsule) {
     if (entry != 0) {
-        entry->mUnk00 = 0;
+        entry->mHitType = 0;
     }
     Vector3 nearest;
     float distance = GetSquareDistance(sphere.mCenter, capsule, &nearest);
@@ -424,7 +424,7 @@ bool fn_8005256C(ColliEntry* entry, const Sphere& sphere, const ColliCapsuleShap
         return false;
     }
     if (entry != 0) {
-        entry->mUnk00 = 1;
+        entry->mHitType = 1;
         Vector3 diff = sphere.mCenter - nearest;
         if (!(fabsf(diff.GetSquareLength()) < FLT_EPSILON)) {
             diff.Normalize();
@@ -434,10 +434,10 @@ bool fn_8005256C(ColliEntry* entry, const Sphere& sphere, const ColliCapsuleShap
         Vector3 normal;
         normal = diff;
         Vector3 contact = nearest + normal * capsule.mRadius;
-        entry->mUnk04 = contact;
+        entry->mContact = contact;
         entry->mPosition = nearest + normal * radius;
-        entry->mUnk1C = normal;
-        entry->mUnk28 = normal;
+        entry->mContactNormal = normal;
+        entry->mNormal = normal;
     }
     return true;
 }
@@ -472,10 +472,10 @@ bool fn_80052760(ColliEntry* entry, const Vector3& center, const Vector3& vertex
     }
     if (side < 0) {
         if (entry != 0) {
-            entry->mUnk00 = 1;
-            entry->mUnk04 = foot;
+            entry->mHitType = 1;
+            entry->mContact = foot;
             entry->mPosition = foot + normal * radius;
-            entry->mUnk1C = normal;
+            entry->mContactNormal = normal;
         }
         return true;
     }
@@ -494,13 +494,13 @@ bool fn_80052760(ColliEntry* entry, const Vector3& center, const Vector3& vertex
         }
         if (length >= 0.0f && edge10.Dot(from1) >= 0.0f) {
             if (entry != 0) {
-                entry->mUnk00 = 2;
+                entry->mHitType = 2;
                 Vector3 edgeNormal = diff.GetNormalize();
                 Vector3 contact = center - diff;
                 Vector3 position = contact + edgeNormal * radius;
-                entry->mUnk04 = contact;
+                entry->mContact = contact;
                 entry->mPosition = position;
-                entry->mUnk1C = edgeNormal;
+                entry->mContactNormal = edgeNormal;
             }
             return true;
         }
@@ -515,13 +515,13 @@ bool fn_80052760(ColliEntry* entry, const Vector3& center, const Vector3& vertex
         }
         if (length >= 0.0f && edge21.Dot(from2) >= 0.0f) {
             if (entry != 0) {
-                entry->mUnk00 = 2;
+                entry->mHitType = 2;
                 Vector3 edgeNormal = diff.GetNormalize();
                 Vector3 contact = center - diff;
                 Vector3 position = contact + edgeNormal * radius;
-                entry->mUnk04 = contact;
+                entry->mContact = contact;
                 entry->mPosition = position;
-                entry->mUnk1C = edgeNormal;
+                entry->mContactNormal = edgeNormal;
             }
             return true;
         }
@@ -536,13 +536,13 @@ bool fn_80052760(ColliEntry* entry, const Vector3& center, const Vector3& vertex
         }
         if (length >= 0.0f && edge02.Dot(from0) >= 0.0f) {
             if (entry != 0) {
-                entry->mUnk00 = 2;
+                entry->mHitType = 2;
                 Vector3 edgeNormal = diff.GetNormalize();
                 Vector3 contact = center - diff;
                 Vector3 position = contact + edgeNormal * radius;
-                entry->mUnk04 = contact;
+                entry->mContact = contact;
                 entry->mPosition = position;
-                entry->mUnk1C = edgeNormal;
+                entry->mContactNormal = edgeNormal;
             }
             return true;
         }
@@ -572,19 +572,19 @@ bool fn_80052760(ColliEntry* entry, const Vector3& center, const Vector3& vertex
         return false;
     }
     if (entry != 0) {
-        entry->mUnk00 = 3;
+        entry->mHitType = 3;
         Vector3 cornerNormal = diff.GetNormalize();
         Vector3 position = vertex + cornerNormal * radius;
-        entry->mUnk04 = vertex;
+        entry->mContact = vertex;
         entry->mPosition = position;
-        entry->mUnk1C = cornerNormal;
+        entry->mContactNormal = cornerNormal;
     }
     return true;
 }
 
 bool fn_80053254(ColliEntry* entry, const Sphere& sphere, const ColliTriangle& triangle) {
     if (entry != 0) {
-        entry->mUnk00 = 0;
+        entry->mHitType = 0;
     }
     float sphereRadius = sphere.mRadius;
     float triangleRadius = triangle.mRadius;
@@ -602,7 +602,7 @@ bool fn_80053254(ColliEntry* entry, const Sphere& sphere, const ColliTriangle& t
     if (fn_80052760(entry, sphere.mCenter, triangle.mVertex0, triangle.mVertex1, triangle.mVertex2, normal,
                     sphereRadius, distance)) {
         if (entry != 0) {
-            entry->mUnk28 = triangle.mNormal;
+            entry->mNormal = triangle.mNormal;
         }
         return true;
     }
@@ -613,7 +613,7 @@ bool fn_80053254(ColliEntry* entry, const Sphere& sphere, const ColliTriangle& t
 bool fn_8005339C(ColliEntry* entry, const Sphere& sphere, const ColliTriangle& triangle, const Matrix3x4& matrix,
                  float scale) {
     if (entry != 0) {
-        entry->mUnk00 = 0;
+        entry->mHitType = 0;
     }
     float sphereRadius = sphere.mRadius;
     // Not used, but the game aligns the stack frame to 64 here. Only a local with this alignment and with Vector3 members
@@ -645,7 +645,7 @@ bool fn_8005339C(ColliEntry* entry, const Sphere& sphere, const ColliTriangle& t
     vertex2.Transform(matrix);
     if (fn_80052760(entry, sphere.mCenter, vertex0, vertex1, vertex2, normal, sphereRadius, distance)) {
         if (entry != 0) {
-            entry->mUnk28 = normal;
+            entry->mNormal = normal;
         }
         return true;
     }
@@ -663,18 +663,18 @@ inline Vector3 GetSphereSurface(const Vector3& foot, const Vector3& direction, c
 
 int fn_8005361C(ColliEntry* entry, const ColliSegment& segment, const Sphere& sphere) {
     if (entry != 0) {
-        entry->mUnk00 = 0;
+        entry->mHitType = 0;
     }
     float radius = sphere.mRadius;
     if ((sphere.mCenter - segment.mStart).GetSquareLength() <= radius * radius) {
         if (entry != 0) {
-            entry->mUnk00 = 1;
+            entry->mHitType = 1;
             Vector3 start = segment.mStart;
             if (segment.mStart == sphere.mCenter) {
                 start = segment.mStart + (segment.mStart - segment.mEnd);
             }
-            entry->mUnk1C = (start - sphere.mCenter).GetNormalize();
-            entry->mPosition = entry->mUnk04 = sphere.mCenter + entry->mUnk1C * radius;
+            entry->mContactNormal = (start - sphere.mCenter).GetNormalize();
+            entry->mPosition = entry->mContact = sphere.mCenter + entry->mContactNormal * radius;
         }
         return 1;
     }
@@ -700,11 +700,11 @@ int fn_8005361C(ColliEntry* entry, const ColliSegment& segment, const Sphere& sp
         }
     }
     if (entry != 0) {
-        entry->mUnk00 = 1;
+        entry->mHitType = 1;
         Vector3 foot = sphere.mCenter - diff;
         Vector3 hit = GetSphereSurface(foot, back, sphere.mCenter, radius);
-        entry->mUnk1C = (hit - sphere.mCenter).GetNormalize();
-        entry->mUnk04 = hit;
+        entry->mContactNormal = (hit - sphere.mCenter).GetNormalize();
+        entry->mContact = hit;
         entry->mPosition = hit;
     }
     return 1;
@@ -716,20 +716,20 @@ int fn_80053BD0(ColliEntry* entry, const ColliSegment& segment, const ColliCapsu
         return fn_8005361C(entry, segment, *(const Sphere*)&capsule.mEnd);
     }
     if (entry != 0) {
-        entry->mUnk00 = 0;
+        entry->mHitType = 0;
     }
     float radius = capsule.mRadius;
     Vector3 nearest;
     float distance = GetSquareDistance(segment.mStart, capsule, &nearest);
     if (distance < radius * radius) {
         if (entry != 0) {
-            entry->mUnk00 = 1;
+            entry->mHitType = 1;
             if (distance < 1e-7f) {
-                entry->mUnk1C.Set(0.0f, 0.0f, 1.0f);
+                entry->mContactNormal.Set(0.0f, 0.0f, 1.0f);
             } else {
-                entry->mUnk1C = (segment.mStart - nearest).GetNormalize();
+                entry->mContactNormal = (segment.mStart - nearest).GetNormalize();
             }
-            entry->mPosition = entry->mUnk04 = segment.mStart;
+            entry->mPosition = entry->mContact = segment.mStart;
         }
         return 1;
     }
@@ -739,7 +739,7 @@ int fn_80053BD0(ColliEntry* entry, const ColliSegment& segment, const ColliCapsu
         return 0;
     }
     if (entry != 0) {
-        entry->mUnk00 = 1;
+        entry->mHitType = 1;
         ColliRay ray;
         ColliRay capsuleRay;
         ray.mDirection = (segment.mEnd - segment.mStart).GetNormalize();
@@ -747,9 +747,9 @@ int fn_80053BD0(ColliEntry* entry, const ColliSegment& segment, const ColliCapsu
         ray.mOrigin = segment.mStart;
         capsuleRay.mOrigin = capsule.mStart;
         if (fn_80051684(segmentNearest, segment, ray, capsule, capsuleRay, radius) != -1) {
-            entry->mUnk04 = segmentNearest.mStart;
+            entry->mContact = segmentNearest.mStart;
             entry->mPosition = segmentNearest.mStart;
-            entry->mUnk1C = (segmentNearest.mStart - segmentNearest.mEnd).GetNormalize();
+            entry->mContactNormal = (segmentNearest.mStart - segmentNearest.mEnd).GetNormalize();
             return 1;
         }
         Sphere end;
@@ -781,7 +781,7 @@ int fn_80053BD0(ColliEntry* entry, const ColliSegment& segment, const ColliCapsu
 
 bool fn_80054038(ColliEntry* entry, const ColliSegment& segment, const ColliTriangle& triangle) {
     if (entry != 0) {
-        entry->mUnk00 = 0;
+        entry->mHitType = 0;
     }
     const Vector3& normal = triangle.mNormal;
     const Vector3& end = segment.mEnd;
@@ -829,10 +829,10 @@ bool fn_80054038(ColliEntry* entry, const ColliSegment& segment, const ColliTria
         return false;
     }
     if (entry != 0) {
-        entry->mUnk00 = 1;
-        entry->mPosition = entry->mUnk04 = hit;
-        entry->mUnk1C = normal;
-        entry->mUnk28 = triangle.mNormal;
+        entry->mHitType = 1;
+        entry->mPosition = entry->mContact = hit;
+        entry->mContactNormal = normal;
+        entry->mNormal = triangle.mNormal;
     }
     return true;
 }
@@ -875,7 +875,7 @@ inline float IntersectAxisPlane(const ColliRay& ray, int axis, float pos, float 
 
 bool fn_8005454C(ColliEntry* entry, const ColliSegment& segment, const ColliBoxBound& box) {
     if (entry != 0) {
-        entry->mUnk00 = 0;
+        entry->mHitType = 0;
     }
     Matrix3x4 inv = GetInverse(box.mMatrix);
     ColliSegment local;
@@ -899,9 +899,9 @@ bool fn_8005454C(ColliEntry* entry, const ColliSegment& segment, const ColliBoxB
             if (entry != 0) {
                 hit.Transform(box.mMatrix);
                 Vector3 normal = box.mMatrix * Vector3(-1.0f, 0.0f, 0.0f);
-                entry->mUnk00 = 1;
-                entry->mUnk1C = normal;
-                entry->mUnk04 = hit;
+                entry->mHitType = 1;
+                entry->mContactNormal = normal;
+                entry->mContact = hit;
                 entry->mPosition = hit;
             }
             return true;
@@ -913,9 +913,9 @@ bool fn_8005454C(ColliEntry* entry, const ColliSegment& segment, const ColliBoxB
             if (entry != 0) {
                 hit.Transform(box.mMatrix);
                 Vector3 normal = box.mMatrix * Vector3(1.0f, 0.0f, 0.0f);
-                entry->mUnk00 = 1;
-                entry->mUnk1C = normal;
-                entry->mUnk04 = hit;
+                entry->mHitType = 1;
+                entry->mContactNormal = normal;
+                entry->mContact = hit;
                 entry->mPosition = hit;
             }
             return true;
@@ -927,9 +927,9 @@ bool fn_8005454C(ColliEntry* entry, const ColliSegment& segment, const ColliBoxB
             if (entry != 0) {
                 hit.Transform(box.mMatrix);
                 Vector3 normal = box.mMatrix * Vector3(0.0f, -1.0f, 0.0f);
-                entry->mUnk00 = 1;
-                entry->mUnk1C = normal;
-                entry->mUnk04 = hit;
+                entry->mHitType = 1;
+                entry->mContactNormal = normal;
+                entry->mContact = hit;
                 entry->mPosition = hit;
             }
             return true;
@@ -941,9 +941,9 @@ bool fn_8005454C(ColliEntry* entry, const ColliSegment& segment, const ColliBoxB
             if (entry != 0) {
                 hit.Transform(box.mMatrix);
                 Vector3 normal = box.mMatrix * Vector3(0.0f, 1.0f, 0.0f);
-                entry->mUnk00 = 1;
-                entry->mUnk1C = normal;
-                entry->mUnk04 = hit;
+                entry->mHitType = 1;
+                entry->mContactNormal = normal;
+                entry->mContact = hit;
                 entry->mPosition = hit;
             }
             return true;
@@ -955,9 +955,9 @@ bool fn_8005454C(ColliEntry* entry, const ColliSegment& segment, const ColliBoxB
             if (entry != 0) {
                 hit.Transform(box.mMatrix);
                 Vector3 normal = box.mMatrix * Vector3(0.0f, 0.0f, -1.0f);
-                entry->mUnk00 = 1;
-                entry->mUnk1C = normal;
-                entry->mUnk04 = hit;
+                entry->mHitType = 1;
+                entry->mContactNormal = normal;
+                entry->mContact = hit;
                 entry->mPosition = hit;
             }
             return true;
@@ -969,9 +969,9 @@ bool fn_8005454C(ColliEntry* entry, const ColliSegment& segment, const ColliBoxB
             if (entry != 0) {
                 hit.Transform(box.mMatrix);
                 Vector3 normal = box.mMatrix * Vector3(0.0f, 0.0f, 1.0f);
-                entry->mUnk00 = 1;
-                entry->mUnk1C = normal;
-                entry->mUnk04 = hit;
+                entry->mHitType = 1;
+                entry->mContactNormal = normal;
+                entry->mContact = hit;
                 entry->mPosition = hit;
             }
             return true;
@@ -982,7 +982,7 @@ bool fn_8005454C(ColliEntry* entry, const ColliSegment& segment, const ColliBoxB
 
 int fn_800551BC(ColliEntry* entry, const ColliCapsuleShape& capsule, const Sphere& sphere) {
     if (entry != 0) {
-        entry->mUnk00 = 0;
+        entry->mHitType = 0;
     }
     float sphereRadius = sphere.mRadius;
     float capsuleRadius = capsule.mRadius;
@@ -990,13 +990,13 @@ int fn_800551BC(ColliEntry* entry, const ColliCapsuleShape& capsule, const Spher
     Vector3 start = capsule.mStart;
     if ((sphere.mCenter - start).GetSquareLength() <= radius * radius) {
         if (entry != 0) {
-            entry->mUnk00 = 1;
+            entry->mHitType = 1;
             if (start == sphere.mCenter) {
                 start += start - capsule.mEnd;
             }
-            entry->mUnk1C = (start - sphere.mCenter).GetNormalize();
-            entry->mUnk04 = sphere.mCenter + entry->mUnk1C * sphereRadius;
-            entry->mPosition = sphere.mCenter + entry->mUnk1C * radius;
+            entry->mContactNormal = (start - sphere.mCenter).GetNormalize();
+            entry->mContact = sphere.mCenter + entry->mContactNormal * sphereRadius;
+            entry->mPosition = sphere.mCenter + entry->mContactNormal * radius;
         }
         return 1;
     }
@@ -1022,21 +1022,21 @@ int fn_800551BC(ColliEntry* entry, const ColliCapsuleShape& capsule, const Spher
         }
     }
     if (entry != 0) {
-        entry->mUnk00 = 1;
+        entry->mHitType = 1;
         Vector3 foot = sphere.mCenter - diff;
         Vector3 hit = GetSphereSurface(foot, back, sphere.mCenter, radius);
         Vector3 normal = (hit - sphere.mCenter).GetNormalize();
         Vector3 contact = hit - normal * -capsuleRadius;
-        entry->mUnk04 = contact;
+        entry->mContact = contact;
         entry->mPosition = hit;
-        entry->mUnk1C = normal;
+        entry->mContactNormal = normal;
     }
     return 1;
 }
 
 bool fn_80055810(ColliEntry* entry, const ColliCapsuleShape& a, const ColliCapsuleShape& b) {
     if (entry != 0) {
-        entry->mUnk00 = 0;
+        entry->mHitType = 0;
     }
     float radius = a.mRadius + b.mRadius;
     ColliSegment lineNearest;
@@ -1044,13 +1044,13 @@ bool fn_80055810(ColliEntry* entry, const ColliCapsuleShape& a, const ColliCapsu
         return false;
     }
     if (entry != 0) {
-        entry->mUnk00 = 1;
+        entry->mHitType = 1;
         Vector3 nearest;
         if (GetSquareDistance(a.mStart, b, &nearest) <= radius * radius) {
-            entry->mUnk00 = 1;
-            entry->mUnk1C = (a.mStart - nearest).GetNormalize();
-            entry->mUnk04 = nearest + entry->mUnk1C * b.mRadius;
-            entry->mPosition = nearest + entry->mUnk1C * radius;
+            entry->mHitType = 1;
+            entry->mContactNormal = (a.mStart - nearest).GetNormalize();
+            entry->mContact = nearest + entry->mContactNormal * b.mRadius;
+            entry->mPosition = nearest + entry->mContactNormal * radius;
             return true;
         }
         ColliRay rayA;
@@ -1061,10 +1061,10 @@ bool fn_80055810(ColliEntry* entry, const ColliCapsuleShape& a, const ColliCapsu
         rayB.mOrigin = lineNearest.mEnd;
         ColliSegment hit;
         if (fn_80051684(hit, a, rayA, b, rayB, radius) != -1) {
-            entry->mUnk00 = 1;
+            entry->mHitType = 1;
             entry->mPosition = hit.mStart;
-            entry->mUnk1C = (hit.mStart - hit.mEnd).GetNormalize();
-            entry->mUnk04 = hit.mEnd + entry->mUnk1C * b.mRadius;
+            entry->mContactNormal = (hit.mStart - hit.mEnd).GetNormalize();
+            entry->mContact = hit.mEnd + entry->mContactNormal * b.mRadius;
             return true;
         }
         Sphere end;
@@ -1130,10 +1130,10 @@ int fn_80055C40(ColliEntry* entry, const Vector3& start, const Vector3& end, con
             }
             if (side < 0) {
                 if (entry != 0) {
-                    entry->mUnk00 = 1;
-                    entry->mUnk04 = pos - normal * radius;
+                    entry->mHitType = 1;
+                    entry->mContact = pos - normal * radius;
                     entry->mPosition = pos;
-                    entry->mUnk1C = normal;
+                    entry->mContactNormal = normal;
                 }
                 return 1;
             }
@@ -1204,9 +1204,9 @@ int fn_80055C40(ColliEntry* entry, const Vector3& start, const Vector3& end, con
     if (bestIndex >= 0) {
         if (entry != 0) {
             entry->mPosition = bestHit.mStart;
-            entry->mUnk04 = bestHit.mEnd;
-            entry->mUnk00 = 2;
-            entry->mUnk1C = (entry->mPosition - entry->mUnk04).GetNormalize();
+            entry->mContact = bestHit.mEnd;
+            entry->mHitType = 2;
+            entry->mContactNormal = (entry->mPosition - entry->mContact).GetNormalize();
         }
         return 1;
     }
@@ -1241,10 +1241,10 @@ int fn_80055C40(ColliEntry* entry, const Vector3& start, const Vector3& end, con
             break;
         }
         if (entry != 0) {
-            entry->mUnk00 = 3;
+            entry->mHitType = 3;
             Vector3 hit = GetSphereSurface(cornerNearest[minI][minJ], backDir, vertex, radius);
-            entry->mUnk1C = (hit - vertex).GetNormalize();
-            entry->mUnk04 = vertex;
+            entry->mContactNormal = (hit - vertex).GetNormalize();
+            entry->mContact = vertex;
             entry->mPosition = hit;
         }
         return 1;
@@ -1254,7 +1254,7 @@ int fn_80055C40(ColliEntry* entry, const Vector3& start, const Vector3& end, con
 
 bool fn_8005691C(ColliEntry* entry, const ColliCapsuleShape& capsule, const ColliTriangle& triangle) {
     if (entry != 0) {
-        entry->mUnk00 = 0;
+        entry->mHitType = 0;
     }
     float capsuleRadius = capsule.mRadius;
     float triangleRadius = triangle.mRadius;
@@ -1272,7 +1272,7 @@ bool fn_8005691C(ColliEntry* entry, const ColliCapsuleShape& capsule, const Coll
     if (fn_80055C40(entry, capsule.mStart, end, move, direction, triangle.mVertex0, triangle.mVertex1,
                     triangle.mVertex2, triangle.mNormal, center, capsuleRadius)) {
         if (entry != 0) {
-            entry->mUnk28 = triangle.mNormal;
+            entry->mNormal = triangle.mNormal;
         }
         return true;
     }
@@ -1283,7 +1283,7 @@ bool fn_8005691C(ColliEntry* entry, const ColliCapsuleShape& capsule, const Coll
 bool fn_80056AE8(ColliEntry* entry, const ColliCapsuleShape& capsule, const ColliTriangle& triangle,
                  const Matrix3x4& matrix, float scale) {
     if (entry != 0) {
-        entry->mUnk00 = 0;
+        entry->mHitType = 0;
     }
     float capsuleRadius = capsule.mRadius;
     const Vector3& end = capsule.mEnd;
@@ -1310,7 +1310,7 @@ bool fn_80056AE8(ColliEntry* entry, const ColliCapsuleShape& capsule, const Coll
     if (fn_80055C40(entry, capsule.mStart, end, move, direction, vertex0, vertex1, vertex2, normal, center,
                     capsuleRadius)) {
         if (entry != 0) {
-            entry->mUnk28 = normal;
+            entry->mNormal = normal;
         }
         return true;
     }

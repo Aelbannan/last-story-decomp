@@ -39,7 +39,7 @@ void LoadCore::AddRef() {
 void LoadCore::Release() {
     mRefCount--;
     if (mRefCount == 0) {
-        atn::Loader::sInstance->mUnk3EDC = 1;
+        atn::Loader::sInstance->mCoreReleased = 1;
     }
 }
 

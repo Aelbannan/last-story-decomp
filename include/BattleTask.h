@@ -42,15 +42,17 @@ struct SP;
 }  // namespace db
 
 // One entry for each character that BattleTask::Attack hits, sizeof 8.
+// Member names without a source in their comment are descriptive.
 class AttackResult {
 public:
     CharaTask* mChara;    // +0x00, 0x800F8C6C stores the attacker
-    unsigned int mUnk04;  // +0x04, AttackInfo::mUnk94
+    unsigned int mFlags;  // +0x04, AttackInfo::mUnk94
 };
 
 // sizeof 0x3E3B0 (0x800F13BC), vtable 0x80779DA0, constructor 0x800F1430. The layout follows the constructor and the
 // destructor; ranges that neither they nor the users touch are marked unknown. LastWorld_tools.rso names the nested
 // types BetoModel, HateStruct, HateLine, HateLineEff, BattlePower, AttackLog and SITUATION_TYPE, but not their members.
+// Member names without a source in their comment are descriptive.
 class BattleTask : public atn::Task {
 public:
     enum { CHARA_MAX = 72, BULLET_MAX = 256, HOMING_BULLET_MAX = 32 };
@@ -71,7 +73,7 @@ public:
         void fn_8010D854(atn::Matrix3x4* matrix, const atn::NodeChunk& node,
                          const atn::ModelNodeCallbackContext& context);  // 0x8010D854, weak
 
-        int mUnk000;            // +0x000, is the model in use
+        int mUsed;              // +0x000, is the model in use
         atn::ModelBase mModel;  // +0x004
         CharaTask* mChara;        // +0x218, character that uses the model (0x80107274)
     };
@@ -85,9 +87,9 @@ public:
         void Clear() {
             mChara = 0;
             mUnk92D = false;
-            mUnk248 = 1.0f;
-            mUnk92E = false;
-            mUnk92F = false;
+            mHatedRate = 1.0f;
+            mIsStolen = false;
+            mNeedReset = false;
             Reset();
         }
         int GetCharaIndex(const CharaTask* chara);  // 0x80108378, name descriptive: number of the character in the BattleTask, -1 if there is none
@@ -96,81 +98,81 @@ public:
         int fn_801083D8(int index) const;         // hate of that character with the modifiers applied
 
         BattleCharaTask* mChara;       // +0x000
-        CharaTask* mUnk004;            // +0x004, the nearest character of the other side (0x800F3EF4)
+        CharaTask* mNearest;           // +0x004, the nearest character of the other side (0x800F3EF4)
         int mHate[CHARA_MAX];          // +0x008, by index in mHate of BattleTask (0x801028E4)
-        float mUnk128[CHARA_MAX];      // +0x128, 1
-        float mUnk248;                 // +0x248, 1
-        float mUnk24C[CHARA_MAX];      // +0x24C
-        int mUnk36C[CHARA_MAX];        // +0x36C
-        int mUnk48C[CHARA_MAX];        // +0x48C
-        int mUnk5AC[CHARA_MAX];        // +0x5AC
-        int mUnk6CC;                   // +0x6CC, random, 0 to 70
-        short* mUnk6D0;                // +0x6D0, mUnk6D8 elements, 0
-        short* mUnk6D4;                // +0x6D4, mUnk6D8 elements, -1
-        int mUnk6D8;                   // +0x6D8, 5 in the story, 10 in multiplayer
+        float mHateRate[CHARA_MAX];    // +0x128, 1
+        float mHatedRate;              // +0x248, 1
+        float mDistance[CHARA_MAX];    // +0x24C
+        int mAttractHate[CHARA_MAX];   // +0x36C
+        int mSkillHate[CHARA_MAX];     // +0x48C
+        int mSkillHateTime[CHARA_MAX];  // +0x5AC
+        int mHateRand;                 // +0x6CC, random, 0 to 70
+        short* mDamageHate;            // +0x6D0, mDamageHateNum elements, 0
+        short* mDamageHateIndex;       // +0x6D4, mDamageHateNum elements, -1
+        int mDamageHateNum;            // +0x6D8, 5 in the story, 10 in multiplayer
         int mTimer;                    // +0x6DC
-        int mUnk6E0;                   // +0x6E0
-        float mUnk6E4[CHARA_MAX];      // +0x6E4
-        int mUnk804;                   // +0x804
-        int mUnk808;                   // +0x808
-        int mUnk80C[CHARA_MAX];        // +0x80C
-        unsigned char mUnk92C;         // +0x92C, unknown
+        int mIgnoreLongTime;           // +0x6E0
+        float mIgnoreLongRate[CHARA_MAX];  // +0x6E4
+        int mKyoroTime;                // +0x804
+        int mNoTargetTime;             // +0x808
+        int mBonusHate[CHARA_MAX];     // +0x80C
+        unsigned char mKyoroDone;      // +0x92C, set once the look around was tried, cleared while bit 0x80 of the player is 0
         bool mUnk92D;                  // +0x92D
-        bool mUnk92E;                  // +0x92E
-        bool mUnk92F;                  // +0x92F
-        unsigned int mUnk930;          // +0x930
+        bool mIsStolen;                // +0x92E
+        bool mNeedReset;               // +0x92F
+        unsigned int mAttractHateTime;  // +0x930
     };
 
     // sizeof 0x78.
     struct HateLine {
-        HateLine() : mUnk70(0), mUnk74(0), mUnk76(0) {}
+        HateLine() : mGrowTime(0), mType(0), mFlags(0) {}
 
         // Inlined in 0x801055A8; the name is descriptive.
         void Clear() {
-            if ((mUnk76 & 1) == 1) {
-                mUnk76 |= 2;
+            if ((mFlags & 1) == 1) {
+                mFlags |= 2;
             } else {
-                mUnk76 &= ~2;
+                mFlags &= ~2;
             }
-            mUnk76 &= ~1;
+            mFlags &= ~1;
         }
         // Inlined in 0x80103FD4; the name is descriptive.
         void Reset() {
-            bool shown = (mUnk76 & 1) != 0;
-            mUnk70 = 0;
-            mUnk76 = 0;
-            mUnk74 = 0;
+            bool shown = (mFlags & 1) != 0;
+            mGrowTime = 0;
+            mFlags = 0;
+            mType = 0;
             if (shown) {
-                mUnk76 |= 1;
+                mFlags |= 1;
             }
         }
 
-        atn::Matrix3x4 mUnk00;   // +0x00, matrix of the effect mUnk00 of HateLineEff
-        atn::Matrix3x4 mUnk30;   // +0x30, matrix of the effect mUnk0C of HateLineEff
-        atn::Vector3 mUnk60;     // +0x60, last end of the line
-        float mUnk6C;            // +0x6C, last length of the line
-        int mUnk70;              // +0x70, frames until the line is complete, starts at 12
-        unsigned short mUnk74;   // +0x74, kind of the line (0x800F72F4), 1 and 3 use mUnk389A8
-        unsigned short mUnk76;   // +0x76, 1: shown in this frame, 2: shown in the frame before
+        atn::Matrix3x4 mLineMatrix;  // +0x00, matrix of the effect mLineEff of HateLineEff
+        atn::Matrix3x4 mTipMatrix;  // +0x30, matrix of the effect mTipEff of HateLineEff
+        atn::Vector3 mLastEnd;   // +0x60, last end of the line
+        float mLastLength;       // +0x6C, last length of the line
+        int mGrowTime;           // +0x70, frames until the line is complete, starts at 12
+        unsigned short mType;    // +0x74, kind of the line (0x800F72F4), 1 and 3 use mAttractHateLineEff
+        unsigned short mFlags;   // +0x76, 1: shown in this frame, 2: shown in the frame before
     };
 
     // sizeof 0x18.
     struct HateLineEff {
         // Inlined in 0x800F39A4 and 0x800F3B4C; the names are descriptive.
         void LoadRequest(const char* a, const char* b) {
-            mUnk00.LoadRequest(a);
-            mUnk0C.LoadRequest(b);
+            mLineEff.LoadRequest(a);
+            mTipEff.LoadRequest(b);
         }
         bool IsLoading() {
             bool result = false;
-            if (mUnk00.IsLoading() || mUnk0C.IsLoading()) {
+            if (mLineEff.IsLoading() || mTipEff.IsLoading()) {
                 result = true;
             }
             return result;
         }
 
-        atn::EffFile mUnk00;  // +0x00, ef_*a
-        atn::EffFile mUnk0C;  // +0x0C, ef_*b
+        atn::EffFile mLineEff;  // +0x00, ef_*a
+        atn::EffFile mTipEff;  // +0x0C, ef_*b
     };
 
     // Remaining strength of both sides (0x8010ACCC), sizeof 0x14. The names of the members are descriptive.
@@ -196,22 +198,22 @@ public:
     // sizeof 0x28.
     struct AttackLog {
         AttackLog()
-            : mType(2), mSkill(0), mPosition(0.0f, 0.0f, 0.0f), mRotation(0.0f, 0.0f, 0.0f), mUnk20(0.0f), mUnk24(0) {}
+            : mType(2), mSkill(0), mPosition(0.0f, 0.0f, 0.0f), mRotation(0.0f, 0.0f, 0.0f), mRadius(0.0f), mFrame(0) {}
 
         int mType;                // +0x00, the enum TYPE of the RSO; 1 an explosion
         const db::Skill* mSkill;  // +0x04
         atn::Vector3 mPosition;   // +0x08
         atn::Vector3 mRotation;   // +0x14
-        float mUnk20;             // +0x20, reach of the skill (0x800FAB80)
-        int mUnk24;               // +0x24
+        float mRadius;            // +0x20, reach of the skill (0x800FAB80)
+        int mFrame;               // +0x24
     };
 
     // sizeof 8.
     struct UnkCBB0 {
-        UnkCBB0() : mUnk00(0.0f), mUnk04(0) {}
+        UnkCBB0() : mUnk00(0.0f), mTimer(0) {}
 
         float mUnk00;  // +0x00
-        int mUnk04;    // +0x04
+        int mTimer;    // +0x04
     };
 
     // Values of one character towards all others, sizeof 0x120.
@@ -237,8 +239,8 @@ public:
         bool IsEnemy() const;
 
         CharaTask* mChara;  // +0x00
-        int mUnk04;         // +0x04, frames until the sign ends
-        int mUnk08;         // +0x08, is the second effect started
+        int mTimer;         // +0x04, frames until the sign ends
+        int mLoopStarted;   // +0x08, is the second effect started
     };
 
     BattleTask(atn::Task* parent);  // 0x800F1430
@@ -250,12 +252,12 @@ public:
     static BattleTask* SetTask(atn::Task* parent);  // 0x800F13BC, creates and returns instance_
 
     // Inlined in 0x803DBD44, descriptive.
-    int GetUnk3E2F0() const { return mUnk3E2F0; }
-    atn::Task* GetUnk3E2E0() const { return mUnk3E2E0; }
-    atn::ColliBase* GetUnk3E2E8() { return mUnk3E2E8; }
+    int GetUnk3E2F0() const { return mReticleOnEnemy; }
+    atn::Task* GetUnk3E2E0() const { return mReticleChara; }
+    atn::ColliBase* GetUnk3E2E8() { return mReticleColli; }
     static BattleTask* Order() { return instance_; }  // 0x8013A194, name in LastWorld_tools.rso, assigned by elimination
 
-    void fn_8013A19C(int a) { mUnk3E39C = a; }  // weak function in the game, name unknown
+    void fn_8013A19C(int a) { mDisableSP = a; }  // weak function in the game, name unknown
     int GetHitId();  // 0x800F8548
     // Fires SkillBase::Effect::mBulletNum bullets, homing ones if homing is set. Returns 0 only without a skill.
     int Throw(CharaTask* owner, const db::Skill* skill, const atn::Vector3& position, const atn::Vector3& direction, const HomingParam* homing, unsigned int flags, int arg7, float arg8, float arg9);  // 0x800F8574
@@ -386,8 +388,8 @@ public:
     void ClearCharaData();  // inlined, the name is descriptive
     // Adds a character that can be aimed at. Inlined three times in 0x800F3EF4, the name is descriptive.
     void AddTarget(CharaTask* chara) {
-        if (!mUnk48.full()) {
-            mUnk48.push_back(chara);
+        if (!mTargets.full()) {
+            mTargets.push_back(chara);
         }
     }
     void fn_800F3D28();  // 0x800F3D28
@@ -467,22 +469,22 @@ public:
     HomingBullet& GetHomingBullet(int index) { return mHomingBullet[index]; }
 
     // Public: 0x803748E0 (GameTask), 0x80108424 (HateStruct) and other classes use the members directly.
-    atn::static_vector<CharaTask*, 64> mUnk48;              // +0x00048, the characters that can be aimed at
+    atn::static_vector<CharaTask*, 64> mTargets;            // +0x00048, the characters that can be aimed at
     int mHitId;                                            // +0x0014C, last number given out by GetHitId
     Bullet mBullet[BULLET_MAX];                            // +0x00150
     HomingBullet mHomingBullet[HOMING_BULLET_MAX];         // +0x0A150
     BetoModel mBetoModel[8];                               // +0x0BA50
-    atn::D2A_Task* mUnkCB30;                               // +0x0CB30
-    int mUnkCB34;                                          // +0x0CB34
-    atn::Vector2 mUnkCB38;                                 // +0x0CB38, stick of the frame before
-    atn::Vector2 mUnkCB40;                                 // +0x0CB40, the one before that
-    atn::Vector2 mUnkCB48;                                 // +0x0CB48, follows mUnkCB50
-    atn::Vector2 mUnkCB50;                                 // +0x0CB50
-    int mUnkCB58;                                          // +0x0CB58
-    float mUnkCB5C;                                        // +0x0CB5C
-    atn::D2A_Task* mUnkCB60;                               // +0x0CB60
-    atn::Vector3 mUnkCB64;                                 // +0x0CB64, 0, 0, 1
-    atn::Vector3 mUnkCB70;                                 // +0x0CB70, 0, 0, 1
+    atn::D2A_Task* mReticleTask;                           // +0x0CB30
+    int mReticleShown;                                     // +0x0CB34
+    atn::Vector2 mReticleStick;                            // +0x0CB38, stick of the frame before
+    atn::Vector2 mReticlePrevStick;                        // +0x0CB40, the one before that
+    atn::Vector2 mReticleCenter;                           // +0x0CB48, follows mReticleCenterGoal
+    atn::Vector2 mReticleCenterGoal;                       // +0x0CB50
+    int mArrowShown;                                       // +0x0CB58
+    float mArrowAlpha;                                     // +0x0CB5C
+    atn::D2A_Task* mReticleArrowTask;                      // +0x0CB60
+    atn::Vector3 mArrowDirection;                          // +0x0CB64, 0, 0, 1
+    atn::Vector3 mArrowGoalDirection;                      // +0x0CB70, 0, 0, 1
     atn::Texture mIconDamage;                    // +0x0CB7C, icon_damage.texture
     atn::static_vector<UnkCBB0, 8> mUnkCBAC;               // +0x0CBAC
     HateStruct mHate[CHARA_MAX];                           // +0x0CBF0
@@ -491,31 +493,31 @@ public:
     int mUnk363B4;                                         // +0x363B4
     int mUnk363B8;                                         // +0x363B8
     int mHateAttRange;                                     // +0x363BC, 40; 20 to 300 or 9999
-    atn::EfpFile mUnk363C0;                                // +0x363C0, ef_sp004a2
-    atn::EfpFile mUnk363CC;                                // +0x363CC, ef_sp004d2
-    atn::EfpFile mUnk363D8;                                // +0x363D8, ef_sp019a
-    atn::EfpFile mUnk363E4;                                // +0x363E4, ef_sp019b
-    atn::EffFile mUnk363F0[3][7];                          // +0x363F0, by type and size of the hit (0x80101434)
-    atn::EfpFile mUnk364EC;                                // +0x364EC, ef_cm007
-    atn::EfpFile mUnk364F8[3];                             // +0x364F8
-    atn::EffFile mUnk3651C[5];                             // +0x3651C
-    atn::EffFile mUnk36558[5];                             // +0x36558
-    atn::EffFile mUnk36594[3];                             // +0x36594
-    atn::EfpFile mUnk365B8;                                // +0x365B8, ef_sp017h
+    atn::EfpFile mChargeEfp;                               // +0x363C0, ef_sp004a2
+    atn::EfpFile mChargeFullEfp;                           // +0x363CC, ef_sp004d2
+    atn::EfpFile mChantStartEfp;                           // +0x363D8, ef_sp019a
+    atn::EfpFile mChantEfp;                                // +0x363E4, ef_sp019b
+    atn::EffFile mHitEff[3][7];                            // +0x363F0, by type and size of the hit (0x80101434)
+    atn::EfpFile mVanishEfp;                               // +0x364EC, ef_cm007
+    atn::EfpFile mSplashEfp[3];                            // +0x364F8
+    atn::EffFile mWeaponHitEff[5];                         // +0x3651C
+    atn::EffFile mCriticalHitEff[5];                       // +0x36558
+    atn::EffFile mConditionEndEff[3];                      // +0x36594
+    atn::EfpFile mConditionEndEfp;                         // +0x365B8, ef_sp017h
     atn::EfpFile mUnk365C4;                                // +0x365C4, ef_bs072h
-    atn::EfpFile mUnk365D0;                                // +0x365D0
+    atn::EfpFile mArmsUsedUpEfp;                           // +0x365D0
     atn::EfpFile mUnk365DC;                                // +0x365DC, ef_cm008
-    atn::EfpFile mUnk365E8[7];                             // +0x365E8
-    atn::EfpFile mUnk3663C[31];                            // +0x3663C
+    atn::EfpFile mAttackMotionEfp[7];                      // +0x365E8
+    atn::EfpFile mProtectorEfp[31];                        // +0x3663C
     int mDrawHateArrow;                                    // +0x367B0, 2; GameTask +0x5618 or +0x561C (0x803748E0)
     int mDrawHateNumber;                                   // +0x367B4
     boost::array<HateLine, CHARA_MAX> mHateLine;          // +0x367B8
-    HateLineEff mUnk38978;                                 // +0x38978, 01a and 01b
-    HateLineEff mUnk38990;                                 // +0x38990, 03a and 03b
-    HateLineEff mUnk389A8;                                 // +0x389A8, 07a and 07b
+    HateLineEff mHateLineEff;                              // +0x38978, 01a and 01b
+    HateLineEff mHateLineAttackEff;                        // +0x38990, 03a and 03b
+    HateLineEff mAttractHateLineEff;                       // +0x389A8, 07a and 07b
     int mUnk389C0;                                         // +0x389C0, 1
     atn::Texture mHateMove;                      // +0x389C4, hatemove.texture
-    atn::EffFile mUnk389F4;                                // +0x389F4, ef_ui001; also the key of its effect (0x8010743C)
+    atn::EffFile mAimEff;                                  // +0x389F4, ef_ui001; also the key of its effect (0x8010743C)
     int mUnk38A00;                                         // +0x38A00
     float mMorale;                                         // +0x38A04, 0 to mMoraleMax
     int mMoraleDebugMode;                                  // +0x38A08
@@ -540,32 +542,32 @@ public:
     float mTensionBoss;                                    // +0x38A54, 0.005
     atn::MindowsScopePtr mMindows;                         // +0x38A58, folder "Battle"
     AttackInfo mAttackInfo;                                // +0x38A5C
-    atn::EfpFile mUnk38AF4;                                // +0x38AF4, ef_sp002a
-    atn::EfpFile mUnk38B00;                                // +0x38B00, ef_bu044a
-    atn::EfpFile mUnk38B0C[3];                             // +0x38B0C, ef_sp010a, ef_sp011a, ef_sp012a
-    atn::EfpFile mUnk38B30;                                // +0x38B30, ef_bu044d
-    atn::EfpFile mUnk38B3C;                                // +0x38B3C, ef_sp002d
-    atn::EfpFile mUnk38B48;                                // +0x38B48, ef_bu044b
-    atn::EfpFile mUnk38B54;                                // +0x38B54, ef_sp002e
-    atn::EfpFile mUnk38B60;                                // +0x38B60, ef_bu044e
-    atn::EfpFile mUnk38B6C[3];                             // +0x38B6C, ef_sp017a, b, c
-    atn::EfpFile mUnk38B90[3];                             // +0x38B90, ef_sp017a, b, c
-    atn::EfpFile mUnk38BB4;                                // +0x38BB4, ef_sc003_01a
-    atn::EfpFile mUnk38BC0;                                // +0x38BC0, ef_sc004a
-    atn::EfpFile mUnk38BCC;                                // +0x38BCC, ef_sc004a
-    atn::EfpFile mUnk38BD8;                                // +0x38BD8, ef_sc005a
+    atn::EfpFile mAttractHateChargeEfp;                    // +0x38AF4, ef_sp002a
+    atn::EfpFile mAttractHateChargeEfp2;                   // +0x38B00, ef_bu044a
+    atn::EfpFile mAttractHateStartEfp[3];                  // +0x38B0C, ef_sp010a, ef_sp011a, ef_sp012a
+    atn::EfpFile mAttractHateStartEfp2;                    // +0x38B30, ef_bu044d
+    atn::EfpFile mAttractHateEfp;                          // +0x38B3C, ef_sp002d
+    atn::EfpFile mAttractHateEfp2;                         // +0x38B48, ef_bu044b
+    atn::EfpFile mAttractHateEndEfp;                       // +0x38B54, ef_sp002e
+    atn::EfpFile mAttractHateEndEfp2;                      // +0x38B60, ef_bu044e
+    atn::EfpFile mExplosionLevelEfp[3];                    // +0x38B6C, ef_sp017a, b, c
+    atn::EfpFile mExplosionLevelEfp2[3];                   // +0x38B90, ef_sp017a, b, c
+    atn::EfpFile mParalyzedEfp;                            // +0x38BB4, ef_sc003_01a
+    atn::EfpFile mBetrayEfp;                               // +0x38BC0, ef_sc004a
+    atn::EfpFile mBetrayEfp2;                              // +0x38BCC, ef_sc004a
+    atn::EfpFile mStoneEfp;                                // +0x38BD8, ef_sc005a
     atn::EfpFile mUnk38BE4;                                // +0x38BE4, ef_sc035a
     atn::EfpFile mUnk38BF0;                                // +0x38BF0, ef_sc010a
-    atn::EfpFile mUnk38BFC;                                // +0x38BFC, ef_sc012
+    atn::EfpFile mPiyoEfp;                                 // +0x38BFC, ef_sc012
     atn::EfpFile mUnk38C08;                                // +0x38C08, ef_sc015
     atn::EfpFile mUnk38C14;                                // +0x38C14, ef_sc024
     atn::EfpFile mUnk38C20;                                // +0x38C20, ef_sc030
     atn::EfpFile mUnk38C2C;                                // +0x38C2C, ef_sc031
     atn::EfpFile mUnk38C38;                                // +0x38C38, ef_sc038a
-    atn::EfpFile mUnk38C44;                                // +0x38C44, ef_sc039
-    atn::EfpFile mUnk38C50;                                // +0x38C50, ef_bs007a
-    atn::EfpFile mUnk38C5C;                                // +0x38C5C, ef_uc067
-    atn::EfpFile mUnk38C68;                                // +0x38C68, ef_sc017
+    atn::EfpFile mSleepEfp;                                // +0x38C44, ef_sc039
+    atn::EfpFile mWarpEfp;                                 // +0x38C50, ef_bs007a
+    atn::EfpFile mHateEfp;                                 // +0x38C5C, ef_uc067
+    atn::EfpFile mTensionMaxEfp;                           // +0x38C68, ef_sc017
     int mUnk38C74;                                         // +0x38C74
     float mUnk38C78;                                       // +0x38C78
     float mUnk38C7C;                                       // +0x38C7C
@@ -581,22 +583,22 @@ public:
     atn::static_deque<AttackLog, 32> mAttackLog;           // +0x38CD4
     int mDrawAttackLog;                                    // +0x391DC
     Unk391E0 mUnk391E0[CHARA_MAX];                         // +0x391E0
-    atn::Task* mUnk3E2E0;                                  // +0x3E2E0, owner of mUnk3E2E8, if it is a character
-    atn::Task* mUnk3E2E4;                                  // +0x3E2E4, owner of mUnk3E2E8, if it is a gimmick
-    atn::ColliBase* mUnk3E2E8;                             // +0x3E2E8, compared with a ColliSphere in 0x80459F24
-    int mUnk3E2EC;                                         // +0x3E2EC
-    int mUnk3E2F0;                                         // +0x3E2F0
-    atn::D2A_Task* mUnk3E2F4;                              // +0x3E2F4
-    int mUnk3E2F8;                                         // +0x3E2F8
-    float mUnk3E2FC;                                       // +0x3E2FC, 0.1
-    int mUnk3E300;                                         // +0x3E300, 1 = the effect of 0x8010743C is shown, 2 = ended
-    atn::Color mUnk3E304;                                  // +0x3E304, 1, 1, 1, 0
-    atn::static_vector<Unk3E314, 4> mUnk3E314;             // +0x3E314
-    atn::EfpFile mUnk3E348[2][3];                          // +0x3E348, ef_ui018a, b, c, ef_ui008a, b, c
+    atn::Task* mReticleChara;                              // +0x3E2E0, owner of mReticleColli, if it is a character
+    atn::Task* mReticleGimmick;                            // +0x3E2E4, owner of mReticleColli, if it is a gimmick
+    atn::ColliBase* mReticleColli;                         // +0x3E2E8, compared with a ColliSphere in 0x80459F24
+    int mReticleOnGimmick;                                 // +0x3E2EC
+    int mReticleOnEnemy;                                   // +0x3E2F0
+    atn::D2A_Task* mHpUpTask;                              // +0x3E2F4
+    int mHpUpAmount;                                       // +0x3E2F8
+    float mAimEffAlpha;                                    // +0x3E2FC, 0.1
+    int mAimEffState;                                      // +0x3E300, 1 = the effect of 0x8010743C is shown, 2 = ended
+    atn::Color mAimEffColor;                               // +0x3E304, 1, 1, 1, 0
+    atn::static_vector<Unk3E314, 4> mSurroundMarks;        // +0x3E314
+    atn::EfpFile mSurroundEfp[2][3];                       // +0x3E348, ef_ui018a, b, c, ef_ui008a, b, c
     int mDrawPick;                                         // +0x3E390, "DrawPick"
-    int mUnk3E394;                                         // +0x3E394, the files of 0x800F2C9C are requested
-    CharaTask* mUnk3E398;                                  // +0x3E398
-    int mUnk3E39C;                                         // +0x3E39C
+    int mFilesRequested;                                   // +0x3E394, the files of 0x800F2C9C are requested
+    CharaTask* mSPAttacker;                                // +0x3E398
+    int mDisableSP;                                        // +0x3E39C
     float mReticleBlur;                                    // +0x3E3A0, 4
     float mReticleCenterLerp;                              // +0x3E3A4, 0.1
     float mReticleCenterOfs;                               // +0x3E3A8, 6

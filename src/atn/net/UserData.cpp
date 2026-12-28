@@ -18,7 +18,7 @@ static const char* sKeyNames[] = {"lw_mode", "lw_group", "lw_level", "lw_penalty
 
 int UserData::sFriendIndex;
 
-UserData::UserData() : mUnk1E0(1), mUnk1E4(0), mUnk1E8(0), mUnk1EC(0), mKey(0), mUnkA04(0) {
+UserData::UserData() : mVersion(1), mUnk1E4(0), mPenalty(0), mEndCount(0), mKey(0), mError(0) {
     mName[0] = 0;
     memset(&mSetting, 0, sizeof(mSetting));
     memset(mFriendNames, 0, sizeof(mFriendNames));
@@ -66,13 +66,13 @@ inline unsigned int UserData::CalcCheckSum() const {
 }
 
 int UserData::UpdateCheckSum() {
-    mUnk1E0 = 1;
+    mVersion = 1;
     mCheckSum = CalcCheckSum();
     return 1;
 }
 
 int UserData::fn_8050EB30() const {
-    if (mUnk1E0 >= 1) {
+    if (mVersion >= 1) {
         return mCheckSum != CalcCheckSum();
     }
     return 0;
@@ -104,27 +104,27 @@ int UserData::fn_8050EBCC(u64 key, int save) {
     char text[0x200];
     atn::Font::instance_->ConvertSjis(text, fn_8050F474(key).c_str(), sizeof(text));
     if (key == mKey && key != 0) {
-        mUnkA04 = 1;
+        mError = 1;
         return 0;
     }
     if (key == 0 || !DWC_CheckFriendKey(&mUserData, key)) {
-        mUnkA04 = 3;
+        mError = 3;
         return 0;
     }
     int no;
     for (no = fn_8050F5AC(0); no != -1; no = fn_8050F668(0)) {
         if (key == fn_8050F768(no)) {
-            mUnkA04 = 2;
+            mError = 2;
             return 0;
         }
     }
     no = fn_8050F408();
     if (no == -1) {
-        mUnkA04 = 4;
+        mError = 4;
         return 0;
     }
     if (!DWC_CanChangeFriendList()) {
-        mUnkA04 = 5;
+        mError = 5;
         return 0;
     }
     DWCAccount account;
@@ -138,7 +138,7 @@ int UserData::fn_8050EBCC(u64 key, int save) {
     if (save) {
         Save();
     }
-    mUnkA04 = 0;
+    mError = 0;
     return 1;
 }
 
@@ -310,18 +310,18 @@ const char* UserData::fn_8050F8B4(int no) const {
 
 void UserData::fn_8050F8C8(unsigned int start) {
     if (start == 1) {
-        mUnk1E8 += 5;
-        if (mUnk1E8 > 0x80) {
-            mUnk1E8 = 0x80;
+        mPenalty += 5;
+        if (mPenalty > 0x80) {
+            mPenalty = 0x80;
         }
     } else {
-        mUnk1EC++;
-        if (mUnk1EC % 10 == 0) {
-            mUnk1E8 -= 10;
+        mEndCount++;
+        if (mEndCount % 10 == 0) {
+            mPenalty -= 10;
         }
-        mUnk1E8 -= 5;
-        if (mUnk1E8 < 0) {
-            mUnk1E8 = 0;
+        mPenalty -= 5;
+        if (mPenalty < 0) {
+            mPenalty = 0;
         }
     }
 }

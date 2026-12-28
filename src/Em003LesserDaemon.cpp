@@ -53,8 +53,8 @@ inline void Em003LesserDaemon::TurnTo(const atn::Vector3& position) {
 inline void Em003LesserDaemon::StartAttack() {
     SetAction(1);
     mHitId = BattleTask::instance_->GetHitId();
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x156, 0.0f, 0, 0, 0.1f, 1);
     atn::eff::nbEffGroup(0, 0);
@@ -65,8 +65,8 @@ inline void Em003LesserDaemon::StartAttack() {
 inline void Em003LesserDaemon::StartDash() {
     SetAction(6);
     mHitId = BattleTask::instance_->GetHitId();
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x14A, 0.0f, 0, 0, 0.1f, 1);
 }
@@ -81,8 +81,8 @@ inline void Em003LesserDaemon::StartHomingLaser() {
 
 inline void Em003LesserDaemon::StartPenetrateLaser() {
     SetAction(8);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x145, 0.0f, 0, 0, 0.1f, 1);
     atn::eff::nbEffGroup(0, 0);
@@ -224,8 +224,8 @@ bool Em003LesserDaemon::Query() {
         mStatus.mImmuneCondition |= 0x800000;
         mStatus.mImmuneCondition |= 0x1000000;
         mStatus.mImmuneCondition |= 0x2000000;
-        const GameScene* scene = GameTask::instance_->mUnk10D8;
-        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
+        const GameScene* scene = GameTask::instance_->mScene;
+        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mScene != 0) {
             unsigned int size = mParamFile.GetSize();
             atn::Csv csv(mParamFile.GetBuffer(), size);
             do {
@@ -329,7 +329,7 @@ inline void Em003LesserDaemon::ClearEnemyHate() {
         for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
             int index = hate->GetCharaIndex(enemy);
             if (index >= 0) {
-                hate->mUnk128[index] = 0.0f;
+                hate->mHateRate[index] = 0.0f;
             }
         }
     }
@@ -681,8 +681,8 @@ void Em003LesserDaemon::ControlMotion() {
     if (mCtrlMode == 6) {
         return;
     }
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     float speed = mVelocity.GetLength();
     if (mInertia <= 0.01f || speed <= 0.01f) {
         mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
@@ -1113,8 +1113,8 @@ bool Em003LesserDaemon::fn_8024F9B8() {
         start.y += 5.0f;
         end.y -= 20.0f;
         if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, GetColliMask() | 0x80000000, 0, 0) &&
-            fabsf(entry.mUnk04.y - mPosition.y) < 5.0f) {
-            start = entry.mUnk04;
+            fabsf(entry.mContact.y - mPosition.y) < 5.0f) {
+            start = entry.mContact;
             start.y += 0.5f + mColliSphere.mRadius;
             int isHit = atn::ColliList::GetInstance()->FindSphereHit(&entry, start, atn::Vector3(0.0f, 0.0f, 0.0f), mColliSphere.mRadius, GetColliMask() | 0x80000000, 0, 0);
             atn::Vector3 position = entry.mPosition;
@@ -1142,8 +1142,8 @@ void Em003LesserDaemon::fn_8024FCDC() {
         return;
     }
     SetAction(2);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x2E, 0.0f, 0, 0, 0.1f, 1);
     ClearConditionEffect();
@@ -1164,8 +1164,8 @@ void Em003LesserDaemon::fn_8024FCDC() {
 void Em003LesserDaemon::fn_8024FE18(int explode) {
     mStatus.fn_8012DD70();
     SetAction(2);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x33, 0.0f, 0, 0, 0.1f, 1);
     ClearConditionEffect();
@@ -1201,8 +1201,8 @@ inline int Em003LesserDaemon::GetNearestPoint() {
 
 void Em003LesserDaemon::fn_8024FFE8() {
     SetAction(9);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x142, 0.0f, 0, 0, 0.1f, 1);
     atn::eff::nbEffGroup(&mSk047bEfp, 0);

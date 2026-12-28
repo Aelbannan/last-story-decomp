@@ -418,7 +418,7 @@ public:
     unsigned char mGimmickFrozen : 1;
     unsigned char mUnk2405Bit7 : 1;      // +0x2405: RenderConfig::mFilter before the movie
     unsigned char mUnk2405Rest : 7;
-    int mUnk2408;                        // +0x2408: RenderConfig::mUnk034 before the movie
+    int mUnk2408;                        // +0x2408: RenderConfig::DebugParam::mGamma before the movie
     // Both inlined in 0x803A11D8, the names are descriptive.
     void SetAutoLightFix(int type, float ratio) {
         mAutoLightFix.mType = type;

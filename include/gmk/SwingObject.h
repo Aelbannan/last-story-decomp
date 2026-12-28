@@ -117,7 +117,7 @@ public:
         if (mMatrices.get() != 0) {
             atn::Matrix3x4* matrices = mMatrices.get();
             int nodeNum = mInstance.mEntry->mModel.GetNodeNum();
-            const atn::Matrix3x4* nodeMatrices = &mInstance.mEntry->mModel.mUnk008.mNodeMtx[0];
+            const atn::Matrix3x4* nodeMatrices = &mInstance.mEntry->mModel.mPose.mNodeMtx[0];
             atn::Matrix3x4 matrix = mInstance.mMtx;
             for (int i = 0; i < nodeNum; i++) {
                 matrices[i] = matrix * nodeMatrices[i];

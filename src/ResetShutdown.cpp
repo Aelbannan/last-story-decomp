@@ -164,7 +164,7 @@ void ResetShutdown::fn_80570CFC() {
             atn::Pad::instance_->fn_800A59F0(atn::Pad::PORT_0)) {
             mUnk1C = 0;
         }
-        if (Config::instance_->mUnk194 && mUnk1C > 3 * 60 * 30) {
+        if (Config::instance_->mIsDemo && mUnk1C > 3 * 60 * 30) {
             fn_805714E0(0);
         }
     }

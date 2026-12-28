@@ -221,7 +221,7 @@ void TacView::LoopExecute() {
     if (mUnkA70 == 0) {
         return;
     }
-    if (GameTask::Order() != 0 && GameTask::Order()->mUnk54E4 == 13) {
+    if (GameTask::Order() != 0 && GameTask::Order()->mState == 13) {
         return;
     }
     if (GetUnkA7C() > 0) {
@@ -241,7 +241,7 @@ void TacView::LoopExecute() {
                 mUnk15A8 = 1;
                 if (mUnk15AC != chara) {
                     mUnk15AC = chara;
-                    mUnk159C = camera.mUnk8A4;
+                    mUnk159C = camera.mBirdViewTarget;
                 }
                 SetMode(4);
             } else if (mUnk15D8.mUnk00 == 2) {
@@ -267,7 +267,7 @@ void TacView::LoopExecute() {
         camera.fn_80390A88();
         GameCamera::Param param = camera.mBirdViewParam;
         param.mAngleOfView *= 0.7f;
-        camera.mUnk4B4.Start(1, param, 0.0f);
+        camera.mBirdViewParamChange.Start(1, param, 0.0f);
         camera.Update();
         fn_805ABE78();
         fn_805AC75C();
@@ -332,18 +332,18 @@ void TacView::LoopExecute() {
         }
     } else if (mMode == 1) {
         camera.fn_80390A88();
-        if (mUnk1598 == 0 && (mUnk159C - camera.mUnk8A4).GetLengthXZ() > 2.0f && !IsUnk15A8()) {
+        if (mUnk1598 == 0 && (mUnk159C - camera.mBirdViewTarget).GetLengthXZ() > 2.0f && !IsUnk15A8()) {
             mUnk1598 = 1;
         }
         GameCamera::Param param = camera.mBirdViewParam;
-        camera.mUnk4B4.End();
+        camera.mBirdViewParamChange.End();
         camera.Update();
-        if (Config::instance_->mUnk48C.Press(0)) {
+        if (Config::instance_->mKeyInput.Press(0)) {
             AIManager::Instance()->fn_800183E0(mUnk54.mUnk00, mUnk48.mUnk04, mUnk54.mUnk54[mUnk54.mUnk4C], 0);
             mUnk15D8.mUnk00 = 0;
             NextCommand();
             PlayTacViewSe(1, 1.0f);
-        } else if (Config::instance_->mUnk48C.Press(1)) {
+        } else if (Config::instance_->mKeyInput.Press(1)) {
             mUnk15D8.mUnk00 = 0;
             SetMode(0);
             SelectTarget(mUnk158C);
@@ -355,7 +355,7 @@ void TacView::LoopExecute() {
         camera.fn_80390A88();
         mUnk1598 = 1;
         GameCamera::Param param = camera.mBirdViewParam;
-        camera.mUnk4B4.End();
+        camera.mBirdViewParamChange.End();
         camera.Update();
         if (mUnk1598 != 0 && mUnk16C0.GetCore() == 0) {
             mUnk16C0 = PlayTacViewSe(6, 1.0f);
@@ -392,14 +392,14 @@ void TacView::LoopExecute() {
                 isDecided = IsAreaReleased() || IsAreaPressed();
                 break;
             case 1:
-                isDecided = IsAreaMoved() && Config::instance_->mUnk48C.Press(0);
+                isDecided = IsAreaMoved() && Config::instance_->mKeyInput.Press(0);
                 break;
             case 2:
-                isDecided = Config::instance_->mUnk48C.Press(0);
+                isDecided = Config::instance_->mKeyInput.Press(0);
                 break;
         }
         if (isDecided) {
-            atn::Vector3 position = camera.mUnk8A4;
+            atn::Vector3 position = camera.mBirdViewTarget;
             BattleCharaTask::NextActionCommand command(6);
             command.mPosition = position;
             if (!mUnk15D8.mUnk14) {
@@ -435,18 +435,18 @@ void TacView::LoopExecute() {
                 PlayTacViewSe(1, 1.0f);
                 NextCommand();
             }
-            mUnk159C = camera.mUnk8A4;
-        } else if (Config::instance_->mUnk48C.Press(1)) {
+            mUnk159C = camera.mBirdViewTarget;
+        } else if (Config::instance_->mKeyInput.Press(1)) {
             if (!mUnk15D8.mUnk14) {
                 fn_805AA738();
-                GameTask::Order()->mUnk5674 = 0;
+                GameTask::Order()->mChargeEnabled = 0;
             } else {
                 mUnk15D8.mUnk00 = 0;
                 SetMode(0);
                 SelectTarget(mUnk158C);
                 mUnk15B0.SetSelected(0);
                 PlayTacViewSe(2, 1.0f);
-                mUnk159C = camera.mUnk8A4;
+                mUnk159C = camera.mBirdViewTarget;
             }
         }
     } else if (mMode == 5) {
@@ -502,7 +502,7 @@ void TacView::LoopExecute() {
             PlayTacViewSe(2, 1.0f);
         }
     }
-    if (Config::instance_->mUnk48C.Press(46)) {
+    if (Config::instance_->mKeyInput.Press(46)) {
         mUnk1590 = (mUnk1590 + 1) % 2;
         GameUI::instance_->fn_803D8344();
     }
@@ -852,7 +852,7 @@ void TacView::fn_805AA4E8() {
     mUnk158C = 0;
     mUnk1598 = 0;
     mUnk15A8 = 1;
-    mUnk159C = GameTask::instance_->mCamera.mUnk8A4;
+    mUnk159C = GameTask::instance_->mCamera.mBirdViewTarget;
     mUnk15AC = 0;
     mCommands.clear();
     if (mUnk15D8.mUnk00 == 1) {
@@ -1003,7 +1003,7 @@ void TacView::fn_805AA950(const atn::Vector3& position, const atn::Vector3& move
             } else {
                 direction.Normalize();
             }
-            direction.Transform(atn::RotMatrixY(-GameTask::instance_->mCamera.mUnk8A0));
+            direction.Transform(atn::RotMatrixY(-GameTask::instance_->mCamera.mBirdViewRotationY));
             int sector = fn_805A6D24(direction);
             if (sector == 8) {
                 return;

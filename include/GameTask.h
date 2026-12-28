@@ -54,20 +54,22 @@ class FadeColor;
 
 // sizeof 0x13560 (0x80365CC8). The name is from LastWorld_tools.rso.
 struct ReplayBulletCommand;
+// Member names without a source in their comment are descriptive.
 struct GameSaveWriteBuffer {
     GameSaveWriteBuffer() { memset(this, 0, sizeof(*this)); }
 
     // Inlined; the name is descriptive.
     GameSaveData* GetData() { return (GameSaveData*)mData; }
-    GameSaveDataHeader* GetHeader() { return (GameSaveDataHeader*)mUnk00; }
+    GameSaveDataHeader* GetHeader() { return (GameSaveDataHeader*)mHeader; }
 
-    unsigned char mUnk00[0xB8];                 // +0x00, header
+    unsigned char mHeader[0xB8];                // +0x00, header
     unsigned char mData[sizeof(GameSaveData)];  // +0xB8, 0x80366454 frees the buffer without the destructor of the data
 };
 
 // Vtable 0x8078A3D0, constructor 0x803658B8, sizeof 0x5778 (0x80365708), instance pointer 0x8087F430 (cleared by the
 // destructor 0x80366454). The layout follows the constructor and the destructor; ranges that neither they nor the
 // users touch are marked unknown.
+// Member names without a source in their comment are descriptive.
 class GameTask : public atn::Task {
 public:
     typedef GameSaveData::Unk539C Unk5628;
@@ -98,44 +100,44 @@ public:
     struct StageSelectData {
         // sizeof 0xC. The type name is unknown.
         struct Unk38 {
-            Unk38() : mUnk00(-1), mUnk04(0), mUnk08(0) {}
+            Unk38() : mType(-1), mIndex(0), mValue(0) {}
 
-            int mUnk00;  // +0x00
-            int mUnk04;  // +0x04
-            int mUnk08;  // +0x08
+            int mType;  // +0x00
+            int mIndex;  // +0x04
+            int mValue;  // +0x08
         };
 
-        StageSelectData() : mEnable(0), mUnk28(0), mUnk2C(0), mUnk30(0), mUnk34(0) {}
+        StageSelectData() : mEnable(0), mLevelOffset(0), mEnemyLevelOffset(0), mIsDungeonFinished(0), mUnk34(0) {}
 
         int mEnable;      // +0x00, SetTask uses mOption instead of its argument (0x80365740)
         Option mOption;   // +0x04
-        int mUnk28;       // +0x28
-        int mUnk2C;       // +0x2C
-        int mUnk30;       // +0x30
+        int mLevelOffset;  // +0x28
+        int mEnemyLevelOffset;  // +0x2C
+        int mIsDungeonFinished;  // +0x30
         int mUnk34;       // +0x34
-        Unk38 mUnk38[8];  // +0x38
+        Unk38 mFlags[8];  // +0x38
     };
 
     // The next scene while it is loading, sizeof 0x50. Named in LastWorld_tools.rso; the member names are descriptive.
     struct NextSceneInfo {
-        NextSceneInfo() : mPointId(0), mUnk28(0), mUnk2C(0), mSaveData(0), mUnk34(0) {}
-        int GetUnk2C() const { return mUnk2C; }        // inlined in 0x80368280, the name is descriptive
-        bool HasUnk2C() const { return mUnk2C != 0; }  // 0x803D7044, weak
+        NextSceneInfo() : mPointId(0), mScene(0), mStep(0), mSaveData(0), mUnk34(0) {}
+        int GetUnk2C() const { return mStep; }         // inlined in 0x80368280, the name is descriptive
+        bool HasUnk2C() const { return mStep != 0; }  // 0x803D7044, weak
         atn::LH_Binary mFile;            // +0x00, flist/%s.flist
         int mMapType;                    // +0x08
         int mMapId;                      // +0x0C
         int mMapSubId;                   // +0x10
         int mPointId;                    // +0x14
-        int mUnk18;                      // +0x18
-        int mUnk1C;                      // +0x1C
-        int mUnk20;                      // +0x20
+        int mPrevMapType;                // +0x18
+        int mPrevMapId;                  // +0x1C
+        int mPrevMapSubId;               // +0x20
         int mUnk24;                      // +0x24
-        GameScene* mUnk28;                 // +0x28, the new scene
-        volatile int mUnk2C;             // +0x2C, volatile shows in 0x80368280 and 0x8036B7F4
+        GameScene* mScene;                 // +0x28, the new scene
+        volatile int mStep;              // +0x2C, volatile shows in 0x80368280 and 0x8036B7F4
         GameSaveData* mSaveData;             // +0x30
         Unk5628* mUnk34;                 // +0x34
-        atn::SimpleVector<unsigned int> mUnk38;  // +0x38, CRCs of the names of the files that both scenes use
-        atn::SimpleVector<atn::CompositeIntensityTintMulti::Result*> mUnk44;  // +0x44, counted textures of both scenes
+        atn::SimpleVector<unsigned int> mSharedFiles;  // +0x38, CRCs of the names of the files that both scenes use
+        atn::SimpleVector<atn::CompositeIntensityTintMulti::Result*> mSharedTextures;  // +0x44, counted textures of both scenes
     };
 
     enum {
@@ -147,7 +149,7 @@ public:
     static atn::Task* SetTask(atn::Task* parent, const Option& option);  // 0x80365708, return type in the RTTI string
 
     // Inlined in 0x80183618. The name is descriptive.
-    const gs::WarpPoint* FindPoint(int id) { return mUnk10D8->FindPoint(id); }
+    const gs::WarpPoint* FindPoint(int id) { return mScene->FindPoint(id); }
 
     void SetShake(int frame, float x, float y) { mCamera.SetShake(frame, x, y); }
 
@@ -190,7 +192,7 @@ public:
     void fn_8036E994(int arg1, int arg2, int arg3);  // opens the SelectMember
     void fn_8036EA04();                   // opens the LibraryTask
     void fn_8036EA3C();                   // closes it
-    void fn_8036EA6C(int state);          // stops the game and changes mUnk54E4
+    void fn_8036EA6C(int state);          // stops the game and changes mState
     void fn_8036EE0C();                   // continues the game with the state before
     // Changes to another map: the one of the save data if there is any.
     void fn_8036F268(int mapType, int mapId, int mapSubId, int pointId, int arg5, GameSaveData* saveData, int fadeType,
@@ -233,7 +235,7 @@ public:
     bool IsFinishedDungeon(int mapType, int mapNo, int subNo);  // inlined; the name is descriptive
     void UpdateTasks(int num);  // inlined in 0x80368280, the name is descriptive
     void UpdateDungeonFinished() {
-        mUnk5698 = mUnk5694 = IsFinishedDungeon(mOption.mMapType, mOption.mMapId, mOption.mMapSubId);
+        mUnk5698 = mIsDungeonFinished = IsFinishedDungeon(mOption.mMapType, mOption.mMapId, mOption.mMapSubId);
     }
     bool fn_8037587C(int mapType, int mapNo, int subNo);  // is the dungeon finished and can be entered again
     int fn_80375B78(bool arg1);           // level that is set for the enemies of the dungeon, 0 if none
@@ -243,16 +245,16 @@ public:
     void fn_80376568();                   // ends the tutorial
     void fn_80376730();                   // starts the automatic save
     bool fn_8036823C() const;             // area 1, or area 2 with map 0x44 and sub number 1
-    void fn_80373164(CharaTask* chara, const atn::Vector3& position, int arg2);  // passes a hit to mUnkD18
+    void fn_80373164(CharaTask* chara, const atn::Vector3& position, int arg2);  // passes a hit to mFinishCamera
     void SetGlobalFlagOnce(int index);  // 0x803750E4, name descriptive: sets a global flag to 1 if it is 0
     // Lets the character use what is in front of it (0x8036DBC0).
-    bool IsBattle() const;                // mUnk5638 == 0; 28 callers
+    bool IsBattle() const;                // mBattleState == 0; 28 callers
     void fn_80371320(PlayerTask* player);         // passes the value to the GamePauseTask
-    bool fn_8036DAA8(CharaTask* chara);   // sets mUnk56D8 if nothing else is running
-    void fn_8037177C();                   // clears mUnk5768 and mUnk5770
+    bool fn_8036DAA8(CharaTask* chara);   // sets mFinishCameraRequest if nothing else is running
+    void fn_8037177C();                   // clears mEventTimeStarted and mEventTime
     bool fn_803754C4() const;             // the camp menu exists and is not frozen
     bool fn_80376150() const;              // the map exists, flag 4 is 0 and the area of the map is not 1
-    const StrategyAi* fn_80375254() const;              // looks up mUnk5644 and mUnk5640, then 0 and mUnk5640
+    const StrategyAi* fn_80375254() const;              // looks up mStrategyAiId and mStrategyAiNo, then 0 and mStrategyAiNo
     void fn_80376194(int value);          // flag 4 = !value
     bool fn_803761AC() const;             // flag 6 is 0
     bool fn_803761BC() const;             // flag 5 is 0
@@ -276,12 +278,12 @@ public:
     atn::FadeColor* GetFadeColor() { return mFadeColor; }
     atn::FadeCapture* GetFadeCapture() { return mFadeCapture; }
     const Option& GetOption() const { return mOption; }  // inlined in 0x80228AF8, the name is descriptive
-    int GetUnk5694() const { return mUnk5694; }  // inlined in 0x80422084, name is descriptive
-    int GetUnk54E4() const { return mUnk54E4; }                               // 0x803D6E24, weak
+    int GetUnk5694() const { return mIsDungeonFinished; }  // inlined in 0x80422084, name is descriptive
+    int GetUnk54E4() const { return mState; }                                 // 0x803D6E24, weak
     const NextSceneInfo& GetNextSceneInfo() const { return mNextSceneInfo; }  // 0x803D7058, weak
-    GameScene* GetScene() { return mUnk10D8; }
-    unsigned int GetUnk5744() const { return mUnk5744; }  // inlined in 0x803BB584, the name is descriptive
-    void fn_805BB598(int value) { mUnk563C = value; }  // 0x805BB598
+    GameScene* GetScene() { return mScene; }
+    unsigned int GetUnk5744() const { return mPlayTime; }  // inlined in 0x803BB584, the name is descriptive
+    void fn_805BB598(int value) { mFadeCaptureType = value; }  // 0x805BB598
     GameCamera& GetCamera() { return mCamera; }  // 0x80122550
 
 
@@ -300,19 +302,19 @@ public:
 
     Option mOption;                         // +0x0048
     GameCamera mCamera;                     // +0x006C
-    FinishCamera mUnkD18;                   // +0x0D18
+    FinishCamera mFinishCamera;             // +0x0D18
     int mSceneNo;                           // +0x10D0, chapter number; may only grow (0x80366190)
     const db::ChapterTable* mChapter;       // +0x10D4, entry found by area and map (0x802085E0)
-    GameScene* mUnk10D8;                      // +0x10D8, current scene
-    int mUnk10DC;                           // +0x10DC
+    GameScene* mScene;                        // +0x10D8, current scene
+    int mQueryStep;                         // +0x10DC
     GamePauseTask* mGamePauseTask;          // +0x10E0, null in area 3 and 4
     int mGlobalFlag[GLOBAL_FLAG_LAST + 1];      // +0x10E4
     int mLocalFlag[LOCAL_FLAG_LAST + 1];       // +0x50E4
-    int mUnk54E4;                           // +0x54E4, 0 = normal play, else a step of an event, menu or game over
-    int mUnk54E8;                           // +0x54E8, 15
-    int mUnk54EC;                           // +0x54EC
+    int mState;                             // +0x54E4, 0 = normal play, else a step of an event, menu or game over
+    int mLastState;                         // +0x54E8, 15
+    int mStateFrame;                        // +0x54EC
     int mFadeState;                         // +0x54F0, 1 = fading out (0x80370B78), 2 = fading in (0x80370BD0)
-    GameMessageList mUnk54F4;               // +0x54F4
+    GameMessageList mSystemMessages;        // +0x54F4
     NextSceneInfo mNextSceneInfo;           // +0x550C
     int mUnk555C;                           // +0x555C
     int mUnk5560;                           // +0x5560
@@ -321,80 +323,80 @@ public:
     atn::static_string<32, char> mUnk556C;  // +0x556C
     boost::scoped_ptr<Unk558C> mUnk558C;    // +0x558C
     ReplayBuffer* mReplayBuffer;            // +0x5590, owned
-    int mUnk5594;                           // +0x5594
-    int mUnk5598;                           // +0x5598
-    int mUnk559C;                           // +0x559C
-    int mUnk55A0;                           // +0x55A0
-    int mUnk55A4;                           // +0x55A4
-    atn::SoundHandle mUnk55A8;              // +0x55A8
-    int mUnk55AC;                           // +0x55AC, counter (0x80373EE0)
+    int mReplayReady;                       // +0x5594
+    int mReplayFrame;                       // +0x5598
+    int mRewindFrame;                       // +0x559C
+    int mRewindWait;                        // +0x55A0
+    int mReplayReadyTime;                   // +0x55A4
+    atn::SoundHandle mRewindSe;             // +0x55A8
+    int mReplayEnded;                       // +0x55AC, counter (0x80373EE0)
     int mUnk55B0;                           // +0x55B0
-    const db::SkillBase* mUnk55B4;          // +0x55B4, skill whose sound is played (0x80373E30)
-    int mUnk55B8;                           // +0x55B8
+    const db::SkillBase* mReplaySkill;      // +0x55B4, skill whose sound is played (0x80373E30)
+    int mBattleViewButtonTime;              // +0x55B8
     int mUnk55BC;                           // +0x55BC
-    float mUnk55C0;                         // +0x55C0, not set by the constructor
-    atn::RenderConfig::ColorMatrix mUnk55C4;         // +0x55C4, saved value of atn::RenderConfig (0x803731E8)
-    int mUnk5614;                           // +0x5614, not set by the constructor
-    int mUnk5618;                           // +0x5618, 2; written to +0x367B0 of BattleTask (0x803748E0)
-    int mUnk561C;                           // +0x561C, 2; written to +0x367B0 of BattleTask (0x80374710)
+    float mSavedFrameStep;                  // +0x55C0, not set by the constructor
+    atn::RenderConfig::ColorMatrix mSavedColorMatrix;  // +0x55C4, saved value of atn::RenderConfig (0x803731E8)
+    int mReplayHitFrame;                    // +0x5614, not set by the constructor
+    int mHateArrowMode;                     // +0x5618, 2; written to +0x367B0 of BattleTask (0x803748E0)
+    int mBirdViewHateArrowMode;             // +0x561C, 2; written to +0x367B0 of BattleTask (0x80374710)
     atn::FadeColor* mFadeColor;             // +0x5620, created by 0x8006A250
     atn::FadeCapture* mFadeCapture;         // +0x5624, created by 0x8006A5A8
     Unk5628* mUnk5628;                      // +0x5628, owned
     boost::scoped_ptr<GameSaveWriteBuffer> mSaveBuffer;  // +0x562C
     int mUnk5630;                           // +0x5630, 0 after a save was loaded, else 1
     GameSaveBackground* mGameSaveBackground;  // +0x5634
-    int mUnk5638;                           // +0x5638, 1
-    int mUnk563C;                           // +0x563C, -1
-    int mUnk5640;                           // +0x5640, second argument of 0x8021CF08
-    int mUnk5644;                           // +0x5644, first argument of 0x8021CF08
+    int mBattleState;                       // +0x5638, 1
+    int mFadeCaptureType;                   // +0x563C, -1
+    int mStrategyAiNo;                      // +0x5640, second argument of 0x8021CF08
+    int mStrategyAiId;                      // +0x5644, first argument of 0x8021CF08
     int mUnk5648;                           // +0x5648
     int mUnk564C;                           // +0x564C
-    int mUnk5650;                           // +0x5650
-    int mUnk5654;                           // +0x5654
-    float mUnk5658;                         // +0x5658
-    int mUnk565C;                           // +0x565C
-    int mUnk5660;                           // +0x5660, set when a guard finds a player (0x80182788)
-    int mUnk5664;                           // +0x5664, 1
+    int mEventFrame;                        // +0x5650
+    int mEventSkipTime;                     // +0x5654
+    float mEventDelay;                      // +0x5658
+    int mEventSkipRequest;                  // +0x565C
+    int mIsChased;                          // +0x5660, set when a guard finds a player (0x80182788)
+    int mUpdateCamera;                      // +0x5664, 1
     int mUnk5668;                           // +0x5668
-    int mUnk566C;                           // +0x566C
+    int mGameOverRequest;                   // +0x566C
     int mUnk5670;                           // +0x5670
-    int mUnk5674;                           // +0x5674, 1
+    int mChargeEnabled;                     // +0x5674, 1
     unsigned char mUnk5678[4];              // +0x5678, unknown
     NewCampTask* mCampTask;                 // +0x567C, created by 0x8052A88C
-    int mUnk5680;                           // +0x5680
-    int mUnk5684;                           // +0x5684
-    int mUnk5688;                           // +0x5688, -1
-    int mUnk568C;                           // +0x568C, -1
-    atn::MotionSetRefHolder mUnk5690;       // +0x5690, preload/game_start_dg.pk (load 0x8047043C)
-    int mUnk5694;                           // +0x5694
+    int mPrevState;                         // +0x5680
+    int mOpenMenuRequest;                   // +0x5684
+    int mMenuPage;                          // +0x5688, -1
+    int mMenuPageParam;                     // +0x568C, -1
+    atn::MotionSetRefHolder mPreload;       // +0x5690, preload/game_start_dg.pk (load 0x8047043C)
+    int mIsDungeonFinished;                 // +0x5694
     int mUnk5698;                           // +0x5698
-    int mUnk569C;                           // +0x569C
+    int mMotionBlurDelay;                   // +0x569C
     int mUnk56A0;                           // +0x56A0
-    int mUnk56A4;                           // +0x56A4
-    atn::RenderConfig::MBlur mUnk56A8;          // +0x56A8, copy of the member of atn::RenderConfig (0x80376254)
-    float mUnk56CC;                         // +0x56CC, copy of mFrameSpeed of atn::RenderConfig
+    int mMotionBlurTime;                    // +0x56A4
+    atn::RenderConfig::MBlur mSavedMotionBlur;  // +0x56A8, copy of the member of atn::RenderConfig (0x80376254)
+    float mSavedBlurFrameStep;              // +0x56CC, copy of mFrameSpeed of atn::RenderConfig
     int mUnk56D0;                           // +0x56D0
-    CharaTask* mUnk56D4;                    // +0x56D4 (0x80373164)
-    CharaTask* mUnk56D8;                           // +0x56D8, set by fn_8036DAA8
+    CharaTask* mFinishCameraChara;          // +0x56D4 (0x80373164)
+    CharaTask* mFinishCameraRequest;               // +0x56D8, set by fn_8036DAA8
     atn::LH_Xsca mBattleCameraFile;         // +0x56DC, /camera/battle/cm000_lv000_00.xsca
-    int mUnk56E4;                           // +0x56E4
-    int mUnk56E8;                           // +0x56E8, -1
+    int mWarpFrame;                         // +0x56E4
+    int mWarpPointId;                       // +0x56E8, -1
     TutorialTask* mTutorialTask;            // +0x56EC, created by 0x805B9F54
     TutorialPopup* mTutorialPopup;          // +0x56F0, created by 0x805BC6CC
-    atn::static_deque<int, 8> mUnk56F4;     // +0x56F4
+    atn::static_deque<int, 8> mTutorialTaskQueue;  // +0x56F4
     atn::static_deque<int, 8> mTutorialPopupQueue;  // +0x571C, numbers that wait for mTutorialPopup
-    unsigned int mUnk5744;                  // +0x5744, counter that times the sounds of MarketTask
-    int mUnk5748;                           // +0x5748, 5 after a save was loaded
-    int mUnk574C;                           // +0x574C
+    unsigned int mPlayTime;                 // +0x5744, time played in frames; also times the sounds of MarketTask
+    int mSaveWait;                          // +0x5748, 5 after a save was loaded
+    int mRetryCount;                        // +0x574C
     SelectMember* mSelectMember;            // +0x5750, created by 0x80571630
-    int mUnk5754;                           // +0x5754
-    int mUnk5758;                           // +0x5758
-    atn::FadeColor* mUnk575C;               // +0x575C, fade at the end of the trial time (0x8036A248)
-    int mUnk5760;                           // +0x5760, counter (0x80373138)
-    int mUnk5764;                           // +0x5764
-    int mUnk5768;                           // +0x5768
+    int mSelectFlagType;                    // +0x5754
+    int mSelectFlagIndex;                   // +0x5758
+    atn::FadeColor* mTrialFade;             // +0x575C, fade at the end of the trial time (0x8036A248)
+    int mControlLockTime;                   // +0x5760, counter (0x80373138)
+    int mPreloadCount;                      // +0x5764
+    int mEventTimeStarted;                  // +0x5768
     unsigned char mUnk576C[4];              // +0x576C, unknown
-    s64 mUnk5770;                           // +0x5770, time of the last frame of an event in milliseconds
+    s64 mEventTime;                         // +0x5770, time of the last frame of an event in milliseconds
 };
 
 // The original names are unknown.

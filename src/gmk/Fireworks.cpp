@@ -18,7 +18,7 @@ namespace gmk {
 
 static void fn_8041CD24(MapArea* area, void* data) {
     area->mScene.SetUnk074((atn::CoverageMap*)data);
-    area->mScene.mUnk0C8 = -1;
+    area->mScene.mCloudTargets = -1;
 }
 
 Fireworks* Fireworks::SetTask(atn::Task* parent, int id, int no) {
@@ -68,7 +68,7 @@ bool Fireworks::Query() {
 void Fireworks::Slot8() {
     atn::RenderManager::instance_->GetMainScene()->SetUnk074(&mLight);
     atn::Scene* scene = atn::RenderManager::instance_->GetMainScene();
-    scene->mUnk0C8 = -1;
+    scene->mCloudTargets = -1;
     MapManager::instance_->ForEachArea(fn_8041CD24, &mLight);
     ScriptParam param(mLocData + 1);
     ScriptTrigger(&param);

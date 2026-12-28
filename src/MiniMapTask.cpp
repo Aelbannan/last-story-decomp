@@ -136,7 +136,7 @@ void MiniMapTask::Draw() {
 
     position.y = 0.0f;
     float angle = 0.0f;
-    switch (Config::instance_->mUnk5A8) {
+    switch (Config::instance_->mMiniMapRotationMode) {
     case 1:
         angle = PlayerManager::instance_->GetCharaTop()->mRotation.y - M_PI;
         break;

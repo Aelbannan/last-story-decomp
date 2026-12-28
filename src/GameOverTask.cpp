@@ -54,7 +54,7 @@ GameOverTask::GameOverTask(atn::Task* parent, int arg1)
     mUnk48->SetTaskPause(1);
     mUnk4C = atn::D2A_Task::SetTask(this, "/data/d2anime/camp_cursor.d2a", 0);
     mUnk4C->SetTaskPause(1);
-    if (Config::instance_->mUnk194 != 0) {
+    if (Config::instance_->mIsDemo != 0) {
         mUnk50 = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_demo_end.d2a", 0);
         mUnk50->SetTaskPause(1);
     }

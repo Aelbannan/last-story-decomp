@@ -103,7 +103,7 @@ bool Em314Ivy::Query() {
     vfunc61();
 
     // Collects the points of the scene that are connected with the nearest one, then the neighbours of those.
-    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mUnk10D8 : 0;
+    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mScene : 0;
     if (scene != 0) {
         int no = scene->FindMovePoint(mPosition, 0, 0, mAIData.mPointMove.mMovePointType, -1.0f, 1);
         if (no > 0) {
@@ -300,7 +300,7 @@ void Em314Ivy::SetActionMode(int mode) {
     case 10: {
         fn_80178A6C();
         if (mAppearPoints.size() != 0 && mRandomPosition) {
-            const GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mUnk10D8 : 0;
+            const GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mScene : 0;
             if (scene != 0) {
                 mPosition = scene->fn_803C11A4(mAppearPoints[rand() % mAppearPoints.size()]->mUnk10);
             }
@@ -465,7 +465,7 @@ void Em314Ivy::vfunc64() {
         case 11: {
             mModel.SetMotionSpeed(0, motionSpeed);
             if (mStrong && mCaughtChara != 0 && mCaughtChara->mType == 0 && GameTask::instance_ != 0) {
-                GameTask::instance_->mUnk55B8 = 2;
+                GameTask::instance_->mBattleViewButtonTime = 2;
             }
             float frame = mModel.GetMotionFrame(0);
             if (mCaughtChara == 0 && 22.0f <= frame && frame <= 30.0f) {
@@ -498,7 +498,7 @@ void Em314Ivy::vfunc64() {
         case 12: {
             mModel.SetMotionSpeed(0, motionSpeed);
             if (mStrong && mCaughtChara != 0 && mCaughtChara->mType == 0 && GameTask::instance_ != 0) {
-                GameTask::instance_->mUnk55B8 = 2;
+                GameTask::instance_->mBattleViewButtonTime = 2;
             }
             if (mAction.mTimer > (int)(mHoldDamageInterval / mStatus.GetMotionSpeedRate())) {
                 mAction.mTimer = 0;
@@ -550,7 +550,7 @@ void Em314Ivy::vfunc64() {
     } else {
         fn_8013CB68(distance, rotation, mMoveSpeed * speed, 0);
     }
-    if (GameTask::instance_ != 0 && GameTask::instance_->mUnk54E4 == 8 && mCaughtChara != 0) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->mState == 8 && mCaughtChara != 0) {
         if (mCaughtChara->mAttachMatrix == mCatchPointMatrix) {
             mCaughtChara->mAttachMatrix = 0;
         }

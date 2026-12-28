@@ -82,7 +82,7 @@ void CharaStatus::CalcNakedParam() {
     const db::ChapterTable* chapter = GameTask::Order() != 0 ? GameTask::Order()->mChapter : 0;
     int addLevel = 0;
     int addAttack = 0;
-    if (Config::instance_->mPlayer.mUnk40 != 0 && mOwner->mType == 2 && chapter != 0 &&
+    if (Config::instance_->mPlayer.mLevelCorrection != 0 && mOwner->mType == 2 && chapter != 0 &&
         db::GetGrowthCurve(mOwner->GetParam()->mGrowthCurveId) != 0) {
         if (mOwner->mBoss == 1 || mOwner->GetParam()->CheckParamFlag(0x20000)) {
             addLevel = chapter->mAddLevel * Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelMulBoss +
@@ -109,7 +109,7 @@ void CharaStatus::CalcNakedParam() {
     mNakedParam.mDef += mGrowth.mDef;
     mNakedParam.mMDef += mGrowth.mMDef;
     mNakedParam.mAgi += mGrowth.mAgi;
-    if (Config::instance_->mPlayer.mUnk40 != 0 && mOwner->mType == 2 && chapter != 0 &&
+    if (Config::instance_->mPlayer.mLevelCorrection != 0 && mOwner->mType == 2 && chapter != 0 &&
         db::GetGrowthCurve(mOwner->GetParam()->mGrowthCurveId) == 0) {
         mNakedParam.mMaxHP =
             mNakedParam.mMaxHP * Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mHPMul + 0.2f;
@@ -328,7 +328,7 @@ void CharaStatus::fn_8012CE4C(int playerType) {
                 case 14:
                 case 16:
                     if ((playerType == 2 || playerType == 3) &&
-                        GameTask::Order()->GetGlobalFlag(283) == 0 && Config::instance_->mUnk194 == 0) {
+                        GameTask::Order()->GetGlobalFlag(283) == 0 && Config::instance_->mIsDemo == 0) {
                         enable = false;
                     }
                     break;
@@ -711,7 +711,7 @@ void CharaStatus::fn_8012E540() {
         if (CheckCondition(bit) && mConditionTimes[i] > 0) {
             mConditionTimes[i]--;
             if (mOwner != 0 && mOwner->mType == 0) {
-                if (Config::instance_->mUnk48C.fn_8012476C(0x22) && (bit & 0x80) == bit) {
+                if (Config::instance_->mKeyInput.fn_8012476C(0x22) && (bit & 0x80) == bit) {
                     mConditionTimes[i] -= 4;
                 }
                 mConditionTimes[i] = MAX(mConditionTimes[i], 0);
@@ -1605,7 +1605,7 @@ void CharaStatus::fn_8013459C() {
         return;
     }
     bool enable = false;
-    if (GameTask::Order() != 0 && GameTask::Order()->mUnk5694 != 0) {
+    if (GameTask::Order() != 0 && GameTask::Order()->mIsDungeonFinished != 0) {
         enable = true;
     }
     if (enable) {

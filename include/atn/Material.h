@@ -136,15 +136,15 @@ public:
 
     unsigned char mUnk000[0x10];   // +0x000
     const char* mName;             // +0x010
-    GXColor mUnk014;               // +0x014: Material::mMatColor (0x800C4B24)
+    GXColor mMatColor;             // +0x014: Material::mMatColor (0x800C4B24)
     GXColor mUnk018;               // +0x018: Material::mAmbColor
-    GXColor mUnk01C;               // +0x01C: Material::mSpecColor
+    GXColor mSpecColor;            // +0x01C: Material::mSpecColor
     GXColor mAmbColor;             // +0x020: of the second channel (0x8009BF3C)
     RegColor mRegColors[3];        // +0x024 (0x800C4B94)
     GXColor mUnk054;               // +0x054: first constant color, r and g come from the material (0x8009BF3C)
     unsigned char mUnk058[8];      // +0x058
     GXColor mKonstColor;           // +0x060
-    int mUnk064;                   // +0x064: 2 if the back is not drawn (0x800C4C44)
+    int mCullMode;                 // +0x064: 2 if the back is not drawn (0x800C4C44)
     unsigned char mUnk068[0xC];    // +0x068
     int mUnk074;                   // +0x074
     int mUnk078;                   // +0x078
@@ -437,10 +437,10 @@ public:
     int IsAlphaTest() const { return mState.mAlphaTest; }  // name descriptive, like the next one
     int IsBlend() const { return mState.mBlend; }
     int IsCullBack() const { return mState.mCullBack; }  // inlined in 0x8009BF3C
-    // Bits of mUnk48, inlined in 0x80094BD8.
-    int TestUnk48(int flags) const { return mUnk48 & flags; }
-    void SetUnk48(int flags) { mUnk48 |= flags; }
-    void ClearUnk48(int flags) { mUnk48 = mUnk48 & ~flags; }
+    // Bits of mFlags, inlined in 0x80094BD8.
+    int TestUnk48(int flags) const { return mFlags & flags; }
+    void SetUnk48(int flags) { mFlags |= flags; }
+    void ClearUnk48(int flags) { mFlags = mFlags & ~flags; }
     bool HasTexture(int type) const { return fn_80080528(type) != 0; }  // inlined in 0x8008C850, name descriptive
     int GetNumTextures() const { return mTextureNum; }
     MaterialTexture* GetTexture(int index) const { return &mTextures[index]; }
@@ -510,7 +510,7 @@ public:
     int mReflectivity;            // +0x3C
     int mUnk40;                   // +0x40
     int mSortPriority;            // +0x44, highest bits of the sort key (0x800BC438)
-    unsigned char mUnk48;         // +0x48: 1 for a projected shadow, 2 for a depth pass before the drawing
+    unsigned char mFlags;         // +0x48: 1 for a projected shadow, 2 for a depth pass before the drawing
     unsigned char mPass;          // +0x49: 1 opaque, 2 transparent, 4 needs the frame buffer, 8 reflection
     unsigned char mTextureNum;    // +0x4A
     unsigned char mAnimationNum;  // +0x4B

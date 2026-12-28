@@ -1140,7 +1140,7 @@ void EnemyQuarkStand::fn_8034DE90() {
 
 // Falls until the ground.
 inline void EnemyQuarkStand::Fall() {
-    mVelocity.y += -98.1f / (Config::instance_->mUnk030 * Config::instance_->mUnk030);
+    mVelocity.y += -98.1f / (Config::instance_->mFrameRate * Config::instance_->mFrameRate);
     mPosition.y += mVelocity.y;
     if (mPosition.y < 0.0f) {
         mPosition.y = 0.0f;
@@ -1233,7 +1233,7 @@ void EnemyQuarkStand::fn_8034ECE8() {
                     help.mReactionIndex = 1;
                     GameUI::instance_->mButtonRHelp = help;
                 }
-                if (Config::instance_->mUnk48C.Press(0)) {
+                if (Config::instance_->mKeyInput.Press(0)) {
                     player->SetSkill(mHoneSlashSkill);
                     player->SetProgramControl(new (MEMORY_TAG_3, "", "", 0)
                                                   chr::ControlThrustForQuarkStand(player, this, 2));
@@ -1710,14 +1710,14 @@ void EnemyQuarkStand::fn_8035359C() {
         for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0; player = player->GetNext()) {
             int index = hate->GetCharaIndex(player);
             if (player == mStickChara) {
-                hate->mUnk128[index] = 100.0f;
+                hate->mHateRate[index] = 100.0f;
             } else {
-                hate->mUnk128[index] = 0.0f;
+                hate->mHateRate[index] = 0.0f;
             }
         }
     } else {
         for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0; player = player->GetNext()) {
-            hate->mUnk128[hate->GetCharaIndex(player)] = 1.0f;
+            hate->mHateRate[hate->GetCharaIndex(player)] = 1.0f;
         }
     }
 }
@@ -1743,7 +1743,7 @@ void EnemyQuarkStand::fn_80353EE4() {
     if (mUnk180B) {
         GameTask* task = GameTask::Order();
         task->mCamera.mTarget = 0;
-        task->mCamera.mUnk46C.mState = 0;
+        task->mCamera.mActionParamChange.mState = 0;
         task->mCamera.mAttention.mEnable = false;
         mUnk180B = false;
     }
@@ -1766,11 +1766,11 @@ void EnemyQuarkStand::PlayModelEfp() {
     }
     mModel.SetNodeVisible("op_01_horn_l", 0);
     mModel.SetNodeVisible("op_01_hornlight_l", 0);
-    atn::EffectManager::instance_->mDirector.mUnk6C = 2;
+    atn::EffectManager::instance_->mDirector.mKind = 2;
     atn::eff::nbEffGroup(mEfp.get(), 0);
     atn::EffectManager::instance_->PlayEfp(*mEfp, &mModel, 1.0f);
     atn::EffectManager::instance_->PlayEfp(mBd008bEfp, &mModel, 1.0f);
-    atn::EffectManager::instance_->mDirector.mUnk6C = 0;
+    atn::EffectManager::instance_->mDirector.mKind = 0;
     mModelEfpPlaying = 1;
 }
 

@@ -123,7 +123,7 @@ void D2AMpMenuFriendRoom::SetState(int state) {
             atn::D2A_Task::Stop(mInfoBack);
             break;
         case STATE_LOBBY:
-            D2AMpMenuLobby::fn_804BBBA0(this, 1, lbl_8087F610->mUnk544);
+            D2AMpMenuLobby::fn_804BBBA0(this, 1, lbl_8087F610->mPlayedMode);
             D2AMpMenuMessageList::fn_804C2FF8(this);
             atn::D2A_Task::Stop(mInfoBack);
             break;

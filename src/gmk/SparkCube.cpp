@@ -72,7 +72,7 @@ void SparkCube::Slot8() {
         Update(*GetCurrentModel(), 1);
     }
     const atn::Matrix3x4* mtx = mModel.GetNodeMatrix("model01");
-    mColli.SetMatrix(mtx != 0 ? *mtx : mModel.mUnk008.mMtx);
+    mColli.SetMatrix(mtx != 0 ? *mtx : mModel.mPose.mMtx);
     mColli.SetFlags(1);
     ScriptParam param(mLocData + 1);
     ScriptTrigger(&param);
@@ -109,7 +109,7 @@ void SparkCube::LoopExecute() {
         Update(*GetCurrentModel(), 1);
     }
     const atn::Matrix3x4* mtx = mModel.GetNodeMatrix("model01");
-    mColli.SetMatrix(mtx != 0 ? *mtx : mModel.mUnk008.mMtx);
+    mColli.SetMatrix(mtx != 0 ? *mtx : mModel.mPose.mMtx);
     if (mState >= 3) {
         for (unsigned int i = 0; i < mUnk990.size(); i++) {
             mUnk990[i].fn_803EBE74(&mModelSpark);
@@ -247,7 +247,7 @@ int SparkCube::ScriptTrigger(ScriptParam* param) {
         BattleTask* battle = BattleTask::instance_;
         if (battle != 0) {
             battle->Explode(0, db::GetSkill(mSkillId), battle->GetHitId(),
-                            atn::GetTranslation(mModel.mUnk008.mMtx), atn::Vector3(0.0f, 0.0f, 0.0f),
+                            atn::GetTranslation(mModel.mPose.mMtx), atn::Vector3(0.0f, 0.0f, 0.0f),
                             0.0f, 0, 30, -1, -1, 1.0f);
         }
         mUnk924 = mUnk964[mState] + mUnk978[mState] * RANDOM_RATE();
@@ -331,7 +331,7 @@ const atn::ColliBase* SparkCube::Slot18() const {
 }
 
 atn::Vector3 SparkCube::Slot19() const {
-    return atn::GetTranslation(mModel.mUnk008.mMtx);
+    return atn::GetTranslation(mModel.mPose.mMtx);
 }
 
 float SparkCube::Slot20() const {

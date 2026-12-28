@@ -178,8 +178,8 @@ bool NewTitleTask::Query() {
             GameSystemSaveData* info = (GameSystemSaveData*)mSystemSaveData;
             info->fn_803CE448();
             if (!info->fn_803CE44C() && Config::instance_ != 0) {
-                Config::instance_->mUnk1140 = info->mUnk0A & 1;
-                Config::instance_->mUnk113C = info->mUnk08;
+                Config::instance_->mSaveTutorialShown = info->mUnk0A & 1;
+                Config::instance_->mSaveSlot = info->mUnk08;
             }
             // The title changes with the progress of the last game.
             if (mTitleNo == -1) {
@@ -202,7 +202,7 @@ bool NewTitleTask::Query() {
                     mTitleNo = 2;
                 }
             }
-            if (Config::instance_->mUnk194 != 0) {
+            if (Config::instance_->mIsDemo != 0) {
                 mTitleNo = 0;
             }
             char name[0x100];
@@ -518,7 +518,7 @@ void NewTitleTask::LoopExecute() {
     mUi->FreezeTask();
     mTitleCursor->FreezeTask();
 
-    if (Config::instance_->mUnk194 != 0) {
+    if (Config::instance_->mIsDemo != 0) {
         if (mUnkBB0 != 0) {
             if (--mButtonHoldFrame <= 0) {
                 mButtonHoldFrame = 0;
@@ -743,8 +743,8 @@ void NewTitleTask::LoopExecute() {
             if (!atn::NandManager::instance_->IsProcessing(error)) {
                 memset(mSystemSaveData, 0, sizeof(mSystemSaveData));
                 if (Config::instance_ != 0) {
-                    Config::instance_->mUnk1140 = false;
-                    Config::instance_->mUnk113C = 0;
+                    Config::instance_->mSaveTutorialShown = false;
+                    Config::instance_->mSaveSlot = 0;
                 }
                 if (mLoadBackground != 0) {
                     mLoadBackground->DeleteTask();
@@ -819,7 +819,7 @@ void NewTitleTask::LoopExecute() {
             }
             int num = mNoSaveData != 0 ? 1 : 3;
             const int* menu = mNoSaveData != 0 ? sMenuNewGame : sMenu;
-            if (mNoSaveData == 0 && Config::instance_->mUnk194 != 0 && Config::instance_->mUnk198 == 0) {
+            if (mNoSaveData == 0 && Config::instance_->mIsDemo != 0 && Config::instance_->mNoSave == 0) {
                 num = 2;
                 menu = sMenuNoMultiPlay;
             }
@@ -981,7 +981,7 @@ void NewTitleTask::LoopExecute() {
             }
             if (atn::NandManager::instance_ != 0) {
                 if (error == 0) {
-                    if (Config::instance_->mUnk198 == 0) {
+                    if (Config::instance_->mNoSave == 0) {
                         if (lbl_8087F470 != 0 && lbl_8087F470->IsQueriedTask()) {
                             if (lbl_8087F470 != 0) {
                                 lbl_8087F470->fn_803B9638();
@@ -1151,25 +1151,25 @@ void NewTitleTask::LoopExecute() {
 }
 
 void NewTitleTask::SetButtonUv() {
-    mPushOpen->SetVariableUv("btnUv", Config::instance_->mUnk48C.GetButtonUv(0));
-    mPushOpen->SetVariableUv("btnUvMask", Config::instance_->mUnk48C.GetButtonUv(0));
-    mPushLoop->SetVariableUv("btnUv", Config::instance_->mUnk48C.GetButtonUv(0));
-    mPushLoop->SetVariableUv("btnUvMask", Config::instance_->mUnk48C.GetButtonUv(0));
+    mPushOpen->SetVariableUv("btnUv", Config::instance_->mKeyInput.GetButtonUv(0));
+    mPushOpen->SetVariableUv("btnUvMask", Config::instance_->mKeyInput.GetButtonUv(0));
+    mPushLoop->SetVariableUv("btnUv", Config::instance_->mKeyInput.GetButtonUv(0));
+    mPushLoop->SetVariableUv("btnUvMask", Config::instance_->mKeyInput.GetButtonUv(0));
 }
 
 void NewTitleTask::Draw() {
     atn::DrawHelper* helper = atn::DrawHelper::instance_;
     if (helper != 0) {
         if (mUnkBB0 != 0 && mState == STATE_LOGO) {
-            atn::DrawHelper::instance_->DrawFont(439.0f, 60.0f, -1000.0f, 16.0f, 16.0f, Config::instance_->mUnk1F4.c_str(),
+            atn::DrawHelper::instance_->DrawFont(439.0f, 60.0f, -1000.0f, 16.0f, 16.0f, Config::instance_->mTitleText.c_str(),
                                                  0xFF000000, true, 1, 0.0f, false);
-            atn::DrawHelper::instance_->DrawFont(440.0f, 59.0f, -1000.0f, 16.0f, 16.0f, Config::instance_->mUnk1F4.c_str(),
+            atn::DrawHelper::instance_->DrawFont(440.0f, 59.0f, -1000.0f, 16.0f, 16.0f, Config::instance_->mTitleText.c_str(),
                                                  0xFF000000, true, 1, 0.0f, false);
-            atn::DrawHelper::instance_->DrawFont(441.0f, 60.0f, -1000.0f, 16.0f, 16.0f, Config::instance_->mUnk1F4.c_str(),
+            atn::DrawHelper::instance_->DrawFont(441.0f, 60.0f, -1000.0f, 16.0f, 16.0f, Config::instance_->mTitleText.c_str(),
                                                  0xFF000000, true, 1, 0.0f, false);
-            atn::DrawHelper::instance_->DrawFont(440.0f, 61.0f, -1000.0f, 16.0f, 16.0f, Config::instance_->mUnk1F4.c_str(),
+            atn::DrawHelper::instance_->DrawFont(440.0f, 61.0f, -1000.0f, 16.0f, 16.0f, Config::instance_->mTitleText.c_str(),
                                                  0xFF000000, true, 1, 0.0f, false);
-            atn::DrawHelper::instance_->DrawFont(440.0f, 60.0f, -1000.0f, 16.0f, 16.0f, Config::instance_->mUnk1F4.c_str(),
+            atn::DrawHelper::instance_->DrawFont(440.0f, 60.0f, -1000.0f, 16.0f, 16.0f, Config::instance_->mTitleText.c_str(),
                                                  0xFFFFFFFF, true, 1, 0.0f, false);
         }
 
@@ -1226,7 +1226,7 @@ void NewTitleTask::Draw() {
 
         int isMultiPlay = 1;
         const int* menu = mNoSaveData != 0 ? sMenuNewGame : sMenu;
-        if (mNoSaveData == 0 && Config::instance_->mUnk194 != 0 && Config::instance_->mUnk198 == 0) {
+        if (mNoSaveData == 0 && Config::instance_->mIsDemo != 0 && Config::instance_->mNoSave == 0) {
             isMultiPlay = 0;
             menu = sMenuNoMultiPlay;
         }

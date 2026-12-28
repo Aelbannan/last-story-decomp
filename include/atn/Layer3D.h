@@ -21,7 +21,7 @@ public:
     virtual void vfunc6();                    // slot 6 0x800B3454
 
 protected:
-    int mUnk14;                                // +0x14, bit 0 goes to RenderManager::mUnk954 (0x800B3430)
+    int mUnk14;                                // +0x14, bit 0 goes to RenderManager::mQueueEnabled (0x800B3430)
     static_vector<RenderNode*, 16> mDeferred;  // +0x18, entries of depth -1e7 or less: drawn by slot 4
 };
 

@@ -66,7 +66,7 @@ void CharaSightControl::SetTargetNode(atn::ModelBase* model, const char* node, c
         mType = 1;
         mSpeed = speed;
     } else {
-        mUnk08 = &model->mUnk008.mMtx;
+        mUnk08 = &model->mPose.mMtx;
         mOffset = offset;
         mType = 1;
         mSpeed = speed;

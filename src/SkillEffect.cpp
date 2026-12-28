@@ -337,7 +337,7 @@ void SkillEffect::fn_8059A0B8(const atn::EffFile* eff) {
     if (mUnk7C != 0) {
         return;
     }
-    atn::EffectManager::instance_->mUnkD0 = 1;
+    atn::EffectManager::instance_->mDisableCallback = 1;
     atn::EffectManager::instance_->SetUnkB8(5);
     if (atn::EffectManager::instance_->GroupCheck(&mMatrix, 1) == 0) {
         atn::Vector3 offset(0.0f, 5.0f, 0.0f);
@@ -350,16 +350,16 @@ void SkillEffect::fn_8059A0B8(const atn::EffFile* eff) {
                                               &color, 0, -1, 1);
     }
     atn::EffectManager::instance_->SetUnkB8(0);
-    atn::EffectManager::instance_->mUnkD0 = 0;
+    atn::EffectManager::instance_->mDisableCallback = 0;
     mUnk7C = 1;
 }
 
 // 0x8059A200
 void SkillEffect::fn_8059A200(int a) {
     if (mUnk7C != 0) {
-        atn::EffectManager::instance_->mUnkD0 = 1;
+        atn::EffectManager::instance_->mDisableCallback = 1;
         atn::EffectManager::instance_->GroupClear(&mMatrix, 1, a == 0);
-        atn::EffectManager::instance_->mUnkD0 = 0;
+        atn::EffectManager::instance_->mDisableCallback = 0;
         mUnk7C = 0;
     }
 }
@@ -389,23 +389,23 @@ bool fn_8059A29C(atn::Vector3& position, atn::Vector3& rotation, int flag) {
     unsigned int mask = 0x80080000;
     atn::ColliEntry entry;
     if (lbl_8087EE98->FindSegmentHit(&entry, start, end, mask, 0, 0) != 0) {
-        if (flag != 0 && entry.mUnk28.Dot(atn::Vector3(0.0f, 1.0f, 0.0f)) < 0.8660254f) {
+        if (flag != 0 && entry.mNormal.Dot(atn::Vector3(0.0f, 1.0f, 0.0f)) < 0.8660254f) {
             fail = 1;
         } else {
             if (flag == 0) {
                 float minCos = (float)cos(atn::math::DegreeToRadian(50.0f));
-                if (entry.mUnk28.Dot(atn::Vector3(0.0f, 1.0f, 0.0f)) < minCos) {
-                    entry.mUnk28 = atn::Vector3(0.0f, 1.0f, 0.0f);
+                if (entry.mNormal.Dot(atn::Vector3(0.0f, 1.0f, 0.0f)) < minCos) {
+                    entry.mNormal = atn::Vector3(0.0f, 1.0f, 0.0f);
                     entry.mPosition.y += 2.0f;
                 }
             }
             int isAttr20 = entry.IsAttribute(20);
             position = entry.mPosition;
-            rotation = atn::GetRotationFromDirection(entry.mUnk28);
+            rotation = atn::GetRotationFromDirection(entry.mNormal);
             rotation.x += (float)(M_PI / 2);
 
             float flatCos = (float)cos(atn::math::DegreeToRadian(5.0f));
-            if (entry.mUnk28.Dot(atn::Vector3(0.0f, 1.0f, 0.0f)) >= flatCos) {
+            if (entry.mNormal.Dot(atn::Vector3(0.0f, 1.0f, 0.0f)) >= flatCos) {
                 atn::Vector3 p3;
                 atn::Vector3 p4;
                 atn::Vector3 offset(0.0f, 0.0f, 15.0f);
@@ -415,13 +415,13 @@ bool fn_8059A29C(atn::Vector3& position, atn::Vector3& rotation, int flag) {
                     atn::Vector3 p2 = position + offset + atn::Vector3(0.0f, 1.0f, 0.0f);
                     if (lbl_8087EE98->FindSegmentHit(&entry, p1, p2, mask, 0, 0) != 0) {
                         p2 = entry.mPosition;
-                        p2 += entry.mUnk28 * 2.0f;
+                        p2 += entry.mNormal * 2.0f;
                     }
                     p3 = p2;
                     p4 = p2 + atn::Vector3(0.0f, -25.0f, 0.0f);
                     if (lbl_8087EE98->FindSegmentHit(&entry, p3, p4, mask, 0, 0) != 0) {
                         float stepCos = (float)cos(atn::math::DegreeToRadian(5.0f));
-                        if (entry.mUnk28.Dot(atn::Vector3(0.0f, 1.0f, 0.0f)) >= stepCos) {
+                        if (entry.mNormal.Dot(atn::Vector3(0.0f, 1.0f, 0.0f)) >= stepCos) {
                             if (entry.mPosition.y < minY) {
                                 minY = entry.mPosition.y;
                                 if (entry.mPosition.y < position.y) {

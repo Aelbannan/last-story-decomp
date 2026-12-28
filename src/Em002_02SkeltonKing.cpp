@@ -108,8 +108,8 @@ void Em002_02SkeltonKing::fn_80249394() {
         if (diff.GetSquareLength() < 1225.0f) {
             mActionMode = 7;
             mModel.SetMotion(0, 108, 0.0f, 0, 0, 0.1f, 1);
-            mModel.mUnk34C = 1;
-            mModel.mMotionSets[0].mUnk20 = 1.0f;
+            mModel.mActiveSetNum = 1;
+            mModel.mMotionSets[0].mWeight = 1.0f;
             mModel.SetMotionSpeed(0, 1.0f);
         } else {
             mApproachTimer++;

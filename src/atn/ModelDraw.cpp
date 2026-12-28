@@ -449,7 +449,7 @@ void fn_8009CC28(const MeshChunk* mesh, const Material* material, const Shader* 
     RenderManager::instance_->fn_800C08B0();
     Color color = RenderConfig::instance_->mShadow.mColor;
     int kind = RenderConfig::instance_->mShadow.mMode;
-    if (RenderManager::instance_->mScene->mUnk234) {
+    if (RenderManager::instance_->mScene->mHasShadow) {
         color = RenderManager::instance_->mScene->mShadow.mColor;
         kind = RenderManager::instance_->mScene->mShadow.mMode;
     }
@@ -599,7 +599,7 @@ void ModelDraw::fn_8009D58C(const NodeChunk* node, const NodeChunk::Mesh* nodeMe
     if (material == 0) {
         return;
     }
-    if (sDepthPass && !TestFlag(material->mUnk48, 2)) {
+    if (sDepthPass && !TestFlag(material->mFlags, 2)) {
         return;
     }
     const IRenderLayer* layer = RenderManager::instance_->GetLayer(RenderManager::instance_->mKind);
@@ -621,7 +621,7 @@ void ModelDraw::fn_8009D58C(const NodeChunk* node, const NodeChunk::Mesh* nodeMe
                 flags |= 2;
             } else if (config->mForceProject) {
                 flags |= 0x10;
-            } else if (TestAttribute(ModelBase::ATTRIBUTE_8000) || TestFlag(material->mUnk48, 1)) {
+            } else if (TestAttribute(ModelBase::ATTRIBUTE_8000) || TestFlag(material->mFlags, 1)) {
                 flags |= 0x10;
             } else {
                 flags |= 2;
@@ -635,8 +635,8 @@ void ModelDraw::fn_8009D58C(const NodeChunk* node, const NodeChunk::Mesh* nodeMe
     }
     if (config->mCloudsEnabled) {
         // The shadow of the clouds, on characters or on the background.
-        bool hasClouds = (TestFlag(mScene->mUnk0C8, 1) && TestAttribute(ModelBase::ATTRIBUTE_100)) ||
-                         (TestFlag(mScene->mUnk0C8, 2) && TestAttribute(ModelBase::ATTRIBUTE_8)) ||
+        bool hasClouds = (TestFlag(mScene->mCloudTargets, 1) && TestAttribute(ModelBase::ATTRIBUTE_100)) ||
+                         (TestFlag(mScene->mCloudTargets, 2) && TestAttribute(ModelBase::ATTRIBUTE_8)) ||
                          TestAttribute(ModelBase::ATTRIBUTE_100000);
         hasClouds = hasClouds && !TestAttribute(ModelBase::ATTRIBUTE_200000);
         if (hasClouds) {
@@ -652,7 +652,7 @@ void ModelDraw::fn_8009D58C(const NodeChunk* node, const NodeChunk::Mesh* nodeMe
         }
     }
     flags &= layer->GetUnk10();
-    if (mIsUnk1C4) {
+    if (mIsShadowLod) {
         flags |= 0x40;
     }
 
@@ -668,7 +668,7 @@ void ModelDraw::fn_8009D58C(const NodeChunk* node, const NodeChunk::Mesh* nodeMe
         distance = (shadow->GetCamera().GetPosition() - mSphere.mCenter).GetLength();
     }
     if (flags & 4) {
-        element.mLight = mUnk5C != 0 ? mUnk5C : mScene->fn_800C258C(mSphere);
+        element.mLight = mLightCoverage != 0 ? mLightCoverage : mScene->fn_800C258C(mSphere);
     }
     if (RenderManager::instance_->HasQueue() &&
         (RenderConfig::instance_->mDeferred || RenderManager::instance_->mKind == 8)) {

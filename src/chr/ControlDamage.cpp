@@ -45,7 +45,7 @@ ControlDamage::ControlDamage(CharaTask* owner, const atn::Vector3& direction, in
     if (mOwner->mCrouch) {
         mOwner->SetCrouch(0);
     }
-    model.mUnk34C = 1;
+    model.mActiveSetNum = 1;
     model.SetUnk20(0, 1.0f);
     if (fromBehind) {
         motionNo = 0x37;
@@ -101,7 +101,7 @@ ControlGuard::ControlGuard(CharaTask* owner, const atn::Vector3& direction, Char
     } else {
         mUnk08 = mOwner->mRotation;
     }
-    model.mUnk34C = 1;
+    model.mActiveSetNum = 1;
     model.SetUnk20(0, 1.0f);
     model.SetMotion(0, mOwner->mBaseMotions[26], 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
@@ -129,7 +129,7 @@ ControlAvoid::ControlAvoid(CharaTask* owner, const atn::Vector3& direction) : Co
     } else {
         mUnk08 = mOwner->GetFront();
     }
-    model.mUnk34C = 1;
+    model.mActiveSetNum = 1;
     model.SetUnk20(0, 1.0f);
     model.SetMotion(0, 0x1EA, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
@@ -165,7 +165,7 @@ ControlKnockdown::ControlKnockdown(CharaTask* owner, const atn::Vector3& directi
     if (mOwner->mCrouch) {
         mOwner->SetCrouch(0);
     }
-    model.mUnk34C = 1;
+    model.mActiveSetNum = 1;
     model.SetUnk20(0, 1.0f);
     if (motionNo >= 0 && model.GetMotion(motionNo) == 0) {
         motionNo = -1;
@@ -252,7 +252,7 @@ int ControlKnockdown::VFunc01() {
                         gimmick->ScriptTrigger(&param);
                     }
                 }
-                if ((entry.mUnk3C & 4u) != 4) {
+                if ((entry.mFlags & 4u) != 4) {
                     model.SetMotion(0, 0x3F, 0.0f, 0, 0, 0.1f, 1);
                     mUnk14 = 0;
                     mUnk18 = 1;
@@ -381,7 +381,7 @@ void ControlKnockdown::VFunc05() {
 ControlGetUp::ControlGetUp(CharaTask* owner) : ControlBase(owner) {
     mOwner->mCtrlModeSub = 0x1B;
     atn::Model& model = mOwner->mModel;
-    model.mUnk34C = 1;
+    model.mActiveSetNum = 1;
     model.SetUnk20(0, 1.0f);
     int motionNo = model.mMotionSets[0].mMotionNo;
     if (motionNo == 0x3D || motionNo == 0x1E0) {
@@ -439,7 +439,7 @@ void ControlRevival::VFunc14() {
 ControlRevivalSkelton::ControlRevivalSkelton(CharaTask* owner, int time) : ControlBase(owner), mUnk08(time) {
     mOwner->mCtrlModeSub = 0x1C;
     atn::Model& model = mOwner->mModel;
-    model.mUnk34C = 1;
+    model.mActiveSetNum = 1;
     model.SetUnk20(0, 1.0f);
     model.SetMotion(0, 0x14A, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionFrame(0, model.GetMotionEndFrame(0));
@@ -468,7 +468,7 @@ ControlFallDead::ControlFallDead(CharaTask* owner, const atn::Vector3& a) : Cont
     mUnk0C = 45;
     mUnk10.Set(0.0f, 0.0f, 1.0f);
     mUnk10.Transform(atn::RotMatrixY(a.y));
-    model.mUnk34C = 1;
+    model.mActiveSetNum = 1;
     model.SetUnk20(0, 1.0f);
     if (fabsf(atn::NormalizeAngle(a.y - mOwner->mRotation.y)) < (float)M_PI / 2.0f) {
         model.SetMotion(0, 0x1D3, 0.0f, 0, 0, 0.1f, 1);
@@ -559,7 +559,7 @@ ControlGuarded::ControlGuarded(CharaTask* owner, int a) : ControlBase(owner), mU
     owner->mCtrlModeSub = a ? ACTION_DAMAGE : ACTION_GUARDED;
     atn::Model& model = mOwner->mModel;
     mOwner->fn_801446F0();
-    model.mUnk34C = 1;
+    model.mActiveSetNum = 1;
     model.SetUnk20(0, 1.0f);
     model.SetMotion(0, a ? MOTION_GUARDED_A : MOTION_GUARDED_B, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
@@ -605,7 +605,7 @@ ControlDamageLastOne::ControlDamageLastOne(CharaTask* owner, const atn::Vector3&
     if (mOwner->GetGuard()) {
         mOwner->SetGuard(0);
     }
-    model.mUnk34C = 1;
+    model.mActiveSetNum = 1;
     model.SetUnk20(0, 1.0f);
     switch (mUnk20) {
     case 9:

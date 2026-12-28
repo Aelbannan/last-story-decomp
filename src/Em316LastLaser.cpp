@@ -206,7 +206,7 @@ void Em316LastLaser::LoopExecute() {
         atn::ColliEntry entry;
         if (lbl_8087EE98->FindSegmentHit(&entry, mPosition, end, 0x80000004, &mColliCapsule, 0)) {
             end = entry.mPosition;
-            mLaserTrace.fn_8031E8BC(entry.mPosition, entry.mUnk28);
+            mLaserTrace.fn_8031E8BC(entry.mPosition, entry.mNormal);
         }
     }
     mLaserTrace.Update();
@@ -339,7 +339,7 @@ void Em316LastLaser::fn_8031D350() {
     atn::Vector3 end = mPosition + direction * 1000.0f;
     atn::ColliEntry entry;
     if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, mPosition, end, 0x80000004, &mColliCapsule, 0)) {
-        mLaserTrace.fn_8031D6DC(entry.mPosition, entry.mUnk28);
+        mLaserTrace.fn_8031D6DC(entry.mPosition, entry.mNormal);
         mRotation = atn::GetRotationFromDirection((entry.mPosition - mPosition).GetNormalize());
     } else {
         fn_8031D2BC();

@@ -64,7 +64,7 @@ inline void EnemyQuarkFirst::EndWarpEffect() {
 
 inline void EnemyQuarkFirst::EndCamera(GameCamera* camera) {
     camera->mTarget = 0;
-    camera->mUnk46C.mState = 0;
+    camera->mActionParamChange.mState = 0;
     camera->mAttention.mEnable = false;
     mCameraActive = 0;
 }
@@ -361,8 +361,8 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
         break;
     case 6:
         mGuard = mStance == 1;
-        mModel.mUnk34C = 1;
-        mModel.mMotionSets[0].mUnk20 = 1.0f;
+        mModel.mActiveSetNum = 1;
+        mModel.mMotionSets[0].mWeight = 1.0f;
         mModel.mMotionSets[0].mSpeed = 1.0f;
         mModel.SetMotion(0, 326, 0.0f, 1, 0, 0.1f, 1);
         break;
@@ -423,8 +423,8 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
             NotifyEvent(mFullGuardActNotifyFlag);
         }
         mGuard = 0;
-        mModel.mUnk34C = 1;
-        mModel.mMotionSets[0].mUnk20 = 1.0f;
+        mModel.mActiveSetNum = 1;
+        mModel.mMotionSets[0].mWeight = 1.0f;
         mModel.mMotionSets[0].mSpeed = 1.0f;
         mModel.SetMotion(0, 371, 0.0f, 0, 0, 0.1f, 1);
         break;
@@ -449,8 +449,8 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
         mGuard = 0;
         mTarget = mAIData.mTarget;
         TurnToTarget(1.0f, 0.0f);
-        mModel.mUnk34C = 1;
-        mModel.mMotionSets[0].mUnk20 = 1.0f;
+        mModel.mActiveSetNum = 1;
+        mModel.mMotionSets[0].mWeight = 1.0f;
         mModel.mMotionSets[0].mSpeed = 1.0f;
         mModel.SetMotion(0, 330, 0.0f, 0, 0, 0.1f, 1);
         mModel.SetMotionFrame(0, 0.0f);
@@ -458,8 +458,8 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
     case 2:
         SetDead();
         SetControlMode(2);
-        mModel.mUnk34C = 1;
-        mModel.mMotionSets[0].mUnk20 = 1.0f;
+        mModel.mActiveSetNum = 1;
+        mModel.mMotionSets[0].mWeight = 1.0f;
         mModel.SetMotion(0, 54, 0.0f, 0, 1, 0.1f, 1);
         mModel.mMotionSets[0].mSpeed = 1.0f;
         if (GameVoice::instance_ != 0) {
@@ -613,8 +613,8 @@ void EnemyQuarkFirst::vfunc64() {
             break;
         case 9:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                mModel.mUnk34C = 1;
-                mModel.mMotionSets[0].mUnk20 = 1.0f;
+                mModel.mActiveSetNum = 1;
+                mModel.mMotionSets[0].mWeight = 1.0f;
                 mModel.mMotionSets[0].mSpeed = 1.0f;
                 mModel.SetMotion(0, 372, 0.0f, 1, 0, 0.1f, 1);
             }
@@ -653,8 +653,8 @@ void EnemyQuarkFirst::vfunc64() {
             if (mAction.mState == 0) {
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     mAction.mState++;
-                    mModel.mUnk34C = 1;
-                    mModel.mMotionSets[0].mUnk20 = 1.0f;
+                    mModel.mActiveSetNum = 1;
+                    mModel.mMotionSets[0].mWeight = 1.0f;
                     mModel.mMotionSets[0].mSpeed = 2.0f;
                     mModel.SetMotion(0, 331, 0.0f, 0, 0, 0.1f, 1);
                 } else if (mModel.GetMotionFrame(0) >= 22.0f) {
@@ -671,8 +671,8 @@ void EnemyQuarkFirst::vfunc64() {
             } else if (mAction.mState == 1) {
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     mAction.mState++;
-                    mModel.mUnk34C = 1;
-                    mModel.mMotionSets[0].mUnk20 = 1.0f;
+                    mModel.mActiveSetNum = 1;
+                    mModel.mMotionSets[0].mWeight = 1.0f;
                     mModel.mMotionSets[0].mSpeed = 1.0f;
                     mModel.SetMotion(0, 332, 0.0f, 0, 0, 0.1f, 1);
                 }
@@ -683,8 +683,8 @@ void EnemyQuarkFirst::vfunc64() {
         case 2:
             if (mModel.GetMotionNo(0) != 333) {
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                    mModel.mUnk34C = 1;
-                    mModel.mMotionSets[0].mUnk20 = 1.0f;
+                    mModel.mActiveSetNum = 1;
+                    mModel.mMotionSets[0].mWeight = 1.0f;
                     mModel.SetMotion(0, 333, 0.0f, 0, 1, 0.1f, 1);
                     mModel.mMotionSets[0].mSpeed = 0.5f;
                     mPosition.Set(0.0f, 0.0f, 0.0f);

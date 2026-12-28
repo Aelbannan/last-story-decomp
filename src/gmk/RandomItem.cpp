@@ -260,8 +260,8 @@ void RandomItem::fn_804348C4() {
     }
     GameCamera& camera = GameTask::instance_->mCamera;
     if (!CanCatch(camera)) {
-        camera.mUnk858 = 0;
-        camera.mUnk838 = 0;
+        camera.mTurnOnly = 0;
+        camera.mIsTurning = 0;
     }
     switch (mUnk11C) {
     case 1:

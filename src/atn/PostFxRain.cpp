@@ -209,11 +209,11 @@ void PostFxRain::fn_800B1598() {
     mRainSettings = &RenderConfig::Order()->mRain;
     mHazeSettings = &RenderConfig::Order()->mHaze;
     const Scene* scene = render->fn_800C1424();
-    if (scene->mUnk1E0 != 0) {
-        mRainSettings = &scene->mUnk1E4;
+    if (scene->mHasRain != 0) {
+        mRainSettings = &scene->mRain;
     }
-    if (scene->mUnk1F4 != 0) {
-        mHazeSettings = &scene->mUnk1F8;
+    if (scene->mHasHaze != 0) {
+        mHazeSettings = &scene->mHaze;
     }
 
     float rainWarp = mRainSettings->mEnabled != 0 ? mRainSettings->mWarp : 0.0f;

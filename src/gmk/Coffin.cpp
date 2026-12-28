@@ -174,10 +174,10 @@ void Coffin::LoopExecute() {
     mColliAfter[1].ClearFlags(1);
     if (mState >= 3 && mState <= 6) {
         mColliAfter[mUnk68C].SetFlags(1);
-        mColliAfter[mUnk68C].SetMatrix(mModel.mUnk008.mMtx);
+        mColliAfter[mUnk68C].SetMatrix(mModel.mPose.mMtx);
     } else {
         mColli.SetFlags(1);
-        mColli.SetMatrix(mModel.mUnk008.mMtx);
+        mColli.SetMatrix(mModel.mPose.mMtx);
     }
 
     switch (mState) {

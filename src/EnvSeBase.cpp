@@ -68,7 +68,7 @@ void EnvSeBase::Load(atn::Csv* csv) {
     csv->GetNextCell();
     mParam->Load(csv);
     vfunc5(csv);
-    if (EnvSeManager::instance_ != 0 && Config::instance_->mUnk07C != 0) {
+    if (EnvSeManager::instance_ != 0 && Config::instance_->mEnableMindows != 0) {
         atn::MindowsFolder* folder = EnvSeManager::instance_->mFolder;
         if (folder != 0) {
             char name[0x100];
@@ -95,7 +95,7 @@ void EnvSeBase::UpdatePlaying() {
     if (EnvSeManager::instance_->IsLoading() || EnvSeManager::instance_->mUnk078 != 0) {
         return;
     }
-    if (GameTask::instance_ != 0 && GameTask::instance_->mUnk54E4 != 0 && GameTask::instance_->mUnk54E4 != 8) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->mState != 0 && GameTask::instance_->mState != 8) {
         return;
     }
     mActive = 1;

@@ -191,7 +191,7 @@ void fn_80234CD8() {
                 model->fn_80094F14(item->mUnk50[0], item->mUnk50[1]);
                 model->SetMatrix(item->mMatrix);
                 model->CalcMatrixStack(0, 0);
-                model->mUnk008.mColor = item->mColor;
+                model->mPose.mColor = item->mColor;
                 int mode;
                 switch (item->mFlags & DRAW_BLEND_MASK) {
                 case 0x100:

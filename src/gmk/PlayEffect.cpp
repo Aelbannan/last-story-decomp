@@ -140,7 +140,7 @@ void PlayEffect::UpdateEffect(int mode) {
     mSound.Stop(10, 0);
     PlayEffectElem* elem = &mItems[mode];
     if (mode == 0) {
-        atn::EffectManager::instance_->mDirector.mUnk6C = 1;
+        atn::EffectManager::instance_->mDirector.mKind = 1;
     }
     atn::eff::nbEffGroup(this, 0);
     if (elem->mEff.mField00 != 0) {
@@ -159,7 +159,7 @@ void PlayEffect::UpdateEffect(int mode) {
         atn::EffectManager::instance_->GroupSetFlag(this, 0, 8);
     }
     if (mode == 0) {
-        atn::EffectManager::instance_->mDirector.mUnk6C = 0;
+        atn::EffectManager::instance_->mDirector.mKind = 0;
     }
     atn::SoundHandle sound = atn::SE::Play(elem->mName.c_str(), mPosition, 1.0f, 0, -1);
     if (mode == 0) {

@@ -51,7 +51,7 @@ Em310Gargoyle::Em310Gargoyle(atn::Task* parent, const gs::NpcSetPoint* point)
       mDebugDisp(0),
       mBulletRotX(1.3f),
       mBulletRotY(0.5f) {
-    const GameScene* scene = GameTask::instance_->mUnk10D8;
+    const GameScene* scene = GameTask::instance_->mScene;
     mBattleIndex = point->mId - 901;
     mBattleParam = sBattles[mBattleIndex];
     for (int i = 0; i < 4; i++) {
@@ -177,8 +177,8 @@ void Em310Gargoyle::LoopExecute() {
             for (int i = 1; i <= 2; i++) {
                 mRiders[i]->mModel.SetMotion(0, 40, 0.0f, 1, 0, 0.1f, 1);
                 mRiders[i]->mModel.SetMotionSpeed(0, 0.0f);
-                mRiders[i]->mModel.mUnk34C = 1;
-                mRiders[i]->mModel.mMotionSets[0].mUnk20 = 1.0f;
+                mRiders[i]->mModel.mActiveSetNum = 1;
+                mRiders[i]->mModel.mMotionSets[0].mWeight = 1.0f;
                 mRiders[i]->mInWater = 1;
                 mRiders[i]->Update();
             }
@@ -190,8 +190,8 @@ void Em310Gargoyle::LoopExecute() {
             mRiders[0]->mAttachMatrix = mModel.GetNodeMatrix("seatpoint_RF");
             mRiders[0]->mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
             mRiders[0]->mModel.SetMotionSpeed(0, 0.0f);
-            mRiders[0]->mModel.mUnk34C = 1;
-            mRiders[0]->mModel.mMotionSets[0].mUnk20 = 1.0f;
+            mRiders[0]->mModel.mActiveSetNum = 1;
+            mRiders[0]->mModel.mMotionSets[0].mWeight = 1.0f;
             mRiders[0]->Update();
         }
     }
@@ -355,22 +355,22 @@ void Em310Gargoyle::fn_8030B74C(const atn::Vector3* points, float rate) {
 
 void Em310Gargoyle::fn_8030B92C() {
     mFlySpeed += (4.0f - mFlySpeed) * 0.2f;
-    int first = GameTask::instance_->mUnk10D8->fn_803C17FC(mBattleParam.mStartPointId);
-    int last = GameTask::instance_->mUnk10D8->fn_803C17FC(mBattleParam.mEndPointId);
+    int first = GameTask::instance_->mScene->fn_803C17FC(mBattleParam.mStartPointId);
+    int last = GameTask::instance_->mScene->fn_803C17FC(mBattleParam.mEndPointId);
     int route[4];
     route[0] = mPrevRoutePoint;
     route[1] = mRoutePoint;
-    route[2] = GameTask::instance_->mUnk10D8->mUnkA0[route[1] - 1].fn_803CD958(last - 1);
+    route[2] = GameTask::instance_->mScene->mUnkA0[route[1] - 1].fn_803CD958(last - 1);
     if (route[2] == 0) {
         route[2] = first;
     }
-    route[3] = GameTask::instance_->mUnk10D8->mUnkA0[route[2] - 1].fn_803CD958(last - 1);
+    route[3] = GameTask::instance_->mScene->mUnkA0[route[2] - 1].fn_803CD958(last - 1);
     if (route[3] == 0) {
         route[3] = first;
     }
     atn::Vector3 points[4];
     for (int i = 0; i < 4; i++) {
-        points[i] = GameTask::instance_->mUnk10D8->GetMovePointByNo(route[i])->mPosition;
+        points[i] = GameTask::instance_->mScene->GetMovePointByNo(route[i])->mPosition;
     }
     mRouteRate += mFlySpeed / (points[2] - points[1]).GetLength();
     fn_8030B74C(points, mRouteRate);
@@ -578,14 +578,14 @@ void Em310Gargoyle::fn_8030CBC0() {
 void Em310Gargoyle::fn_8030CF84(int start) {
     mActionMode = 7;
     if (start) {
-        int first = GameTask::instance_->mUnk10D8->fn_803C17FC(mBattleParam.mStartPointId);
-        int last = GameTask::instance_->mUnk10D8->fn_803C17FC(mBattleParam.mEndPointId);
+        int first = GameTask::instance_->mScene->fn_803C17FC(mBattleParam.mStartPointId);
+        int last = GameTask::instance_->mScene->fn_803C17FC(mBattleParam.mEndPointId);
         mPrevRoutePoint = last;
         mRoutePoint = first;
         mRouteRate = 0.0f;
-        mPosition = GameTask::instance_->mUnk10D8->GetMovePointByNo(first)->mPosition;
+        mPosition = GameTask::instance_->mScene->GetMovePointByNo(first)->mPosition;
         mTilt = 0.0f;
-        mModel.mUnk34C = 1;
+        mModel.mActiveSetNum = 1;
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.mMotionSets[0].mBlend = 1.0f;
         mModel.SetMotion(0, 20, 0.0f, 1, 0, 0.1f, 1);
@@ -605,7 +605,7 @@ void Em310Gargoyle::fn_8030CF84(int start) {
 void Em310Gargoyle::fn_8030D0D8() {
     mActionMode = 8;
     SetControlMode(3);
-    const GameScene* scene = GameTask::instance_->mUnk10D8;
+    const GameScene* scene = GameTask::instance_->mScene;
     mDiveCurvePoints[0] = scene->GetMovePointByNo(mPrevRoutePoint)->mPosition;
     mDiveCurvePoints[1] = mPosition;
     mDiveCurvePoints[2] = mPosition + GetFront() * 150.0f;

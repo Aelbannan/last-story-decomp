@@ -252,7 +252,7 @@ static inline unsigned int GetSurfaceFlags(const ColliEntry& entry, int isUnk903
             if (isUnk9034) {
                 flags |= 1;
             }
-            if (entry.mUnk28.Dot(direction) < -0.8660254f) {
+            if (entry.mNormal.Dot(direction) < -0.8660254f) {
                 flags |= 8;
             }
         }
@@ -261,15 +261,15 @@ static inline unsigned int GetSurfaceFlags(const ColliEntry& entry, int isUnk903
         }
         if ((entry.mTransform->GetFlags() & 0x1000) == 0x1000) {
             flags |= 0x40;
-            *point = entry.mUnk04;
+            *point = entry.mContact;
         }
         if ((entry.mTransform->GetFlags() & 0x2000) == 0x2000) {
             flags |= 0x80;
-            *point = entry.mUnk04;
+            *point = entry.mContact;
         }
         if ((entry.mTransform->GetFlags() & 0x4000) == 0x4000) {
             flags |= 0x200;
-            *point = entry.mUnk04;
+            *point = entry.mContact;
         }
         if ((entry.mTransform->GetFlags() & 0x8000) == 0x8000) {
             flags |= 0x400;
@@ -307,19 +307,19 @@ int ColliList::FindSphereHit(ColliEntry* result, const Vector3& start, const Vec
         ColliEntry entry;
         Vector3 end = velocity + start;
         if (FindSegmentHit(&entry, start, end, mask | 0x800000, ignore, flag)) {
-            velocity = entry.mUnk04 - start;
+            velocity = entry.mContact - start;
             float length = velocity.GetLength();
             if (length > 0.01f) {
                 velocity -= velocity.GetNormalize() * MIN(0.5f * radius, 0.95f * length);
             }
-            if (entry.mUnk28.Dot(up) > 0.70710677f) {
+            if (entry.mNormal.Dot(up) > 0.70710677f) {
                 if (entry.mTransform != 0) {
                     transform = entry.mTransform;
                 }
                 if (entry.mOwner != 0 && (entry.mOwner->GetFlags() & 2) != 2) {
                     state |= 1;
                 }
-            } else if (entry.mUnk28.Dot(up) < -0.70710677f) {
+            } else if (entry.mNormal.Dot(up) < -0.70710677f) {
                 if (entry.mOwner != 0 && (entry.mOwner->GetFlags() & 2) != 2) {
                     state |= 0x100;
                 }
@@ -365,16 +365,16 @@ int ColliList::FindSphereHit(ColliEntry* result, const Vector3& start, const Vec
                     state |= 4;
                     continue;
                 }
-                if (nearestType >= entries[i].mUnk00) {
-                    float distance = GetSquareDistance(last, entries[i].mUnk04);
+                if (nearestType >= entries[i].mHitType) {
+                    float distance = GetSquareDistance(last, entries[i].mContact);
                     for (int j = 0; j < num; j++) {
-                        if (hits[j].mUnk40 == entries[i].mUnk40) {
+                        if (hits[j].mTriangle == entries[i].mTriangle) {
                             distance += 4.0f * (radius * radius);
                         }
                     }
-                    if (nearestType > entries[i].mUnk00 || nearest > distance) {
+                    if (nearestType > entries[i].mHitType || nearest > distance) {
                         nearest = distance;
-                        nearestType = entries[i].mUnk00;
+                        nearestType = entries[i].mHitType;
                         index = i;
                     }
                 }
@@ -389,12 +389,12 @@ int ColliList::FindSphereHit(ColliEntry* result, const Vector3& start, const Vec
             int isOldWall = 0;
             int second = -1;
             for (int i = 0; i < count; i++) {
-                if ((entries[i].mTransform->GetFlags() & 0x400) == 0x400 || i == index || entries[i].mUnk00 != 1) {
+                if ((entries[i].mTransform->GetFlags() & 0x400) == 0x400 || i == index || entries[i].mHitType != 1) {
                     continue;
                 }
-                float distance = GetSquareDistance(last, entries[i].mUnk04);
-                if (secondNearest > distance && entries[i].mUnk28.Dot(up) < 0.25881904f) {
-                    float dot = entries[index].mUnk28.Dot(entries[i].mUnk28);
+                float distance = GetSquareDistance(last, entries[i].mContact);
+                if (secondNearest > distance && entries[i].mNormal.Dot(up) < 0.25881904f) {
+                    float dot = entries[index].mNormal.Dot(entries[i].mNormal);
                     if (dot > -0.9659258f && dot < 0.9659258f) {
                         secondNearest = distance;
                         second = i;
@@ -403,23 +403,23 @@ int ColliList::FindSphereHit(ColliEntry* result, const Vector3& start, const Vec
                 }
             }
 
-            float upDot = entries[index].mUnk28.Dot(up);
+            float upDot = entries[index].mNormal.Dot(up);
             hits[num] = entries[index];
             int found = -1;
             for (int i = 0; i < num; i++) {
-                if (hits[i].mUnk40 == hits[num].mUnk40) {
+                if (hits[i].mTriangle == hits[num].mTriangle) {
                     found = i;
                     break;
                 }
             }
             if (found >= 0) {
-                if (entries[index].mUnk00 == 1) {
+                if (entries[index].mHitType == 1) {
                     if (upDot < 0.25881904f && num >= 2) {
                         int other = -1;
                         for (int i = 0; i < num; i++) {
-                            if (hits[i].mUnk00 == 1 && hits[i].mUnk40 != entries[index].mUnk40 &&
-                                hits[i].mUnk28.Dot(up) < 0.25881904f) {
-                                float dot = entries[index].mUnk28.Dot(hits[i].mUnk28);
+                            if (hits[i].mHitType == 1 && hits[i].mTriangle != entries[index].mTriangle &&
+                                hits[i].mNormal.Dot(up) < 0.25881904f) {
+                                float dot = entries[index].mNormal.Dot(hits[i].mNormal);
                                 if (dot > -0.9659258f && dot < 0.9659258f) {
                                     cosine = dot;
                                     other = i;
@@ -442,22 +442,22 @@ int ColliList::FindSphereHit(ColliEntry* result, const Vector3& start, const Vec
 
             // Between two walls the sphere stops where it touches both.
             int isSliding = 1;
-            if (second >= 0 && entries[index].mUnk00 == 1 && upDot < 0.25881904f) {
+            if (second >= 0 && entries[index].mHitType == 1 && upDot < 0.25881904f) {
                 float halfCosine = (float)cos(0.5f * (float)acos(cosine));
-                Vector3 middle = entries[index].mUnk28 + entries[second].mUnk28;
+                Vector3 middle = entries[index].mNormal + entries[second].mNormal;
                 if (middle.GetSquareLength() > 1e-05f) {
                     middle.Normalize();
                     Vector3 flat(direction.x, 0.0f, direction.z);
                     if (isOldWall || (flat.GetSquareLength() > 1e-05f &&
                                       flat.GetNormalize().Dot(-middle) >= halfCosine)) {
                         ColliRay wall;
-                        wall.mOrigin = entries[index].mUnk04;
+                        wall.mOrigin = entries[index].mContact;
                         wall.mOrigin.y = 0.0f;
-                        wall.mDirection = entries[index].mUnk28.Cross(up);
+                        wall.mDirection = entries[index].mNormal.Cross(up);
                         ColliRay otherWall;
-                        otherWall.mOrigin = entries[second].mUnk04;
+                        otherWall.mOrigin = entries[second].mContact;
                         otherWall.mOrigin.y = 0.0f;
-                        otherWall.mDirection = entries[second].mUnk28.Cross(up);
+                        otherWall.mDirection = entries[second].mNormal.Cross(up);
                         Vector3 position = entries[index].mPosition;
                         position.y = 0.0f;
                         if (GetSquareDistance(position, otherWall, 0) < sphere.mRadius * sphere.mRadius) {
@@ -482,7 +482,7 @@ int ColliList::FindSphereHit(ColliEntry* result, const Vector3& start, const Vec
             }
             if (isSliding) {
                 if (upDot > 0.5f && entries[index].mOwner != 0 && (entries[index].mOwner->GetFlags() & 2) != 2 &&
-                    entries[index].mUnk00 == 1) {
+                    entries[index].mHitType == 1) {
                     // On the ground it only moves up.
                     float distance = (float)sqrt(nearest);
                     float height = distance / upDot;
@@ -495,9 +495,9 @@ int ColliList::FindSphereHit(ColliEntry* result, const Vector3& start, const Vec
                     velocity.Set(0.0f, 0.0f, 0.0f);
                 } else {
                     velocity = sphere.mCenter - entries[index].mPosition;
-                    Vector3 offset = entries[index].mUnk1C * 0.001f;
+                    Vector3 offset = entries[index].mContactNormal * 0.001f;
                     sphere.mCenter = entries[index].mPosition + offset;
-                    Vector3 blocked = entries[index].mUnk1C * velocity.Dot(entries[index].mUnk1C);
+                    Vector3 blocked = entries[index].mContactNormal * velocity.Dot(entries[index].mContactNormal);
                     velocity -= blocked;
                 }
             }
@@ -532,15 +532,15 @@ int ColliList::FindSphereHit(ColliEntry* result, const Vector3& start, const Vec
         ColliEntry entry;
         Vector3 end = sphere.mCenter + way * radius;
         if (FindSegmentHit(&entry, start, end, mask | 0x80000000, ignore, flag)) {
-            sphere.mCenter = entry.mUnk04 + entry.mUnk1C * radius;
-            if (entry.mUnk28.Dot(up) > 0.70710677f) {
+            sphere.mCenter = entry.mContact + entry.mContactNormal * radius;
+            if (entry.mNormal.Dot(up) > 0.70710677f) {
                 if (entry.mTransform != 0) {
                     transform = entry.mTransform;
                 }
                 if (entry.mOwner != 0 && (entry.mOwner->GetFlags() & 2) != 2) {
                     state |= 1;
                 }
-            } else if (entry.mUnk28.Dot(up) < -0.70710677f) {
+            } else if (entry.mNormal.Dot(up) < -0.70710677f) {
                 if (entry.mOwner != 0 && (entry.mOwner->GetFlags() & 2) != 2) {
                     state |= 0x100;
                 }
@@ -558,19 +558,19 @@ int ColliList::FindSphereHit(ColliEntry* result, const Vector3& start, const Vec
 
     if (result != 0) {
         result->mPosition = sphere.mCenter;
-        result->mUnk04 = sphere.mCenter;
+        result->mContact = sphere.mCenter;
         result->mTransform = transform;
-        result->mUnk3C = state;
+        result->mFlags = state;
         result->mOwner = owner;
-        result->mUnk44 = point;
+        result->mSurfacePoint = point;
         float limit = 10000.0f + (radius * radius + move.GetSquareLength());
         if (!((result->mPosition.x - start.x) * (result->mPosition.x - start.x) < limit &&
               (result->mPosition.y - start.y) * (result->mPosition.y - start.y) < limit &&
               (result->mPosition.z - start.z) * (result->mPosition.z - start.z) < limit)) {
             result->mPosition = start;
-            result->mUnk04 = start;
+            result->mContact = start;
             result->mTransform = 0;
-            result->mUnk3C = 0;
+            result->mFlags = 0;
             result->mOwner = 0;
             return 0;
         }
@@ -582,9 +582,9 @@ int ColliList::FindSphereHit(ColliEntry* result, const Vector3& start, const Vec
             if (velocity.GetSquareLength() > 0.04f * (radius * radius)) {
                 FindSphereHit(result, start, velocity, radius, mask | 0x81000000, ignore, flag);
                 result->mTransform = transform;
-                result->mUnk3C = state;
+                result->mFlags = state;
                 result->mOwner = owner;
-                result->mUnk44 = point;
+                result->mSurfacePoint = point;
             }
         }
     }
@@ -630,10 +630,10 @@ int ColliList::FindSegmentHit(ColliEntry* result, const Vector3& start, const Ve
             float nearest = 1e16f;
             int index = -1;
             for (int i = 0; i < count; i++) {
-                if (mUnk9030 != 0 && entries[i].mPosition.y > mUnk902C) {
+                if (mUseMaxHitHeight != 0 && entries[i].mPosition.y > mMaxHitHeight) {
                     continue;
                 }
-                float distance = segment.mStart.GetDistance(entries[i].mUnk04);
+                float distance = segment.mStart.GetDistance(entries[i].mContact);
                 if (nearest > distance) {
                     nearest = distance;
                     index = i;
@@ -642,26 +642,26 @@ int ColliList::FindSegmentHit(ColliEntry* result, const Vector3& start, const Ve
             if (index != -1) {
                 if (result != 0) {
                     *result = entries[index];
-                    float dot = entries[index].mUnk28.Dot(Vector3(0.0f, 1.0f, 0.0f));
+                    float dot = entries[index].mNormal.Dot(Vector3(0.0f, 1.0f, 0.0f));
                     if (dot > 0.70710677f) {
                         if (entries[index].mOwner != 0 && (entries[index].mOwner->GetFlags() & 2) != 2) {
-                            result->mUnk3C |= 1;
+                            result->mFlags |= 1;
                         }
                     } else if (dot < -0.70710677f) {
                         if (entries[index].mOwner != 0 && (entries[index].mOwner->GetFlags() & 2) != 2) {
-                            result->mUnk3C |= 0x100;
+                            result->mFlags |= 0x100;
                         }
                     } else if (entries[index].mOwner != 0 && (entries[index].mOwner->GetFlags() & 2) != 2) {
-                        result->mUnk3C |= 0x20;
+                        result->mFlags |= 0x20;
                     }
                     if (entries[index].mOwner != 0 && (entries[index].mOwner->GetFlags() & 2) == 2) {
-                        result->mUnk3C |= 2;
+                        result->mFlags |= 2;
                         result->mOwner = entries[index].mOwner;
                     }
-                    result->mUnk3C |= GetSurfaceFlags(entries[index], mUnk9034, direction, &result->mUnk44);
-                    if (!((result->mUnk04.x - start.x) * (result->mUnk04.x - start.x) < 10000.0f + squareLength &&
-                          (result->mUnk04.y - start.y) * (result->mUnk04.y - start.y) < 10000.0f + squareLength &&
-                          (result->mUnk04.z - start.z) * (result->mUnk04.z - start.z) < 10000.0f + squareLength)) {
+                    result->mFlags |= GetSurfaceFlags(entries[index], mUnk9034, direction, &result->mSurfacePoint);
+                    if (!((result->mContact.x - start.x) * (result->mContact.x - start.x) < 10000.0f + squareLength &&
+                          (result->mContact.y - start.y) * (result->mContact.y - start.y) < 10000.0f + squareLength &&
+                          (result->mContact.z - start.z) * (result->mContact.z - start.z) < 10000.0f + squareLength)) {
                         return 0;
                     }
                 }

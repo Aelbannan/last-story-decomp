@@ -120,8 +120,8 @@ void RenderManager::fn_800BC798() {
 RenderManager::RenderManager()
     : mUnk0FC(0.0f, 0.0f), mKind(-1), mUnk314(0),
       mDepthRampBuffer(0), mUnk550(0), mUnk554(0), mIsFogSet(0) {
-    mUnk54960 = 0;
-    mUnk54964 = 0;
+    mReflectionEnabled = 0;
+    mUseCameraPosition = 0;
     memset(mLists, 0, sizeof(mLists));
     memset(mListSizes, 0, sizeof(mListSizes));
     memset(mLayers, 0, sizeof(mLayers));
@@ -191,7 +191,7 @@ void RenderManager::fn_800BD9C0(int nodeSize, const std::string&) {
     mDepthBuffer = MemoryManager::Instance()->AllocFromMem2(size, 0x20, MEMORY_TAG_6, "", "", 0, 0);
     mFrameBuffer.Create(width, height, GX_TF_RGBA8, 1, "FrameBuffer");
     GXInitTexObjLOD(&mFrameBuffer.mTexObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
-    fn_800BC468(&mUnk530);
+    fn_800BC468(&mRampTexObj);
     fn_800BC618(&mDepthRamp, RenderConfig::instance_->mBias);
     GXInitTexObj(&mDepthTexture, mDepthBuffer, width, height, GX_TF_IA8, GX_CLAMP, GX_CLAMP, GX_FALSE);
     GXInitTexObjLOD(&mDepthTexture, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
@@ -344,7 +344,7 @@ void RenderManager::fn_800BDBC8() {
     device->mClearColor = RenderConfig::instance_->mClearColor.ToArgb();
     device->fn_8007192C();
     fn_800BDB40(0);
-    mUnk8B0();
+    mFrameBeginCallback();
     mUnk0FC = Vector2(0.0f, 0.0f);
     GraphicsDevice::instance_->ResetViewport();
     if (RenderConfig::instance_->mDebugParam.mDrawLight != 0) {
@@ -355,7 +355,7 @@ void RenderManager::fn_800BDBC8() {
         if (i == 3 && RenderConfig::instance_->mShadow.mEnabled == 0) {
             continue;
         }
-        if (i == 4 && mUnk54960 == 0) {
+        if (i == 4 && mReflectionEnabled == 0) {
             continue;
         }
         mKind = i;
@@ -372,7 +372,7 @@ void RenderManager::fn_800BDBC8() {
         if (i == 3 && RenderConfig::instance_->mShadow.mEnabled == 0) {
             continue;
         }
-        if (i == 4 && mUnk54960 == 0) {
+        if (i == 4 && mReflectionEnabled == 0) {
             continue;
         }
         mKind = i;
@@ -398,16 +398,16 @@ void RenderManager::fn_800BDBC8() {
     }
     LCDisable();
 
-    mUnk8C8();
+    mLayersEndCallback();
     memset(mLists, 0, sizeof(mLists));
     memset(mListSizes, 0, sizeof(mListSizes));
     mNodes.Clear();
     DrawHelper::instance_->mCommands.Clear();
     mResolveTextures.clear();
-    mUnk54960 = 0;
-    mUnk8E0();
+    mReflectionEnabled = 0;
+    mBeforeShowCallback();
     device->fn_80071AFC();
-    mUnk8F8();
+    mAfterShowCallback();
 }
 
 void RenderManager::fn_800BFAC4() {}
@@ -753,7 +753,7 @@ Scene* RenderManager::FindScene(Sphere sphere) const {
 
 Scene* RenderManager::fn_800C1424() const {
     Sphere sphere;
-    sphere.mCenter = mUnk54964 != 0 ? mCamera.mPosition : mCamera.mTarget;
+    sphere.mCenter = mUseCameraPosition != 0 ? mCamera.mPosition : mCamera.mTarget;
     sphere.mRadius = 1.0f;
     return FindScene(sphere);
 }

@@ -140,8 +140,8 @@ void EnemySeaLizerd::fn_80354DA4() {
         mActionMode = 7;
         mThrown = 0;
         mModel.SetMotion(0, 322, 0.0f, 0, 1, 0.2f, 1);
-        mModel.mUnk34C = 1;
-        mModel.mMotionSets[0].mUnk20 = 1.0f;
+        mModel.mActiveSetNum = 1;
+        mModel.mMotionSets[0].mWeight = 1.0f;
         mModel.SetMotionSpeed(0, 1.0f);
         mThrowTarget = mAIData.mTarget;
         mThrowTimer = 0;
@@ -168,7 +168,7 @@ void EnemySeaLizerd::fn_80354EE4() {
             float squareLength = direction.x * direction.x + direction.z * direction.z;
             float distance = sqrt(squareLength);
             float time = distance / skill->mEffect.mBulletSpeed;
-            float gravity = -98.1f / (Config::instance_->mUnk030 * Config::instance_->mUnk030);
+            float gravity = -98.1f / (Config::instance_->mFrameRate * Config::instance_->mFrameRate);
             float speed = direction.y / time + -0.5f * time * gravity;
             direction.y = 0.0f;
             direction.Normalize();
@@ -189,9 +189,9 @@ void EnemySeaLizerd::fn_80355390() {
     mActionMode = 6;
     mThrown = 0;
     mModel.SetMotion(0, 319, 0.0f, 0, 1, 0.2f, 1);
-    mModel.mUnk34C = 1;
+    mModel.mActiveSetNum = 1;
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionFrame(0, 6.0f);
     mDamageCount = 0;
     mJumpStart = mPosition;
@@ -203,7 +203,7 @@ void EnemySeaLizerd::fn_80355390() {
     atn::ColliEntry entry;
     atn::ColliList* list = lbl_8087EE98;
     if (list->FindSegmentHit(&entry, start, end, GetColliMask() | 0x80000000, 0, 0)) {
-        mJumpEnd = entry.mUnk04;
+        mJumpEnd = entry.mContact;
     }
     atn::Vector3 direction = mJumpEnd - mPosition;
     direction.y = 0.0f;

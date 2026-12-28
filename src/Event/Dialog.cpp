@@ -133,8 +133,8 @@ Dialog::Dialog(atn::Task* parent)
     mButton = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_c_event_button.d2a", 0);
     mButton->SetTaskPause(1);
     mFilter.LoadRequest("/data/texture/ui_c_event_under_filter.texture");
-    mFilter.mUnk2D = 0;
-    mFilter.mUnk2E = 0;
+    mFilter.mWrapS = 0;
+    mFilter.mWrapT = 0;
     mLipSyncParams.Create(8, MEMORY_TAG_4);
     for (unsigned int i = 0; i < mLipSyncParams.size(); i++) {
         mLipSyncParams[i].mUnk00 = 5;
@@ -277,7 +277,7 @@ void Dialog::Start() {
         }
     }
     atn::TextAnimation::instance_->fn_800DAA3C(0);
-    lbl_8087EF8C->mUnk778 = 17;
+    lbl_8087EF8C->mLayer = 17;
     mFilterFrame = 0;
     mDof = atn::RenderConfig::instance_->mDof;
     mUnk198 = 0;
@@ -300,7 +300,7 @@ bool Dialog::fn_802291BC() {
 
 // 0x80229240
 void Dialog::End() {
-    lbl_8087EF8C->mUnk778 = 14;
+    lbl_8087EF8C->mLayer = 14;
     if (GameTask::instance_ != 0) {
         GameTask::instance_->SetGlobalFlag(3, mSavedFlag, 0);
     }

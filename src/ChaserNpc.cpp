@@ -102,7 +102,7 @@ void ChaserNpc::fn_80180AE0() {
         break;
     }
 
-    if (Config::instance_->mChaseNpc.mUnk00 == 0) {
+    if (Config::instance_->mChaseNpc.mDrawDebugInfo == 0) {
         return;
     }
     atn::Vector3 screen =
@@ -296,7 +296,7 @@ void ChaserNpc::fn_80181A64() {
 void ChaserNpc::fn_80181D94() {
     CharaPointMove* pointMove = &mAIData.mPointMove;
     if (!pointMove->fn_80125474()) {
-        GameScene* scene = GameTask::instance_->mUnk10D8;
+        GameScene* scene = GameTask::instance_->mScene;
         int no = scene->FindMovePoint(mPosition, 0, 0, 0, -1.0f, 1);
         if (no != 0) {
             mPosition = scene->GetMovePointByNo(no)->GetPosition();
@@ -325,8 +325,8 @@ void ChaserNpc::fn_80181D94() {
 bool ChaserNpc::CheckPlayer() {
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     float distance = (player->mPosition - mPosition).GetLength();
-    float viewAngle = Config::instance_->mChaseNpc.mUnk34;
-    if (distance < Config::instance_->mChaseNpc.mUnk30) {
+    float viewAngle = Config::instance_->mChaseNpc.mNearVisAngle;
+    if (distance < Config::instance_->mChaseNpc.mNearVisDistance) {
         bool result = false;
         atn::Vector3 offset(0.0f, 20.0f, 0.0f);
         atn::Vector3 start = mPosition + offset;
@@ -337,10 +337,10 @@ bool ChaserNpc::CheckPlayer() {
         if ((float)acos(front.GetNormalize().Dot(direction)) < 0.5f * viewAngle) {
             atn::ColliEntry entry;
             result = !lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0);
-            if (Config::instance_->mChaseNpc.mUnk00 != 0) {
+            if (Config::instance_->mChaseNpc.mDrawDebugInfo != 0) {
                 if (!result) {
-                    atn::DrawHelper::instance_->DrawLine(start, entry.mUnk04, 0.0f, 0xFFFFFF00);
-                    atn::DrawHelper::instance_->DrawLine(entry.mUnk04, end, 0.0f, 0xFF4D4D00);
+                    atn::DrawHelper::instance_->DrawLine(start, entry.mContact, 0.0f, 0xFFFFFF00);
+                    atn::DrawHelper::instance_->DrawLine(entry.mContact, end, 0.0f, 0xFF4D4D00);
                 } else {
                     atn::DrawHelper::instance_->DrawLine(start, end, 0.0f, 0xFF4D4D00);
                 }

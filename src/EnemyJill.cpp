@@ -465,7 +465,7 @@ void EnemyJill::fn_8032F6A8() {
     if (mStopTalking) {
         play = false;
     }
-    if (GameTask::instance_ != 0 && GameTask::instance_->mUnk54E4 != 0) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->mState != 0) {
         play = false;
     }
     if (GameUI::instance_ != 0) {

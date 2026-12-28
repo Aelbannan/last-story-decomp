@@ -16,6 +16,7 @@ class Texture;
 
 // Shared model of all instances of one file, sizeof 0x22C (allocated at 0x8009F788).
 // The class name is in the RSO; that it names this type is inferred.
+// Member names without a source in their comment are descriptive.
 class ModelInstanceEntry {
 public:
     explicit ModelInstanceEntry(const char* name);
@@ -33,8 +34,8 @@ public:
     void Release() { mRefCount--; }
 
     LH_Binary mHandle;      // +0x000
-    int mUnk008;            // +0x008: set once mHandle has been processed (0x8009FFCC)
-    int mUnk00C;            // +0x00C: set once the model has finished loading (0x8009FFCC)
+    int mIsProcessed;       // +0x008: set once mHandle has been processed (0x8009FFCC)
+    int mIsLoaded;          // +0x00C: set once the model has finished loading (0x8009FFCC)
     ModelBase mModel;       // +0x010
     unsigned int mNameCrc;  // +0x224
     int mRefCount;          // +0x228
@@ -42,6 +43,7 @@ public:
 
 // One placement of a shared model, sizeof 0x88 (allocated at 0x8040134C).
 // Vtable 0x80778958, constructor 0x8009E5A0.
+// Member names without a source in their comment are descriptive.
 class ModelInstance : public IRender {
 public:
     // Visibility per group of layers, tested against RenderManager::mKind in Render.
@@ -90,9 +92,9 @@ public:
 
     // Weak at 0x80498F14: the part of the light map that belongs to the object; the name is descriptive.
     void SetLightMapRect(const Vector2& offset, float scale) {
-        mUnk70 = scale;
-        mUnk74.x = -1.0f * offset.x / mUnk70;
-        mUnk74.y = 1.0f - (offset.y + scale) / mUnk70;
+        mLightMapScale = scale;
+        mLightMapOffset.x = -1.0f * offset.x / mLightMapScale;
+        mLightMapOffset.y = 1.0f - (offset.y + scale) / mLightMapScale;
     }
 
     virtual ~ModelInstance();
@@ -110,10 +112,10 @@ public:
     Scene* mScene;               // +0x64: found from mSphere on first use
     Scene* mPrevScene;           // +0x68: scene of the shared model, put back after Render
     int mAttributes;             // +0x6C: added to the shared model's attributes during Render
-    float mUnk70;                // +0x70: 1
-    Vector2 mUnk74;              // +0x74
-    Texture* mLightMap;          // +0x7C: if set, mUnk70 and mUnk74 are applied (0x8009F4AC)
-    const Matrix3x4* mUnk80;     // +0x80: node matrices of its own, null if it uses those of the model
+    float mLightMapScale;        // +0x70: 1
+    Vector2 mLightMapOffset;     // +0x74
+    Texture* mLightMap;          // +0x7C: if set, mLightMapScale and mLightMapOffset are applied (0x8009F4AC)
+    const Matrix3x4* mNodeMtx;   // +0x80: node matrices of its own, null if it uses those of the model
     Flag mFlag;                  // +0x84
 };
 

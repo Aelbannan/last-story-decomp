@@ -250,7 +250,7 @@ void LayerOcclusionCPU::fn_800B448C(const OccluderTree* tree, const Frustum* fru
 void LayerOcclusionCPU::fn_800B4694(const ModelBase* model, const OccluderChunk* chunk) {
     for (int i = 0; i < chunk->mPartCount; i++) {
         const OccluderChunk::Part* part = chunk->mParts[i];
-        Matrix3x4 matrix = *(part->mNodeNo < 0 ? 0 : &model->mUnk008.mNodeMtx[part->mNodeNo]);
+        Matrix3x4 matrix = *(part->mNodeNo < 0 ? 0 : &model->mPose.mNodeMtx[part->mNodeNo]);
         bool isIdentity = matrix == lbl_807C7060;
         int count = part->mIndexCount;
         const unsigned short* indices = part->mIndices;

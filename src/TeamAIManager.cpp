@@ -133,7 +133,7 @@ void TeamAIManager::GetScriptName(char* name, int id) {
 }
 
 void TeamAIManager::fn_805B3658() {
-    GameScene* scene = GameTask::instance_->mUnk10D8;
+    GameScene* scene = GameTask::instance_->mScene;
     mTeams.Destroy();
     mRoot.Clear();
     int total = scene->mUnk148.size() + scene->mUnk150.size();
@@ -182,13 +182,13 @@ void TeamAIManager::fn_805B38B8(const gs::ScriptCommand* command) {
     cmd.mData.mMove.mSelect = com->mSelect;
     switch (com->mPointType) {
     case 0:
-        cmd.mData.mMove.mMovePoints = FindGroupById(GameTask::instance_->mUnk10D8->mMovePointGroupList, com->mGroupId);
+        cmd.mData.mMove.mMovePoints = FindGroupById(GameTask::instance_->mScene->mMovePointGroupList, com->mGroupId);
         break;
     case 1:
-        cmd.mData.mMove.mHidePoints = FindGroupById(GameTask::instance_->mUnk10D8->mHidePointGroupList, com->mGroupId);
+        cmd.mData.mMove.mHidePoints = FindGroupById(GameTask::instance_->mScene->mHidePointGroupList, com->mGroupId);
         break;
     case 2:
-        cmd.mData.mMove.mWarpPoints = FindGroupById(GameTask::instance_->mUnk10D8->mWarpPointGroupList, com->mGroupId);
+        cmd.mData.mMove.mWarpPoints = FindGroupById(GameTask::instance_->mScene->mWarpPointGroupList, com->mGroupId);
         break;
     }
     team->fn_805AEA74(cmd);
@@ -208,13 +208,13 @@ void TeamAIManager::fn_805B3A6C(const gs::ScriptCommand* command) {
     cmd.mData.mMove.mSelect = com->mSelect;
     switch (com->mPointType) {
     case 0:
-        cmd.mData.mMove.mMovePoints = FindGroupById(GameTask::instance_->mUnk10D8->mMovePointGroupList, com->mGroupId);
+        cmd.mData.mMove.mMovePoints = FindGroupById(GameTask::instance_->mScene->mMovePointGroupList, com->mGroupId);
         break;
     case 1:
-        cmd.mData.mMove.mHidePoints = FindGroupById(GameTask::instance_->mUnk10D8->mHidePointGroupList, com->mGroupId);
+        cmd.mData.mMove.mHidePoints = FindGroupById(GameTask::instance_->mScene->mHidePointGroupList, com->mGroupId);
         break;
     case 2:
-        cmd.mData.mMove.mWarpPoints = FindGroupById(GameTask::instance_->mUnk10D8->mWarpPointGroupList, com->mGroupId);
+        cmd.mData.mMove.mWarpPoints = FindGroupById(GameTask::instance_->mScene->mWarpPointGroupList, com->mGroupId);
         break;
     }
     team->fn_805AEA74(cmd);

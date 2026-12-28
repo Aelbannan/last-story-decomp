@@ -27,7 +27,7 @@ MapPartsLocatorSet::MapPartsLocatorSet(atn::Task* parent, int type, atn::CsvTab&
     mFile.VFunc01(path);
     mName = mFile.GetName();
 
-    if (Config::instance_->mUnk5B0 != 0) {
+    if (Config::instance_->mUseOcclusionModel != 0) {
         char buf[0x100];
         sprintf(buf, "merge_%s_occ.model",
                 atn::FileGetNameWithoutExtension(atn::FileGetLeaf(path)).c_str());
@@ -37,7 +37,7 @@ MapPartsLocatorSet::MapPartsLocatorSet(atn::Task* parent, int type, atn::CsvTab&
         }
     }
 
-    if (Config::instance_->mUnk5B4 != 0) {
+    if (Config::instance_->mUseMergedModel != 0) {
         char buf[0x100];
         sprintf(buf, "merge_%s_loc.model",
                 atn::FileGetNameWithoutExtension(atn::FileGetLeaf(path)).c_str());
@@ -150,7 +150,7 @@ void MapPartsLocatorSet::Draw() {
         return;
     }
     int drawFlag = 1;
-    if (mHasOcclusionModel && Config::instance_->mUnk5B0 != 0) {
+    if (mHasOcclusionModel && Config::instance_->mUseOcclusionModel != 0) {
         drawFlag = 0;
         mOcclusionModel.DrawRegister();
     }

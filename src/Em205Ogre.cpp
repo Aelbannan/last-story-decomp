@@ -382,7 +382,7 @@ void Em205Ogre::vfunc64() {
                     atn::Vector3 move(0.0f, 0.0f, 0.30769232f * moveSpeed);
                     atn::Matrix3x4 matrix = atn::RotMatrix('y', mRotation.y);
                     move.Transform(matrix);
-                    float motionRate = mModel.mUnk350;
+                    float motionRate = mModel.mMotionSpeed;
                     float step = atn::RenderConfig::instance_->mFrameSpeed * motionRate;
                     step *= speed;
                     mPosition += move * step;
@@ -503,7 +503,7 @@ void Em205Ogre::fn_802B98B0() {
     atn::Vector3 end;
     int neck = mModel.GetNodeNoByName("neck", 0);
     if (neck > -1) {
-        end = mModel.mUnk008.mNodeMtx[neck].GetTranslation();
+        end = mModel.mPose.mNodeMtx[neck].GetTranslation();
         end.y -= 1.0f;
     } else {
         end = start;

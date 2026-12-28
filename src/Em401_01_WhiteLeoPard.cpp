@@ -462,7 +462,7 @@ void Em401_01_WhiteLeoPard::fn_803209E0(float speed, const atn::Vector3& directi
         move *= 2.0f;
     }
     if (!((mStatus.mBaseParam.mFlags & 1) == 1)) {
-        mVelocity.y += step * (-98.1f / (Config::instance_->mUnk030 * Config::instance_->mUnk030));
+        mVelocity.y += step * (-98.1f / (Config::instance_->mFrameRate * Config::instance_->mFrameRate));
     }
     move += mPushVelocity;
     mPushVelocity.x *= 0.8f;
@@ -562,8 +562,8 @@ void Em401_01_WhiteLeoPard::ControlMotion() {
         runSpeed = 0.1f * (speed / run - 1.0f) + 1.0f;
     }
     if ((atn::RenderManager::instance_->mCamera.GetPosition() - mPosition).GetSquareLength() > 250.0f * 250.0f) {
-        mModel.mUnk34C = 1;
-        mModel.mMotionSets[0].mUnk20 = 1.0f;
+        mModel.mActiveSetNum = 1;
+        mModel.mMotionSets[0].mWeight = 1.0f;
         if (blend < 0.5f) {
             mModel.SetMotion(0, mBaseMotions[0], 0.0f, 1, 0, 0.1f, 1);
             mModel.SetMotionSpeed(0, 1.0f);
@@ -575,7 +575,7 @@ void Em401_01_WhiteLeoPard::ControlMotion() {
             mModel.SetMotionSpeed(0, runSpeed);
         }
     } else {
-        mModel.mUnk34C = 3;
+        mModel.mActiveSetNum = 3;
         float idleWeight = 1.0f - blend;
         if (idleWeight < 0.0f) {
             idleWeight = 0.0f;
@@ -583,7 +583,7 @@ void Em401_01_WhiteLeoPard::ControlMotion() {
             idleWeight = 1.0f;
         }
         mModel.SetMotion(0, mBaseMotions[0], 0.0f, 1, 0, 0.1f, 1);
-        mModel.mMotionSets[0].mUnk20 = idleWeight;
+        mModel.mMotionSets[0].mWeight = idleWeight;
         mModel.SetMotionSpeed(0, 1.0f);
         float walkWeight = 1.0f - fabsf(1.0f - blend);
         if (walkWeight < 0.0f) {
@@ -593,7 +593,7 @@ void Em401_01_WhiteLeoPard::ControlMotion() {
         }
         mModel.SetMotion(1, mBaseMotions[1], 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(1, walkSpeed);
-        mModel.mMotionSets[1].mUnk20 = walkWeight;
+        mModel.mMotionSets[1].mWeight = walkWeight;
         float runWeight = blend - 1.0f;
         if (runWeight < 0.0f) {
             runWeight = 0.0f;
@@ -602,7 +602,7 @@ void Em401_01_WhiteLeoPard::ControlMotion() {
         }
         mModel.SetMotion(2, mBaseMotions[3], 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(2, runSpeed);
-        mModel.mMotionSets[2].mUnk20 = runWeight;
+        mModel.mMotionSets[2].mWeight = runWeight;
     }
 }
 
@@ -669,7 +669,7 @@ void Em401_01_WhiteLeoPard::UpdateCollision() {
     atn::Vector3 end;
     int nodeNo = mModel.GetNodeNoByName("tale", 0);
     if (nodeNo > -1) {
-        end = atn::GetTranslation(mModel.mUnk008.mNodeMtx[nodeNo]);
+        end = atn::GetTranslation(mModel.mPose.mNodeMtx[nodeNo]);
         end.y -= 1.0f;
     } else {
         end = start;
@@ -708,8 +708,8 @@ void Em401_01_WhiteLeoPard::fn_803227A0() {
     SetControlMode(6);
     mCtrlModeSub = 4;
     mHitId = BattleTask::instance_->GetHitId();
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 2.0f);
     mModel.SetMotion(0, 33, 0.0f, 1, 0, 0.1f, 1);
     if (mDashTarget != 0) {

@@ -111,7 +111,7 @@ void ChickenManager::Unit::fn_8040B668() {
         mModel.UpdateMotion(1);
         mModel.CalcMatrixStack(0);
     } else {
-        atn::Matrix3x4 inverse = atn::GetInverse(mModel.mUnk008.mMtx);
+        atn::Matrix3x4 inverse = atn::GetInverse(mModel.mPose.mMtx);
         mModel.SetMatrix(matrix);
         mModel.fn_8009076C(inverse);
     }

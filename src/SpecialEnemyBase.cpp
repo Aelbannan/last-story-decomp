@@ -273,8 +273,8 @@ bool SpecialEnemyBase::fn_805A4A58(const TargetPoint& point) {
 
 void SpecialEnemyBase::PlayMotion(int motionNo, float speed, float frame, int loop, int force) {
     mModel.SetMotionSpeed(0, speed);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotion(0, motionNo, frame, loop, force, 0.1f, 1);
 }
 

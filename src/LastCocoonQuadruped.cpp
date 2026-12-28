@@ -83,8 +83,8 @@ inline void LastCocoonQuadruped::ResetAction(int action) {
 }
 
 inline void LastCocoonQuadruped::SetMotion(int motionNo, float frame, int loop) {
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, motionNo, frame, loop, 0, 0.1f, 1);
 }
@@ -601,7 +601,7 @@ void LastCocoonQuadruped::fn_80462038(float speed, const atn::Vector3& rotation,
         velocity *= 2.0f;
     }
     if (!mStatus.mBaseParam.CheckParamFlag(1)) {
-        mVelocity.y += step * (-98.1f / (Config::instance_->mUnk030 * Config::instance_->mUnk030));
+        mVelocity.y += step * (-98.1f / (Config::instance_->mFrameRate * Config::instance_->mFrameRate));
     }
     velocity += mPushVelocity;
     mPushVelocity *= 0.8f;
@@ -906,7 +906,7 @@ void LastCocoonQuadruped::fn_80463610() {
 void LastCocoonQuadruped::ControlThrust() {
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     atn::Vector3 difference = mModel.GetNodeMatrix("ef_eye")->GetTranslation() - player->mPosition;
-    if (difference.GetLengthXZ() < 30.0f && Config::instance_->mUnk48C.Press(0) != 0) {
+    if (difference.GetLengthXZ() < 30.0f && Config::instance_->mKeyInput.Press(0) != 0) {
         player->SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlThrustForCocoon(player, this, 0x5BC));
     }
 }
@@ -1001,7 +1001,7 @@ void LastCocoonQuadruped::fn_80464CF0() {
     if (mActionTimer < 24) {
         atn::ColliEntry entry;
         atn::Vector3 move = mMoveVector;
-        move.y += -98.1f / (Config::instance_->mUnk030 * Config::instance_->mUnk030);
+        move.y += -98.1f / (Config::instance_->mFrameRate * Config::instance_->mFrameRate);
         atn::ColliEntry wallEntry;  // not used
         atn::Sphere sphere = fn_80176548(mPosition);
         sphere.mRadius += 30.0f;
@@ -1018,7 +1018,7 @@ void LastCocoonQuadruped::fn_80464CF0() {
         BattleTask::instance_->Attack(0, 0, this, db::GetSkill(0x5B5), hitId, rotationY, 30, -1);
     } else {
         atn::ColliEntry entry;
-        atn::Vector3 move(0.0f, -98.1f / (Config::instance_->mUnk030 * Config::instance_->mUnk030), 1.0f);
+        atn::Vector3 move(0.0f, -98.1f / (Config::instance_->mFrameRate * Config::instance_->mFrameRate), 1.0f);
         move.Transform(atn::EulerMatrix(mRotation));
         atn::ColliEntry wallEntry;  // not used
         atn::Sphere sphere = fn_80176548(mPosition);
@@ -1202,8 +1202,8 @@ void LastCocoonQuadruped::fn_80466A04() {
 
 void LastCocoonQuadruped::fn_80466AE4() {
     ResetAction(7);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 2.0f);
     mModel.SetMotion(0, 0x156, 0.0f, 0, 0, 0.1f, 1);
 }

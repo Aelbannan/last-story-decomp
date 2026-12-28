@@ -109,7 +109,7 @@ void LayerShadow::vfunc2(RenderNode* list) {
 
     Vector3 direction = -RenderConfig::instance_->mShadow.mDirection;
     Scene* scene = RenderManager::Order()->fn_800C1424();
-    if (scene->mUnk234 != 0) {
+    if (scene->mHasShadow != 0) {
         direction = -scene->mShadow.mDirection;
     }
     if (direction.IsZero()) {

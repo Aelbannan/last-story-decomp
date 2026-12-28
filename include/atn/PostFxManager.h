@@ -17,6 +17,7 @@ namespace atn {
 
 // Owns the effects that change the finished picture, sizeof 0x780 (0x800A8FF0).
 // The type information (0x80778C88) says that the base class is not public.
+// Member names without a source in their comment are descriptive.
 class PostFxManager : private Task {
 public:
     static PostFxManager* GetInstance();  // 0x804ABF20, name descriptive
@@ -48,7 +49,7 @@ public:
     PostFxDamage mDamage;            // +0x33C
     PostFxRain mRain;                // +0x340
     PostFxGamma mGamma;              // +0x428
-    int mUnk778;  // +0x778: layer, set to 17 in Event::Dialog::Start, 14 in End
+    int mLayer;  // +0x778: layer, set to 17 in Event::Dialog::Start, 14 in End
     int mUnk77C;  // +0x77C: unknown, not set by the constructor
 };
 

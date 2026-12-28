@@ -94,7 +94,7 @@ bool Em202ForestSpider::Query() {
     }
     if (!IsLoading() && (mGimmick == 0 || mGimmick->IsQueriedTask()) && !mBd003Efp.IsLoading() &&
         !mUc007Efp.IsLoading() && !mSc00301bEfp.IsLoading() && !mParamFile.IsLoading() && !loading) {
-        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
+        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mScene != 0) {
             atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
             do {
                 const char* cell = csv.GetNextCell();
@@ -529,8 +529,8 @@ void Em202ForestSpider::vfunc66() {
         mRotation = atn::GetRotationFromDirection(direction);
         if (mActionTimer > 30) {
             mModel.ClearMotion(0, 0.0f);
-            mModel.mUnk34C = 1;
-            mModel.mMotionSets[0].mUnk20 = 1.0f;
+            mModel.mActiveSetNum = 1;
+            mModel.mMotionSets[0].mWeight = 1.0f;
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 326, 0.0f, 0, 0, 0.1f, 1);
             mActionTimer = 0;
@@ -732,8 +732,8 @@ void Em202ForestSpider::vfunc87() {
     fn_8016DA4C();
     mActionMode = 2;
     mModel.ClearMotion(0, 0.0f);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 46, 0.0f, 0, 0, 0.1f, 1);
     if (mCaughtChara != 0) {
@@ -753,8 +753,8 @@ void Em202ForestSpider::vfunc78() {
         mActionMode = 8;
         mUnk14E4++;
         mModel.ClearMotion(0, 0.0f);
-        mModel.mUnk34C = 1;
-        mModel.mMotionSets[0].mUnk20 = 1.0f;
+        mModel.mActiveSetNum = 1;
+        mModel.mMotionSets[0].mWeight = 1.0f;
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotion(0, 325, 0.0f, 0, 0, 0.1f, 1);
     }
@@ -766,8 +766,8 @@ void Em202ForestSpider::vfunc77() {
         mActionMode = 7;
         mUnk14E4++;
         mModel.ClearMotion(0, 0.0f);
-        mModel.mUnk34C = 1;
-        mModel.mMotionSets[0].mUnk20 = 1.0f;
+        mModel.mActiveSetNum = 1;
+        mModel.mMotionSets[0].mWeight = 1.0f;
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotion(0, 319, 0.0f, 0, 0, 0.1f, 1);
     }
@@ -776,15 +776,15 @@ void Em202ForestSpider::vfunc77() {
 void Em202ForestSpider::vfunc79() {
     ResetAction();
     mActionMode = 9;
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotion(0, 331, 0.0f, 1, 0, 0.1f, 1);
     mModel.SetMotionSpeed(0, mModel.GetMotionEndFrame(0) / 60.0f);
     mThreadTarget = vfunc91();
 }
 
 CharaTask* Em202ForestSpider::vfunc91() {
-    if (GameTask::instance_ != 0 && GameTask::instance_->mUnk5694 != 0) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->mIsDungeonFinished != 0) {
         return mTarget;
     }
     // Numbers of the members in the order of preference.
@@ -805,8 +805,8 @@ CharaTask* Em202ForestSpider::vfunc91() {
 void Em202ForestSpider::vfunc80() {
     ResetAction();
     mActionMode = 10;
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 327, 0.0f, 1, 0, 0.1f, 1);
     mUnk18F0 = mUnk1528;
@@ -815,8 +815,8 @@ void Em202ForestSpider::vfunc80() {
 void Em202ForestSpider::vfunc81() {
     ResetAction();
     mActionMode = 11;
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 328, 0.0f, 0, 0, 0.1f, 1);
     atn::Vector3 direction = mCaughtChara->mPosition - mPosition;
@@ -842,8 +842,8 @@ void Em202ForestSpider::vfunc81() {
 void Em202ForestSpider::vfunc82() {
     ResetAction();
     mActionMode = 12;
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 51, 0.0f, 0, 0, 0.1f, 1);
 }
@@ -867,8 +867,8 @@ bool Em202ForestSpider::vfunc83(int mode) {
     ResetAction();
     mActionMode = 16;
     mModel.ClearMotion(0, 0.0f);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 2.0f);
     mModel.SetMotion(0, 333, 0.0f, 0, 0, 0.1f, 1);
     return true;
@@ -877,8 +877,8 @@ bool Em202ForestSpider::vfunc83(int mode) {
 void Em202ForestSpider::vfunc84() {
     ResetAction();
     mActionMode = 13;
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotion(0, 331, 0.0f, 0, 0, 0.1f, 1);
     mModel.SetMotionSpeed(0, 1.5f);
 }
@@ -906,8 +906,8 @@ void Em202ForestSpider::vfunc89() {
     ResetAction();
     mActionMode = 18;
     SetControlMode(3);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 0.0f);
     mModel.SetMotion(0, 2, 0.0f, 1, 1, 0.1f, 1);
     atn::eff::nbEffGroup(this, 200);
@@ -926,8 +926,8 @@ void Em202ForestSpider::vfunc88() {
     mActionMode = 17;
     SetControlMode(6);
     mCtrlModeSub = 0x16;
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 477, 0.0f, 0, 0, 0.05f, 1);
 }

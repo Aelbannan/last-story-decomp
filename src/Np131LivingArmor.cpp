@@ -68,7 +68,7 @@ bool Np131LivingArmor::Query() {
 inline void Np131LivingArmor::PlayStartEffect() {
     atn::Color color(0.8f, 0.8f, 0.8f, 0.5f);
     atn::eff::nbEffGroup(&mUnk14B8, 0);
-    atn::EffectManager::instance_->PlayEx(&mUnk14B8, -1, 5, &mModel.mUnk008, 0, 0, 1.0f, &color, 0, -1, 1);
+    atn::EffectManager::instance_->PlayEx(&mUnk14B8, -1, 5, &mModel.mPose, 0, 0, 1.0f, &color, 0, -1, 1);
 }
 
 void Np131LivingArmor::ControlGimmickAction() {

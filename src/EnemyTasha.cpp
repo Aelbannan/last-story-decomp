@@ -581,7 +581,7 @@ void EnemyTasha::vfunc63() {
     mAction.mTimer++;
     if (mAIData.mTarget != 0 && mAIData.mTarget->IsUnkI() && mActionMode >= 6 && mActionMode <= 8 && mCtrlMode != 6) {
         SetActionMode(6);
-        StartOneMotionTarget(321, &mAIData.mTarget->mModel.mUnk008.mMtx, 0);
+        StartOneMotionTarget(321, &mAIData.mTarget->mModel.mPose.mMtx, 0);
         mModel.SetMotionSpeed(0, 1.2f);
     }
     if (mAIData.mUnkC0 != 0) {
@@ -804,8 +804,8 @@ void EnemyTasha::vfunc64() {
             case 0:
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) - 10.0f) {
                     mAction.mState++;
-                    mModel.mUnk34C = 1;
-                    mModel.mMotionSets[0].mUnk20 = 1.0f;
+                    mModel.mActiveSetNum = 1;
+                    mModel.mMotionSets[0].mWeight = 1.0f;
                     mModel.SetMotionSpeed(0, 1.0f);
                     mModel.SetMotion(0, 342, 0.0f, 0, 0, 0.1f, 1);
                 } else if (mAction.mState == 0 && mModel.GetMotionFrame(0) >= 9.0f && mModel.GetMotionFrame(0) <= 10.0f) {
@@ -815,8 +815,8 @@ void EnemyTasha::vfunc64() {
             case 1:
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) - 5.0f) {
                     mAction.mState++;
-                    mModel.mUnk34C = 1;
-                    mModel.mMotionSets[0].mUnk20 = 1.0f;
+                    mModel.mActiveSetNum = 1;
+                    mModel.mMotionSets[0].mWeight = 1.0f;
                     mModel.SetMotionSpeed(0, 1.0f);
                     mModel.SetMotion(0, 346, 0.0f, 0, 0, 0.1f, 1);
                 } else if (mAction.mState == 1 && mModel.GetMotionFrame(0) >= 9.0f && mModel.GetMotionFrame(0) <= 10.0f) {
@@ -849,8 +849,8 @@ void EnemyTasha::vfunc64() {
                     if (mHitCount != 0) {
                         SetEventFlag(mProvokeNotifyFlag, 1);
                         mUnk154C = mAttackChanceFrame;
-                        mModel.mUnk34C = 1;
-                        mModel.mMotionSets[0].mUnk20 = 1.0f;
+                        mModel.mActiveSetNum = 1;
+                        mModel.mMotionSets[0].mWeight = 1.0f;
                         mModel.SetMotionSpeed(0, 1.0f);
                         mModel.SetMotion(0, 325, 0.0f, 0, 0, 0.1f, 1);
                     }
@@ -877,8 +877,8 @@ void EnemyTasha::vfunc64() {
             break;
         case 14:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                mModel.mUnk34C = 1;
-                mModel.mMotionSets[0].mUnk20 = 1.0f;
+                mModel.mActiveSetNum = 1;
+                mModel.mMotionSets[0].mWeight = 1.0f;
                 mModel.SetMotionSpeed(0, 1.0f);
                 mModel.SetMotion(0, 372, 0.0f, 1, 0, 0.1f, 1);
             }
@@ -916,8 +916,8 @@ void EnemyTasha::vfunc64() {
                 if (frame > mModel.GetMotionEndFrame(0)) {
                     mPosition = mWarpPosition;
                     mModel.ClearMotion(0, 0.0f);
-                    mModel.mUnk34C = 1;
-                    mModel.mMotionSets[0].mUnk20 = 1.0f;
+                    mModel.mActiveSetNum = 1;
+                    mModel.mMotionSets[0].mWeight = 1.0f;
                     mModel.SetMotionSpeed(0, 2.0f);
                     mModel.SetMotion(0, 490, 0.0f, 0, 0, 0.1f, 1);
                     mAction.mState++;
@@ -935,8 +935,8 @@ void EnemyTasha::vfunc64() {
             if (mAction.mState == 0) {
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     mAction.mState++;
-                    mModel.mUnk34C = 1;
-                    mModel.mMotionSets[0].mUnk20 = 1.0f;
+                    mModel.mActiveSetNum = 1;
+                    mModel.mMotionSets[0].mWeight = 1.0f;
                     mModel.SetMotionSpeed(0, 2.0f);
                     mModel.SetMotion(0, 331, 0.0f, 0, 0, 0.1f, 1);
                 } else if (mModel.GetMotionFrame(0) >= 22.0f) {
@@ -1006,8 +1006,8 @@ bool EnemyTasha::fn_8035AB78() {
 }
 
 void EnemyTasha::StartMotion(int motionNo, int loop, float speed) {
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, speed);
     mModel.SetMotion(0, motionNo, 0.0f, loop, 0, 0.1f, 1);
 }
@@ -1023,9 +1023,9 @@ void EnemyTasha::fn_8035ACF0(int actionMode) {
     }
     case 14:
         atn::eff::nbEffGroup(this, 5);
-        atn::EffectManager::instance_->mDirector.mUnk6C = 2;
+        atn::EffectManager::instance_->mDirector.mKind = 2;
         atn::EffectManager::instance_->PlayEfp(mSp007dEfp, &mModel, 1.0f);
-        atn::EffectManager::instance_->mDirector.mUnk6C = 0;
+        atn::EffectManager::instance_->mDirector.mKind = 0;
         break;
     case 17:
         atn::eff::nbEffGroup(this, 0);

@@ -88,8 +88,8 @@ ControlStagger::ControlStagger(CharaTask* owner, int time, int a)
     }
 
     atn::Model& model = mOwner->mModel;
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, motionNo, 0.0f, loop, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     if (GameVoice::instance_ != 0) {
@@ -136,7 +136,7 @@ ControlSlip::ControlSlip(CharaTask* owner, int a) : ControlBase(owner), mUnk14(a
     }
     mOwner->fn_8016DA4C();
     mOwner->SetGuard(0);
-    model.mUnk34C = 1;
+    model.mActiveSetNum = 1;
     model.SetUnk20(0, 1.0f);
     model.SetMotion(0, 0x8E, 0.0f, 0, 1, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);

@@ -196,7 +196,7 @@ void EnemyFieldMagician::LoopExecute() {
                 if (mWarpAfterDamage) {
                     mActionMode = 8;
                     mModel.SetMotion(0, 490, 0.0f, 0, 0, 0.1f, 1);
-                    mModel.mUnk34C = 1;
+                    mModel.mActiveSetNum = 1;
                     mModel.SetMotionSpeed(0, 1.0f);
                     mModel.SetUnk20(0, 1.0f);
                     atn::eff::nbEffGroup(&mBs007aEfp, 0);
@@ -206,7 +206,7 @@ void EnemyFieldMagician::LoopExecute() {
                 } else {
                     mActionMode = 6;
                     mModel.SetMotion(0, 319, 0.0f, 0, 0, 0.2f, 1);
-                    mModel.mUnk34C = 1;
+                    mModel.mActiveSetNum = 1;
                     mModel.SetUnk20(0, 1.0f);
                     mModel.SetMotionSpeed(0, 1.0f);
                     mFieldActive = 0;
@@ -234,7 +234,7 @@ void EnemyFieldMagician::fn_8032CF10() {
     }
     for (int i = 0; i < 2; i++) {
         if ((mFieldColli[i].GetFlags() & 1) == 1) {
-            atn::Matrix3x4 matrix = mModel.mUnk008.mMtx;
+            atn::Matrix3x4 matrix = mModel.mPose.mMtx;
             matrix.Translate(0.0f, 15.0f, 10.0f);
             mFieldColli[i].SetMatrix(matrix);
         }
@@ -258,7 +258,7 @@ void EnemyFieldMagician::fn_8032D1F4() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mActionMode = 7;
         mModel.SetMotion(0, 320, 1.0f, 1, 0, 0.1f, 1);
-        mModel.mUnk34C = 1;
+        mModel.mActiveSetNum = 1;
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetUnk20(0, 1.0f);
     }
@@ -267,7 +267,7 @@ void EnemyFieldMagician::fn_8032D1F4() {
 void EnemyFieldMagician::fn_8032D48C() {
     mActionMode = 9;
     mModel.SetMotion(0, 490, 0.0f, 0, 0, 0.1f, 1);
-    mModel.mUnk34C = 1;
+    mModel.mActiveSetNum = 1;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetUnk20(0, 1.0f);
     if (mWarpPoints.empty()) {
@@ -324,7 +324,7 @@ void EnemyFieldMagician::Damaged(AttackInfo& info, int a) {
                 info.mUnk90 = 0;
                 info.mUnk84 = 2;
                 atn::eff::nbEffGroup(0, 0);
-                atn::EffectManager::instance_->PlayEx(&mBu040g01Eff, &entries[0].mUnk04, &mRotation, 1.0f);
+                atn::EffectManager::instance_->PlayEx(&mBu040g01Eff, &entries[0].mContact, &mRotation, 1.0f);
                 return;
             }
         } else if (info.mUnk44 == 2) {

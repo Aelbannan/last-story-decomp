@@ -71,7 +71,7 @@ void MapPartsOcean::LoopExecute() {
     for (int i = 0; i < 2; i++) {
         atn::Matrix3x4* matrix = mModel.GetNodeMatrix(mNodeNo[i]);
         *matrix = atn::TransMatrix(0.0f, height[i], 0.0f);
-        matrix->PreMultiply(mModel.mUnk008.mMtx);
+        matrix->PreMultiply(mModel.mPose.mMtx);
     }
     mTime += 1.0f / 30.0f;
     MapPartsModel::LoopExecute();

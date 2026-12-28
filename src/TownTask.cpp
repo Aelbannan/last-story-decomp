@@ -87,7 +87,7 @@ void TownTask::LoopExecute() {
         (GameTask::instance_->mCamera.mMode == 3 || GameTask::instance_->mCamera.mMode == 4)) {
         mPosition = PlayerManager::instance_->GetCharaTop()->mPosition;
     }
-    if (GameTask::instance_ != 0 && GameTask::instance_->mUnk54E4 != 8 && mUnk12C < 0) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->mState != 8 && mUnk12C < 0) {
         fn_805B8DB8(0);
     }
     MapTask::LoopExecute();
@@ -116,10 +116,10 @@ void TownTask::LoopExecute() {
                 to->mScene.SetShadowParams(from->mScene.mShadow);
                 to->mScene.SetGodRay(from->mScene.mGodRay);
                 to->mScene.SetColorMatrix(from->mScene.GetColorMatrix());
-                to->mScene.mUnk1E0 = 1;
-                to->mScene.mUnk1E4 = from->mScene.mUnk1E4;
-                to->mScene.mUnk1F4 = 1;
-                to->mScene.mUnk1F8 = from->mScene.mUnk1F8;
+                to->mScene.mHasRain = 1;
+                to->mScene.mRain = from->mScene.mRain;
+                to->mScene.mHasHaze = 1;
+                to->mScene.mHaze = from->mScene.mHaze;
             }
         }
         // The rain stays around the position.
@@ -136,7 +136,7 @@ void TownTask::LoopExecute() {
             }
         }
     }
-    if (atn::RenderManager::instance_->mScene->mUnk074 == 0) {
+    if (atn::RenderManager::instance_->mScene->mCloudMapOverride == 0) {
         if (atn::RenderManager::instance_->GetMainScene()->GetUnk074() != 0) {
             atn::RenderManager::instance_->GetMainScene()->GetUnk074()->fn_800C18BC();
         }

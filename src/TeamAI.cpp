@@ -909,7 +909,7 @@ void TeamAI::fn_805B27A4() {
         if (hate != 0) {
             for (int j = 0; j < BattleTask::CHARA_MAX; j++) {
                 if (others[j] != 0) {
-                    hate->mUnk128[j] = rates[j];
+                    hate->mHateRate[j] = rates[j];
                 }
             }
         }

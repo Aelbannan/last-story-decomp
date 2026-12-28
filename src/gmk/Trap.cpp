@@ -92,7 +92,7 @@ void Trap::LoopExecute() {
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }
-        if (Config::instance_->mUnk48C.fn_8012476C(0x22) != 0) {
+        if (Config::instance_->mKeyInput.fn_8012476C(0x22) != 0) {
             mTimer--;
         }
         if (mPlayer != 0 && (mPlayer->mStatus.mCondition & 0x20) == 0x20) {

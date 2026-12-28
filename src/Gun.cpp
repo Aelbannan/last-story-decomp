@@ -60,7 +60,7 @@ void Gun::VFunc03() {
     }
     mModel.SetNodeVisible("op_01_arrow", arrowVisible);
     if (boltVisible && mUnk2A8 && mUnk2A8->mLod[0].mChunk != 0) {
-        atn::Matrix3x4 matrix = mModel.mUnk008.mMtx;
+        atn::Matrix3x4 matrix = mModel.mPose.mMtx;
         matrix.Translate(0.0f, 0.5f, 3.7f);
         mUnk2A8->SetMatrix(matrix);
         mUnk2A8->CalcMatrixStack(0, 0);

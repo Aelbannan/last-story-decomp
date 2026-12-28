@@ -756,7 +756,7 @@ void Manager::UpdateFadeCapture() {
         fade->mStart = 0;
         fade->mColorStart = 0xFFFFFFFF;
         fade->mColorEnd = 0x00FFFFFF;
-        fade->mUnk78 = 18;
+        fade->mLayer = 18;
         fade->mDuration = mFadeCaptureFrames;
         fade->mStep = 1;
         fade->fn_8006A900();
@@ -826,7 +826,7 @@ void Manager::SetSpeed(float speed) {
 }
 
 void Manager::AddCommand(int command, int now) {
-    if (command == 0 && Config::instance_->mUnk194 != 0 && mSequence != 0 && mSequence->mId == 413) {
+    if (command == 0 && Config::instance_->mIsDemo != 0 && mSequence != 0 && mSequence->mId == 413) {
         GameTask::instance_->StartFadeColor(-1, 0, 0, 0.0f);
         mSequence->SetState(11);
         return;
@@ -1305,7 +1305,7 @@ static void fn_804827D8(MapArea* area, void* data) {
 
 static void fn_80482B24(MapArea* area, void* data) {
     area->mScene.SetUnk074((atn::CoverageMap*)data);
-    area->mScene.mUnk0C8 = -1;
+    area->mScene.mCloudTargets = -1;
 }
 
 // Data of fn_80482B54.
@@ -1402,7 +1402,7 @@ void Manager::SaveBackup() {
         GetBackup().mMainScene.Get(manager->GetMainScene());
         GetBackup().mAreas.clear();
         MapManager::instance_->ForEachArea(fn_80481B9C, &GetBackup());
-        GetBackup().mCoverageMap = atn::RenderManager::instance_->GetMainScene()->mUnk074;
+        GetBackup().mCoverageMap = atn::RenderManager::instance_->GetMainScene()->mCloudMapOverride;
         MapTask* map = GetCurrentMap();
         if (map != 0) {
             GetBackup().mBrightness = map->mBrightness;
@@ -1527,7 +1527,7 @@ void Manager::SetAmbientLight(unsigned int argb) {
 void Manager::StartCloudMap() {
     atn::RenderManager::instance_->GetMainScene()->SetUnk074(&mCloudMap);
     atn::Scene* scene = atn::RenderManager::instance_->GetMainScene();
-    scene->mUnk0C8 = -1;
+    scene->mCloudTargets = -1;
     MapManager::instance_->ForEachArea(fn_80482B24, &mCloudMap);
 }
 
@@ -1661,7 +1661,7 @@ bool Manager::Query() {
     if (GameTask::instance_ == 0 && mFadeCapture == 0) {
         mFadeCapture = atn::FadeCapture::SetTask(this, 10, 0xFFFFFFFF, 0x00FFFFFF, 0);
         mFadeCapture->SetTaskPause(1);
-        mFadeCapture->mUnk78 = 0x12;
+        mFadeCapture->mLayer = 0x12;
     }
     if (!mBlackMask->IsQueriedTask()) {
         return false;
@@ -1991,7 +1991,7 @@ void Manager::PauseSounds(Sequence* sequence, const char* name, float volume, in
 
 void Manager::ResumeSounds(Sequence* sequence, int frame) {
     mHasMultiAudio = 0;
-    if (Config::instance_->mUnk194 != 0 && sequence->mId == 413) {
+    if (Config::instance_->mIsDemo != 0 && sequence->mId == 413) {
         return;
     }
     unsigned int flags = mPausedSounds;
@@ -2468,7 +2468,7 @@ void Manager::StartMovie() {
     }
     if (mMovie != 0) {
         mMovie->VFunc06();
-        mMovie->mUnk08 = 3;
+        mMovie->mState = 3;
     }
     mIsMoviePlaying = 1;
     if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0) {
@@ -2499,7 +2499,7 @@ void Manager::StartMovie() {
         mGimmickFrozen = GimmickManager::instance_->IsFreezeTask();
         GimmickManager::instance_->FreezeTask();
     }
-    mUnk2408 = atn::RenderConfig::instance_->mDebugParam.mUnk034;
+    mUnk2408 = atn::RenderConfig::instance_->mDebugParam.mGamma;
     mUnk2405Bit7 = atn::RenderConfig::instance_->mFilter != 0;
     if (mSequence != 0) {
         switch (mSequence->mId) {
@@ -2559,7 +2559,7 @@ void Manager::EndMovie() {
     if (GimmickManager::instance_ != 0) {
         SetFreeze(GimmickManager::instance_, mGimmickFrozen);
     }
-    atn::RenderConfig::instance_->mDebugParam.mUnk034 = mUnk2408;
+    atn::RenderConfig::instance_->mDebugParam.mGamma = mUnk2408;
     atn::RenderConfig::instance_->mFilter = mUnk2405Bit7;
 }
 

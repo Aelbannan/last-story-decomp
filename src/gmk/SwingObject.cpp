@@ -215,7 +215,7 @@ void SwingObject::LoopExecute() {
         return;
     }
     fn_803ECBD4(mModel, 0);
-    if (mModel.mUnk20F_40) {
+    if (mModel.mIsVisible) {
         mModel.CalcMatrixStack(0, 0);
         mUnk394 = true;
     }
@@ -344,7 +344,7 @@ int SwingObjectInstance::fn_803FFF40() {
             mUnk9C = mMatrices.get() + mInstance.mEntry->mModel.GetNodeNoByCrc(mWork.mNodes[0], 0);
             mUnkA0 = mMatrices.get() + mInstance.mEntry->mModel.GetNodeNoByCrc(mWork.mNodes[1], 0);
             mUnkA4 = mMatrices.get() + mInstance.mEntry->mModel.GetNodeNoByCrc(mWork.mNodes[2], 0);
-            mInstance.mUnk80 = mMatrices.get();
+            mInstance.mNodeMtx = mMatrices.get();
         }
         if ((mFlags & 2) != 2) {
             atn::eff::nbEffGroup(this, 1);

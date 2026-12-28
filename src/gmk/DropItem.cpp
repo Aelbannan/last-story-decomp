@@ -195,7 +195,7 @@ void DropItem::LoopExecute() {
             isNear = 0;
         }
         if (squareDistance < 150.0f * 150.0f) {
-            if (GameTask::instance_ != 0 && GameTask::instance_->mUnk54E4 != 0) {
+            if (GameTask::instance_ != 0 && GameTask::instance_->mState != 0) {
                 isShown = 0;
             }
             if (mUnk19C.IsUnkB()) {

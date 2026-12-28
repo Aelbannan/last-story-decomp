@@ -60,7 +60,7 @@ bool AutomaticDoor::Query() {
         if (mProjectEffect.IsValid()) {
             mModel.fn_801368A8();
         }
-        if (mBoundCenterNode.size() != 0 && mModel.mUnk0B0 < 0) {
+        if (mBoundCenterNode.size() != 0 && mModel.mBoundNodeNo < 0) {
             mModel.fn_80095D44(mModel.GetNodeNoByName(mBoundCenterNode.c_str(), 0), -1);
         }
         return true;
@@ -238,9 +238,9 @@ void AutomaticDoor::fn_803F53E0() {
         right *= scale;
         bottom *= scale;
         top *= scale;
-        camera.SetUpVector(gameCam.mUnk1F4.GetUpVector());
-        camera.SetPosition(gameCam.mUnk1F4.GetPosition());
-        camera.SetTarget(gameCam.mUnk1F4.GetTarget());
+        camera.SetUpVector(gameCam.mDrawCamera.GetUpVector());
+        camera.SetPosition(gameCam.mDrawCamera.GetPosition());
+        camera.SetTarget(gameCam.mDrawCamera.GetTarget());
         camera.SetTop(top);
         camera.SetBottom(bottom);
         camera.SetLeft(left);

@@ -27,7 +27,7 @@ int fn_80059660(ColliEntry* entry, int count, const Sphere& query, ColliMesh* me
         }
         if (fn_8005339C(entry, query, *triangle, matrix, scale)) {
             entry->mTransform = transform;
-            entry->mUnk40 = triangle;
+            entry->mTriangle = triangle;
             hits++;
             if (hits >= count) {
                 return hits;
@@ -364,7 +364,7 @@ int fn_8005AADC(ColliEntry* entry, int count, const Sphere& query, const ColliTr
             }
             if (fn_80053254(entry, query, item->mTriangle)) {
                 entry->mTransform = transform;
-                entry->mUnk40 = &item->mTriangle;
+                entry->mTriangle = &item->mTriangle;
                 hits++;
                 if (hits >= count) {
                     return hits;
@@ -452,7 +452,7 @@ int fn_8005AD7C(ColliEntry* entry, int count, const ColliSegment& query, const C
             }
             if (fn_80054038(entry, query, item->mTriangle)) {
                 entry->mTransform = transform;
-                entry->mUnk40 = &item->mTriangle;
+                entry->mTriangle = &item->mTriangle;
                 hits++;
                 if (hits >= count) {
                     return hits;
@@ -538,7 +538,7 @@ int fn_8005B064(ColliEntry* entry, int count, const ColliCapsuleShape& query, co
             }
             if (fn_8005691C(entry, query, item->mTriangle)) {
                 entry->mTransform = transform;
-                entry->mUnk40 = &item->mTriangle;
+                entry->mTriangle = &item->mTriangle;
                 hits++;
                 if (hits >= count) {
                     return hits;

@@ -445,7 +445,7 @@ void D2AMpMenuSetMessage::fn_804C9EF8() {
     if (page != before) {
         mScrollTimer = 0.0f;
     }
-    if (Config::instance_->mUnk48C.Press(0x34)) {
+    if (Config::instance_->mKeyInput.Press(0x34)) {
         const atn::net::MessageSlot& slot =
             lbl_8087F628->GetUserData()->mSetting.mMessages[mCursor + lbl_8087F5D8 * atn::net::UserSetting::PAGE_SIZE];
         PlayMessageVoice(lbl_8087F610->GetMessages().Get(slot.mCategory, slot.mIndex));
@@ -473,7 +473,7 @@ void D2AMpMenuSetMessage::fn_804CA250() {
         return;
     }
     if (mCount != 0) {
-        if (Config::instance_->mUnk48C.Press(0x34)) {
+        if (Config::instance_->mKeyInput.Press(0x34)) {
             PlayMessageVoice(lbl_8087F610->GetMessages().Get(mCategory, mRows[mCursor]));
         } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_26) ||
                    pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_0)) {

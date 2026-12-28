@@ -413,7 +413,7 @@ void Em315Coffin::vfunc64() {
                 atn::Vector3 end = start;
                 end.y -= 20.0f;
                 if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
-                    mJumpEnd.y = entry.mUnk04.y;
+                    mJumpEnd.y = entry.mContact.y;
                 }
                 if (mJumpEnd.y - mPosition.y >= 35.0f) {
                     mAction.mUnk10_80 = 1;

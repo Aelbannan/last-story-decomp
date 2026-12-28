@@ -227,17 +227,17 @@ void Cannonball::LoopExecute() {
             atn::ColliEntry entry;
             if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, prevPos, mPosition, mask, mUnk4CC, 0) != 0) {
                 if (mPoint->mIntParams[0] == 1) {
-                    if (entry.mUnk28.Dot(atn::Vector3(0.0f, 1.0f, 0.0f)) < 0.70710677f) {
-                        atn::Vector3 n = entry.mUnk28.Dot(mUnk4E4) * entry.mUnk28;
+                    if (entry.mNormal.Dot(atn::Vector3(0.0f, 1.0f, 0.0f)) < 0.70710677f) {
+                        atn::Vector3 n = entry.mNormal.Dot(mUnk4E4) * entry.mNormal;
                         atn::Vector3 t = mUnk4E4 - n;
                         mUnk4E4 = (-n) * 0.5f + t * 0.2f;
-                        mPosition = entry.mUnk04 + entry.mUnk28;
+                        mPosition = entry.mContact + entry.mNormal;
                     } else if (mUnk4F0 != 0) {
-                        fn_803FBC34(entry.mUnk04);
+                        fn_803FBC34(entry.mContact);
                         return;
                     }
                 } else if (mUnk4F0 != 0) {
-                    fn_803FB870(entry.mUnk04, PlayerManager::Order()->GetLeader(), 0);
+                    fn_803FB870(entry.mContact, PlayerManager::Order()->GetLeader(), 0);
                     return;
                 }
             }
@@ -291,7 +291,7 @@ void Cannonball::Draw() {
     if (mPoint->mUnk7C == 0) {
         return;
     }
-    if (GameTask::instance_ != 0 && GameTask::instance_->mUnk54E4 >= 8 && GameTask::instance_->mUnk54E4 <= 11) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->mState >= 8 && GameTask::instance_->mState <= 11) {
         return;
     }
     if (GetCurrentModel() != 0) {
@@ -461,11 +461,11 @@ void Cannonball::fn_803FB870(const atn::Vector3& pos, CharaTask* attacker, int a
                     Battle::ApplySkillGround(&result, skill, attacker, pos, atn::constant::VEC3_ZERO, 0);
                 }
             } else {
-                BattleTask::instance_->mUnk3E39C = 1;
+                BattleTask::instance_->mDisableSP = 1;
                 BattleTask* battle = BattleTask::instance_;
                 battle->Explode(attacker, skill, battle->GetHitId(), pos, atn::Vector3(0.0f, 0.0f, 0.0f), 0.0f, arg,
                                 30, -1, -1, 1.0f);
-                BattleTask::instance_->mUnk3E39C = 0;
+                BattleTask::instance_->mDisableSP = 0;
             }
         }
         ScriptParam param(8);

@@ -259,7 +259,7 @@ void PopupTask::Draw() {
             size *= 0.75f;
         }
         float scale = 1.0f;
-        if (GameTask::instance_->mUnkD18.mUnk000 != 0 && (text->mType == 0 || text->mType == 4)) {
+        if (GameTask::instance_->mFinishCamera.mUnk000 != 0 && (text->mType == 0 || text->mType == 4)) {
             scale *= 2.0f;
         }
         size *= scale;
@@ -695,7 +695,7 @@ void PopupTask::AddPopup(int type, const wchar_t* text, const atn::Vector3& posi
     if (target != 0 && target->mType == 2 && SetConfig::instance_->mBattleUI.mDrawEnemyPopup == 0) {
         return;
     }
-    if (GameTask::instance_ != 0 && GameTask::instance_->mUnk54E4 == 8) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->mState == 8) {
         return;
     }
     bool isHeal = false;
@@ -813,7 +813,7 @@ void PopupTask::AddPopup(int type, const wchar_t* text, const atn::Vector3& posi
         if ((flags & 0x80) == 0x80) {
             param.mCritical = GetCriticalLayout(attacker, target);
         }
-        if (target != 0 && target->mType == 2 && Config::instance_->mUnk194 == 0 && arg11 >= 0) {
+        if (target != 0 && target->mType == 2 && Config::instance_->mIsDemo == 0 && arg11 >= 0) {
             param.mElementHit = GetLayout(mElement);
         }
     }

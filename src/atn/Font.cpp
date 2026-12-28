@@ -87,7 +87,7 @@ int Font::fn_8006CABC(const std::string& path) {
             for (int page = 0; page < PAGE_NUM; page++) {
                 fn_8006C6A0(fileName, lang, size, page, false);
                 name = path + "/" + fileName;
-                if (Loader::sInstance != 0 && Loader::sInstance->mUnk400C == 0) {
+                if (Loader::sInstance != 0 && Loader::sInstance->mAddTypeDirectory == 0) {
                     name = "data/texture/";
                     name += fileName;
                 }
@@ -95,7 +95,7 @@ int Font::fn_8006CABC(const std::string& path) {
                     break;
                 }
                 mTextures[lang][size][page].fn_800D594C(name.c_str());
-                if (Loader::sInstance != 0 && Loader::sInstance->mUnk400C == 0) {
+                if (Loader::sInstance != 0 && Loader::sInstance->mAddTypeDirectory == 0) {
                     name = path + "/" + fileName;
                 }
                 FileChangeExtension(name, "gly");

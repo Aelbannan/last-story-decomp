@@ -9,6 +9,7 @@
 namespace atn {
 
 // Corrects the brightness of the picture with its average luminance, sizeof 0x350.
+// Member names without a source in their comment are descriptive.
 class PostFxGamma : public IPostFx {
 public:
     PostFxGamma();                               // 0x800AD0F0
@@ -20,7 +21,7 @@ public:
 
 private:
     RenderConfig::GammaSettings mSettings;  // +0x004
-    GXTexObj mUnk38[8];                     // +0x038: the picture, smaller each time
+    GXTexObj mTexObjs[8];                   // +0x038: the picture, smaller each time
     // The names of the textures are those of their strings.
     Texture mAverageLum;   // +0x138
     int mLumFrameNum;      // +0x168: number of valid textures in mLumFrame, at most 8

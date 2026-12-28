@@ -275,8 +275,8 @@ bool MapTask::Query() {
             float rate = mConfig != 0 ? mConfig->mAmbientCameraRate : 1.0f;
             atn::XSCAObject* xsca = mAmbientCamera.GetXsca();
             GameCamera& camera = GameTask::instance_->GetCamera();
-            camera.mUnk8F4 = xsca;
-            camera.mUnk8FC = rate;
+            camera.mAmbientCamera = xsca;
+            camera.mAmbientRate = rate;
         }
         for (MapPartsBase* part = mParts; part != 0; part = part->GetNext()) {
             part->SetTaskPause(0);
@@ -382,7 +382,7 @@ void MapTask::LoopExecute() {
             for (unsigned int j = 0; j < area->mModelColors.size(); j++) {
                 MapPartsModel* model = static_cast<MapPartsModel*>(fn_804A0BCC(0, area->mModelColors[j].mNameCrc));
                 if (model != 0) {
-                    model->GetModel().mUnk008.mColor = area->mModelColors[j].mColor;
+                    model->GetModel().mPose.mColor = area->mModelColors[j].mColor;
                 }
             }
         }
@@ -390,7 +390,7 @@ void MapTask::LoopExecute() {
     if (GetUnk0F4() == 0) {
         atn::ModelInstanceEntry::UpdateInstances();
     }
-    if (TownTask::instance_ == 0 && atn::RenderManager::instance_->mScene->mUnk074 == 0) {
+    if (TownTask::instance_ == 0 && atn::RenderManager::instance_->mScene->mCloudMapOverride == 0) {
         if (atn::RenderManager::instance_->GetMainScene()->GetUnk074() != 0) {
             atn::RenderManager::instance_->GetMainScene()->GetUnk074()->fn_800C18BC();
         }
@@ -643,7 +643,7 @@ void MapTask::SetCameraLevel(int level, int a, int b, const gs::CameraBox* box) 
     if (mCameraFile.GetBuffer() != 0) {
         camera.fn_8037E12C(mCameraFile.GetBuffer(), mCameraFile.GetSize(), level, a);
     }
-    camera.mUnkC20 = box;
+    camera.mCameraBox = box;
     if (b == 1) {
         camera.fn_80389884(10);
     } else if (b == 2) {

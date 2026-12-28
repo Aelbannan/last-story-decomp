@@ -187,7 +187,7 @@ public:
     GameSaveBackground* mSaveBackground;  // +0x6E8, 0x805321FC: GameSaveBackground of the title
     Unk6EC mMapSettings;             // +0x6EC, settings of mMap, set when the logos are over
     int mButtonHoldFrame;            // +0xBAC, frames that the buttons of mUnkBB0 are down
-    int mUnkBB0;                     // +0xBB0, shows Config::mUnk1F4
+    int mUnkBB0;                     // +0xBB0, shows Config::mTitleText
     unsigned char mUnkBB4[0xC];      // +0xBB4, unknown
 };
 

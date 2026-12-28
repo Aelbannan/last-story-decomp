@@ -17,8 +17,8 @@ ControlTurnQuadruped::ControlTurnQuadruped(CharaTask* owner, float a) : ControlB
     }
     mUnk10 = mOwner->mRotation;
     atn::Model& model = mOwner->mModel;
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     if (mUnk0C == 0) {
         model.SetMotion(0, 0x1EE, 0.0f, 0, 1, 0.1f, 1);
     } else {
@@ -53,7 +53,7 @@ int ControlTurnQuadruped::VFunc01() {
     move *= rate;
     move.Transform(atn::EulerMatrix(mUnk10));
 
-    float gravity = -98.1f / (float)(Config::instance_->mUnk030 * Config::instance_->mUnk030);
+    float gravity = -98.1f / (float)(Config::instance_->mFrameRate * Config::instance_->mFrameRate);
     float frameStep = atn::RenderConfig::instance_->mFrameSpeed;
     move.y += gravity;
     move *= frameStep;

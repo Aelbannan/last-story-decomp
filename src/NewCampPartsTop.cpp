@@ -164,7 +164,7 @@ void NewCampPartsTop::Draw() {
     }
     if (mParts[0].mAnime != 0 && mParts[0].mAnime->GetModel() != 0) {
         atn::D2A_Task* task = mParts[0].mAnime->GetModel();
-        unsigned int sec = GameTask::instance_->mUnk5744 / 30;
+        unsigned int sec = GameTask::instance_->mPlayTime / 30;
         unsigned int min = sec / 60;
         unsigned int hour = min / 60;
         wchar_t timeText[0x100];
@@ -237,8 +237,8 @@ void NewCampPartsTop::VFunc09() {
                 case 1:
                     mCampTask->fn_8052CA70();
                     GameTask::instance_->fn_80370F8C(0, GameLoadTask::saveData_, 0);
-                    if (GameTask::instance_->mUnk10D8 != 0) {
-                        GameTask::instance_->mUnk10D8->FreezeTask();
+                    if (GameTask::instance_->mScene != 0) {
+                        GameTask::instance_->mScene->FreezeTask();
                     }
                     break;
                 case 2:
@@ -248,8 +248,8 @@ void NewCampPartsTop::VFunc09() {
                 case 3:
                     mCampTask->fn_8052CA70();
                     GameTask::instance_->SetGlobalFlag(0x1B, 1, 0);
-                    if (GameTask::instance_->mUnk10D8 != 0) {
-                        GameTask::instance_->mUnk10D8->fn_803CCC70(999999);
+                    if (GameTask::instance_->mScene != 0) {
+                        GameTask::instance_->mScene->fn_803CCC70(999999);
                     }
                     GameUI::instance_->mMessageWindow->Close(1);
                     GameUI::instance_->mTextMessageWindow->Close(1);

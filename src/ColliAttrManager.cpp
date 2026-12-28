@@ -139,7 +139,7 @@ void ColliAttrManager::PlayEff(int effNo, const CharaTask* chara, int useNode, u
     atn::Vector3 rotation = chara->mRotation;
     atn::RenderManager* render = atn::RenderManager::instance_;
     const atn::Scene* scene = render->FindScene(chara->mModel.GetBoundSphere());
-    unsigned int argb = scene->mUnk02C.ToArgb();
+    unsigned int argb = scene->mEffectColor.ToArgb();
 
     atn::ColliEntry result;
     int attrId = CheckAttr(&result, chara, useNode, nodeCrc);

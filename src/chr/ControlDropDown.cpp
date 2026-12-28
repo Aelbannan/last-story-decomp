@@ -121,28 +121,28 @@ int ControlDropDown::VFunc01() {
                             if (lbl_8087EE98->FindSegmentHit(&entry, mUnk1C + up * dist,
                                                              mUnk1C + forward * dist - (up * dist) * 2.0f, 0x80000000, 0,
                                                              0) &&
-                                entry.mUnk28.Dot(up) >= 0.8660254f) {
+                                entry.mNormal.Dot(up) >= 0.8660254f) {
                                 mOwner->SetPosition(entry.mPosition);
                                 break;
                             }
                             if (lbl_8087EE98->FindSegmentHit(&entry, mUnk1C + up * dist,
                                                              mUnk1C - forward * dist - (up * dist) * 2.0f, 0x80000000, 0,
                                                              0) &&
-                                entry.mUnk28.Dot(up) >= 0.8660254f) {
+                                entry.mNormal.Dot(up) >= 0.8660254f) {
                                 mOwner->SetPosition(entry.mPosition);
                                 break;
                             }
                             if (lbl_8087EE98->FindSegmentHit(&entry, mUnk1C + up * dist,
                                                              mUnk1C + side * dist - (up * dist) * 2.0f, 0x80000000, 0,
                                                              0) &&
-                                entry.mUnk28.Dot(up) >= 0.8660254f) {
+                                entry.mNormal.Dot(up) >= 0.8660254f) {
                                 mOwner->SetPosition(entry.mPosition);
                                 break;
                             }
                             if (lbl_8087EE98->FindSegmentHit(&entry, mUnk1C + up * dist,
                                                              mUnk1C - side * dist - (up * dist) * 2.0f, 0x80000000, 0,
                                                              0) &&
-                                entry.mUnk28.Dot(up) >= 0.8660254f) {
+                                entry.mNormal.Dot(up) >= 0.8660254f) {
                                 mOwner->SetPosition(entry.mPosition);
                                 break;
                             }

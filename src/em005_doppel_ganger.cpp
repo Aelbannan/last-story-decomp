@@ -46,8 +46,8 @@ public:
     ControlCall(CharaTask* owner) : chr::ControlBase(owner) {
         owner->mCtrlModeSub = 0x25;
         atn::Model& model = mOwner->mModel;
-        model.mUnk34C = 1;
-        model.mMotionSets[0].mUnk20 = 1.0f;
+        model.mActiveSetNum = 1;
+        model.mMotionSets[0].mWeight = 1.0f;
         model.SetMotion(0, 321, 0.0f, 0, 0, 0.1f, 1);
         model.SetMotionSpeed(0, 1.0f);
     }
@@ -69,8 +69,8 @@ inline void Em005DoppelGanger::ChangeAction(int action) {
 }
 
 inline void Em005DoppelGanger::StartMotion(int motionNo, int a, float speed) {
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, speed);
     mModel.SetMotion(0, motionNo, 0.0f, 0, a, 0.1f, 1);
 }
@@ -641,9 +641,9 @@ void Em005DoppelGanger::UpdateHate() {
             int index = hate->GetCharaIndex(player);
             if (index >= 0) {
                 if (mMirrorState == 0) {
-                    hate->mUnk128[index] = player == mCopySource ? 1.0f : 0.0f;
+                    hate->mHateRate[index] = player == mCopySource ? 1.0f : 0.0f;
                 } else {
-                    hate->mUnk128[index] = 1.0f;
+                    hate->mHateRate[index] = 1.0f;
                 }
             }
         }
@@ -660,8 +660,8 @@ void Em005DoppelGanger::fn_80252E6C() {
                 mUnk1514 = 0;
                 mUnk1518 = 0;
                 ChangeAction(6);
-                mModel.mUnk34C = 1;
-                mModel.mMotionSets[0].mUnk20 = 1.0f;
+                mModel.mActiveSetNum = 1;
+                mModel.mMotionSets[0].mWeight = 1.0f;
                 mModel.SetMotion(0, 320, 0.0f, 0, 1, 0.1f, 1);
                 mModel.SetMotionSpeed(0, 1.3f);
             } else {
@@ -756,8 +756,8 @@ void Em005DoppelGanger::fn_80253884() {
     if (fn_80158BB4()) {
         if (mCtrlModeSub == 10) {
             ChangeAction(6);
-            mModel.mUnk34C = 1;
-            mModel.mMotionSets[0].mUnk20 = 1.0f;
+            mModel.mActiveSetNum = 1;
+            mModel.mMotionSets[0].mWeight = 1.0f;
             mModel.SetMotion(0, 320, 0.0f, 0, 1, 0.1f, 1);
             mModel.SetMotionSpeed(0, 1.3f);
         } else if (mCtrlModeSub == 0x15 || mCtrlModeSub == 0x16) {
@@ -864,7 +864,7 @@ int ControlCall::VFunc01() {
                     atn::ColliEntry entry;
                     if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end,
                                                                   enemy->GetColliMask() | 0x80000000, 0, 0)) {
-                        command.mPosition = entry.mUnk04;
+                        command.mPosition = entry.mContact;
                     }
                     start = command.mPosition;
                     end = command.mPosition;
@@ -872,7 +872,7 @@ int ControlCall::VFunc01() {
                     end.y -= 10.0f;
                     if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end,
                                                                   enemy->GetColliMask() | 0x80000000, 0, 0)) {
-                        command.mPosition = entry.mUnk04;
+                        command.mPosition = entry.mContact;
                     }
                     start = command.mPosition;
                     start.y += 5.0f;

@@ -28,8 +28,8 @@ ControlAttractHateCharge::ControlAttractHateCharge(CharaTask* owner) : ControlBa
     mOwner->mCtrlModeSub = 0x2E;
     atn::Model& model = mOwner->mModel;
     mOwner->fn_8015495C(0, 1, 1, 1);
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotionSpeed(0, 1.0f);
     model.SetMotion(0, 0x173, 0.0f, 0, 0, 0.1f, 1);
     mUnk08 = model.GetMotionEndFrame(0);
@@ -95,8 +95,8 @@ ControlOverdrive::ControlOverdrive(CharaTask* owner, int skillId)
     : ControlBase(owner), mSkillId(skillId), mUnk0C(false), mUnk0D(false) {
     mOwner->mCtrlModeSub = 0x84;
     atn::Model& model = mOwner->mModel;
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotionSpeed(0, 1.0f);
     model.SetMotion(0, 0x17C, 0.0f, 0, 0, 0.1f, 1);
     mOwner->fn_801446F0();

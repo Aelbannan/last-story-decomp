@@ -109,7 +109,7 @@ void PigeonManager::Unit::fn_804048CC() {
         mModel.CalcMatrixStack(0);
         mUnk438 = false;
     } else {
-        atn::Matrix3x4 inverse = atn::GetInverse(mModel.mUnk008.mMtx);
+        atn::Matrix3x4 inverse = atn::GetInverse(mModel.mPose.mMtx);
         mModel.SetMatrix(matrix);
         mModel.fn_8009076C(inverse);
     }

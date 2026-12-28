@@ -48,12 +48,12 @@ inline void ChaseManager::SetDirectionType(int type) {
     mDirectionType = type;
     switch (mDirectionType) {
     case 0:
-        Config::instance_->mChase.mUnk50.Set(0.0f, 11.5f, 8.0f);
-        Config::instance_->mChase.mUnk5C = 0.0f;
+        Config::instance_->mChase.mDirectionOffset.Set(0.0f, 11.5f, 8.0f);
+        Config::instance_->mChase.mDirectionAngle = 0.0f;
         break;
     case 1:
-        Config::instance_->mChase.mUnk50.Set(0.0f, 30.0f, 0.0f);
-        Config::instance_->mChase.mUnk5C = 0.0f;
+        Config::instance_->mChase.mDirectionOffset.Set(0.0f, 30.0f, 0.0f);
+        Config::instance_->mChase.mDirectionAngle = 0.0f;
         break;
     }
 }
@@ -123,7 +123,7 @@ void ChaseManager::FoundPlayer(ChaserGuard* guard, PlayerTask* player) {
         mState = STATE_2;
         mFoundPlayer = player;
         player->fn_801598B4(guard, Config::instance_->mChase.mReleaseSwingCount, Config::instance_->mChase.mCapturedTime);
-        GameTask::instance_->mUnk5660 = 1;
+        GameTask::instance_->mIsChased = 1;
         for (unsigned int i = 0; i < mPlayers.size(); i++) {
             if (mPlayers[i] != mFoundPlayer) {
                 mPlayers[i]->fn_80159E9C();
@@ -208,7 +208,7 @@ void ChaseManager::LoopExecute() {
         if (GetDirectionType() == 1) {
             direction.y = 0.0f;
         }
-        atn::Vector3 offset = Config::Order()->mChase.mUnk50;
+        atn::Vector3 offset = Config::Order()->mChase.mDirectionOffset;
         atn::Vector3 rotation;
         atn::Vector3 axis;
         atn::Vector3 offsetRotation;
@@ -230,7 +230,7 @@ void ChaseManager::LoopExecute() {
         atn::Vector3 view = GetViewDirection(atn::RenderManager::instance_);
         atn::Vector3 up(0.0f, 1.0f, 0.0f);
         PSVECCrossProduct((const Vec*)&view, (const Vec*)&up, (Vec*)&axis);
-        PSMTXRotAxisRad(axisMatrix.m, (const Vec*)&axis, Config::instance_->mChase.mUnk5C);
+        PSMTXRotAxisRad(axisMatrix.m, (const Vec*)&axis, Config::instance_->mChase.mDirectionAngle);
         mUnk144 = axisMatrix.fn_8008CD50(atn::TransMatrix(position));
         mUnk174 = atn::EulerMatrix(rotation).fn_8008CD50(axisMatrix).fn_8008CD50(atn::TransMatrix(position));
 

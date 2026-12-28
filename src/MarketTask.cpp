@@ -74,8 +74,8 @@ void MarketTask::LoopExecute() {
         mSound.Stop(90, 0);
     }
     if (GameTask::instance_->GetGlobalFlag(250) != 1) {
-        if (GameTask::instance_->mUnk5744 != 0) {
-            if (GameTask::instance_->mUnk5744 % mInterval == 0) {
+        if (GameTask::instance_->mPlayTime != 0) {
+            if (GameTask::instance_->mPlayTime % mInterval == 0) {
                 fn_804A233C();
             }
         }
@@ -100,10 +100,10 @@ void MarketTask::fn_804A233C() {
 
     GameTask* game = GameTask::instance_;
     if (game != 0 && game->IsQueriedTask()) {
-        if (game->mUnk10D8 == 0 || !game->mUnk10D8->IsQueriedTask()) {
+        if (game->mScene == 0 || !game->mScene->IsQueriedTask()) {
             return;
         }
-        if (game->mUnk54E4 != 0 || Config::instance_->mUnk48C.IsPadDisable()) {
+        if (game->mState != 0 || Config::instance_->mKeyInput.IsPadDisable()) {
             return;
         }
         if (TownTask::instance_ != 0) {

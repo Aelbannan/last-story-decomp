@@ -10,8 +10,8 @@ ControlOneMotion::ControlOneMotion(CharaTask* owner, int motionNo, int a, int b,
     : ControlBase(owner), mUnk0C(a), mUnk10(0), mUnk14(0) {
     mOwner->mCtrlModeSub = 0x27;
     atn::Model& model = mOwner->mModel;
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, motionNo, 0.0f, a, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     if (c >= 0.0f) {
@@ -46,8 +46,8 @@ ControlOneMotionTarget::ControlOneMotionTarget(CharaTask* owner, int motionNo, c
     : ControlBase(owner), mUnk08(target) {
     mOwner->mCtrlModeSub = 0x27;
     atn::Model& model = mOwner->mModel;
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, motionNo, 0.0f, a, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     model.ClearMotion(3, 0.0f);
@@ -82,8 +82,8 @@ ControlOneMotionTransition::ControlOneMotionTransition(CharaTask* owner, int mot
     : ControlBase(owner), mUnk14(a) {
     mOwner->mCtrlModeSub = 0x27;
     atn::Model& model = mOwner->mModel;
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, motionNo, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     model.ClearMotion(3, 0.0f);

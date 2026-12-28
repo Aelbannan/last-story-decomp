@@ -398,12 +398,12 @@ void Em206EggMonster::Damaged(AttackInfo& info, int a) {
             info.mUnk0C |= 0x200000;
             mUnk15F8++;
             if (((float)mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.85f || mUnk15F8 >= 3) &&
-                GameTask::instance_->mUnk5694 == 0) {
+                GameTask::instance_->mIsDungeonFinished == 0) {
                 mActionTimer = 0;
                 mHitId = BattleTask::instance_->GetHitId();
                 mActionMode = 7;
-                mModel.mUnk34C = 1;
-                mModel.mMotionSets[0].mUnk20 = 1.0f;
+                mModel.mActiveSetNum = 1;
+                mModel.mMotionSets[0].mWeight = 1.0f;
                 mModel.SetMotionSpeed(0, 0.5f);
                 mModel.SetMotion(0, 0x37, 0.0f, 0, 0, 0.025f, 1);
                 mUnk15B0 = 1;
@@ -414,8 +414,8 @@ void Em206EggMonster::Damaged(AttackInfo& info, int a) {
                 mActionTimer = 0;
                 mHitId = BattleTask::instance_->GetHitId();
                 mActionMode = 6;
-                mModel.mUnk34C = 1;
-                mModel.mMotionSets[0].mUnk20 = 1.0f;
+                mModel.mActiveSetNum = 1;
+                mModel.mMotionSets[0].mWeight = 1.0f;
                 mModel.SetMotionSpeed(0, 1.0f);
                 mModel.SetMotion(0, 0x35, 0.0f, 0, 0, 0.025f, 1);
                 mUnk15B4 = 1;
@@ -448,12 +448,12 @@ void Em206EggMonster::DamagedSub(AttackInfo& info) {
     }
     if (GameTask::instance_->GetLocalFlag(0xFC) == 0) {
         float rate = (float)mStatus.mHP / mStatus.mBaseParam.mMaxHP;
-        if (rate < 0.5f && GameTask::instance_->mUnk5694 == 0) {
+        if (rate < 0.5f && GameTask::instance_->mIsDungeonFinished == 0) {
             mActionTimer = 0;
             mHitId = BattleTask::instance_->GetHitId();
             mActionMode = 8;
-            mModel.mUnk34C = 1;
-            mModel.mMotionSets[0].mUnk20 = 1.0f;
+            mModel.mActiveSetNum = 1;
+            mModel.mMotionSets[0].mWeight = 1.0f;
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x33, 0.0f, 0, 0, 0.025f, 1);
             StartWeakPoint();
@@ -465,8 +465,8 @@ void Em206EggMonster::DamagedSub(AttackInfo& info) {
 }
 
 bool Em206EggMonster::HasWeakPoint(wchar_t* name) const {
-    if (GameTask::instance_->mUnk5694 == 0 && mParam != 0 && mParam->mWeakPointMessageId > 0 && GameTask::instance_ != 0) {
-        const GameMessage* entry = GameTask::instance_->mUnk54F4.GetMessage(mParam->mWeakPointMessageId);
+    if (GameTask::instance_->mIsDungeonFinished == 0 && mParam != 0 && mParam->mWeakPointMessageId > 0 && GameTask::instance_ != 0) {
+        const GameMessage* entry = GameTask::instance_->mSystemMessages.GetMessage(mParam->mWeakPointMessageId);
         if (entry != 0) {
             wcscpy(name, entry->mText);
             return true;
@@ -529,8 +529,8 @@ void Em206EggMonster::StartWalk() {
     mActionMode = 1;
     SetControlMode(3);
     mUnk158C = -1;
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     if (mUnk1594 == 2) {
         mModel.SetMotion(0, 0x14A, 0.0f, 1, 0, 0.025f, 1);
@@ -546,8 +546,8 @@ void Em206EggMonster::StartSwing() {
     mActionMode = 2;
     SetControlMode(6);
     mCtrlModeSub = 4;
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x156, 0.0f, 0, 0, 0.025f, 1);
     mUnk15B4 = 0;
@@ -557,8 +557,8 @@ void Em206EggMonster::StartJump() {
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
     mActionMode = 4;
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.5f);
     mModel.SetMotion(0, 0x14D, 0.0f, 0, 0, 0.025f, 1);
     atn::Vector3 direction = mTarget->GetPosition() - mPosition;
@@ -582,8 +582,8 @@ void Em206EggMonster::StartRun() {
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
     mActionMode = 10;
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x14A, 0.0f, 1, 0, 0.025f, 1);
 }
@@ -592,8 +592,8 @@ void Em206EggMonster::StartCall() {
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
     mActionMode = 5;
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x145, 0.0f, 0, 0, 0.025f, 1);
     mUnk15B4 = 1;
@@ -807,7 +807,7 @@ void Em206EggMonster::fn_802C4480() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         EndAction();
     } else if (mModel.GetMotionFrame(0) >= 28.0f && mModel.GetMotionFrame(0) <= 60.0f) {
-        atn::Vector3 move(0.0f, -98.1f / (Config::instance_->mUnk030 * Config::instance_->mUnk030), 1.5f);
+        atn::Vector3 move(0.0f, -98.1f / (Config::instance_->mFrameRate * Config::instance_->mFrameRate), 1.5f);
         move.Transform(atn::RotMatrix('y', mRotation.y));
         atn::ColliEntry entry;
         atn::Sphere shape = fn_80176548(mPosition);
@@ -829,9 +829,9 @@ void Em206EggMonster::vfunc57() {
     GameTask* game = GameTask::instance_;
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         bool isEnd = true;
-        if (Config::instance_->mUnk194 != 0) {
-            if (GameTask::instance_->mUnk5744 < 21600) {
-                GameTask::instance_->mUnk5744 = 21600;
+        if (Config::instance_->mIsDemo != 0) {
+            if (GameTask::instance_->mPlayTime < 21600) {
+                GameTask::instance_->mPlayTime = 21600;
             }
             isEnd = mModel.GetMotionFrame(0) >= 2.0f * mModel.GetMotionEndFrame(0);
         }
@@ -844,7 +844,7 @@ void Em206EggMonster::vfunc57() {
             Deactivate();
             GameTask::instance_->SetLocalFlag(0xF9, 1);
             game->mCamera.mTarget = 0;
-            game->mCamera.mUnk46C.mState = 0;
+            game->mCamera.mActionParamChange.mState = 0;
             game->mCamera.mAttention.mEnable = false;
         }
     } else {
@@ -863,8 +863,8 @@ void Em206EggMonster::fn_802C4858() {
     mActionMode = 3;
     SetControlMode(6);
     mCtrlModeSub = 4;
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x13F, 0.0f, 0, 0, 0.025f, 1);
     atn::eff::nbEffGroup(this, 1000);
@@ -883,8 +883,8 @@ void Em206EggMonster::fn_802C4B70() {
     fn_8015495C(0, 1, 1, 1);
     fn_8016DA4C();
     mActionMode = 9;
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x2E, 0.0f, 0, 0, 0.025f, 1);
     mUnk15B4 = 1;
@@ -1018,8 +1018,8 @@ void Em206EggMonster::fn_802C5F5C() {
         mUnk15CC--;
         GameCamera& camera = GameTask::Order()->GetCamera();
         if (mUnk15CC < 0) {
-            camera.mUnk858 = 0;
-            camera.mUnk838 = 0;
+            camera.mTurnOnly = 0;
+            camera.mIsTurning = 0;
         } else {
             atn::Vector3 position = mModel.GetNodeMatrix("neck")->GetTranslation();
             camera.fn_8037F724(position);

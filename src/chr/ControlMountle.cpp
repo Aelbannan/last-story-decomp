@@ -60,7 +60,7 @@ int ControlMountle::VFunc01() {
         end += mUnk08 * radius;
         unsigned int mask = mOwner->GetColliMask() | 0x80000000;
         if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, mask, 0, 0) != 0) {
-            position = entry.mUnk04 - mUnk08 * radius;
+            position = entry.mContact - mUnk08 * radius;
             position.y = mOwner->GetPosition().y;
             mOwner->SetPosition(position);
         }
@@ -156,7 +156,7 @@ int ControlGuardMountle::VFunc01() {
             start.y = end.y;
             end += mUnk08 * radius;
             if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, mOwner->GetColliMask() | 0x80000000, 0, 0) != 0) {
-                position = entry.mUnk04 - mUnk08 * radius;
+                position = entry.mContact - mUnk08 * radius;
                 position.y = mOwner->GetPosition().y;
                 mOwner->SetPosition(position);
             }
@@ -226,7 +226,7 @@ ControlWallMountle::ControlWallMountle(CharaTask* owner, const atn::Vector3& dir
     atn::Vector3 normal(-direction);
     if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, mOwner->GetColliMask() | 0x80000000, 0,
                                                       0) != 0) {
-        normal = entry.mUnk28;
+        normal = entry.mNormal;
     }
     normal.y = 0.0f;
     if (normal.GetSquareLength() > 0.001f) {
@@ -245,7 +245,7 @@ ControlWallMountle::ControlWallMountle(CharaTask* owner, const atn::Vector3& dir
     start.y += 35.0f;
     if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, mOwner->GetColliMask() | 0x80000000, 0,
                                                       0) != 0) {
-        mUnk2C = entry.mUnk04;
+        mUnk2C = entry.mContact;
     } else {
         mUnk2C = mUnk20;
         mUnk2C.y += 20.0f;
@@ -321,8 +321,8 @@ bool ControlJump::fn_801C2198(atn::Vector3& move, const atn::Vector3& direction)
     end.y -= 3.0f;
     if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, mOwner->GetColliMask() | 0x80000000, 0,
                                                       0) != 0 &&
-        ((entry.mUnk3C & 0x400) == 0x400 || Config::instance_->mPlayer.mWallMountleTest != 0)) {
-        end = entry.mUnk04 - entry.mUnk28 * 5.0f;
+        ((entry.mFlags & 0x400) == 0x400 || Config::instance_->mPlayer.mWallMountleTest != 0)) {
+        end = entry.mContact - entry.mNormal * 5.0f;
         float distance = (end - start).GetLength();
         move.y = atn::Lerp(1.0f, 2.0f, MIN(1.0f, MAX(0.0f, (distance - 20.0f) / 40.0f)));
         mUnk2C = atn::Lerp(1.5f, 2.0f, MIN(1.0f, MAX(0.0f, (distance - 20.0f) / 40.0f)));
@@ -342,11 +342,11 @@ bool ControlJump::fn_801C2198(atn::Vector3& move, const atn::Vector3& direction)
     end.y += 3.0f;
     if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, mOwner->GetColliMask() | 0x80000000, 0,
                                                       0) != 0 &&
-        ((entry.mUnk3C & 0x400) == 0x400 || Config::instance_->mPlayer.mWallMountleTest != 0)) {
-        float distance = (entry.mUnk04 - start).GetLength();
+        ((entry.mFlags & 0x400) == 0x400 || Config::instance_->mPlayer.mWallMountleTest != 0)) {
+        float distance = (entry.mContact - start).GetLength();
         move.y = atn::Lerp(1.0f, 2.0f, MIN(1.0f, MAX(0.0f, (distance - 20.0f) / 40.0f)));
         mUnk2C = atn::Lerp(1.5f, 2.0f, MIN(1.0f, MAX(0.0f, (distance - 20.0f) / 40.0f)));
-        mUnk20 = entry.mUnk04;
+        mUnk20 = entry.mContact;
         mUnk20.y = mOwner->GetPosition().y + 10.0f;
         mUnk08 = end - start;
         mUnk08.y = 0.0f;

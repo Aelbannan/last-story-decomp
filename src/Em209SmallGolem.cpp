@@ -146,7 +146,7 @@ void Em209SmallGolem::LoopExecute() {
             if (GameUI::instance_ != 0) {
                 GameUI::instance_->mButtonRHelp = GameUI::Unk764(6, 20);
             }
-            if (Config::instance_->mUnk48C.Press(2)) {
+            if (Config::instance_->mKeyInput.Press(2)) {
                 StartRevive(player);
                 atn::SE::Play("SE_UICOM_011", 1.0f, 0, -1);
                 if (GameUI::instance_ != 0) {
@@ -283,15 +283,15 @@ void Em209SmallGolem::PlayModelEfp() {
     if (!mModelEfpPlaying) {
         if (mEfp) {
             atn::eff::nbEffGroup(mEfp.get(), 0);
-            atn::EffectManager::instance_->mDirector.mUnk6C = 2;
+            atn::EffectManager::instance_->mDirector.mKind = 2;
             atn::EffectManager::instance_->PlayEfp(*mEfp, &mModel, 1.0f);
-            atn::EffectManager::instance_->mDirector.mUnk6C = 0;
+            atn::EffectManager::instance_->mDirector.mKind = 0;
         }
         if (mMainArms != 0) {
             atn::eff::nbEffGroup(&mUc051aEfp, 0);
-            atn::EffectManager::instance_->mDirector.mUnk6C = 2;
+            atn::EffectManager::instance_->mDirector.mKind = 2;
             atn::EffectManager::instance_->PlayEfp(mUc051aEfp, &mMainArms->mModel, 1.0f);
-            atn::EffectManager::instance_->mDirector.mUnk6C = 0;
+            atn::EffectManager::instance_->mDirector.mKind = 0;
         }
         mModelEfpPlaying = 1;
     }
@@ -486,8 +486,8 @@ void Em209SmallGolem::fn_802CFB24() {
     fn_802CFAE4();
     mActionMode = 6;
     SetControlMode(3);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 325, 0.0f, 0, 0, 0.1f, 1);
     atn::Vector3 direction = mTarget->mPosition - mPosition;

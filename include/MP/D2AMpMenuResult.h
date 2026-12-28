@@ -91,7 +91,7 @@ private:
     int mState;                                      // +0xE4
     int mPrevState;                                  // +0xE8
     int mUnkEC;                                      // +0xEC, cleared by every state
-    int mResult;                                     // +0xF0, MatchResult::mUnk04, index in mArena
+    int mResult;                                     // +0xF0, MatchResult::mOutcome, index in mArena
     int mSkip;                                       // +0xF4, skips one LoopExecute
     int mShown[PLAYER_NUM];                          // +0xF8, the window has a player
     bool mHideHelp;                                  // +0x104

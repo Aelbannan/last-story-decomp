@@ -12,8 +12,8 @@ GameSystemSaveData::GameSystemSaveData() : mUnk00(0), mUnk04(0), mUnk08(0), mUnk
 void GameSystemSaveData::fn_803CE408() {
     mUnk00 = GameTask::instance_->mSceneNo;
     if (Config::instance_ != 0) {
-        mUnk08 = Config::instance_->mUnk113C;
-        if (Config::instance_->mUnk1140) {
+        mUnk08 = Config::instance_->mSaveSlot;
+        if (Config::instance_->mSaveTutorialShown) {
             mUnk0A |= 1;
         }
     }

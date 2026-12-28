@@ -663,8 +663,8 @@ int D2A_Texture::fn_801FD5A0(const char* file, int load) {
     } else {
         mTexture.LoadRequest(name);
     }
-    mTexture.mUnk2D = 1;
-    mTexture.mUnk2E = 1;
+    mTexture.mWrapS = 1;
+    mTexture.mWrapT = 1;
     return 1;
 }
 
@@ -700,8 +700,8 @@ int D2A_Texture::fn_801FDA20(const char* file, int load) {
     }
     mMask.Release();
     mMask.LoadRequest(name);
-    mMask.mUnk2D = 1;
-    mMask.mUnk2E = 1;
+    mMask.mWrapS = 1;
+    mMask.mWrapT = 1;
     return 1;
 }
 

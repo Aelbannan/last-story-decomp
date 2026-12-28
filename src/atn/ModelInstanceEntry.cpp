@@ -25,7 +25,7 @@ EntryList& GetEntryList() {
 
 }  // namespace
 
-inline ModelInstanceEntry::ModelInstanceEntry(const char* name) : mUnk008(0), mUnk00C(0), mRefCount(0) {
+inline ModelInstanceEntry::ModelInstanceEntry(const char* name) : mIsProcessed(0), mIsLoaded(0), mRefCount(0) {
     std::string leaf = FileGetLeaf(name);
     mHandle.VFunc01(leaf.c_str());
     mNameCrc = crc32(leaf.c_str());
@@ -61,7 +61,7 @@ void ModelInstanceEntry::UpdateInstances() {
             delete *it;
             *it = 0;
         } else if (*it != 0) {
-            if (!(*it)->fn_8009FFCC() && (*it)->mModel.mUnk20F_01) {
+            if (!(*it)->fn_8009FFCC() && (*it)->mModel.mHasMaterialAnimation) {
                 (*it)->mModel.fn_80095CD0();
             }
         }
@@ -69,19 +69,19 @@ void ModelInstanceEntry::UpdateInstances() {
 }
 
 int ModelInstanceEntry::fn_8009FFCC() {
-    if (mUnk008 == 0) {
+    if (mIsProcessed == 0) {
         if (mHandle.IsLoading()) {
             return 1;
         }
         fn_800A005C();
         mHandle.Release();
-        mUnk008 = 1;
+        mIsProcessed = 1;
     }
-    if (mUnk00C == 0) {
+    if (mIsLoaded == 0) {
         if (mModel.IsLoading()) {
             return 1;
         }
-        mUnk00C = 1;
+        mIsLoaded = 1;
     }
     return 0;
 }

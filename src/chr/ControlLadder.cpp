@@ -154,9 +154,9 @@ int ControlLadder::VFunc01() {
                 start.y -= 5.0f;
                 end.y -= 5.0f;
                 if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0) != 0) {
-                    position.x = entry.mUnk04.x;
-                    position.z = entry.mUnk04.z;
-                    rotation = atn::GetRotationFromDirection(-entry.mUnk28);
+                    position.x = entry.mContact.x;
+                    position.z = entry.mContact.z;
+                    rotation = atn::GetRotationFromDirection(-entry.mNormal);
                 }
             }
             mOwner->SetPosition(position);
@@ -332,11 +332,11 @@ ControlClimbDeck::ControlClimbDeck(CharaTask* owner, const atn::Vector3& a) : Co
     mUnk18 = mOwner->GetPosition() + direction * 10.0f;
     if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0) != 0) {
         start = mOwner->GetPosition();
-        start.y = entry.mUnk04.y - 2.0f;
+        start.y = entry.mContact.y - 2.0f;
         end = start;
         end += direction * 15.0f;
         if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0) != 0) {
-            mUnk18 = entry.mUnk04;
+            mUnk18 = entry.mContact;
             mUnk18.y += 2.0f;
             mUnk18 += direction * 4.0f;
         }

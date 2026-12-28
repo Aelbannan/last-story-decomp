@@ -293,7 +293,7 @@ bool Loader::fn_8046C3FC(LoadCore* core) {
     int offset = 0;
     unsigned long long discPosition = 0;
     bool usePack = true;
-    if (mUnk3ED8 != 0 && DVDConvertPathToEntrynum(name) >= 0) {
+    if (mDiscFirst != 0 && DVDConvertPathToEntrynum(name) >= 0) {
         usePack = false;
     }
     if (usePack) {
@@ -315,7 +315,7 @@ bool Loader::fn_8046C3FC(LoadCore* core) {
     }
 
     LoaderDVD::Queue* queue = new (MEMORY_TAG_2, "", "", 0) LoaderDVD::Queue(core);
-    if (mUnk3ED8 == 0) {
+    if (mDiscFirst == 0) {
         for (std::list<PackFile*>::iterator it = mFileSystemPacks.begin(); it != mFileSystemPacks.end(); ++it) {
             index = (*it)->fn_8046FBB0(name);
             if (index != -1) {
@@ -334,7 +334,7 @@ bool Loader::fn_8046C3FC(LoadCore* core) {
     if (index == -1) {
         queue->mEntryNum = DVDConvertPathToEntrynum(name);
         if (queue->mEntryNum == -1) {
-            if (mUnk3ED8 != 0) {
+            if (mDiscFirst != 0) {
                 for (std::list<PackFile*>::iterator it = mFileSystemPacks.begin(); it != mFileSystemPacks.end(); ++it) {
                     index = (*it)->fn_8046FBB0(name);
                     if (index != -1) {

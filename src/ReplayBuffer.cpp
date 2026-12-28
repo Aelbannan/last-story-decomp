@@ -65,8 +65,8 @@ void fn_8056A850(float angle, atn::Matrix3x4* matrix, const atn::NodeChunk& node
 // Sets a recorded pose. chara is 0 for a gimmick.
 void fn_8056A9E8(atn::Model* model, const ReplayMotion* motions, int num, const atn::Matrix3x4& matrix,
                  const ReplayBlend& blend, float angle, ReplayChara* chara) {
-    atn::Model::NodeCallback nodeCallback = model->mUnk0B8;
-    atn::Model::MotionCallback motionCallback = model->mUnk35C;
+    atn::Model::NodeCallback nodeCallback = model->mNodeCallback;
+    atn::Model::MotionCallback motionCallback = model->mMotionCallback;
     if (chara != 0 && chara->mIsTwist != 0) {
         model->SetNodeCallback(boost::bind(fn_8056A850, angle, _1, _2, _3));
     } else {
@@ -85,7 +85,7 @@ void fn_8056A9E8(atn::Model* model, const ReplayMotion* motions, int num, const 
         set.mBlend = ByteToFloat(motion.mBlend);
         set.mBlendSpeed = 0.0f;
         set.mBlendMax = ByteToFloat(motion.mBlendMax);
-        set.mUnk20 = ByteToFloat(motion.mUnk20);
+        set.mWeight = ByteToFloat(motion.mUnk20);
         set.mPrevMotion = motion.mPrevMotion;
         set.mPrevFrame = HalfToFloat(motion.mPrevFrame);
         set.mPrevBlend = ByteToFloat(motion.mPrevBlend);
@@ -117,10 +117,10 @@ void fn_8056A9E8(atn::Model* model, const ReplayMotion* motions, int num, const 
 inline void SetCharaPose(ReplayChara& entry, const atn::Matrix3x4& base) {
     atn::Model& model = *entry.mChara->GetModel();
     model.SetLodNo(entry.mLodNo);
-    model.mUnk34C = entry.mMotionNum;
+    model.mActiveSetNum = entry.mMotionNum;
     fn_8056A9E8(&model, entry.mMotions, 4, static_cast<atn::Matrix3x4>(entry.mMatrix).fn_8008CD50(base),
                 ReplayBlend(), HalfToFloat(entry.mAngle), &entry);
-    float distance = (atn::RenderManager::instance_->mCamera.GetPosition() - model.mUnk008.mMtx.GetTranslation())
+    float distance = (atn::RenderManager::instance_->mCamera.GetPosition() - model.mPose.mMtx.GetTranslation())
                          .GetSquareLength();
     if (entry.mArmsNo >= 0) {
         entry.mChara->ChangeArms(entry.mArmsNo, 1, 0);
@@ -161,8 +161,8 @@ void Unk558C::fn_8056B55C(CharaTask* chara, const atn::Matrix3x4& inverse) {
         entry.mChara = chara;
         entry.mLodNo = model.GetLodNo();
         entry.mArmsNo = chara->mArmsNo;
-        entry.mMotionNum = model.mUnk34C;
-        entry.mMatrix = inverse * model.mUnk008.mMtx;
+        entry.mMotionNum = model.mActiveSetNum;
+        entry.mMatrix = inverse * model.mPose.mMtx;
         entry.fn_8056BAA8(model);
         atn::MotionBuffer* buffer = &model.mMotionBuffers[0];
         const atn::MotionBuffer& reference = buffer[model.GetNodeNoByName("reference", 0)];
@@ -185,7 +185,7 @@ void ReplayChara::fn_8056BAA8(const atn::Model& model) {
         mMotions[i].mBlend = FloatToByte(set.mBlend);
         mMotions[i].mBlendSpeed = FloatToByte(set.mBlendSpeed);
         mMotions[i].mBlendMax = FloatToByte(set.mBlendMax);
-        mMotions[i].mUnk20 = FloatToByte(set.mUnk20);
+        mMotions[i].mUnk20 = FloatToByte(set.mWeight);
         mMotions[i].mPrevMotion = set.mPrevMotion;
         mMotions[i].mPrevFrame = FloatToHalf(set.mPrevFrame);
         mMotions[i].mPrevBlend = FloatToByte(set.mPrevBlend);
@@ -271,8 +271,8 @@ void ReplayFrame::fn_8056CB24(CharaTask* chara, const atn::Matrix3x4& inverse) {
         entry.mChara = chara;
         entry.mLodNo = model.GetLodNo();
         entry.mArmsNo = chara->mArmsNo;
-        entry.mMotionNum = model.mUnk34C;
-        entry.mMatrix = inverse * model.mUnk008.mMtx;
+        entry.mMotionNum = model.mActiveSetNum;
+        entry.mMatrix = inverse * model.mPose.mMtx;
         entry.fn_8056BAA8(model);
         atn::MotionBuffer* buffer = &model.mMotionBuffers[0];
         const atn::MotionBuffer& reference = buffer[model.GetNodeNoByName("reference", 0)];
@@ -309,10 +309,10 @@ void ReplayBuffer::fn_8056D070() {
                     int isSame;
                     if (entry->mParam.mEff != 0) {
                         isSame = other->mParam.mEff == entry->mParam.mEff;
-                    } else if (entry->mParam.mUnk58 != 0) {
-                        isSame = other->mParam.mUnk58 == entry->mParam.mUnk58;
-                    } else if (entry->mParam.mUnk48 != 0) {
-                        isSame = other->mParam.mUnk48 == entry->mParam.mUnk48;
+                    } else if (entry->mParam.mInfoId != 0) {
+                        isSame = other->mParam.mInfoId == entry->mParam.mInfoId;
+                    } else if (entry->mParam.mNumber != 0) {
+                        isSame = other->mParam.mNumber == entry->mParam.mNumber;
                     } else {
                         isSame = other->mParam.mKey == entry->mParam.mKey &&
                                  (other->mParam.mGroup == entry->mParam.mGroup || entry->mParam.mGroup == -2);
@@ -370,7 +370,7 @@ void ReplayBuffer::fn_8056D440(ReplayFrame* frame, const atn::Matrix3x4& inverse
             entry.mGimmick = gimmick;
             entry.mModel = model;
             frame->mGimmickNum++;
-            entry.mMatrix = inverse * model->mUnk008.mMtx;
+            entry.mMatrix = inverse * model->mPose.mMtx;
             entry.fn_8056D610(*model);
         }
     }
@@ -387,7 +387,7 @@ void ReplayGimmick::fn_8056D610(const atn::Model& model) {
         mMotions[i].mBlend = FloatToByte(set.mBlend);
         mMotions[i].mBlendSpeed = FloatToByte(set.mBlendSpeed);
         mMotions[i].mBlendMax = FloatToByte(set.mBlendMax);
-        mMotions[i].mUnk20 = FloatToByte(set.mUnk20);
+        mMotions[i].mUnk20 = FloatToByte(set.mWeight);
         mMotions[i].mPrevMotion = set.mPrevMotion;
         mMotions[i].mPrevFrame = FloatToHalf(set.mPrevFrame);
         mMotions[i].mPrevBlend = FloatToByte(set.mPrevBlend);
@@ -397,7 +397,7 @@ void ReplayGimmick::fn_8056D610(const atn::Model& model) {
 // The next two are inlined in 0x8056D8CC, their names are descriptive.
 inline void ReplayBuffer::PlayEffects(int frame) {
     int time = mPauseFrame + frame;
-    atn::EffectManager::instance_->mUnkD0 = 1;
+    atn::EffectManager::instance_->mDisableCallback = 1;
     for (unsigned int i = 0; i < mEffectList.size(); i++) {
         const EffectEntry* entry = mEffectList[i];
         if (entry->mFrame == time) {
@@ -406,7 +406,7 @@ inline void ReplayBuffer::PlayEffects(int frame) {
     }
     atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->fn_8023B71C(0);
-    atn::EffectManager::instance_->mUnkD0 = 0;
+    atn::EffectManager::instance_->mDisableCallback = 0;
 }
 
 inline void ReplayBuffer::PlayBullets(int frame) {
@@ -469,12 +469,12 @@ void ReplayBuffer::fn_8056DAD0(int frame) {
             ReplayChara& entry = current.mCharas[i];
             atn::Model& model = *entry.mChara->GetModel();
             model.SetLodNo(entry.mLodNo);
-            model.mUnk34C = entry.mMotionNum;
+            model.mActiveSetNum = entry.mMotionNum;
             fn_8056A9E8(&model, entry.mMotions, 4,
                         static_cast<atn::Matrix3x4>(entry.mMatrix).fn_8008CD50(current.mMatrix), ReplayBlend(),
                         HalfToFloat(entry.mAngle), &entry);
             float distance =
-                (atn::RenderManager::instance_->mCamera.GetPosition() - model.mUnk008.mMtx.GetTranslation())
+                (atn::RenderManager::instance_->mCamera.GetPosition() - model.mPose.mMtx.GetTranslation())
                     .GetSquareLength();
             if (entry.mArmsNo >= 0) {
                 entry.mChara->ChangeArms(entry.mArmsNo, 1, 0);
@@ -523,10 +523,10 @@ void ReplayBuffer::fn_8056DAD0(int frame) {
                 }
             }
             model.SetLodNo(entry.mLodNo);
-            model.mUnk34C = entry.mMotionNum;
+            model.mActiveSetNum = entry.mMotionNum;
             fn_8056A9E8(&model, entry.mMotions, 4, matrix, blend, angle, &entry);
             float distance =
-                (atn::RenderManager::instance_->mCamera.GetPosition() - model.mUnk008.mMtx.GetTranslation())
+                (atn::RenderManager::instance_->mCamera.GetPosition() - model.mPose.mMtx.GetTranslation())
                     .GetSquareLength();
             if (entry.mArmsNo >= 0) {
                 entry.mChara->ChangeArms(entry.mArmsNo, 1, 0);
@@ -621,7 +621,7 @@ void ReplayBuffer::VFunc00(const atn::EffectManagerCallback::Param& param) {
     if (mIsDisable != 0) {
         return;
     }
-    if (param.mUnk60 == 3 || param.mUnk60 == 4 || param.mUnk60 == 5 || param.mUnk60 == 1) {
+    if (param.mKind == 3 || param.mKind == 4 || param.mKind == 5 || param.mKind == 1) {
         return;
     }
     EffectEntry* entry = 0;
@@ -691,7 +691,7 @@ void ReplayBuffer::fn_80570258(int frame) {
     mIsCurrent = 0;
     fn_8056DAD0(frame);
     int end = mPauseFrame + frame;
-    atn::EffectManager::instance_->mUnkD0 = 1;
+    atn::EffectManager::instance_->mDisableCallback = 1;
     for (unsigned int i = 0; i < mEffectList.size(); i++) {
         const EffectEntry* entry = mEffectList[i];
         if (entry->mFrame < mEffectStart) {
@@ -710,7 +710,7 @@ void ReplayBuffer::fn_80570258(int frame) {
     }
     atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->fn_8023B71C(0);
-    atn::EffectManager::instance_->mUnkD0 = 0;
+    atn::EffectManager::instance_->mDisableCallback = 0;
     mIsReplayBullet = 1;
     for (int time = mBulletStart; time < end; time++) {
         for (unsigned int i = 0; i < mBulletList.size(); i++) {
@@ -748,7 +748,7 @@ void ReplayBuffer::fn_805704B0() {
     mIsCurrent = 1;
     int end = mFrame + 1;
     fn_8056FC28(0);
-    atn::EffectManager::instance_->mUnkD0 = 1;
+    atn::EffectManager::instance_->mDisableCallback = 1;
     for (int time = mPauseFrame + 1; time < end; time++) {
         for (unsigned int i = 0; i < mEffectList.size(); i++) {
             const EffectEntry* entry = mEffectList[i];
@@ -761,7 +761,7 @@ void ReplayBuffer::fn_805704B0() {
     }
     atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->fn_8023B71C(0);
-    atn::EffectManager::instance_->mUnkD0 = 0;
+    atn::EffectManager::instance_->mDisableCallback = 0;
     mIsReplayBullet = 1;
     for (int time = mPauseFrame + 1; time < end; time++) {
         for (unsigned int i = 0; i < mBulletList.size(); i++) {

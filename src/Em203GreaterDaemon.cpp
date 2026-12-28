@@ -903,7 +903,7 @@ void Em203GreaterDaemon::fn_8028CB38() {
                 end = start + direction * 1000.0f;
                 atn::ColliEntry entry;
                 if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
-                    atn::Vector3 hit(entry.mUnk04);
+                    atn::Vector3 hit(entry.mContact);
                     BattleTask::Order()->Explode(this, mBreathID, mBreathHitId, hit, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
                 }
             }
@@ -1541,7 +1541,7 @@ void Em203GreaterDaemon::fn_802921F8() {
         mTargetLines[i].mLineMatrix.Scale(3.0f, 3.0f, length);
         if (vfunc55()) {
             if (mTargetLines[i].mIsAttackLine == 0) {
-                atn::EffectManager::GetInstance()->mUnkD0 = 1;
+                atn::EffectManager::GetInstance()->mDisableCallback = 1;
                 atn::eff::nbEffGroup(&mTargetLines[i], 0);
                 atn::EffectManager::GetInstance()->PlayEx(&mAttackLineEffect.mLineEff, -1, 5, &mTargetLines[i].mLineMatrix, 0,
                                                           0, 1.0f, 0, 0, -1, 1);
@@ -1549,7 +1549,7 @@ void Em203GreaterDaemon::fn_802921F8() {
                                                           &mTargetLines[i].mTargetMatrix, 0, 0, 2.0f, 0, 0, -1, 1);
                 atn::EffectManager::GetInstance()->PlayEx(&mAttackLineEffect.mLineEff, -1, 5, &mTargetLines[i].mLineMatrix, 0,
                                                           0, 1.0f, 0, 0, -1, 1);
-                atn::EffectManager::GetInstance()->mUnkD0 = 0;
+                atn::EffectManager::GetInstance()->mDisableCallback = 0;
             }
             mTargetLines[i].mIsAttackLine = 1;
         } else {

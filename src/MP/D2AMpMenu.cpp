@@ -223,7 +223,7 @@ void D2AMpMenu::SetState(int state) {
             lbl_8087F580->fn_804A2F98();
             if (mPrevState == STATE_DISCONNECT) {
                 lbl_8087F628->fn_80509AFC();
-                lbl_8087F610->mUnk9750 = -1;
+                lbl_8087F610->mErrorTextNo = -1;
                 lbl_8087F610->SetState(-2);
                 lbl_8087F588->OpenNotice(0, 1.0f, 0);
                 lbl_8087F588->fn_804ACD10();
@@ -364,7 +364,7 @@ void D2AMpMenu::SetState(int state) {
             break;
         case STATE_LOBBY:
             if (lbl_8087F610 != 0) {
-                D2AMpMenuLobby::fn_804BBBA0(this, mPrevState != STATE_PLAY, lbl_8087F610->mUnk544);
+                D2AMpMenuLobby::fn_804BBBA0(this, mPrevState != STATE_PLAY, lbl_8087F610->mPlayedMode);
             } else {
                 D2AMpMenuLobby::fn_804BBBA0(this, mPrevState != STATE_PLAY, 0);
             }

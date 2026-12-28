@@ -63,7 +63,7 @@ Protector::Protector(int kind, int number, int slot, CharaTask* owner, CostumeEd
         sprintf(path, "/database/equipment/%s", file);
         LoadRequest(path);
     }
-    if (Config::instance_->mUnk18C && kind == 0) {
+    if (Config::instance_->mRandomEquip && kind == 0) {
         int type = db::GetPlayerTypeFromCharaId(mOwner->mCharaId);
         if (type < Inventory::PARTY_MAX) {
             int* colors = Inventory::instance_->mColors[type].mColorNos;
@@ -318,7 +318,7 @@ void Protector::fn_80565068() {
             node = csv.GetNextCell();
             int no1 = strcmp(node, "") == 0 ? -1 : mModel.GetNodeNoByName(node, 0);
             mModel.fn_80095D44(no0, no1);
-            mModel.mUnk0AC = 1.5f;
+            mModel.mBoundScale = 1.5f;
         } else if (strcmp(cell, "OPTION_PARTS") == 0) {
             char name[256];
             strcpy(name, csv.GetNextCell());
@@ -441,11 +441,11 @@ void Protector::fn_80565F38() {
         mModel.mScene = mOwner->mModel.GetScene();
         if (mModel.GetScene() != 0) {
             const atn::ModelBase* model = &mOwner->mModel;
-            mModel.mUnk1E0 = mModel.GetScene()->fn_800C258C(model->GetBoundSphere());
+            mModel.mLightCoverage = mModel.GetScene()->fn_800C258C(model->GetBoundSphere());
         }
     } else {
         mModel.mAttributes &= ~0x10000;
-        mModel.mUnk1E0 = 0;
+        mModel.mLightCoverage = 0;
     }
     mModel.DrawRegister();
 }
@@ -501,22 +501,22 @@ void Protector::fn_805660E0() {
     }
     if (GameTask::instance_ != 0 && GameTask::instance_->fn_803754C4()) {
         atn::EffectManager::instance_->mDirector.mUnk70 = 1;
-        atn::EffectManager::instance_->mDirector.mUnk6C = 6;
+        atn::EffectManager::instance_->mDirector.mKind = 6;
     } else {
-        atn::EffectManager::instance_->mDirector.mUnk6C = 2;
+        atn::EffectManager::instance_->mDirector.mKind = 2;
     }
     mEffect = 1;
     atn::EffectManager::instance_->GroupClear(this, 0, 1);
     atn::eff::nbEffGroup(this, 0);
     if (BattleTask::instance_ != 0) {
-        atn::EffectManager::instance_->PlayEfp(BattleTask::instance_->mUnk3663C[no], &mOwner->mModel, atn::constant::VEC3_ZERO,
+        atn::EffectManager::instance_->PlayEfp(BattleTask::instance_->mProtectorEfp[no], &mOwner->mModel, atn::constant::VEC3_ZERO,
                                                atn::constant::VEC3_ZERO, 1.0f);
     }
     if (GameTask::instance_ != 0 && GameTask::instance_->fn_803754C4()) {
-        atn::EffectManager::instance_->mDirector.mUnk6C = 0;
+        atn::EffectManager::instance_->mDirector.mKind = 0;
         atn::EffectManager::instance_->mDirector.mUnk70 = 0;
     } else {
-        atn::EffectManager::instance_->mDirector.mUnk6C = 0;
+        atn::EffectManager::instance_->mDirector.mKind = 0;
     }
 }
 

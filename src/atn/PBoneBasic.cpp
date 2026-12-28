@@ -103,7 +103,7 @@ void PBoneBasic::Update() {
     mModel->GetNodeMatrix(mChildNodeNo)->SetTranslation(pos + mDirection);
 
     const NodeChunk* childNode = mModel->mLod[0].mChunk->mNodes[mChildNodeNo];
-    NodeMatrixParam param(mModel->mLod[0].mChunk, mModel->mUnk008.mNodeMtx.GetData(), 0, ModelBase::NodeCallback(), 0,
+    NodeMatrixParam param(mModel->mLod[0].mChunk, mModel->mPose.mNodeMtx.GetData(), 0, ModelBase::NodeCallback(), 0,
                           0);
     fn_8009ADA4(&param, mChildNodeNo, mModel->GetMotionBuffers(), mModel->GetNodeMatrix(childNode->mParentNo), 0);
 

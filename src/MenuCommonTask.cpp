@@ -763,8 +763,8 @@ void MenuCommonTask::AddButtonHint(int no, atn::Vector3 offset, int isPressed) {
         mReactionOpcl[mButtonHintNum]->GetVars().SetVariablePos("basePos", y + offset.y, 1);
         mReactionOpcl[mButtonHintNum]->GetVars().SetVariablePos("basePos", hint.mZ, 4);
         mReactionOpcl[mButtonHintNum]->GetVars().SetVariableFloat("crossOn", hint.mIsCross);
-        mReactionOpcl[mButtonHintNum]->SetVariableUv("btnUv", Config::instance_->mUnk48C.GetButtonUv(hint.mKey));
-        mReactionOpcl[mButtonHintNum]->SetVariableUv("btnUvMask", Config::instance_->mUnk48C.GetButtonUv(hint.mKey));
+        mReactionOpcl[mButtonHintNum]->SetVariableUv("btnUv", Config::instance_->mKeyInput.GetButtonUv(hint.mKey));
+        mReactionOpcl[mButtonHintNum]->SetVariableUv("btnUvMask", Config::instance_->mKeyInput.GetButtonUv(hint.mKey));
         mReactionOpcl[mButtonHintNum]->GetVars().SetVariableString("buttonStr", hint.mButton);
         mReactionOpcl[mButtonHintNum]->GetVars().SetVariableString("action_name", GetMenuText(0, hint.mText));
 
@@ -772,8 +772,8 @@ void MenuCommonTask::AddButtonHint(int no, atn::Vector3 offset, int isPressed) {
         mReactionLoop[mButtonHintNum]->GetVars().SetVariablePos("basePos", y + offset.y, 1);
         mReactionLoop[mButtonHintNum]->GetVars().SetVariablePos("basePos", hint.mZ, 4);
         mReactionLoop[mButtonHintNum]->GetVars().SetVariableFloat("crossOn", hint.mIsCross);
-        mReactionLoop[mButtonHintNum]->SetVariableUv("btnUv", Config::instance_->mUnk48C.GetButtonUv(hint.mKey));
-        mReactionLoop[mButtonHintNum]->SetVariableUv("btnUvMask", Config::instance_->mUnk48C.GetButtonUv(hint.mKey));
+        mReactionLoop[mButtonHintNum]->SetVariableUv("btnUv", Config::instance_->mKeyInput.GetButtonUv(hint.mKey));
+        mReactionLoop[mButtonHintNum]->SetVariableUv("btnUvMask", Config::instance_->mKeyInput.GetButtonUv(hint.mKey));
         mReactionLoop[mButtonHintNum]->GetVars().SetVariableString("buttonStr", hint.mButton);
         mReactionLoop[mButtonHintNum]->GetVars().SetVariableString("action_name", GetMenuText(0, hint.mText));
 

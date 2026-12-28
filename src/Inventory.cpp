@@ -39,7 +39,7 @@ static const int sStartEquipment[Inventory::PARTY_MAX][4] = {
     {0, 0, 301, 581},  {0, 0, 511, -1}, {20, 20, 301, -1},   {20, 20, 308, 308},
     {0, 0, 511, -1},   {0, 0, 511, -1}, {100, 100, 511, -1},
 };
-// The same with Config::mUnk194.
+// The same with Config::mIsDemo.
 static const int sStartEquipmentDebug[Inventory::PARTY_MAX][4] = {
     {0, 0, 658, 581},  {0, 0, 511, -1}, {21, 21, 301, -1},   {20, 20, 308, 406},
     {0, 0, 511, -1},   {0, 0, 511, -1}, {100, 100, 511, -1},
@@ -95,7 +95,7 @@ Inventory::Inventory()
                 AddItem(param->mItems[i].mId, param->mItems[i].mNum, 1, 0, 0, 1, 1);
             }
         }
-        if (Config::instance_->mUnk194 != 0) {
+        if (Config::instance_->mIsDemo != 0) {
             AddItem(100313, 1, 1, 0, 0, 1, 1);
             AddItem(100320, 1, 1, 0, 0, 1, 1);
             AddItem(100665, 1, 1, 0, 0, 1, 1);
@@ -106,7 +106,7 @@ Inventory::Inventory()
         }
     }
 
-    const int(*equipment)[4] = Config::instance_->mUnk194 != 0 ? sStartEquipmentDebug : sStartEquipment;
+    const int(*equipment)[4] = Config::instance_->mIsDemo != 0 ? sStartEquipmentDebug : sStartEquipment;
     for (int i = 0; i < PARTY_MAX; i++) {
         for (int j = 0; j < 4; j++) {
             mEquipment[i].mArmor[j].mNumber = equipment[i][j % 2];
@@ -827,7 +827,7 @@ int Inventory::GetRandomDropItemList(CandidateList& list, int id, int num, int a
                     if (weapon->mCategory == 0 && 434 <= weapon->mNumber && weapon->mNumber <= 461) {
                         limit = 1;
                     }
-                    if (ownedNum >= limit && GameTask::instance_ != 0 && GameTask::instance_->mUnk5694 == 0 &&
+                    if (ownedNum >= limit && GameTask::instance_ != 0 && GameTask::instance_->mIsDungeonFinished == 0 &&
                         GameTask::instance_->GetGlobalFlag(283) <= 0) {
                         continue;
                     }
@@ -1072,7 +1072,7 @@ int Inventory::fn_80448F9C(int id) const {
 
 unsigned int Inventory::GetTreasureBoxItemPatternFlag() const {
     unsigned int flags = 0;
-    if ((GameTask::instance_ != 0 && GameTask::instance_->mUnk5694 != 0) || (mUseMap != 0 && mUnkDB24 != 0)) {
+    if ((GameTask::instance_ != 0 && GameTask::instance_->mIsDungeonFinished != 0) || (mUseMap != 0 && mUnkDB24 != 0)) {
         flags |= 6;
     }
     return flags;
@@ -1129,7 +1129,7 @@ void Inventory::fn_804491F4(int& first, int& second, int level, int num, int bas
 }
 
 void Inventory::fn_80449448(int& first, int& second, int playerLevel, int level) {
-    if (Config::instance_->mPlayer.mUnk40 == 0) {
+    if (Config::instance_->mPlayer.mLevelCorrection == 0) {
         return;
     }
     if (playerLevel <= level) {
@@ -1317,7 +1317,7 @@ int Inventory::fn_8044D208(int slot, int charaId) {
             case 1:
                 return 120;
         }
-    } else if (Config::instance_->mUnk18C != 0 && slot == 2) {
+    } else if (Config::instance_->mRandomEquip != 0 && slot == 2) {
         // Random armor.
         int upper = rand() % 8 * 20 + rand() % 10;
         int lower = rand() % 8 * 20 + rand() % 10;

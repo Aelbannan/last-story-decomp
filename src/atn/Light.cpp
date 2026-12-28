@@ -11,7 +11,7 @@
 namespace atn {
 
 Light::Light()
-    : mChunk(0), mType(4), mPosition(0.0f, 0.0f, 0.0f), mDirection(0.0f, 1.0f, 0.0f), mUnk20(GX_DA_OFF), mRadius(0.0f),
+    : mChunk(0), mType(4), mPosition(0.0f, 0.0f, 0.0f), mDirection(0.0f, 1.0f, 0.0f), mDistAttnFn(GX_DA_OFF), mRadius(0.0f),
       mColor(0.0f, 0.0f, 0.0f, 0.0f) {}
 
 Light::Light(LightChunk* chunk) : mChunk(chunk), mType(chunk->mType) {
@@ -23,17 +23,17 @@ void Light::fn_800790D0(const Vector3& direction, const Color& color) {
     mDirection = direction.GetNormalize();
     mPosition = direction * -9999.0f;
     mColor = color;
-    mUnk20 = GX_DA_OFF;
+    mDistAttnFn = GX_DA_OFF;
 }
 
 void Light::fn_800791B4(const Vector3& position, float radius, const Color& color) {
     mType = 3;
     mPosition = position;
     mRadius = radius;
-    mUnk2C = 0.02f;
+    mRefBrightness = 0.02f;
     mRadius2 = mRadius;
     mColor = color;
-    mUnk20 = GX_DA_MEDIUM;
+    mDistAttnFn = GX_DA_MEDIUM;
 }
 
 void Light::fn_80079210(const Vector3& position, const Vector3& direction, float length, float angle,
@@ -42,11 +42,11 @@ void Light::fn_80079210(const Vector3& position, const Vector3& direction, float
     mPosition = position;
     mDirection = direction;
     mRadius = length;
-    mUnk2C = 0.02f;
+    mRefBrightness = 0.02f;
     mRadius2 = mRadius;
     mAngle = angle;
     mColor = color;
-    mUnk20 = GX_DA_MEDIUM;
+    mDistAttnFn = GX_DA_MEDIUM;
 }
 
 // Larger root of a * x * x + b * x + c = 0. The name is descriptive.
@@ -83,9 +83,9 @@ void Light::fn_80079280(float frame) {
     if (mType != 2 && mType != 3) {
         return;
     }
-    mUnk20 = GX_DA_MEDIUM;
+    mDistAttnFn = GX_DA_MEDIUM;
     mRadius2 = GetCurveValue(mChunk->mCurves[15], frame);
-    mUnk2C = GetCurveValue(mChunk->mCurves[16], frame);
+    mRefBrightness = GetCurveValue(mChunk->mCurves[16], frame);
     float a2, a1, a0;
     fn_800798D8(&a0, &a1, &a2);
     // Distance where the brightness is down to 0.02.
@@ -107,8 +107,8 @@ void Light::fn_800795DC() {
 
 void Light::fn_800798D8(float* a0, float* a1, float* a2) const {
     float distance = mRadius2;
-    float brightness = mUnk2C;
-    switch (mUnk20) {
+    float brightness = mRefBrightness;
+    switch (mDistAttnFn) {
         case GX_DA_GENTLE:
             *a0 = 1.0f;
             *a1 = (1.0f - brightness) / (brightness * distance);

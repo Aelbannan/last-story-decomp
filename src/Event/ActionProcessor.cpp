@@ -516,7 +516,7 @@ void Sequence::UpdateActions() {
                     if (current->GetNextCutId() != current->GetId()) {
                         UpdateActions();
                     }
-                } else if (Config::Order()->mUnk194 != 0 && mId == 413) {
+                } else if (Config::Order()->mIsDemo != 0 && mId == 413) {
                     GameTask::Order()->StartFadeColor(-1, 0, 0, 0.0f);
                     SetState(STATE_PAUSE);
                 } else {

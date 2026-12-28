@@ -33,8 +33,8 @@ void ControlRide::VFunc05() {
 ControlRideBeast::ControlRideBeast(CharaTask* owner, CharaTask* beast)
     : ControlBase(owner), mUnk08(owner), mUnk0C(beast) {
     mOwner->mCtrlModeSub = 0x8A;
-    mUnk08->mModel.mUnk34C = 1;
-    mUnk08->mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mUnk08->mModel.mActiveSetNum = 1;
+    mUnk08->mModel.mMotionSets[0].mWeight = 1.0f;
     mUnk08->mModel.SetMotionSpeed(0, 1.0f);
     mUnk08->mModel.SetMotion(0, 0x1F2, 0.0f, 0, 0, 0.1f, 1);
     mUnk10 = mUnk08->GetPosition();

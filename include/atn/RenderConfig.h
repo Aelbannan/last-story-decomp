@@ -16,6 +16,7 @@ class MindowsFolder;
 // Settings of the "Render" debug folder, sizeof 0x424 (0x800B95C4), constructor 0x800B9618.
 // The names of the nested types and of the Set functions are in LastWorld_tools.rso; which function belongs to which
 // type follows from the words of the map file (0x8049F4F4). The members have the names of the debug folder.
+// Member names without a source in their comment are descriptive.
 class RenderConfig {
 public:
     // Constructor inlined at 0x804533E4 and 0x8049ED90. sizeof 0x80. The members have the names of the "Bloom" debug
@@ -240,7 +241,7 @@ public:
         DebugParam()
             : mDrawLight(0), mUnuseModelFrustum(0), mDrawModelBone(0), mDrawModelBounding(0), mModelDrawOff(0),
               mDrawSafeArea(0), mDraw43Area(0),
-              mWireframe(0), mUnk024(0), mDisableLightMap(0), mDisableFog(0), mUnk030(0), mUnk034(10),
+              mWireframe(0), mUnk024(0), mDisableLightMap(0), mDisableFog(0), mDispCopyGamma(0), mGamma(10),
               mScreenShot(0) {}
 
         int mDrawLight;                // +0x004 "DrawLight", calls 0x8007A4CC every frame (0x800BE530)
@@ -254,8 +255,8 @@ public:
         int mUnk024;                   // +0x024, unknown
         int mDisableLightMap;          // +0x028
         int mDisableFog;               // +0x02C "Disable Fog", turns all fog off (0x800C06B0)
-        int mUnk030;                   // +0x030 "Gamma"
-        int mUnk034;                   // +0x034 "Gamma" (1 to 30), raised during some movies (0x8048E9E0)
+        int mDispCopyGamma;            // +0x030 "Gamma"
+        int mGamma;                    // +0x034 "Gamma" (1 to 30), raised during some movies (0x8048E9E0)
         int mScreenShot;               // +0x038
     };
 
@@ -310,7 +311,7 @@ public:
     MBlur& GetMotionBlur() { return mMotionBlur; }
     void SetMotionBlur(const MBlur& param) { mMotionBlur = param; }
 
-    MindowsScopePtr mUnk000;       // +0x000, owns mFolder
+    MindowsScopePtr mMindows;      // +0x000, owns mFolder
     DebugParam mDebugParam;  // +0x004
     // Size of the shadow map. Inlined in 0x800B8964 and 0x800B8F40; the names are descriptive.
     int GetMapWidth() const { return mMapWidth; }
@@ -323,8 +324,8 @@ public:
     float GetMaxY() const { return mMaxY; }
     float GetMaxZ() const { return mMaxZ; }
     // Inlined in 0x8048E9E0; the names are descriptive.
-    int GetGammaValue() const { return mDebugParam.mUnk034; }
-    void SetGammaValue(int value) { mDebugParam.mUnk034 = value; }
+    int GetGammaValue() const { return mDebugParam.mGamma; }
+    void SetGammaValue(int value) { mDebugParam.mGamma = value; }
 
     Color mClearColor;             // +0x03C
     MindowsFolder* mFolder;        // +0x04C, the "Render" debug folder; RenderManager adds to it (0x800BD104)
@@ -395,8 +396,8 @@ public:
     float mTexMipBias;             // +0x22C
     int mForceNoMips;              // +0x230
     int mShowMips;                 // +0x234
-    float mUnk238;                 // +0x238, unknown
-    float mUnk23C;                 // +0x23C, unknown
+    float mBloomDepth;             // +0x238, depth of the bloom
+    float mDofDepth;               // +0x23C, depth of the depth of field
     MBlur mMotionBlur;             // +0x240
     GodRay mGodRay;                // +0x264
     Rain mRain;                    // +0x2AC
@@ -427,7 +428,7 @@ public:
     int mUnk3D4;                   // +0x3D4, unknown
     float mUnk3D8;                 // +0x3D8, unknown
     GammaSettings mGamma;          // +0x3DC
-    int mShadowLod;                // +0x410 "Shadow LOD", enables mUnk20F_10 of the characters (0x80145334)
+    int mShadowLod;                // +0x410 "Shadow LOD", enables mUseShadowLod of the characters (0x80145334)
     int mFps15;                    // +0x414 "Fps15"
     // Debug folder "2DBlur".
     float m2DBlurWidth;            // +0x418

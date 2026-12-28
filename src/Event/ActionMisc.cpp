@@ -79,7 +79,7 @@ int ActionEffectPlay::Notify(Action* action, int mode) {
         atn::ModelBase* model = actor->GetModel();
         const atn::Matrix3x4* matrix = actor->GetNodeMatrix(nodeId);
         atn::crc32("[weapon]");  // the game does not use the result
-        atn::EffectManager::instance_->mDirector.mUnk6C = 4;
+        atn::EffectManager::instance_->mDirector.mKind = 4;
         if (effect->GetType() == 2) {
             const atn::EffFile* eff = effect->GetEff();
             atn::eff::nbEffGroup(sequence, (int)action);
@@ -94,7 +94,7 @@ int ActionEffectPlay::Notify(Action* action, int mode) {
             atn::eff::nbEffGroup(sequence, (int)action);
             atn::EffectManager::instance_->PlayEfp(*efp, model, offset, rotation, scale);
         }
-        atn::EffectManager::instance_->mDirector.mUnk6C = 0;
+        atn::EffectManager::instance_->mDirector.mKind = 0;
         break;
     }
     case MODE_END:
@@ -115,9 +115,9 @@ int ActionEffectPlay::Notify(Action* action, int mode) {
         }
         if ((action->GetLength() > 0 && useSlot == 0) || (useSlot != 0 && param13 == 1)) {
             int param11 = action->GetParamInt(11);
-            atn::EffectManager::instance_->mDirector.mUnk6C = 4;
+            atn::EffectManager::instance_->mDirector.mKind = 4;
             atn::EffectManager::instance_->GroupClear(sequence, group, param11 == 0);
-            atn::EffectManager::instance_->mDirector.mUnk6C = 0;
+            atn::EffectManager::instance_->mDirector.mKind = 0;
         }
         break;
     }
@@ -271,7 +271,7 @@ int ActionCheck::Update(Action* action) {
         Manager::s_Instance->mIsTargetSeen = 0;
         Manager::s_Instance->ShowSeek(1);
         Manager::s_Instance->mTargetSphere = sphere;
-        atn::RenderManager::instance_->mUnk54964 = 1;
+        atn::RenderManager::instance_->mUseCameraPosition = 1;
         atn::ColliSegment segment;
         segment.mStart = Manager::s_Instance->GetActiveCamera()->mPosition;
         segment.mEnd = Manager::s_Instance->GetActiveCamera()->mTarget;
@@ -869,9 +869,9 @@ int ActionMoviePlay::Notify(Action* action, int mode) {
         atn::VideoTHP* player = data != 0 ? data->GetPlayer() : 0;
         if (player != 0) {
             if (param2 != 0) {
-                player->mUnk0C = 1;
+                player->mLoop = 1;
             } else {
-                player->mUnk0C = 0;
+                player->mLoop = 0;
             }
             player->VFunc13(action->mFadeIn, volume);
             int stopBgm = 1;
@@ -918,12 +918,12 @@ int ActionMoviePlay::Notify(Action* action, int mode) {
         MovieData* data = sequence->mMovies.Find(action->GetParamInt(0));
         if (data != 0) {
             atn::VideoTHP* player = data->GetPlayer();
-            if (player != 0 && player->mUnk08 == 4) {
-                player->mUnk08 = 1;
+            if (player != 0 && player->mState == 4) {
+                player->mState = 1;
             }
         }
         Manager::s_Instance->EndMovie();
-        if (Config::instance_->mUnk194 != 0 && sequence->mId == 0x19D) {
+        if (Config::instance_->mIsDemo != 0 && sequence->mId == 0x19D) {
             GameTask::instance_->StartFadeColor(-1, 0, 0, 0.0f);
             sequence->SetState(11);
         } else {
@@ -947,7 +947,7 @@ int ActionMoviePlay::Update(Action* action) {
         }
     } else if (data != 0) {
         atn::VideoTHP* player = data->GetPlayer();
-        if (player != 0 && player->mUnk08 == 2) {
+        if (player != 0 && player->mState == 2) {
             Notify(action, MODE_END);
         }
     }

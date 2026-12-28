@@ -16,7 +16,7 @@
 
 // Is a menu of the player open while the game runs normally. Inlined everywhere; the name is descriptive.
 static bool IsPlayerMenu() {
-    if (GameTask::Order() != 0 && GameTask::Order()->mUnk54E4 == 0) {
+    if (GameTask::Order() != 0 && GameTask::Order()->mState == 0) {
         if (TacView::GetInstance() != 0 && TacView::GetInstance()->mUnkA70 == 0) {
             const PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
             if (player != 0) {
@@ -86,8 +86,8 @@ bool fn_80122288() {
 }
 
 // 0x801222D4
-CharaPadData::CharaPadData() : mUnk00(0), mUnk04(0), mUnk08(0), mUnk0C(0.0f), mUnk10(0), mUnk4C(0) {
-    memset(mUnk14, 0, sizeof(mUnk14));
+CharaPadData::CharaPadData() : mUnk00(0), mUnk04(0), mUnk08(0), mCameraRotationY(0.0f), mUnk10(0), mUnk4C(0) {
+    memset(mLocked, 0, sizeof(mLocked));
 }
 
 // 0x80122330
@@ -126,15 +126,15 @@ void CharaPadData::Update(int isReset) {
         offset *= 40.0f / camera.fn_80122558().mLength;
     }
     if (fn_801248DC(0) < 0.4f) {
-        mUnk0C = offset + atn::RenderManager::Order()->GetCamera().fn_80116E6C().y;
+        mCameraRotationY = offset + atn::RenderManager::Order()->GetCamera().fn_80116E6C().y;
         mUnk10--;
     } else {
         // The direction is kept for a while after the camera turned.
         float direction = offset + atn::RenderManager::Order()->GetCamera().fn_80116E6C().y;
-        if (mUnk10 > 0 && atn::fn_80122560(atn::NormalizeAngle(direction - mUnk0C)) > (float)M_PI / 4) {
-            direction = mUnk0C;
+        if (mUnk10 > 0 && atn::fn_80122560(atn::NormalizeAngle(direction - mCameraRotationY)) > (float)M_PI / 4) {
+            direction = mCameraRotationY;
         } else {
-            mUnk0C = direction;
+            mCameraRotationY = direction;
             mUnk10--;
         }
     }
@@ -144,12 +144,12 @@ void CharaPadData::Update(int isReset) {
 // 0x8012256C
 void CharaPadData::fn_8012256C() {
     for (int i = 0; i < ACTION_NUM; i++) {
-        if (mUnk14[i]) {
-            mUnk14[i] = 0;
+        if (mLocked[i]) {
+            mLocked[i] = 0;
             if (!On(i)) {
-                mUnk14[i] = 0;
+                mLocked[i] = 0;
             } else {
-                mUnk14[i] = 1;
+                mLocked[i] = 1;
             }
         }
     }
@@ -158,7 +158,7 @@ void CharaPadData::fn_8012256C() {
 // 0x80122C70
 // The results are values of atn::Pad::Key.
 int CharaPadData::GetKey(int id) const {
-    if (mUnk14[id]) {
+    if (mLocked[id]) {
         return 33;
     }
     const Config::PlayerConfig& player = Config::Order()->GetPlayer();
@@ -344,7 +344,7 @@ int CharaPadData::Press(int id) const {
             break;
         case 0x20:
             if (player.mUnk38) {
-                if (!SetConfig::GetInstance()->fn_801231B8() && !mUnk14[0x16] && OnKey(fn_80122238(), 1)) {
+                if (!SetConfig::GetInstance()->fn_801231B8() && !mLocked[0x16] && OnKey(fn_80122238(), 1)) {
                     return 1;
                 }
                 return PressKey(GetKey(0x20), 1);
@@ -503,7 +503,7 @@ float CharaPadData::fn_801248DC(atn::Vector3* rotation) const {
     float length = stick.GetLength();
     if (rotation != 0) {
         atn::DirectionToRotation(stick);
-        stick.y = mUnk0C - stick.y;
+        stick.y = mCameraRotationY - stick.y;
         *rotation = stick;
     }
     return length;
@@ -516,19 +516,19 @@ int CharaPadData::IsPadDisable() const {
 
 // 0x80124BE4
 void CharaPadData::fn_80124BE4() {
-    mUnk0C = atn::RenderManager::instance_->GetCamera().fn_80116E6C().y;
+    mCameraRotationY = atn::RenderManager::instance_->GetCamera().fn_80116E6C().y;
     mUnk10 = 0;
 }
 
 // 0x80124BFC
 void CharaPadData::fn_80124BFC(int key, int lock) {
     for (int i = 0; i < ACTION_NUM; i++) {
-        unsigned char old = mUnk14[i];
-        mUnk14[i] = 0;
+        unsigned char old = mLocked[i];
+        mLocked[i] = 0;
         if (key == GetKey(i)) {
-            mUnk14[i] = lock;
+            mLocked[i] = lock;
         } else {
-            mUnk14[i] = old;
+            mLocked[i] = old;
         }
     }
 }

@@ -53,7 +53,7 @@ bool Em305VampireMp::Query() {
     if (!mUc031Efp.IsLoading() && (mGimmick == 0 || mGimmick->IsQueriedTask()) && !mUc007Efp.IsLoading() &&
         !mSk021aEfp.IsLoading() && !mSk025Efp.IsLoading() && !mParamFile.IsLoading() && !IsLoading()) {
         fn_802EC38C();
-        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
+        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mScene != 0) {
             atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
             do {
                 const char* cell = csv.GetNextCell();
@@ -61,7 +61,7 @@ bool Em305VampireMp::Query() {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
-                        const gs::WarpPoint* point = GameTask::instance_->mUnk10D8->FindPoint(id);
+                        const gs::WarpPoint* point = GameTask::instance_->mScene->FindPoint(id);
                         if (point != 0) {
                             mWeakenRoute.push_back(point);
                         }
@@ -280,10 +280,10 @@ void Em305VampireMp::SetActionMode(int mode) {
 
 void Em305VampireMp::Draw() {
     if (mWeakenType != 0) {
-        mModel.mUnk008.mColor = mWeakenColor;
+        mModel.mPose.mColor = mWeakenColor;
         mModel.SetNodeVisible("op_02_cloud", 0);
     } else {
-        mModel.mUnk008.mColor = atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
+        mModel.mPose.mColor = atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
         mModel.SetNodeVisible("op_02_cloud", 1);
         if (mStatus.mHP / mStatus.mBaseParam.mMaxHP < 0.5f) {
             atn::Color color(1.0f, 0.1f, 0.1f, 1.0f);

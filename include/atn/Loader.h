@@ -26,6 +26,7 @@ class FileList;
 void fn_8046D1EC(char* path, const char* name);  // 0x8046D1EC
 
 // Loads the files of the game, sizeof 0x4048. Primary vtable 0x8078FB70.
+// Member names without a source in their comment are descriptive.
 class Loader : public Task {
 public:
     static Loader* SetTask(Task* parent);  // 0x8046D7D8
@@ -123,30 +124,30 @@ public:
     void fn_8046F96C(unsigned int* nameCrcs, unsigned int count);  // 0x8046F96C
 
     // Out of line in 0x8046CC90; the names are unknown.
-    int fn_8046D184() const { return mUnk400C; }                  // 0x8046D184
-    int fn_8046D18C() const { return mUnk4008; }                  // 0x8046D18C
-    const char* fn_8046D194() const { return mUnk3F08.c_str(); }  // 0x8046D194
-    const std::string& fn_8046D1C4() const { return mUnk4010; }   // 0x8046D1C4
+    int fn_8046D184() const { return mAddTypeDirectory; }         // 0x8046D184
+    int fn_8046D18C() const { return mUseTestDirectory; }         // 0x8046D18C
+    const char* fn_8046D194() const { return mTestDirectory.c_str(); }  // 0x8046D194
+    const std::string& fn_8046D1C4() const { return mOverrideDirectory; }  // 0x8046D1C4
 
     static Loader* Order() { return sInstance; }  // 0x8020A3E4, name in LastWorld_tools.rso, assigned by elimination
     static Loader* sInstance;  // 0x8087F518
 
     CoreList mCores;                 // +0x0048
     std::list<LoadCore*> mRequests;  // +0x3ECC: files that are being read
-    int mUnk3ED8;                    // +0x3ED8: files on the disc come before those in the archives
-    int mUnk3EDC;                    // +0x3EDC: set when a core file is no longer referenced
+    int mDiscFirst;                  // +0x3ED8: files on the disc come before those in the archives
+    int mCoreReleased;               // +0x3EDC: set when a core file is no longer referenced
     D2A_Task* mLoadingTask;          // +0x3EE0: layout of the loading screen (0x8046EC7C)
-    int mUnk3EE4;                    // +0x3EE4: frames for which the loading screen is shown
-    int mUnk3EE8;                    // +0x3EE8: frames until the speed of the loading screen can be raised
-    int mUnk3EEC;                    // +0x3EEC: the batteries were tested
-    int mUnk3EF0;                    // +0x3EF0: and are low
+    int mLoadingScreenTime;          // +0x3EE4: frames for which the loading screen is shown
+    int mLoadingSpeedUpWait;         // +0x3EE8: frames until the speed of the loading screen can be raised
+    int mBatteryTested;              // +0x3EEC: the batteries were tested
+    int mBatteryLow;                 // +0x3EF0: and are low
     int mUnk3EF4;                    // +0x3EF4: tested before fn_8046EED8
     int mUnk3EF8;                    // +0x3EF8
     std::string mUnk3EFC;            // +0x3EFC
-    static_string<0x100, char> mUnk3F08;  // +0x3F08: directory whose files replace the others, "/test"
-    int mUnk4008;                    // +0x4008: look in that directory
-    int mUnk400C;                    // +0x400C: add the directory of the file type to a name (0x8046CC90)
-    std::string mUnk4010;            // +0x4010: another directory whose files replace the others
+    static_string<0x100, char> mTestDirectory;  // +0x3F08: directory whose files replace the others, "/test"
+    int mUseTestDirectory;           // +0x4008: look in that directory
+    int mAddTypeDirectory;           // +0x400C: add the directory of the file type to a name (0x8046CC90)
+    std::string mOverrideDirectory;  // +0x4010: another directory whose files replace the others
     MindowsScopePtr mMindows;        // +0x401C
     std::list<PackFile*> mPreloadPacks;     // +0x4020: archives that are loaded as a whole
     std::list<PackFile*> mFileSystemPacks;  // +0x402C: archives that are read in parts

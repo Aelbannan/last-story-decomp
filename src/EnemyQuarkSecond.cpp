@@ -1156,7 +1156,7 @@ void EnemyQuarkSecond::fn_803405C0() {
 
 // Falls until the ground.
 inline void EnemyQuarkSecond::Fall() {
-    mVelocity.y += -98.1f / (Config::instance_->mUnk030 * Config::instance_->mUnk030);
+    mVelocity.y += -98.1f / (Config::instance_->mFrameRate * Config::instance_->mFrameRate);
     mPosition.y += mVelocity.y;
     if (mPosition.y < 0.0f) {
         mPosition.y = 0.0f;
@@ -1262,7 +1262,7 @@ void EnemyQuarkSecond::fn_803412AC() {
         }
     } else if (camera->mTarget != 0) {
         camera->mTarget = 0;
-        camera->mUnk46C.mState = 0;
+        camera->mActionParamChange.mState = 0;
         camera->mAttention.mEnable = false;
     }
 }
@@ -1506,14 +1506,14 @@ void EnemyQuarkSecond::fn_803449AC() {
         for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0; player = player->GetNext()) {
             int index = hate->GetCharaIndex(player);
             if (player == mUnk14C4) {
-                hate->mUnk128[index] = 100.0f;
+                hate->mHateRate[index] = 100.0f;
             } else {
-                hate->mUnk128[index] = 0.0f;
+                hate->mHateRate[index] = 0.0f;
             }
         }
     } else {
         for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0; player = player->GetNext()) {
-            hate->mUnk128[hate->GetCharaIndex(player)] = 1.0f;
+            hate->mHateRate[hate->GetCharaIndex(player)] = 1.0f;
         }
     }
 }
@@ -1538,7 +1538,7 @@ void EnemyQuarkSecond::fn_80344BB4() {
     GameTask* task = GameTask::Order();
     if (task->mCamera.mTarget != 0) {
         task->mCamera.mTarget = 0;
-        task->mCamera.mUnk46C.mState = 0;
+        task->mCamera.mActionParamChange.mState = 0;
         task->mCamera.mAttention.mEnable = false;
     }
 }

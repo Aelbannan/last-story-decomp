@@ -70,7 +70,7 @@ ControlPushedDown::ControlPushedDown(CharaTask* owner, const atn::Vector3& direc
     }
     mOwner->ClearUpperRandomMotion();
     atn::Model& model = mOwner->mModel;
-    model.mUnk34C = 1;
+    model.mActiveSetNum = 1;
     model.SetUnk20(0, 1.0f);
     model.SetMotionSpeed(0, 1.0f);
     atn::Vector3 front = mOwner->GetFront();
@@ -173,7 +173,7 @@ int ControlPushedDown::VFunc01() {
         break;
     case 1: {
         model.SetMotion(0, 0x14, a, 1, 0, 0.1f, 1);
-        model.mUnk34C = 1;
+        model.mActiveSetNum = 1;
         model.SetMotionSpeed(0, 1.5f);
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetLeader() : 0;
         if (player != 0) {
@@ -195,7 +195,7 @@ int ControlPushedDown::VFunc01() {
             if (fabsf(angle) < limit) {
                 mUnk08 = mOwner->mRotation;
                 mUnk38 = 2;
-                model.mUnk34C = 1;
+                model.mActiveSetNum = 1;
                 model.SetUnk20(0, 1.0f);
                 model.SetMotionSpeed(0, 1.0f);
                 model.SetMotion(0, 0x95, 0.0f, 0, 1, 0.1f, 1);
@@ -218,7 +218,7 @@ int ControlPushedDown::VFunc01() {
         break;
     case 3: {
         model.SetMotion(0, 0x14, a, 1, 0, 0.1f, 1);
-        model.mUnk34C = 1;
+        model.mActiveSetNum = 1;
         model.SetMotionSpeed(0, 1.2f);
         atn::Vector3 position(mOwner->GetPosition());
         atn::Vector3 direction = mUnk14 - position;
@@ -280,7 +280,7 @@ ControlOttotto::ControlOttotto(CharaTask* owner, const atn::Vector3& direction, 
     }
     mOwner->ClearUpperRandomMotion();
     atn::Model& model = mOwner->mModel;
-    model.mUnk34C = 1;
+    model.mActiveSetNum = 1;
     model.SetUnk20(0, 1.0f);
     model.SetMotionSpeed(0, 1.0f);
     if (motionNo != -1) {
@@ -335,7 +335,7 @@ ControlPushedAvoid::ControlPushedAvoid(CharaTask* owner, const atn::Vector3& dir
     mOwner->ClearUpperRandomMotion();
     atn::Model& model = mOwner->mModel;
     model.SetMotion(0, mOwner->mBaseMotions[1], 0.0f, 0, 0, 0.1f, 1);
-    model.mUnk34C = 1;
+    model.mActiveSetNum = 1;
     model.SetUnk20(0, 1.0f);
     model.SetMotionSpeed(0, -2.0f);
     model.SetMotionFrame(0, model.GetMotionEndFrame(0));
@@ -360,7 +360,7 @@ int ControlPushedAvoid::VFunc01() {
     case 0:
         if (mUnk30 >= 0.6f * (model.GetMotionEndFrame(0) / fabsf(model.GetMotionSpeed(0)))) {
             model.SetMotion(0, mOwner->mBaseMotions[0], 0.0f, 1, 0, 0.1f, 1);
-            model.mUnk34C = 1;
+            model.mActiveSetNum = 1;
             model.SetMotionSpeed(0, 1.0f);
             mUnk2C = 1;
         } else {
@@ -390,7 +390,7 @@ int ControlPushedAvoid::VFunc01() {
             segment.mEnd.y += 5.0f;
             if (!atn::fn_80053BD0(0, segment, mUnk34->mColliCapsule.mShape)) {
                 model.SetMotion(0, mOwner->mBaseMotions[1], 0.0f, 1, 0, 0.1f, 1);
-                model.mUnk34C = 1;
+                model.mActiveSetNum = 1;
                 model.SetMotionSpeed(0, 2.0f);
                 mUnk2C = 2;
             }

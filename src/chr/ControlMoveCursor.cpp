@@ -101,12 +101,12 @@ void ControlMoveCursor::fn_801C3944(const UnkParam* a, float b, float c, float d
     if (camera.GetMode() != 4 || camera.GetMode() != camera.GetPrevMode()) {
         return;
     }
-    const atn::Camera& view = camera.mUnk1F4;
+    const atn::Camera& view = camera.mDrawCamera;
     atn::Vector3 direction = view.GetDirection();
     atn::Vector3 position = mOwner->fn_8017C9AC();
     atn::ColliEntry entry;
     if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, position, position + direction * c, 4, mOwner->GetColliCapsule(), 0)) {
-        mUnk08 = entry.mUnk04;
+        mUnk08 = entry.mContact;
     } else {
         mUnk08 = position + direction * c;
     }

@@ -20,6 +20,7 @@ class NodeChunk;
 class Scene;
 
 // Everything that 0x8009B93C needs to draw a model, sizeof 0x9C. The class name is unknown.
+// Member names without a source in their comment are descriptive.
 class ModelDraw {
 public:
     ModelDraw(const LH_Model* model, const Matrix3x4* matrix, const Matrix3x4* drawMtx, const Matrix3x4* nodeMtx,
@@ -34,11 +35,11 @@ public:
     // Inlined in 0x8008E818, which evaluates the arguments from the last to the first; the names are descriptive.
     void SetNodeVisible(const bool* nodeVisible, int value) {
         mNodeVisible = nodeVisible;
-        mUnk48 = value;
+        mOnlyOpNodes = value;
     }
     void SetUnk50(const short* values, unsigned int count) {
-        mUnk50 = values;
-        mUnk54 = count;
+        mMeshNodes = values;
+        mMeshNodeNum = count;
     }
     bool TestAttribute(ModelBase::ATTRIBUTE_FLAG flag) const { return (mAttributes & flag) == flag; }
 
@@ -57,12 +58,12 @@ public:
     Sphere mSphere;                        // +0x30: bounding sphere
     const int* mRemap;                     // +0x40: number of the nodes in LOD 0
     const bool* mNodeVisible;              // +0x44
-    int mUnk48;                            // +0x48: draws only the nodes whose names begin with "op_"
+    int mOnlyOpNodes;                      // +0x48: draws only the nodes whose names begin with "op_"
     const bool* mMaterialVisible;          // +0x4C
-    const short* mUnk50;                   // +0x50: numbers of the nodes that have meshes
-    unsigned int mUnk54;                   // +0x54: number of elements of mUnk50
-    int mIsUnk1C4;                         // +0x58
-    CoverageMap* mUnk5C;                   // +0x5C: texture of a light that replaces the one of the scene
+    const short* mMeshNodes;               // +0x50: numbers of the nodes that have meshes
+    unsigned int mMeshNodeNum;             // +0x54: number of elements of mMeshNodes
+    int mIsShadowLod;                      // +0x58
+    CoverageMap* mLightCoverage;           // +0x5C: texture of a light that replaces the one of the scene
     NearLights mLights;                    // +0x60
     Scene* mScene;                         // +0x84
     SwapParamPack mSwapParamPack;          // +0x88

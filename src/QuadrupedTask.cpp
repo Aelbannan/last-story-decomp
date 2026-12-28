@@ -223,7 +223,7 @@ void QuadrupedTask::fn_80566FB8() {
 }
 
 bool QuadrupedTask::fn_80567428(CharaTask* chara) {
-    GameScene* scene = GameTask::instance_->mUnk10D8;
+    GameScene* scene = GameTask::instance_->mScene;
     CharaAIData* data = chara->GetAIData();
     CharaPointMove* pointMove = &data->mPointMove;
     if (scene == 0) {
@@ -398,7 +398,7 @@ void QuadrupedTask::fn_8056796C(float a, const atn::Vector3& direction, float mo
         velocity *= 2.0f;
     }
     if (!CharaStatus().mBaseParam.CheckParamFlag(1)) {
-        mVelocity.y += step * (-98.1f / (Config::instance_->mUnk030 * Config::instance_->mUnk030));
+        mVelocity.y += step * (-98.1f / (Config::instance_->mFrameRate * Config::instance_->mFrameRate));
     }
     velocity += mPushVelocity;
     mPushVelocity.x *= 0.8f;
@@ -612,7 +612,7 @@ void QuadrupedTask::UpdateCollision() {
     atn::Vector3 end;
     int node = mModel.GetNodeNoByName("tale", 0);
     if (node > -1) {
-        end = mModel.mUnk008.mNodeMtx[node].GetTranslation();
+        end = mModel.mPose.mNodeMtx[node].GetTranslation();
         end.y -= 1.0f;
     } else {
         end = start;

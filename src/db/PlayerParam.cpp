@@ -20,7 +20,7 @@ static PlayerSkillParam* sPlayerParams;
 
 void fn_80218BD4() {
     int size;
-    char* data = atn::Loader::sInstance->ReadFile(Config::instance_->mUnk194 != 0 ? sDemoFileName : sFileName, &size, 0x20);
+    char* data = atn::Loader::sInstance->ReadFile(Config::instance_->mIsDemo != 0 ? sDemoFileName : sFileName, &size, 0x20);
     sPlayerParams = new (MEMORY_TAG_3, "", "", 0) PlayerSkillParam[NUM_PLAYER_TYPES * NUM_LEVELS];
     atn::Csv csv(data, size);
     while (csv.NextLine()) {

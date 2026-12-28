@@ -101,9 +101,9 @@ void Ocean::fn_804186D8() {
 
     for (int i = 0; i < 2; i++) {
         if (joint[i] > -1) {
-            atn::Matrix3x4* mtx = &mModel.mUnk008.mNodeMtx[joint[i]];
+            atn::Matrix3x4* mtx = &mModel.mPose.mNodeMtx[joint[i]];
             *mtx = atn::TransMatrix(0.0f, offset[i], 0.0f);
-            mtx->PreMultiply(mModel.mUnk008.mMtx);
+            mtx->PreMultiply(mModel.mPose.mMtx);
         }
     }
 
@@ -112,7 +112,7 @@ void Ocean::fn_804186D8() {
 
 atn::Vector3 Ocean::fn_804188A0(atn::Vector3 position) const {
     atn::Vector3 base(-1000.0f, 0.0f, -1000.0f);
-    atn::Matrix3x4 invMtx = atn::GetInverse(mModel.mUnk008.mMtx);
+    atn::Matrix3x4 invMtx = atn::GetInverse(mModel.mPose.mMtx);
     atn::Vector3 localPos = invMtx * position;
 
     double intX;
@@ -148,7 +148,7 @@ atn::Vector3 Ocean::fn_804188A0(atn::Vector3 position) const {
     float y[2];
     for (int i = 0; i < 2; i++) {
         if (joint[i] > -1) {
-            y[i] = mModel.mUnk008.mNodeMtx[joint[i]].GetTranslation().y;
+            y[i] = mModel.mPose.mNodeMtx[joint[i]].GetTranslation().y;
         }
     }
 

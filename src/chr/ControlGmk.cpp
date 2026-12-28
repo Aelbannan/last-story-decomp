@@ -21,8 +21,8 @@ ControlGmkCoffinOpening::ControlGmkCoffinOpening(CharaTask* owner, const atn::Ve
     mOwner->SetPosition(position);
     mOwner->SetRotation(atn::Vector3(0.0f, angle, 0.0f));
     atn::Model& model = mOwner->mModel;
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, 0x231, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
 }
@@ -31,8 +31,8 @@ int ControlGmkCoffinOpening::VFunc01() {
     if (mUnk08 == 0) {
         atn::Model& model = mOwner->mModel;
         if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
-            model.mUnk34C = 1;
-            model.mMotionSets[0].mUnk20 = 1.0f;
+            model.mActiveSetNum = 1;
+            model.mMotionSets[0].mWeight = 1.0f;
             model.SetMotion(0, 0x232, 0.0f, 1, 0, 0.1f, 1);
             model.SetMotionSpeed(0, 1.0f);
             mUnk08 = 1;
@@ -48,8 +48,8 @@ ControlGmkCoffinOpen::ControlGmkCoffinOpen(CharaTask* owner, const atn::Vector3&
     mOwner->SetPosition(position);
     mOwner->SetRotation(atn::Vector3(0.0f, angle, 0.0f));
     atn::Model& model = mOwner->mModel;
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     if (a != 0) {
         model.SetMotion(0, 0x234, 0.0f, 0, 0, 0.1f, 1);
     } else {
@@ -70,8 +70,8 @@ ControlGmkCoffinGetUp::ControlGmkCoffinGetUp(CharaTask* owner, const atn::Vector
     mOwner->SetCtrlModeSub(0x5D);
     mOwner->mColliCapsule.ClearFlags(1);
     atn::Model& model = mOwner->mModel;
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     if (mOwner->mType == 2) {
         model.SetMotion(0, 0x230, 1.0f, 0, 0, 0.1f, 1);
     } else {
@@ -103,8 +103,8 @@ int ControlGmkCoffinGetUp::VFunc01() {
             mOwner->mColliCapsule.SetFlags(1);
             mOwner->fn_8015495C(0, 1, 1, 1);
             atn::Model& model2 = mOwner->mModel;
-            model2.mUnk34C = 1;
-            model2.mMotionSets[0].mUnk20 = 1.0f;
+            model2.mActiveSetNum = 1;
+            model2.mMotionSets[0].mWeight = 1.0f;
             model2.SetMotion(0, 2, 1.0f, 0, 0, 0.1f, 1);
             model2.SetMotionSpeed(0, 1.0f);
             atn::Vector3 offset(-16.0f, 0.0f, -18.0f);
@@ -128,8 +128,8 @@ ControlGmkTrapBat::ControlGmkTrapBat(CharaTask* owner, float damage) : ControlBa
     mOwner->mActionMode = 0;
     mOwner->mCtrlModeSub = 0x5E;
     atn::Model& model = mOwner->mModel;
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, 0x236, 0.0f, 1, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
 }
@@ -174,8 +174,8 @@ ControlGmkBreakArmor::ControlGmkBreakArmor(CharaTask* owner, GimmickCommon* gimm
         mOwner->SetCrouch(0);
     }
     atn::Model& model = mOwner->mModel;
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, 0xB, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
 }

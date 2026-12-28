@@ -44,7 +44,7 @@ Lemon::Lemon(atn::Task* parent, int id, int no)
       mUnk194(0),
       mUnk198(-1) {
     mState = 0;
-    mModel.mEntry->mModel.mUnk0AC = 2.0f;
+    mModel.mEntry->mModel.mBoundScale = 2.0f;
 }
 
 Lemon* Lemon::SetTask(atn::Task* parent, const gs::GimmickPoint* point) {
@@ -154,7 +154,7 @@ void Lemon::fn_80415F6C() {
     atn::ColliSegment segment;
     segment.mStart = mPosition;
     segment.mEnd = mPosition + atn::Vector3(0.0f, mUnk188, 0.0f);
-    mUnk17C.y += -98.1f / (Config::instance_->mUnk030 * Config::instance_->mUnk030);
+    mUnk17C.y += -98.1f / (Config::instance_->mFrameRate * Config::instance_->mFrameRate);
     atn::ColliEntry entry;
     atn::Sphere sphere;
     sphere.mCenter = mPosition;
@@ -192,8 +192,8 @@ int Lemon::fn_80416268(atn::ColliEntry* result, const atn::Vector3& start, const
         atn::ColliEntry entry;
         atn::Vector3 end = velocity + start;
         if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0xE, 0, 0) != 0) {
-            velocity = entry.mUnk04 - start;
-            velocity += (entry.mUnk1C * radius) * 0.5f;
+            velocity = entry.mContact - start;
+            velocity += (entry.mContactNormal * radius) * 0.5f;
         }
     }
 
@@ -208,7 +208,7 @@ int Lemon::fn_80416268(atn::ColliEntry* result, const atn::Vector3& start, const
         float nearest = 1e16f;
         int index = -1;
         for (int i = 0; i < count; i++) {
-            float distance = last.GetSquareDistance(entries[i].mUnk04);
+            float distance = last.GetSquareDistance(entries[i].mContact);
             if (nearest > distance) {
                 nearest = distance;
                 index = i;
@@ -220,18 +220,18 @@ int Lemon::fn_80416268(atn::ColliEntry* result, const atn::Vector3& start, const
         hitCount++;
         isHit = 1;
         velocity = sphere.mCenter - entries[index].mPosition;
-        atn::Vector3 offset = entries[index].mUnk1C * 0.001f;
+        atn::Vector3 offset = entries[index].mContactNormal * 0.001f;
         sphere.mCenter = entries[index].mPosition + offset;
-        float dot = velocity.Dot(entries[index].mUnk1C);
-        atn::Vector3 proj = entries[index].mUnk1C * dot;
+        float dot = velocity.Dot(entries[index].mContactNormal);
+        atn::Vector3 proj = entries[index].mContactNormal * dot;
         velocity -= proj;
     }
 
     if (result != 0) {
         result->mPosition = sphere.mCenter;
-        result->mUnk04 = sphere.mCenter;
+        result->mContact = sphere.mCenter;
         result->mTransform = transform;
-        result->mUnk3C = state;
+        result->mFlags = state;
     }
     return isHit;
 }

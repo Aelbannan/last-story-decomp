@@ -65,8 +65,8 @@ inline void Em208Queen::StartRoar() {
     ResetAction();
     mActionMode = 8;
     SetControlMode(3);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x142, 0.0f, 0, 0, 0.1f, 1);
 }
@@ -76,8 +76,8 @@ inline void Em208Queen::StartCatch() {
     ResetAction();
     mActionMode = 9;
     SetControlMode(3);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x145, 0.0f, 0, 0, 0.1f, 1);
     atn::Vector3 direction(mTarget->mPosition.x - mPosition.x, 0.0f, mTarget->mPosition.z - mPosition.z);
@@ -169,16 +169,16 @@ inline void Em208Queen::UpdateEat() {
                 ResetAction();
                 mActionMode = 13;
                 SetControlMode(3);
-                mModel.mUnk34C = 1;
-                mModel.mMotionSets[0].mUnk20 = 1.0f;
+                mModel.mActiveSetNum = 1;
+                mModel.mMotionSets[0].mWeight = 1.0f;
                 mModel.SetMotionSpeed(0, 1.0f);
                 mModel.SetMotion(0, 0x147, 0.0f, 0, 0, 0.1f, 1);
             } else if (mHasCannonball == 0) {
                 ResetAction();
                 mActionMode = 12;
                 SetControlMode(3);
-                mModel.mUnk34C = 1;
-                mModel.mMotionSets[0].mUnk20 = 1.0f;
+                mModel.mActiveSetNum = 1;
+                mModel.mMotionSets[0].mWeight = 1.0f;
                 mModel.SetMotionSpeed(0, 1.0f);
                 mModel.SetMotion(0, 0x148, 0.0f, 0, 0, 0.1f, 1);
             }
@@ -186,8 +186,8 @@ inline void Em208Queen::UpdateEat() {
             ResetAction();
             mActionMode = 11;
             SetControlMode(3);
-            mModel.mUnk34C = 1;
-            mModel.mMotionSets[0].mUnk20 = 1.0f;
+            mModel.mActiveSetNum = 1;
+            mModel.mMotionSets[0].mWeight = 1.0f;
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x147, 0.0f, 0, 0, 0.1f, 1);
         }
@@ -563,8 +563,8 @@ void Em208Queen::fn_802CA8C0() {
             ResetAction();
             mActionMode = 10;
             SetControlMode(3);
-            mModel.mUnk34C = 1;
-            mModel.mMotionSets[0].mUnk20 = 1.0f;
+            mModel.mActiveSetNum = 1;
+            mModel.mMotionSets[0].mWeight = 1.0f;
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x146, 0.0f, 1, 0, 0.1f, 1);
         }
@@ -694,7 +694,7 @@ void Em208Queen::fn_802CB1CC() {
             end.y += 3.0f;
             atn::ColliEntry entry;
             if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0) && (entry.mOwner->GetFlags() & 4) == 4) {
-                entry.mPosition += entry.mUnk28;
+                entry.mPosition += entry.mNormal;
                 mMouthChara->mPosition = entry.mPosition;
             }
             mMouthChara->SetDead();
@@ -736,16 +736,16 @@ void Em208Queen::fn_802CB74C() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mActionState = 1;
-            mModel.mUnk34C = 1;
-            mModel.mMotionSets[0].mUnk20 = 1.0f;
+            mModel.mActiveSetNum = 1;
+            mModel.mMotionSets[0].mWeight = 1.0f;
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x14B, 0.0f, 1, 0, 0.1f, 1);
         }
     } else if (mActionState == 1) {
         if (mActionTimer >= 180) {
             mActionState = 2;
-            mModel.mUnk34C = 1;
-            mModel.mMotionSets[0].mUnk20 = 1.0f;
+            mModel.mActiveSetNum = 1;
+            mModel.mMotionSets[0].mWeight = 1.0f;
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x14C, 0.0f, 0, 0, 0.1f, 1);
             BattleTask::instance_->fn_80107A68(&mModel);
@@ -838,8 +838,8 @@ void Em208Queen::fn_802CC19C(int fixed, atn::Vector3 position) {
     ResetAction();
     mActionMode = 7;
     SetControlMode(3);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x13F, 0.0f, 0, 0, 0.1f, 1);
     atn::Vector3 target = mTarget->mPosition;
@@ -863,8 +863,8 @@ void Em208Queen::fn_802CC39C() {
     ResetAction();
     mActionMode = 14;
     SetControlMode(3);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x14A, 0.0f, 0, 0, 0.1f, 1);
     mNowHungryRate = 1.0f;
@@ -918,8 +918,8 @@ void Em208Queen::fn_802CC708() {
     fn_8015495C(0, 1, 1, 1);
     fn_8016DA4C();
     mActionMode = 2;
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x2E, 0.0f, 0, 0, 0.1f, 1);
     StopModelEfp(1);

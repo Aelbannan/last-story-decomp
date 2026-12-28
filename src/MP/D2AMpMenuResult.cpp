@@ -121,14 +121,14 @@ void D2AMpMenuResult::SetState(int state) {
         switch (mState) {
         case STATE_TIMEUP:
             mTimeUpTime = 210;
-            if (lbl_8087F610->mUnk534 != 0) {
+            if (lbl_8087F610->mIsTimeUp != 0) {
                 atn::D2A_Task::Play(mTimeUp, 1.0f, 0);
             } else {
                 mTimeUpTime >>= 1;
             }
             break;
         case STATE_ARENA:
-            mResult = lbl_8087F610->mResult.mUnk04;
+            mResult = lbl_8087F610->mResult.mOutcome;
             atn::D2A_Task::Play(mArena[mResult], 1.0f, 0);
             if (mResult == 0 || mResult == 1 || mResult == 3) {
                 if (GameTask::instance_ != 0 && lbl_8087F610->GetMyPlayerInfo() != 0 &&
@@ -169,7 +169,7 @@ void D2AMpMenuResult::SetState(int state) {
             atn::D2A_Task::Play(mItemBase, 1.0f, 0);
             atn::D2A_Task::Play(mItemMark, 1.0f, 0);
             mHelp->GetVars().SetVariableString("string0003(1)", lbl_8087F86C->GetText(300));
-            if (lbl_8087F610->mResult.mUnk9674 > 0) {
+            if (lbl_8087F610->mResult.mItemId > 0) {
                 atn::SE::Play("SE_UI001_011", 1.0f, 0, -1);
                 lbl_8087F610->fn_804DA3F8();
             } else {
@@ -346,7 +346,7 @@ void D2AMpMenuResult::Draw() {
     mLayouts.SetFlag4();
     switch (mState) {
     case STATE_TIMEUP:
-        if (lbl_8087F610->mUnk534 != 0) {
+        if (lbl_8087F610->mIsTimeUp != 0) {
             mTimeUp->ClearFlag4();
         }
         break;
@@ -445,7 +445,7 @@ void D2AMpMenuResult::fn_804C7408() {
         rect = mRankUp->GetRect("rank_null");
         rect.mField10 = -20.0f;
         lbl_8087F5A0->fn_804B49C0(rect, 0);
-        lbl_8087F5A0->fn_804B49E0(lbl_8087F610->mResult.mUnk9680, 0);
+        lbl_8087F5A0->fn_804B49E0(lbl_8087F610->mResult.mTotalExp, 0);
         return;
     }
     if (lbl_8087F610->mMode540 != GAME_MODE_RAID) {
@@ -479,15 +479,15 @@ void D2AMpMenuResult::fn_804C76EC() {
             int id1 = lbl_8087F610->fn_804DD284(1);
             int id2 = lbl_8087F610->fn_804DD284(2);
             if (id1 != players[i].mSetting.mChara && id2 != players[i].mSetting.mChara) {
-                const atn::net::Manager::Player& console = lbl_8087F610->mUnk354[players[i].mId];
+                const atn::net::Manager::Player& console = lbl_8087F610->mResultConsoles[players[i].mId];
                 const db::CharaIdTable* chara = db::GetCharaIdTableFromCharaId(players[i].mSetting.mChara + 700000);
                 const PlayerInfo* player = &players[i];
                 int gain = lbl_8087F610->fn_804E4D74(player);
                 int exp;
                 if (player->mUnk0D0_40000000) {
-                    exp = result->mUnk9680;
+                    exp = result->mTotalExp;
                 } else {
-                    exp = console.mUnk30 + gain;
+                    exp = console.mExp + gain;
                 }
                 int max = lbl_8087F610->mRankMarkTable.fn_80507768(exp);
                 if (exp > max) {
@@ -555,13 +555,13 @@ void D2AMpMenuResult::fn_804C7D7C() {
     for (int i = 0; i < (int)players.size(); i++) {
         if (players[i].mValid == 1) {
             const PlayerInfo* player = &players[i];
-            const atn::net::Manager::Player& console = lbl_8087F610->mUnk354[player->mId];
+            const atn::net::Manager::Player& console = lbl_8087F610->mResultConsoles[player->mId];
             int gain = lbl_8087F610->fn_804E4D74(player);
             int exp;
             if (player->mUnk0D0_40000000) {
-                exp = result->mUnk9680;
+                exp = result->mTotalExp;
             } else {
-                exp = console.mUnk30 + gain;
+                exp = console.mExp + gain;
             }
             int max = lbl_8087F610->mRankMarkTable.fn_80507768(exp);
             if (exp > max) {
@@ -630,11 +630,11 @@ void D2AMpMenuResult::fn_804C822C() {
     for (int i = 0; i < (int)players.size(); i++) {
         if (players[i].mValid == 1) {
             const PlayerInfo* player = &players[i];
-            const atn::net::Manager::Player& console = lbl_8087F610->mUnk354[players[i].mId];
+            const atn::net::Manager::Player& console = lbl_8087F610->mResultConsoles[players[i].mId];
             if (player != 0) {
-                int itemId = result->mUnk9694[player->mId];
+                int itemId = result->mPlayerItemIds[player->mId];
                 if (players[i].mUnk0D0_40000000 == 1) {
-                    itemId = result->mUnk9674;
+                    itemId = result->mItemId;
                 }
                 int place = lbl_8087F610->fn_804E4B48(player);
                 if (lbl_8087F610->GetMode540() == GAME_MODE_RAID || lbl_8087F610->fn_804E4C38() == 0) {

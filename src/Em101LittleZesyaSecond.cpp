@@ -31,7 +31,7 @@ inline void Em101LittleZesyaSecond::ResetAction() {
 
 inline void Em101LittleZesyaSecond::EndCamera(GameTask* game) {
     game->mCamera.mTarget = 0;
-    game->mCamera.mUnk46C.mState = 0;
+    game->mCamera.mActionParamChange.mState = 0;
     game->mCamera.mAttention.mEnable = false;
     mCameraActive = 0;
 }
@@ -220,8 +220,8 @@ void Em101LittleZesyaSecond::LoopExecute() {
                         ResetAction();
                         mActionMode = 10;
                         SetControlMode(3);
-                        mModel.mUnk34C = 1;
-                        mModel.mMotionSets[0].mUnk20 = 1.0f;
+                        mModel.mActiveSetNum = 1;
+                        mModel.mMotionSets[0].mWeight = 1.0f;
                         mModel.SetMotionSpeed(0, 1.0f);
                         mModel.SetMotion(0, 0x142, 1.0f, 0, 0, 0.1f, 1);
                         mModel.SetMotionFrame(0, 0.0f);
@@ -233,8 +233,8 @@ void Em101LittleZesyaSecond::LoopExecute() {
                         ResetAction();
                         mActionMode = 9;
                         SetControlMode(3);
-                        mModel.mUnk34C = 1;
-                        mModel.mMotionSets[0].mUnk20 = 1.0f;
+                        mModel.mActiveSetNum = 1;
+                        mModel.mMotionSets[0].mWeight = 1.0f;
                         mModel.SetMotionSpeed(0, 1.0f);
                         mModel.SetMotion(0, 0x1C4, 0.0f, 1, 0, 0.1f, 1);
                         fn_802621D4(mWarpPosition, mWarpRotationY);
@@ -339,8 +339,8 @@ void Em101LittleZesyaSecond::fn_80261078() {
         ResetAction();
         mActionMode = 8;
         SetControlMode(3);
-        mModel.mUnk34C = 1;
-        mModel.mMotionSets[0].mUnk20 = 1.0f;
+        mModel.mActiveSetNum = 1;
+        mModel.mMotionSets[0].mWeight = 1.0f;
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotion(0, 0x1C4, 0.0f, 1, 0, 0.1f, 1);
         PlayEfp(mBs007aEfp, 0x65);
@@ -363,8 +363,8 @@ void Em101LittleZesyaSecond::fn_80261078() {
                 ResetAction();
                 mActionMode = 6;
                 SetControlMode(3);
-                mModel.mUnk34C = 1;
-                mModel.mMotionSets[0].mUnk20 = 1.0f;
+                mModel.mActiveSetNum = 1;
+                mModel.mMotionSets[0].mWeight = 1.0f;
                 mModel.SetMotion(0, 0x13F, 0.0f, 0, 0, 0.1f, 1);
                 mModel.SetMotionSpeed(0, 2.0f);
                 PlayEfp(mSc019aEfp, 0x66);
@@ -381,16 +381,16 @@ void Em101LittleZesyaSecond::fn_80261078() {
             ResetAction();
             mActionMode = 12;
             SetControlMode(3);
-            mModel.mUnk34C = 1;
-            mModel.mMotionSets[0].mUnk20 = 1.0f;
+            mModel.mActiveSetNum = 1;
+            mModel.mMotionSets[0].mWeight = 1.0f;
             mModel.SetMotionSpeed(0, 0.6f);
             mModel.SetMotion(0, 0x145, 0.0f, 0, 0, 0.1f, 1);
         } else {
             ResetAction();
             mActionMode = 8;
             SetControlMode(3);
-            mModel.mUnk34C = 1;
-            mModel.mMotionSets[0].mUnk20 = 1.0f;
+            mModel.mActiveSetNum = 1;
+            mModel.mMotionSets[0].mWeight = 1.0f;
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x1C4, 0.0f, 1, 0, 0.1f, 1);
             PlayEfp(mBs007aEfp, 0x65);
@@ -518,8 +518,8 @@ void Em101LittleZesyaSecond::fn_802620A8() {
     ResetAction();
     mActionMode = 2;
     SetControlMode(3);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x2E, 0.0f, 0, 0, 0.1f, 1);
 }
@@ -544,8 +544,8 @@ void Em101LittleZesyaSecond::fn_802621D4(atn::Vector3& position, float& angle) {
     if (lbl_8087EE98->FindSegmentHit(&entry, position, end, 0x80000000, &mColliCapsule, 0)) {
         position = entry.mPosition;
     }
-    int no = GameTask::instance_->mUnk10D8->FindMovePoint(position, 0, 0, 0, -1.0f, 1);
-    position = GameTask::instance_->mUnk10D8->mMovePointList[no - 1].mPosition;
+    int no = GameTask::instance_->mScene->FindMovePoint(position, 0, 0, 0, -1.0f, 1);
+    position = GameTask::instance_->mScene->mMovePointList[no - 1].mPosition;
     angle = atn::GetRotationFromDirection(mTarget->mPosition - position).y;
 }
 

@@ -152,7 +152,7 @@ void Brazier::LoopExecute() {
         }
         break;
     }
-    mColli.SetMatrix(mModel.mUnk008.mMtx);
+    mColli.SetMatrix(mModel.mPose.mMtx);
 }
 
 void Brazier::Draw() {
@@ -250,7 +250,7 @@ int Brazier::ScriptTrigger(ScriptParam* param) {
         UpdateMotion(&mModelCrush);
         mModel.SetMotionFrame(0, 0.0f);
         mModelCrush.SetMotionFrame(0, 0.0f);
-        mColli.SetMatrix(mModel.mUnk008.mMtx);
+        mColli.SetMatrix(mModel.mPose.mMtx);
         mColli.SetFlags(1);
         atn::EffectManager::instance_->SetUnkB8(1);
         atn::EffectManager::instance_->GroupClear(this, 1, 0);

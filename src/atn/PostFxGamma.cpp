@@ -163,8 +163,8 @@ void PostFxGamma::Render(RenderManager* render) {
     GXSetTexCopySrc(0, 0, (u16)width * 2, (u16)height * 2);
     GXSetTexCopyDst(width, height, GX_TF_I8, GX_TRUE);
     buffers[textureNum] = PostFxManager::GetInstance()->AllocTextureBuffer(width, height, GX_TF_I8);
-    GXInitTexObj(&mUnk38[textureNum], buffers[textureNum], width, height, GX_TF_I8, GX_CLAMP, GX_CLAMP, GX_FALSE);
-    GXInitTexObjLOD(&mUnk38[textureNum], GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+    GXInitTexObj(&mTexObjs[textureNum], buffers[textureNum], width, height, GX_TF_I8, GX_CLAMP, GX_CLAMP, GX_FALSE);
+    GXInitTexObjLOD(&mTexObjs[textureNum], GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
     GXCopyTex(buffers[textureNum], GX_TRUE);
 
     int sizeX = (1 << GetLog2(width)) < (1 << GetLog2(height)) ? 1 << GetLog2(width) : 1 << GetLog2(height);
@@ -195,7 +195,7 @@ void PostFxGamma::Render(RenderManager* render) {
         }
         buffers[textureNum] = PostFxManager::GetInstance()->AllocTextureBuffer(size, sizeY, GX_TF_I8);
         GXCopyTex(buffers[textureNum], GX_TRUE);
-        GXTexObj* texture = &mUnk38[textureNum];
+        GXTexObj* texture = &mTexObjs[textureNum];
         GXInitTexObj(texture, buffers[textureNum], size, sizeY, GX_TF_I8, GX_CLAMP, GX_CLAMP, GX_FALSE);
         GXInitTexObjLOD(texture, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
         GraphicsDevice::instance_->LoadTexObj(texture, 0);
@@ -254,7 +254,7 @@ void PostFxGamma::Render(RenderManager* render) {
     GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_COPY);
     GraphicsDevice::instance_->LoadTexObj(&RenderManager::instance_->mFrameBuffer.mTexObj, 0);
     GraphicsDevice::instance_->LoadTexObj(&mGammaLut.mTexObj, 1);
-    GraphicsDevice::instance_->LoadTexObj(&mUnk38[0], 2);
+    GraphicsDevice::instance_->LoadTexObj(&mTexObjs[0], 2);
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     GXSetTexCoordGen(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX0);
     GXSetTexCoordGen(GX_TEXCOORD2, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
@@ -291,7 +291,7 @@ void PostFxGamma::Render(RenderManager* render) {
     if (RenderConfig::instance_->mGamma.mDebug != 0) {
         float x = 8.0f;
         for (int i = 0; i < textureNum; i++) {
-            DrawHelper::instance_->DrawD2(x, 16.0f, 0.0f, 64.0f, 64.0f, 0xFFFFFFFF, &mUnk38[i], false);
+            DrawHelper::instance_->DrawD2(x, 16.0f, 0.0f, 64.0f, 64.0f, 0xFFFFFFFF, &mTexObjs[i], false);
             x += 72.0f;
         }
         DrawHelper::instance_->DrawD2(8.0f, screenHeight - 96.0f, 0.0f, 64.0f, 64.0f, 0xFFFFFFFF,

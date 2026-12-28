@@ -13,7 +13,7 @@ ControlBreakOpen::ControlBreakOpen(CharaTask* owner, GimmickCommon* gimmick)
     : ControlBase(owner), mUnk08(0), mGimmick(gimmick), mUnk10(20) {
     owner->mCtrlModeSub = 0x81;
     atn::Model& model = mOwner->mModel;
-    model.mUnk34C = 1;
+    model.mActiveSetNum = 1;
     model.SetUnk20(0, 1.0f);
     model.SetMotion(0, 0x237, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
@@ -40,7 +40,7 @@ int ControlBreakOpen::VFunc01() {
         break;
     case 1:
         GameUI::instance_->mIsEventButtonShown = 1;
-        if (Config::instance_->mUnk48C.Press(0) != 0) {
+        if (Config::instance_->mKeyInput.Press(0) != 0) {
             mUnk10--;
             if (mUnk10 <= 0) {
                 model.SetMotion(0, 0x239, 0.0f, 0, 0, 0.1f, 1);

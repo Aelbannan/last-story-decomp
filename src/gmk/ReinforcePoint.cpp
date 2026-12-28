@@ -58,7 +58,7 @@ void ReinforcePoint::LoopExecute() {
         }
         return;
     }
-    if (GameTask::instance_ != 0 && GameTask::instance_->mUnk54E4 == 8) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->mState == 8) {
         return;
     }
     if (mUnkF8->IsUnkI() && mUnk108 == 0) {

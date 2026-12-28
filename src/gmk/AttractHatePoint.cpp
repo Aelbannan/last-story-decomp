@@ -76,7 +76,7 @@ void AttractHatePoint::Slot8() {
 }
 
 void AttractHatePoint::LoopExecute() {
-    if (Config::instance_->mUnk194 != 0) {
+    if (Config::instance_->mIsDemo != 0) {
         return;
     }
     mUnk124 = 0;
@@ -106,7 +106,7 @@ void AttractHatePoint::LoopExecute() {
 void AttractHatePoint::Draw() {}
 
 int AttractHatePoint::ScriptTrigger(ScriptParam* param) {
-    if (Config::instance_->mUnk194 != 0) {
+    if (Config::instance_->mIsDemo != 0) {
         return 0;
     }
     if (param == 0) {
@@ -175,7 +175,7 @@ int AttractHatePoint::ScriptTrigger(ScriptParam* param) {
 }
 
 bool AttractHatePoint::Slot22() {
-    if (Config::instance_->mUnk194 != 0) {
+    if (Config::instance_->mIsDemo != 0) {
         return false;
     }
     return mState >= 2 && mPoint->mUnk7C != 0;

@@ -499,7 +499,7 @@ int GimmickCommon::CheckCommonState() {
         if (!isLoading) {
             Slot7();
             mLoadState = 3;
-            if (GimmickManager::instance_ != 0 && Config::instance_->mUnk07C != 0 && TownTask::instance_ == 0) {
+            if (GimmickManager::instance_ != 0 && Config::instance_->mEnableMindows != 0 && TownTask::instance_ == 0) {
                 Slot25(GimmickManager::instance_->fn_803EEE44(mKind));
             }
             if (mStateCommand != 0) {

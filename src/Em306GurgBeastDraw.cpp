@@ -36,7 +36,7 @@ inline void Em306GurgBeast::ControlByPad() {
     if (power < 0.4f) {
         rotation = mRotation;
     } else {
-        float cameraRotation = atn::RenderManager::instance_->mCamera.mUnk2C.y;
+        float cameraRotation = atn::RenderManager::instance_->mCamera.mRotation.y;
         atn::DirectionToRotation(rotation);
         rotation.y = cameraRotation - rotation.y;
     }
@@ -148,7 +148,7 @@ void Em306GurgBeast::fn_802EE9A8(const char* data, unsigned int size) {
         } else if (strcmp(cell, "WaitFrame") == 0) {
             mWaitFrame = atoi(csv.GetNextCell());
         } else if (strcmp(cell, "HomePoint") == 0) {
-            const GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mUnk10D8 : 0;
+            const GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mScene : 0;
             if (scene != 0) {
                 cell = csv.GetNextCell();
                 while (cell != 0 && *cell != '\0' && !mHomePoints.full()) {
@@ -173,7 +173,7 @@ void Em306GurgBeast::LoopExecute() {
         int count = mModel.GetUnk34C();
         mRider->mModel.SetUnk34C(count);
         for (int i = 0; i < count; i++) {
-            mRider->GetModel()->SetUnk20(i, mModel.mMotionSets[i].mUnk20);
+            mRider->GetModel()->SetUnk20(i, mModel.mMotionSets[i].mWeight);
             mRider->GetModel()->SetMotionSpeed(i, mModel.GetMotionSpeed(i));
             mRider->GetModel()->SetMotionFrame(i, mModel.GetMotionFrame(i));
             mRider->GetModel()->SetMotion(i, mModel.GetMotionNo(i), 0.0f, mModel.mMotionSets[i].mLoop, 0, 0.1f, 1);
@@ -226,7 +226,7 @@ void Em306GurgBeast::UpdateColliCapsule() {
     atn::Vector3 end;
     int nodeNo = mModel.GetNodeNoByName("tail", 0);
     if (nodeNo > -1) {
-        end = mModel.mUnk008.mNodeMtx[nodeNo].GetTranslation();
+        end = mModel.mPose.mNodeMtx[nodeNo].GetTranslation();
         end.y -= 1.0f;
     } else {
         end = start;
@@ -651,7 +651,7 @@ void Em306GurgBeast::vfunc64() {
                 mPosition = entry.mPosition;
                 mPosition -= mColliOffset;
                 mPosition.y -= mColliSphere.mRadius;
-                if ((entry.mUnk3C & 1) != 1) {
+                if ((entry.mFlags & 1) != 1) {
                     mRushDirection.y += Config::Order()->GetGravity();
                 } else {
                     mRushDirection.y = 0.0f;
@@ -721,7 +721,7 @@ void Em306GurgBeast::fn_802F09D4(const atn::Vector3& targetRotation, float power
     move.y *= MIN(1.0f, step);
     move.z *= MIN(1.0f, step);
     if ((mStatus.mBaseParam.mFlags & 1) != 1) {
-        mVelocity.y += step * (-98.1f / (Config::instance_->mUnk030 * Config::instance_->mUnk030));
+        mVelocity.y += step * (-98.1f / (Config::instance_->mFrameRate * Config::instance_->mFrameRate));
     }
     move += mVelocity;
     if (move.y < -6.0f) {
@@ -739,7 +739,7 @@ void Em306GurgBeast::fn_802F09D4(const atn::Vector3& targetRotation, float power
     position = entry.mPosition;
     position -= mColliOffset;
     position.y -= sphere.mRadius;
-    if (hit != 0 && (entry.mUnk3C & 1) == 1) {
+    if (hit != 0 && (entry.mFlags & 1) == 1) {
         move.y = 0.0f;
     }
     mFloorAttribute = entry.mTransform != 0 ? entry.mTransform->mField00 : -1;

@@ -12,6 +12,7 @@
 // give it. CharaPadData.cpp. The class name is in LastWorld_tools.rso, which imports the four methods Update(int),
 // On(int) const, Press(int) const and IsPadDisable() const of it from the game; they are the only ones with these
 // signatures and meanings here. sizeof 0x50.
+// Member names without a source in their comment are descriptive.
 struct CharaPadData {
     enum { ACTION_NUM = 0x36 };
 
@@ -34,9 +35,9 @@ struct CharaPadData {
     int mUnk00;                   // +0x00, frames that the button of the action 0x11 is held
     int mUnk04;                   // +0x04, frames that the button of the action 8 is held
     int mUnk08;                   // +0x08, frames that the button of the action 3 is held
-    float mUnk0C;                 // +0x0C, direction of the camera that the stick is relative to
+    float mCameraRotationY;       // +0x0C, direction of the camera that the stick is relative to
     int mUnk10;                   // +0x10
-    unsigned char mUnk14[ACTION_NUM];  // +0x14, the action is locked until its button is let go
+    unsigned char mLocked[ACTION_NUM];  // +0x14, the action is locked until its button is let go
     int mUnk4C;                   // +0x4C, frames that the button of the action 7 is held
 };
 
@@ -44,6 +45,7 @@ struct CharaPadData {
 // The constructor 0x80185B2C writes every member. The debug menu 0x80186520 gives most of them a
 // label and a type; those are named after their label. Switches are ints there, not bools.
 // The names of the nested structs come from the constructors listed in LastWorld_tools.rso.
+// Member names without a source in their comment are descriptive.
 class Config {
 public:
     // Menu folders "Easy", "Normal", "Hard" and "VeryHard".
@@ -87,9 +89,9 @@ public:
 
     // Menu folder "Player".
     struct PlayerConfig {
-        int mUnk00;                   // +0x00
-        float mUnk04;                 // +0x04
-        float mUnk08;                 // +0x08
+        int mShakeType;               // +0x00
+        float mLockOnSearchLength;    // +0x04
+        float mLockOnSearchAngle;     // +0x08
         int mHateAttackedNum;         // +0x0C
         int mHateAttackedDelayFrame;  // +0x10
         float mHateAbsorbHpRate;      // +0x14
@@ -103,7 +105,7 @@ public:
         int mUnk34;                   // +0x34
         int mUnk38;                   // +0x38
         int mAddExpImmediately;       // +0x3C
-        int mUnk40;                   // +0x40
+        int mLevelCorrection;         // +0x40
         int mLevelCap;                // +0x44
         int mUnk48;                   // +0x48
         int mAlwaysBirdview;          // +0x4C
@@ -238,7 +240,7 @@ public:
     struct ChaseConfig {
         ChaseConfig();  // 0x80184B4C
 
-        int mUnk00;                // +0x00
+        int mDrawDebugInfo;        // +0x00
         float mVisChaseDistance;   // +0x04
         float mVisSearchDistance;  // +0x08
         float mVisAngle;           // +0x0C
@@ -258,15 +260,15 @@ public:
         float mCatchDamage;        // +0x44
         int mReleaseSwingCount;    // +0x48
         int mCapturedTime;         // +0x4C
-        atn::Vector3 mUnk50;       // +0x50, offset of the chase direction effect from the player
-        float mUnk5C;              // +0x5C, its angle around the view axis
+        atn::Vector3 mDirectionOffset;  // +0x50, offset of the chase direction effect from the player
+        float mDirectionAngle;     // +0x5C, its angle around the view axis
     };
 
     // People who run in the chase (ChaserNpc.cpp), from the "ch" columns of the same file.
     struct ChaseNpcConfig {
         ChaseNpcConfig();  // 0x80184AD4
 
-        int mUnk00;                // +0x00
+        int mDrawDebugInfo;        // +0x00
         float mWalkSpeed;          // +0x04
         float mMinSpeed;           // +0x08
         float mMaxSpeed;           // +0x0C
@@ -278,8 +280,8 @@ public:
         float mRunStopDistance;    // +0x24
         float mCatchDistance;      // +0x28
         int mCatchRest;            // +0x2C
-        float mUnk30;              // +0x30
-        float mUnk34;              // +0x34
+        float mNearVisDistance;    // +0x30
+        float mNearVisAngle;       // +0x34
         float mDeceleration;       // +0x38
         int mDecelerationFrames;   // +0x3C
         int mRunnerHit;            // +0x40
@@ -351,8 +353,8 @@ public:
 
     // Inline; large functions call the weak copies at 0x800F52F8 and 0x802F0998. The names are descriptive.
     static Config* Order() { return instance_; }  // name in LastWorld_tools.rso, assigned by elimination
-    float GetUnk08C() const { return mUnk08C; }  // inlined in 0x8038E9B0
-    int GetUnk07C() const { return mUnk07C; }  // weak at 0x8035FBF8
+    float GetUnk08C() const { return mCameraRadius; }  // inlined in 0x8038E9B0
+    int GetUnk07C() const { return mEnableMindows; }  // weak at 0x8035FBF8
     int GetDrawChara() const { return mDrawChara; }        // inlined in 0x80149A30, the name is descriptive
     int GetDrawGameInfo() const { return mDrawGameInfo; }  // inlined in 0x8036B7F4, the name is descriptive
     const UIConfig& GetUI() const { return mUI; }              // 0x803D6F60, weak
@@ -360,9 +362,9 @@ public:
     PlayerConfig GetPlayerConfig() const { return mPlayer; }
     void SetPlayerConfig(const PlayerConfig& player) { mPlayer = player; }
     PlayerConfig& GetPlayer() { return mPlayer; }              // 0x801231B0, weak
-    CharaPadData& GetKeyInput() { return mUnk48C; }  // 0x80116BAC
+    CharaPadData& GetKeyInput() { return mKeyInput; }  // 0x80116BAC
     const HateConfig& GetHateConfig() const { return mHate; }  // 0x800F8098, the name is descriptive
-    float GetGravity() const { return -98.1f / (mUnk030 * mUnk030); }  // change of the speed in one frame
+    float GetGravity() const { return -98.1f / (mFrameRate * mFrameRate); }  // change of the speed in one frame
     int GetUnk418() const { return mSteering.mUnk00; }             // 0x8013C41C
     const SurroundConfig& GetSurround() const { return mSurround; }  // 0x8013C434
     float GetUnk048() const { return mUnk048; }                    // 0x8013C50C
@@ -379,7 +381,7 @@ public:
     int mUnk024;                      // +0x024
     int mFileListCache;               // +0x028
     int mUnk02C;                      // +0x02C
-    int mUnk030;                      // +0x030, frame rate: times in seconds are multiplied by it
+    int mFrameRate;                   // +0x030, frame rate: times in seconds are multiplied by it
     int mDrawCharaColli;              // +0x034
     int mDrawDamageSphere;            // +0x038
     int mDebugSceneFlag;              // +0x03C
@@ -392,17 +394,17 @@ public:
     int mDrawCharaArea;               // +0x058
     int mDrawHateInfo;                // +0x05C
     int mUnk060;                      // +0x060
-    float mUnk064;                    // +0x064
+    float mBirdViewMoveSpeed;         // +0x064
     int mUnk068;                      // +0x068
-    int mUnk06C;                      // +0x06C
+    int mLogMessageMode;              // +0x06C
     int mLogMessageLimitLevel;        // +0x070
     int mDrawGimmickName;             // +0x074, "DrawGimmickName": gimmicks print their debug name while it is set
     int mPauseScriptExecute;          // +0x078
-    int mUnk07C;                      // +0x07C
+    int mEnableMindows;               // +0x07C
     int mUnk080;                      // +0x080
     int mUnk084;                      // +0x084
     int mUnk088;                      // +0x088
-    float mUnk08C;                    // +0x08C
+    float mCameraRadius;              // +0x08C
     int mUnk090;                      // +0x090
     int mUnk094;                      // +0x094
     int mUnk098;                      // +0x098
@@ -418,7 +420,7 @@ public:
     float mUnk0C0;                    // +0x0C0
     int mBootLoad;                    // +0x0C4
     int mUnk0C8;                      // +0x0C8
-    int mUnk0CC;                      // +0x0CC
+    int mFriendlyFire;                // +0x0CC
     int mUnk0D0;                      // +0x0D0
     int mCurrentLevel;                // +0x0D4, difficulty
     DifficultyInfo mDifficulty[4];    // +0x0D8
@@ -435,15 +437,15 @@ public:
     int mProcessSuccessiveEvent;      // +0x180
     int mDrawGameInfo;                // +0x184
     int mUnk188;                      // +0x188
-    int mUnk18C;                      // +0x18C
+    int mRandomEquip;                 // +0x18C
     int mLoadTownSubScript;           // +0x190
-    int mUnk194;                      // +0x194
-    int mUnk198;                      // +0x198
+    int mIsDemo;                      // +0x194
+    int mNoSave;                      // +0x198
     DebugCameraParam mDebugCamera;    // +0x19C
     int mUnk1B0;                      // +0x1B0
-    atn::static_string<32, char> mUnk1B4;  // +0x1B4, sequence unit name
+    atn::static_string<32, char> mStartSequence;  // +0x1B4, sequence unit name
     atn::static_string<32, char> mUnk1D4;  // +0x1D4, "--/--/-- --:--" at first
-    atn::static_string<32, char> mUnk1F4;  // +0x1F4
+    atn::static_string<32, char> mTitleText;  // +0x1F4
     SceneConfig mScene;               // +0x214
     PlayerConfig mPlayer;             // +0x244
     GuardConfig mGuard;               // +0x334
@@ -452,7 +454,7 @@ public:
     SteeringConfig mSteering;         // +0x418
     SurroundConfig mSurround;         // +0x454
     UIConfig mUI;                     // +0x470
-    CharaPadData mUnk48C;             // +0x48C
+    CharaPadData mKeyInput;           // +0x48C
     const ChaseConfig& GetChase() const { return mChase; }  // inlined in 0x8017F118, name descriptive
     // Inlined in 0x8020A90C, the names are descriptive.
     ChaseConfig& GetChase() { return mChase; }
@@ -462,14 +464,14 @@ public:
     TitleConfig mTitle;               // +0x584
     int mUnk59C;                      // +0x59C, not written by the constructor
     GameOverConfig mGameOver;         // +0x5A0
-    int mUnk5A8;                      // +0x5A8
+    int mMiniMapRotationMode;         // +0x5A8
     int mUnk5AC;                      // +0x5AC
-    int mUnk5B0;                      // +0x5B0
-    int mUnk5B4;                      // +0x5B4
-    int mUnk5B8;                      // +0x5B8
+    int mUseOcclusionModel;           // +0x5B0
+    int mUseMergedModel;              // +0x5B4
+    int mLoadDiscFiles;               // +0x5B8
     DialogConfig mDialog;             // +0x5BC
-    int mUnk113C;                     // +0x113C
-    bool mUnk1140;                    // +0x1140
+    int mSaveSlot;                    // +0x113C
+    bool mSaveTutorialShown;          // +0x1140
 
     int GetUnk098() const { return mUnk098; }  // inlined in 0x8015F568 and 0x80160170, descriptive name
 

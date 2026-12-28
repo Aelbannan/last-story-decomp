@@ -41,8 +41,8 @@ inline void Em203GreaterDaemonRedMp::StartWait() {
     ResetAction();
     mActionMode = 6;
     SetControlMode(3);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.5f);
     mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
     atn::EffectManager::instance_->GroupClear(this, -2, 1);
@@ -54,8 +54,8 @@ inline void Em203GreaterDaemonRedMp::StartGroundWait() {
     SetControlMode(6);
     mCtrlModeSub = 4;
     mHitId = BattleTask::instance_->GetHitId();
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x153, 0.0f, 1, 0, 0.1f, 1);
 }
@@ -63,8 +63,8 @@ inline void Em203GreaterDaemonRedMp::StartGroundWait() {
 inline void Em203GreaterDaemonRedMp::StartArrival() {
     mActionMode = 19;
     ResetAction();
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x14A, 0.0f, 0, 0, 0.1f, 1);
     mMoveStart = mPosition;
@@ -77,8 +77,8 @@ inline void Em203GreaterDaemonRedMp::StartLaser() {
     SetControlMode(6);
     mCtrlModeSub = 4;
     mHitId = BattleTask::instance_->GetHitId();
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.5f);
     mModel.SetMotion(0, 0x66, 0.0f, 1, 0, 0.1f, 1);
     mActionState = 0;
@@ -95,8 +95,8 @@ inline void Em203GreaterDaemonRedMp::StartDeath() {
     ResetAction();
     SetControlMode(6);
     mCtrlModeSub = 0x17;
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x1E1, 0.0f, 0, 0, 0.1f, 1);
     mMoveDistance = mCenterPoint - mPosition;
@@ -680,8 +680,8 @@ void Em203GreaterDaemonRedMp::fn_8029F738() {
         if (IsChargeEnd() && mModel.GetMotionFrame(0) >= 28.0f) {
             SetControlMode(3);
             mActionState = 1;
-            mModel.mUnk34C = 1;
-            mModel.mMotionSets[0].mUnk20 = 1.0f;
+            mModel.mActiveSetNum = 1;
+            mModel.mMotionSets[0].mWeight = 1.0f;
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x145, 0.0f, 0, 0, 0.1f, 1);
         }
@@ -715,8 +715,8 @@ void Em203GreaterDaemonRedMp::fn_8029FAC0() {
         mCtrlModeSub = 0x1D;
         if (IsChargeEnd() && mModel.GetMotionFrame(0) >= 28.0f) {
             SetControlMode(3);
-            mModel.mUnk34C = 1;
-            mModel.mMotionSets[0].mUnk20 = 1.0f;
+            mModel.mActiveSetNum = 1;
+            mModel.mMotionSets[0].mWeight = 1.0f;
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x13F, 0.0f, 0, 0, 0.1f, 1);
             mActionState = 1;
@@ -724,8 +724,8 @@ void Em203GreaterDaemonRedMp::fn_8029FAC0() {
     } else if (mActionState == 1) {
         if (mModel.GetMotionFrame(0) > mModel.GetMotionEndFrame(0)) {
             mActionState = 2;
-            mModel.mUnk34C = 1;
-            mModel.mMotionSets[0].mUnk20 = 1.0f;
+            mModel.mActiveSetNum = 1;
+            mModel.mMotionSets[0].mWeight = 1.0f;
             mModel.SetMotionSpeed(0, 1.5f);
             mModel.SetMotion(0, 2, 1.0f, 1, 0, 0.1f, 1);
             mActionTimer = 0;
@@ -742,8 +742,8 @@ void Em203GreaterDaemonRedMp::fn_8029FD34() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mActionState = 1;
-            mModel.mUnk34C = 1;
-            mModel.mMotionSets[0].mUnk20 = 1.0f;
+            mModel.mActiveSetNum = 1;
+            mModel.mMotionSets[0].mWeight = 1.0f;
             mModel.SetMotionSpeed(0, 1.5f);
             mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
             mActionTimer = 0;
@@ -941,8 +941,8 @@ void Em203GreaterDaemonRedMp::fn_802A1BFC() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) > mModel.GetMotionEndFrame(0)) {
             mActionState = 1;
-            mModel.mUnk34C = 1;
-            mModel.mMotionSets[0].mUnk20 = 1.0f;
+            mModel.mActiveSetNum = 1;
+            mModel.mMotionSets[0].mWeight = 1.0f;
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x13F, 0.0f, 0, 0, 0.1f, 1);
         } else {
@@ -975,8 +975,8 @@ void Em203GreaterDaemonRedMp::fn_802A2070() {
                 atn::EffectManager::instance_->PlayEfp(mUc015Efp, mPosition, mRotation, 2.5f);
             } else {
                 mActionState = 1;
-                mModel.mUnk34C = 1;
-                mModel.mMotionSets[0].mUnk20 = 1.0f;
+                mModel.mActiveSetNum = 1;
+                mModel.mMotionSets[0].mWeight = 1.0f;
                 mModel.SetMotionSpeed(0, 1.0f);
                 mModel.SetMotion(0, 0x1E2, 0.0f, 1, 0, 0.1f, 1);
             }
@@ -1030,8 +1030,8 @@ void Em203GreaterDaemonRedMp::fn_802A239C(int type) {
     SetControlMode(6);
     mCtrlModeSub = 4;
     mHitId = BattleTask::instance_->GetHitId();
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.5f);
     mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
     mFlightStartPosition = mPosition;
@@ -1043,8 +1043,8 @@ void Em203GreaterDaemonRedMp::fn_802A2494() {
     SetControlMode(6);
     mCtrlModeSub = 4;
     mHitId = BattleTask::instance_->GetHitId();
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.5f);
     mModel.SetMotion(0, 0x66, 0.0f, 1, 0, 0.1f, 1);
 }
@@ -1055,8 +1055,8 @@ void Em203GreaterDaemonRedMp::fn_802A254C() {
     SetControlMode(6);
     mCtrlModeSub = 4;
     mHitId = BattleTask::instance_->GetHitId();
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x13F, 0.0f, 0, 0, 0.1f, 1);
 }
@@ -1071,8 +1071,8 @@ void Em203GreaterDaemonRedMp::fn_802A2600() {
     SetControlMode(6);
     mCtrlModeSub = 4;
     mHitId = BattleTask::instance_->GetHitId();
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x15E, 0.0f, 0, 0, 0.1f, 1);
     atn::Vector3 target(mTarget->GetPosition());
@@ -1089,8 +1089,8 @@ void Em203GreaterDaemonRedMp::fn_802A2790() {
     SetControlMode(6);
     mCtrlModeSub = 4;
     mHitId = BattleTask::instance_->GetHitId();
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x15F, 0.0f, 0, 0, 0.1f, 1);
     atn::Vector3 target(mTarget->GetPosition());
@@ -1109,8 +1109,8 @@ void Em203GreaterDaemonRedMp::fn_802A2A68() {
     direction.y = 0.0f;
     direction.Normalize();
     float angle = atn::NormalizeAngle(atn::GetRotationFromDirection(direction).y - mRotation.y);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     if (angle < 0.0f) {
         mModel.SetMotion(0, 0x158, 0.0f, 0, 1, 0.1f, 1);
@@ -1143,8 +1143,8 @@ void Em203GreaterDaemonRedMp::fn_802A325C() {
     mActionMode = 17;
     ResetAction();
     mHitId = BattleTask::instance_->GetHitId();
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x160, 0.0f, 0, 0, 0.1f, 1);
     atn::Vector3 target(mTarget->GetPosition());
@@ -1158,8 +1158,8 @@ void Em203GreaterDaemonRedMp::fn_802A325C() {
 void Em203GreaterDaemonRedMp::fn_802A3520() {
     mActionMode = 18;
     ResetAction();
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x14D, 0.0f, 0, 0, 0.1f, 1);
 }
@@ -1167,8 +1167,8 @@ void Em203GreaterDaemonRedMp::fn_802A3520() {
 void Em203GreaterDaemonRedMp::fn_802A35B0(int next) {
     ResetAction();
     mActionMode = 14;
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 10, 0.0f, 0, 0, 0.1f, 1);
     SetControlMode(6);

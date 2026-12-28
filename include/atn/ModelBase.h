@@ -52,6 +52,7 @@ public:
 
 // Drawable model without motions, sizeof 0x214 (allocated at 0x8043F028).
 // Vtable 0x807788D0, constructor 0x8008A4E0, destructor 0x8008A76C.
+// Member names without a source in their comment are descriptive.
 class ModelBase : public IRender {
 public:
     typedef boost::function<void(Matrix3x4*, const NodeChunk&, const ModelNodeCallbackContext&)> NodeCallback;
@@ -95,14 +96,14 @@ public:
         // Inlined in 0x80092EC8 and 0x80092F1C, the name is descriptive.
         void LoadRequest(const char* name, float distance) {
             mHandle.VFunc01(name);
-            mUnk0C = distance;
+            mDistance = distance;
             mChunk = 0;
         }
 
         LH_Model mHandle;        // +0x00
         ModelChunk* mChunk;      // +0x08: null until the file is loaded
-        float mUnk0C;            // +0x0C: set by 0x80092F1C
-        SimpleArray<int> mUnk10; // +0x10: node remap table
+        float mDistance;         // +0x0C: set by 0x80092F1C
+        SimpleArray<int> mNodeRemap;  // +0x10: node remap table
     };
 
     // Texture that is composed for this model, sizeof 0x18 (allocated in 0x80095750). The name is unknown.
@@ -150,15 +151,15 @@ public:
 
     // Out of line at 0x80551D94.
     Matrix3x4* GetNodeMtx(unsigned int nodeId) {
-        return mUnk008.GetNodeMatrix(GetNodeNoByCrc(nodeId, 0));
+        return mPose.GetNodeMatrix(GetNodeNoByCrc(nodeId, 0));
     }
 
     // Out of line at 0x80012C3C, the name is descriptive.
     const Matrix3x4* GetNodeMatrixByCrc(unsigned int nodeId) const {
-        return mUnk008.GetNodeMatrix(GetNodeNoByCrc(nodeId, 0));
+        return mPose.GetNodeMatrix(GetNodeNoByCrc(nodeId, 0));
     }
 
-    void SetUnk200(AABBTree::Handle handle) { mUnk200 = handle; }  // inlined in 0x8049C688, name unknown
+    void SetUnk200(AABBTree::Handle handle) { mTreeHandle = handle; }  // inlined in 0x8049C688, name unknown
 
     void LoadRequest(const char* name, const char* arg1);  // 0x8008AD4C
     const char* GetName() const;         // 0x8008B130: the name of the loaded file, that of mLod[0].mHandle
@@ -182,7 +183,7 @@ public:
     int fn_8009290C(unsigned int crc) const;                 // 0x8009290C: index of the material, -1 if there is none
     void AddCallbackNode(const char* nodeName);  // 0x80091CFC, name descriptive: the callback is called for this node
     // Weak at 0x800F29D0. The name is descriptive.
-    void SetNodeCallback(NodeCallback callback) { mUnk0B8 = callback; }
+    void SetNodeCallback(NodeCallback callback) { mNodeCallback = callback; }
     // Material whose name has this CRC in mMaterialSet, null if there is none. The name is descriptive.
     Material* FindMaterial(const char* name) const;  // 0x80092954
     // The same by CRC.
@@ -246,8 +247,8 @@ public:
     void AddAttributesToMindows(MindowsFolder* parent);  // name from LastWorld_tools.rso
     void GetTextureNames(std::vector<std::string>& names) const;
     Sphere GetBoundSphere() const;                             // 0x80094F98, name descriptive: bounding sphere
-    const Unk008& fn_800952F8() const { return mUnk008; }      // 0x800952F8
-    Unk008& fn_8008D784() { return mUnk008; }                  // 0x8008D784
+    const Unk008& fn_800952F8() const { return mPose; }        // 0x800952F8
+    Unk008& fn_8008D784() { return mPose; }                    // 0x8008D784
     AABB GetBoundBox() const;                                  // 0x80095300, name descriptive: bounding box
     // 0x800954DC: texture that is projected onto the materials
     void fn_800954DC(Texture* texture, Vector2 position, float scale);
@@ -277,8 +278,8 @@ public:
     // Bounding sphere of the model for the shadow. Inlined in 0x8008D78C and 0x8008FA24; the name is descriptive.
     Sphere GetShadowSphere() const {
         Sphere sphere;
-        sphere.mCenter = (mUnk1C4.mChunk->GetMax() + mUnk1C4.mChunk->GetMin()) * 0.5f;
-        sphere.mRadius = 0.5f * (mUnk1C4.mChunk->GetMax() - mUnk1C4.mChunk->GetMin()).GetLength();
+        sphere.mCenter = (mShadowLod.mChunk->GetMax() + mShadowLod.mChunk->GetMin()) * 0.5f;
+        sphere.mRadius = 0.5f * (mShadowLod.mChunk->GetMax() - mShadowLod.mChunk->GetMin()).GetLength();
         Matrix3x4 matrix = GetBoundMatrix();
         sphere.mCenter = matrix * sphere.mCenter;
         return sphere;
@@ -301,17 +302,17 @@ public:
 
     // Weak at 0x803FAE38; the name is descriptive. Null if the model has no such node.
     const Matrix3x4* GetNodeMatrix(const char* name) const {
-        return mUnk008.GetNodeMatrix(GetNodeNoByName(name, 0));
+        return mPose.GetNodeMatrix(GetNodeNoByName(name, 0));
     }
     // Non-const overload, weak at 0x800132EC.
     Matrix3x4* GetNodeMatrix(const char* name) {
-        return mUnk008.GetNodeMatrix(GetNodeNoByName(name, 0));
+        return mPose.GetNodeMatrix(GetNodeNoByName(name, 0));
     }
 
     // The same by number, inlined in 0x80147B04.
-    const Matrix3x4* GetNodeMatrix(int nodeNo) const { return nodeNo < 0 ? 0 : &mUnk008.mNodeMtx[nodeNo]; }
+    const Matrix3x4* GetNodeMatrix(int nodeNo) const { return nodeNo < 0 ? 0 : &mPose.mNodeMtx[nodeNo]; }
     // Non-const overload, inlined in 0x8043CF58.
-    Matrix3x4* GetNodeMatrix(int nodeNo) { return mUnk008.GetNodeMatrix(nodeNo); }
+    Matrix3x4* GetNodeMatrix(int nodeNo) { return mPose.GetNodeMatrix(nodeNo); }
 
     // Is another level of detail or the model for the shadow loading. Inlined in 0x8008B140, the name is descriptive.
     int IsLodLoading() {
@@ -321,31 +322,31 @@ public:
                 loading = 1;
             }
         }
-        if (mUnk20F_20) {
-            int shadowLoading = mUnk1C4.mHandle.IsLoading();
+        if (mHasShadowLod) {
+            int shadowLoading = mShadowLod.mHandle.IsLoading();
             loading = loading || shadowLoading;
-            if (!shadowLoading && mUnk1C4.mHandle.GetState() == 4) {
-                mUnk20F_20 = 0;
+            if (!shadowLoading && mShadowLod.mHandle.GetState() == 4) {
+                mHasShadowLod = 0;
             }
         }
         return loading;
     }
     int GetLodNum() const { return mLodNum; }                // inlined in 0x803FEC54, the name is descriptive
-    int GetLodNo() const { return mUnk008.mLodNo; }          // inlined in 0x80145334, the name is descriptive
-    float GetUnk0AC() const { return mUnk0AC; }            // inlined in 0x8009EE30, the name is descriptive
+    int GetLodNo() const { return mPose.mLodNo; }            // inlined in 0x80145334, the name is descriptive
+    float GetUnk0AC() const { return mBoundScale; }        // inlined in 0x8009EE30, the name is descriptive
     // Inlined in 0x8056BD38, the name is descriptive.
     void SetLodNo(int lodNo) {
-        mUnk20E = mUnk008.mLodNo;
-        mUnk008.mLodNo = lodNo;
+        mSavedLodNo = mPose.mLodNo;
+        mPose.mLodNo = lodNo;
     }
-    int GetUnk20F_20() const { return mUnk20F_20; }  // inlined in 0x80145334
-    const Matrix3x4& GetMatrix() const { return mUnk008.mMtx; }  // weak at 0x80266154, name descriptive
-    const Color& fn_80417F14() const { return mUnk008.mColor; }  // weak at 0x80417F14, name unknown
-    void fn_80417F1C(const Color& color) { mUnk008.mColor = color; }  // weak at 0x80417F1C, name unknown
-    void SetScale(float scale) { mUnk054 = scale; }  // the name is descriptive, inlined in 0x80316E38
+    int GetUnk20F_20() const { return mHasShadowLod; }  // inlined in 0x80145334
+    const Matrix3x4& GetMatrix() const { return mPose.mMtx; }  // weak at 0x80266154, name descriptive
+    const Color& fn_80417F14() const { return mPose.mColor; }  // weak at 0x80417F14, name unknown
+    void fn_80417F1C(const Color& color) { mPose.mColor = color; }  // weak at 0x80417F1C, name unknown
+    void SetScale(float scale) { mScale = scale; }  // the name is descriptive, inlined in 0x80316E38
     // Sets the matrix and the scale that belongs to it. Weak at 0x80316E38, name descriptive, inlined in about 60 functions.
     void SetMatrix(const Matrix3x4& matrix) {
-        mUnk008.mMtx = matrix;
+        mPose.mMtx = matrix;
         Vector3 scale = GetScale(matrix);
         SetScale(MAX(scale.x, MAX(scale.y, scale.z)));
     }
@@ -357,26 +358,26 @@ public:
 
     // Inlined in 0x80145334, 0x80454D4C and 0x80454F08; the name is descriptive.
     void ResetLodNo() {
-        mUnk20E = mUnk008.mLodNo;
-        mUnk008.mLodNo = 0;
+        mSavedLodNo = mPose.mLodNo;
+        mPose.mLodNo = 0;
     }
 
     unsigned int mAttributes;             // +0x004: ATTRIBUTE_FLAG bits
-    Unk008 mUnk008;                       // +0x008
-    float mUnk054;                        // +0x054: 1
+    Unk008 mPose;                         // +0x008
+    float mScale;                         // +0x054: 1
     Matrix3x4* mDrawMtx;                  // +0x058: 0x20-aligned buffer (0x8008C950)
-    int mUnk05C;                          // +0x05C: LOD number the cached data belongs to
-    Matrix3x4 mUnk060;                    // +0x060
+    int mCacheLodNo;                      // +0x05C: LOD number the cached data belongs to
+    Matrix3x4 mCacheView;                 // +0x060
     Matrix3x4* mUnk090;                   // +0x090: returned by 0x80476130(&mLod[0])
     int mUnk094;                          // +0x094: 6
     float mPriority;                      // +0x098: 0
     Vector3 mBoundCenter;                 // +0x09C
     float mBoundRadius;                   // +0x0A8
-    float mUnk0AC;                        // +0x0AC: 1
-    int mUnk0B0;                          // +0x0B0: node number, -1 if none
-    int mUnk0B4;                          // +0x0B4: node number, -1 if none
-    NodeCallback mUnk0B8;                 // +0x0B8
-    SimpleVector<unsigned int> mUnk0CC;   // +0x0CC: node numbers, sorted
+    float mBoundScale;                    // +0x0AC: 1
+    int mBoundNodeNo;                     // +0x0B0: node number, -1 if none
+    int mBoundNodeNo2;                    // +0x0B4: node number, -1 if none
+    NodeCallback mNodeCallback;           // +0x0B8
+    SimpleVector<unsigned int> mCallbackNodes;  // +0x0CC: node numbers, sorted
     SimpleVector<ModelNodeVariation> mNodeVariations; // +0x0D8
     SimpleArray<short> mNodeVariationNo;  // +0x0E4: node number -> index in mNodeVariations, -1 if none
     SimpleArray<bool> mNodeVisible;       // +0x0EC
@@ -386,29 +387,29 @@ public:
     int mUnk134;                          // +0x134: 0
     ModelMaterialSet* mCurrentMaterialSet; // +0x138: replaces mMaterialSet if set (0x8008C828)
     SimpleArray<ShaderLod*> mShaderLods;  // +0x13C
-    SimpleArray<ShaderLod*> mUnk144;      // +0x144: one per material, counted references
-    Color mUnk14C;                        // +0x14C: (1, 1, 0, 1)
-    ModelMaterialSet* mUnk15C;            // +0x15C: owned
-    ModelMaterialSet* mUnk160;            // +0x160: owned
+    SimpleArray<ShaderLod*> mUsedShaderLods;  // +0x144: one per material, counted references
+    Color mOutlineColor;                  // +0x14C: (1, 1, 0, 1)
+    ModelMaterialSet* mOutlineMaterialSet;  // +0x15C: owned
+    ModelMaterialSet* mOutlineColorMaterialSet;  // +0x160: owned
     Lod mLod[4];                          // +0x164
-    Lod mUnk1C4;                          // +0x1C4
+    Lod mShadowLod;                       // +0x1C4
     Scene* mScene;                        // +0x1DC: the RenderManager's scene is used if null
-    CoverageMap* mUnk1E0;                 // +0x1E0: 0, result of 0x800C258C (0x80565F38)
+    CoverageMap* mLightCoverage;          // +0x1E0: 0, result of 0x800C258C (0x80565F38)
     SimpleVector<TextureOverride*> mTextureOverrides; // +0x1E4
     SwapParamPack mSwapParamPack;         // +0x1F0
-    AABBTree::Handle mUnk200;             // +0x200: node in the tree of the map, tells whether the model is visible
+    AABBTree::Handle mTreeHandle;         // +0x200: node in the tree of the map, tells whether the model is visible
     boost::scoped_ptr<Unk208> mUnk208;    // +0x208
     signed int mLoadStep : 8;             // +0x20C: 8 once loaded; LoadStep in the RSO
     signed int mLodNum : 8;               // +0x20D: 1
-    signed int mUnk20E : 8;               // +0x20E: 0, keeps mLodNo (0x80454F08)
+    signed int mSavedLodNo : 8;           // +0x20E: 0, keeps mLodNo (0x80454F08)
     signed int mUnk20F_80 : 1;            // +0x20F: 0
-    signed int mUnk20F_40 : 1;            // +0x20F: visible, set
-    signed int mUnk20F_20 : 1;            //         clear
-    signed int mUnk20F_10 : 1;            //         clear
-    signed int mUnk20F_08 : 1;            //         argument of 0x8008B978
+    signed int mIsVisible : 1;            // +0x20F: visible, set
+    signed int mHasShadowLod : 1;         //         clear
+    signed int mUseShadowLod : 1;         //         clear
+    signed int mSkipTextures : 1;         //         argument of 0x8008B978
     signed int mUnk20F_04 : 1;            //         clear
-    signed int mUnk20F_02 : 1;            //         argument of 0x80093014
-    unsigned int mUnk20F_01 : 1;           //         some material has a non-zero byte at +0x4B
+    signed int mKeepFirstLod : 1;         //         argument of 0x80093014
+    unsigned int mHasMaterialAnimation : 1;  //         some material has a non-zero byte at +0x4B
     MindowsScopePtr mMindows;             // +0x210
 };
 

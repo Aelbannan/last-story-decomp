@@ -59,7 +59,7 @@ bool TownTpcLoader::Query() {
 
 // 0x805B9D5C
 void TownTpcLoader::fn_805B9D5C() {
-    GameScene* scene = GameTask::instance_->mUnk10D8;
+    GameScene* scene = GameTask::instance_->mScene;
     for (unsigned int i = 0; i < mCharas.size(); i++) {
         scene->fn_803CC774(mCharas[i]);
         scene->mEventScript->fn_803957F0(mCharas[i]->mScriptID);

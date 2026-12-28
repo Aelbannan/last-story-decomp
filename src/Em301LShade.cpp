@@ -38,8 +38,8 @@ inline void Em301LShade::SetAction(int mode) {
 }
 
 inline void Em301LShade::StartMotion(int motionNo, int loop) {
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, motionNo, 0.0f, loop, 0, 0.1f, 1);
 }
@@ -436,9 +436,9 @@ void Em301LShade::LoopExecute() {
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         int index = hate->GetCharaIndex(player);
         if (!player->IsMainChara()) {
-            hate->mUnk128[index] = 0.0f;
+            hate->mHateRate[index] = 0.0f;
         } else {
-            hate->mUnk128[index] = 1.0f;
+            hate->mHateRate[index] = 1.0f;
         }
     }
     if (fn_805A4A58(mHeadPoint)) {
@@ -996,7 +996,7 @@ void Em301LShade::vfunc57() {
         mDeadDone = 1;
         Deactivate();
         GameCamera& camera = GameTask::instance_->mCamera;
-        camera.SetMode(camera.mUnk804);
+        camera.SetMode(camera.mMapMode);
         atn::RenderConfig::MBlur effect = atn::RenderConfig::instance_->mMotionBlur;
         effect.mEnabled = 0;
         atn::RenderConfig::instance_->mMotionBlur = effect;

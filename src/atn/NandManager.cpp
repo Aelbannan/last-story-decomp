@@ -178,7 +178,7 @@ NandManager* NandManager::SetTask(Task* parent) {
 }
 
 NandManager::NandManager(Task* parent)
-    : Task(parent), mState(STATE_IDLE), mUnk160(0), mLastError(0), mErrorCode(0), mWait(0), mUnk174(0) {
+    : Task(parent), mState(STATE_IDLE), mUnk160(0), mLastError(0), mErrorCode(0), mWait(0), mHomeMenuWait(0) {
     NANDSetAutoErrorMessaging(TRUE);
     mLayout = D2A_Task::SetTask(this, "/data/d2anime/ui_saving.d2a", 0);
     mLayout->SetTaskPause(1);
@@ -511,8 +511,8 @@ void NandManager::LoopExecute() {
             break;
     }
     if (mState != STATE_IDLE) {
-        mUnk174 = 3;
-    } else if (--mUnk174 <= 0) {
+        mHomeMenuWait = 3;
+    } else if (--mHomeMenuWait <= 0) {
         mLayout->FreezeTask();
     }
 }

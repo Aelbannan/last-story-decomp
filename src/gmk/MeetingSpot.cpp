@@ -52,7 +52,7 @@ void MeetingSpot::Slot8() {
     if (mPoint->mIntParams[3] == 1 || mPoint->mIntParams[3] == 4) {
         mRotation.y = atn::NormalizeAngle((float)M_PI + mRotation.y);
     }
-    mUnk10C = GameTask::instance_->mUnk10D8->FindMovePoint(mPosition, 0, 0, 0, -1.0f, 1);
+    mUnk10C = GameTask::instance_->mScene->FindMovePoint(mPosition, 0, 0, 0, -1.0f, 1);
     SetState(0);
 }
 
@@ -261,7 +261,7 @@ CharaTask* MeetingSpot::fn_803FD0A0(CharaTask* exclude) {
         if (npc->mAIData.mPointMove.mNow <= 0) {
             continue;
         }
-        if (GameTask::instance_->mUnk10D8->GetNextPoint(npc->mAIData.mPointMove.mNow, mUnk10C) <= 0) {
+        if (GameTask::instance_->mScene->GetNextPoint(npc->mAIData.mPointMove.mNow, mUnk10C) <= 0) {
             continue;
         }
         float distSq = (npc->mPosition - mPosition).GetSquareLength();

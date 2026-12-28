@@ -50,7 +50,7 @@ bool SavePoint::Query() {
 }
 
 void SavePoint::Slot8() {
-    if (Config::instance_->mUnk198 != 0) {
+    if (Config::instance_->mNoSave != 0) {
         return;
     }
     Slot9();
@@ -63,7 +63,7 @@ void SavePoint::Slot8() {
 }
 
 void SavePoint::LoopExecute() {
-    if (Config::instance_->mUnk198 != 0) {
+    if (Config::instance_->mNoSave != 0) {
         return;
     }
     int prev33C = mUnk33C;
@@ -72,7 +72,7 @@ void SavePoint::LoopExecute() {
         mUnk33C = 0;
     }
     if (GameTask::instance_ != 0) {
-        if (GameTask::instance_->mUnk54E4 == 8) {
+        if (GameTask::instance_->mState == 8) {
             mUnk33C = 0;
         }
         if ((GameTask::instance_->mCamera.mCamera.mPosition - mPosition).GetSquareLength() >= 300.0f * 300.0f) {
@@ -96,7 +96,7 @@ void SavePoint::LoopExecute() {
     }
     if (mState >= 0 && mState <= 2) {
         if (GameTask::instance_ != 0 && mUnk32C != 0) {
-            if (GameTask::instance_->IsBattle() || GameTask::instance_->mUnk5694 != 0) {
+            if (GameTask::instance_->IsBattle() || GameTask::instance_->mIsDungeonFinished != 0) {
                 if (Slot22()) {
                     ScriptParam param(0);
                     ScriptTrigger(&param);
@@ -157,7 +157,7 @@ void SavePoint::Draw() {
     if (Config::instance_->mDrawMap == 0) {
         return;
     }
-    if (Config::instance_->mUnk198 != 0) {
+    if (Config::instance_->mNoSave != 0) {
         return;
     }
     mModel.DrawRegister();
@@ -198,14 +198,14 @@ void SavePoint::Slot7() {}
 inline void SavePoint::PlayEffect(const atn::EfpFile& efp) {
     if (atn::EffectManager::instance_ != 0) {
         atn::eff::nbEffGroup(this, 0);
-        atn::EffectManager::instance_->mDirector.mUnk6C = 1;
+        atn::EffectManager::instance_->mDirector.mKind = 1;
         atn::EffectManager::instance_->PlayEfp(efp, &mModel, 1.0f);
-        atn::EffectManager::instance_->mDirector.mUnk6C = 0;
+        atn::EffectManager::instance_->mDirector.mKind = 0;
     }
 }
 
 int SavePoint::ScriptTrigger(ScriptParam* param) {
-    if (Config::instance_->mUnk198 != 0) {
+    if (Config::instance_->mNoSave != 0) {
         return 0;
     }
     if (param == 0) {

@@ -132,7 +132,7 @@ GameScene::GameScene(atn::Task* parent, int map, int sub, int point)
         }
         char path[0x100];
         sprintf(path, "levels/%s.pk", mapName);
-        if (atn::FileExist(path) && (Config::instance_->mUnk5B8 == 0 || map == 1)) {
+        if (atn::FileExist(path) && (Config::instance_->mLoadDiscFiles == 0 || map == 1)) {
             mUnk994.Load(path, map != 1, 1, 1);
         }
         for (unsigned int i = 0; i < 6; i++) {
@@ -238,7 +238,7 @@ GameScene::~GameScene() {
         EnvSeManager::instance_->fn_8035E858();
     }
     int release = 1;
-    if (IsQueriedTask() && mUnk144 != 0 && GameTask::instance_ != 0 && GameTask::instance_->mNextSceneInfo.mUnk2C != 0) {
+    if (IsQueriedTask() && mUnk144 != 0 && GameTask::instance_ != 0 && GameTask::instance_->mNextSceneInfo.mStep != 0) {
         const db::MapIDTable* next = db::GetMapIdTableFromId(GameTask::instance_->mNextSceneInfo.mMapType,
                                                          GameTask::instance_->mNextSceneInfo.mMapId,
                                                          GameTask::instance_->mNextSceneInfo.mMapSubId);
@@ -251,7 +251,7 @@ GameScene::~GameScene() {
     }
     atn::SE::fn_800C31EC();
     if (SongManager::instance_ != 0) {
-        if (GameTask::instance_->mNextSceneInfo.mUnk2C == 0 ||
+        if (GameTask::instance_->mNextSceneInfo.mStep == 0 ||
             !SongManager::IsSongScene(GameTask::instance_->mNextSceneInfo.mMapType,
                                       GameTask::instance_->mNextSceneInfo.mMapId,
                                       GameTask::instance_->mNextSceneInfo.mMapSubId)) {
@@ -388,7 +388,7 @@ inline int IsNeededByScript(GameEventScript* script, const gs::NpcSetPoint& poin
 // descriptive.
 inline int CheckBits(int bits) {
     if (bits != 0 && GameTask::instance_ != 0) {
-        if (GameTask::instance_->mUnk5694 == 0) {
+        if (GameTask::instance_->mIsDungeonFinished == 0) {
             return bits & 1;
         }
         return (bits >> 1) & 1;
@@ -414,7 +414,7 @@ CharaTask* GameScene::fn_803C0634(int index) {
         chara->mUnk1428 = 1;
         chara->mScriptID = mNpcSetPointList[index].mId;
         chara->mAIData.mUnkE0_8000 = 1;
-        if (Config::instance_->mUnk07C != 0) {
+        if (Config::instance_->mEnableMindows != 0) {
             chara->SetMindows(NpcManager::instance_->GetFolder());
         }
         if (mNpcSetPointList[index].mUnk28 > 0) {
@@ -494,7 +494,7 @@ CharaTask* GameScene::fn_803C0C2C(int index) {
         if (BattleTask::instance_ != 0) {
             BattleTask::instance_->fn_801027A4(chara);
         }
-        if (Config::instance_->mUnk07C != 0) {
+        if (Config::instance_->mEnableMindows != 0) {
             chara->SetMindows(EnemyManager::instance_->GetFolder());
         }
         if (mEnemySetPointList[index].mUnk28 > 0) {
@@ -548,7 +548,7 @@ void GameScene::fn_803C0F48(int pointId) {
         player->fn_801546F4(0, player->mPosition, 60.0f);
     }
     if (GameTask::instance_ != 0) {
-        GameTask::instance_->mUnk5664 = 1;
+        GameTask::instance_->mUpdateCamera = 1;
         GameTask::instance_->fn_80376194(GameTask::instance_->fn_803761BC() && GameTask::instance_->IsBattle());
     }
     fn_803CAABC();
@@ -709,7 +709,7 @@ void GameScene::fn_803C1E3C() {
     if (player == 0) {
         return;
     }
-    if (GameTask::instance_ != 0 && GameTask::instance_->mUnk54E4 == 8) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->mState == 8) {
         return;
     }
     for (unsigned int i = 0; i < mBgmBoxList.size(); i++) {
@@ -1903,7 +1903,7 @@ void GameScene::fn_803CA604() {
     // The flag 0x392 has the sub ids of the last eight maps, four bits for each.
     int isNew = 0;
     if (GameTask::instance_ != 0) {
-        if (GameTask::instance_->mUnk5694 != 0) {
+        if (GameTask::instance_->mIsDungeonFinished != 0) {
             isNew = 1;
             int flag = GameTask::instance_->GetGlobalFlag(0x392);
             int subId = mMap->GetMapSubId();
@@ -2396,7 +2396,7 @@ const GameMessage* GameScene::GetMessage(int id) {
     if (id < 10000) {
         return mUnk11C.GetMessage(id);
     }
-    return GameTask::instance_->mUnk54F4.GetMessage(id);
+    return GameTask::instance_->mSystemMessages.GetMessage(id);
 }
 
 gs::ConstrainModel* GameScene::fn_803CC6D0(int id) {

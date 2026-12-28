@@ -180,19 +180,19 @@ Loader* Loader::SetTask(Task* parent) {
 
 Loader::Loader(Task* parent)
     : Task(parent),
-      mUnk3ED8(0),
-      mUnk3EDC(0),
+      mDiscFirst(0),
+      mCoreReleased(0),
       mLoadingTask(0),
-      mUnk3EE4(0),
-      mUnk3EE8(60),
-      mUnk3EEC(0),
-      mUnk3EF0(0),
+      mLoadingScreenTime(0),
+      mLoadingSpeedUpWait(60),
+      mBatteryTested(0),
+      mBatteryLow(0),
       mUnk3EF4(1),
       mUnk3EF8(1),
       mUnk3EFC("/"),
-      mUnk3F08("/test"),
-      mUnk4008(0),
-      mUnk400C(1) {
+      mTestDirectory("/test"),
+      mUseTestDirectory(0),
+      mAddTypeDirectory(1) {
     fn_8046CBB0();
 }
 
@@ -279,12 +279,12 @@ void Loader::Draw() {
         if (mUnk3EF4 == 0) {
             fn_8046EED8();
         }
-        if (mUnk3EE4 > 0) {
+        if (mLoadingScreenTime > 0) {
             mLoadingTask->SetTimerStep(1.0f);
-            if (--mUnk3EE8 < 0 && Pad::instance_ != 0 && Pad::instance_->On(Pad::PORT_0, Pad::KEY_4)) {
+            if (--mLoadingSpeedUpWait < 0 && Pad::instance_ != 0 && Pad::instance_->On(Pad::PORT_0, Pad::KEY_4)) {
                 mLoadingTask->SetTimerStep(3.0f);
             }
-            mUnk3EE4--;
+            mLoadingScreenTime--;
             if (mLoadingTask->IsFreezeTask() &&
                 (NandManager::instance_ == 0 || !NandManager::instance_->fn_800A4460())) {
                 mLoadingTask->MeltTask();
@@ -304,16 +304,16 @@ void Loader::Draw() {
             if (timer < 3.0f || 80.0f <= timer) {
                 mLoadingTask->FreezeTask();
                 mLoadingTask->SetTimer(0.0f);
-                mUnk3EE8 = 60;
-                mUnk3EEC = 0;
-                mUnk3EF0 = 0;
+                mLoadingSpeedUpWait = 60;
+                mBatteryTested = 0;
+                mBatteryLow = 0;
             }
             mLoadingTask->GetVars().SetVariableFloat("batteryMsg", 0.0f);
         }
     }
 
-    while (mUnk3EDC != 0) {
-        mUnk3EDC = 0;
+    while (mCoreReleased != 0) {
+        mCoreReleased = 0;
         fn_8046E410();
     }
 
@@ -389,29 +389,29 @@ void Loader::SetNowLoading(int showBattery) {
         mLoadingTask->GetVars().SetVariablePos("dotpos", 35.0f + width, 0);
     }
     if (showBattery) {
-        if (mUnk3EEC == 0) {
-            mUnk3EF0 = 0;
+        if (mBatteryTested == 0) {
+            mBatteryLow = 0;
             if (Pad::instance_ != 0 && Pad::instance_->fn_800A5B38() <= 1) {
                 mLoadingTask->GetVars().SetVariableFloat("batteryMsg", 1.0f);
-                mUnk3EF0 = 1;
+                mBatteryLow = 1;
             }
-            mUnk3EEC = 1;
-            mUnk3EE8 = 60;
+            mBatteryTested = 1;
+            mLoadingSpeedUpWait = 60;
         } else {
-            mLoadingTask->GetVars().SetVariableFloat("batteryMsg", mUnk3EF0 != 0 ? 1.0f : 0.0f);
+            mLoadingTask->GetVars().SetVariableFloat("batteryMsg", mBatteryLow != 0 ? 1.0f : 0.0f);
         }
     }
     if (mUnk3EF4 != 0) {
-        mUnk3EE4 = 10;
+        mLoadingScreenTime = 10;
     }
 }
 
 void Loader::fn_8046EED8() {
-    mUnk3EE4 = 0;
+    mLoadingScreenTime = 0;
     mLoadingTask->FreezeTask();
     mLoadingTask->SetTimer(0.0f);
-    mUnk3EEC = 0;
-    mUnk3EF0 = 0;
+    mBatteryTested = 0;
+    mBatteryLow = 0;
 }
 
 PackFile* Loader::LoadPreloadPack(const char* name, const char* headerName, int wait) {

@@ -164,9 +164,9 @@ void TutorialTask::fn_805BA938() {
         atn::D2ARect rect = mPages[mPage].mLayout->GetRect("tt_mv");
         float depth = rect.mField10;
         mPages[mPage].mVideo->mPosition = atn::Vector2(rect.mField00, rect.mField04);
-        mPages[mPage].mVideo->mUnk10 = depth;
-        mPages[mPage].mVideo->mUnk04 = 1;
-        mPages[mPage].mVideo->mUnk0C = 1;
+        mPages[mPage].mVideo->mDepth = depth;
+        mPages[mPage].mVideo->mLayout = 1;
+        mPages[mPage].mVideo->mLoop = 1;
         rect.mField00 -= 256.0f;
         rect.mField04 -= 112.0f;
         rect.mField10 -= 0.0001f;
@@ -475,7 +475,7 @@ static inline float NormalizeAngle(float angle) {
 // 0x805BC1C4
 void TutorialTask::fn_805BC1C4() {
     if (GameTask::instance_ != 0 && mChara != 0) {
-        GameScene* scene = GameTask::instance_->mUnk10D8;
+        GameScene* scene = GameTask::instance_->mScene;
         int no = scene->FindMovePoint(mPosition, mChara->GetColliMask(), 0, 0, -1.0f, 1);
         atn::Vector3 position = scene->GetMovePointByNo(no)->mPosition;
         atn::Vector3 rotation = mRotation;
@@ -608,7 +608,7 @@ void TutorialPopup::LoopExecute() {
         if (atn::Keyboard::instance_ != 0 && atn::Keyboard::instance_->Press(atn::Keyboard::PORT_0, 0xF1B1)) {
             mTimer = page.mFrame;
         }
-        if (atn::Pad::instance_ != 0 && Config::instance_->mUnk48C.Press(0x2B)) {
+        if (atn::Pad::instance_ != 0 && Config::instance_->mKeyInput.Press(0x2B)) {
             mTimer = page.mFrame;
         }
         if (mTimer >= page.mFrame || IsWaiting()) {

@@ -7,6 +7,7 @@
 namespace atn {
 
 // sizeof 0xB0 (0x8006A5DC). SetTask is in LastWorld_tools.rso.
+// Member names without a source in their comment are descriptive.
 class FadeCapture : public FadeCommon {
 public:
     // With isOwnBuffer the texture gets a buffer of its own in the size of the screen, else the one for all screen copies.
@@ -18,10 +19,10 @@ public:
     static FadeCapture* SetTask(Task* parent, int duration, unsigned int colorStart, unsigned int colorEnd,
                                 int isOwnBuffer);  // 0x8006A5A8
     void fn_8006A900();                                        // 0x8006A900: captures the screen
-    void SetUnk78(int value) { mUnk78 = value; }               // inlined in 0x8051F7D4, name descriptive
+    void SetUnk78(int value) { mLayer = value; }               // inlined in 0x8051F7D4, name descriptive
 
     // Public: GameTask sets it (0x8036E430).
-    int mUnk78;           // +0x78, 0xE
+    int mLayer;           // +0x78, 0xE
     Texture mMember7C;    // +0x7C
     int mUnkAC;           // +0xAC, 0
 };

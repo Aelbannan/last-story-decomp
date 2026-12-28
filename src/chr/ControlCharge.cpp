@@ -84,8 +84,8 @@ ControlCharge::ControlCharge(CharaTask* owner, int a, const atn::Vector3* b, int
         }
         mUnk38 = 0;
     }
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, 0x173, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     atn::ColliEntry entry;
@@ -94,7 +94,7 @@ ControlCharge::ControlCharge(CharaTask* owner, int a, const atn::Vector3* b, int
     start.y += 5.0f;
     end.y -= 60.0f;
     if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0) != 0) {
-        mUnk14 = entry.mUnk04;
+        mUnk14 = entry.mContact;
     }
     if (a != 0) {
         mUnk2C = mUnk40->mCastTime;
@@ -294,16 +294,16 @@ void fn_801A4E08(CharaTask* owner, const atn::Vector3& start, atn::Vector3& goal
     while (isRetry) {
         isRetry = false;
         if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, from, to, mask, 0, 0) != 0) {
-            if (GameTask::instance_->mUnk10D8->fn_803CC1A4(entry.mUnk04, direction, 6.0f, 0.25881904f) != 0) {
-                from = entry.mUnk04 + direction * 0.1f;
+            if (GameTask::instance_->mScene->fn_803CC1A4(entry.mContact, direction, 6.0f, 0.25881904f) != 0) {
+                from = entry.mContact + direction * 0.1f;
                 isRetry = (from - to).GetSquareLength() > 1.0f;
-            } else if (entry.mUnk28.Dot(atn::Vector3(0.0f, 1.0f, 0.0f)) > 0.70710677f) {
+            } else if (entry.mNormal.Dot(atn::Vector3(0.0f, 1.0f, 0.0f)) > 0.70710677f) {
                 from.y += 3.0f;
                 to.y += 3.0f;
                 isRetry = count < 2;
                 count++;
             } else {
-                atn::Vector3 way(entry.mUnk04 - from);
+                atn::Vector3 way(entry.mContact - from);
                 goal = start + direction * (way.GetLength() - owner->mColliSphere.mRadius);
                 break;
             }
@@ -325,7 +325,7 @@ void fn_801A4E08(CharaTask* owner, const atn::Vector3& start, atn::Vector3& goal
         to.y += 10.0f;
         if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, from, to, mask, 0, 0) != 0) {
             isHit = true;
-            atn::Vector3 way(entry.mUnk04 - from);
+            atn::Vector3 way(entry.mContact - from);
             float distance = way.GetLength();
             if (distance < length) {
                 length = distance - owner->mColliSphere.mRadius;
@@ -360,8 +360,8 @@ void fn_801A4E08(CharaTask* owner, const atn::Vector3& start, atn::Vector3& goal
         from.y += 10.0f;
         to.y -= depth;
         if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, from, to, mask, 0, 0) != 0) {
-            if (ground < entry.mUnk04.y) {
-                ground = entry.mUnk04.y;
+            if (ground < entry.mContact.y) {
+                ground = entry.mContact.y;
             }
             isHit = true;
         }
@@ -374,7 +374,7 @@ void fn_801A4E08(CharaTask* owner, const atn::Vector3& start, atn::Vector3& goal
             from.y += 3.0f;
             to.y += 3.0f;
             if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, from, to, mask, 0, 0) != 0 &&
-                entry.mUnk28.Dot(atn::Vector3(0.0f, 1.0f, 0.0f)) > 0.9659258f) {
+                entry.mNormal.Dot(atn::Vector3(0.0f, 1.0f, 0.0f)) > 0.9659258f) {
                 goal.y = height;
             }
         }
@@ -396,7 +396,7 @@ void fn_801A4E08(CharaTask* owner, const atn::Vector3& start, atn::Vector3& goal
             to.y -= 100.0f;
             unsigned int mask = owner->GetColliMask() | 0x80000000;
             if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, from, to, mask, 0, 0) != 0) {
-                goal.y = entry.mUnk04.y;
+                goal.y = entry.mContact.y;
             }
         }
     }
@@ -413,8 +413,8 @@ ControlChargeAttack::ControlChargeAttack(CharaTask* owner, const atn::Vector3& p
     : ControlChargeAttackBase(owner, position, 20.0f, a) {
     mOwner->SetCtrlModeSub(0xE);
     atn::Model& model = *mOwner->GetModel();
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, 0x15D, 0.0f, 0, 0, 0.1f, 1);
     if (lbl_8087F610 == 0) {
         mUnk14.y += 9.0f * MIN(1.0f, (mUnk08 - mUnk14).GetLengthXZ() / 20.0f);
@@ -461,8 +461,8 @@ ControlHighJumpAttack::ControlHighJumpAttack(CharaTask* owner, const atn::Vector
     : ControlChargeAttackBase(owner, position, height > 20.0f ? 50.0f : 20.0f, 0), mUnk2C(height) {
     mOwner->SetCtrlModeSub(0xE);
     atn::Model& model = *mOwner->GetModel();
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, 0x1D2, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 0.5f);
     model.SetMotionFrame(0, 12.0f);
@@ -478,7 +478,7 @@ ControlHighJumpAttack::ControlHighJumpAttack(CharaTask* owner, const atn::Vector
             atn::ColliEntry entry;
             unsigned int mask = mOwner->GetColliMask() | 0x80000000;
             if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, mask, 0, 0) != 0) {
-                mUnk08 = entry.mUnk04;
+                mUnk08 = entry.mContact;
             }
             if (GetSquareLengthXZ(mUnk08 - mUnk14) < 0.00001f) {
                 mUnk08 += mOwner->GetFront() * 0.01f;
@@ -565,8 +565,8 @@ ControlQuarkSeirenAttack::ControlQuarkSeirenAttack(CharaTask* owner, const atn::
     : ControlChargeAttackBase(owner, position, 77.0f, 0), mUnk2C(height) {
     mOwner->SetCtrlModeSub(0xE);
     atn::Model& model = *mOwner->GetModel();
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, 0x179, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     model.SetMotionFrame(0, 0.0f);
@@ -582,7 +582,7 @@ ControlQuarkSeirenAttack::ControlQuarkSeirenAttack(CharaTask* owner, const atn::
             atn::ColliEntry entry;
             unsigned int mask = mOwner->GetColliMask() | 0x80000000;
             if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, mask, 0, 0) != 0) {
-                mUnk08 = entry.mUnk04;
+                mUnk08 = entry.mContact;
             }
             if (GetSquareLengthXZ(mUnk08 - mUnk14) < 0.00001f) {
                 mUnk08 += mOwner->GetFront() * 0.01f;
@@ -668,8 +668,8 @@ ControlZanTackle::ControlZanTackle(CharaTask* owner) : ControlBase(owner) {
     if (mOwner->GetHide() != 0) {
         mOwner->fn_801539E0();
     }
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, 0x14A, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     mUnk0C = mOwner->mTurnRate;

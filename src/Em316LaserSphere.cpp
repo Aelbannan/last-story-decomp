@@ -116,7 +116,7 @@ bool Em316LaserSphere::Query() {
         for (int i = 0; i < 3; i++) {
             mAfterimageModels[i].fn_80094D88(3, 0, 0, 0, 0);
             atn::ModelBase& model = mAfterimageModels[i];
-            model.mUnk008.mColor = atn::Color(1.0f, 1.0f, 1.0f, atn::Lerp(1.0f, 0.0f, (i + 1) / 4.0f));
+            model.mPose.mColor = atn::Color(1.0f, 1.0f, 1.0f, atn::Lerp(1.0f, 0.0f, (i + 1) / 4.0f));
             mAfterimageModels[i].mAttributes |= 0x10;
         }
         return true;
@@ -584,7 +584,7 @@ void Em316LaserSphere::fn_8031958C() {
         atn::Vector3 start(mPosition);
         atn::Vector3 target = start + mLaserDirection * 1000.0f;
         if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, target, 0x80000004, 0, 0)) {
-            end = entry.mUnk04;
+            end = entry.mContact;
         } else {
             end = target;
         }

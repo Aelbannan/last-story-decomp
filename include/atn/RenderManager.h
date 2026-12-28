@@ -89,6 +89,7 @@ struct RenderKey {
 
 // Lights, layers and queues of the renderer, sizeof 0x54968 (allocated at 0x800BC798). Also the argument of
 // IRender::Render and VFunc04.
+// Member names without a source in their comment are descriptive.
 class RenderManager {
 public:
     // Function that is called at one point of a frame. The name is descriptive. main sets functions of the type
@@ -125,8 +126,8 @@ public:
     // argument is not used; main (0x8047AB98) gives an empty string.
     void fn_800BD9C0(int nodeSize, const std::string& arg1);
 
-    void fn_80479EA0(FrameCallback::Function function, void* arg) { mUnk8B0 = FrameCallback(function, arg); }  // 0x80479EA0
-    void fn_8047A158(FrameCallback::Function function, void* arg) { mUnk8C8 = FrameCallback(function, arg); }  // 0x8047A158
+    void fn_80479EA0(FrameCallback::Function function, void* arg) { mFrameBeginCallback = FrameCallback(function, arg); }  // 0x80479EA0
+    void fn_8047A158(FrameCallback::Function function, void* arg) { mLayersEndCallback = FrameCallback(function, arg); }  // 0x8047A158
 
     void fn_800BDB40(Scene* scene);  // 0x800BDB40: sets mScene, null for the main scene
     // Queues an object for the given layer; the float is its sort depth.
@@ -165,7 +166,7 @@ public:
 
     // Also out of line at 0x80116BD4, inlined at 0x80301B58; the name is descriptive.
     void SetCamera(const Camera& camera) { mCamera = camera; }
-    void SetUnk318(const Camera& camera) { mUnk318 = camera; }  // inlined in 0x800B79E4; the name is descriptive
+    void SetUnk318(const Camera& camera) { mShadowCamera = camera; }  // inlined in 0x800B79E4; the name is descriptive
     const Camera& GetCamera() const { return mCamera; }                 // 0x800F7258, name descriptive
     IRenderLayer* GetLayer(int index) const { return mLayers[index]; }  // 0x804ABEEC, name descriptive
     Texture& fn_804ABF44() { return mFrameBuffer; }                          // 0x804ABF44
@@ -176,8 +177,8 @@ public:
     Light* fn_804848C4() const;  // 0x804848C4: first light of mScene; the body is in Event/Manager.cpp
 
     // Inlined in 0x80234CD8, where both read instance_; the names are descriptive.
-    int GetUnk954() const { return mUnk954; }
-    void SetUnk954(int value) { mUnk954 = value; }
+    int GetUnk954() const { return mQueueEnabled; }
+    void SetUnk954(int value) { mQueueEnabled = value; }
 
     // Inlined twice in 0x8009D58C, the name is descriptive.
     void AddElement(const RenderElement& element) {
@@ -188,7 +189,7 @@ public:
 
     // Inlined in 0x8009D58C, the name is descriptive.
     bool IsFull() const { return mElements.full() ? true : false; }
-    bool HasQueue() const { return mUnk954 && !IsFull(); }
+    bool HasQueue() const { return mQueueEnabled && !IsFull(); }
 
     static RenderManager* Order() { return instance_; }  // name in LastWorld_tools.rso, assigned by elimination
     Scene* fn_804923AC() { return mScene; }  // 0x804923AC, weak in MapPartsArea.cpp
@@ -223,11 +224,11 @@ public:
     Scene* mScene;                 // +0x2FC: scene used when the model has none
     SceneCallback mSceneCallback;  // +0x300
     void* mUnk314;                 // +0x314: second argument for mSceneCallback
-    Camera mUnk318;                // +0x318: LayerShadow copies its second camera here
+    Camera mShadowCamera;          // +0x318: LayerShadow copies its second camera here
     GXTexObj mDepthRamp;           // +0x50C: depth to brightness (0x800BC618)
     unsigned short* mDepthRampBuffer;  // +0x52C
-    GXTexObj mUnk530;              // +0x530: ramp of 256 x 1 pixels (0x800BC468)
-    unsigned char* mUnk550;        // +0x550: pixels of mUnk530 if it is set, 0 otherwise
+    GXTexObj mRampTexObj;          // +0x530: ramp of 256 x 1 pixels (0x800BC468)
+    unsigned char* mUnk550;        // +0x550: pixels of mRampTexObj if it is set, 0 otherwise
     int mUnk554;                   // +0x554: mUnk558 is used, 1 while the camp menu is open
     Camera mUnk558;                // +0x558
     Texture mFrameBuffer;          // +0x74C: name from its string, "FrameBuffer"
@@ -239,16 +240,16 @@ public:
     Matrix3x4 mTextureMatrices[5];
     int mIsFogSet;                 // +0x890
     RenderConfig::Fog mFog;        // +0x894: fog that is set
-    FrameCallback mUnk8B0;         // +0x8B0: called when a frame begins
-    FrameCallback mUnk8C8;         // +0x8C8: called after the last layer
-    FrameCallback mUnk8E0;         // +0x8E0: called before the frame is shown
-    FrameCallback mUnk8F8;         // +0x8F8: called after that
+    FrameCallback mFrameBeginCallback;  // +0x8B0: called when a frame begins
+    FrameCallback mLayersEndCallback;  // +0x8C8: called after the last layer
+    FrameCallback mBeforeShowCallback;  // +0x8E0: called before the frame is shown
+    FrameCallback mAfterShowCallback;  // +0x8F8: called after that
     static_vector<ResolveTexture, 8> mResolveTextures;  // +0x910
-    int mUnk954;                               // +0x954: cleared after the 3D and the depth layer
+    int mQueueEnabled;                         // +0x954: cleared after the 3D and the depth layer
     static_vector<RenderKey, 4096> mKeys;          // +0x00958
     static_vector<RenderElement, 4096> mElements;  // +0x0895C
-    int mUnk54960;                                 // +0x54960: enables layer 4, the reflection
-    int mUnk54964;                                 // +0x54964: selects the point of the camera for 0x800C1424, set while the player hides (0x8036A158)
+    int mReflectionEnabled;                        // +0x54960: enables layer 4, the reflection
+    int mUseCameraPosition;                        // +0x54964: selects the point of the camera for 0x800C1424, set while the player hides (0x8036A158)
 };
 
 // Textures of the Wii are stored in blocks. These change the order of the pixels in place: from lines to blocks and

@@ -325,8 +325,8 @@ void Em002_01BlackSkelton::fn_80248854(PlayerTask* chara, GimmickCommon* gimmick
     Update();
     gmk::ScriptParam param(3);
     mCoffin->ScriptTrigger(&param);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotion(0, 43, 1.0f, 0, 0, 0.1f, 1);
     mModel.SetMotionSpeed(0, 1.0f);
     atn::EffectManager::instance_->PlayEfp(mUc023Efp, &mModel, 1.0f);
@@ -349,8 +349,8 @@ void Em002_01BlackSkelton::fn_80248A4C(int damaged) {
             mDraggedPlayers.push_back(mDragTargetPlayer);
         }
     }
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotion(0, 46, 0.0f, 0, 0, 0.1f, 1);
     mModel.SetMotionSpeed(0, 1.0f);
     gmk::ScriptParam param(2);

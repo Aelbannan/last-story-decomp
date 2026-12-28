@@ -160,7 +160,7 @@ bool GameVoice::Query() {
 void GameVoice::LoopExecute() {
     for (BattleVoice* voice = mBattleVoices.begin(); voice != mBattleVoices.end();) {
         if (voice->mFrame >= voice->mDelay) {
-            if (GameTask::instance_ != 0 && GameTask::instance_->mUnk54E4 == 0 && Event::Manager::s_Instance != 0 &&
+            if (GameTask::instance_ != 0 && GameTask::instance_->mState == 0 && Event::Manager::s_Instance != 0 &&
                 Event::Manager::s_Instance->mSequence == 0) {
                 voice->mChara->fn_80179F98(voice->mVoice);
                 fn_803EA09C(voice->mChara, voice->mName, voice->mUnk18, voice->mUnk1C, 0, voice->mVolume);
@@ -393,11 +393,11 @@ void GameVoice::PlayBattleVoice(CharaTask* chara, int voice, int arg2, float arg
     if (GameTask::instance_ != 0 && !GameTask::instance_->fn_803761CC()) {
         return;
     }
-    if ((GameTask::instance_ != 0 && GameTask::instance_->mUnk54E4 == 8) ||
+    if ((GameTask::instance_ != 0 && GameTask::instance_->mState == 8) ||
         (Event::Manager::s_Instance != 0 && Event::Manager::s_Instance->mSequence != 0)) {
         return;
     }
-    if (GameTask::instance_ != 0 && GameTask::instance_->GetNextSceneInfo().mUnk2C != 0) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->GetNextSceneInfo().mStep != 0) {
         return;
     }
     if (!IsTextNearer(arg4)) {
@@ -453,7 +453,7 @@ void GameVoice::PlayBattleVoice(CharaTask* chara, int voice, int arg2, float arg
 
 void GameVoice::fn_803EAA7C(CharaTask* chara, int voice, float arg2) {
     atn::SoundHandle handle;
-    if (GameTask::instance_ != 0 && GameTask::instance_->GetNextSceneInfo().mUnk2C != 0) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->GetNextSceneInfo().mStep != 0) {
         return;
     }
     if (!IsTextNearer(arg2)) {

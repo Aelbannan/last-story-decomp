@@ -290,7 +290,7 @@ void NewCampTask::LoopExecute() {
         }
     }
 
-    if (Config::instance_->mUnk48C.Press(0x10) && mCurrentParts->VFunc12() && !mCosEditProtector->fn_801D0BAC() &&
+    if (Config::instance_->mKeyInput.Press(0x10) && mCurrentParts->VFunc12() && !mCosEditProtector->fn_801D0BAC() &&
         !mPartsTop->fn_805294E8() && mPartsMapSelect->mMapSelectState != NewCampPartsMapSelect::STATE_LEAVE && mPartsStatus->mTutorialTask == 0 &&
         mPartsHint->mTutorialTask == 0) {
         fn_80530178();
@@ -430,7 +430,7 @@ void NewCampTask::fn_8052C10C(const OpenOption& option) {
 void NewCampTask::fn_8052C9C8() {
     if (mIsClosing == 0) {
         if (GameTask::instance_ != 0) {
-            GameTask::instance_->mUnk563C = 18;
+            GameTask::instance_->mFadeCaptureType = 18;
         }
         mIsClosing = 1;
         PlaySystemSe(32);

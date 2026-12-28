@@ -194,7 +194,7 @@ float fn_8001AD80(const CharaTask* a, const CharaTask* b) {
 
 float fn_8001ADE8(int point, const CharaTask* chara) {
     float distance = 0.0f;
-    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mUnk10D8 : 0;
+    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mScene : 0;
     const gs::WarpPoint* warpPoint = scene != 0 ? scene->FindPoint(point) : 0;
     if (warpPoint != 0 && chara != 0) {
         distance = (chara->mPosition - warpPoint->mPosition).GetLength();
@@ -337,7 +337,7 @@ void PlayScriptMotion(const char* name, const CharaTask* chara) {
 }
 
 int fn_8001B5B4(const atn::Vector3* position, int b) {
-    return GameTask::instance_->mUnk10D8->FindMovePoint(*position, 0, b, 0, -1.0f, 1);
+    return GameTask::instance_->mScene->FindMovePoint(*position, 0, b, 0, -1.0f, 1);
 }
 
 int fn_8001B5DC(const CharaTask* chara) {

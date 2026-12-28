@@ -233,8 +233,8 @@ private:
     // Inlined in 0x805A7820, descriptive.
     int GetUnkA7C() const { return mUnkA7C; }
     // Conditions that end the selection of an area with the different settings of the controller.
-    bool IsAreaReleased() const { return !mUnk15D8.mUnk14 && !Config::instance_->mUnk48C.On(9); }
-    bool IsAreaPressed() const { return mUnk15D8.mUnk14 && Config::instance_->mUnk48C.Press(0); }
+    bool IsAreaReleased() const { return !mUnk15D8.mUnk14 && !Config::instance_->mKeyInput.On(9); }
+    bool IsAreaPressed() const { return mUnk15D8.mUnk14 && Config::instance_->mKeyInput.Press(0); }
     bool IsAreaMoved() const { return mUnk1598 != 0 || mUnk15D8.mUnk14; }
     void CancelCommand(BattleCharaTask* chara);
 

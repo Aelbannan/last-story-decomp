@@ -18,6 +18,7 @@ namespace atn {
 
 // Model with motions, sizeof 0x3D0 (allocated in Event::ModelData::Load and at 0x803C3894).
 // Vtable 0x80778888, constructor 0x80096E94, destructor 0x800971D4.
+// Member names without a source in their comment are descriptive.
 class Model : public ModelBase {
 public:
     typedef boost::function<void(MotionBuffer*, int)> MotionCallback;
@@ -42,7 +43,7 @@ public:
         bool mLoop;           // +0x18
         bool mUnk19;          // +0x19: last argument of 0x80097C08; not set by the constructor
         float mBlendMax;      // +0x1C
-        float mUnk20;         // +0x20: 1
+        float mWeight;        // +0x20: 1
         Motion* mPrevMotion;  // +0x24
         float mPrevFrame;     // +0x28
         float mPrevBlend;     // +0x2C: saved by 0x80097C08
@@ -94,7 +95,7 @@ public:
     }
     float GetMotionEndFrame(int set) const;           // 0x80097D7C
 
-    void fn_8031F2A4(MotionCallback callback) { mUnk35C = callback; }  // weak at 0x8031F2A4, name unknown
+    void fn_8031F2A4(MotionCallback callback) { mMotionCallback = callback; }  // weak at 0x8031F2A4, name unknown
     void SetUnk370(const MotionCallback& callback) { mUnk370 = callback; } // inlined in 0x8011D424
 
     int GetMotionNo(int set) const { return mMotionSets[set].mMotionNo; }  // 0x80139F2C
@@ -110,10 +111,10 @@ public:
         }
         return GetMotionFrame(set) >= GetMotionEndFrame(set) - GetMotionSpeed(set);
     }
-    void SetUnk34C(int a) { mUnk34C = a; }                                 // 0x80139F24, the name is unknown
-    int GetUnk34C() const { return mUnk34C; }                              // 0x8013C3DC, the name is unknown
-    float GetUnk20(int set) const { return mMotionSets[set].mUnk20; }      // 0x8013C3E4, the name is unknown
-    void SetUnk20(int set, float a) { mMotionSets[set].mUnk20 = a; }       // 0x8013C554, the name is unknown
+    void SetUnk34C(int a) { mActiveSetNum = a; }                           // 0x80139F24, the name is unknown
+    int GetUnk34C() const { return mActiveSetNum; }                        // 0x8013C3DC, the name is unknown
+    float GetUnk20(int set) const { return mMotionSets[set].mWeight; }     // 0x8013C3E4, the name is unknown
+    void SetUnk20(int set, float a) { mMotionSets[set].mWeight = a; }      // 0x8013C554, the name is unknown
     float GetMotionSpeed(int set) const { return mMotionSets[set].mSpeed; }
     void SetMotionSpeed(int set, float motionSpeed) { mMotionSets[set].mSpeed = motionSpeed; }  // 0x80139F3C
     void SetMotionBlend(int set, float blend) { mMotionSets[set].mBlend = blend; }              // 0x80339F5C
@@ -122,22 +123,22 @@ public:
     SimpleArray<MotionBuffer> mMotionBuffers;         // +0x21C
     SimpleArray<Motion> mMotions;                     // +0x224
     MotionSet mMotionSets[6];                         // +0x22C
-    int mUnk34C;                                      // +0x34C: 1, number of leading sets that are updated
-    float GetUnk350() const { return mUnk350; }       // inlined in 0x80140588
-    float mUnk350;                                    // +0x350: 1, multiplies the frame step (0x80098698)
+    int mActiveSetNum;                                // +0x34C: 1, number of leading sets that are updated
+    float GetUnk350() const { return mMotionSpeed; }  // inlined in 0x80140588
+    float mMotionSpeed;                               // +0x350: 1, multiplies the frame step (0x80098698)
     SimpleArray<MotionDBHandle> mMotionDBHandles;     // +0x354
-    MotionCallback mUnk35C;                           // +0x35C: called by 0x80097E80
+    MotionCallback mMotionCallback;                   // +0x35C: called by 0x80097E80
     MotionCallback mUnk370;                           // +0x370: called by 0x800991D0
     // Inlined in 0x80557F88; the name is descriptive.
     const static_vector<PBoneInterface*, 8>& GetPBones() const { return mPBones; }
     static_vector<PBoneInterface*, 8> mPBones;        // +0x384
     Vector3 mPBoneForceDir;                           // +0x3A8: normalised (0x80097750)
-    float mUnk3B4;                                    // +0x3B4: second argument of 0x80097750
-    float mUnk3B8;                                    // +0x3B8: third argument of 0x80097750
-    int mUnk3BC;                                      // +0x3BC: fourth argument of 0x80097750
+    float mPBoneForceMax;                             // +0x3B4: second argument of 0x80097750
+    float mPBoneForceMin;                             // +0x3B8: third argument of 0x80097750
+    int mPBoneForceTime;                              // +0x3BC: fourth argument of 0x80097750
     int mHipsNodeNo;                                  // +0x3C0: -1 if none (0x80099E9C)
     float mHipsOffset;                                // +0x3C4
-    static_string<8, char> mUnk3C8;                   // +0x3C8: third argument of 0x80099E9C
+    static_string<8, char> mHipsMotionName;           // +0x3C8: third argument of 0x80099E9C
 };
 
 // Blends two poses, the second one with the given weight.

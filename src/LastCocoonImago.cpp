@@ -112,8 +112,8 @@ inline void LastCocoonImago::EndAction() {
 }
 
 inline void LastCocoonImago::SetMotion(int motionNo, int loop, int force, float blendSpeed) {
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, motionNo, 0.0f, loop, force, blendSpeed, 1);
 }
@@ -227,7 +227,7 @@ inline void LastCocoonImago::ControlAction15() {
     atn::Vector3 target = mGimmick28120->GetPosition();
     mPosition = atn::Lerp(mPosition, target, 0.1f);
     mPosition.y = y;
-    mVelocity.y += -98.1f / (Config::instance_->mUnk030 * Config::instance_->mUnk030);
+    mVelocity.y += -98.1f / (Config::instance_->mFrameRate * Config::instance_->mFrameRate);
     mPosition.y += mVelocity.y;
     if (mPosition.y < -20.0f) {
         mPosition.y = -20.0f;
@@ -525,9 +525,9 @@ atn::Vector3 LastCocoonImago::GetTargetPosition(int a) const {
 }
 
 bool LastCocoonImago::HasWeakPoint(wchar_t* name) const {
-    if (BattleTask::instance_ != 0 && BattleTask::instance_->mUnk3E2E8 != &mGimmickSphere && mParam != 0 &&
+    if (BattleTask::instance_ != 0 && BattleTask::instance_->mReticleColli != &mGimmickSphere && mParam != 0 &&
         mParam->mWeakPointMessageId > 0 && GameTask::instance_ != 0) {
-        const GameMessage* entry = GameTask::instance_->mUnk54F4.GetMessage(mParam->mWeakPointMessageId);
+        const GameMessage* entry = GameTask::instance_->mSystemMessages.GetMessage(mParam->mWeakPointMessageId);
         if (entry != 0) {
             wcscpy(name, entry->mText);
             return true;
@@ -615,7 +615,7 @@ void LastCocoonImago::fn_8045ABB4(const atn::Vector3& rotation, float power, flo
     if (mActionMode != 7 && mActionMode != 8) {
         ControlMotion();
     }
-    move.y += 2.0f * (time * (-98.1f / (Config::instance_->mUnk030 * Config::instance_->mUnk030)));
+    move.y += 2.0f * (time * (-98.1f / (Config::instance_->mFrameRate * Config::instance_->mFrameRate)));
     move.x += mPushVelocity.x * MIN(1.0f, time);
     move.z += mPushVelocity.z * MIN(1.0f, time);
     move.y += mPushVelocity.y;
@@ -795,8 +795,8 @@ void LastCocoonImago::fn_8045BFFC() {
 inline void LastCocoonImago::Appear(const atn::Vector3& a, const atn::Vector3& b) {
     ResetAction(6);
     SetControlMode(3);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 2, 1.0f, 0, 1, 0.025f, 1);
     mModel.SetMotionFrame(0, 0.0f);
@@ -1043,7 +1043,7 @@ void LastCocoonImago::fn_8045DF34() {
                     help.mReactionIndex = 1;
                     GameUI::instance_->mButtonRHelp = help;
                 }
-                if (Config::instance_->mUnk48C.Press(0) != 0) {
+                if (Config::instance_->mKeyInput.Press(0) != 0) {
                     player->SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlThrustForCocoon(player, this, 0x5BC));
                     fn_8045ECC4();
                     if (GameUI::instance_ != 0) {
@@ -1126,8 +1126,8 @@ void LastCocoonImago::fn_8045EB60() {
     fn_8016DA4C();
     mActionMode = 2;
     SetControlMode(3);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotion(0, isDown ? 0x31 : 0x37, 0.0f, 0, 0, 0.025f, 1);
     mModel.SetMotionSpeed(0, 0.5f);
     if (isDown) {
@@ -1150,8 +1150,8 @@ void LastCocoonImago::fn_8045ECC4() {
     fn_8016DA4C();
     mActionMode = 12;
     SetControlMode(3);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x31, 0.0f, 0, 0, 0.1f, 1);
     mVelocity = atn::constant::VEC3_ZERO;
@@ -1196,7 +1196,7 @@ void LastCocoonImago::fn_8045EDEC(int index) {
             isLockOn = true;
             atn::Vector3 screen(center.x, center.y, screen0.z);
             GameUI::instance_->fn_803E3050(target.mCenter, screen, size, distance);
-            int button = Config::instance_->mUnk0B0 != 0 ? Config::instance_->mUnk48C.On(0x24) : 1;
+            int button = Config::instance_->mUnk0B0 != 0 ? Config::instance_->mKeyInput.On(0x24) : 1;
             if (button != 0 && mMarkAimed == 0 && index < 3) {
                 GameTask::instance_->SetLocalFlag(sDamageSphereNodes[index].mFlag, 1);
                 mMarkAimed = 1;

@@ -495,8 +495,8 @@ void Em302KrakenMp::vfunc63() {
             break;
         case 9:
             if (mModel.GetMotionNo(0) == 0x145) {
-                mModel.mUnk34C = 1;
-                mModel.mMotionSets[0].mUnk20 = 1.0f;
+                mModel.mActiveSetNum = 1;
+                mModel.mMotionSets[0].mWeight = 1.0f;
                 mModel.SetMotionSpeed(0, 1.0f);
                 mModel.SetMotion(0, 0x146, 0.0f, 1, 0, 0.1f, 1);
             } else if (mActionTimer < 20) {
@@ -773,8 +773,8 @@ void Em302KrakenMp::fn_802E0EC8() {
         }
     } else if (mActionTimer > 45) {
         StopCharge();
-        mModel.mUnk34C = 1;
-        mModel.mMotionSets[0].mUnk20 = 1.0f;
+        mModel.mActiveSetNum = 1;
+        mModel.mMotionSets[0].mWeight = 1.0f;
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotion(0, 0x14D, 0.0f, 0, 0, 0.1f, 1);
     }
@@ -798,8 +798,8 @@ void Em302KrakenMp::fn_802E10D8(int type) {
     mAppearType = type;
     PlayModelEfp();
     mHidden = 0;
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     switch (mAppearType) {
     case 0:
@@ -822,8 +822,8 @@ void Em302KrakenMp::fn_802E1290() {
     ResetAction();
     mActionMode = 7;
     SetControlMode(3);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, -2.0f);
     mModel.SetMotion(0, 0x2D, 0.0f, 0, 0, 0.1f, 1);
     mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0));
@@ -840,8 +840,8 @@ void Em302KrakenMp::fn_802E1414() {
     ResetAction();
     mActionMode = 9;
     SetControlMode(3);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x145, 0.0f, 0, 0, 0.1f, 1);
     mChargeSound = atn::SE::Play("SE_EM302_011", mColliSphere.mCenter, 1.0f, 0, -1);
@@ -861,8 +861,8 @@ void Em302KrakenMp::fn_802E1624() {
     ResetAction();
     mActionMode = 10;
     SetControlMode(3);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x147, 0.0f, 0, 0, 0.1f, 1);
     atn::SE::Play("SE_EM302_012", mColliSphere.mCenter, 1.0f, 0, -1);
@@ -884,8 +884,8 @@ void Em302KrakenMp::fn_802E177C() {
     SetControlMode(6);
     mCtrlModeSub = 23;
     mModel.ClearMotion(0, 0.0f);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, -0.5f);
     mModel.SetMotion(0, 0x2E, 0.0f, 0, 0, 0.1f, 1);
     mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0));

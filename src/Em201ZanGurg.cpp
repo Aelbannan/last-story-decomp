@@ -20,8 +20,8 @@
 #include "gs/NpcSetPoint.h"
 
 inline void Em201ZanGurg::StartMotion(int motionNo, int loop) {
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, motionNo, 0.0f, loop, 0, 0.1f, 1);
 }
@@ -291,8 +291,8 @@ void Em201ZanGurg::fn_80263CF0() {
 void Em201ZanGurg::fn_80264024() {
     if (mCtrlMode < 6 || mCtrlMode > 7) {
         if (mCtrlMode == 3) {
-            mModel.mUnk34C = 1;
-            mModel.mMotionSets[0].mUnk20 = 1.0f;
+            mModel.mActiveSetNum = 1;
+            mModel.mMotionSets[0].mWeight = 1.0f;
             mModel.SetMotionSpeed(0, 1.0f);
             if (mAIType == 0) {
                 mModel.SetMotion(0, 335, 0.0f, 1, 0, 0.1f, 1);

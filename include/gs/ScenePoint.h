@@ -129,7 +129,7 @@ struct EventBox : public BaseLocation {
     int mUnk38;                     // +0x38, attribute of the collision box
     int mUnk3C;                     // +0x3C, attribute id of the collision box
     int mUnk40;                     // +0x40, the front of the box is a door (0x803CA604); the player must look at it
-    // +0x44, 0 or the cases in which the pages count: bit 1 while GameTask::mUnk5694 is not 0, bit 0 else (0x80396298)
+    // +0x44, 0 or the cases in which the pages count: bit 1 while GameTask::mIsDungeonFinished is not 0, bit 0 else (0x80396298)
     int mPageMode;
 };
 

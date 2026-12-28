@@ -48,8 +48,8 @@ inline void Em305Vampire::StartDoor(const atn::Vector3& position, const DoorRout
     mActionMode = 8;
     SetControlMode(6);
     mCtrlModeSub = 4;
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
     mMoveStart = mPosition;
@@ -132,7 +132,7 @@ bool Em305Vampire::Query() {
         !mSk021aEfp.IsLoading() && !mSk025Efp.IsLoading() && !mSc00301cEfp.IsLoading() &&
         !mParamFile.IsLoading() && !IsLoading()) {
         fn_802EC38C();
-        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
+        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mScene != 0) {
             atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
             do {
                 const char* cell = csv.GetNextCell();
@@ -140,7 +140,7 @@ bool Em305Vampire::Query() {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
-                        const gs::WarpPoint* point = GameTask::instance_->mUnk10D8->FindPoint(id);
+                        const gs::WarpPoint* point = GameTask::instance_->mScene->FindPoint(id);
                         if (point != 0) {
                             mWeakenRoute.push_back(point);
                         }
@@ -281,10 +281,10 @@ void Em305Vampire::LoopExecute() {
 
 void Em305Vampire::Draw() {
     if (mWeakenType != 0) {
-        mModel.mUnk008.mColor = mWeakenColor;
+        mModel.mPose.mColor = mWeakenColor;
         mModel.SetNodeVisible("op_02_cloud", 0);
     } else {
-        mModel.mUnk008.mColor = atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
+        mModel.mPose.mColor = atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
         mModel.SetNodeVisible("op_02_cloud", 1);
     }
     DrawRegister();
@@ -378,9 +378,9 @@ void Em305Vampire::fn_802EA490() {
         mPointMove.Update();
         atn::Vector3 direction;
         direction = mPointMove.mUnk58;
-        if (GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0 && mPointMove.mNow > 0 &&
+        if (GameTask::instance_ != 0 && GameTask::instance_->mScene != 0 && mPointMove.mNow > 0 &&
             mPointMove.mNext > 0) {
-            const GameScene* scene = GameTask::instance_->mUnk10D8;
+            const GameScene* scene = GameTask::instance_->mScene;
             int pointA = scene->GetMovePointByNo(mPointMove.mNow)->mId;
             int pointB = scene->GetMovePointByNo(mPointMove.mNext)->mId;
             const DoorRoute* route = FindDoorRoute(pointA, pointB);
@@ -475,8 +475,8 @@ void Em305Vampire::fn_802EAC70() {
 void Em305Vampire::fn_802EAF68() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            mModel.mUnk34C = 1;
-            mModel.mMotionSets[0].mUnk20 = 1.0f;
+            mModel.mActiveSetNum = 1;
+            mModel.mMotionSets[0].mWeight = 1.0f;
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x140, 0.0f, 1, 0, 0.1f, 1);
             mActionState = 1;
@@ -495,8 +495,8 @@ void Em305Vampire::fn_802EAF68() {
             isHit = true;
         }
         if (isHit) {
-            mModel.mUnk34C = 1;
-            mModel.mMotionSets[0].mUnk20 = 1.0f;
+            mModel.mActiveSetNum = 1;
+            mModel.mMotionSets[0].mWeight = 1.0f;
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x141, 0.0f, 0, 0, 0.1f, 1);
             mActionState = 2;
@@ -526,8 +526,8 @@ void Em305Vampire::fn_802EB1F4() {
                     break;
                 }
             }
-            mModel.mUnk34C = 1;
-            mModel.mMotionSets[0].mUnk20 = 1.0f;
+            mModel.mActiveSetNum = 1;
+            mModel.mMotionSets[0].mWeight = 1.0f;
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x142, 0.0f, 0, 0, 0.1f, 1);
         } else {
@@ -642,8 +642,8 @@ void Em305Vampire::fn_802EBB14() {
     mActionMode = 6;
     SetControlMode(6);
     mCtrlModeSub = 4;
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x145, 0.0f, 0, 1, 0.1f, 1);
 }
@@ -656,8 +656,8 @@ void Em305Vampire::fn_802EBBA8() {
         mActionMode = 7;
         SetControlMode(6);
         mCtrlModeSub = 4;
-        mModel.mUnk34C = 1;
-        mModel.mMotionSets[0].mUnk20 = 1.0f;
+        mModel.mActiveSetNum = 1;
+        mModel.mMotionSets[0].mWeight = 1.0f;
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotion(0, 0x13F, 0.0f, 0, 0, 0.1f, 1);
         mTackleMove = mTarget->GetPosition() - mPosition;
@@ -677,8 +677,8 @@ void Em305Vampire::fn_802EBF40() {
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
     mActionMode = 13;
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 0.2f);
     mModel.SetMotion(0, 0x14D, 0.0f, 0, 0, 0.1f, 1);
     atn::EffectManager::instance_->GroupClear(this, 100, 1);
@@ -697,8 +697,8 @@ void Em305Vampire::fn_802EC098() {
     mXxxSpeed = 0.0f;
     mXxxState = 0;
     mXxxTime = 0;
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x66, 0.0f, 0, 0, 0.1f, 1);
     PlayModelEfp();
@@ -711,8 +711,8 @@ void Em305Vampire::fn_802EC160() {
     mHitId = BattleTask::instance_->GetHitId();
     mActionMode = 15;
     SetControlMode(3);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 0.0f);
     mModel.SetMotion(0, 2, 0.0f, 1, 1, 0.1f, 1);
     atn::eff::nbEffGroup(this, 100);
@@ -729,8 +729,8 @@ void Em305Vampire::fn_802EC280() {
     fn_8015495C(0, 1, 1, 1);
     fn_8016DA4C();
     mActionMode = 2;
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x2E, 0.0f, 0, 0, 0.1f, 1);
     atn::EffectManager::instance_->GroupClear(this, 100, 1);

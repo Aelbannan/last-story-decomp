@@ -960,7 +960,7 @@ void NewCampPartsMapSelect::fn_8052009C() {
     Unk3ED4* place = FindPlace(mSelectedPlaceId);
     mCampTask->fn_80530178();
     mCampTask->fn_8052CA70();
-    GameTask::instance_->mUnk563C = 18;
+    GameTask::instance_->mFadeCaptureType = 18;
     if (GameTask::instance_->GetCurrentMap()->mType == 1 && place->mMapType == 1) {
         GameTask::instance_->fn_8036FB4C(place->mPointNo);
     } else {
@@ -969,8 +969,8 @@ void NewCampPartsMapSelect::fn_8052009C() {
             GameTask::instance_->fn_803743AC();
         }
         GameTask::instance_->fn_8036F268(place->mMapType, place->mMapNo, place->mMapSubNo, place->mPointNo, 1, 0, 18, 1);
-        if (GameTask::instance_->mUnk10D8 != 0) {
-            GameTask::instance_->mUnk10D8->FreezeTask();
+        if (GameTask::instance_->mScene != 0) {
+            GameTask::instance_->mScene->FreezeTask();
         }
     }
 }
@@ -1103,7 +1103,7 @@ void NewCampPartsMapSelect::fn_80520B08() {
             int value = state->mState;
             Unk19D0* param = FindParam(id);
             if (value == 2 && GameTask::instance_ != 0) {
-                if (GameTask::instance_->IsBattle() || GameTask::instance_->mUnk54E4 == 3 ||
+                if (GameTask::instance_->IsBattle() || GameTask::instance_->mState == 3 ||
                     GameTask::instance_->GetGlobalFlag(916) || GameTask::instance_->GetGlobalFlag(98)) {
                     value = 1;
                 }
@@ -1371,7 +1371,7 @@ void NewCampPartsMapSelect::fn_80521A04(int board) {
             Unk19D0* param = FindParam(AREA_MAP_ID + i);
             if (param != 0 && param->mPart != 0) {
                 atn::EffectManager::instance_->mDirector.mUnk70 = 1;
-                atn::EffectManager::instance_->mDirector.mUnk6C = 6;
+                atn::EffectManager::instance_->mDirector.mKind = 6;
                 atn::eff::nbEffGroup(this, 1);
                 atn::Vector3 rotation = mEffectRot[i];
                 atn::Vector3 position = param->mPart->GetInstance()->mMtx.GetTranslation();
@@ -1382,7 +1382,7 @@ void NewCampPartsMapSelect::fn_80521A04(int board) {
                     rotation = atn::Vector3(0.0f, (float)M_PI, 0.0f);
                     atn::EffectManager::instance_->PlayEfp(mUnk47E8, position, rotation, 1.0f);
                 }
-                atn::EffectManager::instance_->mDirector.mUnk6C = 0;
+                atn::EffectManager::instance_->mDirector.mKind = 0;
                 atn::EffectManager::instance_->mDirector.mUnk70 = 0;
             }
         }

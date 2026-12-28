@@ -19,11 +19,11 @@ ModelInstance::ModelInstance(ModelInstanceEntry* entry)
     mLodNo = 0;
     mScene = 0;
     mAttributes = 0;
-    mUnk70 = 1.0f;
-    mUnk74.x = 0.0f;
-    mUnk74.y = 0.0f;
+    mLightMapScale = 1.0f;
+    mLightMapOffset.x = 0.0f;
+    mLightMapOffset.y = 0.0f;
     mLightMap = 0;
-    mUnk80 = 0;
+    mNodeMtx = 0;
     if (lbl_8087EF40 == 0) {
         lbl_8087EF40 = new (MEMORY_TAG_6, "", "", 0) Matrix3x4[256];
     }
@@ -51,7 +51,7 @@ void ModelInstance::fn_8009E6EC(int arg) {
     {
         ModelInstanceEntry* entry = mEntry;
         if (entry->mModel.IsReflected() && entry->mModel.TestAttribute(ModelBase::ATTRIBUTE_400)) {
-            reflected.mCenter = sphere.mCenter * entry->mModel.GetScene()->mUnk124;
+            reflected.mCenter = sphere.mCenter * entry->mModel.GetScene()->mReflectMatrix;
             reflected.mRadius = sphere.mRadius;
             if (RenderManager::instance_->mCamera.mFrustum.IsInside(reflected)) {
                 mFlag.mBit5 = 1;
@@ -99,7 +99,7 @@ void ModelInstance::fn_8009E6EC(int arg) {
     }
 
     if (mEntry->mModel.TestAttribute(ModelBase::ATTRIBUTE_40000)) {
-        RenderManager::instance_->mUnk54960 = 1;
+        RenderManager::instance_->mReflectionEnabled = 1;
     }
 
     if (mFlag.mBit6 != 0) {
@@ -113,7 +113,7 @@ void ModelInstance::fn_8009EB20() {
         float distance = (mSphere.mCenter - camera.mPosition).GetLength() - mSphere.mRadius;
         distance = MAX(0.0f, distance);
         for (mLodNo = mEntry->mModel.mLodNum - 1; mLodNo != 0; mLodNo--) {
-            float lodDistance = mEntry->mModel.mLod[mLodNo].mUnk0C;
+            float lodDistance = mEntry->mModel.mLod[mLodNo].mDistance;
             if (fabsf(lodDistance) < FLT_EPSILON) {
                 lodDistance = RenderConfig::instance_->mLodDistance[mLodNo - 1];
             }
@@ -127,12 +127,12 @@ void ModelInstance::fn_8009EB20() {
 inline void ModelInstance::BeginRender(ModelBase* pModel) {
     if (pModel->mLoadStep == 8) {
         pModel->SetAttribute(mAttributes);
-        pModel->mUnk008.mMtx = mMtx;
+        pModel->mPose.mMtx = mMtx;
         pModel->mSwapParamPack = ModelBase::SwapParamPack(&fn_8009F444, &fn_8009F448, this, pModel);
         int lodNo = mLodNo;
-        pModel->mUnk008.mLodNo = lodNo;
+        pModel->mPose.mLodNo = lodNo;
         if (lodNo >= pModel->mLodNum) {
-            pModel->mUnk008.mLodNo = pModel->mLodNum - 1;
+            pModel->mPose.mLodNo = pModel->mLodNum - 1;
         }
         if (pModel == &mEntry->mModel) {
             PushScene(*pModel);
@@ -206,8 +206,8 @@ void ModelInstance::fn_8009F444(ModelInstance* pInstance, ModelBase* pModel) {
 
 // Inlined in 0x8009F448 (register use), like 0x8009F444 calls 0x8009F4AC. The name is descriptive.
 inline void ModelInstance::RestoreNodeMatrices(ModelBase* pModel) {
-    Matrix3x4* nodeMtx = pModel->mUnk008.mNodeMtx.GetData();
-    for (int i = 0; i < pModel->mUnk008.mNodeMtx.size(); i++) {
+    Matrix3x4* nodeMtx = pModel->mPose.mNodeMtx.GetData();
+    for (int i = 0; i < pModel->mPose.mNodeMtx.size(); i++) {
         nodeMtx[i] = lbl_8087EF40[i];
     }
 }
@@ -220,17 +220,17 @@ void ModelInstance::fn_8009F4AC(ModelBase* pModel) {
     Matrix3x4 mtx = mMtx;
     if ((mAttributes & ModelBase::ATTRIBUTE_400) == ModelBase::ATTRIBUTE_400 &&
         RenderManager::instance_->mKind == 4) {
-        mtx = RenderManager::instance_->mScene->mUnk124 * mtx;
+        mtx = RenderManager::instance_->mScene->mReflectMatrix * mtx;
     }
-    Matrix3x4* nodeMtx = &pModel->mUnk008.mNodeMtx[0];
-    for (int i = 0; i < pModel->mUnk008.mNodeMtx.size(); i++) {
+    Matrix3x4* nodeMtx = &pModel->mPose.mNodeMtx[0];
+    for (int i = 0; i < pModel->mPose.mNodeMtx.size(); i++) {
         lbl_8087EF40[i] = nodeMtx[i];
-        nodeMtx[i] = mUnk80 != 0 ? mUnk80[i] : mtx * nodeMtx[i];
+        nodeMtx[i] = mNodeMtx != 0 ? mNodeMtx[i] : mtx * nodeMtx[i];
     }
     pModel->fn_80091684(RenderManager::instance_->mCamera.mViewMtx,
-                        pModel->mLod[pModel->mUnk008.mLodNo].mUnk10.GetData());
+                        pModel->mLod[pModel->mPose.mLodNo].mNodeRemap.GetData());
     if (pModel == &mEntry->mModel && mLightMap != 0) {
-        pModel->fn_800954DC(mLightMap, mUnk74, mUnk70);
+        pModel->fn_800954DC(mLightMap, mLightMapOffset, mLightMapScale);
     }
 }
 

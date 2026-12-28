@@ -381,7 +381,7 @@ Material::Material(Shader* shader)
     : mNameCrc(0), mShaderCrc(0), mShader(shader), mTextures(0), mAnimations(0),
       mMatColor(ToGXColor(Color(1.0f, 1.0f, 1.0f, 1.0f))), mAmbColor(ToGXColor(Color(1.0f, 1.0f, 1.0f, 1.0f))),
       mSpecColor(ToGXColor(Color(1.0f, 1.0f, 1.0f, 1.0f))), mSpecPower(0.0f), mBrightness(0),
-      mReflectivity(0), mUnk40(0), mSortPriority(0), mUnk48(0), mPass(0), mTextureNum(0), mAnimationNum(0),
+      mReflectivity(0), mUnk40(0), mSortPriority(0), mFlags(0), mPass(0), mTextureNum(0), mAnimationNum(0),
       mLighting(-1), mMode(0), mMatSrc(0), mSpecSrc(0), mAmbSrc(0), mUnk51(0) {
     for (int i = 0; i < 3; i++) {
         mRegColor[i].r = mMatColor.r;
@@ -651,7 +651,7 @@ const char* Material::fn_8007C46C(const char* file, const char* text, int size) 
                         p = FindToken(p, SEPARATORS, &length);
                         int mode = FindName(MODE_NAMES, p, length);
                         if (mode == 4 || mode == 7) {
-                            mUnk48 |= 2;
+                            mFlags |= 2;
                         }
                         if (mode == -1) {
                             char modeName[256];
@@ -677,7 +677,7 @@ const char* Material::fn_8007C46C(const char* file, const char* text, int size) 
                         p += length;
                         p = FindToken(p, SEPARATORS, &length);
                         if (std::string("Project") == std::string(p, length)) {
-                            mUnk48 |= 1;
+                            mFlags |= 1;
                         }
                         break;
                     case 21:
@@ -942,7 +942,7 @@ void Material::fn_80080584(const Material* other) {
     mReflectivity = other->mReflectivity;
     mChannel = other->mChannel;
     mState = other->mState;
-    mUnk48 = other->mUnk48;
+    mFlags = other->mFlags;
     mPass = other->mPass;
     mSortPriority = other->mSortPriority;
     if (mMode == 0) {

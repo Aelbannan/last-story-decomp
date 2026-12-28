@@ -37,11 +37,11 @@ public:
     OSCalendarTime mTime;        // +0x08
     GameSaveData::MapNo mMapNo;  // +0x30
     MemberList mMembers;         // +0x38
-    int mUnk70;                  // +0x70, GameTask::mUnk5744: time played in frames, 30 a second (0x8011A29C)
+    int mUnk70;                  // +0x70, GameTask::mPlayTime: time played in frames, 30 a second (0x8011A29C)
     int mSceneNo;                // +0x74, the act is this / 100000 (0x80119FD4)
     int mUnk78;                  // +0x78, global flag 283
     int mUnk7C;                  // +0x7C, global flag 285
-    int mUnk80;                  // +0x80, Config::mUnk194 was set
+    int mUnk80;                  // +0x80, Config::mIsDemo was set
     unsigned char mUnk84[0x30];  // +0x84, unknown
     unsigned int mCrc;           // +0xB4, checksum of everything before it
 };

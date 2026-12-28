@@ -49,7 +49,7 @@ bool Em202MothersSpider::Query() {
     }
     if (!IsLoading() && (mGimmick == 0 || mGimmick->IsQueriedTask()) && !mBd003Efp.IsLoading() &&
         !mUc007Efp.IsLoading() && !mSk002dEfp.IsLoading() && !mParamFile.IsLoading() && !loading) {
-        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
+        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mScene != 0) {
             atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
             do {
                 const char* cell = csv.GetNextCell();
@@ -430,8 +430,8 @@ void Em202MothersSpider::vfunc62() {
 void Em202MothersSpider::vfunc81() {
     ResetAction();
     mActionMode = 11;
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 328, 0.0f, 0, 0, 0.1f, 1);
     atn::Vector3 direction = mCaughtChara->mPosition - mPosition;
@@ -505,8 +505,8 @@ void Em202MothersSpider::vfunc94() {
     SetControlMode(3);
     mRotation = atn::Vector3(0.0f, mSpitOutPoint->mRotationY, 0.0f);
     mUnk19A0 = 0;
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 322, 0.0f, 0, 0, 0.1f, 1);
 }
@@ -541,8 +541,8 @@ void Em202MothersSpider::vfunc95() {
                 atn::eff::nbEffGroup(this, 100);
                 atn::EffectManager::instance_->PlayEfp(mSk002dEfp, &mModel, 1.0f);
                 mSoundHandle = atn::SE::Play("SE_EM202_008", mPosition, 1.0f, 0, -1);
-                mModel.mUnk34C = 1;
-                mModel.mMotionSets[0].mUnk20 = 1.0f;
+                mModel.mActiveSetNum = 1;
+                mModel.mMotionSets[0].mWeight = 1.0f;
                 mModel.SetMotionSpeed(0, 1.0f);
                 mModel.SetMotion(0, 323, 0.0f, 1, 0, 0.1f, 1);
             }
@@ -554,8 +554,8 @@ void Em202MothersSpider::vfunc95() {
                 mUnk19A0 = 0;
                 atn::EffectManager::instance_->GroupClear(this, 100, 1);
                 mSoundHandle.Stop(0, 0);
-                mModel.mUnk34C = 1;
-                mModel.mMotionSets[0].mUnk20 = 1.0f;
+                mModel.mActiveSetNum = 1;
+                mModel.mMotionSets[0].mWeight = 1.0f;
                 mModel.SetMotionSpeed(0, 1.0f);
                 mModel.SetMotion(0, 324, 0.0f, 0, 0, 0.1f, 1);
             }

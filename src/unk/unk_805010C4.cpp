@@ -34,7 +34,7 @@ namespace MP {
 
 void PlayerScore::fn_8050128C(int value) {
     if (lbl_8087F610 != 0 && lbl_8087F610->fn_803D7060() == 1 &&
-        (lbl_8087F610->mUnk50C == 3 || lbl_8087F610->mUnk50C == 4)) {
+        (lbl_8087F610->mPlayStep == 3 || lbl_8087F610->mPlayStep == 4)) {
         return;
     }
     mScore = value;

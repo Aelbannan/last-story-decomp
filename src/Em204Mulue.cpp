@@ -44,7 +44,7 @@ static inline void StartAttention(GameCamera& camera, CharaTask* chara, const at
     attention.mPrevEnable = attention.mEnable;
     attention.mEnable = true;
     attention.mPosition = position;
-    attention.mUnk24 = 0.0f;
+    attention.mAngleOfView = 0.0f;
     attention.mTime = immediate ? attention.mDuration : 0;
 }
 
@@ -57,8 +57,8 @@ inline void Em204Mulue::SetCapsuleEnable(int enable) {
 }
 
 inline void Em204Mulue::StartMotion(int motionNo, int loop, float speed) {
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, speed);
     mModel.SetMotion(0, motionNo, 0.0f, loop, 0, 0.1f, 1);
 }
@@ -244,7 +244,7 @@ bool Em204Mulue::Query() {
         mTailCapsule.SetOwner(this);
         fn_802A7970();
         mTacklePoint.clear();
-        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
+        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mScene != 0) {
             atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
             do {
                 const char* cell = csv.GetNextCell();
@@ -260,7 +260,7 @@ bool Em204Mulue::Query() {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
-                        const gs::WarpPoint* point = GameTask::instance_->mUnk10D8->FindPoint(id);
+                        const gs::WarpPoint* point = GameTask::instance_->mScene->FindPoint(id);
                         if (point != 0) {
                             mTacklePoint.push_back(point);
                         }
@@ -269,7 +269,7 @@ bool Em204Mulue::Query() {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
-                        const gs::WarpPoint* point = GameTask::instance_->mUnk10D8->FindPoint(id);
+                        const gs::WarpPoint* point = GameTask::instance_->mScene->FindPoint(id);
                         if (point != 0) {
                             mSpinPoint.push_back(point);
                         }
@@ -929,7 +929,7 @@ void Em204Mulue::fn_802A94C8() {
         atn::ColliEntry entry;
         if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0) &&
             (entry.mOwner->GetFlags() & 4) == 4) {
-            entry.mPosition += entry.mUnk28;
+            entry.mPosition += entry.mNormal;
             mCaughtPlayer->SetPosition(entry.mPosition);
         }
         mCaughtPlayer->fn_8015A46C(direction);
@@ -1290,8 +1290,8 @@ void Em204Mulue::fn_802AB97C() {
     atn::EffectManager::instance_->GroupClear(this, 102, 0);
     atn::eff::nbEffGroup(this, 103);
     atn::EffectManager::instance_->PlayEfp(mSc012Efp, &mModel, atn::Vector3(0.0f, -8.0f, 0.0f), atn::constant::VEC3_ZERO, 10.0f);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 53, 0.0f, 0, 0, 0.03f, 1);
     mActionState = 0;

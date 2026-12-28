@@ -44,12 +44,12 @@ void Layer3D::vfunc5() {
     device->SetRenderState(STATE_TYPE_9, 2);
     device->SetRenderState(STATE_TYPE_10, 1);
     device->ApplyRenderStates();
-    RenderManager::instance_->mUnk954 = mUnk14 & 1;
+    RenderManager::instance_->mQueueEnabled = mUnk14 & 1;
     mDeferred.clear();
 }
 
 void Layer3D::vfunc6() {
-    RenderManager::instance_->mUnk954 = 0;
+    RenderManager::instance_->mQueueEnabled = 0;
 }
 
 void Layer2D::vfunc3(RenderNode* list) {
@@ -100,7 +100,7 @@ void LayerZPrePass::vfunc5() {
 
 void LayerZPrePass::vfunc6() {
     lbl_8087EFB0 = 0;
-    RenderManager::instance_->mUnk954 = 0;
+    RenderManager::instance_->mQueueEnabled = 0;
 }
 
 void Layer2D3D::vfunc5() {

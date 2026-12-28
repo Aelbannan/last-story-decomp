@@ -93,7 +93,7 @@ void CrowdManager::LoopExecute() {
         mLimit = MIN(8, mLimit);
     }
 
-    if (GameTask::instance_->mUnk54E4 == 8) {
+    if (GameTask::instance_->mState == 8) {
         return;
     }
 

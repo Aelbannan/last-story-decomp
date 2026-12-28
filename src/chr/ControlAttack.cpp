@@ -176,8 +176,8 @@ float ControlAttackBase::VFunc22() const {
 ControlAttack::ControlAttack(CharaTask* owner, const atn::Vector3& direction) : ControlAttackBase(owner, direction) {
     mOwner->mCtrlModeSub = 4;
     atn::Model& model = mOwner->mModel;
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotionSpeed(0, VFunc22());
     int motion = mOwner->mBaseMotions[19];
     if (mOwner->GetHide() != 0) {
@@ -294,8 +294,8 @@ int ControlAttack::VFunc01() {
 ControlAttackNext::ControlAttackNext(CharaTask* owner, const atn::Vector3& direction) : ControlAttackBase(owner, direction) {
     mOwner->mCtrlModeSub = 5;
     atn::Model& model = mOwner->mModel;
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotionSpeed(0, VFunc22());
     int motion = mOwner->mBaseMotions[19];
     if (mOwner->GetHide() != 0) {
@@ -419,8 +419,8 @@ ControlAttackSetup::ControlAttackSetup(CharaTask* owner, int time) : ControlBase
     if ((mOwner->mStatus.mSkillFlags & 0x2000) == 0x2000) {
         speed *= BattleTask::instance_->fn_8010CA34();
     }
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotionSpeed(0, speed);
     model.SetMotion(0, 0x173, 0.0f, 0, 0, 0.1f, 1);
 }
@@ -440,8 +440,8 @@ ControlDashAttack::ControlDashAttack(CharaTask* owner, const atn::Vector3& targe
     : ControlAttackBase(owner, owner->GetFront()), mUnk1C(target) {
     mOwner->mCtrlModeSub = 6;
     atn::Model& model = mOwner->mModel;
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotionSpeed(0, 1.0f);
     model.SetMotion(0, mOwner->mBaseMotions[21], 0.0f, 0, 0, 0.1f, 1);
     mUnk28 = mOwner->GetPosition();
@@ -473,8 +473,8 @@ ControlJumpAttack::ControlJumpAttack(CharaTask* owner, const atn::Vector3& targe
     : ControlAttackBase(owner, owner->GetFront()), mUnk1C(target), mUnk34(move) {
     mOwner->mCtrlModeSub = 7;
     atn::Model& model = mOwner->mModel;
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotionSpeed(0, 1.0f);
     model.SetMotion(0, mOwner->mBaseMotions[23], 0.0f, 0, 0, 0.1f, 1);
     mUnk28 = mOwner->GetPosition();
@@ -525,8 +525,8 @@ ControlJumpAttack2::ControlJumpAttack2(CharaTask* owner, const atn::Vector3& tar
     : ControlAttackBase(owner, owner->GetFront()), mUnk1C(target), mUnk34(move) {
     mOwner->mCtrlModeSub = 7;
     atn::Model& model = mOwner->mModel;
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotionSpeed(0, 1.0f);
     model.SetMotion(0, 0x15C, 0.0f, 0, 0, 0.1f, 1);
     mUnk28 = mOwner->GetPosition();
@@ -584,8 +584,8 @@ ControlMultiAttack::ControlMultiAttack(CharaTask* owner, const atn::Vector3& dir
     : ControlAttackBase(owner, direction) {
     mOwner->mCtrlModeSub = 9;
     atn::Model& model = mOwner->mModel;
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, 0x161, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, VFunc22());
     model.SetMotionFrame(0, GetStartFrame());
@@ -616,8 +616,8 @@ ControlSideWallAttack::ControlSideWallAttack(CharaTask* owner, const atn::Vector
     : ControlAttackBase(owner, direction) {
     mOwner->mCtrlModeSub = 9;
     atn::Model& model = mOwner->mModel;
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, 0x164, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, VFunc22());
     model.SetMotionFrame(0, GetStartFrame());
@@ -640,8 +640,8 @@ ControlGuardCounter::ControlGuardCounter(CharaTask* owner, const atn::Vector3& d
     : ControlAttackBase(owner, owner->GetFront()), mUnk1C(0) {
     mOwner->mCtrlModeSub = 0xA;
     atn::Model& model = mOwner->mModel;
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, 0x1D2, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, VFunc22());
     mOwner->fn_801446F0();
@@ -687,8 +687,8 @@ ControlHitBackBullet::ControlHitBackBullet(CharaTask* owner, const atn::Vector3&
     : ControlAttackBase(owner, direction) {
     mOwner->mCtrlModeSub = 0x80;
     atn::Model& model = mOwner->mModel;
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, 0x1D2, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, VFunc22());
     model.SetMotionFrame(0, 5.0f);
@@ -745,8 +745,8 @@ ControlSwapAttack::ControlSwapAttack(CharaTask* owner, CharaTask* target)
     atn::Model& model = mOwner->mModel;
     model.SetMotion(0, 0x1D2, 0.0f, 0, 0, 0.1f, 1);
     SetHitTimes();
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, 0x62, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     mOwner->fn_801446F0();
@@ -819,8 +819,8 @@ ControlAttackLastOne::ControlAttackLastOne(CharaTask* owner, const atn::Vector3&
       mUnk34(target) {
     mOwner->mCtrlModeSub = 0x8D;
     atn::Model& model = mOwner->mModel;
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotionSpeed(0, 1.0f);
     switch (mUnk2C) {
         case 9:

@@ -51,23 +51,24 @@ struct ColliRay {
 };
 // Result of a collision query, sizeof 0x50. Layout from 0x8004ED34, which fills one; the
 // constructor is inlined in 0x80184188 and 0x80184548.
+// Member names without a source in their comment are descriptive.
 struct ColliEntry {
-    ColliEntry() : mTransform(0), mOwner(0), mUnk3C(0), mUnk40(0) {}
+    ColliEntry() : mTransform(0), mOwner(0), mFlags(0), mTriangle(0) {}
 
     // Inlined in 0x80140588 and 0x801426A4, the names are descriptive.
     bool IsAttribute(unsigned int attribute) const { return mTransform != 0 && mTransform->GetAttributeId() == attribute; }
     int GetAttribute() const { return mTransform != 0 ? mTransform->GetAttributeId() : -1; }
 
-    unsigned int mUnk00;         // +0x00, 0 to 3, part of the shape that was hit; compared without a sign (0x8004DC2C)
-    Vector3 mUnk04;              // +0x04
+    unsigned int mHitType;       // +0x00, 0 to 3, part of the shape that was hit; compared without a sign (0x8004DC2C)
+    Vector3 mContact;            // +0x04
     Vector3 mPosition;           // +0x10, hit position (0x80184188)
-    Vector3 mUnk1C;              // +0x1C
-    Vector3 mUnk28;              // +0x28
+    Vector3 mContactNormal;      // +0x1C
+    Vector3 mNormal;             // +0x28
     ColliTransform* mTransform;  // +0x34, its first word is the attribute id (0x80184864)
     ColliBase* mOwner;           // +0x38
-    unsigned int mUnk3C;         // +0x3C, bit flags (0x803084DC)
-    const ColliTriangle* mUnk40; // +0x40, the triangle of the hit in 0x80059660 and 0x8005AADC, else null
-    Vector3 mUnk44;              // +0x44
+    unsigned int mFlags;         // +0x3C, bit flags (0x803084DC)
+    const ColliTriangle* mTriangle;  // +0x40, the triangle of the hit in 0x80059660 and 0x8005AADC, else null
+    Vector3 mSurfacePoint;       // +0x44
 };
 // Position in the collision grid, sizeof 0x0C.
 struct ColliGridPos {
@@ -147,7 +148,7 @@ protected:
 // Every live collision object, sizeof 0x9038 (0x8004C9B4). Member and class names are descriptive, not recovered.
 class ColliList {
 public:
-    ColliList() : mUnk902C(-1.0f), mUnk9030(0), mUnk9034(1) {}  // inlined in 0x8004C9B4
+    ColliList() : mMaxHitHeight(-1.0f), mUseMaxHitHeight(0), mUnk9034(1) {}  // inlined in 0x8004C9B4
 
     static void fn_8004C9B4();      // 0x8004C9B4: creates the one object
     bool Add(ColliBase* colli);     // 0x8004CB70
@@ -188,8 +189,8 @@ private:
     static_vector<ColliBase*, 0x800> mActives;  // +0x2004, filled by 0x8004D124
     ColliEntry mEntries[0x100];                 // +0x4008, hits of the current query
     ColliVec mGrid;                             // +0x9008
-    float mUnk902C;                             // +0x902C, height limit of the hits of a line (0x8004F054)
-    int mUnk9030;                               // +0x9030, 0: no height limit
+    float mMaxHitHeight;                        // +0x902C, height limit of the hits of a line (0x8004F054)
+    int mUseMaxHitHeight;                       // +0x9030, 0: no height limit
     int mUnk9034;                               // +0x9034, 1 at first, 0 while a network game runs (0x80365C94)
 };
 

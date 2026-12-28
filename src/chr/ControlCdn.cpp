@@ -57,7 +57,7 @@ ControlCdnStone::ControlCdnStone(CharaTask* owner, int a)
 int ControlCdnStone::VFunc01() {
     atn::Model& model = mOwner->mModel;
     if (mOwner->mType == 0) {
-        if (Config::instance_->mUnk48C.fn_8012476C(0x22)) {
+        if (Config::instance_->mKeyInput.fn_8012476C(0x22)) {
             mUnk20 -= 14;
             if (mUnk14.y <= 0.0f) {
                 atn::Matrix3x4 matrix = atn::RotMatrix('y', (float)M_PI);
@@ -139,8 +139,8 @@ ControlCdnParalyzed::ControlCdnParalyzed(CharaTask* owner) : ControlBase(owner) 
         mOwner->SetCrouch(0);
     }
     atn::Model& model = mOwner->mModel;
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, 0x1DC, 0.0f, 1, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     BattleTask::instance_->fn_801076D0(&model, &model);
@@ -188,8 +188,8 @@ ControlCdnBetray::ControlCdnBetray(CharaTask* owner, int a, int b) : ControlBase
     atn::swprintf(buffer, lbl_8087F1E4->GetText(27), mOwner->GetIdTable()->mName);
     BattleTask::instance_->AddLogMessage(buffer);
     atn::Model& model = mOwner->mModel;
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, mUnk0C != 0 ? 0x72 : 0x40, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     if (mUnk0C != 0) {
@@ -262,8 +262,8 @@ ControlCdnSleep::ControlCdnSleep(CharaTask* owner) : ControlBase(owner), mUnk08(
         mOwner->SetCrouch(0);
     }
     atn::Model& model = mOwner->mModel;
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, 7, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     if (BattleTask::instance_ != 0) {
@@ -290,8 +290,8 @@ ControlCdnRestoreSleep::ControlCdnRestoreSleep(CharaTask* owner) : ControlBase(o
     mOwner->mCtrlModeSub = 0x6B;
     mOwner->mStatus.ClearCondition(0x10);
     atn::Model* model = mOwner->GetModel();
-    model->mUnk34C = 1;
-    model->mMotionSets[0].mUnk20 = 1.0f;
+    model->mActiveSetNum = 1;
+    model->mMotionSets[0].mWeight = 1.0f;
     model->SetMotion(0, 8, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
     if (BattleTask::Order() != 0) {
@@ -326,8 +326,8 @@ ControlCdnPiyo::ControlCdnPiyo(CharaTask* owner, const atn::Vector3& direction, 
         mOwner->SetCrouch(0);
     }
     atn::Model& model = mOwner->mModel;
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, b != 0 ? 0x1E1 : 0x35, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     mUnk14 = direction;
@@ -361,7 +361,7 @@ int ControlCdnPiyo::VFunc01() {
     mUnk0C -= atn::RenderConfig::instance_->GetFrameStep();
     atn::Model& model = mOwner->mModel;
     if (mOwner->mType == 0) {
-        if (Config::instance_->mUnk48C.fn_8012476C(0x22)) {
+        if (Config::instance_->mKeyInput.fn_8012476C(0x22)) {
             mUnk0C -= 14.0f * atn::RenderConfig::instance_->GetFrameStep();
         }
     }
@@ -374,8 +374,8 @@ int ControlCdnPiyo::VFunc01() {
         }
         if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
             mUnk08 = 1;
-            model.mUnk34C = 1;
-            model.mMotionSets[0].mUnk20 = 1.0f;
+            model.mActiveSetNum = 1;
+            model.mMotionSets[0].mWeight = 1.0f;
             model.SetMotion(0, 0x1E2, 0.0f, 1, 0, 0.1f, 1);
             model.SetMotionSpeed(0, 1.0f);
         }
@@ -398,8 +398,8 @@ ControlCdnRestorePiyo::ControlCdnRestorePiyo(CharaTask* owner) : ControlBase(own
     mOwner->mCtrlModeSub = 0x37;
     mOwner->mStatus.ClearCondition(0x4000);
     atn::Model& model = mOwner->mModel;
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, 0x1E3, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
 }
@@ -433,8 +433,8 @@ ControlCdnPsycho::ControlCdnPsycho(CharaTask* owner, int a)
         mOwner->SetCrouch(0);
     }
     atn::Model& model = mOwner->mModel;
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     mUnk08 = 1;
     model.SetMotion(0, 0x1E4, 0.0f, 1, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
@@ -448,7 +448,7 @@ int ControlCdnPsycho::VFunc01() {
     int result = 0;
     mUnk0C -= atn::RenderConfig::instance_->GetFrameStep();
     if (mOwner->mType == 0) {
-        if (Config::instance_->mUnk48C.fn_8012476C(0x22)) {
+        if (Config::instance_->mKeyInput.fn_8012476C(0x22)) {
             mUnk0C -= 9.0f * atn::RenderConfig::instance_->GetFrameStep();
         }
     }
@@ -456,8 +456,8 @@ int ControlCdnPsycho::VFunc01() {
     case 0:
         if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
             mUnk08 = 1;
-            model.mUnk34C = 1;
-            model.mMotionSets[0].mUnk20 = 1.0f;
+            model.mActiveSetNum = 1;
+            model.mMotionSets[0].mWeight = 1.0f;
             model.SetMotion(0, 0x1E2, 0.0f, 1, 0, 0.1f, 1);
             model.SetMotionSpeed(0, 1.0f);
         }

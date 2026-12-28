@@ -43,7 +43,7 @@ void HealPoint::Slot8() {
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
     }
-    mColli.SetMatrix(mModel.mUnk008.mMtx);
+    mColli.SetMatrix(mModel.mPose.mMtx);
     mColli.SetFlags(1);
     mUnk560 = 0;
     ScriptParam param(2);
@@ -69,7 +69,7 @@ void HealPoint::LoopExecute() {
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
     }
-    mColli.SetMatrix(mModel.mUnk008.mMtx);
+    mColli.SetMatrix(mModel.mPose.mMtx);
 }
 
 void HealPoint::Draw() {

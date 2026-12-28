@@ -558,9 +558,9 @@ void Em309Ghoul::fn_802FF6C4() {
         int index = hate->GetCharaIndex(player);
         if (index >= 0) {
             if (mUnk1524 >= mUnk16F8) {
-                hate->mUnk128[index] = player == leader ? 1.0f : 0.0f;
+                hate->mHateRate[index] = player == leader ? 1.0f : 0.0f;
             } else {
-                hate->mUnk128[index] = 1.0f;
+                hate->mHateRate[index] = 1.0f;
             }
         }
     }
@@ -956,7 +956,7 @@ void Em309Ghoul::vfunc57() {
 
     // Camera of the scene, relative to the model.
     const atn::XSCameraAnimation* anim = mCameraFiles[mUnk1684].GetXsca()->GetInstance(0);
-    atn::Camera camera(GameTask::Order()->mCamera.mUnk1F4);
+    atn::Camera camera(GameTask::Order()->mCamera.mDrawCamera);
     atn::Matrix3x4 matrix;
     atn::Vector3 position;
     atn::Vector3 target;
@@ -964,7 +964,7 @@ void Em309Ghoul::vfunc57() {
                                 atn::XSCameraAnimation::ANIM_ELEMENT_POSITION_Z, mCameraFrame);
     anim->GetKeyAnimVectorValue(target, atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_X, atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_Y,
                                 atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_Z, mCameraFrame);
-    matrix = mModel.mUnk008.mMtx;
+    matrix = mModel.mPose.mMtx;
     if (mUnk1684) {
         matrix.RotateY((float)M_PI);
     }
@@ -972,7 +972,7 @@ void Em309Ghoul::vfunc57() {
     target.Transform(matrix);
     atn::ColliEntry entry;
     if (lbl_8087EE98->FindSegmentHit(&entry, target, position, 0x80000008, 0, 0)) {
-        position = entry.mUnk04;
+        position = entry.mContact;
     } else if (mModel.GetMotionFrame(0) > mModel.GetMotionFrame(0)) {
         float step = atn::RenderConfig::instance_->mFrameSpeed;
         mCameraFrame += 0.5f * step;
@@ -1193,7 +1193,7 @@ void Em309Ghoul::fn_80302F94() {
         sphere.mCenter.y += 16.0f * (1.0f - rate);
         sphere.mRadius = mColliRadius;
         if (lbl_8087EE98->FindSphereHit(&entry, sphere.mCenter, mRollMove, sphere.mRadius, 0x80000000, &mColliCapsule, 0) &&
-            (entry.mUnk3C & 0x20) == 0x20) {
+            (entry.mFlags & 0x20) == 0x20) {
             // Bounces off a wall, more and more towards the centre.
             atn::SE::Play("SE_EM309_016", entry.mPosition, 1.0f, 0, -1);
             atn::Vector3 direction;
@@ -1202,7 +1202,7 @@ void Em309Ghoul::fn_80302F94() {
             if (lbl_8087EE98->FindSegmentHit(&wall, sphere.mCenter, end, 0x80000000, 0, 0)) {
                 direction = mRollMove;
                 direction.y = 0.0f;
-                direction.Transform(atn::RotMatrix(wall.mUnk28, (float)M_PI));
+                direction.Transform(atn::RotMatrix(wall.mNormal, (float)M_PI));
                 direction = -direction;
                 direction.Normalize();
             } else {

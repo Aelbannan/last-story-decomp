@@ -31,8 +31,8 @@ RenderConfig::RenderConfig()
       mOcclusionDebugModel(0), mOcclusionDebug3D(0), mUnk1E8(6), mOcclusionCullDist(1000.0f),
       mOcclusionCullArea(25.0f),
       mOcclusionModelArea(50.0f), mOcclusionScale(1.0f, 1.0f, 1.0f), mDeltaShader(1), mForceLightingOff(0),
-      mTexAnisotropy(1), mTexEdgeFilter(1), mTexMipBias(0.0f), mForceNoMips(0), mShowMips(0), mUnk238(0.0f),
-      mUnk23C(0.0f), mCloudsEnabled(1), mCloudSize(256.0f), mCloudSpeedX(0.5f), mCloudSpeedY(0.5f),
+      mTexAnisotropy(1), mTexEdgeFilter(1), mTexMipBias(0.0f), mForceNoMips(0), mShowMips(0), mBloomDepth(0.0f),
+      mDofDepth(0.0f), mCloudsEnabled(1), mCloudSize(256.0f), mCloudSpeedX(0.5f), mCloudSpeedY(0.5f),
       mViewReflection(0), mUnk30C(0), mUnk310(0), mUnk314(320), mUnk318(224), mViewMask(0), mViewMaskFull(0),
       mDeferred(1), mDeferredSort(1), mMaterialDelta(1), mFrameSpeed(1.0f), mCacheMode(2), mUnk3D0(0), mUnk3D4(0),
       mUnk3D8(0.0f), mShadowLod(1), mFps15(0), m2DBlurWidth(0.5f), m2DBlurHeight(0.5f), m2DBlurAngle(0.0f) {
@@ -45,14 +45,14 @@ RenderConfig::RenderConfig()
     mDof.mWidth = GraphicsDevice::Order()->GetWidth() / 2;
     mDof.mHeight = GraphicsDevice::Order()->GetHeight() / 2;
 
-    mFolder = mUnk000.CreateFolder("Render");
+    mFolder = mMindows.CreateFolder("Render");
     MindowsFolder* debugFolder = mFolder->AddFolder("Debug");
     MindowsFolder* filterFolder = debugFolder->AddFolder("VFilter");
     debugFolder->AddBool("ScreenShot", &mDebugParam.mScreenShot, 0, 0);
     debugFolder->AddBool("Fps15", &mFps15, 0, 0);
     debugFolder->AddInt("CacheMode", &mCacheMode, 0, 2, 1, 0, 0);
-    debugFolder->AddInt("Gamma", &mDebugParam.mUnk030, 0, 2, 1, 0, 0);
-    debugFolder->AddInt("Gamma", &mDebugParam.mUnk034, 1, 30, 1, 0, 0);
+    debugFolder->AddInt("Gamma", &mDebugParam.mDispCopyGamma, 0, 2, 1, 0, 0);
+    debugFolder->AddInt("Gamma", &mDebugParam.mGamma, 1, 30, 1, 0, 0);
     debugFolder->AddFloat("Camera Near", &mCameraNearClip, 1.0f, 10000.0f, 1.0f, 0, 0);
     debugFolder->AddFloat("Camera Far", &mCameraFarClip, 1.0f, 10000.0f, 1.0f, 0, 0);
     debugFolder->AddBool("Deferred", &mDeferred, 0, 0);

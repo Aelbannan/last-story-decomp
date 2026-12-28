@@ -53,8 +53,8 @@ inline void Em403WarLion::ResetAction(int action) {
 }
 
 inline void Em403WarLion::SetMotion(int motionNo, float frame, int loop, int a) {
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, motionNo, frame, loop, a, 0.1f, 1);
 }
@@ -74,8 +74,8 @@ inline void Em403WarLion::StartAction17() {
 
 inline void Em403WarLion::StartAction18(float speed) {
     ResetAction(18);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotion(0, 0x148, 0.0f, 0, 0, 0.1f, 1);
     mModel.SetMotionSpeed(0, speed);
 }
@@ -258,9 +258,9 @@ void Em403WarLion::LoopExecute() {
             int index = hate->GetCharaIndex(this);
             if (index >= 0) {
                 if (mUnk14CC == 1 || mUnk14CC == 2) {
-                    hate->mUnk128[index] = 0.0f;
+                    hate->mHateRate[index] = 0.0f;
                 } else {
-                    hate->mUnk128[index] = 1.0f;
+                    hate->mHateRate[index] = 1.0f;
                 }
             }
         }
@@ -355,8 +355,8 @@ void Em403WarLion::DamagedSub(AttackInfo& info) {
          (info.mAttacker != 0 && info.mAttacker->mStatus.FindWeaponSP(24) != 0))) {
         ResetAction(20);
         mStatus.ClearCondition(0x4000);
-        mModel.mUnk34C = 1;
-        mModel.mMotionSets[0].mUnk20 = 1.0f;
+        mModel.mActiveSetNum = 1;
+        mModel.mMotionSets[0].mWeight = 1.0f;
         mModel.SetMotionSpeed(0, 0.2f);
         mModel.SetMotion(0, 0x2E, 0.0f, 0, 0, 0.1f, 1);
         mUnk15F4 = 0;
@@ -502,7 +502,7 @@ void Em403WarLion::fn_80324A38(float speed, const atn::Vector3& direction, float
         move *= 2.0f;
     }
     if (!((mStatus.mBaseParam.mFlags & 1) == 1)) {
-        mVelocity.y += step * (-98.1f / (Config::instance_->mUnk030 * Config::instance_->mUnk030));
+        mVelocity.y += step * (-98.1f / (Config::instance_->mFrameRate * Config::instance_->mFrameRate));
     }
     move += mPushVelocity;
     mPushVelocity.x *= 0.8f;
@@ -597,8 +597,8 @@ void Em403WarLion::ControlMotion() {
         runSpeed = 0.1f * (speed / run - 1.0f) + 1.0f;
     }
     if ((atn::RenderManager::instance_->mCamera.GetPosition() - mPosition).GetSquareLength() > 250.0f * 250.0f) {
-        mModel.mUnk34C = 1;
-        mModel.mMotionSets[0].mUnk20 = 1.0f;
+        mModel.mActiveSetNum = 1;
+        mModel.mMotionSets[0].mWeight = 1.0f;
         if (blend < 0.5f) {
             mModel.SetMotion(0, mBaseMotions[0], 0.0f, 1, 0, 0.1f, 1);
             mModel.SetMotionSpeed(0, 1.0f);
@@ -610,7 +610,7 @@ void Em403WarLion::ControlMotion() {
             mModel.SetMotionSpeed(0, runSpeed);
         }
     } else {
-        mModel.mUnk34C = 3;
+        mModel.mActiveSetNum = 3;
         float idleWeight = 1.0f - blend;
         if (idleWeight < 0.0f) {
             idleWeight = 0.0f;
@@ -618,7 +618,7 @@ void Em403WarLion::ControlMotion() {
             idleWeight = 1.0f;
         }
         mModel.SetMotion(0, mBaseMotions[0], 0.0f, 1, 0, 0.1f, 1);
-        mModel.mMotionSets[0].mUnk20 = idleWeight;
+        mModel.mMotionSets[0].mWeight = idleWeight;
         mModel.SetMotionSpeed(0, 1.0f);
         float walkWeight = 1.0f - fabsf(1.0f - blend);
         if (walkWeight < 0.0f) {
@@ -628,7 +628,7 @@ void Em403WarLion::ControlMotion() {
         }
         mModel.SetMotion(1, mBaseMotions[1], 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(1, walkSpeed);
-        mModel.mMotionSets[1].mUnk20 = walkWeight;
+        mModel.mMotionSets[1].mWeight = walkWeight;
         float runWeight = blend - 1.0f;
         if (runWeight < 0.0f) {
             runWeight = 0.0f;
@@ -637,7 +637,7 @@ void Em403WarLion::ControlMotion() {
         }
         mModel.SetMotion(2, mBaseMotions[3], 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(2, runSpeed);
-        mModel.mMotionSets[2].mUnk20 = runWeight;
+        mModel.mMotionSets[2].mWeight = runWeight;
     }
 }
 
@@ -697,7 +697,7 @@ void Em403WarLion::UpdateCollision() {
     atn::Vector3 end;
     int nodeNo = mModel.GetNodeNoByName("tale", 0);
     if (nodeNo > -1) {
-        end = atn::GetTranslation(mModel.mUnk008.mNodeMtx[nodeNo]);
+        end = atn::GetTranslation(mModel.mPose.mNodeMtx[nodeNo]);
         end.y -= 1.0f;
     } else {
         end = start;
@@ -757,9 +757,9 @@ void Em403WarLion::fn_803267E8() {
                         start.y += 10.0f;
                         atn::Vector3 end = start + difference.GetNormalize() * 500.0f;
                         if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
-                            entry.mUnk04 -= difference.GetNormalize() * mColliSphere.mRadius;
-                            if ((entry.mUnk04 - start).GetLength() > 80.0f) {
-                                mMoveGoal = entry.mUnk04;
+                            entry.mContact -= difference.GetNormalize() * mColliSphere.mRadius;
+                            if ((entry.mContact - start).GetLength() > 80.0f) {
+                                mMoveGoal = entry.mContact;
                                 mMoveGoal.y = mPosition.y;
                                 mGoalRotation.Set(0.0f, atn::GetRotationFromDirection(difference).y, 0.0f);
                                 fn_803279D4();
@@ -777,9 +777,9 @@ void Em403WarLion::fn_803267E8() {
                         start.y += 10.0f;
                         atn::Vector3 end = start + difference.GetNormalize() * 500.0f;
                         if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
-                            entry.mUnk04 -= difference.GetNormalize() * mColliSphere.mRadius;
-                            if ((entry.mUnk04 - start).GetLength() > 60.0f) {
-                                mMoveGoal = entry.mUnk04;
+                            entry.mContact -= difference.GetNormalize() * mColliSphere.mRadius;
+                            if ((entry.mContact - start).GetLength() > 60.0f) {
+                                mMoveGoal = entry.mContact;
                                 mMoveGoal.y = mPosition.y;
                                 mGoalRotation.Set(0.0f, atn::GetRotationFromDirection(difference).y, 0.0f);
                                 fn_803279D4();
@@ -849,8 +849,8 @@ int Em403WarLion::FindGround(atn::ColliEntry* entry, const atn::Vector3& positio
 
 void Em403WarLion::fn_80326E60(int a) {
     ResetAction(8);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotion(0, 0x156, 0.0f, 0, 0, 0.1f, 1);
     mModel.SetMotionSpeed(0, a != 0 ? 2.0f : 1.0f);
 }
@@ -875,8 +875,8 @@ void Em403WarLion::fn_80327118() {
 
 void Em403WarLion::fn_803271A4() {
     ResetAction(11);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.5f);
     mModel.SetMotion(0, 0x13F, 0.0f, 0, 0, 0.1f, 1);
     PlayDiveEffect();
@@ -898,16 +898,16 @@ void Em403WarLion::fn_803278B4() {
 
 void Em403WarLion::fn_803279D4() {
     ResetAction(15);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotion(0, 0x145, 0.0f, 0, 0, 0.1f, 1);
     mModel.SetMotionSpeed(0, 1.5f);
 }
 
 void Em403WarLion::fn_80327A64() {
     ResetAction(16);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotion(0, 0x145, 0.0f, 0, 0, 0.1f, 1);
     mModel.SetMotionSpeed(0, 1.5f);
     mLeapStart = mPosition;
@@ -1059,8 +1059,8 @@ void Em403WarLion::fn_803289EC() {
             GameTask::instance_->SetLocalFlag(90, 1);
         }
         ResetAction(12);
-        mModel.mUnk34C = 1;
-        mModel.mMotionSets[0].mUnk20 = 1.0f;
+        mModel.mActiveSetNum = 1;
+        mModel.mMotionSets[0].mWeight = 1.0f;
         mModel.SetMotion(0, 0x140, 1.0f, 0, 0, 0.1f, 1);
         mModel.SetMotionSpeed(0, 2.0f);
         atn::ColliEntry entry;
@@ -1113,8 +1113,8 @@ void Em403WarLion::fn_8032932C() {
 void Em403WarLion::fn_8032943C() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) >= 20.0f) {
-            mModel.mUnk34C = 1;
-            mModel.mMotionSets[0].mUnk20 = 1.0f;
+            mModel.mActiveSetNum = 1;
+            mModel.mMotionSets[0].mWeight = 1.0f;
             mModel.SetMotionSpeed(0, 1.5f);
             mModel.SetMotion(0, 0x20, 0.0f, 1, 1, 0.1f, 1);
             mRotation = mGoalRotation;

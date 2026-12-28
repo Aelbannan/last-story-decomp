@@ -34,7 +34,7 @@ Config::SteeringConfig::SteeringConfig()
       mUnk38(40) {}
 
 Config::ChaseNpcConfig::ChaseNpcConfig()
-    : mUnk00(0),
+    : mDrawDebugInfo(0),
       mWalkSpeed(0.6f),
       mMinSpeed(0.89f),
       mMaxSpeed(1.04f),
@@ -46,15 +46,15 @@ Config::ChaseNpcConfig::ChaseNpcConfig()
       mRunStopDistance(200.0f),
       mCatchDistance(20.0f),
       mCatchRest(100),
-      mUnk30(200.0f),
-      mUnk34(1.7453293f),
+      mNearVisDistance(200.0f),
+      mNearVisAngle(1.7453293f),
       mDeceleration(0.01f),
       mDecelerationFrames(100),
       mRunnerHit(0),
       mPlayerHit(0) {}
 
 Config::ChaseConfig::ChaseConfig()
-    : mUnk00(0),
+    : mDrawDebugInfo(0),
       mVisChaseDistance(120.0f),
       mVisSearchDistance(60.0f),
       mHearWalk(20.0f),
@@ -72,8 +72,8 @@ Config::ChaseConfig::ChaseConfig()
       mCatchDamage(0.004f),
       mReleaseSwingCount(8),
       mCapturedTime(100),
-      mUnk50(0.0f, 12.0f, 8.0f),
-      mUnk5C(0.47123894f) {
+      mDirectionOffset(0.0f, 12.0f, 8.0f),
+      mDirectionAngle(0.47123894f) {
     mVisAngle = 2.0943952f;
     mScanRate = 0.05235988f;
 }
@@ -208,7 +208,7 @@ Config::Config()
       mUnk024(0),
       mFileListCache(1),
       mUnk02C(0),
-      mUnk030(30),
+      mFrameRate(30),
       mDrawCharaColli(0),
       mDrawDamageSphere(0),
       mDebugSceneFlag(0),
@@ -221,17 +221,17 @@ Config::Config()
       mDrawCharaArea(0),
       mDrawHateInfo(0),
       mUnk060(1),
-      mUnk064(4.0f),
+      mBirdViewMoveSpeed(4.0f),
       mUnk068(450),
-      mUnk06C(1),
+      mLogMessageMode(1),
       mLogMessageLimitLevel(2),
       mDrawGimmickName(0),
       mPauseScriptExecute(0),
-      mUnk07C(1),
+      mEnableMindows(1),
       mUnk080(10),
       mUnk084(0),
       mUnk088(1),
-      mUnk08C(5.0f),
+      mCameraRadius(5.0f),
       mUnk090(1),
       mUnk094(0),
       mUnk098(1),
@@ -247,7 +247,7 @@ Config::Config()
       mUnk0C0(0.333f),
       mBootLoad(1),
       mUnk0C8(1),
-      mUnk0CC(0),
+      mFriendlyFire(0),
       mUnk0D0(0),
       mCurrentLevel(1),
       mUnk158(0),
@@ -263,23 +263,23 @@ Config::Config()
       mProcessSuccessiveEvent(1),
       mDrawGameInfo(0),
       mUnk188(1),
-      mUnk18C(0),
+      mRandomEquip(0),
       mLoadTownSubScript(1),
-      mUnk194(0),
-      mUnk198(0),
+      mIsDemo(0),
+      mNoSave(0),
       mUnk1B0(0),
-      mUnk1B4("DebugMenu"),
+      mStartSequence("DebugMenu"),
       mUnk1D4("--/--/-- --:--"),
-      mUnk5A8(0),
+      mMiniMapRotationMode(0),
       mUnk5AC(1),
-      mUnk5B0(1),
-      mUnk5B4(1),
-      mUnk5B8(0),
-      mUnk113C(0),
-      mUnk1140(0) {
-    mPlayer.mUnk00 = 1;
-    mPlayer.mUnk04 = 25;
-    mPlayer.mUnk08 = 1.04719758;
+      mUseOcclusionModel(1),
+      mUseMergedModel(1),
+      mLoadDiscFiles(0),
+      mSaveSlot(0),
+      mSaveTutorialShown(0) {
+    mPlayer.mShakeType = 1;
+    mPlayer.mLockOnSearchLength = 25;
+    mPlayer.mLockOnSearchAngle = 1.04719758;
     mPlayer.mHateAttackedNum = 9;
     mPlayer.mHateAttackedDelayFrame = 90;
     mPlayer.mHateAbsorbHpRate = 0.2f;
@@ -293,7 +293,7 @@ Config::Config()
     mPlayer.mUnk34 = 1;
     mPlayer.mUnk38 = 1;
     mPlayer.mAddExpImmediately = 1;
-    mPlayer.mUnk40 = 1;
+    mPlayer.mLevelCorrection = 1;
     mPlayer.mLevelCap = 10;
     mPlayer.mUnk48 = 0;
     mPlayer.mAlwaysBirdview = 0;
@@ -629,10 +629,10 @@ void Config::fn_80186520() {
 
 void Config::fn_80187C44(const char*) {
     mUnk1B0 = 0;
-    mUnk1B4 = "Strap";
+    mStartSequence = "Strap";
     mDrawErrorMessage = 0;
     mUnk5AC = 0;
-    mUnk5B8 = 0;
+    mLoadDiscFiles = 0;
 }
 
 float Config::fn_80187CC0(int levelDifference) const {

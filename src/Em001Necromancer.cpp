@@ -39,8 +39,8 @@ inline void Em001Necromancer::ChangeAction(int action) {
 }
 
 inline void Em001Necromancer::StartMotion(int motionNo, int loop, float blend) {
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, motionNo, 0.0f, loop, 0, blend, 1);
 }
@@ -51,8 +51,8 @@ inline void Em001Necromancer::StartDead() {
     fn_8015495C(0, 1, 1, 1);
     fn_8016DA4C();
     mActionMode = 2;
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     if (mNecroType == 2) {
         SetDead();
@@ -503,8 +503,8 @@ void Em001Necromancer::fn_8024675C(int skillNo) {
     mMagicSkillIndex = skillNo;
     mSkill = mMagicSkill[mMagicSkillIndex];
     mRiseStartPosition = mPosition;
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 102, 0.0f, 1, 0, 0.1f, 1);
     mChantFrame = 0.0f;
@@ -638,7 +638,7 @@ void Em001Necromancer::fn_80247258() {
             atn::Vector3 end = position;
             end.y -= 10.0f;
             if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
-                position = entry.mUnk04;
+                position = entry.mContact;
             }
             chara->mDeadDone = 0;
             chara->Activate();

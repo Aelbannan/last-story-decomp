@@ -20,8 +20,8 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
     mOwner->mCtrlModeSub = 0x62;
     atn::Model& model = mOwner->mModel;
     int pushBack = HasPushBack(mSkill);
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotionSpeed(0, 1.0f);
     mUnk24 = model.mMotionSets[0].mMotionNo;
     switch (mUnk24) {

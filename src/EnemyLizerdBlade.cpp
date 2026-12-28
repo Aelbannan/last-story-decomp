@@ -120,8 +120,8 @@ void EnemyLizerdBlade::fn_80333C40() {
         mActionMode = 7;
         mActionState = 0;
         mModel.SetMotion(0, 322, 0.0f, 0, 0, 0.1f, 1);
-        mModel.mUnk34C = 1;
-        mModel.mMotionSets[0].mUnk20 = 1.0f;
+        mModel.mActiveSetNum = 1;
+        mModel.mMotionSets[0].mWeight = 1.0f;
         mModel.SetMotionSpeed(0, 1.0f);
         mTarget = mAIData.mTarget;
         mTackleTimer = 0;
@@ -193,8 +193,8 @@ void EnemyLizerdBlade::fn_803342EC() {
         mActionMode = 6;
         mActionState = 0;
         mModel.SetMotion(0, 319, 0.0f, 0, 0, 0.1f, 1);
-        mModel.mUnk34C = 1;
-        mModel.mMotionSets[0].mUnk20 = 1.0f;
+        mModel.mActiveSetNum = 1;
+        mModel.mMotionSets[0].mWeight = 1.0f;
         mModel.SetMotionSpeed(0, 1.0f);
         mTarget = mAIData.mTarget;
         mPressTimer = 0;
@@ -227,7 +227,7 @@ void EnemyLizerdBlade::fn_80334460() {
             unsigned int mask = GetColliMask() | 0x80000000;
             atn::ColliEntry entry;
             if (lbl_8087EE98->FindSegmentHit(&entry, start, end, mask, 0, 0)) {
-                mJumpEnd.y = entry.mUnk04.y;
+                mJumpEnd.y = entry.mContact.y;
             }
         } else {
             float rate = (mModel.GetMotionFrame(0) - 25.0f) / 25.0f;

@@ -167,7 +167,7 @@ private:
     int mChara;                                       // +0xE6C
     int mUnkE70;                                      // +0xE70, first value of mChara
     int mMode;                                        // +0xE74, copy of Manager2::mMode540
-    int mLastTime;                                    // +0xE78, last value of Manager2::mUnk508
+    int mLastTime;                                    // +0xE78, last value of Manager2::mLobbyTimer
     int mTimer;                                       // +0xE7C, frames since the lobby opened
     atn::D2A_TaskGroup<atn::D2A_Task*, 64> mLayouts;  // +0xE80
     std::vector<int> mUnkF84;                         // +0xF84, never filled, the element type is unknown

@@ -32,7 +32,7 @@ GameSaveLoadCommon::GameSaveLoadCommon(atn::Task* parent)
 GameSaveLoadCommon::~GameSaveLoadCommon() {}
 
 void GameSaveLoadCommon::GetSaveFilename(char* name, int& offset, int slot) {
-    if (Config::instance_->mUnk198 != 0) {
+    if (Config::instance_->mNoSave != 0) {
         name[0] = 0;
         return;
     }
@@ -55,7 +55,7 @@ void GameSaveLoadCommon::GetSaveFilename(char* name, int& offset, int slot) {
 // Removed by the linker. Reconstructed from the texts 0x8074FFBF and 0x8074FFD0 and the name in LastWorld_tools.rso: each
 // slot was once a file of its own. The body is not proven.
 void GameSaveLoadCommon::GetSaveFilenameOld(char* name, int slot) {
-    if (Config::instance_->mUnk198 != 0) {
+    if (Config::instance_->mNoSave != 0) {
         name[0] = 0;
         return;
     }
@@ -75,7 +75,7 @@ void GameSaveLoadCommon::GetSaveFilenameOld(char* name, int slot) {
 }
 
 void GameSaveLoadCommon::fn_803B8454(char* name, int& offset) {
-    if (Config::instance_->mUnk198 != 0) {
+    if (Config::instance_->mNoSave != 0) {
         name[0] = 0;
         return;
     }
@@ -92,7 +92,7 @@ void GameSaveLoadCommon::fn_803B8454(char* name, int& offset) {
 }
 
 void GameSaveLoadCommon::GetSaveBannerFilename(char* name) {
-    if (Config::instance_->mUnk198 != 0) {
+    if (Config::instance_->mNoSave != 0) {
         name[0] = 0;
         return;
     }
@@ -108,7 +108,7 @@ void GameSaveLoadCommon::GetSaveBannerFilename(char* name) {
 }
 
 void GameSaveLoadCommon::GetWholeSaveFilename(char* name, int& size) {
-    if (Config::instance_->mUnk198 != 0) {
+    if (Config::instance_->mNoSave != 0) {
         if (name != 0) {
             name[0] = 0;
         }
@@ -130,7 +130,7 @@ void GameSaveLoadCommon::GetWholeSaveFilename(char* name, int& size) {
 }
 
 void GameSaveLoadCommon::fn_803B85EC() {
-    if (Config::instance_->mUnk198 != 0) {
+    if (Config::instance_->mNoSave != 0) {
         return;
     }
 
@@ -167,7 +167,7 @@ void GameSaveLoadCommon::fn_803B85EC() {
 }
 
 void GameSaveLoadCommon::fn_803B8758(int slot) {
-    if (Config::instance_->mUnk198 != 0) {
+    if (Config::instance_->mNoSave != 0) {
         return;
     }
 
@@ -279,7 +279,7 @@ int GameSaveLoadCommon::fn_803B87A8() {
 }
 
 int GameSaveLoadCommon::fn_803B8AC4(const char* name) {
-    if (Config::instance_->mUnk198 != 0) {
+    if (Config::instance_->mNoSave != 0) {
         return 0;
     }
 

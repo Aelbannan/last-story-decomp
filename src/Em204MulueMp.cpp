@@ -61,8 +61,8 @@ inline void Em204MulueMp::SetCapsuleEnable(int enable) {
 }
 
 inline void Em204MulueMp::StartMotion(int motionNo, int loop, float speed) {
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, speed);
     mModel.SetMotion(0, motionNo, 0.0f, loop, 0, 0.1f, 1);
 }
@@ -205,7 +205,7 @@ bool Em204MulueMp::Query() {
         mTailCapsule.SetOwner(this);
         fn_802B4B08();
         mTacklePoint.clear();
-        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
+        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mScene != 0) {
             unsigned int size = mParamFile.GetSize();
             atn::Csv csv(mParamFile.GetBuffer(), size);
             do {
@@ -216,7 +216,7 @@ bool Em204MulueMp::Query() {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
-                        const gs::WarpPoint* point = GameTask::instance_->mUnk10D8->FindPoint(id);
+                        const gs::WarpPoint* point = GameTask::instance_->mScene->FindPoint(id);
                         if (point != 0) {
                             mTacklePoint.push_back(point);
                         }
@@ -225,7 +225,7 @@ bool Em204MulueMp::Query() {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
-                        const gs::WarpPoint* point = GameTask::instance_->mUnk10D8->FindPoint(id);
+                        const gs::WarpPoint* point = GameTask::instance_->mScene->FindPoint(id);
                         if (point != 0) {
                             mSpinPoint.push_back(point);
                         }

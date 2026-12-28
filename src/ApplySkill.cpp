@@ -387,7 +387,7 @@ int fn_8003F538(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* 
         result = MIN(result, 99999);
     }
     if (lbl_8087F610 != 0) {
-        if (lbl_8087F610->mUnk50C != 0) {
+        if (lbl_8087F610->mPlayStep != 0) {
             result = 0;
         } else if (target->mOwner != 0) {
             const MP::PlayerInfo* player = lbl_8087F610->FindPlayerByChara(target->mOwner);
@@ -788,7 +788,7 @@ int fn_800413EC(int kind, const CharaTask* attacker, const CharaTask* target) {
         rate = 0.0f;
     }
     if (kind == 1) {
-        if (attacker->mGuardFrame < 12 && Config::instance_->mUnk48C.mUnk4C < 12) {
+        if (attacker->mGuardFrame < 12 && Config::instance_->mKeyInput.mUnk4C < 12) {
             rate = 1.0f;
         }
         if (attacker->HasBufferedSkill(0x1789, 0)) {

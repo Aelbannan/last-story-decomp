@@ -356,7 +356,7 @@ void D2AMpMenuFriend::fn_804B79F4() {
     } else if (input == 2) {
         SetState(STATE_CLOSE);
     }
-    if (Config::instance_->mUnk48C.Press(0x34) && mCursor != 0 && !lbl_8087F628->IsConnected()) {
+    if (Config::instance_->mKeyInput.Press(0x34) && mCursor != 0 && !lbl_8087F628->IsConnected()) {
         PlaySystemSe(1);
         SetState(STATE_DELETE);
     }

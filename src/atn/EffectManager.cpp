@@ -33,9 +33,9 @@ EffectManager* EffectManager::SetTask(Task* parent, int emitterNum, int particle
 }
 
 EffectManager::EffectManager(Task* parent, int emitterNum, int particleNum, int efpNum, int efpInfoNum)
-    : Task(parent), mUnkCC(0), mUnkD0(0), mUnkE4(1), mUnkE8(0), mUnkEC(0), mUnkF0(0), mUnkF4(0) {
+    : Task(parent), mCallback(0), mDisableCallback(0), mLastInfoNo(1), mStopInfoUpdate(0), mInfoFlags(0), mUnkF0(0), mUnkF4(0) {
     mDirector.fn_8022B850(emitterNum, particleNum, efpNum);
-    mUnkD4 = efpInfoNum;
+    mEfpInfoMax = efpInfoNum;
     mEfpInfos.reserve(efpInfoNum, MEMORY_TAG_7, "EfpInfoList");
 }
 
@@ -62,10 +62,10 @@ void EffectManager::fn_80239C20() {
 void EffectManager::Draw() {
     eff::fn_8022C3F0(&mDirector);
     RenderManager::instance_->AddRender(this, 11, 0.0f);
-    if ((mDirector.mUnk64 & 1) == 1) {
+    if ((mDirector.mUsedLayers & 1) == 1) {
         RenderManager::instance_->AddRender(this, 6, 0.0f);
     }
-    if ((mDirector.mUnk64 & 8) == 8) {
+    if ((mDirector.mUsedLayers & 8) == 8) {
         RenderManager::instance_->AddRender(this, 4, -10000000.0f);
     }
 }
@@ -103,18 +103,18 @@ void EffectManager::GroupClear(const void* key, int group, unsigned int stop) {
         int num = mDirector.fn_80232D04(key, group, stop);
         isFound = isFound != 0 || num > 0;
     }
-    if (mUnkCC != 0 && mUnkD0 == 0 && isFound != 0) {
+    if (mCallback != 0 && mDisableCallback == 0 && isFound != 0) {
         EffectManagerCallback::Param param;
         param.mType = 1;
         param.mEff = 0;
         param.mKey = key;
         param.mGroup = group;
-        param.mUnk54 = 0;
+        param.mInfoFlags = 0;
         param.mUnk5C = stop;
-        param.mUnk58 = 0;
-        param.mUnk48 = 0;
-        param.mUnk60 = mDirector.mUnk6C;
-        mUnkCC->VFunc00(param);
+        param.mInfoId = 0;
+        param.mNumber = 0;
+        param.mKind = mDirector.mKind;
+        mCallback->VFunc00(param);
     }
 }
 
@@ -186,52 +186,52 @@ void EffectManager::fn_8023A254(const void* key, int group, float step) {
 
 void EffectManager::fn_8023A2A8(const EffFile* eff) {
     mDirector.fn_80232ACC(eff);
-    if (mUnkCC != 0 && mUnkD0 == 0) {
+    if (mCallback != 0 && mDisableCallback == 0) {
         EffectManagerCallback::Param param;
         param.mType = 1;
         param.mEff = eff;
         param.mKey = 0;
         param.mGroup = 0;
-        param.mUnk54 = 0;
+        param.mInfoFlags = 0;
         param.mUnk5C = 0;
-        param.mUnk58 = 0;
-        param.mUnk48 = 0;
-        param.mUnk60 = mDirector.mUnk6C;
-        mUnkCC->VFunc00(param);
+        param.mInfoId = 0;
+        param.mNumber = 0;
+        param.mKind = mDirector.mKind;
+        mCallback->VFunc00(param);
     }
 }
 
 inline void EffectManager::StopById(unsigned int id, int stop) {
     mDirector.fn_802347DC(id, stop);
-    if (mUnkCC != 0 && mUnkD0 == 0) {
+    if (mCallback != 0 && mDisableCallback == 0) {
         EffectManagerCallback::Param param;
         param.mType = 1;
         param.mEff = 0;
         param.mKey = 0;
         param.mGroup = 0;
-        param.mUnk54 = 0;
+        param.mInfoFlags = 0;
         param.mUnk5C = stop;
-        param.mUnk58 = id;
-        param.mUnk48 = 0;
-        param.mUnk60 = mDirector.mUnk6C;
-        mUnkCC->VFunc00(param);
+        param.mInfoId = id;
+        param.mNumber = 0;
+        param.mKind = mDirector.mKind;
+        mCallback->VFunc00(param);
     }
 }
 
 inline void EffectManager::StopByNumber(unsigned int number, int stop) {
     mDirector.fn_80234958(number, stop);
-    if (mUnkCC != 0 && mUnkD0 == 0) {
+    if (mCallback != 0 && mDisableCallback == 0) {
         EffectManagerCallback::Param param;
         param.mType = 1;
         param.mEff = 0;
         param.mKey = 0;
         param.mGroup = 0;
-        param.mUnk54 = 0;
+        param.mInfoFlags = 0;
         param.mUnk5C = stop;
-        param.mUnk58 = 0;
-        param.mUnk48 = number;
-        param.mUnk60 = mDirector.mUnk6C;
-        mUnkCC->VFunc00(param);
+        param.mInfoId = 0;
+        param.mNumber = number;
+        param.mKind = mDirector.mKind;
+        mCallback->VFunc00(param);
     }
 }
 
@@ -295,15 +295,15 @@ unsigned int EffectManager::PlayEx(const EffFile* eff, int arg1, int arg2, const
             mDirector.fn_802348E4(number, flags);
         }
     }
-    if (mUnkCC != 0 && mUnkD0 == 0) {
+    if (mCallback != 0 && mDisableCallback == 0) {
         EffectManagerCallback::Param param;
         param.mType = 0;
         param.mEff = eff;
         param.mKey = eff::fn_80232B88();
         param.mGroup = eff::fn_80232B90();
-        param.mUnk54 = mUnkEC;
-        param.mUnk58 = eff::fn_802346B4();
-        param.mUnk48 = number;
+        param.mInfoFlags = mInfoFlags;
+        param.mInfoId = eff::fn_802346B4();
+        param.mNumber = number;
         param.mUnk08 = arg1;
         param.mUnk0C = arg2;
         param.mUnk10 = arg3;
@@ -313,8 +313,8 @@ unsigned int EffectManager::PlayEx(const EffFile* eff, int arg1, int arg2, const
         param.mColor = color != 0 ? *color : Color(1.0f, 1.0f, 1.0f, 1.0f);
         param.mUnk40 = arg8;
         param.mUnk44 = arg9;
-        param.mUnk60 = mDirector.mUnk6C;
-        mUnkCC->VFunc00(param);
+        param.mKind = mDirector.mKind;
+        mCallback->VFunc00(param);
     }
     return number;
 }
@@ -325,18 +325,18 @@ int EffectManager::PlayEfp(const EfpFile& efp, const ModelBase* model, const Mod
     if (efp.mField00 == 0) {
         return 0;
     }
-    if (mEfpInfos.size() >= mUnkD4) {
+    if (mEfpInfos.size() >= mEfpInfoMax) {
         return 0;
     }
-    mUnkE4++;
-    if (mUnkE4 >= 0x10000) {
-        mUnkE4 = 1;
+    mLastInfoNo++;
+    if (mLastInfoNo >= 0x10000) {
+        mLastInfoNo = 1;
     }
     EfpInfo info;
     info.mFile = &efp;
     info.mKey = eff::fn_80232B88();
     info.mGroup = eff::fn_80232B90();
-    info.mFlags = mUnkEC;
+    info.mFlags = mInfoFlags;
     if (mDirector.mUnk78 != 0) {
         info.mFlags |= 0x20;
     }
@@ -354,20 +354,20 @@ int EffectManager::PlayEfp(const EfpFile& efp, const ModelBase* model, const Mod
     info.mRotation = rotation;
     info.mScale = scale;
     info.mSpeed.Set(0.0f, 0.0f, 0.0f);
-    info.mId = mUnkE4 << 16;
+    info.mId = mLastInfoNo << 16;
     info.mIndex = arg7;
     info.mUnk46 = arg8;
-    info.mUnk48 = mDirector.mUnk6C;
+    info.mKind = mDirector.mKind;
     info.mUnk4A = mDirector.mUnk70;
     info.mColor = color;
     info.mStep = 1.0f;
     info.mTime = 0.0f;
     mEfpInfos.push_back(info);
-    return mUnkE4;
+    return mLastInfoNo;
 }
 
 void EffectManager::UpdateEfpInfo(const void* key, int group, int arg2) {
-    if (mUnkE8 != 0) {
+    if (mStopInfoUpdate != 0) {
         return;
     }
     const EfpData* data;
@@ -388,7 +388,7 @@ void EffectManager::UpdateEfpInfo(const void* key, int group, int arg2) {
             ++info;
             continue;
         }
-        if (arg2 >= 0 && info->mUnk48 != arg2) {
+        if (arg2 >= 0 && info->mKind != arg2) {
             ++info;
             continue;
         }
@@ -414,8 +414,8 @@ void EffectManager::UpdateEfpInfo(const void* key, int group, int arg2) {
                                 type = eff::Locator::TYPE_MATRIX;
                             } else if (type == eff::Locator::TYPE_KEEP) {
                                 int nodeNo = info->mInstance->mEntry->mModel.GetNodeNoByCrc(entry.mNodeId, 0);
-                                if (nodeNo >= 0 && info->mInstance->mUnk80 != 0) {
-                                    source = &info->mInstance->mUnk80[nodeNo];
+                                if (nodeNo >= 0 && info->mInstance->mNodeMtx != 0) {
+                                    source = &info->mInstance->mNodeMtx[nodeNo];
                                     type = eff::Locator::TYPE_MATRIX;
                                 } else {
                                     type = eff::Locator::TYPE_NONE;
@@ -442,7 +442,7 @@ void EffectManager::UpdateEfpInfo(const void* key, int group, int arg2) {
                     position += info->mPosition;
                     rotation += info->mRotation;
                     scale *= info->mScale;
-                    mDirector.mUnk6C = info->mUnk48;
+                    mDirector.mKind = info->mKind;
                     mDirector.mUnk70 = info->mUnk4A;
                     eff::nbEffGroup(info->mKey, info->mGroup);
                     eff::fn_802346AC(id);
@@ -453,7 +453,7 @@ void EffectManager::UpdateEfpInfo(const void* key, int group, int arg2) {
                     eff::nbEffGroup(0, 0);
                     eff::fn_802346AC(0);
                     mDirector.mUnk70 = 0;
-                    mDirector.mUnk6C = 0;
+                    mDirector.mKind = 0;
                 } else if (entry.mEnd != 0 && entry.mEnd == info->mFrame) {
                     StopById(id, 1);
                 }
@@ -478,18 +478,18 @@ unsigned int EffectManager::fn_8023B724(const EffectManagerCallback::Param& para
     switch (param.mType) {
     case 0:
         eff::nbEffGroup(param.mKey, param.mGroup);
-        eff::fn_802346AC(param.mUnk58);
+        eff::fn_802346AC(param.mInfoId);
         number = PlayEx(param.mEff, param.mUnk08, param.mUnk0C, param.mUnk10, &param.mPosition, &param.mRotation,
                         param.mScale, &param.mColor, param.mUnk40, param.mUnk44, 1);
-        GroupSetFlag(param.mKey, param.mGroup, param.mUnk54);
+        GroupSetFlag(param.mKey, param.mGroup, param.mInfoFlags);
         break;
     case 1:
         if (param.mEff != 0) {
             fn_8023A2A8(param.mEff);
-        } else if (param.mUnk58 != 0) {
-            StopById(param.mUnk58, param.mUnk5C);
-        } else if (param.mUnk48 != 0) {
-            StopByNumber(param.mUnk48, param.mUnk5C);
+        } else if (param.mInfoId != 0) {
+            StopById(param.mInfoId, param.mUnk5C);
+        } else if (param.mNumber != 0) {
+            StopByNumber(param.mNumber, param.mUnk5C);
         } else {
             GroupClear(param.mKey, param.mGroup, param.mUnk5C);
         }

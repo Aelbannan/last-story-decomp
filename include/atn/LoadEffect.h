@@ -96,12 +96,12 @@ struct EffectParam {
     Color mColorAdd;              // +0x1B4
     Color mColorScale;            // +0x1C4
     Color mColorRandom;           // +0x1D4
-    float mUnk1E4;                // +0x1E4: for eff::NB_PTCL::mUnkCC
+    float mUnk1E4;                // +0x1E4: for eff::NB_PTCL::mOrbitRadius
     unsigned char mUnk1E8[4];     // +0x1E8
     float mUnk1EC;                // +0x1EC
     float mUnk1F0;                // +0x1F0
     float mUnk1F4;                // +0x1F4
-    Vector3 mUnk1F8;              // +0x1F8: for eff::NB_PTCL::mUnkD0
+    Vector3 mUnk1F8;              // +0x1F8: for eff::NB_PTCL::mOrbitRotation
     unsigned char mUnk204[0xC];   // +0x204
     Vector3 mUnk210;              // +0x210
     Vector3 mUnk21C;              // +0x21C

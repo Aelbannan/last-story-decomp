@@ -156,6 +156,7 @@ public:
 };
 
 // sizeof 0x1B8, constructor 0x8022BE1C. The address behind a member names one access.
+// Member names without a source in their comment are descriptive.
 struct NB_PTCL : NB_LINK {
     enum Flag {
         FLAG_2 = 2,
@@ -164,7 +165,7 @@ struct NB_PTCL : NB_LINK {
     };
 
     NB_PTCL()
-        : mTexture(0), mTexture2(0), mUnk10(0), mLife(0.0f), mTime(0.0f), mEntry(0), mUnk20(0), mUnk24(0),
+        : mTexture(0), mTexture2(0), mDrawFlags(0), mLife(0.0f), mTime(0.0f), mEntry(0), mStartTexFrame(0), mTexFrame(0),
           mTexRect(0.0f, 0.0f, 0.0f, 0.0f), mFlags(0) {}
 
     union {                     // +0x008: see EffectEntry::mType104
@@ -172,24 +173,24 @@ struct NB_PTCL : NB_LINK {
         Texture* mTexture;
     };
     Texture* mTexture2;         // +0x00C: second texture
-    unsigned int mUnk10;        // +0x010: flags for drawing (0x80230D20)
+    unsigned int mDrawFlags;    // +0x010: flags for drawing (0x80230D20)
     float mLife;                // +0x014: frames
     float mTime;                // +0x018: frames since it was made
     const EffectEntry* mEntry;  // +0x01C
-    int mUnk20;                 // +0x020: random first frame of the texture animation (0x80230848)
-    int mUnk24;                 // +0x024: frame of the texture animation
+    int mStartTexFrame;         // +0x020: random first frame of the texture animation (0x80230848)
+    int mTexFrame;              // +0x024: frame of the texture animation
     Vector4 mTexRect;           // +0x028
     Matrix3x4 mMatrix;          // +0x038: the locator without its translation
-    Vector3 mUnk68;             // +0x068: start position relative to the locator
-    Vector3 mUnk74;             // +0x074: position without mUnk8C
+    Vector3 mStartOffset;       // +0x068: start position relative to the locator
+    Vector3 mBasePosition;      // +0x074: position without mMoved
     Vector3 mPosition;          // +0x080
-    Vector3 mUnk8C;             // +0x08C: way covered so far
+    Vector3 mMoved;             // +0x08C: way covered so far
     Vector3 mVelocity;          // +0x098
     Vector3 mRotation;          // +0x0A4
     Vector3 mScale;             // +0x0B0
     Color mColor;               // +0x0BC
-    float mUnkCC;               // +0x0CC: distance from the center of the rotation mUnkD0
-    Vector3 mUnkD0;             // +0x0D0
+    float mOrbitRadius;         // +0x0CC: distance from the center of the rotation mOrbitRotation
+    Vector3 mOrbitRotation;     // +0x0D0
     float mUnkDC;               // +0x0DC: curve 10
     float mUnkE0;               // +0x0E0: curve 11
     Vector3 mRandomScale;       // +0x0E4
@@ -218,6 +219,7 @@ struct NB_PTCL : NB_LINK {
 class NB_EFF_DIRECTOR;
 
 // One running element of an effect file, sizeof 0xE0, constructor 0x8022BDB4.
+// Member names without a source in their comment are descriptive.
 struct Emitter : NB_LINK {
     enum Flag {
         FLAG_2 = 2,       // stopped
@@ -230,8 +232,8 @@ struct Emitter : NB_LINK {
     };
 
     Emitter()
-        : mFlags(0), mUnk1A(0), mDelete(0), mTime(0.0f), mFile(0), mKey(0), mGroup(0), mUnk30(0), mUnk34(0),
-          mSub(0), mParam(0), mParticles(0), mUnkC8(0.0f), mUnkCC(0.0f), mStepScale(1.0f) {}
+        : mFlags(0), mUnk1A(0), mDelete(0), mTime(0.0f), mFile(0), mKey(0), mGroup(0), mId(0), mKind(0),
+          mSub(0), mParam(0), mParticles(0), mNextRadius(0.0f), mRadius(0.0f), mStepScale(1.0f) {}
 
     // Removes it with the next 0x8022C3F0.
     static void Kill(Emitter* emitter) {
@@ -248,9 +250,9 @@ struct Emitter : NB_LINK {
     const EffFile* mFile;       // +0x20: PlayEx and the destructor of EffFile pass it on (0x80232AC4, 0x80232ACC)
     const void* mKey;           // +0x24: who started the effect, set by 0x80232B7C
     int mGroup;                 // +0x28
-    unsigned int mUnk2C;        // +0x2C: set by 0x802346AC
-    unsigned int mUnk30;        // +0x30: number of the effect
-    int mUnk34;                 // +0x34
+    unsigned int mInfoId;       // +0x2C: set by 0x802346AC
+    unsigned int mId;           // +0x30: number of the effect
+    int mKind;                  // +0x34: what started the effect: 1 gimmick, 2 character, 3 bullet, 5 skill, 6 camp menu
     int mUnk38;                 // +0x38: compared with the scene that is drawn (0x8022D350)
     Matrix3x4 mMatrix;          // +0x3C
     Matrix3x4 mStartMatrix;     // +0x6C
@@ -260,13 +262,14 @@ struct Emitter : NB_LINK {
     const EffectSub* mSub;      // +0xBC
     const EffectParam* mParam;  // +0xC0
     NB_LINK* mParticles;       // +0xC4
-    float mUnkC8;               // +0xC8: radius around mPosition that is being computed
-    float mUnkCC;               // +0xCC: radius of the last frame
+    float mNextRadius;          // +0xC8: radius around mPosition that is being computed
+    float mRadius;              // +0xCC: radius of the last frame
     Vector3 mSpeed;             // +0xD0: added to the position every frame
     float mStepScale;           // +0xDC
 };
 
 // Running .efp part of an effect, sizeof 0x94, constructor 0x80238148.
+// Member names without a source in their comment are descriptive.
 struct EfpInstance {
     EfpInstance();   // 0x80238148
     ~EfpInstance();  // 0x802381D8, empty
@@ -292,7 +295,7 @@ struct EfpInstance {
 
     const EffectSub* mSub;    // +0x00: 0 while it is not used
     const EffectSub* mUnk04;  // +0x04
-    unsigned int mUnk08;      // +0x08: number of the effect
+    unsigned int mId;         // +0x08: number of the effect
     int mIndex;               // +0x0C
     float mTime;              // +0x10
     unsigned char mUnk14;     // +0x14
@@ -302,7 +305,7 @@ struct EfpInstance {
     const EffFile* mFile;     // +0x24
     const void* mKey;         // +0x28
     int mGroup;               // +0x2C
-    unsigned int mUnk30;      // +0x30: like Emitter::mUnk2C
+    unsigned int mInfoId;     // +0x30: like Emitter::mInfoId
     unsigned int mFlags;      // +0x34
     Locator mLocator;         // +0x38
     Matrix3x4 mMatrix;        // +0x48
@@ -310,16 +313,17 @@ struct EfpInstance {
     float mScale;             // +0x84
     NB_EFF_DIRECTOR* mDirector;  // +0x88
     unsigned char mUnk8C;     // +0x8C
-    int mUnk90;               // +0x90: like Emitter::mUnk34
+    int mKind;                // +0x90: like Emitter::mKind
 };
 
 // All running effects. It is the part of EffectManager at +0x4C and is set up by its constructor (0x80239828).
+// Member names without a source in their comment are descriptive.
 class NB_EFF_DIRECTOR {
 public:
     NB_EFF_DIRECTOR()  // inlined in 0x80239828
         : mEmitterNum(0), mEmitters(0), mFreeEmitters(0), mUsedEmitters(0), mParticleNum(0), mParticles(0),
           mFreeParticles(0), mUnk1C(0), mEfpNum(0), mEfps(0), mUnk28(0), mTime(0.0f), mUsedEmitterNum(0),
-          mUsedParticleNum(0), mUnk54(0), mTrailNum(0), mVertexNum(0), mModelNum(0), mUnk64(0), mUnk68(0), mUnk6C(0),
+          mUsedParticleNum(0), mUnk54(0), mTrailNum(0), mVertexNum(0), mModelNum(0), mUsedLayers(0), mStepCount(0), mKind(0),
           mUnk70(0), mBusy(0), mUnk78(0), mUnk7C(0) {}
 
     void fn_8022B850(int emitterNum, int particleNum, int efpNum);  // 0x8022B850: creates the lists
@@ -389,9 +393,9 @@ public:
     int mTrailNum;             // +0x58
     int mVertexNum;            // +0x5C
     int mModelNum;             // +0x60
-    unsigned int mUnk64;       // +0x64: layers that have something to draw
-    int mUnk68;                // +0x68: steps so far
-    int mUnk6C;                // +0x6C: for Emitter::mUnk34, set by EffectManager::SetUnkB8
+    unsigned int mUsedLayers;  // +0x64: layers that have something to draw
+    int mStepCount;            // +0x68: steps so far
+    int mKind;                 // +0x6C: for Emitter::mKind, set by EffectManager::SetUnkB8
     int mUnk70;                // +0x70: for Emitter::mUnk38
     volatile int mBusy;        // +0x74: 1 while a function works on the lists of the effects
     int mUnk78;                // +0x78: new emitters get flag 0x20

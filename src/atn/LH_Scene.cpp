@@ -36,13 +36,13 @@ void LoadScene::fn_804778DC(const SceneChunk* chunk) {
             float targetY = GetCurveValue(cameraChunk->mCurves[4], 0.0f);
             float targetZ = GetCurveValue(cameraChunk->mCurves[5], 0.0f);
             camera.SetTarget(targetX, targetY, targetZ);
-            camera.mUnk38 = GetCurveValue(cameraChunk->mCurves[9], 0.0f);
+            camera.mRoll = GetCurveValue(cameraChunk->mCurves[9], 0.0f);
             camera.mType = Camera::CAM_TYPE_2;
         } else {
             float angleX = GetCurveValue(cameraChunk->mCurves[6], 0.0f);
             float angleY = GetCurveValue(cameraChunk->mCurves[7], 0.0f);
             float angleZ = GetCurveValue(cameraChunk->mCurves[8], 0.0f);
-            camera.mUnk2C = Vector3(angleX, angleY, angleZ);
+            camera.mRotation = Vector3(angleX, angleY, angleZ);
             camera.mType = Camera::CAM_TYPE_1;
         }
         if (cameraChunk->mUnk18 == 1) {

@@ -194,7 +194,7 @@ void Em309GhoulSimple::LoopExecute() {
         BattleTask::HateStruct* hate = BattleTask::instance_->GetHateStruct(this);
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             int index = hate->GetCharaIndex(player);
-            hate->mUnk128[index] = player->mType == 0 ? 1.0f : 0.3f;
+            hate->mHateRate[index] = player->mType == 0 ? 1.0f : 0.3f;
         }
     }
 }
@@ -533,7 +533,7 @@ void Em309GhoulSimple::vfunc64() {
                     atn::Vector3 move(mMoveDirection.x * speed, -5.0f, mMoveDirection.z * speed);
                     if (lbl_8087EE98->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, 0x80020000, 0, 0)) {
                         mPosition = entry.mPosition;
-                        if ((entry.mUnk3C & 0x20) == 0x20) {
+                        if ((entry.mFlags & 0x20) == 0x20) {
                             atn::SE::Play("SE_EM309_016", entry.mPosition, 1.0f, 0, -1);
                             atn::Vector3 direction;
                             atn::Vector3 end = sphere.mCenter + mMoveDirection * 50.0f;
@@ -541,7 +541,7 @@ void Em309GhoulSimple::vfunc64() {
                             if (lbl_8087EE98->FindSegmentHit(&wall, sphere.mCenter, end, 0x80000000, 0, 0)) {
                                 direction = mMoveDirection;
                                 direction.y = 0.0f;
-                                direction.Transform(atn::RotMatrix(wall.mUnk28, (float)M_PI));
+                                direction.Transform(atn::RotMatrix(wall.mNormal, (float)M_PI));
                                 direction = -direction;
                                 direction.Normalize();
                             } else {
@@ -591,7 +591,7 @@ void Em309GhoulSimple::vfunc64() {
                             EnemyTask* enemy = EnemyManager::instance_ != 0
                                                    ? EnemyManager::instance_->FindByField58(summon.mEnemyId)
                                                    : 0;
-                            GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mUnk10D8 : 0;
+                            GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mScene : 0;
                             const gs::WarpPoint* point = scene != 0 ? scene->FindPoint(summon.mSummonWarpPoint) : 0;
                             if (enemy != 0 && point != 0) {
                                 atn::Vector3 position(point->mPosition);
@@ -637,7 +637,7 @@ void Em309GhoulSimple::UpdateCollision() {
     atn::Vector3 end;
     int spine = mModel.GetNodeNoByName("spine1", 0);
     if (spine > -1) {
-        end = mModel.mUnk008.mNodeMtx[spine].GetTranslation();
+        end = mModel.mPose.mNodeMtx[spine].GetTranslation();
     } else {
         end = start;
         end.y += mCollisionHeight - 2.0f * mColliSphere.mRadius;

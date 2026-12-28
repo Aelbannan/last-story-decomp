@@ -36,25 +36,25 @@ void PostFxManager::Draw() {
 PostFxManager::PostFxManager(Task* parent)
     : Task(parent),
       mAllocator(MemoryManager::Instance()->AllocFromMem2(BUFFER_SIZE, 0x20, MEMORY_TAG_6, "", "", 0, 0), BUFFER_SIZE),
-      mUnk778(14) {}
+      mLayer(14) {}
 
 PostFxManager::~PostFxManager() {}
 
 void PostFxManager::fn_800A9558() {
     if (RenderConfig::instance_->mBloom.mEnabled != 0) {
-        float depth = RenderConfig::instance_->mUnk238;
-        RenderManager::instance_->AddRender(&mBloom, mUnk778, depth);
+        float depth = RenderConfig::instance_->mBloomDepth;
+        RenderManager::instance_->AddRender(&mBloom, mLayer, depth);
     }
     if (mGodRay.fn_800AEF4C()) {
         RenderManager::instance_->AddRender(&mGodRay, 14, 0.0f);
     }
     if (RenderConfig::instance_->mDof.mEnabled != 0) {
-        float depth = RenderConfig::instance_->mUnk23C;
+        float depth = RenderConfig::instance_->mDofDepth;
         RenderManager::instance_->AddRender(&mDof, 14, depth);
     }
     RenderManager::instance_->AddRender(&mMotionBlur, 14, 0.0f);
     if (RenderConfig::instance_->mColorMatrix.mEnabled != 0) {
-        RenderManager::instance_->AddRender(&mColorMatrix, mUnk778, mColorMatrix.mCurrent.mPriority);
+        RenderManager::instance_->AddRender(&mColorMatrix, mLayer, mColorMatrix.mCurrent.mPriority);
     }
     RenderManager::instance_->AddRender(&mGamma, 14, RenderConfig::instance_->mGamma.mPriority);
     if (mRain.fn_800B0A48()) {

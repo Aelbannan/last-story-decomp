@@ -28,7 +28,7 @@ static const EffFile* sFile;      // 0x8087F360
 static const void* sKey;          // 0x8087F364
 static int sSkipSteps;            // 0x8087F368, steps that a new emitter does at once
 static int sSkipStepsBase;        // 0x8087F36C
-static unsigned int sUnk2C;       // 0x8087F370, for Emitter::mUnk2C
+static unsigned int sUnk2C;       // 0x8087F370, for Emitter::mInfoId
 
 static float sStep = 1.0f;        // 0x8087DBE0, frames of the current step
 static int sFullStep = 1;         // 0x8087DBE4, 0 while the step does not complete a frame
@@ -201,7 +201,7 @@ void fn_8022C3F0(NB_EFF_DIRECTOR* director) {
     director->mTrailNum = 0;
     director->mVertexNum = 0;
     director->mModelNum = 0;
-    director->mUnk64 = 0;
+    director->mUsedLayers = 0;
     Emitter* emitter = director->GetFirstEmitter();
     while (emitter != 0) {
         Emitter* next = static_cast<Emitter*>(emitter->mNext);
@@ -253,22 +253,22 @@ void fn_8022C3F0(NB_EFF_DIRECTOR* director) {
                 }
                 particle = nextParticle;
             }
-            emitter->mUnkCC = emitter->mUnkC8;
+            emitter->mRadius = emitter->mNextRadius;
             emitter->mFlags |= Emitter::FLAG_8000;
             emitter->mFlags &= ~Emitter::FLAG_4000;
             switch (emitter->mParam->mFlags & 0x30000000) {
                 case 0x10000000:
-                    director->mUnk64 |= 1;
+                    director->mUsedLayers |= 1;
                     break;
                 case 0x20000000:
-                    director->mUnk64 |= 2;
+                    director->mUsedLayers |= 2;
                     break;
                 case 0x30000000:
-                    director->mUnk64 |= 4;
+                    director->mUsedLayers |= 4;
                     break;
             }
             if ((emitter->mFlags & Emitter::FLAG_8) == Emitter::FLAG_8) {
-                director->mUnk64 |= 8;
+                director->mUsedLayers |= 8;
             }
             director->mUsedEmitterNum++;
         }
@@ -376,7 +376,7 @@ void NB_EFF_DIRECTOR::fn_8022D078(float step) {
     sStep = 1.0f;
     sFullStep = 1;
     while (step > 0.0f) {
-        mUnk68++;
+        mStepCount++;
         if (step < 1.0f) {
             sStep = step;
             mTime += step;
@@ -490,7 +490,7 @@ void NB_EFF_DIRECTOR::fn_8022D478(int arg1) {
         }
         Sphere sphere;
         sphere.mCenter = emitter->mPosition;
-        sphere.mRadius = emitter->mUnkCC;
+        sphere.mRadius = emitter->mRadius;
         Scene* scene = RenderManager::instance_->mScene;
         Sphere sceneSphere;
         if (RenderManager::instance_->mKind == 4) {
@@ -499,13 +499,13 @@ void NB_EFF_DIRECTOR::fn_8022D478(int arg1) {
                 scene = RenderManager::instance_->mScene;
             }
             sceneSphere = sphere;
-            sphere.mCenter.Transform(scene->mUnk124);
+            sphere.mCenter.Transform(scene->mReflectMatrix);
         }
         if (!camera.mFrustum.IsInside(sphere)) {
             continue;
         }
         if (RenderManager::instance_->mKind == 4) {
-            view = camera.mViewMtx * scene->mUnk124;
+            view = camera.mViewMtx * scene->mReflectMatrix;
             inverseView = GetInverse(view);
         } else if ((emitter->mParam->mFlags & 4) == 4) {
             scene = RenderManager::instance_->FindScene(sceneSphere);
@@ -596,16 +596,16 @@ int NB_EFF_DIRECTOR::fn_8022DA70(const EffectSub* sub, Emitter* emitter, const E
     }
     particle->mTime = 0.0f;
     particle->mFlags = 0;
-    fn_8022C9C8(&sLocator, 0, &particle->mMatrix, &particle->mUnk74, param->mFlags);
+    fn_8022C9C8(&sLocator, 0, &particle->mMatrix, &particle->mBasePosition, param->mFlags);
     particle->mMatrix.ClearTranslation();
-    particle->mUnk8C.Set(0.0f, 0.0f, 0.0f);
-    particle->mUnk68.Set(0.0f, 0.0f, 0.0f);
+    particle->mMoved.Set(0.0f, 0.0f, 0.0f);
+    particle->mStartOffset.Set(0.0f, 0.0f, 0.0f);
     if (!fn_80230780(sub, emitter, param, particle, time)) {
         particle->mFlags |= NB_PTCL::FLAG_DEAD;
         return 0;
     }
-    particle->mUnk74 += particle->mUnk68 * particle->mMatrix;
-    particle->mPosition = particle->mUnk74 + particle->mUnk8C;
+    particle->mBasePosition += particle->mStartOffset * particle->mMatrix;
+    particle->mPosition = particle->mBasePosition + particle->mMoved;
     fn_80231508(particle);
     if ((param->mFlags & 0x20000) != 0) {
         particle->mTrail.Init(mTrails.Alloc(), 64);
@@ -628,14 +628,14 @@ void fn_8022DD1C(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, con
         }
     }
     if ((emitter->mFlags & 0x20) == 0x20) {
-        particle->mUnk10 |= 0x400000;
+        particle->mDrawFlags |= 0x400000;
     } else {
-        particle->mUnk10 &= ~0x400000;
+        particle->mDrawFlags &= ~0x400000;
     }
     if ((emitter->mFlags & 0x100) == 0x100) {
-        particle->mUnk10 |= 0x800000;
+        particle->mDrawFlags |= 0x800000;
     } else {
-        particle->mUnk10 &= ~0x800000;
+        particle->mDrawFlags &= ~0x800000;
     }
     const EffectEntry* entry = particle->mEntry;
     float centerX = entry->mCenter[0];
@@ -687,7 +687,7 @@ void fn_8022DD1C(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, con
         matrix.SetTranslation(position.x, position.y, position.z);
         centerX = 1.0f - centerX;
     } else if ((param->mFlags & 0x200) != 0) {
-        matrix = EulerMatrixYXZ(0.0f, RenderManager::instance_->mCamera.mUnk2C.y, -particle->mRotation.z);
+        matrix = EulerMatrixYXZ(0.0f, RenderManager::instance_->mCamera.mRotation.y, -particle->mRotation.z);
         rect.x += rect.z;
         rect.z = -rect.z;
         matrix.SetTranslation(position.x, position.y, position.z);
@@ -697,7 +697,7 @@ void fn_8022DD1C(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, con
             matrix.Scale(maxScale, maxScale, maxScale);
         }
     } else if ((param->mFlags & 0x400) != 0) {
-        Matrix3x4 rotation = EulerMatrixYXZ(0.0f, RenderManager::instance_->mCamera.mUnk2C.y, -particle->mRotation.z);
+        Matrix3x4 rotation = EulerMatrixYXZ(0.0f, RenderManager::instance_->mCamera.mRotation.y, -particle->mRotation.z);
         rect.x += rect.z;
         rect.z = -rect.z;
         matrix = particle->mMatrix * rotation;
@@ -721,7 +721,7 @@ void fn_8022DD1C(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, con
         matrix.ClearTranslation();
         matrix.Scale(particle->mScale * entry->mRadius);
         matrix.SetTranslation(position.x, position.y, position.z);
-        fn_80236FFC(&matrix, particle->mModel, &color, particle->mUnk10, &particle->mUnkDC, view, scene);
+        fn_80236FFC(&matrix, particle->mModel, &color, particle->mDrawFlags, &particle->mUnkDC, view, scene);
     } else if ((param->mFlags & 0x20000) == 0x20000) {
         if (particle->mTrail.mCount > 1) {
             int division = EFF_MAX((int)param->mSize.z, 1);
@@ -802,7 +802,7 @@ void fn_8022DD1C(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, con
                     }
                     u += uStep;
                 }
-                fn_80236B84(num, vertices, particle->mTexture, particle->mTexture2, &color, particle->mUnk10,
+                fn_80236B84(num, vertices, particle->mTexture, particle->mTexture2, &color, particle->mDrawFlags,
                             param->mUnk68, 1, view, scene);
             }
         }
@@ -830,7 +830,7 @@ void fn_8022DD1C(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, con
             vertices[1].mPosition.Transform(matrix);
             vertices[2].mPosition.Transform(matrix);
             vertices[3].mPosition.Transform(matrix);
-            fn_80236B84(4, vertices, particle->mTexture, particle->mTexture2, &color, particle->mUnk10, param->mUnk68,
+            fn_80236B84(4, vertices, particle->mTexture, particle->mTexture2, &color, particle->mDrawFlags, param->mUnk68,
                         billboard, view, scene);
         }
     }
@@ -897,9 +897,9 @@ int NB_EFF_DIRECTOR::fn_8022FAC4(const EffectSub* sub, int index, unsigned int t
         emitter->mFile = sFile;
         emitter->mKey = sKey;
         emitter->mGroup = sGroup;
-        emitter->mUnk2C = sUnk2C;
-        emitter->mUnk30 = sLastId;
-        emitter->mUnk34 = mUnk6C;
+        emitter->mInfoId = sUnk2C;
+        emitter->mId = sLastId;
+        emitter->mKind = mKind;
         emitter->mUnk38 = mUnk70;
         emitter->mScale = scale * emitter->mParam->mScale;
         emitter->mColor = *color;
@@ -911,8 +911,8 @@ int NB_EFF_DIRECTOR::fn_8022FAC4(const EffectSub* sub, int index, unsigned int t
         emitter->mStartMatrix = emitter->mMatrix;
         fn_8022C9C8(&emitter->mLocator, &emitter->mMatrix, 0, &emitter->mPosition, emitter->mParam->mFlags);
         emitter->mDelete = 0;
-        emitter->mUnkC8 = 0.0f;
-        emitter->mUnkCC = 0.0f;
+        emitter->mNextRadius = 0.0f;
+        emitter->mRadius = 0.0f;
         emitter->mSpeed = Vector3(0.0f, 0.0f, 0.0f);
         emitter->mStepScale = 1.0f;
         if (sSkipSteps > 0) {
@@ -929,7 +929,7 @@ int NB_EFF_DIRECTOR::fn_8022FAC4(const EffectSub* sub, int index, unsigned int t
                     mEfps[j].fn_802383D8(this, firstEmitter, i);
                     mEfps[j].mFile = sFile;
                     mEfps[j].SetKey(sKey, sGroup);
-                    mEfps[j].mUnk30 = sUnk2C;
+                    mEfps[j].mInfoId = sUnk2C;
                     break;
                 }
             }
@@ -1028,7 +1028,7 @@ void NB_EFF_DIRECTOR::fn_802301EC(Emitter* emitter, const EffectParam* param, co
     Vector3 position = emitter->mSpeed * sStep;
     position += GetTranslation(emitter->mMatrix);
     emitter->mMatrix.SetTranslation(position.x, position.y, position.z);
-    emitter->mUnkC8 = 0.0f;
+    emitter->mNextRadius = 0.0f;
     if (time % interval == 0) {
         for (int i = 0; i < num; i++) {
             fn_8022DA70(emitter->mSub, emitter, param, (float)i / (float)num);
@@ -1046,11 +1046,11 @@ int fn_80230780(const EffectSub* sub, Emitter* emitter, const EffectParam* param
         const EffectEntry* entry = &sub->mEntries[param->mEntry];
         particle->mEntry = entry;
         if (entry->mRandomFrame == 1) {
-            particle->mUnk20 = entry->mFrameNum != 0 ? rand() % entry->mFrameNum : 0;
+            particle->mStartTexFrame = entry->mFrameNum != 0 ? rand() % entry->mFrameNum : 0;
         } else {
-            particle->mUnk20 = 0;
+            particle->mStartTexFrame = 0;
         }
-        particle->mUnk24 = particle->mUnk20;
+        particle->mTexFrame = particle->mStartTexFrame;
         if (sub->mEntries[param->mEntry].mType104 == 2) {
             particle->mTexture = &sub->mResults[param->mEntry].mTextures->mTexture0;
             particle->mTexture2 = &sub->mResults[param->mEntry].mTextures->mTexture1;
@@ -1101,16 +1101,16 @@ int fn_80230780(const EffectSub* sub, Emitter* emitter, const EffectParam* param
         particle->mScale.z = particle->mScaleRatio[1] * particle->mScale.x;
     }
     if (HasCurve(emitter->mSub, index, CURVE_FLAG_40)) {
-        particle->mUnkCC = fn_8023329C(CURVE_18, index, emitter->mSub, 0.0f, particle->mRandomCC, 0);
-        particle->mUnkCC *= emitter->mScale;
+        particle->mOrbitRadius = fn_8023329C(CURVE_18, index, emitter->mSub, 0.0f, particle->mRandomCC, 0);
+        particle->mOrbitRadius *= emitter->mScale;
     } else {
-        particle->mUnkCC = param->mUnk1E4 + particle->mRandomCC;
-        particle->mUnkCC *= emitter->mScale;
+        particle->mOrbitRadius = param->mUnk1E4 + particle->mRandomCC;
+        particle->mOrbitRadius *= emitter->mScale;
     }
-    fn_80233810(&particle->mUnkD0, particle, index, emitter);
+    fn_80233810(&particle->mOrbitRotation, particle, index, emitter);
     if (param->mUnkA0 != 0) {
-        particle->mUnkD0.y = particle->mRatioD0[0] * particle->mUnkD0.x;
-        particle->mUnkD0.z = particle->mRatioD0[1] * particle->mUnkD0.x;
+        particle->mOrbitRotation.y = particle->mRatioD0[0] * particle->mOrbitRotation.x;
+        particle->mOrbitRotation.z = particle->mRatioD0[1] * particle->mOrbitRotation.x;
     }
     fn_802339A8(&particle->mVelocity, particle, index, emitter);
     particle->mVelocity.x *= emitter->mScale;
@@ -1137,54 +1137,54 @@ int fn_80230780(const EffectSub* sub, Emitter* emitter, const EffectParam* param
         particle->mUnkE0 = 0.0f;
     }
     if ((param->mFlags & 8) != 0) {
-        particle->mUnk10 = 2;
+        particle->mDrawFlags = 2;
     } else {
-        particle->mUnk10 = 6;
+        particle->mDrawFlags = 6;
     }
     if ((param->mFlags & 4) != 0) {
-        particle->mUnk10 |= 0x10;
+        particle->mDrawFlags |= 0x10;
     }
     if ((param->mFlags & 0x02000000) == 0) {
-        particle->mUnk10 |= 8;
+        particle->mDrawFlags |= 8;
     }
     if ((param->mFlags & 0x04000000) != 0) {
-        particle->mUnk10 |= 0x10000;
+        particle->mDrawFlags |= 0x10000;
     } else if ((param->mFlags & 0x08000000) != 0) {
-        particle->mUnk10 |= 0x20000;
+        particle->mDrawFlags |= 0x20000;
     }
     if ((param->mFlags & 0x100) != 0) {
-        particle->mUnk10 |= 0x80;
+        particle->mDrawFlags |= 0x80;
     }
-    particle->mUnk10 |= 1;
+    particle->mDrawFlags |= 1;
     switch (param->mFlags & 0xC0000000) {
         case 0x40000000:
-            particle->mUnk10 |= 0x40000;
+            particle->mDrawFlags |= 0x40000;
             break;
         case 0x80000000:
-            particle->mUnk10 |= 0x80000;
+            particle->mDrawFlags |= 0x80000;
             break;
     }
     switch (param->mBlendType) {
         case 1:
-            particle->mUnk10 |= 0x100;
+            particle->mDrawFlags |= 0x100;
             break;
         case 2:
-            particle->mUnk10 |= 0x400;
+            particle->mDrawFlags |= 0x400;
             break;
         case 3:
-            particle->mUnk10 |= 0x200;
+            particle->mDrawFlags |= 0x200;
             break;
         case 4:
-            particle->mUnk10 |= 0x800;
+            particle->mDrawFlags |= 0x800;
             break;
         case 5:
-            particle->mUnk10 |= 0x1000;
+            particle->mDrawFlags |= 0x1000;
             break;
     }
     if (sub->mEntries[param->mEntry].mType104 == 2) {
-        particle->mUnk10 |= 0x200000;
+        particle->mDrawFlags |= 0x200000;
     }
-    particle->mUnk68 += position;
+    particle->mStartOffset += position;
     particle->mTrail.mStart = 0;
     particle->mTrail.mCount = 0;
     particle->mDirection = Vector3(0.0f, 0.0f, 0.0f);
@@ -1238,33 +1238,33 @@ void fn_80230F3C(Emitter* emitter, const NB_PTCL* particle) {
         radius = (particle->mPosition - emitter->mPosition).GetLength() + Abs(size);
     }
     radius = EFF_MAX(0.01f, radius);
-    if (radius > emitter->mUnkC8) {
-        emitter->mUnkC8 = radius;
+    if (radius > emitter->mNextRadius) {
+        emitter->mNextRadius = radius;
     }
 }
 
 // 0x80231508: moves a particle away from the center of its rotation.
 void fn_80231508(NB_PTCL* particle) {
-    if (0.0f != particle->mUnkCC) {
+    if (0.0f != particle->mOrbitRadius) {
         Matrix3x4 matrix;
-        if (0.0f != particle->mUnkD0.x || 0.0f != particle->mUnkD0.y || 0.0f != particle->mUnkD0.z) {
-            if (0.0f != particle->mUnkD0.x || 0.0f != particle->mUnkD0.y) {
-                if (0.0f != particle->mUnkD0.x) {
-                    matrix = RotMatrix('x', particle->mUnkD0.x).fn_8008CD50(RotMatrix('y', particle->mUnkD0.y));
+        if (0.0f != particle->mOrbitRotation.x || 0.0f != particle->mOrbitRotation.y || 0.0f != particle->mOrbitRotation.z) {
+            if (0.0f != particle->mOrbitRotation.x || 0.0f != particle->mOrbitRotation.y) {
+                if (0.0f != particle->mOrbitRotation.x) {
+                    matrix = RotMatrix('x', particle->mOrbitRotation.x).fn_8008CD50(RotMatrix('y', particle->mOrbitRotation.y));
                 } else {
-                    matrix = RotMatrix('y', particle->mUnkD0.y);
+                    matrix = RotMatrix('y', particle->mOrbitRotation.y);
                 }
             } else {
                 matrix.SetIdentity();
             }
-            if (0.0f != particle->mUnkD0.z) {
-                matrix.PreMultiply(RotMatrix('z', particle->mUnkD0.z));
+            if (0.0f != particle->mOrbitRotation.z) {
+                matrix.PreMultiply(RotMatrix('z', particle->mOrbitRotation.z));
             }
             PSMTXConcat(particle->mMatrix.m, matrix.m, matrix.m);
         } else {
             matrix = particle->mMatrix;
         }
-        particle->mPosition += Vector3(0.0f, 0.0f, particle->mUnkCC) * matrix;
+        particle->mPosition += Vector3(0.0f, 0.0f, particle->mOrbitRadius) * matrix;
     }
 }
 
@@ -1274,10 +1274,10 @@ void fn_80231754(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* matrix) {
     for (; particle != 0; particle = static_cast<NB_PTCL*>(particle->mNext)) {
         Vector3 oldPosition = particle->mPosition;
         if (param->mUnk238 < 0 || particle->mTime < param->mUnk238) {
-            fn_8022C9C8(&sLocator, 0, &particle->mMatrix, &particle->mUnk74, param->mFlags);
+            fn_8022C9C8(&sLocator, 0, &particle->mMatrix, &particle->mBasePosition, param->mFlags);
             particle->mMatrix.ClearTranslation();
-            particle->mUnk74 += particle->mUnk68 * particle->mMatrix;
-            particle->mPosition = particle->mUnk74 + particle->mUnk8C;
+            particle->mBasePosition += particle->mStartOffset * particle->mMatrix;
+            particle->mPosition = particle->mBasePosition + particle->mMoved;
             fn_80231508(particle);
         }
         if ((particle->mFlags & NB_PTCL::FLAG_DEAD) != NB_PTCL::FLAG_DEAD) {
@@ -1305,8 +1305,8 @@ int fn_8023193C(const Emitter* emitter, const EffectParam* param, NB_PTCL* parti
     }
     if (particle->mEntry->mType104 != 1) {
         int time = (int)(particle->mTime * param->mAnimeSpeed);
-        particle->mUnk24 = fn_8022D790(&particle->mTexRect, particle->mEntry, time, (int)particle->mLife,
-                                       &particle->mUnk20, particle->mUnk24);
+        particle->mTexFrame = fn_8022D790(&particle->mTexRect, particle->mEntry, time, (int)particle->mLife,
+                                       &particle->mStartTexFrame, particle->mTexFrame);
     }
     if (isNew) {
         return 0;
@@ -1345,19 +1345,19 @@ int fn_8023193C(const Emitter* emitter, const EffectParam* param, NB_PTCL* parti
         move.x = move.y = move.z = 0.0f;
     }
     move += emitter->mSpeed;
-    particle->mUnk8C += sStep * move;
-    particle->mPosition = particle->mUnk74;
-    particle->mPosition += particle->mUnk8C;
+    particle->mMoved += sStep * move;
+    particle->mPosition = particle->mBasePosition;
+    particle->mPosition += particle->mMoved;
     fn_80231508(particle);
 
     if (sub->mFixedFlags == 0 || (sub->mFixedFlags[index] & 0x20) != 0x20) {
         if (HasCurve(sub, index, CURVE_FLAG_40)) {
-            particle->mUnkCC = fn_8023329C(CURVE_18, index, sub, rate, particle->mRandomCC, 0);
-            particle->mUnkCC *= emitter->mScale;
+            particle->mOrbitRadius = fn_8023329C(CURVE_18, index, sub, rate, particle->mRandomCC, 0);
+            particle->mOrbitRadius *= emitter->mScale;
         } else {
-            particle->mUnkCC += sStep * (param->mUnk1EC * emitter->mScale);
+            particle->mOrbitRadius += sStep * (param->mUnk1EC * emitter->mScale);
             if (sFullStep != 0) {
-                particle->mUnkCC *= param->mUnk1F0;
+                particle->mOrbitRadius *= param->mUnk1F0;
             }
         }
     }
@@ -1365,22 +1365,22 @@ int fn_8023193C(const Emitter* emitter, const EffectParam* param, NB_PTCL* parti
     if (sub->mFixedFlags == 0 || (sub->mFixedFlags[index] & 0x40) != 0x40) {
         if (HasCurve(sub, index, CURVE_FLAG_80)) {
             int multiply = param->mUnk9C & 1;
-            particle->mUnkD0.x = fn_8023329C(CURVE_19, index, sub, rate, particle->mRandomD0.x, multiply);
-            particle->mUnkD0.y = fn_8023329C(CURVE_19 + 1, index, sub, rate, particle->mRandomD0.y, multiply);
-            particle->mUnkD0.z = fn_8023329C(CURVE_19 + 2, index, sub, rate, particle->mRandomD0.z, multiply);
+            particle->mOrbitRotation.x = fn_8023329C(CURVE_19, index, sub, rate, particle->mRandomD0.x, multiply);
+            particle->mOrbitRotation.y = fn_8023329C(CURVE_19 + 1, index, sub, rate, particle->mRandomD0.y, multiply);
+            particle->mOrbitRotation.z = fn_8023329C(CURVE_19 + 2, index, sub, rate, particle->mRandomD0.z, multiply);
         } else {
-            particle->mUnkD0.x += sStep * param->mUnk210.x;
-            particle->mUnkD0.y += sStep * param->mUnk210.y;
-            particle->mUnkD0.z += sStep * param->mUnk210.z;
+            particle->mOrbitRotation.x += sStep * param->mUnk210.x;
+            particle->mOrbitRotation.y += sStep * param->mUnk210.y;
+            particle->mOrbitRotation.z += sStep * param->mUnk210.z;
             if (sFullStep != 0) {
-                particle->mUnkD0.x *= param->mUnk21C.x;
-                particle->mUnkD0.y *= param->mUnk21C.y;
-                particle->mUnkD0.z *= param->mUnk21C.z;
+                particle->mOrbitRotation.x *= param->mUnk21C.x;
+                particle->mOrbitRotation.y *= param->mUnk21C.y;
+                particle->mOrbitRotation.z *= param->mUnk21C.z;
             }
         }
         if (param->mUnkA0 != 0) {
-            particle->mUnkD0.y = particle->mRatioD0[0] * particle->mUnkD0.x;
-            particle->mUnkD0.z = particle->mRatioD0[1] * particle->mUnkD0.x;
+            particle->mOrbitRotation.y = particle->mRatioD0[0] * particle->mOrbitRotation.x;
+            particle->mOrbitRotation.z = particle->mRatioD0[1] * particle->mOrbitRotation.x;
         }
     }
 
@@ -1421,8 +1421,8 @@ int fn_8023193C(const Emitter* emitter, const EffectParam* param, NB_PTCL* parti
                 particle->mVelocity.y *= -param->mBounce;
                 if (particle->mVelocity.y < sStep * gravity) {
                     bounce = particle->mVelocity.y = 0.0f;
-                    Vector3 offset = particle->mPosition - (particle->mUnk74 + particle->mUnk8C);
-                    particle->mUnk8C.y = ground + (radius + bounce) - (particle->mUnk74.y + offset.y);
+                    Vector3 offset = particle->mPosition - (particle->mBasePosition + particle->mMoved);
+                    particle->mMoved.y = ground + (radius + bounce) - (particle->mBasePosition.y + offset.y);
                 } else {
                     particle->mVelocity.y -= sStep * gravity;
                     bounce = -param->mBounce * (bottom - ground);
@@ -1693,13 +1693,13 @@ void NB_EFF_DIRECTOR::fn_80232ED4(int arg1) {
     Emitter* emitter = GetFirstEmitter();
     while (emitter != 0) {
         Emitter* next = static_cast<Emitter*>(emitter->mNext);
-        if (emitter->mUnk34 == arg1) {
+        if (emitter->mKind == arg1) {
             Emitter::Kill(emitter);
         }
         emitter = next;
     }
     for (int i = 0; i < mEfpNum; i++) {
-        if (arg1 == mEfps[i].mUnk90) {
+        if (arg1 == mEfps[i].mKind) {
             mEfps[i].fn_80238560();
         }
     }
@@ -1710,7 +1710,7 @@ void NB_EFF_DIRECTOR::fn_80232F84(int arg1) {
     Emitter* emitter = GetFirstEmitter();
     while (emitter != 0) {
         Emitter* next = static_cast<Emitter*>(emitter->mNext);
-        if (emitter->mUnk34 == arg1) {
+        if (emitter->mKind == arg1) {
             fn_802328EC(emitter, 1);
         }
         emitter = next;
@@ -1919,7 +1919,7 @@ void fn_80233678(Vector3* size, NB_PTCL* particle, int index, const Emitter* emi
     }
 }
 
-// 0x80233810: first value of NB_PTCL::mUnkD0
+// 0x80233810: first value of NB_PTCL::mOrbitRotation
 void fn_80233810(Vector3* value, NB_PTCL* particle, int index, const Emitter* emitter) {
     const EffectSub* sub = emitter->mSub;
     const EffectParam* param = emitter->mParam;
@@ -2081,11 +2081,11 @@ unsigned int fn_802346B4() {
     return sUnk2C;
 }
 
-// 0x802346BC: is there an effect with the given upper half of Emitter::mUnk2C.
+// 0x802346BC: is there an effect with the given upper half of Emitter::mInfoId.
 int NB_EFF_DIRECTOR::fn_802346BC(unsigned int arg1) const {
     for (const Emitter* emitter = GetFirstEmitter(); emitter != 0;
          emitter = static_cast<const Emitter*>(emitter->mNext)) {
-        if ((emitter->mUnk2C & 0xFFFF0000) == arg1) {
+        if ((emitter->mInfoId & 0xFFFF0000) == arg1) {
             return 1;
         }
     }
@@ -2095,13 +2095,13 @@ int NB_EFF_DIRECTOR::fn_802346BC(unsigned int arg1) const {
 // 0x802346F0
 void NB_EFF_DIRECTOR::fn_802346F0(unsigned int arg1, unsigned int flags) {
     for (Emitter* emitter = GetFirstEmitter(); emitter != 0; emitter = static_cast<Emitter*>(emitter->mNext)) {
-        if (emitter->mUnk2C == arg1) {
+        if (emitter->mInfoId == arg1) {
             emitter->mFlags |= flags;
         }
     }
     for (int i = 0; i < mEfpNum; i++) {
         EfpInstance* efp = &mEfps[i];
-        if (efp->mUnk30 == arg1) {
+        if (efp->mInfoId == arg1) {
             efp->mFlags |= flags;
         }
     }
@@ -2110,13 +2110,13 @@ void NB_EFF_DIRECTOR::fn_802346F0(unsigned int arg1, unsigned int flags) {
 // 0x80234764
 void NB_EFF_DIRECTOR::fn_80234764(unsigned int arg1, const Vector3& speed) {
     for (Emitter* emitter = GetFirstEmitter(); emitter != 0; emitter = static_cast<Emitter*>(emitter->mNext)) {
-        if (emitter->mUnk2C == arg1) {
+        if (emitter->mInfoId == arg1) {
             emitter->mSpeed = speed;
         }
     }
     for (int i = 0; i < mEfpNum; i++) {
         EfpInstance* efp = &mEfps[i];
-        if (efp->mUnk30 == arg1) {
+        if (efp->mInfoId == arg1) {
             efp->mSpeed = speed;
         }
     }
@@ -2127,7 +2127,7 @@ void NB_EFF_DIRECTOR::fn_802347DC(unsigned int arg1, int stop) {
     Emitter* emitter = GetFirstEmitter();
     while (emitter != 0) {
         Emitter* next = static_cast<Emitter*>(emitter->mNext);
-        if (emitter->mUnk2C == arg1) {
+        if (emitter->mInfoId == arg1) {
             if (stop == 0) {
                 Emitter::Kill(emitter);
             } else {
@@ -2138,7 +2138,7 @@ void NB_EFF_DIRECTOR::fn_802347DC(unsigned int arg1, int stop) {
     }
     for (int i = 0; i < mEfpNum; i++) {
         EfpInstance* efp = &mEfps[i];
-        if (efp->mUnk30 == arg1) {
+        if (efp->mInfoId == arg1) {
             if (stop == 0) {
                 efp->fn_80238560();
             } else {
@@ -2151,13 +2151,13 @@ void NB_EFF_DIRECTOR::fn_802347DC(unsigned int arg1, int stop) {
 // 0x802348E4
 void NB_EFF_DIRECTOR::fn_802348E4(unsigned int id, unsigned int flags) {
     for (Emitter* emitter = GetFirstEmitter(); emitter != 0; emitter = static_cast<Emitter*>(emitter->mNext)) {
-        if (emitter->mUnk30 == id) {
+        if (emitter->mId == id) {
             emitter->mFlags |= flags;
         }
     }
     for (int i = 0; i < mEfpNum; i++) {
         EfpInstance* efp = &mEfps[i];
-        if (efp->mUnk08 == id) {
+        if (efp->mId == id) {
             efp->mFlags |= flags;
         }
     }
@@ -2168,7 +2168,7 @@ void NB_EFF_DIRECTOR::fn_80234958(unsigned int id, int stop) {
     Emitter* emitter = GetFirstEmitter();
     while (emitter != 0) {
         Emitter* next = static_cast<Emitter*>(emitter->mNext);
-        if (emitter->mUnk30 == id) {
+        if (emitter->mId == id) {
             if (stop == 0) {
                 Emitter::Kill(emitter);
             } else {
@@ -2179,7 +2179,7 @@ void NB_EFF_DIRECTOR::fn_80234958(unsigned int id, int stop) {
     }
     for (int i = 0; i < mEfpNum; i++) {
         EfpInstance* efp = &mEfps[i];
-        if (efp->mUnk08 == id) {
+        if (efp->mId == id) {
             if (stop == 0) {
                 efp->fn_80238560();
             } else {

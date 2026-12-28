@@ -90,7 +90,7 @@ bool Em101ElderZesyaSecond::Query() {
     if (!IsLoading() && (mGimmick == 0 || mGimmick->IsQueriedTask()) && !mParamFile.IsLoading() &&
         !mCm00200Efp.IsLoading() && !mBs066eEfp.IsLoading() && !mBs067aEfp.IsLoading() && !mBs067bEfp.IsLoading() &&
         !mUi002bEfp.IsLoading() && !mBs007aEfp.IsLoading()) {
-        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
+        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mScene != 0) {
             atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
             do {
                 const char* cell = csv.GetNextCell();
@@ -102,13 +102,13 @@ bool Em101ElderZesyaSecond::Query() {
                     int id;
                     do {
                         id = atn::atoi(csv.GetNextCell());
-                        const gs::WarpPoint* point = GameTask::instance_->mUnk10D8->FindPoint(id);
+                        const gs::WarpPoint* point = GameTask::instance_->mScene->FindPoint(id);
                         if (point != 0) {
                             mWarpPoint.push_back(point);
                         }
                     } while (id != 0);
                 } else if (strcmp(cell, "center_warp_point") == 0) {
-                    mCenterWarpPoint = GameTask::instance_->mUnk10D8->FindPoint(::atoi(csv.GetNextCell()));
+                    mCenterWarpPoint = GameTask::instance_->mScene->FindPoint(::atoi(csv.GetNextCell()));
                 }
             } while (csv.NextLine());
         }
@@ -147,10 +147,10 @@ inline void Em101ElderZesyaSecond::ControlBarrier() {
     if (fabsf(frame - 24.0f) < FLT_EPSILON) {
         mBarrierActive = 1;
         mUnk1558 = 0;
-        atn::EffectManager::instance_->mDirector.mUnk6C = 2;
+        atn::EffectManager::instance_->mDirector.mKind = 2;
         atn::eff::nbEffGroup(this, 1001);
         PlayBarrierEfp();
-        atn::EffectManager::instance_->mDirector.mUnk6C = 0;
+        atn::EffectManager::instance_->mDirector.mKind = 0;
         atn::SE::Play(sBarrierSounds[0], mPosition, 1.0f, 0, -1);
         int flag = mBarrierType == 0 ? 233 : 234;
         if (GameTask::instance_->GetLocalFlag(flag) == 0) {
@@ -218,8 +218,8 @@ void Em101ElderZesyaSecond::LoopExecute() {
                         ResetAction();
                         mActionMode = 9;
                         SetControlMode(3);
-                        mModel.mUnk34C = 1;
-                        mModel.mMotionSets[0].mUnk20 = 1.0f;
+                        mModel.mActiveSetNum = 1;
+                        mModel.mMotionSets[0].mWeight = 1.0f;
                         mModel.SetMotionSpeed(0, 1.0f);
                         mModel.SetMotion(0, 0x6A, 0.0f, 0, 0, 0.1f, 1);
                     } else {
@@ -245,8 +245,8 @@ void Em101ElderZesyaSecond::LoopExecute() {
                         ResetAction();
                         mActionMode = 10;
                         SetControlMode(3);
-                        mModel.mUnk34C = 1;
-                        mModel.mMotionSets[0].mUnk20 = 1.0f;
+                        mModel.mActiveSetNum = 1;
+                        mModel.mMotionSets[0].mWeight = 1.0f;
                         mModel.SetMotionSpeed(0, 1.0f);
                         mModel.SetMotion(0, 0x1EA, 0.0f, 0, 0, 0.1f, 1);
                         atn::eff::nbEffGroup(this, 0x65);
@@ -271,7 +271,7 @@ void Em101ElderZesyaSecond::LoopExecute() {
             if (hate != 0) {
                 int index = hate->GetCharaIndex(this);
                 if (index >= 0) {
-                    hate->mUnk128[index] = 100.0f;
+                    hate->mHateRate[index] = 100.0f;
                 }
             }
         }
@@ -360,8 +360,8 @@ void Em101ElderZesyaSecond::DamagedSub(AttackInfo& info) {
             fn_8015495C(0, 1, 1, 1);
             fn_8016DA4C();
             mActionMode = 2;
-            mModel.mUnk34C = 1;
-            mModel.mMotionSets[0].mUnk20 = 1.0f;
+            mModel.mActiveSetNum = 1;
+            mModel.mMotionSets[0].mWeight = 1.0f;
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x2E, 0.0f, 0, 0, 0.1f, 1);
             AddDefeatExp();
@@ -418,8 +418,8 @@ void Em101ElderZesyaSecond::fn_8025BD1C() {
             ResetAction();
             mActionMode = 8;
             SetControlMode(3);
-            mModel.mUnk34C = 1;
-            mModel.mMotionSets[0].mUnk20 = 1.0f;
+            mModel.mActiveSetNum = 1;
+            mModel.mMotionSets[0].mWeight = 1.0f;
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x6B, 0.0f, 0, 0, 0.1f, 1);
         } else {
@@ -475,8 +475,8 @@ void Em101ElderZesyaSecond::fn_8025C29C(int index) {
     mSkillIndex = index;
     mSkill = db::GetSkill(mSkillIds[index]);
     mRiseStartPosition = mPosition;
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x66, 0.0f, 1, 0, 0.1f, 1);
     mChantFrame = 0.0f;
@@ -492,8 +492,8 @@ void Em101ElderZesyaSecond::fn_8025C460() {
     ResetAction();
     mActionMode = 11;
     SetControlMode(3);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x1EA, 0.0f, 0, 0, 0.1f, 1);
     fn_8025C7A8(mWarpPosition, mWarpRotationY);

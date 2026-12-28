@@ -15,13 +15,13 @@ Camera::Camera(CAM_TYPE type, CAM_PROJECTION projection)
       mPosition(1.0f, 1.0f, 1.0f),
       mTarget(0.0f, 0.0f, 0.0f),
       mUpVector(0.0f, 1.0f, 0.0f),
-      mUnk2C((float)M_PI / 4.0f, (float)M_PI / 4.0f, 0.0f),
-      mUnk38(0.0f),
+      mRotation((float)M_PI / 4.0f, (float)M_PI / 4.0f, 0.0f),
+      mRoll(0.0f),
       mTop(1.0f),
       mBottom(-1.0f),
       mLeft(-1.0f),
       mRight(1.0f),
-      mUnk4C(1.0f),
+      mLength(1.0f),
       mAngleOfView((float)M_PI / 6.0f),
       mAspectRate(1.0f),
       mNearClip(1.0f),
@@ -38,9 +38,9 @@ void Camera::CalcMatrix() {
                 mTarget.z += 0.1f;
             }
             mViewMtx.SetLookAt(mPosition, mTarget, mUpVector);
-            mUnk2C = -GetDirection();
-            DirectionToRotation(mUnk2C);
-            mUnk4C = (mTarget - mPosition).GetLength();
+            mRotation = -GetDirection();
+            DirectionToRotation(mRotation);
+            mLength = (mTarget - mPosition).GetLength();
             break;
         }
         case CAM_TYPE_2: {
@@ -68,8 +68,8 @@ void Camera::CalcMatrix() {
                 side.Normalize();
                 Vector3 up;
                 up = back.CrossProduct(side);
-                float c = cosf(mUnk38);
-                float s = sinf(mUnk38);
+                float c = cosf(mRoll);
+                float s = sinf(mRoll);
                 Vector3 newSide;
                 newSide.x = s * up.x + c * side.x;
                 newSide.y = s * up.y;
@@ -88,12 +88,12 @@ void Camera::CalcMatrix() {
         }
         case CAM_TYPE_1: {
             mViewMtx = TransMatrix(mPosition);
-            mViewMtx.PreMultiply(EulerMatrix(mUnk2C));
+            mViewMtx.PreMultiply(EulerMatrix(mRotation));
             mUpVector.Set(0.0f, 1.0f, 0.0f);
-            Matrix3x4 matrix = RotMatrix('z', mUnk2C.z);
+            Matrix3x4 matrix = RotMatrix('z', mRotation.z);
             mUpVector.Transform(matrix);
-            mTarget.Set(0.0f, 0.0f, mUnk4C);
-            matrix = fn_8030CA38(mUnk2C.x, mUnk2C.y, 0.0f);
+            mTarget.Set(0.0f, 0.0f, mLength);
+            matrix = fn_8030CA38(mRotation.x, mRotation.y, 0.0f);
             mTarget.Transform(matrix);
             break;
         }

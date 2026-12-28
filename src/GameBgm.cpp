@@ -325,7 +325,7 @@ void GameBgm::fn_8037D684(int mapType, int mapId, int mapSubId) {
 }
 
 void GameBgm::fn_8037D758() {
-    if (GameTask::instance_ == 0 || GameTask::instance_->mUnk10D8 == 0) {
+    if (GameTask::instance_ == 0 || GameTask::instance_->mScene == 0) {
         return;
     }
     int number = GameTask::instance_->GetGlobalFlag(911);
@@ -336,12 +336,12 @@ void GameBgm::fn_8037D758() {
 }
 
 void GameBgm::fn_8037D808() {
-    if (GameTask::instance_ == 0 || GameTask::instance_->mUnk10D8 == 0) {
+    if (GameTask::instance_ == 0 || GameTask::instance_->mScene == 0) {
         return;
     }
     int number = 0;
     float volume = 1.0f;
-    if (GameTask::instance_->mUnk10D8->mUnk140 == 0) {
+    if (GameTask::instance_->mScene->mUnk140 == 0) {
         if (mUnk84 != 0) {
             number = mNext.mNumber;
             volume = mNext.mVolume;

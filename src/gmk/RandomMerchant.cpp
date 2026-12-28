@@ -119,7 +119,7 @@ void RandomMerchant::LoopExecute() {
     }
 
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
-    if (GameTask::instance_ != 0 && GameTask::instance_->mUnk54E4 != 0) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->mState != 0) {
         return;
     }
     if (player == 0 || player->fn_8017C974()) {
@@ -210,7 +210,7 @@ void RandomMerchant::LoopExecute() {
                 atn::ErrorMessage::instance_->AddError(err);
             }
 
-            const GameMessage* msg = GameTask::instance_->mUnk10D8->GetMessage(mCharaSet[mUnk4F0].mUnk290);
+            const GameMessage* msg = GameTask::instance_->mScene->GetMessage(mCharaSet[mUnk4F0].mUnk290);
             wchar_t numBuf[64] = {};
             wchar_t priceBuf[64] = {};
             fn_8068B2A0(mUnk2EBC, numBuf, 10);

@@ -441,8 +441,8 @@ void Em204BigMulue::SetActionMode(int mode) {
             if ((mStatus.mCondition & 0x20) == 0x20 && prevMode != 2) {
                 SetDead();
             }
-            mModel.mUnk34C = 1;
-            mModel.mMotionSets[0].mUnk20 = 1.0f;
+            mModel.mActiveSetNum = 1;
+            mModel.mMotionSets[0].mWeight = 1.0f;
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 46, 0.0f, 0, 1, 0.1f, 1);
             break;
@@ -975,8 +975,8 @@ void Em204BigMulue::StartMotion(int motionNo, int loop, float speed, float blend
     if (Abs(blendSpeed) < FLT_EPSILON) {
         blendSpeed = mBaseMotionBlendSpeed;
     }
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, speed);
     mModel.SetMotion(0, motionNo, 0.0f, loop, 0, blendSpeed, 1);
 }

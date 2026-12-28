@@ -45,5 +45,5 @@ bool BootTask::Query() {
 
 void BootTask::LoopExecute() {
     DeleteTask();
-    atn::SequenceControl::m_pSequenceControl->SetNextId(atn::SequenceControl::m_pSequenceControl->GetSequenceId(Config::instance_->mUnk1B4.c_str()));
+    atn::SequenceControl::m_pSequenceControl->SetNextId(atn::SequenceControl::m_pSequenceControl->GetSequenceId(Config::instance_->mStartSequence.c_str()));
 }

@@ -66,7 +66,7 @@ void SkeltonsMirror::Slot8() {
         Update(*GetCurrentModel(), 1);
     }
     mState = 1;
-    mColli.SetMatrix(mModel.mUnk008.mMtx);
+    mColli.SetMatrix(mModel.mPose.mMtx);
     mColli.ClearFlags(1);
 }
 

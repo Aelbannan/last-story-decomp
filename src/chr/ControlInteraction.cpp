@@ -13,8 +13,8 @@ namespace chr {
 ControlInteractionBase::ControlInteractionBase(CharaTask* owner, int action, int motionNo) : ControlBase(owner) {
     owner->mCtrlModeSub = action;
     atn::Model& model = mOwner->mModel;
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, motionNo, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
 }

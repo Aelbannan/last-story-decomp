@@ -192,9 +192,9 @@ int LottaSummon::ScriptTrigger(ScriptParam* param) {
             atn::EfpFile& efp = mEfp[param->mState];
             if (atn::EffectManager::instance_ != 0) {
                 atn::eff::nbEffGroup(this, 0);
-                atn::EffectManager::instance_->mDirector.mUnk6C = 1;
+                atn::EffectManager::instance_->mDirector.mKind = 1;
                 atn::EffectManager::instance_->PlayEfp(efp, mPosition, mRotation, 1.0f);
-                atn::EffectManager::instance_->mDirector.mUnk6C = 0;
+                atn::EffectManager::instance_->mDirector.mKind = 0;
             }
         }
         if (mUnk134 != 0) {
@@ -213,16 +213,16 @@ int LottaSummon::ScriptTrigger(ScriptParam* param) {
             atn::EfpFile& efp = mEfp[param->mState];
             if (atn::EffectManager::GetInstance() != 0) {
                 atn::eff::nbEffGroup(this, 1);
-                atn::EffectManager::instance_->mDirector.mUnk6C = 1;
+                atn::EffectManager::instance_->mDirector.mKind = 1;
                 atn::EffectManager::instance_->PlayEfp(efp, mPosition, mRotation, 1.0f);
-                atn::EffectManager::instance_->mDirector.mUnk6C = 0;
+                atn::EffectManager::instance_->mDirector.mKind = 0;
             }
         }
         if (atn::EffectManager::instance_ != 0) {
             atn::eff::nbEffGroup(this, 0);
-            atn::EffectManager::instance_->mDirector.mUnk6C = 1;
+            atn::EffectManager::instance_->mDirector.mKind = 1;
             atn::EffectManager::instance_->PlayEfp(mEfp[4], mPosition, mRotation, 1.0f);
-            atn::EffectManager::instance_->mDirector.mUnk6C = 0;
+            atn::EffectManager::instance_->mDirector.mKind = 0;
         }
         if (mPoint != 0) {
             mUnk134 = NpcManager::instance_ != 0 ? NpcManager::instance_->FindByField58(mPoint->mIntParams[0]) : 0;
@@ -247,9 +247,9 @@ int LottaSummon::ScriptTrigger(ScriptParam* param) {
             atn::EfpFile& efp = mEfp[param->mState];
             if (atn::EffectManager::GetInstance() != 0) {
                 atn::eff::nbEffGroup(this, 1);
-                atn::EffectManager::instance_->mDirector.mUnk6C = 1;
+                atn::EffectManager::instance_->mDirector.mKind = 1;
                 atn::EffectManager::instance_->PlayEfp(efp, mPosition, mRotation, 1.0f);
-                atn::EffectManager::instance_->mDirector.mUnk6C = 0;
+                atn::EffectManager::instance_->mDirector.mKind = 0;
             }
         }
         if (mUnk134 != 0) {

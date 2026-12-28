@@ -223,9 +223,9 @@ void Bullet::vfunc2() {
     if (mUnk78 >= mParam.mSkill->mEffect.mDistance || (mParam.mUnk14 > 1.0f && mUnk78 >= mParam.mUnk14)) {
         if ((mParam.mSkill->mFlags & 0x10000) == 0x10000 || (mParam.mUnk14 > 1.0f && mUnk78 >= mParam.mUnk14)) {
             atn::ColliEntry entry;
-            entry.mPosition = entry.mUnk04 = mPosition;
-            entry.mUnk1C = entry.mUnk28 = -mVelocity.GetNormalize();
-            entry.mUnk00 = 1;
+            entry.mPosition = entry.mContact = mPosition;
+            entry.mContactNormal = entry.mNormal = -mVelocity.GetNormalize();
+            entry.mHitType = 1;
             fn_80110858(entry);
         }
         vfunc1(1, 0);
@@ -236,13 +236,13 @@ void Bullet::vfunc2() {
     mUnk78 += mSpeed * step;
     if ((mParam.mSkill->mUnk02 == 1 || mParam.mSkill->mUnk02 == 5) &&
         ((mParam.mSkill->mFlags & 0x8000) != 0x8000 || (mFlags & 0x10) != 0x10)) {
-        mVelocity.y += step * (-98.1f / (float)(Config::instance_->mUnk030 * Config::instance_->mUnk030));
+        mVelocity.y += step * (-98.1f / (float)(Config::instance_->mFrameRate * Config::instance_->mFrameRate));
     }
     if ((mFlags & 0x800000) == 0x800000) {
         if (mVelocity.y < 0.0f) {
             mVelocity.y *= 0.8f;
         }
-        mVelocity.y += 5.0f * (step * -(-98.1f / (float)(Config::instance_->mUnk030 * Config::instance_->mUnk030)));
+        mVelocity.y += 5.0f * (step * -(-98.1f / (float)(Config::instance_->mFrameRate * Config::instance_->mFrameRate)));
     }
     UpdateMatrix();
     if ((mFlags & 0x200000) != 0x200000) {
@@ -271,7 +271,7 @@ void Bullet::vfunc3(const atn::Matrix3x4* matrix) {
     mPosition += mVelocity * step;
     mUnk78 += mSpeed * step;
     if (mParam.mSkill->mUnk02 == 1 || mParam.mSkill->mUnk02 == 5) {
-        mVelocity.y += -98.1f / (float)(Config::instance_->mUnk030 * Config::instance_->mUnk030);
+        mVelocity.y += -98.1f / (float)(Config::instance_->mFrameRate * Config::instance_->mFrameRate);
     }
     UpdateMatrix();
 }
@@ -339,10 +339,10 @@ void Bullet::fn_801100A0() {
     } else {
         hit = lbl_8087EE98->FindSegmentHit(&entry, mUnk14, mPosition, mask, ignore, 0);
     }
-    if (hit != 0 && (mFlags & 0x800) == 0x800 && (entry.mUnk3C & 1) != 1 && (entry.mUnk3C & 2) != 2) {
+    if (hit != 0 && (mFlags & 0x800) == 0x800 && (entry.mFlags & 1) != 1 && (entry.mFlags & 2) != 2) {
         hit = 0;
     }
-    if (hit != 0 && (mFlags & 0x2000) == 0x2000 && (entry.mUnk3C & 2) == 2 && entry.mOwner->GetOwner() != vfunc7()) {
+    if (hit != 0 && (mFlags & 0x2000) == 0x2000 && (entry.mFlags & 2) == 2 && entry.mOwner->GetOwner() != vfunc7()) {
         hit = 0;
     }
     if (hit != 0) {
@@ -428,7 +428,7 @@ void Bullet::fn_80110858(const atn::ColliEntry& entry) {
                 break;
             }
         }
-    } else if (entry.mUnk28.y > 0.9f) {
+    } else if (entry.mNormal.y > 0.9f) {
         type = 3;
     }
     if (hit == 0) {
@@ -436,14 +436,14 @@ void Bullet::fn_80110858(const atn::ColliEntry& entry) {
     }
     hit = mUnk9C != 0;
     atn::Vector3 position = entry.mPosition;
-    atn::Vector3 rotation = atn::GetRotationFromDirection(entry.mUnk28);
+    atn::Vector3 rotation = atn::GetRotationFromDirection(entry.mNormal);
     if ((mParam.mSkill->mFlags & 0x8000) == 0x8000) {
         if (mUnk9C == 0) {
             if ((mFlags & 0x10) == 0x10) {
                 return;
             }
-            if (entry.mUnk28.y > 0.9f) {
-                mPosition = entry.mUnk04 + entry.mUnk28;
+            if (entry.mNormal.y > 0.9f) {
+                mPosition = entry.mContact + entry.mNormal;
                 mFlags |= 0x12;
                 mVelocity.Set(0.0f, 0.0f, 1e-9f);
                 mSpeed = 1.0f;
@@ -456,11 +456,11 @@ void Bullet::fn_80110858(const atn::ColliEntry& entry) {
                 atn::EffectManager::GetInstance()->GroupSetFlag(this, 10, 2);
                 atn::EffectManager::GetInstance()->SetUnkB8(0);
             } else {
-                atn::Vector3 normal = entry.mUnk28.Dot(mVelocity) * entry.mUnk28;
+                atn::Vector3 normal = entry.mNormal.Dot(mVelocity) * entry.mNormal;
                 atn::Vector3 tangent = mVelocity - normal;
                 mVelocity = -normal * 0.2f + tangent * 0.2f;
                 mSpeed = mVelocity.GetLength();
-                mPosition = entry.mUnk04 + entry.mUnk28;
+                mPosition = entry.mContact + entry.mNormal;
             }
             return;
         }
@@ -486,7 +486,7 @@ void Bullet::fn_80110858(const atn::ColliEntry& entry) {
     }
     if (mParam.mUnk08 != 0 && (mFlags & 0x80) != 0x80) {
         if (mParam.mSkill->mEffect.mExplodeDelay == 0) {
-            Explode(position, entry.mUnk28);
+            Explode(position, entry.mNormal);
         } else {
             mFlags |= 0x100024;
             atn::SE::Play(SE_NAMES[3], position, 1.0f, 0, -1);
@@ -540,7 +540,7 @@ void Bullet::fn_80110858(const atn::ColliEntry& entry) {
             SkillEffectManager::instance_->Play(skill, mOwner, mUnk9C, position, rotation, 1.0f,
                                                 0);
         }
-        GameTask::instance_->fn_80373164(mOwner, entry.mUnk04, hit);
+        GameTask::instance_->fn_80373164(mOwner, entry.mContact, hit);
     }
     if ((mParam.mSkill->mFlags & 0x8000) != 0x8000 && mParam.mSkill->mUnk02 != 9) {
         if ((mFlags & 4) == 4) {

@@ -316,7 +316,7 @@ void GameSaveData::Unk4F5C::fn_803BA408() {
         mPlayers[i].mArms = player->mArmsNo;
         if (player->mCtrlMode == 7 || (player->mCtrlMode == 6 && player->mPrevCtrlMode == 7)) {
             mPlayers[i].mFlags |= FLAG_POINT_MOVE;
-            GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mUnk10D8 : 0;
+            GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mScene : 0;
             if (scene != 0) {
                 mPlayers[i].mMoveType = player->mPointMove.mUnk44;
                 mPlayers[i].mMoveFlags = player->mPointMove.mUnk48;
@@ -730,7 +730,7 @@ void GameSaveData::Unk9E60::fn_803BC2D4() {
         inventory->mPlayerTypes[i] = mPlayerTypes[i];
     }
     if (GameTask::instance_ != 0) {
-        GameTask::instance_->mUnk5744 = mUnk94C8;
+        GameTask::instance_->mPlayTime = mUnk94C8;
     }
 }
 
@@ -1006,7 +1006,7 @@ void GameSaveDataHeader::Create(const GameSaveData& data, const OSCalendarTime& 
     mSceneNo = data.mMap.mSceneNo;
     mUnk78 = data.mMap.mGlobalFlag[283];
     mUnk7C = data.mMap.mGlobalFlag[285];
-    mUnk80 = Config::instance_->mUnk194 != 0;
+    mUnk80 = Config::instance_->mIsDemo != 0;
     int num = 0;
     mMembers.Clear();
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
@@ -1035,7 +1035,7 @@ void GameSaveDataHeader::fn_803BEA7C() {
 
 // 0x803BEAB4
 int GameSaveDataHeader::IsEnable() const {
-    if (Config::instance_->mUnk194 != 0) {
+    if (Config::instance_->mIsDemo != 0) {
         return mIsValid != 0 && mVersion >= 9 && mUnk80 != 0;
     }
     if (mVersion >= 9) {

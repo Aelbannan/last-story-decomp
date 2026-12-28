@@ -76,7 +76,7 @@ void GameSoundControl::LoopExecute() {
     int mute = 0;
     GameTask* game = GameTask::instance_;
     if (game != 0) {
-        if (game->mUnk54E4 == 8 && Event::Manager::s_Instance != 0 &&
+        if (game->mState == 8 && Event::Manager::s_Instance != 0 &&
             Event::Manager::s_Instance->mSequence != 0 && Event::Manager::s_Instance->mSequence->GetState() != 10) {
             atn::FadeColor* fadeColor = game->GetFadeColor();
             if (fadeColor->mActive != 0) {
@@ -93,10 +93,10 @@ void GameSoundControl::LoopExecute() {
                 }
             }
         }
-        if (!game->IsQueriedTask() || game->mNextSceneInfo.mUnk2C != 0) {
+        if (!game->IsQueriedTask() || game->mNextSceneInfo.mStep != 0) {
             mute = 1;
         }
-        if (Config::instance_->mUnk48C.IsPadDisable() != 0) {
+        if (Config::instance_->mKeyInput.IsPadDisable() != 0) {
             atn::FadeColor* fadeColor = GameTask::instance_->GetFadeColor();
             if (fadeColor->mActive != 0 && (fadeColor->mDepth < -1.0f || isSpecialMap != 0)) {
                 if ((fadeColor->IsFadeIn() && fadeColor->mTime - fadeColor->mStart <= 0) ||

@@ -113,7 +113,7 @@ void InteractionSpot::SetCharaMotion(int index, int motionNo, float frame, int l
 CharaTask* InteractionSpot::fn_8042917C(CharaTask* exclude) {
     float bestDistSq = 2500.0f;
     CharaTask* best = 0;
-    GameScene* scene = GameTask::instance_->mUnk10D8;
+    GameScene* scene = GameTask::instance_->mScene;
 
     for (NpcTask* npc = NpcManager::instance_->GetCharaTop(); npc != 0; npc = npc->GetNext()) {
         if (npc == exclude) {

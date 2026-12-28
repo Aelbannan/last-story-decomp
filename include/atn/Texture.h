@@ -10,6 +10,7 @@ namespace atn {
 // A texture file or a render target, sizeof 0x30 (stride in PostFxGamma and LensFlare).
 // The class and method names are in LastWorld_tools.rso, which also lists IsValid(), GetName() const and
 // operator=(const Texture&). The game has a copy of the last one at 0x8052E8D8 and none of the other two.
+// Member names without a source in their comment are descriptive.
 class Texture {
 public:
     Texture();                      // 0x800D5738
@@ -31,22 +32,22 @@ public:
     }
     // Inlined in 0x800C2634; the name is descriptive.
     void SetWrap(int wrapS, int wrapT) {
-        mUnk2D = wrapS;
-        mUnk2E = wrapT;
+        mWrapS = wrapS;
+        mWrapT = wrapT;
     }
     // 0x800D8828, 0x800D884C; the names are descriptive.
     int GetWidth() const { return GXGetTexObjWidth(&mTexObj); }
     int GetHeight() const { return GXGetTexObjHeight(&mTexObj); }
     GXTexFmt GetFormat() const { return GXGetTexObjFmt(&mTexObj); }
-    int GetNumMipLevels() const { return mBuffer != 0 ? mUnk2F : mHandle.GetNumMipLevels(); }
+    int GetNumMipLevels() const { return mBuffer != 0 ? mNumMipLevels : mHandle.GetNumMipLevels(); }
 
     GXTexObj mTexObj;               // +0x00
     LH_Texture mHandle;             // +0x20
     unsigned char* mBuffer;         // +0x28: owned buffer of a render target
     unsigned char mIsCreated;       // +0x2C: mTexObj is ready; the member name is descriptive
-    signed char mUnk2D;             // +0x2D: passed to 0x80478158, probably the wrap modes
-    signed char mUnk2E;             // +0x2E
-    signed char mUnk2F;             // +0x2F: number of mipmaps of mBuffer, cleared by the constructor
+    signed char mWrapS;             // +0x2D: passed to 0x80478158, the wrap modes
+    signed char mWrapT;             // +0x2E
+    signed char mNumMipLevels;      // +0x2F: number of mipmaps of mBuffer, cleared by the constructor
 };
 
 }  // namespace atn

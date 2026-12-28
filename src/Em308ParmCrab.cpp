@@ -52,8 +52,8 @@ inline void Em308ParmCrab::StartApproach(CharaTask* target) {
     if (!StartTurn(target, 10)) {
         ChangeActionMode(10);
         mModel.ClearMotion(0, 0.0f);
-        mModel.mUnk34C = 1;
-        mModel.mMotionSets[0].mUnk20 = 1.0f;
+        mModel.mActiveSetNum = 1;
+        mModel.mMotionSets[0].mWeight = 1.0f;
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotion(0, 20, 0.0f, 1, 0, 0.1f, 1);
     }
@@ -63,8 +63,8 @@ inline void Em308ParmCrab::StartKeepDistance(CharaTask* target) {
     if (!StartTurn(target, 11)) {
         ChangeActionMode(11);
         mModel.ClearMotion(0, 0.0f);
-        mModel.mUnk34C = 1;
-        mModel.mMotionSets[0].mUnk20 = 1.0f;
+        mModel.mActiveSetNum = 1;
+        mModel.mMotionSets[0].mWeight = 1.0f;
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotion(0, 20, 0.0f, 1, 0, 0.1f, 1);
         mTimer = mTackleSkill != 0 ? mTackleSkill->mEffect.mInterval : 60;
@@ -80,7 +80,7 @@ inline void Em308ParmCrab::UpdateJump() {
         } else {
             atn::Vector3 prevPosition = mPosition;
             mPosition += mAppearSpeed;
-            mAppearSpeed.y += -98.1f / (float)(Config::instance_->mUnk030 * Config::instance_->mUnk030);
+            mAppearSpeed.y += -98.1f / (float)(Config::instance_->mFrameRate * Config::instance_->mFrameRate);
         }
     }
 }
@@ -89,8 +89,8 @@ inline void Em308ParmCrab::UpdateJump() {
 inline void Em308ParmCrab::StartFreeze() {
     ChangeActionMode(14);
     SetControlMode(3);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 0.0f);
     mModel.SetMotion(0, 2, 0.0f, 1, 1, 0.1f, 1);
     atn::eff::nbEffGroup(this, 200);
@@ -134,7 +134,7 @@ Em308ParmCrab::~Em308ParmCrab() {}
 bool Em308ParmCrab::Query() {
     if (!IsLoading() && (mGimmick == 0 || mGimmick->IsQueriedTask()) && !mUc001Efp.IsLoading() &&
         !mSk002dEfp.IsLoading() && !mUc007Efp.IsLoading() && !mSc00301bEfp.IsLoading() && !mParamFile.IsLoading()) {
-        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
+        if (mParamFile.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mScene != 0) {
             atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
             do {
                 const char* cell = csv.GetNextCell();
@@ -410,14 +410,14 @@ void Em308ParmCrab::DamagedSub(AttackInfo& info) {
 inline void Em308ParmCrab::StartJump(const atn::Vector3& a, const atn::Vector3& b) {
     ChangeActionMode(13);
     mModel.ClearMotion(0, 0.0f);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 104, 0.0f, 0, 0, 0.1f, 1);
     atn::Vector3 end = a + b;
     mAppearJumpTime = mModel.GetMotionEndFrame(0);
     mAppearSpeed = (end - mPosition) / (float)mAppearJumpTime;
-    float gravity = -98.1f / (float)(Config::instance_->mUnk030 * Config::instance_->mUnk030);
+    float gravity = -98.1f / (float)(Config::instance_->mFrameRate * Config::instance_->mFrameRate);
     mAppearSpeed.y -= 0.5f * (mAppearJumpTime * gravity);
     mTimer = 0;
     mColliCapsule.ClearFlags(1);
@@ -515,8 +515,8 @@ void Em308ParmCrab::fn_802F97B8() {
             atn::eff::nbEffGroup(this, 0);
             atn::EffectManager::instance_->PlayEfp(mSk002dEfp, &mModel, 1.0f);
             mNeedleChargeSound = atn::SE::Play(mNeedleChargeSE, mPosition, 1.0f, 0, -1);
-            mModel.mUnk34C = 1;
-            mModel.mMotionSets[0].mUnk20 = 1.0f;
+            mModel.mActiveSetNum = 1;
+            mModel.mMotionSets[0].mWeight = 1.0f;
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 323, 0.0f, 1, 0, 0.1f, 1);
         }
@@ -531,8 +531,8 @@ void Em308ParmCrab::fn_802F97B8() {
             mCtrlModeSub = 4;
             atn::EffectManager::instance_->GroupClear(this, 0, 1);
             mNeedleChargeSound.Stop(15, 0);
-            mModel.mUnk34C = 1;
-            mModel.mMotionSets[0].mUnk20 = 1.0f;
+            mModel.mActiveSetNum = 1;
+            mModel.mMotionSets[0].mWeight = 1.0f;
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 324, 0.0f, 0, 0, 0.1f, 1);
         }
@@ -745,8 +745,8 @@ void Em308ParmCrab::fn_802FB6AC(CharaTask* target) {
         mRotation.x = 0.0f;
         mRotation.z = 0.0f;
         mModel.ClearMotion(0, 0.0f);
-        mModel.mUnk34C = 1;
-        mModel.mMotionSets[0].mUnk20 = 1.0f;
+        mModel.mActiveSetNum = 1;
+        mModel.mMotionSets[0].mWeight = 1.0f;
         mModel.SetMotionSpeed(0, fn_8016E864());
         mModel.SetMotion(0, 325, 0.0f, 0, 0, 0.1f, 1);
     }
@@ -769,8 +769,8 @@ void Em308ParmCrab::fn_802FBA30(CharaTask* target) {
         mRotation.z = 0.0f;
         mNeedleChargeFrame = 0;
         mModel.ClearMotion(0, 0.0f);
-        mModel.mUnk34C = 1;
-        mModel.mMotionSets[0].mUnk20 = 1.0f;
+        mModel.mActiveSetNum = 1;
+        mModel.mMotionSets[0].mWeight = 1.0f;
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotion(0, 322, 0.0f, 0, 0, 0.1f, 1);
     }
@@ -792,8 +792,8 @@ bool Em308ParmCrab::StartTurn(CharaTask* target, int nextMode) {
     ResetAction();
     mActionMode = 9;
     mModel.ClearMotion(0, 0.0f);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 2.0f);
     mModel.SetMotion(0, 333, 0.0f, 0, 0, 0.1f, 1);
     return true;
@@ -810,8 +810,8 @@ void Em308ParmCrab::fn_802FC188() {
     ChangeActionMode(2);
     SetControlMode(9);
     mModel.ClearMotion(0, 0.0f);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 46, 0.0f, 0, 0, 0.1f, 1);
     AddDefeatExp();
@@ -821,8 +821,8 @@ void Em308ParmCrab::fn_802FC2E0(CharaTask* target) {
     if (!StartTurn(target, 12)) {
         ChangeActionMode(12);
         mModel.ClearMotion(0, 0.0f);
-        mModel.mUnk34C = 1;
-        mModel.mMotionSets[0].mUnk20 = 1.0f;
+        mModel.mActiveSetNum = 1;
+        mModel.mMotionSets[0].mWeight = 1.0f;
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotion(0, 20, 0.0f, 1, 0, 0.1f, 1);
         mEscapePoint = 0;

@@ -75,8 +75,8 @@ ControlChant::ControlChant(CharaTask* owner, CharaTask* target, const atn::Vecto
     if (mOwner->GetCrouch() != 0) {
         mOwner->SetCrouch(0);
     }
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, 0x66, 0.0f, 1, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     mUnk3C = mOwner->mSkill;
@@ -95,7 +95,7 @@ ControlChant::ControlChant(CharaTask* owner, CharaTask* target, const atn::Vecto
     start.y += 5.0f;
     end.y -= 60.0f;
     if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0) != 0) {
-        mUnk14 = entry.mUnk04;
+        mUnk14 = entry.mContact;
     }
     GameUI::instance_->fn_803E2110(0, mOwner);
     if (GameVoice::instance_ != 0 && mOwner->mType == 3 && (time > 90 || IsSkillUnkAC_40000(mUnk3C))) {
@@ -302,8 +302,8 @@ ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vecto
         mUnk14 = mOwner;
     }
     mUnk08 = position;
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     if (skill != 0) {
         if (IsSkillUnkAC_40000(skill)) {
             switch (db::GetPlayerTypeFromCharaId(mOwner->mCharaId)) {

@@ -44,7 +44,7 @@ inline void Em101ElderZesya::ResetAction() {
 
 inline void Em101ElderZesya::EndCamera(GameCamera* camera) {
     camera->mTarget = 0;
-    camera->mUnk46C.mState = 0;
+    camera->mActionParamChange.mState = 0;
     camera->mAttention.mEnable = false;
     mCameraActive = 0;
 }
@@ -53,8 +53,8 @@ inline void Em101ElderZesya::StartWarp() {
     ResetAction();
     mActionMode = 12;
     SetControlMode(3);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x1EA, 0.0f, 0, 0, 0.1f, 1);
     atn::eff::nbEffGroup(this, 0x65);
@@ -65,8 +65,8 @@ inline void Em101ElderZesya::StartBarrier() {
     ResetAction();
     mActionMode = 14;
     SetControlMode(3);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x67, 0.0f, 0, 0, 0.1f, 1);
 }
@@ -78,8 +78,8 @@ inline void Em101ElderZesya::StartChant() {
     mCtrlModeSub = 29;
     mSkill = mThunder;
     mRiseStartPosition = mPosition;
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x66, 0.0f, 1, 0, 0.1f, 1);
     mChantFrame = 0.0f;
@@ -426,8 +426,8 @@ void Em101ElderZesya::LoopExecute() {
                     ResetAction();
                     mActionMode = 11;
                     SetControlMode(3);
-                    mModel.mUnk34C = 1;
-                    mModel.mMotionSets[0].mUnk20 = 1.0f;
+                    mModel.mActiveSetNum = 1;
+                    mModel.mMotionSets[0].mWeight = 1.0f;
                     mModel.SetMotionSpeed(0, 1.0f);
                     mModel.SetMotion(0, 0x6B, 0.0f, 0, 0, 0.1f, 1);
                     atn::EffectManager::instance_->GroupClear(this, 0, 1);
@@ -501,7 +501,7 @@ void Em101ElderZesya::LoopExecute() {
         camera->mTarget = 0;
         camera->mAttention.mEnable = false;
         mCameraActive = 0;
-        camera->mUnk46C.mState = 0;
+        camera->mActionParamChange.mState = 0;
     }
     mCameraRequest = 0;
 }
@@ -753,8 +753,8 @@ void Em101ElderZesya::fn_8025941C() {
     ResetAction();
     mActionMode = 13;
     SetControlMode(3);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x1EA, 0.0f, 0, 0, 0.1f, 1);
     GetWarpPosition(mWarpPosition, mWarpRotationY);

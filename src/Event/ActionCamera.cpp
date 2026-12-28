@@ -310,7 +310,7 @@ void ActionCameraEffect::fn_8055BB0C(MapArea* area, const void* data) {
 }
 
 void ActionCameraEffect::fn_8055BC60(MapArea* area, void* param) {
-    area->mScene.mUnk1F8 = *(atn::RenderConfig::Haze*)param;
+    area->mScene.mHaze = *(atn::RenderConfig::Haze*)param;
 }
 
 int ActionCameraEffect::Notify(Action* action, int mode) {

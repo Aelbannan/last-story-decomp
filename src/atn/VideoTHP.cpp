@@ -36,45 +36,45 @@ void VideoTHP::VFunc06() {
         OSPanic("atn_video_thp.cpp", 0x35, "Can't allocate the memory\n");
     }
     THPSimpleSetBuffer(mBuffer);
-    mUnk08 = STATE_READY;
+    mState = STATE_READY;
     lbl_8087F010 = this;
 }
 
 void VideoTHP::VFunc07() {
-    if (mUnk08 != STATE_CLOSED) {
-        if (mUnk08 == STATE_PLAY || mUnk08 == STATE_STOP) {
+    if (mState != STATE_CLOSED) {
+        if (mState == STATE_PLAY || mState == STATE_STOP) {
             THPSimpleAudioStop();
             THPSimpleLoadStop();
         }
         THPSimpleClose();
         THPSimpleQuit();
         MemoryManager::Instance()->Free(mBuffer);
-        mUnk08 = STATE_CLOSED;
+        mState = STATE_CLOSED;
         lbl_8087F010 = 0;
     }
 }
 
 void VideoTHP::VFunc08() {
-    RenderManager::instance_->AddRender(this, 18, mUnk10);
+    RenderManager::instance_->AddRender(this, 18, mDepth);
 }
 
 void VideoTHP::Render(RenderManager* pParam) {
-    switch (mUnk08) {
+    switch (mState) {
         case STATE_START:
             THPSimplePreLoad(1);
             THPSimpleAudioStart();
             if (AudioDevice::Order() != 0) {
                 THPSimpleSetOutputMode(AudioDevice::Order()->fn_800499D0() != 3);
             }
-            mUnk08 = STATE_PLAY;
+            mState = STATE_PLAY;
             mFrame = 0;
             // fall through
         case STATE_PLAY:
             if (mFrame >= THPSimpleGetTotalFrame() - 1) {
-                mUnk1C = 1;
+                mEnded = 1;
             }
-            if (mUnk0C == 0 && mFrame >= THPSimpleGetTotalFrame() - 1) {
-                mUnk08 = STATE_STOP;
+            if (mLoop == 0 && mFrame >= THPSimpleGetTotalFrame() - 1) {
+                mState = STATE_STOP;
             } else {
                 THPSimpleDecode(0);
                 break;
@@ -83,7 +83,7 @@ void VideoTHP::Render(RenderManager* pParam) {
         case STATE_STOP:
             THPSimpleAudioStop();
             THPSimpleLoadStop();
-            mUnk08 = STATE_READY;
+            mState = STATE_READY;
             // fall through
         case STATE_READY:
             return;
@@ -98,19 +98,19 @@ void VideoTHP::Render(RenderManager* pParam) {
     int y;
     int width;
     int height;
-    if (mUnk04 == LAYOUT_CENTER) {
+    if (mLayout == LAYOUT_CENTER) {
         width = mVideoInfo.xSize;
         height = mVideoInfo.ySize;
         x = (int)(mPosition.x - (float)(mVideoInfo.xSize / 2));
         y = (int)(mPosition.y - (float)(mVideoInfo.ySize / 2));
-    } else if (mUnk04 == LAYOUT_FIT || mUnk04 == LAYOUT_FULL) {
+    } else if (mLayout == LAYOUT_FIT || mLayout == LAYOUT_FULL) {
         if (device->mIsWide) {
             x = 0;
             y = 0;
             width = screenWidth;
             height = screenHeight;
         } else {
-            if (mUnk04 == LAYOUT_FIT) {
+            if (mLayout == LAYOUT_FIT) {
                 int safeHeight = screenHeight - 64;
                 height = safeHeight;
                 width = (int)((float)safeHeight * ((float)(screenWidth * 48 / 36) / ratio) / (float)screenHeight);

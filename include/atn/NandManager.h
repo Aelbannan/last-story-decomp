@@ -71,7 +71,7 @@ public:
     bool IsBusy() const {
         int error;
         bool busy = true;
-        if (!IsProcessing(error) && mUnk174 <= 0) {
+        if (!IsProcessing(error) && mHomeMenuWait <= 0) {
             busy = false;
         }
         return busy;
@@ -138,7 +138,7 @@ public:
     int mLastError;                   // +0x168
     int mErrorCode;                   // +0x16C: state, request and error in one number
     int mWait;                        // +0x170: frames until a save request starts, 5
-    int mUnk174;                      // +0x174: the home button menu stays closed while this is positive
+    int mHomeMenuWait;                // +0x174: the home button menu stays closed while this is positive
     NANDCommandBlock mBlock;          // +0x178
     NANDFileInfo mFileInfo;           // +0x234
     unsigned char mSafeBuffer[0x8000] ALIGN(32);  // +0x2C0, for NANDSimpleSafeOpenAsync

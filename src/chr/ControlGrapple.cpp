@@ -142,7 +142,7 @@ int ControlGrappleThrown::VFunc01() {
         atn::Vector3 rotation(mOwner->GetDirection());
         rotation.y += (float)M_PI / 112.0f;
         mOwner->SetRotation(rotation);
-        atn::Vector3 move(0.0f, -98.1f / (float)(Config::Order()->mUnk030 * Config::Order()->mUnk030),
+        atn::Vector3 move(0.0f, -98.1f / (float)(Config::Order()->mFrameRate * Config::Order()->mFrameRate),
                           0.125f);
         move.Transform(atn::EulerMatrix(mOwner->GetDirection()));
         atn::ColliEntry entry;

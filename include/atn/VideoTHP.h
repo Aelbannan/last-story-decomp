@@ -30,11 +30,11 @@ public:
     virtual void VFunc13(int frame, float volume);  // 0x800DD17C
 
     // Weak functions, the names are unknown.
-    void fn_805BB55C() { mUnk08 = STATE_START; }  // 0x805BB55C
-    int fn_805BB568() const { return mUnk1C; }    // 0x805BB568
-    int fn_805BB570() const { return mUnk08; }    // 0x805BB570
-    void fn_805BB578() { mUnk08 = STATE_PAUSE; }  // 0x805BB578
-    void fn_805BB584() { mUnk08 = STATE_PLAY; }   // 0x805BB584
+    void fn_805BB55C() { mState = STATE_START; }  // 0x805BB55C
+    int fn_805BB568() const { return mEnded; }    // 0x805BB568
+    int fn_805BB570() const { return mState; }    // 0x805BB570
+    void fn_805BB578() { mState = STATE_PAUSE; }  // 0x805BB578
+    void fn_805BB584() { mState = STATE_PLAY; }   // 0x805BB584
 
 private:
     // The names are descriptive.

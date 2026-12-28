@@ -49,8 +49,8 @@ public:
         SetControlMode(6);
         mCtrlModeSub = 4;
         mHitId = BattleTask::instance_->GetHitId();
-        mModel.mUnk34C = 1;
-        mModel.mMotionSets[0].mUnk20 = 1.0f;
+        mModel.mActiveSetNum = 1;
+        mModel.mMotionSets[0].mWeight = 1.0f;
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotion(0, 0x13F, 0.0f, 1, 0, 0.1f, 1);
         mUnk1570 = 30;

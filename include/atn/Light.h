@@ -14,6 +14,7 @@ class MindowsFolder;
 struct LightChunk;
 
 // Light of a scene, sizeof 0x44. The class, the constructor and the four accessors are in LastWorld_tools.rso.
+// Member names without a source in their comment are descriptive.
 class Light {
 public:
     Light();  // 0x80079044: black, direction (0, 1, 0), type 4
@@ -42,11 +43,11 @@ public:
     int mType;           // +0x04: 1 directional, 2 spot, 3 point, 4 none
     Vector3 mPosition;   // +0x08
     Vector3 mDirection;  // +0x14
-    int mUnk20;          // +0x20: GXDistAttnFn
+    int mDistAttnFn;     // +0x20: GXDistAttnFn
     float mRadius;       // +0x24: "Radius" or "Length" in the debug menu
     // Copied one by one at 0x8052E984; the default constructor does not set these three.
     float mRadius2;      // +0x28: "Radius2" or "Length2" in the debug menu, reference distance of GXInitLightDistAttn
-    float mUnk2C;        // +0x2C: reference brightness of GXInitLightDistAttn
+    float mRefBrightness;  // +0x2C: reference brightness of GXInitLightDistAttn
     float mAngle;        // +0x30: "Angle" in the debug menu
     Color mColor;        // +0x34
 };

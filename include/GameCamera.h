@@ -37,6 +37,7 @@ namespace gs {
 struct CameraBox;
 }
 
+// Member names without a source in their comment are descriptive.
 class GameCamera {
 public:
     // The names are the ones of the csv file (0x8037E12C) and the debug menu; the others are not known.
@@ -69,7 +70,7 @@ public:
     struct Param {
         Param() : mOffsetRotY(0.0f) {}
 
-        // 0x8037F830: values from a to b; mUnk38 is the one of a. The name is descriptive.
+        // 0x8037F830: values from a to b; mCheckCollision is the one of a. The name is descriptive.
         void Lerp(const Param& a, const Param& b, float rate);
 
         float mLength;           // +0x00
@@ -86,7 +87,7 @@ public:
         float mAutoRollSpeed;    // +0x2C
         float mAutoLockOnSpeed;  // +0x30
         float mOffsetRotY;       // +0x34
-        int mUnk38;              // +0x38
+        int mCheckCollision;     // +0x38
     };
 
     // Replaces the parameters while it is active, sizeof 0x48.
@@ -143,57 +144,57 @@ public:
         atn::Vector3 mPosition;  // +0x00
         atn::Vector3 mTarget;    // +0x0C
         atn::Vector3 mDirection;  // +0x18, from the position to the target
-        float mUnk24;            // +0x24
+        float mAngleOfView;      // +0x24
     };
 
     // Mode and place of the camera, kept over the camera after a battle (0x80378C44), sizeof 0x28. The name is descriptive.
     struct BackupMode {
         int mMode;               // +0x00
         int mPrevMode;           // +0x04
-        int mUnk08;              // +0x08, mUnk808
+        int mModeFrame;          // +0x08, GameCamera::mModeFrame
         atn::Vector3 mPosition;  // +0x0C
         atn::Vector3 mTarget;    // +0x18
-        float mUnk24;            // +0x24
+        float mAngleOfView;      // +0x24
     };
 
     // sizeof 0x10, set by SetShake.
     struct Shake {
-        Shake() : mUnk00(0), mFrame(0), mX(0.0f), mY(0.0f) {}  // 0x804533B4
+        Shake() : mTime(0), mFrame(0), mX(0.0f), mY(0.0f) {}  // 0x804533B4
 
         // Inlined in 52 places, for example gmk::ShakeCamera; the name is descriptive.
         void Start(int frame, float x, float y) {
-            mUnk00 %= 2;
+            mTime %= 2;
             mFrame = frame;
             mX = x;
             mY = y;
         }
 
         void Update() {  // 0x80454538, the name is descriptive
-            if (mUnk00 < mFrame) {
-                mUnk00++;
+            if (mTime < mFrame) {
+                mTime++;
             }
         }
 
         // Inlined in 0x80454F08; the name is descriptive.
         atn::Vector3 GetOffset() const {
-            if (mUnk00 >= mFrame) {
+            if (mTime >= mFrame) {
                 return atn::constant::VEC3_ZERO;
             }
             float z = 0.7f * mY + 0.3f * mY * RANDOM_RATE();
             float x = 2.0f * mX * RANDOM_RATE() - mX;
             atn::Vector3 offset(x, 0.0f, z);
-            if (mUnk00 % 2 == 0) {
+            if (mTime % 2 == 0) {
                 offset = -offset;
             }
-            offset *= (float)mUnk00 / mFrame;
+            offset *= (float)mTime / mFrame;
             return offset;
         }
 
         atn::Vector3 fn_803933F4() const;  // 0x803933F4: random offset of this frame, it fades out
 
-        bool IsActive() const { return mUnk00 < mFrame; }  // inlined at 0x803920C8, name is descriptive
+        bool IsActive() const { return mTime < mFrame; }  // inlined at 0x803920C8, name is descriptive
 
-        int mUnk00;  // +0x00, only its lowest bit is kept when a shake starts
+        int mTime;  // +0x00, only its lowest bit is kept when a shake starts
         int mFrame;  // +0x04
         float mX;    // +0x08
         float mY;    // +0x0C
@@ -203,7 +204,7 @@ public:
     struct Attention {
         Attention()
             : mEnable(false), mPrevEnable(false), mTime(0), mDuration(15), mPosition(0.0f, 0.0f, 0.0f),
-              mUnk18(0.0f, 0.0f, 0.0f) {}
+              mCurrentPosition(0.0f, 0.0f, 0.0f) {}
 
         // Inlined twice at 0x80392510; the name is descriptive.
         float GetRate() const {
@@ -214,28 +215,28 @@ public:
         atn::Vector3 UpdateTarget(const atn::Vector3& target) {
             float rate = GetRate();
             if (mEnable && mPrevEnable) {
-                mUnk18 = atn::Lerp(mUnk18, mPosition, rate);
+                mCurrentPosition = atn::Lerp(mCurrentPosition, mPosition, rate);
             } else {
-                mUnk18 = atn::Lerp(target, mPosition, rate);
+                mCurrentPosition = atn::Lerp(target, mPosition, rate);
             }
-            return mUnk18;
+            return mCurrentPosition;
         }
         float UpdateAngleOfView(float angle) {
             float rate = GetRate();
             if (mEnable && mPrevEnable) {
-                if (mUnk24 > 0.0f) {
-                    mUnk28 = atn::Lerp(mUnk28, mUnk24, rate);
+                if (mAngleOfView > 0.0f) {
+                    mCurrentAngleOfView = atn::Lerp(mCurrentAngleOfView, mAngleOfView, rate);
                 } else {
-                    mUnk28 = atn::Lerp(mUnk28, angle, rate);
+                    mCurrentAngleOfView = atn::Lerp(mCurrentAngleOfView, angle, rate);
                 }
             } else {
-                if (mUnk24 > 0.0f) {
-                    mUnk28 = atn::Lerp(angle, mUnk24, rate);
+                if (mAngleOfView > 0.0f) {
+                    mCurrentAngleOfView = atn::Lerp(angle, mAngleOfView, rate);
                 } else {
-                    mUnk28 = angle;
+                    mCurrentAngleOfView = angle;
                 }
             }
-            return mUnk28;
+            return mCurrentAngleOfView;
         }
 
         // Inlined where enemies start a special attack (0x8026210C); the name is descriptive.
@@ -243,7 +244,7 @@ public:
             mPrevEnable = mEnable;
             mEnable = true;
             mPosition = position;
-            mUnk24 = a;
+            mAngleOfView = a;
             mTime = immediate ? mDuration : 0;
         }
 
@@ -252,18 +253,18 @@ public:
         int mTime;               // +0x04, 0 to mDuration
         int mDuration;           // +0x08
         atn::Vector3 mPosition;  // +0x0C
-        atn::Vector3 mUnk18;     // +0x18
-        float mUnk24;            // +0x24, angle of view, none if it is not above 0
-        float mUnk28;            // +0x28, last angle of view
+        atn::Vector3 mCurrentPosition;  // +0x18
+        float mAngleOfView;      // +0x24, angle of view, none if it is not above 0
+        float mCurrentAngleOfView;  // +0x28, last angle of view
     };
 
     // sizeof 0x1C.
     struct ProgramOffset {
-        ProgramOffset() : mPosition(0.0f, 0.0f, 0.0f), mTarget(0.0f, 0.0f, 0.0f), mUnk18(0.0f) {}
+        ProgramOffset() : mPosition(0.0f, 0.0f, 0.0f), mTarget(0.0f, 0.0f, 0.0f), mAngleOfView(0.0f) {}
 
         atn::Vector3 mPosition;  // +0x00
         atn::Vector3 mTarget;    // +0x0C
-        float mUnk18;            // +0x18
+        float mAngleOfView;      // +0x18
     };
 
     // Inlined at 0x80257934; the name is descriptive.
@@ -275,7 +276,7 @@ public:
     // Inlined where enemies start a special attack (0x802620A4); the name is descriptive.
     const Param& fn_80122558() const { return mDefaultParam; }  // 0x80122558, weak
     void StartParamChange(const Param& param, float step) {
-        ParamChangeSet& set = mUnk46C;
+        ParamChangeSet& set = mActionParamChange;
         if (set.mState != 4) {
             set.mState = 4;
             set.mParam = param;
@@ -292,7 +293,7 @@ public:
             mAttention.mTime = 0;
         }
     }
-    ParamChangeSet* fn_8032ECA0() { return &mUnk46C; }
+    ParamChangeSet* fn_8032ECA0() { return &mActionParamChange; }
     void fn_8026610C(const atn::Vector3& position, bool immediate, float a) {  // 0x8026610C: starts the attention
         mAttention.Start(position, immediate, a);
     }
@@ -314,7 +315,7 @@ public:
     void StartRollBack(const CharaTask* player, int immediate, int reset, float speed);  // 0x8037EF48
 
     void fn_8037F690(const atn::Vector3& position);  // moves the camera to a position, the target follows
-    void fn_8037F6D8(const atn::Vector3& position);  // the same with mUnk858
+    void fn_8037F6D8(const atn::Vector3& position);  // the same with mTurnOnly
     void fn_8037F724(const atn::Vector3& position);  // changes the position of the movement
     void Update();                                   // 0x8037F744
     void fn_8037F9AC(const CharaTask* player);       // default, chase, 16, 17
@@ -373,17 +374,17 @@ public:
                      const atn::Vector3& base);
     void fn_803903E0(const atn::Vector3& target, float rotationY, int arg2);  // moves the target of the bird view
     void SetMode(int mode);      // 0x80389838, the name is descriptive
-    void fn_80389884(int mode);  // sets mUnk804 and swaps the values of the RenderConfig
-    void fn_80390374() { SetMode(mUnk804); }  // 0x80390374, weak
+    void fn_80389884(int mode);  // sets mMapMode and swaps the values of the RenderConfig
+    void fn_80390374() { SetMode(mMapMode); }  // 0x80390374, weak
     void CheckModeChange(const CharaTask* player);  // chooses the mode by the action of the player
     void fn_8038EF94(const Param& param, int mode);  // replaces the parameters of a mode
 
     // Applies the effects to mCamera and passes the result to the RenderManager.
     void ApplyEffects(int swing = 1, int shake = 1, int attention = 1, int move = 1);  // 0x80392964, name descriptive
-    void fn_803918EC();                       // swing (mUnk8F4)
+    void fn_803918EC();                       // swing (mAmbientCamera)
     void fn_803920C8();                       // mShake
     void fn_80392510();                       // mAttention
-    void fn_80392FE8();                       // movement from mUnkA20
+    void fn_80392FE8();                       // movement from mMoveCamera
     void fn_803928C0();                       // mProgramOffset
     void fn_80392C94(BackupMode& backup) const;
     void fn_80392CE0(const BackupMode& backup);
@@ -394,13 +395,13 @@ public:
     // Turns to the target of 0x8037F690, six frames long. Inlined in 0x80384188 and 0x80385B48, the name is
     // descriptive.
     void UpdateTurn(const Param& param) {
-        mUnk83C++;
-        if (mUnk83C > 6) {
-            mUnk83C = 6;
+        mTurnFrame++;
+        if (mTurnFrame > 6) {
+            mTurnFrame = 6;
         }
-        float rate = mUnk83C / 6.0f;
-        float angle = atn::Lerp(mUnk85C, 0.6f * param.mAngleOfView, rate);
-        atn::Vector3 target = atn::Lerp(mUnk84C, mUnk840, rate);
+        float rate = mTurnFrame / 6.0f;
+        float angle = atn::Lerp(mTurnStartAngleOfView, 0.6f * param.mAngleOfView, rate);
+        atn::Vector3 target = atn::Lerp(mTurnStartTarget, mTurnTarget, rate);
         mCamera.SetAngleOfView(angle);
         mCamera.SetTarget(target);
         mCamera.CalcMatrix();
@@ -409,7 +410,7 @@ public:
 
     // Inlined in 52 places, for example gmk::ShakeCamera; the name is descriptive.
     void SetShake(int frame, float x, float y) {
-        mShake.mUnk00 %= 2;
+        mShake.mTime %= 2;
         mShake.mFrame = frame;
         mShake.mX = x;
         mShake.mY = y;
@@ -420,7 +421,7 @@ public:
     void ClearProgramOffset() {
         mProgramOffset.mPosition.Set(0.0f, 0.0f, 0.0f);
         mProgramOffset.mTarget.Set(0.0f, 0.0f, 0.0f);
-        mProgramOffset.mUnk18 = 0.0f;
+        mProgramOffset.mAngleOfView = 0.0f;
     }
 
     // Turns the camera to a point near a character. Always inlined; the names of the two are descriptive.
@@ -434,22 +435,22 @@ public:
         mAttention.mEnable = false;
     }
 
-    const atn::Vector3& GetUnk8A4() const { return mUnk8A4; }   // inlined in 0x803903E0
-    float GetUnk8A0() const { return mUnk8A0; }                  // inlined in 0x80387DE4
+    const atn::Vector3& GetUnk8A4() const { return mBirdViewTarget; }  // inlined in 0x803903E0
+    float GetUnk8A0() const { return mBirdViewRotationY; }       // inlined in 0x80387DE4
     int GetMode() const { return mMode; }                        // 0x803D6F70, weak
     const atn::Camera& GetCamera() const { return mCamera; }  // 0x803D6EEC, weak
     // Inlined in 0x8019356C (stack layout), the name is descriptive.
-    void KeepView() { mUnk960 = mCamera.GetPosition() - mCamera.GetTarget(); }
+    void KeepView() { mThrustOffset = mCamera.GetPosition() - mCamera.GetTarget(); }
 
     // Inlined in 0x802995D4, 0x80259DE8 and 0x80261F58; the name is descriptive.
     void SetTarget(CharaTask* target) { mTarget = target; }
 
     atn::Camera mCamera;               // +0x000, the camera that is drawn
-    atn::Camera mUnk1F4;               // +0x1F4
-    Param mUnk3E8;                     // +0x3E8
-    ParamChangeSet mUnk424;            // +0x424
-    ParamChangeSet mUnk46C;            // +0x46C, used by the special attacks of enemies (0x8025922C)
-    ParamChangeSet mUnk4B4;            // +0x4B4, used by GameTask (0x803731E8)
+    atn::Camera mDrawCamera;           // +0x1F4
+    Param mLerpParam;                  // +0x3E8
+    ParamChangeSet mMapParamChange;    // +0x424
+    ParamChangeSet mActionParamChange;  // +0x46C, used by the special attacks of enemies (0x8025922C)
+    ParamChangeSet mBirdViewParamChange;  // +0x4B4, used by GameTask (0x803731E8)
     FixProgramParam mFixProgramParam;  // +0x4FC
     Param mDefaultParam;               // +0x51C, menu "Default"
     Param mControlParam;               // +0x558, menu "Control"
@@ -465,85 +466,85 @@ public:
     Param mWallUpParam;                // +0x7B0, menu "WallUp"
     atn::MindowsScopePtr mMindows;     // +0x7EC
     int mDrawDebugInfo;                // +0x7F0, menu
-    int mUnk7F4;                       // +0x7F4
-    float mUnk7F8;                     // +0x7F8, not set by the constructor
+    int mIsRollBack;                   // +0x7F4
+    float mRollBackRotationY;          // +0x7F8, not set by the constructor
     int GetPrevMode() const { return mPrevMode; }
     int mMode;                         // +0x7FC, set by 0x80389838
     int mPrevMode;                     // +0x800
-    int mUnk804;                       // +0x804
-    int mUnk808;                       // +0x808
+    int mMapMode;                      // +0x804
+    int mModeFrame;                    // +0x808
     BackupParam mBackupParam;          // +0x80C
     CharaTask* mTarget;                // +0x834, character that the camera looks at
-    int mUnk838;                       // +0x838, 1 = move from the values below (0x8037F690)
-    int mUnk83C;                       // +0x83C
-    atn::Vector3 mUnk840;              // +0x840
-    atn::Vector3 mUnk84C;              // +0x84C, target of mCamera when 0x8037F690 was called
-    int mUnk858;                       // +0x858
-    float mUnk85C;                     // +0x85C, angle of view at that time
-    CharaTask* mUnk860;                // +0x860, character that the camera turns to while the player aims
-    float mUnk864;                     // +0x864, 0 to 1
-    atn::Vector3 mUnk868;              // +0x868, target without the side offset
-    float mUnk874;                     // +0x874
-    float mUnk878;                     // +0x878
-    float mUnk87C;                     // +0x87C
-    int mUnk880;                       // +0x880
-    atn::Vector3 mUnk884;              // +0x884
+    int mIsTurning;                    // +0x838, 1 = move from the values below (0x8037F690)
+    int mTurnFrame;                    // +0x83C
+    atn::Vector3 mTurnTarget;          // +0x840
+    atn::Vector3 mTurnStartTarget;     // +0x84C, target of mCamera when 0x8037F690 was called
+    int mTurnOnly;                     // +0x858
+    float mTurnStartAngleOfView;       // +0x85C, angle of view at that time
+    CharaTask* mTurnChara;             // +0x860, character that the camera turns to while the player aims
+    float mTurnCharaRate;              // +0x864, 0 to 1
+    atn::Vector3 mBaseTarget;          // +0x868, target without the side offset
+    float mAimOffsetX;                 // +0x874
+    float mAimOffsetY;                 // +0x878
+    float mAimOffsetZ;                 // +0x87C
+    int mInterpCount;                  // +0x880
+    atn::Vector3 mSavedPosition;       // +0x884
     atn::Vector3 mUnk890;              // +0x890
-    int mUnk89C;                       // +0x89C
-    float mUnk8A0;                     // +0x8A0, pi
-    atn::Vector3 mUnk8A4;              // +0x8A4, drawn as a sphere
-    atn::Vector3 mUnk8B0;              // +0x8B0, copy of mUnk8A4 (0x80387DE4)
-    atn::Vector3 mUnk8BC;              // +0x8BC, copy of mUnk8A4 (0x803903E0)
-    float mUnk8C8;                     // +0x8C8
-    int mUnk8CC;                       // +0x8CC
+    int mCollisionFrame;               // +0x89C
+    float mBirdViewRotationY;          // +0x8A0, pi
+    atn::Vector3 mBirdViewTarget;      // +0x8A4, drawn as a sphere
+    atn::Vector3 mUnk8B0;              // +0x8B0, copy of mBirdViewTarget (0x80387DE4)
+    atn::Vector3 mBirdViewStart;       // +0x8BC, copy of mBirdViewTarget (0x803903E0)
+    float mBirdViewHeight;             // +0x8C8
+    int mBirdViewLeaveWall;            // +0x8CC
     int mUnk8D0;                       // +0x8D0, -1
-    int mUnk8D4;                       // +0x8D4
+    int mForceBirdViewTarget;          // +0x8D4
     float mBirdViewLockOnSpeed;        // +0x8D8, menu
     float mBirdViewLockOnLength;       // +0x8DC, menu
-    int mUnk8E0;                       // +0x8E0, 1
-    int mUnk8E4;                       // +0x8E4
-    int mUnk8E8;                       // +0x8E8
-    int mUnk8EC;                       // +0x8EC
-    int mUnk8F0;                       // +0x8F0
-    atn::XSCAObject* mUnk8F4;            // +0x8F4, ambient camera of the map (0x8049DEE4)
-    float mUnk8F8;                     // +0x8F8
-    float mUnk8FC;                     // +0x8FC, 1
+    int mBirdViewMovable;              // +0x8E0, 1
+    int mBirdViewCheckCollision;       // +0x8E4
+    int mBirdViewWideRange;            // +0x8E8
+    int mChaseModeChanged;             // +0x8EC
+    int mSkipCollision;                // +0x8F0
+    atn::XSCAObject* mAmbientCamera;     // +0x8F4, ambient camera of the map (0x8049DEE4)
+    float mAmbientFrame;               // +0x8F8
+    float mAmbientRate;                // +0x8FC, 1
     Shake mShake;                      // +0x900
     Attention mAttention;              // +0x910
     ProgramOffset mProgramOffset;      // +0x93C
-    float mUnk958;                     // +0x958, set to 1.0 by chr::ControlThrustForCocoon (0x80196548)
-    float mUnk95C;                     // +0x95C, 1
-    atn::Vector3 mUnk960;              // +0x960, set by chr::ControlThrust (0x8019356C)
-    float mUnk96C;                     // +0x96C
-    float mUnk970;                     // +0x970
-    float mUnk974;                     // +0x974
-    atn::Vector3 mUnk978;              // +0x978
-    int mUnk984;                       // +0x984
-    float mUnk988;                     // +0x988
-    atn::Vector3 mUnk98C[8];           // +0x98C
+    float mThrustRate;                 // +0x958, set to 1.0 by chr::ControlThrustForCocoon (0x80196548)
+    float mThrustLengthRate;           // +0x95C, 1
+    atn::Vector3 mThrustOffset;        // +0x960, set by chr::ControlThrust (0x8019356C)
+    float mRollVelocity;               // +0x96C
+    float mRollAcceleration;           // +0x970
+    float mRollTurn;                   // +0x974
+    atn::Vector3 mIdealPosition;       // +0x978
+    int mStickFrame;                   // +0x984
+    float mPlayerSpeed;                // +0x988
+    atn::Vector3 mPositionHistory[8];  // +0x98C
     float mInterpSpeed;                // +0x9EC, menu
     int mInterpFrame;                  // +0x9F0, menu
     int mCollisionMode;                // +0x9F4, menu
-    atn::Vector3 mUnk9F8;              // +0x9F8, position of the node "hips" (0x8038B148)
+    atn::Vector3 mHipsPosition;        // +0x9F8, position of the node "hips" (0x8038B148)
     float mPadDisableAngle;            // +0xA04, menu
     int mPadDisableFrame;              // +0xA08, menu
-    float mUnkA0C;                     // +0xA0C, the next five are cleared when the mode changes
-    float mUnkA10;                     // +0xA10
-    float mUnkA14;                     // +0xA14
-    float mUnkA18;                     // +0xA18
-    float mUnkA1C;                     // +0xA1C
-    atn::Camera mUnkA20;               // +0xA20, written by 0x80392D2C
-    float mUnkC14;                     // +0xC14, -1
-    float mUnkC18;                     // +0xC18, not set by the constructor
-    float mUnkC1C;                     // +0xC1C
-    const gs::CameraBox* mUnkC20;              // +0xC20, last argument of 0x804A04AC
-    atn::RenderConfig::Dof mUnkC24;               // +0xC24, saved values
-    atn::RenderConfig::Dof mUnkC54;               // +0xC54, values while mUnkC20 is active
-    int mUnkC84;                       // +0xC84, 1 while mUnkC54 is in use
-    atn::Vector2 mUnkC88[3];           // +0xC88
-    float mUnkCA0;                     // +0xCA0
-    float mUnkCA4;                     // +0xCA4
-    float mUnkCA8;                     // +0xCA8, 1
+    float mStickPitch;                 // +0xA0C, the next five are cleared when the mode changes
+    float mStickPitchSpeed;            // +0xA10
+    float mStickRollSpeed;             // +0xA14
+    float mAimSpeedX;                  // +0xA18
+    float mAimSpeedY;                  // +0xA1C
+    atn::Camera mMoveCamera;           // +0xA20, written by 0x80392D2C
+    float mMoveRate;                   // +0xC14, -1
+    float mMoveSpeed;                  // +0xC18, not set by the constructor
+    float mAimOffsetZAdd;              // +0xC1C
+    const gs::CameraBox* mCameraBox;           // +0xC20, last argument of 0x804A04AC
+    atn::RenderConfig::Dof mSavedDof;             // +0xC24, saved values
+    atn::RenderConfig::Dof mBoxDof;               // +0xC54, values while mCameraBox is active
+    int mIsBoxDof;                     // +0xC84, 1 while mBoxDof is in use
+    atn::Vector2 mStickHistory[3];     // +0xC88
+    float mRollDelayRate;              // +0xCA0
+    float mRollTurnLimit;              // +0xCA4
+    float mRollBackSpeed;              // +0xCA8, 1
 };
 
 #endif  // GAMECAMERA_H

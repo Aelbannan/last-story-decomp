@@ -45,7 +45,7 @@ bool PickTask::Query() {
 }
 
 void PickTask::LoopExecute() {
-    if (GameTask::instance_ != 0 && GameTask::instance_->mUnk54E4 != 0) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->mState != 0) {
         return;
     }
     if (ChaseManager::sInstance->GetState() != ChaseManager::STATE_0) {

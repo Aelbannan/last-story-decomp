@@ -16,7 +16,7 @@ namespace gmk {
 static void fn_8041FED8(MapArea* area, void* data) {
     RoomLight::UnkFC* param = static_cast<RoomLight::UnkFC*>(data);
     area->mScene.SetUnk074(&param->mLight);
-    area->mScene.mUnk0C8 = param->mUnk50;
+    area->mScene.mCloudTargets = param->mUnk50;
 }
 
 RoomLight::RoomLight(atn::Task* parent, int id, int no)
@@ -53,7 +53,7 @@ bool RoomLight::Query() {
 
 void RoomLight::Slot8() {
     atn::RenderManager::instance_->GetMainScene()->SetUnk074(&mUnkFC.mLight);
-    atn::RenderManager::instance_->GetMainScene()->mUnk0C8 = mUnkFC.mUnk50;
+    atn::RenderManager::instance_->GetMainScene()->mCloudTargets = mUnkFC.mUnk50;
     MapManager::instance_->ForEachArea(fn_8041FED8, &mUnkFC);
     if (mLocData == 0) {
         mUnkF8 = 0;
@@ -111,9 +111,9 @@ void RoomLight::Slot6() {
             if (strcmp(token, "TEXTURE") == 0) {
                 mUnkFC.mLight.fn_800C1814(csv.GetNextCell());
                 if (strcmp(csv.GetNextCell(), "WRAP_RELEAT") == 0) {
-                    atn::Texture& tex = mUnkFC.mLight.mUnk3C[0];
-                    tex.mUnk2D = 1;
-                    tex.mUnk2E = 1;
+                    atn::Texture& tex = mUnkFC.mLight.mTextures[0];
+                    tex.mWrapS = 1;
+                    tex.mWrapT = 1;
                 }
             } else if (strcmp(token, "PARAM") == 0) {
                 mUnkF4 = atn::atof(csv.GetNextCell());
@@ -147,8 +147,8 @@ void RoomLight::Slot6() {
                     mUnkFC.mLight.mDirection = atn::constant::VEC3_ZERO;
                 }
             } else if (strcmp(token, "ROT") == 0) {
-                mUnkFC.mLight.mUnk1C = atn::atof(csv.GetNextCell());
-                mUnkFC.mLight.mUnk20 = atn::atof(csv.GetNextCell());
+                mUnkFC.mLight.mAngle = atn::atof(csv.GetNextCell());
+                mUnkFC.mLight.mAngleSpeed = atn::atof(csv.GetNextCell());
             } else if (strcmp(token, "SPEED") == 0) {
                 float x = atn::atof(csv.GetNextCell());
                 float y = atn::atof(csv.GetNextCell());

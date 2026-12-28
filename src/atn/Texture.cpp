@@ -7,7 +7,7 @@
 
 namespace atn {
 
-Texture::Texture() : mBuffer(0), mIsCreated(0), mUnk2D(GX_CLAMP), mUnk2E(GX_CLAMP), mUnk2F(0) {
+Texture::Texture() : mBuffer(0), mIsCreated(0), mWrapS(GX_CLAMP), mWrapT(GX_CLAMP), mNumMipLevels(0) {
     memset(&mTexObj, 0xBAD0F00D, sizeof(mTexObj));
 }
 
@@ -34,7 +34,7 @@ void Texture::fn_800D594C(const char* name) {
     mIsCreated = 0;
     if (mHandle.GetState() == 3) {
         mIsCreated = 1;
-        mHandle.fn_80478158(&mTexObj, (GXTexWrapMode)mUnk2D, (GXTexWrapMode)mUnk2E);
+        mHandle.fn_80478158(&mTexObj, (GXTexWrapMode)mWrapS, (GXTexWrapMode)mWrapT);
     }
 }
 
@@ -44,7 +44,7 @@ int Texture::IsLoading() {
     }
     if (mIsCreated == 0 && mHandle.GetState() == 3) {
         mIsCreated = 1;
-        mHandle.fn_80478158(&mTexObj, (GXTexWrapMode)mUnk2D, (GXTexWrapMode)mUnk2E);
+        mHandle.fn_80478158(&mTexObj, (GXTexWrapMode)mWrapS, (GXTexWrapMode)mWrapT);
     }
     return 0;
 }
@@ -59,7 +59,7 @@ int Texture::Create(int width, int height, int format, int mipLevelNum, const ch
     if (mBuffer != 0) {
         Release();
     }
-    mUnk2F = mipLevelNum;
+    mNumMipLevels = mipLevelNum;
     unsigned int size = GXGetTexBufferSize(width, height, format, mipLevelNum > 1, mipLevelNum);
     mBuffer = MemoryManager::Instance()->AllocFromMem2(size, 32, MEMORY_TAG_6, "", "", 0, 0);
     GXInitTexObj(&mTexObj, mBuffer, width, height, (GXTexFmt)format, GX_CLAMP, GX_CLAMP, GX_FALSE);

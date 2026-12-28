@@ -908,7 +908,7 @@ void Em201ZanGurgFinal::fn_80268CB4() {
         CalcBaseMatrix();
         BattleTask::Order()->Attack(this, skill, mHitId, 0.0f, 30, -1);
     }
-    int fps = Config::instance_->mUnk030;
+    int fps = Config::instance_->mFrameRate;
     float gravity = -98.1f / (fps * fps);
     atn::Vector3 move(0.0f, gravity, 0.29999998f);
     move.Transform(atn::EulerMatrix(mRotation));
@@ -1023,8 +1023,8 @@ void Em201ZanGurgFinal::fn_802696F8() {
 
 void Em201ZanGurgFinal::fn_80269CBC() {
     if (fabsf(mModel.GetMotionFrame(0) - 70.0f) < FLT_EPSILON) {
-        mModel.mUnk34C = 1;
-        mModel.mMotionSets[0].mUnk20 = 1.0f;
+        mModel.mActiveSetNum = 1;
+        mModel.mMotionSets[0].mWeight = 1.0f;
         mModel.SetMotion(0, 325, 1.0f, 0, 0, 0.1f, 1);
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotionFrame(0, 70.0f);
@@ -1078,7 +1078,7 @@ void Em201ZanGurgFinal::fn_8026A010() {
         }
     }
     atn::Vector3 move = mMoveDirection * speed;
-    int fps = Config::instance_->mUnk030;
+    int fps = Config::instance_->mFrameRate;
     move.y += -98.1f / (fps * fps);
     atn::ColliEntry entry;
     atn::Sphere shape = fn_80176548(mPosition);
@@ -1376,8 +1376,8 @@ void Em201ZanGurgFinal::fn_8026C844(atn::Vector3 direction) {
     fn_802657FC(21);
     SetControlMode(6);
     mCtrlModeSub = 0x8E;
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.mActiveSetNum = 1;
+    mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 369, 0.0f, 0, 0, 0.05f, 1);
     atn::Vector3 normal = direction.GetNormalize();
@@ -1456,7 +1456,7 @@ void Em201ZanGurgFinal::fn_8026D0F8(int state) {
         atn::Vector3 end = start;
         end.y -= 30.0f;
         if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
-            mSwordEnd = entry.mUnk04;
+            mSwordEnd = entry.mContact;
         }
         mSwordEnd.y = mPosition.y;
         mSwordEnd.y += 3.0f;
@@ -1490,7 +1490,7 @@ void Em201ZanGurgFinal::fn_8026D0F8(int state) {
         end += side * 40.0f;
         mSwordEnd = end;
         if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
-            mSwordEnd = entry.mUnk04 - side * 5.0f;
+            mSwordEnd = entry.mContact - side * 5.0f;
         }
         mSwordEnd.y = mPosition.y;
         mSwordEnd.y += 11.0f;
@@ -1571,7 +1571,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
             atn::ColliEntry entry;
             if (lbl_8087EE98->FindSegmentHit(&entry, prevPosition, position, 2, &mColliCapsule, 0) &&
                 entry.mOwner != 0 && (entry.mOwner->GetFlags() & 2) == 2) {
-                atn::Vector3 hitPosition = entry.mUnk04;
+                atn::Vector3 hitPosition = entry.mContact;
                 CharaTask* chara = (CharaTask*)entry.mOwner->GetOwner();
                 const db::Skill* skill = db::GetSkill(0x61B);
                 atn::Vector3 direction = difference;
@@ -1608,7 +1608,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
                     end += side * 20.0f;
                     mSwordEnd = end;
                     if (lbl_8087EE98->FindSegmentHit(&wall, start, end, 0x80000000, 0, 0)) {
-                        mSwordEnd = wall.mUnk04 - side * 5.0f;
+                        mSwordEnd = wall.mContact - side * 5.0f;
                     }
                     mSwordEnd.y = mPosition.y;
                     mSwordEnd.y += 11.0f;
@@ -1658,7 +1658,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
                 help.mReactionIndex = 1;
                 GameUI::instance_->mButtonRHelp = help;
             }
-            if (Config::instance_->mUnk48C.Press(2)) {
+            if (Config::instance_->mKeyInput.Press(2)) {
                 if (GameTask::Order()->GetLocalFlag(241) == 0) {
                     GameTask::Order()->SetLocalFlag(241, 1);
                 }

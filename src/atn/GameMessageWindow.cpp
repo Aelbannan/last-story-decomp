@@ -94,7 +94,7 @@ void GameChoiceWindow::LoopExecute() {
         if (mTime >= 15.0f) {
             mState = STATE_OPEN;
             mTime = 0;
-            mStickFree = Config::instance_->mUnk48C.fn_801248DC(0) < 0.4f;
+            mStickFree = Config::instance_->mKeyInput.fn_801248DC(0) < 0.4f;
         }
         break;
     case STATE_CLOSING:
@@ -129,7 +129,7 @@ void GameChoiceWindow::LoopExecute() {
                 Select(3);
             }
         } else {
-            mStickFree = Config::instance_->mUnk48C.fn_801248DC(0) < 0.4f;
+            mStickFree = Config::instance_->mKeyInput.fn_801248DC(0) < 0.4f;
         }
         break;
     case STATE_ANSWERED:
@@ -271,7 +271,7 @@ void GameMessageWindow::LoopExecute() {
         break;
     }
 
-    atn::Vector4 uv = Config::instance_->mUnk48C.GetButtonUv(0);
+    atn::Vector4 uv = Config::instance_->mKeyInput.GetButtonUv(0);
     mWindow->SetVariableUv("btnUv", uv);
     mWindow->SetVariableUv("btnUvMask", uv);
 }
@@ -390,7 +390,7 @@ inline bool GameTextMessageWindow::HasVoice() const {
 // Can the player close the window with a key. The commands 0x5C and 0x61 of an event script prevent it.
 inline bool GameTextMessageWindow::IsKeyActive() {
     bool active = false;
-    if (Config::instance_->mUnk48C.IsPadDisable()) {
+    if (Config::instance_->mKeyInput.IsPadDisable()) {
         active = true;
         if (GameTask::instance_ != 0 && GameTask::instance_->GetScene() != 0 &&
             GameTask::instance_->GetScene()->mEventScript != 0) {
@@ -467,7 +467,7 @@ bool GameTextMessageWindow::Query() {
 }
 
 void GameTextMessageWindow::LoopExecute() {
-    if (GameTask::instance_ != 0 && GameTask::instance_->mUnk54E4 == 8) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->mState == 8) {
         mWindow->FreezeTask();
         return;
     }

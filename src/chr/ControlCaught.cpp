@@ -36,8 +36,8 @@ ControlCaught::ControlCaught(CharaTask* owner, atn::Matrix3x4* node, int a, int 
         mOwner->SetCrouch(0);
     }
     atn::Model& model = mOwner->mModel;
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, mUnk10, 0.0f, 1, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     mUnk08 = node;
@@ -49,7 +49,7 @@ int ControlCaught::VFunc01() {
         if (mUnk1A) {
             GameUI::instance_->mIsLeverShown = 1;
         }
-        if (mUnk0C > 0 && mUnk18 && Config::instance_->mUnk48C.fn_8012476C(0x22) != 0) {
+        if (mUnk0C > 0 && mUnk18 && Config::instance_->mKeyInput.fn_8012476C(0x22) != 0) {
             mUnk0C--;
         }
     }
@@ -87,8 +87,8 @@ ControlRelease::ControlRelease(CharaTask* owner, int motionNo) : ControlBase(own
             motionNo = 0x2E;
         }
         atn::Model& model = mOwner->mModel;
-        model.mUnk34C = 1;
-        model.mMotionSets[0].mUnk20 = 1.0f;
+        model.mActiveSetNum = 1;
+        model.mMotionSets[0].mWeight = 1.0f;
         model.SetMotion(0, motionNo, 0.0f, 0, 0, 0.1f, 1);
         model.SetMotionSpeed(0, 1.0f);
     } else {
@@ -96,8 +96,8 @@ ControlRelease::ControlRelease(CharaTask* owner, int motionNo) : ControlBase(own
             motionNo = 0x68;
         }
         atn::Model& model = mOwner->mModel;
-        model.mUnk34C = 1;
-        model.mMotionSets[0].mUnk20 = 1.0f;
+        model.mActiveSetNum = 1;
+        model.mMotionSets[0].mWeight = 1.0f;
         model.SetMotion(0, motionNo, 0.0f, 0, 0, 0.1f, 1);
         model.SetMotionSpeed(0, 1.0f);
     }

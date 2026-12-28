@@ -167,14 +167,14 @@ bool D2AMpMenuLobby::Query() {
 void D2AMpMenuLobby::ShowRule() {
     wchar_t text[32] = {0};
     int mode = lbl_8087F59C->GetMode();
-    int timeColor = lbl_8087F610->mRule.mUnk564 != -1 ? 255 : 0;
+    int timeColor = lbl_8087F610->mRule.mTimeLimit != -1 ? 255 : 0;
 
     mRaidBase->GetVars().SetVariableColor("time_color", timeColor, 0);
     mRaidBase->GetVars().SetVariableColor("healer_color", mode == 2 ? 255 : 0, 0);
-    mRaidBase->SetVInt("string0007(1)", lbl_8087F610->mRule.mUnk5A4, 0);
-    mRaidBase->GetVars().SetVariableString("string0011(1)", lbl_8087F610->mRule.mUnk5B0 != 0 ? L"ON" : L"OFF");
-    if (lbl_8087F610->mRule.mUnk564 != -1) {
-        atn::swprintf(text, L"%02d", lbl_8087F610->mRule.mUnk564 / 60);
+    mRaidBase->SetVInt("string0007(1)", lbl_8087F610->mRule.mComPlayerMax, 0);
+    mRaidBase->GetVars().SetVariableString("string0011(1)", lbl_8087F610->mRule.mUseHealer != 0 ? L"ON" : L"OFF");
+    if (lbl_8087F610->mRule.mTimeLimit != -1) {
+        atn::swprintf(text, L"%02d", lbl_8087F610->mRule.mTimeLimit / 60);
         mRaidBase->GetVars().SetVariableString("string0014(1)", text);
     }
 }
@@ -303,7 +303,7 @@ void D2AMpMenuLobby::SetState(int state) {
             mLastTime = 0x7FFFFFFF;
             break;
         case 10:
-            lbl_8087F610->mUnk53C = 1;
+            lbl_8087F610->mLobbyLocked = 1;
             lbl_8087F628->fn_8050A638(1);
             lbl_8087F588->Close();
             lbl_8087F588->fn_804ACDBC();
@@ -550,7 +550,7 @@ int D2AMpMenuLobby::fn_804BE330(int count) {
         result = 2;
     }
     if (result == 0 && lbl_8087F5D4 != 0 && (lbl_8087F610->GetUnk508() == -1 || lbl_8087F610->GetUnk508() > 90) &&
-        (lbl_8087F588->mState == 0 || lbl_8087F588->IsAnswered()) && Config::instance_->mUnk48C.Press(0x34) && (mState == 4 || mState == 6)) {
+        (lbl_8087F588->mState == 0 || lbl_8087F588->IsAnswered()) && Config::instance_->mKeyInput.Press(0x34) && (mState == 4 || mState == 6)) {
         PlaySystemSe(10);
         lbl_8087F5D4->SetState(1);
         lbl_8087F5D4->fn_804C38C0(0);
@@ -629,7 +629,7 @@ void D2AMpMenuLobby::fn_804BE610() {
     if (!lbl_8087F610->IsHost()) {
         fn_804C0094();
     } else if (lbl_8087F610->GetUnk508() == -1 || lbl_8087F610->GetUnk508() > 900 || lbl_8087F628->GetMemberNum() == 1) {
-        if (Config::instance_->mUnk48C.Press(0x35)) {
+        if (Config::instance_->mKeyInput.Press(0x35)) {
             if (lbl_8087F610->GetMode() != 2) {
                 SetState(3);
                 PlaySystemSe(10);
@@ -760,12 +760,12 @@ void D2AMpMenuLobby::fn_804BEDB8() {
             if (lbl_8087F628->GetMemberNum() > 1 || lbl_8087F628->GetUnkC215()) {
                 if (lbl_8087F610->GetUnk508() == 0) {
                     if (!lbl_8087F610->fn_804EB2DC()) {
-                        lbl_8087F610->mUnk508 = 900;
+                        lbl_8087F610->mLobbyTimer = 900;
                         ShowStartNotice();
                     } else if (StartGame() == true) {
                         start = true;
                     } else {
-                        lbl_8087F610->mUnk508 = 900;
+                        lbl_8087F610->mLobbyTimer = 900;
                     }
                 } else if (lbl_8087F610->fn_804EB2DC() == 1 && lbl_8087F610->fn_804EB270(0) == 1 &&
                            lbl_8087F628->GetMemberNum() == lbl_8087F610->fn_804EAFD4() && StartGame() == true) {
@@ -1270,7 +1270,7 @@ void D2AMpMenuLobby::fn_804C18A8() {
         const atn::net::Manager::Player* member = lbl_8087F628->GetPlayer(id);
         PlayerInfo* player = lbl_8087F610->FindPlayer(id);
         // The original does not use the result.
-        lbl_8087F610->mRankMarkTable.FindRankByPoint(member != 0 ? member->mUnk30 : 0);
+        lbl_8087F610->mRankMarkTable.FindRankByPoint(member != 0 ? member->mExp : 0);
         if (player == 0) {
             mSlots[i].mEmpty = 1;
             mSlots[i].mTeam = 0;
@@ -1326,7 +1326,7 @@ void D2AMpMenuLobby::fn_804C18A8() {
             }
             mSlots[i].mProfile->GetVars().SetVariableString("string0007(1)(1)", text);
             mSlots[i].mProfile->GetVars().SetVariableString("string0001(1)(1)",
-                                                            lbl_8087F610->fn_804FA890(member->mUnk30));
+                                                            lbl_8087F610->fn_804FA890(member->mExp));
             mSlots[i].mProfile->GetVars().SetVariableString(
                 "string0001(1)", lbl_8087F610->fn_804FA7CC(lbl_8087F610->GetMode(), map));
             int pattern = table != 0 ? table->mFaceNo : 0;

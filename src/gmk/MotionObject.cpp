@@ -42,7 +42,7 @@ bool MotionObject::Query() {
         for (int i = 0; i < 8; i++) {
             if (mUnk1F7C[i] != 0) {
                 ApplyLightMap(&mModels[i]);
-                if (mBoundCenterNode.size() != 0 && mModels[i].mUnk0B0 < 0) {
+                if (mBoundCenterNode.size() != 0 && mModels[i].mBoundNodeNo < 0) {
                     mModels[i].fn_80095D44(mModels[i].GetNodeNoByName(mBoundCenterNode.c_str(), 0), -1);
                 }
             }
@@ -96,7 +96,7 @@ void MotionObject::LoopExecute() {
         atn::EffectManager::instance_->GroupClear(this, 0, (prevEfp.mUnk0C & 1) == 0);
         if (efp.mUnk00.mField00 != 0) {
             if (efp.mUnk00.GetEndFrame() <= 0) {
-                atn::EffectManager::instance_->mDirector.mUnk6C = 1;
+                atn::EffectManager::instance_->mDirector.mKind = 1;
             }
             atn::eff::nbEffGroup(this, 0);
             if (mUnk1F7C[mState] != 0) {
@@ -108,7 +108,7 @@ void MotionObject::LoopExecute() {
                 atn::EffectManager::instance_->GroupSetFlag(this, 0, 8);
             }
             if (efp.mUnk00.GetEndFrame() <= 0) {
-                atn::EffectManager::instance_->mDirector.mUnk6C = 0;
+                atn::EffectManager::instance_->mDirector.mKind = 0;
             }
         }
         if (prevColli.mColli != 0) {
@@ -153,7 +153,7 @@ void MotionObject::LoopExecute() {
             atn::ColliEntry entry;
             if (lbl_8087EE98->FindSegmentHit(&entry, line.mStart, line.mEnd, 0x80000000, 0, 0) != 0 &&
                 entry.mOwner == colli.mUnk00) {
-                player->mPosition = entry.mUnk04;
+                player->mPosition = entry.mContact;
                 player->CalcBaseMatrix();
                 player->mModel.CalcMatrixStack(0);
                 player->fn_80148B38(0.0f);
@@ -177,12 +177,12 @@ void MotionObject::fn_804137F4() {
         if (colli.mUnk04 != 0) {
             colli.mUnk00->SetMatrix(*colli.mUnk04);
         } else {
-            colli.mUnk00->SetMatrix(model->mUnk008.mMtx);
+            colli.mUnk00->SetMatrix(model->mPose.mMtx);
         }
     }
     Unk203C::Unk08* target = colli.mColli;
     if (target != 0) {
-        atn::Vector3 pos = model != 0 ? model->mUnk008.mMtx.GetTranslation() : lbl_807C7060.GetTranslation();
+        atn::Vector3 pos = model != 0 ? model->mPose.mMtx.GetTranslation() : lbl_807C7060.GetTranslation();
         atn::Sphere sphere;
         sphere.mCenter = pos + target->mBase.mCenter.GetTransformed(atn::RotMatrixY(mRotation.y));
         sphere.mRadius = target->mBase.mRadius;
@@ -418,7 +418,7 @@ bool MotionObject::Slot16(const atn::Vector3& position, const atn::Vector3& dire
 void MotionObject::Slot17(CharaTask* chara) {
     if (mPlayerAction[mState].mUnk00 != 0) {
         atn::Vector3 pos = mPlayerAction[mState].mUnk14;
-        pos.Transform(mModels[mState].mUnk008.mMtx);
+        pos.Transform(mModels[mState].mPose.mMtx);
         atn::Vector3 rot = mRotation;
         rot.y = atn::NormalizeAngle(rot.y + mPlayerAction[mState].mUnk20);
         chara->mPosition = pos;

@@ -173,10 +173,10 @@ struct UserData {
     UserData();
     int fn_8050E998();        // 0x8050E998: creates new data, returns 1
     int fn_8050EAE8();        // 0x8050EAE8: has the account changed
-    int UpdateCheckSum();     // 0x8050EAEC, name descriptive: sets mUnk1E0 and the checksum, returns 1
+    int UpdateCheckSum();     // 0x8050EAEC, name descriptive: sets mVersion and the checksum, returns 1
     int fn_8050EB30() const;  // 0x8050EB30: 1 if the checksum is wrong
     int fn_8050EB8C();        // 0x8050EB8C: asks for the own friend key, 0 if there is none
-    int fn_8050EBCC(u64 key, int save);             // 0x8050EBCC: adds a friend, the reason of a failure is in mUnkA04
+    int fn_8050EBCC(u64 key, int save);             // 0x8050EBCC: adds a friend, the reason of a failure is in mError
     int fn_8050EF18(int no, int save);              // 0x8050EF18: deletes a friend, 0 if it is not possible
     void fn_8050EFD0(const wchar_t* name, int save);  // 0x8050EFD0: changes the own name
     void fn_8050F19C();                             // 0x8050F19C: sends the own name to the server
@@ -211,21 +211,21 @@ struct UserData {
     UserData* fn_804D6024() { return this; }          // 0x804D6024
     UserSetting* GetSetting() { return &mSetting; }   // 0x804D604C
     void SetExp(int exp) { mExp = exp; }              // 0x804D6054
-    int GetUnk1E8() const { return mUnk1E8; }         // inlined in 0x804DB478
+    int GetUnk1E8() const { return mPenalty; }        // inlined in 0x804DB478
     const wchar_t* GetName() const { return mName; }  // 0x804D60E8
     // Inlined in 0x804B83F4 and 0x804B9014; the names are descriptive.
     u64 GetKey() const { return mKey; }
-    int GetError() const { return mUnkA04; }
+    int GetError() const { return mError; }
 
     static int sFriendIndex;  // 0x8087F880: next number for 0x8050F668
 
     DWCUserData mUserData;         // +0x000
     DWCAccount mFriends[FRIEND_NUM];  // +0x040
     wchar_t mName[16];             // +0x1C0
-    int mUnk1E0;                   // +0x1E0: 1
+    int mVersion;                  // +0x1E0: 1
     int mUnk1E4;                   // +0x1E4
-    int mUnk1E8;                   // +0x1E8
-    unsigned int mUnk1EC;          // +0x1EC
+    int mPenalty;                  // +0x1E8
+    unsigned int mEndCount;        // +0x1EC
     wchar_t mFriendNames[32][16];  // +0x1F0
     Key mKeys[32];                 // +0x5F0
     UserSetting mSetting;          // +0x7F0
@@ -233,11 +233,12 @@ struct UserData {
     int mUnk9D4[8];                // +0x9D4
     u64 mKey;                      // +0x9F8, the own friend key
     int mExp;                      // +0xA00
-    int mUnkA04;                   // +0xA04
+    int mError;                    // +0xA04
 };
 
 // Owner of the network session and of its thread; MP::ManagerMP derives from it. sizeof 0xC21C (the offset
 // of the second base of MP::ManagerMP), constructor 0x80508B78, primary vtable 0x807930F0.
+// Member names without a source in their comment are descriptive.
 class Manager {
 public:
     // The names come from the strings of 0x8050B96C.
@@ -262,37 +263,37 @@ public:
     // One console of the session, sizeof 0x34. It is also the contents of message 6. The names of the nested types are
     // descriptive.
     struct Player : FuncMessagePayload {
-        Player() : mId(0xFF), mUnk04(0), mUnk08(0), mFlags(0), mUnk30(0) { wcscpy(mName, L"<none>"); }  // inlined at 0x804D0428
+        Player() : mId(0xFF), mProfile(0), mLatency(0), mFlags(0), mExp(0) { wcscpy(mName, L"<none>"); }  // inlined at 0x804D0428
 
         unsigned char mId;  // +0x00: 0xFF if there is none
-        int mUnk04;         // +0x04
-        int mUnk08;         // +0x08
+        int mProfile;       // +0x04
+        int mLatency;       // +0x08
         union {
             unsigned int mFlags;  // +0x0C
             struct {
                 unsigned int mConnected : 1;
                 unsigned int mIsHost : 1;
                 unsigned int mIsMe : 1;
-                unsigned int mUnk0C_3 : 1;
+                unsigned int mIsOpen : 1;
                 unsigned int mUnk0C_4 : 1;
                 unsigned int mUnk0C_5 : 27;
             };
         };
         wchar_t mName[16];  // +0x10
-        int mUnk30;         // +0x30
+        int mExp;           // +0x30
     };
 
     // Condition for the search of a session, sizeof 0x24.
     struct UnkD8 {
-        UnkD8() : mType(0), mUnk20(0) {}  // 0x80508CC8, destructor 0x804DBC84
+        UnkD8() : mType(0), mFlags(0) {}  // 0x80508CC8, destructor 0x804DBC84
         UnkD8(const char* key, int number, int a)  // inlined in 0x804DB478
-            : mKey(key), mType(2), mNumber(number), mUnk20(a) {}
+            : mKey(key), mType(2), mNumber(number), mFlags(a) {}
 
         std::basic_string<char> mKey;     // +0x00
         unsigned int mType;               // +0x0C: 1 text, 2 number, 0 for the end of the list
         std::basic_string<char> mString;  // +0x10
         int mNumber;                      // +0x1C
-        unsigned int mUnk20;              // +0x20: bit 0, not part of the search
+        unsigned int mFlags;              // +0x20: bit 0, not part of the search
     };
 
     // sizeof 8.
@@ -312,7 +313,7 @@ public:
     // Functions of the game that the manager calls, sizeof 0x28.
     struct Callbacks : SessionArgument {
         Callbacks()
-            : mUnk00(0), mUnk04(0), mUnk08(0), mUnk0C(0), mUnk10(0), mUnk14(0), mLoadFriends(0), mSaveFriends(0), mUnk20(0),
+            : mWithoutFriends(0), mUnk04(0), mReceive(0), mSetting(0), mEvaluate(0), mAccept(0), mLoadFriends(0), mSaveFriends(0), mIsSaveBusy(0),
               mUnk24(0) {}
 
         typedef int (*ReceiveFunc)(unsigned int id, const unsigned char* data, unsigned int size);
@@ -322,15 +323,15 @@ public:
         typedef int (*SaveFunc)(UserData* data, int size);
         typedef int (*StateFunc)();
 
-        int mUnk00;             // +0x00, without the service for the friends
+        int mWithoutFriends;    // +0x00, without the service for the friends
         int mUnk04;             // +0x04
-        ReceiveFunc mUnk08;     // +0x08, 0x804EE044: data has arrived
-        SettingFunc mUnk0C;     // +0x0C, 0x804ED76C: checks or writes the data of the game
-        EvaluateFunc mUnk10;    // +0x10, 0x804EDB10
-        AcceptFunc mUnk14;      // +0x14, 0x804EDCD0
+        ReceiveFunc mReceive;   // +0x08, 0x804EE044: data has arrived
+        SettingFunc mSetting;   // +0x0C, 0x804ED76C: checks or writes the data of the game
+        EvaluateFunc mEvaluate;  // +0x10, 0x804EDB10
+        AcceptFunc mAccept;     // +0x14, 0x804EDCD0
         SaveFunc mLoadFriends;  // +0x18, 0x804F7ECC
         SaveFunc mSaveFriends;  // +0x1C, 0x804F7EF4
-        StateFunc mUnk20;       // +0x20, 0x804F7F1C
+        StateFunc mIsSaveBusy;  // +0x20, 0x804F7F1C
         StateFunc mUnk24;       // +0x24, 0x804F7F38
     };
 
@@ -360,7 +361,7 @@ public:
 
     // Number of this console in the session.
     unsigned char GetMyId() const {
-        if (mUnkC215 == 0) {
+        if (mIsLan == 0) {
             return mOffline ? 0 : DWC_GetMyAID();
         }
         return mOffline ? 0 : fn_806A8E40();
@@ -368,7 +369,7 @@ public:
 
     // Number of the console that runs the shared objects.
     unsigned char GetHostId() const {
-        if (mUnkC215 == 0) {
+        if (mIsLan == 0) {
             return mOffline ? 0 : DWC_GetServerAID();
         }
         return 0;
@@ -439,51 +440,51 @@ public:
 
     // Number of connected consoles, 0x804D6304.
     int GetMemberNum() const {
-        if (mUnkC215 == 0) {
+        if (mIsLan == 0) {
             return mOffline ? 1 : DWC_GetNumConnectionHost();
         }
         return mOffline ? 1 : fn_806A8E70();
     }
 
     int IsConnected() const { return mState >= STATE_REGISTERED; }  // 0x804D5F80
-    int GetUnkBEC4() const { return mUnkBEC4; }                  // the last error
+    int GetUnkBEC4() const { return mLastErrorCode; }            // the last error
     int GetUnkBE80() const { return mErrors.size(); }            // number of errors
-    int GetUnkBECC() const { return mUnkBECC; }                  // 0x804D5FE4
+    int GetUnkBECC() const { return mLastErrorType; }            // 0x804D5FE4
     // Rates in bytes for the debug text, inlined in 0x804F8468.
     float GetUpRate() const { return mProfiler.fn_8050E7E0(mProfiler.mSent.mLast, 3); }
     float GetUpRateMax() const { return mProfiler.fn_8050E7E0(mProfiler.mSent.mMax, 3); }
     float GetDownRate() const { return mProfiler.fn_8050E7E0(mProfiler.mReceived.mLast, 3); }
     float GetDownRateMax() const { return mProfiler.fn_8050E7E0(mProfiler.mReceived.mMax, 3); }
-    int IsDebugConnection() const { return mUnk01F8_13; }        // inlined in 0x804F7F58
+    int IsDebugConnection() const { return mTimeoutDisabled; }   // inlined in 0x804F7F58
     void ClearUnkBE80() { mErrors.clear(); }                     // 0x804D5FF0
     void SetUnkC(int a) { mUnk000C = a; }                        // 0x804D6164
-    int GetUnkC0() const { return mUnk00C0; }          // 0x804D6224
-    int GetUnk264() const { return mUnk0264; }                   // 0x804D6204
-    int GetUnk260() const { return mUnk0260; }                   // inlined in 0x8050CFCC
-    unsigned char GetByteC0() const { return mUnk00C0; }         // inlined in 0x804B2C20, the same as a byte
+    int GetUnkC0() const { return mIsProcessing; }     // 0x804D6224
+    int GetUnk264() const { return mPlayerMax; }                 // 0x804D6204
+    int GetUnk260() const { return mMatchType; }                 // inlined in 0x8050CFCC
+    unsigned char GetByteC0() const { return mIsProcessing; }    // inlined in 0x804B2C20, the same as a byte
     // Mode of the session, sent with it. Inlined in 0x804B274C; the names are descriptive.
-    unsigned char* GetSessionMode() { return mUnk00C1; }
-    void SetSessionMode(const unsigned char* mode) { memcpy(mUnk00C1, mode, 4); }
+    unsigned char* GetSessionMode() { return mSessionMode; }
+    void SetSessionMode(const unsigned char* mode) { memcpy(mSessionMode, mode, 4); }
     int GetUnkE38() const { return mProfile; }                   // inlined in 0x804B3EFC
     bool fn_804D6360() const { return false; }                   // 0x804D6360
-    bool fn_804D616C() const { return mUnk01F8_6 == 1 && mUnk01F8_7 == 1; }  // 0x804D616C
+    bool fn_804D616C() const { return mJoinStarted == 1 && mJoined == 1; }  // 0x804D616C
     int GetUnkC8() const { return mState; }        // 0x804D5F9C
-    int GetUnk25C() const { return mUnk025C; }  // 0x804D6214
+    int GetUnk25C() const { return mConnectType; }  // 0x804D6214
     // Conditions of the search for other players, inlined in 0x804DB478.
     void ClearKeys() {
         for (int i = 0; i < 8; i++) {
-            mUnk00D8[i].mType = 0;
+            mSearchKeys[i].mType = 0;
         }
     }
-    void SetKey(int index, const char* name, int value, int a) { mUnk00D8[index] = UnkD8(name, value, a); }
-    void SetUnk25C(int value) { mUnk025C = value; }
-    void SetUnk264(int value) { mUnk0264 = value; }
-    void SetInternet(int internet) { mUnkC215 = internet == 0; }
-    void SetUnkC218(int value) { mUnkC218 = value; }
-    const UnkD8& GetKey(int index) const { return mUnk00D8[index]; }  // inlined in 0x804EDB10
+    void SetKey(int index, const char* name, int value, int a) { mSearchKeys[index] = UnkD8(name, value, a); }
+    void SetUnk25C(int value) { mConnectType = value; }
+    void SetUnk264(int value) { mPlayerMax = value; }
+    void SetInternet(int internet) { mIsLan = internet == 0; }
+    void SetUnkC218(int value) { mLanPlayerNum = value; }
+    const UnkD8& GetKey(int index) const { return mSearchKeys[index]; }  // inlined in 0x804EDB10
     void SetUnk4(int a) {  // inlined in 0x804EDCD0
-        mUnk0008++;
-        mUnk0004 = a;
+        mJoiningNum++;
+        mJoiningTimeout = a;
     }
     int* GetProfilerTimer() { return &mProfilerTimer; }
     unsigned int* GetHostUpdateTimer() { return &mHostUpdateTimer; }
@@ -493,12 +494,12 @@ public:
     // name is descriptive.
     void ResetFilter() { strcpy(mFilter, "lw_debug = 1"); }
     const Player& GetPlayerData(int index) const { return mPlayers[index]; }
-    bool GetUnkC215() const { return mUnkC215; }
-    int fn_804D634C() const { return mUnkC215; }  // 0x804D634C, the same as int
-    int GetUnkC218() const { return mUnkC218; }
-    bool IsOnline() const { return mUnk0090; }
-    void SetOnline(bool online) { mUnk0090 = online; }  // inlined in 0x804BA970, the name is descriptive
-    void SetUnkC214(int friendNo) { mUnkC214 = friendNo; }  // inlined in 0x804BA970: the friend whose room is entered
+    bool GetUnkC215() const { return mIsLan; }
+    int fn_804D634C() const { return mIsLan; }  // 0x804D634C, the same as int
+    int GetUnkC218() const { return mLanPlayerNum; }
+    bool IsOnline() const { return mIsGameServer; }
+    void SetOnline(bool online) { mIsGameServer = online; }  // inlined in 0x804BA970, the name is descriptive
+    void SetUnkC214(int friendNo) { mServerIndex = friendNo; }  // inlined in 0x804BA970: the friend whose room is entered
 
     // Number of a connected console, 0xFF if there is none.
     unsigned char GetMemberId(int index) const {
@@ -537,16 +538,16 @@ protected:
         }
         mErrors.push_back(Error(kind, value));
     }
-    int IsConnected(unsigned char id) const { return mUnkC215 == 0 ? DWC_IsValidAID(id) : 1; }
+    int IsConnected(unsigned char id) const { return mIsLan == 0 ? DWC_IsValidAID(id) : 1; }
     // Looks for a console that does not answer any more.
     void CheckTimeout(unsigned char id) const {
-        if (id != GetMyId() && mUnkC215 == 0) {
+        if (id != GetMyId() && mIsLan == 0) {
             DWC_Ping(id);
         }
     }
     void SetTimeout(int off) {
         if (mState >= STATE_REGISTERED) {
-            mUnk01F8_13 = off;
+            mTimeoutDisabled = off;
             if (off) {
                 DWC_SetConnectionKeepAliveTime(0x19999999);
             } else {
@@ -554,46 +555,46 @@ protected:
             }
         }
     }
-    void UpdateUnk026C() { mUnk026C = DWC_GetLastMatchingType(); }
-    int IsJoined() const { return mUnk01F8_6 == 1 && mUnk01F8_7 == 1; }
+    void UpdateUnk026C() { mMatchingType = DWC_GetLastMatchingType(); }
+    int IsJoined() const { return mJoinStarted == 1 && mJoined == 1; }
     int Open(int send);
     int Close(int send);
     static void SaveFriends();
     void Disconnect();
     void SetReceiveBuffers();
 
-    int mUnk0004;                      // +0x0004
-    int mUnk0008;                      // +0x0008
+    int mJoiningTimeout;               // +0x0004
+    int mJoiningNum;                   // +0x0008
     int mUnk000C;                      // +0x000C
     char mFilter[0x80];                // +0x0010: conditions for the search of a session
-    bool mUnk0090;                     // +0x0090
+    bool mIsGameServer;                // +0x0090
     unsigned char mUnk0091[7];         // +0x0091
     Callbacks mCallbacks;              // +0x0098
-    unsigned char mUnk00C0;            // +0x00C0: 1 during a call in the thread
-    unsigned char mUnk00C1[7];         // +0x00C1
+    unsigned char mIsProcessing;       // +0x00C0: 1 during a call in the thread
+    unsigned char mSessionMode[7];     // +0x00C1
     int mState;                        // +0x00C8: State
     int mFrame;                        // +0x00CC: number of calls of 0x80509300
     s64 mUnk00D0;                      // +0x00D0
-    UnkD8 mUnk00D8[8];                 // +0x00D8
+    UnkD8 mSearchKeys[8];              // +0x00D8
     union {
         unsigned int mFlags;  // +0x01F8
         struct {
-            unsigned int mUnk01F8_0 : 1;   // logged in
-            unsigned int mUnk01F8_1 : 1;
+            unsigned int mFriendsMatchStarted : 1;  // logged in
+            unsigned int mLoginDone : 1;
             unsigned int mUnk01F8_2 : 1;
             unsigned int mUnk01F8_3 : 1;
-            unsigned int mUnk01F8_4 : 1;
-            unsigned int mUnk01F8_5 : 1;
-            unsigned int mUnk01F8_6 : 1;   // searches a session or has one
-            unsigned int mUnk01F8_7 : 1;   // has one
-            unsigned int mUnk01F8_8 : 1;   // it is closed for others
-            unsigned int mUnk01F8_9 : 1;   // that can be changed now
-            unsigned int mUnk01F8_10 : 1;  // the change is done
+            unsigned int mUpdateServersStarted : 1;
+            unsigned int mUpdateServersDone : 1;
+            unsigned int mJoinStarted : 1;  // searches a session or has one
+            unsigned int mJoined : 1;      // has one
+            unsigned int mSuspendMatch : 1;  // it is closed for others
+            unsigned int mSuspendMatchReady : 1;  // that can be changed now
+            unsigned int mMatchSuspended : 1;  // the change is done
             unsigned int mUnk01F8_11 : 1;
             unsigned int mOffline : 1;     // all numbers of consoles are 0; the name is descriptive
-            unsigned int mUnk01F8_13 : 1;
-            unsigned int mUnk01F8_14 : 1;
-            unsigned int mUnk01F8_15 : 1;  // the search has started
+            unsigned int mTimeoutDisabled : 1;
+            unsigned int mLanStarted : 1;
+            unsigned int mConnectStarted : 1;  // the search has started
             unsigned int mUnk01F8_16 : 16;
         };
     };
@@ -602,11 +603,11 @@ protected:
     int mProfilerTimer;                // +0x0250: 1000, "Profiler timer"
     unsigned int mHostUpdateTimer;     // +0x0254: 30 frames, "Host update timer"
     unsigned int mHostPingTimer;       // +0x0258: 300 frames, "Host ping timer"
-    int mUnk025C;                      // +0x025C: how to search
-    int mUnk0260;                      // +0x0260: 2
-    unsigned int mUnk0264;             // +0x0264: 8, number of players
+    int mConnectType;                  // +0x025C: how to search
+    int mMatchType;                    // +0x0260: 2
+    unsigned int mPlayerMax;           // +0x0264: 8, number of players
     int mUnk0268;                      // +0x0268
-    int mUnk026C;                      // +0x026C
+    int mMatchingType;                 // +0x026C
     static_vector<Player, 8> mPlayers;  // +0x0270
     OSMutex mMutex;                    // +0x0414
     int mUnk042C;                      // +0x042C
@@ -617,15 +618,15 @@ protected:
     unsigned char mUnk3E70[0x10];      // +0x3E70
     unsigned char mReceive[8][0x1000]; // +0x3E80: one for each of the other consoles
     static_vector<Error, 8> mErrors;   // +0xBE80
-    int mUnkBEC4;                      // +0xBEC4: the last error of the SDK
-    int mUnkBEC8;                      // +0xBEC8
-    int mUnkBECC;                      // +0xBECC
+    int mLastErrorCode;                // +0xBEC4: the last error of the SDK
+    int mLastError;                    // +0xBEC8
+    int mLastErrorType;                // +0xBECC
     SessionThread mThread;             // +0xBED0
-    int mUnkC210;                      // +0xC210: number of calls of mUnk14 of the callbacks with the result 1
-    unsigned char mUnkC214;            // +0xC214
-    bool mUnkC215;                     // +0xC215: 0 for a session on the internet
+    int mAcceptNum;                    // +0xC210: number of calls of mAccept of the callbacks with the result 1
+    unsigned char mServerIndex;        // +0xC214
+    bool mIsLan;                       // +0xC215: 0 for a session on the internet
     unsigned char mUnkC216[2];         // +0xC216
-    int mUnkC218;                      // +0xC218: number of consoles without the internet
+    int mLanPlayerNum;                 // +0xC218: number of consoles without the internet
 };
 
 // Rankings of the server, sizeof 0x754. The name is descriptive.
@@ -701,8 +702,8 @@ public:
     int mTimes[4];                      // +0x004: frame of the last call of each kind, -1 after an error
     static_vector<Entry, 65> mEntries;  // +0x014
     Callback mCallback;                 // +0x734
-    u8 mUnk738[4];                      // +0x738: is the name a forbidden word; only the first is used
-    int mUnk73C;                        // +0x73C: error of the authentication
+    u8 mProfanityResult[4];             // +0x738: is the name a forbidden word; only the first is used
+    int mBadWordNum;                    // +0x73C: number of forbidden words
     int mCategory;                      // +0x740
     int mScore;                         // +0x744
     const wchar_t* mName;               // +0x748

@@ -96,9 +96,9 @@ int ControlWallUp::VFunc01() {
         end.y += 10.0f;
         atn::ColliEntry entry;
         if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000020, 0, 0) != 0) {
-            BattleTask::Order()->mUnk3E304 = atn::Color(0.6f, 0.6f, 0.6f, 1.0f);
+            BattleTask::Order()->mAimEffColor = atn::Color(0.6f, 0.6f, 0.6f, 1.0f);
         } else {
-            BattleTask::Order()->mUnk3E304 = atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
+            BattleTask::Order()->mAimEffColor = atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
         }
     } else {
         const CharaAIData& data = mOwner->mAIData;
@@ -130,7 +130,7 @@ int ControlWallUp::VFunc01() {
             bottom.y -= 100.0f;
             unsigned int mask = mOwner->GetColliMask() | 0x80000000;
             if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, top, bottom, mask, 0, 0) != 0) {
-                mUnk08.y = entry.mUnk04.y;
+                mUnk08.y = entry.mContact.y;
             }
         }
     }

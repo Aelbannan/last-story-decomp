@@ -170,8 +170,8 @@ CampSaveLoad::CampSaveLoad(atn::Task* parent)
     mColumn = 0;
     mPage = 0;
     if (Config::instance_ != 0) {
-        mIsTutorialShown = Config::instance_->mUnk1140;
-        mSlot = Config::instance_->mUnk113C - 1;
+        mIsTutorialShown = Config::instance_->mSaveTutorialShown;
+        mSlot = Config::instance_->mSaveSlot - 1;
     }
     mTutorialPopup = 0;
     mNewMapLoop = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_event_icon_new_map_loop.d2a", 0);
@@ -459,7 +459,7 @@ void CampSaveLoad::SetState(int state, int arg) {
                 mTutorialPopup = TutorialPopup::SetTask(this, 437, 0);
                 mTutorialPopup->SetTaskPause(1);
                 if (Config::instance_ != 0) {
-                    Config::instance_->mUnk1140 = true;
+                    Config::instance_->mSaveTutorialShown = true;
                 }
                 mIsTutorialShown = 1;
             }
@@ -588,7 +588,7 @@ void CampSaveLoad::fn_8011979C() {
         if (mAnswer == 0) {
             if (mAccessType == 0) {
                 if (Config::instance_ != 0) {
-                    Config::instance_->mUnk113C = mSlot;
+                    Config::instance_->mSaveSlot = mSlot;
                 }
                 if (mIsLoad == 0) {
                     mSaveTask->fn_803B7FC8(mSlot);
@@ -799,8 +799,8 @@ void CampSaveLoad::fn_8011A4D0() {
     mCampCursor->FreezeTask();
     mNewMapLoop->GetVars().SetVariableString("string0001(1)", L"");
     mNewMapLoop->GetVars().SetVariableString("string0002(1)", L"");
-    mNewMapLoop->SetVariableUv("btnUv", Config::instance_->mUnk48C.GetButtonUv(0));
-    mNewMapLoop->SetVariableUv("btnUvMask", Config::instance_->mUnk48C.GetButtonUv(0));
+    mNewMapLoop->SetVariableUv("btnUv", Config::instance_->mKeyInput.GetButtonUv(0));
+    mNewMapLoop->SetVariableUv("btnUvMask", Config::instance_->mKeyInput.GetButtonUv(0));
     mNewMapLoop->GetVars().SetVariablePos("pos0001(2)", 12.0f, 2);
     mNewMapLoop->GetVars().SetVariablePos("pos0007(2)", -101.0f, 4);
     mNewMapLoop->GetVars().SetVariablePos("pos0007(2)", 320.0f, 0);

@@ -262,7 +262,7 @@ struct GameSaveData {
         Inventory::Equipment mEquipment[7];     // +0x90F4
         unsigned short mOverflowItems[0x100];   // +0x92B4, ids of the items that could not be added, minus 100000
         signed char mPlayerTypes[UNK94B4_NUM];  // +0x94B4, Inventory::mPlayerTypes
-        int mUnk94C8;                           // +0x94C8, GameTask::mUnk5744
+        int mUnk94C8;                           // +0x94C8, GameTask::mPlayTime
         unsigned char mUnk94CC[0x7C];           // +0x94CC, unknown
     };
     // The settings of the player, sizeof 0xFC. The names in this record are descriptive.

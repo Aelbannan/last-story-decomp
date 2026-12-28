@@ -142,16 +142,16 @@ void FlamingArrow::LoopExecute() {
             atn::Vector3 end(mArrows[i].mUnk3D4 + mArrows[i].mUnk3E0);
             atn::ColliEntry entry;
             if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000004, 0, 0) != 0) {
-                mArrows[i].mUnk3D4 = entry.mUnk04;
+                mArrows[i].mUnk3D4 = entry.mContact;
                 mArrows[i].mUnk3D0 = 2;
                 mArrows[i].mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
                 mArrows[i].mModel.SetMotionSpeed(0, 1.0f);
-                atn::Vector3 hitPos(entry.mUnk04);
-                atn::Vector3 hitRot(0.0f, atn::GetRotationFromDirection(entry.mUnk28).y, 0.0f);
+                atn::Vector3 hitPos(entry.mContact);
+                atn::Vector3 hitRot(0.0f, atn::GetRotationFromDirection(entry.mNormal).y, 0.0f);
                 int type = 1;
                 if (entry.mOwner != 0 && entry.mOwner->fn_801A03F4() != 0) {
                     type = 2;
-                } else if (entry.mUnk28.Dot(atn::Vector3(0.0f, 1.0f, 0.0f)) > 0.8660254f) {
+                } else if (entry.mNormal.Dot(atn::Vector3(0.0f, 1.0f, 0.0f)) > 0.8660254f) {
                     type = 0;
                 }
                 atn::EffectManager::GetInstance()->GroupClear(&mArrows[i].mModel, 0, 1);

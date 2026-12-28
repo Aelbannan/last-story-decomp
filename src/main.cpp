@@ -96,7 +96,7 @@ int main() {
         lbl_8087F534->mUnk00.End();
         lbl_8087F534->fn_805A6BDC();
 
-        atn::GraphicsDevice::instance_->fn_80071D60(Config::instance_->mUnk030 == 30);
+        atn::GraphicsDevice::instance_->fn_80071D60(Config::instance_->mFrameRate == 30);
         ResetShutdown::instance_->fn_80570CFC();
         lbl_8087EE94->CallAll();
 
@@ -151,7 +151,7 @@ void fn_8047A4C8() {
     atn::ErrorMessage::fn_800696C8();
     atn::Loader::SetTask(lbl_8087F530);
     OSReport("1\n");
-    atn::Loader::sInstance->mUnk3ED8 = Config::instance_->mUnk5B8;
+    atn::Loader::sInstance->mDiscFirst = Config::instance_->mLoadDiscFiles;
     OSReport("2\n");
     atn::Loader::sInstance->LoadFileSystem();
     OSReport("3\n");

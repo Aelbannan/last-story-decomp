@@ -50,19 +50,20 @@ public:
         Color mColor;         // +0x30
         unsigned int mUnk40;  // +0x40
         unsigned int mUnk44;  // +0x44
-        unsigned int mUnk48;  // +0x48, result of PlayEx
+        unsigned int mNumber;  // +0x48, result of PlayEx
         const void* mKey;     // +0x4C
         int mGroup;           // +0x50, -2: any
-        int mUnk54;           // +0x54, EffectManager::mUnkEC
-        unsigned int mUnk58;  // +0x58, result of 0x802346B4
+        int mInfoFlags;       // +0x54, EffectManager::mInfoFlags
+        unsigned int mInfoId;  // +0x58, result of 0x802346B4
         int mUnk5C;           // +0x5C
-        int mUnk60;           // +0x60, for EffectManager::SetUnkB8
+        int mKind;            // +0x60, for EffectManager::SetUnkB8
     };
 
     virtual void VFunc00(const Param& param) = 0;  // slot 0, name unknown
 };
 
 // sizeof 0xF8 (0x802397D4), constructor 0x80239828.
+// Member names without a source in their comment are descriptive.
 class EffectManager : public atn::Task, public IRender {
 public:
     // One running .efp file, sizeof 0x64, constructor 0x80239AB4. The name is in LastWorld_tools.rso, those of the
@@ -86,7 +87,7 @@ public:
         unsigned int mId;        // +0x40: number in the upper half
         short mIndex;            // +0x44: the only effect that is played, negative for all
         short mUnk46;            // +0x46, second argument of PlayEx
-        short mUnk48;            // +0x48, NB_EFF_DIRECTOR::mUnk6C
+        short mKind;             // +0x48, NB_EFF_DIRECTOR::mKind
         short mUnk4A;            // +0x4A, NB_EFF_DIRECTOR::mUnk70
         Color mColor;            // +0x4C
         float mStep;             // +0x5C: frames in each frame
@@ -167,7 +168,7 @@ public:
         PlayEx(eff, -1, 0, 0, position, rotation, scale, 0, 0, -1, 1);
     }
 
-    void ClearUnkEC(int flags) { mUnkEC &= ~flags; }  // inlined at 0x80250DCC, the name is descriptive
+    void ClearUnkEC(int flags) { mInfoFlags &= ~flags; }  // inlined at 0x80250DCC, the name is descriptive
     // 0x8026607C; the last argument of the call above is given by the caller.
     void PlayEfp(const EfpFile& efp, const ModelBase* model, int arg3) {
         PlayEfp(efp, model, Vector3(0.0f, 0.0f, 0.0f), Vector3(0.0f, 0.0f, 0.0f), 1.0f, -1, -1, arg3);
@@ -178,11 +179,11 @@ public:
 
     static EffectManager* GetInstance() { return instance_; }                // 0x800F7FA0
     void fn_8031564C(int a) { mDirector.mUnk78 = a; }  // 0x8031564C, weak function, name unknown
-    void fn_80373084(int a) { mUnkE8 = a; }  // 0x80373084, weak function, name unknown
+    void fn_80373084(int a) { mStopInfoUpdate = a; }  // 0x80373084, weak function, name unknown
     void SetGroup(const void* key, int group) { eff::nbEffGroup(key, group); }  // 0x800F7FA8, name descriptive
     // Weak functions in the game, the names are descriptive.
-    void SetUnkD0(int a) { mUnkD0 = a; }  // 0x800F7F98
-    void SetUnkB8(int a) { mDirector.mUnk6C = a; }  // 0x800F84D0
+    void SetUnkD0(int a) { mDisableCallback = a; }  // 0x800F7F98
+    void SetUnkB8(int a) { mDirector.mKind = a; }  // 0x800F84D0
 
     static EffectManager* instance_;  // 0x8087F3C0
 
@@ -204,13 +205,13 @@ private:
 
 public:
     eff::NB_EFF_DIRECTOR mDirector;  // +0x4C
-    EffectManagerCallback* mUnkCC;   // +0xCC, GameTask::mReplayBuffer (0x8036CBBC)
-    int mUnkD0;                      // +0xD0, set around one PlayEx call (0x8010743C)
-    unsigned int mUnkD4;             // +0xD4, largest number of elements in mEfpInfos
+    EffectManagerCallback* mCallback;  // +0xCC, GameTask::mReplayBuffer (0x8036CBBC)
+    int mDisableCallback;            // +0xD0, set around one PlayEx call (0x8010743C)
+    unsigned int mEfpInfoMax;        // +0xD4, largest number of elements in mEfpInfos
     SimpleVector<EfpInfo> mEfpInfos;  // +0xD8
-    unsigned int mUnkE4;             // +0xE4, number of the last EfpInfo
-    int mUnkE8;                      // +0xE8, stops UpdateEfpInfo
-    int mUnkEC;                      // +0xEC
+    unsigned int mLastInfoNo;        // +0xE4, number of the last EfpInfo
+    int mStopInfoUpdate;             // +0xE8, stops UpdateEfpInfo
+    int mInfoFlags;                  // +0xEC
     int mUnkF0;                      // +0xF0
     int mUnkF4;                      // +0xF4, argument for drawing
 };

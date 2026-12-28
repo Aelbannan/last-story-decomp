@@ -77,7 +77,7 @@ void Banana::LoopExecute() {
     case 3:
         mPosition += mVelocity;
         mRotation += mRotVelocity;
-        mVelocity.y += -98.1f / (Config::instance_->mUnk030 * Config::instance_->mUnk030);
+        mVelocity.y += -98.1f / (Config::instance_->mFrameRate * Config::instance_->mFrameRate);
         mTimer++;
         if (mTimer > 45) {
             mState = 4;

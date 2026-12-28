@@ -49,8 +49,8 @@ ControlShingan::ControlShingan(CharaTask* owner, int time) : chr::ControlBase(ow
     owner->mCtrlModeSub = 0x2E;
     atn::Model& model = mOwner->mModel;
     mOwner->fn_8015495C(0, 1, 1, 1);
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotionSpeed(0, 1.0f);
     model.SetMotion(0, 371, 0.0f, 0, 0, 0.1f, 1);
     mUnk08 = model.GetMotionEndFrame(0);
@@ -176,7 +176,7 @@ inline void EnemyTrista::SetAction(int mode, int timer) {
 inline void EnemyTrista::EndCamera(GameCamera* camera) {
     if (mCameraActive) {
         camera->mTarget = 0;
-        camera->mUnk46C.mState = 0;
+        camera->mActionParamChange.mState = 0;
         camera->mAttention.mEnable = false;
         mCameraActive = 0;
     }
@@ -336,7 +336,7 @@ void EnemyTrista::fn_8035C8CC() {
             mGuard = 1;
             if (mAIData.mTarget != 0 && mAIData.mTarget->IsUnkI()) {
                 SetAction(6, 0);
-                StartOneMotionTarget(322, &mAIData.mTarget->mModel.mUnk008.mMtx, 0);
+                StartOneMotionTarget(322, &mAIData.mTarget->mModel.mPose.mMtx, 0);
                 mGuard = 0;
             } else if (mUnk14BC) {
                 atn::Vector3 side = GetFront().Cross(atn::Vector3(0.0f, 1.0f, 0.0f));
@@ -508,9 +508,9 @@ bool EnemyTrista::fn_8035D4E0(const AttackInfo& info) {
         mBackStepPosition.y -= 4.0f;
         return true;
     }
-    atn::Vector3 difference = entry.mUnk04 - start;
+    atn::Vector3 difference = entry.mContact - start;
     if (difference.GetLength() > 10.0f) {
-        mBackStepPosition = entry.mUnk04;
+        mBackStepPosition = entry.mContact;
         mBackStepPosition.y -= 4.0f;
         return true;
     }
@@ -638,9 +638,9 @@ void EnemyTrista::fn_8035DC58(int enable, float time) {
     if (enable) {
         if (!prev) {
             atn::eff::nbEffGroup(this, 5);
-            atn::EffectManager::instance_->mDirector.mUnk6C = 2;
+            atn::EffectManager::instance_->mDirector.mKind = 2;
             PlayEfpOnModel(mShinganLoopEfp);
-            atn::EffectManager::instance_->mDirector.mUnk6C = 0;
+            atn::EffectManager::instance_->mDirector.mKind = 0;
             atn::SE::Play("SE_PC006_001", mPosition, 1.0f, 0, -1);
         }
     } else if (prev) {

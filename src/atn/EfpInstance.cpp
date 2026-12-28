@@ -105,8 +105,8 @@ void NB_EFF_DIRECTOR::fn_802380D4(float step) {
 
 // 0x80238148
 EfpInstance::EfpInstance()
-    : mSub(0), mUnk04(0), mUnk08(0), mIndex(0), mTime(0.0f), mUnk14(0), mUnk18(0), mUnk1C(0.0f), mUnk20(0.0f),
-      mKey(0), mGroup(0), mUnk30(0), mFlags(0), mDirector(0), mUnk8C(0) {
+    : mSub(0), mUnk04(0), mId(0), mIndex(0), mTime(0.0f), mUnk14(0), mUnk18(0), mUnk1C(0.0f), mUnk20(0.0f),
+      mKey(0), mGroup(0), mInfoId(0), mFlags(0), mDirector(0), mUnk8C(0) {
     mMatrix.SetIdentity();
 }
 
@@ -161,8 +161,8 @@ int EfpInstance::fn_802383D8(NB_EFF_DIRECTOR* director, const Emitter* emitter, 
         return 0;
     }
     mUnk04 = emitter->mSub;
-    mUnk08 = emitter->mUnk30;
-    mUnk90 = director->mUnk6C;
+    mId = emitter->mId;
+    mKind = director->mKind;
     mLocator = emitter->mLocator;
     mMatrix = emitter->mMatrix;
     mScale = emitter->mScale;
@@ -191,7 +191,7 @@ int EfpInstance::fn_802383D8(NB_EFF_DIRECTOR* director, const Emitter* emitter, 
 void EfpInstance::fn_80238560() {
     mSub = 0;
     mUnk04 = 0;
-    mUnk08 = 0;
+    mId = 0;
     mIndex = 0;
     mTime = 0.0f;
     mUnk14 = 0;

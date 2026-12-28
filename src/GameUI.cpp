@@ -317,8 +317,8 @@ void GameUI::LoopExecute() {
     fn_803E668C();
 
     if (mSeekShine != 0 && !mSeekShine->IsFreezeTask() && GameTask::Order() != 0 &&
-        GameTask::Order()->mUnk10D8 != 0 && GameTask::Order()->mUnk10D8->IsQueriedTask() &&
-        GameTask::Order()->mUnk10D8->fn_803CC900() > 0) {
+        GameTask::Order()->mScene != 0 && GameTask::Order()->mScene->IsQueriedTask() &&
+        GameTask::Order()->mScene->fn_803CC900() > 0) {
         if (mSeekSoundStep == 0) {
             if (mSeekShine->GetTimer() >= 4.0f) {
                 atn::SE::Play(sSoundNames[4], 0.6f, 0, -1);
@@ -2560,9 +2560,9 @@ void GameUI::fn_803D7850(CharaTask* from, CharaTask* to, int index, int a) {
 
 void GameUI::fn_803D8344() {
     if (mIsTacViewEffShown != 0) {
-        atn::EffectManager::GetInstance()->mDirector.mUnk6C = 5;
+        atn::EffectManager::GetInstance()->mDirector.mKind = 5;
         atn::EffectManager::GetInstance()->GroupClear(mTacViewStartEffs, 0, 0);
-        atn::EffectManager::GetInstance()->mDirector.mUnk6C = 0;
+        atn::EffectManager::GetInstance()->mDirector.mKind = 0;
         mIsTacViewEffShown = 0;
     }
 }
@@ -2625,7 +2625,7 @@ void GameUI::fn_803D83A8() {
     if (IsEvent(game) && Event::Manager::s_Instance->IsBlackMaskActive()) {
         isEvent = true;
     }
-    int isPlaying = GameTask::Order()->mUnk54E4 == 8 &&
+    int isPlaying = GameTask::Order()->mState == 8 &&
                     (Event::Manager::s_Instance == 0 || !Event::Manager::s_Instance->IsBlackMaskActive());
 
     // Marks for the enemies whose hate is low.
@@ -2655,7 +2655,7 @@ void GameUI::fn_803D83A8() {
         }
     }
 
-    if (isPlaying || GameTask::Order()->mUnk54E4 == 0 || GameTask::Order()->mUnk54E4 == 14) {
+    if (isPlaying || GameTask::Order()->mState == 0 || GameTask::Order()->mState == 14) {
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             fn_803E2410(player);
         }
@@ -2676,7 +2676,7 @@ void GameUI::fn_803D83A8() {
 
         // Lines from the characters to their targets.
         if (TacView::GetInstance() != 0 && TacView::GetInstance()->GetUnkA70() != 0) {
-            atn::EffectManager::GetInstance()->mDirector.mUnk6C = 5;
+            atn::EffectManager::GetInstance()->mDirector.mKind = 5;
             atn::EffectManager::GetInstance()->SetGroup(mTacViewStartEffs, 0);
             int index = 0;
             if (TacView::GetInstance()->mUnk1590 == 1) {
@@ -2708,7 +2708,7 @@ void GameUI::fn_803D83A8() {
                     }
                 }
             }
-            atn::EffectManager::GetInstance()->mDirector.mUnk6C = 0;
+            atn::EffectManager::GetInstance()->mDirector.mKind = 0;
             mTacViewTarget = target;
             mIsTacViewEffShown = 1;
         } else {
@@ -2723,7 +2723,7 @@ void GameUI::fn_803D83A8() {
         }
         if (effect != 0) {
             if (mAreaEffect != effect) {
-                atn::EffectManager::GetInstance()->mDirector.mUnk6C = 5;
+                atn::EffectManager::GetInstance()->mDirector.mKind = 5;
                 atn::EffectManager::GetInstance()->SetGroup(&mAreaStartEff, 0);
                 int index = 0;
                 for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0;
@@ -2755,12 +2755,12 @@ void GameUI::fn_803D83A8() {
                     }
                     index++;
                 }
-                atn::EffectManager::GetInstance()->mDirector.mUnk6C = 0;
+                atn::EffectManager::GetInstance()->mDirector.mKind = 0;
             }
         } else if (mAreaEffect != 0) {
-            atn::EffectManager::GetInstance()->mDirector.mUnk6C = 5;
+            atn::EffectManager::GetInstance()->mDirector.mKind = 5;
             atn::EffectManager::GetInstance()->GroupClear(&mAreaStartEff, 0, 0);
-            atn::EffectManager::GetInstance()->mDirector.mUnk6C = 0;
+            atn::EffectManager::GetInstance()->mDirector.mKind = 0;
         }
         mAreaEffect = effect;
     }
@@ -2959,7 +2959,7 @@ void GameUI::fn_803D83A8() {
                 const PlayerSkillParam* param =
                     fn_80219160(type,
                                 mResultChara->mStatus.mNakedParam.mLv - result->mLevelUpNum);
-                if (param != 0 && Config::Order()->mUnk194 == 0) {
+                if (param != 0 && Config::Order()->mIsDemo == 0) {
                     int count = 0;
                     for (int i = 0; i < 0x80; i++) {
                         if (param->mLearned[i] == 0 && mResultChara->mStatus.IsLearnedSkill(i, 0)) {
@@ -3070,7 +3070,7 @@ void GameUI::fn_803DAB4C(int visible, int a) {
         TacView* view = TacView::GetInstance();
         if (view != 0 && view->mUnkA70 != 0) {
             atn::Vector3 center;
-            center = GameTask::Order()->mCamera.mUnk8A4;
+            center = GameTask::Order()->mCamera.mBirdViewTarget;
             if (view->mUnk48.mUnk00 != 2) {
                 mCursorAngle -= 2 * (float)M_PI / 50.0f;
                 mCursorAngle = atn::NormalizeAngle(mCursorAngle);
@@ -3096,7 +3096,7 @@ void GameUI::fn_803DAB4C(int visible, int a) {
             }
             if (TacView::GetInstance()->GetUnk15D8().mUnk00 != 0) {
                 atn::Vector3 position;
-                position = GameTask::Order()->mCamera.mUnk8A4;
+                position = GameTask::Order()->mCamera.mBirdViewTarget;
                 int isMarked = 1;
                 SkillEffect* effect = 0;
                 if (TacView::GetInstance()->GetUnk15D8().mUnk00 == 1) {
@@ -3337,7 +3337,7 @@ void GameUI::fn_803DBD44() {
     }
 
     int isEnabled = 1;
-    if (GameTask::Order()->mUnk54E4 == 8 && Event::Manager::s_Instance != 0 &&
+    if (GameTask::Order()->mState == 8 && Event::Manager::s_Instance != 0 &&
         Event::Manager::s_Instance->IsBlackMaskActive()) {
         isEnabled = 0;
     }
@@ -3357,7 +3357,7 @@ void GameUI::fn_803DBD44() {
                 isTarget = 0;
             }
             if (mOverlookWaitFrame < 1 || isTarget) {
-                if (GameTask::Order()->mUnk54E4 != 1) {
+                if (GameTask::Order()->mState != 1) {
                     int isTacView = 0;
                     if (TacView::GetInstance() != 0 && TacView::GetInstance()->GetUnkA70() != 0) {
                         isTacView = 1;
@@ -3378,23 +3378,23 @@ void GameUI::fn_803DBD44() {
     mWeakpointOpen->FreezeTask();
     mWeakpointLoop->FreezeTask();
     mWeakpointText->FreezeTask();
-    if (GameTask::Order()->mUnk54E4 == 8 && Event::Manager::s_Instance != 0 &&
+    if (GameTask::Order()->mState == 8 && Event::Manager::s_Instance != 0 &&
         Event::Manager::s_Instance->IsBlackMaskActive()) {
         mIsWeakpointTextShown = 0;
         mWeakpointOpen->SetTimer(0.0f);
         mWeakpointLoop->SetTimer(0.0f);
         return;
     }
-    if (GameTask::Order()->mUnk54E4 != 1 && GameTask::Order()->mUnk54E4 != 3 &&
-        GameTask::Order()->mUnk54E4 != 4 && GameTask::Order()->mUnk54E4 != 9 &&
-        GameTask::Order()->mUnk54E4 != 13 && GameTask::Order()->mUnk54E4 != 14 &&
-        GameTask::Order()->mUnk56D4 == 0) {
+    if (GameTask::Order()->mState != 1 && GameTask::Order()->mState != 3 &&
+        GameTask::Order()->mState != 4 && GameTask::Order()->mState != 9 &&
+        GameTask::Order()->mState != 13 && GameTask::Order()->mState != 14 &&
+        GameTask::Order()->mFinishCameraChara == 0) {
         if (mIsWeakpointTextShown != 0) {
             mWeakpointTextFrame++;
             mWeakpointText->MeltTask();
             if (mWeakpointTextFrame < 150) {
                 if (HomeButtonMenu::instance_ == 0 || HomeButtonMenu::instance_->mState != HomeButtonMenu::STATE_OPEN) {
-                    if (Config::Order()->mUnk48C.Press(48)) {
+                    if (Config::Order()->mKeyInput.Press(48)) {
                         mWeakpointTextFrame = 150;
                     }
                 }
@@ -3419,7 +3419,7 @@ void GameUI::fn_803DBD44() {
             return;
         }
         mWeakpointTarget = target;
-        atn::Vector4 uv = Config::Order()->mUnk48C.GetButtonUv(48);
+        atn::Vector4 uv = Config::Order()->mKeyInput.GetButtonUv(48);
         mWeakpointOpen->SetVariableUv("btnUv", uv);
         mWeakpointOpen->SetVariableUv("btnUvMask", uv);
         mWeakpointLoop->SetVariableUv("btnUv", uv);
@@ -3430,7 +3430,7 @@ void GameUI::fn_803DBD44() {
             mWeakpointOpen->MeltTask();
         }
         if (HomeButtonMenu::instance_ == 0 || HomeButtonMenu::instance_->mState != HomeButtonMenu::STATE_OPEN) {
-            if (Config::Order()->mUnk48C.Press(48)) {
+            if (Config::Order()->mKeyInput.Press(48)) {
                 mIsWeakpointTextShown = 1;
                 mWeakpointTextFrame = 0;
                 mWeakpointText->SetTimer(0.0f);
@@ -3783,7 +3783,7 @@ void GameUI::fn_803DE89C(SkillEffect* effect, int index) {
     atn::Vector3 cursor(0.0f, 0.0f, 0.0f);
     if (GameTask::Order() != 0) {
         if (lbl_8087F9F8->mUnk15D8.mUnk00 == 1) {
-            cursor = GameTask::Order()->mCamera.mUnk8A4;
+            cursor = GameTask::Order()->mCamera.mBirdViewTarget;
             hasCursor = 1;
         } else if (GameTask::Order()->mCamera.mMode == 7) {
             cursor = player->mSkillPlace.mTarget;
@@ -4050,7 +4050,7 @@ void GameUI::fn_803E0D84() {
 
 // Follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
 void GameUI::fn_803E0E10(CharaTask* chara, PlayerInfo* info, int index) {
-    if (MP::Manager2::Instance() != 0 && (MP::Manager2::Instance()->mUnk50C != 0 || MP::Manager2::Instance()->mState != 30)) {
+    if (MP::Manager2::Instance() != 0 && (MP::Manager2::Instance()->mPlayStep != 0 || MP::Manager2::Instance()->mState != 30)) {
         return;
     }
 
@@ -4058,7 +4058,7 @@ void GameUI::fn_803E0E10(CharaTask* chara, PlayerInfo* info, int index) {
     int isShown = 1;
     int mode = game->GetGlobalFlag(0x69);
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
-    int isBattle = GameTask::Order()->mUnk5660;
+    int isBattle = GameTask::Order()->mIsChased;
     int isHidden = GameTask::Order()->GetGlobalFlag(0x25);
     if (mode == 1) {
         if (index != -1 && player != 0) {

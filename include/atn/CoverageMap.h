@@ -13,6 +13,7 @@ namespace atn {
 // LastWorld_tools.rso (__as__Q23atn11CoverageMapFRCQ23atn11CoverageMap); it is this class by the word COVERAGEMAP of
 // the map file, which sets Scene::mUnk0D0. Used by gmk::CharaLight, gmk::RoomLight, gmk::Fireworks and the map
 // (0x8047CF7C, 0x8049F4F4). The destructor is always inlined: it only destroys the array.
+// Member names without a source in their comment are descriptive.
 class CoverageMap {
 public:
     CoverageMap();                     // 0x800C16C0
@@ -26,14 +27,14 @@ public:
     Vector2 mCenter;              // +0x04, position, moved by mSpeed
     Vector2 mSize;                // +0x0C, size
     Vector2 mSpeed;               // +0x14, added to mCenter every frame
-    float mUnk1C;                 // +0x1C, angle in degrees, kept from -180 to 180
-    float mUnk20;                 // +0x20, added to mUnk1C every frame
+    float mAngle;                 // +0x1C, angle in degrees, kept from -180 to 180
+    float mAngleSpeed;            // +0x20, added to mAngle every frame
     Vector3 mDirection;           // +0x24
     Vector3 mUnk30;               // +0x30, copied as a vector by 0x8052F890
-    SimpleArray<Texture> mUnk3C;  // +0x3C, textures
-    int mUnk44;                   // +0x44, texture shown now
+    SimpleArray<Texture> mTextures;  // +0x3C, textures
+    int mTextureNo;               // +0x44, texture shown now
     int mFrameRate;               // +0x48, frames for one texture, 0 to keep the first
-    int mUnk4C;                   // +0x4C, timer
+    int mTimer;                   // +0x4C, timer
 };
 
 }  // namespace atn

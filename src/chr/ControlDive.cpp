@@ -20,8 +20,8 @@ ControlDive::ControlDive(CharaTask* owner, const atn::Vector3& direction) : Cont
         mOwner->fn_801539E0();
     }
     mOwner->mGuard = 0;
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, 0x61, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     mUnk14 = mOwner->mRotation;
@@ -100,8 +100,8 @@ ControlCoverSlip::ControlCoverSlip(CharaTask* owner) : ControlBase(owner) {
     if (mOwner->mHide) {
         mOwner->fn_801539E0();
     }
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, 0x61, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
 }
@@ -133,8 +133,8 @@ ControlStool::ControlStool(CharaTask* owner) : ControlBase(owner) {
     CharaTask* chara = mOwner;
     mUnk08 = 0x1E;
     atn::Model& model = chara->mModel;
-    chara->mModel.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    chara->mModel.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, mOwner->mBaseMotions[4], 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
 }
@@ -146,8 +146,8 @@ ControlSwapPos::ControlSwapPos(CharaTask* owner, const atn::Vector3& position)
     mOwner->mCtrlModeSub = 0x3F;
     CharaTask* chara = mOwner;
     atn::Model& model = chara->mModel;
-    chara->mModel.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    chara->mModel.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, 0x62, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     if (GameVoice::instance_ != 0) {
@@ -179,7 +179,7 @@ int ControlSwapPos::VFunc01() {
             pos.y += 9.0f / 19.0f;
             vel.y = 0.0f;
         } else if (mUnk14 == 0) {
-            if (mOwner->mType != 0 || Config::instance_->mUnk48C.On(7)) {
+            if (mOwner->mType != 0 || Config::instance_->mKeyInput.On(7)) {
                 mUnk14 = 1;
             } else {
                 mUnk14 = 2;
@@ -209,8 +209,8 @@ ControlBackStep::ControlBackStep(CharaTask* owner, const atn::Vector3& a, int b)
     if (mOwner->mHide) {
         mOwner->fn_801539E0();
     }
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, 0x1EA, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 0.5f);
     mUnk14 = mOwner->mPosition;
@@ -262,8 +262,8 @@ ControlWarp::ControlWarp(CharaTask* owner, const atn::Vector3& position, const a
     if (mOwner->mHide) {
         mOwner->fn_801539E0();
     }
-    model.mUnk34C = 1;
-    model.mMotionSets[0].mUnk20 = 1.0f;
+    model.mActiveSetNum = 1;
+    model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, 0x1EA, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     if (BattleTask::instance_ != 0) {
@@ -287,7 +287,7 @@ int ControlWarp::VFunc01() {
         if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
             CharaTask* owner = mOwner;
             if (owner->mPrevCtrlMode == 2) {
-                GameScene* scene = GameTask::instance_->mUnk10D8;
+                GameScene* scene = GameTask::instance_->mScene;
                 mOwner->mAIData.mPointMove.mNow =
                     scene->FindMovePoint(owner->mPosition, owner->GetColliMask(), owner->mAIData.mUnkB4,
                                 owner->mAIData.mPointMove.mMovePointType, -1.0f, 1);

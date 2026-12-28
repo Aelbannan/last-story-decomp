@@ -11,6 +11,7 @@
 namespace atn {
 
 // Rays of light, sizeof 0x78.
+// Member names without a source in their comment are descriptive.
 class PostFxGodRay : public IPostFx {
 public:
     PostFxGodRay();                              // 0x800AEE9C
@@ -20,7 +21,7 @@ public:
     void fn_800AEF68();       // 0x800AEF68: finds the light on the screen, called every frame
 
     const RenderConfig::GodRay* mSettings;  // +0x04: of the scene or of RenderConfig
-    GXTexObj mUnk08;                        // +0x08: bright parts of the picture
+    GXTexObj mBrightTexObj;                 // +0x08: bright parts of the picture
     Color mColor;                           // +0x28: approaches the color of the settings, cleared for each map (0x8049ED90)
     Texture mDofDepthRamp;                  // +0x38: name from its string
     float mUnk68;                           // +0x68

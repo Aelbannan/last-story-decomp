@@ -78,7 +78,7 @@ ChaserGuard::ChaserGuard(atn::Task* parent, const gs::NpcSetPoint* point)
       mUnk1510(0.0f, 0.0f, 0.0f) {
     atn::Csv csv(point->mUserData, strlen(point->mUserData));
     for (const char* cell = csv.GetNextCell(); cell != 0 && strcmp("", cell) != 0; cell = csv.GetNextCell()) {
-        mPoints.push_back(GameTask::instance_->mUnk10D8->fn_803C17FC(atn::atoi(cell)));
+        mPoints.push_back(GameTask::instance_->mScene->fn_803C17FC(atn::atoi(cell)));
     }
     mStartPosition = point->mPosition;
     mStartRotation = point->mRotationY;
@@ -151,7 +151,7 @@ void ChaserGuard::fn_8017D13C() {
     }
 
     float distance = Config::instance_->mChase.mVisSearchDistance;
-    if (Config::instance_->mChase.mUnk00 == 0) {
+    if (Config::instance_->mChase.mDrawDebugInfo == 0) {
         return;
     }
     wchar_t text[0x100];
@@ -177,7 +177,7 @@ void ChaserGuard::fn_8017D13C() {
                                              atn::Color(1.0f, 1.0f, 1.0f, 1.0f).ToArgb());
         atn::DrawHelper::instance_->DrawLine(
             mPosition + atn::Vector3(0.0f, 5.0f, 0.0f),
-            GameTask::instance_->mUnk10D8->GetMovePointByNo(mAIData.mPointMove.mDest)->mPosition +
+            GameTask::instance_->mScene->GetMovePointByNo(mAIData.mPointMove.mDest)->mPosition +
                 atn::Vector3(0.0f, 5.0f, 0.0f),
             0.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f).ToArgb());
         atn::DrawHelper::instance_->DrawCylinder(mPosition.x, mPosition.y, mPosition.z, 0.0f, Config::instance_->mChase.mHearWalk, 10.0f, 12, atn::Color(0.5f, 0.5f, 0.0f, 1.0f).ToArgb());
@@ -304,7 +304,7 @@ void ChaserGuard::fn_8017E9D8() {
         if (mCtrlMode != 2) {
             ControlAction();
         } else {
-            GameTask::instance_->mUnk5660 = 0;
+            GameTask::instance_->mIsChased = 0;
             if (++mUnk14D0 > Config::instance_->mChase.mCatchDelay) {
                 mUnk14D8 = 45;
                 SetState(STATE_CHASE);
@@ -383,7 +383,7 @@ void ChaserGuard::SetState(State state) {
         }
         GameUI* ui = GameUI::instance_;
         if (ui != 0) {
-            ui->OpenMessage(GameTask::instance_->mUnk10D8->GetMessage(10004), 0, 10.0f);
+            ui->OpenMessage(GameTask::instance_->mScene->GetMessage(10004), 0, 10.0f);
         }
         break;
     }
@@ -396,7 +396,7 @@ void ChaserGuard::SetState(State state) {
         mAIData.mPointMove.Start();
         GameUI* ui = GameUI::instance_;
         if (ui != 0 && ChaseManager::sInstance->GetState() != ChaseManager::STATE_0 && mState == STATE_LOST) {
-            ui->OpenMessage(GameTask::instance_->mUnk10D8->GetMessage(10005), 0, 10.0f);
+            ui->OpenMessage(GameTask::instance_->mScene->GetMessage(10005), 0, 10.0f);
         }
         break;
     }
@@ -408,7 +408,7 @@ void ChaserGuard::SetState(State state) {
             mTurnTwist = 0.0f;
             mLeanTwist = 0.0f;
             GameUI* ui = GameUI::instance_;
-            ui->OpenMessage(GameTask::instance_->mUnk10D8->GetMessage(10007), 0, 10.0f);
+            ui->OpenMessage(GameTask::instance_->mScene->GetMessage(10007), 0, 10.0f);
         } else {
             mUnk150C = found;
             mUnk1510 = mPosition;
@@ -472,9 +472,9 @@ void ChaserGuard::SetState(State state) {
         GameUI* ui = GameUI::instance_;
         if (ui != 0) {
             if (mState == STATE_CAUGHT) {
-                ui->OpenMessage(GameTask::instance_->mUnk10D8->GetMessage(10002), 0, 10.0f);
+                ui->OpenMessage(GameTask::instance_->mScene->GetMessage(10002), 0, 10.0f);
             } else {
-                ui->OpenMessage(GameTask::instance_->mUnk10D8->GetMessage(10001), 0, 10.0f);
+                ui->OpenMessage(GameTask::instance_->mScene->GetMessage(10001), 0, 10.0f);
             }
         }
         break;
@@ -504,10 +504,10 @@ bool ChaserGuard::CheckPlayer() {
         if ((float)acos(front.GetNormalize().Dot(direction)) < 0.5f * Config::instance_->mChase.mVisAngle) {
             atn::ColliEntry entry;
             result = !lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0);
-            if (Config::instance_->mChase.mUnk00 != 0) {
+            if (Config::instance_->mChase.mDrawDebugInfo != 0) {
                 if (!result) {
-                    atn::DrawHelper::instance_->DrawLine(start, entry.mUnk04, 0.0f, 0xFFFFFF00);
-                    atn::DrawHelper::instance_->DrawLine(entry.mUnk04, end, 0.0f, 0xFF4D4D00);
+                    atn::DrawHelper::instance_->DrawLine(start, entry.mContact, 0.0f, 0xFFFFFF00);
+                    atn::DrawHelper::instance_->DrawLine(entry.mContact, end, 0.0f, 0xFF4D4D00);
                 } else {
                     atn::DrawHelper::instance_->DrawLine(start, end, 0.0f, 0xFF4D4D00);
                 }

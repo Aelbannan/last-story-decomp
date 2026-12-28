@@ -87,7 +87,7 @@ bool WaitObject::Query() {
 
 inline void WaitObject::UpdateCollision() {
     if (mColli) {
-        mColli->SetMatrix(mModel.mUnk008.mMtx);
+        mColli->SetMatrix(mModel.mPose.mMtx);
     }
 }
 

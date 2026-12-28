@@ -91,7 +91,7 @@ void TreasureBox::LoopExecute() {
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
     }
-    mColli.SetMatrix(mModel.mUnk008.mMtx);
+    mColli.SetMatrix(mModel.mPose.mMtx);
     if (mState != 6) {
         mColli.SetFlags(1);
     } else {
@@ -144,7 +144,7 @@ void TreasureBox::Slot8() {
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
     }
-    mColli.SetMatrix(mModel.mUnk008.mMtx);
+    mColli.SetMatrix(mModel.mPose.mMtx);
     if (mState != 6) {
         mColli.SetFlags(1);
     } else {

@@ -48,7 +48,7 @@ Chain::Chain(atn::Task* parent, const gs::GimmickPoint* point)
     mRotation = atn::Vector3(0.0f, point->mRotationY, 0.0f);
     mScale = atn::Vector3(1.0f, 1.0f, 1.0f);
     mModel.LoadRequest("it087_00.model", 0);
-    mModel.mUnk0AC = 5.0f;
+    mModel.mBoundScale = 5.0f;
 }
 
 Chain::~Chain() {}
