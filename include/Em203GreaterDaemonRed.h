@@ -75,7 +75,7 @@ public:
     virtual float GetConditionEffScale() const { return 4.0f; }  // slot 34 0x8029CA74
     // slot 49 0x8029C728
     virtual void GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& shootDirection) const;
-    virtual atn::Vector3 GetMeteorCameraTargetOffset(float rotationY) const;  // slot 50 0x8029C8CC
+    virtual atn::Vector3 GetMeteorCameraTargetPosition(float rotationY) const;  // slot 50 0x8029C8CC
     virtual float GetMeteorCameraAddScale() const { return -7.0f; }  // slot 51 0x8029CA6C
     virtual atn::Vector3 GetKagenuiTargetPosition(const CharaTask* attacker) const;  // slot 52 0x8029C94C
     virtual float GetKagenuiCameraAddScale() const { return 0.7f; }  // slot 53 0x8029CA64

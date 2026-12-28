@@ -364,13 +364,13 @@ void StartInstanceLayout(MenuCommonTask::Layout* task, float timer, int, float s
     }
 }
 
-void ColorMarkedText(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor) {
+void ColorMarkedText(atn::D2A_Common* part, atn::Color* color, atn::Color* shadowColor) {
     atn::D2A_Manager* manager = atn::D2A_Manager::instance_;
     if (manager != 0 && gMenuCommonTask != 0) {
         if (manager->mDrawInstance != 0) {
-            gMenuCommonTask->ColorInstanceText(manager->mDrawInstance, part, color, optColor);
+            gMenuCommonTask->ColorInstanceText(manager->mDrawInstance, part, color, shadowColor);
         } else if (manager->mDrawTask != 0) {
-            gMenuCommonTask->ColorTaskText(manager->mDrawTask, part, color, optColor);
+            gMenuCommonTask->ColorTaskText(manager->mDrawTask, part, color, shadowColor);
         }
     }
 }
@@ -562,6 +562,7 @@ void SetScrollBarMain(MenuCommonTask::Layout* task, int index, int num, int rowN
 
 static void SetFaceUv(atn::D2A_Task* task, const db::CharaIdTable* chara, int columnNum, int rowNum) {
     atn::Vector4 uv(0.0f, 0.0f, 0.0f, 0.0f);
+    // BUG: the numbers start at 1, so the last face is left out.
     if (chara != 0 && chara->mFaceNo > 0 && chara->mFaceNo < columnNum * rowNum) {
         int x;
         int y;
@@ -583,6 +584,7 @@ void SetFaceTexture(atn::D2A_Task* task, const db::CharaIdTable* chara, int colu
 void SetFaceTexture(MenuCommonTask::Layout* task, int playerType, int columnNum, int rowNum) {
     const db::CharaIdTable* chara = GetCharaIdTableFromPlayerType(playerType);
     atn::Vector4 uv(0.0f, 0.0f, 0.0f, 0.0f);
+    // BUG: the numbers start at 1, so the last face is left out.
     if (chara != 0 && chara->mFaceNo > 0 && chara->mFaceNo < columnNum * rowNum) {
         int no = chara->mFaceNo - 1;
         int x = no % 4;
@@ -842,7 +844,7 @@ void MenuCommonTask::ShowFrameInfo(const wchar_t* text) {
 }
 
 // Gives a text in one of the four usual colors the color of a selected text.
-static void SetMarkedColor(atn::Color* color, atn::Color* optColor) {
+static void SetMarkedColor(atn::Color* color, atn::Color* shadowColor) {
     if (color != 0) {
         unsigned int alpha = color->ToArgb() & 0xFF000000;
         unsigned int rgb = color->ToArgb() & 0x00FFFFFF;
@@ -853,14 +855,14 @@ static void SetMarkedColor(atn::Color* color, atn::Color* optColor) {
             if (GameUI::instance_ != 0) {
                 color->Set(alpha | GameUI::instance_->mOnCursor.ToArgb());
             }
-            if (optColor != 0 && GameUI::instance_ != 0) {
-                optColor->Set(GameUI::instance_->mOnCursorShadow.ToArgb());
+            if (shadowColor != 0 && GameUI::instance_ != 0) {
+                shadowColor->Set(GameUI::instance_->mOnCursorShadow.ToArgb());
             }
         }
     }
 }
 
-void MenuCommonTask::ColorTaskText(atn::Task* task, atn::D2A_Common* part, atn::Color* color, atn::Color* optColor) {
+void MenuCommonTask::ColorTaskText(atn::Task* task, atn::D2A_Common* part, atn::Color* color, atn::Color* shadowColor) {
     if (task == 0 || part == 0) {
         return;
     }
@@ -878,12 +880,12 @@ void MenuCommonTask::ColorTaskText(atn::Task* task, atn::D2A_Common* part, atn::
         }
     }
     if (isMarked) {
-        SetMarkedColor(color, optColor);
+        SetMarkedColor(color, shadowColor);
     }
 }
 
 void MenuCommonTask::ColorInstanceText(atn::Task* task, atn::D2A_Common* part, atn::Color* color,
-                                       atn::Color* optColor) {
+                                       atn::Color* shadowColor) {
     if (task == 0 || part == 0) {
         return;
     }
@@ -901,7 +903,7 @@ void MenuCommonTask::ColorInstanceText(atn::Task* task, atn::D2A_Common* part, a
         }
     }
     if (isMarked) {
-        SetMarkedColor(color, optColor);
+        SetMarkedColor(color, shadowColor);
     }
 }
 

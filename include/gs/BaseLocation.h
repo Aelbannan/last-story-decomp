@@ -26,7 +26,7 @@ struct PointCondition {
     int mValue;    // +0x0C, value that the flag must have
 };
 
-// Range of the scene number (GameTask +0x10D0) that a point needs, sizeof 0xC; read by 0x803C380C.
+// Range of the chapter number (GameTask +0x10D0) that a point needs, sizeof 0xC; read by 0x803C380C.
 struct PointConditionSub {
     int Check() const;
 

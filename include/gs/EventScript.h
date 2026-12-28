@@ -88,17 +88,17 @@ struct EventScript {
     };
 
     // The names of the three functions are descriptive.
-    bool IsForAllScenes() const { return mSceneMin == 0 && mSceneMax == 0; }
-    bool IsInScenes(int no) const { return no >= mSceneMin && no <= mSceneMax; }
-    bool IsForScene(int no) const { return IsForAllScenes() || IsInScenes(no); }
+    bool IsForAllChapters() const { return mChapterMin == 0 && mChapterMax == 0; }
+    bool IsInChapters(int no) const { return no >= mChapterMin && no <= mChapterMax; }
+    bool IsForChapter(int no) const { return IsForAllChapters() || IsInChapters(no); }
 
     // The number of the commands; the name is descriptive.
     unsigned int GetCommandCount() const { return mCommandCount; }
     const Command* GetCommands() const { return (const Command*)((const char*)this + sizeof(EventScript)); }
 
     int mId;                         // +0x00
-    int mSceneMin;                   // +0x04, first and last number of the chapter the page is for, 0 and 0 for all
-    int mSceneMax;                   // +0x08
+    int mChapterMin;                 // +0x04, first and last number of the chapter the page is for, 0 and 0 for all
+    int mChapterMax;                 // +0x08
     int mTrigger;                    // +0x0C
     EventBootCondition mConditions[8];  // +0x10
     int mConditionCount;             // +0xB0

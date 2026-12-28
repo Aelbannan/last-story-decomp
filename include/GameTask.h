@@ -90,17 +90,17 @@ public:
     // Second argument of SetTask, copied to mOption. Named in LastWorld_tools.rso; the member names are descriptive.
     struct Option {
         Option()
-            : mMapType(0), mMapId(0), mMapSubId(0), mSceneNo(0), mPointId(-1), mUnk14(0), mNoStartEquipment(0),
+            : mMapType(0), mMapId(0), mMapSubId(0), mChapterNo(0), mPointId(-1), mUnk14(0), mNoStartEquipment(0),
               mSaveData(0), mCallBack(0) {}
-        Option(int mapType, int mapId, int mapSubId, int sceneNo = 0, int pointId = -1, int loaded = 0,
+        Option(int mapType, int mapId, int mapSubId, int chapterNo = 0, int pointId = -1, int loaded = 0,
                void (*callBack)(GameTask*) = 0)  // 0x80572F48
-            : mMapType(mapType), mMapId(mapId), mMapSubId(mapSubId), mSceneNo(sceneNo), mPointId(pointId),
+            : mMapType(mapType), mMapId(mapId), mMapSubId(mapSubId), mChapterNo(chapterNo), mPointId(pointId),
               mUnk14(loaded), mNoStartEquipment(0), mSaveData(0), mCallBack(callBack) {}
 
         int mMapType;                  // +0x00
         int mMapId;                    // +0x04
         int mMapSubId;                 // +0x08
-        int mSceneNo;                  // +0x0C
+        int mChapterNo;                // +0x0C
         int mPointId;                  // +0x10, start point in the scene
         int mUnk14;                    // +0x14, set to 1 when a save is loaded, never read
         int mNoStartEquipment;         // +0x18, Query does not give the characters weapons for the level of the chapter
@@ -194,7 +194,7 @@ public:
     void SetCameraTarget(CharaTask* chara) { mCamera.SetTargetChara(chara); }
 
     // Flags saved with the game. Out-of-range indexes are reported by name (strings in the four functions).
-    int GetSceneNo() const { return mSceneNo; }            // 0x8052C650, name descriptive
+    int GetChapterNo() const { return mChapterNo; }        // 0x8052C650, name descriptive
     int GetGlobalFlag(int index) const;                    // 0x80370174
     void SetGlobalFlag(int index, int value, int skipEffects);  // 0x80370320, skipEffects != 0 skips the side effects
     int GetLocalFlag(int index) const;                     // 0x80370A78
@@ -245,8 +245,8 @@ public:
     bool IsLoadingNextScene();            // 0x8036FD4C, name descriptive: is the next scene still loading
     // 0x8036FE74, name descriptive: where the player starts
     void GetStartPosition(atn::Vector3& position, atn::Vector3& rotation);
-    // 0x80370094, name descriptive: sets mSceneNo; reports numbers that go back or are out of range
-    void SetSceneNo(int no);
+    // 0x80370094, name descriptive: sets mChapterNo; its messages call the number "chapter"
+    void SetChapterNo(int no);
     // 0x80370B78, name descriptive: fades to a color
     void StartFadeColor(int color, int duration, int start, float depth);
     void StartFadeIn(int duration, int start, float depth);  // 0x80370BD0, name descriptive: fades in again
@@ -368,9 +368,9 @@ public:
     GameCamera mCamera;                     // +0x006C
     GameActionCamera mActionCamera;         // +0x0D18
     // +0x10D0, act * 100000 + chapter * 1000 and a step in it, so 405000 is the chapter 5 of the act 4; may only grow
-    // (0x80366190)
-    int mSceneNo;
-    const db::ChapterTable* mChapter;       // +0x10D4, entry found by area and map (0x802085E0)
+    // (0x80366190). "Chapter" in the debug text and 「チャプター」 in the tables; the name is descriptive.
+    int mChapterNo;
+    const db::ChapterTable* mChapterTable;  // +0x10D4, entry found by area and map (0x802085E0)
     GameScene* mScene;                        // +0x10D8, current scene
     int mQueryStep;                         // +0x10DC
     GamePauseTask* mGamePauseTask;          // +0x10E0, null in multiplayer maps

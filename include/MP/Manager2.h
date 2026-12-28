@@ -487,7 +487,7 @@ public:
     void StoreResult();  // 0x804DF4BC, name descriptive
     void MakeResult();   // 0x804E4490, name descriptive
     void GiveResultItem();  // 0x804E49A8, name descriptive
-    int GetSavedSceneNo();  // 0x804E4A24, name descriptive: scene number of the save data
+    int GetSavedChapterNo();  // 0x804E4A24, name descriptive: chapter number of the save data
     // 0x804E4A64, name descriptive: 0 won, 1 good, 2 lost. Looks at mResult and not at player.
     int CalcPlaceKind(const PlayerInfo* player);
     int GetPlace(const PlayerInfo* player);  // 0x804E4B48, name descriptive: place of a player in the result

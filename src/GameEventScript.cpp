@@ -248,7 +248,7 @@ struct Com017 : gs::Command {  // AI変更
     int mAiNo;   // +0x14
 };
 struct Com018 : gs::Command {  // チャプター変更
-    int mSceneNo;  // +0x08
+    int mChapterNo;  // +0x08
 };
 struct Com019 : gs::Command {  // キャラ情報取得
     int mCharaType;  // +0x08
@@ -1280,8 +1280,8 @@ bool GameEventScript::HasPage(const T& place) {
         gs::EventScript* page = FindPage(place.mPages[i]);
         const GameTask* game = GameTask::instance_;
         if (page != 0) {
-            int scene = game->GetSceneNo();
-            if (page->IsForScene(scene)) {
+            int chapterNo = game->GetChapterNo();
+            if (page->IsForChapter(chapterNo)) {
                 return true;
             }
         }
@@ -1711,7 +1711,7 @@ void GameEventScript::UpdateAllPages(int init) {
 
 // 0x80398530
 bool GameEventScript::IsForChapter(const gs::EventScript* page) const {
-    return page->IsForScene(GameTask::instance_->GetSceneNo());
+    return page->IsForChapter(GameTask::instance_->GetChapterNo());
 }
 
 // 0x80398590.
@@ -3071,7 +3071,7 @@ void GameEventScript::ExecComChangeAI(ExecResult& result, const gs::Command* com
 // 0x8039F7D8: command 18, チャプター変更
 void GameEventScript::ExecComChangeChapter(ExecResult& result, const gs::Command* command) {
     const Com018* com = static_cast<const Com018*>(command);
-    GameTask::instance_->SetSceneNo(com->mSceneNo);
+    GameTask::instance_->SetChapterNo(com->mChapterNo);
     mFlagChanged = 1;
     GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_MAP_LINK_STATE, 0, 0);
     GameTask::instance_->SetGlobalFlag(GLOBAL_FLAG_STORY_LOG, 0, 0);
@@ -3664,13 +3664,13 @@ bool StartEventAtPoint(int id, int notifyFlag, int pointId, const db::Event::Tab
 }
 
 // 0x803A19B4, name descriptive
-bool StopEventById(int id, int unlockPlayer, int skip) {
+bool StopEventById(int id, int unlockPlayer, int keepActors) {
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
     if (unlockPlayer != 0 && player != 0) {
         player->ClearFlag(CharaTask::CHARA_FLAG_CONTROL_LOCK);
     }
     player->EndAttractHate(0);
-    Event::Manager::s_Instance->Stop(id, skip);
+    Event::Manager::s_Instance->Stop(id, keepActors);
     if (Event::Manager::s_Instance->IsMain(id)) {
         GameTask::instance_->EndEvent();
         if (GameVoice::instance_ != 0) {
@@ -6269,7 +6269,7 @@ void GameEventScript::ExecComExp(ExecResult& result, const gs::Command* command)
         const db::CharaIdTable* table = db::GetCharaIdTableFromCharaId(com->mCharaId);
         const CharaParam* param = table != 0 ? db::GetCharaParam(table->mParamName) : 0;
         if (param != 0) {
-            const db::ChapterTable* chapter = GameTask::instance_ != 0 ? GameTask::instance_->mChapter : 0;
+            const db::ChapterTable* chapter = GameTask::instance_ != 0 ? GameTask::instance_->mChapterTable : 0;
             int bonus = 0;
             if (Config::instance_->GetPlayerConfig().mLevelCorrection != 0 &&
                 db::GetGrowthCurve(param->mGrowthCurveId) != 0 && chapter != 0) {
@@ -6280,7 +6280,7 @@ void GameEventScript::ExecComExp(ExecResult& result, const gs::Command* command)
             }
             int exp = param->mLv;
             int starNum = param->mStarNum;
-            if (GameTask::instance_ != 0 && GameTask::instance_->mChapter != 0) {
+            if (GameTask::instance_ != 0 && GameTask::instance_->mChapterTable != 0) {
                 exp = param->mLevelAdd + GameTask::instance_->GetAdditionalLevel();
             }
             Inventory::instance_->AddExp(0, exp + bonus, starNum, 0, 1.0f);
@@ -6321,7 +6321,7 @@ void GameEventScript::ExecComShowMapName(ExecResult& result, const gs::Command* 
 void GameEventScript::ExecComStartChapterIf(ExecResult& result, const gs::Command* command) {
     const Com105* com = static_cast<const Com105*>(command);
     result.mWait = 0;
-    int chapter = GameTask::instance_ != 0 ? GameTask::instance_->GetSceneNo() : 0;
+    int chapter = GameTask::instance_ != 0 ? GameTask::instance_->GetChapterNo() : 0;
     if (com->mFirst <= chapter && chapter <= com->mLast) {
         result.mNext = GetNextCommand(com);
         return;

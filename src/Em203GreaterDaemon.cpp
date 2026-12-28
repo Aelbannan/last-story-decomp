@@ -1635,7 +1635,7 @@ void Em203GreaterDaemon::SetMindows() {
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
 }
 
-atn::Vector3 Em203GreaterDaemon::GetMeteorCameraTargetOffset(float rotationY) const {
+atn::Vector3 Em203GreaterDaemon::GetMeteorCameraTargetPosition(float rotationY) const {
     return mModel.GetNodeMatrix("neck")->GetTranslation();
 }
 

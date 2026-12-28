@@ -3310,6 +3310,7 @@ void GameCamera::CheckModeChange(const CharaTask* player) {
                         float down = -atn::math::DegreeToRadian(20.0f);
                         float up = atn::math::DegreeToRadian(10.0f);
                         if (frame > 33.0f) {
+                            // BUG: frame is above 33 here, so this is always 1.
                             param.mPitch += atn::Lerp(down, up, MIN(1.0f, (frame - 23.0f) / 4.0f));
                         } else if (frame > 14.0f) {
                             param.mPitch += atn::Lerp(0.0f, down, MIN(1.0f, (frame - 14.0f) / 3.0f));
@@ -3319,6 +3320,7 @@ void GameCamera::CheckModeChange(const CharaTask* player) {
                         float down = -atn::math::DegreeToRadian(10.0f);
                         float up = atn::math::DegreeToRadian(5.0f);
                         if (frame > 33.0f) {
+                            // BUG: frame is above 33 here, so this is always 1.
                             param.mPitch += atn::Lerp(down, up, MIN(1.0f, (frame - 23.0f) / 4.0f));
                         } else if (frame > 14.0f) {
                             param.mPitch += atn::Lerp(0.0f, down, MIN(1.0f, (frame - 14.0f) / 3.0f));

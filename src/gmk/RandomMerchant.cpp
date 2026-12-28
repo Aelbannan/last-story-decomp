@@ -141,7 +141,7 @@ void RandomMerchant::Execute() {
             }
         }
         if (mAppearTimer <= 0) {
-            const MerchantItemTable* table = GetMerchantItemTable(GameTask::instance_->GetSceneNo());
+            const MerchantItemTable* table = GetMerchantItemTable(GameTask::instance_->GetChapterNo());
             if (table != 0) {
                 int itemId;
                 int num;

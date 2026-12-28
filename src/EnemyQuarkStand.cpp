@@ -1805,7 +1805,7 @@ void EnemyQuarkStand::StartAppearance() {
     mModel.SetMotionSpeed(0, 0.01f);
 }
 
-atn::Vector3 EnemyQuarkStand::GetMeteorCameraTargetOffset(float rotationY) const {
+atn::Vector3 EnemyQuarkStand::GetMeteorCameraTargetPosition(float rotationY) const {
     atn::Vector3 result = mPosition + atn::Vector3(0.0f, 0.6f * GetCollisionHeight(), 0.0f);
     result += atn::Vector3(9.0f, 8.0f, 0.0f) * atn::RotMatrix('y', rotationY);
     return result;

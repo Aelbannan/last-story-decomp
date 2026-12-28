@@ -1530,7 +1530,7 @@ void Em203GreaterDaemonRed::GetMeteorShootPositions(atn::Vector3* positions, con
     positions[3] = mModel.GetNodeMatrix("spine")->GetTranslation();
 }
 
-atn::Vector3 Em203GreaterDaemonRed::GetMeteorCameraTargetOffset(float rotationY) const {
+atn::Vector3 Em203GreaterDaemonRed::GetMeteorCameraTargetPosition(float rotationY) const {
     return mModel.GetNodeMatrix("neck")->GetTranslation();
 }
 

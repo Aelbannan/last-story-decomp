@@ -404,14 +404,14 @@ void CosEditProtector::Open() {
     for (int i = 0; i < 7; i++) {
         switch (i) {
             case db::PLAYER_TYPE_KANAN:
-                if (GameTask::instance_->GetSceneNo() <= 109000 &&
+                if (GameTask::instance_->GetChapterNo() <= 109000 &&
                     GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_KANAN_JOINED) < 1) {
                     continue;
                 }
                 break;
             case db::PLAYER_TYPE_MANAMIA:
             case db::PLAYER_TYPE_JACKAL:
-                if (GameTask::instance_->GetSceneNo() < 103000) {
+                if (GameTask::instance_->GetChapterNo() < 103000) {
                     continue;
                 }
                 break;

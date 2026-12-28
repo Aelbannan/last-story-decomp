@@ -78,7 +78,7 @@ void CharaStatus::CalcNakedParam() {
     }
     mNakedParam = *mOwner->GetParam();
     mNakedParam.SetParamFlag(mOwner->mMissingMotionFlags);
-    const db::ChapterTable* chapter = GameTask::Order() != 0 ? GameTask::Order()->mChapter : 0;
+    const db::ChapterTable* chapter = GameTask::Order() != 0 ? GameTask::Order()->mChapterTable : 0;
     int addLevel = 0;
     int addAttack = 0;
     if (Config::instance_->GetPlayerConfig().mLevelCorrection != 0 && mOwner->IsEnemy() && chapter != 0 &&
@@ -600,7 +600,7 @@ inline void CharaStatus::AddSkillParam(const db::SkillBase* skill) {
     float magic;
     float attack;
     magic = attack = skill->mStatusChange.mRates[0] / 100.0f;
-    if ((skill->mFlags & 0x20) == 0x20) {
+    if ((skill->mFlags & db::Skill::FLAG_POWERFUL) == db::Skill::FLAG_POWERFUL) {
         attack = 0.0f;
     }
     if ((skill->mFlags & db::Skill::FLAG_NO_MAGIC_RATE) == db::Skill::FLAG_NO_MAGIC_RATE) {
@@ -670,7 +670,7 @@ void CharaStatus::Update() {
             const atn::static_vector<CharaTask::BufferedSkill, 8>& skills = mOwner->mBufferedSkills;
             for (const CharaTask::BufferedSkill* p = skills.begin(); p != skills.end(); p++) {
                 if (IsMagicCircle(p->mSkill) && p->mSkill->mStatusChange.mRates[2] < 0.0f &&
-                    (p->mSkill->mFlags & 0x20) == 0x20) {
+                    (p->mSkill->mFlags & db::Skill::FLAG_POWERFUL) == db::Skill::FLAG_POWERFUL) {
                     attacker = p->mChara;
                     break;
                 }
@@ -1359,8 +1359,8 @@ void CharaStatus::SetLevelOffset(int levelOffset) {
 // 0x80133BD8
 int CharaStatus::CalcLevel(int useTableInMp) const {
     int level = mBaseParam.mLv;
-    if (GameTask::Order() != 0 && GameTask::Order()->mChapter != 0) {
-        level = GameTask::Order()->mChapter->mLevel;
+    if (GameTask::Order() != 0 && GameTask::Order()->mChapterTable != 0) {
+        level = GameTask::Order()->mChapterTable->mLevel;
         level += mBaseParam.mLevelAdd;
         level += GameTask::Order()->GetDungeonLevel(true);
     }

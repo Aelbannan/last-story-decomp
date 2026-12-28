@@ -250,7 +250,7 @@ int ControlChant::Execute() {
         mOwner->SetRotation(rotation);
     }
     float height = 12.0f;
-    if (skill != 0 && (skill->mFlags & 0x20) != 0) {
+    if (skill != 0 && (skill->mFlags & db::Skill::FLAG_POWERFUL) != 0) {
         height *= 1.5f;
     }
     if (Config::instance_->mFloatInChant != 0 && mOwner->mPosition.y - mBasePosition.y < height && IsOverheadClear()) {
@@ -350,7 +350,7 @@ ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vecto
                     model->SetMotion(0, 0x6B, 0.0f, 0, 0, 0.1f, 1);
                     break;
             }
-        } else if ((skill->mFlags & 0x20) == 0x20) {
+        } else if ((skill->mFlags & db::Skill::FLAG_POWERFUL) == db::Skill::FLAG_POWERFUL) {
             model->SetMotion(0, 0x6B, 0.0f, 0, 0, 0.1f, 1);
         } else if (skill->mCastTime <= 0) {
             model->SetMotion(0, 0x6A, 0.0f, 0, 0, 0.1f, 1);
@@ -617,7 +617,7 @@ int ControlMagic::Execute() {
                     break;
                 case db::PLAYER_TYPE_YURIS:
                     if (IsAttackMagic(skill) && GameTask::instance_ != 0 &&
-                        GameTask::instance_->GetSceneNo() >= 204000) {
+                        GameTask::instance_->GetChapterNo() >= 204000) {
                         GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_ATTACK_CIRCLE);
                     }
                     break;

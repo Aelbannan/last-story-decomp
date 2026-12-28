@@ -283,7 +283,7 @@ public:
     virtual atn::Vector3 GetTacViewPosition() const { return mPosition; }
     // slot 49 0x8017BDDC
     virtual void GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& shootDirection) const;
-    virtual atn::Vector3 GetMeteorCameraTargetOffset(float rotationY) const;  // slot 50 0x8017C4C4
+    virtual atn::Vector3 GetMeteorCameraTargetPosition(float rotationY) const;  // slot 50 0x8017C4C4
     // slot 51 0x800EF2B4
     virtual float GetMeteorCameraAddScale() const { return (GetConditionEffScale() - 1.0f) * 0.7f; }
     virtual atn::Vector3 GetKagenuiTargetPosition(const CharaTask* attacker) const;  // slot 52 0x8017C52C
@@ -736,10 +736,11 @@ public:
     // 0x80178BFC, name descriptive: updates mBufferedSkills and their effects
     void UpdateBufferedSkills();
     // 0x80179AD0, name descriptive: sets or clears attributes of the model, the weapons and the equipment
-    void SetModelAttributes(unsigned int attributes, int visible);
+    void SetModelAttributes(unsigned int attributes, int clear);
     bool CanSlash() const;                                          // 0x80179FA8, name descriptive: slash out of cover
-    // 0x8017A33C, name descriptive: carries the character on its back, or puts it down
-    void SetCarriedChara(CharaTask* chara, int carry);
+    // 0x8017A33C, name descriptive: carries the character on its back; without one, release puts down
+    // the one it has
+    void SetCarriedChara(CharaTask* chara, int release);
     void StartSwim();                                               // 0x8017A504, name descriptive: starts to swim
     // 0x8017A5D8, name descriptive: starts or ends condition 0x800
     void SetAttractState(int enable);
@@ -1275,7 +1276,7 @@ public:
     // Inlined getters: 0x801953B8 and 0x801C7918 only match when the value comes from a call.
     const db::Skill* GetSkill() const { return mSkill; }
     int GetShootCount() const { return mShootCount; }
-    bool IsOnPath() const { return mPathIndex >= 0 && mPathEnabled; }  // 0x8011CE40 and 0x805A4534, name descriptive
+    bool IsOnPath() const { return mPathIndex >= 0 && mPathEnabled; }  // inlined, name descriptive
     // 0x8013C480 where it is not inlined, name descriptive
     bool IsLiving() const { return IsRunningAlive() && !IsReviving(); }
     // The same check through IsFrozenOrPaused, inlined in 0x8041BAC0, 0x80417F40,

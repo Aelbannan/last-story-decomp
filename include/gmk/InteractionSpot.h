@@ -41,7 +41,7 @@ public:
 
 private:
     int GetNearestPoint(const CharaTask* chara) const;
-    void SetCharaMotion(int index, int motionNo, float frame, int loop);  // removed by the linker, see the source
+    void SetCharaMotion(int index, int motionNo, float blend, int loop);  // removed by the linker, see the source
     CharaTask* FindNpc(CharaTask* exclude);      // 0x8042917C, name descriptive
     void SetState(int state);                    // 0x8042952C, name descriptive
 

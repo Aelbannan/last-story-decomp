@@ -13,7 +13,9 @@ namespace chr {
 enum { MOTION_SHOOT_FROM_25 = 0x17D, MOTION_SHOOT_FROM_26 = 0x17E };
 
 // Inlined, name descriptive.
-static inline int HasPushBack(const db::Skill* skill) { return skill != 0 ? (skill->mFlags & 0x20) != 0 : 0; }
+static inline int HasPushBack(const db::Skill* skill) {
+    return skill != 0 ? (skill->mFlags & db::Skill::FLAG_POWERFUL) != 0 : 0;
+}
 
 ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& position, const atn::Vector3& direction)
     : ControlBase(owner), mSkill(db::GetSkill(skillId)), mPosition(position), mDirection(direction), mUnk28(1) {

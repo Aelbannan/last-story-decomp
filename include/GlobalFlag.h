@@ -44,7 +44,8 @@ enum {
     GLOBAL_FLAG_CROUCH_OFF = 208,                  // no hiding, no aiming
     GLOBAL_FLAG_WALL_CLING_OFF = 210,              // 「壁に張り付かないようにする」
     GLOBAL_FLAG_RETRY = 212,                       // slower guards after a game over
-    GLOBAL_FLAG_BETTER_TREASURE = 213,             // only the better half of the random equipment
+    // 「宝箱レア制御」 in the scripts of dg019: only the cheaper half of the random equipment
+    GLOBAL_FLAG_CHEAP_TREASURE = 213,
     GLOBAL_FLAG_LOTTA_HATE = 214,
     GLOBAL_FLAG_SHOP_B = 215,                      // the second shop for upgrades is open
     GLOBAL_FLAG_PICK_ALONE = 216,                  // an enemy that is alone counts as picked

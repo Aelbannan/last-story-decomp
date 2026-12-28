@@ -263,15 +263,15 @@ public:
     // RSO, sizeof 0x20.
     struct InfoParam {
         // Values of mType. Names descriptive, from the members that are used.
-        enum { TYPE_TEXT = 0, TYPE_ITEM = 1, TYPE_WEAK_POINT = 2 };
-        InfoParam() : mIsShown(0), mType(TYPE_TEXT), mItem(0), mSkill(0), mChara(0) {}
+        enum { TYPE_TEXT = 0, TYPE_SKILL = 1, TYPE_WEAK_POINT = 2 };
+        InfoParam() : mIsShown(0), mType(TYPE_TEXT), mSkill(0), mHelpSkill(0), mChara(0) {}
 
-        int mIsShown;            // +0x00, the text of mInfoBar is set in this frame
-        int mType;               // +0x04, TYPE_; TYPE_WEAK_POINT is never set
-        std::wstring mText;      // +0x08
-        const db::SkillBase* mItem;   // +0x14, a skill or an item
-        const db::SkillBase* mSkill;  // +0x18, its help is shown
-        CharaTask* mChara;       // +0x1C
+        int mIsShown;                     // +0x00, the text of mInfoBar is set in this frame
+        int mType;                        // +0x04, TYPE_; TYPE_WEAK_POINT is never set
+        std::wstring mText;               // +0x08
+        const db::SkillBase* mSkill;      // +0x14, its name is shown
+        const db::SkillBase* mHelpSkill;  // +0x18, its help is shown
+        CharaTask* mChara;                // +0x1C
     };
 
     // Effect between two characters on the tactics screen. RSO, sizeof 0x7C.
@@ -436,7 +436,7 @@ public:
     // 0x803E2410, name descriptive, count down of the skill or the condition of a character
     void DrawSkillCount(CharaTask* chara);
     // 0x803E2A30, name descriptive, draws them
-    void DrawCountDown(int type, int time, atn::Vector3 position, int count, int isAlt);
+    void DrawCountDown(int type, int time, atn::Vector3 position, int count, int isPowerful);
     // 0x803E3050, name descriptive: adds a mark for a target.
     void AddTargetLock(atn::Vector3 position, atn::Vector3 screenPosition, const atn::Vector2& scale, float distance);
     // 0x803E32EC, name descriptive, keeps the help of the last frame
@@ -465,8 +465,8 @@ public:
     // 0x803E4950, name descriptive, hides the text of mInfoBar
     void HideInfo();
     void ShowInfo(const wchar_t* text);                                // 0x803E4978, name descriptive, shows a message
-    // 0x803E4A20, name descriptive, shows a message for them
-    void ShowSkillInfo(const db::SkillBase* item, const db::SkillBase* skill);
+    // 0x803E4A20, name descriptive, shows the name of the first and the help of the second
+    void ShowSkillInfo(const db::SkillBase* skill, const db::SkillBase* helpSkill);
     float GetInfoBarRate() const;  // 0x803E4A48, name descriptive
     // 0x803E4A5C, name descriptive: the enemies of the filter by their distance to the player, the farthest first.
     void SortEnemies(atn::static_vector<CharaSortParam, 32>* list, bool (*filter)(CharaTask*));

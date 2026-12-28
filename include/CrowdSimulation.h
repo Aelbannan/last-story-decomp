@@ -16,7 +16,7 @@ namespace gs {
 // members are descriptive.
 struct AiUnit {
     AiUnit()
-        : mCharaId(0), mAiNo(0), mNum(0), mUnk0C(0.0f), mMoveSpeed(0.0f), mAreaID(0), mSceneMin(0), mSceneMax(0) {}
+        : mCharaId(0), mAiNo(0), mNum(0), mUnk0C(0.0f), mMoveSpeed(0.0f), mAreaID(0), mChapterMin(0), mChapterMax(0) {}
 
     int mCharaId;             // +0x00, the debug text calls it "Chara"
     int mAiNo;                // +0x04, number in the scene file
@@ -24,8 +24,8 @@ struct AiUnit {
     float mUnk0C;             // +0x0C, only set by the constructor
     float mMoveSpeed;         // +0x10, speed of the walk
     int mAreaID;              // +0x14, area in which they walk, becomes CharaAIData::mAreaID
-    int mSceneMin;            // +0x18, first GameTask::mSceneNo that shows this kind, negative for always
-    int mSceneMax;            // +0x1C, last one
+    int mChapterMin;          // +0x18, first GameTask::mChapterNo that shows this kind, negative for always
+    int mChapterMax;          // +0x1C, last one
 };
 
 }  // namespace gs

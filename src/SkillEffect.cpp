@@ -112,7 +112,7 @@ void SkillEffect::Start(const db::SkillBase* skill, CharaTask* owner, CharaTask*
                 mChangedSkill.mCondition.mTime = s1->mCondition.mTime;
                 mChangedSkill.mFlags = s1->mFlags;
                 memcpy(mChangedSkill.mAttributes, s1->mAttributes, sizeof(mChangedSkill.mAttributes));
-                if ((skill->mFlags & 0x20) == 0x20) {
+                if ((skill->mFlags & db::Skill::FLAG_POWERFUL) == db::Skill::FLAG_POWERFUL) {
                     mChangedSkill.mEffect.mRadius = s1->mEffect.mRadius;
                     mChangedSkill.mEffect.mDuration = s1->mEffect.mDuration;
                 }

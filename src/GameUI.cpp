@@ -2165,12 +2165,12 @@ void GameUI::UpdateScreen() {
                 case InfoParam::TYPE_TEXT:
                     help = mInfo.mText.c_str();
                     break;
-                case InfoParam::TYPE_ITEM:
-                    if (mInfo.mItem != 0 && mInfo.mSkill != 0) {
+                case InfoParam::TYPE_SKILL:
+                    if (mInfo.mSkill != 0 && mInfo.mHelpSkill != 0) {
                         wchar_t name[256];
-                        atn::swprintf(name, L"[%s]\0", mInfo.mItem->mName);
+                        atn::swprintf(name, L"[%s]\0", mInfo.mSkill->mName);
                         lines.push_back(name);
-                        help = mInfo.mSkill->mHelp;
+                        help = mInfo.mHelpSkill->mHelp;
                     }
                     break;
                 case InfoParam::TYPE_WEAK_POINT:
@@ -4471,7 +4471,7 @@ void GameUI::DrawSkillCount(CharaTask* chara) {
     if (chara->IsChanting()) {
         const db::Skill* skill = chara->GetSkill();
         if (skill != 0) {
-            int hasFlag = (skill->mFlags >> 5) & 1;
+            int isPowerful = (skill->mFlags >> 5) & 1;
             atn::Vector3 center = chara->GetChantCountPos();
             atn::Vector3 position = atn::RenderManager::instance_->GetScreenPosition(center);
             if (chara->IsPlayer()) {
@@ -4481,7 +4481,7 @@ void GameUI::DrawSkillCount(CharaTask* chara) {
                 int time = chara->GetRestChantTime();
                 if (chara->IsEnemy()) {
                     if (IsAttackMagic(skill)) {
-                        DrawCountDown(2, time, position, 1, hasFlag);
+                        DrawCountDown(2, time, position, 1, isPowerful);
                     } else {
                         DrawCountDown(3, time, position, 1, 0);
                     }
@@ -4557,7 +4557,7 @@ void GameUI::DrawSkillCount(CharaTask* chara) {
     }
 }
 
-void GameUI::DrawCountDown(int type, int time, atn::Vector3 position, int count, int isAlt) {
+void GameUI::DrawCountDown(int type, int time, atn::Vector3 position, int count, int isPowerful) {
     if (mMagicPointNum >= 10) {
         return;
     }
@@ -4598,7 +4598,7 @@ void GameUI::DrawCountDown(int type, int time, atn::Vector3 position, int count,
         color = mCountDownColor1;
     } else if (type == 2) {
         hasPoints = 1;
-        if (isAlt != 0) {
+        if (isPowerful != 0) {
             color = mCountDownColor2Alt;
         } else {
             color = mCountDownColor2;
@@ -4642,7 +4642,7 @@ void GameUI::DrawCountDown(int type, int time, atn::Vector3 position, int count,
     if (speed->GetTimer() >= 15.0f) {
         speed->SetTimer(14.0f);
     }
-    if (isAlt != 0) {
+    if (isPowerful != 0) {
         giga->MeltTask();
         giga->SetVariableFloat("colOn", 0.0f);
         giga->SetVariableFloat("colR", 50.0f);
@@ -5220,8 +5220,8 @@ void GameUI::ClearAll() {
         mFriends[i].Clear();
     }
     mInfo.mIsShown = 0;
-    mInfo.mItem = 0;
     mInfo.mSkill = 0;
+    mInfo.mHelpSkill = 0;
     mInfo.mChara = 0;
     mBarrierParams.clear();
     mDiffuseParams.clear();
@@ -5272,12 +5272,12 @@ void GameUI::ShowInfo(const wchar_t* text) {
     }
 }
 
-void GameUI::ShowSkillInfo(const db::SkillBase* item, const db::SkillBase* skill) {
-    if (item != 0) {
+void GameUI::ShowSkillInfo(const db::SkillBase* skill, const db::SkillBase* helpSkill) {
+    if (skill != 0) {
         mInfo.mIsShown = 1;
-        mInfo.mType = InfoParam::TYPE_ITEM;
-        mInfo.mItem = item;
+        mInfo.mType = InfoParam::TYPE_SKILL;
         mInfo.mSkill = skill;
+        mInfo.mHelpSkill = helpSkill;
         mInfoBarFrame = 2;
     }
 }

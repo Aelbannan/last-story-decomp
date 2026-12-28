@@ -1507,7 +1507,7 @@ void D2AMpMenuLobby::ShowMapPicture(int map) {
         }
     }
     if (gManager2->mSaveLoad != 0) {
-        int value = gManager2->GetSavedSceneNo();
+        int value = gManager2->GetSavedChapterNo();
         mMapBase->GetVars().SetVariableColor("col0002(1)", value >= 407000 ? 0 : 255, 0);
         mMapBase->GetVars().SetVariableColor("col0009(1)", value >= 407000 ? 0 : 255, 0);
         mMapBase->GetVars().SetVariableFloat("ruriXposCorrection", value >= 407000 ? -100 : 0);

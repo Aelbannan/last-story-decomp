@@ -505,6 +505,7 @@ void Config::InitMindows() {
         bonus->AddFloat(name, &mPlayer.mLvBonusDamage[i], 0.0f, 10.0f, 0.01f, 0, 0);
     }
     player->AddBool("PlayableVoice", &mPlayer.mPlayableVoice, 0, 0);
+    // BUG: the maximum of these two is below their defaults, 5 and 3.
     player->AddFloat("PickSucceedBounus", &mPlayer.mPickSucceedBounus, 0.0f, 1.0f, 0.01f, 0, 0);
     player->AddFloat("SummonExpBounus", &mPlayer.mSummonExpBounus, 0.0f, 1.0f, 0.01f, 0, 0);
     player->AddBool("TouchHelp", &mPlayer.mTouchHelp, 0, 0);

@@ -339,24 +339,24 @@ int FindNearMovePoint(const atn::Vector3* position, int areaId) {
 
 int FindHidePointForScript(const CharaTask* chara) {
     atn::Vector3 position(0.0f, 0.0f, 0.0f);
-    int a = 0;
-    return gAIManager->FindHidePoint(&position, &a, chara, atn::constant::VEC3_ZERO, 180.0f, 0);
+    int edgeSide = 0;
+    return gAIManager->FindHidePoint(&position, &edgeSide, chara, atn::constant::VEC3_ZERO, 180.0f, 0);
 }
 
 int FindHidePointToTarget(const CharaTask* chara) {
     atn::Vector3 position(0.0f, 0.0f, 0.0f);
-    int a = 0;
+    int edgeSide = 0;
     atn::Vector3 target = chara->mAIData.mTarget != 0 ? chara->mAIData.mTarget->GetPosition() : chara->GetPosition();
     atn::Vector3 direction = target - chara->GetPosition();
     if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
         direction.Normalize();
     }
-    return gAIManager->FindHidePoint(&position, &a, chara, direction, 30.0f, 0);
+    return gAIManager->FindHidePoint(&position, &edgeSide, chara, direction, 30.0f, 0);
 }
 
 int FindHidePointBeside(const CharaTask* chara) {
     atn::Vector3 position(0.0f, 0.0f, 0.0f);
-    int a = 0;
+    int edgeSide = 0;
     atn::Vector3 target = chara->mAIData.mTarget != 0 ? chara->mAIData.mTarget->GetPosition() : chara->GetPosition();
     atn::Vector3 direction = target - chara->GetPosition();
     if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
@@ -366,23 +366,23 @@ int FindHidePointBeside(const CharaTask* chara) {
     float sign = 2.0f * (rand() % 2) - 1.0f;
     atn::Vector3 sideDirection;
     sideDirection = side * 2.0f * sign + direction;
-    int point = gAIManager->FindHidePoint(&position, &a, chara, sideDirection, 30.0f, 0);
+    int point = gAIManager->FindHidePoint(&position, &edgeSide, chara, sideDirection, 30.0f, 0);
     if (point == 0) {
         sideDirection = side * 2.0f * -sign + direction;
-        point = gAIManager->FindHidePoint(&position, &a, chara, sideDirection, 30.0f, 0);
+        point = gAIManager->FindHidePoint(&position, &edgeSide, chara, sideDirection, 30.0f, 0);
     }
     return point;
 }
 
 int FindHidePointAway(const CharaTask* chara) {
     atn::Vector3 position(0.0f, 0.0f, 0.0f);
-    int a = 0;
+    int edgeSide = 0;
     atn::Vector3 target = chara->mAIData.mTarget != 0 ? chara->mAIData.mTarget->GetPosition() : chara->GetPosition();
     atn::Vector3 direction = target - chara->GetPosition();
     if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
         direction.Normalize();
     }
-    return gAIManager->FindHidePoint(&position, &a, chara, -direction, 60.0f, 0);
+    return gAIManager->FindHidePoint(&position, &edgeSide, chara, -direction, 60.0f, 0);
 }
 
 int FindMovePointForScript(const CharaTask* chara, int point, float angle, float minLength, int minWeight,

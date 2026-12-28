@@ -82,8 +82,8 @@ inline int gs::PointConditionSub::Check() const {
     if (mEnabled != 0) {
         task = GameTask::instance_;
         if (task != 0) {
-            int scene = task->mSceneNo;
-            if (scene < mStart || mEnd < scene) {
+            int chapterNo = task->mChapterNo;
+            if (chapterNo < mStart || mEnd < chapterNo) {
                 result = 0;
             }
         }
@@ -199,14 +199,14 @@ GameScene::GameScene(atn::Task* parent, int mapType, int mapId, int mapSubId)
         ColliAttrManager::instance_->CreateColliAttrListFromMapID(mapType, mapId, mapSubId);
     }
     if (IsTownLikeMap(mapType, mapId, mapSubId) && mapType == MapTask::MAP_TYPE_TOWN) {
-        int scene = GameTask::instance_ != 0 ? GameTask::instance_->GetSceneNo() : 0;
+        int chapterNo = GameTask::instance_ != 0 ? GameTask::instance_->GetChapterNo() : 0;
         if (mapId == 3) {
             atn::SE::LoadBank("GROUP_TWBGM004");
-        } else if (0 <= scene && scene < 400000) {
+        } else if (0 <= chapterNo && chapterNo < 400000) {
             atn::SE::LoadBank("GROUP_TWBGM001");
-        } else if (400000 <= scene && scene < 600000) {
+        } else if (400000 <= chapterNo && chapterNo < 600000) {
             atn::SE::LoadBank("GROUP_TWBGM002");
-        } else if (600000 <= scene) {
+        } else if (600000 <= chapterNo) {
             atn::SE::LoadBank("GROUP_TWBGM003");
         }
     }
@@ -789,6 +789,7 @@ static int IsSphereVisible(const atn::Frustum& frustum, const atn::Vector3& cent
 
 static int IsBoxVisible(const atn::Frustum& frustum, const atn::Vector3& min, const atn::Vector3& max) {
     static atn::AABB box;
+    // BUG: the callers give two points that are not sorted by coordinate.
     box.mMin = min;
     box.mMax = max;
     return frustum.IsVisible(box);
@@ -1267,8 +1268,8 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
                             mNpcAiList[i].mMoveSpeed = atn::atof(csv.GetNextCell());
                             mNpcAiList[i].mCharaId = atoi(csv.GetNextCell());
                             mNpcAiList[i].mAreaID = atoi(csv.GetNextCell());
-                            mNpcAiList[i].mSceneMin = atoi(csv.GetNextCell());
-                            mNpcAiList[i].mSceneMax = atoi(csv.GetNextCell());
+                            mNpcAiList[i].mChapterMin = atoi(csv.GetNextCell());
+                            mNpcAiList[i].mChapterMax = atoi(csv.GetNextCell());
                         }
                     } else if (word == "ConstrainModelNum") {
                         unsigned int index = 0;

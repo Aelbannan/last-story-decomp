@@ -59,7 +59,7 @@ static inline bool IsNewGameFlag(int no) {
 // 0x803B9804
 void GameSceneSaveData::Save() {
     GameTask* task = GameTask::instance_;
-    mSceneNo = task->GetSceneNo();
+    mChapterNo = task->GetChapterNo();
     for (int i = 0; i < GLOBAL_FLAG_NUM; i++) {
         mGlobalFlag[i] = task->GetGlobalFlag(i);
     }
@@ -173,7 +173,7 @@ void GameSceneSaveData::Save() {
 void GameSceneSaveData::LoadFlags() {
     GameTask* task = GameTask::instance_;
     if (task != 0) {
-        task->SetSceneNo(mSceneNo);
+        task->SetChapterNo(mChapterNo);
         task->SetGlobalFlag(GLOBAL_FLAG_SECOND_PLAYTHROUGH, 0, 1);
         for (int i = 0; i < GLOBAL_FLAG_NUM; i++) {
             if (i == 30) {
@@ -256,7 +256,7 @@ const GameSceneSaveData::CharaLoadInfo* GameSceneSaveData::FindCharaLoadInfo(int
 void GameSceneSaveData::InitNewGame(int type) {
     if (type == 2) {
         int count = mGlobalFlag[GLOBAL_FLAG_SECOND_PLAYTHROUGH];
-        mSceneNo = 101000;
+        mChapterNo = 101000;
         for (int i = 0; i < GLOBAL_FLAG_NUM; i++) {
             if (!IsNewGameFlag(i)) {
                 mGlobalFlag[i] = 0;
@@ -1014,7 +1014,7 @@ void GameSaveDataHeader::Create(const GameSaveData& data, const OSCalendarTime& 
     mTime = time;
     mMapInfo = data.mMap.mMapInfo;
     mPlayTime = data.mInventoryInfo.mPlayTime;
-    mSceneNo = data.mMap.mSceneNo;
+    mChapterNo = data.mMap.mChapterNo;
     mIsClear = data.mMap.mGlobalFlag[GLOBAL_FLAG_SECOND_PLAYTHROUGH];
     mStoryLogNo = data.mMap.mGlobalFlag[GLOBAL_FLAG_STORY_LOG];
     mIsDemo = Config::instance_->mIsDemo != 0;

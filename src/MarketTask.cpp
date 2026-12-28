@@ -132,10 +132,10 @@ int MarketTask::GetPrice(int id) const {
             if (rate > 100.0f) {
                 rate = (rate - 100.0f) * mPower + 100.0f;
             }
-            int sceneNo = GameTask::instance_->GetSceneNo();
-            if (300000 <= sceneNo && sceneNo < 400000) {
+            int chapterNo = GameTask::instance_->GetChapterNo();
+            if (300000 <= chapterNo && chapterNo < 400000) {
                 rate *= 3.0f;
-            } else if (400000 <= sceneNo) {
+            } else if (400000 <= chapterNo) {
                 rate *= 4.0f;
             }
 

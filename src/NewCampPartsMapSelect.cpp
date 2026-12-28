@@ -34,11 +34,11 @@
 #include "db/MapLink.h"
 #include "db/MapTable.h"
 
-// The scene numbers in which a board is used.
+// The chapter numbers in which a board is used.
 struct BoardRange {
-    int mBoard;     // +0x00
-    int mSceneMin;  // +0x04
-    int mSceneMax;  // +0x08, not included
+    int mBoard;       // +0x00
+    int mChapterMin;  // +0x04
+    int mChapterMax;  // +0x08, not included
 };
 
 static const NewCampPartsBase::PartName sBackNames[6] = {
@@ -298,13 +298,13 @@ void NewCampPartsMapSelect::SetMap(MapTask* map) {
 }
 
 
-// Level of place 203, from the scene number.
-static int GetSceneLevel() {
-    int sceneNo = GameTask::instance_->GetSceneNo();
-    if (sceneNo < 400000) {
+// Level of place 203, from the chapter number.
+static int GetChapterLevel() {
+    int chapterNo = GameTask::instance_->GetChapterNo();
+    if (chapterNo < 400000) {
         return 1;
     }
-    if (sceneNo < 600000) {
+    if (chapterNo < 600000) {
         return GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_ARENA_CLEAR_NUM) == 0 ? 1 : 2;
     }
     return 4;
@@ -362,8 +362,8 @@ void NewCampPartsMapSelect::Execute() {
             }
             if (visited && param->mIsBattle != 0) {
                 if (place->mId == db::PLACE_ARENA) {
-                    int sceneLevel = GetSceneLevel();
-                    level = MIN(5, sceneLevel);
+                    int chapterLevel = GetChapterLevel();
+                    level = MIN(5, chapterLevel);
                 } else {
                     const db::MapIDTable* table = db::GetMapIdTableFromId(place->mMapType, place->mMapNo, 1);
                     if (table != 0) {
@@ -377,15 +377,15 @@ void NewCampPartsMapSelect::Execute() {
             task->GetVars().SetVariableFloat("battle", 1.0f);
         }
         if (task != 0) {
-            int sceneNo = GameTask::instance_->GetSceneNo();
+            int chapterNo = GameTask::instance_->GetChapterNo();
             const wchar_t* name = GetMapLinkName(param->mId);
             if (name != 0) {
                 if (param->mId == db::PLACE_GURG_SHIP) {
-                    if (sceneNo == 205000) {
+                    if (chapterNo == 205000) {
                         name = GetMapLinkName(db::PLACE_TRISTA_SHIP);
                     }
                 } else if (param->mId == AREA_MAP_ID) {
-                    if (201000 <= sceneNo && sceneNo <= 202000) {
+                    if (201000 <= chapterNo && chapterNo <= 202000) {
                         name = GetMapLinkName(db::PLACE_TO_GURG_SHIP);
                     }
                 }
@@ -592,11 +592,11 @@ void NewCampPartsMapSelect::Draw() {
         }
     }
 
-    int sceneNo = GameTask::instance_->GetSceneNo();
+    int chapterNo = GameTask::instance_->GetChapterNo();
     for (int i = 0; i < mBackNum; i++) {
         LayoutPart* part = &mBackParts[i];
         if (part->mLocator != 0) {
-            if (sBackRanges[i].mSceneMin > sceneNo || sBackRanges[i].mSceneMax <= sceneNo ||
+            if (sBackRanges[i].mChapterMin > chapterNo || sBackRanges[i].mChapterMax <= chapterNo ||
                 mBoard != sBackRanges[i].mBoard) {
                 part->mLocator->mIsHidden = 1;
             } else {
@@ -629,7 +629,7 @@ void NewCampPartsMapSelect::Draw() {
         if (isOpen) {
             atn::Vector3 offset(0.0f, 0.0f, 0.0f);
             if (mZoom == 0 && mBoard == BOARD_MAIN) {
-                if (GameTask::instance_->GetSceneNo() >= 401000) {
+                if (GameTask::instance_->GetChapterNo() >= 401000) {
                     offset += atn::Vector3(0.0f, 60.0f, 0.0f);
                     if (mCampTask->mIsAspect43 == 0) {
                         offset += atn::Vector3(0.0f, 0.0f, 60.0f);
@@ -1088,17 +1088,17 @@ inline bool NewCampPartsMapSelect::IsPlaceVisible(MapParam* param) {
 void NewCampPartsMapSelect::MakePlaceList() {
     mPlaces.clear();
 
-    int sceneNo = 0;
+    int chapterNo = 0;
     int flag = 0;
     if (GameTask::instance_ != 0) {
-        sceneNo = GameTask::instance_->GetSceneNo();
+        chapterNo = GameTask::instance_->GetChapterNo();
         flag = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_MAP_LINK_STATE);
     }
 
     for (int i = 0; i < GetMapLinkNum(); i++) {
         int id = GetMapLinkId(i);
-        const db::MapLinkJump* jump = GetMapLinkJump(id, sceneNo, flag);
-        const db::MapLinkDisp* disp = GetMapLinkDisp(id, sceneNo, flag);
+        const db::MapLinkJump* jump = GetMapLinkJump(id, chapterNo, flag);
+        const db::MapLinkDisp* disp = GetMapLinkDisp(id, chapterNo, flag);
         if (id <= 0 || jump == 0 || disp == 0) {
             continue;
         }
@@ -1168,14 +1168,14 @@ void NewCampPartsMapSelect::MakePlaceList() {
         }
     }
 
-    // The ways to the other boards. mMapType to mPointNo are not set here: the game stores the register of sceneNo in all
-    // four, and the free registers of the loop above show that they have no value.
+    // The ways to the other boards. mMapType to mPointNo are not set here: the game stores the register of chapterNo in
+    // all four, and the free registers of the loop above show that they have no value.
     for (int i = 0; i < AREA_MAP_NUM; i++) {
         Place place;
         place.mId = AREA_MAP_ID + i;
         place.mParam = FindParam(place.mId);
         place.mState = Place::STATE_OPEN;
-        if (sWayRanges[i].mSceneMin <= sceneNo && sWayRanges[i].mSceneMax > sceneNo) {
+        if (sWayRanges[i].mChapterMin <= chapterNo && sWayRanges[i].mChapterMax > chapterNo) {
             mPlaces.push_back(place);
         }
     }
@@ -1295,6 +1295,7 @@ void NewCampPartsMapSelect::UpdateCursor() {
         atn::Vector3 position = param->mPart->FindLocatorInstance()->mMtx.GetTranslation();
         position -= mBoardPosition;
         direction = position - mCursorPos;
+        // BUG: this is the square of the length, but it is used as the length.
         float length = GetLengthSq2D(direction);
         if (length > 0.1f) {
             if (length > 3.0f * mMoveSpeed) {
@@ -1319,7 +1320,7 @@ void NewCampPartsMapSelect::UpdateCursor() {
         atn::Vector3 min(0.0f, 0.0f, 0.0f);
         atn::Vector3 max(0.0f, 0.0f, 0.0f);
         if (mBoard == BOARD_MAIN) {
-            if (GameTask::instance_->GetSceneNo() >= 401000) {
+            if (GameTask::instance_->GetChapterNo() >= 401000) {
                 min += atn::Vector3(0.0f, 60.0f, 0.0f);
                 min += atn::Vector3(-20.0f, -30.0f, 0.0f);
                 max += atn::Vector3(0.0f, 60.0f, 0.0f);
@@ -1365,9 +1366,9 @@ void NewCampPartsMapSelect::ResetBack(int reset) {
 
 void NewCampPartsMapSelect::StartWayEffects(int board) {
     atn::EffectManager::instance_->GroupClear(this, 1, 0);
-    int sceneNo = GameTask::instance_->GetSceneNo();
+    int chapterNo = GameTask::instance_->GetChapterNo();
     for (int i = 0; i < AREA_MAP_NUM; i++) {
-        if (sWayRanges[i].mSceneMin <= sceneNo && sWayRanges[i].mSceneMax > sceneNo &&
+        if (sWayRanges[i].mChapterMin <= chapterNo && sWayRanges[i].mChapterMax > chapterNo &&
             mBoard == sWayRanges[i].mBoard) {
             MapParam* param = FindParam(AREA_MAP_ID + i);
             if (param != 0 && param->mPart != 0) {

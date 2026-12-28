@@ -41,18 +41,18 @@ static const char* GetMusicName(int number) {
         }
     }
     if (GameTask::instance_) {
-        int scene = GameTask::instance_->GetSceneNo();
-        if (0 <= scene && scene < 400000) {
+        int chapterNo = GameTask::instance_->GetChapterNo();
+        if (0 <= chapterNo && chapterNo < 400000) {
             if (number == 401) {
                 name = GetBgmName(402);
             }
         }
-        if (400000 <= scene && scene < 600000) {
+        if (400000 <= chapterNo && chapterNo < 600000) {
             if (number == 401) {
                 name = GetBgmName(403);
             }
         }
-        if (scene >= 600000) {
+        if (chapterNo >= 600000) {
             if (GameTask::instance_->GetCurrentMap() &&
                 GameTask::instance_->GetCurrentMap()->GetMapType() == MapTask::MAP_TYPE_TOWN) {
                 if (number == 401 || number == 501) {

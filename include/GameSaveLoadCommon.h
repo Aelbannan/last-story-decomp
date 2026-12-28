@@ -42,7 +42,7 @@ public:
     GameSceneSaveData::MapInfo mMapInfo;  // +0x30
     MemberList mMembers;         // +0x38
     int mPlayTime;                  // +0x70, GameTask::mPlayTime: time played in frames, 30 a second (0x8011A29C)
-    int mSceneNo;                // +0x74, the act is this / 100000 (0x80119FD4)
+    int mChapterNo;              // +0x74, the act is this / 100000 (0x80119FD4)
     int mIsClear;                // +0x78, global flag 283
     int mStoryLogNo;             // +0x7C, global flag 285
     int mIsDemo;                 // +0x80, Config::mIsDemo was set

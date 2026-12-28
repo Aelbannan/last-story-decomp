@@ -57,17 +57,17 @@ NewCampPartsBase::NewCampPartsBase(NewCampTask* parent)
 
 NewCampPartsBase::~NewCampPartsBase() {}
 
-void NewCampPartsBase::CreateParts(int num, LayoutPart* parts, const PartName* names, int noWait, int isInstance) {
+void NewCampPartsBase::CreateParts(int num, LayoutPart* parts, const PartName* names, int start, int isInstance) {
     for (int i = 0; i < num; i++) {
         if (strcmp(names[i].mFilename, "\0") == 0) {
             parts[i].mAnime = 0;
         } else {
             parts[i].mIsInstance = isInstance;
             if (parts[i].mIsInstance == 1) {
-                parts[i].mAnimeInstance = atn::D3AnimeInstance::SetTask(this, names[i].mFilename, noWait);
+                parts[i].mAnimeInstance = atn::D3AnimeInstance::SetTask(this, names[i].mFilename, start);
                 parts[i].mAnimeInstance->SetTaskPause(1);
             } else {
-                parts[i].mAnime = atn::D3Anime::SetTask(this, names[i].mFilename, noWait);
+                parts[i].mAnime = atn::D3Anime::SetTask(this, names[i].mFilename, start);
                 parts[i].mAnime->SetTaskPause(1);
             }
         }
@@ -83,15 +83,15 @@ void NewCampPartsBase::LoadPartsMotions(int num, PartMotion* motions, const Moti
     }
 }
 
-void NewCampPartsBase::StartParts(int num, LayoutPart* parts, int loop) {
+void NewCampPartsBase::StartParts(int num, LayoutPart* parts, int noWait) {
     for (int i = 0; i < num; i++) {
         if (parts[i].mIsInstance == 1) {
             if (parts[i].mAnimeInstance != 0) {
-                parts[i].mAnimeInstance->Start(loop);
+                parts[i].mAnimeInstance->Start(noWait);
             }
         } else {
             if (parts[i].mAnime != 0) {
-                parts[i].mAnime->Start(loop);
+                parts[i].mAnime->Start(noWait);
             }
         }
     }
@@ -439,11 +439,12 @@ void NewCampPartsBase::SetMindows(atn::MindowsFolder* folder) {
 void fn_80511668(int type);
 
 // Called before the parts of a layout are drawn; they color the texts that the cursor marks.
-void TextColorCallback(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor);  // 0x8051166C, name descriptive
+// 0x8051166C, name descriptive
+void TextColorCallback(atn::D2A_Common* part, atn::Color* color, atn::Color* shadowColor);
 // 0x80511708, name descriptive
-void WindowColorCallback(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor);
+void WindowColorCallback(atn::D2A_Common* part, atn::Color* color, atn::Color* shadowColor);
 // 0x80511710, name descriptive
-void TextureColorCallback(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor);
+void TextureColorCallback(atn::D2A_Common* part, atn::Color* color, atn::Color* shadowColor);
 
 void StartLayoutAnime(atn::D3Anime* anime, int visible, float timer, int loop, float step) {
     if (anime != 0) {
@@ -489,23 +490,23 @@ void StartLayoutAnime(atn::D2A_Task* task, int visible, float timer, int loop, f
 
 void fn_80511668(int type) {}
 
-void TextColorCallback(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor) {
+void TextColorCallback(atn::D2A_Common* part, atn::Color* color, atn::Color* shadowColor) {
     fn_80511668(1);
     atn::D2A_Manager* manager = atn::D2A_Manager::instance_;
     if (manager != 0 && gMenuCommonTask != 0) {
         if (manager->mDrawInstance != 0) {
-            gMenuCommonTask->ColorInstanceText(manager->mDrawInstance, part, color, optColor);
+            gMenuCommonTask->ColorInstanceText(manager->mDrawInstance, part, color, shadowColor);
         } else if (manager->mDrawTask != 0) {
-            gMenuCommonTask->ColorTaskText(manager->mDrawTask, part, color, optColor);
+            gMenuCommonTask->ColorTaskText(manager->mDrawTask, part, color, shadowColor);
         }
     }
 }
 
-void WindowColorCallback(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor) {
+void WindowColorCallback(atn::D2A_Common* part, atn::Color* color, atn::Color* shadowColor) {
     fn_80511668(4);
 }
 
-void TextureColorCallback(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor) {
+void TextureColorCallback(atn::D2A_Common* part, atn::Color* color, atn::Color* shadowColor) {
     fn_80511668(2);
 }
 

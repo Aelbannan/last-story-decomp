@@ -418,6 +418,7 @@ bool EnemyTasha::TurnToTarget(float rate, float limit) {
         float angle = atn::LerpAngle(current, target, rate);
         float step = atn::NormalizeAngle(angle - mRotation.y);
         mRotation.y = angle;
+        // BUG: the result is not stored, so the angle is not normalized.
         atn::NormalizeAngle(mRotation.y);
         if (fabsf(atn::RadToDeg(step)) >= limit) {
             return true;

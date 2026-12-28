@@ -328,7 +328,7 @@ void NewCampTask::Open(const OpenOption& option) {
     mMembers.push_back(member);
     mActiveMembers.push_back(member);
 
-    const db::MemberTable* party = db::GetMember(GameTask::Order()->GetSceneNo());
+    const db::MemberTable* party = db::GetMember(GameTask::Order()->GetChapterNo());
     if (party != 0) {
         for (unsigned int i = 1; i < Inventory::PARTY_MAX; i++) {
             int isAway = 0;
@@ -338,7 +338,7 @@ void NewCampTask::Open(const OpenOption& option) {
                     break;
                 case db::PLAYER_TYPE_KANAN:
                     isAway = GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_KANAN_AWAY);
-                    if (GameTask::Order()->GetSceneNo() <= 109000 &&
+                    if (GameTask::Order()->GetChapterNo() <= 109000 &&
                         GameTask::Order()->GetGlobalFlag(GLOBAL_FLAG_KANAN_JOINED) < 1) {
                         isAway = 1;
                     }

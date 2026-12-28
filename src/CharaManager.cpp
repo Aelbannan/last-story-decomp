@@ -79,6 +79,7 @@ template <>
 PlayerTask* CharaManager<PlayerTask>::GetCharaBottom() {
     PlayerTask* last = 0;
     PlayerTask* task = mHead;
+    // BUG: a character that is the only one is not found.
     if (task != 0 && task->GetNext() != 0) {
         last = task;
         while (last->GetNext() != 0) {
@@ -217,6 +218,7 @@ template <>
 EnemyTask* CharaManager<EnemyTask>::GetCharaBottom() {
     EnemyTask* last = 0;
     EnemyTask* task = mHead;
+    // BUG: a character that is the only one is not found.
     if (task != 0 && task->GetNext() != 0) {
         last = task;
         while (last->GetNext() != 0) {
@@ -307,6 +309,7 @@ template <>
 NpcTask* CharaManager<NpcTask>::GetCharaBottom() {
     NpcTask* last = 0;
     NpcTask* task = mHead;
+    // BUG: a character that is the only one is not found.
     if (task != 0 && task->GetNext() != 0) {
         last = task;
         while (last->GetNext() != 0) {

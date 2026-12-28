@@ -85,7 +85,7 @@ public:
     virtual atn::Vector3 GetTacViewPosition() const { return mModel.GetNodeMatrix("neck")->GetTranslation(); }
     // slot 49 0x80293368
     virtual void GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& shootDirection) const;
-    virtual atn::Vector3 GetMeteorCameraTargetOffset(float rotationY) const;  // slot 50 0x8029350C
+    virtual atn::Vector3 GetMeteorCameraTargetPosition(float rotationY) const;  // slot 50 0x8029350C
     virtual float GetMeteorCameraAddScale() const { return -6.0f; }  // slot 51 0x802936AC
     virtual atn::Vector3 GetKagenuiTargetPosition(const CharaTask* attacker) const;  // slot 52 0x8029358C
     virtual float GetKagenuiCameraAddScale() const { return 0.4f; }  // slot 53 0x802936A4

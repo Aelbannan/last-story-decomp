@@ -18,7 +18,7 @@ public:
     virtual void GetInfo();
 
     void Init(unsigned char* begin, unsigned int size, const char* name);
-    unsigned int GetUsedSize();  // used bytes
+    unsigned int GetUsedSize();  // meant as the used bytes, but always 0
     unsigned int GetSize();
 
     // Is the block in this heap. Inlined in 0x8050D5BC and 0x8050D72C, the name is descriptive.

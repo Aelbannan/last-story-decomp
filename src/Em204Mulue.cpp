@@ -1282,6 +1282,7 @@ void Em204Mulue::StartSpinBack(int unused) {
         atn::swprintf(text, format, mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
     }
+    // UpdateSpinBack goes to mHomePosition and not to this point.
     mGoalPosition = mSpinPoint[rand() % mSpinPoint.size()]->mPosition;
     mUnk15E0 = 0;
 }

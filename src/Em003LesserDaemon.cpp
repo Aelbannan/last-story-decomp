@@ -561,6 +561,7 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int unused) {
     }
     if (mBarrierHitsLeft != 0) {
         mLastAttackChara = info.mAttacker;
+        // BUG: without a test for 0, which info.mAttacker gets further below.
         atn::Vector3 difference = mLastAttackChara->GetPosition() - mPosition;
         if (difference.GetLength() < mAttackRange) {
             mCounterActionMode = ACTION_MODE_ATTACK;

@@ -271,14 +271,14 @@ void SelectMember::MakeMemberList() {
     mMembers.clear();
     mMemberMax = 1;
 
-    int sceneNo = 0;
+    int chapterNo = 0;
     int flag = 0;
     if (GameTask::instance_ != 0) {
-        sceneNo = GameTask::instance_->GetSceneNo();
+        chapterNo = GameTask::instance_->GetChapterNo();
         flag = GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_MAP_LINK_STATE);
     }
 
-    db::MemberTable* member = db::GetMember(sceneNo);
+    db::MemberTable* member = db::GetMember(chapterNo);
     if (member != 0) {
         mMembers.push_back(Member(0, true, true));
         for (int i = 1; i < db::NUM_MEMBERS; i++) {
@@ -288,7 +288,7 @@ void SelectMember::MakeMemberList() {
         }
     }
 
-    const db::MapLinkJump* jump = GetMapLinkJump(mPlaceId, sceneNo, flag);
+    const db::MapLinkJump* jump = GetMapLinkJump(mPlaceId, chapterNo, flag);
     if (jump != 0) {
         const db::MapIDTable* table = db::GetMapIdTableFromId(jump->mMapType, jump->mMapNo, jump->mSubNo);
         if (table != 0) {

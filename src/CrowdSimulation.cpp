@@ -24,15 +24,15 @@ CrowdSimulation* CrowdSimulation::SetTask(atn::Task* parent, atn::SimpleArray<gs
 CrowdSimulation::CrowdSimulation(atn::Task* parent, atn::SimpleArray<gs::AiUnit>* types)
     : atn::Task(parent), mFileSize(0), mTypes(types) {
     unsigned int count = 0;
-    int sceneNo = -1;
+    int chapterNo = -1;
     if (GameTask::instance_ != 0) {
-        sceneNo = GameTask::instance_->GetSceneNo();
+        chapterNo = GameTask::instance_->GetChapterNo();
     }
 
     for (unsigned int i = 0; i < mTypes->size(); i++) {
-        if (sceneNo >= 0 && (*mTypes)[i].mSceneMin >= 0 && (*mTypes)[i].mSceneMax > 0 &&
-            (*mTypes)[i].mSceneMin <= (*mTypes)[i].mSceneMax) {
-            if (sceneNo < (*mTypes)[i].mSceneMin || (*mTypes)[i].mSceneMax < sceneNo) {
+        if (chapterNo >= 0 && (*mTypes)[i].mChapterMin >= 0 && (*mTypes)[i].mChapterMax > 0 &&
+            (*mTypes)[i].mChapterMin <= (*mTypes)[i].mChapterMax) {
+            if (chapterNo < (*mTypes)[i].mChapterMin || (*mTypes)[i].mChapterMax < chapterNo) {
                 continue;
             }
         }
@@ -43,9 +43,9 @@ CrowdSimulation::CrowdSimulation(atn::Task* parent, atn::SimpleArray<gs::AiUnit>
 
     int index = 0;
     for (unsigned int i = 0; i < mTypes->size(); i++) {
-        if (sceneNo >= 0 && (*mTypes)[i].mSceneMin >= 0 && (*mTypes)[i].mSceneMax > 0 &&
-            (*mTypes)[i].mSceneMin <= (*mTypes)[i].mSceneMax) {
-            if (sceneNo < (*mTypes)[i].mSceneMin || (*mTypes)[i].mSceneMax < sceneNo) {
+        if (chapterNo >= 0 && (*mTypes)[i].mChapterMin >= 0 && (*mTypes)[i].mChapterMax > 0 &&
+            (*mTypes)[i].mChapterMin <= (*mTypes)[i].mChapterMax) {
+            if (chapterNo < (*mTypes)[i].mChapterMin || (*mTypes)[i].mChapterMax < chapterNo) {
                 continue;
             }
         }

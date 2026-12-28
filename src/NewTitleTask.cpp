@@ -186,20 +186,20 @@ bool NewTitleTask::Query() {
             }
             // The title changes with the progress of the last game.
             if (mTitleNo == -1) {
-                int scene = !info->IsBroken() ? info->mSceneNo : 0;
-                if (scene < 106000) {
+                int chapterNo = !info->IsBroken() ? info->mChapterNo : 0;
+                if (chapterNo < 106000) {
                     mTitleNo = 0;
-                } else if (scene < 201000) {
+                } else if (chapterNo < 201000) {
                     mTitleNo = 3;
-                } else if (scene < 301000) {
+                } else if (chapterNo < 301000) {
                     mTitleNo = 4;
-                } else if (scene < 401000) {
+                } else if (chapterNo < 401000) {
                     mTitleNo = 5;
-                } else if (scene < 409000) {
+                } else if (chapterNo < 409000) {
                     mTitleNo = 6;
-                } else if (scene < 501000) {
+                } else if (chapterNo < 501000) {
                     mTitleNo = 7;
-                } else if (scene < 600000) {
+                } else if (chapterNo < 600000) {
                     mTitleNo = 8;
                 } else {
                     mTitleNo = 2;

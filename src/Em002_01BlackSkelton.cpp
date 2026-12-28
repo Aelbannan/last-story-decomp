@@ -207,6 +207,7 @@ void Em002_01BlackSkelton::SaveDraggedChara(CharaTask* chara) {
                 if (charaId != flags[i].mCharaId) {
                     GameTask::instance_->SetLocalFlag(flags[i].mFlag, 0);
                 }
+                // BUG: the empty entries of sCharaFlags are 0, so this is never true.
                 if (flags[i].mCharaId < 0) {
                     GameTask::instance_->SetLocalFlag(flags[i].mFlag, 25);
                 }

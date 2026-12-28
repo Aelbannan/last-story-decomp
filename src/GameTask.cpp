@@ -265,7 +265,7 @@ static bool HasNoBattleUI(int mapType, int mapId, int mapSubId) {
 }
 
 // 0x8036562C, name descriptive. Areas where the NpcManager loads its characters.
-static bool UsesNpcManager(int mapType, int mapId, int mapSubId, int sceneNo) {
+static bool UsesNpcManager(int mapType, int mapId, int mapSubId, int chapterNo) {
     if (mapType == MapTask::MAP_TYPE_TOWN) {
         return true;
     }
@@ -295,7 +295,7 @@ static bool UsesNpcManager(int mapType, int mapId, int mapSubId, int sceneNo) {
         case db::DUNGEON_CASTLE_TO_WATCHTOWER:
             return mapSubId == 2 || mapSubId == 4 || mapSubId == 11;
         default:
-            if (sceneNo >= 104000 && mapId == db::DUNGEON_TOWN_ROAD) {
+            if (chapterNo >= 104000 && mapId == db::DUNGEON_TOWN_ROAD) {
                 if (mapSubId == 1) {
                 return true;
             }
@@ -347,7 +347,7 @@ atn::Task* GameTask::SetTask(atn::Task* parent, const Option& option) {
 
 // 0x803658B8
 GameTask::GameTask(atn::Task* parent, const Option& option)
-    : atn::Task(parent), mOption(option), mSceneNo(0), mChapter(0), mScene(0), mQueryStep(0), mGamePauseTask(0),
+    : atn::Task(parent), mOption(option), mChapterNo(0), mChapterTable(0), mScene(0), mQueryStep(0), mGamePauseTask(0),
       mState(STATE_PLAY), mLastState(15), mStateFrame(0), mFadeState(FADE_NONE), mUnk555C(0), mUnk5560(0), mUnk5564(0),
       mUnk5568(0), mPlayersFrameBuffer(new (MEMORY_TAG_1, "", "", 0) PlayersFrameBuffer), mReplayBuffer(0),
       mReplayReady(0), mReplayFrame(0), mUnk55B0(0), mReplaySkill(0), mBattleViewButtonTime(0), mUnk55BC(0),
@@ -374,7 +374,7 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     if (mOption.mSaveData != 0) {
         memcpy(mSaveBuffer->mData, mOption.mSaveData, sizeof(GameSaveData));
         mOption.mSaveData = mSaveBuffer->GetGameSaveData();
-        mOption.mSceneNo = mOption.mSaveData->mMap.mSceneNo;
+        mOption.mChapterNo = mOption.mSaveData->mMap.mChapterNo;
         mOption.mMapType = mOption.mSaveData->mMap.mMapInfo.mType;
         mOption.mMapId = mOption.mSaveData->mMap.mMapInfo.mId;
         mOption.mMapSubId = mOption.mSaveData->mMap.mMapInfo.mSubId;
@@ -387,9 +387,9 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     mGameSaveBackground = GameSaveBackground::SetTask(this);
     if (gManager2 == 0) {
         if (mOption.mMapType == MapTask::MAP_TYPE_DUNGEON && mOption.mMapId == db::DUNGEON_ARENA) {
-            mChapter = db::GetChapterTableInSubId(mOption.mMapType, mOption.mMapId, mOption.mMapSubId);
+            mChapterTable = db::GetChapterTableInSubId(mOption.mMapType, mOption.mMapId, mOption.mMapSubId);
         } else {
-            mChapter = db::GetChapterTable(mOption.mMapType, mOption.mMapId);
+            mChapterTable = db::GetChapterTable(mOption.mMapType, mOption.mMapId);
         }
     }
     if (gManager2 == 0) {
@@ -466,7 +466,7 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     mFadeColor->mColorEnd = 0xFF000000;
     mFadeColor->mDepth = 0.0f;
     mFadeColor->mActive = 1;
-    SetSceneNo(mOption.mSceneNo);
+    SetChapterNo(mOption.mChapterNo);
     mGlobalFlag[0] = 1;
     mGlobalFlag[GLOBAL_FLAG_TENSION] = 1;
     Config::instance_->mCurrentLevel = Config::LEVEL_NORMAL;
@@ -596,8 +596,8 @@ bool GameTask::Query() {
                 mOption.mSaveData->LoadCommon();
             } else if (mOption.mNoStartEquipment == 0) {
                 int level = 4;
-                if (mChapter != 0) {
-                    level = mChapter->mLevel;
+                if (mChapterTable != 0) {
+                    level = mChapterTable->mLevel;
                 }
                 if (stageSelectData_.mEnable != 0) {
                     level += stageSelectData_.mLevelOffset;
@@ -646,7 +646,7 @@ bool GameTask::Query() {
             }
             SelectMapMotions(mOption.mMapType, mOption.mMapId, mOption.mMapSubId);
             PlayerManager::instance_->CreatePlayer(mOption.mMapType);
-            if (UsesNpcManager(mOption.mMapType, mOption.mMapId, mOption.mMapSubId, mSceneNo)) {
+            if (UsesNpcManager(mOption.mMapType, mOption.mMapId, mOption.mMapSubId, mChapterNo)) {
                 NpcManager::instance_->CreateNpcs();
             }
             atn::Font::instance_->LoadNormalFiles(mOption.mMapType == MapTask::MAP_TYPE_TOWN);
@@ -720,7 +720,7 @@ bool GameTask::Query() {
                 PlayerManager::instance_->FindByCharaId(db::CHARA_ID_ELZA) != 0) {
                 PlayerManager::instance_->SetMindows(1);
             }
-            if (mOption.mSaveData == 0 && 100000 <= mSceneNo && mSceneNo < 403000) {
+            if (mOption.mSaveData == 0 && 100000 <= mChapterNo && mChapterNo < 403000) {
                 SetGlobalFlag(GLOBAL_FLAG_GUARD_COUNTER_OFF, 1, 0);
             }
             GameUI::instance_->StopCommonLayouts();
@@ -773,10 +773,11 @@ bool GameTask::Query() {
 void GameTask::SetMemberLevels(int correctLevels) {
     bool changed = false;
     if (correctLevels != 0) {
-        if (Config::instance_->GetPlayerConfig().mLevelCorrection != 0 && mOption.mSaveData == 0 && mChapter != 0) {
+        if (Config::instance_->GetPlayerConfig().mLevelCorrection != 0 && mOption.mSaveData == 0 &&
+            mChapterTable != 0) {
             for (int i = 0; i < 7; i++) {
                 db::GetCharaParam(db::GetCharaIdTableFromCharaId(db::GetCharaIdFromPlayerType(i))->mParamName);
-                Inventory::instance_->GetPlayerStatusInfo(i).mGrowth.mLv = mChapter->mLevel - 4;
+                Inventory::instance_->GetPlayerStatusInfo(i).mGrowth.mLv = mChapterTable->mLevel - 4;
             }
             if (stageSelectData_.mEnable != 0) {
                 for (int i = 0; i < 7; i++) {
@@ -796,7 +797,7 @@ void GameTask::SetMemberLevels(int correctLevels) {
         }
     } else if (mNextSceneInfo.mPlayerStatusSave != 0) {
         mNextSceneInfo.mPlayerStatusSave->LoadSceneMembers();
-        if (mChapter != 0) {
+        if (mChapterTable != 0) {
             changed = true;
         }
     }
@@ -834,15 +835,15 @@ void GameTask::SetMemberLevels(int correctLevels) {
         int type = db::GetPlayerTypeFromCharaId(player->GetCharaId());
         if ((type < 0 || 7 <= type) && type != db::PLAYER_TYPE_AL && type != db::PLAYER_TYPE_KANAN_TORN_DRESS &&
             type != db::PLAYER_TYPE_KANAN_BALL_DRESS) {
-            if (mChapter != 0 && player->GetParam()->mGrowthCurveId >= 0) {
+            if (mChapterTable != 0 && player->GetParam()->mGrowthCurveId >= 0) {
                 if (mGlobalFlag[GLOBAL_FLAG_SECOND_PLAYTHROUGH] > 0) {
                     const Config::DifficultyInfo& difficulty =
                         Config::instance_->mDifficulty[Config::instance_->mCurrentLevel];
-                    int level = (int)(mChapter->mAddLevel * difficulty.mLevelMul + 0.2f);
+                    int level = (int)(mChapterTable->mAddLevel * difficulty.mLevelMul + 0.2f);
                     level += difficulty.mLevelAdd;
                     player->GetStatus()->mGrowth.mLv += (level + 4 < 60 ? 60 : level + 4) - 4;
                 } else {
-                    player->GetStatus()->mGrowth.mLv += mChapter->mLevel - 4;
+                    player->GetStatus()->mGrowth.mLv += mChapterTable->mLevel - 4;
                 }
             }
             player->GetStatus()->CalcNakedParam();
@@ -1044,7 +1045,7 @@ void GameTask::Execute() {
             } else {
                 PlayerManager::instance_->DeleteMembers();
                 if (!UsesNpcManager(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId, mNextSceneInfo.mMapSubId,
-                                    mSceneNo)) {
+                                    mChapterNo)) {
                     NpcManager::instance_->DeleteNpcs();
                 }
             }
@@ -1088,10 +1089,10 @@ void GameTask::Execute() {
             atn::RenderConfig::Order()->SetFrameStep(1.0f);
             atn::RenderConfig::Order()->SetMotionBlurEnabled(0);
             if (mNextSceneInfo.mMapType == MapTask::MAP_TYPE_DUNGEON && mNextSceneInfo.mMapId == db::DUNGEON_ARENA) {
-                mChapter = db::GetChapterTableInSubId(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId,
-                                                      mNextSceneInfo.mMapSubId);
+                mChapterTable = db::GetChapterTableInSubId(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId,
+                                                           mNextSceneInfo.mMapSubId);
             } else {
-                mChapter = db::GetChapterTable(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId);
+                mChapterTable = db::GetChapterTable(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId);
             }
             mNextSceneInfo.mStep = NextSceneInfo::STEP_LOAD_COMMON;
             if (mState == STATE_GAME_OVER) {
@@ -1117,10 +1118,10 @@ void GameTask::Execute() {
             }
             atn::EffectManager::instance_->CreateTrails(mNextSceneInfo.mMapType == MapTask::MAP_TYPE_TOWN
                                                         ? 0x80 : 0x120);
-            if (UsesNpcManager(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId, mNextSceneInfo.mMapSubId, mSceneNo) &&
+            if (UsesNpcManager(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId, mNextSceneInfo.mMapSubId, mChapterNo) &&
                 (mNextSceneInfo.mSaveData != 0 ||
                  !UsesNpcManager(mNextSceneInfo.mPrevMapType, mNextSceneInfo.mPrevMapId, mNextSceneInfo.mPrevMapSubId,
-                                 mSceneNo))) {
+                                 mChapterNo))) {
                 mPreload.Load("preload/change_dg_cache.pk", 0, 0, 1);
             } else if (mNextSceneInfo.mMapType != MapTask::MAP_TYPE_TOWN &&
                        mNextSceneInfo.mPrevMapType == MapTask::MAP_TYPE_TOWN) {
@@ -1140,7 +1141,7 @@ void GameTask::Execute() {
             } else {
                 PlayerManager::instance_->CreatePlayer(mNextSceneInfo.mMapType);
             }
-            if (UsesNpcManager(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId, mNextSceneInfo.mMapSubId, mSceneNo)) {
+            if (UsesNpcManager(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId, mNextSceneInfo.mMapSubId, mChapterNo)) {
                 NpcManager::instance_->CreateNpcs();
             }
             if (EnvSeManager::instance_ != 0) {
@@ -1247,7 +1248,7 @@ void GameTask::Execute() {
             }
             mRetryCount = 0;
             Inventory::instance_->ClearMemberExps();
-            if (mNextSceneInfo.mSaveData == 0 && TownTask::instance_ != 0 && mSceneNo >= 600000) {
+            if (mNextSceneInfo.mSaveData == 0 && TownTask::instance_ != 0 && mChapterNo >= 600000) {
                 PlayerTask* friendTask = PlayerManager::instance_->GetPlayerByType(db::PLAYER_TYPE_KANAN);
                 atn::Vector3 rotation = PlayerManager::instance_->GetCharaTop()->GetRotation();
                 atn::Vector3 position = PlayerManager::instance_->GetCharaTop()->GetPosition();
@@ -1303,7 +1304,7 @@ void GameTask::Execute() {
             mBattleState = BATTLE_END;
             SetGlobalFlag(12, mUnk5670, 0);
             mIsUnsaved = 1;
-            if (mIsTownReturn != 0 && TownTask::instance_ != 0 && mScene != 0 && mSceneNo >= 600000) {
+            if (mIsTownReturn != 0 && TownTask::instance_ != 0 && mScene != 0 && mChapterNo >= 600000) {
                 PlayerTask* friendTask = PlayerManager::instance_->GetPlayerByType(db::PLAYER_TYPE_KANAN);
                 if (friendTask != 0) {
                     const gs::WarpPoint* point = mScene->FindPoint(9020);
@@ -1816,7 +1817,7 @@ void GameTask::Draw() {
                                                   0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
             y += 15.0f;
 
-            atn::swprintf(text, L"Chapter: %d", mSceneNo);
+            atn::swprintf(text, L"Chapter: %d", mChapterNo);
             width = atn::Font::instance_->GetFontSizeUnicode(14.0f, text, true, 1, 0.0f);
             atn::DrawHelper::instance_->DrawFontU(590.0f - width, y, 0.0f, 14.0f, 14.0f, text, 0xFFFFFFFF, true, 1,
                                                   0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
@@ -1985,7 +1986,7 @@ void GameTask::Draw() {
                 head->SetRotation(atn::Vector3(0.0f, point->mRotationY, 0.0f));
                 head->ResetControl(0, 0, 0);
                 mCamera.StartRollBack(1, 1, -1.0f);
-                if (mSceneNo >= 600000) {
+                if (mChapterNo >= 600000) {
                     PlayerTask* friendTask = PlayerManager::instance_->GetPlayerByType(db::PLAYER_TYPE_KANAN);
                     if (friendTask != 0) {
                         atn::Vector3 offset(-5.0f, 0.0f, -5.0f);
@@ -2294,7 +2295,7 @@ void GameTask::UpdateSpecialAttackCamera() {
                     mActionCamera.mFrame = (int)chara->GetModel()->GetMotionFrame(0);
                     if (chara->GetAIData()->mTarget != 0 && !chara->IsPlayer()) {
                         mActionCamera.SetTargetPosition(
-                            chara->GetAIData()->mTarget->GetMeteorCameraTargetOffset(chara->GetRotation().y));
+                            chara->GetAIData()->mTarget->GetMeteorCameraTargetPosition(chara->GetRotation().y));
                         if (data->mHitCamera.GetXsca() != 0) {
                             mActionCamera.mDistanceOffset = chara->GetAIData()->mTarget->GetMeteorCameraAddScale();
                             mActionCamera.mMinFrame =
@@ -3210,22 +3211,22 @@ void GameTask::GetStartPosition(atn::Vector3& position, atn::Vector3& rotation) 
 }
 
 // 0x80370094
-void GameTask::SetSceneNo(int no) {
+void GameTask::SetChapterNo(int no) {
     if (atn::ErrorMessage::instance_ != 0) {
         char text[0x100];
-        if (mSceneNo > no) {
+        if (mChapterNo > no) {
             memset(text, 0, sizeof(text));
-            sprintf(text, "[WARNING] rollback chapter %d -> %d\n", mSceneNo, no);
+            sprintf(text, "[WARNING] rollback chapter %d -> %d\n", mChapterNo, no);
             atn::ErrorMessage::instance_->AddError(text);
         }
         // BUG: this tests the old number, the message shows the new one.
-        if (mSceneNo < 0 || 999999 < mSceneNo) {
+        if (mChapterNo < 0 || 999999 < mChapterNo) {
             memset(text, 0, sizeof(text));
             sprintf(text, "[WARNING] chapter is out of range %d\n", no);
             atn::ErrorMessage::instance_->AddError(text);
         }
     }
-    mSceneNo = no;
+    mChapterNo = no;
 }
 
 // 0x80370174
@@ -3540,9 +3541,9 @@ void GameTask::ContinueGame(int retry, GameSaveData* saveData, int noMapChange) 
 // 0x80371164
 void GameTask::ReturnToTown() {
     int id;
-    if (201000 <= mSceneNo && mSceneNo < 205000) {
+    if (201000 <= mChapterNo && mChapterNo < 205000) {
         id = db::PLACE_GURG_SHIP;
-    } else if (205000 <= mSceneNo && mSceneNo < 301000) {
+    } else if (205000 <= mChapterNo && mChapterNo < 301000) {
         id = 408;
     } else {
         id = db::PLACE_ARIEL_TAVERN;
@@ -3557,7 +3558,7 @@ void GameTask::ReturnToTown() {
             isTrials = true;
         }
     }
-    const db::MapLinkJump* entry = GetMapLinkJump(id, mSceneNo, instance_->mGlobalFlag[GLOBAL_FLAG_MAP_LINK_STATE]);
+    const db::MapLinkJump* entry = GetMapLinkJump(id, mChapterNo, instance_->mGlobalFlag[GLOBAL_FLAG_MAP_LINK_STATE]);
     if (entry != 0) {
         mIsTownReturn = 1;
         ChangeMap(entry->mMapType, entry->mMapNo, entry->mSubNo, isTrials ? 200 : entry->mPoint, 1, 0, 18, 0);
@@ -4564,7 +4565,7 @@ bool GameTask::IsFinishedDungeonByName(const char* name) {
         if (flag == 0) {
             const db::ChapterTable* chapter = db::GetChapterTable(MapTask::MAP_TYPE_DUNGEON, mapNo);
             if (chapter != 0 && chapter->mNext != 0) {
-                return mSceneNo >= chapter->mNext->mChapter;
+                return mChapterNo >= chapter->mNext->mChapter;
             }
         } else {
             return GetGlobalFlag(flag->mFlag) >= flag->mValue;
@@ -4606,7 +4607,7 @@ inline bool GameTask::IsFinishedDungeon(int mapType, int mapNo, int subNo) {
         if (flag == 0) {
             const db::ChapterTable* chapter = db::GetChapterTable(MapTask::MAP_TYPE_DUNGEON, table->mMapNo);
             if (chapter != 0 && chapter->mNext != 0) {
-                result = mSceneNo >= chapter->mNext->mChapter;
+                result = mChapterNo >= chapter->mNext->mChapter;
             }
         } else {
             result = GetGlobalFlag(flag->mFlag) >= flag->mValue;
@@ -4651,9 +4652,9 @@ int GameTask::GetDungeonLevel(bool addMapLevel) {
 // 0x80375D0C
 int GameTask::GetAdditionalLevel() {
     int level = 0;
-    const db::ChapterTable* chapter = instance_->mChapter;
+    const db::ChapterTable* chapter = instance_->mChapterTable;
     if (IsRevisitedDungeon()) {
-        chapter = db::GetChapterTableByChapter(instance_->mSceneNo);
+        chapter = db::GetChapterTableByChapter(instance_->mChapterNo);
     }
     if (chapter != 0) {
         const Config::DifficultyInfo& difficulty = Config::instance_->mDifficulty[Config::instance_->mCurrentLevel];

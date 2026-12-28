@@ -348,6 +348,7 @@ bool EnemyQuarkFirst::TurnToTarget(float rate, float limit) {
         float angle = LerpAngle(mRotation.y, atn::GetRotationFromDirection(direction).y, rate);
         float step = atn::NormalizeAngle(angle - mRotation.y);
         mRotation.y = angle;
+        // BUG: the result is not stored, so the angle is not normalized.
         atn::NormalizeAngle(mRotation.y);
         if (fabsf(atn::RadToDeg(step)) >= limit) {
             return true;

@@ -946,6 +946,7 @@ void Actor::SetMotion(int part, int motionNo, int loop, int blend, Sequence* seq
         model->SetMotionWeight(0, 1.0f);
         model->SetMotion(0, motionNo - MOTION_EVENT_FIRST + 10, 0.0f, loop, 1, 0.1f, 1);
         model->SetMotionSpeed(0, speed);
+        // BUG: blend can be 0, the two other cases test it.
         model->mMotionSets[0].mBlendSpeed = 1.0f / blend;
         model->SetMotionFrame(0, frame);
         break;

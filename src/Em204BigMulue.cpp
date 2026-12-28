@@ -951,6 +951,7 @@ bool Em204BigMulue::TurnToPosition(const atn::Vector3* target, float rate, float
             angle = atn::math::DegreeToRadian(maxStep) * sign + mRotation.y;
         }
         mRotation.y = angle;
+        // BUG: the result is not stored, so the angle is not normalized.
         atn::NormalizeAngle(mRotation.y);
     }
     if (atn::Abs(180.0f / (float)M_PI * step) >= limit) {

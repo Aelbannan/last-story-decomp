@@ -333,14 +333,14 @@ int Cannonball::ScriptTrigger(ScriptParam* param) {
         }
         break;
     case STATE_CARRIED: {
-        bool isMap11_3 = false;
+        bool isLizardHideout3 = false;
         if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0 &&
             GameTask::instance_->GetCurrentMap()->GetMapId() == db::DUNGEON_LIZARD_HIDEOUT &&
             GameTask::instance_->GetCurrentMap()->GetMapSubId() == 3) {
-            isMap11_3 = true;
+            isLizardHideout3 = true;
         }
         mTimer = mExplodeTime;
-        if (mTimer > 0 && !isMap11_3) {
+        if (mTimer > 0 && !isLizardHideout3) {
             atn::EffectManager::instance_->GroupClear(this, 0, 1);
             atn::eff::nbEffGroup(this, 0);
             atn::EffectManager::instance_->PlayEfp(mEfpCarry, &mModel, 1.0f);

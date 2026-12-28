@@ -3633,10 +3633,10 @@ void Manager2::GiveResultItem() {
     }
 }
 
-int Manager2::GetSavedSceneNo() {
+int Manager2::GetSavedChapterNo() {
     bool loaded = mSaveLoad != 0 && mSaveLoad->GetSaveData() != 0;
     if (loaded) {
-        return mSaveLoad->GetSaveData()->mMap.mSceneNo;
+        return mSaveLoad->GetSaveData()->mMap.mChapterNo;
     }
     return 0x19640;
 }

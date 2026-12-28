@@ -581,7 +581,7 @@ void Em302Kraken::GetMeteorShootPositions(atn::Vector3* positions, const atn::Ve
     positions[3] = position + atn::Vector3(-16.0f, 15.0f, 16.0f) * atn::RotMatrix('y', mRotation.y);
 }
 
-atn::Vector3 Em302Kraken::GetMeteorCameraTargetOffset(float rotationY) const {
+atn::Vector3 Em302Kraken::GetMeteorCameraTargetPosition(float rotationY) const {
     atn::Vector3 position = mModel.GetNodeMatrix("head")->GetTranslation() + mColliOffset;
     position.y += 25.0f;
     return position;

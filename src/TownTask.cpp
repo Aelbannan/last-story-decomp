@@ -267,6 +267,7 @@ TownTask::VisibleSet TownTask::GetVisibleBlocks(int x, int y, int first) {
             set.mCells[1] = 1 * mWidth + 0;
             set.mCells[2] = 1 * mWidth + 1;
             set.mCells[3] = 2 * mWidth + 0;
+            // The block of mCells[0] again.
             set.mCells[4] = 2 * mWidth + 1;
             set.mCells[5] = 2 * mWidth + 2;
             set.mCells[6] = -1;

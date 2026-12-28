@@ -720,7 +720,7 @@ void ShopBase::ParseFile(const char* text, unsigned int size) {
     mShopItems.clear();
     int gameChapter = 0;
     if (GameTask::instance_ != 0) {
-        gameChapter = GameTask::instance_->GetSceneNo();
+        gameChapter = GameTask::instance_->GetChapterNo();
     }
     if (mGameChapter == 0) {
         mGameChapter = gameChapter;

@@ -87,7 +87,7 @@ public:
     void SetPBoneForce(Vector3& direction, float max, float min, int time);  // 0x80097750
     // 0x80097C08: starts a motion in one of the sets at its first frame; blend is the weight that it begins with.
     void SetMotion(int set, int motionNo, float blend, int loop, int force, float blendSpeed, int movesEyes);
-    void ClearMotion(int set, float blendSpeed);      // 0x80097CCC
+    void ClearMotion(int set, float blend);           // 0x80097CCC
     const Motion* GetMotion(int motionNo) const;      // 0x80097D40, 0 if the motion is not loaded
     // These two are inlined, the names are descriptive.
     float GetMotionLength(int motionNo) const {

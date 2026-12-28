@@ -163,11 +163,11 @@ public:
     static int GetRandomGold(const CharaTask* player);                     // 0x80444EFC: money in a treasure box
     unsigned int GetTreasureBoxItemPatternFlag() const;  // 0x8044909C: flags for db::TreasureBoxParam::CalcPatternIndex
     void UseDoping(const db::Item* item, int no);  // 0x804490E0, name descriptive: uses a doping item on member no
-    // 0x804491F4: calculates two rewards from a level. rate multiplies both, base is added to the first. The names
-    // are descriptive.
-    static void CalcReward(int& first, int& second, int level, int starNum, int base, float rate);
+    // 0x804491F4: calculates the experience and its bonus from a level. rate multiplies both, base is added to the
+    // first. The names are descriptive.
+    static void CalcReward(int& baseExp, int& bonusExp, int level, int starNum, int base, float rate);
     // 0x80449448, name descriptive: changes them by the difference between the level of a member and another level.
-    static void AdjustReward(int& first, int& second, int playerLevel, int level);
+    static void AdjustReward(int& baseExp, int& bonusExp, int playerLevel, int level);
     // 0x80449A18: adds the rewards to mExpParam
     void AddExp(CharaTask* attacker, int level, int starNum, int base, float rate);
     void GiveExp(const CharaTask* attacker, int level);  // 0x80449ABC, name descriptive: gives them to the players

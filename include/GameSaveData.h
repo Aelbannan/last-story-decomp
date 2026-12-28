@@ -45,7 +45,7 @@ struct GameSceneSaveData {
         unsigned int mFlags;  // +0x04
     };
 
-    GameSceneSaveData() : mSceneNo(0), mEventNum(0) {
+    GameSceneSaveData() : mChapterNo(0), mEventNum(0) {
         memset(mGlobalFlag, 0, sizeof(mGlobalFlag));
         memset(mLocalFlag, 0, sizeof(mLocalFlag));
     }
@@ -56,7 +56,7 @@ struct GameSceneSaveData {
     const CharaLoadInfo* FindCharaLoadInfo(int type, int id) const;  // 0x803BA0CC, name descriptive: 0 if there is none
     void InitNewGame(int type);  // 0x803BA120, name descriptive: type 2: only keeps what a new game takes over
 
-    int mSceneNo;                           // +0x0000
+    int mChapterNo;                         // +0x0000
     int mGlobalFlag[GLOBAL_FLAG_NUM];       // +0x0004
     int mLocalFlag[LOCAL_FLAG_NUM];         // +0x4004
     unsigned short mEvents[EVENT_MAX];      // +0x4404, numbers of the pages that were run

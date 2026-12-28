@@ -447,6 +447,7 @@ void EnemyJill::TurnToTarget(float rate) {
     // The game computes this and does not use it. That it is in degrees follows from the constant order.
     float step = atn::RadToDeg(atn::NormalizeAngle(angle - mRotation.y));
     mRotation.y = angle;
+    // BUG: the result is not stored, so the angle is not normalized.
     atn::NormalizeAngle(mRotation.y);
 }
 

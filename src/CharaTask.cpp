@@ -616,13 +616,13 @@ void CharaTask::ParseModelFile() {
             atn::static_string<256, char> model(csv.GetNextCell());
             int keep = atoi(csv.GetNextCell());
             if (Inventory::instance_ != 0 && keep == 0) {
-                int flag = 0;
+                int hidden = 0;
                 if (Inventory::instance_ != 0 && IsMainChara()) {
                     const CharaStatus& status = Inventory::instance_->GetPlayerStatusInfo(
                         db::GetPlayerTypeFromCharaId(mCharaId));
-                    flag = (status.mHiddenArmor & (1 << kind)) == (1 << kind);
+                    hidden = (status.mHiddenArmor & (1 << kind)) == (1 << kind);
                 }
-                EquipProtector(kind, Inventory::instance_->GetEquipProtector(kind, mCharaId), flag);
+                EquipProtector(kind, Inventory::instance_->GetEquipProtector(kind, mCharaId), hidden);
             } else {
                 Protector* parts = new (MEMORY_TAG_0, "", "", 0) Protector(kind, -1, 0, this, 0, 0, 0, 1, 1);
                 std::string name(model.c_str());
@@ -3024,7 +3024,7 @@ static inline bool IsFriendSteered(const CharaTask* chara) {
     return IsHoldBackFriendInGame(chara) && GameTask::instance_->IsGatheringEnabled();
 }
 
-static inline bool IsSwordType(const CharaTask* chara) {
+static inline bool IsSwordOrArcher(const CharaTask* chara) {
     return chara->GetParam()->mJobType == CharaParam::JOB_TYPE_SWORD ||
            chara->GetParam()->mJobType == CharaParam::JOB_TYPE_ARCHER;
 }
@@ -3943,6 +3943,7 @@ void CharaTask::CalcMatrixStackCallback(atn::Matrix3x4* matrix, const atn::NodeC
                 angle = -(float)M_PI / 4.0f;
             }
             matrix->ClearTranslation();
+            // BUG: angle, which is rotation.x with limits, is not used.
             matrix->RotateZ(0.5f * rotation.x);
             matrix->SetTranslation(translation);
         }
@@ -6533,9 +6534,9 @@ void CharaTask::ResetStrategyAi(int strategyType, atn::Vector3 position, float u
         if (idKind == 0 && number / 10000 == 8) {
             return;
         }
-        const StrategyAi* numbers = GameTask::instance_->GetStrategyAi();
-        if (numbers != 0) {
-            SetAITable(mAiType, numbers->mAiNumbers[kind]);
+        const StrategyAi* strategyAi = GameTask::instance_->GetStrategyAi();
+        if (strategyAi != 0) {
+            SetAITable(mAiType, strategyAi->mAiNumbers[kind]);
         }
     }
 }
@@ -8825,6 +8826,7 @@ bool CharaTask::SitDownAtEdge(const atn::Vector3& position, const atn::Vector3& 
             (entry.mFlags & atn::ColliResult::HIT_SEAT) == atn::ColliResult::HIT_SEAT) {
             atn::ColliResult sideEntry;
             atn::Vector3 side = forward.Cross(atn::Vector3(0.0f, 1.0f, 0.0f)) * 3.0f;
+            // BUG: sideEntry was meant, here and below.
             entry.mFlags = 0;
             if (gColliList->FindSegmentHit(&sideEntry, start + side, end + side, atn::ColliList::QUERY_NO_CHARA, 0,
                                            0) &&
@@ -9804,8 +9806,8 @@ int CharaTask::GetIdNameType() const {
 }
 
 // 0x80179AD0
-void CharaTask::SetModelAttributes(unsigned int attributes, int visible) {
-    if (visible) {
+void CharaTask::SetModelAttributes(unsigned int attributes, int clear) {
+    if (clear) {
         mModel.mAttributes &= ~attributes;
         if (mMainArms != 0) {
             mMainArms->mModel.mAttributes &= ~attributes;
@@ -9932,7 +9934,7 @@ bool CharaTask::CanSlash() const {
     if (gManager2 == 0 && !mStatus.IsLearnedSkill(db::SKILL_GROWTH_SLASH, 0)) {
         return false;
     }
-    return HasSwordArms() && IsSwordType(this);
+    return HasSwordArms() && IsSwordOrArcher(this);
 }
 
 // 0x8017A160
@@ -9959,7 +9961,7 @@ void CharaTask::SetParam(CharaParam* param) {
 }
 
 // 0x8017A33C
-void CharaTask::SetCarriedChara(CharaTask* chara, int carry) {
+void CharaTask::SetCarriedChara(CharaTask* chara, int release) {
     if (chara != 0) {
         mModel.SetMotion(3, 0x1F3, 1.0f, 1, 0, 0.1f, 1);
         chara->mAttachMatrix = mModel.GetNodeMatrix("spine");
@@ -9967,7 +9969,7 @@ void CharaTask::SetCarriedChara(CharaTask* chara, int carry) {
         chara->mCarried = 1;
     } else if (mCarriedChara != 0) {
         mModel.ClearMotion(3, 0.0f);
-        if (carry) {
+        if (release) {
             mCarriedChara->mAttachMatrix = 0;
             mCarriedChara->mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
             mCarriedChara->mCarried = 0;
@@ -10072,7 +10074,8 @@ bool CharaTask::UsesAttractAi() const {
                     }
                     const db::Skill* skill =
                         mStatus.mSkillPacks[0].mSkillIds[0] > 0 ? db::GetSkill(mStatus.mSkillPacks[0].mSkillIds[0]) : 0;
-                    if (skill != 0 && IsMagicCircle(skill) && (skill->mFlags & 0x20) == 0x20) {
+                    if (skill != 0 && IsMagicCircle(skill) &&
+                        (skill->mFlags & db::Skill::FLAG_POWERFUL) == db::Skill::FLAG_POWERFUL) {
                         change = false;
                     }
                 }
@@ -10301,7 +10304,7 @@ void CharaTask::GetMeteorShootPositions(atn::Vector3* positions, const atn::Vect
 }
 
 // 0x8017C4C4
-atn::Vector3 CharaTask::GetMeteorCameraTargetOffset(float rotationY) const {
+atn::Vector3 CharaTask::GetMeteorCameraTargetPosition(float rotationY) const {
     atn::Vector3 target = mPosition + atn::Vector3(0.0f, GetCollisionHeight() * 0.6f, 0.0f);
     atn::Matrix3x4 matrix = atn::RotMatrix('y', rotationY);
     return target;

@@ -230,7 +230,7 @@ int Inventory::AddItem(int id, int num, int force, int useWeaponRate, int* succe
         if (id == ITEM_OUTSIDER_PARTICLE) {
             GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_OUTSIDER_PARTICLE);
         }
-        if ((db::IsWeaponItemId(id) || db::IsArmorItemId(id)) && GameTask::instance_->GetSceneNo() >= 108000) {
+        if ((db::IsWeaponItemId(id) || db::IsArmorItemId(id)) && GameTask::instance_->GetChapterNo() >= 108000) {
             GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_EQUIPMENT);
         }
         if (item->mMenuCategory == db::Item::CATEGORY_GROWTH &&
@@ -238,7 +238,7 @@ int Inventory::AddItem(int id, int num, int force, int useWeaponRate, int* succe
             GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_AGILITY);
         }
         if (db::IsWeaponItemId(id) && db::GetWeaponByItemId(id)->mIsCursed != 0 &&
-            GameTask::instance_->GetSceneNo() >= 108000) {
+            GameTask::instance_->GetChapterNo() >= 108000) {
             GameTask::instance_->SetGlobalFlagOnce(TUTORIAL_CURSED_WEAPON);
         }
         if (db::IsArmorItemId(id)) {
@@ -548,15 +548,15 @@ int Inventory::GetRandomGold(const CharaTask* player) {
     }
     if (player != 0) {
         level = player->mStatus.mNakedParam.mLv;
-    } else if (GameTask::instance_ != 0 && GameTask::instance_->mChapter != 0) {
-        level = GameTask::instance_->mChapter->mAddLevel;
+    } else if (GameTask::instance_ != 0 && GameTask::instance_->mChapterTable != 0) {
+        level = GameTask::instance_->mChapterTable->mAddLevel;
     } else if (instance_ != 0 && instance_->mUseMap != 0 && instance_->mMapType == MapTask::MAP_TYPE_DUNGEON) {
         const db::ChapterTable* table = db::GetChapterTable(MapTask::MAP_TYPE_DUNGEON, instance_->mMapNo);
         level = table != 0 ? table->mAddLevel : 0;
     }
     float rate = 1.0f;
     if (GameTask::instance_ != 0) {
-        chapter = MIN(MAX(GameTask::instance_->GetSceneNo(), 0), 600000);
+        chapter = MIN(MAX(GameTask::instance_->GetChapterNo(), 0), 600000);
     } else if (instance_->mUseMap != 0 && instance_->mMapType == MapTask::MAP_TYPE_DUNGEON) {
         const db::ChapterTable* table = db::GetChapterTable(MapTask::MAP_TYPE_DUNGEON, instance_->mMapNo);
         if (table != 0) {
@@ -872,7 +872,7 @@ int Inventory::GetRandomDropItemList(CandidateList& list, int id, int num, int f
                     list.pop_back();
                 }
             }
-            if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_BETTER_TREASURE) > 0) {
+            if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_CHEAP_TREASURE) > 0) {
                 // Only the cheaper half.
                 std::sort(list.begin(), list.end(), CompareWeapon());
                 unsigned int removeNum = list.size() / 2;
@@ -898,7 +898,7 @@ int Inventory::GetRandomDropItemList(CandidateList& list, int id, int num, int f
                     list.pop_back();
                 }
             }
-            if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_BETTER_TREASURE) > 0) {
+            if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_CHEAP_TREASURE) > 0) {
                 std::sort(list.begin(), list.end(), CompareArmor());
                 unsigned int removeNum = list.size() / 2;
                 for (unsigned int i = 0; i < removeNum; i++) {
@@ -1126,7 +1126,7 @@ void Inventory::UseDoping(const db::Item* item, int no) {
     }
 }
 
-void Inventory::CalcReward(int& first, int& second, int level, int starNum, int base, float rate) {
+void Inventory::CalcReward(int& baseExp, int& bonusExp, int level, int starNum, int base, float rate) {
     if (GameTask::instance_ != 0 && !GameTask::instance_->IsRevisitedDungeon()) {
         level -= GameTask::instance_->GetDungeonLevel(false);
         level = MAX(1, level);
@@ -1137,45 +1137,45 @@ void Inventory::CalcReward(int& first, int& second, int level, int starNum, int 
             rate = MAX(1.1f, rate + (gameLevel - level));
         }
     }
-    first = 60.0f * (float)pow((float)MIN(69, MAX(1, level - 1)), 1.8f) / 10.0f;
-    first += base;
-    second = 0.25f * (first * starNum);
-    first *= rate;
-    second *= rate;
-    first = MIN(first, REWARD_MAX);
-    second = MIN(second, REWARD_MAX);
+    baseExp = 60.0f * (float)pow((float)MIN(69, MAX(1, level - 1)), 1.8f) / 10.0f;
+    baseExp += base;
+    bonusExp = 0.25f * (baseExp * starNum);
+    baseExp *= rate;
+    bonusExp *= rate;
+    baseExp = MIN(baseExp, REWARD_MAX);
+    bonusExp = MIN(bonusExp, REWARD_MAX);
 }
 
-void Inventory::AdjustReward(int& first, int& second, int playerLevel, int level) {
+void Inventory::AdjustReward(int& baseExp, int& bonusExp, int playerLevel, int level) {
     if (Config::instance_->mPlayer.mLevelCorrection == 0) {
         return;
     }
     if (playerLevel <= level) {
         if (Config::instance_->mCurrentLevel == Config::LEVEL_VERY_HARD) {
-            first *= MAX(1.0f, MIN(3.0f, 0.1f * (level - playerLevel)));
-            second *= MAX(1.0f, MIN(3.0f, 0.1f * (level - playerLevel)));
+            baseExp *= MAX(1.0f, MIN(3.0f, 0.1f * (level - playerLevel)));
+            bonusExp *= MAX(1.0f, MIN(3.0f, 0.1f * (level - playerLevel)));
         } else {
-            first *= MAX(0.1f, MIN(100.0f, 0.75f * (level - playerLevel) + 1.0f));
-            second *= MAX(0.1f, MIN(100.0f, 0.75f * (level - playerLevel) + 1.0f));
+            baseExp *= MAX(0.1f, MIN(100.0f, 0.75f * (level - playerLevel) + 1.0f));
+            bonusExp *= MAX(0.1f, MIN(100.0f, 0.75f * (level - playerLevel) + 1.0f));
         }
     } else {
         int isReduced = GameTask::instance_ != 0 ? GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_FIXED_EXP) == 0 : 1;
         if (isReduced || playerLevel - level > 10) {
-            first *= MAX(0.05f, MIN(100.0f, 0.18f * (level - playerLevel) + 1.0f));
-            second *= MAX(0.05f, MIN(100.0f, 0.18f * (level - playerLevel) + 1.0f));
+            baseExp *= MAX(0.05f, MIN(100.0f, 0.18f * (level - playerLevel) + 1.0f));
+            bonusExp *= MAX(0.05f, MIN(100.0f, 0.18f * (level - playerLevel) + 1.0f));
         }
     }
-    first = MAX(1, MIN(first, REWARD_MAX));
-    second = MAX(0, MIN(second, REWARD_MAX - first));
+    baseExp = MAX(1, MIN(baseExp, REWARD_MAX));
+    bonusExp = MAX(0, MIN(bonusExp, REWARD_MAX - baseExp));
 }
 
 void Inventory::AddExp(CharaTask* attacker, int level, int starNum, int base, float rate) {
     if (gManager2 == 0) {
-        int first = 0;
-        int second = 0;
-        CalcReward(first, second, level, starNum, base, rate);
-        mExpParam.mBase += first;
-        mExpParam.mBonus += second;
+        int baseExp = 0;
+        int bonusExp = 0;
+        CalcReward(baseExp, bonusExp, level, starNum, base, rate);
+        mExpParam.mBase += baseExp;
+        mExpParam.mBonus += bonusExp;
         if (Config::instance_->GetPlayerConfig().mAddExpImmediately != 0) {
             GiveExp(attacker, level);
         }

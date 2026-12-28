@@ -1847,19 +1847,19 @@ void Model::SetMotion(int set, int motionNo, float blend, int loop, int force, f
     }
 }
 
-void Model::ClearMotion(int set, float blendSpeed) {
+void Model::ClearMotion(int set, float blend) {
     mMotionSets[set].mPrevMotion = mMotionSets[set].mMotion;
     mMotionSets[set].mPrevFrame = mMotionSets[set].mFrame;
     mMotionSets[set].mPrevBlend = mMotionSets[set].mBlend;
     if (set == 3) {
         mMotionSets[set].mMotion = 0;
-        mMotionSets[set].mBlend = MIN(blendSpeed, mMotionSets[set].mPrevBlend);
+        mMotionSets[set].mBlend = MIN(blend, mMotionSets[set].mPrevBlend);
     } else {
         mMotionSets[set].mMotionNo = -1;
         mMotionSets[set].mMotion = 0;
         if (set >= 3) {
             mMotionSets[set].mFrame = 0.0f;
-            mMotionSets[set].mBlend = blendSpeed;
+            mMotionSets[set].mBlend = blend;
             mMotionSets[set].mLoop = false;
         }
     }

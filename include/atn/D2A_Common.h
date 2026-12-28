@@ -35,7 +35,7 @@ enum PartType {
 class D2A_Common;
 class D2A_Data;
 
-typedef void (*D2ADrawCallback)(D2A_Common* common, Color* color, Color* optColor);
+typedef void (*D2ADrawCallback)(D2A_Common* common, Color* color, Color* shadowColor);
 
 // Compiled formula that changes one value of a part, null if there is none. The names are descriptive.
 struct D2AFormula {

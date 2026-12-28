@@ -567,6 +567,7 @@ void Em303KrakenFoot::UpdateCarryTarget() {
     CharaTask* target = mCaughtChara;
     if (target == 0 || !target->IsLiving() || target->GetCtrlMode() != CONTROL_MODE_PROGRAM ||
         target->GetCtrlModeSub() != CTRL_SUB_CAUGHT) {
+        // BUG: target can be 0 here.
         if (target->IsPlayer() && !target->IsDead()) {
             atn::Vector3 diff = mKraken->GetPosition() - mPosition;
             diff.y = 0.0f;

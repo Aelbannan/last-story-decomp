@@ -254,7 +254,8 @@ void SkillEffectManager::DiffuseCircles(const db::SkillBase* skill, CharaTask* o
                     const db::Skill* nextSkill =
                         effectSkill->mEffect.mLinkSkillId > 0 ? db::GetSkill(effectSkill->mEffect.mLinkSkillId) : 0;
                     if (nextSkill != 0) {
-                        if ((skill->mFlags & 0x20) != 0x20 && nextSkill->mWeakSkillId > 0) {
+                        if ((skill->mFlags & db::Skill::FLAG_POWERFUL) != db::Skill::FLAG_POWERFUL &&
+                            nextSkill->mWeakSkillId > 0) {
                             nextSkill = db::GetSkill(nextSkill->mWeakSkillId);
                         }
                         if (IsHealMagic(nextSkill) || IsSupportMagic(nextSkill)) {

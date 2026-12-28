@@ -121,7 +121,7 @@ public:
     Counter mReceivedNum;  // +0x40
 };
 
-// Message of a button page: category and number in MP::PlayMessageTable, -1 for none.
+// One of the ten messages of a page of the message list: category and number in MP::PlayMessageTable, -1 for none.
 struct MessageSlot {
     short mCategory;  // +0x00
     short mIndex;     // +0x02

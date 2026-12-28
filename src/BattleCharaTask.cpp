@@ -76,7 +76,8 @@ BattleCharaTask::BattleCharaTask(atn::Task* parent, int type, int charaId)
         for (int i = 0; i < 4; i++) {
             EquipArms(mParam->mArmsCategories[i], mParam->mArmsNumbers[i], i);
         }
-        if (charaId == db::CHARA_ID_KANAN && GameTask::instance_ != 0 && GameTask::instance_->GetSceneNo() == 405000) {
+        if (charaId == db::CHARA_ID_KANAN && GameTask::instance_ != 0 &&
+            GameTask::instance_->GetChapterNo() == 405000) {
             mHasCrossbow = 1;
             EquipArms(1, db::GetLevelCrossbowIdByLevel(4, 1), -1);
         }
@@ -2393,18 +2394,18 @@ void BattleCharaTask::AddDefeatExp() {
         int level = mStatus.CalcLevel(0);
         int starNum = mStatus.mBaseParam.mStarNum;
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-        int first = 0;
-        int second = 0;
-        int num = 4;
-        Inventory::CalcReward(first, second, level, starNum, 0, 1.0f);
+        int baseExp = 0;
+        int bonusExp = 0;
+        int gameLevel = 4;
+        Inventory::CalcReward(baseExp, bonusExp, level, starNum, 0, 1.0f);
         if (GameTask::instance_ != 0) {
-            num = GameTask::instance_->GetAdditionalLevel();
+            gameLevel = GameTask::instance_->GetAdditionalLevel();
         }
-        if (level > num && Config::instance_->mCurrentLevel == Config::LEVEL_VERY_HARD) {
-            num = level;
+        if (level > gameLevel && Config::instance_->mCurrentLevel == Config::LEVEL_VERY_HARD) {
+            gameLevel = level;
         }
-        Inventory::AdjustReward(first, second, player->GetStatus()->mNakedParam.mLv, num);
-        first += second;
+        Inventory::AdjustReward(baseExp, bonusExp, player->GetStatus()->mNakedParam.mLv, gameLevel);
+        baseExp += bonusExp;
         int color = 0;
         float rate = 1.0f;
         atn::Vector3 position = mColliCapsule.GetStart() + atn::Vector3(0.0f, 2.0f * mCollisionRadius, 0.0f);
@@ -2422,7 +2423,7 @@ void BattleCharaTask::AddDefeatExp() {
         }
         if (gPopupTask != 0) {
             wchar_t text[64];
-            swprintf(text, 32, L"%d", first);
+            swprintf(text, 32, L"%d", baseExp);
             gPopupTask->AddPopup(PopupTask::TYPE_EXP, text, position, color, 0, 1, false, 0, 0, PopupTask::SIZE_NORMAL,
                                  -1, -1);
         }

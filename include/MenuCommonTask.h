@@ -106,9 +106,9 @@ public:
 
     // Color of the marked texts, called by ColorMarkedText while a layout is drawn.
     // 0x804A660C, name descriptive
-    void ColorTaskText(atn::Task* task, atn::D2A_Common* part, atn::Color* color, atn::Color* optColor);
+    void ColorTaskText(atn::Task* task, atn::D2A_Common* part, atn::Color* color, atn::Color* shadowColor);
     // 0x804A71F0, name descriptive
-    void ColorInstanceText(atn::Task* task, atn::D2A_Common* part, atn::Color* color, atn::Color* optColor);
+    void ColorInstanceText(atn::Task* task, atn::D2A_Common* part, atn::Color* color, atn::Color* shadowColor);
 
     void DrawItemName(int itemId);  // 0x804A7DD4, name descriptive: draws the name of an item with the text around it
 
@@ -152,7 +152,8 @@ void PlayLayout(MenuCommonTask::Layout* task, float timer, int unused, float ste
 void StartLayout(atn::D2A_Task* task, float timer, int unused, float step, int loop);  // 0x804A3AF0, name descriptive
 // 0x804A3B60, name descriptive
 void StartInstanceLayout(MenuCommonTask::Layout* task, float timer, int unused, float step, int loop);
-void ColorMarkedText(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor);  // 0x804A3BD4, name descriptive
+// 0x804A3BD4, name descriptive
+void ColorMarkedText(atn::D2A_Common* part, atn::Color* color, atn::Color* shadowColor);
 
 // Move a cursor with the cross and the stick; the sound is played when it moves. The third argument of the first and
 // the fifth of the second are not used.

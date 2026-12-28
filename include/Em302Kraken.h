@@ -84,7 +84,7 @@ public:
     }
     // slot 49 0x802D9D5C
     virtual void GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& shootDirection) const;
-    virtual atn::Vector3 GetMeteorCameraTargetOffset(float rotationY) const;  // slot 50 0x802DA01C
+    virtual atn::Vector3 GetMeteorCameraTargetPosition(float rotationY) const;  // slot 50 0x802DA01C
     virtual float GetMeteorCameraAddScale() const { return 1.0f; }  // slot 51 0x802DDC34
     virtual atn::Vector3 GetKagenuiTargetPosition(const CharaTask* attacker) const;  // slot 52 0x802DA0C8
     virtual float GetKagenuiCameraAddScale() const { return 0.7f; }  // slot 53 0x802DDC2C

@@ -120,7 +120,7 @@ public:
     virtual bool GetWallSlashTarget(atn::Vector3& target) const;  // slot 42 0x80352EC8
     // slot 43 0x80352F88
     virtual boost::function<void(), std::allocator<void> > GetSpecialWallSlashFunc(CharaTask* chara);
-    virtual atn::Vector3 GetMeteorCameraTargetOffset(float rotationY) const;  // slot 50 0x80354194
+    virtual atn::Vector3 GetMeteorCameraTargetPosition(float rotationY) const;  // slot 50 0x80354194
     virtual float GetMeteorCameraAddScale() const;        // slot 51 0x80354390
     virtual atn::Vector3 GetKagenuiTargetPosition(const CharaTask* attacker) const;  // slot 52 0x80354270
     virtual float GetKagenuiCameraAddScale() const;       // slot 53 0x80354388

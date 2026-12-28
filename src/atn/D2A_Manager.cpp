@@ -239,6 +239,7 @@ Texture* D2A_Manager::GetWindowTexture(int resource, int part) {
 }
 
 void D2A_Manager::DrawIcon(int iconId, const D2ARect* rect, float alpha) {
+    // BUG: iconId is used before its range is tested.
     int layoutIdx = sInlineIcons[iconId].mLayoutIdx;
     if (layoutIdx == 8 && Pad::GetInstance()->IsClassicController(Pad::PORT_0)) {
         layoutIdx = 9;

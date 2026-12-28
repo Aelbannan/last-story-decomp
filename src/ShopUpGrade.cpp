@@ -1030,7 +1030,7 @@ void ShopUpGrade::MakeList() {
 
     atn::static_vector<int, 8> members;
     members.push_back(0);
-    const db::MemberTable* party = db::GetMember(GameTask::instance_->GetSceneNo());
+    const db::MemberTable* party = db::GetMember(GameTask::instance_->GetChapterNo());
     if (party != 0) {
         for (int i = 1; i < Inventory::PARTY_MAX; i++) {
             if (party->mCampMembers[i]) {

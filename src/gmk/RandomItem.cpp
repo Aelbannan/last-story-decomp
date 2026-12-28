@@ -336,7 +336,8 @@ void RandomItem::UpdateItem() {
                     param.mComboNum = mTakenNum;
                     gPopupTask->PushPopup(param);
                 }
-                const RandomItemTable* table = GetRandomItemTable(GameTask::instance_->GetSceneNo(), mArea->mTableType);
+                const RandomItemTable* table = GetRandomItemTable(GameTask::instance_->GetChapterNo(),
+                                                                  mArea->mTableType);
                 char name[16];
                 memset(name, 0, sizeof(name));
                 int treasure;
@@ -465,7 +466,7 @@ int RandomItem::ChoosePoint() {
     if (mArea == 0 || PlayerManager::instance_ == 0 || GameTask::instance_ == 0) {
         return 0;
     }
-    const RandomItemTable* table = GetRandomItemTable(GameTask::instance_->GetSceneNo(), mArea->mTableType);
+    const RandomItemTable* table = GetRandomItemTable(GameTask::instance_->GetChapterNo(), mArea->mTableType);
     if (table == 0) {
         return 0;
     }

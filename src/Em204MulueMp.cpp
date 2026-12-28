@@ -926,6 +926,7 @@ void Em204MulueMp::StartSpin(int arg) {
     atn::EffectManager::instance_->mDirector.mFadeNear = 0;
     atn::EffectManager::instance_->mDirector.mFadeFar = 0;
     mCapsuleActive = 0;
+    // UpdateSpin goes to mHomePosition and not to this point.
     mGoalPosition = mSpinPoint[rand() % mSpinPoint.size()]->mPosition;
     mUnk15F4 = 0;
     mUnk15F0 = arg;

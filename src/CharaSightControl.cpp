@@ -266,6 +266,7 @@ int CharaSightControl::TurnNode(atn::Matrix3x4* matrix, const atn::NodeChunk& no
         if (strcmp(node.mName, "eye_L") == 0) {
             atn::Matrix3x4 m(*matrix);
             m.RotateX(mEyeRotations[0].x);
+            // BUG: this tests the type of the head and not mEyeType, here and for the other eye.
             if (mType == TYPE_ROTATION) {
                 m.RotateZ(mEyeRotations[0].z);
             }

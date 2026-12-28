@@ -178,5 +178,5 @@ int IsAreaMagic(const db::SkillBase* skill) {
 }
 
 int IsForcedHealMagic(const db::SkillBase* skill) {
-    return IsHealMagic(skill) && skill != 0 && (skill->mFlags & 0x20) == 0x20;
+    return IsHealMagic(skill) && skill != 0 && (skill->mFlags & db::Skill::FLAG_POWERFUL) == db::Skill::FLAG_POWERFUL;
 }

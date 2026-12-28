@@ -252,7 +252,7 @@ void WindyItem::Execute() {
                 param.mComboNum = mCatchNum;
                 gPopupTask->PushPopup(param);
             }
-            const WindyItemTable* table = GetWindyItemTable(GameTask::instance_->GetSceneNo());
+            const WindyItemTable* table = GetWindyItemTable(GameTask::instance_->GetChapterNo());
             char name[16];
             memset(name, 0, sizeof(name));
             int treasure;

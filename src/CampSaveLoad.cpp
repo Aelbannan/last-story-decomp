@@ -394,7 +394,7 @@ inline const wchar_t* CampSaveLoad::GetStoryLog(const GameSaveDataHeader& header
         isValid = !header.IsBroken();
     }
     if (isValid) {
-        return FindStoryLog(header.mStoryLogNo, header.mSceneNo);
+        return FindStoryLog(header.mStoryLogNo, header.mChapterNo);
     }
     return 0;
 }
@@ -723,7 +723,7 @@ void CampSaveLoad::DrawSlotInfo() {
                 db::GetMapIdTableFromId(header.mMapInfo.mType, header.mMapInfo.mId, header.mMapInfo.mSubId);
             if (map != 0) {
                 mSaveInfoBar->GetVars().SetVariableString("mapName", map->mName);
-                mSaveInfoBar->SetVInt("act", header.mSceneNo / 100000, 0);
+                mSaveInfoBar->SetVInt("act", header.mChapterNo / 100000, 0);
                 atn::d2a::VarString* text = mSaveInfoBar->GetVars().GetVariableString("string0017_01(1)");
                 if (text != 0) {
                     float width = atn::Font::instance_->GetFontSizeUnicode(16.0f, text->GetValue(0, 0).c_str(), true, 4,

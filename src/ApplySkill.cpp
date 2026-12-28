@@ -700,7 +700,8 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
     }
 
     if (skill->mType == db::Skill::TYPE_RECOVER) {
-        if (skill->mEffect.mLifeOrLevelNum != 0 && (skill->mFlags & 0x20) == 0x20) {
+        if (skill->mEffect.mLifeOrLevelNum != 0 &&
+            (skill->mFlags & db::Skill::FLAG_POWERFUL) == db::Skill::FLAG_POWERFUL) {
             target->mLife = MIN(target->mLife + skill->mEffect.mLifeOrLevelNum, target->mBaseParam.mMaxLife);
         }
         int amount = skill->mEffect.mMagicDamage;

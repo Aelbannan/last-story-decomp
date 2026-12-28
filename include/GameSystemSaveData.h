@@ -15,7 +15,7 @@ struct GameSystemSaveData {
     void fn_803CE448();    // 0x803CE448, empty; called after Save and after the data is loaded
     int IsBroken();        // 0x803CE44C, name descriptive: 1 if a value is not valid
 
-    int mSceneNo;                // +0x00, GameTask +0x10D0, valid from 0 to 999999
+    int mChapterNo;              // +0x00, GameTask +0x10D0, valid from 0 to 999999
     int mUnk04;                  // +0x04, always 0, valid from 0 to 999
     short mSaveSlot;             // +0x08, Config::mSaveSlot, valid from 0 to 16
     unsigned short mFlags;       // +0x0A, bit 0 is set with Config +0x1140

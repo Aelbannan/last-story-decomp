@@ -232,6 +232,7 @@ int ControlBackStep::Execute() {
     atn::Model* model = mOwner->GetModel();
     int result = 0;
     mTimer -= atn::RenderConfig::Order()->GetFrameStep();
+    // BUG: mTimer starts at 15 and not at 20, so the way begins with a jump.
     float t = 0.0f > mTimer / 20.0f ? 0.0f : mTimer / 20.0f;
     mOwner->SetPosition(atn::Lerp(mGoalPosition, mStartPosition, t));
     if (mTimer <= 0.0f) {
