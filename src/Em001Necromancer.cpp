@@ -629,6 +629,7 @@ void Em001Necromancer::CallReinforce() {
             count++;
         }
     }
+    // BUG: count is the number of absent characters, not the size of the list; those behind it are left out.
     for (int i = 0; i < count; i++) {
         CharaTask* chara = mReinforceChara[i];
         if (chara != 0 &&

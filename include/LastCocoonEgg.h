@@ -44,11 +44,11 @@ private:
     // State of a player, sizeof 0x18.
     struct PlayerState {
         CharaTask* mChara;  // +0x00
-        float mCount;       // +0x04: result of 0x80101340
-        int mFrame;         // +0x08: frames with a count
+        float mBulletCount;  // +0x04: bullets that stick in it, from CountHitBullets
+        int mFrame;         // +0x08: frames with bullets
         int mHitCount;      // +0x0C: hits on the egg
-        int mPrevFlag;      // +0x10: was condition 17 set in the last frame
-        int mFlagId;        // +0x14: local flag that is set when condition 17 starts
+        int mWasPsycho;     // +0x10: was COND_PSYCHO set in the last frame
+        int mFlagId;        // +0x14: local flag that is set when COND_PSYCHO starts
     };
 
     // HP on their way from a player to the egg. Constructor 0x804533A8, sizeof 0x5C.
@@ -80,7 +80,7 @@ private:
     atn::Vector3 GetCenter() const;
 
     // The names are descriptive. Functions of an action are called while mActionMode has that number.
-    void UpdateSecondModel();                   // 0x80454D4C, name descriptive: updates the second model
+    void UpdateIvyModel();                      // 0x80454D4C, name descriptive: updates mIvyModel
     void UpdateMove();                          // 0x80454F08, name descriptive: moves the model
     void UpdateLightColor();                    // 0x8045531C, name descriptive: color of the light
     void UpdateDrain();                         // 0x80455638, name descriptive: takes HP from the players
@@ -130,7 +130,7 @@ private:
     atn::EfpFile mBs039aEfp;        // +0x1928: ef_bs039a.efp
     atn::EfpFile mBs039dEfp;        // +0x1934: ef_bs039d.efp
     atn::EfpFile mBs039eEfp;        // +0x1940: ef_bs039e.efp
-    int mExplosionCount;            // +0x194C: 2, number of times that ACTION_MODE_EXPLOSION was started
+    int mExplosionCount;            // +0x194C: 2, explosions since the last ACTION_MODE_SHOOT_ALL
     atn::EfpFile mBs040aEfp;        // +0x1950: ef_bs040a.efp
     atn::EfpFile mBs040cEfp;        // +0x195C: ef_bs040c.efp
     atn::Vector3 mExplodePosition;  // +0x1968: position of the explosion

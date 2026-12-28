@@ -424,7 +424,7 @@ void Em312DarkServant::UpdateActionMode() {
     }
 }
 
-// The servant is visible while the leader has bit 0x10 of +0x12A4 or it uses the attack of action mode 11.
+// The servant is visible while the leader attracts the hate or from frame 36 of its attack on all.
 void Em312DarkServant::UpdateVisible() {
     int visible = 0;
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
@@ -578,7 +578,7 @@ void Em312DarkServant::UpdateAction() {
                 const AttackMotion& motion = mAttackMotions[mActionMode - 9];
                 atn::Vector3 direction;
                 if (mAIData.mTarget != 0) {
-                    // The game drops this difference and goes on with the unset vector (0x8030FAEC).
+                    // BUG: the difference is dropped, the vector stays unset (0x8030FAEC).
                     mAIData.mTarget->GetPosition() - mPosition;
                     if (!(atn::Abs(direction.GetSquareLength()) < FLT_EPSILON)) {
                         direction.Normalize();

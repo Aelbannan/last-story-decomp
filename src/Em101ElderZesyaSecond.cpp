@@ -203,11 +203,11 @@ void Em101ElderZesyaSecond::Execute() {
                     NotifyDefeat();
                 }
                 break;
-            case ACTION_MODE_CHARGE:
-                UpdateCharge();
+            case ACTION_MODE_CHANT:
+                UpdateChant();
                 break;
-            case ACTION_MODE_EXPLOSION:
-                UpdateExplosion();
+            case ACTION_MODE_THUNDER:
+                UpdateThunder();
                 break;
             case ACTION_MODE_WARP:
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -259,7 +259,7 @@ void Em101ElderZesyaSecond::Execute() {
                         if (manager->HasEffect(db::GetSkill(mSkillIds[1]), this)) {
                             index = 0;
                         }
-                        StartSkillCharge(index);
+                        StartSkillChant(index);
                     }
                 }
                 break;
@@ -397,7 +397,7 @@ void Em101ElderZesyaSecond::UpdateMove() {
     MoveWithTurn(power, direction, mMoveSpeed * speed, 1);
 }
 
-void Em101ElderZesyaSecond::UpdateCharge() {
+void Em101ElderZesyaSecond::UpdateChant() {
     bool isEnd = false;
     mSkill = db::GetSkill(mSkillIds[mSkillIndex]);
     mChantTime = mSkill->mCastTime;
@@ -419,7 +419,7 @@ void Em101ElderZesyaSecond::UpdateCharge() {
         mProgramAction.mTarget = mTarget->GetPosition();
         if (mSkillIndex == 0) {
             ResetAction();
-            mActionMode = ACTION_MODE_EXPLOSION;
+            mActionMode = ACTION_MODE_THUNDER;
             SetControlMode(CONTROL_MODE_ACTION);
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
@@ -440,7 +440,7 @@ void Em101ElderZesyaSecond::UpdateCharge() {
     }
 }
 
-void Em101ElderZesyaSecond::UpdateExplosion() {
+void Em101ElderZesyaSecond::UpdateThunder() {
     mSkill = db::GetSkill(mSkillIds[mSkillIndex]);
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         atn::EffectManager::instance_->GroupClear(this, 1000, 1);
@@ -450,29 +450,29 @@ void Em101ElderZesyaSecond::UpdateExplosion() {
         SetControlMode(CONTROL_MODE_ACTION);
         SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlMagicEnd(this));
     } else if (fabsf(mModel.GetMotionFrame(0) - 12.0f) < FLT_EPSILON) {
-        mExplodePosition = mTarget->GetPosition();
-        atn::Vector3 start = mExplodePosition + atn::Vector3(0.0f, 1.0f, 0.0f);
-        atn::Vector3 end = mExplodePosition + atn::Vector3(0.0f, -100.0f, 0.0f);
+        mThunderPosition = mTarget->GetPosition();
+        atn::Vector3 start = mThunderPosition + atn::Vector3(0.0f, 1.0f, 0.0f);
+        atn::Vector3 end = mThunderPosition + atn::Vector3(0.0f, -100.0f, 0.0f);
         atn::ColliResult entry;
         if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
-            mExplodePosition = entry.mPosition;
+            mThunderPosition = entry.mPosition;
         }
-        mExplodePosition += atn::Vector3(0.0f, 0.0f, 1.0f);
+        mThunderPosition += atn::Vector3(0.0f, 0.0f, 1.0f);
         atn::eff::nbEffGroup(this, 1000);
-        atn::EffectManager::instance_->PlayEfp(mBs066eEfp, mExplodePosition, mRotation, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(mBs066eEfp, mThunderPosition, mRotation, 1.0f);
         atn::SE::Play("SE_SP016_001_2", 1.0f, 0, -1);
     } else if (fabsf(mModel.GetMotionFrame(0) - 62.0f) < FLT_EPSILON) {
         wchar_t text[256];
                     memset(text, 0, sizeof(text));
         atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_ZESYA_EL2_THUNDER), mIdTable->mName);
         BattleTask::instance_->AddLogMessage(text);
-        BattleTask::instance_->Explode(this, mSkill, mHitId, mExplodePosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+        BattleTask::instance_->Explode(this, mSkill, mHitId, mThunderPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
     }
 }
 
-void Em101ElderZesyaSecond::StartSkillCharge(int index) {
+void Em101ElderZesyaSecond::StartSkillChant(int index) {
     ResetAction();
-    mActionMode = ACTION_MODE_CHARGE;
+    mActionMode = ACTION_MODE_CHANT;
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_CHANT;
     mSkillIndex = index;

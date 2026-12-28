@@ -73,7 +73,7 @@ public:
 
     // Methods, by address. The names are descriptive.
     void ReadParameter(const char* text, unsigned int size);  // 0x802AC8E8, name descriptive: reads the text file
-    // 0x802AE954, name descriptive: triggers the gimmicks of kind 1 that the enemy touches
+    // 0x802AE954, name descriptive: triggers the fragile objects that the enemy touches
     void BreakTouchedGimmicks();
     // 0x802B0430, name descriptive: 1: too far for the attack, -1: a wall is too near, 0: right
     int CheckAttackDistance(int mode, float* distance);
@@ -131,7 +131,7 @@ public:
     bool mBreakGimmicks;               // +0x1A40, breaks the gimmicks that it touches, always true
     int mCollisionOnOff;               // +0x1A44, debug label "CollisionOnOff"
     atn::Vector3 mWallSlashPosition;   // +0x1A48, 0x802ADDA8: place of the player at the start of the wall slash
-    atn::EfpFile mAction12Efp;         // +0x1A54, constructed at 0x802AC44C
+    atn::EfpFile mBodyPressEfp;        // +0x1A54, constructed at 0x802AC44C
     atn::EfpFile mSk008dEfp;           // +0x1A60, constructed at 0x802AC454
     atn::EffFile mSk002bEff;           // +0x1A6C, constructed at 0x802AC45C
     atn::EfpFile mUc011Efp;            // +0x1A78, constructed at 0x802AC464

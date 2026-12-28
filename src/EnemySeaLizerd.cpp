@@ -92,7 +92,7 @@ void EnemySeaLizerd::Execute() {
         return;
     }
     switch (mActionMode) {
-    case ACTION_MODE_JUMP_BEHIND:
+    case ACTION_MODE_JUMP_OUT:
         ControlAppear();
         Update();
         UpdateStatus();
@@ -111,11 +111,11 @@ void EnemySeaLizerd::Execute() {
                 if (mThrowTimer >= mThrowWaitTime) {
                     StartThrow();
                 } else if (mDamageCount >= mSwimDamageCount && mInWater) {
-                    StartJumpBehind();
+                    StartJumpOut();
                 }
             }
         }
-        if (mActionMode < ACTION_MODE_JUMP_BEHIND) {
+        if (mActionMode < ACTION_MODE_JUMP_OUT) {
             if (mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_FALL_DEAD) {
                 mDamageCount = mSwimDamageCount;
                 mActionWaitTimer = 60;
@@ -186,8 +186,8 @@ void EnemySeaLizerd::UpdateThrow() {
     }
 }
 
-void EnemySeaLizerd::StartJumpBehind() {
-    mActionMode = ACTION_MODE_JUMP_BEHIND;
+void EnemySeaLizerd::StartJumpOut() {
+    mActionMode = ACTION_MODE_JUMP_OUT;
     mThrown = 0;
     mModel.SetMotion(0, 319, 0.0f, 0, 1, 0.2f, 1);
     mModel.SetActiveSetNum(1);
@@ -217,7 +217,7 @@ void EnemySeaLizerd::StartJumpBehind() {
 }
 
 void EnemySeaLizerd::UpdateMotionCallback() {
-    if (mActionMode == ACTION_MODE_JUMP_BEHIND) {
+    if (mActionMode == ACTION_MODE_JUMP_OUT) {
         float rate = mModel.GetMotionFrame(0) / mModel.GetMotionEndFrame(0);
         atn::Vector3& translation = mModel.GetMotionBuffers()[mReferenceNodeNo].mTranslation;
         mPosition = translation + atn::Lerp(mJumpStart, mJumpEnd, rate);
@@ -226,7 +226,7 @@ void EnemySeaLizerd::UpdateMotionCallback() {
 }
 
 void EnemySeaLizerd::Damaged(AttackInfo& info, int unused) {
-    if (mActionMode != ACTION_MODE_JUMP_BEHIND) {
+    if (mActionMode != ACTION_MODE_JUMP_OUT) {
         ApplyDamage(info);
         DamagedSub(info);
     }
@@ -240,13 +240,13 @@ void EnemySeaLizerd::DamagedSub(AttackInfo& info) {
     if (mInWater) {
         mDamageCount++;
     }
-    if (mActionMode >= ACTION_MODE_JUMP_BEHIND && mCtrlMode != CONTROL_MODE_AI) {
+    if (mActionMode >= ACTION_MODE_JUMP_OUT && mCtrlMode != CONTROL_MODE_AI) {
         mActionMode = ACTION_MODE_NORMAL;
     }
 }
 
 bool EnemySeaLizerd::IsEnableKyoro() const {
-    if (mActionMode >= ACTION_MODE_JUMP_BEHIND) {
+    if (mActionMode >= ACTION_MODE_JUMP_OUT) {
         return false;
     }
     return EnemyTask::IsEnableKyoro();

@@ -58,7 +58,7 @@ public:
     void UpdateMoveBetween();  // 0x80319384, name descriptive: modes 7 and 12: moves from mMoveStart to mMoveEnd
     void UpdateCharge();  // 0x80319578, name descriptive: ACTION_MODE_CHARGE
     void UpdateLaser();  // 0x8031958C, name descriptive: mode 9: the laser
-    void UpdateTurnAround();  // 0x803199A4, name descriptive: mode 10: turns around the target
+    void UpdateTurnAround();  // 0x803199A4, name descriptive: mode 10: turns around the target; never runs
     void StartDefaultMode();  // 0x80319C10, name descriptive: back to mode 0
     void StartLaser();   // 0x80319C90, name descriptive: starts mode 9
     void StartDeath();   // 0x8031A484, name descriptive: mode 2, after the death
@@ -73,7 +73,7 @@ public:
     void SetLaserWait();
     int GetTurnSide(CharaTask* chara);
     atn::Vector3 GetMovePosition(CharaTask* chara);
-    // The player who fights alone, otherwise the owner of the sphere.
+    // The leader while he attracts the hate, otherwise the owner of the sphere.
     PlayerTask* GetOwnerPlayer() const {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         return player->GetAttractHate() ? player : mTargetPlayer;

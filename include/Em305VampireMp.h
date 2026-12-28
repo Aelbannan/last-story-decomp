@@ -42,7 +42,7 @@ public:
     const db::Skill* mTackleSkills[3];   // +0x1608, "tackle_skill" line (0x802ED2E0)
     const db::Skill* mRollingSkills[3];  // +0x1614, "rolling_skill" line (0x802ED324)
     const db::Skill* mShineSkills[3];    // +0x1620, "shine_skill" line (0x802ED368)
-    int mSlowTimer;                      // +0x162C, timer, the enemy is slower while it runs (0x802ED560)
+    int mSlowTimer;                      // +0x162C, the enemy is slower while it runs (0x802ED560); nothing sets it
 };
 
 #endif  // EM305VAMPIREMP_H

@@ -595,6 +595,7 @@ void Em303KrakenFoot::UpdateCarryTarget() {
         atn::Vector3 back = atn::RotMatrix('y', M_PI) * diff.GetNormalize();
         float limit = cos(10.0f * (float)M_PI / 180.0f);
         if (direction.Dot(back) < limit) {
+            // BUG: acos is never negative, so it always turns the same way.
             if (atn::NormalizeAngle(acos(direction.Dot(back))) < 0.0f) {
                 mRotation.y += 10.0f * (float)M_PI / 180.0f;
             } else {
@@ -609,6 +610,7 @@ void Em303KrakenFoot::StartSwing() {
     StartMotion(322, 0.0f, 0, 1);
     atn::Vector3 diff(mTarget->GetPosition().x - mPosition.x, 0.0f, mTarget->GetPosition().z - mPosition.z);
     float angle = atn::GetRotationFromDirection(diff).y;
+    // BUG: the motion has just been started, so this always returns.
     if (mModel.GetMotionFrame(0) < 10.0f) {
         return;
     }
@@ -620,6 +622,7 @@ void Em303KrakenFoot::StartPound() {
     StartMotion(333, 0.0f, 0, 1);
     atn::Vector3 diff(mTarget->GetPosition().x - mPosition.x, 0.0f, mTarget->GetPosition().z - mPosition.z);
     float angle = atn::GetRotationFromDirection(diff).y;
+    // BUG: the motion has just been started, so this always returns.
     if (mModel.GetMotionFrame(0) < 10.0f) {
         return;
     }
@@ -631,6 +634,7 @@ void Em303KrakenFoot::StartStick() {
     StartMotion(325, 0.0f, 0, 1);
     atn::Vector3 diff(mTarget->GetPosition().x - mPosition.x, 0.0f, mTarget->GetPosition().z - mPosition.z);
     float angle = atn::GetRotationFromDirection(diff).y;
+    // BUG: the motion has just been started, so this always returns.
     if (mModel.GetMotionFrame(0) < 10.0f) {
         return;
     }

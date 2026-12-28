@@ -40,8 +40,8 @@ public:
         ACTION_MODE_THUNDER_CHARGE = 13, ACTION_MODE_THUNDER = 14, ACTION_MODE_THRUST_DAMAGE = 15
     };
 
-    // A foot whose HP are absorbed (0x802DAA38), sizeof 0x1C. The type name is descriptive. Nothing in this file adds
-    // an element.
+    // A character whose HP are absorbed (0x802DAA38), sizeof 0x1C. The type name is descriptive. Nothing in this file
+    // adds an element.
     struct AbsorbChara {
         CharaTask* mChara;            // +0x00
         atn::Vector3 mPosition;       // +0x04, moves from mStartPosition to mAbsorbHeadPosition
@@ -134,7 +134,7 @@ public:
     int mAttackCount;                        // +0x14D0, number of times action 8 was started
     int mSinceAttackTimer;                   // +0x14D4, frames since the last attack
     int mUnk14D8;                            // +0x14D8, 0x802D74F0, 10; only set by the constructor
-    int mCallKind;                           // +0x14DC, what action 10 does, see 0x802DCA34
+    int mCallKind;                           // +0x14DC, condition that action 10 gives, type of GivePlayersCondition
     atn::EfpFile mBs033aEfp;                 // +0x14E0, ef_bs033a
     atn::EfpFile mBs033cEfp;                 // +0x14EC, ef_bs033c
     int mShadesSkillId;                      // +0x14F8

@@ -54,6 +54,7 @@ inline void Em303KrakenFootMp::StartSwing() {
     StartMotion(322, 0.0f, 0, 1);
     atn::Vector3 diff(mTarget->GetPosition().x - mPosition.x, 0.0f, mTarget->GetPosition().z - mPosition.z);
     float angle = atn::GetRotationFromDirection(diff).y;
+    // BUG: the motion has just been started, so this always returns.
     if (mModel.GetMotionFrame(0) < 10.0f) {
         return;
     }
@@ -65,6 +66,7 @@ inline void Em303KrakenFootMp::StartPound() {
     StartMotion(333, 0.0f, 0, 1);
     atn::Vector3 diff(mTarget->GetPosition().x - mPosition.x, 0.0f, mTarget->GetPosition().z - mPosition.z);
     float angle = atn::GetRotationFromDirection(diff).y;
+    // BUG: the motion has just been started, so this always returns.
     if (mModel.GetMotionFrame(0) < 10.0f) {
         return;
     }

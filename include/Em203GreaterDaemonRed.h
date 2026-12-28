@@ -33,7 +33,7 @@ public:
         ACTION_MODE_FLY = 6, ACTION_MODE_FLY_2 = 7, ACTION_MODE_FLARE = 8, ACTION_MODE_LASER = 9,
         ACTION_MODE_THUNDERBOLT = 10, ACTION_MODE_TACKLE = 11, ACTION_MODE_GROUND_WAIT = 12, ACTION_MODE_TAKE_OFF = 13,
         ACTION_MODE_CLAW = 14, ACTION_MODE_GROUND_TURN = 15, ACTION_MODE_BREATH = 16, ACTION_MODE_STUN = 17,
-        ACTION_MODE_GROUND_DAMAGE = 19, ACTION_MODE_AIR_DAMAGE = 20, ACTION_MODE_THUNDERBOLT_TURN = 21,
+        ACTION_MODE_SILENCED = 19, ACTION_MODE_AIR_DAMAGE = 20, ACTION_MODE_THUNDERBOLT_TURN = 21,
         ACTION_MODE_DEATH_END = 22, ACTION_MODE_SPECIAL_ATTACKED = 23
     };
 
@@ -96,8 +96,8 @@ public:
     void UpdateBreath();                   // 0x80298E98, name descriptive: mode 16: breath
     void UpdateTakeOff();                  // 0x80299134, name descriptive: mode 13: takes off
     void UpdateStun();                    // 0x802992F8, name descriptive: mode 17
-    void UpdateGroundDamage();             // 0x802995D4, name descriptive: mode 19: damage on the ground
-    void UpdateAirDamage();                // 0x802997B8, name descriptive: mode 20: damage in the air
+    void UpdateSilenced();                 // 0x802995D4, name descriptive: mode 19: was silenced
+    void UpdateAirDamage();                // 0x802997B8, name descriptive: mode 20: was hit by a skill with tension
     void UpdateThunderboltTurn();          // 0x80299A7C, name descriptive: mode 21: turn before the thunderbolts
     void UpdateSpecialAttacked();          // 0x8029A0A8, name descriptive: mode 23: special attack of a player
     void StartFly(int type);               // 0x8029A674, name descriptive: starts mode 6 or 7
@@ -127,9 +127,10 @@ public:
     int mActionState;                // +0x14B4, step of the action
     int mActionTimer;                // +0x14B8, frames of the step
     int mUnk14BC;                    // +0x14BC, 0x80293798, only set by the constructor
-    int mSkillListNo;                // +0x14C0, 0 or 1, argument of 0x8029A674
+    int mSkillListNo;                // +0x14C0, 0 or 1, argument of StartFly
     int mNextAirAction;              // +0x14C4, next action in the air, 0 to 6
-    int mLvDown;                     // +0x14C8, 1 after the level went down, index of the skills
+    int mLvDown;                     // +0x14C8, 1 after the level went down; index of the skills:
+                                     // 0 with wings, 1 without
     int mLevelOfsBefore;             // +0x14CC, names in this block are the labels of the file read by Query
     int mLevelOfsAfter;              // +0x14D0
     const db::Skill* mLaserID[2];         // +0x14D4

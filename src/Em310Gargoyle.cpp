@@ -229,7 +229,7 @@ void Em310Gargoyle::Draw() {
     }
     if (mDebugDisp) {
         for (int i = 0; i < 3; i++) {
-            char text[8];  // too short by one character in the game (stack slots 0x08 and 0x10 of 0x8030AF10)
+            char text[8];  // room for one digit only (stack slots 0x08 and 0x10 of 0x8030AF10)
             sprintf(text, "flag::%d", GameTask::Order()->GetLocalFlag(201 + i));
             atn::DrawHelper::GetInstance()->DrawFont(200.0f, 100.0f + i * 10, 10000.0f, 10.0f, 10.0f, text,
                                                      atn::Color(0.0f, 0.5f, 0.0f, 1.0f).ToArgb(), 1, 1, 0.0f, 0);
@@ -486,7 +486,7 @@ void Em310Gargoyle::UpdateFlyRound() {
                     count++;
                 }
             }
-            // The game converts 45 degrees with the function for radians.
+            // BUG: 45 degrees are converted with the function for radians.
             if (GameTask::Order()->GetLocalFlag(mBattleParam.mRiderCountFlag) == 1) {
                 if (mRiders[1] != 0 && mRiders[2] != 0) {
                     atn::Matrix3x4 leftMatrix(matrix);

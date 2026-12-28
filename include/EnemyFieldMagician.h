@@ -42,7 +42,7 @@ private:
     void SetFieldColli(bool field, bool weak);
     void PlayFieldEfp(int index);
     void StopFieldSound();
-    void StartLocalFlag(int flag);
+    void SetLocalFlagOnce(int flag);
 
     atn::ColliObject mFieldColli[2];   // +0x14B0, shapes of the whole and of the weak field; flag 1: in use
     atn::EfpFile mFieldEfps[4];        // +0x15C0, the field: start, weak, break, whole again;

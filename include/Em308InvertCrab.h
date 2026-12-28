@@ -99,7 +99,7 @@ public:
     atn::Vector3 mAppearSpeed;            // +0x1540, 0x802F332C, speed of StartAppear
     unsigned char mUnk154C[0x4];          // +0x154C, never used
     const db::Skill* mBuildUpSkill;       // +0x1550, "BuildUpSkillId"
-    int mDamagedCount;                    // +0x1554, 0x802F15BC, damage taken since it last fled
+    int mDamagedCount;                    // +0x1554, 0x802F15BC, hits since it last fled
     int mEscapeCount;                     // +0x1558, "EscapeCount"
     float mEscapeSpeed;                   // +0x155C, "EscapeSpeed"
     const gs::WarpPoint* mEscapePoint;  // +0x1560, 0x802F6A78, point that it flees to

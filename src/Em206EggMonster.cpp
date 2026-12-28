@@ -31,7 +31,7 @@
 #include "db/Skill.h"
 #include "gs/EventScript.h"
 
-// Argument of 0x805B40F8, an order for one team. The names are descriptive.
+// Argument of TeamAIManager::ExecSetInfoCommand, an order for one team. The names are descriptive.
 struct TeamOrder : gs::Command {
     int mSide;      // +0x08, compared with TeamAI::mSide
     int mTeamId;    // +0x0C
@@ -52,7 +52,7 @@ static const EnemyGroup sEnemyGroups[3] = {
     {103, {107, 108, 109}},
 };
 
-static atn::Vector3 sWebScale(1.2f, 1.2f, 1.2f);
+static atn::Vector3 sSwordScale(1.2f, 1.2f, 1.2f);
 
 // Which side of the line from a to b is a point on. Inlined; the name is descriptive.
 static inline float GetSide(const atn::Vector2& a, const atn::Vector2& b, const atn::Vector2& point) {
@@ -83,9 +83,9 @@ inline void Em206EggMonster::StartWeakPoint() {
 }
 
 Em206EggMonster::Em206EggMonster(atn::Task* parent, int charaId)
-    : EnemyTask(parent, charaId), mWebActive(0), mWebStuck(0), mWebTimer(0), mWebTarget(0), mTarget(0), mPrevTarget(0),
-      mUnk158C(0), mActionTimer(0), mPhase(0), mEnemyGroupIndex(0), mCameraTurnTime(-1), mQueryStep(0), mFastGlow(0),
-      mWeakPointHitCount(0), mGlowTimer(0), mIsPoweredUp(0), mDebugDisp(0) {
+    : EnemyTask(parent, charaId), mSwordActive(0), mSwordStuck(0), mSwordTimer(0), mSwordTarget(0), mTarget(0),
+      mPrevTarget(0), mUnk158C(0), mActionTimer(0), mPhase(0), mEnemyGroupIndex(0), mCameraTurnTime(-1), mQueryStep(0),
+      mFastGlow(0), mWeakPointHitCount(0), mGlowTimer(0), mIsPoweredUp(0), mDebugDisp(0) {
     mBoss = 1;
     mStatus.mBaseParam.SetParamFlag(CharaParamBase::FLAG_NO_GUARD_MOTION);
     atn::Color ambient(0.0f, 0.0f, 0.0f, 1.0f);
@@ -196,7 +196,7 @@ void Em206EggMonster::Execute() {
             isAttack = true;
             break;
         case ACTION_MODE_THROW:
-            ControlWeb();
+            UpdateThrow();
             break;
         case ACTION_MODE_JUMP:
             UpdateJump();
@@ -285,7 +285,7 @@ void Em206EggMonster::Execute() {
     Update();
     UpdateMaterialColor();
     UpdateParts();
-    UpdateThrownObject();
+    UpdateSword();
     if (IsBetweenLines() && mPhase != 2) {
         mUnk16BC = 0;
         atn::EffectManager::instance_->GroupClear(this, 200, 0);
@@ -774,34 +774,35 @@ void Em206EggMonster::UpdateSwing() {
     }
 }
 
-void Em206EggMonster::ControlWeb() {
+void Em206EggMonster::UpdateThrow() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         EndAction();
     } else if (90.0f <= mModel.GetMotionFrame(0) && mModel.GetMotionFrame(0) <= 95.0f) {
-        mWebTargetPosition = mThrowTarget->GetColliCapsule()->GetShape().mStart;
+        mSwordTargetPosition = mThrowTarget->GetColliCapsule()->GetShape().mStart;
     } else if (mModel.GetMotionFrame(0) >= 102.1f && mModel.GetMotionFrame(0) <= 103.0f) {
-        mWebActive = 1;
-        StartWeb(mThrowTarget, mWebTargetPosition);
+        mSwordActive = 1;
+        ThrowSword(mThrowTarget, mSwordTargetPosition);
     }
 }
 
-void Em206EggMonster::StartWeb(CharaTask* target, atn::Vector3 position) {
+void Em206EggMonster::ThrowSword(CharaTask* target, atn::Vector3 position) {
     atn::EffectManager::instance_->GroupClear(this, 101, 1);
-    mWebStuck = 0;
-    mWebTimer = 150;
+    mSwordStuck = 0;
+    mSwordTimer = 150;
     atn::Vector3 start = mModel.GetNodeMatrix("righthand")->GetTranslation();
-    mWebTarget = target;
-    mWebMove = position - start;
-    mWebMove *= 0.15f;
-    mWebMatrix.SetIdentity();
-    mWebMatrix.Rotate(atn::GetRotationFromDirection(mWebMove));
-    mWebMatrix.Scale(sWebScale);
-    mWebMatrix.SetTranslation(start);
+    mSwordTarget = target;
+    mSwordMove = position - start;
+    mSwordMove *= 0.15f;
+    mSwordMatrix.SetIdentity();
+    mSwordMatrix.Rotate(atn::GetRotationFromDirection(mSwordMove));
+    mSwordMatrix.Scale(sSwordScale);
+    mSwordMatrix.SetTranslation(start);
     atn::eff::nbEffGroup(this, 101);
-    atn::EffectManager::GetInstance()->PlayEx(&mBs046b01Eff, -1, 5, &mWebMatrix, 0, 0, 1.0f, 0, 0, -1, 1);
+    atn::EffectManager::GetInstance()->PlayEx(&mBs046b01Eff, -1, 5, &mSwordMatrix, 0, 0, 1.0f, 0, 0, -1, 1);
 }
 
 void Em206EggMonster::ControlEndNearTarget() {
+    // BUG: the length of a normalized vector is 1, so this always applies.
     if ((mTarget->mPosition - mPosition).GetNormalize().GetLength() < 70.0f ||
         mTarget == PlayerManager::instance_->GetCharaTop()) {
         mActionMode = ACTION_MODE_NORMAL;
@@ -1117,17 +1118,17 @@ bool Em206EggMonster::IsBetweenLines() {
     return false;
 }
 
-void Em206EggMonster::UpdateThrownObject() {
-    if (mWebActive == 0) {
+void Em206EggMonster::UpdateSword() {
+    if (mSwordActive == 0) {
         return;
     }
-    mWebTimer--;
-    if (mWebTimer < 0) {
-        atn::Vector3 position = mWebMatrix.GetTranslation();
-        if (mWebTarget != 0) {
-            position = mWebTarget->GetPosition();
+    mSwordTimer--;
+    if (mSwordTimer < 0) {
+        atn::Vector3 position = mSwordMatrix.GetTranslation();
+        if (mSwordTarget != 0) {
+            position = mSwordTarget->GetPosition();
             atn::Vector3 front(0.0f, 0.0f, 1.0f);
-            front.Transform(atn::RotMatrix('y', mWebTarget->GetRotation().y));
+            front.Transform(atn::RotMatrix('y', mSwordTarget->GetRotation().y));
             position += front;
         }
         const db::Skill* skill = mIsPoweredUp != 0
@@ -1137,31 +1138,31 @@ void Em206EggMonster::UpdateThrownObject() {
                                        1.0f);
         atn::SE::Play("SE_EM206_035", 1.0f, 0, -1);
         GameTask::instance_->SetShake(10, 1.5f, 1.5f);
-        mWebActive = 0;
+        mSwordActive = 0;
         atn::EffectManager::instance_->GroupClear(this, 101, 1);
-        mWebStuck = 0;
-    } else if (mWebStuck != 0) {
-        if (mWebTarget != 0) {
-            mWebMatrix.SetIdentity();
-            mWebMatrix.RotateY(M_PI);
-            mWebMatrix.Scale(sWebScale);
-            mWebMatrix.SetTranslation(atn::Vector3(3.0f, 0.0f, 0.0f));
-            atn::Matrix3x4 matrix = *mWebTarget->GetModel()->GetNodeMatrix("spine");
-            mWebMatrix.PreMultiply(matrix);
+        mSwordStuck = 0;
+    } else if (mSwordStuck != 0) {
+        if (mSwordTarget != 0) {
+            mSwordMatrix.SetIdentity();
+            mSwordMatrix.RotateY(M_PI);
+            mSwordMatrix.Scale(sSwordScale);
+            mSwordMatrix.SetTranslation(atn::Vector3(3.0f, 0.0f, 0.0f));
+            atn::Matrix3x4 matrix = *mSwordTarget->GetModel()->GetNodeMatrix("spine");
+            mSwordMatrix.PreMultiply(matrix);
         } else {
-            atn::Vector3 rotation = atn::GetRotationFromDirection(mWebMove);
-            mWebMatrix.SetIdentity();
-            mWebMatrix.Scale(sWebScale);
-            mWebMatrix.SetTranslation(atn::Vector3(3.0f, 0.0f, 0.0f));
+            atn::Vector3 rotation = atn::GetRotationFromDirection(mSwordMove);
+            mSwordMatrix.SetIdentity();
+            mSwordMatrix.Scale(sSwordScale);
+            mSwordMatrix.SetTranslation(atn::Vector3(3.0f, 0.0f, 0.0f));
             atn::Matrix3x4 matrix;
             matrix.SetIdentity();
             matrix.Rotate(rotation);
-            matrix.SetTranslation(mWebHitPosition);
-            mWebMatrix.PreMultiply(matrix);
+            matrix.SetTranslation(mSwordHitPosition);
+            mSwordMatrix.PreMultiply(matrix);
         }
     } else {
-        atn::Vector3 start = mWebMatrix.GetTranslation();
-        atn::Vector3 end = start + mWebMove;
+        atn::Vector3 start = mSwordMatrix.GetTranslation();
+        atn::Vector3 end = start + mSwordMove;
         atn::ColliResult entry;
         if (gColliList->FindSegmentHit(&entry, start, end, atn::ColliAttribute::FLAG_PASS_SHOT | 2, &mColliCapsule,
                                        0)) {
@@ -1171,35 +1172,35 @@ void Em206EggMonster::UpdateThrownObject() {
                 chara = static_cast<CharaTask*>(entry.mOwner->GetOwner());
             }
             if (chara == this) {
-                mWebMatrix.SetTranslation(end);
+                mSwordMatrix.SetTranslation(end);
             } else if (chara != 0) {
-                atn::Vector3 direction = mWebMove;
+                atn::Vector3 direction = mSwordMove;
                 direction.Normalize();
                 direction *= 2.0f;
-                mWebStuck = 1;
-                mWebTimer = 60;
-                mWebTarget = static_cast<CharaTask*>(entry.mOwner->GetOwner());
+                mSwordStuck = 1;
+                mSwordTimer = 60;
+                mSwordTarget = static_cast<CharaTask*>(entry.mOwner->GetOwner());
                 atn::SE::Play("SE_SP015_001", entry.mPosition, 1.0f, 0, -1);
                 if (chara->GetCtrlMode() != CONTROL_MODE_LOCK) {
                     const db::Skill* skill = mIsPoweredUp != 0
                                              ? db::GetSkill(db::SKILL_ID_COCOON_SWORD_STRONG)
                                              : db::GetSkill(db::SKILL_ID_COCOON_SWORD);
-                    BattleTask::instance_->ApplyBulletHit(this, mWebTarget, 0, skill, 10000,
-                                                          mWebMatrix.GetTranslation(), mWebMove, 0.0f, 30);
-                    if (!mWebTarget->GetStatus()->CheckCondition(CharaStatus::COND_DEAD)) {
-                        mWebTarget->StartDamageReaction(direction, 0x33);
+                    BattleTask::instance_->ApplyBulletHit(this, mSwordTarget, 0, skill, 10000,
+                                                          mSwordMatrix.GetTranslation(), mSwordMove, 0.0f, 30);
+                    if (!mSwordTarget->GetStatus()->CheckCondition(CharaStatus::COND_DEAD)) {
+                        mSwordTarget->StartDamageReaction(direction, 0x33);
                     }
                 }
             } else {
-                mWebStuck = 1;
-                mWebTimer = 10;
-                mWebTarget = 0;
-                mWebHitPosition = entry.mPosition;
-                atn::Vector3 rotation = atn::GetRotationFromDirection(-mWebMove);
+                mSwordStuck = 1;
+                mSwordTimer = 10;
+                mSwordTarget = 0;
+                mSwordHitPosition = entry.mPosition;
+                atn::Vector3 rotation = atn::GetRotationFromDirection(-mSwordMove);
                 BattleTask::instance_->PlayHitEfp(entry.mPosition, rotation, 1, 2);
             }
         } else {
-            mWebMatrix.SetTranslation(end);
+            mSwordMatrix.SetTranslation(end);
         }
     }
 }

@@ -128,12 +128,12 @@ public:
     int mActionState;                       // +0x14D8, 0x802754BC
     int mActionTimer;                       // +0x14DC, 0x80272828
     int mThreadWait;                        // +0x14E0, 0x8027282C: frames until it uses the threads again
-    int mTackleCount;                       // +0x14E4, 0x80272830
+    int mAttackCount;                       // +0x14E4, 0x80272830: normal attacks and tackles
     int mAfterTurnAction;                   // +0x14E8, 0x80272834
     int mTurnProgress;                      // +0x14EC, 0x80272838
     float mTurnStartRotation;               // +0x14F0, 0x8027283C
     float mTurnEndRotation;                 // +0x14F4, 0x80272840
-    int mIsReinforceMove;                   // +0x14F8, 0x80272844: on the way to mReinforceCenter, faster
+    int mIsFastMove;                        // +0x14F8, 0x80272844: on the way to a point, 2.5 times as fast
     int mReinforceTimer;                    // +0x14FC, 0x80272848
     int mLegHitTimer;                       // +0x1500, 0x8027284C
     float mAttackDist;                      // +0x1504, "AttackDist"

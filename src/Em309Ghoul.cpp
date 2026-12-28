@@ -34,7 +34,7 @@
 Em309Ghoul::Em309Ghoul(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mTarget(0), mActionState(0), mActionTimer(0), mMoveState(0), mDamageSum(0.0f),
       mUnk151C(0), mStayTimer(0), mDeadEfpWait(0), mEffectGroup(1000), mExplosionRowsActive(false),
-      mExplosionRowsTimer(0), mUnk15C4(false), mRollHitCount(0), mUnk15EC(0), mAttackTimer(1), mRollGoal(0),
+      mExplosionRowsTimer(0), mUnk15C4(false), mRollHitCount(0), mUnk15EC(0), mAttackCount(1), mRollGoal(0),
       mBaseIndex(1), mNoMove(false), mUnk1669(false), mHideDebugCircle(false), mDebugDisp(0), mBaseRadius(80.0f),
       mWaitTime(15), mStayTime(30), mChargeTime(60), mShakeRot(30.0f), mShakeLength(300.0f), mAllDirCharaNum(3),
       mUnk16B4(30.0f), mAttackLenge(40.0f), mDamageRollingSpeed(10.0f), mDamageRollingRot(20.0f),
@@ -187,7 +187,7 @@ void Em309Ghoul::Execute() {
                     mModel.ClearMotion(2, 0.0f);
                     mActionMode = ACTION_MODE_NORMAL;
                     SetControlMode(CONTROL_MODE_ACTION);
-                    mAttackTimer++;
+                    mAttackCount++;
                 }
                 if (mModel.GetMotionFrame(0) >= 35.0f && mModel.GetMotionFrame(0) <= 38.0f) {
                     CalcBaseMatrix();
@@ -208,7 +208,7 @@ void Em309Ghoul::Execute() {
                     mModel.ClearMotion(2, 0.0f);
                     mActionMode = ACTION_MODE_NORMAL;
                     SetControlMode(CONTROL_MODE_ACTION);
-                    mAttackTimer++;
+                    mAttackCount++;
                 }
                 if (mModel.GetMotionFrame(0) >= 35.0f && mModel.GetMotionFrame(0) <= 38.0f) {
                     CalcBaseMatrix();
@@ -251,7 +251,7 @@ void Em309Ghoul::Execute() {
                     mModel.ClearMotion(2, 0.0f);
                     mActionMode = ACTION_MODE_NORMAL;
                     SetControlMode(CONTROL_MODE_ACTION);
-                    mAttackTimer++;
+                    mAttackCount++;
                 }
                 break;
             default:
@@ -319,7 +319,7 @@ void Em309Ghoul::Execute() {
             mModel.ClearMotion(2, 0.0f);
             mActionMode = ACTION_MODE_NORMAL;
             SetControlMode(CONTROL_MODE_ACTION);
-            mAttackTimer++;
+            mAttackCount++;
         }
         if (!mHideDebugCircle) {
             atn::DrawHelper::instance_->DrawCircle(mCenterPosition.x, mCenterPosition.y, mCenterPosition.z, 1000.0f,
@@ -648,7 +648,7 @@ void Em309Ghoul::SelectAction() {
         }
     } else if (pointDistance < 10.0f) {
         mMoveState = 2;
-    } else if (mAttackTimer > mAttackTime) {
+    } else if (mAttackCount > mAttackTime) {
         mMoveState = 1;
     }
 
@@ -698,7 +698,7 @@ void Em309Ghoul::SelectAction() {
         if (mActionTimer > mWaitTime && pointDistance < 20.0f) {
             if (targetDistance < 0.7f * db::GetSkill(db::SKILL_ID_GHOUL_ATTACK)->mEffect.mRadius) {
                 attack = 1;
-            } else if (atn::Fabs(targetAngle)) {
+            } else if (atn::Fabs(targetAngle)) {  // BUG: the limit of the angle is missing.
                 attack = 3;
             }
         }
@@ -1024,7 +1024,7 @@ void Em309Ghoul::UpdateShake() {
             mModel.ClearMotion(2, 0.0f);
             mActionMode = ACTION_MODE_NORMAL;
             SetControlMode(CONTROL_MODE_ACTION);
-            mAttackTimer++;
+            mAttackCount++;
         }
         if (mActionTimer == 40) {
             mExplosionRowsActive = true;
@@ -1074,7 +1074,7 @@ void Em309Ghoul::UpdateAttackLong() {
             mModel.ClearMotion(2, 0.0f);
             mActionMode = ACTION_MODE_NORMAL;
             SetControlMode(CONTROL_MODE_ACTION);
-            mAttackTimer++;
+            mAttackCount++;
         } else {
             BattleTask* battle = BattleTask::instance_;
             battle->Explode(this, db::GetSkill(db::SKILL_ID_GHOUL_SHOCK_WAVE), battle->GetHitId(),
@@ -1094,7 +1094,7 @@ void Em309Ghoul::UpdateJumpAttack() {
         mModel.ClearMotion(2, 0.0f);
         mActionMode = ACTION_MODE_NORMAL;
         SetControlMode(CONTROL_MODE_ACTION);
-        mAttackTimer++;
+        mAttackCount++;
     }
     if (mModel.GetMotionFrame(0) >= 32.0f && mModel.GetMotionFrame(0) <= 45.0f) {
         atn::Vector3 hand = mModel.GetNodeMatrix("righthand")->GetTranslation();
@@ -1428,7 +1428,7 @@ void Em309Ghoul::UpdateFit() {
             } else {
                 StartAttackRolling();
             }
-            mAttackTimer = 1;
+            mAttackCount = 1;
         }
         if (mModel.GetMotionFrame(0) >= 19.0f && mModel.GetMotionFrame(0) < 20.0f) {
             atn::EffectManager::instance_->GroupClear(this, 0x131, 1);

@@ -45,7 +45,7 @@ public:
     };
     // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
     enum {
-        ACTION_MODE_LASER = 6, ACTION_MODE_SHOCK_WAVE = 7, ACTION_MODE_HOMING_SWORD = 8, ACTION_MODE_SINGLE_ATTACK = 9,
+        ACTION_MODE_LASER = 6, ACTION_MODE_SHOCK_WAVE = 7, ACTION_MODE_HOMING = 8, ACTION_MODE_SINGLE_ATTACK = 9,
         ACTION_MODE_DOUBLE_ATTACK = 10, ACTION_MODE_TACKLE = 11, ACTION_MODE_STICK_ATTACK = 12,
         ACTION_MODE_PAIR_MOTION = 13, ACTION_MODE_FALL = 14, ACTION_MODE_DOWN = 15, ACTION_MODE_BATTLE_END = 16,
         ACTION_MODE_BULLET_RAIN = 18, ACTION_MODE_JUMP = 19, ACTION_MODE_THUNDER_ATTACK = 20
@@ -134,7 +134,7 @@ public:
     void SetLaserPosition(const atn::Vector3& position);  // 0x803489F4, name descriptive
     void UpdateLaser();  // 0x80348FF4, name descriptive
     void UpdateShockWave();  // 0x803494AC, name descriptive
-    void UpdateHomingSword();  // 0x80349BA0, name descriptive
+    void UpdateHomingBullets();  // 0x80349BA0, name descriptive
     void UpdateSingleAttack();  // 0x8034A194, name descriptive
     void UpdateDoubleAttack();  // 0x8034A644, name descriptive
     void UpdateTackle();  // 0x8034AE48, name descriptive
@@ -187,7 +187,7 @@ public:
     CharaTask* mTarget;                        // +0x14B0, 0x803453BC
     int mActionState;                          // +0x14B4, 0x803453C0
     int mActionTimer;                          // +0x14B8, 0x803453C4
-    int mBarrierState;                         // +0x14BC, 0x803453C8
+    int mIsDefeated;                           // +0x14BC, 0x803453C8: 1 after its last hit point, no more damage
     int mAttackWaitTimer;                      // +0x14C0, 0x803453CC
     CharaTask* mManamia;                       // +0x14C4, 0x803453D0
     Unk14C8 mUnk14C8;                          // +0x14C8, constructed at 0x803453D4, never used
@@ -207,9 +207,9 @@ public:
     std::vector<int> mRangeTable[3][3];                       // +0x1560, numbers of the next actions by mode and range
                                                               // (0x80346EC0)
     int mMode;                                                // +0x15CC, 0 to 2, by the HP left (0x803465A4)
-    int mRangeIndex0;                                         // +0x15D0, 0x80345408
-    int mRangeIndex1;                                         // +0x15D4, 0x8034540C
-    int mRangeIndex2;                                         // +0x15D8, 0x80345410
+    int mShortRangeIndex;                                     // +0x15D0, 0x80345408
+    int mMiddleRangeIndex;                                    // +0x15D4, 0x8034540C
+    int mLongRangeIndex;                                      // +0x15D8, 0x80345410
     AttackWay mAttackWay;                                     // +0x15DC, constructed at 0x80345414
     atn::Vector3 mCenterPosition;                             // +0x160C, constructed at 0x8034541C
     atn::EfpFile mBd008bEfp;                                  // +0x1618, constructed at 0x80345424

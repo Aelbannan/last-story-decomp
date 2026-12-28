@@ -102,7 +102,7 @@ Em308ParmCrab::Em308ParmCrab(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mActionTimer(0), mUnk14B4(0), mNeedleChargeTime(60), mNeedleChargeTime2(15),
       mNeedleDist(70.0f), mNeedleTheta(180.0f), mAttackDist(30.0f), mGuardTheta(179.0f), mIsGuardReversed(0),
       mTurnProgress(0), mTurnStartRotation(0.0f), mTurnEndRotation(0.0f), mBuildUpTime(300), mRecoverInterval(45),
-      mUnk1580(45), mRecoverRate(25.0f), mRecoverStartRate(50.0f), mRecoverEndRate(90.0f), mUnk1590(0),
+      mUnk1580(45), mRecoverRate(25.0f), mRecoverStartRate(50.0f), mRecoverEndRate(90.0f), mDamagedCount(0),
       mEscapeHpRate(0.5f), mEnableActions(0), mTarget(0), mUnk15C8(0), mActionState(0), mTimer(90), mNeedleTimer(90),
       mAppearJumpTime(0), mEffectCharaScale(1.0f), mBodyColor(1.0f, 1.0f, 1.0f, 1.0f), mDebugDisp(0) {
     Event::String path("database/chara/special/");
@@ -393,7 +393,7 @@ void Em308ParmCrab::Damaged(AttackInfo& info, int unused) {
 }
 
 void Em308ParmCrab::DamagedSub(AttackInfo& info) {
-    mUnk1590++;
+    mDamagedCount++;
     if (mCtrlMode == CONTROL_MODE_PROGRAM && (mCtrlModeSub == CTRL_SUB_DAMAGE || mCtrlModeSub == CTRL_SUB_KNOCKDOWN)) {
         mActionMode = ACTION_MODE_WAIT;
         ResetAction();
@@ -409,7 +409,7 @@ void Em308ParmCrab::DamagedSub(AttackInfo& info) {
     }
 }
 
-// Jumps from a by b; the jump takes as long as the motion.
+// Jumps from position by offset; the jump takes as long as the motion.
 inline void Em308ParmCrab::StartJump(const atn::Vector3& position, const atn::Vector3& offset) {
     ChangeActionMode(ACTION_MODE_JUMP);
     mModel.ClearMotion(0, 0.0f);
@@ -551,6 +551,7 @@ void Em308ParmCrab::UpdateNeedle() {
         } else if (mModel.GetMotionFrame(0) >= 7.0f && mModel.GetMotionFrame(0) < 8.0f) {
             atn::Vector3 rotation = atn::GetRotationFromDirection(mTarget->GetDamageSphere(0)->mPosition - mPosition);
             float angle = rotation.y - mRotation.y;
+            // BUG: the limit is relative to mRotation.y, but is stored without it.
             if (angle >= mNeedleTheta / 2.0f) {
                 rotation.y = mNeedleTheta / 2.0f;
             } else if (angle <= -mNeedleTheta / 2.0f) {
@@ -697,7 +698,7 @@ void Em308ParmCrab::UpdateEscape() {
     rotation = atn::GetRotationFromDirection(diff);
     if (distance < 20.0f) {
         SetControlMode(CONTROL_MODE_ACTION);
-        mUnk1590 = 0;
+        mDamagedCount = 0;
         if (!StartTurn(mTarget, ACTION_MODE_NEEDLE)) {
             StartNeedle(mTarget);
         }

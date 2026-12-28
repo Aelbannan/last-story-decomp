@@ -32,7 +32,7 @@ public:
     // An event during the battle (the name is descriptive), sizeof 0x0C, filled from a text file at 0x8035C424.
     struct EventParam {
         int mStartFlag;  // +0x00, local flag, set when the event starts
-        int mMissFlag;   // +0x04, local flag, set when the player missed the event (0x8035C540)
+        int mResultFlag;  // +0x04, local flag, set when the player missed the event (0x8035C540)
         float mHpRate;   // +0x08, rate of the HP at which the event starts
     };
 
@@ -74,7 +74,7 @@ public:
     int mCurrentEventIndex;                   // +0x14D0, index of the running event, or -1
     int mLastEventIndex;                      // +0x14D4, index of the last finished event, or -1
     int mCameraActive;                        // +0x14D8, the camera follows the high jump attack
-    int mShinganAvoided;                      // +0x14DC, 0x8035BF18: the last attack was avoided by the Shingan
+    int mShinganBroken;                       // +0x14DC, 0x8035BF18: the last attack broke the Shingan
     int mShinganActive;                       // +0x14E0, attacks are avoided while it is set (ControlShingan)
     float mShinganTimer;                      // +0x14E4, frames left of mShinganActive
     const db::Skill* mNormalAttack;           // +0x14E8, "NormalAttackID"

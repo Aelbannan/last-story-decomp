@@ -85,7 +85,7 @@ inline void Em308InvertCrab::UpdateJump() {
     }
 }
 
-// Comes back to life and walks to the water.
+// Comes back to life and walks until there is no water below, then it falls.
 inline void Em308InvertCrab::StartRecover() {
     mStatus.ClearCondition(CharaStatus::COND_DEAD);
     mStatus.mHP = 1.0f;
@@ -447,7 +447,7 @@ void Em308InvertCrab::DamagedSub(AttackInfo& info) {
     }
 }
 
-// Jumps from a by b; the jump takes as long as the motion.
+// Jumps from position by offset; the jump takes as long as the motion.
 inline void Em308InvertCrab::StartJump(const atn::Vector3& position, const atn::Vector3& offset) {
     ChangeActionMode(ACTION_MODE_JUMP);
     mModel.ClearMotion(0, 0.0f);
@@ -579,6 +579,7 @@ void Em308InvertCrab::UpdateNeedle() {
             atn::Vector3 position = GetModel()->GetNodeMatrix("hips")->GetTranslation();
             atn::Vector3 rotation = atn::GetRotationFromDirection(mTarget->GetDamageSphere(0)->mPosition - position);
             float angle = rotation.y - mRotation.y;
+            // BUG: the limit is relative to mRotation.y, but is stored without it.
             if (angle >= mNeedleTheta / 2.0f) {
                 rotation.y = mNeedleTheta / 2.0f;
             } else if (angle <= -mNeedleTheta / 2.0f) {

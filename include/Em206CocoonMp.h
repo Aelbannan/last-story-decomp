@@ -25,7 +25,7 @@ public:
         ACTION_MODE_DAMAGE_2 = 7,     // the same motion, nothing updates it
         ACTION_MODE_SWING = 8,        // near target, skill 0x5BF
         ACTION_MODE_JUMP_ATTACK = 9,  // skill 0x5BE
-        ACTION_MODE_THROW = 10,       // throws a character
+        ACTION_MODE_THROW = 10,       // throws a sword
         ACTION_MODE_CALL = 11,        // calls enemies
         ACTION_MODE_ROLL = 12,        // rolls at the target
         ACTION_MODE_DASH = 13,
@@ -114,7 +114,7 @@ public:
     int mActionState;                 // +0x14DC, 0x802BA96C
     int mActionTimer;                 // +0x14E0, 0x802BA974
     int mUnk14E4;                     // +0x14E4, 0x802BA978, only set by the constructor
-    int mIsTurnSmall;                 // +0x14E8, 0x802BC56C
+    int mIsWalking;                   // +0x14E8, 0x802BC56C
     int mGlowTimer;                   // +0x14EC, 0x802BA97C
     int mIsRolled;                    // +0x14F0, 0x802BA980: from StartRoll to StartRollEnd
     int mRollTimer;                   // +0x14F4, 0x802BA984: frames since the last StartRoll

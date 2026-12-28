@@ -32,9 +32,9 @@ public:
         ACTION_MODE_IDLE = 6,
         ACTION_MODE_APPROACH = 7,
         ACTION_MODE_BATTLE_MOVE = 8,  // ACT_BATTLE_MOVE
-        ACTION_MODE_WIDE_ATTACK = 9,  // WideSkillId, also DrainSkillId
+        ACTION_MODE_WIDE_ATTACK = 9,  // WideSkillId, also as drain attack; DrainSkillId is not used
         ACTION_MODE_SHADE_RAY = 10,   // ShadeRaySkillId
-        ACTION_MODE_CONTROL = 11,     // only the common motion, never set
+        ACTION_MODE_CONTROL = 11,     // only follows mPointMove, never set
         ACTION_MODE_STABLE = 12,      // StableStart
         ACTION_MODE_STABLE_END = 13
     };
@@ -168,7 +168,7 @@ public:
     atn::EfpFile mCm007Efp;         // +0x1620, constructed at 0x803135CC
     EventFlag mCatchNotifyFlag;     // +0x162C, "CatchNotifyFlag"
     int mStableStart;               // +0x1634, "StableStart", it is invisible until it finds a target
-    LinearValue mAlpha;             // +0x1638, 0x803135F4, the name is descriptive
+    LinearValue mAlpha;             // +0x1638, 0x803135F4, opacity of mMaterial, the name is descriptive
     atn::Material* mMaterial;       // +0x1658, 0x80313D2C
     atn::MindowsScopePtr mMindows;  // +0x165C, destroyed at 0x80313890
 };

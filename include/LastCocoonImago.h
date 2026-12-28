@@ -68,7 +68,7 @@ public:
     // Hit points and timer of a damage sphere. The name is descriptive.
     struct SphereState {
         int mUnk00;  // +0x00, last number of the row of the sphere in the table at 0x80754C24; never read
-        int mUnk04;  // +0x04, 15 after a counter attack (0x80459E18); never read
+        int mUnk04;  // +0x04, 15 after a hit on the head (0x80459E18); never read
     };
 
     // 0x8045ABB4, name descriptive: turns and moves

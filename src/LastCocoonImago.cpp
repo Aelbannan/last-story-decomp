@@ -781,7 +781,7 @@ void LastCocoonImago::SelectAction() {
         float distance = direction.GetLength();
         direction.Normalize();
         atn::Vector3 front = atn::GetFront(mRotation);
-        // The angle is not converted to radians.
+        // BUG: the angle is not converted to radians.
         if (front.Dot(direction) >= (float)cos(60.0)) {
             if (distance < 60.0f) {
                 StartSwing(direction);

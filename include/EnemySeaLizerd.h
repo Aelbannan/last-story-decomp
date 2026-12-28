@@ -17,7 +17,7 @@ struct NpcSetPoint;
 class EnemySeaLizerd : public EnemyTask {
 public:
     // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
-    enum { ACTION_MODE_JUMP_BEHIND = 6, ACTION_MODE_THROW = 7 };
+    enum { ACTION_MODE_JUMP_OUT = 6, ACTION_MODE_THROW = 7 };
 
     EnemySeaLizerd(atn::Task* parent, const gs::NpcSetPoint* point);
 
@@ -35,7 +35,7 @@ public:
     void ReadParameter();  // 0x80354910, name descriptive, reads mParamFile
     void StartThrow();   // 0x80354DA4, name descriptive, starts to throw at the target
     void UpdateThrow();  // 0x80354EE4, name descriptive, the throw
-    void StartJumpBehind();  // 0x80355390, name descriptive, starts to jump behind the target
+    void StartJumpOut();     // 0x80355390, name descriptive, starts to jump out of the water to the target
 
     // Inlined where an action ends; the name is descriptive.
     void FinishAction();
@@ -44,7 +44,7 @@ public:
     int mThrowTimer;            // +0x14B8, frames since the last throw (0x80354CEC)
     int mThrowWaitTime;         // +0x14BC, CSV name
     CharaTask* mThrowTarget;    // +0x14C0, target of the throw (0x80354EC4)
-    int mDamageCount;           // +0x14C4, damage counter (0x803558FC)
+    int mDamageCount;           // +0x14C4, hits in the water since the last jump (0x803558FC)
     int mSwimDamageCount;       // +0x14C8, CSV name
     int mActionWaitTimer;       // +0x14CC, frames until the next action (0x80354CDC)
     int mThrown;                // +0x14D0, has the object been thrown (0x8035517C)

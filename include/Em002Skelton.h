@@ -20,7 +20,7 @@ public:
     virtual void ControlDeadNpc();           // slot 58 0x8024A4A0
 
     int mRestLife;           // +0x14B0, 0x8024A038: how often it still gets up again
-    int mReviveWait;         // +0x14B4, 0x8024A03C: frames until it gets up again
+    int mReviveWait;         // +0x14B4, 0x8024A03C: counter before it gets up again; nothing sets it
     atn::EfpFile mUc001Efp;  // +0x14B8, constructed at 0x8024A040
     atn::EfpFile mCm009Efp;  // +0x14C4, constructed at 0x8024A048
     int mUnk14D0;            // +0x14D0, 0x8024A050, only set by the constructor

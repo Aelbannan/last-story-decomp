@@ -23,7 +23,7 @@ public:
     // Values of mActionMode from 7 on. Names descriptive, from the functions that start and update them.
     enum {
         ACTION_MODE_WAIT = 7, ACTION_MODE_NORMAL_ATTACK = 8, ACTION_MODE_CHANT = 9, ACTION_MODE_MAGIC_SHOT = 10,
-        ACTION_MODE_DAMAGE = 11, ACTION_MODE_GUARD = 12
+        ACTION_MODE_DAMAGE = 11, ACTION_MODE_COUNTER = 12
     };
 
     Em201ZanGurg(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -52,7 +52,7 @@ public:
     void StartAttack();                          // action 8
     void StartChant();                           // action 9
     void StartDamage(const atn::Vector3& direction);  // action 11
-    void StartGuard(const CharaTask* attacker);  // action 12
+    void StartCounter(const CharaTask* attacker);  // action 12
 
     atn::LH_Binary mParamFile;          // +0x14B0, constructed at 0x8026296C
     CharaTask* mTarget;                 // +0x14B8, 0x8026298C

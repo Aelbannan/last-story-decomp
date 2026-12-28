@@ -31,7 +31,7 @@ public:
     };
     // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
     enum {
-        ACTION_MODE_WAIT = 6, ACTION_MODE_FLY = 7, ACTION_MODE_FLY_2 = 8, ACTION_MODE_FLARE = 9, ACTION_MODE_LASER = 10,
+        ACTION_MODE_WAIT = 6, ACTION_MODE_HOVER = 7, ACTION_MODE_FLY = 8, ACTION_MODE_FLARE = 9, ACTION_MODE_LASER = 10,
         ACTION_MODE_THUNDERBOLT = 11, ACTION_MODE_TACKLE = 12, ACTION_MODE_GROUND_WAIT = 13, ACTION_MODE_TAKE_OFF = 14,
         ACTION_MODE_CLAW = 15, ACTION_MODE_GROUND_TURN = 16, ACTION_MODE_BREATH = 17, ACTION_MODE_ROAR = 18,
         ACTION_MODE_ARRIVAL = 19
@@ -132,7 +132,7 @@ public:
     CharaTask* mTarget;                // +0x14D4, target
     int mActionState;                  // +0x14D8, step of the action
     int mActionTimer;                  // +0x14DC, frames of the step
-    int mSkillListNo;                  // +0x14E0, 0 or 1, argument of 0x802A239C
+    int mSkillListNo;                  // +0x14E0, 0 or 1, argument of StartFly
     int mNextAirAction;                // +0x14E4, next action in the air, 0 to 5
     // The names in this block and in the one at the end are the labels of the file read by Query.
     const db::Skill* mLaserID;         // +0x14E8
@@ -188,8 +188,8 @@ public:
     int mSubDaemonCameraTimer;         // +0x1654, frames until the camera leaves mSubDaemon
     int mSubDaemonCameraDone;          // +0x1658, that is over
     int mArrivalDone;                  // +0x165C, the arrival is over
-    int mLaserCount;                   // +0x1660, number of lasers
-    int mHandledLaserCount;            // +0x1664, the same on the other consoles
+    int mLaserCount;                   // +0x1660, how often the lasers were shot
+    int mHandledLaserCount;            // +0x1664, number of those that this console has shot too
     atn::EfpFile mUc015Efp;            // +0x1668, ef_uc015
     int mDeathStarted;                 // +0x1674, the death has started
     int mDeathCameraTimer;             // +0x1678, frames that the camera looks at the death

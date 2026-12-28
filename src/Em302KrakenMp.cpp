@@ -208,7 +208,7 @@ Em302KrakenMp::Em302KrakenMp(atn::Task* parent, const gs::NpcSetPoint* point)
       mAppearPointIndex(0),
       mUnk1608(0),
       mReinforceCount(0),
-      mSkill625Used(0),
+      mLeaderCommandUsed(0),
       mDeathStarted(false),
       mDebugDisp(0) {
     mBoss = 1;
@@ -405,8 +405,8 @@ void Em302KrakenMp::Execute() {
         if (IsLiving() && mActionMode != ACTION_MODE_NORMAL && mBattleState != 3 && !CanFight()) {
             SetActionMode(ACTION_MODE_NORMAL);
         }
-        if (mSkill625Used == 0 && mReinforceCount > 3) {
-            mSkill625Used = 1;
+        if (mLeaderCommandUsed == 0 && mReinforceCount > 3) {
+            mLeaderCommandUsed = 1;
             Battle::ApplyResult result;
             Battle::ApplySkillChara(&result, db::GetSkill(db::SKILL_ID_MP_LEADER_COMMAND), this, this, 0,
                                     Battle::gNullFactor, 0, 0);

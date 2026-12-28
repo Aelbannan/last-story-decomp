@@ -45,7 +45,7 @@ public:
     // An event during the battle (the name is descriptive), sizeof 0x10, filled from a text file at 0x8032E6E0.
     struct EventParam {
         int mStartFlag;    // +0x00, local flag number
-        int mMissFlag;     // +0x04, local flag number, set when the player missed the event
+        int mResultFlag;   // +0x04, local flag number, 1 when the player managed the event
         float mHpRate;     // +0x08, rate of the HP at which the event starts
         int mColMatIndex;  // +0x0C, index for mColMat
     };
@@ -62,7 +62,7 @@ public:
 
     void ReadParameter();              // 0x8032E3DC, name descriptive: reads mParamFile
     void SelectAction();               // 0x8032EF38, name descriptive: chooses the next action
-    // 0x8032F0EC, name descriptive: starts an attack that fits the distance; true if the action is not 6
+    // 0x8032F0EC, name descriptive: starts an attack that fits the distance; true if near or the action is not 6
     bool StartAttackByDistance();
     bool IsTargetFar();                // 0x8032F204, name descriptive: is the target far away, with nothing between
     bool FindMovePosition();           // 0x8032F314, name descriptive: looks for a place to go to (mBackStepPosition)
@@ -94,7 +94,7 @@ public:
     void SetAction(int mode);
     void EndCamera(GameCamera* camera);
     void AddVoice(int voice);
-    void SetAttackHit();
+    void SetGuardDown();
     float LerpAngle(float from, float to, float rate);
     void TurnToTarget(float rate);
     void StartNormalAttack();
@@ -122,8 +122,8 @@ public:
     float mAttackBonusRate;                    // +0x1584, debug label "AttackBonusRate"
     float mGuardBonusRate;                     // +0x1588, debug label "GuardBonusRate"
     atn::MindowsScopePtr mMindows;             // +0x158C, destroyed at 0x80333574
-    int mAttackHit;                            // +0x1590, an attack has hit; cleared after mAttackHitTimer frames
-    int mAttackHitTimer;                       // +0x1594, 0x8032DF4C
+    int mGuardDown;                            // +0x1590, the player guarded a hit: no guard for mGuardDownTimer frames
+    int mGuardDownTimer;                       // +0x1594, 0x8032DF4C
     int mCatchNext;                            // +0x1598, the next attack is StartCatch
     int mUnk159C;                              // +0x159C, 0x8032DF54, only set by the constructor
     int mAttackWaitTimer;                      // +0x15A0, frames since the last attack

@@ -18,7 +18,7 @@
 #include "atn/SE.h"
 #include "db/Skill.h"
 
-// The points that the spider moves between, which of them it has used, and their positions. The names are descriptive.
+// The points that the spider moves between, which of them are taken, and their positions. The names are descriptive.
 static const int POINT_IDS[6] = {178, 122, 127, 109, 125, 112};
 static int sPointUsed[6];
 static atn::Vector3 sPointPositions[6];
@@ -236,7 +236,7 @@ void Em202_01_BSpider::Damaged(AttackInfo& info, int unused) {
     if (!mStatus.IsDefenseDown() && mActionMode != ACTION_MODE_GUARDED && info.mSkill->mType != db::Skill::TYPE_MAGIC) {
         bool guard = false;
         float dot = (info.mHitPosition - mPosition).Dot(GetDirection());
-        // The angle is in degrees here, but cos takes radians.
+        // BUG: the angle is in degrees, but cos takes radians.
         if (mActionMode >= ACTION_MODE_JUMP && mActionMode <= ACTION_MODE_NEEDLE) {
             if (dot < -(float)cos(90.0)) {
                 guard = true;

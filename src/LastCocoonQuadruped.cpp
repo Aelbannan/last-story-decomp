@@ -119,7 +119,7 @@ inline void LastCocoonQuadruped::StartShootFromGimmick() {
     if (GameTask::instance_ != 0) {
         GameTask::instance_->SetLocalFlag(140, mGimmickNo);
     }
-    mHitBySkill5BA = 0;
+    mHitBySwordThrow = 0;
 }
 
 inline void LastCocoonQuadruped::StartDiveAttack(CharaTask* target) {
@@ -144,14 +144,14 @@ inline void LastCocoonQuadruped::StartFall() {
     direction.y = 0.0f;
     direction.Normalize();
     mRotation = atn::GetRotationFromDirection(direction);
-    mBattleEffectOn = 0;
+    mPiyoEfpOn = 0;
 }
 
 LastCocoonQuadruped::LastCocoonQuadruped(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mTarget(0), mActionState(0), mActionTimer(0), mMoveState(0), mEscapeCount(0),
       mUnk14CC(0), mEscapePosition(0.0f, 0.0f, 0.0f), mEscapeRotation(0.0f, 0.0f, 0.0f), mRoarDone(0), mVictim(0),
       mCatchCount(1), mHoldChara(0), mHoldHitCount(0), mGimmickPosition(0.0f, 0.0f, 0.0f), mFrameMove(0.0f, 0.0f, 0.0f),
-      mDiveTarget(0), mBodyTurn(0.0f, 0.0f, 0.0f), mBattleEffectOn(0), mCameraActive(0), mDebugDisp(0) {
+      mDiveTarget(0), mBodyTurn(0.0f, 0.0f, 0.0f), mPiyoEfpOn(0), mCameraActive(0), mDebugDisp(0) {
     mBoss = 1;
     Event::String path("database/chara/special/");
     Event::String name("db_last_cocoon.csv");
@@ -411,7 +411,7 @@ void LastCocoonQuadruped::DamagedSub(AttackInfo& info) {
         StartHoldEnd();
     }
     if (info.mSkill->mId == db::SKILL_ID_LAST_COCOON_QUADRUPED_SWORD_THROW) {
-        mHitBySkill5BA = 1;
+        mHitBySwordThrow = 1;
     }
     if (mStatus.GetHPRate() < 0.5f) {
         mMoveState = 7;
@@ -934,7 +934,7 @@ void LastCocoonQuadruped::UpdateNormalAttack() {
         atn::Vector3 direction = mTarget->GetPosition() - mPosition;
         float angle = atn::NormalizeDegree(
             atn::RadToDeg(atn::GetRotationFromDirection(direction.GetNormalize()).y - mRotation.y));
-        // The limit is in radians, the angle is not.
+        // BUG: the limit is in radians, the angle in degrees.
         float absAngle = atn::Abs(angle);
         if (absAngle > atn::math::DegreeToRadian(2.0f)) {
             angle = angle / absAngle * atn::math::DegreeToRadian(2.0f);
@@ -1106,8 +1106,8 @@ void LastCocoonQuadruped::UpdateJumpOnGimmick() {
 
 void LastCocoonQuadruped::UpdateShootFromGimmick() {
     GimmickCommon* gimmick = GimmickManager::instance_->FindGimmick(1109, mGimmickNo);
-    if (gimmick->IsDamageable() == 0 || mHitBySkill5BA != 0) {
-        if (mHitBySkill5BA != 0 && gimmick->IsDamageable() != 0) {
+    if (gimmick->IsDamageable() == 0 || mHitBySwordThrow != 0) {
+        if (mHitBySwordThrow != 0 && gimmick->IsDamageable() != 0) {
             gmk::ScriptParam param(4);
             gimmick->ScriptTrigger(&param);
         }
@@ -1183,15 +1183,15 @@ void LastCocoonQuadruped::UpdateFall() {
         return;
     }
     if (mModel.GetMotionFrame(0) > 80.0f) {
-        if (mBattleEffectOn != 0) {
+        if (mPiyoEfpOn != 0) {
             BattleTask::instance_->StopPiyoEfp(&mModel);
-            mBattleEffectOn = 0;
+            mPiyoEfpOn = 0;
         }
         mModel.SetMotionSpeed(0, 1.0f);
     } else if (mModel.GetMotionFrame(0) > 60.0f) {
-        if (mBattleEffectOn == 0) {
+        if (mPiyoEfpOn == 0) {
             BattleTask::instance_->PlayPiyoEfp(&mModel, &mModel);
-            mBattleEffectOn = 1;
+            mPiyoEfpOn = 1;
         }
         mModel.SetMotionSpeed(0, 0.075f);
     } else if (mModel.GetMotionFrame(0) <= 10.0f) {
@@ -1212,9 +1212,9 @@ void LastCocoonQuadruped::UpdateRoar() {
 
 void LastCocoonQuadruped::StartNormal() {
     ResetAction(ACTION_MODE_NORMAL);
-    if (mBattleEffectOn != 0) {
+    if (mPiyoEfpOn != 0) {
         BattleTask::instance_->StopPiyoEfp(&mModel);
-        mBattleEffectOn = 0;
+        mPiyoEfpOn = 0;
     }
 }
 

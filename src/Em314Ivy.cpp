@@ -29,9 +29,9 @@
 // Action after it was hit: it hides at once if it holds nobody that has to be thrown away.
 inline int Em314Ivy::GetReleaseMode() const {
     if (mCaughtChara == 0 || (mCaughtChara->IsLiving() && mRandomPosition)) {
-        return 8;
+        return ACTION_MODE_HIDE;
     }
-    return 13;
+    return ACTION_MODE_RELEASE;
 }
 
 inline void Em314Ivy::UpdateColliCapsule(const char* nodeName) {
@@ -122,6 +122,7 @@ bool Em314Ivy::Query() {
             atn::static_vector<const gs::MovePoint*, 32> neighbors;
             for (unsigned int i = 0; i < mAppearPoints.size(); i++) {
                 const gs::MovePoint* from = mAppearPoints[i];
+                // BUG: leaves out the last point; the loop above goes up to count.
                 for (int j = 1; j < count; j++) {
                     if (neighbors.full()) {
                         break;
@@ -189,7 +190,7 @@ void Em314Ivy::ReadParameter(const char* data, unsigned int size) {
 }
 
 void Em314Ivy::Execute() {
-    FindTargetWhileHidden();
+    FindTargetPlayer();
     UpdateActionMode();
     UpdateStatus();
     if (!IsPausedTask() && !mInactive) {
@@ -572,7 +573,7 @@ void Em314Ivy::UpdateAction() {
     }
 }
 
-void Em314Ivy::FindTargetWhileHidden() {
+void Em314Ivy::FindTargetPlayer() {
     if (mActionMode != ACTION_MODE_WAIT && mActionMode != ACTION_MODE_HIDDEN) {
         return;
     }

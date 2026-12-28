@@ -20,7 +20,7 @@
 #include "gmk/ScriptParam.h"
 #include "gs/NpcSetPoint.h"
 
-static inline void ChangeMusic(int no, int enableAiTarget) {
+static inline void ShowMpNotice(int no, int enableAiTarget) {
     if (gManager2 != 0) {
         gManager2->ShowNotice(no);
         gManager2->SetComPlayerAiTargets(enableAiTarget);
@@ -72,7 +72,7 @@ Em305Vampire::Em305Vampire(atn::Task* parent, const gs::NpcSetPoint* point)
       mXxxState(0),
       mXxxTime(0),
       mWeakenSpeedRate(1.0f),
-      mSkill308Hit(0),
+      mSilverArrowHit(0),
       mSilverArrowHitCount(0),
       mMoveStart(0.0f, 0.0f, 0.0f),
       mMoveEnd(0.0f, 0.0f, 0.0f),
@@ -317,9 +317,9 @@ void Em305Vampire::Damaged(AttackInfo& info, int unused) {
             info.mFlags |= AttackInfo::FLAG_CRITICAL;
         }
         if (info.mSkill->mId == db::SKILL_ID_SILVER_ARROW) {
-            if (mSkill308Hit == 0) {
+            if (mSilverArrowHit == 0) {
                 GameTask::instance_->SetLocalFlag(4, 2);
-                mSkill308Hit = 1;
+                mSilverArrowHit = 1;
             } else {
                 GameTask::instance_->SetLocalFlag(4, 4);
             }
@@ -688,7 +688,7 @@ void Em305Vampire::StartWeaken() {
     StopModelEfp(0);
     atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->PlayEfp(mSk025Efp, &mModel, 1.0f);
-    ChangeMusic(4, 0);
+    ShowMpNotice(4, 0);
 }
 
 void Em305Vampire::StartRolling() {
@@ -704,7 +704,7 @@ void Em305Vampire::StartRolling() {
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x66, 0.0f, 0, 0, 0.1f, 1);
     PlayModelEfp();
-    ChangeMusic(5, 1);
+    ShowMpNotice(5, 1);
 }
 
 void Em305Vampire::StartStun() {

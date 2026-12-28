@@ -97,7 +97,7 @@ public:
     int mXxxState;                    // +0x1530, debug label "xxxState"
     int mXxxTime;                     // +0x1534, debug label "xxxTime"
     float mWeakenSpeedRate;           // +0x1538, 0x802E8620
-    int mSkill308Hit;                 // +0x153C, 0x802E8624: the skill 308 hit it once
+    int mSilverArrowHit;              // +0x153C, 0x802E8624: a silver arrow hit it once
     int mSilverArrowHitCount;         // +0x1540, 0x802E8628
     atn::Vector3 mMoveStart;          // +0x1544, 0x802EA670
     atn::Vector3 mMoveEnd;            // +0x1550, 0x802EA680

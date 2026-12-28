@@ -250,6 +250,7 @@ void Em305VampireMp::SetActionMode(int mode) {
         atn::Vector3 target = mAIData.mTarget->GetPosition();
         atn::Vector3 direction = target - mPosition;
         direction.Normalize();
+        // BUG: tests mActionMode instead of the argument, which is not used.
         switch (mActionMode) {
             case ACTION_MODE_SHINE:
                 StartShine();

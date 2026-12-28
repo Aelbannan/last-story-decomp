@@ -25,7 +25,7 @@
 
 static const float HOVER_HEIGHT = 70.0f;
 
-static const char* const sLightMaterials[] = {
+static const char* const sLightNodes[] = {
     "op_backwing_L1",   "op_backwing_L2",   "op_backwing_R1",   "op_backwing_R2",
     "op_frontwing_L1",  "op_frontwing_L2",  "op_frontwing_R1",  "op_frontwing_R2",
     "op_middlewing_L1", "op_middlewing_L2", "op_middlewing_R1", "op_middlewing_R2",
@@ -386,6 +386,7 @@ void Em203GreaterDaemonRed::Execute() {
             }
         }
     }
+    // BUG: the two are exchanged, the file has 2 for before and -2 for after.
     if (mLvDown != 0) {
         mStatus.SetLevelOffset(mLevelOfsBefore);
     } else {
@@ -451,8 +452,8 @@ void Em203GreaterDaemonRed::Execute() {
         case ACTION_MODE_STUN:
             UpdateStun();
             break;
-        case ACTION_MODE_GROUND_DAMAGE:
-            UpdateGroundDamage();
+        case ACTION_MODE_SILENCED:
+            UpdateSilenced();
             break;
         case ACTION_MODE_AIR_DAMAGE:
             UpdateAirDamage();
@@ -502,7 +503,7 @@ void Em203GreaterDaemonRed::Draw() {
         mModel.FindMaterial("em203_wing2light")->SetMatColor(atn::ToGXColor(color));
     }
     for (int i = 0; i < 12; i++) {
-        mModel.SetNodeVisible(sLightMaterials[i], mLvDown == 0);
+        mModel.SetNodeVisible(sLightNodes[i], mLvDown == 0);
     }
     if (mLvDown != 0) {
         StopModelEfp(1);
@@ -534,7 +535,7 @@ void Em203GreaterDaemonRed::Damaged(AttackInfo& info, int unused) {
         mActionMode == ACTION_MODE_SPECIAL_ATTACKED) {
         return;
     }
-    bool down = mStatus.IsSilence();
+    bool wasSilenced = mStatus.IsSilence();
     info.mForce = atn::constant::VEC3_ZERO;
     info.mIgnoreFlags |= AttackInfo::FLAG_BACK;
     ApplyDamage(info);
@@ -554,9 +555,9 @@ void Em203GreaterDaemonRed::Damaged(AttackInfo& info, int unused) {
                 SetMoveDistance(atn::Vector3(0.0f, -80.0f, 0.0f));
                 atn::EffectManager::instance_->GroupClear(this, atn::eff::GROUP_ANY, 1);
             }
-        } else if (!down && mStatus.IsSilence()) {
+        } else if (!wasSilenced && mStatus.IsSilence()) {
             ResetAction();
-            mActionMode = ACTION_MODE_GROUND_DAMAGE;
+            mActionMode = ACTION_MODE_SILENCED;
             SetControlMode(CONTROL_MODE_ACTION);
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
@@ -777,6 +778,7 @@ void Em203GreaterDaemonRed::SelectGroundAction(int force) {
     }
     if (started) {
         mSkillListIndex++;
+        // BUG: this should be mSkillList[1]; the lists of the file have the same length.
         if (mSkillListIndex >= (int)mSkillList[0].size()) {
             mSkillListIndex = 0;
         }
@@ -1146,7 +1148,7 @@ void Em203GreaterDaemonRed::UpdateStun() {
     }
 }
 
-void Em203GreaterDaemonRed::UpdateGroundDamage() {
+void Em203GreaterDaemonRed::UpdateSilenced() {
     GameTask* game = GameTask::instance_;
     if (mModel.GetMotionFrame(0) < 20.0f) {
         atn::Vector3 position(mModel.GetNodeMatrix("neck")->GetTranslation());
@@ -1452,6 +1454,7 @@ atn::Vector3 Em203GreaterDaemonRed::GetChantCountPos() const {
 }
 
 void Em203GreaterDaemonRed::ShootLasers() {
+    // BUG: this tests the address of the array instead of mLaserID[mLvDown].
     if (mLaserID == 0) {
         return;
     }

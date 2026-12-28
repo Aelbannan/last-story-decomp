@@ -188,7 +188,7 @@ inline void Em208Queen::UpdateEat() {
             }
         } else {
             ResetAction();
-            mActionMode = ACTION_MODE_EATING;
+            mActionMode = ACTION_MODE_SWALLOW;
             SetControlMode(CONTROL_MODE_ACTION);
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
@@ -222,8 +222,8 @@ void Em208Queen::Execute() {
         case ACTION_MODE_EAT:
             UpdateEat();
             break;
-        case ACTION_MODE_EATING:
-            UpdateEating();
+        case ACTION_MODE_SWALLOW:
+            UpdateSwallow();
             break;
         case ACTION_MODE_SPIT_OUT:
             UpdateSpitOut();
@@ -584,11 +584,11 @@ void Em208Queen::UpdateCatch() {
         mMouthGimmick = 0;
         atn::Vector3 center = mPosition + atn::Vector3(0.0f, 15.0f, 40.0f) * atn::RotMatrix('y', mRotation.y);
         float charaDistance = 1e16f;
-        bool found = false;
+        bool isEvaded = false;
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             if (player->IsLiving()) {
                 if (player->IsEarlyDive()) {
-                    found = true;
+                    isEvaded = true;
                 } else {
                     float distance = (player->GetPosition() - center).GetSquareLength();
                     if (distance < 35.0f * 35.0f) {
@@ -622,7 +622,7 @@ void Em208Queen::UpdateCatch() {
                 }
             }
         }
-        if (mMouthGimmick != 0 && (gimmickDistance < charaDistance || found)) {
+        if (mMouthGimmick != 0 && (gimmickDistance < charaDistance || isEvaded)) {
             mMouthChara = 0;
             atn::Vector3 position = mPosition + sCatchOffset * atn::RotMatrix('y', mRotation.y);
             position.y -= 10.0f;
@@ -652,7 +652,7 @@ void Em208Queen::UpdateCatch() {
     }
 }
 
-void Em208Queen::UpdateEating() {
+void Em208Queen::UpdateSwallow() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         SetAction(ACTION_MODE_WAIT);
         return;
@@ -944,6 +944,7 @@ void Em208Queen::StartDeath() {
     AddDefeatExp();
 }
 
+// BUG: measures from mPosition, the argument position is not used.
 void Em208Queen::DamageGimmicks(atn::Vector3 position, int damage, float distance, float angle) {
     for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->GetNext()) {
         if (gimmick->GetKind() == GimmickCommon::KIND_FRAGILE_OBJECT) {

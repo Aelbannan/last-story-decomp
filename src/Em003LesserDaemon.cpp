@@ -465,7 +465,7 @@ void Em003LesserDaemon::Execute() {
         case ACTION_MODE_BARRIER:
             UpdateBarrier();
             break;
-        case ACTION_MODE_FAR_WARP:
+        case ACTION_MODE_APPROACH:
             UpdateApproach();
             break;
         case ACTION_MODE_CHILD_DAMAGED:
@@ -675,6 +675,7 @@ void Em003LesserDaemon::DamagedSub(AttackInfo& info) {
         if (mCtrlModeSub == CTRL_SUB_KNOCKDOWN) {
             StartDamageReaction(mPushVelocity, -1);
         }
+        // BUG: StartWait clears the timer.
         mActionTimer += 30;
         StartWait();
     }
@@ -761,7 +762,7 @@ void Em003LesserDaemon::SelectAction() {
         if (mNextActionMode >= 0) {
             StartSelectedAction();
         } else if (mNoBarrierTimer > mAngryCount[mPhase]) {
-            StartFarWarp();
+            StartFarDash();
             mPhase++;
         } else {
             mNextTarget = 0;
@@ -794,7 +795,7 @@ void Em003LesserDaemon::SelectAction() {
         if (mNextActionMode >= 0) {
             StartSelectedAction();
         } else if (mNoBarrierTimer > mAngryCount[mPhase]) {
-            StartFarWarp();
+            StartFarDash();
             mPhase++;
         } else if (mActionTimer > wait) {
             if (mAttackNum >= mAttackCount) {
@@ -816,6 +817,7 @@ void Em003LesserDaemon::SelectAction() {
                 } else {
                     StartDash();
                 }
+                // BUG: replaces the action that was just started, so the dash never happens.
                 StartPenetrateLaser();
             } else {
                 int count = 1;
@@ -834,7 +836,7 @@ void Em003LesserDaemon::SelectAction() {
         if (mNextActionMode >= 0) {
             StartSelectedAction();
         } else if (mNoBarrierTimer > mAngryCount[mPhase]) {
-            StartFarWarp();
+            StartFarDash();
             mPhase = 4;
         } else if (mActionTimer > wait) {
             if (mAttackNum >= mAttackCount) {
@@ -1088,6 +1090,7 @@ void Em003LesserDaemon::UpdatePenetrateLaser() {
         if (rotation.x > 0.0f) {
             rotation.x -= MIN(rotation.x, 0.05f);
         } else if (rotation.x < 0.0f) {
+            // BUG: MIN instead of MAX, the angle is 0 at once.
             rotation.x -= MIN(rotation.x, -0.05f);
         }
         mRotation = rotation;
@@ -1271,13 +1274,13 @@ void Em003LesserDaemon::StartBarrier() {
     }
 }
 
-void Em003LesserDaemon::StartFarWarp() {
+void Em003LesserDaemon::StartFarDash() {
     if (mWarpPoint.size() == 0) {
         StartWait();
         return;
     }
     SetControlMode(CONTROL_MODE_ACTION);
-    mActionMode = ACTION_MODE_FAR_WARP;
+    mActionMode = ACTION_MODE_APPROACH;
     mActionState = 0;
     mActionTimer = 0;
     float max = 0.0f;

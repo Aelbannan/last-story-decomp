@@ -116,19 +116,20 @@ private:
     CharaTask* mTarget;                 // +0x14B8: 0, target
     int mActionState;                   // +0x14BC: 0, state of the current action
     int mActionTimer;                   // +0x14C0: 0, counter of the current action
-    int mMoveState;                     // +0x14C4: 0, what 0x80463174 does next
+    int mMoveState;                     // +0x14C4: 0, what SelectAction does next: 0 attacks, 1 jumps, 4 catches
+                                        // mVictim, 5 and 6 go back to 0, 7 dies
     int mEscapeCount;                   // +0x14C8: 0, number of escapes
     int mUnk14CC;                       // +0x14CC: 0, only set by the constructor
     int mUnk14D0;                       // +0x14D0, never used
     atn::Vector3 mEscapePosition;       // +0x14D4: 0, position after ACTION_MODE_ESCAPE
     atn::Vector3 mEscapeRotation;       // +0x14E0: 0, rotation after ACTION_MODE_ESCAPE
     int mRoarDone;                      // +0x14EC: 0
-    int mJumpCount;                     // +0x14F0: number of jumps
-    int mJumpPointId;                   // +0x14F4: id of a point of the scene
+    int mJumpCount;                     // +0x14F0: jumps that are left
+    int mJumpPointId;                   // +0x14F4: id of the point of the scene where it is
     atn::Vector3 mUnk14F8;              // +0x14F8, never used
     atn::NaturalCubicCurve mJumpCurve;  // +0x1504: path of a jump
     CharaTask* mVictim;                 // +0x1554: 0, target of ACTION_MODE_JUMP_BEFORE_CATCH and ACTION_MODE_CATCH
-    int mCatchCount;                    // +0x1558: catches since the last fallen gimmick
+    int mCatchCount;                    // +0x1558: catches since the last jump on a gimmick
     atn::Vector3 mMoveGoal;             // +0x155C
     atn::Vector3 mMoveVector;           // +0x1568
     CharaTask* mHoldChara;              // +0x1574: 0, character that ACTION_MODE_HOLD holds
@@ -143,7 +144,7 @@ private:
     atn::EfpFile mBs042aEfp;            // +0x1790: ef_bs042a.efp
     atn::EfpFile mBs043aEfp;            // +0x179C: ef_bs043a.efp
     atn::ColliCapsule mDeathCapsule;    // +0x17A8, collision while it dies
-    int mBattleEffectOn;                // +0x1800: 0, is an effect of BattleTask on the model
+    int mPiyoEfpOn;                     // +0x1800: 0, is the effect of BattleTask::PlayPiyoEfp on the model
     atn::Vector3 mUnk1804;              // +0x1804, never used
     atn::Vector3 mUnk1810;              // +0x1810, never used
     int mUnk181C;                       // +0x181C, never used
@@ -156,7 +157,7 @@ private:
     atn::Matrix3x4 mUnk1858;            // +0x1858, never used
     atn::Matrix3x4 mUnk1888;            // +0x1888, never used
     atn::Matrix3x4 mUnk18B8;            // +0x18B8, never used
-    int mHitBySkill5BA;                 // +0x18E8: hit by the skill 0x5BA
+    int mHitBySwordThrow;               // +0x18E8: hit by db::SKILL_ID_LAST_COCOON_QUADRUPED_SWORD_THROW
     int mCameraActive;                  // +0x18EC: 0, does the camera look at the model
     atn::MindowsScopePtr mMindows;      // +0x18F0
     int mDebugDisp;                     // +0x18F4: 0

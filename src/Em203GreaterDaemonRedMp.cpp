@@ -951,7 +951,7 @@ void Em203GreaterDaemonRedMp::UpdateTakeOff() {
             }
             if (mTackleID != 0 && mModel.GetMotionFrame(0) < 22.0f) {
                 if (mTackleID != 0 && mModel.GetMotionFrame(0) >= 21.0f) {
-                    // The tests are left over from 0x802A057C; the body is empty in the game.
+                    // The tests are left over from UpdateTackle; the body is empty in the game.
                 }
             }
         }
@@ -1018,10 +1018,10 @@ void Em203GreaterDaemonRedMp::UpdateDeath() {
 
 void Em203GreaterDaemonRedMp::StartFly(int type) {
     if (type == 0) {
-        mActionMode = ACTION_MODE_FLY;
+        mActionMode = ACTION_MODE_HOVER;
         mSkillListNo = 0;
     } else if (type == 1) {
-        mActionMode = ACTION_MODE_FLY_2;
+        mActionMode = ACTION_MODE_FLY;
         mSkillListNo = 1;
     }
     ResetAction();
@@ -1372,8 +1372,8 @@ void Em203GreaterDaemonRedMp::UpdateActionMode() {
         SetControlMode(CONTROL_MODE_ACTION);
     } else if (mTarget != 0) {
         switch (mActionMode) {
+        case ACTION_MODE_HOVER:
         case ACTION_MODE_FLY:
-        case ACTION_MODE_FLY_2:
             TurnToTarget(2.0f);
             UpdateFly();
             break;

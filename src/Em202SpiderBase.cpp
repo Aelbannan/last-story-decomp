@@ -193,7 +193,7 @@ bool Em202SpiderBase::Query() {
                     mEscapeSpeed = atn::atof(csv.GetNextCell());
                 } else if (strcmp(cell, "GuardTheta") == 0) {
                     mGuardTheta = PI / 180.0f * atn::atof(csv.GetNextCell());
-                    // The angle is in radians here, so this never applies.
+                    // BUG: the angle is in radians, so this never applies.
                     if (fabsf(mGuardTheta - 180.0f) < FLT_EPSILON) {
                         mGuardTheta = 179.0f;
                     }
@@ -510,6 +510,7 @@ void Em202SpiderBase::UpdateNeedle() {
                 if (frame >= 7.0f && frame < 8.0f) {
                     atn::Vector3 rotation = atn::GetRotationFromDirection(
                         mTarget->GetDamageSphere(0)->mPosition - mPosition);
+                    // BUG: the limit is relative to mRotation.y, but is stored without it.
                     if (rotation.y - mRotation.y >= mNeedleTheta / 2.0f) {
                         rotation.y = mNeedleTheta / 2.0f;
                     } else if (rotation.y - mRotation.y <= -mNeedleTheta / 2.0f) {
@@ -539,6 +540,7 @@ void Em202SpiderBase::UpdateTurn() {
                 StartTackle(mTurnTarget);
                 break;
             case 8:
+                // BUG: 8 is ACTION_MODE_NEEDLE, the other spiders start StartNeedle here.
                 StartTackle(mTurnTarget);
                 break;
             case 10:

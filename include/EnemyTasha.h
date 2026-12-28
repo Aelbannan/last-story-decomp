@@ -42,7 +42,7 @@ public:
     // An event during the battle, sizeof 0x14. The name is descriptive.
     struct EventParam {
         EventFlag mStartFlag;  // +0x00
-        EventFlag mMissFlag;   // +0x08
+        EventFlag mResultFlag;  // +0x08, 1 when the player managed the event
         float mHpRate;         // +0x10
     };
 
@@ -150,7 +150,7 @@ public:
     bool mTurnsAtGetUp;                       // +0x1545, 0x80355AB8
     float mUnk1548;                           // +0x1548, 0x80355ABC, only set by the constructor
     int mAttackChanceTimer;                   // +0x154C, 0x80355AC0
-    int mDamagedTimer;                        // +0x1550, 0x80355AC4: only counted
+    int mDamagedTimer;                        // +0x1550, 0x80355AC4: frames after a hit in which a back step is longer
     int mStanceHitCount;                      // +0x1554, 0x80355AC8
     float mBackstepDistance;                  // +0x1558, 0x80355ACC
     const db::Skill* mNormalAttack;           // +0x155C, 0x80355AD0

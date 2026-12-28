@@ -52,9 +52,9 @@ inline void Em201ZanGurg::StartDamage(const atn::Vector3& direction) {
     StartMotion(53, 0);
 }
 
-inline void Em201ZanGurg::StartGuard(const CharaTask* attacker) {
+inline void Em201ZanGurg::StartCounter(const CharaTask* attacker) {
     mHitId = BattleTask::instance_->GetHitId();
-    mActionMode = ACTION_MODE_GUARD;
+    mActionMode = ACTION_MODE_COUNTER;
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_GUARD_COUNTER;
     mRotation.y = atn::GetRotationFromDirection(attacker->GetPosition() - mPosition).y;
@@ -199,7 +199,7 @@ void Em201ZanGurg::Execute() {
                 mWaitEnd = 0;
             }
             break;
-        case ACTION_MODE_GUARD:
+        case ACTION_MODE_COUNTER:
             UpdateCounter();
             break;
         default:
@@ -224,7 +224,7 @@ void Em201ZanGurg::Damaged(AttackInfo& info, int unused) {
         if (info.mAttacker != 0) {
             if (info.mKind == AttackInfo::KIND_ATTACK) {
                 info.mAttacker->StartGuarded(1);
-                StartGuard(info.mAttacker);
+                StartCounter(info.mAttacker);
             }
         } else {
             info.mIsHateAdded = 1;

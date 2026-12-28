@@ -26,7 +26,7 @@ class Em204MulueMp : public SpecialEnemyBase {
 public:
     // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
     enum {
-        ACTION_MODE_WAIT = 6, ACTION_MODE_BITE = 7, ACTION_MODE_PRESS = 8, ACTION_MODE_BEFORE_SPIN = 9,
+        ACTION_MODE_MOVE = 6, ACTION_MODE_BITE = 7, ACTION_MODE_PRESS = 8, ACTION_MODE_BEFORE_SPIN = 9,
         ACTION_MODE_SPIN = 10, ACTION_MODE_SPIN_STING = 11, ACTION_MODE_ICE_SPIN = 12, ACTION_MODE_SPIN_TACKLE = 13,
         ACTION_MODE_SPIN_TACKLE_SHOOT = 14, ACTION_MODE_SPIN_END = 15, ACTION_MODE_TURN = 16, ACTION_MODE_DEATH = 17
     };
@@ -117,7 +117,7 @@ public:
     atn::Vector3 mHomePosition;              // +0x15D4, position of the first spin point
     float mMoveDistMax;                      // +0x15E0, "MoveDistMax"
     atn::Vector3 mGoalPosition;              // +0x15E4, destination
-    int mUnk15F0;                            // +0x15F0, argument of 0x802B6AF8, never read
+    int mUnk15F0;                            // +0x15F0, argument of StartSpin, never read
     int mUnk15F4;                            // +0x15F4, 0x802B6C38, only cleared
     int mAfterSpinTimer;                     // +0x15F8, frames since the last spin
     float mTurnFrame;                        // +0x15FC, frames left to turn, 2 degrees each

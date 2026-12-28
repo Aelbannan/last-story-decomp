@@ -68,7 +68,7 @@ inline void Em204Mulue::ClearEffects() {
 }
 
 inline void Em204Mulue::ResetAction() {
-    mActionMode = ACTION_MODE_WAIT;
+    mActionMode = ACTION_MODE_MOVE;
     SetControlMode(CONTROL_MODE_ACTION);
     ClearEffects();
     SetCapsuleEnable(1);
@@ -740,7 +740,7 @@ void Em204Mulue::StartAttackedSpecialType(int type, CharaTask* attacker) {
     }
 }
 
-// Action mode 6.
+// ACTION_MODE_MOVE.
 void Em204Mulue::Move() {
     switch (mCtrlMode) {
         case CONTROL_MODE_PROGRAM:
@@ -978,7 +978,7 @@ void Em204Mulue::ShootStings(int aimed, int skipFriends) {
     atn::Vector3 playerDirection;
     PlayerTask* target = PlayerManager::instance_->GetPlayerByType(db::PLAYER_TYPE_KANAN);
     if (target != 0) {
-        // The result stays unused: the loop below reads the variable outside, which nothing sets (0x802AA0B0).
+        // BUG: the result stays unused, the loop below reads the variable outside, which nothing sets.
         atn::Vector3 targetPosition = target->GetPosition();
         atn::Vector3 playerDirection = targetPosition - position;
         playerDirection.y = 0.0f;

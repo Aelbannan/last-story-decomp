@@ -25,10 +25,10 @@ public:
         ACTION_MODE_WAIT = 7,
         ACTION_MODE_APPROACH = 8,
         ACTION_MODE_ATTACK_NORMAL = 9,
-        ACTION_MODE_ATTACK_NORMAL_2 = 10,  // mAttack10, skill 1611
+        ACTION_MODE_ATTACK_NORMAL_2 = 10,  // mAttackNormal2, skill 1611
         ACTION_MODE_ATTACK_LONG = 11,
         ACTION_MODE_ATTACK_ROLLING = 12,
-        ACTION_MODE_ROLLING_END = 13,
+        ACTION_MODE_HEAD_ATTACKED = 13,
         ACTION_MODE_SUMMON = 14            // SummonEnemy
     };
     // An enemy that is called, sizeof 0x08. The name is descriptive.
@@ -79,7 +79,7 @@ public:
     float mAttackDistance;                    // +0x14E4, debug label "AttackDistance"
     // Names from the csv labels. The debug folders of all attacks write mAttackNormal (0x80309F70, 0x80309FDC).
     AttackParam mAttackNormal;                // +0x14E8
-    AttackParam mAttack10;                    // +0x14F8, attack of action mode 10
+    AttackParam mAttackNormal2;               // +0x14F8, attack of ACTION_MODE_ATTACK_NORMAL_2
     AttackParam mAttackLong;                  // +0x1508
     AttackParam mAttackRolling;               // +0x1518
     int mWaitFrame;                           // +0x1528, debug label "WaitFrame"
@@ -91,8 +91,8 @@ public:
     EventFlag mHeadAttackStartFlag;           // +0x1558, csv "HeadAttackStartFlag"
     EventFlag mHeadAttackNotifyFlag;          // +0x1560, csv "HeadAttackNotifyFlag"
     EventFlag mSummonNotifyFlag;              // +0x1568, csv "SummonNotifyFlag"
-    int mHeadAttackHit;                       // +0x1570, 1 after skill 1624 hit in action mode 13 (0x80306AC4)
-    atn::static_vector<SummonEnemy, 8> mSummonEnemy;  // +0x1574, enemies that action mode 14 summons
+    int mHeadAttackHit;                       // +0x1570, hit by db::SKILL_ID_THRUST_GHOUL_HEAD (0x80306AC4)
+    atn::static_vector<SummonEnemy, 8> mSummonEnemy;  // +0x1574, enemies that ACTION_MODE_SUMMON calls
     float mSummonHp;                          // +0x15B8, csv "SummonHp" / 100, -1 = never
     atn::static_string<128, char> mSummonEfp;  // +0x15BC, csv "SummonEfp"
     atn::EfpFile mSummonEfpFile;              // +0x163C, constructed at 0x80305DB0

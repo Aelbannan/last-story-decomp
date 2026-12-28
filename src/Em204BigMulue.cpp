@@ -315,7 +315,7 @@ void Em204BigMulue::UpdateCollision() {
     }
 }
 
-// Triggers the gimmicks of kind 1 that touch one of the damage spheres.
+// Triggers the fragile objects that touch one of the damage spheres.
 void Em204BigMulue::BreakTouchedGimmicks() {
     for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->GetNext()) {
         if (gimmick->GetKind() != GimmickCommon::KIND_FRAGILE_OBJECT || gimmick->IsDamageable() == 0) {
@@ -410,6 +410,7 @@ void Em204BigMulue::SetActionMode(int mode) {
             break;
         }
         case ACTION_MODE_BODY_PRESS: {
+            // BUG: 11 is the distance of the bite, that of the body press is 12.
             int direction = CheckAttackDistance(11, 0);
             if (direction == 0) {
                 StartMotion(325, 0, mBaseMotionSpeed, 0.0f);
@@ -989,7 +990,7 @@ void Em204BigMulue::PlayActionEffect(int mode) {
     switch (mode) {
         case 12:
             atn::eff::nbEffGroup(this, 1000);
-            atn::EffectManager::instance_->PlayEfp(mAction12Efp, &mModel, 1.0f);
+            atn::EffectManager::instance_->PlayEfp(mBodyPressEfp, &mModel, 1.0f);
             break;
         case 2:
             atn::eff::nbEffGroup(0, 0);

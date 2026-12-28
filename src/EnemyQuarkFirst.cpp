@@ -263,24 +263,24 @@ int EnemyQuarkFirst::PreDamaged(AttackInfo& info) {
         mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
         return false;
     }
-    int isGuard = 0;
+    int isForceKept = 0;
     if (mStance == STANCE_FULL_GUARD) {
         if (info.mSkill->mCondition.Check(CharaStatus::COND_GUARD_BREAK)) {
             mStance = STANCE_NONE;
             mStanceTimer = 300.0f;
             SkillEffectManager::instance_->Stop(this, mStanceSkill[1]);
             NotifyEvent(mFullGuardBreakNotifyFlag);
-            isGuard = 1;
+            isForceKept = 1;
         } else {
             if (mActionMode != ACTION_MODE_CHANGE_STANCE) {
                 info.mIsGuarded = 1;
                 info.mForce *= 0.01f;
-                isGuard = 1;
+                isForceKept = 1;
             }
             NotifyEvent(mFullGuardHitNotifyFlag);
         }
     }
-    if (!isGuard) {
+    if (!isForceKept) {
         info.mForce *= 0.0f;
     }
     mStatus.LearnSkill(2);

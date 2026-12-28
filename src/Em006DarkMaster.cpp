@@ -243,9 +243,9 @@ void Em006DarkMaster::UpdateActionMode() {
 }
 
 void Em006DarkMaster::UpdateAction() {
-    float power = 0.0f;
+    float distance = 0.0f;
     float speed = 1.0f;
-    atn::Vector3 direction = mRotation;
+    atn::Vector3 rotation = mRotation;
     if (mCtrlMode == CONTROL_MODE_AI) {
         switch (mActionMode) {
         case ACTION_MODE_IDLE:
@@ -292,5 +292,5 @@ void Em006DarkMaster::UpdateAction() {
         UpdateAutoMove();
         return;
     }
-    MoveWithTurn(power, direction, mMoveSpeed * speed, 0);
+    MoveWithTurn(distance, rotation, mMoveSpeed * speed, 0);
 }

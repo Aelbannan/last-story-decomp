@@ -41,8 +41,8 @@ EnemyJill::EnemyJill(atn::Task* parent, const gs::NpcSetPoint* point)
       mAttackChanceFrame(9.0f),
       mAttackBonusRate(0.3f),
       mGuardBonusRate(0.0f),
-      mAttackHit(0),
-      mAttackHitTimer(0),
+      mGuardDown(0),
+      mGuardDownTimer(0),
       mCatchNext(0),
       mUnk159C(0),
       mAttackWaitTimer(0),
@@ -126,7 +126,7 @@ void EnemyJill::ReadParameter() {
         } else if (strcmp(cell, "Event") == 0) {
             EventParam event;
             event.mStartFlag = atoi(csv.GetNextCell());
-            event.mMissFlag = atoi(csv.GetNextCell());
+            event.mResultFlag = atoi(csv.GetNextCell());
             event.mHpRate = atn::atof(csv.GetNextCell());
             event.mColMatIndex = atoi(csv.GetNextCell());
             mEvent.push_back(event);
@@ -170,14 +170,14 @@ void EnemyJill::Execute() {
         if (mCtrlMode == CONTROL_MODE_AI) {
             SetControlMode(CONTROL_MODE_ACTION);
         }
-        if (mAttackHit) {
-            mAttackHitTimer--;
-            if (mAttackHitTimer < 0) {
-                mAttackHit = 0;
-                mAttackHitTimer = 0;
+        if (mGuardDown) {
+            mGuardDownTimer--;
+            if (mGuardDownTimer < 0) {
+                mGuardDown = 0;
+                mGuardDownTimer = 0;
             }
         } else {
-            mAttackHitTimer = 0;
+            mGuardDownTimer = 0;
         }
         if (mAIData.mBattleMode != 0) {
             mActionTimer++;
@@ -192,7 +192,7 @@ void EnemyJill::Execute() {
             if (mEventPlayIndex >= 0) {
                 const EventParam& event = mEvent[mEventPlayIndex];
                 if (GameTask::Order()->GetLocalFlag(event.mStartFlag) != 1) {
-                    if (GameTask::Order()->GetLocalFlag(event.mMissFlag) == 1) {
+                    if (GameTask::Order()->GetLocalFlag(event.mResultFlag) == 1) {
                         mColMatIndex = event.mColMatIndex;
                         StartColorChange();
                         mCatchNext = 1;
@@ -314,7 +314,7 @@ void EnemyJill::Damaged(AttackInfo& info, int unused) {
             break;
     }
     EnemyTask::Damaged(info, unused);
-    mAttackHit = 0;
+    mGuardDown = 0;
     mDamagedCount++;
     if (mCtrlMode == CONTROL_MODE_PROGRAM &&
         (mCtrlModeSub == CTRL_SUB_DAMAGE || mCtrlModeSub == CTRL_SUB_KNOCKDOWN || mCtrlModeSub == CTRL_SUB_GUARD)) {
@@ -585,7 +585,7 @@ void EnemyJill::UpdateWait() {
             SetControlMode(CONTROL_MODE_ACTION);
             break;
         default:
-            if (mAttackHit == 0) {
+            if (mGuardDown == 0) {
                 mGuard = 1;
             }
             mLookTarget = mAIData.mTarget;
@@ -623,14 +623,14 @@ void EnemyJill::UpdateApproach() {
     }
 }
 
-// The player avoids an attack that has hit for a while.
-inline void EnemyJill::SetAttackHit() {
+// An attack has hit. If the player guards, this enemy does not guard for 30 frames.
+inline void EnemyJill::SetGuardDown() {
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     if (player != 0 && player->GetGuard()) {
-        mAttackHit = 1;
-        mAttackHitTimer = 30;
+        mGuardDown = 1;
+        mGuardDownTimer = 30;
     } else {
-        mAttackHit = 0;
+        mGuardDown = 0;
     }
 }
 
@@ -668,7 +668,7 @@ void EnemyJill::UpdateAttack() {
                         CalcBaseMatrix();
                         int hit = BattleTask::instance_->Attack(0, 0, this, mSkill, mHitId, 0.0f, 30, mRestHitNum);
                         if (hit != 0) {
-                            SetAttackHit();
+                            SetGuardDown();
                         }
                         if (mRestHitNum > 0) {
                             mRestHitNum -= hit;
@@ -780,7 +780,7 @@ void EnemyJill::UpdateSpecialAttack() {
             BattleTask::instance_->Attack(0, 0, this, mChaosAttackSkill, mHitId, 0.0f, 10, mRestHitNum);
         } else if (mModel.GetMotionFrame(0) >= 46.0f && mModel.GetMotionFrame(0) <= 51.0f) {
             if (BattleTask::instance_->Attack(0, 0, this, mNormalAttack, mHitId, 0.0f, 10, mRestHitNum)) {
-                SetAttackHit();
+                SetGuardDown();
             }
         }
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {

@@ -91,7 +91,7 @@ public:
     int mActionTimer;                        // +0x14E8, frames in this action
     int mDamagedCount;                       // +0x14EC, number of hits, compared with mDamagedCountMax
     int mDamagedCountMax;                    // +0x14F0
-    int mStateEndTimer;                      // +0x14F4, frames since the last SelectAttack
+    int mStateEndTimer;                      // +0x14F4, frames since it appeared, without those of the weakness
     int mStateEndTime;                       // +0x14F8
     int mAttackCount;                        // +0x14FC, attacks since the last roar
     int mSinceAttackTimer;                   // +0x1500, frames since the last attack

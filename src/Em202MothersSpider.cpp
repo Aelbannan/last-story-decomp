@@ -286,6 +286,7 @@ void Em202MothersSpider::Damaged(AttackInfo& info, int unused) {
         if (info.mSkill->mType != db::Skill::TYPE_MAGIC) {
             bool guard = false;
             float dot = (info.mHitPosition - mPosition).Dot(GetDirection());
+            // BUG: the angle is in degrees, but cos takes radians.
             if (dot > (float)cos(mGuardTheta / 2.0f)) {
                 guard = true;
             }
@@ -393,7 +394,7 @@ void Em202MothersSpider::UpdateMove() {
         move.Normalize();
         atn::DirectionToRotation(move);
         mRotation.y = move.y;
-        if (mIsReinforceMove != 0) {
+        if (mIsFastMove != 0) {
             rate *= 2.5f;
         } else if (targetDistance < mStopDist) {
             rate = 0.0f;
@@ -422,7 +423,7 @@ void Em202MothersSpider::SelectAction() {
             mCaughtCharas.empty()) {
             StartMoveThread();
         } else if ((mTarget->GetPosition() - mPosition).GetLengthXZ() <= mAttackDist) {
-            if (mTackleCount % 5 == 0) {
+            if (mAttackCount % 5 == 0) {
                 StartAttack();
             } else {
                 StartTackle();
@@ -484,7 +485,7 @@ void Em202MothersSpider::UpdateSwallow() {
 void Em202MothersSpider::StartMoveSpitOut() {
     ResetAction();
     mActionMode = ACTION_MODE_MOVE_SPIT_OUT;
-    mIsReinforceMove = 1;
+    mIsFastMove = 1;
     if (mSpitOutPoint != 0) {
         MoveToWarpPoint(mSpitOutPoint->mId, CharaPointMove::FLAG_EXACT_POINT);
     } else {
@@ -496,7 +497,7 @@ void Em202MothersSpider::UpdateMoveSpitOut() {
     atn::Vector3 difference = mPosition - mSpitOutPoint->mPosition;
     difference.y = 0.0f;
     if (difference.GetSquareLength() < 100.0f) {
-        mIsReinforceMove = 0;
+        mIsFastMove = 0;
         StartSpitOut();
     } else {
         UpdateMove();

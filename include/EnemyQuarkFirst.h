@@ -79,7 +79,7 @@ public:
     const db::Skill* mPikeSkill;      // +0x1518
     const db::Skill* mJumpAttack;     // +0x151C
     const db::Skill* mStanceSkill[2];  // +0x1520
-    atn::EfpFile mBs007aEfp;        // +0x1528, ef_mc002a
+    atn::EfpFile mBs007aEfp;        // +0x1528, ef_bs007a
     atn::EfpFile mBu047aEfp;        // +0x1534
     EnemyQuarkSecond* mSecond;      // +0x1540, enemy with the script id "SecondScriptId"
     EventFlag mFullGuardActNotifyFlag;    // +0x1544

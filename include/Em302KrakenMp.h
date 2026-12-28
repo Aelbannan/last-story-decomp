@@ -169,7 +169,7 @@ public:
     std::vector<KrakenFootMpOrder> mActCommand;  // +0x1638
     int mUnk1644;                      // +0x1644, 0x802DE220, only cleared
     int mReinforceCount;               // +0x1648, number of times it called enemies
-    int mSkill625Used;                 // +0x164C, 1 = it has used the skill 625
+    int mLeaderCommandUsed;            // +0x164C, 1 = it has used db::SKILL_ID_MP_LEADER_COMMAND
     bool mDeathStarted;                // +0x1650, the death was started
     int mDeathTimer;                   // +0x1654, frames until the end of the death
     atn::MindowsScopePtr mMindows;     // +0x1658

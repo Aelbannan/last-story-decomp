@@ -29,7 +29,7 @@ class Em309Ghoul : public EnemyTask {
 public:
     // Values of mActionMode, after those of CharaTask. Names descriptive, from the functions of the modes.
     enum {
-        ACTION_MODE_SHAKE = 6,            // charges, then three rows of explosions (mShakeRot, mShakeGap, mShakeLength)
+        ACTION_MODE_SHAKE = 6,            // charges, then three rows of explosions
         ACTION_MODE_ATTACK_NORMAL_2 = 7,  // skill 1611, only from the keyboard
         ACTION_MODE_ATTACK_LONG = 8,      // a line of explosions, skill 1612; never started
         ACTION_MODE_JUMP_ATTACK = 9,      // with the right hand at the first player, skill 1614
@@ -60,16 +60,16 @@ public:
     void StartNormalAttack();  // 0x80300654, name descriptive: starts ACTION_MODE_ATTACK, skill 1610
     void StartShake();   // 0x8030073C, name descriptive: starts ACTION_MODE_SHAKE
     void StartJumpAttack();  // 0x803009F4, name descriptive: starts ACTION_MODE_JUMP_ATTACK
-    void StartDamageRolling();  // 0x80300AD8, name descriptive: starts mActionMode 10
-    void StartAttackRolling();  // 0x80300DF4, name descriptive: starts mActionMode 11
-    void StartFit();  // 0x803010BC, name descriptive: starts mActionMode 12
+    void StartDamageRolling();  // 0x80300AD8, name descriptive: starts ACTION_MODE_DAMAGE_ROLLING
+    void StartAttackRolling();  // 0x80300DF4, name descriptive: starts ACTION_MODE_ATTACK_ROLLING
+    void StartFit();  // 0x803010BC, name descriptive: starts ACTION_MODE_FIT
     void StartRollWait();  // 0x80301200, name descriptive: starts ACTION_MODE_ROLL_WAIT
     void UpdateShake();  // 0x80301DDC, name descriptive: ACTION_MODE_SHAKE
     void UpdateAttackLong();  // 0x803026F0, name descriptive: ACTION_MODE_ATTACK_LONG
     void UpdateJumpAttack();  // 0x80302B84, name descriptive: ACTION_MODE_JUMP_ATTACK
-    void UpdateDamageRolling();  // 0x80302F94, name descriptive: mActionMode 10, rolls after damage
-    void UpdateAttackRolling();  // 0x803041C8, name descriptive: mActionMode 11, rolls as an attack
-    void UpdateFit();  // 0x80304718, name descriptive: mActionMode 12, waits for mFitTime, then rolls to attack
+    void UpdateDamageRolling();  // 0x80302F94, name descriptive: ACTION_MODE_DAMAGE_ROLLING, rolls after damage
+    void UpdateAttackRolling();  // 0x803041C8, name descriptive: ACTION_MODE_ATTACK_ROLLING, rolls as an attack
+    void UpdateFit();  // 0x80304718, name descriptive: ACTION_MODE_FIT, waits for mFitTime, then rolls to attack
     // 0x80304B40, name descriptive: is one of the two walls between this and the first player
     bool IsWallBeforePlayer();
     void UpdateExplosionRows();  // 0x80304FC0, name descriptive: three rows of explosions
@@ -114,7 +114,7 @@ public:
     int mRollHitCount;                  // +0x15E4, 0x802FC93C: hits at the wall or turns while it rolls
     unsigned char mUnk15E8[0x4];        // +0x15E8, never used
     int mUnk15EC;                       // +0x15EC, 0x802FC940, never read
-    int mAttackTimer;                   // +0x15F0, 0x802FC944
+    int mAttackCount;                   // +0x15F0, 0x802FC944: 1 + actions since the last ACTION_MODE_FIT
     atn::Vector3 mHitRollMove;          // +0x15F4, 0x80303CD8: mRollMove after the last hit, only for the debug drawing
     const gs::WarpPoint* mCenterPoint;  // +0x1600, point 901 (0x802FCCF8)
     const gs::WarpPoint* mPoint1104;    // +0x1604, point 1104 (0x802FCEB8)
@@ -127,9 +127,9 @@ public:
     atn::Vector2 mWallEnds[2][2];       // +0x1638, x and z of the ends of two walls (0x802FCDF8, 0x80304C10)
     CharaTask* mUnk1658;                // +0x1658, 0x80304CC4, never read
     unsigned char mUnk165C[0xC];        // +0x165C, never used
-    bool mNoMove;                       // +0x1668, 0x802FC950: always set
+    bool mNoMove;                       // +0x1668, 0x802FC950: a base point is missing, it stays
     bool mUnk1669;                      // +0x1669, 0x802FC954, never read
-    bool mHideDebugCircle;              // +0x166A, 0x802FC958: always set
+    bool mHideDebugCircle;              // +0x166A, 0x802FC958: the center point 901 is missing
     CharaParam* mNormalParam;           // +0x166C, "em_dg010Boss" (0x802FCECC)
     CharaParam* mWeakParam;             // +0x1670, "em_dg010Boss_B" (0x802FCEE0)
     atn::LH_Xsca mCameraFiles[2];       // +0x1674, array built at 0x802FC95C

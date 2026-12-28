@@ -80,7 +80,7 @@ public:
     int mUnk1514;                   // +0x1514, 0x80250AF4, only cleared
     int mAfterCounterRequest;       // +0x1518, the next action is ACTION_MODE_AFTER_COUNTER; nothing sets it
     int mIsFirstFrame;              // +0x151C, 0x80250ADC
-    int mSwapHitCount;              // +0x1520, 0x80250AFC: falls since the last swap of the places
+    int mSwapHitCount;              // +0x1520, 0x80250AFC: hits with a reaction since the last swap of the places
     int mSwapHitMax;                // +0x1524, 0x80250AE4
     const gs::WarpPoint* mJumpPoint;  // +0x1528, "JumpPoint" (0x802510AC)
     const gs::WarpPoint* mWarpPoint;  // +0x152C, "WarpPoint" (0x80251120)

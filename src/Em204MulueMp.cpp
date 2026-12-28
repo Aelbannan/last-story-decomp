@@ -74,7 +74,7 @@ inline void Em204MulueMp::ClearEffects() {
 }
 
 inline void Em204MulueMp::ResetAction() {
-    mActionMode = ACTION_MODE_WAIT;
+    mActionMode = ACTION_MODE_MOVE;
     SetControlMode(CONTROL_MODE_ACTION);
     ClearEffects();
     mCapsuleActive = 1;
@@ -288,8 +288,8 @@ bool Em204MulueMp::Query() {
 void Em204MulueMp::Execute() {
     SetCapsuleEnable(mCapsuleActive);
     if (!mRemote) {
-        if (IsLiving() && mActionMode != ACTION_MODE_WAIT && !CanFight()) {
-            SetActionMode(ACTION_MODE_WAIT);
+        if (IsLiving() && mActionMode != ACTION_MODE_MOVE && !CanFight()) {
+            SetActionMode(ACTION_MODE_MOVE);
         }
         UpdateActionMode();
     } else if (mActionMode == ACTION_MODE_DEATH) {
@@ -508,7 +508,7 @@ void Em204MulueMp::UpdateSpin() {
     }
 }
 
-// Action mode 6.
+// ACTION_MODE_MOVE.
 void Em204MulueMp::Move() {
     switch (mCtrlMode) {
         case CONTROL_MODE_PROGRAM:

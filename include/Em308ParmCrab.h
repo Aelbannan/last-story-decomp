@@ -102,7 +102,7 @@ public:
     float mRecoverRate;              // +0x1584, "RecoverRate"
     float mRecoverStartRate;         // +0x1588, "RecoverStartRate"
     float mRecoverEndRate;           // +0x158C, "RecoverEndRate"
-    int mUnk1590;                    // +0x1590, 0x802F6F4C, never read
+    int mDamagedCount;               // +0x1590, 0x802F6F4C, hits since it last fled, never read
     float mEscapeHpRate;             // +0x1594, "EscapeHpRate"
     float mEscapeSpeed;              // +0x1598, "EscapeSpeed"
     const gs::WarpPoint* mEscapePoint;// +0x159C, 0x802FC428, point that it flees to

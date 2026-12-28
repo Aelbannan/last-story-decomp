@@ -84,7 +84,7 @@ EnemyTrista::EnemyTrista(atn::Task* parent, const gs::NpcSetPoint* point)
       mCurrentEventIndex(-1),
       mLastEventIndex(-1),
       mCameraActive(0),
-      mShinganAvoided(0),
+      mShinganBroken(0),
       mShinganActive(0),
       mShinganTimer(0.0f),
       mNormalAttack(0),
@@ -163,7 +163,7 @@ void EnemyTrista::ReadParameter() {
         } else if (strcmp(cell, "Event") == 0) {
             EventParam event;
             event.mStartFlag = atoi(csv.GetNextCell());
-            event.mMissFlag = atoi(csv.GetNextCell());
+            event.mResultFlag = atoi(csv.GetNextCell());
             event.mHpRate = atn::atof(csv.GetNextCell());
             mEvent.push_back(event);
         }
@@ -207,7 +207,7 @@ void EnemyTrista::Execute() {
         if (mCurrentEventIndex >= 0) {
             const EventParam& event = mEvent[mCurrentEventIndex];
           if (GameTask::instance_->GetLocalFlag(event.mStartFlag) != 1) {
-            if (GameTask::instance_->GetLocalFlag(event.mMissFlag) == 0) {
+            if (GameTask::instance_->GetLocalFlag(event.mResultFlag) == 0) {
                 mLastEventIndex = mCurrentEventIndex;
                 if (mLastEventIndex >= 1) {
                     mUseShingan = 1;
@@ -225,9 +225,9 @@ void EnemyTrista::Execute() {
             GameTask* game = GameTask::instance_;
             EndCamera(&game->GetCamera());
         }
-        if (mShinganAvoided &&
+        if (mShinganBroken &&
             !(mCtrlMode == CONTROL_MODE_PROGRAM && 0x14 <= mCtrlModeSub && mCtrlModeSub <= CTRL_SUB_KNOCKDOWN)) {
-            mShinganAvoided = 0;
+            mShinganBroken = 0;
         }
         if (mShinganActive) {
             mShinganTimer -= atn::RenderConfig::instance_->GetFrameStep();
@@ -595,7 +595,7 @@ void EnemyTrista::Damaged(AttackInfo& info, int unused) {
             SetShinganActive(0, 0.0f);
             GameTask::instance_->SetLocalFlag(118, 1);
             info.mIgnoreFlags |= AttackInfo::FLAG_GUARDED;
-            mShinganAvoided = 1;
+            mShinganBroken = 1;
         }
     }
     CharaTask::Damaged(info, unused);
@@ -609,7 +609,7 @@ void EnemyTrista::SetDead() {
 }
 
 bool EnemyTrista::IsEventAttack() {
-    if (mShinganActive || mShinganAvoided) {
+    if (mShinganActive || mShinganBroken) {
         return false;
     }
     if (mCurrentEventIndex >= 0) {

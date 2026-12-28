@@ -138,8 +138,8 @@ public:
     int mActionTimer;                      // +0x14B8, 0x803388FC, frames of the action or of the step
     int mBarrierState;                     // +0x14BC, 0x80338900, 1 = has a barrier, 2 = the HP are used up
     int mAttackWaitTimer;                  // +0x14C0, 0x80338904, frames since the last action
-    PlayerTask* mType4Player;              // +0x14C4, 0x80338908: player with the number 4
-    bool mType4Chants;                     // +0x14C8, 0x8033890C: mType4Player uses skill 6042
+    PlayerTask* mYuris;                    // +0x14C4, 0x80338908
+    bool mYurisChants;                     // +0x14C8, 0x8033890C: mYuris chants db::SKILL_ID_BIG_BANG
     // The skills and the tables come from the file of mParamFile; the names are the keys there (0x80338FD0).
     const db::Skill* mBurstSkill;          // +0x14CC, 0x803395F8
     const db::Skill* mLaserSkill;          // +0x14D0, 0x8033951C
@@ -150,9 +150,9 @@ public:
     const db::Skill* mRainSkill[2];        // +0x14E4, indexed at 0x80339668; length up to the next known member
     std::vector<int> mRangeTable[3][3];    // +0x14EC, numbers of the next actions by mode and range (0x8033A8FC)
     int mMode;                             // +0x1558, 0x80338918, 0 to 2, by the HP left (0x80339B04)
-    int mRangeIndex0;                      // +0x155C, 0x80338920
-    int mRangeIndex1;                      // +0x1560, 0x80338924
-    int mRangeIndex2;                      // +0x1564, 0x80338928
+    int mShortRangeIndex;                  // +0x155C, 0x80338920
+    int mMiddleRangeIndex;                 // +0x1560, 0x80338924
+    int mLongRangeIndex;                   // +0x1564, 0x80338928
     AttackWay mAttackWay;                  // +0x1568, constructed at 0x8033892C
     atn::Vector3 mCenterPosition;          // +0x1598, constructed at 0x80338934
     atn::EfpFile mBs072fEfp;               // +0x15A4, constructed at 0x8033893C
@@ -170,8 +170,8 @@ public:
     float mSonicRadius;                    // +0x1648, 0x80338998
     atn::Vector3 mSonicPosition;           // +0x164C, constructed at 0x8033899C
     int mSonicHitId;                       // +0x1658, 0x8033D524
-    int mExtraActionNext;                  // +0x165C, 0x803389A0: action 5 or 3 after three attacks
-    int mExtraActionKind;                  // +0x1660, 0x803389A8: changes with each of them
+    int mExtraActionNext;                  // +0x165C, 0x803389A0: the skill of mExtraActionKind follows
+    int mExtraActionKind;                  // +0x1660, 0x803389A8: 0 = SKILL_HOMING_SWORD, 1 = SKILL_BULLET_RAIN
     int mAttackCount;                      // +0x1664, 0x803389AC
     atn::EffFile mBs051bEff;               // +0x1668, constructed at 0x803389B0
     atn::EfpFile mBd008dEfp;               // +0x1674, constructed at 0x803389B8

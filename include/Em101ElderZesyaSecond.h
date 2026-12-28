@@ -22,7 +22,7 @@ class Em101ElderZesyaSecond : public EnemyTask {
 public:
     // Values of mActionMode from 7 on. Names descriptive, from the functions that start and update them.
     enum {
-        ACTION_MODE_CHARGE = 7, ACTION_MODE_EXPLOSION = 8, ACTION_MODE_BARRIER = 9, ACTION_MODE_WARP = 10,
+        ACTION_MODE_CHANT = 7, ACTION_MODE_THUNDER = 8, ACTION_MODE_BARRIER = 9, ACTION_MODE_WARP = 10,
         ACTION_MODE_APPEAR = 11
     };
 
@@ -45,9 +45,9 @@ public:
     void PlayBarrierEfp();
     void ControlBarrier();        // action mode 9
     void UpdateMagicFlag();       // local flag 236: the magic began
-    void UpdateCharge();          // 0x8025BD1C, name descriptive: action mode 7: charges a skill
-    void UpdateExplosion();       // 0x8025BF58, name descriptive: action mode 8: explosion at the target
-    void StartSkillCharge(int index);  // 0x8025C29C, name descriptive: starts action mode 7
+    void UpdateChant();           // 0x8025BD1C, name descriptive: action mode 7: chants a skill
+    void UpdateThunder();         // 0x8025BF58, name descriptive: action mode 8: thunder at the target
+    void StartSkillChant(int index);   // 0x8025C29C, name descriptive: starts action mode 7
     void AppearAtOtherPoint();    // 0x8025C460, name descriptive: appears at another point
     void StartBarrierBreak();     // 0x8025C624, name descriptive: the barrier breaks
     // 0x8025C7A8, name descriptive: one of the three points farthest away
@@ -63,9 +63,9 @@ public:
     int mActionTimer;                                // +0x14D8, frames since the start of the action
     int mBarrierReady;                               // +0x14DC, 1 when the barrier may start
     int mSkillIndex;                                 // +0x14E0, index in mSkillIds
-    atn::Vector3 mExplodePosition;                   // +0x14E4, position of the explosion
+    atn::Vector3 mThunderPosition;                   // +0x14E4, position of the thunder
     atn::Vector3 mRiseStartPosition;                 // +0x14F0, position at the start of action mode 7
-    int mSkillIds[2];                                // +0x14FC, 1510 and 1514; the name is descriptive
+    int mSkillIds[2];                                // +0x14FC, thunder and damage circle; the name is descriptive
     int mNearPlayerCount;                            // +0x1504, warps at mWarpCount
     atn::Vector3 mWarpPosition;                      // +0x1508, position to appear at
     float mWarpRotationY;                            // +0x1514, rotation to appear with

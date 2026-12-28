@@ -761,7 +761,7 @@ void Em403WarLion::SelectAction() {
                     if (IsAngry() && rand() % 50 < 30) {
                         mStartExplosion = 1;
                     }
-                    bool isJump = false;
+                    bool isRush = false;
                     if (rand() % 50 < 10) {
                         atn::ColliResult entry;
                         atn::Vector3 start = mPosition;
@@ -775,11 +775,11 @@ void Em403WarLion::SelectAction() {
                                 mMoveGoal.y = mPosition.y;
                                 mGoalRotation.Set(0.0f, atn::GetRotationFromDirection(difference).y, 0.0f);
                                 StartRush();
-                                isJump = true;
+                                isRush = true;
                             }
                         }
                     }
-                    if (!isJump) {
+                    if (!isRush) {
                         StartNormalAttack(0);
                     }
                 } else if (IsAngry()) {
@@ -962,7 +962,7 @@ void Em403WarLion::UpdateNormalAttack() {
         atn::Vector3 direction = mTarget->GetPosition() - mPosition;
         float angle = atn::NormalizeDegree(
             atn::RadToDeg(atn::GetRotationFromDirection(direction.GetNormalize()).y - mRotation.y));
-        // The limit is in radians, the angle is not.
+        // BUG: the limit is in radians, the angle in degrees.
         float absAngle = atn::Abs(angle);
         if (absAngle > atn::math::DegreeToRadian(2.0f)) {
             angle = angle / absAngle * atn::math::DegreeToRadian(2.0f);
@@ -1199,6 +1199,7 @@ void Em403WarLion::UpdateLeap() {
 void Em403WarLion::UpdateHold() {
     if (mHoldChara == 0 || mHoldChara->GetCtrlMode() != CONTROL_MODE_PROGRAM ||
         mHoldChara->GetCtrlModeSub() != CTRL_SUB_MAT_HOLD) {
+        // BUG: mHoldChara may be 0 here.
         bool isDamaged = mHoldChara->GetCtrlMode() == CONTROL_MODE_PROGRAM &&
                          mHoldChara->GetCtrlModeSub() == CTRL_SUB_GUARD_COUNTER;
         StartHoldEnd(isDamaged ? 0.7f : 1.0f);

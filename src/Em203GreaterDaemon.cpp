@@ -70,8 +70,8 @@ inline void Em203GreaterDaemon::StartTakeOff() {
     mGroundTimer = 0;
 }
 
-// The stun starts only after the damage on the ground, and not during some actions.
-inline bool Em203GreaterDaemon::IsStunEnable(int mode) const {
+// Can a skill with tension start ACTION_MODE_AIR_DAMAGE? Only while it is silenced, and not during some actions.
+inline bool Em203GreaterDaemon::CanStartAirDamage(int mode) const {
     if (mNextAirAction != 3) {
         return false;
     }
@@ -335,8 +335,8 @@ void Em203GreaterDaemon::Execute() {
             case ACTION_MODE_STUN:
                 UpdateStun();
                 break;
-            case ACTION_MODE_GROUND_DAMAGE:
-                UpdateGroundDamage();
+            case ACTION_MODE_SILENCED:
+                UpdateSilenced();
                 break;
             case ACTION_MODE_AIR_DAMAGE:
                 UpdateAirDamage();
@@ -358,7 +358,7 @@ void Em203GreaterDaemon::Draw() {
 }
 
 void Em203GreaterDaemon::Damaged(AttackInfo& info, int unused) {
-    bool down = mStatus.IsSilence();
+    bool wasSilenced = mStatus.IsSilence();
     info.mForce *= 0.0f;
     if (mLowHp != 0 || info.mSkill == mAbsorbSkill) {
         info.mResult.mAmount = 0;
@@ -372,7 +372,7 @@ void Em203GreaterDaemon::Damaged(AttackInfo& info, int unused) {
     DamagedSub(info);
     if (mActionMode != ACTION_MODE_SPECIAL_BREATH && info.mSkill != 0) {
         if ((info.mSkill->mFlags & db::Skill::FLAG_USE_TENSION) == db::Skill::FLAG_USE_TENSION) {
-            if (IsStunEnable(mActionMode)) {
+            if (CanStartAirDamage(mActionMode)) {
                 mActionMode = ACTION_MODE_AIR_DAMAGE;
                 ResetAction();
                 SetControlMode(CONTROL_MODE_PROGRAM);
@@ -388,9 +388,9 @@ void Em203GreaterDaemon::Damaged(AttackInfo& info, int unused) {
                 mUnk1974 = 0;
                 atn::EffectManager::GetInstance()->GroupClear(this, atn::eff::GROUP_ANY, 1);
             }
-        } else if (!down && mStatus.IsSilence()) {
+        } else if (!wasSilenced && mStatus.IsSilence()) {
             ResetAction();
-            mActionMode = ACTION_MODE_GROUND_DAMAGE;
+            mActionMode = ACTION_MODE_SILENCED;
             SetControlMode(CONTROL_MODE_ACTION);
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
@@ -605,7 +605,7 @@ void Em203GreaterDaemon::FlyToNextPoint(int curve) {
         if (route[3] == 0) {
             route[3] = GameTask::Order()->GetCurrentScene()->GetNextPoint(route[1], start);
         }
-    } else if (mActionMode == ACTION_MODE_FLY_2) {
+    } else if (mActionMode == ACTION_MODE_HOVER) {
         int start = GameTask::Order()->GetCurrentScene()->FindMovePoint(
             mFlightStartPoint->mPosition, GetColliMask(), 0, 1, -1.0f, 1);
         int end = GameTask::Order()->GetCurrentScene()->FindMovePoint(mFlightEndPoint->mPosition, GetColliMask(), 0, 1,
@@ -1138,7 +1138,7 @@ void Em203GreaterDaemon::UpdateStun() {
     }
 }
 
-void Em203GreaterDaemon::UpdateGroundDamage() {
+void Em203GreaterDaemon::UpdateSilenced() {
     GameTask* game = GameTask::Order();
     if (mModel.GetMotionFrame(0) < 20.0f) {
         atn::Vector3 position(mModel.GetNodeMatrix("neck")->GetTranslation());

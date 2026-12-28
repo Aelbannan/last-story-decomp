@@ -42,7 +42,7 @@ Em401_01_WhiteLeoPard::Em401_01_WhiteLeoPard(atn::Task* parent, const gs::NpcSet
       mUnk14C8(0.0f),
       mBlinkFrame(0),
       mAttackWaitTimer(0),
-      mAttackTimer(0),
+      mAttackCount(0),
       mMovePointId(9999),
       mPrevAttractHate(0),
       mDebugDisp(0),
@@ -352,10 +352,10 @@ void Em401_01_WhiteLeoPard::UpdateMove() {
             if (distance < mAttackDistance && mAttackWaitTimer > mInterval) {
                 AttackAITarget(db::SKILL_ID_MELEE);
                 mAttackWaitTimer = 0;
-                mAttackTimer++;
+                mAttackCount++;
                 return;
             }
-        } else if (mAttackTimer >= mAttackTime) {
+        } else if (mAttackCount >= mAttackTime) {
             const gs::WarpPoint* point = scene->FindPoint(mMovePointId);
             if (point == 0) {
                 mMovePointId = sPointIds[rand() % 3];
@@ -367,14 +367,14 @@ void Em401_01_WhiteLeoPard::UpdateMove() {
                 mPointMove.Reset();
                 MoveToChara(mAIData.mTarget, -1.0f, 0);
                 mMovePointId = 9999;
-                mAttackTimer = 0;
+                mAttackCount = 0;
                 mAttackWaitTimer = 0;
             }
         } else if (mAttackWaitTimer > mInterval) {
             if (distance < mAttackDistance) {
                 AttackAITarget(db::SKILL_ID_MELEE);
                 mAttackWaitTimer = 0;
-                mAttackTimer++;
+                mAttackCount++;
                 return;
             }
             if (distance > mRushDistance && mAttackWaitTimer > mInterval * 2) {
@@ -382,7 +382,7 @@ void Em401_01_WhiteLeoPard::UpdateMove() {
                 if (target != 0) {
                     StartRush(target);
                     mAttackWaitTimer = 0;
-                    mAttackTimer++;
+                    mAttackCount++;
                     return;
                 }
             }
@@ -733,6 +733,7 @@ void Em401_01_WhiteLeoPard::UpdateDash() {
         return;
     }
     mDashSpeed += 0.3f;
+    // BUG: MAX instead of MIN, the dash has its full speed at once.
     mDashSpeed = MAX(mDashSpeed, 6.0f);
     atn::Vector3 move = mDashDirection * mDashSpeed;
     atn::ColliResult entry;

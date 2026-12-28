@@ -58,8 +58,8 @@ inline bool EnemyQuarkSecond::IsMotionFrame(float start, float end) const {
 
 EnemyQuarkSecond::EnemyQuarkSecond(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mTarget(0), mActionState(0), mActionTimer(0), mBarrierState(0),
-      mAttackWaitTimer(0), mType4Player(0), mType4Chants(false), mSonicSkill(0), mMode(0), mRangeIndex0(0),
-      mRangeIndex1(0), mRangeIndex2(0), mBarrierDone(false), mSonicActive(false), mSonicRadius(0.0f),
+      mAttackWaitTimer(0), mYuris(0), mYurisChants(false), mSonicSkill(0), mMode(0), mShortRangeIndex(0),
+      mMiddleRangeIndex(0), mLongRangeIndex(0), mBarrierDone(false), mSonicActive(false), mSonicRadius(0.0f),
       mExtraActionNext(0), mExtraActionKind(0), mAttackCount(0), mDownCount(150), mStundUpDamageCount(10),
       mDownHitCount(0), mUnk16B0(false), mGatheringBurstNext(false), mUnk16B2(false), mUnk16B3(true),
       mIsAppearing(false), mBurstHitCount(0), mGatheringBurstCount(15), mGatheringTime(1200), mThird(0), mDebugDisp(0),
@@ -193,7 +193,7 @@ bool EnemyQuarkSecond::Query() {
             } while (csv.NextLine());
         }
         mBarrierHp = mBarrierHpMax;
-        mType4Player = PlayerManager::Order()->GetPlayerByType(db::PLAYER_TYPE_YURIS);
+        mYuris = PlayerManager::Order()->GetPlayerByType(db::PLAYER_TYPE_YURIS);
         if (mSonicSkill != 0) {
             mStatus.SetSkillPack(3, SkillPack(mSonicSkill->mId));
         }
@@ -267,9 +267,9 @@ void EnemyQuarkSecond::Execute() {
             atn::EffectManager::GetInstance()->PlayEfp(mBu040aEfp, &mModel, atn::Vector3(0.0f, 0.0f, 0.0f),
                                                        atn::Vector3(0.0f, 0.0f, 0.0f), 4.0f);
             GameTask::Order()->SetGlobalFlag(GLOBAL_FLAG_YURIS_BIG_BANG, 1, 0);
-            mType4Player->GetStatus()->SetPlayerSkills();
-            mType4Player->GetStatus()->mTension = 1.0f;
-            mType4Player->GetModel()->SetNodeVisible("op_eyepatch", 0);
+            mYuris->GetStatus()->SetPlayerSkills();
+            mYuris->GetStatus()->mTension = 1.0f;
+            mYuris->GetModel()->SetNodeVisible("op_eyepatch", 0);
         }
     }
     if (mStatus.GetHPRate() < 0.5f) {
@@ -286,22 +286,22 @@ void EnemyQuarkSecond::Execute() {
     } else {
         mStatus.SetTensionRate(0.0f);
     }
-    if (mBarrierState == 1 && mType4Player->GetStatus()->mTension >= 1.0f) {
-        if (mType4Chants) {
-            if (mType4Player->GetCtrlModeSub() == CTRL_SUB_MAGIC) {
+    if (mBarrierState == 1 && mYuris->GetStatus()->mTension >= 1.0f) {
+        if (mYurisChants) {
+            if (mYuris->GetCtrlModeSub() == CTRL_SUB_MAGIC) {
                 SetLocalFlagOnce(119, 1);
-                mType4Chants = false;
-            } else if (mType4Player->GetCtrlModeSub() != CTRL_SUB_CHANT) {
+                mYurisChants = false;
+            } else if (mYuris->GetCtrlModeSub() != CTRL_SUB_CHANT) {
                 SetLocalFlagOnce(117, 1);
-                mType4Chants = false;
+                mYurisChants = false;
             }
-        } else if (mType4Player->GetCtrlModeSub() == CTRL_SUB_CHANT &&
-                   mType4Player->GetSkill()->mId == db::SKILL_ID_BIG_BANG) {
-            mType4Chants = true;
+        } else if (mYuris->GetCtrlModeSub() == CTRL_SUB_CHANT &&
+                   mYuris->GetSkill()->mId == db::SKILL_ID_BIG_BANG) {
+            mYurisChants = true;
         }
     }
     PlayerManager::Order()->GetLeader();  // the result is not used
-    int isLook = 0;
+    int breaksGimmicks = 0;
     if (mAIData.mBattleMode == 0 || mTarget == 0) {
         SetControlMode(CONTROL_MODE_ACTION);
         SetTargetMode(TARGET_MODE_AUTO);
@@ -322,7 +322,7 @@ void EnemyQuarkSecond::Execute() {
                 break;
             case ACTION_MODE_PIERCE:
                 UpdatePierce();
-                isLook = 1;
+                breaksGimmicks = 1;
                 break;
             case ACTION_MODE_FALL:
                 UpdateFall();
@@ -338,11 +338,11 @@ void EnemyQuarkSecond::Execute() {
                 break;
             case ACTION_MODE_BULLET_RAIN:
                 UpdateBulletRain();
-                isLook = 1;
+                breaksGimmicks = 1;
                 break;
             case ACTION_MODE_GATHERING_BURST:
                 UpdateGatheringBurst();
-                isLook = 1;
+                breaksGimmicks = 1;
                 break;
             case ACTION_MODE_BARRIER:
                 UpdateBarrier();
@@ -350,7 +350,7 @@ void EnemyQuarkSecond::Execute() {
             default:
                 UpdateFollow();
                 SelectAction();
-                isLook = 1;
+                breaksGimmicks = 1;
                 break;
             }
         }
@@ -372,7 +372,7 @@ void EnemyQuarkSecond::Execute() {
     UpdateStatus();
     Update();
     UpdateColliCapsule();
-    DamageGimmicks(100, 25.0f, 2 * (float)M_PI, isLook);
+    DamageGimmicks(100, 25.0f, 2 * (float)M_PI, breaksGimmicks);
     if (mDebugDisp) {
         if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'L')) {
             StartLaser();
@@ -521,17 +521,17 @@ void EnemyQuarkSecond::SelectAction() {
             if (IsFarFromRoomCenter(mPosition)) {
                 action = SKILL_BULLET_RAIN;
             } else if (distance <= mShortRange) {
-                mRangeIndex0 = MIN(mRangeIndex0, (int)mRangeTable[mMode][0].size() - 1);
-                action = mRangeTable[mMode][0][mRangeIndex0];
-                mRangeIndex0 = (mRangeIndex0 + 1) % mRangeTable[mMode][0].size();
+                mShortRangeIndex = MIN(mShortRangeIndex, (int)mRangeTable[mMode][0].size() - 1);
+                action = mRangeTable[mMode][0][mShortRangeIndex];
+                mShortRangeIndex = (mShortRangeIndex + 1) % mRangeTable[mMode][0].size();
             } else if (distance <= mMiddleRange) {
-                mRangeIndex1 = MIN(mRangeIndex1, (int)mRangeTable[mMode][1].size() - 1);
-                action = mRangeTable[mMode][1][mRangeIndex1];
-                mRangeIndex1 = (mRangeIndex1 + 1) % mRangeTable[mMode][1].size();
+                mMiddleRangeIndex = MIN(mMiddleRangeIndex, (int)mRangeTable[mMode][1].size() - 1);
+                action = mRangeTable[mMode][1][mMiddleRangeIndex];
+                mMiddleRangeIndex = (mMiddleRangeIndex + 1) % mRangeTable[mMode][1].size();
             } else {
-                mRangeIndex2 = MIN(mRangeIndex2, (int)mRangeTable[mMode][2].size() - 1);
-                action = mRangeTable[mMode][2][mRangeIndex2];
-                mRangeIndex2 = (mRangeIndex2 + 1) % mRangeTable[mMode][2].size();
+                mLongRangeIndex = MIN(mLongRangeIndex, (int)mRangeTable[mMode][2].size() - 1);
+                action = mRangeTable[mMode][2][mLongRangeIndex];
+                mLongRangeIndex = (mLongRangeIndex + 1) % mRangeTable[mMode][2].size();
             }
             mAttackCount++;
             if (mAttackCount >= 3) {
@@ -1519,10 +1519,10 @@ void EnemyQuarkSecond::CreateMindows() {
 
 void EnemyQuarkSecond::UpdateHate() {
     BattleTask::HateStruct* hate = BattleTask::Order()->GetHateStruct(this);
-    if (mType4Chants && !PlayerManager::Order()->GetCharaTop()->GetAttractHate()) {
+    if (mYurisChants && !PlayerManager::Order()->GetCharaTop()->GetAttractHate()) {
         for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0; player = player->GetNext()) {
             int index = hate->GetCharaIndex(player);
-            if (player == mType4Player) {
+            if (player == mYuris) {
                 hate->mHateRate[index] = 100.0f;
             } else {
                 hate->mHateRate[index] = 0.0f;

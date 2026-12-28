@@ -73,7 +73,7 @@ Em201ZanGurgFinal::Em201ZanGurgFinal(atn::Task* parent, const gs::NpcSetPoint* p
       mIsFinalDefeated(0),
       mSwordAttention(0),
       mWatchSword(0),
-      mThrowAtType3(1),
+      mThrowAtSeiren(1),
       mGuardTime(0),
       mBu040aEfpPlayed(0),
       mBu040aEfpWait(0),
@@ -577,7 +577,7 @@ void Em201ZanGurgFinal::SelectTarget() {
         if (player->GetAttractHate() || (mSwordOut != 0 && mSwordState == 3)) {
             mTargetMode = TARGET_MODE_NONE;
             mTarget = player;
-        } else if (mActionMode == ACTION_MODE_THROW_SWORD && mThrowAtType3 != 0 && member != 0 && member->IsLiving() &&
+        } else if (mActionMode == ACTION_MODE_THROW_SWORD && mThrowAtSeiren != 0 && member != 0 && member->IsLiving() &&
                    !member->IsUntargetable()) {
             mTargetMode = TARGET_MODE_NONE;
             mTarget = member;
@@ -1227,7 +1227,7 @@ void Em201ZanGurgFinal::UpdateThrowSword() {
         }
     }
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        mThrowAtType3 = !mThrowAtType3;
+        mThrowAtSeiren = !mThrowAtSeiren;
         StartDefaultAction();
     }
 }

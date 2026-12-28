@@ -410,7 +410,7 @@ void Em202Spider::Damaged(AttackInfo& info, int unused) {
         if (info.mSkill->mType != db::Skill::TYPE_MAGIC) {
             bool guard = false;
             float dot = (info.mHitPosition - mPosition).Dot(GetDirection());
-            // The angle is in degrees here, but cos takes radians.
+            // BUG: the angle is in degrees, but cos takes radians.
             if (mActionMode >= ACTION_MODE_JUMP && mActionMode <= ACTION_MODE_NEEDLE) {
                 if (dot < -(float)cos(90.0)) {
                     guard = true;

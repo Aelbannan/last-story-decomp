@@ -90,7 +90,7 @@ public:
     unsigned char mUnk1530[0x2C];   // +0x1530, never used
     int mBlinkFrame;                // +0x155C, 0x8031EBCC
     int mAttackWaitTimer;           // +0x1560, 0x8031EBD0
-    int mAttackTimer;               // +0x1564, 0x8031EBD4
+    int mAttackCount;               // +0x1564, 0x8031EBD4: attacks since the last walk to a point
     int mMovePointId;               // +0x1568, 0x8031EBD8
     unsigned int mPrevAttractHate;  // +0x156C, 0x8031EBDC, bit flags
     int mRushWait;                  // +0x1570, 0x8031FED4

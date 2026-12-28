@@ -353,6 +353,7 @@ void Em301LShade::Execute() {
         mWeakStateTimer--;
         mWeakStateTimer = MIN(mWeakStateTimer, mVulnerableTimer);
         if (mVulnerableTimer <= 0) {
+            // BUG: the group is mMagicEfps for both types, so the effect of type 1 stays.
             atn::EffectManager::instance_->GroupClear(&mMagicEfps[mMagicType], 0, 1);
             PlayModelEfp();
         }

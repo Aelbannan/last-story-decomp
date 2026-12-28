@@ -181,12 +181,12 @@ bool LastCocoonEgg::Query() {
         mStatus.mHP = 1.0f;
         SetTargetMode(TARGET_MODE_NONE);
         PlayerState state;
-        state.mCount = 0.0f;
+        state.mBulletCount = 0.0f;
         state.mFrame = 0;
         state.mHitCount = 0;
         for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0; player = player->GetNext()) {
             state.mChara = player;
-            state.mPrevFlag = 0;
+            state.mWasPsycho = 0;
             switch (db::GetPlayerTypeFromCharaId(player->GetCharaId())) {
                 case db::PLAYER_TYPE_ELZA:
                     state.mFlagId = 180;
@@ -340,7 +340,7 @@ void LastCocoonEgg::Execute() {
     UpdateStatus();
     UpdateMove();
     UpdateColliCapsule();
-    UpdateSecondModel();
+    UpdateIvyModel();
     UpdateLightColor();
 }
 
@@ -408,7 +408,7 @@ atn::Vector3 LastCocoonEgg::GetTargetPosition(int kind) const {
     return position;
 }
 
-void LastCocoonEgg::UpdateSecondModel() {
+void LastCocoonEgg::UpdateIvyModel() {
     if (mCatchState != 0) {
         mIvyModel.SetMatrix(mIvyMatrix);
         mIvyModel.ResetLodNo();
@@ -472,16 +472,16 @@ void LastCocoonEgg::UpdateLightColor() {
 void LastCocoonEgg::UpdateDrain() {
     for (unsigned int i = 0; i < mPlayerStates.size(); i++) {
         PlayerState& state = mPlayerStates[i];
-        int flag = (state.mChara->GetStatus()->mCondition >> 17) & 1;
-        if (state.mPrevFlag == 0 && flag != 0) {
+        int isPsycho = (state.mChara->GetStatus()->mCondition >> 17) & 1;
+        if (state.mWasPsycho == 0 && isPsycho != 0) {
             GameTask::instance_->SetLocalFlag(state.mFlagId, 1);
         }
-        state.mPrevFlag = flag;
-        state.mCount = 0.0f;
+        state.mWasPsycho = isPsycho;
+        state.mBulletCount = 0.0f;
         if (state.mChara->IsLiving()) {
-            state.mCount = BattleTask::instance_->CountHitBullets(state.mChara);
+            state.mBulletCount = BattleTask::instance_->CountHitBullets(state.mChara);
         }
-        if (state.mCount <= 0.0f) {
+        if (state.mBulletCount <= 0.0f) {
             state.mFrame = 0;
         } else {
             state.mFrame++;
@@ -489,7 +489,7 @@ void LastCocoonEgg::UpdateDrain() {
                 Battle::ApplyResult result;
                 DrainEffect* effect = FindUnusedDrain();
                 if (effect != 0) {
-                    float amount = MIN(50.0f * state.mCount, state.mChara->GetStatus()->mHP - 1.0f);
+                    float amount = MIN(50.0f * state.mBulletCount, state.mChara->GetStatus()->mHP - 1.0f);
                     result.mKind = Battle::ApplyResult::KIND_HIT;
                     result.mAmount = amount;
                     state.mChara->GetStatus()->ApplyDamage(result.mAmount, 0, 0);

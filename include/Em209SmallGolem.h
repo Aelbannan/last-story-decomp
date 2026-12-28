@@ -85,7 +85,7 @@ public:
     int mUnk14BC;                   // +0x14BC, cleared with mActionTimer, never read
     int mActionTimer;               // +0x14C0, frames since the start of the action
     int mUnk14C4;                   // +0x14C4, 0x802CD02C, only set by the constructor
-    int mHeadTurned;                // +0x14C8, 1: the head is turned (0x802CFE90)
+    int mHeadTurned;                // +0x14C8, 1: the head is turned (0x802CFE90); nothing sets it
     atn::Vector3 mNeedleDirection;  // +0x14CC, direction of the needle
     atn::Vector3 mNeedleGoal;       // +0x14D8, position the needle flies to
     atn::Vector3 mAppearStart;      // +0x14E4, start of the appearance
@@ -102,7 +102,7 @@ public:
     atn::EfpFile mUc051aEfp;        // +0x1534, constructed at 0x802CD0A0
     CharaParam* mDefaultParam;      // +0x1540, mParam at the start (0x802CD4A8)
     CharaParam* mFriendsParam;           // +0x1544, "FriendsParam", used when a player wakes it up
-    bool mCanRevive;                // +0x1548, can be woken up; cleared by "NoneRevive"
+    bool mCanRevive;                // +0x1548, can be woken up; the opposite of "NoneRevive"
     bool mEnemyReboot;              // +0x1549, "enemy_reboot" in the user data of the point
     CharaTask* mWakeUpPlayer;       // +0x154C, player that wakes it up, 0 if nobody does
     atn::MindowsScopePtr mMindows;  // +0x1550, constructed at 0x802CD0BC

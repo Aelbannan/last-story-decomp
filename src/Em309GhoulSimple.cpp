@@ -44,8 +44,8 @@ Em309GhoulSimple::Em309GhoulSimple(atn::Task* parent, const gs::NpcSetPoint* poi
 
     mAttackNormal.mSkillId = db::SKILL_ID_GHOUL_ATTACK;
     mAttackNormal.mCoolTime = 90;
-    mAttack10.mSkillId = db::SKILL_ID_GHOUL_ALL_AROUND;
-    mAttack10.mCoolTime = 150;
+    mAttackNormal2.mSkillId = db::SKILL_ID_GHOUL_ALL_AROUND;
+    mAttackNormal2.mCoolTime = 150;
     mAttackLong.mSkillId = db::SKILL_ID_GHOUL_SHOCK_WAVE;
     mAttackLong.mCoolTime = 120;
     mAttackLong.mChargeTime = 30;
@@ -162,8 +162,8 @@ void Em309GhoulSimple::Execute() {
     if (mAttackNormal.mCoolTimer > 0) {
         mAttackNormal.mCoolTimer--;
     }
-    if (mAttack10.mCoolTimer > 0) {
-        mAttack10.mCoolTimer--;
+    if (mAttackNormal2.mCoolTimer > 0) {
+        mAttackNormal2.mCoolTimer--;
     }
     if (mAttackLong.mCoolTimer > 0) {
         mAttackLong.mCoolTimer--;
@@ -207,7 +207,7 @@ int Em309GhoulSimple::PreDamaged(AttackInfo& info) {
     if (mAction.mIgnoreDamage) {
         return 0;
     }
-    if (mActionMode == ACTION_MODE_ROLLING_END) {
+    if (mActionMode == ACTION_MODE_HEAD_ATTACKED) {
         if (info.mSkill != 0 && info.mSkill->mId == db::SKILL_ID_THRUST_GHOUL_HEAD) {
             info.mForce *= 0.0f;
             info.mFlags |= AttackInfo::FLAG_CRITICAL;
@@ -238,7 +238,7 @@ void Em309GhoulSimple::DamagedSub(AttackInfo& info) {
         StartIdle();
         SetActionMode(ACTION_MODE_ATTACK_ROLLING);
     }
-    if (mActionMode == ACTION_MODE_ROLLING_END && info.mSkill != 0 &&
+    if (mActionMode == ACTION_MODE_HEAD_ATTACKED && info.mSkill != 0 &&
         info.mSkill->mId == db::SKILL_ID_THRUST_GHOUL_HEAD) {
         SetEventFlag(mHeadAttackNotifyFlag, 1);
         mHeadAttackHit = 1;
@@ -307,7 +307,7 @@ void Em309GhoulSimple::SetActionMode(int mode) {
             mAction.mHitId = BattleTask::instance_->GetHitId();
             mAction.mNoForce = 1;
             break;
-        case ACTION_MODE_ROLLING_END:
+        case ACTION_MODE_HEAD_ATTACKED:
             PlayMotion(61, 1.0f, 0.0f, 0, 1);
             mAction.mNoForce = 1;
             break;
@@ -382,7 +382,7 @@ void Em309GhoulSimple::UpdateActionMode() {
         case ACTION_MODE_ATTACK_NORMAL:
         case ACTION_MODE_ATTACK_NORMAL_2:
         case ACTION_MODE_ATTACK_LONG:
-        case ACTION_MODE_ROLLING_END:
+        case ACTION_MODE_HEAD_ATTACKED:
             if (mAction.mIsEnd) {
                 SetActionMode(ACTION_MODE_WAIT);
             }
@@ -416,7 +416,7 @@ void Em309GhoulSimple::UpdateAction() {
     int isLockMove = 0;
     if (mCtrlMode == CONTROL_MODE_AI) {
         if (mActionMode != ACTION_MODE_ATTACK_LONG && mActionMode != ACTION_MODE_ATTACK_ROLLING &&
-            mActionMode != ACTION_MODE_ROLLING_END && mActionMode != ACTION_MODE_DEAD) {
+            mActionMode != ACTION_MODE_HEAD_ATTACKED && mActionMode != ACTION_MODE_DEAD) {
             mModel.SetMotionSpeed(0, !mStatus.IsSlowOrStopped() ? 2.0f : 0.6f);
         } else {
             mModel.SetMotionSpeed(0, 1.0f);
@@ -451,8 +451,8 @@ void Em309GhoulSimple::UpdateAction() {
                                                       30, -1);
                         mAction.mState++;
                     } else if (mActionMode == ACTION_MODE_ATTACK_NORMAL_2 && frame >= 40.0f) {
-                        BattleTask::instance_->Attack(this, db::GetSkill(mAttack10.mSkillId), mAction.mHitId, 0.0f, 30,
-                                                      -1);
+                        BattleTask::instance_->Attack(this, db::GetSkill(mAttackNormal2.mSkillId), mAction.mHitId, 0.0f,
+                                                      30, -1);
                         mAction.mState++;
                     }
                 } else if (frame >= mModel.GetMotionEndFrame(0)) {
@@ -575,7 +575,7 @@ void Em309GhoulSimple::UpdateAction() {
                 }
                 return;
             }
-            case ACTION_MODE_ROLLING_END: {
+            case ACTION_MODE_HEAD_ATTACKED: {
                 // Turns to the character of the wall slash.
                 float frame = mModel.GetMotionFrame(0);
                 if (frame <= 25.0f) {
@@ -699,7 +699,7 @@ bool Em309GhoulSimple::GetWallSlashTarget(atn::Vector3& target) const {
 
 boost::function<void()> Em309GhoulSimple::GetSpecialWallSlashFunc(CharaTask* chara) {
     StartIdle();
-    SetActionMode(ACTION_MODE_ROLLING_END);
+    SetActionMode(ACTION_MODE_HEAD_ATTACKED);
     mMoveRotation = chara->GetPosition() - mPosition;
     mMoveRotation.y = 0.0f;
     atn::DirectionToRotation(mMoveRotation);

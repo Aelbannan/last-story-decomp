@@ -53,8 +53,8 @@ public:
     void UpdateSwing();  // 0x802C42D4, name descriptive: updates ACTION_MODE_SWING
     void UpdateJump();  // 0x802C4480, name descriptive: updates ACTION_MODE_JUMP
     void ControlEndNearTarget();                              // inlined in Execute, descriptive name
-    void ControlWeb();                                        // inlined in Execute, descriptive name
-    void StartWeb(CharaTask* target, atn::Vector3 position);  // inlined in Execute, descriptive name
+    void UpdateThrow();                                       // inlined in Execute, descriptive name
+    void ThrowSword(CharaTask* target, atn::Vector3 position);  // inlined in Execute, descriptive name
     // 0x802C4858, name descriptive: starts to throw at mTarget
     void StartThrow();
     void StartDeath();                                        // 0x802C4B70, name descriptive: starts to die
@@ -67,7 +67,7 @@ public:
     void ReviveEnemy(CharaTask* chara, atn::Vector3& position);
     // 0x802C69BC, name descriptive: is it between the two lines
     bool IsBetweenLines();
-    void UpdateThrownObject();                                // 0x802C6DF4, name descriptive: moves the thrown object
+    void UpdateSword();                                       // 0x802C6DF4, name descriptive: moves the thrown sword
 
     // Inlined at every call; the names of the next functions are descriptive.
     void UpdateParts();
@@ -82,14 +82,14 @@ public:
 
     atn::Vector3 mGoalPosition;       // +0x14B0, 0x802C35B4: never set
     atn::Vector2 mAreaCenter;         // +0x14BC, centre of its area in x and z (0x802C2F10)
-    atn::Vector3 mWebTargetPosition;  // +0x14C4, 0x802C13F8
-    int mWebActive;                   // +0x14D0, 0x802C0C70
-    int mWebStuck;                    // +0x14D4, 0x802C0C74: the web hit something
-    int mWebTimer;                    // +0x14D8, 0x802C0C78
-    atn::Vector3 mWebMove;            // +0x14DC, 0x802C14F8
-    atn::Vector3 mWebHitPosition;     // +0x14E8, 0x802C7838
-    atn::Matrix3x4 mWebMatrix;        // +0x14F4, copied at 0x802C1894
-    CharaTask* mWebTarget;            // +0x1524, 0x802C0C7C
+    atn::Vector3 mSwordTargetPosition;  // +0x14C4, 0x802C13F8
+    int mSwordActive;                 // +0x14D0, 0x802C0C70
+    int mSwordStuck;                  // +0x14D4, 0x802C0C74: the sword hit something
+    int mSwordTimer;                  // +0x14D8, 0x802C0C78
+    atn::Vector3 mSwordMove;          // +0x14DC, 0x802C14F8
+    atn::Vector3 mSwordHitPosition;   // +0x14E8, 0x802C7838
+    atn::Matrix3x4 mSwordMatrix;      // +0x14F4, copied at 0x802C1894
+    CharaTask* mSwordTarget;          // +0x1524, 0x802C0C7C
     CharaTask* mThrowTarget;          // +0x1528, 0x802C495C
     unsigned char mUnk152C[0x40];     // +0x152C, never used
     atn::EffFile mBs046b01Eff;        // +0x156C, constructed at 0x802C0C80
@@ -104,7 +104,7 @@ public:
     float mGoalAngle;                 // +0x15A8, 0x802C37E8
     unsigned char mUnk15AC[0x4];      // +0x15AC, never used
     int mWeakPointBroken;             // +0x15B0, 0x802C0EBC
-    int mCanAttack;                   // +0x15B4, 0x802C0EC0: 0 after a swing or a jump until it walks again
+    int mCanAttack;                   // +0x15B4, 0x802C0EC0: 0 after a swing, a throw or a jump until it walks again
     int mMustCall;                    // +0x15B8, 0x802C0EC4
     int mCallWait;                    // +0x15BC, 0x802C0EC8
     int mCallCount;                   // +0x15C0, 0x802C0ECC

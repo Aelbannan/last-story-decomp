@@ -35,7 +35,7 @@ inline void Em101LittleZesyaSecond::EndCamera(GameTask* game) {
     mCameraActive = 0;
 }
 
-inline void Em101LittleZesyaSecond::UpdateDash() {
+inline void Em101LittleZesyaSecond::UpdateShockWave() {
     const db::Skill* skill = db::GetSkill(db::SKILL_ID_ZESHA_SHOCK_WAVE);
     float rate = (mModel.GetMotionFrame(0) - 17.0f) / 8.0f;
     atn::Vector3 position = mPosition + GetDirection() * 120.0f * rate;
@@ -79,7 +79,7 @@ inline void Em101LittleZesyaSecond::UpdateDead() {
 
 Em101LittleZesyaSecond::Em101LittleZesyaSecond(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mActionTimer(0), mUnk14C0(0), mActionState(0), mNormalAttack(0),
-      mAttackCount(0), mAttackCountMax(2), mAttackWaitTime(20), mWarpWaitTime(90), mWarpBehindTarget(0),
+      mAttackCount(0), mAttackCountMax(2), mAttackWaitTime(20), mWarpWaitTime(90), mWarpToTarget(0),
       mWarpPosition(0.0f, 0.0f, 0.0f), mWarpRotationY(0.0f), mWarpCenterPoint(0.0f, 0.0f, 0.0f),
       mActionStartPosition(0.0f, 0.0f, 0.0f), mDefeatPosition(0.0f, 0.0f, 0.0f), mDamagedCount(0), mCameraActive(0),
       mDebugDisp(0) {
@@ -206,9 +206,9 @@ void Em101LittleZesyaSecond::Execute() {
             case ACTION_MODE_CHARGE_SLASH:
                 UpdateChargeSlash();
                 break;
-            case ACTION_MODE_DASH:
+            case ACTION_MODE_SHOCK_WAVE:
                 if (mModel.GetMotionFrame(0) >= 17.0f && mModel.GetMotionFrame(0) < 25.0f) {
-                    UpdateDash();
+                    UpdateShockWave();
                 } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     ResetAction();
                     mActionMode = ACTION_MODE_NORMAL;
@@ -217,7 +217,7 @@ void Em101LittleZesyaSecond::Execute() {
                 break;
             case ACTION_MODE_WARP:
                 if (mActionTimer > 10) {
-                    if (mWarpBehindTarget == 1) {
+                    if (mWarpToTarget == 1) {
                         ResetAction();
                         mActionMode = ACTION_MODE_WARP_SLASH;
                         SetControlMode(CONTROL_MODE_ACTION);
@@ -271,7 +271,7 @@ void Em101LittleZesyaSecond::Execute() {
                 UpdateDead();
                 break;
             default:
-                UpdateNormalAttack();
+                UpdateWait();
                 if (mCtrlMode != CONTROL_MODE_PROGRAM) {
                     SelectAction();
                 }
@@ -346,7 +346,7 @@ void Em101LittleZesyaSecond::SelectAction() {
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotion(0, 0x1C4, 0.0f, 1, 0, 0.1f, 1);
         PlayEfp(mBs007aEfp, 0x65);
-        mWarpBehindTarget = 0;
+        mWarpToTarget = 0;
         mAttackCount = mAttackCountMax + 1;
         mDamagedCount = 0;
     } else if (mAttackCount > mAttackCountMax) {
@@ -381,7 +381,7 @@ void Em101LittleZesyaSecond::SelectAction() {
     } else if (mActionTimer > mWarpWaitTime) {
         if (rand() % 2 == 1 && length < 120.0f) {
             ResetAction();
-            mActionMode = ACTION_MODE_DASH;
+            mActionMode = ACTION_MODE_SHOCK_WAVE;
             SetControlMode(CONTROL_MODE_ACTION);
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
@@ -396,12 +396,12 @@ void Em101LittleZesyaSecond::SelectAction() {
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x1C4, 0.0f, 1, 0, 0.1f, 1);
             PlayEfp(mBs007aEfp, 0x65);
-            mWarpBehindTarget = 1;
+            mWarpToTarget = 1;
         }
     }
 }
 
-void Em101LittleZesyaSecond::UpdateNormalAttack() {
+void Em101LittleZesyaSecond::UpdateWait() {
     switch (mCtrlMode) {
         case CONTROL_MODE_PROGRAM:
             if (mCtrlModeSub == CTRL_SUB_GUARD_COUNTER) {
@@ -416,6 +416,7 @@ void Em101LittleZesyaSecond::UpdateNormalAttack() {
                 static_cast<chr::ControlGuardCounter*>(mControl.get())->SetGuarded(1);
                 mActionMode = ACTION_MODE_ATTACK;
                 GameTask* game = GameTask::instance_;
+                // BUG: reads flag 240, the other two places count flag 241.
                 game->SetLocalFlag(241, game->GetLocalFlag(240) + 1);
             }
             break;
@@ -534,7 +535,7 @@ void Em101LittleZesyaSecond::GetAppearPosition(atn::Vector3& position, float& an
     }
     atn::Vector3 direction = mTarget->GetPosition() - mWarpCenterPoint;
     direction.Normalize();
-    if (mWarpBehindTarget == 1) {
+    if (mWarpToTarget == 1) {
         position = mTarget->GetPosition() +
                    -direction * (mNormalAttack->mEffect.mRange + mStatus.mBaseParam.mRange) * 0.75f;
         position.y += 100.0f;

@@ -48,7 +48,7 @@ public:
         ACTION_MODE_DROP_SWORD = 22,     // after a hit of skill 208
         ACTION_MODE_PICK_UP_SWORD = 23,
         ACTION_MODE_THROW_SWORD = 24,
-        ACTION_MODE_WARP_ATTACK = 25     // behind the target, skill 0x619
+        ACTION_MODE_WARP_ATTACK = 25     // beside the target, skill 0x619
     };
 
     Em201ZanGurgFinal(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -181,8 +181,8 @@ public:
     int mIsFinalDefeated;           // +0x163C, 0x80264F20: defeated in the second sequence
     int mSwordAttention;            // +0x1640, 0x80264F24: the camera follows the sword
     int mWatchSword;                // +0x1644, 0x80264F28: thrown by ACTION_MODE_DROP_SWORD; the camera may follow it
-    int mThrowAtType3;              // +0x1648, 0x80264F2C: every second throw
-                                    // of the sword is for the character of type 3
+    int mThrowAtSeiren;             // +0x1648, 0x80264F2C: every second throw
+                                    // of the sword is for Seiren
     int mGuardTime;                 // +0x164C, 0x80264F30
     int mBu040aEfpPlayed;           // +0x1650, 0x80264F34
     int mBu040aEfpWait;             // +0x1654, 0x80264F38

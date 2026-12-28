@@ -95,7 +95,7 @@ public:
     int mPrevRoutePoint;               // +0x158C, route point that it comes from, 0x8030A1D0
     float mRouteRate;                  // +0x1590, part of the way between two points, 0x8030AE40
     atn::Vector3 mDiveCurvePoints[5];  // +0x1594, points of the dive, 0x8030ACB0
-    float mTilt;                       // +0x15D0, tilt in the curves, 0x8030A1D4
+    float mTilt;                       // +0x15D0, added to the tilt in the curves, always 0, 0x8030A1D4
     atn::EfpFile mUc037Efp;            // +0x15D4, constructed at 0x8030A1D8
     int mDamageCalcMode;               // +0x15E0, debug label "DamageCalcMode"
     atn::Vector3 mPrevNeckPosition;    // +0x15E4, 0x8030AE90

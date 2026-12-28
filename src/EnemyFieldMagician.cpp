@@ -42,7 +42,7 @@ inline void EnemyFieldMagician::StopFieldSound() {
     }
 }
 
-inline void EnemyFieldMagician::StartLocalFlag(int flag) {
+inline void EnemyFieldMagician::SetLocalFlagOnce(int flag) {
     if (flag >= 0 && GameTask::instance_->GetLocalFlag(flag) == 0) {
         GameTask::instance_->SetLocalFlag(flag, 1);
     }
@@ -253,7 +253,7 @@ void EnemyFieldMagician::UpdateFieldStart() {
         StopFieldSound();
         mFieldActive = 1;
         mWeakFieldTimer = 0;
-        StartLocalFlag(mFieldExecuteLocalFlag);
+        SetLocalFlagOnce(mFieldExecuteLocalFlag);
     }
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mActionMode = ACTION_MODE_FIELD;
@@ -346,7 +346,7 @@ void EnemyFieldMagician::Damaged(AttackInfo& info, int unused) {
                         atn::SE::Play(sFieldSounds[1], mPosition, 1.0f, 0, -1);
                         atn::SoundManager::instance_->mNextOwner = 0;
                     }
-                    StartLocalFlag(mFieldWeakLocalFlag);
+                    SetLocalFlagOnce(mFieldWeakLocalFlag);
                 }
                 if (weak && info.mSkill->mType == db::Skill::TYPE_ATTACK) {
                     damage = true;
@@ -386,7 +386,7 @@ void EnemyFieldMagician::DamagedSub(AttackInfo& info) {
             StopFieldSound();
             SetFieldColli(false, false);
             mFieldActive = 0;
-            StartLocalFlag(mFieldBreakLocalFlag);
+            SetLocalFlagOnce(mFieldBreakLocalFlag);
         }
     }
     mWarpAfterDamage = 1;

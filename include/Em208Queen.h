@@ -19,11 +19,11 @@ class GimmickCommon;
 // effect has the name of its file.
 class Em208Queen : public EnemyTask {
 public:
-    // Values of mActionMode from 7 on. Names descriptive, from the functions that start and update them.
+    // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
     enum {
         ACTION_MODE_WAIT = 6,
         ACTION_MODE_JUMP = 7, ACTION_MODE_ROAR = 8, ACTION_MODE_CATCH = 9, ACTION_MODE_EAT = 10,
-        ACTION_MODE_EATING = 11, ACTION_MODE_SPIT_OUT = 12, ACTION_MODE_BITE = 13, ACTION_MODE_DOWN = 14,
+        ACTION_MODE_SWALLOW = 11, ACTION_MODE_SPIT_OUT = 12, ACTION_MODE_BITE = 13, ACTION_MODE_DOWN = 14,
         ACTION_MODE_TACKLE = 15
     };
 
@@ -46,7 +46,7 @@ public:
     void SelectAttack();                               // 0x802C9BF8, name descriptive, chooses an attack
     void UpdateJump();                                 // 0x802CA490, name descriptive, action 7, jump
     void UpdateCatch();                                // 0x802CA8C0, name descriptive, action 9, catches
-    void UpdateEating();                               // 0x802CAFB8, name descriptive, action 11, eats
+    void UpdateSwallow();                              // 0x802CAFB8, name descriptive, action 11, swallows an enemy
     void UpdateSpitOut();                              // 0x802CB1CC, name descriptive, action 12, spits out
     void UpdateBite();                                 // 0x802CB43C, name descriptive, action 13, bites
     void UpdateDown();                                 // 0x802CB74C, name descriptive, action 14, down
@@ -55,7 +55,7 @@ public:
     void StartDown();                                  // 0x802CC39C, name descriptive, starts action 14
     void StartTackle(int next, CharaTask* target);     // 0x802CC4C8, name descriptive, starts action 15
     void StartDeath();                                 // 0x802CC708, name descriptive, dies
-    // 0x802CC834, name descriptive: damages the gimmicks in front
+    // 0x802CC834, name descriptive: damages the fragile objects around
     void DamageGimmicks(atn::Vector3 position, int damage, float distance, float angle);
     bool IsEating() const;  // 0x802CCA0C, name descriptive, is it eating
 

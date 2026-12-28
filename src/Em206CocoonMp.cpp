@@ -363,6 +363,7 @@ void Em206CocoonMp::SetActionMode(int mode) {
     atn::Vector3 target = mAIData.mTarget->GetPosition();
     atn::Vector3 direction = target - mPosition;
     direction.Normalize();
+    // BUG: tests the present mode, the argument is never used.
     switch (mActionMode) {
     case ACTION_MODE_DAMAGE:
         StartDamage();
@@ -542,7 +543,7 @@ void Em206CocoonMp::UpdateDamageSphere() {
 void Em206CocoonMp::TurnAndMove(float power, const atn::Vector3& rotation, float speed) {
     atn::Vector3 position = mPosition;
     atn::Vector3 newRotation = mRotation;
-    mIsTurnSmall = 0;
+    mIsWalking = 0;
     float turn = atn::NormalizeAngle(rotation.y - newRotation.y);
     float time = atn::RenderConfig::instance_->GetFrameStep();
     float y = newRotation.y;
@@ -553,14 +554,14 @@ void Em206CocoonMp::TurnAndMove(float power, const atn::Vector3& rotation, float
     float rotationSpeed = turn * turnSpeed;
     y += rotationSpeed;
     if (rotationSpeed < (float)M_PI / 180.0f * 2.0f) {
-        mIsTurnSmall = 1;
+        mIsWalking = 1;
     }
     newRotation.y = y;
     atn::Vector3 move(0.0f, 0.0f, 1.0f);
     move.Transform(atn::RotMatrix('y', newRotation.y));
     if (power > 1.0f / 3.0f) {
         move *= 1.0f / 3.0f * speed;
-        mIsTurnSmall = 1;
+        mIsWalking = 1;
     } else {
         move *= 0.0f;
     }
@@ -613,7 +614,7 @@ void Em206CocoonMp::ControlMotion() {
     if (mCtrlMode == CONTROL_MODE_PROGRAM && mControl && !mControl->EnableControlMotion()) {
         return;
     }
-    if (mIsTurnSmall != 0) {
+    if (mIsWalking != 0) {
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 1.5f);
@@ -698,7 +699,7 @@ void Em206CocoonMp::SelectAction() {
         atn::Vector3 direction = target - mPosition;
         float distance = direction.GetLength();
         direction.Normalize();
-        // The angle is not converted to radians.
+        // BUG: the angle is not converted to radians.
         if (atn::GetFront(mRotation).Dot(direction) >= (float)cos(60.0)) {
             if (distance < 50.0f) {
                 StartSwing(direction);

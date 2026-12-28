@@ -20,7 +20,7 @@ public:
     // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
     enum {
         ACTION_MODE_LIGHT_SWORD = 6, ACTION_MODE_EXPLODE = 7, ACTION_MODE_WARP = 8, ACTION_MODE_APPEAR = 9,
-        ACTION_MODE_WARP_SLASH = 10, ACTION_MODE_CHARGE_SLASH = 11, ACTION_MODE_DASH = 12
+        ACTION_MODE_WARP_SLASH = 10, ACTION_MODE_CHARGE_SLASH = 11, ACTION_MODE_SHOCK_WAVE = 12
     };
 
     Em101LittleZesyaSecond(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -38,7 +38,7 @@ public:
     // Methods, by address. The names are descriptive.
     void ReadParameter();  // 0x80260324, name descriptive: reads the parameter file
     void SelectAction();  // 0x80261078, name descriptive: selects the next action
-    void UpdateNormalAttack();  // 0x80261948, name descriptive: waiting and attacking
+    void UpdateWait();          // 0x80261948, name descriptive: waits on guard, starts the guard counter
     void UpdateLightSword();  // 0x80261A50, name descriptive: action mode 6: light swords
     void UpdateChargeSlash();  // 0x80261DC0, name descriptive: action mode 11: charged slash with its own camera
     void StartDefeat();  // 0x802620A8, name descriptive: defeated: starts action mode 2
@@ -56,7 +56,7 @@ public:
     int mAttackWaitTime;                // +0x14D4, frames to wait before an attack
     int mWarpWaitTime;                  // +0x14D8, frames to wait before a warp
     unsigned char mUnk14DC[0xC];        // +0x14DC, never used
-    int mWarpBehindTarget;              // +0x14E8, 1 = appear behind the target, 0 = far from it
+    int mWarpToTarget;                  // +0x14E8, 1 = appear near the target, 0 = far from it
     atn::Vector3 mWarpPosition;         // +0x14EC, position after the warp
     float mWarpRotationY;               // +0x14F8, rotation after the warp
     atn::Vector3 mWarpCenterPoint;      // +0x14FC, "WarpCenterPoint"
@@ -75,7 +75,7 @@ private:
     // Inlined at every use; the names are descriptive.
     void ResetAction();
     void EndCamera(GameTask* game);
-    void UpdateDash();   // action mode 12
+    void UpdateShockWave();  // action mode 12
     void StartAttack();  // action mode 1
     void PlayEfp(const atn::EfpFile& efp, int group);
     void UpdateDead();

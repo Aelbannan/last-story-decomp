@@ -149,9 +149,9 @@ void EnemyTasha::ReadParameter(const char* buffer, unsigned int size) {
         } else if (strcmp(cell, "Event") == 0) {
             EventParam event;
             event.mStartFlag.mFlagNo = atoi(csv.GetNextCell());
-            event.mMissFlag.mFlagNo = atoi(csv.GetNextCell());
+            event.mResultFlag.mFlagNo = atoi(csv.GetNextCell());
             event.mStartFlag.mType = 0;
-            event.mMissFlag.mType = 0;
+            event.mResultFlag.mType = 0;
             event.mHpRate = atn::atof(csv.GetNextCell());
             mEvent.push_back(event);
         } else if (strcmp(cell, "ProvokeNotifyFlag") == 0) {
@@ -219,7 +219,7 @@ void EnemyTasha::Execute() {
     if (mCurrentEventIndex >= 0) {
         const EventParam& event = mEvent[mCurrentEventIndex];
         if (GetEventFlag(event.mStartFlag) != 1) {
-            if (GetEventFlag(event.mMissFlag) == 1) {
+            if (GetEventFlag(event.mResultFlag) == 1) {
                 mLastEventIndex = mCurrentEventIndex;
                 mPhase++;
                 mStatus.mHP -= 0.01f * mStatus.mBaseParam.mMaxHP;

@@ -19,7 +19,7 @@ struct NpcSetPoint;
 // Members that have a key in db_em003_*.csv or in the debug menu are named after it.
 //
 // mActionMode: 0 waits, 1 attack, 2 dead, 6 dash, 7 homing laser, 8 penetrate laser, 9 sets up the barrier,
-// 10 warps, 12 a child that was hit and runs to its target.
+// 10 walks to mMoveGoal (StartFarDash replaces it at once), 12 a child that was hit and runs to its target.
 // Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
 // effect has the name of its file.
 class Em003LesserDaemon : public EnemyTask {
@@ -33,7 +33,7 @@ public:
     // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them.
     enum {
         ACTION_MODE_DASH = 6, ACTION_MODE_HOMING_LASER = 7, ACTION_MODE_PENETRATE_LASER = 8, ACTION_MODE_BARRIER = 9,
-        ACTION_MODE_FAR_WARP = 10, ACTION_MODE_CHILD_DAMAGED = 12
+        ACTION_MODE_APPROACH = 10, ACTION_MODE_CHILD_DAMAGED = 12
     };
 
     Em003LesserDaemon(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -59,7 +59,7 @@ public:
     void StartDeath();            // 0x8024FCDC, name descriptive: starts to die
     void StartChildDeath(int explode);  // 0x8024FE18, name descriptive: a child disappears
     void StartBarrier();          // 0x8024FFE8, name descriptive: sets up the barrier and lets the children appear
-    void StartFarWarp();          // 0x802506AC, name descriptive: warps to the point that is farthest from the target
+    void StartFarDash();          // 0x802506AC, name descriptive: dashes to the point farthest from the target
     int CountEnemiesInRange(float distance);  // 0x80250884, name descriptive: number of enemies within a distance
 
     void InitMindows();  // removed by the linker, see the source

@@ -37,8 +37,8 @@ static const char* const LEG_SE_GROUP = "GROUP_DG001";
 
 Em202ForestSpider::Em202ForestSpider(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mReinforceCenter(0), mTarget(0), mActionTimer(0), mThreadWait(0),
-      mTackleCount(0), mAfterTurnAction(0), mTurnProgress(0), mTurnStartRotation(0.0f), mTurnEndRotation(0.0f),
-      mIsReinforceMove(0), mReinforceTimer(1), mLegHitTimer(0), mAttackDist(30.0f),
+      mAttackCount(0), mAfterTurnAction(0), mTurnProgress(0), mTurnStartRotation(0.0f), mTurnEndRotation(0.0f),
+      mIsFastMove(0), mReinforceTimer(1), mLegHitTimer(0), mAttackDist(30.0f),
       mAttackID(db::SKILL_ID_SPIDER_NEEDLE), mTackleID(db::SKILL_ID_SPIDER_NEEDLE),
       mStopDist(40.0f), mGuardTheta(180.0f), mAttackNum(2), mUnk151C(0), mTackleNum(3), mWaitTime(60),
       mThreadCutStart(5), mReinforceCount(150), mTargetMagicUser(0), mMagicHitCount(0), mThreadTarget(0),
@@ -307,6 +307,7 @@ void Em202ForestSpider::Damaged(AttackInfo& info, int unused) {
         if (info.mSkill->mType != db::Skill::TYPE_MAGIC) {
             bool guard = false;
             float dot = (info.mHitPosition - mPosition).Dot(GetDirection());
+            // BUG: the angle is in degrees, but cos takes radians.
             if (dot > (float)cos(mGuardTheta / 2.0f)) {
                 guard = true;
             }
@@ -417,7 +418,7 @@ void Em202ForestSpider::UpdateMove() {
         move.Normalize();
         atn::DirectionToRotation(move);
         mRotation.y = move.y;
-        if (mIsReinforceMove != 0) {
+        if (mIsFastMove != 0) {
             rate *= 2.5f;
         } else if (targetDistance < mStopDist) {
             rate = 0.0f;
@@ -450,7 +451,7 @@ void Em202ForestSpider::SelectAction() {
             if (mThreadWait <= 0 && !mStatus.IsSilence()) {
                 StartMoveThread();
             } else if (distance <= mAttackDist) {
-                if (mTackleCount % 5 == 0) {
+                if (mAttackCount % 5 == 0) {
                     StartAttack();
                 } else {
                     StartTackle();
@@ -685,7 +686,7 @@ void Em202ForestSpider::UpdateMoveReinforce() {
     atn::Vector3 difference = mPosition - point->mPosition;
     difference.y = 0.0f;
     if (difference.GetSquareLength() < 100.0f) {
-        mIsReinforceMove = 0;
+        mIsFastMove = 0;
         mRotation.y = point->mRotationY;
         StartReinforce();
     } else {
@@ -697,7 +698,7 @@ void Em202ForestSpider::UpdateMoveThread() {
     atn::Vector3 difference = mPosition - mGoalPoint->mPosition;
     difference.y = 0.0f;
     if (difference.GetSquareLength() < 100.0f) {
-        mIsReinforceMove = 0;
+        mIsFastMove = 0;
         if (!StartTurn(ACTION_MODE_THREAD)) {
             StartThread();
         }
@@ -723,7 +724,7 @@ void Em202ForestSpider::StartIdle() {
     mActionMode = ACTION_MODE_WAIT;
     SetControlMode(CONTROL_MODE_ACTION);
     mCanCutThreads = 0;
-    mIsReinforceMove = 0;
+    mIsFastMove = 0;
     atn::EffectManager::instance_->GroupClear(this, 200, 0);
 }
 
@@ -754,7 +755,7 @@ void Em202ForestSpider::StartTackle() {
     if (!StartTurn(ACTION_MODE_TACKLE)) {
         ResetAction();
         mActionMode = ACTION_MODE_TACKLE;
-        mTackleCount++;
+        mAttackCount++;
         mModel.ClearMotion(0, 0.0f);
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
@@ -767,7 +768,7 @@ void Em202ForestSpider::StartAttack() {
     if (!StartTurn(ACTION_MODE_NORMAL_ATTACK)) {
         ResetAction();
         mActionMode = ACTION_MODE_NORMAL_ATTACK;
-        mTackleCount++;
+        mAttackCount++;
         mModel.ClearMotion(0, 0.0f);
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
@@ -889,14 +890,14 @@ void Em202ForestSpider::StartReinforce() {
 void Em202ForestSpider::StartMoveReinforce() {
     ResetAction();
     mActionMode = ACTION_MODE_MOVE_REINFORCE;
-    mIsReinforceMove = 1;
+    mIsFastMove = 1;
     MoveToWarpPoint(mReinforceCenter, CharaPointMove::FLAG_EXACT_POINT);
 }
 
 void Em202ForestSpider::StartMoveThread() {
     ResetAction();
     mActionMode = ACTION_MODE_MOVE_THREAD;
-    mIsReinforceMove = 1;
+    mIsFastMove = 1;
     mGoalPoint = FindThreadPoint();
     if (mGoalPoint != 0) {
         MoveToWarpPoint(mGoalPoint->mId, CharaPointMove::FLAG_EXACT_POINT);
@@ -1168,7 +1169,7 @@ void Em202ForestSpider::UpdateThreads() {
                 }
                 atn::Vector3 start = thread->mHeadMatrix.GetTranslation();
                 atn::Vector3 end = start + thread->mMove;
-                // Gimmicks of kind 1 that the thread touches change their state.
+                // Fragile objects that the thread touches change their state.
                 for (GimmickCommon* gimmick = GimmickManager::Order()->GetHead(); gimmick != 0;
                      gimmick = gimmick->GetNext()) {
                     if (gimmick->GetKind() == GimmickCommon::KIND_FRAGILE_OBJECT) {

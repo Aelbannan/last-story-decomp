@@ -107,7 +107,7 @@ private:
     atn::Vector3 GetNextPoint(int id, int* nextId);   // 0x8032A894, name descriptive: point after a point
     // 0x8032A9F4, name descriptive: path from a point over the next one
     bool MakePath(atn::NaturalCubicCurve* path, int id, int* lastId);
-    // 0x8032C3CC, name descriptive: counts up until the jumps end at a point of the other kind
+    // 0x8032C3CC, name descriptive: counts up until the jumps end at a point of the first side
     bool AdjustJumpCount(int* count, int id);
 
     atn::Vector3 mBodyTurn;             // +0x14B0, 0x80322C90: y is the turn of a node
@@ -115,8 +115,8 @@ private:
     int mUnk14C0;                       // +0x14C0, 0x80322CAC, only set by the constructor
     int mActionState;                   // +0x14C4, 0x80322CB0
     int mActionTimer;                   // +0x14C8, 0x80322CB4
-    int mMoveState;                     // +0x14CC, 0x80322CB8: 0: usual, 1: jumps between points, 2: jumps end,
-                                        // 3: looks for a victim, 4: catches it
+    int mMoveState;                     // +0x14CC, 0x80322CB8: 0: usual, 1: jumps between points,
+                                        // 2: jumps end (nothing sets it), 3: looks for a victim, 4: catches it
     int mEscapeCount;                   // +0x14D0, 0x80322CBC
     int mUnk14D4;                       // +0x14D4, 0x80322CC0, only set by the constructor
     unsigned char mUnk14D8[0x4];        // +0x14D8, never used
