@@ -68,102 +68,102 @@ NewCampPartsTop* NewCampPartsTop::SetTask(NewCampTask* parent) {
 }
 
 NewCampPartsTop::NewCampPartsTop(NewCampTask* parent)
-    : NewCampPartsBase(parent), mUnk1C0(0), mUnk1C8(0), mUnk1CC(1), mUnk1D0(0) {
-    mUnk98 = "top_board";
-    mUnk7C = 0;
-    mUnk4C = 1;
-    mUnk1BC = 1;
-    if (mUnk4C > 0) {
-        mUnk50.reset(new (MEMORY_TAG_1, "", "", 0) LayoutPart[mUnk4C]);
-        fn_8050FB3C(mUnk4C, mUnk50.get(), sPartNames, 0, 0);
-        fn_8050FC8C(mUnk4C, mUnk50.get(), 0);
+    : NewCampPartsBase(parent), mWaitFrame(0), mLoadTask(0), mEnableLoad(1), mUnk1D0(0) {
+    mFolderName = "top_board";
+    mState = 0;
+    mPartNum = 1;
+    mInfoCursor = 1;
+    if (mPartNum > 0) {
+        mParts.reset(new (MEMORY_TAG_1, "", "", 0) LayoutPart[mPartNum]);
+        fn_8050FB3C(mPartNum, mParts.get(), sPartNames, 0, 0);
+        fn_8050FC8C(mPartNum, mParts.get(), 0);
     }
     for (int i = 0; i < 8; i++) {
-        mUnkD4[i].mUnk10 = atn::D3AnimeInstance::SetTask(this, "/data/d2anime/main_menu_list.d2b", 1);
-        mUnkD4[i].mUnk10->SetTaskPause(1);
-        mUnkD4[i].mUnk14 = atn::D3AnimeInstance::SetTask(this, "/data/d2anime/main_menu_list_shine.d2b", 1);
-        mUnkD4[i].mUnk14->SetTaskPause(1);
-        mUnkD4[i].mUnk00 = i;
-        mUnkD4[i].mUnk04 = sUnk8075D110[i].mUnk00;
-        mUnkD4[i].mUnk08 = sUnk8075D110[i].mUnk04;
-        mUnkD4[i].mUnk0C = sUnk8075D110[i].mUnk08;
+        mMenuItems[i].mList = atn::D3AnimeInstance::SetTask(this, "/data/d2anime/main_menu_list.d2b", 1);
+        mMenuItems[i].mList->SetTaskPause(1);
+        mMenuItems[i].mListShine = atn::D3AnimeInstance::SetTask(this, "/data/d2anime/main_menu_list_shine.d2b", 1);
+        mMenuItems[i].mListShine->SetTaskPause(1);
+        mMenuItems[i].mNo = i;
+        mMenuItems[i].mIndex = sUnk8075D110[i].mUnk00;
+        mMenuItems[i].mTitle = sUnk8075D110[i].mUnk04;
+        mMenuItems[i].mTitleLang = sUnk8075D110[i].mUnk08;
     }
-    mUnk1B8 = atn::D2A_Task::SetTask(this, "/data/d2anime/camp_info3.d2b", 0);
-    mUnk1B8->SetTaskPause(1);
+    mCampInfo3 = atn::D2A_Task::SetTask(this, "/data/d2anime/camp_info3.d2b", 0);
+    mCampInfo3->SetTaskPause(1);
 }
 
 NewCampPartsTop::~NewCampPartsTop() {}
 
 void NewCampPartsTop::VFunc05(MapTask* map) {
-    fn_8050FD3C(map, mUnk50.get(), sPartNames, mUnk4C, sLocatorSetName);
+    fn_8050FD3C(map, mParts.get(), sPartNames, mPartNum, sLocatorSetName);
     VFunc13(0);
-    mUnk80 = 0;
-    mUnk84 = 8;
-    mUnk88 = 0;
-    mUnk8C = 8;
-    for (int i = 0; i < mUnk4C; i++) {
-        StartLayoutAnime(mUnk50[i].mAnime, 1, 0.0f, 0, 0.0f);
+    mCursor = 0;
+    mItemNum = 8;
+    mTop = 0;
+    mRowNum = 8;
+    for (int i = 0; i < mPartNum; i++) {
+        StartLayoutAnime(mParts[i].mAnime, 1, 0.0f, 0, 0.0f);
     }
     for (int i = 0; i < 8; i++) {
-        StartLayoutAnime(mUnkD4[i].mUnk10, 0, 0.0f, 0, 0.0f);
-        StartLayoutAnime(mUnkD4[i].mUnk14, 0, 0.0f, 1, 1.0f);
+        StartLayoutAnime(mMenuItems[i].mList, 0, 0.0f, 0, 0.0f);
+        StartLayoutAnime(mMenuItems[i].mListShine, 0, 0.0f, 1, 1.0f);
     }
-    StartLayoutAnime(mUnk1B8, 0, 0.0f, 0, -3.0f);
+    StartLayoutAnime(mCampInfo3, 0, 0.0f, 0, -3.0f);
 }
 
 bool NewCampPartsTop::fn_805294E8() {
-    return mUnk7C != 0;
+    return mState != 0;
 }
 
 void NewCampPartsTop::LoopExecute() {
-    if (mUnk7C == 1) {
-        mUnk1B8->SetTimerStep(3.0f);
+    if (mState == 1) {
+        mCampInfo3->SetTimerStep(3.0f);
     } else {
-        mUnk1B8->SetTimerStep(-3.0f);
+        mCampInfo3->SetTimerStep(-3.0f);
     }
 }
 
 void NewCampPartsTop::Draw() {
-    if (mUnk4C <= 0) {
+    if (mPartNum <= 0) {
         return;
     }
-    for (int i = 0; i < mUnk4C; i++) {
-        mUnk50[i].GetInstance()->SetMatrix(mUnk50[i].mUnk0C);
-        VFunc20(&mUnk50[i], "reference");
-        VFunc19(&mUnk50[i], "reference");
-        VFunc21(&mUnk50[i]);
+    for (int i = 0; i < mPartNum; i++) {
+        mParts[i].GetInstance()->SetMatrix(mParts[i].mBaseMatrix);
+        VFunc20(&mParts[i], "reference");
+        VFunc19(&mParts[i], "reference");
+        VFunc21(&mParts[i]);
     }
-    for (unsigned int i = 0; i < mUnk194.size(); i++) {
-        UnkD4* item = mUnk194[i];
-        PlaceAnime(&mUnk50[0], item->mUnk10, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
+    for (unsigned int i = 0; i < mShownItems.size(); i++) {
+        UnkD4* item = mShownItems[i];
+        PlaceAnime(&mParts[0], item->mList, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
                    "reference");
-        PlaceAnime(&mUnk50[0], item->mUnk14, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
+        PlaceAnime(&mParts[0], item->mListShine, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
                    "reference");
         char name[0x40];
-        if (item->mUnk00 == 7) {
+        if (item->mNo == 7) {
             sprintf(name, "ListPoint07");
         } else {
             sprintf(name, "ListPoint%02d", i);
         }
-        atn::D2ARect rect = mUnk50[0].mAnime->GetModel()->GetRect(name);
-        item->mUnk10->GetModel()->SetVariableRect("basePoint", rect);
-        item->mUnk10->GetModel()->SetVariableFloat("index", (float)item->mUnk04);
-        item->mUnk10->GetModel()->SetVariableString("title", GetMenuText(0, item->mUnk08));
-        item->mUnk10->GetModel()->SetVariableString("titleSub", GetMenuText(0, item->mUnk08));
-        item->mUnk10->GetModel()->SetVariableString("titleLang", GetMenuText(0, item->mUnk0C));
-        item->mUnk14->GetModel()->SetVariableRect("basePoint", rect);
-        item->mUnk14->GetModel()->SetVariableString("title", GetMenuText(0, item->mUnk08));
-        item->mUnk14->GetModel()->SetVariableFloat("index", (float)item->mUnk04);
-        if (i == (unsigned int)mUnk80) {
-            item->mUnk10->GetModel()->SetTimer(0.0f);
-            item->mUnk14->SetVisible(0);
+        atn::D2ARect rect = mParts[0].mAnime->GetModel()->GetRect(name);
+        item->mList->GetModel()->SetVariableRect("basePoint", rect);
+        item->mList->GetModel()->SetVariableFloat("index", (float)item->mIndex);
+        item->mList->GetModel()->SetVariableString("title", GetMenuText(0, item->mTitle));
+        item->mList->GetModel()->SetVariableString("titleSub", GetMenuText(0, item->mTitle));
+        item->mList->GetModel()->SetVariableString("titleLang", GetMenuText(0, item->mTitleLang));
+        item->mListShine->GetModel()->SetVariableRect("basePoint", rect);
+        item->mListShine->GetModel()->SetVariableString("title", GetMenuText(0, item->mTitle));
+        item->mListShine->GetModel()->SetVariableFloat("index", (float)item->mIndex);
+        if (i == (unsigned int)mCursor) {
+            item->mList->GetModel()->SetTimer(0.0f);
+            item->mListShine->SetVisible(0);
         } else {
-            item->mUnk10->GetModel()->SetTimer(1.0f);
-            item->mUnk14->SetVisible(0);
+            item->mList->GetModel()->SetTimer(1.0f);
+            item->mListShine->SetVisible(0);
         }
     }
-    if (mUnk50[0].mAnime != 0 && mUnk50[0].mAnime->GetModel() != 0) {
-        atn::D2A_Task* task = mUnk50[0].mAnime->GetModel();
+    if (mParts[0].mAnime != 0 && mParts[0].mAnime->GetModel() != 0) {
+        atn::D2A_Task* task = mParts[0].mAnime->GetModel();
         unsigned int sec = GameTask::instance_->mUnk5744 / 30;
         unsigned int min = sec / 60;
         unsigned int hour = min / 60;
@@ -173,27 +173,27 @@ void NewCampPartsTop::Draw() {
         task->SetVInt("price(1)", Inventory::instance_->mMoney, 0);
     }
     if (GameTask::instance_->fn_803754F0()) {
-        mUnk1B8->GetVars().SetVariableString("select00_text", GetMenuText(0, 0x2767));
-        mUnk1B8->GetVars().SetVariableFloat("enableLoad", mUnk1CC != 0 ? 1.0f : 0.5f);
-        mUnk1B8->GetVars().SetVariableFloat("enableCheckPoint", 1.0f);
+        mCampInfo3->GetVars().SetVariableString("select00_text", GetMenuText(0, 0x2767));
+        mCampInfo3->GetVars().SetVariableFloat("enableLoad", mEnableLoad != 0 ? 1.0f : 0.5f);
+        mCampInfo3->GetVars().SetVariableFloat("enableCheckPoint", 1.0f);
     } else {
-        mUnk1B8->GetVars().SetVariableString("select00_text", GetMenuText(0, 0x2764));
+        mCampInfo3->GetVars().SetVariableString("select00_text", GetMenuText(0, 0x2764));
         if (GameTask::instance_->GetGlobalFlag(0x394) != 0) {
-            mUnk1B8->GetVars().SetVariableFloat("enableLoad", 0.5f);
-            mUnk1B8->GetVars().SetVariableFloat("enableCheckPoint", 0.5f);
+            mCampInfo3->GetVars().SetVariableFloat("enableLoad", 0.5f);
+            mCampInfo3->GetVars().SetVariableFloat("enableCheckPoint", 0.5f);
         } else {
-            mUnk1B8->GetVars().SetVariableFloat("enableLoad", mUnk1CC != 0 ? 1.0f : 0.5f);
+            mCampInfo3->GetVars().SetVariableFloat("enableLoad", mEnableLoad != 0 ? 1.0f : 0.5f);
             if (lbl_8087DCCC != 0) {
-                mUnk1B8->GetVars().SetVariableFloat("enableCheckPoint", 1.0f);
+                mCampInfo3->GetVars().SetVariableFloat("enableCheckPoint", 1.0f);
             } else {
-                mUnk1B8->GetVars().SetVariableFloat("enableCheckPoint", 0.5f);
+                mCampInfo3->GetVars().SetVariableFloat("enableCheckPoint", 0.5f);
             }
         }
     }
-    if (mUnk7C == 1) {
+    if (mState == 1) {
         char textName[0x40];
-        sprintf(textName, "lw_list_text_select%02d", mUnk1BC);
-        lbl_8087F580->fn_804A5824(mUnk1B8, textName, 0);
+        sprintf(textName, "lw_list_text_select%02d", mInfoCursor);
+        lbl_8087F580->fn_804A5824(mCampInfo3, textName, 0);
     }
 }
 
@@ -201,41 +201,41 @@ void NewCampPartsTop::VFunc06() {}
 
 void NewCampPartsTop::VFunc07() {
     VFunc10();
-    mUnk7C = 0;
-    mUnk80 = 0;
-    mUnk1BC = 1;
-    mUnk1C0 = 0;
-    mUnk1CC = 1;
-    if (mUnk1C8 != 0) {
-        mUnk1C8->DeleteTask();
-        mUnk1C8 = 0;
+    mState = 0;
+    mCursor = 0;
+    mInfoCursor = 1;
+    mWaitFrame = 0;
+    mEnableLoad = 1;
+    if (mLoadTask != 0) {
+        mLoadTask->DeleteTask();
+        mLoadTask = 0;
     }
-    mUnk1C8 = GameLoadTask::SetTask(this, GameLoadTask::Option("\0", 0));
-    mUnk1C8->mUnkD64 = 0;
+    mLoadTask = GameLoadTask::SetTask(this, GameLoadTask::Option("\0", 0));
+    mLoadTask->mUnkD64 = 0;
 }
 
 void NewCampPartsTop::VFunc08() {
-    mUnk7C = 0;
-    mUnk80 = 0;
-    mUnk1BC = 1;
-    mUnk1C0 = 0;
-    if (mUnk1C8 != 0) {
-        mUnk1C8->DeleteTask();
-        mUnk1C8 = 0;
+    mState = 0;
+    mCursor = 0;
+    mInfoCursor = 1;
+    mWaitFrame = 0;
+    if (mLoadTask != 0) {
+        mLoadTask->DeleteTask();
+        mLoadTask = 0;
     }
 }
 
 void NewCampPartsTop::VFunc09() {
-    if (mUnk1C8 == 0 || !mUnk1C8->IsQueriedTask()) {
+    if (mLoadTask == 0 || !mLoadTask->IsQueriedTask()) {
         return;
     }
     const int* table = GameTask::instance_->fn_803754F0() ? sUnk8075D17C : sUnk8075D170;
-    if (mUnk7C == 4) {
-        if (++mUnk1C0 > 60) {
-            switch (table[mUnk1BC]) {
+    if (mState == 4) {
+        if (++mWaitFrame > 60) {
+            switch (table[mInfoCursor]) {
                 case 0:
                 case 1:
-                    mUnk48->fn_8052CA70();
+                    mCampTask->fn_8052CA70();
                     GameTask::instance_->fn_80370F8C(0, GameLoadTask::saveData_, 0);
                     if (GameTask::instance_->mUnk10D8 != 0) {
                         GameTask::instance_->mUnk10D8->FreezeTask();
@@ -246,13 +246,13 @@ void NewCampPartsTop::VFunc09() {
                     Sequence::instance_->SetNextSequence("Title");
                     break;
                 case 3:
-                    mUnk48->fn_8052CA70();
+                    mCampTask->fn_8052CA70();
                     GameTask::instance_->SetGlobalFlag(0x1B, 1, 0);
                     if (GameTask::instance_->mUnk10D8 != 0) {
                         GameTask::instance_->mUnk10D8->fn_803CCC70(999999);
                     }
-                    GameUI::instance_->mUnk263C->Close(1);
-                    GameUI::instance_->mUnk2640->Close(1);
+                    GameUI::instance_->mMessageWindow->Close(1);
+                    GameUI::instance_->mTextMessageWindow->Close(1);
                     PlayerManager::instance_->SetTaskPause(1);
                     EnemyManager::instance_->SetTaskPause(1);
                     NpcManager::instance_->SetTaskPause(1);
@@ -266,25 +266,25 @@ void NewCampPartsTop::VFunc09() {
                     break;
             }
         }
-    } else if (mUnk7C == 5) {
+    } else if (mState == 5) {
         int isSuccess = 0;
         int isError = 0;
-        if (table[mUnk1BC] == 0) {
+        if (table[mInfoCursor] == 0) {
             if (mUnk1D0 != 0) {
-                if (mUnk1C8->fn_803B87A8() == 0) {
-                    if (mUnk1C8->mUnkC84 == 7) {
+                if (mLoadTask->fn_803B87A8() == 0) {
+                    if (mLoadTask->mUnkC84 == 7) {
                         mUnk1D0 = 0;
                         isError = 1;
                     } else {
                         mUnk1D0 = 0;
-                        mUnk1C8->fn_803B3270(0);
+                        mLoadTask->fn_803B3270(0);
                     }
                 }
-            } else if (mUnk1C8 != 0 && !mUnk1C8->mUnk14F60->mUnk154) {
-                if (mUnk1C8->mUnk14F60->GetLastError() != 0) {
+            } else if (mLoadTask != 0 && !mLoadTask->mUnk14F60->mUnk154) {
+                if (mLoadTask->mUnk14F60->GetLastError() != 0) {
                     isError = 1;
                 } else {
-                    mUnk1C8->fn_803B2FBC(0);
+                    mLoadTask->fn_803B2FBC(0);
                     if (GameLoadTask::saveData_->fn_803BE854()) {
                         if (GameLoadTask::saveData_ != 0) {
                             delete GameLoadTask::saveData_;
@@ -298,10 +298,10 @@ void NewCampPartsTop::VFunc09() {
             }
         } else {
             if (MenuLoadTask::instance_ != 0) {
-                if (MenuLoadTask::instance_->mUnk13C == 7) {
+                if (MenuLoadTask::instance_->mState == 7) {
                     MenuLoadTask::instance_->DeleteTask();
-                    mUnk7C = 1;
-                } else if (MenuLoadTask::instance_->mUnk13C == 8) {
+                    mState = 1;
+                } else if (MenuLoadTask::instance_->mState == 8) {
                     MenuLoadTask::instance_->DeleteTask();
                     PlaySystemSe(1);
                     isSuccess = 1;
@@ -309,7 +309,7 @@ void NewCampPartsTop::VFunc09() {
             }
         }
         if (isSuccess != 0) {
-            mUnk7C = 4;
+            mState = 4;
             atn::FadeColor* fade = atn::FadeColor::fn_8006A250(GameTask::instance_->GetParent(), 0, 0, 0);
             fade->mDeleteAtEnd = 1;
             fade->mTime = 0;
@@ -323,33 +323,33 @@ void NewCampPartsTop::VFunc09() {
         } else if (isError != 0) {
             lbl_8087DCCC = 0;
             lbl_8087F434 = 1;
-            GameLoadTask* load = mUnk1C8;
+            GameLoadTask* load = mLoadTask;
             if (load != 0) {
                 load->mUnkD60 = 0;
                 load->mUnkC84 = 0;
             }
             lbl_8087F580->fn_804A4300(lbl_8087F1E4->GetText(283));
-            mUnk7C = 6;
+            mState = 6;
             PlaySystemSe(11);
         }
-    } else if (mUnk7C == 2) {
-        if (lbl_8087F580->mUnk68 == 0) {
-            if (table[mUnk1BC] == 0) {
-                if (mUnk1C8 != 0) {
-                    if (mUnk1C8->mUnkD60 == 0) {
-                        mUnk1C8->fn_803B8758(0);
+    } else if (mState == 2) {
+        if (lbl_8087F580->mQuestionCursor == 0) {
+            if (table[mInfoCursor] == 0) {
+                if (mLoadTask != 0) {
+                    if (mLoadTask->mUnkD60 == 0) {
+                        mLoadTask->fn_803B8758(0);
                         mUnk1D0 = 1;
                     } else {
-                        mUnk1C8->fn_803B3270(0);
+                        mLoadTask->fn_803B3270(0);
                     }
-                    mUnk7C = 5;
+                    mState = 5;
                     PlaySystemSe(1);
                 } else {
-                    mUnk7C = 1;
+                    mState = 1;
                     PlaySystemSe(2);
                 }
             } else {
-                mUnk7C = 4;
+                mState = 4;
                 PlaySystemSe(1);
                 atn::FadeColor* fade = atn::FadeColor::fn_8006A250(GameTask::instance_->GetParent(), 0, 0, 0);
                 fade->mDeleteAtEnd = 1;
@@ -363,14 +363,14 @@ void NewCampPartsTop::VFunc09() {
                 fade->mActive = 1;
             }
         } else {
-            mUnk7C = 1;
+            mState = 1;
             PlaySystemSe(2);
         }
-    } else if (mUnk7C == 1) {
-        MoveListCursor(&mUnk1BC, 3, 3, 1, 3);
+    } else if (mState == 1) {
+        MoveListCursor(&mInfoCursor, 3, 3, 1, 3);
         atn::Pad* pad = atn::Pad::instance_;
         if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-            switch (table[mUnk1BC]) {
+            switch (table[mInfoCursor]) {
                 case 0:
                     if (GameTask::instance_->GetGlobalFlag(0x394) != 0) {
                         PlaySystemSe(11);
@@ -378,106 +378,106 @@ void NewCampPartsTop::VFunc09() {
                     }
                     if (lbl_8087DCCC != 0) {
                         lbl_8087F580->fn_804A62C8(2, 0);
-                        mUnk7C = 2;
+                        mState = 2;
                     } else {
                         PlaySystemSe(11);
                         return;
                     }
                     break;
                 case 1:
-                    if (mUnk1CC == 0 || GameTask::instance_->GetGlobalFlag(0x394) != 0) {
+                    if (mEnableLoad == 0 || GameTask::instance_->GetGlobalFlag(0x394) != 0) {
                         PlaySystemSe(11);
                         return;
                     }
-                    mUnk7C = 5;
+                    mState = 5;
                     if (MenuLoadTask::instance_ == 0) {
-                        MenuLoadTask::SetTask(this, mUnk1C8, 0);
+                        MenuLoadTask::SetTask(this, mLoadTask, 0);
                     }
                     break;
                 case 2:
                     lbl_8087F580->fn_804A62C8(1, 0);
-                    mUnk7C = 2;
+                    mState = 2;
                     break;
                 case 3:
                     lbl_8087F580->fn_804A62C8(10, 0);
-                    mUnk7C = 2;
+                    mState = 2;
                     break;
             }
             PlaySystemSe(1);
         } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-            mUnk7C = 0;
+            mState = 0;
             PlaySystemSe(2);
         }
-    } else if (mUnk7C == 6) {
-        if (lbl_8087F580->mUnk54 == 0) {
-            mUnk7C = 1;
+    } else if (mState == 6) {
+        if (lbl_8087F580->mIsInfo6Open == 0) {
+            mState = 1;
             PlaySystemSe(1);
         }
-    } else if (mUnk7C == 0) {
+    } else if (mState == 0) {
         fn_80510D68(1, 3);
-        atn::D2A_Task* task = mUnk50[0].mAnime->GetModel();
+        atn::D2A_Task* task = mParts[0].mAnime->GetModel();
         float width = atn::Font::instance_->GetFontSizeUnicode(
             16.0f, task->GetVariableString("string0004(1)(1)")->GetValue(0, 0).c_str(), true, 1, 0.0f);
         task->SetVariablePos("TimePos", 18.0f + width, 0);
         atn::Pad* pad = atn::Pad::instance_;
         if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-            switch (mUnk194[mUnk80]->mUnk00) {
+            switch (mShownItems[mCursor]->mNo) {
                 case 4:
-                    mUnk48->ChangePage(4);
+                    mCampTask->ChangePage(4);
                     break;
                 case 0:
-                    mUnk48->ChangePage(5);
+                    mCampTask->ChangePage(5);
                     if (atn::SoundManager::instance_ != 0) {
                         atn::SoundManager::instance_->SetPauseCategory(1, 1, 0x20, 30);
                         atn::SoundManager::instance_->SetPauseCategory(2, 1, 0x20, 15);
                     }
                     break;
                 case 1:
-                    mUnk48->ChangePage(7);
+                    mCampTask->ChangePage(7);
                     if (atn::SoundManager::instance_ != 0) {
                         atn::SoundManager::instance_->SetPauseCategory(1, 1, 0x20, 30);
                         atn::SoundManager::instance_->SetPauseCategory(2, 1, 0x20, 15);
                     }
                     break;
                 case 2:
-                    mUnk48->ChangePage(2);
+                    mCampTask->ChangePage(2);
                     break;
                 case 3:
-                    mUnk48->ChangePage(1);
+                    mCampTask->ChangePage(1);
                     break;
                 case 6:
-                    mUnk48->ChangePage(6);
+                    mCampTask->ChangePage(6);
                     break;
                 case 5:
-                    mUnk48->ChangePage(8);
+                    mCampTask->ChangePage(8);
                     break;
                 case 7:
-                    mUnk7C = 1;
-                    mUnk1BC = 2;
-                    mUnk1CC = lbl_8087DCC8;
-                    if (mUnk1CC != 0) {
-                        mUnk1BC = 1;
+                    mState = 1;
+                    mInfoCursor = 2;
+                    mEnableLoad = lbl_8087DCC8;
+                    if (mEnableLoad != 0) {
+                        mInfoCursor = 1;
                     }
                     break;
             }
             PlaySystemSe(6);
         } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-            mUnk48->fn_8052C9C8();
+            mCampTask->fn_8052C9C8();
         }
     }
 }
 
 void NewCampPartsTop::VFunc10() {
-    mUnk194.clear();
+    mShownItems.clear();
     for (int i = 0; i < 8; i++) {
-        mUnkD4[i].mUnk10->SetVisible(0);
-        mUnkD4[i].mUnk14->SetVisible(0);
+        mMenuItems[i].mList->SetVisible(0);
+        mMenuItems[i].mListShine->SetVisible(0);
     }
     for (int i = 0; i < 8; i++) {
-        mUnkD4[i].mUnk10->SetVisible(1);
-        mUnk194.push_back(&mUnkD4[i]);
+        mMenuItems[i].mList->SetVisible(1);
+        mShownItems.push_back(&mMenuItems[i]);
     }
-    mUnk84 = mUnk194.size();
-    mUnk8C = mUnk194.size();
+    mItemNum = mShownItems.size();
+    mRowNum = mShownItems.size();
     VFunc16();
 }

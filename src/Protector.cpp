@@ -414,7 +414,7 @@ void Protector::fn_80565B9C() {
         case 3:
             mModel.SetMatrix(mOwner->mModel.GetMatrix());
             mModel.fn_80091C10(mOwner->mModel, mNodeNo.GetData(), 0);
-            if (Event::Manager::s_Instance == 0 || !Event::Manager::s_Instance->fn_80481668()) {
+            if (Event::Manager::s_Instance == 0 || !Event::Manager::s_Instance->IsBlackMaskClosing()) {
                 fn_805660E0();
             }
             break;

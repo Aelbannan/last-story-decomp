@@ -107,8 +107,8 @@ void LottaSummon::LoopExecute() {
                     if (!player->GetCrouch() && !player->IsUnkM() && !player->GetHide()) {
                         GameUI* ui = GameUI::instance_;
                         GameUI::Unk764 help;
-                        help.mUnk00 = 0xF;
-                        ui->mUnk7C0 = help;
+                        help.mAction = 0xF;
+                        ui->mButtonLHelp = help;
                         mUnk13C = 1;
                     }
                 }

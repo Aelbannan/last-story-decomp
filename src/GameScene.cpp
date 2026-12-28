@@ -376,7 +376,7 @@ inline int IsNeededByScript(GameEventScript* script, const gs::NpcSetPoint& poin
     for (unsigned int i = 0; i < point.mPages.size(); i++) {
         const gs::EventScript* entry = script->FindPage(point.mPages[i]);
         if (entry != 0) {
-            if ((a && script->fn_80398530(entry)) || (!a && script->fn_80398590(entry, 1))) {
+            if ((a && script->IsForChapter(entry)) || (!a && script->IsPageTrue(entry, 1))) {
                 return 1;
             }
         }
@@ -540,7 +540,7 @@ void GameScene::fn_803C0F48(int pointId) {
     PlayerManager::instance_->VFunc05();
     GimmickManager::instance_->Start(0);
     mEventScript->SetTaskPause(0);
-    mEventScript->fn_80394C68();
+    mEventScript->CreateLists();
     CrowdManager::sInstance->SetPosition(PlayerManager::instance_->GetCharaTop()->mPosition);
     CrowdManager::sInstance->fn_801EB078();
     CharaTask* player = PlayerManager::instance_->GetCharaTop();
@@ -2480,14 +2480,14 @@ bool GameScene::fn_803CCA34(const CharaTask* chara) {
 
 bool GameScene::fn_803CCA4C(const CharaTask* chara) {
     if (mEventScript != 0) {
-        return mEventScript->fn_803AC978(chara);
+        return mEventScript->HasLookPage(chara);
     }
     return false;
 }
 
 bool GameScene::fn_803CCA64(const CharaTask* chara, int checkTime, float length) {
     if (mEventScript != 0) {
-        return mEventScript->fn_803AC3D8(chara, 0, checkTime, length);
+        return mEventScript->IsLookedAt(chara, 0, checkTime, length);
     }
     return false;
 }
@@ -2544,12 +2544,12 @@ int GameScene::fn_803CCA84(const CharaTask* chara, atn::Vector3* position, atn::
 }
 
 bool GameScene::fn_803CCC4C() const {
-    return mEventScript != 0 && mEventScript->mUnk8C != 0;
+    return mEventScript != 0 && mEventScript->mIsRunning != 0;
 }
 
 void GameScene::fn_803CCC70(int a) {
     if (mEventScript != 0) {
-        mEventScript->mUnkB4 = a;
+        mEventScript->mWaitFrames = a;
     }
 }
 
@@ -2586,7 +2586,7 @@ void GameScene::fn_803CCCC0() {
 
 void GameScene::fn_803CCD98() {
     if (mEventScript != 0) {
-        mEventScript->fn_803ACD08();
+        mEventScript->EndStoppedEvent();
     }
 }
 

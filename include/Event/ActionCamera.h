@@ -10,8 +10,8 @@ namespace Event {
 
 class ActionCameraMode : public ActionProcessor, public atn::SingletonNoStatic<ActionCameraMode> {
 public:
-    virtual int vfunc0(Action* action);
-    virtual int vfunc1(Action* action, int mode);
+    virtual int Update(Action* action);
+    virtual int Notify(Action* action, int mode);
     static ActionCameraMode* instance_;
 };
 
@@ -20,43 +20,43 @@ public:
     // Set the fog and the reflection of an area of the map.
     void fn_8055BB0C(MapArea* area, const void* action);
     void fn_8055BC60(MapArea* area, void* param);
-    virtual int vfunc0(Action* action);
-    virtual int vfunc1(Action* action, int mode);
+    virtual int Update(Action* action);
+    virtual int Notify(Action* action, int mode);
     static ActionCameraEffect* instance_;
 };
 
 class ActionCameraShake : public ActionProcessor, public atn::SingletonNoStatic<ActionCameraShake> {
 public:
-    virtual int vfunc0(Action* action) { return 0; }
-    virtual int vfunc1(Action* action, int mode);
+    virtual int Update(Action* action) { return 0; }
+    virtual int Notify(Action* action, int mode);
     static ActionCameraShake* instance_;
 };
 
 class ActionCameraSetting : public ActionProcessor, public atn::SingletonNoStatic<ActionCameraSetting> {
 public:
-    virtual int vfunc0(Action* action);
-    virtual int vfunc1(Action* action, int mode);
+    virtual int Update(Action* action);
+    virtual int Notify(Action* action, int mode);
     static ActionCameraSetting* instance_;
 };
 
 class ActionCameraFocus : public ActionProcessor, public atn::SingletonNoStatic<ActionCameraFocus> {
 public:
-    virtual int vfunc0(Action* action) { return 0; }
-    virtual int vfunc1(Action* action, int mode);
+    virtual int Update(Action* action) { return 0; }
+    virtual int Notify(Action* action, int mode);
     static ActionCameraFocus* instance_;
 };
 
 class ActionCameraMotion : public ActionProcessor, public atn::SingletonNoStatic<ActionCameraMotion> {
 public:
-    virtual int vfunc0(Action* action) { return 0; }
-    virtual int vfunc1(Action* action, int mode);
+    virtual int Update(Action* action) { return 0; }
+    virtual int Notify(Action* action, int mode);
     static ActionCameraMotion* instance_;
 };
 
 class ActionCameraInertia : public ActionProcessor, public atn::SingletonNoStatic<ActionCameraInertia> {
 public:
-    virtual int vfunc0(Action* action);
-    virtual int vfunc1(Action* action, int mode);
+    virtual int Update(Action* action);
+    virtual int Notify(Action* action, int mode);
     static ActionCameraInertia* instance_;
 };
 

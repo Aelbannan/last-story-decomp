@@ -202,7 +202,7 @@ void AutomaticDoor::fn_803F53E0() {
     }
     atn::Camera camera(atn::Camera::CAM_TYPE_0, atn::Camera::CAM_PROJECTION_1);
     GameCamera& gameCam = GameTask::Order()->mCamera;
-    if (GameUI::Order()->mUnk10FC != 0 &&
+    if (GameUI::Order()->mIsRotateRingShown != 0 &&
         (gameCam.GetMode() == GameCamera::MODE_CROUCH || gameCam.GetMode() == GameCamera::MODE_SHOOT)) {
         float left = -1.0f;
         float right = 1.0f;

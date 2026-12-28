@@ -143,12 +143,12 @@ void D2A_TaskInstanceBase<VAR_MAX, TEXT_MAX>::AdvanceTimer() {
 template <int VAR_MAX, int TEXT_MAX>
 void D2A_TaskInstanceBase<VAR_MAX, TEXT_MAX>::DrawTask() {
     if (D2A_Manager::instance_ != 0) {
-        D2A_Manager::instance_->mUnk1AC = this;
+        D2A_Manager::instance_->mDrawInstance = this;
     }
     Apply();
     mTask->DrawLayout(1);
     if (D2A_Manager::instance_ != 0) {
-        D2A_Manager::instance_->mUnk1AC = 0;
+        D2A_Manager::instance_->mDrawInstance = 0;
     }
 }
 

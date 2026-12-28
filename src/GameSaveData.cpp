@@ -76,7 +76,7 @@ void GameSaveData::MapInfo::fn_803B9804() {
     GameScene* scene = task->GetScene();
     GameEventScript* script = scene->GetEventScript();
     int eventNum = 0;
-    const std::map<int, bool>& events = script->mUnk138;
+    const std::map<int, bool>& events = script->mStartedPages;
     for (std::map<int, bool>::const_iterator it = events.begin(); it != events.end(); ++it) {
         if (!script->fn_803ACD50(it->first)) {
             mEvents[eventNum] = it->first;
@@ -87,7 +87,7 @@ void GameSaveData::MapInfo::fn_803B9804() {
 
     // The flag that is set when the message is closed
     if (GameUI::instance_ != 0) {
-        GameTextMessageWindow* window = GameUI::instance_->mUnk2640;
+        GameTextMessageWindow* window = GameUI::instance_->mTextMessageWindow;
         if (window != 0 && window->mUnk71) {
             if (window->mUnk74 == 1) {
                 mGlobalFlag[window->mUnk78] = 1;
@@ -167,7 +167,7 @@ void GameSaveData::MapInfo::fn_803B9804() {
     mCharaNum = num;
 
     mPlayerId = PlayerManager::instance_->GetCharaTop()->mScriptID;
-    memcpy(mMapParts, script->mUnk154, sizeof(mMapParts));
+    memcpy(mMapParts, script->mMapPartsStates, sizeof(mMapParts));
 }
 
 // 0x803B9C98
@@ -215,7 +215,7 @@ void GameSaveData::MapInfo::fn_803B9D78() {
         ChaseManager::GetInstance()->SetDirectionDraw(task->GetGlobalFlag(920));
     }
 
-    memcpy(script->mUnk154, mMapParts, sizeof(mMapParts));
+    memcpy(script->mMapPartsStates, mMapParts, sizeof(mMapParts));
     for (int i = 0; i < PARTS_NUM; i++) {
         if (mMapParts[i].mName == 0) {
             break;

@@ -8317,7 +8317,7 @@ void CharaTask::fn_80171DB0() {
         lbl_8087EE68->ExecuteScript(this);
         GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetScene() : 0;
         if (scene != 0) {
-            scene->mEventScript->fn_803AB37C(this);
+            scene->mEventScript->RemovePointMove(this);
         }
     }
 }

@@ -144,7 +144,7 @@ void Em209SmallGolem::LoopExecute() {
             StartRevive(0);
         } else if (distance < 50.0f && player->fn_8016DDB0(0) && player->mCtrlMode != 6) {
             if (GameUI::instance_ != 0) {
-                GameUI::instance_->mUnk764 = GameUI::Unk764(6, 20);
+                GameUI::instance_->mButtonRHelp = GameUI::Unk764(6, 20);
             }
             if (Config::instance_->mUnk48C.Press(2)) {
                 StartRevive(player);

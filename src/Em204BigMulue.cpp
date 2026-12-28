@@ -196,8 +196,8 @@ void Em204BigMulue::LoopExecute() {
             (player->mCtrlMode != 6 || player->mCtrlModeSub == 4)) {
             if (GameUI::instance_ != 0) {
                 GameUI::Unk764 help(6, 17);
-                help.mUnk18 = 1;
-                GameUI::instance_->mUnk764 = help;
+                help.mReactionIndex = 1;
+                GameUI::instance_->mButtonRHelp = help;
             }
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
                 mAction.mState = 5;

@@ -59,7 +59,7 @@ int ControlStickByQuark::VFunc01() {
             }
         } else {
             if (mOwner->mType == 0) {
-                GameUI::instance_->mUnk728 = 1;
+                GameUI::instance_->mIsLeverShown = 1;
                 if (Config::instance_->mUnk48C.fn_8012476C(0x22) != 0) {
                     mUnk10--;
                     if (mUnk10 <= 0) {
@@ -157,8 +157,8 @@ int ControlThrust::VFunc01() {
     if (mUnk24 != 0) {
         if (mUnk1C != 0 && mUnk20 < 2 && mUnk18 != 0 && mUnk18->IsUnkD() && GameUI::instance_ != 0) {
             GameUI::Unk764 help(6, 0x10);
-            help.mUnk18 = 1;
-            GameUI::instance_->mUnk764 = help;
+            help.mReactionIndex = 1;
+            GameUI::instance_->mButtonRHelp = help;
         }
         if (model.GetMotionFrame(0) <= 42.0f) {
             model.SetMotionSpeed(0, 1.0f);
@@ -189,8 +189,8 @@ int ControlThrust::VFunc01() {
             if (model.GetMotionFrame(0) > 42.0f && model.GetMotionFrame(0) <= 75.0f && repeat &&
                 GameUI::instance_ != 0) {
                 GameUI::Unk764 help(6, 0x10);
-                help.mUnk18 = 1;
-                GameUI::instance_->mUnk764 = help;
+                help.mReactionIndex = 1;
+                GameUI::instance_->mButtonRHelp = help;
             }
             if (model.GetMotionFrame(0) > 55.0f && model.GetMotionFrame(0) <= 75.0f &&
                 atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
@@ -655,7 +655,7 @@ int ControlMatHoldGuard::VFunc01() {
         model.SetMotionSpeed(0, 0.05f > speed ? 0.05f : speed);
     }
     if (mOwner->mType == 0) {
-        GameUI::instance_->mUnk738 = 1;
+        GameUI::instance_->mIsEventButtonShown = 1;
         if (mUnk0C > 0 && Config::instance_->mUnk48C.Press(0) != 0) {
             mUnk0C--;
         }
@@ -751,7 +751,7 @@ int ControlMatHold::VFunc01() {
         return 1;
     }
     if (mOwner->mType == 0) {
-        GameUI::instance_->mUnk738 = 1;
+        GameUI::instance_->mIsEventButtonShown = 1;
         if (mUnk0C > 0 && Config::instance_->mUnk48C.Press(0) != 0) {
             mUnk0C--;
         }
@@ -907,7 +907,7 @@ int ControlThrown::VFunc01() {
             break;
         case 1:
             if (mOwner->mType == 0 && mUnk28 > 0 && mUnk20 > 30) {
-                GameUI::instance_->mUnk728 = 1;
+                GameUI::instance_->mIsLeverShown = 1;
                 if (Config::instance_->mUnk48C.fn_8012476C(0x22) != 0) {
                     mUnk28--;
                 }
@@ -1174,7 +1174,7 @@ int ControlThreadCatch::VFunc01() {
         }
     } else if (mUnk08 == 1) {
         if (mOwner->mType == 0) {
-            GameUI::instance_->mUnk728 = 1;
+            GameUI::instance_->mIsLeverShown = 1;
             if (Config::instance_->mUnk48C.fn_8012476C(0x22) != 0) {
                 mUnk1C -= 5;
             }
@@ -1283,7 +1283,7 @@ int ControlBoundShade::VFunc01() {
             return 1;
         }
         if (mOwner->mType == 0) {
-            GameUI::instance_->mUnk728 = 1;
+            GameUI::instance_->mIsLeverShown = 1;
             if (Config::instance_->mUnk48C.fn_8012476C(0x22) != 0) {
                 mUnk14--;
             }
@@ -1369,7 +1369,7 @@ int ControlAbsorbedHP::VFunc01() {
             lbl_8087F8A8->AddPopup(1, text, position, 0, 0, 1, false, 0, 0, 1, -1, -1);
         }
         if (mOwner->mType == 0) {
-            GameUI::instance_->mUnk728 = 1;
+            GameUI::instance_->mIsLeverShown = 1;
             if (Config::instance_->mUnk48C.fn_8012476C(0x22) != 0) {
                 mUnk14--;
             }
@@ -1441,7 +1441,7 @@ int ControlCliffhangZanGurg::VFunc01() {
             model.SetMotionSpeed(0, 1.0f);
         }
     } else if (mUnk08 == 1) {
-        GameUI::instance_->mUnk738 = 1;
+        GameUI::instance_->mIsEventButtonShown = 1;
         if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
             mUnk0C++;
         }
@@ -1454,7 +1454,7 @@ int ControlCliffhangZanGurg::VFunc01() {
             model.SetMotionSpeed(0, 1.0f);
         }
     } else if (mUnk08 == 2) {
-        GameUI::instance_->mUnk738 = 1;
+        GameUI::instance_->mIsEventButtonShown = 1;
         if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
             mUnk0C++;
         }

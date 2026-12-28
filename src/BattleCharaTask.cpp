@@ -275,7 +275,7 @@ void BattleCharaTask::fn_800E2FE0() {
         }
     }
     fn_8014C540();
-    if (Event::Manager::s_Instance == 0 || Event::Manager::s_Instance->fn_80481668() == 0) {
+    if (Event::Manager::s_Instance == 0 || Event::Manager::s_Instance->IsBlackMaskClosing() == 0) {
         fn_800EE5AC(mMainArms);
         if (mSubArms != 0) {
             fn_800EE5AC(mSubArms);
@@ -425,10 +425,10 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
 
     Config* config = Config::instance_;
     GameCamera* camera = &task->mCamera;
-    int a = GameUI::instance_->mUnk748.mUnk00;
-    int b = GameUI::instance_->mUnk748.mUnk14;
+    int a = GameUI::instance_->mLastButtonRHelp.mAction;
+    int b = GameUI::instance_->mLastButtonRHelp.mUnk14;
     GameUI::Unk764 help;
-    help.mUnk00 = GameUI::instance_->mUnk764.mUnk00;
+    help.mAction = GameUI::instance_->mButtonRHelp.mAction;
     bool done = false;
     if (mLockOnTarget != 0) {
         if (!mLockOnTarget->IsUnkD() || GetHide() || GetCrouch() || mLockOnTarget->IsUnkJ()) {
@@ -450,7 +450,7 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
                 SetCrouch(0);
             }
             if (mMainArms != 0 && mMainArms->mCategory == 1) {
-                help.mUnk00 = 11;
+                help.mAction = 11;
             }
         } else if (!HasCannonball() && !GetInWater() && !HasDragTarget()) {
             if (GetHide()) {
@@ -459,7 +459,7 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
                         fn_80154344();
                     }
                     if (mMainArms != 0 && mMainArms->mCategory == 1) {
-                        help.mUnk00 = 11;
+                        help.mAction = 11;
                     }
                 } else {
                     mUnk143C--;
@@ -478,9 +478,9 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
                                 BattleTask::LockOnPoint point;
                                 bool hit = BattleTask::instance_->fn_8010089C(point, this, rotation, 80.0f, M_PI / 2);
                                 if (hit) {
-                                    help.mUnk00 = 10;
+                                    help.mAction = 10;
                                     found = true;
-                                    help.mUnk0C = point.mChara;
+                                    help.mTarget = point.mChara;
                                 }
                                 if (hit && a == 10 &&
                                     Config::Order()->mUnk48C.Press(SetConfig::instance_->fn_801231B8() ? 2 : 4) != 0) {
@@ -534,9 +534,9 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
                             }
                             if (action != -1) {
                                 if (!found) {
-                                    help.mUnk00 = action;
+                                    help.mAction = action;
                                     if (action == 5) {
-                                        help.mUnk00 = 2;
+                                        help.mAction = 2;
                                     }
                                     found = true;
                                 }
@@ -556,7 +556,7 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
                             }
                         }
                         if (!found) {
-                            help.mUnk00 = 1;
+                            help.mAction = 1;
                             if (Config::instance_->mUnk48C.Press(19) != 0) {
                                 fn_801539E0();
                                 mUnk14A0 = 2;
@@ -573,27 +573,27 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
                         GameTask::instance_->GetGlobalFlag(208) == 0) {
                         GameUI* ui = GameUI::instance_;
                         GameUI::Unk764 mark;
-                        mark.mUnk00 = 13;
-                        ui->mUnk7C0 = mark;
+                        mark.mAction = 13;
+                        ui->mButtonLHelp = mark;
                     }
                 }
             } else {
                 bool found = false;
-                if (help.mUnk00 == -1 && mCarriedChara == 0) {
+                if (help.mAction == -1 && mCarriedChara == 0) {
                     GimmickCommon* gimmick = task->fn_8036E098();
                     if (gimmick != 0) {
                         int push = 0;
                         if (gimmick->mKind == 16) {
                             found = true;
-                            help.mUnk00 = gimmick->mUnkE8;
-                            help.mUnk04 = gimmick->mUnkEC;
+                            help.mAction = gimmick->mUnkE8;
+                            help.mGimmickAction = gimmick->mUnkEC;
                             push = Config::instance_->mUnk48C.Press(2) != 0 ||
                                    Config::instance_->mUnk48C.Press(4) != 0;
                         } else if (gimmick->mKind == 63 || gimmick->mKind == 59 || gimmick->mKind == 60 ||
                                    gimmick->mKind == 39) {
                             found = true;
-                            help.mUnk00 = gimmick->mUnkE8;
-                            help.mUnk04 = gimmick->mUnkEC;
+                            help.mAction = gimmick->mUnkE8;
+                            help.mGimmickAction = gimmick->mUnkEC;
                             push = Config::instance_->mUnk48C.Press(2) != 0 ||
                                    Config::instance_->mUnk48C.Press(0) != 0;
                         } else if (gimmick->mKind == 8) {
@@ -615,8 +615,8 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
                             }
                             if (enable) {
                                 found = true;
-                                help.mUnk00 = gimmick->mUnkE8;
-                                help.mUnk04 = gimmick->mUnkEC;
+                                help.mAction = gimmick->mUnkE8;
+                                help.mGimmickAction = gimmick->mUnkEC;
                                 push = Config::instance_->mUnk48C.Press(2);
                             }
                         }
@@ -633,7 +633,7 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
                 if (!found && b == 0) {
                     GameScene::HideWall hide;
                     if (!mGuard && task->fn_8036DAF4(&hide, this, 1, 0) != 0) {
-                        help.mUnk00 = 0;
+                        help.mAction = 0;
                         found = true;
                         if (Config::instance_->mUnk48C.Press(19) != 0) {
                             fn_80153698(hide, 0);
@@ -641,14 +641,14 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
                             done = true;
                         }
                     }
-                    if (mTouchHelpWait <= 0 && (help.mUnk00 == -1 || Config::instance_->mPlayer.mTouchHelp != 0) &&
+                    if (mTouchHelpWait <= 0 && (help.mAction == -1 || Config::instance_->mPlayer.mTouchHelp != 0) &&
                         mCarriedChara == 0) {
                         CharaTask* target = task->fn_8036DDD4();
                         if (target != 0) {
                             atn::static_vector<const db::Item*, 4> items;
                             if (target->mStatus.CheckCondition(0x20) && target->mStatus.mLife > 0) {
                                 if (task->fn_803761BC() && db::GetPlayerTypeFromCharaId(mCharaId) == 0 && mAttractHate) {
-                                    help.mUnk00 = 9;
+                                    help.mAction = 9;
                                 }
                             } else if (target->mStatus.CheckCondition(0x40)) {
                                 int num = Inventory::instance_->GetItemNum(400);
@@ -656,15 +656,15 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
                                     const db::Item* item = db::GetItem(400);
                                     items.push_back(item);
                                     if (!found) {
-                                        help.mUnk08 = num;
-                                        help.mUnk10 = item;
-                                        help.mUnk00 = 12;
+                                        help.mItemNum = num;
+                                        help.mItem = item;
+                                        help.mAction = 12;
                                     }
                                 }
                             }
                             if (Config::instance_->mPlayer.mTouchHelp != 0 ||
                                 Config::instance_->mUnk48C.Press(2) != 0) {
-                                if (help.mUnk00 == 9) {
+                                if (help.mAction == 9) {
                                     const db::Skill* skill = db::GetSkill(10001);
                                     if (!target->IsUnkI()) {
                                         target->mStatus.SetCondition(0x20, 0);
@@ -709,14 +709,14 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
             }
         }
         GameUI* ui = GameUI::instance_;
-        if (ui->mUnk7C0.mUnk00 == 13 ||
-            (ui->mUnk7C0.mUnk00 == -1 && !GetCrouch() && !IsHideShoot() && !GetHide() &&
+        if (ui->mButtonLHelp.mAction == 13 ||
+            (ui->mButtonLHelp.mAction == -1 && !GetCrouch() && !IsHideShoot() && !GetHide() &&
              Config::instance_->mUnk48C.IsPadDisable() == 0)) {
             if (GameTask::instance_ != 0 && GameUI::instance_ != 0) {
                 GameScene* scene = GameTask::instance_->mUnk10D8;
                 if (scene != 0 && scene->fn_803CCC4C() == 0 && scene->fn_803CC77C() > 0 && !mInWater) {
-                    ui->mUnk7C0.mUnk00 = 17;
-                    GameUI::instance_->mUnk7C0 = ui->mUnk7C0;
+                    ui->mButtonLHelp.mAction = 17;
+                    GameUI::instance_->mButtonLHelp = ui->mButtonLHelp;
                 }
             }
         }
@@ -727,7 +727,7 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
     } else if (mCtrlMode == 6) {
         switch (mCtrlModeSub) {
         case 15:
-            help.mUnk00 = 10;
+            help.mAction = 10;
             break;
         case 98:
             if (mCrouch && camera->GetMode() == camera->GetPrevMode()) {
@@ -735,23 +735,23 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
                 rotation.y = (float)M_PI + camera->mCamera.mUnk2C.y;
                 mRotation = rotation;
             }
-            help.mUnk00 = 11;
+            help.mAction = 11;
             break;
         case 121:
-            help.mUnk00 = 16;
+            help.mAction = 16;
             break;
         }
     } else if (mCtrlMode == 2) {
         done = true;
     }
     if (Config::instance_->mUnk48C.IsPadDisable() == 0) {
-        GameUI::instance_->mUnk764 = help;
+        GameUI::instance_->mButtonRHelp = help;
     }
     if (Config::instance_->mUnk48C.IsPadDisable() == 0 && (mCtrlMode == 1 || mCtrlMode == 6)) {
         if (mStatus.CheckCondition(0x80) || mStatus.CheckCondition(0x100) ||
             (mStatus.CheckCondition(0x40) && mStoneTime == 0) ||
             mStatus.CheckCondition(0x4000) || mStatus.CheckCondition(0x20000)) {
-            GameUI::instance_->mUnk728 = 1;
+            GameUI::instance_->mIsLeverShown = 1;
         }
     }
     if (!done) {

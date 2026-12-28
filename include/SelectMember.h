@@ -13,16 +13,17 @@ class D2A_TaskInstanceBase;
 
 // sizeof 0xD0. Creator 0x80571630, constructor 0x805716B4, destructor 0x80571804, vtable 0x80795850.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+// The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
 class SelectMember : public atn::Task {
 public:
     // sizeof 0x8.
     struct Unk70 {
-        Unk70() : mUnk00(0), mUnk04(0), mUnk05(0) {}
-        Unk70(int a, unsigned char b, unsigned char c) : mUnk00(a), mUnk04(b), mUnk05(c) {}
+        Unk70() : mPlayerType(0), mIsSelected(0), mIsFixed(0) {}
+        Unk70(int a, unsigned char b, unsigned char c) : mPlayerType(a), mIsSelected(b), mIsFixed(c) {}
 
-        int mUnk00;            // +0x00, 0x80571724
-        unsigned char mUnk04;  // +0x04, 0x80571704
-        unsigned char mUnk05;  // +0x05, 0x80571708
+        int mPlayerType;       // +0x00, 0x80571724: type of the player
+        unsigned char mIsSelected;  // +0x04, 0x80571704: the member is chosen
+        unsigned char mIsFixed;  // +0x05, 0x80571708: the member cannot be taken out
     };
 
     static SelectMember* SetTask(atn::Task* parent, int arg1, bool arg2);  // 0x80571630, name descriptive
@@ -32,7 +33,7 @@ public:
     virtual void LoopExecute();  // slot 2, 0x80571980
     virtual void Draw();         // slot 3, 0x80571A2C
 
-    int GetUnkB0() const { return mUnkB0; }  // the chosen member; inlined in 0x80368280, the name is descriptive
+    int IsDecided() const { return mIsDecided; }  // inlined in 0x80368280, the name is descriptive
     void SetState(int state);     // 0x80571C68, name descriptive
     void fn_80571DBC();           // 0x80571DBC
     void fn_80571FDC();           // 0x80571FDC
@@ -40,18 +41,18 @@ public:
     void fn_80572294();           // 0x80572294
     void fn_80572454();           // 0x80572454
 
-    atn::D2A_Task* mUnk48;                        // +0x48, /data/d2anime/member_select_base.d2a
-    atn::D2A_TaskInstanceBase<32, 8>* mUnk4C[7];  // +0x4C, loop to 7 at 0x80571798
-    atn::D2A_Task* mUnk68;                        // +0x68, /data/d2anime/member_select_info.d2a
-    atn::static_vector<Unk70, 7> mUnk6C;          // +0x6C, count and elements of 0x8 bytes
-    int mUnkA8;                                   // +0xA8, 0x805717D8
-    int mUnkAC;                                   // +0xAC, 0x80571744
-    int mUnkB0;                                   // +0xB0, 0x80571750
+    atn::D2A_Task* mSelectBase;                   // +0x48, /data/d2anime/member_select_base.d2a
+    atn::D2A_TaskInstanceBase<32, 8>* mSelectList[7];  // +0x4C, loop to 7 at 0x80571798: file member_select_list.d2a
+    atn::D2A_Task* mSelectInfo;                   // +0x68, /data/d2anime/member_select_info.d2a
+    atn::static_vector<Unk70, 7> mMembers;        // +0x6C, count and elements of 0x8 bytes: the members
+    int mMemberMax;                               // +0xA8, 0x805717D8: variable "memberMax"
+    int mCursor;                                  // +0xAC, 0x80571744: cursor
+    int mIsDecided;                               // +0xB0, 0x80571750
     bool mUnkB4;                                  // +0xB4, 0x80571758
-    int mUnkB8;                                   // +0xB8, 0x8057175C
-    int mUnkBC;                                   // +0xBC, 0x805717E0
-    int mUnkC0;                                   // +0xC0, 0x80571C88
-    int mUnkC4;                                   // +0xC4, 0x80571760
+    int mPlaceId;                                 // +0xB8, 0x8057175C: place to go to
+    int mState;                                   // +0xBC, 0x805717E0: state
+    int mLastState;                               // +0xC0, 0x80571C88: the state before
+    int mInfoCursor;                              // +0xC4, 0x80571760: cursor of mSelectInfo
     int mUnkC8;                                   // +0xC8, 0x80571764
     unsigned char mUnkCC[0x4];                    // +0xCC, unknown
 };

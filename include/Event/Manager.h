@@ -60,14 +60,16 @@ struct AutoLightFix {
 };
 
 // Vtable 0x807900C8. The members follow the constructor (0x8047CF7C) and the destructor; the constructor gives some
-// of them to the debug menu, and those have the names of the menu.
+// of them to the debug menu, and those have the names of the menu. A quoted word in a comment is one of the parameter
+// tables of the actions, of a file name or of the debug texts; the other member names are descriptive.
 class Manager : public atn::Task {
 public:
     // Curve for the movement of an actor or a camera, sizeof 0x10. The name is in LastWorld_tools.rso.
     struct MoveCurve {
         MoveCurve(int id) : mId(id), mCurve(0), mCurve2(0), mPoints(0) {}
 
-        void fn_80489D08(int type);  // 0x80489D08: 0 to 7 are fixed curves, the others those of the sequence
+        // 0x80489D08, name descriptive: 0 to 7 are fixed curves, the others those of the sequence
+        void SetType(int type);
 
         int mId;               // +0x00
         atn::Curve* mCurve;    // +0x04: speed
@@ -83,51 +85,51 @@ public:
 
         atn::RenderConfig::Fog mFog;             // +0x000
         atn::Color mAmbient;              // +0x01C
-        atn::Color mUnk02C;               // +0x02C
+        atn::Color mSurround;             // +0x02C, "light.surround"
         atn::Color mUnk03C;               // +0x03C
-        atn::RenderConfig::GodRay mUnk04C;       // +0x04C
-        atn::RenderConfig::ShadowParam mUnk094;       // +0x094
-        atn::RenderConfig::ColorMatrix mUnk0BC;    // +0x0BC
-        atn::RenderConfig::Haze mUnk10C;       // +0x10C
-        int mUnk148;                      // +0x148
+        atn::RenderConfig::GodRay mGodRay;       // +0x04C
+        atn::RenderConfig::ShadowParam mShadow;       // +0x094
+        atn::RenderConfig::ColorMatrix mColorMatrix;    // +0x0BC
+        atn::RenderConfig::Haze mHaze;       // +0x10C
+        int mReflect;                     // +0x148
         atn::Light mLight;                // +0x14C
         unsigned int mArea;               // +0x190: MapArea::mNameCrc, not set for the main scene
     };
 
     // Values of the renderer. sizeof 0x2C0.
     struct Unk1AB0 {
-        unsigned char mUnk000;                      // +0x000: 0, set while the values are saved
+        unsigned char mIsSaved;                     // +0x000: 0, set while the values are saved
         unsigned char mUnk001;                      // +0x001: 0
-        float mUnk004;                              // +0x004: rate of 0x8047CB74
+        float mBlendRate;                           // +0x004: rate of 0x8047CB74
         atn::RenderConfig::Bloom mBloom;            // +0x008
         atn::RenderConfig::Dof mDof;                // +0x088
         atn::RenderConfig::MBlur mMotionBlur;       // +0x0B8
         atn::RenderConfig::DamageEffect mUnk0DC;    // +0x0DC
-        atn::RenderConfig::Rain mUnk100;            // +0x100
-        std::vector<SceneBackup> mUnk110;           // +0x110: of the map areas
-        atn::CoverageMap* mUnk11C;                  // +0x11C
-        SceneBackup mUnk120;                        // +0x120: of the main scene
-        int mUnk2B4;                                // +0x2B4: number of the music
-        float mUnk2B8;                              // +0x2B8: its volume
-        int mUnk2BC;                                // +0x2BC: brightness of the map
+        atn::RenderConfig::Rain mRain;              // +0x100
+        std::vector<SceneBackup> mAreas;            // +0x110: of the map areas
+        atn::CoverageMap* mCoverageMap;             // +0x11C
+        SceneBackup mMainScene;                     // +0x120: of the main scene
+        int mBgmNumber;                             // +0x2B4: number of the music
+        float mBgmVolume;                           // +0x2B8: its volume
+        int mBrightness;                            // +0x2BC: brightness of the map
     };
 
     // Voice that an action plays. The name is in LastWorld_tools.rso.
     struct VoiceAction {
-        VoiceAction() : mAction(0), mUnk04(0) {}
-        VoiceAction(Action* action, int frame) : mAction(action), mUnk04(frame) {}
+        VoiceAction() : mAction(0), mFrame(0) {}
+        VoiceAction(Action* action, int frame) : mAction(action), mFrame(frame) {}
 
         Action* mAction;  // +0x00
-        int mUnk04;       // +0x04: frame in the sequence
+        int mFrame;       // +0x04: frame in the sequence
     };
 
     // Call of Prepare that waits for the next update.
     struct Request23B8 {
-        Request23B8() : mId(0), mUnk04(0) {}
-        explicit Request23B8(int id) : mId(id), mUnk04(0) {}
+        Request23B8() : mId(0), mFrames(0) {}
+        explicit Request23B8(int id) : mId(id), mFrames(0) {}
 
-        int mId;     // +0x00
-        int mUnk04;  // +0x04
+        int mId;      // +0x00
+        int mFrames;  // +0x04
     };
 
     static Manager* Create(atn::Task* parent);   // 0x8047E4BC: creates the instance
@@ -138,123 +140,135 @@ public:
     virtual void LoopExecute();  // 0x80487490
     virtual void Draw();         // 0x80487FA0
 
-    // Names with an address are unknown; the others are in LastWorld_tools.rso.
-    void fn_8047E528();                       // deletes all sequences
+    // Names with fn_ are unknown; those without a remark are in LastWorld_tools.rso.
+    void DeleteSequences();                   // 0x8047E528, name descriptive: deletes all sequences
     int Request(int id);                      // 0x8047E5DC: loads a sequence, 0 if there is no such event
     int Prepare(int id, int wait);            // 0x8047E964: prepares a sequence, now or in the next update
     int Play(int id, atn::Vector3 position, float rotation, int arg4);  // 0x8047EA34
     int Stop(int id, int skip);               // 0x8047EFD8
     int IsPrepared(int id);                   // 0x8047F268
-    int fn_8047F2EC(int id);                  // 0x8047F2EC: is it in state 10
+    int IsPlaying(int id);                    // 0x8047F2EC, name descriptive: is it in state 10
     int IsFinished(int id);                   // 0x8047F364
-    int fn_8047F420(int id);                  // 0x8047F420: has it type 1
-    int fn_8047F498(int id);                  // 0x8047F498: has it type 3
-    int fn_8047F510(int id);                  // 0x8047F510
-    int fn_8047F580();                        // 0x8047F580: ends the sequence in mUnk2380
+    int IsMain(int id);                       // 0x8047F420, name descriptive: has it type 1
+    int IsInGame(int id);                     // 0x8047F498, name descriptive: has it type 3
+    int IsCEvent(int id);                     // 0x8047F510, name descriptive
+    int EndStoppedSequence();                 // 0x8047F580, name descriptive: ends the sequence in mStoppedId
     int fn_8047F6B0(int frame);               // 0x8047F6B0: starts or ends the captured fade
-    void fn_8047F6E4();                       // 0x8047F6E4
-    void fn_8047F730();                       // 0x8047F730: updates the captured fade
-    void fn_8047F850(int duration, unsigned int colorStart, unsigned int colorEnd);  // 0x8047F850: starts mFadeColor
-    void fn_8047F88C(int frame);              // 0x8047F88C
-    void fn_8047F8A4(float depth);            // 0x8047F8A4
-    void fn_8047F8B0();                       // 0x8047F8B0: ends mFadeColor
-    void fn_8047F8C0(int pause);              // 0x8047F8C0: pauses both fades
-    void fn_8047F91C();                       // 0x8047F91C: ends the current sequence
+    void StartScheduledCapture();             // 0x8047F6E4, name descriptive
+    void UpdateFadeCapture();                 // 0x8047F730, name descriptive: updates the captured fade
+    // 0x8047F850, name descriptive: starts mFadeColor
+    void StartFadeColor(int duration, unsigned int colorStart, unsigned int colorEnd);
+    void ScheduleCapture(int frame);          // 0x8047F88C, name descriptive
+    void SetFadeColorDepth(float depth);      // 0x8047F8A4, name descriptive
+    void EndFadeColor();                      // 0x8047F8B0, name descriptive: ends mFadeColor
+    void PauseFades(int pause);               // 0x8047F8C0, name descriptive: pauses both fades
+    void SkipSequence();                      // 0x8047F91C, name descriptive: ends the current sequence
     void SetSpeed(float speed);               // 0x8047F984
-    void fn_8047F994(int command, int now);   // 0x8047F994: adds a command to mUnk00B8
-    void fn_8047FAD0();                       // 0x8047FAD0: starts to skip
-    void fn_8047FCC0();                       // 0x8047FCC0: runs the commands in mUnk00B8
-    // 0x8047FF70: kind 0 is the player; 1 to 3 are the character lists of the scene
-    CharaTask* fn_8047FF70(int kind, int charaId, const atn::Vector3& position, float rotation);
-    int fn_804803A4();                        // 0x804803A4: is the map of the event ready
-    MapTask* fn_80480438();                   // 0x80480438: map of the event, or the current one
-    void fn_80480468(Sequence* sequence, unsigned int flags);  // 0x80480468: asks for another map
+    void AddCommand(int command, int now);    // 0x8047F994, name descriptive: adds a command to mCommands
+    void StartSkip();                         // 0x8047FAD0, name descriptive: starts to skip
+    void ExecCommands();                      // 0x8047FCC0: runs the commands in mCommands
+    // 0x8047FF70, name descriptive: kind 0 is the player; 1 to 3 are the character lists of the scene
+    CharaTask* CreateChara(int kind, int charaId, const atn::Vector3& position, float rotation);
+    int IsSceneReady();  // 0x804803A4, likely the name in LastWorld_tools.rso: is the map of the event ready
+    MapTask* GetMap();                        // 0x80480438, name descriptive: map of the event, or the current one
+    void RequestMap(Sequence* sequence, unsigned int flags);  // 0x80480468, name descriptive: asks for another map
     void fn_804805B4();                       // 0x804805B4
-    void fn_804805F0(Sequence* sequence, unsigned int flags);  // 0x804805F0: creates the map and the characters
-    void fn_804814F8();                       // 0x804814F8: updates the black mask
+    // 0x804805F0, name descriptive: creates the map and the characters
+    void CreateMap(Sequence* sequence, unsigned int flags);
+    void UpdateBlackMask();                   // 0x804814F8, name descriptive: updates the black mask
     int IsBlackMaskActive();                  // 0x80481654, name descriptive: is the black mask running
-    int fn_80481668();                        // 0x80481668: is it closing
-    void fn_8048169C(int now);                // 0x8048169C: ends the black mask
-    void fn_804816F4();                       // 0x804816F4: starts the flash of the event start
-    void fn_804817D4();                       // 0x804817D4: ends it
-    void fn_80481800(int value);              // 0x80481800
-    void fn_80481818();                       // 0x80481818
-    void fn_80481A20();                       // 0x80481A20
-    void fn_80482ED8();                       // 0x80482ED8: saves the values in mUnk1AB0
-    void fn_80483714(int changeBgm, int keep);  // 0x80483714: restores them
-    void fn_80483E94(int changeBgm);          // 0x80483E94: restores the sounds
-    atn::RenderConfig::ColorMatrix* fn_80483F70();         // 0x80483F70: color matrix at the target of the camera
+    int IsBlackMaskClosing();                 // 0x80481668, name descriptive: is it closing
+    void EndBlackMask(int now);               // 0x8048169C, name descriptive: ends the black mask
+    void StartFlash();                        // 0x804816F4, name descriptive: starts the flash of the event start
+    void EndFlash();                          // 0x804817D4, name descriptive: ends it
+    void ShowSeek(int value);                 // 0x80481800, name descriptive
+    void StartFlashEnd();                     // 0x80481818, name descriptive
+    void UpdateFlashEnd();                    // 0x80481A20, name descriptive
+    void SaveBackup();                        // 0x80482ED8, name descriptive: saves the values in mBackup
+    void RestoreBackup(int changeBgm, int keep);  // 0x80483714, name descriptive: restores them
+    void RestoreSounds(int changeBgm);        // 0x80483E94, name descriptive: restores the sounds
+    // 0x80483F70, name descriptive: color matrix at the target of the camera
+    atn::RenderConfig::ColorMatrix* GetCurrentColorMatrix();
     // Inlined in 0x8056248C, descriptive.
     void SetColorMatrix(const atn::RenderConfig::ColorMatrix& matrix) { mColorMatrix = matrix; }
-    Unk1AB0& GetUnk1AB0() { return mUnk1AB0; }      // inlined in 0x80482ED8, descriptive
+    Unk1AB0& GetBackup() { return mBackup; }      // inlined in 0x80482ED8, descriptive
     Camera* GetCamera(int index) { return &mCameras[index]; }  // inlined in 0x8055A4A0, descriptive
     float GetFrameStep() const { return mFrameStep; }  // inlined in 0x8047F730, descriptive
-    int GetUnk1A3C() const { return mPreCamIndex; }  // inlined at 0x80222D24, descriptive
-    float GetUnk1EB4() const { return mFps; }  // inlined at 0x802228CC, descriptive
-    float GetUnk1E8C() const { return mUnk1E8C; }  // inlined at 0x802227F4, descriptive
-    float GetUnk1E88() const { return mUnk1E88; }  // inlined at 0x802227F4, descriptive
-    Camera* fn_80484074() { return &mCameras[mActiveCamera]; }  // 0x80484074
-    void fn_80484088(atn::RenderConfig::ColorMatrix& param, float rate);  // 0x80484088: mixes it into all areas
-    void fn_804846FC(const atn::Vector3& direction, unsigned int argb);  // 0x804846FC: sets the first light
-    atn::Light fn_804848D0();                 // 0x804848D0: light at the target of the camera
-    void fn_80484A78(unsigned int argb);      // 0x80484A78: sets the ambient light of all areas
-    void fn_80484BF4();                       // 0x80484BF4: gives mUnk1EB8 to all scenes
-    void fn_80484D40(atn::Vector2 position, atn::Vector2 speed, float rate);  // 0x80484D40
-    void fn_80484D64(atn::Vector2 position, atn::Vector2 speed);              // 0x80484D64
-    void fn_80484E88();                       // 0x80484E88: takes mUnk1EB8 back
-    void fn_80484FBC();                       // 0x80484FBC: removes the lights
-    void fn_80485028(int id, const atn::Vector3& position, float radius, unsigned int argb);  // 0x80485028
-    void fn_80485964(const atn::Vector3& position, const atn::Vector3& direction, float, float, unsigned int argb);
+    int GetPreCamIndex() const { return mPreCamIndex; }  // inlined at 0x80222D24, descriptive
+    float GetFps() const { return mFps; }                        // inlined at 0x802228CC, descriptive
+    float GetMultiAudioTime() const { return mMultiAudioTime; }  // inlined at 0x802227F4, descriptive
+    float GetEventTime() const { return mEventTime; }            // inlined at 0x802227F4, descriptive
+    Camera* GetActiveCamera() { return &mCameras[mActiveCamera]; }  // 0x80484074, name descriptive
+    // 0x80484088, name descriptive: mixes it into all areas
+    void BlendColorMatrix(atn::RenderConfig::ColorMatrix& param, float rate);
+    // 0x804846FC, name descriptive: sets the first light
+    void SetSunLight(const atn::Vector3& direction, unsigned int argb);
+    atn::Light GetCurrentLight();             // 0x804848D0, name descriptive: light at the target of the camera
+    void SetAmbientLight(unsigned int argb);  // 0x80484A78, name descriptive: sets the ambient light of all areas
+    void StartCloudMap();                     // 0x80484BF4, name descriptive: gives mCloudMap to all scenes
+    void SetCloudMap(atn::Vector2 position, atn::Vector2 speed, float rate);  // 0x80484D40, name descriptive
+    void UpdateCloudMap(atn::Vector2 position, atn::Vector2 speed);           // 0x80484D64, name descriptive
+    void EndCloudMap();                       // 0x80484E88, name descriptive: takes mCloudMap back
+    void RemoveLights();                      // 0x80484FBC, name descriptive: removes the lights
+    // 0x80485028, name descriptive
+    void AddPointLight(int id, const atn::Vector3& position, float radius, unsigned int argb);
+    // 0x80485964, name descriptive
+    void AddSpotLight(const atn::Vector3& position, const atn::Vector3& direction, float, float, unsigned int argb);
     void RemoveDirectionalLight();  // inlined in 0x804862C4 and 0x8048FC7C, the name is descriptive
-    void fn_804862C4(const atn::Vector3& direction, unsigned int argb);  // 0x804862C4
-    void fn_80486BEC(unsigned int argb, float value);  // 0x80486BEC
-    void fn_80486DAC(unsigned int argb);      // 0x80486DAC
-    void fn_80486F50();                       // 0x80486F50
-    void fn_80487064(unsigned int brightness);  // 0x80487064: 0 to 3
-    void fn_804870F4();                       // 0x804870F4: restores the brightness of the map
+    void AddDirectionalLight(const atn::Vector3& direction, unsigned int argb);  // 0x804862C4, name descriptive
+    void SetGodRay(unsigned int argb, float value);  // 0x80486BEC, name descriptive
+    void SetSurroundLight(unsigned int argb);  // 0x80486DAC, name descriptive
+    void RestoreSurroundLight();               // 0x80486F50, name descriptive
+    void SetBrightness(unsigned int brightness);  // 0x80487064, name descriptive: 0 to 3
+    void RestoreBrightness();                  // 0x804870F4, name descriptive: restores the brightness of the map
 
-    void fn_80488534(Sequence* sequence, int frame);                  // 0x80488534: ends a pause of the sounds
+    void ResumeSounds(Sequence* sequence, int frame);  // 0x80488534, name descriptive: ends a pause of the sounds
     void PrepareMultiAudio(Sequence* sequence, const char* name, int frame, int startTime);  // 0x8048871C
     void PrepareResumeMultiAudio(int frame);  // 0x80488B5C: after a skip
     void CreateVoiceList(const Sequence* sequence);                   // 0x80488E00
-    void fn_80488050(Sequence* sequence, Action* action);             // 0x80488050: pauses the sounds of an action
-    // 0x804881B8: pauses the sounds with a number and starts a new one
-    void fn_804881B8(Sequence* sequence, const char* name, float volume, int frame, int bgm, int envSe, int envSe2,
+    // 0x80488050, name descriptive: pauses the sounds of an action
+    void PauseSoundsForAction(Sequence* sequence, Action* action);
+    // 0x804881B8, name descriptive: pauses the sounds with a number and starts a new one
+    void PauseSounds(Sequence* sequence, const char* name, float volume, int frame, int bgm, int envSe, int envSe2,
                      int actors, int charas, unsigned int flags);
-    void fn_80488A74(const char* name, int frame, float volume);  // 0x80488A74: starts mMultiAudio
-    void fn_80488D6C();                       // 0x80488D6C: ends its pause
+    // 0x80488A74, name descriptive: starts mMultiAudio
+    void StartMultiAudio(const char* name, int frame, float volume);
+    void ResumeMultiAudio();                  // 0x80488D6C, name descriptive: ends its pause
     void StopMultiAudio(int frame);           // 0x80488D80
-    void fn_80488DB8();                       // 0x80488DB8: ends its pause after mMultiAudioStartDelay
+    void UpdateMultiAudio();  // 0x80488DB8, name descriptive: ends its pause after mMultiAudioStartDelay
     void fn_80489A2C();                       // 0x80489A2C: stops the voices
-    void fn_80489A50(Action* action, int now);  // 0x80489A50: loads the voice after that of an action
-    void fn_80489C98();                       // 0x80489C98: goes to the end of the current cut
-    int fn_8048B048(int type);                // 0x8048B048: adds a curve to mUnk23A0, returns its number
-    int fn_8048B3B8(int type);                // 0x8048B3B8: adds a curve to mUnk2394
-    float fn_8048B720(MoveCurve& curve, float rate);  // 0x8048B720: way at a rate of the time
-    float fn_8048BD04(int id, float rate);    // 0x8048BD04: value of a curve in mUnk2394
-    void fn_8048BD64(int id);                 // 0x8048BD64: removes a curve of mUnk23A0
-    void fn_8048C884(int id);                 // 0x8048C884: removes a curve of mUnk2394
-    void fn_8048E904();                       // 0x8048E904: removes all curves
-    void fn_8048E9A4(atn::VideoTHP* movie, int frame);  // 0x8048E9A4: starts a movie after some frames
-    void fn_8048E9E0();                       // 0x8048E9E0: stops the tasks of the game for a movie
-    void fn_8048EE78(int index, unsigned int argb, float x, float y, float width, float height, float angle,
-                     float rate);             // 0x8048EE78: shows a gradation
-    void fn_8048F184(int index);              // 0x8048F184: hides it
-    void fn_8048F9B0(const Cut* cut);         // 0x8048F9B0: turns the light to the camera (mAutoLightFix)
-    void fn_8048FC7C();                       // 0x8048FC7C: takes that back
-    void fn_8048FE88();                       // 0x8048FE88: starts the staff roll
-    void fn_8048FEF0();                       // 0x8048FEF0: ends it
-    int fn_8048FF34();                        // 0x8048FF34: is it still loading
-    float fn_8048BCA4(int id, float rate);   // 0x8048BCA4: value of a curve in mUnk23A0
-    void fn_8048EC7C();                       // 0x8048EC7C: lets them run again
-    void fn_8048D3A4(int index);  // frees an element of mUnk23A0
-    void fn_8048DE54(int index);  // frees an element of mUnk2394
+    // 0x80489A50, name descriptive: loads the voice after that of an action
+    void PreloadNextVoice(Action* action, int now);
+    void SkipDialogCut();                     // 0x80489C98, name descriptive: goes to the end of the current cut
+    int AddMoveCurve(int type);  // 0x8048B048, name descriptive: adds a curve to mMoveCurves, returns its number
+    int AddTransCurve(int type);              // 0x8048B3B8, name descriptive: adds a curve to mTransCurves
+    float GetCurveValue(MoveCurve& curve, float rate);  // 0x8048B720, name descriptive: way at a rate of the time
+    float GetTransCurveValue(int id, float rate);  // 0x8048BD04, name descriptive: value of a curve in mTransCurves
+    void RemoveMoveCurve(int id);             // 0x8048BD64, name descriptive: removes a curve of mMoveCurves
+    void RemoveTransCurve(int id);            // 0x8048C884, name descriptive: removes a curve of mTransCurves
+    void ClearCurves();                       // 0x8048E904, name descriptive: removes all curves
+    void SetMovie(atn::VideoTHP* movie, int frame);  // 0x8048E9A4, name descriptive: starts a movie after some frames
+    void StartMovie();                        // 0x8048E9E0, name descriptive: stops the tasks of the game for a movie
+    // 0x8048EE78, name descriptive: shows a gradation
+    void ShowGradation(int index, unsigned int argb, float x, float y, float width, float height, float angle,
+                       float rate);
+    void HideGradation(int index);            // 0x8048F184, name descriptive: hides it
+    // 0x8048F9B0, name descriptive: turns the light to the camera (mAutoLightFix)
+    void ApplyAutoLightFix(const Cut* cut);
+    void ResetAutoLightFix();                 // 0x8048FC7C, name descriptive: takes that back
+    void CreateStaffRoll();                   // 0x8048FE88, name descriptive: starts the staff roll
+    void DeleteStaffRoll();                   // 0x8048FEF0, name descriptive: ends it
+    int IsStaffRollLoading();                 // 0x8048FF34, name descriptive: is it still loading
+    float GetMoveCurveValue(int id, float rate);   // 0x8048BCA4, name descriptive: value of a curve in mMoveCurves
+    void EndMovie();                          // 0x8048EC7C, name descriptive: lets them run again
+    void DeleteMoveCurve(int index);   // 0x8048D3A4, name descriptive: frees an element of mMoveCurves
+    void DeleteTransCurve(int index);  // 0x8048DE54, name descriptive: frees an element of mTransCurves
 
     static Manager* GetInstance() { return s_Instance; }  // weak at 0x8000DB1C
     // Inlined in 0x80221FA4: the times of the multi audio and of the event that its delay is made from.
     Sequence* GetCurrentSequence() const { return mSequence; }  // weak at 0x80112F54, name descriptive
-    int fn_801130F4() const { return mSkip; }             // weak at 0x801130F4
-    std::string fn_80222A38() const { return mUnk1E7C; }  // weak at 0x80222A38
+    int IsSkipping() const { return mSkip; }                               // weak at 0x801130F4, name descriptive
+    std::string GetPlayingAudioName() const { return mPlayingAudioName; }  // weak at 0x80222A38, name descriptive
 
     static Manager* s_Instance;  // 0x8087F540
 
@@ -264,16 +278,16 @@ public:
     // The next two are inlined in Play and Stop, the names are descriptive.
     void AddRunningSequence(Sequence* sequence) {
         for (int i = 0; i < 16; i++) {
-            if (mUnk0074[i] == 0) {
-                mUnk0074[i] = sequence;
+            if (mRunningSequences[i] == 0) {
+                mRunningSequences[i] = sequence;
                 break;
             }
         }
     }
     void RemoveRunningSequence(Sequence* sequence) {
         for (int i = 0; i < 16; i++) {
-            if (mUnk0074[i] == sequence) {
-                mUnk0074[i] = 0;
+            if (mRunningSequences[i] == sequence) {
+                mRunningSequences[i] = 0;
                 break;
             }
         }
@@ -286,115 +300,115 @@ public:
     void EndPreloadVoice();
     void ClearVoiceList() {
         mVoiceActions.clear();
-        mUnk2378 = -1;
+        mVoiceIndex = -1;
     }
     // The next ones are inlined in 0x80561248, 0x8056248C and 0x8055BCAC; the names are descriptive.
-    void SetUnk1F0C(int a) { mUnk1F0C = a; }
-    void SaveMotionBlur() { mUnk1DC0 = atn::RenderConfig::instance_->mMotionBlur; }
+    void SetCloudMapFadeIn(int a) { mCloudMapFadeIn = a; }
+    void SaveMotionBlur() { mLastMotionBlur = atn::RenderConfig::instance_->mMotionBlur; }
     void RestoreMotionBlur() {
         if (atn::RenderConfig::instance_ != 0) {
-            atn::RenderConfig::instance_->mMotionBlur = mUnk1AB0.mMotionBlur;
+            atn::RenderConfig::instance_->mMotionBlur = mBackup.mMotionBlur;
         }
     }
 
-    void SetUnk004C(atn::Vector3 center) { mUnk004C = center; }  // inlined in 0x8055E720
+    void SetTargetPosition(atn::Vector3 center) { mTargetPosition = center; }  // inlined in 0x8055E720
     // The next four are inlined in 0x8054FBE4, the names are descriptive.
-    void ClearCommands() { mUnk00B8.clear(); }
+    void ClearCommands() { mCommands.clear(); }
     int GetUnk1F5C() const { return mUnk1F5C; }
     void SetUnk1F5C(int a) { mUnk1F5C = a; }
-    bool HasSoundFlags(unsigned int flags) const { return (mUnk1F1C & flags) == flags; }
+    bool HasSoundFlags(unsigned int flags) const { return (mPausedSounds & flags) == flags; }
 
-    bool IsMovieWaiting() const { return mUnk1F6C > 0.0f; }
-    bool IsMultiAudioLoading() { return mUnk1F34 != 0 && mMultiAudio.fn_8004B0E4(); }
+    bool IsMovieWaiting() const { return mMovieDelay > 0.0f; }
+    bool IsMultiAudioLoading() { return mMultiAudioPrepared != 0 && mMultiAudio.fn_8004B0E4(); }
 
-    atn::D2A_Task* mUnk0048;             // +0x0048: ui_aspect_event
-    atn::Vector3 mUnk004C;               // +0x004C
-    float mUnk0058;                      // +0x0058: radius of the sphere at mUnk004C (0x8055E720)
-    float mAcceptAnimeScale;             // +0x005C: 5
-    float mAcceptAnimeSpeed;             // +0x0060: 2
-    std::vector<Sequence*> mSequences;   // +0x0064: inferred from the next member; pointers
-    Sequence* mSequence;                 // +0x0070: current sequence
-    Sequence* mUnk0074[16];              // +0x0074: running sequences of the other types
-    float mFrameStep;                    // +0x00B4: frames that pass in one update
-    std::list<int> mUnk00B8;             // +0x00B8: commands, 0 to 2 (0x8047FCC0)
-    int mSkip;                           // +0x00C4: set while the event is skipped
-    Camera mCameras[4];                  // +0x00C8
-    int mActiveCamera;                   // +0x1A38
-    int mPreCamIndex;                    // +0x1A3C: 0
-    int mDebugCamera;                    // +0x1A40
-    int mDebugInfoDisplay;               // +0x1A44
-    int mUnk1A48;                        // +0x1A48: 0
-    int mUnk1A4C;                        // +0x1A4C: 1
-    int mUnk1A50;                        // +0x1A50: 0x3E
-    int mUnk1A54;                        // +0x1A54: 0
-    float mFastForwardSpeed;             // +0x1A58: 8
-    atn::MindowsScopePtr mFolder;        // +0x1A5C: the folder Event of the debug menu
-    std::vector<MapTask*> mUnk1A60;      // +0x1A60: maps of the event
-    GameScene* mScene;                   // +0x1A6C
-    std::vector<CharaTask*> mUnk1A70;    // +0x1A70: characters of the event
-    atn::D2A_Task* mUnk1A7C;             // +0x1A7C: ui_c_black_mask
-    atn::D2A_Task* mUnk1A80;             // +0x1A80: ui_event_start_fade
-    float mUnk1A84;                      // +0x1A84: 0
-    int mUnk1A88;                        // +0x1A88: 0
-    int mUnk1A8C;                        // +0x1A8C: 5
-    int mUnk1A90;                        // +0x1A90: 0
-    atn::Camera* mUnk1A94;               // +0x1A94: 0, copied to a camera of the event
-    int mUnk1A98;                        // +0x1A98: 0, index of that camera
-    atn::FadeCapture* mFadeCapture;      // +0x1A9C: 0, used without a GameTask
-    int mUnk1AA0;                        // +0x1AA0: state of the captured fade, 0 to 4
-    int mUnk1AA4;                        // +0x1AA4: its frames
-    atn::FadeColor* mFadeColor;          // +0x1AA8
-    int mUnk1AAC;                        // +0x1AAC: 0
-    Unk1AB0 mUnk1AB0;                    // +0x1AB0
+    atn::D2A_Task* mAcceptAnime;          // +0x0048: ui_aspect_event
+    atn::Vector3 mTargetPosition;         // +0x004C, "target"
+    float mTargetRadius;                  // +0x0058, "target": radius of the sphere at mTargetPosition (0x8055E720)
+    float mAcceptAnimeScale;              // +0x005C: 5
+    float mAcceptAnimeSpeed;              // +0x0060: 2
+    std::vector<Sequence*> mSequences;    // +0x0064: inferred from the next member; pointers
+    Sequence* mSequence;                  // +0x0070: current sequence
+    Sequence* mRunningSequences[16];      // +0x0074: running sequences of the other types
+    float mFrameStep;                     // +0x00B4: frames that pass in one update
+    std::list<int> mCommands;             // +0x00B8: commands, 0 to 2 (0x8047FCC0)
+    int mSkip;                            // +0x00C4: set while the event is skipped
+    Camera mCameras[4];                   // +0x00C8
+    int mActiveCamera;                    // +0x1A38
+    int mPreCamIndex;                     // +0x1A3C, "preCamIndex": 0
+    int mDebugCamera;                     // +0x1A40
+    int mDebugInfoDisplay;                // +0x1A44
+    int mLastDebugInfoDisplay;            // +0x1A48: 0
+    int mUnk1A4C;                         // +0x1A4C: 1
+    int mUnk1A50;                         // +0x1A50: 0x3E
+    int mUnk1A54;                         // +0x1A54: 0
+    float mFastForwardSpeed;              // +0x1A58: 8
+    atn::MindowsScopePtr mFolder;         // +0x1A5C: the folder Event of the debug menu
+    std::vector<MapTask*> mMaps;          // +0x1A60: maps of the event
+    GameScene* mScene;                    // +0x1A6C
+    std::vector<CharaTask*> mCharas;      // +0x1A70, "charaNum": characters of the event
+    atn::D2A_Task* mBlackMask;            // +0x1A7C, "ui_c_black_mask": ui_c_black_mask
+    atn::D2A_Task* mStartFlash;           // +0x1A80, "ui_event_start_flash": ui_event_start_fade
+    float mFlashEndFrame;                 // +0x1A84: 0
+    int mFlashEndState;                   // +0x1A88: 0
+    int mBlackMaskDelay;                  // +0x1A8C: 5
+    int mBlackMaskEnds;                   // +0x1A90: 0
+    atn::Camera* mUnk1A94;                // +0x1A94: 0, copied to a camera of the event
+    int mUnk1A98;                         // +0x1A98: 0, index of that camera
+    atn::FadeCapture* mFadeCapture;       // +0x1A9C: 0, used without a GameTask
+    int mFadeCaptureState;                // +0x1AA0: state of the captured fade, 0 to 4
+    int mFadeCaptureFrames;               // +0x1AA4: its frames
+    atn::FadeColor* mFadeColor;           // +0x1AA8
+    int mCaptureScheduled;                // +0x1AAC: 0
+    Unk1AB0 mBackup;                      // +0x1AB0
     atn::RenderConfig::ColorMatrix mColorMatrix;  // +0x1D70
-    atn::RenderConfig::MBlur mUnk1DC0;       // +0x1DC0
-    int mUnk1DE4;                        // +0x1DE4: -1
-    Sequence* mUnk1DE8;                  // +0x1DE8: 0, sequence that asked for the map
-    int mUnk1DEC[3];                     // +0x1DEC: 0, map, sub and point
-    unsigned int mUnk1DF8;               // +0x1DF8: 0
-    DebugInfo mUnk1DFC;                  // +0x1DFC
-    int mUnk1E74;                        // +0x1E74: 0
-    int mUnk1E78;                        // +0x1E78: 0, set while other sounds are paused
-    std::string mUnk1E7C;                // +0x1E7C
-    float mUnk1E88;                      // +0x1E88: 0
-    float mUnk1E8C;                      // +0x1E8C: 0
-    int mDrawViewEventSphere;            // +0x1E90
-    atn::Sphere mUnk1E94;                // +0x1E94: sphere that is drawn and that ActionCheck looks for
-    int mUnk1EA4;                        // +0x1EA4: 0, shows mSeek and mSeekArrow
-    int mUnk1EA8;                        // +0x1EA8: 0
-    int mUnk1EAC;                        // +0x1EAC: 0, frames that they are shown
-    int mUnk1EB0;                        // +0x1EB0
-    float mFps;                          // +0x1EB4: 30
-    atn::CoverageMap mUnk1EB8;           // +0x1EB8: with the picture gm044_000a
-    float mUnk1F08;                      // +0x1F08
-    int mUnk1F0C;                        // +0x1F0C
-    std::vector<int> mUnk1F10;           // +0x1F10: numbers of the lights that the event added
-    unsigned int mUnk1F1C;               // +0x1F1C: 0, sounds that are paused
-    atn::Bgm mMultiAudio;                // +0x1F20
-    int mUnk1F34;                        // +0x1F34
-    atn::static_string<32, char> mUnk1F38;  // +0x1F38: name of the music in mMultiAudio
-    int mUnk1F58;                        // +0x1F58: 0
-    int mUnk1F5C;                        // +0x1F5C: 0
-    int mMultiAudioStartOffset;          // +0x1F60: "MAStartOffset" in the debug menu
-    int mMultiAudioStartDelay;           // +0x1F64: "MAStartDelay" in the debug menu, 2
-    float mUnk1F68;                      // +0x1F68: 0
-    float mUnk1F6C;                      // +0x1F6C
-    atn::VideoTHP* mUnk1F70;             // +0x1F70: 0
+    atn::RenderConfig::MBlur mLastMotionBlur;       // +0x1DC0
+    int mMapRequestFrames;                // +0x1DE4: -1
+    Sequence* mMapSequence;               // +0x1DE8: 0, sequence that asked for the map
+    int mLoadedMapNo[3];                  // +0x1DEC: 0, map, sub and point
+    unsigned int mMapFlags;               // +0x1DF8: 0
+    DebugInfo mDebugInfo;                 // +0x1DFC
+    int mUnk1E74;                         // +0x1E74: 0
+    int mHasMultiAudio;                   // +0x1E78, "MA": 0, set while other sounds are paused
+    std::string mPlayingAudioName;        // +0x1E7C
+    float mEventTime;                     // +0x1E88: 0
+    float mMultiAudioTime;                // +0x1E8C, "MA Delay": 0
+    int mDrawViewEventSphere;             // +0x1E90
+    atn::Sphere mTargetSphere;            // +0x1E94, "target": sphere that is drawn and that ActionCheck looks for
+    int mShowSeek;                        // +0x1EA4: 0, shows mSeek and mSeekArrow
+    int mIsTargetSeen;                    // +0x1EA8: 0
+    int mSeekFrames;                      // +0x1EAC: 0, frames that they are shown
+    int mSeekEndFrames;                   // +0x1EB0
+    float mFps;                           // +0x1EB4, "Fps": 30
+    atn::CoverageMap mCloudMap;           // +0x1EB8: with the picture gm044_000a
+    float mCloudMapRate;                  // +0x1F08
+    int mCloudMapFadeIn;                  // +0x1F0C
+    std::vector<int> mLightIds;           // +0x1F10: numbers of the lights that the event added
+    unsigned int mPausedSounds;           // +0x1F1C: 0, sounds that are paused
+    atn::Bgm mMultiAudio;                 // +0x1F20
+    int mMultiAudioPrepared;              // +0x1F34
+    atn::static_string<32, char> mMultiAudioName;  // +0x1F38: name of the music in mMultiAudio
+    int mMultiAudioFrame;                 // +0x1F58: 0
+    int mUnk1F5C;                         // +0x1F5C: 0
+    int mMultiAudioStartOffset;           // +0x1F60: "MAStartOffset" in the debug menu
+    int mMultiAudioStartDelay;            // +0x1F64: "MAStartDelay" in the debug menu, 2
+    float mMultiAudioDelay;               // +0x1F68: 0
+    float mMovieDelay;                    // +0x1F6C
+    atn::VideoTHP* mMovie;                // +0x1F70: 0
     atn::static_vector<VoiceAction, 128> mVoiceActions;  // +0x1F74
-    int mUnk2378;                        // +0x2378
-    int mUnk237C;                        // +0x237C: 0
-    int mUnk2380;                        // +0x2380: 0, sequence that was stopped and has to end
-    int mSimulateWave;                   // +0x2384
-    int mFixEventDelay;                  // +0x2388: 1
-    int mDraw2DMode;                     // +0x238C: 0 to 5; no messages are shown while this is positive
-    int mUnk2390;                        // +0x2390
-    std::vector<MoveCurve> mUnk2394;     // +0x2394: freed one by one with 0x8048DE54
-    std::vector<MoveCurve> mUnk23A0;     // +0x23A0: freed one by one with 0x8048D3A4
-    atn::D2A_Task* mGradations[2];       // +0x23AC: ev_gradation
-    int mUnk23B4;                        // +0x23B4: 0
-    atn::static_deque<Request23B8, 8> mUnk23B8;  // +0x23B8
-    NewStaffRoll* mUnk2400;              // +0x2400: 0
-    unsigned char mUnk2404Bit7 : 1;      // +0x2404: set during a movie; the others are the flags of the tasks before
+    int mVoiceIndex;                      // +0x2378
+    int mPreloadsVoice;                   // +0x237C: 0
+    int mStoppedId;                       // +0x2380: 0, sequence that was stopped and has to end
+    int mSimulateWave;                    // +0x2384
+    int mFixEventDelay;                   // +0x2388: 1
+    int mDraw2DMode;                      // +0x238C: 0 to 5; no messages are shown while this is positive
+    int mUnk2390;                         // +0x2390
+    std::vector<MoveCurve> mTransCurves;  // +0x2394: freed one by one with 0x8048DE54
+    std::vector<MoveCurve> mMoveCurves;   // +0x23A0: freed one by one with 0x8048D3A4
+    atn::D2A_Task* mGradations[2];        // +0x23AC: ev_gradation
+    int mPlayAcceptAnime;                 // +0x23B4: 0
+    atn::static_deque<Request23B8, 8> mPrepareRequests;  // +0x23B8
+    NewStaffRoll* mStaffRoll;             // +0x2400: 0
+    unsigned char mIsMoviePlaying : 1;    // +0x2404: set during a movie; the others are the flags of the tasks before
     unsigned char mMapFrozen : 1;
     unsigned char mPlayerFrozen : 1;
     unsigned char mEnemyFrozen : 1;
@@ -417,11 +431,11 @@ public:
     AutoLightFix mAutoLightFix;          // +0x240C
     atn::D2A_Task* mSeek;                // +0x241C: ui_seek
     int mUnk2420;                        // +0x2420
-    atn::Vector2 mUnk2424;               // +0x2424: position of both
-    atn::Vector2 mUnk242C;               // +0x242C: its target
-    float mUnk2434;                      // +0x2434: opacity of the arrow
+    atn::Vector2 mSeekOffset;            // +0x2424: position of both
+    atn::Vector2 mSeekOffsetGoal;        // +0x242C: its target
+    float mArrowAlpha;                   // +0x2434: opacity of the arrow
     atn::D2A_Task* mSeekArrow;           // +0x2438: ui_seek_arow
-    atn::Vector3 mUnk243C;               // +0x243C: (0, 0, 1)
+    atn::Vector3 mArrowDirection;        // +0x243C: (0, 0, 1)
     int mUnk2448;                        // +0x2448: 0
 };
 

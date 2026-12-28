@@ -66,18 +66,18 @@ NewCampPartsGmk* NewCampPartsGmk::SetTask(NewCampTask* parent) {
 }
 
 NewCampPartsGmk::NewCampPartsGmk(NewCampTask* parent) : NewCampPartsBase(parent) {
-    mUnk98 = "menu_back";
-    mUnk4C = PART_NUM;
-    if (mUnk4C > 0) {
-        mUnkD4.reset(new (MEMORY_TAG_1, "", "", 0) UnkD4[mUnk4C]);
+    mFolderName = "menu_back";
+    mPartNum = PART_NUM;
+    if (mPartNum > 0) {
+        mBackParts.reset(new (MEMORY_TAG_1, "", "", 0) UnkD4[mPartNum]);
     }
-    mUnkD8[0].LoadRequest("/effect/be010_007.efp");
+    mEfps[0].LoadRequest("/effect/be010_007.efp");
 }
 
 NewCampPartsGmk::~NewCampPartsGmk() {}
 
 int NewCampPartsGmk::VFunc17() {
-    return mUnkD8[0].IsLoading() != 0;
+    return mEfps[0].IsLoading() != 0;
 }
 
 void NewCampPartsGmk::VFunc05(MapTask* map) {
@@ -85,13 +85,13 @@ void NewCampPartsGmk::VFunc05(MapTask* map) {
         if (mapParts->GetType() == 4) {
             MapPartsLocatorSet* set = static_cast<MapPartsLocatorSet*>(mapParts);
             const char* name = set->GetName();
-            for (int i = 0; i < mUnk4C; i++) {
+            for (int i = 0; i < mPartNum; i++) {
                 if (strstr(name, sLocatorSetName) != 0) {
                     for (int j = 0; j < set->GetBuildingNum(); j++) {
                         MapLocatorInstance* building = set->GetBuilding(j);
                         if (building->GetNameCrc() == atn::crc32(sPartBuildings[i].mName)) {
-                            mUnkD4[i].mUnk08 = building;
-                            mUnkD4[i].mUnk0C = mUnkD4[i].GetInstance()->mMtx;
+                            mBackParts[i].mLocator = building;
+                            mBackParts[i].mBaseMatrix = mBackParts[i].GetInstance()->mMtx;
                         }
                     }
                 }
@@ -115,13 +115,13 @@ void NewCampPartsGmk::fn_80512C94(int pageNo) {
     atn::EffectManager::GetInstance()->mDirector.mUnk70 = 1;
     atn::EffectManager::instance_->SetUnkB8(6);
     atn::eff::nbEffGroup(this, 1);
-    UnkD4* part = &mUnkD4[pageNo];
+    UnkD4* part = &mBackParts[pageNo];
     if (part->FindModel() != 0) {
-        atn::Matrix3x4 rot = atn::GetRotationMatrix(part->mUnk0C);
+        atn::Matrix3x4 rot = atn::GetRotationMatrix(part->mBaseMatrix);
         atn::Vector3 dir(0.0f, 0.0f, 1.0f);
         dir.Transform(rot);
         atn::DirectionToRotation(dir);
-        atn::EffectManager::instance_->PlayEfp(mUnkD8[0], mUnkD4[pageNo].mUnk0C.GetTranslation(), dir, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(mEfps[0], mBackParts[pageNo].mBaseMatrix.GetTranslation(), dir, 1.0f);
     }
     atn::EffectManager::instance_->fn_8023A108(this, 1, 30);
     atn::EffectManager::instance_->SetUnkB8(0);
@@ -130,25 +130,25 @@ void NewCampPartsGmk::fn_80512C94(int pageNo) {
 
 void NewCampPartsGmk::fn_80513024(int backType, int pageNo) {
     if (backType == 0) {
-        UnkD4* parts = mUnkD4.get();
-        if (parts[11].mUnk08 != 0) {
-            parts[11].mUnk08->mUnk88_31 = 0;
+        UnkD4* parts = mBackParts.get();
+        if (parts[11].mLocator != 0) {
+            parts[11].mLocator->mUnk88_31 = 0;
         }
-        if (parts[12].mUnk08 != 0) {
-            parts[12].mUnk08->mUnk88_31 = 0;
+        if (parts[12].mLocator != 0) {
+            parts[12].mLocator->mUnk88_31 = 0;
         }
-        atn::RenderConfig::instance_->SetClearColor(mUnk48->fn_805134F8().mClearColor);
+        atn::RenderConfig::instance_->SetClearColor(mCampTask->fn_805134F8().mClearColor);
     } else {
-        UnkD4* parts = mUnkD4.get();
-        if (parts[11].mUnk08 != 0) {
-            parts[11].mUnk08->mUnk88_31 = 1;
+        UnkD4* parts = mBackParts.get();
+        if (parts[11].mLocator != 0) {
+            parts[11].mLocator->mUnk88_31 = 1;
         }
-        if (parts[12].mUnk08 != 0) {
-            parts[12].mUnk08->mUnk88_31 = 1;
+        if (parts[12].mLocator != 0) {
+            parts[12].mLocator->mUnk88_31 = 1;
         }
         atn::RenderConfig::instance_->SetClearColor(sUnk807C8FF0[backType]);
     }
-    if (mUnk48->mBackType == 0 || mUnk48->mBackType == 1) {
+    if (mCampTask->mBackType == 0 || mCampTask->mBackType == 1) {
         fn_80512C94(pageNo);
     } else {
         atn::EffectManager::instance_->GroupClear(this, 1, 0);

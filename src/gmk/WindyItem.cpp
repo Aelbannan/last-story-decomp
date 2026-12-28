@@ -246,14 +246,14 @@ void WindyItem::LoopExecute() {
             Unk288& unit = mUnk288[mUnkED4];
             if (lbl_8087F8A8 != 0) {
                 PopupTask::Unk50 param;
-                param.mUnk10 = 9;
-                param.mUnk94 = lbl_8087F8A8->fn_8054E52C(player, mUnkEE4);
+                param.mType = 9;
+                param.mCombo = lbl_8087F8A8->fn_8054E52C(player, mUnkEE4);
                 if (mUnkEE4 >= 5) {
-                    param.mUnk84 = 100;
+                    param.mComboNum = 100;
                 }
-                param.mUnk04 = param.mUnk94->mTask->GetLastFrame();
-                param.mUnk60 = unit.mPath.GetPosition(unit.mUnk84);
-                param.mUnk84 = mUnkEE4;
+                param.mEndFrame = param.mCombo->mTask->GetLastFrame();
+                param.mPosition = unit.mPath.GetPosition(unit.mUnk84);
+                param.mComboNum = mUnkEE4;
                 lbl_8087F8A8->fn_8054E100(param);
             }
             const WindyItemTable* table = fn_8021D990(GameTask::instance_->mSceneNo);

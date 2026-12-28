@@ -11,7 +11,7 @@ namespace Event {
 // Point of a path, sizeof 0x10. The class name is in LastWorld_tools.rso.
 struct Point {
     atn::Vector3 mPosition;  // +0x00
-    float mUnk0C;            // +0x0C
+    float mRotY;             // +0x0C, "rot_y"
 };
 
 // Way through a list of points, sizeof 0x84.
@@ -25,14 +25,14 @@ public:
     virtual void release() {}
     virtual int check() const { return 1; }
 
-    void fn_80547EA4(Point* point);              // 0x80547EA4: removes a point
-    atn::Vector3 fn_80548570(float rate) const;  // 0x80548570: place on the way
-    void fn_80548760();                          // 0x80548760: makes the curve from the points
+    void RemovePoint(Point* point);              // 0x80547EA4, name descriptive: removes a point
+    atn::Vector3 GetPosition(float rate) const;  // 0x80548570, name descriptive: place on the way
+    void UpdateCurve();                          // 0x80548760, name descriptive: makes the curve from the points
 
     // Inlined at 0x8057B0D8; the name is descriptive.
     void AddPoint(const Point& point) {
         mPoints.push_back(point);
-        fn_80548760();
+        UpdateCurve();
     }
 
     // Inlined at 0x80547EB8; the name is descriptive.
@@ -45,10 +45,10 @@ public:
         return -1;
     }
 
-    void SetUnk1C(const char* text) { mUnk1C = text; }  // inlined at 0x8057B03C
+    void SetPathName(const char* text) { mPathName = text; }  // inlined at 0x8057B03C
 
     int mUnk18;                     // +0x18: starts as 1, then a number of the chunk PATH
-    String mUnk1C;                  // +0x1C: string of the chunk PANA
+    String mPathName;               // +0x1C: string of the chunk PANA
     std::vector<Point> mPoints;     // +0x28
     atn::NaturalCubicCurve mCurve;  // +0x34: made from the points (0x80548760)
 };

@@ -1464,7 +1464,7 @@ const ActionType* GetActionType(int index) {
     return &s_ActionTypes[index];
 }
 
-const ActionType* fn_800081C0(int type) {
+const ActionType* FindActionType(int type) {
     for (int i = 0; i < s_ActionTypeCount; i++) {
         if (type == GetActionType(i)->mType) {
             return GetActionType(i);
@@ -1473,7 +1473,7 @@ const ActionType* fn_800081C0(int type) {
     return 0;
 }
 
-const ActionType::Param* fn_80008210(int type, int* paramCount, int variant) {
+const ActionType::Param* GetActionTypeParams(int type, int* paramCount, int variant) {
     for (int i = 0; i < s_ActionTypeCount; i++) {
         if (type == s_ActionTypes[i].mType) {
             if (paramCount != 0) {

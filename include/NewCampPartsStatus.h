@@ -15,14 +15,15 @@ class D3AnimeInstance;
 
 // sizeof 0x600. Creator 0x805268CC, constructor 0x80526930, destructor 0x80526BC0, vtable 0x80793698.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+// The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
 class NewCampPartsStatus : public NewCampPartsBase {
 public:
     enum { PART_NUM = 8, MEMBER_NUM = 7, SKILL_NUM = 10 };
 
-    // Indices of mUnk50 that are used by number.
+    // Indices of mParts that are used by number.
     enum { PART_NEXT = 3, PART_PAGE = 4, PART_PREVIOUS = 5 };
 
-    // Values of mUnk7C.
+    // Values of mState.
     enum State {
         STATE_MEMBER = 0,   // a member is chosen
         STATE_SKILL = 1,    // a skill is chosen
@@ -81,17 +82,17 @@ public:
     void fn_80528A94();         // STATE_SKILL
     void fn_80528BF4();         // places the layouts of the members
 
-    Page mUnkD4[MEMBER_NUM];                      // +0xD4
-    atn::D2A_Task* mUnk10C;                       // +0x10C, /data/d2anime/status_select.d2a
-    float mUnk110;                                // +0x110, the arrows after a change of the member
-    int mUnk114;                                  // +0x114, State before the last change
-    int mUnk118;                                  // +0x118, chosen member
-    atn::static_vector<Member, MEMBER_NUM> mUnk11C;  // +0x11C
-    float mUnk5D4;                                // +0x5D4, moves the parts after a change of the member
-    int mUnk5D8;                                  // +0x5D8, chosen skill
-    TutorialTask* mUnk5DC;                        // +0x5DC, 0x80526B9C
-    int mUnk5E0;                                  // +0x5E0, frames until the state changes after the tutorial
-    atn::Vector3 mUnk5E4;                         // +0x5E4, offset of all parts, approaches sHintOffset
+    Page mPages[MEMBER_NUM];                      // +0xD4, the layouts of the members
+    atn::D2A_Task* mStatusSelect;                 // +0x10C, /data/d2anime/status_select.d2a
+    float mArrow;                                 // +0x110, the arrows after a change of the member
+    int mLastState;                               // +0x114, State before the last change
+    int mMemberIndex;                             // +0x118, chosen member
+    atn::static_vector<Member, MEMBER_NUM> mMembers;  // +0x11C, the party
+    float mMoveRate;                              // +0x5D4, moves the parts after a change of the member
+    int mSkillIndex;                              // +0x5D8, chosen skill
+    TutorialTask* mTutorialTask;                  // +0x5DC, 0x80526B9C: TutorialTask of the page
+    int mTutorialWaitFrame;                       // +0x5E0, frames until the state changes after the tutorial
+    atn::Vector3 mPartsOffset;                    // +0x5E4, offset of all parts, approaches sHintOffset
     atn::Vector3 mMoveOffset;                     // +0x5F0, debug label "MoveOffset"
     unsigned char mUnk5FC[0x4];                   // +0x5FC, unknown
 };

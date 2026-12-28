@@ -96,7 +96,7 @@ ControlGrappled::ControlGrappled(CharaTask* owner, CharaTask* a) : ControlBase(o
 
 int ControlGrappled::VFunc01() {
     if (mOwner->IsPlayer()) {
-        GameUI::Order()->mUnk728 = 1;
+        GameUI::Order()->mIsLeverShown = 1;
         if (mUnk0C > 0 && Config::Order()->GetKeyInput().fn_8012476C(0x22)) {
             mUnk0C--;
         }

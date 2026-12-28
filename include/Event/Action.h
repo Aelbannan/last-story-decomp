@@ -25,7 +25,8 @@ class Channel : public Node {
 public:
     explicit Channel(Section* section);  // 0x8053A4E0
 
-    Action* fn_8053A514(int index);  // adds an action; index is the one of the constructor of Action
+    // 0x8053A514, name descriptive: adds an action; index is the one of the constructor of Action
+    Action* AddAction(int index);
 
     // Inlined everywhere, like the ones of Section and Cut; the names are descriptive.
     int GetActionCount() const { return mActions.size(); }
@@ -33,30 +34,30 @@ public:
     bool HasAction(int index) const { return index >= 0 && index < (int)mActions.size(); }
 
     Section* mSection;                                 // +0x08
-    int mUnk0C;                                        // +0x0C: type of the actions
-    int mUnk10;                                        // +0x10: 0 if the actions are not run
+    int mType;                                         // +0x0C, "type": type of the actions
+    int mEnabled;                                      // +0x10: 0 if the actions are not run
     std::vector<boost::shared_ptr<Action> > mActions;  // +0x14
 };
 
-// Part of a Cut. The class name is in the RTTI; mUnk10 names the actor or the camera its actions work on.
+// Part of a Cut. The class name is in the RTTI; mId names the actor or the camera its actions work on.
 class Section : public Node {
 public:
     Section(Cut* cut, int type);  // 0x8053C754
 
-    Channel* fn_8053C78C();  // adds a channel
+    Channel* AddChannel();  // 0x8053C78C, name descriptive: adds a channel
 
     int GetChannelCount() const { return mChannels.size(); }
     Channel* GetChannel(int index) const { return HasChannel(index) ? mChannels[index].get() : 0; }
     bool HasChannel(int index) const { return index >= 0 && index < (int)mChannels.size(); }
 
     Cut* mCut;                                           // +0x08
-    int mUnk0C;                                          // +0x0C
-    int mUnk10;                                          // +0x10
-    int mUnk14;                                          // +0x14: 0 if the channels are not run
+    int mType;                                           // +0x0C, "type"
+    int mId;                                             // +0x10, "id"
+    int mEnabled;                                        // +0x14: 0 if the channels are not run
     std::vector<boost::shared_ptr<Channel> > mChannels;  // +0x18
 
-    int GetUnk0C() const { return mUnk0C; }     // weak at 0x802249E4, name descriptive
-    int GetUnk10() const { return mUnk10; }     // weak at 0x80224618, name descriptive
+    int GetType() const { return mType; }       // weak at 0x802249E4, name descriptive
+    int GetId() const { return mId; }           // weak at 0x80224618, name descriptive
 };
 
 // One command of an event sequence, sizeof 0x40 (allocated at 0x8053A514, constructor 0x8053770C).
@@ -70,13 +71,13 @@ public:
 
         Param() : mType(40), mInt(0) {}
 
-        // Weak functions with the same code, one for each kind of value. The names are unknown or descriptive.
+        // Weak functions with the same code, one for each kind of value.
         int GetInt() const { return mInt; }                // 0x80551D2C, name descriptive: a selection
         int GetActorId() const { return mInt; }            // 0x80551D70, name descriptive: number of an actor
         unsigned int GetNodeId() const { return mInt; }    // 0x80551D8C, name descriptive: CRC of the name of a node
         int fn_80552028() const { return mInt; }           // number of a path
         Flag GetFlag() const { return mFlag; }             // 0x80224610, name descriptive: a flag
-        float GetFloat() const { return mFloat; }  // 0x80224600, name descriptive
+        float GetFloat() const { return mFloat; }          // 0x80224600, name descriptive
         int GetFrame() const { return mInt; }              // 0x80224608, name descriptive: a frame
         int GetMotionNo() const { return mInt; }           // 0x802245B8, name descriptive: number of a motion
 
@@ -126,23 +127,23 @@ public:
     Cut* GetCut();  // 0x805381BC, name descriptive
     Sequence* GetSequence() const;  // 0x805381CC, name descriptive
     Sequence* fn_805381E0();
-    atn::Vector3 fn_805381F4(int index);
-    atn::Vector3 fn_805382C0(int index) const;
-    atn::Vector3 fn_805384D0(int index);
-    const atn::Matrix3x4* fn_805389BC(int index) const;
-    atn::Vector3 fn_80538B1C(int index);
+    atn::Vector3 GetParamVector(int index);  // 0x805381F4, name descriptive
+    atn::Vector3 GetActorPosition(int index) const;  // 0x805382C0, name descriptive
+    atn::Vector3 GetNodePosition(int index);  // 0x805384D0, name descriptive
+    const atn::Matrix3x4* GetNodeMatrix(int index) const;  // 0x805389BC, name descriptive
+    atn::Vector3 GetWorldDirection(int index);  // 0x80538B1C, name descriptive
     atn::Vector3 fn_80538C18(int index);
-    void fn_80538CE4(int index, const atn::Vector3& value);
+    void SetParamRotation(int index, const atn::Vector3& value);  // 0x80538CE4, name descriptive
     void ParamToWorld(int index);  // 0x80538DC8, name descriptive
-    void fn_80538FD8(int index);
-    int fn_805391E8(unsigned int id);
+    void ParamToWorldDirection(int index);  // 0x80538FD8, name descriptive
+    int GetParamIndex(unsigned int id);  // 0x805391E8, name descriptive
     Param* FindParam(unsigned int id);  // 0x805392C0, name descriptive
     Param* FindParam(const char* name) { return FindParam(CalcCrc32(name, 0)); }  // weak at 0x802245C0, name descriptive
     Param* fn_80539334(unsigned int id);
-    float fn_805393A8(int frame) const;
-    int fn_805393FC(const ForcePoint& point);
+    float GetRate(int frame) const;  // 0x805393A8, name descriptive
+    int AddForcePoint(const ForcePoint& point);  // 0x805393FC, name descriptive
     static bool fn_8053985C(const ForcePoint& a, const ForcePoint& b) { return a.mRate < b.mRate; }
-    float fn_8053A2EC(float rate) const;
+    float GetForce(float rate) const;  // 0x8053A2EC, name descriptive
 
     bool HasParam(int index) const { return index >= 0 && index < (int)mParams.size(); }
     Param* GetParam(int index) {
@@ -185,7 +186,7 @@ public:
 
 private:
     void Clear();
-    void fn_805377F4(int type, int index);
+    void Init(int type, int index);  // 0x805377F4, name descriptive
 
 public:
     Channel* mChannel;                     // +0x08
@@ -197,7 +198,7 @@ public:
     std::vector<ForcePoint> mForcePoints;  // +0x20
     ParamVector mParams;                   // +0x2C
     Work mWork;                            // +0x38
-    int mUnk3C;                            // +0x3C: not set by the constructor
+    int mIndex;                            // +0x3C: not set by the constructor
 };
 
 }  // namespace Event
@@ -244,8 +245,8 @@ inline int ToParamDefault(T value) {
     return bits.mBits;
 }
 
-const ActionType* fn_800081C0(int type);
+const ActionType* FindActionType(int type);  // 0x800081C0, name descriptive
 // Parameters of a type of action, or of one of its variants if that is not negative.
-const ActionType::Param* fn_80008210(int type, int* paramCount, int variant);
+const ActionType::Param* GetActionTypeParams(int type, int* paramCount, int variant);  // 0x80008210, name descriptive
 
 #endif  // EVENT_ACTION_H

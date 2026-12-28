@@ -133,7 +133,7 @@ void D2AMpMenuCockpit::fn_804B5360() {
 
 // Only a match of two teams has points, else they are outside of the screen.
 void D2AMpMenuCockpit::PlacePoints() {
-    if (lbl_8087F59C->mUnkC4 != 1) {
+    if (lbl_8087F59C->mMode != 1) {
         mPoint->GetVars().SetVariablePos("pos0005", 800.0f, 0);
         mPoint->GetVars().SetVariablePos("pos0036", 800.0f, 0);
         mPoint->GetVars().SetVariablePos("pos0037", 800.0f, 0);
@@ -308,7 +308,7 @@ void D2AMpMenuCockpit::fn_804B671C(int score, int side) {
 
 void D2AMpMenuCockpit::fn_804B67E4(int no) {
     // A notice of the normal display comes first.
-    if (GameUI::instance_ != 0 && GameUI::instance_->mUnk255C >= 0) {
+    if (GameUI::instance_ != 0 && GameUI::instance_->mBattleNoticeType >= 0) {
         return;
     }
     mPopup->ClearFlag4();

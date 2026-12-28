@@ -42,7 +42,7 @@ D2AMpMenuSetRule* D2AMpMenuSetRule::fn_804CD97C(atn::Task* parent) {
 }
 
 D2AMpMenuSetRule::D2AMpMenuSetRule(atn::Task* parent)
-    : atn::Task(parent), mState(0), mPrevState(0), mUnk64(0), mCursor(0), mMode(0) {
+    : atn::Task(parent), mState(0), mPrevState(0), mSkipExecute(0), mCursor(0), mMode(0) {
     mRuleBase = atn::D2A_Task::SetTask(this, "/data/d2anime/online_rule_base.d2a", 0);
     mLayouts.push_back(mRuleBase);
     mInfoBack = atn::D2A_Task::SetTask(this, "/data/d2anime/online_info_back.d2a", 0);
@@ -150,8 +150,8 @@ void D2AMpMenuSetRule::UpdateStart() {
 }
 
 void D2AMpMenuSetRule::LoopExecute() {
-    if (mUnk64 != 0) {
-        mUnk64 = 0;
+    if (mSkipExecute != 0) {
+        mSkipExecute = 0;
         return;
     }
     switch (mState) {
@@ -165,7 +165,7 @@ void D2AMpMenuSetRule::LoopExecute() {
         fn_804CE61C();
         break;
     case 3:
-        if (lbl_8087F588->mUnk4C != 0) {
+        if (lbl_8087F588->mState != 0) {
             if (lbl_8087F588->fn_804AC79C()) {
                 fn_804CEF84();
                 fn_804CDE1C(2);
@@ -299,7 +299,7 @@ void D2AMpMenuSetRule::Draw() {
         for (int i = 0; i < ITEM_COUNT; i++) {
             mRuleList[i]->ClearFlag4();
         }
-        if (lbl_8087F580 != 0 && lbl_8087F588->mUnk4C == 0 && mState == 2) {
+        if (lbl_8087F580 != 0 && lbl_8087F588->mState == 0 && mState == 2) {
             atn::D2ARect rect;
             rect = mRuleList[mCursor]->GetRect("cursor_point(1)");
             rect.mField10 = -10.0f;
@@ -375,10 +375,10 @@ void D2AMpMenuSetRule::fn_804CF078(int arg) {
     } else if (arg == 0) {
         if (mMode == 0 && mValues[1] == 1) {
             lbl_8087F610->mMode540 = 1;
-            lbl_8087F59C->mUnkC4 = 1;
+            lbl_8087F59C->mMode = 1;
         } else if (mMode == 1 && mValues[1] == 0) {
             lbl_8087F610->mMode540 = 0;
-            lbl_8087F59C->mUnkC4 = 3;
+            lbl_8087F59C->mMode = 3;
         }
     }
 }

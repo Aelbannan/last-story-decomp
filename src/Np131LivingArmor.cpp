@@ -289,14 +289,14 @@ void Np131LivingArmor::fn_8054746C() {
     }
     if (mUnk14FC != 0) {
         if (GameUI::instance_ != 0) {
-            GameUI::Unk764& help = GameUI::instance_->mUnk764;
-            help.mUnk00 = 6;
-            help.mUnk04 = 16;
-            help.mUnk08 = -1;
-            help.mUnk0C = 0;
-            help.mUnk10 = 0;
+            GameUI::Unk764& help = GameUI::instance_->mButtonRHelp;
+            help.mAction = 6;
+            help.mGimmickAction = 16;
+            help.mItemNum = -1;
+            help.mTarget = 0;
+            help.mItem = 0;
             help.mUnk14 = 0;
-            help.mUnk18 = 0;
+            help.mReactionIndex = 0;
         }
         if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
             player->fn_8016AB0C(nearest, this);

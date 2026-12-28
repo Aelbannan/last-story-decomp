@@ -284,7 +284,7 @@ void D2AMpMenuFriendRoom::fn_804BA970() {
             lbl_8087F628->SetOnline(true);
             isStart = true;
             if (lbl_8087F610->mMode540 != GAME_MODE_RAID) {
-                lbl_8087F59C->mUnkC4 = 3;
+                lbl_8087F59C->mMode = 3;
             }
         } else if (mCursor <= mFriends.size()) {
             atn::d2a::VarString* var = mList[mCursor - 1]->GetVariableString("string0027(1)");
@@ -297,12 +297,12 @@ void D2AMpMenuFriendRoom::fn_804BA970() {
                 isStart = true;
                 lbl_8087F628->SetUnkC214(mFriends[mTop + mCursor - 1]);
                 if (lbl_8087F610->mMode540 != GAME_MODE_RAID) {
-                    lbl_8087F59C->mUnkC4 = 3;
+                    lbl_8087F59C->mMode = 3;
                 }
             }
         }
         if (isStart == true) {
-            lbl_8087F59C->fn_804B4150(lbl_8087F59C->mUnkC4);
+            lbl_8087F59C->fn_804B4150(lbl_8087F59C->mMode);
             lbl_8087F610->fn_804DB478();
             SetState(STATE_CONNECT);
         }

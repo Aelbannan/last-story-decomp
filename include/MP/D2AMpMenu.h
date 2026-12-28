@@ -19,6 +19,7 @@ namespace MP {
 // Main menu of the online game: title, choice of the match, choice of the rules and the ranking. sizeof 0x29B0
 // (0x804AE820), constructor 0x804AE888, vtable 0x80790AB0. The names of this class and of the RANKING_DATA_LIST
 // classes are from RTTI; member names are descriptive, method names are descriptive or keep their address.
+// The names of the members without another source are descriptive.
 class D2AMpMenu : public atn::Task {
 public:
     static D2AMpMenu* GetInstance() { return lbl_8087F59C; }  // 0x804D16D0, weak
@@ -217,7 +218,7 @@ public:
     bool IsFadeEnd() const { return mFade.IsEnd(); }        // inlined in 0x804C68E0
     int GetUnkBC() const { return mState; }                 // 0x804D6148
     bool IsUnkBC14() const { return mState == STATE_END; }  // 0x804D6150
-    int GetUnkC4() const { return mUnkC4; }                 // inlined in D2AMpMenuLobby.cpp
+    int GetMode() const { return mMode; }                 // inlined in D2AMpMenuLobby.cpp
     int GetUnkC8() const { return mTab; }                   // 0x804D6648
     void SetUnkE8(int cursor) { mNextCursor = cursor; }     // 0x804D65D8
     void fn_804D6018() { mSkip = 1; }                       // 0x804D6018
@@ -256,7 +257,7 @@ private:
     int mPrevState;                                   // +0xC0
 
 public:
-    int mUnkC4;                                       // +0xC4, 2 raid, 3 versus
+    int mMode;                                        // +0xC4, 2 raid, 3 versus
 
 private:
     int mTab;                                         // +0xC8, which ranking

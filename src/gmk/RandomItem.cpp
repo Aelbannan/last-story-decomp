@@ -332,14 +332,14 @@ void RandomItem::fn_804348C4() {
                 atn::EffectManager::instance_->PlayEfp(mEfpGet, mUnk154, atn::constant::VEC3_ZERO, 1.0f);
                 if (lbl_8087F8A8 != 0) {
                     PopupTask::Unk50 param;
-                    param.mUnk10 = 9;
-                    param.mUnk94 = lbl_8087F8A8->fn_8054E52C(player, mUnk160);
+                    param.mType = 9;
+                    param.mCombo = lbl_8087F8A8->fn_8054E52C(player, mUnk160);
                     if (mUnk160 >= mUnk164) {
-                        param.mUnk84 = 100;
+                        param.mComboNum = 100;
                     }
-                    param.mUnk04 = param.mUnk94->mTask->GetLastFrame();
-                    param.mUnk60 = position;
-                    param.mUnk84 = mUnk160;
+                    param.mEndFrame = param.mCombo->mTask->GetLastFrame();
+                    param.mPosition = position;
+                    param.mComboNum = mUnk160;
                     lbl_8087F8A8->fn_8054E100(param);
                 }
                 const RandomItemTable* table = fn_8021D720(GameTask::instance_->mSceneNo, mUnk144->mUnk04);

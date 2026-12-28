@@ -129,9 +129,9 @@ void DropItem::LoopExecute() {
                 if (mUnk190 != 0) {
                     if (mUnk198 != 0) {
                         GameUI::Unk764 help(6, 14);
-                        help.mUnk18 = 1;
+                        help.mReactionIndex = 1;
                         if (GameUI::instance_ != 0) {
-                            GameUI::instance_->mUnk764 = help;
+                            GameUI::instance_->mButtonRHelp = help;
                         }
                     }
                     if (mUnk194 != 0) {

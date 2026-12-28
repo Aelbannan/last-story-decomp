@@ -8,6 +8,7 @@
 
 // sizeof 0x138. Creator 0x805128C4 with the constructor inlined in it, destructor 0x80512A88, vtable 0x80793320.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+// The names of the members without another source are descriptive.
 class NewCampPartsGmk : public NewCampPartsBase {
 public:
     enum { PART_NUM = 13 };
@@ -30,8 +31,8 @@ public:
     // 0x805128C4. Named like the creators in LastWorld_tools.rso.
     static NewCampPartsGmk* SetTask(NewCampTask* parent);
 
-    boost::scoped_array<UnkD4> mUnkD4;  // +0xD4, 0x80512930
-    atn::EfpFile mUnkD8[8];             // +0xD8, array built at 0x80512948
+    boost::scoped_array<UnkD4> mBackParts;  // +0xD4, 0x80512930: the layouts of the background
+    atn::EfpFile mEfps[8];              // +0xD8, array built at 0x80512948
 };
 
 #endif  // NEWCAMPPARTSGMK_H

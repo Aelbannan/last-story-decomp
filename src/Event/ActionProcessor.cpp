@@ -79,12 +79,12 @@ static inline void ClearProcessors() {
 
 static inline ActionProcessor* GetProcessor(Action* action) {
     if (action->mType == ACTION_BEHAVIOR) {
-        return fn_8010DB54(action->GetParamInt(0));
+        return GetBehavior(action->GetParamInt(0));
     }
     return sProcessors[action->mType];
 }
 
-void fn_8054E578() {
+void CreateProcessors() {
     ActionEffectPlay::Create();
     ActionAnimationPlay::Create();
     ActionMessageChoice::Create();
@@ -186,7 +186,7 @@ void fn_8054E578() {
     sProcessors[53] = ActionCutAdjust::instance_;
 }
 
-void fn_8054F384() {
+void DeleteProcessors() {
     ActionEffectPlay::Delete();
     ActionAnimationPlay::Delete();
     ActionMessageChoice::Delete();
@@ -241,21 +241,21 @@ void fn_8054F384() {
 
 void Sequence::Play() {
     if (GetState() == STATE_LOADED) {
-        mUnk98Bit21 = 1;
-        mUnk98Bit20 = 1;
+        mPrepareWhenLoaded = 1;
+        mPlayWhenReady = 1;
     } else if (GetState() == STATE_UNPREPARED) {
-        fn_8053F6F0();
-        mUnk98Bit20 = 1;
+        Prepare();
+        mPlayWhenReady = 1;
     } else if (GetState() == STATE_PREPARING) {
-        mUnk98Bit20 = 1;
+        mPlayWhenReady = 1;
     } else if (GetState() == STATE_READY || GetState() == STATE_FINISHED) {
         if (IsPrepareComplete()) {
             mFrame = 0.0f;
-            mUnk19C = 0.0f;
+            mLastFrame = 0.0f;
             SetState(STATE_PLAY);
         } else {
             SetState(STATE_PREPARING);
-            mUnk98Bit20 = 1;
+            mPlayWhenReady = 1;
         }
     } else if (GetState() == STATE_PAUSED) {
         SetState(STATE_PLAYING);
@@ -273,50 +273,50 @@ void Sequence::Pause() {
 
 void Sequence::Stop(int keepActors) {
     if (GetState() == STATE_PLAYING || GetState() == STATE_PAUSED) {
-        fn_80550A7C();
+        StopActions();
         mFrame = 0.0f;
-        mUnk19C = 0.0f;
-        mUnk1A4 = -1;
+        mLastFrame = 0.0f;
+        mLastCutIndex = -1;
         SetState(STATE_STOP);
     } else if (GetState() == STATE_FINISHED) {
         mFrame = 0.0f;
-        mUnk19C = 0.0f;
-        mUnk1A4 = -1;
+        mLastFrame = 0.0f;
+        mLastCutIndex = -1;
         SetState(STATE_FINISHED);
     }
     Manager::GetInstance()->SetSpeed(1.0f);
     if (keepActors) {
-        mUnk98Bit16 = 1;
+        mKeepActors = 1;
     }
 }
 
-void Sequence::fn_8054FBCC() {
-    if (mUnk98Bit16 == 1) {
-        fn_8053EF74();
+void Sequence::RestoreKeptActors() {
+    if (mKeepActors == 1) {
+        RestoreActors();
     }
 }
 
-void Sequence::fn_8054FBE4(int stopActions) {
+void Sequence::ExecTransition(int stopActions) {
     if (mTransition.mType != 0) {
         if (mTransition.mType == 1) {
             if (mTransition.mCut != mCurrentCutIndex) {
                 if (stopActions) {
-                    fn_80550A7C();
+                    StopActions();
                 }
-                if (GetCut(mCurrentCutIndex)->mUnk10 != 3 || GetCut(mTransition.mCut)->mUnk10 != 3) {
+                if (GetCut(mCurrentCutIndex)->mSkip != 3 || GetCut(mTransition.mCut)->mSkip != 3) {
                     Manager::GetInstance()->ClearCommands();
-                    Manager::GetInstance()->fn_8047F994(1, 1);
+                    Manager::GetInstance()->AddCommand(1, 1);
                 }
                 mCurrentCutIndex = mTransition.mCut;
-                if (strlen(Manager::GetInstance()->mUnk1F38.c_str()) != 0) {
+                if (strlen(Manager::GetInstance()->mMultiAudioName.c_str()) != 0) {
                     if (Manager::GetInstance()->GetUnk1F5C() != 0) {
                         Manager::GetInstance()->SetUnk1F5C(0);
                     } else if (Manager::GetInstance()->HasSoundFlags(0x80000000)) {
-                        Manager::GetInstance()->fn_80488D6C();
+                        Manager::GetInstance()->ResumeMultiAudio();
                     }
                 }
             }
-            mUnk19C = mTransition.mFrame;
+            mLastFrame = mTransition.mFrame;
             mFrame = mTransition.mFrame;
             for (int i = 0; i < mActors.GetCount(); i++) {
                 Actor* actor = &mActors[i];
@@ -325,21 +325,21 @@ void Sequence::fn_8054FBE4(int stopActions) {
                 }
             }
             if (mId == 1511 || mId == 2113 ||
-                (mId == 3604 && GetCurrentCut() != 0 && GetCurrentCut()->mUnk0C == 0) ||
-                (mId == 5406 && GetCurrentCut() != 0 && GetCurrentCut()->mUnk0C == 3)) {
-                mUnk98Bit18 = 0;
+                (mId == 3604 && GetCurrentCut() != 0 && GetCurrentCut()->mId == 0) ||
+                (mId == 5406 && GetCurrentCut() != 0 && GetCurrentCut()->mId == 3)) {
+                mIsCameraFree = 0;
             }
         } else {
             if (mTransition.mCut != mCurrentCutIndex) {
                 if (stopActions) {
-                    fn_80550A7C();
+                    StopActions();
                 }
-                if (GetCut(mCurrentCutIndex)->mUnk10 != 3 || GetCut(mTransition.mCut)->mUnk10 != 3) {
+                if (GetCut(mCurrentCutIndex)->mSkip != 3 || GetCut(mTransition.mCut)->mSkip != 3) {
                     Manager::GetInstance()->ClearCommands();
-                    Manager::GetInstance()->fn_8047F994(1, 1);
+                    Manager::GetInstance()->AddCommand(1, 1);
                 }
                 mCurrentCutIndex = mTransition.mCut;
-                mUnk19C = 0.0f;
+                mLastFrame = 0.0f;
             }
             mFrame = mTransition.mFrame;
         }
@@ -347,108 +347,108 @@ void Sequence::fn_8054FBE4(int stopActions) {
     }
 }
 
-void Sequence::fn_8054FFE4() {
+void Sequence::UpdateFade() {
     Cut* cut = GetCurrentCut();
-    if (cut != 0 && (mUnk50 == 1 || mUnk50 == 3)) {
-        int fadeIn = cut->mUnk1C;
-        if (mUnk1A4 != mCurrentCutIndex) {
-            switch (cut->mUnk18) {
+    if (cut != 0 && (mType == 1 || mType == 3)) {
+        int fadeIn = cut->mInDuration;
+        if (mLastCutIndex != mCurrentCutIndex) {
+            switch (cut->mInEffect) {
             case 0:
-                Manager::GetInstance()->fn_8047F8B0();
+                Manager::GetInstance()->EndFadeColor();
                 break;
             case 1:
-                Manager::GetInstance()->fn_8047F850(fadeIn, 0xFF000000, 0);
+                Manager::GetInstance()->StartFadeColor(fadeIn, 0xFF000000, 0);
                 break;
             case 2:
-                Manager::GetInstance()->fn_8047F850(fadeIn, 0xFFFFFFFF, 0x00FFFFFF);
+                Manager::GetInstance()->StartFadeColor(fadeIn, 0xFFFFFFFF, 0x00FFFFFF);
                 break;
             case 3:
-                Manager::GetInstance()->fn_8047F88C(fadeIn);
+                Manager::GetInstance()->ScheduleCapture(fadeIn);
                 break;
             }
         }
-        int fadeOut = cut->mUnk24;
-        if (mFrame >= (float)(cut->mUnk2C - fadeOut) && mUnk19C < (float)(cut->mUnk2C - fadeOut)) {
-            switch (cut->mUnk20) {
+        int fadeOut = cut->mOutDuration;
+        if (mFrame >= (float)(cut->mLength - fadeOut) && mLastFrame < (float)(cut->mLength - fadeOut)) {
+            switch (cut->mOutEffect) {
             case 1:
-                Manager::GetInstance()->fn_8047F850(fadeOut, 0, 0xFF000000);
+                Manager::GetInstance()->StartFadeColor(fadeOut, 0, 0xFF000000);
                 break;
             case 2:
-                Manager::GetInstance()->fn_8047F850(fadeOut, 0x00FFFFFF, 0xFFFFFFFF);
+                Manager::GetInstance()->StartFadeColor(fadeOut, 0x00FFFFFF, 0xFFFFFFFF);
                 break;
             }
         }
-        if (fadeOut != 0 && mFrame >= (float)(cut->mUnk2C - fadeOut / 2) &&
-            mUnk19C < (float)(cut->mUnk2C - fadeOut / 2)) {
-            if (cut->mUnk20 == 3) {
-                Manager::GetInstance()->fn_8047F88C(fadeOut);
+        if (fadeOut != 0 && mFrame >= (float)(cut->mLength - fadeOut / 2) &&
+            mLastFrame < (float)(cut->mLength - fadeOut / 2)) {
+            if (cut->mOutEffect == 3) {
+                Manager::GetInstance()->ScheduleCapture(fadeOut);
             }
         }
-        Manager::GetInstance()->fn_8047F6E4();
+        Manager::GetInstance()->StartScheduledCapture();
     }
-    mUnk1A4 = mCurrentCutIndex;
+    mLastCutIndex = mCurrentCutIndex;
 }
 
-void Sequence::fn_805501E0(Action* action) {
-    if (mUnk1C0 == 0 && action != 0) {
-        Manager::GetInstance()->fn_8047F8C0(1);
-    } else if (mUnk1C0 != 0 && action == 0) {
-        Manager::GetInstance()->fn_8047F8C0(0);
+void Sequence::SetWaitingAction(Action* action) {
+    if (mWaitingAction == 0 && action != 0) {
+        Manager::GetInstance()->PauseFades(1);
+    } else if (mWaitingAction != 0 && action == 0) {
+        Manager::GetInstance()->PauseFades(0);
     }
-    mUnk1C0 = action;
+    mWaitingAction = action;
 }
 
 // Goes on with the action that stopped the sequence; is it still not finished. Inlined below, the name is descriptive.
 inline int Sequence::RunWaitingAction() {
-    if (mUnk1C0 != 0) {
-        ActionProcessor* processor = GetProcessor(mUnk1C0);
+    if (mWaitingAction != 0) {
+        ActionProcessor* processor = GetProcessor(mWaitingAction);
         if (processor == 0) {
             return 0;
         }
-        if (processor->vfunc0(mUnk1C0) == 3) {
+        if (processor->Update(mWaitingAction) == 3) {
             return 1;
         }
-        fn_805501E0(0);
+        SetWaitingAction(0);
     }
     return 0;
 }
 
 
-void Sequence::fn_80550258() {
-    mUnk98Bit18 = 1;
+void Sequence::UpdateActions() {
+    mIsCameraFree = 1;
     if (SetConfig::GetInstance() != 0 && SetConfig::GetInstance()->mEventUI.mEventCameraControl == 0) {
-        mUnk98Bit18 = 0;
+        mIsCameraFree = 0;
     }
     if (RunWaitingAction()) {
         return;
     }
-    fn_8054FBE4(1);
+    ExecTransition(1);
     mFrame += Manager::GetInstance()->GetFrameStep();
-    if (mUnk19C > mFrame) {
-        mUnk19C = 0.0f;
+    if (mLastFrame > mFrame) {
+        mLastFrame = 0.0f;
     }
-    fn_8054FFE4();
-    if (mUnk50 == 1 || mUnk50 == 3) {
-        Manager::GetInstance()->fn_80481A20();
-        Manager::GetInstance()->fn_80489A50(0, 0);
-        Manager::GetInstance()->fn_80488DB8();
+    UpdateFade();
+    if (mType == 1 || mType == 3) {
+        Manager::GetInstance()->UpdateFlashEnd();
+        Manager::GetInstance()->PreloadNextVoice(0, 0);
+        Manager::GetInstance()->UpdateMultiAudio();
     }
     Cut* cut = GetCurrentCut();
     if (cut != 0) {
         for (int i = 0; i < cut->GetSectionCount(); i++) {
             Section* section = cut->GetSection(i);
-            if (section->mUnk14 != 0) {
-                if (section->mUnk0C == 3) {
-                    mUnk1BC = GetActors().Find(section->mUnk10);
+            if (section->mEnabled != 0) {
+                if (section->mType == 3) {
+                    mCurrentActor = GetActors().Find(section->mId);
                 } else {
-                    mUnk1BC = 0;
+                    mCurrentActor = 0;
                 }
                 for (int j = 0; j < section->GetChannelCount(); j++) {
                     Channel* channel = section->GetChannel(j);
-                    if (channel->mUnk10 != 0) {
+                    if (channel->mEnabled != 0) {
                         for (int k = 0; k < channel->GetActionCount(); k++) {
                             Action* action = channel->GetAction(k);
-                            action->mUnk3C = k;
+                            action->mIndex = k;
                             ActionProcessor* processor = GetProcessor(action);
                             if (processor != 0) {
                                 float start = action->mStartFrame;
@@ -461,30 +461,30 @@ void Sequence::fn_80550258() {
                                 int isEnd = IsPassed(end);
                                 int result = 0;
                                 if (isStart && isEnd) {
-                                    processor->vfunc1(action, ActionProcessor::MODE_START);
-                                    processor->vfunc1(action, 1);
-                                    result = processor->vfunc0(action);
-                                    processor->vfunc1(action, ActionProcessor::MODE_FADE_OUT);
-                                    processor->vfunc1(action, ActionProcessor::MODE_END);
+                                    processor->Notify(action, ActionProcessor::MODE_START);
+                                    processor->Notify(action, 1);
+                                    result = processor->Update(action);
+                                    processor->Notify(action, ActionProcessor::MODE_FADE_OUT);
+                                    processor->Notify(action, ActionProcessor::MODE_END);
                                 } else {
                                     if (isStart) {
-                                        processor->vfunc1(action, ActionProcessor::MODE_START);
+                                        processor->Notify(action, ActionProcessor::MODE_START);
                                     }
                                     if (isFadeInEnd) {
-                                        processor->vfunc1(action, 1);
+                                        processor->Notify(action, 1);
                                     }
-                                    if (mUnk19C >= start && mFrame <= end) {
-                                        result = processor->vfunc0(action);
+                                    if (mLastFrame >= start && mFrame <= end) {
+                                        result = processor->Update(action);
                                     }
                                     if (isFadeOutStart) {
-                                        processor->vfunc1(action, ActionProcessor::MODE_FADE_OUT);
+                                        processor->Notify(action, ActionProcessor::MODE_FADE_OUT);
                                     }
                                     if (isEnd) {
-                                        processor->vfunc1(action, ActionProcessor::MODE_END);
+                                        processor->Notify(action, ActionProcessor::MODE_END);
                                     }
                                 }
                                 if (result == 3) {
-                                    fn_805501E0(action);
+                                    SetWaitingAction(action);
                                 }
                             }
                         }
@@ -492,29 +492,29 @@ void Sequence::fn_80550258() {
                 }
             }
         }
-        fn_8054FBE4(0);
-        if (mUnk50 == 1 || mUnk50 == 3) {
-            Manager::GetInstance()->fn_8048F9B0(cut);
+        ExecTransition(0);
+        if (mType == 1 || mType == 3) {
+            Manager::GetInstance()->ApplyAutoLightFix(cut);
         }
         Cut* current = GetCurrentCut();
-        if (current != 0 && mFrame > (float)current->mUnk2C) {
-            mFrame = current->mUnk2C;
-            if (mUnk98Bit23 != 1 || (mDialog != 0 && !mDialog->fn_802291BC())) {
+        if (current != 0 && mFrame > (float)current->mLength) {
+            mFrame = current->mLength;
+            if (mCEvent != 1 || (mDialog != 0 && !mDialog->fn_802291BC())) {
                 if (current->GetNextCutId() != -1) {
-                    fn_80541524(GetCutIndex(FindCut(current->GetNextCutId())), 0);
-                    if (mUnk50 == 1 || mUnk50 == 3) {
-                        Manager::GetInstance()->fn_80484FBC();
-                        Manager::GetInstance()->fn_804870F4();
-                        Manager::GetInstance()->fn_80486F50();
-                        Manager::GetInstance()->fn_8048F184(0);
-                        Manager::GetInstance()->fn_8048F184(1);
-                        Manager::GetInstance()->fn_8048FC7C();
+                    JumpToCut(GetCutIndex(FindCut(current->GetNextCutId())), 0);
+                    if (mType == 1 || mType == 3) {
+                        Manager::GetInstance()->RemoveLights();
+                        Manager::GetInstance()->RestoreBrightness();
+                        Manager::GetInstance()->RestoreSurroundLight();
+                        Manager::GetInstance()->HideGradation(0);
+                        Manager::GetInstance()->HideGradation(1);
+                        Manager::GetInstance()->ResetAutoLightFix();
                     }
                     if (mDialog != 0) {
-                        mDialog->fn_802297AC();
+                        mDialog->Update();
                     }
-                    if (current->GetNextCutId() != current->fn_80221E00()) {
-                        fn_80550258();
+                    if (current->GetNextCutId() != current->GetId()) {
+                        UpdateActions();
                     }
                 } else if (Config::Order()->mUnk194 != 0 && mId == 413) {
                     GameTask::Order()->StartFadeColor(-1, 0, 0, 0.0f);
@@ -525,27 +525,27 @@ void Sequence::fn_80550258() {
             }
         }
     }
-    mUnk19C = mFrame;
+    mLastFrame = mFrame;
 }
 
-void Sequence::fn_80550A7C() {
+void Sequence::StopActions() {
     Cut* cut = GetCurrentCut();
     if (cut == 0) {
         return;
     }
     for (int i = 0; i < cut->GetSectionCount(); i++) {
         Section* section = cut->GetSection(i);
-        if (section->mUnk14 == 0) {
+        if (section->mEnabled == 0) {
             return;
         }
-        if (section->mUnk0C == 3) {
-            mUnk1BC = GetActors().Find(section->mUnk10);
+        if (section->mType == 3) {
+            mCurrentActor = GetActors().Find(section->mId);
         } else {
-            mUnk1BC = 0;
+            mCurrentActor = 0;
         }
         for (int j = 0; j < section->GetChannelCount(); j++) {
             Channel* channel = section->GetChannel(j);
-            if (channel->mUnk10 == 0) {
+            if (channel->mEnabled == 0) {
                 return;
             }
             for (int k = 0; k < channel->GetActionCount(); k++) {
@@ -554,8 +554,8 @@ void Sequence::fn_80550A7C() {
                 if (processor != 0) {
                     float start = action->mStartFrame;
                     float end = action->mEndFrame;
-                    if (start <= mUnk19C && end >= mUnk19C) {
-                        processor->vfunc1(action, ActionProcessor::MODE_STOP);
+                    if (start <= mLastFrame && end >= mLastFrame) {
+                        processor->Notify(action, ActionProcessor::MODE_STOP);
                     }
                 }
             }
@@ -563,24 +563,24 @@ void Sequence::fn_80550A7C() {
     }
 }
 
-void Sequence::fn_80550CE4() {
+void Sequence::SkipToEnd() {
     int finished = 0;
     while (!finished) {
         Cut* cut = GetCurrentCut();
-        mFrame = cut->mUnk2C;
+        mFrame = cut->mLength;
         for (int i = 0; i < cut->GetSectionCount(); i++) {
             Section* section = cut->GetSection(i);
-            if (section->mUnk14 == 0) {
+            if (section->mEnabled == 0) {
                 return;
             }
-            if (section->mUnk0C == 3) {
-                mUnk1BC = GetActors().Find(section->mUnk10);
+            if (section->mType == 3) {
+                mCurrentActor = GetActors().Find(section->mId);
             } else {
-                mUnk1BC = 0;
+                mCurrentActor = 0;
             }
             for (int j = 0; j < section->GetChannelCount(); j++) {
                 Channel* channel = section->GetChannel(j);
-                if (channel->mUnk10 == 0) {
+                if (channel->mEnabled == 0) {
                     return;
                 }
                 for (int k = 0; k < channel->GetActionCount(); k++) {
@@ -589,23 +589,23 @@ void Sequence::fn_80550CE4() {
                     if (processor != 0) {
                         float start = action->mStartFrame;
                         float end = action->mEndFrame;
-                        if ((start <= mUnk19C && end >= mFrame) || (start > mUnk19C && start <= mFrame) ||
-                            (end > mUnk19C && end <= mFrame)) {
-                            processor->vfunc1(action, ActionProcessor::MODE_UNK5);
+                        if ((start <= mLastFrame && end >= mFrame) || (start > mLastFrame && start <= mFrame) ||
+                            (end > mLastFrame && end <= mFrame)) {
+                            processor->Notify(action, ActionProcessor::MODE_SKIP);
                         }
                     }
                 }
             }
         }
         if (cut->GetNextCutId() != -1) {
-            fn_80541524(GetCutIndex(FindCut(cut->GetNextCutId())), 0);
+            JumpToCut(GetCutIndex(FindCut(cut->GetNextCutId())), 0);
         }
         if (mTransition.mType != 0) {
             if (mTransition.mType == 1) {
                 if (mTransition.mCut != mCurrentCutIndex) {
                     mCurrentCutIndex = mTransition.mCut;
                 }
-                mUnk19C = mTransition.mFrame;
+                mLastFrame = mTransition.mFrame;
                 mFrame = mTransition.mFrame;
                 for (int i = 0; i < mActors.GetCount(); i++) {
                     Actor* actor = &mActors[i];
@@ -616,7 +616,7 @@ void Sequence::fn_80550CE4() {
             } else {
                 if (mTransition.mCut != mCurrentCutIndex) {
                     mCurrentCutIndex = mTransition.mCut;
-                    mUnk19C = 0.0f;
+                    mLastFrame = 0.0f;
                 }
                 mFrame = mTransition.mFrame;
             }

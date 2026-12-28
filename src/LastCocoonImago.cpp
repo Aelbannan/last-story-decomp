@@ -1040,8 +1040,8 @@ void LastCocoonImago::fn_8045DF34() {
             if (enable != 0) {
                 if (GameUI::instance_ != 0) {
                     GameUI::Unk764 help(6, 0x11);
-                    help.mUnk18 = 1;
-                    GameUI::instance_->mUnk764 = help;
+                    help.mReactionIndex = 1;
+                    GameUI::instance_->mButtonRHelp = help;
                 }
                 if (Config::instance_->mUnk48C.Press(0) != 0) {
                     player->SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlThrustForCocoon(player, this, 0x5BC));

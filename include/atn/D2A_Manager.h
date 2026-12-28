@@ -13,6 +13,7 @@ namespace atn {
 
 // Owner of the window textures and of the common 2D layouts. sizeof 0x1B0 (allocation in 0x801F0D80),
 // constructor 0x801F0DF0, primary vtable 0x80782B10, instance pointer 0x8087F138.
+// The names of the members without another source are descriptive.
 class D2A_Manager : public Task {
 public:
     // Element of TextTable (0x801F36C8). The name is descriptive.
@@ -72,8 +73,8 @@ public:
     Texture mWindowTextures[3][2];  // +0x048: wd_01_02.texture, wd_01_01.texture and two that are not set
     TextTable mTexts;                         // +0x168
     D2A_Task* mLayouts[10];                   // +0x180: names at 0x8073CE68, paused until used
-    Task* mUnk1A8;                            // +0x1A8: the D2A_Task that is drawn, else 0
-    Task* mUnk1AC;                            // +0x1AC: the D2A_TaskInstanceBase that is drawn, else 0
+    Task* mDrawTask;                          // +0x1A8: the D2A_Task that is drawn, else 0
+    Task* mDrawInstance;                      // +0x1AC: the D2A_TaskInstanceBase that is drawn, else 0
 };
 
 // 0x801FFA04: reads a layout file into the object.

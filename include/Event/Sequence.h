@@ -46,40 +46,40 @@ class Cut : public Node {
 public:
     Cut(Sequence* sequence, int id);  // 0x8053AFBC
     int GetNextCutId() const;              // 0x8053B02C, name descriptive: number of the next cut, -1 if there is none
-    Label* fn_8053B034(int id);            // adds a label, -1 takes the next free number
-    Section* fn_8053B82C(int type);        // adds a section
-    const char* fn_8053C128(int type) const;  // name of a kind of skipping
+    Label* AddLabel(int id);               // adds a label, -1 takes the next free number
+    Section* AddSection(int type);         // 0x8053B82C, name descriptive: adds a section
+    const char* GetSkipTypeName(int type) const;  // 0x8053C128, name descriptive: name of a kind of skipping
 
     // Turns off parts of the automatic light (0x8048F9B0). The name is descriptive.
     struct AutoLightFixOff {
         AutoLightFixOff(unsigned char a, unsigned char b, unsigned char c, unsigned char d)
-            : mUnk00(a), mUnk01(b), mUnk02(c), mUnk03(d) {}
+            : mSun(a), mPoint(b), mSpot(c), mAmbient(d) {}
 
-        unsigned char mUnk00;  // +0x00: the first three belong to the first light
-        unsigned char mUnk01;  // +0x01
-        unsigned char mUnk02;  // +0x02
-        unsigned char mUnk03;  // +0x03: ambient light
+        unsigned char mSun;      // +0x00, "light.sun": the first three belong to the first light
+        unsigned char mPoint;    // +0x01, "light.point"
+        unsigned char mSpot;     // +0x02, "light.spot"
+        unsigned char mAmbient;  // +0x03, "light.ambient": ambient light
     };
-    const AutoLightFixOff& fn_8048FC30() const { return mAutoLightFixOff; }  // 0x8048FC30
+    const AutoLightFixOff& GetAutoLightFixOff() const { return mAutoLightFixOff; }  // 0x8048FC30, name descriptive
 
     Sequence* mSequence;     // +0x08
-    int mUnk0C;              // +0x0C
-    int mUnk10;              // +0x10: 0 to 3, what a skip does (0x8047FCC0)
-    int mUnk14;              // +0x14: hides the black mask (0x804814F8)
-    int mUnk18;              // +0x18
-    int mUnk1C;              // +0x1C
-    int mUnk20;              // +0x20
-    int mUnk24;              // +0x24
-    int mUnk28;              // +0x28
-    int mUnk2C;              // +0x2C: length in frames
+    int mId;                 // +0x0C, "id"
+    int mSkip;               // +0x10, "skip": 0 to 3, what a skip does (0x8047FCC0)
+    int mCinematic;          // +0x14, "cinematic": hides the black mask (0x804814F8)
+    int mInEffect;           // +0x18, "in_effect"
+    int mInDuration;         // +0x1C, "in_duration"
+    int mOutEffect;          // +0x20, "out_effect"
+    int mOutDuration;        // +0x24, "out_duration"
+    int mNextCut;            // +0x28, "next_cut"
+    int mLength;             // +0x2C, "length": length in frames
     std::vector<boost::shared_ptr<Label> > mLabels;      // +0x30
     std::vector<boost::shared_ptr<Section> > mSections;  // +0x3C
     AutoLightFixOff mAutoLightFixOff;                    // +0x48: from the actions 0x10, 0x2F, 0x11, 0x12
 
-    int GetUnk2C() const { return mUnk2C; }
+    int GetLength() const { return mLength; }
     // Inlined twice in 0x8022354C, the name is descriptive.
-    const char* GetSkipName() const { return fn_8053C128(mUnk10); }
-    int fn_80221E00() const { return mUnk0C; }  // weak at 0x80221E00
+    const char* GetSkipName() const { return GetSkipTypeName(mSkip); }
+    int GetId() const { return mId; }  // weak at 0x80221E00, name descriptive
     int GetLabelCount() const { return mLabels.size(); }
     Label* GetLabel(int index) const { return HasLabel(index) ? mLabels[index].get() : 0; }
     bool HasLabel(int index) const { return index >= 0 && index < (int)mLabels.size(); }
@@ -94,8 +94,8 @@ public:
     Label(Cut* cut, int id);  // 0x8053C6A8
 
     Cut* mCut;   // +0x08
-    int mUnk0C;  // +0x0C
-    int mUnk10;  // +0x10
+    int mId;     // +0x0C, "id"
+    int mFrame;  // +0x10, "frame"
 };
 
 // The resources of one kind in a sequence, sizeof 0x10. The class name is in LastWorld_tools.rso.
@@ -144,7 +144,7 @@ private:
 template <typename T>
 T* DataManager<T>::Find(int id) {
     for (int i = 0; i < (int)mData.size(); i++) {
-        if (id == mData[i].GetUnk14()) {
+        if (id == mData[i].GetId()) {
             return &mData[i];
         }
     }
@@ -154,7 +154,7 @@ T* DataManager<T>::Find(int id) {
 template <typename T>
 const T* DataManager<T>::Find(int id) const {
     for (int i = 0; i < (int)mData.size(); i++) {
-        if (id == mData[i].GetUnk14()) {
+        if (id == mData[i].GetId()) {
             return &mData[i];
         }
     }
@@ -179,7 +179,8 @@ void DataManager<T>::SetSequence(Sequence* sequence) {
     mSequence = sequence;
 }
 
-// The members follow the constructor 0x8053D0F8 and the destructor; sizeof 0x2C8.
+// The members follow the constructor 0x8053D0F8 and the destructor; sizeof 0x2C8. In the member comments of this file a
+// quoted word is one of the parameter tables or of the debug texts; the other names are descriptive.
 class Sequence : public atn::Task, public Node {
 public:
     // Curve through points: cubic Bezier segments that share their end points, so 3 * n + 1 points. The class name is
@@ -320,7 +321,7 @@ public:
             mMessage = 0;
             mStart = mLength = mY = 0.0f;
             mX = 0.5f;
-            mUnk14 = 0;
+            mLayout = 0;
             mAlign = 0;
             mColor = 0xFFFFFFFF;
             mFlags = 0;
@@ -331,7 +332,7 @@ public:
         float mLength;          // +0x08
         float mX;               // +0x0C: part of the screen
         float mY;               // +0x10
-        int mUnk14;             // +0x14: if it and mAlign are 0, the text depends on SetConfig +0x78
+        int mLayout;            // +0x14, "layout": if it and mAlign are 0, the text depends on SetConfig +0x78
         int mAlign;             // +0x18: 0 centre, 1 left, 2 right
         unsigned int mColor;    // +0x1C
         unsigned int mFlags;    // +0x20: 1 outline, 2 shadow, 0x01000000 stays, 0x02000000 does not fade in
@@ -386,18 +387,18 @@ public:
 
     static Sequence* SetTask(atn::Task* parent);  // 0x8053E870
 
-    // Names with an address are unknown.
+    // Names with fn_ are unknown.
     void SetState(int state);               // 0x8053E8CC
-    void fn_8053E8D4();                     // 0x8053E8D4: prepares the game for the start of the event
-    void fn_8053ED50();                     // 0x8053ED50: takes that back
-    void fn_8053EF74();                     // 0x8053EF74: lets the actors and the other characters go on
-    void fn_8053F1B8();                     // 0x8053F1B8: updates the state
-    void fn_8053F6F0();                     // 0x8053F6F0: begins to load the resources
-    void fn_8053F81C();                     // 0x8053F81C: requests them
+    void StartEvent();  // 0x8053E8D4, name descriptive: prepares the game for the start of the event
+    void EndEvent();                        // 0x8053ED50, name descriptive: takes that back
+    void RestoreActors();  // 0x8053EF74, name descriptive: lets the actors and the other characters go on
+    void UpdateState();                     // 0x8053F1B8, name descriptive: updates the state
+    void Prepare();                         // 0x8053F6F0, name descriptive: begins to load the resources
+    void LoadResources();                   // 0x8053F81C, name descriptive: requests them
     int IsPrepareComplete();                // 0x80540120: are all of them ready
-    void fn_80540668(int keepActors);       // 0x80540668: releases them in the next Draw
-    void fn_805406A4();                     // 0x805406A4: keeps the actors
-    void fn_805406C0(int deleteTasks);      // 0x805406C0: releases the resources
+    void RequestRelease(int keepActors);    // 0x80540668, name descriptive: releases them in the next Draw
+    void RequestActorRelease();             // 0x805406A4, name descriptive: keeps the actors
+    void ReleaseResources(int deleteTasks);  // 0x805406C0, name descriptive: releases the resources
     Cut* AddCut();                          // 0x80540A0C
     void ReserveData(DataKind kind, int count);  // removed by the linker: asks for the memory of the resources
     int GetCutIndex(const Cut* cut) const;  // 0x8054119C: -1 if it is not in the list
@@ -405,26 +406,28 @@ public:
     void SkipCurrentCut() {
         Cut* cut = GetCurrentCut();
         if (cut != 0) {
-            fn_80541538(GetCutIndex(cut), cut->mUnk2C);
+            fn_80541538(GetCutIndex(cut), cut->mLength);
         }
     }
     Cut* fn_805411E0() const;               // 0x805411E0: the current cut
     Cut* GetCurrentCut();                   // 0x80541214: the same again
     void SetCurrentCutIndex(int cut);       // 0x80541248
     Label* FindLabel(int id) const;         // 0x805412AC
-    void fn_80541370(int id);               // 0x80541370: jumps to a label, or to a cut with bit 15
+    void Jump(int id);                      // 0x80541370, name descriptive: jumps to a label, or to a cut with bit 15
     void JumpToLabel(const Label* label);    // inlined in 0x80541370, the name is descriptive
-    void fn_80541524(int cut, int frame);   // 0x80541524
+    void JumpToCut(int cut, int frame);     // 0x80541524, name descriptive
     void fn_80541538(int cut, int frame);   // 0x80541538
     void SetText(int index, const GameMessage* message, int arg2, int align, unsigned int color, unsigned int flags,
                  float start, float length, float x, float y);  // 0x8054154C
     void DrawText(const wchar_t* text, float x, float y, float alpha, int arg4, int align, unsigned int color,
                   unsigned int flags);                      // 0x8054158C
     atn::Vector3 ToWorldPosition(const atn::Vector3& position) const;  // 0x80541BDC, name descriptive: position in the world
-    atn::Vector3 fn_80541C98(const atn::Vector3& direction) const;  // 0x80541C98: direction in the world
-    float fn_80541CF4(float angle) const;   // 0x80541CF4: angle in the world
-    int fn_80541D00(int kind, int id);      // 0x80541D00: has it an actor of a character; 1 npc, 2 enemy, 3 friend
-    void fn_80541F1C();                     // 0x80541F1C: marks the actors without a section
+    // 0x80541C98, name descriptive: direction in the world
+    atn::Vector3 ToWorldDirection(const atn::Vector3& direction) const;
+    float ToWorldAngle(float angle) const;  // 0x80541CF4, name descriptive: angle in the world
+    // 0x80541D00, name descriptive: has it an actor of a character; 1 npc, 2 enemy, 3 friend
+    int HasCharaActor(int kind, int id);
+    void MarkUnusedActors();                // 0x80541F1C, name descriptive: marks the actors without a section
     void AddCurve(int id, const BezierCurve& curve);  // 0x80542050
     BezierCurve* FindCurve(int id);                   // 0x80543064
     void SetContinueEffect(unsigned int index, int effectId, int group);  // 0x805430A4
@@ -435,21 +438,23 @@ public:
     void Play();                            // 0x8054F9E0: plays
     void Pause();                           // 0x8054FAD8: pauses
     void Stop(int keepActors);              // 0x8054FB14: stops
-    void fn_8054FBCC();                     // 0x8054FBCC: lets the kept actors go on
-    void fn_8054FBE4(int stopActions);      // 0x8054FBE4: makes the jump of mTransition
-    void fn_8054FFE4();                     // 0x8054FFE4: fades of the current cut
-    void fn_805501E0(Action* action);       // 0x805501E0: sets the action that stops the time, or null
-    void fn_80550258();                     // 0x80550258: runs the actions of the current frame
-    void fn_80550A7C();                     // 0x80550A7C: stops the actions of the current frame
-    void fn_80550CE4();                     // 0x80550CE4: skips to the end
+    void RestoreKeptActors();               // 0x8054FBCC, name descriptive: lets the kept actors go on
+    void ExecTransition(int stopActions);   // 0x8054FBE4, name descriptive: makes the jump of mTransition
+    void UpdateFade();                      // 0x8054FFE4, name descriptive: fades of the current cut
+    // 0x805501E0, name descriptive: sets the action that stops the time, or null
+    void SetWaitingAction(Action* action);
+    void UpdateActions();                   // 0x80550258, name descriptive: runs the actions of the current frame
+    void StopActions();                     // 0x80550A7C, name descriptive: stops the actions of the current frame
+    void SkipToEnd();                       // 0x80550CE4, name descriptive: skips to the end
     int RunWaitingAction();
     // Is the frame one of those between the last update and this one. Inlined in 0x80550258, the name is descriptive.
-    bool IsPassed(float frame) const { return frame >= mUnk19C - 0.00001f && frame < mFrame; }
+    bool IsPassed(float frame) const { return frame >= mLastFrame - 0.00001f && frame < mFrame; }
 
-    MapNo GetMapNo() const { return mUnk58; }
-    int GetState() const { return mUnk194; }  // inlined; the name is descriptive
-    int fn_8047E5D4() const { return mId; }  // 0x8047E5D4
-    bool fn_8047F400() const { return GetState() == 13 || GetState() == 14; }  // 0x8047F400: has it ended
+    MapNo GetMapNo() const { return mMapNo; }
+    int GetState() const { return mState; }  // inlined; the name is descriptive
+    int GetId() const { return mId; }  // 0x8047E5D4, name descriptive
+    // 0x8047F400, name descriptive: has it ended
+    bool IsFinished() const { return GetState() == 13 || GetState() == 14; }
 
     // Inlined in 0x80487C3C; the name is descriptive.
     bool IsState11Or12() const { return GetState() == 11 || GetState() == 12; }
@@ -463,34 +468,34 @@ public:
     }
     Cut* FindCut(int id) const {
         for (int i = 0; i < (int)mCuts.size(); i++) {
-            if (id == mCuts[i]->fn_80221E00()) {
+            if (id == mCuts[i]->GetId()) {
                 return mCuts[i].get();
             }
         }
         return 0;
     }
     // The next six are inlined at 0x8057683C and 0x80576BD0.
-    void SetUnk68(const char* text) { mMessageFile = text; }
-    void SetUnk98Bit22(int on) { mUnk98Bit22 = on != 0; }
-    void SetUnk98Bit23(int on) { mUnk98Bit23 = on != 0; }
-    void SetUnk98Bit24(int on) { mUnk98Bit24 = on != 0; }
-    void SetUnk98Bit27(int on) { mCustomFov = on != 0; }
-    void SetUnk98Bit28(int on) { mEmptyHands = on != 0; }
-    bool IsUnk98Bit20() const { return mUnk98Bit20 == 1; }
-    int GetUnk98Bit16() const { return mUnk98Bit16; }
+    void SetMessageFile(const char* text) { mMessageFile = text; }
+    void SetBackupLoc(int on) { mBackupLoc = on != 0; }
+    void SetCEvent(int on) { mCEvent = on != 0; }
+    void SetBgm(int on) { mBgm = on != 0; }
+    void SetCustomFov(int on) { mCustomFov = on != 0; }
+    void SetEmptyHands(int on) { mEmptyHands = on != 0; }
+    bool IsPlayWhenReady() const { return mPlayWhenReady == 1; }
+    int GetKeepActors() const { return mKeepActors; }
     int GetCutNum() const { return mCuts.size(); }
-    unsigned int fn_80575F10() const;                           // 0x80575F10: size of the file, 0 while it is loaded
-    const char* fn_80575F70();                                  // 0x80575F70: data of the file
-    void fn_80575FD0();                                         // 0x80575FD0: frees the file
-    // 0x80576034: reads the file with the name "event2/x.event"; direct also goes to Manager::fn_80480468.
+    unsigned int GetFileSize() const;  // 0x80575F10, name descriptive: size of the file, 0 while it is loaded
+    const char* GetFileData();                                  // 0x80575F70, name descriptive: data of the file
+    void FreeFile();                                            // 0x80575FD0, name descriptive: frees the file
+    // 0x80576034: reads the file with the name "event2/x.event"; direct also goes to Manager::RequestMap.
     void Import(const char* name, unsigned long direct);
     std::string GetXmlName(const char* name) const;             // removed by the linker
-    void fn_8057625C();                                         // 0x8057625C: sets AutoLightFixOff of all cuts
+    void SetAutoLightFixOff();  // 0x8057625C, name descriptive: sets AutoLightFixOff of all cuts
     void CreateFromBinary(const char* name, unsigned long direct);  // reads the file of the sequence
     bool fn_8057D8C4();                                        // makes the sequence from the loaded file
     // The texts of the state and the kind, names descriptive.
     const char* GetTypeName() const {
-        switch (mUnk50) {
+        switch (mType) {
         case 1:
             return "main";
         case 2:
@@ -501,7 +506,7 @@ public:
         return 0;
     }
     const char* GetStateName() const {
-        switch (mUnk194) {
+        switch (mState) {
         case 0:
             return "error";
         case 1:
@@ -535,46 +540,46 @@ public:
         }
         return 0;
     }
-    int fn_80116B98() const { return mUnk98Bit18; }  // weak at 0x80116B98
-    float GetUnk198() const { return mFrame; }
-    int GetUnk54() const { return mWaitMode; }
-    atn::Vector3 GetUnk9C() const { return mOrigin; }
-    atn::Vector3 GetUnkA8() const { return mPos; }
+    int IsCameraFree() const { return mIsCameraFree; }  // weak at 0x80116B98, name descriptive
+    float GetFrame() const { return mFrame; }
+    int GetWaitMode() const { return mWaitMode; }
+    atn::Vector3 GetOrigin() const { return mOrigin; }
+    atn::Vector3 GetPos() const { return mPos; }
     atn::SoundHandle* GetEnvSound(unsigned int index) { return index <= 3 ? &mEnvSounds[index] : 0; }
 
-    int mUnk50;                                  // +0x050
-    int mWaitMode;                               // +0x054: 0
-    MapNo mUnk58;                                // +0x058: 0
-    std::vector<int> mUnk5C;                     // +0x05C: pairs of numbers of town blocks (0x804805F0)
-    std::string mMessageFile;                    // +0x068
-    char mUnk74[0x20];                           // +0x074: a name, the constructor copies the string 0x8075E148
-    int mStartCut;                               // +0x094: 0
+    int mType;                                   // +0x050, "type"
+    int mWaitMode;                               // +0x054, "wait_mode": 0
+    MapNo mMapNo;                                // +0x058: 0
+    std::vector<int> mTownBlocks;                // +0x05C: pairs of numbers of town blocks (0x804805F0)
+    std::string mMessageFile;                    // +0x068, "messageFile"
+    char mSoundBank[0x20];                       // +0x074: a name, the constructor copies the string 0x8075E148
+    int mStartCut;                               // +0x094, "start_cut": 0
     union {
         struct {
-            unsigned int mUnk98Bit31 : 1;        // +0x098: the file is read at once into mFileBuffer
-            unsigned int mUnk98Bit30 : 1;        // the resources are requested
-            unsigned int mUnk98Bit29 : 1;        // 0x8054FAD8 has to be called (0x80487C3C)
-            unsigned int mEmptyHands : 1;        // starts as 1
-            unsigned int mCustomFov : 1;         // starts as 1
-            unsigned int mUnk98Bit26 : 1;        // the resources delete their tasks
-            unsigned int mUnk98Bit25 : 1;        // the resources are released in the next Draw
-            unsigned int mUnk98Bit24 : 1;
-            unsigned int mUnk98Bit23 : 1;        // the speaking actor is taken from mDialog
-            unsigned int mUnk98Bit22 : 1;
-            unsigned int mUnk98Bit21 : 1;        // the resources are requested as soon as the file is loaded
-            unsigned int mUnk98Bit20 : 1;        // plays as soon as it is ready
-            unsigned int mUnk98Bit19 : 1;        // mUnk29C is being loaded
-            unsigned int mUnk98Bit18 : 1;        // cleared while ActionCheck waits
-            unsigned int mUnk98Bit17 : 1;        // the sounds are prepared (0x8047EA34)
-            unsigned int mUnk98Bit16 : 1;        // the actors are kept at the end
-            unsigned int mUnk98Bit15 : 1;        // the kept actors are released in the next Draw
+            unsigned int mReadAtOnce : 1;             // +0x098: the file is read at once into mFileBuffer
+            unsigned int mIsLoaded : 1;               // the resources are requested
+            unsigned int mPauseRequested : 1;         // 0x8054FAD8 has to be called (0x80487C3C)
+            unsigned int mEmptyHands : 1;             // "emptyHands": starts as 1
+            unsigned int mCustomFov : 1;              // "customFov": starts as 1
+            unsigned int mDeleteTasks : 1;            // the resources delete their tasks
+            unsigned int mReleaseRequested : 1;       // the resources are released in the next Draw
+            unsigned int mBgm : 1;                    // "bgm"
+            unsigned int mCEvent : 1;                 // "c-event": the speaking actor is taken from mDialog
+            unsigned int mBackupLoc : 1;              // "backup_loc"
+            unsigned int mPrepareWhenLoaded : 1;      // the resources are requested as soon as the file is loaded
+            unsigned int mPlayWhenReady : 1;          // plays as soon as it is ready
+            unsigned int mIsPackLoading : 1;          // mPack is being loaded
+            unsigned int mIsCameraFree : 1;           // cleared while ActionCheck waits
+            unsigned int mSoundPrepared : 1;          // the sounds are prepared (0x8047EA34)
+            unsigned int mKeepActors : 1;             // the actors are kept at the end
+            unsigned int mActorReleaseRequested : 1;  // the kept actors are released in the next Draw
             unsigned int mUnk98Rest : 15;
         };
         unsigned int mUnk98;                     // +0x098: all of them
     };
-    atn::Vector3 mOrigin;                        // +0x09C: subtracted from positions of the event data
-    atn::Vector3 mPos;                           // +0x0A8: added after the rotation
-    float mOrientation;                          // +0x0B4: rotation about Y
+    atn::Vector3 mOrigin;                        // +0x09C, "origin_xyz": subtracted from positions of the event data
+    atn::Vector3 mPos;                           // +0x0A8, "pos_xyz": added after the rotation
+    float mOrientation;                          // +0x0B4, "angle_y": rotation about Y
     std::vector<boost::shared_ptr<Cut> > mCuts;  // +0x0B8
     DataManager<MotionData> mMotions;            // +0x0C4
     DataManager<AnimationData> mAnimations;        // +0x0D4
@@ -588,18 +593,18 @@ public:
     DataManager<Path> mPaths;                    // +0x154
     DataManager<Actor> mActors;                    // +0x164
     atn::SoundHandle mEnvSounds[4];              // +0x174
-    std::vector<Unk184> mUnk184;                 // +0x184
-    int mId;                                     // +0x190: number of the event
-    int mUnk194;                                 // +0x194
-    float mFrame;                                // +0x198: current frame
-    float mUnk19C;                               // +0x19C
+    std::vector<Unk184> mCurves;                 // +0x184
+    int mId;                                     // +0x190, "id": number of the event
+    int mState;                                  // +0x194, "state"
+    float mFrame;                                // +0x198, "Frame: cur": current frame
+    float mLastFrame;                            // +0x19C
     int mCurrentCutIndex;                        // +0x1A0
-    int mUnk1A4;                                 // +0x1A4: -1
+    int mLastCutIndex;                           // +0x1A4: -1
     int mUnk1A8;                                 // +0x1A8: 0
-    int mUnk1AC;                                 // +0x1AC
+    int mNotifyFlag;                             // +0x1AC
     Transition mTransition;                      // +0x1B0
-    Actor* mUnk1BC;                              // +0x1BC: 0, actor of the section whose actions run
-    Action* mUnk1C0;                             // +0x1C0: 0, action that stops the time (0x805501E0)
+    Actor* mCurrentActor;                        // +0x1BC: 0, actor of the section whose actions run
+    Action* mWaitingAction;                      // +0x1C0: 0, action that stops the time (0x805501E0)
     atn::LH_Binary mFile;                        // +0x1C4
     unsigned int mFileSize;                      // +0x1CC: 0
     char* mFileBuffer;                           // +0x1D0: 0
@@ -607,15 +612,15 @@ public:
     GameMessageWindow* mMessageWindow;           // +0x1EC
     Text mTexts[4];                              // +0x1F0
     Dialog* mDialog;                             // +0x280
-    int mUnk284;                                 // +0x284: free memory before the resources are loaded
-    int mMem;                                    // +0x288: memory of the resources
+    int mFreeMemory;                             // +0x284: free memory before the resources are loaded
+    int mMem;                                    // +0x288, "mem": memory of the resources
     int mUnk28C;                                 // +0x28C: 0
     int mUnk290;                                 // +0x290: 0
     atn::SimpleArray<ContinueEffectData> mContinueEffects;  // +0x294: 4
-    atn::MotionSetRefHolder mUnk29C;             // +0x29C: the file of all resources, /eventpacks
-    atn::static_string<32, char> mUnk2A0;        // +0x2A0: name of that file
-    atn::D2A_Task* mUnk2C0;                      // +0x2C0: ui_demo_end
-    int mUnk2C4;                                 // +0x2C4: frames of the fade after it
+    atn::MotionSetRefHolder mPack;               // +0x29C: the file of all resources, /eventpacks
+    atn::static_string<32, char> mPackName;      // +0x2A0: name of that file
+    atn::D2A_Task* mDemoEnd;                     // +0x2C0: ui_demo_end
+    int mDemoEndFrames;                          // +0x2C4: frames of the fade after it
 
     const DataManager<Actor>* fn_80224620() const { return &mActors; }  // weak at 0x80224620
     DataManager<Path>& GetPaths() { return mPaths; }           // inlined in 0x8055A4A0, descriptive
@@ -628,7 +633,7 @@ public:
 inline Actor* FindActor(Action* action) {
     Section* section = action->GetSection();
     Sequence* sequence = action->GetSequence();
-    return sequence->GetActors().Find(section->GetUnk10());
+    return sequence->GetActors().Find(section->GetId());
 }
 
 }  // namespace Event

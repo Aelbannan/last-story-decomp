@@ -105,7 +105,7 @@ static void CheckPrepared(GameVoice::Voice* voice, unsigned int id) {
 
 static bool IsTextNearer(float distance) {
     if (GameUI::instance_ != 0) {
-        GameTextMessageWindow* window = GameUI::instance_->mUnk2640;
+        GameTextMessageWindow* window = GameUI::instance_->mTextMessageWindow;
         if (window != 0 && window->mUnk50 != 0 && window->mUnk60 < distance) {
             return false;
         }
@@ -477,19 +477,19 @@ void GameVoice::fn_803EAA7C(CharaTask* chara, int voice, float arg2) {
         return;
     }
     GameUI::instance_->OpenMessage(message, 0, arg2);
-    GameUI::instance_->mUnk2658 = chara;
+    GameUI::instance_->mSpeaker = chara;
 }
 
 CharaTask* GameVoice::fn_803EAC20() {
     if (GameUI::instance_ != 0) {
-        return GameUI::instance_->mUnk2658;
+        return GameUI::instance_->mSpeaker;
     }
     return 0;
 }
 
 void GameVoice::fn_803EAC3C(CharaTask* chara) {
-    if (GameUI::instance_ != 0 && (GameUI::instance_->GetUnk2658() == chara || chara == 0)) {
-        GameUI::instance_->SetUnk2658(0);
+    if (GameUI::instance_ != 0 && (GameUI::instance_->GetSpeaker() == chara || chara == 0)) {
+        GameUI::instance_->SetSpeaker(0);
     }
     for (Command* command = mCommands.begin(); command != mCommands.end();) {
         if (command->mChara == chara) {

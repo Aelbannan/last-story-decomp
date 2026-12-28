@@ -21,7 +21,7 @@ class DataManager;
 class CommonData {
 public:
     // Inlined in every function that adds a resource (0x80576F74).
-    CommonData(Sequence* owner, const char* name, int id) : mOwner(owner), mName(name), mUnk14(id) {}
+    CommonData(Sequence* owner, const char* name, int id) : mOwner(owner), mName(name), mId(id) {}
 
     virtual void load() = 0;
     virtual void release() = 0;
@@ -30,11 +30,11 @@ public:
     Sequence* GetOwner() { return mOwner; }  // weak at 0x8000EB84, the name is descriptive
     const String& GetName() const { return mName; }
     void SetName(const String& name) { mName = name; }  // inlined at 0x80577578
-    int GetUnk14() const { return mUnk14; }
+    int GetId() const { return mId; }
 
     Sequence* mOwner;  // +0x04
     String mName;      // +0x08
-    int mUnk14;  // +0x14: number that event actions look this up by (0x8055A404 for Actor)
+    int mId;  // +0x14: number that event actions look this up by (0x8055A404 for Actor)
 };
 
 }  // namespace Event

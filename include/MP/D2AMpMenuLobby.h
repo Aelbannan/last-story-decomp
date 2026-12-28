@@ -18,6 +18,7 @@ namespace MP {
 
 // Online lobby: the six players, their characters and the choice of the map, sizeof 0xF98. The class name is from RTTI.
 // Member names are descriptive; method names are descriptive or keep their address.
+// The names of the members without another source are descriptive.
 class D2AMpMenuLobby : public atn::Task {
 public:
     static D2AMpMenuLobby* GetInstance() { return lbl_8087F5C4; }  // 0x804D5FC4, weak
@@ -55,7 +56,7 @@ public:
     void fn_804C28A0(int count);
     void fn_804C2994(int map);
     int fn_804C2C14();
-    void SkipExecute() { mUnkD98 = 1; }  // inlined in 0x804C3B78, the name is descriptive
+    void SkipExecute() { mSkipExecute = 1; }  // inlined in 0x804C3B78, the name is descriptive
     void fn_804C2D5C(const PlayerInfo* player, const wchar_t* text, int time, int type);
     void fn_804C2F98();
     int fn_804C2F9C();
@@ -143,7 +144,7 @@ private:
     int mPrevState;                                   // +0xD8C
     int mNextState;                                   // +0xD90
     int mUnkD94;                                      // +0xD94
-    int mUnkD98;                                      // +0xD98, skips one LoopExecute
+    int mSkipExecute;                                 // +0xD98, skips one LoopExecute
     int mUnkD9C;                                      // +0xD9C
     int mUnkDA0;                                      // +0xDA0
     int mMapDecided;                                  // +0xDA4

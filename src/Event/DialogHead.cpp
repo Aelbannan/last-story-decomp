@@ -48,7 +48,7 @@ DialogHead::DialogHead(atn::Task* parent, const CharaTask* chara)
 }
 
 // 0x802254B0
-void DialogHead::fn_802254B0(float top, float bottom) {
+void DialogHead::SetFadeCamera(float top, float bottom) {
     atn::Camera camera(atn::Camera::CAM_TYPE_0, atn::Camera::CAM_PROJECTION_1);
     camera.SetUpVector(0.0f, 1.0f, 0.0f);
     camera.SetPosition(0.0f, (bottom + top) * 0.5f, -100.0f);
@@ -110,7 +110,7 @@ bool DialogHead::Query() {
         mHeadNodeNo = mModel.GetNodeNoByName("head", 0);
         mHeadPosition = atn::GetTranslation(*mModel.GetNodeMatrix(mHeadNodeNo));
         mCameraOffset.y = MIN(1.6f, -(mHeadPosition.y - 15.771023f) * 0.3f);
-        fn_80225C80(0);
+        SetSide(0);
         mBlinkTime = rand() % 90;
         mFaceControl.mUnk7C = 0.5f;
         return true;
@@ -119,7 +119,7 @@ bool DialogHead::Query() {
 }
 
 // 0x80225C80
-void DialogHead::fn_80225C80(int isRight) {
+void DialogHead::SetSide(int isRight) {
     const Config::DialogConfig& config = Config::instance_->mDialog;
     int playerType = db::GetPlayerTypeFromCharaId(mChara->mCharaId);
     SetSettings(isRight ? config.mRight : config.mLeft);
@@ -166,7 +166,7 @@ void DialogHead::LoopExecute() {
     mFadeRate = MAX(mFadeRate, 0.01f);
     float height = 50.0f * mFadeRate;
     float bottom = GetSettings().mPos.y;
-    fn_802254B0(bottom + height, bottom);
+    SetFadeCamera(bottom + height, bottom);
     mFadeRate += 1.0f / sFadeFrame;
     int kind = mFadeRate >= 0.9f ? 1 : 4;
     mModel.fn_80094BD8(kind);
@@ -209,7 +209,7 @@ void DialogHead::VFunc04(atn::RenderManager* pParam) {
 }
 
 // 0x80226B28
-void DialogHead::fn_80226B28(int a, int b) {
+void DialogHead::SetScene(int a, int b) {
     mModel.mScene = &Config::instance_->mDialog.mScenes[a][b];
 }
 
@@ -261,7 +261,7 @@ static int GetFaceMotionNo(int expression, int number) {
 }
 
 // 0x80227434
-void DialogHead::fn_80227434(int expression, int number, int isRight) {
+void DialogHead::SetFace(int expression, int number, int isRight) {
     float frame = Config::instance_->mDialog.mUseWaitMotion ? 0.0f : 1.0f;
     if (mFaces[expression][number][isRight]) {
         mFaceControl.SetMotionParts(mFaces[expression][number][isRight]->GetMotionParts(), true, true, 1.0f, frame);
@@ -276,11 +276,11 @@ void DialogHead::fn_80227434(int expression, int number, int isRight) {
         }
         mFaceControl.SetMotion(motionNo, true, true, true, 1.0f, frame);
     }
-    fn_80225C80(isRight);
+    SetSide(isRight);
 }
 
 // 0x80227A94
-bool DialogHead::fn_80227A94(char* path, int expression, int number, int isRight) const {
+bool DialogHead::GetFacePath(char* path, int expression, int number, int isRight) const {
     std::string chara = "";
     if (mChara != 0 && mChara->GetModel()->GetChunk() != 0) {
         chara = atn::FileGetLeaf(mChara->GetModel()->GetName()).substr(0, 5);
@@ -306,14 +306,14 @@ bool DialogHead::fn_80227A94(char* path, int expression, int number, int isRight
 }
 
 // 0x80227D2C
-void DialogHead::fn_80227D2C(int expression, int number) {
+void DialogHead::LoadFace(int expression, int number) {
     if (!mFaces[expression][number][0] && !mFaces[expression][number][1]) {
         char path[256];
-        if (fn_80227A94(path, expression, number, 0)) {
+        if (GetFacePath(path, expression, number, 0)) {
             mFaces[expression][number][0].reset(new (MEMORY_TAG_4, "", "", 0) CharaFaceData);
             mFaces[expression][number][0]->LoadRequest(path);
         }
-        if (fn_80227A94(path, expression, number, 1)) {
+        if (GetFacePath(path, expression, number, 1)) {
             mFaces[expression][number][1].reset(new (MEMORY_TAG_4, "", "", 0) CharaFaceData);
             mFaces[expression][number][1]->LoadRequest(path);
         }
@@ -321,7 +321,7 @@ void DialogHead::fn_80227D2C(int expression, int number) {
 }
 
 // 0x80227F78
-void DialogHead::fn_80227F78(const atn::LipSyncData* data) {
+void DialogHead::SetLipSync(const atn::LipSyncData* data) {
     if (Config::instance_->mDialog.mUseLipSync) {
         mLipSyncControl.SetData(data);
     }

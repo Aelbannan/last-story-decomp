@@ -35,14 +35,15 @@ class XSCAObject;
 
 // sizeof 0x1380. Creator 0x8052A88C, constructor 0x8052A8F0, destructor 0x8052B014, vtable 0x80793830.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+// The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
 class NewCampTask : public atn::Task {
 public:
     // sizeof 0x14, constructor 0x8052ACAC. The name is from LastWorld_tools.rso; that it is this type is an inference.
     struct OpenOption {
-        OpenOption() : mUnk00(0), mUnk04(-1), mUnk08(-1), mUnk0C(-1), mUnk10(-1) {}  // 0x8052ACAC
+        OpenOption() : mPage(0), mPlaceId(-1), mUnk08(-1), mUnk0C(-1), mUnk10(-1) {}  // 0x8052ACAC
 
-        int mUnk00;  // +0x00, page to open, starts as 0
-        int mUnk04;  // +0x04, starts as -1
+        int mPage;   // +0x00, page to open, starts as 0
+        int mPlaceId;  // +0x04, starts as -1
         int mUnk08;  // +0x08, starts as -1
         int mUnk0C;  // +0x0C, starts as -1
         int mUnk10;  // +0x10, starts as -1
@@ -92,11 +93,11 @@ public:
     void fn_8052D46C();  // moves the camera
     void ChangePage(int page);  // 0x8052DEF0, name descriptive: changes the current page
     void fn_80530178();  // back to the first page
-    void fn_80530330(atn::Vector3 a, atn::Vector3 b);  // sets mUnk12D4 and mUnk12E0 at once
+    void fn_80530330(atn::Vector3 a, atn::Vector3 b);  // sets mNextCameraPosOfs and mNextCameraTargetOfs at once
     const Member& fn_80530388(int playerType) const;
-    void fn_805303D4();  // reads mUnk1334
-    void fn_805305D4();  // reads mUnk1344
-    void fn_80530CD4(int frame);  // starts the fade mUnk64
+    void fn_805303D4();  // reads mCampConfigFile
+    void fn_805305D4();  // reads mCampFontConfFile
+    void fn_80530CD4(int frame);  // starts the fade mFadeColor
     void fn_80530D34(int frame);  // the other way
     void fn_80530D8C(int no, atn::ModelBase* model);
     void fn_80530DB8();  // sets the texts and the layouts of all pages again
@@ -104,74 +105,74 @@ public:
     static NewCampTask* SetTask(atn::Task* parent);  // 0x8052A88C
 
     // Inlined in 0x8051D868; the names are descriptive.
-    void SetUnk12D4(atn::Vector3 value) { mUnk12D4 = value; }
-    void SetUnk12E0(atn::Vector3 value) { mUnk12E0 = value; }
-    bool fn_8052DED8() const { return mUnk11F8 != 1; }  // 0x8052DED8
-    Unk468 fn_805134F8() { return mUnk468; }            // 0x805134F8, weak
+    void SetNextCameraPosOfs(atn::Vector3 value) { mNextCameraPosOfs = value; }
+    void SetNextCameraTargetOfs(atn::Vector3 value) { mNextCameraTargetOfs = value; }
+    bool fn_8052DED8() const { return mIsCameraMove != 1; }  // 0x8052DED8
+    Unk468 fn_805134F8() { return mMenuSettings; }            // 0x805134F8, weak
     // Weak functions, the names are descriptive.
-    int GetMemberNum() const { return mUnk1224.size(); }           // 0x801DA2F0
-    Member& GetMember(int index) { return mUnk1224[index]; }       // 0x801DA2F8
+    int GetMemberNum() const { return mMembers.size(); }           // 0x801DA2F0
+    Member& GetMember(int index) { return mMembers[index]; }       // 0x801DA2F8
 
-    OpenOption mUnk48;                // +0x48, constructed at 0x8052A920
-    int mUnk5C;                       // +0x5C, 0x8052A928
-    int mUnk60;                       // +0x60, 0x8052A934
-    atn::FadeColor* mUnk64;           // +0x64, 0x8052AC78
-    int mUnk68;                       // +0x68, 1 after fn_80530CD4, 0 after fn_80530D34
-    atn::Camera mUnk6C;               // +0x6C
-    atn::Camera mUnk260;              // +0x260, the one of the first position
-    atn::XSCAObject* mUnk454;           // +0x454, camera animation that runs
-    float mUnk458;                    // +0x458, its frame
-    float mUnk45C;                    // +0x45C, frames per update, negative to play it backwards
-    MapTask* mUnk460;                 // +0x460, 0x8052AB94
-    const OpenOption& GetOption() const { return mUnk48; }  // inlined in 0x8051EC54, the name is descriptive
-    int GetUnk11F8() const { return mUnk11F8; }  // inlined in 0x80526D98
-    int GetPage() const { return mUnk464; }  // inlined in 0x80516E0C, the name is descriptive
-    int mUnk464;                      // +0x464, number of the current page
-    Unk468 mUnk468;                   // +0x468, constructed at 0x8052A96C, settings of the menu
-    Unk468 mUnkB1C;                   // +0xB1C, constructed at 0x8052A974, settings from before the menu
-    NewCampPartsTop* mUnk11D0;        // +0x11D0, 0x8052ABB4
-    NewCampPartsStatus* mUnk11D4;     // +0x11D4, 0x8052ABC8
-    NewCampPartsMapSelect* mUnk11D8;  // +0x11D8, 0x8052ABDC
-    NewCampPartsItem* mUnk11DC;       // +0x11DC, 0x8052ABF0
-    NewCampPartsOption* mUnk11E0;     // +0x11E0, 0x8052AC04
-    CosEditProtector* mUnk11E4;       // +0x11E4, 0x8052AC18
-    NewCampPartsHint* mUnk11E8;       // +0x11E8, 0x8052AC40
-    NewCampPartsGmk* mUnk11EC;        // +0x11EC, 0x8052AC2C
-    NewCampPartsBase* mUnk11F0;       // +0x11F0, current page (0x8050FD24)
-    NewCampPartsBase* mUnk11F4;       // +0x11F4, page before it
-    int mUnk11F8;                     // +0x11F8, 1 while the camera moves
-    atn::Vector3 mUnk11FC;            // +0x11FC, position of the camera
-    atn::Vector3 mUnk1208;            // +0x1208, target of the camera
+    OpenOption mOption;               // +0x48, constructed at 0x8052A920: the OpenOption of the menu
+    int mIsOpen;                      // +0x5C, 0x8052A928: the menu is open
+    int mQueryStep;                   // +0x60, 0x8052A934: step of Query
+    atn::FadeColor* mFadeColor;       // +0x64, 0x8052AC78: atn::FadeColor of the menu
+    int mIsFadeOut;                   // +0x68, 1 after fn_80530CD4, 0 after fn_80530D34
+    atn::Camera mCamera;              // +0x6C, camera of the menu
+    atn::Camera mFirstCamera;         // +0x260, the one of the first position
+    atn::XSCAObject* mCameraAnime;      // +0x454, camera animation that runs
+    float mCameraFrame;               // +0x458, its frame
+    float mCameraStep;                // +0x45C, frames per update, negative to play it backwards
+    MapTask* mMap;                    // +0x460, 0x8052AB94: map of the menu
+    const OpenOption& GetOption() const { return mOption; }  // inlined in 0x8051EC54, the name is descriptive
+    int IsCameraMove() const { return mIsCameraMove; }  // inlined in 0x80526D98
+    int GetPage() const { return mPage; }  // inlined in 0x80516E0C, the name is descriptive
+    int mPage;                        // +0x464, number of the current page
+    Unk468 mMenuSettings;             // +0x468, constructed at 0x8052A96C, settings of the menu
+    Unk468 mGameSettings;             // +0xB1C, constructed at 0x8052A974, settings from before the menu
+    NewCampPartsTop* mPartsTop;       // +0x11D0, 0x8052ABB4: class NewCampPartsTop (RTTI)
+    NewCampPartsStatus* mPartsStatus;  // +0x11D4, 0x8052ABC8: class NewCampPartsStatus (RTTI)
+    NewCampPartsMapSelect* mPartsMapSelect;  // +0x11D8, 0x8052ABDC: class NewCampPartsMapSelect (RTTI)
+    NewCampPartsItem* mPartsItem;     // +0x11DC, 0x8052ABF0: class NewCampPartsItem (RTTI)
+    NewCampPartsOption* mPartsOption;  // +0x11E0, 0x8052AC04: class NewCampPartsOption (RTTI)
+    CosEditProtector* mCosEditProtector;  // +0x11E4, 0x8052AC18: class CosEditProtector (RTTI)
+    NewCampPartsHint* mPartsHint;     // +0x11E8, 0x8052AC40: class NewCampPartsHint (RTTI)
+    NewCampPartsGmk* mPartsGmk;       // +0x11EC, 0x8052AC2C: class NewCampPartsGmk (RTTI)
+    NewCampPartsBase* mCurrentParts;  // +0x11F0, current page (0x8050FD24)
+    NewCampPartsBase* mLastParts;     // +0x11F4, page before it
+    int mIsCameraMove;                // +0x11F8, 1 while the camera moves
+    atn::Vector3 mCameraPos;          // +0x11FC, position of the camera
+    atn::Vector3 mCameraTarget;       // +0x1208, target of the camera
     float mCamAng;                    // +0x1214, debug label "CamAng"
-    atn::MindowsScopePtr mUnk1218;    // +0x1218, constructed at 0x8052A9BC
+    atn::MindowsScopePtr mMindowsFolder;  // +0x1218, constructed at 0x8052A9BC: folder of the debug menu
     int mFreeCamera;                  // +0x121C, debug label "FreeCamera"
     int mDispLocId;                   // +0x1220, debug label "DispLocId"
-    MemberList mUnk1224;              // +0x1224, the party
-    MemberList mUnk1268;              // +0x1268, only the members that have a task
-    int mUnk12AC;                     // +0x12AC, 1: the camera follows mUnk12B0
-    Event::Sequence::BezierCurve mUnk12B0;             // +0x12B0
-    float mUnk12D0;                   // +0x12D0, position on mUnk12B0
-    atn::Vector3 mUnk12D4;            // +0x12D4, 0x80530248
-    atn::Vector3 mUnk12E0;            // +0x12E0, 0x8053025C
-    atn::Vector3 mUnk12EC;            // +0x12EC, 0x80530228
-    atn::Vector3 mUnk12F8;            // +0x12F8, 0x80530238
+    MemberList mMembers;              // +0x1224, the party
+    MemberList mActiveMembers;        // +0x1268, only the members that have a task
+    int mIsCameraCurve;               // +0x12AC, 1: the camera follows mCameraCurve
+    Event::Sequence::BezierCurve mCameraCurve;         // +0x12B0, curve of the camera
+    float mCameraCurveRate;           // +0x12D0, position on mCameraCurve
+    atn::Vector3 mNextCameraPosOfs;   // +0x12D4, 0x80530248: mCameraPosOfs approaches it
+    atn::Vector3 mNextCameraTargetOfs;  // +0x12E0, 0x8053025C: mCameraTargetOfs approaches it
+    atn::Vector3 mCameraPosOfs;       // +0x12EC, 0x80530228: added to mCameraPos
+    atn::Vector3 mCameraTargetOfs;    // +0x12F8, 0x80530238: added to mCameraTarget
     int mUnk1304;                     // +0x1304, 0x8052AA24
-    int mUnk1308;                     // +0x1308, frames until the right stick is read again
+    int mStickWaitFrame;              // +0x1308, frames until the right stick is read again
     unsigned char mUnk130C[0x4];      // +0x130C, unknown
-    atn::RenderConfig::DamageEffect mUnk1310;  // +0x1310, from mUnk1334
-    atn::LH_Binary mUnk1334;          // +0x1334, database/camp/camp_config.csv
-    int mUnk133C;                     // +0x133C, 1 while the menu closes
-    atn::SoundHandle mUnk1340;        // +0x1340, sound of a page change
-    atn::LH_Binary mUnk1344;          // +0x1344, database/camp/camp_font_conf.csv
-    atn::MotionSetRefHolder mUnk134C;  // +0x134C, /preload/camp.pk
+    atn::RenderConfig::DamageEffect mDamageEff;  // +0x1310, from mCampConfigFile
+    atn::LH_Binary mCampConfigFile;   // +0x1334, database/camp/camp_config.csv
+    int mIsClosing;                   // +0x133C, 1 while the menu closes
+    atn::SoundHandle mPageSound;      // +0x1340, sound of a page change
+    atn::LH_Binary mCampFontConfFile;  // +0x1344, database/camp/camp_font_conf.csv
+    atn::MotionSetRefHolder mPreload;  // +0x134C, /preload/camp.pk
     int mUnlockMapAll;                // +0x1350, debug label "UnlockMapAll"
     int mBackType;                    // +0x1354, debug label "BackType"
-    int mUnk1358;                     // +0x1358, the last mBackType
+    int mLastBackType;                // +0x1358, the last mBackType
     int mInfoOnTime;                  // +0x135C, debug label "InfoOnTime"
     int mUnk1360;                     // +0x1360, the last SetConfig::GetUnk()
     int mMapLinkDebug;                // +0x1364, debug label "MapLinkDebug"
     float mCameraSpeed;               // +0x1368, debug label "CameraSpeed"
-    int mUnk136C;                     // +0x136C, 1 on a 4:3 screen
+    int mIsAspect43;                  // +0x136C, 1 on a 4:3 screen
     atn::Vector3 mCameraOfsAspect43;  // +0x1370, debug label "CameraOfs(Aspect4:3)"
     unsigned char mUnk137C[0x4];      // +0x137C, unknown
 };

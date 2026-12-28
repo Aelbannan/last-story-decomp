@@ -176,7 +176,7 @@ D2A_Manager* D2A_Manager::SetTask(Task* parent) {
     return instance_;
 }
 
-D2A_Manager::D2A_Manager(Task* parent) : Task(parent), mUnk1A8(0), mUnk1AC(0) {
+D2A_Manager::D2A_Manager(Task* parent) : Task(parent), mDrawTask(0), mDrawInstance(0) {
     mWindowTextures[0][0].LoadRequest("wd_01_02.texture");
     mWindowTextures[0][0].mUnk2D = 0;
     mWindowTextures[0][0].mUnk2E = 0;

@@ -51,44 +51,44 @@ NewCampPartsHint* NewCampPartsHint::SetTask(NewCampTask* parent) {
 
 NewCampPartsHint::NewCampPartsHint(NewCampTask* parent)
     : NewCampPartsBase(parent),
-      mUnkD4(STATE_CATEGORY),
+      mHintState(STATE_CATEGORY),
       mUnkD8(0),
       mUnkE0(0),
-      mUnkE8(0),
-      mUnkEC(0),
-      mUnkF0(0),
-      mUnk11C(0),
-      mUnk120(0),
-      mUnk124(0),
-      mUnk128(0),
-      mUnk140(1.0f),
+      mCategory(0),
+      mListCursor(0),
+      mListTop(0),
+      mItemListBase(0),
+      mTextNoItem(0),
+      mScrollBar(0),
+      mIsPopup(0),
+      mOpenRate(1.0f),
       mMoveOffset(292.0f, 0.0f, 0.0f),
       mOpenOffset(-150.0f, 0.0f, -100.0f) {
-    mUnk98 = "hint_board";
-    mUnk4C = PART_NUM;
-    if (mUnk4C > 0) {
-        mUnk50.reset(new (MEMORY_TAG_1, "", "", 0) LayoutPart[mUnk4C]);
-        fn_8050FB3C(mUnk4C, mUnk50.get(), sPartNames, 0, 0);
-        fn_8050FC8C(mUnk4C, mUnk50.get(), 1);
+    mFolderName = "hint_board";
+    mPartNum = PART_NUM;
+    if (mPartNum > 0) {
+        mParts.reset(new (MEMORY_TAG_1, "", "", 0) LayoutPart[mPartNum]);
+        fn_8050FB3C(mPartNum, mParts.get(), sPartNames, 0, 0);
+        fn_8050FC8C(mPartNum, mParts.get(), 1);
     }
-    mUnk11C = atn::D3Anime::SetTask(this, "/data/d2anime/item_list_base.d2a", 1);
-    mUnk11C->SetTaskPause(1);
-    mUnk120 = atn::D3Anime::SetTask(this, "/data/d2anime/shop_text_noitem.d2a", 1);
-    mUnk120->SetTaskPause(1);
+    mItemListBase = atn::D3Anime::SetTask(this, "/data/d2anime/item_list_base.d2a", 1);
+    mItemListBase->SetTaskPause(1);
+    mTextNoItem = atn::D3Anime::SetTask(this, "/data/d2anime/shop_text_noitem.d2a", 1);
+    mTextNoItem->SetTaskPause(1);
     for (int i = 0; i < ROW_NUM; i++) {
-        mUnkF4[i] = atn::D3AnimeInstance::SetTask(this, "/data/d2anime/hint_tutorial_list.d2a", 1);
-        mUnkF4[i]->SetTaskPause(1);
+        mTutorialList[i] = atn::D3AnimeInstance::SetTask(this, "/data/d2anime/hint_tutorial_list.d2a", 1);
+        mTutorialList[i]->SetTaskPause(1);
     }
-    mUnk124 = atn::D3AnimeInstance::SetTask(this, "scroll_bar.d2a", 1);
-    mUnk124->SetTaskPause(1);
-    mUnk5C.VFunc01("camera/ui/shop_camera.xsca");
+    mScrollBar = atn::D3AnimeInstance::SetTask(this, "scroll_bar.d2a", 1);
+    mScrollBar->SetTaskPause(1);
+    mXsca.VFunc01("camera/ui/shop_camera.xsca");
     mTutorial = atn::Color(55.0f / 255.0f, 136.0f / 255.0f, 1.0f, 1.0f);
     mTutorialShadow = atn::Color(0.0f, 0.0f, 0.0f, 1.0f);
     mTips = atn::Color(239.0f / 255.0f, 204.0f / 255.0f, 69.0f / 255.0f, 1.0f);
     mTipsShadow = atn::Color(0.0f, 0.0f, 0.0f, 1.0f);
     mOffsetPos = atn::Vector3(20.0f, -10.0f, -75.0f);
-    mUnk138 = 0;
-    mUnk13C = 0;
+    mTutorialTask = 0;
+    mTutorialWaitFrame = 0;
 }
 
 NewCampPartsHint::~NewCampPartsHint() {}
@@ -98,42 +98,42 @@ int NewCampPartsHint::VFunc17() {
 }
 
 void NewCampPartsHint::VFunc05(MapTask* map) {
-    fn_8050FD3C(map, mUnk50.get(), sPartNames, mUnk4C, sLocatorSetName);
+    fn_8050FD3C(map, mParts.get(), sPartNames, mPartNum, sLocatorSetName);
     mUnk58 = -1.0f;
-    mUnk11C->SetTaskPause(0);
-    mUnk120->SetTaskPause(0);
+    mItemListBase->SetTaskPause(0);
+    mTextNoItem->SetTaskPause(0);
     for (int i = 0; i < ROW_NUM; i++) {
-        mUnkF4[i]->SetTaskPause(0);
+        mTutorialList[i]->SetTaskPause(0);
     }
-    mUnk124->SetTaskPause(0);
-    mUnk80 = 0;
-    mUnk84 = 0;
-    mUnk88 = 0;
-    mUnk8C = 0;
-    mUnkE8 = 0;
+    mScrollBar->SetTaskPause(0);
+    mCursor = 0;
+    mItemNum = 0;
+    mTop = 0;
+    mRowNum = 0;
+    mCategory = 0;
     VFunc13(0);
 }
 
 void NewCampPartsHint::LoopExecute() {
     VFunc06();
     if (IsActivePage()) {
-        mUnk140 = atn::Lerp(mUnk140, 0.0f, 0.2f);
+        mOpenRate = atn::Lerp(mOpenRate, 0.0f, 0.2f);
     } else {
-        mUnk140 = atn::Lerp(mUnk140, 1.0f, 0.2f);
+        mOpenRate = atn::Lerp(mOpenRate, 1.0f, 0.2f);
     }
 }
 
 void NewCampPartsHint::Draw() {
     int isActive = 0;
-    if (IsActivePage() && mUnk48->GetUnk11F8() != 1) {
+    if (IsActivePage() && mCampTask->IsCameraMove() != 1) {
         isActive = 1;
     }
     VFunc13(isActive);
 
     atn::Vector3 offset = mMoveOffset * 0.0f;
-    offset += mOpenOffset * mUnk140;
-    for (int i = 0; i < mUnk4C; i++) {
-        LayoutPart* part = &mUnk50[i];
+    offset += mOpenOffset * mOpenRate;
+    for (int i = 0; i < mPartNum; i++) {
+        LayoutPart* part = &mParts[i];
         VFunc22(part, 0, 7, 0.0f);
         atn::Matrix3x4 matrix(part->GetInstance()->mMtx);
         atn::Vector3 position = matrix.GetTranslation() + offset;
@@ -146,14 +146,14 @@ void NewCampPartsHint::Draw() {
 
     char name[0x40];
     atn::D2ARect rect;
-    LayoutPart* cursor = &mUnk50[mUnkE8 + PART_CATEGORY];
+    LayoutPart* cursor = &mParts[mCategory + PART_CATEGORY];
     for (int i = 0; i < CATEGORY_NUM; i++) {
-        LayoutPart* part = &mUnk50[i + PART_CATEGORY];
+        LayoutPart* part = &mParts[i + PART_CATEGORY];
         if (part->mAnime->GetModel() != 0) {
-            if (mUnkE8 == i) {
+            if (mCategory == i) {
                 part->mAnime->GetModel()->SetTimer(11.0f);
                 if (isActive) {
-                    int isList = mUnkD4 != STATE_CATEGORY;
+                    int isList = mHintState != STATE_CATEGORY;
                     sprintf(name, "cursor_point");
                     rect = cursor->mAnime->GetModel()->GetRect(name);
                     fn_805118B8(cursor->mAnime->GetModel(), 0, cursor, &rect, isList);
@@ -164,71 +164,71 @@ void NewCampPartsHint::Draw() {
         }
     }
 
-    LayoutPart* list = &mUnk50[PART_LIST];
-    PlaceAnime(list, mUnk11C, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
-    PlaceAnime(list, mUnk120, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
-    PlaceAnime(list, mUnk124, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
-    if (mUnk11C->GetModel() != 0) {
+    LayoutPart* list = &mParts[PART_LIST];
+    PlaceAnime(list, mItemListBase, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
+    PlaceAnime(list, mTextNoItem, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
+    PlaceAnime(list, mScrollBar, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
+    if (mItemListBase->GetModel() != 0) {
         for (int i = 0; i < ROW_NUM; i++) {
-            if (mUnkF4[i]->GetModel() != 0) {
+            if (mTutorialList[i]->GetModel() != 0) {
                 sprintf(name, "item_list%d", i + 1);
-                rect = mUnk11C->GetModel()->GetRect(name);
-                mUnkF4[i]->GetModel()->SetVariableRect("base_point", rect);
-                PlaceAnime(list, mUnkF4[i], atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
+                rect = mItemListBase->GetModel()->GetRect(name);
+                mTutorialList[i]->GetModel()->SetVariableRect("base_point", rect);
+                PlaceAnime(list, mTutorialList[i], atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
                            "reference");
             }
         }
-        if (mUnkD4 == STATE_LIST || mUnkD4 == STATE_TUTORIAL) {
-            int isTutorial = mUnkD4 != STATE_LIST;
-            int row = mUnkEC - mUnkF0;
+        if (mHintState == STATE_LIST || mHintState == STATE_TUTORIAL) {
+            int isTutorial = mHintState != STATE_LIST;
+            int row = mListCursor - mListTop;
             sprintf(name, "item_cursor%d", row + 1);
-            rect = mUnk11C->GetModel()->GetRect(name);
-            SetPartCursor(mUnkF4[row]->GetModel(), 0, list, &rect, isTutorial);
+            rect = mItemListBase->GetModel()->GetRect(name);
+            SetPartCursor(mTutorialList[row]->GetModel(), 0, list, &rect, isTutorial);
         }
-        if (mUnk124->GetModel() != 0) {
+        if (mScrollBar->GetModel() != 0) {
             sprintf(name, "scroll_point");
-            rect = mUnk11C->GetModel()->GetRect(name);
-            mUnk124->GetModel()->SetVariableRect("basePos", rect);
-            mUnk124->GetModel()->SetVariableFloat("s_hightMax", 245.0f);
-            fn_804A4930(mUnk124->GetModel(), mUnkF0, mUnk12C.size(), ROW_NUM);
+            rect = mItemListBase->GetModel()->GetRect(name);
+            mScrollBar->GetModel()->SetVariableRect("basePos", rect);
+            mScrollBar->GetModel()->SetVariableFloat("s_hightMax", 245.0f);
+            fn_804A4930(mScrollBar->GetModel(), mListTop, mTutorials.size(), ROW_NUM);
         }
     }
 }
 
 // Lists the tutorials of the chosen category that the player knows.
 inline void NewCampPartsHint::MakeList() {
-    int category = sCategories[mUnkE8].mCategory;
-    mUnk12C.clear();
+    int category = sCategories[mCategory].mCategory;
+    mTutorials.clear();
     int num = fn_8021F094();
     for (int i = 0; i < num; i++) {
         const db::TutorialInfo* info = fn_8021F0D4(i);
         if (info != 0 && GameTask::instance_->GetGlobalFlag(info->mNo) > 0 && info->mCategory < 7 &&
             (category < 0 || info->mCategory == category)) {
-            mUnk12C.push_back(info);
+            mTutorials.push_back(info);
         }
     }
     fn_80516548();
 }
 
 void NewCampPartsHint::VFunc06() {
-    if (!mUnk96) {
+    if (!mNeedsSetup) {
         return;
     }
     int isLoaded = 1;
-    for (int i = 0; i < mUnk4C; i++) {
-        if (mUnk50[i].mAnime != 0 && mUnk50[i].mAnime->IsLoading()) {
+    for (int i = 0; i < mPartNum; i++) {
+        if (mParts[i].mAnime != 0 && mParts[i].mAnime->IsLoading()) {
             isLoaded = 0;
             break;
         }
     }
-    if (mUnk11C->IsLoading()) {
+    if (mItemListBase->IsLoading()) {
         isLoaded = 0;
     }
-    if (mUnk120->IsLoading()) {
+    if (mTextNoItem->IsLoading()) {
         isLoaded = 0;
     }
     for (int i = 0; i < ROW_NUM; i++) {
-        if (mUnkF4[i]->IsLoading()) {
+        if (mTutorialList[i]->IsLoading()) {
             isLoaded = 0;
         }
     }
@@ -236,17 +236,17 @@ void NewCampPartsHint::VFunc06() {
         return;
     }
 
-    for (int i = 0; i < mUnk4C; i++) {
-        StartLayoutAnime(mUnk50[i].mAnime, 1, 0.0f, 0, 0.0f);
+    for (int i = 0; i < mPartNum; i++) {
+        StartLayoutAnime(mParts[i].mAnime, 1, 0.0f, 0, 0.0f);
     }
-    StartLayoutAnime(mUnk11C, 1, 0.0f, 0, 1.0f);
-    StartLayoutAnime(mUnk120, 0, 0.0f, 0, 1.0f);
+    StartLayoutAnime(mItemListBase, 1, 0.0f, 0, 1.0f);
+    StartLayoutAnime(mTextNoItem, 0, 0.0f, 0, 1.0f);
     for (int i = 0; i < ROW_NUM; i++) {
-        StartLayoutAnime(mUnkF4[i], 0, 0.0f, 0, 1.0f);
+        StartLayoutAnime(mTutorialList[i], 0, 0.0f, 0, 1.0f);
     }
-    StartLayoutAnime(mUnk124, 1, 0.0f, 0, 1.0f);
+    StartLayoutAnime(mScrollBar, 1, 0.0f, 0, 1.0f);
     for (int i = 0; i < CATEGORY_NUM; i++) {
-        LayoutPart* part = &mUnk50[i + PART_CATEGORY];
+        LayoutPart* part = &mParts[i + PART_CATEGORY];
         if (part->mAnime->GetModel() != 0) {
             const wchar_t* text = lbl_8087F1E4->GetText(sCategories[i].mText);
             part->mAnime->GetModel()->SetVariableString("name", text);
@@ -254,86 +254,86 @@ void NewCampPartsHint::VFunc06() {
             part->mAnime->GetModel()->SetTimer(10.0f);
         }
     }
-    if (mUnk120->GetModel() != 0) {
+    if (mTextNoItem->GetModel() != 0) {
         const wchar_t* text = GetMenuText(0, 10050);
-        mUnk120->GetModel()->SetVariableString("message", text);
+        mTextNoItem->GetModel()->SetVariableString("message", text);
     }
     if (IsActivePage()) {
         VFunc13(0);
     }
     MakeList();
     VFunc16();
-    mUnk96 = false;
+    mNeedsSetup = false;
 }
 
 void NewCampPartsHint::VFunc13(int visible) {
-    for (int i = 0; i < mUnk4C; i++) {
-        if (mUnk50[i].mUnk3C) {
-            if (mUnk50[i].GetAnime() != 0) {
-                mUnk50[i].GetAnime()->SetVisible(visible);
+    for (int i = 0; i < mPartNum; i++) {
+        if (mParts[i].mShowWithPage) {
+            if (mParts[i].GetAnime() != 0) {
+                mParts[i].GetAnime()->SetVisible(visible);
             }
-            if (mUnk50[i].GetLocator() != 0) {
-                mUnk50[i].GetLocator()->mUnk88_31 = visible == 0;
+            if (mParts[i].GetLocator() != 0) {
+                mParts[i].GetLocator()->mUnk88_31 = visible == 0;
             }
         }
     }
 }
 
 void NewCampPartsHint::VFunc07() {
-    mUnkEC = 0;
-    mUnkF0 = 0;
-    mUnkE8 = 0;
+    mListCursor = 0;
+    mListTop = 0;
+    mCategory = 0;
     SetState(STATE_CATEGORY);
-    if (mUnk138 != 0) {
-        mUnk138->DeleteTask();
-        mUnk138 = 0;
+    if (mTutorialTask != 0) {
+        mTutorialTask->DeleteTask();
+        mTutorialTask = 0;
     }
-    mUnk13C = 0;
-    mUnk128 = 0;
-    mUnk96 = true;
+    mTutorialWaitFrame = 0;
+    mIsPopup = 0;
+    mNeedsSetup = true;
 }
 
 void NewCampPartsHint::VFunc08() {
-    mUnk80 = 0;
+    mCursor = 0;
     mUnkD8 = 0;
     mUnk58 = -1.0f;
     mUnk95 = false;
-    mUnk140 = 1.0f;
-    if (mUnk138 != 0) {
-        mUnk138->DeleteTask();
-        mUnk138 = 0;
+    mOpenRate = 1.0f;
+    if (mTutorialTask != 0) {
+        mTutorialTask->DeleteTask();
+        mTutorialTask = 0;
     }
-    mUnk13C = 0;
-    if (mUnk128 != 0) {
+    mTutorialWaitFrame = 0;
+    if (mIsPopup != 0) {
         GameTask::instance_->fn_803766E4();
     }
-    mUnk128 = 0;
-    mUnk96 = false;
+    mIsPopup = 0;
+    mNeedsSetup = false;
 }
 
 void NewCampPartsHint::VFunc10() {
     mUnkD8 = 0;
     mUnkE0 = 0;
-    mUnk80 = 0;
-    mUnk84 = 0;
-    mUnkD4 = STATE_CATEGORY;
-    mUnk140 = 1.0f;
+    mCursor = 0;
+    mItemNum = 0;
+    mHintState = STATE_CATEGORY;
+    mOpenRate = 1.0f;
     mUnk95 = true;
-    mUnkEC = 0;
-    mUnkF0 = 0;
-    mUnkE8 = 0;
-    if (mUnk138 != 0) {
-        mUnk138->DeleteTask();
-        mUnk138 = 0;
+    mListCursor = 0;
+    mListTop = 0;
+    mCategory = 0;
+    if (mTutorialTask != 0) {
+        mTutorialTask->DeleteTask();
+        mTutorialTask = 0;
     }
-    mUnk13C = 0;
+    mTutorialWaitFrame = 0;
     MakeList();
 }
 
 void NewCampPartsHint::VFunc09() {
     mUnk58 = 1.0f;
     mUnk95 = false;
-    switch (mUnkD4) {
+    switch (mHintState) {
         case STATE_CATEGORY:
             fn_80516008();
             break;
@@ -341,23 +341,23 @@ void NewCampPartsHint::VFunc09() {
             fn_80516410();
             break;
         case STATE_TUTORIAL:
-            if (mUnk138 == 0) {
-                if (--mUnk13C <= 0) {
+            if (mTutorialTask == 0) {
+                if (--mTutorialWaitFrame <= 0) {
                     SetState(STATE_LIST);
                 }
-            } else if (mUnk138->IsQueriedTask() && mUnk138->mState == TutorialTask::STATE_LOAD) {
-                mUnk138->Start(mUnk48->mUnk6C);
-            } else if (mUnk138->mState == TutorialTask::STATE_END) {
-                mUnk138->DeleteTask();
-                mUnk138 = 0;
-                mUnk13C = 15;
+            } else if (mTutorialTask->IsQueriedTask() && mTutorialTask->mState == TutorialTask::STATE_LOAD) {
+                mTutorialTask->Start(mCampTask->mCamera);
+            } else if (mTutorialTask->mState == TutorialTask::STATE_END) {
+                mTutorialTask->DeleteTask();
+                mTutorialTask = 0;
+                mTutorialWaitFrame = 15;
             }
             break;
     }
 }
 
 void NewCampPartsHint::SetState(int state) {
-    mUnkD4 = state;
+    mHintState = state;
     switch (state) {
         case STATE_CATEGORY:
             fn_80516548();
@@ -367,17 +367,17 @@ void NewCampPartsHint::SetState(int state) {
             break;
         case STATE_TUTORIAL:
             fn_80516548();
-            if (mUnkEC < (int)mUnk12C.size()) {
-                const db::TutorialInfo* info = mUnk12C[mUnkEC];
+            if (mListCursor < (int)mTutorials.size()) {
+                const db::TutorialInfo* info = mTutorials[mListCursor];
                 if (info->mIsPopup != 0) {
-                    mUnk128 = 1;
+                    mIsPopup = 1;
                     if (GameTask::instance_ != 0) {
                         GameTask::instance_->fn_803766E4();
-                        GameTask::instance_->fn_80376324(mUnk12C[mUnkEC]->mNo);
+                        GameTask::instance_->fn_80376324(mTutorials[mListCursor]->mNo);
                     }
                     SetState(STATE_LIST);
                 } else {
-                    mUnk138 = TutorialTask::SetTask(this, info->mNo, 0);
+                    mTutorialTask = TutorialTask::SetTask(this, info->mNo, 0);
                 }
             }
             break;
@@ -385,24 +385,24 @@ void NewCampPartsHint::SetState(int state) {
 }
 
 inline void NewCampPartsHint::ResetList() {
-    mUnkF0 = 0;
-    mUnkEC = 0;
+    mListTop = 0;
+    mListCursor = 0;
     MakeList();
 }
 
 void NewCampPartsHint::fn_80516008() {
-    int category = mUnkE8;
-    MoveListCursor(&mUnkE8, CATEGORY_NUM, 7, 1, 4);
-    if (category != mUnkE8) {
+    int category = mCategory;
+    MoveListCursor(&mCategory, CATEGORY_NUM, 7, 1, 4);
+    if (category != mCategory) {
         ResetList();
     }
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         PlaySystemSe(8);
-        mUnk48->ChangePage(0);
+        mCampTask->ChangePage(0);
         mUnk58 = -1.0f;
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-        if (mUnk12C.empty()) {
+        if (mTutorials.empty()) {
             PlaySystemSe(11);
         } else {
             PlaySystemSe(1);
@@ -413,17 +413,17 @@ void NewCampPartsHint::fn_80516008() {
 
 void NewCampPartsHint::fn_80516410() {
     atn::Pad* pad = atn::Pad::instance_;
-    int index = mUnkEC;
-    fn_804A4494(&mUnkEC, &mUnkF0, mUnk12C.size(), ROW_NUM, 1, 3);
-    if (index != mUnkEC) {
+    int index = mListCursor;
+    fn_804A4494(&mListCursor, &mListTop, mTutorials.size(), ROW_NUM, 1, 3);
+    if (index != mListCursor) {
         fn_80516548();
     }
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         PlaySystemSe(2);
         SetState(STATE_CATEGORY);
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-        if (mUnkEC < (int)mUnk12C.size()) {
-            if (GameTask::instance_->GetGlobalFlag(mUnk12C[mUnkEC]->mNo) >= 1) {
+        if (mListCursor < (int)mTutorials.size()) {
+            if (GameTask::instance_->GetGlobalFlag(mTutorials[mListCursor]->mNo) >= 1) {
                 PlaySystemSe(1);
                 SetState(STATE_TUTORIAL);
             } else {
@@ -435,12 +435,12 @@ void NewCampPartsHint::fn_80516410() {
 
 void NewCampPartsHint::fn_80516548() {
     for (int i = 0; i < ROW_NUM; i++) {
-        atn::D2A_TaskInstanceBase<32, 8>* model = mUnkF4[i]->GetModel();
+        atn::D2A_TaskInstanceBase<32, 8>* model = mTutorialList[i]->GetModel();
         if (model != 0) {
             int isShown = 0;
-            int index = mUnkF0 + i;
-            if (index < (int)mUnk12C.size()) {
-                const db::TutorialInfo* info = mUnk12C[index];
+            int index = mListTop + i;
+            if (index < (int)mTutorials.size()) {
+                const db::TutorialInfo* info = mTutorials[index];
                 if (info != 0 && GameTask::instance_->GetGlobalFlag(info->mNo) >= 1) {
                     model->SetVariableString("item", info->mItemText.c_str());
                     if (info->mIsPopup != 0) {
@@ -450,7 +450,7 @@ void NewCampPartsHint::fn_80516548() {
                         model->SetVariableUv("iconUvMask", atn::Vector4(0.0f, 0.0f, 0.5f, 1.0f));
                         model->SetVariableColor("iconCol", 244.0f, 233.0f, 192.0f);
                     }
-                    if (mUnkD4 == STATE_LIST && index == mUnkEC) {
+                    if (mHintState == STATE_LIST && index == mListCursor) {
                         model->SetVariableColor("pushCol", 255.0f, 0);
                     } else {
                         model->SetVariableColor("pushCol", 0.0f, 0);
@@ -458,18 +458,18 @@ void NewCampPartsHint::fn_80516548() {
                     isShown = 1;
                 }
             }
-            mUnkF4[i]->SetVisible(isShown);
+            mTutorialList[i]->SetVisible(isShown);
         }
     }
-    if (!mUnk12C.empty()) {
-        mUnk120->SetVisible(0);
+    if (!mTutorials.empty()) {
+        mTextNoItem->SetVisible(0);
     } else {
-        mUnk120->SetVisible(1);
+        mTextNoItem->SetVisible(1);
     }
 }
 
 void NewCampPartsHint::VFunc14(atn::MindowsFolder* parent) {
-    atn::MindowsFolder* folder = parent->AddFolder(mUnk98.c_str());
+    atn::MindowsFolder* folder = parent->AddFolder(mFolderName.c_str());
     folder->AddVector3("MoveOffset", &mMoveOffset, -1000000.0f, 1000000.0f, 1.0f, 0, 0);
     folder->AddColorRGB("Tutorial", &mTutorial, 0.0f, 1.0f, 0.1f, 0, 0);
     folder->AddColorRGB("TutorialShadow", &mTutorialShadow, 0.0f, 1.0f, 0.1f, 0, 0);
@@ -484,12 +484,12 @@ void NewCampPartsHint::VFunc14(atn::MindowsFolder* parent) {
 
 void NewCampPartsHint::VFunc16() {
     float frameOn = 0.0f;
-    for (int i = 0; i < mUnk4C; i++) {
-        if (mUnk50[i].mAnime != 0 && mUnk50[i].mAnime->GetModel() != 0) {
-            mUnk50[i].mAnime->GetModel()->GetVars().SetVariableFloat("frameOn", frameOn);
+    for (int i = 0; i < mPartNum; i++) {
+        if (mParts[i].mAnime != 0 && mParts[i].mAnime->GetModel() != 0) {
+            mParts[i].mAnime->GetModel()->GetVars().SetVariableFloat("frameOn", frameOn);
         }
     }
-    if (mUnk11C->GetModel() != 0) {
-        mUnk11C->GetModel()->GetVars().SetVariableFloat("frameOn", frameOn);
+    if (mItemListBase->GetModel() != 0) {
+        mItemListBase->GetModel()->GetVars().SetVariableFloat("frameOn", frameOn);
     }
 }

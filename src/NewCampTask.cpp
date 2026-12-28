@@ -78,110 +78,110 @@ NewCampTask* NewCampTask::SetTask(atn::Task* parent) {
 
 NewCampTask::NewCampTask(atn::Task* parent)
     : atn::Task(parent),
-      mUnk5C(0),
-      mUnk60(0),
-      mUnk454(0),
-      mUnk458(0.0f),
-      mUnk45C(3.0f),
-      mUnk464(0),
-      mUnk11F0(0),
-      mUnk11F4(0),
-      mUnk11F8(0),
-      mUnk11FC(40.0f, 0.0f, 210.0f),
-      mUnk1208(40.0f, 0.0f, -20.0f),
+      mIsOpen(0),
+      mQueryStep(0),
+      mCameraAnime(0),
+      mCameraFrame(0.0f),
+      mCameraStep(3.0f),
+      mPage(0),
+      mCurrentParts(0),
+      mLastParts(0),
+      mIsCameraMove(0),
+      mCameraPos(40.0f, 0.0f, 210.0f),
+      mCameraTarget(40.0f, 0.0f, -20.0f),
       mCamAng(atn::math::DegreeToRadian(55.0f)),
       mFreeCamera(0),
       mDispLocId(0),
-      mUnk12AC(0),
-      mUnk12D0(0.0f),
-      mUnk12D4(atn::constant::VEC3_ZERO),
-      mUnk12E0(atn::constant::VEC3_ZERO),
-      mUnk12EC(atn::constant::VEC3_ZERO),
-      mUnk12F8(atn::constant::VEC3_ZERO),
+      mIsCameraCurve(0),
+      mCameraCurveRate(0.0f),
+      mNextCameraPosOfs(atn::constant::VEC3_ZERO),
+      mNextCameraTargetOfs(atn::constant::VEC3_ZERO),
+      mCameraPosOfs(atn::constant::VEC3_ZERO),
+      mCameraTargetOfs(atn::constant::VEC3_ZERO),
       mUnk1304(1),
-      mUnk1308(0),
-      mUnk133C(0),
+      mStickWaitFrame(0),
+      mIsClosing(0),
       mUnlockMapAll(0),
       mBackType(0),
-      mUnk1358(0),
+      mLastBackType(0),
       mInfoOnTime(60),
       mMapLinkDebug(0),
       mCameraSpeed(3.0f),
-      mUnk136C(0),
+      mIsAspect43(0),
       mCameraOfsAspect43(0.0f, 0.0f, 80.0f) {
-    mUnk134C.Load("/preload/camp.pk", 0, 0, 1);
+    mPreload.Load("/preload/camp.pk", 0, 0, 1);
     sFontConfs.clear();
-    mUnk1344.VFunc01("database/camp/camp_font_conf.csv");
-    mUnk6C.SetAspectRate(atn::GraphicsDevice::Order()->GetAspect());
+    mCampFontConfFile.VFunc01("database/camp/camp_font_conf.csv");
+    mCamera.SetAspectRate(atn::GraphicsDevice::Order()->GetAspect());
     if (atn::GraphicsDevice::Order()->GetAspect() < 1.5f) {
-        mUnk136C = 1;
-        mUnk6C.SetAspectRate(4.0f / 3.0f);
+        mIsAspect43 = 1;
+        mCamera.SetAspectRate(4.0f / 3.0f);
     }
-    atn::Vector3 offset = mUnk136C != 0 ? mCameraOfsAspect43 : atn::Vector3(0.0f, 0.0f, 0.0f);
-    mUnk6C.SetPosition(mUnk11FC + offset);
-    mUnk6C.SetTarget(mUnk1208 + offset);
-    mUnk6C.SetAngleOfView(mCamAng);
+    atn::Vector3 offset = mIsAspect43 != 0 ? mCameraOfsAspect43 : atn::Vector3(0.0f, 0.0f, 0.0f);
+    mCamera.SetPosition(mCameraPos + offset);
+    mCamera.SetTarget(mCameraTarget + offset);
+    mCamera.SetAngleOfView(mCamAng);
 
-    mUnk460 = MapTask::SetTask(this, "database/map/ui_campmenu.map");
-    mUnk460->SetMapType(6);
-    mUnk460->SetTaskPause(1);
-    mUnk11D0 = NewCampPartsTop::SetTask(this);
-    mUnk11D0->SetTaskPause(1);
-    mUnk11D4 = NewCampPartsStatus::SetTask(this);
-    mUnk11D4->SetTaskPause(1);
-    mUnk11D8 = NewCampPartsMapSelect::SetTask(this);
-    mUnk11D8->SetTaskPause(1);
-    mUnk11DC = NewCampPartsItem::SetTask(this);
-    mUnk11DC->SetTaskPause(1);
-    mUnk11E0 = NewCampPartsOption::SetTask(this);
-    mUnk11E0->SetTaskPause(1);
-    mUnk11E4 = CosEditProtector::SetTask(this);
-    mUnk11E4->SetTaskPause(1);
-    mUnk11EC = NewCampPartsGmk::SetTask(this);
-    mUnk11EC->SetTaskPause(1);
-    mUnk11E8 = NewCampPartsHint::SetTask(this);
-    mUnk11E8->SetTaskPause(1);
-    mUnk1334.VFunc01("database/camp/camp_config.csv");
-    mUnk64 = atn::FadeColor::fn_8006A250(this, 0, 0, 0);
+    mMap = MapTask::SetTask(this, "database/map/ui_campmenu.map");
+    mMap->SetMapType(6);
+    mMap->SetTaskPause(1);
+    mPartsTop = NewCampPartsTop::SetTask(this);
+    mPartsTop->SetTaskPause(1);
+    mPartsStatus = NewCampPartsStatus::SetTask(this);
+    mPartsStatus->SetTaskPause(1);
+    mPartsMapSelect = NewCampPartsMapSelect::SetTask(this);
+    mPartsMapSelect->SetTaskPause(1);
+    mPartsItem = NewCampPartsItem::SetTask(this);
+    mPartsItem->SetTaskPause(1);
+    mPartsOption = NewCampPartsOption::SetTask(this);
+    mPartsOption->SetTaskPause(1);
+    mCosEditProtector = CosEditProtector::SetTask(this);
+    mCosEditProtector->SetTaskPause(1);
+    mPartsGmk = NewCampPartsGmk::SetTask(this);
+    mPartsGmk->SetTaskPause(1);
+    mPartsHint = NewCampPartsHint::SetTask(this);
+    mPartsHint->SetTaskPause(1);
+    mCampConfigFile.VFunc01("database/camp/camp_config.csv");
+    mFadeColor = atn::FadeColor::fn_8006A250(this, 0, 0, 0);
     mUnk1360 = -1;
-    mUnk12B0.Clear();
+    mCameraCurve.Clear();
 }
 
 NewCampTask::~NewCampTask() {}
 
 bool NewCampTask::Query() {
     atn::Loader::Order()->SetNowLoading(0);
-    if (mUnk60 == 0) {
-        mUnk60 = 1;
-    } else if (mUnk60 == 1) {
-        mUnk60 = 2;
-    } else if (mUnk60 == 2) {
-        if (IsChildTaskAllQueried() && !mUnk1334.IsLoading() && !mUnk1344.IsLoading()) {
-            mUnk460->SetTaskPause(0);
-            mUnk11D0->VFunc05(mUnk460);
-            mUnk11D0->SetTaskPause(0);
-            mUnk11D4->VFunc05(mUnk460);
-            mUnk11D4->SetTaskPause(0);
-            mUnk11D8->VFunc05(mUnk460);
-            mUnk11D8->SetTaskPause(0);
-            mUnk11DC->VFunc05(mUnk460);
-            mUnk11DC->SetTaskPause(0);
-            mUnk11E0->VFunc05(mUnk460);
-            mUnk11E0->SetTaskPause(0);
-            mUnk11E4->VFunc05(mUnk460);
-            mUnk11E4->SetTaskPause(0);
-            mUnk11EC->VFunc05(mUnk460);
-            mUnk11EC->SetTaskPause(0);
-            mUnk11E8->VFunc05(mUnk460);
-            mUnk11E8->SetTaskPause(0);
+    if (mQueryStep == 0) {
+        mQueryStep = 1;
+    } else if (mQueryStep == 1) {
+        mQueryStep = 2;
+    } else if (mQueryStep == 2) {
+        if (IsChildTaskAllQueried() && !mCampConfigFile.IsLoading() && !mCampFontConfFile.IsLoading()) {
+            mMap->SetTaskPause(0);
+            mPartsTop->VFunc05(mMap);
+            mPartsTop->SetTaskPause(0);
+            mPartsStatus->VFunc05(mMap);
+            mPartsStatus->SetTaskPause(0);
+            mPartsMapSelect->VFunc05(mMap);
+            mPartsMapSelect->SetTaskPause(0);
+            mPartsItem->VFunc05(mMap);
+            mPartsItem->SetTaskPause(0);
+            mPartsOption->VFunc05(mMap);
+            mPartsOption->SetTaskPause(0);
+            mCosEditProtector->VFunc05(mMap);
+            mCosEditProtector->SetTaskPause(0);
+            mPartsGmk->VFunc05(mMap);
+            mPartsGmk->SetTaskPause(0);
+            mPartsHint->VFunc05(mMap);
+            mPartsHint->SetTaskPause(0);
             ChangePage(0);
             atn::RenderConfig::Order()->GetGamma().mEnabled = 0;
-            mUnk468.fn_8052E1A4();
+            mMenuSettings.fn_8052E1A4();
             atn::RenderConfig::Order()->ResetEffects();
             fn_805303D4();
             fn_805305D4();
 
-            atn::MindowsFolder* folder = mUnk1218.CreateFolder("NewCamp");
+            atn::MindowsFolder* folder = mMindowsFolder.CreateFolder("NewCamp");
             folder->AddBool("FreeCamera", &mFreeCamera, 0, 0);
             folder->AddVector3("CameraOfs(Aspect4:3)", &mCameraOfsAspect43, -1000.0f, 1000.0f, 1.0f, 0, 0);
             folder->AddFloat("CameraSpeed", &mCameraSpeed, 0.0f, 100.0f, 1.0f, 0, 0);
@@ -191,14 +191,14 @@ bool NewCampTask::Query() {
             folder->AddBool("UnlockMapAll", &mUnlockMapAll, 0, 0);
             folder->AddBool("MapLinkDebug", &mMapLinkDebug, 0, 0);
             folder->AddInt("BackType", &mBackType, 0, 7, 1, 0, 0);
-            mUnk11D0->VFunc14(folder);
-            mUnk11D4->VFunc14(folder);
-            mUnk11D8->VFunc14(folder);
-            mUnk11DC->VFunc14(folder);
-            mUnk11E0->VFunc14(folder);
-            mUnk11E4->VFunc14(folder);
-            mUnk11EC->VFunc14(folder);
-            mUnk11E8->VFunc14(folder);
+            mPartsTop->VFunc14(folder);
+            mPartsStatus->VFunc14(folder);
+            mPartsMapSelect->VFunc14(folder);
+            mPartsItem->VFunc14(folder);
+            mPartsOption->VFunc14(folder);
+            mCosEditProtector->VFunc14(folder);
+            mPartsGmk->VFunc14(folder);
+            mPartsHint->VFunc14(folder);
             for (int i = 0; i < sFontConfs.size(); i++) {
                 CampFontConf& conf = sFontConfs[i];
                 atn::MindowsFolder* font = folder->AddFolder(conf.mName);
@@ -228,22 +228,22 @@ bool NewCampTask::Query() {
 }
 
 void NewCampTask::LoopExecute() {
-    if (mUnk133C != 0) {
+    if (mIsClosing != 0) {
         fn_8052CA70();
-        mUnk133C = 0;
+        mIsClosing = 0;
         if (GameTask::instance_ != 0) {
             GameTask::instance_->StartFadeCapture(0xFFFFFFFF, 0x00FFFFFF, 0, 0, 10);
         }
-        mUnk5C = 0;
+        mIsOpen = 0;
         return;
     }
 
-    if (fabsf(atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_4, 0)) > 2.0f && mUnk1308 == 0) {
+    if (fabsf(atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_4, 0)) > 2.0f && mStickWaitFrame == 0) {
         SetConfig::instance_->mCampVariation = 1;
-        mUnk1308 = 15;
+        mStickWaitFrame = 15;
     }
-    if (mUnk1308 > 0) {
-        mUnk1308--;
+    if (mStickWaitFrame > 0) {
+        mStickWaitFrame--;
     }
     if (mUnk1360 != SetConfig::instance_->GetUnk()) {
         fn_80530DB8();
@@ -253,46 +253,46 @@ void NewCampTask::LoopExecute() {
 
     int isActive = 1;
     if (lbl_8087F580 != 0 &&
-        (lbl_8087F580->mUnk4C != 0 || lbl_8087F580->mUnk54 != 0 || lbl_8087F580->mUnk64 != 0)) {
+        (lbl_8087F580->mIsInfoOpen != 0 || lbl_8087F580->mIsInfo6Open != 0 || lbl_8087F580->mIsQuestionOpen != 0)) {
         isActive = 0;
     }
-    if (isActive && mUnk11F8 == 0) {
-        if (mUnk464 != 0) {
-            mUnk11D0->VFunc13(0);
+    if (isActive && mIsCameraMove == 0) {
+        if (mPage != 0) {
+            mPartsTop->VFunc13(0);
         }
-        switch (mUnk464) {
+        switch (mPage) {
             case 0:
-                mUnk11D0->VFunc09();
-                if (mUnk1304 == 0 && mUnk11F4 != 0 && mUnk11F4 != mUnk11D0) {
-                    mUnk11F4->VFunc13(0);
+                mPartsTop->VFunc09();
+                if (mUnk1304 == 0 && mLastParts != 0 && mLastParts != mPartsTop) {
+                    mLastParts->VFunc13(0);
                 }
                 mUnk1304 = 1;
                 break;
             case 1:
-                mUnk11D4->VFunc09();
+                mPartsStatus->VFunc09();
                 break;
             case 2:
-                mUnk11D8->VFunc09();
+                mPartsMapSelect->VFunc09();
                 break;
             case 4:
-                mUnk11DC->VFunc09();
+                mPartsItem->VFunc09();
                 break;
             case 5:
             case 7:
-                mUnk11E4->VFunc09();
+                mCosEditProtector->VFunc09();
                 break;
             case 6:
-                mUnk11E0->VFunc09();
+                mPartsOption->VFunc09();
                 break;
             case 8:
-                mUnk11E8->VFunc09();
+                mPartsHint->VFunc09();
                 break;
         }
     }
 
-    if (Config::instance_->mUnk48C.Press(0x10) && mUnk11F0->VFunc12() && !mUnk11E4->fn_801D0BAC() &&
-        !mUnk11D0->fn_805294E8() && mUnk11D8->mUnk1998 != NewCampPartsMapSelect::STATE_LEAVE && mUnk11D4->mUnk5DC == 0 &&
-        mUnk11E8->mUnk138 == 0) {
+    if (Config::instance_->mUnk48C.Press(0x10) && mCurrentParts->VFunc12() && !mCosEditProtector->fn_801D0BAC() &&
+        !mPartsTop->fn_805294E8() && mPartsMapSelect->mMapSelectState != NewCampPartsMapSelect::STATE_LEAVE && mPartsStatus->mTutorialTask == 0 &&
+        mPartsHint->mTutorialTask == 0) {
         fn_80530178();
         fn_8052C9C8();
         if (atn::SoundManager::instance_ != 0) {
@@ -304,10 +304,10 @@ void NewCampTask::LoopExecute() {
     if (atn::EffectManager::instance_ != 0) {
         atn::EffectManager::instance_->fn_8023A614(6);
     }
-    if (mUnk1358 != mBackType) {
-        mUnk11EC->fn_80513024(mBackType, mUnk464);
+    if (mLastBackType != mBackType) {
+        mPartsGmk->fn_80513024(mBackType, mPage);
     }
-    mUnk1358 = mBackType;
+    mLastBackType = mBackType;
 }
 
 void NewCampTask::Draw() {
@@ -317,15 +317,15 @@ void NewCampTask::Draw() {
 }
 
 void NewCampTask::fn_8052C10C(const OpenOption& option) {
-    mUnk5C = 1;
+    mIsOpen = 1;
     PlaySystemSe(31);
-    mUnk1224.clear();
-    mUnk1268.clear();
+    mMembers.clear();
+    mActiveMembers.clear();
     Member member;
     member.mPlayerType = 0;
     member.mChara = PlayerManager::Order()->GetPlayerByType(member.mPlayerType);
-    mUnk1224.push_back(member);
-    mUnk1268.push_back(member);
+    mMembers.push_back(member);
+    mActiveMembers.push_back(member);
 
     const db::MemberTable* party = db::GetMember(GameTask::Order()->GetSceneNo());
     if (party != 0) {
@@ -378,9 +378,9 @@ void NewCampTask::fn_8052C10C(const OpenOption& option) {
                     chara = 0;
                 }
                 member.mChara = chara;
-                mUnk1224.push_back(member);
+                mMembers.push_back(member);
                 if (chara != 0) {
-                    mUnk1268.push_back(member);
+                    mActiveMembers.push_back(member);
                 }
             }
         }
@@ -389,91 +389,91 @@ void NewCampTask::fn_8052C10C(const OpenOption& option) {
     if (GameTask::Order() != 0) {
         GameTask::Order()->StartFadeCapture(0xFFFFFFFF, 0, 0, 0, 10);
     }
-    mUnk48 = option;
-    mUnk11D0->VFunc07();
-    mUnk11D4->VFunc07();
-    mUnk11D8->VFunc07();
-    mUnk11DC->VFunc07();
-    mUnk11E0->VFunc07();
-    mUnk11E4->VFunc07();
-    mUnk11EC->VFunc07();
-    mUnk11E8->VFunc07();
-    mUnk1308 = 0;
-    mUnkB1C.fn_8052E1A4();
-    mUnk468.fn_8052FA48();
+    mOption = option;
+    mPartsTop->VFunc07();
+    mPartsStatus->VFunc07();
+    mPartsMapSelect->VFunc07();
+    mPartsItem->VFunc07();
+    mPartsOption->VFunc07();
+    mCosEditProtector->VFunc07();
+    mPartsGmk->VFunc07();
+    mPartsHint->VFunc07();
+    mStickWaitFrame = 0;
+    mGameSettings.fn_8052E1A4();
+    mMenuSettings.fn_8052FA48();
 
-    atn::Vector3 offset = mUnk136C != 0 ? mCameraOfsAspect43 : atn::Vector3(0.0f, 0.0f, 0.0f);
-    atn::XSCameraAnimation* anim = mUnk11D4->GetXsca()->GetInstance(0);
-    mUnk11FC = anim->GetPosition(0.0f);
-    mUnk1208 = anim->GetTarget(0.0f);
-    mUnk6C.SetPosition(mUnk11FC + offset);
-    mUnk6C.SetTarget(mUnk1208 + offset);
-    mUnk6C.SetAngleOfView(mCamAng);
-    mUnk6C.CalcMatrix();
-    atn::RenderManager::Order()->SetCamera(mUnk6C);
-    mUnk260 = mUnk6C;
+    atn::Vector3 offset = mIsAspect43 != 0 ? mCameraOfsAspect43 : atn::Vector3(0.0f, 0.0f, 0.0f);
+    atn::XSCameraAnimation* anim = mPartsStatus->GetXsca()->GetInstance(0);
+    mCameraPos = anim->GetPosition(0.0f);
+    mCameraTarget = anim->GetTarget(0.0f);
+    mCamera.SetPosition(mCameraPos + offset);
+    mCamera.SetTarget(mCameraTarget + offset);
+    mCamera.SetAngleOfView(mCamAng);
+    mCamera.CalcMatrix();
+    atn::RenderManager::Order()->SetCamera(mCamera);
+    mFirstCamera = mCamera;
     atn::RenderManager::Order()->fn_8052C6C4();
-    atn::RenderManager::Order()->SetUnk558(mUnk260);
-    mUnk1310.mEnabled = 1;
-    atn::RenderConfig::Order()->SetUnk374(mUnk1310);
-    if (mUnk48.mUnk00 != 0) {
-        ChangePage(mUnk48.mUnk00);
+    atn::RenderManager::Order()->SetUnk558(mFirstCamera);
+    mDamageEff.mEnabled = 1;
+    atn::RenderConfig::Order()->SetUnk374(mDamageEff);
+    if (mOption.mPage != 0) {
+        ChangePage(mOption.mPage);
     } else {
-        mUnk11EC->fn_80512C94(mUnk464);
+        mPartsGmk->fn_80512C94(mPage);
     }
-    mUnk11EC->fn_80513024(mBackType, mUnk464);
+    mPartsGmk->fn_80513024(mBackType, mPage);
     mUnk1360 = SetConfig::GetInstance()->GetUnk();
     fn_80530DB8();
     atn::PostFxManager::GetInstance()->fn_800A97C4();
 }
 
 void NewCampTask::fn_8052C9C8() {
-    if (mUnk133C == 0) {
+    if (mIsClosing == 0) {
         if (GameTask::instance_ != 0) {
             GameTask::instance_->mUnk563C = 18;
         }
-        mUnk133C = 1;
+        mIsClosing = 1;
         PlaySystemSe(32);
     } else {
         fn_8052CA70();
-        mUnk133C = 0;
+        mIsClosing = 0;
         if (GameTask::instance_ != 0) {
             GameTask::instance_->StartFadeCapture(0xFFFFFFFF, 0x00FFFFFF, 0, 0, 10);
         }
     }
-    mUnk5C = 0;
+    mIsOpen = 0;
 }
 
 void NewCampTask::fn_8052CA70() {
     if (GameTask::instance_ != 0) {
         GameTask::instance_->CloseFieldMenu();
     }
-    mUnkB1C.fn_8052FA48();
-    mUnk11D0->VFunc08();
-    mUnk11D4->VFunc08();
-    mUnk11D8->VFunc08();
-    mUnk11DC->VFunc08();
-    mUnk11E0->VFunc08();
-    mUnk11E4->VFunc08();
-    mUnk11EC->VFunc08();
-    mUnk11E8->VFunc08();
-    mUnk1310.mEnabled = 0;
-    atn::RenderConfig::instance_->SetUnk374(mUnk1310);
+    mGameSettings.fn_8052FA48();
+    mPartsTop->VFunc08();
+    mPartsStatus->VFunc08();
+    mPartsMapSelect->VFunc08();
+    mPartsItem->VFunc08();
+    mPartsOption->VFunc08();
+    mCosEditProtector->VFunc08();
+    mPartsGmk->VFunc08();
+    mPartsHint->VFunc08();
+    mDamageEff.mEnabled = 0;
+    atn::RenderConfig::instance_->SetUnk374(mDamageEff);
     atn::RenderConfig::MBlur effect = atn::RenderConfig::instance_->GetMotionBlur();
     effect.mEnabled = 0;
     atn::RenderConfig::instance_->SetMotionBlur(effect);
     atn::RenderManager::instance_->mUnk554 = 0;
     lbl_8087EF8C->fn_800A97C4();
-    if (mUnk1340.IsAttachedSound()) {
-        mUnk1340.Stop(10, 0);
+    if (mPageSound.IsAttachedSound()) {
+        mPageSound.Stop(10, 0);
     }
-    mUnk5C = 0;
+    mIsOpen = 0;
 }
 
 void NewCampTask::fn_8052D46C() {
-    atn::Camera camera(mUnk260);
-    atn::Vector3 first = mUnk260.GetDirection();
-    atn::Vector3 direction = mUnk6C.GetDirection();
+    atn::Camera camera(mFirstCamera);
+    atn::Vector3 first = mFirstCamera.GetDirection();
+    atn::Vector3 direction = mCamera.GetDirection();
     direction = direction + first;
     direction.Normalize();
     direction = direction + first;
@@ -487,48 +487,48 @@ void NewCampTask::fn_8052D46C() {
     effect.mEnabled = 0;
     atn::RenderConfig::Order()->SetMotionBlur(effect);
 
-    atn::Vector3 offset = mUnk136C != 0 ? mCameraOfsAspect43 : atn::Vector3(0.0f, 0.0f, 0.0f);
+    atn::Vector3 offset = mIsAspect43 != 0 ? mCameraOfsAspect43 : atn::Vector3(0.0f, 0.0f, 0.0f);
     atn::Pad* pad = atn::Pad::GetInstance();
     if (mFreeCamera != 0) {
-        mUnk6C.PadControl(3.0f, 3.0f);
-        mUnk11FC = mUnk6C.GetPosition();
-        mUnk1208 = mUnk6C.GetTarget();
+        mCamera.PadControl(3.0f, 3.0f);
+        mCameraPos = mCamera.GetPosition();
+        mCameraTarget = mCamera.GetTarget();
     } else {
-        if (mUnk12AC == 1) {
-            mUnk12D0 = atn::Lerp(mUnk12D0, 1.0f, 0.3f);
-            mUnk12EC = mUnk12B0.GetPosition(mUnk12D0);
-            mUnk12F8 = mUnk12B0.GetPosition(mUnk12D0);
+        if (mIsCameraCurve == 1) {
+            mCameraCurveRate = atn::Lerp(mCameraCurveRate, 1.0f, 0.3f);
+            mCameraPosOfs = mCameraCurve.GetPosition(mCameraCurveRate);
+            mCameraTargetOfs = mCameraCurve.GetPosition(mCameraCurveRate);
         } else {
-            mUnk12EC = atn::Lerp(mUnk12EC, mUnk12D4, 0.3f);
-            mUnk12F8 = atn::Lerp(mUnk12F8, mUnk12E0, 0.3f);
+            mCameraPosOfs = atn::Lerp(mCameraPosOfs, mNextCameraPosOfs, 0.3f);
+            mCameraTargetOfs = atn::Lerp(mCameraTargetOfs, mNextCameraTargetOfs, 0.3f);
         }
-        if (mUnk11F8 == 0) {
-            atn::Vector3 pageOffset = mUnk136C != 0 && mUnk11F0 != 0 ? mUnk11F0->GetUnk64() : atn::constant::VEC3_ZERO;
-            pageOffset += mUnk136C == 0 && mUnk11F0 != 0 ? mUnk11F0->GetUnk70() : atn::constant::VEC3_ZERO;
-            mUnk6C.SetPosition(mUnk11FC + mUnk12EC + offset + pageOffset);
-            mUnk6C.SetTarget(mUnk1208 + mUnk12F8 + offset + pageOffset);
-        } else if (mUnk11F8 == 1 && mUnk454 != 0) {
-            mUnk458 += mUnk45C;
-            atn::XSCameraAnimation* anim = mUnk454->GetInstance(0);
-            mUnk11FC = anim->GetPosition(mUnk458);
-            mUnk1208 = anim->GetTarget(mUnk458);
-            atn::Vector3 pageOffset = mUnk136C != 0 && mUnk11F0 != 0 ? mUnk11F0->GetUnk64() : atn::constant::VEC3_ZERO;
-            atn::Vector3 lastOffset = mUnk136C != 0 && mUnk11F4 != 0 ? mUnk11F4->GetUnk64() : atn::constant::VEC3_ZERO;
-            pageOffset += mUnk136C == 0 && mUnk11F0 != 0 ? mUnk11F0->GetUnk70() : atn::constant::VEC3_ZERO;
-            lastOffset += mUnk136C == 0 && mUnk11F4 != 0 ? mUnk11F4->GetUnk70() : atn::constant::VEC3_ZERO;
-            atn::Vector3 moveOffset = atn::Lerp(lastOffset, pageOffset, mUnk458 / anim->GetEndFrame());
-            mUnk6C.SetPosition(mUnk11FC + mUnk12EC + offset + moveOffset);
-            mUnk6C.SetTarget(mUnk1208 + mUnk12F8 + offset + moveOffset);
-            if (mUnk458 > anim->GetEndFrame() || mUnk458 < 0.0f) {
-                mUnk11F8 = 0;
+        if (mIsCameraMove == 0) {
+            atn::Vector3 pageOffset = mIsAspect43 != 0 && mCurrentParts != 0 ? mCurrentParts->GetCameraOfs43() : atn::constant::VEC3_ZERO;
+            pageOffset += mIsAspect43 == 0 && mCurrentParts != 0 ? mCurrentParts->GetCameraOfs169() : atn::constant::VEC3_ZERO;
+            mCamera.SetPosition(mCameraPos + mCameraPosOfs + offset + pageOffset);
+            mCamera.SetTarget(mCameraTarget + mCameraTargetOfs + offset + pageOffset);
+        } else if (mIsCameraMove == 1 && mCameraAnime != 0) {
+            mCameraFrame += mCameraStep;
+            atn::XSCameraAnimation* anim = mCameraAnime->GetInstance(0);
+            mCameraPos = anim->GetPosition(mCameraFrame);
+            mCameraTarget = anim->GetTarget(mCameraFrame);
+            atn::Vector3 pageOffset = mIsAspect43 != 0 && mCurrentParts != 0 ? mCurrentParts->GetCameraOfs43() : atn::constant::VEC3_ZERO;
+            atn::Vector3 lastOffset = mIsAspect43 != 0 && mLastParts != 0 ? mLastParts->GetCameraOfs43() : atn::constant::VEC3_ZERO;
+            pageOffset += mIsAspect43 == 0 && mCurrentParts != 0 ? mCurrentParts->GetCameraOfs169() : atn::constant::VEC3_ZERO;
+            lastOffset += mIsAspect43 == 0 && mLastParts != 0 ? mLastParts->GetCameraOfs169() : atn::constant::VEC3_ZERO;
+            atn::Vector3 moveOffset = atn::Lerp(lastOffset, pageOffset, mCameraFrame / anim->GetEndFrame());
+            mCamera.SetPosition(mCameraPos + mCameraPosOfs + offset + moveOffset);
+            mCamera.SetTarget(mCameraTarget + mCameraTargetOfs + offset + moveOffset);
+            if (mCameraFrame > anim->GetEndFrame() || mCameraFrame < 0.0f) {
+                mIsCameraMove = 0;
             }
             int isMoving = 0;
-            if (mUnk45C > 0.0f) {
-                if (mUnk458 < anim->GetEndFrame() - 5.0f) {
+            if (mCameraStep > 0.0f) {
+                if (mCameraFrame < anim->GetEndFrame() - 5.0f) {
                     isMoving = 1;
                 }
-            } else if (mUnk45C < 0.0f) {
-                if (mUnk458 > 5.0f) {
+            } else if (mCameraStep < 0.0f) {
+                if (mCameraFrame > 5.0f) {
                     isMoving = 1;
                 }
             }
@@ -540,79 +540,79 @@ void NewCampTask::fn_8052D46C() {
         }
     }
 
-    if (mUnk1340.IsAttachedSound() && fn_8052DED8()) {
-        mUnk1340.Stop(20, 0);
+    if (mPageSound.IsAttachedSound() && fn_8052DED8()) {
+        mPageSound.Stop(20, 0);
     }
-    mUnk6C.SetAngleOfView(mCamAng);
-    mUnk6C.CalcMatrix();
-    atn::RenderManager::Order()->SetCamera(mUnk6C);
+    mCamera.SetAngleOfView(mCamAng);
+    mCamera.CalcMatrix();
+    atn::RenderManager::Order()->SetCamera(mCamera);
 }
 
 void NewCampTask::ChangePage(int page) {
-    int lastPage = mUnk464;
+    int lastPage = mPage;
     int isTop = 0;
-    mUnk11F4 = mUnk11F0;
-    mUnk464 = page;
+    mLastParts = mCurrentParts;
+    mPage = page;
     switch (page) {
         case 0:
             isTop = 1;
-            mUnk11F0 = mUnk11D0;
+            mCurrentParts = mPartsTop;
             break;
         case 1:
             GameTask::instance_->SetGlobalFlagOnce(326);
-            mUnk11F0 = mUnk11D4;
+            mCurrentParts = mPartsStatus;
             break;
         case 2:
             GameTask::instance_->SetGlobalFlagOnce(236);
             if (TownTask::instance_ != 0) {
                 GameTask::instance_->SetGlobalFlagOnce(442);
             }
-            mUnk11F0 = mUnk11D8;
+            mCurrentParts = mPartsMapSelect;
             break;
         case 4:
-            mUnk11F0 = mUnk11DC;
+            mCurrentParts = mPartsItem;
             break;
         case 5:
-            mUnk11F0 = mUnk11E4;
-            mUnk11E4->mUnk1E0 = 0;
+            mCurrentParts = mCosEditProtector;
+            mCosEditProtector->mIsColorPage = 0;
             break;
         case 7:
-            mUnk11F0 = mUnk11E4;
-            mUnk11E4->mUnk1E0 = 1;
+            mCurrentParts = mCosEditProtector;
+            mCosEditProtector->mIsColorPage = 1;
             break;
         case 6:
-            mUnk11F0 = mUnk11E0;
+            mCurrentParts = mPartsOption;
             break;
         case 8:
-            mUnk11F0 = mUnk11E8;
+            mCurrentParts = mPartsHint;
             break;
     }
-    mUnk11F0->VFunc10();
-    if (mUnk464 != 6 && mUnk464 != 1) {
-        mUnk11F0->VFunc13(1);
+    mCurrentParts->VFunc10();
+    if (mPage != 6 && mPage != 1) {
+        mCurrentParts->VFunc13(1);
     }
-    if (lastPage == 0 && mUnk464 != 0) {
-        mUnk1340 = PlaySystemSe(7);
+    if (lastPage == 0 && mPage != 0) {
+        mPageSound = PlaySystemSe(7);
     }
     if (isTop) {
-        if (mUnk11F4 != 0) {
-            mUnk11F8 = 1;
-            mUnk454 = mUnk11F4->GetXsca();
-            mUnk458 = mUnk11F4->GetXsca()->GetInstance(0)->GetEndFrame();
-            mUnk45C = -mCameraSpeed;
+        if (mLastParts != 0) {
+            mIsCameraMove = 1;
+            mCameraAnime = mLastParts->GetXsca();
+            mCameraFrame = mLastParts->GetXsca()->GetInstance(0)->GetEndFrame();
+            mCameraStep = -mCameraSpeed;
         } else {
-            mUnk11F8 = 0;
-            mUnk11FC = mUnk11D4->GetXsca()->GetInstance(0)->GetPosition(0.0f);
-            mUnk1208 = mUnk11D4->GetXsca()->GetInstance(0)->GetTarget(0.0f);
+            mIsCameraMove = 0;
+            mCameraPos = mPartsStatus->GetXsca()->GetInstance(0)->GetPosition(0.0f);
+            mCameraTarget = mPartsStatus->GetXsca()->GetInstance(0)->GetTarget(0.0f);
         }
     } else {
-        mUnk11F8 = 1;
-        mUnk454 = mUnk11F0->GetXsca();
-        mUnk458 = 0.0f;
-        mUnk45C = mCameraSpeed;
+        mIsCameraMove = 1;
+        mCameraAnime = mCurrentParts->GetXsca();
+        mCameraFrame = 0.0f;
+        mCameraStep = mCameraSpeed;
     }
-    if (mUnk5C != 0) {
-        mUnk11EC->fn_80512C94(mUnk464);
+    if (mIsOpen != 0) {
+        mPartsGmk->fn_80512C94(mPage);
     }
     mUnk1304 = 0;
 }
@@ -640,37 +640,37 @@ void NewCampTask::Unk468::fn_8052FA48() {
 }
 
 void NewCampTask::fn_80530178() {
-    mUnk11F8 = 0;
-    mUnk11FC = atn::Vector3(40.0f, 0.0f, 210.0f);
-    mUnk1208 = atn::Vector3(40.0f, 0.0f, -20.0f);
+    mIsCameraMove = 0;
+    mCameraPos = atn::Vector3(40.0f, 0.0f, 210.0f);
+    mCameraTarget = atn::Vector3(40.0f, 0.0f, -20.0f);
     mCamAng = atn::math::DegreeToRadian(55.0f);
-    mUnk458 = 0.0f;
-    mUnk45C = mCameraSpeed;
+    mCameraFrame = 0.0f;
+    mCameraStep = mCameraSpeed;
     mFreeCamera = 0;
     mDispLocId = 0;
-    mUnk11F0 = 0;
-    mUnk12EC = atn::constant::VEC3_ZERO;
-    mUnk12F8 = atn::constant::VEC3_ZERO;
-    mUnk12D4 = atn::constant::VEC3_ZERO;
-    mUnk12E0 = atn::constant::VEC3_ZERO;
-    atn::Vector3 offset = mUnk136C != 0 ? mCameraOfsAspect43 : atn::Vector3(0.0f, 0.0f, 0.0f);
-    mUnk6C.SetPosition(mUnk11FC + offset);
-    mUnk6C.SetTarget(mUnk1208 + offset);
-    mUnk6C.SetAngleOfView(mCamAng);
+    mCurrentParts = 0;
+    mCameraPosOfs = atn::constant::VEC3_ZERO;
+    mCameraTargetOfs = atn::constant::VEC3_ZERO;
+    mNextCameraPosOfs = atn::constant::VEC3_ZERO;
+    mNextCameraTargetOfs = atn::constant::VEC3_ZERO;
+    atn::Vector3 offset = mIsAspect43 != 0 ? mCameraOfsAspect43 : atn::Vector3(0.0f, 0.0f, 0.0f);
+    mCamera.SetPosition(mCameraPos + offset);
+    mCamera.SetTarget(mCameraTarget + offset);
+    mCamera.SetAngleOfView(mCamAng);
     ChangePage(0);
 }
 
 void NewCampTask::fn_80530330(atn::Vector3 a, atn::Vector3 b) {
-    mUnk12AC = 0;
-    mUnk12B0.Clear();
-    mUnk12D4 = a;
-    mUnk12E0 = b;
+    mIsCameraCurve = 0;
+    mCameraCurve.Clear();
+    mNextCameraPosOfs = a;
+    mNextCameraTargetOfs = b;
 }
 
 const NewCampTask::Member& NewCampTask::fn_80530388(int playerType) const {
-    for (unsigned int i = 0; i < mUnk1224.size(); i++) {
-        if (playerType == mUnk1224[i].mPlayerType) {
-            return mUnk1224[i];
+    for (unsigned int i = 0; i < mMembers.size(); i++) {
+        if (playerType == mMembers[i].mPlayerType) {
+            return mMembers[i];
         }
     }
     return sNoMember;
@@ -678,29 +678,29 @@ const NewCampTask::Member& NewCampTask::fn_80530388(int playerType) const {
 
 void NewCampTask::fn_805303D4() {
     atn::Csv csv;
-    mUnk1310 = atn::RenderConfig::instance_->mDamage;
-    csv.SetData(mUnk1334.GetBuffer(), mUnk1334.GetSize());
+    mDamageEff = atn::RenderConfig::instance_->mDamage;
+    csv.SetData(mCampConfigFile.GetBuffer(), mCampConfigFile.GetSize());
     do {
         const char* cell = csv.GetNextCell();
         if (strcmp(cell, "angle") == 0) {
-            mUnk1310.mAngle = atn::atof(csv.GetNextCell());
+            mDamageEff.mAngle = atn::atof(csv.GetNextCell());
         } else if (strcmp(cell, "color") == 0) {
-            mUnk1310.mColor.r = atn::atof(csv.GetNextCell());
-            mUnk1310.mColor.g = atn::atof(csv.GetNextCell());
-            mUnk1310.mColor.b = atn::atof(csv.GetNextCell());
-            mUnk1310.mColor.a = atn::atof(csv.GetNextCell());
+            mDamageEff.mColor.r = atn::atof(csv.GetNextCell());
+            mDamageEff.mColor.g = atn::atof(csv.GetNextCell());
+            mDamageEff.mColor.b = atn::atof(csv.GetNextCell());
+            mDamageEff.mColor.a = atn::atof(csv.GetNextCell());
         } else if (strcmp(cell, "scale") == 0) {
-            mUnk1310.mScale = atn::atof(csv.GetNextCell());
+            mDamageEff.mScale = atn::atof(csv.GetNextCell());
         } else if (strcmp(cell, "zoom") == 0) {
-            mUnk1310.mZoom = atn::atof(csv.GetNextCell());
+            mDamageEff.mZoom = atn::atof(csv.GetNextCell());
         }
     } while (csv.NextLine());
-    mUnk1334.Release();
+    mCampConfigFile.Release();
 }
 
 void NewCampTask::fn_805305D4() {
     atn::Csv csv;
-    csv.SetData(mUnk1344.GetBuffer(), mUnk1344.GetSize());
+    csv.SetData(mCampFontConfFile.GetBuffer(), mCampFontConfFile.GetSize());
     CampFontConf conf;
     do {
         const char* cell = csv.GetNextCell();
@@ -726,31 +726,31 @@ void NewCampTask::fn_805305D4() {
             sFontConfs.push_back(conf);
         }
     } while (csv.NextLine());
-    mUnk1344.Release();
+    mCampFontConfFile.Release();
 }
 
 void NewCampTask::fn_80530CD4(int frame) {
-    mUnk64->mTime = 0;
-    mUnk64->mStart = 0;
-    mUnk64->mDuration = frame;
-    mUnk64->mHold = 999999;
-    mUnk64->mColorStart = 0;
-    mUnk64->mColorEnd = 0xFF000000;
-    mUnk64->mDepth = -100000.0f;
-    mUnk64->mActive = 1;
-    mUnk68 = 1;
+    mFadeColor->mTime = 0;
+    mFadeColor->mStart = 0;
+    mFadeColor->mDuration = frame;
+    mFadeColor->mHold = 999999;
+    mFadeColor->mColorStart = 0;
+    mFadeColor->mColorEnd = 0xFF000000;
+    mFadeColor->mDepth = -100000.0f;
+    mFadeColor->mActive = 1;
+    mIsFadeOut = 1;
 }
 
 void NewCampTask::fn_80530D34(int frame) {
-    mUnk64->mTime = 0;
-    mUnk64->mStart = 0;
-    mUnk64->mDuration = frame;
-    mUnk64->mHold = 0;
-    mUnk64->mColorStart = 0xFF000000;
-    mUnk64->mColorEnd = 0;
-    mUnk64->mDepth = -100000.0f;
-    mUnk64->mActive = 1;
-    mUnk68 = 0;
+    mFadeColor->mTime = 0;
+    mFadeColor->mStart = 0;
+    mFadeColor->mDuration = frame;
+    mFadeColor->mHold = 0;
+    mFadeColor->mColorStart = 0xFF000000;
+    mFadeColor->mColorEnd = 0;
+    mFadeColor->mDepth = -100000.0f;
+    mFadeColor->mActive = 1;
+    mIsFadeOut = 0;
 }
 
 void NewCampTask::fn_80530D8C(int no, atn::ModelBase* model) {
@@ -765,23 +765,23 @@ void NewCampTask::fn_80530D8C(int no, atn::ModelBase* model) {
 
 void NewCampTask::fn_80530DB8() {
     mBackType = 0;
-    mUnk1358 = 0;
-    mUnk11EC->fn_80513024(mBackType, mUnk464);
-    mUnk11D0->VFunc15();
-    mUnk11D4->VFunc15();
-    mUnk11D8->VFunc15();
-    mUnk11DC->VFunc15();
-    mUnk11E0->VFunc15();
-    mUnk11E4->VFunc15();
-    mUnk11E8->VFunc15();
-    mUnk11D0->VFunc16();
-    mUnk11D4->VFunc16();
-    mUnk11D8->VFunc16();
-    mUnk11DC->VFunc16();
-    mUnk11E0->VFunc16();
-    mUnk11E4->VFunc16();
-    mUnk11E8->VFunc16();
-    atn::Scene& scene = mUnk460->GetCurrentArea()->mAreas[0]->mScene;
+    mLastBackType = 0;
+    mPartsGmk->fn_80513024(mBackType, mPage);
+    mPartsTop->VFunc15();
+    mPartsStatus->VFunc15();
+    mPartsMapSelect->VFunc15();
+    mPartsItem->VFunc15();
+    mPartsOption->VFunc15();
+    mCosEditProtector->VFunc15();
+    mPartsHint->VFunc15();
+    mPartsTop->VFunc16();
+    mPartsStatus->VFunc16();
+    mPartsMapSelect->VFunc16();
+    mPartsItem->VFunc16();
+    mPartsOption->VFunc16();
+    mCosEditProtector->VFunc16();
+    mPartsHint->VFunc16();
+    atn::Scene& scene = mMap->GetCurrentArea()->mAreas[0]->mScene;
     atn::RenderConfig::Fog& fog = scene.GetFog();
     fog.mColor = atn::Color(174.0f / 255.0f, 185.0f / 255.0f, 196.0f / 255.0f, 1.0f);
     scene.GetFog() = fog;

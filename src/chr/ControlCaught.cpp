@@ -47,7 +47,7 @@ ControlCaught::ControlCaught(CharaTask* owner, atn::Matrix3x4* node, int a, int 
 int ControlCaught::VFunc01() {
     if (mOwner->mType == 0) {
         if (mUnk1A) {
-            GameUI::instance_->mUnk728 = 1;
+            GameUI::instance_->mIsLeverShown = 1;
         }
         if (mUnk0C > 0 && mUnk18 && Config::instance_->mUnk48C.fn_8012476C(0x22) != 0) {
             mUnk0C--;

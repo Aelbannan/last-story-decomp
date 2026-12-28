@@ -31,26 +31,27 @@ class ModelBase;
 // Own members end at 0xD4. Constructor 0x8050F940, destructor 0x8050FA80, vtable 0x807932B8.
 // One page of the camp menu; NewCampTask owns the pages. The method names are unknown and numbered by slot.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+// The names of the members without another source are descriptive.
 class NewCampPartsBase : public atn::Task {
 public:
     // One layout of the screen, sizeof 0x40.
     struct LayoutPart {
         // Weak at 0x801D082C.
-        LayoutPart() : mAnime(0), mUnk08(0), mUnk3C(false) {
-            mUnk0C.SetIdentity();
-            mUnk04 = 0;
+        LayoutPart() : mAnime(0), mLocator(0), mShowWithPage(false) {
+            mBaseMatrix.SetIdentity();
+            mIsInstance = 0;
         }
 
         // Inlined everywhere; the names are descriptive.
         atn::D3Anime* GetAnime() const { return mAnime; }  // inlined in 0x80515958, name descriptive
-        MapLocatorInstance* GetLocator() const { return mUnk08; }  // inlined in 0x80517A60, name descriptive
-        atn::ModelInstance* GetInstance() { return mUnk08 != 0 ? &mUnk08->mInstance : 0; }
+        MapLocatorInstance* GetLocator() const { return mLocator; }  // inlined in 0x80517A60, name descriptive
+        atn::ModelInstance* GetInstance() { return mLocator != 0 ? &mLocator->mInstance : 0; }
         // The same in 0x801D19F0 and 0x805109D0, where null comes first.
         atn::ModelInstance* FindInstance() {
-            if (mUnk08 == 0) {
+            if (mLocator == 0) {
                 return 0;
             }
-            return &mUnk08->mInstance;
+            return &mLocator->mInstance;
         }
         // The same for the pages. Inlined in 0x805233FC, where the test loads +0x08 again although the value of
         // FindModel() is still there: it reads through a const method, the result does not. The functions of
@@ -59,20 +60,20 @@ public:
             if (GetLocator() == 0) {
                 return 0;
             }
-            return &mUnk08->mInstance;
+            return &mLocator->mInstance;
         }
         atn::ModelBase* GetModel() {
-            if (mUnk08 != 0) {
-                return &mUnk08->mInstance.mEntry->mModel;
+            if (mLocator != 0) {
+                return &mLocator->mInstance.mEntry->mModel;
             }
             return 0;
         }
         // The same in 0x80510724 and 0x80512478, where null comes first.
         atn::ModelBase* FindModel() {
-            if (mUnk08 == 0) {
+            if (mLocator == 0) {
                 return 0;
             }
-            return &mUnk08->mInstance.mEntry->mModel;
+            return &mLocator->mInstance.mEntry->mModel;
         }
 
         // The second one if +0x04 is 1 (0x80510568).
@@ -80,45 +81,45 @@ public:
             atn::D3Anime* mAnime;
             atn::D3AnimeInstance* mAnimeInstance;
         };                                     // +0x00
-        short mUnk04;                          // +0x04
-        MapLocatorInstance* mUnk08;  // +0x08, found by its name in the map (0x8050FE48)
-        atn::Matrix3x4 mUnk0C;                 // +0x0C
-        bool mUnk3C;                           // +0x3C
+        short mIsInstance;                     // +0x04, the anime is an instance
+        MapLocatorInstance* mLocator;  // +0x08, found by its name in the map (0x8050FE48)
+        atn::Matrix3x4 mBaseMatrix;            // +0x0C, matrix of the locator
+        bool mShowWithPage;                    // +0x3C, only shown on its own page
     };
 
     // Names of one LayoutPart, sizeof 0xC (0x8050FB3C, 0x8050FE48).
     struct PartName {
-        const char* mUnk00;  // +0x00, name of the building
-        const char* mUnk04;  // +0x04, file of the layout, may be ""
-        bool mUnk08;         // +0x08, copied to LayoutPart::mUnk3C
+        const char* mName;   // +0x00, name of the building
+        const char* mFilename;  // +0x04, file of the layout, may be ""
+        bool mShowWithPage;  // +0x08, copied to LayoutPart::mShowWithPage
     };
 
     // Motion of the building of a part, sizeof 0x54, constructor 0x801D087C.
     struct Unk54 {
-        Unk54() : mUnk50(-1.0f) {
-            memset(mUnk3C, 0, sizeof(mUnk3C));
-            mUnk0C = 0;
+        Unk54() : mFrame(-1.0f) {
+            memset(mLastFrames, 0, sizeof(mLastFrames));
+            mNodeCrc = 0;
         }
 
         // Inlined in 0x801D19F0; the name is descriptive.
         bool IsFinished() const {
-            if (mUnk00.mChunk != 0 && mUnk50 < mUnk00.GetLastFrame()) {
+            if (mMotion.mChunk != 0 && mFrame < mMotion.GetLastFrame()) {
                 return false;
             }
             return true;
         }
 
-        atn::Motion mUnk00;        // +0x00
-        unsigned int mUnk0C;       // +0x0C, CRC of MotionName::mUnk00
-        atn::MotionBuffer mUnk10;  // +0x10, pose
-        short mUnk3C[9];           // +0x3C, last frames, passed to 0x800A0548
-        float mUnk50;              // +0x50, frame
+        atn::Motion mMotion;       // +0x00, atn::Motion of the part
+        unsigned int mNodeCrc;     // +0x0C, CRC of MotionName::mNodeName
+        atn::MotionBuffer mPose;   // +0x10, pose
+        short mLastFrames[9];      // +0x3C, last frames, passed to 0x800A0548
+        float mFrame;              // +0x50, frame
     };
 
     // Names of one Unk54, sizeof 0x8 (0x8050FC08).
     struct MotionName {
-        const char* mUnk00;  // +0x00, name of the node
-        const char* mUnk04;  // +0x04, file of the motion, may be ""
+        const char* mNodeName;  // +0x00, name of the node
+        const char* mFilename;  // +0x04, file of the motion, may be ""
     };
 
     static NewCampPartsBase* SetTask(NewCampTask* parent);  // removed by the linker
@@ -135,7 +136,7 @@ public:
     virtual void VFunc09();                                 // slot 9, 0x80512024
     virtual void VFunc10() {}                               // slot 10, 0x801CFC38
     virtual void VFunc11(int value);                        // slot 11, 0x8051201C
-    virtual int VFunc12() { return mUnk94; }                // slot 12, 0x801CFC30
+    virtual int VFunc12() { return mCanClose; }                // slot 12, 0x801CFC30
     virtual void VFunc13(int pause);                        // slot 13, 0x8051120C
     virtual void VFunc14(atn::MindowsFolder* folder);       // slot 14, 0x805112FC
     virtual void VFunc15();                                 // slot 15, 0x80511718
@@ -148,9 +149,9 @@ public:
     virtual void VFunc22(LayoutPart* part, Unk54* motion, unsigned int flags, float step);  // slot 22, 0x805109D0
 
     // Weak functions, used by NewCampTask. The names are descriptive.
-    atn::XSCAObject* GetXsca() { return mUnk5C.GetXsca(); }  // 0x8052C684
-    atn::Vector3 GetUnk64() { return mUnk64; }             // 0x8052DEA8
-    atn::Vector3 GetUnk70() { return mUnk70; }             // 0x8052DEBC
+    atn::XSCAObject* GetXsca() { return mXsca.GetXsca(); }  // 0x8052C684
+    atn::Vector3 GetCameraOfs43() { return mCameraOfs43; }             // 0x8052DEA8
+    atn::Vector3 GetCameraOfs169() { return mCameraOfs169; }             // 0x8052DEBC
 
     // Creates the layouts of the parts; an instance is a D3AnimeInstance.
     void fn_8050FB3C(int num, LayoutPart* parts, const PartName* names, int noWait, int isInstance);
@@ -178,24 +179,24 @@ public:
     void fn_80510FBC(int loop, int sound);  // 0x80510FBC: up and down, left and right by +0x8C
     bool IsActivePage();  // 0x8050FD24, name descriptive: true if this is the current page of the NewCampTask
 
-    NewCampTask* mUnk48;             // +0x48, the parent
-    int mUnk4C;                      // +0x4C, number of parts in +0x50 and handles in +0x54
-    boost::scoped_array<LayoutPart> mUnk50;   // +0x50, elements constructed by 0x801D082C
-    boost::scoped_array<Unk54> mUnk54;        // +0x54, elements constructed by 0x801D087C, destructor 0x801D0960
+    NewCampTask* mCampTask;          // +0x48, the parent
+    int mPartNum;                    // +0x4C, number of parts in +0x50 and handles in +0x54
+    boost::scoped_array<LayoutPart> mParts;   // +0x50, elements constructed by 0x801D082C
+    boost::scoped_array<Unk54> mMotions;      // +0x54, elements constructed by 0x801D087C, destructor 0x801D0960
     float mUnk58;                    // +0x58, 0x8050F994
-    atn::LH_Xsca mUnk5C;             // +0x5C, constructed at 0x8050F998
-    atn::Vector3 mUnk64;             // +0x64, moves the camera while this is the current page (4:3 screens)
-    atn::Vector3 mUnk70;             // +0x70, the same on 16:9 screens
-    int mUnk7C;                      // +0x7C, 0x8050F9D4
-    int mUnk80;                      // +0x80, cursor
-    int mUnk84;                      // +0x84, number of items, the cursor wraps around it (0x80510D68)
-    int mUnk88;                      // +0x88, 0x8050F9E0
-    int mUnk8C;                      // +0x8C, 0x8050F9E4
+    atn::LH_Xsca mXsca;              // +0x5C, constructed at 0x8050F998: camera animation of the page
+    atn::Vector3 mCameraOfs43;       // +0x64, moves the camera while this is the current page (4:3 screens)
+    atn::Vector3 mCameraOfs169;      // +0x70, the same on 16:9 screens
+    int mState;                      // +0x7C, 0x8050F9D4: state of the page
+    int mCursor;                     // +0x80, cursor
+    int mItemNum;                    // +0x84, number of items, the cursor wraps around it (0x80510D68)
+    int mTop;                        // +0x88, 0x8050F9E0: first visible line
+    int mRowNum;                     // +0x8C, 0x8050F9E4: number of visible lines
     int mUnk90;                      // +0x90, 0x8050F9E8
-    bool mUnk94;                     // +0x94, returned by slot 12
+    bool mCanClose;                  // +0x94, returned by slot 12
     bool mUnk95;                     // +0x95, 0x8050F9F0
-    bool mUnk96;                     // +0x96, 0x8050F9F4
-    std::basic_string<char> mUnk98;  // +0x98, name of the debug folder
+    bool mNeedsSetup;                // +0x96, 0x8050F9F4: the page has to be set up
+    std::basic_string<char> mFolderName;  // +0x98, name of the debug folder
     atn::Vector3 mOffsetPos;         // +0xA4, debug label "OffsetPos"
     atn::Vector3 mOffsetScl;         // +0xB0, debug label "OffsetScl"
     atn::Vector3 mLocatorScl;        // +0xBC, debug label "LocatorScl"

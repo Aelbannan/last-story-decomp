@@ -15,7 +15,8 @@ namespace Event {
 class Actor;
 
 // Camera of an event, sizeof 0x65C (0x801162A4 updates it). Event::Camera is a class of the RSO; that it is this one is
-// inferred. Names with an address are unknown.
+// inferred. In the member comments a quoted word is one of the parameter tables of the actions; the other member
+// names are descriptive.
 class Camera : public atn::Camera {
 public:
     // Place that the camera stands at or looks at: a point beside an actor or on a path. sizeof 0x18, the name is
@@ -52,55 +53,64 @@ public:
     // Depth of field that the RenderConfig gets (0x801144A8), sizeof 0x24. The name is descriptive.
     struct Focus {
         Focus()
-            : mEnabled(0), mUnk04(0.0f), mUnk08(0.0f), mUnk0C(0.0f), mUnk10(0.0f), mUnk14(1.5f), mUnk18(1.5f),
-              mFrames(0) {}
+            : mEnabled(0), mFarStart(0.0f), mFarEnd(0.0f), mNearStart(0.0f), mNearEnd(0.0f), mBlurHeight(1.5f),
+              mBlurWidth(1.5f), mFrames(0) {}
 
-        int mEnabled;  // +0x00
-        float mUnk04;  // +0x04: the next four are distances, RenderConfig::Dof::mStart to mUnk1C
-        float mUnk08;  // +0x08
-        float mUnk0C;  // +0x0C
-        float mUnk10;  // +0x10
-        float mUnk14;  // +0x14: RenderConfig::Dof::mBlurHeight
-        float mUnk18;  // +0x18: RenderConfig::Dof::mBlurWidth
-        int mFrames;   // +0x1C: frames until the values are reached
-        int mUnk20;    // +0x20: RenderConfig::Dof::mClearFar
+        int mEnabled;       // +0x00
+        float mFarStart;  // +0x04: the next four are distances, RenderConfig::Dof::mStart to mUnk1C
+        float mFarEnd;      // +0x08, "far_end"
+        float mNearStart;   // +0x0C, "near_start"
+        float mNearEnd;     // +0x10, "near_end"
+        float mBlurHeight;  // +0x14: RenderConfig::Dof::mBlurHeight
+        float mBlurWidth;  // +0x18: RenderConfig::Dof::mBlurWidth
+        int mFrames;        // +0x1C: frames until the values are reached
+        int mClearFar;      // +0x20, "clear_far": RenderConfig::Dof::mClearFar
     };
 
     Camera();   // 0x80112254
 
-    void fn_80112784();            // 0x80112784: turns everything off
-    void fn_80112840();            // 0x80112840: takes the angle of view, the picture and the clipping again
-    void fn_801128C4(int reset);   // 0x801128C4: takes the interpolation that was set with fn_80112918
-    void fn_80112918(int type, int frames, int curve);         // 0x80112918: interpolation of the next change
+    void Reset();                  // 0x80112784, name descriptive: turns everything off
+    void ResetSetting();  // 0x80112840, name descriptive: takes the angle of view, the picture and the clipping again
+    // 0x801128C4, name descriptive: takes the interpolation that was set with SetTransition
+    void StartTransition(int reset);
+    // 0x80112918, name descriptive: interpolation of the next change
+    void SetTransition(int type, int frames, int curve);
     // Inlined three times in 0x801157DC and then removed by the linker; the name is descriptive.
     void FollowTarget(const atn::Vector3& target);
-    void fn_80112974(float rate, float b, int enable);         // 0x80112974: follows the target only partly
-    void fn_801129B4();            // 0x801129B4: stands still
-    void fn_801129C0(float rate);  // 0x801129C0: place on the way, 0 to 1
-    void fn_80112B64(atn::Vector3 position, Path path, int keep);  // 0x80112B64: adds a point to a copy of a path
+    void SetInertia(float rate, float b, int enable);  // 0x80112974, name descriptive: follows the target only partly
+    void SetGameplayMode();        // 0x801129B4, name descriptive: stands still
+    void SetPathRate(float rate);  // 0x801129C0, name descriptive: place on the way, 0 to 1
+    // 0x80112B64, name descriptive: adds a point to a copy of a path
+    void AddPathPoint(atn::Vector3 position, Path path, int keep);
     // The next functions set the mode.
-    void fn_80112F5C(const Place& position, const Place& target, int reset, int keep, int curve,
-                     float roll);                                                   // 0x80112F5C: two points
-    void fn_8011375C(const Place& position, int reset, float limitX, float limitY, float speed);  // 0x8011375C: controller
-    void fn_801139E4(const Place& target, int reset, float distance, float roll);   // 0x801139E4: distance to a point
-    void fn_80113CD4(const Place& position, const Place& target, int curve, int reset, float roll);  // 0x80113CD4: path
-    void fn_801140A0(Path* path, const Place& target, int curve, int reset, float speed, float start,
-                     float roll);                                                   // 0x801140A0: path and controller
-    void fn_80114468();            // 0x80114468: turns the depth of field off
-    void fn_8011447C(int frames, int clearFar, float a, float b, float c, float d, float e, float f);  // 0x8011447C: on
-    void fn_801144A8();            // 0x801144A8: updates it
-    // 0x8011462C: starts or stops the shaking
-    void fn_8011462C(int enable, const atn::Vector3& width, const atn::Vector3& speed, float widthRandom,
-                     float speedRandom);
-    void fn_801146A4();            // 0x801146A4: updates it
-    void fn_80114AB4();            // 0x80114AB4: updates the animation
-    void fn_801151A4();            // 0x801151A4: turns with the controller
-    void fn_80115704();            // 0x80115704: moves along the path with the controller
-    void fn_801157DC();            // 0x801157DC: moves to the new position
-    void fn_801162A4(int active);  // 0x801162A4: updates it
+    // 0x80112F5C, name descriptive: two points
+    void SetTargetMode(const Place& position, const Place& target, int reset, int keep, int curve,
+                       float roll);
+    // 0x8011375C, name descriptive: controller
+    void SetFirstPersonMode(const Place& position, int reset, float limitX, float limitY, float speed);
+    // 0x801139E4, name descriptive: distance to a point
+    void SetZoomMode(const Place& target, int reset, float distance, float roll);
+    // 0x80113CD4, name descriptive: path
+    void SetPathMode(const Place& position, const Place& target, int curve, int reset, float roll);
+    // 0x801140A0, name descriptive: path and controller
+    void SetMovableMode(Path* path, const Place& target, int curve, int reset, float speed, float start,
+                        float roll);
+    void EndFocus();               // 0x80114468, name descriptive: turns the depth of field off
+    // 0x8011447C, name descriptive: on
+    void StartFocus(int frames, int clearFar, float a, float b, float c, float d, float e, float f);
+    void UpdateFocus();            // 0x801144A8, name descriptive: updates it
+    // 0x8011462C, name descriptive: starts or stops the shaking
+    void SetShake(int enable, const atn::Vector3& width, const atn::Vector3& speed, float widthRandom,
+                  float speedRandom);
+    void UpdateShake();            // 0x801146A4, name descriptive: updates it
+    void UpdateMotion();           // 0x80114AB4, name descriptive: updates the animation
+    void UpdateFirstPerson();      // 0x801151A4, name descriptive: turns with the controller
+    void UpdateMovable();          // 0x80115704, name descriptive: moves along the path with the controller
+    void UpdatePosition();         // 0x801157DC, name descriptive: moves to the new position
+    void Update(int active);       // 0x801162A4, name descriptive: updates it
     void SetCamera(const atn::Camera& camera) { atn::Camera::operator=(camera); }  // inlined in 0x80487C3C, descriptive
 
-    void SetUnk274(atn::Vector3 direction) { mUnk274 = direction; }  // inlined in 0x8055A4A0
+    void SetBaseDirection(atn::Vector3 direction) { mBaseDirection = direction; }  // inlined in 0x8055A4A0
     // Fade of the camera animation, negative at the end. Inlined in 0x8055D818; the name is descriptive.
     void SetMotionFade(float frames) {
         mAnimation.mBlendFrames = frames;
@@ -118,10 +128,10 @@ public:
 
     bool IsProcessing() const;     // 0x80116E7C, the name is in LastWorld_tools.rso
 
-    // Weak functions; the names are unknown.
-    void fn_80116BB8(float angle) {
-        mUnk1FC = angle;
-        SetAngleOfView(mUnk1FC);
+    // Weak functions.
+    void SetFov(float angle) {  // 0x80116BB8, name descriptive
+        mFov = angle;
+        SetAngleOfView(mFov);
     }
     int fn_80116BC8() const { return mUnk1F8Bit30; }
 
@@ -130,36 +140,36 @@ public:
         struct {
             unsigned int mUnk1F8Bit31 : 1;  // +0x1F8: the camera goes to the new position at once
             unsigned int mUnk1F8Bit30 : 1;  // the renderer does not get this camera
-            unsigned int mUnk1F8Bit29 : 1;  // the target is followed only partly (mFollowTarget)
+            unsigned int mHasInertia : 1;   // "camera.inertia": the target is followed only partly (mFollowTarget)
             unsigned int mUnk1F8Rest : 29;
         };
         unsigned int mUnk1F8;            // +0x1F8: all of them
     };
-    float mUnk1FC;                       // +0x1FC: set together with mAngleOfView
-    float mUnk200;                       // +0x200: speed of the controller
+    float mFov;                          // +0x1FC, "fov": set together with mAngleOfView
+    float mControlSpeed;                 // +0x200: speed of the controller
     atn::Vector3 mNewPosition;           // +0x204: the place to go to
     Place mPositionPlace;                // +0x210
     atn::Vector3 mNewTarget;             // +0x228
-    atn::Vector3 mUnk234;                // +0x234: target before the change
+    atn::Vector3 mLastTarget;            // +0x234: target before the change
     Place mTargetPlace;                  // +0x240
     float mNewRoll;                      // +0x258
     atn::Vector3 mRotation;              // +0x25C: x and y from the controller, z is the roll
     atn::Vector3 mRotationLimit;         // +0x268
-    atn::Vector3 mUnk274;                // +0x274: direction that mRotation starts from
+    atn::Vector3 mBaseDirection;         // +0x274: direction that mRotation starts from
     short mInterpolation;                // +0x280: 0 straight, 2 and 3 around the target
     short mInterpolationFrames;          // +0x282
     short mNextInterpolation;            // +0x284
     short mNextInterpolationFrames;      // +0x286
     float mInterpolationTime;            // +0x288
-    int mInterpolationCurve;             // +0x28C: Event::Manager::mUnk2394
-    int mPathCurve;                      // +0x290: Event::Manager::mUnk23A0
+    int mInterpolationCurve;             // +0x28C: Event::Manager::mTransCurves
+    int mPathCurve;                      // +0x290: Event::Manager::mMoveCurves
     float mPathRate;                     // +0x294: 0 to 1
     float mPathSpeed;                    // +0x298
     Path mPositionPath;                  // +0x29C
     Path mTargetPath;                    // +0x320
     atn::Vector3 mUnk3A4;                // +0x3A4
     float mFollowTarget;                 // +0x3B0: part of the way to the new target
-    float mUnk3B4;                       // +0x3B4
+    float mDecel;                        // +0x3B4, "decel"
     atn::Vector3 mShakeWidth;            // +0x3B8
     atn::Vector3 mShakeSpeed;            // +0x3C4
     float mShakeWidthRandom;             // +0x3D0
@@ -170,11 +180,11 @@ public:
     float mShakeTime;                    // +0x3FC: -1 while it does not shake
     Animation mAnimation;                // +0x400
     Focus mFocus;                        // +0x420
-    atn::Camera mUnk444;                 // +0x444: the camera of the game when the event starts (0x803A11D8)
-    float mUnk638;                       // +0x638: 0
-    float mUnk63C;                       // +0x63C: frames of the change from mUnk444 to this camera
-    int mUnk640;                         // +0x640: set with the mode 2 (0x8055A4A8)
-    atn::Vector3 mUnk644;                // +0x644: what the player looks at beside the event: angles and zoom
+    atn::Camera mGameCamera;             // +0x444: the camera of the game when the event starts (0x803A11D8)
+    float mGameBlendTime;                // +0x638: 0
+    float mGameBlendFrames;              // +0x63C: frames of the change from mGameCamera to this camera
+    int mApHead;                         // +0x640, "ap_head": set with the mode 2 (0x8055A4A8)
+    atn::Vector3 mLookAround;            // +0x644: what the player looks at beside the event: angles and zoom
     atn::Vector3 mUnk650;                // +0x650
 };
 

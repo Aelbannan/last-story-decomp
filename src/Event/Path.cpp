@@ -13,19 +13,19 @@ static const ActionType::Param s_PointParams[] = {
     {"rot_y", CalcCrc32("rot_y", 0), 3, ToParamDefault(0.0f)},
 };
 
-void Path::fn_80547EA4(Point* point) {
+void Path::RemovePoint(Point* point) {
     mPoints.erase(mPoints.begin() + GetPointIndex(point));
-    fn_80548760();
+    UpdateCurve();
 }
 
-atn::Vector3 Path::fn_80548570(float rate) const {
+atn::Vector3 Path::GetPosition(float rate) const {
     if (mPoints.size() < 2) {
         return atn::constant::VEC3_ZERO;
     }
     return mOwner->ToWorldPosition(mCurve.GetPosition(rate));
 }
 
-void Path::fn_80548760() {
+void Path::UpdateCurve() {
     if (mPoints.size() >= 2) {
         std::vector<atn::Vector3> points(mPoints.size());
         for (int i = 0; i < (int)mPoints.size(); i++) {

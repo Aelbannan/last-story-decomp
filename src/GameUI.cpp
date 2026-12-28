@@ -86,7 +86,7 @@ static atn::Color sAttrStar(153.0f / 255.0f, 27.0f / 255.0f, 27.0f / 255.0f, 0.0
 static atn::Color sAttrBack(1.0f, 1.0f, 1.0f, 0.0f);
 static atn::Color sAttrBack2(25.0f / 255.0f, 25.0f / 255.0f, 25.0f / 255.0f, 0.0f);
 
-// Sounds of the bits of GameUI::mUnk2660.
+// Sounds of the bits of GameUI::mSoundFlags.
 static const char* const sSoundNames[] = {
     "SE_UI001_012", "SE_UICOM_004", "SE_UICOM_001", "SE_UICOM_021", "SE_UICOM_026", "SE_UICOM_027", "SE_UI001_025",
     "SE_UI001_022", "SE_UI001_023", "SE_UI001_018", "SE_UI001_018", "SE_UI001_018", "SE_UI001_110", "SE_UI001_008",
@@ -134,10 +134,10 @@ GameUI* GameUI::SetTask(atn::Task* parent) {
 }
 
 GameUI::GameUI(atn::Task* parent)
-    : Task(parent), mUnk48(0.0f), mUnk4C(-1.0f), mUnk834(0), mUnkD84(0), mUnkD88(0), mUnkD8C(0), mUnkDB0(0),
-      mUnkDC8(0), mUnk1118(0), mWeakpointOpen(0), mWeakpointLoop(0), mWeakpointText(0), mUnk114C(0), mUnk1150(0),
-      mUnk1154(0), mUnk1170(0), mUnk15B4(0), mUnk15B8(0), mUnk253C(0), mUnk2540(0), mMagic3(0), mUnk255C(-1),
-      mUnk2560(0.0f), mTownOpen(0), mTownOpen2(0), mTownLoop(0), mUnk2638(0), mUnk2658(0), mUnk265C(0), mUnk2660(0), mAccessIconSizeMin(1.0f),
+    : Task(parent), mDamageEffFrame(0.0f), mDamageEffRate(-1.0f), mIsReactionShineShown(0), mIsNewMapShown(0), mShownNewMapType(0), mNewMapType(0), mInfoBarFrame(0),
+      mIsBattleLoaded(0), mResultFrame(0), mWeakpointOpen(0), mWeakpointLoop(0), mWeakpointText(0), mWeakpointTarget(0), mIsWeakpointTextShown(0),
+      mWeakpointTextFrame(0), mAreaEffect(0), mTacViewTarget(0), mIsTacViewEffShown(0), mEventIconAction(0), mEventIconState(0), mMagic3(0), mBattleNoticeType(-1),
+      mBattleNoticeFrame(0.0f), mTownOpen(0), mTownOpen2(0), mTownLoop(0), mTownState(0), mSpeaker(0), mSeekSoundStep(0), mSoundFlags(0), mAccessIconSizeMin(1.0f),
       mAccessIconSizeMax(0.07f), mAccessIconDistMin(5.0f), mAccessIconDistMax(3000.0f),
       mCommandF(128.0f / 255.0f, 128.0f / 255.0f, 128.0f / 255.0f, 1.0f),
       mCommandB(10.0f / 255.0f, 10.0f / 255.0f, 128.0f / 255.0f, 1.0f),
@@ -171,23 +171,23 @@ GameUI::GameUI(atn::Task* parent)
     }
     mHpHeal = 0;
     mEnemyHealPopups.clear();
-    mUnkDCC = 1;
-    mUnkDD0 = 0.0f;
+    mOverlookWaitFrame = 1;
+    mCursorAngle = 0.0f;
     for (int i = 0; i < 32; i++) {
         mOverlookInfo[i] = 0;
-        mUnkF94[i] = 0;
-        mUnk1014[i] = i;
+        mOverlookCharas[i] = 0;
+        mOverlookOrder[i] = i;
     }
     for (int i = 0; i < 8; i++) {
         mOverlookSkill[i] = 0;
-        mUnk10D4[i] = 0;
+        mOverlookEffects[i] = 0;
     }
     mCursor = 0;
     for (int i = 0; i < 8; i++) {
         mHp[i] = 0;
         mHpShine[i] = 0;
     }
-    mUnk5B8 = 0;
+    mPlayerHp = 0;
     for (int i = 0; i < 16; i++) {
         for (int j = 0; j < 5; j++) {
             mHate[i][j] = 0;
@@ -200,12 +200,12 @@ GameUI::GameUI(atn::Task* parent)
         mLeverOpen[i] = 0;
         mLeverLoop[i] = 0;
     }
-    mUnk724 = 0;
-    mUnk728 = 0;
+    mLeverFrame = 0;
+    mIsLeverShown = 0;
     mEventButtonLoop = 0;
     mEventButton = 0;
-    mUnk734 = 0;
-    mUnk738 = 0;
+    mEventButtonFrame = 0;
+    mIsEventButtonShown = 0;
     for (int i = 0; i < 12; i++) {
         mObjectLock[i] = 0;
     }
@@ -223,26 +223,26 @@ GameUI::GameUI(atn::Task* parent)
         mReactionShine[i] = 0;
         mReactionArrow[i] = 0;
     }
-    mUnk834 = 0;
+    mIsReactionShineShown = 0;
     mSlashShine = 0;
-    mUnk85C.clear();
+    mSlashTargets.clear();
     mLeverRotate = 0;
     mPointSlash = 0;
     for (int i = 0; i < 4; i++) {
         mPointSlashes[i] = 0;
     }
-    mUnk874 = 0;
+    mPointWallSlash = 0;
     for (int i = 0; i < 4; i++) {
-        mUnk878[i] = 0;
+        mPointWallSlashes[i] = 0;
     }
-    mUnk838 = 0;
-    mUnk263C = 0;
-    mUnk2640 = 0;
+    mSeekShineWaitFrame = 0;
+    mMessageWindow = 0;
+    mTextMessageWindow = 0;
     mNewFlashCount = 0;
     mNewFlashCountMax = 5;
     mNewFlashInfinity = 0;
     mRotateRing = 0;
-    mUnk10FC = 0;
+    mIsRotateRingShown = 0;
     mUnk1100 = 64.0f;
     mReplay[REPLAY_OPEN] = 0;
     mReplay[REPLAY_WAIT] = 0;
@@ -259,41 +259,41 @@ GameUI::GameUI(atn::Task* parent)
         mAccessPointAnimes[i].mOpen = 0;
         mAccessPointAnimes[i].mLoop = 0;
     }
-    mUnkD6C = 0;
+    mNearAccessPointNum = 0;
     mMapName = 0;
-    mUnk2644 = 0;
-    mUnk2648 = 0;
-    mUnk264C = 45;
-    mUnk2650 = 0;
+    mIsMapNameShown = 0;
+    mMapNameId = 0;
+    mMapNameTime = 45;
+    mMapNameFrame = 0;
     mResultLvUp = 0;
     mResultNewSkill = 0;
-    mUnk110C = 0;
+    mResultChara = 0;
     mResultParamOpen = 0;
     mResultParamLoop = 0;
-    mUnk1120 = 0;
-    mUnk1124 = 0;
-    mUnk1128 = 0;
-    mUnk1130.clear();
-    mUnk2544 = 0;
-    mUnk2548 = 0;
+    mIsNewSkillListed = 0;
+    mNewSkillIndex = 0;
+    mNewSkillFrame = 0;
+    mNewSkills.clear();
+    mEventIconNewMapOpen = 0;
+    mEventIconNewMapLoop = 0;
     mItemPop = 0;
     mItemAtari = 0;
-    mUnkA8C = 0;
+    mMagicPointNum = 0;
     for (int i = 0; i < 10; i++) {
         mMagicPoint[i] = 0;
         mMagicSpeed[i] = 0;
         mMagicPointGiga[i] = 0;
     }
     mInfoBar = 0;
-    memset(mUnk2550, 0, sizeof(mUnk2550));
+    memset(mBattleNotices, 0, sizeof(mBattleNotices));
     mCircleBreak = 0;
     mDiffuseParams.clear();
     mBarrierParams.clear();
     for (int i = 0; i < 4; i++) {
         mShield[i] = 0;
     }
-    mUnk2620 = 0;
-    mUnk2624 = 0;
+    mLockOnTarget = 0;
+    mLastLockOnTarget = 0;
     mLockOn = 0;
     mMusic = 0;
     mArenaClear = 0;
@@ -319,22 +319,22 @@ void GameUI::LoopExecute() {
     if (mSeekShine != 0 && !mSeekShine->IsFreezeTask() && GameTask::Order() != 0 &&
         GameTask::Order()->mUnk10D8 != 0 && GameTask::Order()->mUnk10D8->IsQueriedTask() &&
         GameTask::Order()->mUnk10D8->fn_803CC900() > 0) {
-        if (mUnk265C == 0) {
+        if (mSeekSoundStep == 0) {
             if (mSeekShine->GetTimer() >= 4.0f) {
                 atn::SE::Play(sSoundNames[4], 0.6f, 0, -1);
-                mUnk265C++;
+                mSeekSoundStep++;
             }
-        } else if (mUnk265C % 2 == 1) {
+        } else if (mSeekSoundStep % 2 == 1) {
             if (mSeekShine->GetTimer() < 4.0f) {
-                mUnk265C = (mUnk265C + 1) % 14;
+                mSeekSoundStep = (mSeekSoundStep + 1) % 14;
             }
-        } else if (mUnk265C % 2 == 0) {
+        } else if (mSeekSoundStep % 2 == 0) {
             if (mSeekShine->GetTimer() >= 4.0f) {
-                mUnk265C = (mUnk265C + 1) % 14;
+                mSeekSoundStep = (mSeekSoundStep + 1) % 14;
             }
         }
     } else if (mSeekShineOpen == 0 || mSeekShineOpen->IsFreezeTask()) {
-        mUnk265C = 0;
+        mSeekSoundStep = 0;
     }
 
     for (EnemyHealPopup* popup = mEnemyHealPopups.begin(); popup != mEnemyHealPopups.end();) {
@@ -348,9 +348,9 @@ void GameUI::LoopExecute() {
         }
     }
 
-    if (mUnk2660 != 0) {
+    if (mSoundFlags != 0) {
         for (int i = 0; i < 14; i++) {
-            if ((mUnk2660 & (1 << i)) == (1 << i)) {
+            if ((mSoundFlags & (1 << i)) == (1 << i)) {
                 float volume = 1.0f;
                 if (i == 4) {
                     volume = 0.6f;
@@ -358,7 +358,7 @@ void GameUI::LoopExecute() {
                     volume = 2.0f;
                 }
                 atn::SE::Play(sSoundNames[i], volume, 0, -1);
-                mUnk2660 &= ~(1 << i);
+                mSoundFlags &= ~(1 << i);
             }
         }
     }
@@ -486,8 +486,8 @@ void GameUI::fn_803D022C() {
         mHpShine[i] = atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/ui_hp_shine.d2a");
         mHpShine[i]->SetTaskPause(1);
     }
-    mUnk5B8 = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_hp.d2a", 0);
-    mUnk5B8->SetTaskPause(1);
+    mPlayerHp = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_hp.d2a", 0);
+    mPlayerHp->SetTaskPause(1);
     mBossFrame = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_boss_frame.d2a", 0);
     mBossFrame->SetTaskPause(1);
     for (int i = 0; i < 4; i++) {
@@ -548,8 +548,8 @@ void GameUI::fn_803D022C() {
     mSeekShineOpen->SetTaskPause(1);
     mSeekShine = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_action_seek_shine.d2a", 0);
     mSeekShine->SetTaskPause(1);
-    mUnk263C = GameMessageWindow::SetTask(this);
-    mUnk2640 = GameTextMessageWindow::SetTask(this);
+    mMessageWindow = GameMessageWindow::SetTask(this);
+    mTextMessageWindow = GameTextMessageWindow::SetTask(this);
     for (int i = 0; i < 8; i++) {
         mAccessPointAnimes[i].mOpen = atn::D3AnimeInstance::SetTask(this, "/data/d2anime/ui_access_point_op.d2a", 1);
         mAccessPointAnimes[i].mOpen->SetTaskPause(1);
@@ -585,10 +585,10 @@ void GameUI::fn_803D022C() {
 }
 
 void GameUI::fn_803D0B20() {
-    if (mUnkDC8 != 0) {
+    if (mIsBattleLoaded != 0) {
         return;
     }
-    mUnkDC8 = 1;
+    mIsBattleLoaded = 1;
 
     mIconMark2.LoadRequest("data/texture/icon_mark2.texture");
     mIconMark2Shine.LoadRequest("data/texture/icon_mark2_shine.texture");
@@ -611,13 +611,13 @@ void GameUI::fn_803D0B20() {
     for (int i = 0; i < 32; i++) {
         mOverlookInfo[i] = atn::D2A_TaskInstanceFBig::SetTask(this, "data/d2anime/ui_overlook_info.d2a");
         mOverlookInfo[i]->SetTaskPause(1);
-        mUnkF94[i] = 0;
-        mUnk1014[i] = i;
+        mOverlookCharas[i] = 0;
+        mOverlookOrder[i] = i;
     }
     for (int i = 0; i < 8; i++) {
         mOverlookSkill[i] = atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/ui_overlook_skill.d2a");
         mOverlookSkill[i]->SetTaskPause(1);
-        mUnk10D4[i] = 0;
+        mOverlookEffects[i] = 0;
     }
     mCursor = atn::D2A_Task::SetTask(this, "data/d2anime/ui_cursor.d2a", 0);
     mCursor->SetTaskPause(1);
@@ -633,11 +633,11 @@ void GameUI::fn_803D0B20() {
         mPointSlashes[i] = atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/ui_point_slash.d2a");
         mPointSlashes[i]->SetTaskPause(1);
     }
-    mUnk874 = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_point_slash.d2a", 0);
-    mUnk874->SetTaskPause(1);
+    mPointWallSlash = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_point_slash.d2a", 0);
+    mPointWallSlash->SetTaskPause(1);
     for (int i = 0; i < 4; i++) {
-        mUnk878[i] = atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/ui_point_slash.d2a");
-        mUnk878[i]->SetTaskPause(1);
+        mPointWallSlashes[i] = atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/ui_point_slash.d2a");
+        mPointWallSlashes[i]->SetTaskPause(1);
     }
     mReplay[REPLAY_OPEN] = atn::D2A_Task::SetTask(this, "data/d2anime/ui_replay_open.d2a", 0);
     mReplay[REPLAY_OPEN]->SetTaskPause(1);
@@ -673,28 +673,28 @@ void GameUI::fn_803D0B20() {
     mWeakpointLoop->SetTaskPause(1);
     mWeakpointText = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_weakpoint_text.d2a", 0);
     mWeakpointText->SetTaskPause(1);
-    mUnk1158.LoadRequest("data/eff/ef_ui006e_01.eff");
-    mUnk1164.LoadRequest("data/eff/ef_ui006d_01.eff");
-    mUnk1554[0].LoadRequest("data/eff/ef_ui014e_01.eff");
-    mUnk1584[0].LoadRequest("data/eff/ef_ui014d_01.eff");
-    mUnk1554[1].LoadRequest("data/eff/ef_ui015e_01.eff");
-    mUnk1584[1].LoadRequest("data/eff/ef_ui015d_01.eff");
-    mUnk1554[2].LoadRequest("data/eff/ef_ui016e_01.eff");
-    mUnk1584[2].LoadRequest("data/eff/ef_ui016d_01.eff");
-    mUnk1554[3].LoadRequest("data/eff/ef_ui017e_01.eff");
-    mUnk1584[3].LoadRequest("data/eff/ef_ui017d_01.eff");
-    mUnk2544 = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_event_icon_new_map_opcl.d2a", 0);
-    mUnk2544->SetTaskPause(1);
-    mUnk2548 = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_event_icon_new_map_loop.d2a", 0);
-    mUnk2548->SetTaskPause(1);
+    mAreaStartEff.LoadRequest("data/eff/ef_ui006e_01.eff");
+    mAreaEndEff.LoadRequest("data/eff/ef_ui006d_01.eff");
+    mTacViewStartEffs[0].LoadRequest("data/eff/ef_ui014e_01.eff");
+    mTacViewEndEffs[0].LoadRequest("data/eff/ef_ui014d_01.eff");
+    mTacViewStartEffs[1].LoadRequest("data/eff/ef_ui015e_01.eff");
+    mTacViewEndEffs[1].LoadRequest("data/eff/ef_ui015d_01.eff");
+    mTacViewStartEffs[2].LoadRequest("data/eff/ef_ui016e_01.eff");
+    mTacViewEndEffs[2].LoadRequest("data/eff/ef_ui016d_01.eff");
+    mTacViewStartEffs[3].LoadRequest("data/eff/ef_ui017e_01.eff");
+    mTacViewEndEffs[3].LoadRequest("data/eff/ef_ui017d_01.eff");
+    mEventIconNewMapOpen = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_event_icon_new_map_opcl.d2a", 0);
+    mEventIconNewMapOpen->SetTaskPause(1);
+    mEventIconNewMapLoop = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_event_icon_new_map_loop.d2a", 0);
+    mEventIconNewMapLoop->SetTaskPause(1);
     mMagic3 = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_magic_3.d2b", 0);
     mMagic3->SetTaskPause(1);
-    mUnk2550[0] = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_in_coming_enemy.d2b", 0);
-    mUnk2550[1] = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_strong_enemy.d2b", 0);
-    mUnk2550[2] = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_tension_max.d2b", 0);
+    mBattleNotices[0] = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_in_coming_enemy.d2b", 0);
+    mBattleNotices[1] = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_strong_enemy.d2b", 0);
+    mBattleNotices[2] = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_tension_max.d2b", 0);
     for (int i = 0; i < 3; i++) {
-        if (mUnk2550[i] != 0) {
-            mUnk2550[i]->SetTaskPause(1);
+        if (mBattleNotices[i] != 0) {
+            mBattleNotices[i]->SetTaskPause(1);
         }
     }
     mCircleBreak = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_circle_break.d2b", 0);
@@ -710,10 +710,10 @@ void GameUI::fn_803D0B20() {
 }
 
 void GameUI::fn_803D11B4() {
-    if (mUnkDC8 == 0) {
+    if (mIsBattleLoaded == 0) {
         return;
     }
-    mUnkDC8 = 0;
+    mIsBattleLoaded = 0;
 
     mIconMark2.Release();
     mIconMark2Shine.Release();
@@ -736,13 +736,13 @@ void GameUI::fn_803D11B4() {
     for (int i = 0; i < 32; i++) {
         mOverlookInfo[i]->DeleteTask();
         mOverlookInfo[i] = 0;
-        mUnkF94[i] = 0;
-        mUnk1014[i] = i;
+        mOverlookCharas[i] = 0;
+        mOverlookOrder[i] = i;
     }
     for (int i = 0; i < 8; i++) {
         mOverlookSkill[i]->DeleteTask();
         mOverlookSkill[i] = 0;
-        mUnk10D4[i] = 0;
+        mOverlookEffects[i] = 0;
     }
     mCursor->DeleteTask();
     mCursor = 0;
@@ -758,11 +758,11 @@ void GameUI::fn_803D11B4() {
         mPointSlashes[i]->DeleteTask();
         mPointSlashes[i] = 0;
     }
-    mUnk874->DeleteTask();
-    mUnk874 = 0;
+    mPointWallSlash->DeleteTask();
+    mPointWallSlash = 0;
     for (int i = 0; i < 4; i++) {
-        mUnk878[i]->DeleteTask();
-        mUnk878[i] = 0;
+        mPointWallSlashes[i]->DeleteTask();
+        mPointWallSlashes[i] = 0;
     }
     mReplay[REPLAY_OPEN]->DeleteTask();
     mReplay[REPLAY_OPEN] = 0;
@@ -792,30 +792,30 @@ void GameUI::fn_803D11B4() {
     mResultParamOpen = 0;
     mResultParamLoop->DeleteTask();
     mResultParamLoop = 0;
-    mUnk111C = 0;
-    mUnk112C = 0;
+    mIsResultParamDrawn = 0;
+    mIsResultKept = 0;
     mWeakpointOpen->DeleteTask();
     mWeakpointOpen = 0;
     mWeakpointLoop->DeleteTask();
     mWeakpointLoop = 0;
     mWeakpointText->DeleteTask();
     mWeakpointText = 0;
-    mUnk1158.Destroy();
-    mUnk1164.Destroy();
+    mAreaStartEff.Destroy();
+    mAreaEndEff.Destroy();
     for (int i = 0; i < 4; i++) {
-        mUnk1554[i].Destroy();
-        mUnk1584[i].Destroy();
+        mTacViewStartEffs[i].Destroy();
+        mTacViewEndEffs[i].Destroy();
     }
-    mUnk2544->DeleteTask();
-    mUnk2544 = 0;
-    mUnk2548->DeleteTask();
-    mUnk2548 = 0;
+    mEventIconNewMapOpen->DeleteTask();
+    mEventIconNewMapOpen = 0;
+    mEventIconNewMapLoop->DeleteTask();
+    mEventIconNewMapLoop = 0;
     mMagic3->DeleteTask();
     mMagic3 = 0;
     for (int i = 0; i < 3; i++) {
-        if (mUnk2550[i] != 0) {
-            mUnk2550[i]->DeleteTask();
-            mUnk2550[i] = 0;
+        if (mBattleNotices[i] != 0) {
+            mBattleNotices[i]->DeleteTask();
+            mBattleNotices[i] = 0;
         }
     }
     if (mCircleBreak != 0) {
@@ -840,13 +840,13 @@ void GameUI::fn_803D11B4() {
 
 int GameUI::fn_803D1574() {
     int isLoading = 0;
-    if (mUnkDC8 != 0) {
+    if (mIsBattleLoaded != 0) {
         if (mIconMark2.IsLoading() || mIconMark2Shine.IsLoading() || mIconMark.IsLoading() ||
             mIconMarkShine.IsLoading()) {
             isLoading = 1;
         }
         for (int i = 0; i < 4; i++) {
-            if (mUnk1554[i].IsLoading() || mUnk1584[i].IsLoading()) {
+            if (mTacViewStartEffs[i].IsLoading() || mTacViewEndEffs[i].IsLoading()) {
                 isLoading = 1;
             }
         }
@@ -930,8 +930,8 @@ void GameUI::fn_803D164C() {
         mHpShine[i]->SetTaskPause(0);
         mHpShine[i]->FreezeTask();
     }
-    mUnk5B8->SetTaskPause(0);
-    mUnk5B8->FreezeTask();
+    mPlayerHp->SetTaskPause(0);
+    mPlayerHp->FreezeTask();
     mBossFrame->SetLoop(0);
     mBossFrame->SetTaskPause(0);
     mBossFrame->FreezeTask();
@@ -1012,7 +1012,7 @@ void GameUI::fn_803D164C() {
     mSeekShine->SetTaskPause(0);
     mSeekShine->SetLoop(1);
     mSeekShine->FreezeTask();
-    mUnk838 = 0;
+    mSeekShineWaitFrame = 0;
     for (int i = 0; i < 8; i++) {
         mAccessPointAnimes[i].mOpen->SetTaskPause(0);
         mAccessPointAnimes[i].mOpen->FreezeTask();
@@ -1038,10 +1038,10 @@ void GameUI::fn_803D164C() {
     mMapName->SetTaskPause(0);
     mMapName->FreezeTask();
     mMapName->SetLoop(0);
-    mUnk2644 = 0;
-    mUnk2648 = 0;
-    mUnk264C = 45;
-    mUnk2650 = 0;
+    mIsMapNameShown = 0;
+    mMapNameId = 0;
+    mMapNameTime = 45;
+    mMapNameFrame = 0;
     mNewMapOpen->SetTaskPause(0);
     mNewMapOpen->FreezeTask();
     mNewMapOpen->SetLoop(0);
@@ -1067,7 +1067,7 @@ void GameUI::fn_803D164C() {
 }
 
 void GameUI::fn_803D2194() {
-    if (mUnkDC8 == 0) {
+    if (mIsBattleLoaded == 0) {
         return;
     }
 
@@ -1121,13 +1121,13 @@ void GameUI::fn_803D2194() {
         mPointSlashes[i]->SetLoop(0);
         mPointSlashes[i]->FreezeTask();
     }
-    mUnk874->SetTaskPause(0);
-    mUnk874->SetLoop(0);
-    mUnk874->FreezeTask();
+    mPointWallSlash->SetTaskPause(0);
+    mPointWallSlash->SetLoop(0);
+    mPointWallSlash->FreezeTask();
     for (int i = 0; i < 4; i++) {
-        mUnk878[i]->SetTaskPause(0);
-        mUnk878[i]->SetLoop(0);
-        mUnk878[i]->FreezeTask();
+        mPointWallSlashes[i]->SetTaskPause(0);
+        mPointWallSlashes[i]->SetLoop(0);
+        mPointWallSlashes[i]->FreezeTask();
     }
     mReplay[REPLAY_OPEN]->SetTaskPause(0);
     mReplay[REPLAY_OPEN]->FreezeTask();
@@ -1179,21 +1179,21 @@ void GameUI::fn_803D2194() {
     mWeakpointText->SetTaskPause(0);
     mWeakpointText->FreezeTask();
     mWeakpointText->SetLoop(0);
-    mUnk2544->SetTaskPause(0);
-    mUnk2544->FreezeTask();
-    mUnk2544->SetLoop(0);
-    mUnk2548->SetTaskPause(0);
-    mUnk2548->FreezeTask();
+    mEventIconNewMapOpen->SetTaskPause(0);
+    mEventIconNewMapOpen->FreezeTask();
+    mEventIconNewMapOpen->SetLoop(0);
+    mEventIconNewMapLoop->SetTaskPause(0);
+    mEventIconNewMapLoop->FreezeTask();
     mMagic3->SetTaskPause(0);
     mMagic3->FreezeTask();
     mMagic3->SetLoop(0);
     mMagic3->SetTimerEnd();
     for (int i = 0; i < 3; i++) {
-        if (mUnk2550[i] != 0) {
-            mUnk2550[i]->SetTaskPause(0);
-            mUnk2550[i]->SetLoop(0);
-            mUnk2550[i]->SetTimerEnd();
-            mUnk2550[i]->FreezeTask();
+        if (mBattleNotices[i] != 0) {
+            mBattleNotices[i]->SetTaskPause(0);
+            mBattleNotices[i]->SetLoop(0);
+            mBattleNotices[i]->SetTimerEnd();
+            mBattleNotices[i]->FreezeTask();
         }
     }
     if (mCircleBreak != 0) {
@@ -1284,7 +1284,7 @@ void GameUI::fn_803D2A6C() {
         mHp[i]->FreezeTask();
         mHpShine[i]->FreezeTask();
     }
-    mUnk5B8->FreezeTask();
+    mPlayerHp->FreezeTask();
     mBossFrame->FreezeTask();
     for (int i = 0; i < 4; i++) {
         mBossHp[i]->FreezeTask();
@@ -1327,7 +1327,7 @@ void GameUI::fn_803D2A6C() {
         mSeekShine->ResetTimer();
     }
     mSeekShine->FreezeTask();
-    mUnk85C.clear();
+    mSlashTargets.clear();
     if (mSlashShine != 0) {
         mSlashShine->FreezeTask();
     }
@@ -1346,10 +1346,10 @@ void GameUI::fn_803D2A6C() {
             mPointSlashes[i]->ResetTimer();
             mPointSlashes[i]->FreezeTask();
         }
-        mUnk874->FreezeTask();
+        mPointWallSlash->FreezeTask();
         for (int i = 0; i < 4; i++) {
-            mUnk878[i]->ResetTimer();
-            mUnk878[i]->FreezeTask();
+            mPointWallSlashes[i]->ResetTimer();
+            mPointWallSlashes[i]->FreezeTask();
         }
     }
     for (int i = 0; i < 8; i++) {
@@ -1370,7 +1370,7 @@ void GameUI::fn_803D2A6C() {
     mItemAtari->FreezeTask();
     mMusic->FreezeTask();
 
-    if (!IsUnk2638()) {
+    if (!IsTownClosed()) {
         return;
     }
     if (MP::Manager2::Instance() != 0 && !MP::Manager2::Instance()->IsUnkA()) {
@@ -1409,23 +1409,23 @@ void GameUI::fn_803D2A6C() {
             if (player->GetCtrlMode() == 6 && player->GetCtrlModeSub() == 0x1C) {
                 rate = 0.0f;
             }
-            float diff = atn::Lerp(-0.25f, -1.0f, 0.5f * (rate * rate + rate)) - mUnk4C;
+            float diff = atn::Lerp(-0.25f, -1.0f, 0.5f * (rate * rate + rate)) - mDamageEffRate;
             if (diff > 0.0f) {
-                mUnk4C += MIN(diff, 0.05f * atn::RenderConfig::Order()->GetFrameStep());
+                mDamageEffRate += MIN(diff, 0.05f * atn::RenderConfig::Order()->GetFrameStep());
             } else if (diff < 0.0f) {
-                mUnk4C += MAX(diff, -0.04f * atn::RenderConfig::Order()->GetFrameStep());
+                mDamageEffRate += MAX(diff, -0.04f * atn::RenderConfig::Order()->GetFrameStep());
             }
-            mUnk4C = MIN(1.0f, MAX(-1.0f, mUnk4C));
+            mDamageEffRate = MIN(1.0f, MAX(-1.0f, mDamageEffRate));
             atn::RenderConfig::DamageEffect param = atn::RenderConfig::Order()->GetUnk374();
-            param.mEnabled = !(mUnk4C < -0.8f);
-            mUnk48 += atn::RenderConfig::Order()->GetFrameStep();
-            if (mUnk48 >= 60.0f) {
-                mUnk48 -= 60.0f;
+            param.mEnabled = !(mDamageEffRate < -0.8f);
+            mDamageEffFrame += atn::RenderConfig::Order()->GetFrameStep();
+            if (mDamageEffFrame >= 60.0f) {
+                mDamageEffFrame -= 60.0f;
             }
-            float wave = atn::math::Sin(2.0f * (float)M_PI * (mUnk48 / 60.0f));
+            float wave = atn::math::Sin(2.0f * (float)M_PI * (mDamageEffFrame / 60.0f));
             param.mAngle = atn::math::DegreeToRadian(1.6f + 0.05f * wave);
             param.mColor.Set(0.0f, 0.3f, 0.3f, 1.0f);
-            param.mZoom = mUnk4C + 0.05f * wave;
+            param.mZoom = mDamageEffRate + 0.05f * wave;
             param.mScale = 0.0f;
             atn::RenderConfig::Order()->SetUnk374(param);
         }
@@ -1435,7 +1435,7 @@ void GameUI::fn_803D2A6C() {
         int nearestIndex = 0;
         if (player->fn_80179FA8()) {
             for (EnemyTask* enemy = EnemyManager::Order()->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-                if (mUnk85C.full()) {
+                if (mSlashTargets.full()) {
                     break;
                 }
                 if (!enemy->GetStatus()->GetCondition_20() && enemy->IsUnkD() && !enemy->IsUnkJ() &&
@@ -1458,11 +1458,11 @@ void GameUI::fn_803D2A6C() {
                         if (distance < 60.0f) {
                             if (nearest > distance) {
                                 nearest = distance;
-                                nearestIndex = mUnk85C.size();
+                                nearestIndex = mSlashTargets.size();
                             }
-                            if (enemy == mUnk764.mUnk0C) {
+                            if (enemy == mButtonRHelp.mTarget) {
                                 nearest = 0.0f;
-                                nearestIndex = mUnk85C.size();
+                                nearestIndex = mSlashTargets.size();
                             }
                             if (distance < best) {
                                 best = distance;
@@ -1471,19 +1471,19 @@ void GameUI::fn_803D2A6C() {
                         }
                     }
                     if (bestIndex >= 0) {
-                        mUnk85C.push_back(enemy);
+                        mSlashTargets.push_back(enemy);
                     }
                 }
             }
         }
-        if (!mUnk85C.empty()) {
-            switch (mUnk764.mUnk00) {
+        if (!mSlashTargets.empty()) {
+            switch (mButtonRHelp.mAction) {
                 case 1:
-                    mUnk764.mUnk00 = 14;
+                    mButtonRHelp.mAction = 14;
                 case 10:
                     if (mLeverRotate != 0) {
                         mLeverRotate->MeltTask();
-                        atn::Vector3 direction = mUnk85C[nearestIndex]->GetPosition() - player->GetPosition();
+                        atn::Vector3 direction = mSlashTargets[nearestIndex]->GetPosition() - player->GetPosition();
                         direction.Normalize();
                         atn::DirectionToRotation(direction);
                         float angle =
@@ -1499,35 +1499,35 @@ void GameUI::fn_803D2A6C() {
 
         // Help for the buttons.
         int isChanged = 0;
-        if (mUnk764.mUnk00 != mUnk748.mUnk00) {
+        if (mButtonRHelp.mAction != mLastButtonRHelp.mAction) {
             isChanged = 1;
-            memcpy(&mUnk780, &mUnk748, sizeof(mUnk780));
-            if (mUnk764.mUnk00 == 6 && mUnk764.mUnk04 == 2) {
-                mUnk2660 |= 0x20;
+            memcpy(&mButtonRCloseHelp, &mLastButtonRHelp, sizeof(mButtonRCloseHelp));
+            if (mButtonRHelp.mAction == 6 && mButtonRHelp.mGimmickAction == 2) {
+                mSoundFlags |= 0x20;
             }
         }
-        if (mUnk764.mUnk00 >= 0 && mUnk764.mUnk04 != 12 && mUnk764.mUnk04 != 13) {
-            fn_803E3468(mButtonROpen, mButtonArrow, &mUnk764, 0);
+        if (mButtonRHelp.mAction >= 0 && mButtonRHelp.mGimmickAction != 12 && mButtonRHelp.mGimmickAction != 13) {
+            fn_803E3468(mButtonROpen, mButtonArrow, &mButtonRHelp, 0);
         }
-        if (mUnk780.mUnk00 >= 0 && mUnk780.mUnk04 != 12 && mUnk780.mUnk04 != 13) {
-            fn_803E3468(mButtonRClose, 0, &mUnk780, 0);
+        if (mButtonRCloseHelp.mAction >= 0 && mButtonRCloseHelp.mGimmickAction != 12 && mButtonRCloseHelp.mGimmickAction != 13) {
+            fn_803E3468(mButtonRClose, 0, &mButtonRCloseHelp, 0);
         }
         if (isChanged) {
             mButtonROpen->ResetTimer();
             mButtonRClose->ResetTimer();
-            if (mReactionOpen[mUnk764.mUnk18]->IsFinished()) {
-                mReactionOpen[mUnk764.mUnk18]->ResetTimer();
+            if (mReactionOpen[mButtonRHelp.mReactionIndex]->IsFinished()) {
+                mReactionOpen[mButtonRHelp.mReactionIndex]->ResetTimer();
             }
         }
         isLeftChanged = 0;
-        if (mUnk7C0.mUnk00 != mUnk7F8.mUnk00) {
+        if (mButtonLHelp.mAction != mLastButtonLHelp.mAction) {
             isLeftChanged = 1;
-            memcpy(&mUnk7DC, &mUnk7F8, sizeof(mUnk7DC));
+            memcpy(&mButtonLCloseHelp, &mLastButtonLHelp, sizeof(mButtonLCloseHelp));
         }
         int isSeek = 0;
-        if (mUnk7C0.mUnk00 >= 0) {
-            fn_803E3468(mButtonLOpen, 0, &mUnk7C0, 0);
-            if (Config::Order()->GetUI().mShowActionIcon && mUnk7C0.mUnk00 == 17) {
+        if (mButtonLHelp.mAction >= 0) {
+            fn_803E3468(mButtonLOpen, 0, &mButtonLHelp, 0);
+            if (Config::Order()->GetUI().mShowActionIcon && mButtonLHelp.mAction == 17) {
                 isSeek = 1;
                 if (mSeekShineOpen->IsFinished()) {
                     mSeekShine->MeltTask();
@@ -1537,8 +1537,8 @@ void GameUI::fn_803D2A6C() {
                         if (GameTask::Order() != 0 && GameTask::Order()->GetScene() != 0 &&
                             GameTask::Order()->GetScene()->IsQueriedTask() &&
                             GameTask::Order()->GetScene()->fn_803CC900() > 0) {
-                            mUnk2660 |= 0x10;
-                            mUnk265C = 1;
+                            mSoundFlags |= 0x10;
+                            mSeekSoundStep = 1;
                         }
                     }
                     mSeekShineOpen->MeltTask();
@@ -1546,16 +1546,16 @@ void GameUI::fn_803D2A6C() {
             }
         }
         if (!isSeek) {
-            mUnk838--;
-            if (mUnk838 < 0) {
-                mUnk838 = 0;
+            mSeekShineWaitFrame--;
+            if (mSeekShineWaitFrame < 0) {
+                mSeekShineWaitFrame = 0;
                 mSeekShineOpen->ResetTimer();
             }
         } else {
-            mUnk838 = 90;
+            mSeekShineWaitFrame = 90;
         }
-        if (mUnk7DC.mUnk00 >= 0) {
-            fn_803E3468(mButtonLClose, 0, &mUnk7DC, 0);
+        if (mButtonLCloseHelp.mAction >= 0) {
+            fn_803E3468(mButtonLClose, 0, &mButtonLCloseHelp, 0);
         }
         if (isLeftChanged) {
             mButtonLOpen->ResetTimer();
@@ -1563,11 +1563,11 @@ void GameUI::fn_803D2A6C() {
         }
 
         if (camera->GetMode() != 6 && camera->GetMode() != 5) {
-            if (mUnk764.mUnk00 == 10 && mSlashShine != 0 && mUnk764.mUnk0C != 0) {
+            if (mButtonRHelp.mAction == 10 && mSlashShine != 0 && mButtonRHelp.mTarget != 0) {
                 mSlashShine->MeltTask();
-                const atn::Matrix3x4* head = mUnk764.mUnk0C->GetModel()->GetNodeMatrix("head");
+                const atn::Matrix3x4* head = mButtonRHelp.mTarget->GetModel()->GetNodeMatrix("head");
                 atn::Vector3 position =
-                    head != 0 ? head->GetTranslation() : mUnk764.mUnk0C->GetColliCapsule()->GetShape().mEnd;
+                    head != 0 ? head->GetTranslation() : mButtonRHelp.mTarget->GetColliCapsule()->GetShape().mEnd;
                 position.y += 2.0f;
                 atn::Vector3 screenPosition = atn::RenderManager::Order()->GetScreenPosition(position);
                 if (screenPosition.z >= 0.0f && screenPosition.z <= 1.0f) {
@@ -1582,11 +1582,11 @@ void GameUI::fn_803D2A6C() {
             if (player->GetHide() && !player->GetHideSide() && !player->GetGuard() &&
                 player->GetMainArms() != 0 && player->GetMainArms()->GetCategory() == 0 &&
                 GameTask::Order()->fn_803761A4()) {
-                for (unsigned int i = 0; i < mUnk85C.size(); i++) {
-                    if (mUnk85C[i] != mUnk764.mUnk0C) {
-                        const atn::Matrix3x4* head = mUnk85C[i]->GetModel()->GetNodeMatrix("head");
+                for (unsigned int i = 0; i < mSlashTargets.size(); i++) {
+                    if (mSlashTargets[i] != mButtonRHelp.mTarget) {
+                        const atn::Matrix3x4* head = mSlashTargets[i]->GetModel()->GetNodeMatrix("head");
                         atn::Vector3 position =
-                            head != 0 ? head->GetTranslation() : mUnk85C[i]->GetColliCapsule()->GetShape().mEnd;
+                            head != 0 ? head->GetTranslation() : mSlashTargets[i]->GetColliCapsule()->GetShape().mEnd;
                         position.y += 2.0f;
                         atn::Vector3 screenPosition =
                             atn::RenderManager::Order()->GetScreenPosition(position);
@@ -1627,21 +1627,21 @@ void GameUI::fn_803D2A6C() {
                     }
                 }
                 if (index >= 0) {
-                    mUnk874->MeltTask();
+                    mPointWallSlash->MeltTask();
                     atn::Vector3 screenPosition =
                         atn::RenderManager::Order()->GetScreenPosition(targets[index].first);
-                    mUnk874->SetVariablePos("base_point", screenPosition.x, 0);
-                    mUnk874->SetVariablePos("base_point", screenPosition.y, 1);
+                    mPointWallSlash->SetVariablePos("base_point", screenPosition.x, 0);
+                    mPointWallSlash->SetVariablePos("base_point", screenPosition.y, 1);
                     control->SetUnk50(targets[index].second);
                 }
                 int count = 0;
                 for (unsigned int i = 0; i < targets.size(); i++) {
                     if (index != i) {
-                        mUnk878[count]->MeltTask();
+                        mPointWallSlashes[count]->MeltTask();
                         atn::Vector3 screenPosition =
                             atn::RenderManager::Order()->GetScreenPosition(targets[i].first);
-                        mUnk878[count]->SetVariablePos("base_point", screenPosition.x, 0);
-                        mUnk878[count]->SetVariablePos("base_point", screenPosition.y, 1);
+                        mPointWallSlashes[count]->SetVariablePos("base_point", screenPosition.x, 0);
+                        mPointWallSlashes[count]->SetVariablePos("base_point", screenPosition.y, 1);
                         count++;
                     }
                     if (count >= 4) {
@@ -1653,10 +1653,10 @@ void GameUI::fn_803D2A6C() {
 
         fn_803E0E10(player, &mPlayer, -1);
 
-        if (mUnk728 != 0) {
+        if (mIsLeverShown != 0) {
             Config::Order()->GetPlayer();
             int type = SetConfig::GetInstance()->GetShakeType();
-            if (mUnk724 == 0) {
+            if (mLeverFrame == 0) {
                 mLeverOpen[0]->SetTimerEnd();
                 mLeverLoop[0]->ResetTimer();
                 mLeverOpen[1]->SetTimerEnd();
@@ -1669,19 +1669,19 @@ void GameUI::fn_803D2A6C() {
             } else {
                 mLeverLoop[type]->MeltTask();
             }
-            mUnk724++;
+            mLeverFrame++;
         } else {
-            mUnk724 = 0;
+            mLeverFrame = 0;
         }
-        mUnk728 = 0;
-        if (mUnk738 != 0) {
+        mIsLeverShown = 0;
+        if (mIsEventButtonShown != 0) {
             atn::Vector4 uv(0.0f, 0.0f, 0.0f, 0.0f);
             uv = Config::Order()->GetKeyInput().GetButtonUv(0);
             mEventButtonLoop->SetVariableUv("btnUv", uv);
             mEventButtonLoop->SetVariableUv("btnUvMask", uv);
             mEventButton->SetVariableUv("btnUv", uv);
             mEventButton->SetVariableUv("btnUvMask", uv);
-            if (mUnk734 == 0) {
+            if (mEventButtonFrame == 0) {
                 mEventButton->ResetTimer();
                 mEventButtonLoop->ResetTimer();
                 atn::SE::Play(sSoundNames[0], 1.0f, 0, -1);
@@ -1691,11 +1691,11 @@ void GameUI::fn_803D2A6C() {
             } else {
                 mEventButton->MeltTask();
             }
-            mUnk734++;
+            mEventButtonFrame++;
         } else {
-            mUnk734 = 0;
+            mEventButtonFrame = 0;
         }
-        mUnk738 = 0;
+        mIsEventButtonShown = 0;
 
         // HP over the player.
         {
@@ -1708,20 +1708,20 @@ void GameUI::fn_803D2A6C() {
             screenPosition = atn::RenderManager::Order()->GetScreenPosition(position);
             if ((!chara->GetStatus()->GetCondition_20() || chara->IsUnkD()) && chara->HasMainArms() &&
                 SetConfig::GetInstance()->IsPlayerHpBarShow()) {
-                mUnk5B8->MeltTask();
-                mUnk5B8->SetVariablePos("base_point", screenPosition.x, 0);
-                mUnk5B8->SetVariablePos("base_point", screenPosition.y, 1);
-                mUnk5B8->SetVariableFloat("hpRate",
+                mPlayerHp->MeltTask();
+                mPlayerHp->SetVariablePos("base_point", screenPosition.x, 0);
+                mPlayerHp->SetVariablePos("base_point", screenPosition.y, 1);
+                mPlayerHp->SetVariableFloat("hpRate",
                                           chara->GetStatus()->mHP / (float)chara->GetStatus()->mBaseParam.mMaxHP);
-                mUnk5B8->SetVariableFloat("hpColR", 130.0f);
-                mUnk5B8->SetVariableFloat("hpColG", 208.0f);
-                mUnk5B8->SetVariableFloat("hpColB", 80.0f);
+                mPlayerHp->SetVariableFloat("hpColR", 130.0f);
+                mPlayerHp->SetVariableFloat("hpColG", 208.0f);
+                mPlayerHp->SetVariableFloat("hpColB", 80.0f);
                 unsigned int flags = chara->fn_801799BC();
                 if ((flags & 1) == 1 || (flags & 4) == 4 || (flags & 8) == 8) {
-                    mUnk5B8->SetVariableFloat("heal", 1.0f);
+                    mPlayerHp->SetVariableFloat("heal", 1.0f);
                 } else {
-                    mUnk5B8->ResetTimer();
-                    mUnk5B8->SetVariableFloat("heal", 0.0f);
+                    mPlayerHp->ResetTimer();
+                    mPlayerHp->SetVariableFloat("heal", 0.0f);
                 }
             }
         }
@@ -1731,11 +1731,11 @@ void GameUI::fn_803D2A6C() {
             if (GameTask::Order() != 0 && !GameTask::Order()->GetNextSceneInfo().HasUnk2C()) {
                 fn_803DF648(1);
             }
-            for (unsigned int i = 0; i < mUnk2F0.size(); i++) {
+            for (unsigned int i = 0; i < mSortedFriends.size(); i++) {
                 int index = i;
-                PlayerInfo* info = mUnk2F0[i];
+                PlayerInfo* info = mSortedFriends[i];
                 CharaTask* chara = info->mChara;
-                fn_803E0E10(chara, mUnk2F0[i], index);
+                fn_803E0E10(chara, mSortedFriends[i], index);
                 if (MP::Manager2::Instance() != 0 &&
                     (MP::Manager2::Instance()->GetUnk50C() != 0 || !MP::Manager2::Instance()->fn_803D7060())) {
                     if (mIconInfos[index].mCurrent >= 0) {
@@ -1790,7 +1790,7 @@ void GameUI::fn_803D2A6C() {
                             mIconInfos[index].mAnim[type]->SetVariableString(
                                 "voiceMsg", GameTextList::GetInstance()->GetText(type + 227));
                             if (type == 1) {
-                                mUnk2660 |= 0x40;
+                                mSoundFlags |= 0x40;
                             }
                         }
                     }
@@ -1798,11 +1798,11 @@ void GameUI::fn_803D2A6C() {
                     mIconInfos[index].mCurrent = -1;
                 }
                 if (info->mVisible) {
-                    info->mUnk00 = MIN(info->mUnk00 + 1, 20);
+                    info->mSlideFrame = MIN(info->mSlideFrame + 1, 20);
                 } else {
-                    info->mUnk00 = MAX(info->mUnk00 - 1, 0);
+                    info->mSlideFrame = MAX(info->mSlideFrame - 1, 0);
                 }
-                if (!info->mVisible && info->mUnk00 <= 0) {
+                if (!info->mVisible && info->mSlideFrame <= 0) {
                     info->mChara = 0;
                 }
             }
@@ -1879,9 +1879,9 @@ void GameUI::fn_803D2A6C() {
             mAspectEvent->MeltTask();
         }
         if (!mObjectLockHit->IsFinished()) {
-            atn::Vector3 a = mUnk888;
+            atn::Vector3 a = mObjectLockHitPoint1;
             a = atn::RenderManager::Order()->GetScreenPosition(a);
-            atn::Vector3 b = mUnk894;
+            atn::Vector3 b = mObjectLockHitPoint2;
             b = atn::RenderManager::Order()->GetScreenPosition(b);
             atn::Vector2 center(0.5f * (a.x + b.x), 0.5f * (a.y + b.y));
             atn::Vector2 size(0.5f * atn::Fabs(a.x - b.x), 0.5f * atn::Fabs(a.y - b.y));
@@ -1895,19 +1895,19 @@ void GameUI::fn_803D2A6C() {
         }
 
         // Message that the map is new.
-        if (mUnkD8C > 0 && mUnkD84 == 0) {
+        if (mNewMapType > 0 && mIsNewMapShown == 0) {
             mNewMapOpen->ResetTimer();
             mNewMapLoop->ResetTimer();
             mNewFlashCount = 0;
-            mUnkD84 = 1;
-            mUnkD88 = mUnkD8C;
+            mIsNewMapShown = 1;
+            mShownNewMapType = mNewMapType;
         }
-        if (mUnkD84 != 0) {
+        if (mIsNewMapShown != 0) {
             atn::Vector4 uv(0.0f, 0.0f, 0.0f, 0.0f);
             atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0);
             wchar_t text[32];
             memset(text, 0, sizeof(text));
-            switch (mUnkD88) {
+            switch (mShownNewMapType) {
                 case 1:
                     wcscpy(text, GameTextList::GetInstance()->GetText(451));
                     uv = Config::Order()->GetKeyInput().GetButtonUv(0);
@@ -1943,13 +1943,13 @@ void GameUI::fn_803D2A6C() {
                 if (mNewMapOpen->GetTimer() < mNewMapOpen->GetLastFrame()) {
                     mNewMapOpen->MeltTask();
                 } else {
-                    mUnkD84 = 0;
-                    mUnkD88 = 0;
+                    mIsNewMapShown = 0;
+                    mShownNewMapType = 0;
                     mNewFlashInfinity = 0;
                     mNewFlashCount = 0;
                     mNewMapLoop->ResetTimer();
                 }
-                mUnkD8C = 0;
+                mNewMapType = 0;
             }
         }
 
@@ -1992,7 +1992,7 @@ void GameUI::fn_803D2A6C() {
                             break;
                     }
                     if (open != 0 && loop != 0) {
-                        if (point.mUnk18) {
+                        if (point.mIsFar) {
                             if (point.mType == 5) {
                                 loop->GetModel()->SetLoop(0);
                                 float last = loop->GetModel()->GetLastFrame();
@@ -2027,11 +2027,11 @@ void GameUI::fn_803D2A6C() {
                             }
                             int count = mAccessPoints.size();
                             for (unsigned int j = 0; j < mAccessPoints.size(); j++) {
-                                if (mAccessPoints[j].mUnk18) {
+                                if (mAccessPoints[j].mIsFar) {
                                     count--;
                                 }
                             }
-                            if (point.mType == 5 && mUnkD6C > 0 && mUnkD6C >= count &&
+                            if (point.mType == 5 && mNearAccessPointNum > 0 && mNearAccessPointNum >= count &&
                                 0.0f == open->GetModel()->GetTimer()) {
                                 open->GetModel()->SetTimer(start);
                             }
@@ -2096,29 +2096,29 @@ void GameUI::fn_803D2A6C() {
                 }
             }
         }
-        mUnkD6C = mAccessPoints.size();
+        mNearAccessPointNum = mAccessPoints.size();
         for (unsigned int i = 0; i < mAccessPoints.size(); i++) {
-            if (mAccessPoints[i].mUnk18) {
-                mUnkD6C--;
+            if (mAccessPoints[i].mIsFar) {
+                mNearAccessPointNum--;
             }
         }
 
         // Name of the place.
-        if (mUnk2644 != 0) {
+        if (mIsMapNameShown != 0) {
             mMapName->MeltTask();
-            if (mUnk2650 > mUnk264C) {
+            if (mMapNameFrame > mMapNameTime) {
                 mMapName->SetTimerStep(-1.0f);
                 if (mMapName->GetTimer() <= 0.0f) {
-                    mUnk2644 = 0;
+                    mIsMapNameShown = 0;
                 }
             } else {
                 mMapName->SetTimerStep(1.0f);
                 if (mMapName->IsFinished()) {
-                    mUnk2650++;
+                    mMapNameFrame++;
                 }
             }
-            const wchar_t* name = fn_802168BC(mUnk2648);
-            int type = fn_80216908(mUnk2648);
+            const wchar_t* name = fn_802168BC(mMapNameId);
+            int type = fn_80216908(mMapNameId);
             if (name != 0) {
                 float width = atn::Font::Order()->GetFontSizeUnicode(20.0f, name, 1, 1, 0.0f);
                 mMapName->SetVariableString("mapName", name);
@@ -2136,12 +2136,12 @@ void GameUI::fn_803D2A6C() {
             mMusic->MeltTask();
         }
         mInfoBar->MeltTask();
-        if (mInfo.mUnk00 != 0) {
+        if (mInfo.mIsShown != 0) {
             std::vector<std::wstring> lines;
             const wchar_t* help = 0;
             wchar_t text[256];
             memset(text, 0, sizeof(text));
-            switch (mInfo.mUnk04) {
+            switch (mInfo.mType) {
                 case 0:
                     help = mInfo.mText.c_str();
                     break;
@@ -2173,9 +2173,9 @@ void GameUI::fn_803D2A6C() {
                 mInfoBar->SetVariableString("desc2", lines[2].c_str());
                 mInfoBar->SetVariableString("desc3", L"\0");
             }
-            mUnkDB0 = 2;
-        } else if (mUnkDB0 > 0) {
-            mUnkDB0--;
+            mInfoBarFrame = 2;
+        } else if (mInfoBarFrame > 0) {
+            mInfoBarFrame--;
             mInfoBar->SetTimerStep(1.0f);
         } else {
             mInfoBar->SetTimerStep(-1.0f);
@@ -2183,7 +2183,7 @@ void GameUI::fn_803D2A6C() {
         if (mInfoBar->GetTimer() >= 10.0f) {
             mInfoBar->SetTimer(10.0f);
         }
-        mInfo.mUnk00 = 0;
+        mInfo.mIsShown = 0;
     }
 
     if (isPlaying || GameTask::Order()->GetUnk54E4() == 0 || GameTask::Order()->GetUnk54E4() == 7 ||
@@ -2415,61 +2415,61 @@ void GameUI::fn_803D2A6C() {
         }
 
         // Help of an action in the middle or at its place.
-        if (mUnk834 != 0) {
-            fn_803E3468(mReactionShine[mUnk79C.mUnk18], 0, &mUnk79C, 1);
-            if (mReactionShine[mUnk79C.mUnk18]->IsFinished()) {
-                mUnk834 = 0;
+        if (mIsReactionShineShown != 0) {
+            fn_803E3468(mReactionShine[mReactionShineHelp.mReactionIndex], 0, &mReactionShineHelp, 1);
+            if (mReactionShine[mReactionShineHelp.mReactionIndex]->IsFinished()) {
+                mIsReactionShineShown = 0;
                 fn_803CF74C();
             }
         } else {
-            if (mUnk764.mUnk00 == 6 && !IsUnkD8C()) {
-                if (mReactionOpen[mUnk764.mUnk18]->GetTimer() <= 6.0f) {
-                    fn_803E3468(mReactionOpen[mUnk764.mUnk18], 0, &mUnk764, 1);
+            if (mButtonRHelp.mAction == 6 && !IsUnkD8C()) {
+                if (mReactionOpen[mButtonRHelp.mReactionIndex]->GetTimer() <= 6.0f) {
+                    fn_803E3468(mReactionOpen[mButtonRHelp.mReactionIndex], 0, &mButtonRHelp, 1);
                 }
-                if (mReactionOpen[mUnk764.mUnk18]->GetTimer() >= 6.0f) {
-                    fn_803E3468(mReactionLoop[mUnk764.mUnk18], mReactionArrow[mUnk764.mUnk18], &mUnk764, 1);
+                if (mReactionOpen[mButtonRHelp.mReactionIndex]->GetTimer() >= 6.0f) {
+                    fn_803E3468(mReactionLoop[mButtonRHelp.mReactionIndex], mReactionArrow[mButtonRHelp.mReactionIndex], &mButtonRHelp, 1);
                 }
             }
-            if (mUnk780.mUnk00 == 6) {
+            if (mButtonRCloseHelp.mAction == 6) {
                 if (!IsUnkD8C()) {
-                    if (mReactionOpen[mUnk780.mUnk18]->GetTimer() <= 6.0f) {
-                        mReactionOpen[mUnk780.mUnk18]->SetTimer(7.0f);
+                    if (mReactionOpen[mButtonRCloseHelp.mReactionIndex]->GetTimer() <= 6.0f) {
+                        mReactionOpen[mButtonRCloseHelp.mReactionIndex]->SetTimer(7.0f);
                     }
                     if (!IsUnkD8C()) {
-                        fn_803E3468(mReactionOpen[mUnk780.mUnk18], 0, &mUnk780, 1);
+                        fn_803E3468(mReactionOpen[mButtonRCloseHelp.mReactionIndex], 0, &mButtonRCloseHelp, 1);
                     }
                 }
-                if (mUnk764.mUnk00 != 6 && mReactionOpen[mUnk780.mUnk18]->IsFinished()) {
+                if (mButtonRHelp.mAction != 6 && mReactionOpen[mButtonRCloseHelp.mReactionIndex]->IsFinished()) {
                     fn_803CF74C();
                 }
             }
         }
-        mUnkD60.Set(0.0f, 0.0f, 0.0f);
-        if (mUnkD3C != 0) {
+        mAccessPointScreenPosition.Set(0.0f, 0.0f, 0.0f);
+        if (mIsAccessPointUsed != 0) {
             atn::Vector3 position = mAccessPoint.mPosition;
             if (mAccessPoint.mChara != 0) {
                 const atn::Matrix3x4* head = mAccessPoint.mChara->GetModel()->GetNodeMatrix("head");
                 position = head != 0 ? head->GetTranslation() + atn::Vector3(0.0f, 5.0f, 0.0f)
                                      : mAccessPoint.mChara->GetPosition() + atn::Vector3(0.0f, 15.0f, 0.0f);
             }
-            mUnkD60 = atn::RenderManager::Order()->GetScreenPosition(position);
+            mAccessPointScreenPosition = atn::RenderManager::Order()->GetScreenPosition(position);
         } else {
-            mUnkD60.x = atn::GraphicsDevice::Order()->fn_803D71BC() / 2.0f;
-            mUnkD60.y = atn::GraphicsDevice::Order()->fn_803D71CC() / 2.0f;
+            mAccessPointScreenPosition.x = atn::GraphicsDevice::Order()->fn_803D71BC() / 2.0f;
+            mAccessPointScreenPosition.y = atn::GraphicsDevice::Order()->fn_803D71CC() / 2.0f;
         }
         float offset = 0.0f;
-        if (mUnk764.mUnk04 == 12 || mUnk764.mUnk04 == 13) {
+        if (mButtonRHelp.mGimmickAction == 12 || mButtonRHelp.mGimmickAction == 13) {
             offset = 30.0f;
         }
-        mReactionOpen[mUnk764.mUnk18]->SetVariablePos("basePos", mUnkD60.x, 0);
-        mReactionOpen[mUnk764.mUnk18]->SetVariablePos("basePos", mUnkD60.y + offset, 1);
-        mReactionLoop[mUnk764.mUnk18]->SetVariablePos("basePos", mUnkD60.x, 0);
-        mReactionLoop[mUnk764.mUnk18]->SetVariablePos("basePos", mUnkD60.y + offset, 1);
-        mReactionShine[mUnk764.mUnk18]->SetVariablePos("basePos", mUnkD60.x, 0);
-        mReactionShine[mUnk764.mUnk18]->SetVariablePos("basePos", mUnkD60.y + offset, 1);
-        if (mReactionArrow[mUnk764.mUnk18] != 0) {
-            mReactionArrow[mUnk764.mUnk18]->SetVariablePos("basePos", mUnkD60.x, 0);
-            mReactionArrow[mUnk764.mUnk18]->SetVariablePos("basePos", mUnkD60.y + offset, 1);
+        mReactionOpen[mButtonRHelp.mReactionIndex]->SetVariablePos("basePos", mAccessPointScreenPosition.x, 0);
+        mReactionOpen[mButtonRHelp.mReactionIndex]->SetVariablePos("basePos", mAccessPointScreenPosition.y + offset, 1);
+        mReactionLoop[mButtonRHelp.mReactionIndex]->SetVariablePos("basePos", mAccessPointScreenPosition.x, 0);
+        mReactionLoop[mButtonRHelp.mReactionIndex]->SetVariablePos("basePos", mAccessPointScreenPosition.y + offset, 1);
+        mReactionShine[mButtonRHelp.mReactionIndex]->SetVariablePos("basePos", mAccessPointScreenPosition.x, 0);
+        mReactionShine[mButtonRHelp.mReactionIndex]->SetVariablePos("basePos", mAccessPointScreenPosition.y + offset, 1);
+        if (mReactionArrow[mButtonRHelp.mReactionIndex] != 0) {
+            mReactionArrow[mButtonRHelp.mReactionIndex]->SetVariablePos("basePos", mAccessPointScreenPosition.x, 0);
+            mReactionArrow[mButtonRHelp.mReactionIndex]->SetVariablePos("basePos", mAccessPointScreenPosition.y + offset, 1);
         }
 
         // Marks over the player.
@@ -2516,16 +2516,16 @@ void GameUI::fn_803D7850(CharaTask* from, CharaTask* to, int index, int a) {
         return;
     }
 
-    TacViewEffParent* effect = &mUnk15BC[index];
+    TacViewEffParent* effect = &mTacViewEffParents[index];
     direction.Normalize();
     start += direction * fromChara->GetHateLineRadius() * 1.5f;
     end -= direction * toChara->GetHateLineRadius() * 1.5f;
-    if (mUnk15B8 == 0) {
+    if (mIsTacViewEffShown == 0) {
         effect->mUnk60 = end;
         effect->mUnk78 = 0.0f;
     } else if (a != 0) {
         effect->mUnk78 = 1.0f;
-        mUnk2660 |= 0x2000;
+        mSoundFlags |= 0x2000;
     }
     float width = 0.5f;
     if (effect->mUnk78 > 0.0f) {
@@ -2544,7 +2544,7 @@ void GameUI::fn_803D7850(CharaTask* from, CharaTask* to, int index, int a) {
     effect->mStart.Scale(width, width, length);
     effect->mEnd = atn::TransMatrix(start + direction);
     effect->mEnd.Rotate(rotation);
-    if (mUnk15B8 == 0) {
+    if (mIsTacViewEffShown == 0) {
         int type = 3;
         if (from->mType != 2) {
             type = 0;
@@ -2553,17 +2553,17 @@ void GameUI::fn_803D7850(CharaTask* from, CharaTask* to, int index, int a) {
         } else if (from->mStatus.fn_80134270()) {
             type = 1;
         }
-        atn::EffectManager::GetInstance()->PlayEx(&mUnk1554[type], -1, 5, &effect->mStart, 0, 0, 1.0f, 0, 0, -1, 1);
-        atn::EffectManager::GetInstance()->PlayEx(&mUnk1584[type], -1, 5, &effect->mEnd, 0, 0, 1.0f, 0, 0, -1, 1);
+        atn::EffectManager::GetInstance()->PlayEx(&mTacViewStartEffs[type], -1, 5, &effect->mStart, 0, 0, 1.0f, 0, 0, -1, 1);
+        atn::EffectManager::GetInstance()->PlayEx(&mTacViewEndEffs[type], -1, 5, &effect->mEnd, 0, 0, 1.0f, 0, 0, -1, 1);
     }
 }
 
 void GameUI::fn_803D8344() {
-    if (mUnk15B8 != 0) {
+    if (mIsTacViewEffShown != 0) {
         atn::EffectManager::GetInstance()->mDirector.mUnk6C = 5;
-        atn::EffectManager::GetInstance()->GroupClear(mUnk1554, 0, 0);
+        atn::EffectManager::GetInstance()->GroupClear(mTacViewStartEffs, 0, 0);
         atn::EffectManager::GetInstance()->mDirector.mUnk6C = 0;
-        mUnk15B8 = 0;
+        mIsTacViewEffShown = 0;
     }
 }
 
@@ -2576,7 +2576,7 @@ static inline bool IsEvent(const GameTask* game) {
 }
 
 void GameUI::fn_803D83A8() {
-    if (mUnkDC8 == 0) {
+    if (mIsBattleLoaded == 0) {
         return;
     }
 
@@ -2584,13 +2584,13 @@ void GameUI::fn_803D83A8() {
         GameTask::Order()->SetGlobalFlag(0x6A, 0, 0);
     }
     mRotateRing->FreezeTask();
-    if (mUnk10FC != 0) {
+    if (mIsRotateRingShown != 0) {
         mRotateRing->MeltTask();
         if (GameTask::Order()->GetGlobalFlag(0x6A) == 0) {
             GameTask::Order()->SetGlobalFlag(0x6A, 1, 0);
         }
     }
-    mUnk10FC = 0;
+    mIsRotateRingShown = 0;
     for (int i = 0; i < 16; i++) {
         for (int j = 0; j < 5; j++) {
             mHate[i][j]->FreezeTask();
@@ -2602,8 +2602,8 @@ void GameUI::fn_803D83A8() {
     mResultParamLoop->FreezeTask();
     mMagic3->FreezeTask();
     for (int i = 0; i < 3; i++) {
-        if (mUnk2550[i] != 0) {
-            mUnk2550[i]->FreezeTask();
+        if (mBattleNotices[i] != 0) {
+            mBattleNotices[i]->FreezeTask();
         }
     }
     if (mCircleBreak != 0) {
@@ -2677,7 +2677,7 @@ void GameUI::fn_803D83A8() {
         // Lines from the characters to their targets.
         if (TacView::GetInstance() != 0 && TacView::GetInstance()->GetUnkA70() != 0) {
             atn::EffectManager::GetInstance()->mDirector.mUnk6C = 5;
-            atn::EffectManager::GetInstance()->SetGroup(mUnk1554, 0);
+            atn::EffectManager::GetInstance()->SetGroup(mTacViewStartEffs, 0);
             int index = 0;
             if (TacView::GetInstance()->mUnk1590 == 1) {
                 for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0;
@@ -2689,7 +2689,7 @@ void GameUI::fn_803D83A8() {
                                 other = target;
                             }
                             if (other != 0 && other->IsUnkF()) {
-                                fn_803D7850(player, other, index, target != mUnk15B4);
+                                fn_803D7850(player, other, index, target != mTacViewTarget);
                                 index++;
                             }
                         }
@@ -2709,8 +2709,8 @@ void GameUI::fn_803D83A8() {
                 }
             }
             atn::EffectManager::GetInstance()->mDirector.mUnk6C = 0;
-            mUnk15B4 = target;
-            mUnk15B8 = 1;
+            mTacViewTarget = target;
+            mIsTacViewEffShown = 1;
         } else {
             fn_803D8344();
         }
@@ -2722,9 +2722,9 @@ void GameUI::fn_803D83A8() {
             effect = area->mSkillEffect;
         }
         if (effect != 0) {
-            if (mUnk1170 != effect) {
+            if (mAreaEffect != effect) {
                 atn::EffectManager::GetInstance()->mDirector.mUnk6C = 5;
-                atn::EffectManager::GetInstance()->SetGroup(&mUnk1158, 0);
+                atn::EffectManager::GetInstance()->SetGroup(&mAreaStartEff, 0);
                 int index = 0;
                 for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0;
                      player = player->GetNext()) {
@@ -2744,25 +2744,25 @@ void GameUI::fn_803D83A8() {
                     direction = end - start;
                     atn::Vector3 rotation = atn::GetRotationFromDirection(direction);
                     float length = direction.GetLength() / 50.0f;
-                    mUnk1174[index].mStart = atn::TransMatrix(start);
-                    mUnk1174[index].mStart.Rotate(rotation);
-                    mUnk1174[index].mStart.Scale(1.0f, 1.0f, length);
-                    mUnk1174[index].mEnd = atn::TransMatrix(start + direction);
-                    mUnk1174[index].mEnd.Rotate(rotation);
-                    if (mUnk1170 == 0) {
-                        atn::EffectManager::GetInstance()->PlayEx(&mUnk1158, -1, 5, &mUnk1174[index].mStart, 0, 0, 1.0f, 0, 0, -1, 1);
-                        atn::EffectManager::GetInstance()->PlayEx(&mUnk1164, -1, 5, &mUnk1174[index].mEnd, 0, 0, 1.0f, 0, 0, -1, 1);
+                    mAreaEffParents[index].mStart = atn::TransMatrix(start);
+                    mAreaEffParents[index].mStart.Rotate(rotation);
+                    mAreaEffParents[index].mStart.Scale(1.0f, 1.0f, length);
+                    mAreaEffParents[index].mEnd = atn::TransMatrix(start + direction);
+                    mAreaEffParents[index].mEnd.Rotate(rotation);
+                    if (mAreaEffect == 0) {
+                        atn::EffectManager::GetInstance()->PlayEx(&mAreaStartEff, -1, 5, &mAreaEffParents[index].mStart, 0, 0, 1.0f, 0, 0, -1, 1);
+                        atn::EffectManager::GetInstance()->PlayEx(&mAreaEndEff, -1, 5, &mAreaEffParents[index].mEnd, 0, 0, 1.0f, 0, 0, -1, 1);
                     }
                     index++;
                 }
                 atn::EffectManager::GetInstance()->mDirector.mUnk6C = 0;
             }
-        } else if (mUnk1170 != 0) {
+        } else if (mAreaEffect != 0) {
             atn::EffectManager::GetInstance()->mDirector.mUnk6C = 5;
-            atn::EffectManager::GetInstance()->GroupClear(&mUnk1158, 0, 0);
+            atn::EffectManager::GetInstance()->GroupClear(&mAreaStartEff, 0, 0);
             atn::EffectManager::GetInstance()->mDirector.mUnk6C = 0;
         }
-        mUnk1170 = effect;
+        mAreaEffect = effect;
     }
 
     if (mMagic3 != 0 && !mMagic3->IsFinished()) {
@@ -2819,16 +2819,16 @@ void GameUI::fn_803D83A8() {
             mDiffuseParams.erase(mDiffuseParams.begin());
             if (mDiffuseParams.size() != 0) {
                 mCircleBreak->SetTimer(0.0f);
-                mUnk2660 |= 0x400;
+                mSoundFlags |= 0x400;
             }
         }
     }
 
-    if (mUnk255C >= 0 && mDiffuseParams.size() == 0) {
-        if (mUnk2560 >= 0.0f) {
-            mUnk2560 -= atn::RenderConfig::Order()->GetFrameStep();
-            if (mUnk2560 <= 0.0f) {
-                switch (mUnk255C) {
+    if (mBattleNoticeType >= 0 && mDiffuseParams.size() == 0) {
+        if (mBattleNoticeFrame >= 0.0f) {
+            mBattleNoticeFrame -= atn::RenderConfig::Order()->GetFrameStep();
+            if (mBattleNoticeFrame <= 0.0f) {
+                switch (mBattleNoticeType) {
                 case 0:
                     atn::SE::Play(sSoundNames[7], 1.0f, 0, -1);
                     break;
@@ -2841,9 +2841,9 @@ void GameUI::fn_803D83A8() {
                 }
             }
         } else {
-            mUnk2550[mUnk255C]->MeltTask();
-            if (mUnk2550[mUnk255C]->IsFinished()) {
-                mUnk255C = -1;
+            mBattleNotices[mBattleNoticeType]->MeltTask();
+            if (mBattleNotices[mBattleNoticeType]->IsFinished()) {
+                mBattleNoticeType = -1;
             }
         }
     }
@@ -2880,12 +2880,12 @@ void GameUI::fn_803D83A8() {
         isEnabled = 0;
     }
     if (!isEnabled) {
-        mUnk2620 = 0;
-        mUnk2624 = 0;
+        mLockOnTarget = 0;
+        mLastLockOnTarget = 0;
         mLockOn->SetTimerStep(-1.0f);
         mLockOn->SetTimer(0.0f);
     } else {
-        CharaTask* chara = mUnk2620 != 0 ? mUnk2620 : mUnk2624;
+        CharaTask* chara = mLockOnTarget != 0 ? mLockOnTarget : mLastLockOnTarget;
         if (chara != 0) {
             const atn::Matrix3x4* spine = chara->GetModel()->GetNodeMatrix("spine");
             atn::Vector3 position = spine != 0 ? spine->GetTranslation() : chara->mColliCapsule.GetEnd();
@@ -2896,7 +2896,7 @@ void GameUI::fn_803D83A8() {
             mLockOn->GetVars().SetVariablePos("basePoint", screenPosition.x, 0);
             mLockOn->GetVars().SetVariablePos("basePoint", screenPosition.y, 1);
         }
-        if (mUnk2620 != 0) {
+        if (mLockOnTarget != 0) {
             mLockOn->SetTimerStep(1.0f);
             mLockOn->MeltTask();
         } else {
@@ -2907,7 +2907,7 @@ void GameUI::fn_803D83A8() {
         }
     }
 
-    if (mUnk110C == 0) {
+    if (mResultChara == 0) {
         return;
     }
 
@@ -2916,7 +2916,7 @@ void GameUI::fn_803D83A8() {
     const Inventory::Unk6020* result = 0;
     const atn::static_vector<Inventory::Unk6020, 8>& results = Inventory::Order()->GetMemberExps();
     for (unsigned int i = 0; i < results.size(); i++) {
-        if (results[i].mPlayer == mUnk110C) {
+        if (results[i].mPlayer == mResultChara) {
             result = &results[i];
             break;
         }
@@ -2925,45 +2925,45 @@ void GameUI::fn_803D83A8() {
         result = &Inventory::Order()->mLearnResult;
     }
     if (result != 0) {
-        mResultParamOpen->SetVInt("oldLevel", mUnk110C->mStatus.mBaseParam.mLv - (int)result->mGrowth.mLv, 0);
-        mResultParamOpen->SetVInt("nextLevel", mUnk110C->mStatus.mBaseParam.mLv, 0);
-        mResultParamOpen->SetVInt("oldHP", mUnk110C->mStatus.mBaseParam.mMaxHP - (int)result->mGrowth.mMaxHP, 0);
-        mResultParamOpen->SetVInt("nextHP", mUnk110C->mStatus.mBaseParam.mMaxHP, 0);
-        mResultParamOpen->SetVInt("oldAtk", mUnk110C->mStatus.mBaseParam.mAtk - result->mGrowth.mAtk, 0);
-        mResultParamOpen->SetVInt("nextAtk", mUnk110C->mStatus.mBaseParam.mAtk, 0);
-        mResultParamOpen->SetVInt("oldMAtk", mUnk110C->mStatus.mBaseParam.mMAtk - result->mGrowth.mMAtk, 0);
-        mResultParamOpen->SetVInt("nextMAtk", mUnk110C->mStatus.mBaseParam.mMAtk, 0);
-        mResultParamOpen->SetVInt("oldDef", mUnk110C->mStatus.mBaseParam.mDef - result->mGrowth.mDef, 0);
-        mResultParamOpen->SetVInt("nextDef", mUnk110C->mStatus.mBaseParam.mDef, 0);
-        mResultParamOpen->SetVInt("oldMDef", mUnk110C->mStatus.mBaseParam.mMDef - result->mGrowth.mMDef, 0);
-        mResultParamOpen->SetVInt("nextMDef", mUnk110C->mStatus.mBaseParam.mMDef, 0);
-        mResultParamOpen->SetVInt("oldAgi", mUnk110C->mStatus.mBaseParam.mAgi - result->mGrowth.mAgi, 0);
-        mResultParamOpen->SetVInt("nextAgi", mUnk110C->mStatus.mBaseParam.mAgi, 0);
-        mResultParamLoop->SetVInt("oldLevel", mUnk110C->mStatus.mBaseParam.mLv - (int)result->mGrowth.mLv, 0);
-        mResultParamLoop->SetVInt("nextLevel", mUnk110C->mStatus.mBaseParam.mLv, 0);
-        mResultParamLoop->SetVInt("oldHP", mUnk110C->mStatus.mBaseParam.mMaxHP - (int)result->mGrowth.mMaxHP, 0);
-        mResultParamLoop->SetVInt("nextHP", mUnk110C->mStatus.mBaseParam.mMaxHP, 0);
-        mResultParamLoop->SetVInt("oldAtk", mUnk110C->mStatus.mBaseParam.mAtk - result->mGrowth.mAtk, 0);
-        mResultParamLoop->SetVInt("nextAtk", mUnk110C->mStatus.mBaseParam.mAtk, 0);
-        mResultParamLoop->SetVInt("oldMAtk", mUnk110C->mStatus.mBaseParam.mMAtk - result->mGrowth.mMAtk, 0);
-        mResultParamLoop->SetVInt("nextMAtk", mUnk110C->mStatus.mBaseParam.mMAtk, 0);
-        mResultParamLoop->SetVInt("oldDef", mUnk110C->mStatus.mBaseParam.mDef - result->mGrowth.mDef, 0);
-        mResultParamLoop->SetVInt("nextDef", mUnk110C->mStatus.mBaseParam.mDef, 0);
-        mResultParamLoop->SetVInt("oldMDef", mUnk110C->mStatus.mBaseParam.mMDef - result->mGrowth.mMDef, 0);
-        mResultParamLoop->SetVInt("nextMDef", mUnk110C->mStatus.mBaseParam.mMDef, 0);
-        mResultParamLoop->SetVInt("oldAgi", mUnk110C->mStatus.mBaseParam.mAgi - result->mGrowth.mAgi, 0);
-        mResultParamLoop->SetVInt("nextAgi", mUnk110C->mStatus.mBaseParam.mAgi, 0);
-        if (mUnk1120 == 0) {
-            if (mUnk110C->IsMainChara()) {
-                int type = db::GetPlayerTypeFromCharaId(mUnk110C->mCharaId);
+        mResultParamOpen->SetVInt("oldLevel", mResultChara->mStatus.mBaseParam.mLv - (int)result->mGrowth.mLv, 0);
+        mResultParamOpen->SetVInt("nextLevel", mResultChara->mStatus.mBaseParam.mLv, 0);
+        mResultParamOpen->SetVInt("oldHP", mResultChara->mStatus.mBaseParam.mMaxHP - (int)result->mGrowth.mMaxHP, 0);
+        mResultParamOpen->SetVInt("nextHP", mResultChara->mStatus.mBaseParam.mMaxHP, 0);
+        mResultParamOpen->SetVInt("oldAtk", mResultChara->mStatus.mBaseParam.mAtk - result->mGrowth.mAtk, 0);
+        mResultParamOpen->SetVInt("nextAtk", mResultChara->mStatus.mBaseParam.mAtk, 0);
+        mResultParamOpen->SetVInt("oldMAtk", mResultChara->mStatus.mBaseParam.mMAtk - result->mGrowth.mMAtk, 0);
+        mResultParamOpen->SetVInt("nextMAtk", mResultChara->mStatus.mBaseParam.mMAtk, 0);
+        mResultParamOpen->SetVInt("oldDef", mResultChara->mStatus.mBaseParam.mDef - result->mGrowth.mDef, 0);
+        mResultParamOpen->SetVInt("nextDef", mResultChara->mStatus.mBaseParam.mDef, 0);
+        mResultParamOpen->SetVInt("oldMDef", mResultChara->mStatus.mBaseParam.mMDef - result->mGrowth.mMDef, 0);
+        mResultParamOpen->SetVInt("nextMDef", mResultChara->mStatus.mBaseParam.mMDef, 0);
+        mResultParamOpen->SetVInt("oldAgi", mResultChara->mStatus.mBaseParam.mAgi - result->mGrowth.mAgi, 0);
+        mResultParamOpen->SetVInt("nextAgi", mResultChara->mStatus.mBaseParam.mAgi, 0);
+        mResultParamLoop->SetVInt("oldLevel", mResultChara->mStatus.mBaseParam.mLv - (int)result->mGrowth.mLv, 0);
+        mResultParamLoop->SetVInt("nextLevel", mResultChara->mStatus.mBaseParam.mLv, 0);
+        mResultParamLoop->SetVInt("oldHP", mResultChara->mStatus.mBaseParam.mMaxHP - (int)result->mGrowth.mMaxHP, 0);
+        mResultParamLoop->SetVInt("nextHP", mResultChara->mStatus.mBaseParam.mMaxHP, 0);
+        mResultParamLoop->SetVInt("oldAtk", mResultChara->mStatus.mBaseParam.mAtk - result->mGrowth.mAtk, 0);
+        mResultParamLoop->SetVInt("nextAtk", mResultChara->mStatus.mBaseParam.mAtk, 0);
+        mResultParamLoop->SetVInt("oldMAtk", mResultChara->mStatus.mBaseParam.mMAtk - result->mGrowth.mMAtk, 0);
+        mResultParamLoop->SetVInt("nextMAtk", mResultChara->mStatus.mBaseParam.mMAtk, 0);
+        mResultParamLoop->SetVInt("oldDef", mResultChara->mStatus.mBaseParam.mDef - result->mGrowth.mDef, 0);
+        mResultParamLoop->SetVInt("nextDef", mResultChara->mStatus.mBaseParam.mDef, 0);
+        mResultParamLoop->SetVInt("oldMDef", mResultChara->mStatus.mBaseParam.mMDef - result->mGrowth.mMDef, 0);
+        mResultParamLoop->SetVInt("nextMDef", mResultChara->mStatus.mBaseParam.mMDef, 0);
+        mResultParamLoop->SetVInt("oldAgi", mResultChara->mStatus.mBaseParam.mAgi - result->mGrowth.mAgi, 0);
+        mResultParamLoop->SetVInt("nextAgi", mResultChara->mStatus.mBaseParam.mAgi, 0);
+        if (mIsNewSkillListed == 0) {
+            if (mResultChara->IsMainChara()) {
+                int type = db::GetPlayerTypeFromCharaId(mResultChara->mCharaId);
                 const PlayerSkillParam* param =
                     fn_80219160(type,
-                                mUnk110C->mStatus.mNakedParam.mLv - result->mLevelUpNum);
+                                mResultChara->mStatus.mNakedParam.mLv - result->mLevelUpNum);
                 if (param != 0 && Config::Order()->mUnk194 == 0) {
                     int count = 0;
                     for (int i = 0; i < 0x80; i++) {
-                        if (param->mLearned[i] == 0 && mUnk110C->mStatus.IsLearnedSkill(i, 0)) {
-                            mUnk1130.push_back(db::GetSkillGrowth(i));
+                        if (param->mLearned[i] == 0 && mResultChara->mStatus.IsLearnedSkill(i, 0)) {
+                            mNewSkills.push_back(db::GetSkillGrowth(i));
                             count++;
                             if (count >= 2) {
                                 break;
@@ -2975,57 +2975,57 @@ void GameUI::fn_803D83A8() {
             if (Inventory::Order()->mLearnedSkill > 0) {
                 const db::SkillGrowth* skill = db::GetSkillGrowth(Inventory::Order()->mLearnedSkill);
                 if (skill != 0) {
-                    mUnk1130.push_back(skill);
+                    mNewSkills.push_back(skill);
                     mResultLvUp->SetTimerEnd();
                 }
             }
-            mUnk1120 = 1;
+            mIsNewSkillListed = 1;
         }
-        if (mUnk1130.size() != 0 && mUnk1124 < (int)mUnk1130.size() && mResultLvUp->IsFinished()) {
-            mUnk1128++;
-            if (mUnk1128 >= 30) {
-                if (mUnk1128 == 30) {
+        if (mNewSkills.size() != 0 && mNewSkillIndex < (int)mNewSkills.size() && mResultLvUp->IsFinished()) {
+            mNewSkillFrame++;
+            if (mNewSkillFrame >= 30) {
+                if (mNewSkillFrame == 30) {
                     atn::SE::Play("SE_UI001_017", 1.0f, 0, -1);
                 }
                 mResultNewSkill->MeltTask();
-                mResultNewSkill->GetVars().SetVariableString("skillName00", mUnk1130[mUnk1124]->mName.c_str());
-                mResultNewSkill->GetVars().SetVariableString("skillName01", mUnk1130[mUnk1124]->mName.c_str());
-                mResultNewSkill->GetVars().SetVariableString("skillName02", mUnk1130[mUnk1124]->mName.c_str());
-                mResultNewSkill->GetVars().SetVariableString("skillName03", mUnk1130[mUnk1124]->mName.c_str());
-                fn_803E4978(mUnk1130[mUnk1124]->mHelp.c_str());
-                if (mResultNewSkill->IsFinished() && mUnk1124 + 1 < (int)mUnk1130.size()) {
-                    mUnk1128 = 0;
-                    mUnk1124++;
+                mResultNewSkill->GetVars().SetVariableString("skillName00", mNewSkills[mNewSkillIndex]->mName.c_str());
+                mResultNewSkill->GetVars().SetVariableString("skillName01", mNewSkills[mNewSkillIndex]->mName.c_str());
+                mResultNewSkill->GetVars().SetVariableString("skillName02", mNewSkills[mNewSkillIndex]->mName.c_str());
+                mResultNewSkill->GetVars().SetVariableString("skillName03", mNewSkills[mNewSkillIndex]->mName.c_str());
+                fn_803E4978(mNewSkills[mNewSkillIndex]->mHelp.c_str());
+                if (mResultNewSkill->IsFinished() && mNewSkillIndex + 1 < (int)mNewSkills.size()) {
+                    mNewSkillFrame = 0;
+                    mNewSkillIndex++;
                     mResultNewSkill->SetTimer(0.0f);
                 }
             }
         }
     } else {
-        mUnk110C = 0;
-        mUnk1118 = 0;
-        mUnk111C = 0;
-        mUnk112C = 0;
+        mResultChara = 0;
+        mResultFrame = 0;
+        mIsResultParamDrawn = 0;
+        mIsResultKept = 0;
     }
 
-    if (mUnk112C != 0 && mUnk1118 >= 120) {
-        mUnk1118 = 119;
+    if (mIsResultKept != 0 && mResultFrame >= 120) {
+        mResultFrame = 119;
     }
-    if (mUnk1118 > 120) {
+    if (mResultFrame > 120) {
         mResultParamOpen->MeltTask();
         if (mResultParamOpen->GetTimer() <= 1.0f) {
-            mUnk110C = 0;
-            mUnk1118 = 0;
+            mResultChara = 0;
+            mResultFrame = 0;
         }
-    } else if (mUnk1118 == 120) {
+    } else if (mResultFrame == 120) {
         mResultParamOpen->MeltTask();
         mResultParamOpen->SetTimerStep(-1.0f);
         mResultParamOpen->SetTimerEnd();
-    } else if (mUnk1118 != 0) {
+    } else if (mResultFrame != 0) {
         if (mResultParamOpen->IsFinished()) {
             mResultParamLoop->MeltTask();
-            if (mUnk111C == 0) {
+            if (mIsResultParamDrawn == 0) {
                 mResultParamLoop->DrawLayout(1);
-                mUnk111C = 1;
+                mIsResultParamDrawn = 1;
             }
         } else {
             mResultParamOpen->MeltTask();
@@ -3036,12 +3036,12 @@ void GameUI::fn_803D83A8() {
         mResultParamOpen->FreezeTask();
         mResultParamLoop->FreezeTask();
     }
-    mUnk112C = 0;
-    mUnk1118++;
+    mIsResultKept = 0;
+    mResultFrame++;
 }
 
 void GameUI::fn_803DAB4C(int visible, int a) {
-    if (mUnkDC8 == 0) {
+    if (mIsBattleLoaded == 0) {
         return;
     }
 
@@ -3049,10 +3049,10 @@ void GameUI::fn_803DAB4C(int visible, int a) {
         mCursor->SetTimer(0.0f);
     }
     mCursor->FreezeTask();
-    mUnk2544->FreezeTask();
-    mUnk2548->FreezeTask();
+    mEventIconNewMapOpen->FreezeTask();
+    mEventIconNewMapLoop->FreezeTask();
     if (!visible) {
-        mUnkDCC = 1;
+        mOverlookWaitFrame = 1;
         if (mReplay[REPLAY_REMAIN] != 0) {
             mReplay[REPLAY_REMAIN]->FreezeTask();
             mReplay[REPLAY_REMAIN]->SetTimer(0.0f);
@@ -3062,28 +3062,28 @@ void GameUI::fn_803DAB4C(int visible, int a) {
             }
         }
     } else {
-        if (mUnkDCC >= 0) {
-            mUnkDCC--;
+        if (mOverlookWaitFrame >= 0) {
+            mOverlookWaitFrame--;
         }
         int isVisible = 0;
-        mUnk253C = 0;
+        mEventIconAction = 0;
         TacView* view = TacView::GetInstance();
         if (view != 0 && view->mUnkA70 != 0) {
             atn::Vector3 center;
             center = GameTask::Order()->mCamera.mUnk8A4;
             if (view->mUnk48.mUnk00 != 2) {
-                mUnkDD0 -= 2 * (float)M_PI / 50.0f;
-                mUnkDD0 = atn::NormalizeAngle(mUnkDD0);
+                mCursorAngle -= 2 * (float)M_PI / 50.0f;
+                mCursorAngle = atn::NormalizeAngle(mCursorAngle);
             } else if (view->mUnk15D8.mUnk00 != 0) {
-                mUnkDD0 -= 2 * (float)M_PI / 100.0f;
-                mUnkDD0 = atn::NormalizeAngle(mUnkDD0);
+                mCursorAngle -= 2 * (float)M_PI / 100.0f;
+                mCursorAngle = atn::NormalizeAngle(mCursorAngle);
             } else {
-                mUnkDD0 = 0.0f;
+                mCursorAngle = 0.0f;
             }
             float size = 20.0f;
             atn::Vector3 scale(size, size, size);
             scale *= 3.5f;
-            atn::Vector3 rotation(-(float)M_PI / 2.0f, mUnkDD0, 0.0f);
+            atn::Vector3 rotation(-(float)M_PI / 2.0f, mCursorAngle, 0.0f);
             center.y += 1.0f;
             atn::Vector3 screenPosition = atn::RenderManager::instance_->GetScreenPosition(center);
             if (TacView::GetInstance()->GetUnk48().mUnk00 != 0 && TacView::GetInstance()->GetUnk15D8().mUnk00 == 0) {
@@ -3157,8 +3157,8 @@ void GameUI::fn_803DAB4C(int visible, int a) {
             }
             if (mReplay[REPLAY_REMAIN] != 0 && view->mUnk48.mUnk00 != 2) {
                 isVisible = 1;
-                mUnk253C = TacView::GetInstance()->fn_805AA828();
-                if (mUnk253C == 0) {
+                mEventIconAction = TacView::GetInstance()->fn_805AA828();
+                if (mEventIconAction == 0) {
                     isVisible = 0;
                 }
             }
@@ -3168,41 +3168,41 @@ void GameUI::fn_803DAB4C(int visible, int a) {
         }
 
         if (isVisible) {
-            if (mUnk2540 == 0) {
-                mUnk2540 = 1;
+            if (mEventIconState == 0) {
+                mEventIconState = 1;
             }
-        } else if (mUnk2540 == 2) {
-            mUnk2540 = 3;
-            mUnk2544->SetTimer(10.0f);
+        } else if (mEventIconState == 2) {
+            mEventIconState = 3;
+            mEventIconNewMapOpen->SetTimer(10.0f);
         }
-        switch (mUnk2540) {
+        switch (mEventIconState) {
         case 0:
-            mUnk2544->SetTimer(0.0f);
-            mUnk2548->SetTimer(0.0f);
+            mEventIconNewMapOpen->SetTimer(0.0f);
+            mEventIconNewMapLoop->SetTimer(0.0f);
             break;
         case 1:
-            mUnk2544->MeltTask();
-            if (mUnk2544->GetTimer() >= 5.0f) {
-                mUnk2540 = 2;
+            mEventIconNewMapOpen->MeltTask();
+            if (mEventIconNewMapOpen->GetTimer() >= 5.0f) {
+                mEventIconState = 2;
             }
             break;
         case 2:
-            mUnk2548->MeltTask();
+            mEventIconNewMapLoop->MeltTask();
             break;
         case 3:
-            mUnk2544->MeltTask();
-            if (mUnk2544->GetTimer() >= mUnk2544->GetLastFrame()) {
-                mUnk2540 = 0;
+            mEventIconNewMapOpen->MeltTask();
+            if (mEventIconNewMapOpen->GetTimer() >= mEventIconNewMapOpen->GetLastFrame()) {
+                mEventIconState = 0;
             }
             break;
         }
-        if (mUnk2540 != 3) {
+        if (mEventIconState != 3) {
             wchar_t text[32];
             wchar_t button[4];
             float x = 15.0f;
             memset(text, 0, sizeof(text));
             memset(button, 0, sizeof(button));
-            switch (mUnk253C) {
+            switch (mEventIconAction) {
             case 2:
                 wcscpy(text, L"TARGET?");
                 wcscpy(button, L"A");
@@ -3216,18 +3216,18 @@ void GameUI::fn_803DAB4C(int visible, int a) {
                 wcscpy(button, L"A");
                 break;
             }
-            mUnk2544->GetVars().SetVariableString("string0001(1)", text);
-            mUnk2544->GetVars().SetVariableString("string0002(1)", text);
-            mUnk2548->GetVars().SetVariableString("string0001(1)", text);
-            mUnk2548->GetVars().SetVariableString("string0002(1)", text);
-            mUnk2544->GetVars().SetVariableString("buttonStr(1)(1)", button);
-            mUnk2548->GetVars().SetVariableString("buttonStr(1)(1)", button);
-            mUnk2544->GetVars().SetVariablePos("pos0001(2)", x, 2);
-            mUnk2548->GetVars().SetVariablePos("pos0001(2)", x, 2);
-            mUnk2544->GetVars().SetVariablePos("pos0007(2)", 385.0f, 0);
-            mUnk2548->GetVars().SetVariablePos("pos0007(2)", 385.0f, 0);
-            mUnk2544->GetVars().SetVariablePos("pos0007(2)", 260.0f, 1);
-            mUnk2548->GetVars().SetVariablePos("pos0007(2)", 260.0f, 1);
+            mEventIconNewMapOpen->GetVars().SetVariableString("string0001(1)", text);
+            mEventIconNewMapOpen->GetVars().SetVariableString("string0002(1)", text);
+            mEventIconNewMapLoop->GetVars().SetVariableString("string0001(1)", text);
+            mEventIconNewMapLoop->GetVars().SetVariableString("string0002(1)", text);
+            mEventIconNewMapOpen->GetVars().SetVariableString("buttonStr(1)(1)", button);
+            mEventIconNewMapLoop->GetVars().SetVariableString("buttonStr(1)(1)", button);
+            mEventIconNewMapOpen->GetVars().SetVariablePos("pos0001(2)", x, 2);
+            mEventIconNewMapLoop->GetVars().SetVariablePos("pos0001(2)", x, 2);
+            mEventIconNewMapOpen->GetVars().SetVariablePos("pos0007(2)", 385.0f, 0);
+            mEventIconNewMapLoop->GetVars().SetVariablePos("pos0007(2)", 385.0f, 0);
+            mEventIconNewMapOpen->GetVars().SetVariablePos("pos0007(2)", 260.0f, 1);
+            mEventIconNewMapLoop->GetVars().SetVariablePos("pos0007(2)", 260.0f, 1);
         }
     }
 
@@ -3238,7 +3238,7 @@ void GameUI::fn_803DAB4C(int visible, int a) {
 }
 
 void GameUI::fn_803DBD44() {
-    if (mUnkDC8 == 0) {
+    if (mIsBattleLoaded == 0) {
         return;
     }
 
@@ -3247,20 +3247,20 @@ void GameUI::fn_803DBD44() {
     float distances[32];
     for (int i = 0; i < 32; i++) {
         distances[i] = 1.0e16f;
-        mUnkF94[i] = 0;
-        mUnk1014[i] = -1;
+        mOverlookCharas[i] = 0;
+        mOverlookOrder[i] = -1;
         mOverlookInfo[i]->FreezeTask();
     }
-    if (mUnkDCC >= 1) {
+    if (mOverlookWaitFrame >= 1) {
         for (int i = 0; i < 32; i++) {
-            mUnkE94[i] = 0.0f;
+            mRingScales[i] = 0.0f;
         }
     }
     if (MP::Manager2::Instance() != 0 && !MP::Manager2::Instance()->IsUnkA()) {
         return;
     }
 
-    if (mUnkDCC < 1) {
+    if (mOverlookWaitFrame < 1) {
         int isVisible = 1;
         if (TacView::GetInstance() != 0) {
             if (TacView::GetInstance()->mUnk15D8.mUnk00 == 1 && !TacView::GetInstance()->mUnk15D8.mUnk14) {
@@ -3278,7 +3278,7 @@ void GameUI::fn_803DBD44() {
                     continue;
                 }
                 if (count < 32) {
-                    fn_803DCA84(enemy, &mUnkE94[count++]);
+                    fn_803DCA84(enemy, &mRingScales[count++]);
                 }
             }
         }
@@ -3292,10 +3292,10 @@ void GameUI::fn_803DBD44() {
         if (enemy->IsFreezeTask() || enemy->IsUnkJ() || enemy->IsUnkI() || !enemy->IsVisible()) {
             continue;
         }
-        mUnkF94[count++] = enemy;
+        mOverlookCharas[count++] = enemy;
     }
 
-    if (mUnkDCC < 1) {
+    if (mOverlookWaitFrame < 1) {
         // The enemies are sorted by the depth from the player.
         atn::Vector3 position;
         atn::Vector3 screenPosition;
@@ -3307,7 +3307,7 @@ void GameUI::fn_803DBD44() {
         }
         float nearest = 1.0e16f;
         for (int i = 0; i < count; i++) {
-            position = mUnkF94[i]->GetModel()->GetMatrix().GetTranslation();
+            position = mOverlookCharas[i]->GetModel()->GetMatrix().GetTranslation();
             screenPosition = atn::RenderManager::instance_->GetScreenPosition(position);
             if (screenPosition.z > 1.0f) {
                 screenPosition *= -1.0f;
@@ -3315,11 +3315,11 @@ void GameUI::fn_803DBD44() {
             offset = screenPosition - center;
             distances[i] = offset.y * offset.y;
             for (int j = 0; j < 32; j++) {
-                if (mUnk1014[j] < 0 || distances[mUnk1014[j]] > distances[i]) {
+                if (mOverlookOrder[j] < 0 || distances[mOverlookOrder[j]] > distances[i]) {
                     if (j != 31) {
-                        memcpy(&mUnk1014[j + 1], &mUnk1014[j], (31 - j) * sizeof(mUnk1014[0]));
+                        memcpy(&mOverlookOrder[j + 1], &mOverlookOrder[j], (31 - j) * sizeof(mOverlookOrder[0]));
                     }
-                    mUnk1014[j] = i;
+                    mOverlookOrder[j] = i;
                     break;
                 }
             }
@@ -3332,7 +3332,7 @@ void GameUI::fn_803DBD44() {
         }
     } else {
         for (int i = 0; i < 32; i++) {
-            mUnk1014[i] = i;
+            mOverlookOrder[i] = i;
         }
     }
 
@@ -3349,27 +3349,27 @@ void GameUI::fn_803DBD44() {
         if (isEnabled) {
             int isTarget = 0;
             bool hasTarget = BattleTask::Order() != 0 && BattleTask::Order()->GetUnk3E2F0() != 0;
-            if (hasTarget && BattleTask::Order()->GetUnk3E2E0() == mUnkF94[mUnk1014[i]]) {
+            if (hasTarget && BattleTask::Order()->GetUnk3E2E0() == mOverlookCharas[mOverlookOrder[i]]) {
                 isTarget = 1;
             }
             atn::ColliBase* colli = BattleTask::Order() != 0 ? BattleTask::Order()->GetUnk3E2E8() : 0;
-            if (!mUnkF94[mUnk1014[i]]->EnableCharaInfo(colli)) {
+            if (!mOverlookCharas[mOverlookOrder[i]]->EnableCharaInfo(colli)) {
                 isTarget = 0;
             }
-            if (mUnkDCC < 1 || isTarget) {
+            if (mOverlookWaitFrame < 1 || isTarget) {
                 if (GameTask::Order()->mUnk54E4 != 1) {
                     int isTacView = 0;
                     if (TacView::GetInstance() != 0 && TacView::GetInstance()->GetUnkA70() != 0) {
                         isTacView = 1;
                     }
-                    fn_803DCD34(mUnkF94[mUnk1014[i]], i, isTacView, isTarget);
+                    fn_803DCD34(mOverlookCharas[mOverlookOrder[i]], i, isTacView, isTarget);
                 }
-                if (mUnkF94[mUnk1014[i]] != 0 && isTarget) {
-                    target = mUnkF94[mUnk1014[i]];
+                if (mOverlookCharas[mOverlookOrder[i]] != 0 && isTarget) {
+                    target = mOverlookCharas[mOverlookOrder[i]];
                 }
             }
         }
-        atn::D2A_TaskInstanceFBig* info = mOverlookInfo[mUnk1014[i]];
+        atn::D2A_TaskInstanceFBig* info = mOverlookInfo[mOverlookOrder[i]];
         if (info->IsFreezeTask() && info->GetTimer() > 0.0f) {
             info->SetTimer(0.0f);
         }
@@ -3380,7 +3380,7 @@ void GameUI::fn_803DBD44() {
     mWeakpointText->FreezeTask();
     if (GameTask::Order()->mUnk54E4 == 8 && Event::Manager::s_Instance != 0 &&
         Event::Manager::s_Instance->IsBlackMaskActive()) {
-        mUnk1150 = 0;
+        mIsWeakpointTextShown = 0;
         mWeakpointOpen->SetTimer(0.0f);
         mWeakpointLoop->SetTimer(0.0f);
         return;
@@ -3389,21 +3389,21 @@ void GameUI::fn_803DBD44() {
         GameTask::Order()->mUnk54E4 != 4 && GameTask::Order()->mUnk54E4 != 9 &&
         GameTask::Order()->mUnk54E4 != 13 && GameTask::Order()->mUnk54E4 != 14 &&
         GameTask::Order()->mUnk56D4 == 0) {
-        if (mUnk1150 != 0) {
-            mUnk1154++;
+        if (mIsWeakpointTextShown != 0) {
+            mWeakpointTextFrame++;
             mWeakpointText->MeltTask();
-            if (mUnk1154 < 150) {
+            if (mWeakpointTextFrame < 150) {
                 if (HomeButtonMenu::instance_ == 0 || HomeButtonMenu::instance_->mState != HomeButtonMenu::STATE_OPEN) {
                     if (Config::Order()->mUnk48C.Press(48)) {
-                        mUnk1154 = 150;
+                        mWeakpointTextFrame = 150;
                     }
                 }
             }
-            if (mUnk1154 == 150) {
+            if (mWeakpointTextFrame == 150) {
                 mWeakpointText->SetTimerStep(-1.0f);
             }
-            if (mUnk1154 > 150 && mWeakpointText->GetTimer() <= 1.0f) {
-                mUnk1150 = 0;
+            if (mWeakpointTextFrame > 150 && mWeakpointText->GetTimer() <= 1.0f) {
+                mIsWeakpointTextShown = 0;
                 mWeakpointOpen->SetTimer(0.0f);
                 mWeakpointLoop->SetTimer(0.0f);
             }
@@ -3412,13 +3412,13 @@ void GameUI::fn_803DBD44() {
 
         wchar_t text[256];
         if (target == 0 || !target->HasWeakPoint(text)) {
-            mUnk114C = 0;
-            mUnk1150 = 0;
+            mWeakpointTarget = 0;
+            mIsWeakpointTextShown = 0;
             mWeakpointOpen->SetTimer(0.0f);
             mWeakpointLoop->SetTimer(0.0f);
             return;
         }
-        mUnk114C = target;
+        mWeakpointTarget = target;
         atn::Vector4 uv = Config::Order()->mUnk48C.GetButtonUv(48);
         mWeakpointOpen->SetVariableUv("btnUv", uv);
         mWeakpointOpen->SetVariableUv("btnUvMask", uv);
@@ -3431,8 +3431,8 @@ void GameUI::fn_803DBD44() {
         }
         if (HomeButtonMenu::instance_ == 0 || HomeButtonMenu::instance_->mState != HomeButtonMenu::STATE_OPEN) {
             if (Config::Order()->mUnk48C.Press(48)) {
-                mUnk1150 = 1;
-                mUnk1154 = 0;
+                mIsWeakpointTextShown = 1;
+                mWeakpointTextFrame = 0;
                 mWeakpointText->SetTimer(0.0f);
                 mWeakpointText->SetTimerStep(1.0f);
                 std::vector<std::wstring> lines;
@@ -3465,7 +3465,7 @@ void GameUI::fn_803DCA84(CharaTask* chara, float* scale) {
         }
     }
     if (isCursor) {
-        rotation.y += mUnkDD0;
+        rotation.y += mCursorAngle;
         *scale += 1.0f;
     } else {
         *scale -= 1.0f;
@@ -3508,7 +3508,7 @@ void GameUI::fn_803DCD34(CharaTask* chara, int index, int a, int isTarget) {
         return;
     }
 
-    atn::D2A_TaskInstanceFBig* info = mOverlookInfo[mUnk1014[index]];
+    atn::D2A_TaskInstanceFBig* info = mOverlookInfo[mOverlookOrder[index]];
     info->SetVariableFloat("leader", 0.0f);
     info->MeltTask();
     if ((TacView::GetInstance()->GetUnk48().mUnk00 != 2 && TacView::GetInstance()->GetUnk48().mUnk00 == 0 &&
@@ -3735,17 +3735,17 @@ void GameUI::fn_803DDD54(atn::D2A_TaskInstance* task, int icon) {
 }
 
 void GameUI::fn_803DE648() {
-    if (mUnkDC8 == 0) {
+    if (mIsBattleLoaded == 0) {
         return;
     }
 
     float width = atn::GraphicsDevice::Order()->fn_803D71BC();
     float height = atn::GraphicsDevice::Order()->fn_803D71CC();
     for (int i = 0; i < 8; i++) {
-        mUnk10D4[i] = 0;
+        mOverlookEffects[i] = 0;
         mOverlookSkill[i]->FreezeTask();
     }
-    if (mUnkDCC >= 1) {
+    if (mOverlookWaitFrame >= 1) {
         for (int i = 0; i < 8; i++) {
             mUnk1094[i] = 0.0f;
         }
@@ -3764,11 +3764,11 @@ void GameUI::fn_803DE648() {
         }
         if (effect->IsActive() && skill != 0 && fn_8021A9CC(skill) && effect->GetRadius() >= 15.0f &&
             skill->mUnk02 != 4 && skill->mUnk02 != 0) {
-            mUnk10D4[count++] = effect;
+            mOverlookEffects[count++] = effect;
         }
     }
     for (int i = 0; i < count; i++) {
-        fn_803DE89C(mUnk10D4[i], i);
+        fn_803DE89C(mOverlookEffects[i], i);
     }
 }
 
@@ -3967,16 +3967,16 @@ const wchar_t* GameUI::fn_803DF2DC(const SkillEffect* effect) {
 }
 
 void GameUI::fn_803DF5B4() {
-    mUnk2F0.clear();
+    mSortedFriends.clear();
     for (int i = 0; i < 6; i++) {
         PlayerInfo& target = mFriends[i];
-        target.mUnk00 = 0;
+        target.mSlideFrame = 0;
         target.mChara = 0;
     }
     fn_803DF648(0);
-    for (unsigned int i = 0; i < mUnk2F0.size(); i++) {
-        PlayerInfo* target = mUnk2F0[i];
-        target->mUnk00 = 20;
+    for (unsigned int i = 0; i < mSortedFriends.size(); i++) {
+        PlayerInfo* target = mSortedFriends[i];
+        target->mSlideFrame = 20;
     }
 }
 
@@ -4007,8 +4007,8 @@ void GameUI::fn_803DF648(int) {
         }
     }
 
-    for (unsigned int i = 0; i < mUnk2F0.size(); i++) {
-        PlayerInfo* info = mUnk2F0[i];
+    for (unsigned int i = 0; i < mSortedFriends.size(); i++) {
+        PlayerInfo* info = mSortedFriends[i];
         info->mVisible = 0;
         for (unsigned int j = 0; j < charas.size(); j++) {
             if (charas[j] == info->mChara) {
@@ -4023,13 +4023,13 @@ void GameUI::fn_803DF648(int) {
             info->mVisible = 1;
         }
     }
-    mUnk2F0.clear();
+    mSortedFriends.clear();
     for (int i = 0; i < 6; i++) {
         if (mFriends[i].mChara != 0) {
-            mUnk2F0.push_back(&mFriends[i]);
+            mSortedFriends.push_back(&mFriends[i]);
         }
     }
-    std::sort(mUnk2F0.begin(), mUnk2F0.end(), ComparePlayerInfo());
+    std::sort(mSortedFriends.begin(), mSortedFriends.end(), ComparePlayerInfo());
 }
 
 void GameUI::fn_803E0D4C() {
@@ -4079,27 +4079,27 @@ void GameUI::fn_803E0E10(CharaTask* chara, PlayerInfo* info, int index) {
     int time = chara->mStatus.GetRestTime();
 
     int hp = chara->mStatus.mHP;
-    if (info->mUnk34 != chara->mStatus.mBaseParam.mMaxHP) {
-        info->mUnk50 = 0;
-        info->mUnk48 = 0;
-    } else if (chara->mStatus.mBaseParam.mHPRecovery >= 0.0f && (float)(info->mUnk30 - hp) >= 1.0f) {
-        info->mUnk50 = 1;
-        info->mUnk48 = 20;
+    if (info->mLastMaxHP != chara->mStatus.mBaseParam.mMaxHP) {
+        info->mIsHPFalling = 0;
+        info->mHPFrame = 0;
+    } else if (chara->mStatus.mBaseParam.mHPRecovery >= 0.0f && (float)(info->mLastHP - hp) >= 1.0f) {
+        info->mIsHPFalling = 1;
+        info->mHPFrame = 20;
         info->mHpmp->SetTimer(0.0f);
-    } else if (chara->mStatus.mBaseParam.mHPRecovery <= 0.0f && (float)(hp - info->mUnk30) >= 1.0f) {
-        info->mUnk50 = 0;
-        info->mUnk48 = 20;
+    } else if (chara->mStatus.mBaseParam.mHPRecovery <= 0.0f && (float)(hp - info->mLastHP) >= 1.0f) {
+        info->mIsHPFalling = 0;
+        info->mHPFrame = 20;
         info->mHpmp->SetTimer(0.0f);
     }
-    info->mUnk34 = chara->mStatus.mBaseParam.mMaxHP;
-    info->mUnk30 = hp;
-    if (info->mUnk48 > 0) {
-        info->mUnk48--;
-        info->mUnk38 = atn::Lerp((float)info->mUnk38, (float)hp, 0.15f);
+    info->mLastMaxHP = chara->mStatus.mBaseParam.mMaxHP;
+    info->mLastHP = hp;
+    if (info->mHPFrame > 0) {
+        info->mHPFrame--;
+        info->mShownHP = atn::Lerp((float)info->mShownHP, (float)hp, 0.15f);
     } else {
-        info->mUnk38 = hp;
+        info->mShownHP = hp;
     }
-    info->mUnk3C = (float)info->mUnk38 / (float)chara->mStatus.mBaseParam.mMaxHP;
+    info->mHPRate = (float)info->mShownHP / (float)chara->mStatus.mBaseParam.mMaxHP;
 
     if (info->mLv != 0) {
         int frames = 15;
@@ -4107,20 +4107,20 @@ void GameUI::fn_803E0E10(CharaTask* chara, PlayerInfo* info, int index) {
             frames = 20;
         }
         int afterLife = chara->mStatus.mLife;
-        int beforeLife = info->mUnk40;
+        int beforeLife = info->mLastLife;
         if (beforeLife > afterLife) {
             if (beforeLife - afterLife != 1) {
-                info->mUnk4C = 0;
+                info->mLifeFrame = 0;
             } else {
-                info->mUnk4C = frames;
+                info->mLifeFrame = frames;
             }
-        } else if (info->mUnk5C > time) {
-            info->mUnk4C = frames;
-        } else if (info->mUnk4C <= 0) {
-            info->mUnk4C = 0;
+        } else if (info->mLastRestTime > time) {
+            info->mLifeFrame = frames;
+        } else if (info->mLifeFrame <= 0) {
+            info->mLifeFrame = 0;
         }
-        info->mUnk40 = chara->mStatus.mLife;
-        info->mUnk5C = time;
+        info->mLastLife = chara->mStatus.mLife;
+        info->mLastRestTime = time;
     }
 
     const db::Skill* skill;
@@ -4133,14 +4133,14 @@ void GameUI::fn_803E0E10(CharaTask* chara, PlayerInfo* info, int index) {
     if (isShown && (tension >= 1.0f || chara->mStatus.HasTensionTime())) {
         info->mTpShine->MeltTask();
     }
-    info->mUnk44 = tension;
+    info->mTpRate = tension;
     int life = MAX(0, MIN(5, chara->mStatus.mLife));
 
     int isEnabled;
     int exp = chara->mStatus.mGrowth.mExp;
     int next = chara->mStatus.fn_8012B028();
     float expRate = (float)exp / (float)(exp + next);
-    float slide = info->mUnk00 / 20.0f;
+    float slide = info->mSlideFrame / 20.0f;
     int hasMagic = GetCharaSkill(chara, 1) != 0;
     isEnabled = 1;
     if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(0x88)) {
@@ -4163,26 +4163,26 @@ void GameUI::fn_803E0E10(CharaTask* chara, PlayerInfo* info, int index) {
         rect = info->mHpmp->GetRect("base_point");
         info->mHpmp->MeltTask();
         info->mHpmp->SetVariableString("chara_name", chara->mIdTable->mShortName);
-        info->mHpmp->SetVariableFloat("hpRate", info->mUnk3C);
+        info->mHpmp->SetVariableFloat("hpRate", info->mHPRate);
         info->mHpmp->SetVariableFloat("expRate", expRate);
         info->mHpmp->SetVariableNumber("nowLv", chara->mStatus.mBaseParam.mLv, 0);
         info->mHpmp->SetVariableNumber("maxLv", chara->mStatus.mNakedParam.mLv, 0);
-        info->mHpmp->SetVariableNumber("nowHP", info->mUnk38, 0);
+        info->mHpmp->SetVariableNumber("nowHP", info->mShownHP, 0);
         info->mHpmp->SetVariableNumber("maxHP", chara->mStatus.mBaseParam.mMaxHP, 0);
         if (MP::Manager2::Instance() != 0) {
             info->mHpmp->SetVariableString("nowLv", L"");
             info->mHpmp->SetVariableString("string0016", L"");
         }
-        if (chara->mStatus.mBaseParam.mHPRecovery > 0.0f && info->mUnk3C < 1.0f) {
+        if (chara->mStatus.mBaseParam.mHPRecovery > 0.0f && info->mHPRate < 1.0f) {
             info->mHpmp->SetVariableFloat("heal", 1.0f);
             info->mHpmp->SetVariableColor("flashColor", 255.0f, 255.0f, 255.0f);
         } else {
-            if (info->mUnk48 > 0) {
+            if (info->mHPFrame > 0) {
                 info->mHpmp->SetVariableFloat("heal", 1.0f);
             } else {
                 info->mHpmp->SetVariableFloat("heal", 0.0f);
             }
-            if (info->mUnk50 != 0) {
+            if (info->mIsHPFalling != 0) {
                 info->mHpmp->SetVariableColor("flashColor", 255.0f, 0.0f, 0.0f);
             } else {
                 info->mHpmp->SetVariableColor("flashColor", 0.0f, 255.0f, 0.0f);
@@ -4242,8 +4242,8 @@ void GameUI::fn_803E0E10(CharaTask* chara, PlayerInfo* info, int index) {
     if (info->mLv != 0) {
         info->mLv->SetVariableRect("base_pos", rect);
         info->mLv->MeltTask();
-        if (info->mUnk4C > 0) {
-            info->mUnk4C--;
+        if (info->mLifeFrame > 0) {
+            info->mLifeFrame--;
             info->mLv->SetStep(1.0f);
             info->mLv->SetVariableNumber("beforeLife", time + 1, 0);
             info->mLv->SetVariableNumber("afterLife", time, 0);
@@ -4284,7 +4284,7 @@ void GameUI::fn_803E0E10(CharaTask* chara, PlayerInfo* info, int index) {
             info->mIconHelpLoop->MeltTask();
             info->mIconHelpLoop->SetStep(1.0f);
         }
-        if (chara->mStatus.mLife == 1 && info->mUnk4C == 0) {
+        if (chara->mStatus.mLife == 1 && info->mLifeFrame == 0) {
             info->mIconHelpLoop->MeltTask();
             info->mIconHelpLoop->SetStep(1.4f);
         }
@@ -4324,21 +4324,21 @@ void GameUI::fn_803E0E10(CharaTask* chara, PlayerInfo* info, int index) {
     if (info->mLast != 0) {
         info->mLast->SetVariableRect("base_pos", rect);
         info->mLast->SetStep(1.4f);
-        if (chara->mStatus.mLife == 1 && info->mUnk4C == 0) {
+        if (chara->mStatus.mLife == 1 && info->mLifeFrame == 0) {
             info->mLast->MeltTask();
         }
     }
 
     int level = chara->mStatus.mBaseParam.mLv;
-    if (info->mUnk54 == 0) {
-        info->mUnk54 = level;
+    if (info->mLastLevel == 0) {
+        info->mLastLevel = level;
     }
-    if (info->mUnk58 == 0) {
-        info->mUnk58 = chara->mStatus.mNakedParam.mLv;
+    if (info->mLastMaxLevel == 0) {
+        info->mLastMaxLevel = chara->mStatus.mNakedParam.mLv;
     }
     if (info->mHeal != 0) {
         info->mHeal->SetVariableRect("base_pos", rect);
-        if ((info->mUnk54 < level && chara->mMainArms != 0 && info->mUnk58 == chara->mStatus.mNakedParam.mLv) ||
+        if ((info->mLastLevel < level && chara->mMainArms != 0 && info->mLastMaxLevel == chara->mStatus.mNakedParam.mLv) ||
             (info->mHeal->GetTimer() > 0.0f && info->mHeal->GetTimer() < info->mHeal->GetLastFrame())) {
             info->mHeal->SetVariableNumber("nowLv", level, 0);
             info->mHeal->MeltTask();
@@ -4346,15 +4346,15 @@ void GameUI::fn_803E0E10(CharaTask* chara, PlayerInfo* info, int index) {
     }
     if (info->mLvup != 0) {
         info->mLvup->SetVariableRect("base_pos", rect);
-        if (info->mUnk58 < chara->mStatus.mNakedParam.mLv) {
+        if (info->mLastMaxLevel < chara->mStatus.mNakedParam.mLv) {
             info->mLvup->SetTimer(0.0f);
         }
         if (!info->mLvup->IsFinished()) {
             info->mLvup->MeltTask();
         }
     }
-    info->mUnk54 = level;
-    info->mUnk58 = chara->mStatus.mNakedParam.mLv;
+    info->mLastLevel = level;
+    info->mLastMaxLevel = chara->mStatus.mNakedParam.mLv;
 }
 
 void GameUI::fn_803E2110(int type, CharaTask* chara) {
@@ -4472,15 +4472,15 @@ void GameUI::fn_803E2410(CharaTask* chara) {
 }
 
 void GameUI::fn_803E2A30(int type, int time, atn::Vector3 position, int count, int a) {
-    if (mUnkA8C >= 10) {
+    if (mMagicPointNum >= 10) {
         return;
     }
 
     int seconds = fn_803CE854(time);
     int frame = fn_803CE8A8(time);
-    atn::D2A_TaskInstance* point = mMagicPoint[mUnkA8C];
-    atn::D2A_TaskInstanceLittle* speed = mMagicSpeed[mUnkA8C];
-    atn::D2A_TaskInstanceLittle* giga = mMagicPointGiga[mUnkA8C];
+    atn::D2A_TaskInstance* point = mMagicPoint[mMagicPointNum];
+    atn::D2A_TaskInstanceLittle* speed = mMagicSpeed[mMagicPointNum];
+    atn::D2A_TaskInstanceLittle* giga = mMagicPointGiga[mMagicPointNum];
     point->MeltTask();
     point->SetVariablePos("basePoint", position.x, 0);
     point->SetVariablePos("basePoint", position.y, 1);
@@ -4563,7 +4563,7 @@ void GameUI::fn_803E2A30(int type, int time, atn::Vector3 position, int count, i
         giga->SetVariableFloat("colG", 20.0f);
         giga->SetVariableFloat("colB", 90.0f);
     }
-    mUnkA8C++;
+    mMagicPointNum++;
 }
 
 void GameUI::fn_803E3050(atn::Vector3 position, atn::Vector3 screenPosition, const atn::Vector2& scale,
@@ -4593,24 +4593,24 @@ void GameUI::fn_803E3050(atn::Vector3 position, atn::Vector3 screenPosition, con
 }
 
 void GameUI::fn_803E32EC() {
-    memcpy(&mUnk748, &mUnk764, sizeof(mUnk748));
-    mUnk764.Clear();
-    memcpy(&mUnk7F8, &mUnk7C0, sizeof(mUnk7F8));
-    mUnk7C0.Clear();
+    memcpy(&mLastButtonRHelp, &mButtonRHelp, sizeof(mLastButtonRHelp));
+    mButtonRHelp.Clear();
+    memcpy(&mLastButtonLHelp, &mButtonLHelp, sizeof(mLastButtonLHelp));
+    mButtonLHelp.Clear();
 }
 
 void GameUI::ClearButtonHelp() {
-    mUnk834 = 1;
-    mUnk79C = mUnk764;
+    mIsReactionShineShown = 1;
+    mReactionShineHelp = mButtonRHelp;
     mReactionOpen[0]->SetTimerEnd();
     mReactionLoop[0]->SetTimerEnd();
     mReactionShine[0]->ResetTimer();
     mReactionOpen[1]->SetTimerEnd();
     mReactionLoop[1]->SetTimerEnd();
     mReactionShine[1]->ResetTimer();
-    mUnk748.Clear();
-    mUnk764.Clear();
-    mUnk780.Clear();
+    mLastButtonRHelp.Clear();
+    mButtonRHelp.Clear();
+    mButtonRCloseHelp.Clear();
 }
 
 // Picture of a button of the controllers. The names of the types and members are descriptive.
@@ -4650,7 +4650,7 @@ struct ActionIcon {
     atn::Vector4 mUv;  // +0x0C
 };
 
-// Index is Unk764::mUnk00.
+// Index is Unk764::mAction.
 static ActionIcon sActionIcons[] = {
     {0, 1, 181, atn::Vector4(0.0f, 0.0f, 0.25f, 0.125f)},
     {0, 1, 182, atn::Vector4(0.25f, 0.125f, 0.5f, 0.25f)},
@@ -4672,7 +4672,7 @@ static ActionIcon sActionIcons[] = {
     {0, 3, 204, atn::Vector4(0.75f, 0.25f, 1.0f, 0.375f)},
 };
 
-// Index is Unk764::mUnk04, used when Unk764::mUnk00 is 6.
+// Index is Unk764::mGimmickAction, used when Unk764::mAction is 6.
 static ActionIcon sGimmickActionIcons[] = {
     {0, 0, 205, atn::Vector4(0.0f, 0.125f, 0.25f, 0.25f)},
     {0, 6, 206, atn::Vector4(0.75f, 0.125f, 1.0f, 0.25f)},
@@ -4703,26 +4703,26 @@ void GameUI::fn_803E3468(atn::D2A_Task* task, atn::D2A_Task* arrow, Unk764* help
     if (Config::Order()->mUI.mShowActionIcon == 0) {
         return;
     }
-    if (a == 0 && (help->mUnk00 == 6 || help->mUnk00 == 12 || help->mUnk00 == 9)) {
+    if (a == 0 && (help->mAction == 6 || help->mAction == 12 || help->mAction == 9)) {
         return;
     }
 
     task->ClearFlag4();
-    int type = help->mUnk00;
-    int action = help->mUnk04;
+    int type = help->mAction;
+    int action = help->mGimmickAction;
     float hasItem = sActionIcons[type].mHasItem == 1 ? 1.0f : 0.0f;
     task->GetVars().SetVariableFloat("item", hasItem);
     char num[64];
     // This text and the two of fn_803E627C have a second terminator in the string pool.
-    sprintf(num, "%d\0", help->mUnk08);
+    sprintf(num, "%d\0", help->mItemNum);
     task->SetVString("item_num", num);
-    const db::Item* item = help->mUnk10;
+    const db::Item* item = help->mItem;
     if (item != 0) {
         task->GetVars().SetVariableString("item_name", item->mName);
     }
 
     int icon = 0;
-    int button = help->mUnk00 == 6 ? sGimmickActionIcons[action].mButton : sActionIcons[type].mButton;
+    int button = help->mAction == 6 ? sGimmickActionIcons[action].mButton : sActionIcons[type].mButton;
 
     int controller = atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0);
     bool isUnk30 = SetConfig::GetInstance()->mController.mInTacviewType == 0;
@@ -4917,7 +4917,7 @@ void GameUI::fn_803E3468(atn::D2A_Task* task, atn::D2A_Task* arrow, Unk764* help
         }
     }
 
-    if (help->mUnk00 == 6) {
+    if (help->mAction == 6) {
         int text = sGimmickActionIcons[action].mText;
         task->GetVars().SetVariableString("action_name", lbl_8087F1E4->GetText(text));
         task->GetVars().SetVariableString("action_name_sub", lbl_8087F1E4->GetText(text));
@@ -4933,11 +4933,11 @@ void GameUI::fn_803E3468(atn::D2A_Task* task, atn::D2A_Task* arrow, Unk764* help
 }
 
 void GameUI::OpenMessage(const GameMessage* message, int a, float time) {
-    if (message != 0 && mUnk2640 != 0) {
-        mUnk2640->mUnkB4.clear();
-        mUnk2640->fn_803B78E8();
-        mUnk2640->Open(*message, a, time);
-        mUnk2658 = 0;
+    if (message != 0 && mTextMessageWindow != 0) {
+        mTextMessageWindow->mUnkB4.clear();
+        mTextMessageWindow->fn_803B78E8();
+        mTextMessageWindow->Open(*message, a, time);
+        mSpeaker = 0;
     }
 }
 
@@ -4994,16 +4994,16 @@ void GameUI::fn_803E3C78(const AccessPoint& point) {
 }
 
 void GameUI::fn_803E4100() {
-    mUnk748.Clear();
-    mUnk764.Clear();
-    mUnk780.Clear();
+    mLastButtonRHelp.Clear();
+    mButtonRHelp.Clear();
+    mButtonRCloseHelp.Clear();
     mReactionOpen[0]->SetTimerEnd();
     mReactionLoop[0]->SetTimerEnd();
     mReactionShine[0]->SetTimerEnd();
     mReactionOpen[1]->SetTimerEnd();
     mReactionLoop[1]->SetTimerEnd();
     mReactionShine[1]->SetTimerEnd();
-    mUnk834 = 0;
+    mIsReactionShineShown = 0;
 }
 
 void GameUI::fn_803E41AC(CharaTask* chara) {
@@ -5019,17 +5019,17 @@ void GameUI::fn_803E41AC(CharaTask* chara) {
     mResultParamOpen->SetTimerStep(1.0f);
     mResultParamLoop->SetTimer(0.0f);
     mResultParamLoop->SetTimerStep(1.0f);
-    mUnk110C = chara;
-    mUnk1118 = 0;
-    mUnk111C = 0;
-    mUnk112C = 0;
-    mUnk1120 = 0;
-    mUnk1124 = 0;
-    mUnk1128 = 0;
-    mUnk1130.clear();
+    mResultChara = chara;
+    mResultFrame = 0;
+    mIsResultParamDrawn = 0;
+    mIsResultKept = 0;
+    mIsNewSkillListed = 0;
+    mNewSkillIndex = 0;
+    mNewSkillFrame = 0;
+    mNewSkills.clear();
     if (chara != 0) {
         atn::SE::Play("SE_UI001_011", 1.0f, 0, -1);
-        atn::Vector3 position = mUnk110C->GetModel()->GetNodeMatrix("head")->GetTranslation();
+        atn::Vector3 position = mResultChara->GetModel()->GetNodeMatrix("head")->GetTranslation();
         position.y += 2.0f;
         atn::Vector3 screenPosition = atn::RenderManager::instance_->GetScreenPosition(position);
         mResultLvUp->GetVars().SetVariablePos("base_point", screenPosition.x, 0);
@@ -5040,41 +5040,41 @@ void GameUI::fn_803E41AC(CharaTask* chara) {
 }
 
 bool GameUI::fn_803E43A4() const {
-    return mUnk1130.size() != 0;
+    return mNewSkills.size() != 0;
 }
 
 void GameUI::fn_803E43B8(int a, int) {
     if (a != 0) {
-        mUnkD8C = 1;
-        mUnkD84 = 0;
+        mNewMapType = 1;
+        mIsNewMapShown = 0;
         mNewFlashCountMax = 8;
         atn::SE::Play(sSoundNames[3], 0.5f, 0, -1);
     } else {
-        mUnkD8C = 0;
-        mUnkD88 = 0;
-        mUnkD84 = 0;
+        mNewMapType = 0;
+        mShownNewMapType = 0;
+        mIsNewMapShown = 0;
     }
 }
 
 void GameUI::fn_803E4434(int a, int) {
     if (a != 0) {
-        mUnkD8C = 2;
-        mUnkD84 = 0;
+        mNewMapType = 2;
+        mIsNewMapShown = 0;
         mNewFlashInfinity = 1;
         mNewFlashCountMax = 5;
     } else {
-        mUnkD8C = 0;
-        mUnkD88 = 0;
+        mNewMapType = 0;
+        mShownNewMapType = 0;
         mNewFlashInfinity = 0;
-        mUnkD84 = 0;
+        mIsNewMapShown = 0;
     }
 }
 
 void GameUI::fn_803E4478() {
     mNewFlashCount = 0;
-    mUnkD8C = 0;
-    mUnkD88 = 0;
-    mUnkD84 = 0;
+    mNewMapType = 0;
+    mShownNewMapType = 0;
+    mIsNewMapShown = 0;
     mNewFlashInfinity = 0;
     if (mNewMapOpen != 0) {
         mNewMapOpen->FreezeTask();
@@ -5086,20 +5086,20 @@ void GameUI::fn_803E4478() {
 
 void GameUI::fn_803E44C4(int a, int name, int time) {
     if (a != 0) {
-        mUnk2644 = 1;
-        mUnk2648 = name;
-        mUnk264C = time;
-        mUnk2650 = 0;
-    } else if (mUnk2644 != 0 && mUnk2648 == name) {
-        mUnk2650 = mUnk264C + 1;
+        mIsMapNameShown = 1;
+        mMapNameId = name;
+        mMapNameTime = time;
+        mMapNameFrame = 0;
+    } else if (mIsMapNameShown != 0 && mMapNameId == name) {
+        mMapNameFrame = mMapNameTime + 1;
     }
 }
 
 void GameUI::fn_803E4510() {
-    mUnk2644 = 0;
-    mUnk2648 = 0;
-    mUnk264C = 45;
-    mUnk2650 = 0;
+    mIsMapNameShown = 0;
+    mMapNameId = 0;
+    mMapNameTime = 45;
+    mMapNameFrame = 0;
     if (mMapName != 0) {
         mMapName->SetTimerStep(-1.0f);
         mMapName->SetTimer(0.0f);
@@ -5108,19 +5108,19 @@ void GameUI::fn_803E4510() {
 
 void GameUI::fn_803E454C() {
     fn_803E41AC(0);
-    mUnk263C->Close(1);
-    mUnk2640->Close(1);
-    mUnk114C = 0;
-    mUnk110C = 0;
-    mUnk1170 = 0;
-    mUnk15B4 = 0;
-    mUnk2658 = 0;
+    mMessageWindow->Close(1);
+    mTextMessageWindow->Close(1);
+    mWeakpointTarget = 0;
+    mResultChara = 0;
+    mAreaEffect = 0;
+    mTacViewTarget = 0;
+    mSpeaker = 0;
     fn_803E4100();
     fn_803E0D4C();
     for (int i = 0; i < 6; i++) {
         mFriends[i].Clear();
     }
-    mInfo.mUnk00 = 0;
+    mInfo.mIsShown = 0;
     mInfo.mItem = 0;
     mInfo.mSkill = 0;
     mInfo.mChara = 0;
@@ -5128,8 +5128,8 @@ void GameUI::fn_803E454C() {
     mDiffuseParams.clear();
     fn_803E32EC();
     mOneshotParams.clear();
-    mUnk85C.clear();
-    mUnk1150 = 0;
+    mSlashTargets.clear();
+    mIsWeakpointTextShown = 0;
     if (mWeakpointOpen != 0) {
         mWeakpointOpen->SetTimer(0.0f);
     }
@@ -5137,49 +5137,49 @@ void GameUI::fn_803E454C() {
         mWeakpointLoop->SetTimer(0.0f);
     }
     for (int i = 0; i < 32; i++) {
-        mUnkF94[i] = 0;
-        mUnk1014[i] = -1;
+        mOverlookCharas[i] = 0;
+        mOverlookOrder[i] = -1;
     }
     for (int i = 0; i < 8; i++) {
-        mUnk10D4[i] = 0;
+        mOverlookEffects[i] = 0;
     }
-    mUnk2620 = 0;
-    mUnk2624 = 0;
+    mLockOnTarget = 0;
+    mLastLockOnTarget = 0;
     mEnemyHealPopups.clear();
     fn_803CF740();
     fn_803CF74C();
     fn_803E4510();
-    if (mUnkD8C == 1) {
+    if (mNewMapType == 1) {
         fn_803E43B8(0, -1);
     }
-    if (mUnkD8C == 2) {
+    if (mNewMapType == 2) {
         fn_803E4434(0, -1);
     }
 }
 
 void GameUI::fn_803E4950() {
-    mInfo.mUnk00 = 0;
-    mUnkDB0 = 0;
+    mInfo.mIsShown = 0;
+    mInfoBarFrame = 0;
     mInfoBar->SetTimer(0.0f);
     mInfoBar->SetTimerStep(-1.0f);
 }
 
 void GameUI::fn_803E4978(const wchar_t* text) {
     if (text != 0) {
-        mInfo.mUnk00 = 1;
-        mInfo.mUnk04 = 0;
+        mInfo.mIsShown = 1;
+        mInfo.mType = 0;
         mInfo.mText = text;
-        mUnkDB0 = 2;
+        mInfoBarFrame = 2;
     }
 }
 
 void GameUI::fn_803E4A20(const db::SkillBase* item, const db::SkillBase* skill) {
     if (item != 0) {
-        mInfo.mUnk00 = 1;
-        mInfo.mUnk04 = 1;
+        mInfo.mIsShown = 1;
+        mInfo.mType = 1;
         mInfo.mItem = item;
         mInfo.mSkill = skill;
-        mUnkDB0 = 2;
+        mInfoBarFrame = 2;
     }
 }
 
@@ -5331,20 +5331,20 @@ void GameUI::fn_803E598C(int type, int time, int skillId) {
     if (type < 0) {
         return;
     }
-    if (type >= 3 || mUnk2550[type] == 0) {
+    if (type >= 3 || mBattleNotices[type] == 0) {
         return;
     }
 
-    mUnk255C = -1;
-    mUnk2560 = 0.0f;
+    mBattleNoticeType = -1;
+    mBattleNoticeFrame = 0.0f;
     for (int i = 0; i < 3; i++) {
-        if (mUnk2550[i] != 0) {
-            mUnk2550[i]->SetTimerEnd();
+        if (mBattleNotices[i] != 0) {
+            mBattleNotices[i]->SetTimerEnd();
         }
     }
-    mUnk255C = type;
-    mUnk2560 = time;
-    mUnk2550[type]->SetTimer(0.0f);
+    mBattleNoticeType = type;
+    mBattleNoticeFrame = time;
+    mBattleNotices[type]->SetTimer(0.0f);
     if (type == 2) {
         const db::Skill* skill = skillId > 0 ? db::GetSkill(skillId) : 0;
         if (skill != 0) {
@@ -5382,8 +5382,8 @@ void GameUI::fn_803E598C(int type, int time, int skillId) {
                 break;
             }
             if (text != 0) {
-                mUnk2550[type]->GetVars().SetVariableString("string0007", text);
-                mUnk2550[type]->GetVars().SetVariableString("string0002(1)", text);
+                mBattleNotices[type]->GetVars().SetVariableString("string0007", text);
+                mBattleNotices[type]->GetVars().SetVariableString("string0002(1)", text);
             }
         }
     }
@@ -5529,7 +5529,7 @@ void GameUI::fn_803E63D0() {
         mTownLoop->DeleteTask();
         mTownLoop = 0;
     }
-    mUnk2638 = 0;
+    mTownState = 0;
 }
 
 int GameUI::fn_803E644C() {
@@ -5561,7 +5561,7 @@ void GameUI::fn_803E656C() {
     if (mTownOpen == 0 || mTownOpen2 == 0 || mTownLoop == 0) {
         return;
     }
-    if (mUnk2638 == 1 || mUnk2638 == 2) {
+    if (mTownState == 1 || mTownState == 2) {
         return;
     }
 
@@ -5570,7 +5570,7 @@ void GameUI::fn_803E656C() {
     mTownOpen2->SetTimer(0.0f);
     mTownOpen2->SetTimerStep(1.0f);
     mTownLoop->SetTimer(0.0f);
-    mUnk2638 = 1;
+    mTownState = 1;
     if (GameTask::Order() != 0) {
         GameTask::Order()->fn_80370BD0(30, 0, 0.00001f);
     }
@@ -5580,7 +5580,7 @@ void GameUI::fn_803E65F8() {
     if (mTownOpen == 0 || mTownOpen2 == 0 || mTownLoop == 0) {
         return;
     }
-    if (mUnk2638 == 3 || mUnk2638 == 0) {
+    if (mTownState == 3 || mTownState == 0) {
         return;
     }
 
@@ -5588,7 +5588,7 @@ void GameUI::fn_803E65F8() {
     mTownOpen->SetTimerStep(-1.0f);
     mTownOpen2->SetTimerEnd();
     mTownOpen2->SetTimerStep(-1.0f);
-    mUnk2638 = 3;
+    mTownState = 3;
     if (GameTask::Order() != 0) {
         GameTask::Order()->StartFadeColor(0xFF000000, 30, 0, 0.0001f);
     }
@@ -5605,19 +5605,19 @@ void GameUI::fn_803E668C() {
     mTownOpen->FreezeTask();
     mTownOpen2->FreezeTask();
     mTownLoop->FreezeTask();
-    if (mUnk2638 == 1) {
+    if (mTownState == 1) {
         mTownOpen->MeltTask();
         mTownOpen2->MeltTask();
         if (mTownOpen->IsFinished()) {
-            mUnk2638 = 2;
+            mTownState = 2;
         }
-    } else if (mUnk2638 == 2) {
+    } else if (mTownState == 2) {
         mTownLoop->MeltTask();
-    } else if (mUnk2638 == 3) {
+    } else if (mTownState == 3) {
         mTownOpen->MeltTask();
         mTownOpen2->MeltTask();
         if (mTownOpen->GetTimer() <= 0.0f) {
-            mUnk2638 = 0;
+            mTownState = 0;
         }
     }
     float rate = (mTownOpen->GetLastFrame() - mTownOpen->GetTimer()) / 7.0f;
@@ -5715,14 +5715,14 @@ void GameUI::fn_803E6ADC(const atn::Vector3& a, const atn::Vector3& b) {
     if (mObjectLockHit != 0) {
         mObjectLockHit->SetTimer(0.0f);
     }
-    mUnk888 = a;
-    mUnk894 = b;
+    mObjectLockHitPoint1 = a;
+    mObjectLockHitPoint2 = b;
 }
 
 void GameUI::fn_803E6BB4(CharaTask* chara) {
-    mUnk2624 = mUnk2620;
-    mUnk2620 = chara;
-    if (mUnk2620 != 0 && mUnk2624 != 0 && mUnk2620 != mUnk2624 && mLockOn != 0) {
+    mLastLockOnTarget = mLockOnTarget;
+    mLockOnTarget = chara;
+    if (mLockOnTarget != 0 && mLastLockOnTarget != 0 && mLockOnTarget != mLastLockOnTarget && mLockOn != 0) {
         mLockOn->SetTimer(0.0f);
     }
 }

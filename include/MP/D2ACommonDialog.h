@@ -14,6 +14,7 @@ namespace MP {
 
 // Common notice and yes/no dialog for multiplayer menus. sizeof 0x78 (0x804AC430),
 // constructor 0x804AC488, vtable 0x80790888.
+// The names of the members without another source are descriptive.
 class D2ACommonDialog : public atn::Task {
 public:
     static D2ACommonDialog* GetInstance() { return lbl_8087F588; }  // 0x804D16E0, weak
@@ -38,14 +39,14 @@ public:
     void SetText(const wchar_t* text);                            // 0x804AD1EC, name descriptive
     void fn_804AD738();                                           // 0x804AD738
 
-    bool IsClosed() const { return mUnk4C == 0; }  // 0x804D6000
+    bool IsClosed() const { return mState == 0; }  // 0x804D6000
 
-    int mUnk48;                // +0x48
-    int mUnk4C;                // +0x4C, 0 while closed, 4 or 5 once answered
-    int mUnk50;                // +0x50, layout in use
-    atn::D2A_Task* mUnk54[6];  // +0x54
-    int mUnk6C;                // +0x6C
-    int mUnk70;                // +0x70
+    int mCursor;               // +0x48, cursor of the answer
+    int mState;                // +0x4C, 0 while closed, 4 or 5 once answered
+    int mType;                 // +0x50, layout in use
+    atn::D2A_Task* mLayouts[6];  // +0x54, camp_info.d2a and others
+    int mCursorNum;            // +0x6C, argument num of MoveListCursor
+    int mCursorRowNum;         // +0x70, argument rowNum of MoveListCursor
     int mUnk74;                // +0x74
 };
 

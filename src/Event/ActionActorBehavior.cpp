@@ -2,11 +2,11 @@
 
 namespace Event {
 
-int ActionActorBehavior::vfunc1(Action* action, int mode) {
+int ActionActorBehavior::Notify(Action* action, int mode) {
     return 0;
 }
 
-int ActionActorBehavior::vfunc0(Action* action) {
+int ActionActorBehavior::Update(Action* action) {
     return 0;
 }
 

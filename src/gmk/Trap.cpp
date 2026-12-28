@@ -88,7 +88,7 @@ void Trap::LoopExecute() {
         }
         break;
     case 3:
-        GameUI::instance_->mUnk728 = 1;
+        GameUI::instance_->mIsLeverShown = 1;
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }

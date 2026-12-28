@@ -76,26 +76,26 @@ NewTitleTask* NewTitleTask::SetTask(atn::Task* parent, int arg1) {
 }
 
 NewTitleTask::NewTitleTask(atn::Task* parent, int arg1)
-    : Task(parent), mUnk5C(0), mUnk64(atn::Camera::CAM_TYPE_0, atn::Camera::CAM_PROJECTION_0), mUnk258(0),
-      mUnk260(arg1), mUnk264(0), mUnk2A8(0), mState(0), mUnk2B0(0), mUnk2B8(0), mUnk2BC(0), mUnk2C4(1), mUnk2C8(0),
+    : Task(parent), mUi(0), mCamera(atn::Camera::CAM_TYPE_0, atn::Camera::CAM_PROJECTION_0), mMap(0),
+      mTitleNo(arg1), mIsLogoBgmStarted(0), mQueryStep(0), mState(0), mLastState(0), mCursorIndex(0), mMenuIndex(0), mNoSaveData(1), mFadeColor(0),
       mFreeCamera(0), mCameraPos(13.7977f, 19.7862f, 33.8753f), mCameraTarget(-73.4619f, 21.8608f, -115.7171f),
-      mUnk334(-17.5f, -3.0f, -47.0f), mCameraAngle(atn::math::DegreeToRadian(60.0f)), mAspectOfs(0.22f), mUnk6E0(0), mUnk6E8(0), mUnkBAC(0),
+      mUnk334(-17.5f, -3.0f, -47.0f), mCameraAngle(atn::math::DegreeToRadian(60.0f)), mAspectOfs(0.22f), mLoadBackground(0), mSaveBackground(0), mButtonHoldFrame(0),
       mUnkBB0(0) {
-    mUnk2D0.clear();
-    mUnk2DC = 0;
-    mUnk2E0 = 0;
+    mGimmicks.clear();
+    mIsAreaChange = 0;
+    mAreaIndex = 0;
     mMapArea.clear();
-    mUnk2C8 = atn::FadeColor::fn_8006A250(parent, 30, 0xFF000000, 0);
-    mUnk2C8->SetStart(0);
-    mUnk2C8->SetDuration(1);
-    mUnk2C8->SetHold(999999999);
-    mUnk2C8->SetColorStart(0xFF000000);
-    mUnk2C8->SetColorEnd(0xFF000000);
-    mUnk2C8->SetDepth(-100.0f);
-    mUnk2C8->SetActive(1);
-    mUnk2CC = atn::FadeCapture::SetTask(this, 10, 0xFFFFFFFF, 0x00FFFFFF, 1);
-    mUnk2CC->SetTaskPause(1);
-    mUnk2CC->SetUnk78(18);
+    mFadeColor = atn::FadeColor::fn_8006A250(parent, 30, 0xFF000000, 0);
+    mFadeColor->SetStart(0);
+    mFadeColor->SetDuration(1);
+    mFadeColor->SetHold(999999999);
+    mFadeColor->SetColorStart(0xFF000000);
+    mFadeColor->SetColorEnd(0xFF000000);
+    mFadeColor->SetDepth(-100.0f);
+    mFadeColor->SetActive(1);
+    mFadeCapture = atn::FadeCapture::SetTask(this, 10, 0xFFFFFFFF, 0x00FFFFFF, 1);
+    mFadeCapture->SetTaskPause(1);
+    mFadeCapture->SetUnk78(18);
     atn::SoundManager::instance_->fn_800CDF84();
     const char* groups[] = {"GROUP_SYSTEM"};
     atn::AudioDevice::Order()->LoadBankStatic(groups, 1);
@@ -108,31 +108,31 @@ NewTitleTask::NewTitleTask(atn::Task* parent, int arg1)
     blur.mEndBlend = 1;
     blur.mEndBlendSpeed = 0.02f;
     atn::RenderConfig::Order()->SetMotionBlur(blur);
-    mUnk3EC = atn::RenderConfig::Order()->mDamage;
-    mUnk3EC.mZoom = -0.55f;
-    mUnk3EC.mColor = atn::Color(0.0f, 0.0f, 0.0f, 1.0f);
-    mUnk3EC.mEnabled = 1;
-    mDamageEff = mUnk3EC;
-    mUnk434 = &mUnk3EC;
+    mLogoDamageEff = atn::RenderConfig::Order()->mDamage;
+    mLogoDamageEff.mZoom = -0.55f;
+    mLogoDamageEff.mColor = atn::Color(0.0f, 0.0f, 0.0f, 1.0f);
+    mLogoDamageEff.mEnabled = 1;
+    mDamageEff = mLogoDamageEff;
+    mCurrentDamageEff = &mLogoDamageEff;
 
     if (Config::instance_->mUnk15C != 0) {
         mStopTime = 60;
     } else {
         mStopTime = 0;
     }
-    memset(mUnk6C0, 0, sizeof(mUnk6C0));
-    mUnk6E0 = GameLoadBackground::SetTask(this);
+    memset(mSystemSaveData, 0, sizeof(mSystemSaveData));
+    mLoadBackground = GameLoadBackground::SetTask(this);
     char name[0x100];
     int offset;
     GameSaveLoadCommon::GetSaveFilename(name, offset, -1);
     if (GameSaveLoadCommon::fn_803B8AC4(name)) {
-        mUnk6E0->Start(name, mUnk6C0, sizeof(mUnk6C0), offset);
+        mLoadBackground->Start(name, mSystemSaveData, sizeof(mSystemSaveData), offset);
     }
 
-    mUnk348.mPos = atn::Vector3(0.0f, -99500.0f, 0.0f);
-    mUnk348.mTgt = atn::Vector3(0.0f, -99500.0f, 10.0f);
-    mUnk348.mAng = atn::math::DegreeToRadian(60.0f);
-    mUnk348.mLerpRate = 1.0f;
+    mLogoCamera.mPos = atn::Vector3(0.0f, -99500.0f, 0.0f);
+    mLogoCamera.mTgt = atn::Vector3(0.0f, -99500.0f, 10.0f);
+    mLogoCamera.mAng = atn::math::DegreeToRadian(60.0f);
+    mLogoCamera.mLerpRate = 1.0f;
     if (ErrorManager::instance_ != 0) {
         ErrorManager::instance_->mUnk0C = 1;
     }
@@ -143,7 +143,7 @@ NewTitleTask::NewTitleTask(atn::Task* parent, int arg1)
 
 NewTitleTask::~NewTitleTask() {
     if (mState != STATE_END) {
-        mUnk2C8->DeleteTask();
+        mFadeColor->DeleteTask();
     }
     atn::RenderConfig::MBlur blur = atn::RenderConfig::Order()->GetMotionBlur();
     blur.mEnabled = 0;
@@ -170,145 +170,145 @@ NewTitleTask::~NewTitleTask() {
 
 bool NewTitleTask::Query() {
     atn::Loader::sInstance->SetNowLoading(0);
-    if (mUnk2A8 == 0) {
-        if (!mUnk6E0->mUnk154) {
-            mUnk2A8++;
-            mUnk6E4 = GameLoadTask::SetTask(this, GameLoadTask::Option("\0", 1));
-            mUnk6E4->mUnkD64 = 0;
-            GameSystemSaveData* info = (GameSystemSaveData*)mUnk6C0;
+    if (mQueryStep == 0) {
+        if (!mLoadBackground->mUnk154) {
+            mQueryStep++;
+            mLoadTask = GameLoadTask::SetTask(this, GameLoadTask::Option("\0", 1));
+            mLoadTask->mUnkD64 = 0;
+            GameSystemSaveData* info = (GameSystemSaveData*)mSystemSaveData;
             info->fn_803CE448();
             if (!info->fn_803CE44C() && Config::instance_ != 0) {
                 Config::instance_->mUnk1140 = info->mUnk0A & 1;
                 Config::instance_->mUnk113C = info->mUnk08;
             }
             // The title changes with the progress of the last game.
-            if (mUnk260 == -1) {
+            if (mTitleNo == -1) {
                 int scene = !info->fn_803CE44C() ? info->mUnk00 : 0;
                 if (scene < 106000) {
-                    mUnk260 = 0;
+                    mTitleNo = 0;
                 } else if (scene < 201000) {
-                    mUnk260 = 3;
+                    mTitleNo = 3;
                 } else if (scene < 301000) {
-                    mUnk260 = 4;
+                    mTitleNo = 4;
                 } else if (scene < 401000) {
-                    mUnk260 = 5;
+                    mTitleNo = 5;
                 } else if (scene < 409000) {
-                    mUnk260 = 6;
+                    mTitleNo = 6;
                 } else if (scene < 501000) {
-                    mUnk260 = 7;
+                    mTitleNo = 7;
                 } else if (scene < 600000) {
-                    mUnk260 = 8;
+                    mTitleNo = 8;
                 } else {
-                    mUnk260 = 2;
+                    mTitleNo = 2;
                 }
             }
             if (Config::instance_->mUnk194 != 0) {
-                mUnk260 = 0;
+                mTitleNo = 0;
             }
             char name[0x100];
-            sprintf(name, "preload/title%02d.pk", mUnk260);
+            sprintf(name, "preload/title%02d.pk", mTitleNo);
             if (ErrorManager::instance_ != 0) {
                 ErrorManager::instance_->SetLoading(1);
             }
-            mUnk6A0.fn_8047043C(name, 0, 0);
+            mPreload.fn_8047043C(name, 0, 0);
             if (ErrorManager::instance_ != 0) {
                 ErrorManager::instance_->SetLoading(0);
             }
-            mUnk290.LoadRequest("be010_006.efp");
-            mUnk29C.LoadRequest("be010_005.efp");
-            mUnk48 = atn::D2A_Task::SetTask(this, "/data/d2anime/title_logo_laststory.d2a", 0);
-            mUnk48->SetTaskPause(1);
-            mUnk4C = atn::D2A_Task::SetTask(this, "/data/d2anime/title_logo_laststory_cl.d2a", 0);
-            mUnk4C->SetTaskPause(1);
-            mUnk50 = atn::D2A_Task::SetTask(this, "/data/d2anime/title_logo_nm.d2a", 0);
-            mUnk50->SetTaskPause(1);
-            mUnk54 = atn::D2A_Task::SetTask(this, "/data/d2anime/title_logo_laststory_push_op.d2a", 0);
-            mUnk54->SetTaskPause(1);
-            mUnk58 = atn::D2A_Task::SetTask(this, "/data/d2anime/title_logo_laststory_push_loop.d2a", 0);
-            mUnk58->SetTaskPause(1);
-            mUnk60 = atn::D2A_Task::SetTask(this, "/data/d2anime/title_cursor.d2a", 0);
-            mUnk60->SetTaskPause(1);
+            mLogoEfp.LoadRequest("be010_006.efp");
+            mTitleEfp.LoadRequest("be010_005.efp");
+            mLogo = atn::D2A_Task::SetTask(this, "/data/d2anime/title_logo_laststory.d2a", 0);
+            mLogo->SetTaskPause(1);
+            mLogoClose = atn::D2A_Task::SetTask(this, "/data/d2anime/title_logo_laststory_cl.d2a", 0);
+            mLogoClose->SetTaskPause(1);
+            mLogoNm = atn::D2A_Task::SetTask(this, "/data/d2anime/title_logo_nm.d2a", 0);
+            mLogoNm->SetTaskPause(1);
+            mPushOpen = atn::D2A_Task::SetTask(this, "/data/d2anime/title_logo_laststory_push_op.d2a", 0);
+            mPushOpen->SetTaskPause(1);
+            mPushLoop = atn::D2A_Task::SetTask(this, "/data/d2anime/title_logo_laststory_push_loop.d2a", 0);
+            mPushLoop->SetTaskPause(1);
+            mTitleCursor = atn::D2A_Task::SetTask(this, "/data/d2anime/title_cursor.d2a", 0);
+            mTitleCursor->SetTaskPause(1);
             char param[0x100];
-            sprintf(param, "database/title/title_param%02d.csv", mUnk260);
-            mUnk438.VFunc01(param);
+            sprintf(param, "database/title/title_param%02d.csv", mTitleNo);
+            mTitleParamFile.VFunc01(param);
         }
-    } else if (mUnk2A8 == 1) {
-        if (IsChildTaskAllQueried() && !atn::SE::IsLoadingBank(0) && !mUnk438.IsLoading() && !mUnk290.IsLoading() &&
-            !mUnk29C.IsLoading()) {
-            mUnk2A8++;
+    } else if (mQueryStep == 1) {
+        if (IsChildTaskAllQueried() && !atn::SE::IsLoadingBank(0) && !mTitleParamFile.IsLoading() && !mLogoEfp.IsLoading() &&
+            !mTitleEfp.IsLoading()) {
+            mQueryStep++;
             fn_80536CAC();
-            mUnk268.Load("BGM_SYST001", 0);
-            mUnk258 = MapTask::SetTask(this, mUnk4A0);
-            mUnk258->SetTaskPause(1);
-            mUnk5C = atn::D2A_Task::SetTask(this, mUnk5A0, 0);
-            mUnk5C->SetTaskPause(1);
-            mUnk368 = mStart;
-            mUnk388 = mStart;
-            mUnk3A8 = mEnd;
-            mUnk3C8 = mLoad;
-            mUnk368.mLerpRate = 1.0f;
-            mUnk3E8 = &mUnk368;
+            mLogoBgm.Load("BGM_SYST001", 0);
+            mMap = MapTask::SetTask(this, mMapFilename);
+            mMap->SetTaskPause(1);
+            mUi = atn::D2A_Task::SetTask(this, mUiFilename, 0);
+            mUi->SetTaskPause(1);
+            mTitleCamera = mStart;
+            mReturnCamera = mStart;
+            mMenuCamera = mEnd;
+            mDecidedCamera = mLoad;
+            mTitleCamera.mLerpRate = 1.0f;
+            mCurrentCamera = &mTitleCamera;
         }
-    } else if (mUnk2A8 == 2) {
+    } else if (mQueryStep == 2) {
         int isLoaded = 1;
-        if (!IsChildTaskAllQueried() || mUnk268.fn_8004B0E4() || mUnk27C.fn_8004B0E4() ||
-            !mUnk258->IsQueriedTask()) {
+        if (!IsChildTaskAllQueried() || mLogoBgm.fn_8004B0E4() || mTitleBgm.fn_8004B0E4() ||
+            !mMap->IsQueriedTask()) {
             isLoaded = 0;
         }
         if (isLoaded) {
-            mUnk258->SetTaskPause(0);
-            mUnk258->FreezeTask();
-            mUnk6EC.Save();
-            mUnk2A8 = 3;
-            mUnk25C = MapTask::SetTask(this, "titlle_white.map");
-            mUnk25C->SetTaskPause(1);
+            mMap->SetTaskPause(0);
+            mMap->FreezeTask();
+            mMapSettings.Save();
+            mQueryStep = 3;
+            mWhiteMap = MapTask::SetTask(this, "titlle_white.map");
+            mWhiteMap->SetTaskPause(1);
         }
-    } else if (mUnk2A8 == 3) {
+    } else if (mQueryStep == 3) {
         int isLoaded = 1;
-        if (!mUnk25C->IsQueriedTask()) {
+        if (!mWhiteMap->IsQueriedTask()) {
             isLoaded = 0;
         }
         if (isLoaded) {
-            mUnk25C->SetTaskPause(0);
-            mUnk6A0.Release();
+            mWhiteMap->SetTaskPause(0);
+            mPreload.Release();
             SetState(STATE_LOGO);
-            mUnk2F0 = mUnk5C->GetVariableFloat("first")->mKeys[0].GetKeyValue(0);
-            mUnk2F4 = mUnk5C->GetVariableFloat("second")->mKeys[0].GetKeyValue(0);
-            mUnk2F8 = mUnk5C->GetVariableFloat("opSelect")->mKeys[0].GetKeyValue(0);
-            mUnk2FC = mUnk5C->GetVariableFloat("opCursor")->mKeys[0].GetKeyValue(0);
-            mUnk300 = mUnk60->GetVariableFloat("inFrame")->mKeys[0].GetKeyValue(0);
-            mUnk304 = mUnk60->GetVariableFloat("selectFrame")->mKeys[0].GetKeyValue(0);
-            mUnk5C->SetLoop(0);
-            mUnk5C->SetTaskPause(0);
-            mUnk60->SetLoop(0);
-            mUnk60->SetTaskPause(0);
-            mUnk48->SetLoop(0);
-            mUnk48->SetTaskPause(0);
-            mUnk4C->SetLoop(0);
-            mUnk4C->SetTimerStep(0.0f);
-            mUnk4C->SetTaskPause(0);
-            mUnk50->SetLoop(0);
-            mUnk50->SetTaskPause(0);
-            mUnk54->SetLoop(0);
-            mUnk54->SetTaskPause(0);
-            mUnk58->SetTaskPause(0);
+            mFirst = mUi->GetVariableFloat("first")->mKeys[0].GetKeyValue(0);
+            mSecond = mUi->GetVariableFloat("second")->mKeys[0].GetKeyValue(0);
+            mOpSelect = mUi->GetVariableFloat("opSelect")->mKeys[0].GetKeyValue(0);
+            mOpCursor = mUi->GetVariableFloat("opCursor")->mKeys[0].GetKeyValue(0);
+            mInFrame = mTitleCursor->GetVariableFloat("inFrame")->mKeys[0].GetKeyValue(0);
+            mSelectFrame = mTitleCursor->GetVariableFloat("selectFrame")->mKeys[0].GetKeyValue(0);
+            mUi->SetLoop(0);
+            mUi->SetTaskPause(0);
+            mTitleCursor->SetLoop(0);
+            mTitleCursor->SetTaskPause(0);
+            mLogo->SetLoop(0);
+            mLogo->SetTaskPause(0);
+            mLogoClose->SetLoop(0);
+            mLogoClose->SetTimerStep(0.0f);
+            mLogoClose->SetTaskPause(0);
+            mLogoNm->SetLoop(0);
+            mLogoNm->SetTaskPause(0);
+            mPushOpen->SetLoop(0);
+            mPushOpen->SetTaskPause(0);
+            mPushLoop->SetTaskPause(0);
             Config* config = Config::instance_;
-            mUnk2C8->SetPauseAtEnd(1);
-            mUnk2C8->SetStart(0);
-            mUnk2C8->SetDuration(config->mTitle.mMaskFadeTime);
-            mUnk2C8->SetHold(0);
-            mUnk2C8->SetColorStart(0xFF000000);
-            mUnk2C8->SetColorEnd(0);
-            mUnk2C8->SetDepth(-100.0f);
-            mUnk2C8->SetTime(0);
-            mUnk2C8->SetActive(1);
-            mUnk64.SetPosition(mUnk368.mPos);
-            mUnk64.mUpVector.Set(0.0f, 1.0f, 0.0f);
-            mUnk64.SetTarget(mUnk368.mTgt);
-            mUnk64.SetAngleOfView(mUnk368.mAng);
-            mUnk64.SetAspectRate(atn::GraphicsDevice::instance_->GetAspect());
+            mFadeColor->SetPauseAtEnd(1);
+            mFadeColor->SetStart(0);
+            mFadeColor->SetDuration(config->mTitle.mMaskFadeTime);
+            mFadeColor->SetHold(0);
+            mFadeColor->SetColorStart(0xFF000000);
+            mFadeColor->SetColorEnd(0);
+            mFadeColor->SetDepth(-100.0f);
+            mFadeColor->SetTime(0);
+            mFadeColor->SetActive(1);
+            mCamera.SetPosition(mTitleCamera.mPos);
+            mCamera.mUpVector.Set(0.0f, 1.0f, 0.0f);
+            mCamera.SetTarget(mTitleCamera.mTgt);
+            mCamera.SetAngleOfView(mTitleCamera.mAng);
+            mCamera.SetAspectRate(atn::GraphicsDevice::instance_->GetAspect());
 
-            atn::MindowsFolder* folder = mUnk314.CreateFolder("NewTitle");
+            atn::MindowsFolder* folder = mMindowsFolder.CreateFolder("NewTitle");
             folder->AddBool("FreeCamera", &mFreeCamera, 0, 0);
             folder->AddVector3("CameraPos", &mCameraPos, -1.0e16f, 1.0e16f, 1.0f, 0, 0);
             folder->AddVector3("CameraTarget", &mCameraTarget, -1.0e16f, 1.0e16f, 1.0f, 0, 0);
@@ -317,33 +317,33 @@ bool NewTitleTask::Query() {
             folder->AddFloat("Damage Zoom", &mDamageEff.mZoom, -1000.0f, 1000.0f, 0.1f, 0, 0);
             folder->AddFloat("AspectOfs", &mAspectOfs, 0.0f, 100.0f, 0.01f, 0, 0);
 
-            for (unsigned int i = 0; i < mUnk2D0.size(); i++) {
-                Unk2D0& change = mUnk2D0[i];
-                GimmickCommon* gimmick = GimmickManager::instance_->FindGimmick(change.mUnk00, change.mUnk04);
+            for (unsigned int i = 0; i < mGimmicks.size(); i++) {
+                Unk2D0& change = mGimmicks[i];
+                GimmickCommon* gimmick = GimmickManager::instance_->FindGimmick(change.mId, change.mNo);
                 if (gimmick != 0) {
-                    gimmick->Slot26(change.mUnk08);
+                    gimmick->Slot26(change.mTitleState);
                 } else if (atn::ErrorMessage::instance_ != 0) {
                     char text[0x100];
-                    sprintf(text, "error: not found change Gimmick[gm%d_%d_%d]\n", change.mUnk00 / 1000,
-                            change.mUnk00 % 1000, change.mUnk04);
+                    sprintf(text, "error: not found change Gimmick[gm%d_%d_%d]\n", change.mId / 1000,
+                            change.mId % 1000, change.mNo);
                     atn::ErrorMessage::instance_->AddError(text);
                 }
             }
 
-            mUnk2C4 = 1;
+            mNoSaveData = 1;
             for (int i = 0; i < 17; i++) {
-                if (mUnk6E4->mUnk4C[i].IsEnable()) {
-                    mUnk2C4 = 0;
+                if (mLoadTask->mUnk4C[i].IsEnable()) {
+                    mNoSaveData = 0;
                     break;
                 }
             }
-            if (mUnk6E0->GetLastError() != 0) {
-                mUnk6E0->DeleteTask();
-                mUnk6E0 = 0;
+            if (mLoadBackground->GetLastError() != 0) {
+                mLoadBackground->DeleteTask();
+                mLoadBackground = 0;
             }
-            if (mUnk2C4 != 0) {
-                mUnk6E4->DeleteTask();
-                mUnk6E4 = 0;
+            if (mNoSaveData != 0) {
+                mLoadTask->DeleteTask();
+                mLoadTask = 0;
             }
             return true;
         }
@@ -372,166 +372,166 @@ int NewTitleTask::fn_80533A2C(int num, int direction) {
     } else {
         return 0;
     }
-    int last = mUnk2B8;
+    int last = mCursorIndex;
     if (move != 0) {
-        mUnk2B8 += move;
-        if (mUnk2B8 < 0) {
-            mUnk2B8 += num;
+        mCursorIndex += move;
+        if (mCursorIndex < 0) {
+            mCursorIndex += num;
         }
-        if (mUnk2B8 >= num) {
-            mUnk2B8 -= num;
+        if (mCursorIndex >= num) {
+            mCursorIndex -= num;
         }
         atn::SE::Play(sSoundNames[SOUND_CURSOR], 1.0f, 0, -1);
     }
-    return last != mUnk2B8;
+    return last != mCursorIndex;
 }
 
 void NewTitleTask::SetState(int state) {
-    mUnk2B0 = mState;
+    mLastState = mState;
     mState = state;
     switch (state) {
         case STATE_LOGO:
-            mUnk3E8 = &mUnk348;
+            mCurrentCamera = &mLogoCamera;
             atn::eff::nbEffGroup(this, 0);
-            atn::EffectManager::instance_->PlayEfp(mUnk290, 0, 1.0f);
-            mUnk2C0 = 0;
-            mUnk48->SetTimer(0.0f);
-            mUnk50->SetTimer(0.0f);
+            atn::EffectManager::instance_->PlayEfp(mLogoEfp, 0, 1.0f);
+            mFrame = 0;
+            mLogo->SetTimer(0.0f);
+            mLogoNm->SetTimer(0.0f);
             break;
         case STATE_MAP:
-            mUnk434 = &mDamageEff;
-            mUnk2CC->SetTaskPause(0);
-            mUnk2CC->SetDeleteAtEnd(1);
-            mUnk2CC->SetHold(0);
-            mUnk2CC->SetStart(0);
-            mUnk2CC->SetColorStart(0xFFFFFFFF);
-            mUnk2CC->SetColorEnd(0x00FFFFFF);
-            mUnk2CC->SetUnk78(18);
-            mUnk2CC->SetDuration(60);
-            mUnk2CC->SetTime(0);
-            mUnk2CC->SetDepth(-100.0f);
-            mUnk2CC->fn_8006A900();
-            mUnk2C0 = 0;
-            if (mUnk268.mUnk08.GetCore() != 0) {
-                mUnk268.Stop(90);
+            mCurrentDamageEff = &mDamageEff;
+            mFadeCapture->SetTaskPause(0);
+            mFadeCapture->SetDeleteAtEnd(1);
+            mFadeCapture->SetHold(0);
+            mFadeCapture->SetStart(0);
+            mFadeCapture->SetColorStart(0xFFFFFFFF);
+            mFadeCapture->SetColorEnd(0x00FFFFFF);
+            mFadeCapture->SetUnk78(18);
+            mFadeCapture->SetDuration(60);
+            mFadeCapture->SetTime(0);
+            mFadeCapture->SetDepth(-100.0f);
+            mFadeCapture->fn_8006A900();
+            mFrame = 0;
+            if (mLogoBgm.mUnk08.GetCore() != 0) {
+                mLogoBgm.Stop(90);
             }
-            if (mUnk27C.mUnk08.GetCore() != 0) {
-                mUnk27C.Start(1.0f, 90);
+            if (mTitleBgm.mUnk08.GetCore() != 0) {
+                mTitleBgm.Start(1.0f, 90);
             }
             break;
         case STATE_READY:
-            mUnk434 = &mDamageEff;
-            if (mUnk2B0 == STATE_MENU_OUT) {
-                mUnk3E8 = &mUnk388;
+            mCurrentDamageEff = &mDamageEff;
+            if (mLastState == STATE_MENU_OUT) {
+                mCurrentCamera = &mReturnCamera;
             } else {
-                mUnk3E8 = &mUnk368;
+                mCurrentCamera = &mTitleCamera;
             }
-            mUnk48->SetTimer(29.0f);
-            mUnk50->SetTimer(29.0f);
-            mUnk5C->SetTimer(0.0f);
-            mUnk5C->SetTimerStep(1.0f);
-            mUnk60->SetTimer(0.0f);
-            mUnk60->SetTimerStep(0.0f);
-            mUnk2C0 = 0;
-            for (unsigned int i = 0; i < mUnk2D0.size(); i++) {
-                Unk2D0& change = mUnk2D0[i];
-                GimmickCommon* gimmick = GimmickManager::instance_->FindGimmick(change.mUnk00, change.mUnk04);
+            mLogo->SetTimer(29.0f);
+            mLogoNm->SetTimer(29.0f);
+            mUi->SetTimer(0.0f);
+            mUi->SetTimerStep(1.0f);
+            mTitleCursor->SetTimer(0.0f);
+            mTitleCursor->SetTimerStep(0.0f);
+            mFrame = 0;
+            for (unsigned int i = 0; i < mGimmicks.size(); i++) {
+                Unk2D0& change = mGimmicks[i];
+                GimmickCommon* gimmick = GimmickManager::instance_->FindGimmick(change.mId, change.mNo);
                 if (gimmick != 0) {
-                    gimmick->Slot26(change.mUnk08);
+                    gimmick->Slot26(change.mTitleState);
                 }
             }
             break;
         case STATE_PUSH:
-            mUnk60->SetTimerStep(1.0f);
-            mUnk2C0 = 0;
+            mTitleCursor->SetTimerStep(1.0f);
+            mFrame = 0;
             break;
         case STATE_MENU_IN:
-            mUnk3E8 = &mUnk3A8;
-            mUnk2B8 = 0;
-            mUnk2BC = 0;
-            for (unsigned int i = 0; i < mUnk2D0.size(); i++) {
-                Unk2D0& change = mUnk2D0[i];
-                GimmickCommon* gimmick = GimmickManager::instance_->FindGimmick(change.mUnk00, change.mUnk04);
-                if (gimmick != 0 && change.mUnk0C != 0) {
-                    gmk::ScriptParam param(change.mUnk0C);
+            mCurrentCamera = &mMenuCamera;
+            mCursorIndex = 0;
+            mMenuIndex = 0;
+            for (unsigned int i = 0; i < mGimmicks.size(); i++) {
+                Unk2D0& change = mGimmicks[i];
+                GimmickCommon* gimmick = GimmickManager::instance_->FindGimmick(change.mId, change.mNo);
+                if (gimmick != 0 && change.mMenuState != 0) {
+                    gmk::ScriptParam param(change.mMenuState);
                     gimmick->ScriptTrigger(&param);
                 }
             }
             break;
         case STATE_MENU_OUT:
-            mUnk3E8 = &mUnk388;
-            mUnk2B8 = 0;
-            mUnk2BC = 0;
-            mUnk60->SetTimerStep(0.0f);
-            mUnk5C->SetTimerStep(0.0f);
-            mUnk4C->SetTimer(mUnk4C->GetLastFrame());
-            mUnk5C->SetTimerStep(-2.0f);
-            mUnk60->SetTimerStep(-2.0f);
+            mCurrentCamera = &mReturnCamera;
+            mCursorIndex = 0;
+            mMenuIndex = 0;
+            mTitleCursor->SetTimerStep(0.0f);
+            mUi->SetTimerStep(0.0f);
+            mLogoClose->SetTimer(mLogoClose->GetLastFrame());
+            mUi->SetTimerStep(-2.0f);
+            mTitleCursor->SetTimerStep(-2.0f);
             break;
         case STATE_MENU:
-            mUnk3E8 = &mUnk3A8;
-            if (mUnk2B0 == STATE_13 || mUnk2B0 == STATE_LANGUAGE) {
-                mUnk2B8 = 0;
-                mUnk2BC = 0;
+            mCurrentCamera = &mMenuCamera;
+            if (mLastState == STATE_13 || mLastState == STATE_LANGUAGE) {
+                mCursorIndex = 0;
+                mMenuIndex = 0;
             }
-            mUnk5C->SetTimerStep(-2.0f);
-            mUnk60->SetTimer(5.0f);
-            mUnk60->SetTimerStep(0.0f);
+            mUi->SetTimerStep(-2.0f);
+            mTitleCursor->SetTimer(5.0f);
+            mTitleCursor->SetTimerStep(0.0f);
             break;
         case STATE_DECIDED:
-            mUnk60->SetTimerStep(1.0f);
-            mUnk5C->SetTimerStep(1.0f);
-            mUnk3E8 = &mUnk3C8;
+            mTitleCursor->SetTimerStep(1.0f);
+            mUi->SetTimerStep(1.0f);
+            mCurrentCamera = &mDecidedCamera;
             break;
         case STATE_13:
         case STATE_LANGUAGE:
-            mUnk2B8 = 0;
+            mCursorIndex = 0;
             break;
         case STATE_LOAD:
             if (MenuLoadTask::instance_ == 0) {
-                MenuLoadTask::SetTask(this, mUnk6E4, mUnk6E0);
+                MenuLoadTask::SetTask(this, mLoadTask, mLoadBackground);
             }
             break;
         case STATE_END:
-            if (mUnk27C.mUnk08.GetCore() != 0) {
-                mUnk27C.Stop(90);
+            if (mTitleBgm.mUnk08.GetCore() != 0) {
+                mTitleBgm.Stop(90);
             }
-            mUnk2C8->SetTaskPause(0);
-            mUnk2C8->SetDeleteAtEnd(1);
-            mUnk2C8->SetStart(0);
-            mUnk2C8->SetDuration(60);
-            mUnk2C8->SetHold(35);
-            mUnk2C8->SetColorStart(0);
-            mUnk2C8->SetColorEnd(0xFF000000);
-            mUnk2C8->SetDepth(-100.0f);
-            mUnk2C8->SetTime(0);
-            mUnk2C8->SetActive(1);
+            mFadeColor->SetTaskPause(0);
+            mFadeColor->SetDeleteAtEnd(1);
+            mFadeColor->SetStart(0);
+            mFadeColor->SetDuration(60);
+            mFadeColor->SetHold(35);
+            mFadeColor->SetColorStart(0);
+            mFadeColor->SetColorEnd(0xFF000000);
+            mFadeColor->SetDepth(-100.0f);
+            mFadeColor->SetTime(0);
+            mFadeColor->SetActive(1);
             break;
     }
 }
 
 void NewTitleTask::LoopExecute() {
     Config* config = Config::instance_;
-    mUnk48->FreezeTask();
-    mUnk4C->FreezeTask();
-    mUnk50->FreezeTask();
-    mUnk5C->FreezeTask();
-    mUnk60->FreezeTask();
+    mLogo->FreezeTask();
+    mLogoClose->FreezeTask();
+    mLogoNm->FreezeTask();
+    mUi->FreezeTask();
+    mTitleCursor->FreezeTask();
 
     if (Config::instance_->mUnk194 != 0) {
         if (mUnkBB0 != 0) {
-            if (--mUnkBAC <= 0) {
-                mUnkBAC = 0;
+            if (--mButtonHoldFrame <= 0) {
+                mButtonHoldFrame = 0;
                 mUnkBB0 = 0;
             }
         } else if (atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_14) &&
                    atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_12) &&
                    atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_13)) {
-            if (++mUnkBAC > 30) {
+            if (++mButtonHoldFrame > 30) {
                 mUnkBB0 = 1;
             }
         } else {
-            mUnkBAC = 0;
+            mButtonHoldFrame = 0;
         }
     }
 
@@ -539,90 +539,90 @@ void NewTitleTask::LoopExecute() {
     switch (mState) {
         case STATE_LOGO:
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-                if (mUnk48->IsFinished()) {
+                if (mLogo->IsFinished()) {
                     SetState(STATE_MAP);
                     atn::SE::Play(sSoundNames[SOUND_DECIDE], 1.0f, 0, -1);
                 } else {
-                    mUnk2C0 = config->mTitle.mPushAFadeStart;
-                    mUnk48->SetTimer(mUnk48->GetLastFrame());
-                    mUnk50->SetTimer(29.0f);
-                    mUnk2C8->mTime = mUnk2C8->mDuration + mUnk2C8->mStart + mUnk2C8->mHold;
+                    mFrame = config->mTitle.mPushAFadeStart;
+                    mLogo->SetTimer(mLogo->GetLastFrame());
+                    mLogoNm->SetTimer(29.0f);
+                    mFadeColor->mTime = mFadeColor->mDuration + mFadeColor->mStart + mFadeColor->mHold;
                 }
             }
-            if (mUnk264 == 0 && mUnk2C0 >= config->mTitle.mBgmStart && mUnk268.mUnk08.GetCore() != 0) {
-                mUnk268.Start(1.0f, config->mTitle.mBgmFadeTime);
-                mUnk264 = 1;
+            if (mIsLogoBgmStarted == 0 && mFrame >= config->mTitle.mBgmStart && mLogoBgm.mUnk08.GetCore() != 0) {
+                mLogoBgm.Start(1.0f, config->mTitle.mBgmFadeTime);
+                mIsLogoBgmStarted = 1;
             }
-            if (mUnk2C0 >= config->mTitle.mTitleFadeStart) {
-                mUnk48->MeltTask();
-                mUnk48->SetTimerStep(1.0f);
+            if (mFrame >= config->mTitle.mTitleFadeStart) {
+                mLogo->MeltTask();
+                mLogo->SetTimerStep(1.0f);
             }
-            if (mUnk2C0 >= config->mTitle.mCompanyFadeStart) {
-                mUnk50->MeltTask();
-                mUnk50->SetTimerStep(1.0f);
-                if (mUnk50->GetTimer() >= 29.0f) {
-                    mUnk50->SetTimer(29.0f);
+            if (mFrame >= config->mTitle.mCompanyFadeStart) {
+                mLogoNm->MeltTask();
+                mLogoNm->SetTimerStep(1.0f);
+                if (mLogoNm->GetTimer() >= 29.0f) {
+                    mLogoNm->SetTimer(29.0f);
                 }
             }
-            if (mUnk2C0 >= config->mTitle.mPushAFadeStart) {
+            if (mFrame >= config->mTitle.mPushAFadeStart) {
                 isPush = 1;
             }
-            mUnk2C0++;
+            mFrame++;
             break;
         case STATE_MAP:
-            if (mUnk2C0 == 1) {
-                mUnk48->MeltTask();
-                mUnk50->MeltTask();
-                mUnk3E8 = &mUnk368;
-                mUnk2CC->SetActive(1);
-                mUnk25C->FreezeTask();
-                mUnk258->MeltTask();
-                mUnk6EC.Restore();
+            if (mFrame == 1) {
+                mLogo->MeltTask();
+                mLogoNm->MeltTask();
+                mCurrentCamera = &mTitleCamera;
+                mFadeCapture->SetActive(1);
+                mWhiteMap->FreezeTask();
+                mMap->MeltTask();
+                mMapSettings.Restore();
                 atn::EffectManager::instance_->GroupClear(this, 0, 0);
                 atn::eff::nbEffGroup(this, 1);
-                atn::EffectManager::instance_->PlayEfp(mUnk29C, 0, 1.0f);
+                atn::EffectManager::instance_->PlayEfp(mTitleEfp, 0, 1.0f);
             } else {
-                mUnk4C->MeltTask();
-                mUnk4C->SetTimerStep(0.0f);
-                mUnk4C->SetTimer(0.0f);
+                mLogoClose->MeltTask();
+                mLogoClose->SetTimerStep(0.0f);
+                mLogoClose->SetTimer(0.0f);
                 int isEnd = 0;
-                if (mUnk2C0 >= 60) {
+                if (mFrame >= 60) {
                     isEnd = 1;
                 }
                 if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
                     isEnd = 1;
-                    mUnk2CC->mTime = mUnk2CC->mDuration + mUnk2CC->mStart + mUnk2CC->mHold;
+                    mFadeCapture->mTime = mFadeCapture->mDuration + mFadeCapture->mStart + mFadeCapture->mHold;
                 }
                 if (isEnd) {
                     SetState(STATE_READY);
                     if (mMapArea.size() != 0) {
-                        mUnk258->fn_804A0F58(mMapArea[0].mUnk00, 0.0f, mMapArea[0].mUnk04);
+                        mMap->fn_804A0F58(mMapArea[0].mIndex, 0.0f, mMapArea[0].mSpeed);
                         if (mMapArea.size() > 1) {
-                            mUnk2DC = 1;
+                            mIsAreaChange = 1;
                         }
                     }
                     return;
                 }
             }
-            mUnk2C0++;
+            mFrame++;
             break;
         case STATE_READY:
-            mUnk4C->MeltTask();
-            mUnk4C->SetTimerStep(0.0f);
-            mUnk4C->SetTimer(0.0f);
-            if (mUnk2C0 < mStopTime) {
-                mUnk2C0++;
-            } else if (mUnk2C8->fn_8006A204()) {
+            mLogoClose->MeltTask();
+            mLogoClose->SetTimerStep(0.0f);
+            mLogoClose->SetTimer(0.0f);
+            if (mFrame < mStopTime) {
+                mFrame++;
+            } else if (mFadeColor->fn_8006A204()) {
                 SetState(STATE_PUSH);
             }
             break;
         case STATE_PUSH:
-            mUnk4C->MeltTask();
-            mUnk4C->SetTimerStep(0.0f);
-            mUnk4C->SetTimer(0.0f);
+            mLogoClose->MeltTask();
+            mLogoClose->SetTimerStep(0.0f);
+            mLogoClose->SetTimer(0.0f);
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-                GameSystemSaveData* info = (GameSystemSaveData*)mUnk6C0;
-                if (mUnk2C4 == 0 && info->fn_803CE44C()) {
+                GameSystemSaveData* info = (GameSystemSaveData*)mSystemSaveData;
+                if (mNoSaveData == 0 && info->fn_803CE44C()) {
                     SetState(STATE_FILE_ERROR);
                     if (ErrorManager::instance_ != 0) {
                         ErrorManager::instance_->ShowSaveError(12);
@@ -644,15 +644,15 @@ void NewTitleTask::LoopExecute() {
                 }
                 atn::SE::Play(sSoundNames[SOUND_DECIDE], 1.0f, 0, -1);
             }
-            if ((float)mUnk2C0 >= 300.0f) {
+            if ((float)mFrame >= 300.0f) {
                 isPush = 1;
             }
-            mUnk2C0++;
+            mFrame++;
             break;
         case STATE_CHECK_FILE: {
-            mUnk4C->MeltTask();
-            mUnk4C->SetTimerStep(0.0f);
-            mUnk4C->SetTimer(0.0f);
+            mLogoClose->MeltTask();
+            mLogoClose->SetTimerStep(0.0f);
+            mLogoClose->SetTimer(0.0f);
             int error;
             if (!atn::NandManager::instance_->IsProcessing(error)) {
                 if (error == 0) {
@@ -687,9 +687,9 @@ void NewTitleTask::LoopExecute() {
             }
         }
         case STATE_FILE_ERROR:
-            mUnk4C->MeltTask();
-            mUnk4C->SetTimerStep(0.0f);
-            mUnk4C->SetTimer(0.0f);
+            mLogoClose->MeltTask();
+            mLogoClose->SetTimerStep(0.0f);
+            mLogoClose->SetTimer(0.0f);
             if (ErrorManager::instance_ != 0) {
                 ErrorManager::instance_->fn_8036503C();
             }
@@ -718,9 +718,9 @@ void NewTitleTask::LoopExecute() {
             }
             break;
         case STATE_DELETE_FILE: {
-            mUnk4C->MeltTask();
-            mUnk4C->SetTimerStep(0.0f);
-            mUnk4C->SetTimer(0.0f);
+            mLogoClose->MeltTask();
+            mLogoClose->SetTimerStep(0.0f);
+            mLogoClose->SetTimer(0.0f);
             int error;
             if (!atn::NandManager::instance_->IsProcessing(error)) {
                 if (error == 0) {
@@ -729,50 +729,50 @@ void NewTitleTask::LoopExecute() {
                     atn::NandManager::instance_->DeleteRequest(name, error);
                     SetState(STATE_DELETE_BANNER);
                 } else {
-                    mUnk2C4 = 1;
+                    mNoSaveData = 1;
                     SetState(STATE_MENU_IN);
                 }
             }
             break;
         }
         case STATE_DELETE_BANNER: {
-            mUnk4C->MeltTask();
-            mUnk4C->SetTimerStep(0.0f);
-            mUnk4C->SetTimer(0.0f);
+            mLogoClose->MeltTask();
+            mLogoClose->SetTimerStep(0.0f);
+            mLogoClose->SetTimer(0.0f);
             int error;
             if (!atn::NandManager::instance_->IsProcessing(error)) {
-                memset(mUnk6C0, 0, sizeof(mUnk6C0));
+                memset(mSystemSaveData, 0, sizeof(mSystemSaveData));
                 if (Config::instance_ != 0) {
                     Config::instance_->mUnk1140 = false;
                     Config::instance_->mUnk113C = 0;
                 }
-                if (mUnk6E0 != 0) {
-                    mUnk6E0->DeleteTask();
-                    mUnk6E0 = 0;
+                if (mLoadBackground != 0) {
+                    mLoadBackground->DeleteTask();
+                    mLoadBackground = 0;
                 }
-                if (mUnk6E4 != 0) {
-                    mUnk6E4->DeleteTask();
-                    mUnk6E4 = 0;
+                if (mLoadTask != 0) {
+                    mLoadTask->DeleteTask();
+                    mLoadTask = 0;
                 }
-                mUnk2C4 = 1;
+                mNoSaveData = 1;
                 SetState(STATE_MENU_IN);
             }
             break;
         }
         case STATE_MENU_IN: {
-            mUnk4C->MeltTask();
-            mUnk4C->SetTimerStep(1.0f);
-            if (mUnk4C->GetTimer() >= 5.0f) {
-                mUnk5C->MeltTask();
+            mLogoClose->MeltTask();
+            mLogoClose->SetTimerStep(1.0f);
+            if (mLogoClose->GetTimer() >= 5.0f) {
+                mUi->MeltTask();
             }
-            if (mUnk5C->GetTimer() >= 70.0f) {
-                mUnk5C->SetTimer(70.0f);
-                mUnk5C->SetTimerStep(0.0f);
+            if (mUi->GetTimer() >= 70.0f) {
+                mUi->SetTimer(70.0f);
+                mUi->SetTimerStep(0.0f);
             }
             int isEnd = 0;
-            if (mUnk5C->GetTimer() >= 70.0f) {
-                mUnk60->MeltTask();
-                if (mUnk60->GetTimer() >= 5.0f) {
+            if (mUi->GetTimer() >= 70.0f) {
+                mTitleCursor->MeltTask();
+                if (mTitleCursor->GetTimer() >= 5.0f) {
                     isEnd = 1;
                 }
             }
@@ -780,60 +780,60 @@ void NewTitleTask::LoopExecute() {
                 isEnd = 1;
             }
             if (isEnd) {
-                mUnk64.SetPosition(mUnk3E8->mPos);
-                mUnk64.SetTarget(mUnk3E8->mTgt);
-                mUnk64.SetAngleOfView(mUnk3E8->mAng);
+                mCamera.SetPosition(mCurrentCamera->mPos);
+                mCamera.SetTarget(mCurrentCamera->mTgt);
+                mCamera.SetAngleOfView(mCurrentCamera->mAng);
                 SetState(STATE_MENU);
             }
             break;
         }
         case STATE_MENU_OUT:
-            mUnk5C->MeltTask();
-            mUnk60->MeltTask();
-            if (mUnk60->GetTimer() <= 0.0f) {
-                mUnk60->SetTimerStep(0.0f);
+            mUi->MeltTask();
+            mTitleCursor->MeltTask();
+            if (mTitleCursor->GetTimer() <= 0.0f) {
+                mTitleCursor->SetTimerStep(0.0f);
             }
-            if (mUnk5C->GetTimer() <= 0.0f) {
-                mUnk5C->SetTimer(0.0f);
-                mUnk5C->SetTimerStep(0.0f);
+            if (mUi->GetTimer() <= 0.0f) {
+                mUi->SetTimer(0.0f);
+                mUi->SetTimerStep(0.0f);
             }
-            if (mUnk5C->GetTimer() <= 20.0f) {
-                mUnk4C->MeltTask();
-                mUnk4C->SetTimerStep(-2.0f);
+            if (mUi->GetTimer() <= 20.0f) {
+                mLogoClose->MeltTask();
+                mLogoClose->SetTimerStep(-2.0f);
             }
-            if (mUnk4C->GetTimer() <= 0.0f) {
+            if (mLogoClose->GetTimer() <= 0.0f) {
                 SetState(STATE_READY);
             } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-                mUnk64.SetPosition(mUnk3E8->mPos);
-                mUnk64.SetTarget(mUnk3E8->mTgt);
-                mUnk64.SetAngleOfView(mUnk3E8->mAng);
+                mCamera.SetPosition(mCurrentCamera->mPos);
+                mCamera.SetTarget(mCurrentCamera->mTgt);
+                mCamera.SetAngleOfView(mCurrentCamera->mAng);
                 SetState(STATE_READY);
             }
             break;
         case STATE_MENU: {
-            mUnk5C->MeltTask();
-            mUnk60->MeltTask();
-            if (mUnk5C->GetTimer() <= 70.0f) {
-                mUnk5C->SetTimer(70.0f);
-                mUnk5C->SetTimerStep(0.0f);
+            mUi->MeltTask();
+            mTitleCursor->MeltTask();
+            if (mUi->GetTimer() <= 70.0f) {
+                mUi->SetTimer(70.0f);
+                mUi->SetTimerStep(0.0f);
             }
-            int num = mUnk2C4 != 0 ? 1 : 3;
-            const int* menu = mUnk2C4 != 0 ? sMenuNewGame : sMenu;
-            if (mUnk2C4 == 0 && Config::instance_->mUnk194 != 0 && Config::instance_->mUnk198 == 0) {
+            int num = mNoSaveData != 0 ? 1 : 3;
+            const int* menu = mNoSaveData != 0 ? sMenuNewGame : sMenu;
+            if (mNoSaveData == 0 && Config::instance_->mUnk194 != 0 && Config::instance_->mUnk198 == 0) {
                 num = 2;
                 menu = sMenuNoMultiPlay;
             }
             if (!fn_80533A2C(num, 1)) {
                 if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-                    switch (menu[mUnk2BC]) {
+                    switch (menu[mMenuIndex]) {
                         case 0:
-                            mUnk2B4 = 1;
+                            mChoice = 1;
                             break;
                         case 1:
-                            mUnk2B4 = 0;
+                            mChoice = 0;
                             break;
                         case 2:
-                            mUnk2B4 = 2;
+                            mChoice = 2;
                             break;
                     }
                     SetState(STATE_DECIDED);
@@ -843,15 +843,15 @@ void NewTitleTask::LoopExecute() {
                     atn::SE::Play(sSoundNames[SOUND_CANCEL], 1.0f, 0, -1);
                 }
             } else {
-                mUnk2BC = mUnk2B8;
+                mMenuIndex = mCursorIndex;
             }
             break;
         }
         case STATE_DECIDED:
-            mUnk5C->MeltTask();
-            mUnk60->MeltTask();
-            if (mUnk5C->IsFinished() && mUnk60->IsFinished()) {
-                switch (mUnk2B4) {
+            mUi->MeltTask();
+            mTitleCursor->MeltTask();
+            if (mUi->IsFinished() && mTitleCursor->IsFinished()) {
+                switch (mChoice) {
                     case 0: {
                         char name[0x100];
                         int size;
@@ -861,7 +861,7 @@ void NewTitleTask::LoopExecute() {
                             int error;
                             isFile = atn::NandManager::instance_->ExistFileOrDirectory(name, error, 1, 0);
                         }
-                        if (mUnk2C4 != 0 && !isFile) {
+                        if (mNoSaveData != 0 && !isFile) {
                             SetState(STATE_CREATE);
                         } else {
                             SetState(STATE_END);
@@ -880,7 +880,7 @@ void NewTitleTask::LoopExecute() {
         case STATE_LANGUAGE:
             if (!fn_80533A2C(2, 0)) {
                 if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-                    atn::fn_8006BA74(sVoiceLanguages[mUnk2B8].mLang);
+                    atn::fn_8006BA74(sVoiceLanguages[mCursorIndex].mLang);
                     SetState(STATE_END);
                     atn::SE::Play(sSoundNames[SOUND_DECIDE], 1.0f, 0, -1);
                 } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
@@ -891,24 +891,24 @@ void NewTitleTask::LoopExecute() {
             break;
         case STATE_LOAD:
             if (MenuLoadTask::instance_ != 0) {
-                if (MenuLoadTask::instance_->mUnk13C == 7) {
+                if (MenuLoadTask::instance_->mState == 7) {
                     MenuLoadTask::instance_->DeleteTask();
                     SetState(STATE_MENU);
-                } else if (MenuLoadTask::instance_->mUnk13C == 8) {
+                } else if (MenuLoadTask::instance_->mState == 8) {
                     MenuLoadTask::instance_->DeleteTask();
-                    mUnk6E8 = GameSaveBackground::SetTask(this);
-                    GameSaveBanner::SetTask(this, mUnk6E8);
+                    mSaveBackground = GameSaveBackground::SetTask(this);
+                    GameSaveBanner::SetTask(this, mSaveBackground);
                     SetState(STATE_WAIT_BANNER);
                 }
             }
             break;
         case STATE_CREATE:
             if (atn::NandManager::instance_ != 0) {
-                if (mUnk6E8 == 0) {
-                    mUnk6E8 = GameSaveBackground::SetTask(this);
+                if (mSaveBackground == 0) {
+                    mSaveBackground = GameSaveBackground::SetTask(this);
                 }
                 if (lbl_8087F470 == 0) {
-                    GameSaveBanner::SetTask(this, mUnk6E8);
+                    GameSaveBanner::SetTask(this, mSaveBackground);
                 }
                 SetState(STATE_CHECK_SPACE);
             } else {
@@ -988,11 +988,11 @@ void NewTitleTask::LoopExecute() {
                             }
                             SetState(STATE_WAIT_SAVE);
                         } else {
-                            if (mUnk6E8 == 0) {
-                                mUnk6E8 = GameSaveBackground::SetTask(this);
+                            if (mSaveBackground == 0) {
+                                mSaveBackground = GameSaveBackground::SetTask(this);
                             }
                             if (lbl_8087F470 == 0) {
-                                GameSaveBanner::SetTask(this, mUnk6E8);
+                                GameSaveBanner::SetTask(this, mSaveBackground);
                             }
                             SetState(STATE_WAIT_BANNER);
                         }
@@ -1083,11 +1083,11 @@ void NewTitleTask::LoopExecute() {
             if (ResetShutdown::instance_ != 0 && ResetShutdown::instance_->mUnk24 != 0) {
                 ResetShutdown::instance_->mUnk24 = 0;
             }
-            if (mUnk2C8->mTime >= 60 && !mUnk27C.mUnk08.fn_800CB538()) {
-                mUnk268.mUnk08.Release();
-                mUnk27C.mUnk08.Release();
+            if (mFadeColor->mTime >= 60 && !mTitleBgm.mUnk08.fn_800CB538()) {
+                mLogoBgm.mUnk08.Release();
+                mTitleBgm.mUnk08.Release();
                 DeleteTask();
-                switch (mUnk2B4) {
+                switch (mChoice) {
                     case 0: {
                         GameTask::StageSelectData data;
                         data.mEnable = 1;
@@ -1108,35 +1108,35 @@ void NewTitleTask::LoopExecute() {
             break;
     }
 
-    mUnk54->FreezeTask();
-    mUnk58->FreezeTask();
+    mPushOpen->FreezeTask();
+    mPushLoop->FreezeTask();
     SetButtonUv();
     if (isPush) {
-        if (mUnk54->IsFinished()) {
-            mUnk58->MeltTask();
+        if (mPushOpen->IsFinished()) {
+            mPushLoop->MeltTask();
         } else {
-            mUnk54->MeltTask();
+            mPushOpen->MeltTask();
         }
     } else {
-        mUnk54->SetTimer(0.0f);
-        mUnk58->SetTimer(0.0f);
+        mPushOpen->SetTimer(0.0f);
+        mPushLoop->SetTimer(0.0f);
     }
 
     if (mFreeCamera != 0) {
-        mUnk64.SetAngleOfView(mCameraAngle);
-        mUnk64.PadControl(2.0f, 3.0f);
-        mCameraPos = mUnk64.GetPosition();
-        mCameraTarget = mUnk64.GetTarget();
+        mCamera.SetAngleOfView(mCameraAngle);
+        mCamera.PadControl(2.0f, 3.0f);
+        mCameraPos = mCamera.GetPosition();
+        mCameraTarget = mCamera.GetTarget();
     } else {
-        atn::Vector3 lastPosition = mUnk64.GetPosition();
+        atn::Vector3 lastPosition = mCamera.GetPosition();
         atn::Vector3 position = lastPosition;
-        atn::Vector3 target = mUnk64.GetTarget();
-        position = atn::Lerp(position, mUnk3E8->mPos, mUnk3E8->mLerpRate);
-        target = atn::Lerp(target, mUnk3E8->mTgt, mUnk3E8->mLerpRate);
-        float angle = atn::Lerp(mUnk64.GetAngleOfView(), mUnk3E8->mAng, mUnk3E8->mLerpRate);
-        mUnk64.SetPosition(position);
-        mUnk64.SetTarget(target);
-        mUnk64.SetAngleOfView(angle);
+        atn::Vector3 target = mCamera.GetTarget();
+        position = atn::Lerp(position, mCurrentCamera->mPos, mCurrentCamera->mLerpRate);
+        target = atn::Lerp(target, mCurrentCamera->mTgt, mCurrentCamera->mLerpRate);
+        float angle = atn::Lerp(mCamera.GetAngleOfView(), mCurrentCamera->mAng, mCurrentCamera->mLerpRate);
+        mCamera.SetPosition(position);
+        mCamera.SetTarget(target);
+        mCamera.SetAngleOfView(angle);
         // The effect is only on while the camera moves.
         atn::RenderConfig::MBlur blur = atn::RenderConfig::Order()->GetMotionBlur();
         if ((lastPosition - position).GetSquareLength() < 0.01f && mState != STATE_LOAD && mState != STATE_END) {
@@ -1146,15 +1146,15 @@ void NewTitleTask::LoopExecute() {
         }
         atn::RenderConfig::instance_->SetMotionBlur(blur);
     }
-    mUnk64.CalcMatrix();
-    atn::RenderManager::Order()->SetCamera(mUnk64);
+    mCamera.CalcMatrix();
+    atn::RenderManager::Order()->SetCamera(mCamera);
 }
 
 void NewTitleTask::SetButtonUv() {
-    mUnk54->SetVariableUv("btnUv", Config::instance_->mUnk48C.GetButtonUv(0));
-    mUnk54->SetVariableUv("btnUvMask", Config::instance_->mUnk48C.GetButtonUv(0));
-    mUnk58->SetVariableUv("btnUv", Config::instance_->mUnk48C.GetButtonUv(0));
-    mUnk58->SetVariableUv("btnUvMask", Config::instance_->mUnk48C.GetButtonUv(0));
+    mPushOpen->SetVariableUv("btnUv", Config::instance_->mUnk48C.GetButtonUv(0));
+    mPushOpen->SetVariableUv("btnUvMask", Config::instance_->mUnk48C.GetButtonUv(0));
+    mPushLoop->SetVariableUv("btnUv", Config::instance_->mUnk48C.GetButtonUv(0));
+    mPushLoop->SetVariableUv("btnUvMask", Config::instance_->mUnk48C.GetButtonUv(0));
 }
 
 void NewTitleTask::Draw() {
@@ -1173,26 +1173,26 @@ void NewTitleTask::Draw() {
                                                  0xFFFFFFFF, true, 1, 0.0f, false);
         }
 
-        if (mUnk434 != 0) {
+        if (mCurrentDamageEff != 0) {
             atn::RenderConfig::DamageEffect effect = atn::RenderConfig::instance_->mDamage;
-            effect.mZoom = atn::Lerp(effect.mZoom, mUnk434->mZoom, 0.15f);
-            effect.mColor = mUnk434->mColor;
-            effect.mEnabled = mUnk434->mEnabled;
+            effect.mZoom = atn::Lerp(effect.mZoom, mCurrentDamageEff->mZoom, 0.15f);
+            effect.mColor = mCurrentDamageEff->mColor;
+            effect.mEnabled = mCurrentDamageEff->mEnabled;
             atn::RenderConfig::instance_->SetUnk374(effect);
         }
 
-        if (mUnk2DC != 0 && mUnk258->IsAreaBlendEnd()) {
-            mUnk2E0++;
-            if ((int)mMapArea.size() <= mUnk2E0) {
-                mUnk2E0 = 0;
+        if (mIsAreaChange != 0 && mMap->IsAreaBlendEnd()) {
+            mAreaIndex++;
+            if ((int)mMapArea.size() <= mAreaIndex) {
+                mAreaIndex = 0;
             }
-            mUnk258->fn_804A0F58(mMapArea[mUnk2E0].mUnk00, 0.0f, mMapArea[mUnk2E0].mUnk04);
+            mMap->fn_804A0F58(mMapArea[mAreaIndex].mIndex, 0.0f, mMapArea[mAreaIndex].mSpeed);
         }
 
         int isWide = atn::GraphicsDevice::instance_->IsWide();
-        mUnk48->GetVars().SetVariableFloat("aspectSD", isWide ? 0.0f : mAspectOfs);
-        mUnk4C->GetVars().SetVariableFloat("aspectSD", isWide ? 0.0f : mAspectOfs);
-        mUnk50->GetVars().SetVariableFloat("aspectSD", 0.0f);
+        mLogo->GetVars().SetVariableFloat("aspectSD", isWide ? 0.0f : mAspectOfs);
+        mLogoClose->GetVars().SetVariableFloat("aspectSD", isWide ? 0.0f : mAspectOfs);
+        mLogoNm->GetVars().SetVariableFloat("aspectSD", 0.0f);
 
         float size = 18.0f;
         float space = 3.0f;
@@ -1201,7 +1201,7 @@ void NewTitleTask::Draw() {
         float screenWidth = atn::GraphicsDevice::instance_->GetWidth();
         int state = mState;
         if (state == STATE_END) {
-            state = mUnk2B0;
+            state = mLastState;
         }
         if (state == STATE_LANGUAGE) {
             float height = 3.0f * (size + space);
@@ -1218,41 +1218,41 @@ void NewTitleTask::Draw() {
                 y = (i + 1) * (size + space) + (atn::GraphicsDevice::instance_->GetHeight() - height) * 0.5f;
                 helper->DrawFontU(x, y, z, size, size, text, 0x96FFFA96, true, 1, 0.0f, false, 0, 0.0f, 0.0f,
                                   0xFF000000);
-                if (i == mUnk2B8) {
+                if (i == mCursorIndex) {
                     helper->fn_8006144C(x, y + size, x + width, y + size, z, 0x96FFFA96);
                 }
             }
         }
 
         int isMultiPlay = 1;
-        const int* menu = mUnk2C4 != 0 ? sMenuNewGame : sMenu;
-        if (mUnk2C4 == 0 && Config::instance_->mUnk194 != 0 && Config::instance_->mUnk198 == 0) {
+        const int* menu = mNoSaveData != 0 ? sMenuNewGame : sMenu;
+        if (mNoSaveData == 0 && Config::instance_->mUnk194 != 0 && Config::instance_->mUnk198 == 0) {
             isMultiPlay = 0;
             menu = sMenuNoMultiPlay;
         }
-        int item = menu[mUnk2BC];
+        int item = menu[mMenuIndex];
         char name[0x40];
         sprintf(name, "cursorPoint%02d", item);
         atn::D2ARect rect;
         atn::D2AOutTransform transform;
         atn::Color color;
         atn::D2AParam param;
-        mUnk5C->GetPlacement(name, &rect, &color, &param, &transform);
-        mUnk60->SetVRect("base_pos", rect);
-        mUnk60->SetVColor("col0001", color.ToArgb());
+        mUi->GetPlacement(name, &rect, &color, &param, &transform);
+        mTitleCursor->SetVRect("base_pos", rect);
+        mTitleCursor->SetVColor("col0001", color.ToArgb());
         for (int i = 0; i < 3; i++) {
             sprintf(name, "select%02d", i);
-            mUnk5C->GetVars().SetVariableFloat(name, i == item ? 1.0f : 0.0f);
+            mUi->GetVars().SetVariableFloat(name, i == item ? 1.0f : 0.0f);
         }
-        mUnk5C->GetVars().SetVariableFloat("isNewGame", mUnk2C4 != 0 ? 1.0f : 0.0f);
-        mUnk5C->GetVars().SetVariableFloat("isMultiPlay", isMultiPlay ? 1.0f : 0.0f);
+        mUi->GetVars().SetVariableFloat("isNewGame", mNoSaveData != 0 ? 1.0f : 0.0f);
+        mUi->GetVars().SetVariableFloat("isMultiPlay", isMultiPlay ? 1.0f : 0.0f);
     }
 }
 
 void NewTitleTask::fn_80536CAC() {
-    mUnk2D0.clear();
+    mGimmicks.clear();
     atn::Csv csv;
-    csv.SetData(mUnk438.GetBuffer(), mUnk438.GetSize());
+    csv.SetData(mTitleParamFile.GetBuffer(), mTitleParamFile.GetSize());
     do {
         const char* cell = csv.GetNextCell();
         if (strcmp(cell, "StartPos") == 0) {
@@ -1293,19 +1293,19 @@ void NewTitleTask::fn_80536CAC() {
             mLoad.mLerpRate = atn::atof(csv.GetNextCell());
         } else if (strcmp(cell, "Map") == 0) {
             const char* name = strtok(csv.GetNextCell(), "\n");
-            sprintf(mUnk4A0, "data/map/%s", name);
+            sprintf(mMapFilename, "data/map/%s", name);
         } else if (strcmp(cell, "BGM") == 0) {
             const char* name = csv.GetNextCell();
             if (Config::instance_->mUnk15C != 0) {
                 name = "BGM_EXTR004_WHAM";
             }
-            mUnk27C.Load(name, 0);
+            mTitleBgm.Load(name, 0);
         } else if (strcmp(cell, "UI") == 0) {
             const char* name = strtok(csv.GetNextCell(), "\n");
             if (Config::instance_->mUnk15C != 0) {
                 name = "title_logo_ch.d2a";
             }
-            sprintf(mUnk5A0, "/data/d2anime/%s", name);
+            sprintf(mUiFilename, "/data/d2anime/%s", name);
         } else if (strcmp(cell, "DamageEff") == 0) {
             mDamageEff.mEnabled = strcmp(csv.GetNextCell(), "TRUE") == 0;
             mDamageEff.mZoom = atn::atof(csv.GetNextCell());
@@ -1313,20 +1313,20 @@ void NewTitleTask::fn_80536CAC() {
             const char* name = csv.GetNextCell();
             if (strncmp(name, "gm", 2) == 0) {
                 Unk2D0 change;
-                change.mUnk00 = atn::atoi(name + 2) * 1000 + atn::atoi(name + 6);
-                change.mUnk04 = atn::atoi(name + 10);
-                change.mUnk08 = atn::atoi(csv.GetNextCell());
-                change.mUnk0C = atn::atoi(csv.GetNextCell());
-                mUnk2D0.push_back(change);
+                change.mId = atn::atoi(name + 2) * 1000 + atn::atoi(name + 6);
+                change.mNo = atn::atoi(name + 10);
+                change.mTitleState = atn::atoi(csv.GetNextCell());
+                change.mMenuState = atn::atoi(csv.GetNextCell());
+                mGimmicks.push_back(change);
             }
         } else if (strcmp(cell, "MapArea") == 0) {
             Unk2E4 area;
-            area.mUnk00 = atn::atoi(csv.GetNextCell());
-            area.mUnk04 = atn::atof(csv.GetNextCell());
+            area.mIndex = atn::atoi(csv.GetNextCell());
+            area.mSpeed = atn::atof(csv.GetNextCell());
             mMapArea.push_back(area);
         }
     } while (csv.NextLine());
-    mUnk438.Release();
+    mTitleParamFile.Release();
 }
 
 void NewTitleTask::Unk6EC::Save() {
@@ -1338,9 +1338,9 @@ void NewTitleTask::Unk6EC::Save() {
     mColorMatrix = atn::RenderConfig::instance_->GetColorMatrix();
     mGamma = atn::RenderConfig::instance_->GetGamma();
     if (atn::RenderManager::instance_->mLayers[4] != 0) {
-        mUnk4BC = atn::RenderManager::instance_->mLayers[4]->IsEnabled();
+        mIsLayer4Enabled = atn::RenderManager::instance_->mLayers[4]->IsEnabled();
     } else {
-        mUnk4BC = 0;
+        mIsLayer4Enabled = 0;
     }
 }
 
@@ -1353,6 +1353,6 @@ void NewTitleTask::Unk6EC::Restore() {
     atn::RenderConfig::instance_->SetColorMatrix(mColorMatrix);
     atn::RenderConfig::instance_->SetGamma(mGamma);
     if (atn::RenderManager::instance_->mLayers[4] != 0) {
-        atn::RenderManager::instance_->mLayers[4]->SetEnabled(mUnk4BC);
+        atn::RenderManager::instance_->mLayers[4]->SetEnabled(mIsLayer4Enabled);
     }
 }

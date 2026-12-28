@@ -74,7 +74,7 @@ private:
     // Values of the table that belongs to the map (0x804AA490). sizeof 0x64
     struct Param {
         Param()
-            : mX(0.0f), mY(0.0f), mWidth(0.0f), mHeight(0.0f), mUnk10(0.0f), mUnk14(0.0f), mUnk18(0.0f),
+            : mX(0.0f), mY(0.0f), mWidth(0.0f), mHeight(0.0f), mUnk10(0.0f), mUnk14(0.0f), mRadius(0.0f),
               mUnk1C(0.0f), mRange(500.0f), mColor(1.0f, 1.0f, 1.0f, 0.0f), mArrowColor(1.0f, 1.0f, 1.0f, 1.0f),
               mPointColor(1.0f, 1.0f, 1.0f, 1.0f), mArrowSize(16.0f), mArrowShineSize(20.0f), mPointSize(8.0f),
               mPointShineSize(12.0f) {}
@@ -85,7 +85,7 @@ private:
         float mHeight;           // +0x0C
         float mUnk10;            // +0x10
         float mUnk14;            // +0x14
-        float mUnk18;            // +0x18, radius of the radar for a width of 128
+        float mRadius;           // +0x18, radius of the radar for a width of 128
         float mUnk1C;            // +0x1C
         float mRange;            // +0x20
         atn::Color mColor;       // +0x24

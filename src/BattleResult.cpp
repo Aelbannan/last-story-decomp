@@ -202,7 +202,7 @@ void BattleResult::Draw() {
 }
 
 void BattleResult::fn_800F0D14(int type) {
-    LogMessageTask::instance_->mUnk48.clear();
+    LogMessageTask::instance_->mMessages.clear();
     mExpCounts.clear();
     atn::SE::Play("SE_UI001_010", 1.0f, 0, -1);
     if (IsFreezeTask()) {

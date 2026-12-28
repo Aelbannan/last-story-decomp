@@ -44,7 +44,7 @@ inline unsigned int Dialog::MakeKey(const Actor* actor, int expression) {
         } parts;
     } u;
     u.key = 0;
-    const CharaTask* chara = actor->fn_80012934();
+    const CharaTask* chara = actor->GetChara();
     if (chara != 0) {
         u.parts.kind = chara->fn_80179AB4();
         u.parts.charaNo = chara->fn_80179A34() / 10000;
@@ -61,7 +61,7 @@ inline Dialog::Head* Dialog::FindHead(const Actor* actor, int expression) {
             return &mHeads[i];
         }
     }
-    fn_80228928(actor, expression);  // the game does not use the name (0x80228BB0)
+    GetModelName(actor, expression);  // the game does not use the name (0x80228BB0)
     return 0;
 }
 
@@ -75,7 +75,8 @@ inline void Dialog::SetPlaces() {
 }
 
 Dialog::Dialog(atn::Task* parent)
-    : atn::Task(parent), mUnk110(0), mUnk114(-1), mUnk118(0), mUnk11C(-1), mFilterFrame(-1), mUnk198(0), mUnk199(0) {
+    : atn::Task(parent), mUnk110(0), mUnk114(-1), mSavedFlag(0), mLastPlace(-1), mFilterFrame(-1), mUnk198(0),
+      mUnk199(0) {
     for (int i = 0; i < 4; i++) {
         mPlaces[i].mRate = &sUnk80742E58[i];
         mPlaces[i].mHead = 0;
@@ -92,12 +93,12 @@ Dialog::Dialog(atn::Task* parent)
         Cut* cut = sequence->GetCut(i);
         for (int j = 0; j < cut->GetSectionCount(); j++) {
             Section* section = cut->GetSection(j);
-            if (section->mUnk0C != 4) {
+            if (section->mType != 4) {
                 continue;
             }
             for (int k = 0; k < section->GetChannelCount(); k++) {
                 Channel* channel = section->GetChannel(k);
-                if (channel->mUnk0C != 0x29) {
+                if (channel->mType != 0x29) {
                     continue;
                 }
                 for (int l = 0; l < channel->GetActionCount(); l++) {
@@ -114,15 +115,15 @@ Dialog::Dialog(atn::Task* parent)
                             break;
                         }
                         mHeads[mHeadNum].mKey = MakeKey(actor, expression);
-                        std::string name = fn_80228928(actor, expression);
+                        std::string name = GetModelName(actor, expression);
                         if (atn::FileExist(name.c_str())) {
-                            mHeads[mHeadNum].mTask = DialogHead::SetTask(this, actor->fn_80012934());
+                            mHeads[mHeadNum].mTask = DialogHead::SetTask(this, actor->GetChara());
                             mHeads[mHeadNum].mTask->SetTaskPause(1);
                         }
                         head = &mHeads[mHeadNum++];
                     }
                     if (head->mTask != 0) {
-                        head->mTask->fn_80227D2C(expression, number);
+                        head->mTask->LoadFace(expression, number);
                     }
                 }
             }
@@ -134,12 +135,12 @@ Dialog::Dialog(atn::Task* parent)
     mFilter.LoadRequest("/data/texture/ui_c_event_under_filter.texture");
     mFilter.mUnk2D = 0;
     mFilter.mUnk2E = 0;
-    mUnk190.Create(8, MEMORY_TAG_4);
-    for (unsigned int i = 0; i < mUnk190.size(); i++) {
-        mUnk190[i].mUnk00 = 5;
-        mUnk190[i].mUnk04 = 1.0f;
+    mLipSyncParams.Create(8, MEMORY_TAG_4);
+    for (unsigned int i = 0; i < mLipSyncParams.size(); i++) {
+        mLipSyncParams[i].mUnk00 = 5;
+        mLipSyncParams[i].mUnk04 = 1.0f;
     }
-    mLipSync.mParams = mUnk190;
+    mLipSync.mParams = mLipSyncParams;
 }
 
 // 0x802288D0
@@ -148,8 +149,8 @@ Dialog* Dialog::SetTask(atn::Task* parent) {
 }
 
 // 0x80228928
-std::string Dialog::fn_80228928(const Actor* actor, int expression) {
-    const CharaTask* chara = actor->fn_80012934();
+std::string Dialog::GetModelName(const Actor* actor, int expression) {
+    const CharaTask* chara = actor->GetChara();
     if (chara == 0) {
         return std::string("");
     }
@@ -162,11 +163,11 @@ std::string Dialog::fn_80228928(const Actor* actor, int expression) {
 
 // 0x80228AF4
 void Dialog::fn_80228AF4(int place, const Actor* actor, int expression, int number, int length, int a) {
-    fn_80228AF8(place, actor, expression, number, length, a);
+    SetSpeaker(place, actor, expression, number, length, a);
 }
 
 // 0x80228AF8
-void Dialog::fn_80228AF8(int place, const Actor* actor, int expression, int number, int length, int a) {
+void Dialog::SetSpeaker(int place, const Actor* actor, int expression, int number, int length, int a) {
     Head* head = FindHead(actor, expression);
     if (head == 0) {
         return;
@@ -179,21 +180,21 @@ void Dialog::fn_80228AF8(int place, const Actor* actor, int expression, int numb
         return;
     }
     mPlaces[place].mHead = task;
-    task->fn_80227434(expression, number, place == 1);
+    task->SetFace(expression, number, place == 1);
     int scene = 0;
     if (GameTask::instance_ != 0 &&
         ((GameTask::instance_->GetOption().mMapId == 14 && GameTask::instance_->GetOption().mMapSubId == 6) ||
          (GameTask::instance_->GetOption().mMapId == 29 && GameTask::instance_->GetOption().mMapSubId == 6))) {
         scene = 1;
     }
-    task->fn_80226B28(scene, place == 1);
+    task->SetScene(scene, place == 1);
     task->MeltTask();
     task->SetTaskPause(0);
 }
 
 // 0x80228CA0
-void Dialog::fn_80228CA0(int section, const wchar_t* text, int effect, int sizeType, int arg4, int color, int lineType,
-                         float length, float scale, int line) {
+void Dialog::AddText(int section, const wchar_t* text, int effect, int sizeType, int arg4, int color, int lineType,
+                     float length, float scale, int line) {
     float fontSize;
     if (sizeType == 0) {
         fontSize = 16.0f;
@@ -219,10 +220,10 @@ void Dialog::fn_80228CA0(int section, const wchar_t* text, int effect, int sizeT
         mPlaces[section].mPos.x += atn::Font::instance_->GetFontSizeUnicode(fontSize, L"\x3000", true, 1, 0.0f);
     }
 
-    if (mUnk11C != section) {
+    if (mLastPlace != section) {
         atn::TextAnimation::instance_->fn_800DAA3C(0);
     }
-    mUnk11C = section;
+    mLastPlace = section;
 
     atn::TextAnimation::Text animText;
     animText.mId = section;
@@ -250,7 +251,7 @@ void Dialog::fn_80228CA0(int section, const wchar_t* text, int effect, int sizeT
 }
 
 // 0x80228FD8
-void Dialog::fn_80228FD8() {
+void Dialog::Start() {
     Sequence* sequence = (Sequence*)mParent;
     for (int i = 0; i < sequence->GetActors().GetCount(); i++) {
         Actor* actor = &sequence->GetActors()[i];
@@ -264,11 +265,11 @@ void Dialog::fn_80228FD8() {
             if (actor->GetChara()->mCannonball != 0) {
                 actor->GetChara()->fn_801750FC();
             }
-            actor->fn_80012054(0, 1, 20, 1.0f, 0.0f);
+            actor->SetStandardMotion(0, 1, 20, 1.0f, 0.0f);
         }
     }
     if (GameTask::instance_ != 0) {
-        mUnk118 = GameTask::instance_->GetGlobalFlag(3);
+        mSavedFlag = GameTask::instance_->GetGlobalFlag(3);
         GameTask::instance_->SetGlobalFlag(3, 1, 0);
         GameCamera& camera = GameTask::instance_->GetCamera();
         if (camera.mMode != 0) {
@@ -298,18 +299,18 @@ bool Dialog::fn_802291BC() {
 }
 
 // 0x80229240
-void Dialog::fn_80229240() {
+void Dialog::End() {
     lbl_8087EF8C->mUnk778 = 14;
     if (GameTask::instance_ != 0) {
-        GameTask::instance_->SetGlobalFlag(3, mUnk118, 0);
+        GameTask::instance_->SetGlobalFlag(3, mSavedFlag, 0);
     }
     mFilterFrame = -1;
-    fn_802292AC(1);
+    Clear(1);
     mUnk199 = 0;
 }
 
 // 0x802292AC
-void Dialog::fn_802292AC(int hideHeads) {
+void Dialog::Clear(int hideHeads) {
     if (hideHeads != 0) {
         for (int i = 0; i < 4; i++) {
             DialogHead* head = mPlaces[i].mHead;
@@ -330,15 +331,15 @@ void Dialog::fn_802292AC(int hideHeads) {
 }
 
 // 0x80229414
-void Dialog::fn_80229414() {
+void Dialog::UpdateInput() {
     if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4) || Manager::s_Instance->mUnk2448 != 0) {
         if (mUnk110 == 1 && atn::TextAnimation::instance_->GetFade() <= -1) {
             if (atn::TextAnimation::instance_->fn_800DBCC8()) {
-                Manager::s_Instance->fn_80489C98();
+                Manager::s_Instance->SkipDialogCut();
                 atn::TextAnimation::instance_->fn_800DBC1C();
                 mUnk110 = 3;
             } else {
-                Manager::s_Instance->fn_80489C98();
+                Manager::s_Instance->SkipDialogCut();
                 atn::TextAnimation::instance_->fn_800DBC1C();
                 mUnk110 = 2;
                 mUnk114 = 2;
@@ -347,10 +348,10 @@ void Dialog::fn_80229414() {
         }
         if (mUnk110 == 3) {
             atn::SE::Play(sUnk80883078, 1.0f, 0, -1);
-            fn_802292AC(0);
+            Clear(0);
             for (int i = 0; i < 4; i++) {
                 if (mPlaces[i].mHead != 0) {
-                    mPlaces[i].mHead->fn_80227F78(&mLipSync);
+                    mPlaces[i].mHead->SetLipSync(&mLipSync);
                 }
             }
             if (GameVoice::instance_ != 0) {
@@ -359,7 +360,7 @@ void Dialog::fn_80229414() {
         }
     }
     if (mUnk110 == 1 && atn::TextAnimation::instance_->GetFade() <= -1 && atn::TextAnimation::instance_->fn_800DBCC8()) {
-        Manager::s_Instance->fn_80489C98();
+        Manager::s_Instance->SkipDialogCut();
         atn::TextAnimation::instance_->fn_800DBC1C();
         mUnk110 = 2;
         mUnk114 = 2;
@@ -379,13 +380,13 @@ void Dialog::fn_80229414() {
 }
 
 // 0x8022960C
-CharaTask* Dialog::fn_8022960C(const Actor* actor) {
-    if (actor == 0 || actor->fn_80012934() == 0) {
+CharaTask* Dialog::GetSpeaker(const Actor* actor) {
+    if (actor == 0 || actor->GetChara() == 0) {
         return 0;
     }
     for (int i = 0; i < mHeadNum; i++) {
         if (mHeads[i].mTask != 0 && !mHeads[i].mTask->IsFreezeTask() &&
-            mHeads[i].mTask->GetChara() == actor->fn_80012934()) {
+            mHeads[i].mTask->GetChara() == actor->GetChara()) {
             return mHeads[i].mTask;
         }
     }
@@ -416,7 +417,7 @@ bool Dialog::Query() {
 }
 
 // 0x802297AC
-void Dialog::fn_802297AC() {
+void Dialog::Update() {
     if (!mButton->IsFreezeTask() && mButton->GetTimerStep() < 0.0f && mButton->GetTimer() <= 1.0f) {
         mButton->FreezeTask();
     }
@@ -425,7 +426,7 @@ void Dialog::fn_802297AC() {
         mButton->SetVariableUv("btnUv", uv);
         mButton->SetVariableUv("btnUvMask", uv);
     }
-    fn_80229414();
+    UpdateInput();
     atn::TextAnimation::instance_->fn_800D9560();
     if (Config::Order() != 0) {
         Config::Order()->GetKeyInput().Update(0);

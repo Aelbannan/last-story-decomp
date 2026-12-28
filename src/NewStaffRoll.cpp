@@ -128,9 +128,9 @@ void NewStaffRoll::LoopExecute() {
         }
         mUnk60 += atn::RenderConfig::instance_->GetFrameStep();
         if (mUnk60 > 420.0f) {
-            Event::Manager::s_Instance->fn_8048169C(1);
-            Event::Manager::s_Instance->fn_8047E528();
-            Event::Manager::s_Instance->fn_8047F8B0();
+            Event::Manager::s_Instance->EndBlackMask(1);
+            Event::Manager::s_Instance->DeleteSequences();
+            Event::Manager::s_Instance->EndFadeColor();
             DeleteTask();
         }
     } else {

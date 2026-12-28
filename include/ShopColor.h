@@ -12,6 +12,7 @@ class D2A_TaskInstance;
 
 // sizeof 0x25BC8. Creator 0x80586DB4, constructor 0x80586E40, destructor 0x80586FD0, vtable 0x807968E8.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+// The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
 class ShopColor : public ShopBase {
 public:
     typedef atn::D2A_TaskInstance Layout;
@@ -23,8 +24,8 @@ public:
         int mItemId;              // +0x00, color item id
         int mNeedItem[NEED_MAX];  // +0x04, required material item ids
         int mNeedNum[NEED_MAX];   // +0x10, required material counts
-        int mUnk1C;               // +0x1C, 1 if the player already owns mItemId
-        int mUnk20;               // +0x20, 1 if mUnk1C or any required material is owned
+        int mIsOwned;             // +0x1C, 1 if the player already owns mItemId
+        int mUnk20;               // +0x20, 1 if mIsOwned or any required material is owned
     };
 
     static ShopColor* fn_80586DB4(atn::Task* parent, int arg1, int arg2);  // 0x80586DB4, creates lbl_8087F9D0
@@ -47,17 +48,17 @@ private:
     void fn_805883DC(Unk25BBC* entry);   // 0x805883DC: draws required materials and help
 
 public:
-    atn::D2A_Task* mUnk25B68;         // +0x25B68, /data/d2anime/camp_info.d2a
-    atn::D2A_Task* mUnk25B6C;         // +0x25B6C, /data/d2anime/shop_color_top_base.d2a
-    atn::D2A_Task* mUnk25B70;         // +0x25B70, /data/d2anime/shop_color_content.d2a
-    atn::D2A_Task* mUnk25B74;         // +0x25B74, /data/d2anime/shop_material_list_base.d2a
-    Layout* mUnk25B78[ROW_MAX];       // +0x25B78, /data/d2anime/shop_color_list.d2a
-    Layout* mUnk25BA0[NEED_MAX];      // +0x25BA0, /data/d2anime/shop_color_list.d2a
-    int mUnk25BAC;                    // +0x25BAC, 0x80586E90, 1 when everything is loaded
-    int mUnk25BB0;                    // +0x25BB0, 0x80586E9C, cursor in top menu
-    int mUnk25BB4;                    // +0x25BB4, 0x80586EA4, cursor in color list
-    int mUnk25BB8;                    // +0x25BB8, 0x80586EA8, scroll offset in color list
-    std::vector<Unk25BBC> mUnk25BBC;  // +0x25BBC, destroyed at 0x80587034
+    atn::D2A_Task* mColorInfo;        // +0x25B68, /data/d2anime/camp_info.d2a
+    atn::D2A_Task* mTopBase;          // +0x25B6C, /data/d2anime/shop_color_top_base.d2a
+    atn::D2A_Task* mColorContent;     // +0x25B70, /data/d2anime/shop_color_content.d2a
+    atn::D2A_Task* mColorListBase;    // +0x25B74, /data/d2anime/shop_material_list_base.d2a
+    Layout* mColorList[ROW_MAX];      // +0x25B78, /data/d2anime/shop_color_list.d2a
+    Layout* mNeedList[NEED_MAX];      // +0x25BA0, /data/d2anime/shop_color_list.d2a
+    int mIsLoaded;                    // +0x25BAC, 0x80586E90, 1 when everything is loaded
+    int mMenuCursor;                  // +0x25BB0, 0x80586E9C, cursor in top menu
+    int mListCursor;                  // +0x25BB4, 0x80586EA4, cursor in color list
+    int mListTop;                     // +0x25BB8, 0x80586EA8, scroll offset in color list
+    std::vector<Unk25BBC> mEntries;   // +0x25BBC, destroyed at 0x80587034: the list
 };
 
 extern ShopColor* lbl_8087F9D0;  // the instance, the original name is unknown

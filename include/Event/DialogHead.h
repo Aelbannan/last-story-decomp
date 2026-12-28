@@ -35,21 +35,22 @@ public:
 
     void SetSettings(const Config::DialogHeadConfig& settings) { mSettings = &settings; }
     // Loads the two files with an expression of the face, one for each side.
-    void fn_80227D2C(int expression, int number);
-    void fn_80227434(int expression, int number, int isRight);  // 0x80227434: shows an expression
-    void fn_80226B28(int a, int b);                             // 0x80226B28: selects the scene of the configuration
-    void fn_80227F78(const atn::LipSyncData* data);             // 0x80227F78: starts to move the lips
-    const CharaTask* GetChara() const { return mChara; }        // inlined in Event::Dialog::fn_8022960C
+    void LoadFace(int expression, int number);  // 0x80227D2C, name descriptive
+    void SetFace(int expression, int number, int isRight);      // 0x80227434, name descriptive: shows an expression
+    void SetScene(int a, int b);  // 0x80226B28, name descriptive: selects the scene of the configuration
+    void SetLipSync(const atn::LipSyncData* data);              // 0x80227F78, name descriptive: starts to move the lips
+    const CharaTask* GetChara() const { return mChara; }        // inlined in Event::Dialog::GetSpeaker
 
 private:
     // Inlined everywhere, the name is descriptive.
     const Config::DialogHeadConfig& GetSettings() const {
         return mSettings != 0 ? *mSettings : Config::Order()->mDialog.mLeft;
     }
-    void fn_802254B0(float top, float bottom);  // 0x802254B0: gives the camera of the fading to all models
-    void fn_80225C80(int isRight);              // 0x80225C80: position and camera for this side
+    // 0x802254B0, name descriptive: gives the camera of the fading to all models
+    void SetFadeCamera(float top, float bottom);
+    void SetSide(int isRight);              // 0x80225C80, name descriptive: position and camera for this side
     // Makes the name of a file with an expression; tells whether it exists.
-    bool fn_80227A94(char* path, int expression, int number, int isRight) const;
+    bool GetFacePath(char* path, int expression, int number, int isRight) const;  // 0x80227A94, name descriptive
 
     const CharaTask* mChara;                      // +0x1428: the character that speaks
     atn::Camera mCamera;                          // +0x142C

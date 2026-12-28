@@ -39,7 +39,7 @@ int ControlBreakOpen::VFunc01() {
         }
         break;
     case 1:
-        GameUI::instance_->mUnk738 = 1;
+        GameUI::instance_->mIsEventButtonShown = 1;
         if (Config::instance_->mUnk48C.Press(0) != 0) {
             mUnk10--;
             if (mUnk10 <= 0) {

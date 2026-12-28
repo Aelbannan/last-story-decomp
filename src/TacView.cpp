@@ -261,7 +261,7 @@ void TacView::LoopExecute() {
     }
     GameUI::Unk764 help;
     if (GameUI::instance_ != 0) {
-        GameUI::instance_->mUnk764 = help;
+        GameUI::instance_->mButtonRHelp = help;
     }
     if (mMode == 0) {
         camera.fn_80390A88();
@@ -452,10 +452,10 @@ void TacView::LoopExecute() {
     } else if (mMode == 5) {
         GameUI::Unk764 help(6, 12);
         if (GameTask::Order() != 0 && GameTask::Order()->IsBattle()) {
-            help.mUnk04 = 13;
+            help.mGimmickAction = 13;
         }
         if (GameUI::instance_ != 0) {
-            GameUI::instance_->mUnk764 = help;
+            GameUI::instance_->mButtonRHelp = help;
         }
         if (atn::Pad::IsPress(atn::Pad::KEY_4)) {
             mUnkA7C = 20;
@@ -916,7 +916,7 @@ void TacView::fn_805AA830(atn::Vector3& position) {
 
 void TacView::fn_805AA950(const atn::Vector3& position, const atn::Vector3& move, int isLimited, int isForced) {
     if (mMode == 0 || mMode == 4) {
-        if (SetConfig::instance_->mTacviewHint != 0 && isLimited != 0 && GameUI::instance_->mInfo.mUnk00 == 0) {
+        if (SetConfig::instance_->mTacviewHint != 0 && isLimited != 0 && GameUI::instance_->mInfo.mIsShown == 0) {
             Unk48 target;
             float nearest = 1e16f;
             PlayerTask* player = PlayerManager::instance_->GetCharaTop();

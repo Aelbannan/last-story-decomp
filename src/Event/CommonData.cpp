@@ -48,7 +48,7 @@ void AnimationData::load() {
 }
 
 void AnimationData::release() {
-    bool flag = mOwner->mUnk98Bit26;
+    bool flag = mOwner->mDeleteTasks;
     if (mObject != 0) {
         if (flag && mType == 1) {
             mObject->DeleteTask();
@@ -222,7 +222,7 @@ void MovieData::load() {
 }
 
 void MovieData::release() {
-    bool flag = mOwner->mUnk98Bit26;
+    bool flag = mOwner->mDeleteTasks;
     if (mObject != 0) {
         if (flag) {
             mObject->DeleteTask();

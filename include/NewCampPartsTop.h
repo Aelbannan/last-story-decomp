@@ -14,16 +14,17 @@ class D3AnimeInstance;
 
 // sizeof 0x1D8. Creator 0x8052911C, constructor 0x80529180, destructor 0x80529374, vtable 0x80793740.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+// The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
 class NewCampPartsTop : public NewCampPartsBase {
 public:
     // sizeof 0x18.
     struct UnkD4 {
-        int mUnk00;                    // +0x00, 0x80529308
-        int mUnk04;                    // +0x04, 0x80529318
-        int mUnk08;                    // +0x08, 0x80529324
-        int mUnk0C;                    // +0x0C, 0x80529330
-        atn::D3AnimeInstance* mUnk10;  // +0x10, 0x805292E0
-        atn::D3AnimeInstance* mUnk14;  // +0x14, 0x805292FC
+        int mNo;                       // +0x00, 0x80529308: number of the line
+        int mIndex;                    // +0x04, 0x80529318: variable "index"
+        int mTitle;                    // +0x08, 0x80529324: variable "title"
+        int mTitleLang;                // +0x0C, 0x80529330: variable "titleLang"
+        atn::D3AnimeInstance* mList;   // +0x10, 0x805292E0: file main_menu_list.d2b
+        atn::D3AnimeInstance* mListShine;  // +0x14, 0x805292FC: file main_menu_list_shine.d2b
     };
 
     static NewCampPartsTop* SetTask(NewCampTask* parent);  // 0x8052911C
@@ -41,14 +42,14 @@ public:
 
     bool fn_805294E8();  // 0x805294E8, is a dialog open
 
-    UnkD4 mUnkD4[8];                        // +0xD4, elements of 0x18 bytes
-    atn::static_vector<UnkD4*, 8> mUnk194;  // +0x194, count and items, 0x805291AC; capacity up to the next known member
-    atn::D2A_Task* mUnk1B8;                  // +0x1B8, /data/d2anime/camp_info3.d2b
-    int mUnk1BC;                             // +0x1BC, 0x8052922C
-    int mUnk1C0;                             // +0x1C0, 0x805291C4
+    UnkD4 mMenuItems[8];                    // +0xD4, elements of 0x18 bytes: the lines of the menu
+    atn::static_vector<UnkD4*, 8> mShownItems;  // +0x194, count and items, 0x805291AC; capacity up to the next known member
+    atn::D2A_Task* mCampInfo3;               // +0x1B8, /data/d2anime/camp_info3.d2b
+    int mInfoCursor;                         // +0x1BC, 0x8052922C: cursor of mCampInfo3
+    int mWaitFrame;                          // +0x1C0, 0x805291C4: frames until the cursor can be moved
     unsigned char mUnk1C4[0x4];              // +0x1C4, unknown
-    GameLoadTask* mUnk1C8;                   // +0x1C8, 0x805291C8
-    int mUnk1CC;                             // +0x1CC, 0x805291CC
+    GameLoadTask* mLoadTask;                 // +0x1C8, 0x805291C8: GameLoadTask of the page
+    int mEnableLoad;                         // +0x1CC, 0x805291CC: variable "enableLoad"
     int mUnk1D0;                             // +0x1D0, 0x805291D0
     unsigned char mUnk1D4[0x4];              // +0x1D4, unknown
 };

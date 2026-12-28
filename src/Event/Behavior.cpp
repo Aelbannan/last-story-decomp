@@ -29,7 +29,7 @@ static BehaviorPointer sBehaviors[BEHAVIOR_NUM];
 using namespace Event;
 
 // 0x8010D98C
-void fn_8010D98C() {
+void CreateBehaviors() {
     for (int i = 0; i < BEHAVIOR_NUM; i++) {
         sBehaviors[i] = 0;
     }
@@ -39,6 +39,6 @@ void fn_8010D98C() {
 }
 
 // 0x8010DB54
-ActionProcessor* fn_8010DB54(int type) {
+ActionProcessor* GetBehavior(int type) {
     return sBehaviors[type];
 }

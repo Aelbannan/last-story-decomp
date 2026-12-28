@@ -1230,8 +1230,8 @@ void EnemyQuarkStand::fn_8034ECE8() {
             if (isEnabled) {
                 if (GameUI::instance_ != 0) {
                     GameUI::Unk764 help(6, 17);
-                    help.mUnk18 = 1;
-                    GameUI::instance_->mUnk764 = help;
+                    help.mReactionIndex = 1;
+                    GameUI::instance_->mButtonRHelp = help;
                 }
                 if (Config::instance_->mUnk48C.Press(0)) {
                     player->SetSkill(mHoneSlashSkill);

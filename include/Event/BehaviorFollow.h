@@ -9,8 +9,8 @@ namespace Event {
 
 class BehaviorFollow : public ActionProcessor, public atn::Singleton<BehaviorFollow> {
 public:
-    virtual int vfunc0(Action* action);
-    virtual int vfunc1(Action* action, int mode);
+    virtual int Update(Action* action);
+    virtual int Notify(Action* action, int mode);
 };
 
 }  // namespace Event

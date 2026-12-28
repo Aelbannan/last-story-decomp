@@ -33,16 +33,19 @@ public:
     // The names of the parameters are descriptive.
     void fn_80228AF4(int place, const Actor* actor, int expression, int number, int length, int a);  // 0x80228AF4
     // Shows the head of a character at this place.
-    void fn_80228AF8(int place, const Actor* actor, int expression, int number, int length, int a);  // 0x80228AF8
-    void fn_80228CA0(int section, const wchar_t* text, int, int, int, int, int, float length, float scale,
-                     int line);                    // 0x80228CA0: writes a line of the text
-    void fn_80228FD8();                            // 0x80228FD8
+    // 0x80228AF8, name descriptive
+    void SetSpeaker(int place, const Actor* actor, int expression, int number, int length, int a);
+    // 0x80228CA0, name descriptive: writes a line of the text
+    void AddText(int section, const wchar_t* text, int, int, int, int, int, float length, float scale,
+                 int line);
+    void Start();                                  // 0x80228FD8, name descriptive
     bool fn_802291BC();                            // 0x802291BC
-    void fn_80229240();                            // 0x80229240
-    void fn_802292AC(int hideHeads);               // 0x802292AC
-    void fn_80229414();                            // 0x80229414
-    CharaTask* fn_8022960C(const Actor* actor);    // 0x8022960C: head that shows this actor, 0 if there is none
-    void fn_802297AC();                            // 0x802297AC
+    void End();                                    // 0x80229240, name descriptive
+    void Clear(int hideHeads);                     // 0x802292AC, name descriptive
+    void UpdateInput();                            // 0x80229414, name descriptive
+    // 0x8022960C, name descriptive: head that shows this actor, 0 if there is none
+    CharaTask* GetSpeaker(const Actor* actor);
+    void Update();                                 // 0x802297AC, name descriptive
 
     // The name is descriptive.
     struct PlaceInfo {
@@ -67,26 +70,26 @@ private:
     };
 
     void SetPlaces();  // inlined in 0x802280B4 and 0x802292AC, descriptive
-    static std::string fn_80228928(const Actor* actor, int expression);  // 0x80228928
+    static std::string GetModelName(const Actor* actor, int expression);  // 0x80228928, name descriptive
     // Inlined in 0x802280B4 and 0x80228AF8, the names are descriptive.
     static unsigned int MakeKey(const Actor* actor, int expression);
     Head* FindHead(const Actor* actor, int expression);
 
-    int mHeadNum;                                          // +0x048
-    Head mHeads[16];                                       // +0x04C
-    Place mPlaces[4];                                      // +0x0CC
-    atn::D2A_Task* mButton;                                // +0x10C: ui_c_event_button.d2a
-    int mUnk110;                                           // +0x110: 0
-    int mUnk114;                                           // +0x114: -1
-    int mUnk118;                                           // +0x118: 0
-    int mUnk11C;                                           // +0x11C: -1
-    atn::Texture mFilter;                                  // +0x120: ui_c_event_under_filter.texture
-    int mFilterFrame;                                      // +0x150: -1, the filter is drawn from 0 on (0x80229AC0)
-    atn::RenderConfig::Dof mDof;                           // +0x154
-    atn::LipSyncData mLipSync;                             // +0x184: copy of mUnk190
-    atn::SimpleArray<atn::LipSyncData::Param> mUnk190;     // +0x190: eight elements with 5 and 1
-    unsigned char mUnk198;                                 // +0x198: 0
-    unsigned char mUnk199;                                 // +0x199: 0
+    int mHeadNum;                                              // +0x048
+    Head mHeads[16];                                           // +0x04C
+    Place mPlaces[4];                                          // +0x0CC
+    atn::D2A_Task* mButton;                                    // +0x10C: ui_c_event_button.d2a
+    int mUnk110;                                               // +0x110: 0
+    int mUnk114;                                               // +0x114: -1
+    int mSavedFlag;                                            // +0x118: 0
+    int mLastPlace;                                            // +0x11C: -1
+    atn::Texture mFilter;                                      // +0x120: ui_c_event_under_filter.texture
+    int mFilterFrame;                                          // +0x150: -1, the filter is drawn from 0 on (0x80229AC0)
+    atn::RenderConfig::Dof mDof;                               // +0x154
+    atn::LipSyncData mLipSync;                                 // +0x184: copy of mLipSyncParams
+    atn::SimpleArray<atn::LipSyncData::Param> mLipSyncParams;  // +0x190: eight elements with 5 and 1
+    unsigned char mUnk198;                                     // +0x198: 0
+    unsigned char mUnk199;                                     // +0x199: 0
 };
 
 }  // namespace Event

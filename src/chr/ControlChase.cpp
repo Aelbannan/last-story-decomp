@@ -66,7 +66,7 @@ int ControlChaseHeld::VFunc01() {
     mOwner->SetRotation(mUnk08->GetDirection());
     if (mOwner->IsPlayer() || mOwner->IsUnkL()) {
         if (mUnk0C > 0) {
-            GameUI::Order()->mUnk728 = 1;
+            GameUI::Order()->mIsLeverShown = 1;
             if (Config::Order()->GetKeyInput().fn_8012476C(0x22)) {
                 mUnk14++;
             }

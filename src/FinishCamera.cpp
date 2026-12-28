@@ -532,12 +532,12 @@ void FinishCamera::Update() {
                                 mUnk358 = endFrame - 5;
                             } else {
                                 mUnk358 = endFrame - 6;
-                                GameUI::Order()->mUnk112C = 1;
+                                GameUI::Order()->mIsResultKept = 1;
                                 lbl_8087F580->AddButtonHint(14, atn::Vector3(atn::constant::VEC3_ZERO), 0);
                             }
                         }
                     } else if (mUnk358 < endFrame - 5) {
-                        GameUI::Order()->mUnk112C = 1;
+                        GameUI::Order()->mIsResultKept = 1;
                     }
                 }
             }

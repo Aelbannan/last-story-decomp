@@ -24,7 +24,7 @@ class CharaTask;
 
 // sizeof 0x390. Creator 0x80393610, constructor 0x803936A4, destructor 0x80394320, vtable 0x8078B128.
 // The names of the nested types except ExecResult and the function types are in LastWorld_tools.rso; which record they
-// belong to is inferred. The commands are described in GameEventScript.cpp.
+// belong to is inferred. The other member names are descriptive. The commands are described in GameEventScript.cpp.
 class GameEventScript : public atn::Task {
 public:
     // Head of a loaded script file.
@@ -63,19 +63,19 @@ public:
         gs::EventScript* mPage;    // +0x04
         const gs::ScriptCommand* mNext;  // +0x08, where the script goes on when the character has arrived
         int mTrigger;                    // +0x0C, value for mTriggerType
-        int mId;                         // +0x10, value for mTriggerId
+        int mId;                         // +0x10, value for mId
     };
 
     // State of the pages for the log, sizeof 0x18, constructor 0x803AB948.
     struct EventScriptState {
         EventScriptState();
 
-        int mUnk00;  // +0x00
-        int mUnk04;  // +0x04
-        int mUnk08;  // +0x08
-        int mUnk0C;  // +0x0C
-        int mUnk10;  // +0x10
-        int mUnk14;  // +0x14
+        int mUnk00;    // +0x00
+        int mTrigger;  // +0x04
+        int mId;       // +0x08
+        int mUnk0C;    // +0x0C
+        int mOldPage;  // +0x10
+        int mNewPage;  // +0x14
     };
 
     // What the scripts have done with the map parts of a name, sizeof 0x08. The names are descriptive.
@@ -106,187 +106,198 @@ public:
 
     static GameEventScript* SetTask(GameScene* scene, const char* name, int mapType, int arg3);  // 0x80393610
 
-    void fn_80394C68();              // makes the lists for the areas and the characters of the scene
+    void CreateLists();  // 0x80394C68, name descriptive: makes the lists for the areas and the characters of the scene
     void CreateLogStates();          // makes the lists for the log
-    void fn_80395848(int init);      // updates the pages of all areas and characters
-    bool fn_80398530(const gs::EventScript* page) const;  // is the page for the current chapter
-    void fn_80399148();              // starts the pages of the boxes
-    void fn_80399734();              // starts the pages of the spheres
-    void fn_8039AB10();              // looks for the box whose page the key of the action would start
-    void fn_8039AF50();              // looks for the sphere
-    void fn_8039B2BC();              // shows the marks of the boxes
-    void fn_8039B7B0();              // shows the marks of the spheres
-    void fn_8039BDB4(int index, const ScriptFile* file, unsigned int size);  // adds the addresses of a file to mAddresses
-    bool ChangeFlag(int type, int index, int op, int valueType, int value);   // 0x8039BF04, name descriptive: changes a flag
-    bool fn_8039C7F0(int type, int index, int op, int valueType, int value);  // tests a flag
+    void UpdateAllPages(int init);   // 0x80395848, name descriptive: updates the pages of all areas and characters
+    // 0x80398530, name descriptive: is the page for the current chapter
+    bool IsForChapter(const gs::EventScript* page) const;
+    void StartBoxPages();            // 0x80399148, name descriptive: starts the pages of the boxes
+    void StartSpherePages();         // 0x80399734, name descriptive: starts the pages of the spheres
+    void FindKeyBox();  // 0x8039AB10, name descriptive: looks for the box whose page the key of the action would start
+    void FindKeySphere();            // 0x8039AF50, name descriptive: looks for the sphere
+    void ShowBoxMarks();             // 0x8039B2BC, name descriptive: shows the marks of the boxes
+    void ShowSphereMarks();          // 0x8039B7B0, name descriptive: shows the marks of the spheres
+    // 0x8039BDB4, name descriptive: adds the addresses of a file to mAddresses
+    void AddAddresses(int index, const ScriptFile* file, unsigned int size);
+    // 0x8039BF04, name descriptive: changes a flag
+    bool ChangeFlag(int type, int index, int op, int valueType, int value);
+    bool TestFlag(int type, int index, int op, int valueType, int value);  // 0x8039C7F0, name descriptive: tests a flag
     gs::EventScript* FindPage(int id);  // 0x8039CC24, name descriptive: page with this number, 0 if none
-    const gs::ScriptCommand* GetNextCommand(const gs::ScriptCommand* command) const;  // 0x8039CCB4, name descriptive: the command behind it
-    bool fn_8039CCD0(const gs::ScriptCommand* command);  // is it a message again
+    // 0x8039CCB4, name descriptive: the command behind it
+    const gs::ScriptCommand* GetNextCommand(const gs::ScriptCommand* command) const;
+    bool IsMessage(const gs::ScriptCommand* command);  // 0x8039CCD0, name descriptive: is it a message again
     bool ContinueCommand();  // the command that waited in the last frame; true if the page has ended
     // Runs the page from a command; false if it goes on in the next frame.
-    bool fn_8039CF8C(gs::EventScript* page, const gs::ScriptCommand* command);
+    bool RunPage(gs::EventScript* page, const gs::ScriptCommand* command);  // 0x8039CF8C, name descriptive
 
-    // Commands: what they do when they are reached, and in every frame while they wait.
-    void fn_8039D178(ExecResult& result, const gs::ScriptCommand* command);  // 0
-    void fn_8039D1E8(ExecResult& result, const gs::ScriptCommand* command);  // 1
-    void fn_8039D274(ExecResult& result, const gs::ScriptCommand* command);  // 1, wait
-    void fn_8039D3E0(ExecResult& result, const gs::ScriptCommand* command);  // 2
-    void fn_8039D4C4(ExecResult& result, const gs::ScriptCommand* command);  // 3
-    void fn_8039D930(ExecResult& result, const gs::ScriptCommand* command);  // 4
-    void fn_8039D99C(ExecResult& result, const gs::ScriptCommand* command);  // 4, wait
-    void fn_8039D9B0(ExecResult& result, const gs::ScriptCommand* command);  // 5
-    void fn_8039DA00(ExecResult& result, const gs::ScriptCommand* command);  // 5, wait
-    void fn_8039DA10(ExecResult& result, const gs::ScriptCommand* command);  // 6
-    void fn_8039DA38(ExecResult& result, const gs::ScriptCommand* command);  // 7
-    void fn_8039DB2C(ExecResult& result, const gs::ScriptCommand* command);  // 7, wait
-    void fn_8039E280(ExecResult& result, const gs::ScriptCommand* command);  // 8
-    void fn_8039E328(ExecResult& result, const gs::ScriptCommand* command);  // 8, wait
-    void fn_8039E80C(ExecResult& result, const gs::ScriptCommand* command);  // 9
-    void fn_8039E834(ExecResult& result, const gs::ScriptCommand* command);  // 10
-    void fn_8039E8A8(ExecResult& result, const gs::ScriptCommand* command);  // 11
-    void fn_8039E9C4(ExecResult& result, const gs::ScriptCommand* command);  // 12
-    void fn_8039E9D4(ExecResult& result, const gs::ScriptCommand* command);  // 13
-    void fn_8039EA50(ExecResult& result, const gs::ScriptCommand* command);  // 14
-    void fn_8039EACC(ExecResult& result, const gs::ScriptCommand* command);  // 15
-    void fn_8039EBB8(ExecResult& result, const gs::ScriptCommand* command);  // 15, wait
-    void fn_8039F08C(ExecResult& result, const gs::ScriptCommand* command);  // 16
-    void fn_8039F600(ExecResult& result, const gs::ScriptCommand* command);  // 17
-    void fn_8039F7D8(ExecResult& result, const gs::ScriptCommand* command);  // 18
-    void fn_8039F878(ExecResult& result, const gs::ScriptCommand* command);  // 19
-    void fn_803A0040(ExecResult& result, const gs::ScriptCommand* command);  // 20
-    void fn_803A02C8(ExecResult& result, const gs::ScriptCommand* command);  // 21
-    void fn_803A03A0(ExecResult& result, const gs::ScriptCommand* command);  // 22
-    void fn_803A03C8(ExecResult& result, const gs::ScriptCommand* command);  // 23
-    void fn_803A04C0(ExecResult& result, const gs::ScriptCommand* command);  // 24
-    void fn_803A0520(ExecResult& result, const gs::ScriptCommand* command);  // 25
-    void ExecComAimGimmick(ExecResult& result, const gs::ScriptCommand* command);  // 26
-    void fn_803A08D4(ExecResult& result, const gs::ScriptCommand* command);  // 27
-    void fn_803A0AB8(ExecResult& result, const gs::ScriptCommand* command);  // 28
-    void fn_803A0B1C(ExecResult& result, const gs::ScriptCommand* command);  // 29
-    void fn_803A0B80(ExecResult& result, const gs::ScriptCommand* command);  // 30
-    void fn_803A0BE4(ExecResult& result, const gs::ScriptCommand* command);  // 31
-    void fn_803A0C48(ExecResult& result, const gs::ScriptCommand* command);  // 32
-    void fn_803A0CAC(ExecResult& result, const gs::ScriptCommand* command);  // 33
-    void fn_803A0D10(ExecResult& result, const gs::ScriptCommand* command);  // 34
-    void fn_803A0D74(ExecResult& result, const gs::ScriptCommand* command);  // 35
-    void fn_803A0F4C(ExecResult& result, const gs::ScriptCommand* command);  // 36
-    void fn_803A1B20(ExecResult& result, const gs::ScriptCommand* command);  // 37
-    void fn_803A1DB0(ExecResult& result, const gs::ScriptCommand* command);  // 37, wait
-    void fn_803A2154(ExecResult& result, const gs::ScriptCommand* command);  // 38
-    void fn_803A2210(ExecResult& result, const gs::ScriptCommand* command);  // 39
-    void fn_803A2378(ExecResult& result, const gs::ScriptCommand* command);  // 39, wait
-    void fn_803A24A4(ExecResult& result, const gs::ScriptCommand* command);  // 40
-    void fn_803A2600(ExecResult& result, const gs::ScriptCommand* command);  // 40, wait
-    void fn_803A26F4(ExecResult& result, const gs::ScriptCommand* command);  // 41
-    void fn_803A2E20(ExecResult& result, const gs::ScriptCommand* command);  // 41, wait
-    void fn_803A330C(ExecResult& result, const gs::ScriptCommand* command);  // 42
-    void fn_803A3444(ExecResult& result, const gs::ScriptCommand* command);  // 43
-    void fn_803A362C(ExecResult& result, const gs::ScriptCommand* command);  // 43, wait
-    void fn_803A3654(ExecResult& result, const gs::ScriptCommand* command);  // 44
-    void fn_803A36D8(ExecResult& result, const gs::ScriptCommand* command);  // 44, wait
-    void fn_803A372C(ExecResult& result, const gs::ScriptCommand* command);  // 45
-    void fn_803A39F8(ExecResult& result, const gs::ScriptCommand* command);  // 46
-    void fn_803A3AB4(ExecResult& result, const gs::ScriptCommand* command);  // 46, wait
-    void fn_803A3BF4(ExecResult& result, const gs::ScriptCommand* command);  // 47
-    void fn_803A3CA8(ExecResult& result, const gs::ScriptCommand* command);  // 48
-    void fn_803A3D20(ExecResult& result, const gs::ScriptCommand* command);  // 49
-    void fn_803A3FFC(ExecResult& result, const gs::ScriptCommand* command);  // 50
-    void fn_803A4400(ExecResult& result, const gs::ScriptCommand* command);  // 51
-    void fn_803A4474(ExecResult& result, const gs::ScriptCommand* command);  // 52
-    void fn_803A450C(ExecResult& result, const gs::ScriptCommand* command);  // 53
-    void fn_803A4568(ExecResult& result, const gs::ScriptCommand* command);  // 54
-    void fn_803A47A4(ExecResult& result, const gs::ScriptCommand* command);  // 55
-    void fn_803A48A8(ExecResult& result, const gs::ScriptCommand* command);  // 56
-    void fn_803A49F4(ExecResult& result, const gs::ScriptCommand* command);  // 56, wait
-    void fn_803A4A7C(ExecResult& result, const gs::ScriptCommand* command);  // 57
-    void fn_803A5118(ExecResult& result, const gs::ScriptCommand* command);  // 58
-    void fn_803A5384(ExecResult& result, const gs::ScriptCommand* command);  // 59
-    void fn_803A54C0(ExecResult& result, const gs::ScriptCommand* command);  // 60
-    void fn_803A5650(ExecResult& result, const gs::ScriptCommand* command);  // 61
-    void fn_803A5804(ExecResult& result, const gs::ScriptCommand* command);  // 62
-    void fn_803A59D4(ExecResult& result, const gs::ScriptCommand* command);  // 62, wait
-    void fn_803A5A10(ExecResult& result, const gs::ScriptCommand* command);  // 63
-    void fn_803A5A8C(ExecResult& result, const gs::ScriptCommand* command);  // 64
-    void fn_803A5CDC(ExecResult& result, const gs::ScriptCommand* command);  // 65
-    void fn_803A5F14(ExecResult& result, const gs::ScriptCommand* command);  // 66
-    void fn_803A5F88(ExecResult& result, const gs::ScriptCommand* command);  // 67
-    void fn_803A5FF8(ExecResult& result, const gs::ScriptCommand* command);  // 68
-    void fn_803A61CC(ExecResult& result, const gs::ScriptCommand* command);  // 69
-    void fn_803A61F4(ExecResult& result, const gs::ScriptCommand* command);  // 70
-    void fn_803A6230(ExecResult& result, const gs::ScriptCommand* command);  // 71
-    void fn_803A6324(ExecResult& result, const gs::ScriptCommand* command);  // 72
-    void fn_803A6410(ExecResult& result, const gs::ScriptCommand* command);  // 73
-    void fn_803A66B0(ExecResult& result, const gs::ScriptCommand* command);  // 74
-    void fn_803A6744(ExecResult& result, const gs::ScriptCommand* command);  // 75
-    void fn_803A68B8(ExecResult& result, const gs::ScriptCommand* command);  // 76
-    void fn_803A6B9C(ExecResult& result, const gs::ScriptCommand* command);  // 77
-    void fn_803A6CDC(ExecResult& result, const gs::ScriptCommand* command);  // 78
-    void fn_803A6E24(ExecResult& result, const gs::ScriptCommand* command);  // 79
-    void fn_803A6F68(ExecResult& result, const gs::ScriptCommand* command);  // 80
-    void fn_803A6F90(ExecResult& result, const gs::ScriptCommand* command);  // 81
-    void fn_803A7124(ExecResult& result, const gs::ScriptCommand* command);  // 82
-    void fn_803A7954(ExecResult& result, const gs::ScriptCommand* command);  // 83
-    void fn_803A7BB0(ExecResult& result, const gs::ScriptCommand* command);  // 84
-    void fn_803A7C28(ExecResult& result, const gs::ScriptCommand* command);  // 85
-    void fn_803A7CC0(ExecResult& result, const gs::ScriptCommand* command);  // 86
-    void fn_803A7D94(ExecResult& result, const gs::ScriptCommand* command);  // 86, wait
-    void fn_803A7EB8(ExecResult& result, const gs::ScriptCommand* command);  // 87
-    void fn_803A7FBC(ExecResult& result, const gs::ScriptCommand* command);  // 88
-    void fn_803A81F8(ExecResult& result, const gs::ScriptCommand* command);  // 89
-    void fn_803A8284(ExecResult& result, const gs::ScriptCommand* command);  // 90
-    void fn_803A83FC(ExecResult& result, const gs::ScriptCommand* command);  // 91
-    void fn_803A8464(ExecResult& result, const gs::ScriptCommand* command);  // 92
-    void fn_803A8470(ExecResult& result, const gs::ScriptCommand* command);  // 92, wait
-    void fn_803A90E8(ExecResult& result, const gs::ScriptCommand* command);  // 93
-    void fn_803A9138(ExecResult& result, const gs::ScriptCommand* command);  // 94
-    void fn_803A914C(ExecResult& result, const gs::ScriptCommand* command);  // 94, wait
-    void fn_803A9558(ExecResult& result, const gs::ScriptCommand* command);  // 95
-    void fn_803A956C(ExecResult& result, const gs::ScriptCommand* command);  // 95, wait
-    void fn_803A98C4(ExecResult& result, const gs::ScriptCommand* command);  // 96
-    void fn_803A98EC(ExecResult& result, const gs::ScriptCommand* command);  // 96, wait
-    void fn_803A9C40(ExecResult& result, const gs::ScriptCommand* command);  // 97
-    void fn_803A9DBC(ExecResult& result, const gs::ScriptCommand* command);  // 97, wait
+    // Commands: ExecCom is run when the command is reached, WaitCom in every frame while it waits. The names are
+    // descriptive: ExecCom follows the text ExecComAimGimmick of the log, the rest translates the names of the commands
+    // (sCommandNames).
+    void ExecComSetVariable(ExecResult& result, const gs::ScriptCommand* command);         // 0
+    void ExecComWait(ExecResult& result, const gs::ScriptCommand* command);                // 1
+    void WaitComWait(ExecResult& result, const gs::ScriptCommand* command);                // 1, wait
+    void ExecComFade(ExecResult& result, const gs::ScriptCommand* command);                // 2
+    void ExecComWarp(ExecResult& result, const gs::ScriptCommand* command);                // 3
+    void ExecComChangeMap(ExecResult& result, const gs::ScriptCommand* command);           // 4
+    void WaitComChangeMap(ExecResult& result, const gs::ScriptCommand* command);           // 4, wait
+    void ExecComGameOver(ExecResult& result, const gs::ScriptCommand* command);            // 5
+    void WaitComGameOver(ExecResult& result, const gs::ScriptCommand* command);            // 5, wait
+    void ExecComComment(ExecResult& result, const gs::ScriptCommand* command);             // 6
+    void ExecComMessage(ExecResult& result, const gs::ScriptCommand* command);             // 7
+    void WaitComMessage(ExecResult& result, const gs::ScriptCommand* command);             // 7, wait
+    void ExecComChoice(ExecResult& result, const gs::ScriptCommand* command);              // 8
+    void WaitComChoice(ExecResult& result, const gs::ScriptCommand* command);              // 8, wait
+    void ExecComLabel(ExecResult& result, const gs::ScriptCommand* command);               // 9
+    void ExecComJumpToLabel(ExecResult& result, const gs::ScriptCommand* command);         // 10
+    void ExecComBranch(ExecResult& result, const gs::ScriptCommand* command);              // 11
+    void ExecComEndScript(ExecResult& result, const gs::ScriptCommand* command);           // 12
+    void ExecComStartViewControl(ExecResult& result, const gs::ScriptCommand* command);    // 13
+    void ExecComEndViewControl(ExecResult& result, const gs::ScriptCommand* command);      // 14
+    void ExecComBranchGate(ExecResult& result, const gs::ScriptCommand* command);          // 15
+    void WaitComBranchGate(ExecResult& result, const gs::ScriptCommand* command);          // 15, wait
+    void ExecComMoveToPoint(ExecResult& result, const gs::ScriptCommand* command);         // 16
+    void ExecComChangeAI(ExecResult& result, const gs::ScriptCommand* command);            // 17
+    void ExecComChangeChapter(ExecResult& result, const gs::ScriptCommand* command);       // 18
+    void ExecComGetCharaInfo(ExecResult& result, const gs::ScriptCommand* command);        // 19
+    void ExecComSetBattle(ExecResult& result, const gs::ScriptCommand* command);           // 20
+    void ExecComControlGimmick(ExecResult& result, const gs::ScriptCommand* command);      // 21
+    void ExecComSetBattleArea(ExecResult& result, const gs::ScriptCommand* command);       // 22
+    void ExecComGetGimmickInfo(ExecResult& result, const gs::ScriptCommand* command);      // 23
+    void ExecComReplacePoint(ExecResult& result, const gs::ScriptCommand* command);        // 24
+    void ExecComSetCharaInfo(ExecResult& result, const gs::ScriptCommand* command);        // 25
+    void ExecComAimGimmick(ExecResult& result, const gs::ScriptCommand* command);          // 26
+    void ExecComAimChara(ExecResult& result, const gs::ScriptCommand* command);            // 27
+    void ExecComMoveTeam(ExecResult& result, const gs::ScriptCommand* command);            // 28
+    void ExecComHideTeam(ExecResult& result, const gs::ScriptCommand* command);            // 29
+    void ExecComJoinTeam(ExecResult& result, const gs::ScriptCommand* command);            // 30
+    void ExecComInitTeamAction(ExecResult& result, const gs::ScriptCommand* command);      // 31
+    void ExecComCompleteTeam(ExecResult& result, const gs::ScriptCommand* command);        // 32
+    void ExecComAimGimmickTeam(ExecResult& result, const gs::ScriptCommand* command);      // 33
+    void ExecComAimCharaTeam(ExecResult& result, const gs::ScriptCommand* command);        // 34
+    void ExecComGetTeamInfo(ExecResult& result, const gs::ScriptCommand* command);         // 35
+    void ExecComSetTeamInfo(ExecResult& result, const gs::ScriptCommand* command);         // 36
+    void ExecComStartStopEvent(ExecResult& result, const gs::ScriptCommand* command);      // 37
+    void WaitComStartStopEvent(ExecResult& result, const gs::ScriptCommand* command);      // 37, wait
+    void ExecComChangeBgm(ExecResult& result, const gs::ScriptCommand* command);           // 38
+    void ExecComSetMotion(ExecResult& result, const gs::ScriptCommand* command);           // 39
+    void WaitComSetMotion(ExecResult& result, const gs::ScriptCommand* command);           // 39, wait
+    void ExecComGameClear(ExecResult& result, const gs::ScriptCommand* command);           // 40
+    void WaitComGameClear(ExecResult& result, const gs::ScriptCommand* command);           // 40, wait
+    void ExecComControlChara(ExecResult& result, const gs::ScriptCommand* command);        // 41
+    void WaitComControlChara(ExecResult& result, const gs::ScriptCommand* command);        // 41, wait
+    void ExecComSetMotionSet(ExecResult& result, const gs::ScriptCommand* command);        // 42
+    void ExecComShakeGround(ExecResult& result, const gs::ScriptCommand* command);         // 43
+    void WaitComShakeGround(ExecResult& result, const gs::ScriptCommand* command);         // 43, wait
+    void ExecComSetBattleState(ExecResult& result, const gs::ScriptCommand* command);      // 44
+    void WaitComSetBattleState(ExecResult& result, const gs::ScriptCommand* command);      // 44, wait
+    void ExecComTerrainInteraction(ExecResult& result, const gs::ScriptCommand* command);  // 45
+    void ExecComBirdView(ExecResult& result, const gs::ScriptCommand* command);            // 46
+    void WaitComBirdView(ExecResult& result, const gs::ScriptCommand* command);            // 46, wait
+    void ExecComChangeCamera(ExecResult& result, const gs::ScriptCommand* command);        // 47
+    void ExecComCheckPoint(ExecResult& result, const gs::ScriptCommand* command);          // 48
+    void ExecComGetCharaAction(ExecResult& result, const gs::ScriptCommand* command);      // 49
+    void ExecComControlItem(ExecResult& result, const gs::ScriptCommand* command);         // 50
+    void ExecComFriendTactics(ExecResult& result, const gs::ScriptCommand* command);       // 51
+    void ExecComGetItemInfo(ExecResult& result, const gs::ScriptCommand* command);         // 52
+    void ExecComShakeCamera(ExecResult& result, const gs::ScriptCommand* command);         // 53
+    void ExecComOptionParts(ExecResult& result, const gs::ScriptCommand* command);         // 54
+    void ExecComPlayStopSe(ExecResult& result, const gs::ScriptCommand* command);          // 55
+    void ExecComCallTeam(ExecResult& result, const gs::ScriptCommand* command);            // 56
+    void WaitComCallTeam(ExecResult& result, const gs::ScriptCommand* command);            // 56, wait
+    void ExecComInvokeSkill(ExecResult& result, const gs::ScriptCommand* command);         // 57
+    void ExecComKnockOut(ExecResult& result, const gs::ScriptCommand* command);            // 58
+    void ExecComSetBattleForce(ExecResult& result, const gs::ScriptCommand* command);      // 59
+    void ExecComChangePlayer(ExecResult& result, const gs::ScriptCommand* command);        // 60
+    void ExecComFollowTeam(ExecResult& result, const gs::ScriptCommand* command);          // 61
+    void ExecComSubtitle(ExecResult& result, const gs::ScriptCommand* command);            // 62
+    void WaitComSubtitle(ExecResult& result, const gs::ScriptCommand* command);            // 62, wait
+    void ExecComShowLog(ExecResult& result, const gs::ScriptCommand* command);             // 63
+    void ExecComGetChaseInfo(ExecResult& result, const gs::ScriptCommand* command);        // 64
+    void ExecComSetChaseInfo(ExecResult& result, const gs::ScriptCommand* command);        // 65
+    void ExecComSetDrawing(ExecResult& result, const gs::ScriptCommand* command);          // 66
+    void ExecComControlPad(ExecResult& result, const gs::ScriptCommand* command);          // 67
+    void ExecComStartIf(ExecResult& result, const gs::ScriptCommand* command);             // 68
+    void ExecComEndIf(ExecResult& result, const gs::ScriptCommand* command);               // 69
+    void ExecComControlCamera(ExecResult& result, const gs::ScriptCommand* command);       // 70
+    void ExecComGetEventInfo(ExecResult& result, const gs::ScriptCommand* command);        // 71
+    void ExecComGetArenaInfo(ExecResult& result, const gs::ScriptCommand* command);        // 72
+    void ExecComSetArenaInfo(ExecResult& result, const gs::ScriptCommand* command);        // 73
+    void ExecComSetCrowd(ExecResult& result, const gs::ScriptCommand* command);            // 74
+    void ExecComSetRadar(ExecResult& result, const gs::ScriptCommand* command);            // 75
+    void ExecComSetMapParts(ExecResult& result, const gs::ScriptCommand* command);         // 76
+    void ExecComGetTreasureItem(ExecResult& result, const gs::ScriptCommand* command);     // 77
+    void ExecComSetTimer(ExecResult& result, const gs::ScriptCommand* command);            // 78
+    void ExecComOperateGimmick(ExecResult& result, const gs::ScriptCommand* command);      // 79
+    void ExecComControlEquipment(ExecResult& result, const gs::ScriptCommand* command);    // 80
+    void ExecComGetCharaCondition(ExecResult& result, const gs::ScriptCommand* command);   // 81
+    void ExecComLookAtTarget(ExecResult& result, const gs::ScriptCommand* command);        // 82
+    void ExecComPairAction(ExecResult& result, const gs::ScriptCommand* command);          // 83
+    void ExecComResetCamera(ExecResult& result, const gs::ScriptCommand* command);         // 84
+    void ExecComSwimInSea(ExecResult& result, const gs::ScriptCommand* command);           // 85
+    void ExecComShop(ExecResult& result, const gs::ScriptCommand* command);                // 86
+    void WaitComShop(ExecResult& result, const gs::ScriptCommand* command);                // 86, wait
+    void ExecComGetSongControl(ExecResult& result, const gs::ScriptCommand* command);      // 87
+    void ExecComSetSongControl(ExecResult& result, const gs::ScriptCommand* command);      // 88
+    void ExecComGetInventoryInfo(ExecResult& result, const gs::ScriptCommand* command);    // 89
+    void ExecComSetInventoryInfo(ExecResult& result, const gs::ScriptCommand* command);    // 90
+    void ExecComReplay(ExecResult& result, const gs::ScriptCommand* command);              // 91
+    void ExecComDoorAction(ExecResult& result, const gs::ScriptCommand* command);          // 92
+    void WaitComDoorAction(ExecResult& result, const gs::ScriptCommand* command);          // 92, wait
+    void ExecComReturnToTitle(ExecResult& result, const gs::ScriptCommand* command);       // 93
+    void ExecComStartElevator(ExecResult& result, const gs::ScriptCommand* command);       // 94
+    void WaitComStartElevator(ExecResult& result, const gs::ScriptCommand* command);       // 94, wait
+    void ExecComEndElevator(ExecResult& result, const gs::ScriptCommand* command);         // 95
+    void WaitComEndElevator(ExecResult& result, const gs::ScriptCommand* command);         // 95, wait
+    void ExecComPrepareMapChange(ExecResult& result, const gs::ScriptCommand* command);    // 96
+    void WaitComPrepareMapChange(ExecResult& result, const gs::ScriptCommand* command);    // 96, wait
+    void ExecComTreasureAction(ExecResult& result, const gs::ScriptCommand* command);      // 97
+    void WaitComTreasureAction(ExecResult& result, const gs::ScriptCommand* command);      // 97, wait
     int GetEventBoxId() const;  // descriptive name, inlined in 0x803A9DBC
-    void fn_803AA5E4(ExecResult& result, const gs::ScriptCommand* command);  // 98
-    void fn_803AA82C(ExecResult& result, const gs::ScriptCommand* command);  // 99
-    void fn_803AA954(ExecResult& result, const gs::ScriptCommand* command);  // 100
-    void fn_803AAA74(ExecResult& result, const gs::ScriptCommand* command);  // 101
-    void fn_803AAAE4(ExecResult& result, const gs::ScriptCommand* command);  // 102
-    void fn_803AAC60(ExecResult& result, const gs::ScriptCommand* command);  // 103
-    void fn_803AAD58(ExecResult& result, const gs::ScriptCommand* command);  // 104
-    void fn_803AADCC(ExecResult& result, const gs::ScriptCommand* command);  // 105
-    void fn_803AAF74(ExecResult& result, const gs::ScriptCommand* command);  // 106
-    void fn_803AB06C(ExecResult& result, const gs::ScriptCommand* command);  // 107
-    void fn_803AB144(ExecResult& result, const gs::ScriptCommand* command);  // 108
-    void fn_803AB1B0(ExecResult& result, const gs::ScriptCommand* command);  // 108, wait
-    void fn_803AB1F4(ExecResult& result, const gs::ScriptCommand* command);  // 109
-    void fn_803AB26C(ExecResult& result, const gs::ScriptCommand* command);  // 109, wait
-    void fn_803AB328(ExecResult& result, const gs::ScriptCommand* command);  // 110
-    void fn_803AB368(ExecResult& result, const gs::ScriptCommand* command);  // 110, wait
+    void ExecComConstrainModel(ExecResult& result, const gs::ScriptCommand* command);      // 98
+    void ExecComLoadChara(ExecResult& result, const gs::ScriptCommand* command);           // 99
+    void ExecComReleaseChara(ExecResult& result, const gs::ScriptCommand* command);        // 100
+    void ExecComOpenMapLink(ExecResult& result, const gs::ScriptCommand* command);         // 101
+    void ExecComExp(ExecResult& result, const gs::ScriptCommand* command);                 // 102
+    void ExecComSetMapArea(ExecResult& result, const gs::ScriptCommand* command);          // 103
+    void ExecComShowMapName(ExecResult& result, const gs::ScriptCommand* command);         // 104
+    void ExecComStartChapterIf(ExecResult& result, const gs::ScriptCommand* command);      // 105
+    void ExecComSetPickInfo(ExecResult& result, const gs::ScriptCommand* command);         // 106
+    void ExecComShow2D(ExecResult& result, const gs::ScriptCommand* command);              // 107
+    void ExecComSelectChara(ExecResult& result, const gs::ScriptCommand* command);         // 108
+    void WaitComSelectChara(ExecResult& result, const gs::ScriptCommand* command);         // 108, wait
+    void ExecComOpenSave(ExecResult& result, const gs::ScriptCommand* command);            // 109
+    void WaitComOpenSave(ExecResult& result, const gs::ScriptCommand* command);            // 109, wait
+    void ExecComReturnToTown(ExecResult& result, const gs::ScriptCommand* command);        // 110
+    void WaitComReturnToTown(ExecResult& result, const gs::ScriptCommand* command);        // 110, wait
 
-    void fn_8039F9A4(CharaTask* chara, const gs::ScriptCommand* command);  // information about a character
-    void fn_8039FBFC(CharaTask* chara, const gs::ScriptCommand* command);  // changes it
-    void fn_803AB37C(const CharaTask* chara);  // removes it from mPointMoves
-    void fn_803AB428(const atn::SimpleArray<EventScriptState>& states);  // writes the changed pages to the log
-    void fn_803AB96C(int isGlobal, int index, int oldValue, int newValue);  // writes a flag set from outside to the log
-    bool fn_803ABFD4(const CharaTask* chara);  // removes it from mPointMoves, false if it is not there
+    // 0x8039F9A4, name descriptive: information about a character
+    void GetCharaInfo(CharaTask* chara, const gs::ScriptCommand* command);
+    void SetCharaInfo(CharaTask* chara, const gs::ScriptCommand* command);  // 0x8039FBFC, name descriptive: changes it
+    void RemovePointMove(const CharaTask* chara);  // 0x803AB37C, name descriptive: removes it from mPointMoves
+    // 0x803AB428, name descriptive: writes the changed pages to the log
+    void WritePageLog(const atn::SimpleArray<EventScriptState>& states);
+    // 0x803AB96C, name descriptive: writes a flag set from outside to the log
+    void WriteFlagLog(int isGlobal, int index, int oldValue, int newValue);
+    bool fn_803ABFD4(const CharaTask* chara);      // removes it from mPointMoves, false if it is not there
     // Numbers of places and characters near the player that the camera can look at.
     int fn_803AC088();
     int fn_803AC230();
     // Does the camera point at the character. The line it looks along is stored if the pointer is not null.
-    bool fn_803AC3D8(const CharaTask* chara, atn::ColliSegment* line, int checkTime, float length);
+    // 0x803AC3D8, name descriptive
+    bool IsLookedAt(const CharaTask* chara, atn::ColliSegment* line, int checkTime, float length);
     bool fn_803AC708();                        // does the camera point at a sphere with a hidden page
-    bool fn_803AC978(const CharaTask* chara);  // has the character a page that the camera can start
-    void fn_803ACD08();              // stops the event
+    // 0x803AC978, name descriptive: has the character a page that the camera can start
+    bool HasLookPage(const CharaTask* chara);
+    void EndStoppedEvent();              // 0x803ACD08, name descriptive: stops the event
     // Does the sphere touch the box or the event sphere with this index; with linked also those that belong to it.
-    bool fn_803ACE18(int index, const atn::Sphere& sphere, int linked);
-    bool fn_803ACF88(int index, const atn::Sphere& sphere, int linked);
+    bool IsTouchingBox(int index, const atn::Sphere& sphere, int linked);  // 0x803ACE18, name descriptive
+    bool IsTouchingSphere(int index, const atn::Sphere& sphere, int linked);  // 0x803ACF88, name descriptive
     bool fn_803ACD50(int id);        // has the page a condition of the type -2
     CharaTask* GetChara(int type, int id);  // 0x803AD05C, name descriptive: the character that a command names
 
     void fn_803957F0(int id);  // clears FLAG_UNK2 of the character with this id
     // Are the conditions of the page true, or only those for global flags.
-    bool fn_80398590(const gs::EventScript* page, int onlyGlobal);
+    bool IsPageTrue(const gs::EventScript* page, int onlyGlobal);  // 0x80398590, name descriptive
 
     // The number of the page that counts now, -1 if there is none. The name is descriptive.
     template <typename T>
@@ -321,7 +332,7 @@ public:
     static bool IsEventFlagSet() {
         return GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0xA1E) != 0;
     }
-    bool IsKeyDisabled() const { return mUnkE0 > 0 || IsEventFlagSet(); }
+    bool IsKeyDisabled() const { return mKeyDisableFrames > 0 || IsEventFlagSet(); }
     int IsKeyPressed() const;
     CharaTask* FindCharaOfType(int type, int id) const;
     PlayerTask* GetLeader() const {
@@ -364,15 +375,15 @@ public:
         if (game == 0) {
             return false;
         }
-        int log = mUnk37C;
-        mUnk37C = 0;
+        int log = mWriteLog;
+        mWriteLog = 0;
         if (type == 1) {
             game->SetGlobalFlag(index, value, 0);
         } else {
             game->SetLocalFlag(index, value);
         }
-        mUnkF0 = 1;
-        mUnk37C = log;
+        mFlagChanged = 1;
+        mWriteLog = log;
         return true;
     }
     const gs::ScriptCommand* GetEnd(gs::EventScript* page) const {
@@ -386,7 +397,7 @@ public:
     // The end (69) of the block that a condition (68) starts. Inlined in 0x803A5FF8 and 0x803AADCC, the name is
     // descriptive.
     const gs::ScriptCommand* FindEnd(const gs::ScriptCommand* command) const {
-        const gs::ScriptCommand* end = GetEnd(mUnk94);
+        const gs::ScriptCommand* end = GetEnd(mCurrentPage);
         int depth = 0;
         command = GetNextCommand(command);
         while (command != end) {
@@ -408,34 +419,34 @@ public:
     void CloseMessage(const gs::ScriptCommand* next);
     bool IsTrue(int id, const gs::ScriptCondition* condition) {
         if (condition->mType < 0) {
-            return mUnk138.find(id) == mUnk138.end();
+            return mStartedPages.find(id) == mStartedPages.end();
         }
-        return fn_8039C7F0(condition->mType, condition->mIndex, condition->mOperator, condition->mValueType,
-                           condition->mValue);
+        return TestFlag(condition->mType, condition->mIndex, condition->mOperator, condition->mValueType,
+                        condition->mValue);
     }
     // Remembers a page that has a condition for that.
     void SetPageStarted(gs::EventScript* page);
 
     // Inlined in 0x803B6324; the name is descriptive.
-    const gs::ScriptCommand* GetCurrentCommand() const { return mUnk8C != 0 ? mCommand : 0; }
+    const gs::ScriptCommand* GetCurrentCommand() const { return mIsRunning != 0 ? mCommand : 0; }
 
     atn::LH_Binary mFiles[3];                          // +0x48, script of the map and additional ones
     int mPageCount;                                    // +0x60, of all files
-    const ScriptFile* mUnk64[3];                       // +0x64, buffers of mFiles
-    const IdAddress* mUnk70[3];                        // +0x70, tables of mFiles
+    const ScriptFile* mFileData[3];                    // +0x64, buffers of mFiles
+    const IdAddress* mFileAddresses[3];                // +0x70, tables of mFiles
     std::map<int, int> mAddresses;                     // +0x7C, number of a page and its position in the file
     GameScene* mScene;                                 // +0x88
-    int mUnk8C;                                        // +0x8C, a page runs
+    int mIsRunning;                                    // +0x8C, a page runs
     const gs::ScriptCommand* mCommand;                 // +0x90, current command
-    gs::EventScript* mUnk94;                           // +0x94, current page
-    CharaTask* mUnk98;                                 // +0x98, the character whose page runs
-    int mUnk9C;                                        // +0x9C, what started the page, index of the names at 0x8074EFC8
-    int mId;                                           // +0xA0, number of the area or the character
-    int mPage;                                         // +0xA4, index of the page
-    int mUnkA8;                                        // +0xA8, a message is shown
-    const gs::ScriptCommand* mUnkAC;                   // +0xAC, command after an answer
-    int mUnkB0;                                        // +0xB0, frame counter
-    int mUnkB4;                                        // +0xB4, frames that the command has waited
+    gs::EventScript* mCurrentPage;                     // +0x94, current page
+    CharaTask* mChara;                                 // +0x98, the character whose page runs
+    int mTriggerType;                                  // +0x9C, what started the page, index of the names at 0x8074EFC8
+    int mId;                                           // +0xA0, "ID:", number of the area or the character
+    int mPage;                                         // +0xA4, "PAGE:", index of the page
+    int mMessageShown;                                 // +0xA8, a message is shown
+    const gs::ScriptCommand* mAnswerCommand;           // +0xAC, command after an answer
+    int mFrame;                                        // +0xB0, frame counter
+    int mWaitFrames;                                   // +0xB4, frames that the command has waited
     int mUnkB8;                                        // +0xB8
     int mUnkBC;                                        // +0xBC
     int mUnkC0;                                        // +0xC0
@@ -443,15 +454,15 @@ public:
     int mUnkC8;                                        // +0xC8, unknown
     int mUnkCC;                                        // +0xCC, unknown
     int mUnkD0;                                        // +0xD0
-    int mUnkD4;                                        // +0xD4, -1 at first
-    int mUnkD8;                                        // +0xD8, frames
+    int mLookPageId;                                   // +0xD4, -1 at first
+    int mLookFrames;                                   // +0xD8, frames
     int mUnkDC;                                        // +0xDC, the first player is the leader, not the player 1
-    int mUnkE0;                                        // +0xE0, timer
-    CharaTask* mUnkE4;                                 // +0xE4
-    int mUnkE8;                                        // +0xE8, number of the event that runs
+    int mKeyDisableFrames;                             // +0xE0, timer
+    CharaTask* mAttentionChara;                        // +0xE4
+    int mEventId;                                      // +0xE8, number of the event that runs
     int mUnkEC;                                        // +0xEC
-    int mUnkF0;                                        // +0xF0, a flag was changed
-    EventPageInfo* mUnkF4;                             // +0xF4
+    int mFlagChanged;                                  // +0xF0, a flag was changed
+    EventPageInfo* mKeyPageInfo;                       // +0xF4
     int mUnkF8;                                        // +0xF8
     atn::SimpleArray<EventPageInfo> mBoxes;            // +0xFC
     atn::SimpleArray<atn::ColliBox> mColliBoxes;       // +0x104
@@ -461,18 +472,18 @@ public:
     atn::SimpleArray<EventPageInfo> mFriends;          // +0x124
     std::vector<PointMoveInfo> mPointMoves;            // +0x12C
     // Inlined in 0x803B9D78, the name is descriptive.
-    std::map<int, bool>& GetPages() { return mUnk138; }
-    std::map<int, bool> mUnk138;                       // +0x138, numbers of the pages that were run
-    atn::SimpleArray<atn::SimpleVector<int> > mUnk144;  // +0x144, for each box the boxes that belong to it
-    atn::SimpleArray<atn::SimpleVector<int> > mUnk14C;  // +0x14C, the same for the spheres
-    MapPartsState mUnk154[64];                         // +0x154, cleared by the constructor
-    atn::SimpleArray<EventScriptState> mUnk354;        // +0x354
-    atn::SimpleArray<EventScriptState> mUnk35C;        // +0x35C
-    atn::SimpleArray<EventScriptState> mUnk364;        // +0x364, for mNpcs
-    atn::SimpleArray<EventScriptState> mUnk36C;        // +0x36C, for mEnemies
-    atn::SimpleArray<EventScriptState> mUnk374;        // +0x374, for mFriends
-    int mUnk37C;                                       // +0x37C, write the log
-    int mUnk380;                                       // +0x380
+    std::map<int, bool>& GetPages() { return mStartedPages; }
+    std::map<int, bool> mStartedPages;                 // +0x138, numbers of the pages that were run
+    atn::SimpleArray<atn::SimpleVector<int> > mLinkedBoxes;    // +0x144, for each box the boxes that belong to it
+    atn::SimpleArray<atn::SimpleVector<int> > mLinkedSpheres;  // +0x14C, the same for the spheres
+    MapPartsState mMapPartsStates[64];                 // +0x154, cleared by the constructor
+    atn::SimpleArray<EventScriptState> mBoxStates;     // +0x354
+    atn::SimpleArray<EventScriptState> mSphereStates;  // +0x35C
+    atn::SimpleArray<EventScriptState> mNpcStates;     // +0x364, for mNpcs
+    atn::SimpleArray<EventScriptState> mEnemyStates;   // +0x36C, for mEnemies
+    atn::SimpleArray<EventScriptState> mFriendStates;  // +0x374, for mFriends
+    int mWriteLog;                                     // +0x37C, write the log
+    int mLastRunning;                                  // +0x380
     std::vector<std::string> mLog;                     // +0x384
 };
 

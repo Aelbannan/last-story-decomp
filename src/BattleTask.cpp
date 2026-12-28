@@ -3039,7 +3039,7 @@ bool BattleTask::fn_801004FC(LockOnPoint& point, const CharaTask* chara, const a
 // 0x8010089C
 bool BattleTask::fn_8010089C(LockOnPoint& point, const CharaTask* chara, const atn::Vector3& rotation, float length,
                              float theta) {
-    atn::static_vector<EnemyTask*, 4>& targets = GameUI::instance_->mUnk85C;
+    atn::static_vector<EnemyTask*, 4>& targets = GameUI::instance_->mSlashTargets;
     float limit;
     float nearest = 2.0f * length;
     int index = -1;
@@ -5417,18 +5417,18 @@ void BattleTask::fn_8010A4A8(CharaTask* chara) {
     atn::EffectManager::instance_->PlayEfp(mUnk3E348[no][0], chara->GetModel(), 0, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, scale,
                                            atn::Color(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1);
     PopupTask::Unk50 param;
-    param.mUnk10 = 5;
-    param.mUnk20 = lbl_8087F1E4->GetText(62);
-    param.mUnk60.Set(0.0f, 3.0f, 0.0f);
-    param.mUnkB0 = chara->GetModel()->GetNodeMatrix("neck");
-    if (param.mUnkB0 == 0) {
-        param.mUnkB0 = &chara->mModel.GetMatrix();
+    param.mType = 5;
+    param.mText = lbl_8087F1E4->GetText(62);
+    param.mPosition.Set(0.0f, 3.0f, 0.0f);
+    param.mNode = chara->GetModel()->GetNodeMatrix("neck");
+    if (param.mNode == 0) {
+        param.mNode = &chara->mModel.GetMatrix();
         float height = chara->mCollisionHeight;
-        param.mUnk60.y += height;
+        param.mPosition.y += height;
     }
-    param.mUnk04 = 40.0f;
-    param.mUnk78 = enemy ? 0xFF6496E6 : 0xFFFF2020;
-    param.mUnk1C = 2;
+    param.mEndFrame = 40.0f;
+    param.mValue = enemy ? 0xFF6496E6 : 0xFFFF2020;
+    param.mSizeType = 2;
     lbl_8087F8A8->fn_8054E100(param);
     if (chara->mType == 0 && GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0x442) >= 7) {
         GameTask::instance_->SetGlobalFlagOnce(180);

@@ -39,43 +39,43 @@ MenuCommonTask* MenuCommonTask::fn_804A29C4(atn::Task* parent) {
 
 MenuCommonTask::MenuCommonTask(atn::Task* parent)
     : atn::Task(parent), mEquipFaceOfs(0.0f, -15.0f), mEquipFaceScl(0.9f, 0.9f), mDescOfs(-7.0f) {
-    mUnk4C = 0;
-    mUnk50 = atn::D2A_Task::SetTask(this, "/data/d2anime/camp_info.d2a", 0);
-    mUnk50->SetTaskPause(1);
-    mUnk54 = 0;
-    mUnk58 = atn::D2A_Task::SetTask(this, "/data/d2anime/camp_info6.d2a", 0);
-    mUnk58->SetTaskPause(1);
-    mUnk5C = 0;
-    mUnk60 = atn::D2A_Task::SetTask(this, "/data/d2anime/camp_info.d2a", 0);
-    mUnk60->SetTaskPause(1);
-    mUnk64 = 0;
-    mUnk6C = atn::D2A_Task::SetTask(this, "/data/d2anime/camp_info2.d2a", 1);
-    mUnk6C->SetTaskPause(1);
-    mUnk70 = atn::D2A_Task::SetTask(this, "/data/d2anime/camp_cursor.d2a", 1);
-    mUnk70->SetTaskPause(1);
-    mUnk68 = 0;
-    mUnk74 = -1;
+    mIsInfoOpen = 0;
+    mCampInfo = atn::D2A_Task::SetTask(this, "/data/d2anime/camp_info.d2a", 0);
+    mCampInfo->SetTaskPause(1);
+    mIsInfo6Open = 0;
+    mCampInfo6 = atn::D2A_Task::SetTask(this, "/data/d2anime/camp_info6.d2a", 0);
+    mCampInfo6->SetTaskPause(1);
+    mIsFrameInfoShown = 0;
+    mFrameInfo = atn::D2A_Task::SetTask(this, "/data/d2anime/camp_info.d2a", 0);
+    mFrameInfo->SetTaskPause(1);
+    mIsQuestionOpen = 0;
+    mCampInfo2 = atn::D2A_Task::SetTask(this, "/data/d2anime/camp_info2.d2a", 1);
+    mCampInfo2->SetTaskPause(1);
+    mQuestionCursorLayout = atn::D2A_Task::SetTask(this, "/data/d2anime/camp_cursor.d2a", 1);
+    mQuestionCursorLayout->SetTaskPause(1);
+    mQuestionCursor = 0;
+    mCursor3DIndex = -1;
     for (int i = 0; i < CURSOR_MAX; i++) {
-        mUnk78[i] = atn::D3AnimeInstance::SetTask(this, "/data/d2anime/camp_cursor.d2a", 1);
-        mUnk78[i]->SetTaskPause(1);
+        mCursors3D[i] = atn::D3AnimeInstance::SetTask(this, "/data/d2anime/camp_cursor.d2a", 1);
+        mCursors3D[i]->SetTaskPause(1);
     }
     for (int i = 0; i < CURSOR_MAX; i++) {
-        mUnk8C[i] = atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/camp_cursor.d2a");
-        mUnk8C[i]->SetTaskPause(1);
+        mCursors[i] = atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/camp_cursor.d2a");
+        mCursors[i]->SetTaskPause(1);
     }
-    mUnk88 = -1;
-    mUnk1C0 = -1;
-    mUnk1C4 = 0;
-    mUnk1C8 = atn::D2A_Task::SetTask(this, "/data/d2anime/camp_info_bar.d2a", 1);
-    mUnk1C8->SetTaskPause(1);
-    mUnk9C.clear();
-    mUnk1CC = 0;
+    mCursorIndex = -1;
+    mHelpId = -1;
+    mKeepHelpOpen = 0;
+    mCampInfoBar = atn::D2A_Task::SetTask(this, "/data/d2anime/camp_info_bar.d2a", 1);
+    mCampInfoBar->SetTaskPause(1);
+    mTargets.clear();
+    mButtonHintNum = 0;
     for (int i = 0; i < BUTTON_MAX; i++) {
-        mUnk1D0[i] = 0;
-        mUnk1D8[i] = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_abtn_reaction_opcl.d2a", 0);
-        mUnk1D8[i]->SetTaskPause(1);
-        mUnk1E0[i] = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_abtn_reaction_loop.d2a", 0);
-        mUnk1E0[i]->SetTaskPause(1);
+        mIsButtonPressed[i] = 0;
+        mReactionOpcl[i] = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_abtn_reaction_opcl.d2a", 0);
+        mReactionOpcl[i]->SetTaskPause(1);
+        mReactionLoop[i] = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_abtn_reaction_loop.d2a", 0);
+        mReactionLoop[i]->SetTaskPause(1);
     }
 }
 
@@ -87,28 +87,28 @@ MenuCommonTask::~MenuCommonTask() {
 
 bool MenuCommonTask::Query() {
     if (IsChildTaskAllQueried()) {
-        StartLayoutAnime(mUnk50, 1, 0.0f, 0, -3.0f);
-        StartLayoutAnime(mUnk58, 1, 0.0f, 0, -3.0f);
-        StartLayoutAnime(mUnk60, 1, 0.0f, 0, -3.0f);
-        StartLayoutAnime(mUnk6C, 0, 0.0f, 0, 0.0f);
-        StartLayoutAnime(mUnk70, 0, 0.0f, 1, 1.0f);
+        StartLayoutAnime(mCampInfo, 1, 0.0f, 0, -3.0f);
+        StartLayoutAnime(mCampInfo6, 1, 0.0f, 0, -3.0f);
+        StartLayoutAnime(mFrameInfo, 1, 0.0f, 0, -3.0f);
+        StartLayoutAnime(mCampInfo2, 0, 0.0f, 0, 0.0f);
+        StartLayoutAnime(mQuestionCursorLayout, 0, 0.0f, 1, 1.0f);
         for (int i = 0; i < CURSOR_MAX; i++) {
-            StartLayoutAnime(mUnk78[i], 0, 0.0f, 1, 1.0f);
+            StartLayoutAnime(mCursors3D[i], 0, 0.0f, 1, 1.0f);
         }
         for (int i = 0; i < CURSOR_MAX; i++) {
-            mUnk8C[i]->SetTaskPause(0);
-            mUnk8C[i]->FreezeTask();
+            mCursors[i]->SetTaskPause(0);
+            mCursors[i]->FreezeTask();
         }
-        StartLayoutAnime(mUnk1C8, 1, 0.0f, 0, -1.0f);
+        StartLayoutAnime(mCampInfoBar, 1, 0.0f, 0, -1.0f);
         for (int i = 0; i < BUTTON_MAX; i++) {
-            StartLayoutAnime(mUnk1D8[i], 1, 0.0f, 0, 1.0f);
-            StartLayoutAnime(mUnk1E0[i], 0, 0.0f, 1, 1.0f);
-            mUnk1D8[i]->FreezeTask();
-            mUnk1E0[i]->FreezeTask();
-            mUnk1D0[i] = 0;
+            StartLayoutAnime(mReactionOpcl[i], 1, 0.0f, 0, 1.0f);
+            StartLayoutAnime(mReactionLoop[i], 0, 0.0f, 1, 1.0f);
+            mReactionOpcl[i]->FreezeTask();
+            mReactionLoop[i]->FreezeTask();
+            mIsButtonPressed[i] = 0;
         }
 
-        atn::MindowsFolder* folder = mUnk1E8.CreateFolder("MenuCommon");
+        atn::MindowsFolder* folder = mMindowsFolder.CreateFolder("MenuCommon");
         folder->AddVector2("EquipFace Ofs", &mEquipFaceOfs, -1000.0f, 1000.0f, 1.0f, 0, 0);
         folder->AddVector2("EquipFace Scl", &mEquipFaceScl, -1000.0f, 1000.0f, 1.0f, 0, 0);
         folder->AddFloat("4:3 Desc Ofs", &mDescOfs, -1000.0f, 1000.0f, 1.0f, 0, 0);
@@ -118,102 +118,102 @@ bool MenuCommonTask::Query() {
 }
 
 void MenuCommonTask::fn_804A2F98() {
-    mUnk4C = 0;
-    mUnk54 = 0;
-    mUnk64 = 0;
-    mUnk68 = 0;
+    mIsInfoOpen = 0;
+    mIsInfo6Open = 0;
+    mIsQuestionOpen = 0;
+    mQuestionCursor = 0;
     MeltTask();
 }
 
 void MenuCommonTask::fn_804A2FBC() {
     for (int i = 0; i < CURSOR_MAX; i++) {
-        mUnk78[i]->SetVisible(0);
+        mCursors3D[i]->SetVisible(0);
     }
-    mUnk74 = -1;
+    mCursor3DIndex = -1;
     for (int i = 0; i < CURSOR_MAX; i++) {
-        mUnk8C[i]->FreezeTask();
+        mCursors[i]->FreezeTask();
     }
-    mUnk88 = -1;
-    mUnk4C = 0;
-    mUnk54 = 0;
-    mUnk50->SetTimer(0.0f);
-    mUnk50->SetTimerStep(-6.0f);
-    mUnk58->SetTimer(0.0f);
-    mUnk58->SetTimerStep(-6.0f);
-    mUnk5C = 0;
-    mUnk60->SetTimer(0.0f);
-    mUnk60->SetTimerStep(-6.0f);
-    mUnk64 = 0;
-    mUnk68 = 0;
-    mUnk6C->SetTimer(0.0f);
-    mUnk6C->SetTimerStep(-1.0f);
-    mUnk1C0 = -1;
-    mUnk1C4 = 0;
-    mUnk1C8->SetTimer(0.0f);
-    mUnk1C8->SetTimerStep(-1.0f);
+    mCursorIndex = -1;
+    mIsInfoOpen = 0;
+    mIsInfo6Open = 0;
+    mCampInfo->SetTimer(0.0f);
+    mCampInfo->SetTimerStep(-6.0f);
+    mCampInfo6->SetTimer(0.0f);
+    mCampInfo6->SetTimerStep(-6.0f);
+    mIsFrameInfoShown = 0;
+    mFrameInfo->SetTimer(0.0f);
+    mFrameInfo->SetTimerStep(-6.0f);
+    mIsQuestionOpen = 0;
+    mQuestionCursor = 0;
+    mCampInfo2->SetTimer(0.0f);
+    mCampInfo2->SetTimerStep(-1.0f);
+    mHelpId = -1;
+    mKeepHelpOpen = 0;
+    mCampInfoBar->SetTimer(0.0f);
+    mCampInfoBar->SetTimerStep(-1.0f);
     for (int i = 0; i < BUTTON_MAX; i++) {
-        mUnk1D8[i]->SetTimer(0.0f);
-        mUnk1D8[i]->FreezeTask();
-        mUnk1E0[i]->SetTimer(0.0f);
-        mUnk1E0[i]->FreezeTask();
-        mUnk1D0[i] = 0;
+        mReactionOpcl[i]->SetTimer(0.0f);
+        mReactionOpcl[i]->FreezeTask();
+        mReactionLoop[i]->SetTimer(0.0f);
+        mReactionLoop[i]->FreezeTask();
+        mIsButtonPressed[i] = 0;
     }
     FreezeTask();
 }
 
 void MenuCommonTask::fn_804A313C() {
-    mUnk4C = 0;
-    mUnk54 = 0;
-    mUnk50->SetTimer(0.0f);
-    mUnk50->SetTimerStep(-6.0f);
-    mUnk58->SetTimer(0.0f);
-    mUnk58->SetTimerStep(-6.0f);
-    mUnk5C = 0;
-    mUnk60->SetTimer(0.0f);
-    mUnk60->SetTimerStep(-6.0f);
-    mUnk64 = 0;
-    mUnk68 = 0;
-    mUnk6C->SetTimer(0.0f);
-    mUnk6C->SetTimerStep(-1.0f);
-    mUnk1C0 = -1;
-    mUnk1C4 = 0;
-    mUnk1C8->SetTimer(0.0f);
-    mUnk1C8->SetTimerStep(-1.0f);
+    mIsInfoOpen = 0;
+    mIsInfo6Open = 0;
+    mCampInfo->SetTimer(0.0f);
+    mCampInfo->SetTimerStep(-6.0f);
+    mCampInfo6->SetTimer(0.0f);
+    mCampInfo6->SetTimerStep(-6.0f);
+    mIsFrameInfoShown = 0;
+    mFrameInfo->SetTimer(0.0f);
+    mFrameInfo->SetTimerStep(-6.0f);
+    mIsQuestionOpen = 0;
+    mQuestionCursor = 0;
+    mCampInfo2->SetTimer(0.0f);
+    mCampInfo2->SetTimerStep(-1.0f);
+    mHelpId = -1;
+    mKeepHelpOpen = 0;
+    mCampInfoBar->SetTimer(0.0f);
+    mCampInfoBar->SetTimerStep(-1.0f);
     for (int i = 0; i < BUTTON_MAX; i++) {
-        mUnk1D8[i]->SetTimer(0.0f);
-        mUnk1D8[i]->FreezeTask();
-        mUnk1E0[i]->SetTimer(0.0f);
-        mUnk1E0[i]->FreezeTask();
-        mUnk1D0[i] = 0;
+        mReactionOpcl[i]->SetTimer(0.0f);
+        mReactionOpcl[i]->FreezeTask();
+        mReactionLoop[i]->SetTimer(0.0f);
+        mReactionLoop[i]->FreezeTask();
+        mIsButtonPressed[i] = 0;
     }
 }
 
 void MenuCommonTask::LoopExecute() {
-    mUnk9C.clear();
-    mUnk48 = 0;
+    mTargets.clear();
+    mIsDecided = 0;
     const atn::Pad* pad = atn::Pad::instance_;
-    if (mUnk4C != 0) {
-        if (mUnk50->IsFinished()) {
+    if (mIsInfoOpen != 0) {
+        if (mCampInfo->IsFinished()) {
             if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4) || pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-                mUnk48 = 1;
+                mIsDecided = 1;
             }
         }
-    } else if (mUnk54 != 0) {
-        if (mUnk58->IsFinished()) {
+    } else if (mIsInfo6Open != 0) {
+        if (mCampInfo6->IsFinished()) {
             if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4) || pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-                mUnk48 = 1;
+                mIsDecided = 1;
             }
         }
-    } else if (mUnk64 != 0) {
-        if (mUnk6C->IsFinished()) {
+    } else if (mIsQuestionOpen != 0) {
+        if (mCampInfo2->IsFinished()) {
             if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-                mUnk48 = 1;
+                mIsDecided = 1;
             } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-                mUnk68 = 1;
-                mUnk48 = 1;
+                mQuestionCursor = 1;
+                mIsDecided = 1;
             } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_26) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_0) ||
                        pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_25) || pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_1)) {
-                mUnk68 = !mUnk68;
+                mQuestionCursor = !mQuestionCursor;
                 PlaySystemSe(3);
             }
         }
@@ -223,103 +223,103 @@ void MenuCommonTask::LoopExecute() {
 void MenuCommonTask::Draw() {
     char name[64];
 
-    if (mUnk48 != 0) {
-        mUnk64 = 0;
-        mUnk4C = 0;
-        mUnk54 = 0;
+    if (mIsDecided != 0) {
+        mIsQuestionOpen = 0;
+        mIsInfoOpen = 0;
+        mIsInfo6Open = 0;
     }
-    if (mUnk4C != 0) {
-        mUnk50->SetTimerStep(3.0f);
+    if (mIsInfoOpen != 0) {
+        mCampInfo->SetTimerStep(3.0f);
     } else {
-        mUnk50->SetTimerStep(-3.0f);
+        mCampInfo->SetTimerStep(-3.0f);
     }
-    if (mUnk54 != 0) {
-        mUnk58->SetTimerStep(3.0f);
+    if (mIsInfo6Open != 0) {
+        mCampInfo6->SetTimerStep(3.0f);
     } else {
-        mUnk58->SetTimerStep(-3.0f);
+        mCampInfo6->SetTimerStep(-3.0f);
     }
-    if (mUnk5C != 0) {
-        mUnk60->SetTimerStep(3.0f);
+    if (mIsFrameInfoShown != 0) {
+        mFrameInfo->SetTimerStep(3.0f);
     } else {
-        mUnk60->SetTimerStep(-3.0f);
+        mFrameInfo->SetTimerStep(-3.0f);
     }
-    mUnk5C = 0;
+    mIsFrameInfoShown = 0;
 
-    mUnk70->FreezeTask();
-    if (mUnk64 != 0) {
-        mUnk6C->SetTimerStep(1.0f);
-        if (mUnk6C->IsFinished() && mUnk70 != 0) {
-            mUnk70->MeltTask();
-            sprintf(name, "cursor_point%d", mUnk68 + 1);
-            atn::D2ARect rect = mUnk6C->GetRect(name);
-            mUnk70->GetVars().SetVariablePos("cursor_pos", rect.mField00, 0);
-            mUnk70->GetVars().SetVariablePos("cursor_pos", rect.mField04, 1);
-            mUnk70->GetVars().SetVariablePos("cursor_pos", rect.mField10, 4);
-            mUnk70->GetVars().SetVariableFloat("wRate", rect.mField08);
-            mUnk70->GetVars().SetVariableFloat("hRate", rect.mField0C);
+    mQuestionCursorLayout->FreezeTask();
+    if (mIsQuestionOpen != 0) {
+        mCampInfo2->SetTimerStep(1.0f);
+        if (mCampInfo2->IsFinished() && mQuestionCursorLayout != 0) {
+            mQuestionCursorLayout->MeltTask();
+            sprintf(name, "cursor_point%d", mQuestionCursor + 1);
+            atn::D2ARect rect = mCampInfo2->GetRect(name);
+            mQuestionCursorLayout->GetVars().SetVariablePos("cursor_pos", rect.mField00, 0);
+            mQuestionCursorLayout->GetVars().SetVariablePos("cursor_pos", rect.mField04, 1);
+            mQuestionCursorLayout->GetVars().SetVariablePos("cursor_pos", rect.mField10, 4);
+            mQuestionCursorLayout->GetVars().SetVariableFloat("wRate", rect.mField08);
+            mQuestionCursorLayout->GetVars().SetVariableFloat("hRate", rect.mField0C);
         }
     } else {
-        mUnk6C->SetTimerStep(-1.0f);
+        mCampInfo2->SetTimerStep(-1.0f);
     }
 
     for (int i = 0; i < CURSOR_MAX; i++) {
-        mUnk78[i]->SetVisible(i <= mUnk74);
+        mCursors3D[i]->SetVisible(i <= mCursor3DIndex);
     }
-    mUnk74 = -1;
+    mCursor3DIndex = -1;
     for (int i = 0; i < CURSOR_MAX; i++) {
-        if (i <= mUnk88) {
-            mUnk8C[i]->MeltTask();
+        if (i <= mCursorIndex) {
+            mCursors[i]->MeltTask();
         } else {
-            mUnk8C[i]->FreezeTask();
+            mCursors[i]->FreezeTask();
         }
     }
-    mUnk88 = -1;
+    mCursorIndex = -1;
 
-    mUnk1C8->SetTimerStep(-1.0f);
-    if (mUnk1C0 >= 0) {
-        mUnk1C8->SetTimerStep(1.0f);
+    mCampInfoBar->SetTimerStep(-1.0f);
+    if (mHelpId >= 0) {
+        mCampInfoBar->SetTimerStep(1.0f);
     }
-    if (mUnk1C4 != 0) {
-        if (mUnk1C8->GetTimer() >= 9.0f) {
-            mUnk1C8->SetTimer(9.0f);
+    if (mKeepHelpOpen != 0) {
+        if (mCampInfoBar->GetTimer() >= 9.0f) {
+            mCampInfoBar->SetTimer(9.0f);
         }
     } else {
-        if (mUnk1C8->GetTimer() >= 10.0f) {
-            mUnk1C8->SetTimer(10.0f);
+        if (mCampInfoBar->GetTimer() >= 10.0f) {
+            mCampInfoBar->SetTimer(10.0f);
         }
     }
-    mUnk1C0 = -1;
-    mUnk1C4 = 0;
+    mHelpId = -1;
+    mKeepHelpOpen = 0;
     if (atn::GraphicsDevice::instance_->GetAspect() < 1.5f) {
-        mUnk1C8->GetVars().SetVariableFloat("ofs", mDescOfs);
+        mCampInfoBar->GetVars().SetVariableFloat("ofs", mDescOfs);
     } else {
-        mUnk1C8->GetVars().SetVariableFloat("ofs", 0.0f);
+        mCampInfoBar->GetVars().SetVariableFloat("ofs", 0.0f);
     }
 
     for (int i = 0; i < BUTTON_MAX; i++) {
-        bool isShown = i < mUnk1CC;
-        mUnk1D8[i]->FreezeTask();
-        mUnk1E0[i]->FreezeTask();
+        bool isShown = i < mButtonHintNum;
+        mReactionOpcl[i]->FreezeTask();
+        mReactionLoop[i]->FreezeTask();
         if (isShown) {
-            if (mUnk1D8[i]->GetTimer() >= 8.0f) {
-                mUnk1D8[i]->SetTimer(8.0f);
-                if (mUnk1D0[i] != 0) {
-                    mUnk1D8[i]->MeltTask();
+            if (mReactionOpcl[i]->GetTimer() >= 8.0f) {
+                mReactionOpcl[i]->SetTimer(8.0f);
+                if (mIsButtonPressed[i] != 0) {
+                    mReactionOpcl[i]->MeltTask();
                 } else {
-                    mUnk1E0[i]->MeltTask();
+                    mReactionLoop[i]->MeltTask();
                 }
             } else {
-                mUnk1D8[i]->MeltTask();
+                mReactionOpcl[i]->MeltTask();
             }
-        } else if (mUnk1D8[i]->IsFinished() || mUnk1D8[i]->GetTimer() <= 0.0f) {
-            mUnk1D8[i]->SetTimer(0.0f);
-            mUnk1E0[i]->SetTimer(0.0f);
+        } else if (mReactionOpcl[i]->IsFinished() || mReactionOpcl[i]->GetTimer() <= 0.0f) {
+            mReactionOpcl[i]->SetTimer(0.0f);
+            mReactionLoop[i]->SetTimer(0.0f);
         } else {
-            mUnk1D8[i]->MeltTask();
+            mReactionOpcl[i]->MeltTask();
         }
-        mUnk1D0[i] = 0;
+        mIsButtonPressed[i] = 0;
     }
-    mUnk1CC = 0;
+    mButtonHintNum = 0;
 }
 
 void StartTextLayout(atn::D2A_Task* task, float timer, int, float step, int loop) {
@@ -364,10 +364,10 @@ void fn_804A3B60(MenuCommonTask::Layout* task, float timer, int, float step, int
 void fn_804A3BD4(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor) {
     atn::D2A_Manager* manager = atn::D2A_Manager::instance_;
     if (manager != 0 && lbl_8087F580 != 0) {
-        if (manager->mUnk1AC != 0) {
-            lbl_8087F580->fn_804A71F0(manager->mUnk1AC, part, color, optColor);
-        } else if (manager->mUnk1A8 != 0) {
-            lbl_8087F580->fn_804A660C(manager->mUnk1A8, part, color, optColor);
+        if (manager->mDrawInstance != 0) {
+            lbl_8087F580->fn_804A71F0(manager->mDrawInstance, part, color, optColor);
+        } else if (manager->mDrawTask != 0) {
+            lbl_8087F580->fn_804A660C(manager->mDrawTask, part, color, optColor);
         }
     }
 }
@@ -380,26 +380,26 @@ void MenuCommonTask::SetHelp(const wchar_t* text, int keepOpen) {
             lines.push_back(L"");
         }
         fn_804A5D34(0, lines[0].c_str(), lines[1].c_str(), lines[2].c_str());
-        mUnk1C4 = keepOpen;
+        mKeepHelpOpen = keepOpen;
     }
 }
 
 float MenuCommonTask::fn_804A4264() {
-    return -10.4f * (10.0f - mUnk1C8->GetTimer());
+    return -10.4f * (10.0f - mCampInfoBar->GetTimer());
 }
 
 float MenuCommonTask::fn_804A4280() {
-    return mUnk1C8->GetTimer() / 10.0f;
+    return mCampInfoBar->GetTimer() / 10.0f;
 }
 
 void MenuCommonTask::OpenMessage(const wchar_t* text) {
-    mUnk50->GetVars().SetVariableString("warning_msg", text);
-    mUnk4C = 1;
+    mCampInfo->GetVars().SetVariableString("warning_msg", text);
+    mIsInfoOpen = 1;
 }
 
 void MenuCommonTask::fn_804A4300(const wchar_t* text) {
-    mUnk58->GetVars().SetVariableString("warning_msg", text);
-    mUnk54 = 1;
+    mCampInfo6->GetVars().SetVariableString("warning_msg", text);
+    mIsInfo6Open = 1;
 }
 
 void MoveListCursor(int* cursor, int num, int, int isLoop, int sound) {
@@ -590,9 +590,9 @@ void fn_804A4CE4(MenuCommonTask::Layout* task, int playerType, int columnNum, in
 
 void MenuCommonTask::fn_804A4EEC(atn::D2A_Task* task, const char* name, const atn::Matrix3x4& matrix, float x, float y,
                                  float width, float height, float z, int isDecided) {
-    mUnk74++;
-    if (0 <= mUnk74 && mUnk74 < CURSOR_MAX) {
-        atn::D3AnimeInstance*& cursor = mUnk78[mUnk74];
+    mCursor3DIndex++;
+    if (0 <= mCursor3DIndex && mCursor3DIndex < CURSOR_MAX) {
+        atn::D3AnimeInstance*& cursor = mCursors3D[mCursor3DIndex];
         if (cursor != 0) {
             cursor->fn_8020303C(matrix);
             cursor->fn_80203260();
@@ -612,9 +612,9 @@ void MenuCommonTask::fn_804A4EEC(atn::D2A_Task* task, const char* name, const at
 
 void MenuCommonTask::fn_804A5160(Layout* task, const char* name, const atn::Matrix3x4& matrix, float x, float y,
                                  float width, float height, float z, int isDecided) {
-    mUnk74++;
-    if (0 <= mUnk74 && mUnk74 < CURSOR_MAX) {
-        atn::D3AnimeInstance*& cursor = mUnk78[mUnk74];
+    mCursor3DIndex++;
+    if (0 <= mCursor3DIndex && mCursor3DIndex < CURSOR_MAX) {
+        atn::D3AnimeInstance*& cursor = mCursors3D[mCursor3DIndex];
         if (cursor != 0) {
             cursor->fn_8020303C(matrix);
             cursor->fn_80203260();
@@ -633,16 +633,16 @@ void MenuCommonTask::fn_804A5160(Layout* task, const char* name, const atn::Matr
 }
 
 void MenuCommonTask::SetCursor(atn::D2A_Task* task, const char* name, const atn::D2ARect* rect, int isDecided) {
-    if (mUnk88 + 1 < CURSOR_MAX) {
-        mUnk88++;
-        if (mUnk8C[mUnk88] != 0) {
-            mUnk8C[mUnk88]->SetVariablePos("cursor_pos", rect->mField00, 0);
-            mUnk8C[mUnk88]->SetVariablePos("cursor_pos", rect->mField04, 1);
-            mUnk8C[mUnk88]->SetVariablePos("cursor_pos", rect->mField10, 4);
-            mUnk8C[mUnk88]->SetVariableFloat("wRate", rect->mField08);
-            mUnk8C[mUnk88]->SetVariableFloat("hRate", rect->mField0C);
+    if (mCursorIndex + 1 < CURSOR_MAX) {
+        mCursorIndex++;
+        if (mCursors[mCursorIndex] != 0) {
+            mCursors[mCursorIndex]->SetVariablePos("cursor_pos", rect->mField00, 0);
+            mCursors[mCursorIndex]->SetVariablePos("cursor_pos", rect->mField04, 1);
+            mCursors[mCursorIndex]->SetVariablePos("cursor_pos", rect->mField10, 4);
+            mCursors[mCursorIndex]->SetVariableFloat("wRate", rect->mField08);
+            mCursors[mCursorIndex]->SetVariableFloat("hRate", rect->mField0C);
             if (isDecided) {
-                mUnk8C[mUnk88]->SetTimer(mUnk8C[mUnk88]->GetLastFrame() - 2.0f);
+                mCursors[mCursorIndex]->SetTimer(mCursors[mCursorIndex]->GetLastFrame() - 2.0f);
             }
         }
     }
@@ -650,16 +650,16 @@ void MenuCommonTask::SetCursor(atn::D2A_Task* task, const char* name, const atn:
 }
 
 void MenuCommonTask::fn_804A55FC(Layout* task, const char* name, const atn::D2ARect* rect, int isDecided) {
-    if (mUnk88 + 1 < CURSOR_MAX) {
-        mUnk88++;
-        if (mUnk8C[mUnk88] != 0) {
-            mUnk8C[mUnk88]->SetVariablePos("cursor_pos", rect->mField00, 0);
-            mUnk8C[mUnk88]->SetVariablePos("cursor_pos", rect->mField04, 1);
-            mUnk8C[mUnk88]->SetVariablePos("cursor_pos", rect->mField10, 4);
-            mUnk8C[mUnk88]->SetVariableFloat("wRate", rect->mField08);
-            mUnk8C[mUnk88]->SetVariableFloat("hRate", rect->mField0C);
+    if (mCursorIndex + 1 < CURSOR_MAX) {
+        mCursorIndex++;
+        if (mCursors[mCursorIndex] != 0) {
+            mCursors[mCursorIndex]->SetVariablePos("cursor_pos", rect->mField00, 0);
+            mCursors[mCursorIndex]->SetVariablePos("cursor_pos", rect->mField04, 1);
+            mCursors[mCursorIndex]->SetVariablePos("cursor_pos", rect->mField10, 4);
+            mCursors[mCursorIndex]->SetVariableFloat("wRate", rect->mField08);
+            mCursors[mCursorIndex]->SetVariableFloat("hRate", rect->mField0C);
             if (isDecided) {
-                mUnk8C[mUnk88]->SetTimer(mUnk8C[mUnk88]->GetLastFrame() - 2.0f);
+                mCursors[mCursorIndex]->SetTimer(mCursors[mCursorIndex]->GetLastFrame() - 2.0f);
             }
         }
     }
@@ -692,7 +692,7 @@ void MenuCommonTask::fn_804A5824(atn::D2A_Task* task, const char* name, int isDe
 }
 
 void MenuCommonTask::fn_804A5B9C(atn::D2A_Task* task, const char* name) {
-    if (task == 0 || mUnk9C.full()) {
+    if (task == 0 || mTargets.full()) {
         return;
     }
     Target target;
@@ -700,19 +700,19 @@ void MenuCommonTask::fn_804A5B9C(atn::D2A_Task* task, const char* name) {
     if (name != 0) {
         strcpy(target.mName, name);
     }
-    mUnk9C.push_back(target);
+    mTargets.push_back(target);
 }
 
 void MenuCommonTask::fn_804A5CD8(float offset) {
-    mUnk1C8->GetVars().SetVariablePos("pos0015", offset, 4);
+    mCampInfoBar->GetVars().SetVariablePos("pos0015", offset, 4);
 }
 
 void MenuCommonTask::fn_804A5D34(int id, const wchar_t* line0, const wchar_t* line1, const wchar_t* line2) {
-    mUnk1C0 = id;
-    mUnk1C8->GetVars().SetVariableString("desc0", line0 != 0 ? line0 : L"");
-    mUnk1C8->GetVars().SetVariableString("desc1", line1 != 0 ? line1 : L"");
-    mUnk1C8->GetVars().SetVariableString("desc2", line2 != 0 ? line2 : L"");
-    mUnk1C8->GetVars().SetVariableString("desc3", L"");
+    mHelpId = id;
+    mCampInfoBar->GetVars().SetVariableString("desc0", line0 != 0 ? line0 : L"");
+    mCampInfoBar->GetVars().SetVariableString("desc1", line1 != 0 ? line1 : L"");
+    mCampInfoBar->GetVars().SetVariableString("desc2", line2 != 0 ? line2 : L"");
+    mCampInfoBar->GetVars().SetVariableString("desc3", L"");
 }
 
 // Button hint, sizeof 0x28. The names are descriptive.
@@ -752,84 +752,84 @@ void MenuCommonTask::AddButtonHint(int no, atn::Vector3 offset, int isPressed) {
     if (no < 0 || 17 <= no) {
         return;
     }
-    if (mUnk1CC < BUTTON_MAX) {
+    if (mButtonHintNum < BUTTON_MAX) {
         int isWide = atn::GraphicsDevice::instance_->mIsWide;
         const ButtonHint& hint = sButtonHints[no];
         float x = isWide != 0 ? hint.mWideX : hint.mX;
         float y = isWide != 0 ? hint.mWideY : hint.mY;
-        mUnk1D0[mUnk1CC] = isPressed;
+        mIsButtonPressed[mButtonHintNum] = isPressed;
 
-        mUnk1D8[mUnk1CC]->GetVars().SetVariablePos("basePos", x + offset.x, 0);
-        mUnk1D8[mUnk1CC]->GetVars().SetVariablePos("basePos", y + offset.y, 1);
-        mUnk1D8[mUnk1CC]->GetVars().SetVariablePos("basePos", hint.mZ, 4);
-        mUnk1D8[mUnk1CC]->GetVars().SetVariableFloat("crossOn", hint.mIsCross);
-        mUnk1D8[mUnk1CC]->SetVariableUv("btnUv", Config::instance_->mUnk48C.GetButtonUv(hint.mKey));
-        mUnk1D8[mUnk1CC]->SetVariableUv("btnUvMask", Config::instance_->mUnk48C.GetButtonUv(hint.mKey));
-        mUnk1D8[mUnk1CC]->GetVars().SetVariableString("buttonStr", hint.mButton);
-        mUnk1D8[mUnk1CC]->GetVars().SetVariableString("action_name", GetMenuText(0, hint.mText));
+        mReactionOpcl[mButtonHintNum]->GetVars().SetVariablePos("basePos", x + offset.x, 0);
+        mReactionOpcl[mButtonHintNum]->GetVars().SetVariablePos("basePos", y + offset.y, 1);
+        mReactionOpcl[mButtonHintNum]->GetVars().SetVariablePos("basePos", hint.mZ, 4);
+        mReactionOpcl[mButtonHintNum]->GetVars().SetVariableFloat("crossOn", hint.mIsCross);
+        mReactionOpcl[mButtonHintNum]->SetVariableUv("btnUv", Config::instance_->mUnk48C.GetButtonUv(hint.mKey));
+        mReactionOpcl[mButtonHintNum]->SetVariableUv("btnUvMask", Config::instance_->mUnk48C.GetButtonUv(hint.mKey));
+        mReactionOpcl[mButtonHintNum]->GetVars().SetVariableString("buttonStr", hint.mButton);
+        mReactionOpcl[mButtonHintNum]->GetVars().SetVariableString("action_name", GetMenuText(0, hint.mText));
 
-        mUnk1E0[mUnk1CC]->GetVars().SetVariablePos("basePos", x + offset.x, 0);
-        mUnk1E0[mUnk1CC]->GetVars().SetVariablePos("basePos", y + offset.y, 1);
-        mUnk1E0[mUnk1CC]->GetVars().SetVariablePos("basePos", hint.mZ, 4);
-        mUnk1E0[mUnk1CC]->GetVars().SetVariableFloat("crossOn", hint.mIsCross);
-        mUnk1E0[mUnk1CC]->SetVariableUv("btnUv", Config::instance_->mUnk48C.GetButtonUv(hint.mKey));
-        mUnk1E0[mUnk1CC]->SetVariableUv("btnUvMask", Config::instance_->mUnk48C.GetButtonUv(hint.mKey));
-        mUnk1E0[mUnk1CC]->GetVars().SetVariableString("buttonStr", hint.mButton);
-        mUnk1E0[mUnk1CC]->GetVars().SetVariableString("action_name", GetMenuText(0, hint.mText));
+        mReactionLoop[mButtonHintNum]->GetVars().SetVariablePos("basePos", x + offset.x, 0);
+        mReactionLoop[mButtonHintNum]->GetVars().SetVariablePos("basePos", y + offset.y, 1);
+        mReactionLoop[mButtonHintNum]->GetVars().SetVariablePos("basePos", hint.mZ, 4);
+        mReactionLoop[mButtonHintNum]->GetVars().SetVariableFloat("crossOn", hint.mIsCross);
+        mReactionLoop[mButtonHintNum]->SetVariableUv("btnUv", Config::instance_->mUnk48C.GetButtonUv(hint.mKey));
+        mReactionLoop[mButtonHintNum]->SetVariableUv("btnUvMask", Config::instance_->mUnk48C.GetButtonUv(hint.mKey));
+        mReactionLoop[mButtonHintNum]->GetVars().SetVariableString("buttonStr", hint.mButton);
+        mReactionLoop[mButtonHintNum]->GetVars().SetVariableString("action_name", GetMenuText(0, hint.mText));
 
         if (no == 6 || no == 7) {
-            mUnk1D8[mUnk1CC]->SetField108(19);
-            mUnk1E0[mUnk1CC]->SetField108(19);
+            mReactionOpcl[mButtonHintNum]->SetField108(19);
+            mReactionLoop[mButtonHintNum]->SetField108(19);
         } else {
-            mUnk1D8[mUnk1CC]->SetField108(18);
-            mUnk1E0[mUnk1CC]->SetField108(18);
+            mReactionOpcl[mButtonHintNum]->SetField108(18);
+            mReactionLoop[mButtonHintNum]->SetField108(18);
         }
-        mUnk1CC++;
+        mButtonHintNum++;
     }
 }
 
 void MenuCommonTask::fn_804A62C8(int no, int isYes) {
-    if (mUnk6C != 0) {
+    if (mCampInfo2 != 0) {
         switch (no) {
         case 0:
-            mUnk6C->GetVars().SetVariableString("check_msg", GetMenuText(1, 260));
+            mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, 260));
             break;
         case 1:
-            mUnk6C->GetVars().SetVariableString("check_msg", GetMenuText(1, 264));
+            mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, 264));
             break;
         case 2:
-            mUnk6C->GetVars().SetVariableString("check_msg", GetMenuText(1, 265));
+            mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, 265));
             break;
         case 3:
-            mUnk6C->GetVars().SetVariableString("check_msg", GetMenuText(1, 266));
+            mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, 266));
             break;
         case 4:
-            mUnk6C->GetVars().SetVariableString("check_msg", GetMenuText(1, 267));
+            mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, 267));
             break;
         case 7:
-            mUnk6C->GetVars().SetVariableString("check_msg", GetMenuText(1, 268));
+            mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, 268));
             break;
         case 8:
-            mUnk6C->GetVars().SetVariableString("check_msg", GetMenuText(1, 270));
+            mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, 270));
             break;
         case 9:
-            mUnk6C->GetVars().SetVariableString("check_msg", GetMenuText(1, 271));
+            mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, 271));
             break;
         case 10:
-            mUnk6C->GetVars().SetVariableString("check_msg", GetMenuText(1, 272));
+            mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, 272));
             break;
         default:
-            mUnk6C->GetVars().SetVariableString("check_msg", lbl_8087F1E4->GetText(438));
+            mCampInfo2->GetVars().SetVariableString("check_msg", lbl_8087F1E4->GetText(438));
             break;
         }
-        mUnk64 = 1;
-        mUnk68 = isYes ? 0 : 1;
+        mIsQuestionOpen = 1;
+        mQuestionCursor = isYes ? 0 : 1;
     }
 }
 
 void MenuCommonTask::fn_804A65A0(const wchar_t* text) {
-    mUnk60->GetVars().SetVariableString("warning_msg", text);
-    mUnk5C = 1;
+    mFrameInfo->GetVars().SetVariableString("warning_msg", text);
+    mIsFrameInfoShown = 1;
 }
 
 // Gives a text in one of the four usual colors the color of a selected text.
@@ -856,8 +856,8 @@ void MenuCommonTask::fn_804A660C(atn::Task* task, atn::D2A_Common* part, atn::Co
         return;
     }
     bool isMarked = false;
-    for (unsigned int i = 0; i < mUnk9C.size(); i++) {
-        const Target& target = mUnk9C[i];
+    for (unsigned int i = 0; i < mTargets.size(); i++) {
+        const Target& target = mTargets[i];
         if (target.mTask == task) {
             if (target.mName[0] == '\0') {
                 if ((part->mField10 & 2) == 2) {
@@ -878,8 +878,8 @@ void MenuCommonTask::fn_804A71F0(atn::Task* task, atn::D2A_Common* part, atn::Co
         return;
     }
     bool isMarked = false;
-    for (unsigned int i = 0; i < mUnk9C.size(); i++) {
-        const Target& target = mUnk9C[i];
+    for (unsigned int i = 0; i < mTargets.size(); i++) {
+        const Target& target = mTargets[i];
         if (target.mInstance == task) {
             if (target.mName[0] == '\0') {
                 if ((part->mField10 & 2) == 2) {

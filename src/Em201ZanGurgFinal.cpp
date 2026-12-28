@@ -1655,8 +1655,8 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
         if ((mSword->GetModelBase()->GetMatrix().GetTranslation() - player->mPosition).GetLengthXZ() < 20.0f && player->fn_8016DDB0(0)) {
             if (GameUI::instance_ != 0) {
                 GameUI::Unk764 help(6, 14);
-                help.mUnk18 = 1;
-                GameUI::instance_->mUnk764 = help;
+                help.mReactionIndex = 1;
+                GameUI::instance_->mButtonRHelp = help;
             }
             if (Config::instance_->mUnk48C.Press(2)) {
                 if (GameTask::Order()->GetLocalFlag(241) == 0) {

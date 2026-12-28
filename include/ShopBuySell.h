@@ -11,6 +11,7 @@ class D2A_TaskInstance;
 
 // sizeof 0x25C98. Creator 0x80584FE8, constructor 0x80585084, destructor 0x8058530C, vtable 0x80796864.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+// The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
 class ShopBuySell : public ShopBase {
 public:
     typedef atn::D2A_TaskInstance Layout;
@@ -37,16 +38,16 @@ private:
     void fn_80586624(int itemId);                        // 0x80586624: draws party status comparison
     void fn_805866F8(int itemId, int playerType, int row);  // 0x805866F8: draws one member's status comparison
 
-    atn::D2A_Task* mUnk25B68;                      // +0x25B68, /data/d2anime/shop_sell_top_base.d2a, /data/d2anime/shop_material_top_base.d2a
-    atn::D2A_Task* mUnk25B6C;                      // +0x25B6C, /data/d2anime/shop_material_status_base.d2a
-    atn::D2A_Task* mUnk25B70[MEMBER_MAX];          // +0x25B70, /data/d2anime/shop_material_status_list.d2a
-    Layout* mUnk25B8C[MEMBER_MAX][PARAM_MAX];      // +0x25B8C, data/d2anime/shop_status_up_loop.d2a
-    Layout* mUnk25BE0[MEMBER_MAX][PARAM_MAX];      // +0x25BE0, data/d2anime/shop_status_down_loop.d2a
-    Layout* mUnk25C34[MEMBER_MAX][PARAM_MAX];      // +0x25C34, data/d2anime/shop_status_even_loop.d2a
-    int mUnk25C88;                                 // +0x25C88, 0x805850BC
-    int mUnk25C8C;                                 // +0x25C8C, 0x805850C0, cursor in top menu
-    int mUnk25C90;                                 // +0x25C90, 0x805850C4, cursor in buy list
-    int mUnk25C94;                                 // +0x25C94, 0x805850C8, first visible line in buy list
+    atn::D2A_Task* mTopBase;                       // +0x25B68, /data/d2anime/shop_sell_top_base.d2a, /data/d2anime/shop_material_top_base.d2a
+    atn::D2A_Task* mStatusBase;                    // +0x25B6C, /data/d2anime/shop_material_status_base.d2a
+    atn::D2A_Task* mStatusList[MEMBER_MAX];        // +0x25B70, /data/d2anime/shop_material_status_list.d2a
+    Layout* mStatusUp[MEMBER_MAX][PARAM_MAX];      // +0x25B8C, data/d2anime/shop_status_up_loop.d2a
+    Layout* mStatusDown[MEMBER_MAX][PARAM_MAX];    // +0x25BE0, data/d2anime/shop_status_down_loop.d2a
+    Layout* mStatusEven[MEMBER_MAX][PARAM_MAX];    // +0x25C34, data/d2anime/shop_status_even_loop.d2a
+    int mIsLoaded;                                 // +0x25C88, 0x805850BC: 1 when everything is loaded
+    int mMenuCursor;                               // +0x25C8C, 0x805850C0, cursor in top menu
+    int mListCursor;                               // +0x25C90, 0x805850C4, cursor in buy list
+    int mListTop;                                  // +0x25C94, 0x805850C8, first visible line in buy list
 };
 
 extern ShopBuySell* lbl_8087F9C8;  // the instance, the original name is unknown

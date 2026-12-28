@@ -77,40 +77,40 @@ private:
     void ChangeProtector(int playerType, const EquipParam* armor, int number);
     void ChangeWeapon(int playerType, int slot, const ArmsParam* weapon);
 
-    int mUnk25B68;                      // +0x25B68, kind of shop, 0 to 3
-    atn::D2A_Task* mUnk25B6C;           // +0x25B6C, shop_upgrade_top_base.d2a or one of two others
-    atn::D2A_Task* mUnk25B70;           // +0x25B70, shop_upgrade_content.d2a
-    atn::D2A_Task* mUnk25B74;           // +0x25B74, shop_material_noitem.d2a
-    atn::D2A_Task* mUnk25B78;           // +0x25B78, shop_material_list_base.d2a
-    Layout* mUnk25B7C[ROW_MAX];         // +0x25B7C, shop_color_list.d2a
-    Layout* mUnk25BA4;                  // +0x25BA4, shop_color_list.d2a, the item after the upgrade
-    Layout* mUnk25BA8[SKILL_MAX];       // +0x25BA8, shop_upgrade_skill_list.d2a
-    Layout* mUnk25BB0[SKILL_MAX];       // +0x25BB0, shop_upgrade_skill_blue.d2a
-    Layout* mUnk25BB8;                  // +0x25BB8, shop_color_list_noitem.d2a
-    Layout* mUnk25BBC[MATERIAL_MAX];    // +0x25BBC, shop_color_list.d2a
-    Layout* mUnk25BC8[PARAM_MAX];       // +0x25BC8, weapon_status_up_loop.d2a
-    Layout* mUnk25BD4[PARAM_MAX];       // +0x25BD4, weapon_status_down_loop.d2a
-    atn::D2A_Task* mUnk25BE0[2];        // +0x25BE0, shown after an upgrade: none and ui_upgrade00.d2a
-    atn::D2A_Task* mUnk25BE8;           // +0x25BE8, camp_cursor_upgrade.d2a
-    atn::D2A_Task* mUnk25BEC;           // +0x25BEC, camp_sort.d2a
-    db::Item mUnk25BF0;                 // +0x25BF0, item made by an upgrade that has no record
-    ArmsParam mUnk25D28;                // +0x25D28
-    EquipParam mUnk25E58;               // +0x25E58
+    int mKind;                          // +0x25B68, kind of shop, 0 to 3
+    atn::D2A_Task* mTopBase;            // +0x25B6C, shop_upgrade_top_base.d2a or one of two others
+    atn::D2A_Task* mUpgradeContent;     // +0x25B70, shop_upgrade_content.d2a
+    atn::D2A_Task* mUpgradeNoitem;      // +0x25B74, shop_material_noitem.d2a
+    atn::D2A_Task* mUpgradeListBase;    // +0x25B78, shop_material_list_base.d2a
+    Layout* mUpgradeList[ROW_MAX];      // +0x25B7C, shop_color_list.d2a
+    Layout* mUpgradedItem;              // +0x25BA4, shop_color_list.d2a, the item after the upgrade
+    Layout* mUpgradeSkillList[SKILL_MAX];  // +0x25BA8, shop_upgrade_skill_list.d2a
+    Layout* mSkillBlue[SKILL_MAX];      // +0x25BB0, shop_upgrade_skill_blue.d2a
+    Layout* mColorListNoitem;           // +0x25BB8, shop_color_list_noitem.d2a
+    Layout* mMaterials[MATERIAL_MAX];   // +0x25BBC, shop_color_list.d2a
+    Layout* mWeaponStatusUp[PARAM_MAX];  // +0x25BC8, weapon_status_up_loop.d2a
+    Layout* mWeaponStatusDown[PARAM_MAX];  // +0x25BD4, weapon_status_down_loop.d2a
+    atn::D2A_Task* mUpgradeEffects[2];  // +0x25BE0, shown after an upgrade: none and ui_upgrade00.d2a
+    atn::D2A_Task* mCursorUpgrade;      // +0x25BE8, camp_cursor_upgrade.d2a
+    atn::D2A_Task* mCampSort;           // +0x25BEC, camp_sort.d2a
+    db::Item mNewItem;                  // +0x25BF0, item made by an upgrade that has no record
+    ArmsParam mNewWeapon;               // +0x25D28, values of the weapon after the upgrade
+    EquipParam mNewArmor;               // +0x25E58, values of the armor after the upgrade
     EquipParam mUnk25F64;               // +0x25F64
-    int mUnk26070;                      // +0x26070, 1 when everything is loaded
-    int mUnk26074;                      // +0x26074, cursor in the menu
-    int mUnk26078;                      // +0x26078, chosen line of the menu
+    int mIsLoaded;                      // +0x26070, 1 when everything is loaded
+    int mMenuCursor;                    // +0x26074, cursor in the menu
+    int mMenuLine;                      // +0x26078, chosen line of the menu
     int mUnk2607C;                      // +0x2607C
-    int mUnk26080;                      // +0x26080, index in mUnk25BE0, -1 if there is none
-    int mUnk26084;                      // +0x26084, 0: sorted by value, 1: by name
-    int mUnk26088;                      // +0x26088, Category
-    int mUnk2608C[CATEGORY_MAX];        // +0x2608C, cursor
-    int mUnk26098[CATEGORY_MAX];        // +0x26098, first visible line
-    std::vector<Entry> mUnk260A4;       // +0x260A4
-    atn::static_vector<Loading, 7> mUnk260B0;  // +0x260B0
-    int mUnk26108;                      // +0x26108, id of the new item, -1 if there is none
-    int mUnk2610C;                      // +0x2610C, its Entry::mPlayerType
-    int mUnk26110;                      // +0x26110, id of the item before
+    int mUpgradeEffectIndex;            // +0x26080, index in mUpgradeEffects, -1 if there is none
+    int mSortType;                      // +0x26084, 0: sorted by value, 1: by name
+    int mTab;                           // +0x26088, Category
+    int mListCursors[CATEGORY_MAX];     // +0x2608C, cursor
+    int mListTops[CATEGORY_MAX];        // +0x26098, first visible line
+    std::vector<Entry> mEntries;        // +0x260A4, the list
+    atn::static_vector<Loading, 7> mLoadings;  // +0x260B0, equipment that is loading
+    int mNewItemId;                     // +0x26108, id of the new item, -1 if there is none
+    int mNewPlayerType;                 // +0x2610C, its Entry::mPlayerType
+    int mOldItemId;                     // +0x26110, id of the item before
     unsigned char mUnk26114[0x4];       // +0x26114, unknown
 };
 

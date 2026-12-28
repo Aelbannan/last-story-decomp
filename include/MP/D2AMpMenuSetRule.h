@@ -15,6 +15,7 @@ namespace MP {
 
 // Online rule settings menu, sizeof 0xA0 (0x804CD97C). The class name is from RTTI.
 // Member names are descriptive; method names are unknown and keep their address.
+// The names of the members without another source are descriptive.
 class D2AMpMenuSetRule : public atn::Task {
 public:
     static D2AMpMenuSetRule* GetInstance() { return lbl_8087F5F0; }  // 0x804D5FDC, weak
@@ -52,7 +53,7 @@ private:
     atn::D2A_Task* mInfoBack;                       // +0x58, online_info_back.d2a
     int mState;                                     // +0x5C
     int mPrevState;                                 // +0x60
-    int mUnk64;                                     // +0x64, skips one LoopExecute
+    int mSkipExecute;                               // +0x64, skips one LoopExecute
     int mCursor;                                    // +0x68
     int mValues[ITEM_COUNT];                        // +0x6C
     int mMode;                                      // +0x78, copy of Manager2::mMode540

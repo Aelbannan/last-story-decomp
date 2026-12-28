@@ -14,6 +14,7 @@ class D3AnimeInstance;
 
 // sizeof 0x138. Creator 0x805169FC, constructor 0x80516A60, destructor 0x80516CA8, vtable 0x80793450.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
+// The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
 class NewCampPartsItem : public NewCampPartsBase {
 public:
     enum {
@@ -61,8 +62,8 @@ public:
 
     // Inlined in 0x8051B440 and 0x8051B548; the name is descriptive.
     void SetState(int state) {
-        mUnk7C = state;
-        switch (mUnk7C) {
+        mState = state;
+        switch (mState) {
             case STATE_CATEGORY:
                 fn_8051B168();
                 break;
@@ -71,17 +72,17 @@ public:
         }
     }
 
-    std::vector<Entry> mUnkD4;         // +0xD4, the list
-    int mUnkE0;                        // +0xE0, the category
-    int mUnkE4;                        // +0xE4, cursor in the list
-    int mUnkE8;                        // +0xE8, first visible line
-    int mUnkEC;                        // +0xEC, order: 0 by type, 1 by time
-    atn::D2A_Task* mUnkF0;             // +0xF0, /data/d2anime/camp_sort.d2a
-    atn::D3AnimeInstance* mUnkF4[10];  // +0xF4, /data/d2anime/item_list.d2a
-    atn::D3Anime* mUnk11C;             // +0x11C, /data/d2anime/item_list_base.d2a
-    atn::D3Anime* mUnk120;             // +0x120, /data/d2anime/shop_text_noitem.d2a
-    atn::D3AnimeInstance* mUnk124;     // +0x124, scroll_bar.d2a
-    atn::Vector3 mUnk128;              // +0x128, moves the board, smoothed
+    std::vector<Entry> mItems;         // +0xD4, the list
+    int mCategory;                     // +0xE0, the category
+    int mListCursor;                   // +0xE4, cursor in the list
+    int mListTop;                      // +0xE8, first visible line
+    int mSortType;                     // +0xEC, order: 0 by type, 1 by time
+    atn::D2A_Task* mCampSort;          // +0xF0, /data/d2anime/camp_sort.d2a
+    atn::D3AnimeInstance* mItemList[10];  // +0xF4, /data/d2anime/item_list.d2a
+    atn::D3Anime* mItemListBase;       // +0x11C, /data/d2anime/item_list_base.d2a
+    atn::D3Anime* mTextNoItem;         // +0x120, /data/d2anime/shop_text_noitem.d2a
+    atn::D3AnimeInstance* mScrollBar;  // +0x124, scroll_bar.d2a
+    atn::Vector3 mPartsOffset;         // +0x128, moves the board, smoothed
     unsigned char mUnk134[0x4];        // +0x134, unknown
 };
 

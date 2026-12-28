@@ -141,7 +141,7 @@ void D2A_Task::Draw() {
     DrawHelper::instance_->mUnkA0 = mField108;
     if (mLoaded != 0) {
         if (D2A_Manager::instance_ != 0) {
-            D2A_Manager::instance_->mUnk1A8 = this;
+            D2A_Manager::instance_->mDrawTask = this;
         }
         if (mLoaded != 0) {
             mData.mFrame = mTimer;
@@ -150,7 +150,7 @@ void D2A_Task::Draw() {
         }
         mData.Draw();
         if (D2A_Manager::instance_ != 0) {
-            D2A_Manager::instance_->mUnk1A8 = 0;
+            D2A_Manager::instance_->mDrawTask = 0;
         }
     }
     DrawHelper::instance_->mUnkA0 = saved;
@@ -169,12 +169,12 @@ void D2A_Task::DrawLayout(int isInstance) {
         return;
     }
     if (D2A_Manager::instance_ != 0 && isInstance != 0) {
-        D2A_Manager::instance_->mUnk1A8 = this;
+        D2A_Manager::instance_->mDrawTask = this;
     }
     fn_801F45F4();
     mData.Draw();
     if (D2A_Manager::instance_ != 0 && isInstance != 0) {
-        D2A_Manager::instance_->mUnk1A8 = 0;
+        D2A_Manager::instance_->mDrawTask = 0;
     }
 }
 

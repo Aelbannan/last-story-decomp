@@ -165,7 +165,7 @@ void CrossbowMenuTask::Draw() {
         mUnk48->GetVars().SetVariableFloat("multiArrow", 1.0f);
     }
     if (mItemIds[mUnk150] == 412) {
-        GameUI::instance_->mUnk10FC = 1;
+        GameUI::instance_->mIsRotateRingShown = 1;
     }
 }
 

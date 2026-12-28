@@ -41,7 +41,7 @@ static const NewCampPartsBase::PartName sBoardNames[BOARD_NUM] = {
 
 static const char* const sLocatorSetName = "protector_in_board";
 
-// The last two belong to the boards that appear and disappear.
+// The last two belong to the boards that disappear and appear.
 // The empty names are "\0": the game has a second empty string of its own for them in .sdata2.
 static const NewCampPartsBase::MotionName sMotionNames[BOARD_MOTION_NUM] = {
     {"protector_in_board12", "\0"},
@@ -77,7 +77,7 @@ struct BoardParam {
     float mUnk04;  // +0x04
     float mUnk08;  // +0x08
     int mUnk0C;    // +0x0C, its motion runs while the page is open
-    int mUnk10;    // +0x10, it moves with mUnk1B84
+    int mUnk10;    // +0x10, it moves with mPartsOffset
 };
 
 static const BoardParam sBoardParams[BOARD_MOTION_NUM] = {
@@ -99,81 +99,81 @@ CosEditProtector* CosEditProtector::SetTask(NewCampTask* parent) {
 
 CosEditProtector::CosEditProtector(NewCampTask* parent)
     : CosEditBase(parent),
-      mUnkB7C(0),
-      mUnkB80(0),
-      mUnkB88(0),
-      mUnk1B84(0.0f, 0.0f, 0.0f),
+      mArmorSort(0),
+      mWeaponSort(0),
+      mEquipFace(0),
+      mPartsOffset(0.0f, 0.0f, 0.0f),
       mUnk1B90(0),
       mUnk1B94(0),
-      mUnk1B98(0),
+      mSelectCursor(0),
       mUnk1B9C(0),
-      mUnk1BA0(0),
-      mUnk1BA4(0),
-      mUnk1BA8(0),
-      mUnk1BAC(0),
-      mUnk1BB0(0),
+      mColorSelectCursor(0),
+      mSetCursor(0),
+      mOtherSetCursor(0),
+      mSaveSetCursor(0),
+      mIsOtherSets(0),
       mUnk1BB4(0),
-      mUnk1BB8(0),
-      mUnk1BBC(0),
-      mUnk1BC0(0),
-      mUnk1BC8(-1),
+      mPaletteCursor(0),
+      mBestCursor(0),
+      mNakedCursor(0),
+      mBestPlayerType(-1),
       mUnk1BCC(0) {
-    mUnk64 = atn::Vector3(-10.0f, 0.0f, 20.0f);
-    mUnk98 = "equip_board";
-    mUnk4C = BOARD_NUM;
-    if (mUnk4C > 0) {
-        mUnk50.reset(new (MEMORY_TAG_1, "", "", 0) LayoutPart[BOARD_NUM]);
-        mUnk54.reset(new (MEMORY_TAG_1, "", "", 0) Unk54[BOARD_MOTION_NUM]);
-        fn_8050FB3C(BOARD_NUM, mUnk50.get(), sBoardNames, 1, 0);
-        fn_8050FC08(BOARD_MOTION_NUM, mUnk54.get(), sMotionNames);
+    mCameraOfs43 = atn::Vector3(-10.0f, 0.0f, 20.0f);
+    mFolderName = "equip_board";
+    mPartNum = BOARD_NUM;
+    if (mPartNum > 0) {
+        mParts.reset(new (MEMORY_TAG_1, "", "", 0) LayoutPart[BOARD_NUM]);
+        mMotions.reset(new (MEMORY_TAG_1, "", "", 0) Unk54[BOARD_MOTION_NUM]);
+        fn_8050FB3C(BOARD_NUM, mParts.get(), sBoardNames, 1, 0);
+        fn_8050FC08(BOARD_MOTION_NUM, mMotions.get(), sMotionNames);
     }
 
-    mUnkACC = atn::D3Anime::SetTask(this, "data/d2anime/equip_select.d2a", 1);
-    mUnkACC->SetTaskPause(1);
-    mUnkAD0 = atn::D3Anime::SetTask(this, "data/d2anime/protector_list_parts.d2a", 1);
-    mUnkAD0->SetTaskPause(1);
-    mUnkAD4 = atn::D3Anime::SetTask(this, "data/d2anime/protector_list_base.d2a", 1);
-    mUnkAD4->SetTaskPause(1);
-    mUnkAD8 = atn::D3Anime::SetTask(this, "data/d2anime/equip_color_select.d2a", 1);
-    mUnkAD8->SetTaskPause(1);
-    mUnkADC = atn::D3Anime::SetTask(this, "data/d2anime/equip_color_palette.d2a", 1);
-    mUnkADC->SetTaskPause(1);
-    mUnkAE0 = atn::D3Anime::SetTask(this, "data/d2anime/equip_effect_palette.d2a", 1);
-    mUnkAE0->SetTaskPause(1);
-    mUnkB0C = atn::D3Anime::SetTask(this, "data/d2anime/equip_status.d2a", 1);
-    mUnkB0C->SetTaskPause(1);
-    mUnkB10 = atn::D3Anime::SetTask(this, "data/d2anime/camp_status.d2a", 1);
-    mUnkB10->SetTaskPause(1);
-    mUnkB84 = atn::D2A_Task::SetTask(this, "/data/d2anime/camp_sort.d2a", 0);
-    mUnkB84->SetTaskPause(1);
-    mUnkB18 = atn::D3Anime::SetTask(this, "/data/d2anime/camp_sort.d2a", 1);
-    mUnkB18->SetTaskPause(1);
-    mUnkB1C = atn::D2A_Task::SetTask(this, "/data/d2anime/camp_chara_select.d2a", 0);
-    mUnkB1C->SetTaskPause(1);
-    mUnkB20 = atn::D2A_Task::SetTask(this, "/data/d2anime/camp_chara_select2.d2a", 0);
-    mUnkB20->SetTaskPause(1);
-    mUnkB90 = atn::D3Anime::SetTask(this, "data/d2anime/equip_color_icon_cursor.d2a", 1);
-    mUnkB90->SetTaskPause(1);
+    mEquipSelect = atn::D3Anime::SetTask(this, "data/d2anime/equip_select.d2a", 1);
+    mEquipSelect->SetTaskPause(1);
+    mProtectorListParts = atn::D3Anime::SetTask(this, "data/d2anime/protector_list_parts.d2a", 1);
+    mProtectorListParts->SetTaskPause(1);
+    mProtectorListBase = atn::D3Anime::SetTask(this, "data/d2anime/protector_list_base.d2a", 1);
+    mProtectorListBase->SetTaskPause(1);
+    mEquipColorSelect = atn::D3Anime::SetTask(this, "data/d2anime/equip_color_select.d2a", 1);
+    mEquipColorSelect->SetTaskPause(1);
+    mEquipColorPalette = atn::D3Anime::SetTask(this, "data/d2anime/equip_color_palette.d2a", 1);
+    mEquipColorPalette->SetTaskPause(1);
+    mEquipEffectPalette = atn::D3Anime::SetTask(this, "data/d2anime/equip_effect_palette.d2a", 1);
+    mEquipEffectPalette->SetTaskPause(1);
+    mEquipStatus = atn::D3Anime::SetTask(this, "data/d2anime/equip_status.d2a", 1);
+    mEquipStatus->SetTaskPause(1);
+    mCampStatus = atn::D3Anime::SetTask(this, "data/d2anime/camp_status.d2a", 1);
+    mCampStatus->SetTaskPause(1);
+    mCampSort = atn::D2A_Task::SetTask(this, "/data/d2anime/camp_sort.d2a", 0);
+    mCampSort->SetTaskPause(1);
+    mCampSortAnime = atn::D3Anime::SetTask(this, "/data/d2anime/camp_sort.d2a", 1);
+    mCampSortAnime->SetTaskPause(1);
+    mCampCharaSelect = atn::D2A_Task::SetTask(this, "/data/d2anime/camp_chara_select.d2a", 0);
+    mCampCharaSelect->SetTaskPause(1);
+    mCampCharaSelect2 = atn::D2A_Task::SetTask(this, "/data/d2anime/camp_chara_select2.d2a", 0);
+    mCampCharaSelect2->SetTaskPause(1);
+    mColorIconCursor = atn::D3Anime::SetTask(this, "data/d2anime/equip_color_icon_cursor.d2a", 1);
+    mColorIconCursor->SetTaskPause(1);
     for (int i = 0; i < 9; i++) {
-        mUnkB94[i] = atn::D3AnimeInstance::SetTask(this, "data/d2anime/equip_color_icon.d2a", 1);
-        mUnkB94[i]->SetTaskPause(1);
+        mColorIcons[i] = atn::D3AnimeInstance::SetTask(this, "data/d2anime/equip_color_icon.d2a", 1);
+        mColorIcons[i]->SetTaskPause(1);
     }
     for (int i = 0; i < 10; i++) {
         for (int j = 0; j < 8; j++) {
-            mUnkBB8[i][j] = atn::D3AnimeInstance::SetTask(this, "data/d2anime/equip_color_icon.d2a", 1);
-            mUnkBB8[i][j]->SetTaskPause(1);
+            mSetColorIcons[i][j] = atn::D3AnimeInstance::SetTask(this, "data/d2anime/equip_color_icon.d2a", 1);
+            mSetColorIcons[i][j]->SetTaskPause(1);
         }
     }
     for (int i = 0; i < 8; i++) {
         for (int j = 0; j < 8; j++) {
             int no = i + j * 8;
             if (no < 64) {
-                mUnkCF8[i][j].mUnk00 = atn::D3AnimeInstance::SetTask(this, "data/d2anime/equip_color_icon.d2a", 1);
-                mUnkCF8[i][j].mUnk00->SetTaskPause(1);
-                mUnkCF8[i][j].mUnk04 =
+                mColorTable[i][j].mIcon = atn::D3AnimeInstance::SetTask(this, "data/d2anime/equip_color_icon.d2a", 1);
+                mColorTable[i][j].mIcon->SetTaskPause(1);
+                mColorTable[i][j].mIconNone =
                     atn::D3AnimeInstance::SetTask(this, "data/d2anime/equip_color_icon_none.d2a", 1);
-                mUnkCF8[i][j].mUnk04->SetTaskPause(1);
-                mUnkCF8[i][j].mUnk08 = fn_8020BDE0(no);
+                mColorTable[i][j].mIconNone->SetTaskPause(1);
+                mColorTable[i][j].mNumber = fn_8020BDE0(no);
             }
         }
     }
@@ -181,54 +181,54 @@ CosEditProtector::CosEditProtector(NewCampTask* parent)
         for (int j = 0; j < 4; j++) {
             int no = i + j * 8;
             if (no == 31) {
-                mUnk10F8[i][j].mUnk00 =
+                mEffectTable[i][j].mIcon =
                     atn::D3AnimeInstance::SetTask(this, "data/d2anime/equip_color_icon_def.d2a", 1);
-                mUnk10F8[i][j].mUnk00->SetTaskPause(1);
-                mUnk10F8[i][j].mUnk04 =
+                mEffectTable[i][j].mIcon->SetTaskPause(1);
+                mEffectTable[i][j].mIconNone =
                     atn::D3AnimeInstance::SetTask(this, "data/d2anime/equip_color_icon_none.d2a", 1);
-                mUnk10F8[i][j].mUnk04->SetTaskPause(1);
-                mUnk10F8[i][j].mUnk08 = 31;
-                mUnk12F8[no] = atn::D3AnimeInstance::SetTask(this, "data/d2anime/equip_color_icon_def.d2a", 1);
-                mUnk12F8[no]->SetTaskPause(1);
+                mEffectTable[i][j].mIconNone->SetTaskPause(1);
+                mEffectTable[i][j].mNumber = 31;
+                mEffectIcons[no] = atn::D3AnimeInstance::SetTask(this, "data/d2anime/equip_color_icon_def.d2a", 1);
+                mEffectIcons[no]->SetTaskPause(1);
             } else if (no < 32) {
                 char name[0x100];
                 sprintf(name, "data/d2anime/equip_color_%s.d2a", fn_8020BD78(no));
-                mUnk10F8[i][j].mUnk00 = atn::D3AnimeInstance::SetTask(this, name, 1);
-                mUnk10F8[i][j].mUnk00->SetTaskPause(1);
-                mUnk10F8[i][j].mUnk04 =
+                mEffectTable[i][j].mIcon = atn::D3AnimeInstance::SetTask(this, name, 1);
+                mEffectTable[i][j].mIcon->SetTaskPause(1);
+                mEffectTable[i][j].mIconNone =
                     atn::D3AnimeInstance::SetTask(this, "data/d2anime/equip_color_icon_none.d2a", 1);
-                mUnk10F8[i][j].mUnk04->SetTaskPause(1);
-                mUnk10F8[i][j].mUnk08 = fn_8020BE10(no);
-                mUnk12F8[no] = atn::D3AnimeInstance::SetTask(this, name, 1);
-                mUnk12F8[no]->SetTaskPause(1);
+                mEffectTable[i][j].mIconNone->SetTaskPause(1);
+                mEffectTable[i][j].mNumber = fn_8020BE10(no);
+                mEffectIcons[no] = atn::D3AnimeInstance::SetTask(this, name, 1);
+                mEffectIcons[no]->SetTaskPause(1);
             }
-            mUnk1378 = atn::D3AnimeInstance::SetTask(this, "data/d2anime/equip_color_icon_none.d2a", 1);
-            mUnk1378->SetTaskPause(1);
+            mColorIconNone = atn::D3AnimeInstance::SetTask(this, "data/d2anime/equip_color_icon_none.d2a", 1);
+            mColorIconNone->SetTaskPause(1);
         }
     }
     for (int i = 0; i < 5; i++) {
-        mUnkAE4[i] = atn::D3Anime::SetTask(this, "data/d2anime/weapon_status_up_loop.d2a", 1);
-        mUnkAE4[i]->SetTaskPause(1);
-        mUnkAF8[i] = atn::D3Anime::SetTask(this, "data/d2anime/weapon_status_down_loop.d2a", 1);
-        mUnkAF8[i]->SetTaskPause(1);
+        mWeaponStatusUp[i] = atn::D3Anime::SetTask(this, "data/d2anime/weapon_status_up_loop.d2a", 1);
+        mWeaponStatusUp[i]->SetTaskPause(1);
+        mWeaponStatusDown[i] = atn::D3Anime::SetTask(this, "data/d2anime/weapon_status_down_loop.d2a", 1);
+        mWeaponStatusDown[i]->SetTaskPause(1);
     }
-    mUnkB24 = atn::D3Anime::SetTask(this, "/data/d2anime/equip_best.d2a", 1);
-    mUnkB24->SetTaskPause(1);
+    mEquipBestAnime = atn::D3Anime::SetTask(this, "/data/d2anime/equip_best.d2a", 1);
+    mEquipBestAnime->SetTaskPause(1);
     mUnkB28 = 0.0f;
-    mUnkB2C = atn::D2A_Task::SetTask(this, "/data/d2anime/equip_best.d2a", 0);
-    mUnkB2C->SetTaskPause(1);
-    mUnkB30 = atn::D2A_Task::SetTask(this, "/data/d2anime/equip_naked.d2a", 0);
-    mUnkB30->SetTaskPause(1);
-    mUnk7C = 0;
+    mEquipBest = atn::D2A_Task::SetTask(this, "/data/d2anime/equip_best.d2a", 0);
+    mEquipBest->SetTaskPause(1);
+    mEquipNaked = atn::D2A_Task::SetTask(this, "/data/d2anime/equip_naked.d2a", 0);
+    mEquipNaked->SetTaskPause(1);
+    mState = 0;
     mUnk46C = atn::Vector3(10.0f, 15.0f, -30.0f);
-    mUnk5C.VFunc01("camera/ui/weapon_board_camera.xsca");
+    mXsca.VFunc01("camera/ui/weapon_board_camera.xsca");
 }
 
 CosEditProtector::~CosEditProtector() {}
 
 int CosEditProtector::VFunc17() {
     for (int i = 0; i < BOARD_MOTION_NUM; i++) {
-        if (mUnk54[i].mUnk00.IsLoading()) {
+        if (mMotions[i].mMotion.IsLoading()) {
             return 1;
         }
     }
@@ -236,170 +236,170 @@ int CosEditProtector::VFunc17() {
 }
 
 int CosEditProtector::fn_801D0BAC() {
-    if (mUnk484.size() != 0 || mUnkA88 > 0 || fn_801CE4CC()) {
+    if (mLoadings.size() != 0 || mLoadWaitFrame > 0 || fn_801CE4CC()) {
         return 1;
     }
-    return mUnk7C == 13;
+    return mState == 13;
 }
 
 void CosEditProtector::VFunc05(MapTask* map) {
-    fn_8050FD3C(map, mUnk50.get(), sBoardNames, mUnk4C, sLocatorSetName);
-    for (int i = 0; i < mUnk4C; i++) {
-        LayoutPart* part = &mUnk50[i];
+    fn_8050FD3C(map, mParts.get(), sBoardNames, mPartNum, sLocatorSetName);
+    for (int i = 0; i < mPartNum; i++) {
+        LayoutPart* part = &mParts[i];
         if (part->mAnime != 0) {
             part->mAnime->SetTaskPause(0);
             StartLayoutAnime(part->mAnime, 1, sBoardParams[i].mUnk00, 0, 0.0f);
         }
     }
 
-    mUnkACC->SetTaskPause(0);
-    mUnkAD0->SetTaskPause(0);
-    mUnkAD4->SetTaskPause(0);
-    mUnkAD8->SetTaskPause(0);
-    mUnkADC->SetTaskPause(0);
-    mUnkAE0->SetTaskPause(0);
-    mUnkB0C->SetTaskPause(0);
-    mUnkB10->SetTaskPause(0);
-    mUnkB84->SetTaskPause(0);
-    mUnkB18->SetTaskPause(0);
-    mUnkB1C->SetTaskPause(0);
-    mUnkB20->SetTaskPause(0);
+    mEquipSelect->SetTaskPause(0);
+    mProtectorListParts->SetTaskPause(0);
+    mProtectorListBase->SetTaskPause(0);
+    mEquipColorSelect->SetTaskPause(0);
+    mEquipColorPalette->SetTaskPause(0);
+    mEquipEffectPalette->SetTaskPause(0);
+    mEquipStatus->SetTaskPause(0);
+    mCampStatus->SetTaskPause(0);
+    mCampSort->SetTaskPause(0);
+    mCampSortAnime->SetTaskPause(0);
+    mCampCharaSelect->SetTaskPause(0);
+    mCampCharaSelect2->SetTaskPause(0);
     for (int i = 0; i < 3; i++) {
-        if (mUnk108[i].mUnk34 != 0) {
-            mUnk108[i].mUnk34->SetTaskPause(0);
+        if (mBoards[i].mBase != 0) {
+            mBoards[i].mBase->SetTaskPause(0);
         }
-        if (mUnk108[i].mUnk38 != 0) {
-            mUnk108[i].mUnk38->SetTaskPause(0);
+        if (mBoards[i].mScrollBar != 0) {
+            mBoards[i].mScrollBar->SetTaskPause(0);
         }
         for (int j = 0; j < 13; j++) {
-            mUnk108[i].mUnk00[j]->SetTaskPause(0);
+            mBoards[i].mLines[j]->SetTaskPause(0);
         }
     }
-    mUnkB90->SetTaskPause(0);
+    mColorIconCursor->SetTaskPause(0);
     for (int i = 0; i < 9; i++) {
-        mUnkB94[i]->SetTaskPause(0);
+        mColorIcons[i]->SetTaskPause(0);
     }
     for (int i = 0; i < 10; i++) {
         for (int j = 0; j < 8; j++) {
-            mUnkBB8[i][j]->SetTaskPause(0);
+            mSetColorIcons[i][j]->SetTaskPause(0);
         }
     }
     for (int i = 0; i < 8; i++) {
         for (int j = 0; j < 8; j++) {
-            if (mUnkCF8[i][j].mUnk00 != 0) {
-                mUnkCF8[i][j].mUnk00->SetTaskPause(0);
+            if (mColorTable[i][j].mIcon != 0) {
+                mColorTable[i][j].mIcon->SetTaskPause(0);
             }
-            if (mUnkCF8[i][j].mUnk04 != 0) {
-                mUnkCF8[i][j].mUnk04->SetTaskPause(0);
+            if (mColorTable[i][j].mIconNone != 0) {
+                mColorTable[i][j].mIconNone->SetTaskPause(0);
             }
         }
     }
     for (int i = 0; i < 8; i++) {
         for (int j = 0; j < 4; j++) {
-            if (mUnk10F8[i][j].mUnk00 != 0) {
-                mUnk10F8[i][j].mUnk00->SetTaskPause(0);
+            if (mEffectTable[i][j].mIcon != 0) {
+                mEffectTable[i][j].mIcon->SetTaskPause(0);
             }
-            if (mUnk10F8[i][j].mUnk04 != 0) {
-                mUnk10F8[i][j].mUnk04->SetTaskPause(0);
+            if (mEffectTable[i][j].mIconNone != 0) {
+                mEffectTable[i][j].mIconNone->SetTaskPause(0);
             }
         }
     }
     for (int i = 0; i < 32; i++) {
-        if (mUnk12F8[i] != 0) {
-            mUnk12F8[i]->SetTaskPause(0);
+        if (mEffectIcons[i] != 0) {
+            mEffectIcons[i]->SetTaskPause(0);
         }
     }
-    if (mUnk1378 != 0) {
-        mUnk1378->SetTaskPause(0);
+    if (mColorIconNone != 0) {
+        mColorIconNone->SetTaskPause(0);
     }
     for (int i = 0; i < 5; i++) {
-        mUnkAE4[i]->SetTaskPause(0);
-        mUnkAE4[i]->SetVisible(0);
-        mUnkAF8[i]->SetTaskPause(0);
-        mUnkAF8[i]->SetVisible(0);
+        mWeaponStatusUp[i]->SetTaskPause(0);
+        mWeaponStatusUp[i]->SetVisible(0);
+        mWeaponStatusDown[i]->SetTaskPause(0);
+        mWeaponStatusDown[i]->SetVisible(0);
     }
 
-    StartLayoutAnime(mUnkACC, 1, 4.0f, 0, 0.0f);
-    StartLayoutAnime(mUnkAD0, 1, 4.0f, 0, 0.0f);
-    StartLayoutAnime(mUnkAD4, 1, 0.0f, 0, 0.0f);
-    StartLayoutAnime(mUnkAD8, 1, 0.0f, 0, 0.0f);
-    StartLayoutAnime(mUnkADC, 1, 0.0f, 0, 0.0f);
-    StartLayoutAnime(mUnkAE0, 1, 0.0f, 0, 0.0f);
-    StartLayoutAnime(mUnkB0C, 1, 0.0f, 0, 0.0f);
-    StartLayoutAnime(mUnkB10, 1, 0.0f, 0, 0.0f);
-    StartLayoutAnime(mUnkB84, 1, 0.0f, 0, 1.0f);
-    StartLayoutAnime(mUnkB18, 1, 0.0f, 0, 1.0f);
-    StartLayoutAnime(mUnkB1C, 1, 0.0f, 0, 1.0f);
-    StartLayoutAnime(mUnkB20, 1, 0.0f, 0, 1.0f);
+    StartLayoutAnime(mEquipSelect, 1, 4.0f, 0, 0.0f);
+    StartLayoutAnime(mProtectorListParts, 1, 4.0f, 0, 0.0f);
+    StartLayoutAnime(mProtectorListBase, 1, 0.0f, 0, 0.0f);
+    StartLayoutAnime(mEquipColorSelect, 1, 0.0f, 0, 0.0f);
+    StartLayoutAnime(mEquipColorPalette, 1, 0.0f, 0, 0.0f);
+    StartLayoutAnime(mEquipEffectPalette, 1, 0.0f, 0, 0.0f);
+    StartLayoutAnime(mEquipStatus, 1, 0.0f, 0, 0.0f);
+    StartLayoutAnime(mCampStatus, 1, 0.0f, 0, 0.0f);
+    StartLayoutAnime(mCampSort, 1, 0.0f, 0, 1.0f);
+    StartLayoutAnime(mCampSortAnime, 1, 0.0f, 0, 1.0f);
+    StartLayoutAnime(mCampCharaSelect, 1, 0.0f, 0, 1.0f);
+    StartLayoutAnime(mCampCharaSelect2, 1, 0.0f, 0, 1.0f);
     for (int i = 0; i < 3; i++) {
-        if (mUnk108[i].mUnk34 != 0) {
-            StartLayoutAnime(mUnk108[i].mUnk34, 1, 0.0f, 0, 0.0f);
+        if (mBoards[i].mBase != 0) {
+            StartLayoutAnime(mBoards[i].mBase, 1, 0.0f, 0, 0.0f);
         }
-        if (mUnk108[i].mUnk38 != 0) {
-            StartLayoutAnime(mUnk108[i].mUnk38, 1, 100.0f, 0, 0.0f);
+        if (mBoards[i].mScrollBar != 0) {
+            StartLayoutAnime(mBoards[i].mScrollBar, 1, 100.0f, 0, 0.0f);
         }
         for (int j = 0; j < 13; j++) {
-            StartLayoutAnime(mUnk108[i].mUnk00[j], 1, 0.0f, 0, 0.0f);
+            StartLayoutAnime(mBoards[i].mLines[j], 1, 0.0f, 0, 0.0f);
         }
     }
-    StartLayoutAnime(mUnkB90, 1, 0.0f, 1, 1.0f);
+    StartLayoutAnime(mColorIconCursor, 1, 0.0f, 1, 1.0f);
     for (int i = 0; i < 9; i++) {
-        StartLayoutAnime(mUnkB94[i], 1, 0.0f, 0, 0.0f);
+        StartLayoutAnime(mColorIcons[i], 1, 0.0f, 0, 0.0f);
     }
     for (int i = 0; i < 10; i++) {
         for (int j = 0; j < 8; j++) {
-            StartLayoutAnime(mUnkBB8[i][j], 1, 0.0f, 0, 0.0f);
+            StartLayoutAnime(mSetColorIcons[i][j], 1, 0.0f, 0, 0.0f);
         }
     }
     for (int i = 0; i < 8; i++) {
         for (int j = 0; j < 8; j++) {
-            StartLayoutAnime(mUnkCF8[i][j].mUnk00, 1, 0.0f, 0, 0.0f);
-            StartLayoutAnime(mUnkCF8[i][j].mUnk04, 1, 0.0f, 0, 0.0f);
+            StartLayoutAnime(mColorTable[i][j].mIcon, 1, 0.0f, 0, 0.0f);
+            StartLayoutAnime(mColorTable[i][j].mIconNone, 1, 0.0f, 0, 0.0f);
         }
     }
     for (int i = 0; i < 8; i++) {
         for (int j = 0; j < 4; j++) {
-            StartLayoutAnime(mUnk10F8[i][j].mUnk00, 1, 0.0f, 0, 0.0f);
-            StartLayoutAnime(mUnk10F8[i][j].mUnk04, 1, 0.0f, 0, 0.0f);
+            StartLayoutAnime(mEffectTable[i][j].mIcon, 1, 0.0f, 0, 0.0f);
+            StartLayoutAnime(mEffectTable[i][j].mIconNone, 1, 0.0f, 0, 0.0f);
         }
     }
     for (int i = 0; i < 32; i++) {
-        StartLayoutAnime(mUnk12F8[i], 1, 0.0f, 0, 0.0f);
+        StartLayoutAnime(mEffectIcons[i], 1, 0.0f, 0, 0.0f);
     }
-    StartLayoutAnime(mUnk1378, 1, 0.0f, 0, 0.0f);
-    StartLayoutAnime(mUnkB24, 1, 0.0f, 0, -1.0f);
-    StartLayoutAnime(mUnkB2C, 1, 0.0f, 0, -1.0f);
-    StartLayoutAnime(mUnkB30, 1, 0.0f, 0, -1.0f);
+    StartLayoutAnime(mColorIconNone, 1, 0.0f, 0, 0.0f);
+    StartLayoutAnime(mEquipBestAnime, 1, 0.0f, 0, -1.0f);
+    StartLayoutAnime(mEquipBest, 1, 0.0f, 0, -1.0f);
+    StartLayoutAnime(mEquipNaked, 1, 0.0f, 0, -1.0f);
 
-    mUnkE8 = &mUnk54[11];
-    mUnkEC = &mUnk54[12];
+    mCloseMotion = &mMotions[11];
+    mOpenMotion = &mMotions[12];
     VFunc11(0);
     VFunc27(0, 0);
 }
 
 void CosEditProtector::VFunc07() {
-    mUnk7C = 0;
+    mState = 0;
     VFunc27(0, 0);
     mUnk1B90 = 0;
     mUnk1B94 = 0;
-    mUnk1B98 = 0;
+    mSelectCursor = 0;
     mUnk1B9C = 0;
-    mUnk1BA0 = 0;
-    mUnk1BA4 = 0;
-    mUnk1BA8 = 0;
-    mUnk1BAC = 0;
+    mColorSelectCursor = 0;
+    mSetCursor = 0;
+    mOtherSetCursor = 0;
+    mSaveSetCursor = 0;
     mUnk1BB4 = 0;
-    mUnk1BB8 = 0;
-    mUnk1BBC = 0;
-    mUnk1BC0 = 0;
+    mPaletteCursor = 0;
+    mBestCursor = 0;
+    mNakedCursor = 0;
     mUnkB28 = 0.0f;
-    mUnk1F8 = 0;
-    mUnk1FC = 0;
-    mUnk200 = 0;
-    mUnk204 = 0;
-    mUnkB7C = 0;
-    mUnkB80 = 0;
-    mUnk1BD0.clear();
+    mColorColumn = 0;
+    mColorRow = 0;
+    mEffectColumn = 0;
+    mEffectRow = 0;
+    mArmorSort = 0;
+    mWeaponSort = 0;
+    mOtherSets.clear();
     for (int i = 0; i < 7; i++) {
         switch (i) {
             case 1:
@@ -415,100 +415,100 @@ void CosEditProtector::VFunc07() {
                 break;
         }
         Unk1BD4 color;
-        color.mUnk00 = i;
-        color.mUnk04 = i;
-        mUnk1BD0.push_back(color);
+        color.mIndex = i;
+        color.mPlayerType = i;
+        mOtherSets.push_back(color);
     }
-    if (mUnkB2C != 0) {
-        mUnkB2C->SetTimer(0.0f);
-        mUnkB2C->SetTimerStep(-3.0f);
+    if (mEquipBest != 0) {
+        mEquipBest->SetTimer(0.0f);
+        mEquipBest->SetTimerStep(-3.0f);
     }
-    if (mUnkB88 != 0) {
-        mUnkB88->DeleteTask();
-        mUnkB88 = 0;
+    if (mEquipFace != 0) {
+        mEquipFace->DeleteTask();
+        mEquipFace = 0;
     }
-    mUnkB88 = atn::D2A_TaskInstance::SetTask(this, "data/d2anime/equip_face.d2a");
-    mUnkB88->SetTaskPause(1);
-    mUnkB88->SetVisible(false);
-    mUnk1C54.clear();
+    mEquipFace = atn::D2A_TaskInstance::SetTask(this, "data/d2anime/equip_face.d2a");
+    mEquipFace->SetTaskPause(1);
+    mEquipFace->SetVisible(false);
+    mDoneMembers.clear();
 }
 
 void CosEditProtector::VFunc08() {
-    mUnk1B84 = atn::constant::VEC3_ZERO;
+    mPartsOffset = atn::constant::VEC3_ZERO;
     mUnkB28 = 0.0f;
-    for (int i = 0; i < mUnk4C; i++) {
-        mUnk54[i].mUnk50 = 0.0f;
+    for (int i = 0; i < mPartNum; i++) {
+        mMotions[i].mFrame = 0.0f;
     }
     fn_801CE518();
-    if (mUnkB88 != 0) {
-        mUnkB88->DeleteTask();
-        mUnkB88 = 0;
+    if (mEquipFace != 0) {
+        mEquipFace->DeleteTask();
+        mEquipFace = 0;
     }
 }
 
 void CosEditProtector::VFunc10() {
-    mUnk100 = 0;
-    if (mUnk1E0 == 0) {
-        mUnk104 = &mUnk48->mUnk1224[0];
+    mMemberIndex = 0;
+    if (mIsColorPage == 0) {
+        mMember = &mCampTask->mMembers[0];
     } else {
-        mUnk104 = &mUnk48->mUnk1268[0];
+        mMember = &mCampTask->mActiveMembers[0];
     }
     fn_801CE518();
-    mUnkE0 = 0.0f;
-    mUnkE4 = 0.0f;
-    fn_801CE148(mUnk104);
-    if (mUnk1E0 == 0) {
+    mRotationGoal = 0.0f;
+    mRotation = 0.0f;
+    fn_801CE148(mMember);
+    if (mIsColorPage == 0) {
         VFunc11(0);
     } else {
         VFunc11(4);
     }
-    mUnkF8 = 0.0f;
+    mArrow = 0.0f;
 }
 
 void CosEditProtector::VFunc16() {
     float frameOn = 0.0f;
-    for (int i = 0; i < mUnk4C; i++) {
-        if (mUnk50[i].mUnk04 == 1) {
-            if (mUnk50[i].mAnimeInstance != 0 && mUnk50[i].mAnimeInstance->GetModel() != 0) {
-                mUnk50[i].mAnimeInstance->GetModel()->SetVariableFloat("frameOn", frameOn);
+    for (int i = 0; i < mPartNum; i++) {
+        if (mParts[i].mIsInstance == 1) {
+            if (mParts[i].mAnimeInstance != 0 && mParts[i].mAnimeInstance->GetModel() != 0) {
+                mParts[i].mAnimeInstance->GetModel()->SetVariableFloat("frameOn", frameOn);
             }
         } else {
-            if (mUnk50[i].mAnime != 0 && mUnk50[i].mAnime->GetModel() != 0) {
-                mUnk50[i].mAnime->GetModel()->SetVariableFloat("frameOn", frameOn);
+            if (mParts[i].mAnime != 0 && mParts[i].mAnime->GetModel() != 0) {
+                mParts[i].mAnime->GetModel()->SetVariableFloat("frameOn", frameOn);
             }
         }
     }
-    if (mUnkACC != 0 && mUnkACC->GetModel() != 0) {
-        mUnkACC->GetModel()->SetVariableFloat("frameOn", frameOn);
+    if (mEquipSelect != 0 && mEquipSelect->GetModel() != 0) {
+        mEquipSelect->GetModel()->SetVariableFloat("frameOn", frameOn);
     }
-    if (mUnkAD0 != 0 && mUnkAD0->GetModel() != 0) {
-        mUnkAD0->GetModel()->SetVariableFloat("frameOn", frameOn);
+    if (mProtectorListParts != 0 && mProtectorListParts->GetModel() != 0) {
+        mProtectorListParts->GetModel()->SetVariableFloat("frameOn", frameOn);
     }
-    if (mUnkAD4 != 0 && mUnkAD4->GetModel() != 0) {
-        mUnkAD4->GetModel()->SetVariableFloat("frameOn", frameOn);
+    if (mProtectorListBase != 0 && mProtectorListBase->GetModel() != 0) {
+        mProtectorListBase->GetModel()->SetVariableFloat("frameOn", frameOn);
     }
-    if (mUnkAD8 != 0 && mUnkAD8->GetModel() != 0) {
-        mUnkAD8->GetModel()->SetVariableFloat("frameOn", frameOn);
+    if (mEquipColorSelect != 0 && mEquipColorSelect->GetModel() != 0) {
+        mEquipColorSelect->GetModel()->SetVariableFloat("frameOn", frameOn);
     }
-    if (mUnkADC != 0 && mUnkADC->GetModel() != 0) {
-        mUnkADC->GetModel()->SetVariableFloat("frameOn", frameOn);
+    if (mEquipColorPalette != 0 && mEquipColorPalette->GetModel() != 0) {
+        mEquipColorPalette->GetModel()->SetVariableFloat("frameOn", frameOn);
     }
-    if (mUnkAE0 != 0 && mUnkAE0->GetModel() != 0) {
-        mUnkAE0->GetModel()->SetVariableFloat("frameOn", frameOn);
+    if (mEquipEffectPalette != 0 && mEquipEffectPalette->GetModel() != 0) {
+        mEquipEffectPalette->GetModel()->SetVariableFloat("frameOn", frameOn);
     }
-    if (mUnkB0C != 0 && mUnkB0C->GetModel() != 0) {
-        mUnkB0C->GetModel()->SetVariableFloat("frameOn", frameOn);
+    if (mEquipStatus != 0 && mEquipStatus->GetModel() != 0) {
+        mEquipStatus->GetModel()->SetVariableFloat("frameOn", frameOn);
     }
     for (int i = 0; i < 3; i++) {
-        if (mUnk108[i].mUnk34 != 0 && mUnk108[i].mUnk34->GetModel() != 0) {
-            mUnk108[i].mUnk34->GetModel()->SetVariableFloat("frameOn", frameOn);
+        if (mBoards[i].mBase != 0 && mBoards[i].mBase->GetModel() != 0) {
+            mBoards[i].mBase->GetModel()->SetVariableFloat("frameOn", frameOn);
         }
     }
-    if (mUnkB24 != 0 && mUnkB24->GetModel() != 0) {
-        mUnkB24->GetModel()->SetVariableFloat("frameOn", frameOn);
+    if (mEquipBestAnime != 0 && mEquipBestAnime->GetModel() != 0) {
+        mEquipBestAnime->GetModel()->SetVariableFloat("frameOn", frameOn);
     }
-    if (mUnkB30 != 0) {
-        mUnkB30->SetVariableFloat("frameOn", frameOn);
+    if (mEquipNaked != 0) {
+        mEquipNaked->SetVariableFloat("frameOn", frameOn);
     }
 }
 
@@ -522,129 +522,129 @@ void CosEditProtector::VFunc23() {
     if (fn_801D6A88()) {
         target = sColorPosition;
     }
-    mUnk1B84 = atn::Lerp(mUnk1B84, target, 0.35f);
-    mUnk478 = atn::constant::VEC3_ZERO;
+    mPartsOffset = atn::Lerp(mPartsOffset, target, 0.35f);
+    mCharaOfs = atn::constant::VEC3_ZERO;
     if (fn_801D6A88()) {
-        switch (mUnk1BA0) {
+        switch (mColorSelectCursor) {
             case 0:
             case 1:
             case 2:
             case 3:
-                mUnk478 = mCharaUpperOfs;
+                mCharaOfs = mCharaUpperOfs;
                 break;
             case 4:
             case 5:
             case 6:
             case 7:
-                mUnk478 = mCharaLowerOfs;
+                mCharaOfs = mCharaLowerOfs;
                 break;
             case 8:
             case 9:
             case 10:
             case 11:
             case 12:
-                mUnk478 = mCharaZoomOfs;
+                mCharaOfs = mCharaZoomOfs;
                 break;
         }
     }
 
-    mUnkACC->SetVisible(0);
-    mUnkAD0->SetVisible(0);
-    mUnkAD4->SetVisible(0);
-    mUnkAD8->SetVisible(0);
-    mUnkADC->SetVisible(0);
-    mUnkAE0->SetVisible(0);
+    mEquipSelect->SetVisible(0);
+    mProtectorListParts->SetVisible(0);
+    mProtectorListBase->SetVisible(0);
+    mEquipColorSelect->SetVisible(0);
+    mEquipColorPalette->SetVisible(0);
+    mEquipEffectPalette->SetVisible(0);
     for (int i = 0; i < 3; i++) {
-        mUnk108[i].mUnk3C = -1;
-        mUnk108[i].mUnk40 = -1;
+        mBoards[i].mPart = -1;
+        mBoards[i].mMotion = -1;
     }
-    mUnkB8C = -1;
+    mPalettePart = -1;
 
-    for (int i = 0; i < mUnk4C; i++) {
-        LayoutPart* part = &mUnk50[i];
-        Unk54* motion = &mUnk54[i];
+    for (int i = 0; i < mPartNum; i++) {
+        LayoutPart* part = &mParts[i];
+        Unk54* motion = &mMotions[i];
         float step = -1.0f;
         if (i == 1) {
             part->mAnime = 0;
             step = 0.5f;
-            if (mUnk1F0 != 0) {
-                switch (mUnk1EC) {
+            if (mIsBoardMove != 0) {
+                switch (mLastBoardKind) {
                     case 1:
-                        part->mAnime = mUnkAD0;
-                        mUnkAD0->SetVisible(1);
+                        part->mAnime = mProtectorListParts;
+                        mProtectorListParts->SetVisible(1);
                         break;
                     case 2:
                     case 3:
-                        mUnk108[0].mUnk3C = 1;
-                        mUnk108[0].mUnk40 = 11;
+                        mBoards[0].mPart = 1;
+                        mBoards[0].mMotion = 11;
                         break;
                     default:
-                        part->mAnime = mUnkACC;
-                        mUnkACC->SetVisible(1);
+                        part->mAnime = mEquipSelect;
+                        mEquipSelect->SetVisible(1);
                         break;
                 }
-                motion = mUnkE8;
+                motion = mCloseMotion;
             } else {
-                switch (mUnk1E8) {
+                switch (mBoardKind) {
                     case 1:
-                        part->mAnime = mUnkAD0;
-                        mUnkAD0->SetVisible(1);
+                        part->mAnime = mProtectorListParts;
+                        mProtectorListParts->SetVisible(1);
                         break;
                     case 2:
                     case 3:
-                        mUnk108[0].mUnk3C = 1;
-                        mUnk108[0].mUnk40 = 1;
+                        mBoards[0].mPart = 1;
+                        mBoards[0].mMotion = 1;
                         break;
                     default:
-                        part->mAnime = mUnkACC;
-                        mUnkACC->SetVisible(1);
+                        part->mAnime = mEquipSelect;
+                        mEquipSelect->SetVisible(1);
                         break;
                 }
             }
         } else if (i == 2) {
             part->mAnime = 0;
             step = 0.5f;
-            if (mUnk1F0 != 0) {
-                switch (mUnk1E8) {
+            if (mIsBoardMove != 0) {
+                switch (mBoardKind) {
                     case 1:
-                        part->mAnime = mUnkAD0;
-                        mUnkAD0->SetVisible(1);
+                        part->mAnime = mProtectorListParts;
+                        mProtectorListParts->SetVisible(1);
                         break;
                     case 2:
                     case 3:
-                        mUnk108[0].mUnk3C = 2;
-                        mUnk108[0].mUnk40 = 12;
+                        mBoards[0].mPart = 2;
+                        mBoards[0].mMotion = 12;
                         break;
                     default:
-                        part->mAnime = mUnkACC;
-                        mUnkACC->SetVisible(1);
+                        part->mAnime = mEquipSelect;
+                        mEquipSelect->SetVisible(1);
                         break;
                 }
-                motion = mUnkEC;
+                motion = mOpenMotion;
             }
         } else if (i == 8) {
             part->mAnime = 0;
             step = 0.5f;
-            if (mUnk1F0 != 0) {
-                fn_801D463C(part, mUnk108, mUnk1EC, 8, 11);
-                motion = mUnkE8;
+            if (mIsBoardMove != 0) {
+                fn_801D463C(part, mBoards, mLastBoardKind, 8, 11);
+                motion = mCloseMotion;
             } else {
-                fn_801D463C(part, mUnk108, mUnk1E8, 8, 1);
+                fn_801D463C(part, mBoards, mBoardKind, 8, 1);
             }
         } else if (i == 9) {
             part->mAnime = 0;
             step = 0.5f;
-            if (mUnk1F0 != 0) {
-                fn_801D463C(part, mUnk108, mUnk1E8, 9, 12);
-                motion = mUnkEC;
+            if (mIsBoardMove != 0) {
+                fn_801D463C(part, mBoards, mBoardKind, 9, 12);
+                motion = mOpenMotion;
             }
-        } else if (sBoardParams[i].mUnk0C != 0 && IsActivePage() && mUnk48->mUnk458 >= 25.0f) {
+        } else if (sBoardParams[i].mUnk0C != 0 && IsActivePage() && mCampTask->mCameraFrame >= 25.0f) {
             step = 1.0f;
         }
         VFunc22(part, motion, 7, step);
         if (part->FindLocatorInstance() != 0 && sBoardParams[i].mUnk10 != 0) {
             atn::Vector3 position = part->FindLocatorInstance()->mMtx.GetTranslation();
-            position += mUnk1B84;
+            position += mPartsOffset;
             atn::Matrix3x4 matrix(part->FindLocatorInstance()->mMtx);
             matrix.SetTranslation(position);
             part->FindLocatorInstance()->SetMatrix(matrix);
@@ -653,129 +653,129 @@ void CosEditProtector::VFunc23() {
         VFunc19(part, "reference");
     }
 
-    mUnkB2C->FreezeTask();
-    mUnkB2C->GetVars().SetVariablePos("pos0002(1)", 180.0f, 0);
-    mUnkB2C->GetVars().SetVariablePos("pos0002(1)", 340.0f, 1);
-    if (mUnk7C == 11) {
-        mUnkB2C->SetTimerStep(3.0f);
-        mUnkB2C->MeltTask();
+    mEquipBest->FreezeTask();
+    mEquipBest->GetVars().SetVariablePos("pos0002(1)", 180.0f, 0);
+    mEquipBest->GetVars().SetVariablePos("pos0002(1)", 340.0f, 1);
+    if (mState == 11) {
+        mEquipBest->SetTimerStep(3.0f);
+        mEquipBest->MeltTask();
     } else {
-        mUnkB2C->SetTimerStep(-3.0f);
-        if (mUnkB2C->GetTimer() > 0.0f) {
-            mUnkB2C->MeltTask();
+        mEquipBest->SetTimerStep(-3.0f);
+        if (mEquipBest->GetTimer() > 0.0f) {
+            mEquipBest->MeltTask();
         }
     }
 
-    mUnkB30->FreezeTask();
-    mUnkB30->GetVars().SetVariablePos("basePos", 180.0f, 0);
-    mUnkB30->GetVars().SetVariablePos("basePos", 300.0f, 1);
+    mEquipNaked->FreezeTask();
+    mEquipNaked->GetVars().SetVariablePos("basePos", 180.0f, 0);
+    mEquipNaked->GetVars().SetVariablePos("basePos", 300.0f, 1);
     int hasUpper = Inventory::instance_->GetUnk80444A50Num(0) > 0 ? 1 : 0;
     int hasLower = Inventory::instance_->GetUnk80444A50Num(1) > 0 ? 1 : 0;
-    mUnkB30->GetVars().SetVariableFloat("invUpper", hasUpper ? 1.0f : 0.0f);
-    mUnkB30->GetVars().SetVariableFloat("invLower", hasLower ? 1.0f : 0.0f);
-    if (mUnk7C == 14) {
-        mUnkB30->SetTimerStep(3.0f);
-        mUnkB30->MeltTask();
+    mEquipNaked->GetVars().SetVariableFloat("invUpper", hasUpper ? 1.0f : 0.0f);
+    mEquipNaked->GetVars().SetVariableFloat("invLower", hasLower ? 1.0f : 0.0f);
+    if (mState == 14) {
+        mEquipNaked->SetTimerStep(3.0f);
+        mEquipNaked->MeltTask();
     } else {
-        mUnkB30->SetTimerStep(-3.0f);
-        if (mUnkB30->GetTimer() > 0.0f) {
-            mUnkB30->MeltTask();
+        mEquipNaked->SetTimerStep(-3.0f);
+        if (mEquipNaked->GetTimer() > 0.0f) {
+            mEquipNaked->MeltTask();
         }
     }
 
-    PlaceAnime(&mUnk50[3], mUnkB0C, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
-    PlaceAnime(&mUnk50[3], mUnkB10, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
-    PlaceAnime(&mUnk50[10], mUnkB18, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
+    PlaceAnime(&mParts[3], mEquipStatus, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
+    PlaceAnime(&mParts[3], mCampStatus, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
+    PlaceAnime(&mParts[10], mCampSortAnime, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
     fn_801D3DF4();
 
-    if (mUnkADC != 0 && mUnkADC->GetModel() != 0) {
+    if (mEquipColorPalette != 0 && mEquipColorPalette->GetModel() != 0) {
         UnkCF8* icon = fn_801D8040();
         if (icon != 0) {
-            const db::ColorPalette* color = fn_8020BCEC(icon->mUnk08);
-            int id = Inventory::instance_->fn_80444828(icon->mUnk08);
+            const db::ColorPalette* color = fn_8020BCEC(icon->mNumber);
+            int id = Inventory::instance_->fn_80444828(icon->mNumber);
             const db::Item* item = db::GetItem(id);
             if (color != 0 && item != 0 && Inventory::instance_->GetItemNum(id) > 0) {
-                mUnkADC->GetModel()->SetVariableString("colorName", color->mName.c_str());
-                mUnkADC->GetModel()->SetVariableString("colorNameSub", color->mName.c_str());
-                mUnkADC->GetModel()->SetVariableString("itemName00", item->mName);
-                mUnkADC->GetModel()->SetVariableString("itemName01", L"");
+                mEquipColorPalette->GetModel()->SetVariableString("colorName", color->mName.c_str());
+                mEquipColorPalette->GetModel()->SetVariableString("colorNameSub", color->mName.c_str());
+                mEquipColorPalette->GetModel()->SetVariableString("itemName00", item->mName);
+                mEquipColorPalette->GetModel()->SetVariableString("itemName01", L"");
             } else {
-                mUnkADC->GetModel()->SetVariableString("colorName", L"???");
-                mUnkADC->GetModel()->SetVariableString("colorNameSub", L"???");
-                mUnkADC->GetModel()->SetVariableString("itemName00", L"");
-                mUnkADC->GetModel()->SetVariableString("itemName01", L"");
+                mEquipColorPalette->GetModel()->SetVariableString("colorName", L"???");
+                mEquipColorPalette->GetModel()->SetVariableString("colorNameSub", L"???");
+                mEquipColorPalette->GetModel()->SetVariableString("itemName00", L"");
+                mEquipColorPalette->GetModel()->SetVariableString("itemName01", L"");
             }
         }
     }
-    if (mUnkAE0 != 0 && mUnkAE0->GetModel() != 0) {
+    if (mEquipEffectPalette != 0 && mEquipEffectPalette->GetModel() != 0) {
         UnkCF8* icon = fn_801D8060();
         if (icon != 0) {
-            const db::ColorPalette* color = fn_8020BD14(icon->mUnk08);
-            int id = Inventory::instance_->fn_8044493C(icon->mUnk08);
+            const db::ColorPalette* color = fn_8020BD14(icon->mNumber);
+            int id = Inventory::instance_->fn_8044493C(icon->mNumber);
             const db::Item* item = db::GetItem(id);
-            if (icon->mUnk08 == 31) {
-                mUnkAE0->GetModel()->SetVariableString("colorName", GetMenuText(0, 10048));
-                mUnkAE0->GetModel()->SetVariableString("colorNameSub", GetMenuText(0, 10048));
-                mUnkAE0->GetModel()->SetVariableString("itemName00", L"");
-                mUnkAE0->GetModel()->SetVariableString("itemName01", L"");
+            if (icon->mNumber == 31) {
+                mEquipEffectPalette->GetModel()->SetVariableString("colorName", GetMenuText(0, 10048));
+                mEquipEffectPalette->GetModel()->SetVariableString("colorNameSub", GetMenuText(0, 10048));
+                mEquipEffectPalette->GetModel()->SetVariableString("itemName00", L"");
+                mEquipEffectPalette->GetModel()->SetVariableString("itemName01", L"");
             } else if (color != 0 && item != 0 && Inventory::instance_->GetItemNum(id) > 0) {
-                mUnkAE0->GetModel()->SetVariableString("colorName", color->mName.c_str());
-                mUnkAE0->GetModel()->SetVariableString("colorNameSub", color->mName.c_str());
-                mUnkAE0->GetModel()->SetVariableString("itemName00", L"");
-                mUnkAE0->GetModel()->SetVariableString("itemName01", L"");
+                mEquipEffectPalette->GetModel()->SetVariableString("colorName", color->mName.c_str());
+                mEquipEffectPalette->GetModel()->SetVariableString("colorNameSub", color->mName.c_str());
+                mEquipEffectPalette->GetModel()->SetVariableString("itemName00", L"");
+                mEquipEffectPalette->GetModel()->SetVariableString("itemName01", L"");
             } else {
-                mUnkAE0->GetModel()->SetVariableString("colorName", L"???");
-                mUnkAE0->GetModel()->SetVariableString("colorNameSub", L"???");
-                mUnkAE0->GetModel()->SetVariableString("itemName00", L"");
-                mUnkAE0->GetModel()->SetVariableString("itemName01", L"");
+                mEquipEffectPalette->GetModel()->SetVariableString("colorName", L"???");
+                mEquipEffectPalette->GetModel()->SetVariableString("colorNameSub", L"???");
+                mEquipEffectPalette->GetModel()->SetVariableString("itemName00", L"");
+                mEquipEffectPalette->GetModel()->SetVariableString("itemName01", L"");
             }
         }
     }
 
     for (int i = 0; i < 8; i++) {
         for (int j = 0; j < 8; j++) {
-            UnkCF8* icon = &mUnkCF8[i][j];
-            if (icon->mUnk00 != 0) {
-                if (mUnkB8C >= 0 && (mUnk7C == 5 || mUnk7C == 8)) {
-                    if (icon->mUnk0C != 0) {
-                        icon->mUnk00->SetVisible(1);
-                        icon->mUnk04->SetVisible(0);
-                        PlaceAnime(&mUnk50[mUnkB8C], icon->mUnk00, atn::Vector3(0.0f, 0.0f, 0.0f),
+            UnkCF8* icon = &mColorTable[i][j];
+            if (icon->mIcon != 0) {
+                if (mPalettePart >= 0 && (mState == 5 || mState == 8)) {
+                    if (icon->mIsOwned != 0) {
+                        icon->mIcon->SetVisible(1);
+                        icon->mIconNone->SetVisible(0);
+                        PlaceAnime(&mParts[mPalettePart], icon->mIcon, atn::Vector3(0.0f, 0.0f, 0.0f),
                                    atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
                     } else {
-                        icon->mUnk00->SetVisible(0);
-                        icon->mUnk04->SetVisible(1);
-                        PlaceAnime(&mUnk50[mUnkB8C], icon->mUnk04, atn::Vector3(0.0f, 0.0f, 0.0f),
+                        icon->mIcon->SetVisible(0);
+                        icon->mIconNone->SetVisible(1);
+                        PlaceAnime(&mParts[mPalettePart], icon->mIconNone, atn::Vector3(0.0f, 0.0f, 0.0f),
                                    atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
                     }
                 } else {
-                    icon->mUnk00->SetVisible(0);
-                    icon->mUnk04->SetVisible(0);
+                    icon->mIcon->SetVisible(0);
+                    icon->mIconNone->SetVisible(0);
                 }
             }
         }
     }
     for (int i = 0; i < 8; i++) {
         for (int j = 0; j < 4; j++) {
-            UnkCF8* icon = &mUnk10F8[i][j];
-            if (icon->mUnk00 != 0) {
-                if (mUnkB8C >= 0 && (mUnk7C == 5 || mUnk7C == 9)) {
-                    if (icon->mUnk0C != 0) {
-                        icon->mUnk00->SetVisible(1);
-                        icon->mUnk04->SetVisible(1);
-                        PlaceAnime(&mUnk50[mUnkB8C], icon->mUnk00, atn::Vector3(0.0f, 0.0f, 0.0f),
+            UnkCF8* icon = &mEffectTable[i][j];
+            if (icon->mIcon != 0) {
+                if (mPalettePart >= 0 && (mState == 5 || mState == 9)) {
+                    if (icon->mIsOwned != 0) {
+                        icon->mIcon->SetVisible(1);
+                        icon->mIconNone->SetVisible(1);
+                        PlaceAnime(&mParts[mPalettePart], icon->mIcon, atn::Vector3(0.0f, 0.0f, 0.0f),
                                    atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
-                        PlaceAnime(&mUnk50[mUnkB8C], icon->mUnk04, atn::Vector3(0.0f, 0.0f, 0.0f),
+                        PlaceAnime(&mParts[mPalettePart], icon->mIconNone, atn::Vector3(0.0f, 0.0f, 0.0f),
                                    atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
                     } else {
-                        icon->mUnk00->SetVisible(0);
-                        icon->mUnk04->SetVisible(1);
-                        PlaceAnime(&mUnk50[mUnkB8C], icon->mUnk04, atn::Vector3(0.0f, 0.0f, 0.0f),
+                        icon->mIcon->SetVisible(0);
+                        icon->mIconNone->SetVisible(1);
+                        PlaceAnime(&mParts[mPalettePart], icon->mIconNone, atn::Vector3(0.0f, 0.0f, 0.0f),
                                    atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
                     }
                 } else {
-                    icon->mUnk00->SetVisible(0);
-                    icon->mUnk04->SetVisible(0);
+                    icon->mIcon->SetVisible(0);
+                    icon->mIconNone->SetVisible(0);
                 }
             }
         }
@@ -789,222 +789,222 @@ void CosEditProtector::VFunc23() {
     }
     if (playerType >= 0) {
         CharaStatus* status = HasOwnStatus(chara) ? &chara->mStatus : &Inventory::instance_->mStatus[playerType];
-        atn::D2A_Task* statusTask = mUnkB0C != 0 ? mUnkB0C->GetModel() : 0;
+        atn::D2A_Task* statusTask = mEquipStatus != 0 ? mEquipStatus->GetModel() : 0;
         if (statusTask != 0) {
             atn::D2ARect rect;
             rect = statusTask->GetRect("null_status");
-            mUnkB10->GetModel()->SetVRect("basePos", rect);
+            mCampStatus->GetModel()->SetVRect("basePos", rect);
         }
-        if (mUnk484.size() == 0 && mUnkA88 <= 0 && !fn_801CE4CC()) {
-            fn_80511AE0(mUnkB10->GetModel(), status, playerType, HasOwnStatus(chara) ? 0 : 1);
-            fn_801E714C(playerType, mUnkACC->GetModel());
+        if (mLoadings.size() == 0 && mLoadWaitFrame <= 0 && !fn_801CE4CC()) {
+            fn_80511AE0(mCampStatus->GetModel(), status, playerType, HasOwnStatus(chara) ? 0 : 1);
+            fn_801E714C(playerType, mEquipSelect->GetModel());
             const db::CharaIdTable* name = fn_802091E8(playerType);
-            if (name != 0 && mUnkB0C != 0 && mUnkB0C->GetModel() != 0) {
-                mUnkB0C->GetModel()->SetVariableString("nowName", name->mShortName);
-                mUnkB0C->GetModel()->SetVariableString("nowNameSub", name->mShortName);
+            if (name != 0 && mEquipStatus != 0 && mEquipStatus->GetModel() != 0) {
+                mEquipStatus->GetModel()->SetVariableString("nowName", name->mShortName);
+                mEquipStatus->GetModel()->SetVariableString("nowNameSub", name->mShortName);
             }
-            mUnk50[3].mAnime = mUnkB10;
-            fn_801E75F8(playerType, status, 0, &mUnk50[3]);
-            mUnk50[3].mAnime = 0;
+            mParts[3].mAnime = mCampStatus;
+            fn_801E75F8(playerType, status, 0, &mParts[3]);
+            mParts[3].mAnime = 0;
         }
 
         atn::D3Anime* palette = 0;
-        switch (mUnk7C) {
+        switch (mState) {
             case 5:
-                palette = mUnkADC;
+                palette = mEquipColorPalette;
                 break;
             case 4:
             case 14:
-                palette = mUnkAD8;
+                palette = mEquipColorSelect;
                 break;
         }
         for (int i = 0; i < 9; i++) {
-            mUnkB94[i]->SetVisible(0);
+            mColorIcons[i]->SetVisible(0);
         }
         for (int i = 0; i < 32; i++) {
-            mUnk12F8[i]->SetVisible(0);
+            mEffectIcons[i]->SetVisible(0);
         }
-        mUnk1378->SetVisible(0);
+        mColorIconNone->SetVisible(0);
         if (palette != 0) {
             for (int i = 0; i < 9; i++) {
-                mUnkB94[i]->SetVisible(1);
-                PlaceAnime(&mUnk50[mUnkB8C], mUnkB94[i], atn::Vector3(0.0f, 0.0f, 0.0f),
+                mColorIcons[i]->SetVisible(1);
+                PlaceAnime(&mParts[mPalettePart], mColorIcons[i], atn::Vector3(0.0f, 0.0f, 0.0f),
                            atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
-                if (mUnkAD8 != 0 && mUnkAD8->GetModel() != 0) {
-                    atn::D2A_Task* task = mUnkAD8->GetModel();
+                if (mEquipColorSelect != 0 && mEquipColorSelect->GetModel() != 0) {
+                    atn::D2A_Task* task = mEquipColorSelect->GetModel();
                     char name[0x40];
                     sprintf(name, "palette%02d", i);
                     atn::D2ARect rect = task->GetRect(name);
-                    mUnkB94[i]->GetModel()->SetVariableRect("base_pos", rect);
+                    mColorIcons[i]->GetModel()->SetVariableRect("base_pos", rect);
                 }
             }
-            fn_801D7560(playerType, status, &mUnk50[mUnkB8C], palette);
+            fn_801D7560(playerType, status, &mParts[mPalettePart], palette);
         }
     }
 
-    if (mUnkAD8 != 0 && mUnkAD8->GetModel() != 0) {
+    if (mEquipColorSelect != 0 && mEquipColorSelect->GetModel() != 0) {
         if (Inventory::instance_->GetUnk80444A50Num(0) > 0 || Inventory::instance_->GetUnk80444A50Num(1) > 0) {
-            mUnkAD8->GetModel()->SetVariableColor("selectInvCol", 255.0f, 0);
+            mEquipColorSelect->GetModel()->SetVariableColor("selectInvCol", 255.0f, 0);
         } else {
-            mUnkAD8->GetModel()->SetVariableColor("selectInvCol", 64.0f, 0);
+            mEquipColorSelect->GetModel()->SetVariableColor("selectInvCol", 64.0f, 0);
         }
     }
 
     for (int i = 0; i < 10; i++) {
         for (int j = 0; j < 8; j++) {
-            mUnkBB8[i][j]->SetVisible(0);
+            mSetColorIcons[i][j]->SetVisible(0);
         }
     }
-    mUnkB18->SetVisible(mUnk7C == 6);
-    if (mUnkB8C >= 0 && (mUnk7C == 6 || mUnk7C == 7)) {
-        PlaceAnime(&mUnk50[mUnkB8C], mUnkB18, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
+    mCampSortAnime->SetVisible(mState == 6);
+    if (mPalettePart >= 0 && (mState == 6 || mState == 7)) {
+        PlaceAnime(&mParts[mPalettePart], mCampSortAnime, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
                    "reference");
         char name[0x20];
         sprintf(name, "sort_null");
-        atn::D2ARect rect = mUnk108[1].mUnk34->GetModel()->GetRect(name);
-        mUnkB18->GetModel()->SetVRect("basePos", rect);
-        mUnkB18->GetModel()->SetVariableFloat("titleType", 4.0f);
-        mUnkB18->GetModel()->SetVariableString("string0001(1)(1)", lbl_8087F1E4->GetText(418));
-        mUnkB18->GetModel()->SetVariableString("sortMainName", lbl_8087F1E4->GetText(419));
-        mUnkB18->GetModel()->SetVariableString("sortSubName", lbl_8087F1E4->GetText(420));
-        if (mUnk1BB0 == 0) {
-            mUnkB18->GetModel()->SetVariableFloat("sortID", 1.0f);
-            mUnkB18->GetModel()->SetVariableFloat("sortSub", 0.0f);
+        atn::D2ARect rect = mBoards[1].mBase->GetModel()->GetRect(name);
+        mCampSortAnime->GetModel()->SetVRect("basePos", rect);
+        mCampSortAnime->GetModel()->SetVariableFloat("titleType", 4.0f);
+        mCampSortAnime->GetModel()->SetVariableString("string0001(1)(1)", lbl_8087F1E4->GetText(418));
+        mCampSortAnime->GetModel()->SetVariableString("sortMainName", lbl_8087F1E4->GetText(419));
+        mCampSortAnime->GetModel()->SetVariableString("sortSubName", lbl_8087F1E4->GetText(420));
+        if (mIsOtherSets == 0) {
+            mCampSortAnime->GetModel()->SetVariableFloat("sortID", 1.0f);
+            mCampSortAnime->GetModel()->SetVariableFloat("sortSub", 0.0f);
             for (int i = 0; i < 10; i++) {
-                fn_801D77A0(&Inventory::instance_->GetSavedColors(i), mUnkBB8[i], &mUnk50[mUnkB8C], mUnk108[1].mUnk00[i],
+                fn_801D77A0(&Inventory::instance_->GetSavedColors(i), mSetColorIcons[i], &mParts[mPalettePart], mBoards[1].mLines[i],
                             -1);
             }
         } else {
-            mUnkB18->GetModel()->SetVariableFloat("sortID", 0.0f);
-            mUnkB18->GetModel()->SetVariableFloat("sortSub", 1.0f);
-            for (unsigned int i = 0; i < mUnk1BD0.size(); i++) {
-                fn_801D77A0(&Inventory::instance_->mDefaultColors[mUnk1BD0[i].mUnk00], mUnkBB8[i], &mUnk50[mUnkB8C],
-                            mUnk108[1].mUnk00[i], mUnk1BD0[i].mUnk04);
+            mCampSortAnime->GetModel()->SetVariableFloat("sortID", 0.0f);
+            mCampSortAnime->GetModel()->SetVariableFloat("sortSub", 1.0f);
+            for (unsigned int i = 0; i < mOtherSets.size(); i++) {
+                fn_801D77A0(&Inventory::instance_->mDefaultColors[mOtherSets[i].mIndex], mSetColorIcons[i], &mParts[mPalettePart],
+                            mBoards[1].mLines[i], mOtherSets[i].mPlayerType);
             }
         }
     }
 
-    if (mUnk1F0 != 0 && mUnk54[11].IsFinished()) {
-        mUnk1F0 = 0;
+    if (mIsBoardMove != 0 && mMotions[11].IsFinished()) {
+        mIsBoardMove = 0;
     }
 
-    mUnkB1C->FreezeTask();
-    mUnkB20->FreezeTask();
+    mCampCharaSelect->FreezeTask();
+    mCampCharaSelect2->FreezeTask();
     int charaNum;
-    if (mUnk1E0 == 0) {
-        charaNum = mUnk48->mUnk1224.size();
+    if (mIsColorPage == 0) {
+        charaNum = mCampTask->mMembers.size();
     } else {
-        charaNum = mUnk48->mUnk1268.size();
+        charaNum = mCampTask->mActiveMembers.size();
     }
-    if (mUnk48->mUnk11F0 == this && mUnk48->mUnk11F8 != 1 && charaNum > 1) {
-        if (mUnk1E0 == 0) {
-            mUnkB1C->MeltTask();
+    if (mCampTask->mCurrentParts == this && mCampTask->mIsCameraMove != 1 && charaNum > 1) {
+        if (mIsColorPage == 0) {
+            mCampCharaSelect->MeltTask();
         } else {
-            mUnkB20->MeltTask();
+            mCampCharaSelect2->MeltTask();
         }
-        if (mUnkD4 != 0 && (mUnk7C == 0 || mUnk7C == 4)) {
-            mUnkB1C->SetTimerStep(1.0f);
-            mUnkB20->SetTimerStep(1.0f);
-            if (mUnkF4 == 0) {
+        if (mCurrentChara != 0 && (mState == 0 || mState == 4)) {
+            mCampCharaSelect->SetTimerStep(1.0f);
+            mCampCharaSelect2->SetTimerStep(1.0f);
+            if (mMoveDirection == 0) {
                 atn::Vector3 position =
-                    atn::RenderManager::instance_->GetScreenPosition(mUnkD4->mMoveTarget + mUnkD4->mUnk4A0);
+                    atn::RenderManager::instance_->GetScreenPosition(mCurrentChara->mMoveTarget + mCurrentChara->mUnk4A0);
                 position.x -= 4.0f;
-                if (mUnk1E0 == 0) {
+                if (mIsColorPage == 0) {
                     position.y = 220.0f;
                 } else {
                     position.y = 250.0f;
                 }
-                mUnkB1C->GetVars().SetVariablePos("base_point", position.x, 0);
-                mUnkB1C->GetVars().SetVariablePos("base_point", position.y, 1);
-                mUnkB20->GetVars().SetVariablePos("base_point", position.x, 0);
-                mUnkB20->GetVars().SetVariablePos("base_point", position.y, 1);
+                mCampCharaSelect->GetVars().SetVariablePos("base_point", position.x, 0);
+                mCampCharaSelect->GetVars().SetVariablePos("base_point", position.y, 1);
+                mCampCharaSelect2->GetVars().SetVariablePos("base_point", position.x, 0);
+                mCampCharaSelect2->GetVars().SetVariablePos("base_point", position.y, 1);
             }
         } else {
-            mUnkB1C->SetTimerStep(-1.0f);
-            mUnkB20->SetTimerStep(-1.0f);
+            mCampCharaSelect->SetTimerStep(-1.0f);
+            mCampCharaSelect2->SetTimerStep(-1.0f);
         }
-        mUnkB1C->GetVars().SetVariableFloat("arrowL", 0.0f);
-        mUnkB1C->GetVars().SetVariableFloat("arrowR", 0.0f);
-        mUnkB20->GetVars().SetVariableFloat("arrowL", 0.0f);
-        mUnkB20->GetVars().SetVariableFloat("arrowR", 0.0f);
-        if (mUnkF8 > 0.0f) {
-            mUnkB1C->GetVars().SetVariableFloat("arrowR", mUnkF8);
-            mUnkB20->GetVars().SetVariableFloat("arrowR", mUnkF8);
-        } else if (mUnkF8 < 0.0f) {
-            mUnkB1C->GetVars().SetVariableFloat("arrowL", -mUnkF8);
-            mUnkB20->GetVars().SetVariableFloat("arrowL", -mUnkF8);
+        mCampCharaSelect->GetVars().SetVariableFloat("arrowL", 0.0f);
+        mCampCharaSelect->GetVars().SetVariableFloat("arrowR", 0.0f);
+        mCampCharaSelect2->GetVars().SetVariableFloat("arrowL", 0.0f);
+        mCampCharaSelect2->GetVars().SetVariableFloat("arrowR", 0.0f);
+        if (mArrow > 0.0f) {
+            mCampCharaSelect->GetVars().SetVariableFloat("arrowR", mArrow);
+            mCampCharaSelect2->GetVars().SetVariableFloat("arrowR", mArrow);
+        } else if (mArrow < 0.0f) {
+            mCampCharaSelect->GetVars().SetVariableFloat("arrowL", -mArrow);
+            mCampCharaSelect2->GetVars().SetVariableFloat("arrowL", -mArrow);
         }
     } else {
-        mUnkB1C->SetTimer(0.0f);
-        mUnkB1C->SetTimerStep(1.0f);
-        mUnkB20->SetTimer(0.0f);
-        mUnkB20->SetTimerStep(1.0f);
+        mCampCharaSelect->SetTimer(0.0f);
+        mCampCharaSelect->SetTimerStep(1.0f);
+        mCampCharaSelect2->SetTimer(0.0f);
+        mCampCharaSelect2->SetTimerStep(1.0f);
     }
 
-    if (mUnkB84 != 0) {
+    if (mCampSort != 0) {
         int type = GetEditChara() != 0 ? GetEditChara()->mUnk4C : -1;
-        mUnkB84->FreezeTask();
-        if (mUnk7C == 2 || mUnk7C == 3) {
+        mCampSort->FreezeTask();
+        if (mState == 2 || mState == 3) {
             atn::D2ARect rect;
             rect.mField00 = 515.0f;
             rect.mField04 = 360.0f;
             rect.mField0C = 1.0f;
             rect.mField08 = 1.0f;
-            mUnkB84->SetVRect("basePos", rect);
-            if (mUnk7C == 3) {
-                int num = mUnkB4C.size();
-                if (num != 0 && mUnk80 < num) {
+            mCampSort->SetVRect("basePos", rect);
+            if (mState == 3) {
+                int num = mWeaponItems.size();
+                if (num != 0 && mCursor < num) {
                     if (lbl_8087F580->fn_804A4264() >= -5.0f) {
-                        mUnkB84->MeltTask();
+                        mCampSort->MeltTask();
                     }
                     switch (type) {
                         case 0:
                         case 2:
                         case 3:
                         case 6:
-                            mUnkB84->GetVars().SetVariableString("sortMainName", GetMenuText(0, 401));
+                            mCampSort->GetVars().SetVariableString("sortMainName", GetMenuText(0, 401));
                             break;
                         case 1:
                         case 4:
                         case 5:
-                            mUnkB84->GetVars().SetVariableString("sortMainName", GetMenuText(0, 403));
+                            mCampSort->GetVars().SetVariableString("sortMainName", GetMenuText(0, 403));
                             break;
                     }
-                    mUnkB84->GetVars().SetVariableString("sortSubName", GetMenuText(0, 406));
-                    if (mUnkB80 == 1) {
-                        mUnkB84->GetVars().SetVariableFloat("sortID", 0.0f);
-                        mUnkB84->GetVars().SetVariableFloat("sortSub", 1.0f);
-                    } else if (mUnkB80 == 0) {
-                        mUnkB84->GetVars().SetVariableFloat("sortID", 1.0f);
-                        mUnkB84->GetVars().SetVariableFloat("sortSub", 0.0f);
+                    mCampSort->GetVars().SetVariableString("sortSubName", GetMenuText(0, 406));
+                    if (mWeaponSort == 1) {
+                        mCampSort->GetVars().SetVariableFloat("sortID", 0.0f);
+                        mCampSort->GetVars().SetVariableFloat("sortSub", 1.0f);
+                    } else if (mWeaponSort == 0) {
+                        mCampSort->GetVars().SetVariableFloat("sortID", 1.0f);
+                        mCampSort->GetVars().SetVariableFloat("sortSub", 0.0f);
                     }
                 }
-            } else if (mUnk7C == 2) {
-                int num = mUnkB34[mUnk1E4].size();
-                if (num != 0 && mUnk80 < num) {
+            } else if (mState == 2) {
+                int num = mArmorItems[mSlot].size();
+                if (num != 0 && mCursor < num) {
                     if (lbl_8087F580->fn_804A4264() >= -5.0f) {
-                        mUnkB84->MeltTask();
+                        mCampSort->MeltTask();
                     }
                     switch (type) {
                         case 0:
                         case 2:
                         case 3:
                         case 6:
-                            mUnkB84->GetVars().SetVariableString("sortMainName", GetMenuText(0, 402));
+                            mCampSort->GetVars().SetVariableString("sortMainName", GetMenuText(0, 402));
                             break;
                         case 1:
                         case 4:
                         case 5:
-                            mUnkB84->GetVars().SetVariableString("sortMainName", GetMenuText(0, 404));
+                            mCampSort->GetVars().SetVariableString("sortMainName", GetMenuText(0, 404));
                             break;
                     }
-                    mUnkB84->GetVars().SetVariableString("sortSubName", GetMenuText(0, 406));
-                    if (mUnkB7C == 1) {
-                        mUnkB84->GetVars().SetVariableFloat("sortID", 0.0f);
-                        mUnkB84->GetVars().SetVariableFloat("sortSub", 1.0f);
-                    } else if (mUnkB7C == 0) {
-                        mUnkB84->GetVars().SetVariableFloat("sortID", 1.0f);
-                        mUnkB84->GetVars().SetVariableFloat("sortSub", 0.0f);
+                    mCampSort->GetVars().SetVariableString("sortSubName", GetMenuText(0, 406));
+                    if (mArmorSort == 1) {
+                        mCampSort->GetVars().SetVariableFloat("sortID", 0.0f);
+                        mCampSort->GetVars().SetVariableFloat("sortSub", 1.0f);
+                    } else if (mArmorSort == 0) {
+                        mCampSort->GetVars().SetVariableFloat("sortID", 1.0f);
+                        mCampSort->GetVars().SetVariableFloat("sortSub", 0.0f);
                     }
                 }
             }
@@ -1014,15 +1014,15 @@ void CosEditProtector::VFunc23() {
     if (fn_801D0BAC()) {
         lbl_8087F580->fn_804A65A0(lbl_8087F1E4->GetText(269));
     }
-    if (IsActivePage() && mUnk48->mUnk458 >= 25.0f && GetEditChara() != 0 && GetEditChara()->mUnk48 != 0) {
+    if (IsActivePage() && mCampTask->mCameraFrame >= 25.0f && GetEditChara() != 0 && GetEditChara()->mUnk48 != 0) {
         float offset = 60.0f * lbl_8087F580->fn_804A4280();
         lbl_8087F580->AddButtonHint(16, atn::Vector3(0.0f, -offset, 0.0f), 0);
     }
 }
 
 void CosEditProtector::fn_801D3DF4() {
-    mUnkB90->SetVisible(0);
-    if (mUnk48->mUnk11F0 != this) {
+    mColorIconCursor->SetVisible(0);
+    if (mCampTask->mCurrentParts != this) {
         return;
     }
     atn::Matrix3x4 matrix;  // not used, but the game sets it (0x801D3E38)
@@ -1032,25 +1032,25 @@ void CosEditProtector::fn_801D3DF4() {
     int cursorType = 0;
     LayoutPart* part = 0;
     atn::D3Anime* anime = 0;
-    switch (mUnk7C) {
+    switch (mState) {
         case 0:
-            sprintf(name, "select_cursor%d", mUnk1B98 + 1);
-            rect = mUnkACC->GetModel()->GetRect(name);
-            fn_805118B8(mUnkACC->GetModel(), sSelectTextNames[mUnk1B98], &mUnk50[1], &rect, 0);
+            sprintf(name, "select_cursor%d", mSelectCursor + 1);
+            rect = mEquipSelect->GetModel()->GetRect(name);
+            fn_805118B8(mEquipSelect->GetModel(), sSelectTextNames[mSelectCursor], &mParts[1], &rect, 0);
             break;
         case 2:
         case 3:
-            if (mUnk80 >= 0 && mUnk84 > 0) {
-                sprintf(name, "camp_cursor%d", mUnk80 - mUnk88 + 1);
-                rect = mUnk108[0].mUnk34->GetModel()->GetRect(name);
-                atn::D2A_TaskInstanceBase<32, 8>* bar = mUnk108[0].mUnk38->GetModel();
+            if (mCursor >= 0 && mItemNum > 0) {
+                sprintf(name, "camp_cursor%d", mCursor - mTop + 1);
+                rect = mBoards[0].mBase->GetModel()->GetRect(name);
+                atn::D2A_TaskInstanceBase<32, 8>* bar = mBoards[0].mScrollBar->GetModel();
                 if (bar != 0) {
                     bar->SetVariableFloat("s_hightMax", 210.0f);
-                    fn_804A4930(bar, mUnk88, mUnk84, mUnk8C);
+                    fn_804A4930(bar, mTop, mItemNum, mRowNum);
                 }
-                SetPartCursor(mUnk108[0].mUnk00[mUnk80 - mUnk88]->GetModel(), 0, &mUnk50[1], &rect, 0);
+                SetPartCursor(mBoards[0].mLines[mCursor - mTop]->GetModel(), 0, &mParts[1], &rect, 0);
             } else {
-                atn::D2A_TaskInstanceBase<32, 8>* bar = mUnk108[0].mUnk38->GetModel();
+                atn::D2A_TaskInstanceBase<32, 8>* bar = mBoards[0].mScrollBar->GetModel();
                 if (bar != 0) {
                     bar->SetVariableFloat("s_hightMax", 210.0f);
                     fn_804A4930(bar, 0, 1, 1);
@@ -1058,17 +1058,17 @@ void CosEditProtector::fn_801D3DF4() {
             }
             break;
         case 10:
-            if (mUnk80 >= 0 && mUnk84 > 0) {
-                sprintf(name, "camp_cursor%d", mUnk80 - mUnk88 + 1);
-                rect = mUnk108[2].mUnk34->GetModel()->GetRect(name);
-                atn::D2A_TaskInstanceBase<32, 8>* bar = mUnk108[2].mUnk38->GetModel();
+            if (mCursor >= 0 && mItemNum > 0) {
+                sprintf(name, "camp_cursor%d", mCursor - mTop + 1);
+                rect = mBoards[2].mBase->GetModel()->GetRect(name);
+                atn::D2A_TaskInstanceBase<32, 8>* bar = mBoards[2].mScrollBar->GetModel();
                 if (bar != 0) {
                     bar->SetVariableFloat("s_hightMax", 270.0f);
-                    fn_804A4930(bar, mUnk88, mUnk84, mUnk8C);
+                    fn_804A4930(bar, mTop, mItemNum, mRowNum);
                 }
-                SetPartCursor(mUnk108[2].mUnk00[mUnk80 - mUnk88]->GetModel(), 0, &mUnk50[8], &rect, 0);
+                SetPartCursor(mBoards[2].mLines[mCursor - mTop]->GetModel(), 0, &mParts[8], &rect, 0);
             } else {
-                atn::D2A_TaskInstanceBase<32, 8>* bar = mUnk108[2].mUnk38->GetModel();
+                atn::D2A_TaskInstanceBase<32, 8>* bar = mBoards[2].mScrollBar->GetModel();
                 if (bar != 0) {
                     bar->SetVariableFloat("s_hightMax", 210.0f);
                     fn_804A4930(bar, 0, 1, 1);
@@ -1076,57 +1076,57 @@ void CosEditProtector::fn_801D3DF4() {
             }
             break;
         case 4:
-            sprintf(name, "select_cursor%d", mUnk1BA0 + 1);
-            rect = mUnkAD8->GetModel()->GetRect(name);
-            fn_805118B8(mUnkAD8->GetModel(), sColorTextNames[mUnk1BA0], &mUnk50[8], &rect, 0);
+            sprintf(name, "select_cursor%d", mColorSelectCursor + 1);
+            rect = mEquipColorSelect->GetModel()->GetRect(name);
+            fn_805118B8(mEquipColorSelect->GetModel(), sColorTextNames[mColorSelectCursor], &mParts[8], &rect, 0);
             break;
         case 6: {
-            int index = mUnk1BB0 == 1 ? mUnk1BA8 : mUnk1BA4;
+            int index = mIsOtherSets == 1 ? mOtherSetCursor : mSetCursor;
             sprintf(name, "select_cursor%d", index + 1);
-            rect = mUnk108[1].mUnk34->GetModel()->GetRect(name);
-            SetPartCursor(mUnk108[1].mUnk00[index]->GetModel(), 0, &mUnk50[8], &rect, 0);
+            rect = mBoards[1].mBase->GetModel()->GetRect(name);
+            SetPartCursor(mBoards[1].mLines[index]->GetModel(), 0, &mParts[8], &rect, 0);
             break;
         }
         case 7:
-            sprintf(name, "select_cursor%d", mUnk1BAC + 1);
-            rect = mUnk108[1].mUnk34->GetModel()->GetRect(name);
-            SetPartCursor(mUnk108[1].mUnk00[mUnk1BAC]->GetModel(), 0, &mUnk50[8], &rect, 0);
+            sprintf(name, "select_cursor%d", mSaveSetCursor + 1);
+            rect = mBoards[1].mBase->GetModel()->GetRect(name);
+            SetPartCursor(mBoards[1].mLines[mSaveSetCursor]->GetModel(), 0, &mParts[8], &rect, 0);
             break;
         case 5:
             cursorType = 2;
-            part = &mUnk50[8];
-            anime = mUnkADC;
-            sprintf(name, "palette%02d", mUnk1BB8);
+            part = &mParts[8];
+            anime = mEquipColorPalette;
+            sprintf(name, "palette%02d", mPaletteCursor);
             break;
         case 8:
             cursorType = 2;
-            part = &mUnk50[8];
-            anime = mUnkADC;
-            sprintf(name, "slt_palette%d%d", mUnk1FC, mUnk1F8);
+            part = &mParts[8];
+            anime = mEquipColorPalette;
+            sprintf(name, "slt_palette%d%d", mColorRow, mColorColumn);
             break;
         case 9:
             cursorType = 2;
-            part = &mUnk50[8];
-            anime = mUnkAE0;
-            sprintf(name, "slt_palette%d%d", mUnk204, mUnk200);
+            part = &mParts[8];
+            anime = mEquipEffectPalette;
+            sprintf(name, "slt_palette%d%d", mEffectRow, mEffectColumn);
             break;
         case 11:
-            sprintf(name, "list_cursor%d", mUnk1BBC + 1);
-            rect = mUnkB2C->GetRect(name);
+            sprintf(name, "list_cursor%d", mBestCursor + 1);
+            rect = mEquipBest->GetRect(name);
             lbl_8087F580->SetCursor(0, 0, &rect, 0);
             break;
         case 14:
-            sprintf(name, "list_cursor%d", mUnk1BC0 + 1);
-            rect = mUnkB30->GetRect(name);
+            sprintf(name, "list_cursor%d", mNakedCursor + 1);
+            rect = mEquipNaked->GetRect(name);
             lbl_8087F580->SetCursor(0, 0, &rect, 0);
             break;
     }
-    if (cursorType == 2 && part != 0 && anime != 0 && mUnkB8C >= 0) {
-        mUnkB90->SetVisible(1);
-        PlaceAnime(part, mUnkB90, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
+    if (cursorType == 2 && part != 0 && anime != 0 && mPalettePart >= 0) {
+        mColorIconCursor->SetVisible(1);
+        PlaceAnime(part, mColorIconCursor, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
         if (anime != 0 && anime->GetModel() != 0) {
             atn::D2ARect cursor = anime->GetModel()->GetRect(name);
-            mUnkB90->GetModel()->SetVRect("base_pos", cursor);
+            mColorIconCursor->GetModel()->SetVRect("base_pos", cursor);
         }
     }
 }
@@ -1134,42 +1134,42 @@ void CosEditProtector::fn_801D3DF4() {
 void CosEditProtector::fn_801D463C(LayoutPart* part, Unk108* boards, int kind, int no, int motion) {
     switch (kind) {
         case 5:
-            boards[1].mUnk40 = motion;
-            boards[1].mUnk3C = no;
-            mUnkB8C = no;
+            boards[1].mMotion = motion;
+            boards[1].mPart = no;
+            mPalettePart = no;
             break;
         case 6:
-            boards[2].mUnk3C = no;
-            boards[2].mUnk40 = motion;
+            boards[2].mPart = no;
+            boards[2].mMotion = motion;
             break;
         case 7:
-            part->mAnime = mUnkADC;
-            mUnkADC->SetVisible(1);
-            mUnkB8C = no;
+            part->mAnime = mEquipColorPalette;
+            mEquipColorPalette->SetVisible(1);
+            mPalettePart = no;
             break;
         case 8:
-            part->mAnime = mUnkAE0;
-            mUnkAE0->SetVisible(1);
-            mUnkB8C = no;
+            part->mAnime = mEquipEffectPalette;
+            mEquipEffectPalette->SetVisible(1);
+            mPalettePart = no;
             break;
         case 4:
-            part->mAnime = mUnkAD8;
-            mUnkAD8->SetVisible(1);
-            mUnkB8C = no;
+            part->mAnime = mEquipColorSelect;
+            mEquipColorSelect->SetVisible(1);
+            mPalettePart = no;
             break;
         default:
-            part->mAnime = mUnkAD8;
-            mUnkAD8->SetVisible(1);
+            part->mAnime = mEquipColorSelect;
+            mEquipColorSelect->SetVisible(1);
             break;
     }
 }
 
 void CosEditProtector::VFunc09() {
-    if (mUnk484.size() == 0 && mUnkA88 <= 0 && !fn_801CE4CC()) {
+    if (mLoadings.size() == 0 && mLoadWaitFrame <= 0 && !fn_801CE4CC()) {
         atn::Pad* pad = atn::Pad::instance_;
-        if (mUnk1F0 == 0 && mUnkF4 == 0 && mUnkFC == 0 && mUnkF0 == 0) {
+        if (mIsBoardMove == 0 && mMoveDirection == 0 && mUnkFC == 0 && mIsShowWait == 0) {
             int move = 0;
-            if (mUnk7C == 0 || mUnk7C == 4) {
+            if (mState == 0 || mState == 4) {
                 if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_2) || pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_23) ||
                     pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_10)) {
                     move = -1;
@@ -1180,7 +1180,7 @@ void CosEditProtector::VFunc09() {
                 } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_6)) {
                     move = 1;
                 }
-            } else if (mUnk7C != 13) {
+            } else if (mState != 13) {
                 if (pad->IsClassicController(atn::Pad::PORT_0)) {
                     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_10)) {
                         move = -1;
@@ -1193,14 +1193,14 @@ void CosEditProtector::VFunc09() {
             }
             if (move != 0) {
                 NewCampTask::Member* chara = fn_801CDD9C(move);
-                if (chara != 0 && chara->mPlayerType != mUnkD4->mUnk4C) {
+                if (chara != 0 && chara->mPlayerType != mCurrentChara->mUnk4C) {
                     fn_801CDE14(chara, move);
                     PlaySystemSe(10);
                 }
             }
         }
-        if (mUnkF4 == 0) {
-            switch (mUnk7C) {
+        if (mMoveDirection == 0) {
+            switch (mState) {
                 case 0:
                     fn_801D80BC();
                     break;
@@ -1248,36 +1248,36 @@ void CosEditProtector::VFunc09() {
 }
 
 void CosEditProtector::VFunc11(int value) {
-    int previous = mUnk7C;
-    mUnk7C = value;
+    int previous = mState;
+    mState = value;
     switch (value) {
         case 1:
             fn_801CE5B0(0, 0);
             mUnkFC = 1;
-            mUnk48->ChangePage(0);
+            mCampTask->ChangePage(0);
             PlaySystemSe(8);
             mUnk58 = -1.0f;
             break;
         case 0:
             fn_801CE5B0(0, 1);
             mUnkFC = 0;
-            mUnk80 = mUnk1B98;
-            mUnk84 = 5;
-            mUnk88 = 0;
-            mUnk8C = 5;
+            mCursor = mSelectCursor;
+            mItemNum = 5;
+            mTop = 0;
+            mRowNum = 5;
             break;
         case 2:
             fn_801CE5B0(2, 1);
             mUnkFC = 0;
             fn_801DD26C(GetEditChara()->mUnk4C);
-            fn_801E6EF0(GetEditChara()->mUnk4C, mUnk1E4, mUnk80, mUnk88, 1);
+            fn_801E6EF0(GetEditChara()->mUnk4C, mSlot, mCursor, mTop, 1);
             fn_801E6714();
             break;
         case 3:
             fn_801CE5B0(3, 1);
             mUnkFC = 0;
-            fn_801E07A4(GetEditChara()->mUnk4C, mUnk1E4);
-            fn_801E6FC8(GetEditChara()->mUnk4C, mUnk1E4, mUnk80, mUnk88, 1);
+            fn_801E07A4(GetEditChara()->mUnk4C, mSlot);
+            fn_801E6FC8(GetEditChara()->mUnk4C, mSlot, mCursor, mTop, 1);
             fn_801E6B10();
             break;
         case 4:
@@ -1286,19 +1286,19 @@ void CosEditProtector::VFunc11(int value) {
             }
             fn_801CE5B0(4, previous != 0 && previous != 1);
             mUnkFC = 0;
-            mUnk80 = mUnk1BA0;
-            mUnk84 = 13;
-            mUnk88 = 0;
-            mUnk8C = 13;
+            mCursor = mColorSelectCursor;
+            mItemNum = 13;
+            mTop = 0;
+            mRowNum = 13;
             break;
         case 5:
             fn_801CE5B0(7, 1);
             mUnkFC = 0;
-            mUnk80 = mUnk1BB8;
-            mUnk84 = 8;
-            mUnk88 = 0;
-            mUnk8C = 8;
-            fn_801D70EC(mUnkADC);
+            mCursor = mPaletteCursor;
+            mItemNum = 8;
+            mTop = 0;
+            mRowNum = 8;
+            fn_801D70EC(mEquipColorPalette);
             break;
         case 6:
         case 7:
@@ -1306,13 +1306,13 @@ void CosEditProtector::VFunc11(int value) {
             mUnkFC = 0;
             mUnk1B90 = 0;
             mUnk1B94 = 0;
-            mUnk88 = 0;
-            if (mUnk7C == 6) {
-                mUnk80 = mUnk1BB0 == 1 ? mUnk1BA8 : mUnk1BA4;
+            mTop = 0;
+            if (mState == 6) {
+                mCursor = mIsOtherSets == 1 ? mOtherSetCursor : mSetCursor;
             } else {
-                mUnk80 = mUnk1BAC;
+                mCursor = mSaveSetCursor;
             }
-            mUnk1BB0 = 0;
+            mIsOtherSets = 0;
             fn_801D6F84();
             break;
         case 10:
@@ -1322,27 +1322,27 @@ void CosEditProtector::VFunc11(int value) {
             fn_801CE5B0(6, 1);
             mUnkFC = 0;
             mUnk1BB4 = 0;
-            mUnk88 = 0;
+            mTop = 0;
             fn_801D6AB0();
             fn_801D6C1C(mUnk1BB4);
-            mUnk80 = mUnk1BB4;
+            mCursor = mUnk1BB4;
             break;
         case 8: {
             fn_801CE5B0(7, 1);
             int playerType = GetEditChara()->mUnk4C;
             Inventory::UnkD380* colors = &Inventory::instance_->mColors[playerType];
-            int index = fn_8020BE40(colors->mColorNos[fn_80117214(mUnk1BB8)]);
-            mUnk1F8 = index % 8;
-            mUnk1FC = index / 8;
+            int index = fn_8020BE40(colors->mColorNos[fn_80117214(mPaletteCursor)]);
+            mColorColumn = index % 8;
+            mColorRow = index / 8;
             mUnkFC = 1;
-            mUnk88 = 0;
-            fn_801D70EC(mUnkADC);
+            mTop = 0;
+            fn_801D70EC(mEquipColorPalette);
             break;
         }
         case 9: {
             fn_801CE5B0(8, 1);
             mUnkFC = 1;
-            mUnk88 = 0;
+            mTop = 0;
             CharaStatus* status;
             if (GetEditChara()->mUnk48 != 0) {
                 status = &GetEditChara()->mUnk48->mStatus;
@@ -1351,27 +1351,27 @@ void CosEditProtector::VFunc11(int value) {
                 status = &Inventory::instance_->mStatus[playerType];
             }
             int index = fn_8020BF20(status->mArmorEffect - 1);
-            mUnk200 = index % 8;
-            mUnk204 = index / 8;
-            fn_801D7354(mUnkAE0);
+            mEffectColumn = index % 8;
+            mEffectRow = index / 8;
+            fn_801D7354(mEquipEffectPalette);
             break;
         }
         case 11:
-            mUnk80 = mUnk1BBC;
-            mUnk84 = 2;
-            mUnk88 = 0;
+            mCursor = mBestCursor;
+            mItemNum = 2;
+            mTop = 0;
             mUnkFC = 1;
             break;
         case 12:
         case 13:
-            mUnk1BC8 = -1;
+            mBestPlayerType = -1;
             mUnk1BCC = 0;
             break;
         case 14:
-            mUnk1BC0 = 0;
-            mUnk80 = 0;
-            mUnk84 = 4;
-            mUnk88 = 0;
+            mNakedCursor = 0;
+            mCursor = 0;
+            mItemNum = 4;
+            mTop = 0;
             mUnkFC = 1;
             break;
     }
@@ -1427,19 +1427,19 @@ void CosEditProtector::fn_801D4E74(int playerType, atn::D2A_Task* task, int slot
 }
 
 void CosEditProtector::VFunc25() {
-    switch (mUnk7C) {
+    switch (mState) {
         case 2:
             fn_801DD26C(GetEditChara()->mUnk4C);
-            fn_801E6EF0(GetEditChara()->mUnk4C, mUnk1E4, mUnk80, mUnk88, 1);
+            fn_801E6EF0(GetEditChara()->mUnk4C, mSlot, mCursor, mTop, 1);
             fn_801E6714();
             break;
         case 3:
-            fn_801E07A4(GetEditChara()->mUnk4C, mUnk1E4);
-            fn_801E6FC8(GetEditChara()->mUnk4C, mUnk1E4, mUnk80, mUnk88, 1);
+            fn_801E07A4(GetEditChara()->mUnk4C, mSlot);
+            fn_801E6FC8(GetEditChara()->mUnk4C, mSlot, mCursor, mTop, 1);
             fn_801E6B10();
             break;
         case 5:
-            fn_801D70EC(mUnkADC);
+            fn_801D70EC(mEquipColorPalette);
             break;
         case 6:
         case 7:
@@ -1448,20 +1448,20 @@ void CosEditProtector::VFunc25() {
         case 10:
             fn_801D6AB0();
             fn_801D6C1C(mUnk1BB4);
-            mUnk1BB4 = mUnk80;
+            mUnk1BB4 = mCursor;
             break;
         case 8:
-            fn_801D70EC(mUnkADC);
+            fn_801D70EC(mEquipColorPalette);
             break;
         case 9:
-            fn_801D7354(mUnkAE0);
+            fn_801D7354(mEquipEffectPalette);
             break;
     }
 }
 
 void CosEditProtector::VFunc27(int arg1, int arg2) {
-    mUnk1EC = mUnk1E8;
-    mUnk1E8 = arg2;
+    mLastBoardKind = mBoardKind;
+    mBoardKind = arg2;
 }
 
 int CosEditProtector::fn_801D5420(int playerType, int slot) {

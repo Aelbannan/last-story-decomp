@@ -124,7 +124,7 @@ void MiniMapTask::Draw() {
     float pointSize = mParam.mPointSize;
     float arrowShineSize = mParam.mArrowShineSize;
     float pointShineSize = mParam.mPointShineSize;
-    float radius = mParam.mUnk18 * scale;
+    float radius = mParam.mRadius * scale;
     const atn::Vector3 center(mParam.mX + 0.5f * mParam.mWidth, mParam.mY + 0.5f * mParam.mHeight, 0.0f);
 
     for (unsigned int i = 0; i < mOffAreas.size(); i++) {
@@ -316,7 +316,7 @@ void MiniMapTask::fn_804AA490() {
             mParam.mColor = atn::Color(r, g, b, a);
             mParam.mUnk10 = atn::atof(csv.GetNextCell());
             mParam.mUnk14 = atn::atof(csv.GetNextCell());
-            mParam.mUnk18 = atn::atof(csv.GetNextCell());
+            mParam.mRadius = atn::atof(csv.GetNextCell());
             mParam.mUnk1C = atn::atof(csv.GetNextCell());
         } else if (strcmp(cell, "POINT") == 0) {
             mParam.mPointSize = atn::atof(csv.GetNextCell());

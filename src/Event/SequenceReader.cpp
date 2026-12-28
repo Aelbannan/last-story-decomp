@@ -279,14 +279,14 @@ static int fn_8057683C(unsigned int id, unsigned int size, const char* data, Seq
     if (id == 'SEQU') {
         SequenceChunk chunk;
         memcpy(&chunk, data, sizeof(chunk));
-        sequence->mUnk50 = chunk.mFlags & 0xF;
+        sequence->mType = chunk.mFlags & 0xF;
         sequence->mWaitMode = chunk.mFlags >> 4 & 0xF;
-        sequence->SetUnk98Bit28((chunk.mFlags & 0x20) != 0);
-        sequence->SetUnk98Bit24((chunk.mFlags & 0x40) != 0);
-        sequence->SetUnk98Bit27((chunk.mFlags & 0x80) != 0);
-        sequence->SetUnk98Bit23((chunk.mFlags & 0x100) != 0);
-        sequence->SetUnk98Bit22((chunk.mFlags & 0x200) != 0);
-        sequence->mUnk58 = Event::Sequence::MapNo(chunk.mUnk04, chunk.mUnk06, chunk.mUnk07);
+        sequence->SetEmptyHands((chunk.mFlags & 0x20) != 0);
+        sequence->SetBgm((chunk.mFlags & 0x40) != 0);
+        sequence->SetCustomFov((chunk.mFlags & 0x80) != 0);
+        sequence->SetCEvent((chunk.mFlags & 0x100) != 0);
+        sequence->SetBackupLoc((chunk.mFlags & 0x200) != 0);
+        sequence->mMapNo = Event::Sequence::MapNo(chunk.mUnk04, chunk.mUnk06, chunk.mUnk07);
         sequence->mStartCut = chunk.mUnk08;
         sequence->mOrigin = atn::Vector3(chunk.mUnk0C[0], chunk.mUnk0C[1], chunk.mUnk0C[2]);
         sequence->mPos = atn::Vector3(chunk.mUnk18[0], chunk.mUnk18[1], chunk.mUnk18[2]);
@@ -295,14 +295,14 @@ static int fn_8057683C(unsigned int id, unsigned int size, const char* data, Seq
     } else {
         SequenceChunk chunk;
         memcpy(&chunk, data, sizeof(chunk));
-        sequence->mUnk50 = chunk.mFlags & 0xF;
+        sequence->mType = chunk.mFlags & 0xF;
         sequence->mWaitMode = chunk.mFlags >> 4 & 0xF;
-        sequence->SetUnk98Bit28((chunk.mFlags & 0x100) != 0);
-        sequence->SetUnk98Bit24((chunk.mFlags & 0x200) != 0);
-        sequence->SetUnk98Bit27((chunk.mFlags & 0x400) != 0);
-        sequence->SetUnk98Bit23((chunk.mFlags & 0x800) != 0);
-        sequence->SetUnk98Bit22((chunk.mFlags & 0x1000) != 0);
-        sequence->mUnk58 = Event::Sequence::MapNo(chunk.mUnk04, chunk.mUnk06, chunk.mUnk07);
+        sequence->SetEmptyHands((chunk.mFlags & 0x100) != 0);
+        sequence->SetBgm((chunk.mFlags & 0x200) != 0);
+        sequence->SetCustomFov((chunk.mFlags & 0x400) != 0);
+        sequence->SetCEvent((chunk.mFlags & 0x800) != 0);
+        sequence->SetBackupLoc((chunk.mFlags & 0x1000) != 0);
+        sequence->mMapNo = Event::Sequence::MapNo(chunk.mUnk04, chunk.mUnk06, chunk.mUnk07);
         sequence->mStartCut = chunk.mUnk08;
         sequence->mOrigin = atn::Vector3(chunk.mUnk0C[0], chunk.mUnk0C[1], chunk.mUnk0C[2]);
         sequence->mPos = atn::Vector3(chunk.mUnk18[0], chunk.mUnk18[1], chunk.mUnk18[2]);
@@ -317,13 +317,13 @@ static int fn_80576B08(unsigned int id, unsigned int size, const char* data, Seq
     return size;
 }
 
-// SEMS: another name of the sequence, for mUnk68.
+// SEMS: another name of the sequence, for mMessageFile.
 static int fn_80576BD0(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
-    s_Reader->mSequence->SetUnk68(data);
+    s_Reader->mSequence->SetMessageFile(data);
     return size;
 }
 
-// ARNU: one of the numbers in mUnk5C.
+// ARNU: one of the numbers in mTownBlocks.
 static int fn_80576C6C(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     Event::Sequence* sequence = s_Reader->mSequence;
     struct NumberChunk {
@@ -333,7 +333,7 @@ static int fn_80576C6C(unsigned int id, unsigned int size, const char* data, Seq
     NumberChunk chunk;
     memcpy(&chunk, data, sizeof(chunk));
     int number = chunk.mNumber;
-    sequence->mUnk5C.push_back(number);
+    sequence->mTownBlocks.push_back(number);
     return sizeof(chunk);
 }
 
@@ -481,7 +481,7 @@ static int fn_8057AD7C(unsigned int id, unsigned int size, const char* data, Seq
 
 // PANA: name of the path.
 static int fn_8057B03C(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
-    s_Reader->mPath->SetUnk1C(data);
+    s_Reader->mPath->SetPathName(data);
     return size;
 }
 
@@ -498,7 +498,7 @@ static int fn_8057B0D8(unsigned int id, unsigned int size, const char* data, Seq
     point.mPosition.x = chunk.mPosition[0];
     point.mPosition.y = chunk.mPosition[1];
     point.mPosition.z = chunk.mPosition[2];
-    point.mUnk0C = chunk.mUnk0C;
+    point.mRotY = chunk.mUnk0C;
     s_Reader->mPath->AddPoint(point);
     return sizeof(chunk);
 }
@@ -592,11 +592,11 @@ static int fn_8057CCF0(unsigned int id, unsigned int size, const char* data, Seq
     s_Reader->mParam = 0;
     CutChunk chunk;
     memcpy(&chunk, data, sizeof(chunk));
-    cut->mUnk0C = chunk.mId;
-    cut->mUnk10 = chunk.mFlags & 0xF;
-    cut->mUnk14 = chunk.mFlags & 0x10;
-    cut->mUnk28 = chunk.mUnk08;
-    cut->mUnk2C = chunk.mUnk10;
+    cut->mId = chunk.mId;
+    cut->mSkip = chunk.mFlags & 0xF;
+    cut->mCinematic = chunk.mFlags & 0x10;
+    cut->mNextCut = chunk.mUnk08;
+    cut->mLength = chunk.mUnk10;
     return sizeof(chunk);
 }
 
@@ -612,10 +612,10 @@ static int fn_8057CDA8(unsigned int id, unsigned int size, const char* data, Seq
     Event::Cut* cut = s_Reader->mCut;
     CutFadeChunk chunk;
     memcpy(&chunk, data, sizeof(chunk));
-    cut->mUnk18 = chunk.mUnk00;
-    cut->mUnk1C = chunk.mUnk02;
-    cut->mUnk20 = chunk.mUnk04;
-    cut->mUnk24 = chunk.mUnk06;
+    cut->mInEffect = chunk.mUnk00;
+    cut->mInDuration = chunk.mUnk02;
+    cut->mOutEffect = chunk.mUnk04;
+    cut->mOutDuration = chunk.mUnk06;
     return sizeof(chunk);
 }
 
@@ -634,12 +634,12 @@ static int fn_8057CED0(unsigned int id, unsigned int size, const char* data, Seq
 
     LabelChunk chunk;
     memcpy(&chunk, data, sizeof(chunk));
-    Event::Label* label = s_Reader->mCut->fn_8053B034(chunk.mId);
+    Event::Label* label = s_Reader->mCut->AddLabel(chunk.mId);
     s_Reader->mLabel = label;
     s_Reader->mChannel = 0;
     s_Reader->mAction = 0;
     s_Reader->mParam = 0;
-    label->mUnk10 = chunk.mUnk04;
+    label->mFrame = chunk.mUnk04;
     return sizeof(chunk);
 }
 
@@ -658,13 +658,13 @@ static int fn_8057D004(unsigned int id, unsigned int size, const char* data, Seq
 
     SectionChunk chunk;
     memcpy(&chunk, data, sizeof(chunk));
-    Event::Section* section = s_Reader->mCut->fn_8053B82C(chunk.mType);
+    Event::Section* section = s_Reader->mCut->AddSection(chunk.mType);
     s_Reader->mSection = section;
     s_Reader->mChannel = 0;
     s_Reader->mAction = 0;
     s_Reader->mParam = 0;
-    section->mUnk10 = chunk.mUnk00;
-    section->mUnk0C = chunk.mType;
+    section->mId = chunk.mUnk00;
+    section->mType = chunk.mType;
     return sizeof(chunk);
 }
 
@@ -681,13 +681,13 @@ static int fn_8057D140(unsigned int id, unsigned int size, const char* data, Seq
         short mUnk02;  // +0x02
     };
 
-    Event::Channel* channel = s_Reader->mSection->fn_8053C78C();
+    Event::Channel* channel = s_Reader->mSection->AddChannel();
     s_Reader->mChannel = channel;
     s_Reader->mAction = 0;
     s_Reader->mParam = 0;
     ChannelChunk chunk;
     memcpy(&chunk, data, sizeof(chunk));
-    channel->mUnk0C = chunk.mType;
+    channel->mType = chunk.mType;
     return sizeof(chunk);
 }
 
@@ -713,7 +713,7 @@ static int fn_8057D280(unsigned int id, unsigned int size, const char* data, Seq
         int mUnk08;         // +0x08
     };
 
-    Event::Action* action = s_Reader->mChannel->fn_8053A514(-1);
+    Event::Action* action = s_Reader->mChannel->AddAction(-1);
     s_Reader->mAction = action;
     s_Reader->mParam = 0;
     if (id == 'ACT2') {
@@ -755,10 +755,10 @@ static int fn_8057D41C(unsigned int id, unsigned int size, const char* data, Seq
     if (param != 0) {
         param->mInt = chunk.mValue;
         // The type of the value depends on another parameter.
-        const ActionType* type = fn_800081C0(action->mChannel->mUnk0C);
+        const ActionType* type = FindActionType(action->mChannel->mType);
         if (type->mSelector >= 0) {
             int variant = action->GetParamInt(type->mSelector);
-            int index = action->fn_805391E8(chunk.mId);
+            int index = action->GetParamIndex(chunk.mId);
             param->mType = type->mVariants[variant][index].mType;
         }
     }
@@ -793,7 +793,7 @@ static int fn_8057D59C(unsigned int id, unsigned int size, const char* data, Seq
     Event::Action::ForcePoint point;
     point.mRate = chunk.mRate;
     point.mForce = chunk.mForce;
-    action->fn_805393FC(point);
+    action->AddForcePoint(point);
     return sizeof(chunk);
 }
 
@@ -829,24 +829,24 @@ static void ReadChunks(const char* data, int size, SequenceReader* reader) {
 namespace Event {
 
 void Sequence::CreateFromBinary(const char* name, unsigned long direct) {
-    mUnk98Bit31 = direct;
-    if (mUnk98Bit31 == 1) {
+    mReadAtOnce = direct;
+    if (mReadAtOnce == 1) {
         mFileBuffer = atn::FileReadBuffer(name, mFileSize, false);
         if (fn_8057D8C4()) {
-            mUnk194 = 4;
+            mState = 4;
         } else {
-            mUnk194 = 0;
+            mState = 0;
         }
-        fn_80575FD0();
-        fn_80541F1C();
+        FreeFile();
+        MarkUnusedActors();
     } else {
         mFile.VFunc01(name);
-        mUnk194 = 3;
+        mState = 3;
     }
 }
 
 bool Sequence::fn_8057D8C4() {
-    if (fn_80575F10() == 0) {
+    if (GetFileSize() == 0) {
         return false;
     }
     if (s_Reader != 0) {
@@ -854,7 +854,7 @@ bool Sequence::fn_8057D8C4() {
     }
     s_Reader = new (MEMORY_TAG_4, "", "", 0) SequenceReader;
     s_Reader->mSequence = this;
-    ReadChunks(fn_80575F70(), fn_80575F10(), s_Reader);
+    ReadChunks(GetFileData(), GetFileSize(), s_Reader);
     delete s_Reader;
     s_Reader = 0;
     fn_8057666C(this);

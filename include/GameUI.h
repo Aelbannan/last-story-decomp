@@ -37,62 +37,63 @@ class CharaTask;
 // Battle screen task. Primary vtable 0x8078C58C (5 slots). Sizeof 0x28B0 (0x803CE910).
 // The names of the nested types with a comment "RSO" are in LastWorld_tools.rso, and so are StartItemGet and Order;
 // Order is assigned by elimination. The other names of types are descriptive or unknown.
+// The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
 class GameUI : public atn::Task {
 public:
     // Button help of an action, sizeof 0x1C. Built and copied at 0x802ADCDC.
     struct Unk764 {
         // Inlined at 0x8045EE20 and 0x802C5FD0.
-        Unk764() : mUnk00(-1), mUnk04(-1), mUnk08(-1), mUnk0C(0), mUnk10(0), mUnk14(0), mUnk18(0) {}
-        Unk764(int a, int b) : mUnk08(-1), mUnk0C(0), mUnk10(0), mUnk14(0), mUnk18(0) {
-            mUnk00 = a;
-            mUnk04 = b;
+        Unk764() : mAction(-1), mGimmickAction(-1), mItemNum(-1), mTarget(0), mItem(0), mUnk14(0), mReactionIndex(0) {}
+        Unk764(int a, int b) : mItemNum(-1), mTarget(0), mItem(0), mUnk14(0), mReactionIndex(0) {
+            mAction = a;
+            mGimmickAction = b;
         }
         explicit Unk764(int a)  // inlined in 0x800E4278
-            : mUnk00(a), mUnk04(-1), mUnk08(-1), mUnk0C(0), mUnk10(0), mUnk14(0), mUnk18(0) {}
+            : mAction(a), mGimmickAction(-1), mItemNum(-1), mTarget(0), mItem(0), mUnk14(0), mReactionIndex(0) {}
 
         // Inlined in 0x803E3384; the name is descriptive.
         void Clear() {
-            mUnk00 = -1;
-            mUnk04 = -1;
-            mUnk08 = -1;
-            mUnk0C = 0;
-            mUnk10 = 0;
+            mAction = -1;
+            mGimmickAction = -1;
+            mItemNum = -1;
+            mTarget = 0;
+            mItem = 0;
             mUnk14 = 0;
-            mUnk18 = 0;
+            mReactionIndex = 0;
         }
 
-        int mUnk00;  // +0x00, 6: mUnk04 is the number of an action
-        int mUnk04;  // +0x04
-        int mUnk08;  // +0x08
-        CharaTask* mUnk0C;  // +0x0C, target
-        const db::Item* mUnk10;  // +0x10, its name is shown
+        int mAction;  // +0x00, 6: mGimmickAction is the number of an action
+        int mGimmickAction;  // +0x04, index in sGimmickActionIcons
+        int mItemNum;  // +0x08, Inventory::GetItemNum of mItem
+        CharaTask* mTarget;  // +0x0C, target
+        const db::Item* mItem;   // +0x10, its name is shown
         int mUnk14;  // +0x14
-        int mUnk18;  // +0x18
+        int mReactionIndex;  // +0x18, index in mReactionOpen, mReactionLoop, mReactionArrow and mReactionShine
     };
 
     // Status of one character of the own side. RSO, sizeof 0x60.
     struct PlayerInfo {
         PlayerInfo()
-            : mUnk00(0), mVisible(0), mHpmp(0), mTpShine(0), mLv(0), mIconHelpLoop(0), mLast(0), mHeal(0),
-              mIconHateLoop(0), mWindShine(0), mUnk30(0), mUnk34(0), mUnk38(0), mUnk3C(0.0f), mUnk40(0), mUnk44(0.0f),
-              mUnk48(0), mUnk4C(0), mUnk50(0), mUnk54(0), mUnk58(0), mUnk5C(0) {}
+            : mSlideFrame(0), mVisible(0), mHpmp(0), mTpShine(0), mLv(0), mIconHelpLoop(0), mLast(0), mHeal(0),
+              mIconHateLoop(0), mWindShine(0), mLastHP(0), mLastMaxHP(0), mShownHP(0), mHPRate(0.0f), mLastLife(0), mTpRate(0.0f),
+              mHPFrame(0), mLifeFrame(0), mIsHPFalling(0), mLastLevel(0), mLastMaxLevel(0), mLastRestTime(0) {}
 
         // Inlined in 0x803E0D4C; the name is descriptive.
         void Clear() {
-            mUnk30 = 0;
-            mUnk34 = 0;
-            mUnk38 = 0;
-            mUnk3C = 0.0f;
-            mUnk40 = 0;
-            mUnk44 = 0.0f;
-            mUnk48 = 0;
-            mUnk4C = 0;
-            mUnk54 = 0;
-            mUnk58 = 0;
-            mUnk5C = 0;
+            mLastHP = 0;
+            mLastMaxHP = 0;
+            mShownHP = 0;
+            mHPRate = 0.0f;
+            mLastLife = 0;
+            mTpRate = 0.0f;
+            mHPFrame = 0;
+            mLifeFrame = 0;
+            mLastLevel = 0;
+            mLastMaxLevel = 0;
+            mLastRestTime = 0;
         }
 
-        int mUnk00;                            // +0x00, frames of the scrolling, 0 to 20
+        int mSlideFrame;                       // +0x00, frames of the scrolling, 0 to 20
         int mVisible;                          // +0x04
         CharaTask* mChara;                     // +0x08
         atn::D2A_TaskInstance* mHpmp;          // +0x0C
@@ -104,18 +105,18 @@ public:
         atn::D2A_TaskInstance* mIconHateLoop;  // +0x24, only the player
         atn::D2A_TaskInstance* mWindShine;     // +0x28, only the player
         atn::D2A_TaskInstance* mLvup;          // +0x2C
-        int mUnk30;                            // +0x30, HP of the last frame
-        int mUnk34;                            // +0x34, maximum HP of the last frame
-        int mUnk38;                            // +0x38, HP that are shown
-        float mUnk3C;                          // +0x3C, rate of the HP that are shown
-        int mUnk40;                            // +0x40
-        float mUnk44;                          // +0x44, rate of the experience
-        int mUnk48;                            // +0x48, frames
-        int mUnk4C;                            // +0x4C, frames
-        int mUnk50;                            // +0x50, 1 while the shown HP fall
-        int mUnk54;                            // +0x54, level of the last frame
-        int mUnk58;                            // +0x58, maximum level of the last frame
-        int mUnk5C;                            // +0x5C
+        int mLastHP;                           // +0x30, HP of the last frame
+        int mLastMaxHP;                        // +0x34, maximum HP of the last frame
+        int mShownHP;                          // +0x38, HP that are shown
+        float mHPRate;                         // +0x3C, rate of the HP that are shown
+        int mLastLife;                         // +0x40, lives of the last frame ("beforeLife")
+        float mTpRate;                         // +0x44, value of "tpRate"
+        int mHPFrame;                          // +0x48, frames
+        int mLifeFrame;                        // +0x4C, frames
+        int mIsHPFalling;                      // +0x50, 1 while the shown HP fall
+        int mLastLevel;                        // +0x54, level of the last frame
+        int mLastMaxLevel;                     // +0x58, maximum level of the last frame
+        int mLastRestTime;                     // +0x5C, CharaStatus::GetRestTime of the last frame
     };
 
     // RSO, sizeof 0x08.
@@ -165,7 +166,7 @@ public:
 
     // RSO, sizeof 0x20.
     struct AccessPoint {
-        AccessPoint() : mType(0), mPosition(0.0f, 0.0f, 0.0f), mUnk14(0), mUnk18(0), mUnk1C(0.0f) {}
+        AccessPoint() : mType(0), mPosition(0.0f, 0.0f, 0.0f), mUnk14(0), mIsFar(0), mAlpha(0.0f) {}
 
         // Inlined in 0x803CF74C; the name is descriptive.
         void Clear() {
@@ -173,24 +174,24 @@ public:
             mChara = 0;
             mPosition = atn::constant::VEC3_ZERO;
             mUnk14 = 0;
-            mUnk18 = 0;
-            mUnk1C = 0.0f;
+            mIsFar = 0;
+            mAlpha = 0.0f;
         }
 
         int mType;               // +0x00
         atn::Vector3 mPosition;  // +0x04
         CharaTask* mChara;       // +0x10
         int mUnk14;              // +0x14, the player's action starts it, comes before the others
-        int mUnk18;              // +0x18, far away
-        float mUnk1C;            // +0x1C, alpha
+        int mIsFar;              // +0x18, far away
+        float mAlpha;            // +0x1C, alpha
     };
 
     // RSO, sizeof 0x20.
     struct InfoParam {
-        InfoParam() : mUnk00(0), mUnk04(0), mItem(0), mSkill(0), mChara(0) {}
+        InfoParam() : mIsShown(0), mType(0), mItem(0), mSkill(0), mChara(0) {}
 
-        int mUnk00;              // +0x00
-        int mUnk04;              // +0x04, 1: mItem, mSkill and mChara are used, 0: mText
+        int mIsShown;            // +0x00, the text of mInfoBar is set in this frame
+        int mType;               // +0x04, 1: mItem, mSkill and mChara are used, 0: mText
         std::wstring mText;      // +0x08
         const db::SkillBase* mItem;   // +0x14, a skill or an item
         const db::SkillBase* mSkill;  // +0x18, its help is shown
@@ -240,12 +241,12 @@ public:
     // Inlined in 0x803E3C78, the name is descriptive.
     void SetAccessPoint(const AccessPoint& point) {
         mAccessPoint = point;
-        mUnkD3C = 1;
+        mIsAccessPointUsed = 1;
     }
 
     // Inlined in 0x803D2194 and 0x803D83A8, the name is descriptive.
     void FreezeMagicPoints() {
-        mUnkA8C = 0;
+        mMagicPointNum = 0;
         for (int i = 0; i < 10; i++) {
             mMagicPoint[i]->FreezeTask();
             if (mMagicSpeed[i]->IsFreezeTask()) {
@@ -273,20 +274,20 @@ public:
 
     static GameUI* Order();  // 0x80151210, weak: GameUIInline.h; name in LastWorld_tools.rso, assigned by elimination
     // Inlined in 0x803EAC3C, the names are descriptive.
-    CharaTask* GetUnk2658() const { return mUnk2658; }
-    void SetUnk2658(CharaTask* a) { mUnk2658 = a; }
+    CharaTask* GetSpeaker() const { return mSpeaker; }
+    void SetSpeaker(CharaTask* a) { mSpeaker = a; }
     float GetUnk1100() const { return mUnk1100; }  // inlined in 0x803F53E0, name descriptive
-    bool IsUnk2638() const { return mUnk2638 == 0; }    // 0x803D6DE4, weak
-    bool IsUnkD8C() const { return mUnkD8C == 1; }      // 0x803D71A8, weak
+    bool IsTownClosed() const { return mTownState == 0; }    // 0x803D6DE4, weak
+    bool IsUnkD8C() const { return mNewMapType == 1; }      // 0x803D71A8, weak
     // Weak functions in the game, emitted in GameTask.cpp. The names are unknown.
-    GameMessageWindow* fn_8036E428() const { return mUnk263C; }      // 0x8036E428
-    GameTextMessageWindow* fn_8036EE04() const { return mUnk2640; }  // 0x8036EE04
+    GameMessageWindow* fn_8036E428() const { return mMessageWindow; }      // 0x8036E428
+    GameTextMessageWindow* fn_8036EE04() const { return mTextMessageWindow; }  // 0x8036EE04
 
     // Forgets the character if the access point belongs to it. Inlined at 0x805B9DE4, the name is descriptive.
     void RemoveChara(CharaTask* chara) {
         if (mAccessPoint.mChara == chara) {
             mAccessPoint.Clear();
-            mUnkD3C = 0;
+            mIsAccessPointUsed = 0;
         }
     }
 
@@ -303,7 +304,7 @@ public:
     // Weak at 0x803CF74C: no access point.
     void fn_803CF74C() {
         mAccessPoint.Clear();
-        mUnkD3C = 0;
+        mIsAccessPointUsed = 0;
     }
     void fn_803CFC78();       // 0x803CFC78, fills the debug folder
     void fn_803D022C();       // 0x803D022C, loads the layouts that are always there
@@ -401,11 +402,11 @@ public:
 
     static GameUI* instance_;  // 0x8087F490
 
-    float mUnk48;                                             // +0x0048
-    float mUnk4C;                                             // +0x004C, strength of the effect for damage
+    float mDamageEffFrame;                                    // +0x0048, frame 0..60 of the wave of the damage effect
+    float mDamageEffRate;                                     // +0x004C, strength of the effect for damage
     PlayerInfo mPlayer;                                       // +0x0050
     PlayerInfo mFriends[6];                                   // +0x00B0
-    atn::static_vector<PlayerInfo*, 6> mUnk2F0;               // +0x02F0, sorted
+    atn::static_vector<PlayerInfo*, 6> mSortedFriends;        // +0x02F0, sorted
     std::vector<OneshotParam> mOneshotParams;                 // +0x030C
     IconInfo mIconInfos[6];                                   // +0x0318
     atn::D2A_Task* mBossFrame;                                // +0x03D8
@@ -415,150 +416,150 @@ public:
     atn::D2A_TaskInstance* mHp[8];                            // +0x0574
     atn::D2A_TaskInstance* mHpShine[8];                       // +0x0594
     int mUnk5B4;                                              // +0x05B4, not used
-    atn::D2A_Task* mUnk5B8;                                   // +0x05B8, ui_hp
+    atn::D2A_Task* mPlayerHp;                                 // +0x05B8, ui_hp
     atn::D3AnimeInstance* mHate[16][5];                       // +0x05BC
     atn::D2A_TaskInstance* mPointDown[6];                     // +0x06FC
     atn::D2A_Task* mLeverOpen[2];                             // +0x0714
     atn::D2A_Task* mLeverLoop[2];                             // +0x071C
-    int mUnk724;                                              // +0x0724
-    int mUnk728;                                              // +0x0728, set each frame while a gmk::Trap holds the player
+    int mLeverFrame;                                          // +0x0724, counts while mLeverOpen/mLeverLoop are shown
+    int mIsLeverShown;                                        // +0x0728, set each frame while a gmk::Trap holds the player
     atn::D2A_Task* mEventButtonLoop;                          // +0x072C
     atn::D2A_Task* mEventButton;                              // +0x0730
-    int mUnk734;                                              // +0x0734
-    int mUnk738;                                              // +0x0738, set each frame by chr::ControlBreakOpen
+    int mEventButtonFrame;                                    // +0x0734, counts while mEventButton is shown
+    int mIsEventButtonShown;                                  // +0x0738, set each frame by chr::ControlBreakOpen
     atn::D2A_Task* mButtonROpen;                              // +0x073C
     atn::D2A_Task* mButtonRClose;                             // +0x0740
     atn::D2A_Task* mButtonArrow;                              // +0x0744
-    Unk764 mUnk748;                                           // +0x0748, mUnk764 of the last frame
-    Unk764 mUnk764;                                           // +0x0764
-    Unk764 mUnk780;                                           // +0x0780
-    Unk764 mUnk79C;                                           // +0x079C
+    Unk764 mLastButtonRHelp;                                  // +0x0748, mButtonRHelp of the last frame
+    Unk764 mButtonRHelp;                                      // +0x0764, drawn with mButtonROpen (ui file of the R button)
+    Unk764 mButtonRCloseHelp;                                 // +0x0780, the help that disappears, drawn with mButtonRClose
+    Unk764 mReactionShineHelp;                                // +0x079C, drawn with mReactionShine
     atn::D2A_Task* mButtonLOpen;                              // +0x07B8
     atn::D2A_Task* mButtonLClose;                             // +0x07BC
-    Unk764 mUnk7C0;                                           // +0x07C0
-    Unk764 mUnk7DC;                                           // +0x07DC
-    Unk764 mUnk7F8;                                           // +0x07F8, mUnk7C0 of the last frame
+    Unk764 mButtonLHelp;                                      // +0x07C0, drawn with mButtonLOpen
+    Unk764 mButtonLCloseHelp;                                 // +0x07DC, the help that disappears, drawn with mButtonLClose
+    Unk764 mLastButtonLHelp;                                  // +0x07F8, mButtonLHelp of the last frame
     atn::D2A_Task* mReactionOpen[2];                          // +0x0814
     atn::D2A_Task* mReactionLoop[2];                          // +0x081C
     atn::D2A_Task* mReactionShine[2];                         // +0x0824
     atn::D2A_Task* mReactionArrow[2];                         // +0x082C
-    int mUnk834;                                              // +0x0834
-    int mUnk838;                                              // +0x0838
+    int mIsReactionShineShown;                                // +0x0834, 1 until mReactionShine is finished
+    int mSeekShineWaitFrame;                                  // +0x0838, counts down from 90, then mSeekShineOpen starts anew
     atn::D2A_Task* mSeekShineOpen;                            // +0x083C
     atn::D2A_Task* mSeekShine;                                // +0x0840
     atn::D2A_Task* mSlashShine;                               // +0x0844
     atn::D2A_Task* mPointSlash;                               // +0x0848
     atn::D2A_TaskInstance* mPointSlashes[4];                  // +0x084C
-    atn::static_vector<EnemyTask*, 4> mUnk85C;                // +0x085C
+    atn::static_vector<EnemyTask*, 4> mSlashTargets;          // +0x085C, enemies that get the slash action
     atn::D2A_Task* mLeverRotate;                              // +0x0870
-    atn::D2A_Task* mUnk874;                                   // +0x0874, ui_point_slash
-    atn::D2A_TaskInstance* mUnk878[4];                        // +0x0878, ui_point_slash
-    atn::Vector3 mUnk888;                                     // +0x0888
-    atn::Vector3 mUnk894;                                     // +0x0894
+    atn::D2A_Task* mPointWallSlash;                           // +0x0874, ui_point_slash
+    atn::D2A_TaskInstance* mPointWallSlashes[4];              // +0x0878, ui_point_slash
+    atn::Vector3 mObjectLockHitPoint1;                        // +0x0888, one of the two corners of mObjectLockHit
+    atn::Vector3 mObjectLockHitPoint2;                        // +0x0894, one of the two corners of mObjectLockHit
     atn::D2A_TaskInstance* mObjectLock[12];                   // +0x08A0
     atn::static_vector<TargetLockInfo, 12> mTargetLockInfos;  // +0x08D0
     atn::D2A_Task* mAspectEvent;                              // +0x0A84
     atn::D2A_Task* mObjectLockHit;                            // +0x0A88
-    int mUnkA8C;                                              // +0x0A8C, used elements of the next three
+    int mMagicPointNum;                                       // +0x0A8C, used elements of the next three
     atn::D2A_TaskInstance* mMagicPoint[10];                   // +0x0A90
     atn::D2A_TaskInstanceLittle* mMagicSpeed[10];                           // +0x0AB8
     atn::D2A_TaskInstanceLittle* mMagicPointGiga[10];                       // +0x0AE0
     atn::D2A_Task* mReplay[REPLAY_MAX];                       // +0x0B08, one array: 0x8036AB18 and 0x803731E8 loop over parts of it
     AccessPointAnime mAccessPointAnimes[8];                   // +0x0B38
     atn::static_vector<AccessPoint, 8> mAccessPoints;         // +0x0C38, cleared before the event scripts add theirs (0x80398F98)
-    int mUnkD3C;                                              // +0x0D3C, is mAccessPoint used
+    int mIsAccessPointUsed;                                   // +0x0D3C, is mAccessPoint used
     AccessPoint mAccessPoint;                                 // +0x0D40
-    atn::Vector3 mUnkD60;                                     // +0x0D60, its place on the screen
-    int mUnkD6C;                                              // +0x0D6C
+    atn::Vector3 mAccessPointScreenPosition;                  // +0x0D60, its place on the screen
+    int mNearAccessPointNum;                                  // +0x0D6C, number of mAccessPoints that are not far
     atn::D2A_Task* mNewMapOpen;                               // +0x0D70
     atn::D2A_Task* mNewMapLoop;                               // +0x0D74
     int mNewFlashCount;                                       // +0x0D78, debug label "NewFlashCount"
     int mNewFlashCountMax;                                    // +0x0D7C, debug label "NewFlashCountMax"
     int mNewFlashInfinity;                                    // +0x0D80, debug label "NewFlashInfinity"
-    int mUnkD84;                                              // +0x0D84
-    int mUnkD88;                                              // +0x0D88
-    int mUnkD8C;                                              // +0x0D8C, 2 while a battle can be left with a button (0x8036CC90)
+    int mIsNewMapShown;                                       // +0x0D84, 1 while mNewMapOpen/mNewMapLoop run
+    int mShownNewMapType;                                     // +0x0D88, copy of mNewMapType when the message starts
+    int mNewMapType;                                          // +0x0D8C, 2 while a battle can be left with a button (0x8036CC90)
     InfoParam mInfo;                                          // +0x0D90
-    int mUnkDB0;                                              // +0x0DB0
+    int mInfoBarFrame;                                        // +0x0DB0, frames that mInfoBar stays without a text
     atn::D2A_Task* mInfoBar;                                  // +0x0DB4
     atn::D2A_Task* mItemPop;                                  // +0x0DB8
     atn::D2A_Task* mItemAtari;                                // +0x0DBC
     atn::D2A_Task* mMusic;                                    // +0x0DC0
     atn::D2A_Task* mArenaClear;                               // +0x0DC4
-    int mUnkDC8;                                              // +0x0DC8, are the layouts of a battle there
-    int mUnkDCC;                                              // +0x0DCC, frames
-    float mUnkDD0;                                            // +0x0DD0, angle of the cursor
+    int mIsBattleLoaded;                                      // +0x0DC8, are the layouts of a battle there
+    int mOverlookWaitFrame;                                   // +0x0DCC, frames
+    float mCursorAngle;                                       // +0x0DD0, angle of the cursor
     atn::Texture mIconMark2;                                  // +0x0DD4
     atn::Texture mIconMark2Shine;                             // +0x0E04
     atn::Texture mIconMark;                                   // +0x0E34
     atn::Texture mIconMarkShine;                              // +0x0E64
-    float mUnkE94[32];                                        // +0x0E94, scale of the rings
+    float mRingScales[32];                                    // +0x0E94, scale of the rings
     atn::D2A_TaskInstanceFBig* mOverlookInfo[32];                        // +0x0F14
-    CharaTask* mUnkF94[32];                                   // +0x0F94
-    int mUnk1014[32];                                         // +0x1014, order of the next frame
+    CharaTask* mOverlookCharas[32];                           // +0x0F94, the characters of mOverlookInfo
+    int mOverlookOrder[32];                                   // +0x1014, order of the next frame
     float mUnk1094[8];                                        // +0x1094
     atn::D2A_TaskInstance* mOverlookSkill[8];                 // +0x10B4
-    SkillEffect* mUnk10D4[8];                                 // +0x10D4
+    SkillEffect* mOverlookEffects[8];                         // +0x10D4, the skill effects of mOverlookSkill
     atn::D2A_Task* mCursor;                                   // +0x10F4
     atn::D2A_Task* mRotateRing;                               // +0x10F8
-    int mUnk10FC;                                             // +0x10FC
+    int mIsRotateRingShown;                                   // +0x10FC, mRotateRing is shown in this frame
     float mUnk1100;                                           // +0x1100
     atn::D2A_Task* mResultLvUp;                               // +0x1104
     atn::D2A_Task* mResultNewSkill;                           // +0x1108
-    CharaTask* mUnk110C;                                      // +0x110C
+    CharaTask* mResultChara;                                  // +0x110C, character of mResultParamOpen
     atn::D2A_Task* mResultParamOpen;                          // +0x1110
     atn::D2A_Task* mResultParamLoop;                          // +0x1114
-    int mUnk1118;                                             // +0x1118
-    int mUnk111C;                                             // +0x111C
-    int mUnk1120;                                             // +0x1120
-    int mUnk1124;                                             // +0x1124
-    int mUnk1128;                                             // +0x1128
-    int mUnk112C;                                             // +0x112C
-    atn::static_vector<const db::SkillGrowth*, 3> mUnk1130;       // +0x1130, new skills
+    int mResultFrame;                                         // +0x1118, counts frames of mResultParamOpen/mResultParamLoop
+    int mIsResultParamDrawn;                                  // +0x111C, mResultParamLoop was drawn once
+    int mIsNewSkillListed;                                    // +0x1120, mNewSkills is filled
+    int mNewSkillIndex;                                       // +0x1124, index in mNewSkills
+    int mNewSkillFrame;                                       // +0x1128, frames of mResultNewSkill
+    int mIsResultKept;                                        // +0x112C, holds mResultFrame before its end; set each frame by FinishCamera
+    atn::static_vector<const db::SkillGrowth*, 3> mNewSkills;     // +0x1130, new skills
     atn::D2A_Task* mWeakpointOpen;                            // +0x1140
     atn::D2A_Task* mWeakpointLoop;                            // +0x1144
     atn::D2A_Task* mWeakpointText;                            // +0x1148
-    CharaTask* mUnk114C;                                      // +0x114C
-    int mUnk1150;                                             // +0x1150
-    int mUnk1154;                                             // +0x1154
-    atn::EffFile mUnk1158;                                    // +0x1158, ef_ui006e
-    atn::EffFile mUnk1164;                                    // +0x1164, ef_ui006d
-    SkillEffect* mUnk1170;                                     // +0x1170
-    TacViewEffParent mUnk1174[8];                             // +0x1174
-    atn::EffFile mUnk1554[4];                                 // +0x1554, ef_ui014e to ef_ui017e
-    atn::EffFile mUnk1584[4];                                 // +0x1584, ef_ui014d to ef_ui017d
-    CharaTask* mUnk15B4;                                      // +0x15B4
-    int mUnk15B8;                                             // +0x15B8
-    TacViewEffParent mUnk15BC[32];                            // +0x15BC
-    int mUnk253C;                                             // +0x253C
-    int mUnk2540;                                             // +0x2540
-    atn::D2A_Task* mUnk2544;                                  // +0x2544, ui_event_icon_new_map_opcl
-    atn::D2A_Task* mUnk2548;                                  // +0x2548, ui_event_icon_new_map_loop
+    CharaTask* mWeakpointTarget;                              // +0x114C, character of mWeakpointOpen
+    int mIsWeakpointTextShown;                                // +0x1150, mWeakpointText is open
+    int mWeakpointTextFrame;                                  // +0x1154, frames of mWeakpointText, closes at 150
+    atn::EffFile mAreaStartEff;                               // +0x1158, ef_ui006e
+    atn::EffFile mAreaEndEff;                                 // +0x1164, ef_ui006d
+    SkillEffect* mAreaEffect;                                  // +0x1170, skill effect of the area that is marked
+    TacViewEffParent mAreaEffParents[8];                      // +0x1174, matrixes of mAreaStartEff and mAreaEndEff
+    atn::EffFile mTacViewStartEffs[4];                        // +0x1554, ef_ui014e to ef_ui017e
+    atn::EffFile mTacViewEndEffs[4];                          // +0x1584, ef_ui014d to ef_ui017d
+    CharaTask* mTacViewTarget;                                // +0x15B4, target of the lines of mTacViewStartEffs
+    int mIsTacViewEffShown;                                   // +0x15B8, 1 while the lines of mTacViewStartEffs exist
+    TacViewEffParent mTacViewEffParents[32];                  // +0x15BC, matrixes of mTacViewStartEffs and mTacViewEndEffs
+    int mEventIconAction;                                     // +0x253C, 1 "RETURN?", 2 "TARGET?", 3 "ORDER?", text of mEventIconNewMapOpen
+    int mEventIconState;                                      // +0x2540, 0 closed, 1 opening, 2 open, 3 closing
+    atn::D2A_Task* mEventIconNewMapOpen;                      // +0x2544, ui_event_icon_new_map_opcl
+    atn::D2A_Task* mEventIconNewMapLoop;                      // +0x2548, ui_event_icon_new_map_loop
     atn::D2A_Task* mMagic3;                                   // +0x254C
-    atn::D2A_Task* mUnk2550[3];                               // +0x2550, ui_in_coming_enemy, ui_strong_enemy, ui_tension_max
-    int mUnk255C;                                             // +0x255C, index in mUnk2550
-    float mUnk2560;                                           // +0x2560, frames
+    atn::D2A_Task* mBattleNotices[3];                         // +0x2550, ui_in_coming_enemy, ui_strong_enemy, ui_tension_max
+    int mBattleNoticeType;                                    // +0x255C, index in mBattleNotices
+    float mBattleNoticeFrame;                                 // +0x2560, frames
     atn::D2A_Task* mCircleBreak;                              // +0x2564
     atn::static_vector<DiffuseParam, 8> mDiffuseParams;       // +0x2568
     atn::static_vector<BarrierParam, 4> mBarrierParams;       // +0x25CC
     atn::D2A_TaskInstanceLittle* mShield[4];                                // +0x2610
-    CharaTask* mUnk2620;                                      // +0x2620, target of the player
-    CharaTask* mUnk2624;                                      // +0x2624, the target before it
+    CharaTask* mLockOnTarget;                                 // +0x2620, target of the player
+    CharaTask* mLastLockOnTarget;                             // +0x2624, the target before it
     atn::D2A_Task* mLockOn;                                   // +0x2628
     atn::D2A_Task* mTownOpen;                                 // +0x262C, ui_shop_town%02d_op
     atn::D2A_Task* mTownOpen2;                                // +0x2630, the same
     atn::D2A_Task* mTownLoop;                                 // +0x2634, ui_shop_town%02d_loop
-    int mUnk2638;                                             // +0x2638 (0x803A7D94)
-    GameMessageWindow* mUnk263C;      // +0x263C, messages and answers of the event scripts
-    GameTextMessageWindow* mUnk2640;  // +0x2640, texts of the event scripts; if set, event texts also go to 0x803E3BE8
-    int mUnk2644;                                             // +0x2644
-    int mUnk2648;                                             // +0x2648
-    int mUnk264C;                                             // +0x264C
-    int mUnk2650;                                             // +0x2650
+    int mTownState;                                           // +0x2638 (0x803A7D94)
+    GameMessageWindow* mMessageWindow;  // +0x263C, messages and answers of the event scripts
+    GameTextMessageWindow* mTextMessageWindow;  // +0x2640, texts of the event scripts; if set, event texts also go to 0x803E3BE8
+    int mIsMapNameShown;                                      // +0x2644, mMapName is shown
+    int mMapNameId;                                           // +0x2648, number of the text of mMapName
+    int mMapNameTime;                                         // +0x264C, frames that mMapName stays
+    int mMapNameFrame;                                        // +0x2650, frames that mMapName is open
     atn::D2A_Task* mMapName;                                  // +0x2654
-    CharaTask* mUnk2658;                                      // +0x2658, speaker of the text of GameVoice::fn_803EAA7C
-    int mUnk265C;                                             // +0x265C
-    unsigned int mUnk2660;                                    // +0x2660, sounds to play, one bit for each
+    CharaTask* mSpeaker;                                      // +0x2658, speaker of the text of GameVoice::fn_803EAA7C
+    int mSeekSoundStep;                                       // +0x265C, counts the half turns of mSeekShine, a sound at 0
+    unsigned int mSoundFlags;                                 // +0x2660, sounds to play, one bit for each
     atn::MindowsScopePtr mMindowsFolder;                      // +0x2664
     // The next names are the labels of the debug folder.
     float mAccessIconSizeMin;                                 // +0x2668

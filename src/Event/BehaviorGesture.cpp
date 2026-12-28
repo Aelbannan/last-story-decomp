@@ -9,7 +9,7 @@ using atn::Vector3;
 
 namespace Event {
 
-int BehaviorGesture::vfunc0(Action* action) {
+int BehaviorGesture::Update(Action* action) {
     Actor* actor = FindActor(action);
     int ids[4];
     int values[4];
@@ -23,13 +23,13 @@ int BehaviorGesture::vfunc0(Action* action) {
     values[3] = action->GetParamInt(7);
     for (int i = 0; i < 4; i++) {
         if (atn::Pad::instance_->Press(atn::Pad::PORT_0, static_cast<atn::Pad::Key>(ids[i]))) {
-            actor->fn_800119C0(0, values[i], 0, 10, 0, 0, 1, 1.0f, 0.0f);
+            actor->SetMotion(0, values[i], 0, 10, 0, 0, 1, 1.0f, 0.0f);
         }
     }
     return 0;
 }
 
-int BehaviorGesture::vfunc1(Action* action, int mode) {
+int BehaviorGesture::Notify(Action* action, int mode) {
     return 0;
 }
 

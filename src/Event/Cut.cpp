@@ -34,16 +34,16 @@ static const ActionType::Param s_CutParams[] = {
 };
 
 Cut::Cut(Sequence* sequence, int id)
-    : mSequence(sequence), mUnk10(0), mUnk14(1), mUnk18(0), mUnk1C(0), mUnk20(0), mUnk24(0), mUnk28(-1), mUnk2C(0),
-      mAutoLightFixOff(0, 0, 0, 0) {
-    mUnk0C = id;
+    : mSequence(sequence), mSkip(0), mCinematic(1), mInEffect(0), mInDuration(0), mOutEffect(0), mOutDuration(0),
+      mNextCut(-1), mLength(0), mAutoLightFixOff(0, 0, 0, 0) {
+    mId = id;
 }
 
 int Cut::GetNextCutId() const {
-    return mUnk28;
+    return mNextCut;
 }
 
-Label* Cut::fn_8053B034(int id) {
+Label* Cut::AddLabel(int id) {
     Sequence* sequence = mSequence;
     if (id == -1) {
         id = ++sequence->mUnk1A8;
@@ -54,12 +54,12 @@ Label* Cut::fn_8053B034(int id) {
     return mLabels.back().get();
 }
 
-Section* Cut::fn_8053B82C(int type) {
+Section* Cut::AddSection(int type) {
     mSections.push_back(boost::shared_ptr<Section>(new (MEMORY_TAG_4, "", "", 0) Section(this, type)));
     return mSections.back().get();
 }
 
-const char* Cut::fn_8053C128(int type) const {
+const char* Cut::GetSkipTypeName(int type) const {
     switch (type) {
     case 0:
         return "none";

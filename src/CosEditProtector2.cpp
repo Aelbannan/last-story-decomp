@@ -28,10 +28,10 @@
 static const atn::Vector3 lbl_807C7D28(0.0f, -600.0f, 0.0f);  // its initializer is 0x801D8080; not used in this file
 
 inline CosEditProtector::UnkCF8* CosEditProtector::GetCursorIcon() {
-    if (mUnk7C == 8) {
+    if (mState == 8) {
         return fn_801D8040();
     }
-    if (mUnk7C == 9) {
+    if (mState == 9) {
         return fn_801D8060();
     }
     return 0;
@@ -39,17 +39,17 @@ inline CosEditProtector::UnkCF8* CosEditProtector::GetCursorIcon() {
 
 inline void CosEditProtector::SetColor(int playerType, CharaTask* chara, int index, int color, int set, int isOther) {
     for (int i = 0; i < 4; i++) {
-        mUnk210 = index;
-        mUnk21C = color;
-        mUnk214 = set;
-        mUnk218 = isOther;
+        mColorIndex = index;
+        mColor = color;
+        mColorSet = set;
+        mIsOtherSet = isOther;
         mUnk20C = -1;
         fn_801CEA50(playerType, chara, i, 1, Inventory::instance_->mStatus[playerType].fn_801347C8(i), 16);
     }
 }
 
 inline void CosEditProtector::ApplyColor(int color, CharaTask* chara, int playerType) {
-    int index = fn_80117214(mUnk1BB8);
+    int index = fn_80117214(mPaletteCursor);
     const Inventory::UnkD380& colors = Inventory::instance_->GetColors(playerType);
     if (index < 0 || color != colors.mColorNos[index]) {
         SetColor(playerType, chara, index, color, -1, 0);
@@ -69,7 +69,7 @@ void CosEditProtector::fn_801D54C0() {
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         CostumeEditChara* chara = GetEditChara();
         Inventory::Equipment& equipment = Inventory::Order()->GetEquipment(chara->mUnk4C);
-        switch (mUnk1BA0) {
+        switch (mColorSelectCursor) {
             case 0:
             case 1:
             case 2:
@@ -83,7 +83,7 @@ void CosEditProtector::fn_801D54C0() {
                     PlaySystemSe(11);
                     return;
                 }
-                mUnk1BB8 = mUnk1BA0;
+                mPaletteCursor = mColorSelectCursor;
                 VFunc11(8);
                 break;
             case 8:
@@ -112,7 +112,7 @@ void CosEditProtector::fn_801D54C0() {
                     return;
                 }
                 fn_801D6AB0();
-                if (mUnk137C[0].size() == 0) {
+                if (mPartsLines[0].size() == 0) {
                     MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, 262));
                     PlaySystemSe(11);
                     return;
@@ -139,7 +139,7 @@ void CosEditProtector::fn_801D54C0() {
         PlaySystemSe(10);
         PlaySystemSe(1);
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-        if (mUnk1E0 == 0) {
+        if (mIsColorPage == 0) {
             PlaySystemSe(2);
             PlaySystemSe(10);
             VFunc11(0);
@@ -152,10 +152,10 @@ void CosEditProtector::fn_801D54C0() {
             }
         }
     } else {
-        int old = mUnk80;
+        int old = mCursor;
         fn_80510FBC(1, 3);
-        if (old != mUnk80) {
-            mUnk1BA0 = mUnk80;
+        if (old != mCursor) {
+            mColorSelectCursor = mCursor;
         }
     }
 }
@@ -171,10 +171,10 @@ void CosEditProtector::fn_801D59A8() {
         PlaySystemSe(10);
         VFunc11(4);
     } else {
-        int old = mUnk80;
+        int old = mCursor;
         fn_80510E98(1, 3);
-        if (old != mUnk80) {
-            mUnk1BB8 = mUnk80;
+        if (old != mCursor) {
+            mPaletteCursor = mCursor;
         }
     }
 }
@@ -183,16 +183,16 @@ void CosEditProtector::fn_801D59A8() {
 void CosEditProtector::fn_801D5AB0() {
     if (mUnk1B90 != 0) {
         mUnk1B90 = 0;
-        if (lbl_8087F580->mUnk68 == 0) {
+        if (lbl_8087F580->mQuestionCursor == 0) {
             int playerType = GetEditChara()->mUnk4C;
             CharaTask* chara = GetEditChara()->mUnk48;
             int set;
-            if (mUnk1BB0 == 1) {
-                set = mUnk1BD0[mUnk1BA8].mUnk00;
+            if (mIsOtherSets == 1) {
+                set = mOtherSets[mOtherSetCursor].mIndex;
             } else {
-                set = mUnk1BA4;
+                set = mSetCursor;
             }
-            SetColor(playerType, chara, -1, -1, set, mUnk1BB0 == 1);
+            SetColor(playerType, chara, -1, -1, set, mIsOtherSets == 1);
             mUnk1B94 = 1;
             PlaySystemSe(15);
         } else {
@@ -213,15 +213,15 @@ void CosEditProtector::fn_801D5AB0() {
         if (db::IsArmorDress(db::GetEquipParam(0, equipment.mArmor[0].mNumber))) {
             MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, 261));
             PlaySystemSe(11);
-        } else if (mUnk1BB0 == 1) {
-            if (mUnk1BA8 < (int)mUnk1BD0.size()) {
+        } else if (mIsOtherSets == 1) {
+            if (mOtherSetCursor < (int)mOtherSets.size()) {
                 lbl_8087F580->fn_804A62C8(4, 1);
                 mUnk1B90 = 1;
                 PlaySystemSe(1);
             } else {
                 PlaySystemSe(11);
             }
-        } else if (Inventory::instance_->mSavedColors[mUnk1BA4].mColorNos[0] < 0) {
+        } else if (Inventory::instance_->mSavedColors[mSetCursor].mColorNos[0] < 0) {
             MenuCommonTask::GetInstance()->OpenMessage(GetMenuText(1, 263));
             PlaySystemSe(11);
         } else {
@@ -234,31 +234,31 @@ void CosEditProtector::fn_801D5AB0() {
         PlaySystemSe(10);
         VFunc11(4);
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_12)) {
-        mUnk1BB0 = 0;
+        mIsOtherSets = 0;
         PlaySystemSe(18);
-        mUnk80 = mUnk1BA4;
+        mCursor = mSetCursor;
         fn_801D6F84();
-        mUnk1BA4 = mUnk80;
+        mSetCursor = mCursor;
         fn_801D3DF4();
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_13)) {
-        mUnk1BB0 = 1;
+        mIsOtherSets = 1;
         PlaySystemSe(18);
-        mUnk80 = mUnk1BA8;
+        mCursor = mOtherSetCursor;
         fn_801D6F84();
-        mUnk1BA8 = mUnk80;
+        mOtherSetCursor = mCursor;
         fn_801D3DF4();
     } else {
-        int old = mUnk80;
-        int oldTop = mUnk88;
+        int old = mCursor;
+        int oldTop = mTop;
         fn_80510FBC(1, 3);
-        if (old != mUnk80) {
-            if (mUnk1BB0 == 1) {
-                mUnk1BA8 = mUnk80;
+        if (old != mCursor) {
+            if (mIsOtherSets == 1) {
+                mOtherSetCursor = mCursor;
             } else {
-                mUnk1BA4 = mUnk80;
+                mSetCursor = mCursor;
             }
         }
-        if (oldTop != mUnk88) {
+        if (oldTop != mTop) {
             fn_801D6F84();
         }
     }
@@ -268,10 +268,10 @@ void CosEditProtector::fn_801D5AB0() {
 void CosEditProtector::fn_801D5F04() {
     if (mUnk1B90 != 0) {
         mUnk1B90 = 0;
-        if (lbl_8087F580->mUnk68 == 0) {
+        if (lbl_8087F580->mQuestionCursor == 0) {
             int playerType = db::GetPlayerTypeFromCharaId(GetEditChara()->mUnk48->mCharaId);
             const Inventory::UnkD380& colors = Inventory::instance_->mColors[playerType];
-            Inventory::UnkD380& set = Inventory::instance_->mSavedColors[mUnk1BAC];
+            Inventory::UnkD380& set = Inventory::instance_->mSavedColors[mSaveSetCursor];
             for (int i = 0; i < 8; i++) {
                 set.mColorNos[i] = colors.mColorNos[i];
             }
@@ -301,13 +301,13 @@ void CosEditProtector::fn_801D5F04() {
         PlaySystemSe(10);
         VFunc11(4);
     } else {
-        int old = mUnk80;
-        int oldTop = mUnk88;
+        int old = mCursor;
+        int oldTop = mTop;
         fn_80510FBC(1, 3);
-        if (old != mUnk80) {
-            mUnk1BAC = mUnk80;
+        if (old != mCursor) {
+            mSaveSetCursor = mCursor;
         }
-        if (oldTop != mUnk88) {
+        if (oldTop != mTop) {
             fn_801D6F84();
         }
     }
@@ -319,8 +319,8 @@ void CosEditProtector::fn_801D6188() {
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         UnkCF8* icon = GetCursorIcon();
         if (icon != 0) {
-            if (icon->mUnk0C != 0) {
-                ApplyColor(icon->mUnk08, GetEditChara()->GetChara(), GetEditChara()->GetPlayerType());
+            if (icon->mIsOwned != 0) {
+                ApplyColor(icon->mNumber, GetEditChara()->GetChara(), GetEditChara()->GetPlayerType());
                 PlaySystemSe(15);
             } else {
                 PlaySystemSe(11);
@@ -330,7 +330,7 @@ void CosEditProtector::fn_801D6188() {
         VFunc11(4);
         PlaySystemSe(2);
     } else {
-        fn_801D7DE8(&mUnk1F8, &mUnk1FC, 8, 8, 64);
+        fn_801D7DE8(&mColorColumn, &mColorRow, 8, 8, 64);
     }
 }
 
@@ -340,13 +340,13 @@ void CosEditProtector::fn_801D6390() {
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         UnkCF8* icon = GetCursorIcon();
         if (icon != 0) {
-            if (icon->mUnk0C != 0) {
+            if (icon->mIsOwned != 0) {
                 int playerType = GetEditChara()->GetPlayerType();
                 CharaTask* chara = GetEditChara()->mUnk48;
-                if (icon->mUnk08 == 31) {
+                if (icon->mNumber == 31) {
                     SetEffect(playerType, chara, 0);
                 } else {
-                    SetEffect(playerType, chara, icon->mUnk08 + 1);
+                    SetEffect(playerType, chara, icon->mNumber + 1);
                 }
                 PlaySystemSe(16);
             } else {
@@ -357,7 +357,7 @@ void CosEditProtector::fn_801D6390() {
         VFunc11(4);
         PlaySystemSe(2);
     } else {
-        fn_801D7DE8(&mUnk200, &mUnk204, 8, 4, 32);
+        fn_801D7DE8(&mEffectColumn, &mEffectRow, 8, 4, 32);
     }
 }
 
@@ -365,9 +365,9 @@ void CosEditProtector::fn_801D6390() {
 void CosEditProtector::fn_801D6560() {
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-        if (mUnk137C[0].size() != 0) {
-            int category = mUnk137C[0][mUnk80].mUnk00;
-            int no = mUnk137C[0][mUnk80].mUnk04;
+        if (mPartsLines[0].size() != 0) {
+            int category = mPartsLines[0][mCursor].mCategory;
+            int no = mPartsLines[0][mCursor].mNumber;
             db::CostumeEditInfo* info = fn_801CE7E8(category);
             CostumeEditParam* param = fn_801CE87C(category);
             Protector* protector = GetEditChara()->mUnk48->GetProtectorParts(category);
@@ -392,11 +392,11 @@ void CosEditProtector::fn_801D6560() {
         PlaySystemSe(10);
         VFunc11(4);
     } else {
-        int old = mUnk80;
-        fn_804A4494(&mUnk80, &mUnk88, mUnk84, mUnk8C, 1, 3);
-        if (old != mUnk80) {
-            mUnk1BB4 = mUnk80;
-            fn_801D6C1C(mUnk80);
+        int old = mCursor;
+        fn_804A4494(&mCursor, &mTop, mItemNum, mRowNum, 1, 3);
+        if (old != mCursor) {
+            mUnk1BB4 = mCursor;
+            fn_801D6C1C(mCursor);
         }
     }
 }
@@ -408,7 +408,7 @@ void CosEditProtector::fn_801D6754() {
         int playerType = GetEditChara()->GetPlayerType();
         CharaTask* chara = GetEditChara()->GetChara();
         int isPossible = 0;
-        switch (mUnk1BC0) {
+        switch (mNakedCursor) {
             case 0:
                 if (Inventory::Order()->GetUnk80444A50Num(0) > 0) {
                     isPossible = 1;
@@ -431,7 +431,7 @@ void CosEditProtector::fn_801D6754() {
         }
         if (isPossible) {
             PlaySystemSe(15);
-            fn_801D694C(playerType, chara, mUnk1BC0);
+            fn_801D694C(playerType, chara, mNakedCursor);
         } else {
             PlaySystemSe(11);
         }
@@ -439,10 +439,10 @@ void CosEditProtector::fn_801D6754() {
         PlaySystemSe(2);
         VFunc11(4);
     } else {
-        int old = mUnk80;
+        int old = mCursor;
         fn_80510D68(1, 3);
-        if (old != mUnk80) {
-            mUnk1BC0 = mUnk80;
+        if (old != mCursor) {
+            mNakedCursor = mCursor;
         }
     }
 }
@@ -477,7 +477,7 @@ void CosEditProtector::fn_801D694C(int playerType, CharaTask* chara, int kind) {
 
 // 0x801D6A88
 int CosEditProtector::fn_801D6A88() {
-    switch (mUnk7C) {
+    switch (mState) {
         case 4:
         case 5:
         case 6:
@@ -494,8 +494,8 @@ int CosEditProtector::fn_801D6A88() {
 // 0x801D6AB0: lists the parts that can be shown and hidden
 void CosEditProtector::fn_801D6AB0() {
     int page = 0;
-    mUnk137C[0].clear();
-    mUnk137C[1].clear();
+    mPartsLines[0].clear();
+    mPartsLines[1].clear();
     int categories[4] = {0, 2, 3, 1};
     for (int i = 0; i < 4; i++) {
         int category = categories[i];
@@ -517,10 +517,10 @@ void CosEditProtector::fn_801D6AB0() {
                     }
                     if (isShown) {
                         Unk1380 line;
-                        line.mUnk00 = category;
-                        line.mUnk04 = j;
-                        if (!mUnk137C[page].full()) {
-                            mUnk137C[page].push_back(line);
+                        line.mCategory = category;
+                        line.mNumber = j;
+                        if (!mPartsLines[page].full()) {
+                            mPartsLines[page].push_back(line);
                         }
                     }
                 }
@@ -532,23 +532,23 @@ void CosEditProtector::fn_801D6AB0() {
 // 0x801D6C1C: fills the list of the parts
 void CosEditProtector::fn_801D6C1C(int index) {
     int page = 0;
-    mUnk84 = mUnk137C[page].size();
-    mUnk8C = 13;
-    if (mUnk80 >= mUnk84) {
-        index = mUnk84 - 1 < 0 ? 0 : mUnk84 - 1;
-        mUnk80 = index;
+    mItemNum = mPartsLines[page].size();
+    mRowNum = 13;
+    if (mCursor >= mItemNum) {
+        index = mItemNum - 1 < 0 ? 0 : mItemNum - 1;
+        mCursor = index;
     }
-    if (mUnk84 <= mUnk8C) {
-        mUnk88 = 0;
+    if (mItemNum <= mRowNum) {
+        mTop = 0;
     }
-    if (mUnk84 >= mUnk8C && mUnk84 - 1 <= mUnk8C + mUnk88 - 1) {
-        mUnk88 = mUnk84 - mUnk8C;
+    if (mItemNum >= mRowNum && mItemNum - 1 <= mRowNum + mTop - 1) {
+        mTop = mItemNum - mRowNum;
     }
-    if (mUnk108[2].mUnk34 != 0) {
-        atn::D2A_Task* task = mUnk108[2].mUnk34->GetModel();
-        if (index >= 0 && index < mUnk84) {
-            const Unk1380& line = mUnk137C[page][index];
-            if (line.mUnk00 == 0 || line.mUnk00 == 2) {
+    if (mBoards[2].mBase != 0) {
+        atn::D2A_Task* task = mBoards[2].mBase->GetModel();
+        if (index >= 0 && index < mItemNum) {
+            const Unk1380& line = mPartsLines[page][index];
+            if (line.mCategory == 0 || line.mCategory == 2) {
                 int playerType = GetEditChara()->mUnk4C;
                 fn_801D4E74(playerType, task, 2);
             } else {
@@ -563,16 +563,16 @@ void CosEditProtector::fn_801D6C1C(int index) {
 
     int playerType = GetEditChara()->mUnk4C;
     atn::Vector4 uv;
-    for (int i = 0; i < mUnk8C; i++) {
-        atn::D2A_TaskInstanceBase<32, 8>* task = mUnk108[2].mUnk00[i]->GetModel();
-        int no = mUnk88 + i;
-        if (no >= 0 && no < (int)mUnk137C[page].size()) {
-            int category = mUnk137C[page][no].mUnk00;
+    for (int i = 0; i < mRowNum; i++) {
+        atn::D2A_TaskInstanceBase<32, 8>* task = mBoards[2].mLines[i]->GetModel();
+        int no = mTop + i;
+        if (no >= 0 && no < (int)mPartsLines[page].size()) {
+            int category = mPartsLines[page][no].mCategory;
             Protector* protector = fn_801CE648(category);
             CostumeEditParam* param = fn_801CE87C(category);
             db::CostumeEditInfo* info = fn_801CE7E8(category);
             db::OptionList* options = fn_8020DB18(protector->mParam->mType, category);
-            int optionNo = mUnk137C[page][no].mUnk04;
+            int optionNo = mPartsLines[page][no].mNumber;
             const db::OptionName* opt = &options->mOptions[optionNo];
             task->SetVariableString("item01", opt->mName.c_str());
             int isShown = 1;
@@ -612,21 +612,21 @@ void CosEditProtector::fn_801D6C1C(int index) {
 
 // 0x801D6F84: numbers the lines of the list of color sets
 void CosEditProtector::fn_801D6F84() {
-    if (mUnk1BB0 == 0) {
-        mUnk84 = 10;
-        mUnk8C = 10;
-        int last = mUnk84 - 1;
-        mUnk80 = MIN(mUnk80, last) < 0 ? 0 : MIN(mUnk80, last);
+    if (mIsOtherSets == 0) {
+        mItemNum = 10;
+        mRowNum = 10;
+        int last = mItemNum - 1;
+        mCursor = MIN(mCursor, last) < 0 ? 0 : MIN(mCursor, last);
     } else {
-        mUnk84 = mUnk1BD0.size();
-        mUnk8C = mUnk1BD0.size();
-        int last = mUnk84 - 1;
-        mUnk80 = MIN(mUnk80, last) < 0 ? 0 : MIN(mUnk80, last);
+        mItemNum = mOtherSets.size();
+        mRowNum = mOtherSets.size();
+        int last = mItemNum - 1;
+        mCursor = MIN(mCursor, last) < 0 ? 0 : MIN(mCursor, last);
     }
     GetEditChara();
     for (int i = 0; i < 10; i++) {
-        atn::D2A_TaskInstanceBase<32, 8>* task = mUnk108[1].mUnk00[i]->GetModel();
-        if (i < mUnk84) {
+        atn::D2A_TaskInstanceBase<32, 8>* task = mBoards[1].mLines[i]->GetModel();
+        if (i < mItemNum) {
             wchar_t text[64];
             atn::swprintf(text, L"%02d", i + 1);
             task->SetVariableString("setName", text);
@@ -647,28 +647,28 @@ void CosEditProtector::fn_801D70EC(atn::D3Anime* anime) {
     task->fn_801F45F4();
     for (int i = 0; i < 8; i++) {
         for (int j = 0; j < 8; j++) {
-            UnkCF8& icon = mUnkCF8[i][j];
-            icon.mUnk0C = 0;
-            const db::ColorPalette* color = fn_8020BCEC(icon.mUnk08);
-            if (icon.mUnk00 != 0 && icon.mUnk04 != 0) {
+            UnkCF8& icon = mColorTable[i][j];
+            icon.mIsOwned = 0;
+            const db::ColorPalette* color = fn_8020BCEC(icon.mNumber);
+            if (icon.mIcon != 0 && icon.mIconNone != 0) {
                 char name[0x40];
                 sprintf(name, "slt_palette%d%d", j, i);
                 rect = task->GetRect(name);
-                icon.mUnk00->GetModel()->SetVariableRect("base_pos", rect);
-                icon.mUnk04->GetModel()->SetVariableRect("base_pos", rect);
+                icon.mIcon->GetModel()->SetVariableRect("base_pos", rect);
+                icon.mIconNone->GetModel()->SetVariableRect("base_pos", rect);
                 if (color != 0) {
-                    icon.mUnk00->GetModel()->SetVariableColor("paletteColor", 255.0f * (0.25f * color->mColor.r),
+                    icon.mIcon->GetModel()->SetVariableColor("paletteColor", 255.0f * (0.25f * color->mColor.r),
                                                               255.0f * (0.25f * color->mColor.g),
                                                               255.0f * (0.25f * color->mColor.b));
-                    int id = Inventory::instance_->fn_80444828(icon.mUnk08);
+                    int id = Inventory::instance_->fn_80444828(icon.mNumber);
                     if (Inventory::instance_->GetItemNum(id) > 0 || id == 0) {
-                        icon.mUnk0C = 1;
+                        icon.mIsOwned = 1;
                     }
                 } else {
-                    icon.mUnk0C = 1;
+                    icon.mIsOwned = 1;
                 }
-                icon.mUnk00->GetModel()->SetVariableFloat("unlock", icon.mUnk0C);
-                icon.mUnk04->GetModel()->SetVariableFloat("unlock", icon.mUnk0C);
+                icon.mIcon->GetModel()->SetVariableFloat("unlock", icon.mIsOwned);
+                icon.mIconNone->GetModel()->SetVariableFloat("unlock", icon.mIsOwned);
             }
         }
     }
@@ -684,25 +684,25 @@ void CosEditProtector::fn_801D7354(atn::D3Anime* anime) {
     task->fn_801F45F4();
     for (int i = 0; i < 8; i++) {
         for (int j = 0; j < 4; j++) {
-            UnkCF8& icon = mUnk10F8[i][j];
-            icon.mUnk0C = 0;
-            const db::ColorPalette* color = fn_8020BD14(icon.mUnk08);
-            if (icon.mUnk00 != 0 && icon.mUnk04 != 0) {
+            UnkCF8& icon = mEffectTable[i][j];
+            icon.mIsOwned = 0;
+            const db::ColorPalette* color = fn_8020BD14(icon.mNumber);
+            if (icon.mIcon != 0 && icon.mIconNone != 0) {
                 char name[0x40];
                 sprintf(name, "slt_palette%d%d", j, i);
                 rect = task->GetRect(name);
-                icon.mUnk00->GetModel()->SetVariableRect("base_pos", rect);
-                icon.mUnk04->GetModel()->SetVariableRect("base_pos", rect);
+                icon.mIcon->GetModel()->SetVariableRect("base_pos", rect);
+                icon.mIconNone->GetModel()->SetVariableRect("base_pos", rect);
                 if (color != 0) {
-                    int id = Inventory::instance_->fn_8044493C(icon.mUnk08);
-                    if (Inventory::instance_->GetItemNum(id) > 0 || icon.mUnk08 == 31) {
-                        icon.mUnk0C = 1;
+                    int id = Inventory::instance_->fn_8044493C(icon.mNumber);
+                    if (Inventory::instance_->GetItemNum(id) > 0 || icon.mNumber == 31) {
+                        icon.mIsOwned = 1;
                     }
                 } else {
-                    icon.mUnk0C = 1;
+                    icon.mIsOwned = 1;
                 }
-                icon.mUnk00->GetModel()->SetVariableFloat("unlock", icon.mUnk0C);
-                icon.mUnk04->GetModel()->SetVariableFloat("unlock", icon.mUnk0C);
+                icon.mIcon->GetModel()->SetVariableFloat("unlock", icon.mIsOwned);
+                icon.mIconNone->GetModel()->SetVariableFloat("unlock", icon.mIsOwned);
             }
         }
     }
@@ -713,29 +713,29 @@ void CosEditProtector::fn_801D7560(int playerType, CharaStatus* status, LayoutPa
     if (part == 0 || anime == 0 || anime->GetModel() == 0) {
         return;
     }
-    fn_801D77A0(&Inventory::instance_->mColors[playerType], mUnkB94, part, anime, -1);
-    mUnkB94[8]->SetVisible(0);
+    fn_801D77A0(&Inventory::instance_->mColors[playerType], mColorIcons, part, anime, -1);
+    mColorIcons[8]->SetVisible(0);
 
     char name[0x40];
     sprintf(name, "palette%02d", 8);
     atn::D2A_Task* task = anime->GetModel();
     int effect = status->mArmorEffect - 1;
-    atn::D3AnimeInstance* icon = effect >= 0 ? mUnk12F8[effect] : 0;
+    atn::D3AnimeInstance* icon = effect >= 0 ? mEffectIcons[effect] : 0;
     if (icon != 0 && icon->GetModel() != 0) {
         icon->SetVisible(1);
         PlaceAnime(part, icon, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
         atn::D2ARect rect = task->GetRect(name);
         icon->GetModel()->SetVariableRect("base_pos", rect);
     }
-    if (mUnk1378->GetModel() != 0) {
-        mUnk1378->SetVisible(1);
-        PlaceAnime(part, mUnk1378, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
+    if (mColorIconNone->GetModel() != 0) {
+        mColorIconNone->SetVisible(1);
+        PlaceAnime(part, mColorIconNone, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
         atn::D2ARect rect = task->GetRect(name);
-        mUnk1378->GetModel()->SetVariableRect("base_pos", rect);
+        mColorIconNone->GetModel()->SetVariableRect("base_pos", rect);
         if (effect > 0) {
-            mUnk1378->GetModel()->SetVariableFloat("unlock", 1.0f);
+            mColorIconNone->GetModel()->SetVariableFloat("unlock", 1.0f);
         } else {
-            mUnk1378->GetModel()->SetVariableFloat("unlock", 0.0f);
+            mColorIconNone->GetModel()->SetVariableFloat("unlock", 0.0f);
         }
     }
 }
@@ -835,10 +835,10 @@ void CosEditProtector::fn_801D7DE8(int* column, int* row, int columnNum, int row
 
 // 0x801D8040
 CosEditProtector::UnkCF8* CosEditProtector::fn_801D8040() {
-    return &mUnkCF8[mUnk1F8][mUnk1FC];
+    return &mColorTable[mColorColumn][mColorRow];
 }
 
 // 0x801D8060
 CosEditProtector::UnkCF8* CosEditProtector::fn_801D8060() {
-    return &mUnk10F8[mUnk200][mUnk204];
+    return &mEffectTable[mEffectColumn][mEffectRow];
 }

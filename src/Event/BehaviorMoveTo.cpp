@@ -11,18 +11,18 @@ using atn::Vector3;
 
 namespace Event {
 
-int BehaviorMoveTo::vfunc1(Action* action, int mode) {
+int BehaviorMoveTo::Notify(Action* action, int mode) {
     switch (mode) {
     case 0: {
         Actor* actor = FindActor(action);
         if (actor->GetChara() != 0) {
-            Vector3 vec = action->fn_805382C0(1);
+            Vector3 vec = action->GetActorPosition(1);
             float velocity = action->GetParamFloat(5);
             CharaPointMove* pointMove = &actor->GetChara()->mAIData.mPointMove;
             pointMove->SetPosition(vec, actor->GetChara()->mPosition, 0.0f, 8);
             pointMove->mUnk28 = velocity;
             pointMove->Start();
-            actor->SetUnk18Bit29(0);
+            actor->SetHasArrived(0);
         }
         break;
     }
@@ -38,18 +38,18 @@ int BehaviorMoveTo::vfunc1(Action* action, int mode) {
     return 0;
 }
 
-int BehaviorMoveTo::vfunc0(Action* action) {
+int BehaviorMoveTo::Update(Action* action) {
     Actor* actor = FindActor(action);
     CharaTask* chara = actor->GetChara();
     if (chara == 0) {
-        actor->SetUnk18Bit29(1);
+        actor->SetHasArrived(1);
         return 0;
     }
     Vector3 localVec = chara->mRotation;
     float scale = 0.0f;
     CharaPointMove* pointMove = &chara->mAIData.mPointMove;
-    if (pointMove->mUnk2C != 0 || actor->GetUnk18Bit29() == 1) {
-        actor->SetUnk18Bit29(1);
+    if (pointMove->mUnk2C != 0 || actor->GetHasArrived() == 1) {
+        actor->SetHasArrived(1);
     } else {
         pointMove->Update();
         Vector3 cur = pointMove->mUnk58;

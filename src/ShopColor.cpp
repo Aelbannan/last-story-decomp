@@ -27,22 +27,22 @@ ShopColor* ShopColor::fn_80586DB4(atn::Task* parent, int arg1, int arg2) {
 }
 
 ShopColor::ShopColor(atn::Task* parent, int arg1, int arg2)
-    : ShopBase(parent, 2, arg1, arg2), mUnk25BAC(0), mUnk25BB0(0), mUnk25BB4(0), mUnk25BB8(0) {
-    mUnk25B6C = atn::D2A_Task::SetTask(this, "/data/d2anime/shop_color_top_base.d2a", 0);
-    mUnk25B6C->SetTaskPause(1);
-    mUnk25B70 = atn::D2A_Task::SetTask(this, "/data/d2anime/shop_color_content.d2a", 0);
-    mUnk25B70->SetTaskPause(1);
-    mUnk25B68 = atn::D2A_Task::SetTask(this, "/data/d2anime/camp_info.d2a", 0);
-    mUnk25B68->SetTaskPause(1);
-    mUnk25B74 = atn::D2A_Task::SetTask(this, "/data/d2anime/shop_material_list_base.d2a", 0);
-    mUnk25B74->SetTaskPause(1);
+    : ShopBase(parent, 2, arg1, arg2), mIsLoaded(0), mMenuCursor(0), mListCursor(0), mListTop(0) {
+    mTopBase = atn::D2A_Task::SetTask(this, "/data/d2anime/shop_color_top_base.d2a", 0);
+    mTopBase->SetTaskPause(1);
+    mColorContent = atn::D2A_Task::SetTask(this, "/data/d2anime/shop_color_content.d2a", 0);
+    mColorContent->SetTaskPause(1);
+    mColorInfo = atn::D2A_Task::SetTask(this, "/data/d2anime/camp_info.d2a", 0);
+    mColorInfo->SetTaskPause(1);
+    mColorListBase = atn::D2A_Task::SetTask(this, "/data/d2anime/shop_material_list_base.d2a", 0);
+    mColorListBase->SetTaskPause(1);
     for (int i = 0; i < ROW_MAX; i++) {
-        mUnk25B78[i] = Layout::SetTask(this, "/data/d2anime/shop_color_list.d2a");
-        mUnk25B78[i]->SetTaskPause(1);
+        mColorList[i] = Layout::SetTask(this, "/data/d2anime/shop_color_list.d2a");
+        mColorList[i]->SetTaskPause(1);
     }
     for (int i = 0; i < NEED_MAX; i++) {
-        mUnk25BA0[i] = Layout::SetTask(this, "/data/d2anime/shop_color_list.d2a");
-        mUnk25BA0[i]->SetTaskPause(1);
+        mNeedList[i] = Layout::SetTask(this, "/data/d2anime/shop_color_list.d2a");
+        mNeedList[i]->SetTaskPause(1);
     }
 }
 
@@ -55,34 +55,34 @@ ShopColor::~ShopColor() {
 bool ShopColor::Query() {
     if (IsChildTaskAllQueried() && !fn_8057F884()) {
         fn_8057F8FC();
-        VFunc12(mUnk58.GetBuffer(), mUnk58.GetSize());
+        VFunc12(mShopFile.GetBuffer(), mShopFile.GetSize());
 
-        StartTextLayout(mUnk25B6C, 0.0f, 1, 1.0f, 0);
-        mUnk25B6C->FreezeTask();
-        mUnk25B70->SetTaskPause(0);
-        mUnk25B70->SetLoop(0);
-        mUnk25B70->FreezeTask();
-        mUnk25B68->SetTaskPause(0);
-        mUnk25B68->SetLoop(0);
-        mUnk25B68->SetTimerStep(-1.0f);
-        StartTextLayout(mUnk25B74, 0.0f, 1, 0.0f, 0);
+        StartTextLayout(mTopBase, 0.0f, 1, 1.0f, 0);
+        mTopBase->FreezeTask();
+        mColorContent->SetTaskPause(0);
+        mColorContent->SetLoop(0);
+        mColorContent->FreezeTask();
+        mColorInfo->SetTaskPause(0);
+        mColorInfo->SetLoop(0);
+        mColorInfo->SetTimerStep(-1.0f);
+        StartTextLayout(mColorListBase, 0.0f, 1, 0.0f, 0);
         for (int i = 0; i < ROW_MAX; i++) {
-            fn_804A3A68(mUnk25B78[i], 0.0f, 1, 1.0f, 0);
-            mUnk25B78[i]->FreezeTask();
+            fn_804A3A68(mColorList[i], 0.0f, 1, 1.0f, 0);
+            mColorList[i]->FreezeTask();
         }
         for (int i = 0; i < NEED_MAX; i++) {
-            mUnk25BA0[i]->SetTaskPause(0);
-            mUnk25BA0[i]->SetLoop(0);
-            mUnk25BA0[i]->FreezeTask();
+            mNeedList[i]->SetTaskPause(0);
+            mNeedList[i]->SetLoop(0);
+            mNeedList[i]->FreezeTask();
         }
-        mUnk25BAC = 1;
+        mIsLoaded = 1;
         return true;
     }
     return false;
 }
 
 void ShopColor::LoopExecute() {
-    switch (mUnkE4) {
+    switch (mState) {
     case 0:
         VFunc08();
         break;
@@ -110,60 +110,60 @@ void ShopColor::LoopExecute() {
         break;
     }
     }
-    if (mUnkE4 == 8) {
-        mUnk25B68->SetTimerStep(1.0f);
+    if (mState == 8) {
+        mColorInfo->SetTimerStep(1.0f);
     } else {
-        mUnk25B68->SetTimerStep(-1.0f);
+        mColorInfo->SetTimerStep(-1.0f);
     }
     fn_80580268();
 }
 
 void ShopColor::Draw() {
     fn_80580DE4();
-    mUnk25B6C->FreezeTask();
-    HideLayout(mUnk25B70);
-    mUnk25B74->FreezeTask();
+    mTopBase->FreezeTask();
+    HideLayout(mColorContent);
+    mColorListBase->FreezeTask();
     for (int i = 0; i < ROW_MAX; i++) {
-        HideLayout(mUnk25B78[i]);
+        HideLayout(mColorList[i]);
     }
     for (int i = 0; i < NEED_MAX; i++) {
-        HideLayout(mUnk25BA0[i]);
+        HideLayout(mNeedList[i]);
     }
 
-    switch (mUnkE4) {
+    switch (mState) {
     case 4: {
-        mUnk25B6C->MeltTask();
+        mTopBase->MeltTask();
         char name[64];
-        sprintf(name, "lw_list_text_select%02d", mUnk25BB0);
-        lbl_8087F580->fn_804A5824(mUnk25B6C, name, 0);
+        sprintf(name, "lw_list_text_select%02d", mMenuCursor);
+        lbl_8087F580->fn_804A5824(mTopBase, name, 0);
         break;
     }
     case 7: {
         fn_805880F4();
-        if (mUnk25BB4 < (int)mUnk25BBC.size()) {
-            fn_805883DC(&mUnk25BBC[mUnk25BB4]);
+        if (mListCursor < (int)mEntries.size()) {
+            fn_805883DC(&mEntries[mListCursor]);
         }
-        if (!mUnk25BBC.empty()) {
+        if (!mEntries.empty()) {
             char name[64];
-            sprintf(name, "list_cursor%d", mUnk25BB4 - mUnk25BB8 + 1);
-            atn::D2ARect rect = mUnk25B74->GetRect(name);
-            lbl_8087F580->fn_804A55FC(mUnk25B78[mUnk25BB4 - mUnk25BB8], 0, &rect, 0);
+            sprintf(name, "list_cursor%d", mListCursor - mListTop + 1);
+            atn::D2ARect rect = mColorListBase->GetRect(name);
+            lbl_8087F580->fn_804A55FC(mColorList[mListCursor - mListTop], 0, &rect, 0);
         }
         break;
     }
     case 8:
         fn_805880F4();
-        if (mUnk25BB4 < (int)mUnk25BBC.size()) {
-            fn_805883DC(&mUnk25BBC[mUnk25BB4]);
+        if (mListCursor < (int)mEntries.size()) {
+            fn_805883DC(&mEntries[mListCursor]);
         }
         break;
     case 2:
-        if (mUnkE8 == 4) {
-            mUnk25B6C->MeltTask();
+        if (mLastState == 4) {
+            mTopBase->MeltTask();
         } else {
             fn_805880F4();
-            if (mUnk25BB4 < (int)mUnk25BBC.size()) {
-                fn_805883DC(&mUnk25BBC[mUnk25BB4]);
+            if (mListCursor < (int)mEntries.size()) {
+                fn_805883DC(&mEntries[mListCursor]);
             }
         }
         break;
@@ -171,7 +171,7 @@ void ShopColor::Draw() {
 }
 
 void ShopColor::VFunc12(const char* text, unsigned int size) {
-    mUnk25BBC.clear();
+    mEntries.clear();
     atn::Csv csv;
     csv.SetData(text, size);
     do {
@@ -197,12 +197,12 @@ void ShopColor::VFunc12(const char* text, unsigned int size) {
             entry.mNeedNum[i] = atn::atoi(csv.GetNextCell());
         }
         if (Inventory::instance_->GetItemNum(entry.mItemId) > 0) {
-            entry.mUnk1C = 1;
+            entry.mIsOwned = 1;
         } else {
-            entry.mUnk1C = 0;
+            entry.mIsOwned = 0;
         }
         entry.mUnk20 = 0;
-        if (entry.mUnk1C != 0) {
+        if (entry.mIsOwned != 0) {
             entry.mUnk20 = 1;
         }
         for (int i = 0; i < NEED_MAX; i++) {
@@ -211,38 +211,38 @@ void ShopColor::VFunc12(const char* text, unsigned int size) {
                 break;
             }
         }
-        mUnk25BBC.push_back(entry);
+        mEntries.push_back(entry);
     } while (csv.NextLine());
 }
 
 void ShopColor::VFunc05(int state) {
-    mUnk25B40 = 1;
-    mUnkE8 = mUnkE4;
-    mUnkE4 = state;
+    mIsActive = 1;
+    mLastState = mState;
+    mState = state;
     switch (state) {
     case 1:
-        mUnk25B40 = 0;
+        mIsActive = 0;
         fn_8057FB24();
         break;
     case 4:
-        mUnk25B04 = mUnk25BB0;
-        mUnk25B08 = 2;
-        mUnk25B0C = 0;
-        mUnk25B10 = 2;
+        mCursor = mMenuCursor;
+        mItemNum = 2;
+        mTop = 0;
+        mRowNum = 2;
         break;
     case 7:
-        VFunc12(mUnk58.GetBuffer(), mUnk58.GetSize());
-        mUnk25B04 = mUnk25BB4;
-        mUnk25B0C = mUnk25BB8;
-        mUnk25B08 = mUnk25BBC.size();
-        mUnk25B10 = ROW_MAX;
+        VFunc12(mShopFile.GetBuffer(), mShopFile.GetSize());
+        mCursor = mListCursor;
+        mTop = mListTop;
+        mItemNum = mEntries.size();
+        mRowNum = ROW_MAX;
         break;
     }
 }
 
 void ShopColor::VFunc06(int state) {
     if (state == 5) {
-        fn_80584D7C(&mUnk32FC[mUnkDC], mUnk25B24);
+        fn_80584D7C(&mSellItems[mSellCursor], mCount);
         fn_80581FDC();
         PlaySystemSe(25);
         VFunc05(5);
@@ -254,10 +254,10 @@ void ShopColor::VFunc06(int state) {
 
 void ShopColor::fn_80587D14() {
     fn_805847F0(1);
-    mUnk25BB0 = mUnk25B04;
+    mMenuCursor = mCursor;
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-        switch (mUnk25BB0) {
+        switch (mMenuCursor) {
         case 0:
             PlaySystemSe(1);
             VFunc05(7);
@@ -275,18 +275,18 @@ void ShopColor::fn_80587D14() {
 
 void ShopColor::fn_80587E40() {
     fn_8058480C(1);
-    mUnk25BB4 = mUnk25B04;
-    mUnk25BB8 = mUnk25B0C;
+    mListCursor = mCursor;
+    mListTop = mTop;
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-        Unk25BBC* entry = &mUnk25BBC[mUnk25BB4];
+        Unk25BBC* entry = &mEntries[mListCursor];
         int message = fn_80588008(entry);
         if (message == 0) {
             const db::Item* item = db::GetItem(entry->mItemId);
             if (item != 0) {
                 wchar_t text[64];
                 atn::swprintf(text, lbl_8087F1E4->GetText(425), item->mName);
-                mUnk25B68->GetVars().SetVariableString("warning_msg", text);
+                mColorInfo->GetVars().SetVariableString("warning_msg", text);
             }
             PlaySystemSe(25);
             VFunc05(8);
@@ -302,7 +302,7 @@ void ShopColor::fn_80587E40() {
 }
 
 int ShopColor::fn_80588008(Unk25BBC* entry) {
-    if (entry->mUnk1C != 0) {
+    if (entry->mIsOwned != 0) {
         return 2;
     }
     for (int i = 0; i < NEED_MAX; i++) {
@@ -322,42 +322,42 @@ int ShopColor::fn_80588008(Unk25BBC* entry) {
 
 void ShopColor::fn_805880F4() {
     Inventory* inventory = Inventory::instance_;
-    mUnk25B74->MeltTask();
-    mUnk25B74->GetVars().SetVariableFloat("ofsOn", 1.0f);
-    fn_80584754(mUnk25B74, mUnk25B0C, mUnk25BBC.size(), ROW_MAX);
+    mColorListBase->MeltTask();
+    mColorListBase->GetVars().SetVariableFloat("ofsOn", 1.0f);
+    fn_80584754(mColorListBase, mTop, mEntries.size(), ROW_MAX);
     atn::D2ARect rect;
-    mUnk25B70->MeltTask();
+    mColorContent->MeltTask();
     for (int i = 0; i < ROW_MAX; i++) {
         char name[64];
         sprintf(name, "list_point%d", i + 1);
-        rect = mUnk25B74->GetRect(name);
-        mUnk25B78[i]->SetVariableRect("basePos", rect);
-        int index = i + mUnk25B0C;
-        if (index < (int)mUnk25BBC.size()) {
-            const db::Item* item = db::GetItem(mUnk25BBC[index].mItemId);
+        rect = mColorListBase->GetRect(name);
+        mColorList[i]->SetVariableRect("basePos", rect);
+        int index = i + mTop;
+        if (index < (int)mEntries.size()) {
+            const db::Item* item = db::GetItem(mEntries[index].mItemId);
             if (item != 0) {
-                mUnk25B78[i]->SetVariableString("itemName", item->mName);
+                mColorList[i]->SetVariableString("itemName", item->mName);
                 int num = inventory->GetItemNum(item->mId);
-                mUnk25B78[i]->SetVariableFloat("showPrice", 0.0f);
-                mUnk25B78[i]->SetVariableFloat("showNum2", 0.0f);
-                mUnk25B78[i]->SetVariableNumber("needNum", num, 0);
-                mUnk25B78[i]->SetVariableFloat("faceOn", 0.0f);
+                mColorList[i]->SetVariableFloat("showPrice", 0.0f);
+                mColorList[i]->SetVariableFloat("showNum2", 0.0f);
+                mColorList[i]->SetVariableNumber("needNum", num, 0);
+                mColorList[i]->SetVariableFloat("faceOn", 0.0f);
                 atn::Vector4 uv = Inventory::instance_->GetIconUv(Inventory::instance_->GetIconCell(item));
-                mUnk25B78[i]->SetVariableUv("iconUv", uv);
+                mColorList[i]->SetVariableUv("iconUv", uv);
                 if (num == 0) {
-                    mUnk25B78[i]->SetVariableFloat("colorOn", 0.0f);
-                    mUnk25B78[i]->SetVariableColor("itemCol", 255.0f, 255.0f, 255.0f);
-                    mUnk25B78[i]->SetVariableFloat("subColorR", 180.0f);
-                    mUnk25B78[i]->SetVariableFloat("subColorR", 180.0f);
-                    mUnk25B78[i]->SetVariableFloat("subColorR", 180.0f);
+                    mColorList[i]->SetVariableFloat("colorOn", 0.0f);
+                    mColorList[i]->SetVariableColor("itemCol", 255.0f, 255.0f, 255.0f);
+                    mColorList[i]->SetVariableFloat("subColorR", 180.0f);
+                    mColorList[i]->SetVariableFloat("subColorR", 180.0f);
+                    mColorList[i]->SetVariableFloat("subColorR", 180.0f);
                 } else {
-                    mUnk25B78[i]->SetVariableFloat("colorOn", 0.0f);
-                    mUnk25B78[i]->SetVariableColor("itemCol", 128.0f, 128.0f, 128.0f);
-                    mUnk25B78[i]->SetVariableFloat("subColorR", 100.0f);
-                    mUnk25B78[i]->SetVariableFloat("subColorR", 100.0f);
-                    mUnk25B78[i]->SetVariableFloat("subColorR", 100.0f);
+                    mColorList[i]->SetVariableFloat("colorOn", 0.0f);
+                    mColorList[i]->SetVariableColor("itemCol", 128.0f, 128.0f, 128.0f);
+                    mColorList[i]->SetVariableFloat("subColorR", 100.0f);
+                    mColorList[i]->SetVariableFloat("subColorR", 100.0f);
+                    mColorList[i]->SetVariableFloat("subColorR", 100.0f);
                 }
-                mUnk25B78[i]->MeltTask();
+                mColorList[i]->MeltTask();
             }
         }
     }
@@ -373,29 +373,29 @@ void ShopColor::fn_805883DC(Unk25BBC* entry) {
     for (int i = 0; i < NEED_MAX; i++) {
         char name[64];
         sprintf(name, "NeedItem%d", i + 1);
-        rect = mUnk25B70->GetRect(name);
-        mUnk25BA0[i]->SetVariableRect("basePos", rect);
+        rect = mColorContent->GetRect(name);
+        mNeedList[i]->SetVariableRect("basePos", rect);
         if (entry->mNeedItem[i] != 0) {
-            mUnk25BA0[i]->MeltTask();
+            mNeedList[i]->MeltTask();
             const db::Item* needItem = db::GetItem(entry->mNeedItem[i]);
             if (needItem != 0) {
-                mUnk25BA0[i]->SetVariableFloat("showNum2", 1.0f);
-                mUnk25BA0[i]->SetVariableNumber("needNum", entry->mNeedNum[i], 0);
-                mUnk25BA0[i]->SetVariableNumber("num", inventory->GetItemNum(needItem->mId), 0);
-                mUnk25BA0[i]->SetVariableFloat("faceOn", 0.0f);
-                mUnk25BA0[i]->SetVariableString("itemName", needItem->mName);
+                mNeedList[i]->SetVariableFloat("showNum2", 1.0f);
+                mNeedList[i]->SetVariableNumber("needNum", entry->mNeedNum[i], 0);
+                mNeedList[i]->SetVariableNumber("num", inventory->GetItemNum(needItem->mId), 0);
+                mNeedList[i]->SetVariableFloat("faceOn", 0.0f);
+                mNeedList[i]->SetVariableString("itemName", needItem->mName);
                 if (entry->mNeedNum[i] <= inventory->GetItemNum(needItem->mId)) {
-                    mUnk25BA0[i]->SetVariableFloat("colorOn", 0.0f);
-                    mUnk25BA0[i]->SetVariableColor("itemCol", 255.0f, 255.0f, 255.0f);
-                    mUnk25BA0[i]->SetVariableFloat("subColorR", 180.0f);
-                    mUnk25BA0[i]->SetVariableFloat("subColorR", 180.0f);
-                    mUnk25BA0[i]->SetVariableFloat("subColorR", 180.0f);
+                    mNeedList[i]->SetVariableFloat("colorOn", 0.0f);
+                    mNeedList[i]->SetVariableColor("itemCol", 255.0f, 255.0f, 255.0f);
+                    mNeedList[i]->SetVariableFloat("subColorR", 180.0f);
+                    mNeedList[i]->SetVariableFloat("subColorR", 180.0f);
+                    mNeedList[i]->SetVariableFloat("subColorR", 180.0f);
                 } else {
-                    mUnk25BA0[i]->SetVariableFloat("colorOn", 0.0f);
-                    mUnk25BA0[i]->SetVariableColor("itemCol", 128.0f, 128.0f, 128.0f);
-                    mUnk25BA0[i]->SetVariableFloat("subColorR", 100.0f);
-                    mUnk25BA0[i]->SetVariableFloat("subColorR", 100.0f);
-                    mUnk25BA0[i]->SetVariableFloat("subColorR", 100.0f);
+                    mNeedList[i]->SetVariableFloat("colorOn", 0.0f);
+                    mNeedList[i]->SetVariableColor("itemCol", 128.0f, 128.0f, 128.0f);
+                    mNeedList[i]->SetVariableFloat("subColorR", 100.0f);
+                    mNeedList[i]->SetVariableFloat("subColorR", 100.0f);
+                    mNeedList[i]->SetVariableFloat("subColorR", 100.0f);
                 }
             }
         }

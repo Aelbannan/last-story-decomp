@@ -425,10 +425,10 @@ void Em306GurgBeast::vfunc63() {
                 }
                 GameUI::Unk764 help;
                 help.mUnk14 = 1;
-                help.mUnk00 = 6;
-                help.mUnk04 = 17;
-                if (GameUI::instance_->mUnk764.mUnk14 == 0) {
-                    GameUI::instance_->mUnk764 = help;
+                help.mAction = 6;
+                help.mGimmickAction = 17;
+                if (GameUI::instance_->mButtonRHelp.mUnk14 == 0) {
+                    GameUI::instance_->mButtonRHelp = help;
                 }
             }
             if (!mReride) {

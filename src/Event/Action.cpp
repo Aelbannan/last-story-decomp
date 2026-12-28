@@ -14,7 +14,7 @@ namespace Event {
 
 Action::Action(Channel* channel, int index)
     : mChannel(channel), mType(0), mStartFrame(0), mEndFrame(0), mFadeIn(0), mFadeOut(0) {
-    fn_805377F4(channel->mUnk0C, index);
+    Init(channel->mType, index);
 }
 
 // Inlined in 0x805377F4: a function of its own is inferred from the registers of the two vectors. Descriptive name.
@@ -27,11 +27,11 @@ void Action::Clear() {
     mWork.mInt = 0;
 }
 
-void Action::fn_805377F4(int type, int index) {
+void Action::Init(int type, int index) {
     Clear();
 
     int count;
-    const ActionType::Param* params = fn_80008210(type, &count, index);
+    const ActionType::Param* params = GetActionTypeParams(type, &count, index);
     if (params == 0 || count == 0) {
         return;
     }
@@ -68,7 +68,7 @@ Sequence* Action::fn_805381E0() {
 }
 
 // Three parameters as a vector.
-atn::Vector3 Action::fn_805381F4(int index) {
+atn::Vector3 Action::GetParamVector(int index) {
     atn::Vector3 result;
     result.x = GetParamFloat(index);
     result.y = GetParamFloat(index + 1);
@@ -77,7 +77,7 @@ atn::Vector3 Action::fn_805381F4(int index) {
 }
 
 // Position relative to an actor: the actor, then the offset.
-atn::Vector3 Action::fn_805382C0(int index) const {
+atn::Vector3 Action::GetActorPosition(int index) const {
     Sequence* sequence = GetSequence();
     Actor* actor = sequence->GetActors().Find(GetParamInt(index));
     atn::Vector3 offset;
@@ -87,14 +87,14 @@ atn::Vector3 Action::fn_805382C0(int index) const {
     if (actor->GetState() == 6) {
         return sequence->ToWorldPosition(offset);
     }
-    float rotation = actor->fn_80011964();
+    float rotation = actor->GetRotationY();
     atn::Matrix3x4 matrix = atn::RotMatrix('y', rotation);
     offset.Transform(matrix);
     offset += actor->GetPosition();
     return offset;
 }
 
-atn::Vector3 Action::fn_805384D0(int index) {
+atn::Vector3 Action::GetNodePosition(int index) {
     Sequence* sequence = GetSequence();
     Actor* actor = sequence->GetActors().Find(GetParamInt(index));
     atn::Vector3 offset;
@@ -116,7 +116,7 @@ atn::Vector3 Action::fn_805384D0(int index) {
             offset += atn::GetTranslation(*mtx);
         }
     } else {
-        float rotation = actor->fn_80011964();
+        float rotation = actor->GetRotationY();
         atn::Matrix3x4 matrix = atn::RotMatrix('y', rotation);
         offset.Transform(matrix);
         offset += actor->GetPosition();
@@ -125,7 +125,7 @@ atn::Vector3 Action::fn_805384D0(int index) {
 }
 
 // Matrix of a node of an actor: the actor, then the node.
-const atn::Matrix3x4* Action::fn_805389BC(int index) const {
+const atn::Matrix3x4* Action::GetNodeMatrix(int index) const {
     Sequence* sequence = GetSequence();
     Actor* actor = sequence->GetActors().Find(GetParamInt(index));
     const atn::Matrix3x4* result = 0;
@@ -139,12 +139,12 @@ const atn::Matrix3x4* Action::fn_805389BC(int index) const {
 }
 
 // Direction in the space of the sequence.
-atn::Vector3 Action::fn_80538B1C(int index) {
+atn::Vector3 Action::GetWorldDirection(int index) {
     atn::Vector3 direction;
     direction.x = GetParamFloat(index);
     direction.y = GetParamFloat(index + 1);
     direction.z = GetParamFloat(index + 2);
-    return GetSequence()->fn_80541C98(direction);
+    return GetSequence()->ToWorldDirection(direction);
 }
 
 atn::Vector3 Action::fn_80538C18(int index) {
@@ -155,7 +155,7 @@ atn::Vector3 Action::fn_80538C18(int index) {
     return result;
 }
 
-void Action::fn_80538CE4(int index, const atn::Vector3& value) {
+void Action::SetParamRotation(int index, const atn::Vector3& value) {
     SetParam(index, 3, value.x);
     SetParam(index + 1, 3, value.y);
     SetParam(index + 2, 3, value.z);
@@ -174,20 +174,20 @@ void Action::ParamToWorld(int index) {
 }
 
 // The same for a direction.
-void Action::fn_80538FD8(int index) {
+void Action::ParamToWorldDirection(int index) {
     atn::Vector3 direction;
     direction.x = GetParamFloat(index);
     direction.y = GetParamFloat(index + 1);
     direction.z = GetParamFloat(index + 2);
-    direction = GetSequence()->fn_80541C98(direction);
+    direction = GetSequence()->ToWorldDirection(direction);
     SetParam(index, 1, direction.x);
     SetParam(index + 1, 1, direction.y);
     SetParam(index + 2, 1, direction.z);
 }
 
 // Index of the parameter with this ID in the description of the action, -1 if there is none.
-int Action::fn_805391E8(unsigned int id) {
-    const ActionType* type = fn_800081C0(mType);
+int Action::GetParamIndex(unsigned int id) {
+    const ActionType* type = FindActionType(mType);
     const ActionType::Param* params = type->mParams;
     for (int i = 0; i < type->mParamCount; i++) {
         if (type->mSelector >= 0 && i >= type->mSelector) {
@@ -205,7 +205,7 @@ int Action::fn_805391E8(unsigned int id) {
 }
 
 Action::Param* Action::FindParam(unsigned int id) {
-    int index = fn_805391E8(id);
+    int index = GetParamIndex(id);
     if (index != -1) {
         return GetParam(index);
     }
@@ -213,7 +213,7 @@ Action::Param* Action::FindParam(unsigned int id) {
 }
 
 Action::Param* Action::fn_80539334(unsigned int id) {
-    int index = fn_805391E8(id);
+    int index = GetParamIndex(id);
     if (index != -1) {
         return GetParam(index);
     }
@@ -221,7 +221,7 @@ Action::Param* Action::fn_80539334(unsigned int id) {
 }
 
 // Position of a frame in the action, 0 at the start and 1 at the end.
-float Action::fn_805393A8(int frame) const {
+float Action::GetRate(int frame) const {
     int length = mEndFrame - mStartFrame;
     int elapsed = frame - mStartFrame;
     return (float)elapsed / (float)length;
@@ -248,7 +248,7 @@ static inline void SortForcePoints(std::vector<Action::ForcePoint>& points) {
 }
 
 // Adds a key to the curve or replaces the one at the same position, returns its index.
-int Action::fn_805393FC(const ForcePoint& point) {
+int Action::AddForcePoint(const ForcePoint& point) {
     ForcePoint clamped = point;
     clamped.mRate = ClampForceValue(clamped.mRate);
     clamped.mForce = ClampForceValue(clamped.mForce);
@@ -271,7 +271,7 @@ int Action::fn_805393FC(const ForcePoint& point) {
 }
 
 // Value of the force curve at a position in the action.
-float Action::fn_8053A2EC(float rate) const {
+float Action::GetForce(float rate) const {
     int count = mForcePoints.size();
     if (count == 0) {
         return 1.0f;

@@ -39,16 +39,16 @@ public:
 
     void fn_804ABF14() { mAllocator.Clear(); }  // 0x804ABF14: frees the temporary buffers of 0x800A96AC
 
-    LinearAllocator mAllocator;     // +0x048: temporary buffers
-    PostFxBloom mBloom;             // +0x058
-    PostFxDof mDof;                 // +0x09C
-    PostFxMotionBlur mMotionBlur;   // +0x118
-    PostFxColorMatrix mColorMatrix; // +0x1C8
-    PostFxGodRay mGodRay;           // +0x2C4
-    PostFxDamage mDamage;           // +0x33C
-    PostFxRain mRain;               // +0x340
-    PostFxGamma mGamma;             // +0x428
-    int mUnk778;  // +0x778: layer, set to 17 in Event::Dialog::fn_80228FD8, 14 in fn_80229240
+    LinearAllocator mAllocator;      // +0x048: temporary buffers
+    PostFxBloom mBloom;              // +0x058
+    PostFxDof mDof;                  // +0x09C
+    PostFxMotionBlur mMotionBlur;    // +0x118
+    PostFxColorMatrix mColorMatrix;  // +0x1C8
+    PostFxGodRay mGodRay;            // +0x2C4
+    PostFxDamage mDamage;            // +0x33C
+    PostFxRain mRain;                // +0x340
+    PostFxGamma mGamma;              // +0x428
+    int mUnk778;  // +0x778: layer, set to 17 in Event::Dialog::Start, 14 in End
     int mUnk77C;  // +0x77C: unknown, not set by the constructor
 };
 

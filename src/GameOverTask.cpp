@@ -163,7 +163,7 @@ void GameOverTask::SetState(int state) {
 
 void GameOverTask::LoopExecute() {
     if (lbl_8087F580 != 0) {
-        lbl_8087F580->mUnk9C.clear();
+        lbl_8087F580->mTargets.clear();
     }
 
     if (mUnk28C != 0) {
@@ -269,10 +269,10 @@ void GameOverTask::LoopExecute() {
         }
     } else if (mUnk70 == 2) {
         if (MenuLoadTask::instance_ != 0) {
-            if (MenuLoadTask::instance_->mUnk13C == CampSaveLoad::STATE_CLOSE) {
+            if (MenuLoadTask::instance_->mState == CampSaveLoad::STATE_CLOSE) {
                 MenuLoadTask::instance_->DeleteTask();
                 SetState(1);
-            } else if (MenuLoadTask::instance_->mUnk13C == CampSaveLoad::STATE_LOADED) {
+            } else if (MenuLoadTask::instance_->mState == CampSaveLoad::STATE_LOADED) {
                 fadeOut = true;
             }
         }
@@ -318,7 +318,7 @@ void GameOverTask::LoopExecute() {
             PlaySystemSe(11);
         }
     } else if (mUnk70 == 4) {
-        if (lbl_8087F580->mUnk54 == 0) {
+        if (lbl_8087F580->mIsInfo6Open == 0) {
             lbl_8087F580->fn_804A313C();
             lbl_8087F580->fn_804A2FBC();
             SetState(1);

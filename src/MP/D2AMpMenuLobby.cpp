@@ -66,7 +66,7 @@ D2AMpMenuLobby::D2AMpMenuLobby(atn::Task* parent, int arg1, int mode)
       mState(0),
       mPrevState(0),
       mNextState(0),
-      mUnkD98(0),
+      mSkipExecute(0),
       mUnkD9C(0),
       mUnkDA0(0),
       mMapDecided(0),
@@ -166,7 +166,7 @@ bool D2AMpMenuLobby::Query() {
 // The rules shown at the top of the lobby.
 void D2AMpMenuLobby::ShowRule() {
     wchar_t text[32] = {0};
-    int mode = lbl_8087F59C->GetUnkC4();
+    int mode = lbl_8087F59C->GetMode();
     int timeColor = lbl_8087F610->mRule.mUnk564 != -1 ? 255 : 0;
 
     mRaidBase->GetVars().SetVariableColor("time_color", timeColor, 0);
@@ -209,7 +209,7 @@ void D2AMpMenuLobby::SetState(int state) {
     if (mState != state && state >= 0) {
         PlayerInfo* player = lbl_8087F610->GetMyPlayerInfo();
         int cursor = mMapCursor;
-        int mode = lbl_8087F59C->GetUnkC4();
+        int mode = lbl_8087F59C->GetMode();
         mMapCursor = 0;
         mPrevState = mState;
         mState = state;
@@ -370,7 +370,7 @@ void D2AMpMenuLobby::SetState(int state) {
                 atn::D2A_Task::Play(mSlots[i].mReady, -1.0f, 0);
             }
             if (mMapDecided) {
-                lbl_8087F610->fn_804DE2FC(lbl_8087F59C->GetUnkC4());
+                lbl_8087F610->fn_804DE2FC(lbl_8087F59C->GetMode());
                 mMapCursor = lbl_8087F610->FindPlayer(lbl_8087F628->GetHostId())->mMapNumber;
             }
             break;
@@ -391,7 +391,7 @@ void D2AMpMenuLobby::Slot6() {}
 
 // Leaves the previous state.
 void D2AMpMenuLobby::fn_804BD9B8() {
-    int mode = lbl_8087F59C->GetUnkC4();
+    int mode = lbl_8087F59C->GetMode();
     switch (mPrevState) {
     case 2:
         lbl_8087F588->Close();
@@ -448,11 +448,11 @@ void D2AMpMenuLobby::fn_804BD9B8() {
 
 void D2AMpMenuLobby::LoopExecute() {
     mTimer++;
-    if (mUnkD98 != 0) {
+    if (mSkipExecute != 0) {
         fn_804C18A8();
         fn_804BFB54();
         fn_804BF9AC();
-        mUnkD98 = 0;
+        mSkipExecute = 0;
         return;
     }
     switch (mState) {
@@ -464,7 +464,7 @@ void D2AMpMenuLobby::LoopExecute() {
         }
         break;
     case 2:
-        if (lbl_8087F588->mUnk4C != 0) {
+        if (lbl_8087F588->mState != 0) {
             if (lbl_8087F588->fn_804AC79C()) {
                 // Twice in the original.
                 mNextState = 9;
@@ -550,7 +550,7 @@ int D2AMpMenuLobby::fn_804BE330(int count) {
         result = 2;
     }
     if (result == 0 && lbl_8087F5D4 != 0 && (lbl_8087F610->GetUnk508() == -1 || lbl_8087F610->GetUnk508() > 90) &&
-        (lbl_8087F588->mUnk4C == 0 || lbl_8087F588->IsAnswered()) && Config::instance_->mUnk48C.Press(0x34) && (mState == 4 || mState == 6)) {
+        (lbl_8087F588->mState == 0 || lbl_8087F588->IsAnswered()) && Config::instance_->mUnk48C.Press(0x34) && (mState == 4 || mState == 6)) {
         PlaySystemSe(10);
         lbl_8087F5D4->SetState(1);
         lbl_8087F5D4->fn_804C38C0(0);
@@ -560,17 +560,17 @@ int D2AMpMenuLobby::fn_804BE330(int count) {
 
 // The question whether to change the mode.
 void D2AMpMenuLobby::fn_804BE4A4() {
-    if (lbl_8087F588->mUnk4C != 0) {
+    if (lbl_8087F588->mState != 0) {
         if (lbl_8087F588->fn_804AC79C()) {
             if (lbl_8087F610->GetMode() == 0) {
                 lbl_8087F610->mMode540 = 1;
-                lbl_8087F59C->mUnkC4 = 1;
+                lbl_8087F59C->mMode = 1;
                 if (lbl_8087F628->GetUnk25C() == 1) {
                     lbl_8087F610->fn_804DDA08();
                 }
             } else if (lbl_8087F610->GetMode() == 1) {
                 lbl_8087F610->mMode540 = 0;
-                lbl_8087F59C->mUnkC4 = 3;
+                lbl_8087F59C->mMode = 3;
                 mInfoStart->GetVars().SetVariableColor("col0005", 0.0f, 0);
             }
             SetState(mPrevState);
@@ -584,7 +584,7 @@ void D2AMpMenuLobby::fn_804BE4A4() {
 
 // Tells the player that the game starts soon.
 inline void D2AMpMenuLobby::ShowStartNotice() {
-    if (lbl_8087F588->mUnk4C == 0 || lbl_8087F588->IsAnswered()) {
+    if (lbl_8087F588->mState == 0 || lbl_8087F588->IsAnswered()) {
         lbl_8087F588->OpenNotice(0, 1.0f, 1);
         lbl_8087F588->fn_804ACD10();
         lbl_8087F588->SetText(lbl_8087F86C->GetText(242));
@@ -607,7 +607,7 @@ inline void D2AMpMenuLobby::LeaveBrokenSession() {
 }
 
 inline bool D2AMpMenuLobby::StartGame() {
-    if (!lbl_8087F610->fn_804DDE38(lbl_8087F59C->GetUnkC4())) {
+    if (!lbl_8087F610->fn_804DDE38(lbl_8087F59C->GetMode())) {
         return false;
     }
     lbl_8087F610->mUnk999C = 1;
@@ -648,13 +648,13 @@ void D2AMpMenuLobby::fn_804BE610() {
     if (mCharaRequest != -1 && mCharaRequest == player->mSetting.mChara) {
         mCharaRequest = -1;
     }
-    if (lbl_8087F588->mUnk4C != 0 && lbl_8087F588->IsAnswered()) {
+    if (lbl_8087F588->mState != 0 && lbl_8087F588->IsAnswered()) {
         lbl_8087F588->Close();
         lbl_8087F588->fn_804ACDBC();
         atn::D2A_Task::Play(mInfoStart, 1.0f, 0);
     }
     int input = fn_804BE330(0);
-    if (lbl_8087F588->mUnk4C != 0 && !lbl_8087F588->IsAnswered()) {
+    if (lbl_8087F588->mState != 0 && !lbl_8087F588->IsAnswered()) {
         input = 0;
     }
     if (input == 1) {
@@ -728,7 +728,7 @@ void D2AMpMenuLobby::fn_804BEDB8() {
     fn_804BF550();
     fn_804BF9AC();
     lbl_8087F610->fn_804EB270(0);
-    if (lbl_8087F588->mUnk4C != 0 && lbl_8087F588->IsAnswered()) {
+    if (lbl_8087F588->mState != 0 && lbl_8087F588->IsAnswered()) {
         lbl_8087F588->Close();
         lbl_8087F588->fn_804ACDBC();
         atn::D2A_Task::Play(mInfoStart, 1.0f, 0);
@@ -739,7 +739,7 @@ void D2AMpMenuLobby::fn_804BEDB8() {
         }
     }
     int input = fn_804BE330(0);
-    if (lbl_8087F588->mUnk4C != 0 && !lbl_8087F588->IsAnswered()) {
+    if (lbl_8087F588->mState != 0 && !lbl_8087F588->IsAnswered()) {
         input = 0;
     }
     if (lbl_8087F610->GetUnk508() == 0) {
@@ -779,7 +779,7 @@ void D2AMpMenuLobby::fn_804BEDB8() {
     } else if (input == 2) {
         SetState(4);
     }
-    if (lbl_8087F59C->GetUnkC4() != 2) {
+    if (lbl_8087F59C->GetMode() != 2) {
         if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_2)) {
             lbl_8087F610->fn_804E8A84(223);
         }
@@ -789,7 +789,7 @@ void D2AMpMenuLobby::fn_804BEDB8() {
     }
     if (fn_804C2C14()) {
         LeaveBrokenSession();
-    } else if (lbl_8087F59C->GetUnkC4() == 1 && lbl_8087F610->fn_804EB270(0) && !lbl_8087F610->fn_804EB2DC()) {
+    } else if (lbl_8087F59C->GetMode() == 1 && lbl_8087F610->fn_804EB270(0) && !lbl_8087F610->fn_804EB2DC()) {
         ShowStartNotice();
     }
 }
@@ -831,7 +831,7 @@ void D2AMpMenuLobby::fn_804BF550() {
     }
     mInfoStart->GetVars().SetVariableColor("col0004", 255.0f, 0);
     mInfoStart->GetVars().SetVariableFloat("index", mMySlot);
-    if (mState == 4 && lbl_8087F59C->GetUnkC4() == 1 && lbl_8087F628->GetUnk25C() == 1) {
+    if (mState == 4 && lbl_8087F59C->GetMode() == 1 && lbl_8087F628->GetUnk25C() == 1) {
         mInfoStart->GetVars().SetVariableColor("col0005", 255.0f, 0);
     } else {
         mInfoStart->GetVars().SetVariableColor("col0005", 0.0f, 0);
@@ -904,8 +904,8 @@ void D2AMpMenuLobby::fn_804C0094() {
     }
     if (mMode != lbl_8087F610->GetMode()) {
         if (lbl_8087F610->GetMode() == 0) {
-            lbl_8087F59C->mUnkC4 = 3;
-            if (lbl_8087F588->mUnk4C != 0 && !lbl_8087F588->IsAnswered()) {
+            lbl_8087F59C->mMode = 3;
+            if (lbl_8087F588->mState != 0 && !lbl_8087F588->IsAnswered()) {
                 lbl_8087F588->fn_804AD738();
             }
             lbl_8087F588->OpenNotice(0, 1.0f, 1);
@@ -914,8 +914,8 @@ void D2AMpMenuLobby::fn_804C0094() {
             SetState(4);
             atn::D2A_Task::Play(mInfoStart, -1.0f, 0);
         } else if (lbl_8087F610->GetMode() == 1) {
-            lbl_8087F59C->mUnkC4 = 1;
-            if (lbl_8087F588->mUnk4C != 0 && !lbl_8087F588->IsAnswered()) {
+            lbl_8087F59C->mMode = 1;
+            if (lbl_8087F588->mState != 0 && !lbl_8087F588->IsAnswered()) {
                 lbl_8087F588->fn_804AD738();
             }
             lbl_8087F588->OpenNotice(0, 1.0f, 1);
@@ -1015,9 +1015,9 @@ void D2AMpMenuLobby::Draw() {
         fn_804C0EA4();
         break;
     case 5:
-        if (lbl_8087F59C->GetUnkC4() == 1 || lbl_8087F59C->GetUnkC4() == 3) {
+        if (lbl_8087F59C->GetMode() == 1 || lbl_8087F59C->GetMode() == 3) {
             mVersusLogo->ClearFlag4();
-        } else if (lbl_8087F59C->GetUnkC4() == 2) {
+        } else if (lbl_8087F59C->GetMode() == 2) {
             mRaidLogo->ClearFlag4();
         }
         mRaidBase->ClearFlag4();
@@ -1062,7 +1062,7 @@ void D2AMpMenuLobby::Draw() {
 
 // Shows the layouts of the lobby and its players.
 void D2AMpMenuLobby::fn_804C0A40() {
-    int mode = lbl_8087F59C->GetUnkC4();
+    int mode = lbl_8087F59C->GetMode();
 
     mRaidBase->ClearFlag4();
     if (lbl_8087F628->GetMemberNum() >= 2) {
@@ -1114,7 +1114,7 @@ void D2AMpMenuLobby::fn_804C0EA4() {
     } else if (chara > 11) {
         chara -= 1;
     }
-    if (lbl_8087F588->mUnk4C == 0) {
+    if (lbl_8087F588->mState == 0) {
         if (chara >= 0) {
             lbl_8087F580->SetHelp(lbl_8087F86C->GetText(chara + 179), 0);
         } else {
@@ -1127,7 +1127,7 @@ void D2AMpMenuLobby::fn_804C0EA4() {
 void D2AMpMenuLobby::fn_804C0F88() {
     bool isHost = lbl_8087F610->IsHost() != 0;
 
-    if (lbl_8087F588->mUnk4C == 0) {
+    if (lbl_8087F588->mState == 0) {
         bool allReady = false;
         if (lbl_8087F628->GetUnkC215()) {
             if (lbl_8087F610->fn_804EB270(0) == 1) {
@@ -1140,7 +1140,7 @@ void D2AMpMenuLobby::fn_804C0F88() {
                 allReady = true;
             }
         }
-        if (mHelpTime < 120 || lbl_8087F59C->GetUnkC4() == 2) {
+        if (mHelpTime < 120 || lbl_8087F59C->GetMode() == 2) {
             if (allReady == true) {
                 if (isHost) {
                     if (mWaitTime > 0) {
@@ -1250,7 +1250,7 @@ void D2AMpMenuLobby::fn_804C1634() {
 void D2AMpMenuLobby::fn_804C18A8() {
     const atn::net::Manager::Player* host = lbl_8087F628->GetPlayer(lbl_8087F628->GetHostId());
     wchar_t text[64] = {0};
-    int mode = lbl_8087F59C->GetUnkC4();
+    int mode = lbl_8087F59C->GetMode();
 
     for (int i = 0; i < SLOT_COUNT; i++) {
         if (i >= lbl_8087F628->GetMemberNum()) {
@@ -1464,7 +1464,7 @@ void D2AMpMenuLobby::fn_804C28A0(int count) {
 void D2AMpMenuLobby::fn_804C2994(int map) {
     const int pictures[9] = {0, 0, 1, 0, 0, 0, 2, 0, 0};
     const int raidPictures[5] = {0, 0, 0, 0, 2};
-    mMapPicture = lbl_8087F59C->GetUnkC4() == 2 ? raidPictures[map] : pictures[map];
+    mMapPicture = lbl_8087F59C->GetMode() == 2 ? raidPictures[map] : pictures[map];
 
     const char* names[3] = {"draw1", "draw2", "draw3"};
     for (int i = 0; i < 3; i++) {

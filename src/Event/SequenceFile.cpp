@@ -9,8 +9,8 @@
 
 namespace Event {
 
-unsigned int Sequence::fn_80575F10() const {
-    if (mUnk98Bit31 == 1) {
+unsigned int Sequence::GetFileSize() const {
+    if (mReadAtOnce == 1) {
         return mFileSize;
     }
     if (mFile.IsLoading()) {
@@ -19,8 +19,8 @@ unsigned int Sequence::fn_80575F10() const {
     return mFile.GetSize();
 }
 
-const char* Sequence::fn_80575F70() {
-    if (mUnk98Bit31 == 1) {
+const char* Sequence::GetFileData() {
+    if (mReadAtOnce == 1) {
         return mFileBuffer;
     }
     if (mFile.IsLoading()) {
@@ -29,8 +29,8 @@ const char* Sequence::fn_80575F70() {
     return mFile.GetBuffer();
 }
 
-void Sequence::fn_80575FD0() {
-    if (mUnk98Bit31 == 1) {
+void Sequence::FreeFile() {
+    if (mReadAtOnce == 1) {
         atn::FileFreeBuffer(mFileBuffer, false);
         mFileBuffer = 0;
         mFileSize = 0;
@@ -58,17 +58,17 @@ void Sequence::Import(const char* name, unsigned long direct) {
             mId = db::Event::Table::Instance()->GetIdByFilename(text);
         }
     } else {
-        mUnk194 = STATE_ERROR;
+        mState = STATE_ERROR;
         return;
     }
-    if (mUnk194 == STATE_LOADED) {
-        fn_8057625C();
+    if (mState == STATE_LOADED) {
+        SetAutoLightFixOff();
     }
     if (Manager::s_Instance != 0) {
-        Manager::s_Instance->fn_80480468(this, direct);
+        Manager::s_Instance->RequestMap(this, direct);
     }
     std::string path(name);
-    mUnk2A0 = (atn::FileGetNameWithoutExtension(atn::FileGetLeaf(path)) + ".pk").c_str();
+    mPackName = (atn::FileGetNameWithoutExtension(atn::FileGetLeaf(path)) + ".pk").c_str();
 }
 
 // Removed by the linker. Reconstructed from the string ".xml" at 0x80760D83, which stands behind the ".pk" of 0x80576034;
@@ -78,25 +78,25 @@ std::string Sequence::GetXmlName(const char* name) const {
     return atn::FileGetNameWithoutExtension(atn::FileGetLeaf(path)) + ".xml";
 }
 
-void Sequence::fn_8057625C() {
+void Sequence::SetAutoLightFixOff() {
     for (unsigned int i = 0; i < mCuts.size(); i++) {
         Cut* cut = mCuts[i].get();
         for (int j = 0; j < cut->GetSectionCount(); j++) {
             Section* section = cut->GetSection(j);
-            if (section->mUnk14 != 0) {
+            if (section->mEnabled != 0) {
                 for (int k = 0; k < section->GetChannelCount(); k++) {
                     Channel* channel = section->GetChannel(k);
-                    if (channel->mUnk10 != 0) {
+                    if (channel->mEnabled != 0) {
                         for (int l = 0; l < channel->GetActionCount(); l++) {
                             Action* action = channel->GetAction(l);
                             if (action->mType == 0x10) {
-                                cut->mAutoLightFixOff.mUnk00 = 1;
+                                cut->mAutoLightFixOff.mSun = 1;
                             } else if (action->mType == 0x2F) {
-                                cut->mAutoLightFixOff.mUnk01 = 1;
+                                cut->mAutoLightFixOff.mPoint = 1;
                             } else if (action->mType == 0x11) {
-                                cut->mAutoLightFixOff.mUnk02 = 1;
+                                cut->mAutoLightFixOff.mSpot = 1;
                             } else if (action->mType == 0x12) {
-                                cut->mAutoLightFixOff.mUnk03 = 1;
+                                cut->mAutoLightFixOff.mAmbient = 1;
                             }
                         }
                     }

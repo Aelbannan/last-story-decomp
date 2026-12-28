@@ -83,7 +83,7 @@ D2AMpMenuSetMessage::D2AMpMenuSetMessage(atn::Task* parent)
     : atn::Task(parent),
       mState(0),
       mPrevState(0),
-      mUnkE0(0),
+      mSkipExecute(0),
       mCursor(0),
       mCount(0),
       mTop(0),
@@ -290,8 +290,8 @@ void D2AMpMenuSetMessage::fn_804C9360() {
 }
 
 void D2AMpMenuSetMessage::LoopExecute() {
-    if (mUnkE0 != 0) {
-        mUnkE0 = 0;
+    if (mSkipExecute != 0) {
+        mSkipExecute = 0;
         return;
     }
     switch (mState) {
@@ -304,7 +304,7 @@ void D2AMpMenuSetMessage::LoopExecute() {
         fn_804C9EF8();
         break;
     case 3:
-        if (lbl_8087F588->mUnk4C != 0) {
+        if (lbl_8087F588->mState != 0) {
             if (lbl_8087F588->fn_804AC79C()) {
                 lbl_8087F628->GetUserData()->mSetting.ResetMessages();
                 SetState(2);
@@ -629,7 +629,7 @@ void D2AMpMenuSetMessage::Draw() {
 }
 
 void D2AMpMenuSetMessage::fn_804CB0B8() {
-    if (lbl_8087F580 != 0 && lbl_8087F588->mUnk4C == 0 && (mState != 6 || mCount != 0)) {
+    if (lbl_8087F580 != 0 && lbl_8087F588->mState == 0 && (mState != 6 || mCount != 0)) {
         char name[64];
         atn::D2ARect rect;
         if (mState == 2) {
@@ -665,7 +665,7 @@ void D2AMpMenuSetMessage::fn_804CB2F0() {
     float width = 220.0f;
     atn::net::UserSetting& setting = lbl_8087F628->GetUserData()->mSetting;
 
-    if (lbl_8087F588->mUnk4C == 0) {
+    if (lbl_8087F588->mState == 0) {
         mScrollTimer += 1.0f;
         scroll = mScrollTimer < 50.0f ? 0.0f : (mScrollTimer - 50.0f) * speed;
     }
@@ -779,7 +779,7 @@ void D2AMpMenuSetMessage::fn_804CBCD0() {
     float textWidth = 310.0f;
     float nameWidth = 120.0f;
 
-    if (lbl_8087F588->mUnk4C == 0) {
+    if (lbl_8087F588->mState == 0) {
         mScrollTimer += 1.0f;
         scroll = mScrollTimer < 50.0f ? 0.0f : (mScrollTimer - 50.0f) * speed;
     }

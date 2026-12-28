@@ -60,7 +60,7 @@ D2AMpMenu* D2AMpMenu::fn_804AE820(atn::Task* parent) {
 D2AMpMenu::D2AMpMenu(atn::Task* parent)
     : atn::Task(parent),
       mState(STATE_NONE),
-      mUnkC4(0),
+      mMode(0),
       mTab(0),
       mOwnRow(-1),
       mReady(0),
@@ -354,7 +354,7 @@ void D2AMpMenu::SetState(int state) {
             mConnect->GetVars().SetVariableString("cmd01", lbl_8087F86C->GetText(251));
             mConnect->GetVars().SetVariableString("string0003(1)", lbl_8087F86C->GetText(251));
             atn::D2A_Task::Play(mInfoCancel, 1.0f, 0);
-            fn_804B4150(mUnkC4);
+            fn_804B4150(mMode);
             lbl_8087F610->fn_804DB478();
             mCancelTime = 0;
             break;
@@ -868,7 +868,7 @@ void D2AMpMenu::fn_804B1E48() {
 }
 
 void D2AMpMenu::SetMode(int mode, int gameMode) {
-    mUnkC4 = mode;
+    mMode = mode;
     lbl_8087F610->mMode540 = gameMode;
     if (lbl_8087F628 != 0) {
         unsigned char* session = lbl_8087F628->GetSessionMode();

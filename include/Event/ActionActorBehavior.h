@@ -8,8 +8,8 @@ namespace Event {
 
 class ActionActorBehavior : public ActionProcessor, public atn::SingletonNoStatic<ActionActorBehavior> {
 public:
-    virtual int vfunc0(Action* action);            // 0x80551104
-    virtual int vfunc1(Action* action, int mode);  // 0x805510FC
+    virtual int Update(Action* action);            // 0x80551104
+    virtual int Notify(Action* action, int mode);  // 0x805510FC
     static ActionActorBehavior* instance_;
 };
 

@@ -469,10 +469,10 @@ void EnemyJill::fn_8032F6A8() {
         play = false;
     }
     if (GameUI::instance_ != 0) {
-        if (GameUI::instance_->mUnk263C != 0 && !GameUI::instance_->mUnk263C->IsClosed()) {
+        if (GameUI::instance_->mMessageWindow != 0 && !GameUI::instance_->mMessageWindow->IsClosed()) {
             play = false;
         }
-        if (GameUI::instance_->mUnk2640 != 0 && GameUI::instance_->mUnk2640->mUnk50 != 0) {
+        if (GameUI::instance_->mTextMessageWindow != 0 && GameUI::instance_->mTextMessageWindow->mUnk50 != 0) {
             play = false;
         }
     }

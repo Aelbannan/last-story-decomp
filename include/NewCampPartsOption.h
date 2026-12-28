@@ -23,6 +23,7 @@ struct ItemText;
 
 // sizeof 0x14C0. Creator 0x80521E20, constructor 0x80521E84, destructor 0x805227D0, vtable 0x80793610.
 // The settings page of the camp menu.
+// The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
 class NewCampPartsOption : public NewCampPartsBase {
 public:
     // The enumerators are descriptive.
@@ -151,41 +152,41 @@ private:
     // Inlined; the names are descriptive.
     void ResetCommands() {
         for (int i = 0; i < COMMAND_NUM; i++) {
-            mUnk158[i] = 0;
-            mUnk160[i] = 1.0f;
-            mUnk168[i] = 0.0f;
+            mCommands[i] = 0;
+            mCommandAlpha[i] = 1.0f;
+            mCommandAlphaStep[i] = 0.0f;
         }
     }
     // Is the cursor on the items of a page.
     int IsItemState() const {
-        return mUnkD8 != STATE_PAGE && mUnkD8 != STATE_COMMAND && mUnkD8 != STATE_DEFAULT;
+        return mOptionState != STATE_PAGE && mOptionState != STATE_COMMAND && mOptionState != STATE_DEFAULT;
     }
-    int IsCurrentPage(int page) const { return IsItemState() && page == mUnkE8; }
-    int IsCurrentItem(int page, int item) const { return IsCurrentPage(page) && item == mUnkE4; }
+    int IsCurrentPage(int page) const { return IsItemState() && page == mPage; }
+    int IsCurrentItem(int page, int item) const { return IsCurrentPage(page) && item == mItemIndex; }
 
-    float mUnkD4;                                 // +0xD4, moves the pages after a change, 0 at the end
-    int mUnkD8;                                   // +0xD8, State
-    int mUnkDC;                                   // +0xDC, the state before
-    int mUnkE0;                                   // +0xE0, cursor of STATE_PAGE (0x80525718)
-    int mUnkE4;                                   // +0xE4, current item
-    int mUnkE8;                                   // +0xE8, current page
+    float mMoveRate;                              // +0xD4, moves the pages after a change, 0 at the end
+    int mOptionState;                             // +0xD8, State
+    int mLastOptionState;                         // +0xDC, the state before
+    int mPageCursor;                              // +0xE0, cursor of STATE_PAGE (0x80525718)
+    int mItemIndex;                               // +0xE4, current item
+    int mPage;                                    // +0xE8, current page
     unsigned char mUnkEC[0x4];                    // +0xEC, unknown
-    Page mUnkF0[PAGE_NUM];                        // +0xF0
-    atn::D3Anime* mUnk138;                        // +0x138, /data/d2anime/option_controller_cursor.d2a
-    atn::D3Anime* mUnk13C[LAYOUT_NUM];            // +0x13C, /data/d2anime/option_controller0.d2a
-    atn::D3Anime* mUnk144[LAYOUT_NUM];            // +0x144, /data/d2anime/option_controller0_dive.d2a
-    float mUnk14C[LAYOUT_NUM];                    // +0x14C, how visible +0x144 is
-    int mUnk154;                                  // +0x154, 1 while the names of two commands are exchanged
-    int mUnk158[COMMAND_NUM];                     // +0x158, settings of the command page
-    float mUnk160[COMMAND_NUM];                   // +0x160, how visible the names of the commands are
-    float mUnk168[COMMAND_NUM];                   // +0x168, change of +0x160 per frame
-    int mUnk170;                                  // +0x170, brightness, -5 to 5
-    atn::D2A_Task* mUnk174;                       // +0x174, /data/d2anime/brightness_base.d2a
-    atn::D2A_Task* mUnk178;                       // +0x178, /data/d2anime/brightness_bar.d2a
-    atn::D2A_Task* mUnk17C;                       // +0x17C, /data/d2anime/status_select.d2a
-    float mUnk180;                                // +0x180, lights an arrow of +0x17C, 0 at the end
-    atn::LH_Binary mUnk184;                       // +0x184, names of the commands
-    atn::static_vector<CommandName, 18> mUnk18C;                      // +0x18C
+    Page mPages[PAGE_NUM];                        // +0xF0, the pages
+    atn::D3Anime* mControllerCursor;              // +0x138, /data/d2anime/option_controller_cursor.d2a
+    atn::D3Anime* mControllers[LAYOUT_NUM];       // +0x13C, /data/d2anime/option_controller0.d2a
+    atn::D3Anime* mControllerDives[LAYOUT_NUM];   // +0x144, /data/d2anime/option_controller0_dive.d2a
+    float mDiveAlpha[LAYOUT_NUM];                 // +0x14C, how visible +0x144 is
+    int mIsCommandChange;                         // +0x154, 1 while the names of two commands are exchanged
+    int mCommands[COMMAND_NUM];                   // +0x158, settings of the command page
+    float mCommandAlpha[COMMAND_NUM];             // +0x160, how visible the names of the commands are
+    float mCommandAlphaStep[COMMAND_NUM];         // +0x168, change of +0x160 per frame
+    int mBrightness;                              // +0x170, brightness, -5 to 5
+    atn::D2A_Task* mBrightnessBase;               // +0x174, /data/d2anime/brightness_base.d2a
+    atn::D2A_Task* mBrightnessBar;                // +0x178, /data/d2anime/brightness_bar.d2a
+    atn::D2A_Task* mStatusSelect;                 // +0x17C, /data/d2anime/status_select.d2a
+    float mArrow;                                 // +0x180, lights an arrow of +0x17C, 0 at the end
+    atn::LH_Binary mControllerInfoFile;           // +0x184, names of the commands
+    atn::static_vector<CommandName, 18> mCommandNames;                // +0x18C, names of the commands
     atn::Vector3 mMoveOffset;                     // +0x14B0, debug label "MoveOffset"
     unsigned char mUnk14BC[0x4];                  // +0x14BC, unknown
 };

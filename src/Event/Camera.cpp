@@ -58,9 +58,9 @@ void fn_80112220(const float& value, float& amount, float& sign) {
 }
 
 // 0x80112254
-Camera::Camera() : mUnk274(0.0f, 0.0f, 1.0f), mPositionPath(0, "", 0), mTargetPath(0, "", 0) {
-    mUnk638 = 0.0f;
-    mUnk63C = -1.0f;
+Camera::Camera() : mBaseDirection(0.0f, 0.0f, 1.0f), mPositionPath(0, "", 0), mTargetPath(0, "", 0) {
+    mGameBlendTime = 0.0f;
+    mGameBlendFrames = -1.0f;
     mNewPosition = atn::constant::VEC3_ZERO;
     mNewTarget = atn::constant::VEC3_ZERO;
     mRotation = atn::constant::VEC3_ZERO;
@@ -75,20 +75,20 @@ Camera::Camera() : mUnk274(0.0f, 0.0f, 1.0f), mPositionPath(0, "", 0), mTargetPa
     mInterpolationTime = 0.0f;
     mShakeTime = -1.0f;
     mUnk3F0 = atn::constant::VEC3_ZERO;
-    mUnk1FC = atn::math::DegreeToRadian(60.0f);
-    mUnk200 = 0.05f;
+    mFov = atn::math::DegreeToRadian(60.0f);
+    mControlSpeed = 0.05f;
     SetPosition(200.0f, 200.0f, 200.0f);
     SetTarget(0.0f, 0.0f, 0.0f);
-    fn_80112840();
+    ResetSetting();
     mInterpolationCurve = -1;
     mPathCurve = -1;
-    mUnk640 = 0;
+    mApHead = 0;
 }
 
 // 0x80112784
-void Camera::fn_80112784() {
+void Camera::Reset() {
     mMode = 0;
-    fn_80112840();
+    ResetSetting();
     mAnimation.mFile = 0;
     mAnimation.mSpeed = 1.0f;
     mAnimation.mPositionScale = 1.0f;
@@ -96,11 +96,11 @@ void Camera::fn_80112784() {
     mAnimation.mFrame = 0.0f;
     mAnimation.mIsAbsolute = 0;
     mShakeTime = -1.0f;
-    mUnk1F8Bit29 = 0;
+    mHasInertia = 0;
 }
 
 // 0x80112840
-void Camera::fn_80112840() {
+void Camera::ResetSetting() {
     if (atn::GraphicsDevice::instance_ != 0) {
         SetAspectRate(atn::GraphicsDevice::instance_->GetAspect());
     }
@@ -108,13 +108,13 @@ void Camera::fn_80112840() {
         SetNearClip(atn::RenderConfig::instance_->mCameraNearClip);
         SetFarClip(atn::RenderConfig::instance_->mCameraFarClip);
     }
-    SetAngleOfView(mUnk1FC);
-    mUnk644.x = mUnk644.y = mUnk644.z = 0.0f;
+    SetAngleOfView(mFov);
+    mLookAround.x = mLookAround.y = mLookAround.z = 0.0f;
     mUnk650.x = mUnk650.y = mUnk650.z = 0.0f;
 }
 
 // 0x801128C4
-void Camera::fn_801128C4(int reset) {
+void Camera::StartTransition(int reset) {
     mInterpolationTime = 0.0f;
     mInterpolation = mNextInterpolation;
     mInterpolationFrames = mNextInterpolationFrames;
@@ -127,16 +127,16 @@ void Camera::fn_801128C4(int reset) {
 }
 
 // 0x80112918
-void Camera::fn_80112918(int type, int frames, int curve) {
+void Camera::SetTransition(int type, int frames, int curve) {
     mNextInterpolation = type;
     mNextInterpolationFrames = frames;
-    mInterpolationCurve = Manager::s_Instance->fn_8048B3B8(curve);
+    mInterpolationCurve = Manager::s_Instance->AddTransCurve(curve);
 }
 
 // Inlined in 0x801157DC. It stands here because the game has GetTarget and SetTarget of atn::Camera at this place
 // (0x80112958, 0x80112960).
 void Camera::FollowTarget(const atn::Vector3& target) {
-    if (mUnk1F8Bit29 == 1) {
+    if (mHasInertia == 1) {
         atn::Vector3 from = GetTarget();
         atn::Vector3 to = target;
         atn::Vector3 direction = to - from;
@@ -150,27 +150,27 @@ void Camera::FollowTarget(const atn::Vector3& target) {
 }
 
 // 0x80112974
-void Camera::fn_80112974(float rate, float b, int enable) {
-    mUnk1F8Bit29 = enable != 0;
+void Camera::SetInertia(float rate, float b, int enable) {
+    mHasInertia = enable != 0;
     mUnk3A4 = atn::constant::VEC3_ZERO;
     mFollowTarget = rate;
-    mUnk3B4 = b;
+    mDecel = b;
 }
 
 // 0x801129B4
-void Camera::fn_801129B4() {
+void Camera::SetGameplayMode() {
     mMode = 0;
 }
 
 // 0x801129C0
-void Camera::fn_801129C0(float rate) {
+void Camera::SetPathRate(float rate) {
     mPathRate = MAX(0.0f, MIN(1.0f, rate));
 }
 
 // 0x80112A00
 atn::Vector3 Camera::Place::GetPosition(float rate) const {
     if (mPath != 0) {
-        return mPath->fn_80548570(rate);
+        return mPath->GetPosition(rate);
     }
     const atn::Model* model = mActor->fn_80012A1C();
     const atn::Matrix3x4* matrix = model != 0 ? model->GetNodeMatrixByCrc(mNodeId) : 0;
@@ -181,12 +181,12 @@ atn::Vector3 Camera::Place::GetPosition(float rate) const {
         position = mActor->GetPosition();
     }
     atn::Vector3 offset = mOffset;
-    offset.Transform(atn::RotMatrix('y', mActor->fn_80010B68().y));
+    offset.Transform(atn::RotMatrix('y', mActor->GetRotation().y));
     return position + offset;
 }
 
 // 0x80112B64
-void Camera::fn_80112B64(atn::Vector3 position, Path path, int keep) {
+void Camera::AddPathPoint(atn::Vector3 position, Path path, int keep) {
     Sequence* sequence = Manager::GetInstance()->GetCurrentSequence();
     if (sequence == 0) {
         return;
@@ -194,42 +194,42 @@ void Camera::fn_80112B64(atn::Vector3 position, Path path, int keep) {
     if (!keep) {
         int count = path.mPoints.size();
         for (int i = 0; i < count; i++) {
-            path.fn_80547EA4(&path.mPoints[0]);
+            path.RemovePoint(&path.mPoints[0]);
         }
     }
     path.mOwner = sequence;
     Point point;
     point.mPosition = position;
-    point.mUnk0C = 0.0f;
+    point.mRotY = 0.0f;
     path.AddPoint(point);
     if ((int)path.mPoints.size() > 2) {
-        path.fn_80547EA4(&path.mPoints[0]);
+        path.RemovePoint(&path.mPoints[0]);
     }
 }
 
 // 0x80112F5C
-void Camera::fn_80112F5C(const Place& position, const Place& target, int reset, int keep, int curve, float roll) {
-    fn_801128C4(reset);
-    mPathCurve = Manager::GetInstance()->fn_8048B048(curve);
+void Camera::SetTargetMode(const Place& position, const Place& target, int reset, int keep, int curve, float roll) {
+    StartTransition(reset);
+    mPathCurve = Manager::GetInstance()->AddMoveCurve(curve);
     mMode = 1;
     mPositionPlace = position;
     mTargetPlace = target;
-    fn_80112B64(mPositionPlace.GetPosition(0.0f), mPositionPath, keep);
-    fn_80112B64(mTargetPlace.GetPosition(0.0f), mTargetPath, keep);
+    AddPathPoint(mPositionPlace.GetPosition(0.0f), mPositionPath, keep);
+    AddPathPoint(mTargetPlace.GetPosition(0.0f), mTargetPath, keep);
     mPathRate = 0.0f;
-    float rate = Manager::GetInstance()->fn_8048BCA4(mPathCurve, mPathRate);
+    float rate = Manager::GetInstance()->GetMoveCurveValue(mPathCurve, mPathRate);
     mNewPosition = mPositionPlace.GetPosition(rate);
     mNewTarget = mTargetPlace.GetPosition(rate);
     mNewRoll = roll;
-    mUnk234 = GetTarget();
-    if (Manager::GetInstance()->fn_801130F4()) {
-        fn_801162A4(0);
+    mLastTarget = GetTarget();
+    if (Manager::GetInstance()->IsSkipping()) {
+        Update(0);
     }
 }
 
 // 0x8011375C
-void Camera::fn_8011375C(const Place& position, int reset, float limitX, float limitY, float speed) {
-    fn_801128C4(reset);
+void Camera::SetFirstPersonMode(const Place& position, int reset, float limitX, float limitY, float speed) {
+    StartTransition(reset);
     mMode = 2;
     mPositionPlace = position;
     mNewPosition = mPositionPlace.GetPosition(0.0f);
@@ -237,81 +237,82 @@ void Camera::fn_8011375C(const Place& position, int reset, float limitX, float l
         limitX = atn::math::DegreeToRadian(89.0f);
     }
     mRotationLimit = atn::Vector3(limitX, limitY, 0.0f);
-    mUnk200 = speed;
+    mControlSpeed = speed;
     if (Manager::s_Instance->mSkip) {
-        fn_801162A4(0);
+        Update(0);
     }
 }
 
 // 0x801139E4
-void Camera::fn_801139E4(const Place& target, int reset, float distance, float roll) {
-    fn_801128C4(reset);
+void Camera::SetZoomMode(const Place& target, int reset, float distance, float roll) {
+    StartTransition(reset);
     mMode = 3;
     mTargetPlace = target;
     mNewTarget = mTargetPlace.GetPosition(0.0f);
     mNewPosition = mNewTarget + (GetPosition() - mNewTarget).GetNormalize() * distance;
     mNewRoll = roll;
     if (Manager::s_Instance->mSkip) {
-        fn_801162A4(0);
+        Update(0);
     }
 }
 
 // 0x80113CD4
-void Camera::fn_80113CD4(const Place& position, const Place& target, int curve, int reset, float roll) {
-    fn_801128C4(reset);
-    mPathCurve = Manager::s_Instance->fn_8048B048(curve);
+void Camera::SetPathMode(const Place& position, const Place& target, int curve, int reset, float roll) {
+    StartTransition(reset);
+    mPathCurve = Manager::s_Instance->AddMoveCurve(curve);
     mMode = 4;
     mPathRate = 0.0f;
-    float rate = Manager::s_Instance->fn_8048BCA4(mPathCurve, mPathRate);
+    float rate = Manager::s_Instance->GetMoveCurveValue(mPathCurve, mPathRate);
     mPositionPlace = position;
     mNewPosition = mPositionPlace.GetPosition(rate);
     mTargetPlace = target;
     mNewTarget = mTargetPlace.GetPosition(rate);
     mNewRoll = roll;
     if (Manager::s_Instance->mSkip) {
-        fn_801162A4(0);
+        Update(0);
     }
 }
 
 // 0x801140A0
-void Camera::fn_801140A0(Path* path, const Place& target, int curve, int reset, float speed, float start, float roll) {
-    fn_801128C4(reset);
-    mPathCurve = Manager::s_Instance->fn_8048B048(curve);
+void Camera::SetMovableMode(Path* path, const Place& target, int curve, int reset, float speed, float start,
+                            float roll) {
+    StartTransition(reset);
+    mPathCurve = Manager::s_Instance->AddMoveCurve(curve);
     mMode = 5;
     mPathSpeed = speed;
     mPathRate = start;
-    float rate = Manager::s_Instance->fn_8048BCA4(mPathCurve, mPathRate);
+    float rate = Manager::s_Instance->GetMoveCurveValue(mPathCurve, mPathRate);
     mPositionPlace.mPath = path;
     mNewPosition = mPositionPlace.GetPosition(rate);
     mTargetPlace = target;
     mNewTarget = mTargetPlace.GetPosition(rate);
     mNewRoll = roll;
     if (Manager::s_Instance->mSkip) {
-        fn_801162A4(0);
+        Update(0);
     }
 }
 
 // 0x80114468
-void Camera::fn_80114468() {
+void Camera::EndFocus() {
     mFocus.mEnabled = 0;
     atn::RenderConfig::instance_->mDof.mEnabled = 0;
 }
 
 // 0x8011447C
-void Camera::fn_8011447C(int frames, int clearFar, float a, float b, float c, float d, float e, float f) {
+void Camera::StartFocus(int frames, int clearFar, float a, float b, float c, float d, float e, float f) {
     mFocus.mEnabled = 1;
-    mFocus.mUnk04 = a;
-    mFocus.mUnk08 = b;
-    mFocus.mUnk0C = c;
-    mFocus.mUnk10 = d;
-    mFocus.mUnk14 = e;
-    mFocus.mUnk18 = f;
+    mFocus.mFarStart = a;
+    mFocus.mFarEnd = b;
+    mFocus.mNearStart = c;
+    mFocus.mNearEnd = d;
+    mFocus.mBlurHeight = e;
+    mFocus.mBlurWidth = f;
     mFocus.mFrames = frames;
-    mFocus.mUnk20 = clearFar;
+    mFocus.mClearFar = clearFar;
 }
 
 // 0x801144A8
-void Camera::fn_801144A8() {
+void Camera::UpdateFocus() {
     if (atn::RenderConfig::instance_ != 0 && mFocus.mEnabled != 0) {
         float rate;
         if (mFocus.mFrames > 0) {
@@ -326,12 +327,12 @@ void Camera::fn_801144A8() {
         float d = dof.mNearEnd;
         float e = dof.mBlurHeight;
         float f = dof.mBlurWidth;
-        a = atn::Lerp(a, mFocus.mUnk04, rate);
-        b = atn::Lerp(b, mFocus.mUnk08, rate);
-        c = atn::Lerp(c, mFocus.mUnk0C, rate);
-        d = atn::Lerp(d, mFocus.mUnk10, rate);
-        e = atn::Lerp(e, mFocus.mUnk14, rate);
-        f = atn::Lerp(f, mFocus.mUnk18, rate);
+        a = atn::Lerp(a, mFocus.mFarStart, rate);
+        b = atn::Lerp(b, mFocus.mFarEnd, rate);
+        c = atn::Lerp(c, mFocus.mNearStart, rate);
+        d = atn::Lerp(d, mFocus.mNearEnd, rate);
+        e = atn::Lerp(e, mFocus.mBlurHeight, rate);
+        f = atn::Lerp(f, mFocus.mBlurWidth, rate);
         float nearClip = mNearClip;
         float farClip = mFarClip;
         d = atn::Max(nearClip, atn::Min(farClip, d));
@@ -345,13 +346,13 @@ void Camera::fn_801144A8() {
         dof.mNearEnd = d;
         dof.mBlurHeight = e;
         dof.mBlurWidth = f;
-        dof.mClearFar = mFocus.mUnk20;
+        dof.mClearFar = mFocus.mClearFar;
     }
 }
 
 // 0x8011462C
-void Camera::fn_8011462C(int enable, const atn::Vector3& width, const atn::Vector3& speed, float widthRandom,
-                         float speedRandom) {
+void Camera::SetShake(int enable, const atn::Vector3& width, const atn::Vector3& speed, float widthRandom,
+                      float speedRandom) {
     if (enable) {
         mShakeTime = 0.0f;
         mUnk3F0 = atn::constant::VEC3_ZERO;
@@ -365,7 +366,7 @@ void Camera::fn_8011462C(int enable, const atn::Vector3& width, const atn::Vecto
 }
 
 // 0x801146A4
-void Camera::fn_801146A4() {
+void Camera::UpdateShake() {
     if (-1.0f == mShakeTime) {
         return;
     }
@@ -396,7 +397,7 @@ void Camera::fn_801146A4() {
 }
 
 // 0x80114AB4
-void Camera::fn_80114AB4() {
+void Camera::UpdateMotion() {
     if (mAnimation.mFile != 0 && 0.0f != Manager::GetInstance()->GetFrameStep()) {
         float positionScale = mAnimation.mPositionScale;
         float rotationScale = mAnimation.mRotationScale;
@@ -445,7 +446,7 @@ void Camera::fn_80114AB4() {
 }
 
 // 0x801151A4
-void Camera::fn_801151A4() {
+void Camera::UpdateFirstPerson() {
     float stick = -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_1, 0);
     if (atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0)) {
         stick += -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_3, 0);
@@ -462,7 +463,7 @@ void Camera::fn_801151A4() {
         if (SetConfig::GetInstance()) {
             amount *= SetConfig::GetInstance()->GetCamera().fn_801156E0();
         }
-        amount *= sign * mUnk200;
+        amount *= sign * mControlSpeed;
         mRotation.x += amount;
         mRotation.x = atn::NormalizeAngle(mRotation.x);
         if (fabsf(mRotation.x) > mRotationLimit.x) {
@@ -486,7 +487,7 @@ void Camera::fn_801151A4() {
         if (SetConfig::GetInstance()) {
             amount *= SetConfig::GetInstance()->GetCamera().fn_801156E0();
         }
-        amount *= sign * mUnk200;
+        amount *= sign * mControlSpeed;
         mRotation.y += amount;
         mRotation.y = atn::NormalizeAngle(mRotation.y);
         if (fabsf(mRotation.y) > mRotationLimit.y) {
@@ -495,12 +496,12 @@ void Camera::fn_801151A4() {
     }
 
     // The picture swings a little.
-    atn::Vector3 front = mUnk274;
+    atn::Vector3 front = mBaseDirection;
     front.y = 0.0f;
     front.Normalize();
     atn::Vector3 up(0.0f, 1.0f, 0.0f);
     atn::Vector3 side = up.Cross(front);
-    float swing = sinf(3.0f * atn::math::DegreeToRadian(Manager::s_Instance->mUnk1EAC % 360 - 180));
+    float swing = sinf(3.0f * atn::math::DegreeToRadian(Manager::s_Instance->mSeekFrames % 360 - 180));
     atn::Quaternion pitch = atn::RotQuaternion(side, mRotation.x + 0.01f * swing);
     atn::Quaternion yaw = atn::RotQuaternion(up, mRotation.y);
     atn::Quaternion rotation = pitch * yaw;
@@ -508,7 +509,7 @@ void Camera::fn_801151A4() {
     matrix.m[0][3] = atn::constant::VEC3_ZERO.x;
     matrix.m[1][3] = atn::constant::VEC3_ZERO.y;
     matrix.m[2][3] = atn::constant::VEC3_ZERO.z;
-    atn::Vector3 direction = mUnk274;
+    atn::Vector3 direction = mBaseDirection;
     direction.Transform(matrix);
     direction.Normalize();
     direction *= 50.0f;
@@ -517,7 +518,7 @@ void Camera::fn_801151A4() {
 }
 
 // 0x80115704
-void Camera::fn_80115704() {
+void Camera::UpdateMovable() {
     float stick = -atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0);
     if (fabsf(stick) > 0.2f) {
         float amount;
@@ -531,7 +532,7 @@ void Camera::fn_80115704() {
 }
 
 // 0x801157DC
-void Camera::fn_801157DC() {
+void Camera::UpdatePosition() {
     if (Manager::GetInstance()->GetFrameStep() <= 0.0f) {
         return;
     }
@@ -549,11 +550,11 @@ void Camera::fn_801157DC() {
         mPosition = mNewPosition;
         mRotation.z = mNewRoll;
     } else {
-        float rate = Manager::s_Instance->fn_8048BD04(mInterpolationCurve, 1.0f - count / frames);
+        float rate = Manager::s_Instance->GetTransCurveValue(mInterpolationCurve, 1.0f - count / frames);
         float pathRate = 1.0f - count / frames;
         count = frames - rate * frames;
         // Not used, but the function computes and compares it.
-        pathRate = Manager::s_Instance->fn_8048BCA4(mPathCurve, pathRate);
+        pathRate = Manager::s_Instance->GetMoveCurveValue(mPathCurve, pathRate);
         float pathCount = frames - pathRate * frames;
         count /= Manager::GetInstance()->GetFrameStep();
         pathCount /= Manager::GetInstance()->GetFrameStep();
@@ -620,49 +621,49 @@ void Camera::fn_801157DC() {
 }
 
 // 0x801162A4
-void Camera::fn_801162A4(int active) {
+void Camera::Update(int active) {
     int isFree = 0;
-    if (Manager::GetInstance()->GetCurrentSequence() && Manager::GetInstance()->GetCurrentSequence()->fn_80116B98()) {
+    if (Manager::GetInstance()->GetCurrentSequence() && Manager::GetInstance()->GetCurrentSequence()->IsCameraFree()) {
         isFree = 1;
     }
     switch (mMode) {
     case 0:
         return;
     case 1: {
-        float rate = Manager::GetInstance()->fn_8048BCA4(mPathCurve, mPathRate);
+        float rate = Manager::GetInstance()->GetMoveCurveValue(mPathCurve, mPathRate);
         mNewPosition = mPositionPlace.GetPosition(rate);
         mNewTarget = mTargetPlace.GetPosition(rate);
-        fn_801157DC();
+        UpdatePosition();
         break;
     }
     case 3:
         mNewTarget = mTargetPlace.GetPosition(0.0f);
-        fn_801157DC();
+        UpdatePosition();
         break;
     case 2:
-        if (0.0f == mUnk274.GetSquareLength()) {
-            mUnk274.z = 1.0f;
+        if (0.0f == mBaseDirection.GetSquareLength()) {
+            mBaseDirection.z = 1.0f;
         }
     case 6:
         mNewPosition = mPositionPlace.GetPosition(0.0f);
-        fn_801151A4();
-        fn_801157DC();
+        UpdateFirstPerson();
+        UpdatePosition();
         isFree = 0;
         break;
     case 5:
-        fn_80115704();
+        UpdateMovable();
         isFree = 0;
     case 4: {
-        float rate = Manager::GetInstance()->fn_8048BCA4(mPathCurve, mPathRate);
+        float rate = Manager::GetInstance()->GetMoveCurveValue(mPathCurve, mPathRate);
         mNewPosition = mPositionPlace.GetPosition(rate);
         mNewTarget = mTargetPlace.GetPosition(rate);
-        fn_801157DC();
+        UpdatePosition();
         break;
     }
     }
-    fn_80114AB4();
-    fn_801146A4();
-    fn_801144A8();
+    UpdateMotion();
+    UpdateShake();
+    UpdateFocus();
 
     // The player looks around: the target and the angle of view are changed for this picture only.
     atn::Vector3 oldTarget(GetTarget());
@@ -704,16 +705,16 @@ void Camera::fn_801162A4(int active) {
     if (Config::Order()->GetKeyInput().On(7)) {
         zoom = 1.0f;
     }
-    mUnk644.x += 0.075f * (x - mUnk644.x);
-    mUnk644.y += 0.075f * (y - mUnk644.y);
-    mUnk644.z += 0.075f * (zoom - mUnk644.z);
+    mLookAround.x += 0.075f * (x - mLookAround.x);
+    mLookAround.y += 0.075f * (y - mLookAround.y);
+    mLookAround.z += 0.075f * (zoom - mLookAround.z);
     if (isFree) {
         atn::Vector2 angle;
         float rate = atn::Lerp(0.2f, 1.0f,
                                MAX(0.0f, MIN(1.0f, (GetAngleOfView() - atn::math::DegreeToRadian(15.0f)) /
                                                        atn::math::DegreeToRadian(25.0f))));
-        angle.x = rate * (mUnk644.y * atn::math::DegreeToRadian(8.0f));
-        angle.y = rate * (mUnk644.x * atn::math::DegreeToRadian(8.0f));
+        angle.x = rate * (mLookAround.y * atn::math::DegreeToRadian(8.0f));
+        angle.y = rate * (mLookAround.x * atn::math::DegreeToRadian(8.0f));
         atn::Vector3 position(GetPosition());
         atn::Vector3 target(GetTarget());
         atn::Vector3 direction = target - position;
@@ -724,14 +725,14 @@ void Camera::fn_801162A4(int active) {
         target = position + atn::Vector3(0.0f, 0.0f, length).GetTransformed(atn::EulerMatrix(rotation));
         SetTarget(target);
         float angleOfView = GetAngleOfView();
-        fn_80116BB8(angleOfView * (1.0f - 0.5f * mUnk644.z));
+        SetFov(angleOfView * (1.0f - 0.5f * mLookAround.z));
     }
-    if (mUnk638 < mUnk63C && mUnk63C > 0.0f) {
-        mUnk638 += 1.0f;
-        float rate = MIN(1.0f, mUnk638 / mUnk63C);
-        SetPosition(atn::Lerp(mUnk444.GetPosition(), GetPosition(), rate));
-        SetTarget(atn::Lerp(mUnk444.GetTarget(), GetTarget(), rate));
-        fn_80116BB8(atn::Lerp(mUnk444.GetAngleOfView(), GetAngleOfView(), rate));
+    if (mGameBlendTime < mGameBlendFrames && mGameBlendFrames > 0.0f) {
+        mGameBlendTime += 1.0f;
+        float rate = MIN(1.0f, mGameBlendTime / mGameBlendFrames);
+        SetPosition(atn::Lerp(mGameCamera.GetPosition(), GetPosition(), rate));
+        SetTarget(atn::Lerp(mGameCamera.GetTarget(), GetTarget(), rate));
+        SetFov(atn::Lerp(mGameCamera.GetAngleOfView(), GetAngleOfView(), rate));
     }
     CalcMatrix();
     if (active && !fn_80116BC8()) {
@@ -744,7 +745,7 @@ void Camera::fn_801162A4(int active) {
         }
     }
     SetTarget(oldTarget);
-    fn_80116BB8(oldAngle);
+    SetFov(oldAngle);
 }
 
 // 0x80116E7C

@@ -49,9 +49,9 @@ static const ActionType::Param s_DialogParams[] = {
     {"channel_num", CalcCrc32("channel_num", 0), 0, ToParamDefault(0)},
 };
 
-Section::Section(Cut* cut, int type) : mCut(cut), mUnk0C(0), mUnk10(0), mUnk14(1) {}
+Section::Section(Cut* cut, int type) : mCut(cut), mType(0), mId(0), mEnabled(1) {}
 
-Channel* Section::fn_8053C78C() {
+Channel* Section::AddChannel() {
     mChannels.push_back(boost::shared_ptr<Channel>(new (MEMORY_TAG_4, "", "", 0) Channel(this)));
     return mChannels.back().get();
 }

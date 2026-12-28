@@ -11,9 +11,9 @@ static const ActionType::Param s_ChannelParams[] = {
     {"action_num", CalcCrc32("action_num", 0), 0, ToParamDefault(0)},
 };
 
-Channel::Channel(Section* section) : mSection(section), mUnk0C(0), mUnk10(1) {}
+Channel::Channel(Section* section) : mSection(section), mType(0), mEnabled(1) {}
 
-Action* Channel::fn_8053A514(int index) {
+Action* Channel::AddAction(int index) {
     mActions.push_back(boost::shared_ptr<Action>(new (MEMORY_TAG_4, "", "", 0) Action(this, index)));
     return mActions.back().get();
 }

@@ -1026,7 +1026,7 @@ void GameTask::LoopExecute() {
             BattleTask::instance_->fn_800F3D28();
             BattleResult::instance_->fn_800F13B0();
             lbl_8087F8A8->fn_8054E520();
-            LogMessageTask::instance_->mUnk48.clear();
+            LogMessageTask::instance_->mMessages.clear();
             if (mNextSceneInfo.mSaveData != 0) {
                 PlayerManager::instance_->DeleteAll();
                 NpcManager::instance_->fn_80547A24();
@@ -1040,8 +1040,8 @@ void GameTask::LoopExecute() {
             NpcManager::instance_->fn_80547A88();
             mUnk10D8->fn_803CCD98();
             if (Event::Manager::s_Instance != 0) {
-                Event::Manager::s_Instance->fn_8047E528();
-                Event::Manager::s_Instance->fn_80483714(0, 0);
+                Event::Manager::s_Instance->DeleteSequences();
+                Event::Manager::s_Instance->RestoreBackup(0, 0);
                 Event::Manager::s_Instance->fn_804805B4();
             }
             BattleResult::instance_->fn_800F1378();
@@ -1410,13 +1410,13 @@ void GameTask::LoopExecute() {
         }
         break;
     case 5:
-        if (mSelectMember->mUnkBC == 1) {
-            int member = mSelectMember->GetUnkB0();
+        if (mSelectMember->mState == 1) {
+            int isDecided = mSelectMember->IsDecided();
             fn_8036EE0C();
             if (mUnk5754 == 1) {
-                SetGlobalFlag(mUnk5758, member, 0);
+                SetGlobalFlag(mUnk5758, isDecided, 0);
             } else {
-                SetLocalFlag(mUnk5758, member);
+                SetLocalFlag(mUnk5758, isDecided);
             }
             if (mSelectMember != 0) {
                 mSelectMember->DeleteTask();
@@ -1425,7 +1425,7 @@ void GameTask::LoopExecute() {
         }
         break;
     case 0:
-        if (GameUI::instance_->mUnkD8C == 1 && Config::instance_->mUnk48C.Press(0) != 0) {
+        if (GameUI::instance_->mNewMapType == 1 && Config::instance_->mUnk48C.Press(0) != 0) {
             if (!mUnk56F4.empty()) {
                 fn_80376324(mUnk56F4.front());
                 mUnk56F4.pop_front();
@@ -1433,7 +1433,7 @@ void GameTask::LoopExecute() {
             GameUI::instance_->fn_803E4478();
             break;
         }
-        if (GameUI::instance_->mUnkD8C != 1 && !mUnk56F4.empty()) {
+        if (GameUI::instance_->mNewMapType != 1 && !mUnk56F4.empty()) {
             mUnk56F4.clear();
         }
         PlayerManager::instance_->GetCharaTop()->fn_800E3F5C();
@@ -1512,7 +1512,7 @@ void GameTask::LoopExecute() {
             bool end = false;
             mCamera.Update();
             if (GameUI::instance_ != 0) {
-                GameUI::instance_->mUnk764 = GameUI::Unk764(6, 13);
+                GameUI::instance_->mButtonRHelp = GameUI::Unk764(6, 13);
             }
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
                 end = true;
@@ -1540,20 +1540,20 @@ void GameTask::LoopExecute() {
             fn_8036CFA4();
         }
         SetConfig* config = SetConfig::instance_;
-        if (Event::Manager::s_Instance->mSequence != 0 && Event::Manager::s_Instance->mSequence->mUnk194 == 10) {
+        if (Event::Manager::s_Instance->mSequence != 0 && Event::Manager::s_Instance->mSequence->mState == 10) {
             mUnk5650++;
         }
         if ((mUnk5650 > 90 || config->mEventUI.mEventSkipType == 2) && Event::Manager::s_Instance->mSequence != 0 &&
             (Config::instance_->mUnk194 == 0 || Event::Manager::s_Instance->mSequence->mId != 413)) {
             const Event::Cut* cut = Event::Manager::s_Instance->mSequence->GetCurrentCut();
-            switch (cut->mUnk10) {
+            switch (cut->mSkip) {
             case 1:
             case 2:
                 if (mUnk5654 > 0) {
                     mUnk5654--;
                     lbl_8087F580->AddButtonHint(7, atn::Vector3(atn::constant::VEC3_ZERO), 0);
                     if (Config::instance_->mUnk48C.Press(40) != 0) {
-                        Event::Manager::s_Instance->fn_8047F994(0, 0);
+                        Event::Manager::s_Instance->AddCommand(0, 0);
                     }
                 } else if (Config::instance_->mUnk48C.Press(39) != 0) {
                     mUnk5654 = 120;
@@ -1562,12 +1562,12 @@ void GameTask::LoopExecute() {
             case 3: {
                 atn::Keyboard* keyboard = atn::Keyboard::instance_;
                 if (mUnk565C != 0 || Config::instance_->mUnk48C.Press(39) != 0) {
-                    Event::Manager::s_Instance->fn_8047F994(0, 0);
+                    Event::Manager::s_Instance->AddCommand(0, 0);
                     mUnk565C = 0;
                 } else if (Config::instance_->mUnk48C.fn_80123C7C(39) != 0) {
-                    Event::Manager::s_Instance->fn_8047F994(1, 0);
+                    Event::Manager::s_Instance->AddCommand(1, 0);
                 } else if (keyboard != 0 && keyboard->Press(atn::Keyboard::PORT_0, 0xF1B1)) {
-                    Event::Manager::s_Instance->fn_8047F91C();
+                    Event::Manager::s_Instance->SkipSequence();
                 }
                 break;
             }
@@ -1583,7 +1583,7 @@ void GameTask::LoopExecute() {
         if (Event::Manager::s_Instance != 0) {
             if (Event::Manager::s_Instance->mFixEventDelay != 0 && atn::RenderConfig::Order()->mFps15 == 0 &&
                 Event::Manager::s_Instance->mSequence != 0 &&
-                Event::Manager::s_Instance->mSequence->mUnk194 == 10) {
+                Event::Manager::s_Instance->mSequence->mState == 10) {
                 if (mUnk5768 == 0) {
                     mUnk5768 = 1;
                     mUnk5770 = OS_TICKS_TO_MSEC(OSGetTime());
@@ -1592,22 +1592,22 @@ void GameTask::LoopExecute() {
                 int time = now - mUnk5770;
                 mUnk5770 = now;
                 mUnk5658 += time / 1000.0f - 1.0f / 30.0f;
-                if (Event::Manager::s_Instance->mUnk1E78 != 0) {
-                    Event::Manager::s_Instance->mUnk1E88 += 1.0f;
+                if (Event::Manager::s_Instance->mHasMultiAudio != 0) {
+                    Event::Manager::s_Instance->mEventTime += 1.0f;
                 }
                 if (mUnk5658 >= 1.0f / 30.0f) {
                     int num = (float)floor(30.0f * mUnk5658);
                     UpdateTasks(num);
                     mUnk5658 -= 1.0f / 30.0f * num;
-                    if (Event::Manager::s_Instance->mUnk1E78 != 0) {
+                    if (Event::Manager::s_Instance->mHasMultiAudio != 0) {
                         for (int i = 0; i < num; i++) {
-                            Event::Manager::s_Instance->mUnk1E88 += 1.0f;
+                            Event::Manager::s_Instance->mEventTime += 1.0f;
                         }
                     }
                 }
             }
-            if (Event::Manager::s_Instance->mUnk1E78 != 0) {
-                Event::Manager::s_Instance->mUnk1E8C += 1.0f;
+            if (Event::Manager::s_Instance->mHasMultiAudio != 0) {
+                Event::Manager::s_Instance->mMultiAudioTime += 1.0f;
             }
         }
         break;
@@ -1686,7 +1686,7 @@ void GameTask::LoopExecute() {
     }
     if (mTutorialPopup != 0) {
         if (mTutorialPopup->IsDeletedTask()) {
-            if (Event::Manager::s_Instance->fn_80481668() == 0) {
+            if (Event::Manager::s_Instance->IsBlackMaskClosing() == 0) {
                 mTutorialPopup->SetTaskPause(0);
             }
         } else if (mTutorialPopup->mState == TutorialPopup::STATE_END) {
@@ -1801,7 +1801,7 @@ void GameTask::Draw() {
                 if (sequence != 0) {
                     atn::Font::instance_->ConvertUnicode(name, sequence->GetName(), 0x100);
                     if (sequence->GetCurrentCut() != 0) {
-                        atn::swprintf(text, L"Event: %s  cut %d", name, sequence->GetCurrentCut()->fn_80221E00());
+                        atn::swprintf(text, L"Event: %s  cut %d", name, sequence->GetCurrentCut()->GetId());
                     } else {
                         atn::swprintf(text, L"Event: %s", name);
                     }
@@ -2058,7 +2058,7 @@ void GameTask::fn_8036CC90() {
     }
     fn_8036D2D0();
 
-    if (Config::instance_->mUnk48C.Press(8) != 0 && GameUI::instance_->mUnkD8C == 2) {
+    if (Config::instance_->mUnk48C.Press(8) != 0 && GameUI::instance_->mNewMapType == 2) {
         GameUI::instance_->fn_803E4478();
         SetGlobalFlag(172, 0, 0);
         BattleCharaTask::NextActionCommand command(5);
@@ -2425,16 +2425,16 @@ bool GameTask::fn_8036E170() {
         if (mUnk54E4 != 3) {
             return false;
         }
-        if (lbl_8087F9C8 != 0 && lbl_8087F9C8->mUnk25B40 == 0) {
+        if (lbl_8087F9C8 != 0 && lbl_8087F9C8->mIsActive == 0) {
             return false;
         }
-        if (lbl_8087F9E0 != 0 && lbl_8087F9E0->mUnk25B40 == 0) {
+        if (lbl_8087F9E0 != 0 && lbl_8087F9E0->mIsActive == 0) {
             return false;
         }
-        if (lbl_8087F9D0 != 0 && lbl_8087F9D0->mUnk25B40 == 0) {
+        if (lbl_8087F9D0 != 0 && lbl_8087F9D0->mIsActive == 0) {
             return false;
         }
-        if (lbl_8087F9D8 != 0 && lbl_8087F9D8->mUnk25B40 == 0) {
+        if (lbl_8087F9D8 != 0 && lbl_8087F9D8->mIsActive == 0) {
             return false;
         }
         if (lbl_8087F508 != 0) {
@@ -2448,7 +2448,7 @@ bool GameTask::fn_8036E170() {
     if (mFadeColor != 0 && mFadeColor->mActive != 0 && mFadeColor->fn_8006A204() == 0) {
         return false;
     }
-    if (Event::Manager::s_Instance->fn_80481668() != 0) {
+    if (Event::Manager::s_Instance->IsBlackMaskClosing() != 0) {
         return false;
     }
     if (mGlobalFlag[108] != 0 || lbl_8087F610 != 0) {
@@ -2480,7 +2480,7 @@ bool GameTask::fn_8036E170() {
                 return false;
         }
     }
-    if (mUnk10D8 != 0 && mUnk10D8->mEventScript != 0 && mUnk10D8->mEventScript->mUnkE8 > 0) {
+    if (mUnk10D8 != 0 && mUnk10D8->mEventScript != 0 && mUnk10D8->mEventScript->mEventId > 0) {
         return false;
     }
     if (atn::NandManager::instance_ != 0) {
@@ -2521,12 +2521,12 @@ void GameTask::fn_8036E494() {
 
     NewCampTask::OpenOption option;
     if (mUnk5688 >= 0) {
-        option.mUnk00 = mUnk5688;
+        option.mPage = mUnk5688;
     }
     if (mUnk568C >= 0) {
-        switch (option.mUnk00) {
+        switch (option.mPage) {
             case 2:
-                option.mUnk04 = mUnk568C;
+                option.mPlaceId = mUnk568C;
                 break;
             case 5:
                 option.mUnk08 = mUnk568C;
@@ -2600,7 +2600,7 @@ void GameTask::fn_8036E6D4(int shopType, int arg2, int arg3) {
             break;
     }
     if (Event::Manager::s_Instance->IsBlackMaskActive() != 0) {
-        Event::Manager::s_Instance->fn_8048169C(1);
+        Event::Manager::s_Instance->EndBlackMask(1);
     }
 }
 
@@ -2811,8 +2811,8 @@ void GameTask::fn_8036EE0C() {
         if (TownTask::instance_ != 0 && TownTask::instance_->mMiniMap != 0) {
             TownTask::instance_->mMiniMap->MeltTask();
         }
-        GameUI::instance_->mUnk263C->MeltTask();
-        GameUI::instance_->mUnk2640->MeltTask();
+        GameUI::instance_->mMessageWindow->MeltTask();
+        GameUI::instance_->mTextMessageWindow->MeltTask();
         lbl_8087F578->MeltTask();
     }
     lbl_8087F580->fn_804A313C();
@@ -2982,7 +2982,7 @@ void GameTask::fn_8036F268(int mapType, int mapId, int mapSubId, int pointId, in
         GameVoice::instance_->fn_803EBAC8(60, 0);
         GameVoice::instance_->fn_803EB4A8(0, 0);
     }
-    if (GameUI::instance_ != 0 && GameUI::instance_->mUnk2638 != 0) {
+    if (GameUI::instance_ != 0 && GameUI::instance_->mTownState != 0) {
         GameUI::instance_->fn_803E63D0();
     }
     if (mTutorialPopup != 0 && mTutorialPopup->mId == 142) {
@@ -3228,7 +3228,7 @@ void GameTask::SetGlobalFlag(int index, int value, int arg2) {
     int oldValue = mGlobalFlag[index];
     mGlobalFlag[index] = value;
     if (mUnk10D8 != 0 && mUnk10D8->mEventScript != 0) {
-        mUnk10D8->mEventScript->fn_803AB96C(1, index, oldValue, value);
+        mUnk10D8->mEventScript->WriteFlagLog(1, index, oldValue, value);
     }
     if (arg2 != 0) {
         return;
@@ -3320,7 +3320,7 @@ void GameTask::SetLocalFlag(int index, int value) {
         int oldValue = mLocalFlag[index];
         mLocalFlag[index] = value;
         if (mUnk10D8 != 0 && mUnk10D8->mEventScript != 0) {
-            mUnk10D8->mEventScript->fn_803AB96C(0, index, oldValue, value);
+            mUnk10D8->mEventScript->WriteFlagLog(0, index, oldValue, value);
         }
     }
 }
@@ -3393,13 +3393,13 @@ void GameTask::fn_80370CD0() {
     }
     if (mUnk54E4 == 8) {
         Event::Manager::s_Instance->FreezeTask();
-        Event::Manager::s_Instance->fn_8048169C(1);
-        Event::Manager::s_Instance->fn_8047E528();
+        Event::Manager::s_Instance->EndBlackMask(1);
+        Event::Manager::s_Instance->DeleteSequences();
     }
     GameUI::instance_->FreezeTask();
-    GameUI::instance_->mUnk263C->Close(1);
-    GameUI::instance_->mUnk263C->CloseChoice();
-    GameUI::instance_->mUnk2640->Close(1);
+    GameUI::instance_->mMessageWindow->Close(1);
+    GameUI::instance_->mMessageWindow->CloseChoice();
+    GameUI::instance_->mTextMessageWindow->Close(1);
     BattleTask::instance_->FreezeTask();
     lbl_8087EE68->FreezeTask();
     PlayerManager::instance_->SetTaskPause(1);
@@ -3449,8 +3449,8 @@ void GameTask::fn_80370F8C(int retry, GameSaveData* saveData, int arg3) {
     EnemyManager::instance_->SetTaskPause(1);
     NpcManager::instance_->SetTaskPause(1);
     SkillEffectManager::instance_->MeltTask();
-    GameUI::instance_->mUnk263C->Close(1);
-    GameUI::instance_->mUnk2640->Close(1);
+    GameUI::instance_->mMessageWindow->Close(1);
+    GameUI::instance_->mTextMessageWindow->Close(1);
     if (lbl_8087F9F8 != 0 && lbl_8087F9F8->mUnkA70 != 0) {
         lbl_8087F9F8->fn_805AA738();
         instance_->fn_803743AC();
@@ -3513,8 +3513,8 @@ void GameTask::fn_80371320(PlayerTask* player) {
 // 0x80371334
 void GameTask::StartEvent() {
     mUnk54E4 = 8;
-    GameUI::instance_->mUnk263C->Close(1);
-    GameUI::instance_->mUnk2640->Close(1);
+    GameUI::instance_->mMessageWindow->Close(1);
+    GameUI::instance_->mTextMessageWindow->Close(1);
     if (TownTask::instance_ != 0 && TownTask::instance_->mMiniMap != 0) {
         TownTask::instance_->mMiniMap->FreezeTask();
     }
@@ -3717,8 +3717,8 @@ void GameTask::fn_80371790() {
     mUnkD18.fn_803786FC(0);
     mUnkD18.Update();
     mUnk54E4 = 9;
-    GameUI::instance_->mUnk263C->Close(1);
-    GameUI::instance_->mUnk2640->Close(1);
+    GameUI::instance_->mMessageWindow->Close(1);
+    GameUI::instance_->mTextMessageWindow->Close(1);
     lbl_8087F580->fn_804A2F98();
     BattleTask::instance_->fn_80371664();
     lbl_8087F8A8->fn_8054E520();
@@ -3762,7 +3762,7 @@ void GameTask::fn_803727DC() {
         Inventory::instance_->mLearnResult.mPlayer = 0;
         Inventory::instance_->mLearnedSkill = 0;
     }
-    if (GameUI::instance_->mUnkD8C == 1 && mGlobalFlag[207] != 0) {
+    if (GameUI::instance_->mNewMapType == 1 && mGlobalFlag[207] != 0) {
         mCamera.Update();
         if (!mUnk56F4.empty()) {
             fn_80376324(mUnk56F4.front());
@@ -4181,8 +4181,8 @@ void GameTask::fn_80373FC4() {
         lbl_8087F9F8->fn_805AA4E8();
     }
     atn::SE::Play("SE_UICOM_022", 1.0f, 0, -1);
-    GameUI::instance_->mUnk263C->FreezeTask();
-    GameUI::instance_->mUnk2640->FreezeTask();
+    GameUI::instance_->mMessageWindow->FreezeTask();
+    GameUI::instance_->mTextMessageWindow->FreezeTask();
     atn::SoundManager::instance_->SetPauseCategory(8, 1, 2, 15);
 }
 
@@ -4217,8 +4217,8 @@ void GameTask::fn_803743AC() {
     atn::RenderConfig::instance_->fn_80366DF8(0);
     atn::RenderConfig::instance_->SetColorMatrix(mUnk55C4);
     atn::RenderConfig::instance_->SetFrameStep(mUnk55C0);
-    GameUI::instance_->mUnk263C->MeltTask();
-    GameUI::instance_->mUnk2640->MeltTask();
+    GameUI::instance_->mMessageWindow->MeltTask();
+    GameUI::instance_->mTextMessageWindow->MeltTask();
     atn::SoundManager::instance_->SetPauseCategory(8, 0, 2, 15);
     Config::instance_->mUnk48C.fn_80124BE4();
     Config::instance_->mUnk48C.mUnk14[7] = 1;
@@ -4695,7 +4695,7 @@ void GameTask::fn_80376324(int no) {
             if (no == 142 && GetGlobalFlag(no) > 1) {
                 mTutorialPopup->mUnkAC = 3.0f;
             }
-            if (Event::Manager::s_Instance->fn_80481668() != 0) {
+            if (Event::Manager::s_Instance->IsBlackMaskClosing() != 0) {
                 mTutorialPopup->SetTaskPause(1);
             }
         }
@@ -4714,8 +4714,8 @@ void GameTask::fn_80376324(int no) {
         EnemyManager::instance_->SetTaskPause(1);
         mUnk10D8->SetTaskPause(1);
         atn::EffectManager::instance_->SetTaskPause(1);
-        GameUI::instance_->mUnk263C->FreezeTask();
-        GameUI::instance_->mUnk2640->FreezeTask();
+        GameUI::instance_->mMessageWindow->FreezeTask();
+        GameUI::instance_->mTextMessageWindow->FreezeTask();
         if (atn::SoundManager::instance_ != 0) {
             atn::SoundManager::instance_->SetPauseCategory(8, 1, 2, 15);
         }
@@ -4739,8 +4739,8 @@ void GameTask::fn_80376568() {
     EnemyManager::instance_->SetTaskPause(0);
     mUnk10D8->SetTaskPause(0);
     atn::EffectManager::instance_->SetTaskPause(0);
-    GameUI::instance_->mUnk263C->MeltTask();
-    GameUI::instance_->mUnk2640->MeltTask();
+    GameUI::instance_->mMessageWindow->MeltTask();
+    GameUI::instance_->mTextMessageWindow->MeltTask();
     if (atn::SoundManager::instance_ != 0) {
         atn::SoundManager::instance_->SetPauseCategory(8, 0, 2, 15);
     }

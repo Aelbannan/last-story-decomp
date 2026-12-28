@@ -129,30 +129,30 @@ NewCampPartsItem* NewCampPartsItem::SetTask(NewCampTask* parent) {
 }
 
 NewCampPartsItem::NewCampPartsItem(NewCampTask* parent)
-    : NewCampPartsBase(parent), mUnkE0(0), mUnkEC(0), mUnk11C(0), mUnk120(0), mUnk124(0), mUnk128(0.0f, 0.0f, 0.0f) {
-    mUnk98 = "item_board";
-    mUnkE4 = 0;
-    mUnkE8 = 0;
-    mUnk4C = PART_NUM;
-    if (mUnk4C > 0) {
-        mUnk50.reset(new (MEMORY_TAG_1, "", "", 0) LayoutPart[mUnk4C]);
-        fn_8050FB3C(mUnk4C, mUnk50.get(), sPartNames, 0, 0);
-        fn_8050FC8C(mUnk4C, mUnk50.get(), 1);
+    : NewCampPartsBase(parent), mCategory(0), mSortType(0), mItemListBase(0), mTextNoItem(0), mScrollBar(0), mPartsOffset(0.0f, 0.0f, 0.0f) {
+    mFolderName = "item_board";
+    mListCursor = 0;
+    mListTop = 0;
+    mPartNum = PART_NUM;
+    if (mPartNum > 0) {
+        mParts.reset(new (MEMORY_TAG_1, "", "", 0) LayoutPart[mPartNum]);
+        fn_8050FB3C(mPartNum, mParts.get(), sPartNames, 0, 0);
+        fn_8050FC8C(mPartNum, mParts.get(), 1);
     }
-    mUnk5C.VFunc01("camera/ui/item_camera.xsca");
-    mUnkD4.clear();
-    mUnk11C = atn::D3Anime::SetTask(this, "/data/d2anime/item_list_base.d2a", 1);
-    mUnk11C->SetTaskPause(1);
-    mUnk120 = atn::D3Anime::SetTask(this, "/data/d2anime/shop_text_noitem.d2a", 1);
-    mUnk120->SetTaskPause(1);
+    mXsca.VFunc01("camera/ui/item_camera.xsca");
+    mItems.clear();
+    mItemListBase = atn::D3Anime::SetTask(this, "/data/d2anime/item_list_base.d2a", 1);
+    mItemListBase->SetTaskPause(1);
+    mTextNoItem = atn::D3Anime::SetTask(this, "/data/d2anime/shop_text_noitem.d2a", 1);
+    mTextNoItem->SetTaskPause(1);
     for (int i = 0; i < ROW_NUM; i++) {
-        mUnkF4[i] = atn::D3AnimeInstance::SetTask(this, "/data/d2anime/item_list.d2a", 1);
-        mUnkF4[i]->SetTaskPause(1);
+        mItemList[i] = atn::D3AnimeInstance::SetTask(this, "/data/d2anime/item_list.d2a", 1);
+        mItemList[i]->SetTaskPause(1);
     }
-    mUnk124 = atn::D3AnimeInstance::SetTask(this, "scroll_bar.d2a", 1);
-    mUnk124->SetTaskPause(1);
-    mUnkF0 = atn::D2A_Task::SetTask(this, "/data/d2anime/camp_sort.d2a", 0);
-    mUnkF0->SetTaskPause(1);
+    mScrollBar = atn::D3AnimeInstance::SetTask(this, "scroll_bar.d2a", 1);
+    mScrollBar->SetTaskPause(1);
+    mCampSort = atn::D2A_Task::SetTask(this, "/data/d2anime/camp_sort.d2a", 0);
+    mCampSort->SetTaskPause(1);
 }
 
 NewCampPartsItem::~NewCampPartsItem() {}
@@ -162,20 +162,20 @@ int NewCampPartsItem::VFunc17() {
 }
 
 void NewCampPartsItem::VFunc05(MapTask* map) {
-    fn_8050FD3C(map, mUnk50.get(), sPartNames, mUnk4C, sLocatorSetName);
-    mUnk80 = 0;
-    mUnk84 = CATEGORY_NUM;
-    mUnk88 = 0;
-    mUnk8C = CATEGORY_NUM;
-    mUnkE4 = 0;
-    mUnkE8 = 0;
-    mUnk11C->SetTaskPause(0);
-    mUnk120->SetTaskPause(0);
+    fn_8050FD3C(map, mParts.get(), sPartNames, mPartNum, sLocatorSetName);
+    mCursor = 0;
+    mItemNum = CATEGORY_NUM;
+    mTop = 0;
+    mRowNum = CATEGORY_NUM;
+    mListCursor = 0;
+    mListTop = 0;
+    mItemListBase->SetTaskPause(0);
+    mTextNoItem->SetTaskPause(0);
     for (int i = 0; i < ROW_NUM; i++) {
-        mUnkF4[i]->SetTaskPause(0);
+        mItemList[i]->SetTaskPause(0);
     }
-    mUnk124->SetTaskPause(0);
-    mUnkF0->SetTaskPause(0);
+    mScrollBar->SetTaskPause(0);
+    mCampSort->SetTaskPause(0);
 }
 
 void NewCampPartsItem::LoopExecute() {
@@ -184,19 +184,19 @@ void NewCampPartsItem::LoopExecute() {
 
 void NewCampPartsItem::Draw() {
     int isActive = 0;
-    if (IsActivePage() && mUnk48->GetUnk11F8() != 1) {
+    if (IsActivePage() && mCampTask->IsCameraMove() != 1) {
         isActive = 1;
     }
     VFunc13(isActive);
 
-    atn::Vector3 offset = mUnk48->GetPage() == 8 ? sHintOffset : atn::constant::VEC3_ZERO;
-    mUnk128 = atn::Lerp(mUnk128, offset, 0.2f);
-    for (int i = 0; i < mUnk4C; i++) {
-        LayoutPart* part = &mUnk50[i];
+    atn::Vector3 offset = mCampTask->GetPage() == 8 ? sHintOffset : atn::constant::VEC3_ZERO;
+    mPartsOffset = atn::Lerp(mPartsOffset, offset, 0.2f);
+    for (int i = 0; i < mPartNum; i++) {
+        LayoutPart* part = &mParts[i];
         VFunc22(part, 0, 7, 0.0f);
         if (part->GetInstance() != 0) {
             atn::Matrix3x4 matrix(part->GetInstance()->mMtx);
-            atn::Vector3 position = matrix.GetTranslation() + mUnk128;
+            atn::Vector3 position = matrix.GetTranslation() + mPartsOffset;
             matrix.SetTranslation(position);
             part->GetInstance()->SetMatrix(matrix);
         }
@@ -207,14 +207,14 @@ void NewCampPartsItem::Draw() {
 
     char name[0x40];
     atn::D2ARect rect;
-    LayoutPart* cursor = &mUnk50[mUnkE0 + PART_CATEGORY];
+    LayoutPart* cursor = &mParts[mCategory + PART_CATEGORY];
     for (int i = 0; i < CATEGORY_NUM; i++) {
-        LayoutPart* part = &mUnk50[i + PART_CATEGORY];
+        LayoutPart* part = &mParts[i + PART_CATEGORY];
         if (part->mAnime->GetModel() != 0) {
-            if (mUnkE0 == i) {
+            if (mCategory == i) {
                 part->mAnime->GetModel()->SetTimer(11.0f);
                 if (isActive) {
-                    int isList = mUnk7C != STATE_CATEGORY;
+                    int isList = mState != STATE_CATEGORY;
                     sprintf(name, "cursor_point");
                     rect = cursor->mAnime->GetModel()->GetRect(name);
                     fn_805118B8(cursor->mAnime->GetModel(), 0, cursor, &rect, isList);
@@ -225,77 +225,77 @@ void NewCampPartsItem::Draw() {
         }
     }
 
-    PlaceAnime(&mUnk50[PART_ALL], mUnk11C, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
+    PlaceAnime(&mParts[PART_ALL], mItemListBase, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
                "reference");
-    PlaceAnime(&mUnk50[PART_ALL], mUnk120, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
+    PlaceAnime(&mParts[PART_ALL], mTextNoItem, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
                "reference");
-    PlaceAnime(&mUnk50[PART_ALL], mUnk124, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
+    PlaceAnime(&mParts[PART_ALL], mScrollBar, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
                "reference");
-    if (mUnk11C->GetModel() != 0) {
+    if (mItemListBase->GetModel() != 0) {
         for (int i = 0; i < ROW_NUM; i++) {
-            if (mUnkF4[i]->GetModel() != 0) {
+            if (mItemList[i]->GetModel() != 0) {
                 sprintf(name, "item_list%d", i + 1);
-                rect = mUnk11C->GetModel()->GetRect(name);
-                mUnkF4[i]->GetModel()->SetVariableRect("base_point", rect);
-                PlaceAnime(&mUnk50[PART_ALL], mUnkF4[i], atn::Vector3(0.0f, 0.0f, 0.0f),
+                rect = mItemListBase->GetModel()->GetRect(name);
+                mItemList[i]->GetModel()->SetVariableRect("base_point", rect);
+                PlaceAnime(&mParts[PART_ALL], mItemList[i], atn::Vector3(0.0f, 0.0f, 0.0f),
                            atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
             }
         }
-        if (mUnk7C == STATE_LIST) {
-            int row = mUnkE4 - mUnkE8;
+        if (mState == STATE_LIST) {
+            int row = mListCursor - mListTop;
             sprintf(name, "item_cursor%d", row + 1);
-            rect = mUnk11C->GetModel()->GetRect(name);
-            SetPartCursor(mUnkF4[row]->GetModel(), 0, &mUnk50[PART_ALL], &rect, 0);
+            rect = mItemListBase->GetModel()->GetRect(name);
+            SetPartCursor(mItemList[row]->GetModel(), 0, &mParts[PART_ALL], &rect, 0);
         }
-        if (mUnk124->GetModel() != 0) {
+        if (mScrollBar->GetModel() != 0) {
             sprintf(name, "scroll_point");
-            rect = mUnk11C->GetModel()->GetRect(name);
-            mUnk124->GetModel()->SetVariableRect("basePos", rect);
-            mUnk124->GetModel()->SetVariableFloat("s_hightMax", 245.0f);
-            fn_804A4930(mUnk124->GetModel(), mUnkE8, mUnkD4.size(), ROW_NUM);
+            rect = mItemListBase->GetModel()->GetRect(name);
+            mScrollBar->GetModel()->SetVariableRect("basePos", rect);
+            mScrollBar->GetModel()->SetVariableFloat("s_hightMax", 245.0f);
+            fn_804A4930(mScrollBar->GetModel(), mListTop, mItems.size(), ROW_NUM);
         }
     }
 
-    if (mUnkF0 != 0) {
-        mUnkF0->FreezeTask();
-        if (mUnk7C == STATE_LIST && lbl_8087F580->fn_804A4264() >= -5.0f) {
-            mUnkF0->MeltTask();
+    if (mCampSort != 0) {
+        mCampSort->FreezeTask();
+        if (mState == STATE_LIST && lbl_8087F580->fn_804A4264() >= -5.0f) {
+            mCampSort->MeltTask();
             rect.mField00 = 515.0f;
             rect.mField04 = 360.0f;
             rect.mField08 = rect.mField0C = 1.0f;
-            mUnkF0->SetVRect("basePos", rect);
-            mUnkF0->GetVars().SetVariableString("sortMainName", GetMenuText(0, 406));
-            mUnkF0->GetVars().SetVariableString("sortSubName", GetMenuText(0, 407));
-            if (mUnkEC == 0) {
-                mUnkF0->GetVars().SetVariableFloat("sortID", 1.0f);
-                mUnkF0->GetVars().SetVariableFloat("sortSub", 0.0f);
-            } else if (mUnkEC == 1) {
-                mUnkF0->GetVars().SetVariableFloat("sortID", 0.0f);
-                mUnkF0->GetVars().SetVariableFloat("sortSub", 1.0f);
+            mCampSort->SetVRect("basePos", rect);
+            mCampSort->GetVars().SetVariableString("sortMainName", GetMenuText(0, 406));
+            mCampSort->GetVars().SetVariableString("sortSubName", GetMenuText(0, 407));
+            if (mSortType == 0) {
+                mCampSort->GetVars().SetVariableFloat("sortID", 1.0f);
+                mCampSort->GetVars().SetVariableFloat("sortSub", 0.0f);
+            } else if (mSortType == 1) {
+                mCampSort->GetVars().SetVariableFloat("sortID", 0.0f);
+                mCampSort->GetVars().SetVariableFloat("sortSub", 1.0f);
             }
         }
     }
 }
 
 void NewCampPartsItem::VFunc06() {
-    if (!mUnk96) {
+    if (!mNeedsSetup) {
         return;
     }
     int isLoaded = 1;
-    for (int i = 0; i < mUnk4C; i++) {
-        if (mUnk50[i].mAnime != 0 && mUnk50[i].mAnime->IsLoading()) {
+    for (int i = 0; i < mPartNum; i++) {
+        if (mParts[i].mAnime != 0 && mParts[i].mAnime->IsLoading()) {
             isLoaded = 0;
             break;
         }
     }
-    if (mUnk11C->IsLoading()) {
+    if (mItemListBase->IsLoading()) {
         isLoaded = 0;
     }
-    if (mUnk120->IsLoading()) {
+    if (mTextNoItem->IsLoading()) {
         isLoaded = 0;
     }
     for (int i = 0; i < ROW_NUM; i++) {
-        if (mUnkF4[i]->IsLoading()) {
+        if (mItemList[i]->IsLoading()) {
             isLoaded = 0;
         }
     }
@@ -303,68 +303,68 @@ void NewCampPartsItem::VFunc06() {
         return;
     }
 
-    for (int i = 0; i < mUnk4C; i++) {
-        StartLayoutAnime(mUnk50[i].mAnime, 1, 0.0f, 0, 1.0f);
+    for (int i = 0; i < mPartNum; i++) {
+        StartLayoutAnime(mParts[i].mAnime, 1, 0.0f, 0, 1.0f);
     }
-    StartLayoutAnime(mUnk11C, 1, 0.0f, 0, 1.0f);
-    StartLayoutAnime(mUnk120, 0, 0.0f, 0, 1.0f);
+    StartLayoutAnime(mItemListBase, 1, 0.0f, 0, 1.0f);
+    StartLayoutAnime(mTextNoItem, 0, 0.0f, 0, 1.0f);
     for (int i = 0; i < ROW_NUM; i++) {
-        StartLayoutAnime(mUnkF4[i], 0, 0.0f, 0, 1.0f);
+        StartLayoutAnime(mItemList[i], 0, 0.0f, 0, 1.0f);
     }
-    StartLayoutAnime(mUnk124, 1, 0.0f, 0, 1.0f);
-    StartLayoutAnime(mUnkF0, 1, 0.0f, 0, 1.0f);
+    StartLayoutAnime(mScrollBar, 1, 0.0f, 0, 1.0f);
+    StartLayoutAnime(mCampSort, 1, 0.0f, 0, 1.0f);
     for (int i = 0; i < CATEGORY_NUM; i++) {
-        LayoutPart* part = &mUnk50[i + PART_CATEGORY];
+        LayoutPart* part = &mParts[i + PART_CATEGORY];
         if (part->mAnime->GetModel() != 0) {
             part->mAnime->GetModel()->SetVariableString("name", fn_8011745C(i));
             part->mAnime->GetModel()->SetTimerStep(0.0f);
             part->mAnime->GetModel()->SetTimer(10.0f);
         }
     }
-    if (mUnk120->GetModel() != 0) {
-        mUnk120->GetModel()->SetVariableString("message", GetMenuText(0, 10049));
+    if (mTextNoItem->GetModel() != 0) {
+        mTextNoItem->GetModel()->SetVariableString("message", GetMenuText(0, 10049));
     }
     fn_80517B40();
     fn_8051B168();
     VFunc16();
-    mUnk96 = false;
+    mNeedsSetup = false;
 }
 
 void NewCampPartsItem::VFunc07() {
-    mUnk96 = true;
-    mUnkEC = 0;
-    mUnk80 = 0;
-    mUnkE0 = 0;
-    mUnkE4 = 0;
-    mUnkE8 = 0;
+    mNeedsSetup = true;
+    mSortType = 0;
+    mCursor = 0;
+    mCategory = 0;
+    mListCursor = 0;
+    mListTop = 0;
     fn_80517B40();
     fn_8051B168();
 }
 
 void NewCampPartsItem::VFunc08() {
     mUnk58 = -1.0f;
-    mUnkD4.clear();
+    mItems.clear();
     SetState(STATE_CATEGORY);
-    mUnkEC = 0;
-    mUnk128 = atn::constant::VEC3_ZERO;
-    mUnk96 = false;
+    mSortType = 0;
+    mPartsOffset = atn::constant::VEC3_ZERO;
+    mNeedsSetup = false;
 }
 
 void NewCampPartsItem::VFunc13(int visible) {
-    for (int i = 0; i < mUnk4C; i++) {
-        if (mUnk50[i].mUnk3C) {
-            if (mUnk50[i].GetAnime() != 0) {
-                mUnk50[i].GetAnime()->SetVisible(visible);
+    for (int i = 0; i < mPartNum; i++) {
+        if (mParts[i].mShowWithPage) {
+            if (mParts[i].GetAnime() != 0) {
+                mParts[i].GetAnime()->SetVisible(visible);
             }
-            if (mUnk50[i].GetLocator() != 0) {
-                mUnk50[i].GetLocator()->mUnk88_31 = visible == 0;
+            if (mParts[i].GetLocator() != 0) {
+                mParts[i].GetLocator()->mUnk88_31 = visible == 0;
             }
         }
     }
 }
 
 void NewCampPartsItem::VFunc09() {
-    switch (mUnk7C) {
+    switch (mState) {
         case STATE_CATEGORY:
             fn_8051B440();
             break;
@@ -375,10 +375,10 @@ void NewCampPartsItem::VFunc09() {
 }
 
 void NewCampPartsItem::VFunc10() {
-    mUnk80 = 0;
-    mUnkE0 = 0;
-    mUnkE4 = 0;
-    mUnkE8 = 0;
+    mCursor = 0;
+    mCategory = 0;
+    mListCursor = 0;
+    mListTop = 0;
     fn_80517B40();
     fn_8051B168();
 }
@@ -386,13 +386,13 @@ void NewCampPartsItem::VFunc10() {
 void NewCampPartsItem::fn_80517B40() {
     Entry entry;
     int lastOrder = Inventory::ITEM_MAX;
-    mUnkD4.clear();
+    mItems.clear();
     Inventory* inventory = Inventory::Order();
     for (int i = 0; i < Inventory::ITEM_MAX; i++) {
         Inventory::ItemStruct* itemStruct = inventory->GetItemStructForIndex(i);
         if (itemStruct != 0 && itemStruct->mNum > 0) {
             const db::Item* item = db::GetItemByIndex(i);
-            if (fn_8011728C(mUnkE0, item)) {
+            if (fn_8011728C(mCategory, item)) {
                 entry.mItemId = item->mId;
                 entry.mOrder = itemStruct->mOrder;
                 entry.mNum = itemStruct->mNum;
@@ -400,14 +400,14 @@ void NewCampPartsItem::fn_80517B40() {
                 entry.mIndex = -1;
                 entry.mItem = item;
                 entry.mItemIndex = GetItemIndex(entry.mItemId);
-                mUnkD4.push_back(entry);
+                mItems.push_back(entry);
                 if (entry.mOrder > lastOrder) {
                     lastOrder = entry.mOrder;
                 }
             }
         }
     }
-    if (mUnkE0 == 6 || mUnkE0 == 1) {
+    if (mCategory == 6 || mCategory == 1) {
         int num = inventory->GetAppraiseNum();
         for (int i = 0; i < num; i++) {
             entry.mItemId = inventory->fn_8044D500(i);
@@ -417,27 +417,27 @@ void NewCampPartsItem::fn_80517B40() {
             entry.mIndex = i;
             entry.mItem = db::GetItem(entry.mItemId);
             entry.mItemIndex = GetItemIndex(entry.mItemId);
-            mUnkD4.push_back(entry);
+            mItems.push_back(entry);
         }
     }
-    switch (mUnkEC) {
+    switch (mSortType) {
         case 0:
-            std::sort(mUnkD4.begin(), mUnkD4.end(), ItemTypeLess());
+            std::sort(mItems.begin(), mItems.end(), ItemTypeLess());
             break;
         case 1:
-            std::sort(mUnkD4.begin(), mUnkD4.end(), ItemOrderLess());
+            std::sort(mItems.begin(), mItems.end(), ItemOrderLess());
             break;
     }
 }
 
 void NewCampPartsItem::fn_8051B168() {
     for (int i = 0; i < ROW_NUM; i++) {
-        atn::D2A_TaskInstanceBase<32, 8>* model = mUnkF4[i]->GetModel();
+        atn::D2A_TaskInstanceBase<32, 8>* model = mItemList[i]->GetModel();
         if (model != 0) {
             int isVisible = 0;
-            int index = mUnkE8 + i;
-            if (index < (int)mUnkD4.size()) {
-                const Entry& entry = mUnkD4[index];
+            int index = mListTop + i;
+            if (index < (int)mItems.size()) {
+                const Entry& entry = mItems[index];
                 const db::Item* item = db::GetItem(entry.mItemId);
                 if (item != 0) {
                     int icon;
@@ -462,29 +462,29 @@ void NewCampPartsItem::fn_8051B168() {
                     isVisible = 1;
                 }
             }
-            mUnkF4[i]->SetVisible(isVisible);
+            mItemList[i]->SetVisible(isVisible);
         }
     }
-    if (mUnkD4.size() != 0) {
-        mUnk120->SetVisible(0);
+    if (mItems.size() != 0) {
+        mTextNoItem->SetVisible(0);
     } else {
-        mUnk120->SetVisible(1);
+        mTextNoItem->SetVisible(1);
     }
 }
 
 void NewCampPartsItem::fn_8051B368(const Entry& entry, int* cursor, int* top) {
     int row = *cursor - *top;
-    for (int i = 0; i < (int)mUnkD4.size(); i++) {
-        const Entry& other = mUnkD4[i];
+    for (int i = 0; i < (int)mItems.size(); i++) {
+        const Entry& other = mItems[i];
         if (other.mItemId == entry.mItemId && other.mIsOwned == entry.mIsOwned && other.mIndex == entry.mIndex) {
             *cursor = i;
             *top = MAX(i - row, 0);
-            if (mUnkD4.size() < ROW_NUM) {
+            if (mItems.size() < ROW_NUM) {
                 *top = 0;
             }
         }
     }
-    int num = mUnkD4.size();
+    int num = mItems.size();
     if (*cursor >= num) {
         *cursor = MAX(0, num - 1);
     }
@@ -495,31 +495,31 @@ void NewCampPartsItem::fn_8051B368(const Entry& entry, int* cursor, int* top) {
 
 void NewCampPartsItem::fn_8051B440() {
     atn::Pad* pad = atn::Pad::instance_;
-    int category = mUnkE0;
-    MoveListCursor(&mUnkE0, CATEGORY_NUM, CATEGORY_NUM, 1, 4);
-    if (category != mUnkE0) {
-        mUnkE8 = 0;
-        mUnkE4 = 0;
+    int category = mCategory;
+    MoveListCursor(&mCategory, CATEGORY_NUM, CATEGORY_NUM, 1, 4);
+    if (category != mCategory) {
+        mListTop = 0;
+        mListCursor = 0;
         fn_80517B40();
         fn_8051B168();
     }
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-        if (mUnkD4.size() != 0) {
+        if (mItems.size() != 0) {
             SetState(STATE_LIST);
             PlaySystemSe(1);
         }
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-        mUnk48->ChangePage(0);
+        mCampTask->ChangePage(0);
         PlaySystemSe(8);
     }
 }
 
 void NewCampPartsItem::fn_8051B548() {
     atn::Pad* pad = atn::Pad::GetInstance();
-    int cursor = mUnkE4;
-    if (mUnkD4.size() != 0) {
-        fn_804A4494(&mUnkE4, &mUnkE8, mUnkD4.size(), ROW_NUM, 1, 3);
-        if (cursor != mUnkE4) {
+    int cursor = mListCursor;
+    if (mItems.size() != 0) {
+        fn_804A4494(&mListCursor, &mListTop, mItems.size(), ROW_NUM, 1, 3);
+        if (cursor != mListCursor) {
             fn_8051B168();
         }
     }
@@ -528,21 +528,21 @@ void NewCampPartsItem::fn_8051B548() {
         PlaySystemSe(2);
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_12)) {
         PlaySystemSe(18);
-        mUnkEC = 0;
-        Entry entry = mUnkD4[mUnkE4];
+        mSortType = 0;
+        Entry entry = mItems[mListCursor];
         fn_80517B40();
-        fn_8051B368(entry, &mUnkE4, &mUnkE8);
+        fn_8051B368(entry, &mListCursor, &mListTop);
         fn_8051B168();
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_13)) {
         PlaySystemSe(18);
-        mUnkEC = 1;
-        Entry entry = mUnkD4[mUnkE4];
+        mSortType = 1;
+        Entry entry = mItems[mListCursor];
         fn_80517B40();
-        fn_8051B368(entry, &mUnkE4, &mUnkE8);
+        fn_8051B368(entry, &mListCursor, &mListTop);
         fn_8051B168();
     }
-    if (mUnkE4 < (int)mUnkD4.size()) {
-        const Entry& entry = mUnkD4[mUnkE4];
+    if (mListCursor < (int)mItems.size()) {
+        const Entry& entry = mItems[mListCursor];
         if (entry.mIsOwned != 0) {
             const db::Item* item = db::GetItem(entry.mItemId);
             if (item != 0) {
@@ -559,18 +559,18 @@ void NewCampPartsItem::fn_8051B548() {
 
 void NewCampPartsItem::VFunc16() {
     float frameOn = 0.0f;
-    for (int i = 0; i < mUnk4C; i++) {
-        if (mUnk50[i].mUnk04 == 1) {
-            if (mUnk50[i].mAnimeInstance != 0 && mUnk50[i].mAnimeInstance->GetModel() != 0) {
-                mUnk50[i].mAnimeInstance->GetModel()->SetVariableFloat("frameOn", frameOn);
+    for (int i = 0; i < mPartNum; i++) {
+        if (mParts[i].mIsInstance == 1) {
+            if (mParts[i].mAnimeInstance != 0 && mParts[i].mAnimeInstance->GetModel() != 0) {
+                mParts[i].mAnimeInstance->GetModel()->SetVariableFloat("frameOn", frameOn);
             }
         } else {
-            if (mUnk50[i].mAnime != 0 && mUnk50[i].mAnime->GetModel() != 0) {
-                mUnk50[i].mAnime->GetModel()->SetVariableFloat("frameOn", frameOn);
+            if (mParts[i].mAnime != 0 && mParts[i].mAnime->GetModel() != 0) {
+                mParts[i].mAnime->GetModel()->SetVariableFloat("frameOn", frameOn);
             }
         }
     }
-    if (mUnk11C->GetModel() != 0) {
-        mUnk11C->GetModel()->SetVariableFloat("frameOn", frameOn);
+    if (mItemListBase->GetModel() != 0) {
+        mItemListBase->GetModel()->SetVariableFloat("frameOn", frameOn);
     }
 }
