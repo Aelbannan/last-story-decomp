@@ -214,9 +214,6 @@ struct PlayerSetting {
 
 // A number that only changes during a match.
 struct PlayerScore {
-    PlayerScore() {}
-    PlayerScore(const PlayerScore& other) : mScore(other.mScore) {}
-
     void SetScore(int value);  // 0x8050128C, name descriptive
     void Add(int value) {
         int score = mScore + value;
@@ -498,9 +495,12 @@ public:
     int fn_804EB270(int* num);
     int fn_804EB2DC();
     int IsComPlayerIndex(int index);  // 0x804EB3D0, name descriptive
-    int IsComChara(const CharaTask* chara);  // 0x804EB404, name descriptive
-    int IsComPlayer(const PlayerInfo* player);  // 0x804EB484, name descriptive
-    int IsOwnComPlayer(const PlayerInfo* player);  // 0x804EB4B0, name descriptive
+    int IsComChara(const CharaTask* chara) const;  // 0x804EB404, name descriptive
+    int IsComPlayer(const PlayerInfo* player) const;  // 0x804EB484, name descriptive
+    int IsOwnComPlayer(const PlayerInfo* player) const;  // 0x804EB4B0, name descriptive
+    // Inferred, no symbol shows it: 0x804EB938 loads the manager like this, and IsComPlayerIndex is the same for
+    // IsComPlayer. The name is descriptive.
+    int IsOwnComPlayerIndex(int index) const { return IsOwnComPlayer(&mPlayers[index]); }
     int IsAllPlayersLoaded();  // 0x804EB5DC, name descriptive
     Equip* GetPlayerProtector(const CharaTask* chara, int slot);  // 0x804EB654, name descriptive
     int GetPlayerWeapon(const CharaTask* chara, int slot);  // 0x804EB754, name descriptive
@@ -547,6 +547,16 @@ public:
         for (int i = 0; i < (int)mPlayers.size(); i++) {
             const PlayerInfo* player = &mPlayers[i];
             if (player->mValid == 1 && id == player->mId) {
+                return player;
+            }
+        }
+        return 0;
+    }
+    // The const version is inferred from IsComChara, which only reads.
+    const PlayerInfo* FindPlayerByChara(const CharaTask* chara) const {
+        for (int i = 0; i < (int)mPlayers.size(); i++) {
+            const PlayerInfo* player = &mPlayers[i];
+            if (player->mValid == 1 && player->mChara == chara) {
                 return player;
             }
         }

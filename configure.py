@@ -617,7 +617,7 @@ config.libs.append({
         Object(Matching, "GameUI.cpp"),
         Object(Matching, "MP/D2ACommonDialog.cpp"),
         Object(Matching, "MP/CryptMP.cpp"),
-        Object(NonMatching, "MP/Manager2.cpp"),
+        Object(Matching, "MP/Manager2.cpp"),
         Object(Matching, "MP/Popup.cpp"),
         Object(Matching, "MP/SaveLoad.cpp"),
         Object(Matching, "MP/SoftKeyboard.cpp"),

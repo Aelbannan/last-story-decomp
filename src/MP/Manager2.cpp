@@ -2424,16 +2424,14 @@ void Manager2::AddScore(CharaTask* chara, int score) {
     }
     PlayerInfo* player = FindPlayerByChara(chara);
     if (player != 0 && player->mChara != 0) {
-        PlayerScore old = player->mScore;
+        int old = player->mScore.GetScore();
         player->mScore.Add(score);
         if (mMode540 != GAME_MODE_RAID && player == GetMyPlayerInfo()) {
-            const PlayerScore& now = player->mScore;
-            if (old.mScore != now.mScore) {
+            if (old != player->mScore.GetScore()) {
                 PopupTask* popup = gPopupTask;
                 if (popup != 0) {
-                    popup->AddPopup(8, L"", player->mChara->GetPopupDefaultPos(), now.mScore - old.mScore, 0, 1, 0, 0,
-                                    0, 1, -1,
-                                -1);
+                    popup->AddPopup(8, L"", player->mChara->GetPopupDefaultPos(), player->mScore.GetScore() - old,
+                                    0, 1, 0, 0, 0, 1, -1, -1);
                 }
             }
         }
@@ -4977,8 +4975,8 @@ int Manager2::IsComPlayerIndex(int index) {
     return IsComPlayer(&mPlayers[index]);
 }
 
-int Manager2::IsComChara(const CharaTask* chara) {
-    PlayerInfo* player = FindPlayerByChara(chara);
+int Manager2::IsComChara(const CharaTask* chara) const {
+    const PlayerInfo* player = FindPlayerByChara(chara);
     if (player != 0) {
         return IsComPlayer(player);
     }
@@ -4986,7 +4984,7 @@ int Manager2::IsComChara(const CharaTask* chara) {
 }
 
 // Whether a player is moved by the computer.
-int Manager2::IsComPlayer(const PlayerInfo* player) {
+int Manager2::IsComPlayer(const PlayerInfo* player) const {
     if (player != 0 && player->mId != PLAYER_ID_NONE) {
         if ((player->mId & 0xF0) != 0) {
             return 1;
@@ -4996,7 +4994,7 @@ int Manager2::IsComPlayer(const PlayerInfo* player) {
 }
 
 // Whether a player is moved by this console.
-int Manager2::IsOwnComPlayer(const PlayerInfo* player) {
+int Manager2::IsOwnComPlayer(const PlayerInfo* player) const {
     PlayerInfo* own = MP::Manager2::Instance()->GetMyPlayerInfo();
     if (own == 0 || player == 0 || !IsComPlayer(player)) {
         return 0;
@@ -5205,7 +5203,7 @@ void Manager2::OnEvent(int type, void* target, void* param) {
     }
     switch (type) {
     case 5: {
-        PlayerInfo* player = gManager2->FindPlayerByChara((const CharaTask*)target);
+        PlayerInfo* player = MP::Manager2::Instance()->FindPlayerByChara((const CharaTask*)target);
         if (player == 0) {
             break;
         }
@@ -5233,11 +5231,10 @@ void Manager2::OnEvent(int type, void* target, void* param) {
         const DefeatEvent* event = (const DefeatEvent*)param;
         if (event->mDefeated != 0) {
             PlayerInfo* own = MP::Manager2::Instance()->GetMyPlayerInfo();
-            for (int i = 0; i < (int)MP::Manager2::Instance()->mPlayers.size(); i++) {
-                Manager2* manager = MP::Manager2::Instance();
-                PlayerInfo* attacker = manager->GetPlayer(i);
+            for (int i = 0; i < MP::Manager2::Instance()->GetPlayerNum(); i++) {
+                PlayerInfo* attacker = MP::Manager2::Instance()->GetPlayer(i);
                 if (attacker->mChara != 0 &&
-                    (attacker->mUnk0D0_40000000 == 1 || manager->IsOwnComPlayer(&manager->mPlayers[i])) &&
+                    (attacker->mUnk0D0_40000000 == 1 || MP::Manager2::Instance()->IsOwnComPlayerIndex(i)) &&
                     attacker->mChara == event->mAttacker && event->mAttacker != 0 &&
                     !event->mAttacker->IsSameSide(event->mTarget, 1)) {
                     int score = 10;
@@ -5249,9 +5246,9 @@ void Manager2::OnEvent(int type, void* target, void* param) {
                     }
                     score += MAX(MP::Manager2::Instance()->GetTeamNum(event->mTarget) - MP::Manager2::Instance()->GetTeamNum(event->mAttacker), 0) * 5;
                     CharaTask* chara = attacker->mChara;
-                    PlayerScore old = attacker->mScore;
+                    int old = attacker->mScore.GetScore();
                     MP::Manager2::Instance()->AddScore(chara, score);
-                    if (old.mScore < attacker->mScore.mScore) {
+                    if (old < attacker->mScore.GetScore()) {
                         attacker->mUnkE0++;
                     }
                     if (attacker == own) {
@@ -5260,11 +5257,10 @@ void Manager2::OnEvent(int type, void* target, void* param) {
                     break;
                 }
             }
-            for (int i = 0; i < (int)MP::Manager2::Instance()->mPlayers.size(); i++) {
-                Manager2* manager = MP::Manager2::Instance();
-                PlayerInfo* player = manager->GetPlayer(i);
+            for (int i = 0; i < MP::Manager2::Instance()->GetPlayerNum(); i++) {
+                PlayerInfo* player = MP::Manager2::Instance()->GetPlayer(i);
                 if (player->mValid && player->mChara != 0 &&
-                    (player->mUnk0D0_40000000 == 1 || manager->IsOwnComPlayer(&manager->mPlayers[i])) &&
+                    (player->mUnk0D0_40000000 == 1 || MP::Manager2::Instance()->IsOwnComPlayerIndex(i)) &&
                     (player->mChara == event->mAttacker || player->mChara == event->mTarget) &&
                     event->mAttacker != 0 && !event->mAttacker->IsSameSide(event->mTarget, 1)) {
                     MP::Manager2::Instance()->fn_804E8BF8(event->mAttacker, event->mTarget);
@@ -5276,7 +5272,7 @@ void Manager2::OnEvent(int type, void* target, void* param) {
             BattleTask::instance_->AddHate(event->mTarget, event->mAttacker, 90, -1);
             BattleTask::instance_->fn_801031D0(event->mAttacker, event->mTarget, 0);
         }
-        gManager2->GetMyPlayerInfo();
+        MP::Manager2::Instance()->GetMyPlayerInfo();
         atn::net::Packet<HitData> packet;
         int id;
         if (type == 7) {
@@ -6951,9 +6947,9 @@ void fn_804F3EF0() {
             score *= 2;
         }
         score += MAX(MP::Manager2::Instance()->GetTeamNum(target->mChara) - MP::Manager2::Instance()->GetTeamNum(attacker->mChara), 0) * 5;
-        PlayerScore old = attacker->mScore;
+        int old = attacker->mScore.GetScore();
         MP::Manager2::Instance()->AddScore(attacker->mChara, score);
-        if (old.mScore < attacker->mScore.mScore) {
+        if (old < attacker->mScore.GetScore()) {
             attacker->mUnkE0++;
         }
         if (attacker == MP::Manager2::Instance()->GetMyPlayerInfo()) {
